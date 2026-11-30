@@ -5,6 +5,7 @@
 
 #include <xtl.h>
 #include <list>
+#include "Memory.h"
 
 class cRandGen;
 
@@ -16,7 +17,7 @@ public:
     void Unregister(cRandGen* pGen);      // retail 823781C0
 
 private:
-    std::list<cRandGen*> m_Gens;          // +0x00 (VS2005 list: allocator, _Myhead, _Mysize)
+    std::list<cRandGen*, Fun_Runtime::cAllocator<cRandGen*, eMem_Game> > m_Gens; // +0x00 (allocator, _Myhead, _Mysize)
     CRITICAL_SECTION m_Lock;              // +0x0c
     int m_nNumGens;                       // +0x28
 };

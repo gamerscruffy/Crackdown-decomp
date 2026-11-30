@@ -30,7 +30,7 @@ void cRandManager::Unregister(cRandGen* pGen)
 {
     cRandManager* pMgr = g_pRandManager;
     EnterCriticalSection(&pMgr->m_Lock);
-    for (std::list<cRandGen*>::iterator it = pMgr->m_Gens.begin(); it != pMgr->m_Gens.end(); ++it)
+    for (std::list<cRandGen*, Fun_Runtime::cAllocator<cRandGen*, eMem_Game> >::iterator it = pMgr->m_Gens.begin(); it != pMgr->m_Gens.end(); ++it)
     {
         if (*it == pGen)
         {

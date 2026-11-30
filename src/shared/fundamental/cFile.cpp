@@ -237,7 +237,7 @@ bool cFile::DoesFileExist(const wchar_t* pPath)
 {
     char narrowPath[0x100];
     NarrowPath(narrowPath, pPath, sizeof(narrowPath));
-    return GetFileAttributesA(narrowPath) != INVALID_FILE_ATTRIBUTES;
+    return GetFileAttributesA(narrowPath) != 0xFFFFFFFF; // the XDK has no INVALID_FILE_ATTRIBUTES
 }
 
 // retail 8237AC90 (1 caller: cFundamental::Init)

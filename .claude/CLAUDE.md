@@ -12,11 +12,10 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
 
 ## Hard rules
 - **Never fix original bugs.** Keep them exactly and mark them: `// ORIGINAL BUG: <what goes wrong>`.
-- Toolchain for matching: **XDK 2.0.4802** (linker 8.0, VS2005-era Xenon `cl.exe`). Burn's or any newer
-  compiler will not match. The compiler is NOT on this machine; the user must supply it from their own
-  licensed copy. Claude must never download the XDK (or any part of it) from the internet: it is
-  Microsoft-licensed software, and unofficial copies are untrusted. Once supplied, it goes in `xdk/` at
-  the repo root (gitignored, never committed); until then functions stop at `functional`.
+- Toolchain for matching: **XDK 2.0.4802** (Xenon `cl.exe` 14.00.4404, link 8.00.4404), supplied by the user
+  and installed in `xdk/` (gitignored, never committed). Claude must never download the XDK (or any part of
+  it) from the internet. Retail settings found: `/Ox /GL` + `link /LTCG`, `-D_XBOX -DNDEBUG -D_SECURE_SCL=0
+  /EHsc /Gy` (see `tools/xdkenv.py`). A function is `matched` only when `tools/build.py` reports MATCH.
 - **Commit and push to `origin main` (https://github.com/gamerscruffy/Crackdown-decomp) at the end of every
   full response.** Commit only source code we write (src, our scripts in `tools/*.py` and
   `tools/ghidra_scripts/`, docs, `functions.csv` tracker). Never commit third-party tools (Ghidra, XexTool,
@@ -68,6 +67,11 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
 - Release-build ASSERT strings are UTF-16BE (L"ASSERT", L"NoCat"); search them as wide strings.
 - `C:\Users\Colton\Downloads\Decomp\Crackdown2-Decomp` is a friend's Crackdown 2 project: read-only reference,
   never edit it.
+- **Byte matching**: `python -I tools/build.py [--diff] [--fn Name] [--update]` compiles every `src/**/*.cpp`
+  with the XDK (/GL), links one LTCG image `build/cd.pe` (+ `.map`; /OPT:NOREF /FORCE:UNRESOLVED) and runs
+  `tools/pediff.py` on it (map name -> functions.csv name -> retail address; overloads by size, or
+  `tools/objdiff_map.txt` "mangled 0xADDR"). `--update` sets `matched`. `tools/objdiff.py` diffs plain non-/GL
+  .obj files; `tools/flagsearch.py` ranks cl option sets. Retail is LTCG, so only the linked image is final.
 - `tools\syntax_check.bat`: syntax-only compile of `src\shared\fundamental\*.cpp` and `src\shared\explosionmanager\*.cpp` (`/I src\shared`) with the host MSVC (VS 18 BuildTools,
   x86) and a stub `tools/syntax_stub/xtl.h`. Run it after every edit; it catches compile errors but can never
   byte-match (only the XDK 2.0.4802 Xenon compiler can). Add new .cpp directories to its `cl` line.
