@@ -13,7 +13,10 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
 ## Hard rules
 - **Never fix original bugs.** Keep them exactly and mark them: `// ORIGINAL BUG: <what goes wrong>`.
 - Toolchain for matching: **XDK 2.0.4802** (linker 8.0, VS2005-era Xenon `cl.exe`). Burn's or any newer
-  compiler will not match. The compiler is NOT on this machine; the user must supply it.
+  compiler will not match. The compiler is NOT on this machine; the user must supply it from their own
+  licensed copy. Claude must never download the XDK (or any part of it) from the internet: it is
+  Microsoft-licensed software, and unofficial copies are untrusted. Once supplied, it goes in `xdk/` at
+  the repo root (gitignored, never committed); until then functions stop at `functional`.
 - **Commit and push to `origin main` (https://github.com/gamerscruffy/Crackdown-decomp) at the end of every
   full response.** Commit only source code we write (src, our scripts in `tools/*.py` and
   `tools/ghidra_scripts/`, docs, `functions.csv` tracker). Never commit third-party tools (Ghidra, XexTool,
