@@ -82,8 +82,11 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
    map to the 2007 Final build (identical masked bytes, or call-graph propagation from identical bodies).
    Hints = strings from retail and the matched builds (`Class::Method`, source file names, L"..." asserts).
 4. **Logs**: read any long log only through `python -I tools/logsum.py <log>`; never cat a whole log.
-5. **trail indexes only `src/` and `orig/`** (`trail build --only-dir src --only-dir orig`, persisted). Never
-   widen it to `ghidra/` or `work/` (37k generated files). Use fn.py and protomap for binary-side lookups.
+5. **trail indexes only `src/` and `orig/`.** Its index is rooted at `E:\downloads\crackdown` (parent folder).
+   Never run a bare `trail build`: despite its help text, it ignores the saved scope and parses ~39k files.
+   The automatic refresh does respect the saved scope, so a manual build is rarely needed. If one is, run it from
+   the parent as `trail build --only-dir Decomp/src --only-dir Decomp/orig`. Never widen the scope to `ghidra/`
+   or `work/`. Use fn.py and protomap for binary-side lookups.
 6. One module per session: finish, update HANDOFF.md, commit, then the user starts a fresh session.
    Keep this file to rules and pointers.
 
