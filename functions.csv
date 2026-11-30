@@ -5443,14 +5443,14 @@ address,size,prolog_insns,has_eh,status,name
 0x82376DB0,224,5,0,functional,cFundamental::CalcRunNum
 0x82376E90,320,3,0,functional,Fun_Runtime::BuildLogfileName
 0x82376FD0,676,4,0,functional,Fun_Runtime::CleanUpLogFiles
-0x82377278,1140,3,0,todo,sub_82377278
-0x823776F0,200,4,0,todo,sub_823776F0
-0x823777B8,344,3,0,todo,sub_823777B8
-0x82377910,380,3,0,todo,sub_82377910
-0x82377A90,436,3,0,todo,sub_82377A90
-0x82377C48,132,3,0,todo,sub_82377C48
-0x82377CD0,236,3,0,todo,sub_82377CD0
-0x82377DC0,648,4,0,todo,sub_82377DC0
+0x82377278,1140,3,0,functional,Fun_Runtime::FundamentalInit
+0x823776F0,200,4,0,functional,cSpew::RemoveCrashHandler
+0x823777B8,344,3,0,functional,cSpew::AddInclusion
+0x82377910,380,3,0,functional,cSpew::RemoveInclusion
+0x82377A90,436,3,0,functional,cSpew::LoadInclusions
+0x82377C48,132,3,0,functional,cSpewString::SpewString
+0x82377CD0,236,3,0,functional,cSpew::ShowSpewDialog
+0x82377DC0,648,4,0,functional,cSpew::Default_SpewHandler
 0x82378048,92,10,0,todo,sub_82378048
 0x823780A8,168,4,0,functional,cRandManager::Create
 0x82378150,108,5,0,functional,cRandManager::Register
@@ -25622,7 +25622,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1F278,80,3,0,todo,sub_82B1F278
 0x82B1F2C8,208,4,0,todo,sub_82B1F2C8
 0x82B1F3C8,52,3,0,functional,`dynamic initializer for G_Fundamental'
-0x82B1F400,88,4,0,todo,sub_82B1F400
+0x82B1F400,88,4,0,functional,`dynamic initializer for G_Spew'
 0x82B1F560,84,4,0,todo,sub_82B1F560
 0x82B1F610,788,4,0,todo,sub_82B1F610
 0x82B1F928,196,4,0,todo,sub_82B1F928
@@ -27161,7 +27161,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B5AFB0,116,3,0,todo,sub_82B5AFB0
 0x82B5B028,116,3,0,todo,sub_82B5B028
 0x82B5B0F8,188,4,0,functional,`dynamic atexit destructor for G_Fundamental'
-0x82B5B1B8,100,4,0,todo,sub_82B5B1B8
+0x82B5B1B8,100,4,0,functional,`dynamic atexit destructor for G_Spew'
 0x82B5B248,76,4,0,todo,sub_82B5B248
 0x82B5B298,76,4,0,todo,sub_82B5B298
 0x82B5B2E8,60,4,0,todo,sub_82B5B2E8

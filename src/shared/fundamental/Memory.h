@@ -381,6 +381,25 @@ public:
         return n;
     }
 
+    // Burn's name. Inlined into FundamentalInit (retail 82377278): charges the physical memory already in
+    // use at startup (less what the three pools have handed out and a fixed 0x2398000 bytes) to eMem_Init,
+    // as both its current and its peak size. Clamped at 0.
+    void RecordInitialMemory()
+    {
+        m_Lock.Lock();
+        MEMORYSTATUS status;
+        GlobalMemoryStatus(&status); // retail 82744428
+        __int64 nInitial = (unsigned __int64)(status.dwTotalPhys - status.dwAvailPhys);
+        for (int pool = 0; pool < eMemoryPool_Count; ++pool)
+            nInitial -= m_SizeAllocation[pool];
+        nInitial -= 0x2398000;
+        if (nInitial < 0)
+            nInitial = 0;
+        m_SizeMem[eMem_Init] = nInitial;
+        m_SizeMaxMem[eMem_Init] = nInitial;
+        m_Lock.Unlock();
+    }
+
     Mutex m_DLHeapLock;  // +0x000 guards DougLea_Malloc/DougLea_Free
     Mutex m_DLHeapLock2; // +0x01c
 

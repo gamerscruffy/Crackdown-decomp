@@ -21,6 +21,7 @@ public:
     void Init(const wchar_t* pWorkingDir, const wchar_t* pOutputDir, const wchar_t* pLogOutputDir,
               const wchar_t* pDataOutputDir, bool bUnused);
 
+    bool IsInitialised() const { return m_bInitialised; }
     const cString& RetPlatformName() const { return m_sPlatformName; }
     const cString& RetBuildType() const { return m_sBuildType; }
     const cString& RetProjectName() const { return m_sProjectName; }
@@ -63,6 +64,7 @@ private:
 
 extern cFundamental G_Fundamental;               // retail 8306F348
 
+inline bool IsFundamentalInitialised() { return G_Fundamental.IsInitialised(); }
 inline const cString& RetPlatformName() { return G_Fundamental.RetPlatformName(); }
 inline const cString& RetBuildType() { return G_Fundamental.RetBuildType(); }
 inline const cString& RetProjectName() { return G_Fundamental.RetProjectName(); }
@@ -81,6 +83,11 @@ cString BuildLogfileName(const cString& sPrefix, const cString& sExtension);
 // Deletes <output>LogFiles\<prefix>*<ext> files whose run number is 20 or more runs old.
 // retail 82376FD0 (3 callers: Fun_Runtime::Init, replay setup)
 void CleanUpLogFiles(const cString& sPrefix, const cString& sExtension);
+
+// The fundamental library's entry point (Burn: FundamentalInit(bool, const wchar_t*, const wchar_t*)).
+// retail 82377278, called once from Core.cpp (823225C0) as FundamentalInit(true, L"D:\\", L""). LTCG
+// propagated those constants into the body, so retail's copy ignores r3-r5 and loads the strings itself.
+void FundamentalInit(bool bUnused, const wchar_t* pWorkingDir, const wchar_t* pOutputDir);
 
 } // namespace Fun_Runtime
 

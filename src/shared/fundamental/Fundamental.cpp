@@ -1,8 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\Fundamental.cpp
-// Retail 82376850..82377274: cFundamental (constructor, Init, run number, Version.txt) and the log file
-// helpers BuildLogfileName / CleanUpLogFiles. Names are Burn's. The library entry point that calls
-// cFundamental::Init (Fun_Runtime::Init, retail 82377278; the 2007 Release build's copy at 82D3C508 asserts
-// in Fundamental.cpp) follows this block and is not decompiled yet.
+// Retail 82376850..823776EC: cFundamental (constructor, Init, run number, Version.txt), the log file
+// helpers BuildLogfileName / CleanUpLogFiles and the library entry point FundamentalInit (82377278; the
+// 2007 Release build's copy at 82D3C508 asserts in Fundamental.cpp). Names are Burn's. cSpew.cpp follows.
 //
 // The 2007 Release build's versions also EMIT "RunNum = %d" (CalcRunNum) and "Fundamental object
 // initialised" (Init), and Init asserts "Fundamental library already initialised!"; Final compiles all of
@@ -11,6 +10,9 @@
 #include "cFile.h"
 #include "cParser.h"
 #include "cStringStream.h"
+#include "cSpew.h"
+#include "cThread.h"
+#include "Timers.h"
 #include <iomanip>
 #include <wchar.h>
 #include <stdlib.h>
@@ -132,6 +134,47 @@ void CleanUpLogFiles(const cString& sPrefix, const cString& sExtension)
         } while (FindNextFileA(hFind, &findData)); // retail 827434A8
         FindClose(hFind);                          // retail 82742480
     }
+}
+
+// retail 82377278. Directory names: the log and data directories are <output>LogFiles\ and
+// <output>DataFiles\ (no slash is added to pOutputDir first; it is L"" in retail), the output and working
+// directories get a trailing slash. Then: memory already in use is charged to eMem_Init, the main thread is
+// registered as "MainLoop", cFundamental is initialised, Spew_<run>.txt is opened as the spew log, old Spew
+// and Screenshot files are deleted, SpewInclusions.txt is loaded and the performance counter is read.
+// The thread handle is duplicated with access 0 and options 0 (not DUPLICATE_SAME_ACCESS).
+void FundamentalInit(bool bUnused, const wchar_t* pWorkingDir, const wchar_t* pOutputDir)
+{
+    cString logOutputDir(pOutputDir);
+    logOutputDir += L"LogFiles\\";
+    cString dataOutputDir(pOutputDir);
+    dataOutputDir += L"DataFiles\\";
+
+    cAllocationTypeSize::Instance().RecordInitialMemory();
+
+    cString outputDir;
+    outputDir = cString(pOutputDir);
+    outputDir.AppendDirSlash();
+    cString workingDir;
+    workingDir = cString(pWorkingDir);
+    workingDir.AppendDirSlash();
+
+    HANDLE hThread;
+    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &hThread, 0, FALSE, 0); // retail 82743A40
+    cThreadManager::SetupSystemThreadId();
+    cThreadManager::AddSystemThread(L"MainLoop", hThread);
+
+    G_Fundamental.Init(workingDir.c_str(), outputDir.c_str(), logOutputDir.c_str(), dataOutputDir.c_str(), bUnused);
+
+    cString spewFileName = BuildLogfileName(cString(L"Spew"), cString(L".txt"));
+    CleanUpLogFiles(cString(L"Spew"), cString(L".txt"));
+    CleanUpLogFiles(cString(L"Screenshot"), cString(L".bmp"));
+    G_Spew.SetupLogFile(spewFileName.c_str()); // std::wstring temporary (8231D5C0)
+
+    cString inclusionsFileName(workingDir);
+    inclusionsFileName += L"SpewInclusions.txt";
+    G_Spew.LoadInclusions(inclusionsFileName.c_str());
+
+    cTimer::Init();
 }
 
 } // namespace Fun_Runtime

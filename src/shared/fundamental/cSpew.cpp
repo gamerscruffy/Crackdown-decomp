@@ -1,0 +1,186 @@
+// z:\rtw\depts\prog\libraries\shared\fundamental\cSpew.cpp
+// Retail 823776F0..82378048 (linked right after Fundamental.cpp) plus G_Spew's static init 82B1F400 and
+// atexit 82B5B1B8. Final keeps only the log-file path of the spew system: Default_SpewHandler formats
+// "file(line) : type::category: message" into G_Spew's cLog, and asserts/exceptions run the crash handlers.
+//
+// Every member here reads G_Spew through its absolute address (8306F450) instead of `this`: LTCG knew
+// G_Spew is the only instance. The source still uses members.
+#include "cSpew.h"
+#include "Fundamental.h"
+#include "cFile.h"
+#include "cParser.h"
+#include "cString.h"
+#include <algorithm>
+#include <wchar.h>
+#include <wctype.h>
+
+namespace Fun_Runtime
+{
+
+cSpew G_Spew; // retail 8306F450
+
+bool g_bSpewCrashing = false; // retail 82DE262E
+
+// retail 82B1F400. Retail's initializer does not zero the two vectors' pointers (only reserve(100), which
+// tests them, and the four scalar stores below); .bss already holds zeros.
+cSpew::cSpew()
+{
+    m_Inclusions.reserve(100); // retail 823830A8
+    m_pLog = 0;
+    m_bUnknown25 = false;
+    m_bEchoToStandardOutPut = false;
+    m_nIndent = 0;
+}
+
+// retail 82B5B1B8: frees m_CrashHandlerVec's buffer, then destroys m_Inclusions (82387180).
+cSpew::~cSpew()
+{
+}
+
+// retail 823776F0 (pHandler folded to 825604B0, see cSpew.h)
+void cSpew::RemoveCrashHandler(CrashHandler pHandler)
+{
+    std::vector<CrashHandler>::iterator it =
+        std::find(m_CrashHandlerVec.begin(), m_CrashHandlerVec.end(), pHandler);
+    if (it != m_CrashHandlerVec.end())
+        m_CrashHandlerVec.erase(it); // memmove 82AB62C8
+}
+
+// retail 823777B8. towlower is retail 82ABA9D8, std::transform 82385D78, compare 82385E58, push_back 823831A8.
+bool cSpew::AddInclusion(std::wstring& sCategory)
+{
+    std::transform(sCategory.begin(), sCategory.end(), sCategory.begin(), towlower);
+
+    std::vector<std::wstring>::iterator it;
+    for (it = m_Inclusions.begin(); it != m_Inclusions.end(); ++it)
+    {
+        if (*it == sCategory)
+            break;
+    }
+    if (it == m_Inclusions.end())
+    {
+        m_Inclusions.push_back(sCategory);
+        return true;
+    }
+    return false;
+}
+
+// retail 82377910. The loop compares iterators with <, not !=.
+bool cSpew::RemoveInclusion(std::wstring& sCategory)
+{
+    std::transform(sCategory.begin(), sCategory.end(), sCategory.begin(), towlower);
+
+    for (std::vector<std::wstring>::iterator it = m_Inclusions.begin(); it < m_Inclusions.end(); ++it)
+    {
+        if (*it == sCategory)
+        {
+            m_Inclusions.erase(it); // element assign 8231D758, _Destroy 82386368
+            return true;
+        }
+    }
+    return false;
+}
+
+// retail 82377A90 (caller FundamentalInit, with <working dir>SpewInclusions.txt). cParser::HaveString is
+// inlined here (wcsncpy is retail 82AB9DE0). Non-string tokens are skipped.
+void cSpew::LoadInclusions(const std::wstring& sFileName)
+{
+    cParser parser;
+    if (cFile::DoesFileExist(sFileName.c_str()))
+    {
+        parser.Init(sFileName.c_str());
+        while (!parser.HaveEOF())
+        {
+            wchar_t buffer[100];
+            if (parser.HaveString(buffer, 100))
+            {
+                std::wstring sCategory(buffer);
+                AddInclusion(sCategory);
+            }
+            else
+            {
+                parser.NextToken();
+            }
+        }
+    }
+}
+
+// retail 82377C48. Flushes first if the string would not fit, then appends what fits (wcsncat is retail
+// 82ABA9F0). m_StringLength counts the full length even when the text was cut.
+void cSpewString::SpewString(const wchar_t* pString)
+{
+    unsigned int nLength = (unsigned int)wcslen(pString);
+    if (nLength + m_StringLength + 1 >= MAX_BUFFER_SIZE)
+        Flush();
+    wcsncat(m_aSpewStringBuffer, pString, (MAX_BUFFER_SIZE - 1) - wcslen(m_aSpewStringBuffer));
+    m_aSpewStringBuffer[MAX_BUFFER_SIZE - 1] = 0;
+    m_StringLength += nLength;
+}
+
+// retail 82377CD0. Final has no dialog: for an assert or exception it flushes the logs (once the library is
+// initialised) and calls every crash handler.
+bool cSpew::ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const wchar_t* pMessage)
+{
+    if (eType != ev_ASSERT && eType != ev_EXCEPTION)
+        return false;
+
+    if (IsFundamentalInitialised())
+    {
+        g_bSpewCrashing = true;
+        cLog::Commit();
+    }
+
+    for (std::vector<CrashHandler>::iterator it = m_CrashHandlerVec.begin(); it != m_CrashHandlerVec.end(); ++it)
+        (*it)(pFile, nLine, eType, pMessage);
+    return true;
+}
+
+// retail 82377DC0. The Release ASSERT macro passes pCategory = L"Fundamental" (the library) and
+// pTypeName = L"ASSERT", so a line reads "file(line) : ASSERT::Fundamental: message".
+// The inclusion list only decides m_bEchoToDebugger, which Final never reads. The column is padded to
+// m_nIndent, which grows (with 4 spare) whenever "file(line) : " is longer.
+bool cSpew::Default_SpewHandler(const wchar_t* pFileW, const char* pFile, int nLine, const wchar_t* pCategory,
+                                const wchar_t* pTypeName, etSpewType eType, const wchar_t* pMessage)
+{
+    std::vector<std::wstring>::iterator it;
+    for (it = m_Inclusions.begin(); it != m_Inclusions.end(); ++it)
+    {
+        if (it->compare(pCategory) == 0)
+            break;
+    }
+    bool bEchoToDebugger = (eType == ev_ASSERT);
+    if (it != m_Inclusions.end())
+        bEchoToDebugger = false;
+
+    cSpewString spewString(m_pLog, bEchoToDebugger, m_bEchoToStandardOutPut);
+    if (eType != ev_RAW)
+    {
+        wchar_t lineBuffer[16];
+        wsprintfW(lineBuffer, L"%d", nLine); // retail 82742568
+        spewString.SpewString(pFileW);
+        spewString.SpewString(L"(");
+        spewString.SpewString(lineBuffer);
+        spewString.SpewString(L") : ");
+
+        int nColumn = (int)wcslen(pFileW) + (int)wcslen(lineBuffer) + 5;
+        if (nColumn > m_nIndent)
+            m_nIndent = nColumn + 4;
+        for (int i = nColumn; i < m_nIndent; i++)
+            spewString.SpewString(L" ");
+
+        spewString.SpewString(pTypeName);
+        spewString.SpewString(L"::");
+        spewString.SpewString(pCategory);
+        spewString.SpewString(L": ");
+    }
+    spewString.SpewString(pMessage);
+    if (eType != ev_RAW)
+        spewString.SpewString(L"\n");
+    spewString.Flush();
+
+    wchar_t message[0x400];
+    Fun_snwprintf(message, 0x400, L"%s::%s:  %s", pTypeName, pCategory, pMessage);
+    return ShowSpewDialog(pFile, nLine, eType, message);
+}
+
+} // namespace Fun_Runtime

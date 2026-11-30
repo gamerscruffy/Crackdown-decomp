@@ -9,10 +9,11 @@
 namespace Fun_Runtime
 {
 
-// Burn's cLexer::etToken; only the string token's value (4) is confirmed (IsString tests it).
+// Burn's cLexer::etToken; only the string (4, IsString) and end-of-file (9, HaveEOF) values are confirmed.
 enum etToken
 {
-    eToken_String = 4
+    eToken_String = 4,
+    eToken_EOF = 9
 };
 
 class cParser
@@ -30,10 +31,20 @@ public:
 
     // Is*() followed by NextToken() on success.
     bool HaveInt32(int* pValue);                 // retail 8237D198
-    bool HaveString(wchar_t* pBuffer, int nSize); // retail 8237D3D0
+    bool HaveString(wchar_t* pBuffer, int nSize); // retail 8237D3D0 (inlined into cSpew::LoadInclusions)
+
+    // True at end of file, and then steps past it. Inlined (cSpew::LoadInclusions 82377A90).
+    bool HaveEOF()
+    {
+        if (m_eToken != eToken_EOF)
+            return false;
+        NextToken();
+        return true;
+    }
+
+    void NextToken();                            // retail 8237CE30
 
 private:
-    void NextToken();                            // retail 8237CE30
 
     // cLexer Lex (Burn: 0x68 bytes). Retail's constructor shows a cString at +0x10, a list at +0x38,
     // a cFile at +0x4c (vtable 82088280, handle +0x50) and flags at +0x32..+0x34 and +0x48.
