@@ -5506,9 +5506,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8237ACF0,108,3,0,functional,Fun_Runtime::cFile::FindFirstFile
 0x8237AD60,108,3,0,functional,Fun_Runtime::cFile::Delete
 0x8237ADD0,856,3,0,functional,Fun_Runtime::cFile::DelTree
-0x8237B128,92,4,0,todo,sub_8237B128
-0x8237B188,104,5,0,todo,sub_8237B188
-0x8237B1F0,96,4,0,todo,sub_8237B1F0
+0x8237B128,92,4,0,functional,Fun_Runtime::cFileASync::cFileASync
+0x8237B188,104,5,0,functional,Fun_Runtime::cFileASync::`scalar deleting destructor'
+0x8237B1F0,96,4,0,functional,Fun_Runtime::cFileASync::~cFileASync
 0x8237B250,268,4,0,functional,Fun_Runtime::cLexer::NextChar
 0x8237B360,104,4,0,functional,Fun_Runtime::cLexer::PopState
 0x8237B3C8,168,3,0,functional,Fun_Runtime::cLexer::Reset
@@ -5549,13 +5549,13 @@ address,size,prolog_insns,has_eh,status,name
 0x8237D318,92,4,0,functional,Fun_Runtime::cParser::HaveString
 0x8237D378,84,4,0,functional,Fun_Runtime::cParser::MustBeIdent
 0x8237D3D0,84,4,0,functional,Fun_Runtime::cParser::MustBeString
-0x8237D428,120,4,0,todo,sub_8237D428
-0x8237D4A0,228,4,0,todo,sub_8237D4A0
-0x8237D588,192,3,0,todo,sub_8237D588
-0x8237D648,232,5,0,todo,sub_8237D648
-0x8237D730,312,4,0,todo,sub_8237D730
-0x8237D868,128,4,0,todo,sub_8237D868
-0x8237D8E8,464,3,0,todo,sub_8237D8E8
+0x8237D428,120,4,0,functional,Fun_Runtime::RetNameToIDHash
+0x8237D4A0,228,4,0,functional,Fun_Runtime::RetIDToClassMap
+0x8237D588,192,3,0,functional,Fun_Runtime::cClass::cClass
+0x8237D648,232,5,0,functional,Fun_Runtime::cClass::RecursivelyAddParent
+0x8237D730,312,4,0,functional,Fun_Runtime::cClass::RetClass(const char*)
+0x8237D868,128,4,0,functional,Fun_Runtime::cClass::RetClass(unsigned int)
+0x8237D8E8,464,3,0,functional,Fun_Runtime::cClass::OutputClassList
 0x8237DAB8,140,5,0,todo,sub_8237DAB8
 0x8237DB48,192,5,0,todo,sub_8237DB48
 0x8237DC08,248,5,0,todo,sub_8237DC08
@@ -5623,7 +5623,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823833A8,296,5,0,todo,sub_823833A8
 0x823834D0,116,5,0,todo,sub_823834D0
 0x82383548,92,4,0,todo,sub_82383548
-0x82383698,272,3,0,todo,sub_82383698
+0x82383698,272,3,0,functional,Fun_Runtime::cHashTable<const char*;unsigned int;10;1024>::Insert
 0x823837A8,108,4,0,todo,sub_823837A8
 0x82383818,436,5,0,todo,sub_82383818
 0x82383A78,116,5,0,todo,sub_82383A78
@@ -11781,7 +11781,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825F4F58,504,3,0,todo,sub_825F4F58
 0x825F5150,92,4,0,todo,sub_825F5150
 0x825F51B0,260,3,0,todo,sub_825F51B0
-0x825F52B8,320,5,0,todo,sub_825F52B8
+0x825F52B8,320,5,0,functional,Fun_Runtime::cVector<T*>::push_back
 0x825F53F8,272,3,0,todo,sub_825F53F8
 0x825F5508,156,4,0,todo,sub_825F5508
 0x825F55A8,500,3,0,todo,sub_825F55A8

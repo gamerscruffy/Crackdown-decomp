@@ -38,6 +38,10 @@ public:
     // Creates a log writing to pFileName with an nBufferSize-character buffer (0 = default). retail 8237C6E8
     static cLog& AddNewLog(const wchar_t* pFileName, unsigned int nBufferSize);
 
+    // Burn's static. Inlined in retail (cClass::OutputClassList 8237D8E8): only flags the log; the log
+    // thread is expected to delete it.
+    static void RemoveLog(cLog& log) { log.m_bDeleteMe = true; }
+
     void Printf(const wchar_t* pFormat, ...);   // retail 8237CA38
     void OutputString(const wchar_t* pString);  // retail 8237CAB0
 
@@ -79,7 +83,7 @@ private:
     cMutex m_WriteCriticalSection;                // +0x210
     cMutex m_FlipCriticalSection;                 // +0x230
     cThreadSyncEvent m_BufferFlipped;             // +0x250 constructed, never used in retail
-    bool m_bDeleteMe;                             // +0x258 set by Burn's RemoveLog (no retail caller seen)
+    bool m_bDeleteMe;                             // +0x258 set by RemoveLog (cClass::OutputClassList)
 };
 
 } // namespace Fun_Runtime
