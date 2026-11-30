@@ -1,42 +1,57 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\cParser.h (cParser.cpp/.h are real source files)
-// Token parser over cLexer, used to read small text files (Version.txt, RunNum.txt, *.ini). Names and the
-// 0x78 layout are Burn's (Fun_Runtime::cParser); retail's constructor and token readers touch the same
-// offsets (+0x68 token type, +0x6c token name, +0x70 lexeme). Only the members the decompiled code uses are
-// declared so far; the bodies are not decompiled yet (retail addresses given for each).
+// Token parser over cLexer, used to read small text files (Version.txt, RunNum.txt, *.ini) and console
+// commands. Names and the 0x78 layout are Burn's (Fun_Runtime::cParser). Retail cParser.cpp is
+// 8237CC00..8237D424. Burn's other members (Is/Have/MustBe for Int16/Int64/Double, ForceReadLine,
+// EMIT_TokenInfo, ...) were stripped from this build.
 #ifndef CPARSER_H
 #define CPARSER_H
+
+#include "cLexer.h"
 
 namespace Fun_Runtime
 {
 
-// Burn's cLexer::etToken; only the string (4, IsString) and end-of-file (9, HaveEOF) values are confirmed.
-enum etToken
-{
-    eToken_String = 4,
-    eToken_EOF = 9
-};
-
 class cParser
 {
 public:
-    cParser();                                   // retail 8237CC00 (58 callers)
-    ~cParser();                                  // retail 8237B5B0 (58 callers)
+    // retail 8237CC00 (58 callers). cLexer's constructor is inlined; m_eToken is left uninitialised.
+    cParser();
+    // No destructor of its own: callers call cLexer::~cLexer (retail 8237B5B0) directly.
 
     // Opens the file and reads the first token. False if the file cannot be opened. retail 8237CC88
     bool Init(const wchar_t* pFileName);
+    // Tokenizes the string. Always true. retail 8237CD08
+    bool InitString(const wchar_t* pText);
+    // As Init, but streams from the open file instead of reading it whole. retail 8237CDB0
+    bool InitAsFile(const wchar_t* pFileName);
 
-    bool IsInt32(int* pValue);                   // retail 8237CE80 (cParser.cpp asserts in Release)
+    bool IsInt32(int* pValue);                   // retail 8237CE80 (_wtoi)
+    bool IsFloat(float* pValue);                 // retail 8237CEE0 (wcstod)
+    // An _INT or _FLOAT token as a float. retail 8237CF48
+    bool IsFlint(float* pValue);
+    // Copies the identifier if it fits in nSize - 1 characters. retail 8237CFB8
+    bool IsIdent(wchar_t* pBuffer, int nSize);
     // Copies the current string token (quotes stripped) if it fits in nSize - 1 characters. retail 8237D028
     bool IsString(wchar_t* pBuffer, int nSize);
 
-    // Is*() followed by NextToken() on success.
+    // Have*: Is*() followed by NextToken() on success.
+    bool Have(cLexer::etToken eToken, const wchar_t* pText); // retail 8237D0A0 (only _xPUNCT, constant-folded)
+    bool Have(const wchar_t* pText);             // retail 8237D128 (any token type)
     bool HaveInt32(int* pValue);                 // retail 8237D198
-    bool HaveString(wchar_t* pBuffer, int nSize); // retail 8237D3D0 (inlined into cSpew::LoadInclusions)
+    bool HaveFloat(float* pValue);               // retail 8237D1F8
+    bool HaveFlint(float* pValue);               // retail 8237D258
+    bool HaveIdent(wchar_t* pBuffer, int nSize); // retail 8237D2B8
+    bool HaveString(wchar_t* pBuffer, int nSize); // retail 8237D318 (also inlined into cSpew::LoadInclusions)
+
+    // Same result as Have*, but a different body shape (Burn's MustBe* with the Final build's error report
+    // compiled out). Names provisional.
+    bool MustBeIdent(wchar_t* pBuffer, int nSize);  // retail 8237D378
+    bool MustBeString(wchar_t* pBuffer, int nSize); // retail 8237D3D0 (1 caller: ReadNameAndVersionNumber)
 
     // True at end of file, and then steps past it. Inlined (cSpew::LoadInclusions 82377A90).
     bool HaveEOF()
     {
-        if (m_eToken != eToken_EOF)
+        if (m_eToken != cLexer::_EOF)
             return false;
         NextToken();
         return true;
@@ -45,14 +60,10 @@ public:
     void NextToken();                            // retail 8237CE30
 
 private:
-
-    // cLexer Lex (Burn: 0x68 bytes). Retail's constructor shows a cString at +0x10, a list at +0x38,
-    // a cFile at +0x4c (vtable 82088280, handle +0x50) and flags at +0x32..+0x34 and +0x48.
-    unsigned char m_Lex[0x68];
-    etToken m_eToken;                            // +0x68
+    cLexer Lex;                                  // +0x00
+    cLexer::etToken m_eToken;                    // +0x68
     const wchar_t* m_szTokenName;                // +0x6c
-    const wchar_t* m_szLexeme;                   // +0x70
-    unsigned int m_Pad;                          // +0x74 (Burn's size is 0x78; the lexer holds 8-byte data)
+    const wchar_t* m_szLexeme;                   // +0x70 (padded to 0x78: the lexer holds 8-byte data)
 };
 
 } // namespace Fun_Runtime

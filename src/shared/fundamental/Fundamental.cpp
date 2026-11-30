@@ -43,9 +43,9 @@ void cFundamental::ReadNameAndVersionNumber()
     else
     {
         wchar_t buffer[0x80];
-        parser.HaveString(buffer, 0x80);
+        parser.MustBeString(buffer, 0x80); // retail 8237D3D0
         m_sProjectName = buffer;
-        parser.HaveString(buffer, 0x80);
+        parser.MustBeString(buffer, 0x80); // retail 8237D3D0
         m_sVersionNumber = buffer;
     }
     m_nVersionNumber = GetVersionFromString(m_sVersionNumber);
