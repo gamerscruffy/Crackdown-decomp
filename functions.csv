@@ -5575,7 +5575,8 @@ address,size,prolog_insns,has_eh,status,name
 0x823807D0,248,4,0,todo,sub_823807D0
 0x823808C8,432,3,0,functional,cMemoryBlock::AllocatePhysical
 0x82380A78,328,3,0,functional,cMemoryBlock::Allocate
-0x82380C78,308,5,0,todo,sub_82380C78
+0x82380BC0,184,0,0,functional,cMemoryBlock::cMemoryBlock(void*)
+0x82380C78,308,5,0,functional,cMemoryBlock::Deallocate
 0x82380DB0,160,4,0,functional,cMemoryBlock::SizeActual
 0x82380E50,152,3,0,todo,sub_82380E50
 0x82380EE8,152,3,0,todo,sub_82380EE8
@@ -5623,7 +5624,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82383B70,116,4,0,todo,sub_82383B70
 0x82383BE8,628,3,0,todo,sub_82383BE8
 0x82383E60,764,3,0,todo,sub_82383E60
-0x82384160,216,3,0,todo,sub_82384160
+0x82384160,216,3,0,functional,std::list<T*>::_Insert
 0x82384238,396,3,0,todo,sub_82384238
 0x823843C8,236,5,0,todo,sub_823843C8
 0x823844B8,216,3,0,todo,sub_823844B8
@@ -6252,7 +6253,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823C6348,240,5,0,todo,sub_823C6348
 0x823C6438,96,4,0,todo,sub_823C6438
 0x823C6498,112,3,0,todo,sub_823C6498
-0x823C6508,152,3,0,todo,sub_823C6508
+0x823C6508,152,3,0,functional,cAllocator<T*>::allocate
 0x823C65A0,156,3,0,todo,sub_823C65A0
 0x823C6640,156,3,0,todo,sub_823C6640
 0x823C6758,228,3,0,todo,sub_823C6758

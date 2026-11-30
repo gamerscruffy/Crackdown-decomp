@@ -13,8 +13,11 @@ void* DougLea_Malloc(unsigned int nSize);
 // retail 82742540: called as (p, size - 1, protect) around the header write of a physical block.
 // Probably XPhysicalProtect; confirm against the XDK library before naming it.
 void PhysicalProtect(void* p, unsigned int nSize, unsigned long protect);
+// retail 8237F740: Doug Lea heap free.
+void DougLea_Free(void* p);
 
-unsigned int g_nMemoryFillValue; // retail 82DE2658 (.bss). Fill byte for blocks that are not zeroed.
+unsigned int g_nMemoryFillValue;     // retail 82DE2658 (.bss). Fill byte for blocks that are not zeroed.
+unsigned int g_nMemoryFreeFillValue; // retail 82DE265C (.bss). Fill byte for freed blocks.
 
 // --- cMemoryAttributes ---------------------------------------------------------------------------
 
@@ -179,15 +182,78 @@ void cMemoryBlock::AllocatePhysical()
     PhysicalProtect(pUnaligned, SizeActual() - 1, attrs.ContiguousAttributes() & ~0xA0000000);
 }
 
+// retail 82380BC0. Rebuilds the block from the header in front of a user pointer. All three attribute
+// members get their vtables; only the one the header names is filled in. ctorType is unused.
+cMemoryBlock::cMemoryBlock(void* pUser, eMemCtorType ctorType)
+{
+    m_pMemoryAligned = (unsigned char*)pUser - kMemoryHeaderSize;
+    m_AttributeType = (eMemoryAttributeType)Header().m_AttributeType;
+
+    switch (Header().m_AttributeType)
+    {
+    case eMemoryAttributeType_Normal:
+    {
+        const cMemoryHeader_Normal& h = (const cMemoryHeader_Normal&)Header();
+        m_Attributes_Normal.m_nSize = h.m_nSize;
+        m_Attributes_Normal.m_nAlignment = h.m_nAlignment;
+        m_Attributes_Normal.m_bZero = h.m_bZero;
+        m_Attributes_Normal.m_MemType = (eMemType)h.m_MemType;
+        break;
+    }
+    case eMemoryAttributeType_Contiguous:
+    {
+        const cMemoryHeader_Contiguous& h = (const cMemoryHeader_Contiguous&)Header();
+        m_Attributes_Contiguous.m_nSize = h.m_nSize;
+        m_Attributes_Contiguous.m_nAlignment = h.m_nAlignment;
+        m_Attributes_Contiguous.m_MemType = (eMemType)h.m_MemType;
+        m_Attributes_Contiguous.m_Attributes = h.m_Attributes;
+        break;
+    }
+    case eMemoryAttributeType_XTL:
+    {
+        const cMemoryHeader_XTL& h = (const cMemoryHeader_XTL&)Header();
+        m_Attributes_XTL.m_nSize = h.m_nSize;
+        m_Attributes_XTL.m_Attributes = h.m_Attributes;
+        break;
+    }
+    default:
+        m_pMemoryAligned = 0; // not one of ours
+        break;
+    }
+}
+
+// retail 82380C78. Fills the whole underlying allocation, then returns it to its pool.
+void cMemoryBlock::Deallocate()
+{
+    if (m_pMemoryAligned == 0)
+        return;
+
+    unsigned char* pUnaligned = MemoryUnaligned();
+
+    if (Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
+        PhysicalProtect(pUnaligned, SizeActual() - 1, PAGE_READWRITE);
+    memset(pUnaligned, g_nMemoryFreeFillValue, SizeActual());
+
+    switch (Attributes().MemoryPool())
+    {
+    case eMemoryPool_DougLea:
+        EnterCriticalSection(MemoryManager_HeapLock());
+        DougLea_Free(pUnaligned);
+        LeaveCriticalSection(MemoryManager_HeapLock());
+        break;
+    case eMemoryPool_ContiguousPhysical:
+        XPhysicalFree(pUnaligned); // retail 82742550
+        break;
+    default:
+        ASSERT(false); // Memory.cpp line 1660 in the Apr 2007 Test build
+        break;
+    }
+}
+
 // --- operator new --------------------------------------------------------------------------------
 
 // retail 82381650. 16-byte aligned, not zeroed. pFile/nLine are unused in Final.
 void* operator new(size_t nSize, eMemType memType, const char* pFile, int nLine)
 {
-    cMemoryBlock block(cMemoryAttributes_Normal(nSize, 16, false, memType));
-    if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
-        block.AllocatePhysical();
-    else
-        block.Allocate();
-    return block.MemoryUser();
+    return AllocateNormal(nSize, 16, memType);
 }

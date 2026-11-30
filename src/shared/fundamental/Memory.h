@@ -72,6 +72,15 @@ enum eMemoryAttributeType
     eMemoryAttributeType_XTL = 0xC5
 };
 
+// How a block being freed was allocated (Burn). Retail's cMemoryBlock(void*, eMemCtorType) ignores it.
+enum eMemCtorType
+{
+    eMemCtorType_None = 0,
+    eMemCtorType_New = 1,
+    eMemCtorType_ArrayNew = 2,
+    eMemCtorType_Unknown = 3
+};
+
 enum eMemoryPool
 {
     eMemoryPool_DougLea = 0,
@@ -117,6 +126,7 @@ class cMemoryAttributes
 {
 public:
     cMemoryAttributes(unsigned int nSize) : m_nSize(nSize) {}
+    cMemoryAttributes() {} // only sets the vtable; cMemoryBlock(void*) fills the fields from the header
 
     virtual eMemoryAttributeType AttributeType() const = 0;
     virtual unsigned int Alignment() const = 0;
@@ -139,6 +149,7 @@ class cMemoryAttributes_Normal : public cMemoryAttributes
 public:
     cMemoryAttributes_Normal(unsigned int nSize, unsigned int nAlignment, bool bZero, eMemType memType)
         : cMemoryAttributes(nSize), m_nAlignment(nAlignment), m_bZero(bZero), m_MemType(memType) {}
+    cMemoryAttributes_Normal() {}
 
     virtual eMemoryAttributeType AttributeType() const;   // retail 82380260
     virtual unsigned int Alignment() const;               // retail 82694D90 (folded)
@@ -150,6 +161,7 @@ public:
     virtual void WriteHeader(cMemoryHeader* pHeader) const; // retail 82380268
 
 private:
+    friend class cMemoryBlock;
     unsigned int m_nAlignment; // +0x08
     bool m_bZero;              // +0x0c
     eMemType m_MemType;        // +0x10
@@ -159,6 +171,8 @@ private:
 class cMemoryAttributes_Contiguous : public cMemoryAttributes
 {
 public:
+    cMemoryAttributes_Contiguous() {}
+
     virtual eMemoryAttributeType AttributeType() const;   // retail 82380760
     virtual unsigned int Alignment() const;               // retail 82694D90 (folded)
     virtual eMemoryPool MemoryPool() const;               // retail 82A25DD0 (folded)
@@ -169,6 +183,7 @@ public:
     virtual void WriteHeader(cMemoryHeader* pHeader) const; // retail 82380768
 
 private:
+    friend class cMemoryBlock;
     unsigned int m_nAlignment;  // +0x08
     eMemType m_MemType;         // +0x0c
     unsigned long m_Attributes; // +0x10 XPhysicalAlloc protect flags
@@ -178,6 +193,8 @@ private:
 class cMemoryAttributes_XTL : public cMemoryAttributes
 {
 public:
+    cMemoryAttributes_XTL() {}
+
     virtual eMemoryAttributeType AttributeType() const;   // retail 82380428
     virtual unsigned int Alignment() const;               // retail 82380490 (todo)
     virtual eMemoryPool MemoryPool() const;               // retail 823805B0
@@ -188,19 +205,24 @@ public:
     virtual void WriteHeader(cMemoryHeader* pHeader) const; // retail 82380438
 
 private:
+    friend class cMemoryBlock;
     unsigned long m_Attributes; // +0x08 XALLOC_ATTRIBUTES
 };
 
-// Size 0x38. Holds all three attribute kinds side by side; m_AttributeType picks the live one.
+// Size 0x3c in retail (Burn: 0x38). Holds all three attribute kinds side by side; m_AttributeType picks the live one.
 class cMemoryBlock
 {
 public:
     explicit cMemoryBlock(const cMemoryAttributes_Normal& attrs)
         : m_AttributeType(eMemoryAttributeType_Normal), m_Attributes_Normal(attrs) {} // m_pMemoryAligned is left unset
+    cMemoryBlock(void* pUser, eMemCtorType ctorType); // retail 82380BC0 (leaf, no .pdata)
 
     void Allocate();                       // retail 82380A78
     void AllocatePhysical();               // retail 823808C8
+    void Deallocate();                     // retail 82380C78 (2516 callers: inlined delete)
     unsigned char* MemoryUser() const { return m_pMemoryAligned + kMemoryHeaderSize; }
+    unsigned char* MemoryAligned() const { return m_pMemoryAligned; }
+    unsigned char* MemoryUnaligned() const { return m_pMemoryAligned - Header().m_nAlignmentIncrement; }
     unsigned int SizeActual() const;       // retail 82380DB0
     const cMemoryAttributes& Attributes() const;
 
@@ -213,6 +235,58 @@ private:
     cMemoryAttributes_Contiguous m_Attributes_Contiguous; // +0x1c
     cMemoryAttributes_XTL m_Attributes_XTL;              // +0x30
 };
+
+// Allocates through the pool the attributes pick. Inlined into operator new and cAllocator::allocate.
+inline void* AllocateNormal(unsigned int nSize, unsigned int nAlignment, eMemType memType)
+{
+    cMemoryBlock block(cMemoryAttributes_Normal(nSize, nAlignment, false, memType));
+    if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    return block.MemoryUser();
+}
+
+// STL allocator. Name and members come from Burn's PDB, where it also takes a file/line function;
+// retail shows no trace of one. Elements are __alignof(T)-aligned and not zeroed.
+// Retail 823C6508 = allocate() for 12-byte list nodes of pointers with eMem_Game, n folded to 1.
+template <class T, eMemType MemType>
+class cAllocator
+{
+public:
+    typedef unsigned int size_type;
+    typedef int difference_type;
+    typedef T* pointer;
+    typedef const T* const_pointer;
+    typedef T& reference;
+    typedef const T& const_reference;
+    typedef T value_type;
+
+    template <class U> struct rebind { typedef cAllocator<U, MemType> other; };
+
+    cAllocator() {}
+    cAllocator(const cAllocator&) {}
+    template <class U> cAllocator(const cAllocator<U, MemType>&) {}
+
+    pointer address(reference x) const { return &x; }
+    const_pointer address(const_reference x) const { return &x; }
+
+    pointer allocate(size_type n) { return (pointer)AllocateNormal(n * sizeof(T), __alignof(T), MemType); }
+    pointer allocate(size_type n, const void*) { return allocate(n); }
+    void deallocate(pointer p, size_type)
+    {
+        cMemoryBlock block(p, eMemCtorType_None); // ctor type unknown; retail ignores it
+        block.Deallocate();
+    }
+    void construct(pointer p, const T& val) { new ((void*)p) T(val); }
+    void destroy(pointer p) { p->~T(); }
+    size_type max_size() const { size_type n = (size_type)(-1) / sizeof(T); return 0 < n ? n : 1; }
+};
+
+template <class T, class U, eMemType M>
+inline bool operator==(const cAllocator<T, M>&, const cAllocator<U, M>&) { return true; }
+template <class T, class U, eMemType M>
+inline bool operator!=(const cAllocator<T, M>&, const cAllocator<U, M>&) { return false; }
 
 } // namespace Fun_Runtime
 
