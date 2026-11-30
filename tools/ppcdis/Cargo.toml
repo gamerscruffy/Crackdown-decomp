@@ -1,0 +1,8 @@
+[package]
+name = "ppcdis"
+version = "0.1.0"
+edition = "2021"
+description = "Disassemble functions of the VA-laid-out Xenon PE (orig/default.pe and the prototype PEs)"
+
+[dependencies]
+powerpc = "=0.4.1"

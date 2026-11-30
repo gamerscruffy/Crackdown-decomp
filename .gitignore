@@ -32,3 +32,6 @@ graft/
 .trail/cache/
 .claude/settings.local.json
 __pycache__/
+
+# Rust build output
+tools/ppcdis/target/

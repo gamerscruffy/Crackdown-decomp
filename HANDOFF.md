@@ -1,10 +1,10 @@
-# HANDOFF — Crackdown (X360) decomp
-- Rules and reference material: `.claude/CLAUDE.md` (read first).
-- Retail `orig/default.pe`: PPC BE, base 0x82000000, XDK 2.0.4802. 27,476 funcs in `functions.csv` (from .pdata).
-- Apr 2007 build 01.24.04.3000 dumped to `orig/proto_2007-04-30/` (Final/Test/Release + `meta/` logs). Its Final shares 79% of retail funcs byte-for-byte (masked immediates) -> primary matching reference.
-- Mar 2006 prototype in `orig/proto_2006-03-21/` (older; Release.pe == CW_RW4_Release.pe duplicate, left in place).
-- `source_paths.txt`: 1,967 original source paths; tree root `z:\rtw\depts\prog\libraries\shared\<subsystem>`.
-- Ghidra 12.2 in `tools/`; retail imported -> `ghidra/Crackdown.gpr`: 27,316/27,476 pdata funcs created, 160 failed; ~9.4k "body repair overlap" errors in `ghidra/import.log` (likely VMX128 bad decodes + tail calls) — investigate before relying on bodies.
-- Git: `main` tracks github.com/gamerscruffy/Crackdown-decomp; commit+push source-only at end of every full response (see CLAUDE.md).
-- BLOCKERS: XDK 2.0.4802 compiler + libs must be supplied by user; Ghidra lacks VMX128.
-- NEXT: Python PDB dumper (Burn types); import 2007 Release.pe into Ghidra and carry names/bodies over to retail via masked-byte + string + call-graph matching; scaffold `src/` mirroring the original tree.
+# Handoff (2026-11-30)
+- Xenon Ghidra language now decodes VMX128 + lvlx/lvrx/stvlx/stvrx; installed via tools/ghidra_xenon/install.py.
+- Retail re-import into ghidra/CrackdownX.gpr: first run died (OOM at 2G heap); re-running with 8G. Check
+  ghidra/importX.log for STATS; pre-script made 27,706 pdata/helper functions + 9,180 gap_* leaf candidates.
+- First module written (functional, not yet compiled): src/shared/fundamental/cRandGen.h, cRandManager.h/.cpp.
+  Unregister's count decrement outside the lock is marked ORIGINAL BUG.
+- Still missing: ASSERT and the debug operator new(size, cat, file, line) (retail sub_82381650) headers.
+- Next: name the std::list/allocator helpers (823C6508, 82384160, 82380BC0, 82380C78), then the memory
+  manager behind operator new, then work outward from fundamental/.
+- XDK 2.0.4802 compiler still needed from the user for byte matching.

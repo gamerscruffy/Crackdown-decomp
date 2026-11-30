@@ -50,11 +50,22 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
 - Retail binary has almost no RTTI (6 std classes); names come from strings, the prototype and the PDB.
 
 ## Tools
-- Ghidra 12.2: `tools/ghidra_12.2_PUBLIC` (gitignored). Project `ghidra/Crackdown.gpr`, imported raw at
-  0x82000000, language `PowerPC:BE:64:A2ALT-32addr`, functions created from `.pdata` by
-  `tools/ghidra_scripts/CreatePdataFunctions.java`.
-  WATCH OUT: stock Ghidra does not decode Xenon VMX128 opcodes; vector-heavy functions show bad
-  instructions. Don't trust Ghidra's output for those without checking raw words.
+- Ghidra 12.2: `tools/ghidra_12.2_PUBLIC` (gitignored). Use project `ghidra/CrackdownX.gpr` (the old
+  `Crackdown.gpr` uses stock A2ALT and mis-decodes vector code). Language `PowerPC:BE:64:Xenon` from
+  `tools/ghidra_xenon/` (VMX128 + lvlx/lvrx/stvlx/stvrx families, generated from the `powerpc` Rust crate by
+  `gen_vmx128.py`); `python -I tools/ghidra_xenon/install.py` installs it and derives `ppc_isa_xenon.sinc`
+  (stock ISA minus Book-E stvepx/stvepxl, whose encodings Xenon reuses for lvrxl/lvlxl).
+  Import: `sh tools/ghidra_scripts/import_retail.sh` (8G heap; 2G runs out of memory). Its pre-script
+  `CreatePdataFunctions.java` makes functions from `.pdata`, splits the save/restore helpers, and adds
+  `gap_*` candidates for leaf functions that have no `.pdata`.
+- `orig/*.pe` files are laid out by VA: file offset = VA - 0x82000000.
+- `tools/ppcdis/target/release/ppcdis.exe <pe> 0xADDR [count]`: fast Xenon disassembler (Rust, `cargo build
+  --release --offline`). No count = the whole `.pdata` function; it annotates call targets and lis/addi strings.
+- `python -I tools/xref.py <pe> <string|0xADDR>...`: code references to a string or address (lis+D-form pairs).
+- `python -I tools/pdb_types.py <pdb> <class>...`: class layouts and methods from Burn's PDB.
+- Release-build ASSERT strings are UTF-16BE (L"ASSERT", L"NoCat"); search them as wide strings.
+- `C:\Users\Colton\Downloads\Decomp\Crackdown2-Decomp` is a friend's Crackdown 2 project: read-only reference,
+  never edit it.
 - XexTool v6.3: `C:\Users\Colton\Downloads\XexTool_v6.3\xextool.exe`.
 - Python: use `python -I` for scripts reading game data.
 

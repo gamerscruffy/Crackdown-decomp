@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Xbox 360 Xenon: PowerPC BE 64-bit regs, 32-bit addressing, AltiVec + VMX128. Installed by tools/ghidra_xenon/install.py -->
+<language_definitions>
+  <language processor="PowerPC"
+            endian="big"
+            size="32"
+            variant="Xenon-VMX128"
+            version="1.0"
+            slafile="ppc_64_xenon_be.sla"
+            processorspec="ppc_64.pspec"
+            manualindexfile="../manuals/PowerISA.idx"
+            id="PowerPC:BE:64:Xenon">
+    <description>Xbox 360 Xenon: Power ISA Big Endian w/AltiVec + VMX128, 32-bit addressing</description>
+    <truncate_space space="ram" size="4"/>
+    <compiler name="default" spec="ppc_64_32.cspec" id="default"/>
+    <external_name tool="DWARF.register.mapping.file" name="ppc.dwarf"/>
+  </language>
+</language_definitions>
