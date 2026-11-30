@@ -21,8 +21,6 @@ namespace Fun_Runtime
 
 cSpew G_Spew; // retail 8306F450
 
-bool g_bSpewCrashing = false; // retail 82DE262E
-
 // retail 82B1F400. Retail's initializer does not zero the two vectors' pointers (only reserve(100), which
 // tests them, and the four scalar stores below); .bss already holds zeros.
 cSpew::cSpew()
@@ -128,8 +126,7 @@ bool cSpew::ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const
 
     if (IsFundamentalInitialised())
     {
-        g_bSpewCrashing = true;
-        cLog::Commit();
+        cLog::Commit(); // sets cLog::s_bCommitRequested (82DE262E) first
     }
 
     for (std::vector<CrashHandler>::iterator it = m_CrashHandlerVec.begin(); it != m_CrashHandlerVec.end(); ++it)
