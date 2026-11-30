@@ -51,7 +51,7 @@ cAllocationTypeSize& cAllocationTypeSize::Instance()
 
 // --- cMemoryAttributes ---------------------------------------------------------------------------
 
-eMemType_XTL cMemoryAttributes::XTLMemoryType() const { return eMemType_XTL_None; }
+eMemType_XTL cMemoryAttributes::XTLMemoryType() const { return eMemType_XTL_Game; }
 
 // --- cMemoryAttributes_Normal --------------------------------------------------------------------
 
@@ -60,7 +60,7 @@ unsigned int cMemoryAttributes_Normal::Alignment() const { return m_nAlignment; 
 unsigned long cMemoryAttributes_Normal::ContiguousAttributes() const { return PAGE_READWRITE; }
 bool cMemoryAttributes_Normal::Zero() const { return m_bZero; }
 eMemType cMemoryAttributes_Normal::MemoryType() const { return m_MemType; }
-eMemType_XTL cMemoryAttributes_Normal::XTLMemoryType() const { return eMemType_XTL_None; }
+eMemType_XTL cMemoryAttributes_Normal::XTLMemoryType() const { return eMemType_XTL_Game; }
 
 // retail 823802D0: graphics categories go to physical memory.
 eMemoryPool cMemoryAttributes_Normal::MemoryPool() const
@@ -94,7 +94,7 @@ eMemoryPool cMemoryAttributes_Contiguous::MemoryPool() const { return eMemoryPoo
 unsigned long cMemoryAttributes_Contiguous::ContiguousAttributes() const { return m_Attributes; }
 bool cMemoryAttributes_Contiguous::Zero() const { return false; }
 eMemType cMemoryAttributes_Contiguous::MemoryType() const { return m_MemType; }
-eMemType_XTL cMemoryAttributes_Contiguous::XTLMemoryType() const { return eMemType_XTL_None; }
+eMemType_XTL cMemoryAttributes_Contiguous::XTLMemoryType() const { return eMemType_XTL_Game; }
 
 // retail 82380768
 void cMemoryAttributes_Contiguous::WriteHeader(cMemoryHeader* pHeader) const
@@ -130,8 +130,89 @@ void cMemoryAttributes_XTL::WriteHeader(cMemoryHeader* pHeader) const
     p->m_nSize = m_nSize;
 }
 
-// TODO: cMemoryAttributes_XTL::Alignment (82380490), ContiguousAttributes (823805D0) and
-// XTLMemoryType (82380630) decode XALLOC_ATTRIBUTES fields through jump tables.
+// XALLOC_ATTRIBUTES as retail reads it: bit 31 dwMemoryType, bit 30 dwZeroInitialize, bits 29-28
+// dwMemoryProtect, bits 27-24 dwAlignment, bits 23-16 dwAllocatorId.
+#define XTL_ALIGNMENT(a)   (((a) >> 24) & 0xF)
+#define XTL_PROTECT(a)     (((a) >> 28) & 0x3)
+#define XTL_ALLOCATORID(a) (((a) >> 16) & 0xFF)
+
+// retail 82380490 (leaf). Physical blocks decode XALLOC_PHYSICAL_ALIGNMENT_*, heap blocks XALLOC_ALIGNMENT_*.
+unsigned int cMemoryAttributes_XTL::Alignment() const
+{
+    switch (cMemoryAttributes_XTL::MemoryPool()) // inlined: bit 31, 0 = heap, 1 = physical
+    {
+    case eMemoryPool_DougLea:
+        switch (XTL_ALIGNMENT(m_Attributes))
+        {
+        case 1: return 4;
+        case 2: return 8;
+        case 4: return 16;
+        default: return 16;
+        }
+    case eMemoryPool_ContiguousPhysical:
+        switch (XTL_ALIGNMENT(m_Attributes))
+        {
+        case 2: return 4;
+        case 3: return 8;
+        case 4: return 16;
+        case 5: return 0x20;
+        case 6: return 0x40;
+        case 7: return 0x80;
+        case 8: return 0x100;
+        case 9: return 0x200;
+        case 10: return 0x400;
+        case 11: return 0x800;
+        // ORIGINAL BUG: 13 (XALLOC_PHYSICAL_ALIGNMENT_8K) has no case and gets the 4K default.
+        case 14: return 0x4000;
+        case 15: return 0x8000;
+        default: return 0x1000;
+        }
+    default:
+        return 16;
+    }
+}
+
+// retail 823805D0 (leaf). dwMemoryProtect -> XPhysicalAlloc protect flags.
+unsigned long cMemoryAttributes_XTL::ContiguousAttributes() const
+{
+    switch (XTL_PROTECT(m_Attributes))
+    {
+    case 0: return MEM_LARGE_PAGES | PAGE_WRITECOMBINE | PAGE_READWRITE; // XALLOC_MEMPROTECT_WRITECOMBINE_LARGE_PAGES
+    case 1: return PAGE_NOCACHE | PAGE_READWRITE;
+    case 3: return PAGE_WRITECOMBINE | PAGE_READWRITE;
+    default: return PAGE_READWRITE;
+    }
+}
+
+// retail 82380630 (leaf). Maps dwAllocatorId to a counter. Ids 0x00-0x7f belong to the game,
+// 0xc0-0xff to middleware; unmapped Microsoft ids (0x91-0xbf) count as Other.
+eMemType_XTL cMemoryAttributes_XTL::XTLMemoryType() const
+{
+    unsigned int id = XTL_ALLOCATORID(m_Attributes);
+    switch (id)
+    {
+    case 0x80: return eMemType_XTL_D3D;
+    case 0x81: return eMemType_XTL_D3DX;
+    case 0x82: return eMemType_XTL_XAudio;
+    case 0x83: return eMemType_XTL_System;
+    case 0x84: return eMemType_XTL_XACT;
+    case 0x85: return eMemType_XTL_Kernel;
+    case 0x86: return eMemType_XTL_Kernel;
+    case 0x87: return eMemType_XTL_Debug;
+    case 0x88: return eMemType_XTL_XGraphics;
+    case 0x89: return eMemType_XTL_XOnline;
+    case 0x8A: return eMemType_XTL_Voice_LowLevel;
+    case 0x8B: return eMemType_XTL_Voice_HighLevel;
+    case 0x8C: return eMemType_XTL_USB;
+    case 0x8D: return eMemType_XTL_XMV;
+    case 0x8E: return eMemType_XTL_D3DShaderCompiler;
+    case 0x8F: return eMemType_XTL_XUI;
+    case 0x90: return eMemType_XTL_Async;
+    }
+    if (id >= 0xC0 && id <= 0xFF)
+        return eMemType_XTL_Middleware;
+    return id > 0x7F ? eMemType_XTL_Other : eMemType_XTL_Game;
+}
 
 // --- cMemoryBlock --------------------------------------------------------------------------------
 
@@ -344,10 +425,113 @@ void FunFree(void* p, eMemCtorType ctorType, const char* pFile, unsigned int nLi
 
 } // namespace Fun_Runtime
 
+// --- Memory budget ------------------------------------------------------------------------------
+
+namespace Fun_Runtime
+{
+
+cMemoryBudget* g_pMemoryBudget; // retail 82DE2664
+static unsigned char* s_pMemoryBudgetMarker; // retail 82D7B3FC. 1-byte block, freed by the usage dump.
+
+cMemoryBudget::cMemoryBudget()
+{
+    QueryPerformanceCounter(&m_StartTime); // retail 827438A0
+    for (int stat = 0; stat < eMemoryStat_Count; ++stat)
+    {
+        for (int type = 0; type < eMem_Max; ++type)
+        {
+            m_Budget[stat][type] = 0;
+            m_bExceeded[stat][type] = false;
+        }
+    }
+}
+
+// retail 8237FD10. The marker allocation carries an earlier line number (2443), so it most likely
+// comes from an inline helper defined above this function in the original file.
+void CreateMemoryBudget()
+{
+    g_pMemoryBudget = new ((eMemType)0x23, __FILE__, 2670) cMemoryBudget;
+    s_pMemoryBudgetMarker = new ((eMemType)0x23, __FILE__, 2443) unsigned char;
+}
+
+// retail 823817F8
+unsigned __int64 cMemoryBudget::Usage(eMemType memType, eMemoryStat stat) const
+{
+    switch (stat)
+    {
+    case eMemoryStat_Current:
+        if (memType < eMem_Max)
+            return cAllocationTypeSize::Instance().Get(memType);
+        break;
+    case eMemoryStat_Average:
+        if (memType < eMem_Max)
+            return cAllocationTypeSize::Instance().GetAverage(memType);
+        break;
+    case eMemoryStat_Max:
+        if (memType < eMem_Max)
+            return cAllocationTypeSize::Instance().GetMax(memType);
+        break;
+    }
+    return 0;
+}
+
+} // namespace Fun_Runtime
+
 // --- operator new --------------------------------------------------------------------------------
 
 // retail 82381650. 16-byte aligned, not zeroed. pFile/nLine are unused in Final.
 void* operator new(size_t nSize, eMemType memType, const char* pFile, int nLine)
 {
     return AllocateNormal(nSize, 16, memType);
+}
+
+// retail 823816E0 (97 callers, mostly STL). 16-byte aligned, not zeroed.
+void* operator new(size_t nSize)
+{
+    return AllocateNormal(nSize, 16, eMem_Default_New);
+}
+
+// retail 82381778
+void operator delete(void* p)
+{
+    if (p != 0)
+    {
+        cMemoryBlock block(p, eMemCtorType_New);
+        block.Deallocate();
+    }
+}
+
+// retail 823817B8
+void operator delete[](void* p)
+{
+    if (p != 0)
+    {
+        cMemoryBlock block(p, eMemCtorType_ArrayNew);
+        block.Deallocate();
+    }
+}
+
+// --- XTL allocator overrides ---------------------------------------------------------------------
+// The title supplies XMemAlloc/XMemFree, so every XDK library (D3D, XAudio, XUI, ...) allocates through
+// the memory manager. 311 callers / 241 callers.
+
+// retail 823818E0
+LPVOID WINAPI XMemAlloc(SIZE_T dwSize, DWORD dwAllocAttributes)
+{
+    cMemoryBlock block(cMemoryAttributes_XTL(dwSize, dwAllocAttributes));
+    if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    return block.MemoryUser();
+}
+
+// retail 82381960. dwAllocAttributes is ignored; the header knows how the block was made.
+VOID WINAPI XMemFree(PVOID pAddress, DWORD dwAllocAttributes)
+{
+    if (pAddress != 0)
+    {
+        cMemoryBlock block(pAddress, eMemCtorType_None);
+        block.Deallocate();
+    }
 }

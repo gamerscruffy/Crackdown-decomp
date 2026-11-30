@@ -57,10 +57,31 @@ enum eMemType
 // What the XTL attributes report as their category (retail 82380430 returns 0x42).
 #define eMem_XTL_Category ((eMemType)0x42)
 
+// XTL allocation category (Burn's names). Retail keeps 20 entries: Burn's 0..18 unchanged, then one
+// catch-all where Burn later inserted Avatar/NUI/XRN before eMemType_XTL_Other.
 enum eMemType_XTL
 {
-    eMemType_XTL_None = 0x12, // what Normal/Contiguous return (retail 825508C0)
-    eMemType_XTL_Max = 0x14   // retail cAllocationTypeSize keeps 20 XTL counters (Burn: 26)
+    eMemType_XTL_D3D = 0,
+    eMemType_XTL_D3DShaderCompiler = 1,
+    eMemType_XTL_D3DX = 2,
+    eMemType_XTL_XGraphics = 3,
+    eMemType_XTL_XMV = 4,
+    eMemType_XTL_XUI = 5,
+    eMemType_XTL_XAudio = 6,
+    eMemType_XTL_XACT = 7,
+    eMemType_XTL_Voice_HighLevel = 8,
+    eMemType_XTL_Voice_LowLevel = 9,
+    eMemType_XTL_XOnline = 10,
+    eMemType_XTL_Camera = 11,
+    eMemType_XTL_USB = 12,
+    eMemType_XTL_Async = 13,
+    eMemType_XTL_Debug = 14,
+    eMemType_XTL_Kernel = 15,
+    eMemType_XTL_System = 16,
+    eMemType_XTL_Middleware = 17,
+    eMemType_XTL_Game = 18,  // also what Normal/Contiguous report (retail 825508C0)
+    eMemType_XTL_Other = 19,
+    eMemType_XTL_Max = 20    // retail cAllocationTypeSize keeps 20 XTL counters (Burn: 26)
 };
 
 namespace Fun_Runtime
@@ -196,15 +217,17 @@ private:
 class cMemoryAttributes_XTL : public cMemoryAttributes
 {
 public:
+    cMemoryAttributes_XTL(unsigned int nSize, unsigned long attributes)
+        : cMemoryAttributes(nSize), m_Attributes(attributes) {}
     cMemoryAttributes_XTL() {}
 
     virtual eMemoryAttributeType AttributeType() const;   // retail 82380428
-    virtual unsigned int Alignment() const;               // retail 82380490 (todo)
+    virtual unsigned int Alignment() const;               // retail 82380490
     virtual eMemoryPool MemoryPool() const;               // retail 823805B0
-    virtual unsigned long ContiguousAttributes() const;   // retail 823805D0 (todo)
+    virtual unsigned long ContiguousAttributes() const;   // retail 823805D0
     virtual bool Zero() const;                            // retail 82380750
     virtual eMemType MemoryType() const;                  // retail 82380430
-    virtual eMemType_XTL XTLMemoryType() const;           // retail 82380630 (todo)
+    virtual eMemType_XTL XTLMemoryType() const;           // retail 82380630
     virtual void WriteHeader(cMemoryHeader* pHeader) const; // retail 82380438
 
 private:
@@ -220,6 +243,8 @@ public:
         : m_AttributeType(eMemoryAttributeType_Normal), m_Attributes_Normal(attrs) {} // m_pMemoryAligned is left unset
     explicit cMemoryBlock(const cMemoryAttributes_Contiguous& attrs)
         : m_AttributeType(eMemoryAttributeType_Contiguous), m_Attributes_Contiguous(attrs) {}
+    explicit cMemoryBlock(const cMemoryAttributes_XTL& attrs)
+        : m_AttributeType(eMemoryAttributeType_XTL), m_Attributes_XTL(attrs) {}
     cMemoryBlock(void* pUser, eMemCtorType ctorType); // retail 82380BC0 (leaf, no .pdata)
 
     void Allocate();                       // retail 82380A78
@@ -294,6 +319,30 @@ class cAllocationTypeSize
 public:
     static cAllocationTypeSize& Instance(); // retail 823807D0
 
+    // Burn's getters. Each reads one counter under its lock; the 0..eMem_Max range check is done by
+    // the callers (it comes before the Instance() call in retail).
+    unsigned __int64 Get(eMemType memType)
+    {
+        m_Lock.Lock();
+        unsigned __int64 n = m_SizeMem[memType];
+        m_Lock.Unlock();
+        return n;
+    }
+    unsigned __int64 GetMax(eMemType memType)
+    {
+        m_Lock.Lock();
+        unsigned __int64 n = m_SizeMaxMem[memType];
+        m_Lock.Unlock();
+        return n;
+    }
+    unsigned __int64 GetAverage(eMemType memType)
+    {
+        m_LockAverage.Lock();
+        unsigned __int64 n = m_SizeAverageMem[memType];
+        m_LockAverage.Unlock();
+        return n;
+    }
+
     Mutex m_DLHeapLock;  // +0x000 guards DougLea_Malloc/DougLea_Free
     Mutex m_DLHeapLock2; // +0x01c
 
@@ -356,9 +405,41 @@ inline bool operator==(const cAllocator<T, M>&, const cAllocator<U, M>&) { retur
 template <class T, class U, eMemType M>
 inline bool operator!=(const cAllocator<T, M>&, const cAllocator<U, M>&) { return false; }
 
+// Which counter a budget compares against.
+enum eMemoryStat
+{
+    eMemoryStat_Current = 0,
+    eMemoryStat_Average = 1,
+    eMemoryStat_Max = 2,
+    eMemoryStat_Count = 3
+};
+
+// Per-category memory budgets, checked by the MemoryUsage.txt dump (retail 8237FDE8). No name survives
+// in any build or in Burn; class and member names are provisional. Size 0x7a0, allocated with
+// eMemType 0x23 from Memory.cpp line 2670.
+class cMemoryBudget
+{
+public:
+    cMemoryBudget(); // inlined into CreateMemoryBudget (retail 8237FD10)
+
+    // retail 823817F8. Does not use this.
+    unsigned __int64 Usage(eMemType memType, eMemoryStat stat) const;
+
+    unsigned __int64 m_Budget[eMemoryStat_Count][eMem_Max];  // +0x000 0 = no budget
+    bool m_bExceeded[eMemoryStat_Count][eMem_Max];           // +0x6c0
+    LARGE_INTEGER m_StartTime;                               // +0x798
+};
+
+extern cMemoryBudget* g_pMemoryBudget; // retail 82DE2664
+void CreateMemoryBudget();             // retail 8237FD10
+
 } // namespace Fun_Runtime
 
 // Retail 82381650 (1500 callers). Callers pass __FILE__/__LINE__ even in Final; only Release uses them.
 void* operator new(size_t nSize, eMemType memType, const char* pFile, int nLine);
+// Retail 823816E0 / 82381778 / 823817B8: the plain global operators (eMem_Default_New).
+void* operator new(size_t nSize);
+void operator delete(void* p);
+void operator delete[](void* p);
 
 #endif // MEMORY_H
