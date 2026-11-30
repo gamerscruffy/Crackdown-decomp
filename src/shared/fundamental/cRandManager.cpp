@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\cRandManager.cpp
 #include "cRandManager.h"
 #include "cRandGen.h"
+#include "Memory.h"
 
 cRandManager* g_pRandManager = 0; // retail 82DE2648
 
@@ -9,7 +10,7 @@ cRandManager* g_pRandManager = 0; // retail 82DE2648
 void cRandManager::Create()
 {
     ASSERT(g_pRandManager == 0); // line 24 (Release only)
-    g_pRandManager = new(sizeof(cRandManager), 3, __FILE__, 25) cRandManager;
+    g_pRandManager = new(eMem_Game, __FILE__, 25) cRandManager;
     InitializeCriticalSection(&g_pRandManager->m_Lock);
     g_pRandManager->m_nNumGens = 0;
 }
