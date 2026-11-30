@@ -400,7 +400,7 @@ public:
         m_Lock.Unlock();
     }
 
-    Mutex m_DLHeapLock;  // +0x000 guards DougLea_Malloc/DougLea_Free
+    Mutex m_DLHeapLock;  // +0x000 guards dlmalloc/dlfree
     Mutex m_DLHeapLock2; // +0x01c
 
 private:

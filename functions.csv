@@ -5557,16 +5557,16 @@ address,size,prolog_insns,has_eh,status,name
 0x8237D868,128,4,0,functional,Fun_Runtime::cClass::RetClass(unsigned int)
 0x8237D8E8,464,3,0,functional,Fun_Runtime::cClass::OutputClassList
 0x8237DAB8,140,5,0,todo,sub_8237DAB8
-0x8237DB48,192,5,0,todo,sub_8237DB48
-0x8237DC08,248,5,0,todo,sub_8237DC08
-0x8237DD00,1012,2,0,todo,sub_8237DD00
-0x8237E0F8,772,2,0,todo,sub_8237E0F8
-0x8237E400,840,3,0,todo,sub_8237E400
-0x8237E748,1344,3,0,todo,sub_8237E748
-0x8237EC88,1344,2,0,todo,sub_8237EC88
-0x8237F1C8,632,2,0,todo,sub_8237F1C8
-0x8237F440,768,5,0,todo,sub_8237F440
-0x8237F740,1488,5,0,todo,sub_8237F740
+0x8237DB48,192,5,0,functional,win32munmap
+0x8237DC08,248,5,0,functional,mmap_alloc
+0x8237DD00,1012,2,0,functional,prepend_alloc
+0x8237E0F8,772,2,0,functional,add_segment
+0x8237E400,840,3,0,functional,sys_alloc
+0x8237E748,1344,3,0,functional,sys_trim
+0x8237EC88,1344,2,0,functional,tmalloc_large
+0x8237F1C8,632,2,0,functional,tmalloc_small
+0x8237F440,768,5,0,functional,dlmalloc
+0x8237F740,1488,5,0,functional,dlfree
 0x8237FD10,212,5,0,functional,Fun_Runtime::MemoryLimitInit
 0x8237FDE8,1140,3,0,functional,Fun_Runtime::MemoryLimitTerm
 0x82380268,104,5,0,functional,cMemoryAttributes_Normal::WriteHeader

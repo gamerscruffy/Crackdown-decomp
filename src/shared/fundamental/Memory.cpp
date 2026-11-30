@@ -2,6 +2,7 @@
 #include "Memory.h"
 #include "cString.h"
 #include "Fundamental.h"
+#include "dlmalloc.h"
 #include <stdio.h>
 #include <string.h>
 #include <new>
@@ -9,13 +10,9 @@
 using namespace Fun_Runtime;
 
 // --- Not yet decompiled; names are provisional. -------------------------------------------------
-// retail 8237F440: Doug Lea heap malloc.
-void* DougLea_Malloc(unsigned int nSize);
 // retail 82742540: called as (p, size - 1, protect) around the header write of a physical block.
 // Probably XPhysicalProtect; confirm against the XDK library before naming it.
 void PhysicalProtect(void* p, unsigned int nSize, unsigned long protect);
-// retail 8237F740: Doug Lea heap free.
-void DougLea_Free(void* p);
 
 unsigned int g_nMemoryFillValue;     // retail 82DE2658 (.bss). Fill byte for blocks that are not zeroed.
 unsigned int g_nMemoryFreeFillValue; // retail 82DE265C (.bss). Fill byte for freed blocks.
@@ -246,7 +243,7 @@ void cMemoryBlock::Allocate()
     const cMemoryAttributes& attrs = Attributes();
 
     cAllocationTypeSize::Instance().m_DLHeapLock.Lock();
-    unsigned char* pUnaligned = (unsigned char*)DougLea_Malloc(SizeActual());
+    unsigned char* pUnaligned = (unsigned char*)dlmalloc(SizeActual());
     cAllocationTypeSize::Instance().m_DLHeapLock.Unlock();
 
     if (pUnaligned == 0)
@@ -354,7 +351,7 @@ void cMemoryBlock::Deallocate()
     {
     case eMemoryPool_DougLea:
         cAllocationTypeSize::Instance().m_DLHeapLock.Lock();
-        DougLea_Free(pUnaligned);
+        dlfree(pUnaligned);
         cAllocationTypeSize::Instance().m_DLHeapLock.Unlock();
         break;
     case eMemoryPool_ContiguousPhysical:
