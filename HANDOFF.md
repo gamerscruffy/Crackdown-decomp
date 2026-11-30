@@ -1,14 +1,9 @@
-# Handoff (2026-11-30, session 2)
-- Workflow: `python -I tools/fn.py 0xADDR` first; leaf funcs without .pdata show as the previous func, so use
-  `ppcdis <pe> 0xADDR <count>` and add their tracker rows by hand (prolog 0). No compiler here: review code by eye.
-- Memory.cpp (src/shared/fundamental/Memory.h/.cpp) now functional from 82380260 through 82381960 (end of its code):
-  all attribute classes incl. XTL Alignment/ContiguousAttributes/XTLMemoryType, cMemoryBlock, cAllocationTypeSize
-  Instance + Get/GetMax/GetAverage, FunMalloc/Realloc/Free, operator new (both), delete, delete[], XMemAlloc/XMemFree
-  overrides, cMemoryBudget (provisional name) CreateMemoryBudget 8237FD10 + Usage 823817F8. eMemType_XTL 18 = Game.
-- Memory.cpp TODO: 8237FDE8 MemoryUsage.txt dump (1140 B, std::wstring/file I/O helpers 82211E38/8213BFF8/8213C1C0
-  /82ABADB0 still unnamed); Doug Lea heap 8237F1C8 (tmalloc_small), 8237F440 malloc, 8237F740 free; 82742540 PhysicalProtect.
-- Next module option: cLocalisedString.cpp at 823819A0..823821B0 (global DAT_82ba9c6c = language, 0x10 = special;
-  82381F28 singleton getter, 82381FF8 string lookup, 82381BD0 builds L"game:\Local\" path; 82382158/823821B0 = safe
-  wcsncpy/vsnprintf wrappers that zero-terminate). Naming the std::wstring helpers first would help both.
-- `trail check` gives numeric false positives (e.g. "bit 31" vs the eMemType<=31 learning); explain in commit msg.
-- Still open: 265 halt_baddata functions (conditional tail branches into import thunks); XDK 2.0.4802 compiler from user.
+# Handoff (2026-11-30, session 3)
+- Workflow: `python -I tools/fn.py 0xADDR` first; leaf funcs without .pdata show as the previous func: use `ppcdis <pe> 0xADDR <count>`, add tracker rows by hand (prolog 0). No compiler here: review by eye; opengrep scans only git-tracked files, so `git add` first.
+- DONE this session (all `functional`): cLocalisedString.cpp 823819A0..82382158 (SetLanguage, leaf GetAudioLanguage 82381A28, leaf GetLanguageCode 82381AA8, GetLocalisedPath, Load, Term, GetString 82381F28 = lazy singleton + 518 callers, LookupString) and the cString.cpp printf wrappers 82382158..82382488 (Fun_vsnwprintf/snprintf/snwprintf/_Count, cString::c_strc, cString::Format, cStringc::Format). New headers: cString.h (cString/cStringc over basic_string + cAllocator<.., eMem_Default_STL>), LocString.h (6-byte entries, blob), cLocalisedString.h (eLanguage enum from locale table; 16 = eLastLanguage = text disabled).
+- Names are provisional except class/file names; 2007 Release assert lines are noted in comments. eMemType 0x23 is used as `eMem_LocalisedString` (macro, real name unknown).
+- NEXT (natural continuation): LocString.cpp: loader 82382D00 (456 B, uses 8237A1F0/8237A240/8237A540 file I/O, 82382960/82382A78/82382BC0 helpers) and comparator 82382EC8 (4 insns, leaf); then 82382488 (1236 B cString helper used by the MemoryUsage dump).
+- Unnamed STL helpers (listed at the top of cString.h): 8213BF98 wstring(const wchar_t*), 8213BFF8 _Tidy, 8213C1C0 assign, 82211E38 operator+, 82620FC0 cString(const MyBase&), 8213BDF8/8213B6D8 narrow ctor/_Tidy, 82186EC0 cStringc(const cString&), 82383E60 vector _Insert_n, 8237AC08 FileExists (provisional).
+- Memory.cpp TODO is unchanged: 8237FDE8 MemoryUsage dump, Doug Lea heap 8237F1C8/8237F440/8237F740, 82742540 PhysicalProtect.
+- Scratch helpers (not committed; rewrite if needed): find enclosing .pdata function in any PE; scan .text for b/bl to an address (that's how leaf-function callers were found).
+- `trail check` gives numeric false positives; explain in the commit msg. Still open: 265 halt_baddata functions; XDK 2.0.4802 compiler from user.
