@@ -69,5 +69,23 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
 - XexTool v6.3: `C:\Users\Colton\Downloads\XexTool_v6.3\xextool.exe`.
 - Python: use `python -I` for scripts reading game data.
 
+## Token-efficient workflow (follow this; tokens are the budget)
+1. **Start every function with `python -I tools/fn.py 0xADDR`.** One call gives: tracker row, prototype matches
+   and name hints, strings, named callees/callers, and Ghidra's decompiled C. Add `--asm` only when the C is
+   unclear or for byte-matching details; `--no-code` for just the context. Don't separately run ppcdis, xref
+   and the PE readers for what fn.py already shows.
+2. **Decompiled C** lives in `ghidra/decomp/<top 4 hex>/<ADDR>.c` (gitignored), exported once by
+   `sh tools/ghidra_scripts/export_decomp.sh` (resumable; re-run after renaming/retyping in Ghidra by
+   deleting only the affected files - ask the user first).
+3. **Prototype map** `work/protomap.csv` + `work/retail_info.csv` (gitignored), built in ~20 s by
+   `python -I tools/protomap.py`; `python -I tools/protomap.py 0xADDR` prints one row. ~17k retail functions
+   map to the 2007 Final build (identical masked bytes, or call-graph propagation from identical bodies).
+   Hints = strings from retail and the matched builds (`Class::Method`, source file names, L"..." asserts).
+4. **Logs**: read any long log only through `python -I tools/logsum.py <log>`; never cat a whole log.
+5. **trail indexes only `src/` and `orig/`** (`trail build --only-dir src --only-dir orig`, persisted). Never
+   widen it to `ghidra/` or `work/` (37k generated files). Use fn.py and protomap for binary-side lookups.
+6. One module per session: finish, update HANDOFF.md, commit, then the user starts a fresh session.
+   Keep this file to rules and pointers.
+
 ## Session hygiene
 - Read `HANDOFF.md` at session start; overwrite it (<=10 lines) after every major task.

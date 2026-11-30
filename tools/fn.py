@@ -1,0 +1,84 @@
+"""Everything needed to decompile one retail function, in one compact block.
+
+Prints: tracker row (size/status/name), prototype matches + name hints (work/protomap.csv), strings it uses,
+callees and callers (named from functions.csv, with hints), then Ghidra's decompiled C (ghidra/decomp/) or,
+when that's missing or --asm is given, the ppcdis disassembly.
+
+Usage: python -I tools/fn.py 0xADDR [--asm] [--no-code]
+Needs: python -I tools/protomap.py (once), sh tools/ghidra_scripts/export_decomp.sh (once) for decompiled C.
+"""
+import bisect
+import csv
+import os
+import subprocess
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+MAX_CALLERS = 12
+
+
+def rows(path):
+    with open(os.path.join(ROOT, path), newline="") as f:
+        r = list(csv.reader(f))
+    return {int(x[0], 16): x for x in r[1:]}, r[0]
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = set(a for a in sys.argv[1:] if a.startswith("--"))
+    tracker, _ = rows("functions.csv")
+    pmap, phead = rows("work/protomap.csv")
+    info, _ = rows("work/retail_info.csv")
+    starts = sorted(tracker)
+    callers = {}
+    for s, r in info.items():
+        for c in r[1].split():
+            callers.setdefault(int(c, 16), set()).add(s)
+
+    def label(a):
+        t = tracker.get(a)
+        name = t[5] if t else "loc_%08X" % a
+        h = pmap.get(a, [""])[-1] if a in pmap else ""
+        return name + (" [" + h + "]" if h and not name.count("::") else "")
+
+    for q in args:
+        a = int(q, 16)
+        s = starts[max(0, bisect.bisect_right(starts, a) - 1)]
+        t = tracker[s]
+        print("## %08X  %s  size=%s status=%s" % (s, t[5], t[1], t[4]))
+        if s in pmap:
+            p = pmap[s]
+            m = ", ".join("%s=%s" % (h, v) for h, v in zip(phead[1:-2], p[1:-2]) if v)
+            print("proto: %s  (%s)" % (m or "none", p[-2] or "-"))
+            if p[-1]:
+                print("hints: " + p[-1])
+        if s in info and info[s][2]:
+            print("strings: " + info[s][2])
+        if s in info and info[s][1]:
+            seen = []
+            for c in info[s][1].split():
+                if c not in seen:
+                    seen.append(c)
+            print("calls:")
+            for c in seen:
+                print("  %s  %s" % (c, label(int(c, 16))))
+        cs = sorted(callers.get(s, ()))
+        if cs:
+            print("called by (%d):%s" % (len(cs), " (first %d)" % MAX_CALLERS if len(cs) > MAX_CALLERS else ""))
+            for c in cs[:MAX_CALLERS]:
+                print("  %08X  %s" % (c, label(c)))
+        if "--no-code" in flags:
+            continue
+        c_path = os.path.join(ROOT, "ghidra", "decomp", "%04X" % (s >> 16), "%08X.c" % s)
+        if "--asm" not in flags and os.path.exists(c_path):
+            print("```c")
+            print(open(c_path, encoding="utf-8").read().strip())
+            print("```")
+        else:
+            exe = os.path.join(ROOT, "tools", "ppcdis", "target", "release", "ppcdis.exe")
+            print(subprocess.run([exe, os.path.join(ROOT, "orig", "default.pe"), "0x%08X" % s],
+                                 capture_output=True, text=True).stdout.rstrip())
+
+
+if __name__ == "__main__":
+    main()

@@ -35,3 +35,6 @@ __pycache__/
 
 # Rust build output
 tools/ppcdis/target/
+
+# Data derived from the original builds (protomap etc.)
+work/

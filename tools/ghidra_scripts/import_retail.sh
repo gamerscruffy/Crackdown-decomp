@@ -9,4 +9,5 @@ export JAVA_HOME="${JAVA_HOME:-C:/Program Files/Eclipse Adoptium/jdk-17.0.20.101
   -processor "PowerPC:BE:64:Xenon" -cspec default \
   -scriptPath "$D/tools/ghidra_scripts" \
   -preScript CreatePdataFunctions.java "$D/functions.csv" "$D/ghidra/import_failures.txt" \
+  -preScript MarkImportThunks.java \
   -postScript ImportStats.java -max-cpu 8 < /dev/null > "$D/ghidra/importX.log" 2>&1
