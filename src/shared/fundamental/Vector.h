@@ -1,0 +1,36 @@
+// z:\rtw\depts\prog\libraries\shared\fundamental\Vector.h
+// Fun_Runtime::Vec3 (Burn: size 0x10, one __vector4; w is never written by the float constructors).
+// Only what the decompiled code uses is declared.
+#ifndef VECTOR_H
+#define VECTOR_H
+
+#include <xtl.h>
+#include <xboxmath.h>
+
+namespace Fun_Runtime
+{
+
+class Vec3
+{
+public:
+    Vec3() {}
+    Vec3(float x, float y, float z)
+    {
+        m_Vector.x = x;
+        m_Vector.y = y;
+        m_Vector.z = z;
+    }
+
+    float& X() { return m_Vector.x; }
+    float& Y() { return m_Vector.y; }
+    float& Z() { return m_Vector.z; }
+    const float& X() const { return m_Vector.x; }
+    const float& Y() const { return m_Vector.y; }
+    const float& Z() const { return m_Vector.z; }
+
+    __vector4 m_Vector; // +0x00
+};
+
+} // namespace Fun_Runtime
+
+#endif // VECTOR_H
