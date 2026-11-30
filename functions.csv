@@ -5451,19 +5451,19 @@ address,size,prolog_insns,has_eh,status,name
 0x82377C48,132,3,0,functional,cSpewString::SpewString
 0x82377CD0,236,3,0,functional,cSpew::ShowSpewDialog
 0x82377DC0,648,4,0,functional,cSpew::Default_SpewHandler
-0x82378048,92,10,0,todo,sub_82378048
+0x82378048,92,10,0,functional,Fun_Runtime::_OutputDebugPrintf
 0x823780A8,168,4,0,functional,cRandManager::Create
 0x82378150,108,5,0,functional,cRandManager::Register
 0x823781C0,232,3,0,functional,cRandManager::Unregister
-0x823782A8,96,5,0,todo,sub_823782A8
-0x82378308,92,5,0,todo,sub_82378308
+0x823782A8,96,5,0,functional,cRandGen::cRandGen
+0x82378308,92,5,0,functional,cRandGen::cRandGen(unsigned int)
 0x82378368,296,3,0,todo,sub_82378368
 0x82378490,336,2,0,todo,sub_82378490
 0x82378750,392,4,0,todo,sub_82378750
 0x823788D8,408,4,0,todo,sub_823788D8
 0x82378A70,268,4,0,todo,sub_82378A70
 0x82378B80,220,3,0,todo,sub_82378B80
-0x82378E70,52,3,0,todo,sub_82378E70
+0x82378E70,52,3,0,functional,Fun_Runtime::cMutex::TryToLock
 0x82378EC0,124,4,0,functional,Fun_Runtime::cReadWriteLock::LockWrite
 0x82378F40,100,4,0,functional,Fun_Runtime::cReadWriteLock::ReleaseWrite
 0x82378FA8,80,3,0,functional,Fun_Runtime::ThreadEntry
@@ -5481,7 +5481,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82379D00,120,4,0,functional,Fun_Runtime::cThreadManager::RetTM
 0x82379D78,120,4,0,functional,Fun_Runtime::cThreadManager::RetIDList
 0x82379DF0,172,3,0,functional,Fun_Runtime::cThreadManager::UnRegisterThread
-0x82379EA0,304,3,0,todo,Fun_Runtime::cThreadManager::SuspendAllThreads
+0x82379EA0,304,3,0,functional,Fun_Runtime::cThreadManager::SuspendAllThreads
 0x82379FD0,92,4,0,functional,Fun_Runtime::cMultiThreadingObject::~cMultiThreadingObject
 0x8237A048,72,3,0,functional,Fun_Runtime::cMultiThreadingObject::TryWaitOn
 0x8237A090,92,4,0,functional,Fun_Runtime::cThreadSyncEvent::cThreadSyncEvent
@@ -5503,9 +5503,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8237AB78,140,3,0,functional,cFile::CreateDir
 0x8237AC08,132,3,0,functional,cFile::DoesFileExist
 0x8237AC90,92,4,0,functional,cFile::GetExeDir
-0x8237ACF0,108,3,0,functional,cFile::FindFirst
-0x8237AD60,108,3,0,todo,sub_8237AD60
-0x8237ADD0,856,3,0,todo,sub_8237ADD0
+0x8237ACF0,108,3,0,functional,Fun_Runtime::cFile::FindFirstFile
+0x8237AD60,108,3,0,functional,Fun_Runtime::cFile::Delete
+0x8237ADD0,856,3,0,functional,Fun_Runtime::cFile::DelTree
 0x8237B128,92,4,0,todo,sub_8237B128
 0x8237B188,104,5,0,todo,sub_8237B188
 0x8237B1F0,96,4,0,todo,sub_8237B1F0

@@ -100,6 +100,11 @@ extern cSpew G_Spew;                             // retail 8306F450 (right after
 // Set before the crash handlers run for an assert or exception (provisional name). retail 82DE262E
 extern bool g_bSpewCrashing;
 
+// Formats a debug message into a local buffer (Burn's name; file provisional). Final keeps the
+// formatting but drops the output. retail 82378048 (14 callers: resource manager, HUD). Called directly, not
+// through G_Spew, by the Final form of a spew macro whose Release form is a full G_Spew emit.
+void _OutputDebugPrintf(const wchar_t* pFormat, ...);
+
 } // namespace Fun_Runtime
 
 #endif // CSPEW_H

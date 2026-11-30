@@ -10,11 +10,22 @@
 class cRandGen
 {
 public:
-    // Release 82D24B18. Retail inlines it into ~130 static initializers (e.g. 82AF87F0).
+    // Release 82D24B18. Retail inlines it into ~130 static initializers (e.g. 82AF87F0); its out-of-line
+    // copy (COMDAT, emitted after cRandManager.cpp) is retail 823782A8 (20 callers, e.g. cAiManager).
     cRandGen()
     {
         m_nNext = 0;
         m_nSeed = 0;
+        if (g_pRandManager == 0)
+            cRandManager::Create();
+        g_pRandManager->Register(this);
+    }
+
+    // Out-of-line copy retail 82378308 (3 callers, e.g. cWater). Both members take the seed.
+    cRandGen(unsigned int nSeed)
+    {
+        m_nNext = nSeed;
+        m_nSeed = nSeed;
         if (g_pRandManager == 0)
             cRandManager::Create();
         g_pRandManager->Register(this);

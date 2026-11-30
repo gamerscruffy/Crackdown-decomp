@@ -116,7 +116,7 @@ void CleanUpLogFiles(const cString& sPrefix, const cString& sExtension)
 
     cString fileName;
     WIN32_FIND_DATAA findData;
-    HANDLE hFind = cFile::FindFirst(searchPath.RetString(), &findData);
+    HANDLE hFind = cFile::FindFirstFile(searchPath.RetString(), &findData);
     if (hFind != INVALID_HANDLE_VALUE)
     {
         do
@@ -129,7 +129,7 @@ void CleanUpLogFiles(const cString& sPrefix, const cString& sExtension)
                 cWStringStream1024 filePath;
                 filePath << (RetOutputDir() + L"LogFiles\\") << fileName.c_str();
                 if (nRunNum <= RetRunNum() - 20)
-                    cFile::DeleteFiles(cString(filePath.RetString()));
+                    cFile::DelTree(cString(filePath.RetString()));
             }
         } while (FindNextFileA(hFind, &findData)); // retail 827434A8
         FindClose(hFind);                          // retail 82742480

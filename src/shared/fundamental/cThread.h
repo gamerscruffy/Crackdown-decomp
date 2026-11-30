@@ -64,6 +64,7 @@ public:
     static void UnlockAccessToThreads();                                          // retail 82379C90
     static void RegisterThread(void* hThread);                                    // inlined only
     static void UnRegisterThread(void* hThread);                                  // retail 82379DF0
+    static void SuspendAllThreads();                                              // retail 82379EA0
 
     // Gives the calling thread the next thread ID. Inlined into FundamentalInit (retail 82377278).
     static void SetupSystemThreadId();

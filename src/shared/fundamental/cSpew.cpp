@@ -13,6 +13,8 @@
 #include <algorithm>
 #include <wchar.h>
 #include <wctype.h>
+#include <stdarg.h>
+#include <stdio.h>
 
 namespace Fun_Runtime
 {
@@ -181,6 +183,17 @@ bool cSpew::Default_SpewHandler(const wchar_t* pFileW, const char* pFile, int nL
     wchar_t message[0x400];
     Fun_snwprintf(message, 0x400, L"%s::%s:  %s", pTypeName, pCategory, pMessage);
     return ShowSpewDialog(pFile, nLine, eType, message);
+}
+
+// retail 82378048, the function right after Default_SpewHandler. The 2007 Release build's copy (82CFD2B8) uses
+// _vsnwprintf (823BD100) and then passes the buffer to 838EF658; Final keeps only the formatting, so the
+// result is thrown away.
+void _OutputDebugPrintf(const wchar_t* pFormat, ...)
+{
+    wchar_t buffer[0x400];
+    va_list args;
+    va_start(args, pFormat);
+    _vsnwprintf_s(buffer, 0x400, _TRUNCATE, pFormat, args); // retail 82ABBAF0
 }
 
 } // namespace Fun_Runtime

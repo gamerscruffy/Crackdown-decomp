@@ -89,11 +89,19 @@ public:
     // retail 8237AC90 (1 caller: cFundamental::Init). The executable's directory, always L"D:" on Xenon.
     // Name provisional (Burn only keeps the accessor RetExeDir).
     static void GetExeDir(cString& dir);
-    // retail 8237ACF0. FindFirstFileA on the narrowed pattern (truncated to 0xff characters). Name provisional.
-    static HANDLE FindFirst(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData);
-    // retail 8237ADD0 (not decompiled yet). Deletes the files matching the path, recursing into
-    // directories with L"\\*.*" (single-file delete 8237AD60). Name provisional.
-    static void DeleteFiles(const cString& path);
+    // retail 8237ACF0. FindFirstFileA on the narrowed pattern (truncated to 0xff characters). Burn's name; the
+    // FindFirstFile/FindNextFile/RemoveDirectory macros rename these members to ...A, as in Burn's PDB.
+    static HANDLE FindFirstFile(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData);
+    // retail 8237AD60 (callers: DelTree, 825345C8 for L"LogFiles\\RunNum.txt"). DeleteFileA on the path
+    // narrowed to at most 0x3ff characters. Burn's name.
+    static BOOL Delete(const wchar_t* pPath);
+    // retail 8237ADD0. Deletes every file matching the pattern, recursing into directories with L"\\*.*"
+    // and removing them afterwards. Burn's name.
+    static void DelTree(const cString& path);
+    // Inlined into DelTree (Burn's names). RemoveDirectory narrows the path to at most 0x3ff characters.
+    static BOOL RemoveDirectory(const wchar_t* pPath);
+    static BOOL FindNextFile(HANDLE hFind, WIN32_FIND_DATAA* pFindData) { return ::FindNextFileA(hFind, pFindData); }
+    static BOOL CloseHandle(HANDLE hHandle) { return ::CloseHandle(hHandle); }
 
     HANDLE m_Handle;          // +0x04 INVALID_HANDLE_VALUE when closed (name provisional)
     eByteOrder m_ByteOrder;   // +0x08

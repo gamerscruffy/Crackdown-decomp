@@ -1,6 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\cFile.cpp
-// Retail 8237A170..8237AD5C (8237AD60 and DeleteFiles 8237ADD0 still to do). Method names are provisional
-// apart from cFile::DoesFileExist (2007 Release assert text); the asserts the Release build has here
+// Retail 8237A170..8237B124. FindFirstFile, Delete, DelTree, RemoveDirectory, FindNextFile, CloseHandle are Burn's names, the rest
+// provisional apart from cFile::DoesFileExist (2007 Release assert text); the asserts the Release build has here
 // ("IsOpen()", "B!=0") are compiled out of Final.
 #include "cFile.h"
 #include "cString.h"
@@ -24,7 +24,7 @@ static inline void SwapBytes(T& v)
 }
 
 // Copies a wide path into a char buffer by truncating each character (no code page conversion), stopping
-// at nSize - 1 characters. Inlined into OpenForWrite, DoesFileExist and FindFirst.
+// at nSize - 1 characters. Inlined into OpenForWrite, DoesFileExist and FindFirstFile.
 static inline void NarrowPath(char* pDst, const wchar_t* pSrc, unsigned int nSize)
 {
     unsigned int i = 0;
@@ -246,12 +246,60 @@ void cFile::GetExeDir(cString& dir)
     dir = L"D:";
 }
 
-// retail 8237ACF0 (8 callers, e.g. CleanUpLogFiles, DeleteFiles, the Lua script loader)
-HANDLE cFile::FindFirst(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData)
+// retail 8237ACF0 (8 callers, e.g. CleanUpLogFiles, DelTree, the Lua script loader)
+HANDLE cFile::FindFirstFile(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData)
 {
     char narrowPattern[0x100];
     NarrowPath(narrowPattern, pPattern, sizeof(narrowPattern));
-    return FindFirstFileA(narrowPattern, pFindData); // retail 82744150
+    return ::FindFirstFileA(narrowPattern, pFindData); // retail 82744150
+}
+
+// retail 8237AD60
+BOOL cFile::Delete(const wchar_t* pPath)
+{
+    char narrowPath[0x400];
+    NarrowPath(narrowPath, pPath, sizeof(narrowPath));
+    return ::DeleteFileA(narrowPath); // retail 827441E0
+}
+
+// Inlined into DelTree.
+BOOL cFile::RemoveDirectory(const wchar_t* pPath)
+{
+    char narrowPath[0x400];
+    NarrowPath(narrowPath, pPath, sizeof(narrowPath));
+    return ::RemoveDirectoryA(narrowPath); // retail 82744298
+}
+
+// retail 8237ADD0 (callers: CleanUpLogFiles, itself, 82460F98 for the network logs). The temporaries are
+// built as str + str (operator+ 8217AE08) with the wildcard as its own string, constructed first. The loop's
+// name string is destroyed after FindNextFileA (827434A8), so the test sits inside the loop body.
+void cFile::DelTree(const cString& path)
+{
+    WIN32_FIND_DATAA findData;
+    HANDLE hFind = FindFirstFile(path.c_str(), &findData);
+    cString dir = path.GetPath();
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        for (;;)
+        {
+            cString name(findData.cFileName);
+            if (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            {
+                cString wildcard(L"\\*.*");
+                DelTree(dir + name + wildcard);
+                RemoveDirectory((dir + name).c_str());
+            }
+            else
+            {
+                Delete((dir + name).c_str());
+            }
+            if (!FindNextFile(hFind, &findData))
+                break;
+        }
+    }
+    // ORIGINAL BUG: also reached when FindFirstFile failed, so INVALID_HANDLE_VALUE gets closed. cFile::CloseHandle
+    // is retail's CloseHandle wrapper (82742480).
+    CloseHandle(hFind);
 }
 
 } // namespace Fun_Runtime

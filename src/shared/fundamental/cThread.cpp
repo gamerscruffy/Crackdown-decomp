@@ -1,9 +1,13 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\cThread.cpp
 // Retail 82378FA8..82379FCC (after cReadWriteLock.cpp, before cMultiThreadingObject's methods). The
 // __LINE__ values passed to operator new are retail's (84, 311, 315, 409, 413).
-// SuspendAllThreads (retail 82379EA0, after UnRegisterThread) is not decompiled yet.
 #include "cThread.h"
 #include "cThreadSyncEvent.h"
+
+// retail 82743190: XAPI wrapper whose real name is unknown. ObReferenceObjectByHandle(hThread, ExThreadObjectType)
+// (82B67414), then *pbResult = (the list head at KTHREAD+0x154 is not empty), ObDereferenceObject (82B673F4),
+// return TRUE; on failure it sets the last error from the NTSTATUS (827461A0) and returns FALSE.
+extern "C" BOOL WINAPI XapiQueryThreadListPending(HANDLE hThread, BOOL* pbResult);
 
 namespace Fun_Runtime
 {
@@ -265,6 +269,51 @@ void cThreadManager::UnRegisterThread(void* hThread)
             return;
         }
     }
+}
+
+// retail 82379EA0 (GetExitCodeThread 82743100, SuspendThread 827430C0, GetLastError 82742D10). Only caller 82325970.
+// The count is read once before the loop. Each failure calls GetLastError() and drops the result (the Release
+// build reports it). Then it spins on 82743190 until the suspended thread's KTHREAD+0x154 list is empty.
+// The unlock at the end is UnlockAccessToThreads() inlined (double RetTM() call kept).
+void cThreadManager::SuspendAllThreads()
+{
+    LockAccessToThreads();
+    unsigned int nCount = RetIDList().size();
+    for (unsigned int i = 0; i < nCount; ++i)
+    {
+        HANDLE hThread = RetIDList().begin()[i];
+        if (hThread == (HANDLE)-2) // GetCurrentThread() pseudo-handle (the main thread's registration)
+            continue;
+
+        DWORD nExitCode;
+        if (!GetExitCodeThread(hThread, &nExitCode))
+        {
+            GetLastError();
+            continue;
+        }
+        if (nExitCode != STILL_ACTIVE)
+            continue;
+
+        if (SuspendThread(hThread) == (DWORD)-1)
+        {
+            GetLastError();
+            continue;
+        }
+
+        BOOL bPending;
+        if (!XapiQueryThreadListPending(hThread, &bPending))
+        {
+            GetLastError();
+            continue;
+        }
+        while (bPending)
+        {
+            // ORIGINAL BUG: on failure bPending is left unchanged, so a failing query spins forever.
+            if (!XapiQueryThreadListPending(hThread, &bPending))
+                GetLastError();
+        }
+    }
+    UnlockAccessToThreads();
 }
 
 // retail 82379D00
