@@ -1,0 +1,247 @@
+// z:\rtw\depts\prog\libraries\shared\fundamental\cFile.cpp
+// Retail 8237A170..8237AC90. Method names are provisional apart from cFile::DoesFileExist (2007 Release
+// assert text); the asserts the Release build has here ("IsOpen()", "B!=0") are compiled out of Final.
+#include "cFile.h"
+#include "cString.h"
+#include "cLocalisedString.h" // eMem_LocalisedString (0x23), see CreateDirTree
+#include <vector>
+#include <stdio.h>
+
+namespace Fun_Runtime
+{
+
+// Path helpers from another file (retail 82386xxx-823873xx, not yet decompiled; names provisional).
+void AddTrailingSlash(cString& path);              // retail 823871F8: appends L"\\" unless it ends in '\\' or '/'
+cString GetParentDirectory(const cString& path);   // retail 82386D40
+
+// Reverses the bytes of v in place (unrolled: [0]<->[n-1], [1]<->[n-2], ...). Inlined everywhere.
+template <typename T>
+static inline void SwapBytes(T& v)
+{
+    unsigned char* p = (unsigned char*)&v;
+    for (unsigned int i = 0; i < sizeof(T) / 2; i++)
+    {
+        unsigned char c = p[i];
+        p[i] = p[sizeof(T) - 1 - i];
+        p[sizeof(T) - 1 - i] = c;
+    }
+}
+
+// Copies a wide path into a char buffer by truncating each character (no code page conversion), stopping
+// at nSize - 1 characters. Inlined into OpenForWrite and DoesFileExist.
+static inline void NarrowPath(char* pDst, const wchar_t* pSrc, unsigned int nSize)
+{
+    unsigned int i = 0;
+    while (*pSrc != 0 && i < nSize - 1)
+        pDst[i++] = (char)*pSrc++;
+    pDst[i] = 0;
+}
+
+// Inlined into ReadChar: one byte, no swapping.
+static inline unsigned char ReadUInt8(HANDLE hFile)
+{
+    unsigned char value = 0;
+    DWORD nRead = 0;
+    ReadFile(hFile, &value, sizeof(value), &nRead, 0);
+    return value;
+}
+
+// retail 8237A1F0 (vtable 82088280; deleting destructor 8237A170 is compiler-generated).
+cFile::~cFile()
+{
+    Close();
+}
+
+// retail 8237A240. The path round-trips wide -> cString -> cStringc for CreateFileA. GetLastError's
+// result is discarded (presumably logged in Release).
+bool cFile::Open(const wchar_t* pPath, DWORD access, DWORD flags, eByteOrder byteOrder)
+{
+    Close();
+    if (pPath[0] == 0)
+        return false;
+
+    m_ByteOrder = byteOrder;
+    {
+        cStringc narrowPath = cString(pPath);
+        m_Handle = CreateFileA(narrowPath.c_str(), access, FILE_SHARE_READ, 0, OPEN_EXISTING, flags, 0);
+    }
+    GetLastError();
+    return m_Handle != INVALID_HANDLE_VALUE;
+}
+
+// retail 8237A330. Creates (truncates) a file for writing; data is written in native byte order.
+// Paths longer than 0x3ff characters are silently truncated.
+bool cFile::OpenForWrite(const wchar_t* pPath, DWORD access)
+{
+    Close();
+    if (pPath[0] == 0)
+        return false;
+
+    m_ByteOrder = eByteOrder_Native;
+    char narrowPath[0x400];
+    NarrowPath(narrowPath, pPath, sizeof(narrowPath));
+    m_Handle = CreateFileA(narrowPath, access, 0, 0, CREATE_ALWAYS, 0, 0);
+    return m_Handle != INVALID_HANDLE_VALUE;
+}
+
+// retail 8237A410
+bool cFile::IsEOF()
+{
+    return Tell() >= GetSize();
+}
+
+// retail 8237A480. True only if all nSize bytes were written.
+bool cFile::Write(const void* pData, DWORD nSize)
+{
+    DWORD nWritten;
+    if (!WriteFile(m_Handle, pData, nSize, &nWritten, 0) || nSize != nWritten)
+        return false;
+    return true;
+}
+
+// retail 8237A4D8
+void cFile::WriteUInt32(unsigned int value)
+{
+    if (m_ByteOrder != eByteOrder_Native)
+        SwapBytes(value);
+    DWORD nWritten;
+    WriteFile(m_Handle, &value, sizeof(value), &nWritten, 0);
+}
+
+// retail 8237A540
+unsigned int cFile::ReadUInt32()
+{
+    unsigned int value = 0;
+    DWORD nRead = 0;
+    ReadFile(m_Handle, &value, sizeof(value), &nRead, 0);
+    if (m_ByteOrder != eByteOrder_Native)
+        SwapBytes(value);
+    return value;
+}
+
+// retail 8237A5C0
+unsigned short cFile::ReadUInt16()
+{
+    unsigned short value = 0;
+    DWORD nRead = 0;
+    ReadFile(m_Handle, &value, sizeof(value), &nRead, 0);
+    if (m_ByteOrder != eByteOrder_Native)
+        SwapBytes(value);
+    return value;
+}
+
+// retail 8237A630. Text-mode byte read: a CR is replaced by the byte after it.
+// ORIGINAL BUG: EOF is tested after the read, so reading the file's last byte returns -1 and that byte
+// is lost.
+int cFile::ReadChar()
+{
+    unsigned char c = ReadUInt8(m_Handle);
+    if (IsEOF())
+        return -1;
+    if (c == '\r')
+        c = ReadUInt8(m_Handle);
+    return c;
+}
+
+// retail 8237A6C8. Reads the next non-empty line (CR/LF runs are skipped) into line; at EOF line keeps
+// what was read so far. After a line break the first byte of the next line is un-read by seeking back.
+// ORIGINAL BUG: the byte goes through char, so bytes >= 0x80 are sign-extended to U+FF80..U+FFFF.
+void cFile::ReadLine(cString& line)
+{
+    bool bDone = false;
+    line.clear(); // retail 821E8BA0 (erase(begin(), end()))
+    do
+    {
+        if (IsEOF())
+            return;
+        wchar_t c = (char)ReadChar();
+        if (c == L'\n' || c == L'\r')
+        {
+            while (c == L'\n' || c == L'\r')
+            {
+                if (IsEOF())
+                    return;
+                c = (char)ReadChar();
+            }
+            Seek(Tell() - 1);
+            if (line.size() > 0)
+                bDone = true;
+        }
+        else
+        {
+            line.push_back(c); // retail 8213C750 (insert(end(), c))
+        }
+    } while (!bDone);
+}
+
+// retail 8237A868. Formats into a 0x400-char buffer (truncating) and writes it without the terminator.
+void cFile::Printf(const char* pFormat, ...)
+{
+    char buffer[0x400];
+    va_list args;
+    va_start(args, pFormat);
+    _vsnprintf_s(buffer, 0x400, _TRUNCATE, pFormat, args);
+    buffer[0x3FF] = 0;
+    WriteString(buffer);
+}
+
+// retail 8237A8E0
+void cFile::WriteString(const char* pString)
+{
+    cStringc string(pString);
+    DWORD nWritten;
+    WriteFile(m_Handle, string.c_str(), string.size(), &nWritten, 0);
+}
+
+// retail 8237A950. Creates path and any missing parents: walks up with GetParentDirectory until a
+// CreateDirectoryA succeeds, then creates the children back down. Fails if a directory cannot be created
+// once one has been, or when the walk reaches an empty path or stops changing.
+// The vector's allocator category is 0x23, the same one cLocalisedString uses.
+bool cFile::CreateDirTree(const cString& path)
+{
+    cString parent;
+    cString current;
+    current = path;
+    AddTrailingSlash(current);
+
+    std::vector<cString, cAllocator<cString, eMem_LocalisedString> > pending;
+    pending.push_back(current);
+
+    bool bCreated = false;
+    while (!pending.empty())
+    {
+        current = pending.back();
+        if (CreateDir(current))
+        {
+            bCreated = true;
+            pending.pop_back();
+            continue;
+        }
+
+        parent = GetParentDirectory(current);
+        if (bCreated || parent == current || parent.size() == 0)
+            return false;
+        pending.push_back(parent);
+    }
+    return true;
+}
+
+// retail 8237AB78
+bool cFile::CreateDir(const cString& path)
+{
+    cStringc narrowPath(path);
+    const char* pPath = narrowPath.c_str();
+    if (pPath == 0 || !CreateDirectoryA(pPath, 0))
+        return false;
+    return true;
+}
+
+// retail 8237AC08 (14 callers). Paths longer than 0xff characters are silently truncated.
+bool cFile::DoesFileExist(const wchar_t* pPath)
+{
+    char narrowPath[0x100];
+    NarrowPath(narrowPath, pPath, sizeof(narrowPath));
+    return GetFileAttributesA(narrowPath) != INVALID_FILE_ATTRIBUTES;
+}
+
+} // namespace Fun_Runtime

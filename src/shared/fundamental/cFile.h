@@ -1,0 +1,95 @@
+// z:\rtw\depts\prog\libraries\shared\fundamental\cFile.h (cFile.cpp is a real source file; header name inferred)
+// Thin wrapper over a Win32 file HANDLE with endian-aware reads/writes. Retail 8237A170..8237AC90.
+// Class name from the 2007 Release assert "cFile::DoesFileExist(m_sLogDirName.c_str())"; the other method
+// names are provisional. The Release build asserts "IsOpen()" and "B!=0" in cFile.cpp.
+#ifndef CFILE_H
+#define CFILE_H
+
+#include <xtl.h>
+
+namespace Fun_Runtime
+{
+
+class cString;
+
+// LARGE_INTEGER is passed by value in one register (r4 = 0) to SetFilePointerEx.
+static const LARGE_INTEGER g_ZeroDistance = { 0, 0 };
+
+// Byte order of the data in the file. Reads/writes byte-swap unless it is eByteOrder_Native
+// (big-endian, value 1). Names provisional.
+enum eByteOrder
+{
+    eByteOrder_Swapped = 0, // little-endian (PC-authored) data
+    eByteOrder_Native = 1
+};
+
+// 0x0c bytes; vtable retail 82088280 (one slot: the deleting destructor).
+class cFile
+{
+public:
+    cFile() : m_Handle(INVALID_HANDLE_VALUE) {} // inlined everywhere; m_ByteOrder stays unset until Open
+    virtual ~cFile();                           // retail 8237A1F0 (deleting: 8237A170)
+
+    // retail 8237A240. Closes any open handle, then CreateFileA(narrowed path, access, FILE_SHARE_READ,
+    // 0, OPEN_EXISTING, flags, 0). Returns false for an empty path.
+    bool Open(const wchar_t* pPath, DWORD access, DWORD flags, eByteOrder byteOrder);
+
+    // Inlined in retail (LocString.cpp): closes the handle if open.
+    void Close()
+    {
+        if (m_Handle != INVALID_HANDLE_VALUE)
+        {
+            CloseHandle(m_Handle);
+            m_Handle = INVALID_HANDLE_VALUE;
+        }
+    }
+
+    // Inlined in retail (LocString.cpp): SetFilePointer from the start of the file.
+    void Seek(unsigned __int64 nPosition)
+    {
+        LONG nHigh = (LONG)(nPosition >> 32);
+        SetFilePointer(m_Handle, (LONG)nPosition, &nHigh, FILE_BEGIN);
+    }
+
+    // Inlined in retail: current position (SetFilePointerEx by 0 from FILE_CURRENT). The result is left
+    // uninitialised if the call fails.
+    unsigned __int64 Tell()
+    {
+        LARGE_INTEGER position;
+        SetFilePointerEx(m_Handle, g_ZeroDistance, &position, FILE_CURRENT);
+        return position.QuadPart;
+    }
+
+    // Inlined in retail: file size (0 if GetFileSizeEx fails).
+    unsigned __int64 GetSize()
+    {
+        LARGE_INTEGER size;
+        size.QuadPart = 0;
+        GetFileSizeEx(m_Handle, &size);
+        return size.QuadPart;
+    }
+
+    // retail 8237A330. CREATE_ALWAYS, no sharing; byte order native.
+    bool OpenForWrite(const wchar_t* pPath, DWORD access);
+
+    bool IsEOF();                                 // retail 8237A410 (also inlined): Tell() >= GetSize()
+    bool Write(const void* pData, DWORD nSize);   // retail 8237A480
+    void WriteUInt32(unsigned int value);         // retail 8237A4D8
+    unsigned int ReadUInt32();                    // retail 8237A540
+    unsigned short ReadUInt16();                  // retail 8237A5C0 (also inlined)
+    int ReadChar();                               // retail 8237A630 (-1 at EOF)
+    void ReadLine(cString& line);                 // retail 8237A6C8
+    void Printf(const char* pFormat, ...);        // retail 8237A868
+    void WriteString(const char* pString);        // retail 8237A8E0
+
+    static bool CreateDirTree(const cString& path);     // retail 8237A950
+    static bool CreateDir(const cString& path);         // retail 8237AB78 (CreateDirectoryA)
+    static bool DoesFileExist(const wchar_t* pPath);    // retail 8237AC08
+
+    HANDLE m_Handle;          // +0x04 INVALID_HANDLE_VALUE when closed (name provisional)
+    eByteOrder m_ByteOrder;   // +0x08
+};
+
+} // namespace Fun_Runtime
+
+#endif // CFILE_H

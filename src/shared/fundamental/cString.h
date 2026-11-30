@@ -30,6 +30,7 @@ public:
 
     cString() {}
     cString(const wchar_t* p) : MyBase(p) {}
+    cString(const char* p);                           // retail 8213C638 (430 callers, widens each char; not yet decompiled)
     cString(const MyBase& s) : MyBase(s) {}
 
     cStringc c_strc() const;                          // retail 823822A0

@@ -437,6 +437,9 @@ void CreateMemoryBudget();             // retail 8237FD10
 
 // Retail 82381650 (1500 callers). Callers pass __FILE__/__LINE__ even in Final; only Release uses them.
 void* operator new(size_t nSize, eMemType memType, const char* pFile, int nLine);
+// Array form. Retail array news (e.g. LocString.cpp) call 82381650 too: same body, so the linker folded
+// the two (assumed; no separate copy exists in retail).
+void* operator new[](size_t nSize, eMemType memType, const char* pFile, int nLine);
 // Retail 823816E0 / 82381778 / 823817B8: the plain global operators (eMem_Default_New).
 void* operator new(size_t nSize);
 void operator delete(void* p);

@@ -2,12 +2,11 @@
 // Retail 823819A0..82382158. The 2007 Release build keeps the asserts quoted below (Fundamental/ASSERT);
 // Final compiles them out.
 #include "cLocalisedString.h"
+#include "cFile.h"
 #include <stdlib.h>
 
 using namespace Fun_Runtime;
 
-// Not yet decompiled; name provisional. retail 8237AC08 (14 callers, all with game:\ or D:\ paths).
-bool FileExists(const wchar_t* pPath);
 
 eLanguage g_Language = eLastLanguage;           // retail 82BA9C6C (.data)
 cLocalisedString* cLocalisedString::ms_pGameStrings; // retail 835D3C80
@@ -16,7 +15,7 @@ cLocalisedString* cLocalisedString::ms_pGameStrings; // retail 835D3C80
 void cLocalisedString::SetLanguage(eLanguage language)
 {
     g_Language = language;
-    if (!FileExists(GetLocalisedPath().c_str()))
+    if (!cFile::DoesFileExist(GetLocalisedPath().c_str()))
         g_Language = eLanguage_English;
 }
 
