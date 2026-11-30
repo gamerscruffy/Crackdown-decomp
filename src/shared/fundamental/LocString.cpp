@@ -14,7 +14,7 @@ using namespace Fun_Runtime;
 // retail 82382960
 sLocStringFileHeader* ReadLocStringFileHeader(cFile& File)
 {
-    sLocStringFileHeader* pHeader = new (eMem_LocalisedString, __FILE__, 80) sLocStringFileHeader;
+    sLocStringFileHeader* pHeader = new (eMem_System, __FILE__, 80) sLocStringFileHeader;
 
     pHeader->m_dwMagic = File.ReadUInt32();
     if (pHeader->m_dwMagic != kLocStringMagic)
@@ -25,7 +25,7 @@ sLocStringFileHeader* ReadLocStringFileHeader(cFile& File)
     pHeader->m_wUnknown0A = File.ReadUInt16();
     pHeader->m_dwUnknown0C = File.ReadUInt32();
     pHeader->m_nNumSections = File.ReadUInt32();
-    pHeader->m_aSectionOffsets = new (eMem_LocalisedString, __FILE__, 100) unsigned int[pHeader->m_nNumSections];
+    pHeader->m_aSectionOffsets = new (eMem_System, __FILE__, 100) unsigned int[pHeader->m_nNumSections];
     for (unsigned int i = 0; i < pHeader->m_nNumSections; i++)
         pHeader->m_aSectionOffsets[i] = File.ReadUInt32();
 
@@ -35,7 +35,7 @@ sLocStringFileHeader* ReadLocStringFileHeader(cFile& File)
 // Inlined into LoadLocStringBlob (no out-of-line copy in retail).
 static inline sLocStringHeader* ReadLocStringHeader(cFile& File)
 {
-    sLocStringHeader* pHeader = new (eMem_LocalisedString, __FILE__, 124) sLocStringHeader;
+    sLocStringHeader* pHeader = new (eMem_System, __FILE__, 124) sLocStringHeader;
     pHeader->m_nTableSize = File.ReadUInt32();
     pHeader->m_uNumberOfEntries = File.ReadUInt32();
     return pHeader;
@@ -47,7 +47,7 @@ sLocStringEntry* ReadLocStringIndex(cFile& File, const sLocStringHeader* pHeader
 {
     File.Tell();
 
-    sLocStringEntry* aEntries = new (eMem_LocalisedString, __FILE__, 149) sLocStringEntry[pHeader->m_uNumberOfEntries];
+    sLocStringEntry* aEntries = new (eMem_System, __FILE__, 149) sLocStringEntry[pHeader->m_uNumberOfEntries];
     for (unsigned int i = 0; i < pHeader->m_uNumberOfEntries; i++)
     {
         aEntries[i].m_wID = File.ReadUInt16();
@@ -70,7 +70,7 @@ wchar_t* ReadLocStringData(cFile& File, const sLocStringHeader* pHeader)
 {
     unsigned int nChars = (pHeader->m_nTableSize - pHeader->m_uNumberOfEntries * sizeof(sLocStringEntry) - 14) / 2;
 
-    wchar_t* pData = new (eMem_LocalisedString, __FILE__, 176) wchar_t[nChars];
+    wchar_t* pData = new (eMem_System, __FILE__, 176) wchar_t[nChars];
     wchar_t* p = pData;
     for (; nChars != 0; nChars--)
     {
@@ -93,7 +93,7 @@ sLocStringBlob* LoadLocStringBlob(const char* pPath)
     // ORIGINAL BUG: no null check; a file with the wrong magic crashes here.
     File.Seek(pFileHeader->m_aSectionOffsets[0]);
 
-    sLocStringBlob* pBlob = (sLocStringBlob*)FunMalloc(sizeof(sLocStringBlob), 0, eMem_LocalisedString, false,
+    sLocStringBlob* pBlob = (sLocStringBlob*)FunMalloc(sizeof(sLocStringBlob), 0, eMem_System, false,
                                                        eMemCtorType_None, __FILE__, 205);
     pBlob->m_pHeader = 0;
     pBlob->m_aStringIndex = 0;

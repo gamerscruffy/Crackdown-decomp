@@ -23,8 +23,7 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
   XDK), original binaries/dumps/PDBs/ISO, prototype builds or extracted reference data (`orig/`,
   `ghidra/`, `source_paths.txt`); `.gitignore` enforces this, so check `git status` before every commit.
   **gamerscruffy is the only account this project uses**: author/committer
-  `gamerscruffy <gamerscruffy@users.noreply.github.com>`, remote `https://gamerscruffy@github.com/...`, and
-  no `Co-Authored-By` trailers or other accounts in commits. Local `pre-commit`/`pre-push` hooks in
+  `gamerscruffy <gamerscruffy@users.noreply.github.com>`, remote `https://gamerscruffy@github.com/...`.Local `pre-commit`/`pre-push` hooks in
   `.git/hooks/` refuse anything else (`user.useConfigOnly=true`). Keep the user's real email private.
 - Use `trail` (ask/grep/note/check) and `opengrep` scoped to changed files. One subagent at a time.
 
@@ -69,6 +68,9 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
 - Release-build ASSERT strings are UTF-16BE (L"ASSERT", L"NoCat"); search them as wide strings.
 - `C:\Users\Colton\Downloads\Decomp\Crackdown2-Decomp` is a friend's Crackdown 2 project: read-only reference,
   never edit it.
+- `tools\syntax_check.bat`: syntax-only compile of `src\shared\fundamental\*.cpp` with the host MSVC (VS 18 BuildTools,
+  x86) and a stub `tools/syntax_stub/xtl.h`. Run it after every edit; it catches compile errors but can never
+  byte-match (only the XDK 2.0.4802 Xenon compiler can). Add new .cpp directories to its `cl` line.
 - XexTool v6.3: `C:\Users\Colton\Downloads\XexTool_v6.3\xextool.exe`.
 - Python: use `python -I` for scripts reading game data.
 

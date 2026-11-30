@@ -1,5 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\Memory.cpp
 #include "Memory.h"
+#include "cString.h"
+#include <stdio.h>
 #include <string.h>
 #include <new>
 
@@ -67,8 +69,10 @@ eMemoryPool cMemoryAttributes_Normal::MemoryPool() const
 {
     switch (m_MemType)
     {
-    case 20: case 21: case 22: case 23: case 25: case 27: case 29: case 30:
-    case 31: case 32: case 36: case 45: case 56: case 60:
+    case eMem_Env_Shared_Textures: case eMem_Env_LOD1: case eMem_Env_LOD3: case eMem_Env_LOD4:
+    case eMem_Agency_Vehicle_GFX: case eMem_Regular_Vehicle_GFX: case eMem_Player_Character_GFX:
+    case eMem_Star_Character_GFX: case eMem_Varying_Character_GFX: case eMem_Prop_GFX:
+    case eMem_Equipment_GFX: case eMem_Morph_Buffers: case eMem_Arena_Misc: case eMem_Audio_Physical:
         return eMemoryPool_ContiguousPhysical;
     default:
         return eMemoryPool_DougLea;
@@ -110,7 +114,7 @@ void cMemoryAttributes_Contiguous::WriteHeader(cMemoryHeader* pHeader) const
 // --- cMemoryAttributes_XTL -----------------------------------------------------------------------
 
 eMemoryAttributeType cMemoryAttributes_XTL::AttributeType() const { return eMemoryAttributeType_XTL; }
-eMemType cMemoryAttributes_XTL::MemoryType() const { return eMem_XTL_Category; }
+eMemType cMemoryAttributes_XTL::MemoryType() const { return eMem_XTL; }
 
 // retail 823805B0: XALLOC_ATTRIBUTES bit 31 (dwMemoryType == physical).
 eMemoryPool cMemoryAttributes_XTL::MemoryPool() const
@@ -423,56 +427,216 @@ void FunFree(void* p, eMemCtorType ctorType, const char* pFile, unsigned int nLi
     }
 }
 
+// retail 823811B0 (leaf, no .pdata). Jump table for 0..eMem_Critical. The cases are in the order their
+// return blocks appear in retail (the categories added late, such as Default_New, the RWS ones,
+// Environment_Instance and Octree, sit at the end), which is the order the compiler emits them in.
+wchar_t* GetMemTypeName(eMemType memType)
+{
+    switch (memType)
+    {
+    case eMem_Default: return L"Unspecified";
+    case eMem_Default_STL: return L"Unspecified (STL)";
+    case eMem_Game: return L"Game State";
+    case eMem_PhysicsInternal: return L"Physics Internal HK";
+    case eMem_Physics: return L"Physics";
+    case eMem_Vehicle_Instance: return L"Vehicle Instance";
+    case eMem_Character_Instance: return L"Character Instance";
+    case eMem_Prop_Instance: return L"Prop Instance";
+    case eMem_Equipment_Instance: return L"Equipment Instance";
+    case eMem_Player_Instance: return L"Player Instance";
+    case eMem_AiPlayer_Instance: return L"AIPlayer Instance";
+    case eMem_VehicleController_Instance: return L"Vehicle Cont Inst";
+    case eMem_PosMarker_Instance: return L"Pos Marker Inst";
+    case eMem_Misc_Instance: return L"Misc Instance";
+    case eMem_Env_Shared_Textures: return L"Env Shared Textures";
+    case eMem_Env_LOD1: return L"Env LOD1";
+    case eMem_Env_LOD3: return L"Env LOD3";
+    case eMem_Env_LOD4: return L"Env LOD4";
+    case eMem_Env_Col: return L"Env Col";
+    case eMem_Agency_Vehicle_GFX: return L"Agency Vehicle GFX";
+    case eMem_Agency_Vehicle_Col: return L"Agency vehicle Col";
+    case eMem_Regular_Vehicle_GFX: return L"Regular Vehicle GFX";
+    case eMem_Regular_Vehicle_Col: return L"Regular Vehicle Col";
+    case eMem_Player_Character_GFX: return L"Player Character GFX";
+    case eMem_Star_Character_GFX: return L"Star Character GFX";
+    case eMem_Varying_Character_GFX: return L"Varying Char GFX";
+    case eMem_Prop_GFX: return L"Prop GFX";
+    case eMem_Prop_Col: return L"Prop Col";
+    case eMem_Trigger: return L"Trigger";
+    case eMem_System: return L"System";
+    case eMem_Equipment_GFX: return L"Equipment GFX";
+    case eMem_Equipment_Col: return L"Equipment Col";
+    case eMem_AI: return L"AI";
+    case eMem_AI_Character_Graphs: return L"AI Character Graphs";
+    case eMem_AI_Vehicle_Graphs: return L"AI Vehicle Graphs";
+    case eMem_AI_Mission_Graphs: return L"AI Mission Graphs";
+    case eMem_AI_Global_Graph: return L"AI Global Graph";
+    case eMem_Scene_Graph: return L"Scene Graph";
+    case eMem_Effects: return L"Effects";
+    case eMem_Morph_Buffers: return L"Morph Buffers";
+    case eMem_Outlines: return L"Outlines";
+    case eMem_Crowd: return L"Crowd";
+    case eMem_Anim: return L"Anim";
+    case eMem_Anim_Profiles: return L"Anim Profiles";
+    case eMem_Character_Anims: return L"Character Anims";
+    case eMem_HUD: return L"HUD";
+    case eMem_UI: return L"UI";
+    case eMem_Bink_Decoder_Buffer: return L"Bink Decoder Buffer";
+    case eMem_Bink_Frame_Buffer: return L"Bink Frame Buffer";
+    case eMem_Script: return L"Script";
+    case eMem_Arena_Misc: return L"Arena Misc";
+    case eMem_ResourceManager: return L"Resource Manager";
+    case eMem_Network: return L"Network";
+    case eMem_Audio: return L"Audio";
+    case eMem_Audio_Physical: return L"Audio Physical";
+    case eMem_SpeedTree: return L"SpeedTree";
+    case eMem_SpeedTree_GFX: return L"SpeedTree Graphics";
+    case eMem_XboxLive: return L"Xbox Live";
+    case eMem_XboxLive_Stats: return L"Xbox Live Stats";
+    case eMem_Init: return L"Init";
+    case eMem_XTL: return L"XDK Libraries";
+    case eMem_Fragmented_Heap: return L"Fragmented Heap";
+    case eMem_Debugger: return L"Debug";
+    case eMem_Critical: return L"Critical";
+    case eMem_Default_New: return L"Unspecified (new)";
+    case eMem_RWS_Entity: return L"RWS Entities";
+    case eMem_RWS_Mission_Entity: return L"RWS Mission Entities";
+    case eMem_Explosion_Manager: return L"Explosion Manager";
+    case eMem_Prototype: return L"Prototypes";
+    case eMem_Environment_Instance: return L"Environment Instance";
+    case eMem_Octree: return L"Octree";
+    default: return L"UNKNOWN";
+    }
+}
+
 } // namespace Fun_Runtime
 
-// --- Memory budget ------------------------------------------------------------------------------
+// --- Memory limits ------------------------------------------------------------------------------
 
 namespace Fun_Runtime
 {
 
-cMemoryBudget* g_pMemoryBudget; // retail 82DE2664
-static unsigned char* s_pMemoryBudgetMarker; // retail 82D7B3FC. 1-byte block, freed by the usage dump.
+cMemoryLimit* cMemoryLimit::m_pInstance; // retail 82DE2664
+static unsigned char* s_pMemoryLimitMarker; // retail 82D7B3FC. 1-byte block, freed by MemoryLimitTerm.
 
-cMemoryBudget::cMemoryBudget()
+cMemoryLimit::cMemoryLimit()
 {
-    QueryPerformanceCounter(&m_StartTime); // retail 827438A0
-    for (int stat = 0; stat < eMemoryStat_Count; ++stat)
+    QueryPerformanceCounter(&m_LastReport); // retail 827438A0
+    for (int limit = 0; limit < Limit_End; ++limit)
     {
         for (int type = 0; type < eMem_Max; ++type)
         {
-            m_Budget[stat][type] = 0;
-            m_bExceeded[stat][type] = false;
+            m_nLimit[limit][type] = 0;
+            m_bReported[limit][type] = false;
         }
     }
 }
 
 // retail 8237FD10. The marker allocation carries an earlier line number (2443), so it most likely
 // comes from an inline helper defined above this function in the original file.
-void CreateMemoryBudget()
+void MemoryLimitInit()
 {
-    g_pMemoryBudget = new ((eMemType)0x23, __FILE__, 2670) cMemoryBudget;
-    s_pMemoryBudgetMarker = new ((eMemType)0x23, __FILE__, 2443) unsigned char;
+    cMemoryLimit::m_pInstance = new (eMem_System, __FILE__, 2670) cMemoryLimit;
+    s_pMemoryLimitMarker = new (eMem_System, __FILE__, 2443) unsigned char;
+}
+
+unsigned __int64 RetMemTypeAllocated(eMemType memType)
+{
+    if (memType < eMem_Max)
+        return cAllocationTypeSize::Instance().Get(memType);
+    return 0;
+}
+
+unsigned __int64 RetAverageMemTypeAllocated(eMemType memType)
+{
+    if (memType < eMem_Max)
+        return cAllocationTypeSize::Instance().GetAverage(memType);
+    return 0;
+}
+
+unsigned __int64 RetMaxMemTypeAllocated(eMemType memType)
+{
+    if (memType < eMem_Max)
+        return cAllocationTypeSize::Instance().GetMax(memType);
+    return 0;
 }
 
 // retail 823817F8
-unsigned __int64 cMemoryBudget::Usage(eMemType memType, eMemoryStat stat) const
+unsigned __int64 cMemoryLimit::CurrentUsage(eMemType memType, eLimit limit)
 {
-    switch (stat)
+    switch (limit)
     {
-    case eMemoryStat_Current:
-        if (memType < eMem_Max)
-            return cAllocationTypeSize::Instance().Get(memType);
-        break;
-    case eMemoryStat_Average:
-        if (memType < eMem_Max)
-            return cAllocationTypeSize::Instance().GetAverage(memType);
-        break;
-    case eMemoryStat_Max:
-        if (memType < eMem_Max)
-            return cAllocationTypeSize::Instance().GetMax(memType);
-        break;
+    case Limit_Current: return RetMemTypeAllocated(memType);
+    case Limit_Average: return RetAverageMemTypeAllocated(memType);
+    case Limit_Maximum: return RetMaxMemTypeAllocated(memType);
     }
     return 0;
+}
+
+// Retail reads the limit, then takes the usage (under its lock) whether or not a limit is set.
+bool cMemoryLimit::LimitExceeded(eMemType memType, eLimit limit)
+{
+    unsigned __int64 nLimit = m_nLimit[limit][memType];
+    unsigned __int64 nUsage = CurrentUsage(memType, limit);
+    return nLimit != 0 && nUsage > nLimit;
+}
+
+bool MemoryLimitExceeded(eMemType memType)
+{
+    for (int limit = 0; limit < cMemoryLimit::Limit_End; ++limit)
+    {
+        if (cMemoryLimit::m_pInstance->LimitExceeded(memType, (cMemoryLimit::eLimit)limit))
+            return true;
+    }
+    return false;
+}
+
+} // namespace Fun_Runtime
+
+// retail 8306F348: platform object set up by 82377278 (platform.cpp, not yet decompiled). Only the root
+// directory at +0x98, which LogFiles\ and DataFiles\ sit under, is used here; the rest of the layout is
+// unknown and the names are provisional.
+struct cPlatformPaths
+{
+    unsigned char m_Unknown[0x98];
+    Fun_Runtime::cString m_RootDir; // +0x98
+};
+extern cPlatformPaths g_PlatformPaths;
+
+namespace Fun_Runtime
+{
+
+// retail 8237FDE8 (1 caller: shutdown 823238A8). Writes each category's peak usage to
+// <root>LogFiles\MemoryUsage.txt, then frees the limits and the marker.
+// ORIGINAL BUG: the file handle is not checked; if _wfopen fails, fwprintf and fclose get 0.
+// The label already ends in ':' (padded to 24 columns) before "%s: %s" adds another.
+void MemoryLimitTerm()
+{
+    cString fileName = g_PlatformPaths.m_RootDir + L"LogFiles\\" + L"MemoryUsage.txt";
+    FILE* pFile = _wfopen(fileName.c_str(), L"w"); // retail 82ABA028
+    fwprintf(pFile, L"Maximum Memory Usage\n");    // retail 82ABADB0
+    fwprintf(pFile, L"====================\n\n");
+
+    for (int type = 0; type < eMem_Max; ++type)
+    {
+        cString name(GetMemTypeName((eMemType)type));
+        name = cString(name + L":").PadWith(24, L' ');
+        fwprintf(pFile, L"%s: %s", name.c_str(),
+                 FormatByteSize(RetMaxMemTypeAllocated((eMemType)type), 12, 0, 1).c_str());
+        if (MemoryLimitExceeded((eMemType)type))
+            fwprintf(pFile, L"       BUDGET EXCEEDED");
+        fwprintf(pFile, L"\n");
+    }
+
+    fclose(pFile); // retail 82AB7048
+
+    if (s_pMemoryLimitMarker != 0)
+    {
+        delete s_pMemoryLimitMarker; // global operator delete, inlined
+        s_pMemoryLimitMarker = 0;
+    }
+    delete cMemoryLimit::m_pInstance;
+    cMemoryLimit::m_pInstance = 0;
 }
 
 } // namespace Fun_Runtime

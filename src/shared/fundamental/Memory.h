@@ -14,16 +14,17 @@
 #define ASSERT(expr) ((void)0)
 #endif
 
-// Memory category. Only part of the enum is confirmed: retail's MemoryPool() treats 20-23, 25, 27,
-// 29 and 30 as physical, which matches Burn's GFX categories, so Burn's names are used up to 31.
-// Values above that differ from Burn (retail's switch only covers 0..0x47).
+// Memory category. Names come from retail's GetMemTypeName (823811B0), whose strings are the only names
+// that survive; identifiers reuse Burn's spelling where Burn has the same category (Burn's enum is later and
+// longer: 89 entries, renumbered from 13 and from 25 on). Retail's MemoryPool() sends the GFX, LOD, morph,
+// arena and audio-physical categories to physical memory.
 enum eMemType
 {
-    eMem_Default = 0,
-    eMem_Default_STL = 1,
-    eMem_Default_New = 2,
-    eMem_Game = 3,
-    eMem_PhysicsInternal = 4,
+    eMem_Default = 0,                 // "Unspecified"
+    eMem_Default_STL = 1,             // "Unspecified (STL)"
+    eMem_Default_New = 2,             // "Unspecified (new)"
+    eMem_Game = 3,                    // "Game State"
+    eMem_PhysicsInternal = 4,         // "Physics Internal HK"
     eMem_Physics = 5,
     eMem_Vehicle_Instance = 6,
     eMem_Character_Instance = 7,
@@ -31,31 +32,68 @@ enum eMemType
     eMem_Equipment_Instance = 9,
     eMem_Player_Instance = 10,
     eMem_AiPlayer_Instance = 11,
-    eMem_VehicleController_Instance = 12,
-    eMem_AIBehaviour_Instance = 13,
+    eMem_VehicleController_Instance = 12, // "Vehicle Cont Inst"
+    eMem_PosMarker_Instance = 13,     // "Pos Marker Inst" (Burn: eMem_AIBehaviour_Instance)
     eMem_Environment_Instance = 14,
     eMem_Misc_Instance = 15,
-    eMem_RWS_Entity = 16,
-    eMem_RWS_Mission_Entity = 17,
+    eMem_RWS_Entity = 16,             // "RWS Entities"
+    eMem_RWS_Mission_Entity = 17,     // "RWS Mission Entities"
     eMem_Explosion_Manager = 18,
-    eMem_Prototype = 19,
+    eMem_Prototype = 19,              // "Prototypes"
     eMem_Env_Shared_Textures = 20,
     eMem_Env_LOD1 = 21,
     eMem_Env_LOD3 = 22,
     eMem_Env_LOD4 = 23,
     eMem_Env_Col = 24,
-    eMem_Regular_Vehicle_GFX = 25,
-    eMem_Regular_Vehicle_Col = 26,
-    eMem_Player_Character_GFX = 27,
-    eMem_Star_Character_GFX = 28,
-    eMem_Varying_Character_GFX = 29,
-    eMem_Prop_GFX = 30,
-    eMem_Prop_Col = 31,
+    eMem_Agency_Vehicle_GFX = 25,
+    eMem_Agency_Vehicle_Col = 26,     // "Agency vehicle Col"
+    eMem_Regular_Vehicle_GFX = 27,
+    eMem_Regular_Vehicle_Col = 28,
+    eMem_Player_Character_GFX = 29,
+    eMem_Star_Character_GFX = 30,
+    eMem_Varying_Character_GFX = 31,  // "Varying Char GFX"
+    eMem_Prop_GFX = 32,
+    eMem_Prop_Col = 33,
+    eMem_Trigger = 34,
+    eMem_System = 35,
+    eMem_Equipment_GFX = 36,
+    eMem_Equipment_Col = 37,
+    eMem_AI = 38,
+    eMem_AI_Character_Graphs = 39,
+    eMem_AI_Vehicle_Graphs = 40,
+    eMem_AI_Mission_Graphs = 41,
+    eMem_AI_Global_Graph = 42,
+    eMem_Scene_Graph = 43,
+    eMem_Effects = 44,
+    eMem_Morph_Buffers = 45,
+    eMem_Outlines = 46,
+    eMem_Crowd = 47,
+    eMem_Anim = 48,
+    eMem_Anim_Profiles = 49,
+    eMem_Character_Anims = 50,
+    eMem_HUD = 51,
+    eMem_UI = 52,
+    eMem_Bink_Decoder_Buffer = 53,
+    eMem_Bink_Frame_Buffer = 54,
+    eMem_Script = 55,
+    eMem_Arena_Misc = 56,
+    eMem_ResourceManager = 57,        // "Resource Manager"
+    eMem_Octree = 58,
+    eMem_Audio = 59,
+    eMem_Audio_Physical = 60,
+    eMem_Network = 61,
+    eMem_SpeedTree = 62,
+    eMem_SpeedTree_GFX = 63,          // "SpeedTree Graphics"
+    eMem_XboxLive = 64,               // "Xbox Live"
+    eMem_XboxLive_Stats = 65,         // "Xbox Live Stats"
+    eMem_XTL = 66,                    // "XDK Libraries": what the XTL attributes report (retail 82380430)
+    eMem_Init = 67,
+    eMem_Fragmented_Heap = 68,
+    eMem_Debugger = 69,               // "Debug"
+    eMem_Critical = 70,
+    eMem_71 = 71,                     // counted, but GetMemTypeName has no case for it ("UNKNOWN")
     eMem_Max = 0x48
 };
-
-// What the XTL attributes report as their category (retail 82380430 returns 0x42).
-#define eMem_XTL_Category ((eMemType)0x42)
 
 // XTL allocation category (Burn's names). Retail keeps 20 entries: Burn's 0..18 unchanged, then one
 // catch-all where Burn later inserted Avatar/NUI/XRN before eMemType_XTL_Other.
@@ -405,33 +443,46 @@ inline bool operator==(const cAllocator<T, M>&, const cAllocator<U, M>&) { retur
 template <class T, class U, eMemType M>
 inline bool operator!=(const cAllocator<T, M>&, const cAllocator<U, M>&) { return false; }
 
-// Which counter a budget compares against.
-enum eMemoryStat
-{
-    eMemoryStat_Current = 0,
-    eMemoryStat_Average = 1,
-    eMemoryStat_Max = 2,
-    eMemoryStat_Count = 3
-};
+// Category name for the MemoryUsage.txt dump; "UNKNOWN" past eMem_Critical. Name and signature from
+// Burn's PDB. retail 823811B0 (leaf, no .pdata)
+wchar_t* GetMemTypeName(eMemType memType);
 
-// Per-category memory budgets, checked by the MemoryUsage.txt dump (retail 8237FDE8). No name survives
-// in any build or in Burn; class and member names are provisional. Size 0x7a0, allocated with
-// eMemType 0x23 from Memory.cpp line 2670.
-class cMemoryBudget
+// Counter reads with the 0..eMem_Max range check (Burn names). Inlined at every retail call site.
+unsigned __int64 RetMemTypeAllocated(eMemType memType);
+unsigned __int64 RetAverageMemTypeAllocated(eMemType memType);
+unsigned __int64 RetMaxMemTypeAllocated(eMemType memType);
+
+// Per-category memory limits, reported by the MemoryUsage.txt dump (Burn: Fun_Runtime::cMemoryLimit, 0x978,
+// which adds a CEventHandler base, a console command and 89 categories). Retail size 0x7a0, no vtable;
+// allocated with eMem_System from Memory.cpp line 2670.
+class cMemoryLimit
 {
 public:
-    cMemoryBudget(); // inlined into CreateMemoryBudget (retail 8237FD10)
+    enum eLimit
+    {
+        Limit_Current = 0,
+        Limit_Average = 1,
+        Limit_Maximum = 2,
+        Limit_End = 3
+    };
+
+    cMemoryLimit(); // inlined into MemoryLimitInit (retail 8237FD10)
 
     // retail 823817F8. Does not use this.
-    unsigned __int64 Usage(eMemType memType, eMemoryStat stat) const;
+    unsigned __int64 CurrentUsage(eMemType memType, eLimit limit);
+    // Inlined into MemoryLimitTerm.
+    bool LimitExceeded(eMemType memType, eLimit limit);
 
-    unsigned __int64 m_Budget[eMemoryStat_Count][eMem_Max];  // +0x000 0 = no budget
-    bool m_bExceeded[eMemoryStat_Count][eMem_Max];           // +0x6c0
-    LARGE_INTEGER m_StartTime;                               // +0x798
+    unsigned __int64 m_nLimit[Limit_End][eMem_Max];  // +0x000 0 = no limit
+    bool m_bReported[Limit_End][eMem_Max];           // +0x6c0
+    LARGE_INTEGER m_LastReport;                      // +0x798 (Burn: unsigned __int64)
+
+    static cMemoryLimit* m_pInstance;                // retail 82DE2664
 };
 
-extern cMemoryBudget* g_pMemoryBudget; // retail 82DE2664
-void CreateMemoryBudget();             // retail 8237FD10
+bool MemoryLimitExceeded(eMemType memType); // inlined into MemoryLimitTerm
+void MemoryLimitInit();                     // retail 8237FD10
+void MemoryLimitTerm();                     // retail 8237FDE8: writes the MemoryUsage.txt log, frees the limits
 
 } // namespace Fun_Runtime
 

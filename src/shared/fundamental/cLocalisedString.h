@@ -34,9 +34,6 @@ enum eLanguage
     eLastLanguage = 16
 };
 
-// Memory category of the string table and its vector (0x23; not named yet, see Memory.h).
-#define eMem_LocalisedString ((eMemType)0x23)
-
 class cLocalisedString
 {
 public:
@@ -64,7 +61,7 @@ public:
     static cLocalisedString* ms_pGameStrings;         // retail 835D3C80
 
 private:
-    typedef std::vector<Fun_Runtime::cString*, Fun_Runtime::cAllocator<Fun_Runtime::cString*, eMem_LocalisedString> > IdStringVec;
+    typedef std::vector<Fun_Runtime::cString*, Fun_Runtime::cAllocator<Fun_Runtime::cString*, eMem_System> > IdStringVec;
 
     sLocStringBlob* m_pBlob;      // +0x00
     Fun_Runtime::cString m_Name;  // +0x04 table name, e.g. L"GameStrings"

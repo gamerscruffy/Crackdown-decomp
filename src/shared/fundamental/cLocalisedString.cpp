@@ -124,7 +124,7 @@ const wchar_t* cLocalisedString::GetString(unsigned int nID)
 {
     static struct sCreate
     {
-        sCreate() { ms_pGameStrings = new (eMem_LocalisedString, __FILE__, 218) cLocalisedString(L"GameStrings"); }
+        sCreate() { ms_pGameStrings = new (eMem_System, __FILE__, 218) cLocalisedString(L"GameStrings"); }
     } s_Create;
 
     return ms_pGameStrings->LookupString(nID);

@@ -5567,8 +5567,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8237F1C8,632,2,0,todo,sub_8237F1C8
 0x8237F440,768,5,0,todo,sub_8237F440
 0x8237F740,1488,5,0,todo,sub_8237F740
-0x8237FD10,212,5,0,functional,Fun_Runtime::CreateMemoryBudget
-0x8237FDE8,1140,3,0,todo,sub_8237FDE8
+0x8237FD10,212,5,0,functional,Fun_Runtime::MemoryLimitInit
+0x8237FDE8,1140,3,0,functional,Fun_Runtime::MemoryLimitTerm
 0x82380268,104,5,0,functional,cMemoryAttributes_Normal::WriteHeader
 0x82380438,88,5,0,functional,cMemoryAttributes_XTL::WriteHeader
 0x82380490,284,0,0,functional,cMemoryAttributes_XTL::Alignment
@@ -5585,11 +5585,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82380EE8,152,3,0,functional,Fun_Runtime::FunMalloc_Contiguous
 0x82380F80,492,5,0,functional,Fun_Runtime::FunRealloc
 0x82381170,60,3,0,functional,Fun_Runtime::FunFree
+0x823811B0,1180,0,0,functional,Fun_Runtime::GetMemTypeName
 0x82381650,144,3,0,functional,operator_new
 0x823816E0,148,3,0,functional,operator_new(size_t)
 0x82381778,60,3,0,functional,operator_delete
 0x823817B8,60,3,0,functional,operator_delete[]
-0x823817F8,228,3,0,functional,cMemoryBudget::Usage
+0x823817F8,228,3,0,functional,Fun_Runtime::cMemoryLimit::CurrentUsage
 0x823818E0,128,3,0,functional,XMemAlloc
 0x82381960,60,3,0,functional,XMemFree
 0x823819A0,136,5,0,functional,cLocalisedString::SetLanguage

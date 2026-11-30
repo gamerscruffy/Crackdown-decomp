@@ -46,10 +46,21 @@ public:
             push_back(Ptr[i]);
     }
     cString(const MyBase& s) : MyBase(s) {}
-    explicit cString(unsigned int n);                 // retail 821E8C80: Printf(L"%u", n)
+    cString(unsigned int nCount, wchar_t ch) : MyBase(nCount, ch) {} // assign(count, ch) is retail 82283208
+    explicit cString(unsigned int n);                // retail 821E8C80: Printf(L"%u", n)
     explicit cString(float f);                        // retail 821E8C20: Printf(L"%.3f", f)
 
     cStringc c_strc() const;                          // retail 823822A0
+
+    // Pads on the right with ch up to nLength characters (Burn's PDB name; inlined in retail, e.g. in
+    // MemoryLimitTerm). The padding is built as its own string and appended (append(str, 0, npos), retail
+    // 82185618).
+    cString& PadWith(unsigned int nLength, wchar_t ch)
+    {
+        if (size() < nLength)
+            *this += cString(nLength - size(), ch);
+        return *this;
+    }
 
     // Replaces the contents with the formatted text (sized with _vscwprintf first). retail 821E8A98
     cString& Printf(const wchar_t* pFormat, ...);

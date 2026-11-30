@@ -3,7 +3,6 @@
 // assert text); the asserts the Release build has here ("IsOpen()", "B!=0") are compiled out of Final.
 #include "cFile.h"
 #include "cString.h"
-#include "cLocalisedString.h" // eMem_LocalisedString (0x23), see CreateDirTree
 #include <vector>
 #include <stdio.h>
 
@@ -192,7 +191,7 @@ void cFile::WriteString(const char* pString)
 // retail 8237A950. Creates path and any missing parents: walks up with cString::GetParentDir until a
 // CreateDirectoryA succeeds, then creates the children back down. Fails if a directory cannot be created
 // once one has been, or when the walk reaches an empty path or stops changing.
-// The vector's allocator category is 0x23, the same one cLocalisedString uses.
+// The vector's allocator category is eMem_System (0x23), the same one cLocalisedString uses.
 bool cFile::CreateDirTree(const cString& path)
 {
     cString parent;
@@ -200,7 +199,7 @@ bool cFile::CreateDirTree(const cString& path)
     current = path;
     current.AppendDirSlash();
 
-    std::vector<cString, cAllocator<cString, eMem_LocalisedString> > pending;
+    std::vector<cString, cAllocator<cString, eMem_System> > pending;
     pending.push_back(current);
 
     bool bCreated = false;

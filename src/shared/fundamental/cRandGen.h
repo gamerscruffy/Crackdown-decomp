@@ -5,6 +5,7 @@
 #define CRANDGEN_H
 
 #include "cRandManager.h"
+#include "Memory.h" // ASSERT
 
 class cRandGen
 {
