@@ -11,6 +11,7 @@
 
 #include <string>
 #include <stdarg.h>
+#include <string.h>
 #include "Memory.h"
 
 namespace Fun_Runtime
@@ -22,7 +23,11 @@ class cStringc;
 //   8213BF98 basic_string<wchar_t>(const wchar_t*)        8213BFF8 basic_string<wchar_t>::_Tidy(bool, size)
 //   8213C1C0 basic_string<wchar_t>::assign(str, pos, n)   82211E38 operator+(const basic_string<wchar_t>&, const wchar_t*)
 //   82620FC0 cString(const basic_string<wchar_t>&)        8213BDF8 basic_string<char>(const char*)
-//   8213B6D8 basic_string<char>::_Tidy(bool, size)        82186EC0 cStringc(const cString&) (narrows each char)
+//   8213B6D8 basic_string<char>::_Tidy(bool, size)        821E27D0 basic_string<wchar_t>::rfind(ptr, off, count)
+//   8213C750 basic_string<wchar_t>::insert(it, ch)        82186730 basic_string<char>::insert(off, count, ch)
+//   821E8D28 basic_string<wchar_t>::append(ptr, count)
+// push_back(ch) is insert(end(), ch) and rfind(ch) is rfind(&ch, npos, 1) with ch spilled to the stack;
+// both are inlined at every call site, which is why the helpers above take those shapes.
 class cString : public std::basic_string<wchar_t, std::char_traits<wchar_t>, cAllocator<wchar_t, eMem_Default_STL> >
 {
 public:
@@ -30,10 +35,31 @@ public:
 
     cString() {}
     cString(const wchar_t* p) : MyBase(p) {}
-    cString(const char* p);                           // retail 8213C638 (430 callers, widens each char; not yet decompiled)
+    // Widens each char. Out of line in retail (8213C638, 430 callers); the 2007 Test build keeps the
+    // cString.h(338) ASSERT(Ptr). The length is taken once, then each char is appended on its own.
+    // ORIGINAL BUG: char is signed, so bytes >= 0x80 sign-extend to U+FF80..U+FFFF instead of Latin-1.
+    cString(const char* Ptr)
+    {
+        ASSERT(Ptr);
+        unsigned int nLength = (unsigned int)strlen(Ptr);
+        for (unsigned int i = 0; i < nLength; i++)
+            push_back(Ptr[i]);
+    }
     cString(const MyBase& s) : MyBase(s) {}
+    explicit cString(unsigned int n);                 // retail 821E8C80: Printf(L"%u", n)
+    explicit cString(float f);                        // retail 821E8C20: Printf(L"%.3f", f)
 
     cStringc c_strc() const;                          // retail 823822A0
+
+    // Replaces the contents with the formatted text (sized with _vscwprintf first). retail 821E8A98
+    cString& Printf(const wchar_t* pFormat, ...);
+
+    // Path helpers. Names from Burn's PDB (Fun_Runtime::cString); backslash and '/' both count as separators.
+    // The 2007 Release build places them in cString.cpp (AppendDirSlash at 82D291F0).
+    cString GetPath() const;                          // retail 82386C58: up to and including the last separator
+    cString GetParentDir() const;                     // retail 82386D40
+    void AppendDirSlash();                            // retail 823871F8
+    void RemoveDirSlash();                            // retail 82386DC0
 
     // Formats into a 0x400-wchar stack buffer (truncating) and returns it as a string. retail 82382308
     static cString Format(const wchar_t* pFormat, ...);
@@ -47,7 +73,14 @@ public:
     cStringc() {}
     cStringc(const char* p) : MyBase(p) {}
     cStringc(const MyBase& s) : MyBase(s) {}
-    cStringc(const cString& s);                       // retail 82186EC0 (not yet decompiled)
+    // Narrows each character by truncation to its low byte (no code page conversion). Out of line in
+    // retail (82186EC0, 20 callers). The length is read once before the loop.
+    cStringc(const cString& s)
+    {
+        unsigned int nLength = s.length();
+        for (unsigned int i = 0; i < nLength; i++)
+            push_back((char)s[i]);
+    }
 
     // Formats into a 0x800-char stack buffer (truncating) and returns it as a string. retail 82382388
     static cStringc Format(const char* pFormat, ...);
@@ -59,6 +92,10 @@ wchar_t* Fun_vsnwprintf(wchar_t* pBuffer, unsigned int nCount, const wchar_t* pF
 char* Fun_snprintf(char* pBuffer, unsigned int nCount, const char* pFormat, ...);                     // retail 823821B0
 wchar_t* Fun_snwprintf(wchar_t* pBuffer, unsigned int nCount, const wchar_t* pFormat, ...);           // retail 82382228
 int Fun_snwprintf_Count(wchar_t* pBuffer, unsigned int nCount, const wchar_t* pFormat, ...);          // retail 82382408
+
+// Formats a byte count with thousands separators and a unit suffix, e.g. "12,345KB". Name provisional;
+// only caller is the memory usage dump (8237FDE8). retail 82382488
+cString FormatByteSize(unsigned __int64 nBytes, unsigned int nMinWidth, unsigned int nMaxWidth, unsigned int nStartUnit);
 
 } // namespace Fun_Runtime
 

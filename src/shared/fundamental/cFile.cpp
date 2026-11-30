@@ -10,10 +10,6 @@
 namespace Fun_Runtime
 {
 
-// Path helpers from another file (retail 82386xxx-823873xx, not yet decompiled; names provisional).
-void AddTrailingSlash(cString& path);              // retail 823871F8: appends L"\\" unless it ends in '\\' or '/'
-cString GetParentDirectory(const cString& path);   // retail 82386D40
-
 // Reverses the bytes of v in place (unrolled: [0]<->[n-1], [1]<->[n-2], ...). Inlined everywhere.
 template <typename T>
 static inline void SwapBytes(T& v)
@@ -193,7 +189,7 @@ void cFile::WriteString(const char* pString)
     WriteFile(m_Handle, string.c_str(), string.size(), &nWritten, 0);
 }
 
-// retail 8237A950. Creates path and any missing parents: walks up with GetParentDirectory until a
+// retail 8237A950. Creates path and any missing parents: walks up with cString::GetParentDir until a
 // CreateDirectoryA succeeds, then creates the children back down. Fails if a directory cannot be created
 // once one has been, or when the walk reaches an empty path or stops changing.
 // The vector's allocator category is 0x23, the same one cLocalisedString uses.
@@ -202,7 +198,7 @@ bool cFile::CreateDirTree(const cString& path)
     cString parent;
     cString current;
     current = path;
-    AddTrailingSlash(current);
+    current.AppendDirSlash();
 
     std::vector<cString, cAllocator<cString, eMem_LocalisedString> > pending;
     pending.push_back(current);
@@ -218,7 +214,7 @@ bool cFile::CreateDirTree(const cString& path)
             continue;
         }
 
-        parent = GetParentDirectory(current);
+        parent = current.GetParentDir();
         if (bCreated || parent == current || parent.size() == 0)
             return false;
         pending.push_back(parent);
