@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\Memory.cpp
 #include "Memory.h"
 #include "cString.h"
+#include "Fundamental.h"
 #include <stdio.h>
 #include <string.h>
 #include <new>
@@ -591,28 +592,13 @@ bool MemoryLimitExceeded(eMemType memType)
     return false;
 }
 
-} // namespace Fun_Runtime
-
-// retail 8306F348: platform object set up by 82377278 (platform.cpp, not yet decompiled). Only the root
-// directory at +0x98, which LogFiles\ and DataFiles\ sit under, is used here; the rest of the layout is
-// unknown and the names are provisional.
-struct cPlatformPaths
-{
-    unsigned char m_Unknown[0x98];
-    Fun_Runtime::cString m_RootDir; // +0x98
-};
-extern cPlatformPaths g_PlatformPaths;
-
-namespace Fun_Runtime
-{
-
 // retail 8237FDE8 (1 caller: shutdown 823238A8). Writes each category's peak usage to
 // <root>LogFiles\MemoryUsage.txt, then frees the limits and the marker.
 // ORIGINAL BUG: the file handle is not checked; if _wfopen fails, fwprintf and fclose get 0.
 // The label already ends in ':' (padded to 24 columns) before "%s: %s" adds another.
 void MemoryLimitTerm()
 {
-    cString fileName = g_PlatformPaths.m_RootDir + L"LogFiles\\" + L"MemoryUsage.txt";
+    cString fileName = RetOutputDir() + L"LogFiles\\" + L"MemoryUsage.txt";
     FILE* pFile = _wfopen(fileName.c_str(), L"w"); // retail 82ABA028
     fwprintf(pFile, L"Maximum Memory Usage\n");    // retail 82ABADB0
     fwprintf(pFile, L"====================\n\n");

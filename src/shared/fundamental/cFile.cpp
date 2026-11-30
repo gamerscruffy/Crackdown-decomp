@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\cFile.cpp
-// Retail 8237A170..8237AC90. Method names are provisional apart from cFile::DoesFileExist (2007 Release
-// assert text); the asserts the Release build has here ("IsOpen()", "B!=0") are compiled out of Final.
+// Retail 8237A170..8237AD5C (8237AD60 and DeleteFiles 8237ADD0 still to do). Method names are provisional
+// apart from cFile::DoesFileExist (2007 Release assert text); the asserts the Release build has here
+// ("IsOpen()", "B!=0") are compiled out of Final.
 #include "cFile.h"
 #include "cString.h"
 #include <vector>
@@ -23,7 +24,7 @@ static inline void SwapBytes(T& v)
 }
 
 // Copies a wide path into a char buffer by truncating each character (no code page conversion), stopping
-// at nSize - 1 characters. Inlined into OpenForWrite and DoesFileExist.
+// at nSize - 1 characters. Inlined into OpenForWrite, DoesFileExist and FindFirst.
 static inline void NarrowPath(char* pDst, const wchar_t* pSrc, unsigned int nSize)
 {
     unsigned int i = 0;
@@ -237,6 +238,20 @@ bool cFile::DoesFileExist(const wchar_t* pPath)
     char narrowPath[0x100];
     NarrowPath(narrowPath, pPath, sizeof(narrowPath));
     return GetFileAttributesA(narrowPath) != INVALID_FILE_ATTRIBUTES;
+}
+
+// retail 8237AC90 (1 caller: cFundamental::Init)
+void cFile::GetExeDir(cString& dir)
+{
+    dir = L"D:";
+}
+
+// retail 8237ACF0 (8 callers, e.g. CleanUpLogFiles, DeleteFiles, the Lua script loader)
+HANDLE cFile::FindFirst(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData)
+{
+    char narrowPattern[0x100];
+    NarrowPath(narrowPattern, pPattern, sizeof(narrowPattern));
+    return FindFirstFileA(narrowPattern, pFindData); // retail 82744150
 }
 
 } // namespace Fun_Runtime

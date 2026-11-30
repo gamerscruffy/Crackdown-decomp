@@ -86,6 +86,15 @@ public:
     static bool CreateDir(const cString& path);         // retail 8237AB78 (CreateDirectoryA)
     static bool DoesFileExist(const wchar_t* pPath);    // retail 8237AC08
 
+    // retail 8237AC90 (1 caller: cFundamental::Init). The executable's directory, always L"D:" on Xenon.
+    // Name provisional (Burn only keeps the accessor RetExeDir).
+    static void GetExeDir(cString& dir);
+    // retail 8237ACF0. FindFirstFileA on the narrowed pattern (truncated to 0xff characters). Name provisional.
+    static HANDLE FindFirst(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData);
+    // retail 8237ADD0 (not decompiled yet). Deletes the files matching the path, recursing into
+    // directories with L"\\*.*" (single-file delete 8237AD60). Name provisional.
+    static void DeleteFiles(const cString& path);
+
     HANDLE m_Handle;          // +0x04 INVALID_HANDLE_VALUE when closed (name provisional)
     eByteOrder m_ByteOrder;   // +0x08
 };

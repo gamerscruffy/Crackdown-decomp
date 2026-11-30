@@ -4507,7 +4507,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8231BB08,204,5,0,todo,sub_8231BB08
 0x8231BBD8,124,3,0,todo,sub_8231BBD8
 0x8231BC58,220,3,0,todo,sub_8231BC58
-0x8231BD38,200,3,0,todo,sub_8231BD38
+0x8231BD38,200,3,0,functional,basic_cStringStream1024<wchar_t>::basic_cStringStream1024
 0x8231BE00,128,4,0,todo,sub_8231BE00
 0x8231BE80,108,3,0,todo,sub_8231BE80
 0x8231BEF0,224,3,0,todo,sub_8231BEF0
@@ -5437,12 +5437,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82376648,80,3,0,todo,sub_82376648
 0x82376698,164,3,0,todo,sub_82376698
 0x82376740,220,6,0,todo,sub_82376740
-0x82376850,512,3,0,todo,sub_82376850
-0x82376A50,204,4,0,todo,sub_82376A50
-0x82376B20,656,3,0,todo,sub_82376B20
-0x82376DB0,224,5,0,todo,sub_82376DB0
-0x82376E90,320,3,0,todo,sub_82376E90
-0x82376FD0,676,4,0,todo,sub_82376FD0
+0x82376850,512,3,0,functional,cFundamental::ReadNameAndVersionNumber
+0x82376A50,204,4,0,functional,cFundamental::cFundamental
+0x82376B20,656,3,0,functional,cFundamental::Init
+0x82376DB0,224,5,0,functional,cFundamental::CalcRunNum
+0x82376E90,320,3,0,functional,Fun_Runtime::BuildLogfileName
+0x82376FD0,676,4,0,functional,Fun_Runtime::CleanUpLogFiles
 0x82377278,1140,3,0,todo,sub_82377278
 0x823776F0,200,4,0,todo,sub_823776F0
 0x823777B8,344,3,0,todo,sub_823777B8
@@ -5502,8 +5502,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A950,552,3,0,functional,cFile::CreateDirTree
 0x8237AB78,140,3,0,functional,cFile::CreateDir
 0x8237AC08,132,3,0,functional,cFile::DoesFileExist
-0x8237AC90,92,4,0,todo,sub_8237AC90
-0x8237ACF0,108,3,0,todo,sub_8237ACF0
+0x8237AC90,92,4,0,functional,cFile::GetExeDir
+0x8237ACF0,108,3,0,functional,cFile::FindFirst
 0x8237AD60,108,3,0,todo,sub_8237AD60
 0x8237ADD0,856,3,0,todo,sub_8237ADD0
 0x8237B128,92,4,0,todo,sub_8237B128
@@ -25621,7 +25621,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1F210,104,5,0,todo,sub_82B1F210
 0x82B1F278,80,3,0,todo,sub_82B1F278
 0x82B1F2C8,208,4,0,todo,sub_82B1F2C8
-0x82B1F3C8,52,3,0,todo,sub_82B1F3C8
+0x82B1F3C8,52,3,0,functional,`dynamic initializer for G_Fundamental'
 0x82B1F400,88,4,0,todo,sub_82B1F400
 0x82B1F560,84,4,0,todo,sub_82B1F560
 0x82B1F610,788,4,0,todo,sub_82B1F610
@@ -27160,7 +27160,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B5AF38,116,3,0,todo,sub_82B5AF38
 0x82B5AFB0,116,3,0,todo,sub_82B5AFB0
 0x82B5B028,116,3,0,todo,sub_82B5B028
-0x82B5B0F8,188,4,0,todo,sub_82B5B0F8
+0x82B5B0F8,188,4,0,functional,`dynamic atexit destructor for G_Fundamental'
 0x82B5B1B8,100,4,0,todo,sub_82B5B1B8
 0x82B5B248,76,4,0,todo,sub_82B5B248
 0x82B5B298,76,4,0,todo,sub_82B5B298
