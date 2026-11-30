@@ -19,7 +19,10 @@ Track each function's state in `functions.csv` (`todo` -> `functional` -> `match
   `tools/ghidra_scripts/`, docs, `functions.csv` tracker). Never commit third-party tools (Ghidra, XexTool,
   XDK), original binaries/dumps/PDBs/ISO, prototype builds or extracted reference data (`orig/`,
   `ghidra/`, `source_paths.txt`); `.gitignore` enforces this, so check `git status` before every commit.
-  Commit identity: `gamerscruffy <gamerscruffy@users.noreply.github.com>` (keep the real email private).
+  **gamerscruffy is the only account this project uses**: author/committer
+  `gamerscruffy <gamerscruffy@users.noreply.github.com>`, remote `https://gamerscruffy@github.com/...`, and
+  no `Co-Authored-By` trailers or other accounts in commits. Local `pre-commit`/`pre-push` hooks in
+  `.git/hooks/` refuse anything else (`user.useConfigOnly=true`). Keep the user's real email private.
 - Use `trail` (ask/grep/note/check) and `opengrep` scoped to changed files. One subagent at a time.
 
 ## Reference material (what to use it for)
