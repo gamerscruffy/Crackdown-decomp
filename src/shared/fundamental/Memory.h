@@ -59,7 +59,8 @@ enum eMemType
 
 enum eMemType_XTL
 {
-    eMemType_XTL_None = 0x12 // what Normal/Contiguous return (retail 825508C0)
+    eMemType_XTL_None = 0x12, // what Normal/Contiguous return (retail 825508C0)
+    eMemType_XTL_Max = 0x14   // retail cAllocationTypeSize keeps 20 XTL counters (Burn: 26)
 };
 
 namespace Fun_Runtime
@@ -171,6 +172,8 @@ private:
 class cMemoryAttributes_Contiguous : public cMemoryAttributes
 {
 public:
+    cMemoryAttributes_Contiguous(unsigned int nSize, unsigned int nAlignment, eMemType memType, unsigned long attributes)
+        : cMemoryAttributes(nSize), m_nAlignment(nAlignment), m_MemType(memType), m_Attributes(attributes) {}
     cMemoryAttributes_Contiguous() {}
 
     virtual eMemoryAttributeType AttributeType() const;   // retail 82380760
@@ -215,6 +218,8 @@ class cMemoryBlock
 public:
     explicit cMemoryBlock(const cMemoryAttributes_Normal& attrs)
         : m_AttributeType(eMemoryAttributeType_Normal), m_Attributes_Normal(attrs) {} // m_pMemoryAligned is left unset
+    explicit cMemoryBlock(const cMemoryAttributes_Contiguous& attrs)
+        : m_AttributeType(eMemoryAttributeType_Contiguous), m_Attributes_Contiguous(attrs) {}
     cMemoryBlock(void* pUser, eMemCtorType ctorType); // retail 82380BC0 (leaf, no .pdata)
 
     void Allocate();                       // retail 82380A78
@@ -236,16 +241,79 @@ private:
     cMemoryAttributes_XTL m_Attributes_XTL;              // +0x30
 };
 
-// Allocates through the pool the attributes pick. Inlined into operator new and cAllocator::allocate.
-inline void* AllocateNormal(unsigned int nSize, unsigned int nAlignment, eMemType memType)
+// Allocates through the pool the attributes pick. Inlined into operator new, cAllocator::allocate,
+// FunMalloc and FunRealloc.
+inline void* AllocateNormal(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero = false)
 {
-    cMemoryBlock block(cMemoryAttributes_Normal(nSize, nAlignment, false, memType));
+    cMemoryBlock block(cMemoryAttributes_Normal(nSize, nAlignment, bZero, memType));
     if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
         block.AllocatePhysical();
     else
         block.Allocate();
     return block.MemoryUser();
 }
+
+// C-style entry points (names/signatures from Burn's PDB). Callers pass __FILE__/__LINE__ even in
+// Final; retail ignores pFile/nLine and, apart from FunFree, the ctor type.
+void* FunMalloc(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero,
+                eMemCtorType ctorType, const char* pFile, unsigned int nLine);               // retail 82380E50
+void* FunMalloc_Contiguous(unsigned int nSize, unsigned int nAlignment, eMemType memType, unsigned long attributes,
+                           eMemCtorType ctorType, const char* pFile, unsigned int nLine);    // retail 82380EE8
+void* FunRealloc(void* p, unsigned int nSize, unsigned int nAlignment,
+                 eMemCtorType ctorType, const char* pFile, unsigned int nLine);              // retail 82380F80
+void FunFree(void* p, eMemCtorType ctorType, const char* pFile, unsigned int nLine);         // retail 82381170
+
+// Critical-section wrapper (Burn: Fun_Runtime::Mutex, 0x1c). Burn also has a destructor; retail never
+// destroys the memory manager's mutexes, so none is visible here.
+class Mutex
+{
+public:
+    Mutex() { InitializeCriticalSection(&m_Lock); } // RtlInitializeCriticalSection
+    void Lock() { EnterCriticalSection(&m_Lock); }
+    void Unlock() { LeaveCriticalSection(&m_Lock); }
+
+private:
+    CRITICAL_SECTION m_Lock; // +0x00
+};
+
+// One TLS slot per instance (Burn: cPerThread<T>, 4 bytes).
+template <class T>
+class cPerThread
+{
+public:
+    cPerThread() : m_nTlsIndex(TlsAlloc()) {} // KeTlsAlloc
+
+private:
+    DWORD m_nTlsIndex; // +0x00
+};
+
+// Per-category memory counters and the Doug Lea heap locks (Burn: Fun_Runtime::cAllocationTypeSize).
+// Retail size 0x940 (Burn 0xb68): 0x48 categories and 20 XTL categories instead of 89 and 26.
+class cAllocationTypeSize
+{
+public:
+    static cAllocationTypeSize& Instance(); // retail 823807D0
+
+    Mutex m_DLHeapLock;  // +0x000 guards DougLea_Malloc/DougLea_Free
+    Mutex m_DLHeapLock2; // +0x01c
+
+private:
+    cAllocationTypeSize(); // inlined into Instance()
+
+    unsigned __int64 m_SizeAllocation[eMemoryPool_Count];       // +0x038
+    unsigned __int64 m_SizeMem[eMem_Max];                       // +0x050
+    unsigned __int64 m_SizeMaxMem[eMem_Max];                    // +0x290
+    unsigned __int64 m_SizeAverageMem[eMem_Max];                // +0x4d0
+    unsigned __int64 m_SizeCurrent_XTL[eMemType_XTL_Max];       // +0x710
+    unsigned __int64 m_SizeMax_XTL[eMemType_XTL_Max];           // +0x7b0
+    unsigned __int64 m_SizeAverage_XTL[eMemType_XTL_Max];       // +0x850
+    unsigned __int64 m_nLastAverage;                            // +0x8f0
+    unsigned __int64 m_nLastDougLeaSample;                      // +0x8f8
+    Mutex m_Lock;                                               // +0x900
+    Mutex m_LockAverage;                                        // +0x91c
+    struct cMapping;                                            // Burn: cVector<cVector<eMemType>>
+    cPerThread<cMapping> m_Mapping;                             // +0x938
+};
 
 // STL allocator. Name and members come from Burn's PDB, where it also takes a file/line function;
 // retail shows no trace of one. Elements are __alignof(T)-aligned and not zeroed.

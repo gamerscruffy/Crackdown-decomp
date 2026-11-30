@@ -1,13 +1,11 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\Memory.cpp
 #include "Memory.h"
 #include <string.h>
+#include <new>
 
 using namespace Fun_Runtime;
 
 // --- Not yet decompiled; names are provisional. -------------------------------------------------
-// retail 823807D0: lazily initialises the memory manager's critical sections (guard bit in 835CBA74,
-// sections at 82D81A08 +0x00/+0x1c/+0x900...) and returns the one guarding the Doug Lea heap.
-CRITICAL_SECTION* MemoryManager_HeapLock();
 // retail 8237F440: Doug Lea heap malloc.
 void* DougLea_Malloc(unsigned int nSize);
 // retail 82742540: called as (p, size - 1, protect) around the header write of a physical block.
@@ -18,6 +16,38 @@ void DougLea_Free(void* p);
 
 unsigned int g_nMemoryFillValue;     // retail 82DE2658 (.bss). Fill byte for blocks that are not zeroed.
 unsigned int g_nMemoryFreeFillValue; // retail 82DE265C (.bss). Fill byte for freed blocks.
+
+// --- cAllocationTypeSize -------------------------------------------------------------------------
+
+// Members are constructed in declaration order: the two heap locks, m_Lock, m_LockAverage, then the
+// TLS slot. m_nLastDougLeaSample is not initialised (the storage is .bss, so it starts at 0).
+cAllocationTypeSize::cAllocationTypeSize()
+{
+    for (int pool = 0; pool < eMemoryPool_Count; ++pool)
+        m_SizeAllocation[pool] = 0;
+    for (int type = 0; type < eMem_Max; ++type)
+    {
+        m_SizeMem[type] = 0;
+        m_SizeMaxMem[type] = 0;
+        m_SizeAverageMem[type] = 0;
+    }
+    for (int type = 0; type < eMemType_XTL_Max; ++type)
+    {
+        m_SizeCurrent_XTL[type] = 0;
+        m_SizeMax_XTL[type] = 0;
+        m_SizeAverage_XTL[type] = 0;
+    }
+    m_nLastAverage = 0;
+}
+
+// retail 823807D0. Built in static storage (82D81A08) on first use and never destroyed, so no atexit
+// entry is registered; the guard bit is 835CBA74 and the pointer 835CBA70.
+cAllocationTypeSize& cAllocationTypeSize::Instance()
+{
+    static unsigned __int64 s_Storage[sizeof(cAllocationTypeSize) / sizeof(unsigned __int64)];
+    static cAllocationTypeSize* s_pInstance = new (s_Storage) cAllocationTypeSize;
+    return *s_pInstance;
+}
 
 // --- cMemoryAttributes ---------------------------------------------------------------------------
 
@@ -129,9 +159,9 @@ void cMemoryBlock::Allocate()
 {
     const cMemoryAttributes& attrs = Attributes();
 
-    EnterCriticalSection(MemoryManager_HeapLock());
+    cAllocationTypeSize::Instance().m_DLHeapLock.Lock();
     unsigned char* pUnaligned = (unsigned char*)DougLea_Malloc(SizeActual());
-    LeaveCriticalSection(MemoryManager_HeapLock());
+    cAllocationTypeSize::Instance().m_DLHeapLock.Unlock();
 
     if (pUnaligned == 0)
     {
@@ -237,9 +267,9 @@ void cMemoryBlock::Deallocate()
     switch (Attributes().MemoryPool())
     {
     case eMemoryPool_DougLea:
-        EnterCriticalSection(MemoryManager_HeapLock());
+        cAllocationTypeSize::Instance().m_DLHeapLock.Lock();
         DougLea_Free(pUnaligned);
-        LeaveCriticalSection(MemoryManager_HeapLock());
+        cAllocationTypeSize::Instance().m_DLHeapLock.Unlock();
         break;
     case eMemoryPool_ContiguousPhysical:
         XPhysicalFree(pUnaligned); // retail 82742550
@@ -249,6 +279,70 @@ void cMemoryBlock::Deallocate()
         break;
     }
 }
+
+// --- FunMalloc / FunRealloc / FunFree -----------------------------------------------------------
+
+namespace Fun_Runtime
+{
+
+// retail 82380E50 (82 callers). nAlignment 0 means 16.
+void* FunMalloc(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero,
+                eMemCtorType ctorType, const char* pFile, unsigned int nLine)
+{
+    if (nAlignment == 0)
+        nAlignment = 16;
+    return AllocateNormal(nSize, nAlignment, memType, bZero);
+}
+
+// retail 82380EE8. nAlignment 0 means a page (0x1000).
+void* FunMalloc_Contiguous(unsigned int nSize, unsigned int nAlignment, eMemType memType, unsigned long attributes,
+                           eMemCtorType ctorType, const char* pFile, unsigned int nLine)
+{
+    if (nAlignment == 0)
+        nAlignment = 0x1000;
+    cMemoryBlock block(cMemoryAttributes_Contiguous(nSize, nAlignment, memType, attributes));
+    if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    return block.MemoryUser();
+}
+
+// retail 82380F80. Always moves the block to a new Normal allocation of the old block's category.
+// ORIGINAL BUG: p is not checked for 0 and neither is the new allocation; on failure memcpy writes to 0x18.
+void* FunRealloc(void* p, unsigned int nSize, unsigned int nAlignment,
+                 eMemCtorType ctorType, const char* pFile, unsigned int nLine)
+{
+    cMemoryBlock oldBlock(p, eMemCtorType_None);
+    eMemType memType = oldBlock.Attributes().MemoryType();
+    if (nAlignment == 0)
+        nAlignment = 16;
+
+    cMemoryBlock newBlock(cMemoryAttributes_Normal(nSize, nAlignment, false, memType));
+    if (newBlock.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
+        newBlock.AllocatePhysical();
+    else
+        newBlock.Allocate();
+
+    unsigned int nCopy = oldBlock.Attributes().Size() < newBlock.Attributes().Size()
+        ? oldBlock.Attributes().Size()
+        : newBlock.Attributes().Size();
+    memcpy(newBlock.MemoryUser(), oldBlock.MemoryUser(), nCopy); // retail 82ABDF90
+    oldBlock.Deallocate();
+    return newBlock.MemoryUser();
+}
+
+// retail 82381170 (82 callers, mostly Memory.h templates).
+void FunFree(void* p, eMemCtorType ctorType, const char* pFile, unsigned int nLine)
+{
+    if (p != 0)
+    {
+        cMemoryBlock block(p, ctorType);
+        block.Deallocate();
+    }
+}
+
+} // namespace Fun_Runtime
 
 // --- operator new --------------------------------------------------------------------------------
 
