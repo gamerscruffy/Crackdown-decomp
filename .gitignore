@@ -1,0 +1,34 @@
+# Commit only source code we write. Never commit third-party tools or reference material.
+
+# Original game binaries, dumps and prototype builds (copyrighted)
+orig/
+*.xex
+*.pe
+*.exe
+*.iso
+*.pdb
+*.xdb
+*.lib
+*.exp
+
+# Third-party tools
+tools/ghidra_12.2_PUBLIC/
+tools/bin/
+xdk/
+
+# Ghidra project databases and logs
+ghidra/
+
+# Reference data extracted from the original builds
+source_paths.txt
+
+# Build outputs
+build/
+*.obj
+*.o
+
+# Local tool state
+graft/
+.trail/cache/
+.claude/settings.local.json
+__pycache__/

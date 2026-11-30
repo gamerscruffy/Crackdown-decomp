@@ -1,0 +1,59 @@
+# Crackdown (Xbox 360) 1:1 decompilation
+
+## Goal
+Faithful 1:1 C++ decompilation of retail Crackdown (`Default.xex`), including the statically linked
+Xbox libraries (XAPILIB, D3D9LTCG, XGRAPHC, XNET, XONLINE, XAUD, XMP, XUI*, XHV, LIBCPMT, D3DX9, X3DAUDL).
+Be faithful now; a Windows port comes later and must not influence this code.
+
+## Method (hybrid)
+1. **Functional match**: function behaves identically to the original (same logic, side effects, data layout).
+2. **Byte match**: recompiled with the original toolchain, the object code is byte-identical.
+Track each function's state in `functions.csv` (`todo` -> `functional` -> `matched`).
+
+## Hard rules
+- **Never fix original bugs.** Keep them exactly and mark them: `// ORIGINAL BUG: <what goes wrong>`.
+- Toolchain for matching: **XDK 2.0.4802** (linker 8.0, VS2005-era Xenon `cl.exe`). Burn's or any newer
+  compiler will not match. The compiler is NOT on this machine; the user must supply it.
+- **Commit and push to `origin main` (https://github.com/gamerscruffy/Crackdown-decomp) at the end of every
+  full response.** Commit only source code we write (src, our scripts in `tools/*.py` and
+  `tools/ghidra_scripts/`, docs, `functions.csv` tracker). Never commit third-party tools (Ghidra, XexTool,
+  XDK), original binaries/dumps/PDBs/ISO, prototype builds or extracted reference data (`orig/`,
+  `ghidra/`, `source_paths.txt`); `.gitignore` enforces this, so check `git status` before every commit.
+  Commit identity: `gamerscruffy <gamerscruffy@users.noreply.github.com>` (keep the real email private).
+- Use `trail` (ask/grep/note/check) and `opengrep` scoped to changed files. One subagent at a time.
+
+## Reference material (what to use it for)
+- `orig/default.pe` - retail decrypted base PE (xextool -b). Base 0x82000000, entry 0x82745DA8.
+  Function boundaries come from `.pdata` (`tools/pdata_funcs.py`), 27,476 functions.
+- `orig/proto_2007-04-30/` - **build 01.24.04.3000 (Apr 2007, post-launch, has DLC data), same XDK 2.0.4802.
+  Closest relative of retail: start every function here.**
+  - `CW_RW4_Final.pe` (== that build's Default.xex): 28,723 funcs; 21,583/27,476 retail funcs have
+    identical bytes once relocatable immediates are masked. Use it to confirm a match and to find what changed.
+  - `CW_RW4_Test.pe`: 37,421 funcs, links non-LTCG D3D9 / XUIRUN; middle ground with assert strings.
+  - `CW_RW4_Release.pe`: 120,368 funcs, minimal inlining, most strings. Best for un-inlined bodies + names.
+  - `meta/logfiles/Spew_*.txt`, `CallStack.txt`: runtime logs with `file.cpp(line)` emit sites from the
+    original tree, and a symbolizable call stack. `meta/` also has console.ini, Vince, TicketTracker configs.
+- `source_paths.txt` (`tools/collect_source_paths.py`): 1,967 source paths from all builds and logs. Original
+  tree root is `z:\rtw\depts\prog\libraries\shared\<subsystem>\` (+ `middleware\speedtree`, `xboxsdk`).
+  Mirror this layout under `src/` for game code.
+- `orig/proto_2006-03-21/Release.pe` - **Crackdown dev build 2006-03-21**, 112,729 functions, far less
+  inlining, many assert/source-path and `Class::Method` strings. Primary source for CD1 names and for
+  seeing un-inlined bodies of functions that are inlined in retail.
+- `orig/proto_2006-03-21/CW_RW4_Final.pe` - same prototype, Final config (closest in shape to retail).
+- `orig/proto_2006-03-21/x_Crash_CW.pe` - unrelated GPU shader compiler tool; ignore.
+- `../Semi-related PDB/burn_release.pdb` - Burn (cut CD2-based game). Types, class layouts, method
+  signatures, source tree (`Z:\Burn\Main\Source\Code\Projects\CarWars\...`). No Burn binary, so names and
+  types only, never code diffs. Contains CD1 leftovers (CD1Barrier, Crackform, NetCrackdown).
+- Retail binary has almost no RTTI (6 std classes); names come from strings, the prototype and the PDB.
+
+## Tools
+- Ghidra 12.2: `tools/ghidra_12.2_PUBLIC` (gitignored). Project `ghidra/Crackdown.gpr`, imported raw at
+  0x82000000, language `PowerPC:BE:64:A2ALT-32addr`, functions created from `.pdata` by
+  `tools/ghidra_scripts/CreatePdataFunctions.java`.
+  WATCH OUT: stock Ghidra does not decode Xenon VMX128 opcodes; vector-heavy functions show bad
+  instructions. Don't trust Ghidra's output for those without checking raw words.
+- XexTool v6.3: `C:\Users\Colton\Downloads\XexTool_v6.3\xextool.exe`.
+- Python: use `python -I` for scripts reading game data.
+
+## Session hygiene
+- Read `HANDOFF.md` at session start; overwrite it (<=10 lines) after every major task.
