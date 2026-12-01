@@ -183,16 +183,14 @@ cString cString::GetPath() const
     cString result;
     unsigned int nPos = rfind(L'\\');
     if (nPos == npos)
-    {
         nPos = rfind(L'/');
-        if (nPos == npos)
-            return result;
-    }
-    result = substr(0, nPos + 1);
-    return result;
+    if (nPos != npos)
+        result = substr(0, nPos + 1);
+    return result; // single return: built in place (NRVO), as in retail
 }
 
-// retail 82386DC0 (2 callers). Drops the last character when it is a backslash (else '/'). Each separator
+// retail 82386DC0 (2 callers). The conversion of substr's result calls cString(const basic_string&) out of
+// line (82620FC0). Drops the last character when it is a backslash (else '/'). Each separator
 // is found with rfind over the whole string and compared with the last index (size read once, after the
 // first search). An empty string also "matches" (size - 1 == npos) and is reassigned to itself.
 void cString::RemoveDirSlash()

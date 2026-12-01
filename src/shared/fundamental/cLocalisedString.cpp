@@ -82,7 +82,7 @@ const wchar_t* cLocalisedString::GetLanguageCode()
 // 8213BF98), so the operator+ chain is evaluated right to left (GetLanguageCode first).
 cString cLocalisedString::GetLocalisedPath()
 {
-    return cString::MyBase(L"game:\\Local\\") + GetLanguageCode() + L"\\";
+    return cString(cString::MyBase(L"game:\\Local\\") + GetLanguageCode() + L"\\", cString::InlineCtor);
 }
 
 // retail 82381C88. Frees the current table, then (unless pName is 0 or text is disabled) loads

@@ -4581,7 +4581,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82320BE8,60,3,0,todo,sub_82320BE8
 0x82320C28,92,5,0,todo,sub_82320C28
 0x82320C88,92,5,0,todo,sub_82320C88
-0x82320CE8,200,3,0,todo,sub_82320CE8
+0x82320CE8,200,3,0,matched,GameSpewHandler
 0x82320DB0,476,3,0,todo,sub_82320DB0
 0x82320F90,476,3,0,todo,sub_82320F90
 0x82321170,144,3,0,todo,sub_82321170
@@ -5449,7 +5449,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82377910,380,3,0,matched,cSpew::RemoveInclusion
 0x82377A90,436,3,0,matched,cSpew::LoadInclusions
 0x82377C48,132,3,0,matched,cSpewString::SpewString
-0x82377CD0,236,3,0,functional,cSpew::ShowSpewDialog
+0x82377CD0,236,3,0,matched,cSpew::ShowSpewDialog
 0x82377DC0,648,4,0,functional,cSpew::Default_SpewHandler
 0x82378048,92,10,0,matched,Fun_Runtime::_OutputDebugPrintf
 0x823780A8,168,4,0,matched,cRandManager::Create
@@ -5597,7 +5597,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82381A28,128,0,0,matched,cLocalisedString::GetAudioLanguage
 0x82381AA8,296,0,0,matched,cLocalisedString::GetLanguageCode
 0x82381BD0,180,3,0,matched,cLocalisedString::GetLocalisedPath
-0x82381C88,428,3,0,functional,cLocalisedString::Load
+0x82381C88,428,3,0,matched,cLocalisedString::Load
 0x82381E38,240,3,0,matched,cLocalisedString::Term
 0x82381F28,204,3,0,matched,cLocalisedString::GetString
 0x82381FF8,352,3,0,functional,cLocalisedString::LookupString
@@ -5662,13 +5662,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82386828,112,3,0,todo,sub_82386828
 0x82386898,848,3,0,todo,sub_82386898
 0x82386BE8,108,3,0,todo,sub_82386BE8
-0x82386C58,228,3,0,functional,cString::GetPath
+0x82386C58,228,3,0,matched,cString::GetPath
 0x82386D40,128,5,0,matched,cString::GetParentDir
-0x82386DC0,248,3,0,functional,cString::RemoveDirSlash
+0x82386DC0,248,3,0,matched,cString::RemoveDirSlash
 0x82386EB8,548,7,0,todo,sub_82386EB8
 0x823870E0,160,6,0,todo,sub_823870E0
 0x82387180,116,4,0,todo,sub_82387180
-0x823871F8,136,3,0,functional,cString::AppendDirSlash
+0x823871F8,136,3,0,matched,cString::AppendDirSlash
 0x823872D8,192,4,0,todo,sub_823872D8
 0x82387418,104,4,0,todo,sub_82387418
 0x82387548,104,4,0,todo,sub_82387548

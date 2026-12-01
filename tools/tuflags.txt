@@ -1,3 +1,4 @@
 # Extra XDK cl flags per source file: <path under src/> <flags...>. See tuflags() in build.py.
 shared/fundamental/cParser.cpp -Ob1
 shared/fundamental/LocString.cpp -Ob1  # LoadLocStringBlob: 81 -> 25 words; rest of the file unaffected
+shared/fundamental/cStringNoLTCG.cpp /GL-  # rfind's wmemcmp: opaque to LTCG like retail's

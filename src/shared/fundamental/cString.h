@@ -137,6 +137,40 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wc
     insert(end(), _Ch);
 }
 
+namespace Fun_Runtime
+{
+// retail 821E2268: wmemcmp (char_traits<wchar_t>::compare body), opaque to LTCG; cStringNoLTCG.cpp.
+int StlWmemcmp(const wchar_t* _S1, const wchar_t* _S2, size_t _N);
+// retail 82186EA0: basic_string<wchar_t>::_Myptr() const left out of line inside rfind's loop.
+__declspec(noinline) inline const wchar_t* StlMyptr(
+    const std::basic_string<wchar_t, std::char_traits<wchar_t>, cAllocator<wchar_t, eMem_Default_STL> >* pString)
+{
+    return pString->c_str();
+}
+} // namespace Fun_Runtime
+
+// retail 821E27D0: rfind(ptr, off, count) stays out of line (cString::GetPath/RemoveDirSlash/
+// AppendDirSlash and 3 more). Stock VS2005 <xstring> body, only noinline added.
+template<> inline __declspec(noinline)
+std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >::size_type
+std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >::
+    rfind(const wchar_t* _Ptr, size_type _Off, size_type _Count) const
+{
+    if (_Count == 0)
+        return (_Off < _Mysize ? _Off : _Mysize);
+    if (_Count <= _Mysize)
+    {
+        const wchar_t* _Uptr = _Myptr() + (_Off < _Mysize - _Count ? _Off : _Mysize - _Count);
+        for (; ; --_Uptr)
+            if (std::char_traits<wchar_t>::eq(*_Uptr, *_Ptr)
+                && Fun_Runtime::StlWmemcmp(_Uptr, _Ptr, _Count) == 0)
+                return (_Uptr - _Myptr());
+            else if (_Uptr == Fun_Runtime::StlMyptr(this))
+                break;
+    }
+    return (npos);
+}
+
 template<> inline __declspec(noinline) void
 std::basic_string<char, std::char_traits<char>, Fun_Runtime::cAllocator<char, eMem_Default_STL> >::
     _Tidy(bool _Built, size_type _Newsize)
@@ -223,7 +257,12 @@ public:
         for (unsigned int i = 0; i < nLength; i++)
             PushBackInLoop(Ptr[i]);
     }
-    cString(const MyBase& s) : MyBase(s) {}
+    // retail 82620FC0: out of line (cLocalisedString::Load, cString::RemoveDirSlash/GetParentDir).
+    __declspec(noinline) cString(const MyBase& s) : MyBase(s) {}
+    // Modelling only: the same body forced inline. Retail's LTCG inlined the conversion in
+    // cLocalisedString::GetLocalisedPath (return value built in place).
+    enum eInlineCtor { InlineCtor };
+    __forceinline cString(const MyBase& s, eInlineCtor) : MyBase(s) {}
     cString(unsigned int nCount, wchar_t ch) : MyBase(nCount, ch) {} // assign(count, ch) is retail 82283208
     explicit cString(unsigned int n);                // retail 821E8C80: Printf(L"%u", n)
     explicit cString(float f);                        // retail 821E8C20: Printf(L"%.3f", f)

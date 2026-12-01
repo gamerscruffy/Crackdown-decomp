@@ -5,3 +5,5 @@
 -??0cThread@Fun_Runtime@@AAA@PB_WP6AKPAX@Z1_N@Z
 -??0cThread@Fun_Runtime@@AAA@PB_WPAXI@Z
 -?LoadInclusions@cSpew@Fun_Runtime@@QAAXABV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z
+-?Default_SpewHandler@cSpew@Fun_Runtime@@QAA_NPB_WPBDH00W4etSpewType@2@0@Z
+-?ShowSpewDialog@cSpew@Fun_Runtime@@QAA_NPBDHW4etSpewType@2@PB_W@Z

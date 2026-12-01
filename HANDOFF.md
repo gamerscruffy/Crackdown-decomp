@@ -1,9 +1,9 @@
-# Handoff (2026-12-01, session 29: XDK byte matching, LocString / cLocalisedString)
-- STATUS: **122 matched** (was 118). `python -I tools/build.py`. New: ReadLocStringFileHeader, ReadLocStringIndex,
-  ReadLocStringData, cLocalisedString::Term.
-- Keys: cFile::ReadUInt32/ReadUInt16 and FunMalloc pinned noinline; inlined sites call cFile::ReadUInt16_Inlined.
-  LocString.cpp has per-file -Ob1 (tools/tuflags.txt). Term writes `delete pString` out (stack-slot model).
-- Blocked: LoadLocStringBlob (25 words: retail calls ~cFile out of line, but inlines it in 3 tiny dtors),
-  cLocalisedString::Load (retail calls basic_string copy ctor 82620FC0 out of line; pinning it breaks
-  GetLocalisedPath/GetParentDir), LookupString (unused-`this` spill, see learnings). Details: trail learning l-589928e4.
-- Pre-existing: cMutex::TryToLock listed both MATCH and DIFF. NEXT: another functional module (grep `,functional,`).
+# Handoff (2026-12-01, session 30: XDK byte matching, cString path helpers / cSpew)
+- STATUS: **128 matched** (was 122). `python -I tools/build.py`. New: cString::AppendDirSlash, RemoveDirSlash,
+  GetPath, cLocalisedString::Load, cSpew::ShowSpewDialog, GameSpewHandler (82320CE8, new src/game/GameSpew.cpp).
+- Keys: wstring rfind pinned noinline and its wmemcmp lives in cStringNoLTCG.cpp built /GL- (tools/tuflags.txt), so
+  LTCG can't prove rfind pure (callers re-read size after it). cString(const MyBase&) is noinline (82620FC0);
+  GetLocalisedPath uses the forced-inline cString(s, InlineCtor). Spew handlers opted out of tools/anchors.txt.
+- Still DIFF: Default_SpewHandler (regalloc + frame 0x1920 vs 0x1930), cString(float/uint) (frame 0x80 vs 0x70),
+  CreateDir (cross-jumped dtor setup), LockAccessToThreads (load/store order), cParser::Have (needs caller 8239F178).
+- -Ob1 on cThread.cpp or cLog.cpp each lose one match (ruled out). NEXT: other functional rows (grep `,functional,`).

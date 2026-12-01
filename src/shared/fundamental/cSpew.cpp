@@ -139,7 +139,8 @@ void cSpewString::SpewString(const wchar_t* pString)
     m_StringLength += nLength;
 }
 
-// retail 82377CD0 (blocked like Default_SpewHandler: needs 82320CE8 to fold G_Spew).
+// retail 82377CD0. `this` is folded to G_Spew: its only caller chain is GameSpewHandler (82320CE8) ->
+// Default_SpewHandler, both opted out of the /INCLUDE anchors (tools/anchors.txt).
 // Final has no dialog: for an assert or exception it flushes the logs (once the library is
 // initialised) and calls every crash handler.
 bool cSpew::ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const wchar_t* pMessage)
@@ -157,8 +158,9 @@ bool cSpew::ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const
     return true;
 }
 
-// retail 82377DC0. Blocked until its only caller 82320CE8 (game spew hook, passes &G_Spew) is decompiled;
-// until then `this` is not folded to G_Spew. The Release ASSERT macro passes pCategory = L"Fundamental" (the library) and
+// retail 82377DC0. Only caller is GameSpewHandler (82320CE8, passes &G_Spew), so `this` folds to G_Spew.
+// Still differs: register allocation throughout and a 16-byte smaller frame (0x1920 vs 0x1930).
+// The Release ASSERT macro passes pCategory = L"Fundamental" (the library) and
 // pTypeName = L"ASSERT", so a line reads "file(line) : ASSERT::Fundamental: message".
 // The inclusion list only decides m_bEchoToDebugger, which Final never reads. The column is padded to
 // m_nIndent, which grows (with 4 spare) whenever "file(line) : " is longer.
