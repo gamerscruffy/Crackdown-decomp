@@ -92,7 +92,7 @@ LUA_API int lua_gethookcount (lua_State *L) {
 }
 
 
-LUA_API int lua_getstack (lua_State *L, int level, lua_Debug *ar) {
+LUA_API __declspec(noinline) int lua_getstack (lua_State *L, int level, lua_Debug *ar) {
   int status;
   CallInfo *ci;
   lua_lock(L);

@@ -54,7 +54,7 @@ static void expr (LexState *ls, expdesc *v);
 
 
 
-static void next (LexState *ls) {
+__declspec(noinline) static void next (LexState *ls) {
   ls->lastline = ls->linenumber;
   if (ls->lookahead.token != TK_EOS) {  /* is there a look-ahead token? */
     ls->t = ls->lookahead;  /* use this one */
@@ -71,13 +71,13 @@ static void lookahead (LexState *ls) {
 }
 
 
-static void error_expected (LexState *ls, int token) {
+static __forceinline void error_expected (LexState *ls, int token) {
   luaX_syntaxerror(ls,
          luaO_pushfstring(ls->L, "`%s' expected", luaX_token2str(ls, token)));
 }
 
 
-static int testnext (LexState *ls, int c) {
+static __forceinline int testnext (LexState *ls, int c) {
   if (ls->t.token == c) {
     next(ls);
     return 1;

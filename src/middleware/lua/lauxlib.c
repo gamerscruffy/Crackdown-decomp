@@ -59,7 +59,7 @@ LUALIB_API int luaL_argerror (lua_State *L, int narg, const char *extramsg) {
 }
 
 
-LUALIB_API int luaL_typerror (lua_State *L, int narg, const char *tname) {
+LUALIB_API __declspec(noinline) int luaL_typerror (lua_State *L, int narg, const char *tname) {
   const char *msg = lua_pushfstring(L, "%s expected, got %s",
                                     tname, lua_typename(L, lua_type(L,narg)));
   return luaL_argerror(L, narg, msg);
@@ -163,7 +163,7 @@ LUALIB_API void luaL_checkany (lua_State *L, int narg) {
 }
 
 
-LUALIB_API const char *luaL_checklstring (lua_State *L, int narg, size_t *len) {
+LUALIB_API __declspec(noinline) const char *luaL_checklstring (lua_State *L, int narg, size_t *len) {
   const char *s = lua_tostring(L, narg);
   if (!s) tag_error(L, narg, LUA_TSTRING);
   if (len) *len = lua_strlen(L, narg);
@@ -196,9 +196,9 @@ LUALIB_API lua_Number luaL_optnumber (lua_State *L, int narg, lua_Number def) {
 }
 
 
-LUALIB_API int luaL_getmetafield (lua_State *L, int obj, const char *event) {
-  if (!lua_getmetatable(L, obj))  /* no metatable? */
-    return 0;
+/* Retail has no out-of-line luaL_getmetafield: every caller inlines the
+** lua_getmetatable test and calls this tail (82AEE470; name made up). */
+__declspec(noinline) static int getmetafield_aux (lua_State *L, const char *event) {
   lua_pushstring(L, event);
   lua_rawget(L, -2);
   if (lua_isnil(L, -1)) {
@@ -209,6 +209,13 @@ LUALIB_API int luaL_getmetafield (lua_State *L, int obj, const char *event) {
     lua_remove(L, -2);  /* remove only metatable */
     return 1;
   }
+}
+
+
+LUALIB_API __forceinline int luaL_getmetafield (lua_State *L, int obj, const char *event) {
+  if (!lua_getmetatable(L, obj))  /* no metatable? */
+    return 0;
+  return getmetafield_aux(L, event);
 }
 
 
@@ -334,7 +341,7 @@ int luaL_getn (lua_State *L, int t) {
 #define LIMIT	(LUA_MINSTACK/2)
 
 
-static int emptybuffer (luaL_Buffer *B) {
+__declspec(noinline) static int emptybuffer (luaL_Buffer *B) {
   size_t l = bufflen(B);
   if (l == 0) return 0;  /* put nothing on stack */
   else {
@@ -562,17 +569,16 @@ LUALIB_API int luaL_loadbuffer (lua_State *L, const char *buff, size_t size,
 /* CD2 keeps this helper out of line in aux_do (0x8293AF10), lua_dobuffer (0x8293AF70), lua_dostring
 ** (0x8293AFF0).
 ** This annotation reproduces the observed call boundary; its original spelling is unknown. */
-__declspec(noinline) static void callalert (lua_State *L, int status) {
-  if (status != 0) {
-    lua_getglobal(L, "_ALERT");
-    if (lua_isfunction(L, -1)) {
-      lua_insert(L, -2);
-      lua_call(L, 1, 0);
-    }
-    else {  /* no _ALERT function; print it on stderr */
-      fprintf(stderr, "%s\n", lua_tostring(L, -2));
-      lua_pop(L, 2);  /* remove error message and _ALERT */
-    }
+/* Retail (82AEE9E0) has no status test here: aux_do tests before calling. */
+__declspec(noinline) static void callalert (lua_State *L) {
+  lua_getglobal(L, "_ALERT");
+  if (lua_isfunction(L, -1)) {
+    lua_insert(L, -2);
+    lua_call(L, 1, 0);
+  }
+  else {  /* no _ALERT function; print it on stderr */
+    fprintf(stderr, "%s\n", lua_tostring(L, -2));
+    lua_pop(L, 2);  /* remove error message and _ALERT */
   }
 }
 
@@ -581,7 +587,8 @@ static int aux_do (lua_State *L, int status) {
   if (status == 0) {  /* parse OK? */
     status = lua_pcall(L, 0, LUA_MULTRET, 0);  /* call main */
   }
-  callalert(L, status);
+  if (status != 0)
+    callalert(L);
   return status;
 }
 

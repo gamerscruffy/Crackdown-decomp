@@ -124,9 +124,9 @@ static void correctstack (lua_State *L, TObject *oldstack) {
 }
 
 
-/* CD2 inlines this allocation into luaD_growstack, keeping correctstack as a call.
-** __inline reproduces that boundary under this object's /Ob1 setting. */
-__inline void luaD_reallocstack (lua_State *L, int newsize) {
+/* CD1 retail calls this out of line from every expanded luaD_growstack
+** (CD2 inlines it there instead). */
+void luaD_reallocstack (lua_State *L, int newsize) {
   TObject *oldstack = L->stack;
   luaM_reallocvector(L, L->stack, L->stacksize, newsize, TObject);
   L->stacksize = newsize;
@@ -144,9 +144,9 @@ void luaD_reallocCI (lua_State *L, int newsize) {
 }
 
 
-/* CD2 expands this bounds check in adjust_varargs and tryfuncTM. __inline
-** selects those expansions without changing luaD_callhook's retained call. */
-__inline void luaD_growstack (lua_State *L, int n) {
+/* CD1 retail has no out-of-line copy: every luaD_checkstack expands it,
+** luaD_callhook included (CD2 keeps that call). */
+__forceinline void luaD_growstack (lua_State *L, int n) {
   if (n <= L->stacksize)  /* double size is enough? */
     luaD_reallocstack(L, 2*L->stacksize);
   else

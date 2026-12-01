@@ -404,7 +404,7 @@ LUA_API void lua_pushnumber (lua_State *L, lua_Number n) {
 }
 
 
-LUA_API void lua_pushlstring (lua_State *L, const char *s, size_t len) {
+LUA_API __declspec(noinline) void lua_pushlstring (lua_State *L, const char *s, size_t len) {
   lua_lock(L);
   luaC_checkGC(L);
   setsvalue2s(L->top, luaS_newlstr(L, s, len));
@@ -413,7 +413,7 @@ LUA_API void lua_pushlstring (lua_State *L, const char *s, size_t len) {
 }
 
 
-LUA_API void lua_pushstring (lua_State *L, const char *s) {
+LUA_API __declspec(noinline) void lua_pushstring (lua_State *L, const char *s) {
   if (s == NULL)
     lua_pushnil(L);
   else
@@ -600,7 +600,7 @@ LUA_API void lua_rawseti (lua_State *L, int idx, int n) {
 }
 
 
-LUA_API int lua_setmetatable (lua_State *L, int objindex) {
+LUA_API __declspec(noinline) int lua_setmetatable (lua_State *L, int objindex) {
   TObject *obj, *mt;
   int res = 1;
   lua_lock(L);
@@ -739,7 +739,7 @@ LUA_API int lua_load (lua_State *L, lua_Chunkreader reader, void *data,
 }
 
 
-LUA_API int lua_dump (lua_State *L, lua_Chunkwriter writer, void *data) {
+LUA_API __declspec(noinline) int lua_dump (lua_State *L, lua_Chunkwriter writer, void *data) {
   int status;
   TObject *o;
   lua_lock(L);
@@ -811,7 +811,7 @@ LUA_API int lua_error (lua_State *L) {
 }
 
 
-LUA_API int lua_next (lua_State *L, int idx) {
+LUA_API __declspec(noinline) int lua_next (lua_State *L, int idx) {
   StkId t;
   int more;
   lua_lock(L);

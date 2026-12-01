@@ -10,3 +10,8 @@
 -??0cFundamental@Fun_Runtime@@QAA@XZ
 -??1cFundamental@Fun_Runtime@@QAA@XZ
 -??1cSpew@Fun_Runtime@@QAA@XZ
+-lua_getupvalue  # only caller ldblib auxupvalue passes funcindex 1
+-lua_setupvalue
+-luaU_dump  # writer folded from str_dump via lua_dump
+-lua_dump
+-luaL_callmeta  # only caller luaB_tostring: obj 1, "__tostring" folded

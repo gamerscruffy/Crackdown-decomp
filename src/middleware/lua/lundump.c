@@ -31,7 +31,7 @@ static void unexpectedEOZ (LoadState* S)
  luaG_runerror(S->L,"unexpected end of file in %s",S->name);
 }
 
-static int ezgetc (LoadState* S)
+__declspec(noinline) static int ezgetc (LoadState* S)
 {
  int c=zgetc(S->Z);
  if (c==EOZ) unexpectedEOZ(S);
@@ -73,7 +73,7 @@ static void LoadVector (LoadState* S, void* b, int m, size_t size)
   ezread(S,b,m*size);
 }
 
-static int LoadInt (LoadState* S)
+__declspec(noinline) static int LoadInt (LoadState* S)
 {
  int x;
  LoadBlock(S,&x,sizeof(x));
