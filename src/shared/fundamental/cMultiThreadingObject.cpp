@@ -16,12 +16,12 @@ void cMultiThreadingObject::WaitOn()
         WaitForSingleObject(m_Handle, INFINITE);
 }
 
-// retail 8237A048
+// retail 8237A048. The `? true : false` form drops the bool byte-truncation (clrlwi) retail lacks.
 bool cMultiThreadingObject::TryWaitOn(unsigned int nTimeout)
 {
-    if (m_Handle == INVALID_HANDLE_VALUE)
-        return false;
-    return WaitForSingleObject(m_Handle, nTimeout) == WAIT_OBJECT_0;
+    if (m_Handle != INVALID_HANDLE_VALUE)
+        return (WaitForSingleObject(m_Handle, nTimeout) == WAIT_OBJECT_0) ? true : false;
+    return false;
 }
 
 } // namespace Fun_Runtime

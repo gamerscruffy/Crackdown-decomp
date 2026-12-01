@@ -101,7 +101,7 @@ public:
         return true;
     }
     // The text becomes the only line, followed by the WEOF line. The temporaries are destroyed after Reset.
-    bool InitString(const wchar_t* pText)
+    __forceinline bool InitString(const wchar_t* pText)
     {
         m_bUsingFile = false;
         m_vSourceFile.clear();                   // retail 823834D0

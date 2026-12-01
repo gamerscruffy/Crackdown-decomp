@@ -114,8 +114,7 @@ public:
     {
         unsigned int nHash = Hash()(index);
         unsigned int nReduced = nHash & m_nMask;
-        ListType& list = m_aLists[nReduced];
-        for (QLNode* pNode = list.GetHead(); pNode != 0; pNode = pNode->GetTail())
+        for (QLNode* pNode = m_aLists[nReduced].GetHead(); pNode != 0; pNode = pNode->GetTail())
         {
             HashNode& node = pNode->Data();
             if (node.nOrigHashedValue == nHash && Equal()(node.IndexValue, index))
@@ -124,7 +123,7 @@ public:
                 return;
             }
         }
-        new (list.AddHead()) HashNode(nHash, nReduced, index, data);
+        new (m_aLists[nReduced].AddHead()) HashNode(nHash, nReduced, index, data);
     }
 
     // Inlined (cClass::RetClass(const char*)). 0 if the key is absent.

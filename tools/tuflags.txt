@@ -2,3 +2,4 @@
 shared/fundamental/cParser.cpp -Ob1
 shared/fundamental/LocString.cpp -Ob1  # LoadLocStringBlob: 81 -> 25 words; rest of the file unaffected
 shared/fundamental/cStringNoLTCG.cpp /GL-  # rfind's wmemcmp: opaque to LTCG like retail's
+shared/fundamental/cStringNumCtors.cpp /GL-  # number ctors: retail 0x70 frame; LTCG left a dead 16-byte slot

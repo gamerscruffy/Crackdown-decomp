@@ -1,10 +1,10 @@
-# Handoff (2026-12-01, session 31: unmapped functions + cMemoryBlock/cPool inlining)
-- STATUS: **151 matched** (was 128). `python -I tools/build.py`. 17 came from adding tools/objdiff_map.txt
-  entries for functions we already compiled but pediff could not name (dlmalloc helpers, operator new/delete,
-  G_Fundamental/G_Spew initializers, explosion-pool methods, RetNameToIDHash, scalar deleting dtors).
-- Code changes: cMemoryBlock(Normal) assigns attrs in the body then sets the type; (Contiguous) sets the type
-  first then assigns (matched FunMalloc_Contiguous, FunRealloc, both operator new). ~cPoolBase and
-  cPoolBase::ReturnOne pinned noinline (retail calls them). ~cExplosionEffectManager unlink loop reshaped.
-- Still DIFF: ThreadEntry (TLS offset 0x20 vs 4: data layout), ~cExplosionEffect (needs cSafeDeletablePointer
-  with a virtual dtor so ~cVectorip 82375D48 is out of line), sys_alloc/sys_trim/add_segment, atexit dtors.
-- NEXT: check `python -I tools/build.py --all` DIFF rows for more unmapped-name wins before source changes.
+# Handoff (2026-12-01, session 32: functional -> matched sweep)
+- STATUS: **158 matched** (was 151), 48 functional. `python -I tools/build.py`.
+- Wins: cString(float)/(unsigned) moved to cStringNumCtors.cpp built /GL- (frame 0x70); cHashTable::Insert indexes
+  m_aLists[nReduced] twice; TryWaitOn `? true : false`; list<cLog*>::_Insert pinned noinline (AddNewLog);
+  objdiff_map: cStringc(const cString&), list-node allocate (823C6508), cMutex::TryToLock() overload.
+- Near misses: cParser::InitString (1 word: ctor return reg), OutputString (sthx order, ruled out), CreateDir
+  (branch scheduling), LockAccessToThreads (load/store order), cMemoryBlock::Allocate (r28/r29 swap), ThreadEntry (TLS 0x20).
+- list<T*>::_Insert (82384160, 823844B8): see trail learning "Retail's list insert inlines the size check..." before retrying.
+- Blocked on callers: cRandGen ctors, cVector::push_back (no out-of-line copy in our partial program).
+- NEXT: OutputClassList / RetIDToClassMap (map const_iterator _Inc out of line), or start a new module.

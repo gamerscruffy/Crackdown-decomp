@@ -7,6 +7,19 @@
 #include <stdarg.h>
 #include <wchar.h>
 
+// retail 823844B8: list<cLog*>::_Insert stays out of line (AddNewLog's push_back calls it), like
+// cRandManager.cpp's list<cRandGen*> copy. Stock VS2005 <list> body (no iterator debugging), only noinline added.
+template<> inline __declspec(noinline) void
+std::list<Fun_Runtime::cLog*, Fun_Runtime::cAllocator<Fun_Runtime::cLog*, eMem_Debugger> >::_Insert(iterator _Where,
+                                                                                    Fun_Runtime::cLog* const& _Val)
+{
+    _Nodeptr _Pnode = _Where._Mynode();
+    _Nodeptr _Newnode = _Buynode(_Pnode, _Prevnode(_Pnode), _Val);
+    _Incsize(1);
+    _Prevnode(_Pnode) = _Newnode;
+    _Nextnode(_Prevnode(_Newnode)) = _Newnode;
+}
+
 namespace Fun_Runtime
 {
 

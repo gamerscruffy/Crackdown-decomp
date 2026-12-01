@@ -1119,7 +1119,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82186C88,224,2,0,todo,sub_82186C88
 0x82186D68,76,3,0,todo,sub_82186D68
 0x82186DB8,56,4,0,todo,sub_82186DB8
-0x82186EC0,200,3,0,functional,cStringc::cStringc(const cString&)
+0x82186EC0,200,3,0,matched,cStringc::cStringc(const cString&)
 0x82186F88,104,4,0,todo,sub_82186F88
 0x82186FF0,104,5,0,todo,sub_82186FF0
 0x82187058,112,5,0,todo,sub_82187058
@@ -2192,8 +2192,8 @@ address,size,prolog_insns,has_eh,status,name
 0x821E88A0,128,4,0,todo,sub_821E88A0
 0x821E8920,300,5,0,todo,sub_821E8920
 0x821E8A98,260,9,0,matched,cString::Printf
-0x821E8C20,96,5,0,functional,cString::cString(float)
-0x821E8C80,88,5,0,functional,cString::cString(unsigned int)
+0x821E8C20,96,5,0,matched,cString::cString(float)
+0x821E8C80,88,5,0,matched,cString::cString(unsigned int)
 0x821E8CD8,76,5,0,todo,sub_821E8CD8
 0x821E8D28,356,3,0,todo,sub_821E8D28
 0x821E8ED0,288,3,0,todo,sub_821E8ED0
@@ -5483,7 +5483,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82379DF0,172,3,0,matched,Fun_Runtime::cThreadManager::UnRegisterThread
 0x82379EA0,304,3,0,matched,Fun_Runtime::cThreadManager::SuspendAllThreads
 0x82379FD0,92,4,0,matched,Fun_Runtime::cMultiThreadingObject::~cMultiThreadingObject
-0x8237A048,72,3,0,functional,Fun_Runtime::cMultiThreadingObject::TryWaitOn
+0x8237A048,72,3,0,matched,Fun_Runtime::cMultiThreadingObject::TryWaitOn
 0x8237A090,92,4,0,matched,Fun_Runtime::cThreadSyncEvent::cThreadSyncEvent
 0x8237A0F0,124,5,0,matched,Fun_Runtime::cThreadSyncEvent::~cThreadSyncEvent
 0x8237A170,128,5,0,matched,cFile::`scalar deleting destructor'
@@ -5525,7 +5525,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237C388,124,4,0,matched,Fun_Runtime::cLog::RetCommittedEvent
 0x8237C408,236,5,0,matched,Fun_Runtime::cLog::Term
 0x8237C4F8,496,3,0,matched,Fun_Runtime::cLog::LogThread
-0x8237C6E8,176,3,0,functional,Fun_Runtime::cLog::AddNewLog
+0x8237C6E8,176,3,0,matched,Fun_Runtime::cLog::AddNewLog
 0x8237C798,432,3,0,matched,Fun_Runtime::cLog::cLog
 0x8237C948,236,5,0,matched,Fun_Runtime::cLog::~cLog
 0x8237CA38,120,10,0,matched,Fun_Runtime::cLog::Printf
@@ -5623,7 +5623,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823833A8,296,5,0,todo,sub_823833A8
 0x823834D0,116,5,0,todo,sub_823834D0
 0x82383548,92,4,0,todo,sub_82383548
-0x82383698,272,3,0,functional,Fun_Runtime::cHashTable<const char*;unsigned int;10;1024>::Insert
+0x82383698,272,3,0,matched,Fun_Runtime::cHashTable<const char*;unsigned int;10;1024>::Insert
 0x823837A8,108,4,0,todo,sub_823837A8
 0x82383818,436,5,0,todo,sub_82383818
 0x82383A78,116,5,0,todo,sub_82383A78
@@ -5634,7 +5634,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82384160,216,3,0,functional,std::list<T*>::_Insert
 0x82384238,396,3,0,todo,sub_82384238
 0x823843C8,236,5,0,todo,sub_823843C8
-0x823844B8,216,3,0,todo,sub_823844B8
+0x823844B8,216,3,0,functional,std::list<T*>::_Insert
 0x82384590,596,4,0,todo,sub_82384590
 0x823847E8,636,3,0,todo,sub_823847E8
 0x82384A68,1072,3,0,todo,sub_82384A68
@@ -6260,7 +6260,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823C6348,240,5,0,todo,sub_823C6348
 0x823C6438,96,4,0,todo,sub_823C6438
 0x823C6498,112,3,0,todo,sub_823C6498
-0x823C6508,152,3,0,functional,cAllocator<T*>::allocate
+0x823C6508,152,3,0,matched,cAllocator<T*>::allocate
 0x823C65A0,156,3,0,todo,sub_823C65A0
 0x823C6640,156,3,0,todo,sub_823C6640
 0x823C6758,228,3,0,todo,sub_823C6758

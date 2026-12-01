@@ -1,6 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\cString.cpp
 // Retail 82382158..8238295C (printf wrappers, FormatByteSize), plus cString members that LTCG placed
-// elsewhere: Printf and the number constructors (821E8A98..821E8CD8) and the path helpers (82386C58..
+// elsewhere: Printf (821E8A98; the number constructors live in cStringNumCtors.cpp) and the path helpers (82386C58..
 // 82386EB8, 823871F8). The 2007 Test build's copy of
 // 82382228 (825CE8C8) asserts on its arguments; Final compiles those out.
 #include "cString.h"
@@ -164,17 +164,6 @@ cString& cString::Printf(const wchar_t* pFormat, ...)
     return *this;
 }
 
-// retail 821E8C20 (float is promoted to double for the varargs call)
-cString::cString(float f)
-{
-    Printf(L"%.3f", f);
-}
-
-// retail 821E8C80
-cString::cString(unsigned int n)
-{
-    Printf(L"%u", n);
-}
 
 // retail 82386C58 (5 callers). Everything up to and including the last backslash, or failing that the
 // last '/'; an empty string when there is neither.

@@ -42,3 +42,9 @@
 ??1?$cPoolBase@VcExplosionEffect@ExplosionManager@@@Fun_Runtime@@UAA@XZ 8234E560
 ??_G?$cPoolBase@VcExplosionEffect@ExplosionManager@@@Fun_Runtime@@UAAPAXI@Z 8234EE60
 ??1?$cVectorip@V?$cSafeDeletablePointer@VcBody@PHYSICS@@@Fun_Runtime@@$0PP@@Fun_Runtime@@QAA@XZ 82375D48
+??0cStringc@Fun_Runtime@@QAA@ABVcString@1@@Z 82186EC0
+?_Insert@?$list@PAVcRandGen@@V?$cAllocator@PAVcRandGen@@$02@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABQAVcRandGen@@@Z 82384160
+?Insert@?$cHashTable@PBDI$09$0EAA@Ucstrhash@Fun_Runtime@@Ucstrequal@2@@Fun_Runtime@@QAAXABQBDABI@Z 82383698
+?allocate@?$cAllocator@U_Node@?$_List_nod@PAVcRandGen@@V?$cAllocator@PAVcRandGen@@$02@Fun_Runtime@@@std@@$02@Fun_Runtime@@QAAPAU_Node@?$_List_nod@PAVcRandGen@@V?$cAllocator@PAVcRandGen@@$02@Fun_Runtime@@@std@@I@Z 823C6508
+?TryToLock@cMutex@Fun_Runtime@@UAA_NXZ 82378E70
+?_Insert@?$list@PAVcLog@Fun_Runtime@@V?$cAllocator@PAVcLog@Fun_Runtime@@$0EF@@2@@std@@QAAXV?$_Iterator@$0A@@12@ABQAVcLog@Fun_Runtime@@@Z 823844B8
