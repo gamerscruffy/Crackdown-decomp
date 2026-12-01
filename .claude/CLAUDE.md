@@ -8,7 +8,7 @@ Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the
 ## Hard rules
 - **Never fix original bugs.** Keep them and mark: `// ORIGINAL BUG: <what goes wrong>`.
 - Toolchain: XDK 2.0.4802 in `xdk/` (user-supplied, gitignored). Never download any XDK part. Retail =
-  `/Ox /GL` + `link /LTCG`, `-D_XBOX -DNDEBUG -D_SECURE_SCL=0 /EHsc /Gy` (`tools/xdkenv.py`).
+  `/Ox /GL` + `link /LTCG`, `-D_XBOX -DNDEBUG -D_SECURE_SCL=0 /Gy`, no `/EHsc` (`tools/xdkenv.py`).
   `matched` only when `tools/build.py` reports MATCH.
 - **Commit and push to `origin main` at the end of every full response.** Commit only our code (src,
   `tools/*.py`, `tools/ghidra_scripts/`, docs, functions.csv); never tools, binaries, `orig/`, `ghidra/`,

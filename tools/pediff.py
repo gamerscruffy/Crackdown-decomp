@@ -115,6 +115,7 @@ def resolve(names, rows):
         c = byname.get(q, [])
         if not c and "::" in q:
             c = [a for k, v in byname.items() if k.endswith("::" + q) or q.endswith("::" + k) for a in v]
+        c = [a for a in c if a not in manual.values()]  # objdiff_map owns those addresses
         if len(c) == 1:
             out[n] = c[0]
         elif c:
@@ -231,6 +232,11 @@ def main():
         m = re.match(r"\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+[0-9a-f]{8}\s+f?\s+(\S+\.obj)\s*$", line)
         if m and ":" not in m.group(2):
             objs.add(m.group(1))
+    # Compiler-generated functions (map flag "f i", e.g. ??_G scalar deleting destructors) count only when
+    # objdiff_map.txt names them.
+    mp = os.path.join(ROOT, "tools", "objdiff_map.txt")
+    if os.path.exists(mp):
+        objs.update(p[0] for p in (l.split("#")[0].split() for l in open(mp)) if len(p) >= 2)
     sym2addr, dem = resolve([n for _, n, _ in syms], rows)
     rpe = open(RETAIL, "rb").read()
     tot = {"MATCH": 0, "DIFF": 0}

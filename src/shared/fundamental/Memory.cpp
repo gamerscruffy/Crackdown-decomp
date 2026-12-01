@@ -616,6 +616,12 @@ void* operator new(size_t nSize, eMemType memType, const char* pFile, int nLine)
     return AllocateNormal(nSize, 16, memType);
 }
 
+// Folded into 82381650 by the linker (identical body); no separate copy exists in retail.
+void* operator new[](size_t nSize, eMemType memType, const char* pFile, int nLine)
+{
+    return AllocateNormal(nSize, 16, memType);
+}
+
 // retail 823816E0 (97 callers, mostly STL). 16-byte aligned, not zeroed.
 void* operator new(size_t nSize)
 {

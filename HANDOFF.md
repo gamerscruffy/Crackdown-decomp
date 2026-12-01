@@ -1,8 +1,10 @@
-# Handoff (2026-12-01, session 18: XDK byte matching, cParser)
-- STATUS: **48/161 MATCH** (`python -I tools/build.py`, ~15 s; `--update` marks functions.csv). Nothing that matched before was lost. Syntax pass `tools\syntax_check.bat` is clean.
-- New tooling: `tools/tuflags.txt` adds cl flags per source file (cParser.cpp gets `-Ob1`: retail's whole-program LTCG inlined less than our partial build does). `tools/objdiff_map.txt` maps an overload's mangled name to its retail address when two csv names collide. Global /Ob1 was ruled out: it breaks ~cFileASync (see the 2026-12-01 trail learning).
-- cParser: 15/18 matched (Is*, Have*, MustBe*, Have(text)). Left: cParser ctor 8237CC00 and InitString 8237CD08 (retail inlines cLexer's ctor/InitString but calls std helpers like 8213BFF8 out of line; ours calls ??0cLexer), and Have(etToken,text) 8237D0A0 (specialised to _xPUNCT; it needs its caller 8239F178).
-- NEXT: try `-Ob1` in tuflags for cThreadManager.cpp and cLog.cpp (global /Ob1 matched UnRegisterThread, RetCommitEvent, RetCommittedEvent) and check that ~cFileASync and cLog::Term still match. Then cClass (RetClass 8 words, RecursivelyAddParent 10) and cString::AppendDirSlash (10).
-- Memory leftovers: cMemoryBlock(void*) 82380BC0, FunMalloc_Contiguous (8 words, scheduling), SizeActual/Allocate*/Deallocate, cMemoryAttributes_XTL::*, MemoryLimit*. Parked: cSpewString::SpewString, cFile::WriteString.
-- Loop: `build.py --fn Name --diff` (left = ours, right = retail), `tools/ourasm.py <mangled>`, retail: `tools/ppcdis/target/release/ppcdis.exe orig/default.pe 0xADDR`. Edit with Python bytes I/O and keep CRLF/LF as found.
-- Unchanged TODO: cExplosionManager (82373DD8), 8237DAB8 holder, shutdown 823238A8, 265 halt_baddata functions. `tools/xdk_fake_vs2005.ps1` is still untracked: ask the user before committing it.
+# Handoff (2026-12-01, session 19: XDK byte matching, cThread module)
+- STATUS: **60/165 MATCH** (was 48/161; 4 rows newly compared). `python -I tools/build.py` (`--update` marks csv). Syntax pass clean.
+- TOOLCHAIN CHANGE: no `-EHsc` (retail game code has no EH tables). build.py now rebuilds when xdkenv.py changes. See trail learning "built without exception handling".
+- Matched this session: RetTM, DeleteThread, ShutDownThread, SuspendAllThreads, UnlockAccessToThreads, cReadWriteLock::LockWrite/ReleaseWrite, ~cThread/~cThreadSyncEvent/~cMultiThreadingObject (scalar deleting, via objdiff_map), cLog::RetLogList.
+- Techniques: `__declspec(noinline)` on function-local-static accessors and LockWrite; `__forceinline` cReadWriteLock helpers; Burn's inline cThread::IsRunning(); operator new/new[] noinline and new[] defined.
+- Blocked (callers not decompiled, LTCG specialised): CreateThread, RetThread, AddSystemThread. RetCurrentThread needs TLS +0x20 (other modules' TLS vars at 4/8/20/24). cThreadManager ctor needs _Tree::_Init inlined.
+- Left in cThread: ~cThreadManager (IsRunning not inlined, std iterator ++ out of line in retail), LockAccessToThreads (3 words, register scheduling only).
+- NEXT: cLog (RetCommitEvent/RetCommittedEvent inline the cThreadSyncEvent ctor that retail calls; OutputString 3 words), then cClass and cString::AppendDirSlash. Re-check the old near misses under no-EH.
+- Loop: `build.py --fn Name --diff`, `tools/ourasm.py <mangled>`, retail `tools/ppcdis/target/release/ppcdis.exe orig/default.pe 0xADDR`.
+- `tools/xdk_fake_vs2005.ps1` is still untracked: ask the user before committing it.

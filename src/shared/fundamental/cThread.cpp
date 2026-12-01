@@ -79,8 +79,11 @@ cThread::~cThread()
     }
 }
 
-// retail 823790B0 is the constructor (map head node via cAllocator 82711D00, then the inlined lock
-// constructor); `this` is folded to the static at 835AC728.
+// retail 823790B0 (map head node via cAllocator 82711D00, then the inlined lock constructor); `this` is
+// folded to the static at 835AC728.
+cThreadManager::cThreadManager()
+{
+}
 
 // retail 823791B0. Asks every running thread the game created to stop and waits for it (the lock is dropped
 // while waiting so the thread can still use the registry), then deletes every cThread.
@@ -96,9 +99,7 @@ cThreadManager::~cThreadManager()
             cThread* pThread = it->second;
             if (!pThread->m_bSystemThread)
             {
-                DWORD nExitCode = 0;
-                GetExitCodeThread(pThread->m_Handle, &nExitCode); // retail 82743100
-                if (nExitCode == STILL_ACTIVE)
+                if (pThread->IsRunning())
                 {
                     pThread->SetToBeShutDown();
                     m_ThreadAccessLock.ReleaseWrite();
@@ -141,9 +142,7 @@ cThread* cThreadManager::CreateThread(const wchar_t* pName, LPTHREAD_START_ROUTI
 // removes it from the registry and deletes it.
 void cThreadManager::ShutDownThread(cThread** ppThread, cThreadSyncEvent* pEvent, bool bDelete)
 {
-    DWORD nExitCode = 0;
-    GetExitCodeThread((*ppThread)->m_Handle, &nExitCode);
-    if (nExitCode == STILL_ACTIVE)
+    if ((*ppThread)->IsRunning())
     {
         (*ppThread)->SetToBeShutDown();
         if (pEvent != 0)

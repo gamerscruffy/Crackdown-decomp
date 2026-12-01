@@ -54,6 +54,7 @@ def compile_all():
     hm = headers_mtime()
     if os.path.exists(TUFLAGS):
         hm = max(hm, os.path.getmtime(TUFLAGS))
+    hm = max(hm, os.path.getmtime(xdkenv.__file__))  # compiler flag changes rebuild everything
     extra = tuflags()
     objs, errors = [], 0
     for s in sources():

@@ -24,6 +24,13 @@ class cThread : public cMultiThreadingObject
 
 public:
     bool IsToBeShutDown() const { return m_bToBeShutDown; }
+    // Burn's name. Inlined only (retail 823795B8, 823791B0): the result is kept as a bool.
+    bool IsRunning()
+    {
+        DWORD nExitCode = 0;
+        GetExitCodeThread(m_Handle, &nExitCode); // retail 82743100
+        return nExitCode == STILL_ACTIVE;
+    }
     const wchar_t* RetName() const { return m_sName; }
     unsigned int RetID() const { return m_nID; }
 
@@ -69,7 +76,7 @@ public:
     // Gives the calling thread the next thread ID. Inlined into FundamentalInit (retail 82377278).
     static void SetupSystemThreadId();
 
-    cThreadManager() {}             // retail 823790B0 (members only)
+    cThreadManager();               // retail 823790B0 (members only)
     ~cThreadManager();              // retail 823791B0 (atexit thunk 82B5B220)
 
 private:
@@ -77,8 +84,8 @@ private:
                      cAllocator<std::pair<const wchar_t* const, cThread*>, eMem_System> > ThreadMap;
     typedef cVectorip<void*, 16> cThreadIdVec;
 
-    static cThreadManager& RetTM();     // retail 82379D00 (function-local static)
-    static cThreadIdVec& RetIDList();   // retail 82379D78 (function-local static 835AC750, atexit 82B5B230)
+    static __declspec(noinline) cThreadManager& RetTM();     // retail 82379D00 (function-local static)
+    static __declspec(noinline) cThreadIdVec& RetIDList();   // retail 82379D78 (function-local static 835AC750, atexit 82B5B230)
 
     ThreadMap m_ThreadMap;              // +0x00
     cReadWriteLock m_ThreadAccessLock;  // +0x0c

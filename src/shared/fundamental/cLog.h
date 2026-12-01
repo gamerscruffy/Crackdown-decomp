@@ -67,9 +67,9 @@ private:
     static DWORD WINAPI LogThread(void* pParam);           // retail 8237C4F8 (provisional name)
 
     // Function-local statics, both cThreadSyncEvent(false). Provisional names.
-    static cThreadSyncEvent& RetCommitEvent();    // retail 8237C308 (object 835CBC2C, atexit 82B5B248)
-    static cThreadSyncEvent& RetCommittedEvent(); // retail 8237C388 (object 835CBC20, atexit 82B5B298)
-    static cLogList& RetLogList();                // retail 8237C260 (object 835AC710, atexit 82B5B238)
+    static __declspec(noinline) cThreadSyncEvent& RetCommitEvent();  // retail 8237C308 (object 835CBC2C, atexit 82B5B248)
+    static __declspec(noinline) cThreadSyncEvent& RetCommittedEvent(); // retail 8237C388 (object 835CBC20, atexit 82B5B298)
+    static __declspec(noinline) cLogList& RetLogList();                // retail 8237C260 (object 835AC710, atexit 82B5B238)
 
     static bool s_bCommitRequested;               // retail 82DE262E (provisional name)
     static cThread* s_pLogThread;                 // retail 82DE2650 (provisional name)
