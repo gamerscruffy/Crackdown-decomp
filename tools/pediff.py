@@ -126,8 +126,13 @@ def compare(ours, oa, ret, ra, symat, sym2addr, rnames):
     """Return (bad word indices, unverified branch count)."""
     bad, unv = [], 0
     lis_regs = set()
+    at_target = {}   # word index -> lis registers live on some forward branch into it
+    dead = False     # previous word was an unconditional branch/return (fall-through unreachable)
     n = max(len(ours), len(ret)) // 4
     for i in range(n):
+        if i in at_target:
+            lis_regs = set(at_target[i]) if dead else lis_regs | at_target[i]
+        dead = False
         if i * 4 >= len(ours) or i * 4 >= len(ret):
             bad.append(i)
             continue
@@ -135,6 +140,16 @@ def compare(ours, oa, ret, ra, symat, sym2addr, rnames):
         w2 = struct.unpack_from(">I", ret, i * 4)[0]
         op = w1 >> 26
         rd, ra_ = (w1 >> 21) & 31, (w1 >> 16) & 31
+        if op == 16 and not w1 & 3:  # bc: carry the lis state to a forward target
+            d = w1 & 0xFFFC
+            if d & 0x8000:
+                d -= 0x10000
+            if d > 0:
+                at_target.setdefault(i + d // 4, set()).update(lis_regs)
+        elif op == 18 and not w1 & 1:
+            dead = True
+        elif op == 19 and ((w1 >> 1) & 0x3FF) in (16, 528) and ((w1 >> 21) & 0x14) == 0x14 and not w1 & 1:
+            dead = True  # blr / bctr (branch-always)
         if op == 18 and (w2 >> 26) == 18 and (w1 & 3) == (w2 & 3):
             def tgt(w, pc):
                 d = w & 0x03FFFFFC
@@ -229,6 +244,11 @@ def main():
         ours = img.read(a, end - a)
         while ours.endswith(b"\0\0\0\0"):  # alignment padding
             ours = ours[:-4]
+        # A function with an EH handler is preceded by (handler, handler data); strip the next one's.
+        if len(ours) >= 8 and "Handler" in symat.get(struct.unpack_from(">I", ours, len(ours) - 8)[0], ""):
+            ours = ours[:-8]
+            while ours.endswith(b"\0\0\0\0"):
+                ours = ours[:-4]
         ra = sym2addr[n]
         if isinstance(ra, list):
             ra = [x for x in ra if sizes[x] == len(ours)]

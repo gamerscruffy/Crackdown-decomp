@@ -28,8 +28,8 @@ static inline void SwapBytes(T& v)
 static inline void NarrowPath(char* pDst, const wchar_t* pSrc, unsigned int nSize)
 {
     unsigned int i = 0;
-    while (*pSrc != 0 && i < nSize - 1)
-        pDst[i++] = (char)*pSrc++;
+    for (; pSrc[i] != 0 && i < nSize - 1; i++)
+        pDst[i] = (char)pSrc[i];
     pDst[i] = 0;
 }
 
@@ -90,9 +90,7 @@ bool cFile::IsEOF()
 bool cFile::Write(const void* pData, DWORD nSize)
 {
     DWORD nWritten;
-    if (!WriteFile(m_Handle, pData, nSize, &nWritten, 0) || nSize != nWritten)
-        return false;
-    return true;
+    return WriteFile(m_Handle, pData, nSize, &nWritten, 0) && nSize == nWritten;
 }
 
 // retail 8237A4D8

@@ -169,6 +169,7 @@ void cLog::Printf(const wchar_t* pFormat, ...)
     va_start(args, pFormat);
     _vsnwprintf_s(buffer, 999, _TRUNCATE, pFormat, args); // retail 82ABBAF0
     va_end(args);
+    buffer[998] = 0;
     OutputString(buffer);
 }
 

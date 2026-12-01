@@ -29,4 +29,4 @@ Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the
 4. Never run a bare `trail build` (parses ~39k files). If needed, from the parent:
    `trail build --only-dir Decomp/src --only-dir Decomp/orig`.
 5. Long commands (full builds, Ghidra) run in the background; don't poll them.
-6. One module per session: finish, overwrite HANDOFF.md (<=10 lines), commit, user starts a fresh session.
+6. Two modules per session: finish, overwrite HANDOFF.md (<=10 lines), commit, user starts a fresh session.

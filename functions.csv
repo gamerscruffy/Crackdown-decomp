@@ -5394,7 +5394,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82372FC0,136,4,0,functional,ExplosionManager::cExplosionEffectManager::~cExplosionEffectManager
 0x82373048,276,3,0,functional,ExplosionManager::cExplosionEffectManager::CreateExplosionEffect
 0x82373160,296,3,0,todo,sub_82373160
-0x82373288,276,2,0,functional,ExplosionManager::cExplosionEffectManager::RetChecksum
+0x82373288,276,2,0,matched,ExplosionManager::cExplosionEffectManager::RetChecksum
 0x823733A0,952,3,0,todo,sub_823733A0
 0x82373758,144,5,0,todo,sub_82373758
 0x823737E8,452,4,0,todo,sub_823737E8
@@ -5479,19 +5479,19 @@ address,size,prolog_insns,has_eh,status,name
 0x82379C08,136,4,0,functional,Fun_Runtime::cThreadManager::LockAccessToThreads
 0x82379C90,108,4,0,functional,Fun_Runtime::cThreadManager::UnlockAccessToThreads
 0x82379D00,120,4,0,functional,Fun_Runtime::cThreadManager::RetTM
-0x82379D78,120,4,0,functional,Fun_Runtime::cThreadManager::RetIDList
+0x82379D78,120,4,0,matched,Fun_Runtime::cThreadManager::RetIDList
 0x82379DF0,172,3,0,functional,Fun_Runtime::cThreadManager::UnRegisterThread
 0x82379EA0,304,3,0,functional,Fun_Runtime::cThreadManager::SuspendAllThreads
 0x82379FD0,92,4,0,functional,Fun_Runtime::cMultiThreadingObject::~cMultiThreadingObject
 0x8237A048,72,3,0,functional,Fun_Runtime::cMultiThreadingObject::TryWaitOn
-0x8237A090,92,4,0,functional,Fun_Runtime::cThreadSyncEvent::cThreadSyncEvent
+0x8237A090,92,4,0,matched,Fun_Runtime::cThreadSyncEvent::cThreadSyncEvent
 0x8237A0F0,124,5,0,functional,Fun_Runtime::cThreadSyncEvent::~cThreadSyncEvent
 0x8237A170,128,5,0,functional,cFile::`scalar deleting destructor'
-0x8237A1F0,76,4,0,functional,cFile::~cFile
+0x8237A1F0,76,4,0,matched,cFile::~cFile
 0x8237A240,236,3,0,functional,cFile::Open
-0x8237A330,220,3,0,functional,cFile::OpenForWrite
+0x8237A330,220,3,0,matched,cFile::OpenForWrite
 0x8237A410,108,4,0,functional,cFile::IsEOF
-0x8237A480,88,4,0,functional,cFile::Write
+0x8237A480,88,4,0,matched,cFile::Write
 0x8237A4D8,100,3,0,matched,cFile::WriteUInt32
 0x8237A540,124,4,0,matched,cFile::ReadUInt32
 0x8237A5C0,108,4,0,matched,cFile::ReadUInt16
@@ -5501,14 +5501,14 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A8E0,108,4,0,functional,cFile::WriteString
 0x8237A950,552,3,0,functional,cFile::CreateDirTree
 0x8237AB78,140,3,0,functional,cFile::CreateDir
-0x8237AC08,132,3,0,functional,cFile::DoesFileExist
+0x8237AC08,132,3,0,matched,cFile::DoesFileExist
 0x8237AC90,92,4,0,functional,cFile::GetExeDir
 0x8237ACF0,108,3,0,functional,Fun_Runtime::cFile::FindFirstFile
 0x8237AD60,108,3,0,matched,Fun_Runtime::cFile::Delete
 0x8237ADD0,856,3,0,functional,Fun_Runtime::cFile::DelTree
 0x8237B128,92,4,0,matched,Fun_Runtime::cFileASync::cFileASync
 0x8237B188,104,5,0,functional,Fun_Runtime::cFileASync::`scalar deleting destructor'
-0x8237B1F0,96,4,0,functional,Fun_Runtime::cFileASync::~cFileASync
+0x8237B1F0,96,4,0,matched,Fun_Runtime::cFileASync::~cFileASync
 0x8237B250,268,4,0,functional,Fun_Runtime::cLexer::NextChar
 0x8237B360,104,4,0,functional,Fun_Runtime::cLexer::PopState
 0x8237B3C8,168,3,0,functional,Fun_Runtime::cLexer::Reset
@@ -5528,7 +5528,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237C6E8,176,3,0,functional,Fun_Runtime::cLog::AddNewLog
 0x8237C798,432,3,0,functional,Fun_Runtime::cLog::cLog
 0x8237C948,236,5,0,functional,Fun_Runtime::cLog::~cLog
-0x8237CA38,120,10,0,functional,Fun_Runtime::cLog::Printf
+0x8237CA38,120,10,0,matched,Fun_Runtime::cLog::Printf
 0x8237CAB0,332,3,0,functional,Fun_Runtime::cLog::OutputString
 0x8237CC00,132,4,0,functional,Fun_Runtime::cParser::cParser
 0x8237CC88,124,4,0,matched,Fun_Runtime::cParser::Init
@@ -5584,7 +5584,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82380E50,152,3,0,functional,Fun_Runtime::FunMalloc
 0x82380EE8,152,3,0,functional,Fun_Runtime::FunMalloc_Contiguous
 0x82380F80,492,5,0,functional,Fun_Runtime::FunRealloc
-0x82381170,60,3,0,functional,Fun_Runtime::FunFree
+0x82381170,60,3,0,matched,Fun_Runtime::FunFree
 0x823811B0,1180,0,0,functional,Fun_Runtime::GetMemTypeName
 0x82381650,144,3,0,functional,operator_new
 0x823816E0,148,3,0,functional,operator_new(size_t)
@@ -5603,11 +5603,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82381FF8,352,3,0,functional,cLocalisedString::LookupString
 0x82382158,88,5,0,matched,Fun_vsnwprintf
 0x823821B0,116,10,0,matched,Fun_snprintf
-0x82382228,120,10,0,functional,Fun_snwprintf
+0x82382228,120,10,0,matched,Fun_snwprintf
 0x823822A0,104,4,0,functional,cString::c_strc
 0x82382308,124,10,0,functional,cString::Format
 0x82382388,124,10,0,functional,cStringc::Format
-0x82382408,128,10,0,functional,Fun_snwprintf_Count
+0x82382408,128,10,0,matched,Fun_snwprintf_Count
 0x82382488,1236,3,0,functional,FormatByteSize
 0x82382960,276,3,0,functional,ReadLocStringFileHeader
 0x82382A78,328,3,0,functional,ReadLocStringIndex

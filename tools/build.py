@@ -54,6 +54,18 @@ def compile_all():
     return objs, errors
 
 
+def anchors():
+    """tools/anchors.txt: mangled names retail calls from code we have not decompiled yet. /INCLUDE makes
+    each one externally referenced, so LTCG cannot specialise it for the few call sites we do have
+    (fold constant arguments, drop checks). Only list a function when retail's body shows it was not
+    specialised (e.g. it still tests an argument that all our callers pass as a constant)."""
+    p = os.path.join(ROOT, "tools", "anchors.txt")
+    if not os.path.exists(p):
+        return []
+    names = [l.split("#")[0].strip() for l in open(p)]
+    return ["-INCLUDE:" + n for n in names if n]
+
+
 def link(objs):
     rsp = OUT + ".rsp"
     with open(rsp, "w") as f:
@@ -61,7 +73,7 @@ def link(objs):
             f.write('"%s"\n' % o)
     args = [os.path.join(xdkenv.XDK, "bin", "win32", "link.exe"), "-nologo", "-LTCG", "-FORCE:UNRESOLVED",
             "-OPT:NOREF", "-NOENTRY", "-map:" + OUT + ".map", "-out:" + OUT + ".exe", "@" + rsp,
-            "xapilib.lib", "xboxkrnl.lib", "libcmt.lib", "libcpmt.lib"]
+            "xapilib.lib", "xboxkrnl.lib", "libcmt.lib", "libcpmt.lib"] + anchors()
     r = subprocess.run(args, env=xdkenv.env(), capture_output=True, text=True, cwd=ROOT)
     out = r.stdout + r.stderr
     unres = sum(1 for l in out.splitlines() if "LNK2001" in l or "LNK2019" in l)

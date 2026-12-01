@@ -1,0 +1,3 @@
+# Mangled names that retail calls from not-yet-decompiled code (see build.py anchors()).
+?FunFree@Fun_Runtime@@YAXPAXW4eMemCtorType@1@PBDI@Z  # 82381170: retail keeps the null test and ctorType
+??0cThreadSyncEvent@Fun_Runtime@@QAA@_N@Z  # 8237A090: retail callers 8253E3D0 pass true
