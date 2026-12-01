@@ -191,5 +191,20 @@ union GCObject {
 lua_State *luaE_newthread (lua_State *L);
 void luaE_freethread (lua_State *L, lua_State *L1);
 
+/* luaM_realloc(L, block, oldsize, 0), see lmem.h */
+extern void (*l_freefn) (void *b, size_t os);  /* lmem.c */
+static __forceinline void *luaM_freeaux (lua_State *L, void *block, lu_mem oldsize) {
+  if (block != NULL) {
+    l_freefn(block, oldsize);
+    block = NULL;
+  }
+  else return NULL;
+  if (L) {
+    G(L)->nblocks -= oldsize;
+    G(L)->nblocks += 0;
+  }
+  return block;
+}
+
 #endif
 

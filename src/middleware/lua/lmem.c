@@ -33,7 +33,7 @@ static void l_defaultfree (void *b, size_t os) {
 }
 
 static void *(*l_reallocfn) (void *b, size_t os, size_t s) = l_defaultrealloc;
-static void (*l_freefn) (void *b, size_t os) = l_defaultfree;
+void (*l_freefn) (void *b, size_t os) = l_defaultfree;  /* extern: luaM_freeaux */
 
 void lua_setreallocfn (void *(*f) (void *b, size_t os, size_t s)) {
   l_reallocfn = f;

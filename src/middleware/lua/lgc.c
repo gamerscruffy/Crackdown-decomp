@@ -241,6 +241,7 @@ static void checkstacksizes (lua_State *L, StkId max) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static void traversestack (GCState *st, lua_State *L1) {
   StkId o, lim;
   CallInfo *ci;
@@ -258,6 +259,7 @@ static void traversestack (GCState *st, lua_State *L1) {
     setnilvalue(o);
   checkstacksizes(L1, lim);
 }
+#pragma inline_depth()
 
 
 static void propagatemarks (GCState *st) {

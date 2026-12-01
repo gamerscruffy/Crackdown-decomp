@@ -186,10 +186,12 @@ void luaK_checkstack (FuncState *fs, int n) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 void luaK_reserveregs (FuncState *fs, int n) {
   luaK_checkstack(fs, n);
   fs->freereg += n;
 }
+#pragma inline_depth()
 
 
 static void freereg (FuncState *fs, int reg) {

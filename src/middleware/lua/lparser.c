@@ -71,10 +71,12 @@ static void lookahead (LexState *ls) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static __forceinline void error_expected (LexState *ls, int token) {
   luaX_syntaxerror(ls,
          luaO_pushfstring(ls->L, "`%s' expected", luaX_token2str(ls, token)));
 }
+#pragma inline_depth()
 
 
 static __forceinline int testnext (LexState *ls, int c) {
@@ -96,6 +98,7 @@ static void check (LexState *ls, int c) {
 
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static void check_match (LexState *ls, int what, int who, int where) {
   if (!testnext(ls, what)) {
     if (where == ls->linenumber)
@@ -107,6 +110,7 @@ static void check_match (LexState *ls, int what, int who, int where) {
     }
   }
 }
+#pragma inline_depth()
 
 
 static TString *str_checkname (LexState *ls) {
@@ -587,6 +591,7 @@ static void parlist (LexState *ls) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static void body (LexState *ls, expdesc *e, int needself, int line) {
   /* body ->  `(' parlist `)' chunk END */
   FuncState new_fs;
@@ -602,6 +607,7 @@ static void body (LexState *ls, expdesc *e, int needself, int line) {
   close_func(ls);
   pushclosure(ls, &new_fs, e);
 }
+#pragma inline_depth()
 
 
 static int explist1 (LexState *ls, expdesc *v) {
@@ -1155,6 +1161,7 @@ static void forstat (LexState *ls, int line) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static void test_then_block (LexState *ls, expdesc *v) {
   /* test_then_block -> [IF | ELSEIF] cond THEN block */
   next(ls);  /* skip IF or ELSEIF */
@@ -1162,6 +1169,7 @@ static void test_then_block (LexState *ls, expdesc *v) {
   check(ls, TK_THEN);
   block(ls);  /* `then' part */
 }
+#pragma inline_depth()
 
 
 static void ifstat (LexState *ls, int line) {
@@ -1221,6 +1229,7 @@ static void localstat (LexState *ls) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static int funcname (LexState *ls, expdesc *v) {
   /* funcname -> NAME {field} [`:' NAME] */
   int needself = 0;
@@ -1233,6 +1242,7 @@ static int funcname (LexState *ls, expdesc *v) {
   }
   return needself;
 }
+#pragma inline_depth()
 
 
 /* CD2 calls this helper out of line from 0x82951D80.
@@ -1372,6 +1382,7 @@ static int statement (LexState *ls) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static void chunk (LexState *ls) {
   /* chunk -> { stat [`;'] } */
   int islast = 0;
@@ -1384,5 +1395,6 @@ static void chunk (LexState *ls) {
   }
   leavelevel(ls);
 }
+#pragma inline_depth()
 
 /* }====================================================================== */

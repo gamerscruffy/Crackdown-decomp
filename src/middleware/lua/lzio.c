@@ -47,6 +47,7 @@ void luaZ_init (ZIO *z, lua_Chunkreader reader, void *data, const char *name) {
 
 
 /* --------------------------------------------------------------- read --- */
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 size_t luaZ_read (ZIO *z, void *b, size_t n) {
   while (n) {
     size_t m;
@@ -67,6 +68,7 @@ size_t luaZ_read (ZIO *z, void *b, size_t n) {
   }
   return 0;
 }
+#pragma inline_depth()
 
 /* ------------------------------------------------------------------------ */
 char *luaZ_openspace (lua_State *L, Mbuffer *buff, size_t n) {

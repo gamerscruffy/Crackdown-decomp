@@ -132,6 +132,7 @@ static int arrayindex (const TObject *key) {
 ** elements in the array part, then elements in the hash part. The
 ** beginning and end of a traversal are signalled by -1.
 */
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static int luaH_index (lua_State *L, Table *t, StkId key) {
   int i;
   if (ttisnil(key)) return -1;  /* first iteration */
@@ -148,6 +149,7 @@ static int luaH_index (lua_State *L, Table *t, StkId key) {
     return i + t->sizearray;  /* hash elements are numbered after array ones */
   }
 }
+#pragma inline_depth()
 
 
 int luaH_next (lua_State *L, Table *t, StkId key) {
@@ -422,6 +424,7 @@ static TObject *newkey (lua_State *L, Table *t, const TObject *key) {
 */
 /* CD2 keeps this helper out of line in luaH_get (0x8294B8C8), resize (0x8294BC18).
 ** This annotation reproduces the observed call boundary; its original spelling is unknown. */
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 __declspec(noinline) static const TObject *luaH_getany (Table *t, const TObject *key) {
   if (ttisnil(key)) return &luaO_nilobject;
   else {
@@ -433,6 +436,7 @@ __declspec(noinline) static const TObject *luaH_getany (Table *t, const TObject 
     return &luaO_nilobject;
   }
 }
+#pragma inline_depth()
 
 
 /*

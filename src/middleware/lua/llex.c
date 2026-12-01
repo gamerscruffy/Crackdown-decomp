@@ -116,6 +116,7 @@ static void inclinenumber (LexState *LS) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 void luaX_setinput (lua_State *L, LexState *LS, ZIO *z, TString *source) {
   LS->L = L;
   LS->lookahead.token = TK_EOS;  /* no look-ahead token */
@@ -131,6 +132,7 @@ void luaX_setinput (lua_State *L, LexState *LS, ZIO *z, TString *source) {
     } while (LS->current != '\n' && LS->current != EOZ);
   }
 }
+#pragma inline_depth()
 
 
 

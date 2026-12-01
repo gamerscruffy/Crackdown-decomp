@@ -61,6 +61,7 @@ static void freestate (lua_State *L, lua_State *L1) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static void stack_init (lua_State *L1, lua_State *L) {
   L1->stack = luaM_newvector(L, BASIC_STACK_SIZE + EXTRA_STACK, TObject);
   L1->stacksize = BASIC_STACK_SIZE + EXTRA_STACK;
@@ -75,6 +76,7 @@ static void stack_init (lua_State *L1, lua_State *L) {
   L1->size_ci = BASIC_CI_SIZE;
   L1->end_ci = L1->base_ci + L1->size_ci;
 }
+#pragma inline_depth()
 
 
 static void freestack (lua_State *L, lua_State *L1) {
@@ -170,12 +172,14 @@ lua_State *luaE_newthread (lua_State *L) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 void luaE_freethread (lua_State *L, lua_State *L1) {
   luaF_close(L1, L1->stack);  /* close all upvalues for this thread */
   lua_assert(L1->openupval == NULL);
   freestack(L, L1);
   freestate(L, L1);
 }
+#pragma inline_depth()
 
 
 LUA_API lua_State *lua_open (void) {

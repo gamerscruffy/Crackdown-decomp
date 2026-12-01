@@ -177,6 +177,7 @@ __declspec(noinline) static void funcinfo (lua_Debug *ar, StkId func) {
 
 
 /* CD2 auxgetinfo retains a call to travglobals. */
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 __declspec(noinline) static const char *travglobals (lua_State *L, const TObject *o) {
   Table *g = hvalue(gt(L));
   int i = sizenode(g);
@@ -187,6 +188,7 @@ __declspec(noinline) static const char *travglobals (lua_State *L, const TObject
   }
   return NULL;
 }
+#pragma inline_depth()
 
 
 /* CD2 keeps this helper out of line in lua_getinfo (0x82945330).
@@ -498,6 +500,7 @@ static const char *getobjname (CallInfo *ci, int stackpos, const char **name) {
 
 
 /* CD2 auxgetinfo retains a call to getfuncname. */
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 __declspec(noinline) static const char *getfuncname (CallInfo *ci, const char **name) {
   Instruction i;
   if ((isLua(ci) && ci->u.l.tailcalls > 0) || !isLua(ci - 1))
@@ -509,6 +512,7 @@ __declspec(noinline) static const char *getfuncname (CallInfo *ci, const char **
   else
     return NULL;  /* no useful name can be found */
 }
+#pragma inline_depth()
 
 
 /* only ANSI way to check whether a pointer points to an array */

@@ -450,6 +450,7 @@ struct SParser {  /* data to `f_parser' */
   int bin;
 };
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static void f_parser (lua_State *L, void *ud) {
   struct SParser *p;
   Proto *tf;
@@ -462,6 +463,7 @@ static void f_parser (lua_State *L, void *ud) {
   setclvalue(L->top, cl);
   incr_top(L);
 }
+#pragma inline_depth()
 
 
 int luaD_protectedparser (lua_State *L, ZIO *z, int bin) {

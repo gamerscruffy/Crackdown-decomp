@@ -340,6 +340,7 @@ __declspec(noinline) static const char *end_capture (MatchState *ms, const char 
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 static const char *match_capture (MatchState *ms, const char *s, int l) {
   size_t len;
   l = check_capture(ms, l);
@@ -349,6 +350,7 @@ static const char *match_capture (MatchState *ms, const char *s, int l) {
     return s+len;
   else return NULL;
 }
+#pragma inline_depth()
 
 
 static const char *match (MatchState *ms, const char *s, const char *p) {

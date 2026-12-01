@@ -246,10 +246,12 @@ LUA_API int lua_isnumber (lua_State *L, int idx) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 LUA_API int lua_isstring (lua_State *L, int idx) {
   int t = lua_type(L, idx);
   return (t == LUA_TSTRING || t == LUA_TNUMBER);
 }
+#pragma inline_depth()
 
 
 LUA_API int lua_isuserdata (lua_State *L, int idx) {
@@ -445,6 +447,7 @@ LUA_API const char *lua_pushfstring (lua_State *L, const char *fmt, ...) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 LUA_API void lua_pushcclosure (lua_State *L, lua_CFunction fn, int n) {
   Closure *cl;
   lua_lock(L);
@@ -459,6 +462,7 @@ LUA_API void lua_pushcclosure (lua_State *L, lua_CFunction fn, int n) {
   api_incr_top(L);
   lua_unlock(L);
 }
+#pragma inline_depth()
 
 
 LUA_API void lua_pushboolean (lua_State *L, int b) {
