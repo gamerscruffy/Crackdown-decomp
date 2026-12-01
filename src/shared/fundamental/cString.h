@@ -28,6 +28,68 @@ class cStringc;
 //   821E8D28 basic_string<wchar_t>::append(ptr, count)
 // push_back(ch) is insert(end(), ch) and rfind(ch) is rfind(&ch, npos, 1) with ch spilled to the stack;
 // both are inlined at every call site, which is why the helpers above take those shapes.
+} // namespace Fun_Runtime
+
+// Retail's whole-program LTCG left these string members out of line almost everywhere (_Tidy 8213BFF8 is
+// called from 3263 sites, basic_string(const wchar_t*) 8213BF98, char versions 8213B6D8 / 8213BDF8); our
+// small partial program would inline them. These explicit specialisations repeat the stock VS2005
+// <xstring> bodies verbatim and only add noinline. Known exception: cLocalisedString::Term inlines _Tidy
+// inside `delete pString` in retail.
+template<> inline __declspec(noinline) void
+std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >::
+    _Tidy(bool _Built, size_type _Newsize)
+{
+    if (!_Built)
+        ;
+    else if (_BUF_SIZE <= _Myres)
+    {
+        wchar_t* _Ptr = _Bx._Ptr;
+        if (0 < _Newsize)
+            _Traits_helper::copy_s<std::char_traits<wchar_t> >(_Bx._Buf, _BUF_SIZE, _Ptr, _Newsize);
+        _Mybase::_Alval.deallocate(_Ptr, _Myres + 1);
+    }
+    _Myres = _BUF_SIZE - 1;
+    _Eos(_Newsize);
+}
+
+template<> inline __declspec(noinline)
+std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >::
+    basic_string(const wchar_t* _Ptr)
+    : _Mybase()
+{
+    _Tidy();
+    assign(_Ptr);
+}
+
+template<> inline __declspec(noinline) void
+std::basic_string<char, std::char_traits<char>, Fun_Runtime::cAllocator<char, eMem_Default_STL> >::
+    _Tidy(bool _Built, size_type _Newsize)
+{
+    if (!_Built)
+        ;
+    else if (_BUF_SIZE <= _Myres)
+    {
+        char* _Ptr = _Bx._Ptr;
+        if (0 < _Newsize)
+            _Traits_helper::copy_s<std::char_traits<char> >(_Bx._Buf, _BUF_SIZE, _Ptr, _Newsize);
+        _Mybase::_Alval.deallocate(_Ptr, _Myres + 1);
+    }
+    _Myres = _BUF_SIZE - 1;
+    _Eos(_Newsize);
+}
+
+template<> inline __declspec(noinline)
+std::basic_string<char, std::char_traits<char>, Fun_Runtime::cAllocator<char, eMem_Default_STL> >::
+    basic_string(const char* _Ptr)
+    : _Mybase()
+{
+    _Tidy();
+    assign(_Ptr);
+}
+
+namespace Fun_Runtime
+{
+
 class cString : public std::basic_string<wchar_t, std::char_traits<wchar_t>, cAllocator<wchar_t, eMem_Default_STL> >
 {
 public:

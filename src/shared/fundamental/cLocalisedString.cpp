@@ -78,10 +78,11 @@ const wchar_t* cLocalisedString::GetLanguageCode()
 }
 
 // retail 82381BD0. The 2007 Release build takes a data-file index here (assert "nDir<GetDataFileCount()",
-// line 146); retail has no such parameter.
+// line 146); retail has no such parameter. The left operand is a plain basic_string temporary (retail
+// 8213BF98), so the operator+ chain is evaluated right to left (GetLanguageCode first).
 cString cLocalisedString::GetLocalisedPath()
 {
-    return cString(cString(L"game:\\Local\\") + GetLanguageCode() + L"\\");
+    return cString::MyBase(L"game:\\Local\\") + GetLanguageCode() + L"\\";
 }
 
 // retail 82381C88. Frees the current table, then (unless pName is 0 or text is disabled) loads
@@ -124,7 +125,7 @@ const wchar_t* cLocalisedString::GetString(unsigned int nID)
 {
     static struct sCreate
     {
-        sCreate() { ms_pGameStrings = new (eMem_System, __FILE__, 218) cLocalisedString(L"GameStrings"); }
+        __forceinline sCreate() { ms_pGameStrings = new (eMem_System, __FILE__, 218) cLocalisedString(L"GameStrings"); }
     } s_Create;
 
     return ms_pGameStrings->LookupString(nID);
@@ -140,7 +141,7 @@ const wchar_t* cLocalisedString::LookupString(unsigned int nID)
     if (g_Language == eLastLanguage)
     {
         // Text disabled: hand out the ID itself, one cached string per ID.
-        if (pStrings->m_IdStrings.size() <= nID)
+        if (nID >= pStrings->m_IdStrings.size())
             pStrings->m_IdStrings.resize(nID + 1); // retail 82383E60 = vector::_Insert_n
         if (pStrings->m_IdStrings[nID] == 0)
             pStrings->m_IdStrings[nID] = new (eMem_Default, __FILE__, 232) cString(cString::Format(L"%d", nID));

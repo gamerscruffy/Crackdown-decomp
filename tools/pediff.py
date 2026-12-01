@@ -178,6 +178,10 @@ def compare(ours, oa, ret, ra, symat, sym2addr, rnames):
                 if op in (14, 32, 33, 34, 35, 40, 41, 42, 43, 46, 47, 48, 49, 50, 51, 58):
                     lis_regs.discard(rd) if rd != ra_ else None
             continue
+        # Switch jump tables (bctr) are absolute case-label addresses inside the function: equal when both
+        # point at the same offset from their own function start.
+        if oa <= w1 < oa + len(ours) and ra <= w2 < ra + len(ret) and w1 - oa == w2 - ra:
+            continue
         if (w1 & 0xFFFF0000) == (w2 & 0xFFFF0000):
             if op == 15 and ra_ == 0:
                 lis_regs.add(rd)

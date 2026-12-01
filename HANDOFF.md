@@ -1,10 +1,10 @@
-# Handoff (2026-11-30, session 21: XDK byte matching, cClass module)
-- STATUS: **68/165 MATCH** (was 64). `python -I tools/build.py` (`--update` marks csv). README progress updated.
-- Matched: cClass ctor (registry accessors noinline), RecursivelyAddParent (`extern int g_nZero[]`: an array lets
-  the byte store alias it, keeping the load after the store), RetClass(unsigned) (const_iterator copy),
-  RetClass(const char*) (`nID = pID ? *pID : -1`; cHashTable::find __forceinline, unsigned-char FNV, no node ref).
-- cHashTable: iterator ++ __forceinline, begin() caches the bucket head (both needed by OutputClassList).
-- Left in cClass: OutputClassList (572 vs 464): retail calls map const_iterator::_Inc (824578F8) out of line
-  (2nd caller: erase(first,last) 823853C8 from ~map); our LTCG inlines it. #pragma inline_depth has no effect.
-- NEXT: cString::AppendDirSlash, cExplosionEffect (try `g_nZero[]` array trick there too: 82C3E364), near misses.
-- `tools/xdk_fake_vs2005.ps1` is still untracked: ask the user before committing it.
+# Handoff (2026-11-30, session 22: XDK byte matching, cLocalisedString + cString)
+- STATUS: **82 matched in functions.csv** (build reports 81: cMutex::TryToLock, marked earlier, matches only on some rebuilds). `python -I tools/build.py`.
+- pediff: switch jump-table words now compare by offset from function start (GetAudioLanguage/GetLanguageCode/GetMemTypeName).
+- cString.h pins the stock <xstring> _Tidy and basic_string(const T*) noinline for wchar_t+char (retail: 3263 out-of-line _Tidy calls).
+  Matched SetLanguage, GetString (__forceinline sCreate ctor), GetLocalisedPath (`cString::MyBase(L"game:\Local\\") + ...`),
+  c_strc, both Format (buffer[last]=0), GetParentDir, plus BuildLogfileName, cFile::Open/GetExeDir, cParser ctor.
+- Left: Term (retail inlines _Tidy inside `delete pString`, conflicts with the pin), LookupString (retail inlines vector::resize -> _Insert_n),
+  cString(float/unsigned) (frame 0x80 vs 0x70: dead allocator temp slot), AppendDirSlash (size load hoisted over rfind), Printf (clear() out of line in retail).
+- NEXT: cLocalisedString::Load + LocString readers, or try pinning more STL members (clear, vector::resize forceinline).
+- `tools/xdk_fake_vs2005.ps1` still untracked: ask the user before committing it.

@@ -5441,7 +5441,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82376A50,204,4,0,functional,cFundamental::cFundamental
 0x82376B20,656,3,0,functional,cFundamental::Init
 0x82376DB0,224,5,0,functional,cFundamental::CalcRunNum
-0x82376E90,320,3,0,functional,Fun_Runtime::BuildLogfileName
+0x82376E90,320,3,0,matched,Fun_Runtime::BuildLogfileName
 0x82376FD0,676,4,0,functional,Fun_Runtime::CleanUpLogFiles
 0x82377278,1140,3,0,functional,Fun_Runtime::FundamentalInit
 0x823776F0,200,4,0,functional,cSpew::RemoveCrashHandler
@@ -5488,7 +5488,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A0F0,124,5,0,matched,Fun_Runtime::cThreadSyncEvent::~cThreadSyncEvent
 0x8237A170,128,5,0,functional,cFile::`scalar deleting destructor'
 0x8237A1F0,76,4,0,matched,cFile::~cFile
-0x8237A240,236,3,0,functional,cFile::Open
+0x8237A240,236,3,0,matched,cFile::Open
 0x8237A330,220,3,0,matched,cFile::OpenForWrite
 0x8237A410,108,4,0,functional,cFile::IsEOF
 0x8237A480,88,4,0,matched,cFile::Write
@@ -5502,7 +5502,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A950,552,3,0,functional,cFile::CreateDirTree
 0x8237AB78,140,3,0,functional,cFile::CreateDir
 0x8237AC08,132,3,0,matched,cFile::DoesFileExist
-0x8237AC90,92,4,0,functional,cFile::GetExeDir
+0x8237AC90,92,4,0,matched,cFile::GetExeDir
 0x8237ACF0,108,3,0,functional,Fun_Runtime::cFile::FindFirstFile
 0x8237AD60,108,3,0,matched,Fun_Runtime::cFile::Delete
 0x8237ADD0,856,3,0,functional,Fun_Runtime::cFile::DelTree
@@ -5530,7 +5530,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237C948,236,5,0,matched,Fun_Runtime::cLog::~cLog
 0x8237CA38,120,10,0,matched,Fun_Runtime::cLog::Printf
 0x8237CAB0,332,3,0,functional,Fun_Runtime::cLog::OutputString
-0x8237CC00,132,4,0,functional,Fun_Runtime::cParser::cParser
+0x8237CC00,132,4,0,matched,Fun_Runtime::cParser::cParser
 0x8237CC88,124,4,0,matched,Fun_Runtime::cParser::Init
 0x8237CD08,164,3,0,functional,Fun_Runtime::cParser::InitString
 0x8237CDB0,124,4,0,matched,Fun_Runtime::cParser::InitAsFile
@@ -5585,7 +5585,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82380EE8,152,3,0,functional,Fun_Runtime::FunMalloc_Contiguous
 0x82380F80,492,5,0,functional,Fun_Runtime::FunRealloc
 0x82381170,60,3,0,matched,Fun_Runtime::FunFree
-0x823811B0,1180,0,0,functional,Fun_Runtime::GetMemTypeName
+0x823811B0,1180,0,0,matched,Fun_Runtime::GetMemTypeName
 0x82381650,144,3,0,functional,operator_new
 0x823816E0,148,3,0,functional,operator_new(size_t)
 0x82381778,60,3,0,functional,operator_delete
@@ -5593,20 +5593,20 @@ address,size,prolog_insns,has_eh,status,name
 0x823817F8,228,3,0,functional,Fun_Runtime::cMemoryLimit::CurrentUsage
 0x823818E0,128,3,0,matched,XMemAlloc
 0x82381960,60,3,0,matched,XMemFree
-0x823819A0,136,5,0,functional,cLocalisedString::SetLanguage
-0x82381A28,128,0,0,functional,cLocalisedString::GetAudioLanguage
-0x82381AA8,296,0,0,functional,cLocalisedString::GetLanguageCode
-0x82381BD0,180,3,0,functional,cLocalisedString::GetLocalisedPath
+0x823819A0,136,5,0,matched,cLocalisedString::SetLanguage
+0x82381A28,128,0,0,matched,cLocalisedString::GetAudioLanguage
+0x82381AA8,296,0,0,matched,cLocalisedString::GetLanguageCode
+0x82381BD0,180,3,0,matched,cLocalisedString::GetLocalisedPath
 0x82381C88,428,3,0,functional,cLocalisedString::Load
 0x82381E38,240,3,0,functional,cLocalisedString::Term
-0x82381F28,204,3,0,functional,cLocalisedString::GetString
+0x82381F28,204,3,0,matched,cLocalisedString::GetString
 0x82381FF8,352,3,0,functional,cLocalisedString::LookupString
 0x82382158,88,5,0,matched,Fun_vsnwprintf
 0x823821B0,116,10,0,matched,Fun_snprintf
 0x82382228,120,10,0,matched,Fun_snwprintf
-0x823822A0,104,4,0,functional,cString::c_strc
-0x82382308,124,10,0,functional,cString::Format
-0x82382388,124,10,0,functional,cStringc::Format
+0x823822A0,104,4,0,matched,cString::c_strc
+0x82382308,124,10,0,matched,cString::Format
+0x82382388,124,10,0,matched,cStringc::Format
 0x82382408,128,10,0,matched,Fun_snwprintf_Count
 0x82382488,1236,3,0,functional,FormatByteSize
 0x82382960,276,3,0,functional,ReadLocStringFileHeader
@@ -5663,7 +5663,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82386898,848,3,0,todo,sub_82386898
 0x82386BE8,108,3,0,todo,sub_82386BE8
 0x82386C58,228,3,0,functional,cString::GetPath
-0x82386D40,128,5,0,functional,cString::GetParentDir
+0x82386D40,128,5,0,matched,cString::GetParentDir
 0x82386DC0,248,3,0,functional,cString::RemoveDirSlash
 0x82386EB8,548,7,0,todo,sub_82386EB8
 0x823870E0,160,6,0,todo,sub_823870E0

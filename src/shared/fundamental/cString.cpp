@@ -51,6 +51,7 @@ cString cString::Format(const wchar_t* pFormat, ...)
     va_list args;
     va_start(args, pFormat);
     _vsnwprintf_s(buffer, 0x400, _TRUNCATE, pFormat, args);
+    buffer[0x400 - 1] = 0;
     return cString(buffer);
 }
 
@@ -61,6 +62,7 @@ cStringc cStringc::Format(const char* pFormat, ...)
     va_list args;
     va_start(args, pFormat);
     _vsnprintf_s(buffer, 0x800, _TRUNCATE, pFormat, args);
+    buffer[0x800 - 1] = 0;
     return cStringc(buffer);
 }
 
