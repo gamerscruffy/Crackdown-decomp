@@ -18,11 +18,11 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 110 | 0.40 % | 22,612 | 0.23 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 94 | 0.34 % | 30,812 | 0.31 % |
+| `matched`: byte-identical when built with the XDK | 115 | 0.42 % | 23,924 | 0.24 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 89 | 0.32 % | 29,500 | 0.30 % |
 | `todo` | 27,280 | 99.26 % | 9,917,560 | 99.46 % |
 
-**Rough estimate: well under 1 % done** (about 0.7 % of functions decompiled, about 0.40 % byte-matched).
+**Rough estimate: well under 1 % done** (about 0.7 % of functions decompiled, about 0.42 % byte-matched).
 These numbers come from `functions.csv` (as of 2026-11-30).
 
 Most of the work so far is infrastructure: an LTCG matching build, function diffing, a Xenon (VMX128)

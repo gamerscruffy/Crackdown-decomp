@@ -291,17 +291,17 @@ public:
     unsigned char* MemoryUser() const { return m_pMemoryAligned + kMemoryHeaderSize; }
     unsigned char* MemoryAligned() const { return m_pMemoryAligned; }
     unsigned char* MemoryUnaligned() const { return m_pMemoryAligned - Header().m_nAlignmentIncrement; }
-    unsigned int SizeActual() const;       // retail 82380DB0
+    __declspec(noinline) unsigned int SizeActual() const; // retail 82380DB0 (called out of line)
     // Inlined everywhere in retail as the 0x53/0x74/0xC5 compare chain.
     const cMemoryAttributes& Attributes() const
     {
         switch (m_AttributeType)
         {
+        case eMemoryAttributeType_Normal: return m_Attributes_Normal;
         case eMemoryAttributeType_Contiguous: return m_Attributes_Contiguous;
         case eMemoryAttributeType_XTL: return m_Attributes_XTL;
-        case eMemoryAttributeType_Normal:
-        default: return m_Attributes_Normal;
         }
+        return m_Attributes_Normal;
     }
 
 private:
@@ -365,7 +365,7 @@ private:
 class cAllocationTypeSize
 {
 public:
-    static cAllocationTypeSize& Instance(); // retail 823807D0
+    static __declspec(noinline) cAllocationTypeSize& Instance(); // retail 823807D0 (called out of line by Allocate/Deallocate)
 
     // Burn's getters. Each reads one counter under its lock; the 0..eMem_Max range check is done by
     // the callers (it comes before the Instance() call in retail).

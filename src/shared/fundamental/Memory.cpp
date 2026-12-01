@@ -221,11 +221,12 @@ eMemType_XTL cMemoryAttributes_XTL::XTLMemoryType() const
 // retail 82380DB0. Worst case: user size + alignment slack + header.
 unsigned int cMemoryBlock::SizeActual() const
 {
-    const cMemoryAttributes& attrs = Attributes();
-    return attrs.Size() + attrs.Alignment() + kMemoryHeaderSize;
+    return Attributes().Alignment() + Attributes().Size() + kMemoryHeaderSize;
 }
 
-// retail 82380A78
+// retail 82380A78. Functional: only differs by retail keeping pUnaligned in r28 and the aligned temp in r29
+// (ours swaps them). Tried: decl order, void*/uint typing, multi-statement align, store-first null test,
+// if/else body, header local, inline locked-dlmalloc helper.
 void cMemoryBlock::Allocate()
 {
     const cMemoryAttributes& attrs = Attributes();
@@ -248,7 +249,9 @@ void cMemoryBlock::Allocate()
         m_pMemoryAligned = (unsigned char*)((user & ~(attrs.Alignment() - 1)) - kMemoryHeaderSize);
     }
 
-    memset(MemoryUser(), attrs.Zero() ? 0 : g_nMemoryFillValue, attrs.Size());
+    bool bZero = attrs.Zero();
+    unsigned int nSize = attrs.Size();
+    memset(MemoryUser(), bZero ? 0 : g_nMemoryFillValue, nSize);
     Header().m_nAlignmentIncrement = m_pMemoryAligned - pUnaligned;
     attrs.WriteHeader(&Header());
 }
@@ -275,7 +278,9 @@ void cMemoryBlock::AllocatePhysical()
 
     // Make the block writable while the header is filled in.
     PhysicalProtect(pUnaligned, SizeActual() - 1, PAGE_READWRITE);
-    memset(MemoryUser(), attrs.Zero() ? 0 : g_nMemoryFillValue, attrs.Size());
+    bool bZero = attrs.Zero();
+    unsigned int nSize = attrs.Size();
+    memset(MemoryUser(), bZero ? 0 : g_nMemoryFillValue, nSize);
     Header().m_nAlignmentIncrement = m_pMemoryAligned - pUnaligned;
     attrs.WriteHeader(&Header());
 
@@ -290,31 +295,26 @@ cMemoryBlock::cMemoryBlock(void* pUser, eMemCtorType ctorType)
     m_pMemoryAligned = (unsigned char*)pUser - kMemoryHeaderSize;
     m_AttributeType = (eMemoryAttributeType)Header().m_AttributeType;
 
-    switch (Header().m_AttributeType)
+    switch ((int)Header().m_AttributeType) // retail compares signed (cmpwi)
     {
     case eMemoryAttributeType_Normal:
     {
+        // Built as a temporary and copied with operator= (vptr untouched): every field is loaded first.
         const cMemoryHeader_Normal& h = (const cMemoryHeader_Normal&)Header();
-        m_Attributes_Normal.m_nSize = h.m_nSize;
-        m_Attributes_Normal.m_nAlignment = h.m_nAlignment;
-        m_Attributes_Normal.m_bZero = h.m_bZero;
-        m_Attributes_Normal.m_MemType = (eMemType)h.m_MemType;
+        m_Attributes_Normal = cMemoryAttributes_Normal(h.m_nSize, h.m_nAlignment, h.m_bZero, (eMemType)h.m_MemType);
         break;
     }
     case eMemoryAttributeType_Contiguous:
     {
         const cMemoryHeader_Contiguous& h = (const cMemoryHeader_Contiguous&)Header();
-        m_Attributes_Contiguous.m_nSize = h.m_nSize;
-        m_Attributes_Contiguous.m_nAlignment = h.m_nAlignment;
-        m_Attributes_Contiguous.m_MemType = (eMemType)h.m_MemType;
-        m_Attributes_Contiguous.m_Attributes = h.m_Attributes;
+        m_Attributes_Contiguous =
+            cMemoryAttributes_Contiguous(h.m_nSize, h.m_nAlignment, (eMemType)h.m_MemType, h.m_Attributes);
         break;
     }
     case eMemoryAttributeType_XTL:
     {
         const cMemoryHeader_XTL& h = (const cMemoryHeader_XTL&)Header();
-        m_Attributes_XTL.m_nSize = h.m_nSize;
-        m_Attributes_XTL.m_Attributes = h.m_Attributes;
+        m_Attributes_XTL = cMemoryAttributes_XTL(h.m_nSize, h.m_Attributes);
         break;
     }
     default:
