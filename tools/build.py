@@ -4,6 +4,7 @@
   python -I tools/build.py --diff     # ... and show word diffs of non-matching functions
   python -I tools/build.py --fn Name  # compare only functions whose name contains Name
   python -I tools/build.py --update   # mark MATCHes as `matched` in functions.csv
+  python -I tools/build.py --all      # list every function (default: totals + closest misses only)
 
 Retail is LTCG: code generation happens in the linker, so a function only gets its final shape when every
 TU it inlines from is linked in. All our .cpp files go into one image, linked with /OPT:NOREF so every
@@ -43,12 +44,13 @@ def compile_all():
         if os.path.exists(o) and os.path.getmtime(o) > max(os.path.getmtime(s), hm):
             continue
         r = xdkenv.compile(s, o, xdkenv.BASE_FLAGS + xdkenv.LTCG_FLAGS)
-        msgs = [l for l in (r.stdout + r.stderr).splitlines() if "error" in l or "warning" in l]
+        # Errors only, first 8 per file: warnings (mostly C4291) cost tokens every build and never matter here.
+        msgs = [l for l in (r.stdout + r.stderr).splitlines() if ": error" in l or "fatal error" in l]
         if r.returncode:
             errors += 1
             print("FAILED " + os.path.relpath(s, ROOT))
-        for m in msgs[:20]:
-            print("  " + m)
+            for m in msgs[:8]:
+                print("  " + m.replace(ROOT + os.sep, ""))
     return objs, errors
 
 

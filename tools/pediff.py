@@ -9,7 +9,8 @@ Linked images carry no per-instruction relocations, so address immediates are ma
     and counted as "unverified";
   - lis rX,hi and D-form instructions (addi/loads/stores) whose base register was last set by a lis:
     only the immediate may differ.
-Usage: python -I tools/pediff.py build/X.pe [--fn substr] [--diff] [--update]
+Usage: python -I tools/pediff.py build/X.pe [--fn substr] [--diff] [--all] [--update]
+Default output is short (totals + closest misses); --all lists every function.
 """
 import bisect
 import csv
@@ -171,6 +172,30 @@ def compare(ours, oa, ret, ra, symat, sym2addr, rnames):
     return bad, unv
 
 
+NEAR = 10        # closest misses listed in the default summary
+CONTEXT = 2      # unchanged words shown around each differing run in --diff
+MAX_DIFF = 60    # cap on --diff lines per function
+
+
+def show_diff(ours, ret, ra, bad):
+    """Only the differing words, with CONTEXT words around each run (whole functions cost too many tokens)."""
+    rasm = [l for l in subprocess.run([PPCDIS, RETAIL, "0x%08X" % ra], capture_output=True,
+                                      text=True).stdout.splitlines() if not l.startswith("#")]
+    n = max(len(ours), len(ret)) // 4
+    bs = set(bad)
+    keep = sorted({j for i in bs for j in range(i - CONTEXT, i + CONTEXT + 1) if 0 <= j < n})
+    shown, prev = 0, -1
+    for i in keep:
+        if shown >= MAX_DIFF:
+            print("  ... %d more differing words" % len([b for b in bad if b > prev]))
+            break
+        if prev >= 0 and i != prev + 1:
+            print("  ...")
+        w = "%08X" % struct.unpack_from(">I", ours, i * 4)[0] if i * 4 < len(ours) else "--------"
+        print("  %s %s  %s" % ("!" if i in bs else " ", w, rasm[i] if i < len(rasm) else ""))
+        shown, prev = shown + 1, i
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     only = None
@@ -194,7 +219,7 @@ def main():
     sym2addr, dem = resolve([n for _, n, _ in syms], rows)
     rpe = open(RETAIL, "rb").read()
     tot = {"MATCH": 0, "DIFF": 0}
-    matched = []
+    matched, results = [], []
     for k, (a, n, _) in enumerate(funcs):
         if n not in objs or n not in sym2addr:
             continue
@@ -214,18 +239,27 @@ def main():
         bad, unv = compare(ours, a, ret, ra, symat, sym2addr, rnames)
         st = "MATCH" if not bad and len(ours) == len(ret) else "DIFF"
         tot[st] += 1
-        print("%-5s %08X %4d/%4d  %s%s%s" % (st, ra, len(ours), len(ret), rnames[ra],
-                                           "" if st == "MATCH" else "  (%d words differ)" % len(bad),
-                                           "  [%d calls unverified]" % unv if unv else ""))
+        line = "%-5s %08X %4d/%4d  %s%s%s" % (st, ra, len(ours), len(ret), rnames[ra],
+                                            "" if st == "MATCH" else "  (%d words differ)" % len(bad),
+                                            "  [%d calls unverified]" % unv if unv else "")
+        results.append((st, len(bad), line))
         if st == "MATCH":
             matched.append(ra)
         elif "--diff" in sys.argv:
-            rasm = [l for l in subprocess.run([PPCDIS, RETAIL, "0x%08X" % ra], capture_output=True,
-                                              text=True).stdout.splitlines() if not l.startswith("#")]
-            bs = set(bad)
-            for i in range(max(len(ours), len(ret)) // 4):
-                w = "%08X" % struct.unpack_from(">I", ours, i * 4)[0] if i * 4 < len(ours) else "--------"
-                print("  %s %s  %s" % ("!" if i in bs else " ", w, rasm[i] if i < len(rasm) else ""))
+            print(line)
+            show_diff(ours, ret, ra, bad)
+    # Token budget: by default print only the summary, the closest misses and newly listed matches.
+    # --all prints every function; --fn narrows to a name (then everything for it is shown).
+    if "--all" in sys.argv or only:
+        for _, _, line in results:
+            if "--diff" not in sys.argv or line.startswith("MATCH"):
+                print(line)
+    else:
+        near = sorted((r for r in results if r[0] == "DIFF"), key=lambda r: r[1])[:NEAR]
+        if near and "--diff" not in sys.argv:
+            print("closest misses (--all for every function):")
+            for _, _, line in near:
+                print(line)
     print("total: %d match, %d diff" % (tot["MATCH"], tot["DIFF"]))
     if "--update" in sys.argv and matched:
         ms = set(matched)
