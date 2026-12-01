@@ -57,7 +57,7 @@ cExplosionEffect::cExplosionEffect()
       m_bDetonating(false),
       m_bForCrowd(false),
       m_nLevel(0),
-      m_eDetType(eDT_UV)
+      m_eDetType(eDT_Unknown2)
 {
     // m_mtxTransform: Mtx's default constructor writes the identity (retail stores 1.0/0.0 literals).
 }

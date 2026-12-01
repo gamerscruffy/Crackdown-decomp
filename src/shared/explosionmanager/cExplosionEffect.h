@@ -37,17 +37,14 @@ namespace ExplosionManager
 
 class cExplosionLevelInfo;
 
-// Burn's names. Retail's enum may differ; the constructor's default is 2.
+// PROVISIONAL names. Burn's PDB (CD2-era) has eDT_None/Explosion/UV/Acid/FreakDeath/Water/HERound, which are
+// CD2 content (UV, acid, freak deaths) and must not be used here. No CD1 build, log or data file names the
+// values, so they are named by value until a CD1 source turns up. What retail shows:
 enum eDetonationType
 {
-    eDT_None = 0,
-    eDT_Explosion = 1,
-    eDT_UV = 2,
-    eDT_Acid = 3,
-    eDT_FreakDeath = 4,
-    eDT_Water = 5,
-    eDT_HERound = 6,
-    eDT_Max = 7
+    eDT_Unknown0 = 0,
+    eDT_Unknown1 = 1, // the only value retail tests (m_eDetType == 1 in 823724C0)
+    eDT_Unknown2 = 2, // cExplosionEffect constructor default (82371C00)
 };
 
 // Burn size 0x2010. Retail destroys m_vpBodiesCollected, then m_vpBodiesDamaged (82375D48 each).

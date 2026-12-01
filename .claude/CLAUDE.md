@@ -18,6 +18,12 @@ Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the
   decomp: read-only, never edit it. Many functions there are matched and shared engine code (Fun_Runtime etc.)
   may carry over: use them as a starting point to speed things up, but our version must still reach `MATCH`
   in `tools/build.py` before it is marked `matched` (different game, build and compiler settings).
+- **CD1 names only.** Burn's PDB and the CD2 decomp are CD2-era: never copy their enum values, members,
+  constants or gameplay names into CD1 code unless a CD1 source confirms them (retail/prototype strings,
+  asserts, `Class::Method` strings, logs, source paths, CD1 data). CD2-only content (UV, acid, freaks'
+  deaths, etc.) is a red flag. Shared engine code (Fun_Runtime, std) may use their names when CD1's layout
+  and behaviour match. When no CD1 source exists, use value/behaviour-based names marked `PROVISIONAL` and
+  say in a comment which CD1 evidence (address, string) the name rests on.
 - `trail` for src lookups (ask/grep/note/check); one subagent at a time.
 -  Update readme progress at the end of every session.
 
