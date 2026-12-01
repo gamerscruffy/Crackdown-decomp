@@ -1,0 +1,20 @@
+// Havok reflection data for hkParametricCurve (generated tables; names follow Havok 4.x <Name>Class / _Members).
+// PROVISIONAL TU: one file per top-level class; the member/enum tables live in .rdata and are only
+// declared here (contents not decompiled yet).
+#include "../hkbase/class/hkClass.h"
+
+extern const hkClass hkReferencedObjectClass;
+extern const hkClass hkParametricCurveClass;
+// retail object 82D1BE58, dynamic initialiser 82B4C1A0
+const hkClass hkParametricCurveClass(
+    "hkParametricCurve",
+    &hkReferencedObjectClass, // parent
+    0x8, // sizeof(hkParametricCurve)
+    HK_NULL,
+    0, // interfaces
+    HK_NULL,
+    0, // enums
+    HK_NULL,
+    0, // members
+    HK_NULL // defaults
+    );

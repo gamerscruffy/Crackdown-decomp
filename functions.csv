@@ -26618,10 +26618,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82B485C8,52,3,0,todo,sub_82B485C8
 0x82B48600,52,3,0,todo,sub_82B48600
 0x82B48638,52,3,0,todo,sub_82B48638
-0x82B48670,96,3,0,todo,sub_82B48670
-0x82B486D0,96,3,0,todo,sub_82B486D0
-0x82B48730,96,3,0,todo,sub_82B48730
-0x82B487B0,100,3,0,todo,sub_82B487B0
+0x82B48670,96,3,0,matched,`dynamic initializer for 'hkClassClass''
+0x82B486D0,96,3,0,matched,`dynamic initializer for 'hkClassEnumItemClass''
+0x82B48730,96,3,0,matched,`dynamic initializer for 'hkClassEnumClass''
+0x82B487B0,100,3,0,matched,`dynamic initializer for 'hkClassMemberClass''
 0x82B48898,88,3,0,todo,sub_82B48898
 0x82B48A30,112,3,0,todo,sub_82B48A30
 0x82B48AA0,112,3,0,todo,sub_82B48AA0
@@ -26630,149 +26630,149 @@ address,size,prolog_insns,has_eh,status,name
 0x82B48EC8,112,3,0,todo,sub_82B48EC8
 0x82B48F78,112,3,0,todo,sub_82B48F78
 0x82B49028,120,3,0,todo,sub_82B49028
-0x82B490A0,100,3,0,todo,sub_82B490A0
-0x82B49108,100,3,0,todo,sub_82B49108
-0x82B49170,100,3,0,todo,sub_82B49170
-0x82B491D8,100,3,0,todo,sub_82B491D8
-0x82B49240,100,3,0,todo,sub_82B49240
-0x82B492A8,100,3,0,todo,sub_82B492A8
-0x82B49310,100,3,0,todo,sub_82B49310
-0x82B49378,100,3,0,todo,sub_82B49378
-0x82B493E0,96,3,0,todo,sub_82B493E0
-0x82B49440,100,3,0,todo,sub_82B49440
-0x82B494A8,104,3,0,todo,sub_82B494A8
-0x82B49510,92,3,0,todo,sub_82B49510
-0x82B49570,100,3,0,todo,sub_82B49570
-0x82B495D8,96,3,0,todo,sub_82B495D8
-0x82B49638,100,3,0,todo,sub_82B49638
-0x82B496C0,96,3,0,todo,sub_82B496C0
-0x82B49720,104,3,0,todo,sub_82B49720
-0x82B49788,100,3,0,todo,sub_82B49788
-0x82B497F0,96,3,0,todo,sub_82B497F0
-0x82B49850,100,3,0,todo,sub_82B49850
-0x82B498B8,104,3,0,todo,sub_82B498B8
-0x82B49920,92,3,0,todo,sub_82B49920
-0x82B49980,100,3,0,todo,sub_82B49980
-0x82B499E8,96,3,0,todo,sub_82B499E8
-0x82B49A48,100,3,0,todo,sub_82B49A48
-0x82B49AB0,92,3,0,todo,sub_82B49AB0
-0x82B49B10,96,3,0,todo,sub_82B49B10
-0x82B49B70,100,3,0,todo,sub_82B49B70
-0x82B49BD8,100,3,0,todo,sub_82B49BD8
-0x82B49C40,100,3,0,todo,sub_82B49C40
-0x82B49CA8,100,3,0,todo,sub_82B49CA8
-0x82B49D10,100,3,0,todo,sub_82B49D10
-0x82B49D78,100,3,0,todo,sub_82B49D78
-0x82B49DE0,96,3,0,todo,sub_82B49DE0
-0x82B49E40,100,3,0,todo,sub_82B49E40
-0x82B49EA8,96,3,0,todo,sub_82B49EA8
-0x82B49F08,96,3,0,todo,sub_82B49F08
-0x82B49F68,100,3,0,todo,sub_82B49F68
-0x82B49FD0,100,3,0,todo,sub_82B49FD0
-0x82B4A038,100,3,0,todo,sub_82B4A038
-0x82B4A0A0,92,3,0,todo,sub_82B4A0A0
-0x82B4A100,100,3,0,todo,sub_82B4A100
-0x82B4A168,100,3,0,todo,sub_82B4A168
-0x82B4A1D0,92,3,0,todo,sub_82B4A1D0
-0x82B4A230,92,3,0,todo,sub_82B4A230
-0x82B4A290,100,3,0,todo,sub_82B4A290
-0x82B4A2F8,88,3,0,todo,sub_82B4A2F8
+0x82B490A0,100,3,0,matched,`dynamic initializer for 'hkBoxShapeClass''
+0x82B49108,100,3,0,matched,`dynamic initializer for 'hkBvShapeClass''
+0x82B49170,100,3,0,matched,`dynamic initializer for 'hkCapsuleShapeClass''
+0x82B491D8,100,3,0,matched,`dynamic initializer for 'hkCollisionFilterListClass''
+0x82B49240,100,3,0,matched,`dynamic initializer for 'hkConvexListShapeClass''
+0x82B492A8,100,3,0,matched,`dynamic initializer for 'hkConvexPieceMeshShapeClass''
+0x82B49310,100,3,0,matched,`dynamic initializer for 'hkConvexTransformShapeClass''
+0x82B49378,100,3,0,matched,`dynamic initializer for 'hkConvexTranslateShapeClass''
+0x82B493E0,96,3,0,matched,`dynamic initializer for 'hkConvexVerticesShapeFourVectorsClass''
+0x82B49440,100,3,0,matched,`dynamic initializer for 'hkConvexVerticesShapeClass''
+0x82B494A8,104,3,0,matched,`dynamic initializer for 'hkCylinderShapeClass''
+0x82B49510,92,3,0,matched,`dynamic initializer for 'hkFastMeshShapeClass''
+0x82B49570,100,3,0,matched,`dynamic initializer for 'hkGroupFilterClass''
+0x82B495D8,96,3,0,matched,`dynamic initializer for 'hkListShapeChildInfoClass''
+0x82B49638,100,3,0,matched,`dynamic initializer for 'hkListShapeClass''
+0x82B496C0,96,3,0,matched,`dynamic initializer for 'hkMeshShapeSubpartClass''
+0x82B49720,104,3,0,matched,`dynamic initializer for 'hkMeshShapeClass''
+0x82B49788,100,3,0,matched,`dynamic initializer for 'hkMoppBvTreeShapeClass''
+0x82B497F0,96,3,0,matched,`dynamic initializer for 'hkMultiRayShapeRayClass''
+0x82B49850,100,3,0,matched,`dynamic initializer for 'hkMultiRayShapeClass''
+0x82B498B8,104,3,0,matched,`dynamic initializer for 'hkMultiSphereShapeClass''
+0x82B49920,92,3,0,matched,`dynamic initializer for 'hkNullCollisionFilterClass''
+0x82B49980,100,3,0,matched,`dynamic initializer for 'hkPlaneShapeClass''
+0x82B499E8,96,3,0,matched,`dynamic initializer for 'hkSimpleMeshShapeTriangleClass''
+0x82B49A48,100,3,0,matched,`dynamic initializer for 'hkSimpleMeshShapeClass''
+0x82B49AB0,92,3,0,matched,`dynamic initializer for 'hkSphereShapeClass''
+0x82B49B10,96,3,0,matched,`dynamic initializer for 'hkStorageMeshShapeSubpartStorageClass''
+0x82B49B70,100,3,0,matched,`dynamic initializer for 'hkStorageMeshShapeClass''
+0x82B49BD8,100,3,0,matched,`dynamic initializer for 'hkStorageSampledHeightFieldShapeClass''
+0x82B49C40,100,3,0,matched,`dynamic initializer for 'hkTransformShapeClass''
+0x82B49CA8,100,3,0,matched,`dynamic initializer for 'hkTriSampledHeightFieldBvTreeShapeClass''
+0x82B49D10,100,3,0,matched,`dynamic initializer for 'hkTriSampledHeightFieldCollectionClass''
+0x82B49D78,100,3,0,matched,`dynamic initializer for 'hkTriangleShapeClass''
+0x82B49DE0,96,3,0,matched,`dynamic initializer for 'hkCdBodyClass''
+0x82B49E40,100,3,0,matched,`dynamic initializer for 'hkCollidableClass''
+0x82B49EA8,96,3,0,matched,`dynamic initializer for 'hkMeshMaterialClass''
+0x82B49F08,96,3,0,matched,`dynamic initializer for 'hkShapeRayCastInputClass''
+0x82B49F68,100,3,0,matched,`dynamic initializer for 'hkTypedBroadPhaseHandleClass''
+0x82B49FD0,100,3,0,matched,`dynamic initializer for 'hkConvexShapeClass''
+0x82B4A038,100,3,0,matched,`dynamic initializer for 'hkShapeClass''
+0x82B4A0A0,92,3,0,matched,`dynamic initializer for 'hkCollisionFilterClass''
+0x82B4A100,100,3,0,matched,`dynamic initializer for 'hkShapeCollectionClass''
+0x82B4A168,100,3,0,matched,`dynamic initializer for 'hkBvTreeShapeClass''
+0x82B4A1D0,92,3,0,matched,`dynamic initializer for 'hkSphereRepShapeClass''
+0x82B4A230,92,3,0,matched,`dynamic initializer for 'hkHeightFieldShapeClass''
+0x82B4A290,100,3,0,matched,`dynamic initializer for 'hkSampledHeightFieldShapeClass''
+0x82B4A2F8,88,3,0,matched,`dynamic initializer for 'hkRayShapeCollectionFilterClass''
 0x82B4A3E0,124,3,0,todo,sub_82B4A3E0
 0x82B4A520,112,3,0,todo,sub_82B4A520
-0x82B4ABE0,100,3,0,todo,sub_82B4ABE0
-0x82B4AC48,100,3,0,todo,sub_82B4AC48
-0x82B4ACB0,100,3,0,todo,sub_82B4ACB0
-0x82B4AD18,100,3,0,todo,sub_82B4AD18
-0x82B4AD80,100,3,0,todo,sub_82B4AD80
-0x82B4AE00,104,3,0,todo,sub_82B4AE00
-0x82B4AE68,100,3,0,todo,sub_82B4AE68
-0x82B4AED0,92,3,0,todo,sub_82B4AED0
-0x82B4AF30,92,3,0,todo,sub_82B4AF30
-0x82B4AF90,100,3,0,todo,sub_82B4AF90
-0x82B4AFF8,96,3,0,todo,sub_82B4AFF8
-0x82B4B058,96,3,0,todo,sub_82B4B058
-0x82B4B0B8,100,3,0,todo,sub_82B4B0B8
-0x82B4B120,100,3,0,todo,sub_82B4B120
-0x82B4B188,96,3,0,todo,sub_82B4B188
-0x82B4B1E8,96,3,0,todo,sub_82B4B1E8
-0x82B4B248,100,3,0,todo,sub_82B4B248
-0x82B4B2B0,100,3,0,todo,sub_82B4B2B0
-0x82B4B318,100,3,0,todo,sub_82B4B318
-0x82B4B380,100,3,0,todo,sub_82B4B380
-0x82B4B400,104,3,0,todo,sub_82B4B400
-0x82B4B468,100,3,0,todo,sub_82B4B468
-0x82B4B4D0,100,3,0,todo,sub_82B4B4D0
-0x82B4B538,100,3,0,todo,sub_82B4B538
-0x82B4B5A0,96,3,0,todo,sub_82B4B5A0
-0x82B4B600,96,3,0,todo,sub_82B4B600
-0x82B4B660,100,3,0,todo,sub_82B4B660
-0x82B4B6C8,92,3,0,todo,sub_82B4B6C8
-0x82B4B728,100,3,0,todo,sub_82B4B728
-0x82B4B790,96,3,0,todo,sub_82B4B790
-0x82B4B7F0,100,3,0,todo,sub_82B4B7F0
-0x82B4B858,92,3,0,todo,sub_82B4B858
-0x82B4B8B8,100,3,0,todo,sub_82B4B8B8
-0x82B4B920,92,3,0,todo,sub_82B4B920
-0x82B4B980,92,3,0,todo,sub_82B4B980
-0x82B4B9E0,100,3,0,todo,sub_82B4B9E0
-0x82B4BA48,100,3,0,todo,sub_82B4BA48
-0x82B4BAB0,96,3,0,todo,sub_82B4BAB0
-0x82B4BB10,96,3,0,todo,sub_82B4BB10
-0x82B4BB70,100,3,0,todo,sub_82B4BB70
-0x82B4BC08,104,3,0,todo,sub_82B4BC08
-0x82B4BC70,100,3,0,todo,sub_82B4BC70
-0x82B4BCD8,96,3,0,todo,sub_82B4BCD8
-0x82B4BD38,96,3,0,todo,sub_82B4BD38
-0x82B4BDB0,100,3,0,todo,sub_82B4BDB0
-0x82B4BE18,96,3,0,todo,sub_82B4BE18
-0x82B4BE78,96,3,0,todo,sub_82B4BE78
-0x82B4BED8,100,3,0,todo,sub_82B4BED8
-0x82B4BF40,100,3,0,todo,sub_82B4BF40
-0x82B4BFA8,100,3,0,todo,sub_82B4BFA8
-0x82B4C010,92,3,0,todo,sub_82B4C010
-0x82B4C070,104,3,0,todo,sub_82B4C070
-0x82B4C0D8,104,3,0,todo,sub_82B4C0D8
-0x82B4C140,96,3,0,todo,sub_82B4C140
-0x82B4C1A0,92,3,0,todo,sub_82B4C1A0
-0x82B4C200,100,3,0,todo,sub_82B4C200
-0x82B4C268,92,3,0,todo,sub_82B4C268
-0x82B4C2C8,100,3,0,todo,sub_82B4C2C8
-0x82B4C388,96,3,0,todo,sub_82B4C388
-0x82B4C3E8,96,3,0,todo,sub_82B4C3E8
-0x82B4C448,96,3,0,todo,sub_82B4C448
+0x82B4ABE0,100,3,0,matched,`dynamic initializer for 'hkAabbPhantomClass''
+0x82B4AC48,100,3,0,matched,`dynamic initializer for 'hkBallAndSocketConstraintDataClass''
+0x82B4ACB0,100,3,0,matched,`dynamic initializer for 'hkBoxMotionClass''
+0x82B4AD18,100,3,0,matched,`dynamic initializer for 'hkBreakableConstraintDataClass''
+0x82B4AD80,100,3,0,matched,`dynamic initializer for 'hkCachingShapePhantomClass''
+0x82B4AE00,104,3,0,matched,`dynamic initializer for 'hkConstraintInstanceClass''
+0x82B4AE68,100,3,0,matched,`dynamic initializer for 'hkEntityClass''
+0x82B4AED0,92,3,0,matched,`dynamic initializer for 'hkFakeRigidBodyDeactivatorClass''
+0x82B4AF30,92,3,0,matched,`dynamic initializer for 'hkFixedRigidMotionClass''
+0x82B4AF90,100,3,0,matched,`dynamic initializer for 'hkGenericConstraintDataClass''
+0x82B4AFF8,96,3,0,matched,`dynamic initializer for 'hkHingeConstraintDataConstraintBasisAClass''
+0x82B4B058,96,3,0,matched,`dynamic initializer for 'hkHingeConstraintDataConstraintBasisBClass''
+0x82B4B0B8,100,3,0,matched,`dynamic initializer for 'hkHingeConstraintDataClass''
+0x82B4B120,100,3,0,matched,`dynamic initializer for 'hkKeyframedRigidMotionClass''
+0x82B4B188,96,3,0,matched,`dynamic initializer for 'hkLimitedHingeConstraintDataConstraintBasisAClass''
+0x82B4B1E8,96,3,0,matched,`dynamic initializer for 'hkLimitedHingeConstraintDataConstraintBasisBClass''
+0x82B4B248,100,3,0,matched,`dynamic initializer for 'hkLimitedHingeConstraintDataClass''
+0x82B4B2B0,100,3,0,matched,`dynamic initializer for 'hkLinearParametricCurveClass''
+0x82B4B318,100,3,0,matched,`dynamic initializer for 'hkMalleableConstraintDataClass''
+0x82B4B380,100,3,0,matched,`dynamic initializer for 'hkPhysicsSystemClass''
+0x82B4B400,104,3,0,matched,`dynamic initializer for 'hkPointToPathConstraintDataClass''
+0x82B4B468,100,3,0,matched,`dynamic initializer for 'hkPointToPlaneConstraintDataClass''
+0x82B4B4D0,100,3,0,matched,`dynamic initializer for 'hkPositionConstraintMotorClass''
+0x82B4B538,100,3,0,matched,`dynamic initializer for 'hkPoweredHingeConstraintDataClass''
+0x82B4B5A0,96,3,0,matched,`dynamic initializer for 'hkPrismaticConstraintDataConstraintBasisAClass''
+0x82B4B600,96,3,0,matched,`dynamic initializer for 'hkPrismaticConstraintDataConstraintBasisBClass''
+0x82B4B660,100,3,0,matched,`dynamic initializer for 'hkPrismaticConstraintDataClass''
+0x82B4B6C8,92,3,0,matched,`dynamic initializer for 'hkRigidBodyClass''
+0x82B4B728,100,3,0,matched,`dynamic initializer for 'hkSimpleShapePhantomClass''
+0x82B4B790,96,3,0,matched,`dynamic initializer for 'hkSpatialRigidBodyDeactivatorSampleClass''
+0x82B4B7F0,100,3,0,matched,`dynamic initializer for 'hkSpatialRigidBodyDeactivatorClass''
+0x82B4B858,92,3,0,matched,`dynamic initializer for 'hkSphereMotionClass''
+0x82B4B8B8,100,3,0,matched,`dynamic initializer for 'hkSpringDamperConstraintMotorClass''
+0x82B4B920,92,3,0,matched,`dynamic initializer for 'hkStabilizedBoxMotionClass''
+0x82B4B980,92,3,0,matched,`dynamic initializer for 'hkStabilizedSphereMotionClass''
+0x82B4B9E0,100,3,0,matched,`dynamic initializer for 'hkStiffSpringConstraintDataClass''
+0x82B4BA48,100,3,0,matched,`dynamic initializer for 'hkVelocityConstraintMotorClass''
+0x82B4BAB0,96,3,0,matched,`dynamic initializer for 'hkWheelConstraintDataConstraintBasisAClass''
+0x82B4BB10,96,3,0,matched,`dynamic initializer for 'hkWheelConstraintDataConstraintBasisBClass''
+0x82B4BB70,100,3,0,matched,`dynamic initializer for 'hkWheelConstraintDataClass''
+0x82B4BC08,104,3,0,matched,`dynamic initializer for 'hkWorldCinfoClass''
+0x82B4BC70,100,3,0,matched,`dynamic initializer for 'hkConstraintDataClass''
+0x82B4BCD8,96,3,0,matched,`dynamic initializer for 'hkConstraintInfoClass''
+0x82B4BD38,96,3,0,matched,`dynamic initializer for 'hkGenericConstraintDataSchemeClass''
+0x82B4BDB0,100,3,0,matched,`dynamic initializer for 'hkMaterialClass''
+0x82B4BE18,96,3,0,matched,`dynamic initializer for 'hkPropertyValueClass''
+0x82B4BE78,96,3,0,matched,`dynamic initializer for 'hkPropertyClass''
+0x82B4BED8,100,3,0,matched,`dynamic initializer for 'hkPhantomClass''
+0x82B4BF40,100,3,0,matched,`dynamic initializer for 'hkRigidMotionClass''
+0x82B4BFA8,100,3,0,matched,`dynamic initializer for 'hkShapePhantomClass''
+0x82B4C010,92,3,0,matched,`dynamic initializer for 'hkEntityDeactivatorClass''
+0x82B4C070,104,3,0,matched,`dynamic initializer for 'hkMotionClass''
+0x82B4C0D8,104,3,0,matched,`dynamic initializer for 'hkWorldObjectClass''
+0x82B4C140,96,3,0,matched,`dynamic initializer for 'hkRigidBodyDeactivatorClass''
+0x82B4C1A0,92,3,0,matched,`dynamic initializer for 'hkParametricCurveClass''
+0x82B4C200,100,3,0,matched,`dynamic initializer for 'hkActionClass''
+0x82B4C268,92,3,0,matched,`dynamic initializer for 'hkConstraintMotorClass''
+0x82B4C2C8,100,3,0,matched,`dynamic initializer for 'hkWorldMemoryWatchDogClass''
+0x82B4C388,96,3,0,matched,`dynamic initializer for 'hkAabbClass''
+0x82B4C3E8,96,3,0,matched,`dynamic initializer for 'hkMotionStateClass''
+0x82B4C448,96,3,0,matched,`dynamic initializer for 'hkSweptTransformClass''
 0x82B4C4A8,112,3,0,todo,sub_82B4C4A8
 0x82B4C558,124,3,0,todo,sub_82B4C558
-0x82B4C5D8,96,3,0,todo,sub_82B4C5D8
-0x82B4C638,100,3,0,todo,sub_82B4C638
-0x82B4C6A0,100,3,0,todo,sub_82B4C6A0
-0x82B4C708,96,3,0,todo,sub_82B4C708
-0x82B4C768,96,3,0,todo,sub_82B4C768
-0x82B4C7C8,100,3,0,todo,sub_82B4C7C8
-0x82B4C830,96,3,0,todo,sub_82B4C830
-0x82B4C890,100,3,0,todo,sub_82B4C890
-0x82B4C8F8,100,3,0,todo,sub_82B4C8F8
+0x82B4C5D8,96,3,0,matched,`dynamic initializer for 'hkMoppCodeCodeInfoClass''
+0x82B4C638,100,3,0,matched,`dynamic initializer for 'hkMoppCodeClass''
+0x82B4C6A0,100,3,0,matched,`dynamic initializer for 'hkPoweredRagdollConstraintDataClass''
+0x82B4C708,96,3,0,matched,`dynamic initializer for 'hkRagdollConstraintDataConstraintBasisAClass''
+0x82B4C768,96,3,0,matched,`dynamic initializer for 'hkRagdollConstraintDataConstraintBasisBClass''
+0x82B4C7C8,100,3,0,matched,`dynamic initializer for 'hkRagdollConstraintDataClass''
+0x82B4C830,96,3,0,matched,`dynamic initializer for 'hkBroadPhaseHandleClass''
+0x82B4C890,100,3,0,matched,`dynamic initializer for 'hkLinkedCollidableClass''
+0x82B4C8F8,100,3,0,matched,`dynamic initializer for 'hkConvexPieceStreamDataClass''
 0x82B4C9A0,160,3,0,todo,sub_82B4C9A0
 0x82B4CAF0,112,3,0,todo,sub_82B4CAF0
 0x82B4CBA0,112,3,0,todo,sub_82B4CBA0
 0x82B4CC10,112,3,0,todo,sub_82B4CC10
 0x82B4CD00,112,3,0,todo,sub_82B4CD00
-0x82B4CE30,100,3,0,todo,sub_82B4CE30
-0x82B4CE98,100,3,0,todo,sub_82B4CE98
-0x82B4CF00,100,3,0,todo,sub_82B4CF00
-0x82B4CF68,96,3,0,todo,sub_82B4CF68
-0x82B4CFC8,100,3,0,todo,sub_82B4CFC8
-0x82B4D030,100,3,0,todo,sub_82B4D030
-0x82B4D098,100,3,0,todo,sub_82B4D098
-0x82B4D100,96,3,0,todo,sub_82B4D100
-0x82B4D160,96,3,0,todo,sub_82B4D160
-0x82B4D1C0,100,3,0,todo,sub_82B4D1C0
-0x82B4D228,100,3,0,todo,sub_82B4D228
-0x82B4D290,100,3,0,todo,sub_82B4D290
-0x82B4D2F8,100,3,0,todo,sub_82B4D2F8
-0x82B4D360,96,3,0,todo,sub_82B4D360
-0x82B4D3C0,100,3,0,todo,sub_82B4D3C0
-0x82B4D428,100,3,0,todo,sub_82B4D428
-0x82B4D490,96,3,0,todo,sub_82B4D490
+0x82B4CE30,100,3,0,matched,`dynamic initializer for 'hkAngularDashpotActionClass''
+0x82B4CE98,100,3,0,matched,`dynamic initializer for 'hkConstrainedSystemFilterClass''
+0x82B4CF00,100,3,0,matched,`dynamic initializer for 'hkDashpotActionClass''
+0x82B4CF68,96,3,0,matched,`dynamic initializer for 'hkDisableEntityCollisionFilterClass''
+0x82B4CFC8,100,3,0,matched,`dynamic initializer for 'hkGroupCollisionFilterClass''
+0x82B4D030,100,3,0,matched,`dynamic initializer for 'hkMotorActionClass''
+0x82B4D098,100,3,0,matched,`dynamic initializer for 'hkMouseSpringActionClass''
+0x82B4D100,96,3,0,matched,`dynamic initializer for 'hkPairwiseCollisionFilterCollisionPairClass''
+0x82B4D160,96,3,0,matched,`dynamic initializer for 'hkPairwiseCollisionFilterClass''
+0x82B4D1C0,100,3,0,matched,`dynamic initializer for 'hkPhysicsDataClass''
+0x82B4D228,100,3,0,matched,`dynamic initializer for 'hkReorientActionClass''
+0x82B4D290,100,3,0,matched,`dynamic initializer for 'hkSerializedDisplayMarkerClass''
+0x82B4D2F8,100,3,0,matched,`dynamic initializer for 'hkSerializedDisplayMarkerListClass''
+0x82B4D360,96,3,0,matched,`dynamic initializer for 'hkSerializedDisplayRbTransformsDisplayTransformPairClass''
+0x82B4D3C0,100,3,0,matched,`dynamic initializer for 'hkSerializedDisplayRbTransformsClass''
+0x82B4D428,100,3,0,matched,`dynamic initializer for 'hkSpringActionClass''
+0x82B4D490,96,3,0,matched,`dynamic initializer for 'hkCharacterProxyCinfoClass''
 0x82B4D4F0,56,3,0,todo,sub_82B4D4F0
 0x82B4D528,56,3,0,todo,sub_82B4D528
 0x82B4D560,56,3,0,todo,sub_82B4D560
@@ -26780,59 +26780,59 @@ address,size,prolog_insns,has_eh,status,name
 0x82B4D5D0,56,3,0,todo,sub_82B4D5D0
 0x82B4D608,56,3,0,todo,sub_82B4D608
 0x82B4D640,56,3,0,todo,sub_82B4D640
-0x82B4DA98,96,3,0,todo,sub_82B4DA98
-0x82B4DAF8,100,3,0,todo,sub_82B4DAF8
-0x82B4DB60,96,3,0,todo,sub_82B4DB60
-0x82B4DBC0,100,3,0,todo,sub_82B4DBC0
-0x82B4DC28,100,3,0,todo,sub_82B4DC28
-0x82B4DC90,96,3,0,todo,sub_82B4DC90
-0x82B4DCF0,100,3,0,todo,sub_82B4DCF0
-0x82B4DD58,100,3,0,todo,sub_82B4DD58
-0x82B4DDC0,100,3,0,todo,sub_82B4DDC0
-0x82B4DE28,100,3,0,todo,sub_82B4DE28
-0x82B4DE90,96,3,0,todo,sub_82B4DE90
-0x82B4DEF0,100,3,0,todo,sub_82B4DEF0
-0x82B4DF58,100,3,0,todo,sub_82B4DF58
-0x82B4DFC0,100,3,0,todo,sub_82B4DFC0
-0x82B4E028,96,3,0,todo,sub_82B4E028
-0x82B4E088,100,3,0,todo,sub_82B4E088
-0x82B4E0F0,100,3,0,todo,sub_82B4E0F0
-0x82B4E158,100,3,0,todo,sub_82B4E158
-0x82B4E1C0,96,3,0,todo,sub_82B4E1C0
-0x82B4E220,100,3,0,todo,sub_82B4E220
-0x82B4E288,100,3,0,todo,sub_82B4E288
-0x82B4E2F0,92,3,0,todo,sub_82B4E2F0
-0x82B4E350,92,3,0,todo,sub_82B4E350
-0x82B4E3B0,92,3,0,todo,sub_82B4E3B0
-0x82B4E410,92,3,0,todo,sub_82B4E410
-0x82B4E470,92,3,0,todo,sub_82B4E470
-0x82B4E4D0,92,3,0,todo,sub_82B4E4D0
-0x82B4E530,96,3,0,todo,sub_82B4E530
-0x82B4E590,100,3,0,todo,sub_82B4E590
-0x82B4E5F8,92,3,0,todo,sub_82B4E5F8
-0x82B4E658,92,3,0,todo,sub_82B4E658
-0x82B4E6B8,96,3,0,todo,sub_82B4E6B8
-0x82B4E718,96,3,0,todo,sub_82B4E718
-0x82B4E778,96,3,0,todo,sub_82B4E778
-0x82B4E7F0,100,3,0,todo,sub_82B4E7F0
-0x82B4E870,100,3,0,todo,sub_82B4E870
-0x82B4E8D8,96,3,0,todo,sub_82B4E8D8
-0x82B4E938,100,3,0,todo,sub_82B4E938
-0x82B4E9A0,96,3,0,todo,sub_82B4E9A0
-0x82B4EA00,96,3,0,todo,sub_82B4EA00
-0x82B4EA60,96,3,0,todo,sub_82B4EA60
-0x82B4EAC0,96,3,0,todo,sub_82B4EAC0
-0x82B4EB20,96,3,0,todo,sub_82B4EB20
-0x82B4EB80,96,3,0,todo,sub_82B4EB80
-0x82B4EBE0,96,3,0,todo,sub_82B4EBE0
-0x82B4EC40,96,3,0,todo,sub_82B4EC40
-0x82B4ECA0,96,3,0,todo,sub_82B4ECA0
-0x82B4ED00,96,3,0,todo,sub_82B4ED00
-0x82B4ED60,96,3,0,todo,sub_82B4ED60
-0x82B4EDC0,96,3,0,todo,sub_82B4EDC0
-0x82B4EE20,96,3,0,todo,sub_82B4EE20
-0x82B4EE80,96,3,0,todo,sub_82B4EE80
-0x82B4EEE0,96,3,0,todo,sub_82B4EEE0
+0x82B4DA98,96,3,0,matched,`dynamic initializer for 'hkRejectRayChassisListenerClass''
+0x82B4DAF8,100,3,0,matched,`dynamic initializer for 'hkVehicleRaycastWheelCollideClass''
+0x82B4DB60,96,3,0,matched,`dynamic initializer for 'hkTyremarkPointClass''
+0x82B4DBC0,100,3,0,matched,`dynamic initializer for 'hkTyremarksWheelClass''
+0x82B4DC28,100,3,0,matched,`dynamic initializer for 'hkTyremarksInfoClass''
+0x82B4DC90,96,3,0,matched,`dynamic initializer for 'hkVehicleDataWheelComponentParamsClass''
+0x82B4DCF0,100,3,0,matched,`dynamic initializer for 'hkVehicleDataClass''
+0x82B4DD58,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultAerodynamicsClass''
+0x82B4DDC0,100,3,0,matched,`dynamic initializer for 'hkVehicleDriverInputAnalogStatusClass''
+0x82B4DE28,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultAnalogDriverInputClass''
+0x82B4DE90,96,3,0,matched,`dynamic initializer for 'hkVehicleDefaultBrakeWheelBrakingPropertiesClass''
+0x82B4DEF0,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultBrakeClass''
+0x82B4DF58,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultEngineClass''
+0x82B4DFC0,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultSteeringClass''
+0x82B4E028,96,3,0,matched,`dynamic initializer for 'hkVehicleDefaultSuspensionWheelSpringSuspensionParametersClass''
+0x82B4E088,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultSuspensionClass''
+0x82B4E0F0,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultTransmissionClass''
+0x82B4E158,100,3,0,matched,`dynamic initializer for 'hkVehicleDefaultVelocityDamperClass''
+0x82B4E1C0,96,3,0,matched,`dynamic initializer for 'hkVehicleInstanceWheelInfoClass''
+0x82B4E220,100,3,0,matched,`dynamic initializer for 'hkVehicleInstanceClass''
+0x82B4E288,100,3,0,matched,`dynamic initializer for 'hkVehicleWheelCollideClass''
+0x82B4E2F0,92,3,0,matched,`dynamic initializer for 'hkVehicleAerodynamicsClass''
+0x82B4E350,92,3,0,matched,`dynamic initializer for 'hkVehicleDriverInputStatusClass''
+0x82B4E3B0,92,3,0,matched,`dynamic initializer for 'hkVehicleDriverInputClass''
+0x82B4E410,92,3,0,matched,`dynamic initializer for 'hkVehicleBrakeClass''
+0x82B4E470,92,3,0,matched,`dynamic initializer for 'hkVehicleEngineClass''
+0x82B4E4D0,92,3,0,matched,`dynamic initializer for 'hkVehicleSteeringClass''
+0x82B4E530,96,3,0,matched,`dynamic initializer for 'hkVehicleSuspensionSuspensionWheelParametersClass''
+0x82B4E590,100,3,0,matched,`dynamic initializer for 'hkVehicleSuspensionClass''
+0x82B4E5F8,92,3,0,matched,`dynamic initializer for 'hkVehicleTransmissionClass''
+0x82B4E658,92,3,0,matched,`dynamic initializer for 'hkVehicleVelocityDamperClass''
+0x82B4E6B8,96,3,0,matched,`dynamic initializer for 'hkRootLevelContainerNamedVariantClass''
+0x82B4E718,96,3,0,matched,`dynamic initializer for 'hkRootLevelContainerClass''
+0x82B4E778,96,3,0,matched,`dynamic initializer for 'hkxCameraClass''
+0x82B4E7F0,100,3,0,matched,`dynamic initializer for 'hkxIndexBufferClass''
+0x82B4E870,100,3,0,matched,`dynamic initializer for 'hkxLightClass''
+0x82B4E8D8,96,3,0,matched,`dynamic initializer for 'hkxMaterialTextureStageClass''
+0x82B4E938,100,3,0,matched,`dynamic initializer for 'hkxMaterialClass''
+0x82B4E9A0,96,3,0,matched,`dynamic initializer for 'hkxMeshClass''
+0x82B4EA00,96,3,0,matched,`dynamic initializer for 'hkxMeshSectionClass''
+0x82B4EA60,96,3,0,matched,`dynamic initializer for 'hkxNodeAnnotationDataClass''
+0x82B4EAC0,96,3,0,matched,`dynamic initializer for 'hkxNodeClass''
+0x82B4EB20,96,3,0,matched,`dynamic initializer for 'hkxSceneClass''
+0x82B4EB80,96,3,0,matched,`dynamic initializer for 'hkxSkinBindingClass''
+0x82B4EBE0,96,3,0,matched,`dynamic initializer for 'hkxTextureFileClass''
+0x82B4EC40,96,3,0,matched,`dynamic initializer for 'hkxTextureInplaceClass''
+0x82B4ECA0,96,3,0,matched,`dynamic initializer for 'hkxVertexBufferClass''
+0x82B4ED00,96,3,0,matched,`dynamic initializer for 'hkxVertexFormatClass''
+0x82B4ED60,96,3,0,matched,`dynamic initializer for 'hkxVertexP4N4C1T2Class''
+0x82B4EDC0,96,3,0,matched,`dynamic initializer for 'hkxVertexP4N4T4B4C1T2Class''
+0x82B4EE20,96,3,0,matched,`dynamic initializer for 'hkxVertexP4N4T4B4W4I4C1Q2Class''
+0x82B4EE80,96,3,0,matched,`dynamic initializer for 'hkxVertexP4N4T4B4W4I4Q4Class''
+0x82B4EEE0,96,3,0,matched,`dynamic initializer for 'hkxVertexP4N4W4I4C1Q2Class''
 0x82B4EFC0,52,3,0,todo,sub_82B4EFC0
 0x82B4EFF8,52,3,0,todo,sub_82B4EFF8
 0x82B4F030,52,3,0,todo,sub_82B4F030
@@ -26976,24 +26976,24 @@ address,size,prolog_insns,has_eh,status,name
 0x82B516E8,60,3,0,todo,sub_82B516E8
 0x82B51738,52,3,0,todo,sub_82B51738
 0x82B51770,52,3,0,todo,sub_82B51770
-0x82B517C8,100,3,0,todo,sub_82B517C8
-0x82B51830,96,3,0,todo,sub_82B51830
-0x82B51890,96,3,0,todo,sub_82B51890
-0x82B51908,100,3,0,todo,sub_82B51908
-0x82B51970,88,3,0,todo,sub_82B51970
-0x82B519C8,100,3,0,todo,sub_82B519C8
-0x82B51A30,100,3,0,todo,sub_82B51A30
-0x82B51A98,96,3,0,todo,sub_82B51A98
-0x82B51AF8,96,3,0,todo,sub_82B51AF8
-0x82B51B58,96,3,0,todo,sub_82B51B58
-0x82B51BB8,96,3,0,todo,sub_82B51BB8
-0x82B51C18,96,3,0,todo,sub_82B51C18
-0x82B51C78,96,3,0,todo,sub_82B51C78
-0x82B51CD8,96,3,0,todo,sub_82B51CD8
-0x82B51D38,96,3,0,todo,sub_82B51D38
-0x82B51D98,100,3,0,todo,sub_82B51D98
-0x82B51E18,100,3,0,todo,sub_82B51E18
-0x82B51E80,96,3,0,todo,sub_82B51E80
+0x82B517C8,100,3,0,matched,`dynamic initializer for 'hkReferencedObjectClass''
+0x82B51830,96,3,0,matched,`dynamic initializer for 'hkMonitorStreamStringMapStringMapClass''
+0x82B51890,96,3,0,matched,`dynamic initializer for 'hkMonitorStreamStringMapClass''
+0x82B51908,100,3,0,matched,`dynamic initializer for 'hkMonitorStreamFrameInfoClass''
+0x82B51970,88,3,0,matched,`dynamic initializer for 'hkBaseObjectClass''
+0x82B519C8,100,3,0,matched,`dynamic initializer for 'hkBinaryActionClass''
+0x82B51A30,100,3,0,matched,`dynamic initializer for 'hkUnaryActionClass''
+0x82B51A98,96,3,0,matched,`dynamic initializer for 'hkVehicleStepInfoClass''
+0x82B51AF8,96,3,0,matched,`dynamic initializer for 'hkVehicleFrictionDescriptionCinfoClass''
+0x82B51B58,96,3,0,matched,`dynamic initializer for 'hkVehicleFrictionDescriptionAxisDescriptionClass''
+0x82B51BB8,96,3,0,matched,`dynamic initializer for 'hkVehicleFrictionDescriptionClass''
+0x82B51C18,96,3,0,matched,`dynamic initializer for 'hkVehicleFrictionStatusAxisStatusClass''
+0x82B51C78,96,3,0,matched,`dynamic initializer for 'hkVehicleFrictionStatusClass''
+0x82B51CD8,96,3,0,matched,`dynamic initializer for 'hkVehicleFrictionSolverAxleParamsClass''
+0x82B51D38,96,3,0,matched,`dynamic initializer for 'hkVehicleFrictionSolverParamsClass''
+0x82B51D98,100,3,0,matched,`dynamic initializer for 'hkRigidAccumulatorClass''
+0x82B51E18,100,3,0,matched,`dynamic initializer for 'hkVelocityAccumulatorClass''
+0x82B51E80,96,3,0,matched,`dynamic initializer for 'hkContactPointClass''
 0x82B51F18,52,3,0,todo,sub_82B51F18
 0x82B51F50,52,3,0,todo,sub_82B51F50
 0x82B51F88,64,3,0,todo,sub_82B51F88
