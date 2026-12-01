@@ -50,24 +50,20 @@ void cParser::NextToken()
 // retail 8237CE80. _wtoi is retail 82AB61E0.
 bool cParser::IsInt32(int* pValue)
 {
-    if (m_eToken == cLexer::_INT)
-    {
-        *pValue = _wtoi(m_szLexeme);
-        return true;
-    }
-    return false;
+    if (m_eToken != cLexer::_INT)
+        return false;
+    *pValue = _wtoi(m_szLexeme);
+    return true;
 }
 
 // retail 8237CEE0. wcstod is retail 82ABB100.
 bool cParser::IsFloat(float* pValue)
 {
-    if (m_eToken == cLexer::_FLOAT)
-    {
-        wchar_t* pEnd;
-        *pValue = (float)wcstod(m_szLexeme, &pEnd);
-        return true;
-    }
-    return false;
+    if (m_eToken != cLexer::_FLOAT)
+        return false;
+    wchar_t* pEnd;
+    *pValue = (float)wcstod(m_szLexeme, &pEnd);
+    return true;
 }
 
 // retail 8237CF48
@@ -87,57 +83,47 @@ bool cParser::IsFlint(float* pValue)
 // ORIGINAL BUG: nSize <= 0 wraps nSize - 1 to a huge value and the copy is unbounded.
 bool cParser::IsIdent(wchar_t* pBuffer, int nSize)
 {
-    if (m_eToken == cLexer::_IDENT)
-    {
-        unsigned int nLength = wcslen(m_szLexeme);
-        if (nLength <= (unsigned int)(nSize - 1))
-        {
-            wcsncpy(pBuffer, m_szLexeme, nLength);
-            pBuffer[nLength] = 0;
-            return true;
-        }
-    }
-    return false;
+    if (m_eToken != cLexer::_IDENT)
+        return false;
+    unsigned int nLength = wcslen(m_szLexeme);
+    if (nLength > (unsigned int)(nSize - 1))
+        return false;
+    wcsncpy(pBuffer, m_szLexeme, nLength);
+    pBuffer[nLength] = 0;
+    return true;
 }
 
 // retail 8237D028. The lexeme includes both quotes.
 // ORIGINAL BUG: nSize <= 0 wraps nSize - 1 to a huge value and the copy is unbounded.
 bool cParser::IsString(wchar_t* pBuffer, int nSize)
 {
-    if (m_eToken == cLexer::_STRING)
-    {
-        unsigned int nLength = wcslen(m_szLexeme) - 2;
-        if (nLength <= (unsigned int)(nSize - 1))
-        {
-            wcsncpy(pBuffer, m_szLexeme + 1, nLength);
-            pBuffer[nLength] = 0;
-            return true;
-        }
-    }
-    return false;
+    if (m_eToken != cLexer::_STRING)
+        return false;
+    unsigned int nLength = wcslen(m_szLexeme) - 2;
+    if (nLength > (unsigned int)(nSize - 1))
+        return false;
+    wcsncpy(pBuffer, m_szLexeme + 1, nLength);
+    pBuffer[nLength] = 0;
+    return true;
 }
 
 // retail 8237D0A0. Its only caller (8239F178) passes _xPUNCT, which LTCG folded into the compare, so the
 // body ignores r4. wcscmp is retail 82ABAED0.
 bool cParser::Have(cLexer::etToken eToken, const wchar_t* pText)
 {
-    if (m_eToken == eToken && wcscmp(pText, m_szLexeme) == 0)
-    {
-        NextToken();
-        return true;
-    }
-    return false;
+    if (!Is(eToken, pText))
+        return false;
+    NextToken();
+    return true;
 }
 
 // retail 8237D128
 bool cParser::Have(const wchar_t* pText)
 {
-    if (wcscmp(pText, m_szLexeme) == 0)
-    {
-        NextToken();
-        return true;
-    }
-    return false;
+    if (!Is(pText))
+        return false;
+    NextToken();
+    return true;
 }
 
 // retail 8237D198
@@ -188,19 +174,35 @@ bool cParser::HaveString(wchar_t* pBuffer, int nSize)
 // retail 8237D378 (name provisional)
 bool cParser::MustBeIdent(wchar_t* pBuffer, int nSize)
 {
-    bool bResult = IsIdent(pBuffer, nSize);
-    if (bResult)
+    // HaveX's body inlined into a flag, then Burn's error report (compiled out in Final) on failure.
+    bool bOk;
+    if (!IsIdent(pBuffer, nSize))
+        bOk = false;
+    else
+    {
         NextToken();
-    return bResult;
+        bOk = true;
+    }
+    if (!bOk)
+        return false;
+    return true;
 }
 
 // retail 8237D3D0 (name provisional)
 bool cParser::MustBeString(wchar_t* pBuffer, int nSize)
 {
-    bool bResult = IsString(pBuffer, nSize);
-    if (bResult)
+    // HaveX's body inlined into a flag, then Burn's error report (compiled out in Final) on failure.
+    bool bOk;
+    if (!IsString(pBuffer, nSize))
+        bOk = false;
+    else
+    {
         NextToken();
-    return bResult;
+        bOk = true;
+    }
+    if (!bOk)
+        return false;
+    return true;
 }
 
 } // namespace Fun_Runtime

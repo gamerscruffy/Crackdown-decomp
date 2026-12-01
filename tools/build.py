@@ -33,17 +33,37 @@ def headers_mtime():
     return max(os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "src", "**", "*.h"), recursive=True))
 
 
+TUFLAGS = os.path.join(ROOT, "tools", "tuflags.txt")
+
+
+def tuflags():
+    """Extra cl flags per source file (tools/tuflags.txt: `<path under src/> <flags...>`, # comments).
+    Retail's LTCG ran over the whole game, so its whole-program inlining budget left calls out of line that
+    LTCG over our small partial program inlines; /Ob1 on a file models that (see the trail learning)."""
+    m = {}
+    if os.path.exists(TUFLAGS):
+        for line in open(TUFLAGS, encoding="utf-8"):
+            line = line.split("#", 1)[0].split()
+            if line:
+                m[line[0].replace("\\", "/")] = line[1:]
+    return m
+
+
 def compile_all():
     os.makedirs(OBJ, exist_ok=True)
     hm = headers_mtime()
+    if os.path.exists(TUFLAGS):
+        hm = max(hm, os.path.getmtime(TUFLAGS))
+    extra = tuflags()
     objs, errors = [], 0
     for s in sources():
-        rel = os.path.relpath(s, os.path.join(ROOT, "src")).replace(os.sep, "_")
+        relsrc = os.path.relpath(s, os.path.join(ROOT, "src")).replace(os.sep, "/")
+        rel = relsrc.replace("/", "_")
         o = os.path.join(OBJ, rel[:-4] + ".obj")
         objs.append(o)
         if os.path.exists(o) and os.path.getmtime(o) > max(os.path.getmtime(s), hm):
             continue
-        r = xdkenv.compile(s, o, xdkenv.BASE_FLAGS + xdkenv.LTCG_FLAGS)
+        r = xdkenv.compile(s, o, xdkenv.BASE_FLAGS + xdkenv.LTCG_FLAGS + extra.get(relsrc, []))
         # Errors only, first 8 per file: warnings (mostly C4291) cost tokens every build and never matter here.
         msgs = [l for l in (r.stdout + r.stderr).splitlines() if ": error" in l or "fatal error" in l]
         if r.returncode:

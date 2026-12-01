@@ -218,18 +218,6 @@ eMemType_XTL cMemoryAttributes_XTL::XTLMemoryType() const
 
 // --- cMemoryBlock --------------------------------------------------------------------------------
 
-// Inlined everywhere in retail as the 0x53/0x74/0xC5 compare chain.
-const cMemoryAttributes& cMemoryBlock::Attributes() const
-{
-    switch (m_AttributeType)
-    {
-    case eMemoryAttributeType_Contiguous: return m_Attributes_Contiguous;
-    case eMemoryAttributeType_XTL: return m_Attributes_XTL;
-    case eMemoryAttributeType_Normal:
-    default: return m_Attributes_Normal;
-    }
-}
-
 // retail 82380DB0. Worst case: user size + alignment slack + header.
 unsigned int cMemoryBlock::SizeActual() const
 {

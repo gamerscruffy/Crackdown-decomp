@@ -1,2 +1,3 @@
 # Anchors (see tools/build.py anchors()): every non-inline function of ours is /INCLUDEd by default.
 # "-mangled" opts one out when retail specialised it; a bare "mangled" adds one.
+-?Have@cParser@Fun_Runtime@@QAA_NW4etToken@cLexer@2@PB_W@Z

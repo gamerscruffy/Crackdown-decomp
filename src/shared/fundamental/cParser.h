@@ -34,6 +34,12 @@ public:
     // Copies the current string token (quotes stripped) if it fits in nSize - 1 characters. retail 8237D028
     bool IsString(wchar_t* pBuffer, int nSize);
 
+    // True if the current lexeme is pText (any token type). Inline: retail has no copy of its own (Burn's
+    // cParser::Is(const wchar_t*)); wcscmp is retail 82ABAED0.
+    bool Is(const wchar_t* pText) { return 0 == wcscmp(pText, m_szLexeme); } // "0 ==" order matters (byte match)
+    // Token type and text. Inline (Burn's cParser::Is(etToken, const wchar_t*)).
+    bool Is(cLexer::etToken eToken, const wchar_t* pText) { return m_eToken == eToken && Is(pText); }
+
     // Have*: Is*() followed by NextToken() on success.
     bool Have(cLexer::etToken eToken, const wchar_t* pText); // retail 8237D0A0 (only _xPUNCT, constant-folded)
     bool Have(const wchar_t* pText);             // retail 8237D128 (any token type)

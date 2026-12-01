@@ -5535,20 +5535,20 @@ address,size,prolog_insns,has_eh,status,name
 0x8237CD08,164,3,0,functional,Fun_Runtime::cParser::InitString
 0x8237CDB0,124,4,0,matched,Fun_Runtime::cParser::InitAsFile
 0x8237CE30,80,3,0,matched,Fun_Runtime::cParser::NextToken
-0x8237CE80,96,4,0,functional,Fun_Runtime::cParser::IsInt32
-0x8237CEE0,100,4,0,functional,Fun_Runtime::cParser::IsFloat
+0x8237CE80,96,4,0,matched,Fun_Runtime::cParser::IsInt32
+0x8237CEE0,100,4,0,matched,Fun_Runtime::cParser::IsFloat
 0x8237CF48,108,4,0,matched,Fun_Runtime::cParser::IsFlint
-0x8237CFB8,112,3,0,functional,Fun_Runtime::cParser::IsIdent
-0x8237D028,116,3,0,functional,Fun_Runtime::cParser::IsString
+0x8237CFB8,112,3,0,matched,Fun_Runtime::cParser::IsIdent
+0x8237D028,116,3,0,matched,Fun_Runtime::cParser::IsString
 0x8237D0A0,132,4,0,functional,Fun_Runtime::cParser::Have(etToken;const wchar_t*)
-0x8237D128,108,4,0,functional,Fun_Runtime::cParser::Have(const wchar_t*)
-0x8237D198,92,4,0,functional,Fun_Runtime::cParser::HaveInt32
-0x8237D1F8,92,4,0,functional,Fun_Runtime::cParser::HaveFloat
-0x8237D258,92,4,0,functional,Fun_Runtime::cParser::HaveFlint
-0x8237D2B8,92,4,0,functional,Fun_Runtime::cParser::HaveIdent
-0x8237D318,92,4,0,functional,Fun_Runtime::cParser::HaveString
-0x8237D378,84,4,0,functional,Fun_Runtime::cParser::MustBeIdent
-0x8237D3D0,84,4,0,functional,Fun_Runtime::cParser::MustBeString
+0x8237D128,108,4,0,matched,Fun_Runtime::cParser::Have(const wchar_t*)
+0x8237D198,92,4,0,matched,Fun_Runtime::cParser::HaveInt32
+0x8237D1F8,92,4,0,matched,Fun_Runtime::cParser::HaveFloat
+0x8237D258,92,4,0,matched,Fun_Runtime::cParser::HaveFlint
+0x8237D2B8,92,4,0,matched,Fun_Runtime::cParser::HaveIdent
+0x8237D318,92,4,0,matched,Fun_Runtime::cParser::HaveString
+0x8237D378,84,4,0,matched,Fun_Runtime::cParser::MustBeIdent
+0x8237D3D0,84,4,0,matched,Fun_Runtime::cParser::MustBeString
 0x8237D428,120,4,0,functional,Fun_Runtime::RetNameToIDHash
 0x8237D4A0,228,4,0,functional,Fun_Runtime::RetIDToClassMap
 0x8237D588,192,3,0,functional,Fun_Runtime::cClass::cClass

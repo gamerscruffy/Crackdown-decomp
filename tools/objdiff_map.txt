@@ -1,0 +1,3 @@
+# mangled-name -> retail address, for overloads functions.csv names cannot tell apart
+?Have@cParser@Fun_Runtime@@QAA_NW4etToken@cLexer@2@PB_W@Z 8237D0A0
+?Have@cParser@Fun_Runtime@@QAA_NPB_W@Z 8237D128

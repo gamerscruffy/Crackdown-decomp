@@ -292,7 +292,17 @@ public:
     unsigned char* MemoryAligned() const { return m_pMemoryAligned; }
     unsigned char* MemoryUnaligned() const { return m_pMemoryAligned - Header().m_nAlignmentIncrement; }
     unsigned int SizeActual() const;       // retail 82380DB0
-    const cMemoryAttributes& Attributes() const;
+    // Inlined everywhere in retail as the 0x53/0x74/0xC5 compare chain.
+    const cMemoryAttributes& Attributes() const
+    {
+        switch (m_AttributeType)
+        {
+        case eMemoryAttributeType_Contiguous: return m_Attributes_Contiguous;
+        case eMemoryAttributeType_XTL: return m_Attributes_XTL;
+        case eMemoryAttributeType_Normal:
+        default: return m_Attributes_Normal;
+        }
+    }
 
 private:
     cMemoryHeader& Header() const { return *(cMemoryHeader*)m_pMemoryAligned; }

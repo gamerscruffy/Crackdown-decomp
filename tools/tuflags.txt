@@ -1,0 +1,2 @@
+# Extra XDK cl flags per source file: <path under src/> <flags...>. See tuflags() in build.py.
+shared/fundamental/cParser.cpp -Ob1
