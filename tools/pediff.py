@@ -94,6 +94,9 @@ def load_tracker():
         return list(csv.reader(f))
 
 
+MULTI = {}  # mangled name -> retail addresses, one per copy (our k-th copy by address -> k-th listed)
+
+
 def resolve(names, rows):
     """mangled name -> retail address (or list of candidates)."""
     byname, out = {}, {}
@@ -105,6 +108,8 @@ def resolve(names, rows):
         for line in open(mp):
             p = line.split("#")[0].split()
             if len(p) >= 2:
+                if p[0] in manual:  # repeated name: per-TU copies of a header static, assigned in order
+                    MULTI.setdefault(p[0], [manual[p[0]]]).append(int(p[1], 16))
                 manual[p[0]] = int(p[1], 16)
     dem = undname(sorted(n for n in names if n.startswith("?")))
     for n in names:
@@ -245,8 +250,14 @@ def main():
     rpe = open(RETAIL, "rb").read()
     tot = {"MATCH": 0, "DIFF": 0}
     matched, results = [], []
+    seen = {}
     for k, (a, n, _) in enumerate(funcs):
-        if n not in objs or n not in sym2addr:
+        if n in MULTI:
+            i = seen[n] = seen.get(n, -1) + 1
+            if i >= len(MULTI[n]):
+                continue
+            sym2addr[n] = MULTI[n][i]
+        elif n not in objs or n not in sym2addr:
             continue
         if only and only not in n and only not in dem.get(n, ""):
             continue

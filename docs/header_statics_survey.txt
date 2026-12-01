@@ -1,0 +1,753 @@
+# Header-static initialisers in retail 0x82AF0000-0x82B5FFFF (todo rows only, functions.csv as of this scan)
+# Owner = next named (non-todo) own initialiser after the instance; the named AI facing-constant initialisers
+# (fFACING_TARGET_MIN_DOT_PRODUCT / AI::fTARGET_FACING_ME_MIN_DOT_PRODUCT) are treated as header statics, not owners.
+# Flags:
+#   AMBIGUOUS = the same constant occurs again before that named initialiser, i.e. a later run starts in between;
+#               this instance belongs to an earlier TU that has NO named own initialiser (usually a TU without a
+#               src/ file yet). ownerClass/ownerFile on such lines is only "the next named init", not the owner.
+#   GAP       = not ambiguous, but unclassified todo initialisers sit between the run and the named init. Checked
+#               a sample: these are almost always the same TU's own unnamed initialisers (script-expose objects
+#               via 825640B0/825608A8, attribute-class IDs, CreateEvent, cAudio* registrations), so the owner is
+#               probably right; verify against the TU's .cpp before relying on it.
+#   (blank)   = clean: run ends directly at the named own initialiser.
+# ownerFile: src/*.cpp found by basename == class, else a .cpp containing g_pClass_<C>/<C>__Registrar/<C>::.
+# Math entry points (from the Lua mathlib luaL_Reg table at 8206C0B0): sin=82AB6010, cos=82AB60E0, tan=82AB9998.
+# atexit = 82AB55D8. cString(const char*) = 8213C638; basic_string<wchar_t>(const wchar_t*) = 8213BF98.
+#
+# ===== FAMILY DPATH  (98 todo copies, 60 bytes) =====
+# Shape: lis/addi r4,"D:\\"(82065E8C); lis/addi r3,&obj; bl cString::cString(const char*) 8213C638;
+#        lis/addi r3,&atexit_dtor; bl atexit. (one cString object per TU, e.g. 82DE51F0)
+# C++:   static cString <name>("D:\\");   in some shared fundamental/file header (name and header unknown;
+#        no CD2 equivalent - CD2 include/ has no "D:\\" constant). cString is src/shared/fundamental/cString.h.
+# Not included: 82B010E8 (same shape, "Version_1.1", single copy -> own static of a navigation TU),
+#        82AFBC40 (168 bytes, 7 cStrings "Initialising"/"(1/5) Propagating Nodes"... -> own statics).
+#
+# ===== FAMILY RANDGEN  (113 todo copies, 84 bytes) =====
+# Shape: lwz g_pRandManager(82DE2648); if 0 bl cRandManager::Create 823780A8; reload; addi r4,&obj;
+#        bl cRandManager::Register 82378150; atexit(dtor thunk 82B520F8-style that calls Unregister).
+# C++:   CD2 include/CHARACTER/characterconsts.h:  namespace CHARACTER { static Fun_Runtime::cRandGen gRandGen; }
+#        Ours: static cRandGen gRandGen; using src/shared/fundamental/cRandGen.h (inline default ctor already
+#        reproduces Create/Register). CD2 notes its CD2 initializer is only "b atexit" because cRandGen's
+#        ctor there is trivial; CD1's ctor registers, hence the 84-byte form. Order within a run varies
+#        relative to DPATH and VEHNAMES (A R W / R W A / W R A), so DPATH, RANDGEN and VEHNAMES are 3 separate
+#        headers. RANDGEN (113) also appears in TUs without VEHNAMES (98).
+# Not included: 82B2E738 (280 bytes) and 82B34D80 (148 bytes) inline Create/Register inside a bigger own
+#        object (class with a cRandGen member) - own statics, not gRandGen.
+#
+# ===== FAMILIES VEHNAMES1/2/3  (98 todo copies each, always consecutive W1 W2 W3, same header) =====
+# Element type cString (0x1C, src/shared/fundamental/cString.h): wide literals go through
+# basic_string<wchar_t>(const wchar_t*) 8213BF98, narrow literals through cString(const char*) 8213C638;
+# the remaining elements are default-constructed in a loop (stw 7,+0x14 / stw 0,+0x10 / sth 0,+0). One atexit each.
+#  W1 (788 bytes): static cString <name>[50] = { L"Small_Door_0_RF0_0", L"Normal_Door_0_RF0_1", L"Big_Door_0_RF0_2",
+#     L"Huge_Door_0_RF0_3", L"Female_Door_0_RF0_4", L"Generic_Door_0_RF1", L"Generic_Door_0_RF2", L"Generic_Door_0_RF3",
+#     ... same 8 for Door_1, Door_2, Door_3 ..., L"LIGHT_BLBL", L"LIGHT_BLBR", L"LIGHT_HLFL", L"LIGHT_HLFR",
+#     L"LIGHT_RLBL", L"LIGHT_RLBR", L"EXHAUSTFUME", L"LIGHT_TLBL", L"LIGHT_TLBR", L"BULBPOINT_AG_FLG",
+#     <43rd literal at 82073D08, a BULBPOINT_* wide string> };   (43 initialised, 7 default)
+#  W2 (196 bytes): static cString <name>[98] = { L"BODY", "FSUS", L"BSUS", L"STEERING", L"FRONT WHEEL", L"BACK WHEEL" };
+#  W3 (132 bytes): static cString <name>[98] = { L"BODY", "RUDDER" };
+#  (98 = presumably a part-count enum; note "FSUS"/"RUDDER" are narrow literals in retail.)
+# Header: a vehicle/part-name header (name unknown; no CD2 equivalent found in CD2 include/ or src/).
+# Not included: 82AF88A0 (1624 bytes, cString[98] fully initialised L"AXLEF", L"BODY", L"BRAKEPADFL"...): one copy
+#        only, in the cSpawnPoint run -> probably an own static (or a header included by one TU).
+#
+# ===== FAMILY CCTRL  (3 todo, the cCharacterController.h trio; only one run exists in retail) =====
+# Shape: lis/lfd f1,<double>; bl cos|tan; frsp; stfs to per-TU float. Doubles: 0.7853849977254868 (=45*(double)0.017453f)
+#        and 0.87265 (=50*(double)0.017453f).
+# C++ (CD2 include/CHARACTER/cCharacterController.h, inside namespace CHARACTER / class scope as in CD2 line 133-135):
+#   static const float fSlopeDotLimit = (float)cos(45.0 * fDEG_TO_RAD);
+#   static const float fStepDotLimit  = (float)cos(50.0 * fDEG_TO_RAD);
+#   static const float fStepDotTan    = (float)tan(50.0 * fDEG_TO_RAD);   // fDEG_TO_RAD = 0.017453f
+# Run 82B13F30..82B13FA0 is followed by the named aiconstants pair and then g_pClass_cCharacterInterface.
+#
+# ===== FAMILY SIN80  (5 todo copies, 52 bytes) =====
+# Shape: lis/lfd f1,1.3962634404500327 (820EE548); bl sin 82AB6010; frsp; stfs per-TU float.
+# Value = 80 * ((double)3.1415927f / 180.0)  (i.e. a float PI widened, e.g. DEG2RAD(80) with a float PI macro;
+#        NOT 80*0.017453f like the CD2 constants). Likely (float)sin(80.0 * (fPI / 180.0)).
+# Header unknown (no CD2 equivalent); TUs are audio/scheduler/VoA/XUI - an audio-cone style constant is a guess.
+# Not included (single copies, likely own statics): 82B0FBB8 sin(0.5deg), 82B0FBF0 sin(70deg), 82B40E18 sin(30deg)
+#        (same double form) - see the "related" list at the end.
+#
+# ===== FAMILIES NIFTY1 / NIFTY2  (65 / 68 todo copies, 52 bytes; Havok/library region 82B459F8-82B51770) =====
+# Shape: lis/addi r3,&obj (1-byte object; NIFTY1 obj = X+1, NIFTY2 obj = X); bl 8292F890 | 8292F908; atexit(dtor).
+# 8292F890 = out-of-line ctor: if (cnt_82D07E70++ == 0) 8292FAE8() which installs malloc 82ABB658 / realloc 82AC18F8 /
+#        free 82AB81A0 via setters 8292F6D0/E0/F0.
+# 8292F908 = out-of-line ctor: if (cnt_82D07E74++ == 0) 8292FB60() which installs _aligned_malloc 82AC3320 /
+#        82AC3578 / _aligned_free-like 82AC3308 via setters 8292F6A0/B0/C0.
+# The class-defining TU inlines both ctors: 82B47AF0 (72 bytes, NIFTY1) and 82B47B38 (72 bytes, NIFTY2) - that is the
+# library's own .cpp (code near 0x8292F000).
+# C++ (Schwarz/nifty counter in a library header):
+#   struct <Init> { <Init>() { if (s_count++ == 0) InstallAllocators(); } ~<Init>(); };  static <Init> s_<init>;
+# Not a CD2 header constant. They come in pairs (N1 N2 or N2 N1) per Havok/library TU; almost all of these TUs have
+# no named own initialiser (the hk*Class initialisers follow later), so nearly all are AMBIGUOUS by construction.
+#
+# ===== NOT header statics (checked and excluded) =====
+#  - 231x 208-byte inits (825640B0 x2 + 825608A8 cExposeManager, distinct vtables/objects, clustered per TU): own
+#    script-expose objects.
+#  - 116x 52-byte + 18x 56-byte calls to 821E8168 = std::vector<int>::push_back on one global (82DF59E0[+off]), clustered
+#    up to 27 in a row: own registrations, same target in every copy.
+#  - Remaining todo aiconstants cos(10)/cos(90) copies are listed at the end for reference only (already handled).
+#  - No physicsconsts/physicsproject (vector/lvx) initialiser family exists in CD1's todo set: the only call-free
+#    vector initialisers are 5x 148-byte 82B13380-style (call 829A2148, distinct objects) - own.
+#
+
+# COUNTS (family: total / ambiguous): CCTRL 3/0, DPATH 98/41, NIFTY1 65/63, NIFTY2 68/66, RANDGEN 113/48, SIN80 5/1, VEHNAMES1 98/43, VEHNAMES2 98/43, VEHNAMES3 98/43
+# ---- instances (ADDR family constantName ownerClass ownerFile|NONE [flags]) ----
+82AF87B0  DPATH      cString_D_DRIVE               cSpawnPoint                     src/shared/activitymanager/SpawnPoint/cSpawnPoint.cpp  GAP
+82AF87F0  RANDGEN    gRandGen                      cSpawnPoint                     src/shared/activitymanager/SpawnPoint/cSpawnPoint.cpp  GAP
+82AF8EF8  VEHNAMES1  cString_DoorLightNames[50]    cSpawnPoint                     src/shared/activitymanager/SpawnPoint/cSpawnPoint.cpp  GAP
+82AF9210  VEHNAMES2  cString_SuspPartNames[98]     cSpawnPoint                     src/shared/activitymanager/SpawnPoint/cSpawnPoint.cpp  GAP
+82AF92D8  VEHNAMES3  cString_BoatPartNames[98]     cSpawnPoint                     src/shared/activitymanager/SpawnPoint/cSpawnPoint.cpp  GAP
+82AF94C0  RANDGEN    gRandGen                      cTrafficSpawnPoint              src/shared/activitymanager/SpawnPoint/cTrafficSpawnPoint.cpp  
+82AF9970  VEHNAMES1  cString_DoorLightNames[50]    cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9C88  VEHNAMES2  cString_SuspPartNames[98]     cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9D50  VEHNAMES3  cString_BoatPartNames[98]     cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9DD8  RANDGEN    gRandGen                      cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9E88  DPATH      cString_D_DRIVE               cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9EF8  DPATH      cString_D_DRIVE               cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9F38  DPATH      cString_D_DRIVE               cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9F78  DPATH      cString_D_DRIVE               cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AF9FE8  RANDGEN    gRandGen                      cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AFA098  VEHNAMES1  cString_DoorLightNames[50]    cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AFA3B0  VEHNAMES2  cString_SuspPartNames[98]     cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AFA478  VEHNAMES3  cString_BoatPartNames[98]     cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AFA500  DPATH      cString_D_DRIVE               cAiManager                      src/shared/ai/cAiManager.cpp  AMBIGUOUS
+82AFA570  RANDGEN    gRandGen                      cAiManager                      src/shared/ai/cAiManager.cpp  GAP
+82AFA620  VEHNAMES1  cString_DoorLightNames[50]    cAiManager                      src/shared/ai/cAiManager.cpp  GAP
+82AFA938  VEHNAMES2  cString_SuspPartNames[98]     cAiManager                      src/shared/ai/cAiManager.cpp  GAP
+82AFAA00  VEHNAMES3  cString_BoatPartNames[98]     cAiManager                      src/shared/ai/cAiManager.cpp  GAP
+82AFAAF8  DPATH      cString_D_DRIVE               cAiManager                      src/shared/ai/cAiManager.cpp  GAP
+82AFF680  RANDGEN    gRandGen                      cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82AFF730  VEHNAMES1  cString_DoorLightNames[50]    cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82AFFA48  VEHNAMES2  cString_SuspPartNames[98]     cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82AFFB10  VEHNAMES3  cString_BoatPartNames[98]     cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82AFFB98  DPATH      cString_D_DRIVE               cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82B00078  RANDGEN    gRandGen                      cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82B00130  RANDGEN    gRandGen                      cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82B001E8  VEHNAMES1  cString_DoorLightNames[50]    cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82B00500  VEHNAMES2  cString_SuspPartNames[98]     cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82B005C8  VEHNAMES3  cString_BoatPartNames[98]     cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82B00650  RANDGEN    gRandGen                      cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  GAP
+82B00700  DPATH      cString_D_DRIVE               cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  GAP
+82B00990  VEHNAMES1  cString_DoorLightNames[50]    cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  
+82B00CA8  VEHNAMES2  cString_SuspPartNames[98]     cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  
+82B00D70  VEHNAMES3  cString_BoatPartNames[98]     cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  
+82B00F58  RANDGEN    gRandGen                      cGraphSeedPoint                 src/shared/ai/navigationmanager/cGraphSeedPoint.cpp  
+82B01128  DPATH      cString_D_DRIVE               cNavigationManager              src/shared/ai/navigationmanager/cNavigationManager.cpp  
+82B01788  RANDGEN    gRandGen                      cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B01838  VEHNAMES1  cString_DoorLightNames[50]    cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B01B50  VEHNAMES2  cString_SuspPartNames[98]     cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B01C18  VEHNAMES3  cString_BoatPartNames[98]     cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B07170  RANDGEN    gRandGen                      cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B07220  VEHNAMES1  cString_DoorLightNames[50]    cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B07538  VEHNAMES2  cString_SuspPartNames[98]     cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B07600  VEHNAMES3  cString_BoatPartNames[98]     cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  AMBIGUOUS
+82B076B8  RANDGEN    gRandGen                      cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  
+82B07768  VEHNAMES1  cString_DoorLightNames[50]    cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  
+82B07A80  VEHNAMES2  cString_SuspPartNames[98]     cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  
+82B07B48  VEHNAMES3  cString_BoatPartNames[98]     cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  
+82B07BD0  DPATH      cString_D_DRIVE               cStreamingDataHolder            src/shared/ai/streaming/cStreamingDataHolder.cpp  
+82B07D20  RANDGEN    gRandGen                      cAiTargetInfo                   src/shared/ai/targeting/cAiTargetInfo.cpp  
+82B07DD0  VEHNAMES1  cString_DoorLightNames[50]    cAiTargetInfo                   src/shared/ai/targeting/cAiTargetInfo.cpp  
+82B080E8  VEHNAMES2  cString_SuspPartNames[98]     cAiTargetInfo                   src/shared/ai/targeting/cAiTargetInfo.cpp  
+82B081B0  VEHNAMES3  cString_BoatPartNames[98]     cAiTargetInfo                   src/shared/ai/targeting/cAiTargetInfo.cpp  
+82B082A8  DPATH      cString_D_DRIVE               cAiTargetInfo                   src/shared/ai/targeting/cAiTargetInfo.cpp  
+82B0A290  RANDGEN    gRandGen                      cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  AMBIGUOUS
+82B0A340  VEHNAMES1  cString_DoorLightNames[50]    cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  AMBIGUOUS
+82B0A658  VEHNAMES2  cString_SuspPartNames[98]     cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  AMBIGUOUS
+82B0A720  VEHNAMES3  cString_BoatPartNames[98]     cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  AMBIGUOUS
+82B0A7D8  RANDGEN    gRandGen                      cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  
+82B0A888  VEHNAMES1  cString_DoorLightNames[50]    cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  
+82B0ABA0  VEHNAMES2  cString_SuspPartNames[98]     cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  
+82B0AC68  VEHNAMES3  cString_BoatPartNames[98]     cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  
+82B0ACF0  DPATH      cString_D_DRIVE               cAiTargetCharacterInfo          src/shared/ai/targeting/cAiTargetCharacterInfo.cpp  
+82B0AEF8  RANDGEN    gRandGen                      cAiTargetObjectInfo             src/shared/ai/targeting/cAiTargetObjectInfo.cpp  
+82B0AFA8  VEHNAMES1  cString_DoorLightNames[50]    cAiTargetObjectInfo             src/shared/ai/targeting/cAiTargetObjectInfo.cpp  
+82B0B2C0  VEHNAMES2  cString_SuspPartNames[98]     cAiTargetObjectInfo             src/shared/ai/targeting/cAiTargetObjectInfo.cpp  
+82B0B388  VEHNAMES3  cString_BoatPartNames[98]     cAiTargetObjectInfo             src/shared/ai/targeting/cAiTargetObjectInfo.cpp  
+82B0B480  DPATH      cString_D_DRIVE               cAiTargetObjectInfo             src/shared/ai/targeting/cAiTargetObjectInfo.cpp  
+82B0B650  RANDGEN    gRandGen                      cAiTargetPositionInfo           src/shared/ai/targeting/cAiTargetPositionInfo.cpp  
+82B0B700  VEHNAMES1  cString_DoorLightNames[50]    cAiTargetPositionInfo           src/shared/ai/targeting/cAiTargetPositionInfo.cpp  
+82B0BA18  VEHNAMES2  cString_SuspPartNames[98]     cAiTargetPositionInfo           src/shared/ai/targeting/cAiTargetPositionInfo.cpp  
+82B0BAE0  VEHNAMES3  cString_BoatPartNames[98]     cAiTargetPositionInfo           src/shared/ai/targeting/cAiTargetPositionInfo.cpp  
+82B0BB68  DPATH      cString_D_DRIVE               cAiTargetPositionInfo           src/shared/ai/targeting/cAiTargetPositionInfo.cpp  
+82B0BC68  RANDGEN    gRandGen                      cAmbientCrimeInstance           src/shared/ai/ambientcrimemanager/cAmbientCrimeInstance.cpp  
+82B0BD18  VEHNAMES1  cString_DoorLightNames[50]    cAmbientCrimeInstance           src/shared/ai/ambientcrimemanager/cAmbientCrimeInstance.cpp  
+82B0C030  VEHNAMES2  cString_SuspPartNames[98]     cAmbientCrimeInstance           src/shared/ai/ambientcrimemanager/cAmbientCrimeInstance.cpp  
+82B0C0F8  VEHNAMES3  cString_BoatPartNames[98]     cAmbientCrimeInstance           src/shared/ai/ambientcrimemanager/cAmbientCrimeInstance.cpp  
+82B0C2E0  DPATH      cString_D_DRIVE               cAmbientCrimeType               src/shared/ai/ambientcrimemanager/cAmbientCrimeType.cpp  GAP
+82B0C6E0  RANDGEN    gRandGen                      cInterestingObject              src/shared/ai/InterestingObjectManager/cInterestingObject.cpp  GAP
+82B0C790  VEHNAMES1  cString_DoorLightNames[50]    cInterestingObject              src/shared/ai/InterestingObjectManager/cInterestingObject.cpp  GAP
+82B0CAA8  VEHNAMES2  cString_SuspPartNames[98]     cInterestingObject              src/shared/ai/InterestingObjectManager/cInterestingObject.cpp  GAP
+82B0CB70  VEHNAMES3  cString_BoatPartNames[98]     cInterestingObject              src/shared/ai/InterestingObjectManager/cInterestingObject.cpp  GAP
+82B0D208  RANDGEN    gRandGen                      cBaseMission                    src/shared/ai/missionmanager/cBaseMission.cpp  
+82B0D2B8  VEHNAMES1  cString_DoorLightNames[50]    cBaseMission                    src/shared/ai/missionmanager/cBaseMission.cpp  
+82B0D5D0  VEHNAMES2  cString_SuspPartNames[98]     cBaseMission                    src/shared/ai/missionmanager/cBaseMission.cpp  
+82B0D698  VEHNAMES3  cString_BoatPartNames[98]     cBaseMission                    src/shared/ai/missionmanager/cBaseMission.cpp  
+82B0D720  DPATH      cString_D_DRIVE               cBaseMission                    src/shared/ai/missionmanager/cBaseMission.cpp  
+82B0E4F0  RANDGEN    gRandGen                      cAnimationProfile               src/shared/animation/cAnimationProfile.cpp  
+82B0E688  DPATH      cString_D_DRIVE               cCharacterAnimSet               src/shared/animation/cCharacterAnimSet.cpp  
+82B0E6C8  VEHNAMES1  cString_DoorLightNames[50]    cCharacterAnimSet               src/shared/animation/cCharacterAnimSet.cpp  
+82B0E9E0  VEHNAMES2  cString_SuspPartNames[98]     cCharacterAnimSet               src/shared/animation/cCharacterAnimSet.cpp  
+82B0EAA8  VEHNAMES3  cString_BoatPartNames[98]     cCharacterAnimSet               src/shared/animation/cCharacterAnimSet.cpp  
+82B0EF60  SIN80      sin80_const                   cAudioSurfaceProfile            src/shared/audioengine/cAudioSurfaceProfile.cpp  GAP
+82B0F108  RANDGEN    gRandGen                      cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  AMBIGUOUS
+82B0F1B8  VEHNAMES1  cString_DoorLightNames[50]    cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  AMBIGUOUS
+82B0F4D0  VEHNAMES2  cString_SuspPartNames[98]     cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  AMBIGUOUS
+82B0F598  VEHNAMES3  cString_BoatPartNames[98]     cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  AMBIGUOUS
+82B0F620  DPATH      cString_D_DRIVE               cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  AMBIGUOUS
+82B0F660  RANDGEN    gRandGen                      cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  AMBIGUOUS
+82B101E0  SIN80      sin80_const                   cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B10250  VEHNAMES1  cString_DoorLightNames[50]    cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B10568  VEHNAMES2  cString_SuspPartNames[98]     cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B10630  VEHNAMES3  cString_BoatPartNames[98]     cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B106B8  RANDGEN    gRandGen                      cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B10768  DPATH      cString_D_DRIVE               cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B11E18  RANDGEN    gRandGen                      cAudioVocalManager              src/shared/audiologic/Logic/cAudioVocalManager.cpp  GAP
+82B12908  RANDGEN    gRandGen                      cCameraManager                  src/shared/camera/cCameraManager.cpp  
+82B129B8  VEHNAMES1  cString_DoorLightNames[50]    cCameraManager                  src/shared/camera/cCameraManager.cpp  
+82B12CD0  VEHNAMES2  cString_SuspPartNames[98]     cCameraManager                  src/shared/camera/cCameraManager.cpp  
+82B12D98  VEHNAMES3  cString_BoatPartNames[98]     cCameraManager                  src/shared/camera/cCameraManager.cpp  
+82B12E20  DPATH      cString_D_DRIVE               cCameraManager                  src/shared/camera/cCameraManager.cpp  
+82B13238  RANDGEN    gRandGen                      cCwTransCharacter               src/shared/character/cCwTransCharacter.cpp  AMBIGUOUS
+82B13448  RANDGEN    gRandGen                      cCwTransCharacter               src/shared/character/cCwTransCharacter.cpp  
+82B134F8  VEHNAMES1  cString_DoorLightNames[50]    cCwTransCharacter               src/shared/character/cCwTransCharacter.cpp  
+82B13810  VEHNAMES2  cString_SuspPartNames[98]     cCwTransCharacter               src/shared/character/cCwTransCharacter.cpp  
+82B138D8  VEHNAMES3  cString_BoatPartNames[98]     cCwTransCharacter               src/shared/character/cCwTransCharacter.cpp  
+82B13960  DPATH      cString_D_DRIVE               cCwTransCharacter               src/shared/character/cCwTransCharacter.cpp  
+82B13F30  CCTRL      fSlopeDotLimit                cCharacterInterface             src/shared/character/cCharacterInterface.cpp  
+82B13F68  CCTRL      fStepDotLimit                 cCharacterInterface             src/shared/character/cCharacterInterface.cpp  
+82B13FA0  CCTRL      fStepDotTan                   cCharacterInterface             src/shared/character/cCharacterInterface.cpp  
+82B14950  RANDGEN    gRandGen                      cGameDamageProfile              src/shared/character/cGameDamageProfile.cpp  
+82B15380  RANDGEN    gRandGen                      cCwTransCharacterWrapper        src/shared/character/cCwTransCharacterWrapper.cpp  
+82B15430  DPATH      cString_D_DRIVE               cCwTransCharacterWrapper        src/shared/character/cCwTransCharacterWrapper.cpp  
+82B15470  VEHNAMES1  cString_DoorLightNames[50]    cCwTransCharacterWrapper        src/shared/character/cCwTransCharacterWrapper.cpp  
+82B15788  VEHNAMES2  cString_SuspPartNames[98]     cCwTransCharacterWrapper        src/shared/character/cCwTransCharacterWrapper.cpp  
+82B15850  VEHNAMES3  cString_BoatPartNames[98]     cCwTransCharacterWrapper        src/shared/character/cCwTransCharacterWrapper.cpp  
+82B15A40  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B15AF0  VEHNAMES1  cString_DoorLightNames[50]    cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B15E08  VEHNAMES2  cString_SuspPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B15ED0  VEHNAMES3  cString_BoatPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B15F58  DPATH      cString_D_DRIVE               cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B15FC8  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16080  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16130  VEHNAMES1  cString_DoorLightNames[50]    cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16448  VEHNAMES2  cString_SuspPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16510  VEHNAMES3  cString_BoatPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16598  DPATH      cString_D_DRIVE               cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16618  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B166F8  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B167A8  VEHNAMES1  cString_DoorLightNames[50]    cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16AC0  VEHNAMES2  cString_SuspPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16B88  VEHNAMES3  cString_BoatPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16C10  DPATH      cString_D_DRIVE               cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16C80  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B16D30  VEHNAMES1  cString_DoorLightNames[50]    cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B17048  VEHNAMES2  cString_SuspPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B17110  VEHNAMES3  cString_BoatPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B17198  DPATH      cString_D_DRIVE               cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B172E0  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B17390  VEHNAMES1  cString_DoorLightNames[50]    cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B176A8  VEHNAMES2  cString_SuspPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B17770  VEHNAMES3  cString_BoatPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B177F8  DPATH      cString_D_DRIVE               cScheduler                      src/shared/core/cScheduler.cpp  AMBIGUOUS
+82B17868  RANDGEN    gRandGen                      cScheduler                      src/shared/core/cScheduler.cpp  GAP
+82B17918  DPATH      cString_D_DRIVE               cScheduler                      src/shared/core/cScheduler.cpp  GAP
+82B17958  VEHNAMES1  cString_DoorLightNames[50]    cScheduler                      src/shared/core/cScheduler.cpp  GAP
+82B17C70  VEHNAMES2  cString_SuspPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  GAP
+82B17D38  VEHNAMES3  cString_BoatPartNames[98]     cScheduler                      src/shared/core/cScheduler.cpp  GAP
+82B180B0  SIN80      sin80_const                   cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B18C60  VEHNAMES1  cString_DoorLightNames[50]    cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B18F78  VEHNAMES2  cString_SuspPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19040  VEHNAMES3  cString_BoatPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B190C8  RANDGEN    gRandGen                      cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19178  DPATH      cString_D_DRIVE               cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B194D8  RANDGEN    gRandGen                      cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19588  VEHNAMES1  cString_DoorLightNames[50]    cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B198A0  VEHNAMES2  cString_SuspPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19968  VEHNAMES3  cString_BoatPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19A20  RANDGEN    gRandGen                      cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19AD0  VEHNAMES1  cString_DoorLightNames[50]    cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19DE8  VEHNAMES2  cString_SuspPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19EB0  VEHNAMES3  cString_BoatPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19F38  DPATH      cString_D_DRIVE               cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B19FA8  RANDGEN    gRandGen                      cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A058  VEHNAMES1  cString_DoorLightNames[50]    cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A370  VEHNAMES2  cString_SuspPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A438  VEHNAMES3  cString_BoatPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A4C0  DPATH      cString_D_DRIVE               cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A530  VEHNAMES1  cString_DoorLightNames[50]    cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A848  VEHNAMES2  cString_SuspPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A910  VEHNAMES3  cString_BoatPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1A998  RANDGEN    gRandGen                      cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1AA48  DPATH      cString_D_DRIVE               cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1AAB8  VEHNAMES1  cString_DoorLightNames[50]    cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1ADD0  VEHNAMES2  cString_SuspPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1AE98  VEHNAMES3  cString_BoatPartNames[98]     cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1AF20  RANDGEN    gRandGen                      cDamage                         src/shared/damage/Physical/cDamage.cpp  AMBIGUOUS
+82B1B040  DPATH      cString_D_DRIVE               cDamage                         src/shared/damage/Physical/cDamage.cpp  
+82B1B2C0  RANDGEN    gRandGen                      cDamage                         src/shared/damage/Physical/cDamage.cpp  
+82B1B488  RANDGEN    gRandGen                      cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  AMBIGUOUS
+82B1B538  VEHNAMES1  cString_DoorLightNames[50]    cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  AMBIGUOUS
+82B1B850  VEHNAMES2  cString_SuspPartNames[98]     cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  AMBIGUOUS
+82B1B918  VEHNAMES3  cString_BoatPartNames[98]     cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  AMBIGUOUS
+82B1B9A0  DPATH      cString_D_DRIVE               cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  AMBIGUOUS
+82B1BA20  RANDGEN    gRandGen                      cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  
+82B1BAD0  VEHNAMES1  cString_DoorLightNames[50]    cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  
+82B1BDE8  VEHNAMES2  cString_SuspPartNames[98]     cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  
+82B1BEB0  VEHNAMES3  cString_BoatPartNames[98]     cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  
+82B1BF38  DPATH      cString_D_DRIVE               cGlassWall                      src/shared/E3_CollisionBarrier/E3_CollisionBarrier.cpp  
+82B1C1F8  RANDGEN    gRandGen                      cEquipment                      src/shared/equipment/cEquipment.cpp  
+82B1C2A8  VEHNAMES1  cString_DoorLightNames[50]    cEquipment                      src/shared/equipment/cEquipment.cpp  
+82B1C5C0  VEHNAMES2  cString_SuspPartNames[98]     cEquipment                      src/shared/equipment/cEquipment.cpp  
+82B1C688  VEHNAMES3  cString_BoatPartNames[98]     cEquipment                      src/shared/equipment/cEquipment.cpp  
+82B1C710  DPATH      cString_D_DRIVE               cEquipment                      src/shared/equipment/cEquipment.cpp  
+82B1CBF0  RANDGEN    gRandGen                      cCWFirearm                      src/shared/equipment/Weapon/cCWFirearm.cpp  
+82B1D508  RANDGEN    gRandGen                      cGrenade                        src/shared/equipment/Weapon/cGrenade.cpp  
+82B1E520  RANDGEN    gRandGen                      cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  AMBIGUOUS
+82B1E5D0  DPATH      cString_D_DRIVE               cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  AMBIGUOUS
+82B1E610  VEHNAMES1  cString_DoorLightNames[50]    cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  AMBIGUOUS
+82B1E928  VEHNAMES2  cString_SuspPartNames[98]     cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  AMBIGUOUS
+82B1E9F0  VEHNAMES3  cString_BoatPartNames[98]     cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  AMBIGUOUS
+82B1EB38  RANDGEN    gRandGen                      cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  AMBIGUOUS
+82B1EBC0  RANDGEN    gRandGen                      cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  
+82B1EC70  VEHNAMES1  cString_DoorLightNames[50]    cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  
+82B1EF88  VEHNAMES2  cString_SuspPartNames[98]     cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  
+82B1F050  VEHNAMES3  cString_BoatPartNames[98]     cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  
+82B1F0D8  DPATH      cString_D_DRIVE               cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  
+82B1F560  RANDGEN    gRandGen                      cGameManager                    src/shared/gamemanager/cGameManager.cpp  
+82B1F610  VEHNAMES1  cString_DoorLightNames[50]    cGameManager                    src/shared/gamemanager/cGameManager.cpp  
+82B1F928  VEHNAMES2  cString_SuspPartNames[98]     cGameManager                    src/shared/gamemanager/cGameManager.cpp  
+82B1F9F0  VEHNAMES3  cString_BoatPartNames[98]     cGameManager                    src/shared/gamemanager/cGameManager.cpp  
+82B1FA78  DPATH      cString_D_DRIVE               cGameManager                    src/shared/gamemanager/cGameManager.cpp  
+82B1FD18  RANDGEN    gRandGen                      cDeathMatch                     src/shared/gamemanager/cDeathMatch.cpp  
+82B20A58  RANDGEN    gRandGen                      cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  AMBIGUOUS
+82B20B08  VEHNAMES1  cString_DoorLightNames[50]    cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  AMBIGUOUS
+82B20E20  VEHNAMES2  cString_SuspPartNames[98]     cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  AMBIGUOUS
+82B20EE8  VEHNAMES3  cString_BoatPartNames[98]     cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  AMBIGUOUS
+82B20F70  DPATH      cString_D_DRIVE               cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  AMBIGUOUS
+82B20FE0  DPATH      cString_D_DRIVE               cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  
+82B21020  RANDGEN    gRandGen                      cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  
+82B210D0  VEHNAMES1  cString_DoorLightNames[50]    cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  
+82B213E8  VEHNAMES2  cString_SuspPartNames[98]     cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  
+82B214B0  VEHNAMES3  cString_BoatPartNames[98]     cGameBase                       src/shared/gameobjectmanager/cGameBase.cpp  
+82B21B08  VEHNAMES1  cString_DoorLightNames[50]    cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  AMBIGUOUS
+82B21E20  VEHNAMES2  cString_SuspPartNames[98]     cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  AMBIGUOUS
+82B21EE8  VEHNAMES3  cString_BoatPartNames[98]     cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  AMBIGUOUS
+82B21F70  RANDGEN    gRandGen                      cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  AMBIGUOUS
+82B22020  DPATH      cString_D_DRIVE               cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  AMBIGUOUS
+82B22100  RANDGEN    gRandGen                      cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  GAP
+82B22250  VEHNAMES1  cString_DoorLightNames[50]    cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  GAP
+82B22568  VEHNAMES2  cString_SuspPartNames[98]     cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  GAP
+82B22630  VEHNAMES3  cString_BoatPartNames[98]     cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  GAP
+82B226B8  DPATH      cString_D_DRIVE               cMovableLight                   src/shared/gamerenderer/cMovableLight.cpp  GAP
+82B22DB0  DPATH      cString_D_DRIVE               cGameSessionManager             src/shared/gamesessionmanager/cGameSessionManager.cpp  
+82B22DF0  RANDGEN    gRandGen                      cGameSessionManager             src/shared/gamesessionmanager/cGameSessionManager.cpp  
+82B22EA0  VEHNAMES1  cString_DoorLightNames[50]    cGameSessionManager             src/shared/gamesessionmanager/cGameSessionManager.cpp  
+82B231B8  VEHNAMES2  cString_SuspPartNames[98]     cGameSessionManager             src/shared/gamesessionmanager/cGameSessionManager.cpp  
+82B23280  VEHNAMES3  cString_BoatPartNames[98]     cGameSessionManager             src/shared/gamesessionmanager/cGameSessionManager.cpp  
+82B234F8  RANDGEN    gRandGen                      cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  AMBIGUOUS
+82B235A8  VEHNAMES1  cString_DoorLightNames[50]    cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  AMBIGUOUS
+82B238C0  VEHNAMES2  cString_SuspPartNames[98]     cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  AMBIGUOUS
+82B23988  VEHNAMES3  cString_BoatPartNames[98]     cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  AMBIGUOUS
+82B23A10  DPATH      cString_D_DRIVE               cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  AMBIGUOUS
+82B23AB0  RANDGEN    gRandGen                      cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  
+82B23B60  VEHNAMES1  cString_DoorLightNames[50]    cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  
+82B23E78  VEHNAMES2  cString_SuspPartNames[98]     cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  
+82B23F40  VEHNAMES3  cString_BoatPartNames[98]     cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  
+82B24038  DPATH      cString_D_DRIVE               cGangInfo                       src/shared/gangmanager/cGangInfo.cpp  
+82B24590  DPATH      cString_D_DRIVE               cHUDSettings                    NONE  GAP
+82B245D0  RANDGEN    gRandGen                      cHUDSettings                    NONE  GAP
+82B24680  VEHNAMES1  cString_DoorLightNames[50]    cHUDSettings                    NONE  GAP
+82B24998  VEHNAMES2  cString_SuspPartNames[98]     cHUDSettings                    NONE  GAP
+82B24A60  VEHNAMES3  cString_BoatPartNames[98]     cHUDSettings                    NONE  GAP
+82B25088  DPATH      cString_D_DRIVE               cGameControlManager             src/shared/input/cGameControlManager.cpp  
+82B25248  RANDGEN    gRandGen                      cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B252F8  VEHNAMES1  cString_DoorLightNames[50]    cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B25610  VEHNAMES2  cString_SuspPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B256D8  VEHNAMES3  cString_BoatPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B257D8  DPATH      cString_D_DRIVE               cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B25818  RANDGEN    gRandGen                      cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B258C8  VEHNAMES1  cString_DoorLightNames[50]    cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B25BE0  VEHNAMES2  cString_SuspPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B25CA8  VEHNAMES3  cString_BoatPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B25D60  RANDGEN    gRandGen                      cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B25E10  VEHNAMES1  cString_DoorLightNames[50]    cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B26128  VEHNAMES2  cString_SuspPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B261F0  VEHNAMES3  cString_BoatPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B26278  DPATH      cString_D_DRIVE               cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  AMBIGUOUS
+82B262E8  DPATH      cString_D_DRIVE               cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  
+82B26328  RANDGEN    gRandGen                      cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  
+82B263D8  VEHNAMES1  cString_DoorLightNames[50]    cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  
+82B266F0  VEHNAMES2  cString_SuspPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  
+82B267B8  VEHNAMES3  cString_BoatPartNames[98]     cAchievementAndLeaderBoardInfoHandler  src/shared/live/achievements/cAchievementAndLeaderBoardInfoHandler.cpp  
+82B268C0  DPATH      cString_D_DRIVE               cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B26900  RANDGEN    gRandGen                      cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B269B0  VEHNAMES1  cString_DoorLightNames[50]    cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B26CC8  VEHNAMES2  cString_SuspPartNames[98]     cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B26D90  VEHNAMES3  cString_BoatPartNames[98]     cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B26E18  DPATH      cString_D_DRIVE               cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B26ED8  DPATH      cString_D_DRIVE               cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B26F18  RANDGEN    gRandGen                      cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B26FC8  VEHNAMES1  cString_DoorLightNames[50]    cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B272E0  VEHNAMES2  cString_SuspPartNames[98]     cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B273A8  VEHNAMES3  cString_BoatPartNames[98]     cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B27460  DPATH      cString_D_DRIVE               cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B274D0  DPATH      cString_D_DRIVE               cNetBase                        src/shared/networkcore/cNetBase.cpp  AMBIGUOUS
+82B27540  DPATH      cString_D_DRIVE               cNetBase                        src/shared/networkcore/cNetBase.cpp  
+82B27610  RANDGEN    gRandGen                      cNetBaseManager                 src/shared/networkcore/cNetBaseManager.cpp  
+82B276C0  VEHNAMES1  cString_DoorLightNames[50]    cNetBaseManager                 src/shared/networkcore/cNetBaseManager.cpp  
+82B279D8  VEHNAMES2  cString_SuspPartNames[98]     cNetBaseManager                 src/shared/networkcore/cNetBaseManager.cpp  
+82B27AA0  VEHNAMES3  cString_BoatPartNames[98]     cNetBaseManager                 src/shared/networkcore/cNetBaseManager.cpp  
+82B27C78  DPATH      cString_D_DRIVE               cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B27CB8  RANDGEN    gRandGen                      cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B27D68  VEHNAMES1  cString_DoorLightNames[50]    cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B28080  VEHNAMES2  cString_SuspPartNames[98]     cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B28148  VEHNAMES3  cString_BoatPartNames[98]     cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B28200  RANDGEN    gRandGen                      cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B282B0  DPATH      cString_D_DRIVE               cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B282F0  VEHNAMES1  cString_DoorLightNames[50]    cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B28608  VEHNAMES2  cString_SuspPartNames[98]     cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B286D0  VEHNAMES3  cString_BoatPartNames[98]     cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  AMBIGUOUS
+82B28C38  RANDGEN    gRandGen                      cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  
+82B28CE8  VEHNAMES1  cString_DoorLightNames[50]    cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  
+82B29000  VEHNAMES2  cString_SuspPartNames[98]     cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  
+82B290C8  VEHNAMES3  cString_BoatPartNames[98]     cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  
+82B29150  DPATH      cString_D_DRIVE               cPerformanceScaler              src/shared/performancescaler/cPerformanceScaler.cpp  
+82B29260  RANDGEN    gRandGen                      cAITrigger                      src/shared/phantombody/cAITrigger.cpp  
+82B29310  VEHNAMES1  cString_DoorLightNames[50]    cAITrigger                      src/shared/phantombody/cAITrigger.cpp  
+82B29628  VEHNAMES2  cString_SuspPartNames[98]     cAITrigger                      src/shared/phantombody/cAITrigger.cpp  
+82B296F0  VEHNAMES3  cString_BoatPartNames[98]     cAITrigger                      src/shared/phantombody/cAITrigger.cpp  
+82B29778  DPATH      cString_D_DRIVE               cAITrigger                      src/shared/phantombody/cAITrigger.cpp  
+82B29D98  VEHNAMES1  cString_DoorLightNames[50]    cBody                           src/shared/physics/cBody.cpp  
+82B2A0B0  VEHNAMES2  cString_SuspPartNames[98]     cBody                           src/shared/physics/cBody.cpp  
+82B2A178  VEHNAMES3  cString_BoatPartNames[98]     cBody                           src/shared/physics/cBody.cpp  
+82B2A200  RANDGEN    gRandGen                      cBody                           src/shared/physics/cBody.cpp  
+82B2A520  DPATH      cString_D_DRIVE               cDynamicBody                    src/shared/physics/cDynamicBody.cpp  
+82B2BEB0  RANDGEN    gRandGen                      cVehicle                        src/shared/physics/cVehicle.cpp  
+82B2C798  VEHNAMES1  cString_DoorLightNames[50]    cPlayer                         src/shared/player/cPlayer.cpp  AMBIGUOUS
+82B2CAB0  VEHNAMES2  cString_SuspPartNames[98]     cPlayer                         src/shared/player/cPlayer.cpp  AMBIGUOUS
+82B2CB78  VEHNAMES3  cString_BoatPartNames[98]     cPlayer                         src/shared/player/cPlayer.cpp  AMBIGUOUS
+82B2CCC8  VEHNAMES1  cString_DoorLightNames[50]    cPlayer                         src/shared/player/cPlayer.cpp  AMBIGUOUS
+82B2CFE0  VEHNAMES2  cString_SuspPartNames[98]     cPlayer                         src/shared/player/cPlayer.cpp  AMBIGUOUS
+82B2D0A8  VEHNAMES3  cString_BoatPartNames[98]     cPlayer                         src/shared/player/cPlayer.cpp  AMBIGUOUS
+82B2D130  RANDGEN    gRandGen                      cPlayer                         src/shared/player/cPlayer.cpp  AMBIGUOUS
+82B2D210  RANDGEN    gRandGen                      cPlayer                         src/shared/player/cPlayer.cpp  
+82B2D2C0  VEHNAMES1  cString_DoorLightNames[50]    cPlayer                         src/shared/player/cPlayer.cpp  
+82B2D5D8  VEHNAMES2  cString_SuspPartNames[98]     cPlayer                         src/shared/player/cPlayer.cpp  
+82B2D6A0  VEHNAMES3  cString_BoatPartNames[98]     cPlayer                         src/shared/player/cPlayer.cpp  
+82B2D728  DPATH      cString_D_DRIVE               cPlayer                         src/shared/player/cPlayer.cpp  
+82B2E130  VEHNAMES1  cString_DoorLightNames[50]    cPopulationManager              src/shared/populationmanager/cPopulationManager.cpp  GAP
+82B2E448  VEHNAMES2  cString_SuspPartNames[98]     cPopulationManager              src/shared/populationmanager/cPopulationManager.cpp  GAP
+82B2E510  VEHNAMES3  cString_BoatPartNames[98]     cPopulationManager              src/shared/populationmanager/cPopulationManager.cpp  GAP
+82B2E598  RANDGEN    gRandGen                      cPopulationManager              src/shared/populationmanager/cPopulationManager.cpp  GAP
+82B2E6F8  DPATH      cString_D_DRIVE               cPopulationManager              src/shared/populationmanager/cPopulationManager.cpp  GAP
+82B2EB80  DPATH      cString_D_DRIVE               cProp                           src/shared/props/cProp.cpp  AMBIGUOUS
+82B2EBC0  RANDGEN    gRandGen                      cProp                           src/shared/props/cProp.cpp  AMBIGUOUS
+82B2EC70  VEHNAMES1  cString_DoorLightNames[50]    cProp                           src/shared/props/cProp.cpp  
+82B2EF88  VEHNAMES2  cString_SuspPartNames[98]     cProp                           src/shared/props/cProp.cpp  
+82B2F050  VEHNAMES3  cString_BoatPartNames[98]     cProp                           src/shared/props/cProp.cpp  
+82B2F148  RANDGEN    gRandGen                      cProp                           src/shared/props/cProp.cpp  
+82B31700  RANDGEN    gRandGen                      cAgencyGarageDoor               src/shared/props/Constrained/cAgencyGarageDoor.cpp  
+82B317B0  VEHNAMES1  cString_DoorLightNames[50]    cAgencyGarageDoor               src/shared/props/Constrained/cAgencyGarageDoor.cpp  
+82B31AC8  VEHNAMES2  cString_SuspPartNames[98]     cAgencyGarageDoor               src/shared/props/Constrained/cAgencyGarageDoor.cpp  
+82B31B90  VEHNAMES3  cString_BoatPartNames[98]     cAgencyGarageDoor               src/shared/props/Constrained/cAgencyGarageDoor.cpp  
+82B31C18  DPATH      cString_D_DRIVE               cAgencyGarageDoor               src/shared/props/Constrained/cAgencyGarageDoor.cpp  
+82B31DC0  RANDGEN    gRandGen                      cAgencyGaragePlatform           src/shared/props/Constrained/cAgencyGaragePlatform.cpp  
+82B31E70  VEHNAMES1  cString_DoorLightNames[50]    cAgencyGaragePlatform           src/shared/props/Constrained/cAgencyGaragePlatform.cpp  
+82B32188  VEHNAMES2  cString_SuspPartNames[98]     cAgencyGaragePlatform           src/shared/props/Constrained/cAgencyGaragePlatform.cpp  
+82B32250  VEHNAMES3  cString_BoatPartNames[98]     cAgencyGaragePlatform           src/shared/props/Constrained/cAgencyGaragePlatform.cpp  
+82B322D8  DPATH      cString_D_DRIVE               cAgencyGaragePlatform           src/shared/props/Constrained/cAgencyGaragePlatform.cpp  
+82B32530  RANDGEN    gRandGen                      cLift                           src/shared/props/Constrained/cLift.cpp  
+82B325E0  VEHNAMES1  cString_DoorLightNames[50]    cLift                           src/shared/props/Constrained/cLift.cpp  
+82B328F8  VEHNAMES2  cString_SuspPartNames[98]     cLift                           src/shared/props/Constrained/cLift.cpp  
+82B329C0  VEHNAMES3  cString_BoatPartNames[98]     cLift                           src/shared/props/Constrained/cLift.cpp  
+82B32A48  DPATH      cString_D_DRIVE               cLift                           src/shared/props/Constrained/cLift.cpp  
+82B32BF0  RANDGEN    gRandGen                      cSpawnPortal                    src/shared/props/Constrained/cSpawnPortal.cpp  
+82B32CA0  VEHNAMES1  cString_DoorLightNames[50]    cSpawnPortal                    src/shared/props/Constrained/cSpawnPortal.cpp  
+82B32FB8  VEHNAMES2  cString_SuspPartNames[98]     cSpawnPortal                    src/shared/props/Constrained/cSpawnPortal.cpp  
+82B33080  VEHNAMES3  cString_BoatPartNames[98]     cSpawnPortal                    src/shared/props/Constrained/cSpawnPortal.cpp  
+82B33108  DPATH      cString_D_DRIVE               cSpawnPortal                    src/shared/props/Constrained/cSpawnPortal.cpp  
+82B332B0  RANDGEN    gRandGen                      cSupplyEntryPoint               src/shared/props/Constrained/cSupplyEntryPoint.cpp  
+82B33360  VEHNAMES1  cString_DoorLightNames[50]    cSupplyEntryPoint               src/shared/props/Constrained/cSupplyEntryPoint.cpp  
+82B33678  VEHNAMES2  cString_SuspPartNames[98]     cSupplyEntryPoint               src/shared/props/Constrained/cSupplyEntryPoint.cpp  
+82B33740  VEHNAMES3  cString_BoatPartNames[98]     cSupplyEntryPoint               src/shared/props/Constrained/cSupplyEntryPoint.cpp  
+82B337C8  DPATH      cString_D_DRIVE               cSupplyEntryPoint               src/shared/props/Constrained/cSupplyEntryPoint.cpp  
+82B33970  RANDGEN    gRandGen                      cTeleporterDoor                 src/shared/props/Constrained/cTeleporterDoor.cpp  
+82B33A20  VEHNAMES1  cString_DoorLightNames[50]    cTeleporterDoor                 src/shared/props/Constrained/cTeleporterDoor.cpp  
+82B33D38  VEHNAMES2  cString_SuspPartNames[98]     cTeleporterDoor                 src/shared/props/Constrained/cTeleporterDoor.cpp  
+82B33E00  VEHNAMES3  cString_BoatPartNames[98]     cTeleporterDoor                 src/shared/props/Constrained/cTeleporterDoor.cpp  
+82B33E88  DPATH      cString_D_DRIVE               cTeleporterDoor                 src/shared/props/Constrained/cTeleporterDoor.cpp  
+82B34030  RANDGEN    gRandGen                      cWeaponCabinetDoor              src/shared/props/Constrained/cWeaponCabinetDoor.cpp  
+82B340E0  VEHNAMES1  cString_DoorLightNames[50]    cWeaponCabinetDoor              src/shared/props/Constrained/cWeaponCabinetDoor.cpp  
+82B343F8  VEHNAMES2  cString_SuspPartNames[98]     cWeaponCabinetDoor              src/shared/props/Constrained/cWeaponCabinetDoor.cpp  
+82B344C0  VEHNAMES3  cString_BoatPartNames[98]     cWeaponCabinetDoor              src/shared/props/Constrained/cWeaponCabinetDoor.cpp  
+82B34548  DPATH      cString_D_DRIVE               cWeaponCabinetDoor              src/shared/props/Constrained/cWeaponCabinetDoor.cpp  
+82B346F0  DPATH      cString_D_DRIVE               cReplay                         src/shared/replay/cReplay.cpp  
+82B34740  RANDGEN    gRandGen                      cReplay                         src/shared/replay/cReplay.cpp  
+82B34828  RANDGEN    gRandGen                      cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B348D8  VEHNAMES1  cString_DoorLightNames[50]    cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B34BF0  VEHNAMES2  cString_SuspPartNames[98]     cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B34CB8  VEHNAMES3  cString_BoatPartNames[98]     cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B34E18  DPATH      cString_D_DRIVE               cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B34E58  VEHNAMES1  cString_DoorLightNames[50]    cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B35170  VEHNAMES2  cString_SuspPartNames[98]     cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B35238  VEHNAMES3  cString_BoatPartNames[98]     cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  AMBIGUOUS
+82B356F0  VEHNAMES1  cString_DoorLightNames[50]    cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  
+82B35A08  VEHNAMES2  cString_SuspPartNames[98]     cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  
+82B35AD0  VEHNAMES3  cString_BoatPartNames[98]     cExplosivesSkillProfile         src/shared/rpg/cExplosivesSkillProfile.cpp  
+82B35D18  DPATH      cString_D_DRIVE               cSkillSet                       src/shared/rpg/cSkillSet.cpp  
+82B35D58  RANDGEN    gRandGen                      cSkillSet                       src/shared/rpg/cSkillSet.cpp  
+82B360C0  RANDGEN    gRandGen                      cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36170  VEHNAMES1  cString_DoorLightNames[50]    cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36488  VEHNAMES2  cString_SuspPartNames[98]     cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36550  VEHNAMES3  cString_BoatPartNames[98]     cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B365D8  DPATH      cString_D_DRIVE               cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B366A8  DPATH      cString_D_DRIVE               cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36888  DPATH      cString_D_DRIVE               cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B368C8  VEHNAMES1  cString_DoorLightNames[50]    cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36BE0  VEHNAMES2  cString_SuspPartNames[98]     cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36CA8  VEHNAMES3  cString_BoatPartNames[98]     cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36D30  RANDGEN    gRandGen                      cScriptHost                     src/shared/script/cScriptHost.cpp  AMBIGUOUS
+82B36DE0  DPATH      cString_D_DRIVE               cScriptHost                     src/shared/script/cScriptHost.cpp  
+82B37258  RANDGEN    gRandGen                      cScriptHost                     src/shared/script/cScriptHost.cpp  
+82B37308  VEHNAMES1  cString_DoorLightNames[50]    cScriptHost                     src/shared/script/cScriptHost.cpp  
+82B37620  VEHNAMES2  cString_SuspPartNames[98]     cScriptHost                     src/shared/script/cScriptHost.cpp  
+82B376E8  VEHNAMES3  cString_BoatPartNames[98]     cScriptHost                     src/shared/script/cScriptHost.cpp  
+82B37868  DPATH      cString_D_DRIVE               cScriptManager                  src/shared/script/cScriptManager.cpp  
+82B38198  RANDGEN    gRandGen                      cTODNotification                src/shared/sim/cTimeOfDay.cpp  GAP
+82B38248  VEHNAMES1  cString_DoorLightNames[50]    cTODNotification                src/shared/sim/cTimeOfDay.cpp  GAP
+82B38560  VEHNAMES2  cString_SuspPartNames[98]     cTODNotification                src/shared/sim/cTimeOfDay.cpp  GAP
+82B38628  VEHNAMES3  cString_BoatPartNames[98]     cTODNotification                src/shared/sim/cTimeOfDay.cpp  GAP
+82B38AD0  DPATH      cString_D_DRIVE               cTODNotification                src/shared/sim/cTimeOfDay.cpp  
+82B38F48  VEHNAMES1  cString_DoorLightNames[50]    cSpeedTreeForest                NONE  AMBIGUOUS
+82B39260  VEHNAMES2  cString_SuspPartNames[98]     cSpeedTreeForest                NONE  AMBIGUOUS
+82B39328  VEHNAMES3  cString_BoatPartNames[98]     cSpeedTreeForest                NONE  AMBIGUOUS
+82B393E0  VEHNAMES1  cString_DoorLightNames[50]    cSpeedTreeForest                NONE  
+82B396F8  VEHNAMES2  cString_SuspPartNames[98]     cSpeedTreeForest                NONE  
+82B397C0  VEHNAMES3  cString_BoatPartNames[98]     cSpeedTreeForest                NONE  
+82B39848  RANDGEN    gRandGen                      cSpeedTreeForest                NONE  
+82B398F8  DPATH      cString_D_DRIVE               cSpeedTreeForest                NONE  
+82B39AD8  VEHNAMES1  cString_DoorLightNames[50]    cStaticTree                     src/shared/SpeedTree/cStaticTree.cpp  
+82B39DF0  VEHNAMES2  cString_SuspPartNames[98]     cStaticTree                     src/shared/SpeedTree/cStaticTree.cpp  
+82B39EB8  VEHNAMES3  cString_BoatPartNames[98]     cStaticTree                     src/shared/SpeedTree/cStaticTree.cpp  
+82B3A000  VEHNAMES1  cString_DoorLightNames[50]    cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3A318  VEHNAMES2  cString_SuspPartNames[98]     cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3A3E0  VEHNAMES3  cString_BoatPartNames[98]     cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3A5F0  DPATH      cString_D_DRIVE               cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3A630  RANDGEN    gRandGen                      cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3A6E0  VEHNAMES1  cString_DoorLightNames[50]    cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3A9F8  VEHNAMES2  cString_SuspPartNames[98]     cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3AAC0  VEHNAMES3  cString_BoatPartNames[98]     cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3AB48  DPATH      cString_D_DRIVE               cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  AMBIGUOUS
+82B3AC98  RANDGEN    gRandGen                      cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  
+82B3AD48  VEHNAMES1  cString_DoorLightNames[50]    cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  
+82B3B060  VEHNAMES2  cString_SuspPartNames[98]     cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  
+82B3B128  VEHNAMES3  cString_BoatPartNames[98]     cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  
+82B3B1B0  DPATH      cString_D_DRIVE               cTargetDebugManager             src/shared/targeting/cTargetDebugManager.cpp  
+82B3B3F8  DPATH      cString_D_DRIVE               cVoAManager                     src/shared/trigger/VoA/cVoAManager.cpp  
+82B3B438  RANDGEN    gRandGen                      cVoAManager                     src/shared/trigger/VoA/cVoAManager.cpp  
+82B3B4E8  VEHNAMES1  cString_DoorLightNames[50]    cVoAManager                     src/shared/trigger/VoA/cVoAManager.cpp  
+82B3B800  VEHNAMES2  cString_SuspPartNames[98]     cVoAManager                     src/shared/trigger/VoA/cVoAManager.cpp  
+82B3B8C8  VEHNAMES3  cString_BoatPartNames[98]     cVoAManager                     src/shared/trigger/VoA/cVoAManager.cpp  
+82B3B9B8  SIN80      sin80_const                   cVoAManager                     src/shared/trigger/VoA/cVoAManager.cpp  
+82B3C028  RANDGEN    gRandGen                      CCarController                  src/shared/vehiclecontroller/CarController.cpp  AMBIGUOUS
+82B3E340  VEHNAMES1  cString_DoorLightNames[50]    CCarController                  src/shared/vehiclecontroller/CarController.cpp  
+82B3E658  VEHNAMES2  cString_SuspPartNames[98]     CCarController                  src/shared/vehiclecontroller/CarController.cpp  
+82B3E720  VEHNAMES3  cString_BoatPartNames[98]     CCarController                  src/shared/vehiclecontroller/CarController.cpp  
+82B3E7A8  RANDGEN    gRandGen                      CCarController                  src/shared/vehiclecontroller/CarController.cpp  
+82B3E858  DPATH      cString_D_DRIVE               CCarController                  src/shared/vehiclecontroller/CarController.cpp  
+82B3ED30  VEHNAMES1  cString_DoorLightNames[50]    cOutlines                       src/shared/vfx/cOutlines.cpp  
+82B3F048  VEHNAMES2  cString_SuspPartNames[98]     cOutlines                       src/shared/vfx/cOutlines.cpp  
+82B3F110  VEHNAMES3  cString_BoatPartNames[98]     cOutlines                       src/shared/vfx/cOutlines.cpp  
+82B3F198  RANDGEN    gRandGen                      cOutlines                       src/shared/vfx/cOutlines.cpp  
+82B3F248  DPATH      cString_D_DRIVE               cOutlines                       src/shared/vfx/cOutlines.cpp  
+82B3F580  RANDGEN    gRandGen                      cAgencyVision                   src/shared/vfx/cAgencyVision.cpp  
+82B3F630  VEHNAMES1  cString_DoorLightNames[50]    cAgencyVision                   src/shared/vfx/cAgencyVision.cpp  
+82B3F948  VEHNAMES2  cString_SuspPartNames[98]     cAgencyVision                   src/shared/vfx/cAgencyVision.cpp  
+82B3FA10  VEHNAMES3  cString_BoatPartNames[98]     cAgencyVision                   src/shared/vfx/cAgencyVision.cpp  
+82B3FA98  DPATH      cString_D_DRIVE               cAgencyVision                   src/shared/vfx/cAgencyVision.cpp  
+82B40068  RANDGEN    gRandGen                      cTracers                        src/shared/vfx/cTracers.cpp  
+82B41B78  RANDGEN    gRandGen                      cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  AMBIGUOUS
+82B41C60  RANDGEN    gRandGen                      cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  AMBIGUOUS
+82B41D10  VEHNAMES1  cString_DoorLightNames[50]    cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  AMBIGUOUS
+82B42028  VEHNAMES2  cString_SuspPartNames[98]     cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  AMBIGUOUS
+82B420F0  VEHNAMES3  cString_BoatPartNames[98]     cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  AMBIGUOUS
+82B42178  DPATH      cString_D_DRIVE               cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  AMBIGUOUS
+82B421E8  RANDGEN    gRandGen                      cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  GAP
+82B42298  VEHNAMES1  cString_DoorLightNames[50]    cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  GAP
+82B425B0  VEHNAMES2  cString_SuspPartNames[98]     cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  GAP
+82B42678  VEHNAMES3  cString_BoatPartNames[98]     cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  GAP
+82B42700  DPATH      cString_D_DRIVE               cWorldManager                   src/shared/worldmanager/cWorldManager.cpp  GAP
+82B42C08  DPATH      cString_D_DRIVE               cScriptInterface                src/shared/xuifrontend/XUIFE_cScriptInterface.cpp  
+82B42C48  RANDGEN    gRandGen                      cScriptInterface                src/shared/xuifrontend/XUIFE_cScriptInterface.cpp  
+82B42CF8  VEHNAMES1  cString_DoorLightNames[50]    cScriptInterface                src/shared/xuifrontend/XUIFE_cScriptInterface.cpp  
+82B43010  VEHNAMES2  cString_SuspPartNames[98]     cScriptInterface                src/shared/xuifrontend/XUIFE_cScriptInterface.cpp  
+82B430D8  VEHNAMES3  cString_BoatPartNames[98]     cScriptInterface                src/shared/xuifrontend/XUIFE_cScriptInterface.cpp  
+82B435C8  SIN80      sin80_const                   XUIFE_S_ROH_cConfig             src/shared/xuifrontend/Screen/RollOfHonour/XUIFE_S_ROH_cConfig.cpp  
+82B43748  DPATH      cString_D_DRIVE               cAABB                           src/shared/zonemanager/cAABB.cpp  AMBIGUOUS
+82B43788  RANDGEN    gRandGen                      cAABB                           src/shared/zonemanager/cAABB.cpp  AMBIGUOUS
+82B43838  VEHNAMES1  cString_DoorLightNames[50]    cAABB                           src/shared/zonemanager/cAABB.cpp  AMBIGUOUS
+82B43B50  VEHNAMES2  cString_SuspPartNames[98]     cAABB                           src/shared/zonemanager/cAABB.cpp  AMBIGUOUS
+82B43C18  VEHNAMES3  cString_BoatPartNames[98]     cAABB                           src/shared/zonemanager/cAABB.cpp  AMBIGUOUS
+82B43CD0  DPATH      cString_D_DRIVE               cAABB                           src/shared/zonemanager/cAABB.cpp  AMBIGUOUS
+82B43D10  DPATH      cString_D_DRIVE               cAABB                           src/shared/zonemanager/cAABB.cpp  GAP
+82B43D50  RANDGEN    gRandGen                      cAABB                           src/shared/zonemanager/cAABB.cpp  GAP
+82B43E00  VEHNAMES1  cString_DoorLightNames[50]    cAABB                           src/shared/zonemanager/cAABB.cpp  GAP
+82B44118  VEHNAMES2  cString_SuspPartNames[98]     cAABB                           src/shared/zonemanager/cAABB.cpp  GAP
+82B441E0  VEHNAMES3  cString_BoatPartNames[98]     cAABB                           src/shared/zonemanager/cAABB.cpp  GAP
+82B443C8  VEHNAMES1  cString_DoorLightNames[50]    cAITriggerZone                  src/shared/zonemanager/cAITriggerZone.cpp  
+82B446E0  VEHNAMES2  cString_SuspPartNames[98]     cAITriggerZone                  src/shared/zonemanager/cAITriggerZone.cpp  
+82B447A8  VEHNAMES3  cString_BoatPartNames[98]     cAITriggerZone                  src/shared/zonemanager/cAITriggerZone.cpp  
+82B44830  RANDGEN    gRandGen                      cAITriggerZone                  src/shared/zonemanager/cAITriggerZone.cpp  
+82B448E0  DPATH      cString_D_DRIVE               cAITriggerZone                  src/shared/zonemanager/cAITriggerZone.cpp  
+82B459F8  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B45A30  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B45CA0  RANDGEN    gRandGen                      hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B45D50  VEHNAMES1  cString_DoorLightNames[50]    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46068  VEHNAMES2  cString_SuspPartNames[98]     hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46130  VEHNAMES3  cString_BoatPartNames[98]     hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B461B8  DPATH      cString_D_DRIVE               hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46588  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B465C0  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46B60  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46B98  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46BD0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46C08  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46CB0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46CE8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46D20  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46D58  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46D90  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46DC8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46E00  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46E38  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46E70  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46EA8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46F00  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46F38  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46F70  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46FA8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B46FE0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47018  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47050  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47088  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B470C0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B470F8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B471A8  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B471E0  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47250  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47288  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B472C0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B472F8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47330  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47368  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B473A0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B473D8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47410  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47448  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47480  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B474B8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B474F0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47528  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47560  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47598  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B475D0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47608  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47640  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47678  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B476B0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B476E8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47768  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B477A0  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B477D8  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47810  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47848  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47880  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B478B8  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B478F0  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47928  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47960  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B479D8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47A10  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47A48  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47A80  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47AB8  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47B80  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47BB8  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47BF0  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47C28  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47C70  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47CA8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47CE0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B47D18  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B481A0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B481D8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48210  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48248  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48280  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B482B8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B482F0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48328  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48360  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48398  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B483D0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48408  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48440  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48478  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B484B0  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B484E8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48520  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48558  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48590  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B485C8  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  AMBIGUOUS
+82B48600  NIFTY1     nifty_CrtAllocHooks           hkClassClass                    src/havok/classes/hkClassClass.cpp  
+82B48638  NIFTY2     nifty_CrtAlignedAllocHooks    hkClassClass                    src/havok/classes/hkClassClass.cpp  
+82B4EFC0  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4EFF8  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F030  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F068  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F0A0  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F0D8  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F110  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F148  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F180  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F1B8  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F1F0  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F228  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F260  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F298  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F2D0  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F308  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F340  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F378  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F3B0  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F3E8  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F420  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F458  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F490  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F4C8  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F500  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F538  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F570  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F5A8  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F5E0  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F618  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F650  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F688  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F6C0  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B4F6F8  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  AMBIGUOUS
+82B51738  NIFTY1     nifty_CrtAllocHooks           hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  
+82B51770  NIFTY2     nifty_CrtAlignedAllocHooks    hkReferencedObjectClass         src/havok/classes/hkReferencedObjectClass.cpp  
+
+# ---- related, NOT in the main list (already handled / not header statics) ----
+82AFAA88  AICONST     cos(10deg)      cAiManager                      src/shared/ai/cAiManager.cpp  GAP
+82AFAAC0  AICONST     cos(90deg)      cAiManager                      src/shared/ai/cAiManager.cpp  GAP
+82AFFBD8  AICONST     cos(10deg)      cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82AFFC10  AICONST     cos(90deg)      cGenericRoute                   src/shared/ai/navigationmanager/cGenericRoute.cpp  AMBIGUOUS
+82B0FBB8  SIN_SINGLE  sin(0.5deg)     cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B0FBF0  SIN_SINGLE  sin(70deg)      cAudioBaseProfile               src/shared/audiologic/Logic/cAudioBaseProfile.cpp  GAP
+82B1F118  AICONST     cos(10deg)      cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  
+82B1F150  AICONST     cos(90deg)      cExplosionLevelInfo             src/shared/explosionmanager/cExplosionManager.cpp  
+82B2EAE0  AICONST     cos(10deg)      cProp                           src/shared/props/cProp.cpp  AMBIGUOUS
+82B2EB18  AICONST     cos(90deg)      cProp                           src/shared/props/cProp.cpp  AMBIGUOUS
+82B40E18  SIN_SINGLE  sin(30deg)      cVFXSurfaceProfile              src/shared/vfx/cVFXSurfaceProfile.cpp  GAP

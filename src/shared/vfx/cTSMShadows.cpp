@@ -1,0 +1,360 @@
+// z:\rtw\depts\prog\libraries\shared\vfx\cTSMShadows.cpp (part: only the "tsm" debug console command callbacks so far)
+// Trapezoidal shadow maps (d:\vfx\shader_tsm.fx). The commands are registered by retail 825BFE80 (not yet
+// decompiled; called from 823B2350 in cTestRenderer.cpp) with the cTSMShadows object as pObject.
+#include <stdlib.h>
+#include <stdio.h>
+#include <wchar.h>
+
+// Partial layout: only the members the console commands touch. Total size not known yet.
+class cTSMShadows
+{
+public:
+    void CreateShaders(); // retail 825CB6F0 (PROVISIONAL name; not yet decompiled). Rebuilds the TSM shaders.
+
+    unsigned char m_Unknown000[0x5D4];
+    int m_nDebugFace;          // 0x5D4 "tsmdebugface" (-1 = off)
+    unsigned char m_Unknown5D8[0x4];
+    int m_nMapSize;            // 0x5DC "tsmmapsize"
+    int m_nDebugMap;           // 0x5E0 "tsmdebugmap"
+    int m_nMulti;              // 0x5E4 "tsmmulti"
+    unsigned char m_Unknown5E8[0x4];
+    int m_nQuantCam;           // 0x5EC "tsmquantcam"
+    unsigned char m_Unknown5F0[0x4];
+    int m_nCullMode;           // 0x5F4 "tsmcullmode"
+    bool m_bDebugTrapezoid;    // 0x5F8 "tsmdebugtrapezoid"
+    bool m_bEnableTrapezoid;   // 0x5F9 "tsmenabletrapezoid"
+    unsigned char m_Unknown5FA[0x1];
+    bool m_bAlign;             // 0x5FB "tsmalign"
+    bool m_bShadowDepth;       // 0x5FC "tsmshadowdepth"
+    bool m_bFreeze;            // 0x5FD "tsmfreeze"
+    bool m_bShowShadowMap;     // 0x5FE "tsmshowshadowmap"
+    bool m_bShowDepth;         // 0x5FF "tsmshowdepth"
+    bool m_bHalfTexel;         // 0x600 "tsmhalftexel"
+    unsigned char m_Unknown601[0x1];
+    bool m_bShowMaps;          // 0x602 "tsmshowmaps"
+    unsigned char m_Unknown603[0x1];
+    bool m_bFaceScaling;       // 0x604 "tsmfacescaling"
+    bool m_bProcessDepth;      // 0x605 "tsmprocessdepth"
+    bool m_bUseProcessBias;    // 0x606 "tsmuseprocessbias"
+    bool m_bShowNormals;       // 0x607 "tsmshownormals"
+    bool m_bUseTiling;         // 0x608 "tsmusetiling"
+    bool m_bFourMaps;          // 0x609 "tsmfourmaps"
+    bool m_bMultiFarObj;       // 0x60A "tsmmultifarobj"
+    bool m_bMultiHalfUpdate;   // 0x60B "tsmmultihalfupdate"
+    bool m_bMultiCombined;     // 0x60C "tsmmulticombined"
+    bool m_bOldBlend;          // 0x60D "tsmoldblend"
+    bool m_bBlur;              // 0x60E "tsmblur"
+    bool m_bEarlyOut;          // 0x60F "tsmearlyout"
+    unsigned char m_Unknown610[0x1];
+    bool m_bNightMode;         // 0x611 "tsmnightmode"
+    unsigned char m_Unknown612[0x2];
+    int m_anFilter[3];         // 0x614 "tsmfilter" sets [0]; "tsmmap" sets [map] (array length is a guess)
+    unsigned char m_Unknown620[0x244];
+    float m_fFarClip;          // 0x864 "tsmfarclip"
+    unsigned char m_Unknown868[0x4];
+    float m_fFocusDist;        // 0x86C "tsmfocusdist"
+    float m_fTransition;       // 0x870 "tsmtransition" indexes from here by map number
+    float m_fDepthBias;        // 0x874 "tsmdepthbias"
+    float m_afMultiDepthBias[2]; // 0x878 "tsmmultidepthbias" (array length is a guess)
+    float m_fSlopeScale;       // 0x880 "tsmslopescale"
+    float m_fFalloff;          // 0x884 "tsmfalloff"
+    float m_fLightDist;        // 0x888 "tsmlightdist"
+    float m_fLightFar;         // 0x88C "tsmlightfar"
+    float m_fDepthRangeMin;    // 0x890 "tsmdepthrange"
+    float m_fDepthRangeMax;    // 0x894 "tsmdepthrange"
+    float m_fProcessBias;      // 0x898 "tsmprocessbias"
+    float m_afMapDistance[4];  // 0x89C "tsmmap" (array length is a guess)
+    float m_afMapRadius[2];    // 0x8AC "tsmmap" (array length is a guess)
+    float m_fForceNearClip;    // 0x8B4 "tsmforcenearclip"
+};
+
+// retail 825CB5B8: console command "tsmdebugtrapezoid".
+void ConsoleCmd_tsmdebugtrapezoid(void* pObject, wchar_t* /*pArgs*/)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_bDebugTrapezoid = !pTSM->m_bDebugTrapezoid;
+}
+
+// retail 825CB5D0: console command "tsmfarclip".
+void ConsoleCmd_tsmfarclip(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fFarClip = (float)_wtof(pArgs);
+}
+
+// retail 825CB608: console command "tsmfocusdist".
+void ConsoleCmd_tsmfocusdist(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fFocusDist = (float)_wtof(pArgs);
+}
+
+// retail 825CB640: console command "tsmenabletrapezoid".
+void ConsoleCmd_tsmenabletrapezoid(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bEnableTrapezoid = _wtoi(pArgs) != 0;
+}
+
+// retail 825CB680: console command "tsmdepthbias".
+void ConsoleCmd_tsmdepthbias(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fDepthBias = (float)_wtof(pArgs);
+}
+
+// retail 825CB6B8: console command "tsmslopescale".
+void ConsoleCmd_tsmslopescale(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fSlopeScale = (float)_wtof(pArgs);
+}
+
+// retail 825CB890: console command "tsmfilter".
+void ConsoleCmd_tsmfilter(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_anFilter[0] = _wtoi(pArgs);
+    pTSM->CreateShaders();
+}
+
+// retail 825CB8D0: console command "tsmshadowdepth".
+void ConsoleCmd_tsmshadowdepth(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_bShadowDepth = _wtoi(pArgs) != 0;
+    pTSM->CreateShaders();
+}
+
+// retail 825CB920: console command "tsmprocessdepth".
+void ConsoleCmd_tsmprocessdepth(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_bProcessDepth = _wtoi(pArgs) != 0;
+    pTSM->CreateShaders();
+}
+
+// retail 825CB970: console command "tsmalign".
+void ConsoleCmd_tsmalign(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bAlign = _wtoi(pArgs) != 0;
+}
+
+// retail 825CB9B0: console command "tsmfalloff".
+void ConsoleCmd_tsmfalloff(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fFalloff = (float)_wtof(pArgs);
+}
+
+// retail 825CB9E8: console command "tsmlightdist".
+void ConsoleCmd_tsmlightdist(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fLightDist = (float)_wtof(pArgs);
+}
+
+// retail 825CBA20: console command "tsmlightfar".
+void ConsoleCmd_tsmlightfar(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fLightFar = (float)_wtof(pArgs);
+}
+
+// retail 825CBA58: console command "tsmfreeze".
+void ConsoleCmd_tsmfreeze(void* pObject, wchar_t* /*pArgs*/)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_bFreeze = !pTSM->m_bFreeze;
+}
+
+// retail 825CBA70: console command "tsmshowshadowmap".
+void ConsoleCmd_tsmshowshadowmap(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bShowShadowMap = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBAB0: console command "tsmshowdepth".
+void ConsoleCmd_tsmshowdepth(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bShowDepth = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBAF0: console command "tsmdepthrange" (format L"%f %f" at 820D6494; tail-calls swscanf).
+void ConsoleCmd_tsmdepthrange(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    swscanf(pArgs, L"%f %f", &pTSM->m_fDepthRangeMin, &pTSM->m_fDepthRangeMax);
+}
+
+// retail 825CBB10: console command "tsmhalftexel".
+void ConsoleCmd_tsmhalftexel(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bHalfTexel = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBB50: console command "tsmfourmaps".
+void ConsoleCmd_tsmfourmaps(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_bFourMaps = _wtoi(pArgs) != 0;
+    // FUNCTIONAL: retail branches (li 0 / bne / li -1); our build emits a branchless select. An explicit if/else
+    // was worse (116 vs 92 bytes).
+    pTSM->m_nDebugFace = pTSM->m_bFourMaps ? 0 : -1;
+}
+
+// retail 825CBBB0: console command "tsmdebugface".
+void ConsoleCmd_tsmdebugface(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_nDebugFace = _wtoi(pArgs);
+}
+
+// retail 825CBBE8: console command "tsmshowmaps".
+void ConsoleCmd_tsmshowmaps(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bShowMaps = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBC28: console command "tsmusetiling".
+void ConsoleCmd_tsmusetiling(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bUseTiling = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBC68: console command "tsmfacescaling".
+void ConsoleCmd_tsmfacescaling(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bFaceScaling = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBCA8: console command "tsmcullmode". Values outside 0..4 leave the mode unchanged.
+void ConsoleCmd_tsmcullmode(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    switch (_wtoi(pArgs))
+    {
+    case 0: pTSM->m_nCullMode = 0; break;
+    case 1: pTSM->m_nCullMode = 2; break;
+    case 2: pTSM->m_nCullMode = 6; break;
+    case 3: pTSM->m_nCullMode = -1; break;
+    case 4: pTSM->m_nCullMode = -2; break;
+    }
+}
+
+// retail 825CBD38: console command "tsmmapsize".
+void ConsoleCmd_tsmmapsize(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_nMapSize = _wtoi(pArgs);
+}
+
+// retail 825CBD70: console command "tsmuseprocessbias".
+void ConsoleCmd_tsmuseprocessbias(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bUseProcessBias = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBDB0: console command "tsmprocessbias".
+void ConsoleCmd_tsmprocessbias(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fProcessBias = (float)_wtof(pArgs);
+}
+
+// retail 825CBDE8: console command "tsmshownormals".
+void ConsoleCmd_tsmshownormals(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bShowNormals = _wtoi(pArgs) != 0;
+}
+
+// retail 825CBE28: console command "tsmmulti".
+void ConsoleCmd_tsmmulti(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_nMulti = _wtoi(pArgs);
+    pTSM->CreateShaders();
+}
+
+// retail 825CBE68: console command "tsmtransition" (format L"%d %f" at 820D64A0). The map index is not range checked.
+void ConsoleCmd_tsmtransition(void* pObject, wchar_t* pArgs)
+{
+    int nMap;
+    float fTransition;
+    swscanf(pArgs, L"%d %f", &nMap, &fTransition);
+    (&((cTSMShadows*)pObject)->m_fTransition)[nMap] = fTransition;
+}
+
+// retail 825CBEC0: console command "tsmmultidepthbias" (format L"%d %f"). The map index is not range checked.
+void ConsoleCmd_tsmmultidepthbias(void* pObject, wchar_t* pArgs)
+{
+    int nMap;
+    float fBias;
+    swscanf(pArgs, L"%d %f", &nMap, &fBias);
+    ((cTSMShadows*)pObject)->m_afMultiDepthBias[nMap] = fBias;
+}
+
+// retail 825CBF18: console command "tsmdebugmap".
+void ConsoleCmd_tsmdebugmap(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_nDebugMap = _wtoi(pArgs);
+}
+
+// retail 825CBF50: console command "tsmmap" (format L"%d %f %d %f" at 820D64AC: map, distance, filter, radius).
+void ConsoleCmd_tsmmap(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    int nMap;
+    float fDistance;
+    int nFilter;
+    float fRadius;
+    swscanf(pArgs, L"%d %f %d %f", &nMap, &fDistance, &nFilter, &fRadius);
+    pTSM->m_afMapDistance[nMap] = fDistance;
+    pTSM->m_anFilter[nMap] = nFilter;
+    pTSM->m_afMapRadius[nMap] = fRadius;
+}
+
+// retail 825CBFD8: console command "tsmmultifarobj".
+void ConsoleCmd_tsmmultifarobj(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bMultiFarObj = _wtoi(pArgs) != 0;
+}
+
+// retail 825CC018: console command "tsmmultihalfupdate".
+void ConsoleCmd_tsmmultihalfupdate(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bMultiHalfUpdate = _wtoi(pArgs) != 0;
+}
+
+// retail 825CC058: console command "tsmforcenearclip".
+void ConsoleCmd_tsmforcenearclip(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_fForceNearClip = (float)_wtof(pArgs);
+}
+
+// retail 825CC090: console command "tsmmulticombined".
+void ConsoleCmd_tsmmulticombined(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bMultiCombined = _wtoi(pArgs) != 0;
+}
+
+// retail 825CC0D0: console command "tsmoldblend".
+void ConsoleCmd_tsmoldblend(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bOldBlend = _wtoi(pArgs) != 0;
+}
+
+// retail 825CC110: console command "tsmblur".
+void ConsoleCmd_tsmblur(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bBlur = _wtoi(pArgs) != 0;
+}
+
+// retail 825CC150: console command "tsmquantcam".
+void ConsoleCmd_tsmquantcam(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_nQuantCam = _wtoi(pArgs);
+}
+
+// retail 825CC188: console command "tsmearlyout".
+void ConsoleCmd_tsmearlyout(void* pObject, wchar_t* pArgs)
+{
+    cTSMShadows* pTSM = (cTSMShadows*)pObject;
+    pTSM->m_bEarlyOut = _wtoi(pArgs) != 0;
+    pTSM->CreateShaders();
+}
+
+// retail 825CC1D8: console command "tsmnightmode".
+void ConsoleCmd_tsmnightmode(void* pObject, wchar_t* pArgs)
+{
+    ((cTSMShadows*)pObject)->m_bNightMode = _wtoi(pArgs) != 0;
+}

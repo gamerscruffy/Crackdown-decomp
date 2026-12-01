@@ -104,9 +104,11 @@ def link(objs):
     with open(rsp, "w") as f:
         for o in objs:
             f.write('"%s"\n' % o)
+        for a in anchors():  # in the response file: thousands of /INCLUDEs overflow the 32k command line
+            f.write('"%s"\n' % a)
     args = [os.path.join(xdkenv.XDK, "bin", "win32", "link.exe"), "-nologo", "-LTCG", "-FORCE:UNRESOLVED",
             "-OPT:NOREF", "-NOENTRY", "-map:" + OUT + ".map", "-out:" + OUT + ".exe", "@" + rsp,
-            "xapilib.lib", "xboxkrnl.lib", "libcmt.lib", "libcpmt.lib"] + anchors()
+            "xapilib.lib", "xboxkrnl.lib", "libcmt.lib", "libcpmt.lib"]
     r = subprocess.run(args, env=xdkenv.env(), capture_output=True, text=True, cwd=ROOT)
     out = r.stdout + r.stderr
     unres = sum(1 for l in out.splitlines() if "LNK2001" in l or "LNK2019" in l)
