@@ -1,10 +1,10 @@
-# Handoff (2026-12-01, session 19: XDK byte matching, cThread module)
-- STATUS: **60/165 MATCH** (was 48/161; 4 rows newly compared). `python -I tools/build.py` (`--update` marks csv). Syntax pass clean.
-- TOOLCHAIN CHANGE: no `-EHsc` (retail game code has no EH tables). build.py now rebuilds when xdkenv.py changes. See trail learning "built without exception handling".
-- Matched this session: RetTM, DeleteThread, ShutDownThread, SuspendAllThreads, UnlockAccessToThreads, cReadWriteLock::LockWrite/ReleaseWrite, ~cThread/~cThreadSyncEvent/~cMultiThreadingObject (scalar deleting, via objdiff_map), cLog::RetLogList.
-- Techniques: `__declspec(noinline)` on function-local-static accessors and LockWrite; `__forceinline` cReadWriteLock helpers; Burn's inline cThread::IsRunning(); operator new/new[] noinline and new[] defined.
-- Blocked (callers not decompiled, LTCG specialised): CreateThread, RetThread, AddSystemThread. RetCurrentThread needs TLS +0x20 (other modules' TLS vars at 4/8/20/24). cThreadManager ctor needs _Tree::_Init inlined.
-- Left in cThread: ~cThreadManager (IsRunning not inlined, std iterator ++ out of line in retail), LockAccessToThreads (3 words, register scheduling only).
-- NEXT: cLog (RetCommitEvent/RetCommittedEvent inline the cThreadSyncEvent ctor that retail calls; OutputString 3 words), then cClass and cString::AppendDirSlash. Re-check the old near misses under no-EH.
-- Loop: `build.py --fn Name --diff`, `tools/ourasm.py <mangled>`, retail `tools/ppcdis/target/release/ppcdis.exe orig/default.pe 0xADDR`.
+# Handoff (2026-11-30, session 20: XDK byte matching, cLog module)
+- STATUS: **64/165 MATCH** (was 60). `python -I tools/build.py` (`--update` marks csv). README progress updated.
+- TOOLCHAIN: `-GF` (string pooling) added to LTCG_FLAGS: retail never shares one base register between adjacent literals.
+- Matched: cLog::RetCommitEvent/RetCommittedEvent (cThreadSyncEvent ctor now noinline), ~cLog (/GF), LogThread
+  (cMemoryBlock(void*, eMemCtorType) noinline; `current = it; ++it;` before erase; FlipBuffers swaps via the in buffer).
+- Left in cLog: OutputString (1 word: sthx operand order in the copy loop; no source form tried moves it),
+  cLog ctor (31 words, scheduling of the size store in the inlined AllocateNormal; register allocation already equal),
+  AddNewLog (retail keeps list::_Insert out of line at 823844B8 because _Incsize is inlined into it; our LTCG does the reverse).
+- NEXT: cClass (RecursivelyAddParent 10 words) and cString::AppendDirSlash; re-check near misses with /GF.
 - `tools/xdk_fake_vs2005.ps1` is still untracked: ask the user before committing it.

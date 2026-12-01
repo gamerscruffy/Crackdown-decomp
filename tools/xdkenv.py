@@ -15,8 +15,9 @@ CL = os.path.join(XDK, "bin", "win32", "cl.exe")
 BASE_FLAGS = ["-nologo", "-c", "-Gy", "-D_XBOX", "-DNDEBUG", "-D_SECURE_SCL=0",
               "-I", os.path.join(ROOT, "src", "shared")]
 OPT_FLAGS = ["-Ox"]
-# Retail is LTCG: compile to IL (/GL), code generation happens in link /LTCG.
-LTCG_FLAGS = ["-Ox", "-GL"]
+# Retail is LTCG: compile to IL (/GL), code generation happens in link /LTCG. /GF (string pooling): retail
+# addresses each string literal with its own lis/addi, never one base shared by adjacent literals (cLog ctor/dtor).
+LTCG_FLAGS = ["-Ox", "-GL", "-GF"]
 
 
 def env():

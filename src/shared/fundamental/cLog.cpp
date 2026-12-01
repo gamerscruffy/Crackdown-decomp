@@ -76,18 +76,17 @@ DWORD WINAPI cLog::LogThread(void* pParam)
         while (it != RetLogList().end())
         {
             cLog* pLog = *it;
-            cLogList::iterator next = it;
-            ++next;
+            cLogList::iterator current = it;
+            ++it;
 
             pLog->FlipBuffers();
             pLog->WriteBufferToFile(pLog->m_pOutBuffer);
 
             if (pLog->m_bDeleteMe && *pLog->m_pInBuffer == 0)
             {
-                RetLogList().erase(it);
+                RetLogList().erase(current);
                 delete pLog;
             }
-            it = next;
         }
 
         if (s_bCommitRequested)
@@ -130,8 +129,8 @@ cLog::cLog(const wchar_t* pFileName, unsigned int nBufferSize)
     m_bDeleteMe = false;
     m_nBufferSize = nBufferSize ? nBufferSize : s_nDefaultBufferSize;
     m_pInBuffer = (wchar_t*)AllocateNormal(m_nBufferSize * sizeof(wchar_t), 16, eMem_Default);
-    m_pInsertPoint = m_pInBuffer;
     m_pOutBuffer = (wchar_t*)AllocateNormal(m_nBufferSize * sizeof(wchar_t), 16, eMem_Default);
+    m_pInsertPoint = m_pInBuffer;
 }
 
 // retail 8237C948. Appends the closing banner and frees both buffers. Does not flush what is still in
@@ -186,7 +185,7 @@ void cLog::OutputString(const wchar_t* pString)
     do
     {
         m_FlipCriticalSection.Lock();
-        if (nLen < m_nBufferSize - (m_pInsertPoint - m_pInBuffer) - 2)
+        if (m_nBufferSize - (m_pInsertPoint - m_pInBuffer) - 2 > nLen)
         {
             for (unsigned int i = 0; i < nLen; ++i)
                 m_pInsertPoint[i] = pString[i];

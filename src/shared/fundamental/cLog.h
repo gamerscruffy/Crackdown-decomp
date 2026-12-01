@@ -55,9 +55,9 @@ private:
     void FlipBuffers()
     {
         m_FlipCriticalSection.Lock();
-        wchar_t* pOut = m_pOutBuffer;
-        m_pOutBuffer = m_pInBuffer;
-        m_pInBuffer = pOut;
+        wchar_t* pIn = m_pInBuffer;
+        m_pInBuffer = m_pOutBuffer;
+        m_pOutBuffer = pIn;
         m_pInsertPoint = m_pInBuffer;
         *m_pInsertPoint = 0;
         m_FlipCriticalSection.Release();

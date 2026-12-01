@@ -16,6 +16,7 @@ Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the
   `gamerscruffy <gamerscruffy@users.noreply.github.com>` (git hooks enforce it); keep the user's email private.
 - `C:\Users\Colton\Downloads\Decomp\Crackdown2-Decomp` is a friend's project: read-only.
 - `trail` for src lookups (ask/grep/note/check); one subagent at a time.
+-  Update readme progress at the end of every session.
 
 ## Workflow (tokens are the budget)
 1. New function: `python -I tools/fn.py 0xADDR` (tracker row, proto matches, strings, callers/callees,

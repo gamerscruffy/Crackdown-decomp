@@ -12,7 +12,7 @@ class cThreadSyncEvent : public cMultiThreadingObject
 {
 public:
     // retail 8237A090 (vtable 8209EE24): m_Handle = -1, then CreateEvent(0, bManualReset, FALSE, 0).
-    explicit cThreadSyncEvent(bool bManualReset);
+    explicit __declspec(noinline) cThreadSyncEvent(bool bManualReset); // retail never inlines it (cLog::RetCommitEvent calls 8237A090)
     virtual ~cThreadSyncEvent();                 // retail 8237A0F0
 
     // Inlined (cSpew::ShowSpewDialog, cThreadManager::ShutDownThread). SetEvent is retail 82743DB0.

@@ -283,7 +283,7 @@ public:
         : m_Attributes_Contiguous(attrs) { m_AttributeType = eMemoryAttributeType_Contiguous; }
     explicit cMemoryBlock(const cMemoryAttributes_XTL& attrs)
         : m_Attributes_XTL(attrs) { m_AttributeType = eMemoryAttributeType_XTL; }
-    cMemoryBlock(void* pUser, eMemCtorType ctorType); // retail 82380BC0 (leaf, no .pdata)
+    __declspec(noinline) cMemoryBlock(void* pUser, eMemCtorType ctorType); // retail 82380BC0 (leaf, no .pdata)
 
     void Allocate();                       // retail 82380A78
     void AllocatePhysical();               // retail 823808C8
