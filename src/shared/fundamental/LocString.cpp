@@ -33,7 +33,7 @@ sLocStringFileHeader* ReadLocStringFileHeader(cFile& File)
 }
 
 // Inlined into LoadLocStringBlob (no out-of-line copy in retail).
-static inline sLocStringHeader* ReadLocStringHeader(cFile& File)
+static __forceinline sLocStringHeader* ReadLocStringHeader(cFile& File)
 {
     sLocStringHeader* pHeader = new (eMem_System, __FILE__, 124) sLocStringHeader;
     pHeader->m_nTableSize = File.ReadUInt32();
@@ -50,12 +50,12 @@ sLocStringEntry* ReadLocStringIndex(cFile& File, const sLocStringHeader* pHeader
     sLocStringEntry* aEntries = new (eMem_System, __FILE__, 149) sLocStringEntry[pHeader->m_uNumberOfEntries];
     for (unsigned int i = 0; i < pHeader->m_uNumberOfEntries; i++)
     {
-        aEntries[i].m_wID = File.ReadUInt16();
+        aEntries[i].m_wID = File.ReadUInt16_Inlined();
         aEntries[i].m_dwOffset = File.ReadUInt32();
     }
 
     // Terminating entry, skipped.
-    File.ReadUInt16();
+    File.ReadUInt16_Inlined();
     File.ReadUInt32();
 
     File.Tell();
@@ -66,17 +66,25 @@ sLocStringEntry* ReadLocStringIndex(cFile& File, const sLocStringHeader* pHeader
 // it (so CR LF becomes LF), but the count is not adjusted: each CR makes the loop read one character past
 // the data, which comes back as 0xFFFF once the end of the file is reached.
 // ORIGINAL BUG: EOF is tested after the read, so the file's last character is replaced by 0xFFFF.
+// Inlined into ReadLocStringData: the wide counterpart of cFile::ReadChar (-1 at EOF, CR replaced by the
+// character after it).
+static __forceinline wchar_t ReadLocStringChar(cFile& File)
+{
+    wchar_t c = File.ReadUInt16_Inlined();
+    if (File.IsEOF_Inlined())
+        return (wchar_t)-1;
+    if (c == L'\r')
+        c = File.ReadUInt16();
+    return c;
+}
+
 wchar_t* ReadLocStringData(cFile& File, const sLocStringHeader* pHeader)
 {
     unsigned int nChars = (pHeader->m_nTableSize - pHeader->m_uNumberOfEntries * sizeof(sLocStringEntry) - 14) / 2;
 
     wchar_t* pData = new (eMem_System, __FILE__, 176) wchar_t[nChars];
-    wchar_t* p = pData;
-    for (; nChars != 0; nChars--)
-    {
-        unsigned short c = File.ReadUInt16(); // inlined
-        *p++ = File.IsEOF_Inlined() ? 0xFFFF : (c == L'\r' ? File.ReadUInt16() : c); // IsEOF inlined; second read called
-    }
+    for (unsigned int i = 0; i < nChars; i++)
+        pData[i] = ReadLocStringChar(File);
     return pData;
 }
 
@@ -86,32 +94,33 @@ sLocStringBlob* LoadLocStringBlob(const char* pPath)
     cFile File;
     cString path(pPath);
 
-    if (!File.Open(path.c_str(), GENERIC_READ, 0, eByteOrder_Swapped))
-        return 0;
-
-    sLocStringFileHeader* pFileHeader = ReadLocStringFileHeader(File);
-    // ORIGINAL BUG: no null check; a file with the wrong magic crashes here.
-    File.Seek(pFileHeader->m_aSectionOffsets[0]);
-
-    sLocStringBlob* pBlob = (sLocStringBlob*)FunMalloc(sizeof(sLocStringBlob), 0, eMem_System, false,
-                                                       eMemCtorType_None, __FILE__, 205);
-    pBlob->m_pHeader = 0;
-    pBlob->m_aStringIndex = 0;
-    pBlob->m_pStringData = 0;
-
-    pBlob->m_pHeader = ReadLocStringHeader(File);
-    pBlob->m_aStringIndex = ReadLocStringIndex(File, pBlob->m_pHeader);
-    pBlob->m_pStringData = ReadLocStringData(File, pBlob->m_pHeader);
-
-    if (pFileHeader->m_aSectionOffsets != 0)
+    if (File.Open(path.c_str(), GENERIC_READ, 0, eByteOrder_Swapped))
     {
-        delete[] pFileHeader->m_aSectionOffsets;
-        pFileHeader->m_aSectionOffsets = 0;
-    }
-    delete pFileHeader; // null check folded away (already dereferenced)
+        sLocStringFileHeader* pFileHeader = ReadLocStringFileHeader(File);
+        // ORIGINAL BUG: no null check; a file with the wrong magic crashes here.
+        File.Seek(pFileHeader->m_aSectionOffsets[0]);
 
-    File.Close();
-    return pBlob;
+        sLocStringBlob* pBlob = (sLocStringBlob*)FunMalloc(sizeof(sLocStringBlob), 0, eMem_System, false,
+                                                           eMemCtorType_None, __FILE__, 205);
+        pBlob->m_pHeader = 0;
+        pBlob->m_aStringIndex = 0;
+        pBlob->m_pStringData = 0;
+
+        pBlob->m_pHeader = ReadLocStringHeader(File);
+        pBlob->m_aStringIndex = ReadLocStringIndex(File, pBlob->m_pHeader);
+        pBlob->m_pStringData = ReadLocStringData(File, pBlob->m_pHeader);
+
+        if (pFileHeader->m_aSectionOffsets != 0)
+        {
+            delete[] pFileHeader->m_aSectionOffsets;
+            pFileHeader->m_aSectionOffsets = 0;
+        }
+        delete pFileHeader; // null check folded away (already dereferenced)
+
+        File.Close();
+        return pBlob;
+    }
+    return 0;
 }
 
 // retail 82382EC8 (leaf, no .pdata). The key is the ID itself (see cLocalisedString::LookupString).

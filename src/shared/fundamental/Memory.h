@@ -328,7 +328,7 @@ inline void* AllocateNormal(unsigned int nSize, unsigned int nAlignment, eMemTyp
 
 // C-style entry points (names/signatures from Burn's PDB). Callers pass __FILE__/__LINE__ even in
 // Final; retail ignores pFile/nLine and, apart from FunFree, the ctor type.
-void* FunMalloc(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero,
+__declspec(noinline) void* FunMalloc(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero,
                 eMemCtorType ctorType, const char* pFile, unsigned int nLine);               // retail 82380E50
 void* FunMalloc_Contiguous(unsigned int nSize, unsigned int nAlignment, eMemType memType, unsigned long attributes,
                            eMemCtorType ctorType, const char* pFile, unsigned int nLine);    // retail 82380EE8

@@ -89,13 +89,14 @@ cString cLocalisedString::GetLocalisedPath()
 // game:\Local\<locale>\<pName>.str. Note m_Name keeps the old name when only freeing.
 void cLocalisedString::Load(const wchar_t* pName)
 {
-    if (m_pBlob != 0)
+    sLocStringBlob* pBlob = m_pBlob;
+    if (pBlob != 0)
     {
         // The deletes and FunFree are inlined here (cMemoryBlock + Deallocate each).
-        delete m_pBlob->m_pHeader;
-        delete[] m_pBlob->m_aStringIndex;
-        delete[] m_pBlob->m_pStringData;
-        FunFree(m_pBlob, eMemCtorType_None, __FILE__, __LINE__);
+        delete pBlob->m_pHeader;
+        delete[] pBlob->m_aStringIndex;
+        delete[] pBlob->m_pStringData;
+        FunFree(pBlob, eMemCtorType_None, __FILE__, __LINE__);
         m_pBlob = 0;
     }
 
@@ -111,10 +112,18 @@ void cLocalisedString::Load(const wchar_t* pName)
 // m_Name are left to the (inlined) member destructors.
 void cLocalisedString::Term()
 {
-    while (!m_IdStrings.empty())
+    while (m_IdStrings.size() != 0)
     {
         cString* pString = m_IdStrings.back();
-        delete pString;
+        // Source: delete pString. Retail inlines the destructor (loop body; see cString::TidyInLoop) and
+        // operator delete with their cMemoryBlocks in separate stack slots; calling operator delete here
+        // lets our build share one slot, so its body is written out.
+        if (pString != 0)
+        {
+            pString->TidyInLoop();
+            cMemoryBlock block(pString, eMemCtorType_New);
+            block.Deallocate();
+        }
         m_IdStrings.pop_back();
     }
     Load(0);

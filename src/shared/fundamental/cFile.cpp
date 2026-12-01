@@ -11,19 +11,6 @@
 namespace Fun_Runtime
 {
 
-// Reverses the bytes of v in place (unrolled: [0]<->[n-1], [1]<->[n-2], ...). Inlined everywhere.
-template <typename T>
-static inline void SwapBytes(T& v)
-{
-    unsigned char* p = (unsigned char*)&v;
-    for (unsigned int i = 0; i < sizeof(T) / 2; i++)
-    {
-        unsigned char c = p[i];
-        p[i] = p[sizeof(T) - 1 - i];
-        p[sizeof(T) - 1 - i] = c;
-    }
-}
-
 // Copies a wide path into a char buffer by truncating each character (no code page conversion), stopping
 // at nSize - 1 characters. Inlined into OpenForWrite, DoesFileExist and FindFirstFile.
 static inline void NarrowPath(char* pDst, const wchar_t* pSrc, unsigned int nSize)

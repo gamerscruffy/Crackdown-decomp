@@ -5598,7 +5598,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82381AA8,296,0,0,matched,cLocalisedString::GetLanguageCode
 0x82381BD0,180,3,0,matched,cLocalisedString::GetLocalisedPath
 0x82381C88,428,3,0,functional,cLocalisedString::Load
-0x82381E38,240,3,0,functional,cLocalisedString::Term
+0x82381E38,240,3,0,matched,cLocalisedString::Term
 0x82381F28,204,3,0,matched,cLocalisedString::GetString
 0x82381FF8,352,3,0,functional,cLocalisedString::LookupString
 0x82382158,88,5,0,matched,Fun_vsnwprintf
@@ -5609,9 +5609,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82382388,124,10,0,matched,cStringc::Format
 0x82382408,128,10,0,matched,Fun_snwprintf_Count
 0x82382488,1236,3,0,functional,FormatByteSize
-0x82382960,276,3,0,functional,ReadLocStringFileHeader
-0x82382A78,328,3,0,functional,ReadLocStringIndex
-0x82382BC0,316,3,0,functional,ReadLocStringData
+0x82382960,276,3,0,matched,ReadLocStringFileHeader
+0x82382A78,328,3,0,matched,ReadLocStringIndex
+0x82382BC0,316,3,0,matched,ReadLocStringData
 0x82382D00,456,3,0,functional,LoadLocStringBlob
 0x82382EC8,16,0,0,matched,CompareLocStringEntry
 0x82382ED8,92,4,0,todo,sub_82382ED8

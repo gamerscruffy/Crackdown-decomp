@@ -22,6 +22,19 @@ enum eByteOrder
 };
 
 // 0x0c bytes; vtable retail 82088280 (one slot: the deleting destructor).
+// Reverses the bytes of v in place (unrolled: [0]<->[n-1], [1]<->[n-2], ...). Inlined everywhere.
+template <typename T>
+static inline void SwapBytes(T& v)
+{
+    unsigned char* p = (unsigned char*)&v;
+    for (unsigned int i = 0; i < sizeof(T) / 2; i++)
+    {
+        unsigned char c = p[i];
+        p[i] = p[sizeof(T) - 1 - i];
+        p[sizeof(T) - 1 - i] = c;
+    }
+}
+
 class cFile
 {
 public:
@@ -80,8 +93,20 @@ public:
     __forceinline bool IsEOF_Inlined() { return Tell() >= GetSize(); }
     bool Write(const void* pData, DWORD nSize);   // retail 8237A480
     void WriteUInt32(unsigned int value);         // retail 8237A4D8
-    unsigned int ReadUInt32();                    // retail 8237A540
-    unsigned short ReadUInt16();                  // retail 8237A5C0 (also inlined)
+    __declspec(noinline) unsigned int ReadUInt32();   // retail 8237A540 (never inlined)
+    // retail 8237A5C0. LTCG inlined it only into LocString's index and data readers; those sites call
+    // ReadUInt16_Inlined.
+    __declspec(noinline) unsigned short ReadUInt16();
+    // Modelling only, not a retail member: ReadUInt16's body forced inline.
+    __forceinline unsigned short ReadUInt16_Inlined()
+    {
+        unsigned short value = 0;
+        DWORD nRead = 0;
+        ReadFile(m_Handle, &value, sizeof(value), &nRead, 0);
+        if (m_ByteOrder != eByteOrder_Native)
+            SwapBytes(value);
+        return value;
+    }
     unsigned int Read(void* pData, unsigned int nSize); // Burn member, inlined only (bytes read)
     unsigned char ReadUInt8();                    // Burn member, inlined only
     // retail 8237A630 (-1 at EOF; Burn: char). All 7 retail callers call it out of line.
