@@ -45,6 +45,7 @@ Closure *luaF_newLclosure (lua_State *L, int nelems, TObject *e) {
 }
 
 
+#pragma inline_depth(0)  /* retail keeps this function's callees out of line */
 UpVal *luaF_findupval (lua_State *L, StkId level) {
   GCObject **pp = &L->openupval;
   UpVal *p;
@@ -61,6 +62,7 @@ UpVal *luaF_findupval (lua_State *L, StkId level) {
   *pp = valtogco(v);
   return v;
 }
+#pragma inline_depth()
 
 
 void luaF_close (lua_State *L, StkId level) {

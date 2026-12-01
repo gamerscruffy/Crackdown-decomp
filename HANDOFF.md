@@ -1,11 +1,8 @@
-# Handoff (2026-12-01, session 44: Lua finished — free-path inlining + per-function inline_depth)
-- STATUS: 2181 matched (+32), 618 functional, no regressions. No Lua todo rows left (82AD8000-82AF9000).
-- luaM_free/freelem/freearray -> forceinline luaM_freeaux (lstate.h; l_freefn now extern): retail inlines the size==0 path.
-- `#pragma inline_depth(0)`..`inline_depth()` around one function survives LTCG: keeps that caller's callees out of line
-  without touching other call sites. Kept on 20 Lua functions (auto-trialled; kept only if matches grew, none lost).
-  Do NOT use it on functions retail inlines into callers (luaL_checkany: blocked inlining into 9 luaB_* -> reverted).
-- Session-43 noinline pins are unchanged. noinline trials on out-of-line statics (callTM, DumpLocals, settabsi, tag_error)
-  gained nothing. Near-misses (pragma fixed one, broke another): luaX_syntaxerror, new_localvarstr, newfile, luaL_optlstring.
-- Next module: script expose. cExposeManager::Instance 825608A8 (0xC60, 2nd vptr at +0x430, three inline 256-ptr arrays
-  at +0x30/+0x450/+0x860). 232 static inits 82AFC0E8..: two std::list<.., cAllocator<eMem_Script=0x37>> heads
-  (825640B0 = 12-byte node allocate), register `this` in manager, derived vptr, atexit dtor. Not in Burn PDB or CD2.
+# Handoff (2026-12-01, session 45: script expose, small start)
+- STATUS: 2182 matched (+1 ExposeGetVector3 82561000), 619 functional (+cExposeManager::Instance 825608A8, 164/168 bytes). No regressions.
+- New file src/shared/script/cExposeManager.cpp: manager = two polymorphic registry bases (+0x00 / +0x430, 256 slots each) + third inline registry at +0x850.
+- Lua glue that calls lua_type/lua_touserdata/lua_tonumber from NEW C++ code (82560EB8/F20/F88 userdata readers, 825613F0 GetNumberField, 82561480, 825611D0) regresses
+  luaH_new + luaF_findupval (LTCG inline budget shifts). luaF_findupval fixed by inline_depth(0) in lfunc.c; luaH_new can't be (depth0=136B, 1+=276B, retail 160B).
+  Those readers were removed from the build; retry after solving luaH_new (retail inlines luaC_link only, keeps luaM_malloc out of line).
+- Static-init groups 82AFC0E8..82B60000 (~1250 fns, 12 shapes): all blocked on their owning TUs (std::map statics, string tables, expose registrars); write TUs, not generators.
+- Next: finish cExposeManager (Instance +4 bytes, dtors 82560628/82561668/825616D0 = fixed 256-slot vector clear), then 82560008 traceback, 560320/5603A0 Lua allocator glue.
