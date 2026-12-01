@@ -572,7 +572,7 @@ bool cMemoryLimit::LimitExceeded(eMemType memType, eLimit limit)
     return nLimit != 0 && nUsage > nLimit;
 }
 
-bool MemoryLimitExceeded(eMemType memType)
+__forceinline bool MemoryLimitExceeded(eMemType memType) // inlined into MemoryLimitTerm; no out-of-line copy
 {
     for (int limit = 0; limit < cMemoryLimit::Limit_End; ++limit)
     {
@@ -586,22 +586,59 @@ bool MemoryLimitExceeded(eMemType memType)
 // <root>LogFiles\MemoryUsage.txt, then frees the limits and the marker.
 // ORIGINAL BUG: the file handle is not checked; if _wfopen fails, fwprintf and fclose get 0.
 // The label already ends in ':' (padded to 24 columns) before "%s: %s" adds another.
+struct cStringStorage { __declspec(align(8)) unsigned int m_Words[(sizeof(cString) + 3) / 4]; };
+#define MEM_LOOP_STRING(name) cStringStorage name##Storage; \
+    cString& name = *(cString*)&name##Storage
 void MemoryLimitTerm()
 {
-    cString fileName = RetOutputDir() + L"LogFiles\\" + L"MemoryUsage.txt";
+    MEM_LOOP_STRING(fileName); // destructor inlined too (TidyInLoop at the end)
+    fileName.CopyConstructInPlace(RetOutputDir() + L"LogFiles\\" + L"MemoryUsage.txt");
     FILE* pFile = _wfopen(fileName.c_str(), L"w"); // retail 82ABA028
     fwprintf(pFile, L"Maximum Memory Usage\n");    // retail 82ABADB0
     fwprintf(pFile, L"====================\n\n");
 
+    // Modelling: retail's LTCG inlined the construction and destruction of every loop-body string, so each
+    // lives in raw storage and is ended by hand (cString::InitInLoop/TidyInLoop, as in cFile::DelTree). The
+    // plain source is:
+    //     cString name(GetMemTypeName((eMemType)type));
+    //     name = cString(name + L":").PadWith(24, L' ');
+    //     fwprintf(pFile, L"%s: %s", name.c_str(),
+    //              FormatByteSize(RetMaxMemTypeAllocated((eMemType)type), 12, 0, 1).c_str());
     for (unsigned int type = 0; type < eMem_Max; ++type) // unsigned: retail counts down (int walks pointers)
     {
-        cString name(GetMemTypeName((eMemType)type));
-        name = cString(name + L":").PadWith(24, L' ');
-        fwprintf(pFile, L"%s: %s", name.c_str(),
-                 FormatByteSize(RetMaxMemTypeAllocated((eMemType)type), 12, 0, 1).c_str());
+        MEM_LOOP_STRING(name);
+        const wchar_t* pName = GetMemTypeName((eMemType)type);
+        name.InitInLoop();
+        name.assign(pName);
+        {
+            MEM_LOOP_STRING(label);
+            MEM_LOOP_STRING(padded);
+            cString::MyBase& labelRef = *new (&labelStorage) cString::MyBase(name + L":");
+            padded.InitInLoop();
+            padded.assign(labelRef);
+            unsigned int nSize = padded.size();
+            if (nSize < 24) // PadWith(24, L' ')
+            {
+                MEM_LOOP_STRING(pad);
+                pad.InitInLoop();
+                pad.assign(24 - nSize, L' ');
+                padded.append(pad);
+                pad.TidyInLoop();
+            }
+            name.assign(padded);
+            padded.TidyInLoop();
+            label.TidyInLoop();
+        }
+        {
+            MEM_LOOP_STRING(size);
+            new (&sizeStorage) cString(FormatByteSize(RetMaxMemTypeAllocated((eMemType)type), 12, 0, 1));
+            fwprintf(pFile, L"%s: %s", name.c_str(), size.c_str());
+            size.TidyInLoop();
+        }
         if (MemoryLimitExceeded((eMemType)type))
             fwprintf(pFile, L"       BUDGET EXCEEDED");
         fwprintf(pFile, L"\n");
+        name.TidyInLoop();
     }
 
     fclose(pFile); // retail 82AB7048
@@ -613,6 +650,7 @@ void MemoryLimitTerm()
     }
     delete cMemoryLimit::m_pInstance;
     cMemoryLimit::m_pInstance = 0;
+    fileName.TidyInLoop();
 }
 
 } // namespace Fun_Runtime

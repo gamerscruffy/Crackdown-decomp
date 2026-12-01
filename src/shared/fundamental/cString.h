@@ -115,6 +115,17 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wc
     return (append((size_type)1, _Ch));
 }
 
+// retail 82211E38: operator+(str, ptr) stays out of line (our LTCG inlined it inside MemoryLimitTerm's
+// loop). Stock VS2005 <string> body, only noinline added.
+template<> inline __declspec(noinline)
+std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >
+std::operator+(
+    const std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >& _Left,
+    const wchar_t* _Right)
+{
+    return (std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >(_Left) += _Right);
+}
+
 // retail 8213C750: insert(it, ch) stays out of line (cFile::ReadLine's loop calls it after inlining
 // push_back). Stock VS2005 <xstring> body, only noinline added.
 template<> inline __declspec(noinline)
@@ -263,6 +274,13 @@ public:
     // cLocalisedString::GetLocalisedPath (return value built in place).
     enum eInlineCtor { InlineCtor };
     __forceinline cString(const MyBase& s, eInlineCtor) : MyBase(s) {}
+    // Modelling only: that copy constructor's body (out-of-line _Tidy, then assign(s, 0, npos)) run on raw
+    // storage, for a string whose destructor retail inlined (MemoryLimitTerm's fileName; see TidyInLoop).
+    __forceinline void CopyConstructInPlace(const MyBase& s)
+    {
+        _Tidy();
+        assign(s, 0, npos);
+    }
     cString(unsigned int nCount, wchar_t ch) : MyBase(nCount, ch) {} // assign(count, ch) is retail 82283208
     explicit cString(unsigned int n);                // retail 821E8C80: Printf(L"%u", n)
     explicit cString(float f);                        // retail 821E8C20: Printf(L"%.3f", f)

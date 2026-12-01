@@ -1,11 +1,9 @@
-# Handoff (2026-12-01, session 34: functional -> matched sweep)
-- STATUS: **169 matched** (was 164), 37 functional. `python -I tools/build.py`.
-- Wins: RetIDToClassMap + cThreadManager ctor (forceinline explicit specialisations of map()/_Tree()/_Init for that
-  map's traits, allocate stays out of line), cAllocationTypeSize::Instance + MemoryLimitInit (forceinline ctors;
-  loop index type/`!=` decide counting style; QPC into a local), cFile::CreateDir (one combined `||` test).
-- Tool: `PEDIFF_CONTEXT=N` / `PEDIFF_MAX=N` env vars widen `build.py --diff` output.
-- Dead ends this session (see trail learnings): InitString, LockAccessToThreads, OutputString (sthx operand order),
-  Allocate (r28/r29 swap), Have (needs its caller), list _Insert (needs noinline <stdexcept> members).
-- NEXT: MemoryLimitTerm (retail inlines cString(const basic_string&) here: try a forceinline helper), then
-  OutputClassList / LoadLocStringBlob (~cFile inlining), cRandManager group.
-- Leftover untracked: src/shared/explosionmanager/ExplosionConsts*.{h,cpp} (unused; delete with user OK).
+# Handoff (2026-12-01, session 35: functional -> matched sweep)
+- STATUS: **169 matched**, 37 functional (no change). `python -I tools/build.py`.
+- MemoryLimitTerm 261 -> 195 words: loop strings in raw storage (MEM_LOOP_STRING + InitInLoop/TidyInLoop),
+  noinline std::operator+(wstring, const wchar_t*) (82211E38), cString::CopyConstructInPlace for fileName,
+  MemoryLimitExceeded forceinline. Remaining = stack slots/frame size (0x250 vs 0x290) + regs (DelTree blocker).
+- ThreadEntry (1 word): TLS slot offset 0x20 vs ours 4 = link-order of other __declspec(thread) vars; skip.
+- Dead ends unchanged: InitString, LockAccessToThreads, OutputString, Allocate, Have, list _Insert, Register.
+- NEXT: OutputClassList / LoadLocStringBlob (~cFile inlining), RetCurrentThread, cSpew::RemoveCrashHandler.
+- Leftover untracked: src/shared/explosionmanager/ExplosionConsts*.{h,cpp}, tools/xdk_fake_vs2005.ps1, `105` (ask user).
