@@ -141,33 +141,36 @@ void cMemoryAttributes_XTL::WriteHeader(cMemoryHeader* pHeader) const
 // retail 82380490 (leaf). Physical blocks decode XALLOC_PHYSICAL_ALIGNMENT_*, heap blocks XALLOC_ALIGNMENT_*.
 unsigned int cMemoryAttributes_XTL::Alignment() const
 {
-    switch (cMemoryAttributes_XTL::MemoryPool()) // inlined: bit 31, 0 = heap, 1 = physical
+    switch (m_Attributes >> 31) // dwMemoryType
     {
-    case eMemoryPool_DougLea:
+    case XALLOC_MEMTYPE_PHYSICAL:
         switch (XTL_ALIGNMENT(m_Attributes))
         {
-        case 1: return 4;
-        case 2: return 8;
-        case 4: return 16;
-        default: return 16;
-        }
-    case eMemoryPool_ContiguousPhysical:
-        switch (XTL_ALIGNMENT(m_Attributes))
-        {
-        case 2: return 4;
-        case 3: return 8;
-        case 4: return 16;
-        case 5: return 0x20;
-        case 6: return 0x40;
-        case 7: return 0x80;
-        case 8: return 0x100;
-        case 9: return 0x200;
-        case 10: return 0x400;
-        case 11: return 0x800;
-        // ORIGINAL BUG: 13 (XALLOC_PHYSICAL_ALIGNMENT_8K) has no case and gets the 4K default.
-        case 14: return 0x4000;
-        case 15: return 0x8000;
+        case XALLOC_PHYSICAL_ALIGNMENT_DEFAULT: return 0x1000;
+        case XALLOC_PHYSICAL_ALIGNMENT_4:    return 4;
+        case XALLOC_PHYSICAL_ALIGNMENT_8:    return 8;
+        case XALLOC_PHYSICAL_ALIGNMENT_16:   return 16;
+        case XALLOC_PHYSICAL_ALIGNMENT_32:   return 0x20;
+        case XALLOC_PHYSICAL_ALIGNMENT_64:   return 0x40;
+        case XALLOC_PHYSICAL_ALIGNMENT_128:  return 0x80;
+        case XALLOC_PHYSICAL_ALIGNMENT_256:  return 0x100;
+        case XALLOC_PHYSICAL_ALIGNMENT_512:  return 0x200;
+        case XALLOC_PHYSICAL_ALIGNMENT_1K:   return 0x400;
+        case XALLOC_PHYSICAL_ALIGNMENT_2K:   return 0x800;
+        case XALLOC_PHYSICAL_ALIGNMENT_4K:   return 0x1000;
+        // ORIGINAL BUG: XALLOC_PHYSICAL_ALIGNMENT_8K has no case and gets the 4K default.
+        case XALLOC_PHYSICAL_ALIGNMENT_16K:  return 0x4000;
+        case XALLOC_PHYSICAL_ALIGNMENT_32K:  return 0x8000;
         default: return 0x1000;
+        }
+    case XALLOC_MEMTYPE_HEAP:
+        switch (XTL_ALIGNMENT(m_Attributes))
+        {
+        case XALLOC_ALIGNMENT_DEFAULT: return 16;
+        case XALLOC_ALIGNMENT_4:  return 4;
+        case XALLOC_ALIGNMENT_8:  return 8;
+        case XALLOC_ALIGNMENT_16: return 16;
+        default: return 16;
         }
     default:
         return 16;
@@ -180,8 +183,9 @@ unsigned long cMemoryAttributes_XTL::ContiguousAttributes() const
     switch (XTL_PROTECT(m_Attributes))
     {
     case 0: return MEM_LARGE_PAGES | PAGE_WRITECOMBINE | PAGE_READWRITE; // XALLOC_MEMPROTECT_WRITECOMBINE_LARGE_PAGES
-    case 1: return PAGE_NOCACHE | PAGE_READWRITE;
-    case 3: return PAGE_WRITECOMBINE | PAGE_READWRITE;
+    case 3: return PAGE_WRITECOMBINE | PAGE_READWRITE;       // XALLOC_MEMPROTECT_WRITECOMBINE
+    case 1: return PAGE_NOCACHE | PAGE_READWRITE;           // XALLOC_MEMPROTECT_NOCACHE
+    case 2: return PAGE_READWRITE;                          // XALLOC_MEMPROTECT_READWRITE
     default: return PAGE_READWRITE;
     }
 }
@@ -193,27 +197,30 @@ eMemType_XTL cMemoryAttributes_XTL::XTLMemoryType() const
     unsigned int id = XTL_ALLOCATORID(m_Attributes);
     switch (id)
     {
-    case 0x80: return eMemType_XTL_D3D;
-    case 0x81: return eMemType_XTL_D3DX;
-    case 0x82: return eMemType_XTL_XAudio;
-    case 0x83: return eMemType_XTL_System;
-    case 0x84: return eMemType_XTL_XACT;
-    case 0x85: return eMemType_XTL_Kernel;
-    case 0x86: return eMemType_XTL_Kernel;
-    case 0x87: return eMemType_XTL_Debug;
-    case 0x88: return eMemType_XTL_XGraphics;
-    case 0x89: return eMemType_XTL_XOnline;
-    case 0x8A: return eMemType_XTL_Voice_LowLevel;
-    case 0x8B: return eMemType_XTL_Voice_HighLevel;
-    case 0x8C: return eMemType_XTL_USB;
-    case 0x8D: return eMemType_XTL_XMV;
-    case 0x8E: return eMemType_XTL_D3DShaderCompiler;
-    case 0x8F: return eMemType_XTL_XUI;
-    case 0x90: return eMemType_XTL_Async;
+    case 0x80: return eMemType_XTL_D3D;              // eXALLOCAllocatorId_D3D
+    case 0x81: return eMemType_XTL_D3DX;             // eXALLOCAllocatorId_D3DX
+    case 0x8D: return eMemType_XTL_D3DShaderCompiler; // eXALLOCAllocatorId_SHADERCOMPILER
+    case 0x87: return eMemType_XTL_XGraphics;        // eXALLOCAllocatorId_XGRAPHICS
+    case 0x8C: return eMemType_XTL_XMV;              // eXALLOCAllocatorId_XMV
+    case 0x8E: return eMemType_XTL_XUI;              // eXALLOCAllocatorId_XUI
+    case 0x82: return eMemType_XTL_XAudio;           // eXALLOCAllocatorId_XAUDIO
+    case 0x84: return eMemType_XTL_XACT;             // eXALLOCAllocatorId_XACT
+    case 0x8A: return eMemType_XTL_Voice_HighLevel;  // eXALLOCAllocatorId_XHV
+    case 0x89: return eMemType_XTL_Voice_LowLevel;   // eXALLOCAllocatorId_XVOICE
+    case 0x88: return eMemType_XTL_XOnline;          // eXALLOCAllocatorId_XONLINE
+    case 0x90: return eMemType_XTL_Camera;           // eXALLOCAllocatorId_XCAM
+    case 0x8B: return eMemType_XTL_USB;              // eXALLOCAllocatorId_USB
+    case 0x8F: return eMemType_XTL_Async;            // eXALLOCAllocatorId_XASYNC
+    case 0x86: return eMemType_XTL_Debug;            // eXALLOCAllocatorId_XBDM
+    case 0x85: return eMemType_XTL_Kernel;           // eXALLOCAllocatorId_XBOXKERNEL
+    case 0x83: return eMemType_XTL_System;           // eXALLOCAllocatorId_XAPI
+    default:
+        if (XTL_ALLOCATORID(m_Attributes) >= eXALLOCAllocatorId_MiddlewareReservedMin && XTL_ALLOCATORID(m_Attributes) <= eXALLOCAllocatorId_MiddlewareReservedMax)
+            return eMemType_XTL_Middleware;
+        if (id <= eXALLOCAllocatorId_GameMax)
+            return eMemType_XTL_Game;
+        return eMemType_XTL_Other;
     }
-    if (id >= 0xC0 && id <= 0xFF)
-        return eMemType_XTL_Middleware;
-    return id > 0x7F ? eMemType_XTL_Other : eMemType_XTL_Game;
 }
 
 // --- cMemoryBlock --------------------------------------------------------------------------------
