@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cAmmoBox, 0x4F0);
 
 // retail 82B1CB98: static initialiser registering the class's spawn function with the GOM (object 8306BC0D).
 GOM_REGISTER_SPAWNABLE(cAmmoBox);
+
+class cEquipment
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82353590
+};
+
+// retail 82B1CAE0: cAmmoBox inherits cEquipment (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAmmoBox_cEquipment(*cAmmoBox::RetClass(), *cEquipment::RetClass());

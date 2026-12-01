@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cVOATriggerZone = cVOATriggerZone::RetClass();
 
 // retail 82B44AD0: static initialiser registering the class with the RWS class factory (object 831A0F4F).
 RWS_REGISTERCLASS(cVOATriggerZone, 0x320);
+
+class cZone
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 826A3818
+};
+
+// retail 82B44B48: cVOATriggerZone inherits cZone (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVOATriggerZone_cZone(*cVOATriggerZone::RetClass(), *cZone::RetClass());

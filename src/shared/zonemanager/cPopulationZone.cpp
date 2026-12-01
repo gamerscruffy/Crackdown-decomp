@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cPopulationZone = cPopulationZone::RetClass();
 
 // retail 82B44D10: static initialiser registering the class with the RWS class factory (object 831A2A86).
 RWS_REGISTERCLASS(cPopulationZone, 0x820);
+
+class cZone
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 826A3818
+};
+
+// retail 82B44D88: cPopulationZone inherits cZone (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPopulationZone_cZone(*cPopulationZone::RetClass(), *cZone::RetClass());

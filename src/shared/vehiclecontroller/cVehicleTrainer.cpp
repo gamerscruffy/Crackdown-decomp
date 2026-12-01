@@ -23,3 +23,21 @@ Fun_Runtime::cClass* g_pClass_cVehicleTrainer = cVehicleTrainer::RetClass();
 
 // retail 82B3EC78: static initialiser registering the class with the RWS class factory (object 830D21D4).
 RWS_REGISTERCLASS(cVehicleTrainer, 0x4A0);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B3EBA8: cVehicleTrainer inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleTrainer_cNonGameBase(*cVehicleTrainer::RetClass(), *cNonGameBase::RetClass());
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82B3EC10: cVehicleTrainer inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleTrainer_cDebugPageHandler(*cVehicleTrainer::RetClass(), *cDebugPageHandler::RetClass());

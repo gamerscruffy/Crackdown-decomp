@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cMovingPlatform, 0x850);
 
 // retail 82B2FC90: static initialiser registering the class's spawn function with the GOM (object 830A77B3).
 GOM_REGISTER_SPAWNABLE(cMovingPlatform);
+
+class cProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82516D10
+};
+
+// retail 82B2FBD8: cMovingPlatform inherits cProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMovingPlatform_cProp(*cMovingPlatform::RetClass(), *cProp::RetClass());

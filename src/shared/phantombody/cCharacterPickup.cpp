@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cCharacterPickup, 0x1D0);
 
 // retail 82B29AA0: static initialiser registering the class's spawn function with the GOM (object 830966ED).
 GOM_REGISTER_SPAWNABLE(cCharacterPickup);
+
+class cPhantomBody
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8247D3F8
+};
+
+// retail 82B299E8: cCharacterPickup inherits cPhantomBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterPickup_cPhantomBody(*cCharacterPickup::RetClass(), *cPhantomBody::RetClass());

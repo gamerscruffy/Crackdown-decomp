@@ -18,3 +18,12 @@ Fun_Runtime::cClass* c2DActivityVolume::RetClass()
 
 // retail 82AF9750: static initialiser caching the class descriptor in 82DE6D58 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_c2DActivityVolume = c2DActivityVolume::RetClass();
+
+class cActivityVolume
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82134B08
+};
+
+// retail 82AF9778: c2DActivityVolume inherits cActivityVolume (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_c2DActivityVolume_cActivityVolume(*c2DActivityVolume::RetClass(), *cActivityVolume::RetClass());

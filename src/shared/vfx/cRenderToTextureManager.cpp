@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cRenderToTextureManager = cRenderToTextureManager:
 
 // retail 82B3FE68: static initialiser registering the class with the RWS class factory (object 83194DB9).
 RWS_REGISTERCLASS(cRenderToTextureManager, 0x120);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B3FE00: cRenderToTextureManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRenderToTextureManager_cNonGameBase(*cRenderToTextureManager::RetClass(), *cNonGameBase::RetClass());

@@ -18,3 +18,12 @@ RWS_REGISTERCLASS_FN(cDemoGame, cDemoGame::MakePrototype, 0x2D0);
 
 // retail 82B1FF88: static initialiser registering the class's spawn function with the GOM (object 830710B4).
 GOM_REGISTER_SPAWNABLE(cDemoGame);
+
+class cGameManager
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82388120
+};
+
+// retail 82B1FED0: cDemoGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDemoGame_cGameManager(*cDemoGame::RetClass(), *cGameManager::RetClass());

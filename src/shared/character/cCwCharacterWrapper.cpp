@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cCwCharacterWrapper, 0x2D90);
 
 // retail 82B14520: static initialiser registering the class's spawn function with the GOM (object 82E52860).
 GOM_REGISTER_SPAWNABLE(cCwCharacterWrapper);
+
+class cCwCharacter
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8229CA70
+};
+
+// retail 82B14468: cCwCharacterWrapper inherits cCwCharacter (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCwCharacterWrapper_cCwCharacter(*cCwCharacterWrapper::RetClass(), *cCwCharacter::RetClass());

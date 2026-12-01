@@ -61,3 +61,12 @@ void ConsoleCmd_decalfade(void* pObject, wchar_t* pArgs)
 {
     ((cProjectedDecal*)pObject)->m_fFadeTime = (float)_wtof(pArgs);
 }
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B40D60: cProjectedDecal inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cProjectedDecal_cNonGameBase(*cProjectedDecal::RetClass(), *cNonGameBase::RetClass());

@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cLandVehicle, 0x17F0);
 
 // retail 82B2BC98: static initialiser registering the class's spawn function with the GOM (object 8309E1F9).
 GOM_REGISTER_SPAWNABLE(cLandVehicle);
+
+class cVehicle
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 824CF798
+};
+
+// retail 82B2BBE0: cLandVehicle inherits cVehicle (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLandVehicle_cVehicle(*cLandVehicle::RetClass(), *cVehicle::RetClass());

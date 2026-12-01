@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cHWGrenadeProjectile, 0x530);
 
 // retail 82B1DD18: static initialiser registering the class's spawn function with the GOM (object 8306BC6D).
 GOM_REGISTER_SPAWNABLE(cHWGrenadeProjectile);
+
+class cHWProjectile
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82366680
+};
+
+// retail 82B1DC60: cHWGrenadeProjectile inherits cHWProjectile (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cHWGrenadeProjectile_cHWProjectile(*cHWGrenadeProjectile::RetClass(), *cHWProjectile::RetClass());

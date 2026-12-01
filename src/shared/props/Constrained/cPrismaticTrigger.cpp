@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cPrismaticTrigger, 0x1E0);
 
 // retail 82B30370: static initialiser registering the class's spawn function with the GOM (object 830A77CF).
 GOM_REGISTER_SPAWNABLE(cPrismaticTrigger);
+
+class cPhantomBody
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8247D3F8
+};
+
+// retail 82B302B8: cPrismaticTrigger inherits cPhantomBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPrismaticTrigger_cPhantomBody(*cPrismaticTrigger::RetClass(), *cPhantomBody::RetClass());

@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cGenVehicleProfile = cGenVehicleProfile::RetClass(
 
 // retail 82B2B538: static initialiser registering the class with the RWS class factory (object 8309E1CE).
 RWS_REGISTERCLASS(cGenVehicleProfile, 0x100);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B2B4D0: cGenVehicleProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGenVehicleProfile_cNonGameBase(*cGenVehicleProfile::RetClass(), *cNonGameBase::RetClass());

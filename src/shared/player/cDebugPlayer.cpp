@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cDebugPlayer = cDebugPlayer::RetClass();
 
 // retail 82B2DAB8: static initialiser registering the class with the RWS class factory (object 830A33BD).
 RWS_REGISTERCLASS(cDebugPlayer, 0x200);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B2DA50: cDebugPlayer inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDebugPlayer_cNonGameBase(*cDebugPlayer::RetClass(), *cNonGameBase::RetClass());

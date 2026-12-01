@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cDynamicInterestingObject::RetClass()
 
 // retail 82B0D078: static initialiser caching the class descriptor in 82E057F0 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cDynamicInterestingObject = cDynamicInterestingObject::RetClass();
+
+class cInterestingObject
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 821FC180
+};
+
+// retail 82B0D0A0: cDynamicInterestingObject inherits cInterestingObject (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDynamicInterestingObject_cInterestingObject(*cDynamicInterestingObject::RetClass(), *cInterestingObject::RetClass());

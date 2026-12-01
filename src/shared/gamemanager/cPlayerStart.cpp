@@ -14,3 +14,12 @@ Fun_Runtime::cClass* g_pClass_cPlayerStart = cPlayerStart::RetClass();
 
 // retail 82B20070: static initialiser registering the class with the RWS class factory (object 830710B6).
 RWS_REGISTERCLASS(cPlayerStart, 0x90);
+
+class cGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+};
+
+// retail 82B20008: cPlayerStart inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerStart_cGameBase(*cPlayerStart::RetClass(), *cGameBase::RetClass());

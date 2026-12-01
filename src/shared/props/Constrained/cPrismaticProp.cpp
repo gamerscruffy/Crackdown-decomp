@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cPrismaticProp, 0x910);
 
 // retail 82B2FF58: static initialiser registering the class's spawn function with the GOM (object 830A77C6).
 GOM_REGISTER_SPAWNABLE(cPrismaticProp);
+
+class cPivotBasedProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82522B40
+};
+
+// retail 82B2FEA0: cPrismaticProp inherits cPivotBasedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPrismaticProp_cPivotBasedProp(*cPrismaticProp::RetClass(), *cPivotBasedProp::RetClass());

@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cLOD4Environment = cLOD4Environment::RetClass();
 
 // retail 82B42B88: static initialiser registering the class with the RWS class factory (object 8319BB42).
 RWS_REGISTERCLASS(cLOD4Environment, 0x220);
+
+class cGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+};
+
+// retail 82B42B20: cLOD4Environment inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLOD4Environment_cGameBase(*cLOD4Environment::RetClass(), *cGameBase::RetClass());

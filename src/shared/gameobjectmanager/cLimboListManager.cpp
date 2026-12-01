@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cLimboListManager::RetClass()
 
 // retail 82B219F0: static initialiser caching the class descriptor in 830747D8 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cLimboListManager = cLimboListManager::RetClass();
+
+class cManagerBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8239A198
+};
+
+// retail 82B21A18: cLimboListManager inherits cManagerBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLimboListManager_cManagerBase(*cLimboListManager::RetClass(), *cManagerBase::RetClass());

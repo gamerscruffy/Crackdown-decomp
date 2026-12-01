@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cTeam::RetClass()
 
 // retail 82AFE428: static initialiser caching the class descriptor in 82DEE648 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cTeam = cTeam::RetClass();
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82AFE450: cTeam inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTeam_cScriptHost(*cTeam::RetClass(), *cScriptHost::RetClass());

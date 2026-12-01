@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cBloom = cBloom::RetClass();
 
 // retail 82B3FC48: static initialiser registering the class with the RWS class factory (object 83194DAD).
 RWS_REGISTERCLASS(cBloom, 0x108);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B3FBE0: cBloom inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBloom_cNonGameBase(*cBloom::RetClass(), *cNonGameBase::RetClass());

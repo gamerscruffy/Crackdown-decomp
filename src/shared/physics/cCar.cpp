@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cCar, 0x1BA0);
 
 // retail 82B2BB60: static initialiser registering the class's spawn function with the GOM (object 8309E1F2).
 GOM_REGISTER_SPAWNABLE(cCar);
+
+class cWheelGroup
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 824E0358
+};
+
+// retail 82B2BAA8: cCar inherits cWheelGroup (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCar_cWheelGroup(*cCar::RetClass(), *cWheelGroup::RetClass());

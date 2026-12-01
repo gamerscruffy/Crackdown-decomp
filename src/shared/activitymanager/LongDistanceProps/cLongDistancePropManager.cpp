@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cLongDistancePropManager = cLongDistancePropManage
 
 // retail 82AF98C0: static initialiser registering the class with the RWS class factory (object 82DE6D60).
 RWS_REGISTERCLASS(cLongDistancePropManager, 0x118);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82AF9858: cLongDistancePropManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLongDistancePropManager_cNonGameBase(*cLongDistancePropManager::RetClass(), *cNonGameBase::RetClass());

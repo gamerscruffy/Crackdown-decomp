@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cPatrolRoute::RetClass()
 
 // retail 82B012C8: static initialiser caching the class descriptor in 82DF3D54 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cPatrolRoute = cPatrolRoute::RetClass();
+
+class cRoute
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 821C5E40
+};
+
+// retail 82B012F0: cPatrolRoute inherits cRoute (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPatrolRoute_cRoute(*cPatrolRoute::RetClass(), *cRoute::RetClass());

@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cAiPlayer, 0xC80);
 
 // retail 82AFC298: static initialiser registering the class's spawn function with the GOM (object 82DEC6C2).
 GOM_REGISTER_SPAWNABLE(cAiPlayer);
+
+class cCharacterEntityIF
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82151088
+};
+
+// retail 82AFC1E0: cAiPlayer inherits cCharacterEntityIF (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiPlayer_cCharacterEntityIF(*cAiPlayer::RetClass(), *cCharacterEntityIF::RetClass());

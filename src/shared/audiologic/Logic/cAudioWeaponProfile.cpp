@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cAudioWeaponProfile = cAudioWeaponProfile::RetClas
 
 // retail 82B11B28: static initialiser registering the class with the RWS class factory (object 82E4E3A2).
 RWS_REGISTERCLASS(cAudioWeaponProfile, 0x158);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B11AC0: cAudioWeaponProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioWeaponProfile_cNonGameBase(*cAudioWeaponProfile::RetClass(), *cNonGameBase::RetClass());

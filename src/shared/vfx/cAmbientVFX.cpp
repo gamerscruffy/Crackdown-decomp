@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cAmbientVFX, 0x210);
 
 // retail 82B40A10: static initialiser registering the class's spawn function with the GOM (object 83194EB8).
 GOM_REGISTER_SPAWNABLE(cAmbientVFX);
+
+class cGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+};
+
+// retail 82B40958: cAmbientVFX inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAmbientVFX_cGameBase(*cAmbientVFX::RetClass(), *cGameBase::RetClass());

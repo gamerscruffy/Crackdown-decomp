@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cStaticEnvironment = cStaticEnvironment::RetClass(
 
 // retail 82B42A18: static initialiser registering the class with the RWS class factory (object 8319BB1B).
 RWS_REGISTERCLASS(cStaticEnvironment, 0x330);
+
+class cStaticBody
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8248A050
+};
+
+// retail 82B42A90: cStaticEnvironment inherits cStaticBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStaticEnvironment_cStaticBody(*cStaticEnvironment::RetClass(), *cStaticBody::RetClass());

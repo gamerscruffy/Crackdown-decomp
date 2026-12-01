@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cHingedSpawnDoor, 0x920);
 
 // retail 82B30C08: static initialiser registering the class's spawn function with the GOM (object 830A7A6E).
 GOM_REGISTER_SPAWNABLE(cHingedSpawnDoor);
+
+class cHingedProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82520430
+};
+
+// retail 82B30B50: cHingedSpawnDoor inherits cHingedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cHingedSpawnDoor_cHingedProp(*cHingedSpawnDoor::RetClass(), *cHingedProp::RetClass());

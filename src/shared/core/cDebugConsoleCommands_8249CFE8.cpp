@@ -21,6 +21,7 @@ bool g_bPhygraph = false; // retail 82DE3EE1
 void ConsoleCmd_phygraph(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPhygraph = !g_bPhygraph;
     if (g_bPhygraph)
     {
@@ -36,6 +37,7 @@ void ConsoleCmd_phygraph(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_phytst(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPhytst = !g_bPhytst;
     if (g_bPhytst)
     {
@@ -51,6 +53,7 @@ void ConsoleCmd_phytst(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_raymaterialtest(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bRaymaterialtest = !g_bRaymaterialtest;
     if (g_bRaymaterialtest)
     {
@@ -66,6 +69,7 @@ void ConsoleCmd_raymaterialtest(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_physurf(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPhysurf = !g_bPhysurf;
     if (g_bPhysurf)
     {
@@ -81,6 +85,7 @@ void ConsoleCmd_physurf(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_audsurf(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bAudsurf = !g_bAudsurf;
     if (g_bAudsurf)
     {
@@ -96,6 +101,7 @@ void ConsoleCmd_audsurf(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_phystats(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPhystats = !g_bPhystats;
     if (g_bPhystats)
     {
@@ -111,6 +117,7 @@ void ConsoleCmd_phystats(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_physkids(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPhyskids = !g_bPhyskids;
     if (g_bPhyskids)
     {
@@ -126,6 +133,7 @@ void ConsoleCmd_physkids(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_phycm(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPhycm = !g_bPhycm;
     if (g_bPhycm)
     {
@@ -141,6 +149,7 @@ void ConsoleCmd_phycm(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_phyhp(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPhyhp = !g_bPhyhp;
     if (g_bPhyhp)
     {
@@ -156,6 +165,7 @@ void ConsoleCmd_phyhp(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_ragdoll(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bRagdoll = !g_bRagdoll;
     if (g_bRagdoll)
     {
@@ -171,6 +181,7 @@ void ConsoleCmd_ragdoll(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_activator(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bActivator = !g_bActivator;
     if (g_bActivator)
     {
@@ -186,6 +197,7 @@ void ConsoleCmd_activator(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_pathphantom(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
     // FUNCTIONAL: retail tests the unmasked !flag result; ours re-masks the bool (clrlwi), 100 vs 96 bytes.
+    // Tried: if/else on the old value with constant stores (80 bytes), an int local for !flag (108 bytes).
     g_bPathphantom = !g_bPathphantom;
     if (g_bPathphantom)
     {

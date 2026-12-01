@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cCWSatchelCharge, 0x660);
 
 // retail 82B1D168: static initialiser registering the class's spawn function with the GOM (object 8306BC32).
 GOM_REGISTER_SPAWNABLE(cCWSatchelCharge);
+
+class cExplosiveGrenade
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823633B8
+};
+
+// retail 82B1D0B0: cCWSatchelCharge inherits cExplosiveGrenade (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCWSatchelCharge_cExplosiveGrenade(*cCWSatchelCharge::RetClass(), *cExplosiveGrenade::RetClass());

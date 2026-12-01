@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cRooftopRaceMission::RetClass()
 
 // retail 82B0E000: static initialiser caching the class descriptor in 82E07344 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cRooftopRaceMission = cRooftopRaceMission::RetClass();
+
+class cMission
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82200820
+};
+
+// retail 82B0E028: cRooftopRaceMission inherits cMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRooftopRaceMission_cMission(*cRooftopRaceMission::RetClass(), *cMission::RetClass());

@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cParkedSpawnPoint = cParkedSpawnPoint::RetClass();
 
 // retail 82B2EA90: static initialiser registering the class with the RWS class factory (object 830A5BD3).
 RWS_REGISTERCLASS(cParkedSpawnPoint, 0x60);
+
+class cSpawnPoint
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 821330F8
+};
+
+// retail 82B2EA28: cParkedSpawnPoint inherits cSpawnPoint (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParkedSpawnPoint_cSpawnPoint(*cParkedSpawnPoint::RetClass(), *cSpawnPoint::RetClass());

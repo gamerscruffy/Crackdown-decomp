@@ -1,7 +1,12 @@
-# Extra XDK cl flags per source file: <path under src/> <flags...>. See tuflags() in build.py.
+﻿# Extra XDK cl flags per source file: <path under src/> <flags...>. See tuflags() in build.py.
 shared/fundamental/cParser.cpp -Ob1
 shared/fundamental/LocString.cpp -Ob1  # LoadLocStringBlob: 81 -> 25 words; rest of the file unaffected
 shared/fundamental/cStringNoLTCG.cpp /GL-  # rfind's wmemcmp: opaque to LTCG like retail's
 shared/fundamental/cStringNumCtors.cpp /GL-  # number ctors: retail 0x70 frame; LTCG left a dead 16-byte slot
 havok/classes/hkMotionClass.cpp /GL-  # Havok lib is not LTCG: table order/relative addressing as retail
 havok/classes/hkxMaterialClass.cpp /GL-  # same
+# Lua 5.0.2 (C). Unlike CD2's lua.lib, CD1's Lua is LTCG (library functions inline lapi/lauxlib across files):
+# all-LTCG matches 186 vs 156 with /GL- (lapi.c pins luaA_index forceinline, negindex noinline).
+middleware/lua/ -DLUA_USER_H="luser_number.h" -DUSE_FLOAT  # float numbers: retail has "%.5g", no "%.14g"
+middleware/lua/ldo.c -Ob1
+middleware/lua/lstring.c -Ob1

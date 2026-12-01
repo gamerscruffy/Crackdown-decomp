@@ -1,5 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\gamemanager\cGameManager.cpp (part)
 // The rest of cGameManager (retail size 0x2C0) is not decompiled yet.
+#include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
+#include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
+#include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "cGamePrototype.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
@@ -28,3 +31,12 @@ RWS_REGISTERCLASS_FN(cGameManager, cGamePrototype::MakePrototype, 0x2C0);
 
 // retail 82B1FC68: static initialiser registering the class's spawn function with the GOM (object 8307107A).
 GOM_REGISTER_SPAWNABLE(cGameManager);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B1FBB0: cGameManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameManager_cNonGameBase(*cGameManager::RetClass(), *cNonGameBase::RetClass());

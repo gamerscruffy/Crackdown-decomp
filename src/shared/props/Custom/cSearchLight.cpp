@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cSearchLight, 0x880);
 
 // retail 82B31258: static initialiser registering the class's spawn function with the GOM (object 830A7A86).
 GOM_REGISTER_SPAWNABLE(cSearchLight);
+
+class cProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82516D10
+};
+
+// retail 82B311A0: cSearchLight inherits cProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSearchLight_cProp(*cSearchLight::RetClass(), *cProp::RetClass());

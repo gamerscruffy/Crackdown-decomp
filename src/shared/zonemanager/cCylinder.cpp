@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cCylinder::RetClass()
 
 // retail 82B44C80: static initialiser caching the class descriptor in 831A2A88 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cCylinder = cCylinder::RetClass();
+
+class cShape
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 826A3770
+};
+
+// retail 82B44CA8: cCylinder inherits cShape (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCylinder_cShape(*cCylinder::RetClass(), *cShape::RetClass());

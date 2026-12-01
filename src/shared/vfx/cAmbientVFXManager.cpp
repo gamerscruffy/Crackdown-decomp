@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cAmbientVFXManager = cAmbientVFXManager::RetClass(
 
 // retail 82B40AF8: static initialiser registering the class with the RWS class factory (object 83194EBA).
 RWS_REGISTERCLASS(cAmbientVFXManager, 0x168);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B40A90: cAmbientVFXManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAmbientVFXManager_cNonGameBase(*cAmbientVFXManager::RetClass(), *cNonGameBase::RetClass());

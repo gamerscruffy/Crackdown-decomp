@@ -23,3 +23,21 @@ Fun_Runtime::cClass* g_pClass_cPhysicsUniverse = cPhysicsUniverse::RetClass();
 
 // retail 82B2AA50: static initialiser registering the class with the RWS class factory (object 830987D0).
 RWS_REGISTERCLASS(cPhysicsUniverse, 0x108);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B2A980: cPhysicsUniverse inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPhysicsUniverse_cNonGameBase(*cPhysicsUniverse::RetClass(), *cNonGameBase::RetClass());
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82B2A9E8: cPhysicsUniverse inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPhysicsUniverse_cDebugPageHandler(*cPhysicsUniverse::RetClass(), *cDebugPageHandler::RetClass());

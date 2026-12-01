@@ -18,3 +18,21 @@ Fun_Runtime::cClass* cAiTimerManager::RetClass()
 
 // retail 82AFEFC0: static initialiser caching the class descriptor in 82DEE658 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAiTimerManager = cAiTimerManager::RetClass();
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82AFEFE8: cAiTimerManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiTimerManager_cDebugPageHandler(*cAiTimerManager::RetClass(), *cDebugPageHandler::RetClass());
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82AFF050: cAiTimerManager inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiTimerManager_cScriptHost(*cAiTimerManager::RetClass(), *cScriptHost::RetClass());

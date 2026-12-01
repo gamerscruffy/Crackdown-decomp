@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cCharacterAnimSetManager = cCharacterAnimSetManage
 
 // retail 82B0EC50: static initialiser registering the class with the RWS class factory (object 82E08EB1).
 RWS_REGISTERCLASS(cCharacterAnimSetManager, 0xFE0);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B0EBE8: cCharacterAnimSetManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterAnimSetManager_cNonGameBase(*cCharacterAnimSetManager::RetClass(), *cNonGameBase::RetClass());

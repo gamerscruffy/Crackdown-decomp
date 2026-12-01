@@ -24,3 +24,12 @@ Fun_Runtime::cClass* g_pClass_cAIAnimEventProfile = cAIAnimEventProfile::RetClas
 
 // retail 82B01738: static initialiser registering the class with the RWS class factory (object 82DF3D8D).
 RWS_REGISTERCLASS(cAIAnimEventProfile, 0x50);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B016D0: cAIAnimEventProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAIAnimEventProfile_cNonGameBase(*cAIAnimEventProfile::RetClass(), *cNonGameBase::RetClass());

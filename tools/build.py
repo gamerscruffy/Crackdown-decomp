@@ -26,11 +26,18 @@ OUT = os.path.join(ROOT, "build", "cd")
 
 
 def sources():
-    return sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.cpp"), recursive=True))
+    """Game .cpp files plus C middleware (.c, compiled as C; its flags come from tuflags.txt, e.g. Lua is not /GL)."""
+    return sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.cpp"), recursive=True)
+                  + glob.glob(os.path.join(ROOT, "src", "**", "*.c"), recursive=True))
 
 
-def headers_mtime():
-    return max(os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "src", "**", "*.h"), recursive=True))
+def headers_mtime(c_dir=None):
+    """Newest header a source can see: .cpp files ignore the C middleware's headers (src/middleware/**/*.h are
+    included only by their own .c files); a .c file sees its own directory's headers plus the game's."""
+    mw = os.path.join(ROOT, "src", "middleware") + os.sep
+    hs = [h for h in glob.glob(os.path.join(ROOT, "src", "**", "*.h"), recursive=True)
+          if not h.startswith(mw) or (c_dir and os.path.dirname(h) == c_dir)]
+    return max(os.path.getmtime(h) for h in hs)
 
 
 TUFLAGS = os.path.join(ROOT, "tools", "tuflags.txt")
@@ -39,7 +46,8 @@ TUFLAGS = os.path.join(ROOT, "tools", "tuflags.txt")
 def tuflags():
     """Extra cl flags per source file (tools/tuflags.txt: `<path under src/> <flags...>`, # comments).
     Retail's LTCG ran over the whole game, so its whole-program inlining budget left calls out of line that
-    LTCG over our small partial program inlines; /Ob1 on a file models that (see the trail learning)."""
+    LTCG over our small partial program inlines; /Ob1 on a file models that (see the trail learning).
+    A path ending in `/` applies to every source under that directory, before that file's own flags."""
     m = {}
     if os.path.exists(TUFLAGS):
         for line in open(TUFLAGS, encoding="utf-8"):
@@ -51,20 +59,35 @@ def tuflags():
 
 def compile_all():
     os.makedirs(OBJ, exist_ok=True)
-    hm = headers_mtime()
-    if os.path.exists(TUFLAGS):
-        hm = max(hm, os.path.getmtime(TUFLAGS))
-    hm = max(hm, os.path.getmtime(xdkenv.__file__))  # compiler flag changes rebuild everything
+    base = os.path.getmtime(xdkenv.__file__)  # compiler flag changes rebuild everything
+    tum = os.path.getmtime(TUFLAGS) if os.path.exists(TUFLAGS) else 0
+    hmc = {None: max(base, headers_mtime())}
     extra = tuflags()
     objs, errors = [], 0
     for s in sources():
         relsrc = os.path.relpath(s, os.path.join(ROOT, "src")).replace(os.sep, "/")
         rel = relsrc.replace("/", "_")
-        o = os.path.join(OBJ, rel[:-4] + ".obj")
+        o = os.path.join(OBJ, os.path.splitext(rel)[0] + ".obj")
         objs.append(o)
-        if os.path.exists(o) and os.path.getmtime(o) > max(os.path.getmtime(s), hm):
+        key = os.path.dirname(s) if s.endswith(".c") else None
+        if key not in hmc:
+            hmc[key] = max(base, headers_mtime(key))
+        dirflags = [f for d, fl in extra.items() if d.endswith("/") and relsrc.startswith(d) for f in fl]
+        flags = xdkenv.BASE_FLAGS + xdkenv.LTCG_FLAGS + dirflags + extra.get(relsrc, [])
+        # A tuflags.txt edit rebuilds only the files whose flags changed (<obj>.flags records the last ones;
+        # an object without that record counts as current if it is newer than tuflags.txt).
+        fp = o + ".flags"
+        if os.path.exists(fp):
+            same = open(fp).read() == repr(flags)
+        else:
+            same = os.path.exists(o) and os.path.getmtime(o) > tum
+        if same and os.path.exists(o) and os.path.getmtime(o) > max(os.path.getmtime(s), hmc[key]):
+            if not os.path.exists(fp):
+                open(fp, "w").write(repr(flags))
             continue
-        r = xdkenv.compile(s, o, xdkenv.BASE_FLAGS + xdkenv.LTCG_FLAGS + extra.get(relsrc, []))
+        r = xdkenv.compile(s, o, flags)
+        if not r.returncode:
+            open(fp, "w").write(repr(flags))
         # Errors only, first 8 per file: warnings (mostly C4291) cost tokens every build and never matter here.
         msgs = [l for l in (r.stdout + r.stderr).splitlines() if ": error" in l or "fatal error" in l]
         if r.returncode:
@@ -119,7 +142,22 @@ def link(objs):
     return not fatal
 
 
+def build_lock():
+    """Serialise concurrent build.py runs (main session + a subagent share build/): blocks until free."""
+    import msvcrt, time
+    os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+    f = open(os.path.join(ROOT, "build", ".lock"), "a+")
+    while True:
+        try:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            return f
+        except OSError:
+            time.sleep(2)
+
+
 def main():
+    _lock = build_lock()  # noqa: F841 (released when the process exits)
     objs, errors = compile_all()
     if errors:
         sys.exit(1)

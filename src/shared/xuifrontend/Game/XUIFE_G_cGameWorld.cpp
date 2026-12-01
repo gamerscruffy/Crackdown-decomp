@@ -65,3 +65,24 @@ RWS_REGISTERCLASS(XUIFE_cGameDynamicEntity, 0x1E0);
 
 // retail 82B43510: static initialiser registering the class with the RWS class factory (object 8319D686).
 RWS_REGISTERCLASS(XUIFE_cGameAnimation, 0x120);
+
+class cGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+};
+
+// retail 82B432E8: XUIFE_cGameStaticEntity inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_XUIFE_cGameStaticEntity_cGameBase(*XUIFE_cGameStaticEntity::RetClass(), *cGameBase::RetClass());
+
+// retail 82B433C8: XUIFE_cGameDynamicEntity inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_XUIFE_cGameDynamicEntity_cGameBase(*XUIFE_cGameDynamicEntity::RetClass(), *cGameBase::RetClass());
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B434A8: XUIFE_cGameAnimation inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_XUIFE_cGameAnimation_cNonGameBase(*XUIFE_cGameAnimation::RetClass(), *cNonGameBase::RetClass());

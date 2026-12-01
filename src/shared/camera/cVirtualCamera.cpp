@@ -23,3 +23,21 @@ Fun_Runtime::cClass* g_pClass_cVirtualCamera = cVirtualCamera::RetClass();
 
 // retail 82B13118: static initialiser registering the class with the RWS class factory (object 82E506B8).
 RWS_REGISTERCLASS(cVirtualCamera, 0x1DA0);
+
+class cGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+};
+
+// retail 82B13048: cVirtualCamera inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVirtualCamera_cGameBase(*cVirtualCamera::RetClass(), *cGameBase::RetClass());
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82B130B0: cVirtualCamera inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVirtualCamera_cDebugPageHandler(*cVirtualCamera::RetClass(), *cDebugPageHandler::RetClass());

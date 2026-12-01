@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cVFXSurfaceProfile = cVFXSurfaceProfile::RetClass(
 
 // retail 82B41008: static initialiser registering the class with the RWS class factory (object 83194ECB).
 RWS_REGISTERCLASS(cVFXSurfaceProfile, 0x108);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B40FA0: cVFXSurfaceProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVFXSurfaceProfile_cNonGameBase(*cVFXSurfaceProfile::RetClass(), *cNonGameBase::RetClass());

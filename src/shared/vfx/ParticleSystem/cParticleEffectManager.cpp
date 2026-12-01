@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cParticleEffectManager = cParticleEffectManager::R
 
 // retail 82B41170: static initialiser registering the class with the RWS class factory (object 831982FE).
 RWS_REGISTERCLASS(cParticleEffectManager, 0x3F0);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B41108: cParticleEffectManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParticleEffectManager_cNonGameBase(*cParticleEffectManager::RetClass(), *cNonGameBase::RetClass());

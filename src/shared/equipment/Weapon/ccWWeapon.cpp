@@ -29,3 +29,12 @@ RWS_REGISTERCLASS(cCWWeapon, 0x5A0);
 
 // retail 82B1D3E0: static initialiser registering the class's spawn function with the GOM (object 8306BC41).
 GOM_REGISTER_SPAWNABLE(cCWWeapon);
+
+class cWeapon
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82368778
+};
+
+// retail 82B1D328: cCWWeapon inherits cWeapon (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCWWeapon_cWeapon(*cCWWeapon::RetClass(), *cWeapon::RetClass());

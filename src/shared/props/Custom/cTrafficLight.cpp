@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cTrafficLight, 0x870);
 
 // retail 82B31120: static initialiser registering the class's spawn function with the GOM (object 830A7A7B).
 GOM_REGISTER_SPAWNABLE(cTrafficLight);
+
+class cProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82516D10
+};
+
+// retail 82B31068: cTrafficLight inherits cProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTrafficLight_cProp(*cTrafficLight::RetClass(), *cProp::RetClass());

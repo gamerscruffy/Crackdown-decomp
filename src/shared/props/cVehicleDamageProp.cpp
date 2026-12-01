@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cVehicleDamageProp, 0x8D0);
 
 // retail 82B2F5C0: static initialiser registering the class's spawn function with the GOM (object 830A773C).
 GOM_REGISTER_SPAWNABLE(cVehicleDamageProp);
+
+class cProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82516D10
+};
+
+// retail 82B2F508: cVehicleDamageProp inherits cProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleDamageProp_cProp(*cVehicleDamageProp::RetClass(), *cProp::RetClass());

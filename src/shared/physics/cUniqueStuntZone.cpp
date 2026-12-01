@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cStuntZone = cStuntZone::RetClass();
 
 // retail 82B2C3D8: static initialiser registering the class with the RWS class factory (object 8309E22F).
 RWS_REGISTERCLASS(cStuntZone, 0x200);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B2C450: cStuntZone inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStuntZone_cNonGameBase(*cStuntZone::RetClass(), *cNonGameBase::RetClass());

@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cTargetMarker, 0x1C0);
 
 // retail 82B085D8: static initialiser registering the class's spawn function with the GOM (object 82DFB489).
 GOM_REGISTER_SPAWNABLE(cTargetMarker);
+
+class cGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+};
+
+// retail 82B08520: cTargetMarker inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTargetMarker_cGameBase(*cTargetMarker::RetClass(), *cGameBase::RetClass());

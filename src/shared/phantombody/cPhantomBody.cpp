@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cPhantomBody, 0x1C0);
 
 // retail 82B29BD8: static initialiser registering the class's spawn function with the GOM (object 830966F4).
 GOM_REGISTER_SPAWNABLE(cPhantomBody);
+
+class cGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+};
+
+// retail 82B29B20: cPhantomBody inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPhantomBody_cGameBase(*cPhantomBody::RetClass(), *cGameBase::RetClass());

@@ -18,3 +18,12 @@ RWS_REGISTERCLASS_FN(cSphereGame, cSphereGame::MakePrototype, 0x380);
 
 // retail 82B20440: static initialiser registering the class's spawn function with the GOM (object 830710DB).
 GOM_REGISTER_SPAWNABLE(cSphereGame);
+
+class cGameManager
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82388120
+};
+
+// retail 82B20388: cSphereGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSphereGame_cGameManager(*cSphereGame::RetClass(), *cGameManager::RetClass());

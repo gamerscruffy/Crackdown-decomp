@@ -18,3 +18,12 @@ RWS_REGISTERCLASS_FN(cRollIt, cRollIt::MakePrototype, 0x2D0);
 
 // retail 82B20700: static initialiser registering the class's spawn function with the GOM (object 830710F6).
 GOM_REGISTER_SPAWNABLE(cRollIt);
+
+class cGameManager
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82388120
+};
+
+// retail 82B20648: cRollIt inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRollIt_cGameManager(*cRollIt::RetClass(), *cGameManager::RetClass());

@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cGlobalLightSpawnPoint = cGlobalLightSpawnPoint::R
 
 // retail 82AF9688: static initialiser registering the class with the RWS class factory (object 82DE6D44).
 RWS_REGISTERCLASS(cGlobalLightSpawnPoint, 0x60);
+
+class cSpawnPoint
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 821330F8
+};
+
+// retail 82AF9620: cGlobalLightSpawnPoint inherits cSpawnPoint (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGlobalLightSpawnPoint_cSpawnPoint(*cGlobalLightSpawnPoint::RetClass(), *cSpawnPoint::RetClass());

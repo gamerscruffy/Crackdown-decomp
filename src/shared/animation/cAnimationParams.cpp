@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cAnimationParams::RetClass()
 
 // retail 82B0E390: static initialiser caching the class descriptor in 82E07354 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAnimationParams = cAnimationParams::RetClass();
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82B0E3B8: cAnimationParams inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAnimationParams_cScriptHost(*cAnimationParams::RetClass(), *cScriptHost::RetClass());

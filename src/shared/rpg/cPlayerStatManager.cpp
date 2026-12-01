@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cPlayerStatManager::RetClass()
 
 // retail 82B35F90: static initialiser caching the class descriptor in 830B8BDC (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cPlayerStatManager = cPlayerStatManager::RetClass();
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82B35FB8: cPlayerStatManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerStatManager_cDebugPageHandler(*cPlayerStatManager::RetClass(), *cDebugPageHandler::RetClass());

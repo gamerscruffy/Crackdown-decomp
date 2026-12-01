@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cWater = cWater::RetClass();
 
 // retail 82B406B0: static initialiser registering the class with the RWS class factory (object 83194EAD).
 RWS_REGISTERCLASS(cWater, 0x430);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B40648: cWater inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWater_cNonGameBase(*cWater::RetClass(), *cNonGameBase::RetClass());

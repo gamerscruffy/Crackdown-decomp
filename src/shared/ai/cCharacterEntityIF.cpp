@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cCharacterEntityIF, 0xAB0);
 
 // retail 82AFC5A0: static initialiser registering the class's spawn function with the GOM (object 82DEC6E5).
 GOM_REGISTER_SPAWNABLE(cCharacterEntityIF);
+
+class cCharacterInterface
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 822B5BC0
+};
+
+// retail 82AFC4E8: cCharacterEntityIF inherits cCharacterInterface (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterEntityIF_cCharacterInterface(*cCharacterEntityIF::RetClass(), *cCharacterInterface::RetClass());

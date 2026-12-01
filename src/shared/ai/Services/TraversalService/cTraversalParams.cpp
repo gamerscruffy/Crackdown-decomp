@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cTraversalParams::RetClass()
 
 // retail 82AFDDB0: static initialiser caching the class descriptor in 82DEE1F8 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cTraversalParams = cTraversalParams::RetClass();
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82AFDDD8: cTraversalParams inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTraversalParams_cScriptHost(*cTraversalParams::RetClass(), *cScriptHost::RetClass());

@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cSkidMarks = cSkidMarks::RetClass();
 
 // retail 82B3FF48: static initialiser registering the class with the RWS class factory (object 83194DBB).
 RWS_REGISTERCLASS(cSkidMarks, 0x350);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B3FEE0: cSkidMarks inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSkidMarks_cNonGameBase(*cSkidMarks::RetClass(), *cNonGameBase::RetClass());

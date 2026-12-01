@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cNetCommManager::RetClass()
 
 // retail 82B27BB8: static initialiser caching the class descriptor in 8308F9F4 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cNetCommManager = cNetCommManager::RetClass();
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82B27BE0: cNetCommManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNetCommManager_cDebugPageHandler(*cNetCommManager::RetClass(), *cDebugPageHandler::RetClass());

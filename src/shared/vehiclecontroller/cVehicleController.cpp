@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cVehicleController, 0x900);
 
 // retail 82B3EAC8: static initialiser registering the class's spawn function with the GOM (object 830D21BD).
 GOM_REGISTER_SPAWNABLE(cVehicleController);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B3EA10: cVehicleController inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleController_cNonGameBase(*cVehicleController::RetClass(), *cNonGameBase::RetClass());

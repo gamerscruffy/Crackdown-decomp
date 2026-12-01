@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cStaticInterestingObject = cStaticInterestingObjec
 
 // retail 82B0D028: static initialiser registering the class with the RWS class factory (object 82E057E2).
 RWS_REGISTERCLASS(cStaticInterestingObject, 0xD0);
+
+class cInterestingObject
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 821FC180
+};
+
+// retail 82B0CFC0: cStaticInterestingObject inherits cInterestingObject (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStaticInterestingObject_cInterestingObject(*cStaticInterestingObject::RetClass(), *cInterestingObject::RetClass());

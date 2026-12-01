@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cEnemyInfo::RetClass()
 
 // retail 82AFE168: static initialiser caching the class descriptor in 82DEE640 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cEnemyInfo = cEnemyInfo::RetClass();
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82AFE190: cEnemyInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cEnemyInfo_cScriptHost(*cEnemyInfo::RetClass(), *cScriptHost::RetClass());

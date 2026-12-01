@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cRegion::RetClass()
 
 // retail 82B0DCF0: static initialiser caching the class descriptor in 82E07338 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cRegion = cRegion::RetClass();
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82B0DD18: cRegion inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRegion_cScriptHost(*cRegion::RetClass(), *cScriptHost::RetClass());

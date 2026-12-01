@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cAITargetingScalarsManager::RetClass()
 
 // retail 82B0A1D0: static initialiser caching the class descriptor in 82DFB4A4 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAITargetingScalarsManager = cAITargetingScalarsManager::RetClass();
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82B0A1F8: cAITargetingScalarsManager inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAITargetingScalarsManager_cScriptHost(*cAITargetingScalarsManager::RetClass(), *cScriptHost::RetClass());

@@ -32,7 +32,7 @@ void cRandManager::Create()
 // Remaining diff (also Unregister): retail stores the unused `this` to its home slot (stw r3,0x84(r1)).
 // Writing the bodies on `this` with real callers and no anchor makes our LTCG fold `this` to a load of
 // g_pRandManager too (so the original likely used `this`), but still without the spill; kept on the global.
-void cRandManager::Register(cRandGen* pGen)
+__declspec(noinline) void cRandManager::Register(cRandGen* pGen) // noinline: retail calls it from ~130 inlined cRandGen ctors
 {
     cRandManager* pMgr = g_pRandManager;
     EnterCriticalSection(&pMgr->m_Lock);
@@ -42,7 +42,7 @@ void cRandManager::Register(cRandGen* pGen)
 }
 
 // retail 823781C0
-void cRandManager::Unregister(cRandGen* pGen)
+__declspec(noinline) void cRandManager::Unregister(cRandGen* pGen)
 {
     cRandManager* pMgr = g_pRandManager;
     EnterCriticalSection(&pMgr->m_Lock);

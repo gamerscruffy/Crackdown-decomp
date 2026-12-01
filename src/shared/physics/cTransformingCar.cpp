@@ -28,3 +28,21 @@ RWS_REGISTERCLASS(cTransformingCar, 0x5300);
 
 // retail 82B2B888: static initialiser registering the class's spawn function with the GOM (object 8309E1E3).
 GOM_REGISTER_SPAWNABLE(cTransformingCar);
+
+class cCar
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 824C2008
+};
+
+// retail 82B2B768: cTransformingCar inherits cCar (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTransformingCar_cCar(*cTransformingCar::RetClass(), *cCar::RetClass());
+
+class cTransforming
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 824B2768
+};
+
+// retail 82B2B7D0: cTransformingCar inherits cTransforming (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTransformingCar_cTransforming(*cTransformingCar::RetClass(), *cTransforming::RetClass());

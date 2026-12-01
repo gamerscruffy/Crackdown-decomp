@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cPickup = cPickup::RetClass();
 
 // retail 82B2C508: static initialiser registering the class with the RWS class factory (object 8309E252).
 RWS_REGISTERCLASS(cPickup, 0x140);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B2C580: cPickup inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPickup_cNonGameBase(*cPickup::RetClass(), *cNonGameBase::RetClass());

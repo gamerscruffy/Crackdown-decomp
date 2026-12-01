@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cBillboard, 0x840);
 
 // retail 82B2F6F8: static initialiser registering the class's spawn function with the GOM (object 830A773F).
 GOM_REGISTER_SPAWNABLE(cBillboard);
+
+class cProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82516D10
+};
+
+// retail 82B2F640: cBillboard inherits cProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBillboard_cProp(*cBillboard::RetClass(), *cProp::RetClass());

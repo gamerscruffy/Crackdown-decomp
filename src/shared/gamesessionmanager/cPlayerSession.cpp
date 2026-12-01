@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cPlayerSession = cPlayerSession::RetClass();
 
 // retail 82B233E8: static initialiser registering the class with the RWS class factory (object 8307C036).
 RWS_REGISTERCLASS(cPlayerSession, 0x1E0);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B23460: cPlayerSession inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerSession_cNonGameBase(*cPlayerSession::RetClass(), *cNonGameBase::RetClass());

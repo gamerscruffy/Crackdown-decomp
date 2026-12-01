@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cWheelGroup::RetClass()
 
 // retail 82B2C120: static initialiser caching the class descriptor in 8309E228 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cWheelGroup = cWheelGroup::RetClass();
+
+class cLandVehicle
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 824C54D8
+};
+
+// retail 82B2C148: cWheelGroup inherits cLandVehicle (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWheelGroup_cLandVehicle(*cWheelGroup::RetClass(), *cLandVehicle::RetClass());

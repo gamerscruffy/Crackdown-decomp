@@ -40,3 +40,21 @@ Fun_Runtime::cClass* g_pClass_cGlobalLightManager = cGlobalLightManager::RetClas
 
 // retail 82B403D0: static initialiser registering the class with the RWS class factory (object 83194EA4).
 RWS_REGISTERCLASS(cGlobalLightManager, 0x5B70);
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82B40208: cGlobalLight inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGlobalLight_cScriptHost(*cGlobalLight::RetClass(), *cScriptHost::RetClass());
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B40368: cGlobalLightManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGlobalLightManager_cNonGameBase(*cGlobalLightManager::RetClass(), *cNonGameBase::RetClass());

@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cSmokeGrenade, 0x560);
 
 // retail 82B1DBE0: static initialiser registering the class's spawn function with the GOM (object 8306BC66).
 GOM_REGISTER_SPAWNABLE(cSmokeGrenade);
+
+class cGrenade
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82361E08
+};
+
+// retail 82B1DB28: cSmokeGrenade inherits cGrenade (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSmokeGrenade_cGrenade(*cSmokeGrenade::RetClass(), *cGrenade::RetClass());

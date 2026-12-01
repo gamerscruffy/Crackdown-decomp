@@ -1,0 +1,294 @@
+// PROVISIONAL file: debug console commands registered by many retail registrars (see each comment). Which
+// retail .cpp held them is unknown; command names come from the registration strings, globals are named
+// after the command using them. Callees that are not decompiled yet keep their retail address as name.
+#include "graphicaldebug/console.h"
+#include "fundamental/cString.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <wchar.h>
+#include <stdarg.h>
+
+// The two GDb output helpers below belong next to GDb::ConsoleOutput (cConsole.cpp); they live here only
+// until that file is extended (PROVISIONAL placement and names).
+namespace GDb
+{
+    // retail 82321490: ConsoleOutput with an explicit channel.
+    void ConsoleOutputChannel(int nChannel, const wchar_t* fmt, ...)
+    {
+        wchar_t buffer[255];
+        va_list args;
+        va_start(args, fmt);
+        _vsnwprintf_s(buffer, 255, _TRUNCATE, fmt, args);
+        va_end(args);
+        buffer[254] = 0;
+        CommonConsoleOutput(nChannel, buffer, true, false);
+    }
+
+    // retail 82321630: narrow-text output (no formatting); widens at most 0x57 characters.
+    void ConsoleOutputA(const char* pText)
+    {
+        wchar_t buffer[0x58];
+        unsigned int i = 0;
+        while (pText[i] != 0 && i < 0x57)
+        {
+            buffer[i] = pText[i];
+            ++i;
+        }
+        buffer[i] = 0;
+        CommonConsoleOutput(0, buffer, true, false);
+    }
+}
+
+// Not yet decompiled callees (PROVISIONAL names = retail addresses).
+void* sub_8224F1C0();                         // returns the camera system object
+void sub_8228B440(void* pCameras, int nMode); // selects camera mode nMode
+void sub_8228A828();
+void sub_82284A90(void* pObject, const char* pAnimName);
+void sub_82295710();
+void sub_823BD900();
+void sub_82554CF0();
+void sub_82554C88();
+void sub_82562D68(void* pProfiler);
+void sub_82568F78(void* pSpeedTree);
+void sub_825AD270();
+void sub_825E0B50(void* pParticles, const char* pName);
+
+int g_nOutlinemode = 0;                    // retail 82DE4158
+int g_nCmdbuf = 1;                         // retail 82BA9048
+int g_nDownscaleafterlights = 1;           // retail 82BAA360
+bool g_bSpewEnabled = true;                // retail 82BA9C64
+bool g_bForcelowtextures = false;          // retail 82DE3F8F
+void* g_pAnimcamObject = 0;                // retail 82DE2574
+int g_nCltdisplayall = 0;                  // retail 82DE419C
+int g_nCltzbias = 1;                       // retail 82BA70E0
+void* g_pParticleManager = 0;              // retail 82D9D8F0
+wchar_t* g_pException = 0;                 // retail 82DE25FC
+void* g_pSpeedTree = 0;                    // retail 82DE404C
+int g_nCltsetdebugbossflags = -1;          // retail 82BA70DC
+float g_fHelicamInversion = 1.0f;          // retail 82BA853C
+float g_fMinusOne = -1.0f;                 // retail 82BA9090
+int g_nSwitchanim = 1001;                  // retail 82BAA744
+bool g_bPhylod = false;                    // retail 82DE3EE0
+bool g_bHktimerdump = false;               // retail 82DE3EF8
+int g_nHktimerdumpFrames = 0;              // retail 82DE3EF4
+int g_nDesiredFPS = 32;                    // retail 82BAA330
+unsigned char g_ScriptProfiler[0x40];      // retail 830BEA38 (PROVISIONAL: size unknown)
+
+// retail 8250AE48: console command "reloadfortsurfmaps".
+void ConsoleCmd_reloadfortsurfmaps(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    sub_82554CF0();
+    sub_82554C88();
+}
+
+// retail 82293FB0: console command "isocam".
+void ConsoleCmd_isocam(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    sub_8228B440(sub_8224F1C0(), 0x17);
+}
+
+// retail 82294010: console command "attogocam".
+void ConsoleCmd_attogocam(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    sub_8228B440(sub_8224F1C0(), 0xC);
+}
+
+// retail 8250B2B0: console command "reboot".
+void ConsoleCmd_reboot(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    GDb::ConsoleOutput(L"This only works on Xbox 360");
+}
+
+// retail 825AB188: console command "outlinemode".
+void ConsoleCmd_outlinemode(void* /*pObject*/, wchar_t* pArgs)
+{
+    g_nOutlinemode = _wtoi(pArgs);
+}
+
+// retail 823B5728: console command "cmdbuf".
+void ConsoleCmd_cmdbuf(void* /*pObject*/, wchar_t* pArgs)
+{
+    g_nCmdbuf = _wtoi(pArgs);
+}
+
+// retail 8232C510: console command "downscaleafterlights".
+void ConsoleCmd_downscaleafterlights(void* /*pObject*/, wchar_t* pArgs)
+{
+    g_nDownscaleafterlights = _wtoi(pArgs);
+}
+
+// retail 82327880: console command "reloadfarheadlights".
+void ConsoleCmd_reloadfarheadlights(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    sub_823BD900();
+    GDb::ConsoleOutput(L"Far headlights relaoded");
+}
+
+// retail 82293F78: console command "fpcam".
+void ConsoleCmd_fpcam(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    unsigned char* pCameras = (unsigned char*)sub_8224F1C0();
+    pCameras[0x17A6] = pCameras[0x17A6] == 0;
+    sub_8228A828();
+}
+
+// retail 823212A0: console command "spewdisable".
+void ConsoleCmd_spewdisable(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    g_bSpewEnabled = false;
+    GDb::ConsoleOutput(L"All spew disabled.");
+}
+
+// retail 823212D8: console command "spewenable".
+void ConsoleCmd_spewenable(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    g_bSpewEnabled = true;
+    GDb::ConsoleOutput(L"All spew re-enabled.");
+}
+
+// retail 823278B0: console command "forcelowtextures".
+void ConsoleCmd_forcelowtextures(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    g_bForcelowtextures = true;
+    GDb::ConsoleOutput(L"Forcing use of low-memory texture dictionary");
+}
+
+// retail 82562808: console command "scriptprofile_start".
+void ConsoleCmd_scriptprofile_start(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    sub_82562D68(g_ScriptProfiler);
+    GDb::ConsoleOutput(L"Script profiling initiated");
+}
+
+// retail 82294110: console command "animcam".
+void ConsoleCmd_animcam(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    sub_82284A90(g_pAnimcamObject, "BoxSpin_anim.anm");
+    sub_82295710();
+}
+
+// retail 82327CB0: console command "recassert". Parses the argument and does nothing with it.
+void ConsoleCmd_recassert(void* /*pObject*/, wchar_t* pArgs)
+{
+    int nValue = 0;
+    swscanf(pArgs, L"%d", &nValue);
+}
+
+// retail 8250AF38: console command "cltdisplayall".
+void ConsoleCmd_cltdisplayall(void* /*pObject*/, wchar_t* pArgs)
+{
+    g_nCltdisplayall = _wtoi(pArgs) != 0;
+}
+
+// retail 8250AF70: console command "cltzbias".
+void ConsoleCmd_cltzbias(void* /*pObject*/, wchar_t* pArgs)
+{
+    g_nCltzbias = _wtoi(pArgs) != 0;
+}
+
+// retail 825E43F0: console command "unload_particles".
+void ConsoleCmd_unload_particles(void* /*pObject*/, wchar_t* pArgs)
+{
+    char szName[256];
+    wcstombs(szName, pArgs, 0x100);
+    sub_825E0B50(g_pParticleManager, szName);
+}
+
+// retail 82320BE8: console command "stop" (pObject is the console).
+void ConsoleCmd_stop(void* pObject, wchar_t* /*pArgs*/)
+{
+    ((unsigned char*)pObject)[0x10AE4] = 0;
+    GDb::ConsoleOutput(L"Stopping processing of command script");
+}
+
+// retail 82327D48: console command "exception". Dereferences a null pointer on purpose.
+void ConsoleCmd_exception(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    wchar_t szBuffer[16];
+    Fun_Runtime::Fun_snwprintf(szBuffer, 0xF, L"%c", *g_pException);
+}
+
+// retail 82328FD0: console command "speedtreeao".
+void ConsoleCmd_speedtreeao(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    if (g_pSpeedTree != 0)
+    {
+        sub_82568F78(g_pSpeedTree);
+    }
+    GDb::ConsoleOutput(L"Speed Tree Data file written to D:\\SPEEDTREE_AO_DATA.TXT");
+}
+
+// retail 8250AEF8: console command "cltsetdebugbossflags".
+void ConsoleCmd_cltsetdebugbossflags(void* /*pObject*/, wchar_t* pArgs)
+{
+    g_nCltsetdebugbossflags = _wtoi(pArgs) != 0;
+    sub_825AD270();
+}
+
+// retail 8232A450: console command "ToggleNewHelicamInversion".
+void ConsoleCmd_ToggleNewHelicamInversion(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    g_fHelicamInversion = g_fHelicamInversion * g_fMinusOne;
+    GDb::ConsoleOutput(L"ToggleNewHelicamInversion toggled");
+}
+
+// retail 825D4780: console command "scissorwater" (pObject is the water renderer).
+void ConsoleCmd_scissorwater(void* pObject, wchar_t* pArgs)
+{
+    ((bool*)pObject)[0x420] = _wtoi(pArgs) != 0;
+}
+
+// retail 825E4428: console command "enable_particles".
+void ConsoleCmd_enable_particles(void* /*pObject*/, wchar_t* pArgs)
+{
+    ((bool*)g_pParticleManager)[0x348] = _wtoi(pArgs) != 0;
+}
+
+// retail 82213BD8: console command "switchanim".
+void ConsoleCmd_switchanim(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    g_nSwitchanim = g_nSwitchanim == 1001 ? 5001 : 1001;
+    GDb::ConsoleOutput(L"Switched Anim");
+}
+
+// retail 8249C310: console command "phylod".
+void ConsoleCmd_phylod(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    if (g_bPhylod)
+    {
+        g_bPhylod = false;
+    }
+    else
+    {
+        g_bPhylod = true;
+    }
+    GDb::ConsoleOutput(L"Display Physics LOD On");
+}
+
+// retail 8249CFA0: console command "hktimerdump".
+void ConsoleCmd_hktimerdump(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    g_bHktimerdump = true;
+    g_nHktimerdumpFrames = 0;
+    GDb::ConsoleOutputChannel(0, L"Dumping Havok timers for the next few frames.");
+}
+
+// retail 8232BDD8: console command "speedup".
+void ConsoleCmd_speedup(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    if (++g_nDesiredFPS > 30)
+    {
+        g_nDesiredFPS = 30;
+    }
+    GDb::ConsoleOutput(L"Desired FPS is now %d", g_nDesiredFPS);
+}
+
+// retail 8232BE20: console command "speeddn".
+void ConsoleCmd_speeddn(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    if (--g_nDesiredFPS < 1)
+    {
+        g_nDesiredFPS = 1;
+    }
+    GDb::ConsoleOutput(L"Desired FPS is now %d", g_nDesiredFPS);
+}

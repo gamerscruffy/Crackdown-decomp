@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cStaticBody = cStaticBody::RetClass();
 
 // retail 82B2A7F8: static initialiser registering the class with the RWS class factory (object 83098244).
 RWS_REGISTERCLASS(cStaticBody, 0x2E0);
+
+class cBody
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82481360
+};
+
+// retail 82B2A790: cStaticBody inherits cBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStaticBody_cBody(*cStaticBody::RetClass(), *cBody::RetClass());

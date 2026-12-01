@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cSlidingDoor, 0x940);
 
 // retail 82B30E68: static initialiser registering the class's spawn function with the GOM (object 830A7A76).
 GOM_REGISTER_SPAWNABLE(cSlidingDoor);
+
+class cPrismaticProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82523610
+};
+
+// retail 82B30DB0: cSlidingDoor inherits cPrismaticProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSlidingDoor_cPrismaticProp(*cSlidingDoor::RetClass(), *cPrismaticProp::RetClass());

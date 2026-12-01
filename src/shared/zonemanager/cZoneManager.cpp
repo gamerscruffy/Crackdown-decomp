@@ -23,3 +23,21 @@ Fun_Runtime::cClass* g_pClass_cZoneManager = cZoneManager::RetClass();
 
 // retail 82B450C0: static initialiser registering the class with the RWS class factory (object 831A2A9F).
 RWS_REGISTERCLASS(cZoneManager, 0x108);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B44FF0: cZoneManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cZoneManager_cNonGameBase(*cZoneManager::RetClass(), *cNonGameBase::RetClass());
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82B45058: cZoneManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cZoneManager_cDebugPageHandler(*cZoneManager::RetClass(), *cDebugPageHandler::RetClass());

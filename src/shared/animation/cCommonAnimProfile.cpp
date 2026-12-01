@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cCommonAnimProfile = cCommonAnimProfile::RetClass(
 
 // retail 82B0ED30: static initialiser registering the class with the RWS class factory (object 82E08EB3).
 RWS_REGISTERCLASS(cCommonAnimProfile, 0x13C);
+
+class cAnimationProfile
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82213B30
+};
+
+// retail 82B0ECC8: cCommonAnimProfile inherits cAnimationProfile (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCommonAnimProfile_cAnimationProfile(*cCommonAnimProfile::RetClass(), *cAnimationProfile::RetClass());

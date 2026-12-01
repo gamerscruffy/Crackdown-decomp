@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cHingedProp, 0x8F0);
 
 // retail 82B2F878: static initialiser registering the class's spawn function with the GOM (object 830A77AA).
 GOM_REGISTER_SPAWNABLE(cHingedProp);
+
+class cPivotBasedProp
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82522B40
+};
+
+// retail 82B2F7C0: cHingedProp inherits cPivotBasedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cHingedProp_cPivotBasedProp(*cHingedProp::RetClass(), *cPivotBasedProp::RetClass());

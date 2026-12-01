@@ -23,3 +23,12 @@ Fun_Runtime::cClass* g_pClass_cOutlines2 = cOutlines2::RetClass();
 
 // retail 82B3FD88: static initialiser registering the class with the RWS class factory (object 83194DAF).
 RWS_REGISTERCLASS(cOutlines2, 0x100);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B3FD20: cOutlines2 inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cOutlines2_cNonGameBase(*cOutlines2::RetClass(), *cNonGameBase::RetClass());

@@ -23,3 +23,21 @@ Fun_Runtime::cClass* g_pClass_cWaterProfile = cWaterProfile::RetClass();
 
 // retail 82B2AE08: static initialiser registering the class with the RWS class factory (object 8309D6ED).
 RWS_REGISTERCLASS(cWaterProfile, 0x100);
+
+class cNonGameBase
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
+};
+
+// retail 82B2AD38: cWaterProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWaterProfile_cNonGameBase(*cWaterProfile::RetClass(), *cNonGameBase::RetClass());
+
+class cDebugPageHandler
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 823CED60
+};
+
+// retail 82B2ADA0: cWaterProfile inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWaterProfile_cDebugPageHandler(*cWaterProfile::RetClass(), *cDebugPageHandler::RetClass());

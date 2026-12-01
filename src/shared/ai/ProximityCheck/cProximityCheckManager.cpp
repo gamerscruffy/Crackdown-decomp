@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cProximityCheckManager::RetClass()
 
 // retail 82AFF290: static initialiser caching the class descriptor in 82DEE65C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cProximityCheckManager = cProximityCheckManager::RetClass();
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82AFF2B8: cProximityCheckManager inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cProximityCheckManager_cScriptHost(*cProximityCheckManager::RetClass(), *cScriptHost::RetClass());

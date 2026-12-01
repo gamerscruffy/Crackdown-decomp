@@ -28,3 +28,12 @@ RWS_REGISTERCLASS(cNonGameBase, 0x100);
 
 // retail 82B21850: static initialiser registering the class's spawn function with the GOM (object 830747CD).
 GOM_REGISTER_SPAWNABLE(cNonGameBase);
+
+class cScriptHost
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+};
+
+// retail 82B21798: cNonGameBase inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNonGameBase_cScriptHost(*cNonGameBase::RetClass(), *cScriptHost::RetClass());

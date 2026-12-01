@@ -18,3 +18,12 @@ Fun_Runtime::cClass* cCharacterMotion::RetClass()
 
 // retail 82B142A0: static initialiser caching the class descriptor in 82E52538 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cCharacterMotion = cCharacterMotion::RetClass();
+
+class cDynamicBody
+{
+public:
+    static Fun_Runtime::cClass* RetClass(); // retail 82484738
+};
+
+// retail 82B142C8: cCharacterMotion inherits cDynamicBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterMotion_cDynamicBody(*cCharacterMotion::RetClass(), *cDynamicBody::RetClass());
