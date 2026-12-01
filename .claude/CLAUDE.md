@@ -14,7 +14,10 @@ Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the
   `tools/*.py`, `tools/ghidra_scripts/`, docs, functions.csv); never tools, binaries, `orig/`, `ghidra/`,
   `work/`, `build/`, `source_paths.txt`. Check `git status` first. Author must be
   `gamerscruffy <gamerscruffy@users.noreply.github.com>` (git hooks enforce it); keep the user's email private.
-- `C:\Users\Colton\Downloads\Decomp\Crackdown2-Decomp` is a friend's project: read-only.
+- `C:\Users\Colton\Downloads\Crackdown2-Decomp-main\Crackdown2-Decomp-main\src` is a friend's Crackdown 2
+  decomp: read-only, never edit it. Many functions there are matched and shared engine code (Fun_Runtime etc.)
+  may carry over: use them as a starting point to speed things up, but our version must still reach `MATCH`
+  in `tools/build.py` before it is marked `matched` (different game, build and compiler settings).
 - `trail` for src lookups (ask/grep/note/check); one subagent at a time.
 -  Update readme progress at the end of every session.
 
