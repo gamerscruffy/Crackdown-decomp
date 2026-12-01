@@ -21,17 +21,17 @@ unsigned int g_nMemoryFreeFillValue; // retail 82DE265C (.bss). Fill byte for fr
 
 // Members are constructed in declaration order: the two heap locks, m_Lock, m_LockAverage, then the
 // TLS slot. m_nLastDougLeaSample is not initialised (the storage is .bss, so it starts at 0).
-cAllocationTypeSize::cAllocationTypeSize()
+__forceinline cAllocationTypeSize::cAllocationTypeSize() // no out-of-line copy in retail
 {
     for (int pool = 0; pool < eMemoryPool_Count; ++pool)
         m_SizeAllocation[pool] = 0;
-    for (int type = 0; type < eMem_Max; ++type)
+    for (unsigned int type = 0; type < eMem_Max; ++type) // unsigned: retail counts down (int walks pointers)
     {
         m_SizeMem[type] = 0;
         m_SizeMaxMem[type] = 0;
         m_SizeAverageMem[type] = 0;
     }
-    for (int type = 0; type < eMemType_XTL_Max; ++type)
+    for (unsigned int type = 0; type < eMemType_XTL_Max; ++type)
     {
         m_SizeCurrent_XTL[type] = 0;
         m_SizeMax_XTL[type] = 0;
@@ -508,12 +508,14 @@ namespace Fun_Runtime
 cMemoryLimit* cMemoryLimit::m_pInstance; // retail 82DE2664
 static unsigned char* s_pMemoryLimitMarker; // retail 82D7B3FC. 1-byte block, freed by MemoryLimitTerm.
 
-cMemoryLimit::cMemoryLimit()
+__forceinline cMemoryLimit::cMemoryLimit() // no out-of-line copy in retail
 {
-    QueryPerformanceCounter(&m_LastReport); // retail 827438A0
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now); // retail 827438A0 (into a local, then copied)
+    m_LastReport = now;
     for (int limit = 0; limit < Limit_End; ++limit)
     {
-        for (int type = 0; type < eMem_Max; ++type)
+        for (int type = 0; type != eMem_Max; ++type)
         {
             m_nLimit[limit][type] = 0;
             m_bReported[limit][type] = false;
@@ -591,7 +593,7 @@ void MemoryLimitTerm()
     fwprintf(pFile, L"Maximum Memory Usage\n");    // retail 82ABADB0
     fwprintf(pFile, L"====================\n\n");
 
-    for (int type = 0; type < eMem_Max; ++type)
+    for (unsigned int type = 0; type < eMem_Max; ++type) // unsigned: retail counts down (int walks pointers)
     {
         cString name(GetMemTypeName((eMemType)type));
         name = cString(name + L":").PadWith(24, L' ');

@@ -5468,7 +5468,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82378F40,100,4,0,matched,Fun_Runtime::cReadWriteLock::ReleaseWrite
 0x82378FA8,80,3,0,functional,Fun_Runtime::ThreadEntry
 0x82378FF8,180,5,0,matched,Fun_Runtime::cThread::~cThread
-0x823790B0,256,4,0,functional,Fun_Runtime::cThreadManager::cThreadManager
+0x823790B0,256,4,0,matched,Fun_Runtime::cThreadManager::cThreadManager
 0x823791B0,656,3,0,functional,Fun_Runtime::cThreadManager::~cThreadManager
 0x82379440,376,3,0,functional,Fun_Runtime::cThreadManager::CreateThread
 0x823795B8,408,3,0,matched,Fun_Runtime::cThreadManager::ShutDownThread
@@ -5500,7 +5500,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A868,120,10,0,matched,cFile::Printf
 0x8237A8E0,108,4,0,matched,cFile::Print
 0x8237A950,552,3,0,matched,cFile::CreateDirTree
-0x8237AB78,140,3,0,functional,cFile::CreateDir
+0x8237AB78,140,3,0,matched,cFile::CreateDir
 0x8237AC08,132,3,0,matched,cFile::DoesFileExist
 0x8237AC90,92,4,0,matched,cFile::GetExeDir
 0x8237ACF0,108,3,0,matched,Fun_Runtime::cFile::FindFirstFile
@@ -5550,7 +5550,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237D378,84,4,0,matched,Fun_Runtime::cParser::MustBeIdent
 0x8237D3D0,84,4,0,matched,Fun_Runtime::cParser::MustBeString
 0x8237D428,120,4,0,matched,Fun_Runtime::RetNameToIDHash
-0x8237D4A0,228,4,0,functional,Fun_Runtime::RetIDToClassMap
+0x8237D4A0,228,4,0,matched,Fun_Runtime::RetIDToClassMap
 0x8237D588,192,3,0,matched,Fun_Runtime::cClass::cClass
 0x8237D648,232,5,0,matched,Fun_Runtime::cClass::RecursivelyAddParent
 0x8237D730,312,4,0,matched,Fun_Runtime::cClass::RetClass(const char*)
@@ -5567,7 +5567,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237F1C8,632,2,0,matched,tmalloc_small
 0x8237F440,768,5,0,matched,dlmalloc
 0x8237F740,1488,5,0,matched,dlfree
-0x8237FD10,212,5,0,functional,Fun_Runtime::MemoryLimitInit
+0x8237FD10,212,5,0,matched,Fun_Runtime::MemoryLimitInit
 0x8237FDE8,1140,3,0,functional,Fun_Runtime::MemoryLimitTerm
 0x82380268,104,5,0,matched,cMemoryAttributes_Normal::WriteHeader
 0x82380438,88,5,0,matched,cMemoryAttributes_XTL::WriteHeader
@@ -5575,7 +5575,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823805D0,92,0,0,matched,cMemoryAttributes_XTL::ContiguousAttributes
 0x82380630,288,0,0,matched,cMemoryAttributes_XTL::XTLMemoryType
 0x82380768,104,5,0,matched,cMemoryAttributes_Contiguous::WriteHeader
-0x823807D0,248,4,0,functional,Fun_Runtime::cAllocationTypeSize::Instance
+0x823807D0,248,4,0,matched,Fun_Runtime::cAllocationTypeSize::Instance
 0x823808C8,432,3,0,matched,cMemoryBlock::AllocatePhysical
 0x82380A78,328,3,0,functional,cMemoryBlock::Allocate
 0x82380BC0,184,0,0,matched,cMemoryBlock::cMemoryBlock(void*)

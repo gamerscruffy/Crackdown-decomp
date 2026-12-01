@@ -226,11 +226,8 @@ bool cFile::CreateDirTree(const cString& path)
 bool cFile::CreateDir(const cString& path)
 {
     cStringc narrowPath(path);
-    const char* pPath = narrowPath.c_str();
-    if (pPath == 0)
-        return false;
-    BOOL bCreated = CreateDirectoryA(pPath, 0);
-    if (bCreated == FALSE)
+    // One combined test: both failures share the destructor + return-false block (retail 8237ABA8).
+    if (narrowPath.c_str() == 0 || !CreateDirectoryA(narrowPath.c_str(), 0))
         return false;
     return true;
 }

@@ -1,11 +1,11 @@
-# Handoff (2026-12-01, session 33: functional -> matched sweep)
-- STATUS: **164 matched** (was 158), 42 functional. `python -I tools/build.py`.
-- Wins: cFundamental ctor (anchor opt-out), both atexit dtors (implicit ~cSpew + noinline vector<wstring> dtor;
-  __forceinline ~cFundamental), ~cVectorip (forceinline destroy), ~cExplosionEffect + Initialise (cSafeDeletablePointer
-  links/unlinks in the derived template; Vec3 operator= copies the __vector4).
-- Near misses: FormatByteSize 43 words (/Od slot order only), cExplosionEffect ctor (g_fZero reloads), see trail learning
-  "Safe-deletable pointers link and unlink...". Older: InitString, OutputString, CreateDir, LockAccessToThreads, Allocate.
-- Blocked on callers: RemoveCrashHandler (823238A8), cRandGen ctors, cVector::push_back, Register/Unregister (this spill).
-- Leftover: untracked src/shared/explosionmanager/ExplosionConsts.h + ExplosionConstsNoLTCG.cpp from a ruled-out experiment;
-  unused, delete them (not committed).
-- NEXT: CreateExplosionEffect (160/276), cThreadManager group, or OutputClassList / RetIDToClassMap.
+# Handoff (2026-12-01, session 34: functional -> matched sweep)
+- STATUS: **169 matched** (was 164), 37 functional. `python -I tools/build.py`.
+- Wins: RetIDToClassMap + cThreadManager ctor (forceinline explicit specialisations of map()/_Tree()/_Init for that
+  map's traits, allocate stays out of line), cAllocationTypeSize::Instance + MemoryLimitInit (forceinline ctors;
+  loop index type/`!=` decide counting style; QPC into a local), cFile::CreateDir (one combined `||` test).
+- Tool: `PEDIFF_CONTEXT=N` / `PEDIFF_MAX=N` env vars widen `build.py --diff` output.
+- Dead ends this session (see trail learnings): InitString, LockAccessToThreads, OutputString (sthx operand order),
+  Allocate (r28/r29 swap), Have (needs its caller), list _Insert (needs noinline <stdexcept> members).
+- NEXT: MemoryLimitTerm (retail inlines cString(const basic_string&) here: try a forceinline helper), then
+  OutputClassList / LoadLocStringBlob (~cFile inlining), cRandManager group.
+- Leftover untracked: src/shared/explosionmanager/ExplosionConsts*.{h,cpp} (unused; delete with user OK).

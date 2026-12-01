@@ -9,6 +9,43 @@
 // return TRUE; on failure it sets the last error from the NTSTATUS (827461A0) and returns FALSE.
 extern "C" BOOL WINAPI XapiQueryThreadListPending(HANDLE hThread, BOOL* pbResult);
 
+// Retail inlines the empty thread map's construction into cThreadManager's constructor (823790B0): map(),
+// _Tree() and _Init()/_Buynode() have no out-of-line copy, only the node allocate (82711D00) is called. Our
+// partial program leaves them out of line, so these explicit specialisations repeat the stock VS2005
+// <map>/<xtree> bodies verbatim (no /EHsc: the _TRY_BEGIN block is empty) and only add __forceinline.
+// Same modelling as the class-ID map in cClass.cpp.
+typedef std::_Tmap_traits<const wchar_t*, Fun_Runtime::cThread*, Fun_Runtime::cwstrless,
+                          Fun_Runtime::cAllocator<std::pair<const wchar_t* const, Fun_Runtime::cThread*>,
+                                                  eMem_System>, false> tThreadMapTraits;
+
+// _Init with _Buynode()'s body written in place (its _Nodeptr return type is protected).
+template<> __forceinline void std::_Tree<tThreadMapTraits>::_Init()
+{
+    _Nodeptr _Wherenode = this->_Alnod.allocate(1);
+    this->_Alptr.construct(&_Left(_Wherenode), 0);
+    this->_Alptr.construct(&_Parent(_Wherenode), 0);
+    this->_Alptr.construct(&_Right(_Wherenode), 0);
+    _Color(_Wherenode) = _Black;
+    _Isnil(_Wherenode) = false;
+    _Myhead = _Wherenode;
+    _Isnil(_Myhead) = true;
+    _Root() = _Myhead;
+    _Lmost() = _Myhead, _Rmost() = _Myhead;
+    _Mysize = 0;
+}
+
+template<> __forceinline std::_Tree<tThreadMapTraits>::_Tree(const key_compare& _Parg, const allocator_type& _Al)
+    : _Tree_val<tThreadMapTraits>(_Parg, _Al)
+{
+    _Init();
+}
+
+template<> __forceinline std::map<const wchar_t*, Fun_Runtime::cThread*, Fun_Runtime::cwstrless,
+    Fun_Runtime::cAllocator<std::pair<const wchar_t* const, Fun_Runtime::cThread*>, eMem_System> >::map()
+    : _Mybase(key_compare(), allocator_type())
+{
+}
+
 namespace Fun_Runtime
 {
 

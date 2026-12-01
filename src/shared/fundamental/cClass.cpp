@@ -22,6 +22,47 @@ typedef cHashTable<const char*, unsigned int, 10, 1024, cstrhash, cstrequal> cNa
 typedef std::map<unsigned int, cClass*, std::less<unsigned int>,
                  cAllocator<std::pair<const unsigned int, cClass*>, eMem_System> > cIDToClassMap;
 
+} // namespace Fun_Runtime
+
+// Retail inlines the empty map's construction into the static's guard block (8237D4A0): map(), _Tree(),
+// _Init() and _Buynode() have no out-of-line copy, only the node allocate (82711D00) is called. Our partial
+// program leaves them out of line, so these explicit specialisations repeat the stock VS2005 <map>/<xtree>
+// bodies verbatim (no /EHsc: the _TRY_BEGIN block is empty) and only add __forceinline.
+typedef std::_Tmap_traits<unsigned int, Fun_Runtime::cClass*, std::less<unsigned int>,
+                          Fun_Runtime::cAllocator<std::pair<const unsigned int, Fun_Runtime::cClass*>,
+                                                  eMem_System>, false> tIDToClassTraits;
+
+// _Init with _Buynode()'s body written in place (its _Nodeptr return type is protected).
+template<> __forceinline void std::_Tree<tIDToClassTraits>::_Init()
+{
+    _Nodeptr _Wherenode = this->_Alnod.allocate(1);
+    this->_Alptr.construct(&_Left(_Wherenode), 0);
+    this->_Alptr.construct(&_Parent(_Wherenode), 0);
+    this->_Alptr.construct(&_Right(_Wherenode), 0);
+    _Color(_Wherenode) = _Black;
+    _Isnil(_Wherenode) = false;
+    _Myhead = _Wherenode;
+    _Isnil(_Myhead) = true;
+    _Root() = _Myhead;
+    _Lmost() = _Myhead, _Rmost() = _Myhead;
+    _Mysize = 0;
+}
+
+template<> __forceinline std::_Tree<tIDToClassTraits>::_Tree(const key_compare& _Parg, const allocator_type& _Al)
+    : _Tree_val<tIDToClassTraits>(_Parg, _Al)
+{
+    _Init();
+}
+
+template<> __forceinline std::map<unsigned int, Fun_Runtime::cClass*, std::less<unsigned int>,
+    Fun_Runtime::cAllocator<std::pair<const unsigned int, Fun_Runtime::cClass*>, eMem_System> >::map()
+    : _Mybase(key_compare(), allocator_type())
+{
+}
+
+namespace Fun_Runtime
+{
+
 // retail 8237D428 (object 835BFA40, guard bit 835D3C34, atexit 82B5B328). Name provisional.
 static __declspec(noinline) cNameToIDHash& RetNameToIDHash()
 {
