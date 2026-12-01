@@ -5,17 +5,33 @@
 
 cRandManager* g_pRandManager = 0; // retail 82DE2648
 
-// retail 823780A8. The list constructor is inlined; the critical section and count are set up after the
+// retail 82384160: list<T*>::_Insert stays out of line (shared by 4 callers incl. Register). Stock VS2005
+// <list> body (no iterator debugging), only noinline added.
+template<> inline __declspec(noinline) void
+std::list<cRandGen*, Fun_Runtime::cAllocator<cRandGen*, eMem_Game> >::_Insert(iterator _Where, cRandGen* const& _Val)
+{
+    _Nodeptr _Pnode = _Where._Mynode();
+    _Nodeptr _Newnode = _Buynode(_Pnode, _Prevnode(_Pnode), _Val);
+    _Incsize(1);
+    _Prevnode(_Pnode) = _Newnode;
+    _Nextnode(_Prevnode(_Newnode)) = _Newnode;
+}
+
+// retail 823780A8 (matched). The chained assignment keeps the new object in a register (no reload of the
+// global) and stores the global in both arms of the null check. The list constructor is inlined; the critical section and count are set up after the
 // new's null check, so they are not part of the constructor.
 void cRandManager::Create()
 {
     ASSERT(g_pRandManager == 0); // line 24 (Release only)
-    g_pRandManager = new(eMem_Game, __FILE__, 25) cRandManager;
-    InitializeCriticalSection(&g_pRandManager->m_Lock);
-    g_pRandManager->m_nNumGens = 0;
+    cRandManager* pMgr = g_pRandManager = new(eMem_Game, __FILE__, 25) cRandManager;
+    InitializeCriticalSection(&pMgr->m_Lock);
+    pMgr->m_nNumGens = 0;
 }
 
 // retail 82378150. Called on g_pRandManager but works through the global, not `this`.
+// Remaining diff (also Unregister): retail stores the unused `this` to its home slot (stw r3,0x84(r1)).
+// Writing the bodies on `this` with real callers and no anchor makes our LTCG fold `this` to a load of
+// g_pRandManager too (so the original likely used `this`), but still without the spill; kept on the global.
 void cRandManager::Register(cRandGen* pGen)
 {
     cRandManager* pMgr = g_pRandManager;

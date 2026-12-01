@@ -5452,7 +5452,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82377CD0,236,3,0,functional,cSpew::ShowSpewDialog
 0x82377DC0,648,4,0,functional,cSpew::Default_SpewHandler
 0x82378048,92,10,0,matched,Fun_Runtime::_OutputDebugPrintf
-0x823780A8,168,4,0,functional,cRandManager::Create
+0x823780A8,168,4,0,matched,cRandManager::Create
 0x82378150,108,5,0,functional,cRandManager::Register
 0x823781C0,232,3,0,functional,cRandManager::Unregister
 0x823782A8,96,5,0,functional,cRandGen::cRandGen
