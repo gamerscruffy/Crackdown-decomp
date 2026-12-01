@@ -1,2 +1,90 @@
 # Crackdown-decomp
-A full 1:1 decompilation of the Xbox 360 Crackdown
+
+> **Status: WORK IN PROGRESS. This is an early-stage research project.** It does not build a playable game
+> and won't for a long time.
+
+A 1:1 decompilation of the Xbox 360 game **Crackdown** (Realtime Worlds / Microsoft Game Studios, 2007),
+covering the retail `default.xex` and the Xbox libraries linked statically into it.
+
+The goal is C++ source that compiles with the original toolchain (Xbox 360 XDK 2.0.4802, link-time code
+generation) into machine code that matches the retail executable **byte for byte**. The source should behave
+the same as the original and, wherever it can be known, keep the original names, class layouts and file
+structure. Bugs in the original are kept on purpose and marked `// ORIGINAL BUG:`.
+
+## Progress
+
+The retail executable has **27,484 functions** (from its `.pdata` table plus leaf functions without unwind
+data), about **9.97 MB** of code. That count includes statically linked XDK, D3D and C runtime code.
+
+| Status | Functions | Share of functions | Code bytes | Share of code |
+|---|---:|---:|---:|---:|
+| `matched`: byte-identical when built with the XDK | 48 | 0.17 % | 7,268 | 0.07 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 155 | 0.56 % | 46,040 | 0.46 % |
+| `todo` | 27,281 | 99.26 % | 9,917,676 | 99.47 % |
+
+**Rough estimate: well under 1 % done** (about 0.7 % of functions decompiled, about 0.2 % byte-matched).
+These numbers come from `functions.csv` (as of 2026-12-01).
+
+Most of the work so far is infrastructure: an LTCG matching build, function diffing, a Xenon (VMX128)
+language for Ghidra, and a map of names and prototypes taken from development builds. The finished code is
+centred on the `fundamental` library: memory manager, files, logging, parser and lexer, threading, strings
+and localisation. There is also a start on `explosionmanager`.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/shared/<subsystem>/` | Decompiled source. It mirrors the original tree (`z:\rtw\depts\prog\libraries\shared\...`) |
+| `functions.csv` | Tracker: address, size, status (`todo` → `functional` → `matched`) and name of each retail function |
+| `tools/` | Build, diff and analysis scripts (Python), plus the `ppcdis` Xenon disassembler (Rust) |
+| `tools/ghidra_xenon/`, `tools/ghidra_scripts/` | Ghidra language for Xenon/VMX128, and import scripts |
+| `docs/REFERENCE.md` | Reference material and the tools that go with it |
+| `HANDOFF.md` | Current status and next steps |
+
+## Building and matching
+
+You need:
+
+- Windows with Python 3.
+- **Your own** copy of the Xbox 360 XDK 2.0.4802, placed in `xdk/`. It is not included and is never downloaded.
+- **Your own** retail copy of Crackdown. Its decrypted base executable goes in `orig/default.pe`
+  (`xextool -b`). It is not included.
+- Optional: Rust (to build `tools/ppcdis`), Ghidra 12.2, and Visual Studio Build Tools (for the host syntax check).
+
+```powershell
+python -I tools/build.py                    # compile everything, link with /LTCG, compare with retail
+python -I tools/build.py --fn IsInt32 --diff  # show only the words that differ for one function
+python -I tools/build.py --all --update     # list every function and mark matches in functions.csv
+```
+
+Retail was built with `/Ox /GL` and `link /LTCG`, so functions are compared in the linked image, not in
+object files. See `docs/REFERENCE.md` and `tools/build.py` for details.
+
+## Contributing
+
+1. Pick a `todo` row in `functions.csv` and run `python -I tools/fn.py 0xADDR` for its context.
+2. Write the function under `src/shared/...` until it behaves the same (`functional`).
+3. Iterate with `build.py --fn <Name> --diff` until it reports `MATCH`.
+
+Keep it faithful: don't fix original bugs, and don't add port-specific changes.
+
+## Legal and copyright
+
+**Not affiliated with or endorsed by Microsoft, Xbox Game Studios or Realtime Worlds.** *Crackdown*, *Xbox*
+and *Xbox 360* are trademarks of their owners. The original game, its code, assets and executables are
+copyrighted by their owners.
+
+- **What this repository contains:** only source code written by this project's contributors (reconstructed
+  C++, tools and documentation). That code is released under the **MIT License** (see [`LICENSE`](LICENSE)),
+  and the license covers that code only.
+- **What it does not contain:** no game executables, assets, disc images, development builds, PDBs or XDK
+  files. They are excluded by `.gitignore` and must never be committed. You have to supply your own legally
+  obtained copies to build or compare anything.
+- **Not covered by the MIT License:** the original game and its assets, the original source the
+  decompilation reconstructs, and Microsoft's XDK, libraries and headers. Those stay under their owners'
+  copyright and license terms.
+- This project exists for preservation, education and interoperability research. No pirated material is
+  accepted in contributions. Please don't open issues asking for game files or the XDK.
+
+This section describes the project's intent and is not legal advice. Laws on reverse engineering differ by
+country, so check what applies where you live.
