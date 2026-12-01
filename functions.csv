@@ -5551,10 +5551,10 @@ address,size,prolog_insns,has_eh,status,name
 0x8237D3D0,84,4,0,matched,Fun_Runtime::cParser::MustBeString
 0x8237D428,120,4,0,functional,Fun_Runtime::RetNameToIDHash
 0x8237D4A0,228,4,0,functional,Fun_Runtime::RetIDToClassMap
-0x8237D588,192,3,0,functional,Fun_Runtime::cClass::cClass
-0x8237D648,232,5,0,functional,Fun_Runtime::cClass::RecursivelyAddParent
-0x8237D730,312,4,0,functional,Fun_Runtime::cClass::RetClass(const char*)
-0x8237D868,128,4,0,functional,Fun_Runtime::cClass::RetClass(unsigned int)
+0x8237D588,192,3,0,matched,Fun_Runtime::cClass::cClass
+0x8237D648,232,5,0,matched,Fun_Runtime::cClass::RecursivelyAddParent
+0x8237D730,312,4,0,matched,Fun_Runtime::cClass::RetClass(const char*)
+0x8237D868,128,4,0,matched,Fun_Runtime::cClass::RetClass(unsigned int)
 0x8237D8E8,464,3,0,functional,Fun_Runtime::cClass::OutputClassList
 0x8237DAB8,140,5,0,todo,sub_8237DAB8
 0x8237DB48,192,5,0,functional,win32munmap

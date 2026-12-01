@@ -10,8 +10,10 @@ namespace Fun_Runtime
 {
 
 // First word of a block of shared constants (0, 1, 2, 100, 0.0f, 1.0f, ...) defined elsewhere; retail
-// reloads it as RecursivelyAddParent's loop start, so it is not a compile-time constant here. Name provisional.
-extern int g_nZero; // retail 82C3E3F0
+// reloads it as RecursivelyAddParent's loop start, so it is not a compile-time constant here. It must be an
+// array (an addressable object): the byte store before the loop may then alias it, which keeps retail's load
+// after the store. As a plain extern int, our LTCG hoists the load above it. Name provisional.
+extern int g_nZero[]; // retail 82C3E3F0
 
 int cClass::ms_nBitForClass = 0;            // retail 82DE2654 (.bss)
 const cClass cClass::ms_NullClass;          // retail 82C3E470
@@ -21,14 +23,14 @@ typedef std::map<unsigned int, cClass*, std::less<unsigned int>,
                  cAllocator<std::pair<const unsigned int, cClass*>, eMem_System> > cIDToClassMap;
 
 // retail 8237D428 (object 835BFA40, guard bit 835D3C34, atexit 82B5B328). Name provisional.
-static cNameToIDHash& RetNameToIDHash()
+static __declspec(noinline) cNameToIDHash& RetNameToIDHash()
 {
     static cNameToIDHash s_NameToID;
     return s_NameToID;
 }
 
 // retail 8237D4A0 (object 835AC71C, guard bit 835D3EA8, atexit 82B5B388). Name provisional.
-static cIDToClassMap& RetIDToClassMap()
+static __declspec(noinline) cIDToClassMap& RetIDToClassMap()
 {
     static cIDToClassMap s_IDToClass;
     return s_IDToClass;
@@ -57,7 +59,7 @@ cClass::cClass(unsigned int nID, const char* pName, unsigned int nSize)
 void cClass::RecursivelyAddParent(const cClass& parent)
 {
     m_bitIDsForParents[parent.m_nBitID >> 3] |= (unsigned char)(1 << (parent.m_nBitID & 7));
-    for (int i = g_nZero; i < eMaxBitID / 8; ++i)
+    for (int i = g_nZero[0]; i < eMaxBitID / 8; ++i)
     {
         m_bitIDsForParents[i] |= parent.m_bitIDsForParents[i];
     }
@@ -67,21 +69,23 @@ void cClass::RecursivelyAddParent(const cClass& parent)
     }
 }
 
-// retail 8237D730
+// retail 8237D730. The ID is defaulted to -1 for a missing name, so the missing-name path gets its own copy
+// of the null-class return in retail; `pID == 0 || *pID == -1` merges the two.
 const cClass& cClass::RetClass(const char* pName)
 {
     unsigned int* pID = RetNameToIDHash().find(pName);
-    if (pID == 0 || *pID == (unsigned int)-1)
+    unsigned int nID = pID ? *pID : (unsigned int)-1;
+    if (nID == (unsigned int)-1)
     {
         return ms_NullClass;
     }
-    return RetClass(*pID);
+    return RetClass(nID);
 }
 
 // retail 8237D868. map::find is 823839D0.
 const cClass& cClass::RetClass(unsigned int nID)
 {
-    cIDToClassMap::iterator it = RetIDToClassMap().find(nID);
+    cIDToClassMap::const_iterator it = RetIDToClassMap().find(nID);
     if (it == RetIDToClassMap().end())
     {
         return ms_NullClass;
@@ -89,7 +93,8 @@ const cClass& cClass::RetClass(unsigned int nID)
     return *it->second;
 }
 
-// retail 8237D8E8. Map iterator ++ is 824578F8. The log is flagged for deletion straight after (inlined
+// retail 8237D8E8. Map iterator ++ is 824578F8 (const_iterator::_Inc, out of line in retail because the map's
+// erase(first, last) at 823853C8 also calls it; our LTCG inlines it here, the only diff left: 572 vs 464 bytes). The log is flagged for deletion straight after (inlined
 // Burn RemoveLog), so the log thread writes it out and drops it.
 void cClass::OutputClassList(const wchar_t* pFileName)
 {

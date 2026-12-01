@@ -18,12 +18,12 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 64 | 0.23 % | 10,444 | 0.10 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 139 | 0.51 % | 42,864 | 0.43 % |
+| `matched`: byte-identical when built with the XDK | 68 | 0.25 % | 11,308 | 0.11 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 135 | 0.49 % | 42,000 | 0.42 % |
 | `todo` | 27,281 | 99.26 % | 9,917,676 | 99.47 % |
 
-**Rough estimate: well under 1 % done** (about 0.7 % of functions decompiled, about 0.23 % byte-matched).
-These numbers come from `functions.csv` (as of 2026-12-01).
+**Rough estimate: well under 1 % done** (about 0.7 % of functions decompiled, about 0.25 % byte-matched).
+These numbers come from `functions.csv` (as of 2026-11-30).
 
 Most of the work so far is infrastructure: an LTCG matching build, function diffing, a Xenon (VMX128)
 language for Ghidra, and a map of names and prototypes taken from development builds. The finished code is

@@ -1,10 +1,10 @@
-# Handoff (2026-11-30, session 20: XDK byte matching, cLog module)
-- STATUS: **64/165 MATCH** (was 60). `python -I tools/build.py` (`--update` marks csv). README progress updated.
-- TOOLCHAIN: `-GF` (string pooling) added to LTCG_FLAGS: retail never shares one base register between adjacent literals.
-- Matched: cLog::RetCommitEvent/RetCommittedEvent (cThreadSyncEvent ctor now noinline), ~cLog (/GF), LogThread
-  (cMemoryBlock(void*, eMemCtorType) noinline; `current = it; ++it;` before erase; FlipBuffers swaps via the in buffer).
-- Left in cLog: OutputString (1 word: sthx operand order in the copy loop; no source form tried moves it),
-  cLog ctor (31 words, scheduling of the size store in the inlined AllocateNormal; register allocation already equal),
-  AddNewLog (retail keeps list::_Insert out of line at 823844B8 because _Incsize is inlined into it; our LTCG does the reverse).
-- NEXT: cClass (RecursivelyAddParent 10 words) and cString::AppendDirSlash; re-check near misses with /GF.
+# Handoff (2026-11-30, session 21: XDK byte matching, cClass module)
+- STATUS: **68/165 MATCH** (was 64). `python -I tools/build.py` (`--update` marks csv). README progress updated.
+- Matched: cClass ctor (registry accessors noinline), RecursivelyAddParent (`extern int g_nZero[]`: an array lets
+  the byte store alias it, keeping the load after the store), RetClass(unsigned) (const_iterator copy),
+  RetClass(const char*) (`nID = pID ? *pID : -1`; cHashTable::find __forceinline, unsigned-char FNV, no node ref).
+- cHashTable: iterator ++ __forceinline, begin() caches the bucket head (both needed by OutputClassList).
+- Left in cClass: OutputClassList (572 vs 464): retail calls map const_iterator::_Inc (824578F8) out of line
+  (2nd caller: erase(first,last) 823853C8 from ~map); our LTCG inlines it. #pragma inline_depth has no effect.
+- NEXT: cString::AppendDirSlash, cExplosionEffect (try `g_nZero[]` array trick there too: 82C3E364), near misses.
 - `tools/xdk_fake_vs2005.ps1` is still untracked: ask the user before committing it.

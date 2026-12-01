@@ -18,9 +18,9 @@ struct cstrhash
     unsigned int operator()(const char* pString) const
     {
         unsigned int nHash = 2166136261u;
-        for (const char* p = pString; *p != 0; ++p)
+        for (const unsigned char* p = (const unsigned char*)pString; *p != 0; ++p)
         {
-            nHash = (nHash * 16777619u) ^ (unsigned char)*p;
+            nHash = (nHash * 16777619u) ^ *p;
         }
         return nHash;
     }
@@ -60,7 +60,7 @@ public:
         HashNode* operator->() const { return &m_pNode->Data(); }
         bool operator!=(const iterator& other) const { return m_pNode != other.m_pNode; }
 
-        iterator& operator++()
+        __forceinline iterator& operator++()
         {
             m_pNode = m_pNode->GetTail();
             if (m_pNode == 0)
@@ -98,9 +98,10 @@ public:
     {
         for (unsigned int i = 0; i < m_nNumLists; ++i)
         {
-            if (m_aLists[i].GetHead() != 0)
+            QLNode* pNode = m_aLists[i].GetHead();
+            if (pNode != 0)
             {
-                return iterator(this, m_aLists[i].GetHead(), i);
+                return iterator(this, pNode, i);
             }
         }
         return iterator(this, 0, 0);
@@ -127,15 +128,14 @@ public:
     }
 
     // Inlined (cClass::RetClass(const char*)). 0 if the key is absent.
-    D* find(const K& index)
+    __forceinline D* find(const K& index)
     {
         unsigned int nHash = Hash()(index);
         for (QLNode* pNode = m_aLists[nHash & m_nMask].GetHead(); pNode != 0; pNode = pNode->GetTail())
         {
-            HashNode& node = pNode->Data();
-            if (node.nOrigHashedValue == nHash && Equal()(node.IndexValue, index))
+            if (pNode->Data().nOrigHashedValue == nHash && Equal()(pNode->Data().IndexValue, index))
             {
-                return &node.DataValue;
+                return &pNode->Data().DataValue;
             }
         }
         return 0;
