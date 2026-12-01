@@ -196,3 +196,19 @@ fputs 82ABF550
 UnhandledExceptionFilter 827432C0
 raise 82AC3E68
 # from tools/callpairs.py (call targets of matched functions)
+??$_Uninit_move@V?$_Vector_iterator@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V?$allocator@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@2@@std@@PAV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@2@V?$allocator@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@2@@std@@YAPAV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@0@V?$_Vector_iterator@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V?$allocator@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@2@@0@0PAV10@AAV?$allocator@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@0@U_Swap_move_tag@0@U_Range_checked_iterator_tag@0@@Z 82385EF8  # loose
+_onexit 82AB54D0  # loose
+bsearch 82ABA548  # loose
+??A?$map@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@@std@@QAAAAPAVcThread@Fun_Runtime@@ABQB_W@Z 82383298  # std::map<wchar_t const *,Fun_Runtime::cThread *,Fun_Runtime::cwstrless,Fun_Runtime::cAllocator<std::pair<wchar_t const * const ,Fun_Runtime::cThread *>,35> >::operator[]
+?_Insert@?$_Tree@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@std@@IAA?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@2@ABU?$pair@QB_WPAVcThread@Fun_Runtime@@@2@@Z 823847E8  # std::_Tree<std::_Tmap_traits<wchar_t const *,Fun_Runtime::cThread *,Fun_Runtime::cwstrless,Fun_Runtime::cAllocator<std::pair<wchar_t const * const ,Fun_Runtime::cThread *>,35>,0> >::_Insert
+?insert@?$_Tree@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@std@@QAA?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@std@@_N@2@ABU?$pair@QB_WPAVcThread@Fun_Runtime@@@2@@Z 82383BE8  # std::_Tree<std::_Tmap_traits<wchar_t const *,Fun_Runtime::cThread *,Fun_Runtime::cwstrless,Fun_Runtime::cAllocator<std::pair<wchar_t const * const ,Fun_Runtime::cThread *>,35>,0> >::insert
+?lower_bound@?$_Tree@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@std@@QAA?AViterator@12@ABQB_W@Z 8253F808  # std::_Tree<std::_Tmap_traits<wchar_t const *,Fun_Runtime::cThread *,Fun_Runtime::cwstrless,Fun_Runtime::cAllocator<std::pair<wchar_t const * const ,Fun_Runtime::cThread *>,35>,0> >::lower_bound
+??_GcGamePrototype@@UAAPAXI@Z 8238B5A8  # cGamePrototype::`scalar deleting destructor'
+??__Eg_pClass_cDamage@@YAXXZ 82B1B358  # `dynamic initializer for g_pClass_cDamage'
+??__Eg_pClass_cHUDDebugMessage@@YAXXZ 82B24F10  # `dynamic initializer for g_pClass_cHUDDebugMessage'
+??__Eg_pClass_cCallBackManager@@YAXXZ 82B3BE18  # `dynamic initializer for g_pClass_cCallBackManager'
+??__Eg_pClass_cHUDPromptManager@@YAXXZ 82B3BC28  # `dynamic initializer for g_pClass_cHUDPromptManager'
+??__Eg_pClass_cInitialExperienceManager@@YAXXZ 82B3BEC8  # `dynamic initializer for g_pClass_cInitialExperienceManager'
+??__Eg_pClass_cPoSManager@@YAXXZ 82B3BB08  # `dynamic initializer for g_pClass_cPoSManager'
+??__Eg_pClass_cTriggerManager@@YAXXZ 82B3BF78  # `dynamic initializer for g_pClass_cTriggerManager'
+??__Eg_pClass_cAmbientVFXSpawner@@YAXXZ 82B40C38  # `dynamic initializer for g_pClass_cAmbientVFXSpawner'
