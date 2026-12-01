@@ -33,7 +33,7 @@ public:
     }
 
     // Vtable retail 82096EC8.
-    virtual ~cPoolBase()
+    virtual __declspec(noinline) ~cPoolBase() // retail calls it out of line (8234E560)
     {
         if (m_pOwner != 0)
         {
@@ -63,7 +63,7 @@ public:
     }
 
     // retail 82375DA8 (T = cExplosionEffect). Destroys through the virtual destructor.
-    void ReturnOne(T* pObj)
+    __declspec(noinline) void ReturnOne(T* pObj) // called out of line by Reset and 82373160
     {
         pObj->~T();
         m_pAvailable[m_nPutI] = pObj;

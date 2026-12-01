@@ -1,9 +1,10 @@
-# Handoff (2026-12-01, session 30: XDK byte matching, cString path helpers / cSpew)
-- STATUS: **128 matched** (was 122). `python -I tools/build.py`. New: cString::AppendDirSlash, RemoveDirSlash,
-  GetPath, cLocalisedString::Load, cSpew::ShowSpewDialog, GameSpewHandler (82320CE8, new src/game/GameSpew.cpp).
-- Keys: wstring rfind pinned noinline and its wmemcmp lives in cStringNoLTCG.cpp built /GL- (tools/tuflags.txt), so
-  LTCG can't prove rfind pure (callers re-read size after it). cString(const MyBase&) is noinline (82620FC0);
-  GetLocalisedPath uses the forced-inline cString(s, InlineCtor). Spew handlers opted out of tools/anchors.txt.
-- Still DIFF: Default_SpewHandler (regalloc + frame 0x1920 vs 0x1930), cString(float/uint) (frame 0x80 vs 0x70),
-  CreateDir (cross-jumped dtor setup), LockAccessToThreads (load/store order), cParser::Have (needs caller 8239F178).
-- -Ob1 on cThread.cpp or cLog.cpp each lose one match (ruled out). NEXT: other functional rows (grep `,functional,`).
+# Handoff (2026-12-01, session 31: unmapped functions + cMemoryBlock/cPool inlining)
+- STATUS: **151 matched** (was 128). `python -I tools/build.py`. 17 came from adding tools/objdiff_map.txt
+  entries for functions we already compiled but pediff could not name (dlmalloc helpers, operator new/delete,
+  G_Fundamental/G_Spew initializers, explosion-pool methods, RetNameToIDHash, scalar deleting dtors).
+- Code changes: cMemoryBlock(Normal) assigns attrs in the body then sets the type; (Contiguous) sets the type
+  first then assigns (matched FunMalloc_Contiguous, FunRealloc, both operator new). ~cPoolBase and
+  cPoolBase::ReturnOne pinned noinline (retail calls them). ~cExplosionEffectManager unlink loop reshaped.
+- Still DIFF: ThreadEntry (TLS offset 0x20 vs 4: data layout), ~cExplosionEffect (needs cSafeDeletablePointer
+  with a virtual dtor so ~cVectorip 82375D48 is out of line), sys_alloc/sys_trim/add_segment, atexit dtors.
+- NEXT: check `python -I tools/build.py --all` DIFF rows for more unmapped-name wins before source changes.

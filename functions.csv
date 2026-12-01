@@ -5008,13 +5008,13 @@ address,size,prolog_insns,has_eh,status,name
 0x8234E1D0,180,5,0,todo,sub_8234E1D0
 0x8234E288,120,3,0,todo,sub_8234E288
 0x8234E448,276,6,0,todo,sub_8234E448
-0x8234E560,88,4,0,functional,Fun_Runtime::cPoolBase<T>::~cPoolBase
+0x8234E560,88,4,0,matched,Fun_Runtime::cPoolBase<T>::~cPoolBase
 0x8234E5B8,292,4,0,todo,sub_8234E5B8
 0x8234E6E0,136,5,0,todo,sub_8234E6E0
 0x8234E830,220,4,0,todo,sub_8234E830
 0x8234E910,220,4,0,todo,sub_8234E910
 0x8234EDE8,116,5,0,todo,sub_8234EDE8
-0x8234EE60,104,5,0,functional,Fun_Runtime::cPoolBase<T>::`scalar deleting destructor'
+0x8234EE60,104,5,0,matched,Fun_Runtime::cPoolBase<T>::`scalar deleting destructor'
 0x8234EEC8,116,5,0,todo,sub_8234EEC8
 0x8234EF40,116,5,0,todo,sub_8234EF40
 0x8234EFB8,116,5,0,todo,sub_8234EFB8
@@ -5383,15 +5383,15 @@ address,size,prolog_insns,has_eh,status,name
 0x82371A60,108,4,0,todo,sub_82371A60
 0x82371B08,232,3,0,todo,sub_82371B08
 0x82371C00,372,1,0,functional,ExplosionManager::cExplosionEffect::cExplosionEffect
-0x82371D78,104,5,0,functional,ExplosionManager::cExplosionEffect::`scalar deleting destructor'
+0x82371D78,104,5,0,matched,ExplosionManager::cExplosionEffect::`scalar deleting destructor'
 0x82371DE0,656,2,0,functional,ExplosionManager::cExplosionEffect::Initialise
 0x82372070,188,4,0,functional,ExplosionManager::cExplosionEffect::~cExplosionEffect
 0x82372130,912,8,0,todo,sub_82372130
 0x823724C0,880,5,0,todo,sub_823724C0
 0x82372958,556,3,0,todo,sub_82372958
 0x82372B88,976,10,0,todo,sub_82372B88
-0x82372F58,104,5,0,functional,ExplosionManager::cExplosionEffectManager::`scalar deleting destructor'
-0x82372FC0,136,4,0,functional,ExplosionManager::cExplosionEffectManager::~cExplosionEffectManager
+0x82372F58,104,5,0,matched,ExplosionManager::cExplosionEffectManager::`scalar deleting destructor'
+0x82372FC0,136,4,0,matched,ExplosionManager::cExplosionEffectManager::~cExplosionEffectManager
 0x82373048,276,3,0,functional,ExplosionManager::cExplosionEffectManager::CreateExplosionEffect
 0x82373160,296,3,0,todo,sub_82373160
 0x82373288,276,2,0,matched,ExplosionManager::cExplosionEffectManager::RetChecksum
@@ -5424,11 +5424,11 @@ address,size,prolog_insns,has_eh,status,name
 0x823759F8,232,5,0,todo,sub_823759F8
 0x82375AE0,292,3,0,todo,sub_82375AE0
 0x82375D48,96,5,0,functional,Fun_Runtime::cVectorip<Fun_Runtime::cSafeDeletablePointer<PHYSICS::cBody> 255>::~cVectorip
-0x82375DA8,136,5,0,functional,Fun_Runtime::cPoolBase<ExplosionManager::cExplosionEffect>::ReturnOne
+0x82375DA8,136,5,0,matched,Fun_Runtime::cPoolBase<ExplosionManager::cExplosionEffect>::ReturnOne
 0x82375E30,136,5,0,todo,sub_82375E30
-0x82375EB8,116,5,0,functional,Fun_Runtime::cPool<ExplosionManager::cExplosionEffect 64>::`scalar deleting destructor'
+0x82375EB8,116,5,0,matched,Fun_Runtime::cPool<ExplosionManager::cExplosionEffect 64>::`scalar deleting destructor'
 0x82375F30,116,5,0,todo,sub_82375F30
-0x82375FA8,332,3,0,functional,Fun_Runtime::cPool<ExplosionManager::cExplosionEffect 64>::Reset
+0x82375FA8,332,3,0,matched,Fun_Runtime::cPool<ExplosionManager::cExplosionEffect 64>::Reset
 0x823760F8,216,3,0,todo,sub_823760F8
 0x823761D0,380,3,0,todo,sub_823761D0
 0x82376350,380,3,0,todo,sub_82376350
@@ -5526,7 +5526,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237C408,236,5,0,matched,Fun_Runtime::cLog::Term
 0x8237C4F8,496,3,0,matched,Fun_Runtime::cLog::LogThread
 0x8237C6E8,176,3,0,functional,Fun_Runtime::cLog::AddNewLog
-0x8237C798,432,3,0,functional,Fun_Runtime::cLog::cLog
+0x8237C798,432,3,0,matched,Fun_Runtime::cLog::cLog
 0x8237C948,236,5,0,matched,Fun_Runtime::cLog::~cLog
 0x8237CA38,120,10,0,matched,Fun_Runtime::cLog::Printf
 0x8237CAB0,332,3,0,functional,Fun_Runtime::cLog::OutputString
@@ -5549,7 +5549,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237D318,92,4,0,matched,Fun_Runtime::cParser::HaveString
 0x8237D378,84,4,0,matched,Fun_Runtime::cParser::MustBeIdent
 0x8237D3D0,84,4,0,matched,Fun_Runtime::cParser::MustBeString
-0x8237D428,120,4,0,functional,Fun_Runtime::RetNameToIDHash
+0x8237D428,120,4,0,matched,Fun_Runtime::RetNameToIDHash
 0x8237D4A0,228,4,0,functional,Fun_Runtime::RetIDToClassMap
 0x8237D588,192,3,0,matched,Fun_Runtime::cClass::cClass
 0x8237D648,232,5,0,matched,Fun_Runtime::cClass::RecursivelyAddParent
@@ -5557,14 +5557,14 @@ address,size,prolog_insns,has_eh,status,name
 0x8237D868,128,4,0,matched,Fun_Runtime::cClass::RetClass(unsigned int)
 0x8237D8E8,464,3,0,functional,Fun_Runtime::cClass::OutputClassList
 0x8237DAB8,140,5,0,todo,sub_8237DAB8
-0x8237DB48,192,5,0,functional,win32munmap
-0x8237DC08,248,5,0,functional,mmap_alloc
-0x8237DD00,1012,2,0,functional,prepend_alloc
+0x8237DB48,192,5,0,matched,win32munmap
+0x8237DC08,248,5,0,matched,mmap_alloc
+0x8237DD00,1012,2,0,matched,prepend_alloc
 0x8237E0F8,772,2,0,functional,add_segment
 0x8237E400,840,3,0,functional,sys_alloc
 0x8237E748,1344,3,0,functional,sys_trim
-0x8237EC88,1344,2,0,functional,tmalloc_large
-0x8237F1C8,632,2,0,functional,tmalloc_small
+0x8237EC88,1344,2,0,matched,tmalloc_large
+0x8237F1C8,632,2,0,matched,tmalloc_small
 0x8237F440,768,5,0,matched,dlmalloc
 0x8237F740,1488,5,0,matched,dlfree
 0x8237FD10,212,5,0,functional,Fun_Runtime::MemoryLimitInit
@@ -5582,14 +5582,14 @@ address,size,prolog_insns,has_eh,status,name
 0x82380C78,308,5,0,matched,cMemoryBlock::Deallocate
 0x82380DB0,160,4,0,matched,cMemoryBlock::SizeActual
 0x82380E50,152,3,0,matched,Fun_Runtime::FunMalloc
-0x82380EE8,152,3,0,functional,Fun_Runtime::FunMalloc_Contiguous
-0x82380F80,492,5,0,functional,Fun_Runtime::FunRealloc
+0x82380EE8,152,3,0,matched,Fun_Runtime::FunMalloc_Contiguous
+0x82380F80,492,5,0,matched,Fun_Runtime::FunRealloc
 0x82381170,60,3,0,matched,Fun_Runtime::FunFree
 0x823811B0,1180,0,0,matched,Fun_Runtime::GetMemTypeName
-0x82381650,144,3,0,functional,operator_new
-0x823816E0,148,3,0,functional,operator_new(size_t)
-0x82381778,60,3,0,functional,operator_delete
-0x823817B8,60,3,0,functional,operator_delete[]
+0x82381650,144,3,0,matched,operator_new
+0x823816E0,148,3,0,matched,operator_new(size_t)
+0x82381778,60,3,0,matched,operator_delete
+0x823817B8,60,3,0,matched,operator_delete[]
 0x823817F8,228,3,0,matched,Fun_Runtime::cMemoryLimit::CurrentUsage
 0x823818E0,128,3,0,matched,XMemAlloc
 0x82381960,60,3,0,matched,XMemFree
@@ -25621,8 +25621,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1F210,104,5,0,todo,sub_82B1F210
 0x82B1F278,80,3,0,todo,sub_82B1F278
 0x82B1F2C8,208,4,0,todo,sub_82B1F2C8
-0x82B1F3C8,52,3,0,functional,`dynamic initializer for G_Fundamental'
-0x82B1F400,88,4,0,functional,`dynamic initializer for G_Spew'
+0x82B1F3C8,52,3,0,matched,`dynamic initializer for G_Fundamental'
+0x82B1F400,88,4,0,matched,`dynamic initializer for G_Spew'
 0x82B1F560,84,4,0,todo,sub_82B1F560
 0x82B1F610,788,4,0,todo,sub_82B1F610
 0x82B1F928,196,4,0,todo,sub_82B1F928

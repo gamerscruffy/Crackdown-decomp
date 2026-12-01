@@ -14,10 +14,10 @@ cExplosionEffectManager::~cExplosionEffectManager()
     cExplosionEffect* pEffect = m_pFirstActive;
     while (pEffect != 0)
     {
-        cExplosionEffect* pNext = pEffect->m_pNextEffect;
-        pEffect->m_pPrevEffect = 0;
-        pEffect->m_pNextEffect = 0;
-        pEffect = pNext;
+        cExplosionEffect* pThis = pEffect;
+        pEffect = pEffect->m_pNextEffect;
+        pThis->m_pPrevEffect = 0;
+        pThis->m_pNextEffect = 0;
     }
     m_pFirstActive = 0;
 }
