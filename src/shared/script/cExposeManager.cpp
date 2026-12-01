@@ -56,7 +56,6 @@ public:
     cExposeManager();
     virtual ~cExposeManager();                // retail 82560628 (deleting dtor)
     static cExposeManager* Instance();        // retail 825608A8
-    void* RegisterSecond(void* pObj);         // retail 82561608 (PROVISIONAL name)
 
     void** m_pRegistry3End;                   // +0x850
     int m_aPad854[3];
@@ -80,14 +79,14 @@ cExposeManager* cExposeManager::Instance()
     return s_pExposeManager;
 }
 
-// retail 82561608: appends pObj to the second registry (end pointer +0x440) and returns the argument.
-void* cExposeManager::RegisterSecond(void* pObj)
+// retail 82561608: appends pObj to the second registry (end pointer +0x440) and returns the first argument.
+void* ExposeRegisterSecond(void* pRet, void* pObj)
 {
-    cExposeManager* pMgr = Instance();
+    cExposeManager* pMgr = cExposeManager::Instance();
     if (pMgr->cExposeRegistryB::m_pEnd)
         *pMgr->cExposeRegistryB::m_pEnd = pObj;
     pMgr->cExposeRegistryB::m_pEnd = pMgr->cExposeRegistryB::m_pEnd + 1;
-    return pObj;
+    return pRet;
 }
 
 // retail 825616D0 / 82561668 / 82560628 (not byte-matched yet): the registry owns and deletes its slots.
@@ -99,3 +98,64 @@ cExposeRegistryB::~cExposeRegistryB()
     m_pEnd = m_aSlots;
 }
 cExposeManager::~cExposeManager() {}
+
+// retail 82564DB0. PROVISIONAL class: a registrable expose object; the base ctor appends `this` to the manager's
+// third registry (+0x850).
+class cExposeObject
+{
+public:
+    cExposeObject();
+    virtual ~cExposeObject();                 // vtable 820C9288 (first slot 821EBD70)
+};
+
+cExposeObject::cExposeObject()
+{
+    cExposeManager* pMgr = cExposeManager::Instance();
+    if (pMgr->m_pRegistry3End)
+        *pMgr->m_pRegistry3End = this;
+    pMgr->m_pRegistry3End = pMgr->m_pRegistry3End + 1;
+}
+
+// retail 82564970. PROVISIONAL: heap object binding an int and a 64-bit payload (vtable 820C9268).
+class cExposeBoundCall
+{
+public:
+    cExposeBoundCall(int nTarget, __int64 nPayload) : m_nTarget(nTarget) { *(__int64*)m_aPayload = nPayload; }
+    virtual void Invoke();
+    int m_nTarget;
+    unsigned int m_aPayload[2];
+};
+
+cExposeBoundCall* ExposeNewBoundCall(int nTarget, __int64 nPayload)
+{
+    return new((eMemType)eMem_Script, __FILE__, 0x4A) cExposeBoundCall(nTarget, nPayload);
+}
+
+// retail 82564D70: calls virtual slot 3 of pCallable with the FIRST argument as the `this` pointer (retail quirk: r3 is
+// not reloaded) and hands that argument back.
+void* ExposeInvokeSlot3(void* pRet, void** pCallable)
+{
+    typedef void (*tSlot)(void*);
+    ((tSlot*)*pCallable)[3](pRet);
+    return pRet;
+}
+
+struct sLuaDefaults { void* pUserData; int nReturnCount; };
+extern sLuaDefaults g_LuaDefaults;            // retail 82C636E0 (PROVISIONAL: shared defaults of the Lua glue)
+void sub_8255D2E0(void* pObj, lua_State* L);  // retail 8255D2E0 (pushes the object's instance table)
+
+// retail 82560B30. PROVISIONAL name: pushes nil for NULL, otherwise the object's Lua instance table.
+int ExposePushObject(lua_State* L, void* pObj)
+{
+    if (pObj != 0)
+    {
+        sub_8255D2E0(pObj, L);
+    }
+    else
+    {
+        int* volatile* ppTop = (int* volatile*)((char*)L + 8);  // lua_State::top (TObject = {tt, value}, 8 bytes)
+        **ppTop = LUA_TNIL;
+        *ppTop = *ppTop + 2;
+    }
+    return g_LuaDefaults.nReturnCount;
+}

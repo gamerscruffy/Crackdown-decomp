@@ -10429,7 +10429,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825608A8,168,4,0,functional,cExposeManager::Instance
 0x825609E0,156,3,0,todo,sub_825609E0
 0x82560A80,176,3,0,todo,sub_82560A80
-0x82560B30,92,3,0,todo,sub_82560B30
+0x82560B30,92,3,0,functional,ExposePushObject
 0x82560B90,332,3,0,todo,sub_82560B90
 0x82560CE0,468,3,0,todo,sub_82560CE0
 0x82560EB8,100,3,0,todo,ExposeGetCInfo
@@ -10442,7 +10442,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825613F0,140,5,0,todo,sub_825613F0
 0x82561480,188,4,0,todo,sub_82561480
 0x82561540,200,5,0,todo,sub_82561540
-0x82561608,92,5,0,todo,sub_82561608
+0x82561608,92,5,0,matched,ExposeRegisterSecond
 0x82561668,104,5,0,todo,sub_82561668
 0x825616D0,184,5,0,todo,sub_825616D0
 0x82561788,736,3,0,todo,sub_82561788
@@ -10481,14 +10481,14 @@ address,size,prolog_insns,has_eh,status,name
 0x82564148,888,3,0,todo,sub_82564148
 0x825644C0,1048,3,0,todo,sub_825644C0
 0x825648D8,152,3,0,todo,sub_825648D8
-0x82564970,112,5,0,todo,sub_82564970
+0x82564970,112,5,0,matched,ExposeNewBoundCall
 0x825649E0,288,3,0,todo,sub_825649E0
 0x82564B00,64,3,0,todo,sub_82564B00
 0x82564B40,184,5,0,todo,sub_82564B40
 0x82564BF8,100,4,0,todo,sub_82564BF8
 0x82564C60,208,3,0,todo,sub_82564C60
-0x82564D70,60,4,0,todo,sub_82564D70
-0x82564DB0,92,4,0,todo,sub_82564DB0
+0x82564D70,60,4,0,matched,ExposeInvokeSlot3
+0x82564DB0,92,4,0,matched,cExposeObject::cExposeObject
 0x82564E10,388,3,0,todo,sub_82564E10
 0x82564F98,128,5,0,todo,sub_82564F98
 0x82565148,104,4,0,todo,cTimeOfDay::MakeNew

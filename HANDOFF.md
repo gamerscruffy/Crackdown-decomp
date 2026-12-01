@@ -1,5 +1,5 @@
 # Handoff (2026-12-01, session 45: script expose, small start)
-- STATUS: 2182 matched (+1 ExposeGetVector3 82561000), 619 functional (+cExposeManager::Instance 825608A8, 164/168 bytes). No regressions.
+- STATUS: 2186 matched (+ExposeGetVector3, cExposeObject ctor 82564DB0, ExposeNewBoundCall 82564970, ExposeInvokeSlot3 82564D70, ExposeRegisterSecond 82561608), functional: cExposeManager::Instance 825608A8 (164/168), ExposePushObject 82560B30 (116/92). No regressions.
 - New file src/shared/script/cExposeManager.cpp: manager = two polymorphic registry bases (+0x00 / +0x430, 256 slots each) + third inline registry at +0x850.
 - Lua glue that calls lua_type/lua_touserdata/lua_tonumber from NEW C++ code (82560EB8/F20/F88 userdata readers, 825613F0 GetNumberField, 82561480, 825611D0) regresses
   luaH_new + luaF_findupval (LTCG inline budget shifts). luaF_findupval fixed by inline_depth(0) in lfunc.c; luaH_new can't be (depth0=136B, 1+=276B, retail 160B).
