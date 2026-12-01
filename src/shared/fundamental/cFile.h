@@ -12,9 +12,6 @@ namespace Fun_Runtime
 
 class cString;
 
-// LARGE_INTEGER is passed by value in one register (r4 = 0) to SetFilePointerEx.
-static const LARGE_INTEGER g_ZeroDistance = { 0, 0 };
-
 // Byte order of the data in the file. Reads/writes byte-swap unless it is eByteOrder_Native
 // (big-endian, value 1). Names provisional.
 enum eByteOrder
@@ -55,8 +52,11 @@ public:
     // uninitialised if the call fails.
     unsigned __int64 Tell()
     {
+        // The zero distance is a local: retail passes it as an immediate (li r4, 0), not a load.
+        LARGE_INTEGER distance;
         LARGE_INTEGER position;
-        SetFilePointerEx(m_Handle, g_ZeroDistance, &position, FILE_CURRENT);
+        distance.QuadPart = 0;
+        SetFilePointerEx(m_Handle, distance, &position, FILE_CURRENT);
         return position.QuadPart;
     }
 
@@ -72,7 +72,11 @@ public:
     // retail 8237A330. CREATE_ALWAYS, no sharing; byte order native.
     bool OpenForWrite(const wchar_t* pPath, DWORD access);
 
-    bool IsEOF();                                 // retail 8237A410 (also inlined): Tell() >= GetSize()
+    // retail 8237A410: Tell() >= GetSize(). Called out of line by ReadChar and cLexer::ReadSourceFile, but
+    // retail's LTCG inlined it into ReadLine and LocString's reader; those sites call IsEOF_Inlined.
+    __declspec(noinline) bool IsEOF();
+    // Modelling only, not a retail member: IsEOF's body forced inline.
+    __forceinline bool IsEOF_Inlined() { return Tell() >= GetSize(); }
     bool Write(const void* pData, DWORD nSize);   // retail 8237A480
     void WriteUInt32(unsigned int value);         // retail 8237A4D8
     unsigned int ReadUInt32();                    // retail 8237A540

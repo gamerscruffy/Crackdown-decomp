@@ -75,7 +75,7 @@ wchar_t* ReadLocStringData(cFile& File, const sLocStringHeader* pHeader)
     for (; nChars != 0; nChars--)
     {
         unsigned short c = File.ReadUInt16(); // inlined
-        *p++ = File.IsEOF() ? 0xFFFF : (c == L'\r' ? File.ReadUInt16() : c); // IsEOF inlined; second read called
+        *p++ = File.IsEOF_Inlined() ? 0xFFFF : (c == L'\r' ? File.ReadUInt16() : c); // IsEOF inlined; second read called
     }
     return pData;
 }

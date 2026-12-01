@@ -2191,7 +2191,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E8820,124,5,0,todo,sub_821E8820
 0x821E88A0,128,4,0,todo,sub_821E88A0
 0x821E8920,300,5,0,todo,sub_821E8920
-0x821E8A98,260,9,0,functional,cString::Printf
+0x821E8A98,260,9,0,matched,cString::Printf
 0x821E8C20,96,5,0,functional,cString::cString(float)
 0x821E8C80,88,5,0,functional,cString::cString(unsigned int)
 0x821E8CD8,76,5,0,todo,sub_821E8CD8
@@ -5490,7 +5490,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A1F0,76,4,0,matched,cFile::~cFile
 0x8237A240,236,3,0,matched,cFile::Open
 0x8237A330,220,3,0,matched,cFile::OpenForWrite
-0x8237A410,108,4,0,functional,cFile::IsEOF
+0x8237A410,108,4,0,matched,cFile::IsEOF
 0x8237A480,88,4,0,matched,cFile::Write
 0x8237A4D8,100,3,0,matched,cFile::WriteUInt32
 0x8237A540,124,4,0,matched,cFile::ReadUInt32
@@ -5509,17 +5509,17 @@ address,size,prolog_insns,has_eh,status,name
 0x8237B128,92,4,0,matched,Fun_Runtime::cFileASync::cFileASync
 0x8237B188,104,5,0,functional,Fun_Runtime::cFileASync::`scalar deleting destructor'
 0x8237B1F0,96,4,0,matched,Fun_Runtime::cFileASync::~cFileASync
-0x8237B250,268,4,0,functional,Fun_Runtime::cLexer::NextChar
-0x8237B360,104,4,0,functional,Fun_Runtime::cLexer::PopState
-0x8237B3C8,168,3,0,functional,Fun_Runtime::cLexer::Reset
+0x8237B250,268,4,0,matched,Fun_Runtime::cLexer::NextChar
+0x8237B360,104,4,0,matched,Fun_Runtime::cLexer::PopState
+0x8237B3C8,168,3,0,matched,Fun_Runtime::cLexer::Reset
 0x8237B470,316,3,0,functional,Fun_Runtime::cLexer::ReadSourceFile
-0x8237B5B0,120,5,0,functional,Fun_Runtime::cLexer::~cLexer
-0x8237B628,288,3,0,functional,Fun_Runtime::cLexer::handle_IDENT
-0x8237B748,368,3,0,functional,Fun_Runtime::cLexer::handle_STRING
-0x8237B8B8,620,3,0,functional,Fun_Runtime::cLexer::handle_INT_or_FLOAT
-0x8237BB28,732,3,0,functional,Fun_Runtime::cLexer::try_handle_MAYBE_COMMENT
-0x8237BE08,312,3,0,functional,Fun_Runtime::cLexer::handle_FORCED_LINE
-0x8237BF40,796,3,0,functional,Fun_Runtime::cLexer::GetNextToken_core
+0x8237B5B0,120,5,0,matched,Fun_Runtime::cLexer::~cLexer
+0x8237B628,288,3,0,matched,Fun_Runtime::cLexer::handle_IDENT
+0x8237B748,368,3,0,matched,Fun_Runtime::cLexer::handle_STRING
+0x8237B8B8,620,3,0,matched,Fun_Runtime::cLexer::handle_INT_or_FLOAT
+0x8237BB28,732,3,0,matched,Fun_Runtime::cLexer::try_handle_MAYBE_COMMENT
+0x8237BE08,312,3,0,matched,Fun_Runtime::cLexer::handle_FORCED_LINE
+0x8237BF40,796,3,0,matched,Fun_Runtime::cLexer::GetNextToken_core
 0x8237C260,164,4,0,matched,Fun_Runtime::cLog::RetLogList
 0x8237C308,124,4,0,matched,Fun_Runtime::cLog::RetCommitEvent
 0x8237C388,124,4,0,matched,Fun_Runtime::cLog::RetCommittedEvent
@@ -5651,7 +5651,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82385E58,156,5,0,todo,sub_82385E58
 0x82385EF8,384,3,0,todo,sub_82385EF8
 0x82386078,344,3,0,todo,sub_82386078
-0x823861D0,136,5,0,functional,Fun_Runtime::cLexer::LexState::operator=
+0x823861D0,136,5,0,matched,Fun_Runtime::cLexer::LexState::operator=
 0x82386258,152,3,0,todo,sub_82386258
 0x823862F0,116,3,0,todo,sub_823862F0
 0x82386368,116,3,0,todo,sub_82386368

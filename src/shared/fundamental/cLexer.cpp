@@ -52,7 +52,9 @@ void cLexer::NextChar()
         m_State.Line++;
         m_State.Column = 0;
     }
-    m_State.nChar = m_vSourceFile[m_State.Line].c_str()[m_State.Column++];
+    int nColumn = m_State.Column;
+    m_State.nChar = m_vSourceFile[m_State.Line][nColumn];
+    m_State.Column = nColumn + 1;
 }
 
 // retail 8237B360. Restores the last pushed state (and, in file mode, the file position) and drops it.
@@ -60,19 +62,14 @@ void cLexer::PopState()
 {
     m_State = m_StateStack.back();
     if (m_bUsingFile)
-    {
-        LARGE_INTEGER distance;
-        LARGE_INTEGER newPosition;
-        distance.QuadPart = m_State.m_FilePos;
-        SetFilePointerEx(m_SourceFile.m_Handle, distance, &newPosition, FILE_BEGIN); // retail 827438F8
-    }
+        m_SourceFile.Seek(m_State.m_FilePos); // inlined cFile::Seek: SetFilePointer, retail 827438F8
     m_StateStack.pop_back();
 }
 
 // retail 8237B3C8 (callers: cParser::Init, InitString, InitAsFile). Reads the first character.
 void cLexer::Reset()
 {
-    m_StateStack.clear();                        // erase(begin(), end()); destroy range is retail 823862F0
+    m_StateStack.clear();                        // inlined whole; _Destroy is retail 823862F0
     m_State.Column = 0;
     m_State.Lexeme.clear();
     m_State.Line = 0;
@@ -89,11 +86,10 @@ bool cLexer::ReadSourceFile(const wchar_t* pFileName)
 {
     cString line;
     m_vSourceFile.clear();                       // retail 823834D0
-    if (!m_SourceFile.Open(pFileName, GENERIC_READ, 0, eByteOrder_Native))
-        return false;
-
-    if (!m_bUsingFile)
+    if (m_SourceFile.Open(pFileName, GENERIC_READ, 0, eByteOrder_Native))
     {
+        if (!m_bUsingFile)
+        {
         bool bDone = false;
         do
         {
@@ -120,8 +116,10 @@ bool cLexer::ReadSourceFile(const wchar_t* pFileName)
                 }
             }
         } while (!bDone);
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // retail 8237B5B0. Members only: m_vSourceFile (retail 82401690), m_SourceFile (inlined: closes the handle),
@@ -135,7 +133,7 @@ void cLexer::handle_IDENT()
 {
     eatlex();
     while (NextIsLetter() || NextIsDigit())
-        eatlex();
+        eatlex_loop();
     SetToken(_IDENT);
 }
 
@@ -145,7 +143,7 @@ void cLexer::handle_STRING()
 {
     eatlex();
     while (!NextIsQuote() && !NextIsNewline() && !NextIsEof())
-        eatlex();
+        eatlex_loop();
     if (NextIsQuote())
     {
         eatlex();
@@ -164,29 +162,34 @@ void cLexer::handle_INT_or_FLOAT()
     if (!m_State.m_bIgnoreNumberSign && NextIsPlusMinus())
         eatlex();
 
-    bool bHaveDigits = NextIsDigit();
+    bool bHaveDigits = false;
+    if (NextIsDigit())
+        bHaveDigits = true;
     while (NextIsDigit())
-        eatlex();
+        eatlex_loop();
 
-    if (NextIsPoint())
+    if (!NextIsPoint())
     {
-        eatlex();
-        if (NextIsDigit())
+        if (bHaveDigits)
         {
-            while (NextIsDigit())
-                eatlex();
-            if (NextIs(L'f') || NextIs(L'F'))
-                NextChar();
-            SetToken(_FLOAT);
+            SetToken(_INT);
             return;
         }
-    }
-    else if (bHaveDigits)
-    {
-        SetToken(_INT);
+        SetToken(_ERROR);
         return;
     }
-    SetToken(_ERROR);
+
+    eatlex();
+    if (!NextIsDigit())
+    {
+        SetToken(_ERROR);
+        return;
+    }
+    while (NextIsDigit())
+        eatlex();
+    if (NextIs(L'f') || NextIs(L'F'))
+        NextChar();
+    SetToken(_FLOAT);
 }
 
 // retail 8237BB28. Called on '/'. "//" runs to the end of the line (the '\n' is not taken); "/*" runs past
@@ -197,15 +200,8 @@ bool cLexer::try_handle_MAYBE_COMMENT()
     if (NextIs(L'/'))
     {
         eatlex();
-        if (!NextIsNewline())
-        {
-            while (!NextIsEof())
-            {
-                eatlex();
-                if (NextIsNewline())
-                    break;
-            }
-        }
+        while (!NextIsNewline() && !NextIsEof())
+            eatlex_loop();
     }
     else if (NextIs(L'*'))
     {
@@ -213,7 +209,7 @@ bool cLexer::try_handle_MAYBE_COMMENT()
         do
         {
             while (!NextIs(L'*') && !NextIsEof())
-                eatlex();
+                eatlex_loop();
             if (NextIsEof())
             {
                 SetToken(_ERROR);
@@ -237,7 +233,7 @@ void cLexer::handle_FORCED_LINE()
     while (NextIsNewline())
         NextChar();
     while (!NextIsNewline() && !NextIsEof())
-        eatlex();
+        eatlex_loop();
     SetToken(_FORCED_LINE);
 }
 
@@ -258,19 +254,18 @@ void cLexer::GetNextToken_core(etToken* pToken, const wchar_t** pszTokenName, co
 
     newlex();
     wchar_t c = m_State.nChar;
-    unsigned int nStartLine = m_State.Line;
-    unsigned int nStartColumn = m_State.Column;
+    int nStartLine = m_State.Line;
+    int nStartColumn = m_State.Column;
     unsigned __int64 nStartFilePos = m_State.m_FilePos;
 
-    if (c == (wchar_t)WEOF)
+    if (NextIsEof())
     {
         SetToken(_EOF);
     }
-    else if (c == L'\n')
+    else if (NextIsNewline())
     {
         SetToken(_EOL);
-        m_State.Lexeme.append(1, L'\n');
-        NextChar();
+        eatlex();
     }
     else if (NextIsLetter())
     {
@@ -303,15 +298,12 @@ void cLexer::GetNextToken_core(etToken* pToken, const wchar_t** pszTokenName, co
             PopState();
     }
 
-    bool bNothingRead;
-    if (m_bUsingFile)
-        bNothingRead = m_State.m_FilePos == nStartFilePos;
-    else
-        bNothingRead = m_State.Line == nStartLine && m_State.Column == nStartColumn;
-    if (bNothingRead && m_State.Token != _EOF)
+    // Nothing read: the position has not moved.
+    if (!(m_bUsingFile ? m_State.m_FilePos != nStartFilePos
+                       : (m_State.Line != nStartLine || m_State.Column != nStartColumn))
+        && m_State.Token != _EOF)
     {
-        m_State.Lexeme.append(1, m_State.nChar);
-        NextChar();
+        eatlex();
         SetToken(_UNKNOWN);
     }
 

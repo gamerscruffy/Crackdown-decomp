@@ -1,10 +1,12 @@
-# Handoff (2026-11-30, session 22: XDK byte matching, cLocalisedString + cString)
-- STATUS: **82 matched in functions.csv** (build reports 81: cMutex::TryToLock, marked earlier, matches only on some rebuilds). `python -I tools/build.py`.
-- pediff: switch jump-table words now compare by offset from function start (GetAudioLanguage/GetLanguageCode/GetMemTypeName).
-- cString.h pins the stock <xstring> _Tidy and basic_string(const T*) noinline for wchar_t+char (retail: 3263 out-of-line _Tidy calls).
-  Matched SetLanguage, GetString (__forceinline sCreate ctor), GetLocalisedPath (`cString::MyBase(L"game:\Local\\") + ...`),
-  c_strc, both Format (buffer[last]=0), GetParentDir, plus BuildLogfileName, cFile::Open/GetExeDir, cParser ctor.
-- Left: Term (retail inlines _Tidy inside `delete pString`, conflicts with the pin), LookupString (retail inlines vector::resize -> _Insert_n),
-  cString(float/unsigned) (frame 0x80 vs 0x70: dead allocator temp slot), AppendDirSlash (size load hoisted over rfind), Printf (clear() out of line in retail).
-- NEXT: cLocalisedString::Load + LocString readers, or try pinning more STL members (clear, vector::resize forceinline).
+# Handoff (2026-11-30, session 23: XDK byte matching, cLexer module)
+- STATUS: **95 matched in functions.csv** (build reports 94; cMutex::TryToLock still flaky). `python -I tools/build.py`.
+- cLexer: 11 of 12 matched (all but ReadSourceFile). cString::Printf matched as a side effect of the clear() pin.
+- Key technique: retail LTCG inlines append(1,ch)/push_back only at call sites inside loops. They are pinned noinline
+  in cString.h; loop sites call modelling-only forceinline copies (cString::AppendCharInLoop / PushBackInLoop,
+  cLexer::eatlex_loop). cFile::IsEOF is the same (noinline + IsEOF_Inlined for ReadLine/LocString).
+- STL pins added: string clear/_Grow/append/push_back/operator+=, vector<cString> ~vector/clear (cString.h),
+  vector<LexState> _Destroy/pop_back/~vector (noinline) and clear/erase/unchecked_copy/_Copy_opt (forceinline) in cLexer.h.
+- Compare shape: constant on the LEFT (`L'\n' == c`, `0 != iswdigit(c)`) gives retail's compare-with-register.
+- Left: ReadSourceFile (1 extra `mr` before extsb on `(char)ReadChar()`; tried char local, casts).
+- NEXT: cFile module (ReadLine, IsEOF, ReadChar, CreateDirTree now have their pins) or LocString readers.
 - `tools/xdk_fake_vs2005.ps1` still untracked: ask the user before committing it.

@@ -44,8 +44,8 @@ public:
     // 0x38 bytes.
     struct LexState
     {
-        unsigned int Line;                       // +0x00
-        unsigned int Column;                     // +0x04
+        int Line;                                // +0x00 (signed: GetNextToken_core compares with cmpw)
+        int Column;                              // +0x04
         unsigned __int64 m_FilePos;              // +0x08 position after nChar (file mode only)
         cString Lexeme;                          // +0x10
         etToken Token;                           // +0x2c
@@ -57,7 +57,8 @@ public:
         LexState() {}
         LexState(const LexState& other) { Copy(other); }
         // retail 823861D0 (out of line; used by the stack's push/pop and growth). Field order is retail's.
-        LexState& operator=(const LexState& other) { Copy(other); return *this; }
+        // Returns void: retail leaves r3 unset on return.
+        __declspec(noinline) void operator=(const LexState& other) { Copy(other); }
         void Copy(const LexState& other)
         {
             m_FilePos = other.m_FilePos;
@@ -79,12 +80,7 @@ public:
 
     // Inlined into cParser::cParser (retail 8237CC00). Line, Column, m_FilePos, Token, nChar and
     // m_bUsingFile are left uninitialised until Reset/Init.
-    cLexer()
-    {
-        m_State.m_bIgnoreComments = true;
-        m_State.m_bIgnoreNewline = true;
-        m_State.m_bIgnoreNumberSign = false;
-    }
+    cLexer();                                    // inline, defined after the STL pins below
     ~cLexer();                                   // retail 8237B5B0 (58 callers, through ~cParser)
 
     // Init*: inlined into cParser's (retail 8237CC88, 8237CDB0, 8237CD08).
@@ -123,7 +119,7 @@ public:
     void PushState() { m_StateStack.push_back(m_State); }
     void PopState();                             // retail 8237B360
     // retail 823863E0 (vector::pop_back, out of line)
-    void DiscardState() { m_StateStack.pop_back(); }
+    void DiscardState();                         // inline, defined after the STL pins below
 
     void SetIgnoreComments(bool b) { m_State.m_bIgnoreComments = b; }
     void SetIgnoreNewline(bool b) { m_State.m_bIgnoreNewline = b; }
@@ -148,11 +144,16 @@ private:
     void NextChar();                             // retail 8237B250
 
     void newlex() { m_State.Lexeme.clear(); }    // retail 821E8BA0 (erase(begin(), end()))
-    // Appends the current character to the lexeme and steps past it (append(1, c): retail 821E2D48, or
-    // inlined).
-    void eatlex()
+    // Appends the current character to the lexeme and steps past it (append(1, c): retail 821E2D48).
+    __forceinline void eatlex()
     {
         m_State.Lexeme += m_State.nChar;
+        NextChar();
+    }
+    // Modelling only: eatlex as retail compiled it inside loops, with append(1, c) inlined.
+    __forceinline void eatlex_loop()
+    {
+        m_State.Lexeme.AppendCharInLoop(m_State.nChar);
         NextChar();
     }
     void SetToken(etToken eToken) { m_State.Token = eToken; }
@@ -170,14 +171,16 @@ private:
     {
         return m_State.nChar == L' ' || m_State.nChar == L'\t' || m_State.nChar == L'\r';
     }
-    bool NextIsLetter() { return iswalpha(m_State.nChar) || m_State.nChar == L'_'; } // iswalpha: retail 82ABAC10
-    bool NextIsDigit() { return iswdigit(m_State.nChar) != 0; }                      // iswdigit: retail 82ABAC18
-    bool NextIsQuote() { return m_State.nChar == L'"'; }
-    bool NextIsNewline() { return m_State.nChar == L'\n'; }
-    bool NextIsPlusMinus() { return m_State.nChar == L'+' || m_State.nChar == L'-'; }
+    bool NextIsLetter() { wchar_t c = m_State.nChar; return iswalpha(c) || c == L'_'; } // iswalpha: retail 82ABAC10
+    bool NextIsDigit() { return 0 != iswdigit(m_State.nChar); }                      // iswdigit: retail 82ABAC18
+    // The constant-on-the-left compares are retail's: they make the compiler compare with a register holding
+    // the constant (subf/cntlzw) instead of an immediate, as retail does.
+    bool NextIsQuote() { return L'"' == m_State.nChar; }
+    bool NextIsNewline() { return L'\n' == m_State.nChar; }
+    bool NextIsPlusMinus() { wchar_t c = m_State.nChar; return c == L'+' || c == L'-'; }
     bool NextIsPoint() { return m_State.nChar == L'.'; }
-    bool NextIsSymbol() { return m_State.nChar == L'{' || m_State.nChar == L'}' || m_State.nChar == L';'; }
-    bool NextIsEof() { return m_State.nChar == (wchar_t)WEOF; }
+    bool NextIsSymbol() { wchar_t c = m_State.nChar; return c == L'{' || c == L'}' || c == L';'; }
+    bool NextIsEof() { return (wchar_t)WEOF == m_State.nChar; }
     bool NextIs(int c) { return m_State.nChar == c; }
 
     // Reads the whole file into m_vSourceFile unless m_bUsingFile; the file stays open. retail 8237B470
@@ -191,5 +194,90 @@ private:
 };
 
 } // namespace Fun_Runtime
+
+// retail 823862F0: the state stack's _Destroy stays out of line (this unused, _Destroy_range inlined into
+// it) while erase() around it is inlined. Stock VS2005 <vector> body, only noinline added.
+template<> inline __declspec(noinline) void
+std::vector<Fun_Runtime::cLexer::LexState, Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState, eMem_System> >::
+    _Destroy(pointer _First, pointer _Last)
+{
+    _Destroy_range(_First, _Last, this->_Alval);
+}
+
+// retail 82383338: the state stack's destructor stays out of line in ~cLexer (the source lines' one is
+// pinned in cString.h). Stock VS2005 <vector> body, only noinline added.
+template<> inline __declspec(noinline)
+std::vector<Fun_Runtime::cLexer::LexState, Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState, eMem_System> >::
+    ~vector()
+{
+    _Tidy();
+}
+
+// retail 823863E0: pop_back stays out of line (cLexer::PopState, cParser's DiscardState). Stock body
+// (no iterator debugging), only noinline added.
+template<> inline __declspec(noinline) void
+std::vector<Fun_Runtime::cLexer::LexState, Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState, eMem_System> >::
+    pop_back()
+{
+    if (!empty())
+    {
+        _Destroy(_Mylast - 1, _Mylast);
+        --_Mylast;
+    }
+}
+
+// Retail inlines erase()'s copy-down loop (operator= 823861D0 per element) into cLexer::Reset; our partial
+// program kept unchecked_copy/_Copy_opt out of line. Stock VS2005 <xutility> bodies, only forceinline added.
+template<> __forceinline Fun_Runtime::cLexer::LexState*
+std::_Copy_opt<Fun_Runtime::cLexer::LexState*, Fun_Runtime::cLexer::LexState*, std::random_access_iterator_tag>(
+    Fun_Runtime::cLexer::LexState* _First, Fun_Runtime::cLexer::LexState* _Last,
+    Fun_Runtime::cLexer::LexState* _Dest, std::random_access_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag)
+{
+    for (; _First != _Last; ++_Dest, ++_First)
+        *_Dest = *_First;
+    return (_Dest);
+}
+
+template<> __forceinline Fun_Runtime::cLexer::LexState*
+stdext::unchecked_copy<Fun_Runtime::cLexer::LexState*, Fun_Runtime::cLexer::LexState*>(
+    Fun_Runtime::cLexer::LexState* _First, Fun_Runtime::cLexer::LexState* _Last,
+    Fun_Runtime::cLexer::LexState* _Dest)
+{
+    return (_STD _Copy_opt(_CHECKED_BASE(_First), _CHECKED_BASE(_Last), _Dest,
+        _STD _Iter_random(_First, _Dest), _STD _Ptr_cat(_First, _Dest), _STD _Range_checked_iterator_tag()));
+}
+
+// Retail inlines the state stack's clear() whole into cLexer::Reset, so erase(first, last) and the copy
+// below are forced inline. Stock VS2005 <vector> body (no iterator debugging), only forceinline added.
+template<> __forceinline
+std::vector<Fun_Runtime::cLexer::LexState, Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState, eMem_System> >::iterator
+std::vector<Fun_Runtime::cLexer::LexState, Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState, eMem_System> >::
+    erase(iterator _First, iterator _Last)
+{
+    if (_First != _Last)
+    {
+        pointer _Ptr = _STDEXT unchecked_copy(_VEC_ITER_BASE(_Last), _Mylast, _VEC_ITER_BASE(_First));
+        _Destroy(_Ptr, _Mylast);
+        _Mylast = _Ptr;
+    }
+    return (_First);
+}
+
+template<> __forceinline void
+std::vector<Fun_Runtime::cLexer::LexState, Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState, eMem_System> >::
+    clear()
+{
+    erase(begin(), end());
+}
+
+inline Fun_Runtime::cLexer::cLexer()
+{
+    m_State.m_bIgnoreComments = true;
+    m_State.m_bIgnoreNewline = true;
+    m_State.m_bIgnoreNumberSign = false;
+}
+
+inline void Fun_Runtime::cLexer::DiscardState() { m_StateStack.pop_back(); }
 
 #endif // CLEXER_H

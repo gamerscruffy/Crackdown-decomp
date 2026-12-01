@@ -146,14 +146,14 @@ void cFile::ReadLine(cString& line)
     line.clear(); // retail 821E8BA0 (erase(begin(), end()))
     do
     {
-        if (IsEOF())
+        if (IsEOF_Inlined())
             return;
         wchar_t c = (char)ReadChar();
         if (c == L'\n' || c == L'\r')
         {
             while (c == L'\n' || c == L'\r')
             {
-                if (IsEOF())
+                if (IsEOF_Inlined())
                     return;
                 c = (char)ReadChar();
             }
@@ -163,7 +163,7 @@ void cFile::ReadLine(cString& line)
         }
         else
         {
-            line.push_back(c); // retail 8213C750 (insert(end(), c))
+            line.PushBackInLoop(c); // retail 8213C750 (insert(end(), c))
         }
     } while (!bDone);
 }
