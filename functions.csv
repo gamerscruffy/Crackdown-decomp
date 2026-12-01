@@ -158,7 +158,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213B978,92,4,0,todo,sub_8213B978
 0x8213B9D8,216,3,0,todo,sub_8213B9D8
 0x8213BB60,216,4,0,todo,sub_8213BB60
-0x8213BDF8,116,5,0,todo,sub_8213BDF8
+0x8213BDF8,116,5,0,matched,cStringc::cStringc(const char*)
 0x8213BE70,292,3,0,todo,sub_8213BE70
 0x8213BF98,92,5,0,todo,sub_8213BF98
 0x8213BFF8,144,3,0,todo,sub_8213BFF8
@@ -169,7 +169,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213C470,232,3,0,todo,sub_8213C470
 0x8213C558,148,3,0,todo,sub_8213C558
 0x8213C600,56,4,0,todo,sub_8213C600
-0x8213C638,184,3,0,functional,cString::cString(const char*)
+0x8213C638,184,3,0,matched,cString::cString(const char*)
 0x8213C6F0,96,3,0,todo,sub_8213C6F0
 0x8213C750,172,3,0,todo,sub_8213C750
 0x8213C800,268,3,0,todo,sub_8213C800
@@ -5486,7 +5486,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A048,72,3,0,functional,Fun_Runtime::cMultiThreadingObject::TryWaitOn
 0x8237A090,92,4,0,matched,Fun_Runtime::cThreadSyncEvent::cThreadSyncEvent
 0x8237A0F0,124,5,0,matched,Fun_Runtime::cThreadSyncEvent::~cThreadSyncEvent
-0x8237A170,128,5,0,functional,cFile::`scalar deleting destructor'
+0x8237A170,128,5,0,matched,cFile::`scalar deleting destructor'
 0x8237A1F0,76,4,0,matched,cFile::~cFile
 0x8237A240,236,3,0,matched,cFile::Open
 0x8237A330,220,3,0,matched,cFile::OpenForWrite
@@ -5495,24 +5495,24 @@ address,size,prolog_insns,has_eh,status,name
 0x8237A4D8,100,3,0,matched,cFile::WriteUInt32
 0x8237A540,124,4,0,matched,cFile::ReadUInt32
 0x8237A5C0,108,4,0,matched,cFile::ReadUInt16
-0x8237A630,148,3,0,functional,cFile::ReadChar
-0x8237A6C8,416,3,0,functional,cFile::ReadLine
+0x8237A630,148,3,0,matched,cFile::ReadChar
+0x8237A6C8,416,3,0,matched,cFile::ReadLine
 0x8237A868,120,10,0,matched,cFile::Printf
-0x8237A8E0,108,4,0,functional,cFile::WriteString
-0x8237A950,552,3,0,functional,cFile::CreateDirTree
+0x8237A8E0,108,4,0,matched,cFile::Print
+0x8237A950,552,3,0,matched,cFile::CreateDirTree
 0x8237AB78,140,3,0,functional,cFile::CreateDir
 0x8237AC08,132,3,0,matched,cFile::DoesFileExist
 0x8237AC90,92,4,0,matched,cFile::GetExeDir
-0x8237ACF0,108,3,0,functional,Fun_Runtime::cFile::FindFirstFile
+0x8237ACF0,108,3,0,matched,Fun_Runtime::cFile::FindFirstFile
 0x8237AD60,108,3,0,matched,Fun_Runtime::cFile::Delete
 0x8237ADD0,856,3,0,functional,Fun_Runtime::cFile::DelTree
 0x8237B128,92,4,0,matched,Fun_Runtime::cFileASync::cFileASync
-0x8237B188,104,5,0,functional,Fun_Runtime::cFileASync::`scalar deleting destructor'
+0x8237B188,104,5,0,matched,Fun_Runtime::cFileASync::`scalar deleting destructor'
 0x8237B1F0,96,4,0,matched,Fun_Runtime::cFileASync::~cFileASync
 0x8237B250,268,4,0,matched,Fun_Runtime::cLexer::NextChar
 0x8237B360,104,4,0,matched,Fun_Runtime::cLexer::PopState
 0x8237B3C8,168,3,0,matched,Fun_Runtime::cLexer::Reset
-0x8237B470,316,3,0,functional,Fun_Runtime::cLexer::ReadSourceFile
+0x8237B470,316,3,0,matched,Fun_Runtime::cLexer::ReadSourceFile
 0x8237B5B0,120,5,0,matched,Fun_Runtime::cLexer::~cLexer
 0x8237B628,288,3,0,matched,Fun_Runtime::cLexer::handle_IDENT
 0x8237B748,368,3,0,matched,Fun_Runtime::cLexer::handle_STRING

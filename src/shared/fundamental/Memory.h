@@ -459,8 +459,11 @@ public:
     pointer allocate(size_type n, const void*) { return allocate(n); }
     void deallocate(pointer p, size_type)
     {
-        cMemoryBlock block(p, eMemCtorType_None); // ctor type unknown; retail ignores it
-        block.Deallocate();
+        if (p != 0)
+        {
+            cMemoryBlock block(p, eMemCtorType_None); // ctor type unknown; retail ignores it
+            block.Deallocate();
+        }
     }
     void construct(pointer p, const T& val) { new ((void*)p) T(val); }
     void destroy(pointer p) { p->~T(); }

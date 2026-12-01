@@ -10,3 +10,7 @@
 ??_GcThread@Fun_Runtime@@EAAPAXI@Z 82378FF8
 ??_GcMultiThreadingObject@Fun_Runtime@@UAAPAXI@Z 82379FD0
 ??4LexState@cLexer@Fun_Runtime@@QAAXABU012@@Z 823861D0
+??0cStringc@Fun_Runtime@@QAA@PBD@Z 8213BDF8
+??_GcFile@Fun_Runtime@@UAAPAXI@Z 8237A170
+??_GcFileASync@Fun_Runtime@@UAAPAXI@Z 8237B188
+?FindFirstFileA@cFile@Fun_Runtime@@SAPAXPB_WPAU_WIN32_FIND_DATAA@@@Z 8237ACF0

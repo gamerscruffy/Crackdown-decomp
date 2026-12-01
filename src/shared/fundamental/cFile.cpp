@@ -6,6 +6,7 @@
 #include "cString.h"
 #include <vector>
 #include <stdio.h>
+#include <new>
 
 namespace Fun_Runtime
 {
@@ -33,12 +34,18 @@ static inline void NarrowPath(char* pDst, const wchar_t* pSrc, unsigned int nSiz
     pDst[i] = 0;
 }
 
-// Inlined into ReadChar: one byte, no swapping.
-static inline unsigned char ReadUInt8(HANDLE hFile)
+// Burn members with no retail copy: LTCG inlined them into ReadChar.
+inline unsigned int cFile::Read(void* pData, unsigned int nSize)
+{
+    DWORD nRead = 0;
+    ReadFile(m_Handle, pData, nSize, &nRead, 0);
+    return nRead;
+}
+
+inline unsigned char cFile::ReadUInt8()
 {
     unsigned char value = 0;
-    DWORD nRead = 0;
-    ReadFile(hFile, &value, sizeof(value), &nRead, 0);
+    Read(&value, sizeof(value));
     return value;
 }
 
@@ -127,13 +134,13 @@ unsigned short cFile::ReadUInt16()
 // retail 8237A630. Text-mode byte read: a CR is replaced by the byte after it.
 // ORIGINAL BUG: EOF is tested after the read, so reading the file's last byte returns -1 and that byte
 // is lost.
-int cFile::ReadChar()
+char cFile::ReadChar()
 {
-    unsigned char c = ReadUInt8(m_Handle);
+    unsigned char c = ReadUInt8();
     if (IsEOF())
         return -1;
     if (c == '\r')
-        c = ReadUInt8(m_Handle);
+        c = ReadUInt8();
     return c;
 }
 
@@ -176,15 +183,19 @@ void cFile::Printf(const char* pFormat, ...)
     va_start(args, pFormat);
     _vsnprintf_s(buffer, 0x400, _TRUNCATE, pFormat, args);
     buffer[0x3FF] = 0;
-    WriteString(buffer);
+    Print(buffer);
 }
 
-// retail 8237A8E0
-void cFile::WriteString(const char* pString)
+// Burn member with no retail copy (inlined into Print(const char*)).
+inline void cFile::Print(const cStringc& string)
 {
-    cStringc string(pString);
-    DWORD nWritten;
-    WriteFile(m_Handle, string.c_str(), string.size(), &nWritten, 0);
+    Write(string.c_str(), string.size());
+}
+
+// retail 8237A8E0. Burn's name.
+void cFile::Print(const char* pString)
+{
+    Print(cStringc(pString));
 }
 
 // retail 8237A950. Creates path and any missing parents: walks up with cString::GetParentDir until a
@@ -199,23 +210,27 @@ bool cFile::CreateDirTree(const cString& path)
     current.AppendDirSlash();
 
     std::vector<cString, cAllocator<cString, eMem_System> > pending;
+    bool bCreated = false;
     pending.push_back(current);
 
-    bool bCreated = false;
-    while (!pending.empty())
+    while (pending.size() != 0)
     {
         current = pending.back();
-        if (CreateDir(current))
+        if (!CreateDir(current))
+        {
+            // parent = current.GetParentDir(); with the temporary's destructor inlined (see TidyInLoop).
+            __declspec(align(8)) unsigned char tempStorage[sizeof(cString)];
+            parent = *new (tempStorage) cString(current.GetParentDir());
+            ((cString*)tempStorage)->TidyInLoop();
+            if (bCreated || parent == current || parent.size() == 0)
+                return false;
+            pending.push_back(parent);
+        }
+        else
         {
             bCreated = true;
             pending.pop_back();
-            continue;
         }
-
-        parent = current.GetParentDir();
-        if (bCreated || parent == current || parent.size() == 0)
-            return false;
-        pending.push_back(parent);
     }
     return true;
 }
@@ -225,7 +240,10 @@ bool cFile::CreateDir(const cString& path)
 {
     cStringc narrowPath(path);
     const char* pPath = narrowPath.c_str();
-    if (pPath == 0 || !CreateDirectoryA(pPath, 0))
+    if (pPath == 0)
+        return false;
+    BOOL bCreated = CreateDirectoryA(pPath, 0);
+    if (bCreated == FALSE)
         return false;
     return true;
 }
@@ -271,6 +289,21 @@ BOOL cFile::RemoveDirectory(const wchar_t* pPath)
 // retail 8237ADD0 (callers: CleanUpLogFiles, itself, 82460F98 for the network logs). The temporaries are
 // built as str + str (operator+ 8217AE08) with the wildcard as its own string, constructed first. The loop's
 // name string is destroyed after FindNextFileA (827434A8), so the test sits inside the loop body.
+// Modelling: retail's LTCG inlined the construction and destruction of every string in the loop body (on the
+// path that loops again; leaving the loop destroys name out of line). Each one lives in raw storage and is
+// ended by hand with cString::TidyInLoop; the plain source is:
+//     for (;;) {
+//         cString name(findData.cFileName);
+//         if (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+//             cString wildcard(L"\\*.*");
+//             DelTree(dir + name + wildcard);
+//             RemoveDirectory((dir + name).c_str());
+//         } else
+//             Delete((dir + name).c_str());
+//         if (!FindNextFile(hFind, &findData)) break;
+//     }
+#define LOOP_STRING(name) __declspec(align(8)) unsigned char name##Storage[sizeof(cString)]; \
+    cString& name = *(cString*)name##Storage
 void cFile::DelTree(const cString& path)
 {
     WIN32_FIND_DATAA findData;
@@ -280,19 +313,47 @@ void cFile::DelTree(const cString& path)
     {
         for (;;)
         {
-            cString name(findData.cFileName);
+            LOOP_STRING(name);
+            new (nameStorage) cString(findData.cFileName);
             if (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
             {
-                cString wildcard(L"\\*.*");
-                DelTree(dir + name + wildcard);
-                RemoveDirectory((dir + name).c_str());
+                LOOP_STRING(wildcard);
+                wildcard.InitInLoop();
+                wildcard.assign(L"\\*.*");
+                {
+                    LOOP_STRING(dirName);
+                    LOOP_STRING(pattern);
+                    LOOP_STRING(arg);
+                    cString::MyBase& patternRef = *new (patternStorage) cString::MyBase(
+                        *new (dirNameStorage) cString::MyBase(dir + name) + wildcard);
+                    arg.InitInLoop();
+                    arg.assign(patternRef);
+                    DelTree(arg);
+                    arg.TidyInLoop();
+                    pattern.TidyInLoop();
+                    dirName.TidyInLoop();
+                }
+                {
+                    LOOP_STRING(dirName);
+                    new (dirNameStorage) cString::MyBase(dir + name);
+                    RemoveDirectory(dirName.c_str());
+                    dirName.TidyInLoop();
+                }
+                wildcard.TidyInLoop();
             }
             else
             {
-                Delete((dir + name).c_str());
+                LOOP_STRING(dirName);
+                new (dirNameStorage) cString::MyBase(dir + name);
+                Delete(dirName.c_str());
+                dirName.TidyInLoop();
             }
             if (!FindNextFile(hFind, &findData))
+            {
+                name.~cString();
                 break;
+            }
+            name.TidyInLoop();
         }
     }
     // ORIGINAL BUG: also reached when FindFirstFile failed, so INVALID_HANDLE_VALUE gets closed. cFile::CloseHandle

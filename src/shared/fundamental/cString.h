@@ -115,6 +115,18 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wc
     return (append((size_type)1, _Ch));
 }
 
+// retail 8213C750: insert(it, ch) stays out of line (cFile::ReadLine's loop calls it after inlining
+// push_back). Stock VS2005 <xstring> body, only noinline added.
+template<> inline __declspec(noinline)
+std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >::iterator
+std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Default_STL> >::
+    insert(iterator _Where, wchar_t _Ch)
+{
+    size_type _Off = _Pdif(_Where, begin());
+    insert(_Off, 1, _Ch);
+    return (begin() + _Off);
+}
+
 // retail 8213C6F0: push_back(ch) is called out of line (insert(end(), ch), 8213C750, inlined into it)
 // except inside loops, where retail's LTCG inlined it (see cString::PushBackInLoop). Stock VS2005 <xstring>
 // body, only noinline added.
@@ -142,7 +154,7 @@ std::basic_string<char, std::char_traits<char>, Fun_Runtime::cAllocator<char, eM
     _Eos(_Newsize);
 }
 
-template<> inline __declspec(noinline)
+template<> inline
 std::basic_string<char, std::char_traits<char>, Fun_Runtime::cAllocator<char, eMem_Default_STL> >::
     basic_string(const char* _Ptr)
     : _Mybase()
@@ -164,6 +176,28 @@ public:
 
     // Modelling only, not a retail member: the stock push_back body, forced inline (loop call sites).
     __forceinline void PushBackInLoop(wchar_t _Ch) { insert(end(), _Ch); }
+
+    // Modelling only, not a retail member: the stock _Tidy(true) body forced inline, for the one temporary
+    // whose destruction retail's LTCG inlined inside a loop (cFile::CreateDirTree). The caller builds the
+    // temporary in raw storage so no out-of-line destructor runs as well.
+    // Modelling only: the stock _Tidy(false) body (what the default constructor runs) forced inline, for
+    // loop-body temporaries built in raw storage (cFile::DelTree).
+    __forceinline void InitInLoop()
+    {
+        _Myres = _BUF_SIZE - 1;
+        _Eos(0);
+    }
+
+    __forceinline void TidyInLoop()
+    {
+        if (_BUF_SIZE <= _Myres)
+        {
+            wchar_t* _Ptr = _Bx._Ptr;
+            this->_Alval.deallocate(_Ptr, _Myres + 1);
+        }
+        _Myres = _BUF_SIZE - 1;
+        _Eos(0);
+    }
 
     // Modelling only, not a retail member: the stock append(1, ch) body, forced inline. Retail's LTCG
     // inlined append(count, ch) (821E2D48, pinned noinline below) only at call sites inside loops; our
@@ -212,7 +246,7 @@ public:
     // Path helpers. Names from Burn's PDB (Fun_Runtime::cString); backslash and '/' both count as separators.
     // The 2007 Release build places them in cString.cpp (AppendDirSlash at 82D291F0).
     cString GetPath() const;                          // retail 82386C58: up to and including the last separator
-    cString GetParentDir() const;                     // retail 82386D40
+    __declspec(noinline) cString GetParentDir() const; // retail 82386D40 (CreateDirTree calls it)
     void AppendDirSlash();                            // retail 823871F8
     void RemoveDirSlash();                            // retail 82386DC0
 
@@ -226,7 +260,7 @@ public:
     typedef std::basic_string<char, std::char_traits<char>, cAllocator<char, eMem_Default_STL> > MyBase;
 
     cStringc() {}
-    cStringc(const char* p) : MyBase(p) {}
+    __declspec(noinline) cStringc(const char* p) : MyBase(p) {}
     cStringc(const MyBase& s) : MyBase(s) {}
     // Narrows each character by truncation to its low byte (no code page conversion). Out of line in
     // retail (82186EC0, 20 callers). The length is read once before the loop.
@@ -260,6 +294,15 @@ template<> inline __declspec(noinline)
 std::vector<Fun_Runtime::cString, Fun_Runtime::cAllocator<Fun_Runtime::cString, eMem_System> >::~vector()
 {
     _Tidy();
+}
+
+// retail 82401618: vector<cString> (eMem_System) _Destroy stays out of line (cFile::CreateDirTree's
+// inlined pop_back calls it). Stock VS2005 <vector> body, only noinline added.
+template<> inline __declspec(noinline) void
+std::vector<Fun_Runtime::cString, Fun_Runtime::cAllocator<Fun_Runtime::cString, eMem_System> >::
+    _Destroy(pointer _First, pointer _Last)
+{
+    _Destroy_range(_First, _Last, this->_Alval);
 }
 
 // retail 823834D0: vector<cString> (eMem_System) clear(), out of line in cLexer::ReadSourceFile and

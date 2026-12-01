@@ -11,6 +11,7 @@ namespace Fun_Runtime
 {
 
 class cString;
+class cStringc;
 
 // Byte order of the data in the file. Reads/writes byte-swap unless it is eByteOrder_Native
 // (big-endian, value 1). Names provisional.
@@ -81,13 +82,19 @@ public:
     void WriteUInt32(unsigned int value);         // retail 8237A4D8
     unsigned int ReadUInt32();                    // retail 8237A540
     unsigned short ReadUInt16();                  // retail 8237A5C0 (also inlined)
-    int ReadChar();                               // retail 8237A630 (-1 at EOF)
+    unsigned int Read(void* pData, unsigned int nSize); // Burn member, inlined only (bytes read)
+    unsigned char ReadUInt8();                    // Burn member, inlined only
+    // retail 8237A630 (-1 at EOF; Burn: char). All 7 retail callers call it out of line.
+    __declspec(noinline) char ReadChar();
     void ReadLine(cString& line);                 // retail 8237A6C8
     void Printf(const char* pFormat, ...);        // retail 8237A868
-    void WriteString(const char* pString);        // retail 8237A8E0
+    // retail 8237A8E0 (Burn's name). Printf calls it out of line.
+    __declspec(noinline) void Print(const char* pString);
+    void Print(const cStringc& string);           // Burn member, inlined only
 
     static bool CreateDirTree(const cString& path);     // retail 8237A950
-    static bool CreateDir(const cString& path);         // retail 8237AB78 (CreateDirectoryA)
+    // retail 8237AB78 (Burn: CreateDirectoryA). CreateDirTree calls it out of line.
+    __declspec(noinline) static bool CreateDir(const cString& path);
     static bool DoesFileExist(const wchar_t* pPath);    // retail 8237AC08
 
     // retail 8237AC90 (1 caller: cFundamental::Init). The executable's directory, always L"D:" on Xenon.
@@ -95,7 +102,7 @@ public:
     static void GetExeDir(cString& dir);
     // retail 8237ACF0. FindFirstFileA on the narrowed pattern (truncated to 0xff characters). Burn's name; the
     // FindFirstFile/FindNextFile/RemoveDirectory macros rename these members to ...A, as in Burn's PDB.
-    static HANDLE FindFirstFile(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData);
+    __declspec(noinline) static HANDLE FindFirstFile(const wchar_t* pPattern, WIN32_FIND_DATAA* pFindData);
     // retail 8237AD60 (callers: DelTree, 825345C8 for L"LogFiles\\RunNum.txt"). DeleteFileA on the path
     // narrowed to at most 0x3ff characters. Burn's name.
     static BOOL Delete(const wchar_t* pPath);
@@ -103,7 +110,7 @@ public:
     // and removing them afterwards. Burn's name.
     static void DelTree(const cString& path);
     // Inlined into DelTree (Burn's names). RemoveDirectory narrows the path to at most 0x3ff characters.
-    static BOOL RemoveDirectory(const wchar_t* pPath);
+    __forceinline static BOOL RemoveDirectory(const wchar_t* pPath);
     static BOOL FindNextFile(HANDLE hFind, WIN32_FIND_DATAA* pFindData) { return ::FindNextFileA(hFind, pFindData); }
     static BOOL CloseHandle(HANDLE hHandle) { return ::CloseHandle(hHandle); }
 

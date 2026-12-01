@@ -1,12 +1,12 @@
-# Handoff (2026-11-30, session 23: XDK byte matching, cLexer module)
-- STATUS: **95 matched in functions.csv** (build reports 94; cMutex::TryToLock still flaky). `python -I tools/build.py`.
-- cLexer: 11 of 12 matched (all but ReadSourceFile). cString::Printf matched as a side effect of the clear() pin.
-- Key technique: retail LTCG inlines append(1,ch)/push_back only at call sites inside loops. They are pinned noinline
-  in cString.h; loop sites call modelling-only forceinline copies (cString::AppendCharInLoop / PushBackInLoop,
-  cLexer::eatlex_loop). cFile::IsEOF is the same (noinline + IsEOF_Inlined for ReadLine/LocString).
-- STL pins added: string clear/_Grow/append/push_back/operator+=, vector<cString> ~vector/clear (cString.h),
-  vector<LexState> _Destroy/pop_back/~vector (noinline) and clear/erase/unchecked_copy/_Copy_opt (forceinline) in cLexer.h.
-- Compare shape: constant on the LEFT (`L'\n' == c`, `0 != iswdigit(c)`) gives retail's compare-with-register.
-- Left: ReadSourceFile (1 extra `mr` before extsb on `(char)ReadChar()`; tried char local, casts).
-- NEXT: cFile module (ReadLine, IsEOF, ReadChar, CreateDirTree now have their pins) or LocString readers.
+# Handoff (2026-11-30, session 24: XDK byte matching, cFile module)
+- STATUS: **105 matched** (was 95). `python -I tools/build.py`. cFile: all matched except CreateDir and DelTree.
+- New matches: ReadChar (Burn returns `char`; Burn's Read/ReadUInt8 members inlined), ReadLine, Print (ex-WriteString,
+  Burn's name), Printf, CreateDirTree, FindFirstFile, both deleting dtors, cStringc(const char*) 8213BDF8,
+  cLexer::ReadSourceFile, cString(const char*).
+- Pins: insert(it,ch), vector<cString>::_Destroy, GetParentDir, CreateDir, ReadChar, Print, ~cFileASync noinline.
+  cAllocator::deallocate now null-checks (retail does). objdiff_map gained ctor/dtor/FindFirstFileA overrides.
+- Loop-body temporaries retail inlines: raw storage + placement new + cString::TidyInLoop/InitInLoop (CreateDirTree).
+- Left: CreateDir (4 words, li scheduling before beq); DelTree (code shape right; temp stack slots differ,
+  declaration order does not change them).
+- NEXT: pick another module (cSpew / cMemoryBlock / cRandManager functional rows).
 - `tools/xdk_fake_vs2005.ps1` still untracked: ask the user before committing it.

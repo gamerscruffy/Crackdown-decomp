@@ -17,7 +17,8 @@ class cFileASync : private cFile
 {
 public:
     cFileASync();               // retail 8237B128
-    virtual ~cFileASync();      // retail 8237B1F0 (deleting: 8237B188)
+    // retail 8237B1F0 (deleting: 8237B188, which calls it out of line).
+    __declspec(noinline) virtual ~cFileASync();
 
 private:
     HANDLE m_hEvent;                    // +0x0c auto-reset, initially non-signalled
