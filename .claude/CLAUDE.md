@@ -5,6 +5,16 @@ Be faithful; a later Windows port must not influence this code. Tracker: `functi
 (`todo` -> `functional` (same behaviour/layout) -> `matched` (byte-identical with the XDK)).
 Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the part you need).
 
+## Current phase: FUNCTIONAL PASS (decompile everything first)
+- Goal now: turn `todo` into `functional` across the whole game, module by module. Do not chase bytes.
+- Why: most remaining diffs are blocked by code that does not exist yet (LTCG folds constants/`this`
+  from callers, TLS slot order, inlining budgets, missing types). A full program fixes those for free.
+- `functional` = same behaviour, same struct layouts/sizes/offsets, same calls and control flow, real
+  types/names where evidence exists. It must compile in `tools/build.py` and must not regress any
+  `matched` function (check the totals). Run `--update` anyway: free MATCHes still get marked.
+- Spend at most a few build iterations per function on bytes; record the blocker in a comment and move on.
+- The byte-for-byte pass comes later, once (nearly) everything is `functional`.
+
 ## Hard rules
 - **Never fix original bugs.** Keep them and mark: `// ORIGINAL BUG: <what goes wrong>`.
 - Toolchain: XDK 2.0.4802 in `xdk/` (user-supplied, gitignored). Never download any XDK part. Retail =
@@ -18,12 +28,6 @@ Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the
   decomp: read-only, never edit it. Many functions there are matched and shared engine code (Fun_Runtime etc.)
   may carry over: use them as a starting point to speed things up, but our version must still reach `MATCH`
   in `tools/build.py` before it is marked `matched` (different game, build and compiler settings).
-- **CD1 names only.** Burn's PDB and the CD2 decomp are CD2-era: never copy their enum values, members,
-  constants or gameplay names into CD1 code unless a CD1 source confirms them (retail/prototype strings,
-  asserts, `Class::Method` strings, logs, source paths, CD1 data). CD2-only content (UV, acid, freaks'
-  deaths, etc.) is a red flag. Shared engine code (Fun_Runtime, std) may use their names when CD1's layout
-  and behaviour match. When no CD1 source exists, use value/behaviour-based names marked `PROVISIONAL` and
-  say in a comment which CD1 evidence (address, string) the name rests on.
 - `trail` for src lookups (ask/grep/note/check); one subagent at a time.
 -  Update readme progress at the end of every session.
 
@@ -31,7 +35,7 @@ Reference builds, PDB, Ghidra and every tool: `docs/REFERENCE.md` (read only the
 1. New function: `python -I tools/fn.py 0xADDR` (tracker row, proto matches, strings, callers/callees,
    Ghidra C). `--asm` only if the C is unclear; `--no-code` for context only. Don't re-run ppcdis/xref for
    what fn.py shows.
-2. Matching loop: `python -I tools/build.py --fn <Name> --diff` (prints only differing words + context).
+2. Matching loop (byte pass; in the functional pass only a quick check): `python -I tools/build.py --fn <Name> --diff` (prints only differing words + context).
    Plain `build.py` prints totals + 10 closest misses; `--all` lists everything; `--update` sets `matched`.
    Always pass `--fn` while iterating on one function.
 3. Never read whole large files: `trail skeleton <file>` then `Read` with offset/limit (<=120 lines).

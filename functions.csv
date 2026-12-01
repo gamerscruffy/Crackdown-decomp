@@ -141,38 +141,38 @@ address,size,prolog_insns,has_eh,status,name
 0x8213AE58,92,4,0,todo,sub_8213AE58
 0x8213AEB8,60,4,0,todo,sub_8213AEB8
 0x8213AEF8,88,5,0,todo,sub_8213AEF8
-0x8213AF50,140,3,0,todo,sub_8213AF50
-0x8213AFE0,244,3,0,todo,sub_8213AFE0
-0x8213B0D8,220,3,0,todo,sub_8213B0D8
-0x8213B1B8,232,3,0,todo,sub_8213B1B8
+0x8213AF50,140,3,0,matched,std::basic_string<char;std::char_traits<char>;std::allocator<char> >::_Tidy
+0x8213AFE0,244,3,0,matched,std::basic_string<char;std::char_traits<char>;std::allocator<char> >::assign
+0x8213B0D8,220,3,0,matched,std::basic_string<char;std::char_traits<char>;std::allocator<char> >::_Grow
+0x8213B1B8,232,3,0,functional,std::basic_string<char;std::char_traits<char>;std::allocator<char> >::_Copy
 0x8213B2A0,116,4,0,todo,sub_8213B2A0
-0x8213B318,244,3,0,todo,sub_8213B318
-0x8213B410,188,3,0,todo,sub_8213B410
-0x8213B4D0,144,3,0,todo,sub_8213B4D0
-0x8213B560,232,3,0,todo,sub_8213B560
-0x8213B648,144,3,0,todo,sub_8213B648
-0x8213B6D8,140,3,0,todo,sub_8213B6D8
-0x8213B778,116,5,0,todo,sub_8213B778
-0x8213B7F0,292,3,0,todo,sub_8213B7F0
-0x8213B918,96,4,0,todo,sub_8213B918
+0x8213B318,244,3,0,matched,std::basic_string<char;std::char_traits<char>;Fun_Runtime::cAllocator<char;1> >::assign
+0x8213B410,188,3,0,matched,std::basic_string<char;std::char_traits<char>;Fun_Runtime::cAllocator<char;1> >::erase
+0x8213B4D0,144,3,0,matched,std::basic_string<char;std::char_traits<char>;Fun_Runtime::cAllocator<char;1> >::_Grow
+0x8213B560,232,3,0,matched,std::basic_string<char;std::char_traits<char>;Fun_Runtime::cAllocator<char;1> >::_Copy
+0x8213B648,144,3,0,matched,Fun_Runtime::cAllocator<char;1>::allocate
+0x8213B6D8,140,3,0,matched,std::basic_string<char;std::char_traits<char>;Fun_Runtime::cAllocator<char;1> >::_Tidy
+0x8213B778,116,5,0,functional,std::basic_string<char;std::char_traits<char>;std::allocator<char> >::basic_string<char;std::char_traits<char>;std::allocator<char> >
+0x8213B7F0,292,3,0,matched,std::basic_string<char;std::char_traits<char>;std::allocator<char> >::assign
+0x8213B918,96,4,0,matched,std::exception::_Raise
 0x8213B978,92,4,0,todo,sub_8213B978
 0x8213B9D8,216,3,0,todo,sub_8213B9D8
 0x8213BB60,216,4,0,todo,sub_8213BB60
 0x8213BDF8,116,5,0,matched,cStringc::cStringc(const char*)
-0x8213BE70,292,3,0,todo,sub_8213BE70
-0x8213BF98,92,5,0,todo,sub_8213BF98
-0x8213BFF8,144,3,0,todo,sub_8213BFF8
-0x8213C088,308,3,0,todo,sub_8213C088
-0x8213C1C0,256,3,0,todo,sub_8213C1C0
-0x8213C2C0,208,3,0,todo,sub_8213C2C0
-0x8213C390,224,3,0,todo,sub_8213C390
+0x8213BE70,292,3,0,matched,std::basic_string<char;std::char_traits<char>;Fun_Runtime::cAllocator<char;1> >::assign
+0x8213BF98,92,5,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >
+0x8213BFF8,144,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::_Tidy
+0x8213C088,308,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::assign
+0x8213C1C0,256,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::assign
+0x8213C2C0,208,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::erase
+0x8213C390,224,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::_Grow
 0x8213C470,232,3,0,todo,sub_8213C470
 0x8213C558,148,3,0,todo,sub_8213C558
-0x8213C600,56,4,0,todo,sub_8213C600
+0x8213C600,56,4,0,matched,Fun_Runtime::cString::cString
 0x8213C638,184,3,0,matched,cString::cString(const char*)
-0x8213C6F0,96,3,0,todo,sub_8213C6F0
-0x8213C750,172,3,0,todo,sub_8213C750
-0x8213C800,268,3,0,todo,sub_8213C800
+0x8213C6F0,96,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::push_back
+0x8213C750,172,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::insert
+0x8213C800,268,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::insert
 0x8213C980,236,2,0,todo,sub_8213C980
 0x8213CA70,72,3,0,todo,sub_8213CA70
 0x8213CAD8,128,5,0,todo,sub_8213CAD8
@@ -890,7 +890,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8217AC98,124,5,0,todo,sub_8217AC98
 0x8217AD18,124,5,0,todo,sub_8217AD18
 0x8217AD98,112,5,0,todo,sub_8217AD98
-0x8217AE08,152,3,0,todo,sub_8217AE08
+0x8217AE08,152,3,0,matched,std::operator+<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >
 0x8217AEA0,148,4,0,todo,sub_8217AEA0
 0x8217AF38,148,4,0,todo,sub_8217AF38
 0x8217AFD0,148,4,0,todo,sub_8217AFD0
@@ -1099,7 +1099,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82185428,120,5,0,todo,sub_82185428
 0x82185520,124,4,0,todo,sub_82185520
 0x821855A0,116,3,0,todo,sub_821855A0
-0x82185618,280,3,0,todo,sub_82185618
+0x82185618,280,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::append
 0x82185730,92,5,0,todo,sub_82185730
 0x82185790,108,4,0,todo,sub_82185790
 0x82185800,92,5,0,todo,sub_82185800
@@ -1111,14 +1111,14 @@ address,size,prolog_insns,has_eh,status,name
 0x82185C30,256,3,0,todo,sub_82185C30
 0x82185F18,216,3,0,todo,sub_82185F18
 0x82186658,216,3,0,todo,sub_82186658
-0x82186730,244,3,0,todo,sub_82186730
+0x82186730,244,3,0,matched,std::basic_string<char;std::char_traits<char>;Fun_Runtime::cAllocator<char;1> >::insert
 0x82186828,88,5,0,todo,sub_82186828
 0x82186880,140,3,0,todo,sub_82186880
 0x82186A18,124,5,0,todo,sub_82186A18
 0x82186BA8,224,2,0,todo,sub_82186BA8
 0x82186C88,224,2,0,todo,sub_82186C88
 0x82186D68,76,3,0,todo,sub_82186D68
-0x82186DB8,56,4,0,todo,sub_82186DB8
+0x82186DB8,56,4,0,matched,Fun_Runtime::cString::operator=
 0x82186EC0,200,3,0,matched,cStringc::cStringc(const cString&)
 0x82186F88,104,4,0,todo,sub_82186F88
 0x82186FF0,104,5,0,todo,sub_82186FF0
@@ -1146,9 +1146,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82188600,224,3,0,todo,sub_82188600
 0x82188708,140,4,0,todo,sub_82188708
 0x82188798,72,3,0,todo,sub_82188798
-0x821887E0,112,4,0,todo,sub_821887E0
+0x821887E0,112,4,0,matched,std::locale::facet::_Decref
 0x82188850,104,5,0,todo,sub_82188850
-0x821888B8,84,4,0,todo,sub_821888B8
+0x821888B8,84,4,0,matched,std::locale::facet::_Incref
 0x82188910,192,3,0,todo,sub_82188910
 0x821889D0,108,4,0,todo,sub_821889D0
 0x82188A40,148,4,0,todo,sub_82188A40
@@ -1163,10 +1163,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82188DD8,100,3,0,todo,sub_82188DD8
 0x82188E40,132,5,0,todo,sub_82188E40
 0x82188EC8,288,3,0,todo,sub_82188EC8
-0x82188FE8,96,3,0,todo,sub_82188FE8
+0x82188FE8,96,3,0,functional,std::logic_error::logic_error
 0x82189048,132,5,0,todo,sub_82189048
 0x821890F0,80,4,0,todo,sub_821890F0
-0x82189140,112,5,0,todo,sub_82189140
+0x82189140,112,5,0,matched,std::locale::locale
 0x821891D0,144,5,0,todo,sub_821891D0
 0x821892B8,116,4,0,todo,sub_821892B8
 0x82189330,204,5,0,todo,sub_82189330
@@ -1175,7 +1175,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82189648,180,5,0,todo,sub_82189648
 0x82189700,272,4,0,todo,sub_82189700
 0x82189810,108,5,0,todo,sub_82189810
-0x82189880,136,5,0,todo,sub_82189880
+0x82189880,136,5,0,matched,std::locale::`scalar deleting destructor'
 0x82189908,144,5,0,todo,sub_82189908
 0x82189A10,84,3,0,todo,sub_82189A10
 0x82189AD8,116,3,0,todo,sub_82189AD8
@@ -2104,17 +2104,17 @@ address,size,prolog_insns,has_eh,status,name
 0x821E2178,236,3,0,todo,sub_821E2178
 0x821E22B8,92,4,0,todo,sub_821E22B8
 0x821E2318,216,3,0,todo,sub_821E2318
-0x821E23F0,176,3,0,todo,sub_821E23F0
+0x821E23F0,176,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::compare
 0x821E24A0,192,3,0,todo,sub_821E24A0
 0x821E2560,168,5,0,todo,sub_821E2560
 0x821E2608,284,3,0,todo,sub_821E2608
 0x821E2728,164,3,0,todo,sub_821E2728
-0x821E27D0,228,3,0,todo,sub_821E27D0
+0x821E27D0,228,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::rfind
 0x821E2920,152,3,0,todo,sub_821E2920
 0x821E29B8,300,4,0,todo,sub_821E29B8
 0x821E2AE8,200,3,0,todo,sub_821E2AE8
 0x821E2BB0,408,3,0,todo,sub_821E2BB0
-0x821E2D48,160,3,0,todo,sub_821E2D48
+0x821E2D48,160,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::append
 0x821E2DE8,176,3,0,todo,sub_821E2DE8
 0x821E2E98,604,3,0,todo,sub_821E2E98
 0x821E30F8,292,3,0,todo,sub_821E30F8
@@ -2195,7 +2195,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E8C20,96,5,0,matched,cString::cString(float)
 0x821E8C80,88,5,0,matched,cString::cString(unsigned int)
 0x821E8CD8,76,5,0,todo,sub_821E8CD8
-0x821E8D28,356,3,0,todo,sub_821E8D28
+0x821E8D28,356,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::append
 0x821E8ED0,288,3,0,todo,sub_821E8ED0
 0x821E9040,604,6,0,todo,sub_821E9040
 0x821E9310,432,3,0,todo,sub_821E9310
@@ -2695,7 +2695,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82211CE8,112,5,0,todo,sub_82211CE8
 0x82211D58,112,5,0,todo,sub_82211D58
 0x82211DC8,112,5,0,todo,sub_82211DC8
-0x82211E38,156,3,0,todo,sub_82211E38
+0x82211E38,156,3,0,matched,std::operator+<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >
 0x82211ED8,112,5,0,todo,sub_82211ED8
 0x82211F48,804,3,0,todo,sub_82211F48
 0x82212270,116,3,0,todo,sub_82212270
@@ -4508,14 +4508,14 @@ address,size,prolog_insns,has_eh,status,name
 0x8231BBD8,124,3,0,todo,sub_8231BBD8
 0x8231BC58,220,3,0,todo,sub_8231BC58
 0x8231BD38,200,3,0,functional,basic_cStringStream1024<wchar_t>::basic_cStringStream1024
-0x8231BE00,128,4,0,todo,sub_8231BE00
+0x8231BE00,128,4,0,functional,Fun_Runtime::basic_cStringStream1024<wchar_t>::~basic_cStringStream1024<wchar_t>
 0x8231BE80,108,3,0,todo,sub_8231BE80
 0x8231BEF0,224,3,0,todo,sub_8231BEF0
-0x8231BFD0,200,5,0,todo,sub_8231BFD0
+0x8231BFD0,200,5,0,matched,std::basic_streambuf<wchar_t;std::char_traits<wchar_t> >::basic_streambuf<wchar_t;std::char_traits<wchar_t> >
 0x8231C098,272,3,0,todo,sub_8231C098
-0x8231C1A8,728,3,0,todo,sub_8231C1A8
+0x8231C1A8,728,3,0,functional,std::operator<<<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >
 0x8231C480,588,3,0,todo,sub_8231C480
-0x8231C6D0,564,3,0,todo,sub_8231C6D0
+0x8231C6D0,564,3,0,functional,std::operator<<<wchar_t;std::char_traits<wchar_t> >
 0x8231C908,232,3,0,todo,sub_8231C908
 0x8231C9F0,236,3,0,todo,sub_8231C9F0
 0x8231CAF8,148,4,0,todo,sub_8231CAF8
@@ -4539,10 +4539,10 @@ address,size,prolog_insns,has_eh,status,name
 0x8231D500,120,5,0,todo,sub_8231D500
 0x8231D588,52,4,0,todo,sub_8231D588
 0x8231D5C0,92,5,0,todo,sub_8231D5C0
-0x8231D620,308,3,0,todo,sub_8231D620
-0x8231D758,256,3,0,todo,sub_8231D758
-0x8231D858,148,3,0,todo,sub_8231D858
-0x8231D8F0,228,3,0,todo,sub_8231D8F0
+0x8231D620,308,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >::assign
+0x8231D758,256,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >::assign
+0x8231D858,148,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >::_Grow
+0x8231D8F0,228,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >::_Copy
 0x8231D9D8,116,4,0,todo,sub_8231D9D8
 0x8231DA50,52,4,0,todo,sub_8231DA50
 0x8231DA88,192,3,0,todo,sub_8231DA88
@@ -5457,12 +5457,12 @@ address,size,prolog_insns,has_eh,status,name
 0x823781C0,232,3,0,functional,cRandManager::Unregister
 0x823782A8,96,5,0,functional,cRandGen::cRandGen
 0x82378308,92,5,0,functional,cRandGen::cRandGen(unsigned int)
-0x82378368,296,3,0,todo,sub_82378368
-0x82378490,336,2,0,todo,sub_82378490
-0x82378750,392,4,0,todo,sub_82378750
-0x823788D8,408,4,0,todo,sub_823788D8
-0x82378A70,268,4,0,todo,sub_82378A70
-0x82378B80,220,3,0,todo,sub_82378B80
+0x82378368,296,3,0,functional,Fun_Runtime::TimeInterp
+0x82378490,336,2,0,functional,Fun_Runtime::Mtx::TranslatePre
+0x82378750,392,4,0,functional,Fun_Runtime::Mtx::RotatePre
+0x823788D8,408,4,0,functional,Fun_Runtime::Mtx::RotatePost
+0x82378A70,268,4,0,functional,Fun_Runtime::Mtx::RotateSet
+0x82378B80,220,3,0,functional,Fun_Runtime::Mtx::GetAxisAngle
 0x82378E70,52,3,0,matched,Fun_Runtime::cMutex::TryToLock
 0x82378EC0,124,4,0,matched,Fun_Runtime::cReadWriteLock::LockWrite
 0x82378F40,100,4,0,matched,Fun_Runtime::cReadWriteLock::ReleaseWrite
@@ -5615,20 +5615,20 @@ address,size,prolog_insns,has_eh,status,name
 0x82382D00,456,3,0,functional,LoadLocStringBlob
 0x82382EC8,16,0,0,matched,CompareLocStringEntry
 0x82382ED8,92,4,0,todo,sub_82382ED8
-0x82382F80,292,3,0,todo,sub_82382F80
-0x823830A8,252,3,0,todo,sub_823830A8
-0x823831A8,236,5,0,todo,sub_823831A8
+0x82382F80,292,3,0,functional,std::basic_ostream<wchar_t;std::char_traits<wchar_t> >::operator<<
+0x823830A8,252,3,0,functional,std::vector<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >;std::allocator<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> > > >::reserve
+0x823831A8,236,5,0,functional,std::vector<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >;std::allocator<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> > > >::push_back
 0x82383298,160,3,0,todo,sub_82383298
-0x82383338,108,4,0,todo,sub_82383338
-0x823833A8,296,5,0,todo,sub_823833A8
-0x823834D0,116,5,0,todo,sub_823834D0
+0x82383338,108,4,0,matched,std::vector<Fun_Runtime::cLexer::LexState;Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState;35> >::~vector<Fun_Runtime::cLexer::LexState;Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState;35> >
+0x823833A8,296,5,0,functional,std::vector<Fun_Runtime::cString;Fun_Runtime::cAllocator<Fun_Runtime::cString;35> >::push_back
+0x823834D0,116,5,0,matched,std::vector<Fun_Runtime::cString;Fun_Runtime::cAllocator<Fun_Runtime::cString;35> >::clear
 0x82383548,92,4,0,todo,sub_82383548
 0x82383698,272,3,0,matched,Fun_Runtime::cHashTable<const char*;unsigned int;10;1024>::Insert
 0x823837A8,108,4,0,todo,sub_823837A8
-0x82383818,436,5,0,todo,sub_82383818
+0x82383818,436,5,0,functional,std::_Tree<std::_Tmap_traits<unsigned int;Fun_Runtime::cClass *;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;Fun_Runtime::cClass *>;35>;0> >::insert
 0x82383A78,116,5,0,todo,sub_82383A78
 0x82383AF0,124,3,0,todo,sub_82383AF0
-0x82383B70,116,4,0,todo,sub_82383B70
+0x82383B70,116,4,0,matched,std::allocator<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> > >::allocate
 0x82383BE8,628,3,0,todo,sub_82383BE8
 0x82383E60,764,3,0,todo,sub_82383E60
 0x82384160,216,3,0,functional,std::list<T*>::_Insert
@@ -5644,19 +5644,19 @@ address,size,prolog_insns,has_eh,status,name
 0x82385330,152,3,0,todo,sub_82385330
 0x823853C8,252,3,0,todo,sub_823853C8
 0x82385540,888,3,0,todo,sub_82385540
-0x823858B8,152,3,0,todo,sub_823858B8
+0x823858B8,152,3,0,matched,Fun_Runtime::cAllocator<std::_List_nod<Fun_Runtime::cLog *;Fun_Runtime::cAllocator<Fun_Runtime::cLog *;69> >::_Node;69>::allocate
 0x82385950,1064,3,0,todo,sub_82385950
-0x82385D78,132,3,0,todo,sub_82385D78
-0x82385E00,84,3,0,todo,sub_82385E00
-0x82385E58,156,5,0,todo,sub_82385E58
+0x82385D78,132,3,0,functional,std::transform<std::_String_iterator<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >;std::_String_iterator<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >;unsigned short (__cdecl*)(unsigned short)>
+0x82385E00,84,3,0,matched,stdext::unchecked_copy<Fun_Runtime::cString *;Fun_Runtime::cString *>
+0x82385E58,156,5,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >::compare
 0x82385EF8,384,3,0,todo,sub_82385EF8
 0x82386078,344,3,0,todo,sub_82386078
 0x823861D0,136,5,0,matched,Fun_Runtime::cLexer::LexState::operator=
 0x82386258,152,3,0,todo,sub_82386258
-0x823862F0,116,3,0,todo,sub_823862F0
-0x82386368,116,3,0,todo,sub_82386368
-0x823863E0,132,4,0,todo,sub_823863E0
-0x82386498,296,5,0,todo,sub_82386498
+0x823862F0,116,3,0,functional,std::vector<Fun_Runtime::cLexer::LexState;Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState;35> >::_Destroy
+0x82386368,116,3,0,functional,std::vector<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >;std::allocator<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> > > >::_Destroy
+0x823863E0,132,4,0,matched,std::vector<Fun_Runtime::cLexer::LexState;Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState;35> >::pop_back
+0x82386498,296,5,0,functional,std::vector<Fun_Runtime::cLexer::LexState;Fun_Runtime::cAllocator<Fun_Runtime::cLexer::LexState;35> >::push_back
 0x823865C0,380,3,0,todo,sub_823865C0
 0x82386740,232,5,0,todo,sub_82386740
 0x82386828,112,3,0,todo,sub_82386828
@@ -5665,9 +5665,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82386C58,228,3,0,matched,cString::GetPath
 0x82386D40,128,5,0,matched,cString::GetParentDir
 0x82386DC0,248,3,0,matched,cString::RemoveDirSlash
-0x82386EB8,548,7,0,todo,sub_82386EB8
-0x823870E0,160,6,0,todo,sub_823870E0
-0x82387180,116,4,0,todo,sub_82387180
+0x82386EB8,548,7,0,functional,Fun_Runtime::MtxRotationAxis
+0x823870E0,160,6,0,functional,Fun_Runtime::PulseInterp
+0x82387180,116,4,0,matched,std::vector<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >;std::allocator<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> > > >::~vector<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> >;std::allocator<std::basic_string<wchar_t;std::char_traits<wchar_t>;std::allocator<wchar_t> > > >
 0x823871F8,136,3,0,matched,cString::AppendDirSlash
 0x823872D8,192,4,0,todo,sub_823872D8
 0x82387418,104,4,0,todo,sub_82387418
@@ -6876,8 +6876,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82401320,396,3,0,todo,sub_82401320
 0x824014B0,236,5,0,todo,sub_824014B0
 0x824015A0,120,5,0,todo,sub_824015A0
-0x82401618,116,3,0,todo,sub_82401618
-0x82401690,108,4,0,todo,sub_82401690
+0x82401618,116,3,0,functional,std::vector<Fun_Runtime::cString;Fun_Runtime::cAllocator<Fun_Runtime::cString;35> >::_Destroy
+0x82401690,108,4,0,matched,std::vector<Fun_Runtime::cString;Fun_Runtime::cAllocator<Fun_Runtime::cString;35> >::~vector<Fun_Runtime::cString;Fun_Runtime::cAllocator<Fun_Runtime::cString;35> >
 0x82401700,692,3,0,todo,sub_82401700
 0x824019B8,656,2,0,todo,sub_824019B8
 0x82401C48,692,3,0,todo,sub_82401C48
@@ -10051,7 +10051,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8253ECA0,428,5,0,todo,sub_8253ECA0
 0x8253EE50,152,4,0,todo,sub_8253EE50
 0x8253EEE8,220,5,0,todo,sub_8253EEE8
-0x8253EFC8,128,5,0,todo,sub_8253EFC8
+0x8253EFC8,128,5,0,matched,std::list<Fun_Runtime::cLog *;Fun_Runtime::cAllocator<Fun_Runtime::cLog *;69> >::clear
 0x8253F048,320,5,0,todo,sub_8253F048
 0x8253F188,172,3,0,todo,sub_8253F188
 0x8253F238,296,5,0,todo,sub_8253F238
@@ -10270,7 +10270,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82551998,236,4,0,todo,sub_82551998
 0x82551A88,332,3,0,todo,sub_82551A88
 0x82551BD8,156,4,0,todo,sub_82551BD8
-0x82551D30,1048,3,0,todo,sub_82551D30
+0x82551D30,1048,3,0,functional,std::_Tree<std::_Tmap_traits<wchar_t const *;Fun_Runtime::cThread *;Fun_Runtime::cwstrless;Fun_Runtime::cAllocator<std::pair<wchar_t const * const;Fun_Runtime::cThread *>;35>;0> >::erase
 0x82552148,328,5,0,todo,sub_82552148
 0x82552290,376,3,0,todo,sub_82552290
 0x82552408,116,5,0,todo,sub_82552408
@@ -12339,7 +12339,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8261FC80,4732,3,0,todo,sub_8261FC80
 0x82620F00,80,4,0,todo,sub_82620F00
 0x82620F50,108,3,0,todo,sub_82620F50
-0x82620FC0,88,5,0,todo,sub_82620FC0
+0x82620FC0,88,5,0,matched,Fun_Runtime::cString::cString
 0x82621018,104,5,0,todo,sub_82621018
 0x82621080,136,5,0,todo,sub_82621080
 0x82621108,184,3,0,todo,sub_82621108
@@ -15628,52 +15628,52 @@ address,size,prolog_insns,has_eh,status,name
 0x82742180,272,7,0,todo,sub_82742180
 0x82742290,212,5,0,todo,sub_82742290
 0x82742380,196,5,0,todo,sub_82742380
-0x82742480,56,3,0,todo,sub_82742480
-0x827424B8,132,4,0,todo,sub_827424B8
-0x82742568,72,9,0,todo,sub_82742568
+0x82742480,56,3,0,matched,CloseHandle
+0x827424B8,132,4,0,matched,XPhysicalAlloc
+0x82742568,72,9,0,matched,wsprintfW
 0x827425B0,272,2,0,todo,sub_827425B0
 0x827426C0,304,2,0,todo,sub_827426C0
 0x827427F0,820,3,0,todo,sub_827427F0
-0x82742B28,484,3,0,todo,sub_82742B28
-0x82742D18,356,3,0,todo,sub_82742D18
+0x82742B28,484,3,0,matched,CreateFileA
+0x82742D18,356,3,0,matched,ReadFile
 0x82742E80,428,2,0,todo,sub_82742E80
 0x82743040,128,4,0,todo,sub_82743040
-0x827430C0,60,3,0,todo,sub_827430C0
-0x82743100,116,4,0,todo,sub_82743100
+0x827430C0,60,3,0,matched,SuspendThread
+0x82743100,116,4,0,matched,GetExitCodeThread
 0x82743190,116,4,0,todo,sub_82743190
 0x82743208,176,5,0,todo,sub_82743208
-0x827432C0,144,4,0,todo,sub_827432C0
-0x82743350,60,3,0,todo,sub_82743350
+0x827432C0,144,4,0,matched,UnhandledExceptionFilter
+0x82743350,60,3,0,matched,ResumeThread
 0x82743398,104,4,0,todo,sub_82743398
 0x82743400,168,5,0,todo,sub_82743400
-0x827434A8,88,4,0,todo,sub_827434A8
+0x827434A8,88,4,0,matched,FindNextFileA
 0x82743500,504,3,0,todo,sub_82743500
 0x827436F8,144,3,0,todo,sub_827436F8
 0x827437C0,60,3,0,todo,sub_827437C0
 0x827438C0,56,4,0,todo,sub_827438C0
-0x827438F8,328,3,0,todo,sub_827438F8
+0x827438F8,328,3,0,matched,SetFilePointer
 0x82743A40,68,3,0,todo,sub_82743A40
 0x82743A88,152,5,0,todo,sub_82743A88
 0x82743B20,56,3,0,todo,sub_82743B20
 0x82743B58,176,3,0,todo,sub_82743B58
-0x82743C10,156,5,0,todo,sub_82743C10
-0x82743CB0,132,4,0,todo,sub_82743CB0
-0x82743D38,56,3,0,todo,sub_82743D38
-0x82743D70,60,3,0,todo,sub_82743D70
-0x82743DB0,60,3,0,todo,sub_82743DB0
-0x82743DF0,92,4,0,todo,sub_82743DF0
-0x82743E50,224,3,0,todo,sub_82743E50
-0x82743F30,296,3,0,todo,sub_82743F30
-0x82744058,144,3,0,todo,sub_82744058
-0x827440E8,100,3,0,todo,sub_827440E8
-0x82744150,140,4,0,todo,sub_82744150
-0x827441E0,180,4,0,todo,sub_827441E0
-0x82744298,88,3,0,todo,sub_82744298
+0x82743C10,156,5,0,matched,CreateEventA
+0x82743CB0,132,4,0,matched,CreateMutexA
+0x82743D38,56,3,0,matched,ResetEvent
+0x82743D70,60,3,0,matched,ReleaseMutex
+0x82743DB0,60,3,0,matched,SetEvent
+0x82743DF0,92,4,0,matched,GetFileSizeEx
+0x82743E50,224,3,0,matched,SetFilePointerEx
+0x82743F30,296,3,0,matched,WriteFile
+0x82744058,144,3,0,matched,CreateDirectoryA
+0x827440E8,100,3,0,matched,GetFileAttributesA
+0x82744150,140,4,0,matched,FindFirstFileA
+0x827441E0,180,4,0,matched,DeleteFileA
+0x82744298,88,3,0,matched,RemoveDirectoryA
 0x827442F0,164,4,0,todo,sub_827442F0
-0x82744398,76,3,0,todo,sub_82744398
-0x827443E8,60,3,0,todo,sub_827443E8
+0x82744398,76,3,0,matched,VirtualAlloc
+0x827443E8,60,3,0,matched,VirtualQuery
 0x82744428,124,4,0,todo,sub_82744428
-0x827444A8,100,3,0,todo,sub_827444A8
+0x827444A8,100,3,0,matched,VirtualFree
 0x82744598,128,4,0,todo,sub_82744598
 0x82744618,148,4,0,todo,sub_82744618
 0x827446B0,156,4,0,todo,sub_827446B0
@@ -15706,15 +15706,15 @@ address,size,prolog_insns,has_eh,status,name
 0x82745F68,36,3,0,todo,sub_82745F68
 0x82745F90,40,3,0,todo,sub_82745F90
 0x82745FB8,64,3,0,todo,sub_82745FB8
-0x82746010,52,3,0,todo,sub_82746010
+0x82746010,52,3,0,matched,RtlSetLastNTError
 0x82746130,112,3,0,todo,sub_82746130
 0x827461A8,100,3,0,todo,sub_827461A8
-0x82746210,184,5,0,todo,sub_82746210
-0x827462C8,360,3,0,todo,sub_827462C8
-0x82746430,80,3,0,todo,sub_82746430
-0x82746480,156,4,0,todo,sub_82746480
+0x82746210,184,5,0,matched,XapiDirectoryInformationToFindData
+0x827462C8,360,3,0,matched,RtlFindFirstFile
+0x82746430,80,3,0,matched,RtlFindNextFile
+0x82746480,156,4,0,matched,RtlRemoveDirectory
 0x82746520,140,5,0,todo,sub_82746520
-0x827465B0,88,5,0,todo,sub_827465B0
+0x827465B0,88,5,0,matched,XapiFormatObjectAttributes
 0x82746628,104,5,0,todo,sub_82746628
 0x82746690,56,3,0,todo,sub_82746690
 0x827466C8,60,3,0,todo,sub_827466C8
@@ -15744,9 +15744,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82748940,864,3,0,todo,sub_82748940
 0x82748CA8,1432,4,1,todo,sub_82748CA8
 0x82749240,12,0,0,todo,sub_82749240
-0x82749258,2156,4,1,todo,sub_82749258
+0x82749258,2156,4,1,functional,RtlAllocateHeap
 0x82749AC4,112,7,0,todo,sub_82749AC4
-0x82749B40,620,4,1,todo,sub_82749B40
+0x82749B40,620,4,1,functional,RtlFreeHeap
 0x82749DAC,112,7,0,todo,sub_82749DAC
 0x82749E28,2076,4,1,todo,sub_82749E28
 0x8274A644,100,6,0,todo,sub_8274A644
@@ -23669,33 +23669,33 @@ address,size,prolog_insns,has_eh,status,name
 0x82AB3690,944,3,0,todo,sub_82AB3690
 0x82AB3A40,2084,3,0,todo,sub_82AB3A40
 0x82AB4268,204,3,0,todo,sub_82AB4268
-0x82AB4340,76,5,1,todo,sub_82AB4340
+0x82AB4340,76,5,1,matched,std::_String_base::_Xlen
 0x82AB438C,40,4,0,todo,sub_82AB438C
-0x82AB43C0,76,5,1,todo,sub_82AB43C0
+0x82AB43C0,76,5,1,matched,std::_String_base::_Xran
 0x82AB440C,40,4,0,todo,sub_82AB440C
 0x82AB4438,60,4,0,todo,sub_82AB4438
-0x82AB4478,144,5,0,todo,sub_82AB4478
-0x82AB4508,64,3,0,todo,sub_82AB4508
-0x82AB4548,144,3,0,todo,sub_82AB4548
+0x82AB4478,144,5,0,matched,std::_Debug_message
+0x82AB4508,64,3,0,matched,std::_Throw
+0x82AB4548,144,3,0,matched,std::ios_base::_Tidy
 0x82AB45D8,160,4,0,todo,sub_82AB45D8
-0x82AB4678,120,4,0,todo,sub_82AB4678
-0x82AB46F0,60,4,0,todo,sub_82AB46F0
+0x82AB4678,120,4,0,matched,std::ios_base::_Ios_base_dtor
+0x82AB46F0,60,4,0,matched,std::_Mutex::_Mutex
 0x82AB4730,56,4,0,todo,sub_82AB4730
 0x82AB4778,108,5,0,todo,sub_82AB4778
 0x82AB47E8,72,3,0,todo,sub_82AB47E8
 0x82AB4830,80,4,0,todo,sub_82AB4830
-0x82AB4890,84,4,0,todo,sub_82AB4890
+0x82AB4890,84,4,0,matched,std::locale::_Setgloballocale
 0x82AB48F0,140,4,1,todo,sub_82AB48F0
 0x82AB497C,40,4,0,todo,sub_82AB497C
 0x82AB49A8,96,4,0,todo,sub_82AB49A8
 0x82AB4A08,120,5,0,todo,sub_82AB4A08
-0x82AB4AC0,120,6,1,todo,sub_82AB4AC0
+0x82AB4AC0,120,6,1,matched,std::locale::_Locimp::_Locimp
 0x82AB4B38,40,4,0,todo,sub_82AB4B38
 0x82AB4B68,100,6,1,todo,sub_82AB4B68
 0x82AB4BCC,40,4,0,todo,sub_82AB4BCC
 0x82AB4BF4,44,4,0,todo,sub_82AB4BF4
 0x82AB4C20,76,5,0,todo,sub_82AB4C20
-0x82AB4C78,180,4,1,todo,sub_82AB4C78
+0x82AB4C78,180,4,1,matched,std::locale::_Init
 0x82AB4D2C,40,4,0,todo,sub_82AB4D2C
 0x82AB4D54,40,4,0,todo,sub_82AB4D54
 0x82AB4D80,204,5,0,todo,sub_82AB4D80
@@ -23704,7 +23704,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AB4F28,68,4,0,todo,sub_82AB4F28
 0x82AB4F70,112,3,0,todo,sub_82AB4F70
 0x82AB4FE0,128,5,0,todo,sub_82AB4FE0
-0x82AB5060,72,4,0,todo,sub_82AB5060
+0x82AB5060,72,4,0,matched,std::_Lockit::_Lockit
 0x82AB50C0,76,3,0,todo,sub_82AB50C0
 0x82AB5110,52,3,0,todo,sub_82AB5110
 0x82AB5148,264,3,0,todo,sub_82AB5148
@@ -23714,12 +23714,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82AB5470,84,3,0,todo,sub_82AB5470
 0x82AB54D0,228,4,1,todo,sub_82AB54D0
 0x82AB55B4,32,3,0,todo,sub_82AB55B4
-0x82AB55D8,44,3,0,todo,sub_82AB55D8
+0x82AB55D8,44,3,0,functional,atexit
 0x82AB5678,384,6,0,todo,sub_82AB5678
 0x82AB57F8,1280,7,0,todo,sub_82AB57F8
 0x82AB5E78,44,3,0,todo,sub_82AB5E78
-0x82AB61F0,216,3,0,todo,sub_82AB61F0
-0x82AB62C8,192,4,0,todo,sub_82AB62C8
+0x82AB61F0,216,3,0,matched,memcpy_s
+0x82AB62C8,192,4,0,matched,memmove_s
 0x82AB6388,76,3,0,todo,sub_82AB6388
 0x82AB67E0,236,10,0,todo,sub_82AB67E0
 0x82AB68D0,72,8,0,todo,sub_82AB68D0
@@ -23728,7 +23728,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AB6DF0,312,4,1,todo,sub_82AB6DF0
 0x82AB6F28,88,6,0,todo,sub_82AB6F28
 0x82AB6F88,180,3,0,todo,sub_82AB6F88
-0x82AB7048,196,6,1,todo,sub_82AB7048
+0x82AB7048,196,6,1,functional,fclose
 0x82AB710C,88,6,0,todo,sub_82AB710C
 0x82AB7168,92,3,0,todo,sub_82AB7168
 0x82AB71C8,92,3,0,todo,sub_82AB71C8
@@ -23746,8 +23746,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82AB7D98,560,3,0,todo,sub_82AB7D98
 0x82AB7FD0,164,6,1,todo,sub_82AB7FD0
 0x82AB8074,88,6,0,todo,sub_82AB8074
-0x82AB80D0,176,4,0,todo,sub_82AB80D0
-0x82AB81A0,92,4,0,todo,sub_82AB81A0
+0x82AB80D0,176,4,0,matched,abort
+0x82AB81A0,92,4,0,matched,free
 0x82AB8388,256,5,0,todo,sub_82AB8388
 0x82AB8498,540,4,1,todo,sub_82AB8498
 0x82AB86B4,88,6,0,todo,sub_82AB86B4
@@ -23765,7 +23765,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AB8FB0,292,4,1,todo,sub_82AB8FB0
 0x82AB90D4,36,3,0,todo,sub_82AB90D4
 0x82AB90F8,144,7,0,todo,sub_82AB90F8
-0x82AB9190,156,6,1,todo,sub_82AB9190
+0x82AB9190,156,6,1,functional,fflush
 0x82AB922C,88,6,0,todo,sub_82AB922C
 0x82AB9490,288,5,0,todo,sub_82AB9490
 0x82AB95B0,200,3,0,todo,sub_82AB95B0
@@ -23789,11 +23789,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82ABA8F8,96,6,0,todo,sub_82ABA8F8
 0x82ABA978,92,3,0,todo,sub_82ABA978
 0x82ABAB20,208,7,0,todo,sub_82ABAB20
-0x82ABAC30,284,4,1,todo,sub_82ABAC30
+0x82ABAC30,284,4,1,functional,fputws
 0x82ABAD4C,88,6,0,todo,sub_82ABAD4C
-0x82ABADB0,236,10,1,todo,sub_82ABADB0
+0x82ABADB0,236,10,1,functional,fwprintf
 0x82ABAE9C,48,5,0,todo,sub_82ABAE9C
-0x82ABAED0,200,3,0,todo,sub_82ABAED0
+0x82ABAED0,200,3,0,functional,wcscmp
 0x82ABAF98,356,4,0,todo,sub_82ABAF98
 0x82ABB118,296,5,0,todo,sub_82ABB118
 0x82ABB240,64,3,0,todo,sub_82ABB240
@@ -23847,12 +23847,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82ABF148,64,3,0,todo,sub_82ABF148
 0x82ABF188,84,4,0,todo,sub_82ABF188
 0x82ABF1E0,144,3,0,todo,sub_82ABF1E0
-0x82ABF2D8,56,3,0,todo,sub_82ABF2D8
+0x82ABF2D8,56,3,0,matched,_errno
 0x82ABF310,56,3,0,todo,sub_82ABF310
 0x82ABF348,112,5,0,todo,sub_82ABF348
-0x82ABF3B8,132,5,0,todo,sub_82ABF3B8
+0x82ABF3B8,132,5,0,matched,_CxxThrowException
 0x82ABF440,88,5,0,todo,sub_82ABF440
-0x82ABF550,480,4,1,todo,sub_82ABF550
+0x82ABF550,480,4,1,functional,fputs
 0x82ABF730,88,6,0,todo,sub_82ABF730
 0x82ABF788,332,3,0,todo,sub_82ABF788
 0x82ABF8D8,184,3,0,todo,sub_82ABF8D8
@@ -23881,9 +23881,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82AC1C08,140,3,0,todo,sub_82AC1C08
 0x82AC1CA0,276,3,0,todo,sub_82AC1CA0
 0x82AC1DC0,40,3,0,todo,sub_82AC1DC0
-0x82AC1DF0,72,4,0,todo,sub_82AC1DF0
+0x82AC1DF0,72,4,0,matched,__set_flsgetvalue
 0x82AC1E38,120,5,0,todo,sub_82AC1E38
-0x82AC1EB0,192,3,0,todo,sub_82AC1EB0
+0x82AC1EB0,192,3,0,matched,_getptd_noexit
 0x82AC1F70,60,4,0,todo,sub_82AC1F70
 0x82AC1FB0,176,4,0,todo,sub_82AC1FB0
 0x82AC2060,152,3,0,todo,sub_82AC2060
@@ -23896,8 +23896,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82AC29D8,464,7,0,todo,sub_82AC29D8
 0x82AC2BE0,664,166,0,todo,sub_82AC2BE0
 0x82AC2E78,664,166,1,todo,sub_82AC2E78
-0x82AC3110,216,3,0,todo,sub_82AC3110
-0x82AC31E8,104,5,0,todo,sub_82AC31E8
+0x82AC3110,216,3,0,matched,_calloc_impl
+0x82AC31E8,104,5,0,matched,calloc
 0x82AC3250,184,3,0,todo,sub_82AC3250
 0x82AC3320,152,4,0,todo,sub_82AC3320
 0x82AC33B8,444,3,0,todo,sub_82AC33B8
@@ -23914,13 +23914,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82AC3B40,156,4,0,todo,sub_82AC3B40
 0x82AC3C70,64,3,0,todo,sub_82AC3C70
 0x82AC3CB0,140,3,0,todo,sub_82AC3CB0
-0x82AC3E68,676,4,1,todo,sub_82AC3E68
+0x82AC3E68,676,4,1,functional,raise
 0x82AC410C,96,6,0,todo,sub_82AC410C
 0x82AC4170,276,4,0,todo,sub_82AC4170
 0x82AC4328,148,3,0,todo,sub_82AC4328
 0x82AC43C0,112,4,0,todo,sub_82AC43C0
 0x82AC4618,728,3,0,todo,sub_82AC4618
-0x82AC4920,68,3,0,todo,sub_82AC4920
+0x82AC4920,68,3,0,matched,_invalid_parameter
 0x82AC4968,132,3,0,todo,sub_82AC4968
 0x82AC4A38,44,3,0,todo,sub_82AC4A38
 0x82AC4A78,468,3,0,todo,sub_82AC4A78
@@ -23981,7 +23981,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82ACB320,36,3,0,todo,sub_82ACB320
 0x82ACB350,140,5,1,todo,sub_82ACB350
 0x82ACB3DC,36,0,0,todo,sub_82ACB3DC
-0x82ACB410,68,3,0,todo,sub_82ACB410
+0x82ACB410,68,3,0,matched,_callnewh
 0x82ACB458,752,3,0,todo,sub_82ACB458
 0x82ACB748,100,4,0,todo,sub_82ACB748
 0x82ACB7B0,2888,3,0,todo,sub_82ACB7B0
@@ -24097,7 +24097,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AD6CB8,136,4,0,todo,sub_82AD6CB8
 0x82AD6D40,124,4,0,todo,sub_82AD6D40
 0x82AD6DC0,108,4,0,todo,sub_82AD6DC0
-0x82AD6E30,128,3,0,todo,sub_82AD6E30
+0x82AD6E30,128,3,0,matched,RaiseException
 0x82AD6EB0,208,5,0,todo,sub_82AD6EB0
 0x82AD6F80,60,3,0,todo,sub_82AD6F80
 0x82AD6FC0,384,5,0,todo,sub_82AD6FC0

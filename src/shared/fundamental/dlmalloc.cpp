@@ -853,7 +853,7 @@ static void* sys_alloc(mstate m, size_t nb)
 // m->seg is never released), the top chunk is never released, and a segment is only released when the
 // predecessor's segment record lives inside it. That record is copied into sp's record slot before the
 // unmap, and whichever link pointed at the old record is redirected to sp's slot.
-static size_t release_unused_segments(mstate m)
+static __forceinline size_t release_unused_segments(mstate m)
 {
     size_t released = 0;
     msegmentptr pred = 0;
@@ -1290,4 +1290,17 @@ void dlfree(void* mem)
         }
     }
 #undef fm
+}
+
+// Stock malloc.c. Nothing in retail calls it (the linker dropped it), but it was compiled: it is the
+// second sys_trim caller that stops LTCG from folding dlfree's pad of 0 into sys_trim (retail keeps
+// `pad + TOP_FOOT_SIZE` in a register).
+int dlmalloc_trim(size_t pad)
+{
+    int result = 0;
+    if (!PREACTION(gm)) {
+        result = sys_trim(gm, pad);
+        POSTACTION(gm);
+    }
+    return result;
 }

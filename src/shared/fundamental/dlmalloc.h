@@ -10,5 +10,6 @@ extern "C" {
 
 void* dlmalloc(size_t bytes); // retail 8237F440
 void dlfree(void* mem);       // retail 8237F740
+int dlmalloc_trim(size_t pad); // stock malloc.c; not in retail (unreferenced)
 
 }
