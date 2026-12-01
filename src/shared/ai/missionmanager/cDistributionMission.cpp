@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cDistributionMission::RetClass()
         new((eMemType)35, __FILE__, 25) Fun_Runtime::cClass(1029, "cDistributionMission", 0x100);
     return s_pClass;
 }
+
+// retail 82B0DB90: static initialiser caching the class descriptor in 82E07334 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cDistributionMission = cDistributionMission::RetClass();

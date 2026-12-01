@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cAABB::RetClass()
         new((eMemType)35, __FILE__, 29) Fun_Runtime::cClass(2751, "cAABB", 0x24);
     return s_pClass;
 }
+
+// retail 82B44338: static initialiser caching the class descriptor in 831A0F48 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cAABB = cAABB::RetClass();

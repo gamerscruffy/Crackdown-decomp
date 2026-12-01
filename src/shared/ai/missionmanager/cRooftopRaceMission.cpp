@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cRooftopRaceMission::RetClass()
         new((eMemType)35, __FILE__, 101) Fun_Runtime::cClass(1031, "cRooftopRaceMission", 0x180);
     return s_pClass;
 }
+
+// retail 82B0E000: static initialiser caching the class descriptor in 82E07344 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cRooftopRaceMission = cRooftopRaceMission::RetClass();

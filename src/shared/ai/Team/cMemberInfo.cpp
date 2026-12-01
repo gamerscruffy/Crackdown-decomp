@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cMemberInfo::RetClass()
         new((eMemType)35, __FILE__, 29) Fun_Runtime::cClass(1023, "cMemberInfo", 0x48);
     return s_pClass;
 }
+
+// retail 82AFE2C8: static initialiser caching the class descriptor in 82DEE644 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cMemberInfo = cMemberInfo::RetClass();

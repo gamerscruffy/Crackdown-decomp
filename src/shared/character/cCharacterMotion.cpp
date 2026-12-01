@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cCharacterMotion::RetClass()
         new((eMemType)35, __FILE__, 47) Fun_Runtime::cClass(1600, "cCharacterMotion", 0x1080);
     return s_pClass;
 }
+
+// retail 82B142A0: static initialiser caching the class descriptor in 82E52538 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cCharacterMotion = cCharacterMotion::RetClass();

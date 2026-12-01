@@ -15,3 +15,6 @@ Fun_Runtime::cClass* c2DActivityVolume::RetClass()
         new((eMemType)35, __FILE__, 37) Fun_Runtime::cClass(67467234, "c2DActivityVolume", 0xA0);
     return s_pClass;
 }
+
+// retail 82AF9750: static initialiser caching the class descriptor in 82DE6D58 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_c2DActivityVolume = c2DActivityVolume::RetClass();

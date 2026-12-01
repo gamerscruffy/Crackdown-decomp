@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cTargetDebugManager::RetClass()
         new((eMemType)35, __FILE__, 34) Fun_Runtime::cClass(1301, "cTargetDebugManager", 0x4);
     return s_pClass;
 }
+
+// retail 82B3B2E8: static initialiser caching the class descriptor in 830CAE60 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cTargetDebugManager = cTargetDebugManager::RetClass();

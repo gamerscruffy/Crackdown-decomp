@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cPerformanceScaler::RetClass()
         new((eMemType)35, __FILE__, 33) Fun_Runtime::cClass(1399, "cPerformanceScaler", 0x20);
     return s_pClass;
 }
+
+// retail 82B29190: static initialiser caching the class descriptor in 8309307C (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cPerformanceScaler = cPerformanceScaler::RetClass();

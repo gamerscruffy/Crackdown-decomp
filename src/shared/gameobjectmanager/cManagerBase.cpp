@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cManagerBase::RetClass()
         new((eMemType)35, __FILE__, 23) Fun_Runtime::cClass(1949478750, "cManagerBase", 0x44);
     return s_pClass;
 }
+
+// retail 82B219C8: static initialiser caching the class descriptor in 830747D4 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cManagerBase = cManagerBase::RetClass();

@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cLimboListManager::RetClass()
         new((eMemType)35, __FILE__, 22) Fun_Runtime::cClass(1949478495, "cLimboListManager", 0x54);
     return s_pClass;
 }
+
+// retail 82B219F0: static initialiser caching the class descriptor in 830747D8 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cLimboListManager = cLimboListManager::RetClass();

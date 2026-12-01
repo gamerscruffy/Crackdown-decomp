@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cAnimationParams::RetClass()
         new((eMemType)35, __FILE__, 23) Fun_Runtime::cClass(1012, "cAnimationParams", 0x34);
     return s_pClass;
 }
+
+// retail 82B0E390: static initialiser caching the class descriptor in 82E07354 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cAnimationParams = cAnimationParams::RetClass();

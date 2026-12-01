@@ -33,10 +33,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82132978,932,5,0,todo,sub_82132978
 0x82132D20,172,3,0,todo,sub_82132D20
 0x82132DD0,232,3,0,todo,sub_82132DD0
-0x82132F38,256,5,0,todo,sub_82132F38
+0x82132F38,256,5,0,todo,cLongDistancePropManager::MakeNew
 0x82133048,176,3,0,todo,sub_82133048
 0x821330F8,172,3,0,matched,cSpawnPoint::RetClass
-0x821331A8,192,4,0,todo,sub_821331A8
+0x821331A8,192,4,0,todo,cSpawnPoint::MakeNew
 0x82133268,376,4,0,todo,sub_82133268
 0x821333E0,104,5,0,todo,sub_821333E0
 0x82133448,200,3,0,todo,sub_82133448
@@ -44,12 +44,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82133618,1892,5,0,todo,sub_82133618
 0x82133D80,200,5,0,todo,sub_82133D80
 0x82133F58,172,3,0,matched,cTrafficSpawnPoint::RetClass
-0x82134008,352,3,0,todo,sub_82134008
+0x82134008,352,3,0,todo,cTrafficSpawnPoint::MakeNew
 0x82134168,104,5,0,todo,sub_82134168
 0x821341D0,192,3,0,todo,sub_821341D0
 0x82134290,260,4,0,todo,sub_82134290
 0x82134398,172,3,0,matched,cGlobalLightSpawnPoint::RetClass
-0x82134448,200,4,0,todo,sub_82134448
+0x82134448,200,4,0,todo,cGlobalLightSpawnPoint::MakeNew
 0x82134510,272,3,0,todo,sub_82134510
 0x82134620,180,3,0,todo,sub_82134620
 0x821346D8,508,3,0,todo,sub_821346D8
@@ -103,7 +103,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821381E8,152,3,0,todo,sub_821381E8
 0x82138280,224,3,0,todo,sub_82138280
 0x82138360,104,6,0,todo,sub_82138360
-0x821383C8,116,3,0,todo,sub_821383C8
+0x821383C8,116,3,0,todo,cPersistenceProfile::MakeNew
 0x82138450,728,4,0,todo,sub_82138450
 0x82138728,256,5,0,todo,sub_82138728
 0x82138828,188,5,0,todo,sub_82138828
@@ -203,7 +203,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213EF28,76,3,0,todo,sub_8213EF28
 0x8213F090,60,3,0,todo,sub_8213F090
 0x8213F1A8,180,3,0,todo,sub_8213F1A8
-0x8213F2E0,104,4,0,todo,sub_8213F2E0
+0x8213F2E0,104,4,0,todo,cCharacterEntityIF::MakeNew
 0x8213F480,76,3,0,todo,sub_8213F480
 0x8213F500,76,3,0,todo,sub_8213F500
 0x8213F550,76,3,0,todo,sub_8213F550
@@ -213,7 +213,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213F788,84,4,0,todo,sub_8213F788
 0x8213F7E0,84,4,0,todo,sub_8213F7E0
 0x8213F848,68,3,0,todo,sub_8213F848
-0x8213F968,224,5,0,todo,sub_8213F968
+0x8213F968,224,5,0,todo,cAiPlayer::MakeNew
 0x8213FCD0,84,4,0,todo,sub_8213FCD0
 0x8213FE38,172,2,0,todo,sub_8213FE38
 0x8213FFB0,228,3,0,todo,sub_8213FFB0
@@ -229,7 +229,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821408A0,172,5,0,todo,sub_821408A0
 0x821409C0,124,4,0,todo,sub_821409C0
 0x82140A40,184,5,0,todo,sub_82140A40
-0x82140AF8,104,4,0,todo,sub_82140AF8
+0x82140AF8,104,4,0,todo,cAiManager::MakeNew
 0x82140D80,124,4,0,todo,sub_82140D80
 0x82141088,228,3,0,todo,sub_82141088
 0x82141170,132,5,0,todo,sub_82141170
@@ -469,7 +469,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82159FE0,156,3,0,todo,sub_82159FE0
 0x8215A080,760,3,0,todo,sub_8215A080
 0x8215A378,184,5,0,todo,sub_8215A378
-0x8215A4F0,156,4,0,todo,sub_8215A4F0
+0x8215A4F0,156,4,0,todo,cInfo::MakeNew
 0x8215A590,168,4,0,todo,sub_8215A590
 0x8215A638,112,4,0,todo,sub_8215A638
 0x8215A6A8,1472,6,0,todo,sub_8215A6A8
@@ -1658,7 +1658,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821BFA10,220,3,0,todo,sub_821BFA10
 0x821BFAF0,272,3,0,todo,sub_821BFAF0
 0x821BFC00,192,3,0,todo,sub_821BFC00
-0x821BFD68,164,5,0,todo,sub_821BFD68
+0x821BFD68,164,5,0,todo,cGraphSeedPoint::MakeNew
 0x821BFEB0,168,3,0,matched,cGraphSeedPoint::RetClass
 0x821BFF58,156,5,0,todo,sub_821BFF58
 0x821BFFF8,100,4,0,todo,sub_821BFFF8
@@ -2118,7 +2118,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E2DE8,176,3,0,todo,sub_821E2DE8
 0x821E2E98,604,3,0,todo,sub_821E2E98
 0x821E30F8,292,3,0,todo,sub_821E30F8
-0x821E32A0,228,5,0,todo,sub_821E32A0
+0x821E32A0,228,5,0,todo,cAIAnimEventProfile::MakeNew
 0x821E3398,172,3,0,matched,cAIAnimEventProfile::RetClass
 0x821E3448,176,3,0,todo,sub_821E3448
 0x821E3508,448,3,0,todo,sub_821E3508
@@ -2207,7 +2207,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E9D08,136,5,0,todo,sub_821E9D08
 0x821E9DF0,316,3,0,todo,sub_821E9DF0
 0x821E9F30,364,3,0,todo,sub_821E9F30
-0x821EA0B8,172,5,0,todo,sub_821EA0B8
+0x821EA0B8,172,5,0,todo,cStreamingDataHolder::MakeNew
 0x821EA1F8,168,3,0,matched,cStreamingDataHolder::RetClass
 0x821EA2A0,168,5,0,todo,sub_821EA2A0
 0x821EA348,176,3,0,todo,sub_821EA348
@@ -2277,7 +2277,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F22C0,404,3,0,todo,sub_821F22C0
 0x821F2458,60,4,0,todo,sub_821F2458
 0x821F2498,60,4,0,todo,sub_821F2498
-0x821F25D8,128,5,0,todo,sub_821F25D8
+0x821F25D8,128,5,0,todo,cTargetMarker::MakeNew
 0x821F2668,184,4,0,todo,sub_821F2668
 0x821F2728,268,5,0,todo,sub_821F2728
 0x821F2838,120,4,0,todo,sub_821F2838
@@ -2412,7 +2412,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821FAB68,180,3,0,todo,sub_821FAB68
 0x821FAE50,120,5,0,todo,sub_821FAE50
 0x821FAFE0,104,5,0,todo,sub_821FAFE0
-0x821FB0E8,96,4,0,todo,sub_821FB0E8
+0x821FB0E8,96,4,0,todo,cStaticInterestingObject::MakeNew
 0x821FB1A8,348,3,0,todo,sub_821FB1A8
 0x821FB308,424,3,0,todo,sub_821FB308
 0x821FB4B0,104,5,0,todo,sub_821FB4B0
@@ -2569,7 +2569,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82207908,148,3,0,todo,sub_82207908
 0x82207A68,472,5,0,todo,sub_82207A68
 0x82207CC0,76,4,0,todo,sub_82207CC0
-0x82207D10,164,3,0,todo,sub_82207D10
+0x82207D10,164,3,0,todo,cRooftopRaceProfile::MakeNew
 0x82207DC8,476,3,0,todo,sub_82207DC8
 0x82207FA8,168,3,0,matched,cRooftopRaceMission::RetClass
 0x82208050,84,3,0,todo,sub_82208050
@@ -2634,7 +2634,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8220D8F8,84,3,0,todo,sub_8220D8F8
 0x8220D950,220,3,0,todo,sub_8220D950
 0x8220DA30,244,3,0,todo,sub_8220DA30
-0x8220DB28,144,3,0,todo,sub_8220DB28
+0x8220DB28,144,3,0,todo,cCheckPointMissionProfile::MakeNew
 0x8220DBC8,168,3,0,matched,cCheckPointMission::RetClass
 0x8220DC70,352,3,0,todo,sub_8220DC70
 0x8220DDD0,228,3,0,todo,sub_8220DDD0
@@ -2721,8 +2721,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82213220,236,3,0,todo,sub_82213220
 0x82213360,168,3,0,matched,cAnimationParams::RetClass
 0x82213408,768,3,0,todo,sub_82213408
-0x82213958,104,4,0,todo,sub_82213958
-0x82213A50,104,4,0,todo,sub_82213A50
+0x82213958,104,4,0,todo,cCharacterAnimSetManager::MakeNew
+0x82213A50,104,4,0,todo,cAnimationProfile::MakeNew
 0x82213AC8,100,3,0,todo,sub_82213AC8
 0x82213B30,168,3,0,matched,cAnimationProfile::RetClass
 0x82213BD8,68,3,0,todo,sub_82213BD8
@@ -2823,7 +2823,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822238A0,1680,7,0,todo,sub_822238A0
 0x82223F30,1224,6,0,todo,sub_82223F30
 0x822243F8,364,2,0,todo,sub_822243F8
-0x822245E8,104,4,0,todo,sub_822245E8
+0x822245E8,104,4,0,todo,cCommonAnimProfile::MakeNew
 0x82224660,168,3,0,matched,cCommonAnimProfile::RetClass
 0x82224708,1656,3,0,todo,sub_82224708
 0x82224D80,104,5,0,todo,sub_82224D80
@@ -3024,7 +3024,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82248188,396,3,0,todo,sub_82248188
 0x82248318,112,4,0,todo,sub_82248318
 0x82248388,340,3,0,todo,sub_82248388
-0x82248560,104,4,0,todo,sub_82248560
+0x82248560,104,4,0,todo,cCWAnimationProfile::MakeNew
 0x822485D8,168,3,0,matched,cCWAnimationProfile::RetClass
 0x82248680,464,3,0,todo,sub_82248680
 0x82248850,104,5,0,todo,sub_82248850
@@ -3076,7 +3076,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8224DDC8,120,3,0,todo,sub_8224DDC8
 0x8224DE40,312,3,0,todo,sub_8224DE40
 0x8224E010,288,3,0,todo,sub_8224E010
-0x8224E1B0,164,4,0,todo,sub_8224E1B0
+0x8224E1B0,164,4,0,todo,cAudioSurfaceProfile::MakeNew
 0x8224E268,168,3,0,matched,cAudioSurfaceProfile::RetClass
 0x8224E310,156,5,0,todo,sub_8224E310
 0x8224E3C0,2940,3,0,todo,sub_8224E3C0
@@ -3189,21 +3189,21 @@ address,size,prolog_insns,has_eh,status,name
 0x82262F18,268,5,0,todo,sub_82262F18
 0x82263028,268,5,0,todo,sub_82263028
 0x82263148,104,5,0,todo,sub_82263148
-0x82263230,104,4,0,todo,sub_82263230
-0x82263328,104,4,0,todo,sub_82263328
-0x82263420,208,5,0,todo,sub_82263420
-0x82263580,104,4,0,todo,sub_82263580
-0x82263678,176,5,0,todo,sub_82263678
-0x822637B8,240,5,0,todo,sub_822637B8
-0x82263938,104,4,0,todo,sub_82263938
-0x82263A30,164,5,0,todo,sub_82263A30
-0x82263B80,196,5,0,todo,sub_82263B80
-0x82263CF8,152,5,0,todo,sub_82263CF8
-0x82263E20,104,4,0,todo,sub_82263E20
-0x82263F18,232,5,0,todo,sub_82263F18
-0x82264090,152,5,0,todo,sub_82264090
-0x82264138,116,3,0,todo,sub_82264138
-0x82264240,152,5,0,todo,sub_82264240
+0x82263230,104,4,0,todo,cAudioBaseProfile::MakeNew
+0x82263328,104,4,0,todo,cAudioEngineProfile::MakeNew
+0x82263420,208,5,0,todo,cAudioCueListProfile::MakeNew
+0x82263580,104,4,0,todo,cAudioWheelsProfile::MakeNew
+0x82263678,176,5,0,todo,cAudioLandVehicleExtrasProfile::MakeNew
+0x822637B8,240,5,0,todo,cAudioHornProfile::MakeNew
+0x82263938,104,4,0,todo,cAudioLandVehicleProfile::MakeNew
+0x82263A30,164,5,0,todo,cAudioControlValueProfile::MakeNew
+0x82263B80,196,5,0,todo,cAudioCharacterSurfaceProfile::MakeNew
+0x82263CF8,152,5,0,todo,cAudioVocalManager::MakeNew
+0x82263E20,104,4,0,todo,cAudioWeaponProfile::MakeNew
+0x82263F18,232,5,0,todo,cAudioPropProfile::MakeNew
+0x82264090,152,5,0,todo,cAudioMiscProfile::MakeNew
+0x82264138,116,3,0,todo,cAudioLogicRWSScriptObjectInterface::MakeNew
+0x82264240,152,5,0,todo,cAudioSystemProfile::MakeNew
 0x82264300,40,3,0,todo,sub_82264300
 0x82264340,112,3,0,todo,sub_82264340
 0x822643B0,196,5,0,todo,sub_822643B0
@@ -3237,7 +3237,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8226F888,168,3,0,matched,cAudioCharacterSurfaceProfile::RetClass
 0x8226F930,144,5,0,todo,sub_8226F930
 0x8226F9C0,1208,3,0,todo,sub_8226F9C0
-0x8226FEF8,160,5,0,todo,sub_8226FEF8
+0x8226FEF8,160,5,0,todo,cAudioControllerProfile::MakeNew
 0x8226FFA8,168,3,0,matched,cAudioControllerProfile::RetClass
 0x82270050,144,5,0,todo,sub_82270050
 0x822700E0,256,3,0,todo,sub_822700E0
@@ -3248,9 +3248,9 @@ address,size,prolog_insns,has_eh,status,name
 0x822704B0,168,3,0,matched,cAudioCueListProfile::RetClass
 0x82270558,144,5,0,todo,sub_82270558
 0x822705E8,1428,3,0,todo,sub_822705E8
-0x82270C28,104,4,0,todo,sub_82270C28
-0x82270D20,204,5,0,todo,sub_82270D20
-0x82270E80,192,5,0,todo,sub_82270E80
+0x82270C28,104,4,0,todo,cAudioEmitterProfile::MakeNew
+0x82270D20,204,5,0,todo,cAudioEmitterOffsetProfile::MakeNew
+0x82270E80,192,5,0,todo,cAudioEmitterGroupProfile::MakeNew
 0x82270F50,168,3,0,matched,cAudioEmitterOffsetProfile::RetClass
 0x82270FF8,144,5,0,todo,sub_82270FF8
 0x82271088,64,4,0,todo,sub_82271088
@@ -3280,7 +3280,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82274668,144,5,0,todo,sub_82274668
 0x822746F8,2220,3,0,todo,sub_822746F8
 0x82274FA8,984,3,0,todo,sub_82274FA8
-0x82275400,104,4,0,todo,sub_82275400
+0x82275400,104,4,0,todo,cAudioPointListProfile::MakeNew
 0x82275478,168,3,0,matched,cAudioPointListProfile::RetClass
 0x82275520,604,4,0,todo,sub_82275520
 0x82275780,168,5,0,todo,sub_82275780
@@ -3301,7 +3301,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822796E8,168,3,0,matched,cAudioHornProfile::RetClass
 0x82279790,144,5,0,todo,sub_82279790
 0x82279820,1084,3,0,todo,sub_82279820
-0x82279CE0,160,5,0,todo,sub_82279CE0
+0x82279CE0,160,5,0,todo,cAudioVolumeGroupProfile::MakeNew
 0x82279D90,168,3,0,matched,cAudioVolumeGroupProfile::RetClass
 0x82279E38,144,5,0,todo,sub_82279E38
 0x82279EC8,296,3,0,todo,sub_82279EC8
@@ -3315,18 +3315,18 @@ address,size,prolog_insns,has_eh,status,name
 0x8227C208,484,3,0,todo,sub_8227C208
 0x8227C3F0,1792,4,0,todo,sub_8227C3F0
 0x8227CAF0,364,3,0,todo,sub_8227CAF0
-0x8227CCE0,152,5,0,todo,sub_8227CCE0
+0x8227CCE0,152,5,0,todo,cAudioRWSToolsProfile::MakeNew
 0x8227CD88,168,3,0,matched,cAudioRWSToolsProfile::RetClass
 0x8227CE30,144,5,0,todo,sub_8227CE30
 0x8227CEC0,232,3,0,todo,sub_8227CEC0
 0x8227CFA8,168,3,0,matched,cAudioEmitterGroupProfile::RetClass
 0x8227D050,144,5,0,todo,sub_8227D050
 0x8227D0E0,248,5,0,todo,sub_8227D0E0
-0x8227D2E8,220,5,0,todo,sub_8227D2E8
+0x8227D2E8,220,5,0,todo,cAudioPositionProfile::MakeNew
 0x8227D3D8,168,3,0,matched,cAudioPositionProfile::RetClass
 0x8227D480,144,5,0,todo,sub_8227D480
 0x8227D510,244,3,0,todo,sub_8227D510
-0x8227D688,228,5,0,todo,sub_8227D688
+0x8227D688,228,5,0,todo,cAudioPortalsProfile::MakeNew
 0x8227D780,168,3,0,matched,cAudioPortalsProfile::RetClass
 0x8227D828,168,5,0,todo,sub_8227D828
 0x8227D8D0,152,4,0,todo,sub_8227D8D0
@@ -3392,9 +3392,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82283950,348,3,0,todo,sub_82283950
 0x82283AB0,936,5,0,todo,sub_82283AB0
 0x82283F68,256,5,0,todo,sub_82283F68
-0x822840E8,104,4,0,todo,sub_822840E8
+0x822840E8,104,4,0,todo,cVirtualCamera::MakeNew
 0x82284170,176,2,0,todo,sub_82284170
-0x822842A0,104,4,0,todo,sub_822842A0
+0x822842A0,104,4,0,todo,cCameraManager::MakeNew
 0x82284338,168,3,0,matched,cCameraManager::RetClass
 0x822843E0,240,3,0,todo,sub_822843E0
 0x822844D0,460,6,0,todo,sub_822844D0
@@ -3496,8 +3496,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82297E40,96,4,0,todo,sub_82297E40
 0x82297EA0,108,5,0,todo,sub_82297EA0
 0x82297F10,136,4,0,todo,sub_82297F10
-0x82298018,104,4,0,todo,sub_82298018
-0x82298090,104,4,0,todo,sub_82298090
+0x82298018,104,4,0,todo,cRagdollProfile::MakeNew
+0x82298090,104,4,0,todo,cCharacterProfile::MakeNew
 0x82298198,124,3,0,todo,sub_82298198
 0x82298218,172,4,0,todo,sub_82298218
 0x822982C8,184,4,0,todo,sub_822982C8
@@ -3507,15 +3507,15 @@ address,size,prolog_insns,has_eh,status,name
 0x822986A0,116,4,0,todo,sub_822986A0
 0x82298878,104,4,0,todo,sub_82298878
 0x82298958,92,5,0,todo,sub_82298958
-0x82298A78,136,5,0,todo,sub_82298A78
+0x82298A78,136,5,0,todo,cCharacterInterface::MakeNew
 0x82298C90,96,5,0,todo,sub_82298C90
 0x82298CF0,72,3,0,todo,sub_82298CF0
-0x82298D38,176,3,0,todo,sub_82298D38
+0x82298D38,176,3,0,todo,cGameDamageProfile::MakeNew
 0x82298DF8,136,5,0,todo,sub_82298DF8
-0x82298F08,104,4,0,todo,sub_82298F08
+0x82298F08,104,4,0,todo,cCwCharacter::MakeNew
 0x82298FA0,92,4,0,todo,sub_82298FA0
-0x82299088,128,5,0,todo,sub_82299088
-0x822991B8,104,4,0,todo,sub_822991B8
+0x82299088,128,5,0,todo,cCwCharacterWrapper::MakeNew
+0x822991B8,104,4,0,todo,cCwTransCharacter::MakeNew
 0x82299258,60,3,0,todo,sub_82299258
 0x82299298,60,3,0,todo,sub_82299298
 0x82299358,388,3,0,todo,sub_82299358
@@ -3537,8 +3537,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8229A738,752,5,0,todo,sub_8229A738
 0x8229AA28,300,3,0,todo,sub_8229AA28
 0x8229AB58,348,5,0,todo,sub_8229AB58
-0x8229ACB8,196,5,0,todo,sub_8229ACB8
-0x8229AE10,104,4,0,todo,sub_8229AE10
+0x8229ACB8,196,5,0,todo,cStrengthSkillProfile::MakeNew
+0x8229AE10,104,4,0,todo,cGenCharProfile::MakeNew
 0x8229AE88,236,2,0,todo,sub_8229AE88
 0x8229AF78,148,5,0,todo,sub_8229AF78
 0x8229B010,168,3,0,matched,cCwTransCharacter::RetClass
@@ -3746,7 +3746,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822B74A8,200,5,0,todo,sub_822B74A8
 0x822B76A8,332,7,0,todo,sub_822B76A8
 0x822B77F8,308,3,0,todo,sub_822B77F8
-0x822B7930,104,4,0,todo,sub_822B7930
+0x822B7930,104,4,0,todo,cGlobalControlsProfile::MakeNew
 0x822B79A8,168,3,0,matched,cCharacterMotion::RetClass
 0x822B7A50,804,5,0,todo,sub_822B7A50
 0x822B7D78,104,5,0,todo,sub_822B7D78
@@ -4488,7 +4488,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82317DB8,92,4,0,todo,sub_82317DB8
 0x82317E18,304,2,0,todo,sub_82317E18
 0x82317F80,292,2,0,todo,sub_82317F80
-0x82318158,128,5,0,todo,sub_82318158
+0x82318158,128,5,0,todo,cCwTransCharacterWrapper::MakeNew
 0x82318208,168,3,0,matched,cCwTransCharacterWrapper::RetClass
 0x823182B0,6792,4,0,todo,sub_823182B0
 0x82319D38,104,5,0,todo,sub_82319D38
@@ -5033,11 +5033,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82350290,612,4,0,todo,sub_82350290
 0x823504F8,760,6,0,todo,sub_823504F8
 0x82350810,92,4,0,todo,sub_82350810
-0x82350870,116,3,0,todo,sub_82350870
+0x82350870,116,3,0,todo,cDemoSettings::MakeNew
 0x823508F8,252,4,0,todo,sub_823508F8
 0x82350A10,92,3,0,todo,sub_82350A10
 0x82350B18,104,5,0,todo,sub_82350B18
-0x82350C00,104,4,0,todo,sub_82350C00
+0x82350C00,104,4,0,todo,cGlassWall::MakeNew
 0x82350C78,320,5,0,todo,sub_82350C78
 0x82350DB8,104,5,0,todo,sub_82350DB8
 0x82350E20,288,3,0,todo,sub_82350E20
@@ -5052,17 +5052,17 @@ address,size,prolog_insns,has_eh,status,name
 0x82352700,952,5,0,todo,sub_82352700
 0x82352AE8,104,4,0,todo,sub_82352AE8
 0x82352B60,100,3,0,todo,sub_82352B60
-0x82352C58,104,4,0,todo,sub_82352C58
+0x82352C58,104,4,0,todo,cEquipment::MakeNew
 0x82352D68,92,4,0,todo,sub_82352D68
-0x82352E48,104,4,0,todo,sub_82352E48
+0x82352E48,104,4,0,todo,cWeapon::MakeNew
 0x82352F18,124,4,0,todo,sub_82352F18
 0x82352FB8,108,4,0,todo,sub_82352FB8
 0x82353028,92,4,0,todo,sub_82353028
-0x82353108,128,5,0,todo,sub_82353108
+0x82353108,128,5,0,todo,cWeaponProjectile::MakeNew
 0x823531B8,144,4,0,todo,sub_823531B8
 0x823532B0,120,5,0,todo,sub_823532B0
 0x82353328,104,5,0,todo,sub_82353328
-0x82353410,104,4,0,todo,sub_82353410
+0x82353410,104,4,0,todo,cGrenade::MakeNew
 0x82353540,76,4,0,todo,sub_82353540
 0x82353590,168,3,0,matched,cEquipment::RetClass
 0x82353778,508,3,0,todo,sub_82353778
@@ -5094,7 +5094,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82355418,112,4,0,todo,sub_82355418
 0x82355488,968,4,0,todo,sub_82355488
 0x82355850,696,3,0,todo,sub_82355850
-0x82355B98,156,5,0,todo,sub_82355B98
+0x82355B98,156,5,0,todo,cAmmoBox::MakeNew
 0x82355C48,204,4,0,todo,sub_82355C48
 0x82355D18,168,3,0,matched,cAmmoBox::RetClass
 0x82355DC0,192,5,0,todo,sub_82355DC0
@@ -5120,10 +5120,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82357B10,548,3,0,todo,sub_82357B10
 0x82357D38,152,4,0,todo,sub_82357D38
 0x82357DD0,280,1,0,todo,sub_82357DD0
-0x82357F68,104,4,0,todo,sub_82357F68
-0x823580B8,104,4,0,todo,sub_823580B8
+0x82357F68,104,4,0,todo,cCWWeapon::MakeNew
+0x823580B8,104,4,0,todo,cCWFirearm::MakeNew
 0x823581C8,176,5,0,todo,sub_823581C8
-0x823582A0,104,4,0,todo,sub_823582A0
+0x823582A0,104,4,0,todo,cBulletData::MakeNew
 0x82358318,168,3,0,matched,cCWFirearm::RetClass
 0x823583C0,204,4,0,todo,sub_823583C0
 0x82358490,104,5,0,todo,sub_82358490
@@ -5139,11 +5139,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82359C90,2496,11,0,todo,sub_82359C90
 0x8235A8F8,256,4,0,todo,sub_8235A8F8
 0x8235A9F8,9120,3,0,todo,sub_8235A9F8
-0x8235CE18,192,5,0,todo,sub_8235CE18
+0x8235CE18,192,5,0,todo,cCWHeavyWeapon::MakeNew
 0x8235CEE8,208,4,0,todo,sub_8235CEE8
 0x8235D030,104,5,0,todo,sub_8235D030
 0x8235D098,120,5,0,todo,sub_8235D098
-0x8235D190,104,4,0,todo,sub_8235D190
+0x8235D190,104,4,0,todo,cHWProjectile::MakeNew
 0x8235D3D8,168,3,0,matched,cCWHeavyWeapon::RetClass
 0x8235D480,76,4,0,todo,sub_8235D480
 0x8235D4D0,160,5,0,todo,sub_8235D4D0
@@ -5155,9 +5155,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8235DFD8,104,5,0,todo,sub_8235DFD8
 0x8235E040,112,4,0,todo,sub_8235E040
 0x8235E0B0,436,3,0,todo,sub_8235E0B0
-0x8235E2E8,104,4,0,todo,sub_8235E2E8
+0x8235E2E8,104,4,0,todo,cExplosiveGrenade::MakeNew
 0x8235E390,52,4,0,todo,sub_8235E390
-0x8235E448,144,5,0,todo,sub_8235E448
+0x8235E448,144,5,0,todo,cCWSatchelCharge::MakeNew
 0x8235E538,168,3,0,matched,cCWSatchelCharge::RetClass
 0x8235E5E0,400,3,0,todo,sub_8235E5E0
 0x8235E770,104,5,0,todo,sub_8235E770
@@ -5242,14 +5242,14 @@ address,size,prolog_insns,has_eh,status,name
 0x82363D10,128,4,0,todo,sub_82363D10
 0x82363D90,100,4,0,todo,sub_82363D90
 0x82363DF8,280,5,0,todo,sub_82363DF8
-0x82363F90,140,5,0,todo,sub_82363F90
+0x82363F90,140,5,0,todo,cShrapnelGrenade::MakeNew
 0x82364030,192,4,0,todo,sub_82364030
 0x823640F0,168,3,0,matched,cShrapnelGrenade::RetClass
 0x82364198,104,5,0,todo,sub_82364198
 0x82364268,88,4,0,todo,sub_82364268
 0x823642C0,1804,4,0,todo,sub_823642C0
 0x823649D0,292,3,0,todo,sub_823649D0
-0x82364B78,144,5,0,todo,sub_82364B78
+0x82364B78,144,5,0,todo,cSmokeGrenade::MakeNew
 0x82364C18,200,4,0,todo,sub_82364C18
 0x82364CE0,168,3,0,matched,cSmokeGrenade::RetClass
 0x82364D88,104,5,0,todo,sub_82364D88
@@ -5260,7 +5260,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82365190,68,4,0,todo,sub_82365190
 0x823651D8,64,4,0,todo,sub_823651D8
 0x82365258,264,4,0,todo,sub_82365258
-0x823653E0,160,5,0,todo,sub_823653E0
+0x823653E0,160,5,0,todo,cHWGrenadeProjectile::MakeNew
 0x82365490,220,4,0,todo,sub_82365490
 0x82365580,168,3,0,matched,cHWGrenadeProjectile::RetClass
 0x82365628,160,5,0,todo,sub_82365628
@@ -5380,8 +5380,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82371430,1128,3,0,todo,sub_82371430
 0x82371898,152,3,0,todo,sub_82371898
 0x82371930,176,3,0,todo,sub_82371930
-0x82371A60,108,4,0,todo,sub_82371A60
-0x82371B08,232,3,0,todo,sub_82371B08
+0x82371A60,108,4,0,todo,cExplosionManager::MakeNew
+0x82371B08,232,3,0,todo,ExplosionManager::cExplosionLevelInfo::MakeNew
 0x82371C00,372,1,0,functional,ExplosionManager::cExplosionEffect::cExplosionEffect
 0x82371D78,104,5,0,matched,ExplosionManager::cExplosionEffect::`scalar deleting destructor'
 0x82371DE0,656,2,0,matched,ExplosionManager::cExplosionEffect::Initialise
@@ -5717,31 +5717,31 @@ address,size,prolog_insns,has_eh,status,name
 0x8238B5A8,104,5,0,matched,cGamePrototype::`scalar deleting destructor'
 0x8238B610,208,4,0,matched,cGamePrototype::~cGamePrototype
 0x8238B6E0,764,3,0,todo,sub_8238B6E0
-0x8238BC28,168,3,0,todo,sub_8238BC28
+0x8238BC28,168,3,0,matched,cDeathMatch::RetClass
 0x8238BCD0,168,5,0,todo,sub_8238BCD0
 0x8238BD80,308,5,0,todo,sub_8238BD80
 0x8238BEB8,100,3,0,todo,sub_8238BEB8
 0x8238BF20,100,3,0,todo,sub_8238BF20
 0x8238BF88,236,5,0,todo,sub_8238BF88
-0x8238C078,168,3,0,todo,sub_8238C078
+0x8238C078,168,3,0,matched,cDemoGame::RetClass
 0x8238C120,168,5,0,todo,sub_8238C120
 0x8238C1C8,264,5,0,todo,sub_8238C1C8
 0x8238C2E0,112,3,0,todo,sub_8238C2E0
 0x8238C350,128,3,0,todo,sub_8238C350
-0x8238C3F0,168,3,0,todo,sub_8238C3F0
+0x8238C3F0,168,3,0,matched,cPlayerStart::RetClass
 0x8238C498,256,4,0,todo,sub_8238C498
 0x8238C598,160,3,0,todo,sub_8238C598
 0x8238C638,236,5,0,todo,sub_8238C638
 0x8238C728,600,3,0,todo,sub_8238C728
-0x8238C980,168,3,0,todo,sub_8238C980
+0x8238C980,168,3,0,matched,cSpectatorGame::RetClass
 0x8238CA28,168,5,0,todo,sub_8238CA28
-0x8238CAD0,168,3,0,todo,sub_8238CAD0
+0x8238CAD0,168,3,0,matched,cStarGame::RetClass
 0x8238CB78,240,3,0,todo,sub_8238CB78
 0x8238CC68,200,3,0,todo,sub_8238CC68
 0x8238CD30,100,4,0,todo,sub_8238CD30
 0x8238CD98,180,4,0,todo,sub_8238CD98
 0x8238CE50,120,5,0,todo,sub_8238CE50
-0x8238CEC8,168,3,0,todo,sub_8238CEC8
+0x8238CEC8,168,3,0,matched,cSphereGame::RetClass
 0x8238CF70,396,3,0,todo,sub_8238CF70
 0x8238D100,200,3,0,todo,sub_8238D100
 0x8238D1C8,84,4,0,todo,sub_8238D1C8
@@ -5750,8 +5750,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8238D428,120,3,0,todo,sub_8238D428
 0x8238D4A0,716,3,0,todo,sub_8238D4A0
 0x8238D770,64,4,0,todo,sub_8238D770
-0x8238D7D0,104,4,0,todo,sub_8238D7D0
-0x8238D848,168,3,0,todo,sub_8238D848
+0x8238D7D0,104,4,0,todo,cJammerZone::MakeNew
+0x8238D848,168,3,0,matched,cJammerGame::RetClass
 0x8238D8F0,196,5,0,todo,sub_8238D8F0
 0x8238D9B8,212,3,0,todo,sub_8238D9B8
 0x8238DA90,280,5,0,todo,sub_8238DA90
@@ -5766,8 +5766,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8238E390,224,3,0,todo,sub_8238E390
 0x8238E4A8,676,4,0,todo,sub_8238E4A8
 0x8238E750,180,4,0,todo,sub_8238E750
-0x8238E808,104,4,0,todo,sub_8238E808
-0x8238E880,168,3,0,todo,sub_8238E880
+0x8238E808,104,4,0,todo,cRollItGoalZone::MakeNew
+0x8238E880,168,3,0,matched,cRollIt::RetClass
 0x8238E928,196,5,0,todo,sub_8238E928
 0x8238E9F0,280,5,0,todo,sub_8238E9F0
 0x8238EB08,280,3,0,todo,sub_8238EB08
@@ -5782,12 +5782,12 @@ address,size,prolog_insns,has_eh,status,name
 0x8238F510,96,3,0,todo,sub_8238F510
 0x8238F5F0,128,5,0,matched,cMainGame::MakePrototype
 0x8238F680,160,4,0,todo,sub_8238F680
-0x8238F720,168,3,0,todo,sub_8238F720
+0x8238F720,168,3,0,matched,cMainGame::RetClass
 0x8238F7C8,168,5,0,todo,sub_8238F7C8
 0x8238F870,392,4,0,todo,sub_8238F870
 0x8238FA80,128,5,0,matched,cTimeTrialGame::MakePrototype
 0x8238FB10,240,4,0,todo,sub_8238FB10
-0x8238FC20,168,3,0,todo,sub_8238FC20
+0x8238FC20,168,3,0,matched,cTimeTrialGame::RetClass
 0x8238FCC8,168,5,0,todo,sub_8238FCC8
 0x8238FD70,152,6,0,todo,sub_8238FD70
 0x8238FE08,80,5,0,todo,sub_8238FE08
@@ -5968,7 +5968,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8239DA28,104,4,0,todo,sub_8239DA28
 0x8239DA90,60,4,0,todo,sub_8239DA90
 0x8239DAF0,80,3,0,todo,sub_8239DAF0
-0x8239DB88,104,4,0,todo,sub_8239DB88
+0x8239DB88,104,4,0,todo,cNonGameBase::MakeNew
 0x8239DBF0,64,3,0,todo,sub_8239DBF0
 0x8239DC30,80,3,0,todo,sub_8239DC30
 0x8239DCA0,104,4,0,todo,sub_8239DCA0
@@ -6034,7 +6034,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823A3E60,212,3,0,todo,sub_823A3E60
 0x823A3F38,188,5,0,todo,sub_823A3F38
 0x823A3FF8,252,5,0,todo,sub_823A3FF8
-0x823A40F8,104,4,0,todo,sub_823A40F8
+0x823A40F8,104,4,0,todo,cMovableLight::MakeNew
 0x823A42C0,608,2,0,todo,sub_823A42C0
 0x823A4BD0,408,5,0,todo,sub_823A4BD0
 0x823A4D68,212,8,0,todo,sub_823A4D68
@@ -6088,7 +6088,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823B0048,628,3,0,todo,sub_823B0048
 0x823B02C0,544,5,0,todo,sub_823B02C0
 0x823B04E0,100,3,0,todo,sub_823B04E0
-0x823B0548,104,4,0,todo,sub_823B0548
+0x823B0548,104,4,0,todo,cScreenCapture::MakeNew
 0x823B0698,1220,3,0,todo,sub_823B0698
 0x823B0B60,904,3,0,todo,sub_823B0B60
 0x823B0EE8,840,3,0,todo,sub_823B0EE8
@@ -6217,8 +6217,8 @@ address,size,prolog_insns,has_eh,status,name
 0x823C13D8,140,3,0,todo,sub_823C13D8
 0x823C1468,96,5,0,todo,sub_823C1468
 0x823C14C8,7640,3,0,todo,sub_823C14C8
-0x823C3380,248,5,0,todo,sub_823C3380
-0x823C3508,248,3,0,todo,sub_823C3508
+0x823C3380,248,5,0,todo,cPlayerSession::MakeNew
+0x823C3508,248,3,0,todo,cGameSessionManager::MakeNew
 0x823C3620,188,5,0,todo,sub_823C3620
 0x823C36E0,204,3,0,todo,sub_823C36E0
 0x823C37B0,168,3,0,matched,cGameSessionManager::RetClass
@@ -6581,7 +6581,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823E1AA0,1320,3,0,todo,sub_823E1AA0
 0x823E1FC8,224,5,0,todo,sub_823E1FC8
 0x823E2170,184,3,0,todo,sub_823E2170
-0x823E2228,148,3,0,todo,sub_823E2228
+0x823E2228,148,3,0,todo,cHUDSettings::MakeNew
 0x823E22D0,1352,5,0,todo,sub_823E22D0
 0x823E2818,104,5,0,todo,sub_823E2818
 0x823E2880,188,3,0,todo,sub_823E2880
@@ -6848,7 +6848,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823FF690,300,4,0,todo,sub_823FF690
 0x823FF7C0,136,5,0,todo,sub_823FF7C0
 0x823FF848,568,3,0,todo,sub_823FF848
-0x823FFB00,104,4,0,todo,sub_823FFB00
+0x823FFB00,104,4,0,todo,cHUDDebugMessage::MakeNew
 0x823FFB78,204,3,0,todo,sub_823FFB78
 0x823FFC48,104,5,0,todo,sub_823FFC48
 0x823FFCB0,120,3,0,todo,sub_823FFCB0
@@ -7508,7 +7508,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82442428,104,3,0,todo,sub_82442428
 0x82442490,452,3,0,todo,sub_82442490
 0x82442658,164,5,0,todo,sub_82442658
-0x82442800,140,4,0,todo,sub_82442800
+0x82442800,140,4,0,todo,cAchievementAndLeaderBoardInfoHandler::MakeNew
 0x824428A0,10088,3,0,todo,sub_824428A0
 0x82445088,104,5,0,todo,sub_82445088
 0x824450F0,152,4,0,todo,sub_824450F0
@@ -8218,15 +8218,15 @@ address,size,prolog_insns,has_eh,status,name
 0x8247C3A8,288,5,0,todo,sub_8247C3A8
 0x8247C4C8,468,3,0,todo,sub_8247C4C8
 0x8247C6A0,412,3,0,todo,sub_8247C6A0
-0x8247C8C0,136,5,0,todo,sub_8247C8C0
-0x8247C9F8,136,5,0,todo,sub_8247C9F8
+0x8247C8C0,136,5,0,todo,cPhantomBody::MakeNew
+0x8247C9F8,136,5,0,todo,cAITrigger::MakeNew
 0x8247CA90,172,4,0,todo,sub_8247CA90
 0x8247CB50,168,3,0,matched,cAITrigger::RetClass
 0x8247CBF8,156,5,0,todo,sub_8247CBF8
 0x8247CC98,104,5,0,todo,sub_8247CC98
 0x8247CD80,64,4,0,todo,sub_8247CD80
 0x8247CDC0,148,6,0,todo,sub_8247CDC0
-0x8247CED8,148,5,0,todo,sub_8247CED8
+0x8247CED8,148,5,0,todo,cCharacterPickup::MakeNew
 0x8247CFA0,168,3,0,matched,cCharacterPickup::RetClass
 0x8247D048,128,4,0,todo,sub_8247D048
 0x8247D0C8,388,3,0,todo,sub_8247D0C8
@@ -8244,7 +8244,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8247DD38,120,4,0,todo,sub_8247DD38
 0x8247DDB0,120,4,0,todo,sub_8247DDB0
 0x8247DE28,76,5,0,todo,sub_8247DE28
-0x8247DF08,212,5,0,todo,sub_8247DF08
+0x8247DF08,212,5,0,todo,cStarPickup::MakeNew
 0x8247E010,168,3,0,matched,cStarPickup::RetClass
 0x8247E0B8,220,4,0,todo,sub_8247E0B8
 0x8247E198,156,5,0,todo,sub_8247E198
@@ -8277,37 +8277,37 @@ address,size,prolog_insns,has_eh,status,name
 0x8247F710,104,4,0,todo,sub_8247F710
 0x8247F7A8,476,4,0,todo,sub_8247F7A8
 0x8247F988,224,5,0,todo,sub_8247F988
-0x8247FC30,200,5,0,todo,sub_8247FC30
+0x8247FC30,200,5,0,todo,cWaterProfile::MakeNew
 0x8247FD88,104,4,0,todo,sub_8247FD88
-0x8247FE80,104,4,0,todo,sub_8247FE80
-0x8247FFB0,104,4,0,todo,sub_8247FFB0
+0x8247FE80,104,4,0,todo,cDynamicBody::MakeNew
+0x8247FFB0,104,4,0,todo,cVehicle::MakeNew
 0x824800A8,76,3,0,todo,sub_824800A8
 0x82480128,92,4,0,todo,sub_82480128
-0x82480190,104,4,0,todo,sub_82480190
+0x82480190,104,4,0,todo,cRigidBodyProfile::MakeNew
 0x82480208,96,4,0,todo,sub_82480208
 0x82480268,140,4,0,todo,sub_82480268
 0x824802F8,108,5,0,todo,sub_824802F8
 0x82480368,104,4,0,todo,sub_82480368
 0x824803D0,108,4,0,todo,sub_824803D0
-0x82480440,104,4,0,todo,sub_82480440
+0x82480440,104,4,0,todo,cLandVehicleProfile::MakeNew
 0x824804C0,108,5,0,todo,sub_824804C0
-0x824805B0,104,4,0,todo,sub_824805B0
+0x824805B0,104,4,0,todo,cLandVehicle::MakeNew
 0x82480750,92,4,0,todo,sub_82480750
-0x824808C8,128,5,0,todo,sub_824808C8
+0x824808C8,128,5,0,todo,cCar::MakeNew
 0x82480A18,112,4,0,todo,sub_82480A18
 0x82480A88,144,4,0,todo,sub_82480A88
-0x82480BB0,104,4,0,todo,sub_82480BB0
+0x82480BB0,104,4,0,todo,cTransformingCar::MakeNew
 0x82480C28,68,3,0,todo,sub_82480C28
 0x82480CA0,88,4,0,todo,sub_82480CA0
 0x82480CF8,88,4,0,todo,sub_82480CF8
-0x82480DF8,128,5,0,todo,sub_82480DF8
-0x82480F28,164,3,0,todo,sub_82480F28
+0x82480DF8,128,5,0,todo,cTruck::MakeNew
+0x82480F28,164,3,0,todo,cTransformingTruck::MakeNew
 0x82480FE0,68,3,0,todo,sub_82480FE0
 0x82481028,120,5,0,todo,sub_82481028
 0x824810A0,88,4,0,todo,sub_824810A0
 0x82481100,248,5,0,todo,sub_82481100
 0x824811F8,256,5,0,todo,sub_824811F8
-0x824812F8,104,4,0,todo,sub_824812F8
+0x824812F8,104,4,0,todo,cStaticBody::MakeNew
 0x82481360,168,3,0,matched,cBody::RetClass
 0x82481408,424,5,0,todo,sub_82481408
 0x824815B0,104,5,0,todo,sub_824815B0
@@ -8513,7 +8513,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82497620,712,3,0,todo,sub_82497620
 0x824978E8,464,4,0,todo,sub_824978E8
 0x82497AB8,428,3,0,todo,sub_82497AB8
-0x82497CE8,164,4,0,todo,sub_82497CE8
+0x82497CE8,164,4,0,todo,cSurfaceProfile::MakeNew
 0x82497DA0,168,3,0,matched,cSurfaceProfile::RetClass
 0x82497E48,156,5,0,todo,sub_82497E48
 0x82497EE8,648,3,0,todo,sub_82497EE8
@@ -8583,7 +8583,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8249CFE8,2636,3,0,todo,sub_8249CFE8
 0x8249DA38,104,4,0,todo,sub_8249DA38
 0x8249DAF8,768,9,0,todo,sub_8249DAF8
-0x8249DE78,104,4,0,todo,sub_8249DE78
+0x8249DE78,104,4,0,todo,cGenVehicleProfile::MakeNew
 0x8249DEF0,156,5,0,todo,sub_8249DEF0
 0x8249E158,108,5,0,todo,sub_8249E158
 0x8249E1C8,104,5,0,todo,sub_8249E1C8
@@ -8651,11 +8651,11 @@ address,size,prolog_insns,has_eh,status,name
 0x824A8E58,132,3,0,todo,sub_824A8E58
 0x824A8EE0,204,4,0,todo,sub_824A8EE0
 0x824A8FB8,300,3,0,todo,sub_824A8FB8
-0x824A90E8,180,5,0,todo,sub_824A90E8
+0x824A90E8,180,5,0,todo,cCarProfile::MakeNew
 0x824A91B0,168,5,0,todo,sub_824A91B0
 0x824A9258,104,5,0,todo,sub_824A9258
 0x824A92C0,144,4,0,todo,sub_824A92C0
-0x824A9370,192,5,0,todo,sub_824A9370
+0x824A9370,192,5,0,todo,cEightWheelerProfile::MakeNew
 0x824A9440,168,5,0,todo,sub_824A9440
 0x824A94E8,104,5,0,todo,sub_824A94E8
 0x824A9550,64,4,0,todo,sub_824A9550
@@ -8687,15 +8687,15 @@ address,size,prolog_insns,has_eh,status,name
 0x824B0958,104,5,0,todo,sub_824B0958
 0x824B09C0,144,4,0,todo,sub_824B09C0
 0x824B0A50,2128,5,0,todo,sub_824B0A50
-0x824B12A0,192,5,0,todo,sub_824B12A0
+0x824B12A0,192,5,0,todo,cSixWheelerProfile::MakeNew
 0x824B1370,168,5,0,todo,sub_824B1370
 0x824B1418,104,5,0,todo,sub_824B1418
 0x824B1480,64,4,0,todo,sub_824B1480
 0x824B14C0,696,3,0,todo,sub_824B14C0
-0x824B17A8,104,4,0,todo,sub_824B17A8
+0x824B17A8,104,4,0,todo,cCarDamageProfile::MakeNew
 0x824B1A38,148,3,0,todo,sub_824B1A38
 0x824B1AD0,2416,4,0,todo,sub_824B1AD0
-0x824B2460,196,4,0,todo,sub_824B2460
+0x824B2460,196,4,0,todo,cGenericCarDamageProfile::MakeNew
 0x824B2538,156,5,0,todo,sub_824B2538
 0x824B25D8,400,4,0,todo,sub_824B25D8
 0x824B2768,172,3,0,matched,cTransforming::RetClass
@@ -8907,7 +8907,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824CF048,1384,8,0,todo,sub_824CF048
 0x824CF5B0,84,4,0,todo,sub_824CF5B0
 0x824CF608,120,5,0,todo,sub_824CF608
-0x824CF708,104,4,0,todo,sub_824CF708
+0x824CF708,104,4,0,todo,cStuntZone::MakeNew
 0x824CF798,168,3,0,matched,cVehicle::RetClass
 0x824CF840,1340,3,0,todo,sub_824CF840
 0x824CFD80,976,3,0,todo,sub_824CFD80
@@ -9109,7 +9109,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824EB3F0,80,4,0,todo,sub_824EB3F0
 0x824EB440,224,4,0,todo,sub_824EB440
 0x824EB550,172,5,0,todo,sub_824EB550
-0x824EB680,104,4,0,todo,sub_824EB680
+0x824EB680,104,4,0,todo,cWaterZone::MakeNew
 0x824EB700,168,3,0,matched,cWaterZone::RetClass
 0x824EB7A8,280,4,0,todo,sub_824EB7A8
 0x824EB8C0,164,5,0,todo,sub_824EB8C0
@@ -9151,7 +9151,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824EEA88,168,4,0,todo,sub_824EEA88
 0x824EEB30,340,4,0,todo,sub_824EEB30
 0x824EEC88,252,4,0,todo,sub_824EEC88
-0x824EEE08,104,4,0,todo,sub_824EEE08
+0x824EEE08,104,4,0,todo,cPickup::MakeNew
 0x824EEE80,100,3,0,todo,sub_824EEE80
 0x824EEEE8,280,3,0,todo,sub_824EEEE8
 0x824EF000,104,5,0,todo,sub_824EF000
@@ -9164,7 +9164,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824EF588,364,4,0,todo,sub_824EF588
 0x824EF6F8,496,3,0,todo,sub_824EF6F8
 0x824EF8E8,284,3,0,todo,sub_824EF8E8
-0x824EFAE8,148,3,0,todo,sub_824EFAE8
+0x824EFAE8,148,3,0,todo,cPickupProfile::MakeNew
 0x824EFB90,348,3,0,todo,sub_824EFB90
 0x824EFCF0,168,3,0,matched,cPickup::RetClass
 0x824EFD98,204,4,0,todo,sub_824EFD98
@@ -9208,7 +9208,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824F2688,384,3,0,todo,sub_824F2688
 0x824F2808,568,6,0,todo,sub_824F2808
 0x824F2BD0,200,5,0,todo,sub_824F2BD0
-0x824F2D18,128,5,0,todo,sub_824F2D18
+0x824F2D18,128,5,0,todo,cPlayer::MakeNew
 0x824F2DF0,68,3,0,todo,sub_824F2DF0
 0x824F2EB8,168,3,0,matched,cPlayer::RetClass
 0x824F2F60,1500,3,0,todo,sub_824F2F60
@@ -9299,7 +9299,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825044F8,960,5,0,todo,sub_825044F8
 0x82504940,216,4,0,todo,sub_82504940
 0x82504A18,136,5,0,todo,sub_82504A18
-0x82504BA0,104,4,0,todo,sub_82504BA0
+0x82504BA0,104,4,0,todo,cDebugPlayer::MakeNew
 0x82504C18,172,5,0,todo,sub_82504C18
 0x82504CC8,168,3,0,matched,cDebugPlayer::RetClass
 0x82504D70,140,4,0,todo,sub_82504D70
@@ -9414,7 +9414,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8250ED00,336,3,0,todo,sub_8250ED00
 0x8250EE50,176,3,0,todo,sub_8250EE50
 0x8250EF00,416,3,0,todo,sub_8250EF00
-0x8250F2E8,104,4,0,todo,sub_8250F2E8
+0x8250F2E8,104,4,0,todo,cPopulationManager::MakeNew
 0x8250F3D8,100,4,0,todo,sub_8250F3D8
 0x8250F440,144,3,0,todo,sub_8250F440
 0x8250F4D0,164,4,0,todo,sub_8250F4D0
@@ -9471,7 +9471,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82513EB8,484,4,0,todo,sub_82513EB8
 0x825140A0,1352,5,0,todo,sub_825140A0
 0x82514668,172,3,0,matched,cParkedSpawnPoint::RetClass
-0x82514718,204,4,0,todo,sub_82514718
+0x82514718,204,4,0,todo,cParkedSpawnPoint::MakeNew
 0x825147E8,280,5,0,todo,sub_825147E8
 0x82514900,248,3,0,todo,sub_82514900
 0x82514A78,164,3,0,todo,sub_82514A78
@@ -9489,7 +9489,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825165A8,228,3,0,todo,sub_825165A8
 0x82516690,256,3,0,todo,sub_82516690
 0x82516970,236,1,0,todo,sub_82516970
-0x82516B08,104,4,0,todo,sub_82516B08
+0x82516B08,104,4,0,todo,cProp::MakeNew
 0x82516C80,104,5,0,todo,sub_82516C80
 0x82516D10,168,3,0,matched,cProp::RetClass
 0x82516DB8,248,3,0,todo,sub_82516DB8
@@ -9556,8 +9556,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8251C4A0,72,4,0,todo,sub_8251C4A0
 0x8251C4E8,232,5,0,todo,sub_8251C4E8
 0x8251C5D0,1260,3,0,todo,sub_8251C5D0
-0x8251CB40,128,5,0,todo,sub_8251CB40
-0x8251CC80,128,5,0,todo,sub_8251CC80
+0x8251CB40,128,5,0,todo,cVehicleDamageProp::MakeNew
+0x8251CC80,128,5,0,todo,cTransVehicleDamageProp::MakeNew
 0x8251CD10,212,3,0,todo,sub_8251CD10
 0x8251CDE8,172,3,0,matched,cTransVehicleDamageProp::RetClass
 0x8251CE98,104,5,0,todo,sub_8251CE98
@@ -9583,7 +9583,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8251ED68,204,5,0,todo,sub_8251ED68
 0x8251EE48,152,3,0,todo,sub_8251EE48
 0x8251EEE0,116,5,0,todo,sub_8251EEE0
-0x8251EFD8,228,3,0,todo,sub_8251EFD8
+0x8251EFD8,228,3,0,todo,cBillboard::MakeNew
 0x8251F0F0,168,3,0,matched,cBillboard::RetClass
 0x8251F198,444,3,0,todo,sub_8251F198
 0x8251F358,244,3,0,todo,sub_8251F358
@@ -9598,8 +9598,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8251FBD8,280,5,0,todo,sub_8251FBD8
 0x8251FCF0,436,3,0,todo,sub_8251FCF0
 0x8251FEA8,436,4,0,todo,sub_8251FEA8
-0x825200E0,128,5,0,todo,sub_825200E0
-0x82520210,104,4,0,todo,sub_82520210
+0x825200E0,128,5,0,todo,cPivotBasedProp::MakeNew
+0x82520210,104,4,0,todo,cHingedProp::MakeNew
 0x825202B8,68,4,0,todo,sub_825202B8
 0x82520300,68,4,0,todo,sub_82520300
 0x82520348,68,4,0,todo,sub_82520348
@@ -9633,7 +9633,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82522110,140,3,0,todo,sub_82522110
 0x825221F0,228,3,0,todo,sub_825221F0
 0x82522308,228,3,0,todo,sub_82522308
-0x825224A0,220,5,0,todo,sub_825224A0
+0x825224A0,220,5,0,todo,cMovingPlatform::MakeNew
 0x82522590,224,3,0,todo,sub_82522590
 0x82522670,168,3,0,matched,cMovingPlatform::RetClass
 0x82522718,104,5,0,todo,sub_82522718
@@ -9650,7 +9650,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825230B8,100,5,0,todo,sub_825230B8
 0x82523120,144,5,0,todo,sub_82523120
 0x825231B0,100,4,0,todo,sub_825231B0
-0x82523310,104,4,0,todo,sub_82523310
+0x82523310,104,4,0,todo,cPrismaticProp::MakeNew
 0x825233B8,68,4,0,todo,sub_825233B8
 0x82523400,68,4,0,todo,sub_82523400
 0x82523448,68,4,0,todo,sub_82523448
@@ -9695,7 +9695,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825256D8,92,4,0,todo,sub_825256D8
 0x82525738,256,3,0,todo,sub_82525738
 0x82525878,208,3,0,todo,sub_82525878
-0x825259C8,136,5,0,todo,sub_825259C8
+0x825259C8,136,5,0,todo,cPrismaticTrigger::MakeNew
 0x82525A80,172,3,0,matched,cPrismaticTrigger::RetClass
 0x82525B30,208,3,0,todo,sub_82525B30
 0x82525C00,104,5,0,todo,sub_82525C00
@@ -9706,7 +9706,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82525FD0,168,5,0,todo,sub_82525FD0
 0x82526078,568,3,0,todo,sub_82526078
 0x825262B0,496,3,0,todo,sub_825262B0
-0x82526520,156,5,0,todo,sub_82526520
+0x82526520,156,5,0,todo,cSpinningProp::MakeNew
 0x825265D0,208,3,0,todo,sub_825265D0
 0x825266B0,68,4,0,todo,sub_825266B0
 0x825266F8,76,4,0,todo,sub_825266F8
@@ -9749,7 +9749,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825286F0,276,3,0,todo,sub_825286F0
 0x82528820,412,3,0,todo,sub_82528820
 0x825289C0,1104,5,0,todo,sub_825289C0
-0x82528E90,128,5,0,todo,sub_82528E90
+0x82528E90,128,5,0,todo,cHingedDoor::MakeNew
 0x82528F50,76,4,0,todo,sub_82528F50
 0x82528FA0,172,3,0,matched,cHingedDoor::RetClass
 0x825290F0,232,3,0,todo,sub_825290F0
@@ -9757,7 +9757,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82529240,184,3,0,todo,sub_82529240
 0x82529320,96,4,0,todo,sub_82529320
 0x825293A8,96,4,0,todo,sub_825293A8
-0x82529488,156,5,0,todo,sub_82529488
+0x82529488,156,5,0,todo,cHingedSpawnDoor::MakeNew
 0x82529568,60,3,0,todo,sub_82529568
 0x825295A8,68,4,0,todo,sub_825295A8
 0x825295F0,76,4,0,todo,sub_825295F0
@@ -9775,7 +9775,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252A070,132,4,0,todo,sub_8252A070
 0x8252A0F8,92,4,0,todo,sub_8252A0F8
 0x8252A158,652,6,0,todo,sub_8252A158
-0x8252A468,128,5,0,todo,sub_8252A468
+0x8252A468,128,5,0,todo,cSlidingDoor::MakeNew
 0x8252A528,76,4,0,todo,sub_8252A528
 0x8252A578,172,3,0,matched,cSlidingDoor::RetClass
 0x8252A6C8,232,3,0,todo,sub_8252A6C8
@@ -9786,7 +9786,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252A9A0,76,4,0,todo,sub_8252A9A0
 0x8252AA20,96,4,0,todo,sub_8252AA20
 0x8252AAA8,96,4,0,todo,sub_8252AAA8
-0x8252AB88,144,5,0,todo,sub_8252AB88
+0x8252AB88,144,5,0,todo,cTrafficLight::MakeNew
 0x8252AC48,172,3,0,matched,cTrafficLight::RetClass
 0x8252ACF8,240,3,0,todo,sub_8252ACF8
 0x8252ADE8,104,5,0,todo,sub_8252ADE8
@@ -9802,7 +9802,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252B450,128,3,0,todo,sub_8252B450
 0x8252B500,72,4,0,todo,sub_8252B500
 0x8252B548,540,4,0,todo,sub_8252B548
-0x8252B7E8,152,5,0,todo,sub_8252B7E8
+0x8252B7E8,152,5,0,todo,cSearchLight::MakeNew
 0x8252B8B0,168,3,0,matched,cSearchLight::RetClass
 0x8252B958,288,3,0,todo,sub_8252B958
 0x8252BA78,104,5,0,todo,sub_8252BA78
@@ -9828,7 +9828,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252D8F8,228,3,0,todo,sub_8252D8F8
 0x8252D9E0,232,5,0,todo,sub_8252D9E0
 0x8252DB38,148,3,0,todo,sub_8252DB38
-0x8252E0D0,136,5,0,todo,sub_8252E0D0
+0x8252E0D0,136,5,0,todo,cAgencyGarageDoor::MakeNew
 0x8252E188,168,3,0,matched,cAgencyGarageDoor::RetClass
 0x8252E230,224,3,0,todo,sub_8252E230
 0x8252E310,104,5,0,todo,sub_8252E310
@@ -9849,7 +9849,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252FB10,288,4,0,todo,sub_8252FB10
 0x8252FC30,64,4,0,todo,sub_8252FC30
 0x8252FC70,176,3,0,todo,sub_8252FC70
-0x8252FDF0,128,5,0,todo,sub_8252FDF0
+0x8252FDF0,128,5,0,todo,cAgencyGaragePlatform::MakeNew
 0x8252FE80,200,3,0,todo,sub_8252FE80
 0x8252FF48,168,3,0,matched,cAgencyGaragePlatform::RetClass
 0x82530090,104,5,0,todo,sub_82530090
@@ -9863,7 +9863,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825303E8,356,6,0,todo,sub_825303E8
 0x82530550,316,3,0,todo,sub_82530550
 0x82530690,992,5,0,todo,sub_82530690
-0x82530B30,144,5,0,todo,sub_82530B30
+0x82530B30,144,5,0,todo,cLift::MakeNew
 0x82530C30,168,3,0,matched,cLift::RetClass
 0x82530CD8,236,3,0,todo,sub_82530CD8
 0x82530DC8,104,5,0,todo,sub_82530DC8
@@ -9881,7 +9881,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82531F50,440,5,0,todo,sub_82531F50
 0x82532108,80,5,0,todo,sub_82532108
 0x82532158,304,3,0,todo,sub_82532158
-0x82532358,128,5,0,todo,sub_82532358
+0x82532358,128,5,0,todo,cSpawnPortal::MakeNew
 0x82532408,168,3,0,matched,cSpawnPortal::RetClass
 0x825324B0,212,3,0,todo,sub_825324B0
 0x82532588,104,5,0,todo,sub_82532588
@@ -9889,7 +9889,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825326B8,204,4,0,todo,sub_825326B8
 0x82532788,88,4,0,todo,sub_82532788
 0x825327E0,288,7,0,todo,sub_825327E0
-0x825329E0,156,5,0,todo,sub_825329E0
+0x825329E0,156,5,0,todo,cSupplyEntryPoint::MakeNew
 0x82532A90,220,5,0,todo,sub_82532A90
 0x82532B80,168,3,0,matched,cSupplyEntryPoint::RetClass
 0x82532C28,104,5,0,todo,sub_82532C28
@@ -9900,7 +9900,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82533430,220,3,0,todo,sub_82533430
 0x82533510,48,3,0,todo,sub_82533510
 0x82533540,332,3,0,todo,sub_82533540
-0x82533738,128,5,0,todo,sub_82533738
+0x82533738,128,5,0,todo,cTeleporterDoor::MakeNew
 0x825337C8,204,3,0,todo,sub_825337C8
 0x82533898,168,3,0,matched,cTeleporterDoor::RetClass
 0x82533940,104,5,0,todo,sub_82533940
@@ -9908,7 +9908,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82533A48,452,4,0,todo,sub_82533A48
 0x82533C10,316,6,0,todo,sub_82533C10
 0x82533D60,56,4,0,todo,sub_82533D60
-0x82533E68,128,5,0,todo,sub_82533E68
+0x82533E68,128,5,0,todo,cWeaponCabinetDoor::MakeNew
 0x82533EF8,192,3,0,todo,sub_82533EF8
 0x82533FB8,168,3,0,matched,cWeaponCabinetDoor::RetClass
 0x82534060,104,5,0,todo,sub_82534060
@@ -10082,17 +10082,17 @@ address,size,prolog_insns,has_eh,status,name
 0x82540DE8,100,3,0,todo,sub_82540DE8
 0x82540E58,844,3,0,todo,sub_82540E58
 0x825411A8,484,3,0,todo,sub_825411A8
-0x82541410,208,5,0,todo,sub_82541410
+0x82541410,208,5,0,todo,cExplosivesSkillProfile::MakeNew
 0x825414F0,168,3,0,matched,cExplosivesSkillProfile::RetClass
 0x82541598,196,5,0,todo,sub_82541598
 0x82541670,420,4,0,todo,sub_82541670
-0x82541898,104,4,0,todo,sub_82541898
+0x82541898,104,4,0,todo,cSkillProfile::MakeNew
 0x82541910,168,3,0,matched,cSkillProfile::RetClass
 0x825419B8,568,3,0,todo,sub_825419B8
 0x82541BF0,156,5,0,todo,sub_82541BF0
 0x82541C90,4516,5,0,todo,sub_82541C90
 0x82542E38,168,3,0,todo,sub_82542E38
-0x82542F60,116,3,0,todo,sub_82542F60
+0x82542F60,116,3,0,todo,cRPGGlobalsInterface::MakeNew
 0x82542FE8,100,4,0,todo,sub_82542FE8
 0x825430D0,168,3,0,matched,cSkillSet::RetClass
 0x82543178,96,4,0,todo,sub_82543178
@@ -10124,7 +10124,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825462E8,112,3,0,todo,sub_825462E8
 0x82546358,1516,3,0,todo,sub_82546358
 0x82546948,2760,3,0,todo,sub_82546948
-0x82547410,104,4,0,todo,sub_82547410
+0x82547410,104,4,0,todo,cSkillPickupProfile::MakeNew
 0x825474A0,368,3,0,todo,sub_825474A0
 0x82547610,240,3,0,todo,sub_82547610
 0x82547700,104,5,0,todo,sub_82547700
@@ -10385,7 +10385,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8255BF28,68,4,0,todo,sub_8255BF28
 0x8255BF70,1196,3,0,todo,sub_8255BF70
 0x8255C498,1520,3,0,todo,sub_8255C498
-0x8255CB18,104,4,0,todo,sub_8255CB18
+0x8255CB18,104,4,0,todo,cScriptManager::MakeNew
 0x8255CBA0,168,3,0,matched,cScriptHost::RetClass
 0x8255CC48,716,3,0,todo,sub_8255CC48
 0x8255CF18,104,5,0,todo,sub_8255CF18
@@ -10491,7 +10491,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82564DB0,92,4,0,todo,sub_82564DB0
 0x82564E10,388,3,0,todo,sub_82564E10
 0x82564F98,128,5,0,todo,sub_82564F98
-0x82565148,104,4,0,todo,sub_82565148
+0x82565148,104,4,0,todo,cTimeOfDay::MakeNew
 0x825651D0,60,3,0,todo,sub_825651D0
 0x825652B8,248,3,0,todo,sub_825652B8
 0x825653B0,168,3,0,matched,cTODNotification::RetClass
@@ -10528,7 +10528,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82567DA0,112,5,0,todo,sub_82567DA0
 0x82567E10,228,3,0,todo,sub_82567E10
 0x82567EF8,212,5,0,todo,sub_82567EF8
-0x82567FF8,216,4,0,todo,sub_82567FF8
+0x82567FF8,216,4,0,todo,cSpeedTreeForest::MakeNew
 0x825680E0,700,4,0,todo,sub_825680E0
 0x825683A0,124,3,0,todo,sub_825683A0
 0x82568420,168,5,0,todo,sub_82568420
@@ -10744,7 +10744,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82581FF8,268,5,0,todo,sub_82581FF8
 0x82582108,224,3,0,todo,sub_82582108
 0x825821E8,268,4,0,todo,sub_825821E8
-0x82582378,144,3,0,todo,sub_82582378
+0x82582378,144,3,0,todo,cVoAProfile::MakeNew
 0x82582518,124,5,0,todo,sub_82582518
 0x82582598,156,3,0,todo,sub_82582598
 0x82582638,232,3,0,todo,sub_82582638
@@ -10787,7 +10787,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82585E90,364,3,0,todo,sub_82585E90
 0x82586000,364,3,0,todo,sub_82586000
 0x82586170,692,3,0,todo,sub_82586170
-0x82586428,116,3,0,todo,sub_82586428
+0x82586428,116,3,0,todo,cPoSProfile::MakeNew
 0x825864B0,132,5,0,todo,sub_825864B0
 0x825866D8,528,5,0,todo,sub_825866D8
 0x82586D28,516,4,0,todo,sub_82586D28
@@ -10798,7 +10798,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825876F0,236,4,0,todo,sub_825876F0
 0x825877E0,232,6,0,todo,sub_825877E0
 0x825878C8,248,3,0,todo,sub_825878C8
-0x82587A40,116,3,0,todo,sub_82587A40
+0x82587A40,116,3,0,todo,cHUDPromptProfile::MakeNew
 0x82587AC8,420,3,0,todo,sub_82587AC8
 0x82587C70,104,5,0,todo,sub_82587C70
 0x82587CD8,88,4,0,todo,sub_82587CD8
@@ -10920,11 +10920,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82592EF0,132,4,0,todo,sub_82592EF0
 0x825930A0,132,4,0,todo,sub_825930A0
 0x82593128,92,4,0,todo,sub_82593128
-0x825932E8,104,4,0,todo,sub_825932E8
+0x825932E8,104,4,0,todo,cVehicleTrainer::MakeNew
 0x82593360,96,4,0,todo,sub_82593360
 0x825933C0,56,4,0,todo,sub_825933C0
-0x82593488,128,5,0,todo,sub_82593488
-0x825935E0,128,5,0,todo,sub_825935E0
+0x82593488,128,5,0,todo,cVehicleController::MakeNew
+0x825935E0,128,5,0,todo,CCarController::MakeNew
 0x82593708,168,3,0,matched,CCarController::RetClass
 0x825937B8,84,3,0,todo,sub_825937B8
 0x82593810,64,4,0,todo,sub_82593810
@@ -11023,9 +11023,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8259EAD8,612,5,0,todo,sub_8259EAD8
 0x8259ED40,192,6,0,todo,sub_8259ED40
 0x8259EE00,564,3,0,todo,sub_8259EE00
-0x8259F0B8,104,4,0,todo,sub_8259F0B8
-0x8259F270,104,4,0,todo,sub_8259F270
-0x8259F2E8,104,4,0,todo,sub_8259F2E8
+0x8259F0B8,104,4,0,todo,cRenderToTextureManager::MakeNew
+0x8259F270,104,4,0,todo,cOutlines::MakeNew
+0x8259F2E8,104,4,0,todo,cLightData::MakeNew
 0x8259F360,88,4,0,todo,sub_8259F360
 0x8259F3B8,104,5,0,todo,sub_8259F3B8
 0x8259F420,208,5,0,todo,sub_8259F420
@@ -11075,7 +11075,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825A6F68,108,4,0,todo,sub_825A6F68
 0x825A7068,176,2,0,todo,sub_825A7068
 0x825A7118,224,3,0,todo,sub_825A7118
-0x825A7278,104,4,0,todo,sub_825A7278
+0x825A7278,104,4,0,todo,cParticleEffectManager::MakeNew
 0x825A72F0,196,3,0,todo,sub_825A72F0
 0x825A73B8,216,3,0,todo,sub_825A73B8
 0x825A7490,104,3,0,todo,sub_825A7490
@@ -11100,7 +11100,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825AAA30,1128,5,0,todo,sub_825AAA30
 0x825AAE98,748,3,0,todo,sub_825AAE98
 0x825AB188,44,3,0,todo,sub_825AB188
-0x825AB238,104,4,0,todo,sub_825AB238
+0x825AB238,104,4,0,todo,cAgencyVision::MakeNew
 0x825AB2B0,172,3,0,matched,cAgencyVision::RetClass
 0x825AB360,460,4,0,todo,sub_825AB360
 0x825AB530,156,5,0,todo,sub_825AB530
@@ -11108,7 +11108,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825AB638,68,3,0,todo,sub_825AB638
 0x825AB680,72,3,0,todo,sub_825AB680
 0x825AB6C8,1668,3,0,todo,sub_825AB6C8
-0x825ABE30,180,5,0,todo,sub_825ABE30
+0x825ABE30,180,5,0,todo,cBloom::MakeNew
 0x825ABEF8,172,3,0,matched,cBloom::RetClass
 0x825ABFA8,104,5,0,todo,sub_825ABFA8
 0x825AC010,128,3,0,todo,sub_825AC010
@@ -11137,7 +11137,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825AF210,240,3,0,todo,sub_825AF210
 0x825AF300,112,4,0,todo,sub_825AF300
 0x825AF370,1368,3,0,todo,sub_825AF370
-0x825AF948,164,5,0,todo,sub_825AF948
+0x825AF948,164,5,0,todo,cOutlines2::MakeNew
 0x825AFA00,172,3,0,matched,cOutlines2::RetClass
 0x825AFAB0,156,5,0,todo,sub_825AFAB0
 0x825AFB50,172,3,0,matched,cRenderToTextureManager::RetClass
@@ -11160,7 +11160,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825B0898,124,5,0,todo,sub_825B0898
 0x825B0918,108,4,0,todo,sub_825B0918
 0x825B0998,124,5,0,todo,sub_825B0998
-0x825B0A98,104,4,0,todo,sub_825B0A98
+0x825B0A98,104,4,0,todo,cSkidMarks::MakeNew
 0x825B0B10,172,3,0,matched,cSkidMarks::RetClass
 0x825B0BC0,108,4,0,todo,sub_825B0BC0
 0x825B0C40,124,5,0,todo,sub_825B0C40
@@ -11204,7 +11204,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825B5360,964,5,0,todo,sub_825B5360
 0x825B5728,3992,7,0,todo,sub_825B5728
 0x825B66C0,448,4,0,todo,sub_825B66C0
-0x825B6900,104,4,0,todo,sub_825B6900
+0x825B6900,104,4,0,todo,cTracers::MakeNew
 0x825B6978,172,3,0,matched,cTracers::RetClass
 0x825B6A28,776,3,0,todo,sub_825B6A28
 0x825B6D30,104,5,0,todo,sub_825B6D30
@@ -11218,7 +11218,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825B7930,3140,5,0,todo,sub_825B7930
 0x825B8578,144,3,0,todo,sub_825B8578
 0x825B8608,144,3,0,todo,sub_825B8608
-0x825B87A8,104,4,0,todo,sub_825B87A8
+0x825B87A8,104,4,0,todo,cGlobalLightManager::MakeNew
 0x825B8830,108,4,0,todo,sub_825B8830
 0x825B88B0,124,5,0,todo,sub_825B88B0
 0x825B8930,172,3,0,matched,cGlobalLight::RetClass
@@ -11373,7 +11373,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825CC150,52,4,0,todo,sub_825CC150
 0x825CC188,76,4,0,todo,sub_825CC188
 0x825CC1D8,64,4,0,todo,sub_825CC1D8
-0x825CC298,104,4,0,todo,sub_825CC298
+0x825CC298,104,4,0,todo,cWater::MakeNew
 0x825CC310,172,3,0,matched,cWater::RetClass
 0x825CC3C0,108,4,0,todo,sub_825CC3C0
 0x825CC440,124,5,0,todo,sub_825CC440
@@ -11433,11 +11433,11 @@ address,size,prolog_insns,has_eh,status,name
 0x825D49A0,224,4,0,todo,sub_825D49A0
 0x825D4A80,252,5,0,todo,sub_825D4A80
 0x825D4B80,92,4,0,todo,sub_825D4B80
-0x825D4C60,176,5,0,todo,sub_825D4C60
+0x825D4C60,176,5,0,todo,cAmbientVFX::MakeNew
 0x825D4D40,64,4,0,todo,sub_825D4D40
-0x825D4D90,116,3,0,todo,sub_825D4D90
+0x825D4D90,116,3,0,todo,cVFXPriorityTable::MakeNew
 0x825D4E18,112,5,0,todo,sub_825D4E18
-0x825D4F08,104,4,0,todo,sub_825D4F08
+0x825D4F08,104,4,0,todo,cAmbientVFXManager::MakeNew
 0x825D4F90,168,3,0,matched,cAmbientVFX::RetClass
 0x825D5038,260,3,0,todo,sub_825D5038
 0x825D5140,104,5,0,todo,sub_825D5140
@@ -11450,7 +11450,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825D5528,208,4,0,todo,sub_825D5528
 0x825D55F8,212,4,0,todo,sub_825D55F8
 0x825D56D0,348,3,0,todo,sub_825D56D0
-0x825D58C0,104,4,0,todo,sub_825D58C0
+0x825D58C0,104,4,0,todo,cAmbientVFXSpawner::MakeNew
 0x825D5938,168,3,0,matched,cAmbientVFXManager::RetClass
 0x825D59E0,340,3,0,todo,sub_825D59E0
 0x825D5B38,468,3,0,todo,sub_825D5B38
@@ -11468,7 +11468,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825D6A18,88,4,0,todo,sub_825D6A18
 0x825D6A70,320,3,0,todo,sub_825D6A70
 0x825D6BB0,332,4,0,todo,sub_825D6BB0
-0x825D6D80,104,4,0,todo,sub_825D6D80
+0x825D6D80,104,4,0,todo,cProjectedDecal::MakeNew
 0x825D6DF8,172,3,0,matched,cProjectedDecal::RetClass
 0x825D6EA8,108,4,0,todo,sub_825D6EA8
 0x825D6F28,124,5,0,todo,sub_825D6F28
@@ -11499,7 +11499,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825D99F8,76,4,0,todo,sub_825D99F8
 0x825D9A48,56,4,0,todo,sub_825D9A48
 0x825D9A80,340,3,0,todo,sub_825D9A80
-0x825D9C58,164,5,0,todo,sub_825D9C58
+0x825D9C58,164,5,0,todo,cVFXSurfaceProfile::MakeNew
 0x825D9D10,168,3,0,matched,cVFXSurfaceProfile::RetClass
 0x825D9DB8,156,5,0,todo,sub_825D9DB8
 0x825D9E58,1280,3,0,todo,sub_825D9E58
@@ -11525,7 +11525,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825DCD58,108,4,0,todo,sub_825DCD58
 0x825DCDC8,412,3,0,todo,sub_825DCDC8
 0x825DCF68,92,4,0,todo,sub_825DCF68
-0x825DD048,192,5,0,todo,sub_825DD048
+0x825DD048,192,5,0,todo,cParticleEffectResourceHolder::MakeNew
 0x825DD490,408,3,0,todo,sub_825DD490
 0x825DD628,168,3,0,matched,cParticleEffectManager::RetClass
 0x825DD6D0,108,4,0,todo,sub_825DD6D0
@@ -11942,11 +11942,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82600E38,420,1,0,todo,sub_82600E38
 0x826012D0,7432,3,0,todo,sub_826012D0
 0x826030C0,380,2,0,todo,sub_826030C0
-0x826032C0,104,4,0,todo,sub_826032C0
+0x826032C0,104,4,0,todo,cWorldManager::MakeNew
 0x82603348,68,3,0,todo,sub_82603348
-0x82603420,104,4,0,todo,sub_82603420
+0x82603420,104,4,0,todo,cStaticEnvironment::MakeNew
 0x826034A0,120,5,0,todo,sub_826034A0
-0x826035C8,200,3,0,todo,sub_826035C8
+0x826035C8,200,3,0,todo,cLOD4Environment::MakeNew
 0x82603708,276,4,0,todo,sub_82603708
 0x82603820,276,3,0,todo,sub_82603820
 0x82603938,152,7,0,todo,sub_82603938
@@ -12112,9 +12112,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8260FBE0,52,4,0,todo,sub_8260FBE0
 0x8260FC18,264,3,0,todo,sub_8260FC18
 0x8260FD20,184,4,0,todo,sub_8260FD20
-0x8260FE58,164,5,0,todo,sub_8260FE58
-0x8260FF90,240,5,0,todo,sub_8260FF90
-0x82610110,180,5,0,todo,sub_82610110
+0x8260FE58,164,5,0,todo,XUIFE_cGameStaticEntity::MakeNew
+0x8260FF90,240,5,0,todo,XUIFE_cGameDynamicEntity::MakeNew
+0x82610110,180,5,0,todo,XUIFE_cGameAnimation::MakeNew
 0x826101D8,436,3,0,todo,sub_826101D8
 0x82610390,200,4,0,todo,sub_82610390
 0x82610458,128,3,0,todo,sub_82610458
@@ -12449,7 +12449,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8262A098,256,5,0,todo,sub_8262A098
 0x8262A198,224,5,0,todo,sub_8262A198
 0x8262A278,116,3,0,todo,sub_8262A278
-0x8262A370,236,5,0,todo,sub_8262A370
+0x8262A370,236,5,0,todo,XUIFE_S_ROH_cConfig::MakeNew
 0x8262A470,124,5,0,todo,sub_8262A470
 0x8262A4F0,16008,4,0,todo,sub_8262A4F0
 0x8262E378,1332,3,0,todo,sub_8262E378
@@ -13829,7 +13829,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8269EB48,88,4,0,todo,sub_8269EB48
 0x8269EBD0,104,5,0,todo,sub_8269EBD0
 0x8269ED00,52,4,0,todo,sub_8269ED00
-0x8269EDD0,104,4,0,todo,sub_8269EDD0
+0x8269EDD0,104,4,0,todo,cZoneManager::MakeNew
 0x8269EE58,152,3,0,todo,sub_8269EE58
 0x8269EFA0,236,3,0,todo,sub_8269EFA0
 0x8269F090,312,3,0,todo,sub_8269F090
@@ -13838,7 +13838,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8269F3E0,240,3,0,todo,sub_8269F3E0
 0x8269F4D0,168,3,0,matched,cAITriggerZone::RetClass
 0x8269F578,664,3,0,todo,sub_8269F578
-0x8269F810,196,3,0,todo,sub_8269F810
+0x8269F810,196,3,0,todo,cAITriggerZone::MakeNew
 0x8269F8D8,236,4,0,todo,sub_8269F8D8
 0x8269F9C8,120,5,0,todo,sub_8269F9C8
 0x8269FA40,100,5,0,todo,sub_8269FA40
@@ -13855,7 +13855,7 @@ address,size,prolog_insns,has_eh,status,name
 0x826A0FD8,240,4,0,todo,sub_826A0FD8
 0x826A10C8,168,3,0,matched,cVOATriggerZone::RetClass
 0x826A1170,564,3,0,todo,sub_826A1170
-0x826A13A8,196,3,0,todo,sub_826A13A8
+0x826A13A8,196,3,0,todo,cVOATriggerZone::MakeNew
 0x826A1470,208,4,0,todo,sub_826A1470
 0x826A1540,104,5,0,todo,sub_826A1540
 0x826A15A8,92,4,0,todo,sub_826A15A8
@@ -13879,7 +13879,7 @@ address,size,prolog_insns,has_eh,status,name
 0x826A2F38,200,3,0,todo,sub_826A2F38
 0x826A3000,136,3,0,todo,sub_826A3000
 0x826A3088,248,3,0,todo,sub_826A3088
-0x826A3180,516,4,0,todo,sub_826A3180
+0x826A3180,516,4,0,todo,cPopulationZone::MakeNew
 0x826A3388,136,4,0,todo,sub_826A3388
 0x826A3450,368,5,0,todo,sub_826A3450
 0x826A35C0,380,5,0,todo,sub_826A35C0
@@ -24625,22 +24625,22 @@ address,size,prolog_insns,has_eh,status,name
 0x82AF92D8,132,4,0,todo,sub_82AF92D8
 0x82AF9360,116,4,0,todo,sub_82AF9360
 0x82AF93D8,108,4,0,todo,sub_82AF93D8
-0x82AF9448,40,3,0,todo,sub_82AF9448
-0x82AF9470,76,3,0,todo,sub_82AF9470
+0x82AF9448,40,3,0,matched,`dynamic initializer for g_pClass_cSpawnPoint'
+0x82AF9470,76,3,0,matched,`dynamic initializer for cSpawnPoint__Registrar'
 0x82AF94C0,84,4,0,todo,sub_82AF94C0
-0x82AF9518,40,3,0,todo,sub_82AF9518
+0x82AF9518,40,3,0,matched,`dynamic initializer for g_pClass_cTrafficSpawnPoint'
 0x82AF9540,104,5,0,todo,sub_82AF9540
-0x82AF95A8,76,3,0,todo,sub_82AF95A8
-0x82AF95F8,40,3,0,todo,sub_82AF95F8
+0x82AF95A8,76,3,0,matched,`dynamic initializer for cTrafficSpawnPoint__Registrar'
+0x82AF95F8,40,3,0,matched,`dynamic initializer for g_pClass_cGlobalLightSpawnPoint'
 0x82AF9620,104,5,0,todo,sub_82AF9620
-0x82AF9688,76,3,0,todo,sub_82AF9688
-0x82AF96D8,40,3,0,todo,sub_82AF96D8
-0x82AF9750,40,3,0,todo,sub_82AF9750
+0x82AF9688,76,3,0,matched,`dynamic initializer for cGlobalLightSpawnPoint__Registrar'
+0x82AF96D8,40,3,0,matched,`dynamic initializer for g_pClass_cActivityVolume'
+0x82AF9750,40,3,0,matched,`dynamic initializer for g_pClass_c2DActivityVolume'
 0x82AF9778,104,5,0,todo,sub_82AF9778
-0x82AF97E0,76,3,0,todo,sub_82AF97E0
-0x82AF9830,40,3,0,todo,sub_82AF9830
+0x82AF97E0,76,3,0,matched,`dynamic initializer for cPersistenceProfile__Registrar'
+0x82AF9830,40,3,0,matched,`dynamic initializer for g_pClass_cLongDistancePropManager'
 0x82AF9858,104,5,0,todo,sub_82AF9858
-0x82AF98C0,76,3,0,todo,sub_82AF98C0
+0x82AF98C0,76,3,0,matched,`dynamic initializer for cLongDistancePropManager__Registrar'
 0x82AF9970,788,4,0,todo,sub_82AF9970
 0x82AF9C88,196,4,0,todo,sub_82AF9C88
 0x82AF9D50,132,4,0,todo,sub_82AF9D50
@@ -24696,29 +24696,29 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFBB30,132,3,0,todo,sub_82AFBB30
 0x82AFBBB8,132,3,0,todo,sub_82AFBBB8
 0x82AFBC40,168,4,0,todo,sub_82AFBC40
-0x82AFC008,40,3,0,todo,sub_82AFC008
+0x82AFC008,40,3,0,matched,`dynamic initializer for g_pClass_cAiManager'
 0x82AFC030,104,5,0,todo,sub_82AFC030
-0x82AFC098,76,3,0,todo,sub_82AFC098
+0x82AFC098,76,3,0,matched,`dynamic initializer for cAiManager__Registrar'
 0x82AFC0E8,208,4,0,todo,sub_82AFC0E8
-0x82AFC1B8,40,3,0,todo,sub_82AFC1B8
+0x82AFC1B8,40,3,0,matched,`dynamic initializer for g_pClass_cAiPlayer'
 0x82AFC1E0,104,5,0,todo,sub_82AFC1E0
-0x82AFC248,76,3,0,todo,sub_82AFC248
-0x82AFC298,84,4,0,todo,sub_82AFC298
+0x82AFC248,76,3,0,matched,`dynamic initializer for cAiPlayer__Registrar'
+0x82AFC298,84,4,0,matched,`dynamic initializer for cAiPlayerSpawningRegistrar'
 0x82AFC2F0,208,4,0,todo,sub_82AFC2F0
 0x82AFC3C0,76,4,0,todo,sub_82AFC3C0
 0x82AFC410,76,4,0,todo,sub_82AFC410
 0x82AFC460,76,4,0,todo,sub_82AFC460
-0x82AFC4C0,40,3,0,todo,sub_82AFC4C0
+0x82AFC4C0,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterEntityIF'
 0x82AFC4E8,104,5,0,todo,sub_82AFC4E8
-0x82AFC550,76,3,0,todo,sub_82AFC550
-0x82AFC5A0,84,4,0,todo,sub_82AFC5A0
+0x82AFC550,76,3,0,matched,`dynamic initializer for cCharacterEntityIF__Registrar'
+0x82AFC5A0,84,4,0,matched,`dynamic initializer for cCharacterEntityIFSpawningRegistrar'
 0x82AFC5F8,208,4,0,todo,sub_82AFC5F8
 0x82AFC6C8,76,4,0,todo,sub_82AFC6C8
 0x82AFC718,76,4,0,todo,sub_82AFC718
 0x82AFC768,76,4,0,todo,sub_82AFC768
 0x82AFC7B8,76,4,0,todo,sub_82AFC7B8
 0x82AFC808,76,4,0,todo,sub_82AFC808
-0x82AFC858,76,3,0,todo,sub_82AFC858
+0x82AFC858,76,3,0,matched,`dynamic initializer for cInfo__Registrar'
 0x82AFC8A8,172,4,0,todo,sub_82AFC8A8
 0x82AFC970,132,3,0,todo,sub_82AFC970
 0x82AFC9F8,76,3,0,todo,sub_82AFC9F8
@@ -24771,7 +24771,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFDC60,72,3,0,todo,sub_82AFDC60
 0x82AFDCA8,52,3,0,todo,sub_82AFDCA8
 0x82AFDCE0,208,4,0,todo,sub_82AFDCE0
-0x82AFDDB0,40,3,0,todo,sub_82AFDDB0
+0x82AFDDB0,40,3,0,matched,`dynamic initializer for g_pClass_cTraversalParams'
 0x82AFDDD8,104,5,0,todo,sub_82AFDDD8
 0x82AFDE40,208,4,0,todo,sub_82AFDE40
 0x82AFDF10,52,3,0,todo,sub_82AFDF10
@@ -24780,13 +24780,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFE068,76,4,0,todo,sub_82AFE068
 0x82AFE0B8,84,3,0,todo,sub_82AFE0B8
 0x82AFE110,84,3,0,todo,sub_82AFE110
-0x82AFE168,40,3,0,todo,sub_82AFE168
+0x82AFE168,40,3,0,matched,`dynamic initializer for g_pClass_cEnemyInfo'
 0x82AFE190,104,5,0,todo,sub_82AFE190
 0x82AFE1F8,208,4,0,todo,sub_82AFE1F8
-0x82AFE2C8,40,3,0,todo,sub_82AFE2C8
+0x82AFE2C8,40,3,0,matched,`dynamic initializer for g_pClass_cMemberInfo'
 0x82AFE2F0,104,5,0,todo,sub_82AFE2F0
 0x82AFE358,208,4,0,todo,sub_82AFE358
-0x82AFE428,40,3,0,todo,sub_82AFE428
+0x82AFE428,40,3,0,matched,`dynamic initializer for g_pClass_cTeam'
 0x82AFE450,104,5,0,todo,sub_82AFE450
 0x82AFE4B8,208,4,0,todo,sub_82AFE4B8
 0x82AFE5A8,52,3,0,todo,sub_82AFE5A8
@@ -24808,13 +24808,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFED50,208,4,0,todo,sub_82AFED50
 0x82AFEE20,208,4,0,todo,sub_82AFEE20
 0x82AFEEF0,208,4,0,todo,sub_82AFEEF0
-0x82AFEFC0,40,3,0,todo,sub_82AFEFC0
+0x82AFEFC0,40,3,0,matched,`dynamic initializer for g_pClass_cAiTimerManager'
 0x82AFEFE8,104,5,0,todo,sub_82AFEFE8
 0x82AFF050,104,5,0,todo,sub_82AFF050
 0x82AFF0B8,208,4,0,todo,sub_82AFF0B8
 0x82AFF188,52,3,0,todo,sub_82AFF188
 0x82AFF1C0,208,4,0,todo,sub_82AFF1C0
-0x82AFF290,40,3,0,todo,sub_82AFF290
+0x82AFF290,40,3,0,matched,`dynamic initializer for g_pClass_cProximityCheckManager'
 0x82AFF2B8,104,5,0,todo,sub_82AFF2B8
 0x82AFF320,208,4,0,todo,sub_82AFF320
 0x82AFF3F0,52,3,0,todo,sub_82AFF3F0
@@ -24851,30 +24851,30 @@ address,size,prolog_insns,has_eh,status,name
 0x82B00990,788,4,0,todo,sub_82B00990
 0x82B00CA8,196,4,0,todo,sub_82B00CA8
 0x82B00D70,132,4,0,todo,sub_82B00D70
-0x82B00DF8,40,3,0,todo,sub_82B00DF8
+0x82B00DF8,40,3,0,matched,`dynamic initializer for g_pClass_cGenericRoute'
 0x82B00E20,104,5,0,todo,sub_82B00E20
 0x82B00E88,208,4,0,todo,sub_82B00E88
 0x82B00F58,84,4,0,todo,sub_82B00F58
-0x82B01008,40,3,0,todo,sub_82B01008
+0x82B01008,40,3,0,matched,`dynamic initializer for g_pClass_cGraphSeedPoint'
 0x82B01030,104,5,0,todo,sub_82B01030
-0x82B01098,76,3,0,todo,sub_82B01098
+0x82B01098,76,3,0,matched,`dynamic initializer for cGraphSeedPoint__Registrar'
 0x82B010E8,60,3,0,todo,sub_82B010E8
 0x82B01128,60,3,0,todo,sub_82B01128
-0x82B01168,40,3,0,todo,sub_82B01168
+0x82B01168,40,3,0,matched,`dynamic initializer for g_pClass_cNavigationManager'
 0x82B01190,104,5,0,todo,sub_82B01190
 0x82B011F8,208,4,0,todo,sub_82B011F8
-0x82B012C8,40,3,0,todo,sub_82B012C8
+0x82B012C8,40,3,0,matched,`dynamic initializer for g_pClass_cPatrolRoute'
 0x82B012F0,104,5,0,todo,sub_82B012F0
 0x82B01358,208,4,0,todo,sub_82B01358
-0x82B01428,40,3,0,todo,sub_82B01428
+0x82B01428,40,3,0,matched,`dynamic initializer for g_pClass_cRoute'
 0x82B01450,104,5,0,todo,sub_82B01450
 0x82B014B8,208,4,0,todo,sub_82B014B8
 0x82B01588,52,3,0,todo,sub_82B01588
 0x82B015C0,52,3,0,todo,sub_82B015C0
 0x82B015F8,108,4,0,todo,sub_82B015F8
-0x82B016A8,40,3,0,todo,sub_82B016A8
+0x82B016A8,40,3,0,matched,`dynamic initializer for g_pClass_cAIAnimEventProfile'
 0x82B016D0,104,5,0,todo,sub_82B016D0
-0x82B01738,76,3,0,todo,sub_82B01738
+0x82B01738,76,3,0,matched,`dynamic initializer for cAIAnimEventProfile__Registrar'
 0x82B01788,84,4,0,todo,sub_82B01788
 0x82B01838,788,4,0,todo,sub_82B01838
 0x82B01B50,196,4,0,todo,sub_82B01B50
@@ -25052,9 +25052,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82B07A80,196,4,0,todo,sub_82B07A80
 0x82B07B48,132,4,0,todo,sub_82B07B48
 0x82B07BD0,60,3,0,todo,sub_82B07BD0
-0x82B07C10,40,3,0,todo,sub_82B07C10
+0x82B07C10,40,3,0,matched,`dynamic initializer for g_pClass_cStreamingDataHolder'
 0x82B07C38,104,5,0,todo,sub_82B07C38
-0x82B07CA0,76,3,0,todo,sub_82B07CA0
+0x82B07CA0,76,3,0,matched,`dynamic initializer for cStreamingDataHolder__Registrar'
 0x82B07D20,84,4,0,todo,sub_82B07D20
 0x82B07DD0,788,4,0,todo,sub_82B07DD0
 0x82B080E8,196,4,0,todo,sub_82B080E8
@@ -25062,15 +25062,15 @@ address,size,prolog_insns,has_eh,status,name
 0x82B08238,52,3,0,todo,sub_82B08238
 0x82B08270,52,3,0,todo,sub_82B08270
 0x82B082A8,60,3,0,todo,sub_82B082A8
-0x82B082F8,40,3,0,todo,sub_82B082F8
+0x82B082F8,40,3,0,matched,`dynamic initializer for g_pClass_cAiTargetInfo'
 0x82B08320,104,5,0,todo,sub_82B08320
 0x82B08388,208,4,0,todo,sub_82B08388
 0x82B08458,76,4,0,todo,sub_82B08458
 0x82B084A8,76,4,0,todo,sub_82B084A8
-0x82B084F8,40,3,0,todo,sub_82B084F8
+0x82B084F8,40,3,0,matched,`dynamic initializer for g_pClass_cTargetMarker'
 0x82B08520,104,5,0,todo,sub_82B08520
-0x82B08588,76,3,0,todo,sub_82B08588
-0x82B085D8,84,4,0,todo,sub_82B085D8
+0x82B08588,76,3,0,matched,`dynamic initializer for cTargetMarker__Registrar'
+0x82B085D8,84,4,0,matched,`dynamic initializer for cTargetMarkerSpawningRegistrar'
 0x82B08630,52,3,0,todo,sub_82B08630
 0x82B08668,52,3,0,todo,sub_82B08668
 0x82B086A0,52,3,0,todo,sub_82B086A0
@@ -25124,7 +25124,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B09F60,208,4,0,todo,sub_82B09F60
 0x82B0A030,208,4,0,todo,sub_82B0A030
 0x82B0A100,208,4,0,todo,sub_82B0A100
-0x82B0A1D0,40,3,0,todo,sub_82B0A1D0
+0x82B0A1D0,40,3,0,matched,`dynamic initializer for g_pClass_cAITargetingScalarsManager'
 0x82B0A1F8,104,5,0,todo,sub_82B0A1F8
 0x82B0A290,84,4,0,todo,sub_82B0A290
 0x82B0A340,788,4,0,todo,sub_82B0A340
@@ -25136,7 +25136,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0AC68,132,4,0,todo,sub_82B0AC68
 0x82B0ACF0,60,3,0,todo,sub_82B0ACF0
 0x82B0AD30,52,3,0,todo,sub_82B0AD30
-0x82B0AD68,40,3,0,todo,sub_82B0AD68
+0x82B0AD68,40,3,0,matched,`dynamic initializer for g_pClass_cAiTargetCharacterInfo'
 0x82B0AD90,104,5,0,todo,sub_82B0AD90
 0x82B0ADF8,208,4,0,todo,sub_82B0ADF8
 0x82B0AEF8,84,4,0,todo,sub_82B0AEF8
@@ -25146,7 +25146,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0B410,52,3,0,todo,sub_82B0B410
 0x82B0B448,52,3,0,todo,sub_82B0B448
 0x82B0B480,60,3,0,todo,sub_82B0B480
-0x82B0B4C0,40,3,0,todo,sub_82B0B4C0
+0x82B0B4C0,40,3,0,matched,`dynamic initializer for g_pClass_cAiTargetObjectInfo'
 0x82B0B4E8,104,5,0,todo,sub_82B0B4E8
 0x82B0B550,208,4,0,todo,sub_82B0B550
 0x82B0B650,84,4,0,todo,sub_82B0B650
@@ -25154,13 +25154,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0BA18,196,4,0,todo,sub_82B0BA18
 0x82B0BAE0,132,4,0,todo,sub_82B0BAE0
 0x82B0BB68,60,3,0,todo,sub_82B0BB68
-0x82B0BBA8,40,3,0,todo,sub_82B0BBA8
+0x82B0BBA8,40,3,0,matched,`dynamic initializer for g_pClass_cAiTargetPositionInfo'
 0x82B0BBD0,104,5,0,todo,sub_82B0BBD0
 0x82B0BC68,84,4,0,todo,sub_82B0BC68
 0x82B0BD18,788,4,0,todo,sub_82B0BD18
 0x82B0C030,196,4,0,todo,sub_82B0C030
 0x82B0C0F8,132,4,0,todo,sub_82B0C0F8
-0x82B0C180,40,3,0,todo,sub_82B0C180
+0x82B0C180,40,3,0,matched,`dynamic initializer for g_pClass_cAmbientCrimeInstance'
 0x82B0C1A8,104,5,0,todo,sub_82B0C1A8
 0x82B0C210,208,4,0,todo,sub_82B0C210
 0x82B0C2E0,60,3,0,todo,sub_82B0C2E0
@@ -25168,7 +25168,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0C3F0,108,4,0,todo,sub_82B0C3F0
 0x82B0C470,108,4,0,todo,sub_82B0C470
 0x82B0C4E0,108,4,0,todo,sub_82B0C4E0
-0x82B0C550,40,3,0,todo,sub_82B0C550
+0x82B0C550,40,3,0,matched,`dynamic initializer for g_pClass_cAmbientCrimeType'
 0x82B0C578,104,5,0,todo,sub_82B0C578
 0x82B0C5E0,208,4,0,todo,sub_82B0C5E0
 0x82B0C6E0,84,4,0,todo,sub_82B0C6E0
@@ -25176,16 +25176,16 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0CAA8,196,4,0,todo,sub_82B0CAA8
 0x82B0CB70,132,4,0,todo,sub_82B0CB70
 0x82B0CBF8,208,4,0,todo,sub_82B0CBF8
-0x82B0CCC8,40,3,0,todo,sub_82B0CCC8
+0x82B0CCC8,40,3,0,matched,`dynamic initializer for g_pClass_cInterestingObject'
 0x82B0CCF0,104,5,0,todo,sub_82B0CCF0
 0x82B0CD58,76,4,0,todo,sub_82B0CD58
 0x82B0CDA8,76,4,0,todo,sub_82B0CDA8
 0x82B0CDF8,208,4,0,todo,sub_82B0CDF8
 0x82B0CEC8,208,4,0,todo,sub_82B0CEC8
-0x82B0CF98,40,3,0,todo,sub_82B0CF98
+0x82B0CF98,40,3,0,matched,`dynamic initializer for g_pClass_cStaticInterestingObject'
 0x82B0CFC0,104,5,0,todo,sub_82B0CFC0
-0x82B0D028,76,3,0,todo,sub_82B0D028
-0x82B0D078,40,3,0,todo,sub_82B0D078
+0x82B0D028,76,3,0,matched,`dynamic initializer for cStaticInterestingObject__Registrar'
+0x82B0D078,40,3,0,matched,`dynamic initializer for g_pClass_cDynamicInterestingObject'
 0x82B0D0A0,104,5,0,todo,sub_82B0D0A0
 0x82B0D108,208,4,0,todo,sub_82B0D108
 0x82B0D208,84,4,0,todo,sub_82B0D208
@@ -25193,60 +25193,60 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0D5D0,196,4,0,todo,sub_82B0D5D0
 0x82B0D698,132,4,0,todo,sub_82B0D698
 0x82B0D720,60,3,0,todo,sub_82B0D720
-0x82B0D760,40,3,0,todo,sub_82B0D760
+0x82B0D760,40,3,0,matched,`dynamic initializer for g_pClass_cBaseMission'
 0x82B0D788,104,5,0,todo,sub_82B0D788
 0x82B0D7F0,208,4,0,todo,sub_82B0D7F0
-0x82B0D8C0,40,3,0,todo,sub_82B0D8C0
+0x82B0D8C0,40,3,0,matched,`dynamic initializer for g_pClass_cMission'
 0x82B0D8E8,104,5,0,todo,sub_82B0D8E8
 0x82B0D950,208,4,0,todo,sub_82B0D950
 0x82B0DA20,76,4,0,todo,sub_82B0DA20
 0x82B0DA70,208,4,0,todo,sub_82B0DA70
 0x82B0DB40,76,4,0,todo,sub_82B0DB40
-0x82B0DB90,40,3,0,todo,sub_82B0DB90
+0x82B0DB90,40,3,0,matched,`dynamic initializer for g_pClass_cDistributionMission'
 0x82B0DBB8,104,5,0,todo,sub_82B0DBB8
 0x82B0DC20,208,4,0,todo,sub_82B0DC20
-0x82B0DCF0,40,3,0,todo,sub_82B0DCF0
+0x82B0DCF0,40,3,0,matched,`dynamic initializer for g_pClass_cRegion'
 0x82B0DD18,104,5,0,todo,sub_82B0DD18
 0x82B0DD80,208,4,0,todo,sub_82B0DD80
-0x82B0DE50,40,3,0,todo,sub_82B0DE50
+0x82B0DE50,40,3,0,matched,`dynamic initializer for g_pClass_cRaceMission'
 0x82B0DE78,104,5,0,todo,sub_82B0DE78
 0x82B0DEE0,208,4,0,todo,sub_82B0DEE0
-0x82B0DFB0,76,3,0,todo,sub_82B0DFB0
-0x82B0E000,40,3,0,todo,sub_82B0E000
+0x82B0DFB0,76,3,0,matched,`dynamic initializer for cRooftopRaceProfile__Registrar'
+0x82B0E000,40,3,0,matched,`dynamic initializer for g_pClass_cRooftopRaceMission'
 0x82B0E028,104,5,0,todo,sub_82B0E028
 0x82B0E090,76,4,0,todo,sub_82B0E090
 0x82B0E0E0,208,4,0,todo,sub_82B0E0E0
-0x82B0E1B0,40,3,0,todo,sub_82B0E1B0
+0x82B0E1B0,40,3,0,matched,`dynamic initializer for g_pClass_cCheckPointMission'
 0x82B0E1D8,104,5,0,todo,sub_82B0E1D8
 0x82B0E240,208,4,0,todo,sub_82B0E240
-0x82B0E310,76,3,0,todo,sub_82B0E310
-0x82B0E390,40,3,0,todo,sub_82B0E390
+0x82B0E310,76,3,0,matched,`dynamic initializer for cCheckPointMissionProfile__Registrar'
+0x82B0E390,40,3,0,matched,`dynamic initializer for g_pClass_cAnimationParams'
 0x82B0E3B8,104,5,0,todo,sub_82B0E3B8
 0x82B0E420,208,4,0,todo,sub_82B0E420
 0x82B0E4F0,84,4,0,todo,sub_82B0E4F0
-0x82B0E578,40,3,0,todo,sub_82B0E578
-0x82B0E5A0,76,3,0,todo,sub_82B0E5A0
+0x82B0E578,40,3,0,matched,`dynamic initializer for g_pClass_cAnimationProfile'
+0x82B0E5A0,76,3,0,matched,`dynamic initializer for cAnimationProfile__Registrar'
 0x82B0E600,92,4,0,todo,sub_82B0E600
 0x82B0E688,60,3,0,todo,sub_82B0E688
 0x82B0E6C8,788,4,0,todo,sub_82B0E6C8
 0x82B0E9E0,196,4,0,todo,sub_82B0E9E0
 0x82B0EAA8,132,4,0,todo,sub_82B0EAA8
-0x82B0EB30,40,3,0,todo,sub_82B0EB30
+0x82B0EB30,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterAnimSet'
 0x82B0EB58,104,5,0,todo,sub_82B0EB58
-0x82B0EBC0,40,3,0,todo,sub_82B0EBC0
+0x82B0EBC0,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterAnimSetManager'
 0x82B0EBE8,104,5,0,todo,sub_82B0EBE8
-0x82B0EC50,76,3,0,todo,sub_82B0EC50
-0x82B0ECA0,40,3,0,todo,sub_82B0ECA0
+0x82B0EC50,76,3,0,matched,`dynamic initializer for cCharacterAnimSetManager__Registrar'
+0x82B0ECA0,40,3,0,matched,`dynamic initializer for g_pClass_cCommonAnimProfile'
 0x82B0ECC8,104,5,0,todo,sub_82B0ECC8
-0x82B0ED30,76,3,0,todo,sub_82B0ED30
-0x82B0ED80,40,3,0,todo,sub_82B0ED80
+0x82B0ED30,76,3,0,matched,`dynamic initializer for cCommonAnimProfile__Registrar'
+0x82B0ED80,40,3,0,matched,`dynamic initializer for g_pClass_cCWAnimationProfile'
 0x82B0EDA8,104,5,0,todo,sub_82B0EDA8
-0x82B0EE10,76,3,0,todo,sub_82B0EE10
+0x82B0EE10,76,3,0,matched,`dynamic initializer for cCWAnimationProfile__Registrar'
 0x82B0EF60,52,3,0,todo,sub_82B0EF60
 0x82B0EF98,60,3,0,todo,sub_82B0EF98
-0x82B0EFD8,40,3,0,todo,sub_82B0EFD8
+0x82B0EFD8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioSurfaceProfile'
 0x82B0F000,104,5,0,todo,sub_82B0F000
-0x82B0F068,76,3,0,todo,sub_82B0F068
+0x82B0F068,76,3,0,matched,`dynamic initializer for cAudioSurfaceProfile__Registrar'
 0x82B0F108,84,4,0,todo,sub_82B0F108
 0x82B0F1B8,788,4,0,todo,sub_82B0F1B8
 0x82B0F4D0,196,4,0,todo,sub_82B0F4D0
@@ -25279,94 +25279,94 @@ address,size,prolog_insns,has_eh,status,name
 0x82B10A10,56,3,0,todo,sub_82B10A10
 0x82B10C40,208,4,0,todo,sub_82B10C40
 0x82B10D10,76,4,0,todo,sub_82B10D10
-0x82B10D60,40,3,0,todo,sub_82B10D60
+0x82B10D60,40,3,0,matched,`dynamic initializer for g_pClass_cAudioBaseProfile'
 0x82B10D88,104,5,0,todo,sub_82B10D88
-0x82B10DF0,76,3,0,todo,sub_82B10DF0
-0x82B10E40,40,3,0,todo,sub_82B10E40
+0x82B10DF0,76,3,0,matched,`dynamic initializer for cAudioBaseProfile__Registrar'
+0x82B10E40,40,3,0,matched,`dynamic initializer for g_pClass_cAudioCharacterSurfaceProfile'
 0x82B10E68,104,5,0,todo,sub_82B10E68
-0x82B10ED0,76,3,0,todo,sub_82B10ED0
-0x82B10F20,40,3,0,todo,sub_82B10F20
+0x82B10ED0,76,3,0,matched,`dynamic initializer for cAudioCharacterSurfaceProfile__Registrar'
+0x82B10F20,40,3,0,matched,`dynamic initializer for g_pClass_cAudioControllerProfile'
 0x82B10F48,104,5,0,todo,sub_82B10F48
-0x82B10FB0,76,3,0,todo,sub_82B10FB0
-0x82B11000,40,3,0,todo,sub_82B11000
+0x82B10FB0,76,3,0,matched,`dynamic initializer for cAudioControllerProfile__Registrar'
+0x82B11000,40,3,0,matched,`dynamic initializer for g_pClass_cAudioControlValueProfile'
 0x82B11028,104,5,0,todo,sub_82B11028
-0x82B11090,76,3,0,todo,sub_82B11090
+0x82B11090,76,3,0,matched,`dynamic initializer for cAudioControlValueProfile__Registrar'
 0x82B110E0,208,4,0,todo,sub_82B110E0
-0x82B111B0,40,3,0,todo,sub_82B111B0
+0x82B111B0,40,3,0,matched,`dynamic initializer for g_pClass_cAudioCueListProfile'
 0x82B111D8,104,5,0,todo,sub_82B111D8
-0x82B11240,76,3,0,todo,sub_82B11240
-0x82B11290,40,3,0,todo,sub_82B11290
+0x82B11240,76,3,0,matched,`dynamic initializer for cAudioCueListProfile__Registrar'
+0x82B11290,40,3,0,matched,`dynamic initializer for g_pClass_cAudioEmitterOffsetProfile'
 0x82B112B8,104,5,0,todo,sub_82B112B8
-0x82B11320,76,3,0,todo,sub_82B11320
-0x82B11370,40,3,0,todo,sub_82B11370
+0x82B11320,76,3,0,matched,`dynamic initializer for cAudioEmitterOffsetProfile__Registrar'
+0x82B11370,40,3,0,matched,`dynamic initializer for g_pClass_cAudioEmitterProfile'
 0x82B11398,104,5,0,todo,sub_82B11398
-0x82B11400,76,3,0,todo,sub_82B11400
-0x82B11450,40,3,0,todo,sub_82B11450
+0x82B11400,76,3,0,matched,`dynamic initializer for cAudioEmitterProfile__Registrar'
+0x82B11450,40,3,0,matched,`dynamic initializer for g_pClass_cAudioEngineProfile'
 0x82B11478,104,5,0,todo,sub_82B11478
-0x82B114E0,76,3,0,todo,sub_82B114E0
-0x82B11530,40,3,0,todo,sub_82B11530
+0x82B114E0,76,3,0,matched,`dynamic initializer for cAudioEngineProfile__Registrar'
+0x82B11530,40,3,0,matched,`dynamic initializer for g_pClass_cAudioLandVehicleExtrasProfile'
 0x82B11558,104,5,0,todo,sub_82B11558
-0x82B115C0,76,3,0,todo,sub_82B115C0
-0x82B11610,40,3,0,todo,sub_82B11610
+0x82B115C0,76,3,0,matched,`dynamic initializer for cAudioLandVehicleExtrasProfile__Registrar'
+0x82B11610,40,3,0,matched,`dynamic initializer for g_pClass_cAudioLandVehicleProfile'
 0x82B11638,104,5,0,todo,sub_82B11638
-0x82B116A0,76,3,0,todo,sub_82B116A0
-0x82B116F0,76,3,0,todo,sub_82B116F0
-0x82B11818,40,3,0,todo,sub_82B11818
+0x82B116A0,76,3,0,matched,`dynamic initializer for cAudioLandVehicleProfile__Registrar'
+0x82B116F0,76,3,0,matched,`dynamic initializer for cAudioLogicRWSScriptObjectInterface__Registrar'
+0x82B11818,40,3,0,matched,`dynamic initializer for g_pClass_cAudioPointListProfile'
 0x82B11840,104,5,0,todo,sub_82B11840
-0x82B118A8,76,3,0,todo,sub_82B118A8
-0x82B118F8,40,3,0,todo,sub_82B118F8
+0x82B118A8,76,3,0,matched,`dynamic initializer for cAudioPointListProfile__Registrar'
+0x82B118F8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioSystemProfile'
 0x82B11920,104,5,0,todo,sub_82B11920
-0x82B11988,76,3,0,todo,sub_82B11988
-0x82B11A98,40,3,0,todo,sub_82B11A98
+0x82B11988,76,3,0,matched,`dynamic initializer for cAudioSystemProfile__Registrar'
+0x82B11A98,40,3,0,matched,`dynamic initializer for g_pClass_cAudioWeaponProfile'
 0x82B11AC0,104,5,0,todo,sub_82B11AC0
-0x82B11B28,76,3,0,todo,sub_82B11B28
-0x82B11B78,40,3,0,todo,sub_82B11B78
+0x82B11B28,76,3,0,matched,`dynamic initializer for cAudioWeaponProfile__Registrar'
+0x82B11B78,40,3,0,matched,`dynamic initializer for g_pClass_cAudioWheelsProfile'
 0x82B11BA0,104,5,0,todo,sub_82B11BA0
-0x82B11C08,76,3,0,todo,sub_82B11C08
-0x82B11C58,40,3,0,todo,sub_82B11C58
+0x82B11C08,76,3,0,matched,`dynamic initializer for cAudioWheelsProfile__Registrar'
+0x82B11C58,40,3,0,matched,`dynamic initializer for g_pClass_cAudioHornProfile'
 0x82B11C80,104,5,0,todo,sub_82B11C80
-0x82B11CE8,76,3,0,todo,sub_82B11CE8
-0x82B11D38,40,3,0,todo,sub_82B11D38
+0x82B11CE8,76,3,0,matched,`dynamic initializer for cAudioHornProfile__Registrar'
+0x82B11D38,40,3,0,matched,`dynamic initializer for g_pClass_cAudioVolumeGroupProfile'
 0x82B11D60,104,5,0,todo,sub_82B11D60
-0x82B11DC8,76,3,0,todo,sub_82B11DC8
+0x82B11DC8,76,3,0,matched,`dynamic initializer for cAudioVolumeGroupProfile__Registrar'
 0x82B11E18,84,4,0,todo,sub_82B11E18
 0x82B11E70,56,3,0,todo,sub_82B11E70
-0x82B11EA8,40,3,0,todo,sub_82B11EA8
+0x82B11EA8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioVocalManager'
 0x82B11ED0,104,5,0,todo,sub_82B11ED0
-0x82B11F38,76,3,0,todo,sub_82B11F38
+0x82B11F38,76,3,0,matched,`dynamic initializer for cAudioVocalManager__Registrar'
 0x82B11F88,76,4,0,todo,sub_82B11F88
 0x82B11FD8,76,4,0,todo,sub_82B11FD8
-0x82B12028,40,3,0,todo,sub_82B12028
+0x82B12028,40,3,0,matched,`dynamic initializer for g_pClass_cAudioRWSToolsProfile'
 0x82B12050,104,5,0,todo,sub_82B12050
-0x82B120B8,76,3,0,todo,sub_82B120B8
-0x82B12108,40,3,0,todo,sub_82B12108
+0x82B120B8,76,3,0,matched,`dynamic initializer for cAudioRWSToolsProfile__Registrar'
+0x82B12108,40,3,0,matched,`dynamic initializer for g_pClass_cAudioEmitterGroupProfile'
 0x82B12130,104,5,0,todo,sub_82B12130
-0x82B12198,76,3,0,todo,sub_82B12198
-0x82B121E8,40,3,0,todo,sub_82B121E8
+0x82B12198,76,3,0,matched,`dynamic initializer for cAudioEmitterGroupProfile__Registrar'
+0x82B121E8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioPositionProfile'
 0x82B12210,104,5,0,todo,sub_82B12210
-0x82B12278,76,3,0,todo,sub_82B12278
-0x82B122C8,40,3,0,todo,sub_82B122C8
+0x82B12278,76,3,0,matched,`dynamic initializer for cAudioPositionProfile__Registrar'
+0x82B122C8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioPortalsProfile'
 0x82B122F0,104,5,0,todo,sub_82B122F0
-0x82B12358,76,3,0,todo,sub_82B12358
-0x82B123A8,40,3,0,todo,sub_82B123A8
+0x82B12358,76,3,0,matched,`dynamic initializer for cAudioPortalsProfile__Registrar'
+0x82B123A8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioPropProfile'
 0x82B123D0,104,5,0,todo,sub_82B123D0
-0x82B12438,76,3,0,todo,sub_82B12438
-0x82B127E8,40,3,0,todo,sub_82B127E8
+0x82B12438,76,3,0,matched,`dynamic initializer for cAudioPropProfile__Registrar'
+0x82B127E8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioMiscProfile'
 0x82B12810,104,5,0,todo,sub_82B12810
-0x82B12878,76,3,0,todo,sub_82B12878
+0x82B12878,76,3,0,matched,`dynamic initializer for cAudioMiscProfile__Registrar'
 0x82B12908,84,4,0,todo,sub_82B12908
 0x82B129B8,788,4,0,todo,sub_82B129B8
 0x82B12CD0,196,4,0,todo,sub_82B12CD0
 0x82B12D98,132,4,0,todo,sub_82B12D98
 0x82B12E20,60,3,0,todo,sub_82B12E20
-0x82B12E60,40,3,0,todo,sub_82B12E60
+0x82B12E60,40,3,0,matched,`dynamic initializer for g_pClass_cCameraManager'
 0x82B12E88,104,5,0,todo,sub_82B12E88
-0x82B12EF0,76,3,0,todo,sub_82B12EF0
+0x82B12EF0,76,3,0,matched,`dynamic initializer for cCameraManager__Registrar'
 0x82B12F40,208,4,0,todo,sub_82B12F40
-0x82B13020,40,3,0,todo,sub_82B13020
+0x82B13020,40,3,0,matched,`dynamic initializer for g_pClass_cVirtualCamera'
 0x82B13048,104,5,0,todo,sub_82B13048
 0x82B130B0,104,5,0,todo,sub_82B130B0
-0x82B13118,76,3,0,todo,sub_82B13118
+0x82B13118,76,3,0,matched,`dynamic initializer for cVirtualCamera__Registrar'
 0x82B13168,208,4,0,todo,sub_82B13168
 0x82B13238,84,4,0,todo,sub_82B13238
 0x82B13380,148,3,0,todo,sub_82B13380
@@ -25375,20 +25375,20 @@ address,size,prolog_insns,has_eh,status,name
 0x82B13810,196,4,0,todo,sub_82B13810
 0x82B138D8,132,4,0,todo,sub_82B138D8
 0x82B13960,60,3,0,todo,sub_82B13960
-0x82B139B8,40,3,0,todo,sub_82B139B8
+0x82B139B8,40,3,0,matched,`dynamic initializer for g_pClass_cCwTransCharacter'
 0x82B139E0,104,5,0,todo,sub_82B139E0
-0x82B13A48,76,3,0,todo,sub_82B13A48
-0x82B13A98,84,4,0,todo,sub_82B13A98
-0x82B13AF0,40,3,0,todo,sub_82B13AF0
+0x82B13A48,76,3,0,matched,`dynamic initializer for cCwTransCharacter__Registrar'
+0x82B13A98,84,4,0,matched,`dynamic initializer for cCwTransCharacterSpawningRegistrar'
+0x82B13AF0,40,3,0,matched,`dynamic initializer for g_pClass_cCwCharacter'
 0x82B13B18,104,5,0,todo,sub_82B13B18
-0x82B13B80,76,3,0,todo,sub_82B13B80
-0x82B13BD0,84,4,0,todo,sub_82B13BD0
+0x82B13B80,76,3,0,matched,`dynamic initializer for cCwCharacter__Registrar'
+0x82B13BD0,84,4,0,matched,`dynamic initializer for cCwCharacterSpawningRegistrar'
 0x82B13C28,76,3,0,todo,sub_82B13C28
 0x82B13C78,76,4,0,todo,sub_82B13C78
-0x82B13CC8,40,3,0,todo,sub_82B13CC8
+0x82B13CC8,40,3,0,matched,`dynamic initializer for g_pClass_cCharacter'
 0x82B13CF0,104,5,0,todo,sub_82B13CF0
 0x82B13D58,76,3,0,todo,sub_82B13D58
-0x82B13DA8,84,4,0,todo,sub_82B13DA8
+0x82B13DA8,84,4,0,matched,`dynamic initializer for cCharacterSpawningRegistrar'
 0x82B13E00,208,4,0,todo,sub_82B13E00
 0x82B13ED0,76,4,0,todo,sub_82B13ED0
 0x82B13F30,52,3,0,todo,sub_82B13F30
@@ -25396,41 +25396,41 @@ address,size,prolog_insns,has_eh,status,name
 0x82B13FA0,52,3,0,todo,sub_82B13FA0
 0x82B13FD8,52,3,0,todo,sub_82B13FD8
 0x82B14010,52,3,0,todo,sub_82B14010
-0x82B14048,40,3,0,todo,sub_82B14048
+0x82B14048,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterInterface'
 0x82B14070,104,5,0,todo,sub_82B14070
-0x82B140D8,76,3,0,todo,sub_82B140D8
-0x82B14128,84,4,0,todo,sub_82B14128
+0x82B140D8,76,3,0,matched,`dynamic initializer for cCharacterInterface__Registrar'
+0x82B14128,84,4,0,matched,`dynamic initializer for cCharacterInterfaceSpawningRegistrar'
 0x82B14180,208,4,0,todo,sub_82B14180
 0x82B14250,76,4,0,todo,sub_82B14250
-0x82B142A0,40,3,0,todo,sub_82B142A0
+0x82B142A0,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterMotion'
 0x82B142C8,104,5,0,todo,sub_82B142C8
 0x82B14330,208,4,0,todo,sub_82B14330
-0x82B14440,40,3,0,todo,sub_82B14440
+0x82B14440,40,3,0,matched,`dynamic initializer for g_pClass_cCwCharacterWrapper'
 0x82B14468,104,5,0,todo,sub_82B14468
-0x82B144D0,76,3,0,todo,sub_82B144D0
-0x82B14520,84,4,0,todo,sub_82B14520
-0x82B14588,76,3,0,todo,sub_82B14588
-0x82B145D8,40,3,0,todo,sub_82B145D8
+0x82B144D0,76,3,0,matched,`dynamic initializer for cCwCharacterWrapper__Registrar'
+0x82B14520,84,4,0,matched,`dynamic initializer for cCwCharacterWrapperSpawningRegistrar'
+0x82B14588,76,3,0,matched,`dynamic initializer for cCharacterProfile__Registrar'
+0x82B145D8,40,3,0,matched,`dynamic initializer for g_pClass_cGenCharProfile'
 0x82B14600,104,5,0,todo,sub_82B14600
-0x82B14668,76,3,0,todo,sub_82B14668
-0x82B146B8,76,3,0,todo,sub_82B146B8
-0x82B14708,76,3,0,todo,sub_82B14708
+0x82B14668,76,3,0,matched,`dynamic initializer for cGenCharProfile__Registrar'
+0x82B146B8,76,3,0,matched,`dynamic initializer for cGlobalControlsProfile__Registrar'
+0x82B14708,76,3,0,matched,`dynamic initializer for cStrengthSkillProfile__Registrar'
 0x82B14790,140,6,0,todo,sub_82B14790
-0x82B14820,40,3,0,todo,sub_82B14820
+0x82B14820,40,3,0,matched,`dynamic initializer for g_pClass_cRagdollProfile'
 0x82B14848,104,5,0,todo,sub_82B14848
-0x82B148B0,76,3,0,todo,sub_82B148B0
+0x82B148B0,76,3,0,matched,`dynamic initializer for cRagdollProfile__Registrar'
 0x82B14950,84,4,0,todo,sub_82B14950
-0x82B151E8,76,3,0,todo,sub_82B151E8
+0x82B151E8,76,3,0,matched,`dynamic initializer for cGameDamageProfile__Registrar'
 0x82B152A8,148,3,0,todo,sub_82B152A8
 0x82B15380,84,4,0,todo,sub_82B15380
 0x82B15430,60,3,0,todo,sub_82B15430
 0x82B15470,788,4,0,todo,sub_82B15470
 0x82B15788,196,4,0,todo,sub_82B15788
 0x82B15850,132,4,0,todo,sub_82B15850
-0x82B158D8,40,3,0,todo,sub_82B158D8
+0x82B158D8,40,3,0,matched,`dynamic initializer for g_pClass_cCwTransCharacterWrapper'
 0x82B15900,104,5,0,todo,sub_82B15900
-0x82B15968,76,3,0,todo,sub_82B15968
-0x82B159B8,84,4,0,todo,sub_82B159B8
+0x82B15968,76,3,0,matched,`dynamic initializer for cCwTransCharacterWrapper__Registrar'
+0x82B159B8,84,4,0,matched,`dynamic initializer for cCwTransCharacterWrapperSpawningRegistrar'
 0x82B15A40,84,4,0,todo,sub_82B15A40
 0x82B15AF0,788,4,0,todo,sub_82B15AF0
 0x82B15E08,196,4,0,todo,sub_82B15E08
@@ -25471,7 +25471,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B17EE0,68,3,0,todo,sub_82B17EE0
 0x82B17F28,68,3,0,todo,sub_82B17F28
 0x82B17F70,68,3,0,todo,sub_82B17F70
-0x82B17FB8,40,3,0,todo,sub_82B17FB8
+0x82B17FB8,40,3,0,matched,`dynamic initializer for g_pClass_cScheduler'
 0x82B17FE0,104,5,0,todo,sub_82B17FE0
 0x82B180B0,52,3,0,todo,sub_82B180B0
 0x82B18C60,788,4,0,todo,sub_82B18C60
@@ -25512,7 +25512,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1B040,60,3,0,todo,sub_82B1B040
 0x82B1B2C0,84,4,0,todo,sub_82B1B2C0
 0x82B1B358,172,3,0,matched,`dynamic initializer for g_pClass_cDamage'
-0x82B1B438,76,3,0,todo,sub_82B1B438
+0x82B1B438,76,3,0,matched,`dynamic initializer for cDemoSettings__Registrar'
 0x82B1B488,84,4,0,todo,sub_82B1B488
 0x82B1B538,788,4,0,todo,sub_82B1B538
 0x82B1B850,196,4,0,todo,sub_82B1B850
@@ -25523,7 +25523,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1BDE8,196,4,0,todo,sub_82B1BDE8
 0x82B1BEB0,132,4,0,todo,sub_82B1BEB0
 0x82B1BF38,60,3,0,todo,sub_82B1BF38
-0x82B1BF78,76,3,0,todo,sub_82B1BF78
+0x82B1BF78,76,3,0,matched,`dynamic initializer for cGlassWall__Registrar'
 0x82B1BFC8,176,3,0,todo,cGlassWall::RetClass
 0x82B1C078,336,4,0,todo,sub_82B1C078
 0x82B1C1F8,84,4,0,todo,sub_82B1C1F8
@@ -25531,77 +25531,77 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1C5C0,196,4,0,todo,sub_82B1C5C0
 0x82B1C688,132,4,0,todo,sub_82B1C688
 0x82B1C710,60,3,0,todo,sub_82B1C710
-0x82B1C750,40,3,0,todo,sub_82B1C750
+0x82B1C750,40,3,0,matched,`dynamic initializer for g_pClass_cEquipment'
 0x82B1C778,104,5,0,todo,sub_82B1C778
-0x82B1C7E0,76,3,0,todo,sub_82B1C7E0
-0x82B1C830,84,4,0,todo,sub_82B1C830
+0x82B1C7E0,76,3,0,matched,`dynamic initializer for cEquipment__Registrar'
+0x82B1C830,84,4,0,matched,`dynamic initializer for cEquipmentSpawningRegistrar'
 0x82B1C9E8,208,4,0,todo,sub_82B1C9E8
-0x82B1CAB8,40,3,0,todo,sub_82B1CAB8
+0x82B1CAB8,40,3,0,matched,`dynamic initializer for g_pClass_cAmmoBox'
 0x82B1CAE0,104,5,0,todo,sub_82B1CAE0
-0x82B1CB48,76,3,0,todo,sub_82B1CB48
-0x82B1CB98,84,4,0,todo,sub_82B1CB98
+0x82B1CB48,76,3,0,matched,`dynamic initializer for cAmmoBox__Registrar'
+0x82B1CB98,84,4,0,matched,`dynamic initializer for cAmmoBoxSpawningRegistrar'
 0x82B1CBF0,84,4,0,todo,sub_82B1CBF0
-0x82B1CC48,40,3,0,todo,sub_82B1CC48
+0x82B1CC48,40,3,0,matched,`dynamic initializer for g_pClass_cCWFirearm'
 0x82B1CC70,104,5,0,todo,sub_82B1CC70
-0x82B1CCD8,76,3,0,todo,sub_82B1CCD8
-0x82B1CD28,84,4,0,todo,sub_82B1CD28
+0x82B1CCD8,76,3,0,matched,`dynamic initializer for cCWFirearm__Registrar'
+0x82B1CD28,84,4,0,matched,`dynamic initializer for cCWFirearmSpawningRegistrar'
 0x82B1CD80,208,4,0,todo,sub_82B1CD80
-0x82B1CE50,40,3,0,todo,sub_82B1CE50
+0x82B1CE50,40,3,0,matched,`dynamic initializer for g_pClass_cCWHeavyWeapon'
 0x82B1CE78,104,5,0,todo,sub_82B1CE78
-0x82B1CEE0,76,3,0,todo,sub_82B1CEE0
-0x82B1CF30,84,4,0,todo,sub_82B1CF30
+0x82B1CEE0,76,3,0,matched,`dynamic initializer for cCWHeavyWeapon__Registrar'
+0x82B1CF30,84,4,0,matched,`dynamic initializer for cCWHeavyWeaponSpawningRegistrar'
 0x82B1CF88,208,4,0,todo,sub_82B1CF88
-0x82B1D088,40,3,0,todo,sub_82B1D088
+0x82B1D088,40,3,0,matched,`dynamic initializer for g_pClass_cCWSatchelCharge'
 0x82B1D0B0,104,5,0,todo,sub_82B1D0B0
-0x82B1D118,76,3,0,todo,sub_82B1D118
-0x82B1D168,84,4,0,todo,sub_82B1D168
+0x82B1D118,76,3,0,matched,`dynamic initializer for cCWSatchelCharge__Registrar'
+0x82B1D168,84,4,0,matched,`dynamic initializer for cCWSatchelChargeSpawningRegistrar'
 0x82B1D1C0,208,4,0,todo,sub_82B1D1C0
 0x82B1D290,52,3,0,todo,sub_82B1D290
 0x82B1D2C8,52,3,0,todo,sub_82B1D2C8
-0x82B1D300,40,3,0,todo,sub_82B1D300
+0x82B1D300,40,3,0,matched,`dynamic initializer for g_pClass_cCWWeapon'
 0x82B1D328,104,5,0,todo,sub_82B1D328
-0x82B1D390,76,3,0,todo,sub_82B1D390
-0x82B1D3E0,84,4,0,todo,sub_82B1D3E0
+0x82B1D390,76,3,0,matched,`dynamic initializer for cCWWeapon__Registrar'
+0x82B1D3E0,84,4,0,matched,`dynamic initializer for cCWWeaponSpawningRegistrar'
 0x82B1D438,208,4,0,todo,sub_82B1D438
 0x82B1D508,84,4,0,todo,sub_82B1D508
-0x82B1D560,40,3,0,todo,sub_82B1D560
+0x82B1D560,40,3,0,matched,`dynamic initializer for g_pClass_cGrenade'
 0x82B1D588,104,5,0,todo,sub_82B1D588
-0x82B1D5F0,76,3,0,todo,sub_82B1D5F0
-0x82B1D640,84,4,0,todo,sub_82B1D640
+0x82B1D5F0,76,3,0,matched,`dynamic initializer for cGrenade__Registrar'
+0x82B1D640,84,4,0,matched,`dynamic initializer for cGrenadeSpawningRegistrar'
 0x82B1D6F0,208,4,0,todo,sub_82B1D6F0
-0x82B1D7C0,40,3,0,todo,sub_82B1D7C0
+0x82B1D7C0,40,3,0,matched,`dynamic initializer for g_pClass_cExplosiveGrenade'
 0x82B1D7E8,104,5,0,todo,sub_82B1D7E8
-0x82B1D850,76,3,0,todo,sub_82B1D850
-0x82B1D8A0,84,4,0,todo,sub_82B1D8A0
+0x82B1D850,76,3,0,matched,`dynamic initializer for cExplosiveGrenade__Registrar'
+0x82B1D8A0,84,4,0,matched,`dynamic initializer for cExplosiveGrenadeSpawningRegistrar'
 0x82B1D8F8,208,4,0,todo,sub_82B1D8F8
-0x82B1D9C8,40,3,0,todo,sub_82B1D9C8
+0x82B1D9C8,40,3,0,matched,`dynamic initializer for g_pClass_cShrapnelGrenade'
 0x82B1D9F0,104,5,0,todo,sub_82B1D9F0
-0x82B1DA58,76,3,0,todo,sub_82B1DA58
-0x82B1DAA8,84,4,0,todo,sub_82B1DAA8
-0x82B1DB00,40,3,0,todo,sub_82B1DB00
+0x82B1DA58,76,3,0,matched,`dynamic initializer for cShrapnelGrenade__Registrar'
+0x82B1DAA8,84,4,0,matched,`dynamic initializer for cShrapnelGrenadeSpawningRegistrar'
+0x82B1DB00,40,3,0,matched,`dynamic initializer for g_pClass_cSmokeGrenade'
 0x82B1DB28,104,5,0,todo,sub_82B1DB28
-0x82B1DB90,76,3,0,todo,sub_82B1DB90
-0x82B1DBE0,84,4,0,todo,sub_82B1DBE0
-0x82B1DC38,40,3,0,todo,sub_82B1DC38
+0x82B1DB90,76,3,0,matched,`dynamic initializer for cSmokeGrenade__Registrar'
+0x82B1DBE0,84,4,0,matched,`dynamic initializer for cSmokeGrenadeSpawningRegistrar'
+0x82B1DC38,40,3,0,matched,`dynamic initializer for g_pClass_cHWGrenadeProjectile'
 0x82B1DC60,104,5,0,todo,sub_82B1DC60
-0x82B1DCC8,76,3,0,todo,sub_82B1DCC8
-0x82B1DD18,84,4,0,todo,sub_82B1DD18
+0x82B1DCC8,76,3,0,matched,`dynamic initializer for cHWGrenadeProjectile__Registrar'
+0x82B1DD18,84,4,0,matched,`dynamic initializer for cHWGrenadeProjectileSpawningRegistrar'
 0x82B1DD70,208,4,0,todo,sub_82B1DD70
-0x82B1DE40,40,3,0,todo,sub_82B1DE40
+0x82B1DE40,40,3,0,matched,`dynamic initializer for g_pClass_cHWProjectile'
 0x82B1DE68,104,5,0,todo,sub_82B1DE68
-0x82B1DED0,76,3,0,todo,sub_82B1DED0
-0x82B1DF20,84,4,0,todo,sub_82B1DF20
+0x82B1DED0,76,3,0,matched,`dynamic initializer for cHWProjectile__Registrar'
+0x82B1DF20,84,4,0,matched,`dynamic initializer for cHWProjectileSpawningRegistrar'
 0x82B1DF78,208,4,0,todo,sub_82B1DF78
-0x82B1E048,40,3,0,todo,sub_82B1E048
+0x82B1E048,40,3,0,matched,`dynamic initializer for g_pClass_cWeapon'
 0x82B1E070,104,5,0,todo,sub_82B1E070
-0x82B1E0D8,76,3,0,todo,sub_82B1E0D8
-0x82B1E128,84,4,0,todo,sub_82B1E128
+0x82B1E0D8,76,3,0,matched,`dynamic initializer for cWeapon__Registrar'
+0x82B1E128,84,4,0,matched,`dynamic initializer for cWeaponSpawningRegistrar'
 0x82B1E288,208,4,0,todo,sub_82B1E288
-0x82B1E358,40,3,0,todo,sub_82B1E358
+0x82B1E358,40,3,0,matched,`dynamic initializer for g_pClass_cWeaponProjectile'
 0x82B1E380,104,5,0,todo,sub_82B1E380
-0x82B1E3E8,76,3,0,todo,sub_82B1E3E8
-0x82B1E438,84,4,0,todo,sub_82B1E438
-0x82B1E490,76,3,0,todo,sub_82B1E490
+0x82B1E3E8,76,3,0,matched,`dynamic initializer for cWeaponProjectile__Registrar'
+0x82B1E438,84,4,0,matched,`dynamic initializer for cWeaponProjectileSpawningRegistrar'
+0x82B1E490,76,3,0,matched,`dynamic initializer for cBulletData__Registrar'
 0x82B1E520,84,4,0,todo,sub_82B1E520
 0x82B1E5D0,60,3,0,todo,sub_82B1E5D0
 0x82B1E610,788,4,0,todo,sub_82B1E610
@@ -25616,10 +25616,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1F0D8,60,3,0,todo,sub_82B1F0D8
 0x82B1F118,52,3,0,todo,sub_82B1F118
 0x82B1F150,52,3,0,todo,sub_82B1F150
-0x82B1F188,76,3,0,todo,sub_82B1F188
-0x82B1F1E8,40,3,0,todo,sub_82B1F1E8
+0x82B1F188,76,3,0,matched,`dynamic initializer for cExplosionLevelInfo__Registrar'
+0x82B1F1E8,40,3,0,matched,`dynamic initializer for g_pClass_cExplosionManager'
 0x82B1F210,104,5,0,todo,sub_82B1F210
-0x82B1F278,80,3,0,todo,sub_82B1F278
+0x82B1F278,80,3,0,matched,`dynamic initializer for cExplosionManager__Registrar'
 0x82B1F2C8,208,4,0,todo,sub_82B1F2C8
 0x82B1F3C8,52,3,0,matched,`dynamic initializer for G_Fundamental'
 0x82B1F400,88,4,0,matched,`dynamic initializer for G_Spew'
@@ -25628,52 +25628,52 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1F928,196,4,0,todo,sub_82B1F928
 0x82B1F9F0,132,4,0,todo,sub_82B1F9F0
 0x82B1FA78,60,3,0,todo,sub_82B1FA78
-0x82B1FB88,40,3,0,todo,sub_82B1FB88
+0x82B1FB88,40,3,0,matched,`dynamic initializer for g_pClass_cGameManager'
 0x82B1FBB0,104,5,0,todo,sub_82B1FBB0
-0x82B1FC18,76,3,0,todo,sub_82B1FC18
-0x82B1FC68,84,4,0,todo,sub_82B1FC68
+0x82B1FC18,76,3,0,matched,`dynamic initializer for cGameManager__Registrar'
+0x82B1FC68,84,4,0,matched,`dynamic initializer for cGameManagerSpawningRegistrar'
 0x82B1FD18,84,4,0,todo,sub_82B1FD18
-0x82B1FD70,40,3,0,todo,sub_82B1FD70
+0x82B1FD70,40,3,0,matched,`dynamic initializer for g_pClass_cDeathMatch'
 0x82B1FD98,104,5,0,todo,sub_82B1FD98
-0x82B1FE00,76,3,0,todo,sub_82B1FE00
-0x82B1FE50,84,4,0,todo,sub_82B1FE50
-0x82B1FEA8,40,3,0,todo,sub_82B1FEA8
+0x82B1FE00,76,3,0,matched,`dynamic initializer for cDeathMatch__Registrar'
+0x82B1FE50,84,4,0,matched,`dynamic initializer for cDeathMatchSpawningRegistrar'
+0x82B1FEA8,40,3,0,matched,`dynamic initializer for g_pClass_cDemoGame'
 0x82B1FED0,104,5,0,todo,sub_82B1FED0
-0x82B1FF38,76,3,0,todo,sub_82B1FF38
-0x82B1FF88,84,4,0,todo,sub_82B1FF88
-0x82B1FFE0,40,3,0,todo,sub_82B1FFE0
+0x82B1FF38,76,3,0,matched,`dynamic initializer for cDemoGame__Registrar'
+0x82B1FF88,84,4,0,matched,`dynamic initializer for cDemoGameSpawningRegistrar'
+0x82B1FFE0,40,3,0,matched,`dynamic initializer for g_pClass_cPlayerStart'
 0x82B20008,104,5,0,todo,sub_82B20008
-0x82B20070,76,3,0,todo,sub_82B20070
-0x82B200C0,40,3,0,todo,sub_82B200C0
+0x82B20070,76,3,0,matched,`dynamic initializer for cPlayerStart__Registrar'
+0x82B200C0,40,3,0,matched,`dynamic initializer for g_pClass_cSpectatorGame'
 0x82B200E8,104,5,0,todo,sub_82B200E8
-0x82B20150,76,3,0,todo,sub_82B20150
-0x82B201A0,84,4,0,todo,sub_82B201A0
-0x82B20218,40,3,0,todo,sub_82B20218
+0x82B20150,76,3,0,matched,`dynamic initializer for cSpectatorGame__Registrar'
+0x82B201A0,84,4,0,matched,`dynamic initializer for cSpectatorGameSpawningRegistrar'
+0x82B20218,40,3,0,matched,`dynamic initializer for g_pClass_cStarGame'
 0x82B20240,104,5,0,todo,sub_82B20240
-0x82B202A8,76,3,0,todo,sub_82B202A8
-0x82B202F8,84,4,0,todo,sub_82B202F8
-0x82B20360,40,3,0,todo,sub_82B20360
+0x82B202A8,76,3,0,matched,`dynamic initializer for cStarGame__Registrar'
+0x82B202F8,84,4,0,matched,`dynamic initializer for cStarGameSpawningRegistrar'
+0x82B20360,40,3,0,matched,`dynamic initializer for g_pClass_cSphereGame'
 0x82B20388,104,5,0,todo,sub_82B20388
-0x82B203F0,76,3,0,todo,sub_82B203F0
-0x82B20440,84,4,0,todo,sub_82B20440
-0x82B20498,40,3,0,todo,sub_82B20498
+0x82B203F0,76,3,0,matched,`dynamic initializer for cSphereGame__Registrar'
+0x82B20440,84,4,0,matched,`dynamic initializer for cSphereGameSpawningRegistrar'
+0x82B20498,40,3,0,matched,`dynamic initializer for g_pClass_cJammerGame'
 0x82B204C0,104,5,0,todo,sub_82B204C0
-0x82B20528,76,3,0,todo,sub_82B20528
-0x82B20578,84,4,0,todo,sub_82B20578
-0x82B205D0,76,3,0,todo,sub_82B205D0
-0x82B20620,40,3,0,todo,sub_82B20620
+0x82B20528,76,3,0,matched,`dynamic initializer for cJammerGame__Registrar'
+0x82B20578,84,4,0,matched,`dynamic initializer for cJammerGameSpawningRegistrar'
+0x82B205D0,76,3,0,matched,`dynamic initializer for cJammerZone__Registrar'
+0x82B20620,40,3,0,matched,`dynamic initializer for g_pClass_cRollIt'
 0x82B20648,104,5,0,todo,sub_82B20648
-0x82B206B0,76,3,0,todo,sub_82B206B0
-0x82B20700,84,4,0,todo,sub_82B20700
-0x82B20758,76,3,0,todo,sub_82B20758
-0x82B207A8,40,3,0,todo,sub_82B207A8
+0x82B206B0,76,3,0,matched,`dynamic initializer for cRollIt__Registrar'
+0x82B20700,84,4,0,matched,`dynamic initializer for cRollItSpawningRegistrar'
+0x82B20758,76,3,0,matched,`dynamic initializer for cRollItGoalZone__Registrar'
+0x82B207A8,40,3,0,matched,`dynamic initializer for g_pClass_cMainGame'
 0x82B207D0,104,5,0,todo,sub_82B207D0
-0x82B20838,76,3,0,todo,sub_82B20838
-0x82B20888,84,4,0,todo,sub_82B20888
-0x82B208E0,40,3,0,todo,sub_82B208E0
+0x82B20838,76,3,0,matched,`dynamic initializer for cMainGame__Registrar'
+0x82B20888,84,4,0,matched,`dynamic initializer for cMainGameSpawningRegistrar'
+0x82B208E0,40,3,0,matched,`dynamic initializer for g_pClass_cTimeTrialGame'
 0x82B20908,104,5,0,todo,sub_82B20908
-0x82B20970,76,3,0,todo,sub_82B20970
-0x82B209C0,84,4,0,todo,sub_82B209C0
+0x82B20970,76,3,0,matched,`dynamic initializer for cTimeTrialGame__Registrar'
+0x82B209C0,84,4,0,matched,`dynamic initializer for cTimeTrialGameSpawningRegistrar'
 0x82B20A58,84,4,0,todo,sub_82B20A58
 0x82B20B08,788,4,0,todo,sub_82B20B08
 0x82B20E20,196,4,0,todo,sub_82B20E20
@@ -25684,19 +25684,19 @@ address,size,prolog_insns,has_eh,status,name
 0x82B210D0,788,4,0,todo,sub_82B210D0
 0x82B213E8,196,4,0,todo,sub_82B213E8
 0x82B214B0,132,4,0,todo,sub_82B214B0
-0x82B21568,40,3,0,todo,sub_82B21568
+0x82B21568,40,3,0,matched,`dynamic initializer for g_pClass_cGameBase'
 0x82B21590,104,5,0,todo,sub_82B21590
 0x82B215F8,76,3,0,todo,sub_82B215F8
-0x82B21648,84,4,0,todo,sub_82B21648
+0x82B21648,84,4,0,matched,`dynamic initializer for cGameBaseSpawningRegistrar'
 0x82B216A0,208,4,0,todo,sub_82B216A0
-0x82B21770,40,3,0,todo,sub_82B21770
+0x82B21770,40,3,0,matched,`dynamic initializer for g_pClass_cNonGameBase'
 0x82B21798,104,5,0,todo,sub_82B21798
-0x82B21800,76,3,0,todo,sub_82B21800
-0x82B21850,84,4,0,todo,sub_82B21850
+0x82B21800,76,3,0,matched,`dynamic initializer for cNonGameBase__Registrar'
+0x82B21850,84,4,0,matched,`dynamic initializer for cNonGameBaseSpawningRegistrar'
 0x82B218A8,208,4,0,todo,sub_82B218A8
 0x82B21978,76,4,0,todo,sub_82B21978
-0x82B219C8,40,3,0,todo,sub_82B219C8
-0x82B219F0,40,3,0,todo,sub_82B219F0
+0x82B219C8,40,3,0,matched,`dynamic initializer for g_pClass_cManagerBase'
+0x82B219F0,40,3,0,matched,`dynamic initializer for g_pClass_cLimboListManager'
 0x82B21A18,104,5,0,todo,sub_82B21A18
 0x82B21B08,788,4,0,todo,sub_82B21B08
 0x82B21E20,196,4,0,todo,sub_82B21E20
@@ -25711,19 +25711,19 @@ address,size,prolog_insns,has_eh,status,name
 0x82B22630,132,4,0,todo,sub_82B22630
 0x82B226B8,60,3,0,todo,sub_82B226B8
 0x82B22780,92,4,0,todo,sub_82B22780
-0x82B22AD8,76,3,0,todo,sub_82B22AD8
-0x82B22B28,76,3,0,todo,sub_82B22B28
+0x82B22AD8,76,3,0,matched,`dynamic initializer for cMovableLight__Registrar'
+0x82B22B28,76,3,0,matched,`dynamic initializer for cScreenCapture__Registrar'
 0x82B22C40,80,3,0,todo,sub_82B22C40
 0x82B22DB0,60,3,0,todo,sub_82B22DB0
 0x82B22DF0,84,4,0,todo,sub_82B22DF0
 0x82B22EA0,788,4,0,todo,sub_82B22EA0
 0x82B231B8,196,4,0,todo,sub_82B231B8
 0x82B23280,132,4,0,todo,sub_82B23280
-0x82B23308,76,3,0,todo,sub_82B23308
-0x82B23358,40,3,0,todo,sub_82B23358
+0x82B23308,76,3,0,matched,`dynamic initializer for cGameSessionManager__Registrar'
+0x82B23358,40,3,0,matched,`dynamic initializer for g_pClass_cGameSessionManager'
 0x82B23380,104,5,0,todo,sub_82B23380
-0x82B233E8,76,3,0,todo,sub_82B233E8
-0x82B23438,40,3,0,todo,sub_82B23438
+0x82B233E8,76,3,0,matched,`dynamic initializer for cPlayerSession__Registrar'
+0x82B23438,40,3,0,matched,`dynamic initializer for g_pClass_cPlayerSession'
 0x82B23460,104,5,0,todo,sub_82B23460
 0x82B234F8,84,4,0,todo,sub_82B234F8
 0x82B235A8,788,4,0,todo,sub_82B235A8
@@ -25737,18 +25737,18 @@ address,size,prolog_insns,has_eh,status,name
 0x82B23FC8,52,3,0,todo,sub_82B23FC8
 0x82B24000,52,3,0,todo,sub_82B24000
 0x82B24038,60,3,0,todo,sub_82B24038
-0x82B24078,40,3,0,todo,sub_82B24078
+0x82B24078,40,3,0,matched,`dynamic initializer for g_pClass_cGangInfo'
 0x82B240A0,104,5,0,todo,sub_82B240A0
 0x82B24108,208,4,0,todo,sub_82B24108
-0x82B241D8,40,3,0,todo,sub_82B241D8
+0x82B241D8,40,3,0,matched,`dynamic initializer for g_pClass_cBossInfo'
 0x82B24200,104,5,0,todo,sub_82B24200
 0x82B24268,208,4,0,todo,sub_82B24268
-0x82B24338,40,3,0,todo,sub_82B24338
+0x82B24338,40,3,0,matched,`dynamic initializer for g_pClass_cGangManager'
 0x82B24360,104,5,0,todo,sub_82B24360
 0x82B243C8,208,4,0,todo,sub_82B243C8
 0x82B24498,76,4,0,todo,sub_82B24498
 0x82B244E8,76,4,0,todo,sub_82B244E8
-0x82B24568,40,3,0,todo,sub_82B24568
+0x82B24568,40,3,0,matched,`dynamic initializer for g_pClass_cDebugPageHandler'
 0x82B24590,60,3,0,todo,sub_82B24590
 0x82B245D0,84,4,0,todo,sub_82B245D0
 0x82B24680,788,4,0,todo,sub_82B24680
@@ -25757,12 +25757,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82B24AE8,208,4,0,todo,sub_82B24AE8
 0x82B24BF8,208,4,0,todo,sub_82B24BF8
 0x82B24CC8,392,4,0,todo,sub_82B24CC8
-0x82B24EC0,76,3,0,todo,sub_82B24EC0
+0x82B24EC0,76,3,0,matched,`dynamic initializer for cHUDSettings__Registrar'
 0x82B24F10,172,3,0,matched,`dynamic initializer for g_pClass_cHUDDebugMessage'
-0x82B24FC0,76,3,0,todo,sub_82B24FC0
+0x82B24FC0,76,3,0,matched,`dynamic initializer for cHUDDebugMessage__Registrar'
 0x82B25050,52,3,0,todo,sub_82B25050
 0x82B25088,60,3,0,todo,sub_82B25088
-0x82B250C8,40,3,0,todo,sub_82B250C8
+0x82B250C8,40,3,0,matched,`dynamic initializer for g_pClass_cGameControlManager'
 0x82B250F0,104,5,0,todo,sub_82B250F0
 0x82B25168,172,4,0,todo,sub_82B25168
 0x82B25248,84,4,0,todo,sub_82B25248
@@ -25785,7 +25785,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B263D8,788,4,0,todo,sub_82B263D8
 0x82B266F0,196,4,0,todo,sub_82B266F0
 0x82B267B8,132,4,0,todo,sub_82B267B8
-0x82B26840,76,3,0,todo,sub_82B26840
+0x82B26840,76,3,0,matched,`dynamic initializer for cAchievementAndLeaderBoardInfoHandler__Registrar'
 0x82B268C0,60,3,0,todo,sub_82B268C0
 0x82B26900,84,4,0,todo,sub_82B26900
 0x82B269B0,788,4,0,todo,sub_82B269B0
@@ -25800,15 +25800,15 @@ address,size,prolog_insns,has_eh,status,name
 0x82B27460,60,3,0,todo,sub_82B27460
 0x82B274D0,60,3,0,todo,sub_82B274D0
 0x82B27540,60,3,0,todo,sub_82B27540
-0x82B27580,40,3,0,todo,sub_82B27580
+0x82B27580,40,3,0,matched,`dynamic initializer for g_pClass_cNetBase'
 0x82B275A8,104,5,0,todo,sub_82B275A8
 0x82B27610,84,4,0,todo,sub_82B27610
 0x82B276C0,788,4,0,todo,sub_82B276C0
 0x82B279D8,196,4,0,todo,sub_82B279D8
 0x82B27AA0,132,4,0,todo,sub_82B27AA0
-0x82B27B28,40,3,0,todo,sub_82B27B28
+0x82B27B28,40,3,0,matched,`dynamic initializer for g_pClass_cNetBaseManager'
 0x82B27B50,104,5,0,todo,sub_82B27B50
-0x82B27BB8,40,3,0,todo,sub_82B27BB8
+0x82B27BB8,40,3,0,matched,`dynamic initializer for g_pClass_cNetCommManager'
 0x82B27BE0,104,5,0,todo,sub_82B27BE0
 0x82B27C78,60,3,0,todo,sub_82B27C78
 0x82B27CB8,84,4,0,todo,sub_82B27CB8
@@ -25840,117 +25840,117 @@ address,size,prolog_insns,has_eh,status,name
 0x82B29000,196,4,0,todo,sub_82B29000
 0x82B290C8,132,4,0,todo,sub_82B290C8
 0x82B29150,60,3,0,todo,sub_82B29150
-0x82B29190,40,3,0,todo,sub_82B29190
+0x82B29190,40,3,0,matched,`dynamic initializer for g_pClass_cPerformanceScaler'
 0x82B291B8,104,5,0,todo,sub_82B291B8
 0x82B29260,84,4,0,todo,sub_82B29260
 0x82B29310,788,4,0,todo,sub_82B29310
 0x82B29628,196,4,0,todo,sub_82B29628
 0x82B296F0,132,4,0,todo,sub_82B296F0
 0x82B29778,60,3,0,todo,sub_82B29778
-0x82B297B8,40,3,0,todo,sub_82B297B8
+0x82B297B8,40,3,0,matched,`dynamic initializer for g_pClass_cAITrigger'
 0x82B297E0,104,5,0,todo,sub_82B297E0
-0x82B29848,76,3,0,todo,sub_82B29848
-0x82B29898,84,4,0,todo,sub_82B29898
+0x82B29848,76,3,0,matched,`dynamic initializer for cAITrigger__Registrar'
+0x82B29898,84,4,0,matched,`dynamic initializer for cAITriggerSpawningRegistrar'
 0x82B298F0,208,4,0,todo,sub_82B298F0
-0x82B299C0,40,3,0,todo,sub_82B299C0
+0x82B299C0,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterPickup'
 0x82B299E8,104,5,0,todo,sub_82B299E8
-0x82B29A50,76,3,0,todo,sub_82B29A50
-0x82B29AA0,84,4,0,todo,sub_82B29AA0
-0x82B29AF8,40,3,0,todo,sub_82B29AF8
+0x82B29A50,76,3,0,matched,`dynamic initializer for cCharacterPickup__Registrar'
+0x82B29AA0,84,4,0,matched,`dynamic initializer for cCharacterPickupSpawningRegistrar'
+0x82B29AF8,40,3,0,matched,`dynamic initializer for g_pClass_cPhantomBody'
 0x82B29B20,104,5,0,todo,sub_82B29B20
-0x82B29B88,76,3,0,todo,sub_82B29B88
-0x82B29BD8,84,4,0,todo,sub_82B29BD8
-0x82B29C30,40,3,0,todo,sub_82B29C30
+0x82B29B88,76,3,0,matched,`dynamic initializer for cPhantomBody__Registrar'
+0x82B29BD8,84,4,0,matched,`dynamic initializer for cPhantomBodySpawningRegistrar'
+0x82B29C30,40,3,0,matched,`dynamic initializer for g_pClass_cStarPickup'
 0x82B29C58,104,5,0,todo,sub_82B29C58
-0x82B29CC0,76,3,0,todo,sub_82B29CC0
-0x82B29D10,84,4,0,todo,sub_82B29D10
+0x82B29CC0,76,3,0,matched,`dynamic initializer for cStarPickup__Registrar'
+0x82B29D10,84,4,0,matched,`dynamic initializer for cStarPickupSpawningRegistrar'
 0x82B29D98,788,4,0,todo,sub_82B29D98
 0x82B2A0B0,196,4,0,todo,sub_82B2A0B0
 0x82B2A178,132,4,0,todo,sub_82B2A178
 0x82B2A200,84,4,0,todo,sub_82B2A200
-0x82B2A2B0,40,3,0,todo,sub_82B2A2B0
+0x82B2A2B0,40,3,0,matched,`dynamic initializer for g_pClass_cBody'
 0x82B2A2D8,104,5,0,todo,sub_82B2A2D8
 0x82B2A340,104,5,0,todo,sub_82B2A340
 0x82B2A3A8,76,3,0,todo,sub_82B2A3A8
-0x82B2A3F8,84,4,0,todo,sub_82B2A3F8
+0x82B2A3F8,84,4,0,matched,`dynamic initializer for cBodySpawningRegistrar'
 0x82B2A450,208,4,0,todo,sub_82B2A450
 0x82B2A520,60,3,0,todo,sub_82B2A520
-0x82B2A560,40,3,0,todo,sub_82B2A560
+0x82B2A560,40,3,0,matched,`dynamic initializer for g_pClass_cDynamicBody'
 0x82B2A588,104,5,0,todo,sub_82B2A588
-0x82B2A5F0,76,3,0,todo,sub_82B2A5F0
-0x82B2A640,84,4,0,todo,sub_82B2A640
+0x82B2A5F0,76,3,0,matched,`dynamic initializer for cDynamicBody__Registrar'
+0x82B2A640,84,4,0,matched,`dynamic initializer for cDynamicBodySpawningRegistrar'
 0x82B2A698,208,4,0,todo,sub_82B2A698
-0x82B2A768,40,3,0,todo,sub_82B2A768
+0x82B2A768,40,3,0,matched,`dynamic initializer for g_pClass_cStaticBody'
 0x82B2A790,104,5,0,todo,sub_82B2A790
-0x82B2A7F8,76,3,0,todo,sub_82B2A7F8
-0x82B2A958,40,3,0,todo,sub_82B2A958
+0x82B2A7F8,76,3,0,matched,`dynamic initializer for cStaticBody__Registrar'
+0x82B2A958,40,3,0,matched,`dynamic initializer for g_pClass_cPhysicsUniverse'
 0x82B2A980,104,5,0,todo,sub_82B2A980
 0x82B2A9E8,104,5,0,todo,sub_82B2A9E8
 0x82B2AA50,76,3,0,todo,sub_82B2AA50
 0x82B2AAA0,108,4,0,todo,sub_82B2AAA0
-0x82B2AC30,40,3,0,todo,sub_82B2AC30
+0x82B2AC30,40,3,0,matched,`dynamic initializer for g_pClass_cSurfaceProfile'
 0x82B2AC58,104,5,0,todo,sub_82B2AC58
-0x82B2ACC0,76,3,0,todo,sub_82B2ACC0
-0x82B2AD10,40,3,0,todo,sub_82B2AD10
+0x82B2ACC0,76,3,0,matched,`dynamic initializer for cSurfaceProfile__Registrar'
+0x82B2AD10,40,3,0,matched,`dynamic initializer for g_pClass_cWaterProfile'
 0x82B2AD38,104,5,0,todo,sub_82B2AD38
 0x82B2ADA0,104,5,0,todo,sub_82B2ADA0
-0x82B2AE08,76,3,0,todo,sub_82B2AE08
+0x82B2AE08,76,3,0,matched,`dynamic initializer for cWaterProfile__Registrar'
 0x82B2B388,60,3,0,todo,sub_82B2B388
 0x82B2B3C8,60,3,0,todo,sub_82B2B3C8
-0x82B2B408,76,3,0,todo,sub_82B2B408
-0x82B2B458,76,3,0,todo,sub_82B2B458
-0x82B2B4A8,40,3,0,todo,sub_82B2B4A8
+0x82B2B408,76,3,0,matched,`dynamic initializer for cCarProfile__Registrar'
+0x82B2B458,76,3,0,matched,`dynamic initializer for cEightWheelerProfile__Registrar'
+0x82B2B4A8,40,3,0,matched,`dynamic initializer for g_pClass_cGenVehicleProfile'
 0x82B2B4D0,104,5,0,todo,sub_82B2B4D0
-0x82B2B538,76,3,0,todo,sub_82B2B538
-0x82B2B588,76,3,0,todo,sub_82B2B588
-0x82B2B5D8,76,3,0,todo,sub_82B2B5D8
-0x82B2B628,76,3,0,todo,sub_82B2B628
-0x82B2B678,76,3,0,todo,sub_82B2B678
-0x82B2B6C8,76,3,0,todo,sub_82B2B6C8
-0x82B2B718,40,3,0,todo,sub_82B2B718
-0x82B2B740,40,3,0,todo,sub_82B2B740
+0x82B2B538,76,3,0,matched,`dynamic initializer for cGenVehicleProfile__Registrar'
+0x82B2B588,76,3,0,matched,`dynamic initializer for cLandVehicleProfile__Registrar'
+0x82B2B5D8,76,3,0,matched,`dynamic initializer for cRigidBodyProfile__Registrar'
+0x82B2B628,76,3,0,matched,`dynamic initializer for cSixWheelerProfile__Registrar'
+0x82B2B678,76,3,0,matched,`dynamic initializer for cCarDamageProfile__Registrar'
+0x82B2B6C8,76,3,0,matched,`dynamic initializer for cGenericCarDamageProfile__Registrar'
+0x82B2B718,40,3,0,matched,`dynamic initializer for g_pClass_cTransforming'
+0x82B2B740,40,3,0,matched,`dynamic initializer for g_pClass_cTransformingCar'
 0x82B2B768,104,5,0,todo,sub_82B2B768
 0x82B2B7D0,104,5,0,todo,sub_82B2B7D0
-0x82B2B838,76,3,0,todo,sub_82B2B838
-0x82B2B888,84,4,0,todo,sub_82B2B888
-0x82B2B8E0,40,3,0,todo,sub_82B2B8E0
+0x82B2B838,76,3,0,matched,`dynamic initializer for cTransformingCar__Registrar'
+0x82B2B888,84,4,0,matched,`dynamic initializer for cTransformingCarSpawningRegistrar'
+0x82B2B8E0,40,3,0,matched,`dynamic initializer for g_pClass_cTransformingTruck'
 0x82B2B908,104,5,0,todo,sub_82B2B908
 0x82B2B970,104,5,0,todo,sub_82B2B970
-0x82B2B9D8,76,3,0,todo,sub_82B2B9D8
-0x82B2BA28,84,4,0,todo,sub_82B2BA28
-0x82B2BA80,40,3,0,todo,sub_82B2BA80
+0x82B2B9D8,76,3,0,matched,`dynamic initializer for cTransformingTruck__Registrar'
+0x82B2BA28,84,4,0,matched,`dynamic initializer for cTransformingTruckSpawningRegistrar'
+0x82B2BA80,40,3,0,matched,`dynamic initializer for g_pClass_cCar'
 0x82B2BAA8,104,5,0,todo,sub_82B2BAA8
-0x82B2BB10,76,3,0,todo,sub_82B2BB10
-0x82B2BB60,84,4,0,todo,sub_82B2BB60
-0x82B2BBB8,40,3,0,todo,sub_82B2BBB8
+0x82B2BB10,76,3,0,matched,`dynamic initializer for cCar__Registrar'
+0x82B2BB60,84,4,0,matched,`dynamic initializer for cCarSpawningRegistrar'
+0x82B2BBB8,40,3,0,matched,`dynamic initializer for g_pClass_cLandVehicle'
 0x82B2BBE0,104,5,0,todo,sub_82B2BBE0
-0x82B2BC48,76,3,0,todo,sub_82B2BC48
-0x82B2BC98,84,4,0,todo,sub_82B2BC98
-0x82B2BCF0,40,3,0,todo,sub_82B2BCF0
+0x82B2BC48,76,3,0,matched,`dynamic initializer for cLandVehicle__Registrar'
+0x82B2BC98,84,4,0,matched,`dynamic initializer for cLandVehicleSpawningRegistrar'
+0x82B2BCF0,40,3,0,matched,`dynamic initializer for g_pClass_cTruck'
 0x82B2BD18,104,5,0,todo,sub_82B2BD18
-0x82B2BD80,76,3,0,todo,sub_82B2BD80
-0x82B2BDD0,84,4,0,todo,sub_82B2BDD0
+0x82B2BD80,76,3,0,matched,`dynamic initializer for cTruck__Registrar'
+0x82B2BDD0,84,4,0,matched,`dynamic initializer for cTruckSpawningRegistrar'
 0x82B2BE28,52,3,0,todo,sub_82B2BE28
 0x82B2BE60,52,3,0,todo,sub_82B2BE60
 0x82B2BEB0,84,4,0,todo,sub_82B2BEB0
-0x82B2BF08,40,3,0,todo,sub_82B2BF08
+0x82B2BF08,40,3,0,matched,`dynamic initializer for g_pClass_cVehicle'
 0x82B2BF30,104,5,0,todo,sub_82B2BF30
-0x82B2BF98,76,3,0,todo,sub_82B2BF98
-0x82B2BFE8,84,4,0,todo,sub_82B2BFE8
+0x82B2BF98,76,3,0,matched,`dynamic initializer for cVehicle__Registrar'
+0x82B2BFE8,84,4,0,matched,`dynamic initializer for cVehicleSpawningRegistrar'
 0x82B2C040,208,4,0,todo,sub_82B2C040
-0x82B2C120,40,3,0,todo,sub_82B2C120
+0x82B2C120,40,3,0,matched,`dynamic initializer for g_pClass_cWheelGroup'
 0x82B2C148,104,5,0,todo,sub_82B2C148
 0x82B2C1B0,92,4,0,todo,sub_82B2C1B0
 0x82B2C210,92,4,0,todo,sub_82B2C210
-0x82B2C2F8,76,3,0,todo,sub_82B2C2F8
-0x82B2C348,40,3,0,todo,sub_82B2C348
+0x82B2C2F8,76,3,0,matched,`dynamic initializer for cWaterZone__Registrar'
+0x82B2C348,40,3,0,matched,`dynamic initializer for g_pClass_cWaterZone'
 0x82B2C370,104,5,0,todo,sub_82B2C370
-0x82B2C3D8,76,3,0,todo,sub_82B2C3D8
-0x82B2C428,40,3,0,todo,sub_82B2C428
+0x82B2C3D8,76,3,0,matched,`dynamic initializer for cStuntZone__Registrar'
+0x82B2C428,40,3,0,matched,`dynamic initializer for g_pClass_cStuntZone'
 0x82B2C450,104,5,0,todo,sub_82B2C450
-0x82B2C4B8,76,3,0,todo,sub_82B2C4B8
-0x82B2C508,76,3,0,todo,sub_82B2C508
-0x82B2C558,40,3,0,todo,sub_82B2C558
+0x82B2C4B8,76,3,0,matched,`dynamic initializer for cPickupProfile__Registrar'
+0x82B2C508,76,3,0,matched,`dynamic initializer for cPickup__Registrar'
+0x82B2C558,40,3,0,matched,`dynamic initializer for g_pClass_cPickup'
 0x82B2C580,104,5,0,todo,sub_82B2C580
 0x82B2C6D0,148,3,0,todo,sub_82B2C6D0
 0x82B2C798,788,4,0,todo,sub_82B2C798
@@ -25965,29 +25965,29 @@ address,size,prolog_insns,has_eh,status,name
 0x82B2D5D8,196,4,0,todo,sub_82B2D5D8
 0x82B2D6A0,132,4,0,todo,sub_82B2D6A0
 0x82B2D728,60,3,0,todo,sub_82B2D728
-0x82B2D768,40,3,0,todo,sub_82B2D768
+0x82B2D768,40,3,0,matched,`dynamic initializer for g_pClass_cPlayer'
 0x82B2D790,104,5,0,todo,sub_82B2D790
 0x82B2D7F8,104,5,0,todo,sub_82B2D7F8
-0x82B2D860,76,3,0,todo,sub_82B2D860
-0x82B2D8B0,84,4,0,todo,sub_82B2D8B0
+0x82B2D860,76,3,0,matched,`dynamic initializer for cPlayer__Registrar'
+0x82B2D8B0,84,4,0,matched,`dynamic initializer for cPlayerSpawningRegistrar'
 0x82B2D908,208,4,0,todo,sub_82B2D908
 0x82B2D9D8,76,4,0,todo,sub_82B2D9D8
-0x82B2DA28,40,3,0,todo,sub_82B2DA28
+0x82B2DA28,40,3,0,matched,`dynamic initializer for g_pClass_cDebugPlayer'
 0x82B2DA50,104,5,0,todo,sub_82B2DA50
-0x82B2DAB8,76,3,0,todo,sub_82B2DAB8
+0x82B2DAB8,76,3,0,matched,`dynamic initializer for cDebugPlayer__Registrar'
 0x82B2E130,788,4,0,todo,sub_82B2E130
 0x82B2E448,196,4,0,todo,sub_82B2E448
 0x82B2E510,132,4,0,todo,sub_82B2E510
 0x82B2E598,84,4,0,todo,sub_82B2E598
 0x82B2E6F8,60,3,0,todo,sub_82B2E6F8
 0x82B2E738,280,4,0,todo,sub_82B2E738
-0x82B2E850,40,3,0,todo,sub_82B2E850
+0x82B2E850,40,3,0,matched,`dynamic initializer for g_pClass_cPopulationManager'
 0x82B2E878,104,5,0,todo,sub_82B2E878
-0x82B2E8E0,76,3,0,todo,sub_82B2E8E0
+0x82B2E8E0,76,3,0,matched,`dynamic initializer for cPopulationManager__Registrar'
 0x82B2E930,208,4,0,todo,sub_82B2E930
-0x82B2EA00,40,3,0,todo,sub_82B2EA00
+0x82B2EA00,40,3,0,matched,`dynamic initializer for g_pClass_cParkedSpawnPoint'
 0x82B2EA28,104,5,0,todo,sub_82B2EA28
-0x82B2EA90,76,3,0,todo,sub_82B2EA90
+0x82B2EA90,76,3,0,matched,`dynamic initializer for cParkedSpawnPoint__Registrar'
 0x82B2EAE0,52,3,0,todo,sub_82B2EAE0
 0x82B2EB18,52,3,0,todo,sub_82B2EB18
 0x82B2EB80,60,3,0,todo,sub_82B2EB80
@@ -25998,73 +25998,73 @@ address,size,prolog_insns,has_eh,status,name
 0x82B2F0D8,52,3,0,todo,sub_82B2F0D8
 0x82B2F110,52,3,0,todo,sub_82B2F110
 0x82B2F148,84,4,0,todo,sub_82B2F148
-0x82B2F1A0,40,3,0,todo,sub_82B2F1A0
+0x82B2F1A0,40,3,0,matched,`dynamic initializer for g_pClass_cProp'
 0x82B2F1C8,104,5,0,todo,sub_82B2F1C8
-0x82B2F230,76,3,0,todo,sub_82B2F230
-0x82B2F280,84,4,0,todo,sub_82B2F280
+0x82B2F230,76,3,0,matched,`dynamic initializer for cProp__Registrar'
+0x82B2F280,84,4,0,matched,`dynamic initializer for cPropSpawningRegistrar'
 0x82B2F2D8,208,4,0,todo,sub_82B2F2D8
-0x82B2F3A8,40,3,0,todo,sub_82B2F3A8
+0x82B2F3A8,40,3,0,matched,`dynamic initializer for g_pClass_cTransVehicleDamageProp'
 0x82B2F3D0,104,5,0,todo,sub_82B2F3D0
-0x82B2F438,76,3,0,todo,sub_82B2F438
-0x82B2F488,84,4,0,todo,sub_82B2F488
-0x82B2F4E0,40,3,0,todo,sub_82B2F4E0
+0x82B2F438,76,3,0,matched,`dynamic initializer for cTransVehicleDamageProp__Registrar'
+0x82B2F488,84,4,0,matched,`dynamic initializer for cTransVehicleDamagePropSpawningRegistrar'
+0x82B2F4E0,40,3,0,matched,`dynamic initializer for g_pClass_cVehicleDamageProp'
 0x82B2F508,104,5,0,todo,sub_82B2F508
-0x82B2F570,76,3,0,todo,sub_82B2F570
-0x82B2F5C0,84,4,0,todo,sub_82B2F5C0
-0x82B2F618,40,3,0,todo,sub_82B2F618
+0x82B2F570,76,3,0,matched,`dynamic initializer for cVehicleDamageProp__Registrar'
+0x82B2F5C0,84,4,0,matched,`dynamic initializer for cVehicleDamagePropSpawningRegistrar'
+0x82B2F618,40,3,0,matched,`dynamic initializer for g_pClass_cBillboard'
 0x82B2F640,104,5,0,todo,sub_82B2F640
-0x82B2F6A8,76,3,0,todo,sub_82B2F6A8
-0x82B2F6F8,84,4,0,todo,sub_82B2F6F8
-0x82B2F798,40,3,0,todo,sub_82B2F798
+0x82B2F6A8,76,3,0,matched,`dynamic initializer for cBillboard__Registrar'
+0x82B2F6F8,84,4,0,matched,`dynamic initializer for cBillboardSpawningRegistrar'
+0x82B2F798,40,3,0,matched,`dynamic initializer for g_pClass_cHingedProp'
 0x82B2F7C0,104,5,0,todo,sub_82B2F7C0
-0x82B2F828,76,3,0,todo,sub_82B2F828
-0x82B2F878,84,4,0,todo,sub_82B2F878
+0x82B2F828,76,3,0,matched,`dynamic initializer for cHingedProp__Registrar'
+0x82B2F878,84,4,0,matched,`dynamic initializer for cHingedPropSpawningRegistrar'
 0x82B2F8D0,208,4,0,todo,sub_82B2F8D0
-0x82B2FBB0,40,3,0,todo,sub_82B2FBB0
+0x82B2FBB0,40,3,0,matched,`dynamic initializer for g_pClass_cMovingPlatform'
 0x82B2FBD8,104,5,0,todo,sub_82B2FBD8
-0x82B2FC40,76,3,0,todo,sub_82B2FC40
-0x82B2FC90,84,4,0,todo,sub_82B2FC90
-0x82B2FCE8,40,3,0,todo,sub_82B2FCE8
+0x82B2FC40,76,3,0,matched,`dynamic initializer for cMovingPlatform__Registrar'
+0x82B2FC90,84,4,0,matched,`dynamic initializer for cMovingPlatformSpawningRegistrar'
+0x82B2FCE8,40,3,0,matched,`dynamic initializer for g_pClass_cPivotBasedProp'
 0x82B2FD10,104,5,0,todo,sub_82B2FD10
-0x82B2FD78,76,3,0,todo,sub_82B2FD78
-0x82B2FDC8,84,4,0,todo,sub_82B2FDC8
-0x82B2FE78,40,3,0,todo,sub_82B2FE78
+0x82B2FD78,76,3,0,matched,`dynamic initializer for cPivotBasedProp__Registrar'
+0x82B2FDC8,84,4,0,matched,`dynamic initializer for cPivotBasedPropSpawningRegistrar'
+0x82B2FE78,40,3,0,matched,`dynamic initializer for g_pClass_cPrismaticProp'
 0x82B2FEA0,104,5,0,todo,sub_82B2FEA0
-0x82B2FF08,76,3,0,todo,sub_82B2FF08
-0x82B2FF58,84,4,0,todo,sub_82B2FF58
+0x82B2FF08,76,3,0,matched,`dynamic initializer for cPrismaticProp__Registrar'
+0x82B2FF58,84,4,0,matched,`dynamic initializer for cPrismaticPropSpawningRegistrar'
 0x82B2FFB0,208,4,0,todo,sub_82B2FFB0
-0x82B30290,40,3,0,todo,sub_82B30290
+0x82B30290,40,3,0,matched,`dynamic initializer for g_pClass_cPrismaticTrigger'
 0x82B302B8,104,5,0,todo,sub_82B302B8
-0x82B30320,76,3,0,todo,sub_82B30320
-0x82B30370,84,4,0,todo,sub_82B30370
-0x82B303C8,40,3,0,todo,sub_82B303C8
+0x82B30320,76,3,0,matched,`dynamic initializer for cPrismaticTrigger__Registrar'
+0x82B30370,84,4,0,matched,`dynamic initializer for cPrismaticTriggerSpawningRegistrar'
+0x82B303C8,40,3,0,matched,`dynamic initializer for g_pClass_cSpinningProp'
 0x82B303F0,104,5,0,todo,sub_82B303F0
-0x82B30458,76,3,0,todo,sub_82B30458
-0x82B304A8,84,4,0,todo,sub_82B304A8
+0x82B30458,76,3,0,matched,`dynamic initializer for cSpinningProp__Registrar'
+0x82B304A8,84,4,0,matched,`dynamic initializer for cSpinningPropSpawningRegistrar'
 0x82B30500,208,4,0,todo,sub_82B30500
-0x82B30870,40,3,0,todo,sub_82B30870
+0x82B30870,40,3,0,matched,`dynamic initializer for g_pClass_cHingedDoor'
 0x82B30898,104,5,0,todo,sub_82B30898
-0x82B30900,76,3,0,todo,sub_82B30900
-0x82B30950,84,4,0,todo,sub_82B30950
+0x82B30900,76,3,0,matched,`dynamic initializer for cHingedDoor__Registrar'
+0x82B30950,84,4,0,matched,`dynamic initializer for cHingedDoorSpawningRegistrar'
 0x82B309A8,208,4,0,todo,sub_82B309A8
-0x82B30B28,40,3,0,todo,sub_82B30B28
+0x82B30B28,40,3,0,matched,`dynamic initializer for g_pClass_cHingedSpawnDoor'
 0x82B30B50,104,5,0,todo,sub_82B30B50
-0x82B30BB8,76,3,0,todo,sub_82B30BB8
-0x82B30C08,84,4,0,todo,sub_82B30C08
+0x82B30BB8,76,3,0,matched,`dynamic initializer for cHingedSpawnDoor__Registrar'
+0x82B30C08,84,4,0,matched,`dynamic initializer for cHingedSpawnDoorSpawningRegistrar'
 0x82B30C60,208,4,0,todo,sub_82B30C60
-0x82B30D88,40,3,0,todo,sub_82B30D88
+0x82B30D88,40,3,0,matched,`dynamic initializer for g_pClass_cSlidingDoor'
 0x82B30DB0,104,5,0,todo,sub_82B30DB0
-0x82B30E18,76,3,0,todo,sub_82B30E18
-0x82B30E68,84,4,0,todo,sub_82B30E68
+0x82B30E18,76,3,0,matched,`dynamic initializer for cSlidingDoor__Registrar'
+0x82B30E68,84,4,0,matched,`dynamic initializer for cSlidingDoorSpawningRegistrar'
 0x82B30EC0,208,4,0,todo,sub_82B30EC0
-0x82B31040,40,3,0,todo,sub_82B31040
+0x82B31040,40,3,0,matched,`dynamic initializer for g_pClass_cTrafficLight'
 0x82B31068,104,5,0,todo,sub_82B31068
-0x82B310D0,76,3,0,todo,sub_82B310D0
-0x82B31120,84,4,0,todo,sub_82B31120
-0x82B31178,40,3,0,todo,sub_82B31178
+0x82B310D0,76,3,0,matched,`dynamic initializer for cTrafficLight__Registrar'
+0x82B31120,84,4,0,matched,`dynamic initializer for cTrafficLightSpawningRegistrar'
+0x82B31178,40,3,0,matched,`dynamic initializer for g_pClass_cSearchLight'
 0x82B311A0,104,5,0,todo,sub_82B311A0
-0x82B31208,76,3,0,todo,sub_82B31208
-0x82B31258,84,4,0,todo,sub_82B31258
+0x82B31208,76,3,0,matched,`dynamic initializer for cSearchLight__Registrar'
+0x82B31258,84,4,0,matched,`dynamic initializer for cSearchLightSpawningRegistrar'
 0x82B312B0,52,3,0,todo,sub_82B312B0
 0x82B312E8,52,3,0,todo,sub_82B312E8
 0x82B31320,52,3,0,todo,sub_82B31320
@@ -26078,67 +26078,67 @@ address,size,prolog_insns,has_eh,status,name
 0x82B31AC8,196,4,0,todo,sub_82B31AC8
 0x82B31B90,132,4,0,todo,sub_82B31B90
 0x82B31C18,60,3,0,todo,sub_82B31C18
-0x82B31C58,40,3,0,todo,sub_82B31C58
+0x82B31C58,40,3,0,matched,`dynamic initializer for g_pClass_cAgencyGarageDoor'
 0x82B31C80,104,5,0,todo,sub_82B31C80
-0x82B31CE8,76,3,0,todo,sub_82B31CE8
-0x82B31D38,84,4,0,todo,sub_82B31D38
+0x82B31CE8,76,3,0,matched,`dynamic initializer for cAgencyGarageDoor__Registrar'
+0x82B31D38,84,4,0,matched,`dynamic initializer for cAgencyGarageDoorSpawningRegistrar'
 0x82B31DC0,84,4,0,todo,sub_82B31DC0
 0x82B31E70,788,4,0,todo,sub_82B31E70
 0x82B32188,196,4,0,todo,sub_82B32188
 0x82B32250,132,4,0,todo,sub_82B32250
 0x82B322D8,60,3,0,todo,sub_82B322D8
-0x82B32318,40,3,0,todo,sub_82B32318
+0x82B32318,40,3,0,matched,`dynamic initializer for g_pClass_cAgencyGaragePlatform'
 0x82B32340,104,5,0,todo,sub_82B32340
-0x82B323A8,76,3,0,todo,sub_82B323A8
-0x82B323F8,84,4,0,todo,sub_82B323F8
+0x82B323A8,76,3,0,matched,`dynamic initializer for cAgencyGaragePlatform__Registrar'
+0x82B323F8,84,4,0,matched,`dynamic initializer for cAgencyGaragePlatformSpawningRegistrar'
 0x82B32530,84,4,0,todo,sub_82B32530
 0x82B325E0,788,4,0,todo,sub_82B325E0
 0x82B328F8,196,4,0,todo,sub_82B328F8
 0x82B329C0,132,4,0,todo,sub_82B329C0
 0x82B32A48,60,3,0,todo,sub_82B32A48
-0x82B32A88,40,3,0,todo,sub_82B32A88
+0x82B32A88,40,3,0,matched,`dynamic initializer for g_pClass_cLift'
 0x82B32AB0,104,5,0,todo,sub_82B32AB0
-0x82B32B18,76,3,0,todo,sub_82B32B18
-0x82B32B68,84,4,0,todo,sub_82B32B68
+0x82B32B18,76,3,0,matched,`dynamic initializer for cLift__Registrar'
+0x82B32B68,84,4,0,matched,`dynamic initializer for cLiftSpawningRegistrar'
 0x82B32BF0,84,4,0,todo,sub_82B32BF0
 0x82B32CA0,788,4,0,todo,sub_82B32CA0
 0x82B32FB8,196,4,0,todo,sub_82B32FB8
 0x82B33080,132,4,0,todo,sub_82B33080
 0x82B33108,60,3,0,todo,sub_82B33108
-0x82B33148,40,3,0,todo,sub_82B33148
+0x82B33148,40,3,0,matched,`dynamic initializer for g_pClass_cSpawnPortal'
 0x82B33170,104,5,0,todo,sub_82B33170
-0x82B331D8,76,3,0,todo,sub_82B331D8
-0x82B33228,84,4,0,todo,sub_82B33228
+0x82B331D8,76,3,0,matched,`dynamic initializer for cSpawnPortal__Registrar'
+0x82B33228,84,4,0,matched,`dynamic initializer for cSpawnPortalSpawningRegistrar'
 0x82B332B0,84,4,0,todo,sub_82B332B0
 0x82B33360,788,4,0,todo,sub_82B33360
 0x82B33678,196,4,0,todo,sub_82B33678
 0x82B33740,132,4,0,todo,sub_82B33740
 0x82B337C8,60,3,0,todo,sub_82B337C8
-0x82B33808,40,3,0,todo,sub_82B33808
+0x82B33808,40,3,0,matched,`dynamic initializer for g_pClass_cSupplyEntryPoint'
 0x82B33830,104,5,0,todo,sub_82B33830
-0x82B33898,76,3,0,todo,sub_82B33898
-0x82B338E8,84,4,0,todo,sub_82B338E8
+0x82B33898,76,3,0,matched,`dynamic initializer for cSupplyEntryPoint__Registrar'
+0x82B338E8,84,4,0,matched,`dynamic initializer for cSupplyEntryPointSpawningRegistrar'
 0x82B33970,84,4,0,todo,sub_82B33970
 0x82B33A20,788,4,0,todo,sub_82B33A20
 0x82B33D38,196,4,0,todo,sub_82B33D38
 0x82B33E00,132,4,0,todo,sub_82B33E00
 0x82B33E88,60,3,0,todo,sub_82B33E88
-0x82B33EC8,40,3,0,todo,sub_82B33EC8
+0x82B33EC8,40,3,0,matched,`dynamic initializer for g_pClass_cTeleporterDoor'
 0x82B33EF0,104,5,0,todo,sub_82B33EF0
-0x82B33F58,76,3,0,todo,sub_82B33F58
-0x82B33FA8,84,4,0,todo,sub_82B33FA8
+0x82B33F58,76,3,0,matched,`dynamic initializer for cTeleporterDoor__Registrar'
+0x82B33FA8,84,4,0,matched,`dynamic initializer for cTeleporterDoorSpawningRegistrar'
 0x82B34030,84,4,0,todo,sub_82B34030
 0x82B340E0,788,4,0,todo,sub_82B340E0
 0x82B343F8,196,4,0,todo,sub_82B343F8
 0x82B344C0,132,4,0,todo,sub_82B344C0
 0x82B34548,60,3,0,todo,sub_82B34548
-0x82B34588,40,3,0,todo,sub_82B34588
+0x82B34588,40,3,0,matched,`dynamic initializer for g_pClass_cWeaponCabinetDoor'
 0x82B345B0,104,5,0,todo,sub_82B345B0
-0x82B34618,76,3,0,todo,sub_82B34618
-0x82B34668,84,4,0,todo,sub_82B34668
+0x82B34618,76,3,0,matched,`dynamic initializer for cWeaponCabinetDoor__Registrar'
+0x82B34668,84,4,0,matched,`dynamic initializer for cWeaponCabinetDoorSpawningRegistrar'
 0x82B346F0,60,3,0,todo,sub_82B346F0
 0x82B34740,84,4,0,todo,sub_82B34740
-0x82B34798,40,3,0,todo,sub_82B34798
+0x82B34798,40,3,0,matched,`dynamic initializer for g_pClass_cReplay'
 0x82B347C0,104,5,0,todo,sub_82B347C0
 0x82B34828,84,4,0,todo,sub_82B34828
 0x82B348D8,788,4,0,todo,sub_82B348D8
@@ -26161,20 +26161,20 @@ address,size,prolog_insns,has_eh,status,name
 0x82B356F0,788,4,0,todo,sub_82B356F0
 0x82B35A08,196,4,0,todo,sub_82B35A08
 0x82B35AD0,132,4,0,todo,sub_82B35AD0
-0x82B35B58,40,3,0,todo,sub_82B35B58
+0x82B35B58,40,3,0,matched,`dynamic initializer for g_pClass_cExplosivesSkillProfile'
 0x82B35B80,104,5,0,todo,sub_82B35B80
-0x82B35BE8,76,3,0,todo,sub_82B35BE8
-0x82B35C38,40,3,0,todo,sub_82B35C38
+0x82B35BE8,76,3,0,matched,`dynamic initializer for cExplosivesSkillProfile__Registrar'
+0x82B35C38,40,3,0,matched,`dynamic initializer for g_pClass_cSkillProfile'
 0x82B35C60,104,5,0,todo,sub_82B35C60
-0x82B35CC8,76,3,0,todo,sub_82B35CC8
+0x82B35CC8,76,3,0,matched,`dynamic initializer for cSkillProfile__Registrar'
 0x82B35D18,60,3,0,todo,sub_82B35D18
 0x82B35D58,84,4,0,todo,sub_82B35D58
-0x82B35E08,40,3,0,todo,sub_82B35E08
+0x82B35E08,40,3,0,matched,`dynamic initializer for g_pClass_cSkillSet'
 0x82B35E30,104,5,0,todo,sub_82B35E30
-0x82B35E98,76,3,0,todo,sub_82B35E98
-0x82B35F90,40,3,0,todo,sub_82B35F90
+0x82B35E98,76,3,0,matched,`dynamic initializer for cRPGGlobalsInterface__Registrar'
+0x82B35F90,40,3,0,matched,`dynamic initializer for g_pClass_cPlayerStatManager'
 0x82B35FB8,104,5,0,todo,sub_82B35FB8
-0x82B36040,76,3,0,todo,sub_82B36040
+0x82B36040,76,3,0,matched,`dynamic initializer for cSkillPickupProfile__Registrar'
 0x82B360C0,84,4,0,todo,sub_82B360C0
 0x82B36170,788,4,0,todo,sub_82B36170
 0x82B36488,196,4,0,todo,sub_82B36488
@@ -26194,12 +26194,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82B37308,788,4,0,todo,sub_82B37308
 0x82B37620,196,4,0,todo,sub_82B37620
 0x82B376E8,132,4,0,todo,sub_82B376E8
-0x82B37770,40,3,0,todo,sub_82B37770
+0x82B37770,40,3,0,matched,`dynamic initializer for g_pClass_cScriptHost'
 0x82B37798,208,4,0,todo,sub_82B37798
 0x82B37868,60,3,0,todo,sub_82B37868
-0x82B378C8,40,3,0,todo,sub_82B378C8
+0x82B378C8,40,3,0,matched,`dynamic initializer for g_pClass_cScriptManager'
 0x82B378F0,104,5,0,todo,sub_82B378F0
-0x82B37958,76,3,0,todo,sub_82B37958
+0x82B37958,76,3,0,matched,`dynamic initializer for cScriptManager__Registrar'
 0x82B379A8,208,4,0,todo,sub_82B379A8
 0x82B37A78,64,3,0,todo,sub_82B37A78
 0x82B37AB8,64,3,0,todo,sub_82B37AB8
@@ -26215,7 +26215,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B37DA0,128,3,0,todo,sub_82B37DA0
 0x82B37E20,128,3,0,todo,sub_82B37E20
 0x82B37EA0,72,3,0,todo,sub_82B37EA0
-0x82B37F48,40,3,0,todo,sub_82B37F48
+0x82B37F48,40,3,0,matched,`dynamic initializer for g_pClass_cScriptFile'
 0x82B37F70,104,5,0,todo,sub_82B37F70
 0x82B37FD8,208,4,0,todo,sub_82B37FD8
 0x82B380A8,176,4,0,todo,sub_82B380A8
@@ -26232,12 +26232,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82B38930,208,4,0,todo,sub_82B38930
 0x82B38A00,208,4,0,todo,sub_82B38A00
 0x82B38AD0,60,3,0,todo,sub_82B38AD0
-0x82B38B30,40,3,0,todo,sub_82B38B30
+0x82B38B30,40,3,0,matched,`dynamic initializer for g_pClass_cTODNotification'
 0x82B38B58,104,5,0,todo,sub_82B38B58
-0x82B38BC0,40,3,0,todo,sub_82B38BC0
+0x82B38BC0,40,3,0,matched,`dynamic initializer for g_pClass_cTimeOfDay'
 0x82B38BE8,104,5,0,todo,sub_82B38BE8
 0x82B38C50,104,5,0,todo,sub_82B38C50
-0x82B38CB8,76,3,0,todo,sub_82B38CB8
+0x82B38CB8,76,3,0,matched,`dynamic initializer for cTimeOfDay__Registrar'
 0x82B38D08,208,4,0,todo,sub_82B38D08
 0x82B38DD8,208,4,0,todo,sub_82B38DD8
 0x82B38F48,788,4,0,todo,sub_82B38F48
@@ -26248,11 +26248,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82B397C0,132,4,0,todo,sub_82B397C0
 0x82B39848,84,4,0,todo,sub_82B39848
 0x82B398F8,60,3,0,todo,sub_82B398F8
-0x82B39938,76,3,0,todo,sub_82B39938
+0x82B39938,76,3,0,matched,`dynamic initializer for cSpeedTreeForest__Registrar'
 0x82B39AD8,788,4,0,todo,sub_82B39AD8
 0x82B39DF0,196,4,0,todo,sub_82B39DF0
 0x82B39EB8,132,4,0,todo,sub_82B39EB8
-0x82B39F40,40,3,0,todo,sub_82B39F40
+0x82B39F40,40,3,0,matched,`dynamic initializer for g_pClass_cStaticTree'
 0x82B39F68,104,5,0,todo,sub_82B39F68
 0x82B3A000,788,4,0,todo,sub_82B3A000
 0x82B3A318,196,4,0,todo,sub_82B3A318
@@ -26270,7 +26270,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B3B060,196,4,0,todo,sub_82B3B060
 0x82B3B128,132,4,0,todo,sub_82B3B128
 0x82B3B1B0,60,3,0,todo,sub_82B3B1B0
-0x82B3B2E8,40,3,0,todo,sub_82B3B2E8
+0x82B3B2E8,40,3,0,matched,`dynamic initializer for g_pClass_cTargetDebugManager'
 0x82B3B310,104,5,0,todo,sub_82B3B310
 0x82B3B3F8,60,3,0,todo,sub_82B3B3F8
 0x82B3B438,84,4,0,todo,sub_82B3B438
@@ -26278,14 +26278,14 @@ address,size,prolog_insns,has_eh,status,name
 0x82B3B800,196,4,0,todo,sub_82B3B800
 0x82B3B8C8,132,4,0,todo,sub_82B3B8C8
 0x82B3B9B8,52,3,0,todo,sub_82B3B9B8
-0x82B3BA28,40,3,0,todo,sub_82B3BA28
+0x82B3BA28,40,3,0,matched,`dynamic initializer for g_pClass_cVoAManager'
 0x82B3BA50,104,5,0,todo,sub_82B3BA50
-0x82B3BAB8,76,3,0,todo,sub_82B3BAB8
+0x82B3BAB8,76,3,0,matched,`dynamic initializer for cVoAProfile__Registrar'
 0x82B3BB08,172,3,0,matched,`dynamic initializer for g_pClass_cPoSManager'
-0x82B3BBD8,76,3,0,todo,sub_82B3BBD8
+0x82B3BBD8,76,3,0,matched,`dynamic initializer for cPoSProfile__Registrar'
 0x82B3BC28,172,3,0,matched,`dynamic initializer for g_pClass_cHUDPromptManager'
 0x82B3BD18,172,4,0,todo,sub_82B3BD18
-0x82B3BDC8,76,3,0,todo,sub_82B3BDC8
+0x82B3BDC8,76,3,0,matched,`dynamic initializer for cHUDPromptProfile__Registrar'
 0x82B3BE18,172,3,0,matched,`dynamic initializer for g_pClass_cCallBackManager'
 0x82B3BEC8,172,3,0,matched,`dynamic initializer for g_pClass_cInitialExperienceManager'
 0x82B3BF78,172,3,0,matched,`dynamic initializer for g_pClass_cTriggerManager'
@@ -26297,96 +26297,96 @@ address,size,prolog_insns,has_eh,status,name
 0x82B3E720,132,4,0,todo,sub_82B3E720
 0x82B3E7A8,84,4,0,todo,sub_82B3E7A8
 0x82B3E858,60,3,0,todo,sub_82B3E858
-0x82B3E898,40,3,0,todo,sub_82B3E898
+0x82B3E898,40,3,0,matched,`dynamic initializer for g_pClass_CCarController'
 0x82B3E8C0,104,5,0,todo,sub_82B3E8C0
-0x82B3E928,76,3,0,todo,sub_82B3E928
-0x82B3E978,84,4,0,todo,sub_82B3E978
-0x82B3E9E8,40,3,0,todo,sub_82B3E9E8
+0x82B3E928,76,3,0,matched,`dynamic initializer for CCarController__Registrar'
+0x82B3E978,84,4,0,matched,`dynamic initializer for CCarControllerSpawningRegistrar'
+0x82B3E9E8,40,3,0,matched,`dynamic initializer for g_pClass_cVehicleController'
 0x82B3EA10,104,5,0,todo,sub_82B3EA10
-0x82B3EA78,76,3,0,todo,sub_82B3EA78
-0x82B3EAC8,84,4,0,todo,sub_82B3EAC8
+0x82B3EA78,76,3,0,matched,`dynamic initializer for cVehicleController__Registrar'
+0x82B3EAC8,84,4,0,matched,`dynamic initializer for cVehicleControllerSpawningRegistrar'
 0x82B3EB20,92,4,0,todo,sub_82B3EB20
-0x82B3EB80,40,3,0,todo,sub_82B3EB80
+0x82B3EB80,40,3,0,matched,`dynamic initializer for g_pClass_cVehicleTrainer'
 0x82B3EBA8,104,5,0,todo,sub_82B3EBA8
 0x82B3EC10,104,5,0,todo,sub_82B3EC10
-0x82B3EC78,76,3,0,todo,sub_82B3EC78
+0x82B3EC78,76,3,0,matched,`dynamic initializer for cVehicleTrainer__Registrar'
 0x82B3ED30,788,4,0,todo,sub_82B3ED30
 0x82B3F048,196,4,0,todo,sub_82B3F048
 0x82B3F110,132,4,0,todo,sub_82B3F110
 0x82B3F198,84,4,0,todo,sub_82B3F198
 0x82B3F248,60,3,0,todo,sub_82B3F248
-0x82B3F458,40,3,0,todo,sub_82B3F458
+0x82B3F458,40,3,0,matched,`dynamic initializer for g_pClass_cOutlines'
 0x82B3F480,104,5,0,todo,sub_82B3F480
-0x82B3F4E8,76,3,0,todo,sub_82B3F4E8
+0x82B3F4E8,76,3,0,matched,`dynamic initializer for cOutlines__Registrar'
 0x82B3F580,84,4,0,todo,sub_82B3F580
 0x82B3F630,788,4,0,todo,sub_82B3F630
 0x82B3F948,196,4,0,todo,sub_82B3F948
 0x82B3FA10,132,4,0,todo,sub_82B3FA10
 0x82B3FA98,60,3,0,todo,sub_82B3FA98
-0x82B3FAD8,40,3,0,todo,sub_82B3FAD8
+0x82B3FAD8,40,3,0,matched,`dynamic initializer for g_pClass_cAgencyVision'
 0x82B3FB00,104,5,0,todo,sub_82B3FB00
-0x82B3FB68,76,3,0,todo,sub_82B3FB68
-0x82B3FBB8,40,3,0,todo,sub_82B3FBB8
+0x82B3FB68,76,3,0,matched,`dynamic initializer for cAgencyVision__Registrar'
+0x82B3FBB8,40,3,0,matched,`dynamic initializer for g_pClass_cBloom'
 0x82B3FBE0,104,5,0,todo,sub_82B3FBE0
-0x82B3FC48,76,3,0,todo,sub_82B3FC48
+0x82B3FC48,76,3,0,matched,`dynamic initializer for cBloom__Registrar'
 0x82B3FC98,92,4,0,todo,sub_82B3FC98
-0x82B3FCF8,40,3,0,todo,sub_82B3FCF8
+0x82B3FCF8,40,3,0,matched,`dynamic initializer for g_pClass_cOutlines2'
 0x82B3FD20,104,5,0,todo,sub_82B3FD20
-0x82B3FD88,76,3,0,todo,sub_82B3FD88
-0x82B3FDD8,40,3,0,todo,sub_82B3FDD8
+0x82B3FD88,76,3,0,matched,`dynamic initializer for cOutlines2__Registrar'
+0x82B3FDD8,40,3,0,matched,`dynamic initializer for g_pClass_cRenderToTextureManager'
 0x82B3FE00,104,5,0,todo,sub_82B3FE00
-0x82B3FE68,76,3,0,todo,sub_82B3FE68
-0x82B3FEB8,40,3,0,todo,sub_82B3FEB8
+0x82B3FE68,76,3,0,matched,`dynamic initializer for cRenderToTextureManager__Registrar'
+0x82B3FEB8,40,3,0,matched,`dynamic initializer for g_pClass_cSkidMarks'
 0x82B3FEE0,104,5,0,todo,sub_82B3FEE0
-0x82B3FF48,76,3,0,todo,sub_82B3FF48
+0x82B3FF48,76,3,0,matched,`dynamic initializer for cSkidMarks__Registrar'
 0x82B3FF98,52,3,0,todo,sub_82B3FF98
 0x82B40030,52,3,0,todo,sub_82B40030
 0x82B40068,84,4,0,todo,sub_82B40068
-0x82B40100,40,3,0,todo,sub_82B40100
+0x82B40100,40,3,0,matched,`dynamic initializer for g_pClass_cTracers'
 0x82B40128,104,5,0,todo,sub_82B40128
-0x82B40190,76,3,0,todo,sub_82B40190
-0x82B401E0,40,3,0,todo,sub_82B401E0
+0x82B40190,76,3,0,matched,`dynamic initializer for cTracers__Registrar'
+0x82B401E0,40,3,0,matched,`dynamic initializer for g_pClass_cGlobalLight'
 0x82B40208,104,5,0,todo,sub_82B40208
 0x82B40270,208,4,0,todo,sub_82B40270
-0x82B40340,40,3,0,todo,sub_82B40340
+0x82B40340,40,3,0,matched,`dynamic initializer for g_pClass_cGlobalLightManager'
 0x82B40368,104,5,0,todo,sub_82B40368
-0x82B403D0,76,3,0,todo,sub_82B403D0
+0x82B403D0,76,3,0,matched,`dynamic initializer for cGlobalLightManager__Registrar'
 0x82B40420,208,4,0,todo,sub_82B40420
-0x82B40530,76,3,0,todo,sub_82B40530
+0x82B40530,76,3,0,matched,`dynamic initializer for cLightData__Registrar'
 0x82B40580,76,3,0,todo,sub_82B40580
 0x82B405D0,76,3,0,todo,sub_82B405D0
-0x82B40620,40,3,0,todo,sub_82B40620
+0x82B40620,40,3,0,matched,`dynamic initializer for g_pClass_cWater'
 0x82B40648,104,5,0,todo,sub_82B40648
-0x82B406B0,76,3,0,todo,sub_82B406B0
+0x82B406B0,76,3,0,matched,`dynamic initializer for cWater__Registrar'
 0x82B40720,524,2,0,todo,sub_82B40720
-0x82B40930,40,3,0,todo,sub_82B40930
+0x82B40930,40,3,0,matched,`dynamic initializer for g_pClass_cAmbientVFX'
 0x82B40958,104,5,0,todo,sub_82B40958
-0x82B409C0,76,3,0,todo,sub_82B409C0
-0x82B40A10,84,4,0,todo,sub_82B40A10
-0x82B40A68,40,3,0,todo,sub_82B40A68
+0x82B409C0,76,3,0,matched,`dynamic initializer for cAmbientVFX__Registrar'
+0x82B40A10,84,4,0,matched,`dynamic initializer for cAmbientVFXSpawningRegistrar'
+0x82B40A68,40,3,0,matched,`dynamic initializer for g_pClass_cAmbientVFXManager'
 0x82B40A90,104,5,0,todo,sub_82B40A90
-0x82B40AF8,76,3,0,todo,sub_82B40AF8
+0x82B40AF8,76,3,0,matched,`dynamic initializer for cAmbientVFXManager__Registrar'
 0x82B40B48,208,4,0,todo,sub_82B40B48
 0x82B40C38,176,3,0,matched,`dynamic initializer for g_pClass_cAmbientVFXSpawner'
-0x82B40CE8,76,3,0,todo,sub_82B40CE8
-0x82B40D38,40,3,0,todo,sub_82B40D38
+0x82B40CE8,76,3,0,matched,`dynamic initializer for cAmbientVFXSpawner__Registrar'
+0x82B40D38,40,3,0,matched,`dynamic initializer for g_pClass_cProjectedDecal'
 0x82B40D60,104,5,0,todo,sub_82B40D60
-0x82B40DC8,76,3,0,todo,sub_82B40DC8
+0x82B40DC8,76,3,0,matched,`dynamic initializer for cProjectedDecal__Registrar'
 0x82B40E18,52,3,0,todo,sub_82B40E18
 0x82B40E50,52,3,0,todo,sub_82B40E50
 0x82B40E88,116,4,0,todo,sub_82B40E88
 0x82B40F00,116,3,0,todo,sub_82B40F00
-0x82B40F78,40,3,0,todo,sub_82B40F78
+0x82B40F78,40,3,0,matched,`dynamic initializer for g_pClass_cVFXSurfaceProfile'
 0x82B40FA0,104,5,0,todo,sub_82B40FA0
-0x82B41008,76,3,0,todo,sub_82B41008
-0x82B41058,76,3,0,todo,sub_82B41058
-0x82B410E0,40,3,0,todo,sub_82B410E0
+0x82B41008,76,3,0,matched,`dynamic initializer for cVFXSurfaceProfile__Registrar'
+0x82B41058,76,3,0,matched,`dynamic initializer for cVFXPriorityTable__Registrar'
+0x82B410E0,40,3,0,matched,`dynamic initializer for g_pClass_cParticleEffectManager'
 0x82B41108,104,5,0,todo,sub_82B41108
-0x82B41170,76,3,0,todo,sub_82B41170
+0x82B41170,76,3,0,matched,`dynamic initializer for cParticleEffectManager__Registrar'
 0x82B411C0,172,4,0,todo,sub_82B411C0
-0x82B41300,40,3,0,todo,sub_82B41300
+0x82B41300,40,3,0,matched,`dynamic initializer for g_pClass_cParticleEffectResourceHolder'
 0x82B41328,104,5,0,todo,sub_82B41328
-0x82B41390,76,3,0,todo,sub_82B41390
+0x82B41390,76,3,0,matched,`dynamic initializer for cParticleEffectResourceHolder__Registrar'
 0x82B413E0,92,4,0,todo,sub_82B413E0
 0x82B41B78,84,4,0,todo,sub_82B41B78
 0x82B41BD0,92,4,0,todo,sub_82B41BD0
@@ -26401,38 +26401,38 @@ address,size,prolog_insns,has_eh,status,name
 0x82B42678,132,4,0,todo,sub_82B42678
 0x82B42700,60,3,0,todo,sub_82B42700
 0x82B42740,172,4,0,todo,sub_82B42740
-0x82B427F0,40,3,0,todo,sub_82B427F0
+0x82B427F0,40,3,0,matched,`dynamic initializer for g_pClass_cWorldManager'
 0x82B42818,104,5,0,todo,sub_82B42818
 0x82B42880,104,5,0,todo,sub_82B42880
-0x82B428E8,76,3,0,todo,sub_82B428E8
+0x82B428E8,76,3,0,matched,`dynamic initializer for cWorldManager__Registrar'
 0x82B42938,208,4,0,todo,sub_82B42938
-0x82B42A18,76,3,0,todo,sub_82B42A18
-0x82B42A68,40,3,0,todo,sub_82B42A68
+0x82B42A18,76,3,0,matched,`dynamic initializer for cStaticEnvironment__Registrar'
+0x82B42A68,40,3,0,matched,`dynamic initializer for g_pClass_cStaticEnvironment'
 0x82B42A90,104,5,0,todo,sub_82B42A90
-0x82B42AF8,40,3,0,todo,sub_82B42AF8
+0x82B42AF8,40,3,0,matched,`dynamic initializer for g_pClass_cLOD4Environment'
 0x82B42B20,104,5,0,todo,sub_82B42B20
-0x82B42B88,76,3,0,todo,sub_82B42B88
+0x82B42B88,76,3,0,matched,`dynamic initializer for cLOD4Environment__Registrar'
 0x82B42C08,60,3,0,todo,sub_82B42C08
 0x82B42C48,84,4,0,todo,sub_82B42C48
 0x82B42CF8,788,4,0,todo,sub_82B42CF8
 0x82B43010,196,4,0,todo,sub_82B43010
 0x82B430D8,132,4,0,todo,sub_82B430D8
-0x82B43160,40,3,0,todo,sub_82B43160
+0x82B43160,40,3,0,matched,`dynamic initializer for g_pClass_cScriptInterface'
 0x82B43188,104,5,0,todo,sub_82B43188
 0x82B431F0,208,4,0,todo,sub_82B431F0
-0x82B432C0,40,3,0,todo,sub_82B432C0
+0x82B432C0,40,3,0,matched,`dynamic initializer for g_pClass_XUIFE_cGameStaticEntity'
 0x82B432E8,104,5,0,todo,sub_82B432E8
-0x82B43350,76,3,0,todo,sub_82B43350
-0x82B433A0,40,3,0,todo,sub_82B433A0
+0x82B43350,76,3,0,matched,`dynamic initializer for XUIFE_cGameStaticEntity__Registrar'
+0x82B433A0,40,3,0,matched,`dynamic initializer for g_pClass_XUIFE_cGameDynamicEntity'
 0x82B433C8,104,5,0,todo,sub_82B433C8
-0x82B43430,76,3,0,todo,sub_82B43430
-0x82B43480,40,3,0,todo,sub_82B43480
+0x82B43430,76,3,0,matched,`dynamic initializer for XUIFE_cGameDynamicEntity__Registrar'
+0x82B43480,40,3,0,matched,`dynamic initializer for g_pClass_XUIFE_cGameAnimation'
 0x82B434A8,104,5,0,todo,sub_82B434A8
-0x82B43510,76,3,0,todo,sub_82B43510
+0x82B43510,76,3,0,matched,`dynamic initializer for XUIFE_cGameAnimation__Registrar'
 0x82B435C8,52,3,0,todo,sub_82B435C8
-0x82B43600,40,3,0,todo,sub_82B43600
+0x82B43600,40,3,0,matched,`dynamic initializer for g_pClass_XUIFE_S_ROH_cConfig'
 0x82B43628,104,5,0,todo,sub_82B43628
-0x82B43690,76,3,0,todo,sub_82B43690
+0x82B43690,76,3,0,matched,`dynamic initializer for XUIFE_S_ROH_cConfig__Registrar'
 0x82B436E0,52,3,0,todo,sub_82B436E0
 0x82B43748,60,3,0,todo,sub_82B43748
 0x82B43788,84,4,0,todo,sub_82B43788
@@ -26446,35 +26446,35 @@ address,size,prolog_insns,has_eh,status,name
 0x82B44118,196,4,0,todo,sub_82B44118
 0x82B441E0,132,4,0,todo,sub_82B441E0
 0x82B44268,160,4,0,todo,sub_82B44268
-0x82B44338,40,3,0,todo,sub_82B44338
+0x82B44338,40,3,0,matched,`dynamic initializer for g_pClass_cAABB'
 0x82B44360,104,5,0,todo,sub_82B44360
 0x82B443C8,788,4,0,todo,sub_82B443C8
 0x82B446E0,196,4,0,todo,sub_82B446E0
 0x82B447A8,132,4,0,todo,sub_82B447A8
 0x82B44830,84,4,0,todo,sub_82B44830
 0x82B448E0,60,3,0,todo,sub_82B448E0
-0x82B44920,76,3,0,todo,sub_82B44920
-0x82B44970,40,3,0,todo,sub_82B44970
+0x82B44920,76,3,0,matched,`dynamic initializer for cAITriggerZone__Registrar'
+0x82B44970,40,3,0,matched,`dynamic initializer for g_pClass_cAITriggerZone'
 0x82B44998,104,5,0,todo,sub_82B44998
 0x82B44A00,208,4,0,todo,sub_82B44A00
-0x82B44AD0,76,3,0,todo,sub_82B44AD0
-0x82B44B20,40,3,0,todo,sub_82B44B20
+0x82B44AD0,76,3,0,matched,`dynamic initializer for cVOATriggerZone__Registrar'
+0x82B44B20,40,3,0,matched,`dynamic initializer for g_pClass_cVOATriggerZone'
 0x82B44B48,104,5,0,todo,sub_82B44B48
 0x82B44BB0,208,4,0,todo,sub_82B44BB0
-0x82B44C80,40,3,0,todo,sub_82B44C80
+0x82B44C80,40,3,0,matched,`dynamic initializer for g_pClass_cCylinder'
 0x82B44CA8,104,5,0,todo,sub_82B44CA8
-0x82B44D10,76,3,0,todo,sub_82B44D10
-0x82B44D60,40,3,0,todo,sub_82B44D60
+0x82B44D10,76,3,0,matched,`dynamic initializer for cPopulationZone__Registrar'
+0x82B44D60,40,3,0,matched,`dynamic initializer for g_pClass_cPopulationZone'
 0x82B44D88,104,5,0,todo,sub_82B44D88
 0x82B44DF0,208,4,0,todo,sub_82B44DF0
 0x82B44EC0,76,4,0,todo,sub_82B44EC0
-0x82B44F10,40,3,0,todo,sub_82B44F10
-0x82B44F38,40,3,0,todo,sub_82B44F38
+0x82B44F10,40,3,0,matched,`dynamic initializer for g_pClass_cShape'
+0x82B44F38,40,3,0,matched,`dynamic initializer for g_pClass_cZone'
 0x82B44F60,104,5,0,todo,sub_82B44F60
-0x82B44FC8,40,3,0,todo,sub_82B44FC8
+0x82B44FC8,40,3,0,matched,`dynamic initializer for g_pClass_cZoneManager'
 0x82B44FF0,104,5,0,todo,sub_82B44FF0
 0x82B45058,104,5,0,todo,sub_82B45058
-0x82B450C0,76,3,0,todo,sub_82B450C0
+0x82B450C0,76,3,0,matched,`dynamic initializer for cZoneManager__Registrar'
 0x82B45110,208,4,0,todo,sub_82B45110
 0x82B451E0,92,4,0,todo,sub_82B451E0
 0x82B45240,52,3,0,todo,sub_82B45240

@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cBossInfo::RetClass()
         new((eMemType)35, __FILE__, 38) Fun_Runtime::cClass(1036, "cBossInfo", 0xB0);
     return s_pClass;
 }
+
+// retail 82B241D8: static initialiser caching the class descriptor in 830811F0 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cBossInfo = cBossInfo::RetClass();

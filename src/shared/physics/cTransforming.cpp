@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cTransforming::RetClass()
         new((eMemType)35, __FILE__, 51) Fun_Runtime::cClass(82734, "cTransforming", 0x3630);
     return s_pClass;
 }
+
+// retail 82B2B718: static initialiser caching the class descriptor in 8309E1D8 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cTransforming = cTransforming::RetClass();

@@ -2,11 +2,16 @@
 #ifndef CSTARGAME_H
 #define CSTARGAME_H
 
+#include "fundamental/cClass.h"
 #include "cGamePrototype.h"
+#include "gameobjectmanager/cProtoRegistrar.h"
 
 class cStarGame
 {
 public:
+    // retail 8238CAD0. Builds the class descriptor on first use: class ID 262, size 0x2C0.
+    static Fun_Runtime::cClass* RetClass(); // PROVISIONAL name
+    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82387BE8 (no .pdata)
     // retail 82387B58. Retail defines it inline here (its address goes to the class registration); defined
     // out of line until that is decompiled, so only cStarGame.cpp may include this header for now.
     static GOM::cObjectPrototype* MakePrototype(const RWS::CAttributePacket& attr);

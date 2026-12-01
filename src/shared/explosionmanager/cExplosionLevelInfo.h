@@ -31,6 +31,7 @@ namespace ExplosionManager
 class cExplosionLevelInfo : public RWS::CAttributeHandler
 {
 public:
+    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82371B08
     enum LoadParameterTypes
     {
         CMD_Level = 0,

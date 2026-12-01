@@ -1,11 +1,11 @@
-# Handoff (2026-12-01, session 38: gamemanager prototypes + cClass accessors)
-- STATUS: 501 matched, 83 functional, no regressions (`python -I tools/build.py`).
-- NEW tools/classaccessors.py lists retail's 228 cClass accessors (new + cClass ctor 8237D588);
-  tools/gen_classaccessors.py writes one stub .cpp per retail __FILE__ (provisional name `<cls>::RetClass`).
-  8 are static initialisers (accessor __forceinline'd, result in g_pClass_<cls>; objdiff_map entries).
-- NEW gamemanager: cGamePrototype (8238B4F0/B5A8/B610), MakePrototype factories (all MATCH), cPlayerStart::MakeNew.
-  Stand-ins: rws/attributes.h, gameobjectmanager/cObjectPrototype.h (cNonGameBasePrototype provisional).
-- TODO accessors not generated (file existed): game types 8238BC28..8238FC20 (add RetClass to their headers;
-  class size 0x2C0+ = derive from cGameManager), cPlayerStart 8238C3F0. One generated accessor still DIFFs (`build.py`).
-- STL map entries named functional (thread map operator[]/insert/_Insert/lower_bound): inlining-budget diffs only.
-- NEXT: finish above, then GOM bases (82393830 cObjectPrototype ctor, 823988F0 44-caller entity base).
+# Handoff (2026-12-01, session 39: static-initialiser families)
+- STATUS: 995 matched, 83 functional, no regressions (`python -I tools/build.py`).
+- Done: 10 game-type RetClass accessors; 219 `g_pClass_<cls> = <cls>::RetClass()` initialisers; 192 RWS class
+  registrars (src/shared/rws/classfactory.h, RWS_REGISTERCLASS / _FN); 73 GOM::cProtoRegistrar `<cls>SpawningRegistrar`
+  objects (src/shared/gameobjectmanager/cProtoRegistrar.h, GOM_REGISTER_SPAWNABLE). Names from Burn's PDB.
+- New .h/.cpp stubs created where MakeNew is inline in a header; registrar TU is a guess (cJammerZone/cRollItGoalZone
+  probably belong in cJammerGame.cpp/cRollIt.cpp by initialiser order).
+- Skipped registrars: cCwCharacterStateProfile (factory has no .pdata), CEntity/CNonEntity (RWS), cTestRenderer (80-byte).
+- Skipped families (per-TU header statics, same mangled name everywhere): 60-byte cString("D:\\") x102, 84-byte cRandGen x113.
+- Next families to look at: 52-byte calls to 821E8168 on 82DF59E0 (x116), 68-byte script fn registrars (8217A1D0 etc.), 96-byte 82953CE8 (x71).
+- Then the earlier NEXT: GOM bases (82393830 cObjectPrototype ctor, 823988F0 entity base).

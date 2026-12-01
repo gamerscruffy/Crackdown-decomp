@@ -18,11 +18,11 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 501 | 1.82 % | 90,712 | 0.91 % |
+| `matched`: byte-identical when built with the XDK | 995 | 3.62 % | 121,880 | 1.22 % |
 | `functional`: same behaviour and layout, not yet byte-identical | 83 | 0.30 % | 32,544 | 0.33 % |
-| `todo` | 26,900 | 97.87 % | 9,847,728 | 98.76 % |
+| `todo` | 26,406 | 96.08 % | 9,816,560 | 98.45 % |
 
-**Rough estimate: well under 1 % done** (about 2.1 % of functions decompiled, about 1.8 % byte-matched).
+**Rough estimate: well under 1 % done** (about 3.9 % of functions decompiled, about 3.6 % byte-matched; most of the recent gain is generated per-class static initialisers).
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 These numbers come from `functions.csv` (as of 2026-12-01).

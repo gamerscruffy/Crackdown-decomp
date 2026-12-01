@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cProximityCheckManager::RetClass()
         new((eMemType)35, __FILE__, 24) Fun_Runtime::cClass(1015, "cProximityCheckManager", 0x90);
     return s_pClass;
 }
+
+// retail 82AFF290: static initialiser caching the class descriptor in 82DEE65C (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cProximityCheckManager = cProximityCheckManager::RetClass();

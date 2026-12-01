@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cAiTargetInfo::RetClass()
         new((eMemType)35, __FILE__, 43) Fun_Runtime::cClass(1037, "cAiTargetInfo", 0x100);
     return s_pClass;
 }
+
+// retail 82B082F8: static initialiser caching the class descriptor in 82DFB478 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cAiTargetInfo = cAiTargetInfo::RetClass();

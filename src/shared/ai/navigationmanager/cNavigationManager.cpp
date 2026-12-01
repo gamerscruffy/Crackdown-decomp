@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cNavigationManager::RetClass()
         new((eMemType)35, __FILE__, 64) Fun_Runtime::cClass(1013, "cNavigationManager", 0x150);
     return s_pClass;
 }
+
+// retail 82B01168: static initialiser caching the class descriptor in 82DF3D50 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cNavigationManager = cNavigationManager::RetClass();

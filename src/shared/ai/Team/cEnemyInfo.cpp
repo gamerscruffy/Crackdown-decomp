@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cEnemyInfo::RetClass()
         new((eMemType)35, __FILE__, 30) Fun_Runtime::cClass(1022, "cEnemyInfo", 0x90);
     return s_pClass;
 }
+
+// retail 82AFE168: static initialiser caching the class descriptor in 82DEE640 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cEnemyInfo = cEnemyInfo::RetClass();

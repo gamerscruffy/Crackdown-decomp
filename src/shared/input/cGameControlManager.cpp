@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cGameControlManager::RetClass()
         new((eMemType)35, __FILE__, 84) Fun_Runtime::cClass(1309, "cGameControlManager", 0x5C60);
     return s_pClass;
 }
+
+// retail 82B250C8: static initialiser caching the class descriptor in 83083ACC (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cGameControlManager = cGameControlManager::RetClass();

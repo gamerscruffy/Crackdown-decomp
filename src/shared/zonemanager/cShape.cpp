@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cShape::RetClass()
         new((eMemType)35, __FILE__, 37) Fun_Runtime::cClass(2752, "cShape", 0x4);
     return s_pClass;
 }
+
+// retail 82B44F10: static initialiser caching the class descriptor in 831A2A94 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cShape = cShape::RetClass();

@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cReplay::RetClass()
         new((eMemType)35, __FILE__, 59) Fun_Runtime::cClass(1305, "cReplay", 0x58C);
     return s_pClass;
 }
+
+// retail 82B34798: static initialiser caching the class descriptor in 830B3924 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cReplay = cReplay::RetClass();

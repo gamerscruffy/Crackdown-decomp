@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cVoAManager::RetClass()
         new((eMemType)35, __FILE__, 84) Fun_Runtime::cClass(1861, "cVoAManager", 0x5514);
     return s_pClass;
 }
+
+// retail 82B3BA28: static initialiser caching the class descriptor in 830CC9CC (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cVoAManager = cVoAManager::RetClass();

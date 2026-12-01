@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cAiTimerManager::RetClass()
         new((eMemType)35, __FILE__, 23) Fun_Runtime::cClass(1014, "cAiTimerManager", 0x88);
     return s_pClass;
 }
+
+// retail 82AFEFC0: static initialiser caching the class descriptor in 82DEE658 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cAiTimerManager = cAiTimerManager::RetClass();

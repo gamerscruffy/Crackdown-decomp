@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cNetBase::RetClass()
         new((eMemType)35, __FILE__, 33) Fun_Runtime::cClass(1707, "cNetBase", 0x120);
     return s_pClass;
 }
+
+// retail 82B27580: static initialiser caching the class descriptor in 8308DEDC (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cNetBase = cNetBase::RetClass();

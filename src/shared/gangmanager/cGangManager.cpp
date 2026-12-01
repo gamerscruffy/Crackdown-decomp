@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cGangManager::RetClass()
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(1034, "cGangManager", 0x130);
     return s_pClass;
 }
+
+// retail 82B24338: static initialiser caching the class descriptor in 830811F4 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cGangManager = cGangManager::RetClass();

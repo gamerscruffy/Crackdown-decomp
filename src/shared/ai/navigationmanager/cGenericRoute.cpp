@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cGenericRoute::RetClass()
         new((eMemType)35, __FILE__, 27) Fun_Runtime::cClass(1020, "cGenericRoute", 0x60);
     return s_pClass;
 }
+
+// retail 82B00DF8: static initialiser caching the class descriptor in 82DF21FC (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cGenericRoute = cGenericRoute::RetClass();

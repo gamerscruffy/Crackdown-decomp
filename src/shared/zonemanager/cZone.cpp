@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cZone::RetClass()
         new((eMemType)35, __FILE__, 29) Fun_Runtime::cClass(1041, "cZone", 0x38);
     return s_pClass;
 }
+
+// retail 82B44F38: static initialiser caching the class descriptor in 831A2A98 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cZone = cZone::RetClass();

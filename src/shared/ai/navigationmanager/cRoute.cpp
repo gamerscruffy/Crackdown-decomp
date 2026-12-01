@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cRoute::RetClass()
         new((eMemType)35, __FILE__, 29) Fun_Runtime::cClass(1019, "cRoute", 0x50);
     return s_pClass;
 }
+
+// retail 82B01428: static initialiser caching the class descriptor in 82DF3D5C (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cRoute = cRoute::RetClass();

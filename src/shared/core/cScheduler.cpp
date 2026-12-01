@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cScheduler::RetClass()
         new((eMemType)35, __FILE__, 45) Fun_Runtime::cClass(1314, "cScheduler", 0x44);
     return s_pClass;
 }
+
+// retail 82B17FB8: static initialiser caching the class descriptor in 82E5EBF0 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cScheduler = cScheduler::RetClass();

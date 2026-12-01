@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cDynamicInterestingObject::RetClass()
         new((eMemType)35, __FILE__, 32) Fun_Runtime::cClass(1004, "cDynamicInterestingObject", 0x60);
     return s_pClass;
 }
+
+// retail 82B0D078: static initialiser caching the class descriptor in 82E057F0 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cDynamicInterestingObject = cDynamicInterestingObject::RetClass();

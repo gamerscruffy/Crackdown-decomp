@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cSkillSet::RetClass()
         new((eMemType)35, __FILE__, 82) Fun_Runtime::cClass(1304, "cSkillSet", 0x158);
     return s_pClass;
 }
+
+// retail 82B35E08: static initialiser caching the class descriptor in 830B8BD4 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cSkillSet = cSkillSet::RetClass();

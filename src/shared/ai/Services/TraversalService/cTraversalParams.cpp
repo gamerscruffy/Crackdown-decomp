@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cTraversalParams::RetClass()
         new((eMemType)35, __FILE__, 27) Fun_Runtime::cClass(1011, "cTraversalParams", 0x440);
     return s_pClass;
 }
+
+// retail 82AFDDB0: static initialiser caching the class descriptor in 82DEE1F8 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cTraversalParams = cTraversalParams::RetClass();

@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cAmbientCrimeType::RetClass()
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(1026, "cAmbientCrimeType", 0x38);
     return s_pClass;
 }
+
+// retail 82B0C550: static initialiser caching the class descriptor in 82E03CC8 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cAmbientCrimeType = cAmbientCrimeType::RetClass();

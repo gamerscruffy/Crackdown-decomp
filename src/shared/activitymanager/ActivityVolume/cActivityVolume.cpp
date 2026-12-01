@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cActivityVolume::RetClass()
         new((eMemType)35, __FILE__, 44) Fun_Runtime::cClass(13, "cActivityVolume", 0xA0);
     return s_pClass;
 }
+
+// retail 82AF96D8: static initialiser caching the class descriptor in 82DE6D48 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cActivityVolume = cActivityVolume::RetClass();

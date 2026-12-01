@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cAITargetingScalarsManager::RetClass()
         new((eMemType)35, __FILE__, 37) Fun_Runtime::cClass(1016, "cAITargetingScalarsManager", 0x2C);
     return s_pClass;
 }
+
+// retail 82B0A1D0: static initialiser caching the class descriptor in 82DFB4A4 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cAITargetingScalarsManager = cAITargetingScalarsManager::RetClass();

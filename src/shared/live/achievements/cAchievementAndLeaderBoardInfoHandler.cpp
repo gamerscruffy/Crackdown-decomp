@@ -1,0 +1,5 @@
+// z:\rtw\depts\prog\libraries\shared\live\achievements\cAchievementAndLeaderBoardInfoHandler.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
+#include "cAchievementAndLeaderBoardInfoHandler.h"
+
+// retail 82B26840: static initialiser registering the class with the RWS class factory (object 8308A7E8).
+RWS_REGISTERCLASS(cAchievementAndLeaderBoardInfoHandler, 0x18);

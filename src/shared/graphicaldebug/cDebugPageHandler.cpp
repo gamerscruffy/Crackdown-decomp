@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cDebugPageHandler::RetClass()
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(1300, "cDebugPageHandler", 0x4);
     return s_pClass;
 }
+
+// retail 82B24568: static initialiser caching the class descriptor in 83081200 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cDebugPageHandler = cDebugPageHandler::RetClass();

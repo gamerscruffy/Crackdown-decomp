@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cPlayerStatManager::RetClass()
         new((eMemType)35, __FILE__, 57) Fun_Runtime::cClass(1302, "cPlayerStatManager", 0x800);
     return s_pClass;
 }
+
+// retail 82B35F90: static initialiser caching the class descriptor in 830B8BDC (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cPlayerStatManager = cPlayerStatManager::RetClass();

@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cScriptInterface::RetClass()
         new((eMemType)35, __FILE__, 30) Fun_Runtime::cClass(1050, "cScriptInterface", 0x28);
     return s_pClass;
 }
+
+// retail 82B43160: static initialiser caching the class descriptor in 8319BB7C (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cScriptInterface = cScriptInterface::RetClass();

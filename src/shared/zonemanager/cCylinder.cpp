@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cCylinder::RetClass()
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(2750, "cCylinder", 0x1C);
     return s_pClass;
 }
+
+// retail 82B44C80: static initialiser caching the class descriptor in 831A2A88 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cCylinder = cCylinder::RetClass();

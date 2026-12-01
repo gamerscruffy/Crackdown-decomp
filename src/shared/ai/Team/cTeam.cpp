@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cTeam::RetClass()
         new((eMemType)35, __FILE__, 35) Fun_Runtime::cClass(1024, "cTeam", 0xD0);
     return s_pClass;
 }
+
+// retail 82AFE428: static initialiser caching the class descriptor in 82DEE648 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cTeam = cTeam::RetClass();

@@ -1,0 +1,13 @@
+// z:\rtw\depts\prog\libraries\shared\gamemanager\jammergame\cJammerZone.h (part; MakeNew is defined inline here in retail, declared only until decompiled)
+#ifndef CJAMMERZONE_H
+#define CJAMMERZONE_H
+
+#include "rws/classfactory.h"
+
+class cJammerZone
+{
+public:
+    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8238D7D0
+};
+
+#endif // CJAMMERZONE_H

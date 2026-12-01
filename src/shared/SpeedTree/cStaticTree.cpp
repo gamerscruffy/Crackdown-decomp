@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cStaticTree::RetClass()
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(1607, "cStaticTree", 0x2E0);
     return s_pClass;
 }
+
+// retail 82B39F40: static initialiser caching the class descriptor in 830C57E8 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cStaticTree = cStaticTree::RetClass();

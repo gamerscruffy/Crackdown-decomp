@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cScriptHost::RetClass()
         new((eMemType)35, __FILE__, 30) Fun_Runtime::cClass(1009, "cScriptHost", 0x1C);
     return s_pClass;
 }
+
+// retail 82B37770: static initialiser caching the class descriptor in 830BE920 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cScriptHost = cScriptHost::RetClass();

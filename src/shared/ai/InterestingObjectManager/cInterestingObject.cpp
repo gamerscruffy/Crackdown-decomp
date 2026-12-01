@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cInterestingObject::RetClass()
         new((eMemType)35, __FILE__, 27) Fun_Runtime::cClass(1002, "cInterestingObject", 0x40);
     return s_pClass;
 }
+
+// retail 82B0CCC8: static initialiser caching the class descriptor in 82E03CF4 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cInterestingObject = cInterestingObject::RetClass();

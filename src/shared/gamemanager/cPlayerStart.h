@@ -5,12 +5,15 @@
 #ifndef CPLAYERSTART_H
 #define CPLAYERSTART_H
 
+#include "fundamental/cClass.h"
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
 
 class cPlayerStart : public RWS::CAttributeHandler
 {
 public:
+    // retail 8238C3F0. Builds the class descriptor on first use: class ID 1593, size 0x90.
+    static Fun_Runtime::cClass* RetClass(); // PROVISIONAL name
     cPlayerStart(const RWS::CAttributePacket& attr); // retail 8238C498
 
     // retail 82387548 (line 27). Inline in the header in retail (address taken by the RWS class factory

@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cNetCommManager::RetClass()
         new((eMemType)35, __FILE__, 97) Fun_Runtime::cClass(1306, "cNetCommManager", 0x350);
     return s_pClass;
 }
+
+// retail 82B27BB8: static initialiser caching the class descriptor in 8308F9F4 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cNetCommManager = cNetCommManager::RetClass();

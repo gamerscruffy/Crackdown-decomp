@@ -15,3 +15,6 @@ Fun_Runtime::cClass* cWheelGroup::RetClass()
         new((eMemType)35, __FILE__, 66) Fun_Runtime::cClass(1601, "cWheelGroup", 0x1960);
     return s_pClass;
 }
+
+// retail 82B2C120: static initialiser caching the class descriptor in 8309E228 (PROVISIONAL name).
+Fun_Runtime::cClass* g_pClass_cWheelGroup = cWheelGroup::RetClass();
