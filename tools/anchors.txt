@@ -1,3 +1,2 @@
-# Mangled names that retail calls from not-yet-decompiled code (see build.py anchors()).
-?FunFree@Fun_Runtime@@YAXPAXW4eMemCtorType@1@PBDI@Z  # 82381170: retail keeps the null test and ctorType
-??0cThreadSyncEvent@Fun_Runtime@@QAA@_N@Z  # 8237A090: retail callers 8253E3D0 pass true
+# Anchors (see tools/build.py anchors()): every non-inline function of ours is /INCLUDEd by default.
+# "-mangled" opts one out when retail specialised it; a bare "mangled" adds one.

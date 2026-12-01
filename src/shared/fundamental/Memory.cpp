@@ -372,18 +372,14 @@ namespace Fun_Runtime
 void* FunMalloc(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero,
                 eMemCtorType ctorType, const char* pFile, unsigned int nLine)
 {
-    if (nAlignment == 0)
-        nAlignment = 16;
-    return AllocateNormal(nSize, nAlignment, memType, bZero);
+    return AllocateNormal(nSize, nAlignment != 0 ? nAlignment : 16, memType, bZero);
 }
 
 // retail 82380EE8. nAlignment 0 means a page (0x1000).
 void* FunMalloc_Contiguous(unsigned int nSize, unsigned int nAlignment, eMemType memType, unsigned long attributes,
                            eMemCtorType ctorType, const char* pFile, unsigned int nLine)
 {
-    if (nAlignment == 0)
-        nAlignment = 0x1000;
-    cMemoryBlock block(cMemoryAttributes_Contiguous(nSize, nAlignment, memType, attributes));
+    cMemoryBlock block(cMemoryAttributes_Contiguous(nSize, nAlignment != 0 ? nAlignment : 0x1000, memType, attributes));
     if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
         block.AllocatePhysical();
     else

@@ -5581,7 +5581,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82380BC0,184,0,0,functional,cMemoryBlock::cMemoryBlock(void*)
 0x82380C78,308,5,0,functional,cMemoryBlock::Deallocate
 0x82380DB0,160,4,0,functional,cMemoryBlock::SizeActual
-0x82380E50,152,3,0,functional,Fun_Runtime::FunMalloc
+0x82380E50,152,3,0,matched,Fun_Runtime::FunMalloc
 0x82380EE8,152,3,0,functional,Fun_Runtime::FunMalloc_Contiguous
 0x82380F80,492,5,0,functional,Fun_Runtime::FunRealloc
 0x82381170,60,3,0,matched,Fun_Runtime::FunFree
@@ -5591,7 +5591,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82381778,60,3,0,functional,operator_delete
 0x823817B8,60,3,0,functional,operator_delete[]
 0x823817F8,228,3,0,functional,Fun_Runtime::cMemoryLimit::CurrentUsage
-0x823818E0,128,3,0,functional,XMemAlloc
+0x823818E0,128,3,0,matched,XMemAlloc
 0x82381960,60,3,0,matched,XMemFree
 0x823819A0,136,5,0,functional,cLocalisedString::SetLanguage
 0x82381A28,128,0,0,functional,cLocalisedString::GetAudioLanguage

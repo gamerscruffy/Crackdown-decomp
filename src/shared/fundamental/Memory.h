@@ -278,11 +278,11 @@ class cMemoryBlock
 {
 public:
     explicit cMemoryBlock(const cMemoryAttributes_Normal& attrs)
-        : m_AttributeType(eMemoryAttributeType_Normal), m_Attributes_Normal(attrs) {} // m_pMemoryAligned is left unset
+        : m_Attributes_Normal(attrs) { m_AttributeType = eMemoryAttributeType_Normal; } // m_pMemoryAligned is left unset
     explicit cMemoryBlock(const cMemoryAttributes_Contiguous& attrs)
-        : m_AttributeType(eMemoryAttributeType_Contiguous), m_Attributes_Contiguous(attrs) {}
+        : m_Attributes_Contiguous(attrs) { m_AttributeType = eMemoryAttributeType_Contiguous; }
     explicit cMemoryBlock(const cMemoryAttributes_XTL& attrs)
-        : m_AttributeType(eMemoryAttributeType_XTL), m_Attributes_XTL(attrs) {}
+        : m_Attributes_XTL(attrs) { m_AttributeType = eMemoryAttributeType_XTL; }
     cMemoryBlock(void* pUser, eMemCtorType ctorType); // retail 82380BC0 (leaf, no .pdata)
 
     void Allocate();                       // retail 82380A78

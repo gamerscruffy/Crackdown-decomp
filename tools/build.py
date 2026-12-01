@@ -55,15 +55,27 @@ def compile_all():
 
 
 def anchors():
-    """tools/anchors.txt: mangled names retail calls from code we have not decompiled yet. /INCLUDE makes
-    each one externally referenced, so LTCG cannot specialise it for the few call sites we do have
-    (fold constant arguments, drop checks). Only list a function when retail's body shows it was not
-    specialised (e.g. it still tests an argument that all our callers pass as a constant)."""
-    p = os.path.join(ROOT, "tools", "anchors.txt")
-    if not os.path.exists(p):
-        return []
-    names = [l.split("#")[0].strip() for l in open(p)]
-    return ["-INCLUDE:" + n for n in names if n]
+    """/INCLUDE every non-inline function of ours (from the previous link's map), so LTCG treats each as
+    externally called, as in retail, where most callers are code we have not decompiled yet. Without it
+    LTCG specialises a function for the few call sites we have (folds constant arguments, drops tests).
+    tools/anchors.txt: "-mangled" opts a function out (retail's body shows it was specialised);
+    a bare "mangled" line adds one the map does not list yet."""
+    names = set()
+    mp = OUT + ".map"
+    if os.path.exists(mp):
+        for line in open(mp, errors="replace"):
+            p = line.split()
+            if len(p) >= 5 and p[0].startswith("0003:") and p[3] == "f" and p[4].endswith(".obj")                     and ":" not in p[4]:
+                names.add(p[1])
+    ap = os.path.join(ROOT, "tools", "anchors.txt")
+    if os.path.exists(ap):
+        for l in open(ap):
+            n = l.split("#")[0].strip()
+            if n.startswith("-"):
+                names.discard(n[1:])
+            elif n:
+                names.add(n)
+    return ["-INCLUDE:" + n for n in sorted(names)]
 
 
 def link(objs):
