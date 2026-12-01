@@ -62,8 +62,9 @@ cThread::cThread(const wchar_t* pName, void* hThread, unsigned int nID)
     m_bSystemThread = true;
 }
 
-// retail 82378FF8 (scalar deleting destructor). CloseHandle is retail 82742480.
-cThread::~cThread()
+// retail 82378FF8 (scalar deleting destructor; retail has no separate ~cThread, so it is force-inlined).
+// CloseHandle is retail 82742480.
+__forceinline cThread::~cThread()
 {
     if (m_sName != 0)
     {

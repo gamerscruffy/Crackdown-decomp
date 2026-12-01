@@ -5445,10 +5445,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82376FD0,676,4,0,functional,Fun_Runtime::CleanUpLogFiles
 0x82377278,1140,3,0,functional,Fun_Runtime::FundamentalInit
 0x823776F0,200,4,0,functional,cSpew::RemoveCrashHandler
-0x823777B8,344,3,0,functional,cSpew::AddInclusion
-0x82377910,380,3,0,functional,cSpew::RemoveInclusion
-0x82377A90,436,3,0,functional,cSpew::LoadInclusions
-0x82377C48,132,3,0,functional,cSpewString::SpewString
+0x823777B8,344,3,0,matched,cSpew::AddInclusion
+0x82377910,380,3,0,matched,cSpew::RemoveInclusion
+0x82377A90,436,3,0,matched,cSpew::LoadInclusions
+0x82377C48,132,3,0,matched,cSpewString::SpewString
 0x82377CD0,236,3,0,functional,cSpew::ShowSpewDialog
 0x82377DC0,648,4,0,functional,cSpew::Default_SpewHandler
 0x82378048,92,10,0,matched,Fun_Runtime::_OutputDebugPrintf

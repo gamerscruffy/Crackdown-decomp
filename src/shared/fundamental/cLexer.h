@@ -59,7 +59,7 @@ public:
         // retail 823861D0 (out of line; used by the stack's push/pop and growth). Field order is retail's.
         // Returns void: retail leaves r3 unset on return.
         __declspec(noinline) void operator=(const LexState& other) { Copy(other); }
-        void Copy(const LexState& other)
+        __forceinline void Copy(const LexState& other) // always inlined (retail has no copy of its own)
         {
             m_FilePos = other.m_FilePos;
             Line = other.Line;
@@ -81,7 +81,7 @@ public:
     // Inlined into cParser::cParser (retail 8237CC00). Line, Column, m_FilePos, Token, nChar and
     // m_bUsingFile are left uninitialised until Reset/Init.
     cLexer();                                    // inline, defined after the STL pins below
-    ~cLexer();                                   // retail 8237B5B0 (58 callers, through ~cParser)
+    __declspec(noinline) ~cLexer();              // pinned; retail 8237B5B0 (58 callers, through ~cParser)
 
     // Init*: inlined into cParser's (retail 8237CC88, 8237CDB0, 8237CD08).
     bool Init(const wchar_t* pFileName)

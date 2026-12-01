@@ -1,12 +1,9 @@
-# Handoff (2026-11-30, session 24: XDK byte matching, cFile module)
-- STATUS: **105 matched** (was 95). `python -I tools/build.py`. cFile: all matched except CreateDir and DelTree.
-- New matches: ReadChar (Burn returns `char`; Burn's Read/ReadUInt8 members inlined), ReadLine, Print (ex-WriteString,
-  Burn's name), Printf, CreateDirTree, FindFirstFile, both deleting dtors, cStringc(const char*) 8213BDF8,
-  cLexer::ReadSourceFile, cString(const char*).
-- Pins: insert(it,ch), vector<cString>::_Destroy, GetParentDir, CreateDir, ReadChar, Print, ~cFileASync noinline.
-  cAllocator::deallocate now null-checks (retail does). objdiff_map gained ctor/dtor/FindFirstFileA overrides.
-- Loop-body temporaries retail inlines: raw storage + placement new + cString::TidyInLoop/InitInLoop (CreateDirTree).
-- Left: CreateDir (4 words, li scheduling before beq); DelTree (code shape right; temp stack slots differ,
-  declaration order does not change them).
-- NEXT: pick another module (cSpew / cMemoryBlock / cRandManager functional rows).
-- `tools/xdk_fake_vs2005.ps1` still untracked: ask the user before committing it.
+# Handoff (2026-11-30, session 25: XDK byte matching, cSpew module)
+- STATUS: **109 matched** (was 105). `python -I tools/build.py`. cSpew: SpewString, AddInclusion, RemoveInclusion, LoadInclusions.
+- Blocked (need game-side callers so LTCG folds `this`=G_Spew / constants): RemoveCrashHandler (caller 823238A8),
+  ShowSpewDialog + Default_SpewHandler (caller 82320CE8; Default_SpewHandler now 640/648 bytes after pins).
+- Pins added: transform(wstring,towlower) + vector<wstring>::_Destroy noinline (cSpew.cpp), ~cLexer, SpewString,
+  ShowSpewDialog, ~basic_cStringStream1024 noinline; LexState::Copy and ~cThread __forceinline.
+- cParser::HaveString_Inlined/IsString_Inlined: forceinline copies for LoadInclusions only; HaveEOF uses IsEOF().
+- LoadInclusions opted out of anchors (specialised on G_Spew). G_Spew init/atexit rows not compared by pediff.
+- NEXT: cMemoryBlock or cRandManager functional rows. `tools/xdk_fake_vs2005.ps1` and stray file `105` untracked: ask user.

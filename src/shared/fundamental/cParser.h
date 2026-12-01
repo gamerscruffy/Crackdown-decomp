@@ -48,6 +48,26 @@ public:
     bool HaveFlint(float* pValue);               // retail 8237D258
     bool HaveIdent(wchar_t* pBuffer, int nSize); // retail 8237D2B8
     bool HaveString(wchar_t* pBuffer, int nSize); // retail 8237D318 (also inlined into cSpew::LoadInclusions)
+    // Not a source function: HaveString with IsString inlined, as retail's LTCG did in cSpew::LoadInclusions
+    // only (our partial program cannot reproduce that choice; cParser.cpp is -Ob1, see tools/tuflags.txt).
+    __forceinline bool IsString_Inlined(wchar_t* pBuffer, int nSize) // = IsString
+    {
+        if (m_eToken != cLexer::_STRING)
+            return false;
+        unsigned int nLength = wcslen(m_szLexeme) - 2;
+        if (nLength > (unsigned int)(nSize - 1))
+            return false;
+        wcsncpy(pBuffer, m_szLexeme + 1, nLength);
+        pBuffer[nLength] = 0;
+        return true;
+    }
+    __forceinline bool HaveString_Inlined(wchar_t* pBuffer, int nSize) // = HaveString
+    {
+        if (!IsString_Inlined(pBuffer, nSize))
+            return false;
+        NextToken();
+        return true;
+    }
 
     // Same result as Have*, but a different body shape (Burn's MustBe* with the Final build's error report
     // compiled out). Names provisional.
@@ -55,9 +75,11 @@ public:
     bool MustBeString(wchar_t* pBuffer, int nSize); // retail 8237D3D0 (1 caller: ReadNameAndVersionNumber)
 
     // True at end of file, and then steps past it. Inlined (cSpew::LoadInclusions 82377A90).
+    // Burn's IsEOF() + Have shape: the inlined test is materialised as a bool (cntlzw) in retail.
+    bool IsEOF() { return m_eToken == cLexer::_EOF; }
     bool HaveEOF()
     {
-        if (m_eToken != cLexer::_EOF)
+        if (!IsEOF())
             return false;
         NextToken();
         return true;

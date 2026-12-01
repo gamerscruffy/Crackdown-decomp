@@ -4,3 +4,4 @@
 -??0cThreadManager@Fun_Runtime@@QAA@XZ
 -??0cThread@Fun_Runtime@@AAA@PB_WP6AKPAX@Z1_N@Z
 -??0cThread@Fun_Runtime@@AAA@PB_WPAXI@Z
+-?LoadInclusions@cSpew@Fun_Runtime@@QAAXABV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z

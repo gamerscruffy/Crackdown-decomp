@@ -39,7 +39,7 @@ public:
     }
     ~cSpewString() { Flush(); }
 
-    void SpewString(const wchar_t* pString);     // retail 82377C48
+    __declspec(noinline) void SpewString(const wchar_t* pString); // pinned; retail 82377C48
 
     void Flush()
     {
@@ -81,7 +81,7 @@ public:
     void LoadInclusions(const std::wstring& sFileName);
 
     // Burn's names and signatures.
-    bool ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const wchar_t* pMessage); // retail 82377CD0
+    __declspec(noinline) bool ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const wchar_t* pMessage); // retail 82377CD0
     bool Default_SpewHandler(const wchar_t* pFileW, const char* pFile, int nLine, const wchar_t* pCategory,
                              const wchar_t* pTypeName, etSpewType eType, const wchar_t* pMessage); // retail 82377DC0
 

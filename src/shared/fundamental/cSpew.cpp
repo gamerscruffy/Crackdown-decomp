@@ -16,6 +16,25 @@
 #include <stdarg.h>
 #include <stdio.h>
 
+// retail 82385D78: std::transform(wstring, towlower) stays out of line (AddInclusion, RemoveInclusion) while
+// our partial program inlines it. Stock VS2005 <algorithm> body, only noinline added.
+namespace std
+{
+template<> inline __declspec(noinline) wstring::iterator
+transform(wstring::iterator _First, wstring::iterator _Last, wstring::iterator _Dest, wint_t (__cdecl* _Func)(wint_t))
+{
+    return _Transform(_CHECKED_BASE(_First), _CHECKED_BASE(_Last), _Dest, _Func,
+        _Iter_random(_First, _Dest), _CHECKED_CAT(_Dest));
+}
+
+// retail 82386368: erase() is inlined into RemoveInclusion but its _Destroy stays out of line. Stock VS2005
+// <vector> body, only noinline added.
+template<> inline __declspec(noinline) void vector<wstring>::_Destroy(pointer _First, pointer _Last)
+{
+    _Destroy_range(_First, _Last, this->_Alval);
+}
+} // namespace std
+
 namespace Fun_Runtime
 {
 
@@ -37,7 +56,8 @@ cSpew::~cSpew()
 {
 }
 
-// retail 823776F0 (pHandler folded to 825604B0, see cSpew.h)
+// retail 823776F0 (pHandler folded to 825604B0, see cSpew.h). Cannot match until its only caller, the game
+// shutdown 823238A8, is decompiled: LTCG folds G_Spew and the handler from that call site.
 void cSpew::RemoveCrashHandler(CrashHandler pHandler)
 {
     std::vector<CrashHandler>::iterator it =
@@ -51,13 +71,14 @@ bool cSpew::AddInclusion(std::wstring& sCategory)
 {
     std::transform(sCategory.begin(), sCategory.end(), sCategory.begin(), towlower);
 
-    std::vector<std::wstring>::iterator it;
-    for (it = m_Inclusions.begin(); it != m_Inclusions.end(); ++it)
+    std::vector<std::wstring>::iterator it = m_Inclusions.begin();
+    std::vector<std::wstring>::iterator itEnd = m_Inclusions.end();
+    for (; it != itEnd; ++it)
     {
         if (*it == sCategory)
             break;
     }
-    if (it == m_Inclusions.end())
+    if (m_Inclusions.end() == it)
     {
         m_Inclusions.push_back(sCategory);
         return true;
@@ -92,7 +113,7 @@ void cSpew::LoadInclusions(const std::wstring& sFileName)
         while (!parser.HaveEOF())
         {
             wchar_t buffer[100];
-            if (parser.HaveString(buffer, 100))
+            if (parser.HaveString_Inlined(buffer, 100))
             {
                 std::wstring sCategory(buffer);
                 AddInclusion(sCategory);
@@ -113,11 +134,13 @@ void cSpewString::SpewString(const wchar_t* pString)
     if (nLength + m_StringLength + 1 >= MAX_BUFFER_SIZE)
         Flush();
     wcsncat(m_aSpewStringBuffer, pString, (MAX_BUFFER_SIZE - 1) - wcslen(m_aSpewStringBuffer));
-    m_aSpewStringBuffer[MAX_BUFFER_SIZE - 1] = 0;
+    wchar_t* pEnd = &m_aSpewStringBuffer[MAX_BUFFER_SIZE - 1];
+    *pEnd = 0;
     m_StringLength += nLength;
 }
 
-// retail 82377CD0. Final has no dialog: for an assert or exception it flushes the logs (once the library is
+// retail 82377CD0 (blocked like Default_SpewHandler: needs 82320CE8 to fold G_Spew).
+// Final has no dialog: for an assert or exception it flushes the logs (once the library is
 // initialised) and calls every crash handler.
 bool cSpew::ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const wchar_t* pMessage)
 {
@@ -134,7 +157,8 @@ bool cSpew::ShowSpewDialog(const char* pFile, int nLine, etSpewType eType, const
     return true;
 }
 
-// retail 82377DC0. The Release ASSERT macro passes pCategory = L"Fundamental" (the library) and
+// retail 82377DC0. Blocked until its only caller 82320CE8 (game spew hook, passes &G_Spew) is decompiled;
+// until then `this` is not folded to G_Spew. The Release ASSERT macro passes pCategory = L"Fundamental" (the library) and
 // pTypeName = L"ASSERT", so a line reads "file(line) : ASSERT::Fundamental: message".
 // The inclusion list only decides m_bEchoToDebugger, which Final never reads. The column is padded to
 // m_nIndent, which grows (with 4 spare) whenever "file(line) : " is longer.

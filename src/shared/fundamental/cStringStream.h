@@ -59,7 +59,7 @@ public:
     {
         m_Buf.Init(m_Buffer, 1024);
     }
-    virtual ~basic_cStringStream1024() {}
+    __declspec(noinline) virtual ~basic_cStringStream1024() {} // pinned; retail 8231BE00 (out of line)
 
     const T* RetString() const { return m_Buf.RetString(); }
     void Reset() { m_Buf.Reset(); }
