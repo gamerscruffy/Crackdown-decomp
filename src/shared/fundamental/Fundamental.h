@@ -15,6 +15,7 @@ class cFundamental
 {
 public:
     cFundamental();                              // retail 82376A50 (static init 82B1F3C8, atexit 82B5B0F8)
+    __forceinline ~cFundamental() {}             // inlined into retail atexit 82B5B0F8 (plain inline is not)
 
     // retail 82376B20 (1 caller: Fun_Runtime::Init 82377278). Creates the working, output and log
     // directories if missing, then reads the run number and Version.txt. bUnused is never read.

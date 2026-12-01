@@ -49,10 +49,11 @@ public:
 
 private:
     T* base() { return (T*)m_Data; }
-    static void destroy(T* pFirst, T* pLast)
+    // Inlined into retail ~cVectorip (82375D48); our LTCG keeps it out of line without __forceinline.
+    static __forceinline void destroy(T* pFirst, T* pLast)
     {
-        for (; pFirst != pLast; ++pFirst)
-            pFirst->~T();
+        while (pFirst != pLast)
+            (pFirst++)->~T();
     }
 
     T* m_pEnd;                                       // +0x00

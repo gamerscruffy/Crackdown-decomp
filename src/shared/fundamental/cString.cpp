@@ -101,10 +101,12 @@ cString FormatByteSize(unsigned __int64 nBytes, unsigned int nMinWidth, unsigned
         unsigned __int64 nValue = nBytes / nDivisor;
         unsigned int nGroup = 1000;
         unsigned int nGroupDigits = 3;
+        unsigned __int64 nRemainder;
+        bool bMostSignificant;
         while (nValue != 0)
         {
-            unsigned __int64 nRemainder = nValue % nGroup;
-            bool bMostSignificant = (nValue / nGroup) == 0;
+            nRemainder = nValue % nGroup;
+            bMostSignificant = (nValue / nGroup) == 0;
             if (result.size() != 0)
                 result = L"," + result;
             cString digits((unsigned int)nRemainder);

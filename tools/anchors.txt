@@ -7,3 +7,6 @@
 -?LoadInclusions@cSpew@Fun_Runtime@@QAAXABV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z
 -?Default_SpewHandler@cSpew@Fun_Runtime@@QAA_NPB_WPBDH00W4etSpewType@2@0@Z
 -?ShowSpewDialog@cSpew@Fun_Runtime@@QAA_NPBDHW4etSpewType@2@PB_W@Z
+-??0cFundamental@Fun_Runtime@@QAA@XZ
+-??1cFundamental@Fun_Runtime@@QAA@XZ
+-??1cSpew@Fun_Runtime@@QAA@XZ

@@ -21,6 +21,13 @@ public:
         m_Vector.z = z;
     }
 
+    // Copies the __vector4 in one lvx/stvx (retail cExplosionEffect::Initialise); the implicit
+    // assignment copies it as two doublewords.
+    Vec3& operator=(const Vec3& v)
+    {
+        m_Vector = v.m_Vector;
+        return *this;
+    }
     float& X() { return m_Vector.x; }
     float& Y() { return m_Vector.y; }
     float& Z() { return m_Vector.z; }

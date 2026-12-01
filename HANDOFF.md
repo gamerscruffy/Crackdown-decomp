@@ -1,10 +1,11 @@
-# Handoff (2026-12-01, session 32: functional -> matched sweep)
-- STATUS: **158 matched** (was 151), 48 functional. `python -I tools/build.py`.
-- Wins: cString(float)/(unsigned) moved to cStringNumCtors.cpp built /GL- (frame 0x70); cHashTable::Insert indexes
-  m_aLists[nReduced] twice; TryWaitOn `? true : false`; list<cLog*>::_Insert pinned noinline (AddNewLog);
-  objdiff_map: cStringc(const cString&), list-node allocate (823C6508), cMutex::TryToLock() overload.
-- Near misses: cParser::InitString (1 word: ctor return reg), OutputString (sthx order, ruled out), CreateDir
-  (branch scheduling), LockAccessToThreads (load/store order), cMemoryBlock::Allocate (r28/r29 swap), ThreadEntry (TLS 0x20).
-- list<T*>::_Insert (82384160, 823844B8): see trail learning "Retail's list insert inlines the size check..." before retrying.
-- Blocked on callers: cRandGen ctors, cVector::push_back (no out-of-line copy in our partial program).
-- NEXT: OutputClassList / RetIDToClassMap (map const_iterator _Inc out of line), or start a new module.
+# Handoff (2026-12-01, session 33: functional -> matched sweep)
+- STATUS: **164 matched** (was 158), 42 functional. `python -I tools/build.py`.
+- Wins: cFundamental ctor (anchor opt-out), both atexit dtors (implicit ~cSpew + noinline vector<wstring> dtor;
+  __forceinline ~cFundamental), ~cVectorip (forceinline destroy), ~cExplosionEffect + Initialise (cSafeDeletablePointer
+  links/unlinks in the derived template; Vec3 operator= copies the __vector4).
+- Near misses: FormatByteSize 43 words (/Od slot order only), cExplosionEffect ctor (g_fZero reloads), see trail learning
+  "Safe-deletable pointers link and unlink...". Older: InitString, OutputString, CreateDir, LockAccessToThreads, Allocate.
+- Blocked on callers: RemoveCrashHandler (823238A8), cRandGen ctors, cVector::push_back, Register/Unregister (this spill).
+- Leftover: untracked src/shared/explosionmanager/ExplosionConsts.h + ExplosionConstsNoLTCG.cpp from a ruled-out experiment;
+  unused, delete them (not committed).
+- NEXT: CreateExplosionEffect (160/276), cThreadManager group, or OutputClassList / RetIDToClassMap.

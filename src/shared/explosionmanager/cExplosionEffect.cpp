@@ -59,7 +59,7 @@ cExplosionEffect::cExplosionEffect()
       m_nLevel(0),
       m_eDetType(eDT_UV)
 {
-    m_mtxTransform = Fun_Runtime::g_mtxIdentity;
+    // m_mtxTransform: Mtx's default constructor writes the identity (retail stores 1.0/0.0 literals).
 }
 
 // retail 82372070 (the members and cExplosionBodyCollector's vectors are destroyed implicitly)

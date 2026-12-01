@@ -17,21 +17,8 @@ class cSafeDeletablePointerBase : public cLinkedListItem
 {
 public:
     cSafeDeletablePointerBase() : m_pPtr(0) {}
-    cSafeDeletablePointerBase(cSafeDeletable* pPtr)
-    {
-        m_pPtr = pPtr;
-        if (pPtr != 0)
-        {
-            Insert(&pPtr->m_SafeDeletablePointerListHead);
-        }
-    }
-    virtual ~cSafeDeletablePointerBase()
-    {
-        if (m_pPtr != 0)
-        {
-            Remove();
-        }
-    }
+    cSafeDeletablePointerBase(cSafeDeletable* pPtr) : m_pPtr(pPtr) {}
+    virtual ~cSafeDeletablePointerBase() {}
 
     cSafeDeletablePointerBase& operator=(const cSafeDeletablePointerBase& other)
     {
@@ -60,8 +47,23 @@ public:
     cSafeDeletablePointer() {}
     // T must be complete here: the upcast to its cSafeDeletable base is a non-zero offset in retail
     // (+0x20 for cGameBase), with the usual null check.
-    cSafeDeletablePointer(T* pPtr) : cSafeDeletablePointerBase(pPtr) {}
-    virtual ~cSafeDeletablePointer() {}
+    // Links in the derived body too: retail stores the vtable before linking.
+    cSafeDeletablePointer(T* pPtr) : cSafeDeletablePointerBase(pPtr)
+    {
+        if (m_pPtr != 0)
+        {
+            Insert(&m_pPtr->m_SafeDeletablePointerListHead);
+        }
+    }
+    // Retail unlinks here, not in the base: the vtable stored before Remove() is each instantiation's own
+    // (folded to 8207B734 by the linker), so LTCG reloads it per member instead of reusing one constant.
+    virtual ~cSafeDeletablePointer()
+    {
+        if (m_pPtr != 0)
+        {
+            Remove();
+        }
+    }
 
     MyType& operator=(const MyType& other)
     {

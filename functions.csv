@@ -5384,8 +5384,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82371B08,232,3,0,todo,sub_82371B08
 0x82371C00,372,1,0,functional,ExplosionManager::cExplosionEffect::cExplosionEffect
 0x82371D78,104,5,0,matched,ExplosionManager::cExplosionEffect::`scalar deleting destructor'
-0x82371DE0,656,2,0,functional,ExplosionManager::cExplosionEffect::Initialise
-0x82372070,188,4,0,functional,ExplosionManager::cExplosionEffect::~cExplosionEffect
+0x82371DE0,656,2,0,matched,ExplosionManager::cExplosionEffect::Initialise
+0x82372070,188,4,0,matched,ExplosionManager::cExplosionEffect::~cExplosionEffect
 0x82372130,912,8,0,todo,sub_82372130
 0x823724C0,880,5,0,todo,sub_823724C0
 0x82372958,556,3,0,todo,sub_82372958
@@ -5423,7 +5423,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823757E0,532,2,0,todo,sub_823757E0
 0x823759F8,232,5,0,todo,sub_823759F8
 0x82375AE0,292,3,0,todo,sub_82375AE0
-0x82375D48,96,5,0,functional,Fun_Runtime::cVectorip<Fun_Runtime::cSafeDeletablePointer<PHYSICS::cBody> 255>::~cVectorip
+0x82375D48,96,5,0,matched,Fun_Runtime::cVectorip<Fun_Runtime::cSafeDeletablePointer<PHYSICS::cBody> 255>::~cVectorip
 0x82375DA8,136,5,0,matched,Fun_Runtime::cPoolBase<ExplosionManager::cExplosionEffect>::ReturnOne
 0x82375E30,136,5,0,todo,sub_82375E30
 0x82375EB8,116,5,0,matched,Fun_Runtime::cPool<ExplosionManager::cExplosionEffect 64>::`scalar deleting destructor'
@@ -5438,7 +5438,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82376698,164,3,0,todo,sub_82376698
 0x82376740,220,6,0,todo,sub_82376740
 0x82376850,512,3,0,functional,cFundamental::ReadNameAndVersionNumber
-0x82376A50,204,4,0,functional,cFundamental::cFundamental
+0x82376A50,204,4,0,matched,cFundamental::cFundamental
 0x82376B20,656,3,0,functional,cFundamental::Init
 0x82376DB0,224,5,0,functional,cFundamental::CalcRunNum
 0x82376E90,320,3,0,matched,Fun_Runtime::BuildLogfileName
@@ -27160,8 +27160,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B5AF38,116,3,0,todo,sub_82B5AF38
 0x82B5AFB0,116,3,0,todo,sub_82B5AFB0
 0x82B5B028,116,3,0,todo,sub_82B5B028
-0x82B5B0F8,188,4,0,functional,`dynamic atexit destructor for G_Fundamental'
-0x82B5B1B8,100,4,0,functional,`dynamic atexit destructor for G_Spew'
+0x82B5B0F8,188,4,0,matched,`dynamic atexit destructor for G_Fundamental'
+0x82B5B1B8,100,4,0,matched,`dynamic atexit destructor for G_Spew'
 0x82B5B248,76,4,0,todo,sub_82B5B248
 0x82B5B298,76,4,0,todo,sub_82B5B298
 0x82B5B2E8,60,4,0,todo,sub_82B5B2E8

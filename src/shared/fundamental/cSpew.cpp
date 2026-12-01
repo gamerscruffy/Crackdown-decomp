@@ -33,6 +33,13 @@ template<> inline __declspec(noinline) void vector<wstring>::_Destroy(pointer _F
 {
     _Destroy_range(_First, _Last, this->_Alval);
 }
+
+// retail 82387180: m_Inclusions' destructor stays out of line, so the implicit ~cSpew is inlined into the
+// atexit 82B5B1B8. Stock VS2005 <vector> body, only noinline added.
+template<> inline __declspec(noinline) vector<wstring>::~vector()
+{
+    _Tidy();
+}
 } // namespace std
 
 namespace Fun_Runtime
@@ -49,11 +56,6 @@ cSpew::cSpew()
     m_bUnknown25 = false;
     m_bEchoToStandardOutPut = false;
     m_nIndent = 0;
-}
-
-// retail 82B5B1B8: frees m_CrashHandlerVec's buffer, then destroys m_Inclusions (82387180).
-cSpew::~cSpew()
-{
 }
 
 // retail 823776F0 (pHandler folded to 825604B0, see cSpew.h). Cannot match until its only caller, the game

@@ -62,7 +62,7 @@ class cSpew
 {
 public:
     cSpew();                                     // retail static init 82B1F400
-    ~cSpew();                                    // retail atexit 82B5B1B8
+    // implicit destructor: inlined into retail's atexit 82B5B1B8 (m_Inclusions' destructor 82387180 stays out of line)
 
     // Burn takes const wchar_t*; retail's callers build a std::wstring temporary. Inlined into
     // FundamentalInit (retail 82377278).
