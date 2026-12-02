@@ -11,7 +11,7 @@ extern void Free_828CD008(unsigned p);
 unsigned* ScalarDtorA(unsigned* p, unsigned flags) // retail 829197D8
 {
     *p = (unsigned)VT_82033818;
-    if ((flags & 1) != 0) {
+    if (flags & 1) {
         Free_828CD008(p[-1]);
     }
     return p;
@@ -41,11 +41,8 @@ void* NewObj8() // retail 82A0DD60
 
 void CallVirtA4OnSubObject(char* p) // retail 821F6C00
 {
-    int v = *(int*)(*(int*)(p + 0xf8) + 0x10);
-    int* o = (int*)(v - 0x20);
-    if (v == 0) {
-        o = 0;
-    }
+    unsigned v = *(unsigned*)(*(int*)(p + 0xf8) + 0x10);
+    int* o = v != 0 ? (int*)(v - 0x20) : 0;
     ((VFn1)VSLOT(o, 0xa4))(o, (int)(p + 0x100));
     *(char*)(p + 0x8e) = 1;
 }
@@ -89,9 +86,9 @@ extern void ScopeInit_82380BC0(void* s, unsigned v, int k);
 extern void ScopeDone_82380C78(void* s);
 void ReleaseTwoSlotsFB8(char* p) // retail 82220470
 {
-    Scope96 s;
+    char s[96];
     unsigned* pp = (unsigned*)(p + 0xfb8);
-    int i = 2;
+    unsigned i = 2;
     do {
         if (*pp != 0) {
             ScopeInit_82380BC0(&s, *pp, 2);
@@ -138,19 +135,19 @@ unsigned NewObj90(int a, int b, int c) // retail 82A47DA8
 int GetSlotC4Choice(int* p) // retail 822A5C68
 {
     char c = ((VFnI)VSLOT(p, 0xc4))(p);
-    return c != 0 ? 1 : 4;
+    return (-(c == 0) & 3U) + 1;
 }
 
-extern void Draw_82257E20(double d, unsigned a, int b, int c, int e);
+extern void Draw_82257E20(float d, unsigned a, int b, int c, int e);
 void CallDraw82257E20(char* p, int x, int c) // retail 82360EA0
 {
-    Draw_82257E20((double)*(unsigned*)(p + 0x98), *(unsigned*)(p + 0x184), 1, c, 0);
+    Draw_82257E20((float)*(unsigned*)(p + 0x98), *(unsigned*)(p + 0x184), 1, c, 0);
 }
 
-extern void Emit_82219370(double d, int a, int b, int c, int e, int f, int g, int h, int i);
+extern void Emit_82219370(float d, int a, int b, int c, int e, int f, int g, int h, int i, char j);
 int EmitEvent642(int a, int b, unsigned* c) // retail 82226030
 {
-    Emit_82219370(0.0, b, 0x642, *c & 0xff, c[6], 0, 0, 1, 1);
+    Emit_82219370(0.0f, b, 0x642, *c & 0xff, c[6], 0, 0, 1, 1, 1);
     return 1;
 }
 
@@ -190,24 +187,27 @@ unsigned NewObjCWrapped() // retail 82A0E090
 }
 
 extern int Arg_82AF0CD8(int b, int i);
-void CallFnAt0C(char* p, int b) // retail 821FA990
+int CallFnAt0C(char* p, int b) // retail 821FA990
 {
     void (*fn)(int, int) = *(void (**)(int, int))(p + 0xc);
     int u = Arg_82AF0CD8(b, 1);
     int v = Arg_82AF0CD8(b, 2);
     fn(u, v);
+    return 0;
 }
 
 extern unsigned Find_826DDE80(int a, unsigned t);
 extern void Use_826ED1D0(unsigned o, void* buf);
 extern unsigned gDat_835AAB54;
-int FindAndUse(int a) // retail 826E0958
+int FindAndUse(int a, int b) // retail 826E0958
 {
-    char buf[16];
+    int buf[2];
     unsigned r = Find_826DDE80(a, gDat_835AAB54);
     if (r == 0) {
         return 0x80300016;
     }
+    buf[0] = 1;
+    buf[1] = b;
     Use_826ED1D0(r, buf);
     return 0;
 }
