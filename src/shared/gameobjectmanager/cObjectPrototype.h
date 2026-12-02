@@ -30,7 +30,9 @@ public:
     cObjectPrototype(const RWS::CAttributePacket& attr, bool bUnknown); // retail 82393830
     virtual ~cObjectPrototype();                                       // retail 82393738
 
-    unsigned char m_Unknown24[0x45 - 0x24]; // Burn: resources, local AABB, name, spawn/actual class, flags
+    unsigned char m_Unknown24[0x34 - 0x24]; // Burn: resources, local AABB
+    const char* m_pName;                    // +0x34 PROVISIONAL name: cNonGameBase::RetProtoTypeName returns it
+    unsigned char m_Unknown38[0x45 - 0x38]; // Burn: spawn/actual class, flags
     // PROVISIONAL name. Resource state bits tested by cNonGameBase::EnterPhysicalState (bit 0 = physical
     // resources loaded) and EnterRenderableState (bits 1..3 = renderable resources loaded).
     unsigned char m_nResourceFlags;         // +0x45

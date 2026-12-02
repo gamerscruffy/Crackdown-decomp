@@ -16,6 +16,7 @@
 #include "fundamental/cRegisteredClass.h"
 #include "network/cNetRoleObject.h"
 #include "gameobjectmanager/cObjectPrototype.h"
+#include "fundamental/Vector.h"
 
 class cNonGameBase;
 
@@ -62,6 +63,16 @@ struct sNetObjectInfo
     unsigned int m_Unknown40;  // +0x40 cleared by Term
 };
 
+// PROVISIONAL: three floats passed by value (retail Teleport 8239DAF0 receives it in r4/r5 and re-spills it).
+struct sFloat3
+{
+    float x, y, z;
+};
+
+// Script-exposed wrappers (retail 8239DA90 and 8239DA28, registered by 82398350 as "RetCentre" and "RetLinearVelocity").
+Fun_Runtime::Vec3 ScriptRetCentre(cNonGameBase* pObject);
+Fun_Runtime::Vec3 ScriptRetLinearVelocity(cNonGameBase* pObject);
+
 class cNonGameBase : public RWS::CAttributeHandler,
                      public RWS::CEventHandler,
                      public Fun_Runtime::cSafeDeletable,
@@ -81,6 +92,8 @@ public:
     virtual Fun_Runtime::RetVal Term(); // +0x18, overrides CAttributeHandler's; retail 823993C8
     virtual bool EnterPhysicalState(); // +0x1C, overrides CAttributeHandler's; retail 82399948
 
+    void Teleport(sFloat3 vPosition); // retail 8239DAF0 (script name "Teleport")
+    const char* RetProtoTypeName(); // retail 8239DB40 (script name "RetProtoTypeName")
     void ConstructCommon(); // retail 82398D50 (no .pdata)
     void AutoAssignUniqueID(); // inlined in retail's Init variants (Burn 82983940)
     void SetOwner(cNonGameBase* pOwner); // retail 82399B58
@@ -93,7 +106,7 @@ public:
 
     // Primary vtable, slots 0x28.. (CAttributeHandler's own ten end at +0x24).
     virtual void Virtual_28(); // +0x28
-    virtual void Destruct(); // retail vtable stub 8213AC38 // +0x2C
+    virtual const char* RetName(); // retail vtable stub 8213AC38 returns "cNonGameBase" // +0x2C (RetProtoTypeName 8239DB40 falls back to it)
     virtual void Virtual_30(); // +0x30
     virtual void Virtual_34(); // +0x34
     virtual bool HandlePhysicalResources(GOM::cObjectPrototype* pPrototype); // +0x38
@@ -116,7 +129,7 @@ public:
     virtual bool EnterRenderableState(); // retail 82399A10 // +0x78
     virtual void Virtual_7C(); // +0x7C PROVISIONAL name
     virtual void Virtual_80(); // +0x80 PROVISIONAL name
-    virtual void Virtual_84(); // +0x84 PROVISIONAL name
+    virtual bool RetResourceState(); // +0x84 retail 82399B00 MATCH; PROVISIONAL name (slot position fits Burn RetResourceState; retail returns bool)
     virtual void Virtual_88(); // +0x88 PROVISIONAL name
     virtual void Virtual_8C(); // +0x8C PROVISIONAL name
     virtual void Virtual_90(); // +0x90 PROVISIONAL name
@@ -124,18 +137,18 @@ public:
     virtual Fun_Runtime::RetVal TermForReuse(); // +0x98; name from Ruffking's PDB, retail 82399580 just calls Term and returns Ret_OK
     virtual void Virtual_9C(); // +0x9C PROVISIONAL name
     virtual void Virtual_A0(); // +0xA0 PROVISIONAL name
-    virtual void Virtual_A4(); // +0xA4 PROVISIONAL name
-    virtual void Virtual_A8(); // +0xA8 PROVISIONAL name
+    virtual void ForcePosition(); // +0xA4 name from the script registration at 82398350 (thunk 8239DAE0 tail-jumps here); parameters unknown
+    virtual void Virtual_A8(sFloat3 vPosition); // +0xA8 PROVISIONAL name; Teleport 8239DAF0 forwards its position here
     virtual void Virtual_AC(const GOM::cSpawner* pSpawnArgs); // +0xAC PROVISIONAL name (called by Virtual_94 with its argument)
     virtual void Virtual_B0(); // +0xB0 PROVISIONAL name
     virtual void Virtual_B4(); // +0xB4 PROVISIONAL name
-    virtual void Virtual_B8(); // +0xB8 PROVISIONAL name
-    virtual void Virtual_BC(); // +0xBC PROVISIONAL name
+    virtual Fun_Runtime::Vec3 Virtual_B8(); // +0xB8 PROVISIONAL name; the script wrapper RetCentre (8239DA90) returns its result
+    virtual const Fun_Runtime::Vec3& Virtual_BC(); // +0xBC PROVISIONAL name; the script wrapper RetLinearVelocity (8239DA28) copies it
     virtual void Virtual_C0(); // +0xC0 PROVISIONAL name
-    virtual void Virtual_C4(); // +0xC4 PROVISIONAL name
+    virtual bool IsAlive(); // +0xC4 name from the script registration at 82398350 (thunk 8239D6A0)
     virtual void Virtual_C8(); // +0xC8 PROVISIONAL name
-    virtual void Virtual_CC(); // +0xCC PROVISIONAL name
-    virtual void Virtual_D0(); // +0xD0 PROVISIONAL name
+    virtual void SetGameImportance(); // +0xCC name from the script registration at 82398350 (thunk 8239D6D8); parameters unknown
+    virtual void RetGameImportance(); // +0xD0 name from the script registration at 82398350 (thunk 8239D738); return type unknown
     virtual void Virtual_D4(); // +0xD4 PROVISIONAL name
     virtual Fun_Runtime::RetVal Virtual_D8(int nUniqueID); // +0xD8 PROVISIONAL name; retail 82399728, called by Init with m_nUniqueID
     virtual void Virtual_DC(); // +0xDC PROVISIONAL name
@@ -143,7 +156,7 @@ public:
     virtual void Virtual_E4(); // +0xE4 PROVISIONAL name
     virtual void Virtual_E8(); // +0xE8 PROVISIONAL name
     virtual void Virtual_EC(); // +0xEC PROVISIONAL name
-    virtual void Virtual_F0(); // +0xF0 PROVISIONAL name
+    virtual bool Virtual_F0(); // +0xF0 PROVISIONAL name (RetResourceState tests its result)
     virtual void Virtual_F4(); // +0xF4 PROVISIONAL name
     virtual void Virtual_F8(); // +0xF8 PROVISIONAL name
     virtual void Virtual_FC(); // +0xFC PROVISIONAL name

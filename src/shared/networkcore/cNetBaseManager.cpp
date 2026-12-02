@@ -3,13 +3,8 @@
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "networkcore/cNetBaseManager.h"
 
-class cNetBaseManager
-{
-public:
-    // retail 82463B88. Builds the class descriptor on first use: class ID 1313, size 0x414.
-    static Fun_Runtime::cClass* RetClass();
-};
 
 Fun_Runtime::cClass* cNetBaseManager::RetClass()
 {

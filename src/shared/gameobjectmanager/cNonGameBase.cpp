@@ -7,6 +7,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "activitymanager/cActivityManager.h"
+#include "networkcore/cNetBaseManager.h"
 
 // retail 823988F0
 cNonGameBase::cNonGameBase(const RWS::CAttributePacket& attr) : m_Unknown9C(0), m_UnknownAC(0), m_UnknownEC(0)
@@ -56,7 +57,16 @@ Fun_Runtime::cClass* cNonGameBase::RetClass()
     return s_pClass;
 }
 
-extern int g_Unknown82DE3EA0;     // retail 82DE3EA0 PROVISIONAL name: when set, objects with net info take their ID from it
+// PROVISIONAL names: the network session object (retail 82DE3EA0, +0x328 is non-zero while a session is up) and the flag
+// at 82DE3EA8 that suppresses net registration.
+struct sNetSessionPlaceholder
+{
+    unsigned char m_Unknown00[0x328];
+    int m_Unknown328;
+};
+extern sNetSessionPlaceholder* g_pNetSession; // retail 82DE3EA0
+extern int g_nNetRegistrationBlocked;         // retail 82DE3EA8
+extern float g_fVec4Default;                  // retail 820722CC PROVISIONAL name: the w written by ScriptRetLinearVelocity
 extern unsigned int g_nNextLocalUniqueID; // retail 82BA9AA0 PROVISIONAL name: counts down for locally assigned IDs
 
 // retail 82398F38 (vtable slot +0x44). Registers the object with the game object manager when it has a prototype.
@@ -194,7 +204,7 @@ Fun_Runtime::RetVal cNonGameBase::Virtual_94(const GOM::cSpawner* pSpawnArgs)
 // retail 823996D0 (no .pdata; out of line here, inlined into the Init variants above). Burn: cNonGameBase::AutoAssignUniqueID.
 void cNonGameBase::AutoAssignUniqueID()
 {
-    if (g_Unknown82DE3EA0 != 0 && m_pNetInfo != 0)
+    if (g_pNetSession != 0 && m_pNetInfo != 0)
     {
         m_nUniqueID = m_pNetInfo->m_Unknown30 & 0xFFFF;
     }
@@ -202,6 +212,20 @@ void cNonGameBase::AutoAssignUniqueID()
     {
         m_nUniqueID = g_nNextLocalUniqueID--;
     }
+}
+
+// retail 82399728 (vtable slot +0xD8) PROVISIONAL name: registers the object with the net base manager while a net session is up.
+Fun_Runtime::RetVal cNonGameBase::Virtual_D8(int nUniqueID)
+{
+    sNetSessionPlaceholder* pSession = g_pNetSession;
+    bool bSessionUp = pSession != 0;
+    Fun_Runtime::RetVal result = Fun_Runtime::Ret_OK;
+    m_pNetInfo = 0;
+    if (bSessionUp && g_nNetRegistrationBlocked == 0 && pSession->m_Unknown328 != 0)
+    {
+        result = g_pNetBaseManager->RegisterNetBase(this, nUniqueID);
+    }
+    return result;
 }
 
 // retail 82399948
@@ -236,6 +260,12 @@ bool cNonGameBase::EnterRenderableState()
         return true;
     }
     return false;
+}
+
+// retail 82399B00 PROVISIONAL name
+bool cNonGameBase::RetResourceState()
+{
+    return (m_nNGBFlags & 2) == 0 && !Virtual_F0();
 }
 
 // retail 82399B58. Retail also walks all descendants of this and the owner's children before and after the
@@ -334,6 +364,37 @@ GOM::cNonGameBasePrototype::cNonGameBasePrototype(const RWS::CAttributePacket& a
 {
     m_InstanceId = attr.GetInstanceId();
     g_pGameObjectManager->RegisterPrototype(this);
+}
+
+// retail 8239DA28, script name "RetLinearVelocity" PROVISIONAL helper name (w is set to a constant)
+Fun_Runtime::Vec3 ScriptRetLinearVelocity(cNonGameBase* pObject)
+{
+    const Fun_Runtime::Vec3& v = pObject->Virtual_BC();
+    Fun_Runtime::Vec3 result(v.X(), v.Y(), v.Z());
+    result.m_Vector.w = g_fVec4Default; // retail 820722CC
+    return result;
+}
+
+// retail 8239DA90, script name "RetCentre" PROVISIONAL helper name
+Fun_Runtime::Vec3 ScriptRetCentre(cNonGameBase* pObject)
+{
+    return pObject->Virtual_B8();
+}
+
+// retail 8239DAF0
+void cNonGameBase::Teleport(sFloat3 vPosition)
+{
+    Virtual_A8(vPosition);
+}
+
+// retail 8239DB40. Burn: RetPrototypeName.
+const char* cNonGameBase::RetProtoTypeName()
+{
+    if (m_pPrototype != 0)
+    {
+        return m_pPrototype->m_pName;
+    }
+    return RetName();
 }
 
 // retail 8239DB88 (cNonGameBase::MakeNew, the class factory entry) builds a GOM::cNonGameBasePrototype

@@ -5904,10 +5904,10 @@ address,size,prolog_insns,has_eh,status,name
 0x823993C8,436,3,0,functional,cNonGameBase::Term
 0x82399580,64,4,0,matched,Linear_82399580
 0x823995C0,252,3,0,matched,cNonGameBase::Virtual_94
-0x82399728,160,4,0,todo,sub_82399728
+0x82399728,160,4,0,functional,cNonGameBase::Virtual_D8
 0x82399948,152,4,0,matched,cNonGameBase::EnterPhysicalState
 0x82399A10,160,4,0,matched,cNonGameBase::EnterRenderableState
-0x82399B00,84,3,0,todo,sub_82399B00
+0x82399B00,84,3,0,matched,cNonGameBase::RetResourceState
 0x82399B58,400,5,0,functional,cNonGameBase::SetOwner
 0x82399E88,112,5,0,todo,sub_82399E88
 0x82399FC8,168,5,0,functional,GOM::cNonGameBasePrototype::cNonGameBasePrototype
@@ -5965,9 +5965,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8239D7E8,116,5,0,matched,DeletingDtor_8239D7E8
 0x8239D860,152,3,0,matched,cAllocator_Allocate_8239D860
 0x8239D8F8,284,3,0,todo,sub_8239D8F8
-0x8239DA28,104,4,0,todo,sub_8239DA28
-0x8239DA90,60,4,0,todo,sub_8239DA90
-0x8239DAF0,80,3,0,todo,sub_8239DAF0
+0x8239DA28,104,4,0,matched,ScriptRetLinearVelocity
+0x8239DA90,60,4,0,matched,ScriptRetCentre
+0x8239DAF0,80,3,0,functional,cNonGameBase::Teleport
 0x8239DB88,104,4,0,functional,cNonGameBase::MakeNew
 0x8239DBF0,64,3,0,todo,sub_8239DBF0
 0x8239DC30,80,3,0,todo,sub_8239DC30
