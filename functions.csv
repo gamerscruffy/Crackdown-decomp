@@ -24708,19 +24708,19 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFC248,76,3,0,matched,`dynamic initializer for cAiPlayer__Registrar'
 0x82AFC298,84,4,0,matched,`dynamic initializer for cAiPlayerSpawningRegistrar'
 0x82AFC2F0,208,4,0,matched,StaticInit_ExposeTables_82AFC2F0
-0x82AFC3C0,76,4,0,todo,sub_82AFC3C0
-0x82AFC410,76,4,0,todo,sub_82AFC410
-0x82AFC460,76,4,0,todo,sub_82AFC460
+0x82AFC3C0,76,4,0,matched,StaticInit_DerivedObject_82AFC3C0
+0x82AFC410,76,4,0,matched,StaticInit_DerivedObject_82AFC410
+0x82AFC460,76,4,0,matched,StaticInit_DerivedObject_82AFC460
 0x82AFC4C0,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterEntityIF'
 0x82AFC4E8,104,5,0,matched,`dynamic initializer for 's_Inherit_cCharacterEntityIF_cCharacterInterface''
 0x82AFC550,76,3,0,matched,`dynamic initializer for cCharacterEntityIF__Registrar'
 0x82AFC5A0,84,4,0,matched,`dynamic initializer for cCharacterEntityIFSpawningRegistrar'
 0x82AFC5F8,208,4,0,matched,StaticInit_ExposeTables_82AFC5F8
-0x82AFC6C8,76,4,0,todo,sub_82AFC6C8
-0x82AFC718,76,4,0,todo,sub_82AFC718
-0x82AFC768,76,4,0,todo,sub_82AFC768
-0x82AFC7B8,76,4,0,todo,sub_82AFC7B8
-0x82AFC808,76,4,0,todo,sub_82AFC808
+0x82AFC6C8,76,4,0,matched,StaticInit_DerivedObject_82AFC6C8
+0x82AFC718,76,4,0,matched,StaticInit_DerivedObject_82AFC718
+0x82AFC768,76,4,0,matched,StaticInit_DerivedObject_82AFC768
+0x82AFC7B8,76,4,0,matched,StaticInit_DerivedObject_82AFC7B8
+0x82AFC808,76,4,0,matched,StaticInit_DerivedObject_82AFC808
 0x82AFC858,76,3,0,matched,`dynamic initializer for cInfo__Registrar'
 0x82AFC8A8,172,4,0,todo,sub_82AFC8A8
 0x82AFC970,132,3,0,todo,sub_82AFC970
@@ -24780,7 +24780,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFDF10,52,3,0,matched,StaticInit_Object_82AFDF10
 0x82AFDF48,80,3,0,functional,StaticInit_Call_82AFDF48
 0x82AFDF98,208,4,0,matched,StaticInit_ExposeTables_82AFDF98
-0x82AFE068,76,4,0,todo,sub_82AFE068
+0x82AFE068,76,4,0,matched,StaticInit_DerivedObject_82AFE068
 0x82AFE0B8,84,3,0,functional,StaticInit_Call_82AFE0B8
 0x82AFE110,84,3,0,functional,StaticInit_Call_82AFE110
 0x82AFE168,40,3,0,matched,`dynamic initializer for g_pClass_cEnemyInfo'
@@ -24832,7 +24832,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFFB98,60,3,0,matched,StaticInit_Call_82AFFB98
 0x82AFFBD8,52,3,0,todo,sub_82AFFBD8
 0x82AFFC10,52,3,0,todo,sub_82AFFC10
-0x82AFFC48,76,4,0,todo,sub_82AFFC48
+0x82AFFC48,76,4,0,matched,StaticInit_DerivedObject_82AFFC48
 0x82AFFC98,72,3,0,functional,StaticInit_Call_82AFFC98
 0x82AFFCE0,76,3,0,functional,StaticInit_Call_82AFFCE0
 0x82AFFD30,52,3,0,matched,StaticInit_RegisterInt_82AFFD30
@@ -24848,9 +24848,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82B005C8,132,4,0,todo,sub_82B005C8
 0x82B00650,84,4,0,matched,`dynamic initializer for 'CHARACTER::gRandGen''
 0x82B00700,60,3,0,matched,`dynamic initializer for 'sDATA_DRIVE''
-0x82B00740,76,4,0,todo,sub_82B00740
-0x82B007C8,76,4,0,todo,sub_82B007C8
-0x82B00818,76,4,0,todo,sub_82B00818
+0x82B00740,76,4,0,matched,StaticInit_DerivedObject_82B00740
+0x82B007C8,76,4,0,matched,StaticInit_DerivedObject_82B007C8
+0x82B00818,76,4,0,matched,StaticInit_DerivedObject_82B00818
 0x82B00990,788,4,0,functional,`dynamic initializer for 'sVehicleDoorLightNames''
 0x82B00CA8,196,4,0,functional,`dynamic initializer for 'sVehiclePartNames''
 0x82B00D70,132,4,0,functional,`dynamic initializer for 'sBoatPartNames''
@@ -24882,7 +24882,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B01838,788,4,0,todo,sub_82B01838
 0x82B01B50,196,4,0,todo,sub_82B01B50
 0x82B01C18,132,4,0,todo,sub_82B01C18
-0x82B01CA0,76,4,0,todo,sub_82B01CA0
+0x82B01CA0,76,4,0,matched,StaticInit_DerivedObject_82B01CA0
 0x82B01CF0,52,3,0,matched,StaticInit_RegisterInt_82B01CF0
 0x82B01D28,52,3,0,matched,StaticInit_RegisterInt_82B01D28
 0x82B01D60,52,3,0,matched,StaticInit_RegisterInt_82B01D60
@@ -24936,7 +24936,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B02F98,208,4,0,matched,StaticInit_ExposeTables_82B02F98
 0x82B03068,208,4,0,matched,StaticInit_ExposeTables_82B03068
 0x82B03138,208,4,0,matched,StaticInit_ExposeTables_82B03138
-0x82B03208,76,4,0,todo,sub_82B03208
+0x82B03208,76,4,0,matched,StaticInit_DerivedObject_82B03208
 0x82B03258,208,4,0,matched,StaticInit_ExposeTables_82B03258
 0x82B03328,208,4,0,matched,StaticInit_ExposeTables_82B03328
 0x82B033F8,208,4,0,matched,StaticInit_ExposeTables_82B033F8
@@ -25006,7 +25006,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B058A0,56,3,0,matched,StaticInit_RegisterInt_82B058A0
 0x82B058D8,56,3,0,matched,StaticInit_RegisterInt_82B058D8
 0x82B05910,56,3,0,matched,StaticInit_RegisterInt_82B05910
-0x82B05948,76,4,0,todo,sub_82B05948
+0x82B05948,76,4,0,matched,StaticInit_DerivedObject_82B05948
 0x82B05998,208,4,0,matched,StaticInit_ExposeTables_82B05998
 0x82B05A68,208,4,0,matched,StaticInit_ExposeTables_82B05A68
 0x82B05B38,208,4,0,matched,StaticInit_ExposeTables_82B05B38
@@ -25019,9 +25019,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82B060E8,208,4,0,matched,StaticInit_ExposeTables_82B060E8
 0x82B061B8,208,4,0,matched,StaticInit_ExposeTables_82B061B8
 0x82B06288,208,4,0,matched,StaticInit_ExposeTables_82B06288
-0x82B06358,76,4,0,todo,sub_82B06358
-0x82B063A8,76,4,0,todo,sub_82B063A8
-0x82B063F8,76,4,0,todo,sub_82B063F8
+0x82B06358,76,4,0,matched,StaticInit_DerivedObject_82B06358
+0x82B063A8,76,4,0,matched,StaticInit_DerivedObject_82B063A8
+0x82B063F8,76,4,0,matched,StaticInit_DerivedObject_82B063F8
 0x82B06448,52,3,0,matched,StaticInit_RegisterInt_82B06448
 0x82B06480,52,3,0,matched,StaticInit_RegisterInt_82B06480
 0x82B064B8,52,3,0,matched,StaticInit_RegisterInt_82B064B8
@@ -25068,8 +25068,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B082F8,40,3,0,matched,`dynamic initializer for g_pClass_cAiTargetInfo'
 0x82B08320,104,5,0,matched,`dynamic initializer for 's_Inherit_cAiTargetInfo_cScriptHost''
 0x82B08388,208,4,0,matched,StaticInit_ExposeTables_82B08388
-0x82B08458,76,4,0,todo,sub_82B08458
-0x82B084A8,76,4,0,todo,sub_82B084A8
+0x82B08458,76,4,0,matched,StaticInit_DerivedObject_82B08458
+0x82B084A8,76,4,0,matched,StaticInit_DerivedObject_82B084A8
 0x82B084F8,40,3,0,matched,`dynamic initializer for g_pClass_cTargetMarker'
 0x82B08520,104,5,0,matched,`dynamic initializer for 's_Inherit_cTargetMarker_cGameBase''
 0x82B08588,76,3,0,matched,`dynamic initializer for cTargetMarker__Registrar'
@@ -25181,8 +25181,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0CBF8,208,4,0,matched,StaticInit_ExposeTables_82B0CBF8
 0x82B0CCC8,40,3,0,matched,`dynamic initializer for g_pClass_cInterestingObject'
 0x82B0CCF0,104,5,0,matched,`dynamic initializer for 's_Inherit_cInterestingObject_cScriptHost''
-0x82B0CD58,76,4,0,todo,sub_82B0CD58
-0x82B0CDA8,76,4,0,todo,sub_82B0CDA8
+0x82B0CD58,76,4,0,matched,StaticInit_DerivedObject_82B0CD58
+0x82B0CDA8,76,4,0,matched,StaticInit_DerivedObject_82B0CDA8
 0x82B0CDF8,208,4,0,matched,StaticInit_ExposeTables_82B0CDF8
 0x82B0CEC8,208,4,0,matched,StaticInit_ExposeTables_82B0CEC8
 0x82B0CF98,40,3,0,matched,`dynamic initializer for g_pClass_cStaticInterestingObject'
@@ -25202,9 +25202,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0D8C0,40,3,0,matched,`dynamic initializer for g_pClass_cMission'
 0x82B0D8E8,104,5,0,matched,`dynamic initializer for 's_Inherit_cMission_cBaseMission''
 0x82B0D950,208,4,0,matched,StaticInit_ExposeTables_82B0D950
-0x82B0DA20,76,4,0,todo,sub_82B0DA20
+0x82B0DA20,76,4,0,matched,StaticInit_DerivedObject_82B0DA20
 0x82B0DA70,208,4,0,matched,StaticInit_ExposeTables_82B0DA70
-0x82B0DB40,76,4,0,todo,sub_82B0DB40
+0x82B0DB40,76,4,0,matched,StaticInit_DerivedObject_82B0DB40
 0x82B0DB90,40,3,0,matched,`dynamic initializer for g_pClass_cDistributionMission'
 0x82B0DBB8,104,5,0,matched,`dynamic initializer for 's_Inherit_cDistributionMission_cMission''
 0x82B0DC20,208,4,0,matched,StaticInit_ExposeTables_82B0DC20
@@ -25217,7 +25217,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B0DFB0,76,3,0,matched,`dynamic initializer for cRooftopRaceProfile__Registrar'
 0x82B0E000,40,3,0,matched,`dynamic initializer for g_pClass_cRooftopRaceMission'
 0x82B0E028,104,5,0,matched,`dynamic initializer for 's_Inherit_cRooftopRaceMission_cMission''
-0x82B0E090,76,4,0,todo,sub_82B0E090
+0x82B0E090,76,4,0,matched,StaticInit_DerivedObject_82B0E090
 0x82B0E0E0,208,4,0,matched,StaticInit_ExposeTables_82B0E0E0
 0x82B0E1B0,40,3,0,matched,`dynamic initializer for g_pClass_cCheckPointMission'
 0x82B0E1D8,104,5,0,matched,`dynamic initializer for 's_Inherit_cCheckPointMission_cMission''
@@ -25281,7 +25281,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B109D8,56,3,0,matched,StaticInit_Call_82B109D8
 0x82B10A10,56,3,0,matched,StaticInit_Call_82B10A10
 0x82B10C40,208,4,0,matched,StaticInit_ExposeTables_82B10C40
-0x82B10D10,76,4,0,todo,sub_82B10D10
+0x82B10D10,76,4,0,matched,StaticInit_DerivedObject_82B10D10
 0x82B10D60,40,3,0,matched,`dynamic initializer for g_pClass_cAudioBaseProfile'
 0x82B10D88,104,5,0,matched,`dynamic initializer for 's_Inherit_cAudioBaseProfile_cScriptHost''
 0x82B10DF0,76,3,0,matched,`dynamic initializer for cAudioBaseProfile__Registrar'
@@ -25337,8 +25337,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B11EA8,40,3,0,matched,`dynamic initializer for g_pClass_cAudioVocalManager'
 0x82B11ED0,104,5,0,matched,`dynamic initializer for 's_Inherit_cAudioVocalManager_cNonGameBase''
 0x82B11F38,76,3,0,matched,`dynamic initializer for cAudioVocalManager__Registrar'
-0x82B11F88,76,4,0,todo,sub_82B11F88
-0x82B11FD8,76,4,0,todo,sub_82B11FD8
+0x82B11F88,76,4,0,matched,StaticInit_DerivedObject_82B11F88
+0x82B11FD8,76,4,0,matched,StaticInit_DerivedObject_82B11FD8
 0x82B12028,40,3,0,matched,`dynamic initializer for g_pClass_cAudioRWSToolsProfile'
 0x82B12050,104,5,0,matched,`dynamic initializer for 's_Inherit_cAudioRWSToolsProfile_cNonGameBase''
 0x82B120B8,76,3,0,matched,`dynamic initializer for cAudioRWSToolsProfile__Registrar'
@@ -25387,13 +25387,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82B13B80,76,3,0,matched,`dynamic initializer for cCwCharacter__Registrar'
 0x82B13BD0,84,4,0,matched,`dynamic initializer for cCwCharacterSpawningRegistrar'
 0x82B13C28,76,3,0,functional,StaticInit_Call_82B13C28
-0x82B13C78,76,4,0,todo,sub_82B13C78
+0x82B13C78,76,4,0,matched,StaticInit_DerivedObject_82B13C78
 0x82B13CC8,40,3,0,matched,`dynamic initializer for g_pClass_cCharacter'
 0x82B13CF0,104,5,0,matched,`dynamic initializer for 's_Inherit_cCharacter_cCharacterMotion''
 0x82B13D58,76,3,0,functional,StaticInit_Call_82B13D58
 0x82B13DA8,84,4,0,matched,`dynamic initializer for cCharacterSpawningRegistrar'
 0x82B13E00,208,4,0,matched,StaticInit_ExposeTables_82B13E00
-0x82B13ED0,76,4,0,todo,sub_82B13ED0
+0x82B13ED0,76,4,0,matched,StaticInit_DerivedObject_82B13ED0
 0x82B13F30,52,3,0,matched,`dynamic initializer for 'CHARACTER::fSlopeDotLimit''
 0x82B13F68,52,3,0,matched,`dynamic initializer for 'CHARACTER::fStepDotLimit''
 0x82B13FA0,52,3,0,matched,`dynamic initializer for 'CHARACTER::fStepDotTan''
@@ -25404,7 +25404,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B140D8,76,3,0,matched,`dynamic initializer for cCharacterInterface__Registrar'
 0x82B14128,84,4,0,matched,`dynamic initializer for cCharacterInterfaceSpawningRegistrar'
 0x82B14180,208,4,0,matched,StaticInit_ExposeTables_82B14180
-0x82B14250,76,4,0,todo,sub_82B14250
+0x82B14250,76,4,0,matched,StaticInit_DerivedObject_82B14250
 0x82B142A0,40,3,0,matched,`dynamic initializer for g_pClass_cCharacterMotion'
 0x82B142C8,104,5,0,matched,`dynamic initializer for 's_Inherit_cCharacterMotion_cDynamicBody''
 0x82B14330,208,4,0,matched,StaticInit_ExposeTables_82B14330
@@ -25697,7 +25697,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B21800,76,3,0,matched,`dynamic initializer for cNonGameBase__Registrar'
 0x82B21850,84,4,0,matched,`dynamic initializer for cNonGameBaseSpawningRegistrar'
 0x82B218A8,208,4,0,matched,StaticInit_ExposeTables_82B218A8
-0x82B21978,76,4,0,todo,sub_82B21978
+0x82B21978,76,4,0,matched,StaticInit_DerivedObject_82B21978
 0x82B219C8,40,3,0,matched,`dynamic initializer for g_pClass_cManagerBase'
 0x82B219F0,40,3,0,matched,`dynamic initializer for g_pClass_cLimboListManager'
 0x82B21A18,104,5,0,matched,`dynamic initializer for 's_Inherit_cLimboListManager_cManagerBase''
@@ -25749,8 +25749,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B24338,40,3,0,matched,`dynamic initializer for g_pClass_cGangManager'
 0x82B24360,104,5,0,matched,`dynamic initializer for 's_Inherit_cGangManager_cScriptHost''
 0x82B243C8,208,4,0,matched,StaticInit_ExposeTables_82B243C8
-0x82B24498,76,4,0,todo,sub_82B24498
-0x82B244E8,76,4,0,todo,sub_82B244E8
+0x82B24498,76,4,0,matched,StaticInit_DerivedObject_82B24498
+0x82B244E8,76,4,0,matched,StaticInit_DerivedObject_82B244E8
 0x82B24568,40,3,0,matched,`dynamic initializer for g_pClass_cDebugPageHandler'
 0x82B24590,60,3,0,matched,StaticInit_Call_82B24590
 0x82B245D0,84,4,0,todo,sub_82B245D0
@@ -25974,7 +25974,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B2D860,76,3,0,matched,`dynamic initializer for cPlayer__Registrar'
 0x82B2D8B0,84,4,0,matched,`dynamic initializer for cPlayerSpawningRegistrar'
 0x82B2D908,208,4,0,matched,StaticInit_ExposeTables_82B2D908
-0x82B2D9D8,76,4,0,todo,sub_82B2D9D8
+0x82B2D9D8,76,4,0,matched,StaticInit_DerivedObject_82B2D9D8
 0x82B2DA28,40,3,0,matched,`dynamic initializer for g_pClass_cDebugPlayer'
 0x82B2DA50,104,5,0,matched,`dynamic initializer for 's_Inherit_cDebugPlayer_cNonGameBase''
 0x82B2DAB8,76,3,0,matched,`dynamic initializer for cDebugPlayer__Registrar'
@@ -26470,7 +26470,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B44D60,40,3,0,matched,`dynamic initializer for g_pClass_cPopulationZone'
 0x82B44D88,104,5,0,matched,`dynamic initializer for 's_Inherit_cPopulationZone_cZone''
 0x82B44DF0,208,4,0,matched,StaticInit_ExposeTables_82B44DF0
-0x82B44EC0,76,4,0,todo,sub_82B44EC0
+0x82B44EC0,76,4,0,matched,StaticInit_DerivedObject_82B44EC0
 0x82B44F10,40,3,0,matched,`dynamic initializer for g_pClass_cShape'
 0x82B44F38,40,3,0,matched,`dynamic initializer for g_pClass_cZone'
 0x82B44F60,104,5,0,matched,`dynamic initializer for 's_Inherit_cZone_cScriptHost''
@@ -26487,7 +26487,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B45320,56,3,0,matched,StaticInit_RegisterInt_82B45320
 0x82B45358,56,3,0,matched,StaticInit_RegisterInt_82B45358
 0x82B45390,56,3,0,matched,StaticInit_RegisterInt_82B45390
-0x82B453C8,76,4,0,todo,sub_82B453C8
+0x82B453C8,76,4,0,matched,StaticInit_DerivedObject_82B453C8
 0x82B45418,208,4,0,matched,StaticInit_ExposeTables_82B45418
 0x82B454E8,208,4,0,matched,StaticInit_ExposeTables_82B454E8
 0x82B455B8,208,4,0,matched,StaticInit_ExposeTables_82B455B8
