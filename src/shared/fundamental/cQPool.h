@@ -61,6 +61,18 @@ public:
         return pOne;
     }
 
+    // Inlined into cQList::RemoveNode (e.g. in retail 8239B740): the slot goes back at m_nPutI.
+    __forceinline void ReturnOne(T* pOne)
+    {
+        m_pAvailable[m_nPutI] = pOne;
+        ++m_nPutI;
+        --m_nUsedCount;
+        if (m_nPutI >= m_nCapacity)
+        {
+            m_nPutI = 0;
+        }
+    }
+
     void SetOwner(cPoolParentBase* pOwner) { m_pOwner = pOwner; }
 
     unsigned int m_nCapacity;       // +0x04

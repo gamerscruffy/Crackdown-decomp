@@ -10,7 +10,9 @@
 #ifndef GOM_CPROTOREGISTRAR_H
 #define GOM_CPROTOREGISTRAR_H
 
+#include <functional>
 #include "fundamental/cClass.h"
+#include "fundamental/cHashTable.h"
 
 class cNonGameBase;
 
@@ -20,6 +22,19 @@ namespace GOM
 class cObjectPrototype;
 
 typedef cNonGameBase* (*SpawnFromPrototypeFn)(cObjectPrototype* pProto, void* pMem); // PROVISIONAL typedef name
+
+// Burn's name: hash of a class pointer in the spawn function table = the class ID.
+struct classptrhash
+{
+    unsigned int operator()(const Fun_Runtime::cClass* pClass) const { return pClass->RetID(); }
+};
+
+typedef Fun_Runtime::cHashTable<const Fun_Runtime::cClass*, SpawnFromPrototypeFn, 10, 2048, classptrhash,
+                                std::equal_to<const Fun_Runtime::cClass*> > cSpawnFunctionTable; // PROVISIONAL typedef name
+
+// retail 823935F8 (PROVISIONAL name): the function-local static table, built (and an atexit destructor registered)
+// on first use.
+cSpawnFunctionTable& RetSpawnFunctionTable();
 
 struct cProtoRegistrar
 {

@@ -20,7 +20,6 @@ namespace GDb
 
 // Not yet decompiled callees (PROVISIONAL names = retail addresses).
 void sub_8250C578();
-void sub_82393390(const cClass* pClass, int nDepth);   // prints the hierarchy below pClass
 void sub_82566D00(void* pTimeOfDay);
 FILE* sub_825625A0(const char* pFileName, const char* pMode); // fopen replacement that reports Lua file access
 void sub_8259A260(void* pVehicleTrainer);
@@ -141,37 +140,6 @@ void ConsoleCmd_usedefaultspawnprototypes(void* /*pObject*/, wchar_t* pArgs)
     {
         g_bUseDefaultSpawnPrototypes = true;
     }
-}
-
-// retail 82393560: console command "sizeof".
-void ConsoleCmd_sizeof(void* /*pObject*/, wchar_t* pArgs)
-{
-    char szName[1024];
-    Fun_snprintf(szName, 0x3FF, "%S", pArgs);
-    const cClass& Class = cClass::RetClass(szName);
-    if (Class == cClass::ms_NullClass)
-    {
-        GDb::ConsoleOutput(L"Could not find class \"%s\"", pArgs);
-        return;
-    }
-    GDb::ConsoleOutput(L"%S - %d bytes.", Class.RetName(), Class.RetSize());
-}
-
-// retail 823934C0: console command "classhierarchy".
-void ConsoleCmd_classhierarchy(void* /*pObject*/, wchar_t* pArgs)
-{
-    char szName[1024];
-    Fun_snprintf(szName, 0x3FF, "%S", pArgs);
-    const cClass& Class = cClass::RetClass(szName);
-    if (Class == cClass::ms_NullClass)
-    {
-        GDb::ConsoleOutput(L"Could not find class \"%s\"", pArgs);
-        return;
-    }
-    GDb::ConsoleOutput(L"");
-    GDb::ConsoleOutput(L"%s Class Hierarchy:", pArgs);
-    GDb::ConsoleOutput(L"");
-    sub_82393390(&Class, 0);
 }
 
 // retail 825625F0: console command "emitluafileaccess".

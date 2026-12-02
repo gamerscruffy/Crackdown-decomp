@@ -24,10 +24,10 @@ public:
     virtual void SetNetRole(etNetRole eNetRole);
     virtual void OnEnterNetRoleAuthority(etNetRole ePrevNetRole);
     virtual void OnEnterNetRoleSimulated(etNetRole ePrevNetRole);
-    virtual void OnEnterNetRoleDumb(etNetRole ePrevNetRole);
+    virtual void ResetNetTickTime(); // +0x10 PROVISIONAL name: retail 8213AE38 stores a global float as a double at +0x38; cManagerBase::PreTickUpdate calls it before every tick (Burn had OnEnterNetRoleDumb here)
     virtual void OnEnterNetRoleNone(etNetRole ePrevNetRole);
 
-    unsigned char m_Unknown04[0x28 - 0x04]; // +0x04
+    unsigned char m_Unknown08[0x28 - 0x08]; // +0x08 (the compiler lays the first member at +8 behind the vptr)
     int m_Unknown28;                        // +0x28 constructor stores a running count here (global 82CFF13C)
     unsigned char m_Unknown2C[4];           // +0x2C
     double m_Unknown30;                     // +0x30 PROVISIONAL name, set to 0.0 by InitNetState

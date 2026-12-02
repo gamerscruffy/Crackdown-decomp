@@ -6,6 +6,7 @@
 #define RWS_ATTRIBUTES_H
 
 #include "fundamental/result.h"
+#include <functional>
 
 namespace RWS
 {
@@ -14,13 +15,54 @@ namespace RWS
 struct RWSGUID
 {
     unsigned int m_Data[4];
+
+    bool operator==(const RWSGUID& other) const
+    {
+        return m_Data[0] == other.m_Data[0] && m_Data[1] == other.m_Data[1] && m_Data[2] == other.m_Data[2] &&
+               m_Data[3] == other.m_Data[3];
+    }
 };
 
+// Burn's hash functor for GUID-keyed Fun_Runtime::cHashTables: the last word of the GUID (retail 8239B628 reads +0x0c).
+struct RWSGUIDhash
+{
+    unsigned int operator()(const RWSGUID& guid) const { return guid.m_Data[3]; }
+};
+
+// PROVISIONAL layout from the walkers in retail 82393BB0 / 82394600 / 82397C80: a packet is its first entry, and an entry
+// points to the next one by a relative offset (0 ends the list). Type 0 entries refer to a resource by GUID (+0x08,
+// little-endian in the stream), type 1 entries carry a 16-bit fixed point value.
 class CAttributePacket
 {
 public:
     RWSGUID GetInstanceId() const; // retail 8213BC38 (no .pdata; Burn 0x8248B868), hidden return pointer in r3
+
+    int m_nNextOffset;             // +0x00 bytes to the next entry; 0 at the end of the list
+    int m_nType;                   // +0x04
+    unsigned int m_Data[1];        // +0x08 the entry's payload
 };
+
+// PROVISIONAL name: the cursor the packet walkers use (retail keeps {entry, owner tag string} in a local and calls
+// 8270E378(&cursor, 0) to start and 8270E378(&cursor, 1) after stepping to the next entry; the tag is "CSystemCommands"
+// in the prototype code).
+struct CAttributeCursor
+{
+    const CAttributePacket* m_pEntry;
+    const char* m_pTag;
+    void Step(unsigned int nStep); // retail 8270E378
+};
+
+// PROVISIONAL name for retail 82711D98: the payload of the attribute block called pName ("INFO" for a prototype's bounds), or 0.
+const void* FindAttributeBlock(const CAttributePacket& attr, const char* pName);
+
+// PROVISIONAL name for retail 8239DD08 (+ the stream set-up 8239BE78/8239BF58): the text form of a GUID, at most 0x31 characters.
+void FormatGuid(char* pBuffer, const RWSGUID& guid);
+
+class CResource;
+// PROVISIONAL names for retail 821EBAB8 (reads the entry's GUID, byte-swapping each word) and 82712858 (looks a resource
+// up in the global GUID hash table; 0 if it is not loaded).
+RWSGUID ReadEntryGuid(const CAttributePacket& entry);
+CResource* FindResourceByGuid(const RWSGUID& guid);
 
 class CAttributeHandler
 {

@@ -6,21 +6,45 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cGameBase
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8239DCA0
-    // retail 82394B70. Builds the class descriptor on first use: class ID 1007, size 0x1A0.
-    static Fun_Runtime::cClass* RetClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8239DC80 (no .pdata)
-};
+#include "gameobjectmanager/cGameBase.h"
+#include "fundamental/cRegisteredClass.h"
 
 Fun_Runtime::cClass* cGameBase::RetClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 80) Fun_Runtime::cClass(1007, "cGameBase", 0x1A0);
     return s_pClass;
+}
+
+extern const Fun_Runtime::Vec3 g_vZero8306F480; // retail 8306F480 PROVISIONAL name: an all-zero vector
+
+// PROVISIONAL: the game manager singleton and the byte cGameBase::SetHealth compares the net info with.
+struct sGameSessionPlaceholder
+{
+    unsigned char m_Unknown00[0x50];
+    unsigned char m_nUnknown50;    // +0x50
+};
+struct sGameManagerPlaceholder
+{
+    unsigned char m_Unknown00[0x328];
+    sGameSessionPlaceholder* m_pSession; // +0x328
+};
+extern sGameManagerPlaceholder* g_pGameManager82DE3EA0; // retail 82DE3EA0 PROVISIONAL name
+extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.cpp)
+extern Fun_Runtime::RetVal g_RetFailed82C3E5C0; // retail 82C3E5C0 PROVISIONAL name: the failing Init result
+extern float g_fDefaultHealth82BAE744; // retail 82BAE744 PROVISIONAL name: the health used when full health * multiplier is zero
+extern int g_nUnknown82DE3EA8;                          // retail 82DE3EA8 PROVISIONAL name
+
+// retail 82395168
+cGameBase::cGameBase(const RWS::CAttributePacket& attr)
+    : cNonGameBase(attr), m_LinearVelocity(0.0f, 0.0f, 0.0f), m_AngularVelocity(0.0f, 0.0f, 0.0f), m_pClump(0),
+      m_fTargetAlpha(1.0f), m_fCurrentAlpha(1.0f), m_bFadeToDeletion(false), m_bActivateCameraFadeOverride(false),
+      m_nUnknown188(0), m_bUnknown18C(false), m_fHealth(0.0f), m_fFullHealth(0.0f), m_fFullHealthMultiplier(1.0f)
+{
+    m_LinearVelocity = g_vZero8306F480;
+    m_AngularVelocity = g_vZero8306F480;
+    m_nUnknown184 = -8;
+    m_bUnknown18C = false;
 }
 
 // retail 82B21568: static initialiser caching the class descriptor in 830747B4 (PROVISIONAL name).
@@ -32,11 +56,154 @@ RWS_REGISTERCLASS(cGameBase, 0x1A0);
 // retail 82B21648: static initialiser registering the class's spawn function with the GOM (object 830747BA).
 GOM_REGISTER_SPAWNABLE(cGameBase);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
-};
-
 // retail 82B21590: cGameBase inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameBase_cNonGameBase(*cGameBase::RetClass(), *cNonGameBase::RetClass());
+
+// retail 8239DBF0 (registered by the script registrar 82394C18)
+void ScriptSetFullHealthMultiplier(cGameBase* pObject, unsigned int nMultiplier)
+{
+    pObject->m_fFullHealthMultiplier = (float)nMultiplier;
+    pObject->SetHealth(pObject->m_fFullHealth * pObject->m_fFullHealthMultiplier);
+}
+
+// retail 82396898 (no .pdata). With net info present the health is only set while the flag at 82DE3EA8 is non-zero or the
+// net info's byte at +0x23 equals the session's byte (the owning machine); otherwise the call does nothing.
+void cGameBase::SetHealth(float fHealth)
+{
+    if (m_pNetInfo != 0 && g_nUnknown82DE3EA8 == 0)
+    {
+        bool bOwner = g_pGameManager82DE3EA0 != 0 && g_pGameManager82DE3EA0->m_pSession != 0 &&
+                      g_pGameManager82DE3EA0->m_pSession->m_nUnknown50 == m_pNetInfo->m_nUnknown23;
+        if (!bOwner)
+        {
+            return;
+        }
+    }
+    m_fHealth = fHealth;
+}
+
+// retail 82395288 (vtable +0x44)
+Fun_Runtime::RetVal cGameBase::Init(GOM::cObjectPrototype* pPrototype)
+{
+    cNonGameBase::Init(pPrototype);
+    if (Virtual_104().m_nCode != Fun_Runtime::Ret_OK.m_nCode)
+    {
+        return g_RetFailed82C3E5C0;
+    }
+    m_nUnknown100 = -3;
+    m_bActivateCameraFadeOverride = false;
+    m_bFadeToDeletion = false;
+    m_fTargetAlpha = 1.0f;
+    m_fCurrentAlpha = 1.0f;
+    if (!m_bUnknown18C)
+    {
+        m_bUnknown18C = false;
+        m_Transform.Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f);
+    }
+    m_AngularVelocity = g_vZero8306F480;
+    m_LinearVelocity = g_vZero8306F480;
+    const cGameBasePrototype* pGameProto = static_cast<const cGameBasePrototype*>(pPrototype);
+    float fFullHealth = pGameProto->m_fFullHealth;
+    m_fFullHealth = fFullHealth;
+    if (fFullHealth * m_fFullHealthMultiplier == 0.0f)
+    {
+        m_fHealth = g_fDefaultHealth82BAE744;
+    }
+    else
+    {
+        m_fHealth = pGameProto->m_fStartHealthScale * fFullHealth * m_fFullHealthMultiplier;
+    }
+    m_fFullHealthMultiplier = (float)(int)pGameProto->m_fFullHealthMultiplier;
+    SetHealth(m_fFullHealth * m_fFullHealthMultiplier);
+    return Fun_Runtime::Ret_OK;
+}
+
+// PROVISIONAL: retail calls a virtual (+0x14C) of the object behind 82DE2674 with the new cGameBase when that object exists.
+void NotifyGameBaseInit(cGameBase* pObject); // retail 82DE2674 object, slot +0x14C
+
+// Attribute values are stored little-endian in the packet; the float is rebuilt from the swapped bytes.
+static float ReadLittleEndianFloat(unsigned int nRaw)
+{
+    unsigned int nSwapped = (nRaw >> 24) | ((nRaw >> 8) & 0xFF00) | ((nRaw & 0xFF00) << 8) | (nRaw << 24);
+    return *reinterpret_cast<float*>(&nSwapped);
+}
+
+// retail 82395438 (vtable +0x14): type 0 entries give the full health, type 1 entries the health as a fraction of it.
+Fun_Runtime::RetVal cGameBase::Init(const RWS::CAttributePacket& attr)
+{
+    cNonGameBase::Init(attr);
+    if (Virtual_104().m_nCode != Fun_Runtime::Ret_OK.m_nCode)
+    {
+        return g_RetFailed82C3E5C0;
+    }
+    m_nUnknown100 = -3;
+    if (!m_bUnknown18C)
+    {
+        m_bUnknown18C = false;
+        m_Transform.Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f);
+    }
+    m_AngularVelocity = g_vZero8306F480;
+    m_LinearVelocity = m_AngularVelocity;
+    NotifyGameBaseInit(this);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    const RWS::CAttributePacket* pEntry = &attr;
+    while (pEntry->m_nNextOffset != 0)
+    {
+        if (pEntry->m_nType == 0)
+        {
+            m_fFullHealth = ReadLittleEndianFloat(pEntry->m_Data[0]);
+        }
+        else if (pEntry->m_nType == 1)
+        {
+            if (m_fFullHealthMultiplier * m_fFullHealth == 0.0f)
+            {
+                m_fHealth = g_fDefaultHealth82BAE744;
+            }
+            else
+            {
+                m_fHealth = m_fFullHealthMultiplier * m_fFullHealth * ReadLittleEndianFloat(pEntry->m_Data[0]);
+            }
+        }
+        pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 823960F0: health and full health from the prototype (the multiplier goes through an int), clump parameters copied over.
+void cGameBase::InitFromPrototype(const cGameBasePrototype* pPrototype)
+{
+    float fFullHealth = pPrototype->m_fFullHealth;
+    m_fFullHealth = fFullHealth;
+    if (fFullHealth * m_fFullHealthMultiplier == 0.0f)
+    {
+        m_fHealth = g_fDefaultHealth82BAE744;
+    }
+    else
+    {
+        m_fHealth = pPrototype->m_fStartHealthScale * fFullHealth * m_fFullHealthMultiplier;
+    }
+    m_fFullHealthMultiplier = (float)(int)pPrototype->m_fFullHealthMultiplier;
+    SetHealth(m_fFullHealth * m_fFullHealthMultiplier);
+    if (m_pClump != 0)
+    {
+        m_pClump->m_fParam6D4 = pPrototype->m_fClumpParam84;
+        m_pClump->m_fParam6D8 = pPrototype->m_fClumpParam88;
+        m_pClump->m_fParam6DC = pPrototype->m_fClumpParam8C;
+        m_pClump->m_fParam6E0 = pPrototype->m_fClumpParam90;
+    }
+}
+
+// retail 82396CF0
+cNonGameBase* cGameBase::RetCharacterOwner()
+{
+    cNonGameBase* pOwner = m_pOwner;
+    if (pOwner != 0 && static_cast<Fun_Runtime::cRegisteredClass*>(pOwner)->IsA(*g_pClass_cCharacter))
+    {
+        return pOwner;
+    }
+    return 0;
+}

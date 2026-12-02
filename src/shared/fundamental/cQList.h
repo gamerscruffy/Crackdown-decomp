@@ -83,6 +83,31 @@ public:
         return &pNode->TheData;
     }
 
+    // Inlined into cHashTable::Erase (retail 8239B740): unlinks the node and gives it back to the pool.
+    __forceinline void RemoveNode(QLNode* pNode)
+    {
+        if (m_pTail == pNode)
+        {
+            m_pTail = pNode->m_pHead;
+        }
+        if (m_pHead == pNode)
+        {
+            m_pHead = pNode->m_pTail;
+        }
+        if (pNode->m_pHead != 0)
+        {
+            pNode->m_pHead->m_pTail = pNode->m_pTail;
+        }
+        if (pNode->m_pTail != 0)
+        {
+            pNode->m_pTail->m_pHead = pNode->m_pHead;
+        }
+        pNode->m_pTail = 0;
+        pNode->m_pHead = 0;
+        --m_Count;
+        m_pPool->ReturnOne(pNode);
+    }
+
     PoolType* m_pPool;      // +0x04
     QLNode* m_pHead;        // +0x08
     QLNode* m_pTail;        // +0x0c

@@ -3,6 +3,8 @@
 // after the command using them. Callees that are not decompiled yet keep their retail address as name.
 #include "graphicaldebug/console.h"
 #include "fundamental/cString.h"
+#include "fundamental/cSpew.h"
+#include "fundamental/cParser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -130,6 +132,92 @@ void ConsoleCmd_fpcam(void* /*pObject*/, wchar_t* /*pArgs*/)
     unsigned char* pCameras = (unsigned char*)sub_8224F1C0();
     pCameras[0x17A6] = pCameras[0x17A6] == 0;
     sub_8228A828();
+}
+
+// retail 82320DB0: console command "spewexclude" (pObject is G_Spew): removes each quoted category from the inclusion list.
+void ConsoleCmd_spewexclude(void* pObject, wchar_t* pArgs)
+{
+    Fun_Runtime::cSpew* pSpew = static_cast<Fun_Runtime::cSpew*>(pObject);
+    Fun_Runtime::cParser parser;
+    if (parser.InitString(pArgs))
+    {
+        while (!parser.HaveEOF())
+        {
+            wchar_t buffer[100];
+            if (parser.IsString_Inlined(buffer, 100))
+            {
+                parser.NextToken();
+                std::wstring sCategory(buffer);
+                if (!pSpew->RemoveInclusion(sCategory))
+                {
+                    GDb::ConsoleOutput(L"'%s' is not in the Inclusion List", buffer);
+                }
+                else
+                {
+                    GDb::ConsoleOutput(L"Excluding Category '%s'", buffer);
+                }
+            }
+            else
+            {
+                GDb::ConsoleOutput(L"Syntax error in Exclusions command...");
+                GDb::ConsoleOutput(L"TokenName = %s, 	Lexeme = %s", parser.RetTokenName(), parser.RetLexeme());
+                parser.NextToken();
+            }
+        }
+    }
+}
+
+// retail 82320F90: console command "spewinclude": adds each quoted category to the inclusion list.
+void ConsoleCmd_spewinclude(void* pObject, wchar_t* pArgs)
+{
+    Fun_Runtime::cSpew* pSpew = static_cast<Fun_Runtime::cSpew*>(pObject);
+    Fun_Runtime::cParser parser;
+    if (parser.InitString(pArgs))
+    {
+        while (!parser.HaveEOF())
+        {
+            wchar_t buffer[100];
+            if (parser.IsString_Inlined(buffer, 100))
+            {
+                parser.NextToken();
+                std::wstring sCategory(buffer);
+                if (!pSpew->AddInclusion(sCategory))
+                {
+                    GDb::ConsoleOutput(L"Category '%s' already exists!", buffer);
+                }
+                else
+                {
+                    GDb::ConsoleOutput(L"Including Category '%s'", buffer);
+                }
+            }
+            else
+            {
+                GDb::ConsoleOutput(L"Syntax error in Inclusions command...");
+                GDb::ConsoleOutput(L"TokenName = %s, 	Lexeme = %s", parser.RetTokenName(), parser.RetLexeme());
+                parser.NextToken();
+            }
+        }
+    }
+}
+
+// retail 82321170: console command "spewincclear" (pObject is G_Spew).
+void ConsoleCmd_spewincclear(void* pObject, wchar_t* /*pArgs*/)
+{
+    Fun_Runtime::cSpew* pSpew = static_cast<Fun_Runtime::cSpew*>(pObject);
+    pSpew->m_Inclusions.erase(pSpew->m_Inclusions.begin(), pSpew->m_Inclusions.end());
+    GDb::ConsoleOutputA("All spew inclusions cleared");
+}
+
+// retail 82321200: console command "spewinclist".
+void ConsoleCmd_spewinclist(void* pObject, wchar_t* /*pArgs*/)
+{
+    Fun_Runtime::cSpew* pSpew = static_cast<Fun_Runtime::cSpew*>(pObject);
+    GDb::ConsoleOutput(L"Listing spew inclusion categories...");
+    for (std::vector<std::wstring>::iterator it = pSpew->m_Inclusions.begin(); it != pSpew->m_Inclusions.end(); ++it)
+    {
+        GDb::ConsoleOutput(it->c_str());
+    }
+    GDb::ConsoleOutput(L"");
 }
 
 // retail 823212A0: console command "spewdisable".

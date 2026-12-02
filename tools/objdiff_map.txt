@@ -2096,3 +2096,10 @@ LoadLocals 82ADE4B0
 ?Init@cNonGameBase@@UAA?AVRetVal@Fun_Runtime@@ABVCAttributePacket@RWS@@@Z 82399128  # cNonGameBase::Init(attr)
 ?Init@cNonGameBase@@UAA?AVRetVal@Fun_Runtime@@PAVcObjectPrototype@GOM@@@Z 82398F38  # cNonGameBase::Init(proto)
 ?Init@cNonGameBase@@UAA?AVRetVal@Fun_Runtime@@XZ 82399280  # cNonGameBase::Init()
+?Insert@?$cHashTable@URWSGUID@RWS@@PAVcObjectPrototype@GOM@@$09$0IAA@URWSGUIDhash@2@U?$equal_to@URWSGUID@RWS@@@std@@@Fun_Runtime@@QAAXABURWSGUID@RWS@@ABQAVcObjectPrototype@GOM@@@Z 0x8239B628
+?Erase@?$cHashTable@URWSGUID@RWS@@PAVcObjectPrototype@GOM@@$09$0IAA@URWSGUIDhash@2@U?$equal_to@URWSGUID@RWS@@@std@@@Fun_Runtime@@QAAXABURWSGUID@RWS@@@Z 0x8239B740
+?Insert@?$cHashTable@PBDPAVcObjectPrototype@GOM@@$09$0IAA@Ucstrhash@Fun_Runtime@@Ucstrequal@4@@Fun_Runtime@@QAAXABQBDABQAVcObjectPrototype@GOM@@@Z 0x8239BA28
+?Erase@?$cHashTable@PBDPAVcObjectPrototype@GOM@@$09$0IAA@Ucstrhash@Fun_Runtime@@Ucstrequal@4@@Fun_Runtime@@QAAXABQBD@Z 0x8239BB48
+?SetHealth@cGameBase@@QAAXM@Z 0x82396898
+?Init@cGameBase@@UAA?AVRetVal@Fun_Runtime@@PAVcObjectPrototype@GOM@@@Z 0x82395288
+?Init@cGameBase@@UAA?AVRetVal@Fun_Runtime@@ABVCAttributePacket@RWS@@@Z 0x82395438

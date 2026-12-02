@@ -34,6 +34,12 @@ public:
 namespace GOM
 {
 class cSpawner;
+struct cMemoryBlock;
+}
+
+namespace Fun_Runtime
+{
+class Mtx;
 }
 
 namespace AI
@@ -55,12 +61,15 @@ struct sNetObjectInfo
 {
     unsigned char m_Unknown00[0x1E];
     unsigned char m_Unknown1E; // +0x1E set to 1 by Term
-    unsigned char m_Unknown1F[0x24 - 0x1F];
+    unsigned char m_Unknown1F[0x23 - 0x1F];
+    unsigned char m_nUnknown23; // +0x23 PROVISIONAL name: compared with a byte of the game session (cGameBase::SetHealth)
     unsigned char m_Unknown24; // +0x24 copied from the owner's info by SetOwner
     unsigned char m_Unknown25[0x30 - 0x25];
     unsigned int m_Unknown30;  // +0x30 low 16 bits are the unique ID AutoAssignUniqueID takes from the net info
     unsigned char m_Unknown34[0x40 - 0x34];
     unsigned int m_Unknown40;  // +0x40 cleared by Term
+    unsigned char m_Unknown44[0x4C - 0x44];
+    float m_fUnknown4C;        // +0x4C PROVISIONAL name: cManagerBase::TickUpdate adds the time step to it
 };
 
 // PROVISIONAL: three floats passed by value (retail Teleport 8239DAF0 receives it in r4/r5 and re-spills it).
@@ -73,10 +82,18 @@ struct sFloat3
 Fun_Runtime::Vec3 ScriptRetCentre(cNonGameBase* pObject);
 Fun_Runtime::Vec3 ScriptRetLinearVelocity(cNonGameBase* pObject);
 
+// Retail's base at +0x34 is 0xC bytes (vptr + 8 bytes of unknown data) and cNetRoleObject sits at +0x40. Only the size is known,
+// so the data is a placeholder behind cRegisteredClass.
+class cRegisteredClassPadded : public Fun_Runtime::cRegisteredClass
+{
+public:
+    unsigned char m_Unknown04[8]; // +0x04 of the base
+};
+
 class cNonGameBase : public RWS::CAttributeHandler,
                      public RWS::CEventHandler,
                      public Fun_Runtime::cSafeDeletable,
-                     public Fun_Runtime::cRegisteredClass,
+                     public cRegisteredClassPadded,
                      public Network::cNetRoleObject
 {
 public:
@@ -108,7 +125,7 @@ public:
     virtual void Virtual_28(); // +0x28
     virtual const char* RetName(); // retail vtable stub 8213AC38 returns "cNonGameBase" // +0x2C (RetProtoTypeName 8239DB40 falls back to it)
     virtual void Virtual_30(); // +0x30
-    virtual void Virtual_34(); // +0x34
+    virtual void Virtual_34(GOM::cObjectPrototype* pPrototype); // +0x34 (the last call of retail's spawn code 823926E0, with the prototype)
     virtual bool HandlePhysicalResources(GOM::cObjectPrototype* pPrototype); // +0x38
     virtual bool HandleRenderableResources(GOM::cObjectPrototype* pPrototype); // +0x3C
     virtual Fun_Runtime::RetVal Init(); // retail 82399280 // +0x40
@@ -117,10 +134,10 @@ public:
     virtual void Virtual_48(); // +0x48
     virtual void SetSpawner(Activity::cSpawnPointBase* pSpawner); // Term calls it with 0 // +0x4C
     virtual void Virtual_50(); // +0x50 PROVISIONAL name
-    virtual void Virtual_54(); // +0x54 PROVISIONAL name
-    virtual void Virtual_58(); // +0x58 PROVISIONAL name
-    virtual void Virtual_5C(); // +0x5C PROVISIONAL name
-    virtual void Virtual_60(); // +0x60 PROVISIONAL name
+    virtual void PreTickUpdate(float fTime); // +0x54 PROVISIONAL name (Burn's order; cManagerBase::PreTickUpdate calls it)
+    virtual void TickUpdate(float fTime); // +0x58 PROVISIONAL name (cManagerBase::TickUpdate calls it)
+    virtual void PostTickUpdate(float fTime); // +0x5C PROVISIONAL name (Burn's order, not seen called yet)
+    virtual void PreRenderTickUpdate(float fTime); // +0x60 PROVISIONAL name (cManagerBase's iMsgPreRenderTick handler 8239A648 calls it; Burn has UpdateRenderMatrix here)
     virtual void Virtual_64(); // +0x64 PROVISIONAL name
     virtual void Virtual_68(); // +0x68 PROVISIONAL name
     virtual void Virtual_6C(); // +0x6C PROVISIONAL name
@@ -132,14 +149,14 @@ public:
     virtual bool RetResourceState(); // +0x84 retail 82399B00 MATCH; PROVISIONAL name (slot position fits Burn RetResourceState; retail returns bool)
     virtual void Virtual_88(); // +0x88 PROVISIONAL name
     virtual void Virtual_8C(); // +0x8C PROVISIONAL name
-    virtual void Virtual_90(); // +0x90 PROVISIONAL name
-    virtual Fun_Runtime::RetVal Virtual_94(const GOM::cSpawner* pSpawnArgs); // +0x94 PROVISIONAL name (Burn's Init(cSpawner const*) is the likely owner); retail 823995C0
+    virtual Fun_Runtime::RetVal Virtual_90(const Fun_Runtime::Mtx* pLocation, GOM::cObjectPrototype* pPrototype); // +0x90 PROVISIONAL name; retail limbo manager 8239B0B0/8239B118 call it with the spawner's location and prototype
+    virtual Fun_Runtime::RetVal Virtual_94(const Fun_Runtime::Mtx* pLocation); // +0x94 PROVISIONAL name; retail 823995C0. Passes its argument to Virtual_AC, which retail's spawn code (823926E0) feeds with the spawner's location matrix, so it is a Mtx*, not Burn's cSpawner
     virtual Fun_Runtime::RetVal TermForReuse(); // +0x98; name from Ruffking's PDB, retail 82399580 just calls Term and returns Ret_OK
-    virtual void Virtual_9C(); // +0x9C PROVISIONAL name
+    virtual void Virtual_9C(const Fun_Runtime::Mtx* pLocation); // +0x9C PROVISIONAL name; retail 823926E0 calls it with the spawner's location when it is not null (argument evidence: r4 still holds it)
     virtual void Virtual_A0(); // +0xA0 PROVISIONAL name
     virtual void ForcePosition(); // +0xA4 name from the script registration at 82398350 (thunk 8239DAE0 tail-jumps here); parameters unknown
     virtual void Virtual_A8(const sFloat3& vPosition); // +0xA8 PROVISIONAL name; Teleport 8239DAF0 forwards its position here
-    virtual void Virtual_AC(const GOM::cSpawner* pSpawnArgs); // +0xAC PROVISIONAL name (called by Virtual_94 with its argument)
+    virtual void Virtual_AC(const Fun_Runtime::Mtx* pLocation); // +0xAC PROVISIONAL name (called by Virtual_94 with its argument; the spawn code 823926E0 passes the location matrix or the identity)
     virtual void Virtual_B0(); // +0xB0 PROVISIONAL name
     virtual void Virtual_B4(); // +0xB4 PROVISIONAL name
     virtual Fun_Runtime::Vec3 Virtual_B8(); // +0xB8 PROVISIONAL name; the script wrapper RetCentre (8239DA90) returns its result
@@ -154,7 +171,7 @@ public:
     virtual void Virtual_DC(); // +0xDC PROVISIONAL name
     virtual void Virtual_E0(); // +0xE0 PROVISIONAL name
     virtual void Virtual_E4(); // +0xE4 PROVISIONAL name
-    virtual void Virtual_E8(); // +0xE8 PROVISIONAL name
+    virtual Fun_Runtime::RetVal Virtual_E8(); // +0xE8 PROVISIONAL name; returns through a hidden pointer (retail 82392058 calls it right after Term)
     virtual void Virtual_EC(); // +0xEC PROVISIONAL name
     virtual bool Virtual_F0(); // +0xF0 PROVISIONAL name (RetResourceState tests its result)
     virtual void Virtual_F4(); // +0xF4 PROVISIONAL name
@@ -165,7 +182,7 @@ public:
     // Own members (retail offsets). Burn's list: m_pPrototype, m_pSpawner, m_nUniqueID, m_fPriority, flags,
     // m_pOwner, m_pFirstChild, m_pNextSibling, m_pSquad; CD1 orders them differently.
     GOM::cObjectPrototype* m_pPrototype;      // +0x98
-    unsigned int m_Unknown9C;                 // +0x9C
+    GOM::cMemoryBlock* m_pMemoryBlock;        // +0x9C PROVISIONAL name: the factory's block the object was built in (retail 823926E0 stores it; 82392058 sets its flag byte)
     cNonGameBase* m_pOwner;                   // +0xA0
     cNonGameBase* m_pFirstChild;              // +0xA4
     cNonGameBase* m_pNextSibling;             // +0xA8

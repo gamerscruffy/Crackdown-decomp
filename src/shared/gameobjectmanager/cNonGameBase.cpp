@@ -10,13 +10,13 @@
 #include "networkcore/cNetBaseManager.h"
 
 // retail 823988F0
-cNonGameBase::cNonGameBase(const RWS::CAttributePacket& attr) : m_Unknown9C(0), m_UnknownAC(0), m_UnknownEC(0)
+cNonGameBase::cNonGameBase(const RWS::CAttributePacket& attr) : m_pMemoryBlock(0), m_UnknownAC(0), m_UnknownEC(0)
 {
     ConstructCommon();
 }
 
 // retail 823989F8
-cNonGameBase::cNonGameBase() : m_Unknown9C(0), m_UnknownEC(0)
+cNonGameBase::cNonGameBase() : m_pMemoryBlock(0), m_UnknownEC(0)
 {
     ConstructCommon();
 }
@@ -25,7 +25,7 @@ cNonGameBase::cNonGameBase() : m_Unknown9C(0), m_UnknownEC(0)
 void cNonGameBase::ConstructCommon()
 {
     m_pPrototype = 0;
-    m_Unknown9C = 0;
+    m_pMemoryBlock = 0;
     m_pOwner = 0;
     m_pSpawner = 0;
     m_pSquad = 0;
@@ -191,13 +191,13 @@ Fun_Runtime::RetVal cNonGameBase::TermForReuse()
 }
 
 // retail 823995C0 (vtable slot +0x94) PROVISIONAL name
-Fun_Runtime::RetVal cNonGameBase::Virtual_94(const GOM::cSpawner* pSpawnArgs)
+Fun_Runtime::RetVal cNonGameBase::Virtual_94(const Fun_Runtime::Mtx* pLocation)
 {
     m_pNetInfo = 0;
     m_SafeDeletablePointerCC = Fun_Runtime::cSafeDeletablePointer<cNonGameBase>(0);
     m_UnknownC8 = 0;
     GOM::g_pGameObjectManager->RegisterGameObject(this);
-    Virtual_AC(pSpawnArgs);
+    Virtual_AC(pLocation);
     return Fun_Runtime::Ret_OK;
 }
 

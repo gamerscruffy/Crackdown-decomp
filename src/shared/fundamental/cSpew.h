@@ -9,6 +9,10 @@
 #include <vector>
 #include "cLog.h"
 
+// The console commands that clear and list the inclusion list (cDebugConsoleCommands3.cpp) read it directly.
+void ConsoleCmd_spewincclear(void* pObject, wchar_t* pArgs);
+void ConsoleCmd_spewinclist(void* pObject, wchar_t* pArgs);
+
 namespace Fun_Runtime
 {
 
@@ -86,6 +90,8 @@ public:
                              const wchar_t* pTypeName, etSpewType eType, const wchar_t* pMessage); // retail 82377DC0
 
 private:
+    friend void ::ConsoleCmd_spewincclear(void* pObject, wchar_t* pArgs);
+    friend void ::ConsoleCmd_spewinclist(void* pObject, wchar_t* pArgs);
     std::vector<std::wstring> m_Inclusions;      // +0x00
     std::vector<CrashHandler> m_CrashHandlerVec; // +0x10
     SpewHandler m_SpewHandler;                   // +0x20 (Burn's member; not set by retail's constructor)

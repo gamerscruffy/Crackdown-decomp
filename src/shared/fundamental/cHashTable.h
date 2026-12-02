@@ -77,6 +77,14 @@ public:
             return *this;
         }
 
+    // Postfix form (retail 8239BCC8 for the GUID table: hands back the old position through a hidden pointer).
+    __declspec(noinline) iterator operator++(int)
+    {
+        iterator old = *this;
+        ++*this;
+        return old;
+    }
+
     private:
         cHashTable* m_pTable;
         QLNode* m_pNode;
@@ -94,7 +102,7 @@ public:
         }
     }
 
-    iterator begin()
+    __declspec(noinline) iterator begin() // out of line in retail (8239B4F0 for the GUID table)
     {
         for (unsigned int i = 0; i < m_nNumLists; ++i)
         {
@@ -110,7 +118,7 @@ public:
 
     // e.g. retail 82383698 (cClass's name table). An existing key gets the new data; a new key goes at the
     // head of its bucket. If the pool is full the entry is silently dropped.
-    void Insert(const K& index, const D& data)
+    __declspec(noinline) void Insert(const K& index, const D& data) // retail never inlines it (one out-of-line copy per table type)
     {
         unsigned int nHash = Hash()(index);
         unsigned int nReduced = nHash & m_nMask;
@@ -124,6 +132,36 @@ public:
             }
         }
         new (m_aLists[nReduced].AddHead()) HashNode(nHash, nReduced, index, data);
+    }
+
+    // e.g. retail 8239B740 (GUID-keyed) / 8239BB48 (name-keyed). Removes the entry with this key. ORIGINAL BUG: the
+    // loop keeps walking from the removed node, whose links RemoveNode has cleared, so it ends there (harmless: keys
+    // are unique).
+    __declspec(noinline) void Erase(const K& index) // out of line in retail too (8239B740, 8239BB48)
+    {
+        unsigned int nHash = Hash()(index);
+        unsigned int nReduced = nHash & m_nMask;
+        for (QLNode* pNode = m_aLists[nReduced].GetHead(); pNode != 0; pNode = pNode->GetTail())
+        {
+            if (pNode->Data().nOrigHashedValue == nHash && Equal()(pNode->Data().IndexValue, index))
+            {
+                m_aLists[nReduced].RemoveNode(pNode);
+            }
+        }
+    }
+
+    // Burn's find(unsigned int): the data of the first entry with this full hash value, whatever its key (inlined in
+    // retail's spawn code 823926E0). 0 if there is none.
+    D* find(unsigned int nHash)
+    {
+        for (QLNode* pNode = m_aLists[nHash & m_nMask].GetHead(); pNode != 0; pNode = pNode->GetTail())
+        {
+            if (pNode->Data().nOrigHashedValue == nHash)
+            {
+                return &pNode->Data().DataValue;
+            }
+        }
+        return 0;
     }
 
     // Inlined (cClass::RetClass(const char*)). 0 if the key is absent.

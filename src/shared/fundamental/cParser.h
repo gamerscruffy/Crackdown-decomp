@@ -85,6 +85,9 @@ public:
         return true;
     }
 
+    const wchar_t* RetTokenName() const { return m_szTokenName; } // accessors for the console commands' error output (PROVISIONAL names)
+    const wchar_t* RetLexeme() const { return m_szLexeme; }
+
     void NextToken();                            // retail 8237CE30
 
 private:
