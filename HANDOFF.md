@@ -1,8 +1,6 @@
-# Handoff (2026-12-01, session 45: script expose, small start)
-- STATUS: 2186 matched (+ExposeGetVector3, cExposeObject ctor 82564DB0, ExposeNewBoundCall 82564970, ExposeInvokeSlot3 82564D70, ExposeRegisterSecond 82561608), functional: cExposeManager::Instance 825608A8 (164/168), ExposePushObject 82560B30 (116/92). No regressions.
-- New file src/shared/script/cExposeManager.cpp: manager = two polymorphic registry bases (+0x00 / +0x430, 256 slots each) + third inline registry at +0x850.
-- Lua glue that calls lua_type/lua_touserdata/lua_tonumber from NEW C++ code (82560EB8/F20/F88 userdata readers, 825613F0 GetNumberField, 82561480, 825611D0) regresses
-  luaH_new + luaF_findupval (LTCG inline budget shifts). luaF_findupval fixed by inline_depth(0) in lfunc.c; luaH_new can't be (depth0=136B, 1+=276B, retail 160B).
-  Those readers were removed from the build; retry after solving luaH_new (retail inlines luaC_link only, keeps luaM_malloc out of line).
-- Static-init groups 82AFC0E8..82B60000 (~1250 fns, 12 shapes): all blocked on their owning TUs (std::map statics, string tables, expose registrars); write TUs, not generators.
-- Next: finish cExposeManager (Instance +4 bytes, dtors 82560628/82561668/825616D0 = fixed 256-slot vector clear), then 82560008 traceback, 560320/5603A0 Lua allocator glue.
+# Handoff (2026-12-01, session 46: mechanical families)
+- STATUS: 2861 matched (+675), 715 functional. Commits f343407.. + latest. No regressions (run `python -I tools/build.py`).
+- New TUs (all PROVISIONAL names, made-up per behaviour): props/cPropStateLinks.cpp (23, matched), core/DeletingDestructors.cpp (342+14: `Dtor(); if(f&1) operator delete`; plain variant uses extern sub_82381778 so LTCG keeps it out of line), fundamental/cAllocatorInstances.cpp (119 cAllocator<T,M>::allocate), fundamental/FunctorFactories.cpp (89: 0x10-byte vtable+int+64-bit objects), core/ThunkWrappers.cpp + StraightLineThunks.cpp (68 call-through wrappers), core/TrivialVirtualClasses.cpp (35 `scalar deleting destructor` via objdiff_map.txt `??_G..` lines), core/ClassFactoryMakers.cpp (80 MakeNew, functional only: retail neither tail-calls the ctor nor merges epilogues, 104B).
+- Technique: cluster Ghidra C by normalized shape (numbers->N), generate one TU per cluster, rename CSV rows (scratch scripts ren.py/revert.py idea: set name+functional, build --update, revert DIFF rows to sub_ADDR todo).
+- Left: 19 cAllocator variants (size/memType passed as args, no `this`), 24 deleting dtors at 82A7..82AA (other shape), 8268E590-style MakeNew (60: ctor(mem,*(this+4),p,1)), 130 header-static string-array atexit dtors (see docs/header_statics_survey.txt), 82B25050-style static-init pairs (147).
+- Next: cTimeOfDay TU (82565148..82567FF8; ctor 82565B88 builds std::set at +0x84 and registers console cmds), cExposeManager dtors, Lua glue (see git log da5e).
