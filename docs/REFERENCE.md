@@ -24,6 +24,8 @@
   types only, never code diffs. Contains CD1 leftovers (CD1Barrier, Crackform, NetCrackdown).
 - Retail binary has almost no RTTI (6 std classes); names come from strings, the prototype and the PDB.
 
+- `orig/pdb_refs/` - PDB-derived header/module dumps of other games (burn, ruffking, skate, skate2, spore; debug variants too). Class layouts and method names for shared engine code; see its README.md.
+
 ## Tools
 - Ghidra 12.2: `tools/ghidra_12.2_PUBLIC` (gitignored). Use project `ghidra/CrackdownX.gpr` (the old
   `Crackdown.gpr` uses stock A2ALT and mis-decodes vector code). Language `PowerPC:BE:64:Xenon` from
