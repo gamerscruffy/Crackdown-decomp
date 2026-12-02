@@ -6,6 +6,8 @@
 #ifndef CNETROLEOBJECT_H
 #define CNETROLEOBJECT_H
 
+#include "network/cChecksumManager.h"
+
 namespace Network
 {
 
@@ -25,9 +27,51 @@ public:
     virtual void OnEnterNetRoleDumb(etNetRole ePrevNetRole);
     virtual void OnEnterNetRoleNone(etNetRole ePrevNetRole);
 
-    unsigned char m_Unknown04[0x38 - 0x04]; // +0x04
+    unsigned char m_Unknown04[0x28 - 0x04]; // +0x04
+    int m_Unknown28;                        // +0x28 constructor stores a running count here (global 82CFF13C)
+    unsigned char m_Unknown2C[4];           // +0x2C
+    double m_Unknown30;                     // +0x30 PROVISIONAL name, set to 0.0 by InitNetState
     double m_Unknown38;                     // +0x38, the double cNonGameBase::ConstructCommon resets (retail 82398D50)
-    unsigned char m_Unknown40[0x58 - 0x40]; // +0x40
+    int m_Unknown40;                        // +0x40 PROVISIONAL: set to 0 by InitNetState
+    int m_Unknown44;                        // +0x44 set to -1
+    short m_Unknown48;                      // +0x48
+    short m_Unknown4A;                      // +0x4A counter
+    unsigned char m_Unknown4C;              // +0x4C cleared by cNonGameBase::Init (absolute +0x8C)
+    unsigned char m_Unknown4D;              // +0x4D
+    unsigned char m_bNetStateInitialised;   // +0x4E set by InitNetState; cNonGameBase::Init runs it only while clear
+    unsigned char m_Unknown4F;              // +0x4F
+    unsigned char m_Unknown50;              // +0x50
+    unsigned char m_Unknown51;              // +0x51
+    unsigned char m_Unknown52;              // +0x52
+    unsigned char m_Unknown53;              // +0x53
+    unsigned char m_Unknown54;              // +0x54
+    unsigned char m_Unknown55[0x58 - 0x55]; // +0x55
+
+    // PROVISIONAL name: the state reset the constructor (retail 8231BB08) and cNonGameBase::Init (82398F38) share;
+    // inlined in both. Registers the object with the checksum manager when checksumming is enabled.
+    // __forceinline: retail inlines this block into every user (our /Ob2 LTCG build keeps it out of line).
+    __forceinline void InitNetState()
+    {
+        m_Unknown4C = 0;
+        m_Unknown4D = 0;
+        m_Unknown50 = 0;
+        m_Unknown44 = -1;
+        m_Unknown38 = 0.0f;
+        m_Unknown40 = 0;
+        m_Unknown30 = 0.0f;
+        if (g_bChecksumsEnabled)
+        {
+            g_ChecksumManager.RegisterObject(this);
+        }
+        m_Unknown4F = 0;
+        m_Unknown51 = 0;
+        m_Unknown52 = 0;
+        m_Unknown53 = 0;
+        m_Unknown54 = 0;
+        m_bNetStateInitialised = 1;
+        m_Unknown48 = 0;
+        m_Unknown4A = 0;
+    }
 };
 
 } // namespace Network

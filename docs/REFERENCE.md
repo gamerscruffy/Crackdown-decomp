@@ -40,6 +40,7 @@
   --release --offline`). No count = the whole `.pdata` function; it annotates call targets and lis/addi strings.
 - `python -I tools/xref.py <pe> <string|0xADDR>...`: code references to a string or address (lis+D-form pairs).
 - `python -I tools/pdb_types.py <pdb> <class>...`: class layouts and methods from Burn's PDB.
+- `python -I tools/pdbref.py <Class> [--game burn,skate] [--all] [--cpp] [--full]`: finds `<Class>.h` in every `orig/pdb_refs` dump (burn, ruffking, skate, skate2, spore), lists the matches and prints the first header compactly (no includes/typedefs, 120-line cap). Prefer it over `grep -r` for class-level lookups; `orig/pdb_refs` stays out of the trail index on purpose.
 - Release-build ASSERT strings are UTF-16BE (L"ASSERT", L"NoCat"); search them as wide strings.
 - `C:\Users\Colton\Downloads\Crackdown2-Decomp-main\Crackdown2-Decomp-main\src` is a friend's Crackdown 2 decomp (decomp folder = `src`): read-only reference, never edit it. Many functions there are matched and shared engine code (Fun_Runtime etc.) may carry over as a starting point, but ours must still reach `MATCH` in `tools/build.py` (different game, build and compiler settings; e.g. CD2's lua.lib differs from CD1's LTCG float Lua).
   never edit it.

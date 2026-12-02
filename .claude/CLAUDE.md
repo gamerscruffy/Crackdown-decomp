@@ -31,8 +31,9 @@ Reference builds, PDB, Ghidra, tools: `docs/REFERENCE.md` (read only the part yo
 
 ## Workflow
 1. New function: `python -I tools/fn.py 0xADDR` (tracker row, proto matches, strings, callers/callees, Ghidra C). `--asm` only if unclear.
-2. Iterate with `python -I tools/build.py --fn <Name> --diff`; plain run = totals + 10 closest misses; `--all` lists all; `--update` sets `matched`. Always pass `--fn` on a single function.
-3. Never cat logs, `functions.csv`, maps or `build/`; grep them (`python -I tools/logsum.py` for logs). File-reading budget is in the global CLAUDE.md.
-4. Never run a bare `trail build`; if needed from the parent: `trail build --only-dir Decomp/src --only-dir Decomp/orig`.
-5. Run long commands (full builds, Ghidra) in the background; don't poll.
-6. End of session: build green, overwrite HANDOFF.md (<=10 lines), update README progress, commit.
+2. **Before every full build, compile the touched file alone: `python -I tools/compile_one.py <file.cpp>` (seconds; catches syntax, include and class-layout errors; for a layout check add a temporary `typedef char chk[(offsetof-style expr) == 0xNN ? 1 : -1];`, remove it afterwards).** A full `tools/build.py` takes minutes: run it only once the file compiles.
+3. Iterate with `python -I tools/build.py --fn <Name> --diff`; plain run = totals + 10 closest misses; `--all` lists all; `--update` sets `matched`. Always pass `--fn` on a single function.
+4. Never cat logs, `functions.csv`, maps or `build/`; grep them (`python -I tools/logsum.py` for logs). File-reading budget is in the global CLAUDE.md.
+5. Never run a bare `trail build`; if needed from the parent: `trail build --only-dir Decomp/src --only-dir Decomp/orig`.
+6. Run long commands (full builds, Ghidra) in the background; don't poll.
+7. End of session: build green, overwrite HANDOFF.md (<=10 lines), update README progress, commit.

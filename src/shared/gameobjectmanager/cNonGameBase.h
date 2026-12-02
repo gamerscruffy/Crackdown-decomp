@@ -17,10 +17,33 @@
 #include "network/cNetRoleObject.h"
 #include "gameobjectmanager/cObjectPrototype.h"
 
+class cNonGameBase;
+
 namespace Activity
 {
-class cSpawnPointBase;
+// Only the one member cNonGameBase::Term touches is known (Burn: Activity::cSpawnPointBase, cSpawnPointBase.h).
+class cSpawnPointBase
+{
+public:
+    unsigned char m_Unknown00[0x34];
+    cNonGameBase* m_pObject; // +0x34 PROVISIONAL name (the cSpawnInfo.cpp assert string is L"m_pObject"); Term clears it
+};
+} // namespace Activity
+
+namespace GOM
+{
+class cSpawner;
 }
+
+namespace AI
+{
+// PROVISIONAL: Burn's AI::Squad. cNonGameBase+0xB4 points at one; Term calls retail 822034C0 (cSpawnInfo.cpp) on it.
+class Squad
+{
+public:
+    void ReleaseFromObject(); // retail 822034C0 PROVISIONAL name
+};
+} // namespace AI
 
 class cNonGameBase;
 
@@ -33,7 +56,9 @@ struct sNetObjectInfo
     unsigned char m_Unknown1E; // +0x1E set to 1 by Term
     unsigned char m_Unknown1F[0x24 - 0x1F];
     unsigned char m_Unknown24; // +0x24 copied from the owner's info by SetOwner
-    unsigned char m_Unknown25[0x40 - 0x25];
+    unsigned char m_Unknown25[0x30 - 0x25];
+    unsigned int m_Unknown30;  // +0x30 low 16 bits are the unique ID AutoAssignUniqueID takes from the net info
+    unsigned char m_Unknown34[0x40 - 0x34];
     unsigned int m_Unknown40;  // +0x40 cleared by Term
 };
 
@@ -53,9 +78,11 @@ public:
     static Fun_Runtime::cClass* RetClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8239DB68 (no .pdata)
 
+    virtual Fun_Runtime::RetVal Term(); // +0x18, overrides CAttributeHandler's; retail 823993C8
     virtual bool EnterPhysicalState(); // +0x1C, overrides CAttributeHandler's; retail 82399948
 
     void ConstructCommon(); // retail 82398D50 (no .pdata)
+    void AutoAssignUniqueID(); // inlined in retail's Init variants (Burn 82983940)
     void SetOwner(cNonGameBase* pOwner); // retail 82399B58
 
 private:
@@ -73,6 +100,7 @@ public:
     virtual bool HandleRenderableResources(GOM::cObjectPrototype* pPrototype); // +0x3C
     virtual Fun_Runtime::RetVal Init(); // retail 82399280 // +0x40
     virtual Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82398F38 // +0x44
+    virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // +0x14, overrides CAttributeHandler's; retail 82399128. Declared after the new overloads: MSVC lays out one name's virtuals as a group
     virtual void Virtual_48(); // +0x48
     virtual void SetSpawner(Activity::cSpawnPointBase* pSpawner); // Term calls it with 0 // +0x4C
     virtual void Virtual_50(); // +0x50 PROVISIONAL name
@@ -92,13 +120,13 @@ public:
     virtual void Virtual_88(); // +0x88 PROVISIONAL name
     virtual void Virtual_8C(); // +0x8C PROVISIONAL name
     virtual void Virtual_90(); // +0x90 PROVISIONAL name
-    virtual void Virtual_94(); // +0x94 PROVISIONAL name
-    virtual void Virtual_98(); // +0x98 PROVISIONAL name
+    virtual Fun_Runtime::RetVal Virtual_94(const GOM::cSpawner* pSpawnArgs); // +0x94 PROVISIONAL name (Burn's Init(cSpawner const*) is the likely owner); retail 823995C0
+    virtual Fun_Runtime::RetVal TermForReuse(); // +0x98; name from Ruffking's PDB, retail 82399580 just calls Term and returns Ret_OK
     virtual void Virtual_9C(); // +0x9C PROVISIONAL name
     virtual void Virtual_A0(); // +0xA0 PROVISIONAL name
     virtual void Virtual_A4(); // +0xA4 PROVISIONAL name
     virtual void Virtual_A8(); // +0xA8 PROVISIONAL name
-    virtual void Virtual_AC(); // +0xAC PROVISIONAL name
+    virtual void Virtual_AC(const GOM::cSpawner* pSpawnArgs); // +0xAC PROVISIONAL name (called by Virtual_94 with its argument)
     virtual void Virtual_B0(); // +0xB0 PROVISIONAL name
     virtual void Virtual_B4(); // +0xB4 PROVISIONAL name
     virtual void Virtual_B8(); // +0xB8 PROVISIONAL name
@@ -109,7 +137,7 @@ public:
     virtual void Virtual_CC(); // +0xCC PROVISIONAL name
     virtual void Virtual_D0(); // +0xD0 PROVISIONAL name
     virtual void Virtual_D4(); // +0xD4 PROVISIONAL name
-    virtual void Virtual_D8(); // +0xD8 PROVISIONAL name
+    virtual Fun_Runtime::RetVal Virtual_D8(int nUniqueID); // +0xD8 PROVISIONAL name; retail 82399728, called by Init with m_nUniqueID
     virtual void Virtual_DC(); // +0xDC PROVISIONAL name
     virtual void Virtual_E0(); // +0xE0 PROVISIONAL name
     virtual void Virtual_E4(); // +0xE4 PROVISIONAL name
@@ -131,7 +159,7 @@ public:
     unsigned char m_UnknownAC;                // +0xAC
     unsigned char m_PadAD[3];                 // +0xAD
     Activity::cSpawnPointBase* m_pSpawner;    // +0xB0 (Term nulls the spawner's +0x34 and calls SetSpawner(0))
-    void* m_pSquad;                           // +0xB4 (Term releases it through 822034C0, then nulls it)
+    AI::Squad* m_pSquad;                         // +0xB4 (Term releases it through 822034C0, then nulls it)
     unsigned char m_UnknownB8[3];             // +0xB8
     unsigned char m_nNGBFlags;                // +0xBB bit 0: physical state entered, bit 1: renderable state entered
     unsigned int m_UnknownBC;                 // +0xBC
@@ -144,7 +172,11 @@ public:
     float m_fUnknownE4;                       // +0xE4
     float m_fUnknownE8;                       // +0xE8
     unsigned char m_UnknownEC;                // +0xEC
-    unsigned char m_UnknownED[0x100 - 0xED];  // +0xED
+    unsigned char m_UnknownED[3];             // +0xED
+    unsigned int m_UnknownF0;                 // +0xF0 cleared by Term
+    unsigned int m_nPersistenceFlags;         // +0xF4 PROVISIONAL name: bit i = held by Activity persistence controller i; Term releases and clears
+    unsigned char m_UnknownF8;                // +0xF8 cleared by Term
+    unsigned char m_UnknownF9[0x100 - 0xF9];  // +0xF9
 };
 
 #endif // CNONGAMEBASE_H

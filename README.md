@@ -13,19 +13,19 @@ structure. Bugs in the original are kept on purpose and marked `// ORIGINAL BUG:
 
 ## Progress
 
-The retail executable has **27,484 functions** (from its `.pdata` table plus leaf functions without unwind
+The retail executable has **27,487 functions** (from its `.pdata` table plus leaf functions without unwind
 data), about **9.97 MB** of code. That count includes statically linked XDK, D3D and C runtime code.
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 5160 | 18.8 % | 561,500 | 5.61 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2368 | 8.6 %  | 366,000 | 3.57 % |
-| `todo` | 20,386 | 74.16 % | 9,043,000 | 90.81 % |
+| `matched`: byte-identical when built with the XDK | 5163 | 18.78 % | 569,088 | 5.71 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2375 | 8.64 % | 394,044 | 3.95 % |
+| `todo` | 19,949 | 72.58 % | 9,007,920 | 90.34 % |
 
-**Rough estimate: about 6 % done by code size** (about 17 % of functions and 6.4 % of code bytes decompiled, 12.9 % of functions and 4.1 % of bytes byte-matched; most of the recent gain is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library).
+**Rough estimate: about 10 % done by code size** (27.4 % of functions and 9.7 % of code bytes decompiled; 18.8 % of functions and 5.7 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
-These numbers come from `functions.csv` (as of 2026-12-01).
+These numbers come from `functions.csv` (as of 2026-12-02).
 
 Most of the work so far is infrastructure: an LTCG matching build, function diffing, a Xenon (VMX128)
 language for Ghidra, and a map of names and prototypes taken from development builds. The finished code is
@@ -64,8 +64,8 @@ object files. See `docs/REFERENCE.md` and `tools/build.py` for details.
 
 ## Contributing
 
-1. Pick a `todo` row in `functions.csv` and run `python -I tools/fn.py 0xADDR` for its context.
-2. Write the function under `src/shared/...` until it behaves the same (`functional`).
+1. Work module by module: pick one source file/class (see `HANDOFF.md`, `.claude/CLAUDE.md` "Code organisation") and list its functions. Don't sample `todo` rows at random.
+2. Run `python -I tools/fn.py 0xADDR` for each function's context, and write it under `src/shared/...` in the module's own file until it behaves the same (`functional`).
 3. Iterate with `build.py --fn <Name> --diff` until it reports `MATCH`.
 
 Keep it faithful: don't fix original bugs, and don't add port-specific changes.

@@ -2093,3 +2093,6 @@ LoadLocals 82ADE4B0
 ??_GcPlainVirtual_82A12120@@UAAPAXI@Z 82A12120
 ??_GcPlainVirtual_82A1E8D8@@UAAPAXI@Z 82A1E8D8
 ??_GcPlainVirtual_82A3F0D8@@UAAPAXI@Z 82A3F0D8
+?Init@cNonGameBase@@UAA?AVRetVal@Fun_Runtime@@ABVCAttributePacket@RWS@@@Z 82399128  # cNonGameBase::Init(attr)
+?Init@cNonGameBase@@UAA?AVRetVal@Fun_Runtime@@PAVcObjectPrototype@GOM@@@Z 82398F38  # cNonGameBase::Init(proto)
+?Init@cNonGameBase@@UAA?AVRetVal@Fun_Runtime@@XZ 82399280  # cNonGameBase::Init()

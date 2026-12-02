@@ -6,6 +6,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "activitymanager/cActivityManager.h"
 
 // retail 823988F0
 cNonGameBase::cNonGameBase(const RWS::CAttributePacket& attr) : m_Unknown9C(0), m_UnknownAC(0), m_UnknownEC(0)
@@ -53,6 +54,154 @@ Fun_Runtime::cClass* cNonGameBase::RetClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 62) Fun_Runtime::cClass(1006, "cNonGameBase", 0x100);
     return s_pClass;
+}
+
+extern int g_Unknown82DE3EA0;     // retail 82DE3EA0 PROVISIONAL name: when set, objects with net info take their ID from it
+extern unsigned int g_nNextLocalUniqueID; // retail 82BA9AA0 PROVISIONAL name: counts down for locally assigned IDs
+
+// retail 82398F38 (vtable slot +0x44). Registers the object with the game object manager when it has a prototype.
+Fun_Runtime::RetVal cNonGameBase::Init(GOM::cObjectPrototype* pPrototype)
+{
+    m_pNetInfo = 0;
+    m_SafeDeletablePointerCC = Fun_Runtime::cSafeDeletablePointer<cNonGameBase>(0);
+    m_UnknownC8 = 0;
+    m_pPrototype = pPrototype;
+    if (pPrototype != 0)
+    {
+        GOM::g_pGameObjectManager->RegisterGameObject(this);
+    }
+    Virtual_D8(m_nUniqueID);
+    AutoAssignUniqueID();
+    if (m_bNetStateInitialised == 0)
+    {
+        InitNetState();
+    }
+    m_Unknown4C = 0;
+    // The result of this virtual call (cRegisteredClass slot 0 on the subobject at +0x34) is unused in retail.
+    static_cast<Fun_Runtime::cRegisteredClass*>(this)->RetClass();
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 82399128 (vtable slot +0x14)
+Fun_Runtime::RetVal cNonGameBase::Init(const RWS::CAttributePacket& attr)
+{
+    m_pNetInfo = 0;
+    m_SafeDeletablePointerCC = Fun_Runtime::cSafeDeletablePointer<cNonGameBase>(0);
+    m_UnknownC8 = 0;
+    m_pPrototype = 0;
+    Virtual_D8(m_nUniqueID);
+    AutoAssignUniqueID();
+    m_Unknown4C = 0;
+    // The result of this virtual call (cRegisteredClass slot 0 on the subobject at +0x34) is unused in retail.
+    static_cast<Fun_Runtime::cRegisteredClass*>(this)->RetClass();
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 82399280 (vtable slot +0x40): Init without a prototype. Only continues when the virtual at +0xD8 succeeds.
+Fun_Runtime::RetVal cNonGameBase::Init()
+{
+    m_pNetInfo = 0;
+    m_SafeDeletablePointerCC = Fun_Runtime::cSafeDeletablePointer<cNonGameBase>(0);
+    m_UnknownC8 = 0;
+    m_pPrototype = 0;
+    Fun_Runtime::RetVal result = Virtual_D8(0);
+    if (result.IsOK())
+    {
+        AutoAssignUniqueID();
+        m_Unknown4C = 0;
+        // The result of this virtual call (cRegisteredClass slot 0 on the subobject at +0x34) is unused in retail.
+        static_cast<Fun_Runtime::cRegisteredClass*>(this)->RetClass();
+    }
+    return result;
+}
+
+// PROVISIONAL, owner module not decompiled yet (the script system, next to cScriptHost 8255CBA0): the script
+// manager global (+0x4AC holds the Lua state) and the instance-table teardown run on the object's +0x20 base.
+struct sScriptManagerPlaceholder
+{
+    unsigned char m_Unknown00[0x4AC];
+    void* m_pLuaState; // +0x4AC
+};
+extern sScriptManagerPlaceholder* g_pScriptManager; // retail 82DE403C
+void TermInstanceTable(Fun_Runtime::cSafeDeletable* pHost, void* pLuaState); // retail 8255D768 (strings "InstanceTable", "Terminate")
+
+// retail 823993C8 (vtable slot +0x18)
+Fun_Runtime::RetVal cNonGameBase::Term()
+{
+    if (g_pScriptManager != 0 && g_pScriptManager->m_pLuaState != 0)
+    {
+        TermInstanceTable(this, g_pScriptManager->m_pLuaState);
+    }
+    if (!(static_cast<Fun_Runtime::cRegisteredClass*>(this)->RetClass() == Fun_Runtime::cClass::ms_NullClass) &&
+        GOM::g_pGameObjectManager != 0)
+    {
+        GOM::g_pGameObjectManager->UnRegisterGameObject(this);
+    }
+    NullifySafeDeletablePointers();
+    if (m_pNetInfo != 0)
+    {
+        m_pNetInfo->m_Unknown40 = 0;
+        m_pNetInfo->m_Unknown1E = 1;
+        m_pNetInfo = 0;
+    }
+    Activity::cActivityManager& activityManager = Activity::cActivityManager::RetActivityManager();
+    for (unsigned char nType = 0; nType < 2; ++nType)
+    {
+        if ((m_nPersistenceFlags & (1 << nType)) != 0)
+        {
+            activityManager.m_aPersistenceControllers[nType].RemovePersistingObject(this);
+        }
+    }
+    m_nPersistenceFlags = 0;
+    m_UnknownF0 = 0;
+    m_UnknownF8 = 0;
+    SetOwner(0);
+    while (m_pFirstChild != 0)
+    {
+        RemoveChild(m_pFirstChild);
+    }
+    if (m_pSpawner != 0)
+    {
+        m_pSpawner->m_pObject = 0;
+        SetSpawner(0);
+    }
+    if (m_pSquad != 0)
+    {
+        m_pSquad->ReleaseFromObject();
+        m_pSquad = 0;
+    }
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 82399580 (vtable slot +0x98; legacy copy Linear_82399580 in core/LinearFuncs2.cpp to be deleted once this matches)
+Fun_Runtime::RetVal cNonGameBase::TermForReuse()
+{
+    Term();
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 823995C0 (vtable slot +0x94) PROVISIONAL name
+Fun_Runtime::RetVal cNonGameBase::Virtual_94(const GOM::cSpawner* pSpawnArgs)
+{
+    m_pNetInfo = 0;
+    m_SafeDeletablePointerCC = Fun_Runtime::cSafeDeletablePointer<cNonGameBase>(0);
+    m_UnknownC8 = 0;
+    GOM::g_pGameObjectManager->RegisterGameObject(this);
+    Virtual_AC(pSpawnArgs);
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 823996D0 (no .pdata; out of line here, inlined into the Init variants above). Burn: cNonGameBase::AutoAssignUniqueID.
+void cNonGameBase::AutoAssignUniqueID()
+{
+    if (g_Unknown82DE3EA0 != 0 && m_pNetInfo != 0)
+    {
+        m_nUniqueID = m_pNetInfo->m_Unknown30 & 0xFFFF;
+    }
+    else
+    {
+        m_nUniqueID = g_nNextLocalUniqueID--;
+    }
 }
 
 // retail 82399948
