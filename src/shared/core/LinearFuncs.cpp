@@ -1,15 +1,48 @@
 // Branch-free functions recovered by symbolic execution of their bodies (PROVISIONAL names; argument counts of
 // the helpers are inferred from the registers set up for each call; parameters are untyped ints).
+extern char Const_82000C78[]; // retail 82000C78
 extern char Const_8200467C[]; // retail 8200467C
+extern char Const_82005030[]; // retail 82005030
 extern char Const_82006528[]; // retail 82006528
 extern char Const_82006568[]; // retail 82006568
 extern char Const_8200656C[]; // retail 8200656C
 extern char Const_82006570[]; // retail 82006570
+extern char Const_8200E218[]; // retail 8200E218
+extern char Const_82013288[]; // retail 82013288
 extern char Const_82013614[]; // retail 82013614
 extern char Const_82014668[]; // retail 82014668
+extern char Const_820169B0[]; // retail 820169B0
+extern char Const_820171F0[]; // retail 820171F0
+extern char Const_82017554[]; // retail 82017554
+extern char Const_82022700[]; // retail 82022700
+extern char Const_82023730[]; // retail 82023730
+extern char Const_82024810[]; // retail 82024810
+extern char Const_82024A18[]; // retail 82024A18
+extern char Const_82025800[]; // retail 82025800
+extern char Const_82025810[]; // retail 82025810
 extern char Const_820289C0[]; // retail 820289C0
 extern char Const_820289C4[]; // retail 820289C4
 extern char Const_82028A50[]; // retail 82028A50
+extern char Const_82031398[]; // retail 82031398
+extern char Const_82037FE0[]; // retail 82037FE0
+extern char Const_82038004[]; // retail 82038004
+extern char Const_820380BC[]; // retail 820380BC
+extern char Const_82038100[]; // retail 82038100
+extern char Const_82038960[]; // retail 82038960
+extern char Const_820389C8[]; // retail 820389C8
+extern char Const_82038AA0[]; // retail 82038AA0
+extern char Const_82038B20[]; // retail 82038B20
+extern char Const_82038B88[]; // retail 82038B88
+extern char Const_82038BF0[]; // retail 82038BF0
+extern char Const_82038C68[]; // retail 82038C68
+extern char Const_82038D58[]; // retail 82038D58
+extern char Const_82038DD0[]; // retail 82038DD0
+extern char Const_82038EB0[]; // retail 82038EB0
+extern char Const_82039178[]; // retail 82039178
+extern char Const_820391E0[]; // retail 820391E0
+extern char Const_82039728[]; // retail 82039728
+extern char Const_820397D8[]; // retail 820397D8
+extern char Const_82039810[]; // retail 82039810
 extern char Const_8203E2B8[]; // retail 8203E2B8
 extern char Const_8203E678[]; // retail 8203E678
 extern char Const_8203E6A0[]; // retail 8203E6A0
@@ -203,26 +236,168 @@ extern char Const_8204656C[]; // retail 8204656C
 extern char Const_820465A8[]; // retail 820465A8
 extern char Const_820465E4[]; // retail 820465E4
 extern char Const_82046620[]; // retail 82046620
+extern char Const_82046828[]; // retail 82046828
+extern char Const_82046ECC[]; // retail 82046ECC
+extern char Const_82047704[]; // retail 82047704
+extern char Const_82047788[]; // retail 82047788
+extern char Const_8204778C[]; // retail 8204778C
+extern char Const_82047794[]; // retail 82047794
+extern char Const_8204779C[]; // retail 8204779C
+extern char Const_820477A0[]; // retail 820477A0
+extern char Const_82047830[]; // retail 82047830
+extern char Const_8204790C[]; // retail 8204790C
+extern char Const_82047910[]; // retail 82047910
+extern char Const_82047918[]; // retail 82047918
+extern char Const_82047920[]; // retail 82047920
+extern char Const_82047924[]; // retail 82047924
+extern char Const_82047C3C[]; // retail 82047C3C
+extern char Const_82047C44[]; // retail 82047C44
+extern char Const_82047C4C[]; // retail 82047C4C
+extern char Const_82047E00[]; // retail 82047E00
+extern char Const_82049464[]; // retail 82049464
+extern char Const_82049F68[]; // retail 82049F68
+extern char Const_8204A194[]; // retail 8204A194
+extern char Const_8204A604[]; // retail 8204A604
+extern char Const_8204A678[]; // retail 8204A678
+extern char Const_8204ABF4[]; // retail 8204ABF4
+extern char Const_8204EA8C[]; // retail 8204EA8C
+extern char Const_8204EBE4[]; // retail 8204EBE4
+extern char Const_8204EBE8[]; // retail 8204EBE8
+extern char Const_8204EBF0[]; // retail 8204EBF0
+extern char Const_8204EBF8[]; // retail 8204EBF8
+extern char Const_8204EBFC[]; // retail 8204EBFC
+extern char Const_8204EC64[]; // retail 8204EC64
+extern char Const_8204EC78[]; // retail 8204EC78
+extern char Const_8204EC7C[]; // retail 8204EC7C
+extern char Const_8204EC84[]; // retail 8204EC84
+extern char Const_8204EC8C[]; // retail 8204EC8C
+extern char Const_8204EC90[]; // retail 8204EC90
+extern char Const_8204ECBC[]; // retail 8204ECBC
+extern char Const_8204ECC0[]; // retail 8204ECC0
+extern char Const_8204ECC8[]; // retail 8204ECC8
+extern char Const_8204ECD0[]; // retail 8204ECD0
+extern char Const_8204ECD4[]; // retail 8204ECD4
+extern char Const_8204ED2C[]; // retail 8204ED2C
+extern char Const_8204ED40[]; // retail 8204ED40
+extern char Const_8204ED48[]; // retail 8204ED48
+extern char Const_8204ED50[]; // retail 8204ED50
+extern char Const_8204ED54[]; // retail 8204ED54
+extern char Const_8204F72C[]; // retail 8204F72C
+extern char Const_8204F744[]; // retail 8204F744
+extern char Const_8204F768[]; // retail 8204F768
+extern char Const_8204F770[]; // retail 8204F770
+extern char Const_8204F788[]; // retail 8204F788
+extern char Const_8204F798[]; // retail 8204F798
+extern char Const_8204F820[]; // retail 8204F820
+extern char Const_8204F82C[]; // retail 8204F82C
+extern char Const_8204F840[]; // retail 8204F840
+extern char Const_8204F848[]; // retail 8204F848
+extern char Const_8204F860[]; // retail 8204F860
+extern char Const_8204F8E8[]; // retail 8204F8E8
+extern char Const_8204F8F4[]; // retail 8204F8F4
+extern char Const_8204F908[]; // retail 8204F908
+extern char Const_8204F910[]; // retail 8204F910
+extern char Const_8204F928[]; // retail 8204F928
+extern char Const_8204F9D4[]; // retail 8204F9D4
+extern char Const_8204F9E0[]; // retail 8204F9E0
+extern char Const_8204F9F4[]; // retail 8204F9F4
+extern char Const_8204F9FC[]; // retail 8204F9FC
+extern char Const_8204FA14[]; // retail 8204FA14
+extern char Const_8204FB64[]; // retail 8204FB64
+extern char Const_8204FB70[]; // retail 8204FB70
+extern char Const_8204FB84[]; // retail 8204FB84
+extern char Const_8204FB9C[]; // retail 8204FB9C
+extern char Const_8204FBB0[]; // retail 8204FBB0
+extern char Const_8204FBBC[]; // retail 8204FBBC
+extern char Const_8204FBD0[]; // retail 8204FBD0
+extern char Const_8204FBD8[]; // retail 8204FBD8
+extern char Const_8204FBF0[]; // retail 8204FBF0
+extern char Const_8204FC84[]; // retail 8204FC84
+extern char Const_8204FC98[]; // retail 8204FC98
+extern char Const_8204FCA0[]; // retail 8204FCA0
+extern char Const_8204FCB8[]; // retail 8204FCB8
+extern char Const_8204FCD8[]; // retail 8204FCD8
+extern char Const_8204FCEC[]; // retail 8204FCEC
+extern char Const_8204FD04[]; // retail 8204FD04
+extern char Const_8204FDEC[]; // retail 8204FDEC
+extern char Const_8205323C[]; // retail 8205323C
+extern char Const_820534D4[]; // retail 820534D4
+extern char Const_82053A6C[]; // retail 82053A6C
+extern char Const_82053AC0[]; // retail 82053AC0
+extern char Const_82053B54[]; // retail 82053B54
+extern char Const_82053E28[]; // retail 82053E28
+extern char Const_82053E64[]; // retail 82053E64
+extern char Const_820540BC[]; // retail 820540BC
+extern char Const_82054104[]; // retail 82054104
+extern char Const_8205412C[]; // retail 8205412C
+extern char Const_82054188[]; // retail 82054188
+extern char Const_820542A4[]; // retail 820542A4
+extern char Const_820542A8[]; // retail 820542A8
+extern char Const_82054358[]; // retail 82054358
+extern char Const_82054500[]; // retail 82054500
+extern char Const_82054674[]; // retail 82054674
+extern char Const_820546A8[]; // retail 820546A8
+extern char Const_820551F8[]; // retail 820551F8
+extern char Const_8205534C[]; // retail 8205534C
+extern char Const_8205547C[]; // retail 8205547C
+extern char Const_82055510[]; // retail 82055510
+extern char Const_820555C4[]; // retail 820555C4
+extern char Const_82055808[]; // retail 82055808
+extern char Const_8205581C[]; // retail 8205581C
+extern char Const_82055838[]; // retail 82055838
+extern char Const_82055898[]; // retail 82055898
+extern char Const_82055BE8[]; // retail 82055BE8
+extern char Const_82055D50[]; // retail 82055D50
+extern char Const_82055DB0[]; // retail 82055DB0
+extern char Const_82055DD8[]; // retail 82055DD8
+extern char Const_82056C08[]; // retail 82056C08
+extern char Const_82056C1C[]; // retail 82056C1C
+extern char Const_820585C4[]; // retail 820585C4
+extern char Const_820586D0[]; // retail 820586D0
+extern char Const_820587D8[]; // retail 820587D8
+extern char Const_820587F8[]; // retail 820587F8
+extern char Const_82058818[]; // retail 82058818
+extern char Const_8205883C[]; // retail 8205883C
+extern char Const_82058848[]; // retail 82058848
+extern char Const_8205FAEC[]; // retail 8205FAEC
 extern char Const_82060308[]; // retail 82060308
+extern char Const_82060318[]; // retail 82060318
 extern char Const_8206031C[]; // retail 8206031C
 extern char Const_82060BA0[]; // retail 82060BA0
+extern char Const_82060BC8[]; // retail 82060BC8
 extern char Const_82060BD4[]; // retail 82060BD4
+extern char Const_82060C10[]; // retail 82060C10
 extern char Const_82060C34[]; // retail 82060C34
 extern char Const_82060C4C[]; // retail 82060C4C
 extern char Const_82060C64[]; // retail 82060C64
+extern char Const_82060ED0[]; // retail 82060ED0
+extern char Const_82060F14[]; // retail 82060F14
 extern char Const_82060F20[]; // retail 82060F20
 extern char Const_82061884[]; // retail 82061884
 extern char Const_820618E4[]; // retail 820618E4
+extern char Const_82061900[]; // retail 82061900
 extern char Const_82061904[]; // retail 82061904
+extern char Const_82061914[]; // retail 82061914
 extern char Const_82061918[]; // retail 82061918
+extern char Const_82061928[]; // retail 82061928
+extern char Const_8206192C[]; // retail 8206192C
 extern char Const_82061938[]; // retail 82061938
+extern char Const_82061DAC[]; // retail 82061DAC
 extern char Const_82061DB8[]; // retail 82061DB8
+extern char Const_82061FDC[]; // retail 82061FDC
 extern char Const_82061FE8[]; // retail 82061FE8
+extern char Const_82062468[]; // retail 82062468
 extern char Const_82062474[]; // retail 82062474
+extern char Const_820624C8[]; // retail 820624C8
+extern char Const_820624CC[]; // retail 820624CC
 extern char Const_820624EC[]; // retail 820624EC
+extern char Const_82062718[]; // retail 82062718
 extern char Const_82062724[]; // retail 82062724
 extern char Const_82065E90[]; // retail 82065E90
 extern char Const_82073CEC[]; // retail 82073CEC
+extern char Const_82074DB4[]; // retail 82074DB4
+extern char Const_8207512C[]; // retail 8207512C
+extern char Const_82075144[]; // retail 82075144
 extern char Const_820752B8[]; // retail 820752B8
 extern char Const_82075E70[]; // retail 82075E70
 extern char Const_82075EBC[]; // retail 82075EBC
@@ -243,8 +418,28 @@ extern char Const_82079FF0[]; // retail 82079FF0
 extern char Const_8207A000[]; // retail 8207A000
 extern char Const_8207A01C[]; // retail 8207A01C
 extern char Const_8207A608[]; // retail 8207A608
+extern char Const_8207B3EC[]; // retail 8207B3EC
+extern char Const_8207B734[]; // retail 8207B734
+extern char Const_8207BE64[]; // retail 8207BE64
+extern char Const_8207BE7C[]; // retail 8207BE7C
+extern char Const_8207C018[]; // retail 8207C018
+extern char Const_8207C2F0[]; // retail 8207C2F0
+extern char Const_8207C61C[]; // retail 8207C61C
+extern char Const_8207C66C[]; // retail 8207C66C
+extern char Const_8207C6A0[]; // retail 8207C6A0
+extern char Const_8207C6B0[]; // retail 8207C6B0
+extern char Const_8207C7AC[]; // retail 8207C7AC
 extern char Const_8207CAA8[]; // retail 8207CAA8
+extern char Const_8207CAEC[]; // retail 8207CAEC
+extern char Const_8207CAF0[]; // retail 8207CAF0
+extern char Const_8207CB08[]; // retail 8207CB08
+extern char Const_8207CB88[]; // retail 8207CB88
+extern char Const_8207CC30[]; // retail 8207CC30
+extern char Const_8207CC3C[]; // retail 8207CC3C
 extern char Const_8207CC50[]; // retail 8207CC50
+extern char Const_8207CC9C[]; // retail 8207CC9C
+extern char Const_8207CCD8[]; // retail 8207CCD8
+extern char Const_8207CCE4[]; // retail 8207CCE4
 extern char Const_8207F1E4[]; // retail 8207F1E4
 extern char Const_8207F1EC[]; // retail 8207F1EC
 extern char Const_8207F1F8[]; // retail 8207F1F8
@@ -254,6 +449,31 @@ extern char Const_8207F490[]; // retail 8207F490
 extern char Const_8207F498[]; // retail 8207F498
 extern char Const_8207F4A0[]; // retail 8207F4A0
 extern char Const_8207F4B4[]; // retail 8207F4B4
+extern char Const_8207F620[]; // retail 8207F620
+extern char Const_8207F658[]; // retail 8207F658
+extern char Const_8207F664[]; // retail 8207F664
+extern char Const_8207F670[]; // retail 8207F670
+extern char Const_8207F6C0[]; // retail 8207F6C0
+extern char Const_8207F6C8[]; // retail 8207F6C8
+extern char Const_8207F718[]; // retail 8207F718
+extern char Const_8207F720[]; // retail 8207F720
+extern char Const_8207F770[]; // retail 8207F770
+extern char Const_8207F7A0[]; // retail 8207F7A0
+extern char Const_8207F7A8[]; // retail 8207F7A8
+extern char Const_8207F7C8[]; // retail 8207F7C8
+extern char Const_8207F7D0[]; // retail 8207F7D0
+extern char Const_8207F7E4[]; // retail 8207F7E4
+extern char Const_8207F7F8[]; // retail 8207F7F8
+extern char Const_8207F808[]; // retail 8207F808
+extern char Const_8207F830[]; // retail 8207F830
+extern char Const_8207F840[]; // retail 8207F840
+extern char Const_8207F850[]; // retail 8207F850
+extern char Const_8207F864[]; // retail 8207F864
+extern char Const_8207F888[]; // retail 8207F888
+extern char Const_8207F8B0[]; // retail 8207F8B0
+extern char Const_8207F8C0[]; // retail 8207F8C0
+extern char Const_8207F8D0[]; // retail 8207F8D0
+extern char Const_8207F8E4[]; // retail 8207F8E4
 extern char Const_8207FBD8[]; // retail 8207FBD8
 extern char Const_8207FBE0[]; // retail 8207FBE0
 extern char Const_82080800[]; // retail 82080800
@@ -261,6 +481,17 @@ extern char Const_820809A4[]; // retail 820809A4
 extern char Const_82080A04[]; // retail 82080A04
 extern char Const_82080A1C[]; // retail 82080A1C
 extern char Const_82080E28[]; // retail 82080E28
+extern char Const_82080E3C[]; // retail 82080E3C
+extern char Const_82080FD4[]; // retail 82080FD4
+extern char Const_82081E28[]; // retail 82081E28
+extern char Const_82081E4C[]; // retail 82081E4C
+extern char Const_82081E70[]; // retail 82081E70
+extern char Const_8208276C[]; // retail 8208276C
+extern char Const_82082784[]; // retail 82082784
+extern char Const_8208278C[]; // retail 8208278C
+extern char Const_820827A4[]; // retail 820827A4
+extern char Const_82082914[]; // retail 82082914
+extern char Const_82083EB0[]; // retail 82083EB0
 extern char Const_82085284[]; // retail 82085284
 extern char Const_820875E0[]; // retail 820875E0
 extern char Const_82087648[]; // retail 82087648
@@ -270,39 +501,455 @@ extern char Const_8208766C[]; // retail 8208766C
 extern char Const_820876A8[]; // retail 820876A8
 extern char Const_820876C0[]; // retail 820876C0
 extern char Const_82087734[]; // retail 82087734
+extern char Const_82087DCC[]; // retail 82087DCC
+extern char Const_82087E04[]; // retail 82087E04
+extern char Const_82087E1C[]; // retail 82087E1C
+extern char Const_82087E34[]; // retail 82087E34
+extern char Const_8208A7D8[]; // retail 8208A7D8
+extern char Const_8208ABE0[]; // retail 8208ABE0
+extern char Const_8208B060[]; // retail 8208B060
+extern char Const_8208B078[]; // retail 8208B078
+extern char Const_8208B090[]; // retail 8208B090
+extern char Const_8208B098[]; // retail 8208B098
+extern char Const_8208B0B0[]; // retail 8208B0B0
+extern char Const_8208B0BC[]; // retail 8208B0BC
+extern char Const_8208B0F0[]; // retail 8208B0F0
+extern char Const_8208BE28[]; // retail 8208BE28
+extern char Const_8208BF88[]; // retail 8208BF88
+extern char Const_8208BFF0[]; // retail 8208BFF0
+extern char Const_8208D1FC[]; // retail 8208D1FC
+extern char Const_8208E040[]; // retail 8208E040
+extern char Const_8208E090[]; // retail 8208E090
 extern char Const_820912C8[]; // retail 820912C8
 extern char Const_82096CB0[]; // retail 82096CB0
 extern char Const_82096D28[]; // retail 82096D28
 extern char Const_82096D48[]; // retail 82096D48
 extern char Const_82096D68[]; // retail 82096D68
+extern char Const_82096E80[]; // retail 82096E80
+extern char Const_82096F14[]; // retail 82096F14
+extern char Const_82096F34[]; // retail 82096F34
+extern char Const_82096F3C[]; // retail 82096F3C
+extern char Const_82096F50[]; // retail 82096F50
+extern char Const_82096FF0[]; // retail 82096FF0
+extern char Const_82097170[]; // retail 82097170
+extern char Const_8209749C[]; // retail 8209749C
+extern char Const_820974B4[]; // retail 820974B4
+extern char Const_820974CC[]; // retail 820974CC
+extern char Const_82097804[]; // retail 82097804
+extern char Const_8209781C[]; // retail 8209781C
 extern char Const_82097F54[]; // retail 82097F54
 extern char Const_82098344[]; // retail 82098344
+extern char Const_82098708[]; // retail 82098708
+extern char Const_82098B8C[]; // retail 82098B8C
+extern char Const_82098BA4[]; // retail 82098BA4
+extern char Const_82098BBC[]; // retail 82098BBC
+extern char Const_82098BC4[]; // retail 82098BC4
+extern char Const_82098BDC[]; // retail 82098BDC
+extern char Const_82098BE8[]; // retail 82098BE8
+extern char Const_82098C1C[]; // retail 82098C1C
+extern char Const_82098C40[]; // retail 82098C40
+extern char Const_82099D90[]; // retail 82099D90
+extern char Const_82099E10[]; // retail 82099E10
+extern char Const_8209A298[]; // retail 8209A298
+extern char Const_8209A2B0[]; // retail 8209A2B0
+extern char Const_8209A2C8[]; // retail 8209A2C8
+extern char Const_8209A2D0[]; // retail 8209A2D0
+extern char Const_8209A2E8[]; // retail 8209A2E8
+extern char Const_8209A2F4[]; // retail 8209A2F4
+extern char Const_8209A328[]; // retail 8209A328
+extern char Const_8209A3F8[]; // retail 8209A3F8
+extern char Const_8209A94C[]; // retail 8209A94C
+extern char Const_8209A964[]; // retail 8209A964
+extern char Const_8209A97C[]; // retail 8209A97C
+extern char Const_8209A984[]; // retail 8209A984
+extern char Const_8209A99C[]; // retail 8209A99C
+extern char Const_8209A9A8[]; // retail 8209A9A8
+extern char Const_8209A9DC[]; // retail 8209A9DC
+extern char Const_8209A9E8[]; // retail 8209A9E8
+extern char Const_8209C300[]; // retail 8209C300
+extern char Const_8209C370[]; // retail 8209C370
+extern char Const_8209C9C0[]; // retail 8209C9C0
+extern char Const_8209D718[]; // retail 8209D718
+extern char Const_8209DBC0[]; // retail 8209DBC0
+extern char Const_8209DBD8[]; // retail 8209DBD8
+extern char Const_8209DBF0[]; // retail 8209DBF0
+extern char Const_8209DBF8[]; // retail 8209DBF8
+extern char Const_8209DC10[]; // retail 8209DC10
+extern char Const_8209DC1C[]; // retail 8209DC1C
+extern char Const_8209DC50[]; // retail 8209DC50
+extern char Const_8209DC5C[]; // retail 8209DC5C
+extern char Const_8209EE18[]; // retail 8209EE18
+extern char Const_8209EE24[]; // retail 8209EE24
+extern char Const_8209EE30[]; // retail 8209EE30
 extern char Const_8209F1FC[]; // retail 8209F1FC
+extern char Const_820A15F4[]; // retail 820A15F4
+extern char Const_820A1860[]; // retail 820A1860
+extern char Const_820A18B8[]; // retail 820A18B8
+extern char Const_820A1940[]; // retail 820A1940
+extern char Const_820A1B44[]; // retail 820A1B44
 extern char Const_820A1C80[]; // retail 820A1C80
 extern char Const_820A535C[]; // retail 820A535C
 extern char Const_820A5EA8[]; // retail 820A5EA8
 extern char Const_820A5F5C[]; // retail 820A5F5C
+extern char Const_820A7900[]; // retail 820A7900
+extern char Const_820A79E0[]; // retail 820A79E0
+extern char Const_820A7B4C[]; // retail 820A7B4C
+extern char Const_820A7BC8[]; // retail 820A7BC8
+extern char Const_820A7BD8[]; // retail 820A7BD8
+extern char Const_820A7BDC[]; // retail 820A7BDC
+extern char Const_820A7BEC[]; // retail 820A7BEC
+extern char Const_820A7BFC[]; // retail 820A7BFC
+extern char Const_820A7C1C[]; // retail 820A7C1C
+extern char Const_820A7C2C[]; // retail 820A7C2C
+extern char Const_820A7C38[]; // retail 820A7C38
+extern char Const_820A7EE4[]; // retail 820A7EE4
 extern char Const_820AAC88[]; // retail 820AAC88
+extern char Const_820AACD8[]; // retail 820AACD8
 extern char Const_820AB4C0[]; // retail 820AB4C0
 extern char Const_820AC16C[]; // retail 820AC16C
+extern char Const_820AC94C[]; // retail 820AC94C
+extern char Const_820AC950[]; // retail 820AC950
+extern char Const_820AC958[]; // retail 820AC958
+extern char Const_820AC974[]; // retail 820AC974
+extern char Const_820AC9CC[]; // retail 820AC9CC
+extern char Const_820ACB50[]; // retail 820ACB50
+extern char Const_820ACB64[]; // retail 820ACB64
+extern char Const_820ACB6C[]; // retail 820ACB6C
+extern char Const_820ACB7C[]; // retail 820ACB7C
+extern char Const_820ACB80[]; // retail 820ACB80
+extern char Const_820ACC34[]; // retail 820ACC34
+extern char Const_820ACE24[]; // retail 820ACE24
+extern char Const_820ACE50[]; // retail 820ACE50
+extern char Const_820ACED4[]; // retail 820ACED4
+extern char Const_820ACEDC[]; // retail 820ACEDC
+extern char Const_820ACEE4[]; // retail 820ACEE4
+extern char Const_820ACEF4[]; // retail 820ACEF4
+extern char Const_820AD008[]; // retail 820AD008
+extern char Const_820AD068[]; // retail 820AD068
+extern char Const_820AD070[]; // retail 820AD070
 extern char Const_820ADB50[]; // retail 820ADB50
+extern char Const_820ADFF0[]; // retail 820ADFF0
+extern char Const_820AE008[]; // retail 820AE008
+extern char Const_820AE078[]; // retail 820AE078
+extern char Const_820AE07C[]; // retail 820AE07C
+extern char Const_820AE258[]; // retail 820AE258
+extern char Const_820AE2C8[]; // retail 820AE2C8
+extern char Const_820AE320[]; // retail 820AE320
+extern char Const_820AE390[]; // retail 820AE390
+extern char Const_820AE394[]; // retail 820AE394
 extern char Const_820AF780[]; // retail 820AF780
+extern char Const_820AF810[]; // retail 820AF810
+extern char Const_820AF9EC[]; // retail 820AF9EC
+extern char Const_820AFA04[]; // retail 820AFA04
+extern char Const_820AFA1C[]; // retail 820AFA1C
+extern char Const_820AFA24[]; // retail 820AFA24
+extern char Const_820AFA3C[]; // retail 820AFA3C
+extern char Const_820AFCB0[]; // retail 820AFCB0
+extern char Const_820AFE90[]; // retail 820AFE90
+extern char Const_820AFEA8[]; // retail 820AFEA8
+extern char Const_820AFEC0[]; // retail 820AFEC0
+extern char Const_820AFEC8[]; // retail 820AFEC8
 extern char Const_820B2A04[]; // retail 820B2A04
+extern char Const_820B35C8[]; // retail 820B35C8
+extern char Const_820B36E8[]; // retail 820B36E8
+extern char Const_820B3700[]; // retail 820B3700
+extern char Const_820B3718[]; // retail 820B3718
+extern char Const_820B3720[]; // retail 820B3720
+extern char Const_820B4628[]; // retail 820B4628
+extern char Const_820B4954[]; // retail 820B4954
+extern char Const_820B496C[]; // retail 820B496C
+extern char Const_820B4984[]; // retail 820B4984
+extern char Const_820B498C[]; // retail 820B498C
+extern char Const_820B49A4[]; // retail 820B49A4
+extern char Const_820B49B0[]; // retail 820B49B0
+extern char Const_820B4AA4[]; // retail 820B4AA4
+extern char Const_820B4B04[]; // retail 820B4B04
+extern char Const_820B4EE0[]; // retail 820B4EE0
+extern char Const_820B4FE8[]; // retail 820B4FE8
+extern char Const_820B5000[]; // retail 820B5000
+extern char Const_820B5018[]; // retail 820B5018
+extern char Const_820B5030[]; // retail 820B5030
+extern char Const_820B50BC[]; // retail 820B50BC
+extern char Const_820B5140[]; // retail 820B5140
+extern char Const_820B570C[]; // retail 820B570C
+extern char Const_820B5724[]; // retail 820B5724
+extern char Const_820B573C[]; // retail 820B573C
+extern char Const_820B5744[]; // retail 820B5744
+extern char Const_820B575C[]; // retail 820B575C
+extern char Const_820B5768[]; // retail 820B5768
+extern char Const_820B579C[]; // retail 820B579C
+extern char Const_820B57A8[]; // retail 820B57A8
+extern char Const_820B57BC[]; // retail 820B57BC
+extern char Const_820B5928[]; // retail 820B5928
+extern char Const_820B5A38[]; // retail 820B5A38
+extern char Const_820B5A50[]; // retail 820B5A50
+extern char Const_820B5A68[]; // retail 820B5A68
+extern char Const_820B5A84[]; // retail 820B5A84
+extern char Const_820B5AC0[]; // retail 820B5AC0
+extern char Const_820B60A0[]; // retail 820B60A0
+extern char Const_820B60B8[]; // retail 820B60B8
+extern char Const_820B60D0[]; // retail 820B60D0
+extern char Const_820B60D8[]; // retail 820B60D8
+extern char Const_820B60F0[]; // retail 820B60F0
+extern char Const_820B60FC[]; // retail 820B60FC
+extern char Const_820B6130[]; // retail 820B6130
+extern char Const_820B6298[]; // retail 820B6298
+extern char Const_820B6890[]; // retail 820B6890
+extern char Const_820B68A8[]; // retail 820B68A8
+extern char Const_820B68C0[]; // retail 820B68C0
+extern char Const_820B68C8[]; // retail 820B68C8
+extern char Const_820B68E0[]; // retail 820B68E0
+extern char Const_820B68EC[]; // retail 820B68EC
+extern char Const_820B6920[]; // retail 820B6920
+extern char Const_820B692C[]; // retail 820B692C
+extern char Const_820B7054[]; // retail 820B7054
+extern char Const_820B7108[]; // retail 820B7108
+extern char Const_820B7710[]; // retail 820B7710
+extern char Const_820B7728[]; // retail 820B7728
+extern char Const_820B7740[]; // retail 820B7740
+extern char Const_820B7748[]; // retail 820B7748
+extern char Const_820B7760[]; // retail 820B7760
+extern char Const_820B776C[]; // retail 820B776C
+extern char Const_820B77A0[]; // retail 820B77A0
+extern char Const_820B7EE8[]; // retail 820B7EE8
 extern char Const_820BBE08[]; // retail 820BBE08
 extern char Const_820BBE54[]; // retail 820BBE54
 extern char Const_820BBE70[]; // retail 820BBE70
 extern char Const_820BBED0[]; // retail 820BBED0
 extern char Const_820BBEF8[]; // retail 820BBEF8
 extern char Const_820BBF58[]; // retail 820BBF58
+extern char Const_820BE9DC[]; // retail 820BE9DC
+extern char Const_820BF010[]; // retail 820BF010
+extern char Const_820BF488[]; // retail 820BF488
+extern char Const_820BF4A0[]; // retail 820BF4A0
+extern char Const_820BF4B8[]; // retail 820BF4B8
+extern char Const_820BF4C0[]; // retail 820BF4C0
+extern char Const_820BF4D8[]; // retail 820BF4D8
+extern char Const_820BF4E4[]; // retail 820BF4E4
+extern char Const_820BF518[]; // retail 820BF518
+extern char Const_820BF55C[]; // retail 820BF55C
+extern char Const_820BFA88[]; // retail 820BFA88
+extern char Const_820BFF08[]; // retail 820BFF08
+extern char Const_820BFF20[]; // retail 820BFF20
+extern char Const_820BFF38[]; // retail 820BFF38
+extern char Const_820BFF40[]; // retail 820BFF40
+extern char Const_820BFF58[]; // retail 820BFF58
+extern char Const_820BFF64[]; // retail 820BFF64
+extern char Const_820BFF98[]; // retail 820BFF98
+extern char Const_820BFFB8[]; // retail 820BFFB8
+extern char Const_820C048C[]; // retail 820C048C
+extern char Const_820C04A4[]; // retail 820C04A4
+extern char Const_820C04BC[]; // retail 820C04BC
+extern char Const_820C04C4[]; // retail 820C04C4
+extern char Const_820C04DC[]; // retail 820C04DC
+extern char Const_820C04E8[]; // retail 820C04E8
+extern char Const_820C051C[]; // retail 820C051C
+extern char Const_820C05E0[]; // retail 820C05E0
+extern char Const_820C0A50[]; // retail 820C0A50
+extern char Const_820C0A68[]; // retail 820C0A68
+extern char Const_820C0A80[]; // retail 820C0A80
+extern char Const_820C0A88[]; // retail 820C0A88
+extern char Const_820C0AA0[]; // retail 820C0AA0
+extern char Const_820C0AAC[]; // retail 820C0AAC
+extern char Const_820C0AE0[]; // retail 820C0AE0
+extern char Const_820C0B40[]; // retail 820C0B40
+extern char Const_820C1020[]; // retail 820C1020
+extern char Const_820C1038[]; // retail 820C1038
+extern char Const_820C1050[]; // retail 820C1050
+extern char Const_820C1058[]; // retail 820C1058
+extern char Const_820C1070[]; // retail 820C1070
+extern char Const_820C107C[]; // retail 820C107C
+extern char Const_820C10B0[]; // retail 820C10B0
+extern char Const_820C1128[]; // retail 820C1128
+extern char Const_820C1304[]; // retail 820C1304
+extern char Const_820C131C[]; // retail 820C131C
+extern char Const_820C1334[]; // retail 820C1334
+extern char Const_820C133C[]; // retail 820C133C
+extern char Const_820C1380[]; // retail 820C1380
+extern char Const_820C1844[]; // retail 820C1844
+extern char Const_820C185C[]; // retail 820C185C
+extern char Const_820C1874[]; // retail 820C1874
+extern char Const_820C187C[]; // retail 820C187C
+extern char Const_820C1894[]; // retail 820C1894
+extern char Const_820C18A0[]; // retail 820C18A0
+extern char Const_820C18D4[]; // retail 820C18D4
+extern char Const_820C19D0[]; // retail 820C19D0
+extern char Const_820C1EA4[]; // retail 820C1EA4
+extern char Const_820C1EBC[]; // retail 820C1EBC
+extern char Const_820C1ED4[]; // retail 820C1ED4
+extern char Const_820C1EDC[]; // retail 820C1EDC
+extern char Const_820C1EF4[]; // retail 820C1EF4
+extern char Const_820C1F00[]; // retail 820C1F00
+extern char Const_820C1F34[]; // retail 820C1F34
+extern char Const_820C1F40[]; // retail 820C1F40
+extern char Const_820C1F98[]; // retail 820C1F98
+extern char Const_820C2478[]; // retail 820C2478
+extern char Const_820C2490[]; // retail 820C2490
+extern char Const_820C24A8[]; // retail 820C24A8
+extern char Const_820C24B0[]; // retail 820C24B0
+extern char Const_820C24C8[]; // retail 820C24C8
+extern char Const_820C24D4[]; // retail 820C24D4
+extern char Const_820C2508[]; // retail 820C2508
+extern char Const_820C2514[]; // retail 820C2514
+extern char Const_820C2598[]; // retail 820C2598
+extern char Const_820C2A78[]; // retail 820C2A78
+extern char Const_820C2A90[]; // retail 820C2A90
+extern char Const_820C2AA8[]; // retail 820C2AA8
+extern char Const_820C2AB0[]; // retail 820C2AB0
+extern char Const_820C2AC8[]; // retail 820C2AC8
+extern char Const_820C2AD4[]; // retail 820C2AD4
+extern char Const_820C2B08[]; // retail 820C2B08
+extern char Const_820C2B14[]; // retail 820C2B14
+extern char Const_820C30F0[]; // retail 820C30F0
+extern char Const_820C3560[]; // retail 820C3560
+extern char Const_820C3578[]; // retail 820C3578
+extern char Const_820C3590[]; // retail 820C3590
+extern char Const_820C3598[]; // retail 820C3598
+extern char Const_820C35B0[]; // retail 820C35B0
+extern char Const_820C35BC[]; // retail 820C35BC
+extern char Const_820C35F0[]; // retail 820C35F0
+extern char Const_820C35FC[]; // retail 820C35FC
+extern char Const_820C3D60[]; // retail 820C3D60
+extern char Const_820C4240[]; // retail 820C4240
+extern char Const_820C4258[]; // retail 820C4258
+extern char Const_820C4270[]; // retail 820C4270
+extern char Const_820C4278[]; // retail 820C4278
+extern char Const_820C4290[]; // retail 820C4290
+extern char Const_820C429C[]; // retail 820C429C
+extern char Const_820C42D0[]; // retail 820C42D0
+extern char Const_820C43C8[]; // retail 820C43C8
+extern char Const_820C48A8[]; // retail 820C48A8
+extern char Const_820C48C0[]; // retail 820C48C0
+extern char Const_820C48D8[]; // retail 820C48D8
+extern char Const_820C48E0[]; // retail 820C48E0
+extern char Const_820C48F8[]; // retail 820C48F8
+extern char Const_820C4904[]; // retail 820C4904
+extern char Const_820C4938[]; // retail 820C4938
+extern char Const_820C49A0[]; // retail 820C49A0
+extern char Const_820C5418[]; // retail 820C5418
+extern char Const_820C58F8[]; // retail 820C58F8
+extern char Const_820C5910[]; // retail 820C5910
+extern char Const_820C5928[]; // retail 820C5928
+extern char Const_820C5930[]; // retail 820C5930
+extern char Const_820C5948[]; // retail 820C5948
+extern char Const_820C5954[]; // retail 820C5954
+extern char Const_820C5988[]; // retail 820C5988
+extern char Const_820C5A80[]; // retail 820C5A80
+extern char Const_820C5F60[]; // retail 820C5F60
+extern char Const_820C5F78[]; // retail 820C5F78
+extern char Const_820C5F90[]; // retail 820C5F90
+extern char Const_820C5F98[]; // retail 820C5F98
+extern char Const_820C5FB0[]; // retail 820C5FB0
+extern char Const_820C5FBC[]; // retail 820C5FBC
+extern char Const_820C5FF0[]; // retail 820C5FF0
+extern char Const_820C5FFC[]; // retail 820C5FFC
+extern char Const_820C76F4[]; // retail 820C76F4
 extern char Const_820C7788[]; // retail 820C7788
+extern char Const_820C7CF0[]; // retail 820C7CF0
+extern char Const_820C7D00[]; // retail 820C7D00
+extern char Const_820C7D20[]; // retail 820C7D20
 extern char Const_820C82B4[]; // retail 820C82B4
 extern char Const_820C8560[]; // retail 820C8560
 extern char Const_820C8578[]; // retail 820C8578
+extern char Const_820C90B4[]; // retail 820C90B4
+extern char Const_820CA414[]; // retail 820CA414
+extern char Const_820CA428[]; // retail 820CA428
+extern char Const_820D3270[]; // retail 820D3270
+extern char Const_820D332C[]; // retail 820D332C
+extern char Const_820D3A20[]; // retail 820D3A20
+extern char Const_820D3BA0[]; // retail 820D3BA0
+extern char Const_820D3BB8[]; // retail 820D3BB8
+extern char Const_820D3BD0[]; // retail 820D3BD0
+extern char Const_820D3BD8[]; // retail 820D3BD8
+extern char Const_820D3C10[]; // retail 820D3C10
+extern char Const_820D3D90[]; // retail 820D3D90
+extern char Const_820D3DA8[]; // retail 820D3DA8
+extern char Const_820D3DC0[]; // retail 820D3DC0
+extern char Const_820D3DC8[]; // retail 820D3DC8
+extern char Const_820D81A0[]; // retail 820D81A0
+extern char Const_820D8374[]; // retail 820D8374
+extern char Const_820D838C[]; // retail 820D838C
+extern char Const_820D83A4[]; // retail 820D83A4
+extern char Const_820D83AC[]; // retail 820D83AC
+extern char Const_820D83C4[]; // retail 820D83C4
+extern char Const_820D8418[]; // retail 820D8418
+extern char Const_820D8A50[]; // retail 820D8A50
+extern char Const_820D8A84[]; // retail 820D8A84
+extern char Const_820D9DA0[]; // retail 820D9DA0
 extern char Const_820E3F74[]; // retail 820E3F74
 extern char Const_820E3F7C[]; // retail 820E3F7C
 extern char Const_820E3F84[]; // retail 820E3F84
 extern char Const_820E4380[]; // retail 820E4380
+extern char Const_820E587C[]; // retail 820E587C
+extern char Const_820E5880[]; // retail 820E5880
+extern char Const_820E5898[]; // retail 820E5898
+extern char Const_820E58A8[]; // retail 820E58A8
+extern char Const_820E58FC[]; // retail 820E58FC
+extern char Const_820E5948[]; // retail 820E5948
+extern char Const_820E5958[]; // retail 820E5958
+extern char Const_820E5DC0[]; // retail 820E5DC0
+extern char Const_820E5EC4[]; // retail 820E5EC4
+extern char Const_820E5EDC[]; // retail 820E5EDC
+extern char Const_820E5EF4[]; // retail 820E5EF4
+extern char Const_820E5EFC[]; // retail 820E5EFC
+extern char Const_820E5F28[]; // retail 820E5F28
+extern char Const_820E5F38[]; // retail 820E5F38
+extern char Const_820E5F68[]; // retail 820E5F68
+extern char Const_820E5F74[]; // retail 820E5F74
+extern char Const_820E5FFC[]; // retail 820E5FFC
+extern char Const_820E6000[]; // retail 820E6000
+extern char Const_820E6004[]; // retail 820E6004
+extern char Const_820E6040[]; // retail 820E6040
+extern char Const_820E605C[]; // retail 820E605C
+extern char Const_820E6060[]; // retail 820E6060
+extern char Const_820E6068[]; // retail 820E6068
+extern char Const_820E60E4[]; // retail 820E60E4
+extern char Const_820E61C0[]; // retail 820E61C0
+extern char Const_820E6258[]; // retail 820E6258
+extern char Const_820E62D4[]; // retail 820E62D4
+extern char Const_820E6530[]; // retail 820E6530
+extern char Const_820E6558[]; // retail 820E6558
+extern char Const_820E6744[]; // retail 820E6744
+extern char Const_820E67F0[]; // retail 820E67F0
+extern char Const_820E67F4[]; // retail 820E67F4
+extern char Const_820E681C[]; // retail 820E681C
+extern char Const_820E6824[]; // retail 820E6824
+extern char Const_820E68C0[]; // retail 820E68C0
+extern char Const_820E68D8[]; // retail 820E68D8
+extern char Const_820E68DC[]; // retail 820E68DC
+extern char Const_820E68EC[]; // retail 820E68EC
+extern char Const_820E691C[]; // retail 820E691C
+extern char Const_820E6920[]; // retail 820E6920
+extern char Const_820E69FC[]; // retail 820E69FC
+extern char Const_820E6A1C[]; // retail 820E6A1C
+extern char Const_820E6A24[]; // retail 820E6A24
+extern char Const_820E6A3C[]; // retail 820E6A3C
+extern char Const_820E6A5C[]; // retail 820E6A5C
+extern char Const_820E6A80[]; // retail 820E6A80
+extern char Const_820E6A84[]; // retail 820E6A84
+extern char Const_820E6A88[]; // retail 820E6A88
+extern char Const_820E6AFC[]; // retail 820E6AFC
+extern char Const_820E6B1C[]; // retail 820E6B1C
+extern char Const_820E6B24[]; // retail 820E6B24
+extern char Const_820E6B34[]; // retail 820E6B34
+extern char Const_820E6C30[]; // retail 820E6C30
+extern char Const_820E6D58[]; // retail 820E6D58
+extern char Const_820E6D5C[]; // retail 820E6D5C
+extern char Const_820E6D60[]; // retail 820E6D60
+extern char Const_820E72A4[]; // retail 820E72A4
+extern char Const_820E72B0[]; // retail 820E72B0
+extern char Const_820E74A4[]; // retail 820E74A4
+extern char Const_820E74AC[]; // retail 820E74AC
+extern char Const_820E74D8[]; // retail 820E74D8
+extern char Const_820E74E0[]; // retail 820E74E0
+extern char Const_820E7590[]; // retail 820E7590
+extern char Const_820E7DE8[]; // retail 820E7DE8
+extern char Const_820E7E10[]; // retail 820E7E10
+extern char Const_820E7EC8[]; // retail 820E7EC8
+extern char Const_820E7F10[]; // retail 820E7F10
+extern char Const_820E7F18[]; // retail 820E7F18
 extern char Const_820E9224[]; // retail 820E9224
+extern char Const_820EC2E8[]; // retail 820EC2E8
 extern char Const_820ECD98[]; // retail 820ECD98
 extern char Const_820ECE64[]; // retail 820ECE64
 extern char Const_820ECF0C[]; // retail 820ECF0C
@@ -321,6 +968,7 @@ extern char Const_8215B5B0[]; // retail 8215B5B0
 extern char Const_8215B608[]; // retail 8215B608
 extern char Const_821E6A80[]; // retail 821E6A80
 extern char Const_821E6A90[]; // retail 821E6A90
+extern char Const_8224D7E8[]; // retail 8224D7E8
 extern char Const_82348898[]; // retail 82348898
 extern char Const_82348950[]; // retail 82348950
 extern char Const_82348998[]; // retail 82348998
@@ -344,10 +992,43 @@ extern char Const_827A3820[]; // retail 827A3820
 extern char Const_827A3830[]; // retail 827A3830
 extern char Const_827A3840[]; // retail 827A3840
 extern char Const_827A3850[]; // retail 827A3850
+extern char Const_8292D980[]; // retail 8292D980
+extern char Const_8292DA00[]; // retail 8292DA00
+extern char Const_8292DA20[]; // retail 8292DA20
+extern char Const_8292DA40[]; // retail 8292DA40
+extern char Const_8292E708[]; // retail 8292E708
+extern char Const_8292E820[]; // retail 8292E820
+extern char Const_8292E8B0[]; // retail 8292E8B0
+extern char Const_8292E990[]; // retail 8292E990
+extern char Const_8292E9F8[]; // retail 8292E9F8
+extern char Const_8292EAF8[]; // retail 8292EAF8
+extern char Const_8292EBD0[]; // retail 8292EBD0
+extern char Const_8292ED10[]; // retail 8292ED10
+extern char Const_82930B40[]; // retail 82930B40
+extern char Const_82931698[]; // retail 82931698
+extern char Const_829319C8[]; // retail 829319C8
+extern char Const_8293A548[]; // retail 8293A548
+extern char Const_8293A838[]; // retail 8293A838
+extern char Const_8293BF28[]; // retail 8293BF28
+extern char Const_8293BF30[]; // retail 8293BF30
+extern char Const_8293FBB0[]; // retail 8293FBB0
+extern char Const_82A017E0[]; // retail 82A017E0
+extern char Const_82A025F8[]; // retail 82A025F8
+extern char Const_82A026D8[]; // retail 82A026D8
+extern char Const_82A027A8[]; // retail 82A027A8
+extern char Const_82A027D0[]; // retail 82A027D0
+extern char Const_82A02840[]; // retail 82A02840
+extern char Const_82A02898[]; // retail 82A02898
+extern char Const_82A04C18[]; // retail 82A04C18
+extern char Const_82A04D38[]; // retail 82A04D38
 extern char Const_82A8AE60[]; // retail 82A8AE60
 extern char Const_82A8AE78[]; // retail 82A8AE78
 extern char Const_82A8AEA8[]; // retail 82A8AEA8
 extern char Const_82A8AF28[]; // retail 82A8AF28
+extern char Const_82AA9910[]; // retail 82AA9910
+extern char Const_82AA9918[]; // retail 82AA9918
+extern char Const_82AA9A58[]; // retail 82AA9A58
+extern char Const_82AA9AE8[]; // retail 82AA9AE8
 extern char Const_82AB6010[]; // retail 82AB6010
 extern char Const_82AB60E0[]; // retail 82AB60E0
 extern char Const_82AB81A0[]; // retail 82AB81A0
@@ -366,9 +1047,20 @@ extern char Const_82B58130[]; // retail 82B58130
 extern char Const_82B58140[]; // retail 82B58140
 extern char Const_82B5C000[]; // retail 82B5C000
 extern char Const_82B66FF8[]; // retail 82B66FF8
+extern char Const_82B868D8[]; // retail 82B868D8
+extern char Const_82B86B18[]; // retail 82B86B18
+extern char Const_82B86DC8[]; // retail 82B86DC8
+extern char Const_82B86E38[]; // retail 82B86E38
+extern char Const_82B86F58[]; // retail 82B86F58
+extern char Const_82B87148[]; // retail 82B87148
+extern char Const_82B87388[]; // retail 82B87388
+extern char Const_82BA2FCC[]; // retail 82BA2FCC
 extern char Const_82BA2FD0[]; // retail 82BA2FD0
+extern char Const_82BA4500[]; // retail 82BA4500
+extern char Const_82C3E470[]; // retail 82C3E470
 extern char Const_82C3E47C[]; // retail 82C3E47C
 extern char Const_82C3E48C[]; // retail 82C3E48C
+extern char Const_82C632DC[]; // retail 82C632DC
 extern char Const_82C63338[]; // retail 82C63338
 extern char Const_82C70C40[]; // retail 82C70C40
 extern char Const_82D2AF50[]; // retail 82D2AF50
@@ -401,6 +1093,18 @@ extern char Const_82E5EAE0[]; // retail 82E5EAE0
 extern char Const_82E5EB24[]; // retail 82E5EB24
 extern char Const_82E5EB68[]; // retail 82E5EB68
 extern char Const_82E5EBAC[]; // retail 82E5EBAC
+extern char Const_83066700[]; // retail 83066700
+extern char Const_83066720[]; // retail 83066720
+extern char Const_83066740[]; // retail 83066740
+extern char Const_83078074[]; // retail 83078074
+extern char Const_830A3E7C[]; // retail 830A3E7C
+extern char Const_830A3E9C[]; // retail 830A3E9C
+extern char Const_830A3EBC[]; // retail 830A3EBC
+extern char Const_830BE956[]; // retail 830BE956
+extern char Const_830BE971[]; // retail 830BE971
+extern char Const_830C0590[]; // retail 830C0590
+extern char Const_830C0598[]; // retail 830C0598
+extern char Const_835D9460[]; // retail 835D9460
 extern int LinearHelper_82137F58(); // retail 82137F58
 extern int LinearHelper_821380C0(int); // retail 821380C0
 extern int LinearHelper_821398F8(int); // retail 821398F8
@@ -1266,12 +1970,12 @@ extern int LinearHelper_82B6C228(); // retail 82B6C228
 
 int Linear_82137EF8(int p0) // retail 82137EF8
 {
-    *(int*)(p0 + 0) = 0x82074DB4;
+    *(int*)(p0 + 0) = (int)Const_82074DB4;
     LinearHelper_82137F58();
     LinearHelper_821380C0((p0 + 100));
     LinearHelper_821380C0((p0 + 52));
     int v4 = LinearHelper_821380C0((p0 + 4));
-    *(int*)(p0 + 0) = 0x820A1B44;
+    *(int*)(p0 + 0) = (int)Const_820A1B44;
     return v4;
 }
 
@@ -1308,21 +2012,21 @@ int Linear_82141488(int p0) // retail 82141488
 
 int Linear_82142608(int p0) // retail 82142608
 {
-    *(int*)(p0 + 0) = 0x8207C6A0;
-    *(int*)(p0 + 16) = 0x8207C6B0;
+    *(int*)(p0 + 0) = (int)Const_8207C6A0;
+    *(int*)(p0 + 16) = (int)Const_8207C6B0;
     LinearHelper_8213EC88((p0 + 112));
-    *(int*)(p0 + 16) = 0x8208E040;
+    *(int*)(p0 + 16) = (int)Const_8208E040;
     int v2 = LinearHelper_82A119C8(p0);
     return v2;
 }
 
 int Linear_82142728(int p0) // retail 82142728
 {
-    *(int*)(p0 + 0) = 0x8207C7AC;
-    *(int*)(p0 + 192) = 0x8207CAEC;
-    *(int*)(p0 + 172) = 0x8207CAEC;
-    *(int*)(p0 + 152) = 0x8207CAEC;
-    *(int*)(p0 + 132) = 0x8207CAEC;
+    *(int*)(p0 + 0) = (int)Const_8207C7AC;
+    *(int*)(p0 + 192) = (int)Const_8207CAEC;
+    *(int*)(p0 + 172) = (int)Const_8207CAEC;
+    *(int*)(p0 + 152) = (int)Const_8207CAEC;
+    *(int*)(p0 + 132) = (int)Const_8207CAEC;
     LinearHelper_82185860((p0 + 116));
     int v2 = LinearHelper_82185790(p0);
     return v2;
@@ -1337,11 +2041,11 @@ int Linear_82150480(int p0, int p1) // retail 82150480
 
 int Linear_82150FC8(int p0) // retail 82150FC8
 {
-    *(int*)(p0 + 0) = 0x8207B3EC;
-    *(int*)(p0 + 192) = 0x8207CAEC;
-    *(int*)(p0 + 172) = 0x8207CAEC;
-    *(int*)(p0 + 152) = 0x8207CAEC;
-    *(int*)(p0 + 132) = 0x8207CAEC;
+    *(int*)(p0 + 0) = (int)Const_8207B3EC;
+    *(int*)(p0 + 192) = (int)Const_8207CAEC;
+    *(int*)(p0 + 172) = (int)Const_8207CAEC;
+    *(int*)(p0 + 152) = (int)Const_8207CAEC;
+    *(int*)(p0 + 132) = (int)Const_8207CAEC;
     LinearHelper_82185860((p0 + 116));
     int v2 = LinearHelper_82185790(p0);
     return v2;
@@ -1351,8 +2055,8 @@ int Linear_8215FF50(int p0, int p1) // retail 8215FF50
 {
     LinearHelper_8231BB08();
     *(int*)(p0 + 88) = p1;
-    *(int*)(p0 + 0) = 0x8207C018;
-    *(int*)(p0 + 92) = 0x8207CB08;
+    *(int*)(p0 + 0) = (int)Const_8207C018;
+    *(int*)(p0 + 92) = (int)Const_8207CB08;
     *(int*)(p0 + 96) = 0;
     return p0;
 }
@@ -1392,10 +2096,10 @@ int Linear_8216F520(int p0) // retail 8216F520
 
 int Linear_82185A80(int p0) // retail 82185A80
 {
-    *(int*)(p0 + 192) = 0x8207CAEC;
-    *(int*)(p0 + 172) = 0x8207CAEC;
-    *(int*)(p0 + 152) = 0x8207CAEC;
-    *(int*)(p0 + 132) = 0x8207CAEC;
+    *(int*)(p0 + 192) = (int)Const_8207CAEC;
+    *(int*)(p0 + 172) = (int)Const_8207CAEC;
+    *(int*)(p0 + 152) = (int)Const_8207CAEC;
+    *(int*)(p0 + 132) = (int)Const_8207CAEC;
     LinearHelper_82185860((p0 + 116));
     int v2 = LinearHelper_82185790(p0);
     return v2;
@@ -1404,28 +2108,28 @@ int Linear_82185A80(int p0) // retail 82185A80
 int Linear_82185AD0(int p0) // retail 82185AD0
 {
     LinearHelper_82179B20();
-    *(int*)(p0 + 0) = 0x8207CB88;
+    *(int*)(p0 + 0) = (int)Const_8207CB88;
     *(int*)(p0 + 112) = 0;
-    *(int*)(p0 + 116) = 0x8207CAF0;
+    *(int*)(p0 + 116) = (int)Const_8207CAF0;
     *(int*)(p0 + 120) = 0;
     *(int*)(p0 + 124) = 0;
     *(int*)(p0 + 128) = 0;
-    *(int*)((p0 + 132) + 0) = 0x8207CAEC;
+    *(int*)((p0 + 132) + 0) = (int)Const_8207CAEC;
     *(int*)((p0 + 132) + 4) = 0;
     *(int*)((p0 + 132) + 8) = 0;
     *(int*)((p0 + 132) + 12) = 0;
     *(int*)((p0 + 132) + 16) = 0;
-    *(int*)((p0 + 132) + 20) = 0x8207CAEC;
+    *(int*)((p0 + 132) + 20) = (int)Const_8207CAEC;
     *(int*)((p0 + 132) + 24) = 0;
     *(char*)((p0 + 132) + 28) = 1;
     *(int*)((p0 + 132) + 32) = -1;
     *(int*)((p0 + 132) + 36) = 0;
-    *(int*)((p0 + 172) + 0) = 0x8207CAEC;
+    *(int*)((p0 + 172) + 0) = (int)Const_8207CAEC;
     *(int*)((p0 + 172) + 4) = 0;
     *(int*)((p0 + 172) + 8) = 0;
     *(int*)((p0 + 172) + 12) = 0;
     *(int*)((p0 + 172) + 16) = 0;
-    *(int*)((p0 + 172) + 20) = 0x8207CAEC;
+    *(int*)((p0 + 172) + 20) = (int)Const_8207CAEC;
     *(int*)((p0 + 172) + 24) = 0;
     *(char*)((p0 + 172) + 28) = 1;
     *(int*)((p0 + 172) + 32) = -1;
@@ -1444,7 +2148,7 @@ int Linear_82186828(int p0, int p1) // retail 82186828
 
 int Linear_82186F88(int p0) // retail 82186F88
 {
-    *(int*)(p0 + 0) = 0x8207CC3C;
+    *(int*)(p0 + 0) = (int)Const_8207CC3C;
     *(int*)(p0 + 4) = -1;
     LinearHelper_821873F8((p0 + 16), 3, 1);
     *(int*)(p0 + 152) = 0;
@@ -1458,19 +2162,19 @@ int Linear_82187058(int p0) // retail 82187058
 {
     int t1 = *(int*)((p0 + 84) - 84);
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + (p0 + 84)) - 84) = 0x8207CC30;
+    *(int*)((t2 + (p0 + 84)) - 84) = (int)Const_8207CC30;
     LinearHelper_82187528(((p0 + 84) - 72));
     LinearHelper_821874C0(((p0 + 84) - 72));
-    *(int*)((p0 + 84) + 0) = 0x8207CC9C;
+    *(int*)((p0 + 84) + 0) = (int)Const_8207CC9C;
     int v3 = LinearHelper_82AB4678((p0 + 84));
     return v3;
 }
 
 int Linear_821890F0(int p0) // retail 821890F0
 {
-    *(int*)(p0 + 0) = 0x8207CCE4;
+    *(int*)(p0 + 0) = (int)Const_8207CCE4;
     int v1 = LinearHelper_8213AF50((p0 + 8), 1, 0);
-    *(int*)(p0 + 0) = 0x8207512C;
+    *(int*)(p0 + 0) = (int)Const_8207512C;
     return v1;
 }
 
@@ -1612,13 +2316,13 @@ int Linear_821BED38(int p0, int p1) // retail 821BED38
 {
     char s[52];
     *(int*)((p0 + 4) + 12) = 0;
-    *(int*)((p0 + 4) + 0) = 0x820E62D4;
+    *(int*)((p0 + 4) + 0) = (int)Const_820E62D4;
     *(int*)((p0 + 4) + 4) = (p0 + 4);
     *(int*)((p0 + 4) + 8) = (p0 + 4);
-    *(int*)(p0 + 20) = 0x82083EB0;
+    *(int*)(p0 + 20) = (int)Const_82083EB0;
     *(char*)(p0 + 24) = 0;
-    *(int*)(p0 + 0) = 0x8207F720;
-    *(int*)(p0 + 20) = 0x8207F770;
+    *(int*)(p0 + 0) = (int)Const_8207F720;
+    *(int*)(p0 + 20) = (int)Const_8207F770;
     *(int*)(p0 + 28) = p1;
     *(char*)(p0 + 32) = 0;
     *(char*)(p0 + 33) = 1;
@@ -1633,8 +2337,8 @@ int Linear_821BED38(int p0, int p1) // retail 821BED38
 
 int Linear_821BEDE8(int p0) // retail 821BEDE8
 {
-    *(int*)(p0 + 0) = 0x8207F720;
-    *(int*)(p0 + 20) = 0x8207F770;
+    *(int*)(p0 + 0) = (int)Const_8207F720;
+    *(int*)(p0 + 20) = (int)Const_8207F770;
     LinearHelper_821CF7E0((p0 + 64));
     LinearHelper_8213B6D8((p0 + 36), 1, 0);
     int v3 = LinearHelper_8255CF80(p0);
@@ -1644,8 +2348,8 @@ int Linear_821BEDE8(int p0) // retail 821BEDE8
 int Linear_821BEF90(int p0) // retail 821BEF90
 {
     LinearHelper_821BED38(p0, 0);
-    *(int*)(p0 + 0) = 0x8207F6C8;
-    *(int*)(p0 + 20) = 0x8207F718;
+    *(int*)(p0 + 0) = (int)Const_8207F6C8;
+    *(int*)(p0 + 20) = (int)Const_8207F718;
     *(int*)(p0 + 84) = 0;
     *(int*)(p0 + 88) = 0;
     *(int*)(p0 + 92) = 0;
@@ -1654,45 +2358,45 @@ int Linear_821BEF90(int p0) // retail 821BEF90
 
 int Linear_821BF338(int p0) // retail 821BF338
 {
-    *(int*)(p0 + 0) = 0x8207F850;
+    *(int*)(p0 + 0) = (int)Const_8207F850;
     *(int*)(p0 + 4) = 20;
     *(char*)(p0 + 8) = 0;
     *(short*)((p0 + 12) + 4) = 0;
     *(int*)((p0 + 12) + 8) = 0;
-    *(int*)((p0 + 12) + 0) = 0x8207F808;
+    *(int*)((p0 + 12) + 0) = (int)Const_8207F808;
     LinearHelper_821D40C8(((p0 + 12) + 12));
-    *(int*)((p0 + 12) + 0) = 0x8207F840;
+    *(int*)((p0 + 12) + 0) = (int)Const_8207F840;
     return p0;
 }
 
 int Linear_821BF4C0(int p0) // retail 821BF4C0
 {
-    *(int*)(p0 + 0) = 0x8207F8D0;
+    *(int*)(p0 + 0) = (int)Const_8207F8D0;
     *(int*)(p0 + 4) = 24;
-    *(int*)((p0 + 8) + 0) = 0x8207F808;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F808;
     *(short*)((p0 + 8) + 4) = 0;
     *(int*)((p0 + 8) + 8) = 0;
     LinearHelper_821D40C8(((p0 + 8) + 12));
     *(int*)((p0 + 8) + 24) = 0;
     *(int*)((p0 + 8) + 28) = 0;
     *(int*)((p0 + 8) + 32) = 0;
-    *(int*)((p0 + 8) + 0) = 0x8207F8B0;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F8B0;
     LinearHelper_821D40C8(((p0 + 8) + 36));
     return p0;
 }
 
 int Linear_821BF538(int p0) // retail 821BF538
 {
-    *(int*)(p0 + 0) = 0x8207F8D0;
+    *(int*)(p0 + 0) = (int)Const_8207F8D0;
     *(int*)(p0 + 4) = 23;
-    *(int*)((p0 + 8) + 0) = 0x8207F808;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F808;
     *(short*)((p0 + 8) + 4) = 0;
     *(int*)((p0 + 8) + 8) = 0;
     LinearHelper_821D40C8(((p0 + 8) + 12));
     *(int*)((p0 + 8) + 24) = 0;
     *(int*)((p0 + 8) + 28) = 0;
     *(int*)((p0 + 8) + 32) = 0;
-    *(int*)((p0 + 8) + 0) = 0x8207F8C0;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F8C0;
     LinearHelper_821D40C8(((p0 + 8) + 36));
     return p0;
 }
@@ -1719,8 +2423,8 @@ int Linear_821C0448(int p0, int p1, int p2) // retail 821C0448
 int Linear_821C2090(int p0) // retail 821C2090
 {
     LinearHelper_821BED38(p0, 1);
-    *(int*)(p0 + 0) = 0x8207F670;
-    *(int*)(p0 + 20) = 0x8207F6C0;
+    *(int*)(p0 + 0) = (int)Const_8207F670;
+    *(int*)(p0 + 20) = (int)Const_8207F6C0;
     *(int*)(p0 + 84) = 0;
     *(int*)(p0 + 88) = 0;
     *(int*)(p0 + 92) = 0;
@@ -1763,14 +2467,14 @@ int Linear_821C6DB8(int p0, int p1) // retail 821C6DB8
 int Linear_821C74C0(int p0) // retail 821C74C0
 {
     *(char*)(p0 + 14) = 0;
-    *(int*)(p0 + 0) = 0x8207F7D0;
+    *(int*)(p0 + 0) = (int)Const_8207F7D0;
     *(int*)(p0 + 4) = 3;
     *(char*)(p0 + 22) = 0;
     *(char*)(p0 + 32) = 0;
     *(short*)(p0 + 34) = 0;
     *(int*)((p0 + 36) + 4) = 0;
     *(int*)((p0 + 36) + 8) = 0;
-    *(int*)((p0 + 36) + 0) = 0x8207F7C8;
+    *(int*)((p0 + 36) + 0) = (int)Const_8207F7C8;
     LinearHelper_821D8610(((p0 + 36) + 12));
     *(int*)((p0 + 36) + 24) = 0;
     *(short*)(p0 + 8) = 0;
@@ -1788,9 +2492,9 @@ int Linear_821C74C0(int p0) // retail 821C74C0
 
 int Linear_821C8B58(int p0) // retail 821C8B58
 {
-    *(int*)(p0 + 0) = 0x8207F888;
+    *(int*)(p0 + 0) = (int)Const_8207F888;
     *(int*)(p0 + 4) = 18;
-    *(int*)((p0 + 32) + 0) = 0x8207F864;
+    *(int*)((p0 + 32) + 0) = (int)Const_8207F864;
     *(short*)((p0 + 32) + 4) = 0;
     *(int*)((p0 + 32) + 8) = 0;
     LinearHelper_821BDE20(((p0 + 32) + 12));
@@ -1865,11 +2569,11 @@ int Linear_821D20C0(int p0) // retail 821D20C0
 {
     int t1 = *(int*)(p0 - 88);
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 88) = 0x8207F658;
+    *(int*)((t2 + p0) - 88) = (int)Const_8207F658;
     int v1 = LinearHelper_821D2120((p0 - 80));
     int t3 = *(int*)((p0 - 80) - 8);
     int t4 = *(int*)(t3 + 4);
-    *(int*)((t4 + (p0 - 80)) - 8) = 0x8207CCD8;
+    *(int*)((t4 + (p0 - 80)) - 8) = (int)Const_8207CCD8;
     return v1;
 }
 
@@ -1884,11 +2588,11 @@ int Linear_821D2DC8(int p0) // retail 821D2DC8
 {
     int t1 = *(int*)(p0 - 84);
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 84) = 0x8207F664;
+    *(int*)((t2 + p0) - 84) = (int)Const_8207F664;
     int v1 = LinearHelper_821D2120((p0 - 80));
     int t3 = *(int*)((p0 - 80) - 4);
     int t4 = *(int*)(t3 + 4);
-    *(int*)((t4 + (p0 - 80)) - 4) = 0x8208E090;
+    *(int*)((t4 + (p0 - 80)) - 4) = (int)Const_8208E090;
     return v1;
 }
 
@@ -1904,7 +2608,7 @@ int Linear_821D2E28(int p0, int p1, int p2) // retail 821D2E28
 int Linear_821D6058(int p0, int p1) // retail 821D6058
 {
     LinearHelper_82188210();
-    *(int*)(p0 + 0) = 0x8207F620;
+    *(int*)(p0 + 0) = (int)Const_8207F620;
     LinearHelper_821D6230(p0, p1, 0);
     return p0;
 }
@@ -1939,9 +2643,9 @@ int Linear_821D6B48(int p0) // retail 821D6B48
 
 int Linear_821DC508(int p0, int p1) // retail 821DC508
 {
-    *(int*)(p0 + 0) = 0x8207F7A8;
+    *(int*)(p0 + 0) = (int)Const_8207F7A8;
     int t1 = *(int*)(p1 + 4);
-    *(int*)(p0 + 0) = 0x8207F7D0;
+    *(int*)(p0 + 0) = (int)Const_8207F7D0;
     *(int*)(p0 + 4) = t1;
     int t2 = *(int*)((p1 + 8) + 0);
     *(int*)(p0 + 8) = t2;
@@ -1963,11 +2667,11 @@ int Linear_821DC508(int p0, int p1) // retail 821DC508
     *(char*)(p0 + 32) = t10;
     int t11 = *(unsigned short*)(p1 + 34);
     *(short*)(p0 + 34) = t11;
-    *(int*)((p0 + 36) + 0) = 0x8207F7A0;
+    *(int*)((p0 + 36) + 0) = (int)Const_8207F7A0;
     int t12 = *(int*)((p1 + 36) + 4);
     *(int*)((p0 + 36) + 4) = t12;
     int t13 = *(int*)((p1 + 36) + 8);
-    *(int*)((p0 + 36) + 0) = 0x8207F7C8;
+    *(int*)((p0 + 36) + 0) = (int)Const_8207F7C8;
     *(int*)((p0 + 36) + 8) = t13;
     LinearHelper_821D8610(((p0 + 36) + 12));
     LinearHelper_821DCF48(((p0 + 36) + 12), ((p1 + 36) + 12));
@@ -1978,9 +2682,9 @@ int Linear_821DC508(int p0, int p1) // retail 821DC508
 
 int Linear_821DC708(int p0, int p1) // retail 821DC708
 {
-    *(int*)(p0 + 0) = 0x8207F7A8;
+    *(int*)(p0 + 0) = (int)Const_8207F7A8;
     int t1 = *(int*)(p1 + 4);
-    *(int*)(p0 + 0) = 0x8207F830;
+    *(int*)(p0 + 0) = (int)Const_8207F830;
     *(int*)(p0 + 4) = t1;
     LinearHelper_821DCD60((p0 + 8), (p1 + 8));
     LinearHelper_821DCD60((p0 + 24), (p1 + 24));
@@ -1989,28 +2693,28 @@ int Linear_821DC708(int p0, int p1) // retail 821DC708
 
 int Linear_821DC778(int p0, int p1) // retail 821DC778
 {
-    *(int*)(p0 + 0) = 0x8207F7E4;
+    *(int*)(p0 + 0) = (int)Const_8207F7E4;
     int t1 = *(int*)(p1 + 4);
-    *(int*)(p0 + 0) = 0x8207F850;
+    *(int*)(p0 + 0) = (int)Const_8207F850;
     *(int*)(p0 + 4) = t1;
     int t2 = *(unsigned char*)(p1 + 8);
     *(char*)(p0 + 8) = t2;
     LinearHelper_821DCB88((p0 + 12), (p1 + 12));
-    *(int*)((p0 + 12) + 0) = 0x8207F840;
+    *(int*)((p0 + 12) + 0) = (int)Const_8207F840;
     return p0;
 }
 
 int Linear_821DC7F8(int p0, int p1) // retail 821DC7F8
 {
-    *(int*)(p0 + 0) = 0x8207F7E4;
+    *(int*)(p0 + 0) = (int)Const_8207F7E4;
     int t1 = *(int*)(p1 + 4);
-    *(int*)(p0 + 0) = 0x8207F8D0;
+    *(int*)(p0 + 0) = (int)Const_8207F8D0;
     *(int*)(p0 + 4) = t1;
-    *(int*)((p0 + 8) + 0) = 0x8207F7F8;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F7F8;
     int t2 = *(unsigned short*)((p1 + 8) + 4);
     *(short*)((p0 + 8) + 4) = t2;
     int t3 = *(int*)((p1 + 8) + 8);
-    *(int*)((p0 + 8) + 0) = 0x8207F864;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F864;
     *(int*)((p0 + 8) + 8) = t3;
     LinearHelper_821DCBF0(((p0 + 8) + 12), ((p1 + 8) + 12));
     return p0;
@@ -2018,12 +2722,12 @@ int Linear_821DC7F8(int p0, int p1) // retail 821DC7F8
 
 int Linear_821DC9D0(int p0, int p1) // retail 821DC9D0
 {
-    *(int*)(p0 + 0) = 0x8207F7E4;
+    *(int*)(p0 + 0) = (int)Const_8207F7E4;
     int t1 = *(int*)(p1 + 4);
-    *(int*)(p0 + 0) = 0x8207F8D0;
+    *(int*)(p0 + 0) = (int)Const_8207F8D0;
     *(int*)(p0 + 4) = t1;
     LinearHelper_821DCB88((p0 + 8), (p1 + 8));
-    *(int*)((p0 + 8) + 0) = 0x8207F8C0;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F8C0;
     int t2 = *(int*)((p1 + 8) + 24);
     *(int*)((p0 + 8) + 24) = t2;
     int t3 = *(int*)((p1 + 8) + 28);
@@ -2036,12 +2740,12 @@ int Linear_821DC9D0(int p0, int p1) // retail 821DC9D0
 
 int Linear_821DCA50(int p0, int p1) // retail 821DCA50
 {
-    *(int*)(p0 + 0) = 0x8207F7E4;
+    *(int*)(p0 + 0) = (int)Const_8207F7E4;
     int t1 = *(int*)(p1 + 4);
-    *(int*)(p0 + 0) = 0x8207F8D0;
+    *(int*)(p0 + 0) = (int)Const_8207F8D0;
     *(int*)(p0 + 4) = t1;
     LinearHelper_821DCB88((p0 + 8), (p1 + 8));
-    *(int*)((p0 + 8) + 0) = 0x8207F8B0;
+    *(int*)((p0 + 8) + 0) = (int)Const_8207F8B0;
     int t2 = *(int*)((p1 + 8) + 24);
     *(int*)((p0 + 8) + 24) = t2;
     int t3 = *(int*)((p1 + 8) + 28);
@@ -2054,11 +2758,11 @@ int Linear_821DCA50(int p0, int p1) // retail 821DCA50
 
 int Linear_821DCB88(int p0, int p1) // retail 821DCB88
 {
-    *(int*)(p0 + 0) = 0x8207F7F8;
+    *(int*)(p0 + 0) = (int)Const_8207F7F8;
     int t1 = *(unsigned short*)(p1 + 4);
     *(short*)(p0 + 4) = t1;
     int t2 = *(int*)(p1 + 8);
-    *(int*)(p0 + 0) = 0x8207F808;
+    *(int*)(p0 + 0) = (int)Const_8207F808;
     *(int*)(p0 + 8) = t2;
     LinearHelper_821DCC70((p0 + 12), (p1 + 12));
     return p0;
@@ -2068,7 +2772,7 @@ int Linear_821DF630(int p0, int p1) // retail 821DF630
 {
     char s[132];
     *(int*)(p0 + 4) = p1;
-    *(int*)(p0 + 0) = 0x8207F8E4;
+    *(int*)(p0 + 0) = (int)Const_8207F8E4;
     LinearHelper_82189330((int)s, (int)Const_8207CC50);
     LinearHelper_821892B8((int)s);
     return p0;
@@ -2120,7 +2824,7 @@ int Linear_821EA5C0(int p0, int p1) // retail 821EA5C0
 {
     *(int*)(p0 + 12) = p1;
     *(int*)(p0 + 4) = 0;
-    *(int*)(p0 + 0) = 0x82080FD4;
+    *(int*)(p0 + 0) = (int)Const_82080FD4;
     *(int*)(p0 + 8) = 0;
     *(char*)(p0 + 16) = 0;
     *(int*)(p0 + 20) = 1;
@@ -2142,9 +2846,9 @@ int Linear_821EBE60(int p0, int p1, int p2) // retail 821EBE60
 {
     LinearHelper_8213FE38(p0, 61, p1);
     *(int*)(p0 + 64) = p2;
-    *(int*)(p0 + 0) = 0x82081E28;
-    *(int*)(p0 + 20) = 0x8207C2F0;
-    *(int*)(p0 + 28) = 0x820C49A0;
+    *(int*)(p0 + 0) = (int)Const_82081E28;
+    *(int*)(p0 + 20) = (int)Const_8207C2F0;
+    *(int*)(p0 + 28) = (int)Const_820C49A0;
     return p0;
 }
 
@@ -2152,9 +2856,9 @@ int Linear_821EBEE0(int p0, int p1, int p2) // retail 821EBEE0
 {
     LinearHelper_8213FE38(p0, 62, p1);
     *(int*)(p0 + 64) = p2;
-    *(int*)(p0 + 0) = 0x82081E4C;
-    *(int*)(p0 + 20) = 0x8207C2F0;
-    *(int*)(p0 + 28) = 0x820C49A0;
+    *(int*)(p0 + 0) = (int)Const_82081E4C;
+    *(int*)(p0 + 20) = (int)Const_8207C2F0;
+    *(int*)(p0 + 28) = (int)Const_820C49A0;
     return p0;
 }
 
@@ -2162,9 +2866,9 @@ int Linear_821EBF60(int p0, int p1, int p2) // retail 821EBF60
 {
     LinearHelper_8213FE38(p0, 63, p1);
     *(int*)(p0 + 64) = p2;
-    *(int*)(p0 + 0) = 0x82081E70;
-    *(int*)(p0 + 20) = 0x8207C2F0;
-    *(int*)(p0 + 28) = 0x820C49A0;
+    *(int*)(p0 + 0) = (int)Const_82081E70;
+    *(int*)(p0 + 20) = (int)Const_8207C2F0;
+    *(int*)(p0 + 28) = (int)Const_820C49A0;
     return p0;
 }
 
@@ -2177,8 +2881,8 @@ int Linear_821EE168(int p0) // retail 821EE168
 
 int Linear_821F7450(int p0) // retail 821F7450
 {
-    *(int*)(p0 + 0) = 0x8208278C;
-    *(int*)(p0 + 20) = 0x820827A4;
+    *(int*)(p0 + 0) = (int)Const_8208278C;
+    *(int*)(p0 + 20) = (int)Const_820827A4;
     LinearHelper_8213B6D8((p0 + 28), 1, 0);
     int v2 = LinearHelper_8255CF80(p0);
     return v2;
@@ -2186,8 +2890,8 @@ int Linear_821F7450(int p0) // retail 821F7450
 
 int Linear_821F7680(int p0) // retail 821F7680
 {
-    *(int*)(p0 + 0) = 0x8208276C;
-    *(int*)(p0 + 20) = 0x82082784;
+    *(int*)(p0 + 0) = (int)Const_8208276C;
+    *(int*)(p0 + 20) = (int)Const_82082784;
     LinearHelper_8213B6D8((p0 + 28), 1, 0);
     int v2 = LinearHelper_8255CF80(p0);
     return v2;
@@ -2195,7 +2899,7 @@ int Linear_821F7680(int p0) // retail 821F7680
 
 int Linear_821FA5C0(int p0) // retail 821FA5C0
 {
-    *(int*)(p0 + 0) = 0x82082914;
+    *(int*)(p0 + 0) = (int)Const_82082914;
     LinearHelper_82419250((p0 + 12), 1);
     LinearHelper_824193F8((p0 + 168), 1);
     LinearHelper_82419540((p0 + 324), 1);
@@ -2236,10 +2940,10 @@ int Linear_8220A1E0(int p0) // retail 8220A1E0
 
 int Linear_8224DA30() // retail 8224DA30
 {
-    int v1 = LinearHelper_8292D6D0(0x70012);
+    int v1 = LinearHelper_8292D6D0(458770);
     *(int*)(v1 + 4) = 0;
     *(int*)(v1 + 8) = 0;
-    *(int*)(v1 + 12) = 0x8224D7E8;
+    *(int*)(v1 + 12) = (int)Const_8224D7E8;
     *(int*)(v1 + 16) = 0;
     return v1;
 }
@@ -2262,20 +2966,20 @@ int Linear_8226F450(int p0) // retail 8226F450
     *(int*)(p0 + 12) = 0;
     *(int*)(p0 + 16) = 0;
     *(int*)(p0 + 20) = 0;
-    *(int*)(p0 + 24) = 0x82080E3C;
+    *(int*)(p0 + 24) = (int)Const_82080E3C;
     *(int*)(p0 + 28) = 1;
-    *(int*)(((p0 + 32) + 4) + 0) = 0x820E62D4;
+    *(int*)(((p0 + 32) + 4) + 0) = (int)Const_820E62D4;
     *(int*)(((p0 + 32) + 4) + 12) = 0;
     *(int*)(((p0 + 32) + 4) + 4) = ((p0 + 32) + 4);
     *(int*)(((p0 + 32) + 4) + 8) = ((p0 + 32) + 4);
-    *(int*)((p0 + 32) + 20) = 0x82083EB0;
-    *(int*)((p0 + 32) + 0) = 0x820C90B4;
-    *(int*)((p0 + 32) + 20) = 0x8207C2F0;
+    *(int*)((p0 + 32) + 20) = (int)Const_82083EB0;
+    *(int*)((p0 + 32) + 0) = (int)Const_820C90B4;
+    *(int*)((p0 + 32) + 20) = (int)Const_8207C2F0;
     *(char*)((p0 + 32) + 24) = 0;
-    *(int*)(p0 + 0) = 0x82087DCC;
-    *(int*)(p0 + 24) = 0x82087E04;
-    *(int*)((p0 + 32) + 0) = 0x82087E1C;
-    *(int*)(p0 + 52) = 0x82087E34;
+    *(int*)(p0 + 0) = (int)Const_82087DCC;
+    *(int*)(p0 + 24) = (int)Const_82087E04;
+    *(int*)((p0 + 32) + 0) = (int)Const_82087E1C;
+    *(int*)(p0 + 52) = (int)Const_82087E34;
     LinearHelper_8213BFF8((p0 + 60), 0, 0);
     *(int*)(p0 + 88) = 0;
     *(short*)(p0 + 92) = 0;
@@ -2435,7 +3139,7 @@ int Linear_82282B00(int p0, int p1, int p2) // retail 82282B00
 int Linear_82297E40(int p0) // retail 82297E40
 {
     LinearHelper_822979C8();
-    *(int*)(p0 + 0) = 0x8208A7D8;
+    *(int*)(p0 + 0) = (int)Const_8208A7D8;
     *(int*)(p0 + 416) = 0;
     *(int*)(p0 + 420) = 0;
     *(int*)(p0 + 424) = 0x80000000;
@@ -2471,8 +3175,8 @@ int Linear_8229D5E0(int p0) // retail 8229D5E0
 {
     LinearHelper_822A60E8();
     *(char*)(p0 + 584) = 1;
-    *(int*)(p0 + 0) = 0x8208BE28;
-    *(int*)(p0 + 24) = 0x8208D1FC;
+    *(int*)(p0 + 0) = (int)Const_8208BE28;
+    *(int*)(p0 + 24) = (int)Const_8208D1FC;
     *(short*)(p0 + 580) = 0;
     *(short*)(p0 + 582) = 0;
     *(int*)(p0 + 576) = 0;
@@ -2489,16 +3193,16 @@ int Linear_822A6538(int p0, int p1) // retail 822A6538
 
 int Linear_822B8B58(int p0) // retail 822B8B58
 {
-    *(int*)(p0 + 0) = 0x8208ABE0;
-    *(int*)(p0 + 24) = 0x8208B060;
-    *(int*)(p0 + 32) = 0x8208B078;
-    *(int*)(p0 + 52) = 0x8208B090;
-    *(int*)(p0 + 64) = 0x8208B098;
-    *(int*)(p0 + 416) = 0x8208B0B0;
-    *(int*)(p0 + 720) = 0x8208B0BC;
-    *(int*)(p0 + 788) = 0x8208B0F0;
+    *(int*)(p0 + 0) = (int)Const_8208ABE0;
+    *(int*)(p0 + 24) = (int)Const_8208B060;
+    *(int*)(p0 + 32) = (int)Const_8208B078;
+    *(int*)(p0 + 52) = (int)Const_8208B090;
+    *(int*)(p0 + 64) = (int)Const_8208B098;
+    *(int*)(p0 + 416) = (int)Const_8208B0B0;
+    *(int*)(p0 + 720) = (int)Const_8208B0BC;
+    *(int*)(p0 + 788) = (int)Const_8208B0F0;
     LinearHelper_822A7810((p0 + 1344));
-    *(int*)(p0 + 1248) = 0x820E5958;
+    *(int*)(p0 + 1248) = (int)Const_820E5958;
     int v2 = LinearHelper_82485308(p0);
     return v2;
 }
@@ -2587,23 +3291,23 @@ int Linear_82310988(int p0, int p1) // retail 82310988
 
 int Linear_82311C18(int p0) // retail 82311C18
 {
-    *(int*)(p0 + 0) = 0x8208BF88;
-    *(int*)((p0 + 36) + 0) = 0x8207BE64;
-    *(int*)((p0 + 36) + 20) = 0x8207BE7C;
+    *(int*)(p0 + 0) = (int)Const_8208BF88;
+    *(int*)((p0 + 36) + 0) = (int)Const_8207BE64;
+    *(int*)((p0 + 36) + 20) = (int)Const_8207BE7C;
     int v1 = LinearHelper_8255CF80_a0();
     *(int*)(p0 + 16) = 0;
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v1;
 }
 
 int Linear_82312C90(int p0) // retail 82312C90
 {
-    *(int*)(p0 + 0) = 0x8208BFF0;
-    *(int*)((p0 + 36) + 0) = 0x8207BE64;
-    *(int*)((p0 + 36) + 20) = 0x8207BE7C;
+    *(int*)(p0 + 0) = (int)Const_8208BFF0;
+    *(int*)((p0 + 36) + 0) = (int)Const_8207BE64;
+    *(int*)((p0 + 36) + 20) = (int)Const_8207BE7C;
     int v1 = LinearHelper_8255CF80_a0();
     *(int*)(p0 + 16) = 0;
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v1;
 }
 
@@ -2643,18 +3347,18 @@ int Linear_82322328(int p0, int p1, int p2) // retail 82322328
 
 int Linear_82348A00() // retail 82348A00
 {
-    LinearHelper_82321728(-2096732416, (int)Const_82096D28, (int)Const_82348898, 0, (int)Const_82096CB0, (int)Const_820912C8, 0, 0);
-    LinearHelper_82321728(-2096732384, (int)Const_82096D48, (int)Const_82348950, 0, (int)Const_82096CB0, (int)Const_820912C8, 0, 0);
-    int v3 = LinearHelper_82321728(-2096732352, (int)Const_82096D68, (int)Const_82348998, 0, (int)Const_82096CB0, (int)Const_820912C8, 0, 0);
+    LinearHelper_82321728((int)Const_83066700, (int)Const_82096D28, (int)Const_82348898, 0, (int)Const_82096CB0, (int)Const_820912C8, 0, 0);
+    LinearHelper_82321728((int)Const_83066720, (int)Const_82096D48, (int)Const_82348950, 0, (int)Const_82096CB0, (int)Const_820912C8, 0, 0);
+    int v3 = LinearHelper_82321728((int)Const_83066740, (int)Const_82096D68, (int)Const_82348998, 0, (int)Const_82096CB0, (int)Const_820912C8, 0, 0);
     return v3;
 }
 
 int Linear_8234B478(int p0) // retail 8234B478
 {
-    *(int*)(p0 + 0) = 0x82096F14;
-    *(int*)(p0 + 28) = 0x82096F34;
-    *(int*)(p0 + 32) = 0x82096F3C;
-    *(int*)(p0 + 112) = 0x82096F50;
+    *(int*)(p0 + 0) = (int)Const_82096F14;
+    *(int*)(p0 + 28) = (int)Const_82096F34;
+    *(int*)(p0 + 32) = (int)Const_82096F3C;
+    *(int*)(p0 + 112) = (int)Const_82096F50;
     LinearHelper_8234B4E0();
     int v2 = LinearHelper_8234C1B8(p0);
     return v2;
@@ -2677,27 +3381,27 @@ int Linear_8234BD08(int p0) // retail 8234BD08
 int Linear_823531B8(int p0) // retail 823531B8
 {
     LinearHelper_82353978();
-    *(int*)(p0 + 0) = 0x82099E10;
-    *(int*)(p0 + 24) = 0x8209A298;
-    *(int*)(p0 + 32) = 0x8209A2B0;
-    *(int*)(p0 + 52) = 0x8209A2C8;
-    *(int*)(p0 + 64) = 0x8209A2D0;
-    *(int*)(p0 + 416) = 0x8209A2E8;
-    *(int*)(p0 + 720) = 0x8209A2F4;
-    *(int*)(p0 + 788) = 0x8209A328;
+    *(int*)(p0 + 0) = (int)Const_82099E10;
+    *(int*)(p0 + 24) = (int)Const_8209A298;
+    *(int*)(p0 + 32) = (int)Const_8209A2B0;
+    *(int*)(p0 + 52) = (int)Const_8209A2C8;
+    *(int*)(p0 + 64) = (int)Const_8209A2D0;
+    *(int*)(p0 + 416) = (int)Const_8209A2E8;
+    *(int*)(p0 + 720) = (int)Const_8209A2F4;
+    *(int*)(p0 + 788) = (int)Const_8209A328;
     return p0;
 }
 
 int Linear_82353AC0(int p0) // retail 82353AC0
 {
-    *(int*)(p0 + 788) = 0x82098C1C;
-    *(int*)(p0 + 0) = 0x82098708;
-    *(int*)(p0 + 24) = 0x82098B8C;
-    *(int*)(p0 + 32) = 0x82098BA4;
-    *(int*)(p0 + 52) = 0x82098BBC;
-    *(int*)(p0 + 64) = 0x82098BC4;
-    *(int*)(p0 + 416) = 0x82098BDC;
-    *(int*)(p0 + 720) = 0x82098BE8;
+    *(int*)(p0 + 788) = (int)Const_82098C1C;
+    *(int*)(p0 + 0) = (int)Const_82098708;
+    *(int*)(p0 + 24) = (int)Const_82098B8C;
+    *(int*)(p0 + 32) = (int)Const_82098BA4;
+    *(int*)(p0 + 52) = (int)Const_82098BBC;
+    *(int*)(p0 + 64) = (int)Const_82098BC4;
+    *(int*)(p0 + 416) = (int)Const_82098BDC;
+    *(int*)(p0 + 720) = (int)Const_82098BE8;
     LinearHelper_82399B58(p0, 0);
     int v2 = LinearHelper_82485308(p0);
     return v2;
@@ -2705,11 +3409,11 @@ int Linear_82353AC0(int p0) // retail 82353AC0
 
 int Linear_82355418(int p0) // retail 82355418
 {
-    *(int*)(p0 + 0) = 0x82098C40;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_82098C40;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     LinearHelper_8213BFF8((p0 + 524), 1, 0);
-    *(int*)(p0 + 0) = 0x820A1860;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820A1860;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     int v2 = LinearHelper_82393738(p0);
     return v2;
 }
@@ -2728,11 +3432,11 @@ int Linear_82358658(int p0) // retail 82358658
 
 int Linear_8235E040(int p0) // retail 8235E040
 {
-    *(int*)(p0 + 0) = 0x8209C300;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_8209C300;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     LinearHelper_8213BFF8((p0 + 792), 1, 0);
-    *(int*)(p0 + 0) = 0x82099D90;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_82099D90;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     int v2 = LinearHelper_82355418(p0);
     return v2;
 }
@@ -2745,16 +3449,16 @@ int Linear_8235E390(int p0, int p1) // retail 8235E390
 
 int Linear_8235E7D8(int p0) // retail 8235E7D8
 {
-    *(int*)(p0 + 0) = 0x8209A3F8;
-    *(int*)(p0 + 24) = 0x8209A94C;
-    *(int*)(p0 + 32) = 0x8209A964;
-    *(int*)(p0 + 52) = 0x8209A97C;
-    *(int*)(p0 + 64) = 0x8209A984;
-    *(int*)(p0 + 416) = 0x8209A99C;
-    *(int*)(p0 + 720) = 0x8209A9A8;
-    *(int*)(p0 + 788) = 0x8209A9DC;
-    *(int*)(p0 + 1456) = 0x8209A9E8;
-    *(int*)(p0 + 1456) = 0x8207C66C;
+    *(int*)(p0 + 0) = (int)Const_8209A3F8;
+    *(int*)(p0 + 24) = (int)Const_8209A94C;
+    *(int*)(p0 + 32) = (int)Const_8209A964;
+    *(int*)(p0 + 52) = (int)Const_8209A97C;
+    *(int*)(p0 + 64) = (int)Const_8209A984;
+    *(int*)(p0 + 416) = (int)Const_8209A99C;
+    *(int*)(p0 + 720) = (int)Const_8209A9A8;
+    *(int*)(p0 + 788) = (int)Const_8209A9DC;
+    *(int*)(p0 + 1456) = (int)Const_8209A9E8;
+    *(int*)(p0 + 1456) = (int)Const_8207C66C;
     int v1 = LinearHelper_823635F8();
     return v1;
 }
@@ -2782,8 +3486,8 @@ int Linear_82362E50(int p0) // retail 82362E50
 int Linear_82363D90(int p0) // retail 82363D90
 {
     LinearHelper_823631B0();
-    *(int*)(p0 + 0) = 0x8209C9C0;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_8209C9C0;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     *(int*)(p0 + 712) = 0;
     *(char*)(p0 + 704) = 0;
     *(char*)(p0 + 705) = 0;
@@ -2795,15 +3499,15 @@ int Linear_82363D90(int p0) // retail 82363D90
 
 int Linear_82365730(int p0) // retail 82365730
 {
-    *(int*)(p0 + 0) = 0x8209D718;
-    *(int*)(p0 + 24) = 0x8209DBC0;
-    *(int*)(p0 + 32) = 0x8209DBD8;
-    *(int*)(p0 + 52) = 0x8209DBF0;
-    *(int*)(p0 + 64) = 0x8209DBF8;
-    *(int*)(p0 + 416) = 0x8209DC10;
-    *(int*)(p0 + 720) = 0x8209DC1C;
-    *(int*)(p0 + 788) = 0x8209DC50;
-    *(int*)(p0 + 1248) = 0x8209DC5C;
+    *(int*)(p0 + 0) = (int)Const_8209D718;
+    *(int*)(p0 + 24) = (int)Const_8209DBC0;
+    *(int*)(p0 + 32) = (int)Const_8209DBD8;
+    *(int*)(p0 + 52) = (int)Const_8209DBF0;
+    *(int*)(p0 + 64) = (int)Const_8209DBF8;
+    *(int*)(p0 + 416) = (int)Const_8209DC10;
+    *(int*)(p0 + 720) = (int)Const_8209DC1C;
+    *(int*)(p0 + 788) = (int)Const_8209DC50;
+    *(int*)(p0 + 1248) = (int)Const_8209DC5C;
     int v1 = LinearHelper_823669C8();
     return v1;
 }
@@ -2811,8 +3515,8 @@ int Linear_82365730(int p0) // retail 82365730
 int Linear_823685A0(int p0) // retail 823685A0
 {
     LinearHelper_823552D8();
-    *(int*)(p0 + 0) = 0x8209C370;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_8209C370;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     *(int*)(p0 + 580) = -6;
     *(int*)(p0 + 576) = -7;
     *(int*)(p0 + 584) = -6;
@@ -2900,7 +3604,7 @@ int Linear_82390A80(int p0, int p1) // retail 82390A80
 int Linear_8239A248(int p0, int p1, int p2) // retail 8239A248
 {
     *(int*)(p0 + 8) = p1;
-    *(int*)(p0 + 0) = 0x820A18B8;
+    *(int*)(p0 + 0) = (int)Const_820A18B8;
     *(int*)((p0 + 12) + 16) = p1;
     *(int*)((p0 + 12) + 4) = 0;
     *(int*)((p0 + 12) + 8) = 0;
@@ -2920,7 +3624,7 @@ int Linear_8239A248(int p0, int p1, int p2) // retail 8239A248
 int Linear_8239ADE8(int p0, int p1, int p2) // retail 8239ADE8
 {
     LinearHelper_8239A248();
-    *(int*)(p0 + 0) = 0x820A1940;
+    *(int*)(p0 + 0) = (int)Const_820A1940;
     *(int*)((p0 + 68) + 4) = 0;
     *(int*)((p0 + 68) + 8) = 0;
     *(int*)((p0 + 68) + 12) = 0;
@@ -3085,10 +3789,10 @@ int Linear_823D28D0(int p0, int p1, int p2) // retail 823D28D0
 
 int Linear_823D57E0(int p0) // retail 823D57E0
 {
-    *(int*)(p0 + 0) = 0x820A7EE4;
+    *(int*)(p0 + 0) = (int)Const_820A7EE4;
     LinearHelper_8213BFF8((p0 + 144), 1, 0);
     LinearHelper_8213BFF8((p0 + 72), 1, 0);
-    *(int*)(p0 + 0) = 0x820A7B4C;
+    *(int*)(p0 + 0) = (int)Const_820A7B4C;
     int v3 = LinearHelper_821FF1D0((p0 + 24));
     return v3;
 }
@@ -3106,11 +3810,11 @@ int Linear_823D58C0(int p0, int p1) // retail 823D58C0
 int Linear_823D6208(int p0) // retail 823D6208
 {
     LinearHelper_823D5F98();
-    *(int*)(p0 + 0) = 0x820A7BDC;
+    *(int*)(p0 + 0) = (int)Const_820A7BDC;
     *(char*)(p0 + 4) = 0;
-    *(int*)(p0 + 28) = 0x820A7BD8;
+    *(int*)(p0 + 28) = (int)Const_820A7BD8;
     *(int*)(p0 + 32) = 0;
-    *(int*)(p0 + 36) = 0x820A7BD8;
+    *(int*)(p0 + 36) = (int)Const_820A7BD8;
     *(int*)(p0 + 40) = 0;
     return p0;
 }
@@ -3118,11 +3822,11 @@ int Linear_823D6208(int p0) // retail 823D6208
 int Linear_823D6398(int p0) // retail 823D6398
 {
     LinearHelper_823D5F98();
-    *(int*)(p0 + 0) = 0x820A7BEC;
+    *(int*)(p0 + 0) = (int)Const_820A7BEC;
     *(char*)(p0 + 4) = 0;
-    *(int*)(p0 + 28) = 0x820A7BD8;
+    *(int*)(p0 + 28) = (int)Const_820A7BD8;
     *(int*)(p0 + 32) = 0;
-    *(int*)(p0 + 36) = 0x820A7BD8;
+    *(int*)(p0 + 36) = (int)Const_820A7BD8;
     *(int*)(p0 + 40) = 0;
     return p0;
 }
@@ -3130,11 +3834,11 @@ int Linear_823D6398(int p0) // retail 823D6398
 int Linear_823D6580(int p0) // retail 823D6580
 {
     LinearHelper_823D5F98();
-    *(int*)(p0 + 0) = 0x820A7BFC;
+    *(int*)(p0 + 0) = (int)Const_820A7BFC;
     *(char*)(p0 + 4) = 0;
-    *(int*)(p0 + 28) = 0x820A7BD8;
+    *(int*)(p0 + 28) = (int)Const_820A7BD8;
     *(int*)(p0 + 32) = 0;
-    *(int*)(p0 + 36) = 0x820A7BD8;
+    *(int*)(p0 + 36) = (int)Const_820A7BD8;
     *(int*)(p0 + 40) = 0;
     return p0;
 }
@@ -3142,11 +3846,11 @@ int Linear_823D6580(int p0) // retail 823D6580
 int Linear_823D6838(int p0) // retail 823D6838
 {
     LinearHelper_823D5F98();
-    *(int*)(p0 + 0) = 0x820A7C1C;
+    *(int*)(p0 + 0) = (int)Const_820A7C1C;
     *(char*)(p0 + 4) = 0;
-    *(int*)(p0 + 24) = 0x820A7BD8;
+    *(int*)(p0 + 24) = (int)Const_820A7BD8;
     *(int*)(p0 + 28) = 0;
-    *(int*)(p0 + 32) = 0x820A7BD8;
+    *(int*)(p0 + 32) = (int)Const_820A7BD8;
     *(int*)(p0 + 36) = 0;
     return p0;
 }
@@ -3154,12 +3858,12 @@ int Linear_823D6838(int p0) // retail 823D6838
 int Linear_823D6978(int p0) // retail 823D6978
 {
     LinearHelper_823D5F98();
-    *(int*)(p0 + 0) = 0x820A7C2C;
-    *(int*)(p0 + 8) = 0x820A7BD8;
+    *(int*)(p0 + 0) = (int)Const_820A7C2C;
+    *(int*)(p0 + 8) = (int)Const_820A7BD8;
     *(int*)(p0 + 12) = 0;
-    *(int*)(p0 + 16) = 0x820A7BD8;
+    *(int*)(p0 + 16) = (int)Const_820A7BD8;
     *(int*)(p0 + 20) = 0;
-    *(int*)(p0 + 24) = 0x820A7BD8;
+    *(int*)(p0 + 24) = (int)Const_820A7BD8;
     *(int*)(p0 + 28) = 0;
     *(char*)(p0 + 4) = 0;
     return p0;
@@ -3167,7 +3871,7 @@ int Linear_823D6978(int p0) // retail 823D6978
 
 int Linear_823D6A58(int p0) // retail 823D6A58
 {
-    *(int*)(p0 + 0) = 0x820A7C2C;
+    *(int*)(p0 + 0) = (int)Const_820A7C2C;
     *(char*)(p0 + 4) = 0;
     LinearHelper_82404800((p0 + 24));
     LinearHelper_82404800((p0 + 16));
@@ -3179,18 +3883,18 @@ int Linear_823D6A58(int p0) // retail 823D6A58
 int Linear_823D6C10(int p0) // retail 823D6C10
 {
     LinearHelper_823D5F98();
-    *(int*)(p0 + 0) = 0x820A7C38;
-    *(int*)(p0 + 8) = 0x820A7BD8;
+    *(int*)(p0 + 0) = (int)Const_820A7C38;
+    *(int*)(p0 + 8) = (int)Const_820A7BD8;
     *(int*)(p0 + 12) = 0;
-    *(int*)(p0 + 16) = 0x820A7BD8;
+    *(int*)(p0 + 16) = (int)Const_820A7BD8;
     *(int*)(p0 + 20) = 0;
-    *(int*)(p0 + 24) = 0x820A7BD8;
+    *(int*)(p0 + 24) = (int)Const_820A7BD8;
     *(int*)(p0 + 28) = 0;
-    *(int*)(p0 + 32) = 0x820A7BD8;
+    *(int*)(p0 + 32) = (int)Const_820A7BD8;
     *(int*)(p0 + 36) = 0;
-    *(int*)(p0 + 40) = 0x820A7BD8;
+    *(int*)(p0 + 40) = (int)Const_820A7BD8;
     *(int*)(p0 + 44) = 0;
-    *(int*)(p0 + 48) = 0x820A7BD8;
+    *(int*)(p0 + 48) = (int)Const_820A7BD8;
     *(int*)(p0 + 52) = 0;
     *(char*)(p0 + 4) = 0;
     *(int*)(p0 + 76) = 0;
@@ -3199,7 +3903,7 @@ int Linear_823D6C10(int p0) // retail 823D6C10
 
 int Linear_823D6D08(int p0) // retail 823D6D08
 {
-    *(int*)(p0 + 0) = 0x820A7C38;
+    *(int*)(p0 + 0) = (int)Const_820A7C38;
     *(char*)(p0 + 4) = 0;
     LinearHelper_82404800((p0 + 48));
     LinearHelper_82404800((p0 + 40));
@@ -3250,16 +3954,16 @@ int Linear_823DB880(int p0) // retail 823DB880
 
 int Linear_823E0EE0(int p0) // retail 823E0EE0
 {
-    *(int*)((p0 + 2556) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 2556) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 2556) + 24));
-    *(int*)((p0 + 2200) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 2200) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 2200) + 24));
-    *(int*)((p0 + 1844) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 1844) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 1844) + 24));
-    *(int*)((p0 + 1488) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 1488) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 1488) + 24));
     LinearHelper_82400D98((p0 + 48));
-    *(int*)(p0 + 0) = 0x820A7B4C;
+    *(int*)(p0 + 0) = (int)Const_820A7B4C;
     int v6 = LinearHelper_821FF1D0((p0 + 24));
     return v6;
 }
@@ -3271,11 +3975,11 @@ int Linear_823E30A8(int p0) // retail 823E30A8
     LinearHelper_823D8240((p0 + 168));
     LinearHelper_823D8240((p0 + 148));
     LinearHelper_823D8240((p0 + 128));
-    *(int*)((p0 + 80) + 0) = 0x820A7BDC;
+    *(int*)((p0 + 80) + 0) = (int)Const_820A7BDC;
     LinearHelper_82404800(((p0 + 80) + 36));
     LinearHelper_82404800(((p0 + 80) + 28));
     LinearHelper_823D6078((p0 + 80));
-    *(int*)(p0 + 0) = 0x820A7BC8;
+    *(int*)(p0 + 0) = (int)Const_820A7BC8;
     LinearHelper_82404800((p0 + 24));
     int v10 = LinearHelper_823D6078(p0);
     return v10;
@@ -3286,7 +3990,7 @@ int Linear_823E65F8(int p0) // retail 823E65F8
     LinearHelper_823D8240((p0 + 88));
     LinearHelper_823D8240((p0 + 68));
     LinearHelper_823D8240((p0 + 48));
-    *(int*)(p0 + 0) = 0x820A7BC8;
+    *(int*)(p0 + 0) = (int)Const_820A7BC8;
     LinearHelper_82404800((p0 + 24));
     int v5 = LinearHelper_823D6078(p0);
     return v5;
@@ -3294,44 +3998,44 @@ int Linear_823E65F8(int p0) // retail 823E65F8
 
 int Linear_823E8C90(int p0) // retail 823E8C90
 {
-    *(int*)((p0 + 500) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 500) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 500) + 24));
-    *(int*)((p0 + 144) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 144) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 144) + 24));
     LinearHelper_823D6A58((p0 + 88));
-    *(int*)((p0 + 40) + 0) = 0x820A7BEC;
+    *(int*)((p0 + 40) + 0) = (int)Const_820A7BEC;
     LinearHelper_82404800(((p0 + 40) + 36));
     LinearHelper_82404800(((p0 + 40) + 28));
     LinearHelper_823D6078((p0 + 40));
-    *(int*)(p0 + 0) = 0x820A7B4C;
+    *(int*)(p0 + 0) = (int)Const_820A7B4C;
     int v7 = LinearHelper_821FF1D0((p0 + 24));
     return v7;
 }
 
 int Linear_823FB160(int p0) // retail 823FB160
 {
-    *(int*)(p0 + 0) = 0x820A7900;
+    *(int*)(p0 + 0) = (int)Const_820A7900;
     LinearHelper_8243A028((p0 + 9848));
-    *(int*)((p0 + 9840) + 0) = 0x820ACE24;
+    *(int*)((p0 + 9840) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
     LinearHelper_823E0EE0((p0 + 6928));
-    *(int*)(((p0 + 3648) + 2912) + 0) = 0x820A7B4C;
+    *(int*)(((p0 + 3648) + 2912) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0((((p0 + 3648) + 2912) + 24));
     LinearHelper_823E0EE0((p0 + 3648));
     LinearHelper_823E0EE0((p0 + 736));
-    *(int*)((p0 + 372) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 372) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 372) + 24));
     LinearHelper_823D57E0((p0 + 200));
-    *(int*)((p0 + 152) + 0) = 0x820A7BDC;
+    *(int*)((p0 + 152) + 0) = (int)Const_820A7BDC;
     LinearHelper_82404800(((p0 + 152) + 36));
     LinearHelper_82404800(((p0 + 152) + 28));
     LinearHelper_823D6078((p0 + 152));
-    *(int*)((p0 + 104) + 0) = 0x820A7BDC;
+    *(int*)((p0 + 104) + 0) = (int)Const_820A7BDC;
     LinearHelper_82404800(((p0 + 104) + 36));
     LinearHelper_82404800(((p0 + 104) + 28));
     LinearHelper_823D6078((p0 + 104));
     LinearHelper_823D6A58((p0 + 48));
-    *(int*)(p0 + 0) = 0x820A7B4C;
+    *(int*)(p0 + 0) = (int)Const_820A7B4C;
     int v16 = LinearHelper_821FF1D0((p0 + 24));
     return v16;
 }
@@ -3346,14 +4050,14 @@ int Linear_823FB320(int p0) // retail 823FB320
 
 int Linear_823FBAB0(int p0) // retail 823FBAB0
 {
-    *(int*)(p0 + 0) = 0x820A79E0;
-    *(int*)((p0 + 752) + 0) = 0x820A7B4C;
+    *(int*)(p0 + 0) = (int)Const_820A79E0;
+    *(int*)((p0 + 752) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 752) + 24));
-    *(int*)((p0 + 396) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 396) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 396) + 24));
-    *(int*)((p0 + 40) + 0) = 0x820A7B4C;
+    *(int*)((p0 + 40) + 0) = (int)Const_820A7B4C;
     LinearHelper_821FF1D0(((p0 + 40) + 24));
-    *(int*)(p0 + 0) = 0x820A7B4C;
+    *(int*)(p0 + 0) = (int)Const_820A7B4C;
     int v4 = LinearHelper_821FF1D0((p0 + 24));
     return v4;
 }
@@ -3368,7 +4072,7 @@ int Linear_8240B0B0(int p0, int p1) // retail 8240B0B0
 {
     LinearHelper_8231BB08();
     *(short*)(p0 + 96) = p1;
-    *(int*)(p0 + 0) = 0x820AACD8;
+    *(int*)(p0 + 0) = (int)Const_820AACD8;
     *(char*)(p0 + 88) = 0;
     *(char*)(p0 + 89) = 0;
     *(char*)(p0 + 98) = 0;
@@ -3416,17 +4120,17 @@ int Linear_824173D0(int p0, int p1) // retail 824173D0
 int Linear_82417F90(int p0, int p1) // retail 82417F90
 {
     LinearHelper_82459A38((p0 + 132));
-    *(int*)(p1 + 0) = 0x820ACE50;
+    *(int*)(p1 + 0) = (int)Const_820ACE50;
     int v2 = LinearHelper_8245B938(p1);
     return v2;
 }
 
 int Linear_82418200(int p0) // retail 82418200
 {
-    *(int*)((p0 + 24) + 0) = 0x820ACE24;
+    *(int*)((p0 + 24) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
     int v2 = LinearHelper_8267E1E0((p0 + 8));
-    *(int*)(p0 + 0) = 0x820AC9CC;
+    *(int*)(p0 + 0) = (int)Const_820AC9CC;
     int v3 = LinearHelper_82458778(v2);
     int v4 = LinearHelper_8243C460(v3, p0);
     return v4;
@@ -3434,27 +4138,27 @@ int Linear_82418200(int p0) // retail 82418200
 
 int Linear_82418260(int p0) // retail 82418260
 {
-    *(int*)((p0 + 24) + 0) = 0x820ACE24;
+    *(int*)((p0 + 24) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
-    *(int*)((p0 + 16) + 0) = 0x820ACE24;
+    *(int*)((p0 + 16) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
-    *(int*)((p0 + 8) + 0) = 0x820ACE24;
+    *(int*)((p0 + 8) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
-    *(int*)(p0 + 0) = 0x820ACE24;
+    *(int*)(p0 + 0) = (int)Const_820ACE24;
     int v4 = LinearHelper_8245B9B8_a1(p0);
     return v4;
 }
 
 int Linear_8241A400(int p0) // retail 8241A400
 {
-    *(int*)(p0 - 1632) = 0x820ACED4;
+    *(int*)(p0 - 1632) = (int)Const_820ACED4;
     int t1 = *(int*)(p0 - 1620);
-    *(int*)((p0 - 1512) + 0) = 0x820ACEDC;
+    *(int*)((p0 - 1512) + 0) = (int)Const_820ACEDC;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 1620) = 0x820ACEE4;
+    *(int*)((t2 + p0) - 1620) = (int)Const_820ACEE4;
     int t3 = *(int*)(p0 - 1620);
     int t4 = *(int*)(t3 + 8);
-    *(int*)((t4 + p0) - 1620) = 0x820ACEF4;
+    *(int*)((t4 + p0) - 1620) = (int)Const_820ACEF4;
     LinearHelper_8241A338((p0 - 1504));
     int v2 = LinearHelper_82418C10((p0 - 1512));
     return v2;
@@ -3462,19 +4166,19 @@ int Linear_8241A400(int p0) // retail 8241A400
 
 int Linear_8241BEC8(int p0) // retail 8241BEC8
 {
-    *(int*)(p0 - 156) = 0x820AD008;
+    *(int*)(p0 - 156) = (int)Const_820AD008;
     int t1 = *(int*)(p0 - 148);
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 148) = 0x820AD068;
+    *(int*)((t2 + p0) - 148) = (int)Const_820AD068;
     int t3 = *(int*)(p0 - 148);
     int t4 = *(int*)(t3 + 8);
-    *(int*)((t4 + p0) - 148) = 0x820AD070;
+    *(int*)((t4 + p0) - 148) = (int)Const_820AD070;
     int t5 = *(int*)(p0 - 148);
     int t6 = *(int*)(t5 + 4);
     *(int*)((t6 + p0) - 152) = (t6 - 148);
-    *(int*)((p0 - 132) + 0) = 0x820ACE24;
+    *(int*)((p0 - 132) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
-    *(int*)((p0 - 140) + 0) = 0x820ACE24;
+    *(int*)((p0 - 140) + 0) = (int)Const_820ACE24;
     int v2 = LinearHelper_8245B9B8();
     return v2;
 }
@@ -3518,11 +4222,11 @@ int Linear_8241D880(int p0) // retail 8241D880
 int Linear_82423D28(int p0) // retail 82423D28
 {
     LinearHelper_8243C318();
-    *(int*)(p0 + 0) = 0x820ACC34;
+    *(int*)(p0 + 0) = (int)Const_820ACC34;
     *(int*)(p0 + 12) = 0;
     *(int*)(p0 + 16) = 0;
     *(int*)(p0 + 20) = 0;
-    *(int*)((p0 + 24) + 0) = 0x820ACE24;
+    *(int*)((p0 + 24) + 0) = (int)Const_820ACE24;
     *(int*)((p0 + 24) + 4) = 0;
     *(int*)(p0 + 4) = 0;
     LinearHelper_8245B9B8_a1((p0 + 24));
@@ -3532,16 +4236,16 @@ int Linear_82423D28(int p0) // retail 82423D28
 
 int Linear_82428528(int p0) // retail 82428528
 {
-    *(int*)(p0 + 0) = 0x820ACB64;
-    *(int*)(p0 + 4) = 0x820ACB6C;
-    *(int*)((p0 + 132) + 0) = 0x820ACE50;
+    *(int*)(p0 + 0) = (int)Const_820ACB64;
+    *(int*)(p0 + 4) = (int)Const_820ACB6C;
+    *(int*)((p0 + 132) + 0) = (int)Const_820ACE50;
     LinearHelper_8245B938_a0();
     LinearHelper_82447830((p0 + 76));
     LinearHelper_8244A488((p0 + 64));
     LinearHelper_82447CC0((p0 + 52));
     int v5 = LinearHelper_821FF1D0((p0 + 32));
-    *(int*)(p0 + 4) = 0x820E5958;
-    *(int*)(p0 + 0) = 0x820AC9CC;
+    *(int*)(p0 + 4) = (int)Const_820E5958;
+    *(int*)(p0 + 0) = (int)Const_820AC9CC;
     int v6 = LinearHelper_82458778(v5);
     int v7 = LinearHelper_8243C460(v6, p0);
     return v7;
@@ -3549,24 +4253,24 @@ int Linear_82428528(int p0) // retail 82428528
 
 int Linear_8242B0D0(int p0) // retail 8242B0D0
 {
-    *(int*)((p0 + 20) + 0) = 0x820ACB50;
+    *(int*)((p0 + 20) + 0) = (int)Const_820ACB50;
     LinearHelper_8245B890();
-    *(int*)((p0 + 8) + 0) = 0x820ACE50;
+    *(int*)((p0 + 8) + 0) = (int)Const_820ACE50;
     int v2 = LinearHelper_8245B938_a0();
     return v2;
 }
 
 int Linear_8242F9A8(int p0) // retail 8242F9A8
 {
-    *(int*)(p0 + 0) = 0x820ACB7C;
-    *(int*)((p0 + 4) + 0) = 0x820ACB80;
+    *(int*)(p0 + 0) = (int)Const_820ACB7C;
+    *(int*)((p0 + 4) + 0) = (int)Const_820ACB80;
     LinearHelper_8267E1E0((p0 + 16));
-    *(int*)((p0 + 8) + 0) = 0x820ACE50;
+    *(int*)((p0 + 8) + 0) = (int)Const_820ACE50;
     int v2 = LinearHelper_8245B938_a0();
-    *(int*)((p0 + 4) + 0) = 0x820AC9CC;
+    *(int*)((p0 + 4) + 0) = (int)Const_820AC9CC;
     int v3 = LinearHelper_82458778(v2);
     int v4 = LinearHelper_8243C460(v3, (p0 + 4));
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v4;
 }
 
@@ -3604,11 +4308,11 @@ int Linear_82434F58(int p0) // retail 82434F58
 int Linear_824384B0(int p0, int p1, int p2) // retail 824384B0
 {
     *(int*)(p0 + 4) = 0;
-    *(int*)(p0 + 0) = 0x820AC974;
+    *(int*)(p0 + 0) = (int)Const_820AC974;
     *(int*)((p0 + 32) + 4) = 0;
-    *(int*)((p0 + 32) + 0) = 0x820ACE50;
+    *(int*)((p0 + 32) + 0) = (int)Const_820ACE50;
     *(int*)((p0 + 40) + 4) = 0;
-    *(int*)((p0 + 40) + 0) = 0x820ACE24;
+    *(int*)((p0 + 40) + 0) = (int)Const_820ACE24;
     LinearHelper_82459A38_a0();
     LinearHelper_82459B70_a2((p0 + 40), p2);
     *(char*)(p0 + 12) = 0;
@@ -3629,13 +4333,13 @@ int Linear_8243C2B0(int p0, int p1, int p2) // retail 8243C2B0
 
 int Linear_82441390(int p0) // retail 82441390
 {
-    *(int*)(p0 + 0) = 0x820AC94C;
-    *(int*)((p0 + 4) + 0) = 0x820AC950;
-    *(int*)(p0 + 8) = 0x820AC958;
-    *(int*)((p0 + 4) + 0) = 0x820AC9CC;
+    *(int*)(p0 + 0) = (int)Const_820AC94C;
+    *(int*)((p0 + 4) + 0) = (int)Const_820AC950;
+    *(int*)(p0 + 8) = (int)Const_820AC958;
+    *(int*)((p0 + 4) + 0) = (int)Const_820AC9CC;
     int v1 = LinearHelper_82458778_a0();
     int v2 = LinearHelper_8243C460(v1, (p0 + 4));
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v2;
 }
 
@@ -3656,23 +4360,23 @@ int Linear_82470DF0(int p0) // retail 82470DF0
     LinearHelper_824664D8();
     *(int*)(p0 + 848) = 0;
     *(int*)(p0 + 852) = 0;
-    *(int*)(p0 + 0) = 0x820AE258;
-    *(int*)(p0 + 124) = 0x820ADFF0;
-    *(int*)(p0 + 132) = 0x820AE2C8;
+    *(int*)(p0 + 0) = (int)Const_820AE258;
+    *(int*)(p0 + 124) = (int)Const_820ADFF0;
+    *(int*)(p0 + 132) = (int)Const_820AE2C8;
     return p0;
 }
 
 int Linear_82471080(int p0) // retail 82471080
 {
     LinearHelper_824664D8();
-    *(int*)(p0 + 0) = 0x820AE008;
-    *(int*)(p0 + 124) = 0x820AE078;
-    *(int*)(p0 + 132) = 0x820AE07C;
+    *(int*)(p0 + 0) = (int)Const_820AE008;
+    *(int*)(p0 + 124) = (int)Const_820AE078;
+    *(int*)(p0 + 132) = (int)Const_820AE07C;
     int v2 = LinearHelper_82381650(1, 61, (int)Const_820ADB50, 42);
     *(int*)(p0 + 848) = v2;
-    *(int*)(p0 + 0) = 0x820AE320;
-    *(int*)(p0 + 124) = 0x820AE390;
-    *(int*)(p0 + 132) = 0x820AE394;
+    *(int*)(p0 + 0) = (int)Const_820AE320;
+    *(int*)(p0 + 124) = (int)Const_820AE390;
+    *(int*)(p0 + 132) = (int)Const_820AE394;
     return p0;
 }
 
@@ -3784,12 +4488,12 @@ int Linear_8247BE18(int p0, int p1) // retail 8247BE18
 int Linear_8247D048(int p0) // retail 8247D048
 {
     LinearHelper_8247D4A0();
-    *(int*)(p0 + 0) = 0x820AFCB0;
-    *(int*)(p0 + 24) = 0x820AFE90;
+    *(int*)(p0 + 0) = (int)Const_820AFCB0;
+    *(int*)(p0 + 24) = (int)Const_820AFE90;
     *(char*)(p0 + 449) = 1;
-    *(int*)(p0 + 32) = 0x820AFEA8;
-    *(int*)(p0 + 52) = 0x820AFEC0;
-    *(int*)(p0 + 64) = 0x820AFEC8;
+    *(int*)(p0 + 32) = (int)Const_820AFEA8;
+    *(int*)(p0 + 52) = (int)Const_820AFEC0;
+    *(int*)(p0 + 64) = (int)Const_820AFEC8;
     *(char*)(p0 + 448) = 0;
     *(char*)(p0 + 450) = 1;
     return p0;
@@ -3798,16 +4502,16 @@ int Linear_8247D048(int p0) // retail 8247D048
 int Linear_8247D4A0(int p0) // retail 8247D4A0
 {
     LinearHelper_82394FE8();
-    *(int*)(p0 + 0) = 0x820AF810;
-    *(int*)(p0 + 24) = 0x820AF9EC;
-    *(int*)(p0 + 32) = 0x820AFA04;
-    *(int*)(p0 + 52) = 0x820AFA1C;
-    *(int*)(p0 + 64) = 0x820AFA24;
+    *(int*)(p0 + 0) = (int)Const_820AF810;
+    *(int*)(p0 + 24) = (int)Const_820AF9EC;
+    *(int*)(p0 + 32) = (int)Const_820AFA04;
+    *(int*)(p0 + 52) = (int)Const_820AFA1C;
+    *(int*)(p0 + 64) = (int)Const_820AFA24;
     *(int*)(p0 + 416) = 0;
     *(int*)(p0 + 420) = 0;
-    *(int*)((p0 + 424) + 0) = 0x820AFA3C;
+    *(int*)((p0 + 424) + 0) = (int)Const_820AFA3C;
     *(int*)((p0 + 424) + 16) = 0;
-    *(int*)((p0 + 424) + 4) = 0x8207B734;
+    *(int*)((p0 + 424) + 4) = (int)Const_8207B734;
     return p0;
 }
 
@@ -3821,7 +4525,7 @@ int Linear_8247DE28(int p0, int p1) // retail 8247DE28
 
 int Linear_8247E738(int p0, int p1, int p2) // retail 8247E738
 {
-    *(int*)(p0 + 0) = 0x820B49B0;
+    *(int*)(p0 + 0) = (int)Const_820B49B0;
     *(short*)(p0 + 6) = 1;
     LinearHelper_8294F6C8((p0 + 8));
     *(int*)(p0 + 20) = 0;
@@ -3851,13 +4555,13 @@ int Linear_8247ECF0(int p0) // retail 8247ECF0
 int Linear_82481618(int p0) // retail 82481618
 {
     LinearHelper_82394FE8();
-    *(int*)(p0 + 416) = 0x820A1B44;
-    *(int*)(p0 + 0) = 0x820B4628;
-    *(int*)(p0 + 24) = 0x820B4954;
-    *(int*)(p0 + 32) = 0x820B496C;
-    *(int*)(p0 + 52) = 0x820B4984;
-    *(int*)(p0 + 64) = 0x820B498C;
-    *(int*)(p0 + 416) = 0x820B49A4;
+    *(int*)(p0 + 416) = (int)Const_820A1B44;
+    *(int*)(p0 + 0) = (int)Const_820B4628;
+    *(int*)(p0 + 24) = (int)Const_820B4954;
+    *(int*)(p0 + 32) = (int)Const_820B496C;
+    *(int*)(p0 + 52) = (int)Const_820B4984;
+    *(int*)(p0 + 64) = (int)Const_820B498C;
+    *(int*)(p0 + 416) = (int)Const_820B49A4;
     LinearHelper_8247F628((p0 + 432));
     *(short*)(p0 + 684) = 0;
     *(short*)(p0 + 686) = 0;
@@ -3866,7 +4570,7 @@ int Linear_82481618(int p0) // retail 82481618
     *(char*)(p0 + 690) = 0;
     *(char*)(p0 + 691) = 0;
     *(int*)(p0 + 680) = 0;
-    *(int*)(p0 + 692) = 0x820B4AA4;
+    *(int*)(p0 + 692) = (int)Const_820B4AA4;
     *(int*)(p0 + 696) = 0;
     *(int*)(p0 + 708) = 0;
     *(int*)(p0 + 676) = 0;
@@ -3879,13 +4583,13 @@ int Linear_82481618(int p0) // retail 82481618
 int Linear_824816E8(int p0) // retail 824816E8
 {
     LinearHelper_82395168();
-    *(int*)(p0 + 416) = 0x820A1B44;
-    *(int*)(p0 + 0) = 0x820B4628;
-    *(int*)(p0 + 24) = 0x820B4954;
-    *(int*)(p0 + 32) = 0x820B496C;
-    *(int*)(p0 + 52) = 0x820B4984;
-    *(int*)(p0 + 64) = 0x820B498C;
-    *(int*)(p0 + 416) = 0x820B49A4;
+    *(int*)(p0 + 416) = (int)Const_820A1B44;
+    *(int*)(p0 + 0) = (int)Const_820B4628;
+    *(int*)(p0 + 24) = (int)Const_820B4954;
+    *(int*)(p0 + 32) = (int)Const_820B496C;
+    *(int*)(p0 + 52) = (int)Const_820B4984;
+    *(int*)(p0 + 64) = (int)Const_820B498C;
+    *(int*)(p0 + 416) = (int)Const_820B49A4;
     LinearHelper_8247F628((p0 + 432));
     *(short*)(p0 + 684) = 0;
     *(short*)(p0 + 686) = 0;
@@ -3894,7 +4598,7 @@ int Linear_824816E8(int p0) // retail 824816E8
     *(char*)(p0 + 690) = 0;
     *(char*)(p0 + 691) = 0;
     *(int*)(p0 + 680) = 0;
-    *(int*)(p0 + 692) = 0x820B4AA4;
+    *(int*)(p0 + 692) = (int)Const_820B4AA4;
     *(int*)(p0 + 696) = 0;
     *(int*)(p0 + 708) = 0;
     *(int*)(p0 + 676) = 0;
@@ -3907,8 +4611,8 @@ int Linear_824816E8(int p0) // retail 824816E8
 int Linear_82484068(int p0, int p1) // retail 82484068
 {
     LinearHelper_82397BB0();
-    *(int*)(p0 + 0) = 0x820B4B04;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820B4B04;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     LinearHelper_8247F628((p0 + 224));
     *(int*)(p0 + 464) = 0;
     LinearHelper_82484300((p0 + 208), 1, p1, 0);
@@ -3919,8 +4623,8 @@ int Linear_82484068(int p0, int p1) // retail 82484068
 int Linear_82488C80(int p0) // retail 82488C80
 {
     LinearHelper_82484068();
-    *(int*)(p0 + 0) = 0x820B5030;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820B5030;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     *(char*)(p0 + 488) = 1;
     *(char*)(p0 + 489) = 0;
     return p0;
@@ -3929,24 +4633,24 @@ int Linear_82488C80(int p0) // retail 82488C80
 int Linear_8248A0F8(int p0) // retail 8248A0F8
 {
     LinearHelper_824816E8();
-    *(int*)(p0 + 0) = 0x82097170;
-    *(int*)(p0 + 24) = 0x8209749C;
-    *(int*)(p0 + 32) = 0x820974B4;
-    *(int*)(p0 + 52) = 0x820974CC;
-    *(int*)(p0 + 64) = 0x82097804;
-    *(int*)(p0 + 416) = 0x8209781C;
+    *(int*)(p0 + 0) = (int)Const_82097170;
+    *(int*)(p0 + 24) = (int)Const_8209749C;
+    *(int*)(p0 + 32) = (int)Const_820974B4;
+    *(int*)(p0 + 52) = (int)Const_820974CC;
+    *(int*)(p0 + 64) = (int)Const_82097804;
+    *(int*)(p0 + 416) = (int)Const_8209781C;
     *(int*)(p0 + 392) = -1;
     return p0;
 }
 
 int Linear_8248A178(int p0) // retail 8248A178
 {
-    *(int*)(p0 + 0) = 0x82097170;
-    *(int*)(p0 + 24) = 0x8209749C;
-    *(int*)(p0 + 32) = 0x820974B4;
-    *(int*)(p0 + 52) = 0x820974CC;
-    *(int*)(p0 + 64) = 0x82097804;
-    *(int*)(p0 + 416) = 0x8209781C;
+    *(int*)(p0 + 0) = (int)Const_82097170;
+    *(int*)(p0 + 24) = (int)Const_8209749C;
+    *(int*)(p0 + 32) = (int)Const_820974B4;
+    *(int*)(p0 + 52) = (int)Const_820974CC;
+    *(int*)(p0 + 64) = (int)Const_82097804;
+    *(int*)(p0 + 416) = (int)Const_8209781C;
     LinearHelper_823963D8();
     *(int*)(p0 + 720) = 0;
     LinearHelper_82481E28(p0);
@@ -3956,13 +4660,13 @@ int Linear_8248A178(int p0) // retail 8248A178
 
 int Linear_824AAC28(int p0) // retail 824AAC28
 {
-    *(int*)(p0 + 1156) = 0x820E5958;
-    *(int*)(p0 + 1136) = 0x820E5958;
+    *(int*)(p0 + 1156) = (int)Const_820E5958;
+    *(int*)(p0 + 1136) = (int)Const_820E5958;
     LinearHelper_824F21E0((p0 + 496));
-    *(int*)(p0 + 400) = 0x820E5958;
+    *(int*)(p0 + 400) = (int)Const_820E5958;
     LinearHelper_82480268((p0 + 276));
     LinearHelper_82480368((p0 + 224));
-    *(int*)(p0 + 124) = 0x820E5958;
+    *(int*)(p0 + 124) = (int)Const_820E5958;
     LinearHelper_8249ED80((p0 + 48));
     int v5 = LinearHelper_824803D0(p0);
     return v5;
@@ -3970,11 +4674,11 @@ int Linear_824AAC28(int p0) // retail 824AAC28
 
 int Linear_824AC2D8(int p0) // retail 824AC2D8
 {
-    *(int*)(p0 + 0) = 0x820B5928;
-    *(int*)(p0 + 24) = 0x820B5A38;
-    *(int*)(p0 + 32) = 0x820B5A50;
-    *(int*)(p0 + 52) = 0x820A15F4;
-    *(int*)(p0 + 64) = 0x820B5A68;
+    *(int*)(p0 + 0) = (int)Const_820B5928;
+    *(int*)(p0 + 24) = (int)Const_820B5A38;
+    *(int*)(p0 + 32) = (int)Const_820B5A50;
+    *(int*)(p0 + 52) = (int)Const_820A15F4;
+    *(int*)(p0 + 64) = (int)Const_820B5A68;
     LinearHelper_824B09C0();
     int v2 = LinearHelper_824AAC28((p0 + 864));
     return v2;
@@ -3991,11 +4695,11 @@ int Linear_824B08B0(int p0, int p1) // retail 824B08B0
 {
     LinearHelper_824B07A8((p0 + 256));
     LinearHelper_823988F0(p0, p1);
-    *(int*)(p0 + 0) = 0x820B4EE0;
-    *(int*)(p0 + 24) = 0x820B4FE8;
-    *(int*)(p0 + 32) = 0x820B5000;
-    *(int*)(p0 + 52) = 0x820A15F4;
-    *(int*)(p0 + 64) = 0x820B5018;
+    *(int*)(p0 + 0) = (int)Const_820B4EE0;
+    *(int*)(p0 + 24) = (int)Const_820B4FE8;
+    *(int*)(p0 + 32) = (int)Const_820B5000;
+    *(int*)(p0 + 52) = (int)Const_820A15F4;
+    *(int*)(p0 + 64) = (int)Const_820B5018;
     LinearHelper_8213BFF8((p0 + 816), 0, 0);
     *(int*)(p0 + 844) = 0;
     *(short*)(p0 + 848) = 0;
@@ -4012,11 +4716,11 @@ int Linear_824B7860(int p0) // retail 824B7860
 
 int Linear_824B9868(int p0) // retail 824B9868
 {
-    *(int*)(p0 + 0) = 0x820B7054;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820B7054;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     LinearHelper_824B97F8((p0 + 676));
-    *(int*)(p0 + 0) = 0x820B5A84;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820B5A84;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     int v2 = LinearHelper_824DDEF0(p0);
     return v2;
 }
@@ -4030,28 +4734,28 @@ int Linear_824BE0E0(int p0, int p1) // retail 824BE0E0
 
 int Linear_824BEDC0(int p0) // retail 824BEDC0
 {
-    *(int*)(p0 + 0) = 0x820B7EE8;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820B7EE8;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     LinearHelper_824B97F8((p0 + 676));
-    *(int*)(p0 + 0) = 0x820B5A84;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820B5A84;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     int v2 = LinearHelper_824DDEF0(p0);
     return v2;
 }
 
 int Linear_824C28D8(int p0) // retail 824C28D8
 {
-    *(int*)(p0 + 0) = 0x820B6298;
-    *(int*)(p0 + 24) = 0x820B6890;
-    *(int*)(p0 + 32) = 0x820B68A8;
-    *(int*)(p0 + 52) = 0x820B68C0;
-    *(int*)(p0 + 64) = 0x820B68C8;
-    *(int*)(p0 + 416) = 0x820B68E0;
-    *(int*)(p0 + 720) = 0x820B68EC;
-    *(int*)(p0 + 788) = 0x820B6920;
-    *(int*)(p0 + 1152) = 0x820B692C;
-    *(int*)(p0 + 1156) = 0x820B57A8;
-    *(int*)(p0 + 1164) = 0x820B57BC;
+    *(int*)(p0 + 0) = (int)Const_820B6298;
+    *(int*)(p0 + 24) = (int)Const_820B6890;
+    *(int*)(p0 + 32) = (int)Const_820B68A8;
+    *(int*)(p0 + 52) = (int)Const_820B68C0;
+    *(int*)(p0 + 64) = (int)Const_820B68C8;
+    *(int*)(p0 + 416) = (int)Const_820B68E0;
+    *(int*)(p0 + 720) = (int)Const_820B68EC;
+    *(int*)(p0 + 788) = (int)Const_820B6920;
+    *(int*)(p0 + 1152) = (int)Const_820B692C;
+    *(int*)(p0 + 1156) = (int)Const_820B57A8;
+    *(int*)(p0 + 1164) = (int)Const_820B57BC;
     int v1 = LinearHelper_824E0AE8();
     return v1;
 }
@@ -4071,19 +4775,19 @@ int Linear_824C4438(int p0, int p1) // retail 824C4438
 
 int Linear_824C65F0(int p0) // retail 824C65F0
 {
-    *(int*)(p0 + 788) = 0x820B579C;
-    *(int*)(p0 + 1152) = 0x820B692C;
-    *(int*)(p0 + 0) = 0x820B5140;
-    *(int*)(p0 + 1156) = 0x820B57A8;
-    *(int*)((p0 + 24) + 0) = 0x820B570C;
-    *(int*)(p0 + 32) = 0x820B5724;
-    *(int*)(p0 + 52) = 0x820B573C;
-    *(int*)(p0 + 64) = 0x820B5744;
-    *(int*)(p0 + 1164) = 0x820B57BC;
-    *(int*)(p0 + 416) = 0x820B575C;
-    *(int*)(p0 + 720) = 0x820B5768;
-    int v1 = LinearHelper_827101E0((p0 + 24), -2096364136);
-    LinearHelper_827101E0(v1, -2096364144);
+    *(int*)(p0 + 788) = (int)Const_820B579C;
+    *(int*)(p0 + 1152) = (int)Const_820B692C;
+    *(int*)(p0 + 0) = (int)Const_820B5140;
+    *(int*)(p0 + 1156) = (int)Const_820B57A8;
+    *(int*)((p0 + 24) + 0) = (int)Const_820B570C;
+    *(int*)(p0 + 32) = (int)Const_820B5724;
+    *(int*)(p0 + 52) = (int)Const_820B573C;
+    *(int*)(p0 + 64) = (int)Const_820B5744;
+    *(int*)(p0 + 1164) = (int)Const_820B57BC;
+    *(int*)(p0 + 416) = (int)Const_820B575C;
+    *(int*)(p0 + 720) = (int)Const_820B5768;
+    int v1 = LinearHelper_827101E0((p0 + 24), (int)Const_830C0598);
+    LinearHelper_827101E0(v1, (int)Const_830C0590);
     LinearHelper_824E26E0((p0 + 4676));
     int v4 = LinearHelper_824D0F90(p0);
     return v4;
@@ -4100,35 +4804,35 @@ int Linear_824C6D10(int p0) // retail 824C6D10
 int Linear_824CCEB0(int p0) // retail 824CCEB0
 {
     LinearHelper_824C20B0();
-    *(int*)(p0 + 1152) = 0x820B692C;
-    *(int*)(p0 + 0) = 0x820B7108;
-    *(int*)(p0 + 1156) = 0x820B57A8;
-    *(int*)(p0 + 24) = 0x820B7710;
-    *(int*)(p0 + 32) = 0x820B7728;
-    *(int*)(p0 + 52) = 0x820B7740;
-    *(int*)(p0 + 64) = 0x820B7748;
-    *(int*)(p0 + 416) = 0x820B7760;
-    *(int*)(p0 + 1164) = 0x820B57BC;
+    *(int*)(p0 + 1152) = (int)Const_820B692C;
+    *(int*)(p0 + 0) = (int)Const_820B7108;
+    *(int*)(p0 + 1156) = (int)Const_820B57A8;
+    *(int*)(p0 + 24) = (int)Const_820B7710;
+    *(int*)(p0 + 32) = (int)Const_820B7728;
+    *(int*)(p0 + 52) = (int)Const_820B7740;
+    *(int*)(p0 + 64) = (int)Const_820B7748;
+    *(int*)(p0 + 416) = (int)Const_820B7760;
+    *(int*)(p0 + 1164) = (int)Const_820B57BC;
     *(int*)(p0 + 7072) = 0;
-    *(int*)(p0 + 720) = 0x820B776C;
-    *(int*)(p0 + 788) = 0x820B77A0;
+    *(int*)(p0 + 720) = (int)Const_820B776C;
+    *(int*)(p0 + 788) = (int)Const_820B77A0;
     LinearHelper_824F23E0((p0 + 7088));
     return p0;
 }
 
 int Linear_824CD160(int p0) // retail 824CD160
 {
-    *(int*)(p0 + 1152) = 0x820B692C;
-    *(int*)(p0 + 1156) = 0x820B57A8;
-    *(int*)(p0 + 1164) = 0x820B57BC;
-    *(int*)(p0 + 0) = 0x820B7108;
-    *(int*)(p0 + 24) = 0x820B7710;
-    *(int*)(p0 + 32) = 0x820B7728;
-    *(int*)(p0 + 52) = 0x820B7740;
-    *(int*)(p0 + 64) = 0x820B7748;
-    *(int*)(p0 + 416) = 0x820B7760;
-    *(int*)(p0 + 720) = 0x820B776C;
-    *(int*)(p0 + 788) = 0x820B77A0;
+    *(int*)(p0 + 1152) = (int)Const_820B692C;
+    *(int*)(p0 + 1156) = (int)Const_820B57A8;
+    *(int*)(p0 + 1164) = (int)Const_820B57BC;
+    *(int*)(p0 + 0) = (int)Const_820B7108;
+    *(int*)(p0 + 24) = (int)Const_820B7710;
+    *(int*)(p0 + 32) = (int)Const_820B7728;
+    *(int*)(p0 + 52) = (int)Const_820B7740;
+    *(int*)(p0 + 64) = (int)Const_820B7748;
+    *(int*)(p0 + 416) = (int)Const_820B7760;
+    *(int*)(p0 + 720) = (int)Const_820B776C;
+    *(int*)(p0 + 788) = (int)Const_820B77A0;
     LinearHelper_824CCFD0((p0 + 7088));
     int v2 = LinearHelper_824C28D8(p0);
     return v2;
@@ -4156,40 +4860,40 @@ int Linear_824D6350(int p0, int p1, int p2) // retail 824D6350
 
 int Linear_824DDEF0(int p0) // retail 824DDEF0
 {
-    *(int*)(p0 + 0) = 0x820B50BC;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820B50BC;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     LinearHelper_8213BFF8((p0 + 524), 1, 0);
     LinearHelper_8213BFF8((p0 + 496), 1, 0);
-    *(int*)(p0 + 0) = 0x820A1860;
-    *(int*)(p0 + 24) = 0x820BF55C;
+    *(int*)(p0 + 0) = (int)Const_820A1860;
+    *(int*)(p0 + 24) = (int)Const_820BF55C;
     int v3 = LinearHelper_82393738(p0);
     return v3;
 }
 
 int Linear_824E0AE8(int p0) // retail 824E0AE8
 {
-    *(int*)(p0 + 0) = 0x820B5AC0;
-    *(int*)(p0 + 24) = 0x820B60A0;
-    *(int*)(p0 + 32) = 0x820B60B8;
-    *(int*)(p0 + 52) = 0x820B60D0;
-    *(int*)(p0 + 64) = 0x820B60D8;
-    *(int*)(p0 + 416) = 0x820B60F0;
-    *(int*)(p0 + 720) = 0x820B60FC;
-    *(int*)(p0 + 788) = 0x820B6130;
-    *(int*)(p0 + 1152) = 0x820B692C;
-    *(int*)(p0 + 1156) = 0x820B57A8;
-    *(int*)(p0 + 1164) = 0x820B57BC;
+    *(int*)(p0 + 0) = (int)Const_820B5AC0;
+    *(int*)(p0 + 24) = (int)Const_820B60A0;
+    *(int*)(p0 + 32) = (int)Const_820B60B8;
+    *(int*)(p0 + 52) = (int)Const_820B60D0;
+    *(int*)(p0 + 64) = (int)Const_820B60D8;
+    *(int*)(p0 + 416) = (int)Const_820B60F0;
+    *(int*)(p0 + 720) = (int)Const_820B60FC;
+    *(int*)(p0 + 788) = (int)Const_820B6130;
+    *(int*)(p0 + 1152) = (int)Const_820B692C;
+    *(int*)(p0 + 1156) = (int)Const_820B57A8;
+    *(int*)(p0 + 1164) = (int)Const_820B57BC;
     int v1 = LinearHelper_824C65F0();
     return v1;
 }
 
 int Linear_824EC668(int p0) // retail 824EC668
 {
-    *(int*)(p0 + 0) = 0x820B35C8;
-    *(int*)(p0 + 24) = 0x820B36E8;
-    *(int*)(p0 + 32) = 0x820B3700;
-    *(int*)(p0 + 52) = 0x820B3718;
-    *(int*)(p0 + 64) = 0x820B3720;
+    *(int*)(p0 + 0) = (int)Const_820B35C8;
+    *(int*)(p0 + 24) = (int)Const_820B36E8;
+    *(int*)(p0 + 32) = (int)Const_820B3700;
+    *(int*)(p0 + 52) = (int)Const_820B3718;
+    *(int*)(p0 + 64) = (int)Const_820B3720;
     LinearHelper_8213BFF8((p0 + 368), 1, 0);
     int v2 = LinearHelper_82398E60(p0);
     return v2;
@@ -4206,9 +4910,9 @@ int Linear_824EEA38(int p0, int p1) // retail 824EEA38
 
 int Linear_8250C820() // retail 8250C820
 {
-    LinearHelper_82321728(-2096480644, (int)Const_820BBE54, (int)Const_8250C618, 0, (int)Const_820BBE08, (int)Const_820912C8, 0, 0);
-    LinearHelper_82321728(-2096480612, (int)Const_820BBED0, (int)Const_8250C6C8, 0, (int)Const_820BBE70, (int)Const_820912C8, 0, 0);
-    int v3 = LinearHelper_82321728(-2096480580, (int)Const_820BBF58, (int)Const_8250C778, 0, (int)Const_820BBEF8, (int)Const_820912C8, 0, 0);
+    LinearHelper_82321728((int)Const_830A3E7C, (int)Const_820BBE54, (int)Const_8250C618, 0, (int)Const_820BBE08, (int)Const_820912C8, 0, 0);
+    LinearHelper_82321728((int)Const_830A3E9C, (int)Const_820BBED0, (int)Const_8250C6C8, 0, (int)Const_820BBE70, (int)Const_820912C8, 0, 0);
+    int v3 = LinearHelper_82321728((int)Const_830A3EBC, (int)Const_820BBF58, (int)Const_8250C778, 0, (int)Const_820BBEF8, (int)Const_820912C8, 0, 0);
     return v3;
 }
 
@@ -4222,17 +4926,17 @@ int Linear_82518AE0(int p0) // retail 82518AE0
 
 int Linear_8251CF00(int p0) // retail 8251CF00
 {
-    *(int*)(p0 + 0) = 0x820BF010;
-    *(int*)(p0 + 24) = 0x820BF488;
-    *(int*)(p0 + 32) = 0x820BF4A0;
-    *(int*)(p0 + 52) = 0x820BF4B8;
-    *(int*)(p0 + 64) = 0x820BF4C0;
-    *(int*)(p0 + 416) = 0x820BF4D8;
-    *(int*)(p0 + 720) = 0x820BF4E4;
-    *(int*)(p0 + 788) = 0x820BF518;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820BF010;
+    *(int*)(p0 + 24) = (int)Const_820BF488;
+    *(int*)(p0 + 32) = (int)Const_820BF4A0;
+    *(int*)(p0 + 52) = (int)Const_820BF4B8;
+    *(int*)(p0 + 64) = (int)Const_820BF4C0;
+    *(int*)(p0 + 416) = (int)Const_820BF4D8;
+    *(int*)(p0 + 720) = (int)Const_820BF4E4;
+    *(int*)(p0 + 788) = (int)Const_820BF518;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_8251E270();
     return v1;
 }
@@ -4246,17 +4950,17 @@ int Linear_8251DD78(int p0) // retail 8251DD78
 
 int Linear_82520AB0(int p0) // retail 82520AB0
 {
-    *(int*)(p0 + 0) = 0x820BFFB8;
-    *(int*)(p0 + 24) = 0x820C048C;
-    *(int*)(p0 + 32) = 0x820C04A4;
-    *(int*)(p0 + 52) = 0x820C04BC;
-    *(int*)(p0 + 64) = 0x820C04C4;
-    *(int*)(p0 + 416) = 0x820C04DC;
-    *(int*)(p0 + 720) = 0x820C04E8;
-    *(int*)(p0 + 788) = 0x820C051C;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820BFFB8;
+    *(int*)(p0 + 24) = (int)Const_820C048C;
+    *(int*)(p0 + 32) = (int)Const_820C04A4;
+    *(int*)(p0 + 52) = (int)Const_820C04BC;
+    *(int*)(p0 + 64) = (int)Const_820C04C4;
+    *(int*)(p0 + 416) = (int)Const_820C04DC;
+    *(int*)(p0 + 720) = (int)Const_820C04E8;
+    *(int*)(p0 + 788) = (int)Const_820C051C;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_82522D98();
     return v1;
 }
@@ -4271,62 +4975,62 @@ int Linear_82520B50(int p0, int p1, int p2) // retail 82520B50
 
 int Linear_82522780(int p0) // retail 82522780
 {
-    *(int*)(p0 + 0) = 0x820C05E0;
-    *(int*)(p0 + 24) = 0x820C0A50;
-    *(int*)(p0 + 32) = 0x820C0A68;
-    *(int*)(p0 + 52) = 0x820C0A80;
-    *(int*)(p0 + 64) = 0x820C0A88;
-    *(int*)(p0 + 416) = 0x820C0AA0;
-    *(int*)(p0 + 720) = 0x820C0AAC;
-    *(int*)(p0 + 788) = 0x820C0AE0;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C05E0;
+    *(int*)(p0 + 24) = (int)Const_820C0A50;
+    *(int*)(p0 + 32) = (int)Const_820C0A68;
+    *(int*)(p0 + 52) = (int)Const_820C0A80;
+    *(int*)(p0 + 64) = (int)Const_820C0A88;
+    *(int*)(p0 + 416) = (int)Const_820C0AA0;
+    *(int*)(p0 + 720) = (int)Const_820C0AAC;
+    *(int*)(p0 + 788) = (int)Const_820C0AE0;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_825171E0();
     return v1;
 }
 
 int Linear_82522D98(int p0) // retail 82522D98
 {
-    *(int*)(p0 + 0) = 0x820BFA88;
-    *(int*)(p0 + 24) = 0x820BFF08;
-    *(int*)(p0 + 32) = 0x820BFF20;
-    *(int*)(p0 + 52) = 0x820BFF38;
-    *(int*)(p0 + 64) = 0x820BFF40;
-    *(int*)(p0 + 416) = 0x820BFF58;
-    *(int*)(p0 + 720) = 0x820BFF64;
-    *(int*)(p0 + 788) = 0x820BFF98;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820BFA88;
+    *(int*)(p0 + 24) = (int)Const_820BFF08;
+    *(int*)(p0 + 32) = (int)Const_820BFF20;
+    *(int*)(p0 + 52) = (int)Const_820BFF38;
+    *(int*)(p0 + 64) = (int)Const_820BFF40;
+    *(int*)(p0 + 416) = (int)Const_820BFF58;
+    *(int*)(p0 + 720) = (int)Const_820BFF64;
+    *(int*)(p0 + 788) = (int)Const_820BFF98;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_825171E0();
     return v1;
 }
 
 int Linear_82523F58(int p0) // retail 82523F58
 {
-    *(int*)(p0 + 0) = 0x820C0B40;
-    *(int*)(p0 + 24) = 0x820C1020;
-    *(int*)(p0 + 32) = 0x820C1038;
-    *(int*)(p0 + 52) = 0x820C1050;
-    *(int*)(p0 + 64) = 0x820C1058;
-    *(int*)(p0 + 416) = 0x820C1070;
-    *(int*)(p0 + 720) = 0x820C107C;
-    *(int*)(p0 + 788) = 0x820C10B0;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C0B40;
+    *(int*)(p0 + 24) = (int)Const_820C1020;
+    *(int*)(p0 + 32) = (int)Const_820C1038;
+    *(int*)(p0 + 52) = (int)Const_820C1050;
+    *(int*)(p0 + 64) = (int)Const_820C1058;
+    *(int*)(p0 + 416) = (int)Const_820C1070;
+    *(int*)(p0 + 720) = (int)Const_820C107C;
+    *(int*)(p0 + 788) = (int)Const_820C10B0;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_82522D98();
     return v1;
 }
 
 int Linear_82525C68(int p0) // retail 82525C68
 {
-    *(int*)(p0 + 0) = 0x820C1128;
-    *(int*)(p0 + 24) = 0x820C1304;
-    *(int*)(p0 + 32) = 0x820C131C;
-    *(int*)(p0 + 52) = 0x820C1334;
-    *(int*)(p0 + 64) = 0x820C133C;
+    *(int*)(p0 + 0) = (int)Const_820C1128;
+    *(int*)(p0 + 24) = (int)Const_820C1304;
+    *(int*)(p0 + 32) = (int)Const_820C131C;
+    *(int*)(p0 + 52) = (int)Const_820C1334;
+    *(int*)(p0 + 64) = (int)Const_820C133C;
     LinearHelper_8252D698((p0 + 464));
     LinearHelper_8252D698((p0 + 452));
     int v3 = LinearHelper_8247D5A8(p0);
@@ -4335,17 +5039,17 @@ int Linear_82525C68(int p0) // retail 82525C68
 
 int Linear_82526B90(int p0) // retail 82526B90
 {
-    *(int*)(p0 + 0) = 0x820C1380;
-    *(int*)(p0 + 24) = 0x820C1844;
-    *(int*)(p0 + 32) = 0x820C185C;
-    *(int*)(p0 + 52) = 0x820C1874;
-    *(int*)(p0 + 64) = 0x820C187C;
-    *(int*)(p0 + 416) = 0x820C1894;
-    *(int*)(p0 + 720) = 0x820C18A0;
-    *(int*)(p0 + 788) = 0x820C18D4;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C1380;
+    *(int*)(p0 + 24) = (int)Const_820C1844;
+    *(int*)(p0 + 32) = (int)Const_820C185C;
+    *(int*)(p0 + 52) = (int)Const_820C1874;
+    *(int*)(p0 + 64) = (int)Const_820C187C;
+    *(int*)(p0 + 416) = (int)Const_820C1894;
+    *(int*)(p0 + 720) = (int)Const_820C18A0;
+    *(int*)(p0 + 788) = (int)Const_820C18D4;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_82522D98();
     return v1;
 }
@@ -4353,7 +5057,7 @@ int Linear_82526B90(int p0) // retail 82526B90
 int Linear_825290F0(int p0) // retail 825290F0
 {
     LinearHelper_825208F8();
-    *(int*)((p0 + 2288) + 0) = 0x8207C61C;
+    *(int*)((p0 + 2288) + 0) = (int)Const_8207C61C;
     *(int*)((p0 + 2288) + 4) = 0;
     *(int*)((p0 + 2288) + 8) = 0;
     *(int*)((p0 + 2288) + 12) = 0;
@@ -4363,35 +5067,35 @@ int Linear_825290F0(int p0) // retail 825290F0
     *(int*)((p0 + 2288) + 28) = 0;
     *(int*)((p0 + 2288) + 32) = 0;
     *(int*)((p0 + 2288) + 36) = 0;
-    *(int*)(p0 + 416) = 0x820C1EF4;
-    *(int*)(p0 + 720) = 0x820C1F00;
-    *(int*)(p0 + 788) = 0x820C1F34;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 0) = 0x820C19D0;
-    *(int*)(p0 + 24) = 0x820C1EA4;
-    *(int*)(p0 + 32) = 0x820C1EBC;
-    *(int*)(p0 + 52) = 0x820C1ED4;
-    *(int*)(p0 + 64) = 0x820C1EDC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
-    *(int*)((p0 + 2288) + 0) = 0x820C1F40;
+    *(int*)(p0 + 416) = (int)Const_820C1EF4;
+    *(int*)(p0 + 720) = (int)Const_820C1F00;
+    *(int*)(p0 + 788) = (int)Const_820C1F34;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 0) = (int)Const_820C19D0;
+    *(int*)(p0 + 24) = (int)Const_820C1EA4;
+    *(int*)(p0 + 32) = (int)Const_820C1EBC;
+    *(int*)(p0 + 52) = (int)Const_820C1ED4;
+    *(int*)(p0 + 64) = (int)Const_820C1EDC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
+    *(int*)((p0 + 2288) + 0) = (int)Const_820C1F40;
     return p0;
 }
 
 int Linear_82529240(int p0) // retail 82529240
 {
-    *(int*)(p0 + 0) = 0x820C19D0;
-    *(int*)(p0 + 24) = 0x820C1EA4;
-    *(int*)(p0 + 32) = 0x820C1EBC;
-    *(int*)(p0 + 52) = 0x820C1ED4;
-    *(int*)(p0 + 64) = 0x820C1EDC;
-    *(int*)(p0 + 416) = 0x820C1EF4;
-    *(int*)(p0 + 720) = 0x820C1F00;
-    *(int*)(p0 + 788) = 0x820C1F34;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
-    *(int*)((p0 + 2288) + 0) = 0x820C1F40;
+    *(int*)(p0 + 0) = (int)Const_820C19D0;
+    *(int*)(p0 + 24) = (int)Const_820C1EA4;
+    *(int*)(p0 + 32) = (int)Const_820C1EBC;
+    *(int*)(p0 + 52) = (int)Const_820C1ED4;
+    *(int*)(p0 + 64) = (int)Const_820C1EDC;
+    *(int*)(p0 + 416) = (int)Const_820C1EF4;
+    *(int*)(p0 + 720) = (int)Const_820C1F00;
+    *(int*)(p0 + 788) = (int)Const_820C1F34;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
+    *(int*)((p0 + 2288) + 0) = (int)Const_820C1F40;
     LinearHelper_82161668();
     int v2 = LinearHelper_82520AB0(p0);
     return v2;
@@ -4400,7 +5104,7 @@ int Linear_82529240(int p0) // retail 82529240
 int Linear_825297E0(int p0) // retail 825297E0
 {
     LinearHelper_825208F8();
-    *(int*)((p0 + 2288) + 0) = 0x8207C61C;
+    *(int*)((p0 + 2288) + 0) = (int)Const_8207C61C;
     *(int*)((p0 + 2288) + 4) = 0;
     *(int*)((p0 + 2288) + 8) = 0;
     *(int*)((p0 + 2288) + 12) = 0;
@@ -4410,36 +5114,36 @@ int Linear_825297E0(int p0) // retail 825297E0
     *(int*)((p0 + 2288) + 28) = 0;
     *(int*)((p0 + 2288) + 32) = 0;
     *(int*)((p0 + 2288) + 36) = 0;
-    *(int*)(p0 + 416) = 0x820C24C8;
-    *(int*)(p0 + 720) = 0x820C24D4;
-    *(int*)(p0 + 788) = 0x820C2508;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 0) = 0x820C1F98;
-    *(int*)(p0 + 24) = 0x820C2478;
-    *(int*)(p0 + 32) = 0x820C2490;
-    *(int*)(p0 + 52) = 0x820C24A8;
-    *(int*)(p0 + 64) = 0x820C24B0;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
-    *(int*)((p0 + 2288) + 0) = 0x820C2514;
+    *(int*)(p0 + 416) = (int)Const_820C24C8;
+    *(int*)(p0 + 720) = (int)Const_820C24D4;
+    *(int*)(p0 + 788) = (int)Const_820C2508;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 0) = (int)Const_820C1F98;
+    *(int*)(p0 + 24) = (int)Const_820C2478;
+    *(int*)(p0 + 32) = (int)Const_820C2490;
+    *(int*)(p0 + 52) = (int)Const_820C24A8;
+    *(int*)(p0 + 64) = (int)Const_820C24B0;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
+    *(int*)((p0 + 2288) + 0) = (int)Const_820C2514;
     *(char*)(p0 + 2328) = 0;
     return p0;
 }
 
 int Linear_82529938(int p0) // retail 82529938
 {
-    *(int*)(p0 + 0) = 0x820C1F98;
-    *(int*)(p0 + 24) = 0x820C2478;
-    *(int*)(p0 + 32) = 0x820C2490;
-    *(int*)(p0 + 52) = 0x820C24A8;
-    *(int*)(p0 + 64) = 0x820C24B0;
-    *(int*)(p0 + 416) = 0x820C24C8;
-    *(int*)(p0 + 720) = 0x820C24D4;
-    *(int*)(p0 + 788) = 0x820C2508;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
-    *(int*)((p0 + 2288) + 0) = 0x820C2514;
+    *(int*)(p0 + 0) = (int)Const_820C1F98;
+    *(int*)(p0 + 24) = (int)Const_820C2478;
+    *(int*)(p0 + 32) = (int)Const_820C2490;
+    *(int*)(p0 + 52) = (int)Const_820C24A8;
+    *(int*)(p0 + 64) = (int)Const_820C24B0;
+    *(int*)(p0 + 416) = (int)Const_820C24C8;
+    *(int*)(p0 + 720) = (int)Const_820C24D4;
+    *(int*)(p0 + 788) = (int)Const_820C2508;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
+    *(int*)((p0 + 2288) + 0) = (int)Const_820C2514;
     LinearHelper_82161668();
     int v2 = LinearHelper_82520AB0(p0);
     return v2;
@@ -4448,7 +5152,7 @@ int Linear_82529938(int p0) // retail 82529938
 int Linear_8252A6C8(int p0) // retail 8252A6C8
 {
     LinearHelper_82523D70();
-    *(int*)((p0 + 2320) + 0) = 0x8207C61C;
+    *(int*)((p0 + 2320) + 0) = (int)Const_8207C61C;
     *(int*)((p0 + 2320) + 4) = 0;
     *(int*)((p0 + 2320) + 8) = 0;
     *(int*)((p0 + 2320) + 12) = 0;
@@ -4458,35 +5162,35 @@ int Linear_8252A6C8(int p0) // retail 8252A6C8
     *(int*)((p0 + 2320) + 28) = 0;
     *(int*)((p0 + 2320) + 32) = 0;
     *(int*)((p0 + 2320) + 36) = 0;
-    *(int*)(p0 + 416) = 0x820C2AC8;
-    *(int*)(p0 + 720) = 0x820C2AD4;
-    *(int*)(p0 + 788) = 0x820C2B08;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 0) = 0x820C2598;
-    *(int*)(p0 + 24) = 0x820C2A78;
-    *(int*)(p0 + 32) = 0x820C2A90;
-    *(int*)(p0 + 52) = 0x820C2AA8;
-    *(int*)(p0 + 64) = 0x820C2AB0;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
-    *(int*)((p0 + 2320) + 0) = 0x820C2B14;
+    *(int*)(p0 + 416) = (int)Const_820C2AC8;
+    *(int*)(p0 + 720) = (int)Const_820C2AD4;
+    *(int*)(p0 + 788) = (int)Const_820C2B08;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 0) = (int)Const_820C2598;
+    *(int*)(p0 + 24) = (int)Const_820C2A78;
+    *(int*)(p0 + 32) = (int)Const_820C2A90;
+    *(int*)(p0 + 52) = (int)Const_820C2AA8;
+    *(int*)(p0 + 64) = (int)Const_820C2AB0;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
+    *(int*)((p0 + 2320) + 0) = (int)Const_820C2B14;
     return p0;
 }
 
 int Linear_8252A818(int p0) // retail 8252A818
 {
-    *(int*)(p0 + 0) = 0x820C2598;
-    *(int*)(p0 + 24) = 0x820C2A78;
-    *(int*)(p0 + 32) = 0x820C2A90;
-    *(int*)(p0 + 52) = 0x820C2AA8;
-    *(int*)(p0 + 64) = 0x820C2AB0;
-    *(int*)(p0 + 416) = 0x820C2AC8;
-    *(int*)(p0 + 720) = 0x820C2AD4;
-    *(int*)(p0 + 788) = 0x820C2B08;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
-    *(int*)((p0 + 2320) + 0) = 0x820C2B14;
+    *(int*)(p0 + 0) = (int)Const_820C2598;
+    *(int*)(p0 + 24) = (int)Const_820C2A78;
+    *(int*)(p0 + 32) = (int)Const_820C2A90;
+    *(int*)(p0 + 52) = (int)Const_820C2AA8;
+    *(int*)(p0 + 64) = (int)Const_820C2AB0;
+    *(int*)(p0 + 416) = (int)Const_820C2AC8;
+    *(int*)(p0 + 720) = (int)Const_820C2AD4;
+    *(int*)(p0 + 788) = (int)Const_820C2B08;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
+    *(int*)((p0 + 2320) + 0) = (int)Const_820C2B14;
     LinearHelper_82161668();
     int v2 = LinearHelper_82523F58(p0);
     return v2;
@@ -4494,17 +5198,17 @@ int Linear_8252A818(int p0) // retail 8252A818
 
 int Linear_8252BAE0(int p0) // retail 8252BAE0
 {
-    *(int*)(p0 + 0) = 0x820C30F0;
-    *(int*)(p0 + 24) = 0x820C3560;
-    *(int*)(p0 + 32) = 0x820C3578;
-    *(int*)(p0 + 52) = 0x820C3590;
-    *(int*)(p0 + 64) = 0x820C3598;
-    *(int*)(p0 + 416) = 0x820C35B0;
-    *(int*)(p0 + 720) = 0x820C35BC;
-    *(int*)(p0 + 788) = 0x820C35F0;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C30F0;
+    *(int*)(p0 + 24) = (int)Const_820C3560;
+    *(int*)(p0 + 32) = (int)Const_820C3578;
+    *(int*)(p0 + 52) = (int)Const_820C3590;
+    *(int*)(p0 + 64) = (int)Const_820C3598;
+    *(int*)(p0 + 416) = (int)Const_820C35B0;
+    *(int*)(p0 + 720) = (int)Const_820C35BC;
+    *(int*)(p0 + 788) = (int)Const_820C35F0;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_825171E0();
     return v1;
 }
@@ -4518,17 +5222,17 @@ int Linear_8252D160(int p0) // retail 8252D160
 
 int Linear_825300F8(int p0) // retail 825300F8
 {
-    *(int*)(p0 + 0) = 0x820C3D60;
-    *(int*)(p0 + 24) = 0x820C4240;
-    *(int*)(p0 + 32) = 0x820C4258;
-    *(int*)(p0 + 52) = 0x820C4270;
-    *(int*)(p0 + 64) = 0x820C4278;
-    *(int*)(p0 + 416) = 0x820C4290;
-    *(int*)(p0 + 720) = 0x820C429C;
-    *(int*)(p0 + 788) = 0x820C42D0;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C3D60;
+    *(int*)(p0 + 24) = (int)Const_820C4240;
+    *(int*)(p0 + 32) = (int)Const_820C4258;
+    *(int*)(p0 + 52) = (int)Const_820C4270;
+    *(int*)(p0 + 64) = (int)Const_820C4278;
+    *(int*)(p0 + 416) = (int)Const_820C4290;
+    *(int*)(p0 + 720) = (int)Const_820C429C;
+    *(int*)(p0 + 788) = (int)Const_820C42D0;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_82523F58_a0();
     return v1;
 }
@@ -4542,51 +5246,51 @@ int Linear_825301E8(int p0) // retail 825301E8
 
 int Linear_82530E30(int p0) // retail 82530E30
 {
-    *(int*)(p0 + 0) = 0x820C43C8;
-    *(int*)(p0 + 24) = 0x820C48A8;
-    *(int*)(p0 + 32) = 0x820C48C0;
-    *(int*)(p0 + 52) = 0x820C48D8;
-    *(int*)(p0 + 64) = 0x820C48E0;
-    *(int*)(p0 + 416) = 0x820C48F8;
-    *(int*)(p0 + 720) = 0x820C4904;
-    *(int*)(p0 + 788) = 0x820C4938;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C43C8;
+    *(int*)(p0 + 24) = (int)Const_820C48A8;
+    *(int*)(p0 + 32) = (int)Const_820C48C0;
+    *(int*)(p0 + 52) = (int)Const_820C48D8;
+    *(int*)(p0 + 64) = (int)Const_820C48E0;
+    *(int*)(p0 + 416) = (int)Const_820C48F8;
+    *(int*)(p0 + 720) = (int)Const_820C4904;
+    *(int*)(p0 + 788) = (int)Const_820C4938;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_82523F58_a0();
     return v1;
 }
 
 int Linear_825339A8(int p0) // retail 825339A8
 {
-    *(int*)(p0 + 0) = 0x820C5418;
-    *(int*)(p0 + 24) = 0x820C58F8;
-    *(int*)(p0 + 32) = 0x820C5910;
-    *(int*)(p0 + 52) = 0x820C5928;
-    *(int*)(p0 + 64) = 0x820C5930;
-    *(int*)(p0 + 416) = 0x820C5948;
-    *(int*)(p0 + 720) = 0x820C5954;
-    *(int*)(p0 + 788) = 0x820C5988;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C5418;
+    *(int*)(p0 + 24) = (int)Const_820C58F8;
+    *(int*)(p0 + 32) = (int)Const_820C5910;
+    *(int*)(p0 + 52) = (int)Const_820C5928;
+    *(int*)(p0 + 64) = (int)Const_820C5930;
+    *(int*)(p0 + 416) = (int)Const_820C5948;
+    *(int*)(p0 + 720) = (int)Const_820C5954;
+    *(int*)(p0 + 788) = (int)Const_820C5988;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_82523F58_a0();
     return v1;
 }
 
 int Linear_825340C8(int p0) // retail 825340C8
 {
-    *(int*)(p0 + 0) = 0x820C5A80;
-    *(int*)(p0 + 24) = 0x820C5F60;
-    *(int*)(p0 + 32) = 0x820C5F78;
-    *(int*)(p0 + 52) = 0x820C5F90;
-    *(int*)(p0 + 64) = 0x820C5F98;
-    *(int*)(p0 + 416) = 0x820C5FB0;
-    *(int*)(p0 + 720) = 0x820C5FBC;
-    *(int*)(p0 + 788) = 0x820C5FF0;
-    *(int*)(p0 + 1152) = 0x820C35FC;
-    *(int*)(p0 + 1156) = 0x820C5FFC;
-    *(int*)(p0 + 1164) = 0x820BE9DC;
+    *(int*)(p0 + 0) = (int)Const_820C5A80;
+    *(int*)(p0 + 24) = (int)Const_820C5F60;
+    *(int*)(p0 + 32) = (int)Const_820C5F78;
+    *(int*)(p0 + 52) = (int)Const_820C5F90;
+    *(int*)(p0 + 64) = (int)Const_820C5F98;
+    *(int*)(p0 + 416) = (int)Const_820C5FB0;
+    *(int*)(p0 + 720) = (int)Const_820C5FBC;
+    *(int*)(p0 + 788) = (int)Const_820C5FF0;
+    *(int*)(p0 + 1152) = (int)Const_820C35FC;
+    *(int*)(p0 + 1156) = (int)Const_820C5FFC;
+    *(int*)(p0 + 1164) = (int)Const_820BE9DC;
     int v1 = LinearHelper_82523F58_a0();
     return v1;
 }
@@ -4602,14 +5306,14 @@ int Linear_82534368(int p0, int p1) // retail 82534368
 int Linear_8253E470(int p0) // retail 8253E470
 {
     int t1 = *(int*)(p0 + 56);
-    *(int*)(p0 + 52) = 0x8209EE24;
+    *(int*)(p0 + 52) = (int)Const_8209EE24;
     LinearHelper_82742480(t1);
-    *(int*)(p0 + 52) = 0x8209EE18;
-    *(int*)(p0 + 20) = 0x8209EE30;
+    *(int*)(p0 + 52) = (int)Const_8209EE18;
+    *(int*)(p0 + 20) = (int)Const_8209EE30;
     int t2 = *(int*)(p0 + 16);
-    *(int*)(p0 + 12) = 0x8209EE24;
+    *(int*)(p0 + 12) = (int)Const_8209EE24;
     LinearHelper_82742480(t2);
-    *(int*)(p0 + 12) = 0x8209EE18;
+    *(int*)(p0 + 12) = (int)Const_8209EE18;
     int v3 = LinearHelper_8267EB38(p0);
     return v3;
 }
@@ -4631,9 +5335,9 @@ int Linear_8253EB10(int p0, int p1) // retail 8253EB10
 
 int Linear_82543178(int p0) // retail 82543178
 {
-    *(int*)(p0 + 0) = 0x820C76F4;
+    *(int*)(p0 + 0) = (int)Const_820C76F4;
     LinearHelper_8243A028((p0 + 56));
-    *(int*)((p0 + 36) + 0) = 0x820ACE24;
+    *(int*)((p0 + 36) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
     int v3 = LinearHelper_8213BFF8((p0 + 8), 1, 0);
     return v3;
@@ -4641,14 +5345,14 @@ int Linear_82543178(int p0) // retail 82543178
 
 int Linear_8254D288(int p0) // retail 8254D288
 {
-    *(int*)((p0 + 4) + 0) = 0x820E62D4;
+    *(int*)((p0 + 4) + 0) = (int)Const_820E62D4;
     *(int*)((p0 + 4) + 12) = 0;
     *(int*)((p0 + 4) + 4) = (p0 + 4);
     *(int*)((p0 + 4) + 8) = (p0 + 4);
-    *(int*)(p0 + 20) = 0x82083EB0;
+    *(int*)(p0 + 20) = (int)Const_82083EB0;
     *(char*)(p0 + 24) = 0;
-    *(int*)(p0 + 0) = 0x820C7D00;
-    *(int*)(p0 + 20) = 0x8207C2F0;
+    *(int*)(p0 + 0) = (int)Const_820C7D00;
+    *(int*)(p0 + 20) = (int)Const_8207C2F0;
     LinearHelper_8213BFF8((p0 + 28), 0, 0);
     *(int*)(p0 + 60) = 0;
     *(int*)(p0 + 64) = 0;
@@ -4669,8 +5373,8 @@ int Linear_8254D898(int p0) // retail 8254D898
 
 int Linear_82550788(int p0, int p1) // retail 82550788
 {
-    *(int*)(p0 + 0) = 0x820C7D20;
-    *(int*)((p0 + 8) + 0) = 0x820ACE24;
+    *(int*)(p0 + 0) = (int)Const_820C7D20;
+    *(int*)((p0 + 8) + 0) = (int)Const_820ACE24;
     *(int*)((p0 + 8) + 4) = 0;
     LinearHelper_8213B6D8((p0 + 16), 0, 0);
     LinearHelper_82459B70_a2((p0 + 8), p1);
@@ -4680,11 +5384,11 @@ int Linear_82550788(int p0, int p1) // retail 82550788
 
 int Linear_825507F0(int p0) // retail 825507F0
 {
-    *(int*)(p0 + 0) = 0x820C7D20;
+    *(int*)(p0 + 0) = (int)Const_820C7D20;
     LinearHelper_8213B6D8((p0 + 16), 1, 0);
-    *(int*)((p0 + 8) + 0) = 0x820ACE24;
+    *(int*)((p0 + 8) + 0) = (int)Const_820ACE24;
     int v2 = LinearHelper_8245B9B8();
-    *(int*)(p0 + 0) = 0x820C7CF0;
+    *(int*)(p0 + 0) = (int)Const_820C7CF0;
     return v2;
 }
 
@@ -4712,8 +5416,8 @@ int Linear_82563778(int p0) // retail 82563778
 
 int Linear_8256B350(int p0) // retail 8256B350
 {
-    *(int*)(p0 + 112) = 0x820CA414;
-    *(int*)(p0 + 0) = 0x820CA428;
+    *(int*)(p0 + 112) = (int)Const_820CA414;
+    *(int*)(p0 + 0) = (int)Const_820CA428;
     LinearHelper_82570478(((p0 + 16) + 60));
     LinearHelper_82570130(((p0 + 16) + 48));
     int v3 = LinearHelper_8213BFF8((p0 + 16), 1, 0);
@@ -4798,11 +5502,11 @@ int Linear_82583060(int p0) // retail 82583060
 
 int Linear_82587CD8(int p0) // retail 82587CD8
 {
-    *(int*)(p0 + 0) = 0x820D332C;
+    *(int*)(p0 + 0) = (int)Const_820D332C;
     LinearHelper_8258E300((p0 + 64));
     LinearHelper_8258E160((p0 + 52));
     int v3 = LinearHelper_8258E160((p0 + 40));
-    *(int*)(p0 + 0) = 0x820D3270;
+    *(int*)(p0 + 0) = (int)Const_820D3270;
     return v3;
 }
 
@@ -4852,50 +5556,50 @@ int Linear_825933C0(int p0, int p1) // retail 825933C0
 
 int Linear_82593DB0(int p0) // retail 82593DB0
 {
-    *(int*)(p0 + 0) = 0x820D3C10;
-    *(int*)(p0 + 24) = 0x820D3D90;
-    *(int*)(p0 + 32) = 0x820D3DA8;
-    *(int*)(p0 + 52) = 0x820D3DC0;
-    *(int*)(p0 + 64) = 0x820D3DC8;
+    *(int*)(p0 + 0) = (int)Const_820D3C10;
+    *(int*)(p0 + 24) = (int)Const_820D3D90;
+    *(int*)(p0 + 32) = (int)Const_820D3DA8;
+    *(int*)(p0 + 52) = (int)Const_820D3DC0;
+    *(int*)(p0 + 64) = (int)Const_820D3DC8;
     LinearHelper_8213BFF8((p0 + 2728), 1, 0);
     LinearHelper_821FF1D0((p0 + 2700));
     LinearHelper_821FF1D0((p0 + 2684));
     LinearHelper_825986D0((p0 + 2644));
     LinearHelper_821FF1D0((p0 + 2392));
     LinearHelper_821FF1D0((p0 + 2376));
-    *(int*)(p0 + 0) = 0x820D3A20;
-    *(int*)(p0 + 24) = 0x820D3BA0;
-    *(int*)(p0 + 32) = 0x820D3BB8;
-    *(int*)(p0 + 52) = 0x820D3BD0;
-    *(int*)(p0 + 64) = 0x820D3BD8;
-    *(int*)(p0 + 1840) = 0x8208E040;
+    *(int*)(p0 + 0) = (int)Const_820D3A20;
+    *(int*)(p0 + 24) = (int)Const_820D3BA0;
+    *(int*)(p0 + 32) = (int)Const_820D3BB8;
+    *(int*)(p0 + 52) = (int)Const_820D3BD0;
+    *(int*)(p0 + 64) = (int)Const_820D3BD8;
+    *(int*)(p0 + 1840) = (int)Const_8208E040;
     int v7 = LinearHelper_82398E60(p0);
     return v7;
 }
 
 int Linear_8259F360(int p0) // retail 8259F360
 {
-    *(int*)(p0 + 0) = 0x820D8418;
+    *(int*)(p0 + 0) = (int)Const_820D8418;
     LinearHelper_8213BFF8((p0 + 24), 1, 0);
-    *(int*)(p0 + 0) = 0x82075144;
+    *(int*)(p0 + 0) = (int)Const_82075144;
     int v2 = LinearHelper_8270E458((p0 + 8));
     return v2;
 }
 
 int Linear_8259F500(int p0) // retail 8259F500
 {
-    *(int*)(p0 + 0) = 0x820D8A50;
+    *(int*)(p0 + 0) = (int)Const_820D8A50;
     LinearHelper_8213BFF8((p0 + 24), 1, 0);
-    *(int*)(p0 + 0) = 0x82075144;
+    *(int*)(p0 + 0) = (int)Const_82075144;
     int v2 = LinearHelper_8270E458((p0 + 8));
     return v2;
 }
 
 int Linear_8259F638(int p0) // retail 8259F638
 {
-    *(int*)(p0 + 0) = 0x820D8A84;
+    *(int*)(p0 + 0) = (int)Const_820D8A84;
     LinearHelper_8213BFF8((p0 + 24), 1, 0);
-    *(int*)(p0 + 0) = 0x82075144;
+    *(int*)(p0 + 0) = (int)Const_82075144;
     int v2 = LinearHelper_8270E458((p0 + 8));
     return v2;
 }
@@ -4909,12 +5613,12 @@ int Linear_825BA7A0(int p0, int p1) // retail 825BA7A0
 
 int Linear_825D51A8(int p0) // retail 825D51A8
 {
-    *(int*)(p0 + 0) = 0x820D81A0;
-    *(int*)(p0 + 24) = 0x820D8374;
-    *(int*)(p0 + 32) = 0x820D838C;
-    *(int*)(p0 + 52) = 0x820D83A4;
-    *(int*)(p0 + 64) = 0x820D83AC;
-    *(int*)((p0 + 416) + 0) = 0x820D83C4;
+    *(int*)(p0 + 0) = (int)Const_820D81A0;
+    *(int*)(p0 + 24) = (int)Const_820D8374;
+    *(int*)(p0 + 32) = (int)Const_820D838C;
+    *(int*)(p0 + 52) = (int)Const_820D83A4;
+    *(int*)(p0 + 64) = (int)Const_820D83AC;
+    *(int*)((p0 + 416) + 0) = (int)Const_820D83C4;
     LinearHelper_825D55F8();
     LinearHelper_824ED928((p0 + 416));
     int v3 = LinearHelper_82395F48(p0);
@@ -4923,9 +5627,9 @@ int Linear_825D51A8(int p0) // retail 825D51A8
 
 int Linear_825D6A18(int p0) // retail 825D6A18
 {
-    *(int*)(p0 + 0) = 0x820D9DA0;
+    *(int*)(p0 + 0) = (int)Const_820D9DA0;
     LinearHelper_8213BFF8((p0 + 96), 1, 0);
-    *(int*)(p0 + 0) = 0x82075144;
+    *(int*)(p0 + 0) = (int)Const_82075144;
     int v2 = LinearHelper_8270E458((p0 + 8));
     return v2;
 }
@@ -4968,9 +5672,9 @@ int Linear_825D98F0(int p0) // retail 825D98F0
 int Linear_8260A1E8(int p0) // retail 8260A1E8
 {
     *(int*)(p0 + 4) = 0;
-    *(int*)(p0 + 8) = 0x820E6A88;
-    *(int*)(p0 + 0) = 0x820E6C30;
-    *(int*)(p0 + 8) = 0x820E6B1C;
+    *(int*)(p0 + 8) = (int)Const_820E6A88;
+    *(int*)(p0 + 0) = (int)Const_820E6C30;
+    *(int*)(p0 + 8) = (int)Const_820E6B1C;
     LinearHelper_8260A250((p0 + 12), 1);
     return p0;
 }
@@ -4978,11 +5682,11 @@ int Linear_8260A1E8(int p0) // retail 8260A1E8
 int Linear_8260A4B0(int p0) // retail 8260A4B0
 {
     LinearHelper_8260A1E8();
-    *(int*)(p0 + 0) = 0x820E6C30;
-    *(int*)(p0 + 8) = 0x820E6B34;
+    *(int*)(p0 + 0) = (int)Const_820E6C30;
+    *(int*)(p0 + 8) = (int)Const_820E6B34;
     LinearHelper_8260A250((p0 + 52), 1);
-    *(int*)(p0 + 0) = 0x820E6B24;
-    *(int*)(p0 + 8) = 0x820E6B34;
+    *(int*)(p0 + 0) = (int)Const_820E6B24;
+    *(int*)(p0 + 8) = (int)Const_820E6B34;
     return p0;
 }
 
@@ -5022,11 +5726,11 @@ int Linear_826120F8(int p0) // retail 826120F8
 
 int Linear_82614988(int p0) // retail 82614988
 {
-    *(int*)(p0 + 0) = 0x820E5DC0;
-    *(int*)(p0 + 24) = 0x820E5EC4;
-    *(int*)(p0 + 32) = 0x820E5EDC;
-    *(int*)(p0 + 52) = 0x820E5EF4;
-    *(int*)(p0 + 64) = 0x820E5EFC;
+    *(int*)(p0 + 0) = (int)Const_820E5DC0;
+    *(int*)(p0 + 24) = (int)Const_820E5EC4;
+    *(int*)(p0 + 32) = (int)Const_820E5EDC;
+    *(int*)(p0 + 52) = (int)Const_820E5EF4;
+    *(int*)(p0 + 64) = (int)Const_820E5EFC;
     LinearHelper_8213BFF8((p0 + 256), 1, 0);
     int v2 = LinearHelper_82398E60(p0);
     return v2;
@@ -5058,14 +5762,14 @@ int Linear_82615B60(int p0) // retail 82615B60
 {
     int t1 = *(int*)(p0 - 344);
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 344) = 0x820E72A4;
+    *(int*)((t2 + p0) - 344) = (int)Const_820E72A4;
     int t3 = *(int*)(p0 - 344);
     int t4 = *(int*)(t3 + 8);
-    *(int*)((t4 + p0) - 344) = 0x820E72B0;
+    *(int*)((t4 + p0) - 344) = (int)Const_820E72B0;
     int t5 = *(int*)(p0 - 344);
     int t6 = *(int*)(t5 + 8);
     *(int*)((t6 + p0) - 348) = (t6 - 356);
-    *(int*)((p0 - 8) + 0) = 0x820ACE50;
+    *(int*)((p0 - 8) + 0) = (int)Const_820ACE50;
     LinearHelper_8245B938_a0();
     int v2 = LinearHelper_8260F700((p0 - 336));
     return v2;
@@ -5084,9 +5788,9 @@ int Linear_82616398(int p0) // retail 82616398
 int Linear_8261B080(int p0) // retail 8261B080
 {
     int t1 = *(int*)(p0 - 4);
-    *(int*)((p0 - 8) + 0) = 0x820E69FC;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E69FC;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 4) = 0x820E6A1C;
+    *(int*)((t2 + p0) - 4) = (int)Const_820E6A1C;
     int v1 = LinearHelper_82691FC0();
     int v2 = LinearHelper_8261B290(v1, (p0 - 8));
     return v2;
@@ -5095,9 +5799,9 @@ int Linear_8261B080(int p0) // retail 8261B080
 int Linear_8261B1C0(int p0) // retail 8261B1C0
 {
     int t1 = *(int*)(p0 - 4);
-    *(int*)((p0 - 8) + 0) = 0x820E69FC;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E69FC;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 4) = 0x820E6A24;
+    *(int*)((t2 + p0) - 4) = (int)Const_820E6A24;
     int v1 = LinearHelper_82691FC0();
     int v2 = LinearHelper_8261B3A8(v1, (p0 - 8));
     return v2;
@@ -5105,7 +5809,7 @@ int Linear_8261B1C0(int p0) // retail 8261B1C0
 
 int Linear_8261B780(int p0) // retail 8261B780
 {
-    *(int*)(p0 + 0) = 0x820E7590;
+    *(int*)(p0 + 0) = (int)Const_820E7590;
     LinearHelper_827438C0((p0 + 32));
     LinearHelper_827438A0(((p0 + 32) + 8));
     *(int*)(p0 + 20) = 1;
@@ -5115,13 +5819,13 @@ int Linear_8261B780(int p0) // retail 8261B780
     *(int*)(p0 + 24) = 0;
     *(int*)(p0 + 48) = 0;
     *(int*)(p0 + 52) = 0;
-    *(int*)(p0 + 56) = 0x820E5958;
-    *(int*)(p0 + 60) = 0x820E5958;
+    *(int*)(p0 + 56) = (int)Const_820E5958;
+    *(int*)(p0 + 60) = (int)Const_820E5958;
     *(int*)(p0 + 64) = 0;
-    *(int*)(p0 + 0) = 0x820E6A5C;
-    *(int*)(p0 + 56) = 0x820E6A80;
-    *(int*)(p0 + 60) = 0x820E6A84;
-    *(int*)((p0 + 68) + 0) = 0x8209EE30;
+    *(int*)(p0 + 0) = (int)Const_820E6A5C;
+    *(int*)(p0 + 56) = (int)Const_820E6A80;
+    *(int*)(p0 + 60) = (int)Const_820E6A84;
+    *(int*)((p0 + 68) + 0) = (int)Const_8209EE30;
     LinearHelper_82B672E4(((p0 + 68) + 4));
     *(int*)((p0 + 68) + 36) = 0;
     *(int*)((p0 + 68) + 40) = 0;
@@ -5140,9 +5844,9 @@ int Linear_82623358(int p0) // retail 82623358
 int Linear_826273B8(int p0) // retail 826273B8
 {
     int t1 = *(int*)(p0 - 148);
-    *(int*)(p0 - 152) = 0x820E74A4;
+    *(int*)(p0 - 152) = (int)Const_820E74A4;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 148) = 0x820E74AC;
+    *(int*)((t2 + p0) - 148) = (int)Const_820E74AC;
     LinearHelper_8267E1E0((p0 - 16));
     int v2 = LinearHelper_82627640((p0 - 16));
     return v2;
@@ -5150,7 +5854,7 @@ int Linear_826273B8(int p0) // retail 826273B8
 
 int Linear_82627418(int p0, int p1, int p2, int p3, int p4) // retail 82627418
 {
-    *(int*)(p0 + 0) = 0x820E69FC;
+    *(int*)(p0 + 0) = (int)Const_820E69FC;
     LinearHelper_8213BFF8((p0 + 8), 0, 0);
     LinearHelper_8213BFF8((p0 + 36), 0, 0);
     *(int*)(p0 + 4) = p1;
@@ -5163,9 +5867,9 @@ int Linear_82627418(int p0, int p1, int p2, int p3, int p4) // retail 82627418
 int Linear_82627640(int p0) // retail 82627640
 {
     int t1 = *(int*)(p0 - 132);
-    *(int*)(p0 - 136) = 0x820E691C;
+    *(int*)(p0 - 136) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 132) = 0x820E6A3C;
+    *(int*)((t2 + p0) - 132) = (int)Const_820E6A3C;
     LinearHelper_82609EB0((p0 - 48));
     int v2 = LinearHelper_8261E8E8((p0 - 128));
     return v2;
@@ -5173,7 +5877,7 @@ int Linear_82627640(int p0) // retail 82627640
 
 int Linear_82627890(int p0, int p1, int p2, int p3) // retail 82627890
 {
-    *(int*)(p0 + 0) = 0x820E69FC;
+    *(int*)(p0 + 0) = (int)Const_820E69FC;
     LinearHelper_8213BFF8((p0 + 8), 0, 0);
     LinearHelper_8213BFF8((p0 + 36), 0, 0);
     *(int*)(p0 + 4) = p1;
@@ -5185,10 +5889,10 @@ int Linear_82627890(int p0, int p1, int p2, int p3) // retail 82627890
 int Linear_8262EF08(int p0) // retail 8262EF08
 {
     int t1 = *(int*)(p0 - 144);
-    *(int*)(p0 - 148) = 0x820E691C;
+    *(int*)(p0 - 148) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 144) = 0x820E68EC;
-    *(int*)((p0 - 8) + 0) = 0x820E681C;
+    *(int*)((t2 + p0) - 144) = (int)Const_820E68EC;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
     int v2 = LinearHelper_82627640((p0 - 12));
     return v2;
@@ -5197,9 +5901,9 @@ int Linear_8262EF08(int p0) // retail 8262EF08
 int Linear_82631790(int p0) // retail 82631790
 {
     int t1 = *(int*)(p0 - 204);
-    *(int*)(p0 - 208) = 0x820E68D8;
+    *(int*)(p0 - 208) = (int)Const_820E68D8;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 204) = 0x820E68DC;
+    *(int*)((t2 + p0) - 204) = (int)Const_820E68DC;
     LinearHelper_8261E8E8((p0 - 80));
     LinearHelper_8261E8E8((p0 - 160));
     int v3 = LinearHelper_8261B080((p0 - 200));
@@ -5209,19 +5913,19 @@ int Linear_82631790(int p0) // retail 82631790
 int Linear_82631B80(int p0) // retail 82631B80
 {
     int t1 = *(int*)(p0 - 240);
-    *(int*)(p0 - 244) = 0x820E691C;
+    *(int*)(p0 - 244) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 240) = 0x820E6920;
+    *(int*)((t2 + p0) - 240) = (int)Const_820E6920;
     LinearHelper_8265D730((p0 - 68));
-    *(int*)((p0 - 76) + 0) = 0x820E681C;
+    *(int*)((p0 - 76) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
-    *(int*)((p0 - 84) + 0) = 0x820E681C;
+    *(int*)((p0 - 84) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
-    *(int*)((p0 - 92) + 0) = 0x820E681C;
+    *(int*)((p0 - 92) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
-    *(int*)((p0 - 100) + 0) = 0x820E681C;
+    *(int*)((p0 - 100) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
-    *(int*)((p0 - 108) + 0) = 0x820E681C;
+    *(int*)((p0 - 108) + 0) = (int)Const_820E681C;
     LinearHelper_82695300_a1((p0 - 108));
     int v7 = LinearHelper_82627640((p0 - 108));
     return v7;
@@ -5230,10 +5934,10 @@ int Linear_82631B80(int p0) // retail 82631B80
 int Linear_82638208(int p0) // retail 82638208
 {
     int t1 = *(int*)(p0 - 140);
-    *(int*)(p0 - 144) = 0x820E691C;
+    *(int*)(p0 - 144) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 140) = 0x820E5F68;
-    *(int*)((p0 - 8) + 0) = 0x820E681C;
+    *(int*)((t2 + p0) - 140) = (int)Const_820E5F68;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E681C;
     LinearHelper_82695300_a1((p0 - 8));
     int v2 = LinearHelper_82627640((p0 - 8));
     return v2;
@@ -5243,7 +5947,7 @@ int Linear_8263D168(int p0) // retail 8263D168
 {
     int t1 = *(int*)(p0 - 320);
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 320) = 0x820E5F28;
+    *(int*)((t2 + p0) - 320) = (int)Const_820E5F28;
     int v1 = LinearHelper_82692378();
     int v2 = LinearHelper_82692440((v1 + 4), (p0 - 168));
     int v3 = LinearHelper_82692378_a1(v2);
@@ -5251,7 +5955,7 @@ int Linear_8263D168(int p0) // retail 8263D168
     LinearHelper_8261E8E8((p0 - 84));
     LinearHelper_8261E8E8((p0 - 168));
     LinearHelper_8265D730((p0 - 284));
-    *(int*)((p0 - 292) + 0) = 0x820E681C;
+    *(int*)((p0 - 292) + 0) = (int)Const_820E681C;
     int v8 = LinearHelper_82695300();
     return v8;
 }
@@ -5259,10 +5963,10 @@ int Linear_8263D168(int p0) // retail 8263D168
 int Linear_8263E8B0(int p0) // retail 8263E8B0
 {
     int t1 = *(int*)(p0 - 140);
-    *(int*)(p0 - 144) = 0x820E691C;
+    *(int*)(p0 - 144) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 140) = 0x820E5F38;
-    *(int*)((p0 - 8) + 0) = 0x820E68C0;
+    *(int*)((t2 + p0) - 140) = (int)Const_820E5F38;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E68C0;
     LinearHelper_82695370((p0 - 8));
     int v2 = LinearHelper_82627640((p0 - 8));
     return v2;
@@ -5271,9 +5975,9 @@ int Linear_8263E8B0(int p0) // retail 8263E8B0
 int Linear_826421D8(int p0) // retail 826421D8
 {
     int t1 = *(int*)(p0 - 268);
-    *(int*)(p0 - 272) = 0x820E691C;
+    *(int*)(p0 - 272) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 268) = 0x820E5F74;
+    *(int*)((t2 + p0) - 268) = (int)Const_820E5F74;
     LinearHelper_8265D730((p0 - 76));
     LinearHelper_8267F1C8((p0 - 128));
     int v3 = LinearHelper_82627640((p0 - 136));
@@ -5293,8 +5997,8 @@ int Linear_8264D9E0(int p0, int p1) // retail 8264D9E0
 {
     char s[132];
     LinearHelper_8264F568();
-    *(int*)(p0 + 0) = 0x820E6558;
-    *(int*)((p0 + 76) + 0) = 0x820E681C;
+    *(int*)(p0 + 0) = (int)Const_820E6558;
+    *(int*)((p0 + 76) + 0) = (int)Const_820E681C;
     *(int*)((p0 + 76) + 4) = 0;
     LinearHelper_82690E78((p0 + 76), p1);
     int t1 = *(int*)(p1 + 4);
@@ -5311,7 +6015,7 @@ int Linear_8264D9E0(int p0, int p1) // retail 8264D9E0
 
 int Linear_8264F7F8(int p0) // retail 8264F7F8
 {
-    *(int*)(p0 + 0) = 0x820E6530;
+    *(int*)(p0 + 0) = (int)Const_820E6530;
     LinearHelper_8213BFF8((p0 + 48), 1, 0);
     LinearHelper_8213BFF8((p0 + 20), 1, 0);
     int v3 = LinearHelper_8264F220(p0);
@@ -5320,33 +6024,33 @@ int Linear_8264F7F8(int p0) // retail 8264F7F8
 
 int Linear_8264F8C0(int p0) // retail 8264F8C0
 {
-    *(int*)(p0 + 0) = 0x820E61C0;
+    *(int*)(p0 + 0) = (int)Const_820E61C0;
     LinearHelper_8213BFF8((p0 + 16), 1, 0);
     int v2 = LinearHelper_8267F5F8((p0 + 4));
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v2;
 }
 
 int Linear_826505D0(int p0) // retail 826505D0
 {
     int t1 = *(int*)(p0 + 8);
-    *(int*)(p0 + 0) = 0x820E6D58;
-    *(int*)((p0 + 4) + 0) = 0x820E6D5C;
+    *(int*)(p0 + 0) = (int)Const_820E6D58;
+    *(int*)((p0 + 4) + 0) = (int)Const_820E6D5C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) + 8) = 0x820E6D60;
+    *(int*)((t2 + p0) + 8) = (int)Const_820E6D60;
     LinearHelper_826819B8((p0 + 16));
     int v2 = LinearHelper_8261B1C0(((p0 + 4) + 8));
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v2;
 }
 
 int Linear_82654BE0(int p0) // retail 82654BE0
 {
     int t1 = *(int*)(p0 - 12);
-    *(int*)(p0 - 16) = 0x820E605C;
+    *(int*)(p0 - 16) = (int)Const_820E605C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 12) = 0x820E6060;
-    *(int*)((p0 - 8) + 0) = 0x820E6068;
+    *(int*)((t2 + p0) - 12) = (int)Const_820E6060;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E6068;
     LinearHelper_82695258((p0 - 8));
     int v2 = LinearHelper_8261B080((p0 - 8));
     return v2;
@@ -5355,10 +6059,10 @@ int Linear_82654BE0(int p0) // retail 82654BE0
 int Linear_826559A8(int p0) // retail 826559A8
 {
     int t1 = *(int*)(p0 - 32);
-    *(int*)(p0 - 36) = 0x820E67F0;
+    *(int*)(p0 - 36) = (int)Const_820E67F0;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 32) = 0x820E67F4;
-    *(int*)((p0 - 16) + 0) = 0x820E681C;
+    *(int*)((t2 + p0) - 32) = (int)Const_820E67F4;
+    *(int*)((p0 - 16) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
     int v2 = LinearHelper_8261B080((p0 - 28));
     return v2;
@@ -5395,11 +6099,11 @@ int Linear_82658CF8(int p0, int p1) // retail 82658CF8
 int Linear_82659040(int p0) // retail 82659040
 {
     int t1 = *(int*)(p0 - 212);
-    *(int*)(p0 - 216) = 0x820E691C;
+    *(int*)(p0 - 216) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 212) = 0x820E60E4;
+    *(int*)((t2 + p0) - 212) = (int)Const_820E60E4;
     LinearHelper_8265D730((p0 - 68));
-    *(int*)((p0 - 80) + 0) = 0x820E681C;
+    *(int*)((p0 - 80) + 0) = (int)Const_820E681C;
     LinearHelper_82695300_a1((p0 - 80));
     int v3 = LinearHelper_82627640((p0 - 80));
     return v3;
@@ -5451,10 +6155,10 @@ int Linear_8265A1A0(int p0, int p1) // retail 8265A1A0
 int Linear_8265A480(int p0) // retail 8265A480
 {
     int t1 = *(int*)(p0 - 156);
-    *(int*)(p0 - 160) = 0x820E74D8;
+    *(int*)(p0 - 160) = (int)Const_820E74D8;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 156) = 0x820E74E0;
-    *(int*)((p0 - 8) + 0) = 0x820E681C;
+    *(int*)((t2 + p0) - 156) = (int)Const_820E74E0;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E681C;
     LinearHelper_82695300_a1((p0 - 8));
     int v2 = LinearHelper_826273B8((p0 - 8));
     return v2;
@@ -5559,28 +6263,28 @@ int Linear_82661540(int p0) // retail 82661540
 
 int Linear_82662630(int p0) // retail 82662630
 {
-    *(int*)(p0 + 0) = 0x820E587C;
-    *(int*)((p0 + 4) + 0) = 0x820E5880;
-    *(int*)((p0 + 40) + 0) = 0x820E6040;
+    *(int*)(p0 + 0) = (int)Const_820E587C;
+    *(int*)((p0 + 4) + 0) = (int)Const_820E5880;
+    *(int*)((p0 + 40) + 0) = (int)Const_820E6040;
     LinearHelper_82697740();
-    *(int*)((p0 + 32) + 0) = 0x820E681C;
+    *(int*)((p0 + 32) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
     int v3 = LinearHelper_82612DF8((p0 + 4));
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v3;
 }
 
 int Linear_82663360(int p0) // retail 82663360
 {
     int t1 = *(int*)(p0 - 452);
-    *(int*)(p0 - 456) = 0x820E691C;
+    *(int*)(p0 - 456) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 452) = 0x820E5898;
+    *(int*)((t2 + p0) - 452) = (int)Const_820E5898;
     int v1 = LinearHelper_82458B88();
     LinearHelper_82417440((v1 + 112), (p0 - 312));
     LinearHelper_8265D730((p0 - 72));
-    *(int*)(p0 - 80) = 0x820E5958;
-    *(int*)((p0 - 312) + 0) = 0x820E6A88;
+    *(int*)(p0 - 80) = (int)Const_820E5958;
+    *(int*)((p0 - 312) + 0) = (int)Const_820E6A88;
     int v4 = LinearHelper_82627640((p0 - 320));
     return v4;
 }
@@ -5599,9 +6303,9 @@ int Linear_82663AE0(int p0) // retail 82663AE0
 int Linear_82664008(int p0) // retail 82664008
 {
     int t1 = *(int*)(p0 - 200);
-    *(int*)(p0 - 204) = 0x820E691C;
+    *(int*)(p0 - 204) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 200) = 0x820E58A8;
+    *(int*)((t2 + p0) - 200) = (int)Const_820E58A8;
     LinearHelper_8265D730((p0 - 68));
     int v2 = LinearHelper_82627640((p0 - 68));
     return v2;
@@ -5641,9 +6345,9 @@ int Linear_82667E00(int p0) // retail 82667E00
 int Linear_826685C0(int p0) // retail 826685C0
 {
     int t1 = *(int*)(p0 - 220);
-    *(int*)(p0 - 224) = 0x820E691C;
+    *(int*)(p0 - 224) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 220) = 0x820E5948;
+    *(int*)((t2 + p0) - 220) = (int)Const_820E5948;
     LinearHelper_8265D730((p0 - 68));
     LinearHelper_8267E910((p0 - 84));
     int v3 = LinearHelper_82627640((p0 - 88));
@@ -5653,15 +6357,15 @@ int Linear_826685C0(int p0) // retail 826685C0
 int Linear_8266EC78(int p0) // retail 8266EC78
 {
     int t1 = *(int*)(p0 + 8);
-    *(int*)(p0 + 0) = 0x820E5FFC;
-    *(int*)((p0 + 4) + 0) = 0x820E6000;
+    *(int*)(p0 + 0) = (int)Const_820E5FFC;
+    *(int*)((p0 + 4) + 0) = (int)Const_820E6000;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) + 8) = 0x820E6004;
+    *(int*)((t2 + p0) + 8) = (int)Const_820E6004;
     int v1 = LinearHelper_82692378();
     LinearHelper_82692440((v1 + 4), (p0 + 12));
     LinearHelper_8261E8E8((p0 + 12));
     int v4 = LinearHelper_8261B080(((p0 + 4) + 8));
-    *(int*)(p0 + 0) = 0x820E5958;
+    *(int*)(p0 + 0) = (int)Const_820E5958;
     return v4;
 }
 
@@ -5704,9 +6408,9 @@ int Linear_826741D0(int p0) // retail 826741D0
 int Linear_82674948(int p0) // retail 82674948
 {
     int t1 = *(int*)(p0 - 296);
-    *(int*)(p0 - 300) = 0x820E691C;
+    *(int*)(p0 - 300) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 296) = 0x820E6258;
+    *(int*)((t2 + p0) - 296) = (int)Const_820E6258;
     LinearHelper_8265D730((p0 - 72));
     LinearHelper_8268DDF0((p0 - 144));
     int v3 = LinearHelper_82627640((p0 - 164));
@@ -5716,12 +6420,12 @@ int Linear_82674948(int p0) // retail 82674948
 int Linear_82676348(int p0) // retail 82676348
 {
     int t1 = *(int*)(p0 - 152);
-    *(int*)(p0 - 156) = 0x820E691C;
+    *(int*)(p0 - 156) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 152) = 0x820E6824;
-    *(int*)((p0 - 8) + 0) = 0x820E681C;
+    *(int*)((t2 + p0) - 152) = (int)Const_820E6824;
+    *(int*)((p0 - 8) + 0) = (int)Const_820E681C;
     LinearHelper_82695300();
-    *(int*)((p0 - 20) + 0) = 0x820E6040;
+    *(int*)((p0 - 20) + 0) = (int)Const_820E6040;
     LinearHelper_82697740_a1((p0 - 20));
     int v3 = LinearHelper_82627640((p0 - 20));
     return v3;
@@ -5784,9 +6488,9 @@ int Linear_826790B0() // retail 826790B0
 int Linear_82679170(int p0) // retail 82679170
 {
     int t1 = *(int*)(p0 - 212);
-    *(int*)(p0 - 216) = 0x820E691C;
+    *(int*)(p0 - 216) = (int)Const_820E691C;
     int t2 = *(int*)(t1 + 4);
-    *(int*)((t2 + p0) - 212) = 0x820E6744;
+    *(int*)((t2 + p0) - 212) = (int)Const_820E6744;
     int t3 = *(int*)(p0 - 84);
     int v1 = LinearHelper_82692440((t3 + 100), (p0 - 80));
     int v2 = LinearHelper_823508F8(v1);
@@ -5827,12 +6531,12 @@ int Linear_82691248(int p0, int p1) // retail 82691248
 int Linear_82692670(int p0) // retail 82692670
 {
     *(int*)(p0 + 4) = 0;
-    *(int*)(p0 + 8) = 0x820E6A88;
-    *(int*)(p0 + 0) = 0x820E6C30;
-    *(int*)(p0 + 8) = 0x820E6B1C;
+    *(int*)(p0 + 8) = (int)Const_820E6A88;
+    *(int*)(p0 + 0) = (int)Const_820E6C30;
+    *(int*)(p0 + 8) = (int)Const_820E6B1C;
     LinearHelper_8260A250((p0 + 12), 1);
-    *(int*)(p0 + 0) = 0x820E6C30;
-    *(int*)(p0 + 8) = 0x820E6AFC;
+    *(int*)(p0 + 0) = (int)Const_820E6C30;
+    *(int*)(p0 + 8) = (int)Const_820E6AFC;
     LinearHelper_8260A250((p0 + 52), 1);
     LinearHelper_8260A250((p0 + 92), 1);
     return p0;
@@ -5840,11 +6544,11 @@ int Linear_82692670(int p0) // retail 82692670
 
 int Linear_82692930(int p0) // retail 82692930
 {
-    *(int*)(p0 + 0) = 0x820E6C30;
-    *(int*)(p0 + 8) = 0x820E6B34;
+    *(int*)(p0 + 0) = (int)Const_820E6C30;
+    *(int*)(p0 + 8) = (int)Const_820E6B34;
     LinearHelper_82609EB0((p0 + 52));
     int v2 = LinearHelper_82609EB0((p0 + 12));
-    *(int*)(p0 + 8) = 0x820E6A88;
+    *(int*)(p0 + 8) = (int)Const_820E6A88;
     return v2;
 }
 
@@ -6026,8 +6730,8 @@ int Linear_8269BFD0(int p0, int p1, int p2) // retail 8269BFD0
 
 int Linear_8269EB48(int p0) // retail 8269EB48
 {
-    *(int*)(p0 + 0) = 0x820E7DE8;
-    *(int*)(p0 + 20) = 0x820E7E10;
+    *(int*)(p0 + 0) = (int)Const_820E7DE8;
+    *(int*)(p0 + 20) = (int)Const_820E7E10;
     LinearHelper_8213B6D8((p0 + 28), 1, 0);
     int v2 = LinearHelper_8255CF80(p0);
     return v2;
@@ -6047,9 +6751,9 @@ int Linear_826A0E40(int p0, int p1) // retail 826A0E40
 
 int Linear_826A15A8(int p0) // retail 826A15A8
 {
-    *(int*)(p0 + 0) = 0x820E7EC8;
-    *(int*)(p0 + 20) = 0x820E7F10;
-    *(int*)((p0 + 64) + 0) = 0x820E7F18;
+    *(int*)(p0 + 0) = (int)Const_820E7EC8;
+    *(int*)(p0 + 20) = (int)Const_820E7F10;
+    *(int*)((p0 + 64) + 0) = (int)Const_820E7F18;
     LinearHelper_824EA0C0();
     int v2 = LinearHelper_8269EB48(p0);
     return v2;
@@ -6059,13 +6763,13 @@ int Linear_826A38C0(int p0) // retail 826A38C0
 {
     char s[52];
     *(int*)((p0 + 4) + 12) = 0;
-    *(int*)((p0 + 4) + 0) = 0x820E62D4;
+    *(int*)((p0 + 4) + 0) = (int)Const_820E62D4;
     *(int*)((p0 + 4) + 4) = (p0 + 4);
     *(int*)((p0 + 4) + 8) = (p0 + 4);
-    *(int*)(p0 + 20) = 0x82083EB0;
+    *(int*)(p0 + 20) = (int)Const_82083EB0;
     *(char*)(p0 + 24) = 0;
-    *(int*)(p0 + 0) = 0x820E7DE8;
-    *(int*)(p0 + 20) = 0x820E7E10;
+    *(int*)(p0 + 0) = (int)Const_820E7DE8;
+    *(int*)(p0 + 20) = (int)Const_820E7E10;
     LinearHelper_8213B6D8((p0 + 28), 0, 0);
     int v2 = LinearHelper_8213BDF8_a2((int)s, (int)Const_8207CAA8);
     LinearHelper_8213B318((p0 + 28), v2, 0, -1);
@@ -6546,7 +7250,7 @@ int Linear_826FEA48(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_8270CBE8(int p0) // retail 8270CBE8
 {
-    *(int*)(p0 + 0) = 0x820EC2E8;
+    *(int*)(p0 + 0) = (int)Const_820EC2E8;
     LinearHelper_8270D380((p0 + 144));
     *(int*)(p0 + 4) = 0;
     *(int*)(p0 + 140) = 0;
@@ -6621,7 +7325,7 @@ int Linear_8271D9E0(int p0) // retail 8271D9E0
 {
     LinearHelper_8271ECB0();
     *(int*)(p0 + 12640) = 0;
-    *(int*)(p0 + 0) = 0x82000C78;
+    *(int*)(p0 + 0) = (int)Const_82000C78;
     return p0;
 }
 
@@ -6711,9 +7415,9 @@ int Linear_8273F438(int p0) // retail 8273F438
 
 int Linear_82741C40(int p0, int p1) // retail 82741C40
 {
-    *(int*)(p0 + 0) = 0x8207512C;
+    *(int*)(p0 + 0) = (int)Const_8207512C;
     int t1 = *(int*)(p1 + 4);
-    *(int*)(p0 + 0) = 0x8207CCE4;
+    *(int*)(p0 + 0) = (int)Const_8207CCE4;
     *(int*)(p0 + 4) = t1;
     *(int*)((p0 + 8) + 24) = 15;
     *(int*)((p0 + 8) + 20) = 0;
@@ -6739,7 +7443,7 @@ int Linear_82745A40(int p0) // retail 82745A40
 int Linear_82757EC0(int p0) // retail 82757EC0
 {
     int t1 = *(int*)(p0 + 56);
-    *(int*)(p0 + 0) = 0x82005030;
+    *(int*)(p0 + 0) = (int)Const_82005030;
     LinearHelper_82381960(t1, 0x24810000);
     int t2 = *(int*)(p0 + 88);
     LinearHelper_82381960(t2, 0x24810000);
@@ -6807,7 +7511,7 @@ int Linear_827979B0(int p0) // retail 827979B0
 {
     LinearHelper_827939B0(p0, 22);
     *(int*)(p0 + 32) = 0xF0000;
-    *(int*)(p0 + 0) = 0x8200E218;
+    *(int*)(p0 + 0) = (int)Const_8200E218;
     *(int*)(p0 + 16) = 0;
     *(int*)(p0 + 20) = 0;
     *(int*)(p0 + 24) = 0;
@@ -6826,7 +7530,7 @@ int Linear_82797A18(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
     *(int*)(p0 + 28) = p4;
     *(int*)(p0 + 40) = p5;
     *(int*)(p0 + 32) = 0xF0000;
-    *(int*)(p0 + 0) = 0x8200E218;
+    *(int*)(p0 + 0) = (int)Const_8200E218;
     *(int*)(p0 + 36) = 0xE40000;
     return p0;
 }
@@ -6841,7 +7545,7 @@ int Linear_827A3960(int p0, int p1, int p2) // retail 827A3960
 {
     LinearHelper_827C2DF8();
     *(int*)(p0 + 1812) = 12;
-    *(int*)(p0 + 0) = 0x82013288;
+    *(int*)(p0 + 0) = (int)Const_82013288;
     *(int*)(p0 + 1528) = 0;
     *(int*)(p0 + 1532) = 0;
     *(int*)(p0 + 1536) = 0;
@@ -6939,7 +7643,7 @@ int Linear_827B6610(int p0) // retail 827B6610
 int Linear_827B75F8(int p0) // retail 827B75F8
 {
     LinearHelper_827C7E60();
-    *(int*)(p0 + 0) = 0x820169B0;
+    *(int*)(p0 + 0) = (int)Const_820169B0;
     *(int*)(p0 + 252) = 0;
     *(int*)(p0 + 256) = 0;
     *(int*)(p0 + 260) = 0;
@@ -6963,7 +7667,7 @@ int Linear_827B75F8(int p0) // retail 827B75F8
     *(int*)(p0 + 500) = 0;
     *(int*)(p0 + 232) = 0xFFFF0000;
     *(int*)(p0 + 236) = 16;
-    *(int*)(p0 + 228) = 0xFFFF;
+    *(int*)(p0 + 228) = 65535;
     *(int*)(p0 + 392) = -1;
     *(int*)(p0 + 248) = 0;
     *(int*)(p0 + 240) = 0;
@@ -6976,10 +7680,10 @@ int Linear_827C2DF8(int p0, int p1) // retail 827C2DF8
 {
     LinearHelper_827B75F8();
     *(int*)(p0 + 344) = p1;
-    *(int*)(p0 + 0) = 0x820171F0;
-    *(int*)(p0 + 240) = 0x82B868D8;
-    *(int*)(p0 + 244) = 0x82B86B18;
-    *(int*)(p0 + 248) = 0x82B86DC8;
+    *(int*)(p0 + 0) = (int)Const_820171F0;
+    *(int*)(p0 + 240) = (int)Const_82B868D8;
+    *(int*)(p0 + 244) = (int)Const_82B86B18;
+    *(int*)(p0 + 248) = (int)Const_82B86DC8;
     return p0;
 }
 
@@ -7003,7 +7707,7 @@ int Linear_827C7E60(int p0) // retail 827C7E60
 {
     LinearHelper_827C6BE8();
     *(int*)(p0 + 192) = 0;
-    *(int*)(p0 + 0) = 0x82017554;
+    *(int*)(p0 + 0) = (int)Const_82017554;
     *(int*)(p0 + 196) = 0;
     *(int*)(p0 + 200) = 0;
     *(int*)(p0 + 204) = 0;
@@ -7035,9 +7739,9 @@ int Linear_827F3140(int p0, int p1) // retail 827F3140
 {
     LinearHelper_827B75F8();
     *(int*)(p0 + 344) = p1;
-    *(int*)(p0 + 0) = 0x82022700;
-    *(int*)(p0 + 244) = 0x82B86E38;
-    *(int*)(p0 + 248) = 0x82B86F58;
+    *(int*)(p0 + 0) = (int)Const_82022700;
+    *(int*)(p0 + 244) = (int)Const_82B86E38;
+    *(int*)(p0 + 248) = (int)Const_82B86F58;
     *(int*)(p0 + 552) = 0;
     return p0;
 }
@@ -7054,7 +7758,7 @@ int Linear_827F7148(int p0) // retail 827F7148
 {
     LinearHelper_827B75F8();
     *(int*)(p0 + 556) = 0;
-    *(int*)(p0 + 0) = 0x82023730;
+    *(int*)(p0 + 0) = (int)Const_82023730;
     *(int*)(p0 + 560) = 0;
     *(int*)(p0 + 1084) = -1;
     *(int*)(p0 + 1096) = 0;
@@ -7086,9 +7790,9 @@ int Linear_828068C8(int p0, int p1) // retail 828068C8
 {
     LinearHelper_827B75F8();
     *(int*)(p0 + 344) = p1;
-    *(int*)(p0 + 0) = 0x82024810;
-    *(int*)(p0 + 240) = 0x82B87148;
-    *(int*)(p0 + 244) = 0x82B87388;
+    *(int*)(p0 + 0) = (int)Const_82024810;
+    *(int*)(p0 + 240) = (int)Const_82B87148;
+    *(int*)(p0 + 244) = (int)Const_82B87388;
     return p0;
 }
 
@@ -7096,7 +7800,7 @@ int Linear_82809F10(int p0) // retail 82809F10
 {
     LinearHelper_827B75F8();
     *(int*)(p0 + 504) = 0;
-    *(int*)(p0 + 0) = 0x82024A18;
+    *(int*)(p0 + 0) = (int)Const_82024A18;
     return p0;
 }
 
@@ -7111,7 +7815,7 @@ int Linear_82810B50(int p0) // retail 82810B50
 {
     LinearHelper_827939B0(p0, 24);
     *(int*)(p0 + 32) = 2257;
-    *(int*)(p0 + 0) = 0x82025800;
+    *(int*)(p0 + 0) = (int)Const_82025800;
     *(int*)(p0 + 16) = 0;
     *(int*)(p0 + 20) = 0;
     *(int*)(p0 + 24) = 0;
@@ -7131,7 +7835,7 @@ int Linear_82810BC0(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
     *(int*)(p0 + 28) = p4;
     *(int*)(p0 + 40) = p5;
     *(int*)(p0 + 32) = 2257;
-    *(int*)(p0 + 0) = 0x82025800;
+    *(int*)(p0 + 0) = (int)Const_82025800;
     *(int*)(p0 + 36) = 228;
     *(int*)(p0 + 44) = 0;
     return p0;
@@ -7141,7 +7845,7 @@ int Linear_82810C30(int p0, int p1) // retail 82810C30
 {
     LinearHelper_827939B0(p0, 25);
     *(int*)(p0 + 16) = p1;
-    *(int*)(p0 + 0) = 0x82025810;
+    *(int*)(p0 + 0) = (int)Const_82025810;
     return p0;
 }
 
@@ -7463,7 +8167,7 @@ int Linear_828DE898(int p0, int p1, int p2) // retail 828DE898
 int Linear_828E5700(int p0) // retail 828E5700
 {
     int t1 = *(int*)(p0 + 56);
-    *(int*)(p0 + 0) = 0x82031398;
+    *(int*)(p0 + 0) = (int)Const_82031398;
     LinearHelper_82381778(t1);
     int t2 = *(int*)(p0 + 88);
     LinearHelper_82381778(t2);
@@ -7649,7 +8353,7 @@ int Linear_829165C8(int p0, int p1) // retail 829165C8
 int Linear_82916F68(int p0, int p1, int p2, int p3) // retail 82916F68
 {
     LinearHelper_829164C0();
-    *(int*)(p0 + 0) = 0x82037FE0;
+    *(int*)(p0 + 0) = (int)Const_82037FE0;
     int t1 = *(int*)(p3 + 388);
     *(int*)(p0 + 16) = t1;
     *(int*)(p0 + 48) = t1;
@@ -7662,14 +8366,14 @@ int Linear_82916FC8(int p0) // retail 82916FC8
 {
     LinearHelper_829164C0();
     *(int*)(p0 + 52) = 0;
-    *(int*)(p0 + 0) = 0x82038004;
+    *(int*)(p0 + 0) = (int)Const_82038004;
     return p0;
 }
 
 int Linear_829171F8(int p0, int p1, int p2, int p3) // retail 829171F8
 {
     LinearHelper_829164C0();
-    *(int*)(p0 + 0) = 0x820380BC;
+    *(int*)(p0 + 0) = (int)Const_820380BC;
     int t1 = *(int*)(p3 + 1712);
     LinearHelper_82907AE0(t1, p1);
     *(int*)(p0 + 16) = p1;
@@ -7683,7 +8387,7 @@ int Linear_82917AA8(int p0, int p1) // retail 82917AA8
 {
     LinearHelper_829164C0();
     *(int*)(p0 + 16) = p1;
-    *(int*)(p0 + 0) = 0x820380BC;
+    *(int*)(p0 + 0) = (int)Const_820380BC;
     return p0;
 }
 
@@ -7691,7 +8395,7 @@ int Linear_82917C68(int p0, int p1, int p2, int p3) // retail 82917C68
 {
     LinearHelper_829164C0();
     *(int*)(p0 + 48) = 0;
-    *(int*)(p0 + 0) = 0x82038100;
+    *(int*)(p0 + 0) = (int)Const_82038100;
     int t1 = *(int*)(p3 + 396);
     *(int*)(p0 + 16) = t1;
     int t2 = *(int*)(p3 + 396);
@@ -7703,7 +8407,7 @@ int Linear_82917CD0(int p0, int p1, int p2, int p3) // retail 82917CD0
 {
     LinearHelper_829164C0();
     *(int*)(p0 + 48) = 0;
-    *(int*)(p0 + 0) = 0x82038100;
+    *(int*)(p0 + 0) = (int)Const_82038100;
     int t1 = *(int*)(p3 + 400);
     *(int*)(p0 + 16) = t1;
     int t2 = *(int*)(p3 + 400);
@@ -7715,7 +8419,7 @@ int Linear_82917D38(int p0, int p1, int p2, int p3) // retail 82917D38
 {
     LinearHelper_829164C0();
     *(int*)(p0 + 48) = 0;
-    *(int*)(p0 + 0) = 0x82038100;
+    *(int*)(p0 + 0) = (int)Const_82038100;
     int t1 = *(int*)(p3 + 404);
     *(int*)(p0 + 16) = t1;
     int t2 = *(int*)(p3 + 404);
@@ -7740,7 +8444,7 @@ int Linear_82919248(int p0, int p1) // retail 82919248
 {
     int v1 = LinearHelper_829191E8(p0, 49, p1);
     *(int*)(v1 + 20) = 1;
-    *(int*)(v1 + 0) = 0x82038960;
+    *(int*)(v1 + 0) = (int)Const_82038960;
     *(int*)(v1 + 16) = 1;
     return v1;
 }
@@ -7749,7 +8453,7 @@ int Linear_82919288() // retail 82919288
 {
     int v1 = LinearHelper_82919030();
     *(int*)(v1 + 20) = 1;
-    *(int*)(v1 + 0) = 0x820389C8;
+    *(int*)(v1 + 0) = (int)Const_820389C8;
     *(int*)(v1 + 172) = 0;
     *(int*)(v1 + 176) = 0;
     *(int*)(v1 + 180) = 0;
@@ -7760,7 +8464,7 @@ int Linear_82919288() // retail 82919288
 int Linear_82919360(int p0, int p1, int p2, int p3) // retail 82919360
 {
     LinearHelper_829192E0(p0, p3);
-    *(int*)(p0 + 0) = 0x82038AA0;
+    *(int*)(p0 + 0) = (int)Const_82038AA0;
     LinearHelper_82918528(p0, 0, p1);
     *(int*)(p0 + 128) = p2;
     *(int*)(p0 + 20) = 0;
@@ -7771,7 +8475,7 @@ int Linear_829193D8(int p0, int p1) // retail 829193D8
 {
     int v1 = LinearHelper_82919030_a3(p0, 130, p1);
     *(int*)(v1 + 16) = 0;
-    *(int*)(v1 + 0) = 0x82038B20;
+    *(int*)(v1 + 0) = (int)Const_82038B20;
     return v1;
 }
 
@@ -7779,7 +8483,7 @@ int Linear_82919428(int p0, int p1) // retail 82919428
 {
     int v1 = LinearHelper_82919030_a3(p0, 131, p1);
     *(int*)(v1 + 16) = 0;
-    *(int*)(v1 + 0) = 0x82038B88;
+    *(int*)(v1 + 0) = (int)Const_82038B88;
     return v1;
 }
 
@@ -7787,7 +8491,7 @@ int Linear_82919478(int p0, int p1) // retail 82919478
 {
     int v1 = LinearHelper_82919030_a3(p0, 117, p1);
     *(int*)(v1 + 80) = 1;
-    *(int*)(v1 + 0) = 0x82038BF0;
+    *(int*)(v1 + 0) = (int)Const_82038BF0;
     *(int*)(v1 + 16) = 1;
     *(int*)(v1 + 20) = 0;
     return v1;
@@ -7797,7 +8501,7 @@ int Linear_829194D0(int p0, int p1) // retail 829194D0
 {
     int v1 = LinearHelper_82919030_a2(p0, 117);
     *(int*)(v1 + 16) = 0;
-    *(int*)(v1 + 0) = 0x82038BF0;
+    *(int*)(v1 + 0) = (int)Const_82038BF0;
     int t1 = *(int*)(p1 + 32);
     *(int*)(v1 + 80) = t1;
     int t2 = *(int*)(p1 + 12);
@@ -7813,7 +8517,7 @@ int Linear_82919538(int p0, int p1) // retail 82919538
 {
     int v1 = LinearHelper_82919030_a3(p0, 118, p1);
     *(int*)(v1 + 80) = 0;
-    *(int*)(v1 + 0) = 0x82038C68;
+    *(int*)(v1 + 0) = (int)Const_82038C68;
     *(int*)(v1 + 16) = 1;
     *(int*)(v1 + 20) = 0;
     return v1;
@@ -7823,7 +8527,7 @@ int Linear_82919590(int p0, int p1) // retail 82919590
 {
     int v1 = LinearHelper_82919030_a2(p0, 118);
     *(int*)(v1 + 16) = 1;
-    *(int*)(v1 + 0) = 0x82038C68;
+    *(int*)(v1 + 0) = (int)Const_82038C68;
     int t1 = *(int*)(p1 + 32);
     *(int*)(v1 + 80) = t1;
     int t2 = *(int*)(p1 + 12);
@@ -7838,7 +8542,7 @@ int Linear_82919658(int p0) // retail 82919658
 {
     int v1 = LinearHelper_82919030_a2(p0, 128);
     *(int*)(v1 + 16) = 1;
-    *(int*)(v1 + 0) = 0x82038D58;
+    *(int*)(v1 + 0) = (int)Const_82038D58;
     *(int*)(v1 + 20) = 1;
     return v1;
 }
@@ -7847,7 +8551,7 @@ int Linear_829196A8(int p0, int p1) // retail 829196A8
 {
     int v1 = LinearHelper_82919030_a3(p0, 137, p1);
     *(int*)(v1 + 16) = 1;
-    *(int*)(v1 + 0) = 0x82038DD0;
+    *(int*)(v1 + 0) = (int)Const_82038DD0;
     return v1;
 }
 
@@ -7855,7 +8559,7 @@ int Linear_82919778(int p0) // retail 82919778
 {
     int v1 = LinearHelper_82919030_a2(p0, 126);
     *(int*)(v1 + 16) = 1;
-    *(int*)(v1 + 0) = 0x82038EB0;
+    *(int*)(v1 + 0) = (int)Const_82038EB0;
     *(int*)(v1 + 20) = 1;
     return v1;
 }
@@ -7864,7 +8568,7 @@ int Linear_82919938(int p0, int p1, int p2) // retail 82919938
 {
     LinearHelper_82919030();
     *(int*)(p0 + 172) = 0;
-    *(int*)(p0 + 0) = 0x82039178;
+    *(int*)(p0 + 0) = (int)Const_82039178;
     *(int*)(p0 + 20) = 1;
     *(int*)(p0 + 16) = 1;
     *(int*)(p0 + 176) = -1;
@@ -7897,7 +8601,7 @@ int Linear_829199F8(int p0) // retail 829199F8
 {
     LinearHelper_829192E0_a0();
     *(int*)(p0 + 80) = 21;
-    *(int*)(p0 + 0) = 0x820391E0;
+    *(int*)(p0 + 0) = (int)Const_820391E0;
     *(int*)(p0 + 20) = 2;
     return p0;
 }
@@ -7963,7 +8667,7 @@ int Linear_8291BDE0(int p0) // retail 8291BDE0
     LinearHelper_8291B2F0();
     int t1 = *(int*)(p0 + 112);
     *(int*)(p0 + 136) = t1;
-    *(int*)(p0 + 0) = 0x82039728;
+    *(int*)(p0 + 0) = (int)Const_82039728;
     return p0;
 }
 
@@ -7971,7 +8675,7 @@ int Linear_8291BF28(int p0, int p1, int p2) // retail 8291BF28
 {
     LinearHelper_8291B2F0_a2(p0, p2);
     *(int*)(p0 + 136) = p1;
-    *(int*)(p0 + 0) = 0x820397D8;
+    *(int*)(p0 + 0) = (int)Const_820397D8;
     return p0;
 }
 
@@ -7979,7 +8683,7 @@ int Linear_8291BF88(int p0, int p1, int p2) // retail 8291BF88
 {
     LinearHelper_8291B2F0_a2(p0, p2);
     *(int*)(p0 + 136) = p1;
-    *(int*)(p0 + 0) = 0x82039810;
+    *(int*)(p0 + 0) = (int)Const_82039810;
     return p0;
 }
 
@@ -8040,31 +8744,31 @@ int Linear_8292A970(int p0, int p1, int p2, int p3) // retail 8292A970
 
 int Linear_8292ED98() // retail 8292ED98
 {
-    int v1 = LinearHelper_8292D6D0(0x10004);
-    *(int*)(v1 + 12) = 0x8292E820;
-    int v2 = LinearHelper_8292D6D0(0x10005);
-    *(int*)(v2 + 12) = 0x8292E990;
-    int v3 = LinearHelper_8292D6D0(0x10006);
-    *(int*)(v3 + 12) = 0x8292EAF8;
-    int v4 = LinearHelper_8292D6D0(0x10007);
-    *(int*)(v4 + 12) = 0x8292ED10;
+    int v1 = LinearHelper_8292D6D0(65540);
+    *(int*)(v1 + 12) = (int)Const_8292E820;
+    int v2 = LinearHelper_8292D6D0(65541);
+    *(int*)(v2 + 12) = (int)Const_8292E990;
+    int v3 = LinearHelper_8292D6D0(65542);
+    *(int*)(v3 + 12) = (int)Const_8292EAF8;
+    int v4 = LinearHelper_8292D6D0(65543);
+    *(int*)(v4 + 12) = (int)Const_8292ED10;
     return v4;
 }
 
 int Linear_8292EE20() // retail 8292EE20
 {
-    int v1 = LinearHelper_8292D6D0(0x10004);
-    *(int*)(v1 + 4) = 0x8292D980;
-    *(int*)(v1 + 8) = 0x8292E708;
-    int v2 = LinearHelper_8292D6D0(0x10005);
-    *(int*)(v2 + 4) = 0x8292DA00;
-    *(int*)(v2 + 8) = 0x8292E8B0;
-    int v3 = LinearHelper_8292D6D0(0x10006);
-    *(int*)(v3 + 4) = 0x8292DA20;
-    *(int*)(v3 + 8) = 0x8292E9F8;
-    int v4 = LinearHelper_8292D6D0(0x10007);
-    *(int*)(v4 + 4) = 0x8292DA40;
-    *(int*)(v4 + 8) = 0x8292EBD0;
+    int v1 = LinearHelper_8292D6D0(65540);
+    *(int*)(v1 + 4) = (int)Const_8292D980;
+    *(int*)(v1 + 8) = (int)Const_8292E708;
+    int v2 = LinearHelper_8292D6D0(65541);
+    *(int*)(v2 + 4) = (int)Const_8292DA00;
+    *(int*)(v2 + 8) = (int)Const_8292E8B0;
+    int v3 = LinearHelper_8292D6D0(65542);
+    *(int*)(v3 + 4) = (int)Const_8292DA20;
+    *(int*)(v3 + 8) = (int)Const_8292E9F8;
+    int v4 = LinearHelper_8292D6D0(65543);
+    *(int*)(v4 + 4) = (int)Const_8292DA40;
+    *(int*)(v4 + 8) = (int)Const_8292EBD0;
     return v4;
 }
 
@@ -8102,17 +8806,17 @@ int Linear_8292FBA0() // retail 8292FBA0
 
 int Linear_82931728() // retail 82931728
 {
-    int v1 = LinearHelper_8292D6D0(0x20003);
-    *(int*)(v1 + 12) = 0x82931698;
-    *(int*)(v1 + 16) = 0x82930B40;
+    int v1 = LinearHelper_8292D6D0(131075);
+    *(int*)(v1 + 12) = (int)Const_82931698;
+    *(int*)(v1 + 16) = (int)Const_82930B40;
     return v1;
 }
 
 int Linear_82931AA0() // retail 82931AA0
 {
-    int v1 = LinearHelper_8292D6D0(0x20004);
+    int v1 = LinearHelper_8292D6D0(131076);
     *(int*)(v1 + 12) = 0;
-    *(int*)(v1 + 16) = 0x829319C8;
+    *(int*)(v1 + 16) = (int)Const_829319C8;
     return v1;
 }
 
@@ -8140,23 +8844,23 @@ int Linear_82933A58(int p0, int p1) // retail 82933A58
 
 int Linear_8293A9C8() // retail 8293A9C8
 {
-    int v1 = LinearHelper_8292D6D0(0x2000B);
-    *(int*)(v1 + 12) = 0x8293A548;
-    *(int*)(v1 + 16) = 0x8293A838;
+    int v1 = LinearHelper_8292D6D0(131083);
+    *(int*)(v1 + 12) = (int)Const_8293A548;
+    *(int*)(v1 + 16) = (int)Const_8293A838;
     return v1;
 }
 
 int Linear_8293BFD8() // retail 8293BFD8
 {
-    int v1 = LinearHelper_8292D6D0(0x20005);
-    *(int*)(v1 + 12) = 0x8293BF30;
-    *(int*)(v1 + 16) = 0x8293BF28;
+    int v1 = LinearHelper_8292D6D0(131077);
+    *(int*)(v1 + 12) = (int)Const_8293BF30;
+    *(int*)(v1 + 16) = (int)Const_8293BF28;
     return v1;
 }
 
 int Linear_8293C268() // retail 8293C268
 {
-    int v1 = LinearHelper_8292D6D0(0x2000A);
+    int v1 = LinearHelper_8292D6D0(131082);
     *(int*)(v1 + 12) = 0;
     *(int*)(v1 + 16) = 0;
     return v1;
@@ -8164,9 +8868,9 @@ int Linear_8293C268() // retail 8293C268
 
 int Linear_8293FC18() // retail 8293FC18
 {
-    int v1 = LinearHelper_8292D6D0(0x20009);
+    int v1 = LinearHelper_8292D6D0(131081);
     *(int*)(v1 + 16) = 0;
-    *(int*)(v1 + 12) = 0x8293FBB0;
+    *(int*)(v1 + 12) = (int)Const_8293FBB0;
     return v1;
 }
 
@@ -8726,7 +9430,7 @@ int Linear_8294EDE0(int p0, int p1) // retail 8294EDE0
 int Linear_8294F080(int p0, int p1, int p2) // retail 8294F080
 {
     *(int*)(p0 + 8) = p1;
-    *(int*)(p0 + 0) = 0x82046828;
+    *(int*)(p0 + 0) = (int)Const_82046828;
     *(short*)(p0 + 6) = 1;
     int t1 = *(int*)(p1 + 4);
     *(int*)(p0 + 16) = p2;
@@ -8745,7 +9449,7 @@ int Linear_82950BE8() // retail 82950BE8
 int Linear_82950F50(int p0, int p1) // retail 82950F50
 {
     *(short*)(p0 + 6) = 1;
-    *(int*)(p0 + 0) = 0x82046ECC;
+    *(int*)(p0 + 0) = (int)Const_82046ECC;
     *(char*)(p0 + 12) = 1;
     int v1 = LinearHelper_82AB6F80(p1, (int)Const_820C7788);
     *(int*)(p0 + 8) = v1;
@@ -8771,7 +9475,7 @@ int Linear_82953EB0(int p0, int p1, int p2, int p3, int p4, int p5, int p6) // r
 int Linear_829573E8(int p0, int p1, int p2) // retail 829573E8
 {
     LinearHelper_82978AB8();
-    *(int*)(p0 + 0) = 0x82047704;
+    *(int*)(p0 + 0) = (int)Const_82047704;
     *(int*)(p0 + 16) = 0;
     *(int*)(p0 + 20) = 0;
     *(int*)(p0 + 24) = 0x80000000;
@@ -8782,17 +9486,17 @@ int Linear_829573E8(int p0, int p1, int p2) // retail 829573E8
 int Linear_829580E8(int p0) // retail 829580E8
 {
     LinearHelper_82957DC8();
-    *(int*)(p0 + 0) = 0x820477A0;
-    *(int*)(p0 + 8) = 0x8204779C;
-    *(int*)(p0 + 12) = 0x82047794;
-    *(int*)(p0 + 16) = 0x8204778C;
-    *(int*)(p0 + 20) = 0x82047788;
+    *(int*)(p0 + 0) = (int)Const_820477A0;
+    *(int*)(p0 + 8) = (int)Const_8204779C;
+    *(int*)(p0 + 12) = (int)Const_82047794;
+    *(int*)(p0 + 16) = (int)Const_8204778C;
+    *(int*)(p0 + 20) = (int)Const_82047788;
     return p0;
 }
 
 int Linear_82958B30(int p0) // retail 82958B30
 {
-    *(int*)(p0 + 0) = 0x82047830;
+    *(int*)(p0 + 0) = (int)Const_82047830;
     *(short*)(p0 + 6) = 1;
     LinearHelper_8294E030((p0 + 32), 255, 48);
     LinearHelper_8294E030(((p0 + 32) + 48), 255, 16);
@@ -8802,11 +9506,11 @@ int Linear_82958B30(int p0) // retail 82958B30
 int Linear_829599D8(int p0) // retail 829599D8
 {
     LinearHelper_82957DC8();
-    *(int*)(p0 + 0) = 0x82047924;
-    *(int*)(p0 + 8) = 0x82047920;
-    *(int*)(p0 + 12) = 0x82047918;
-    *(int*)(p0 + 16) = 0x82047910;
-    *(int*)(p0 + 20) = 0x8204790C;
+    *(int*)(p0 + 0) = (int)Const_82047924;
+    *(int*)(p0 + 8) = (int)Const_82047920;
+    *(int*)(p0 + 12) = (int)Const_82047918;
+    *(int*)(p0 + 16) = (int)Const_82047910;
+    *(int*)(p0 + 20) = (int)Const_8204790C;
     return p0;
 }
 
@@ -8828,7 +9532,7 @@ int Linear_8295B730(int p0, int p1, int p2, int p3, int p4) // retail 8295B730
 
 int Linear_8295E1A0(int p0) // retail 8295E1A0
 {
-    *(int*)(p0 + 0) = 0x82047E00;
+    *(int*)(p0 + 0) = (int)Const_82047E00;
     *(short*)(p0 + 6) = 1;
     LinearHelper_8294E030((p0 + 16), 255, 16);
     LinearHelper_8294E030((p0 + 32), 255, 48);
@@ -8846,7 +9550,7 @@ int Linear_82967B50(int p0) // retail 82967B50
 int Linear_8296B6B0(int p0, int p1, int p2, int p3, int p4, int p5) // retail 8296B6B0
 {
     *(int*)(p0 + 8) = p3;
-    *(int*)(p0 + 0) = 0x82049464;
+    *(int*)(p0 + 0) = (int)Const_82049464;
     *(short*)(p0 + 6) = 1;
     int t1 = *(int*)(p1 + 12);
     int v1 = LinearHelper_8296B6F8(p0, p1, p2, p3, p4, p5, 1, p1);
@@ -8866,7 +9570,7 @@ int Linear_8296C980(int p0) // retail 8296C980
 int Linear_8297CF68(int p0) // retail 8297CF68
 {
     LinearHelper_8297C248();
-    *(int*)(p0 + 0) = 0x82049F68;
+    *(int*)(p0 + 0) = (int)Const_82049F68;
     *(int*)(p0 + 48) = 0;
     return p0;
 }
@@ -8875,25 +9579,25 @@ int Linear_829804C0(int p0, int p1) // retail 829804C0
 {
     LinearHelper_829B95E8(p0, 1);
     *(int*)(p0 + 40) = p1;
-    *(int*)(p0 + 0) = 0x8204A194;
+    *(int*)(p0 + 0) = (int)Const_8204A194;
     return p0;
 }
 
 int Linear_82981460(int p0) // retail 82981460
 {
     LinearHelper_82957DC8();
-    *(int*)(p0 + 0) = 0x82047C4C;
-    *(int*)(p0 + 8) = 0x8204EC78;
-    *(int*)(p0 + 12) = 0x82047C44;
-    *(int*)(p0 + 16) = 0x82047C3C;
-    *(int*)(p0 + 20) = 0x8204EC78;
+    *(int*)(p0 + 0) = (int)Const_82047C4C;
+    *(int*)(p0 + 8) = (int)Const_8204EC78;
+    *(int*)(p0 + 12) = (int)Const_82047C44;
+    *(int*)(p0 + 16) = (int)Const_82047C3C;
+    *(int*)(p0 + 20) = (int)Const_8204EC78;
     return p0;
 }
 
 int Linear_82986E30(int p0, int p1) // retail 82986E30
 {
     LinearHelper_82987D80(p0, p1, 2);
-    *(int*)(p0 + 0) = 0x8204A604;
+    *(int*)(p0 + 0) = (int)Const_8204A604;
     *(int*)(p0 + 80) = 0;
     *(int*)(p0 + 84) = 0;
     *(int*)(p0 + 88) = 0x80000000;
@@ -8907,7 +9611,7 @@ int Linear_82986E30(int p0, int p1) // retail 82986E30
 int Linear_829875A8(int p0, int p1, int p2, int p3) // retail 829875A8
 {
     LinearHelper_82986F70();
-    *(int*)(p0 + 0) = 0x8204A678;
+    *(int*)(p0 + 0) = (int)Const_8204A678;
     *(int*)(p0 + 288) = 0;
     *(int*)(p0 + 292) = 0;
     *(int*)(p0 + 296) = 0x80000000;
@@ -8918,7 +9622,7 @@ int Linear_829875A8(int p0, int p1, int p2, int p3) // retail 829875A8
 int Linear_8298F278(int p0, int p1, int p2, int p3) // retail 8298F278
 {
     LinearHelper_82986F70();
-    *(int*)(p0 + 0) = 0x8204ABF4;
+    *(int*)(p0 + 0) = (int)Const_8204ABF4;
     *(int*)(p0 + 288) = 0;
     *(int*)(p0 + 292) = 0;
     *(int*)(p0 + 296) = 0x80000000;
@@ -8972,9 +9676,9 @@ int Linear_829A8190(int p0, int p1, int p2) // retail 829A8190
     int t1 = *(int*)(p0 + 4);
     int t2 = *(int*)(t1 + 0);
     *(char*)(p1 + 2) = 0;
-    *(short*)(p2 + 0) = 0xFFFF;
-    *(short*)(p2 + 2) = 0xFFFF;
-    *(short*)(p2 + 4) = 0xFFFF;
+    *(short*)(p2 + 0) = 65535;
+    *(short*)(p2 + 2) = 65535;
+    *(short*)(p2 + 4) = 65535;
     LinearHelper_829B76F0((t2 + 16), (p2 + 8));
     return (p2 + 32);
 }
@@ -8998,24 +9702,24 @@ int Linear_829D0D28(int p0) // retail 829D0D28
 int Linear_829DA850(int p0) // retail 829DA850
 {
     LinearHelper_82957DC8();
-    *(int*)(p0 + 0) = 0x8204EBFC;
-    *(int*)(p0 + 8) = 0x8204EBF8;
-    *(int*)(p0 + 12) = 0x8204EBF0;
-    *(int*)(p0 + 16) = 0x8204EBE8;
-    *(int*)(p0 + 20) = 0x8204EBE4;
+    *(int*)(p0 + 0) = (int)Const_8204EBFC;
+    *(int*)(p0 + 8) = (int)Const_8204EBF8;
+    *(int*)(p0 + 12) = (int)Const_8204EBF0;
+    *(int*)(p0 + 16) = (int)Const_8204EBE8;
+    *(int*)(p0 + 20) = (int)Const_8204EBE4;
     return p0;
 }
 
 int Linear_829DAE98(int p0) // retail 829DAE98
 {
     LinearHelper_82957DC8();
-    *(int*)(p0 + 24) = 0x82096FF0;
-    *(int*)(p0 + 0) = 0x8204EC90;
-    *(int*)(p0 + 8) = 0x8204EC8C;
-    *(int*)(p0 + 12) = 0x8204EC84;
-    *(int*)(p0 + 16) = 0x8204EC7C;
-    *(int*)(p0 + 20) = 0x8204EC78;
-    *(int*)(p0 + 24) = 0x8204EC64;
+    *(int*)(p0 + 24) = (int)Const_82096FF0;
+    *(int*)(p0 + 0) = (int)Const_8204EC90;
+    *(int*)(p0 + 8) = (int)Const_8204EC8C;
+    *(int*)(p0 + 12) = (int)Const_8204EC84;
+    *(int*)(p0 + 16) = (int)Const_8204EC7C;
+    *(int*)(p0 + 20) = (int)Const_8204EC78;
+    *(int*)(p0 + 24) = (int)Const_8204EC64;
     *(int*)(p0 + 28) = 0;
     *(int*)(p0 + 32) = 0;
     *(int*)(p0 + 36) = 0x80000000;
@@ -9025,11 +9729,11 @@ int Linear_829DAE98(int p0) // retail 829DAE98
 int Linear_829DB5D0(int p0) // retail 829DB5D0
 {
     LinearHelper_82957DC8();
-    *(int*)(p0 + 0) = 0x8204ECD4;
-    *(int*)(p0 + 8) = 0x8204ECD0;
-    *(int*)(p0 + 12) = 0x8204ECC8;
-    *(int*)(p0 + 16) = 0x8204ECC0;
-    *(int*)(p0 + 20) = 0x8204ECBC;
+    *(int*)(p0 + 0) = (int)Const_8204ECD4;
+    *(int*)(p0 + 8) = (int)Const_8204ECD0;
+    *(int*)(p0 + 12) = (int)Const_8204ECC8;
+    *(int*)(p0 + 16) = (int)Const_8204ECC0;
+    *(int*)(p0 + 20) = (int)Const_8204ECBC;
     return p0;
 }
 
@@ -9043,13 +9747,13 @@ int Linear_829DB970(int p0) // retail 829DB970
 int Linear_829DC010(int p0) // retail 829DC010
 {
     LinearHelper_82957DC8();
-    *(int*)(p0 + 24) = 0x82096FF0;
-    *(int*)(p0 + 0) = 0x8204ED54;
-    *(int*)(p0 + 8) = 0x8204ED50;
-    *(int*)(p0 + 12) = 0x8204ED48;
-    *(int*)(p0 + 16) = 0x8204ED40;
-    *(int*)(p0 + 20) = 0x8204EC78;
-    *(int*)(p0 + 24) = 0x8204ED2C;
+    *(int*)(p0 + 24) = (int)Const_82096FF0;
+    *(int*)(p0 + 0) = (int)Const_8204ED54;
+    *(int*)(p0 + 8) = (int)Const_8204ED50;
+    *(int*)(p0 + 12) = (int)Const_8204ED48;
+    *(int*)(p0 + 16) = (int)Const_8204ED40;
+    *(int*)(p0 + 20) = (int)Const_8204EC78;
+    *(int*)(p0 + 24) = (int)Const_8204ED2C;
     *(int*)(p0 + 28) = 0;
     *(int*)(p0 + 32) = 0;
     *(int*)(p0 + 36) = 0x80000000;
@@ -9059,18 +9763,18 @@ int Linear_829DC010(int p0) // retail 829DC010
 int Linear_829DE020(int p0) // retail 829DE020
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 0) = 0x8204F744;
-    *(int*)(p0 + 8) = 0x8204F72C;
-    *(int*)(p0 + 32) = 0x8204FDEC;
-    LinearHelper_82AAA1C8((p0 + 40), 0x7A120);
+    *(int*)(p0 + 0) = (int)Const_8204F744;
+    *(int*)(p0 + 8) = (int)Const_8204F72C;
+    *(int*)(p0 + 32) = (int)Const_8204FDEC;
+    LinearHelper_82AAA1C8((p0 + 40), 500000);
     return p0;
 }
 
 int Linear_829DE118(int p0) // retail 829DE118
 {
-    *(int*)(p0 + 0) = 0x8204F744;
-    *(int*)(p0 + 8) = 0x8204F72C;
-    *(int*)(p0 + 32) = 0x8204FDEC;
+    *(int*)(p0 + 0) = (int)Const_8204F744;
+    *(int*)(p0 + 8) = (int)Const_8204F72C;
+    *(int*)(p0 + 32) = (int)Const_8204FDEC;
     LinearHelper_82AAA270((p0 + 40));
     int v2 = LinearHelper_829E6500(p0);
     return v2;
@@ -9078,9 +9782,9 @@ int Linear_829DE118(int p0) // retail 829DE118
 
 int Linear_829DE648(int p0) // retail 829DE648
 {
-    *(int*)(p0 + 0) = 0x8204F788;
-    *(int*)(p0 + 8) = 0x8204F770;
-    *(int*)(p0 + 32) = 0x8204F768;
+    *(int*)(p0 + 0) = (int)Const_8204F788;
+    *(int*)(p0 + 8) = (int)Const_8204F770;
+    *(int*)(p0 + 32) = (int)Const_8204F768;
     LinearHelper_829DE4E0();
     int v2 = LinearHelper_829E6500(p0);
     return v2;
@@ -9089,13 +9793,13 @@ int Linear_829DE648(int p0) // retail 829DE648
 int Linear_829DFA68(int p0) // retail 829DFA68
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 40) = 0x82096FF0;
-    *(int*)(p0 + 44) = 0x8204F798;
-    *(int*)(p0 + 0) = 0x8204F860;
-    *(int*)(p0 + 8) = 0x8204F848;
-    *(int*)(p0 + 32) = 0x8204F840;
-    *(int*)(p0 + 40) = 0x8204F82C;
-    *(int*)(p0 + 44) = 0x8204F820;
+    *(int*)(p0 + 40) = (int)Const_82096FF0;
+    *(int*)(p0 + 44) = (int)Const_8204F798;
+    *(int*)(p0 + 0) = (int)Const_8204F860;
+    *(int*)(p0 + 8) = (int)Const_8204F848;
+    *(int*)(p0 + 32) = (int)Const_8204F840;
+    *(int*)(p0 + 40) = (int)Const_8204F82C;
+    *(int*)(p0 + 44) = (int)Const_8204F820;
     *(int*)(p0 + 48) = 0;
     *(int*)(p0 + 52) = 0;
     *(int*)(p0 + 56) = 0x80000000;
@@ -9108,13 +9812,13 @@ int Linear_829DFA68(int p0) // retail 829DFA68
 int Linear_829E0AB0(int p0) // retail 829E0AB0
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 40) = 0x82096FF0;
-    *(int*)(p0 + 44) = 0x8204F798;
-    *(int*)(p0 + 0) = 0x8204F928;
-    *(int*)(p0 + 8) = 0x8204F910;
-    *(int*)(p0 + 32) = 0x8204F908;
-    *(int*)(p0 + 40) = 0x8204F8F4;
-    *(int*)(p0 + 44) = 0x8204F8E8;
+    *(int*)(p0 + 40) = (int)Const_82096FF0;
+    *(int*)(p0 + 44) = (int)Const_8204F798;
+    *(int*)(p0 + 0) = (int)Const_8204F928;
+    *(int*)(p0 + 8) = (int)Const_8204F910;
+    *(int*)(p0 + 32) = (int)Const_8204F908;
+    *(int*)(p0 + 40) = (int)Const_8204F8F4;
+    *(int*)(p0 + 44) = (int)Const_8204F8E8;
     *(int*)(p0 + 48) = 0;
     *(int*)(p0 + 52) = 0;
     *(int*)(p0 + 56) = 0x80000000;
@@ -9124,13 +9828,13 @@ int Linear_829E0AB0(int p0) // retail 829E0AB0
 int Linear_829E19E0(int p0) // retail 829E19E0
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 40) = 0x82096FF0;
-    *(int*)(p0 + 44) = 0x8204F798;
-    *(int*)(p0 + 0) = 0x8204FA14;
-    *(int*)(p0 + 8) = 0x8204F9FC;
-    *(int*)(p0 + 32) = 0x8204F9F4;
-    *(int*)(p0 + 40) = 0x8204F9E0;
-    *(int*)(p0 + 44) = 0x8204F9D4;
+    *(int*)(p0 + 40) = (int)Const_82096FF0;
+    *(int*)(p0 + 44) = (int)Const_8204F798;
+    *(int*)(p0 + 0) = (int)Const_8204FA14;
+    *(int*)(p0 + 8) = (int)Const_8204F9FC;
+    *(int*)(p0 + 32) = (int)Const_8204F9F4;
+    *(int*)(p0 + 40) = (int)Const_8204F9E0;
+    *(int*)(p0 + 44) = (int)Const_8204F9D4;
     *(int*)(p0 + 48) = 0;
     *(int*)(p0 + 52) = 0;
     *(int*)(p0 + 56) = 0x80000000;
@@ -9140,13 +9844,13 @@ int Linear_829E19E0(int p0) // retail 829E19E0
 int Linear_829E36A0(int p0) // retail 829E36A0
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 40) = 0x82096FF0;
-    *(int*)(p0 + 44) = 0x8204F798;
-    *(int*)(p0 + 0) = 0x8204FB9C;
-    *(int*)(p0 + 8) = 0x8204FB84;
-    *(int*)(p0 + 32) = 0x8204F840;
-    *(int*)(p0 + 40) = 0x8204FB70;
-    *(int*)(p0 + 44) = 0x8204FB64;
+    *(int*)(p0 + 40) = (int)Const_82096FF0;
+    *(int*)(p0 + 44) = (int)Const_8204F798;
+    *(int*)(p0 + 0) = (int)Const_8204FB9C;
+    *(int*)(p0 + 8) = (int)Const_8204FB84;
+    *(int*)(p0 + 32) = (int)Const_8204F840;
+    *(int*)(p0 + 40) = (int)Const_8204FB70;
+    *(int*)(p0 + 44) = (int)Const_8204FB64;
     *(int*)(p0 + 48) = 0;
     *(int*)(p0 + 52) = 0;
     *(int*)(p0 + 56) = 0x80000000;
@@ -9156,13 +9860,13 @@ int Linear_829E36A0(int p0) // retail 829E36A0
 int Linear_829E3BE0(int p0) // retail 829E3BE0
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 40) = 0x8204EA8C;
-    *(int*)(p0 + 44) = 0x8204F798;
-    *(int*)(p0 + 0) = 0x8204FBF0;
-    *(int*)(p0 + 8) = 0x8204FBD8;
-    *(int*)(p0 + 32) = 0x8204FBD0;
-    *(int*)(p0 + 40) = 0x8204FBBC;
-    *(int*)(p0 + 44) = 0x8204FBB0;
+    *(int*)(p0 + 40) = (int)Const_8204EA8C;
+    *(int*)(p0 + 44) = (int)Const_8204F798;
+    *(int*)(p0 + 0) = (int)Const_8204FBF0;
+    *(int*)(p0 + 8) = (int)Const_8204FBD8;
+    *(int*)(p0 + 32) = (int)Const_8204FBD0;
+    *(int*)(p0 + 40) = (int)Const_8204FBBC;
+    *(int*)(p0 + 44) = (int)Const_8204FBB0;
     *(int*)(p0 + 48) = 0;
     *(int*)(p0 + 52) = 0;
     *(int*)(p0 + 56) = 0x80000000;
@@ -9172,22 +9876,22 @@ int Linear_829E3BE0(int p0) // retail 829E3BE0
 int Linear_829E4CD8(int p0) // retail 829E4CD8
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 40) = 0x82096E80;
-    *(int*)(p0 + 0) = 0x8204FCB8;
-    *(int*)(p0 + 8) = 0x8204FCA0;
-    *(int*)(p0 + 32) = 0x8204FC98;
-    *(int*)(p0 + 40) = 0x8204FC84;
+    *(int*)(p0 + 40) = (int)Const_82096E80;
+    *(int*)(p0 + 0) = (int)Const_8204FCB8;
+    *(int*)(p0 + 8) = (int)Const_8204FCA0;
+    *(int*)(p0 + 32) = (int)Const_8204FC98;
+    *(int*)(p0 + 40) = (int)Const_8204FC84;
     return p0;
 }
 
 int Linear_829E5358(int p0) // retail 829E5358
 {
     LinearHelper_829E65C0();
-    *(int*)(p0 + 40) = 0x82096E80;
-    *(int*)(p0 + 0) = 0x8204FD04;
-    *(int*)(p0 + 8) = 0x8204FCEC;
-    *(int*)(p0 + 32) = 0x8204FC98;
-    *(int*)(p0 + 40) = 0x8204FCD8;
+    *(int*)(p0 + 40) = (int)Const_82096E80;
+    *(int*)(p0 + 0) = (int)Const_8204FD04;
+    *(int*)(p0 + 8) = (int)Const_8204FCEC;
+    *(int*)(p0 + 32) = (int)Const_8204FC98;
+    *(int*)(p0 + 40) = (int)Const_8204FCD8;
     return p0;
 }
 
@@ -9253,22 +9957,22 @@ int Linear_82A017E0(int p0, int p1) // retail 82A017E0
 
 int Linear_82A01860() // retail 82A01860
 {
-    int v1 = LinearHelper_8292D6D0(0x70001);
-    *(int*)(v1 + 12) = 0x82A017E0;
+    int v1 = LinearHelper_8292D6D0(458753);
+    *(int*)(v1 + 12) = (int)Const_82A017E0;
     return v1;
 }
 
 int Linear_82A026A0() // retail 82A026A0
 {
-    int v1 = LinearHelper_8292D6D0(0x7000B);
-    *(int*)(v1 + 12) = 0x82A025F8;
+    int v1 = LinearHelper_8292D6D0(458763);
+    *(int*)(v1 + 12) = (int)Const_82A025F8;
     return v1;
 }
 
 int Linear_82A026D8(int p0, int p1) // retail 82A026D8
 {
     int t1 = *(int*)(p0 + 0);
-    *(int*)(p0 + 4) = 0x82A027A8;
+    *(int*)(p0 + 4) = (int)Const_82A027A8;
     int t2 = *(int*)(p1 + 0);
     int v1 = LinearHelper_8292DE98(t2, t1);
     *(int*)(p0 + 0) = v1;
@@ -9293,29 +9997,29 @@ int Linear_82A026D8(int p0, int p1) // retail 82A026D8
 
 int Linear_82A02770() // retail 82A02770
 {
-    int v1 = LinearHelper_8292D6D0(0x7000C);
-    *(int*)(v1 + 12) = 0x82A026D8;
+    int v1 = LinearHelper_8292D6D0(458764);
+    *(int*)(v1 + 12) = (int)Const_82A026D8;
     return v1;
 }
 
 int Linear_82A02808() // retail 82A02808
 {
-    int v1 = LinearHelper_8292D6D0(0x70002);
-    *(int*)(v1 + 12) = 0x82A027D0;
+    int v1 = LinearHelper_8292D6D0(458754);
+    *(int*)(v1 + 12) = (int)Const_82A027D0;
     return v1;
 }
 
 int Linear_82A02860() // retail 82A02860
 {
-    int v1 = LinearHelper_8292D6D0(0x70003);
-    *(int*)(v1 + 12) = 0x82A02840;
+    int v1 = LinearHelper_8292D6D0(458755);
+    *(int*)(v1 + 12) = (int)Const_82A02840;
     return v1;
 }
 
 int Linear_82A028C0() // retail 82A028C0
 {
-    int v1 = LinearHelper_8292D6D0(0x7000F);
-    *(int*)(v1 + 12) = 0x82A02898;
+    int v1 = LinearHelper_8292D6D0(458767);
+    *(int*)(v1 + 12) = (int)Const_82A02898;
     return v1;
 }
 
@@ -9345,9 +10049,9 @@ int Linear_82A098B8(int p0) // retail 82A098B8
 {
     LinearHelper_82A1E968();
     int t1 = *(int*)(p0 + 8);
-    *(int*)(p0 + 0) = 0x820534D4;
-    *(int*)(p0 + 12) = 0x82A04C18;
-    *(int*)(p0 + 16) = 0x82A04D38;
+    *(int*)(p0 + 0) = (int)Const_820534D4;
+    *(int*)(p0 + 12) = (int)Const_82A04C18;
+    *(int*)(p0 + 16) = (int)Const_82A04D38;
     int t2 = *(int*)(t1 + 20);
     *(int*)(p0 + 20) = t2;
     int t3 = *(int*)(t1 + 20);
@@ -9361,7 +10065,7 @@ int Linear_82A098B8(int p0) // retail 82A098B8
     *(int*)(p0 + 68) = 0;
     *(int*)(p0 + 72) = 0;
     *(int*)(p0 + 76) = 0;
-    *(int*)(p0 + 88) = 0x8205323C;
+    *(int*)(p0 + 88) = (int)Const_8205323C;
     *(int*)(p0 + 92) = 0;
     *(int*)(p0 + 96) = -1;
     *(int*)(p0 + 100) = 0;
@@ -9372,7 +10076,7 @@ int Linear_82A098B8(int p0) // retail 82A098B8
 
 int Linear_82A0E890(int p0) // retail 82A0E890
 {
-    *(int*)(p0 + 0) = 0x82053A6C;
+    *(int*)(p0 + 0) = (int)Const_82053A6C;
     int v1 = LinearHelper_82185520(32);
     *(int*)(p0 + 4) = v1;
     *(int*)(p0 + 8) = 0;
@@ -9382,15 +10086,15 @@ int Linear_82A0E890(int p0) // retail 82A0E890
 
 int Linear_82A0F7A0(int p0) // retail 82A0F7A0
 {
-    *(int*)(p0 + 0) = 0x82053AC0;
+    *(int*)(p0 + 0) = (int)Const_82053AC0;
     int v1 = LinearHelper_82A0E9B8();
-    *(int*)(p0 + 0) = 0x8207CAEC;
+    *(int*)(p0 + 0) = (int)Const_8207CAEC;
     return v1;
 }
 
 int Linear_82A10698(int p0) // retail 82A10698
 {
-    *(int*)(p0 + 0) = 0x82053B54;
+    *(int*)(p0 + 0) = (int)Const_82053B54;
     int v1 = LinearHelper_82185520(32);
     *(int*)(p0 + 4) = v1;
     *(int*)(p0 + 8) = 0;
@@ -9401,14 +10105,14 @@ int Linear_82A10698(int p0) // retail 82A10698
 int Linear_82A120D8(int p0, int p1, int p2) // retail 82A120D8
 {
     LinearHelper_82A11F48(p0, p1, p2, 0, 0, 0);
-    *(int*)(p0 + 0) = 0x82053E64;
+    *(int*)(p0 + 0) = (int)Const_82053E64;
     return p0;
 }
 
 int Linear_82A12168(int p0, int p1, int p2) // retail 82A12168
 {
     LinearHelper_82A12010(p0, p1, p2, 0, 0, 0);
-    *(int*)(p0 + 0) = 0x82053E64;
+    *(int*)(p0 + 0) = (int)Const_82053E64;
     return p0;
 }
 
@@ -9430,7 +10134,7 @@ int Linear_82A159C0(int p0, int p1) // retail 82A159C0
 
 int Linear_82A191E0(int p0) // retail 82A191E0
 {
-    *(int*)(p0 + 0) = 0x82053E28;
+    *(int*)(p0 + 0) = (int)Const_82053E28;
     *(int*)(p0 + 4) = 0;
     *(int*)(p0 + 28) = 0;
     *(int*)(p0 + 32) = 0;
@@ -9446,35 +10150,35 @@ int Linear_82A191E0(int p0) // retail 82A191E0
 int Linear_82A1A120(int p0, int p1, int p2, int p3) // retail 82A1A120
 {
     LinearHelper_82A19F90(p0, p1, p2, p3, 0, 0);
-    *(int*)(p0 + 0) = 0x82053E64;
+    *(int*)(p0 + 0) = (int)Const_82053E64;
     return p0;
 }
 
 int Linear_82A1A168(int p0, int p1, int p2) // retail 82A1A168
 {
     LinearHelper_82A1A058(p0, p1, p2, 0, 0, 0);
-    *(int*)(p0 + 0) = 0x8205412C;
+    *(int*)(p0 + 0) = (int)Const_8205412C;
     return p0;
 }
 
 int Linear_82A1CF10(int p0, int p1, int p2, int p3) // retail 82A1CF10
 {
     LinearHelper_82A1CC40(p0, p1, p2, p3, 0, 0);
-    *(int*)(p0 + 0) = 0x82053E64;
+    *(int*)(p0 + 0) = (int)Const_82053E64;
     return p0;
 }
 
 int Linear_82A1D2C8(int p0, int p1, int p2, int p3) // retail 82A1D2C8
 {
     LinearHelper_82A1D200(p0, p1, p2, p3, 0, 0);
-    *(int*)(p0 + 0) = 0x82053E64;
+    *(int*)(p0 + 0) = (int)Const_82053E64;
     return p0;
 }
 
 int Linear_82A1D768(int p0, int p1, int p2, int p3) // retail 82A1D768
 {
     LinearHelper_82A1D6A0(p0, p1, p2, p3, 0, 0);
-    *(int*)(p0 + 0) = 0x82053E64;
+    *(int*)(p0 + 0) = (int)Const_82053E64;
     return p0;
 }
 
@@ -9482,7 +10186,7 @@ int Linear_82A1E1C8(int p0, int p1, int p2) // retail 82A1E1C8
 {
     LinearHelper_82A1DFF0(p0, p2);
     *(int*)(p0 + 12) = p1;
-    *(int*)(p0 + 0) = 0x82054104;
+    *(int*)(p0 + 0) = (int)Const_82054104;
     return p0;
 }
 
@@ -9491,27 +10195,27 @@ int Linear_82A1E270(int p0, int p1, int p2, int p3) // retail 82A1E270
     LinearHelper_82A1E1C8(p0, 0, p1);
     *(int*)(p0 + 16) = p2;
     *(int*)(p0 + 20) = p3;
-    *(int*)(p0 + 0) = 0x820540BC;
+    *(int*)(p0 + 0) = (int)Const_820540BC;
     return p0;
 }
 
 int Linear_82A1E890(int p0, int p1, int p2, int p3) // retail 82A1E890
 {
     LinearHelper_82A1E700(p0, p1, p2, p3, 0, 0);
-    *(int*)(p0 + 0) = 0x8205412C;
+    *(int*)(p0 + 0) = (int)Const_8205412C;
     return p0;
 }
 
 int Linear_82A1E920(int p0, int p1, int p2, int p3) // retail 82A1E920
 {
     LinearHelper_82A1E7C8(p0, p1, p2, p3, 0, 0);
-    *(int*)(p0 + 0) = 0x820551F8;
+    *(int*)(p0 + 0) = (int)Const_820551F8;
     return p0;
 }
 
 int Linear_82A1F418(int p0) // retail 82A1F418
 {
-    *(int*)(p0 + 0) = 0x82054188;
+    *(int*)(p0 + 0) = (int)Const_82054188;
     int v1 = LinearHelper_82A1F448();
     return v1;
 }
@@ -9520,7 +10224,7 @@ int Linear_82A202A8(int p0, int p1, int p2, int p3) // retail 82A202A8
 {
     *(char*)(p0 + 136) = p3;
     *(int*)(p0 + 132) = p2;
-    *(int*)(p0 + 0) = 0x820542A4;
+    *(int*)(p0 + 0) = (int)Const_820542A4;
     *(int*)(p0 + 268) = 0;
     LinearHelper_82AB6918((p0 + 4), p1, 128);
     *(char*)(p0 + 131) = 0;
@@ -9529,9 +10233,9 @@ int Linear_82A202A8(int p0, int p1, int p2, int p3) // retail 82A202A8
 
 int Linear_82A20960(int p0) // retail 82A20960
 {
-    *(int*)(p0 + 0) = 0x820542A8;
+    *(int*)(p0 + 0) = (int)Const_820542A8;
     *(int*)(p0 + 24) = 0;
-    *(int*)(p0 + 20) = 0x820546A8;
+    *(int*)(p0 + 20) = (int)Const_820546A8;
     *(int*)(p0 + 28) = 0;
     *(int*)(p0 + 32) = 0;
     int v1 = LinearHelper_82185520(32);
@@ -9543,9 +10247,9 @@ int Linear_82A20960(int p0) // retail 82A20960
 
 int Linear_82A24028(int p0) // retail 82A24028
 {
-    *(int*)(p0 + 0) = 0x82054358;
+    *(int*)(p0 + 0) = (int)Const_82054358;
     int v1 = LinearHelper_82A23128();
-    *(int*)(p0 + 0) = 0x8207CAEC;
+    *(int*)(p0 + 0) = (int)Const_8207CAEC;
     return v1;
 }
 
@@ -9553,7 +10257,7 @@ int Linear_82A267C0(int p0) // retail 82A267C0
 {
     LinearHelper_82A19DE8();
     *(int*)(p0 + 120) = 25;
-    *(int*)(p0 + 0) = 0x82054500;
+    *(int*)(p0 + 0) = (int)Const_82054500;
     *(int*)(p0 + 108) = 0;
     *(int*)(p0 + 112) = 0;
     *(int*)(p0 + 116) = 0;
@@ -9577,7 +10281,7 @@ int Linear_82A27588(int p0) // retail 82A27588
 int Linear_82A27A98(int p0, int p1, int p2, int p3) // retail 82A27A98
 {
     LinearHelper_82A279D0(p0, p1, p2, p3, 0, 0);
-    *(int*)(p0 + 0) = 0x82053E64;
+    *(int*)(p0 + 0) = (int)Const_82053E64;
     return p0;
 }
 
@@ -9592,16 +10296,16 @@ int Linear_82A27C60(int p0) // retail 82A27C60
 
 int Linear_82A2B790(int p0) // retail 82A2B790
 {
-    *(int*)(p0 + 0) = 0x82054674;
+    *(int*)(p0 + 0) = (int)Const_82054674;
     int v1 = LinearHelper_82A2A2B0();
-    *(int*)(p0 + 0) = 0x8207CAEC;
+    *(int*)(p0 + 0) = (int)Const_8207CAEC;
     return v1;
 }
 
 int Linear_82A2EAD0(int p0, int p1, int p2) // retail 82A2EAD0
 {
     LinearHelper_82A2EA08(p0, p1, p2, 0, 0, 0);
-    *(int*)(p0 + 0) = 0x820551F8;
+    *(int*)(p0 + 0) = (int)Const_820551F8;
     return p0;
 }
 
@@ -9624,16 +10328,16 @@ int Linear_82A30A18(int p0, int p1) // retail 82A30A18
 int Linear_82A431D0(int p0, int p1, int p2) // retail 82A431D0
 {
     LinearHelper_82A43108(p0, p1, p2, 0, 0, 0);
-    *(int*)(p0 + 0) = 0x820551F8;
+    *(int*)(p0 + 0) = (int)Const_820551F8;
     return p0;
 }
 
 int Linear_82A45708(int p0) // retail 82A45708
 {
-    *(int*)(p0 + 184) = 0x8207CAEC;
-    *(int*)(p0 + 164) = 0x8207CAEC;
-    *(int*)(p0 + 144) = 0x8207CAEC;
-    *(int*)(p0 + 124) = 0x8207CAEC;
+    *(int*)(p0 + 184) = (int)Const_8207CAEC;
+    *(int*)(p0 + 164) = (int)Const_8207CAEC;
+    *(int*)(p0 + 144) = (int)Const_8207CAEC;
+    *(int*)(p0 + 124) = (int)Const_8207CAEC;
     LinearHelper_82185860((p0 + 108));
     int v2 = LinearHelper_82A46B70(p0);
     return v2;
@@ -9642,28 +10346,28 @@ int Linear_82A45708(int p0) // retail 82A45708
 int Linear_82A45758(int p0) // retail 82A45758
 {
     LinearHelper_82A47688();
-    *(int*)(p0 + 0) = 0x8205534C;
+    *(int*)(p0 + 0) = (int)Const_8205534C;
     *(int*)(p0 + 104) = 0;
-    *(int*)(p0 + 108) = 0x8207CAF0;
+    *(int*)(p0 + 108) = (int)Const_8207CAF0;
     *(int*)(p0 + 112) = 0;
     *(int*)(p0 + 116) = 0;
     *(int*)(p0 + 120) = 0;
-    *(int*)((p0 + 124) + 0) = 0x8207CAEC;
+    *(int*)((p0 + 124) + 0) = (int)Const_8207CAEC;
     *(int*)((p0 + 124) + 4) = 0;
     *(int*)((p0 + 124) + 8) = 0;
     *(int*)((p0 + 124) + 12) = 0;
     *(int*)((p0 + 124) + 16) = 0;
-    *(int*)((p0 + 124) + 20) = 0x8207CAEC;
+    *(int*)((p0 + 124) + 20) = (int)Const_8207CAEC;
     *(int*)((p0 + 124) + 24) = 0;
     *(char*)((p0 + 124) + 28) = 1;
     *(int*)((p0 + 124) + 32) = -1;
     *(int*)((p0 + 124) + 36) = 0;
-    *(int*)((p0 + 164) + 0) = 0x8207CAEC;
+    *(int*)((p0 + 164) + 0) = (int)Const_8207CAEC;
     *(int*)((p0 + 164) + 4) = 0;
     *(int*)((p0 + 164) + 8) = 0;
     *(int*)((p0 + 164) + 12) = 0;
     *(int*)((p0 + 164) + 16) = 0;
-    *(int*)((p0 + 164) + 20) = 0x8207CAEC;
+    *(int*)((p0 + 164) + 20) = (int)Const_8207CAEC;
     *(int*)((p0 + 164) + 24) = 0;
     *(char*)((p0 + 164) + 28) = 1;
     *(int*)((p0 + 164) + 32) = -1;
@@ -9676,10 +10380,10 @@ int Linear_82A45758(int p0) // retail 82A45758
 int Linear_82A476F8(int p0) // retail 82A476F8
 {
     LinearHelper_82A47688();
-    *(int*)(p0 + 0) = 0x8205547C;
+    *(int*)(p0 + 0) = (int)Const_8205547C;
     *(int*)(p0 + 108) = 0;
-    *(int*)(p0 + 104) = 0x8207CAEC;
-    *(int*)(p0 + 112) = 0x8207CAEC;
+    *(int*)(p0 + 104) = (int)Const_8207CAEC;
+    *(int*)(p0 + 112) = (int)Const_8207CAEC;
     *(int*)(p0 + 116) = 0;
     return p0;
 }
@@ -9688,7 +10392,7 @@ int Linear_82A47D40(int p0) // retail 82A47D40
 {
     LinearHelper_82A476F8();
     *(int*)(p0 + 140) = 15;
-    *(int*)(p0 + 0) = 0x82055510;
+    *(int*)(p0 + 0) = (int)Const_82055510;
     *(int*)(p0 + 120) = 0;
     *(int*)(p0 + 124) = 0;
     *(int*)(p0 + 128) = 0;
@@ -9700,7 +10404,7 @@ int Linear_82A482D8(int p0) // retail 82A482D8
 {
     LinearHelper_82A476F8();
     *(int*)(p0 + 140) = 15;
-    *(int*)(p0 + 0) = 0x820555C4;
+    *(int*)(p0 + 0) = (int)Const_820555C4;
     *(int*)(p0 + 120) = 0;
     *(int*)(p0 + 124) = 0;
     *(int*)(p0 + 128) = 0;
@@ -9733,22 +10437,22 @@ int Linear_82A49A78(int p0, int p1) // retail 82A49A78
 
 int Linear_82A4A388(int p0, int p1) // retail 82A4A388
 {
-    *(int*)(p0 + 0) = 0x8205581C;
+    *(int*)(p0 + 0) = (int)Const_8205581C;
     *(int*)(p0 + 4) = 1;
     int t1 = *(int*)(p1 + 4);
     *(int*)(p0 + 8) = t1;
     LinearHelper_82A547D8((p0 + 12));
-    *(int*)(p0 + 0) = 0x82055898;
-    *(int*)((p0 + 12) + 0) = 0x82055838;
+    *(int*)(p0 + 0) = (int)Const_82055898;
+    *(int*)((p0 + 12) + 0) = (int)Const_82055838;
     return p0;
 }
 
 int Linear_82A4A6A8(int p0) // retail 82A4A6A8
 {
-    *(int*)(p0 + 0) = 0x82055898;
-    *(int*)((p0 + 12) + 0) = 0x82055838;
+    *(int*)(p0 + 0) = (int)Const_82055898;
+    *(int*)((p0 + 12) + 0) = (int)Const_82055838;
     int v1 = LinearHelper_82A54818();
-    *(int*)(p0 + 0) = 0x82055808;
+    *(int*)(p0 + 0) = (int)Const_82055808;
     return v1;
 }
 
@@ -9761,24 +10465,24 @@ int Linear_82A52F88(int p0, int p1) // retail 82A52F88
 
 int Linear_82A547D8(int p0) // retail 82A547D8
 {
-    *(int*)(p0 + 0) = 0x82055BE8;
+    *(int*)(p0 + 0) = (int)Const_82055BE8;
     LinearHelper_82A5D998((p0 + 4));
     return p0;
 }
 
 int Linear_82A580F0(int p0) // retail 82A580F0
 {
-    *(int*)(p0 + 0) = 0x82055DD8;
-    *(int*)((p0 + 4) + 0) = 0x82055DB0;
-    *(int*)(p0 + 16) = 0x82055D50;
+    *(int*)(p0 + 0) = (int)Const_82055DD8;
+    *(int*)((p0 + 4) + 0) = (int)Const_82055DB0;
+    *(int*)(p0 + 16) = (int)Const_82055D50;
     LinearHelper_82A4A6A8();
     return p0;
 }
 
 int Linear_82A5BE68(int p0) // retail 82A5BE68
 {
-    *(int*)(p0 + 0) = 0x82056C1C;
-    *(int*)(p0 + 4) = 0x82056C08;
+    *(int*)(p0 + 0) = (int)Const_82056C1C;
+    *(int*)(p0 + 4) = (int)Const_82056C08;
     *(int*)(p0 + 24) = 0;
     LinearHelper_82A5BC90();
     return p0;
@@ -9830,7 +10534,7 @@ int Linear_82A70AD0(int p0) // retail 82A70AD0
 int Linear_82A70CA8(int p0) // retail 82A70CA8
 {
     LinearHelper_82A76A98();
-    *(int*)(p0 + 0) = 0x820585C4;
+    *(int*)(p0 + 0) = (int)Const_820585C4;
     *(int*)(p0 + 108) = 0;
     *(int*)(p0 + 112) = 0;
     *(int*)(p0 + 116) = 0;
@@ -9884,7 +10588,7 @@ int Linear_82A73E68(int p0) // retail 82A73E68
 int Linear_82A74678() // retail 82A74678
 {
     int v1 = LinearHelper_82A71348();
-    *(int*)(v1 + 0) = 0x820586D0;
+    *(int*)(v1 + 0) = (int)Const_820586D0;
     *(int*)(v1 + 108) = 0;
     *(int*)(v1 + 112) = 0;
     *(int*)(v1 + 116) = 0;
@@ -9898,7 +10602,7 @@ int Linear_82A74678() // retail 82A74678
 int Linear_82A74718() // retail 82A74718
 {
     int v1 = LinearHelper_82A71348();
-    *(int*)(v1 + 0) = 0x820587D8;
+    *(int*)(v1 + 0) = (int)Const_820587D8;
     *(int*)(v1 + 100) = 0;
     *(int*)(v1 + 116) = 0;
     *(int*)(v1 + 120) = 0;
@@ -9918,7 +10622,7 @@ int Linear_82A74718() // retail 82A74718
 int Linear_82A747E8() // retail 82A747E8
 {
     int v1 = LinearHelper_82A71348();
-    *(int*)(v1 + 0) = 0x820587F8;
+    *(int*)(v1 + 0) = (int)Const_820587F8;
     *(int*)(v1 + 100) = 0;
     *(int*)(v1 + 120) = 0;
     *(int*)(v1 + 124) = 0;
@@ -9934,7 +10638,7 @@ int Linear_82A747E8() // retail 82A747E8
 int Linear_82A74840() // retail 82A74840
 {
     int v1 = LinearHelper_82A71348();
-    *(int*)(v1 + 0) = 0x82058818;
+    *(int*)(v1 + 0) = (int)Const_82058818;
     *(int*)(v1 + 100) = 0;
     *(int*)(v1 + 112) = 0;
     *(int*)(v1 + 116) = 0;
@@ -10013,7 +10717,7 @@ int Linear_82A75E00(int p0, int p1, int p2, int p3, int p4) // retail 82A75E00
 int Linear_82A76A98(int p0) // retail 82A76A98
 {
     *(int*)(p0 + 4) = 0;
-    *(int*)(p0 + 0) = 0x8205883C;
+    *(int*)(p0 + 0) = (int)Const_8205883C;
     *(int*)((p0 + 16) + 0) = 0;
     *(int*)((p0 + 16) + 12) = 0;
     *(int*)((p0 + 16) + 4) = 0;
@@ -10039,14 +10743,14 @@ int Linear_82A76EF0(int p0) // retail 82A76EF0
 {
     LinearHelper_82A76A98();
     *(int*)(p0 + 108) = 0;
-    *(int*)(p0 + 0) = 0x82058848;
+    *(int*)(p0 + 0) = (int)Const_82058848;
     return p0;
 }
 
 int Linear_82A76F38(int p0) // retail 82A76F38
 {
     int t1 = *(int*)(p0 + 108);
-    *(int*)(p0 + 0) = 0x82058848;
+    *(int*)(p0 + 0) = (int)Const_82058848;
     LinearHelper_82381960_a1(t1);
     int v2 = LinearHelper_82A76B30(p0);
     return v2;
@@ -10083,7 +10787,7 @@ int Linear_82A7C718(int p0) // retail 82A7C718
 int Linear_82A7CF88() // retail 82A7CF88
 {
     LinearHelper_82A809E8((int)Const_82D2B0EC);
-    int v2 = LinearHelper_82A809E8(-2091019168);
+    int v2 = LinearHelper_82A809E8((int)Const_835D9460);
     return v2;
 }
 
@@ -10152,7 +10856,7 @@ int Linear_82A996F0(int p0, int p1) // retail 82A996F0
 
 int Linear_82A99C80(int p0) // retail 82A99C80
 {
-    *(int*)(p0 + 0) = 0x8205FAEC;
+    *(int*)(p0 + 0) = (int)Const_8205FAEC;
     *(int*)(p0 + 236) = 0;
     int v1 = LinearHelper_82A9B290((p0 + 220));
     int v2 = LinearHelper_82A99CC8(v1);
@@ -10168,7 +10872,7 @@ int Linear_82A9B3B8(int p0) // retail 82A9B3B8
 int Linear_82A9C8D8(int p0) // retail 82A9C8D8
 {
     LinearHelper_82A9B0C0(p0, (int)Const_8206031C);
-    *(int*)(p0 + 0) = 0x82060318;
+    *(int*)(p0 + 0) = (int)Const_82060318;
     *(int*)(p0 + 20) = 0;
     *(int*)(p0 + 24) = 0;
     *(int*)(p0 + 28) = 0;
@@ -10181,7 +10885,7 @@ int Linear_82A9C8D8(int p0) // retail 82A9C8D8
 
 int Linear_82A9C950(int p0) // retail 82A9C950
 {
-    *(int*)(p0 + 0) = 0x82060318;
+    *(int*)(p0 + 0) = (int)Const_82060318;
     LinearHelper_82AA3358((p0 + 44));
     LinearHelper_82A9B400((p0 + 20));
     int v3 = LinearHelper_82A9AFD0(p0);
@@ -10227,7 +10931,7 @@ int Linear_82A9EFA0() // retail 82A9EFA0
 int Linear_82A9F048(int p0) // retail 82A9F048
 {
     LinearHelper_82A9B0C0(p0, (int)Const_82060BA0);
-    *(int*)(p0 + 0) = 0x820624CC;
+    *(int*)(p0 + 0) = (int)Const_820624CC;
     *(int*)(p0 + 28) = 0;
     *(int*)(p0 + 24) = 0;
     *(int*)(p0 + 20) = 0;
@@ -10237,13 +10941,13 @@ int Linear_82A9F048(int p0) // retail 82A9F048
 int Linear_82A9F0A0(int p0) // retail 82A9F0A0
 {
     LinearHelper_82A9B408(p0, 115, (int)Const_82060BD4);
-    *(int*)(p0 + 0) = 0x82060BC8;
+    *(int*)(p0 + 0) = (int)Const_82060BC8;
     return p0;
 }
 
 int Linear_82A9F388(int p0) // retail 82A9F388
 {
-    *(int*)(p0 + 0) = 0x82060C10;
+    *(int*)(p0 + 0) = (int)Const_82060C10;
     LinearHelper_82A9B400((p0 + 96));
     LinearHelper_82A9B400((p0 + 80));
     int v3 = LinearHelper_82A9B490(p0);
@@ -10269,7 +10973,7 @@ int Linear_82A9F438(int p0, int p1, int p2) // retail 82A9F438
 int Linear_82A9FC50(int p0) // retail 82A9FC50
 {
     LinearHelper_82A9B0C0_a0();
-    *(int*)(p0 + 0) = 0x82060ED0;
+    *(int*)(p0 + 0) = (int)Const_82060ED0;
     *(int*)(p0 + 20) = 0;
     *(int*)(p0 + 24) = 0;
     *(int*)(p0 + 28) = 0;
@@ -10280,7 +10984,7 @@ int Linear_82A9FC50(int p0) // retail 82A9FC50
 
 int Linear_82A9FCA8(int p0) // retail 82A9FCA8
 {
-    *(int*)(p0 + 0) = 0x82060ED0;
+    *(int*)(p0 + 0) = (int)Const_82060ED0;
     int v1 = LinearHelper_82A9B290((p0 + 20));
     int v2 = LinearHelper_82A9FD04(v1);
     return v2;
@@ -10297,7 +11001,7 @@ int Linear_82AA0150(int p0) // retail 82AA0150
 {
     LinearHelper_82A9B408(p0, 35, (int)Const_82060F20);
     *(int*)(p0 + 80) = 0;
-    *(int*)(p0 + 0) = 0x82060F14;
+    *(int*)(p0 + 0) = (int)Const_82060F14;
     *(int*)(p0 + 84) = 0;
     return p0;
 }
@@ -10345,7 +11049,7 @@ int Linear_82AA3538(int p0) // retail 82AA3538
 {
     LinearHelper_82A9B0C0(p0, (int)Const_82061904);
     *(int*)(p0 + 24) = 0;
-    *(int*)(p0 + 0) = 0x82061900;
+    *(int*)(p0 + 0) = (int)Const_82061900;
     *(int*)(p0 + 20) = -1;
     *(short*)(p0 + 28) = 0;
     return p0;
@@ -10355,14 +11059,14 @@ int Linear_82AA3920(int p0) // retail 82AA3920
 {
     LinearHelper_82A9B0C0(p0, (int)Const_82061918);
     *(int*)(p0 + 20) = 0;
-    *(int*)(p0 + 0) = 0x82061914;
+    *(int*)(p0 + 0) = (int)Const_82061914;
     return p0;
 }
 
 int Linear_82AA3970(int p0) // retail 82AA3970
 {
     int t1 = *(int*)(p0 + 20);
-    *(int*)(p0 + 0) = 0x82061914;
+    *(int*)(p0 + 0) = (int)Const_82061914;
     LinearHelper_82742480(t1);
     int v2 = LinearHelper_82A9AFD0(p0);
     return v2;
@@ -10370,7 +11074,7 @@ int Linear_82AA3970(int p0) // retail 82AA3970
 
 int Linear_82AA3A80(int p0) // retail 82AA3A80
 {
-    *(int*)(p0 + 0) = 0x820E58FC;
+    *(int*)(p0 + 0) = (int)Const_820E58FC;
     *(int*)(p0 + 4) = 0;
     *(int*)(p0 + 8) = 0;
     LinearHelper_82A9B0C0((p0 + 12), (int)Const_82061938);
@@ -10381,8 +11085,8 @@ int Linear_82AA3A80(int p0) // retail 82AA3A80
     *(int*)(p0 + 48) = 0;
     *(int*)(p0 + 52) = 0;
     *(int*)(p0 + 56) = 0;
-    *(int*)(p0 + 0) = 0x8206192C;
-    *(int*)((p0 + 12) + 0) = 0x82061928;
+    *(int*)(p0 + 0) = (int)Const_8206192C;
+    *(int*)((p0 + 12) + 0) = (int)Const_82061928;
     *(int*)(p0 + 60) = 0;
     *(int*)(p0 + 64) = 0;
     return p0;
@@ -10408,7 +11112,7 @@ int Linear_82AA46E8(int p0) // retail 82AA46E8
 {
     LinearHelper_82A9B408(p0, 101, (int)Const_82061DB8);
     *(short*)(p0 + 80) = 0;
-    *(int*)(p0 + 0) = 0x82061DAC;
+    *(int*)(p0 + 0) = (int)Const_82061DAC;
     *(short*)(p0 + 82) = 0;
     return p0;
 }
@@ -10436,7 +11140,7 @@ int Linear_82AA54C0(int p0, int p1) // retail 82AA54C0
 int Linear_82AA5D20(int p0) // retail 82AA5D20
 {
     LinearHelper_82A9B408(p0, 51, (int)Const_82061FE8);
-    *(int*)(p0 + 0) = 0x82061FDC;
+    *(int*)(p0 + 0) = (int)Const_82061FDC;
     *(int*)(p0 + 80) = 0;
     *(int*)(p0 + 84) = 0;
     *(int*)(p0 + 88) = 0;
@@ -10452,7 +11156,7 @@ int Linear_82AA5D20(int p0) // retail 82AA5D20
 
 int Linear_82AA5DA8(int p0) // retail 82AA5DA8
 {
-    *(int*)(p0 + 0) = 0x82061FDC;
+    *(int*)(p0 + 0) = (int)Const_82061FDC;
     LinearHelper_82A9B400((p0 + 100));
     LinearHelper_82A9B400((p0 + 80));
     int v3 = LinearHelper_82A9B490(p0);
@@ -10462,13 +11166,13 @@ int Linear_82AA5DA8(int p0) // retail 82AA5DA8
 int Linear_82AA6F60(int p0) // retail 82AA6F60
 {
     LinearHelper_82A9B408(p0, 67, (int)Const_82062474);
-    *(int*)(p0 + 0) = 0x82062468;
+    *(int*)(p0 + 0) = (int)Const_82062468;
     return p0;
 }
 
 int Linear_82AA7790(int p0) // retail 82AA7790
 {
-    *(int*)(p0 + 0) = 0x820624C8;
+    *(int*)(p0 + 0) = (int)Const_820624C8;
     int v1 = LinearHelper_82A9B290((p0 + 228));
     int v2 = LinearHelper_82AA77EC(v1);
     return v2;
@@ -10480,7 +11184,7 @@ int Linear_82AA79E0(int p0, int p1, int p2, int p3) // retail 82AA79E0
     *(int*)(p0 + 20) = p2;
     *(int*)(p0 + 24) = p3;
     *(int*)(p0 + 28) = p1;
-    *(int*)(p0 + 0) = 0x820624C8;
+    *(int*)(p0 + 0) = (int)Const_820624C8;
     LinearHelper_82AA78F8((p0 + 32), 2);
     LinearHelper_82AA78F8((p0 + 128), 1);
     *(int*)(p0 + 224) = 0;
@@ -10495,7 +11199,7 @@ int Linear_82AA8078(int p0) // retail 82AA8078
 {
     LinearHelper_82A9B408(p0, 84, (int)Const_82062724);
     *(int*)(p0 + 80) = 0;
-    *(int*)(p0 + 0) = 0x82062718;
+    *(int*)(p0 + 0) = (int)Const_82062718;
     return p0;
 }
 
@@ -10585,15 +11289,15 @@ int Linear_82AA94D0(int p0) // retail 82AA94D0
 
 int Linear_82AA99B0() // retail 82AA99B0
 {
-    int v1 = LinearHelper_8292D6D0(0x20007);
-    *(int*)(v1 + 12) = 0x82AA9918;
-    *(int*)(v1 + 16) = 0x82AA9910;
+    int v1 = LinearHelper_8292D6D0(131079);
+    *(int*)(v1 + 12) = (int)Const_82AA9918;
+    *(int*)(v1 + 16) = (int)Const_82AA9910;
     return v1;
 }
 
 int Linear_82AA99F0() // retail 82AA99F0
 {
-    int v1 = LinearHelper_8292D6D0(0x20006);
+    int v1 = LinearHelper_8292D6D0(131078);
     *(int*)(v1 + 12) = 0;
     *(int*)(v1 + 16) = 0;
     return v1;
@@ -10601,16 +11305,16 @@ int Linear_82AA99F0() // retail 82AA99F0
 
 int Linear_82AA9A28() // retail 82AA9A28
 {
-    int v1 = LinearHelper_8292D6D0(0x20008);
+    int v1 = LinearHelper_8292D6D0(131080);
     *(int*)(v1 + 12) = 0;
     return v1;
 }
 
 int Linear_82AA9B68() // retail 82AA9B68
 {
-    int v1 = LinearHelper_8292D6D0(0x2000C);
-    *(int*)(v1 + 12) = 0x82AA9A58;
-    *(int*)(v1 + 16) = 0x82AA9AE8;
+    int v1 = LinearHelper_8292D6D0(131084);
+    *(int*)(v1 + 12) = (int)Const_82AA9A58;
+    *(int*)(v1 + 16) = (int)Const_82AA9AE8;
     return v1;
 }
 
@@ -10673,7 +11377,7 @@ int Linear_82ABD738(int p0) // retail 82ABD738
 
 int Linear_82ABDE08() // retail 82ABDE08
 {
-    int v1 = LinearHelper_82ACAD70(0, 0xFFF80700);
+    int v1 = LinearHelper_82ACAD70(0, -522496);
     int v2 = LinearHelper_82ABDC20(v1);
     return v2;
 }
@@ -10872,7 +11576,7 @@ int Linear_82B17F70() // retail 82B17F70
 
 int Linear_82B22C40() // retail 82B22C40
 {
-    LinearHelper_82711348(-2096660364, (int)Const_820A1C80, (int)Const_8239F460, 0xFB80, 0);
+    LinearHelper_82711348((int)Const_83078074, (int)Const_820A1C80, (int)Const_8239F460, 64384, 0);
     int v2 = LinearHelper_82AB55D8((int)Const_82B5C000);
     return v2;
 }
@@ -10880,14 +11584,14 @@ int Linear_82B22C40() // retail 82B22C40
 int Linear_82B37D58() // retail 82B37D58
 {
     int v1 = LinearHelper_8217AC30(0, (int)Const_820C8560, (int)Const_82560558);
-    int v2 = LinearHelper_82561608(-2096371370, v1);
+    int v2 = LinearHelper_82561608((int)Const_830BE956, v1);
     return v2;
 }
 
 int Linear_82B37EA0() // retail 82B37EA0
 {
     int v1 = LinearHelper_8217AC30(0, (int)Const_820C8578, (int)Const_825605F8);
-    int v2 = LinearHelper_82561608(-2096371343, v1);
+    int v2 = LinearHelper_82561608((int)Const_830BE971, v1);
     return v2;
 }
 
