@@ -367,7 +367,7 @@ namespace Fun_Runtime
 void* FunMalloc(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero,
                 eMemCtorType ctorType, const char* pFile, unsigned int nLine)
 {
-    return AllocateNormal(nSize, nAlignment != 0 ? nAlignment : 16, memType, bZero);
+    return AllocateNormalForced(nSize, nAlignment != 0 ? nAlignment : 16, memType, bZero);
 }
 
 // retail 82380EE8. nAlignment 0 means a page (0x1000).
@@ -660,19 +660,19 @@ void MemoryLimitTerm()
 // retail 82381650. 16-byte aligned, not zeroed. pFile/nLine are unused in Final.
 void* operator new(size_t nSize, eMemType memType, const char* pFile, int nLine)
 {
-    return AllocateNormal(nSize, 16, memType);
+    return AllocateNormalForced(nSize, 16, memType);
 }
 
 // Folded into 82381650 by the linker (identical body); no separate copy exists in retail.
 void* operator new[](size_t nSize, eMemType memType, const char* pFile, int nLine)
 {
-    return AllocateNormal(nSize, 16, memType);
+    return AllocateNormalForced(nSize, 16, memType);
 }
 
 // retail 823816E0 (97 callers, mostly STL). 16-byte aligned, not zeroed.
 void* operator new(size_t nSize)
 {
-    return AllocateNormal(nSize, 16, eMem_Default_New);
+    return AllocateNormalForced(nSize, 16, eMem_Default_New);
 }
 
 // retail 82381778

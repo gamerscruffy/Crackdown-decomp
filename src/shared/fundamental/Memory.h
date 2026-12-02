@@ -326,6 +326,19 @@ inline void* AllocateNormal(unsigned int nSize, unsigned int nAlignment, eMemTyp
     return block.MemoryUser();
 }
 
+// Same body, always inlined: retail inlines it into every cAllocator<T>::allocate. With plain `inline` LTCG's
+// inlining budget runs out once enough code exists elsewhere in the program (found by adding ~7 KB of
+// initialisers), so the forced form pins that decision.
+__forceinline void* AllocateNormalForced(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero = false)
+{
+    cMemoryBlock block(cMemoryAttributes_Normal(nSize, nAlignment, bZero, memType));
+    if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    return block.MemoryUser();
+}
+
 // C-style entry points (names/signatures from Burn's PDB). Callers pass __FILE__/__LINE__ even in
 // Final; retail ignores pFile/nLine and, apart from FunFree, the ctor type.
 __declspec(noinline) void* FunMalloc(unsigned int nSize, unsigned int nAlignment, eMemType memType, bool bZero,
@@ -455,7 +468,7 @@ public:
     pointer address(reference x) const { return &x; }
     const_pointer address(const_reference x) const { return &x; }
 
-    pointer allocate(size_type n) { return (pointer)AllocateNormal(n * sizeof(T), __alignof(T), MemType); }
+    pointer allocate(size_type n) { return (pointer)AllocateNormalForced(n * sizeof(T), __alignof(T), MemType); }
     pointer allocate(size_type n, const void*) { return allocate(n); }
     void deallocate(pointer p, size_type)
     {

@@ -141,8 +141,8 @@ cLog::cLog(const wchar_t* pFileName, unsigned int nBufferSize)
 
     m_bDeleteMe = false;
     m_nBufferSize = nBufferSize ? nBufferSize : s_nDefaultBufferSize;
-    m_pInBuffer = (wchar_t*)AllocateNormal(m_nBufferSize * sizeof(wchar_t), 16, eMem_Default);
-    m_pOutBuffer = (wchar_t*)AllocateNormal(m_nBufferSize * sizeof(wchar_t), 16, eMem_Default);
+    m_pInBuffer = (wchar_t*)AllocateNormalForced(m_nBufferSize * sizeof(wchar_t), 16, eMem_Default);
+    m_pOutBuffer = (wchar_t*)AllocateNormalForced(m_nBufferSize * sizeof(wchar_t), 16, eMem_Default);
     m_pInsertPoint = m_pInBuffer;
 }
 
