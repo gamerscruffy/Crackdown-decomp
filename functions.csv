@@ -7177,7 +7177,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8241CDF8,476,3,0,todo,sub_8241CDF8
 0x8241CFE0,136,4,0,todo,sub_8241CFE0
 0x8241D068,168,4,0,todo,sub_8241D068
-0x8241D110,80,4,0,todo,sub_8241D110
+0x8241D110,80,4,0,matched,QueryChildThenHandle
 0x8241D160,136,4,0,todo,sub_8241D160
 0x8241D1E8,136,4,0,todo,sub_8241D1E8
 0x8241D270,100,4,0,todo,sub_8241D270
@@ -15816,7 +15816,7 @@ address,size,prolog_insns,has_eh,status,name
 0x827539E8,180,2,0,todo,sub_827539E8
 0x82753AA0,244,2,0,todo,sub_82753AA0
 0x82753B98,240,2,0,todo,sub_82753B98
-0x82753C88,80,4,0,todo,sub_82753C88
+0x82753C88,80,4,0,functional,FreeTwoBuffers
 0x82753CD8,404,3,0,todo,sub_82753CD8
 0x82753E70,316,3,0,todo,sub_82753E70
 0x82753FB0,596,3,0,todo,sub_82753FB0
@@ -17184,7 +17184,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82823AB8,120,5,0,todo,sub_82823AB8
 0x82823B30,116,5,0,todo,sub_82823B30
 0x82823BA8,256,3,0,todo,sub_82823BA8
-0x82823CD8,80,5,0,todo,sub_82823CD8
+0x82823CD8,80,5,0,functional,ReleaseAndClear3
 0x82823D28,444,3,0,todo,sub_82823D28
 0x82823F38,80,4,0,todo,sub_82823F38
 0x82823F88,108,5,0,todo,sub_82823F88
@@ -20261,7 +20261,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8297C7E0,692,3,0,todo,sub_8297C7E0
 0x8297CA98,544,3,0,todo,sub_8297CA98
 0x8297CCB8,388,3,0,todo,sub_8297CCB8
-0x8297CE40,76,4,0,todo,sub_8297CE40
+0x8297CE40,76,4,0,matched,DestroyWithCleanup2
 0x8297CF68,68,4,0,functional,Linear_8297CF68
 0x8297CFB0,164,3,0,todo,sub_8297CFB0
 0x8297D058,960,3,0,todo,sub_8297D058
