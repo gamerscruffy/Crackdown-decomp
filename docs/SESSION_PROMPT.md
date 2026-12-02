@@ -11,6 +11,7 @@ Continue the Crackdown decompilation, module by module. Read `HANDOFF.md` and `.
 - No batch/staging/grab-bag files, no random sampling of `todo`, nothing new in legacy `HandSmall*` files; migrate their functions out when you work the owning module (build total unchanged).
 - Only `build.py` output counts as evidence. No fake code, no original-bug fixes (mark `// ORIGINAL BUG:`).
 - A few build iterations per function on bytes at most; record the blocker and move on.
+- Extra name/layout references: `orig/pdb_refs/` (PDB dumps of burn, ruffking, skate, skate2, spore; see its README.md, search with `grep -r`).
 - Use `tools/fn.py`, `build.py --fn X --diff`, `pdb_types.py`/`pdb_modules.py`, `trail ask/grep`, and the advisor for tricky layout or control flow.
 
 **When I say stop:** make the build green (or revert the unfinished function), write the current module, remaining functions and blockers in `HANDOFF.md` (<=10 lines), update README progress, commit (don't push), and list which `work/` files are no longer useful. Until then, keep going; don't stop early.
