@@ -80,7 +80,7 @@ cExposeManager* cExposeManager::Instance()
 }
 
 // retail 82561608: appends pObj to the second registry (end pointer +0x440) and returns the first argument.
-void* ExposeRegisterSecond(void* pRet, void* pObj)
+__declspec(noinline) void* ExposeRegisterSecond(void* pRet, void* pObj)
 {
     cExposeManager* pMgr = cExposeManager::Instance();
     if (pMgr->cExposeRegistryB::m_pEnd)
