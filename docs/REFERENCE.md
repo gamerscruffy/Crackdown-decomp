@@ -39,7 +39,7 @@
 - `python -I tools/xref.py <pe> <string|0xADDR>...`: code references to a string or address (lis+D-form pairs).
 - `python -I tools/pdb_types.py <pdb> <class>...`: class layouts and methods from Burn's PDB.
 - Release-build ASSERT strings are UTF-16BE (L"ASSERT", L"NoCat"); search them as wide strings.
-- `C:\Users\Colton\Downloads\Decomp\Crackdown2-Decomp` is a friend's Crackdown 2 project: read-only reference,
+- `C:\Users\Colton\Downloads\Crackdown2-Decomp-main\Crackdown2-Decomp-main\src` is a friend's Crackdown 2 decomp (decomp folder = `src`): read-only reference, never edit it. Many functions there are matched and shared engine code (Fun_Runtime etc.) may carry over as a starting point, but ours must still reach `MATCH` in `tools/build.py` (different game, build and compiler settings; e.g. CD2's lua.lib differs from CD1's LTCG float Lua).
   never edit it.
 - **Byte matching**: `python -I tools/build.py [--diff] [--fn Name] [--update]` compiles every `src/**/*.cpp`
   with the XDK (/GL), links one LTCG image `build/cd.pe` (+ `.map`; /OPT:NOREF /FORCE:UNRESOLVED) and runs
@@ -62,3 +62,9 @@
   to the 2007 Final build. Hints = strings from retail and matched builds.
 - trail indexes only `src/` and `orig/`, rooted at `E:\downloads\crackdown` (the parent). Never widen its scope
   to `ghidra/` or `work/`; use fn.py/protomap for binary-side lookups.
+
+## HandSmall batches (staging area for small functions)
+- `src/shared/core/HandSmall<N>.cpp` = temporary grab-bags of small `todo` functions, NOT final modules.
+  Each function has `// retail 0xADDR`; callees are `extern Fn_<addr>`; names are PROVISIONAL (real names must come from protomap/PDB/strings).
+- Loop: `python work/dump.py SEED N MIN MAX > work/bNN.txt` (random todo funcs, skips in_r12 funclets) -> write the batch with the Write tool (bash heredocs with C++ break) -> `python work/reg.py ADDR=Name ...` -> `build.py --all > file` -> `bash work/done.sh NN` (runs `--update`, README+HANDOFF via `work/fin.py`, commits). `work/` is gitignored helpers.
+- Later: group functions by original module (`source_paths.txt`, protomap), move each into its real `.cpp` (script keyed on the `// retail` comments, dedupe externs into a header), swap `Fn_<addr>` for real names, rebuild after each move and check matched does not drop (link order can shift LTCG), then delete the empty HandSmall files.
