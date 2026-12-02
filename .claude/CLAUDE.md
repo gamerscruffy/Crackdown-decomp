@@ -11,7 +11,7 @@ Reference builds, PDB, Ghidra, tools: `docs/REFERENCE.md` (read only the part yo
 ## Hard rules
 - **Never fix original bugs**; keep and mark `// ORIGINAL BUG: <what>`.
 - Toolchain: XDK 2.0.4802 in `xdk/` (user-supplied, gitignored); never download XDK parts. Retail = `/Ox /GL` + `link /LTCG`, `-D_XBOX -DNDEBUG -D_SECURE_SCL=0 /Gy`, no `/EHsc` (`tools/xdkenv.py`).
-- **Commit at the end of every full response; the user pushes.** Commit only our code (src, `tools/*.py`, `tools/ghidra_scripts/`, docs, functions.csv, README, HANDOFF); never binaries, `orig/`, `ghidra/`, `work/`, `build/`, `source_paths.txt`. Check `git status` first. Author `gamerscruffy <gamerscruffy@users.noreply.github.com>` (hooks enforce); keep the user's email private.
+- **Commit only when the user says stop (never push; the user pushes).** Commit only our code (src, `tools/*.py`, `tools/ghidra_scripts/`, docs, functions.csv, README, HANDOFF); never binaries, `orig/`, `ghidra/`, `work/`, `build/`, `source_paths.txt`. Check `git status` first. Author `gamerscruffy <gamerscruffy@users.noreply.github.com>` (hooks enforce); keep the user's email private.
 - Friend's Crackdown 2 decomp (`C:\Users\Colton\Downloads\Crackdown2-Decomp-main\Crackdown2-Decomp-main\src`) is read-only; matched shared engine code may seed ours, but ours must still reach MATCH here.
 
 ## Code organisation (overrides any "go fast / as many as possible" instruction)
