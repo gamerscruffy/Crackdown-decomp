@@ -22,6 +22,15 @@ Reference builds, PDB, Ghidra, tools, HandSmall batch workflow: `docs/REFERENCE.
 - **Real names only.** Take names from the PDB, prototype builds and strings. If a function's module or name is unknown, research it first (xref, protomap, `pdb_modules.py`, callers); if it still cannot be determined, leave it `todo` rather than invent a `Fn_<addr>`/`CallWithLookup8`-style placeholder. Placeholders are allowed only when the module is known and the name is a documented best guess marked `// PROVISIONAL name`.
 - Speed never justifies tangled structure: fewer, correctly placed functions beat many misplaced ones. When a task says "as many as possible", still follow this section.
 
+## Quality rules (adapted from the Crackdown 2 decomp's AGENTS.md)
+- **Only tool output is evidence.** Report `matched`/`functional` only as `build.py` shows it; never edit tools to change what they report.
+- **Typed members, not offsets.** No `*(int*)(p + 0x50)`-style access in finished code: declare the member at that offset in the class header (even as `m_word50`) with evidence. Raw offsets are acceptable only in `todo`->`functional` stopgaps and must be marked `// TODO typed member`.
+- **No fake code**: no dummy locals/temporaries, `volatile` without evidence, self-assignments, `+ 0`, or casts that do nothing, just to match bytes. A byte match produced by code nobody would write is not a match. If bytes force an odd construct, say why next to it (`// RULE-EXCEPTION: <reason>`).
+- **Claim before writing**: list the module's functions and mark the one you are working on in `HANDOFF.md`, so unfinished work is visible.
+- **Layout follows the original**: write a function in the source file that owns its address range, in address order, with one namespace block per file and all `#include`s at the top.
+- **Keep notes of compiler quirks in one place** (`docs/REFERENCE.md` / `.trail` learnings); read them before your first function in a module.
+- **Never leave the build broken**: before stopping, make the file compile or revert/record the unfinished function in `HANDOFF.md`.
+
 ## Workflow
 1. New function: `python -I tools/fn.py 0xADDR` (tracker row, proto matches, strings, callers/callees, Ghidra C). `--asm` only if unclear.
 2. Iterate with `python -I tools/build.py --fn <Name> --diff`; plain run = totals + 10 closest misses; `--all` lists all; `--update` sets `matched`. Always pass `--fn` on a single function.
