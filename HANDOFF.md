@@ -1,7 +1,7 @@
-# Handoff (2026-12-01, session 50)
-- STATUS: 4998 matched, ~1500 functional (Linear/Wrapper families), ~21.2k todo. Committed locally; user pushes.
-- New this session: ContainerClear/VectorTidy/StaticContainerDtor, ShaderDeclEmit, RegistryEntryInit, DerivedCtor, ArgBlockCall, PooledCreate (functional, cr0 vs cr6), ErrorSetter2, GenericWrappers, and LinearFuncs*.cpp (branch-free decompiler output; 595 matched, 472 functional).
-- KEY TOOL: tools/scratch_gen/ (lin.py symbolic straight-line decompiler -> C; gen10.py driver `python tools/scratch_gen/gen10.py 60 OutFile.cpp mk.json` with PYTHONPATH=tools/scratch_gen, then `python -I work/ren.py work/mk.json Linear`, then `build.py --update`; unren.py reverts rows to todo for regeneration). Run gen10 with larger max_n (e.g. 100) for more.
-- IN THE MIDDLE OF: extending lin.py coverage. Added absolute globals (g_i_ADDR externs). Next: floats (lfs/stfs, f1 params), 'undefined' reg uses, mtctr/bctrl virtual calls beyond ctr from load, simple if (cmplwi+beq) blocks; remaining functional diffs are mostly store-order/scheduling.
-- Frame sizing for stack locals: size = max(need,4) if frame-0x50<=0x10 else frame-0x50-16 (empirical).
-- Left/ruled out: vector<T*> statics 82139D80/8213A868, EH funclets 829FF004/82AB710C, MakeNew factories, 82A0F9D8.
+# Handoff (2026-12-01, session 51)
+- STATUS: 5044 matched, ~1964 functional, 20479 todo. All committed locally; user pushes. README table updated.
+- This session: LinearFuncs3 (gen10 only yields ~60 more now; lin.py needs if/branch support for more), plus HAND-written small functions in src/shared/core/HandSmall{1..10}.cpp + ChainedRegistryUnlink.cpp (~60 matched at ~75% hit rate). Workflow: dump candidates (size 36-140, no EH) via fn.py Ghidra C, write by raw offsets, `work/reg.py ADDR=Name ...` marks functional, `build.py --all` then `--update`.
+- MATCHING RULES LEARNED: compare/branch signedness follows the C type (use `unsigned`/pointers for `!=0` => cmplwi; `int` for cmpwi); bool-ish returns: try `int`/`unsigned char` (unsigned char load avoids extsb/clrlwi); reload fields after calls (no local hoist); virtual-call `this` is arg 1; Ghidra drops hidden args (r3=this, r4=loaded value) so check asm when only a few words differ; embedded interface at +N is `p+N` passed as this; a 4-byte size gap is often a trailing nop pad (not fixable).
+- UNRESOLVED: retail `cmplwi cr0` (ours cr6) in `if(x) Free(x,tag)` patterns (FreeTwoBuffers, ReleaseOwnedPair, GetMember3080 LTCG volatile regs); `mr r8,r8` nop pad in IsNotErrorCode; bool wrappers with double cntlzw (IsNotFlagSlot0xC4, QueryUnlessFlagged, IsMode1); StateHolderReset (zero kept in r30).
+- IN THE MIDDLE OF: nothing; next = more hand batches (random seeds over todo size<=140) or add if-block support to tools/scratch_gen/lin.py.
+- Note: src/shared/core/zzcal.cpp deletion was already in the working tree at session start and got committed.

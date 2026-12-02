@@ -691,7 +691,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216E240,388,3,0,todo,sub_8216E240
 0x8216E3C8,464,3,0,todo,sub_8216E3C8
 0x8216E598,96,4,0,todo,sub_8216E598
-0x8216E5F8,64,3,0,todo,sub_8216E5F8
+0x8216E5F8,64,3,0,matched,GetField30OrZero
 0x8216E798,164,3,0,todo,sub_8216E798
 0x8216E910,140,3,0,todo,sub_8216E910
 0x8216E9A0,144,3,0,todo,sub_8216E9A0
@@ -1521,7 +1521,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821AC130,84,4,0,todo,sub_821AC130
 0x821AC188,368,5,0,todo,sub_821AC188
 0x821AC2F8,496,5,0,todo,sub_821AC2F8
-0x821AC508,80,4,0,todo,sub_821AC508
+0x821AC508,80,4,0,matched,DeleteMemberDC
 0x821AC558,696,3,0,todo,sub_821AC558
 0x821AC810,7164,6,0,todo,sub_821AC810
 0x821AE410,5924,5,0,todo,sub_821AE410
@@ -8944,7 +8944,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824D5E68,368,4,0,todo,sub_824D5E68
 0x824D5FE8,728,3,0,todo,sub_824D5FE8
 0x824D62C0,60,4,0,todo,sub_824D62C0
-0x824D6300,80,4,0,todo,sub_824D6300
+0x824D6300,80,4,0,matched,EnterStateIfActive
 0x824D6350,60,4,0,matched,Linear_824D6350
 0x824D6390,784,6,0,todo,sub_824D6390
 0x824D66A0,456,3,0,todo,sub_824D66A0
@@ -9800,7 +9800,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252B220,396,3,0,todo,sub_8252B220
 0x8252B3B0,160,5,0,todo,sub_8252B3B0
 0x8252B450,128,3,0,todo,sub_8252B450
-0x8252B500,72,4,0,todo,sub_8252B500
+0x8252B500,72,4,0,matched,UpdateWithFlag850
 0x8252B548,540,4,0,todo,sub_8252B548
 0x8252B7E8,152,5,0,todo,cSearchLight::MakeNew
 0x8252B8B0,168,3,0,matched,cSearchLight::RetClass
@@ -13226,7 +13226,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82675958,68,4,0,todo,sub_82675958
 0x826759A0,44,3,0,todo,sub_826759A0
 0x826759D0,68,4,0,todo,sub_826759D0
-0x82675A18,44,3,0,todo,sub_82675A18
+0x82675A18,44,3,0,matched,IsFlag6BCClear
 0x82675A48,432,3,0,todo,sub_82675A48
 0x82675BF8,104,5,0,matched,DeletingDtor_82675BF8
 0x82675C60,152,5,0,functional,Linear_82675C60
@@ -20413,7 +20413,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8298C730,88,4,0,todo,sub_8298C730
 0x8298C788,136,5,0,todo,sub_8298C788
 0x8298C810,104,5,0,functional,PoolDeletingDtor_8298C810
-0x8298C878,116,5,0,todo,sub_8298C878
+0x8298C878,116,5,0,matched,PushBackMember18
 0x8298C908,64,3,0,todo,sub_8298C908
 0x8298C9D0,120,4,0,todo,sub_8298C9D0
 0x8298CA48,412,4,0,todo,sub_8298CA48
