@@ -378,17 +378,6 @@ void* cRollItGoalZone::MakeNew(int p) // retail 8238E808
     return pMem;
 }
 
-struct sRaw_8239DB88 { char b[0x70]; };
-extern void* sub_82399FC8(void* pMem, int p); // retail 82399FC8
-struct cNonGameBase { static void* MakeNew(int p); };
-void* cNonGameBase::MakeNew(int p) // retail 8239DB88
-{
-    void* pMem = new((eMemType)0x13, "MakeNew", 0x8a) sRaw_8239DB88;
-    if (pMem)
-        pMem = sub_82399FC8(pMem, p);
-    return pMem;
-}
-
 struct sRaw_8239DCA0 { char b[0xd0]; };
 extern void* sub_82397BB0(void* pMem, int p); // retail 82397BB0
 void* MakeNew_8239DCA0(int p) // retail 8239DCA0

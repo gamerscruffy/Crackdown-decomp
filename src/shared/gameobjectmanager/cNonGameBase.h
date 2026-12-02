@@ -84,7 +84,7 @@ public:
     cNonGameBase();                                  // retail 823989F8
     virtual ~cNonGameBase();                         // retail 82398E60 (deleting 82398888)
 
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8239DB88 (defined in core/ClassFactoryMakers.cpp for now)
+    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8239DB88 
     // retail 823982A8. Builds the class descriptor on first use: class ID 1006, size 0x100.
     static Fun_Runtime::cClass* RetClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8239DB68 (no .pdata)
@@ -138,7 +138,7 @@ public:
     virtual void Virtual_9C(); // +0x9C PROVISIONAL name
     virtual void Virtual_A0(); // +0xA0 PROVISIONAL name
     virtual void ForcePosition(); // +0xA4 name from the script registration at 82398350 (thunk 8239DAE0 tail-jumps here); parameters unknown
-    virtual void Virtual_A8(sFloat3 vPosition); // +0xA8 PROVISIONAL name; Teleport 8239DAF0 forwards its position here
+    virtual void Virtual_A8(const sFloat3& vPosition); // +0xA8 PROVISIONAL name; Teleport 8239DAF0 forwards its position here
     virtual void Virtual_AC(const GOM::cSpawner* pSpawnArgs); // +0xAC PROVISIONAL name (called by Virtual_94 with its argument)
     virtual void Virtual_B0(); // +0xB0 PROVISIONAL name
     virtual void Virtual_B4(); // +0xB4 PROVISIONAL name
@@ -175,7 +175,7 @@ public:
     AI::Squad* m_pSquad;                         // +0xB4 (Term releases it through 822034C0, then nulls it)
     unsigned char m_UnknownB8[3];             // +0xB8
     unsigned char m_nNGBFlags;                // +0xBB bit 0: physical state entered, bit 1: renderable state entered
-    unsigned int m_UnknownBC;                 // +0xBC
+    const Fun_Runtime::cClass* m_pSpawnableClass; // +0xBC PROVISIONAL name: class used to find the object's factory (null = the null class); cleared by the constructors
     int m_nUniqueID;                          // +0xC0
     sNetObjectInfo* m_pNetInfo;               // +0xC4
     unsigned int m_UnknownC8;                 // +0xC8

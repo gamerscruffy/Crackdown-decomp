@@ -42,10 +42,13 @@ public:
 
     static const cClass ms_NullClass;   // retail 82C3E470 (provisional name)
 
+    typedef cVector<cClass*, cAllocator<cClass*, eMem_Game> > cClassVec; // Burn: cAllocator<cClass*, 3, ..>
+
+    const cClassVec& RetParents() const { return m_Parents; }   // PROVISIONAL name; retail code reads the vectors in place
+    const cClassVec& RetChildren() const { return m_Children; } // PROVISIONAL name
+
 private:
     friend class cInheritanceRegistrar;
-
-    typedef cVector<cClass*, cAllocator<cClass*, eMem_Game> > cClassVec; // Burn: cAllocator<cClass*, 3, ..>
 
     // Sets parent's bit and every bit parent has, then repeats for each class derived from this one.
     // retail 8237D648

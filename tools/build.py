@@ -57,13 +57,47 @@ def tuflags():
     return m
 
 
+def read_deps(obj):
+    """Headers a source included at its last compile (<obj>.deps, written from /showIncludes); None if unknown."""
+    fp = obj + ".deps"
+    if not os.path.exists(fp):
+        return None
+    return [l for l in open(fp, encoding="utf-8").read().splitlines() if l]
+
+
+def deps_mtime(deps):
+    mt = 0
+    for d in deps:
+        try:
+            mt = max(mt, os.path.getmtime(d))
+        except OSError:
+            return float("inf")  # an included header vanished: rebuild
+    return mt
+
+
+def compile_one(job):
+    """Compile one source (runs in a worker thread; cl is a separate process). Records <obj>.flags and <obj>.deps."""
+    s, o, flags, fp = job
+    r = xdkenv.compile(s, o, flags + ["/showIncludes"])
+    out = r.stdout + r.stderr
+    if not r.returncode:
+        open(fp, "w").write(repr(flags))
+        marker = "Note: including file:"
+        deps = sorted(set(l.split(marker, 1)[1].strip() for l in out.splitlines() if marker in l))
+        open(o + ".deps", "w", encoding="utf-8").write(chr(10).join(deps))
+    # Errors only, first 8 per file: warnings (mostly C4291) cost tokens every build and never matter here.
+    msgs = [l for l in out.splitlines() if ": error" in l or "fatal error" in l]
+    return s, r.returncode, msgs[:8]
+
+
 def compile_all():
+    import concurrent.futures
     os.makedirs(OBJ, exist_ok=True)
     base = os.path.getmtime(xdkenv.__file__)  # compiler flag changes rebuild everything
     tum = os.path.getmtime(TUFLAGS) if os.path.exists(TUFLAGS) else 0
     hmc = {None: max(base, headers_mtime())}
     extra = tuflags()
-    objs, errors = [], 0
+    objs, jobs = [], []
     for s in sources():
         relsrc = os.path.relpath(s, os.path.join(ROOT, "src")).replace(os.sep, "/")
         rel = relsrc.replace("/", "_")
@@ -81,20 +115,26 @@ def compile_all():
             same = open(fp).read() == repr(flags)
         else:
             same = os.path.exists(o) and os.path.getmtime(o) > tum
-        if same and os.path.exists(o) and os.path.getmtime(o) > max(os.path.getmtime(s), hmc[key]):
+        # Header staleness: per file from the recorded include list (<obj>.deps); an object compiled before that
+        # list existed falls back to the newest header of the whole tree (the old rule) until it is rebuilt.
+        deps = read_deps(o) if os.path.exists(o) else None
+        hm = max(base, deps_mtime(deps)) if deps is not None else hmc[key]
+        if same and os.path.exists(o) and os.path.getmtime(o) > max(os.path.getmtime(s), hm):
             if not os.path.exists(fp):
                 open(fp, "w").write(repr(flags))
             continue
-        r = xdkenv.compile(s, o, flags)
-        if not r.returncode:
-            open(fp, "w").write(repr(flags))
-        # Errors only, first 8 per file: warnings (mostly C4291) cost tokens every build and never matter here.
-        msgs = [l for l in (r.stdout + r.stderr).splitlines() if ": error" in l or "fatal error" in l]
-        if r.returncode:
-            errors += 1
-            print("FAILED " + os.path.relpath(s, ROOT))
-            for m in msgs[:8]:
-                print("  " + m.replace(ROOT + os.sep, ""))
+        jobs.append((s, o, flags, fp))
+    errors = 0
+    if jobs:
+        workers = max(1, min(len(jobs), os.cpu_count() or 1))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(compile_one, jobs))
+        for s, rc, msgs in sorted(results):
+            if rc:
+                errors += 1
+                print("FAILED " + os.path.relpath(s, ROOT))
+                for m in msgs:
+                    print("  " + m.replace(ROOT + os.sep, ""))
     return objs, errors
 
 

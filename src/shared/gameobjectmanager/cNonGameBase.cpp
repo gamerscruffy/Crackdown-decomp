@@ -30,7 +30,7 @@ void cNonGameBase::ConstructCommon()
     m_pSpawner = 0;
     m_pSquad = 0;
     m_nNGBFlags = 0;
-    m_UnknownBC = 0;
+    m_pSpawnableClass = 0;
     m_nUniqueID = 0;
     m_pNetInfo = 0;
     m_UnknownC8 = 0;
@@ -183,10 +183,10 @@ Fun_Runtime::RetVal cNonGameBase::Term()
     return Fun_Runtime::Ret_OK;
 }
 
-// retail 82399580 (vtable slot +0x98; legacy copy Linear_82399580 in core/LinearFuncs2.cpp to be deleted once this matches)
+// retail 82399580 (vtable slot +0x98)
 Fun_Runtime::RetVal cNonGameBase::TermForReuse()
 {
-    Term();
+    cNonGameBase::Term();
     return Fun_Runtime::Ret_OK;
 }
 
@@ -397,9 +397,12 @@ const char* cNonGameBase::RetProtoTypeName()
     return RetName();
 }
 
-// retail 8239DB88 (cNonGameBase::MakeNew, the class factory entry) builds a GOM::cNonGameBasePrototype
-// (0x70 bytes, eMem_Prototype, cNonGameBase.h line 138). It stays in core/ClassFactoryMakers.cpp for now:
-// written here, LTCG inlines the prototype constructor into it (80 instead of 104 bytes) and it stops matching.
+// retail 8239DB88: the class factory entry, builds the object prototype (0x70 bytes, eMem_Prototype).
+// The "MakeNew" string is the function-name argument of the allocation, as in every class factory entry.
+RWS::CAttributeHandler* cNonGameBase::MakeNew(const RWS::CAttributePacket& attr)
+{
+    return new(eMem_Prototype, "MakeNew", 138) GOM::cNonGameBasePrototype(attr);
+}
 
 // retail 82B21770: static initialiser caching the class descriptor in 830747C8 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cNonGameBase = cNonGameBase::RetClass();

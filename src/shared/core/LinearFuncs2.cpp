@@ -744,15 +744,6 @@ int Linear_8238FE08(int p0, int p1, int p2) // retail 8238FE08
     return p0;
 }
 
-int Linear_82399580(int p0) // retail 82399580
-{
-    char s[16];
-    LinearHelper_823993C8((int)s);
-    int t1 = g_i_83072C3C;
-    *(int*)(p0 + 0) = t1;
-    return p0;
-}
-
 int Linear_8239A830(int p0, int p1) // retail 8239A830
 {
     int t1 = g_i_82DE267C;

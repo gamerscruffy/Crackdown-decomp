@@ -7,6 +7,7 @@
 #define GOM_COBJECTPROTOTYPE_H
 
 #include "rws/attributes.h"
+#include "fundamental/cClass.h"
 
 namespace ResourceManager
 {
@@ -32,7 +33,8 @@ public:
 
     unsigned char m_Unknown24[0x34 - 0x24]; // Burn: resources, local AABB
     const char* m_pName;                    // +0x34 PROVISIONAL name: cNonGameBase::RetProtoTypeName returns it
-    unsigned char m_Unknown38[0x45 - 0x38]; // Burn: spawn/actual class, flags
+    const Fun_Runtime::cClass* m_pClass;    // +0x38 PROVISIONAL name: the class of the objects it spawns (cGameObjectManager matches it against the factories)
+    unsigned char m_Unknown3C[0x45 - 0x3C]; // Burn: flags
     // PROVISIONAL name. Resource state bits tested by cNonGameBase::EnterPhysicalState (bit 0 = physical
     // resources loaded) and EnterRenderableState (bits 1..3 = renderable resources loaded).
     unsigned char m_nResourceFlags;         // +0x45
