@@ -216,18 +216,6 @@ void SetErrnoFor(int a) // retail 82ACA8B8
 }
 
 extern unsigned* Fn_82AEFEF0(int a, int b);
-extern void Fn_82181C38(unsigned a, int b);
-extern void Fn_82564C60(unsigned a, int b);
-void Call181C38(char* p, int a) // retail 8217EA28
-{
-    unsigned* q = Fn_82AEFEF0(a, 1);
-    Fn_82181C38(*q, *(int*)(p + 8));
-}
-void Call564C60(char* p, int a) // retail 82564B00
-{
-    unsigned* q = Fn_82AEFEF0(a, 1);
-    Fn_82564C60(*q, *(int*)(p + 8));
-}
 
 extern char* Get_821903C0();
 void IncCounterAddByte(int a) // retail 82192180

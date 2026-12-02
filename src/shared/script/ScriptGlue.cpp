@@ -212,3 +212,40 @@ void ScriptGlue_824F17D8(sGlueBinding* pThis, void* pVM) // retail 824F17D8
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_824F1A98(pObj, pThis->m_nField, pVM, 2);
 }
+
+// ---- Moved from HandSmall batches: first script argument handle forwarded with the binding field at +8 ----
+extern void Use_821E8920(unsigned a, int b);
+void UseFirstOf(char* p, void* b) // retail 821E8648
+{
+    unsigned* q = ScriptGetHandle(b, 1);
+    Use_821E8920(*q, *(int*)(p + 8));
+}
+
+extern void Fn_82181C38(unsigned a, int b);
+void Call181C38(char* p, void* a) // retail 8217EA28
+{
+    unsigned* q = ScriptGetHandle(a, 1);
+    Fn_82181C38(*q, *(int*)(p + 8));
+}
+
+extern void Fn_82564C60(unsigned a, int b);
+void Call564C60(char* p, void* a) // retail 82564B00
+{
+    unsigned* q = ScriptGetHandle(a, 1);
+    Fn_82564C60(*q, *(int*)(p + 8));
+}
+
+extern void Fn_821F4C68(unsigned a, int b);
+void Call1F4C68(char* p, void* a) // retail 821F4B18
+{
+    unsigned* q = ScriptGetHandle(a, 1);
+    Fn_821F4C68(*q, *(int*)(p + 8));
+}
+
+extern void Fn_82181848(unsigned a, int b);
+void CallWithLookup8(int p, void* a) // retail 8217E450
+{
+    unsigned* r = ScriptGetHandle(a, 1);
+    Fn_82181848(*r, *(int*)(p + 8));
+}
+

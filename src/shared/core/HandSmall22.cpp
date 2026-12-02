@@ -32,12 +32,6 @@ int CallCallback8(unsigned* p) // retail 828BB0F8
 }
 
 extern unsigned* Fn_82AEFEF0(int a, int b);
-extern void Fn_82181848(unsigned a, int b);
-void CallWithLookup8(int p, int a) // retail 8217E450
-{
-    unsigned* r = Fn_82AEFEF0(a, 1);
-    Fn_82181848(*r, *(int*)(p + 8));
-}
 
 extern void Fn_82953638();
 void CallInitThenVirt18(int a, int b, int c) // retail 82953880

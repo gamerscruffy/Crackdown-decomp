@@ -41,12 +41,6 @@ int QueryOrRelease(int* p) // retail 82AAAD70
 }
 
 extern unsigned* Get_82AEFEF0(int b, int i);
-extern void Use_821E8920(unsigned a, int b);
-void UseFirstOf(char* p, int b) // retail 821E8648
-{
-    unsigned* q = Get_82AEFEF0(b, 1);
-    Use_821E8920(*q, *(int*)(p + 8));
-}
 
 extern int Map_821A9B18(unsigned v);
 extern void Use_82158BB8(char* p, int v);

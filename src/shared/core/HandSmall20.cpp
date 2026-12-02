@@ -287,12 +287,6 @@ int CallocLike(int a, int n, int m) // retail 82A85BD8
 }
 
 extern unsigned* Fn_82AEFEF0(int a, int b);
-extern void Fn_821F4C68(unsigned a, int b);
-void Call1F4C68(char* p, int a) // retail 821F4B18
-{
-    unsigned* q = Fn_82AEFEF0(a, 1);
-    Fn_821F4C68(*q, *(int*)(p + 8));
-}
 
 void CallVirt0OnTwo(char* p) // retail 8290B330
 {
