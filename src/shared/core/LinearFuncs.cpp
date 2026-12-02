@@ -1995,7 +1995,7 @@ int Linear_8213F5A0(int p0) // retail 8213F5A0
 
 int Linear_8213FCD0(int p0) // retail 8213FCD0
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213BDF8((int)s);
     LinearHelper_8213B318((p0 + 2764), (int)s, 0, -1);
     int v3 = LinearHelper_8213B6D8((int)s, 1, 0);
@@ -2004,7 +2004,7 @@ int Linear_8213FCD0(int p0) // retail 8213FCD0
 
 int Linear_82141488(int p0) // retail 82141488
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213C638((int)s, p0);
     int v2 = LinearHelper_8213BFF8((int)s, 1, 0);
     return v2;
@@ -2079,7 +2079,7 @@ int Linear_82161D10(int p0) // retail 82161D10
 
 int Linear_82164390(int p0, int p1) // retail 82164390
 {
-    char s[180];
+    char s[176];
     LinearHelper_8213E760((int)s, (p0 + 16), (p1 + 16));
     LinearHelper_8213EC88((int)s);
     return p0;
@@ -2314,7 +2314,7 @@ int Linear_8219BBD8(int p0) // retail 8219BBD8
 
 int Linear_821BED38(int p0, int p1) // retail 821BED38
 {
-    char s[52];
+    char s[48];
     *(int*)((p0 + 4) + 12) = 0;
     *(int*)((p0 + 4) + 0) = (int)Const_820E62D4;
     *(int*)((p0 + 4) + 4) = (p0 + 4);
@@ -2403,7 +2403,7 @@ int Linear_821BF538(int p0) // retail 821BF538
 
 int Linear_821C0448(int p0, int p1, int p2) // retail 821C0448
 {
-    char s[308];
+    char s[304];
     int t1 = *(int*)(p1 + 0);
     int t2 = *(int*)(t1 + 4);
     int v1 = LinearHelper_82188468((t2 + p1), 10);
@@ -2433,7 +2433,7 @@ int Linear_821C2090(int p0) // retail 821C2090
 
 int Linear_821C6648(int p0, int p1) // retail 821C6648
 {
-    char s[52];
+    char s[48];
     LinearHelper_8213B6D8((int)s, 0, 0);
     LinearHelper_8213B318((int)s, (p0 + 36), 0, -1);
     int v3 = LinearHelper_821E2E98(p1, (int)Const_8207F1E4);
@@ -2615,7 +2615,7 @@ int Linear_821D6058(int p0, int p1) // retail 821D6058
 
 int Linear_821D6B48(int p0) // retail 821D6B48
 {
-    char s[20];
+    char s[16];
     int v1 = LinearHelper_82AB9370();
     *(int*)(p0 + 8) = 0;
     *(int*)(p0 + 16) = 0;
@@ -2770,7 +2770,7 @@ int Linear_821DCB88(int p0, int p1) // retail 821DCB88
 
 int Linear_821DF630(int p0, int p1) // retail 821DF630
 {
-    char s[132];
+    char s[128];
     *(int*)(p0 + 4) = p1;
     *(int*)(p0 + 0) = (int)Const_8207F8E4;
     LinearHelper_82189330((int)s, (int)Const_8207CC50);
@@ -2801,7 +2801,7 @@ int Linear_821E0900(int p0, int p1) // retail 821E0900
 
 int Linear_821E57B0(int p0, int p1) // retail 821E57B0
 {
-    char s[52];
+    char s[48];
     LinearHelper_821E5610();
     int v2 = LinearHelper_82AB61B8((int)Const_820809A4);
     LinearHelper_821E8D28(p0, (int)Const_820809A4, v2);
@@ -3014,7 +3014,7 @@ int Linear_8227F8B0(int p0) // retail 8227F8B0
 
 int Linear_8227F938(int p0) // retail 8227F938
 {
-    char s[132];
+    char s[128];
     LinearHelper_8213BF98((int)(s+16), (int)Const_82087648);
     LinearHelper_8227FEF8((int)s, p0, (int)(s+16), 0);
     LinearHelper_82571BE0((int)s);
@@ -3031,7 +3031,7 @@ int Linear_8227F938(int p0) // retail 8227F938
 
 int Linear_8227FA08(int p0) // retail 8227FA08
 {
-    char s[132];
+    char s[128];
     LinearHelper_8213BF98((int)(s+16), (int)Const_82087650);
     LinearHelper_8227FEF8((int)s, p0, (int)(s+16), 0);
     LinearHelper_82571BE0((int)s);
@@ -3047,7 +3047,7 @@ int Linear_8227FA08(int p0) // retail 8227FA08
 
 int Linear_8227FAD0(int p0) // retail 8227FAD0
 {
-    char s[132];
+    char s[128];
     LinearHelper_8213BF98((int)(s+16), (int)Const_82087660);
     LinearHelper_8227FEF8((int)s, p0, (int)(s+16), 0);
     LinearHelper_82571BE0((int)s);
@@ -3063,7 +3063,7 @@ int Linear_8227FAD0(int p0) // retail 8227FAD0
 
 int Linear_8227FB98(int p0) // retail 8227FB98
 {
-    char s[132];
+    char s[128];
     LinearHelper_8213BF98((int)(s+16), (int)Const_8208766C);
     LinearHelper_8227FEF8((int)s, p0, (int)(s+16), 0);
     LinearHelper_82571BE0((int)s);
@@ -3079,7 +3079,7 @@ int Linear_8227FB98(int p0) // retail 8227FB98
 
 int Linear_8227FD68(int p0) // retail 8227FD68
 {
-    char s[132];
+    char s[128];
     LinearHelper_8213BF98((int)(s+16), (int)Const_820876A8);
     LinearHelper_8227FEF8((int)s, p0, (int)(s+16), 0);
     LinearHelper_82571BE0((int)s);
@@ -3095,7 +3095,7 @@ int Linear_8227FD68(int p0) // retail 8227FD68
 
 int Linear_8227FE30(int p0) // retail 8227FE30
 {
-    char s[132];
+    char s[128];
     LinearHelper_8213BF98((int)(s+16), (int)Const_820876C0);
     LinearHelper_8227FEF8((int)s, p0, (int)(s+16), 0);
     LinearHelper_82571BE0((int)s);
@@ -3111,7 +3111,7 @@ int Linear_8227FE30(int p0) // retail 8227FE30
 
 int Linear_82280570(int p0, int p1) // retail 82280570
 {
-    char s[116];
+    char s[112];
     int v1 = LinearHelper_82282B00((int)(s+64), (int)Const_820875E0, p1);
     int v2 = LinearHelper_82211E38((int)(s+32), v1, (int)Const_82087734);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -3125,7 +3125,7 @@ int Linear_82280570(int p0, int p1) // retail 82280570
 
 int Linear_82282B00(int p0, int p1, int p2) // retail 82282B00
 {
-    char s[68];
+    char s[64];
     LinearHelper_8213BFF8((int)s, 0, 0);
     int v2 = LinearHelper_82AB61B8(p1);
     LinearHelper_8213C088((int)s, p1, v2);
@@ -3335,7 +3335,7 @@ int Linear_8231DA50(int p0, int p1) // retail 8231DA50
 
 int Linear_82322328(int p0, int p1, int p2) // retail 82322328
 {
-    char s[68];
+    char s[64];
     LinearHelper_8213BFF8((int)s, 0, 0);
     LinearHelper_8213C1C0((int)s, p1, 0, -1);
     int v3 = LinearHelper_821E2D48((int)s, 1, p2);
@@ -3420,7 +3420,7 @@ int Linear_82355418(int p0) // retail 82355418
 
 int Linear_82358658(int p0) // retail 82358658
 {
-    char s[20];
+    char s[16];
     int v1 = LinearHelper_82360208();
     int v2 = LinearHelper_82396D50((int)s, p0, (int)Const_82097F54);
     int t1 = *(int*)(v2 + 0);
@@ -3465,7 +3465,7 @@ int Linear_8235E7D8(int p0) // retail 8235E7D8
 
 int Linear_82360208(int p0) // retail 82360208
 {
-    char s[20];
+    char s[16];
     int t1 = *(int*)(p0 + 368);
     LinearHelper_82488670(p0, t1);
     int v2 = LinearHelper_82396D50((int)s, p0, (int)Const_82098344);
@@ -3634,7 +3634,7 @@ int Linear_8239ADE8(int p0, int p1, int p2) // retail 8239ADE8
 
 int Linear_823C7C60(int p0) // retail 823C7C60
 {
-    char s[36];
+    char s[32];
     int v1 = LinearHelper_8213C638_a1((int)s);
     LinearHelper_8213C1C0((p0 + 36), v1, 0, -1);
     int v3 = LinearHelper_8213BFF8((int)s, 1, 0);
@@ -3643,7 +3643,7 @@ int Linear_823C7C60(int p0) // retail 823C7C60
 
 int Linear_823C7CB8(int p0) // retail 823C7CB8
 {
-    char s[36];
+    char s[32];
     int v1 = LinearHelper_8213C638_a1((int)s);
     LinearHelper_8213C1C0((p0 + 68), v1, 0, -1);
     int v3 = LinearHelper_8213BFF8((int)s, 1, 0);
@@ -3652,7 +3652,7 @@ int Linear_823C7CB8(int p0) // retail 823C7CB8
 
 int Linear_823C7DD8(int p0) // retail 823C7DD8
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213BDF8((int)s);
     LinearHelper_8213B318((p0 + 104), (int)s, 0, -1);
     int v3 = LinearHelper_8213B6D8((int)s, 1, 0);
@@ -3661,7 +3661,7 @@ int Linear_823C7DD8(int p0) // retail 823C7DD8
 
 int Linear_823C7E88(int p0) // retail 823C7E88
 {
-    char s[36];
+    char s[32];
     int v1 = LinearHelper_8213C638_a1((int)s);
     LinearHelper_8213C1C0((p0 + 140), v1, 0, -1);
     int v3 = LinearHelper_8213BFF8((int)s, 1, 0);
@@ -3670,7 +3670,7 @@ int Linear_823C7E88(int p0) // retail 823C7E88
 
 int Linear_823C7EE0(int p0) // retail 823C7EE0
 {
-    char s[36];
+    char s[32];
     int v1 = LinearHelper_8213C638_a1((int)s);
     LinearHelper_8213C1C0((p0 + 168), v1, 0, -1);
     int v3 = LinearHelper_8213BFF8((int)s, 1, 0);
@@ -3689,7 +3689,7 @@ int Linear_823CA640(int p0, int p1) // retail 823CA640
 
 int Linear_823CC090(int p0) // retail 823CC090
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213C638_a1((int)s);
     LinearHelper_8213C1C0((p0 + 96), (int)s, 0, -1);
     int v3 = LinearHelper_8213BFF8((int)s, 1, 0);
@@ -3698,7 +3698,7 @@ int Linear_823CC090(int p0) // retail 823CC090
 
 int Linear_823CEE98(int p0, int p1, int p2, int p3) // retail 823CEE98
 {
-    char s[132];
+    char s[128];
     int v1 = LinearHelper_82211E38((int)(s+64), p2, (int)Const_820A535C);
     int v2 = LinearHelper_8217AE08((int)(s+32), v1, p3);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -3714,7 +3714,7 @@ int Linear_823CEE98(int p0, int p1, int p2, int p3) // retail 823CEE98
 
 int Linear_823CEF70(int p0, int p1, int p2) // retail 823CEF70
 {
-    char s[116];
+    char s[112];
     int v1 = LinearHelper_82211E38((int)(s+64), p1, (int)Const_820A535C);
     int v2 = LinearHelper_8217AE08((int)(s+32), v1, p2);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -3729,7 +3729,7 @@ int Linear_823CEF70(int p0, int p1, int p2) // retail 823CEF70
 
 int Linear_823CF108(int p0, int p1, int p2, int p3) // retail 823CF108
 {
-    char s[116];
+    char s[112];
     int v1 = LinearHelper_82211E38((int)(s+64), p2, (int)Const_820A535C);
     int v2 = LinearHelper_8217AE08((int)(s+32), v1, p3);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -3747,7 +3747,7 @@ int Linear_823CF108(int p0, int p1, int p2, int p3) // retail 823CF108
 
 int Linear_823CF1D0(int p0, int p1, int p2, int p3) // retail 823CF1D0
 {
-    char s[116];
+    char s[112];
     int v1 = LinearHelper_82211E38((int)(s+64), p2, (int)Const_820A535C);
     int v2 = LinearHelper_8217AE08((int)(s+32), v1, p3);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -3799,7 +3799,7 @@ int Linear_823D57E0(int p0) // retail 823D57E0
 
 int Linear_823D58C0(int p0, int p1) // retail 823D58C0
 {
-    char s[52];
+    char s[48];
     int v1 = LinearHelper_823D37D0();
     int v2 = LinearHelper_823D5408((int)s, v1, p1);
     LinearHelper_8213C1C0((p0 + 144), v2, 0, -1);
@@ -3929,7 +3929,7 @@ int Linear_823D7908(int p0, int p1, int p2) // retail 823D7908
 
 int Linear_823D79F8(int p0, int p1, int p2) // retail 823D79F8
 {
-    char s[116];
+    char s[112];
     int v1 = LinearHelper_82211E38((int)(s+64), p1, (int)Const_820A535C);
     int v2 = LinearHelper_8217AE08((int)(s+32), v1, p2);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -3943,7 +3943,7 @@ int Linear_823D79F8(int p0, int p1, int p2) // retail 823D79F8
 
 int Linear_823DB880(int p0) // retail 823DB880
 {
-    char s[68];
+    char s[64];
     LinearHelper_8213BF98((int)(s+32), (int)Const_820A5F5C);
     LinearHelper_8213BF98((int)s, (int)Const_820A5EA8);
     LinearHelper_824078E8((p0 + 480), p0, (int)Const_823DB9B0, 0, (int)s, (int)(s+32));
@@ -4276,7 +4276,7 @@ int Linear_8242F9A8(int p0) // retail 8242F9A8
 
 int Linear_82434E08(int p0, int p1) // retail 82434E08
 {
-    char s[52];
+    char s[48];
     int t1 = *(int*)(p1 + 8);
     int t2 = *(int*)(p1 + 12);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -4840,7 +4840,7 @@ int Linear_824CD160(int p0) // retail 824CD160
 
 int Linear_824D1608(int p0) // retail 824D1608
 {
-    char s[36];
+    char s[32];
     LinearHelper_82161FB8();
     int t1 = *(int*)(p0 + 4);
     LinearHelper_82160F20(t1, (p0 - 1156));
@@ -5320,7 +5320,7 @@ int Linear_8253E470(int p0) // retail 8253E470
 
 int Linear_8253EB10(int p0, int p1) // retail 8253EB10
 {
-    char s[84];
+    char s[80];
     LinearHelper_8213BFF8((int)s, 0, 0);
     LinearHelper_8213C1C0((int)s, p0, 0, -1);
     LinearHelper_8213BFF8((int)(s+28), 0, 0);
@@ -5364,7 +5364,7 @@ int Linear_8254D288(int p0) // retail 8254D288
 
 int Linear_8254D898(int p0) // retail 8254D898
 {
-    char s[36];
+    char s[32];
     int v1 = LinearHelper_8213C638_a1((int)s);
     LinearHelper_8254D7D8(p0, v1);
     int v3 = LinearHelper_8213BFF8((int)s, 1, 0);
@@ -5434,7 +5434,7 @@ int Linear_8256CCD0(int p0) // retail 8256CCD0
 
 int Linear_8256D930(int p0, int p1) // retail 8256D930
 {
-    char s[116];
+    char s[112];
     int v1 = LinearHelper_82282B00((int)(s+64), (int)Const_820875E0, p1);
     int v2 = LinearHelper_82211E38((int)(s+32), v1, (int)Const_82087734);
     LinearHelper_8213BFF8((int)s, 0, 0);
@@ -5448,7 +5448,7 @@ int Linear_8256D930(int p0, int p1) // retail 8256D930
 
 int Linear_8256EF38(int p0) // retail 8256EF38
 {
-    char s[20];
+    char s[16];
     int v1 = LinearHelper_82570AB8((int)s);
     int t1 = *(int*)(v1 + 0);
     LinearHelper_8213BFF8(p0, 0, 0);
@@ -5458,7 +5458,7 @@ int Linear_8256EF38(int p0) // retail 8256EF38
 
 int Linear_8256F5E0(int p0, int p1) // retail 8256F5E0
 {
-    char s[52];
+    char s[48];
     int v1 = LinearHelper_8213C638((int)s, p0);
     int v2 = LinearHelper_8256F128(v1);
     LinearHelper_8256F2B0(v2, (int)s, p1);
@@ -5692,7 +5692,7 @@ int Linear_8260A4B0(int p0) // retail 8260A4B0
 
 int Linear_8260E5D8(int p0) // retail 8260E5D8
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213BF98_a1((int)s);
     LinearHelper_821E2BB0((int)s);
     LinearHelper_8213C1C0((p0 + 76), (int)s, 0, -1);
@@ -5777,7 +5777,7 @@ int Linear_82615B60(int p0) // retail 82615B60
 
 int Linear_82616398(int p0) // retail 82616398
 {
-    char s[276];
+    char s[272];
     LinearHelper_8260F658((int)s, (p0 - 328));
     int t1 = *(int*)(p0 - 344);
     int t2 = *(int*)(t1 + 8);
@@ -5995,7 +5995,7 @@ int Linear_82648630(int p0) // retail 82648630
 
 int Linear_8264D9E0(int p0, int p1) // retail 8264D9E0
 {
-    char s[132];
+    char s[128];
     LinearHelper_8264F568();
     *(int*)(p0 + 0) = (int)Const_820E6558;
     *(int*)((p0 + 76) + 0) = (int)Const_820E681C;
@@ -6087,7 +6087,7 @@ int Linear_82656E88(int p0) // retail 82656E88
 
 int Linear_82658CF8(int p0, int p1) // retail 82658CF8
 {
-    char s[52];
+    char s[48];
     LinearHelper_8213BFF8((int)s, 0, 0);
     LinearHelper_8213C1C0((int)s, (p1 + 8), 0, -1);
     int t1 = *(int*)(p0 + 132);
@@ -6111,7 +6111,7 @@ int Linear_82659040(int p0) // retail 82659040
 
 int Linear_82659EE8(int p0) // retail 82659EE8
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213BF98((int)s, (int)Const_820E3F74);
     int t1 = *(int*)(p0 + 132);
     int v2 = LinearHelper_82690F68(t1, (int)s);
@@ -6121,7 +6121,7 @@ int Linear_82659EE8(int p0) // retail 82659EE8
 
 int Linear_82659F48(int p0) // retail 82659F48
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213BF98((int)s, (int)Const_820E3F7C);
     int t1 = *(int*)(p0 + 132);
     int v2 = LinearHelper_82690F68(t1, (int)s);
@@ -6131,7 +6131,7 @@ int Linear_82659F48(int p0) // retail 82659F48
 
 int Linear_82659FA8(int p0) // retail 82659FA8
 {
-    char s[36];
+    char s[32];
     LinearHelper_8213BF98((int)s, (int)Const_820E3F84);
     int t1 = *(int*)(p0 + 132);
     int v2 = LinearHelper_82690F68(t1, (int)s);
@@ -6188,7 +6188,7 @@ int Linear_8265B5D8(int p0) // retail 8265B5D8
 
 int Linear_8265CF80(int p0) // retail 8265CF80
 {
-    char s[84];
+    char s[80];
     int t1 = *(int*)(p0 + 148);
     LinearHelper_82382308((int)(s+48), (int)Const_820E4380, (t1 + 1));
     int t2 = *(int*)(p0 + 152);
@@ -6204,7 +6204,7 @@ int Linear_8265CF80(int p0) // retail 8265CF80
 
 int Linear_8265D6C0(int p0, int p1) // retail 8265D6C0
 {
-    char s[36];
+    char s[32];
     *(char*)(p0 + 36) = 1;
     int v1 = LinearHelper_82381F28(p1);
     LinearHelper_8213BF98((int)s, v1);
@@ -6511,7 +6511,7 @@ int Linear_826795B0(int p0) // retail 826795B0
 
 int Linear_82691248(int p0, int p1) // retail 82691248
 {
-    char s[52];
+    char s[48];
     int v1 = LinearHelper_8260A250((int)s, 1);
     int v2 = LinearHelper_8268DB70();
     LinearHelper_82694060((v2 + 4), v1);
@@ -6574,7 +6574,7 @@ int Linear_82697930(int p0, int p1) // retail 82697930
 
 int Linear_8269B3F0(int p0, int p1, int p2) // retail 8269B3F0
 {
-    char s[68];
+    char s[64];
     LinearHelper_8269B450((int)s, (int)(s+32), p1, 0, 1, p2, 0, 0);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -6596,7 +6596,7 @@ int Linear_8269B450(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_8269B4A8(int p0, int p1, int p2) // retail 8269B4A8
 {
-    char s[84];
+    char s[80];
     LinearHelper_8269B500((int)s, (int)(s+32), p1, 0, 1, p2);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -6616,7 +6616,7 @@ int Linear_8269B500(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_8269B550(int p0, int p1, int p2) // retail 8269B550
 {
-    char s[52];
+    char s[48];
     LinearHelper_8269B598((int)(s+16), (int)s, p1, p2);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -6633,7 +6633,7 @@ int Linear_8269B598(int p0, int p1, int p2, int p3) // retail 8269B598
 
 int Linear_8269B5D8(int p0, int p1) // retail 8269B5D8
 {
-    char s[52];
+    char s[48];
     LinearHelper_8269B620((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -6641,7 +6641,7 @@ int Linear_8269B5D8(int p0, int p1) // retail 8269B5D8
 
 int Linear_8269B820(int p0, int p1) // retail 8269B820
 {
-    char s[52];
+    char s[48];
     LinearHelper_826DDC50((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -6658,7 +6658,7 @@ int Linear_8269B868(int p0, int p1, int p2) // retail 8269B868
 
 int Linear_8269B978(int p0, int p1) // retail 8269B978
 {
-    char s[52];
+    char s[48];
     LinearHelper_8269B9C0((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D99B0(p0, (int)(s+16));
     int v3 = LinearHelper_826D9790(v2);
@@ -6667,7 +6667,7 @@ int Linear_8269B978(int p0, int p1) // retail 8269B978
 
 int Linear_8269BA98(int p0, int p1) // retail 8269BA98
 {
-    char s[84];
+    char s[80];
     LinearHelper_8269B500((int)s, (int)(s+32), 0, 0, 0, p1);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -6676,7 +6676,7 @@ int Linear_8269BA98(int p0, int p1) // retail 8269BA98
 
 int Linear_8269BAF0(int p0, int p1) // retail 8269BAF0
 {
-    char s[68];
+    char s[64];
     LinearHelper_8269B450((int)s, (int)(s+32), 0, 0, 0, p1, 0, 0);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -6685,7 +6685,7 @@ int Linear_8269BAF0(int p0, int p1) // retail 8269BAF0
 
 int Linear_8269BC40(int p0, int p1) // retail 8269BC40
 {
-    char s[52];
+    char s[48];
     LinearHelper_8269BC88((int)(s+16), (int)s, p1, 1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -6761,7 +6761,7 @@ int Linear_826A15A8(int p0) // retail 826A15A8
 
 int Linear_826A38C0(int p0) // retail 826A38C0
 {
-    char s[52];
+    char s[48];
     *(int*)((p0 + 4) + 12) = 0;
     *(int*)((p0 + 4) + 0) = (int)Const_820E62D4;
     *(int*)((p0 + 4) + 4) = (p0 + 4);
@@ -6839,7 +6839,7 @@ int Linear_826DD4D0(int p0, int p1, int p2, int p3, int p4, int p5, int p6) // r
 
 int Linear_826DDB98(int p0, int p1) // retail 826DDB98
 {
-    char s[84];
+    char s[80];
     LinearHelper_826DDBF0((int)s, (int)(s+32), 0, 0, 0, p1);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -6969,7 +6969,7 @@ int Linear_826F9BA8(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_826F9CE8(int p0, int p1, int p2) // retail 826F9CE8
 {
-    char s[68];
+    char s[64];
     LinearHelper_826F9D40((int)s, (int)(s+32), p1, p2, 0, 0, 0);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -6990,7 +6990,7 @@ int Linear_826F9D40(int p0, int p1, int p2, int p3) // retail 826F9D40
 
 int Linear_826F9D90(int p0, int p1, int p2) // retail 826F9D90
 {
-    char s[68];
+    char s[64];
     LinearHelper_826F9DF0((int)s, (int)(s+32), p1, 0, 1, p2, 0, 0);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -7012,7 +7012,7 @@ int Linear_826F9DF0(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_826F9E48(int p0, int p1, int p2) // retail 826F9E48
 {
-    char s[84];
+    char s[80];
     LinearHelper_826F9EA0((int)s, (int)(s+32), p1, 0, 1, p2);
     int v2 = LinearHelper_826D99B0(p0, (int)s);
     int v3 = LinearHelper_826D9790(v2);
@@ -7032,7 +7032,7 @@ int Linear_826F9EA0(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_826F9EF0(int p0, int p1, int p2) // retail 826F9EF0
 {
-    char s[52];
+    char s[48];
     LinearHelper_826F9F38((int)(s+16), (int)s, p1, p2);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7058,7 +7058,7 @@ int Linear_826FA0A8(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_826FA288(int p0, int p1, int p2) // retail 826FA288
 {
-    char s[52];
+    char s[48];
     LinearHelper_826FA2D0((int)(s+16), (int)s, p1, p2);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7075,7 +7075,7 @@ int Linear_826FA2D0(int p0, int p1, int p2, int p3) // retail 826FA2D0
 
 int Linear_826FA440(int p0, int p1) // retail 826FA440
 {
-    char s[52];
+    char s[48];
     LinearHelper_8269B720((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7083,7 +7083,7 @@ int Linear_826FA440(int p0, int p1) // retail 826FA440
 
 int Linear_826FA488(int p0, int p1) // retail 826FA488
 {
-    char s[52];
+    char s[48];
     LinearHelper_82A75E48((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7109,7 +7109,7 @@ int Linear_826FA690(int p0, int p1, int p2) // retail 826FA690
 
 int Linear_826FA778(int p0, int p1, int p2) // retail 826FA778
 {
-    char s[68];
+    char s[64];
     LinearHelper_826FA7C8((int)(s+32), (int)(s+16), (int)s, p0, p1, p2);
     int v2 = LinearHelper_826D98F8(p0, (int)(s+32));
     return v2;
@@ -7126,7 +7126,7 @@ int Linear_826FA7C8(int p0, int p1, int p2, int p3, int p4, int p5) // retail 82
 
 int Linear_826FA9E0(int p0, int p1) // retail 826FA9E0
 {
-    char s[52];
+    char s[48];
     LinearHelper_826FAA28((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7142,7 +7142,7 @@ int Linear_826FAA78(int p0, int p1) // retail 826FAA78
 
 int Linear_826FAAF8(int p0, int p1) // retail 826FAAF8
 {
-    char s[52];
+    char s[48];
     LinearHelper_8269B868((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7168,7 +7168,7 @@ int Linear_826FAB80(int p0, int p1, int p2, int p3) // retail 826FAB80
 
 int Linear_826FABC0(int p0) // retail 826FABC0
 {
-    char s[52];
+    char s[48];
     LinearHelper_826FAAC0((int)(s+16), (int)s);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7176,7 +7176,7 @@ int Linear_826FABC0(int p0) // retail 826FABC0
 
 int Linear_826FAC38(int p0, int p1) // retail 826FAC38
 {
-    char s[52];
+    char s[48];
     LinearHelper_8269BF38((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -7184,7 +7184,7 @@ int Linear_826FAC38(int p0, int p1) // retail 826FAC38
 
 int Linear_826FAC80(int p0, int p1) // retail 826FAC80
 {
-    char s[52];
+    char s[48];
     LinearHelper_826FACC8((int)(s+16), (int)s, p1);
     int v2 = LinearHelper_826D9790_a2(p0, (int)(s+16));
     return v2;
@@ -8120,7 +8120,7 @@ int Linear_828A6268(int p0, int p1, int p2) // retail 828A6268
 
 int Linear_828A6958(int p0, int p1, int p2) // retail 828A6958
 {
-    char s[52];
+    char s[48];
     LinearHelper_82866FF8_a1((int)(s+16));
     LinearHelper_828A2968((int)(s+16), p2);
     LinearHelper_82866FF8_a2((int)s, p1);
@@ -8296,7 +8296,7 @@ int Linear_829054B0(int p0, int p1, int p2) // retail 829054B0
 
 int Linear_82905C48(int p0) // retail 82905C48
 {
-    char s[20];
+    char s[16];
     int t1 = *(int*)(p0 + 4);
     int v1 = LinearHelper_82916258((int)s, t1);
     int v2 = LinearHelper_82905C84(v1);
@@ -8736,7 +8736,7 @@ int Linear_82926E98(int p0) // retail 82926E98
 
 int Linear_8292A970(int p0, int p1, int p2, int p3) // retail 8292A970
 {
-    char s[36];
+    char s[32];
     LinearHelper_82B67164(p0, 3, (int)s);
     int v2 = LinearHelper_82B67CF4(0, p0, p1, p2, p3);
     return v2;
@@ -9411,7 +9411,7 @@ int Linear_8294ED58(int p0) // retail 8294ED58
 
 int Linear_8294ED90(int p0, int p1) // retail 8294ED90
 {
-    char s[1028];
+    char s[1024];
     LinearHelper_8294DF38((int)s, 1024, (int)Const_820AAC88, p1);
     int t1 = *(int*)(p0 + 8);
     LinearHelper_8294ECA8_a2(t1, (int)s);
@@ -9420,7 +9420,7 @@ int Linear_8294ED90(int p0, int p1) // retail 8294ED90
 
 int Linear_8294EDE0(int p0, int p1) // retail 8294EDE0
 {
-    char s[1028];
+    char s[1024];
     LinearHelper_8294DF38((int)s, 1024, (int)Const_8200467C, p1);
     int t1 = *(int*)(p0 + 8);
     LinearHelper_8294ECA8_a2(t1, (int)s);
@@ -9516,7 +9516,7 @@ int Linear_829599D8(int p0) // retail 829599D8
 
 int Linear_8295B6F8(int p0, int p1, int p2) // retail 8295B6F8
 {
-    char s[36];
+    char s[32];
     int t1 = *(int*)(p0 + 16);
     int v1 = LinearHelper_829A92B8((int)s, t1, p1, p2);
     return v1;
@@ -9524,7 +9524,7 @@ int Linear_8295B6F8(int p0, int p1, int p2) // retail 8295B6F8
 
 int Linear_8295B730(int p0, int p1, int p2, int p3, int p4) // retail 8295B730
 {
-    char s[68];
+    char s[64];
     int t1 = *(int*)(p0 + 16);
     int v1 = LinearHelper_829A9B50((int)s, t1, p1, p2, p4, p4);
     return v1;
@@ -9640,7 +9640,7 @@ int Linear_82990BE8(int p0, int p1, int p2) // retail 82990BE8
 
 int Linear_82992D80(int p0, int p1, int p2) // retail 82992D80
 {
-    char s[68];
+    char s[64];
     int t1 = *(int*)(p1 + 40);
     LinearHelper_82AABF40(p1, p2, t1, 8);
     int t2 = *(int*)(p1 + 28);
@@ -9929,7 +9929,7 @@ int Linear_829FD210(int p0, int p1) // retail 829FD210
 
 int Linear_82A011D8(int p0, int p1, int p2) // retail 82A011D8
 {
-    char s[20];
+    char s[16];
     int v1 = LinearHelper_82A01110((int)s, p0, p1, p2);
     int t1 = *(int*)(v1 + 0);
     return t1;
@@ -11350,7 +11350,7 @@ int Linear_82AB4730(int p0) // retail 82AB4730
 
 int Linear_82AB49A8() // retail 82AB49A8
 {
-    char s[20];
+    char s[16];
     int v1 = LinearHelper_82AB5060((int)s, 0);
     int v2 = LinearHelper_82AB49E0(v1);
     return v2;
