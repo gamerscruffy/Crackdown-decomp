@@ -9847,7 +9847,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252F488,336,8,0,todo,sub_8252F488
 0x8252F5D8,1332,5,0,todo,sub_8252F5D8
 0x8252FB10,288,4,0,todo,sub_8252FB10
-0x8252FC30,64,4,0,todo,sub_8252FC30
+0x8252FC30,64,4,0,matched,ResetAndSetSix
 0x8252FC70,176,3,0,todo,sub_8252FC70
 0x8252FDF0,128,5,0,todo,cAgencyGaragePlatform::MakeNew
 0x8252FE80,200,3,0,todo,sub_8252FE80
@@ -16081,7 +16081,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82772060,1060,3,0,todo,sub_82772060
 0x82772488,1040,3,0,todo,sub_82772488
 0x827728A0,180,3,0,todo,sub_827728A0
-0x82772958,84,4,0,todo,sub_82772958
+0x82772958,84,4,0,functional,FreeTree
 0x827729B0,120,4,0,todo,sub_827729B0
 0x82772A28,1660,3,0,todo,sub_82772A28
 0x827730A8,280,6,0,todo,sub_827730A8

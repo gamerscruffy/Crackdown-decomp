@@ -18,7 +18,7 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 5,044 | 18.35 % | 559,416 | 5.61 % |
+| `matched`: byte-identical when built with the XDK | 5,045 | 18.35 % | 559,416 | 5.61 % |
 | `functional`: same behaviour and layout, not yet byte-identical | 1,964 | 7.14 % | 356,280 | 3.57 % |
 | `todo` | 20,479 | 74.50 % | 9,055,356 | 90.81 % |
 
