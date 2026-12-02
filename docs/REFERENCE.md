@@ -63,7 +63,7 @@
 - trail indexes only `src/` and `orig/`, rooted at `E:\downloads\crackdown` (the parent). Never widen its scope
   to `ghidra/` or `work/`; use fn.py/protomap for binary-side lookups.
 
-## HandSmall batches (staging area for small functions)
+## HandSmall batches (LEGACY, DEPRECATED: do not create new ones; see CLAUDE.md "Code organisation")
 - `src/shared/core/HandSmall<N>.cpp` = temporary grab-bags of small `todo` functions, NOT final modules.
   Each function has `// retail 0xADDR`; callees are `extern Fn_<addr>`; names are PROVISIONAL (real names must come from protomap/PDB/strings).
 - Loop: `python work/dump.py SEED N MIN MAX > work/bNN.txt` (random todo funcs, skips in_r12 funclets) -> write the batch with the Write tool (bash heredocs with C++ break) -> `python work/reg.py ADDR=Name ...` -> `build.py --all > file` -> `bash work/done.sh NN` (runs `--update`, README+HANDOFF via `work/fin.py`, commits). `work/` is gitignored helpers.

@@ -16,6 +16,12 @@ Reference builds, PDB, Ghidra, tools, HandSmall batch workflow: `docs/REFERENCE.
 - `trail` for src lookups (ask/grep/note/check); one subagent at a time.
 - Update README progress every session.
 
+## Code organisation (overrides any "go fast / as many as possible" instruction)
+- **One source file per original source file/class**, at the original path layout (`source_paths.txt`, Burn PDB via `tools/pdb_modules.py`, prototype `Class::Method` strings). Work **module by module**: pick a module, collect its functions, write its real file.
+- **Never create batch/grab-bag/staging files** (no `HandSmall<N>.cpp`, `Misc*.cpp`, `LinearFuncs*.cpp`-style collections, no files grouped by "shape", address range or sampling). Do not randomly sample `todo` functions. The existing `HandSmall*`/shape-bag files are legacy debt: do not add to them; migrate their functions into real modules when the owning module is worked on.
+- **Real names only.** Take names from the PDB, prototype builds and strings. If a function's module or name is unknown, research it first (xref, protomap, `pdb_modules.py`, callers); if it still cannot be determined, leave it `todo` rather than invent a `Fn_<addr>`/`CallWithLookup8`-style placeholder. Placeholders are allowed only when the module is known and the name is a documented best guess marked `// PROVISIONAL name`.
+- Speed never justifies tangled structure: fewer, correctly placed functions beat many misplaced ones. When a task says "as many as possible", still follow this section.
+
 ## Workflow
 1. New function: `python -I tools/fn.py 0xADDR` (tracker row, proto matches, strings, callers/callees, Ghidra C). `--asm` only if unclear.
 2. Iterate with `python -I tools/build.py --fn <Name> --diff`; plain run = totals + 10 closest misses; `--all` lists all; `--update` sets `matched`. Always pass `--fn` on a single function.
