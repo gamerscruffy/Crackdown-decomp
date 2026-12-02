@@ -11,8 +11,8 @@ extern void ScopeInit_82380BC0(void* s, void* v, int k);
 extern void ScopeDone_82380C78(void* s);
 extern void Free_82381960(void* p, unsigned tag);
 
-extern void Fn_826DD628(int p, int a);
-int FreeIfNonNull(int p) // retail 826DBF40
+extern void Fn_826DD628(unsigned p, int a);
+int FreeIfNonNull(unsigned p) // retail 826DBF40
 {
     if (p != 0) {
         Fn_826DD628(p, 1);
@@ -27,12 +27,12 @@ void Call188E0ThenVirt4B0(int* p) // retail 82526EF8
     ((VFn0)VSLOT(p, 0x4b0))(p);
 }
 
-extern void Fn_82A01648(double d);
+extern void Fn_82A01648(float d);
 extern void Fn_82A012F0();
-int SignedDelta(double a, char* p) // retail 82A01770
+int SignedDelta(float a, char* p) // retail 82A01770
 {
-    double d = (float)(a - (double)*(float*)(p + 0x20));
-    if (d < 0.0) {
+    float d = a - *(float*)(p + 0x20);
+    if (d < 0.0f) {
         Fn_82A01648(-d);
         return 1;
     }
@@ -42,13 +42,13 @@ int SignedDelta(double a, char* p) // retail 82A01770
 
 extern float g_82BA9090;
 extern float Fn_82AB60E0(float a);
-void SetAngleFactor410(double deg, int p) // retail 82169168
+void SetAngleFactor410(float deg, int p) // retail 82169168
 {
     float r;
-    if (180.0 <= deg) {
+    if (180.0f <= deg) {
         r = g_82BA9090;
     } else {
-        r = Fn_82AB60E0((float)(deg * 0.01745329238474369));
+        r = Fn_82AB60E0(deg * 0.017453292f);
     }
     *(float*)(p + 0x410) = r;
 }
@@ -258,13 +258,3 @@ void CheckState4(int a, int p) // retail 824B8FC8
     }
 }
 
-extern int Fn_82792AA8();
-extern int Fn_82791390(int a);
-int ChainedCheck(int a) // retail 827935F8
-{
-    int r = Fn_82792AA8();
-    if (-1 < r && (r = Fn_82791390(a), -1 < r)) {
-        r = 0;
-    }
-    return r;
-}

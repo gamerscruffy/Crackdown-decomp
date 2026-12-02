@@ -200,7 +200,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213E918,480,4,0,todo,sub_8213E918
 0x8213ED90,120,5,0,todo,sub_8213ED90
 0x8213EEA8,88,4,0,todo,sub_8213EEA8
-0x8213EF28,76,3,0,functional,GetDegrees2A0
+0x8213EF28,76,3,0,matched,GetDegrees2A0
 0x8213F090,60,3,0,todo,sub_8213F090
 0x8213F1A8,180,3,0,todo,sub_8213F1A8
 0x8213F2E0,104,4,0,functional,cCharacterEntityIF::MakeNew
@@ -2805,7 +2805,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82220578,3668,4,0,todo,sub_82220578
 0x822214B0,444,3,0,todo,sub_822214B0
 0x82221670,92,4,0,matched,cTrivialVirtual_82221670::`scalar deleting destructor'
-0x822216D0,72,4,0,functional,ResetHandle04
+0x822216D0,72,4,0,matched,ResetHandle04
 0x82221718,188,5,0,todo,sub_82221718
 0x822217D8,228,3,0,todo,sub_822217D8
 0x822218C0,304,3,0,todo,sub_822218C0
@@ -8297,7 +8297,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82480A18,112,4,0,todo,sub_82480A18
 0x82480A88,144,4,0,todo,sub_82480A88
 0x82480BB0,104,4,0,functional,cTransformingCar::MakeNew
-0x82480C28,68,3,0,functional,FindAndOffset3630
+0x82480C28,68,3,0,matched,FindAndOffset3630
 0x82480CA0,88,4,0,todo,sub_82480CA0
 0x82480CF8,88,4,0,todo,sub_82480CF8
 0x82480DF8,128,5,0,todo,cTruck::MakeNew
@@ -14419,7 +14419,7 @@ address,size,prolog_insns,has_eh,status,name
 0x826DBDD8,116,4,0,todo,sub_826DBDD8
 0x826DBE58,64,3,0,todo,sub_826DBE58
 0x826DBEC0,124,5,0,todo,sub_826DBEC0
-0x826DBF40,48,3,0,functional,FreeIfNonNull
+0x826DBF40,48,3,0,matched,FreeIfNonNull
 0x826DBF78,192,5,0,todo,sub_826DBF78
 0x826DC038,80,4,0,todo,sub_826DC038
 0x826DC090,120,5,0,todo,sub_826DC090
@@ -23018,7 +23018,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82A83560,200,3,0,todo,sub_82A83560
 0x82A83628,460,5,0,todo,sub_82A83628
 0x82A837F8,272,3,0,todo,sub_82A837F8
-0x82A83908,72,4,0,functional,GuardedCall837F8
+0x82A83908,72,4,0,matched,GuardedCall837F8
 0x82A83950,328,3,0,todo,sub_82A83950
 0x82A83A98,512,1,0,todo,sub_82A83A98
 0x82A83C98,504,3,0,todo,sub_82A83C98

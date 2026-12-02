@@ -45,9 +45,9 @@ void ResetAndCallVirt30(int* p) // retail 824EDEB8
 extern float Fn_82A04320();
 int UpdateMinDistance(char* p, unsigned v) // retail 82A04438
 {
-    double d = Fn_82A04320();
-    if (d < (double)*(float*)(p + 0x40)) {
-        *(float*)(p + 0x40) = (float)d;
+    float d = Fn_82A04320();
+    if (d < *(float*)(p + 0x40)) {
+        *(float*)(p + 0x40) = d;
         *(unsigned*)(p + 0x50) = v;
     }
     return 1;

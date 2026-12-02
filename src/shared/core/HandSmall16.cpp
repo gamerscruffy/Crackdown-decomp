@@ -89,17 +89,6 @@ void CallAC7B88With7() // retail 82ACDEE0
     Fn_82AC7B88(7);
 }
 
-extern int Chk_82A83C98();
-extern void Fn_82A83950(int a);
-void ChkThenCall83950(int a, int b, int c, int d) // retail 82A84110
-{
-    int r = Chk_82A83C98();
-    if (r >= 0) {
-        if (d != 0) {
-            Fn_82A83950(a);
-        }
-    }
-}
 
 extern void Fn_826C9928();
 int ReleaseRef3CScoped(char* p) // retail 826BC0A0
@@ -147,25 +136,7 @@ void SetupVCall508(int* p) // retail 82362EB0
     ((VFnL)VSLOT(p, 0x4a8))(p, l + (unsigned long long)(unsigned)p[0x148]);
 }
 
-extern void Fn_82832F50(int a);
-void SetFlag158Once(char* p) // retail 828CD550
-{
-    if (!*(bool*)(p + 0x158)) {
-        Fn_82832F50(*(int*)(p + 0x15c));
-    }
-    *(char*)(p + 0x158) = 1;
-}
 
-extern void Fn_82905C48();
-extern void Fn_82905CA8(int a, int b);
-void Release04After5C48(char* p) // retail 82907930
-{
-    Fn_82905C48();
-    void* q = *(void**)(p + 4);
-    if (q) {
-        Fn_82905CA8((int)q, 1);
-    }
-}
 
 extern void Fn_829159C0();
 void Clear1After159C0(char* p) // retail 82918A78
@@ -190,14 +161,6 @@ char* WriteIsZero8294FF58(char* r, char* o, int c) // retail 8247E7C0
     return r;
 }
 
-extern int Call_82AB7B98(int a, int b, int c, int d);
-void ClearFlag10IfNonPos(char* p, int a, int b) // retail 82950E58
-{
-    int r = Call_82AB7B98(a, 1, b, *(int*)(p + 0xc));
-    if (r <= 0) {
-        *(char*)(p + 0x10) = 0;
-    }
-}
 
 extern void Fn_8294E030(int a, int b, int c);
 void ClearBuffer8294E030(unsigned* p) // retail 8294F5D8
@@ -207,27 +170,29 @@ void ClearBuffer8294E030(unsigned* p) // retail 8294F5D8
 }
 
 typedef void (*FnV)();
-void CallIndirect138(char* p) // retail 82697708 (returns 0 in retail)
+int CallIndirect138(char* p) // retail 82697708
 {
     (**(FnV**)(p + 0x138))();
+    return 0;
 }
 
-extern void Fn_82A837F8();
-extern int g_82D2B100;
+extern void Fn_82A837F8(unsigned a);
+extern unsigned g_82D2B100;
 void GuardedCall837F8() // retail 82A83908
 {
-    if (g_82D2B100 != 0) {
-        g_82D2B100 = -1;
-        Fn_82A837F8();
+    unsigned v = g_82D2B100;
+    if (v != 0) {
+        g_82D2B100 = (unsigned)-1;
+        Fn_82A837F8(v);
         g_82D2B100 = 0;
     }
 }
 
-extern void Fn_82705F98();
+extern void Fn_82705F98(unsigned a);
 void ClearBit0AfterFree(unsigned* p) // retail 82A70B50
 {
-    if (p[1]) {
-        Fn_82705F98();
+    if (p[1] != 0) {
+        Fn_82705F98(p[1]);
         p[1] = 0;
         *p = *p & 0xfffffffe;
     }
@@ -287,7 +252,7 @@ float GetDegrees2A0(char* p) // retail 8213EF28
     unsigned v = *(unsigned*)(p + 0x124);
     int* q = v != 0 ? (int*)(v - 0x20) : 0;
     float r = ((VFnF)VSLOT(q, 0x2a0))(q);
-    return (float)(r * 57.2957763671875);
+    return r * 57.2957763671875f;
 }
 
 void CallIndirect486420(int* p) // retail 82486420

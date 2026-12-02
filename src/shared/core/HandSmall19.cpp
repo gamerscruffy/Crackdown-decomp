@@ -30,8 +30,8 @@ void MaybeTransition(int p, int a, int b, int c) // retail 8219FCE8
     }
 }
 
-extern unsigned Fn_824B72A0(int b, int a);
-int FindAndOffset3630(int a, int b) // retail 82480C28
+extern unsigned Fn_824B72A0(unsigned b, int a);
+int FindAndOffset3630(int a, unsigned b) // retail 82480C28
 {
     if (b != 0) {
         unsigned r = Fn_824B72A0(b, a);
@@ -50,11 +50,11 @@ bool GetFlag6BE() // retail 82674D18
 }
 
 extern int g_82DE23D4;
-extern void Fn_822213D0(int a);
+extern void Fn_822213D0(int a, int b);
 void ResetHandle04(int* p) // retail 822216D0
 {
     if (p[1] != -1) {
-        Fn_822213D0(g_82DE23D4);
+        Fn_822213D0(g_82DE23D4, p[1]);
     }
     p[1] = -1;
 }
@@ -115,13 +115,14 @@ void DispatchOnFlags458(int a, int p) // retail 82911498
 void ReleaseAtNeg0C(char* p) // retail 826340F0
 {
     char s[64];
-    if (*(int*)(p - 0xc) != 0) {
-        ScopeInit_82380BC0(s, *(void**)(p - 0xc), 0);
+    char* o = p - 0x10;
+    if (*(int*)(o + 4) != 0) {
+        ScopeInit_82380BC0(s, *(void**)(o + 4), 0);
         ScopeDone_82380C78(s);
     }
-    *(int*)(p - 0xc) = 0;
-    *(int*)(p - 8) = 0;
-    *(int*)(p - 4) = 0;
+    *(int*)(o + 4) = 0;
+    *(int*)(o + 8) = 0;
+    *(int*)(o + 0xc) = 0;
 }
 
 extern void Fn_8282CA30(unsigned* a, unsigned* b);
@@ -169,16 +170,6 @@ void CallVirt68A4Then(int* p, int a) // retail 82396B40
     Fn_821326B0(p);
 }
 
-extern int Fn_82915600();
-extern int Fn_82791390(int a);
-int ChainedCheckB(int a) // retail 829156F8
-{
-    int r = Fn_82915600();
-    if (r >= 0 && (r = Fn_82791390(a), r >= 0)) {
-        r = 0;
-    }
-    return r;
-}
 
 extern int Fn_823508F8();
 extern void Fn_826282F8(int a, int b);
