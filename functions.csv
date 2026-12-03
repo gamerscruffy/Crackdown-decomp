@@ -165,7 +165,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213C088,308,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::assign
 0x8213C1C0,256,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::assign
 0x8213C2C0,208,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::erase
-0x8213C390,224,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::_Grow
+0x8213C390,224,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::_Grow
 0x8213C470,232,3,0,todo,sub_8213C470
 0x8213C558,148,3,0,todo,sub_8213C558
 0x8213C600,56,4,0,matched,Fun_Runtime::cString::cString
@@ -7378,20 +7378,20 @@ address,size,prolog_insns,has_eh,status,name
 0x82435620,208,4,0,todo,sub_82435620
 0x824356F0,128,5,0,todo,sub_824356F0
 0x82435770,640,3,0,todo,sub_82435770
-0x824359F0,100,4,0,todo,sub_824359F0
-0x82435A58,168,4,0,todo,sub_82435A58
-0x82435B78,332,3,0,todo,sub_82435B78
-0x82435CC8,104,5,0,matched,DeletingDtor_82435CC8
-0x82435D30,224,3,0,todo,sub_82435D30
-0x82435E10,304,3,0,todo,sub_82435E10
-0x82435F40,548,3,0,todo,sub_82435F40
-0x82436168,312,5,0,todo,sub_82436168
-0x824362A0,736,3,0,todo,sub_824362A0
-0x82436580,320,3,0,todo,sub_82436580
-0x82436728,128,3,0,todo,sub_82436728
+0x824359F0,100,4,0,matched,Live::cFriend::`scalar deleting destructor'
+0x82435A58,168,4,0,functional,Live::cFriend::Gamertag
+0x82435B78,332,3,0,functional,Live::cFriendList::cFriendList
+0x82435CC8,104,5,0,matched,Live::cFriendList::`scalar deleting destructor'
+0x82435D30,224,3,0,functional,Live::cFriendList::~cFriendList
+0x82435E10,304,3,0,functional,Live::cFriendList::OnSignInChanged
+0x82435F40,548,3,0,functional,Live::cFriendList::Update
+0x82436168,312,5,0,functional,Live::cFriendList::Enumerate
+0x824362A0,736,3,0,functional,Live::cFriendList::EndEnumerate
+0x82436580,320,3,0,functional,Live::cFriendList::CheckBans
+0x82436728,128,3,0,matched,Live::cFriendList::NumJoinable
 0x82436818,336,3,0,todo,sub_82436818
 0x82436968,164,3,0,todo,sub_82436968
-0x82436A10,408,3,0,todo,sub_82436A10
+0x82436A10,408,3,0,functional,Live::cFriendBanList::Lookup
 0x82436C08,244,5,0,todo,sub_82436C08
 0x82436D00,544,3,0,todo,sub_82436D00
 0x82436F20,100,4,0,todo,sub_82436F20

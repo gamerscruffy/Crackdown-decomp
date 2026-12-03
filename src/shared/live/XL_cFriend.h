@@ -1,0 +1,133 @@
+// Z:\RTW\Depts\Prog\Libraries\Shared\Live/XL_cFriend.h
+// The signed-in player's Xbox Live friend list. Retail has no class strings for this file: the file is placed by
+// the 2007 Final/Test builds (XL_cFriend.cpp asserts next to the mapped constructor) and the trace strings
+// L"Get list of friends size" / L"End get list of friends data"; the class names are PROVISIONAL.
+#ifndef XL_CFRIEND_H
+#define XL_CFRIEND_H
+
+#include "live/utility/XL_U_cSingleton.h"
+#include "live/utility/XL_U_cUpdate.h"
+#include "live/utility/XL_U_cSignal.h"
+#include "live/utility/XL_U_cPtr.h"
+#include "live/XL_cPlayer.h"
+#include "fundamental/cString.h"
+#include <xtl.h>
+#include <xonline.h>
+#include <vector>
+#include <map>
+
+namespace Live
+{
+
+// PROVISIONAL name: one friend (0xD4 bytes: vbptr, then the XONLINE_FRIEND record, then cPtrTarget at +0xCC).
+// Its virtual destructor sits in the cPtrTarget vtable; deleting destructor retail 824359F0.
+class cFriend : public virtual cPtrTarget
+{
+public:
+    explicit cFriend(const XONLINE_FRIEND& Friend) : m_Friend(Friend)
+    {
+        m_bUnknown4 = false;
+        m_bUnknown5 = false;
+        m_bBanned = false;
+    }
+
+    Fun_Runtime::cString Gamertag() const; // retail 82435A58 PROVISIONAL name
+    bool IsJoinable() const;               // retail 82435B00 (leaf, no .pdata) PROVISIONAL name
+
+    XUID Xuid() const // PROVISIONAL name
+    {
+        return m_Friend.xuid;
+    }
+
+    bool m_bUnknown4;        // +0x04 TODO name: only ever cleared in this file
+    bool m_bUnknown5;        // +0x05 TODO name: only ever cleared in this file
+    XONLINE_FRIEND m_Friend; // +0x06 (pack 1 in xonline.h)
+    bool m_bBanned;          // +0xCA PROVISIONAL name: the ban state cFriendBanList::Lookup reports (L"Error getting ban
+                             // state for friends - 0x%x" in the 2007 builds)
+};
+
+// PROVISIONAL name: the friends' ban state cache (vtable 820ACA74, cUpdate vtable 820ACA78 at +4).
+// Instance() is retail 82458C20, constructor 82436818, deleting destructor 82436968.
+// Not modelled yet: the object at +0x38 (an XDK-side helper: constructor retail 82718220, destructor 82718388,
+// query 827183E8), so the class is still short of its real size.
+class cFriendBanList : public cSingleton<cFriendBanList>, public cUpdate
+{
+public:
+    typedef std::map<XUID, bool, std::less<XUID>, Fun_Runtime::cAllocator<std::pair<const XUID, bool>, eMem_XboxLive> >
+        tBans;
+    typedef std::map<XUID, unsigned int, std::less<XUID>,
+                     Fun_Runtime::cAllocator<std::pair<const XUID, unsigned int>, eMem_XboxLive> > tBanCounts;
+    typedef std::vector<XUID, Fun_Runtime::cAllocator<XUID, eMem_XboxLive> > tXuids;
+
+    cFriendBanList();           // retail 82436818 todo: needs the +0x38 helper
+    virtual ~cFriendBanList();  // retail 82436968 (deleting, body inlined) todo: needs the +0x38 helper
+    virtual void Update();      // retail 82436BA8 (leaf, no .pdata) todo
+
+    // Reports the cached ban state of xuid; an unknown one is queued (at most 4 at a time) and false returned.
+    bool Lookup(bool* pbBanned, XUID xuid); // retail 82436A10 PROVISIONAL name
+
+    int m_State;            // +0x08 TODO name
+    tBans m_Bans;           // +0x0C PROVISIONAL name
+    tBanCounts m_BanCounts; // +0x18 PROVISIONAL name: positive answers per XUID; past 4 the XUID moves to m_Bans
+                            // (its destructor folds with m_Bans')
+    tXuids m_Queue;         // +0x24 PROVISIONAL name: XUIDs waiting for a query, reserved to 4
+};
+
+// The pointer to OnSignInChanged inside m_SignInSlot needs the inheritance model before the class is complete.
+class __multiple_inheritance cFriendList;
+
+// PROVISIONAL name: the friend list singleton (0xD0 bytes, vtable 820ACA60, cUpdate vtable 820ACA64 at +4).
+// Instance() is retail 82458B88.
+class cFriendList : public cSingleton<cFriendList>, public cUpdate
+{
+public:
+    // PROVISIONAL names
+    enum eState
+    {
+        eState_Idle = 0,
+        eState_CreateEnumerator = 1,
+        eState_Enumerate = 2,
+        eState_Enumerating = 3,
+        eState_BanCheckWait = 4,
+        eState_BanCheck = 5
+    };
+
+    typedef std::vector<cFriend, Fun_Runtime::cAllocator<cFriend, eMem_XboxLive> > tFriends;
+
+    cFriendList();          // retail 82435B78
+    virtual ~cFriendList(); // retail 82435D30 (deleting 82435CC8)
+    virtual void Update();  // retail 82435F40
+
+    void OnSignInChanged(); // retail 82435E10 PROVISIONAL name
+    void Enumerate();       // retail 82436168 PROVISIONAL name
+    void EndEnumerate();    // retail 824362A0 PROVISIONAL name
+    void CheckBans();       // retail 82436580 PROVISIONAL name
+    unsigned int NumJoinable() const; // retail 82436728 PROVISIONAL name
+
+    eState m_State;                // +0x08
+    HANDLE m_hNotification;        // +0x0C XNotifyCreateListener(XNOTIFY_FRIENDS)
+    DWORD m_dwUserIndex;           // +0x10
+    DWORD m_dwFriendsToReturn;     // +0x14
+    HANDLE m_hEnum;                // +0x18
+    DWORD m_cbBuffer;              // +0x1C
+    XONLINE_FRIEND* m_pBuffer;     // +0x20
+    XOVERLAPPED m_Overlapped;      // +0x24
+    unsigned int m_nBansChecked;   // +0x40 PROVISIONAL name: m_NewFriends entries whose ban state is known
+    tFriends m_Friends;            // +0x44 PROVISIONAL name: the published list
+    tFriends m_NewFriends;         // +0x54 PROVISIONAL name: the list being enumerated
+    bool m_bUpToDate;              // +0x64 PROVISIONAL name: cleared by friend notifications and failures
+    LARGE_INTEGER m_LastRefresh;   // +0x68 PROVISIONAL name: the list is refreshed every 120 s
+    cSignal m_Changed;             // +0x70 PROVISIONAL name
+    cMemberSlot<cFriendList> m_SignInSlot; // +0x98 PROVISIONAL name: connected to cLocalPlayer::m_SignInChanged
+    cLocalPlayer::eSignIn m_SignIn;        // +0xA8 PROVISIONAL name
+    Fun_Runtime::cString m_Gamertag;       // +0xAC PROVISIONAL name
+    bool m_bDiscard;               // +0xC8 PROVISIONAL name: the sign-in changed mid-enumeration
+};
+
+// PROVISIONAL name: a gate on the friend list's Update that nothing in Final writes (a debug toggle next to the
+// other Live files' ones at 82DE2941/82DE2943). retail 82DE2942
+extern bool g_bDisableFriendList;
+
+} // namespace Live
+
+#endif

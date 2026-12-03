@@ -18,9 +18,9 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 5207 | 18.94 % | 575,772 | 5.77 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2526 | 9.19 % | 437,296 | 4.39 % |
-| `todo` | 19,757 | 71.88 % | 8,958,532 | 89.84 % |
+| `matched`: byte-identical when built with the XDK | 5210 | 18.95 % | 576,224 | 5.78 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2534 | 9.22 % | 440,424 | 4.42 % |
+| `todo` | 19,746 | 71.83 % | 8,954,952 | 89.80 % |
 
 **Rough estimate: about 10 % done by code size** (28.1 % of functions and 10.2 % of code bytes decompiled; 18.9 % of functions and 5.8 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 

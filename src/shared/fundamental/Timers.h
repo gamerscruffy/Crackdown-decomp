@@ -22,6 +22,19 @@ public:
         m_fInvTimerFreq = 1.0f / (float)m_TimerFreq;
     }
 
+    // Burn's names (Fun_Runtime::cTimer). Inlined in retail: GetTicks is a bare QueryPerformanceCounter
+    // (retail 827438A0), Ticks2Secs converts through the CRT helper 82AC2BB0 and multiplies by m_fInvTimerFreq.
+    static unsigned __int64 GetTicks()
+    {
+        LARGE_INTEGER ticks;
+        QueryPerformanceCounter(&ticks);
+        return ticks.QuadPart;
+    }
+    static float Ticks2Secs(unsigned __int64 nTicks)
+    {
+        return (float)nTicks * m_fInvTimerFreq;
+    }
+
 private:
     static unsigned __int64 m_TimerFreq;         // retail 82DE2668
     static float m_fInvTimerFreq;                // retail 82DE2670 (stfs: float in retail, double in Burn)

@@ -19,6 +19,30 @@ public:
     virtual void OnSignal() = 0; // PROVISIONAL name
 };
 
+// PROVISIONAL name: a slot that calls a member function of its owner (cFriendList's: vtable 820ACA6C,
+// OnSignal retail 82459600). The 2007 Test build asserts "m_Callback != 0". The owner must have a complete or
+// declared inheritance model, so the pointer to member is the 8-byte {function, this adjustment} form.
+template <class T>
+class cMemberSlot : public cSlot
+{
+public:
+    typedef void (T::*tCallback)();
+
+    void Bind(T* pObject, tCallback callback) // PROVISIONAL name
+    {
+        m_pObject = pObject;
+        m_Callback = callback;
+    }
+
+    virtual void OnSignal()
+    {
+        (m_pObject->*m_Callback)();
+    }
+
+    T* m_pObject;         // +0x04 PROVISIONAL name
+    tCallback m_Callback; // +0x08
+};
+
 // PROVISIONAL name: the abstract base of cSignal (vtable 820E6A88: destructor, pure Emit).
 class cSignalBase
 {

@@ -218,6 +218,10 @@ public:
 
     cString() {}
     cString(const wchar_t* p) : MyBase(p) {}
+    // Range form (e.g. a narrow gamertag widened per character): the stock iterator constructor,
+    // out of line in retail (82435A58 calls the const char* instantiation 8245B630).
+    template <class tIter>
+    cString(tIter first, tIter last) : MyBase(first, last) {}
 
     // Modelling only, not a retail member: the stock push_back body, forced inline (loop call sites).
     __forceinline void PushBackInLoop(wchar_t _Ch) { insert(end(), _Ch); }
