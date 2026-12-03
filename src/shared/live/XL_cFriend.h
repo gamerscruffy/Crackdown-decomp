@@ -26,7 +26,7 @@ class cFriend : public virtual cPtrTarget
 public:
     explicit cFriend(const XONLINE_FRIEND& Friend) : m_Friend(Friend)
     {
-        m_bUnknown4 = false;
+        m_bAcceptReported = false;
         m_bUnknown5 = false;
         m_bBanned = false;
     }
@@ -39,7 +39,32 @@ public:
         return m_Friend.xuid;
     }
 
-    bool m_bUnknown4;        // +0x04 TODO name: only ever cleared in this file
+    // PROVISIONAL name: true once per acceptance of an invite the player sent (inlined into
+    // cInviteSender::Update); a new invite re-arms it.
+    bool CheckInviteAccepted()
+    {
+        if (m_bBanned)
+        {
+            return false;
+        }
+        if (m_Friend.dwFriendState & XONLINE_FRIENDSTATE_FLAG_SENTINVITE)
+        {
+            m_bAcceptReported = false;
+        }
+        if (!(m_Friend.dwFriendState & XONLINE_FRIENDSTATE_FLAG_INVITEACCEPTED))
+        {
+            m_bAcceptReported = false;
+            return false;
+        }
+        if (m_bAcceptReported)
+        {
+            return false;
+        }
+        m_bAcceptReported = true;
+        return true;
+    }
+
+    bool m_bAcceptReported;  // +0x04 PROVISIONAL name: CheckInviteAccepted already reported this acceptance
     bool m_bUnknown5;        // +0x05 TODO name: only ever cleared in this file
     XONLINE_FRIEND m_Friend; // +0x06 (pack 1 in xonline.h)
     bool m_bBanned;          // +0xCA PROVISIONAL name: the ban state cFriendBanList::Lookup reports (L"Error getting ban

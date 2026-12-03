@@ -67,7 +67,7 @@ public:
         m_State = eState_Idle;
     }
     virtual ~cInviteSender(); // retail 82417AF8 (deleting 82417A18)
-    virtual void Update();    // retail 82417BA0 todo: needs the friend list singleton (Instance 82458B88)
+    virtual void Update();    // retail 82417BA0
 
     void SendNext();      // retail 82417CE0 PROVISIONAL name
     void UpdateSending(); // retail 82417EC8 PROVISIONAL name
@@ -77,8 +77,12 @@ public:
     wchar_t* m_pText; // +0x20 PROVISIONAL name: XInviteSend's text, alive until the send ends
     XUID m_Xuid;      // +0x28 PROVISIONAL name: XInviteSend's invitee
     XOVERLAPPED m_Overlapped; // +0x30
-    cSignal m_Sent;   // +0x4C PROVISIONAL name: emitted by Update
+    cSignal m_InviteAccepted; // +0x4C PROVISIONAL name: emitted by Update when a friend accepted an invite
 };
+
+// PROVISIONAL name: a gate on cInviteSender::Update that nothing in Final writes (a debug toggle like
+// g_bDisableFriendList). retail 82DE2925
+extern bool g_bDisableInviteSender;
 
 } // namespace Live
 

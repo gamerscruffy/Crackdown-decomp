@@ -1,10 +1,13 @@
 // z:\rtw\depts\prog\libraries\shared\live\XL_cInvite.cpp
 #include "live/XL_cInvite.h"
 #include "live/XL_cPlayer.h"
+#include "live/XL_cFriend.h"
 #include <string.h>
 
 namespace Live
 {
+
+bool g_bDisableInviteSender;
 
 cInvite::~cInvite()
 {
@@ -45,6 +48,41 @@ cInviteSender::~cInviteSender()
     {
         delete[] m_pText;
         m_pText = 0;
+    }
+}
+
+void cInviteSender::Update()
+{
+    if (g_bDisableInviteSender)
+    {
+        return;
+    }
+    if (cLocalPlayer::Instance().SignIn() != cLocalPlayer::eSignIn_Live)
+    {
+        return;
+    }
+
+    bool bAccepted = false;
+    for (cFriendList::tFriends::iterator it = cFriendList::Instance().m_Friends.begin();
+         it != cFriendList::Instance().m_Friends.end(); ++it)
+    {
+        if (it->CheckInviteAccepted())
+        {
+            bAccepted = true;
+        }
+    }
+    if (bAccepted)
+    {
+        m_InviteAccepted.Emit();
+    }
+
+    if (m_State == eState_Idle)
+    {
+        SendNext();
+    }
+    else if (m_State == eState_Sending)
+    {
+        UpdateSending();
     }
 }
 

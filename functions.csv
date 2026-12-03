@@ -7101,7 +7101,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82417A18,104,5,0,matched,Live::cInviteSender::`scalar deleting destructor'
 0x82417A80,120,5,0,functional,Live::cSignal::`scalar deleting destructor'
 0x82417AF8,168,3,0,functional,Live::cInviteSender::~cInviteSender
-0x82417BA0,320,3,0,todo,sub_82417BA0
+0x82417BA0,320,3,0,functional,Live::cInviteSender::Update
 0x82417CE0,484,3,0,functional,Live::cInviteSender::SendNext
 0x82417EC8,200,3,0,functional,Live::cInviteSender::UpdateSending
 0x82417F90,68,4,0,matched,Linear_82417F90
@@ -7395,11 +7395,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82436C08,244,5,0,todo,sub_82436C08
 0x82436D00,544,3,0,todo,sub_82436D00
 0x82436F20,100,4,0,todo,sub_82436F20
-0x82436F88,244,5,0,todo,sub_82436F88
-0x82437080,104,5,0,matched,DeletingDtor_82437080
-0x824370E8,236,3,0,todo,sub_824370E8
-0x824371D8,412,3,0,todo,sub_824371D8
-0x82437378,416,5,0,todo,sub_82437378
+0x82436F88,244,5,0,functional,Live::cMonitorPlayer::cMonitorPlayer
+0x82437080,104,5,0,matched,Live::cMonitorPlayer::`scalar deleting destructor'
+0x824370E8,236,3,0,functional,Live::cMonitorPlayer::~cMonitorPlayer
+0x824371D8,412,3,0,functional,Live::cMonitorPlayer::StartMonitoring
+0x82437378,416,5,0,functional,Live::cMonitorPlayer::StopMonitoring
 0x82437518,348,5,0,todo,sub_82437518
 0x82437678,708,3,0,todo,sub_82437678
 0x82437940,416,3,0,todo,sub_82437940
