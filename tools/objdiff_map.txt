@@ -2116,3 +2116,4 @@ LoadLocals 82ADE4B0
 ?Instance@?$cSingleton@VcLocalPlayer@Live@@@Live@@SAAAVcLocalPlayer@2@XZ 823C65A0
 ?Instance@?$cSingleton@VcUpdateManager@Live@@@Live@@SAAAVcUpdateManager@2@XZ 82458778
 ??_GcSignal@Live@@UAAPAXI@Z 82417A80
+??_GcPreferenceManager@Live@@UAAPAXI@Z 82418A80

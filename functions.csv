@@ -7092,8 +7092,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82416DD0,152,3,0,matched,cAllocator_Allocate_82416DD0
 0x82416E68,1128,3,0,todo,sub_82416E68
 0x824173D0,96,5,0,matched,Linear_824173D0
-0x82417440,268,5,0,todo,sub_82417440
-0x82417550,524,3,0,todo,sub_82417550
+0x82417440,268,5,0,functional,Live::cSignal::Disconnect
+0x82417550,524,3,0,functional,Live::cSignal::Emit
 0x82417788,184,3,0,todo,sub_82417788
 0x82417840,120,5,0,todo,sub_82417840
 0x824178B8,104,5,0,matched,DeletingDtor_824178B8
@@ -7115,8 +7115,8 @@ address,size,prolog_insns,has_eh,status,name
 0x824184E0,284,3,0,functional,Live::cLocalPlayer::Name
 0x82418600,620,3,0,todo,sub_82418600
 0x82418870,200,3,0,functional,Live::cLocalPlayer::RefreshSignIn
-0x824189A0,220,3,0,todo,sub_824189A0
-0x82418A80,124,3,0,todo,sub_82418A80
+0x824189A0,220,3,0,functional,Live::cPreferenceManager::cPreferenceManager
+0x82418A80,124,3,0,functional,Live::cPreferenceManager::`scalar deleting destructor'
 0x82418B00,164,5,0,todo,sub_82418B00
 0x82418BA8,100,3,0,todo,sub_82418BA8
 0x82418C10,264,3,0,todo,sub_82418C10
