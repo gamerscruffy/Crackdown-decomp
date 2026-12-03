@@ -55,4 +55,67 @@ void cDamageMorphManager::ClearMorphSections()
     m_MorphSections.Clear();
     m_fMorphAnimTime = 0.0f;
 }
+
+// retail 8224C1F0
+void cDamageMorphManager::UpdateMorphAnim()
+{
+    unsigned int nFirstSection = 0;
+    for (unsigned int nSlot = 0; nSlot < 30; ++nSlot)
+    {
+        sMorphAnimSource* pSource = m_apSectionSource[nSlot];
+        if (pSource == 0 || pSource->m_nNumKeys == 0)
+        {
+            return;
+        }
+
+        float fTime = m_fMorphAnimTime;
+        unsigned int nKey0 = (unsigned int)-1;
+        unsigned int nKey1 = (unsigned int)-1;
+        float fLerp = 0.0f;
+        if (pSource->m_pKeyTimes[0] < fTime)
+        {
+            if (fTime < pSource->m_pKeyTimes[pSource->m_nNumKeys - 1])
+            {
+                for (unsigned int i = 0; i < pSource->m_nNumKeys; ++i)
+                {
+                    if (pSource->m_pKeyTimes[i] <= fTime && fTime < pSource->m_pKeyTimes[i + 1])
+                    {
+                        nKey0 = i;
+                        nKey1 = i + 1;
+                        break;
+                    }
+                }
+                fLerp = (fTime - pSource->m_pKeyTimes[nKey0]) / (pSource->m_pKeyTimes[nKey1] - pSource->m_pKeyTimes[nKey0]);
+            }
+            else
+            {
+                nKey0 = nKey1 = pSource->m_nNumKeys - 1;
+            }
+        }
+        else
+        {
+            nKey0 = nKey1 = 0;
+        }
+
+        for (unsigned int nSection = 0; nSection < pSource->m_nNumSections; ++nSection)
+        {
+            unsigned int nIndex = nFirstSection + nSection;
+            if (nIndex >= m_MorphSections.GetCount())
+            {
+                return;
+            }
+            float fFrom = pSource->m_pKeyValues[pSource->m_nNumSections * nKey0 + nSection];
+            float fTo = pSource->m_pKeyValues[pSource->m_nNumSections * nKey1 + nSection];
+            cMorphSectionList::QLNode* pNode = m_MorphSections.GetHead();
+            for (; nIndex != 0; --nIndex)
+            {
+                pNode = pNode->m_pTail;
+            }
+            pNode->Data().m_bDirty = true;
+            pNode->Data().m_fDamage = (1.0f - fLerp) * fFrom + fTo * fLerp;
+            m_bDirty = true;
+        }
+        nFirstSection += pSource->m_nNumSections;
+    }
+}
 } // namespace Damage

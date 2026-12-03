@@ -51,7 +51,7 @@ public:
     void Term();                                                                                    // retail 823A0218
     void CopyGraphicsFrom(cClump& other);                                                           // retail 823A0918
     cClump& operator=(cClump& other);                                                               // retail 823A0A48
-    void SetMorphAnimTime(float fTime);                                                             // PROVISIONAL: stores +0xD0 then runs retail 8224C1F0 on the morph sub-object (inlined into 823A3DC0)
+    void SetMorphAnimTime(float fTime);                                                             // PROVISIONAL name: stores the morph time, then Damage::cDamageMorphManager::UpdateMorphAnim (inlined into 823A3DC0)
     void SetAnimTime(float fTime, cGameBase* pGameBase);                                            // retail 823A0DC0 (PROVISIONAL name)
 
     bool IsInitialised() const { return m_nNumFrames != 0; } // Burn inline

@@ -90,4 +90,11 @@ void cClump::CopyGraphicsFrom(cClump& other)
     m_MorphManager.CopyMorphDamageInfo(other.m_MorphManager);
     m_nLODMask = other.m_nLODMask;
 }
+
+// No retail copy: inlined into cLODClump::SetMorphAnimTime (823A3DC0).
+void cClump::SetMorphAnimTime(float fTime)
+{
+    m_MorphManager.m_fMorphAnimTime = fTime;
+    m_MorphManager.UpdateMorphAnim();
+}
 } // namespace GameRenderer

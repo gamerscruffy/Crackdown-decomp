@@ -1,6 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\damage\cDamageMorphManager.h (Burn: Damage::cDamageMorphManager; CD1's is a 0x94-byte object embedded at cClump+0x40, laid out differently from Burn's 0x8C)
 // Retail 8224BA58 (CopyMorphDamageInfo), 8224BBB8 (ClearMorphSections). Not written yet: 8224BC18 (section set-up from DMG_ names, called by cClump::SetupGraphics),
-// 8224BE78, 8224BF70, 8224B030..8224B600, 8224C1F0, 8224C390.
+// 8224BE78, 8224BF70, 8224B030..8224B600, 8224C390.
 #ifndef CDAMAGEMORPHMANAGER_H
 #define CDAMAGEMORPHMANAGER_H
 
@@ -21,14 +21,25 @@ struct cMorphSection
 
 typedef Fun_Runtime::cQList<cMorphSection, 1, 0> cMorphSectionList;
 
+// PROVISIONAL: per-slot morph animation data (one per DMG_ source slot). Layout from retail 8224C1F0.
+struct sMorphAnimSource
+{
+    unsigned int m_nNumSections;   // +0x00 consecutive morph sections this slot drives
+    unsigned char m_Unknown04[8];
+    unsigned int m_nNumKeys;       // +0x0C
+    float* m_pKeyTimes;            // +0x10 ascending key times
+    float* m_pKeyValues;           // +0x14 [key][section] damage fractions
+};
+
 class cDamageMorphManager
 {
 public:
     cDamageMorphManager(); // inlined into retail 8239F4E0 (cClump::cClump)
     void ClearMorphSections(); // retail 8224BBB8 (PROVISIONAL name: Burn has ClearMorphSections/ClearDamage; this is the shared reset body)
     void CopyMorphDamageInfo(cDamageMorphManager& other); // retail 8224BA58
+    void UpdateMorphAnim(); // retail 8224C1F0 (PROVISIONAL name: samples every slot's keys at m_fMorphAnimTime)
 
-    void* m_apSectionSource[30];                             // +0x00 PROVISIONAL name: per-slot source data from the DMG_ set-up (retail 8224BC18)
+    sMorphAnimSource* m_apSectionSource[30];                  // +0x00 PROVISIONAL name: per-slot source data from the DMG_ set-up (retail 8224BC18)
     cMorphSectionList m_MorphSections; // +0x78 (vtable 820A1900), list head at +0x80, count at +0x88
     static Fun_Runtime::cPoolBase<cMorphSectionList::QLNode>* ms_pMorphSectionPool; // retail 82DE23F8 (Burn: ms_MorphSectionPool, a cPool<cMorphSection,8000> there)
 
