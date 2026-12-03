@@ -148,7 +148,7 @@ public:
     virtual void Virtual_80(); // +0x80 PROVISIONAL name
     virtual bool RetResourceState(); // +0x84 retail 82399B00 MATCH; PROVISIONAL name (slot position fits Burn RetResourceState; retail returns bool)
     virtual void Virtual_88(); // +0x88 PROVISIONAL name
-    virtual void Virtual_8C(); // +0x8C PROVISIONAL name
+    virtual unsigned int Virtual_8C(); // +0x8C PROVISIONAL name; returns a mask (cLODClump::RefreshGraphics tests bits 2/4/8: which LOD meshes the object uses)
     virtual Fun_Runtime::RetVal Virtual_90(const Fun_Runtime::Mtx* pLocation, GOM::cObjectPrototype* pPrototype); // +0x90 PROVISIONAL name; retail limbo manager 8239B0B0/8239B118 call it with the spawner's location and prototype
     virtual Fun_Runtime::RetVal Virtual_94(const Fun_Runtime::Mtx* pLocation); // +0x94 PROVISIONAL name; retail 823995C0. Passes its argument to Virtual_AC, which retail's spawn code (823926E0) feeds with the spawner's location matrix, so it is a Mtx*, not Burn's cSpawner
     virtual Fun_Runtime::RetVal TermForReuse(); // +0x98; name from Ruffking's PDB, retail 82399580 just calls Term and returns Ret_OK

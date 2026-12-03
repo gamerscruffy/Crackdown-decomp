@@ -23,12 +23,7 @@ public:
     float m_fFullHealthMultiplier; // +0x9C an integral value (retail converts it through an int)
 };
 
-// PROVISIONAL: Burn's GameRenderer::cLODClump; only the four floats cGameBase::InitFromPrototype fills.
-struct sLODClumpPlaceholder
-{
-    unsigned char m_Unknown00[0x6D4];
-    float m_fParam6D4, m_fParam6D8, m_fParam6DC, m_fParam6E0;
-};
+namespace GameRenderer { class cLODClump; }
 
 class cGameBase : public cNonGameBase
 {
@@ -55,7 +50,7 @@ public:
     Fun_Runtime::Mtx m_Transform;             // +0x110
     Fun_Runtime::Vec3 m_LinearVelocity;       // +0x150
     Fun_Runtime::Vec3 m_AngularVelocity;      // +0x160
-    sLODClumpPlaceholder* m_pClump;           // +0x170 Burn: GameRenderer::cLODClump*
+    GameRenderer::cLODClump* m_pClump;        // +0x170 Burn: m_pClump
     float m_fTargetAlpha;                     // +0x174
     float m_fCurrentAlpha;                    // +0x178
     bool m_bFadeToDeletion;                   // +0x17C
