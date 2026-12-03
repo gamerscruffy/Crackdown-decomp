@@ -39,7 +39,6 @@ Faithful C++ decompilation of retail `Default.xex` incl. static Xbox libs; a lat
 6. End: build green, HANDOFF.md (<=10 lines), README progress, commit.
 
 ## Context budget
-- **Short sessions**: every call re-reads the whole context (past sessions averaged ~165k tokens per call). After one module or ~15 functions, or once context passes ~120k, finish the batch, write HANDOFF and tell the user to start a fresh session; never run on toward the window limit.
 - Triage with `todo.py` + `fn.py --no-code` (size, callers, strings); pull full C/asm only for the function about to be written, piped through `head -80`. Never dump functions "to look": unwritten dumps stay in context for good.
 - Never `Read`/`cat`/`sed` whole files (`trail skeleton` + offset/limit); no pdb class dumps without `grep`/`head`; scope `trail grep` with `--in <dir>/`; scripts print only matching rows. Read HANDOFF and this file once, REFERENCE by `grep -n` + small ranges.
 - Tail/head build output (`tail -3`, `--diff | head -40`); never pipe `trail` through `head`/`tail`. Summarise output in one line; `--no-code` when only names/callers matter. Batch independent calls.
