@@ -28,6 +28,11 @@ public:
         if (m_pObject)
             m_pObject->m_nRefCount++;
     }
+    cPtr(const cPtr& other) : m_pObject(other.m_pObject)
+    {
+        if (m_pObject)
+            m_pObject->m_nRefCount++;
+    }
     virtual ~cPtr() { Release(); }
 
     // Retail 82459B70 (folded across instantiations).

@@ -10211,7 +10211,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8254D788,80,4,0,matched,SaveGame::cSaveStream::WriteReal
 0x8254D7D8,188,3,0,matched,SaveGame::cSaveStream::WriteString
 0x8254D898,76,4,0,matched,SaveGame::cSaveStream::WriteStringFromScript
-0x8254D8F0,260,3,0,todo,sub_8254D8F0
+0x8254D8F0,260,3,0,functional,SaveGame::cSaveGame::CopyCurrentSaveData
 0x8254D9F8,508,3,0,todo,sub_8254D9F8
 0x8254DBF8,344,3,0,todo,sub_8254DBF8
 0x8254DD50,116,3,0,todo,sub_8254DD50
@@ -10220,8 +10220,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8254DFF0,432,3,0,todo,sub_8254DFF0
 0x8254E1A0,1412,3,0,todo,sub_8254E1A0
 0x8254E728,428,5,0,todo,sub_8254E728
-0x8254E8D8,100,4,0,todo,sub_8254E8D8
-0x8254E940,124,3,0,todo,sub_8254E940
+0x8254E8D8,100,4,0,functional,SaveGame::cSaveGame::Unregister
+0x8254E940,124,3,0,functional,SaveGame::cSaveGame::Unregister
 0x8254E9C0,92,4,0,matched,SaveGame::cIORequest::`scalar deleting destructor'
 0x8254EA68,152,4,0,todo,sub_8254EA68
 0x8254EB00,80,4,0,matched,DeleteGlobalObject
