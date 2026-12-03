@@ -32,87 +32,42 @@ public:
     struct LightParams
     {
         LightParams();
+        bool Interpolate(const LightParams& a, const LightParams& b, float fT); // retail 823A4520 PROVISIONAL name
 
-        float m_fUnknown00;       // +0x00
-        float m_fUnknown04;       // +0x04
-        float m_fUnknown08;       // +0x08
-        float m_fUnknown0C;       // +0x0C
-        float m_fUnknown10;       // +0x10
-        float m_fUnknown14;       // +0x14
-        float m_fUnknown18[6];    // +0x18 not set by the constructor
-        float m_fUnknown30;       // +0x30
-        float m_fUnknown34;       // +0x34
-        float m_fUnknown38;       // +0x38
-        float m_fUnknown3C;       // +0x3C
-        float m_fUnknown40;       // +0x40
-        float m_fUnknown44;       // +0x44
-        float m_fUnknown48;       // +0x48
-        float m_fUnknown4C;       // +0x4C
-        float m_fUnknown50;       // +0x50
-        float m_fUnknown54;       // +0x54
-        float m_fUnknown58;       // +0x58
-        float m_fUnknown5C;       // +0x5C
-        float m_fUnknown60;       // +0x60
-        float m_fUnknown64;       // +0x64
-        float m_fUnknown68;       // +0x68
-        float m_fUnknown6C;       // +0x6C
-        float m_fUnknown70;       // +0x70
-        float m_fUnknown74;       // +0x74
-        float m_fUnknown78;       // +0x78
-        float m_fUnknown7C;       // +0x7C
-        float m_fUnknown80;       // +0x80
-        float m_fUnknown84;       // +0x84
-        float m_fUnknown88;       // +0x88
-        float m_fUnknown8C;       // +0x8C
-        float m_fUnknown90;       // +0x90
-        float m_fUnknown94;       // +0x94
-        float m_fUnknown98;       // +0x98
-        float m_fUnknown9C;       // +0x9C
-        float m_fUnknownA0;       // +0xA0
-        float m_fUnknownA4;       // +0xA4
-        float m_fUnknownA8;       // +0xA8
-        float m_fUnknownAC;       // +0xAC
-        float m_fUnknownB0;       // +0xB0
-        float m_fUnknownB4;       // +0xB4
-        float m_fUnknownB8;       // +0xB8
-        float m_fUnknownBC;       // +0xBC
-        float m_fUnknownC0;       // +0xC0
-        float m_fUnknownC4;       // +0xC4
-        float m_fUnknownC8;       // +0xC8
-        float m_fUnknownCC;       // +0xCC
-        float m_fUnknownD0;       // +0xD0
-        float m_fUnknownD4;       // +0xD4
-        float m_fUnknownD8;       // +0xD8
-        float m_fUnknownDC;       // +0xDC
-        float m_fUnknownE0;       // +0xE0
-        float m_fUnknownE4;       // +0xE4
-        float m_fUnknownE8;       // +0xE8
-        float m_fUnknownEC;       // +0xEC
-        float m_fUnknownF0;       // +0xF0
-        float m_fUnknownF4;       // +0xF4
-        float m_fUnknownF8;       // +0xF8
-        float m_fUnknownFC;       // +0xFC
-        float m_fUnknown100;      // +0x100
-        float m_fUnknown104;      // +0x104
-        float m_fUnknown108;      // +0x108
-        float m_fUnknown10C;      // +0x10C
-        float m_fUnknown110;      // +0x110
-        float m_fUnknown114;      // +0x114
-        float m_fUnknown118;      // +0x118
-        float m_fUnknown11C;      // +0x11C
-        float m_fUnknown120;      // +0x120
-        float m_fUnknown124;      // +0x124
-        float m_fUnknown128;      // +0x128
-        float m_fUnknown12C;      // +0x12C
-        float m_fUnknown130;      // +0x130
-        float m_fUnknown134;      // +0x134
-        float m_fUnknown138;      // +0x138
-        float m_fUnknown13C;      // +0x13C
-        float m_fUnknown140;      // +0x140
-        float m_fUnknown144;      // +0x144
-        float m_fUnknown148;      // +0x148
-        float m_fUnknown14C;      // +0x14C
-        float m_fUnknown150;      // +0x150
+        float m_afAMB[3];            // +0x00 'AMB' (RGB, 0..1)
+        float m_afDIR[3];            // +0x0C 'DIR' (RGB, 0..1)
+        float m_afSPEC[3];           // +0x18 'SPEC' (RGB, 0..1)
+        float m_afBACK[3];           // +0x24 'BACK' (RGB, 0..1)
+        float m_afSHAD[4];           // +0x30 'SHAD' (RGBA)
+        float m_afAON[3];            // +0x40 'AON' (RGB, 0..1)
+        float m_fAONB;               // +0x4C 'AONB'
+        float m_afAOX[3];            // +0x50 'AOX' (RGB, 0..1)
+        float m_fAOXB;               // +0x5C 'AOXB'
+        float m_fBRI;                // +0x60 'BRI'
+        float m_fCTR;                // +0x64 'CTR'
+        float m_afCAMB[3];           // +0x68 'CAMB' (RGB, 0..1)
+        float m_afCDIR[3];           // +0x74 'CDIR' (RGB, 0..1)
+        float m_afUnknown80[3];      // +0x80 no attribute key (constructor: 0.5 each)
+        float m_afCBKL[3];           // +0x8C 'CBKL' (RGB, 0..1)
+        float m_fCCTR;               // +0x98 'CCTR'
+        float m_afSGLO[3];           // +0x9C 'SGLO' (RGB, 0..1)
+        float m_afVAMB[3];           // +0xA8 'VAMB' (RGB, 0..1)
+        float m_afVDIR[3];           // +0xB4 'VDIR' (RGB, 0..1)
+        float m_afVSPC[3];           // +0xC0 'VSPC' (RGB, 0..1)
+        float m_afVBKL[3];           // +0xCC 'VBKL' (RGB, 0..1)
+        float m_fVCTR;               // +0xD8 'VCTR'
+        float m_afNAMB[3];           // +0xDC 'NAMB' (RGB, 0..1)
+        float m_afNDIR[3];           // +0xE8 'NDIR' (RGB, 0..1)
+        float m_afNBKL[3];           // +0xF4 'NBKL' (RGB, 0..1)
+        float m_fNBRI;               // +0x100 'NBRI'
+        float m_fNCTR;               // +0x104 'NCTR'
+        float m_afPAMB[3];           // +0x108 'PAMB' (RGB, 0..1)
+        float m_afPDIR[3];           // +0x114 'PDIR' (RGB, 0..1)
+        float m_afPBKL[3];           // +0x120 'PBKL' (RGB, 0..1)
+        float m_fPCTR;               // +0x12C 'PCTR'
+        float m_afCTNT[3];           // +0x130 'CTNT' (RGB, 0..1)
+        float m_afRFLD[3];           // +0x13C 'RFLD' (RGB, 0..1)
+        float m_afRFLL[3];           // +0x148 'RFLL' (RGB, 0..1)
     };
 
     // PROVISIONAL name: four of these sit at +0xC34; the constructor gives each the same defaults. Member names follow

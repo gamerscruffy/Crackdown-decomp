@@ -9,6 +9,8 @@
 #include "fundamental/Fundamental.h"
 #include "fundamental/cFile.h"
 #include "fundamental/cString.h"
+#include "fundamental/Vector.h"
+#include "fundamental/maths.h"
 #include "rwlegacy/src/plcore/bastream.h"
 #include "rws/message.h"
 #include "sim/cTimeOfDay.h"
@@ -56,6 +58,10 @@ float g_fTerrainBacklightScaleMorning = 1.5f; // retail 82BA8FCC
 float g_fTerrainBacklightScaleTwilight = 1.4f; // retail 82BA8FD0
 float g_fTerrainBacklightScaleMidnight = 1.0f; // retail 82BA8FD4
 int g_nVehicleSpecularMode = 0; // retail 82DE26E4
+// PROVISIONAL names: the time of day (0..1) at which the dawn blends start (dusk is the literal 0.755), and the slope
+// of the time-of-day warp at each quarter-day boundary (read by WarpTimeOfDay only; never written).
+float g_fDawnTime = 0.245f; // retail 82BA8ED8
+float g_afQuarterDaySlope[5] = {0.0f, 0.0f, 0.5f, 0.0f, 0.0f}; // retail 82CFF1A4
 
 // retail 823A9148: console command "SunMiddayAngle".
 void ConsoleCmd_SunMiddayAngle(void* /*pObject*/, wchar_t* pArgs)
@@ -323,24 +329,313 @@ const char* cMovableLight::RetClassName() const
 
 // retail 823A42C0
 cMovableLight::LightParams::LightParams()
-    : m_fUnknown00(0.25f), m_fUnknown04(0.0f), m_fUnknown08(0.0f), m_fUnknown0C(0.95f), m_fUnknown10(0.9f),
-      m_fUnknown14(0.9f),
-      m_fUnknown30(0.0f), m_fUnknown34(0.0f), m_fUnknown38(0.0f), m_fUnknown3C(0.0f), m_fUnknown40(0.0f),
-      m_fUnknown44(0.0f), m_fUnknown48(0.0f), m_fUnknown4C(1.0f), m_fUnknown50(1.0f), m_fUnknown54(1.0f),
-      m_fUnknown58(1.0f), m_fUnknown5C(1.0f), m_fUnknown60(0.0f), m_fUnknown64(0.0f), m_fUnknown68(0.25f),
-      m_fUnknown6C(0.0f), m_fUnknown70(0.0f), m_fUnknown74(0.95f), m_fUnknown78(0.9f), m_fUnknown7C(0.9f),
-      m_fUnknown80(0.5f), m_fUnknown84(0.5f), m_fUnknown88(0.5f), m_fUnknown8C(0.0f), m_fUnknown90(0.0f),
-      m_fUnknown94(0.0f), m_fUnknown98(0.0f), m_fUnknown9C(0.0f), m_fUnknownA0(0.0f), m_fUnknownA4(1.0f),
-      m_fUnknownA8(0.25f), m_fUnknownAC(0.0f), m_fUnknownB0(0.0f), m_fUnknownB4(0.95f), m_fUnknownB8(0.9f),
-      m_fUnknownBC(0.9f), m_fUnknownC0(0.0f), m_fUnknownC4(0.0f), m_fUnknownC8(0.0f), m_fUnknownCC(0.0f),
-      m_fUnknownD0(0.0f), m_fUnknownD4(0.0f), m_fUnknownD8(0.0f), m_fUnknownDC(0.25f), m_fUnknownE0(0.0f),
-      m_fUnknownE4(0.0f), m_fUnknownE8(0.95f), m_fUnknownEC(0.9f), m_fUnknownF0(0.9f), m_fUnknownF4(0.0f),
-      m_fUnknownF8(0.0f), m_fUnknownFC(0.0f), m_fUnknown100(0.0f), m_fUnknown104(0.0f), m_fUnknown108(0.25f),
-      m_fUnknown10C(0.0f), m_fUnknown110(0.0f), m_fUnknown114(0.95f), m_fUnknown118(0.9f), m_fUnknown11C(0.9f),
-      m_fUnknown120(0.0f), m_fUnknown124(0.0f), m_fUnknown128(0.0f), m_fUnknown12C(0.0f), m_fUnknown130(0.95f),
-      m_fUnknown134(0.9f), m_fUnknown138(0.9f), m_fUnknown13C(0.0f), m_fUnknown140(0.0f), m_fUnknown144(0.0f),
-      m_fUnknown148(0.0f), m_fUnknown14C(0.0f), m_fUnknown150(0.0f)
 {
+    m_afAMB[0] = 0.25f;
+    m_afAMB[1] = 0.0f;
+    m_afAMB[2] = 0.0f;
+    m_afDIR[0] = 0.95f;
+    m_afDIR[1] = 0.9f;
+    m_afDIR[2] = 0.9f;
+    m_afSHAD[0] = 0.0f;
+    m_afSHAD[1] = 0.0f;
+    m_afSHAD[2] = 0.0f;
+    m_afSHAD[3] = 0.0f;
+    m_afAON[0] = 0.0f;
+    m_afAON[1] = 0.0f;
+    m_afAON[2] = 0.0f;
+    m_fAONB = 1.0f;
+    m_afAOX[0] = 1.0f;
+    m_afAOX[1] = 1.0f;
+    m_afAOX[2] = 1.0f;
+    m_fAOXB = 1.0f;
+    m_fBRI = 0.0f;
+    m_fCTR = 0.0f;
+    m_afCAMB[0] = 0.25f;
+    m_afCAMB[1] = 0.0f;
+    m_afCAMB[2] = 0.0f;
+    m_afCDIR[0] = 0.95f;
+    m_afCDIR[1] = 0.9f;
+    m_afCDIR[2] = 0.9f;
+    m_afUnknown80[0] = 0.5f;
+    m_afUnknown80[1] = 0.5f;
+    m_afUnknown80[2] = 0.5f;
+    m_afCBKL[0] = 0.0f;
+    m_afCBKL[1] = 0.0f;
+    m_afCBKL[2] = 0.0f;
+    m_fCCTR = 0.0f;
+    m_afSGLO[0] = 0.0f;
+    m_afSGLO[1] = 0.0f;
+    m_afSGLO[2] = 1.0f;
+    m_afVAMB[0] = 0.25f;
+    m_afVAMB[1] = 0.0f;
+    m_afVAMB[2] = 0.0f;
+    m_afVDIR[0] = 0.95f;
+    m_afVDIR[1] = 0.9f;
+    m_afVDIR[2] = 0.9f;
+    m_afVSPC[0] = 0.0f;
+    m_afVSPC[1] = 0.0f;
+    m_afVSPC[2] = 0.0f;
+    m_afVBKL[0] = 0.0f;
+    m_afVBKL[1] = 0.0f;
+    m_afVBKL[2] = 0.0f;
+    m_fVCTR = 0.0f;
+    m_afNAMB[0] = 0.25f;
+    m_afNAMB[1] = 0.0f;
+    m_afNAMB[2] = 0.0f;
+    m_afNDIR[0] = 0.95f;
+    m_afNDIR[1] = 0.9f;
+    m_afNDIR[2] = 0.9f;
+    m_afNBKL[0] = 0.0f;
+    m_afNBKL[1] = 0.0f;
+    m_afNBKL[2] = 0.0f;
+    m_fNBRI = 0.0f;
+    m_fNCTR = 0.0f;
+    m_afPAMB[0] = 0.25f;
+    m_afPAMB[1] = 0.0f;
+    m_afPAMB[2] = 0.0f;
+    m_afPDIR[0] = 0.95f;
+    m_afPDIR[1] = 0.9f;
+    m_afPDIR[2] = 0.9f;
+    m_afPBKL[0] = 0.0f;
+    m_afPBKL[1] = 0.0f;
+    m_afPBKL[2] = 0.0f;
+    m_fPCTR = 0.0f;
+    m_afCTNT[0] = 0.95f;
+    m_afCTNT[1] = 0.9f;
+    m_afCTNT[2] = 0.9f;
+    m_afRFLD[0] = 0.0f;
+    m_afRFLD[1] = 0.0f;
+    m_afRFLD[2] = 0.0f;
+    m_afRFLL[0] = 0.0f;
+    m_afRFLL[1] = 0.0f;
+    m_afRFLL[2] = 0.0f;
+}
+
+// retail 823A4520 (no .pdata) PROVISIONAL name: every parameter linearly from a (fT = 0) to b (fT = 1).
+bool cMovableLight::LightParams::Interpolate(const LightParams& a, const LightParams& b, float fT)
+{
+    m_afAMB[0] = (b.m_afAMB[0] - a.m_afAMB[0]) * fT + a.m_afAMB[0];
+    m_afAMB[1] = (b.m_afAMB[1] - a.m_afAMB[1]) * fT + a.m_afAMB[1];
+    m_afAMB[2] = (b.m_afAMB[2] - a.m_afAMB[2]) * fT + a.m_afAMB[2];
+    m_afDIR[0] = (b.m_afDIR[0] - a.m_afDIR[0]) * fT + a.m_afDIR[0];
+    m_afDIR[1] = (b.m_afDIR[1] - a.m_afDIR[1]) * fT + a.m_afDIR[1];
+    m_afDIR[2] = (b.m_afDIR[2] - a.m_afDIR[2]) * fT + a.m_afDIR[2];
+    m_afSPEC[0] = (b.m_afSPEC[0] - a.m_afSPEC[0]) * fT + a.m_afSPEC[0];
+    m_afSPEC[1] = (b.m_afSPEC[1] - a.m_afSPEC[1]) * fT + a.m_afSPEC[1];
+    m_afSPEC[2] = (b.m_afSPEC[2] - a.m_afSPEC[2]) * fT + a.m_afSPEC[2];
+    m_afBACK[0] = (b.m_afBACK[0] - a.m_afBACK[0]) * fT + a.m_afBACK[0];
+    m_afBACK[1] = (b.m_afBACK[1] - a.m_afBACK[1]) * fT + a.m_afBACK[1];
+    m_afBACK[2] = (b.m_afBACK[2] - a.m_afBACK[2]) * fT + a.m_afBACK[2];
+    m_afSHAD[0] = (b.m_afSHAD[0] - a.m_afSHAD[0]) * fT + a.m_afSHAD[0];
+    m_afSHAD[1] = (b.m_afSHAD[1] - a.m_afSHAD[1]) * fT + a.m_afSHAD[1];
+    m_afSHAD[2] = (b.m_afSHAD[2] - a.m_afSHAD[2]) * fT + a.m_afSHAD[2];
+    m_afSHAD[3] = (b.m_afSHAD[3] - a.m_afSHAD[3]) * fT + a.m_afSHAD[3];
+    m_afAON[0] = (b.m_afAON[0] - a.m_afAON[0]) * fT + a.m_afAON[0];
+    m_afAON[1] = (b.m_afAON[1] - a.m_afAON[1]) * fT + a.m_afAON[1];
+    m_afAON[2] = (b.m_afAON[2] - a.m_afAON[2]) * fT + a.m_afAON[2];
+    m_fAONB = (b.m_fAONB - a.m_fAONB) * fT + a.m_fAONB;
+    m_afAOX[0] = (b.m_afAOX[0] - a.m_afAOX[0]) * fT + a.m_afAOX[0];
+    m_afAOX[1] = (b.m_afAOX[1] - a.m_afAOX[1]) * fT + a.m_afAOX[1];
+    m_afAOX[2] = (b.m_afAOX[2] - a.m_afAOX[2]) * fT + a.m_afAOX[2];
+    m_fAOXB = (b.m_fAOXB - a.m_fAOXB) * fT + a.m_fAOXB;
+    m_fBRI = (b.m_fBRI - a.m_fBRI) * fT + a.m_fBRI;
+    m_fCTR = (b.m_fCTR - a.m_fCTR) * fT + a.m_fCTR;
+    m_afCAMB[0] = (b.m_afCAMB[0] - a.m_afCAMB[0]) * fT + a.m_afCAMB[0];
+    m_afCAMB[1] = (b.m_afCAMB[1] - a.m_afCAMB[1]) * fT + a.m_afCAMB[1];
+    m_afCAMB[2] = (b.m_afCAMB[2] - a.m_afCAMB[2]) * fT + a.m_afCAMB[2];
+    m_afCDIR[0] = (b.m_afCDIR[0] - a.m_afCDIR[0]) * fT + a.m_afCDIR[0];
+    m_afCDIR[1] = (b.m_afCDIR[1] - a.m_afCDIR[1]) * fT + a.m_afCDIR[1];
+    m_afCDIR[2] = (b.m_afCDIR[2] - a.m_afCDIR[2]) * fT + a.m_afCDIR[2];
+    m_afUnknown80[0] = (b.m_afUnknown80[0] - a.m_afUnknown80[0]) * fT + a.m_afUnknown80[0];
+    m_afUnknown80[1] = (b.m_afUnknown80[1] - a.m_afUnknown80[1]) * fT + a.m_afUnknown80[1];
+    m_afUnknown80[2] = (b.m_afUnknown80[2] - a.m_afUnknown80[2]) * fT + a.m_afUnknown80[2];
+    m_afCBKL[0] = (b.m_afCBKL[0] - a.m_afCBKL[0]) * fT + a.m_afCBKL[0];
+    m_afCBKL[1] = (b.m_afCBKL[1] - a.m_afCBKL[1]) * fT + a.m_afCBKL[1];
+    m_afCBKL[2] = (b.m_afCBKL[2] - a.m_afCBKL[2]) * fT + a.m_afCBKL[2];
+    m_fCCTR = (b.m_fCCTR - a.m_fCCTR) * fT + a.m_fCCTR;
+    m_afSGLO[0] = (b.m_afSGLO[0] - a.m_afSGLO[0]) * fT + a.m_afSGLO[0];
+    m_afSGLO[1] = (b.m_afSGLO[1] - a.m_afSGLO[1]) * fT + a.m_afSGLO[1];
+    m_afSGLO[2] = (b.m_afSGLO[2] - a.m_afSGLO[2]) * fT + a.m_afSGLO[2];
+    m_afVAMB[0] = (b.m_afVAMB[0] - a.m_afVAMB[0]) * fT + a.m_afVAMB[0];
+    m_afVAMB[1] = (b.m_afVAMB[1] - a.m_afVAMB[1]) * fT + a.m_afVAMB[1];
+    m_afVAMB[2] = (b.m_afVAMB[2] - a.m_afVAMB[2]) * fT + a.m_afVAMB[2];
+    m_afVDIR[0] = (b.m_afVDIR[0] - a.m_afVDIR[0]) * fT + a.m_afVDIR[0];
+    m_afVDIR[1] = (b.m_afVDIR[1] - a.m_afVDIR[1]) * fT + a.m_afVDIR[1];
+    m_afVDIR[2] = (b.m_afVDIR[2] - a.m_afVDIR[2]) * fT + a.m_afVDIR[2];
+    m_afVSPC[0] = (b.m_afVSPC[0] - a.m_afVSPC[0]) * fT + a.m_afVSPC[0];
+    m_afVSPC[1] = (b.m_afVSPC[1] - a.m_afVSPC[1]) * fT + a.m_afVSPC[1];
+    m_afVSPC[2] = (b.m_afVSPC[2] - a.m_afVSPC[2]) * fT + a.m_afVSPC[2];
+    m_afVBKL[0] = (b.m_afVBKL[0] - a.m_afVBKL[0]) * fT + a.m_afVBKL[0];
+    m_afVBKL[1] = (b.m_afVBKL[1] - a.m_afVBKL[1]) * fT + a.m_afVBKL[1];
+    m_afVBKL[2] = (b.m_afVBKL[2] - a.m_afVBKL[2]) * fT + a.m_afVBKL[2];
+    m_fVCTR = (b.m_fVCTR - a.m_fVCTR) * fT + a.m_fVCTR;
+    m_afNAMB[0] = (b.m_afNAMB[0] - a.m_afNAMB[0]) * fT + a.m_afNAMB[0];
+    m_afNAMB[1] = (b.m_afNAMB[1] - a.m_afNAMB[1]) * fT + a.m_afNAMB[1];
+    m_afNAMB[2] = (b.m_afNAMB[2] - a.m_afNAMB[2]) * fT + a.m_afNAMB[2];
+    m_afNDIR[0] = (b.m_afNDIR[0] - a.m_afNDIR[0]) * fT + a.m_afNDIR[0];
+    m_afNDIR[1] = (b.m_afNDIR[1] - a.m_afNDIR[1]) * fT + a.m_afNDIR[1];
+    m_afNDIR[2] = (b.m_afNDIR[2] - a.m_afNDIR[2]) * fT + a.m_afNDIR[2];
+    m_afNBKL[0] = (b.m_afNBKL[0] - a.m_afNBKL[0]) * fT + a.m_afNBKL[0];
+    m_afNBKL[1] = (b.m_afNBKL[1] - a.m_afNBKL[1]) * fT + a.m_afNBKL[1];
+    m_afNBKL[2] = (b.m_afNBKL[2] - a.m_afNBKL[2]) * fT + a.m_afNBKL[2];
+    m_fNBRI = (b.m_fNBRI - a.m_fNBRI) * fT + a.m_fNBRI;
+    m_fNCTR = (b.m_fNCTR - a.m_fNCTR) * fT + a.m_fNCTR;
+    m_afPAMB[0] = (b.m_afPAMB[0] - a.m_afPAMB[0]) * fT + a.m_afPAMB[0];
+    m_afPAMB[1] = (b.m_afPAMB[1] - a.m_afPAMB[1]) * fT + a.m_afPAMB[1];
+    m_afPAMB[2] = (b.m_afPAMB[2] - a.m_afPAMB[2]) * fT + a.m_afPAMB[2];
+    m_afPDIR[0] = (b.m_afPDIR[0] - a.m_afPDIR[0]) * fT + a.m_afPDIR[0];
+    m_afPDIR[1] = (b.m_afPDIR[1] - a.m_afPDIR[1]) * fT + a.m_afPDIR[1];
+    m_afPDIR[2] = (b.m_afPDIR[2] - a.m_afPDIR[2]) * fT + a.m_afPDIR[2];
+    m_afPBKL[0] = (b.m_afPBKL[0] - a.m_afPBKL[0]) * fT + a.m_afPBKL[0];
+    m_afPBKL[1] = (b.m_afPBKL[1] - a.m_afPBKL[1]) * fT + a.m_afPBKL[1];
+    m_afPBKL[2] = (b.m_afPBKL[2] - a.m_afPBKL[2]) * fT + a.m_afPBKL[2];
+    m_fPCTR = (b.m_fPCTR - a.m_fPCTR) * fT + a.m_fPCTR;
+    m_afCTNT[0] = (b.m_afCTNT[0] - a.m_afCTNT[0]) * fT + a.m_afCTNT[0];
+    m_afCTNT[1] = (b.m_afCTNT[1] - a.m_afCTNT[1]) * fT + a.m_afCTNT[1];
+    m_afCTNT[2] = (b.m_afCTNT[2] - a.m_afCTNT[2]) * fT + a.m_afCTNT[2];
+    m_afRFLD[0] = (b.m_afRFLD[0] - a.m_afRFLD[0]) * fT + a.m_afRFLD[0];
+    m_afRFLD[1] = (b.m_afRFLD[1] - a.m_afRFLD[1]) * fT + a.m_afRFLD[1];
+    m_afRFLD[2] = (b.m_afRFLD[2] - a.m_afRFLD[2]) * fT + a.m_afRFLD[2];
+    m_afRFLL[0] = (b.m_afRFLL[0] - a.m_afRFLL[0]) * fT + a.m_afRFLL[0];
+    m_afRFLL[1] = (b.m_afRFLL[1] - a.m_afRFLL[1]) * fT + a.m_afRFLL[1];
+    m_afRFLL[2] = (b.m_afRFLL[2] - a.m_afRFLL[2]) * fT + a.m_afRFLL[2];
+    return true;
+}
+
+static const float kDegToRad = 0.017453292f;
+
+// retail 823A4BD0 PROVISIONAL name: a colour scale for the time of day (0..1) from its midnight, twilight, morning and
+// midday values. Each quarter day eases quadratically towards the half-day turning points, then the eight eighths of
+// the day interpolate linearly between midnight, twilight, morning, midday and back.
+static float BlendTimeOfDayScale(float fTime, float fMidnight, float fTwilight, float fMorning, float fMidday)
+{
+    float fQuarters = fTime * 4.0f;
+    int nFrom = (int)floorf(fQuarters) & 3;
+    int nTo = nFrom + 1;
+    float fFraction = fQuarters - floorf(fQuarters);
+    if (nFrom == 1 || nFrom == 3)
+    {
+        fFraction = 1.0f - fFraction;
+        int nSwap = nFrom;
+        nFrom = nTo;
+        nTo = nSwap;
+    }
+    float fEased = ((float)nTo - (float)nFrom) * (fFraction * fFraction) + (float)nFrom;
+    float fDay = fEased * 0.25f;
+    float fEighths = (fDay - floorf(fDay)) * 8.0f;
+    float afScale[8] = {fMidnight, (fMidnight + fTwilight) * 0.5f, fTwilight, fMorning,
+                        fMidday,   fMorning,                         fTwilight, (fMidnight + fTwilight) * 0.5f};
+    float fFrom = afScale[(int)floorf(fEighths) & 7];
+    float fTo = afScale[((int)floorf(fEighths) + 1) & 7];
+    return (fEighths - floorf(fEighths)) * (fTo - fFrom) + fFrom;
+}
+
+// retail 823A4D68 PROVISIONAL name: the unit direction for an elevation and a heading, both in degrees.
+static Fun_Runtime::Vec3 AnglesToDirection(float fElevation, float fHeading)
+{
+    float fHeadingRad = fHeading * kDegToRad;
+    float fSinHeading = sinf(fHeadingRad);
+    float fCosHeading = cosf(fHeadingRad);
+    float fElevationRad = fElevation * kDegToRad;
+    Fun_Runtime::Vec3 vDir(0.0f, 0.0f, 0.0f);
+    vDir.X() = cosf(fElevationRad) * fSinHeading;
+    vDir.Y() = -sinf(fElevationRad);
+    vDir.Z() = cosf(fElevationRad) * fCosHeading;
+    return vDir;
+}
+
+// retail 823A4E40 PROVISIONAL name: a light direction for the time of day (0..1) from its elevation angles at midnight,
+// at the low points (sunrise and sunset), in the morning/afternoon and at midday. Six directions round the compass
+// are blended across the day; outside daylight it holds the midnight direction, or with bNightBlend eases into it.
+static XMVECTOR BlendLightDirection(float fTime, float fMidnight, float fMin, float fMorning, float fMidday,
+                                    bool bNightBlend)
+{
+    // ORIGINAL dead code: two directions computed and never used (retail keeps their sin/cos calls).
+    Fun_Runtime::Vec3 vUnused1 = AnglesToDirection(fMidday, fMin);
+    Fun_Runtime::Vec3 vUnused2 = AnglesToDirection(fMidnight, fMin);
+
+    Fun_Runtime::Vec3 vSunrise = AnglesToDirection(fMin, -90.0f);
+    Fun_Runtime::Vec3 vMorning = AnglesToDirection(fMorning, -45.0f);
+    Fun_Runtime::Vec3 vMidday = AnglesToDirection(fMidday, 0.0f);
+    Fun_Runtime::Vec3 vAfternoon = AnglesToDirection(fMorning, 45.0f);
+    Fun_Runtime::Vec3 vSunset = AnglesToDirection(fMin, 90.0f);
+    Fun_Runtime::Vec3 vMidnight = AnglesToDirection(fMidnight, 180.0f);
+
+    XMVECTOR vResult = XMVectorSet(vMidnight.X(), vMidnight.Y(), vMidnight.Z(), 1.0f);
+    if (fTime >= g_fDawnTime && fTime <= 0.5f)
+    {
+        float fBlend = (fTime - g_fDawnTime) * 3.9215686f;
+        if (fBlend > 0.5f)
+        {
+            vResult = vMorning.m_Vector + (vMidday.m_Vector - vMorning.m_Vector) * ((fBlend - 0.5f) * 2.0f);
+        }
+        else
+        {
+            vResult = vSunrise.m_Vector + (vMorning.m_Vector - vSunrise.m_Vector) * (fBlend * 2.0f);
+        }
+    }
+    if (fTime >= 0.5f && fTime <= 0.755f)
+    {
+        float fBlend = (fTime - 0.5f) * 3.9215686f;
+        // ORIGINAL dead store: overwritten by both branches below.
+        vResult = vMidday.m_Vector + (vSunset.m_Vector - vMidday.m_Vector) * fBlend;
+        if (fBlend > 0.5f)
+        {
+            vResult = vAfternoon.m_Vector + (vSunset.m_Vector - vAfternoon.m_Vector) * ((fBlend - 0.5f) * 2.0f);
+        }
+        else
+        {
+            vResult = vMidday.m_Vector + (vAfternoon.m_Vector - vMidday.m_Vector) * (fBlend * 2.0f);
+        }
+    }
+    if (fTime < g_fDawnTime || fTime > 0.755f)
+    {
+        if (bNightBlend)
+        {
+            Fun_Runtime::Vec3 vFrom = vSunset;
+            float fNight = (fTime - 0.755f) * 4.0f;
+            if (fTime < 0.5f)
+            {
+                vFrom = vSunrise;
+                fNight = (g_fDawnTime - fTime) * 4.0f;
+            }
+            fNight = Fun_Runtime::Clamp(fNight * 8.0f, 0.0f, 1.0f);
+            fNight = fNight * fNight * 3.0f + fNight * fNight * fNight * -2.0f;
+            vResult = vFrom.m_Vector + (vMidnight.m_Vector - vFrom.m_Vector) * fNight;
+        }
+        else
+        {
+            vResult = vMidnight.m_Vector;
+        }
+    }
+    vResult = XMVector3Normalize(vResult);
+    return XMVectorSet(vResult.x, vResult.y, vResult.z, 0.0f);
+}
+
+// retail 823A5368 PROVISIONAL name: warps the time of day (any real, wrapped to 0..1) per quarter day, easing between
+// a line through the quarter's start (slope g_afQuarterDaySlope[n]) and one through its end (slope [n + 1]).
+static float WarpTimeOfDay(float fTime)
+{
+    float fQuarters = (fTime - floorf(fTime)) * 4.0f;
+    int nQuarter = (int)floorf(fQuarters);
+    float fStartSlope = g_afQuarterDaySlope[nQuarter];
+    float fEndSlope = g_afQuarterDaySlope[nQuarter + 1];
+    float fFraction = fQuarters - (float)nQuarter;
+    // The exponent is the double 1 / (1 - 0.4f) in retail.
+    const double dExponent = 1.0 / (1.0 - 0.4f);
+    float fEase;
+    if (fFraction > 0.5f)
+    {
+        fEase = 1.0f - (float)pow((double)((1.0f - fFraction) * 2.0f), dExponent) * 0.5f;
+    }
+    else
+    {
+        fEase = (float)pow((double)(fFraction * 2.0f), dExponent) * 0.5f;
+    }
+    float fStart = fFraction * fStartSlope;
+    float fEnd = (fFraction - 1.0f) * fEndSlope + 1.0f;
+    float fWarped = ((fEnd - fStart) * fEase + fStart + (float)nQuarter) * 0.25f;
+    return fWarped - floorf(fWarped);
 }
 
 // An attribute entry's payload as a float (the stream is big-endian).

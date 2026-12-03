@@ -6039,10 +6039,10 @@ address,size,prolog_insns,has_eh,status,name
 0x823A3FF8,252,5,0,todo,sub_823A3FF8
 0x823A40F8,104,4,0,matched,GameRenderer::cMovableLight::MakeNew
 0x823A42C0,608,2,0,functional,GameRenderer::cMovableLight::LightParams::LightParams
-0x823A4BD0,408,5,0,todo,sub_823A4BD0
-0x823A4D68,212,8,0,todo,sub_823A4D68
-0x823A4E40,1144,7,0,todo,sub_823A4E40
-0x823A5368,276,6,0,todo,sub_823A5368
+0x823A4BD0,408,5,0,functional,GameRenderer::BlendTimeOfDayScale
+0x823A4D68,212,8,0,functional,GameRenderer::AnglesToDirection
+0x823A4E40,1144,7,0,functional,GameRenderer::BlendLightDirection
+0x823A5368,276,6,0,functional,GameRenderer::WarpTimeOfDay
 0x823A5480,7832,7,0,todo,sub_823A5480
 0x823A84D8,524,4,0,functional,GameRenderer::cMovableLight::sScatteringParams::HandleAttribute
 0x823A9148,48,3,0,matched,ConsoleCmd_SunMiddayAngle
