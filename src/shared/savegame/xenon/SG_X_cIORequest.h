@@ -2,13 +2,14 @@
 // Asynchronous save game I/O requests, run as small state machines (m_nState: 0 = not started, then each
 // request's own waiting/finished values). Base vtable 820C7CF0. Request class names are PROVISIONAL, taken from
 // the debug strings their code prints; Update/UpdateMainThread/IsComplete are PROVISIONAL too.
-// Not modelled yet: the device enumeration request (vtable 820C7D98), open/close container (820C7D20, 820C7D44)
-// and delete (820C7D68) requests, which need the Live player singleton (823C65A0) or the root index pool.
+// Not modelled yet: the open/close container (820C7D20, 820C7D44) and delete (820C7D68) requests, which need the
+// Live player singleton (823C65A0) or the root index pool.
 #ifndef SG_X_CIOREQUEST_H
 #define SG_X_CIOREQUEST_H
 
 #include <xtl.h>
 #include <list>
+#include <vector>
 #include "fundamental/Memory.h"
 #include "savegame/xenon/SG_X_cPtr.h"
 
@@ -16,6 +17,7 @@ namespace SaveGame
 {
 
 class cFile;
+class cDevice;
 
 class cIORequest
 {
@@ -26,6 +28,35 @@ public:
     virtual bool IsComplete() const = 0;
 
     int m_nState; // +0x04
+};
+
+// "Enumerating devices": lists the save games on the devices and brings cDevice::m_Files in line with them
+// (vtable 820C7D98, built by retail 8254ECD8). States: 0 = start, 1 = enumerate, 2 = wait, 3 = finished.
+class cEnumerateDevicesRequest : public cIORequest
+{
+public:
+    cEnumerateDevicesRequest(cDevice* pDevice, DWORD dwContentType)
+        : m_pDevice(pDevice), m_dwContentType(dwContentType), m_pBuffer(0)
+    {
+        m_nState = 0;
+    }
+    virtual ~cEnumerateDevicesRequest();                          // inlined into its deleting form 8254FF08
+    virtual void Update();                                        // retail 8254FFA8 (leaf)
+    virtual bool IsComplete() const { return m_nState == 3; }     // retail 8254EA20 (leaf)
+
+    void Start();     // retail 8254FFD0 PROVISIONAL name: creates the enumerator (needs the Live player)
+    void Enumerate(); // retail 82550158 PROVISIONAL name
+    void Poll();      // retail 82550268 PROVISIONAL name
+
+    cDevice* m_pDevice;                // +0x08
+    DWORD m_dwContentType;             // +0x0C
+    std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> >
+        m_Files;                       // +0x10 the save games found so far
+    HANDLE m_hEnum;                    // +0x20
+    XCONTENT_DATA* m_pBuffer;          // +0x24
+    DWORD m_cbBuffer;                  // +0x28
+    bool m_bMore;                      // +0x2C PROVISIONAL name: the enumeration has not run out yet
+    XOVERLAPPED m_Overlapped;          // +0x30
 };
 
 // The request queue (std::list inside cIORequestQueue) holds raw request pointers; queueing returns the new

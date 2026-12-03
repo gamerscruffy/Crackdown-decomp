@@ -42,15 +42,6 @@ void UpdateIfFlag208(char* p) // retail 825D5388
     }
 }
 
-extern unsigned* g_Object_82DE3FB8;
-void DeleteGlobalObject() // retail 8254EB00
-{
-    if (g_Object_82DE3FB8 != 0) {
-        ((VFn1)VSLOT(g_Object_82DE3FB8, 0))(g_Object_82DE3FB8, 1);
-        g_Object_82DE3FB8 = 0;
-    }
-}
-
 int FetchSlot28IsMinusOne(int* p) // retail 82950D30
 {
     int v = ((VFnI)VSLOT(p, 0x28))(p);

@@ -2108,3 +2108,5 @@ LoadLocals 82ADE4B0
 ??_GcIORequest@SaveGame@@UAAPAXI@Z 8254E9C0
 ??_GcReadFileRequest@SaveGame@@UAAPAXI@Z 82551110
 ??_GcWriteFileRequest@SaveGame@@UAAPAXI@Z 825515B0
+??_GcDevice@SaveGame@@UAAPAXI@Z 8254EB50
+??_GcEnumerateDevicesRequest@SaveGame@@UAAPAXI@Z 8254FF08

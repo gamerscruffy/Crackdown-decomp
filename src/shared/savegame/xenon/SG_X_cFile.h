@@ -27,6 +27,15 @@ class cFile : public cPtrTarget, public cFileInterface
 {
 public:
     cFile(XCONTENTDEVICEID deviceId, const Fun_Runtime::cString& displayName, const Fun_Runtime::cStringc& fileName);
+    // Only built inline, from an enumerated save game (cEnumerateDevicesRequest::Poll).
+    explicit cFile(const XCONTENT_DATA& contentData)
+        : m_bFlag145(false)
+    {
+        memcpy(&m_ContentData, &contentData, sizeof(m_ContentData));
+        m_pImage = 0;
+        m_pData = 0;
+        m_bOpen = false;
+    }
     virtual ~cFile(); // retail 8254F500 (deleting)
 
     virtual bool IsOpen() const { return m_bOpen; } // retail 8254D8E8, folded with another getter
@@ -34,7 +43,15 @@ public:
     virtual bool HasData() const;
     virtual const void* GetData(unsigned int& nSize) const;
 
+    // PROVISIONAL name; inlined: the same save game on the same device.
+    bool IsSameContent(const XCONTENT_DATA& other) const
+    {
+        return m_ContentData.DeviceID == other.DeviceID && m_ContentData.dwContentType == other.dwContentType
+            && memcmp(m_ContentData.szFileName, other.szFileName, XCONTENT_MAX_FILENAME_LENGTH) == 0;
+    }
+
     void Read();  // retail 8254F910 PROVISIONAL name: queues a cReadFileRequest
+    void Close(); // retail 8254FC30 PROVISIONAL name: queues the free-image and close-container requests
     void Write(); // retail 8254FA18 PROVISIONAL name: queues a cWriteFileRequest when there are unsaved changes
 
     void FreeData() // PROVISIONAL name; inlined

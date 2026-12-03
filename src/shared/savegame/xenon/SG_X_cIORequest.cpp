@@ -1,9 +1,10 @@
 // z:\rtw\depts\prog\libraries\shared\savegame\Xenon\SG_X_cIORequest.cpp
-// Retail 8254FDF8..82551BD8 (PARTIAL: the free image, read and write requests; see SG_X_cIORequest.h for the
-// rest). Any failed step marks the request finished and drops the save (cDeviceIO::SignalCorruptSave).
+// Retail 8254FDF8..82551BD8 (PARTIAL: the enumeration, free image, read and write requests; see
+// SG_X_cIORequest.h for the rest). Any failed step marks the request finished and drops the save (cDeviceIO::SignalCorruptSave).
 #include "savegame/xenon/SG_X_cIORequest.h"
 #include "savegame/xenon/SG_X_cFile.h"
 #include "savegame/xenon/SG_X_cDeviceIO.h"
+#include "savegame/xenon/SG_X_cDevice.h"
 #include <string.h>
 
 namespace SaveGame
@@ -13,6 +14,133 @@ namespace SaveGame
 // shared empty body; being variadic it is still called).
 static void SaveGameSpew(const wchar_t* pFormat, ...)
 {
+}
+
+cEnumerateDevicesRequest::~cEnumerateDevicesRequest()
+{
+    delete[] m_pBuffer;
+}
+
+void cEnumerateDevicesRequest::Update()
+{
+    switch (m_nState)
+    {
+    case 0:
+        Start();
+        break;
+    case 1:
+        Enumerate();
+        break;
+    case 2:
+        Poll();
+        break;
+    }
+}
+
+void cEnumerateDevicesRequest::Enumerate()
+{
+    m_bMore = true;
+    for (unsigned int i = 0; i < m_cbBuffer / sizeof(XCONTENT_DATA); ++i)
+    {
+        m_pBuffer[i].szFileName[0] = 0;
+    }
+    memset(&m_Overlapped, 0, sizeof(m_Overlapped));
+
+    DWORD nResult = XEnumerate(m_hEnum, m_pBuffer, m_cbBuffer, 0, &m_Overlapped);
+    if (nResult != ERROR_SUCCESS)
+    {
+        if (nResult == ERROR_NO_MORE_FILES)
+        {
+            m_bMore = false;
+            m_nState = 2;
+            return;
+        }
+        if (nResult != ERROR_IO_PENDING)
+        {
+            m_nState = 3;
+            cDeviceIO::SignalCorruptSave();
+            return;
+        }
+    }
+    m_nState = 2;
+}
+
+void cEnumerateDevicesRequest::Poll()
+{
+    typedef std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> > cFileVector;
+
+    DWORD nResult = XGetOverlappedResult(&m_Overlapped, 0, FALSE);
+    switch (nResult)
+    {
+    case ERROR_IO_INCOMPLETE:
+    case ERROR_IO_PENDING:
+        return;
+    case ERROR_SUCCESS:
+        break;
+    case ERROR_NO_MORE_FILES:
+    case ERROR_FUNCTION_FAILED:
+        m_bMore = false;
+        break;
+    default:
+        m_nState = 3;
+        cDeviceIO::SignalCorruptSave();
+        return;
+    }
+
+    for (unsigned int i = 0; i < m_cbBuffer / sizeof(XCONTENT_DATA); ++i)
+    {
+        if (m_pBuffer[i].szFileName[0] == 0)
+            break;
+        m_Files.push_back(cPtr<cFile>(new(eMem_System, __FILE__, 232) cFile(m_pBuffer[i])));
+    }
+
+    if (m_bMore)
+    {
+        m_nState = 1;
+        return;
+    }
+
+    CloseHandle(m_hEnum);
+
+    // Drop the device's files that are gone.
+    bool bDone;
+    do
+    {
+        bDone = true;
+        for (cFileVector::iterator it = m_pDevice->m_Files.begin(); it != m_pDevice->m_Files.end(); ++it)
+        {
+            cFileVector::iterator found = m_Files.begin();
+            while (found != m_Files.end() && !(*found)->IsSameContent((*it)->m_ContentData))
+                ++found;
+            if (found == m_Files.end())
+            {
+                m_pDevice->m_Files.erase(it);
+                bDone = false;
+                break;
+            }
+        }
+    } while (!bDone);
+
+    // Add the new ones.
+    for (cFileVector::iterator it = m_Files.begin(); it != m_Files.end(); ++it)
+    {
+        cFileVector::iterator found = m_pDevice->m_Files.begin();
+        while (found != m_pDevice->m_Files.end() && !(*it)->IsSameContent((*found)->m_ContentData))
+            ++found;
+        if (found == m_pDevice->m_Files.end())
+            m_pDevice->m_Files.push_back(*it);
+    }
+
+    m_pDevice->m_bFlag24 = true;
+    for (std::vector<cDeviceListener*, Fun_Runtime::cAllocator<cDeviceListener*, eMem_System> >::iterator it =
+             m_pDevice->m_Listeners.begin();
+         it != m_pDevice->m_Listeners.end(); ++it)
+    {
+        if (*it)
+            (*it)->OnDevicesEnumerated();
+    }
+    m_pDevice->m_Listeners.clear();
+    m_nState = 3;
 }
 
 void cFreeImageRequest::UpdateMainThread()

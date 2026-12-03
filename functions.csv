@@ -10223,13 +10223,13 @@ address,size,prolog_insns,has_eh,status,name
 0x8254E8D8,100,4,0,functional,SaveGame::cSaveGame::Unregister
 0x8254E940,124,3,0,functional,SaveGame::cSaveGame::Unregister
 0x8254E9C0,92,4,0,matched,SaveGame::cIORequest::`scalar deleting destructor'
-0x8254EA68,152,4,0,todo,sub_8254EA68
-0x8254EB00,80,4,0,matched,DeleteGlobalObject
-0x8254EB50,104,5,0,matched,DeletingDtor_8254EB50
-0x8254EBB8,288,3,0,todo,sub_8254EBB8
+0x8254EA68,152,4,0,matched,SaveGame::cDeviceManager::RetDevice
+0x8254EB00,80,4,0,matched,SaveGame::cDeviceManager::DestroyDevice
+0x8254EB50,104,5,0,matched,SaveGame::cDevice::`scalar deleting destructor'
+0x8254EBB8,288,3,0,functional,SaveGame::cDevice::~cDevice
 0x8254ECD8,240,3,0,todo,sub_8254ECD8
 0x8254EDC8,396,3,0,todo,sub_8254EDC8
-0x8254EF58,112,3,0,todo,sub_8254EF58
+0x8254EF58,112,3,0,matched,SaveGame::cDeviceManager::RetInstance
 0x8254EFC8,188,5,0,functional,SaveGame::cCurrentSave::RetInstance
 0x8254F088,176,3,0,functional,SaveGame::cSelectDevice::RetInstance
 0x8254F138,204,4,0,functional,SaveGame::cDeviceIO::RetInstance
@@ -10243,12 +10243,12 @@ address,size,prolog_insns,has_eh,status,name
 0x8254F910,260,3,0,functional,SaveGame::cFile::Read
 0x8254FA18,264,3,0,functional,SaveGame::cFile::Write
 0x8254FB48,228,3,0,todo,sub_8254FB48
-0x8254FC30,452,3,0,todo,sub_8254FC30
+0x8254FC30,452,3,0,todo,SaveGame::cFile::Close
 0x8254FDF8,268,5,0,todo,sub_8254FDF8
-0x8254FF08,156,5,0,todo,sub_8254FF08
+0x8254FF08,156,5,0,functional,SaveGame::cEnumerateDevicesRequest::`scalar deleting destructor'
 0x8254FFD0,388,3,0,todo,sub_8254FFD0
-0x82550158,272,3,0,todo,sub_82550158
-0x82550268,1308,3,0,todo,sub_82550268
+0x82550158,272,3,0,functional,SaveGame::cEnumerateDevicesRequest::Enumerate
+0x82550268,1308,3,0,functional,SaveGame::cEnumerateDevicesRequest::Poll
 0x82550788,100,3,0,functional,Linear_82550788
 0x825507F0,100,4,0,functional,Linear_825507F0
 0x82550858,104,5,0,matched,DeletingDtor_82550858

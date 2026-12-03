@@ -1,15 +1,52 @@
 // Z:\RTW\Depts\Prog\Libraries\Shared\SaveGame/Xenon/SG_X_cDevice.h
-// Storage devices. cDevice itself (0x38 bytes, vtable 820C7DA8, singleton pointer 82DE3FB8 built at line 40 of
-// SG_X_cDevice.cpp by retail 8254EA68) is not modelled yet.
+// Storage devices: cDevice (0x38 bytes, vtable 820C7DA8) holds the open save files; game code reaches it through
+// cDeviceManager::RetInstance()->RetDevice().
 #ifndef SG_X_CDEVICE_H
 #define SG_X_CDEVICE_H
 
 #include "savegame/xenon/SG_X_cPtr.h"
 #include "savegame/xenon/SG_X_cFile.h"
 #include "fundamental/cString.h"
+#include "fundamental/Memory.h"
+#include <vector>
 
 namespace SaveGame
 {
+
+// PROVISIONAL name (class and method): told (vslot 0) once device enumeration has finished.
+class cDeviceListener
+{
+public:
+    virtual void OnDevicesEnumerated() = 0;
+};
+
+class cDevice
+{
+public:
+    cDevice()
+    {
+        m_bFlag24 = false;
+    }
+    virtual ~cDevice(); // retail 8254EBB8 (deleting 8254EB50)
+
+    std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> > m_Files; // +0x04 PROVISIONAL name
+    std::vector<cDeviceListener*, Fun_Runtime::cAllocator<cDeviceListener*, eMem_System> >
+        m_Listeners;  // +0x14 PROVISIONAL name: filled by retail 8254ECD8, notified by the enumeration request
+    bool m_bFlag24;   // +0x24 set when enumeration finished or failed (8254ECD8)
+    std::vector<cIORequestList::iterator, Fun_Runtime::cAllocator<cIORequestList::iterator, eMem_System> >
+        m_PendingRequests; // +0x28 PROVISIONAL name: as cFile::m_PendingRequests
+};
+
+// PROVISIONAL name: the 1-byte object built at line 218 of SG_X_cDevice.cpp; callers always fetch it before the device.
+class cDeviceManager
+{
+public:
+    static cDeviceManager* RetInstance(); // retail 8254EF58
+    cDevice* RetDevice();                 // retail 8254EA68 PROVISIONAL name: creates the device on first use
+    void DestroyDevice();                 // retail 8254EB00 PROVISIONAL name
+
+    static cDevice* ms_pDevice; // retail 82DE3FB8
+};
 
 // PROVISIONAL name: the save file currently in use (singleton built at line 239 of SG_X_cDevice.cpp, 0x28 bytes).
 // Releasing m_pFile drops the save after a corrupt read.
