@@ -197,15 +197,6 @@ void PreIfNoFlag40(char* p, int b) // retail 8278F0A8
     Fn_8278FBC0(p, b);
 }
 
-extern void Fn_8254D638(void* p, void* b, int n);
-void AdvanceBy1IfFlag(char* p, char c) // retail 8254D738
-{
-    if (*(char*)(p + 0x4c) != 0) {
-        Fn_8254D638(p, &c, 1);
-        *(int*)(p + 0x48) = *(int*)(p + 0x48) + 1;
-    }
-}
-
 unsigned char GetClampedSlot1AC(char* p) // retail 82574D88
 {
     int v = *(int*)(p + 0xc);

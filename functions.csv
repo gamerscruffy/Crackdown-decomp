@@ -170,7 +170,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213C558,148,3,0,todo,sub_8213C558
 0x8213C600,56,4,0,matched,Fun_Runtime::cString::cString
 0x8213C638,184,3,0,matched,cString::cString(const char*)
-0x8213C6F0,96,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::push_back
+0x8213C6F0,96,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::push_back
 0x8213C750,172,3,0,matched,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::insert
 0x8213C800,268,3,0,functional,std::basic_string<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >::insert
 0x8213C980,236,2,0,todo,sub_8213C980
@@ -10188,29 +10188,29 @@ address,size,prolog_insns,has_eh,status,name
 0x8254C3F8,128,4,0,todo,sub_8254C3F8
 0x8254C478,108,3,0,todo,sub_8254C478
 0x8254C600,352,3,0,todo,sub_8254C600
-0x8254C760,376,3,0,todo,sub_8254C760
+0x8254C760,376,3,0,functional,SaveGame::cLoadStream::cLoadStream(const cString&)
 0x8254C8D8,104,5,0,matched,DeletingDtor_8254C8D8
-0x8254C940,276,3,0,todo,sub_8254C940
-0x8254CA58,128,4,0,todo,sub_8254CA58
-0x8254CAD8,424,3,0,todo,sub_8254CAD8
-0x8254CC80,96,3,0,todo,sub_8254CC80
-0x8254CCE0,184,3,0,todo,sub_8254CCE0
-0x8254CD98,120,5,0,todo,sub_8254CD98
-0x8254CE10,208,3,0,todo,sub_8254CE10
+0x8254C940,276,3,0,functional,"SaveGame::cLoadStream::cLoadStream(const void*,unsigned int)"
+0x8254CA58,128,4,0,matched,SaveGame::cLoadStream::~cLoadStream
+0x8254CAD8,424,3,0,functional,SaveGame::cLoadStream::StartChunk
+0x8254CC80,96,3,0,matched,SaveGame::cLoadStream::EndChunk
+0x8254CCE0,184,3,0,functional,SaveGame::cLoadStream::Read
+0x8254CD98,120,5,0,functional,SaveGame::cLoadStream::ReadInt8
+0x8254CE10,208,3,0,matched,SaveGame::cLoadStream::ReadString
 0x8254CEE0,248,3,0,todo,sub_8254CEE0
-0x8254CFD8,108,3,0,todo,sub_8254CFD8
-0x8254D048,100,3,0,todo,sub_8254D048
+0x8254CFD8,108,3,0,functional,SaveGame::cLoadStream::ReadAndRetReal
+0x8254D048,100,3,0,matched,SaveGame::cLoadStream::ReadAndRetBool
 0x8254D0C0,352,3,0,todo,sub_8254D0C0
 0x8254D220,104,5,0,matched,DeletingDtor_8254D220
-0x8254D288,164,5,0,functional,Linear_8254D288
-0x8254D330,364,3,0,todo,sub_8254D330
-0x8254D4A0,180,5,0,todo,sub_8254D4A0
-0x8254D5E8,80,5,0,todo,sub_8254D5E8
-0x8254D638,252,3,0,todo,sub_8254D638
-0x8254D738,80,4,0,matched,AdvanceBy1IfFlag
-0x8254D788,80,4,0,todo,sub_8254D788
-0x8254D7D8,188,3,0,todo,sub_8254D7D8
-0x8254D898,76,4,0,matched,Linear_8254D898
+0x8254D288,164,5,0,functional,SaveGame::cSaveStream::cSaveStream
+0x8254D330,364,3,0,functional,SaveGame::cSaveStream::~cSaveStream
+0x8254D4A0,180,5,0,matched,SaveGame::cSaveStream::StartChunk
+0x8254D5E8,80,5,0,matched,SaveGame::cSaveStream::Write
+0x8254D638,252,3,0,functional,SaveGame::cSaveStream::Write_Direct
+0x8254D738,80,4,0,matched,SaveGame::cSaveStream::WriteBool
+0x8254D788,80,4,0,matched,SaveGame::cSaveStream::WriteReal
+0x8254D7D8,188,3,0,matched,SaveGame::cSaveStream::WriteString
+0x8254D898,76,4,0,matched,SaveGame::cSaveStream::WriteStringFromScript
 0x8254D8F0,260,3,0,todo,sub_8254D8F0
 0x8254D9F8,508,3,0,todo,sub_8254D9F8
 0x8254DBF8,344,3,0,todo,sub_8254DBF8
@@ -10230,9 +10230,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8254ECD8,240,3,0,todo,sub_8254ECD8
 0x8254EDC8,396,3,0,todo,sub_8254EDC8
 0x8254EF58,112,3,0,todo,sub_8254EF58
-0x8254EFC8,188,5,0,todo,sub_8254EFC8
-0x8254F088,176,3,0,todo,sub_8254F088
-0x8254F138,204,4,0,todo,sub_8254F138
+0x8254EFC8,188,5,0,functional,SaveGame::cCurrentSave::RetInstance
+0x8254F088,176,3,0,functional,SaveGame::cSelectDevice::RetInstance
+0x8254F138,204,4,0,functional,SaveGame::cDeviceIO::RetInstance
 0x8254F208,232,5,0,todo,sub_8254F208
 0x8254F2F0,88,5,0,todo,sub_8254F2F0
 0x8254F348,436,3,0,todo,sub_8254F348
@@ -10269,7 +10269,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82551698,224,3,0,todo,sub_82551698
 0x82551778,344,3,0,todo,sub_82551778
 0x825518D0,104,5,0,matched,DeletingDtor_825518D0
-0x82551938,92,4,0,todo,sub_82551938
+0x82551938,92,4,0,functional,SaveGame::cSelectDevice::~cSelectDevice
 0x82551998,236,4,0,todo,sub_82551998
 0x82551A88,332,3,0,todo,sub_82551A88
 0x82551BD8,156,4,0,todo,sub_82551BD8

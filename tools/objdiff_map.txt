@@ -2103,3 +2103,5 @@ LoadLocals 82ADE4B0
 ?SetHealth@cGameBase@@QAAXM@Z 0x82396898
 ?Init@cGameBase@@UAA?AVRetVal@Fun_Runtime@@PAVcObjectPrototype@GOM@@@Z 0x82395288
 ?Init@cGameBase@@UAA?AVRetVal@Fun_Runtime@@ABVCAttributePacket@RWS@@@Z 0x82395438
+??0cLoadStream@SaveGame@@QAA@ABVcString@Fun_Runtime@@@Z 8254C760
+??0cLoadStream@SaveGame@@QAA@PBXI@Z 8254C940

@@ -13,6 +13,7 @@ struct lua_State;
 class cScriptHost : public Fun_Runtime::cSafeDeletable, public Fun_Runtime::cRegisteredClass
 {
 public:
+    cScriptHost() : m_bHasInstanceTable(false) {} // inlined (cLoadStream's constructors)
     virtual ~cScriptHost(); // retail 8255CF80 (deleting 8255CF18)
 
     // retail 8255CBA0. Builds the class descriptor on first use: class ID 1009, size 0x1C.

@@ -846,7 +846,6 @@ extern char Const_820C5FFC[]; // retail 820C5FFC
 extern char Const_820C76F4[]; // retail 820C76F4
 extern char Const_820C7788[]; // retail 820C7788
 extern char Const_820C7CF0[]; // retail 820C7CF0
-extern char Const_820C7D00[]; // retail 820C7D00
 extern char Const_820C7D20[]; // retail 820C7D20
 extern char Const_820C82B4[]; // retail 820C82B4
 extern char Const_820C8560[]; // retail 820C8560
@@ -1427,7 +1426,6 @@ extern int LinearHelper_82532B80(); // retail 82532B80
 extern int LinearHelper_8253EFC8(int); // retail 8253EFC8
 extern int LinearHelper_8253F238(int, int); // retail 8253F238
 extern int LinearHelper_8254CCE0(int, int, int); // retail 8254CCE0
-extern int LinearHelper_8254D7D8(int, int); // retail 8254D7D8
 extern int LinearHelper_8254EA68(int); // retail 8254EA68
 extern int LinearHelper_8254ECD8(int, int, int); // retail 8254ECD8
 extern int LinearHelper_8254EF58(); // retail 8254EF58
@@ -5340,34 +5338,6 @@ int Linear_82543178(int p0) // retail 82543178
     *(int*)((p0 + 36) + 0) = (int)Const_820ACE24;
     LinearHelper_8245B9B8();
     int v3 = LinearHelper_8213BFF8((p0 + 8), 1, 0);
-    return v3;
-}
-
-int Linear_8254D288(int p0) // retail 8254D288
-{
-    *(int*)((p0 + 4) + 0) = (int)Const_820E62D4;
-    *(int*)((p0 + 4) + 12) = 0;
-    *(int*)((p0 + 4) + 4) = (p0 + 4);
-    *(int*)((p0 + 4) + 8) = (p0 + 4);
-    *(int*)(p0 + 20) = (int)Const_82083EB0;
-    *(char*)(p0 + 24) = 0;
-    *(int*)(p0 + 0) = (int)Const_820C7D00;
-    *(int*)(p0 + 20) = (int)Const_8207C2F0;
-    LinearHelper_8213BFF8((p0 + 28), 0, 0);
-    *(int*)(p0 + 60) = 0;
-    *(int*)(p0 + 64) = 0;
-    *(int*)(p0 + 68) = 0;
-    *(char*)(p0 + 56) = 0;
-    *(char*)(p0 + 76) = 1;
-    return p0;
-}
-
-int Linear_8254D898(int p0) // retail 8254D898
-{
-    char s[32];
-    int v1 = LinearHelper_8213C638_a1((int)s);
-    LinearHelper_8254D7D8(p0, v1);
-    int v3 = LinearHelper_8213BFF8((int)s, 1, 0);
     return v3;
 }
 
