@@ -23,7 +23,22 @@ class cPtr
 {
 public:
     cPtr() : m_pObject(0) {}
+    explicit cPtr(T* pObject) : m_pObject(pObject)
+    {
+        if (m_pObject)
+            m_pObject->m_nRefCount++;
+    }
     virtual ~cPtr() { Release(); }
+
+    // Retail 82459B70 (folded across instantiations).
+    cPtr& operator=(const cPtr& other)
+    {
+        Release();
+        m_pObject = other.m_pObject;
+        if (m_pObject)
+            m_pObject->m_nRefCount++;
+        return *this;
+    }
 
     cPtr& operator=(T* pObject)
     {
@@ -33,6 +48,8 @@ public:
             m_pObject->m_nRefCount++;
         return *this;
     }
+
+    T* operator->() const { return m_pObject; }
 
     // Drops this pointer's reference; deletes the object when it was the last one.
     void Release()

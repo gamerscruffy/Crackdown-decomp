@@ -10222,7 +10222,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8254E728,428,5,0,todo,sub_8254E728
 0x8254E8D8,100,4,0,todo,sub_8254E8D8
 0x8254E940,124,3,0,todo,sub_8254E940
-0x8254E9C0,92,4,0,matched,cTrivialVirtual_8254E9C0::`scalar deleting destructor'
+0x8254E9C0,92,4,0,matched,SaveGame::cIORequest::`scalar deleting destructor'
 0x8254EA68,152,4,0,todo,sub_8254EA68
 0x8254EB00,80,4,0,matched,DeleteGlobalObject
 0x8254EB50,104,5,0,matched,DeletingDtor_8254EB50
@@ -10233,15 +10233,15 @@ address,size,prolog_insns,has_eh,status,name
 0x8254EFC8,188,5,0,functional,SaveGame::cCurrentSave::RetInstance
 0x8254F088,176,3,0,functional,SaveGame::cSelectDevice::RetInstance
 0x8254F138,204,4,0,functional,SaveGame::cDeviceIO::RetInstance
-0x8254F208,232,5,0,todo,sub_8254F208
-0x8254F2F0,88,5,0,todo,sub_8254F2F0
+0x8254F208,232,5,0,functional,SaveGame::cIORequestQueue::RetInstance
+0x8254F2F0,88,5,0,matched,SaveGame::cIORequestQueue::Add
 0x8254F348,436,3,0,todo,sub_8254F348
-0x8254F500,176,5,0,todo,sub_8254F500
-0x8254F5B0,256,3,0,todo,sub_8254F5B0
-0x8254F6B0,140,4,0,todo,sub_8254F6B0
+0x8254F500,176,5,0,functional,SaveGame::cFile::~cFile
+0x8254F5B0,256,3,0,matched,SaveGame::cFile::cFile
+0x8254F6B0,140,4,0,functional,SaveGame::cFile::GetPath
 0x8254F740,460,3,0,todo,sub_8254F740
-0x8254F910,260,3,0,todo,sub_8254F910
-0x8254FA18,264,3,0,todo,sub_8254FA18
+0x8254F910,260,3,0,functional,SaveGame::cFile::Read
+0x8254FA18,264,3,0,functional,SaveGame::cFile::Write
 0x8254FB48,228,3,0,todo,sub_8254FB48
 0x8254FC30,452,3,0,todo,sub_8254FC30
 0x8254FDF8,268,5,0,todo,sub_8254FDF8
@@ -10254,20 +10254,20 @@ address,size,prolog_insns,has_eh,status,name
 0x82550858,104,5,0,matched,DeletingDtor_82550858
 0x825508F0,512,3,0,todo,sub_825508F0
 0x82550AF0,240,3,0,todo,sub_82550AF0
-0x82550BE0,108,4,0,todo,sub_82550BE0
+0x82550BE0,108,4,0,functional,SaveGame::cFreeImageRequest::UpdateMainThread
 0x82550C50,140,5,0,todo,sub_82550C50
 0x82550D00,308,3,0,todo,sub_82550D00
 0x82550E38,280,3,0,todo,sub_82550E38
 0x82550F50,124,5,0,todo,sub_82550F50
 0x82550FD0,316,3,0,todo,sub_82550FD0
-0x82551110,104,5,0,matched,DeletingDtor_82551110
-0x82551178,124,4,0,todo,sub_82551178
-0x82551218,488,3,0,todo,sub_82551218
-0x82551400,432,3,0,todo,sub_82551400
-0x825515B0,104,5,0,matched,DeletingDtor_825515B0
-0x82551618,124,4,0,todo,sub_82551618
-0x82551698,224,3,0,todo,sub_82551698
-0x82551778,344,3,0,todo,sub_82551778
+0x82551110,104,5,0,matched,SaveGame::cReadFileRequest::`scalar deleting destructor'
+0x82551178,124,4,0,matched,SaveGame::cReadFileRequest::~cReadFileRequest
+0x82551218,488,3,0,functional,SaveGame::cReadFileRequest::Start
+0x82551400,432,3,0,functional,SaveGame::cReadFileRequest::Poll
+0x825515B0,104,5,0,matched,SaveGame::cWriteFileRequest::`scalar deleting destructor'
+0x82551618,124,4,0,matched,SaveGame::cWriteFileRequest::~cWriteFileRequest
+0x82551698,224,3,0,functional,SaveGame::cWriteFileRequest::Update
+0x82551778,344,3,0,functional,SaveGame::cWriteFileRequest::Start
 0x825518D0,104,5,0,matched,DeletingDtor_825518D0
 0x82551938,92,4,0,functional,SaveGame::cSelectDevice::~cSelectDevice
 0x82551998,236,4,0,todo,sub_82551998

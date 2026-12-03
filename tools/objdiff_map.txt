@@ -2105,3 +2105,6 @@ LoadLocals 82ADE4B0
 ?Init@cGameBase@@UAA?AVRetVal@Fun_Runtime@@ABVCAttributePacket@RWS@@@Z 0x82395438
 ??0cLoadStream@SaveGame@@QAA@ABVcString@Fun_Runtime@@@Z 8254C760
 ??0cLoadStream@SaveGame@@QAA@PBXI@Z 8254C940
+??_GcIORequest@SaveGame@@UAAPAXI@Z 8254E9C0
+??_GcReadFileRequest@SaveGame@@UAAPAXI@Z 82551110
+??_GcWriteFileRequest@SaveGame@@UAAPAXI@Z 825515B0

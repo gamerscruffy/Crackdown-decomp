@@ -77,8 +77,6 @@ cTrivialVirtual_824F2278* NewTrivialVirtual_824F2278() { return new((eMemType)0,
 struct cTrivialVirtual_8251C190 { virtual ~cTrivialVirtual_8251C190() {} }; // retail 8251C190
 cTrivialVirtual_8251C190* NewTrivialVirtual_8251C190() { return new((eMemType)0, "cTrivialVirtual", 0) cTrivialVirtual_8251C190; }
 
-struct cTrivialVirtual_8254E9C0 { virtual ~cTrivialVirtual_8254E9C0() {} }; // retail 8254E9C0
-cTrivialVirtual_8254E9C0* NewTrivialVirtual_8254E9C0() { return new((eMemType)0, "cTrivialVirtual", 0) cTrivialVirtual_8254E9C0; }
 
 struct cTrivialVirtual_8256AAD0 { virtual ~cTrivialVirtual_8256AAD0() {} }; // retail 8256AAD0
 cTrivialVirtual_8256AAD0* NewTrivialVirtual_8256AAD0() { return new((eMemType)0, "cTrivialVirtual", 0) cTrivialVirtual_8256AAD0; }
