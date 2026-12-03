@@ -20,7 +20,7 @@ Reference builds, PDB, Ghidra, tools: `docs/REFERENCE.md` (read only the part ne
 - **Real names only** (PDB, prototype builds, strings). Unknown module/name: research first (xref, protomap, `pdb_modules.py`, callers); still unknown -> leave `todo`, no `Fn_<addr>`/`CallWithLookup8` placeholders. Placeholder only when module is known and the name a documented best guess marked `// PROVISIONAL name`.
 - Fewer, correctly placed functions beat many misplaced ones.
 
-## Quality rules
+## Quality rules (adapted from the Crackdown 2 decomp's AGENTS.md)
 - **Only tool output is evidence**: report `matched`/`functional` only as `build.py` shows; never edit tools to change what they report.
 - **Typed members, not offsets**: no `*(int*)(p + 0x50)` in finished code; declare the member in the class header (even `m_word50`) with evidence. Raw offsets only in `todo`->`functional` stopgaps, marked `// TODO typed member`.
 - **No fake code**: no dummy locals/temporaries, unevidenced `volatile`, self-assignments, `+ 0`, no-op casts just to match bytes. A match from code nobody would write isn't a match; if bytes force an odd construct, say why beside it (`// RULE-EXCEPTION: <reason>`).
@@ -33,7 +33,7 @@ Reference builds, PDB, Ghidra, tools: `docs/REFERENCE.md` (read only the part ne
 1. `python -I tools/fn.py 0xADDR` (row, proto matches, strings, callers/callees, Ghidra C; `--asm` only if unclear). One function at a time: its output is large.
 2. Before any full build compile the touched file alone: `python -I tools/compile_one.py <file.cpp>` (seconds; syntax/include/layout; layout check: temporary `typedef char chk[(offsetof-style expr) == 0xNN ? 1 : -1];`, remove afterwards). Full `build.py` takes minutes: only once the file compiles.
 3. `python -I tools/build.py --fn <Name> --diff` per function (always `--fn` for one); plain run = totals + 10 closest misses; `--all` lists all; `--update` sets `matched`.
-4. Never cat logs, `functions.csv`, maps or `build/`; grep them. Register new rows with `python work/reg.py ADDR=Name ...` (sets functional + name).
+4. Never cat logs, `functions.csv`, maps or `build/`; grep them (`python -I tools/logsum.py <log>` summarises a build log). File-reading budget is in the global CLAUDE.md. Register new rows with `python work/reg.py ADDR=Name ...` (sets functional + name).
 5. Never run bare `trail build`; from the parent: `trail build --only-dir Decomp/src --only-dir Decomp/orig`.
 6. Long commands (full builds, Ghidra) in the background; don't poll. Never `grep -r`/`du` over `build/`, `orig/`, `ghidra/`, `work/` (minutes).
 7. End of session: build green, overwrite HANDOFF.md (<=10 lines), update README progress, commit.
