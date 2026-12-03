@@ -10,17 +10,36 @@ Needs: python -I tools/protomap.py (once), sh tools/ghidra_scripts/export_decomp
 import bisect
 import csv
 import os
+import re
 import subprocess
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-MAX_CALLERS = 12
+MAX_CALLERS = 5
 
 
 def rows(path):
     with open(os.path.join(ROOT, path), newline="") as f:
         r = list(csv.reader(f))
     return {int(x[0], 16): x for x in r[1:]}, r[0]
+
+
+_DECL = re.compile(r"^\s*(const\s+)?(undefined\d*|u?int|u?short|u?long|u?longlong|ulonglong|float|double|char|byte|bool|code|void)\s*\**\s*[\w]+(\s*\[\d+\])?;$")
+
+
+def condense(text, full):
+    """Token saver: drop Ghidra's local declarations, blank lines, save/restore helper calls and warnings.
+    --full prints the file as exported."""
+    text = text.strip()
+    if full:
+        return text
+    out = []
+    for ln in text.splitlines():
+        t = ln.strip()
+        if not t or _DECL.match(ln) or t.startswith("/* WARNING") or t.startswith("__savegprlr") or t.startswith("__restgprlr"):
+            continue
+        out.append(ln)
+    return chr(10).join(out)
 
 
 def main():
@@ -72,7 +91,7 @@ def main():
         c_path = os.path.join(ROOT, "ghidra", "decomp", "%04X" % (s >> 16), "%08X.c" % s)
         if "--asm" not in flags and os.path.exists(c_path):
             print("```c")
-            print(open(c_path, encoding="utf-8").read().strip())
+            print(condense(open(c_path, encoding="utf-8").read(), "--full" in flags))
             print("```")
         else:
             exe = os.path.join(ROOT, "tools", "ppcdis", "target", "release", "ppcdis.exe")

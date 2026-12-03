@@ -199,7 +199,7 @@ def compare(ours, oa, ret, ra, symat, sym2addr, rnames):
 
 NEAR = 10        # closest misses listed in the default summary
 CONTEXT = int(os.environ.get("PEDIFF_CONTEXT", "2"))  # unchanged words around each differing run in --diff
-MAX_DIFF = int(os.environ.get("PEDIFF_MAX", "60"))  # cap on --diff lines per function
+MAX_DIFF = int(os.environ.get("PEDIFF_MAX", "30"))  # cap on --diff lines per function
 
 
 def show_diff(ours, ret, ra, bad):
