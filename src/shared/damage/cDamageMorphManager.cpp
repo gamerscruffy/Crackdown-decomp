@@ -217,4 +217,21 @@ void cDamageMorphManager::UpdateMorphAnim()
         nFirstSection += pSource->m_nNumSections;
     }
 }
+
+// retail 8224C390 PROVISIONAL name. Lock/Unlock are XDK inlines (D3D::LockResource 826AC8F0, D3D::UnlockResource 826ACB80
+// after LTCG); d3d9ltcg.lib is not linked by tools/build.py yet, so this stays functional.
+void CopyMorphVertexBuffer(GameRenderer::sMeshVertexBuffer* pDst, GameRenderer::sMeshVertexBuffer* pSrc)
+{
+    pDst->m_nVertexCount = pSrc->m_nVertexCount;
+    pDst->m_nStride = pSrc->m_nStride;
+    pDst->m_nUnknown22 = pSrc->m_nUnknown22;
+    pDst->m_pVertexDescriptor = pSrc->m_pVertexDescriptor;
+    void* pSrcData;
+    void* pDstData;
+    pSrc->m_VB.Lock(0, 0, &pSrcData, D3DLOCK_NOOVERWRITE);
+    pDst->m_VB.Lock(0, 0, &pDstData, 0);
+    memcpy(pDstData, pSrcData, pSrc->m_nStride * pSrc->m_nVertexCount);
+    pSrc->m_VB.Unlock();
+    pDst->m_VB.Unlock();
+}
 } // namespace Damage

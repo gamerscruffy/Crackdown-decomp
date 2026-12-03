@@ -1,6 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\script\Exposure\cExposeManager.cpp (part: Lua argument readers, manager singleton)
 // Function names are PROVISIONAL (made up from behaviour). Callees that are not decompiled yet keep retail names.
 #include "fundamental/Memory.h"
+#include "script/cExposeManager.h"
+#include "script/cScriptHost.h"
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
@@ -142,20 +144,31 @@ void* ExposeInvokeSlot3(void* pRet, void** pCallable)
 
 struct sLuaDefaults { void* pUserData; int nReturnCount; };
 extern sLuaDefaults g_LuaDefaults;            // retail 82C636E0 (PROVISIONAL: shared defaults of the Lua glue)
-void sub_8255D2E0(void* pObj, lua_State* L);  // retail 8255D2E0 (pushes the object's instance table)
-
 // retail 82560B30. PROVISIONAL name: pushes nil for NULL, otherwise the object's Lua instance table.
-int ExposePushObject(lua_State* L, void* pObj)
+int ExposePushObject(lua_State* L, cScriptHost* pObj)
 {
     if (pObj != 0)
     {
-        sub_8255D2E0(pObj, L);
+        pObj->PushInstanceTable(L);
     }
     else
     {
-        int* volatile* ppTop = (int* volatile*)((char*)L + 8);  // lua_State::top (TObject = {tt, value}, 8 bytes)
-        **ppTop = LUA_TNIL;
-        *ppTop = *ppTop + 2;
+        lua_pushnil(L);
     }
     return g_LuaDefaults.nReturnCount;
+}
+
+// retail 82560B90. PROVISIONAL name: pushes pVector as a new table {x, y, z}.
+void ExposePushVector3(lua_State* L, const float* pVector)
+{
+    lua_newtable(L);
+    lua_pushliteral(L, "x");
+    lua_pushnumber(L, pVector[0]);
+    lua_rawset(L, -3);
+    lua_pushliteral(L, "y");
+    lua_pushnumber(L, pVector[1]);
+    lua_rawset(L, -3);
+    lua_pushliteral(L, "z");
+    lua_pushnumber(L, pVector[2]);
+    lua_rawset(L, -3);
 }

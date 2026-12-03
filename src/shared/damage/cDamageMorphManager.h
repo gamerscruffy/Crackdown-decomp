@@ -1,6 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\damage\cDamageMorphManager.h (Burn: Damage::cDamageMorphManager; CD1's is a 0x94-byte object embedded at cClump+0x40, laid out differently from Burn's 0x8C)
 // Retail 8224BA58 (CopyMorphDamageInfo), 8224BBB8 (ClearMorphSections). Not written yet: 8224BC18 (section set-up from DMG_ names, called by cClump::SetupGraphics),
-// 8224B030..8224B600, 8224C390, 8224D398.
+// 8224B030..8224B600, 8224D398.
 #ifndef CDAMAGEMORPHMANAGER_H
 #define CDAMAGEMORPHMANAGER_H
 
@@ -57,7 +57,7 @@ public:
     float m_fMorphAnimTime;                                  // +0x90 PROVISIONAL name: reset from the global constant at 82BAE024
 };
 
-// retail 8224C390 PROVISIONAL name (not written yet: locks both buffers through D3D internals 826AC8F0/826ACB80).
+// retail 8224C390 PROVISIONAL name.
 // Copies the vertex layout and m_nStride * m_nVertexCount bytes of vertices from pSrc to pDst.
 void CopyMorphVertexBuffer(GameRenderer::sMeshVertexBuffer* pDst, GameRenderer::sMeshVertexBuffer* pSrc);
 // retail 8224D398 PROVISIONAL name (not written yet): morphs pSrc's vertices into pDst by one slot's section damages.

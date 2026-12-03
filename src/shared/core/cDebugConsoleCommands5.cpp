@@ -7,6 +7,7 @@
 #include "fundamental/cClass.h"
 #include "fundamental/cFile.h"
 #include "fundamental/Fundamental.h"
+#include "script/cScriptManager.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -52,7 +53,6 @@ unsigned char g_nMaxPeacekeeperChars;      // retail 830A5B87
 unsigned char g_nMaxEnforcerVehicles;      // retail 830A5B88
 bool g_bShowEnforcerRating = false;        // retail 82DE279F
 bool g_bLoopPlayback = false;              // retail 82DE3F8E
-void* g_pLuaManager = 0;                   // retail 82DE403C
 float g_fTimeOfDay = 0.63f;                // retail 82BA7ACC
 float g_fTimeOfDayMin = 0.0f;              // retail 82C63904
 float g_fTimeOfDayMax = 1.0f;              // retail 82C63908
@@ -392,9 +392,9 @@ void ConsoleCmd_scriptprofile_frames(void* /*pObject*/, wchar_t* pArgs)
     parser.InitString(pArgs);
     int nFrames = 0;
     parser.HaveInt32(&nFrames);
-    if (g_pLuaManager != 0 && nFrames > 0)
+    if (cScriptManager::ms_pInstance != 0 && nFrames > 0)
     {
-        *(int*)((unsigned char*)g_pLuaManager + 0x488) = nFrames;
+        *(int*)((unsigned char*)cScriptManager::ms_pInstance + 0x488) = nFrames; // TODO typed member
         GDb::ConsoleOutput(L"Profiling %d frames", nFrames);
     }
 }
