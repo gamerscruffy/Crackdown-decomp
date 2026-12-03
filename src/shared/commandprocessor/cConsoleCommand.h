@@ -17,9 +17,18 @@ public:
         : m_sName(0), m_pCommand(0), m_pObject(0), m_sHelp(0), m_sCategory(0), m_pNext(0), m_pCommandEx(0), m_bSync(false) {}
     ~cConsoleCommand(); // Burn: RemoveFromConsole; retail inlines it (82392448: if the command processor exists, RemoveCommand(this))
 
-    // retail 82321728 (42 callers: the registration of every console command). Inlines AddToConsole.
+    // Burn's constructor with the registration arguments: forwards to Add.
     cConsoleCommand(const wchar_t* sName, tConsoleCommandFn pCommand, void* pObject, const wchar_t* sHelp,
-                    const wchar_t* sCategory, bool bSync, tConsoleCommandExFn pCommandEx);
+                    const wchar_t* sCategory, bool bSync, tConsoleCommandExFn pCommandEx)
+    {
+        Add(sName, pCommand, pObject, sHelp, sCategory, bSync, pCommandEx);
+    }
+
+    // retail 82321728 (42 callers: the registration of every console command). Inlines AddToConsole. Burn's name: it
+    // returns nothing (not a constructor), and cMovableLight's constructor zeroes its command members (the default
+    // constructor) before calling it on them.
+    void Add(const wchar_t* sName, tConsoleCommandFn pCommand, void* pObject, const wchar_t* sHelp,
+             const wchar_t* sCategory, bool bSync, tConsoleCommandExFn pCommandEx);
 
     const wchar_t* m_sName;          // +0x00
     tConsoleCommandFn m_pCommand;    // +0x04

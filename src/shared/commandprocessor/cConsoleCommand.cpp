@@ -6,10 +6,15 @@ namespace Cmd
 {
 
 // retail 82321728
-cConsoleCommand::cConsoleCommand(const wchar_t* sName, tConsoleCommandFn pCommand, void* pObject, const wchar_t* sHelp,
-                                 const wchar_t* sCategory, bool bSync, tConsoleCommandExFn pCommandEx)
-    : m_sName(sName), m_pCommand(pCommand), m_pObject(pObject), m_sHelp(sHelp), m_sCategory(sCategory), m_pNext(0)
+void cConsoleCommand::Add(const wchar_t* sName, tConsoleCommandFn pCommand, void* pObject, const wchar_t* sHelp,
+                          const wchar_t* sCategory, bool bSync, tConsoleCommandExFn pCommandEx)
 {
+    m_sName = sName;
+    m_pCommand = pCommand;
+    m_pObject = pObject;
+    m_sHelp = sHelp;
+    m_sCategory = sCategory;
+    m_pNext = 0;
     m_bSync = bSync;
     m_pCommandEx = pCommandEx;
     if (g_pCommandProcessor != 0)

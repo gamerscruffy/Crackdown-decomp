@@ -1,5 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\commandprocessor\cCommandProcessor.h (Burn: Cmd::cCommandProcessor, size 0x11d20 there).
-// PROVISIONAL partial layout: only what retail 8231FE10, 82320408 and the console command constructor 82321728 touch.
+// PROVISIONAL partial layout: only what retail 8231FE10, 82320408 and cConsoleCommand::Add 82321728 touch.
 // CD1 keeps the commands in a std::list at +0x50 where Burn has a cMap at +0x4C; the help category vector is at +0x60 in both.
 #ifndef CCOMMANDPROCESSOR_H
 #define CCOMMANDPROCESSOR_H
@@ -35,7 +35,7 @@ public:
     static void DumpAllHelpFunction(void* pObject, wchar_t* pArgs); // retail 82320740 (the "dumpallhelp" command; pObject is the processor); Burn's name
     static void HelpFunction(void* pObject, wchar_t* pArgs);       // retail 823207D0 (the "help" command; pObject is the processor); Burn's name
 
-    // retail inlined into the console command constructor 82321728; Burn's name. A command whose name is already
+    // retail inlined into cConsoleCommand::Add 82321728; Burn's name. A command whose name is already
     // registered is not added again.
     __forceinline bool AddCommand(cConsoleCommand* pCommand)
     {

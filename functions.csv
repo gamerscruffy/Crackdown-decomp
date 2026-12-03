@@ -4593,7 +4593,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82321510,284,3,0,todo,sub_82321510
 0x82321630,124,3,0,matched,GDb::ConsoleOutputA
 0x823216B0,120,10,0,matched,GDb::ConsoleOutput
-0x82321728,200,3,0,functional,Cmd::cConsoleCommand::cConsoleCommand
+0x82321728,200,3,0,functional,Cmd::cConsoleCommand::Add
 0x823217F0,528,3,0,todo,sub_823217F0
 0x82321A00,296,5,0,todo,sub_82321A00
 0x82321B28,396,3,0,todo,sub_82321B28
@@ -11180,7 +11180,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825B1950,1004,3,0,todo,sub_825B1950
 0x825B1D40,132,7,0,todo,sub_825B1D40
 0x825B1DC8,304,4,0,todo,sub_825B1DC8
-0x825B1EF8,280,2,0,todo,sub_825B1EF8
+0x825B1EF8,280,2,0,functional,VFX::sSkyScattering::sSkyScattering
 0x825B2298,760,5,0,todo,sub_825B2298
 0x825B2590,108,4,0,matched,ShutdownGlobal_825B2590
 0x825B2618,124,5,0,matched,DeletingDtor_825B2618
