@@ -64,4 +64,30 @@ Fun_Runtime::RetVal cClump::Init(cClumpInfo* pInfo, unsigned char nRootNode)
     m_byte327 = 0;
     return Ret_OK;
 }
+
+// retail 823A0918
+void cClump::CopyGraphicsFrom(cClump& other)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        m_Unknown2F8[i] = other.m_Unknown2F8[i];
+        m_Unknown2E8[i] = other.m_Unknown2E8[i];
+    }
+    for (unsigned int i = 0; i < m_nNumFrames; ++i)
+    {
+        cFrameData* pDst = m_Frames[i];
+        cFrameData* pSrc = other.m_Frames[i];
+        for (int j = 0; j < 4; ++j)
+        {
+            pDst->m_pMesh[j] = pSrc->m_pMesh[j];
+        }
+        pDst->m_nFlags = pSrc->m_nFlags;
+        pDst->m_pUnknown58 = pSrc->m_pUnknown58;
+    }
+    m_bVisible = other.m_bVisible;
+    m_eFadeOverrideType = other.m_eFadeOverrideType;
+    m_nFadeAlpha = other.m_nFadeAlpha;
+    m_MorphManager.CopyMorphDamageInfo(other.m_MorphManager);
+    m_nLODMask = other.m_nLODMask;
+}
 } // namespace GameRenderer

@@ -9,6 +9,7 @@
 #include "fundamental/result.h"
 #include "fundamental/Matrix.h"
 #include "gamerenderer/cFrameData.h"
+#include "damage/cDamageMorphManager.h"
 
 class cGameBase;
 namespace Renderer { class RuffianMesh; }
@@ -40,7 +41,7 @@ public:
 class cClump
 {
 public:
-    cClump();  // retail 8239F4E0 (not written yet)
+    cClump();  // retail 8239F4E0
     ~cClump(); // inlined into retail 823A30A0 (sets the +0xB8 sub-object vtable 820A1900, unlinks +0xBC)
 
     Fun_Runtime::RetVal Init(cClumpInfo* pInfo, unsigned char nRootNode);                          // retail 8239F6A8
@@ -57,11 +58,10 @@ public:
     bool HasLOD(unsigned char nLOD) const { return nLOD < 4 && (m_nLODMask & (1 << nLOD)) != 0; } // Burn inline (retail 8299E0F8 there)
 
     Fun_Runtime::Mtx m_BaseMatrix;     // +0x00 (retail ctor writes the identity)
-    unsigned char m_Unknown40[0xB8 - 0x40];
-    unsigned char m_SubObject[0x10];   // +0xB8 vtable 820A1900, +0xBC target (its +0x1C points back here)
-    unsigned char m_Unknown_C8[0xD0 - 0xC8];
-    float m_fMorphAnimTime;            // +0xD0 PROVISIONAL name: written by cLODClump::SetMorphAnimTime
-    unsigned char m_Unknown_D4[0xE0 - 0xD4];
+    Damage::cDamageMorphManager m_MorphManager; // +0x40..+0xD4 (its list sits at +0xB8, vtable 820A1900; +0xD0 is the float SetMorphAnimTime writes)
+    unsigned int m_nUnknownD4;         // +0xD4 cleared by the constructor // TODO typed member
+    void (*m_pfnUnknownD8)();          // +0xD8 set to retail 8224B600 by the constructor (PROVISIONAL name; a 1088-byte function not yet identified)
+    unsigned int m_nUnknownDC;         // +0xDC cleared by the constructor
     cFrameData* m_Frames[130];         // +0xE0 Burn: m_Frames (130 = the clamp Init applies to the node count)
     unsigned int m_Unknown2E8[4];      // +0x2E8 cleared by the constructor
     unsigned int m_Unknown2F8[4];      // +0x2F8 cleared by the constructor and Init
@@ -69,7 +69,8 @@ public:
     unsigned int m_Unknown30C;         // +0x30C cleared by the constructor
     cClumpInfo* m_pClumpInfo;          // +0x310 Burn: m_pClumpInfo
     int m_eFadeOverrideType;           // +0x314 Burn: eFadeOverrideType (cGameBase's fade code stores 3 = eFO_FadeIn)
-    unsigned int m_Unknown318[2];      // +0x318
+    unsigned int m_Unknown318;         // +0x318
+    float m_fUnknown31C;               // +0x31C cleared by the constructor
     unsigned char m_nRootNode;         // +0x320 Burn: m_nRootNode
     unsigned char m_nNumFrames;        // +0x321 Burn: m_nNumFrames (IsInitialised() is this != 0)
     unsigned char m_nLODMask;          // +0x322 bit n set = LOD n has graphics (Burn: m_nLODFlags)

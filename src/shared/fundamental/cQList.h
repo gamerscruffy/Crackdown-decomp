@@ -74,13 +74,54 @@ public:
     // Returns 0 when the pool is full.
     T* AddHead()
     {
-        QLNode* pNode = m_pPool->GetOne();
+        QLNode* pNode = m_pPool->GetOneRaw();
         if (pNode == 0)
         {
             return 0;
         }
         LinkNodeHead(pNode);
         return &pNode->TheData;
+    }
+
+    // retail 8246DEF8 (leaf, one body per node size): appends at the tail. Returns 0 when the pool is full.
+    __declspec(noinline) T* AddTail()
+    {
+        QLNode* pNode = m_pPool->GetOneRaw();
+        if (pNode == 0)
+        {
+            return 0;
+        }
+        if (m_pTail == 0)
+        {
+            m_pTail = pNode;
+            pNode->m_pHead = 0;
+            m_pTail->m_pTail = 0;
+            m_pHead = m_pTail;
+        }
+        else
+        {
+            pNode->m_pHead = m_pTail;
+            pNode->m_pTail = 0;
+            m_pTail->m_pTail = pNode;
+            m_pTail = pNode;
+        }
+        ++m_Count;
+        return &pNode->TheData;
+    }
+
+    // retail 8236AE88 (leaf): gives every node back to the pool and empties the list.
+    __declspec(noinline) void Clear()
+    {
+        QLNode* pNode = m_pHead;
+        while (pNode != 0)
+        {
+            QLNode* pNext = pNode->m_pTail;
+            m_pPool->ReturnOneInline(pNode);
+            pNode = pNext;
+        }
+        m_Count = 0;
+        m_pTail = 0;
+        m_pHead = 0;
     }
 
     // Inlined into cHashTable::Erase (retail 8239B740): unlinks the node and gives it back to the pool.
@@ -105,7 +146,7 @@ public:
         pNode->m_pTail = 0;
         pNode->m_pHead = 0;
         --m_Count;
-        m_pPool->ReturnOne(pNode);
+        m_pPool->ReturnOneInline(pNode);
     }
 
     PoolType* m_pPool;      // +0x04

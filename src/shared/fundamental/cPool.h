@@ -62,11 +62,41 @@ public:
         return 0;
     }
 
+    // GetOne without the placement new: cQList nodes are linked in raw (the old cQPool never constructed them; a node's payload may have no default constructor).
+    T* GetOneRaw()
+    {
+        if (m_nUsedCount < m_nCapacity)
+        {
+            T* pObj = (T*)m_pAvailable[m_nGetI];
+            m_pAvailable[m_nGetI] = 0;
+            if (++m_nGetI >= m_nCapacity)
+            {
+                m_nGetI = 0;
+            }
+            ++m_nUsedCount;
+            return pObj;
+        }
+        return 0;
+    }
+
     // Out-of-line GetOne for pools whose retail instance is a function of its own (cFrameData: 823BE9D0).
     __declspec(noinline) T* GetOneOutOfLine() { return GetOne(); }
 
     // retail 82375DA8 (T = cExplosionEffect). Destroys through the virtual destructor.
     __declspec(noinline) void ReturnOne(T* pObj) // called out of line by Reset and 82373160
+    {
+        pObj->~T();
+        m_pAvailable[m_nPutI] = pObj;
+        ++m_nPutI;
+        --m_nUsedCount;
+        if (m_nPutI >= m_nCapacity)
+        {
+            m_nPutI = 0;
+        }
+    }
+
+    // The same body inlined into cQList::RemoveNode / Clear (e.g. retail 8239B740, 8236AE88) instead of calling 82375DA8.
+    __forceinline void ReturnOneInline(T* pObj)
     {
         pObj->~T();
         m_pAvailable[m_nPutI] = pObj;

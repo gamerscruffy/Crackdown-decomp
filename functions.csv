@@ -3059,8 +3059,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8224B150,296,5,0,todo,sub_8224B150
 0x8224B278,268,5,0,todo,sub_8224B278
 0x8224B600,1088,12,0,todo,sub_8224B600
-0x8224BA58,348,3,0,todo,sub_8224BA58
-0x8224BBB8,92,4,0,todo,sub_8224BBB8
+0x8224BA58,348,3,0,functional,Damage::cDamageMorphManager::CopyMorphDamageInfo
+0x8224BBB8,92,4,0,functional,Damage::cDamageMorphManager::ClearMorphSections
 0x8224BC18,604,4,0,todo,sub_8224BC18
 0x8224BE78,244,5,0,todo,sub_8224BE78
 0x8224BF70,640,3,0,todo,sub_8224BF70
@@ -6002,7 +6002,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823A0580,500,6,0,todo,sub_823A0580
 0x823A0778,280,5,0,todo,sub_823A0778
 0x823A0890,132,3,0,todo,sub_823A0890
-0x823A0918,300,5,0,todo,sub_823A0918
+0x823A0918,300,5,0,functional,GameRenderer::cClump::CopyGraphicsFrom
 0x823A0A48,884,3,0,todo,sub_823A0A48
 0x823A0DC0,156,6,0,todo,sub_823A0DC0
 0x823A0E60,256,6,0,todo,sub_823A0E60
