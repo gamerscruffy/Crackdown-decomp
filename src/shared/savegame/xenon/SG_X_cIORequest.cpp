@@ -5,6 +5,7 @@
 #include "savegame/xenon/SG_X_cFile.h"
 #include "savegame/xenon/SG_X_cDeviceIO.h"
 #include "savegame/xenon/SG_X_cDevice.h"
+#include "live/XL_cPlayer.h"
 #include <string.h>
 
 namespace SaveGame
@@ -35,6 +36,39 @@ void cEnumerateDevicesRequest::Update()
         Poll();
         break;
     }
+}
+
+void cEnumerateDevicesRequest::Start()
+{
+    m_Files.clear();
+    m_cbBuffer = 0;
+    SaveGameSpew(L"Enumerating devices");
+    DWORD nResult = XContentCreateEnumerator(Live::cLocalPlayer::Instance().LocalConsoleID(), XCONTENTDEVICE_ANY,
+                                             m_dwContentType, 0, 16, &m_cbBuffer, &m_hEnum);
+    if (nResult == ERROR_SUCCESS)
+    {
+        delete[] m_pBuffer;
+        m_pBuffer = static_cast<XCONTENT_DATA*>(
+            Fun_Runtime::FunMalloc(m_cbBuffer, 0, eMem_System, false, Fun_Runtime::eMemCtorType_None, __FILE__, 172));
+        m_nState = 1;
+        return;
+    }
+    if (nResult != ERROR_NO_MORE_FILES)
+    {
+        m_nState = 3;
+        cDeviceIO::SignalCorruptSave();
+        return;
+    }
+
+    m_pDevice->m_bFlag24 = true;
+    for (std::vector<cDeviceListener*, Fun_Runtime::cAllocator<cDeviceListener*, eMem_System> >::iterator it =
+             m_pDevice->m_Listeners.begin();
+         it != m_pDevice->m_Listeners.end(); ++it)
+    {
+        (*it)->OnDevicesEnumerated();
+    }
+    m_pDevice->m_Listeners.clear();
+    m_nState = 3;
 }
 
 void cEnumerateDevicesRequest::Enumerate()

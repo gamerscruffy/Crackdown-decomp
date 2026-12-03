@@ -2110,3 +2110,9 @@ LoadLocals 82ADE4B0
 ??_GcWriteFileRequest@SaveGame@@UAAPAXI@Z 825515B0
 ??_GcDevice@SaveGame@@UAAPAXI@Z 8254EB50
 ??_GcEnumerateDevicesRequest@SaveGame@@UAAPAXI@Z 8254FF08
+??_GcLocalPlayer@Live@@UAAPAXI@Z 824183D0
+??_GcUpdate@Live@@UAAPAXI@Z 8243C378
+??_GcUpdateManager@Live@@UAAPAXI@Z 8243C3F0
+?Instance@?$cSingleton@VcLocalPlayer@Live@@@Live@@SAAAVcLocalPlayer@2@XZ 823C65A0
+?Instance@?$cSingleton@VcUpdateManager@Live@@@Live@@SAAAVcUpdateManager@2@XZ 82458778
+??_GcSignal@Live@@UAAPAXI@Z 82417A80

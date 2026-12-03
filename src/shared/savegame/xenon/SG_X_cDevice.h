@@ -29,6 +29,9 @@ public:
     }
     virtual ~cDevice(); // retail 8254EBB8 (deleting 8254EB50)
 
+    // PROVISIONAL name: starts a save-game enumeration, or tells pListener at once when nobody is signed in.
+    void Enumerate(DWORD dwContentType, cDeviceListener* pListener); // retail 8254ECD8
+
     std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> > m_Files; // +0x04 PROVISIONAL name
     std::vector<cDeviceListener*, Fun_Runtime::cAllocator<cDeviceListener*, eMem_System> >
         m_Listeners;  // +0x14 PROVISIONAL name: filled by retail 8254ECD8, notified by the enumeration request

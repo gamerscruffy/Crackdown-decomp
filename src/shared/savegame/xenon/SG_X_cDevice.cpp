@@ -1,6 +1,9 @@
 // z:\rtw\depts\prog\libraries\shared\savegame\Xenon\SG_X_cDevice.cpp
-// Retail 8254EA68..8254F088 (PARTIAL: 8254ECD8 and 8254EDC8 need the Live player singleton 823C65A0).
+// Retail 8254EA68..8254F088 (PARTIAL: 8254EDC8 needs the open-container request, vtable 820C7DAC).
 #include "savegame/xenon/SG_X_cDevice.h"
+#include "savegame/xenon/SG_X_cIORequest.h"
+#include "savegame/xenon/SG_X_cDeviceIO.h"
+#include "live/XL_cPlayer.h"
 
 namespace SaveGame
 {
@@ -32,6 +35,25 @@ cDevice::~cDevice()
     {
         (*it)->Close();
     }
+}
+
+void cDevice::Enumerate(DWORD dwContentType, cDeviceListener* pListener)
+{
+    if (Live::cLocalPlayer::Instance().SignIn() == Live::cLocalPlayer::eSignIn_None)
+    {
+        m_Files.clear();
+        m_bFlag24 = true;
+        if (pListener)
+        {
+            pListener->OnDevicesEnumerated();
+        }
+        return;
+    }
+
+    m_bFlag24 = false;
+    m_Listeners.push_back(pListener);
+    cEnumerateDevicesRequest* pRequest = new(eMem_System, __FILE__, 75) cEnumerateDevicesRequest(this, dwContentType);
+    m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pRequest));
 }
 
 cDeviceManager* cDeviceManager::RetInstance()

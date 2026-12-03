@@ -6264,7 +6264,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823C6438,96,4,0,todo,sub_823C6438
 0x823C6498,112,3,0,todo,sub_823C6498
 0x823C6508,152,3,0,matched,cAllocator<T*>::allocate
-0x823C65A0,156,3,0,todo,sub_823C65A0
+0x823C65A0,156,3,0,matched,Live::cSingleton<Live::cLocalPlayer>::Instance
 0x823C6640,156,3,0,todo,sub_823C6640
 0x823C6758,228,3,0,todo,sub_823C6758
 0x823C6840,116,4,0,matched,ConsoleCmd_showenforcerrating
@@ -7099,7 +7099,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824178B8,104,5,0,matched,DeletingDtor_824178B8
 0x82417920,244,3,0,todo,sub_82417920
 0x82417A18,104,5,0,matched,DeletingDtor_82417A18
-0x82417A80,120,5,0,todo,sub_82417A80
+0x82417A80,120,5,0,functional,Live::cSignal::`scalar deleting destructor'
 0x82417AF8,168,3,0,todo,sub_82417AF8
 0x82417BA0,320,3,0,todo,sub_82417BA0
 0x82417CE0,484,3,0,todo,sub_82417CE0
@@ -7109,12 +7109,12 @@ address,size,prolog_insns,has_eh,status,name
 0x82418068,404,3,0,todo,sub_82418068
 0x82418200,92,4,0,functional,Linear_82418200
 0x82418260,120,4,0,functional,Linear_82418260
-0x824182D8,244,5,0,todo,sub_824182D8
-0x824183D0,108,3,0,todo,sub_824183D0
-0x82418440,160,3,0,todo,sub_82418440
-0x824184E0,284,3,0,todo,sub_824184E0
+0x824182D8,244,5,0,functional,Live::cLocalPlayer::cLocalPlayer
+0x824183D0,108,3,0,matched,Live::cLocalPlayer::`scalar deleting destructor'
+0x82418440,160,3,0,functional,Live::cLocalPlayer::~cLocalPlayer
+0x824184E0,284,3,0,functional,Live::cLocalPlayer::Name
 0x82418600,620,3,0,todo,sub_82418600
-0x82418870,200,3,0,todo,sub_82418870
+0x82418870,200,3,0,functional,Live::cLocalPlayer::RefreshSignIn
 0x824189A0,220,3,0,todo,sub_824189A0
 0x82418A80,124,3,0,todo,sub_82418A80
 0x82418B00,164,5,0,todo,sub_82418B00
@@ -7469,10 +7469,10 @@ address,size,prolog_insns,has_eh,status,name
 0x8243C080,280,3,0,todo,sub_8243C080
 0x8243C198,272,4,0,todo,sub_8243C198
 0x8243C2B0,100,5,0,functional,Linear_8243C2B0
-0x8243C318,92,4,0,todo,sub_8243C318
-0x8243C378,116,5,0,todo,sub_8243C378
-0x8243C3F0,112,5,0,todo,sub_8243C3F0
-0x8243C460,220,5,0,todo,sub_8243C460
+0x8243C318,92,4,0,matched,Live::cUpdate::cUpdate
+0x8243C378,116,5,0,matched,Live::cUpdate::`scalar deleting destructor'
+0x8243C3F0,112,5,0,functional,Live::cUpdateManager::`scalar deleting destructor'
+0x8243C460,220,5,0,matched,Live::cUpdateManager::Remove
 0x8243D650,5732,5,0,todo,sub_8243D650
 0x8243EDB8,112,3,0,todo,sub_8243EDB8
 0x8243EE28,144,5,0,todo,sub_8243EE28
@@ -7735,7 +7735,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82458558,100,3,0,todo,sub_82458558
 0x82458638,112,3,0,todo,sub_82458638
 0x824586A8,100,3,0,todo,sub_824586A8
-0x82458778,224,5,0,todo,sub_82458778
+0x82458778,224,5,0,functional,Live::cSingleton<Live::cUpdateManager>::Instance
 0x82458858,276,5,0,todo,sub_82458858
 0x82458970,532,3,0,todo,sub_82458970
 0x82458B88,152,3,0,todo,sub_82458B88
@@ -10227,7 +10227,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8254EB00,80,4,0,matched,SaveGame::cDeviceManager::DestroyDevice
 0x8254EB50,104,5,0,matched,SaveGame::cDevice::`scalar deleting destructor'
 0x8254EBB8,288,3,0,functional,SaveGame::cDevice::~cDevice
-0x8254ECD8,240,3,0,todo,sub_8254ECD8
+0x8254ECD8,240,3,0,functional,SaveGame::cDevice::Enumerate
 0x8254EDC8,396,3,0,todo,sub_8254EDC8
 0x8254EF58,112,3,0,matched,SaveGame::cDeviceManager::RetInstance
 0x8254EFC8,188,5,0,functional,SaveGame::cCurrentSave::RetInstance
@@ -10246,7 +10246,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8254FC30,452,3,0,todo,SaveGame::cFile::Close
 0x8254FDF8,268,5,0,todo,sub_8254FDF8
 0x8254FF08,156,5,0,functional,SaveGame::cEnumerateDevicesRequest::`scalar deleting destructor'
-0x8254FFD0,388,3,0,todo,sub_8254FFD0
+0x8254FFD0,388,3,0,functional,SaveGame::cEnumerateDevicesRequest::Start
 0x82550158,272,3,0,functional,SaveGame::cEnumerateDevicesRequest::Enumerate
 0x82550268,1308,3,0,functional,SaveGame::cEnumerateDevicesRequest::Poll
 0x82550788,100,3,0,functional,Linear_82550788
