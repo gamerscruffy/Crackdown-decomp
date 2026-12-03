@@ -2128,3 +2128,6 @@ LoadLocals 82ADE4B0
 ??__E?ms_pcSkidMarksClass@cSkidMarks@VFX@@2PBVcClass@Fun_Runtime@@B@@YAXXZ 82B3FEB8
 ??__Es_Inherit_cSkidMarks_cNonGameBase@VFX@@YAXXZ 82B3FEE0
 ??__EcSkidMarks__Registrar@VFX@@YAXXZ 82B3FF48
+??__EcMovableLight__Registrar@GameRenderer@@YAXXZ 82B22AD8
+??_GcMovableLight@GameRenderer@@UAAPAXI@Z 823AABC0
+?MakeNew@cMovableLight@GameRenderer@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@4@@Z 823A40F8

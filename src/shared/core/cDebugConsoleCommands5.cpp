@@ -2,6 +2,7 @@
 // retail .cpp held them is unknown; command names come from the registration strings, globals are named
 // after the command using them. Callees that are not decompiled yet keep their retail address as name.
 #include "graphicaldebug/console.h"
+#include "sim/cTimeOfDay.h"
 #include "fundamental/cString.h"
 #include "fundamental/cParser.h"
 #include "fundamental/cClass.h"
@@ -27,7 +28,6 @@ void sub_8259A260(void* pVehicleTrainer);
 
 extern bool g_bToggleVehicleLod1DistOveride;   // retail 82BAA3B4 (cDebugConsoleCommands.cpp)
 extern bool g_bEditscripts;                    // retail 82DE4007 (cDebugConsoleCommands.cpp)
-extern void* g_pTimeOfDay;                     // retail 82DE4044 (cDebugConsoleCommands4.cpp)
 
 void* g_pCaptureObject = 0;                // retail 82DE26F0
 int g_nCaptureFrame = 0;                   // retail 82DE26F4

@@ -966,15 +966,6 @@ void* DeletingDtor_8239DEF0(void* pThis, unsigned nFlags)
     return pThis;
 }
 
-extern void Dtor_823AAC28(void* pThis); // retail 823AAC28
-void* DeletingDtor_823AABC0(void* pThis, unsigned nFlags)
-{
-    Dtor_823AAC28(pThis);
-    if ((nFlags & 1) && pThis)
-        operator delete(pThis);
-    return pThis;
-}
-
 extern void Dtor_823C9238(void* pThis); // retail 823C9238
 void* DeletingDtor_823C9070(void* pThis, unsigned nFlags)
 {

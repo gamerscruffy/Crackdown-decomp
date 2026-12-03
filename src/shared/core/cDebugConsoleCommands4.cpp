@@ -2,6 +2,7 @@
 // retail .cpp held them is unknown; command names come from the registration strings, globals are named
 // after the command using them. Callees that are not decompiled yet keep their retail address as name.
 #include "graphicaldebug/console.h"
+#include "sim/cTimeOfDay.h"
 #include "fundamental/cString.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,7 +66,6 @@ bool g_bDisabledamage = false;             // retail 82DE3EDD
 void* g_pFlymodeObject = 0;                // retail 82DE27E4
 int g_nTilingmode = 0;                     // retail 82DE25F8
 int g_nSetgpr = 36;                        // retail 82BAA35C
-bool g_bShowMLDir = false;                 // retail 82DE26E1
 bool g_bTogglespawn = false;               // retail 82D75077
 void* g_pPopulationManager = 0;            // retail 82DE3F50
 int g_nCrowdDebugRendering = 0;            // retail 82E6A274 (PROVISIONAL: member 0x8544 of the crowd object at 82E61D30)
@@ -478,18 +478,6 @@ void ConsoleCmd_setgpr(void* /*pObject*/, wchar_t* pArgs)
         g_nSetgpr = nValue;
     }
     GDb::ConsoleOutput(L"SetGPR is now %d.", g_nSetgpr);
-}
-
-// retail 823B04E0: console command "ShowMLDir".
-void ConsoleCmd_ShowMLDir(void* /*pObject*/, wchar_t* /*pArgs*/)
-{
-    g_bShowMLDir = !g_bShowMLDir;
-    if (g_bShowMLDir)
-    {
-        GDb::ConsoleOutput(L"Showing light direction ON");
-        return;
-    }
-    GDb::ConsoleOutput(L"Showing light direction OFF");
 }
 
 // retail 8250AFA8: console command "togglespawn".

@@ -408,17 +408,6 @@ void* MakeNew_823A0F60(int p) // retail 823A0F60
     return pMem;
 }
 
-struct sRaw_823A40F8 { char b[0x1b14]; };
-extern void* sub_823A9898(void* pMem, int p); // retail 823A9898
-struct cMovableLight { static void* MakeNew(int p); };
-void* cMovableLight::MakeNew(int p) // retail 823A40F8
-{
-    void* pMem = new((eMemType)0x10, "MakeNew", 0x54) sRaw_823A40F8;
-    if (pMem)
-        pMem = sub_823A9898(pMem, p);
-    return pMem;
-}
-
 struct sRaw_823B0548 { char b[0x7c]; };
 extern void* sub_823B0EE8(void* pMem, int p); // retail 823B0EE8
 struct cScreenCapture { static void* MakeNew(int p); };

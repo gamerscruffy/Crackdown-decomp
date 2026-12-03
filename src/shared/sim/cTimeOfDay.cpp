@@ -5,6 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "sim/cTimeOfDay.h"
 
 class cTODNotification
 {
@@ -19,14 +20,6 @@ Fun_Runtime::cClass* cTODNotification::RetClass()
         new((eMemType)35, __FILE__, 39) Fun_Runtime::cClass(1018, "cTODNotification", 0x2C);
     return s_pClass;
 }
-
-class cTimeOfDay
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82565148
-    // retail 82565458. Builds the class descriptor on first use: class ID 1017, size 0x90.
-    static Fun_Runtime::cClass* RetClass();
-};
 
 Fun_Runtime::cClass* cTimeOfDay::RetClass()
 {

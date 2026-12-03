@@ -6037,14 +6037,14 @@ address,size,prolog_insns,has_eh,status,name
 0x823A3E60,212,3,0,functional,GameRenderer::cLODClump::ProcessQueries
 0x823A3F38,188,5,0,functional,GameRenderer::cLODClump::IssueQueryStart
 0x823A3FF8,252,5,0,todo,sub_823A3FF8
-0x823A40F8,104,4,0,functional,cMovableLight::MakeNew
-0x823A42C0,608,2,0,todo,sub_823A42C0
+0x823A40F8,104,4,0,matched,GameRenderer::cMovableLight::MakeNew
+0x823A42C0,608,2,0,functional,GameRenderer::cMovableLight::LightParams::LightParams
 0x823A4BD0,408,5,0,todo,sub_823A4BD0
 0x823A4D68,212,8,0,todo,sub_823A4D68
 0x823A4E40,1144,7,0,todo,sub_823A4E40
 0x823A5368,276,6,0,todo,sub_823A5368
 0x823A5480,7832,7,0,todo,sub_823A5480
-0x823A84D8,524,4,0,todo,sub_823A84D8
+0x823A84D8,524,4,0,functional,GameRenderer::cMovableLight::sScatteringParams::HandleAttribute
 0x823A9148,48,3,0,matched,ConsoleCmd_SunMiddayAngle
 0x823A9178,48,3,0,matched,ConsoleCmd_SunMorningAngle
 0x823A91A8,48,3,0,matched,ConsoleCmd_SunMinAngle
@@ -6084,12 +6084,12 @@ address,size,prolog_insns,has_eh,status,name
 0x823A9808,48,3,0,matched,ConsoleCmd_TerrainBacklightScaleMidnight
 0x823A9838,48,3,0,matched,ConsoleCmd_VehicleSpecularScale
 0x823A9868,44,3,0,matched,ConsoleCmd_VehicleSpecularMode
-0x823A9898,4904,4,0,todo,sub_823A9898
-0x823AABC0,104,5,0,matched,DeletingDtor_823AABC0
-0x823AAC28,936,3,0,todo,sub_823AAC28
+0x823A9898,4904,4,0,functional,GameRenderer::cMovableLight::cMovableLight
+0x823AABC0,104,5,0,matched,GameRenderer::cMovableLight::`scalar deleting destructor'
+0x823AAC28,936,3,0,functional,GameRenderer::cMovableLight::~cMovableLight
 0x823AB038,20496,6,0,todo,sub_823AB038
 0x823B0048,628,3,0,todo,sub_823B0048
-0x823B02C0,544,5,0,todo,sub_823B02C0
+0x823B02C0,544,5,0,functional,GameRenderer::cMovableLight::SaveParams
 0x823B04E0,100,3,0,matched,ConsoleCmd_ShowMLDir
 0x823B0548,104,4,0,functional,cScreenCapture::MakeNew
 0x823B0698,1220,3,0,todo,sub_823B0698
