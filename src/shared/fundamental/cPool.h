@@ -62,6 +62,9 @@ public:
         return 0;
     }
 
+    // Out-of-line GetOne for pools whose retail instance is a function of its own (cFrameData: 823BE9D0).
+    __declspec(noinline) T* GetOneOutOfLine() { return GetOne(); }
+
     // retail 82375DA8 (T = cExplosionEffect). Destroys through the virtual destructor.
     __declspec(noinline) void ReturnOne(T* pObj) // called out of line by Reset and 82373160
     {
@@ -91,7 +94,7 @@ template <class T, unsigned int N>
 class cPool : public cPoolBase<T>
 {
 public:
-    cPool() : cPoolBase<T>(N, m_dAvailable, m_dObjects)
+    __forceinline cPool() : cPoolBase<T>(N, m_dAvailable, m_dObjects)
     {
         for (unsigned int i = 0; i < N; ++i)
         {

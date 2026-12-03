@@ -8,24 +8,39 @@
 
 #include "fundamental/result.h"
 #include "fundamental/Matrix.h"
+#include "gamerenderer/cFrameData.h"
 
 class cGameBase;
 namespace Renderer { class RuffianMesh; }
 
 namespace GameRenderer
 {
-// Only the bounds cLODClump::calcPerFrameInfo reads (Burn: cClumpInfo has far more).
+// Burn: GameRenderer::cNodeInfo, 0x70 bytes. Only the members retail's cClump code reads are named.
+struct cNodeInfo
+{
+    Fun_Runtime::Mtx m_OrigTransform; // +0x00 Burn: m_OrigTransform
+    unsigned char m_Unknown40[0x6A - 0x40]; // Burn: m_AABB, name, nHashName, m_nNodeIndex, m_nParent
+    unsigned char m_nFirstChild;  // +0x6A Burn: m_nFirstChild (0xFF = none)
+    unsigned char m_nNextSibling; // +0x6B Burn: m_nNextSibling (0xFF = none)
+    unsigned char m_nType;        // +0x6C Burn: m_nType
+    unsigned char m_Unknown6D[3]; // Burn: m_nFlags, m_nHandleIndex, m_nCollisionModelIndex
+};
+
+// Burn: cClumpInfo is 0x40 bytes. Names from Burn; the layout up to +0x24 is confirmed by retail.
 class cClumpInfo
 {
 public:
     __vector4 m_vBoundsMin; // +0x00 PROVISIONAL name: retail sums +0x00 and +0x10 and halves it (the AABB centre)
     __vector4 m_vBoundsMax; // +0x10
+    unsigned int m_nNumNodes; // +0x20 Burn: m_nNumNodes
+    cNodeInfo* m_pNodes;      // +0x24 Burn: m_pNodes
+    unsigned char m_Unknown28[0x40 - 0x28]; // Burn: m_nType, m_nNumPartNames, m_nNumMarkerNodes, part/marker tables
 };
 
 class cClump
 {
 public:
-    cClump();  // retail 8239F4E0
+    cClump();  // retail 8239F4E0 (not written yet)
     ~cClump(); // inlined into retail 823A30A0 (sets the +0xB8 sub-object vtable 820A1900, unlinks +0xBC)
 
     Fun_Runtime::RetVal Init(cClumpInfo* pInfo, unsigned char nRootNode);                          // retail 8239F6A8
@@ -38,7 +53,7 @@ public:
     void SetMorphAnimTime(float fTime);                                                             // PROVISIONAL: stores +0xD0 then runs retail 8224C1F0 on the morph sub-object (inlined into 823A3DC0)
     void SetAnimTime(float fTime, cGameBase* pGameBase);                                            // retail 823A0DC0 (PROVISIONAL name)
 
-    bool IsInitialised() const { return m_bInitialised; } // Burn inline
+    bool IsInitialised() const { return m_nNumFrames != 0; } // Burn inline
     bool HasLOD(unsigned char nLOD) const { return nLOD < 4 && (m_nLODMask & (1 << nLOD)) != 0; } // Burn inline (retail 8299E0F8 there)
 
     Fun_Runtime::Mtx m_BaseMatrix;     // +0x00 (retail ctor writes the identity)
@@ -46,12 +61,17 @@ public:
     unsigned char m_SubObject[0x10];   // +0xB8 vtable 820A1900, +0xBC target (its +0x1C points back here)
     unsigned char m_Unknown_C8[0xD0 - 0xC8];
     float m_fMorphAnimTime;            // +0xD0 PROVISIONAL name: written by cLODClump::SetMorphAnimTime
-    unsigned char m_Unknown_D4[0x310 - 0xD4];
+    unsigned char m_Unknown_D4[0xE0 - 0xD4];
+    cFrameData* m_Frames[130];         // +0xE0 Burn: m_Frames (130 = the clamp Init applies to the node count)
+    unsigned int m_Unknown2E8[4];      // +0x2E8 cleared by the constructor
+    unsigned int m_Unknown2F8[4];      // +0x2F8 cleared by the constructor and Init
+    unsigned int m_Unknown308;         // +0x308 cleared by the constructor
+    unsigned int m_Unknown30C;         // +0x30C cleared by the constructor
     cClumpInfo* m_pClumpInfo;          // +0x310 Burn: m_pClumpInfo
     int m_eFadeOverrideType;           // +0x314 Burn: eFadeOverrideType (cGameBase's fade code stores 3 = eFO_FadeIn)
     unsigned int m_Unknown318[2];      // +0x318
-    unsigned char m_byte320;           // +0x320
-    bool m_bInitialised;               // +0x321 Burn: IsInitialised()
+    unsigned char m_nRootNode;         // +0x320 Burn: m_nRootNode
+    unsigned char m_nNumFrames;        // +0x321 Burn: m_nNumFrames (IsInitialised() is this != 0)
     unsigned char m_nLODMask;          // +0x322 bit n set = LOD n has graphics (Burn: m_nLODFlags)
     unsigned char m_nFadeAlpha;        // +0x323 starts 0xFF (cGameBase's fade code writes the alpha here)
     unsigned char m_byte324;           // +0x324

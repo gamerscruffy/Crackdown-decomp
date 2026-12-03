@@ -5990,8 +5990,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8239F178,524,4,0,todo,sub_8239F178
 0x8239F460,108,4,0,functional,MakeNew_8239F460
 0x8239F4E0,332,6,0,todo,sub_8239F4E0
-0x8239F630,116,3,0,todo,sub_8239F630
-0x8239F6A8,432,3,0,todo,sub_8239F6A8
+0x8239F630,116,3,0,matched,GameRenderer::CountNodesInHierarchy
+0x8239F6A8,432,3,0,functional,GameRenderer::cClump::Init
 0x8239F858,1544,3,0,todo,sub_8239F858
 0x8239FE60,344,3,0,todo,sub_8239FE60
 0x8239FFB8,236,3,0,todo,sub_8239FFB8
@@ -6132,12 +6132,12 @@ address,size,prolog_insns,has_eh,status,name
 0x823B7640,504,3,0,todo,sub_823B7640
 0x823B7838,248,2,0,todo,sub_823B7838
 0x823B7930,652,3,0,todo,sub_823B7930
-0x823B7BC0,200,3,0,todo,sub_823B7BC0
-0x823B7C88,124,3,0,todo,sub_823B7C88
-0x823B7D08,128,4,0,todo,sub_823B7D08
-0x823B7D88,212,3,0,todo,sub_823B7D88
-0x823B7E60,96,5,0,todo,sub_823B7E60
-0x823B7EC0,196,3,0,todo,sub_823B7EC0
+0x823B7BC0,200,3,0,functional,GameRenderer::InitFrames
+0x823B7C88,124,3,0,functional,GameRenderer::cFrameManager::SetupClump
+0x823B7D08,128,4,0,matched,GameRenderer::cFrameManager::AddExtraFrame
+0x823B7D88,212,3,0,functional,GameRenderer::cLODClumpManager::RetLODClumpToUse
+0x823B7E60,96,5,0,functional,GameRenderer::cLODClumpManager::StopUsingLODClump
+0x823B7EC0,196,3,0,functional,GameRenderer::InitLODClumps
 0x823B8268,976,2,0,todo,sub_823B8268
 0x823B8638,224,5,0,todo,sub_823B8638
 0x823B8718,248,3,0,todo,sub_823B8718
@@ -6197,12 +6197,12 @@ address,size,prolog_insns,has_eh,status,name
 0x823BE270,1052,4,0,todo,sub_823BE270
 0x823BE690,164,4,0,todo,sub_823BE690
 0x823BE738,456,3,0,todo,sub_823BE738
-0x823BE900,120,5,0,todo,sub_823BE900
+0x823BE900,120,5,0,functional,Fun_Runtime::cPoolBase<GameRenderer::cLODClump>::ReturnOne
 0x823BE978,88,4,0,matched,PopBackOrErase
 0x823BEB78,116,5,0,matched,DeletingDtor_823BEB78
 0x823BEBF0,116,5,0,matched,DeletingDtor_823BEBF0
 0x823BEC68,116,5,0,matched,DeletingDtor_823BEC68
-0x823BECE0,236,3,0,todo,sub_823BECE0
+0x823BECE0,236,3,0,functional,Fun_Runtime::cPool<GameRenderer::cLODClump 2000>::Reset
 0x823BEDD0,100,5,0,todo,sub_823BEDD0
 0x823BEE38,732,7,0,todo,sub_823BEE38
 0x823BF118,260,4,0,todo,sub_823BF118

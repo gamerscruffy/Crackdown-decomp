@@ -12,6 +12,7 @@ class RetVal
 {
 public:
     RetVal() : m_nCode(0) {}
+    explicit RetVal(int nCode) : m_nCode(nCode) {}
     RetVal(const RetVal& other) : m_nCode(other.m_nCode) {}
     bool IsOK() const { return m_nCode >= 0; } // retail 82399280 tests `>= 0` before continuing
 
