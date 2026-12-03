@@ -7,6 +7,7 @@ namespace RWS
 {
 
 class CMsg;
+class CEventId;
 
 class CEventHandler
 {
@@ -22,6 +23,12 @@ public:
     virtual unsigned int Virtual_0C() { return 0; } // +0x0C PROVISIONAL name
     virtual void Virtual_10() {}                    // +0x10 PROVISIONAL name (retail base body 82299000)
     virtual void HandleEvents(CMsg& msg) = 0;       // +0x14 Burn's name
+
+    // Burn's names. Final drops Burn's format-string argument: retail passes only (handler, &Id, priority).
+    // LinkMsg is inlined everywhere in retail: it skips ids equal to ERROR_NOT_A_VALID_MESSAGE_ID (831A4BD8).
+    void LinkMsg(CEventId& Id, unsigned short priority);
+    void UnLinkMsg(CEventId& Id); // retail 827101E0
+    static bool LinkMsgToEventHandler(CEventHandler* pEventHandler, CEventId& Id, unsigned short priority); // retail 827102D0
 
     unsigned int m_Unknown04; // +0x04, starts as 1
 };

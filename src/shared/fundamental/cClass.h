@@ -31,6 +31,14 @@ public:
     const char* RetName() const { return m_sName; }
     unsigned int RetSize() const { return m_nSize; }
     bool operator==(const cClass& other) const { return m_nID == other.m_nID; }
+    // Inlined into every class's virtual IsA (e.g. VFX::cSkidMarks 825B0A28): the same class, or a parent's bit is set.
+    // Retail reads the bit-test operands from a constant pair at 82BAAC1C; not modelled.
+    bool IsA(const cClass& TestClass) const
+    {
+        if (m_nID == TestClass.m_nID)
+            return true;
+        return (m_bitIDsForParents[TestClass.m_nBitID >> 3] & (1 << (TestClass.m_nBitID & 7))) != 0;
+    }
 
     // Name lookup; the null class if the name is unknown or maps to ID -1. retail 8237D730 (provisional name)
     static const cClass& RetClass(const char* pName);

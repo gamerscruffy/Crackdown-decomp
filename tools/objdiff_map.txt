@@ -2125,3 +2125,6 @@ LoadLocals 82ADE4B0
 ??_GcFriendList@Live@@UAAPAXI@Z 82435CC8
 ??_GcFriend@Live@@UAAPAXI@Z 824359F0
 ??_GcMonitorPlayer@Live@@UAAPAXI@Z 82437080
+??__E?ms_pcSkidMarksClass@cSkidMarks@VFX@@2PBVcClass@Fun_Runtime@@B@@YAXXZ 82B3FEB8
+??__Es_Inherit_cSkidMarks_cNonGameBase@VFX@@YAXXZ 82B3FEE0
+??__EcSkidMarks__Registrar@VFX@@YAXXZ 82B3FF48

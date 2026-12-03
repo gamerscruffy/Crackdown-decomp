@@ -75,7 +75,7 @@ public:
     virtual ~CAttributeHandler();
     // Vtable layout from retail 82075144 (the base vtable) and the vtables of its derived classes: ten slots
     // (offsets 0x00..0x24); the derived classes' own virtuals start at +0x28.
-    virtual void Virtual_04(); // PROVISIONAL name: purpose not yet identified (Burn: HandleAttributes(attr)?)
+    virtual void HandleAttributes(const CAttributePacket& attr); // +0x04 Burn's name (cSkidMarks overrides it with its attribute parser 825B0FA8)
     virtual void Virtual_08(); // PROVISIONAL name
     virtual void Virtual_0C(); // PROVISIONAL name
     virtual void Virtual_10(); // PROVISIONAL name

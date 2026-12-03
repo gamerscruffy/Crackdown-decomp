@@ -11164,16 +11164,16 @@ address,size,prolog_insns,has_eh,status,name
 0x825B0918,108,4,0,matched,ShutdownGlobal_825B0918
 0x825B0998,124,5,0,matched,DeletingDtor_825B0998
 0x825B0A98,104,4,0,functional,cSkidMarks::MakeNew
-0x825B0B10,172,3,0,matched,cSkidMarks::RetClass
+0x825B0B10,172,3,0,matched,VFX::cSkidMarks::StaticCreateClass
 0x825B0BC0,108,4,0,matched,ShutdownGlobal_825B0BC0
 0x825B0C40,124,5,0,matched,DeletingDtor_825B0C40
-0x825B0CC0,240,5,0,todo,sub_825B0CC0
+0x825B0CC0,240,5,0,functional,VFX::cSkidMarks::cSkidMarks
 0x825B0DB0,104,5,0,matched,DeletingDtor_825B0DB0
-0x825B0E18,216,4,0,todo,sub_825B0E18
-0x825B0FA8,340,3,0,todo,sub_825B0FA8
-0x825B1100,288,3,0,todo,sub_825B1100
-0x825B1220,268,3,0,todo,sub_825B1220
-0x825B1330,256,5,0,todo,sub_825B1330
+0x825B0E18,216,4,0,matched,VFX::cSkidMarks::~cSkidMarks
+0x825B0FA8,340,3,0,functional,VFX::cSkidMarks::HandleAttributes
+0x825B1100,288,3,0,functional,VFX::cSkidMarks::AllocBuffers
+0x825B1220,268,3,0,functional,VFX::cSkidMarks::FreeBuffers
+0x825B1330,256,5,0,functional,VFX::cSkidMarks::InitTextureBuffer
 0x825B1430,376,3,0,todo,sub_825B1430
 0x825B15A8,376,3,0,todo,sub_825B15A8
 0x825B1720,560,1,0,todo,sub_825B1720
@@ -26342,9 +26342,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82B3FDD8,40,3,0,matched,`dynamic initializer for g_pClass_cRenderToTextureManager'
 0x82B3FE00,104,5,0,matched,`dynamic initializer for 's_Inherit_cRenderToTextureManager_cNonGameBase''
 0x82B3FE68,76,3,0,matched,`dynamic initializer for cRenderToTextureManager__Registrar'
-0x82B3FEB8,40,3,0,matched,`dynamic initializer for g_pClass_cSkidMarks'
-0x82B3FEE0,104,5,0,matched,`dynamic initializer for 's_Inherit_cSkidMarks_cNonGameBase''
-0x82B3FF48,76,3,0,matched,`dynamic initializer for cSkidMarks__Registrar'
+0x82B3FEB8,40,3,0,matched,`dynamic initializer for 'VFX::cSkidMarks::ms_pcSkidMarksClass''
+0x82B3FEE0,104,5,0,matched,`dynamic initializer for 'VFX::s_Inherit_cSkidMarks_cNonGameBase''
+0x82B3FF48,76,3,0,matched,`dynamic initializer for 'VFX::cSkidMarks__Registrar''
 0x82B3FF98,52,3,0,matched,StaticInit_Object_82B3FF98
 0x82B40030,52,3,0,matched,StaticInit_Object_82B40030
 0x82B40068,84,4,0,matched,`dynamic initializer for 'CHARACTER::gRandGen''
