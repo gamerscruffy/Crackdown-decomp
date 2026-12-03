@@ -74,6 +74,57 @@ public:
                                                                                      // one disconnect list per Emit in progress
 };
 
+// PROVISIONAL name: a slot whose handler receives the signal's argument.
+template <class tArg>
+class cSlot1
+{
+public:
+    virtual ~cSlot1() {}
+    virtual void OnSignal(tArg arg) = 0; // PROVISIONAL name
+};
+
+// PROVISIONAL name: the abstract base of cSignal1 (its vtable folds into cSignalBase's 820E6A88).
+template <class tArg>
+class cSignalBase1
+{
+public:
+    virtual ~cSignalBase1() {}
+    virtual void Emit(tArg arg) = 0;
+};
+
+// PROVISIONAL name: cSignal with one argument passed through to every slot (same 0x24-byte layout).
+// cSignal1<const XINVITE_INFO&>: destructor retail 82417840 (deleting 824178B8), Emit 82458970.
+template <class tArg>
+class cSignal1 : public cSignalBase1<tArg>
+{
+public:
+    typedef std::vector<cSlot1<tArg>*, Fun_Runtime::cAllocator<cSlot1<tArg>*, eMem_XboxLive> > tSlots;
+    typedef std::vector<tSlots*, Fun_Runtime::cAllocator<tSlots*, eMem_XboxLive> > tEmitting;
+
+    virtual ~cSignal1() {}
+
+    // Same walk as cSignal::Emit.
+    virtual void Emit(tArg arg)
+    {
+        tSlots slots(m_Slots);
+        tSlots disconnected;
+        m_Emitting.push_back(&disconnected);
+        for (typename tSlots::iterator it = slots.begin(); it != slots.end(); ++it)
+        {
+            // ORIGINAL BUG: the test is inverted, as in cSignal::Emit.
+            if (disconnected.empty()
+                || std::find(disconnected.begin(), disconnected.end(), *it) != disconnected.end())
+            {
+                (*it)->OnSignal(arg);
+            }
+        }
+        m_Emitting.erase(std::find(m_Emitting.begin(), m_Emitting.end(), &disconnected));
+    }
+
+    tSlots m_Slots;        // +0x04 PROVISIONAL name
+    tEmitting m_Emitting;  // +0x14 PROVISIONAL name
+};
+
 } // namespace Live
 
 #endif

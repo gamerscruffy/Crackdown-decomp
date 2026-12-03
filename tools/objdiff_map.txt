@@ -2117,3 +2117,8 @@ LoadLocals 82ADE4B0
 ?Instance@?$cSingleton@VcUpdateManager@Live@@@Live@@SAAAVcUpdateManager@2@XZ 82458778
 ??_GcSignal@Live@@UAAPAXI@Z 82417A80
 ??_GcPreferenceManager@Live@@UAAPAXI@Z 82418A80
+??_GcInvite@Live@@UAAPAXI@Z 82417788
+??_GcInviteSender@Live@@UAAPAXI@Z 82417A18
+??1?$cSignal1@ABU_XINVITE_INFO@@@Live@@UAA@XZ 82417840
+??_G?$cSignal1@ABU_XINVITE_INFO@@@Live@@UAAPAXI@Z 824178B8
+?Emit@?$cSignal1@ABU_XINVITE_INFO@@@Live@@UAAXABU_XINVITE_INFO@@@Z 82458970

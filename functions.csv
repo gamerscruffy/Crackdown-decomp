@@ -7094,16 +7094,16 @@ address,size,prolog_insns,has_eh,status,name
 0x824173D0,96,5,0,matched,Linear_824173D0
 0x82417440,268,5,0,functional,Live::cSignal::Disconnect
 0x82417550,524,3,0,functional,Live::cSignal::Emit
-0x82417788,184,3,0,todo,sub_82417788
-0x82417840,120,5,0,todo,sub_82417840
-0x824178B8,104,5,0,matched,DeletingDtor_824178B8
-0x82417920,244,3,0,todo,sub_82417920
-0x82417A18,104,5,0,matched,DeletingDtor_82417A18
+0x82417788,184,3,0,functional,Live::cInvite::`scalar deleting destructor'
+0x82417840,120,5,0,functional,Live::cSignal1<const XINVITE_INFO &>::~cSignal1
+0x824178B8,104,5,0,matched,Live::cSignal1<const XINVITE_INFO &>::`scalar deleting destructor'
+0x82417920,244,3,0,functional,Live::cInvite::Update
+0x82417A18,104,5,0,matched,Live::cInviteSender::`scalar deleting destructor'
 0x82417A80,120,5,0,functional,Live::cSignal::`scalar deleting destructor'
-0x82417AF8,168,3,0,todo,sub_82417AF8
+0x82417AF8,168,3,0,functional,Live::cInviteSender::~cInviteSender
 0x82417BA0,320,3,0,todo,sub_82417BA0
-0x82417CE0,484,3,0,todo,sub_82417CE0
-0x82417EC8,200,3,0,todo,sub_82417EC8
+0x82417CE0,484,3,0,functional,Live::cInviteSender::SendNext
+0x82417EC8,200,3,0,functional,Live::cInviteSender::UpdateSending
 0x82417F90,68,4,0,matched,Linear_82417F90
 0x82417FE8,124,5,0,todo,sub_82417FE8
 0x82418068,404,3,0,todo,sub_82418068
@@ -7737,7 +7737,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824586A8,100,3,0,todo,sub_824586A8
 0x82458778,224,5,0,functional,Live::cSingleton<Live::cUpdateManager>::Instance
 0x82458858,276,5,0,todo,sub_82458858
-0x82458970,532,3,0,todo,sub_82458970
+0x82458970,532,3,0,functional,Live::cSignal1<const XINVITE_INFO &>::Emit
 0x82458B88,152,3,0,todo,sub_82458B88
 0x82458C20,152,3,0,todo,sub_82458C20
 0x82458CB8,168,3,0,todo,sub_82458CB8

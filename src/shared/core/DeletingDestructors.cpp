@@ -1326,24 +1326,6 @@ void* DeletingDtor_8240DB20(void* pThis, unsigned nFlags)
     return pThis;
 }
 
-extern void Dtor_82417840(void* pThis); // retail 82417840
-void* DeletingDtor_824178B8(void* pThis, unsigned nFlags)
-{
-    Dtor_82417840(pThis);
-    if ((nFlags & 1) && pThis)
-        operator delete(pThis);
-    return pThis;
-}
-
-extern void Dtor_82417AF8(void* pThis); // retail 82417AF8
-void* DeletingDtor_82417A18(void* pThis, unsigned nFlags)
-{
-    Dtor_82417AF8(pThis);
-    if ((nFlags & 1) && pThis)
-        operator delete(pThis);
-    return pThis;
-}
-
 extern void Dtor_8241E2A8(void* pThis); // retail 8241E2A8
 void* DeletingDtor_8241E138(void* pThis, unsigned nFlags)
 {
