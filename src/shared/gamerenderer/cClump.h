@@ -54,6 +54,7 @@ public:
     void SetMorphAnimTime(float fTime);                                                             // PROVISIONAL name: stores the morph time, then Damage::cDamageMorphManager::UpdateMorphAnim (inlined into 823A3DC0)
     void SetAnimTime(float fTime, cGameBase* pGameBase);                                            // retail 823A0DC0 (PROVISIONAL name)
 
+    cFrameData* RetPtrFrame(unsigned int nIndex) { return nIndex < m_nNumFrames ? m_Frames[nIndex] : 0; } // Burn inline
     bool IsInitialised() const { return m_nNumFrames != 0; } // Burn inline
     bool HasLOD(unsigned char nLOD) const { return nLOD < 4 && (m_nLODMask & (1 << nLOD)) != 0; } // Burn inline (retail 8299E0F8 there)
 

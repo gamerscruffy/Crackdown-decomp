@@ -8,17 +8,31 @@
 namespace GameRenderer
 {
 class cClump;
+class cMorphVertexBuffer;
 
 class cFrameData
 {
 public:
-    cFrameData() : m_nNodeIndex(0), m_nFlags(0), m_pUnknown50(0), m_pUnknown58(0)
+    cFrameData() : m_nNodeIndex(0), m_nFlags(0), m_pMorphVertexBuffer(0), m_pUnknown58(0)
     {
         for (int i = 0; i < 4; ++i)
         {
             m_pMesh[i] = 0;
         }
         m_nFlags = (m_nFlags & ~eFlag_Bit3) | eFlag_Bit3;
+    }
+
+    void Term(); // retail 823A15A8 (Burn: cFrameData::Term)
+    // retail 823A14A8 PROVISIONAL name. Gives this frame and pOther one morph vertex buffer (or refreshes the
+    // priority of the one this frame has); pOtherClump is passed but not read.
+    bool ShareMorphVertexBuffer(cFrameData* pOther, cClump* pOtherClump, bool bCreate, float fPriority);
+
+    // TODO typed member: m_pMesh[0]'s 16-byte aligned resource header; flag 0x200000 means a vertex data block at
+    // the header's +0x1C offset, whose +0x14 is the mesh's sMeshVertexBuffer. Inlined into 823A14A8 and 8224BF70.
+    const char* RetMeshVertexData() const
+    {
+        const unsigned int* pHeader = (const unsigned int*)(((unsigned int)m_pMesh[0] + 0x7F) & ~0xF);
+        return (pHeader[0] & 0x200000) != 0 ? (const char*)pHeader + pHeader[7] : 0;
     }
 
     enum eFlags
@@ -28,7 +42,7 @@ public:
 
     Fun_Runtime::Mtx m_Transform;     // +0x00 (the constructor writes the identity)
     void* m_pMesh[4];                 // +0x40 Burn: Renderer::RuffianMesh::Mesh* m_pMesh[4]
-    void* m_pUnknown50;               // +0x50 cleared by the constructor
+    cMorphVertexBuffer* m_pMorphVertexBuffer; // +0x50 owned by g_pMorphBufferManager (cMorphVertexBuffer::m_pOwner)
     cClump* m_pClump;                 // +0x54 set by cClump::Init (never by the constructor; Burn has it at +0x50)
     void* m_pUnknown58;               // +0x58 (Burn: damage levels / flags) cleared by the constructor and Init
     unsigned char m_nNodeIndex;       // +0x5C Burn: m_nNodeIndex

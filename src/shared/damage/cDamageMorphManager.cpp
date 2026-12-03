@@ -1,6 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\damage\cDamageMorphManager.cpp
-// Retail 8224BA58 / 8224BBB8 (PARTIAL: see cDamageMorphManager.h for what is not written).
+// Retail 8224BA58..8224C1F0 (PARTIAL: see cDamageMorphManager.h for what is not written).
 #include "damage/cDamageMorphManager.h"
+#include "gamerenderer/cClump.h"
+#include "gamerenderer/cMorphBufferManager.h"
 
 namespace Damage
 {
@@ -54,6 +56,103 @@ void cDamageMorphManager::ClearMorphSections()
     }
     m_MorphSections.Clear();
     m_fMorphAnimTime = 0.0f;
+}
+
+// retail 8224BE78
+bool cDamageMorphManager::SetupMorphVertexBuffers(GameRenderer::cClump* pClump, GameRenderer::cClump* pOtherClump, float fPriority)
+{
+    bool bAny = false;
+    for (cMorphSectionList::QLNode* pNode = m_MorphSections.GetHead(); pNode != 0; pNode = pNode->m_pTail)
+    {
+        const cMorphSection& section = pNode->Data();
+        if (section.m_fDamage > 0.0f)
+        {
+            unsigned char nIndex = section.m_nFrameIndex;
+            if (nIndex != 0xFF)
+            {
+                nIndex -= pClump->m_nRootNode;
+            }
+            GameRenderer::cFrameData* pFrame = pClump->RetPtrFrame(nIndex);
+            GameRenderer::cFrameData* pOther = pOtherClump->RetPtrFrame(nIndex);
+            if (nIndex != 0xFF && pFrame != 0 && pFrame->ShareMorphVertexBuffer(pOther, pOtherClump, m_bDirty, fPriority))
+            {
+                bAny = true;
+            }
+        }
+    }
+    return bAny;
+}
+
+// retail 8224BF70. Sections are grouped per frame in list order, one group per source slot.
+void cDamageMorphManager::UpdateMorphVertexBuffers(GameRenderer::cClump* pClump)
+{
+    if (m_MorphSections.GetCount() == 0)
+    {
+        return;
+    }
+    cMorphSectionList::QLNode* pNode = m_MorphSections.GetHead();
+    if (!m_bDirty)
+    {
+        for (; pNode != 0; pNode = pNode->m_pTail)
+        {
+            // ORIGINAL BUG: a section whose frame is out of range reads through a null frame.
+            GameRenderer::cMorphVertexBuffer* pBuffer =
+                pClump->RetPtrFrame(pNode->Data().m_nFrameIndex - pClump->m_nRootNode)->m_pMorphVertexBuffer;
+            if (pBuffer != 0 && pBuffer->m_bDirty)
+            {
+                pBuffer->CreateVertexBuffer();
+                CopyMorphVertexBuffer(pBuffer->m_pVertexBuffer[GameRenderer::g_nMorphBufferIndex],
+                                      pBuffer->m_pVertexBuffer[1 - GameRenderer::g_nMorphBufferIndex]);
+                pBuffer->m_bDirty = false;
+            }
+        }
+        return;
+    }
+
+    unsigned int nVisited = 0;
+    for (unsigned char nSlot = 0; nSlot < 30; ++nSlot)
+    {
+        sMorphAnimSource* pSource = m_apSectionSource[nSlot];
+        if (pSource == 0)
+        {
+            break;
+        }
+        float afDamage[512];
+        unsigned char nNumSections = 0;
+        bool bChanged = false;
+        cMorphSection* pSection = &pNode->Data();
+        unsigned char nFrameIndex = pSection->m_nFrameIndex;
+        while (nVisited < m_MorphSections.GetCount() && pSection->m_nFrameIndex == nFrameIndex)
+        {
+            afDamage[nNumSections++] = pSection->m_fDamage;
+            if (bChanged || pSection->m_bDirty)
+            {
+                bChanged = true;
+            }
+            pSection->m_bDirty = false;
+            pNode = pNode->m_pTail;
+            ++nVisited;
+            if (pNode != 0)
+            {
+                pSection = &pNode->Data();
+            }
+        }
+        GameRenderer::cFrameData* pFrame = pClump->RetPtrFrame(nFrameIndex - pClump->m_nRootNode);
+        if (nFrameIndex != 0xFF && pFrame != 0 && bChanged && pFrame->m_pMorphVertexBuffer != 0)
+        {
+            const char* pVertexData = pFrame->RetMeshVertexData();
+            if (pVertexData != 0)
+            {
+                GameRenderer::sMeshVertexBuffer* pMeshVB = *(GameRenderer::sMeshVertexBuffer* const*)(pVertexData + 0x14); // TODO typed member
+                pFrame->m_pMorphVertexBuffer->CreateVertexBuffer();
+                CopyMorphVertexBuffer(pFrame->m_pMorphVertexBuffer->m_pVertexBuffer[GameRenderer::g_nMorphBufferIndex], pMeshVB);
+                ApplyMorphSections(pFrame->m_pMorphVertexBuffer->m_pVertexBuffer[GameRenderer::g_nMorphBufferIndex], pMeshVB,
+                                   pSource, afDamage, nNumSections);
+                pFrame->m_pMorphVertexBuffer->m_bDirty = true;
+            }
+        }
+    }
+    m_bDirty = false;
 }
 
 // retail 8224C1F0

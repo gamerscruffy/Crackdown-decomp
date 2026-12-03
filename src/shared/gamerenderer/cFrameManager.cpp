@@ -42,4 +42,16 @@ bool cFrameManager::AddExtraFrame(cClump* pClump)
     }
     return false;
 }
+
+// inlined into retail 823A0218 (cClump::Term). Reads the global, not this.
+void cFrameManager::ShutDownClump(cClump* pClump)
+{
+    cFrameManager* pManager = g_pFrameManager;
+    for (unsigned int i = 0; i < pClump->m_nNumFrames; ++i)
+    {
+        pClump->m_Frames[i]->Term();
+        pManager->m_FramePool.ReturnOneInline(pClump->m_Frames[i]);
+        pClump->m_Frames[i] = 0;
+    }
+}
 } // namespace GameRenderer

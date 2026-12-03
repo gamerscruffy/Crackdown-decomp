@@ -15,6 +15,7 @@ class cFrameManager
 public:
     bool SetupClump(cClump* pClump, unsigned int nNumFrames); // retail 823B7C88 (Burn name)
     bool AddExtraFrame(cClump* pClump);                       // retail 823B7D08 (Burn name)
+    void ShutDownClump(cClump* pClump);                       // Burn name; inlined into cClump::Term (823A0218)
 
     Fun_Runtime::cPool<cFrameData, 40000> m_FramePool; // +0x00 Burn: m_FramePool
 };

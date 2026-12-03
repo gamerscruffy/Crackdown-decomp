@@ -2,6 +2,7 @@
 // Retail 8239F4E0..823A0A48 (+ 823B7C88/823B7D08 further on). PARTIAL: only the functions written so far.
 #include "gamerenderer/cClump.h"
 #include "gamerenderer/cFrameManager.h"
+#include "gamerenderer/cMorphBufferManager.h"
 
 namespace GameRenderer
 {
@@ -63,6 +64,65 @@ Fun_Runtime::RetVal cClump::Init(cClumpInfo* pInfo, unsigned char nRootNode)
     m_byte326 = 0xFF;
     m_byte327 = 0;
     return Ret_OK;
+}
+
+// retail 8239FE60. LOD 0 also gives up the frames' morph vertex buffers.
+void cClump::ShutdownGraphics(unsigned char nLOD)
+{
+    if (nLOD == 0)
+    {
+        for (unsigned int i = 0; i < m_nNumFrames; ++i)
+        {
+            m_Frames[i]->m_pMesh[0] = 0;
+            if (m_Frames[i]->m_pMorphVertexBuffer != 0)
+            {
+                m_Frames[i]->m_pMorphVertexBuffer->RemoveOwner(m_Frames[i]);
+            }
+        }
+    }
+    else
+    {
+        for (unsigned int i = 0; i < m_nNumFrames; ++i)
+        {
+            m_Frames[i]->m_pMesh[nLOD] = 0;
+        }
+    }
+    m_Unknown2F8[nLOD] = 0;
+    m_nLODMask &= ~(1 << nLOD);
+    m_Unknown2E8[nLOD] = 0;
+    m_MorphManager.ClearMorphSections();
+}
+
+// retail 823A0218
+void cClump::Term()
+{
+    m_Unknown30C = 0;
+    for (int i = 0; i < 4; ++i)
+    {
+        m_Unknown2E8[i] = 0;
+    }
+    m_pClumpInfo = 0;
+    for (int i = 0; i < 4; ++i)
+    {
+        m_Unknown2F8[i] = 0;
+    }
+    for (unsigned int i = 0; i < m_nNumFrames; ++i)
+    {
+        m_Frames[i]->Term();
+    }
+    g_pFrameManager->ShutDownClump(this);
+    m_Unknown318 = 0;
+    m_nUnknownD4 = 0;
+    m_Unknown308 = 0;
+    m_nNumFrames = 0;
+    m_nLODMask = 0;
+    m_eFadeOverrideType = 0;
+    m_nFadeAlpha = 0xFF;
+    m_bVisible = false;
+    m_byte324 = 0;
+    m_byte325 = 0;
+    m_byte326 = 0xFF;
+    m_byte327 = 0;
 }
 
 // retail 823A0918
