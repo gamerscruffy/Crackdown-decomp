@@ -25,6 +25,13 @@ class CMsg;
 namespace GameRenderer
 {
 
+// PROVISIONAL name: ten opaque RGBA colours that cMovableLight's attributes set (also read by retail 82326A90, owner
+// unknown); defined in another translation unit (its data sits far from this file's).
+extern float g_afLightColourTable[10][4]; // retail 82BAEE98
+// PROVISIONAL name: the sun direction the lighting update (retail 823A5480) blends from the Sun*Angle values; read by
+// many renderers (owner unknown).
+extern XMFLOAT3 g_SunDirection; // retail 82D9CAF0
+
 class cMovableLight : public RWS::CAttributeHandler, public RWS::CEventHandler
 {
 public:
@@ -33,6 +40,7 @@ public:
     {
         LightParams();
         bool Interpolate(const LightParams& a, const LightParams& b, float fT); // retail 823A4520 PROVISIONAL name
+        bool HandleAttribute(int nKey, const RWS::CAttributeCursor& cursor); // retail 823A7318 PROVISIONAL name
 
         float m_afAMB[3];            // +0x00 'AMB' (RGB, 0..1)
         float m_afDIR[3];            // +0x0C 'DIR' (RGB, 0..1)
@@ -90,6 +98,27 @@ public:
         float m_fG;         // +0x14 'G'
     };
 
+    // PROVISIONAL name (a guess from the keys COMN/COMX/COB/CD): 13 floats, four of these sit at +0x1064. Members are
+    // named after the attribute keys their parser 823A8D60 reads.
+    struct sCloudParams
+    {
+        bool HandleAttribute(int nKey, const RWS::CAttributeCursor& cursor); // retail 823A8D60 PROVISIONAL name
+
+        float m_fGSS;  // +0x00 'GSS'
+        float m_fCSS;  // +0x04 'CSS'
+        float m_fCDA;  // +0x08 'CDA'
+        float m_fCDB;  // +0x0C 'CDB'
+        float m_fCCS;  // +0x10 'CCS'
+        float m_fCDS;  // +0x14 'CDS'
+        float m_fCOMN; // +0x18 'COMN'
+        float m_fCOMX; // +0x1C 'COMX'
+        float m_fCOB;  // +0x20 'COB'
+        float m_fSSB;  // +0x24 'SSB'
+        float m_fSSC;  // +0x28 'SSC'
+        float m_fCD;   // +0x2C 'CD'
+        float m_fMCB;  // +0x30 'MCB'
+    };
+
     // retail 823A40F8 (inline here in retail: the allocation passes this header's path).
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
     {
@@ -135,8 +164,12 @@ private:
     float m_fUnknown1058;
     float m_fUnknown105C;
     float m_fUnknown1060;
-    float m_fUnknown1064[13]; // +0x1064 saved by SaveParams as one block
-    unsigned char m_Unknown1098[0x1434 - 0x1098];
+    sCloudParams m_Clouds[4]; // +0x1064 (SaveParams saves only [0])
+    // +0x1134..+0x1434: four parallel 24-entry tables (HandleAttributes sets entry i of each in turn).
+    float m_fUnknown1134[24][3]; // +0x1134 RGB 0..1
+    float m_fUnknown1254[24];    // +0x1254
+    float m_fUnknown12B4[24][3]; // +0x12B4 RGB 0..1
+    float m_fUnknown13D4[24];    // +0x13D4
     float m_fUnknown1434[8][3]; // +0x1434 PROVISIONAL: an RGB per vehicle palette colour (MAX_VEHICLE_PALETTE_COLOR)?
     float m_fUnknown1494[8];    // +0x1494
     float m_fUnknown14B4[8];    // +0x14B4
@@ -152,7 +185,7 @@ private:
     float m_fUnknown1514;       // +0x1514
     float m_fUnknown1518;       // +0x1518
     float m_fUnknown151C;       // +0x151C
-    float m_fUnknown1520;       // +0x1520
+    float m_fIntensityMode;     // +0x1520 PROVISIONAL name: published as g_fIntensityMode by Update
     float m_fUnknown1524;       // +0x1524
     float m_fUnknown1528;       // +0x1528
     float m_fUnknown152C;       // +0x152C
@@ -162,7 +195,12 @@ private:
     float m_fUnknown153C;       // +0x153C
     float m_fUnknown1540;       // +0x1540
     float m_fUnknown1544;       // +0x1544
-    unsigned char m_Unknown1548[0x160C - 0x1548];
+    float m_fUnknown1548;        // +0x1548
+    float m_fUnknown154C;        // +0x154C
+    float m_fUnknown1550;        // +0x1550
+    float m_fUnknown1554;        // +0x1554
+    float m_fUnknown1558[3][3];  // +0x1558 RGB 0..1
+    float m_fUnknown157C[36];    // +0x157C
     cRandGen m_RandGen; // +0x160C
     // The debug console commands, registered by the constructor (object pointer 0, category L"Game Renderer").
     Cmd::cConsoleCommand m_ShowMLDirCommand;                     // +0x1614

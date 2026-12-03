@@ -6087,8 +6087,8 @@ address,size,prolog_insns,has_eh,status,name
 0x823A9898,4904,4,0,functional,GameRenderer::cMovableLight::cMovableLight
 0x823AABC0,104,5,0,matched,GameRenderer::cMovableLight::`scalar deleting destructor'
 0x823AAC28,936,3,0,functional,GameRenderer::cMovableLight::~cMovableLight
-0x823AB038,20496,6,0,todo,sub_823AB038
-0x823B0048,628,3,0,todo,sub_823B0048
+0x823AB038,20496,6,0,functional,GameRenderer::cMovableLight::HandleAttributes
+0x823B0048,628,3,0,functional,GameRenderer::cMovableLight::Update
 0x823B02C0,544,5,0,functional,GameRenderer::cMovableLight::SaveParams
 0x823B04E0,100,3,0,matched,ConsoleCmd_ShowMLDir
 0x823B0548,104,4,0,functional,cScreenCapture::MakeNew

@@ -11,24 +11,33 @@ namespace VFX
 {
 
 // PROVISIONAL name and namespace: 0x78 bytes. The defaults (0.2 grey, 0.98/0.67/0.26, a 0.98-style phase constant,
-// 16.0) read like atmospheric scattering terms; no member names are known.
+// 16.0) read like atmospheric scattering terms. Members are named after the attribute keys their parser
+// (cMovableLight.cpp, retail 823A86E8) reads: colours are RGB 0..1 from a packed ARGB word.
 struct sSkyScattering
 {
     sSkyScattering(); // retail 825B1EF8
 
-    XMFLOAT3 m_Unknown00; // +0x00
-    XMFLOAT3 m_Unknown0C; // +0x0C
-    float m_fUnknown18;   // +0x18
-    XMFLOAT3 m_Unknown1C; // +0x1C
-    float m_fUnknown28;   // +0x28
-    XMFLOAT3 m_Unknown2C; // +0x2C starts as a copy of +0x00
-    XMFLOAT3 m_Unknown38; // +0x38 starts as a copy of +0x0C
-    XMFLOAT3 m_Unknown44; // +0x44 starts as a copy of +0x00
-    XMFLOAT3 m_Unknown50; // +0x50 starts as a copy of +0x0C
-    XMFLOAT3 m_Unknown5C; // +0x5C starts as a copy of +0x00
-    XMFLOAT3 m_Unknown68; // +0x68 starts as a copy of +0x0C
-    float m_fUnknown74;   // +0x74
+    XMFLOAT3 m_AMB;  // +0x00 'AMB'
+    XMFLOAT3 m_BC;   // +0x0C 'BC'
+    float m_fBCB;    // +0x18 'BCB'
+    XMFLOAT3 m_DC;   // +0x1C 'DC'
+    float m_fDCB;    // +0x28 'DCB'
+    XMFLOAT3 m_AMBF; // +0x2C 'AMBF' starts as a copy of +0x00
+    XMFLOAT3 m_BCF;  // +0x38 'BCF' starts as a copy of +0x0C
+    XMFLOAT3 m_AMBS; // +0x44 'AMBS' starts as a copy of +0x00
+    XMFLOAT3 m_BCS;  // +0x50 'BCS' starts as a copy of +0x0C
+    XMFLOAT3 m_AMBM; // +0x5C 'AMBM' starts as a copy of +0x00
+    XMFLOAT3 m_BCM;  // +0x68 'BCM' starts as a copy of +0x0C
+    float m_fSCB;    // +0x74 'SCB'
 };
+
+// PROVISIONAL names (the stems of the GameRenderer::cMovableLight members its Update copies into them each time of
+// day update): tuned sky values read by retail 825B5728 (this file's code range). Defined in cSkybox.cpp.
+extern float g_fUnknown1558[3][3]; // retail 82C64074 three RGB colours (0..1)
+extern float g_fUnknown1548;       // retail 82C64098
+extern float g_fUnknown154C;       // retail 82C6409C
+extern float g_fUnknown1550;       // retail 82C640A0 (Update stores the constant 0.18, not its member)
+extern float g_fUnknown1554;       // retail 82C640A4
 
 } // namespace VFX
 
