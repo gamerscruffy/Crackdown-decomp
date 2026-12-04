@@ -11,8 +11,45 @@
 namespace VFX
 {
 
-struct Mesh;
-struct SubMesh;
+// A value and the random variance around it (Burn PDB layout). Burn lists constructors only for the vector
+// instantiations; the float one is left uninitialised (cEmitterNode::GlobalUpdate 825EA468 zeroes only the Vec3s).
+template <typename T> struct ValuePlusVariance
+{
+    T Value;
+    T Variance;
+};
+
+template <> struct ValuePlusVariance<Fun_Runtime::Vec3>
+{
+    Fun_Runtime::Vec3 Value;    // +0x00
+    Fun_Runtime::Vec3 Variance; // +0x10
+
+    ValuePlusVariance() : Value(0.0f, 0.0f, 0.0f), Variance(0.0f, 0.0f, 0.0f) {}
+};
+
+// A range of sub-meshes in the effect's mesh data (Burn PDB layout).
+struct Mesh
+{
+    unsigned int NumSubMeshes; // +0x0
+    unsigned int FirstSubMesh; // +0x4
+};
+
+struct SubMesh
+{
+    unsigned int Flags;        // +0x00
+    unsigned int TextureIndex; // +0x04
+    unsigned int NumVertices;  // +0x08
+    unsigned int NumIndices;   // +0x0C
+    unsigned int VertexOffset; // +0x10
+    unsigned int FirstVertex;  // +0x14
+    unsigned int FirstIndex;   // +0x18
+};
+
+// The file name of one texture an effect uses (Burn PDB layout).
+struct ParticleTexture
+{
+    char Filename[64]; // +0x0
+};
 
 // File header in front of a .pfx: magic, then the sizes of the CPU and GPU halves.
 struct PFXFileHeader // PROVISIONAL name

@@ -130,6 +130,8 @@ public:
     static void InitShaders();
     // Inlined into the destructor: releases every texture of ms_TextureMap and empties it.
     static void FlushTextures();
+    // The texture loaded from d:\Textures\<name>, loaded once and kept in ms_TextureMap.
+    static D3DTexture* GetTexture(const char* name); // retail 825E4510 (todo)
 
     static cParticleEffectManager* ms_pInstance; // retail 82D9D8F0
 

@@ -26,6 +26,17 @@ class cParticleEffectResource
     friend class cParticleEffectInstance;
 
 public:
+    // One node's slot in an instance's node table, filled in by FixupNode (Burn PDB layout).
+    struct NodeConstructInfo
+    {
+        unsigned int Index; // +0x0
+        unsigned int Size;  // +0x4: the node factory's GetSize
+        unsigned int Block; // +0x8
+
+        // Largest first, so the nodes pack into as few blocks as possible.
+        bool operator<(const NodeConstructInfo& other) const { return Size > other.Size; }
+    };
+
     void AddRef() const { ++m_RefCount; }
     void Release() const; // retail 825DCF68: drops the reference count, destroys and frees itself at zero
     cParticleEffectResource(PFXResource* data, const bool owndata); // retail 825E6100 (owndata folded to true)
@@ -48,7 +59,20 @@ public:
     unsigned int GetNumNodeBlocks() const { return m_NumNodeBlocks; }
 
 private:
-    void Fixup(cParticleEffectDataStream* stream); // retail 825E6350 (todo)
+    // Format of each of the four parameter textures (Burn PDB layout).
+    struct ParameterTextureFormat
+    {
+        D3DFORMAT Format;    // +0x0
+        unsigned long Filter; // +0x4
+        unsigned long BPP;    // +0x8: bytes per texel
+    };
+    static const unsigned int msc_NumParameterTextureFormats = 4;
+    static const ParameterTextureFormat msc_ParameterTextureFormats[msc_NumParameterTextureFormats]; // retail 8206F4A0
+    static cParticleEffectResource* ms_pFixupResource; // retail 82DE4450: the resource being fixed up
+
+    void Fixup(cParticleEffectDataStream* stream); // retail 825E6350
+    unsigned int* FixupNode(cParticleEffectDataStream* stream, unsigned int* sync_list,
+                            NodeConstructInfo* construct_info, unsigned int* node_index); // retail 825E69E0
 
     float m_fDefaultPriority;               // +0x00
     PFXResource* m_pData;                   // +0x04

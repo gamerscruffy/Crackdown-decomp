@@ -12,6 +12,8 @@ class cParticleEffectDataStream
 public:
     cParticleEffectDataStream(void* data) : m_pData(static_cast<unsigned char*>(data)) {}
 
+    const unsigned char* GetPtr() const { return m_pData; }
+    unsigned char* GetPtr() { return m_pData; }
     void Skip(const unsigned int bytes) const { m_pData += bytes; }
     void Align(const unsigned int alignment) const
     {
@@ -24,6 +26,12 @@ public:
     {
         Align(__alignof(T));
         *ptr = reinterpret_cast<const T*>(m_pData);
+        Skip(sizeof(T) * num);
+    }
+    template <typename T> void GetPtr(T** ptr, const unsigned int num)
+    {
+        Align(__alignof(T));
+        *ptr = reinterpret_cast<T*>(m_pData);
         Skip(sizeof(T) * num);
     }
 

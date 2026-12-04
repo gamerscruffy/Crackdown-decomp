@@ -35,10 +35,10 @@ Faithful C++ decompilation of retail `Default.xex` incl. static Xbox libs; a lat
 2. `python -I tools/compile_one.py <file.cpp>` before any full build. Layout check: temporary `typedef char chk[(expr) == 0xNN ? 1 : -1];`, remove after.
 3. `build.py --fn <Name> --diff` (left = ours, right = retail); plain run = totals + 10 closest misses; `--all`; `--update` sets `matched`. Full builds take minutes: background, don't poll.
 4. `python work/reg.py ADDR=Name ...` sets functional + name.
-5. Never cat logs/`functions.csv`/maps/`build/`: grep (`tools/logsum.py <log>`). No `grep -r`/`du` on `build/`, `orig/`, `ghidra/`, `work/`. No bare `trail build` outside `Decomp/` or `../cd2_decomp` (never from the parent folder: it walks the whole tree). Searches that should also cover the CD2 decomp: `python -I tools/tsearch.py grep|ask ...` (both trail indexes in one call; REFERENCE, "trail has two indexes"). Always use this too.
+5. Never cat logs/`functions.csv`/maps/`build/`: grep (`tools/logsum.py <log>`). No `grep -r`/`du` on `build/`, `orig/`, `ghidra/`, `work/`. No bare `trail build` outside `Decomp/` or `../cd2_decomp` (never from the parent folder: it walks the whole tree). Searches that should also cover the CD2 decomp: Always use `python -I tools/tsearch.py grep|ask ...` instead of trail search commands; (both trail indexes in one call; REFERENCE, "trail has two indexes").
 6. End: build green, HANDOFF.md (<=10 lines), README progress, commit.
 
 ## Context budget
 - Triage with `todo.py` + `fn.py --no-code` (size, callers, strings); pull full C/asm only for the function about to be written, piped through `head -80`. Never dump functions "to look": unwritten dumps stay in context for good.
-- Never `Read`/`cat`/`sed` whole files (`trail skeleton` + offset/limit); no pdb class dumps without `grep`/`head`; scope `trail grep` with `--in <dir>/`; scripts print only matching rows. Read HANDOFF and this file once, REFERENCE by `grep -n` + small ranges.
+- Never `Read`/`cat`/`sed` whole files (`trail skeleton` + offset/limit); no pdb class dumps without `trail commands`/`grep`/`head`; scope `tsearch grep|ask` with `--in <dir>/`; scripts print only matching rows. Read HANDOFF and this file once, REFERENCE by `grep -n` + small ranges.
 - Tail/head build output (`tail -3`, `--diff | head -40`); never pipe `trail` through `head`/`tail`. Summarise output in one line; `--no-code` when only names/callers matter. Batch independent calls.

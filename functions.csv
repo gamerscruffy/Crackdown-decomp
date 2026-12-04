@@ -11666,8 +11666,8 @@ address,size,prolog_insns,has_eh,status,name
 0x825E6098,40,3,0,matched,SL_825E6098
 0x825E6100,128,4,0,functional,VFX::cParticleEffectResource::cParticleEffectResource
 0x825E6180,464,3,0,functional,VFX::cParticleEffectResource::~cParticleEffectResource
-0x825E6350,1676,3,0,todo,sub_825E6350
-0x825E69E0,376,3,0,todo,sub_825E69E0
+0x825E6350,1676,3,0,functional,VFX::cParticleEffectResource::Fixup
+0x825E69E0,376,3,0,functional,VFX::cParticleEffectResource::FixupNode
 0x825E6B58,360,3,0,todo,sub_825E6B58
 0x825E6CC0,104,5,0,matched,DeletingDtor_825E6CC0
 0x825E6D28,216,3,0,matched,cParticleEffectResourceHolder::~cParticleEffectResourceHolder
@@ -11696,7 +11696,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825E99E8,1376,4,0,todo,sub_825E99E8
 0x825E9F48,896,5,0,todo,sub_825E9F48
 0x825EA338,304,5,0,todo,sub_825EA338
-0x825EA468,216,5,0,todo,sub_825EA468
+0x825EA468,216,5,0,functional,VFX::cEmitterNode::GlobalUpdate
 0x825EA540,292,6,0,todo,sub_825EA540
 0x825EA668,92,4,0,matched,cTrivialVirtual_825EA668::`scalar deleting destructor'
 0x825EA6C8,116,4,0,todo,sub_825EA6C8

@@ -6,6 +6,9 @@
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "vfx/ParticleSystem/cparticleeffectdatastream.h"
 #include "vfx/ParticleSystem/particleeffectdata.h"
+#include "vfx/ParticleSystem/nodes/cParticleEffectNode.h"
+#include "vfx/ParticleSystem/nodes/cEmitterNode.h"
+#include "fundamental/cVector.h"
 #include "fundamental/Memory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cNonGameBase.h"
@@ -13,9 +16,20 @@
 #include "rws/resourcehandler.h"
 #include "rwlegacy/src/plcore/bastream.h"
 #include <float.h>
+#include <xgraphics.h>
+#include <algorithm>
 
 namespace VFX
 {
+
+const cParticleEffectResource::ParameterTextureFormat
+    cParticleEffectResource::msc_ParameterTextureFormats[msc_NumParameterTextureFormats] = {
+        {D3DFMT_LIN_A16B16G16R16F, D3DTEXF_POINT, 8},
+        {D3DFMT_LIN_G16R16F, D3DTEXF_POINT, 4},
+        {D3DFMT_LIN_A8R8G8B8, D3DTEXF_LINEAR, 4},
+        {D3DFMT_LIN_R16F, D3DTEXF_POINT, 2},
+}; // retail 8206F4A0
+cParticleEffectResource* cParticleEffectResource::ms_pFixupResource; // retail 82DE4450
 
 // retail 825E6100. The top bit of the reference count records that the resource owns its data.
 cParticleEffectResource::cParticleEffectResource(PFXResource* data, const bool owndata)
@@ -127,6 +141,157 @@ cParticleEffectResource::~cParticleEffectResource()
         delete[] m_pNodeAllocInfo;
         m_pNodeAllocInfo = 0;
     }
+}
+
+// retail 825E6350. Points the header's tables into the loaded data, loads the textures, builds the headers of the
+// parameter textures and vertex and index buffers over the GPU data, fixes up the node tree, and packs the nodes' data
+// into node blocks: m_pNodeAllocInfo gets each node's block (top byte) and offset in it.
+void cParticleEffectResource::Fixup(cParticleEffectDataStream* stream)
+{
+    ParticleEffectHeader* header;
+    stream->GetPtr(&header, 1);
+    stream->GetPtr(&header->PreRenderers, header->NumPreRenderers);
+    stream->GetPtr(&header->Renderers, header->NumRenderers);
+    stream->GetPtr(&header->PostRenderers, header->NumPostRenderers);
+    stream->GetPtr(&header->Emitters, header->NumEmitters);
+    stream->GetPtr(&header->Lights, header->NumLights);
+    stream->GetPtr(&header->BoneNames, header->NumBoneNames);
+
+    if (header->NumTextures)
+    {
+        ParticleTexture* textures;
+        stream->GetPtr(&textures, header->NumTextures);
+        m_pTextures = new D3DTexture*[header->NumTextures];
+        for (unsigned int i = 0; i < header->NumTextures; ++i)
+        {
+            m_pTextures[i] = cParticleEffectManager::GetTexture(textures[i].Filename);
+        }
+    }
+
+    stream->GetPtr(&header->GPUMeshes, header->NumGPUMeshes);
+    stream->GetPtr(&header->CPUMeshes, header->NumCPUMeshes);
+    stream->GetPtr(&header->SubMeshes, header->NumSubMeshes);
+
+    if (header->ParameterTextureSize)
+    {
+        for (unsigned int i = 0; i < msc_NumParameterTextureFormats; ++i)
+        {
+            m_pParamTexture[i] = new(eMem_Effects, __FILE__, __LINE__) D3DTexture;
+            XGSetTextureHeader(header->ParameterTexturePitch / msc_ParameterTextureFormats[i].BPP,
+                               header->ParameterTextureSize / header->ParameterTexturePitch, 1, 0,
+                               msc_ParameterTextureFormats[i].Format, D3DPOOL_DEFAULT, 0, 0, 0, m_pParamTexture[i], 0,
+                               0);
+            XGOffsetResourceAddress(m_pParamTexture[i], m_pData->GPUData);
+        }
+    }
+    if (header->GPUVertexDataSize)
+    {
+        m_pVtxBuffer = new(eMem_Effects, __FILE__, __LINE__) D3DVertexBuffer;
+        XGSetVertexBufferHeader(header->GPUVertexDataSize, 0, D3DPOOL_DEFAULT, header->ParameterTextureSize,
+                                m_pVtxBuffer);
+        XGOffsetResourceAddress(m_pVtxBuffer, m_pData->GPUData);
+    }
+    if (header->GPUIndexDataSize)
+    {
+        m_pIdxBuffer = new(eMem_Effects, __FILE__, __LINE__) D3DIndexBuffer;
+        XGSetIndexBufferHeader(header->GPUIndexDataSize, 0, D3DFMT_INDEX16, D3DPOOL_DEFAULT,
+                               header->ParameterTextureSize + header->GPUVertexDataSize, m_pIdxBuffer);
+        XGOffsetResourceAddress(m_pIdxBuffer, m_pData->GPUData);
+    }
+
+    ms_pFixupResource = this;
+    m_pNodeSyncList = new(eMem_Effects, __FILE__, __LINE__) unsigned int[header->NumNodes];
+    m_NumReservedParticles = 0;
+    m_NumSyncNodes = 0;
+    NodeConstructInfo* construct_info = new(eMem_Effects, __FILE__, __LINE__) NodeConstructInfo[header->NumNodes];
+    stream->Align(16);
+    unsigned int* sync_end = FixupNode(stream, m_pNodeSyncList, construct_info, 0);
+    ms_pFixupResource = 0;
+    m_NumSyncNodes = sync_end - m_pNodeSyncList;
+
+    stream->GetPtr(&header->CPUVertexData, header->CPUVertexDataSize);
+    stream->GetPtr(&header->CPUIndexData, header->CPUIndexDataSize / sizeof(unsigned short));
+
+    cEmitterNode::SetMaxEffectEmitters(header->NumEmitters);
+
+    // The first block starts with the instance's node and bone pointer tables.
+    const unsigned int table_size = ((header->NumNodes + header->NumBoneNames) * sizeof(void*) + 15) & ~15;
+    Fun_Runtime::cVector<unsigned int, Fun_Runtime::cAllocator<unsigned int, eMem_Effects> > block_sizes;
+    block_sizes.push_back(table_size);
+
+    std::sort(construct_info, construct_info + header->NumNodes);
+    for (unsigned int i = 0; i < header->NumNodes; ++i)
+    {
+        unsigned int block = 0;
+        for (; block < block_sizes.size(); ++block)
+        {
+            if (construct_info[i].Size + block_sizes[block] <= 1024) // a node block (cParticleEffectManager::ParticleNodeBlock)
+            {
+                break;
+            }
+        }
+        if (block == block_sizes.size())
+        {
+            block_sizes.push_back(0);
+        }
+        block_sizes[block] += construct_info[i].Size;
+        construct_info[i].Block = block;
+    }
+
+    m_NumNodeBlocks = block_sizes.size();
+    m_pNodeAllocInfo = new(eMem_Effects, __FILE__, __LINE__) unsigned int[header->NumNodes];
+    for (unsigned int block = 0; block < block_sizes.size(); ++block)
+    {
+        unsigned int offset = block == 0 ? table_size : 0;
+        for (unsigned int i = 0; i < header->NumNodes; ++i)
+        {
+            if (construct_info[i].Block == block)
+            {
+                m_pNodeAllocInfo[construct_info[i].Index] = (block << 24) | offset;
+                offset += construct_info[i].Size;
+            }
+        }
+    }
+
+    delete[] construct_info;
+}
+
+// retail 825E69E0. Walks one node of the effect tree and its children: records each node's index and size, lets its
+// factory fix up the node data, stores the size of that data in the template and lists the nodes that need syncing.
+// Returns the end of sync_list.
+unsigned int* cParticleEffectResource::FixupNode(cParticleEffectDataStream* stream, unsigned int* sync_list,
+                                                 NodeConstructInfo* construct_info, unsigned int* node_index)
+{
+    unsigned int index = 0;
+    if (node_index == 0)
+    {
+        node_index = &index;
+    }
+
+    NodeTemplate* node;
+    stream->GetPtr(&node, 1);
+
+    construct_info[*node_index].Index = *node_index;
+    construct_info[*node_index].Size =
+        cParticleEffectNodeFactory::ms_pFactoryMap[node->Type] ? cParticleEffectNodeFactory::ms_pFactoryMap[node->Type]->GetSize() : 0;
+    if (cParticleEffectNodeFactory::ms_pFactoryMap[node->Type])
+    {
+        cParticleEffectNodeFactory::ms_pFactoryMap[node->Type]->Fixup(stream);
+    }
+    node->Size = static_cast<unsigned short>(stream->GetPtr() - reinterpret_cast<unsigned char*>(node + 1));
+
+    if (cParticleEffectNodeFactory::ms_pFactoryMap[node->Type] &&
+        cParticleEffectNodeFactory::ms_pFactoryMap[node->Type]->NeedSync())
+    {
+        *sync_list++ = *node_index;
+    }
+    ++*node_index;
+
+    for (unsigned int i = 0; i < node->NumChildren; ++i)
+    {
+        sync_list = FixupNode(stream, sync_list, construct_info, node_index);
+    }
+    return sync_list;
 }
 
 // Loads .pfx resources for the RWS resource manager (Burn: cParticleEffectResourceHandler).
