@@ -37,6 +37,7 @@ namespace VFX
 
 class cParticleEffectInstance;
 class cParticleEffectResource;
+struct ParticleEffectParentPtr;
 
 // One particle in the shared particle buffer, 0x30 bytes (SetMaxParticles sizes the buffer with it). Members not
 // modelled yet.
@@ -45,16 +46,20 @@ struct Particle
     unsigned char m_Unknown0[0x30];
 };
 
-// A range of the particle buffer kept for one user, 0x10 bytes; SetMaxParticles pre-allocates 150 of them on a free
-// list linked through Next. The first three words are not modelled yet.
+// A range of the particle buffer kept for one user, 0x10 bytes (RuffKing's layout, confirmed by ReserveParticles
+// 825E48D0); SetMaxParticles pre-allocates 150 of them on a free list linked through Next.
 struct ReservedParticleRange
 {
-    unsigned char m_Unknown0[0xC];
+    Particle* Start;             // +0x00
+    Particle* End;               // +0x04
+    ReservedParticleRange* Prev; // +0x08
     ReservedParticleRange* Next; // +0x0C
 };
 
 class cParticleEffectManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
+    friend class cParticleEffectInstance;
+
 public:
     enum LoadParameterTypes
     {
@@ -77,13 +82,49 @@ public:
     static Fun_Runtime::cClass& StaticCreateClass();
     static const Fun_Runtime::cClass* ms_pcParticleEffectManagerClass; // retail 83198498
 
+    // Reads ms_pInstance instead of this. Unlike RuffKing's there is no fFadeInTime.
+    bool SpawnParticleEffect(int nEffectId, const Fun_Runtime::Mtx* pWorldMatrix, ParticleEffectParentPtr* pParent,
+                             cParticleEffectInstance** ppInstance, float fPriority, bool bUsePriority); // retail 825E3AD8
+    void TerminateParticleEffect(cParticleEffectInstance* instance); // retail 825E3F38 (no .pdata)
     int RetEffectId(const char* szEffectName); // retail 825E3E60
+
+    // All three are inlined.
+    unsigned int GetNumFreeParticles() const { return m_nMaxParticles - m_nAllocatedParticles; }
+    unsigned int GetNumActiveInstances() const
+    {
+        return (m_pNextNewEffectInstance - m_aNewEffectInstances) + (m_pNextFreeEffectInstance - m_aEffectInstances) -
+               m_nTerminatedInstances;
+    }
+    unsigned int GetNumFreeNodeBlocks() const
+    {
+        return m_NumTerminatedNodeBlocks - m_NumReservedNodeBlocks + m_NumFreeNodeBlocks;
+    }
+    // PROVISIONAL name: inlined into cParticleEffectInstance::AllocNodes; takes one node block off the free list.
+    void* AllocNodeBlock()
+    {
+        ParticleNodeBlock* nodeBlock = m_pFreeNodeBlocks;
+        --m_NumFreeNodeBlocks;
+        m_pFreeNodeBlocks = nodeBlock->Next;
+        return nodeBlock;
+    }
+    // PROVISIONAL name: inlined into cParticleEffectInstance::FreeNodes; returns one node block to the free list.
+    void FreeNodeBlock(void* block)
+    {
+        ParticleNodeBlock* nodeBlock = static_cast<ParticleNodeBlock*>(block);
+        nodeBlock->Next = m_pFreeNodeBlocks;
+        m_pFreeNodeBlocks = nodeBlock;
+        ++m_NumFreeNodeBlocks;
+    }
     // Both read ms_pInstance instead of this.
     int RegisterParticleEffectResource(const char* name, cParticleEffectResource* resource); // retail 825E0A08
     void UnregisterParticleEffectResource(const char* name);                                // retail 825E0B50
 
     void SetMaxParticles(const unsigned int max_particles); // retail 825E0CE8
     void SetMaxInstances(const unsigned int max_instances); // retail 825E0EC0
+
+    Particle* LockParticles(const unsigned int num); // retail 825E4768
+    // Reads ms_pInstance instead of this.
+    ReservedParticleRange* ReserveParticles(const unsigned int sz); // retail 825E48D0
 
     // retail 825E1BA8 (todo): loads d:\vfx\shader_particles_gpu.fx and the other particle shaders.
     static void InitShaders();
@@ -121,13 +162,15 @@ private:
 
     static const unsigned int msc_NumDownsampleBufferSizes = 5;
 
+    bool TerminateLowestPriorityInstance(const float fBelowPriority); // retail 825E3D08
     void FreeParticleBuffer();           // retail 825E0BC8
     void TermDownsampleBuffers();        // inlined into the destructor
+    bool WaitBufferRange(Particle* start, Particle* end); // retail 825E4688
 
     static void UnloadParticles(void* pObjectUntyped, wchar_t* sArgs); // retail 825E43F0
     static void EnableParticles(void* pObjectUntyped, wchar_t* sArgs); // retail 825E4428
     static void TestParticles(void* pObjectUntyped, wchar_t* sArgs);   // retail 825E3FC8 (todo)
-    static void LoadParticles(void* pObjectUntyped, wchar_t* sArgs);   // retail 825E4298 (todo)
+    static void LoadParticles(void* pObjectUntyped, wchar_t* sArgs);   // retail 825E4298
     static void AttachParticles(void* pObjectUntyped, wchar_t* sArgs); // retail 825E4468 (todo)
 
     static tTextureMap ms_TextureMap; // retail 8319849C

@@ -4,6 +4,7 @@
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "vfx/ParticleSystem/cParticleEffectResource.h"
+#include "vfx/ParticleSystem/particleeffectdata.h"
 #include "rws/attributes.h"
 #include "rws/classfactory.h"
 #include "rws/message.h"
@@ -365,6 +366,79 @@ void cParticleEffectManager::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
+// retail 825E3AD8: makes room (terminating lower-priority instances when bUsePriority is set), then creates an instance
+// of the effect. A spawner that keeps no pointer to an attached effect leaves it on the orphan list.
+bool cParticleEffectManager::SpawnParticleEffect(int nEffectId, const Fun_Runtime::Mtx* pWorldMatrix,
+                                                 ParticleEffectParentPtr* pParent, cParticleEffectInstance** ppInstance,
+                                                 float fPriority, bool bUsePriority)
+{
+    cParticleEffectManager* manager = ms_pInstance;
+    if (manager->m_EffectSpawnEnabled && nEffectId != -1)
+    {
+        bool room = true;
+        const cParticleEffectResource* resource = manager->m_vEffectResources[nEffectId];
+        const unsigned int num_particles = resource->GetMaxParticles();
+        while (manager->GetNumActiveInstances() >= manager->m_nMaxInstances ||
+               manager->GetNumFreeParticles() < num_particles ||
+               manager->GetNumFreeNodeBlocks() < resource->GetNumNodeBlocks())
+        {
+            if (!bUsePriority || !manager->TerminateLowestPriorityInstance(fPriority))
+            {
+                room = false;
+                break;
+            }
+        }
+
+        if (room)
+        {
+            cParticleEffectInstance* instance = resource->CreateInstance(pWorldMatrix, fPriority, pParent);
+            if (instance != 0)
+            {
+                manager->m_nAllocatedParticles += num_particles;
+                *manager->m_pNextNewEffectInstance++ = instance;
+                if (ppInstance != 0)
+                {
+                    instance->AddRef();
+                    *ppInstance = instance;
+                    return true;
+                }
+                if (pParent != 0)
+                {
+                    instance->SetAsOrphan();
+                }
+                return true;
+            }
+        }
+        if (ppInstance != 0)
+        {
+            *ppInstance = 0;
+        }
+    }
+    return false;
+}
+
+// retail 825E3D08: terminates the live instance with the lowest priority below fBelowPriority, if there is one.
+bool cParticleEffectManager::TerminateLowestPriorityInstance(const float fBelowPriority)
+{
+    float lowest_priority = fBelowPriority;
+    cParticleEffectInstance* lowest = 0;
+    for (cParticleEffectInstance** it = m_aEffectInstances; it < m_pNextFreeEffectInstance; ++it)
+    {
+        cParticleEffectInstance* instance = *it;
+        if (!instance->IsTerminated() && instance->GetPriority() < lowest_priority)
+        {
+            lowest_priority = instance->GetPriority();
+            lowest = instance;
+        }
+    }
+    if (lowest == 0)
+    {
+        return false;
+    }
+    TerminateParticleEffect(lowest);
+    return true;
+}
+
 // retail 825E3E60
 int cParticleEffectManager::RetEffectId(const char* szEffectName)
 {
@@ -374,6 +448,51 @@ int cParticleEffectManager::RetEffectId(const char* szEffectName)
         return -1;
     }
     return it->second;
+}
+
+// retail 825E3F38 (no .pdata): marks the instance terminated and hands back its particles and node blocks.
+void cParticleEffectManager::TerminateParticleEffect(cParticleEffectInstance* instance)
+{
+    if (instance->IsTerminated())
+    {
+        return;
+    }
+    instance->Terminate();
+    m_nAllocatedParticles -= instance->GetResource()->GetMaxParticles();
+    ++m_nTerminatedInstances;
+    if (!instance->NeedNodeAlloc())
+    {
+        m_NumTerminatedNodeBlocks += instance->GetResource()->GetNumNodeBlocks();
+    }
+}
+
+// retail 825E4298: loads d:\VFX\<name>.pfx straight from disk and registers it under that name.
+void cParticleEffectManager::LoadParticles(void* pObjectUntyped, wchar_t* sArgs)
+{
+    char name[256];
+    name[0] = '\0';
+    wcstombs(name, sArgs, sizeof(name));
+    char path[MAX_PATH];
+    _snprintf(path, MAX_PATH, "d:\\VFX\\%s.pfx", name);
+
+    HANDLE file = CreateFileA(path, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+    PFXFileHeader header;
+    DWORD bytesRead;
+    if (!ReadFile(file, &header, sizeof(header), &bytesRead, 0) || header.Magic != PFX_MAGIC)
+    {
+        return; // ORIGINAL BUG: the file handle is not closed on this path
+    }
+
+    PFXResource* data = new(eMem_Effects, __FILE__, __LINE__) PFXResource(header.CPUSize, header.GPUSize);
+    ReadFile(file, data->CPUData, header.CPUSize, &bytesRead, 0);
+    ReadFile(file, data->GPUData, header.GPUSize, &bytesRead, 0);
+    CloseHandle(file);
+    cParticleEffectResource* resource = new(eMem_Effects, __FILE__, __LINE__) cParticleEffectResource(data, true);
+    ms_pInstance->RegisterParticleEffectResource(name, resource);
 }
 
 // retail 825E43F0
@@ -388,6 +507,153 @@ void cParticleEffectManager::UnloadParticles(void* pObjectUntyped, wchar_t* sArg
 void cParticleEffectManager::EnableParticles(void* pObjectUntyped, wchar_t* sArgs)
 {
     ms_pInstance->m_EffectSpawnEnabled = _wtoi(sArgs) != 0;
+}
+
+// retail 825E4688: retires the GPU fences at the head of the fence list that lie inside [start, end), blocking on any
+// still pending. Fails while fewer than three fences are outstanding.
+bool cParticleEffectManager::WaitBufferRange(Particle* start, Particle* end)
+{
+    while (m_pBufferFenceHead != 0)
+    {
+        ParticleBufferFence* fence = m_pBufferFenceHead;
+        if (fence->Ptr < start || fence->Ptr >= end)
+        {
+            break;
+        }
+        if (m_NumBufferFences < 3)
+        {
+            return false;
+        }
+        if (D3DDevice_IsFencePending(fence->Fence))
+        {
+            ++m_NumFenceBlocks;
+            if (fence->Fence != 0)
+            {
+                D3DDevice_BlockOnFence(fence->Fence);
+            }
+        }
+        m_pBufferFenceHead = m_pBufferFenceHead->Next;
+        if (m_pBufferFenceHead == 0)
+        {
+            m_pBufferFenceTail = 0;
+        }
+        fence->Next = m_pFreeFences;
+        m_pFreeFences = fence;
+        --m_NumBufferFences;
+    }
+    return true;
+}
+
+// retail 825E4768: finds room for num particles after the buffer pointer, skipping reserved ranges and wrapping to the
+// start of the buffer once. Returns the first particle, or 0 with the buffer pointer unchanged.
+Particle* cParticleEffectManager::LockParticles(const unsigned int num)
+{
+    ReservedParticleRange* oldReserved = m_pReservedParticlePtr;
+    Particle* oldPtr = m_pParticleBufferPtr;
+    Particle* end = oldPtr + num;
+
+    if (oldReserved != 0 && oldReserved->Start < end)
+    {
+        ReservedParticleRange* range = oldReserved;
+        do
+        {
+            end = range->End + num;
+            m_pParticleBufferPtr = range->End;
+            range = range->Next;
+            m_pReservedParticlePtr = range;
+        } while (range != 0 && range->Start < end);
+
+        if (!WaitBufferRange(oldPtr, m_pParticleBufferPtr))
+        {
+            m_pParticleBufferPtr = oldPtr;
+            m_pReservedParticlePtr = oldReserved;
+            return 0;
+        }
+    }
+
+    if (end <= m_pParticleBufferEnd)
+    {
+        if (WaitBufferRange(m_pParticleBufferPtr, end))
+        {
+            return m_pParticleBufferPtr;
+        }
+        m_pParticleBufferPtr = oldPtr;
+        m_pReservedParticlePtr = oldReserved;
+        return 0;
+    }
+
+    if (WaitBufferRange(m_pParticleBufferPtr, m_pParticleBufferEnd))
+    {
+        Particle* start = m_pParticleBuffer;
+        end = start + num;
+        m_pParticleBufferPtr = start;
+        ReservedParticleRange* range = m_pReservedParticleHead;
+        m_pReservedParticlePtr = range;
+        while (range != 0 && range->Start < end)
+        {
+            end = range->End + num;
+            m_pParticleBufferPtr = range->End;
+            range = range->Next;
+            m_pReservedParticlePtr = range;
+        }
+        if (end <= m_pParticleBufferEnd && WaitBufferRange(start, end))
+        {
+            return m_pParticleBufferPtr;
+        }
+    }
+
+    m_pParticleBufferPtr = oldPtr;
+    m_pReservedParticlePtr = oldReserved;
+    return 0;
+}
+
+// retail 825E48D0: locks sz particles and keeps them out of the ring buffer as a reserved range, inserted in buffer
+// order before the current reserved-range pointer.
+ReservedParticleRange* cParticleEffectManager::ReserveParticles(const unsigned int sz)
+{
+    cParticleEffectManager* manager = ms_pInstance;
+    Particle* start = manager->LockParticles(sz);
+    if (start == 0)
+    {
+        return 0;
+    }
+    Particle* end = start + sz;
+    manager->m_pParticleBufferPtr = end;
+
+    ReservedParticleRange* range = manager->m_pFreeReservedRanges;
+    if (range == 0)
+    {
+        range = new(eMem_Effects, __FILE__, __LINE__) ReservedParticleRange;
+    }
+    else
+    {
+        manager->m_pFreeReservedRanges = range->Next;
+    }
+    range->Start = start;
+    range->End = end;
+
+    if (manager->m_pReservedParticlePtr == 0)
+    {
+        range->Next = 0;
+        range->Prev = manager->m_pReservedParticleTail;
+        manager->m_pReservedParticleTail = range;
+    }
+    else
+    {
+        range->Prev = manager->m_pReservedParticlePtr->Prev;
+        range->Next = manager->m_pReservedParticlePtr;
+        manager->m_pReservedParticlePtr->Prev = range;
+    }
+    if (range->Prev == 0)
+    {
+        manager->m_pReservedParticleHead = range;
+    }
+    else
+    {
+        range->Prev->Next = range;
+    }
+    ++manager->m_NumReservedRanges;
+    return range;
 }
 
 // retail 83198498 (initialiser 82B410E0): the class descriptor cache.

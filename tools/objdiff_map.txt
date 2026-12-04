@@ -413,7 +413,7 @@ bsearch 82ABA548  # loose
 ??__Eg_pClass_cAmbientVFXManager@@YAXXZ 82B40A68  # `dynamic initializer for g_pClass_cAmbientVFXManager'
 ??__Eg_pClass_cProjectedDecal@@YAXXZ 82B40D38  # `dynamic initializer for g_pClass_cProjectedDecal'
 ??__Eg_pClass_cVFXSurfaceProfile@@YAXXZ 82B40F78  # `dynamic initializer for g_pClass_cVFXSurfaceProfile'
-??__Eg_pClass_cParticleEffectManager@@YAXXZ 82B410E0  # `dynamic initializer for g_pClass_cParticleEffectManager'
+??__E?ms_pcParticleEffectManagerClass@cParticleEffectManager@VFX@@2PBVcClass@Fun_Runtime@@B@@YAXXZ 82B410E0  # `dynamic initializer for VFX::cParticleEffectManager::ms_pcParticleEffectManagerClass'
 ??__Eg_pClass_cParticleEffectResourceHolder@@YAXXZ 82B41300  # `dynamic initializer for g_pClass_cParticleEffectResourceHolder'
 ??__Eg_pClass_cWorldManager@@YAXXZ 82B427F0  # `dynamic initializer for g_pClass_cWorldManager'
 ??__Eg_pClass_cStaticEnvironment@@YAXXZ 82B42A68  # `dynamic initializer for g_pClass_cStaticEnvironment'
@@ -596,7 +596,7 @@ bsearch 82ABA548  # loose
 ??__EcProjectedDecal__Registrar@@YAXXZ 82B40DC8  # `dynamic initializer for cProjectedDecal__Registrar'
 ??__EcVFXSurfaceProfile__Registrar@@YAXXZ 82B41008  # `dynamic initializer for cVFXSurfaceProfile__Registrar'
 ??__EcVFXPriorityTable__Registrar@@YAXXZ 82B41058  # `dynamic initializer for cVFXPriorityTable__Registrar'
-??__EcParticleEffectManager__Registrar@@YAXXZ 82B41170  # `dynamic initializer for cParticleEffectManager__Registrar'
+??__EcParticleEffectManager__Registrar@VFX@@YAXXZ 82B41170  # `dynamic initializer for cParticleEffectManager__Registrar'
 ??__EcParticleEffectResourceHolder__Registrar@@YAXXZ 82B41390  # `dynamic initializer for cParticleEffectResourceHolder__Registrar'
 ??__EcWorldManager__Registrar@@YAXXZ 82B428E8  # `dynamic initializer for cWorldManager__Registrar'
 ??__EcStaticEnvironment__Registrar@@YAXXZ 82B42A18  # `dynamic initializer for cStaticEnvironment__Registrar'
@@ -1337,7 +1337,7 @@ bsearch 82ABA548  # loose
 ??__Es_Inherit_cOutlines2_cNonGameBase@@YAXXZ 82B3FD20
 ??__Es_Inherit_cOutlines_cNonGameBase@@YAXXZ 82B3F480
 ??__Es_Inherit_cParkedSpawnPoint_cSpawnPoint@@YAXXZ 82B2EA28
-??__Es_Inherit_cParticleEffectManager_cNonGameBase@@YAXXZ 82B41108
+??__Es_Inherit_cParticleEffectManager_cNonGameBase@VFX@@YAXXZ 82B41108
 ??__Es_Inherit_cParticleEffectResourceHolder_cNonGameBase@@YAXXZ 82B41328
 ??__Es_Inherit_cPatrolRoute_cRoute@@YAXXZ 82B012F0
 ??__Es_Inherit_cPerformanceScaler_cDebugPageHandler@@YAXXZ 82B291B8

@@ -20,6 +20,9 @@ RwStream* RwStreamReadChunkHeaderInfo(RwStream* pStream, RwChunkHeaderInfo* pChu
 // retail 8254AAF8 (Burn name; switches on the stream type: file, memory, custom callback, compressed)
 unsigned int RwStreamRead(RwStream* pStream, void* pBuffer, unsigned int nLength);
 
+// retail 8254ADC0 (RenderWare API name; advances the stream by nOffset bytes)
+RwStream* RwStreamSkip(RwStream* pStream, unsigned int nOffset);
+
 // RenderWare's byte-order fix-up for little-endian stream data (RWS attribute payloads among them). On the big-endian
 // Xbox 360 it swaps each 32-bit word in place; retail inlines the swap (as the CD2 decomp found in its HandleAttributes).
 inline void RwMemNative32(void* mem, unsigned int size)
