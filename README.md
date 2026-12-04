@@ -77,12 +77,13 @@ and *Xbox 360* are trademarks of their owners. The original game, its code, asse
 copyrighted by their owners.
 
 - **What this repository contains:** only source code written by this project's contributors (reconstructed
-  C++, tools and documentation). That code is released under the **MIT License** (see [`LICENSE`](LICENSE)),
-  and the license covers that code only.
+  C++, tools and documentation). That code is copyright © 2026 the Crackdown decompilation contributors and
+  is released under the **GNU Affero General Public License v3.0** (`AGPL-3.0-only`, see [`LICENSE`](LICENSE)).
+  The license covers that code only.
 - **What it does not contain:** no game executables, assets, disc images, development builds, PDBs or XDK
   files. They are excluded by `.gitignore` and must never be committed. You have to supply your own legally
   obtained copies to build or compare anything.
-- **Not covered by the MIT License:** the original game and its assets, the original source the
+- **Not covered by the AGPL:** the original game and its assets, the original source the
   decompilation reconstructs, and Microsoft's XDK, libraries and headers. Those stay under their owners'
   copyright and license terms.
 - This project exists for preservation, education and interoperability research. No pirated material is
