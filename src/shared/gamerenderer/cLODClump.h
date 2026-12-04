@@ -13,6 +13,8 @@ namespace GameRenderer
 {
 extern unsigned int g_nGameIndex;   // retail 82DE2708 (name from the "m_LODClumps[(GameRenderer::g_nGameIndex)]" assert string)
 extern unsigned int g_nRenderIndex; // retail 82BA9060 (PROVISIONAL name: the other index)
+// PROVISIONAL name: retail reads it as the member at +4 of an unnamed RW4 graphics object at 82D07F98.
+extern D3DDevice* g_pD3DDevice; // retail 82D07F9C
 
 class cLODClump
 {

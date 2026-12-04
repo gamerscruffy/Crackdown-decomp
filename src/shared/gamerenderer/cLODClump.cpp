@@ -12,7 +12,6 @@ unsigned int g_nGameIndex;   // retail 82DE2708
 unsigned int g_nRenderIndex; // retail 82BA9060
 cTestRenderer* g_pTestRenderer; // retail 82DE2704
 
-extern D3DDevice* g_pD3DDevice; // retail 82D07F9C
 void StopRenderThread();   // retail 826A6918 PROVISIONAL name: takes the render-thread lock and parks it (shared with cOutlines/cGlobalLightManager)
 void StartRenderThread();  // retail 826A69D0 PROVISIONAL name: releases it again
 

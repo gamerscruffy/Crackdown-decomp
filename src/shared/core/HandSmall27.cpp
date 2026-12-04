@@ -48,26 +48,6 @@ int CallB3070_0() // retail 827690A0
     return 0;
 }
 
-extern void Fn_826ACC90(int p);
-void CopyAddRef3(int* dst, int src) // retail 825A7490
-{
-    int v = *(int*)(src + 0x3080);
-    if (v != 0) {
-        Fn_826ACC90(v);
-    }
-    *dst = v;
-    v = *(int*)(src + 0x307c);
-    if (v != 0) {
-        Fn_826ACC90(v);
-    }
-    dst[1] = v;
-    v = *(int*)(src + 0x2d14);
-    if (v != 0) {
-        Fn_826ACC90(v);
-    }
-    dst[2] = v;
-}
-
 extern int Fn_826D8B18(int a, int* out);
 int SetField10Checked(int a, int b, int* p) // retail 826D59F8
 {

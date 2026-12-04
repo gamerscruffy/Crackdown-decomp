@@ -59,6 +59,7 @@ struct ReservedParticleRange
 class cParticleEffectManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
     friend class cParticleEffectInstance;
+    friend class cParticleEffectNode; // SetGlobalLighting reads the level lighting
 
 public:
     enum LoadParameterTypes

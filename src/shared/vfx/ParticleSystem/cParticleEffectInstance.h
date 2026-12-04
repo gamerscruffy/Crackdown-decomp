@@ -9,6 +9,11 @@
 #include <xtl.h>
 #include "vfx/ParticleSystem/ParticleEffectParent.h"
 
+namespace Renderer
+{
+class cCamera;
+}
+
 namespace VFX
 {
 
@@ -60,6 +65,13 @@ public:
         m_Matrix.r[2] = XMVectorInsert(mtx->m_Matrix.r[2], zero, 0, 0, 0, 0, 1);
         m_Matrix.r[3] = XMVectorInsert(mtx->m_Matrix.r[3], one, 0, 0, 0, 0, 1);
     }
+    // Which of the header's renderer lists Render draws (PROVISIONAL names: Burn passes one unsigned int, unnamed).
+    enum
+    {
+        Render_PreRenderers = 0x1,
+        Render_PostRenderers = 0x2
+    };
+    void Render(Renderer::cCamera* camera, const unsigned int pass); // retail 825E59D8
     bool Synchronise();                          // retail 825E5B38
     void FreeNodes();
     void CreateNode(const cParticleEffectDataStream* stream, cParticleEffectNode** node, cParticleEffectNode**& nodelist,

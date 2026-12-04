@@ -3,6 +3,7 @@
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "vfx/ParticleSystem/nodes/cParticleEffectNode.h"
+#include "vfx/ParticleSystem/nodes/cParticleRendererNode.h"
 #include "vfx/ParticleSystem/cParticleEffectResource.h"
 #include "vfx/ParticleSystem/cparticleeffectdatastream.h"
 #include "vfx/ParticleSystem/particleeffectdata.h"
@@ -181,6 +182,40 @@ void cParticleEffectInstance::CreateNode(const cParticleEffectDataStream* stream
         child->m_pNext = (*node)->m_pChildren;
         (*node)->m_pChildren = child;
     }
+}
+
+// retail 825E59D8. Draws one of the effect's renderer lists with the effect's parameter textures bound.
+void cParticleEffectInstance::Render(Renderer::cCamera* camera, const unsigned int pass)
+{
+    unsigned int count;
+    const unsigned int* renderers;
+    if (pass & Render_PreRenderers)
+    {
+        renderers = m_pHeader->PreRenderers;
+        count = m_pHeader->NumPreRenderers;
+    }
+    else if (pass & Render_PostRenderers)
+    {
+        renderers = m_pHeader->PostRenderers;
+        count = m_pHeader->NumPostRenderers;
+    }
+    else
+    {
+        renderers = m_pHeader->Renderers;
+        count = m_pHeader->NumRenderers;
+    }
+    if (count == 0)
+    {
+        return;
+    }
+
+    cParticleEffectNode::BeginRender(this, m_pNodes, XMVector3Length(m_Matrix.r[0]).x);
+    m_pResource->SetParameterTexture();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        static_cast<cParticleRendererNode*>(m_pNodes[renderers[i]])->Render(camera);
+    }
+    m_pResource->UnsetParameterTexture();
 }
 
 // retail 825E5B38: publishes the update's results for rendering. An instance that is no longer live gives its nodes back

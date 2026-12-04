@@ -7,6 +7,8 @@
 
 #include <xtl.h>
 #include "vfx/ParticleSystem/particleeffectdata.h"
+#include "vfx/renderstateutil.h"
+#include "gamerenderer/cLODClump.h"
 
 namespace Fun_Runtime
 {
@@ -56,7 +58,20 @@ public:
         }
         return (m_NumReservedParticles + 1) / 2 + header->MaxParticleCount;
     }
+    const ParticleEffectHeader* GetHeader() const { return static_cast<const ParticleEffectHeader*>(m_pData->CPUData); }
     unsigned int GetNumNodeBlocks() const { return m_NumNodeBlocks; }
+
+    // Const here (Burn: non-const) because instances and nodes hold their resource as a const pointer.
+    void SetParameterTexture() const; // retail 825E6B58
+    // Inlined into cParticleEffectInstance's render 825E59D8: puts back the samplers SetParameterTexture replaced.
+    void UnsetParameterTexture() const
+    {
+        D3DDevice* device = GameRenderer::g_pD3DDevice;
+        for (unsigned int i = 0; i < msc_NumParameterTextureFormats; ++i)
+        {
+            ms_OldSampler[i].Restore(device, msc_ParameterTextureStage + i);
+        }
+    }
 
 private:
     // Format of each of the four parameter textures (Burn PDB layout).
@@ -69,6 +84,9 @@ private:
     static const unsigned int msc_NumParameterTextureFormats = 4;
     static const ParameterTextureFormat msc_ParameterTextureFormats[msc_NumParameterTextureFormats]; // retail 8206F4A0
     static cParticleEffectResource* ms_pFixupResource; // retail 82DE4450: the resource being fixed up
+    static SamplerState ms_OldSampler[msc_NumParameterTextureFormats]; // retail 82D9D880
+    static const unsigned int msc_ParameterTextureStage = 16; // first of the vertex samplers the parameter textures use
+    static const unsigned int msc_TextureWidthConstant = 128; // vertex shader constant receiving the texture widths
 
     void Fixup(cParticleEffectDataStream* stream); // retail 825E6350
     unsigned int* FixupNode(cParticleEffectDataStream* stream, unsigned int* sync_list,

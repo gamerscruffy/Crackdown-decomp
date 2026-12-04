@@ -11079,10 +11079,10 @@ address,size,prolog_insns,has_eh,status,name
 0x825A7068,176,2,0,todo,sub_825A7068
 0x825A7118,224,3,0,functional,VFX::PFXResource::PFXResource
 0x825A7278,104,4,0,functional,cParticleEffectManager::MakeNew
-0x825A72F0,196,3,0,todo,sub_825A72F0
-0x825A73B8,216,3,0,todo,sub_825A73B8
-0x825A7490,104,3,0,functional,CopyAddRef3
-0x825A74F8,144,5,0,todo,sub_825A74F8
+0x825A72F0,196,3,0,functional,VFX::SamplerState::Save
+0x825A73B8,216,3,0,functional,VFX::SamplerState::Restore
+0x825A7490,104,3,0,functional,VFX::ShaderState::Save
+0x825A74F8,144,5,0,functional,VFX::ShaderState::Restore
 0x825A7588,172,3,0,matched,cOutlines::RetClass
 0x825A7638,168,4,0,todo,sub_825A7638
 0x825A76E0,3864,3,0,todo,sub_825A76E0
@@ -11656,7 +11656,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825E5448,260,3,0,functional,VFX::cParticleEffectInstance::FreeNodes
 0x825E5550,280,3,0,functional,VFX::cParticleEffectInstance::CreateNode
 0x825E5668,880,5,0,todo,sub_825E5668
-0x825E59D8,352,3,0,todo,sub_825E59D8
+0x825E59D8,352,3,0,functional,VFX::cParticleEffectInstance::Render
 0x825E5B38,260,3,0,functional,VFX::cParticleEffectInstance::Synchronise
 0x825E5C40,120,4,0,todo,sub_825E5C40
 0x825E5CB8,116,5,0,functional,NotifyAll825E5CB8
@@ -11668,7 +11668,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825E6180,464,3,0,functional,VFX::cParticleEffectResource::~cParticleEffectResource
 0x825E6350,1676,3,0,functional,VFX::cParticleEffectResource::Fixup
 0x825E69E0,376,3,0,functional,VFX::cParticleEffectResource::FixupNode
-0x825E6B58,360,3,0,todo,sub_825E6B58
+0x825E6B58,360,3,0,functional,VFX::cParticleEffectResource::SetParameterTexture
 0x825E6CC0,104,5,0,matched,DeletingDtor_825E6CC0
 0x825E6D28,216,3,0,matched,cParticleEffectResourceHolder::~cParticleEffectResourceHolder
 0x825E6E00,420,3,0,todo,sub_825E6E00
@@ -11740,9 +11740,9 @@ address,size,prolog_insns,has_eh,status,name
 0x825F0598,192,1,0,todo,sub_825F0598
 0x825F0658,244,5,0,todo,sub_825F0658
 0x825F0850,768,3,0,todo,sub_825F0850
-0x825F0B50,112,6,0,todo,sub_825F0B50
-0x825F0BC0,428,3,0,todo,sub_825F0BC0
-0x825F0D70,304,3,0,todo,sub_825F0D70
+0x825F0B50,112,6,0,matched,VFX::cParticleEffectNode::Update
+0x825F0BC0,428,3,0,functional,VFX::cParticleEffectNode::SetRenderLights
+0x825F0D70,304,3,0,functional,VFX::cParticleEffectNode::SetGlobalLighting
 0x825F0EA0,92,4,0,matched,cTrivialVirtual_825F0EA0::`scalar deleting destructor'
 0x825F0F00,412,3,0,todo,sub_825F0F00
 0x825F10A0,188,5,0,todo,sub_825F10A0
@@ -11766,13 +11766,13 @@ address,size,prolog_insns,has_eh,status,name
 0x825F2EB0,464,5,0,todo,sub_825F2EB0
 0x825F3080,212,5,0,todo,sub_825F3080
 0x825F3158,1692,4,0,todo,sub_825F3158
-0x825F37F8,372,3,0,todo,sub_825F37F8
-0x825F3970,348,3,0,todo,sub_825F3970
-0x825F3AD0,108,3,0,todo,sub_825F3AD0
-0x825F3B40,88,4,0,todo,sub_825F3B40
+0x825F37F8,372,3,0,functional,VFX::cTexturePack::cTexturePack
+0x825F3970,348,3,0,functional,VFX::cTexturePack::cTexturePack
+0x825F3AD0,108,3,0,matched,VFX::cTexturePack::FindTexture
+0x825F3B40,88,4,0,functional,VFX::cTexturePack::GetTexture
 0x825F3B98,152,5,0,todo,sub_825F3B98
-0x825F3C70,460,3,0,todo,sub_825F3C70
-0x825F3E40,108,3,0,todo,sub_825F3E40
+0x825F3C70,460,3,0,functional,VFX::FindVFXTexture
+0x825F3E40,108,3,0,matched,VFX::LoadVFXTexture
 0x825F3EB0,544,3,0,todo,sub_825F3EB0
 0x825F41E0,140,5,0,todo,sub_825F41E0
 0x825F4270,412,3,0,todo,sub_825F4270

@@ -30,6 +30,7 @@ const cParticleEffectResource::ParameterTextureFormat
         {D3DFMT_LIN_R16F, D3DTEXF_POINT, 2},
 }; // retail 8206F4A0
 cParticleEffectResource* cParticleEffectResource::ms_pFixupResource; // retail 82DE4450
+SamplerState cParticleEffectResource::ms_OldSampler[msc_NumParameterTextureFormats]; // retail 82D9D880
 
 // retail 825E6100. The top bit of the reference count records that the resource owns its data.
 cParticleEffectResource::cParticleEffectResource(PFXResource* data, const bool owndata)
@@ -292,6 +293,28 @@ unsigned int* cParticleEffectResource::FixupNode(cParticleEffectDataStream* stre
         sync_list = FixupNode(stream, sync_list, construct_info, node_index);
     }
     return sync_list;
+}
+
+// retail 825E6B58. Binds the four parameter textures to vertex samplers 16-19 (saving what was there for
+// UnsetParameterTexture) and passes each texture's width in texels to the vertex shader.
+void cParticleEffectResource::SetParameterTexture() const
+{
+    D3DDevice* device = GameRenderer::g_pD3DDevice;
+    const ParticleEffectHeader* header = GetHeader();
+    float texture_widths[msc_NumParameterTextureFormats];
+    for (unsigned int i = 0; i < msc_NumParameterTextureFormats; ++i)
+    {
+        const unsigned int stage = msc_ParameterTextureStage + i;
+        ms_OldSampler[i].Save(device, stage);
+        device->SetTexture(stage, m_pParamTexture[i]);
+        device->SetSamplerState(stage, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        device->SetSamplerState(stage, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        device->SetSamplerState(stage, D3DSAMP_MAGFILTER, msc_ParameterTextureFormats[i].Filter);
+        device->SetSamplerState(stage, D3DSAMP_MINFILTER, msc_ParameterTextureFormats[i].Filter);
+        device->SetSamplerState(stage, D3DSAMP_MIPFILTER, D3DTEXF_POINT);
+        texture_widths[i] = (float)(header->ParameterTexturePitch / msc_ParameterTextureFormats[i].BPP);
+    }
+    device->SetVertexShaderConstantF(msc_TextureWidthConstant, texture_widths, 1);
 }
 
 // Loads .pfx resources for the RWS resource manager (Burn: cParticleEffectResourceHandler).
