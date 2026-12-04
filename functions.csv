@@ -11533,7 +11533,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825DCF68,92,4,0,todo,sub_825DCF68
 0x825DD048,192,5,0,todo,cParticleEffectResourceHolder::MakeNew
 0x825DD490,408,3,0,todo,sub_825DD490
-0x825DD628,168,3,0,matched,cParticleEffectManager::RetClass
+0x825DD628,168,3,0,matched,VFX::cParticleEffectManager::StaticCreateClass
 0x825DD6D0,108,4,0,matched,ShutdownGlobal_825DD6D0
 0x825DD750,124,5,0,matched,DeletingDtor_825DD750
 0x825DD7D0,108,4,0,matched,ShutdownGlobal_825DD7D0
@@ -11620,26 +11620,26 @@ address,size,prolog_insns,has_eh,status,name
 0x825E0050,124,5,0,matched,DeletingDtor_825E0050
 0x825E00D0,108,4,0,matched,ShutdownGlobal_825E00D0
 0x825E0150,124,5,0,matched,DeletingDtor_825E0150
-0x825E01D0,1076,3,0,todo,sub_825E01D0
+0x825E01D0,1076,3,0,functional,VFX::cParticleEffectManager::cParticleEffectManager
 0x825E0608,104,5,0,matched,DeletingDtor_825E0608
-0x825E0670,916,3,0,todo,sub_825E0670
-0x825E0A08,328,3,0,todo,sub_825E0A08
-0x825E0B50,120,3,0,todo,sub_825E0B50
-0x825E0BC8,284,3,0,todo,sub_825E0BC8
-0x825E0CE8,472,3,0,todo,sub_825E0CE8
-0x825E0EC0,544,3,0,todo,sub_825E0EC0
-0x825E10E0,240,3,0,todo,sub_825E10E0
+0x825E0670,916,3,0,functional,VFX::cParticleEffectManager::~cParticleEffectManager
+0x825E0A08,328,3,0,functional,VFX::cParticleEffectManager::RegisterParticleEffectResource
+0x825E0B50,120,3,0,functional,VFX::cParticleEffectManager::UnregisterParticleEffectResource
+0x825E0BC8,284,3,0,functional,VFX::cParticleEffectManager::FreeParticleBuffer
+0x825E0CE8,472,3,0,functional,VFX::cParticleEffectManager::SetMaxParticles
+0x825E0EC0,544,3,0,functional,VFX::cParticleEffectManager::SetMaxInstances
+0x825E10E0,240,3,0,functional,VFX::cParticleEffectManager::HandleAttributes
 0x825E11D0,296,4,0,todo,sub_825E11D0
 0x825E12F8,1384,3,0,todo,sub_825E12F8
 0x825E1860,836,4,0,todo,sub_825E1860
 0x825E1BA8,7984,3,0,todo,sub_825E1BA8
 0x825E3AD8,556,4,0,todo,sub_825E3AD8
 0x825E3D08,340,3,0,todo,sub_825E3D08
-0x825E3E60,216,5,0,todo,sub_825E3E60
+0x825E3E60,216,5,0,functional,VFX::cParticleEffectManager::RetEffectId
 0x825E3FC8,720,5,0,todo,sub_825E3FC8
 0x825E4298,340,3,0,todo,sub_825E4298
-0x825E43F0,56,3,0,matched,ConsoleCmd_unload_particles
-0x825E4428,64,3,0,matched,ConsoleCmd_enable_particles
+0x825E43F0,56,3,0,matched,VFX::cParticleEffectManager::UnloadParticles
+0x825E4428,64,3,0,matched,VFX::cParticleEffectManager::EnableParticles
 0x825E4468,164,4,0,todo,sub_825E4468
 0x825E4510,372,3,0,todo,sub_825E4510
 0x825E4688,220,3,0,todo,sub_825E4688
@@ -26386,9 +26386,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82B40FA0,104,5,0,matched,`dynamic initializer for 's_Inherit_cVFXSurfaceProfile_cNonGameBase''
 0x82B41008,76,3,0,matched,`dynamic initializer for cVFXSurfaceProfile__Registrar'
 0x82B41058,76,3,0,matched,`dynamic initializer for cVFXPriorityTable__Registrar'
-0x82B410E0,40,3,0,matched,`dynamic initializer for g_pClass_cParticleEffectManager'
-0x82B41108,104,5,0,matched,`dynamic initializer for 's_Inherit_cParticleEffectManager_cNonGameBase''
-0x82B41170,76,3,0,matched,`dynamic initializer for cParticleEffectManager__Registrar'
+0x82B410E0,40,3,0,matched,`dynamic initializer for 'VFX::cParticleEffectManager::ms_pcParticleEffectManagerClass''
+0x82B41108,104,5,0,matched,`dynamic initializer for 'VFX::s_Inherit_cParticleEffectManager_cNonGameBase''
+0x82B41170,76,3,0,matched,`dynamic initializer for 'VFX::cParticleEffectManager__Registrar''
 0x82B411C0,172,4,0,todo,sub_82B411C0
 0x82B41300,40,3,0,matched,`dynamic initializer for g_pClass_cParticleEffectResourceHolder'
 0x82B41328,104,5,0,matched,`dynamic initializer for 's_Inherit_cParticleEffectResourceHolder_cNonGameBase''

@@ -53,7 +53,6 @@ void sub_82554C88();
 void sub_82562D68(void* pProfiler);
 void sub_82568F78(void* pSpeedTree);
 void sub_825AD270();
-void sub_825E0B50(void* pParticles, const char* pName);
 
 int g_nOutlinemode = 0;                    // retail 82DE4158
 int g_nCmdbuf = 1;                         // retail 82BA9048
@@ -63,7 +62,6 @@ bool g_bForcelowtextures = false;          // retail 82DE3F8F
 void* g_pAnimcamObject = 0;                // retail 82DE2574
 int g_nCltdisplayall = 0;                  // retail 82DE419C
 int g_nCltzbias = 1;                       // retail 82BA70E0
-void* g_pParticleManager = 0;              // retail 82D9D8F0
 wchar_t* g_pException = 0;                 // retail 82DE25FC
 void* g_pSpeedTree = 0;                    // retail 82DE404C
 int g_nCltsetdebugbossflags = -1;          // retail 82BA70DC
@@ -274,14 +272,6 @@ void ConsoleCmd_cltzbias(void* /*pObject*/, wchar_t* pArgs)
     g_nCltzbias = _wtoi(pArgs) != 0;
 }
 
-// retail 825E43F0: console command "unload_particles".
-void ConsoleCmd_unload_particles(void* /*pObject*/, wchar_t* pArgs)
-{
-    char szName[256];
-    wcstombs(szName, pArgs, 0x100);
-    sub_825E0B50(g_pParticleManager, szName);
-}
-
 // retail 82320BE8: console command "stop" (pObject is the console).
 void ConsoleCmd_stop(void* pObject, wchar_t* /*pArgs*/)
 {
@@ -324,12 +314,6 @@ void ConsoleCmd_ToggleNewHelicamInversion(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_scissorwater(void* pObject, wchar_t* pArgs)
 {
     ((bool*)pObject)[0x420] = _wtoi(pArgs) != 0;
-}
-
-// retail 825E4428: console command "enable_particles".
-void ConsoleCmd_enable_particles(void* /*pObject*/, wchar_t* pArgs)
-{
-    ((bool*)g_pParticleManager)[0x348] = _wtoi(pArgs) != 0;
 }
 
 // retail 82213BD8: console command "switchanim".
