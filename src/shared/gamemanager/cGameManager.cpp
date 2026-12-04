@@ -1,26 +1,177 @@
 // z:\rtw\depts\prog\libraries\shared\gamemanager\cGameManager.cpp (part)
-// The rest of cGameManager (retail size 0x2C0) is not decompiled yet.
+// cGameManager (retail 82388120..8238B4F0). Not decompiled yet: the destructor 823885C8 (it clears a static vector
+// at 83071088 whose element type is unknown), InitGameTimer 823892E0, Virtual_D8 823891B8 and the rest.
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
-#include "cGamePrototype.h"
+#include "cGameManager.h"
+#include "fundamental/tGlobalConstants.h"
+
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include <new>
 
-class cGameManager
-{
-public:
-    // retail 82388120 (13 callers, the static initialisers that register cGameManager's inheritance).
-    // PROVISIONAL name. Builds the class descriptor on first use: class ID 9, size 0x2C0.
-    static Fun_Runtime::cClass* RetClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82387490 (no .pdata)
-};
+RWS::CEventId iMsgBeginPlay; // retail 8307100C
+RWS::CEventId iMsgEndPlay; // retail 83071014
+RWS::CEventId iMsgScoreKill; // retail 8307101C
+RWS::CEventId iMsgStartMatch; // retail 83071024
+RWS::CEventId iMsgEndMatch; // retail 8307102C
+RWS::CEventId iMsgRestartPlayer; // retail 83071034
+RWS::CEventId iMsgRequestRestart; // retail 8307103C
+RWS::CEventId iMsgScoreDistrict; // retail 83071044
+RWS::CEventId iMsgScoreMarker; // retail 8307104C
+RWS::CEventId iMsgScoreDamage; // retail 83071054
+RWS::CEventId iMsgNetworkPaused; // retail 8307105C
+RWS::CEventId iMsgNetworkHostQuit; // retail 83071064
+RWS::CEventId iMsgLocalPlayerCreated; // retail 8307106C
 
+unsigned int cGameManager::ms_nGameTicks = Fun_Runtime::g_GlobalConstants.CONST_INT_0; // retail 8307107C
+unsigned int cGameManager::ms_nGameTimer = Fun_Runtime::g_GlobalConstants.CONST_INT_0; // retail 83071080
+float cGameManager::ms_fGameTimerSecs = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;  // retail 83071084
+cGameManager* cGameManager::ms_pInstance;                                              // retail 82DE2674
+
+// retail 82388120
 Fun_Runtime::cClass* cGameManager::RetClass()
 {
     static Fun_Runtime::cClass* s_pClass = new(eMem_System, __FILE__, 102) Fun_Runtime::cClass(9, "cGameManager", 0x2C0);
     return s_pClass;
+}
+
+// retail 82388310
+cGameManager::cGameManager(const RWS::CAttributePacket& attr)
+    : cNonGameBase(attr),
+      m_sString0("Jose Guerra"),
+      m_sString1(""),
+      m_sString2(""),
+      m_sString3(""),
+      m_sString4(""),
+      m_sString5(""),
+      m_sString6("")
+{
+    ms_pInstance = this;
+    m_nSetting0 = 0;
+    m_nSetting1 = 0;
+    m_nSetting2 = 0;
+    m_nSetting3 = 0;
+    m_nSetting4 = 0;
+    m_nSetting5 = 0;
+    m_ppPlayerStartsEnd = m_apPlayerStarts;
+
+    LinkMsg(RWS::iMsgRunningTick, 0x8000);
+    LinkMsg(RWS::iMsgRunningPostTick, 0x8000);
+    LinkMsg(RWS::iMsgRunningPreTick, 0x8000);
+    LinkMsg(RWS::iMsgPausedPreTick, 0x8000);
+    LinkMsg(iMsgScoreKill, 0x8000);
+    LinkMsg(iMsgRequestRestart, 0x8000);
+    LinkMsg(iMsgLocalPlayerCreated, 0x8000);
+
+    ms_nGameTimer = Fun_Runtime::g_GlobalConstants.CONST_INT_0;
+    ms_fGameTimerSecs = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+    ms_nGameTicks = ms_nGameTimer;
+    m_bFlag1D4 = false;
+    m_bFlag1D5 = false;
+    m_bFlag1D6 = true;
+    m_bFlag1D7 = false;
+    m_bFlag1D8 = false;
+    m_bFlag1D9 = false;
+    m_bFlag1DA = false;
+    m_bFlag1DB = false;
+    m_nUnknown270 = 0;
+    m_pGameTimer = 0;
+    m_nGameTimerSize = 0;
+}
+
+// retail 82388B80 (vtable +0x44)
+Fun_Runtime::RetVal cGameManager::Init(GOM::cObjectPrototype* pPrototype)
+{
+    cNonGameBase::Init(pPrototype);
+    InitGameTimer();
+    m_bFlag1D6 = true;
+    m_bFlag1D4 = false;
+    m_bFlag1D5 = false;
+    m_bFlag1D7 = false;
+    m_bFlag1DB = false;
+    ms_fGameTimerSecs = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+    ms_nGameTicks = Fun_Runtime::g_GlobalConstants.CONST_INT_0;
+    m_bFlag1D8 = false;
+    m_bFlag1D9 = false;
+    m_bFlag1DA = false;
+    m_nUnknown270 = 0;
+    ms_nGameTimer = ms_nGameTicks;
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 82388C38 (vtable +0x18)
+Fun_Runtime::RetVal cGameManager::Term()
+{
+    TermGameTimer();
+    Virtual_130();
+    cNonGameBase::Term();
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 82388CB0 (vtable +0x34): takes the game settings from the prototype it was spawned from.
+void cGameManager::Virtual_34(GOM::cObjectPrototype* pPrototype)
+{
+    cGamePrototype* pGamePrototype = static_cast<cGamePrototype*>(pPrototype);
+    m_sString0 = pGamePrototype->m_sString0;
+    m_sString1 = pGamePrototype->m_sString1;
+    m_sString2 = pGamePrototype->m_sString2;
+    m_sString3 = pGamePrototype->m_sString3;
+    m_sString4 = pGamePrototype->m_sString4;
+    m_sString5 = pGamePrototype->m_sString5;
+    m_sString6 = pGamePrototype->m_sString6;
+    m_nSetting0 = pGamePrototype->m_nSetting0;
+    m_nSetting1 = pGamePrototype->m_nSetting1;
+    m_nSetting2 = pGamePrototype->m_nSetting2;
+    m_nSetting3 = pGamePrototype->m_nSetting3;
+    m_nSetting4 = pGamePrototype->m_nSetting4;
+    m_nSetting5 = pGamePrototype->m_nSetting5;
+}
+
+// retail 82389238 (vtable +0x140)
+void cGameManager::Virtual_140(int nValue)
+{
+    m_pGameTimer->m_nUnknown08 = nValue;
+    m_pGameTimer->Virtual_08();
+}
+
+// retail 82389258 (vtable +0x144)
+void cGameManager::Virtual_144()
+{
+    m_pGameTimer->Virtual_0C();
+}
+
+// retail 82389270 (vtable +0x148)
+void cGameManager::Virtual_148(int nValue)
+{
+    m_pGameTimer->m_nUnknown08 = nValue;
+    m_pGameTimer->Virtual_04();
+}
+
+// retail 82389290 (vtable +0x104)
+void cGameManager::TermGameTimer()
+{
+    if (m_pGameTimer)
+    {
+        delete m_pGameTimer;
+        m_pGameTimer = 0;
+    }
+}
+
+// retail 8238A8B0 (vtable +0x160): appends to m_apPlayerStarts (placement new: skipped when null).
+void cGameManager::AddPlayerStart(cPlayerStart* pPlayerStart)
+{
+    new (m_ppPlayerStartsEnd) cPlayerStart*(pPlayerStart);
+    ++m_ppPlayerStartsEnd;
+}
+
+// retail 8238BEB8 (vtable +0x130; Term calls it): announces the end of play.
+void cGameManager::Virtual_130()
+{
+    RWS::CMsg msg(iMsgEndPlay, 0);
+    RWS::SendMsg(msg);
 }
 
 // retail 82B1FB88: static initialiser caching the class descriptor in 83071074 (PROVISIONAL name).
@@ -31,12 +182,6 @@ RWS_REGISTERCLASS_FN(cGameManager, cGamePrototype::MakePrototype, 0x2C0);
 
 // retail 82B1FC68: static initialiser registering the class's spawn function with the GOM (object 8307107A).
 GOM_REGISTER_SPAWNABLE(cGameManager);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* RetClass(); // retail 823982A8
-};
 
 // retail 82B1FBB0: cGameManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameManager_cNonGameBase(*cGameManager::RetClass(), *cNonGameBase::RetClass());

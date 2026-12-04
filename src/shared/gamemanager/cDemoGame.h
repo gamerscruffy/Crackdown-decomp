@@ -5,8 +5,9 @@
 #include "fundamental/cClass.h"
 #include "cGamePrototype.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "cGameManager.h"
 
-class cDemoGame
+class cDemoGame : public cGameManager
 {
 public:
     // retail 8238C078. Builds the class descriptor on first use: class ID 260, size 0x2D0.
@@ -15,6 +16,12 @@ public:
     // retail 823879A0. Retail defines it inline here (its address goes to the class registration); defined
     // out of line until that is decompiled, so only cDemoGame.cpp may include this header for now.
     static GOM::cObjectPrototype* MakePrototype(const RWS::CAttributePacket& attr);
+
+    virtual void Virtual_124(); // +0x124 retail 8238C350: cGameManager's, keeping the timer value first
+
+    unsigned char m_Unknown2C0[0x2C4 - 0x2C0];
+    int m_nEndTimer; // +0x2C4 PROVISIONAL name: the game timer's +0x20 when the match ended
+    unsigned char m_Unknown2C8[0x2D0 - 0x2C8];
 };
 
 GAME_PROTOTYPE_FACTORY(cDemoGame, 38)

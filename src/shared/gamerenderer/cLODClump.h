@@ -47,7 +47,8 @@ public:
     void Reset();                                                          // retail 823A32D8
     void TermLOD();                                                        // retail 823A33A8
     void calcPerFrameInfo(const Fun_Runtime::Vec3& camPos, const Fun_Runtime::Vec3& camLook); // retail 823A3458
-    Fun_Runtime::RetVal InitLOD(cGameBase* pGameBase, cClumpInfo* pClumpInfo, unsigned char nRootNode); // retail 823A36F8
+    // retail 823A36F8. bAddToWorld is Burn's name; cGameBase::InitClump passes true, retail's body never reads it.
+    Fun_Runtime::RetVal InitLOD(cGameBase* pGameBase, cClumpInfo* pClumpInfo, unsigned char nRootNode, bool bAddToWorld);
     void RefreshGraphics(Renderer::RuffianMesh** apMeshes);               // retail 823A3828
     void RemoveGraphics();                                                 // retail 823A3B90
     void Synchronise(unsigned int IdxFrom, unsigned int IdxTo);           // retail 823A3CB8
@@ -82,7 +83,7 @@ public:
     bool m_bFlag6EC;                                    // +0x6EC
     unsigned char m_Unknown6ED[3];
     unsigned int m_nUnknown6F0;                         // +0x6F0 cleared by the constructor and Reset
-    unsigned int m_Unknown6F4[3];                       // +0x6F4 (constructor only)
+    unsigned int m_Unknown6F4[4];                       // +0x6F4 (constructor only)
     unsigned int m_numVisiblePixels;                    // +0x704 Burn: m_numVisiblePixels (the occlusion query result lands here)
     unsigned int m_LastQueryEpoch;                      // +0x708 Burn: m_LastQueryEpoch, starts as -1
     cGameBase* m_pGameBase;                             // +0x70C Burn: m_pGameBase

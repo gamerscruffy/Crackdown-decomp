@@ -9,11 +9,14 @@
 #include "fundamental/Matrix.h"
 #include "fundamental/Vector.h"
 
+namespace GameRenderer { class cClumpInfo; }
+
 // Burn: cGameBase::cGameBasePrototype (a cObjectPrototype). Only the members retail 823960F0 reads are known; names PROVISIONAL.
 class cGameBasePrototype : public GOM::cObjectPrototype
 {
 public:
-    unsigned char m_Unknown70[0x84 - 0x70];
+    unsigned char m_Unknown70[0x80 - 0x70];
+    GameRenderer::cClumpInfo* m_pClumpInfo; // +0x80 PROVISIONAL name: InitClump builds the object's clump from it
     float m_fClumpParam84;      // +0x84 copied into the object's clump (+0x6D4)
     float m_fClumpParam88;      // +0x88 (+0x6D8)
     float m_fClumpParam8C;      // +0x8C (+0x6DC)
@@ -33,7 +36,13 @@ public:
 
     virtual Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // +0x44 retail 82395288 (overrides cNonGameBase's 82398F38, which it calls first)
     virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr);   // +0x14 retail 82395438 (overrides cNonGameBase's 82399128, which it calls first)
-    virtual Fun_Runtime::RetVal Virtual_104();                           // +0x104 PROVISIONAL name: the first virtual cGameBase adds
+    virtual Fun_Runtime::RetVal Term();                                  // +0x18 retail 82395E20
+    virtual void LeaveRenderableState();                                 // +0x7C retail 823963D8
+    virtual Fun_Runtime::RetVal Virtual_94(const Fun_Runtime::Mtx* pLocation); // +0x94 retail 82395F08: clears m_fUnknown180 first
+    virtual Fun_Runtime::RetVal TermForReuse();                          // +0x98 retail 82395EC8: clears m_fUnknown180 first
+    // The first virtuals cGameBase adds; Burn's names and order (Burn has InitUIClump between them).
+    virtual Fun_Runtime::RetVal InitClump();                             // +0x104 retail 82395FD0
+    virtual void TermClump();                                            // +0x108 retail 82396068
 
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 823960F0 PROVISIONAL name
     cNonGameBase* RetCharacterOwner(); // retail 82396CF0 PROVISIONAL name: the owner when it is a cCharacter, else 0

@@ -262,6 +262,15 @@ bool cNonGameBase::EnterRenderableState()
     return false;
 }
 
+// retail 82399AE0 (no .pdata row)
+void cNonGameBase::Virtual_80(cNonGameBase* pObject)
+{
+    if (m_pOwner != 0)
+    {
+        m_pOwner->Virtual_80(pObject);
+    }
+}
+
 // retail 82399B00 PROVISIONAL name
 bool cNonGameBase::RetResourceState()
 {

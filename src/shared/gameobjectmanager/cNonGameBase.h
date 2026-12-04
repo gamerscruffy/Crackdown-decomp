@@ -144,8 +144,8 @@ public:
     virtual void Virtual_70(); // +0x70 PROVISIONAL name
     virtual void Virtual_74(); // +0x74 PROVISIONAL name
     virtual bool EnterRenderableState(); // retail 82399A10 // +0x78
-    virtual void Virtual_7C(); // +0x7C PROVISIONAL name
-    virtual void Virtual_80(); // +0x80 PROVISIONAL name
+    virtual void LeaveRenderableState(); // +0x7C Burn name (the slot after EnterRenderableState; cGameBase's 823963D8 clears the renderable flag)
+    virtual void Virtual_80(cNonGameBase* pObject); // +0x80 PROVISIONAL name; retail 82399AE0 (no .pdata row) passes it up the owner chain
     virtual bool RetResourceState(); // +0x84 retail 82399B00 MATCH; PROVISIONAL name (slot position fits Burn RetResourceState; retail returns bool)
     virtual void Virtual_88(); // +0x88 PROVISIONAL name
     virtual unsigned int Virtual_8C(); // +0x8C PROVISIONAL name; returns a mask (cLODClump::RefreshGraphics tests bits 2/4/8: which LOD meshes the object uses)

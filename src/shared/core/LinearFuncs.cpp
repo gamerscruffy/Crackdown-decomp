@@ -3524,30 +3524,6 @@ int Linear_823685A0(int p0) // retail 823685A0
     return p0;
 }
 
-int Linear_82388CB0(int p0, int p1) // retail 82388CB0
-{
-    LinearHelper_8213C1C0((p0 + 260), (p1 + 112), 0, -1);
-    LinearHelper_8213C1C0((p0 + 288), (p1 + 140), 0, -1);
-    LinearHelper_8213C1C0((p0 + 316), (p1 + 168), 0, -1);
-    LinearHelper_8213C1C0((p0 + 344), (p1 + 196), 0, -1);
-    LinearHelper_8213C1C0((p0 + 372), (p1 + 224), 0, -1);
-    LinearHelper_8213C1C0((p0 + 400), (p1 + 252), 0, -1);
-    int v7 = LinearHelper_8213C1C0((p0 + 428), (p1 + 280), 0, -1);
-    int t1 = *(unsigned short*)(p1 + 308);
-    *(short*)(p0 + 456) = t1;
-    int t2 = *(unsigned short*)(p1 + 310);
-    *(short*)(p0 + 458) = t2;
-    int t3 = *(unsigned short*)(p1 + 312);
-    *(short*)(p0 + 460) = t3;
-    int t4 = *(unsigned short*)(p1 + 314);
-    *(short*)(p0 + 462) = t4;
-    int t5 = *(unsigned short*)(p1 + 316);
-    *(short*)(p0 + 464) = t5;
-    int t6 = *(unsigned short*)(p1 + 318);
-    *(short*)(p0 + 466) = t6;
-    return v7;
-}
-
 int Linear_8238A198(int p0) // retail 8238A198
 {
     LinearHelper_8213B6D8((p0 + 32), 1, 0);

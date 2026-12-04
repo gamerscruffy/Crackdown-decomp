@@ -1,6 +1,7 @@
-// z:\rtw\depts\prog\libraries\shared\gamemanager\JammerGame\cJammerGame.cpp (only the header's prototype factory so far)
+// z:\rtw\depts\prog\libraries\shared\gamemanager\JammerGame\cJammerGame.cpp
 #include "rws/classfactory.h"
 #include "cJammerGame.h"
+#include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
 Fun_Runtime::cClass* cJammerGame::RetClass()
@@ -8,6 +9,28 @@ Fun_Runtime::cClass* cJammerGame::RetClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 44) Fun_Runtime::cClass(264, "cJammerGame", 0x2D0);
     return s_pClass;
+}
+
+// retail 8238D9B8 (vtable +0x18). The base Term already deleted the game timer; this repeats it.
+Fun_Runtime::RetVal cJammerGame::Term()
+{
+    cGameManager::Term();
+    if (m_pObject2C4)
+    {
+        m_pObject2C4->Term();
+        delete m_pObject2C4;
+    }
+    if (m_pObject2C0)
+    {
+        m_pObject2C0->Term();
+        delete m_pObject2C0;
+    }
+    if (m_pGameTimer)
+    {
+        delete m_pGameTimer;
+        m_pGameTimer = 0;
+    }
+    return Fun_Runtime::Ret_OK;
 }
 
 // retail 82B20498: static initialiser caching the class descriptor in 830710E8 (PROVISIONAL name).
@@ -19,11 +42,6 @@ RWS_REGISTERCLASS_FN(cJammerGame, cJammerGame::MakePrototype, 0x2D0);
 // retail 82B20578: static initialiser registering the class's spawn function with the GOM (object 830710EE).
 GOM_REGISTER_SPAWNABLE(cJammerGame);
 
-class cGameManager
-{
-public:
-    static Fun_Runtime::cClass* RetClass(); // retail 82388120
-};
-
 // retail 82B204C0: cJammerGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cJammerGame_cGameManager(*cJammerGame::RetClass(), *cGameManager::RetClass());
+

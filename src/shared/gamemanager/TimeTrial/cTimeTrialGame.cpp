@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\gamemanager\TimeTrial\cTimeTrialGame.cpp (only the header's prototype factory so far)
 #include "rws/classfactory.h"
 #include "cTimeTrialGame.h"
+#include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
 Fun_Runtime::cClass* cTimeTrialGame::RetClass()
@@ -18,12 +19,6 @@ RWS_REGISTERCLASS_FN(cTimeTrialGame, cTimeTrialGame::MakePrototype, 0x2E0);
 
 // retail 82B209C0: static initialiser registering the class's spawn function with the GOM (object 83071105).
 GOM_REGISTER_SPAWNABLE(cTimeTrialGame);
-
-class cGameManager
-{
-public:
-    static Fun_Runtime::cClass* RetClass(); // retail 82388120
-};
 
 // retail 82B20908: cTimeTrialGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTimeTrialGame_cGameManager(*cTimeTrialGame::RetClass(), *cGameManager::RetClass());

@@ -18,6 +18,7 @@ class cTestRenderer
 {
 public:
     void RemoveRenderable(cLODClump* pLODClump); // retail 823B50E0 (Burn name by behaviour)
+    void RemoveLODClump(cLODClump* pLODClump);   // retail 823B5848 PROVISIONAL name (Burn's, next to RemoveRenderable): cGameBase::TermClump calls it
 
     unsigned char m_Unknown0000[0x2060];
     Fun_Runtime::cVectorip<cLODClump*, 256> m_ClumpList2060;   // +0x2060 (Burn: one of the cVectorip<cLODClump*,512> lists)

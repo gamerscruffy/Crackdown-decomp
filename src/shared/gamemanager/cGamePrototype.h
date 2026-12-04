@@ -25,7 +25,12 @@ public:
     Fun_Runtime::cString m_sString4; // +0xe0 (contents unknown yet)
     Fun_Runtime::cString m_sString5; // +0xfc (contents unknown yet)
     Fun_Runtime::cString m_sString6; // +0x118 (contents unknown yet)
-    unsigned char m_Unknown134[0x140 - 0x134];
+    unsigned short m_nSetting0; // +0x134 PROVISIONAL name (contents unknown yet; cGameManager::Virtual_34 copies it)
+    unsigned short m_nSetting1; // +0x136 PROVISIONAL name (contents unknown yet; cGameManager::Virtual_34 copies it)
+    unsigned short m_nSetting2; // +0x138 PROVISIONAL name (contents unknown yet; cGameManager::Virtual_34 copies it)
+    unsigned short m_nSetting3; // +0x13a PROVISIONAL name (contents unknown yet; cGameManager::Virtual_34 copies it)
+    unsigned short m_nSetting4; // +0x13c PROVISIONAL name (contents unknown yet; cGameManager::Virtual_34 copies it)
+    unsigned short m_nSetting5; // +0x13e PROVISIONAL name (contents unknown yet; cGameManager::Virtual_34 copies it)
 };
 
 // One per game type header (cDeathMatch.h, cSpectatorGame.h, ...): adds nothing but its own vtable. Retail's

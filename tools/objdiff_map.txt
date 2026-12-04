@@ -204,6 +204,7 @@ bsearch 82ABA548  # loose
 ?insert@?$_Tree@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@std@@QAA?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@std@@_N@2@ABU?$pair@QB_WPAVcThread@Fun_Runtime@@@2@@Z 82383BE8  # std::_Tree<std::_Tmap_traits<wchar_t const *,Fun_Runtime::cThread *,Fun_Runtime::cwstrless,Fun_Runtime::cAllocator<std::pair<wchar_t const * const ,Fun_Runtime::cThread *>,35>,0> >::insert
 ?lower_bound@?$_Tree@V?$_Tmap_traits@PB_WPAVcThread@Fun_Runtime@@Ucwstrless@2@V?$cAllocator@U?$pair@QB_WPAVcThread@Fun_Runtime@@@std@@$0CD@@2@$0A@@std@@@std@@QAA?AViterator@12@ABQB_W@Z 8253F808  # std::_Tree<std::_Tmap_traits<wchar_t const *,Fun_Runtime::cThread *,Fun_Runtime::cwstrless,Fun_Runtime::cAllocator<std::pair<wchar_t const * const ,Fun_Runtime::cThread *>,35>,0> >::lower_bound
 ??_GcGamePrototype@@UAAPAXI@Z 8238B5A8  # cGamePrototype::`scalar deleting destructor'
+??_G?$tGamePrototype@VcDeathMatch@@@@UAAPAXI@Z 8238CE50  # tGamePrototype<T> deleting destructor (retail folded all game types into one)
 ??__Eg_pClass_cDamage@@YAXXZ 82B1B358  # `dynamic initializer for g_pClass_cDamage'
 ??__Eg_pClass_cHUDDebugMessage@@YAXXZ 82B24F10  # `dynamic initializer for g_pClass_cHUDDebugMessage'
 ??__Eg_pClass_cCallBackManager@@YAXXZ 82B3BE18  # `dynamic initializer for g_pClass_cCallBackManager'

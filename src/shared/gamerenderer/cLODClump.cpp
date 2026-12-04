@@ -70,6 +70,7 @@ cLODClump::cLODClump()
     m_Unknown6F4[0] = 0;
     m_Unknown6F4[1] = 0;
     m_Unknown6F4[2] = 0;
+    m_Unknown6F4[3] = 0;
     m_numVisiblePixels = 0;
     m_LastQueryEpoch = (unsigned int)-1;
     m_pGameBase = 0;
@@ -224,7 +225,7 @@ void cLODClump::calcPerFrameInfo(const Fun_Runtime::Vec3& camPos, const Fun_Runt
 }
 
 // retail 823A36F8 (returns the status through a hidden pointer). Burn's InitLOD overload with the game base.
-Fun_Runtime::RetVal cLODClump::InitLOD(cGameBase* pGameBase, cClumpInfo* pClumpInfo, unsigned char nRootNode)
+Fun_Runtime::RetVal cLODClump::InitLOD(cGameBase* pGameBase, cClumpInfo* pClumpInfo, unsigned char nRootNode, bool bAddToWorld)
 {
     m_pCrowdSkinResource = 0;
     Fun_Runtime::RetVal result = m_LODClumps[g_nGameIndex].Init(pClumpInfo, nRootNode);

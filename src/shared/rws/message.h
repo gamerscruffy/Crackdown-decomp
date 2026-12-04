@@ -7,7 +7,15 @@
 namespace RWS
 {
 
-class CRegisteredMsgs;
+class CLinkedMsg;
+
+// Only the head of the linked-handler list is known (the inline SendMsg tests it); the rest of the record is not
+// modelled. Member name from CD2's decomp (descriptive).
+class CRegisteredMsgs
+{
+public:
+    CLinkedMsg* m_pLinkedMessages; // +0x00
+};
 
 class CEventId
 {
@@ -22,6 +30,12 @@ public:
 class CMsg
 {
 public:
+    // Inlined in retail (CD2 keeps it out of line); the reference signature has the target id as an int.
+    CMsg(const CEventId& tId, int toID)
+        : Id(tId.pEventId), pData(0), nDataSize(-1), nToId(toID), bSendNetworked(false)
+    {
+    }
+
     CRegisteredMsgs* Id;           // +0x00 the event the message was sent for
     void* pData;                   // +0x04
     int nDataSize;                 // +0x08
@@ -34,7 +48,24 @@ extern CEventId iMsgRunningPreTick;  // retail 831A4678
 extern CEventId iMsgRunningTick;     // retail 831A4680
 extern CEventId iMsgRunningPostTick; // retail 831A4688
 extern CEventId iMsgPreRenderTick;   // retail 831A4690
+extern CEventId iMsgPausedPreTick;   // retail 831A46A0 (registered by 826A6C68, name string 8206F004)
 extern CEventId iMsgSpawnGameObject; // retail 830747A8 (name string at 82071340)
+
+// The sentinel every retail send compares the message id with before testing its handler list (retail 82E08EB4).
+// Descriptive name, from CD2's decomp.
+extern CRegisteredMsgs* g_pNullMessage;
+
+bool _SendMsg(CMsg& message); // retail 82710498 (reference name, from CD2's decomp)
+
+// Inlined everywhere in retail: only messages someone has linked to are sent.
+inline bool SendMsg(CMsg& message)
+{
+    if (message.Id != g_pNullMessage && message.Id->m_pLinkedMessages != 0)
+    {
+        return _SendMsg(message);
+    }
+    return false;
+}
 
 } // namespace RWS
 

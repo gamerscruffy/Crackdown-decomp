@@ -53,7 +53,7 @@ void cLimboListManager::AddToLimbo(cNonGameBase* pObject)
     if (pObject != 0)
     {
         pObject->Virtual_68();
-        pObject->Virtual_7C();
+        pObject->LeaveRenderableState();
         sLimboEntry entry;
         entry.pObject = pObject;
         entry.pPrototype = pObject->m_pPrototype;

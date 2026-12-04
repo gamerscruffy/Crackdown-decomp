@@ -1,0 +1,158 @@
+// z:\rtw\depts\prog\libraries\shared\gamemanager\cGameManager.h (part; cGamePrototype.h holds the prototype half of
+// the same retail header). cGameManager: the GOM object every game type (cMainGame, cDeathMatch, ...) derives from.
+// Retail size 0x2C0 (its class descriptor, built by 82388120). Bases from the constructor 82388310: cNonGameBase
+// at +0x00 and GDb::cDebugPageHandler at +0x100. Vtables: 8209FE58 (primary), 8209FFD0 (CEventHandler), 8209FFE8,
+// 820A0000 (cRegisteredClass), 820A0008 (cNetRoleObject) and 820A0020 (cDebugPageHandler).
+// Burn's and RuffKing's GMan::cGameManager are a different, 0x10-byte class; only the timer statics and the
+// message names carry over. Members are PROVISIONAL names unless noted.
+#ifndef CGAMEMANAGER_H
+#define CGAMEMANAGER_H
+
+#include "gameobjectmanager/cNonGameBase.h"
+#include "graphicaldebug/cDebugPageHandler.h"
+#include "fundamental/cClass.h"
+#include "fundamental/cString.h"
+#include "fundamental/result.h"
+#include "rws/message.h"
+#include "cGamePrototype.h"
+
+namespace GOM
+{
+class cObjectPrototype;
+}
+class cPlayerStart;
+
+// Messages cGameManager.cpp defines at global scope (RuffKing's cGameManager.cpp does the same for BeginPlay,
+// EndPlay, RestartPlayer and LocalPlayerCreated). Retail registers all 13 in 823881C8 under these names.
+extern RWS::CEventId iMsgBeginPlay;          // retail 8307100C
+extern RWS::CEventId iMsgEndPlay;            // retail 83071014
+extern RWS::CEventId iMsgScoreKill;          // retail 8307101C, format "Int32 *"
+extern RWS::CEventId iMsgStartMatch;         // retail 83071024
+extern RWS::CEventId iMsgEndMatch;           // retail 8307102C, format "Int32 *"
+extern RWS::CEventId iMsgRestartPlayer;      // retail 83071034, format "Mtx *"
+extern RWS::CEventId iMsgRequestRestart;     // retail 8307103C, format "Int32 *"
+extern RWS::CEventId iMsgScoreDistrict;      // retail 83071044, format "Int32 *"
+extern RWS::CEventId iMsgScoreMarker;        // retail 8307104C, format "Int32 *"
+extern RWS::CEventId iMsgScoreDamage;        // retail 83071054, format "Int32 *"
+extern RWS::CEventId iMsgNetworkPaused;      // retail 8307105C
+extern RWS::CEventId iMsgNetworkHostQuit;    // retail 83071064
+extern RWS::CEventId iMsgLocalPlayerCreated; // retail 8307106C
+
+// PROVISIONAL name. The 0x24-byte object cGameManager allocates in 823892E0 (with cGameManager.cpp's __FILE__)
+// and keeps at +0x274. Vtable 8209FDF4 { deleting destructor 8238DE38, 8238BAF8, 8238B9F0, 82A2E8F0 };
+// cExplosionEffectManager's update reads +0x20 as a timer. Members not modelled yet.
+class cGameTimer
+{
+public:
+    virtual ~cGameTimer() {}
+    virtual void Virtual_04(); // +0x04 PROVISIONAL name
+    virtual void Virtual_08(); // +0x08 PROVISIONAL name
+    virtual void Virtual_0C(); // +0x0C PROVISIONAL name
+
+    unsigned char m_Unknown04[0x08 - 0x04];
+    int m_nUnknown08; // +0x08 cGameManager's Virtual_140/Virtual_148 store their argument here before calling Virtual_08/Virtual_04
+    unsigned char m_Unknown0C[0x10 - 0x0C];
+    int m_nState;     // +0x10 cGameManager's Virtual_124 sets 2 when the match ends
+    unsigned char m_Unknown14[0x20 - 0x14];
+    int m_nUnknown20; // +0x20 cleared by Virtual_124 (cExplosionEffectManager's update reads it as a timer)
+};
+
+class cGameManager : public cNonGameBase, public GDb::cDebugPageHandler
+{
+public:
+    cGameManager(const RWS::CAttributePacket& attr); // retail 82388310
+    virtual ~cGameManager();                         // retail 823885C8 (deleting 82388560)
+
+    // retail 82388120 (13 callers, the static initialisers that register cGameManager's inheritance).
+    // PROVISIONAL name. Builds the class descriptor on first use: class ID 9, size 0x2C0.
+    static Fun_Runtime::cClass* RetClass();
+    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82387490 (no .pdata)
+
+    virtual Fun_Runtime::RetVal Term();                                  // +0x18, retail 82388C38
+    virtual void Virtual_34(GOM::cObjectPrototype* pPrototype);          // +0x34, retail 82388CB0
+    virtual Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // +0x44, retail 82388B80
+    virtual Fun_Runtime::RetVal Virtual_D8(int nUniqueID);               // +0xD8, retail 823891B8
+
+    // New virtuals, from +0x104 (cNonGameBase's last slot is +0x100). PROVISIONAL names throughout.
+    virtual void TermGameTimer();  // +0x104 retail 82389290: deletes m_pGameTimer (Term and the destructor call it)
+    virtual void InitGameTimer();  // +0x108 retail 823892E0: allocates m_pGameTimer (Init(proto) calls it)
+    virtual void Virtual_10C();    // +0x10C retail 82389620
+    virtual void Virtual_110();    // +0x110 retail 823893E8
+    virtual void Virtual_114();    // +0x114 retail 8238AE28
+    virtual void Virtual_118();    // +0x118 retail 8238B028
+    virtual void Virtual_11C();    // +0x11C
+    virtual void Virtual_120();    // +0x120
+    // +0x124 retail 8238D428. Defined in this header: retail emits it in cSphereGame.cpp's address range.
+    // Stops the game timer and announces the end of the match.
+    virtual void Virtual_124()
+    {
+        m_pGameTimer->m_nState = 2;
+        m_pGameTimer->m_nUnknown20 = 0;
+        RWS::CMsg msg(iMsgEndMatch, 0);
+        RWS::SendMsg(msg);
+    }
+    virtual void Virtual_128();    // +0x128 retail 8238C3D0
+    virtual void Virtual_12C();    // +0x12C retail 8238B020
+    virtual void Virtual_130();    // +0x130 retail 8238BEB8 (Term calls it)
+    virtual void Virtual_134();    // +0x134 retail 8238B220
+    virtual void Virtual_138();    // +0x138
+    virtual void Virtual_13C();    // +0x13C
+    virtual void Virtual_140(int nValue); // +0x140 retail 82389238 (no .pdata row)
+    virtual void Virtual_144();           // +0x144 retail 82389258 (no .pdata row)
+    virtual void Virtual_148(int nValue); // +0x148 retail 82389270 (no .pdata row)
+    virtual void Virtual_14C();    // +0x14C (cGameBase's Init calls it with the new object)
+    virtual void Virtual_150();    // +0x150
+    virtual void Virtual_154();    // +0x154 retail 8238A7F8
+    virtual void Virtual_158();    // +0x158 retail 823874B0
+    virtual void Virtual_15C();    // +0x15C
+    // +0x160 retail 8238A8B0 (no .pdata row). PROVISIONAL name: each cPlayerStart passes itself on BeginPlay.
+    virtual void AddPlayerStart(cPlayerStart* pPlayerStart);
+    virtual void Virtual_164();    // +0x164 retail 8238AC10
+    virtual void Virtual_168();    // +0x168 retail 8238A8D0
+    virtual void Virtual_16C();    // +0x16C retail 8238FE58
+    virtual int Virtual_170();     // +0x170 retail 8213FFA8 (-1: no teams; else the local team, see cPlayerStart)
+    virtual void Virtual_174();    // +0x174 retail 823899C0
+
+    // Burn's/RuffKing's GMan::cGameManager names and order; retail 8307107C / 83071080 / 83071084.
+    static unsigned int ms_nGameTicks;
+    static unsigned int ms_nGameTimer;
+    static float ms_fGameTimerSecs;
+
+    static cGameManager* ms_pInstance; // retail 82DE2674 PROVISIONAL name: set by the constructor, cleared by the destructor
+
+    // Copied from the prototype's strings by Virtual_34; the constructor's default for the first is "Jose Guerra".
+    Fun_Runtime::cString m_sString0; // +0x104
+    Fun_Runtime::cString m_sString1; // +0x120
+    Fun_Runtime::cString m_sString2; // +0x13C
+    Fun_Runtime::cString m_sString3; // +0x158
+    Fun_Runtime::cString m_sString4; // +0x174
+    Fun_Runtime::cString m_sString5; // +0x190
+    Fun_Runtime::cString m_sString6; // +0x1AC
+    // Copied from the prototype's m_nSetting0..5 by Virtual_34.
+    unsigned short m_nSetting0; // +0x1C8
+    unsigned short m_nSetting1; // +0x1CA
+    unsigned short m_nSetting2; // +0x1CC
+    unsigned short m_nSetting3; // +0x1CE
+    unsigned short m_nSetting4; // +0x1D0
+    unsigned short m_nSetting5; // +0x1D2
+    // Flags the constructor and Init(proto) reset (only +0x1D6 starts true).
+    bool m_bFlag1D4; // +0x1D4
+    bool m_bFlag1D5; // +0x1D5
+    bool m_bFlag1D6; // +0x1D6
+    bool m_bFlag1D7; // +0x1D7
+    bool m_bFlag1D8; // +0x1D8
+    bool m_bFlag1D9; // +0x1D9
+    bool m_bFlag1DA; // +0x1DA
+    bool m_bFlag1DB; // +0x1DB
+    unsigned char m_Unknown1DC[0x1E0 - 0x1DC];
+    cPlayerStart** m_ppPlayerStartsEnd; // +0x1E0 next free m_apPlayerStarts entry (constructor: the first)
+    unsigned char m_Unknown1E4[0x1F0 - 0x1E4];
+    cPlayerStart* m_apPlayerStarts[32]; // +0x1F0 filled by AddPlayerStart
+    unsigned int m_nUnknown270;       // +0x270 cleared by the constructor and Init(proto)
+    cGameTimer* m_pGameTimer;         // +0x274
+    unsigned int m_nGameTimerSize;    // +0x278 InitGameTimer stores sizeof(cGameTimer) (0x24)
+    wchar_t m_szPageName[0x20];       // +0x27C InitGameTimer copies L"Game" in (cDebugPageHandler page name)
+    unsigned char m_Unknown2BC[0x2C0 - 0x2BC];
+};
+
+#endif // CGAMEMANAGER_H
