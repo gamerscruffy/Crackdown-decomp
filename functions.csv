@@ -6018,10 +6018,10 @@ address,size,prolog_insns,has_eh,status,name
 0x823A1DC8,868,3,0,todo,sub_823A1DC8
 0x823A2130,732,2,0,todo,sub_823A2130
 0x823A2410,260,3,0,todo,sub_823A2410
-0x823A2518,520,4,0,todo,sub_823A2518
-0x823A2720,1532,4,0,todo,sub_823A2720
+0x823A2518,520,4,0,functional,GameRenderer::CalculateNodeType
+0x823A2720,1532,4,0,functional,GameRenderer::cLOD0Resource::Load
 0x823A2D20,180,1,0,todo,sub_823A2D20
-0x823A2DD8,152,4,0,todo,sub_823A2DD8
+0x823A2DD8,152,4,0,matched,GameRenderer::cLOD0Resource::UnLoad
 0x823A2EB0,496,3,0,functional,GameRenderer::cLODClump::cLODClump
 0x823A30A0,232,3,0,functional,GameRenderer::cLODClump::~cLODClump
 0x823A3188,332,3,0,functional,GameRenderer::cLODClump::StopUsing

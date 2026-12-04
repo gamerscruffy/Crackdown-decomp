@@ -4,6 +4,19 @@
 
 struct RwStream;
 
+// RenderWare's RwChunkHeaderInfo (20 bytes).
+struct RwChunkHeaderInfo
+{
+    unsigned int type;     // +0x00
+    unsigned int length;   // +0x04
+    unsigned int version;  // +0x08
+    unsigned int buildNum; // +0x0C
+    int isComplex;         // +0x10
+};
+
+// retail 8254A778 (RenderWare API name; reads the chunk header, fills the info, 0 on failure)
+RwStream* RwStreamReadChunkHeaderInfo(RwStream* pStream, RwChunkHeaderInfo* pChunkHeaderInfo);
+
 // retail 8254AAF8 (Burn name; switches on the stream type: file, memory, custom callback, compressed)
 unsigned int RwStreamRead(RwStream* pStream, void* pBuffer, unsigned int nLength);
 

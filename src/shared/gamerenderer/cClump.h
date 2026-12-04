@@ -16,26 +16,63 @@ namespace Renderer { class RuffianMesh; }
 
 namespace GameRenderer
 {
-// Burn: GameRenderer::cNodeInfo, 0x70 bytes. Only the members retail's cClump code reads are named.
+// Burn: GameRenderer::cNodeInfo, 0x70 bytes. Names from Burn; layout confirmed by retail's cLOD0Resource::Load.
+// Burn's m_AABB is a Fun_Runtime::tAABB (two Vec3); kept as two vectors here like cClumpInfo's.
 struct cNodeInfo
 {
+    // Inlined into the array new in retail cLOD0Resource::Load (823A2720): identity transform, the AABB's
+    // x/y/z zeroed (w left alone), 0xFF for "no node", m_nFlags left alone.
+    cNodeInfo()
+        : name(0), nHashName(0), m_nNodeIndex(0), m_nParent(0xFF), m_nFirstChild(0xFF), m_nNextSibling(0xFF),
+          m_nType(0), m_nHandleIndex(0xFF), m_nCollisionModelIndex(0xFF)
+    {
+        m_vBoundsMin.x = 0.0f; m_vBoundsMin.y = 0.0f; m_vBoundsMin.z = 0.0f;
+        m_vBoundsMax.x = 0.0f; m_vBoundsMax.y = 0.0f; m_vBoundsMax.z = 0.0f;
+    }
+
     Fun_Runtime::Mtx m_OrigTransform; // +0x00 Burn: m_OrigTransform
-    unsigned char m_Unknown40[0x6A - 0x40]; // Burn: m_AABB, name, nHashName, m_nNodeIndex, m_nParent
-    unsigned char m_nFirstChild;  // +0x6A Burn: m_nFirstChild (0xFF = none)
-    unsigned char m_nNextSibling; // +0x6B Burn: m_nNextSibling (0xFF = none)
-    unsigned char m_nType;        // +0x6C Burn: m_nType
-    unsigned char m_Unknown6D[3]; // Burn: m_nFlags, m_nHandleIndex, m_nCollisionModelIndex
+    __vector4 m_vBoundsMin;           // +0x40 Burn: m_AABB
+    __vector4 m_vBoundsMax;           // +0x50
+    char* name;                       // +0x60 Burn: name
+    unsigned int nHashName;           // +0x64 Burn: nHashName
+    unsigned char m_nNodeIndex;       // +0x68 Burn: m_nNodeIndex
+    unsigned char m_nParent;          // +0x69 Burn: m_nParent (0xFF = none)
+    unsigned char m_nFirstChild;      // +0x6A Burn: m_nFirstChild (0xFF = none)
+    unsigned char m_nNextSibling;     // +0x6B Burn: m_nNextSibling (0xFF = none)
+    unsigned char m_nType;            // +0x6C Burn: m_nType (cLOD0Resource.cpp's CalculateNodeType)
+    unsigned char m_nFlags;           // +0x6D Burn: m_nFlags
+    unsigned char m_nHandleIndex;     // +0x6E Burn: m_nHandleIndex
+    unsigned char m_nCollisionModelIndex; // +0x6F Burn: m_nCollisionModelIndex
 };
 
-// Burn: cClumpInfo is 0x40 bytes. Names from Burn; the layout up to +0x24 is confirmed by retail.
+// Burn: GameRenderer::tMarkerSetup, 2 bytes.
+struct tMarkerSetup
+{
+    unsigned char m_nNumberOfInstances; // +0x00 Burn
+    unsigned char m_nDataOffset;        // +0x01 Burn
+};
+
+// Burn: cClumpInfo is 0x40 bytes. Names from Burn; layout confirmed by retail's cLOD0Resource::Load.
 class cClumpInfo
 {
 public:
-    __vector4 m_vBoundsMin; // +0x00 PROVISIONAL name: retail sums +0x00 and +0x10 and halves it (the AABB centre)
+    // Inlined into retail cLOD0Resource::Load (823A2720): only the bounds' x/y/z are zeroed.
+    cClumpInfo()
+    {
+        m_vBoundsMin.x = 0.0f; m_vBoundsMin.y = 0.0f; m_vBoundsMin.z = 0.0f;
+        m_vBoundsMax.x = 0.0f; m_vBoundsMax.y = 0.0f; m_vBoundsMax.z = 0.0f;
+    }
+
+    __vector4 m_vBoundsMin; // +0x00 Burn: m_AABB (retail sums +0x00 and +0x10 and halves it: the AABB centre)
     __vector4 m_vBoundsMax; // +0x10
     unsigned int m_nNumNodes; // +0x20 Burn: m_nNumNodes
     cNodeInfo* m_pNodes;      // +0x24 Burn: m_pNodes
-    unsigned char m_Unknown28[0x40 - 0x28]; // Burn: m_nType, m_nNumPartNames, m_nNumMarkerNodes, part/marker tables
+    unsigned int m_nType;     // +0x28 Burn: m_nType (the INFO chunk id the data was loaded from, 0x1FF01/0x1FF02)
+    unsigned int m_nNumPartNames;   // +0x2C Burn: m_nNumPartNames
+    unsigned int m_nNumMarkerNodes; // +0x30 Burn: m_nNumMarkerNodes
+    unsigned char* m_aPartNameIndex;    // +0x34 Burn: m_aPartNameIndex
+    tMarkerSetup* m_aMarkerNodeSetup;   // +0x38 Burn: m_aMarkerNodeSetup
+    unsigned char* m_aMarkerNodeData;   // +0x3C Burn: m_aMarkerNodeData
 };
 
 class cClump
