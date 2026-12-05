@@ -35,4 +35,15 @@ inline void RwMemNative32(void* mem, unsigned int size)
     }
 }
 
+// The 16-bit form: swaps each halfword in place (retail inlines it; cGamePrototype::HandleAttributes 8238B6E0).
+inline void RwMemNative16(void* mem, unsigned int size)
+{
+    unsigned short* pHalves = (unsigned short*)mem;
+    for (unsigned int i = 0; i < size / 2; ++i)
+    {
+        unsigned short x = pHalves[i];
+        pHalves[i] = (unsigned short)((x << 8) | (x >> 8));
+    }
+}
+
 #endif // RWLEGACY_BASTREAM_H

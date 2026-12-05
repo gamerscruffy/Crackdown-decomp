@@ -262,6 +262,36 @@ void cGameBase::InitFromPrototype(const cGameBasePrototype* pPrototype)
     }
 }
 
+// retail 823961B0 (vtable +0x04): the same health entries as Init, without the clump and transform set-up.
+void cGameBase::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cGameBase";
+    cursor.Step(0);
+    const RWS::CAttributePacket* pEntry = &attr;
+    while (pEntry->m_nNextOffset != 0)
+    {
+        if (pEntry->m_nType == 0)
+        {
+            m_fFullHealth = ReadLittleEndianFloat(pEntry->m_Data[0]);
+        }
+        else if (pEntry->m_nType == 1)
+        {
+            if (m_fFullHealthMultiplier * m_fFullHealth == 0.0f)
+            {
+                m_fHealth = g_fDefaultHealth82BAE744;
+            }
+            else
+            {
+                m_fHealth = m_fFullHealthMultiplier * m_fFullHealth * ReadLittleEndianFloat(pEntry->m_Data[0]);
+            }
+        }
+        pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
+
 // retail 823963D8 (vtable +0x7C)
 void cGameBase::LeaveRenderableState()
 {

@@ -34,6 +34,7 @@ public:
     cGameBase(const RWS::CAttributePacket& attr); // retail 82395168 (called by the MakeNew of derived classes). 82394FE8 is the
                                                   // other constructor (reached with r4 = 0 from static objects); not written yet
 
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // +0x04 retail 823961B0 (Burn's name; derived parsers call it first)
     virtual Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // +0x44 retail 82395288 (overrides cNonGameBase's 82398F38, which it calls first)
     virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr);   // +0x14 retail 82395438 (overrides cNonGameBase's 82399128, which it calls first)
     virtual Fun_Runtime::RetVal Term();                                  // +0x18 retail 82395E20

@@ -13,16 +13,16 @@ structure. Bugs in the original are kept on purpose and marked `// ORIGINAL BUG:
 
 ## Progress
 
-The retail executable has **27,487 functions** (from its `.pdata` table plus leaf functions without unwind
+The retail executable has **27,490 functions** (from its `.pdata` table plus leaf functions without unwind
 data), about **9.97 MB** of code. That count includes statically linked XDK, D3D and C runtime code.
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 5229 | 19.02 % | 578,880 | 5.81 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2602 | 9.47 % | 492,696 | 4.94 % |
-| `todo` | 19659 | 71.51 % | 8,900,024 | 89.25 % |
+| `matched`: byte-identical when built with the XDK | 5232 | 19.03 % | 579,164 | 5.81 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2606 | 9.48 % | 494,436 | 4.96 % |
+| `todo` | 19652 | 71.49 % | 8,898,000 | 89.23 % |
 
-**Rough estimate: about 10 % done by code size** (28.5 % of functions and 10.7 % of code bytes decompiled; 19.0 % of functions and 5.8 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
+**Rough estimate: about 10 % done by code size** (28.5 % of functions and 10.8 % of code bytes decompiled; 19.0 % of functions and 5.8 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 These numbers come from `functions.csv` (as of 2026-12-04).

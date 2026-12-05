@@ -2132,3 +2132,7 @@ LoadLocals 82ADE4B0
 ??__EcMovableLight__Registrar@GameRenderer@@YAXXZ 82B22AD8
 ??_GcMovableLight@GameRenderer@@UAAPAXI@Z 823AABC0
 ?MakeNew@cMovableLight@GameRenderer@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@4@@Z 823A40F8
+?clear@ios_base@std@@QAAXH_N@Z 82188EC8
+??1locale@std@@QAA@XZ 82188798
+??0locale@std@@QAA@ABV01@@Z 82188850
+??_G?$basic_cStringStream1024@_W@Fun_Runtime@@UAAPAXI@Z 8231BE80

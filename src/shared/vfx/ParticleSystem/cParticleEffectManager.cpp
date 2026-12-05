@@ -5,6 +5,7 @@
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "vfx/ParticleSystem/cParticleEffectResource.h"
 #include "vfx/ParticleSystem/particleeffectdata.h"
+#include "vfx/VFXTexture.h"
 #include "rws/attributes.h"
 #include "rws/classfactory.h"
 #include "rws/message.h"
@@ -507,6 +508,44 @@ void cParticleEffectManager::UnloadParticles(void* pObjectUntyped, wchar_t* sArg
 void cParticleEffectManager::EnableParticles(void* pObjectUntyped, wchar_t* sArgs)
 {
     ms_pInstance->m_EffectSpawnEnabled = _wtoi(sArgs) != 0;
+}
+
+// retail 825E4510
+D3DTexture* cParticleEffectManager::GetTexture(const char* name)
+{
+    char baseName[MAX_PATH];
+    const char* pExtension = strchr(name, '.');
+    if (pExtension != 0)
+    {
+        strncpy(baseName, name, pExtension - name);
+        baseName[pExtension - name] = '\0';
+    }
+    else
+    {
+        strcpy(baseName, name);
+    }
+
+    tTextureMap::iterator it = ms_TextureMap.find(Fun_Runtime::cString(baseName));
+    if (it == ms_TextureMap.end())
+    {
+        char path[MAX_PATH];
+        _snprintf(path, MAX_PATH, "d:\\Textures\\%s", name);
+        D3DTexture* pTexture = 0;
+        if (FAILED(LoadVFXTexture(GameRenderer::g_pD3DDevice, path, &pTexture)))
+        {
+            return 0;
+        }
+        if (pTexture != 0)
+        {
+            it = ms_TextureMap.insert(tTextureMap::value_type(Fun_Runtime::cString(baseName), pTexture)).first;
+        }
+    }
+    if (it == ms_TextureMap.end())
+    {
+        return 0;
+    }
+    it->second->AddRef();
+    return it->second;
 }
 
 // retail 825E4688: retires the GPU fences at the head of the fence list that lie inside [start, end), blocking on any

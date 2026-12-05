@@ -1145,9 +1145,9 @@ address,size,prolog_insns,has_eh,status,name
 0x821884F8,220,3,0,todo,sub_821884F8
 0x82188600,224,3,0,todo,sub_82188600
 0x82188708,140,4,0,todo,sub_82188708
-0x82188798,72,3,0,todo,sub_82188798
+0x82188798,72,3,0,matched,std::locale::~locale
 0x821887E0,112,4,0,matched,std::locale::facet::_Decref
-0x82188850,104,5,0,todo,sub_82188850
+0x82188850,104,5,0,matched,std::locale::locale
 0x821888B8,84,4,0,matched,std::locale::facet::_Incref
 0x82188910,192,3,0,todo,sub_82188910
 0x821889D0,108,4,0,todo,sub_821889D0
@@ -1162,7 +1162,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82188D88,80,4,0,todo,sub_82188D88
 0x82188DD8,100,3,0,todo,sub_82188DD8
 0x82188E40,132,5,0,todo,sub_82188E40
-0x82188EC8,288,3,0,todo,sub_82188EC8
+0x82188EC8,288,3,0,functional,std::ios_base::clear
 0x82188FE8,96,3,0,functional,std::logic_error::logic_error
 0x82189048,132,5,0,todo,sub_82189048
 0x821890F0,80,4,0,matched,Linear_821890F0
@@ -4509,7 +4509,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8231BC58,220,3,0,todo,sub_8231BC58
 0x8231BD38,200,3,0,functional,basic_cStringStream1024<wchar_t>::basic_cStringStream1024
 0x8231BE00,128,4,0,matched,Fun_Runtime::basic_cStringStream1024<wchar_t>::~basic_cStringStream1024<wchar_t>
-0x8231BE80,108,3,0,todo,sub_8231BE80
+0x8231BE80,108,3,0,matched,Fun_Runtime::basic_cStringStream1024<wchar_t>::`scalar deleting destructor'
 0x8231BEF0,224,3,0,todo,sub_8231BEF0
 0x8231BFD0,200,5,0,matched,std::basic_streambuf<wchar_t;std::char_traits<wchar_t> >::basic_streambuf<wchar_t;std::char_traits<wchar_t> >
 0x8231C098,272,3,0,todo,sub_8231C098
@@ -5716,7 +5716,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8238B4F0,184,4,0,matched,cGamePrototype::cGamePrototype
 0x8238B5A8,104,5,0,matched,cGamePrototype::`scalar deleting destructor'
 0x8238B610,208,4,0,matched,cGamePrototype::~cGamePrototype
-0x8238B6E0,764,3,0,todo,sub_8238B6E0
+0x8238B6E0,764,3,0,functional,cGamePrototype::HandleAttributes
 0x8238BC28,168,3,0,matched,cDeathMatch::RetClass
 0x8238BCD0,168,5,0,todo,sub_8238BCD0
 0x8238BD80,308,5,0,todo,sub_8238BD80
@@ -5869,7 +5869,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82395FD0,152,3,0,matched,cGameBase::InitClump
 0x82396068,132,5,0,functional,cGameBase::TermClump
 0x823960F0,188,3,0,functional,cGameBase::InitFromPrototype
-0x823961B0,316,3,0,todo,sub_823961B0
+0x823961B0,316,3,0,functional,cGameBase::HandleAttributes
 0x823962F0,232,3,0,todo,sub_823962F0
 0x823963D8,140,4,0,matched,cGameBase::LeaveRenderableState
 0x82396468,784,5,0,todo,sub_82396468
@@ -11641,7 +11641,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825E43F0,56,3,0,matched,VFX::cParticleEffectManager::UnloadParticles
 0x825E4428,64,3,0,matched,VFX::cParticleEffectManager::EnableParticles
 0x825E4468,164,4,0,todo,sub_825E4468
-0x825E4510,372,3,0,todo,sub_825E4510
+0x825E4510,372,3,0,functional,VFX::cParticleEffectManager::GetTexture
 0x825E4688,220,3,0,functional,VFX::cParticleEffectManager::WaitBufferRange
 0x825E4768,356,3,0,functional,VFX::cParticleEffectManager::LockParticles
 0x825E48D0,252,3,0,functional,VFX::cParticleEffectManager::ReserveParticles

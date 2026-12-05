@@ -13,6 +13,8 @@ class cGamePrototype : public GOM::cNonGameBasePrototype
 public:
     cGamePrototype(const RWS::CAttributePacket& attr); // retail 8238B4F0
     virtual ~cGamePrototype();                         // retail 8238B610 (deleting: 8238B5A8)
+    // retail 8238B6E0 (vtable 820A002C slot +0x04): the resources, then the "cGameManager" entries 0..12.
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr);
 
     // retail 82387418 (cGameManager.h line 110). The prototype factory of the base game type. Retail
     // defines it inline in the header (its address goes to the class registration, not decompiled yet).
