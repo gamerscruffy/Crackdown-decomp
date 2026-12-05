@@ -16,7 +16,6 @@ extern void* ContainerErase_82453528(void* pIter, cNodeContainer* pThis, void* p
 extern void* ContainerErase_82453BF8(void* pIter, cNodeContainer* pThis, void* pFirst, void* pLast); // retail 82453BF8
 extern void* ContainerErase_8245A850(void* pIter, cNodeContainer* pThis, void* pFirst, void* pLast); // retail 8245A850
 extern void* ContainerErase_82553218(void* pIter, cNodeContainer* pThis, void* pFirst, void* pLast); // retail 82553218
-extern void* ContainerErase_82563F60(void* pIter, cNodeContainer* pThis, void* pFirst, void* pLast); // retail 82563F60
 extern void* ContainerErase_82567940(void* pIter, cNodeContainer* pThis, void* pFirst, void* pLast); // retail 82567940
 extern void* ContainerErase_82571250(void* pIter, cNodeContainer* pThis, void* pFirst, void* pLast); // retail 82571250
 extern void* ContainerErase_825715A0(void* pIter, cNodeContainer* pThis, void* pFirst, void* pLast); // retail 825715A0
@@ -200,20 +199,6 @@ void ContainerClear_8245A0A8(cNodeContainer* pThis) // retail 8245A0A8
 {
     char it[0x10];
     ContainerErase_8245A850(it, pThis, *(void**)pThis->m_pHead, pThis->m_pHead);
-    if (pThis->m_pHead != 0)
-    {
-        char tmp[0x40];
-        StaticCall_82380BC0(tmp, pThis->m_pHead, 0);
-        StaticCall_82380C78(tmp);
-    }
-    pThis->m_pHead = 0;
-    pThis->m_nSize = 0;
-}
-
-void ContainerClear_82563558(cNodeContainer* pThis) // retail 82563558
-{
-    char it[0x10];
-    ContainerErase_82563F60(it, pThis, *(void**)pThis->m_pHead, pThis->m_pHead);
     if (pThis->m_pHead != 0)
     {
         char tmp[0x40];

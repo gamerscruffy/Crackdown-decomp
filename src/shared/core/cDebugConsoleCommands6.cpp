@@ -4,6 +4,7 @@
 #include "graphicaldebug/console.h"
 #include "fundamental/cString.h"
 #include "fundamental/cParser.h"
+#include "script/cScriptProfiler.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -14,7 +15,6 @@ using namespace Fun_Runtime;
 void sub_8250C578();
 void sub_82506610(const wchar_t* pFileName);   // starts recording the helicam path
 void sub_82506700(const wchar_t* pFileName);   // plays a recorded helicam path back
-void sub_82562E28(void* pProfiler, const wchar_t* pFileName);
 
 extern unsigned int g_nMorphTarget;            // retail 82BAA0E8 (cDebugConsoleCommands4.cpp)
 extern int g_nPresentImmediateThreshold;       // retail 82DE25EC (cDebugConsoleCommands5.cpp)
@@ -24,7 +24,6 @@ extern bool g_bSpeedo;                         // retail 82DE3EDE (cDebugConsole
 extern bool g_bDisabledamage;                  // retail 82DE3EDD (cDebugConsoleCommands4.cpp)
 extern bool g_bShowsplineroute;                // retail 82DE406E (cDebugConsoleCommands4.cpp)
 extern void* g_pCaptureObject;                 // retail 82DE26F0 (cDebugConsoleCommands5.cpp)
-extern unsigned char g_ScriptProfiler[];       // retail 830BEA38 (cDebugConsoleCommands3.cpp)
 
 bool g_bBertMovement = false;              // retail 82DE3F47
 bool g_bAudioUseFiles = false;             // retail 82DE253C
@@ -307,7 +306,7 @@ void ConsoleCmd_scriptprofile_stop(void* /*pObject*/, wchar_t* pArgs)
     {
         Fun_snwprintf(szFileName, 0x104, L"ScriptProfile");
     }
-    sub_82562E28(g_ScriptProfiler, szFileName);
+    g_ScriptProfiler.Stop(szFileName);
     GDb::ConsoleOutput(L"Script profiling terminated");
 }
 

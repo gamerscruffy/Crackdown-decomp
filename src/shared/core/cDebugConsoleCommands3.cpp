@@ -5,6 +5,7 @@
 #include "fundamental/cString.h"
 #include "fundamental/cSpew.h"
 #include "fundamental/cParser.h"
+#include "script/cScriptProfiler.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -50,7 +51,6 @@ void sub_82295710();
 void sub_823BD900();
 void sub_82554CF0();
 void sub_82554C88();
-void sub_82562D68(void* pProfiler);
 void sub_82568F78(void* pSpeedTree);
 void sub_825AD270();
 
@@ -72,7 +72,6 @@ bool g_bPhylod = false;                    // retail 82DE3EE0
 bool g_bHktimerdump = false;               // retail 82DE3EF8
 int g_nHktimerdumpFrames = 0;              // retail 82DE3EF4
 int g_nDesiredFPS = 32;                    // retail 82BAA330
-unsigned char g_ScriptProfiler[0x40];      // retail 830BEA38 (PROVISIONAL: size unknown)
 
 // retail 8250AE48: console command "reloadfortsurfmaps".
 void ConsoleCmd_reloadfortsurfmaps(void* /*pObject*/, wchar_t* /*pArgs*/)
@@ -242,7 +241,7 @@ void ConsoleCmd_forcelowtextures(void* /*pObject*/, wchar_t* /*pArgs*/)
 // retail 82562808: console command "scriptprofile_start".
 void ConsoleCmd_scriptprofile_start(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
-    sub_82562D68(g_ScriptProfiler);
+    g_ScriptProfiler.Start();
     GDb::ConsoleOutput(L"Script profiling initiated");
 }
 

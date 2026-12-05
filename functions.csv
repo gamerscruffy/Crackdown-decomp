@@ -10465,24 +10465,24 @@ address,size,prolog_insns,has_eh,status,name
 0x82562AF0,168,3,0,matched,cScriptFile::StaticCreateClass
 0x82562B98,140,3,0,functional,cScriptFile::`scalar deleting destructor'
 0x82562C28,320,5,0,functional,cScriptFile::Open
-0x82562D68,188,4,0,todo,sub_82562D68
-0x82562E28,588,4,0,todo,sub_82562E28
-0x82563078,84,3,0,todo,sub_82563078
-0x82563168,456,3,0,todo,sub_82563168
+0x82562D68,188,4,0,functional,cScriptProfiler::Start
+0x82562E28,588,4,0,functional,cScriptProfiler::Stop
+0x82563078,84,3,0,functional,cScriptProfiler::Stop
+0x82563168,456,3,0,functional,cScriptProfiler::OnHook
 0x825633C0,296,5,0,todo,sub_825633C0
 0x825634E8,108,4,0,matched,VectorTidy_825634E8
-0x82563558,104,4,0,matched,ContainerClear_82563558
-0x825635C0,436,5,0,todo,sub_825635C0
-0x82563778,84,4,0,matched,Linear_82563778
+0x82563558,104,4,0,matched,std::_Tree<std::_Tmap_traits<unsigned int;cScriptProfiler::sFunctionInfo;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;cScriptProfiler::sFunctionInfo>;55>;0> >::_Tidy
+0x825635C0,436,5,0,functional,std::_Tree<std::_Tmap_traits<unsigned int;cScriptProfiler::sFunctionInfo;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;cScriptProfiler::sFunctionInfo>;55>;0> >::insert
+0x82563778,84,4,0,matched,std::_Tree<std::_Tmap_traits<unsigned int;cScriptProfiler::sFunctionInfo;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;cScriptProfiler::sFunctionInfo>;55>;0> >::clear
 0x82563908,216,3,0,todo,sub_82563908
 0x825639E0,396,3,0,todo,sub_825639E0
 0x82563B70,236,5,0,todo,sub_82563B70
-0x82563C60,108,3,0,todo,sub_82563C60
-0x82563CD0,652,3,0,todo,sub_82563CD0
-0x82563F60,212,3,0,todo,sub_82563F60
+0x82563C60,108,3,0,matched,std::_Tree<std::_Tmap_traits<unsigned int;cScriptProfiler::sFunctionInfo;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;cScriptProfiler::sFunctionInfo>;55>;0> >::_Erase
+0x82563CD0,652,3,0,functional,std::_Tree<std::_Tmap_traits<unsigned int;cScriptProfiler::sFunctionInfo;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;cScriptProfiler::sFunctionInfo>;55>;0> >::_Insert
+0x82563F60,212,3,0,matched,std::_Tree<std::_Tmap_traits<unsigned int;cScriptProfiler::sFunctionInfo;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;cScriptProfiler::sFunctionInfo>;55>;0> >::erase
 0x825640B0,152,3,0,matched,cAllocator_Allocate_825640B0
 0x82564148,888,3,0,todo,sub_82564148
-0x825644C0,1048,3,0,todo,sub_825644C0
+0x825644C0,1048,3,0,functional,std::_Tree<std::_Tmap_traits<unsigned int;cScriptProfiler::sFunctionInfo;std::less<unsigned int>;Fun_Runtime::cAllocator<std::pair<unsigned int const ;cScriptProfiler::sFunctionInfo>;55>;0> >::erase
 0x825648D8,152,3,0,matched,cAllocator_Allocate_825648D8
 0x82564970,112,5,0,matched,ExposeNewBoundCall
 0x825649E0,288,3,0,todo,sub_825649E0
@@ -26224,7 +26224,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B37F48,40,3,0,matched,`dynamic initializer for g_pClass_cScriptFile'
 0x82B37F70,104,5,0,matched,`dynamic initializer for 's_Inherit_cScriptFile_cScriptHost''
 0x82B37FD8,208,4,0,matched,StaticInit_ExposeTables_82B37FD8
-0x82B380A8,176,4,0,todo,sub_82B380A8
+0x82B380A8,176,4,0,functional,`dynamic initializer for 'g_ScriptProfiler''
 0x82B38198,84,4,0,matched,`dynamic initializer for 'CHARACTER::gRandGen''
 0x82B38248,788,4,0,functional,`dynamic initializer for 'sVehicleDoorLightNames''
 0x82B38560,196,4,0,functional,`dynamic initializer for 'sVehiclePartNames''
@@ -27310,7 +27310,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B61DB0,80,4,0,matched,FreeStatic_82B61DB0
 0x82B61E00,80,4,0,matched,FreeStatic_82B61E00
 0x82B61E50,80,4,0,matched,FreeStatic_82B61E50
-0x82B61F70,80,4,0,todo,sub_82B61F70
+0x82B61F70,80,4,0,matched,`dynamic atexit destructor for 'g_ScriptProfiler''
 0x82B61FE0,116,3,0,functional,`dynamic atexit destructor for 'sVehicleDoorLightNames''
 0x82B62058,116,3,0,functional,`dynamic atexit destructor for 'sVehiclePartNames''
 0x82B620D0,116,3,0,functional,`dynamic atexit destructor for 'sBoatPartNames''

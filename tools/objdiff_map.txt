@@ -2156,3 +2156,14 @@ LoadLocals 82ADE4B0
 ?LoadPlayerChunk@cSaveGame@SaveGame@@QAAXHPAVcPlayerLoadSaveObject@2@@Z 0x8254DDC8
 ?LoadChunk@cSaveGame@SaveGame@@QAAXPAVcFileInterface@2@HPAVcLoadSaveObject@2@@Z 0x8254DE40
 ?LoadPlayerChunk@cSaveGame@SaveGame@@QAAXPAVcFileInterface@2@HPAVcPlayerLoadSaveObject@2@H@Z 0x8254DFF0
+?insert@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@QAA?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@2@@Z 825635C0
+?clear@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@QAAXXZ 82563778
+?_Erase@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@IAAXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@2@@Z 82563C60
+?_Insert@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@IAA?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@2@ABU?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@2@@Z 82563CD0
+?_Tidy@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ 82563558
+?erase@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@QAA?AViterator@12@V312@0@Z 82563F60
+?erase@?$_Tree@V?$_Tmap_traits@IUsFunctionInfo@cScriptProfiler@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIUsFunctionInfo@cScriptProfiler@@@std@@$0DH@@Fun_Runtime@@$0A@@std@@@std@@QAA?AViterator@12@V312@@Z 825644C0
+?Stop@cScriptProfiler@@QAAXPB_W@Z 82562E28
+?Stop@cScriptProfiler@@QAAXPBD@Z 82563078
+??__Eg_ScriptProfiler@@YAXXZ 82B380A8
+??__Fg_ScriptProfiler@@YAXXZ 82B61F70
