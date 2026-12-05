@@ -13,7 +13,7 @@ class cTimeOfDay
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82565148
     // retail 82565458. Builds the class descriptor on first use: class ID 1017, size 0x90.
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
 };
 
 // retail 82DE4044: the time-of-day instance (defined in the legacy cDebugConsoleCommands4.cpp until cTimeOfDay.cpp

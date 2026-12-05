@@ -5,7 +5,7 @@
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
-Fun_Runtime::cClass* cDeathMatch::RetClass()
+Fun_Runtime::cClass* cDeathMatch::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 34) Fun_Runtime::cClass(259, "cDeathMatch", 0x2C0);
@@ -13,7 +13,7 @@ Fun_Runtime::cClass* cDeathMatch::RetClass()
 }
 
 // retail 82B1FD70: static initialiser caching the class descriptor in 830710A8 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cDeathMatch = cDeathMatch::RetClass();
+Fun_Runtime::cClass* g_pClass_cDeathMatch = cDeathMatch::StaticCreateClass();
 
 // retail 82B1FE00: static initialiser registering the class with the RWS class factory (object 830710AC).
 RWS_REGISTERCLASS_FN(cDeathMatch, cDeathMatch::MakePrototype, 0x2C0);
@@ -22,4 +22,4 @@ RWS_REGISTERCLASS_FN(cDeathMatch, cDeathMatch::MakePrototype, 0x2C0);
 GOM_REGISTER_SPAWNABLE(cDeathMatch);
 
 // retail 82B1FD98: cDeathMatch inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDeathMatch_cGameManager(*cDeathMatch::RetClass(), *cGameManager::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDeathMatch_cGameManager(*cDeathMatch::StaticCreateClass(), *cGameManager::StaticCreateClass());

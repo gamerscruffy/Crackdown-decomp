@@ -10,7 +10,7 @@ class cDeathMatch
 {
 public:
     // retail 8238BC28. Builds the class descriptor on first use: class ID 259, size 0x2C0.
-    static Fun_Runtime::cClass* RetClass(); // PROVISIONAL name
+    static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 823876D0 (no .pdata)
     // retail 82387640. Retail defines it inline here (its address goes to the class registration); defined
     // out of line until that is decompiled, so only cDeathMatch.cpp may include this header for now.

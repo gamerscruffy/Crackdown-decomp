@@ -29,7 +29,7 @@ void InsertSortedObject(cManagerBase::tObjectList& list, cNonGameBase* pObject)
 }
 
 // retail 8239A198. Builds the class descriptor on first use: class ID 1949478750, size 0x44.
-Fun_Runtime::cClass* cManagerBase::RetClass()
+Fun_Runtime::cClass* cManagerBase::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 23) Fun_Runtime::cClass(1949478750, "cManagerBase", 0x44);
@@ -37,7 +37,7 @@ Fun_Runtime::cClass* cManagerBase::RetClass()
 }
 
 // retail 82B219C8: static initialiser caching the class descriptor in 830747D4 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cManagerBase = cManagerBase::RetClass();
+Fun_Runtime::cClass* g_pClass_cManagerBase = cManagerBase::StaticCreateClass();
 
 // retail 8239A3E0 (vtable +0x18): iMsgRunningPreTick. Every object is ticked with itself recorded as the protected
 // object; if its destruction was requested meanwhile it is deleted afterwards and the walk resumes at the same index.

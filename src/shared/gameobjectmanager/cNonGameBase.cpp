@@ -50,7 +50,7 @@ cNonGameBase::~cNonGameBase()
 {
 }
 
-Fun_Runtime::cClass* cNonGameBase::RetClass()
+Fun_Runtime::cClass* cNonGameBase::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 62) Fun_Runtime::cClass(1006, "cNonGameBase", 0x100);
@@ -414,7 +414,7 @@ RWS::CAttributeHandler* cNonGameBase::MakeNew(const RWS::CAttributePacket& attr)
 }
 
 // retail 82B21770: static initialiser caching the class descriptor in 830747C8 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cNonGameBase = cNonGameBase::RetClass();
+Fun_Runtime::cClass* g_pClass_cNonGameBase = cNonGameBase::StaticCreateClass();
 
 // retail 82B21800: static initialiser registering the class with the RWS class factory (object 830747CC).
 RWS_REGISTERCLASS(cNonGameBase, 0x100);
@@ -425,8 +425,8 @@ GOM_REGISTER_SPAWNABLE(cNonGameBase);
 class cScriptHost
 {
 public:
-    static Fun_Runtime::cClass* RetClass(); // retail 8255CBA0
+    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8255CBA0
 };
 
 // retail 82B21798: cNonGameBase inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNonGameBase_cScriptHost(*cNonGameBase::RetClass(), *cScriptHost::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNonGameBase_cScriptHost(*cNonGameBase::StaticCreateClass(), *cScriptHost::StaticCreateClass());

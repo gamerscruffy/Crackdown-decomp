@@ -1,5 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\cClass.h (Burn: Fun_Runtime::cRegisteredClass, size 4, vfptr only)
-// Interface of every class with a cClass descriptor: RetClass() and IsA(). Retail's base constructor stores
+// Interface of every class with a cClass descriptor: RetClass() const and IsA(). Retail's base constructor stores
 // the vtable 82083EB0 (cNonGameBase ctor 823988F0).
 #ifndef CREGISTEREDCLASS_H
 #define CREGISTEREDCLASS_H

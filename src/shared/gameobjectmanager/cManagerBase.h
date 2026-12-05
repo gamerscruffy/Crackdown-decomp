@@ -66,7 +66,7 @@ public:
     typedef Fun_Runtime::cVector<GOM::cMemoryBlockList*, Fun_Runtime::cAllocator<GOM::cMemoryBlockList*, eMem_Game> > tMemoryBlockListVec;
 
     // retail 8239A198. Builds the class descriptor on first use: class ID 1949478750, size 0x44. (PROVISIONAL accessor name.)
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
 
     virtual void Virtual_00();                                // +0x00 PROVISIONAL (retail 8215CEC0, Burn's virtual RetClass)
     virtual void Virtual_04();                                // +0x04 PROVISIONAL (retail 8215CED0, Burn's IsA)

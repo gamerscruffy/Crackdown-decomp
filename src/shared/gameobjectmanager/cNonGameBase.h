@@ -84,6 +84,8 @@ Fun_Runtime::Vec3 ScriptRetLinearVelocity(cNonGameBase* pObject);
 
 // Retail's base at +0x34 is 0xC bytes (vptr + 8 bytes of unknown data) and cNetRoleObject sits at +0x40. Only the size is known,
 // so the data is a placeholder behind cRegisteredClass.
+extern Fun_Runtime::cClass* g_pClass_cNonGameBase; // retail 830747C8, defined in cNonGameBase.cpp
+
 class cRegisteredClassPadded : public Fun_Runtime::cRegisteredClass
 {
 public:
@@ -103,7 +105,12 @@ public:
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8239DB88 
     // retail 823982A8. Builds the class descriptor on first use: class ID 1006, size 0x100.
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
+    virtual const Fun_Runtime::cClass& RetClass() const { return *g_pClass_cNonGameBase; } // retail 8213AC28 (no .pdata)
+    virtual bool IsA(const Fun_Runtime::cClass& TestClass) const // retail 8213ABB8 (no .pdata)
+    {
+        return g_pClass_cNonGameBase->IsA(TestClass);
+    }
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8239DB68 (no .pdata)
 
     virtual Fun_Runtime::RetVal Term(); // +0x18, overrides CAttributeHandler's; retail 823993C8

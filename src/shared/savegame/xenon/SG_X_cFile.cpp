@@ -1,8 +1,10 @@
 // z:\rtw\depts\prog\libraries\shared\savegame\Xenon\SG_X_cFile.cpp
-// Retail 8254F500..8254FC30 (PARTIAL: 8254F740 and the open/close methods 8254FB48/8254FC30 need the
-// delete/open/close requests).
+// Retail 8254F500..8254FDF8.
 #include "savegame/xenon/SG_X_cFile.h"
 #include "savegame/xenon/SG_X_cDeviceIO.h"
+#include "savegame/xenon/SG_X_cDevice.h"
+#include <algorithm>
+#include "live/XL_cPlayer.h"
 #include <string.h>
 
 namespace SaveGame
@@ -49,6 +51,18 @@ Fun_Runtime::cStringc cFile::GetPath() const
     return Fun_Runtime::cStringc("");
 }
 
+void cFile::Delete()
+{
+    Close();
+    cDeleteFileRequest* pRequest = new(eMem_System, __FILE__, 124) cDeleteFileRequest(cPtr<cFile>(this));
+    m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pRequest));
+
+    std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> >::iterator it =
+        std::find(cDeviceManager::RetDevice()->m_Files.begin(), cDeviceManager::RetDevice()->m_Files.end(), cPtr<cFile>(this));
+    if (it != cDeviceManager::RetDevice()->m_Files.end())
+        cDeviceManager::RetDevice()->m_Files.erase(it);
+}
+
 void cFile::Read()
 {
     FreeData();
@@ -64,6 +78,32 @@ void cFile::Write()
             new(eMem_System, __FILE__, 143) cWriteFileRequest(cPtr<cFile>(this), m_pData, m_nDataSize);
         m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pRequest));
     }
+}
+
+// Nobody signed in: there is no content to map, so the file only counts as open.
+void cFile::Open()
+{
+    if (!Live::cLocalPlayer::Instance().SignIn())
+    {
+        m_bOpen = true;
+        return;
+    }
+    cOpenExistingContainerRequest* pRequest =
+        new(eMem_System, __FILE__, 197) cOpenExistingContainerRequest(cPtr<cFile>(this));
+    m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pRequest));
+}
+
+void cFile::Close()
+{
+    if (!Live::cLocalPlayer::Instance().SignIn())
+    {
+        m_bOpen = false;
+        return;
+    }
+    cFreeImageRequest* pFreeImage = new(eMem_System, __FILE__, 208) cFreeImageRequest(cPtr<cFile>(this));
+    m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pFreeImage));
+    cCloseContainerRequest* pClose = new(eMem_System, __FILE__, 209) cCloseContainerRequest(cPtr<cFile>(this));
+    m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pClose));
 }
 
 bool cFile::HasData() const

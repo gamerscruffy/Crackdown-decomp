@@ -65,7 +65,7 @@ public:
 
     // retail 82388120 (13 callers, the static initialisers that register cGameManager's inheritance).
     // PROVISIONAL name. Builds the class descriptor on first use: class ID 9, size 0x2C0.
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82387490 (no .pdata)
 
     virtual Fun_Runtime::RetVal Term();                                  // +0x18, retail 82388C38

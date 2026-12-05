@@ -5317,27 +5317,6 @@ int Linear_82543178(int p0) // retail 82543178
     return v3;
 }
 
-int Linear_82550788(int p0, int p1) // retail 82550788
-{
-    *(int*)(p0 + 0) = (int)Const_820C7D20;
-    *(int*)((p0 + 8) + 0) = (int)Const_820ACE24;
-    *(int*)((p0 + 8) + 4) = 0;
-    LinearHelper_8213B6D8((p0 + 16), 0, 0);
-    LinearHelper_82459B70_a2((p0 + 8), p1);
-    *(int*)(p0 + 4) = 0;
-    return p0;
-}
-
-int Linear_825507F0(int p0) // retail 825507F0
-{
-    *(int*)(p0 + 0) = (int)Const_820C7D20;
-    LinearHelper_8213B6D8((p0 + 16), 1, 0);
-    *(int*)((p0 + 8) + 0) = (int)Const_820ACE24;
-    int v2 = LinearHelper_8245B9B8();
-    *(int*)(p0 + 0) = (int)Const_820C7CF0;
-    return v2;
-}
-
 int Linear_8255D280(int p0, int p1) // retail 8255D280
 {
     LinearHelper_8213BFF8(p0, 0, 0);

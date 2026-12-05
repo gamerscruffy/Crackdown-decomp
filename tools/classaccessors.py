@@ -1,5 +1,5 @@
 """List retail's cClass accessors: small functions that build a class descriptor on first use
-(guard bit, operator new 82381650, cClass::cClass 8237D588), like cGameManager::RetClass (82388120).
+(guard bit, operator new 82381650, cClass::cClass 8237D588), like cGameManager::StaticCreateClass (82388120).
 Decodes memory type, __FILE__, __LINE__, class ID, name and size from the instructions.
 
 Usage: python -I tools/classaccessors.py   (prints addr status memtype line id size name file)

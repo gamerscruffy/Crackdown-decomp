@@ -4,7 +4,7 @@
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
-Fun_Runtime::cClass* cSpectatorGame::RetClass()
+Fun_Runtime::cClass* cSpectatorGame::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 32) Fun_Runtime::cClass(261, "cSpectatorGame", 0x2C0);
@@ -12,7 +12,7 @@ Fun_Runtime::cClass* cSpectatorGame::RetClass()
 }
 
 // retail 82B200C0: static initialiser caching the class descriptor in 830710BC (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cSpectatorGame = cSpectatorGame::RetClass();
+Fun_Runtime::cClass* g_pClass_cSpectatorGame = cSpectatorGame::StaticCreateClass();
 
 // retail 82B20150: static initialiser registering the class with the RWS class factory (object 830710C0).
 RWS_REGISTERCLASS_FN(cSpectatorGame, cSpectatorGame::MakePrototype, 0x2C0);
@@ -21,4 +21,4 @@ RWS_REGISTERCLASS_FN(cSpectatorGame, cSpectatorGame::MakePrototype, 0x2C0);
 GOM_REGISTER_SPAWNABLE(cSpectatorGame);
 
 // retail 82B200E8: cSpectatorGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSpectatorGame_cGameManager(*cSpectatorGame::RetClass(), *cGameManager::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSpectatorGame_cGameManager(*cSpectatorGame::StaticCreateClass(), *cGameManager::StaticCreateClass());

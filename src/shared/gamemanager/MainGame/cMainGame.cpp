@@ -4,7 +4,7 @@
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
-Fun_Runtime::cClass* cMainGame::RetClass()
+Fun_Runtime::cClass* cMainGame::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 32) Fun_Runtime::cClass(257, "cMainGame", 0x2C0);
@@ -12,7 +12,7 @@ Fun_Runtime::cClass* cMainGame::RetClass()
 }
 
 // retail 82B207A8: static initialiser caching the class descriptor in 830710F8 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cMainGame = cMainGame::RetClass();
+Fun_Runtime::cClass* g_pClass_cMainGame = cMainGame::StaticCreateClass();
 
 // retail 82B20838: static initialiser registering the class with the RWS class factory (object 830710FD).
 RWS_REGISTERCLASS_FN(cMainGame, cMainGame::MakePrototype, 0x2C0);
@@ -21,4 +21,4 @@ RWS_REGISTERCLASS_FN(cMainGame, cMainGame::MakePrototype, 0x2C0);
 GOM_REGISTER_SPAWNABLE(cMainGame);
 
 // retail 82B207D0: cMainGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMainGame_cGameManager(*cMainGame::RetClass(), *cGameManager::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMainGame_cGameManager(*cMainGame::StaticCreateClass(), *cGameManager::StaticCreateClass());

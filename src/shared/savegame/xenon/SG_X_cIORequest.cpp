@@ -1,6 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\savegame\Xenon\SG_X_cIORequest.cpp
-// Retail 8254FDF8..82551BD8 (PARTIAL: the enumeration, free image, read and write requests; see
-// SG_X_cIORequest.h for the rest). Any failed step marks the request finished and drops the save (cDeviceIO::SignalCorruptSave).
+// Retail 8254FDF8..82551BD8 (PARTIAL: the create-container flags are missing; see SG_X_cIORequest.h). Any failed step marks the request finished and drops the save (cDeviceIO::SignalCorruptSave).
 #include "savegame/xenon/SG_X_cIORequest.h"
 #include "savegame/xenon/SG_X_cFile.h"
 #include "savegame/xenon/SG_X_cDeviceIO.h"
@@ -15,6 +14,12 @@ namespace SaveGame
 // shared empty body; being variadic it is still called).
 static void SaveGameSpew(const wchar_t* pFormat, ...)
 {
+}
+
+cRootIndexPool* cRootIndexPool::RetInstance()
+{
+    static cRootIndexPool* s_pInstance = new(eMem_System, __FILE__, 57) cRootIndexPool;
+    return s_pInstance;
 }
 
 cEnumerateDevicesRequest::~cEnumerateDevicesRequest()
@@ -177,6 +182,78 @@ void cEnumerateDevicesRequest::Poll()
     m_nState = 3;
 }
 
+cOpenContainerRequest::cOpenContainerRequest(const cPtr<cFile>& pFile)
+{
+    m_pFile = pFile;
+    m_nState = 0;
+}
+
+void cOpenContainerRequest::Update()
+{
+    if (m_nState == 0)
+        Start();
+    else if (m_nState == 1)
+        Poll();
+}
+
+void cOpenContainerRequest::Start()
+{
+    if (m_pFile->m_bOpen)
+    {
+        m_nState = 2;
+        return;
+    }
+
+    m_pFile->m_nRootIndex = cRootIndexPool::RetInstance()->Acquire();
+    m_RootName = Fun_Runtime::cStringc::Format("%s%d", "save", m_pFile->m_nRootIndex);
+    SaveGameSpew(L"Opening container \"%S\"", m_RootName.c_str());
+    DWORD dwFlags = GetCreateFlags();
+    memset(&m_Overlapped, 0, sizeof(m_Overlapped));
+
+    ULARGE_INTEGER contentSize;
+    contentSize.QuadPart = m_pFile->m_ContentData.dwContentType == XCONTENTTYPE_SAVEDGAME ? 0x19000 : 0;
+    DWORD dwResult = XContentCreateEx(Live::cLocalPlayer::Instance().LocalConsoleID(), m_RootName.c_str(),
+                                      &m_pFile->m_ContentData, dwFlags, 0, 0, 0, contentSize, &m_Overlapped);
+    if (dwResult == ERROR_SUCCESS || dwResult == ERROR_IO_PENDING)
+    {
+        m_nState = 1;
+    }
+    else
+    {
+        m_nState = 2;
+        cDeviceIO::SignalCorruptSave();
+    }
+}
+
+void cOpenContainerRequest::Poll()
+{
+    DWORD dwResult = XGetOverlappedResult(&m_Overlapped, 0, FALSE);
+    if (dwResult == ERROR_SUCCESS)
+    {
+        m_nState = 2;
+        m_pFile->m_bOpen = true;
+        return;
+    }
+    if (dwResult == ERROR_IO_INCOMPLETE || dwResult == ERROR_IO_PENDING)
+        return;
+
+    if (dwResult == ERROR_INVALID_NAME || dwResult == ERROR_ACCESS_DENIED)
+    {
+        m_nState = 2;
+        cDeviceIO::SignalCorruptSave();
+    }
+    else
+    {
+        // Any other failure drops the save but keeps the device selection.
+        m_nState = 2;
+        cDeviceIO* pDeviceIO = cDeviceIO::RetInstance();
+        cCurrentSave::RetInstance()->m_pFile = 0;
+        pDeviceIO->m_bFlag04 = true;
+    }
+    if (m_pFile.m_pObject)
+        m_pFile->m_bFlag145 = true;
+}
+
 void cFreeImageRequest::UpdateMainThread()
 {
     if (m_nState == 0)
@@ -188,6 +265,108 @@ void cFreeImageRequest::UpdateMainThread()
             m_pFile->m_pImage = 0;
         }
         m_nState = 1;
+    }
+}
+
+cCloseContainerRequest::cCloseContainerRequest(const cPtr<cFile>& pFile)
+{
+    m_pFile = pFile;
+    m_nState = 0;
+}
+
+void cCloseContainerRequest::Update()
+{
+    if (m_nState == 0)
+        Start();
+    else if (m_nState == 1)
+        Poll();
+}
+
+void cCloseContainerRequest::Start()
+{
+    if (!m_pFile->m_bOpen)
+    {
+        m_nState = 2;
+        return;
+    }
+
+    m_RootName = Fun_Runtime::cStringc::Format("%s%d", "save", m_pFile->m_nRootIndex);
+    SaveGameSpew(L"Closing container \"%S\"", m_RootName.c_str());
+    memset(&m_Overlapped, 0, sizeof(m_Overlapped));
+    DWORD dwResult = XContentClose(m_RootName.c_str(), &m_Overlapped);
+    if (dwResult == ERROR_SUCCESS || dwResult == ERROR_IO_PENDING)
+    {
+        m_nState = 1;
+    }
+    else
+    {
+        m_nState = 2;
+        cDeviceIO::SignalCorruptSave();
+    }
+}
+
+void cCloseContainerRequest::Poll()
+{
+    DWORD dwResult = XGetOverlappedResult(&m_Overlapped, 0, FALSE);
+    if (dwResult == ERROR_SUCCESS)
+    {
+        m_nState = 2;
+    }
+    else
+    {
+        if (dwResult == ERROR_IO_INCOMPLETE || dwResult == ERROR_IO_PENDING)
+            return;
+        m_nState = 2;
+        cDeviceIO::SignalCorruptSave();
+    }
+    m_pFile->m_bOpen = false;
+    cRootIndexPool::RetInstance()->Release(m_pFile->m_nRootIndex);
+}
+
+cFreeImageRequest::cFreeImageRequest(const cPtr<cFile>& pFile)
+{
+    m_pFile = pFile;
+    m_nState = 0;
+    if (!m_pFile->m_pImage)
+        m_nState = 1;
+}
+
+cDeleteFileRequest::cDeleteFileRequest(const cPtr<cFile>& pFile)
+{
+    m_pFile = pFile;
+    m_nState = 0;
+}
+
+void cDeleteFileRequest::Update()
+{
+    if (m_nState == 0)
+    {
+        SaveGameSpew(L"Deleting save game file");
+        memset(&m_Overlapped, 0, sizeof(m_Overlapped));
+        DWORD dwResult = XContentDelete(Live::cLocalPlayer::Instance().LocalConsoleID(), &m_pFile->m_ContentData,
+                                        &m_Overlapped);
+        if (dwResult == ERROR_SUCCESS || dwResult == ERROR_IO_PENDING)
+        {
+            m_nState = 1;
+        }
+        else
+        {
+            m_nState = 2;
+            cDeviceIO::SignalCorruptSave();
+        }
+    }
+    else if (m_nState == 1)
+    {
+        DWORD dwResult = XGetOverlappedResult(&m_Overlapped, 0, FALSE);
+        if (dwResult == ERROR_SUCCESS)
+        {
+            m_nState = 2;
+        }
+        else if (dwResult != ERROR_IO_INCOMPLETE && dwResult != ERROR_IO_PENDING)
+        {
+            m_nState = 2;
+            cDeviceIO::SignalCorruptSave();
+        }
     }
 }
 
@@ -347,6 +526,35 @@ void cWriteFileRequest::Start()
     {
         m_nState = 2;
         cDeviceIO::SignalCorruptSave();
+    }
+}
+
+void cSelectDevice::Update()
+{
+    if (m_nState == 1)
+    {
+        ShowSelector();
+    }
+    else if (m_nState == 2)
+    {
+        switch (XGetOverlappedResult(&m_Overlapped, NULL, FALSE))
+        {
+        case ERROR_SUCCESS:
+            m_bFlag04 = true;
+            m_nState = 0;
+            if (m_pListener)
+                m_pListener->OnDeviceSelected();
+            return;
+        case ERROR_IO_INCOMPLETE:
+        case ERROR_IO_PENDING:
+            return;
+        case ERROR_CANCELLED:
+        default:
+            m_nState = 0;
+            if (m_pListener)
+                m_pListener->OnSelectFailed();
+            return;
+        }
     }
 }
 

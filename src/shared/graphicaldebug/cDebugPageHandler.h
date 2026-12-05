@@ -14,10 +14,9 @@ namespace GDb
 class cDebugPageHandler : public Fun_Runtime::cRegisteredClass
 {
 public:
-    // retail 823CED60. Builds the class descriptor on first use: class ID 1300, size 0x4. PROVISIONAL accessor name
-    // (CD2/RuffKing: StaticCreateClass). While it is called RetClass, the class can't declare its own virtual
-    // RetClass() const / IsA overrides (8213ACB8 / 8213AC48), so they stay pure here.
-    static Fun_Runtime::cClass* RetClass();
+    // retail 823CED60. Builds the class descriptor on first use: class ID 1300, size 0x4. Accessor name from
+    // CD2/RuffKing. The virtual RetClass() const / IsA overrides (8213ACB8 / 8213AC48) are not written yet.
+    static Fun_Runtime::cClass* StaticCreateClass();
 
     virtual ~cDebugPageHandler() {} // +0x08
 };

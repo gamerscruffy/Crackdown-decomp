@@ -52,7 +52,7 @@ public:
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8239DCA0
     // retail 82394B70. Builds the class descriptor on first use: class ID 1007, size 0x1A0.
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8239DC80 (no .pdata)
 
     int m_nUnknown100;                        // +0x100 set to -3 by Init

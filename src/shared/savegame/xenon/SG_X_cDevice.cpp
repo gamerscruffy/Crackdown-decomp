@@ -1,5 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\savegame\Xenon\SG_X_cDevice.cpp
-// Retail 8254EA68..8254F088 (PARTIAL: 8254EDC8 needs the open-container request, vtable 820C7DAC).
+// Retail 8254EA68..8254F088.
 #include "savegame/xenon/SG_X_cDevice.h"
 #include "savegame/xenon/SG_X_cIORequest.h"
 #include "savegame/xenon/SG_X_cDeviceIO.h"
@@ -54,6 +54,17 @@ void cDevice::Enumerate(DWORD dwContentType, cDeviceListener* pListener)
     m_Listeners.push_back(pListener);
     cEnumerateDevicesRequest* pRequest = new(eMem_System, __FILE__, 75) cEnumerateDevicesRequest(this, dwContentType);
     m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pRequest));
+}
+
+cPtr<cFile> cDevice::CreateSave(XCONTENTDEVICEID deviceId, const Fun_Runtime::cString& displayName)
+{
+    m_Files.push_back(cPtr<cFile>(new(eMem_System, __FILE__, 207) cFile(deviceId, displayName, "Crackdown.sav")));
+    if (Live::cLocalPlayer::Instance().SignIn() != Live::cLocalPlayer::eSignIn_None)
+    {
+        cCreateContainerRequest* pRequest = new(eMem_System, __FILE__, 211) cCreateContainerRequest(m_Files.back());
+        m_PendingRequests.push_back(cIORequestQueue::RetInstance()->Add(pRequest));
+    }
+    return m_Files.back();
 }
 
 cDeviceManager* cDeviceManager::RetInstance()

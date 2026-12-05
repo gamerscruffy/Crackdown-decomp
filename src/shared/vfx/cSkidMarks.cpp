@@ -221,7 +221,7 @@ void cSkidMarks::InitTextureBuffer(const unsigned int texture)
 const Fun_Runtime::cClass* cSkidMarks::ms_pcSkidMarksClass = &cSkidMarks::StaticCreateClass();
 
 // retail 82B3FEE0: cSkidMarks inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSkidMarks_cNonGameBase(cSkidMarks::StaticCreateClass(), *cNonGameBase::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSkidMarks_cNonGameBase(cSkidMarks::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
 // retail 82B3FF48: static initialiser registering the class with the RWS class factory (object 83194DBB).
 RWS_REGISTERCLASS(cSkidMarks, 0x350);

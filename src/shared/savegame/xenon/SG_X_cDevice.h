@@ -1,6 +1,6 @@
 // Z:\RTW\Depts\Prog\Libraries\Shared\SaveGame/Xenon/SG_X_cDevice.h
 // Storage devices: cDevice (0x38 bytes, vtable 820C7DA8) holds the open save files; game code reaches it through
-// cDeviceManager::RetInstance()->RetDevice().
+// cDeviceManager::RetDevice().
 #ifndef SG_X_CDEVICE_H
 #define SG_X_CDEVICE_H
 
@@ -31,6 +31,8 @@ public:
 
     // PROVISIONAL name: starts a save-game enumeration, or tells pListener at once when nobody is signed in.
     void Enumerate(DWORD dwContentType, cDeviceListener* pListener); // retail 8254ECD8
+    // PROVISIONAL name: adds a new "Crackdown.sav" file and, when someone is signed in, queues its creation.
+    cPtr<cFile> CreateSave(XCONTENTDEVICEID deviceId, const Fun_Runtime::cString& displayName); // retail 8254EDC8
 
     std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> > m_Files; // +0x04 PROVISIONAL name
     std::vector<cDeviceListener*, Fun_Runtime::cAllocator<cDeviceListener*, eMem_System> >
@@ -45,10 +47,45 @@ class cDeviceManager
 {
 public:
     static cDeviceManager* RetInstance(); // retail 8254EF58
-    cDevice* RetDevice();                 // retail 8254EA68 PROVISIONAL name: creates the device on first use
+    // Static: cFile::Delete calls it without fetching the manager.
+    static cDevice* RetDevice();          // retail 8254EA68 PROVISIONAL name: creates the device on first use
     void DestroyDevice();                 // retail 8254EB00 PROVISIONAL name
 
     static cDevice* ms_pDevice; // retail 82DE3FB8
+};
+
+// PROVISIONAL name: walks cDevice::m_Files (re-reading it from cDeviceManager::RetDevice() each time) but stops only at
+// files of one content type. Skip is out of line: retail 82553D10 (XCONTENTTYPE_SAVEDGAME) and 82554370
+// (XCONTENTTYPE_MARKETPLACE).
+template <DWORD dwContentType>
+class cContentFileIterator
+{
+public:
+    typedef std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> >::iterator tFileIterator;
+
+    explicit cContentFileIterator(tFileIterator it) : m_it(it) { Skip(); }
+
+    // PROVISIONAL name: moves on to the next file of this content type, or to the end.
+    void Skip()
+    {
+        while (m_it != cDeviceManager::RetDevice()->m_Files.end())
+        {
+            if ((*m_it)->m_ContentData.dwContentType == dwContentType)
+                return;
+            ++m_it;
+        }
+    }
+
+    cContentFileIterator& operator++()
+    {
+        ++m_it;
+        Skip();
+        return *this;
+    }
+    bool operator!=(const cContentFileIterator& other) const { return m_it != other.m_it; }
+    cFile* operator->() const { return (*m_it).operator->(); }
+
+    tFileIterator m_it;
 };
 
 // PROVISIONAL name: the save file currently in use (singleton built at line 239 of SG_X_cDevice.cpp, 0x28 bytes).

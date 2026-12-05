@@ -23,7 +23,7 @@ public:
     typedef Fun_Runtime::cVector<sLimboEntry, Fun_Runtime::cAllocator<sLimboEntry, eMem_Game> > tLimboList;
 
     // retail 8239AD38. Builds the class descriptor on first use: class ID 1949478495, size 0x54.
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
 
     void AddToLimbo(cNonGameBase* pObject);                      // retail 8239AEC8 PROVISIONAL name
     cNonGameBase* SpawnFromObject(GOM::cSpawner* pSpawner, cNonGameBase* pObject); // retail 8239B030 PROVISIONAL name
@@ -34,7 +34,7 @@ public:
     tLimboList m_LimboList; // +0x44 (begin +0x48, end +0x4C)
 };
 
-Fun_Runtime::cClass* cLimboListManager::RetClass()
+Fun_Runtime::cClass* cLimboListManager::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 22) Fun_Runtime::cClass(1949478495, "cLimboListManager", 0x54);
@@ -42,10 +42,10 @@ Fun_Runtime::cClass* cLimboListManager::RetClass()
 }
 
 // retail 82B219F0: static initialiser caching the class descriptor in 830747D8 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cLimboListManager = cLimboListManager::RetClass();
+Fun_Runtime::cClass* g_pClass_cLimboListManager = cLimboListManager::StaticCreateClass();
 
 // retail 82B21A18: cLimboListManager inherits cManagerBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLimboListManager_cManagerBase(*cLimboListManager::RetClass(), *cManagerBase::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLimboListManager_cManagerBase(*cLimboListManager::StaticCreateClass(), *cManagerBase::StaticCreateClass());
 
 // retail 8239AEC8: parks a live object: it is cleaned up and remembered with its prototype and class.
 void cLimboListManager::AddToLimbo(cNonGameBase* pObject)

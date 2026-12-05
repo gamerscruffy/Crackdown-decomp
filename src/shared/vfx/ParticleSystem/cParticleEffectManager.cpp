@@ -699,7 +699,7 @@ ReservedParticleRange* cParticleEffectManager::ReserveParticles(const unsigned i
 const Fun_Runtime::cClass* cParticleEffectManager::ms_pcParticleEffectManagerClass = &cParticleEffectManager::StaticCreateClass();
 
 // retail 82B41108: cParticleEffectManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParticleEffectManager_cNonGameBase(cParticleEffectManager::StaticCreateClass(), *cNonGameBase::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParticleEffectManager_cNonGameBase(cParticleEffectManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
 // retail 82B41170: static initialiser registering the class with the RWS class factory (object 831982FE).
 RWS_REGISTERCLASS(cParticleEffectManager, 0x3F0);

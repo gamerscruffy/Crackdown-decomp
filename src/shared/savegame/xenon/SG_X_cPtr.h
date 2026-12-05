@@ -55,6 +55,7 @@ public:
     }
 
     T* operator->() const { return m_pObject; }
+    bool operator==(const cPtr& other) const { return m_pObject == other.m_pObject; }
 
     // Drops this pointer's reference; deletes the object when it was the last one.
     void Release()

@@ -43,11 +43,11 @@ public:
     // The same for an image holding only player nPlayer's chunks (retail 8254DBF8).
     void LoadPlayer(const void* pData, unsigned int nSize, bool bSecondPass, int nPlayer);
     // Reads one chunk of the current save into pObject (retail 8254DD50 / 8254DDC8).
-    void LoadChunk(unsigned int nChunk, cLoadSaveObject* pObject);
-    void LoadPlayerChunk(unsigned int nChunk, cPlayerLoadSaveObject* pObject);
+    void LoadChunk(int nChunk, cLoadSaveObject* pObject);
+    void LoadPlayerChunk(int nChunk, cPlayerLoadSaveObject* pObject);
     // Reads one chunk of pFile into pObject (retail 8254DE40 / 8254DFF0).
-    void LoadChunk(cFileInterface* pFile, unsigned int nChunk, cLoadSaveObject* pObject);
-    void LoadPlayerChunk(cFileInterface* pFile, unsigned int nChunk, cPlayerLoadSaveObject* pObject, int nPlayer);
+    void LoadChunk(cFileInterface* pFile, int nChunk, cLoadSaveObject* pObject);
+    void LoadPlayerChunk(cFileInterface* pFile, int nChunk, cPlayerLoadSaveObject* pObject, int nPlayer);
     // Burn's name: true when every chunk of pFile is intact up to the end marker (retail 8254E728).
     bool Verify(cFileInterface* pFile);
     // retail 8254E8D8 / 8254E940; the object is not used.

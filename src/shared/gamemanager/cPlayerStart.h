@@ -19,7 +19,7 @@ class cPlayerStart : public RWS::CAttributeHandler, public RWS::CEventHandler
 {
 public:
     // retail 8238C3F0. Builds the class descriptor on first use: class ID 1593, size 0x90.
-    static Fun_Runtime::cClass* RetClass(); // PROVISIONAL name
+    static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name
     cPlayerStart(const RWS::CAttributePacket& attr); // retail 8238C498
     // retail 8238C598 (deleting). Not decompiled: it inlines CAttributeHandler's destructor, which calls the
     // unnamed 8270E458 on m_InstanceId.

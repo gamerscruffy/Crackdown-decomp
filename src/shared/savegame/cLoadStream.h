@@ -19,7 +19,7 @@ public:
     virtual ~cLoadStream();                                 // retail 8254CA58 (deleting: 8254C8D8)
 
     // retail 8254CAD8: checks the next chunk's header and checksum, returns its ID (0 and unloads on failure).
-    unsigned int StartChunk(unsigned int* pSize);
+    int StartChunk(unsigned int* pSize);
     void EndChunk();                                        // retail 8254CC80
     const bool Read(void* pData, unsigned int nSize);       // retail 8254CCE0
     // retail 8254CD98. Every retail caller passes max 5, so LTCG folded it into the body.

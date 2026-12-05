@@ -4,7 +4,7 @@
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
-Fun_Runtime::cClass* cJammerGame::RetClass()
+Fun_Runtime::cClass* cJammerGame::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 44) Fun_Runtime::cClass(264, "cJammerGame", 0x2D0);
@@ -34,7 +34,7 @@ Fun_Runtime::RetVal cJammerGame::Term()
 }
 
 // retail 82B20498: static initialiser caching the class descriptor in 830710E8 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cJammerGame = cJammerGame::RetClass();
+Fun_Runtime::cClass* g_pClass_cJammerGame = cJammerGame::StaticCreateClass();
 
 // retail 82B20528: static initialiser registering the class with the RWS class factory (object 830710ED).
 RWS_REGISTERCLASS_FN(cJammerGame, cJammerGame::MakePrototype, 0x2D0);
@@ -43,5 +43,5 @@ RWS_REGISTERCLASS_FN(cJammerGame, cJammerGame::MakePrototype, 0x2D0);
 GOM_REGISTER_SPAWNABLE(cJammerGame);
 
 // retail 82B204C0: cJammerGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cJammerGame_cGameManager(*cJammerGame::RetClass(), *cGameManager::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cJammerGame_cGameManager(*cJammerGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
 

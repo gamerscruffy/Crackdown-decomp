@@ -32,7 +32,7 @@ float cGameManager::ms_fGameTimerSecs = Fun_Runtime::g_GlobalConstants.CONST_FLO
 cGameManager* cGameManager::ms_pInstance;                                              // retail 82DE2674
 
 // retail 82388120
-Fun_Runtime::cClass* cGameManager::RetClass()
+Fun_Runtime::cClass* cGameManager::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass = new(eMem_System, __FILE__, 102) Fun_Runtime::cClass(9, "cGameManager", 0x2C0);
     return s_pClass;
@@ -175,7 +175,7 @@ void cGameManager::Virtual_130()
 }
 
 // retail 82B1FB88: static initialiser caching the class descriptor in 83071074 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cGameManager = cGameManager::RetClass();
+Fun_Runtime::cClass* g_pClass_cGameManager = cGameManager::StaticCreateClass();
 
 // retail 82B1FC18: static initialiser registering the class with the RWS class factory (object 83071079).
 RWS_REGISTERCLASS_FN(cGameManager, cGamePrototype::MakePrototype, 0x2C0);
@@ -184,4 +184,4 @@ RWS_REGISTERCLASS_FN(cGameManager, cGamePrototype::MakePrototype, 0x2C0);
 GOM_REGISTER_SPAWNABLE(cGameManager);
 
 // retail 82B1FBB0: cGameManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameManager_cNonGameBase(*cGameManager::RetClass(), *cNonGameBase::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameManager_cNonGameBase(*cGameManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

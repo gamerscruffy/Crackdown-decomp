@@ -53,7 +53,7 @@ cLoadStream::~cLoadStream()
     }
 }
 
-unsigned int cLoadStream::StartChunk(unsigned int* pSize)
+int cLoadStream::StartChunk(unsigned int* pSize)
 {
     if (!m_bLoaded)
         return 0;

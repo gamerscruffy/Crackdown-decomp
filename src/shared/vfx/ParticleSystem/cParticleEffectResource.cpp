@@ -366,7 +366,7 @@ public:
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825DD048
     // retail 825E5ED0 (PROVISIONAL accessor name). Builds the class descriptor on first use: class ID 4712, size 0x118.
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
 
 private:
     // Element type and allocator PROVISIONAL: the names 825E6E00 registers (the destructor unregisters each).
@@ -385,7 +385,7 @@ cParticleEffectResourceHolder::~cParticleEffectResourceHolder()
     }
 }
 
-Fun_Runtime::cClass* cParticleEffectResourceHolder::RetClass()
+Fun_Runtime::cClass* cParticleEffectResourceHolder::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 58) Fun_Runtime::cClass(4712, "cParticleEffectResourceHolder", 0x118);
@@ -393,10 +393,10 @@ Fun_Runtime::cClass* cParticleEffectResourceHolder::RetClass()
 }
 
 // retail 82B41300: static initialiser caching the class descriptor in 831984A8 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cParticleEffectResourceHolder = cParticleEffectResourceHolder::RetClass();
+Fun_Runtime::cClass* g_pClass_cParticleEffectResourceHolder = cParticleEffectResourceHolder::StaticCreateClass();
 
 // retail 82B41390: static initialiser registering the class with the RWS class factory (object 831984AC).
 RWS_REGISTERCLASS(cParticleEffectResourceHolder, 0x118);
 
 // retail 82B41328: cParticleEffectResourceHolder inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParticleEffectResourceHolder_cNonGameBase(*cParticleEffectResourceHolder::RetClass(), *cNonGameBase::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParticleEffectResourceHolder_cNonGameBase(*cParticleEffectResourceHolder::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

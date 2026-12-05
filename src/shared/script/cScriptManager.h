@@ -19,7 +19,7 @@ class cScriptManager
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8255CB18
     // retail 8255E1B0. Builds the class descriptor on first use: class ID 1547, size 0x4B8.
-    static Fun_Runtime::cClass* RetClass();
+    static Fun_Runtime::cClass* StaticCreateClass();
 
     // retail 8255F0F0 PROVISIONAL name: lua_pcall on the manager's state, no error handler; returns the status.
     int CallFunction(int nArgs, int nResults);

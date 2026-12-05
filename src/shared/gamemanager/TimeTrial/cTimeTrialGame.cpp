@@ -4,7 +4,7 @@
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
-Fun_Runtime::cClass* cTimeTrialGame::RetClass()
+Fun_Runtime::cClass* cTimeTrialGame::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 30) Fun_Runtime::cClass(258, "cTimeTrialGame", 0x2E0);
@@ -12,7 +12,7 @@ Fun_Runtime::cClass* cTimeTrialGame::RetClass()
 }
 
 // retail 82B208E0: static initialiser caching the class descriptor in 83071100 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cTimeTrialGame = cTimeTrialGame::RetClass();
+Fun_Runtime::cClass* g_pClass_cTimeTrialGame = cTimeTrialGame::StaticCreateClass();
 
 // retail 82B20970: static initialiser registering the class with the RWS class factory (object 83071104).
 RWS_REGISTERCLASS_FN(cTimeTrialGame, cTimeTrialGame::MakePrototype, 0x2E0);
@@ -21,4 +21,4 @@ RWS_REGISTERCLASS_FN(cTimeTrialGame, cTimeTrialGame::MakePrototype, 0x2E0);
 GOM_REGISTER_SPAWNABLE(cTimeTrialGame);
 
 // retail 82B20908: cTimeTrialGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTimeTrialGame_cGameManager(*cTimeTrialGame::RetClass(), *cGameManager::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTimeTrialGame_cGameManager(*cTimeTrialGame::StaticCreateClass(), *cGameManager::StaticCreateClass());

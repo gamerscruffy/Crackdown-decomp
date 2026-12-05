@@ -290,6 +290,7 @@ public:
     explicit cString(float f);                        // retail 821E8C20: Printf(L"%.3f", f)
 
     cStringc c_strc() const;                          // retail 823822A0
+    cString(const cStringc& s);                       // defined after cStringc
 
     // Pads on the right with ch up to nLength characters (Burn's PDB name; inlined in retail, e.g. in
     // MemoryLimitTerm). The padding is built as its own string and appended (append(str, 0, npos), retail
@@ -335,6 +336,16 @@ public:
     // Formats into a 0x800-char stack buffer (truncating) and returns it as a string. retail 82382388
     static cStringc Format(const char* pFormat, ...);
 };
+
+// Widens each char, the counterpart of cStringc(const cString&). Out of line in retail (821FAB68, 13 callers).
+// The length is read once before the loop.
+// ORIGINAL BUG: char is signed, so bytes >= 0x80 sign-extend to U+FF80..U+FFFF instead of Latin-1.
+inline cString::cString(const cStringc& s)
+{
+    unsigned int nLength = s.length();
+    for (unsigned int i = 0; i < nLength; i++)
+        push_back(s[i]);
+}
 
 // Bounded printf wrappers. Each truncates (_TRUNCATE) and always zero-terminates the last element of
 // the buffer, even when the output was shorter. Names are provisional.

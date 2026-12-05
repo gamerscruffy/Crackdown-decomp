@@ -51,6 +51,8 @@ public:
     }
 
     void Read();  // retail 8254F910 PROVISIONAL name: queues a cReadFileRequest
+    void Delete(); // retail 8254F740 PROVISIONAL name: closes the file, queues a cDeleteFileRequest and drops it from the device
+    void Open();  // retail 8254FB48 PROVISIONAL name: queues a cOpenExistingContainerRequest
     void Close(); // retail 8254FC30 PROVISIONAL name: queues the free-image and close-container requests
     void Write(); // retail 8254FA18 PROVISIONAL name: queues a cWriteFileRequest when there are unsaved changes
 

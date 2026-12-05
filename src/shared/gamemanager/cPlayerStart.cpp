@@ -3,7 +3,7 @@
 #include "cPlayerStart.h"
 #include "cGameManager.h"
 
-Fun_Runtime::cClass* cPlayerStart::RetClass()
+Fun_Runtime::cClass* cPlayerStart::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 25) Fun_Runtime::cClass(1593, "cPlayerStart", 0x90);
@@ -11,7 +11,7 @@ Fun_Runtime::cClass* cPlayerStart::RetClass()
 }
 
 // retail 82B1FFE0: static initialiser caching the class descriptor in 830710B8 (PROVISIONAL name).
-Fun_Runtime::cClass* g_pClass_cPlayerStart = cPlayerStart::RetClass();
+Fun_Runtime::cClass* g_pClass_cPlayerStart = cPlayerStart::StaticCreateClass();
 
 // retail 82B20070: static initialiser registering the class with the RWS class factory (object 830710B6).
 RWS_REGISTERCLASS(cPlayerStart, 0x90);
@@ -19,11 +19,11 @@ RWS_REGISTERCLASS(cPlayerStart, 0x90);
 class cGameBase
 {
 public:
-    static Fun_Runtime::cClass* RetClass(); // retail 82394B70
+    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
 };
 
 // retail 82B20008: cPlayerStart inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerStart_cGameBase(*cPlayerStart::RetClass(), *cGameBase::RetClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerStart_cGameBase(*cPlayerStart::StaticCreateClass(), *cGameBase::StaticCreateClass());
 
 cPlayerStart::cPlayerStart(const RWS::CAttributePacket& attr)
 {

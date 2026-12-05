@@ -48,6 +48,6 @@ struct cProtoRegistrar
 
 // PROVISIONAL macro name; the object and handler names follow Burn's PDB.
 #define GOM_REGISTER_SPAWNABLE(cls) \
-    GOM::cProtoRegistrar cls##SpawningRegistrar(*cls::RetClass(), cls::SpawnFromPrototype)
+    GOM::cProtoRegistrar cls##SpawningRegistrar(*cls::StaticCreateClass(), cls::SpawnFromPrototype)
 
 #endif // GOM_CPROTOREGISTRAR_H
