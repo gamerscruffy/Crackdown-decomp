@@ -10452,8 +10452,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82561A68,140,3,0,todo,sub_82561A68
 0x82561AF8,1096,3,0,todo,sub_82561AF8
 0x82561F40,272,5,0,todo,sub_82561F40
-0x825620C0,892,3,0,todo,sub_825620C0
-0x82562440,352,3,0,todo,sub_82562440
+0x825620C0,892,3,0,functional,cScriptManager::RequireLuaDirectory
+0x82562440,352,3,0,functional,cScriptManager::RequireLuaFile
 0x825625A0,80,5,0,matched,Linear_825625A0
 0x825625F0,152,4,0,functional,ConsoleCmd_emitluafileaccess
 0x82562688,160,4,0,matched,ConsoleCmd_preprocessscripts
@@ -10463,8 +10463,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82562900,132,4,0,matched,ConsoleCmd_scriptprofile_frames
 0x82562988,360,4,0,functional,Linear_82562988
 0x82562AF0,168,3,0,matched,cScriptFile::StaticCreateClass
-0x82562B98,140,3,0,todo,sub_82562B98
-0x82562C28,320,5,0,todo,sub_82562C28
+0x82562B98,140,3,0,functional,cScriptFile::`scalar deleting destructor'
+0x82562C28,320,5,0,functional,cScriptFile::Open
 0x82562D68,188,4,0,todo,sub_82562D68
 0x82562E28,588,4,0,todo,sub_82562E28
 0x82563078,84,3,0,todo,sub_82563078
@@ -23269,7 +23269,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82A9A570,692,3,0,todo,sub_82A9A570
 0x82A9A828,76,5,0,functional,HelperDeletingDtor_82A9A828
 0x82A9A878,268,5,0,todo,sub_82A9A878
-0x82A9A988,548,3,0,todo,sub_82A9A988
+0x82A9A988,548,3,0,todo,MassiveAdClientTick
 0x82A9ABB0,328,3,0,todo,sub_82A9ABB0
 0x82A9ACF8,216,3,0,todo,sub_82A9ACF8
 0x82A9ADD0,92,5,0,functional,ResetAndCopy14

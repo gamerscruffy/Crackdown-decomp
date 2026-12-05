@@ -25,6 +25,11 @@ public:
     int CallFunction(int nArgs, int nResults);
     // retail 8255F148 PROVISIONAL name: calls the Lua global require(pName) for nResults results; true on success.
     bool Require(const char* pName, size_t nLength, int nResults);
+    // retail 82562440 PROVISIONAL name: require()s pFileName without its extension if it ends in ".lua".
+    void RequireLuaFile(const char* pFileName);
+    // retail 825620C0 PROVISIONAL name: walks D:\Scripts\<pDirectory> depth first (a 64-entry directory stack) and
+    // RequireLuaFile()s every file found.
+    void RequireLuaDirectory(const char* pDirectory);
 
     lua_State* RetLuaState() const
     {

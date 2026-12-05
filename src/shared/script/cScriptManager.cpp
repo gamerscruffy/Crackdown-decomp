@@ -4,6 +4,10 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "script/cScriptManager.h"
+#include "fundamental/cFile.h"
+#include "fundamental/cString.h"
+#include "../../middleware/massive/MassiveAdClient.h"
+#include <string.h>
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
@@ -29,6 +33,62 @@ bool cScriptManager::Require(const char* pName, size_t nLength, int nResults)
     lua_rawget(RetLuaState(), LUA_GLOBALSINDEX);
     lua_pushlstring(RetLuaState(), pName, nLength);
     return ms_pInstance->CallFunction(1, nResults) == 0;
+}
+
+// retail 82562440: called for each file found in D:\Scripts (825620C0). `this` is unused; the instance is used.
+void cScriptManager::RequireLuaFile(const char* pFileName)
+{
+    size_t nLength = strlen(pFileName);
+    bool bIsLua;
+    if (static_cast<int>(nLength) > 4 && _strnicmp(pFileName + nLength - 4, ".lua", 4) == 0)
+        bIsLua = true;
+    else
+        bIsLua = false;
+    if (bIsLua)
+    {
+        lua_State* L = ms_pInstance->RetLuaState();
+        lua_pushliteral(L, "require");
+        lua_rawget(L, LUA_GLOBALSINDEX);
+        char aModule[260] = {0};
+        strncpy(aModule, pFileName, strlen(pFileName) - 4);
+        lua_pushstring(L, aModule);
+        if (ms_pInstance->CallFunction(1, 0) != 0)
+            lua_pop(L, 1);
+    }
+}
+
+// retail 825620C0. The stack index is a byte; more than 64 pending directories overwrite each other.
+void cScriptManager::RequireLuaDirectory(const char* pDirectory)
+{
+    Fun_Runtime::cStringc aDirectories[64] = { pDirectory };
+    unsigned char nDirectories = 1;
+    do
+    {
+        --nDirectories;
+        Fun_Runtime::cStringc Directory = aDirectories[nDirectories];
+        Fun_Runtime::cString Pattern;
+        Pattern.Printf(L"D:\\Scripts\\%S*", Directory.c_str());
+        WIN32_FIND_DATAA FindData;
+        HANDLE hFind = Fun_Runtime::cFile::FindFirstFile(Pattern.c_str(), &FindData);
+        if (hFind != INVALID_HANDLE_VALUE)
+        {
+            do
+            {
+                MassiveAdClientTick(0);
+                Fun_Runtime::cStringc Path = Directory + FindData.cFileName;
+                if (FindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                {
+                    Fun_Runtime::cStringc SubDirectory = Path + "\\";
+                    aDirectories[nDirectories++] = SubDirectory;
+                }
+                else
+                {
+                    RequireLuaFile(Path.c_str());
+                }
+            } while (FindNextFileA(hFind, &FindData));
+            CloseHandle(hFind);
+        }
+    } while (nDirectories != 0);
 }
 
 // retail 82B378C8: static initialiser caching the class descriptor in 830BE950 (PROVISIONAL name).
