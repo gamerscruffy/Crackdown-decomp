@@ -15,8 +15,9 @@ public:
     CEventHandler() : m_Unknown04(1) {}
     virtual ~CEventHandler() {}
     // Retail's slot 1 (cNonGameBase table 820A15C4) is 8213ACE8, which returns the word at this+0xA8: not Burn's
-    // HandleEvents(CMsg&). Name unknown.
-    virtual unsigned int Virtual_04() { return 0; } // PROVISIONAL name
+    // HandleEvents(CMsg&). Name: cNonGameBase's script registration 82398350 exposes it as "RetUniqueID" (thunk
+    // 8239D6F8 calls slot +0x04 with a this adjustment of 0x18).
+    virtual unsigned int RetUniqueID() { return 0; }
     // Retail's base vtable 82080E3C has six slots: dtor, 827B76E8 (returns 0), 82A25DD0, 827B76E8, 82299000 and a
     // pure virtual (82AB6388) at +0x14, which cGameObjectManager overrides with its message handler 823928F8.
     virtual void Virtual_08() {}                    // +0x08 PROVISIONAL name (retail base body 82A25DD0)

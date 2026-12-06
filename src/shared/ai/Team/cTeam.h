@@ -27,6 +27,11 @@ public:
     void RemoveEntity(cGameBase* pEntity);           // retail 8216D500
     cGameBase* RetMember(int nIndex);                // retail 8216E770
     int RetNumberOfMembersAssignedToEnemy(cGameBase* pEnemy); // retail 8216DDD8 (no .pdata)
+    // retail 8216DF90 (no .pdata): squared distances to each member's RetScriptPosition.
+    cGameBase* RetClosestMemberToPosition(Fun_Runtime::Vec3 vPosition);
+    // retail 8216E058 (no .pdata): as above, skipping members assigned to a live enemy.
+    cGameBase* RetClosestUnassignedMember(Fun_Runtime::Vec3 vPosition);
+    cGameBase* RetMemberWithName(const char* pName); // retail 8216E798 (no .pdata)
     cMemberInfo* RetMemberInfo(int nIndex);      // retail 8216F410 (no .pdata)
     void ClearMemberList();                          // retail 8216D7A8
     cGameBase* RetLeader();                          // retail 8216E840 (no .pdata)

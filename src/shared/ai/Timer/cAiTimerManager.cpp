@@ -3,6 +3,23 @@
 #include "fundamental/cClass.h"
 #include "cAiTimerManager.h"
 #include "graphicaldebug/cDebugPageHandler.h"
+#include "gameobjectmanager/cNonGameBase.h"
+
+sAiTimer::sAiTimer(cScriptHost* pOwner, float fPeriod, bool bLooping)
+    : m_fTimeLeft(fPeriod),
+      m_fPeriod(fPeriod),
+      m_bLooping(bLooping),
+      m_bFinished(false),
+      m_bPaused(false),
+      m_nHandle(cAiTimerManager::ms_pInstance->m_nNextTimer++),
+      m_nOwnerUniqueID(0),
+      m_pOwner(pOwner)
+{
+    if (static_cast<cScriptHost*>(m_pOwner)->IsA(*g_pClass_cNonGameBase))
+    {
+        m_nOwnerUniqueID = static_cast<cNonGameBase*>(static_cast<cScriptHost*>(m_pOwner))->RetUniqueID();
+    }
+}
 
 Fun_Runtime::cClass* cAiTimerManager::StaticCreateClass()
 {
@@ -70,50 +87,51 @@ bool cAiTimerManager::IsTimerFinished(unsigned int nTimer)
 {
     cAiTimerManager* pManager = ms_pInstance;
     cTimerMap::iterator it = pManager->m_Timers.find(nTimer);
-    if (it == pManager->m_Timers.end())
+    if (it != pManager->m_Timers.end())
     {
-        return false;
+        return it->second.m_bFinished;
     }
-    return it->second.m_bFinished;
+    return false;
 }
 
 bool cAiTimerManager::IsTimerPaused(unsigned int nTimer)
 {
     cAiTimerManager* pManager = ms_pInstance;
     cTimerMap::iterator it = pManager->m_Timers.find(nTimer);
-    if (it == pManager->m_Timers.end())
+    if (it != pManager->m_Timers.end())
     {
-        return false;
+        return it->second.m_bPaused;
     }
-    return it->second.m_bPaused;
+    return false;
 }
 
 bool cAiTimerManager::IsTimerLooping(unsigned int nTimer)
 {
     cAiTimerManager* pManager = ms_pInstance;
     cTimerMap::iterator it = pManager->m_Timers.find(nTimer);
-    if (it == pManager->m_Timers.end())
+    if (it != pManager->m_Timers.end())
     {
-        return false;
+        return it->second.m_bLooping;
     }
-    return it->second.m_bLooping;
+    return false;
 }
 
 float cAiTimerManager::RetTimerPeriod(unsigned int nTimer)
 {
     cAiTimerManager* pManager = ms_pInstance;
     cTimerMap::iterator it = pManager->m_Timers.find(nTimer);
-    if (it == pManager->m_Timers.end())
+    if (it != pManager->m_Timers.end())
     {
-        return 0.0f;
+        return it->second.m_fPeriod;
     }
-    return it->second.m_fPeriod;
+    return 0.0f;
 }
 
 bool cAiTimerManager::IsTimerDeleted(unsigned int nTimer)
 {
     cAiTimerManager* pManager = ms_pInstance;
-    return pManager->m_Timers.find(nTimer) == pManager->m_Timers.end();
+    cTimerMap::iterator it = pManager->m_Timers.find(nTimer);
+    return it == pManager->m_Timers.end();
 }
 
 void cAiTimerManager::DeleteTimer(unsigned int nTimer)

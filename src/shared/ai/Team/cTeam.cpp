@@ -3,6 +3,8 @@
 #include "fundamental/cClass.h"
 #include "cTeam.h"
 #include "ai/cAiManager.h"
+#include <float.h>
+#include <string.h>
 
 Fun_Runtime::cClass* cTeam::StaticCreateClass()
 {
@@ -40,6 +42,54 @@ int cTeam::RetNumberOfMembersAssignedToEnemy(cGameBase* pEnemy)
     return nCount;
 }
 
+cGameBase* cTeam::RetClosestMemberToPosition(Fun_Runtime::Vec3 vPosition)
+{
+    cGameBase* pClosest = 0;
+    float fClosestDistanceSq = FLT_MAX;
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        cGameBase* pMember = (*it)->m_pEntity;
+        Fun_Runtime::Vec3 vMemberPosition = static_cast<cScriptHost*>(pMember)->RetScriptPosition();
+        float fDX = vPosition.X() - vMemberPosition.X();
+        float fDY = vPosition.Y() - vMemberPosition.Y();
+        float fDZ = vPosition.Z() - vMemberPosition.Z();
+        float fDistanceSq = fDX * fDX + fDZ * fDZ + fDY * fDY;
+        if (fDistanceSq < fClosestDistanceSq)
+        {
+            fClosestDistanceSq = fDistanceSq;
+            pClosest = pMember;
+        }
+    }
+    return pClosest;
+}
+
+cGameBase* cTeam::RetClosestUnassignedMember(Fun_Runtime::Vec3 vPosition)
+{
+    cGameBase* pClosest = 0;
+    float fClosestDistanceSq = FLT_MAX;
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        cEnemyInfo* pAssigned = (*it)->m_pAssignedEnemy;
+        cGameBase* pAssignedEntity = pAssigned != 0 ? (cGameBase*)pAssigned->m_pEntity : 0;
+        if (pAssignedEntity != 0)
+        {
+            continue;
+        }
+        cGameBase* pMember = (*it)->m_pEntity;
+        Fun_Runtime::Vec3 vMemberPosition = static_cast<cScriptHost*>(pMember)->RetScriptPosition();
+        float fDX = vPosition.X() - vMemberPosition.X();
+        float fDY = vPosition.Y() - vMemberPosition.Y();
+        float fDZ = vPosition.Z() - vMemberPosition.Z();
+        float fDistanceSq = fDX * fDX + fDZ * fDZ + fDY * fDY;
+        if (fDistanceSq < fClosestDistanceSq)
+        {
+            fClosestDistanceSq = fDistanceSq;
+            pClosest = pMember;
+        }
+    }
+    return pClosest;
+}
+
 int cTeam::RetNumberOfMembers()
 {
     return m_Members.end() - m_Members.begin();
@@ -48,6 +98,19 @@ int cTeam::RetNumberOfMembers()
 cGameBase* cTeam::RetMember(int nIndex)
 {
     return m_Members.begin()[nIndex]->m_pEntity;
+}
+
+cGameBase* cTeam::RetMemberWithName(const char* pName)
+{
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        cGameBase* pMember = (*it)->m_pEntity;
+        if (strcmp(static_cast<cScriptHost*>(pMember)->RetName(), pName) == 0)
+        {
+            return pMember;
+        }
+    }
+    return 0;
 }
 
 cGameBase* cTeam::RetLeader()

@@ -42,7 +42,7 @@ cNonGameBase* FindObjectByUniqueID(int nUniqueID, const Fun_Runtime::cClass& cls
             for (cManagerBase::tObjectList::iterator itObject = pFactory->m_Objects.begin(); itObject != pFactory->m_Objects.end(); ++itObject)
             {
                 cNonGameBase* pObject = *itObject;
-                if (pObject != 0 && static_cast<RWS::CEventHandler*>(pObject)->Virtual_04() == (unsigned int)nUniqueID)
+                if (pObject != 0 && static_cast<RWS::CEventHandler*>(pObject)->RetUniqueID() == (unsigned int)nUniqueID)
                 {
                     return pObject;
                 }

@@ -14,6 +14,12 @@ public:
     // retail 82144EA0. Builds the class descriptor on first use: class ID 1514, size 0x248.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    // Script methods (names from the registration 82144F48; no .pdata).
+    int Rand(int nMin, int nMax);       // retail 82140C10: nMin..nMax inclusive
+    unsigned int RandMax(unsigned int nMax); // retail 82140C58: 0..nMax-1
+    float FRand(float fMin, float fMax); // retail 82140C90
+    float FRandMax(float fMax);          // retail 82140CE0
+
     unsigned char m_Unknown100[0x23C - 0x100];
     cRandGen m_RandGen;            // +0x23C PROVISIONAL name (cTeam::RetRandomTeamMember draws from it)
     unsigned char m_Unknown244[4]; // +0x244

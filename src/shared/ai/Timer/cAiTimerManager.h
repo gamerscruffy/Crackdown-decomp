@@ -15,6 +15,8 @@
 // One timer (the map's value; layout from the node offsets the accessors read).
 struct sAiTimer
 {
+    sAiTimer(cScriptHost* pOwner, float fPeriod, bool bLooping); // retail 82171D80
+
     float m_fTimeLeft;   // +0x00 ResetTimer sets it to the period
     float m_fPeriod;     // +0x04 RetTimerPeriod
     bool m_bLooping;     // +0x08 IsTimerLooping
@@ -22,7 +24,7 @@ struct sAiTimer
     bool m_bPaused;      // +0x0A IsTimerPaused
     unsigned char m_Unknown0B;
     unsigned int m_nHandle;  // +0x0C the manager's m_nNextTimer when it was made
-    unsigned int m_nUnknown10; // +0x10 the constructor zeroes it
+    unsigned int m_nOwnerUniqueID; // +0x10 PROVISIONAL name: the owner's RetUniqueID when it is a cNonGameBase, else 0
     // +0x14 PROVISIONAL name: the host that gets the timer's AI event (type 0x1D, 82171E78) when it runs out.
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pOwner;
 };

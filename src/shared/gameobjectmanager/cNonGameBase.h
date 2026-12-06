@@ -14,6 +14,7 @@
 #include "fundamental/cSafeDeletable.h"
 #include "fundamental/cSafeDeletablePointer.h"
 #include "fundamental/cRegisteredClass.h"
+#include "script/cScriptHost.h"
 #include "network/cNetRoleObject.h"
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "fundamental/Vector.h"
@@ -82,20 +83,14 @@ struct sFloat3
 Fun_Runtime::Vec3 ScriptRetCentre(cNonGameBase* pObject);
 Fun_Runtime::Vec3 ScriptRetLinearVelocity(cNonGameBase* pObject);
 
-// Retail's base at +0x34 is 0xC bytes (vptr + 8 bytes of unknown data) and cNetRoleObject sits at +0x40. Only the size is known,
-// so the data is a placeholder behind cRegisteredClass.
+// The base at +0x20 is cScriptHost (its vtables 820A15DC/820A15F4 follow cScriptHost's 820C90B4 layout, the
+// destructor calls ~cScriptHost 8255CF80, and the registrar 82B21798 records the inheritance); cNetRoleObject's
+// 8-byte alignment puts it at +0x40.
 extern Fun_Runtime::cClass* g_pClass_cNonGameBase; // retail 830747C8, defined in cNonGameBase.cpp
-
-class cRegisteredClassPadded : public Fun_Runtime::cRegisteredClass
-{
-public:
-    unsigned char m_Unknown04[8]; // +0x04 of the base
-};
 
 class cNonGameBase : public RWS::CAttributeHandler,
                      public RWS::CEventHandler,
-                     public Fun_Runtime::cSafeDeletable,
-                     public cRegisteredClassPadded,
+                     public cScriptHost,
                      public Network::cNetRoleObject
 {
 public:
@@ -111,6 +106,12 @@ public:
     {
         return g_pClass_cNonGameBase->IsA(TestClass);
     }
+    virtual unsigned int RetUniqueID() { return m_nUniqueID; } // CEventHandler slot +0x04 (vtable 820A15C4); retail 8213ACE8 (no .pdata)
+    // cScriptHost slots (vtable 820A15DC).
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; } // +0x04 retail 8213ACD8 (no .pdata)
+    virtual const char* RetName() const { return "Unnamed Non-Game Object"; } // +0x10 retail 8213ACC8 (no .pdata)
+    // retail 82C3E620 PROVISIONAL name: filled by the static initialiser 82B218A8 (expose tables). Declared only.
+    static cScriptTypeRegistration ms_ScriptTypeRegistration;
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8239DB68 (no .pdata)
 
     virtual Fun_Runtime::RetVal Term(); // +0x18, overrides CAttributeHandler's; retail 823993C8
