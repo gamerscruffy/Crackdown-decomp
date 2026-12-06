@@ -73,6 +73,7 @@ void PrintClassHierarchy(const Fun_Runtime::cClass* pClass, int nIndent); // ret
 cNonGameBase* FindObjectByUniqueID(int nUniqueID, const Fun_Runtime::cClass& cls); // retail 82391680
 cNonGameBase* FindObjectByName(const char* pName);                                 // retail 823917B0
 void ResetGameObjectManager();                                                      // retail 82391E60
+cObjectPrototype* FindPrototype(const char* pName, const Fun_Runtime::cClass& cls);              // retail 823925C0 (no .pdata)
 
 } // namespace GOM
 

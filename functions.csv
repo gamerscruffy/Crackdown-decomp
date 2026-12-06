@@ -242,10 +242,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82141660,208,3,0,functional,AI::FileCreate
 0x82141730,80,3,0,matched,AI::FileWriteLine
 0x82141780,132,5,0,matched,AI::FileClose
-0x82141808,596,4,0,todo,sub_82141808
-0x82141A60,224,5,0,todo,sub_82141A60
-0x82141B40,88,5,0,functional,Linear_82141B40
-0x82141B98,108,3,0,todo,sub_82141B98
+0x82141808,596,4,0,functional,AI::SpawnPrototype
+0x82141A60,224,5,0,functional,AI::Spawn
+0x82141B40,88,5,0,functional,AI::SpawnWithMatrix
+0x82141B98,108,3,0,functional,AI::SpawnAtNamedLocation
 0x82141C08,236,3,0,todo,sub_82141C08
 0x82141CF8,100,3,0,todo,sub_82141CF8
 0x82141D60,136,3,0,todo,sub_82141D60
@@ -473,8 +473,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8215A590,168,4,0,todo,sub_8215A590
 0x8215A638,112,4,0,todo,sub_8215A638
 0x8215A6A8,1472,6,0,todo,sub_8215A6A8
-0x8215AC68,284,5,0,todo,sub_8215AC68
-0x8215AD88,228,3,0,todo,sub_8215AD88
+0x8215AC68,284,5,0,functional,cInfo::RetMatrix
+0x8215AD88,228,3,0,functional,cInfo::RetInfoByName
 0x8215AE70,260,8,0,todo,sub_8215AE70
 0x8215AF78,248,5,0,todo,sub_8215AF78
 0x8215B0F8,1052,10,0,todo,sub_8215B0F8

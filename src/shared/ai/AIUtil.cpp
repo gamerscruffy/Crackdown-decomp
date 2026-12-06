@@ -4,10 +4,21 @@
 #include "script/cScriptHost.h"
 #include "fundamental/Memory.h"
 #include "gamemanager/cGameManager.h"
+#include "gameobjectmanager/GOMManager.h"
+#include "gameobjectmanager/cObjectPrototype.h"
+#include "gameobjectmanager/cSpawner.h"
+#include "fundamental/cClass.h"
+#include "fundamental/Matrix.h"
+#include "ai/cInfo.h"
 #include <math.h>
 
 extern bool g_bUseFixedTime; // retail 82DE3FB0 (game/GameSpew.cpp)
 extern DWORD g_nFixedTime;   // retail 82D9912C
+extern Fun_Runtime::Vec3 g_vUnknown8306F4A0; // retail 8306F4A0 PROVISIONAL name: the axis Spawn rotates about
+extern bool g_bUnknown82BAAA45; // retail 82BAAA45 PROVISIONAL name: enables the substitute prototypes below
+extern Fun_Runtime::cClass* g_pClass_cVehicle;  // retail 8309E218 (cVehicle.cpp)
+extern Fun_Runtime::cClass* g_pClass_cProp;     // retail 830A771C (cProp.cpp)
+extern Fun_Runtime::cClass* g_pClass_cAiPlayer; // retail 82DEC6BC (cAiPlayer.cpp)
 
 namespace AI
 {
@@ -97,6 +108,82 @@ void FileClose(cScriptFile* pFile)
     if (pFile->m_File.IsOpen())
         pFile->m_File.Close();
     delete pFile;
+}
+
+// retail 82141808 PROVISIONAL name (7 callers, the AILib Spawn* functions): spawns the prototype at the location. When
+// that fails (and the 82BAAA45 switch is on and nUnknown10 is 0), it spawns a stock prototype of the same kind instead:
+// a car, a prop or an AI character.
+cNonGameBase* SpawnPrototype(GOM::cObjectPrototype* pPrototype, const Fun_Runtime::Mtx* pLocation, int nUnknown10)
+{
+    GOM::cSpawner spawner;
+    spawner.m_pObject = 0;
+    spawner.m_pPrototype = pPrototype;
+    spawner.m_pLocation = pLocation;
+    spawner.m_pOwner = 0;
+    spawner.m_nUnknown10 = nUnknown10;
+    spawner.m_nUniqueID = 0;
+    spawner.m_fUnknown18 = 0.0f;
+    spawner.m_bUnknown1C = false;
+    spawner.m_bUnknown1D = true;
+    cNonGameBase* pObject = GOM::g_pGameObjectManager->Spawn(spawner);
+    if (g_bUnknown82BAAA45 && pObject == 0 && nUnknown10 == 0)
+    {
+        const char* pName;
+        if (pPrototype->m_pClass->IsA(*g_pClass_cVehicle))
+            pName = "CIV_007_HatchBack";
+        else if (pPrototype->m_pClass->IsA(*g_pClass_cProp))
+            pName = "PROP_Barrel_Blue_001";
+        else if (pPrototype->m_pClass->IsA(*g_pClass_cAiPlayer))
+            pName = "AIStreetSoldier1";
+        else
+            return pObject;
+        GOM::cObjectPrototype* pStock = GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass);
+        if (pStock != 0)
+        {
+            GOM::cSpawner stockSpawner;
+            stockSpawner.m_pObject = 0;
+            stockSpawner.m_pPrototype = pStock;
+            stockSpawner.m_pLocation = pLocation;
+            stockSpawner.m_pOwner = 0;
+            stockSpawner.m_nUnknown10 = 0;
+            stockSpawner.m_nUniqueID = 0;
+            stockSpawner.m_fUnknown18 = 0.0f;
+            stockSpawner.m_bUnknown1C = false;
+            stockSpawner.m_bUnknown1D = true;
+            return GOM::g_pGameObjectManager->Spawn(stockSpawner);
+        }
+    }
+    return pObject;
+}
+
+// retail 82141A60 ("Spawn"): spawns the named prototype at a position, rotated about an axis by fYaw degrees.
+cNonGameBase* Spawn(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Mtx mtxLocation;
+    mtxLocation.RotateSet(g_vUnknown8306F4A0, fYaw);
+    mtxLocation.m_Matrix.r[3].x += vecPosition.X();
+    mtxLocation.m_Matrix.r[3].y += vecPosition.Y();
+    mtxLocation.m_Matrix.r[3].z += vecPosition.Z();
+    return SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+}
+
+// retail 82141B40 ("SpawnWithMatrix"): spawns the named prototype at a location.
+cNonGameBase* SpawnWithMatrix(const char* pName, int nUnknown10, const Fun_Runtime::Mtx* pLocation)
+{
+    return SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), pLocation, nUnknown10);
+}
+
+// retail 82141B98 ("SpawnAtNamedLocation"): spawns the named prototype at the position of the named info; null when
+// there is no such info.
+cNonGameBase* SpawnAtNamedLocation(const char* pName, int nUnknown10, const char* pLocationName)
+{
+    cInfo* pInfo = cInfo::RetInfoByName(pLocationName);
+    if (pInfo == 0)
+    {
+        return 0;
+    }
+    Fun_Runtime::Mtx mtxLocation = pInfo->RetMatrix();
+    return SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
 }
 
 // retail 821422D0 ("RetGameTimeSecs_DebugUseOnly"): the tick count in seconds (the fixed time when it is set).

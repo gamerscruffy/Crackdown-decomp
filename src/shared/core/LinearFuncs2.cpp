@@ -604,14 +604,6 @@ int Linear_8213F7E0(int p0, int p1) // retail 8213F7E0
     return v2;
 }
 
-int Linear_82141B40(int p0, int p1, int p2) // retail 82141B40
-{
-    int t1 = g_i_82DE267C;
-    int v1 = LinearHelper_823925C0(t1, p0, (int)Const_82C3E470);
-    int v2 = LinearHelper_82141808(v1, p2, p1);
-    return v2;
-}
-
 int Linear_821458F0(int p0) // retail 821458F0
 {
     *(int*)(p0 + 0) = (int)Const_8207BEC0;

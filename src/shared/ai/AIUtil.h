@@ -8,6 +8,9 @@
 
 class cScriptFile;
 class cScriptHost;
+class cNonGameBase;
+namespace GOM { class cObjectPrototype; }
+namespace Fun_Runtime { class Mtx; }
 
 namespace AI
 {
@@ -20,6 +23,10 @@ float VecToYaw(Fun_Runtime::Vec3 vecDirection);                                 
 cScriptFile* FileCreate(const char* pFileName, bool bCreate); // retail 82141660
 void FileWriteLine(cScriptFile* pFile, const char* pLine);    // retail 82141730
 void FileClose(cScriptFile* pFile);                           // retail 82141780
+cNonGameBase* SpawnPrototype(GOM::cObjectPrototype* pPrototype, const Fun_Runtime::Mtx* pLocation, int nUnknown10); // retail 82141808 PROVISIONAL name
+cNonGameBase* Spawn(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::Vec3 vecPosition); // retail 82141A60
+cNonGameBase* SpawnWithMatrix(const char* pName, int nUnknown10, const Fun_Runtime::Mtx* pLocation);    // retail 82141B40
+cNonGameBase* SpawnAtNamedLocation(const char* pName, int nUnknown10, const char* pLocationName); // retail 82141B98
 float RetGameTimeSecs_DebugUseOnly();                         // retail 821422D0
 float RetGameTime();                                          // retail 82142330 (no .pdata row)
 
