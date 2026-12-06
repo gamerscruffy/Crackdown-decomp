@@ -27,6 +27,7 @@ public:
     iterator begin() { return base(); }
     iterator end() { return m_pEnd; }
     unsigned int size() const { return (unsigned int)(m_pEnd - (const T*)m_Data); }
+    bool empty() const { return size() == 0; }
 
     void push_back(const T& val)
     {

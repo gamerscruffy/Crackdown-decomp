@@ -70,6 +70,9 @@ public:
         cSafeDeletablePointerBase::operator=(other);
         return *this;
     }
+
+    // The target, or 0 (inlined: the downcast from its cSafeDeletable base, with the null check).
+    operator T*() const { return static_cast<T*>(m_pPtr); }
 };
 
 } // namespace Fun_Runtime

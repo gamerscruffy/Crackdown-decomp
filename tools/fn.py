@@ -4,7 +4,8 @@ Prints: tracker row (size/status/name), prototype matches + name hints (work/pro
 callees and callers (named from functions.csv, with hints), then Ghidra's decompiled C (ghidra/decomp/) or,
 when that's missing or --asm is given, the ppcdis disassembly.
 
-Usage: python -I tools/fn.py 0xADDR [--asm] [--no-code]
+Usage: python -I tools/fn.py 0xADDR [--asm] [--no-code] [--full]
+--full also prints callee/caller names with their full template arguments.
 Needs: python -I tools/protomap.py (once), sh tools/ghidra_scripts/export_decomp.sh (once) for decompiled C.
 """
 import bisect
@@ -42,6 +43,21 @@ def condense(text, full):
     return chr(10).join(out)
 
 
+def short_name(name):
+    """Token saver: collapse template arguments to <...> (std::_Tree<...>::insert)."""
+    out, depth = [], 0
+    for ch in name:
+        if ch == "<":
+            if depth == 0:
+                out.append("<...>")
+            depth += 1
+        elif ch == ">" and depth:
+            depth -= 1
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     flags = set(a for a in sys.argv[1:] if a.startswith("--"))
@@ -57,13 +73,22 @@ def main():
     def label(a):
         t = tracker.get(a)
         name = t[5] if t else "loc_%08X" % a
+        if "--full" not in flags:
+            name = short_name(name)
         h = pmap.get(a, [""])[-1] if a in pmap else ""
         return name + (" [" + h + "]" if h and not name.count("::") else "")
 
+    done = set()
     for q in args:
         a = int(q, 16)
         s = starts[max(0, bisect.bisect_right(starts, a) - 1)]
         t = tracker[s]
+        if a >= s + int(t[1]):
+            print("## %08X  no row (past %08X %s); use ppcdis" % (a, s, t[5]))
+            continue
+        if s in done:
+            continue
+        done.add(s)
         print("## %08X  %s  size=%s status=%s" % (s, t[5], t[1], t[4]))
         if s in pmap:
             p = pmap[s]
@@ -95,7 +120,7 @@ def main():
             print("```")
         else:
             exe = os.path.join(ROOT, "tools", "ppcdis", "target", "release", "ppcdis.exe")
-            print(subprocess.run([exe, os.path.join(ROOT, "orig", "default.pe"), "0x%08X" % s],
+            print(subprocess.run([exe, os.path.join(ROOT, "orig", "default.pe"), "0x%08X" % s, str(int(t[1]) // 4)],
                                  capture_output=True, text=True).stdout.rstrip())
 
 

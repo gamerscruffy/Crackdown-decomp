@@ -678,7 +678,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216D218,208,4,0,todo,sub_8216D218
 0x8216D2E8,536,3,0,todo,sub_8216D2E8
 0x8216D500,676,3,0,todo,sub_8216D500
-0x8216D7A8,116,5,0,todo,sub_8216D7A8
+0x8216D7A8,116,5,0,functional,cTeam::ClearMemberList
 0x8216D820,144,5,0,todo,sub_8216D820
 0x8216D9A8,128,3,0,todo,sub_8216D9A8
 0x8216DA28,160,5,0,todo,sub_8216DA28
@@ -697,7 +697,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216E9A0,144,3,0,todo,sub_8216E9A0
 0x8216EA30,1196,3,0,todo,sub_8216EA30
 0x8216EEE0,720,3,0,todo,sub_8216EEE0
-0x8216F1B0,116,5,0,todo,sub_8216F1B0
+0x8216F1B0,116,5,0,functional,cTeam::ClearEnemyList
 0x8216F278,192,4,0,todo,sub_8216F278
 0x8216F520,68,4,0,matched,Linear_8216F520
 0x8216F568,352,5,0,todo,sub_8216F568
@@ -10531,13 +10531,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82567DA0,112,5,0,matched,MakeFunctor_82567DA0
 0x82567E10,228,3,0,todo,sub_82567E10
 0x82567EF8,212,5,0,todo,sub_82567EF8
-0x82567FF8,216,4,0,todo,cSpeedTreeForest::MakeNew
+0x82567FF8,216,4,0,functional,cSpeedTreeForest::MakeNew
 0x825680E0,700,4,0,todo,sub_825680E0
 0x825683A0,124,3,0,todo,sub_825683A0
 0x82568420,168,5,0,todo,sub_82568420
 0x825684C8,460,4,0,todo,sub_825684C8
-0x82568698,184,3,0,todo,sub_82568698
-0x82568750,72,3,0,todo,sub_82568750
+0x82568698,184,3,0,functional,cSpeedTreeForest::HandleAttributes
+0x82568750,72,3,0,functional,cSpeedTreeForest::HandleEvents
 0x82568798,360,3,0,todo,sub_82568798
 0x82568900,480,4,0,todo,sub_82568900
 0x82568AE0,764,3,0,todo,sub_82568AE0

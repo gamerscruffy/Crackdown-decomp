@@ -19,18 +19,19 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
 | `matched`: byte-identical when built with the XDK | 5243 | 19.07 % | 581,968 | 5.84 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2662 | 9.68 % | 514,540 | 5.16 % |
-| `todo` | 19585 | 71.24 % | 8,875,092 | 89.00 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2667 | 9.70 % | 515,244 | 5.17 % |
+| `todo` | 19580 | 71.23 % | 8,874,388 | 89.00 % |
 
 **Rough estimate: about 10 % done by code size** (28.8 % of functions and 11.0 % of code bytes decompiled; 19.1 % of functions and 5.8 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 These numbers come from `functions.csv` (as of 2026-12-05).
 
-Most of the work so far is infrastructure: an LTCG matching build, function diffing, a Xenon (VMX128)
-language for Ghidra, and a map of names and prototypes taken from development builds. The finished code is
-centred on the `fundamental` library: memory manager, files, logging, parser and lexer, threading, strings
-and localisation. There is also a start on `explosionmanager`.
+The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
+and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`
+library (memory manager, files, logging, parser and lexer, threading, strings, localisation), the Lua 5.0.2
+library and the `script`, `savegame` and debug-console code; most other subsystems under `src/shared/` are
+partial.
 
 ## Repository layout
 
@@ -42,6 +43,7 @@ and localisation. There is also a start on `explosionmanager`.
 | `tools/ghidra_xenon/`, `tools/ghidra_scripts/` | Ghidra language for Xenon/VMX128, and import scripts |
 | `docs/REFERENCE.md` | Reference material and the tools that go with it |
 | `HANDOFF.md` | Current status and next steps |
+| `docs/BLOCKED.md` | Blocked functions and open regressions |
 
 ## Building and matching
 
