@@ -5,14 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
-
-class cAiManager
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82140AF8
-    // retail 82144EA0. Builds the class descriptor on first use: class ID 1514, size 0x248.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
+#include "cAiManager.h"
 
 Fun_Runtime::cClass* cAiManager::StaticCreateClass()
 {
@@ -27,11 +20,7 @@ Fun_Runtime::cClass* g_pClass_cAiManager = cAiManager::StaticCreateClass();
 // retail 82AFC098: static initialiser registering the class with the RWS class factory (object 82DEBFB3).
 RWS_REGISTERCLASS(cAiManager, 0x248);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
+cAiManager* cAiManager::ms_pInstance;
 
 // retail 82AFC030: cAiManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiManager_cNonGameBase(*cAiManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

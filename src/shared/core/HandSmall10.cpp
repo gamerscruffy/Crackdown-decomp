@@ -34,16 +34,6 @@ void UpdateWithFlag850(char* p) // retail 8252B500
     *(char*)(p + 0x852) = 1;
 }
 
-extern unsigned Find_8216E598();
-unsigned GetField30OrZero() // retail 8216E5F8
-{
-    unsigned p = Find_8216E598();
-    if (p != 0) {
-        return *(unsigned*)(p + 0x30);
-    }
-    return 0;
-}
-
 extern char* Get_821FA3D8();
 int IsFlag6BCClear() // retail 82675A18
 {

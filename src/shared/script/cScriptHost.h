@@ -7,9 +7,12 @@
 #include "fundamental/cSafeDeletable.h"
 #include "fundamental/cRegisteredClass.h"
 #include "fundamental/cClass.h"
+#include "fundamental/cString.h"
+#include "fundamental/Vector.h"
 #include <stdarg.h>
 
 struct lua_State;
+class cScriptTypeRegistration;
 
 extern Fun_Runtime::cClass* g_pClass_cScriptHost; // retail 830BE920, defined in cScriptHost.cpp
 
@@ -21,6 +24,13 @@ public:
 
     // retail 8255CBA0. Builds the class descriptor on first use: class ID 1009, size 0x1C.
     static Fun_Runtime::cClass* StaticCreateClass();
+
+    // Primary vtable 820C90B4 slots +0x04..+0x14 (names: CD2's header, and the Lua methods the bodies call).
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 822831F8 (CD2 name)
+    virtual bool OnEvent(cScriptHost* pEvent);      // +0x08 retail 8255D010: calls the instance's Lua "OnEvent" ("p:b")
+    virtual Fun_Runtime::Vec3 RetScriptPosition() const; // +0x0C retail 82573B80 (CD2 name)
+    virtual const char* RetName() const;            // +0x10 retail 82184988 (no .pdata): "Unnamed Script Object"
+    virtual Fun_Runtime::cString RetDebugString();  // +0x14 retail 8255D280: the instance's Lua "RetDebugString"
 
     virtual const Fun_Runtime::cClass& RetClass() const { return *g_pClass_cScriptHost; } // retail 82185510 (no .pdata)
     virtual bool IsA(const Fun_Runtime::cClass& TestClass) const // retail 821854A0 (no .pdata)

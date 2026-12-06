@@ -40,6 +40,13 @@ void cScriptHost::RetState(lua_State* L)
     cScriptManager::ms_pInstance->CallFunction(1, 1);
 }
 
+Fun_Runtime::cString cScriptHost::RetDebugString()
+{
+    Fun_Runtime::cString sResult;
+    CallMethod("RetDebugString", ":S", &sResult);
+    return sResult;
+}
+
 void cScriptHost::PushInstanceTable(lua_State* L)
 {
     if (!m_bHasInstanceTable)

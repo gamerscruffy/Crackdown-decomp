@@ -21,18 +21,41 @@ public:
     // retail 8216BFF0. Builds the class descriptor on first use: class ID 1024, size 0xD0.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    virtual const char* RetName() const { return m_sName.c_str(); } // +0x10 retail 82149058 (no .pdata)
+
     cMemberInfo* AddEntity(cGameBase* pEntity);  // retail 8216D2E8
     void RemoveEntity(cGameBase* pEntity);           // retail 8216D500
     cGameBase* RetMember(int nIndex);                // retail 8216E770
+    int RetNumberOfMembersAssignedToEnemy(cGameBase* pEnemy); // retail 8216DDD8 (no .pdata)
     cMemberInfo* RetMemberInfo(int nIndex);      // retail 8216F410 (no .pdata)
     void ClearMemberList();                          // retail 8216D7A8
     cGameBase* RetLeader();                          // retail 8216E840 (no .pdata)
+    cGameBase* RetLeaderOrRandomTeamMember();        // retail 8216E868 (no .pdata)
+    cGameBase* RetRandomTeamMember();                // retail 8216E890 (no .pdata)
     void RemoveEnemy(cGameBase* pEntity);            // retail 8216EEE0
     cGameBase* RetEnemy(int nIndex);                 // retail 8216F388 (no .pdata)
     cEnemyInfo* RetEnemyInfo(int nIndex);       // retail 8216F3B0 (no .pdata)
     void ClearEnemyList();                           // retail 8216F1B0
     int RetNumberOfMembers();                        // retail 8216E758 (no .pdata)
+    // retail 8216E598 (never inlined in retail; our LTCG would inline it into RetHighestPriorityEnemyStatus).
+    __declspec(noinline) cEnemyInfo* RetHighestPriorityEnemyInfo();
+    int RetHighestPriorityEnemyStatus();             // retail 8216E5F8
     int RetNumberOfEnemies();                        // retail 8216F228
+    int RetNumberOfEnemiesWithStatus(int nStatus);   // retail 8216F240 (no .pdata)
+    bool IsInEnemyList(cGameBase* pEntity);          // retail 8216F338 (no .pdata)
+    cEnemyInfo* FindEnemyInfo(cGameBase* pEntity);   // retail 8216F3C0 (no .pdata)
+    cMemberInfo* FindMemberInfo(cGameBase* pEntity); // retail 8216F420 (no .pdata)
+    void UnassignAllEnemies();                       // retail 8216F470 (no .pdata)
+    // retail 8216F568, PROVISIONAL name. Not decompiled: scores each enemy (821F39E8) into cEnemyInfo +0x78 and sorts
+    // m_Enemies (8213A900 with the predicate 8216F6C8) unless m_bUnknownBE says they are already sorted.
+    void SortEnemiesByPriority();
+    void EvaluateEnemies();                          // retail 8216F520
+    // retail 8216F708, PROVISIONAL name. Not decompiled: shares the members out over the enemies by score into
+    // cEnemyInfo +0x80.
+    void CalculateMembersPerEnemy();
+    // retail 8216FA90, PROVISIONAL name. Not decompiled: moves members off over-subscribed enemies (scores pairs with
+    // 8216F968 into cMemberInfo +0x40, sorts with 8216F8A8).
+    void AssignMembersToEnemies();
     void Destroy() { m_bDestroy = true; }            // retail 82149078 (no .pdata)
     bool IsSetToBeDestroyed() { return m_bDestroy; } // retail 82149088 (no .pdata)
     void SetDestroyWhenEmpty(bool bDestroyWhenEmpty); // retail 8216F4E8 (no .pdata)

@@ -7,6 +7,7 @@
 #include "script/cScriptHost.h"
 #include "fundamental/cSafeDeletablePointer.h"
 #include "gameobjectmanager/cGameBase.h"
+#include "cEnemyInfo.h"
 
 class cMemberInfo : public cScriptHost
 {
@@ -14,8 +15,21 @@ public:
     // retail 8216B910. Builds the class descriptor on first use: class ID 1023, size 0x48.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    // Script-exposed accessors (names from the registration 8216B9B8; all inlined, no .pdata).
+    cGameBase* RetMember() { return m_pEntity; }                                        // retail 82149148 (shared with cEnemyInfo::RetEnemy)
+    cEnemyInfo* RetAssignedEnemyInfo() { return m_pAssignedEnemy; }                    // retail 8216A8F8
+    void SetAssignedEnemyInfo(cEnemyInfo* pInfo) { m_pAssignedEnemy = pInfo; }          // retail 8216A900
+    bool IsRemoved() { return m_bRemoved; }                                             // retail 8216A908
+    cEnemyInfo* RetDesiredAssignedEnemyInfo() { return m_pDesiredAssignedEnemy; }      // retail 824708E8 (shared)
+    void SetDesiredAssignedEnemyInfo(cEnemyInfo* pInfo) { m_pDesiredAssignedEnemy = pInfo; } // retail 8216A910
+
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pEntity; // +0x1C PROVISIONAL name
-    unsigned char m_Unknown2C[0x48 - 0x2C];
+    // cTeam::UnassignAllEnemies 8216F470 clears both.
+    cEnemyInfo* m_pAssignedEnemy;        // +0x2C PROVISIONAL name (accessor names above)
+    cEnemyInfo* m_pDesiredAssignedEnemy; // +0x30 PROVISIONAL name
+    unsigned char m_Unknown34[0x38 - 0x34];
+    bool m_bRemoved;                     // +0x38 PROVISIONAL name
+    unsigned char m_Unknown39[0x48 - 0x39];
 };
 
 #endif // CMEMBERINFO_H
