@@ -45,6 +45,9 @@ public:
     // 0, OPEN_EXISTING, flags, 0). Returns false for an empty path.
     bool Open(const wchar_t* pPath, DWORD access, DWORD flags, eByteOrder byteOrder);
 
+    // Inlined in retail (AIUtil's FileWriteLine/FileClose test it as a bool); the Release build asserts "IsOpen()".
+    bool IsOpen() const { return m_Handle != INVALID_HANDLE_VALUE; }
+
     // Inlined in retail (LocString.cpp): closes the handle if open.
     void Close()
     {

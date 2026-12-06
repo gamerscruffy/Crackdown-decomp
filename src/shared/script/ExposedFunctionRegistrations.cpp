@@ -2,6 +2,7 @@
 // (vtable, name, library, native function) from the script pool and appends it to the expose manager's second registry.
 // The byte flags at 82DEBF80.. keep their retail addresses; vtables are single-slot stand-ins (only addresses matter).
 #include "fundamental/Memory.h"
+#include "ai/AIUtil.h"
 using namespace Fun_Runtime;
 struct sExposedBase { sExposedBase(const char* pName, const char* pLib) : m_pName(pName), m_pLib(pLib) {} virtual void Call(); const char* m_pName; const char* m_pLib; };
 extern void* ExposeRegisterSecond(void* pRet, void* pObj); // retail 82561608
@@ -11,25 +12,18 @@ extern void ExposedFn_82140EA8(); // retail 82140EA8
 extern char g_bExposed_82DEBF81; // retail 82DEBF81
 extern void ExposedFn_82141018(); // retail 82141018
 extern char g_bExposed_82DEBF82; // retail 82DEBF82
-extern void ExposedFn_82141088(); // retail 82141088
 extern char g_bExposed_82DEBF83; // retail 82DEBF83
-extern void ExposedFn_82141170(); // retail 82141170
 extern char g_bExposed_82DEBF84; // retail 82DEBF84
-extern void ExposedFn_821411F8(); // retail 821411F8
 extern char g_bExposed_82DEBF85; // retail 82DEBF85
 extern void ExposedFn_82299000(); // retail 82299000
 extern char g_bExposed_82DEBF87; // retail 82DEBF87
 extern void ExposedFn_821414C0(); // retail 821414C0
 extern char g_bExposed_82DEBF88; // retail 82DEBF88
-extern void ExposedFn_82141500(); // retail 82141500
 extern char g_bExposed_82DEBF89; // retail 82DEBF89
 extern void ExposedFn_82141560(); // retail 82141560
 extern char g_bExposed_82DEBF8A; // retail 82DEBF8A
-extern void ExposedFn_82141660(); // retail 82141660
 extern char g_bExposed_82DEBF8B; // retail 82DEBF8B
-extern void ExposedFn_82141730(); // retail 82141730
 extern char g_bExposed_82DEBF8C; // retail 82DEBF8C
-extern void ExposedFn_82141780(); // retail 82141780
 extern char g_bExposed_82DEBF8D; // retail 82DEBF8D
 extern void ExposedFn_82141A60(); // retail 82141A60
 extern char g_bExposed_82DEBF8E; // retail 82DEBF8E
@@ -106,21 +100,21 @@ void ExposeRegister_82AFABC0() // retail 82AFABC0
 struct sExposed_82AFAC48 : sExposedBase { sExposed_82AFAC48(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAC48() // retail 82AFAC48
 {
-    sExposed_82AFAC48* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAC48("AngleInRad", "AILib", ExposedFn_82141088);
+    sExposed_82AFAC48* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAC48("AngleInRad", "AILib", (void (*)())AI::AngleInRad);
     ExposeRegisterSecond(&g_bExposed_82DEBF82, pObj);
 }
 
 struct sExposed_82AFACD0 : sExposedBase { sExposed_82AFACD0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFACD0() // retail 82AFACD0
 {
-    sExposed_82AFACD0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFACD0("CharacterDist", "AILib", ExposedFn_82141170);
+    sExposed_82AFACD0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFACD0("CharacterDist", "AILib", (void (*)())AI::CharacterDist);
     ExposeRegisterSecond(&g_bExposed_82DEBF83, pObj);
 }
 
 struct sExposed_82AFAD58 : sExposedBase { sExposed_82AFAD58(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAD58() // retail 82AFAD58
 {
-    sExposed_82AFAD58* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAD58("CharacterPosDist", "AILib", ExposedFn_821411F8);
+    sExposed_82AFAD58* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAD58("CharacterPosDist", "AILib", (void (*)())AI::CharacterPosDist);
     ExposeRegisterSecond(&g_bExposed_82DEBF84, pObj);
 }
 
@@ -141,7 +135,7 @@ void ExposeRegister_82AFAEB8() // retail 82AFAEB8
 struct sExposed_82AFAF40 : sExposedBase { sExposed_82AFAF40(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAF40() // retail 82AFAF40
 {
-    sExposed_82AFAF40* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFAF40("VecToYaw", "AILib", ExposedFn_82141500);
+    sExposed_82AFAF40* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFAF40("VecToYaw", "AILib", (void (*)())AI::VecToYaw);
     ExposeRegisterSecond(&g_bExposed_82DEBF88, pObj);
 }
 
@@ -155,21 +149,21 @@ void ExposeRegister_82AFAFC8() // retail 82AFAFC8
 struct sExposed_82AFB050 : sExposedBase { sExposed_82AFB050(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB050() // retail 82AFB050
 {
-    sExposed_82AFB050* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFB050("FileCreate", "AILib", ExposedFn_82141660);
+    sExposed_82AFB050* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFB050("FileCreate", "AILib", (void (*)())AI::FileCreate);
     ExposeRegisterSecond(&g_bExposed_82DEBF8A, pObj);
 }
 
 struct sExposed_82AFB0D8 : sExposedBase { sExposed_82AFB0D8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB0D8() // retail 82AFB0D8
 {
-    sExposed_82AFB0D8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFB0D8("FileWriteLine", "AILib", ExposedFn_82141730);
+    sExposed_82AFB0D8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFB0D8("FileWriteLine", "AILib", (void (*)())AI::FileWriteLine);
     ExposeRegisterSecond(&g_bExposed_82DEBF8B, pObj);
 }
 
 struct sExposed_82AFB160 : sExposedBase { sExposed_82AFB160(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB160() // retail 82AFB160
 {
-    sExposed_82AFB160* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFB160("FileClose", "AILib", ExposedFn_82141780);
+    sExposed_82AFB160* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFB160("FileClose", "AILib", (void (*)())AI::FileClose);
     ExposeRegisterSecond(&g_bExposed_82DEBF8C, pObj);
 }
 

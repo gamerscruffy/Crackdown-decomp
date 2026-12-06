@@ -1,0 +1,49 @@
+// z:\rtw\depts\prog\libraries\shared\ai\ProximityCheck/cProximityCheck.cpp (part)
+#include "cProximityCheck.h"
+
+unsigned int cProximityCheck::ms_nNextID; // retail 82BAB2E0 (initial value not checked)
+
+// Squared distance between two script positions (inlined; vsubfp + vmsum3fp in retail).
+static inline float DistanceSq(const Fun_Runtime::Vec3& a, const Fun_Runtime::Vec3& b)
+{
+    __vector4 d = __vsubfp(a.m_Vector, b.m_Vector);
+    return __vmsum3fp(d, d).x;
+}
+
+cProximityCheck::cProximityCheck(cScriptHost* pHost, cScriptHost* pTarget, float fRadius)
+    : m_pHost(pHost),
+      m_pTarget(pTarget),
+      m_fRadiusSq(fRadius * fRadius),
+      m_nID(ms_nNextID++),
+      m_eType(eCheckType_Target)
+{
+    m_vecPosition.m_Vector.x = 0.0f;
+    m_vecPosition.m_Vector.y = 0.0f;
+    m_vecPosition.m_Vector.z = 0.0f;
+    m_bInProximity = IsInProximity();
+}
+
+bool cProximityCheck::IsInProximity()
+{
+    if (m_eType == eCheckType_Target)
+    {
+        cScriptHost* pHost = m_pHost;
+        cScriptHost* pTarget = m_pTarget;
+        if (pHost != 0 && pTarget != 0)
+        {
+            Fun_Runtime::Vec3 vecHost = pHost->RetScriptPosition();
+            Fun_Runtime::Vec3 vecTarget = pTarget->RetScriptPosition();
+            return DistanceSq(vecTarget, vecHost) <= m_fRadiusSq;
+        }
+    }
+    else if (m_eType == eCheckType_Position)
+    {
+        cScriptHost* pHost = m_pHost;
+        if (pHost != 0)
+        {
+            Fun_Runtime::Vec3 vecHost = pHost->RetScriptPosition();
+            return DistanceSq(m_vecPosition, vecHost) <= m_fRadiusSq;
+        }
+    }
+    return false;
+}

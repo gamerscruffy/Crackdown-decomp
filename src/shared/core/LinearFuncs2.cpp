@@ -259,9 +259,6 @@ extern int LinearHelper_8213BF98_a1(int); // retail 8213BF98
 extern int LinearHelper_8213BFF8(int, int, int); // retail 8213BFF8
 extern int LinearHelper_8213C1C0(int, int, int, int); // retail 8213C1C0
 extern int LinearHelper_82141808(int, int, int); // retail 82141808
-extern int LinearHelper_82172C60(int); // retail 82172C60
-extern int LinearHelper_82173248(int); // retail 82173248
-extern int LinearHelper_82174E98(int, int); // retail 82174E98
 extern int LinearHelper_821E37B0(); // retail 821E37B0
 extern int LinearHelper_821E5EB0(int, int, int, int, int); // retail 821E5EB0
 extern int LinearHelper_821FF1D0(int); // retail 821FF1D0
@@ -517,7 +514,6 @@ extern int g_i_82D98EFC; // retail 82D98EFC
 extern int g_i_82DE1B40; // retail 82DE1B40
 extern int g_i_82DE21D4; // retail 82DE21D4
 extern int g_i_82DE2368; // retail 82DE2368
-extern int g_i_82DE2394; // retail 82DE2394
 extern int g_i_82DE23A4; // retail 82DE23A4
 extern int g_i_82DE23D4; // retail 82DE23D4
 extern int g_i_82DE2644; // retail 82DE2644
@@ -646,20 +642,6 @@ int Linear_82169698(int p0) // retail 82169698
     int v2 = LinearHelper_8255CF80((p0 + 4));
     *(int*)(p0 + 0) = (int)Const_8207CAEC;
     return v2;
-}
-
-int Linear_821731E0(int p0) // retail 821731E0
-{
-    char s[80];
-    int v1 = LinearHelper_82172C60((int)s);
-    int t1 = g_i_82DE2394;
-    LinearHelper_82174E98((t1 + 124), v1);
-    LinearHelper_82173248((int)s);
-    int t2 = g_i_82DE2394;
-    int t3 = *(int*)(t2 + 132);
-    int t4 = *(int*)(t3 - 8);
-    *(int*)(p0 + 0) = t4;
-    return p0;
 }
 
 int Linear_821744D0() // retail 821744D0

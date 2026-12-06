@@ -55,6 +55,14 @@ public:
             Insert(&m_pPtr->m_SafeDeletablePointerListHead);
         }
     }
+    // Copies link the new pointer to the same target (vector elements such as cProximityCheck are copied).
+    cSafeDeletablePointer(const MyType& other) : cSafeDeletablePointerBase(other.m_pPtr)
+    {
+        if (m_pPtr != 0)
+        {
+            Insert(&m_pPtr->m_SafeDeletablePointerListHead);
+        }
+    }
     // Retail unlinks here, not in the base: the vtable stored before Remove() is each instantiation's own
     // (folded to 8207B734 by the linker), so LTCG reloads it per member instead of reusing one constant.
     virtual ~cSafeDeletablePointer()
