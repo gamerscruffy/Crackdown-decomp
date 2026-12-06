@@ -10,6 +10,8 @@
 #include "fundamental/cClass.h"
 #include "fundamental/Matrix.h"
 #include "ai/cInfo.h"
+#include "ai/cCharacterEntityIF.h"
+#include "gameobjectmanager/cNonGameBase.h"
 #include <math.h>
 
 extern bool g_bUseFixedTime; // retail 82DE3FB0 (game/GameSpew.cpp)
@@ -184,6 +186,62 @@ cNonGameBase* SpawnAtNamedLocation(const char* pName, int nUnknown10, const char
     }
     Fun_Runtime::Mtx mtxLocation = pInfo->RetMatrix();
     return SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+}
+
+// retail 82141C08 ("SpawnNPC"): Spawn, then hands the new character its mission.
+cNonGameBase* SpawnNPC(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::Vec3 vecPosition, cMission* pMission)
+{
+    Fun_Runtime::Mtx mtxLocation;
+    mtxLocation.RotateSet(g_vUnknown8306F4A0, fYaw);
+    mtxLocation.m_Matrix.r[3].x += vecPosition.X();
+    mtxLocation.m_Matrix.r[3].y += vecPosition.Y();
+    mtxLocation.m_Matrix.r[3].z += vecPosition.Z();
+    cNonGameBase* pObject = SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+    if (pObject != 0 && pMission != 0)
+        reinterpret_cast<cCharacterEntityIF*>(pObject)->SetMission(pMission);
+    return pObject;
+}
+
+// retail 82141CF8 ("SpawnNPCWithMatrix"): SpawnWithMatrix, then hands the new character its mission.
+cNonGameBase* SpawnNPCWithMatrix(const char* pName, int nUnknown10, const Fun_Runtime::Mtx* pLocation, cMission* pMission)
+{
+    cNonGameBase* pObject = SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), pLocation, nUnknown10);
+    if (pObject != 0 && pMission != 0)
+        reinterpret_cast<cCharacterEntityIF*>(pObject)->SetMission(pMission);
+    return pObject;
+}
+
+// retail 82141D60 ("SpawnNPCAtNamedLocation"): SpawnAtNamedLocation, then hands the new character its mission.
+cNonGameBase* SpawnNPCAtNamedLocation(const char* pName, int nUnknown10, const char* pLocationName, cMission* pMission)
+{
+    cNonGameBase* pObject = 0;
+    cInfo* pInfo = cInfo::RetInfoByName(pLocationName);
+    if (pInfo != 0)
+    {
+        Fun_Runtime::Mtx mtxLocation = pInfo->RetMatrix();
+        pObject = SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+        if (pObject != 0 && pMission != 0)
+            reinterpret_cast<cCharacterEntityIF*>(pObject)->SetMission(pMission);
+    }
+    return pObject;
+}
+
+// retail 82141DE8 ("SpawnNPCWithScript"): SpawnNPC, then runs the script on the new character.
+cNonGameBase* SpawnNPCWithScript(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::Vec3 vecPosition, const char* pScriptName, cMission* pMission)
+{
+    cNonGameBase* pObject = SpawnNPC(pName, nUnknown10, fYaw, vecPosition, pMission);
+    if (pObject != 0)
+        pObject->RunScript(pScriptName, "");
+    return pObject;
+}
+
+// retail 82141E48 ("SpawnNPCAtNamedLocationWithScript"): SpawnNPCAtNamedLocation, then runs the script on the new character.
+cNonGameBase* SpawnNPCAtNamedLocationWithScript(const char* pName, int nUnknown10, const char* pLocationName, const char* pScriptName, cMission* pMission)
+{
+    cNonGameBase* pObject = SpawnNPCAtNamedLocation(pName, nUnknown10, pLocationName, pMission);
+    if (pObject != 0)
+        pObject->RunScript(pScriptName, "");
+    return pObject;
 }
 
 // retail 821422D0 ("RetGameTimeSecs_DebugUseOnly"): the tick count in seconds (the fixed time when it is set).

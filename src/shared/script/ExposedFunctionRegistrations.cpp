@@ -30,15 +30,10 @@ extern void ExposedFn_82141B40(); // retail 82141B40
 extern char g_bExposed_82DEBF8F; // retail 82DEBF8F
 extern void ExposedFn_82141B98(); // retail 82141B98
 extern char g_bExposed_82DEBF90; // retail 82DEBF90
-extern void ExposedFn_82141C08(); // retail 82141C08
 extern char g_bExposed_82DEBF91; // retail 82DEBF91
-extern void ExposedFn_82141CF8(); // retail 82141CF8
 extern char g_bExposed_82DEBF92; // retail 82DEBF92
-extern void ExposedFn_82141D60(); // retail 82141D60
 extern char g_bExposed_82DEBF93; // retail 82DEBF93
-extern void ExposedFn_82141DE8(); // retail 82141DE8
 extern char g_bExposed_82DEBF94; // retail 82DEBF94
-extern void ExposedFn_82141E48(); // retail 82141E48
 extern char g_bExposed_82DEBF95; // retail 82DEBF95
 extern void ExposedFn_82141EA8(); // retail 82141EA8
 extern char g_bExposed_82DEBF96; // retail 82DEBF96
@@ -189,35 +184,35 @@ void ExposeRegister_82AFB2F8() // retail 82AFB2F8
 struct sExposed_82AFB380 : sExposedBase { sExposed_82AFB380(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB380() // retail 82AFB380
 {
-    sExposed_82AFB380* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 243) sExposed_82AFB380("SpawnNPC", "AILib", ExposedFn_82141C08);
+    sExposed_82AFB380* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 243) sExposed_82AFB380("SpawnNPC", "AILib", (void (*)())AI::SpawnNPC);
     ExposeRegisterSecond(&g_bExposed_82DEBF90, pObj);
 }
 
 struct sExposed_82AFB408 : sExposedBase { sExposed_82AFB408(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB408() // retail 82AFB408
 {
-    sExposed_82AFB408* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB408("SpawnNPCWithMatrix", "AILib", ExposedFn_82141CF8);
+    sExposed_82AFB408* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB408("SpawnNPCWithMatrix", "AILib", (void (*)())AI::SpawnNPCWithMatrix);
     ExposeRegisterSecond(&g_bExposed_82DEBF91, pObj);
 }
 
 struct sExposed_82AFB490 : sExposedBase { sExposed_82AFB490(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB490() // retail 82AFB490
 {
-    sExposed_82AFB490* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB490("SpawnNPCAtNamedLocation", "AILib", ExposedFn_82141D60);
+    sExposed_82AFB490* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB490("SpawnNPCAtNamedLocation", "AILib", (void (*)())AI::SpawnNPCAtNamedLocation);
     ExposeRegisterSecond(&g_bExposed_82DEBF92, pObj);
 }
 
 struct sExposed_82AFB518 : sExposedBase { sExposed_82AFB518(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB518() // retail 82AFB518
 {
-    sExposed_82AFB518* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 249) sExposed_82AFB518("SpawnNPCWithScript", "AILib", ExposedFn_82141DE8);
+    sExposed_82AFB518* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 249) sExposed_82AFB518("SpawnNPCWithScript", "AILib", (void (*)())AI::SpawnNPCWithScript);
     ExposeRegisterSecond(&g_bExposed_82DEBF93, pObj);
 }
 
 struct sExposed_82AFB5A0 : sExposedBase { sExposed_82AFB5A0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB5A0() // retail 82AFB5A0
 {
-    sExposed_82AFB5A0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 243) sExposed_82AFB5A0("SpawnNPCAtNamedLocationWithScript", "AILib", ExposedFn_82141E48);
+    sExposed_82AFB5A0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 243) sExposed_82AFB5A0("SpawnNPCAtNamedLocationWithScript", "AILib", (void (*)())AI::SpawnNPCAtNamedLocationWithScript);
     ExposeRegisterSecond(&g_bExposed_82DEBF94, pObj);
 }
 

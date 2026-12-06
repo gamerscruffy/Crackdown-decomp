@@ -2,6 +2,7 @@
 // Function names are PROVISIONAL (made up from behaviour). Callees that are not decompiled yet keep retail names.
 #include "fundamental/Memory.h"
 #include "script/cExposeManager.h"
+#include "script/cExposeObject.h"
 #include "script/cScriptHost.h"
 #include <string>
 extern "C"
@@ -85,13 +86,6 @@ cExposeManager::~cExposeManager() {}
 
 // retail 82564DB0. PROVISIONAL class: a registrable expose object; the base ctor appends `this` to the manager's
 // third registry (+0x850).
-class cExposeObject
-{
-public:
-    cExposeObject();
-    virtual ~cExposeObject();                 // vtable 820C9288 (first slot 821EBD70)
-};
-
 cExposeObject::cExposeObject()
 {
     cExposeManager* pMgr = cExposeManager::Instance();

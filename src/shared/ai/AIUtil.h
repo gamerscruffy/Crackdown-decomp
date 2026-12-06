@@ -9,6 +9,7 @@
 class cScriptFile;
 class cScriptHost;
 class cNonGameBase;
+class cMission;
 namespace GOM { class cObjectPrototype; }
 namespace Fun_Runtime { class Mtx; }
 
@@ -27,6 +28,11 @@ cNonGameBase* SpawnPrototype(GOM::cObjectPrototype* pPrototype, const Fun_Runtim
 cNonGameBase* Spawn(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::Vec3 vecPosition); // retail 82141A60
 cNonGameBase* SpawnWithMatrix(const char* pName, int nUnknown10, const Fun_Runtime::Mtx* pLocation);    // retail 82141B40
 cNonGameBase* SpawnAtNamedLocation(const char* pName, int nUnknown10, const char* pLocationName); // retail 82141B98
+cNonGameBase* SpawnNPC(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::Vec3 vecPosition, cMission* pMission); // retail 82141C08
+cNonGameBase* SpawnNPCWithMatrix(const char* pName, int nUnknown10, const Fun_Runtime::Mtx* pLocation, cMission* pMission); // retail 82141CF8
+cNonGameBase* SpawnNPCAtNamedLocation(const char* pName, int nUnknown10, const char* pLocationName, cMission* pMission); // retail 82141D60
+cNonGameBase* SpawnNPCWithScript(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::Vec3 vecPosition, const char* pScriptName, cMission* pMission); // retail 82141DE8
+cNonGameBase* SpawnNPCAtNamedLocationWithScript(const char* pName, int nUnknown10, const char* pLocationName, const char* pScriptName, cMission* pMission); // retail 82141E48
 float RetGameTimeSecs_DebugUseOnly();                         // retail 821422D0
 float RetGameTime();                                          // retail 82142330 (no .pdata row)
 

@@ -7,6 +7,7 @@ extern "C"
 }
 #include "script/cExposeManager.h"
 #include "script/cScriptHost.h"
+#include "script/cExposeObject.h"
 
 float ExposeGetTableNumber(lua_State* L, const char* pKey, size_t nLen, int idx); // retail 825613F0, below
 float ExposeGetArrayNumber(lua_State* L, lua_Number fIndex, int idx);            // retail 82561480, below
@@ -188,4 +189,13 @@ float* ExposeGetTableVector3(float* pOut, lua_State* L, const char* pKey, size_t
     pOut[2] = z;
     lua_pop(L, 1);
     return pOut;
+}
+
+// retail 82564F98 (38 callers: the enum exposers). PROVISIONAL name: sets field pKey of the table on top of the stack
+// to fValue. The owner (the enum object whose Expose runs) is unused.
+void ExposeSetTableNumber(double fValue, const cExposeObject* /*pOwner*/, lua_State* L, const char* pKey, size_t nLen)
+{
+    lua_pushlstring(L, pKey, nLen);
+    lua_pushnumber(L, (float)fValue);
+    lua_settable(L, -3);
 }

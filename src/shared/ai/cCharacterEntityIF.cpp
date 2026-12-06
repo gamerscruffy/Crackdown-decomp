@@ -3,15 +3,9 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cCharacterEntityIF
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8213F2E0
-    // retail 82151088. Builds the class descriptor on first use: class ID 1521, size 0xAB0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213F358 (no .pdata)
-};
+#include "ai/cCharacterEntityIF.h"
+#include "script/cExposeObject.h"
+#include "ai/missionmanager/cMission.h"
 
 Fun_Runtime::cClass* cCharacterEntityIF::StaticCreateClass()
 {
@@ -37,3 +31,111 @@ public:
 
 // retail 82AFC4E8: cCharacterEntityIF inherits cCharacterInterface (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterEntityIF_cCharacterInterface(*cCharacterEntityIF::StaticCreateClass(), *cCharacterInterface::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eMovementType" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers).
+class cExposedEnum_eMovementType : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213F388 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 82153D38
+};
+
+const char* cExposedEnum_eMovementType::RetName() const { return "eMovementType"; }
+
+void cExposedEnum_eMovementType::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
+    ExposeSetTableNumber(1.0, this, L, "nWalk", 5);
+    ExposeSetTableNumber(2.0, this, L, "nRun", 4);
+    ExposeSetTableNumber(3.0, this, L, "nSprint", 7);
+    ExposeSetTableNumber(4.0, this, L, "nLimp", 5);
+}
+
+// PROVISIONAL class name: the exposed enum "ePerceptionOptions" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers).
+class cExposedEnum_ePerceptionOptions : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213F398 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 82153DE0
+};
+
+const char* cExposedEnum_ePerceptionOptions::RetName() const { return "ePerceptionOptions"; }
+
+void cExposedEnum_ePerceptionOptions::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
+    ExposeSetTableNumber(1.0, this, L, "nEnemy", 6);
+    ExposeSetTableNumber(2.0, this, L, "nNeutral", 8);
+    ExposeSetTableNumber(4.0, this, L, "nFriendly", 9);
+    ExposeSetTableNumber(8.0, this, L, "nEnemyCorpse", 12);
+    ExposeSetTableNumber(16.0, this, L, "nNeutralCorpse", 14);
+    ExposeSetTableNumber(32.0, this, L, "nFriendlyCorpse", 15);
+    ExposeSetTableNumber(64.0, this, L, "nTarget", 7);
+    ExposeSetTableNumber(127.0, this, L, "nEverything", 11);
+}
+
+// PROVISIONAL class name: the exposed enum "eFaceTarget" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers).
+class cExposedEnum_eFaceTarget : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213F3A8 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 82153F08
+};
+
+const char* cExposedEnum_eFaceTarget::RetName() const { return "eFaceTarget"; }
+
+void cExposedEnum_eFaceTarget::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(0.0, this, L, "nAlways", 7);
+    ExposeSetTableNumber(30.0, this, L, "nUpperBody", 10);
+    ExposeSetTableNumber(90.0, this, L, "nNatural", 8);
+    ExposeSetTableNumber(180.0, this, L, "nNever", 6);
+}
+
+// PROVISIONAL class name: the exposed enum "eState" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers).
+class cExposedEnum_eState : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213F3C8 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 82153F98
+};
+
+const char* cExposedEnum_eState::RetName() const { return "eState"; }
+
+void cExposedEnum_eState::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
+    ExposeSetTableNumber(1.0, this, L, "nWander", 7);
+    ExposeSetTableNumber(2.0, this, L, "nRetreat", 8);
+}
+
+// PROVISIONAL class name: the exposed enum "eAttackState" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers).
+class cExposedEnum_eAttackState : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213F3B8 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 82154008
+};
+
+const char* cExposedEnum_eAttackState::RetName() const { return "eAttackState"; }
+
+void cExposedEnum_eAttackState::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
+    ExposeSetTableNumber(1.0, this, L, "nStandingAttack1", 16);
+    ExposeSetTableNumber(2.0, this, L, "nStandingAttack2", 16);
+    ExposeSetTableNumber(3.0, this, L, "nRunningAttack", 14);
+    ExposeSetTableNumber(4.0, this, L, "nStompAttack", 12);
+}
+
+// retail 82159F78 PROVISIONAL name: stores the mission and whether it is a cMission.
+void cCharacterEntityIF::SetMission(cMission* pMission)
+{
+    m_pMission = pMission;
+    m_bMissionIsCMission = pMission != 0 && pMission->Registered().IsA(*g_pClass_cMission);
+}
