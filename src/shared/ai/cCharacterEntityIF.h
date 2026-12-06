@@ -7,6 +7,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 
 class cMission;
+class cGameBase;
 
 class cCharacterEntityIF
 {
@@ -17,6 +18,11 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213F358 (no .pdata)
 
     void SetMission(cMission* pMission); // retail 82159F78 PROVISIONAL name
+
+    // retail 82155BB8, PROVISIONAL name, declared only (not decompiled: 672 bytes; tests the target's class IDs, calls
+    // 82155E58 / 82160698 and a raycast 82494600). this = the observer's cGameBase minus 0x20; pTarget is the target
+    // cGameBase (0 gives false); pOut is a 16-byte result buffer. Returns whether the observer can see the target.
+    bool CanSee(cGameBase* pTarget, void* pOut);
 
     // FILLER EXCEPTION (user-approved, session 93): the base chain cCharacterInterface (0x150) up to 0xAB0 is not
     // modelled and CD2's layout (0x540) differs, so everything before the first known field is filler.

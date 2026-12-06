@@ -1,0 +1,26 @@
+// Z:\RTW\Depts\Prog\Libraries\Shared\Script/cSmallBlockAllocator.h (path from the assert string at retail 82075DE8)
+// Fixed-size block pool. One instance per pooled type (12 retail users of Init 821E37B0, e.g. the AI event pool
+// 82BACF90). The pool memory is one block; freed blocks form a singly linked free list through their first word.
+// Allocate/Free/Init are shared by every instance; member names are PROVISIONAL (layout from retail code).
+#ifndef SCRIPT_CSMALLBLOCKALLOCATOR_H
+#define SCRIPT_CSMALLBLOCKALLOCATOR_H
+
+#include "fundamental/Memory.h"
+
+class cSmallBlockAllocator
+{
+public:
+    void* Allocate(unsigned int nSize); // retail 82140960: pops the free list, else falls back to FunMalloc (line 0x5B)
+    void Free(void* pBlock);            // retail 821409C0: pushes onto the free list, else cMemoryBlock::Deallocate
+    void Init();                        // retail 821E37B0 (not decompiled yet): allocates the pool, threads the free list
+
+    char* m_pPool;                 // +0x00 pool memory
+    void* m_pFreeList;             // +0x04 head of the free list
+    eMemType m_MemType;            // +0x08 memory type of the pool and of the fallback allocation
+    unsigned int m_nPoolBytes;     // +0x0C
+    unsigned int m_nBlockSize;     // +0x10
+    unsigned int m_nBlockCount;    // +0x14
+    unsigned int m_nLiveBlocks;    // +0x18 incremented by Allocate, decremented by Free
+};
+
+#endif // SCRIPT_CSMALLBLOCKALLOCATOR_H

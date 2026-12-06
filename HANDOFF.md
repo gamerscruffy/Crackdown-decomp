@@ -1,4 +1,4 @@
-# Handoff (2026-12-06, session 94 done): build green, 5272 matched
+# Handoff (2026-12-06, session 95): build green, 5273 matched
 - S93: cCharacterEntityIF.h / cMission.h (user-approved FILLER arrays), SetMission MATCH, SpawnNPC* family, cExposeObject.h.
 - S94: ExposeSetTableNumber 82564F98 now 3 words off (subi r4/r5/r6 order only; signature (owner, L, key, len, float LAST); ExposeHelper.cpp defines USE_FLOAT like tuflags lua). 27 enum exposers (cExposedEnum_<enum>, PROVISIONAL) in owner class files by address range, all functional (retail pools float consts behind r29: layout-dependent, not source-fixable).
 - Generators: work/genenum.py + work/emitenum.py (vtable triplets in work/trip.txt; peek.py reads rdata only, use tools/ppcdis for code).
@@ -6,3 +6,5 @@
 - S95 triage: cGlassWall::StaticCreateClass registered functional (20 words, generated style differs from retail's inline g_pClass store). Named todos left are MakeNews, cTeam (need helper 82155BB8), CRT bsearch/_onexit (library, loose). 82565B88 = cTimeOfDay ctor (big, map member): next candidate.
 - Blockers: docs/BLOCKED.md (82141EA8, 821424D0, profile MakeNews, audio 8270xxxx container).
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/.
+- S95b: wrote script/cSmallBlockAllocator.{h,cpp} (Free MATCH, Allocate 82140960 has no row) + ai/aieventmanager/cAIEventManager.{h,cpp} Post 82140A40 functional (188/184 words: retail inlines insert before the destroy branch; sentinel at +0x68 null guard). Next: cTimeOfDay dawn/dusk 82566E28/82566F20 need unnamed cAIEvent subclasses (vtables 820C98E0/820C98BC, shared deleting dtor 82516C80); then 825668D8 (TOD Update, not an allocator), 82566D00, 82566188.
+- S95c: cCharacterEntityIF::CanSee (82155BB8, PROVISIONAL, declared only) + cTeam::IsVisible 8216D9A8 / RetNumberOfMembersWhoCanSeeEntity 8216DD58 functional (hoisting diff). Next: more cTeam getters using CanSee (CanReplaceEnemy 8216FF58); decompiling CanSee needs class-ID globals + raycast 82494600.

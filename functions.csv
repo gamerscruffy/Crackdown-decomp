@@ -227,8 +227,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82140718,100,5,0,todo,sub_82140718
 0x821407C8,176,5,0,todo,sub_821407C8
 0x821408A0,172,5,0,todo,sub_821408A0
-0x821409C0,124,4,0,todo,sub_821409C0
-0x82140A40,184,5,0,todo,sub_82140A40
+0x821409C0,124,4,0,matched,cSmallBlockAllocator::Free
+0x82140A40,184,5,0,functional,cAIEventManager::Post
 0x82140AF8,104,4,0,functional,cAiManager::MakeNew
 0x82140D80,124,4,0,todo,sub_82140D80
 0x82141088,228,3,0,functional,AI::AngleInRad
@@ -680,10 +680,10 @@ address,size,prolog_insns,has_eh,status,name
 0x8216D500,676,3,0,todo,sub_8216D500
 0x8216D7A8,116,5,0,functional,cTeam::ClearMemberList
 0x8216D820,144,5,0,todo,sub_8216D820
-0x8216D9A8,128,3,0,todo,cTeam::IsVisible
+0x8216D9A8,128,3,0,functional,cTeam::IsVisible
 0x8216DA28,160,5,0,todo,cTeam::RecallDamageCaused
 0x8216DAC8,164,3,0,todo,cTeam::IsAnyoneWithinActivityVolume
-0x8216DD58,124,3,0,todo,cTeam::RetNumberOfMembersWhoCanSeeEntity
+0x8216DD58,124,3,0,functional,cTeam::RetNumberOfMembersWhoCanSeeEntity
 0x8216DE30,352,6,0,todo,sub_8216DE30
 0x8216DF90,200,5,0,functional,cTeam::RetClosestMemberToPosition
 0x8216E058,236,5,0,functional,cTeam::RetClosestUnassignedMember

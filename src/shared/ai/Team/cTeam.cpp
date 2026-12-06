@@ -3,6 +3,7 @@
 #include "fundamental/cClass.h"
 #include "cTeam.h"
 #include "ai/cAiManager.h"
+#include "ai/cCharacterEntityIF.h"
 #include <float.h>
 #include <string.h>
 
@@ -25,6 +26,39 @@ void cTeam::ClearMemberList()
     {
         RemoveEntity(RetMember(0));
     }
+}
+
+bool cTeam::IsVisible(cCharacterEntityIF* pEntity) // retail 8216D9A8
+{
+    char buf[16];
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        cGameBase* pMember = (*it)->m_pEntity;
+        cCharacterEntityIF* pObserver = pMember ? (cCharacterEntityIF*)((char*)pMember - 0x20) : 0;
+        cGameBase* pTarget = pEntity ? (cGameBase*)((char*)pEntity + 0x20) : 0;
+        if (pObserver->CanSee(pTarget, buf))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+int cTeam::RetNumberOfMembersWhoCanSeeEntity(cCharacterEntityIF* pEntity) // retail 8216DD58
+{
+    char buf[16];
+    int nCount = 0;
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        cGameBase* pMember = (*it)->m_pEntity;
+        cCharacterEntityIF* pObserver = pMember ? (cCharacterEntityIF*)((char*)pMember - 0x20) : 0;
+        cGameBase* pTarget = pEntity ? (cGameBase*)((char*)pEntity + 0x20) : 0;
+        if (pObserver->CanSee(pTarget, buf))
+        {
+            nCount++;
+        }
+    }
+    return nCount;
 }
 
 int cTeam::RetNumberOfMembersAssignedToEnemy(cGameBase* pEnemy)

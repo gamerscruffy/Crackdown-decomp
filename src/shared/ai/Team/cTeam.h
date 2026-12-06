@@ -13,6 +13,8 @@
 #include "cMemberInfo.h"
 #include "cEnemyInfo.h"
 
+class cCharacterEntityIF;
+
 class cTeam : public cScriptHost
 {
 public:
@@ -23,6 +25,10 @@ public:
 
     virtual const char* RetName() const { return m_sName.c_str(); } // +0x10 retail 82149058 (no .pdata)
 
+    // retail 8216D9A8: true when any member can see pEntity (CanSee 82155BB8).
+    bool IsVisible(cCharacterEntityIF* pEntity);
+    // retail 8216DD58: how many members can see pEntity.
+    int RetNumberOfMembersWhoCanSeeEntity(cCharacterEntityIF* pEntity);
     cMemberInfo* AddEntity(cGameBase* pEntity);  // retail 8216D2E8
     void RemoveEntity(cGameBase* pEntity);           // retail 8216D500
     cGameBase* RetMember(int nIndex);                // retail 8216E770
