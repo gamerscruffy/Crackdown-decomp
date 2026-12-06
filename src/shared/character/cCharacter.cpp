@@ -3,6 +3,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "script/cExposeObject.h"
 
 class cCharacter
 {
@@ -37,3 +38,31 @@ public:
 
 // retail 82B13CF0: cCharacter inherits cCharacterMotion (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacter_cCharacterMotion(*cCharacter::StaticCreateClass(), *cCharacterMotion::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eBones" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eBones : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 82298948 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 8229E790
+};
+
+const char* cExposedEnum_eBones::RetName() const { return "eBones"; }
+
+void cExposedEnum_eBones::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nBonePelvis", 11, 0.0f);
+    ExposeSetTableNumber(this, L, "nBoneSpine", 10, 1.0f);
+    ExposeSetTableNumber(this, L, "nBoneLThigh", 11, 2.0f);
+    ExposeSetTableNumber(this, L, "nBoneRThigh", 11, 3.0f);
+    ExposeSetTableNumber(this, L, "nBoneHead", 9, 4.0f);
+    ExposeSetTableNumber(this, L, "nBoneLUpperArm", 14, 5.0f);
+    ExposeSetTableNumber(this, L, "nBoneRUpperArm", 14, 6.0f);
+    ExposeSetTableNumber(this, L, "nBoneLCalf", 10, 7.0f);
+    ExposeSetTableNumber(this, L, "nBoneRCalf", 10, 8.0f);
+    ExposeSetTableNumber(this, L, "nBoneLForearm", 13, 9.0f);
+    ExposeSetTableNumber(this, L, "nBoneRForearm", 13, 10.0f);
+    ExposeSetTableNumber(this, L, "nBoneLFoot", 10, 11.0f);
+    ExposeSetTableNumber(this, L, "nBoneRFoot", 10, 12.0f);
+}

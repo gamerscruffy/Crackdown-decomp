@@ -3,6 +3,7 @@
 #include "fundamental/cClass.h"
 
 #include "ai/missionmanager/cMission.h"
+#include "script/cExposeObject.h"
 
 Fun_Runtime::cClass* cMission::StaticCreateClass()
 {
@@ -22,3 +23,79 @@ public:
 
 // retail 82B0D8E8: cMission inherits cBaseMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMission_cBaseMission(*cMission::StaticCreateClass(), *cBaseMission::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eSpawnInfoFlags" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eSpawnInfoFlags : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821FE660 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 82200FA8
+};
+
+const char* cExposedEnum_eSpawnInfoFlags::RetName() const { return "eSpawnInfoFlags"; }
+
+void cExposedEnum_eSpawnInfoFlags::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nIsEnabled", 10, 1.0f);
+    ExposeSetTableNumber(this, L, "nPersist", 8, 2.0f);
+    ExposeSetTableNumber(this, L, "nPersistIfDead", 14, 4.0f);
+    ExposeSetTableNumber(this, L, "nDisableIfDead", 14, 8.0f);
+    ExposeSetTableNumber(this, L, "nIsAlive", 8, 16.0f);
+    ExposeSetTableNumber(this, L, "nRespawn", 8, 32.0f);
+    ExposeSetTableNumber(this, L, "nAutoEquip", 10, 128.0f);
+    ExposeSetTableNumber(this, L, "nSpawnIntoVehicle", 17, 64.0f);
+    ExposeSetTableNumber(this, L, "nNoPrototypeReplacement", 23, 512.0f);
+    ExposeSetTableNumber(this, L, "nIsActivated", 12, 1024.0f);
+    ExposeSetTableNumber(this, L, "nHasPersisted", 13, 2048.0f);
+    ExposeSetTableNumber(this, L, "nPersistOnMissionDeletion", 25, 4096.0f);
+    ExposeSetTableNumber(this, L, "nDeleteOnMissionDeletion", 24, 8192.0f);
+    ExposeSetTableNumber(this, L, "nDefault", 8, 17.0f);
+    ExposeSetTableNumber(this, L, "nNPCDefault", 11, 57.0f);
+    ExposeSetTableNumber(this, L, "nBossDefault", 12, 25.0f);
+    ExposeSetTableNumber(this, L, "nPropDefault", 12, 19.0f);
+    ExposeSetTableNumber(this, L, "nGateDefault", 12, 21.0f);
+    ExposeSetTableNumber(this, L, "nVehicleDefault", 15, 19.0f);
+    ExposeSetTableNumber(this, L, "nVehicleUnique", 14, 531.0f);
+}
+
+// PROVISIONAL class name: the exposed enum "eRACE_MISSION" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eRACE_MISSION : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821FE6C0 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 822021C8
+};
+
+const char* cExposedEnum_eRACE_MISSION::RetName() const { return "eRACE_MISSION"; }
+
+void cExposedEnum_eRACE_MISSION::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_1", 15, 0.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_2", 15, 1.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_3", 15, 2.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_4", 15, 3.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_5", 15, 4.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_6", 15, 5.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_7", 15, 6.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_8", 15, 7.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_9", 15, 8.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_10", 16, 9.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_11", 16, 10.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_12", 16, 11.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_13", 16, 12.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_14", 16, 13.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_15", 16, 14.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_16", 16, 15.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_17", 16, 16.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_18", 16, 17.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_19", 16, 18.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_20", 16, 19.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_21", 16, 20.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_22", 16, 21.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_23", 16, 22.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_24", 16, 23.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_25", 16, 24.0f);
+    ExposeSetTableNumber(this, L, "eRACE_MISSION_26", 16, 25.0f);
+}

@@ -3,6 +3,7 @@
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "script/cExposeObject.h"
 
 class cInterestingObject
 {
@@ -29,3 +30,22 @@ public:
 
 // retail 82B0CCF0: cInterestingObject inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cInterestingObject_cScriptHost(*cInterestingObject::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eBasicReactions" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eBasicReactions : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821FAD10 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821FC2F0
+};
+
+const char* cExposedEnum_eBasicReactions::RetName() const { return "eBasicReactions"; }
+
+void cExposedEnum_eBasicReactions::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "eReact_None", 11, 0.0f);
+    ExposeSetTableNumber(this, L, "eReact_HeadLookAt", 17, 1.0f);
+    ExposeSetTableNumber(this, L, "eReact_HeadOrUpperBodyLookAt", 28, 2.0f);
+    ExposeSetTableNumber(this, L, "eReact_UpperBodyLookAt", 22, 3.0f);
+}

@@ -8,6 +8,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "activitymanager/cActivityManager.h"
 #include "networkcore/cNetBaseManager.h"
+#include "script/cExposeObject.h"
 
 // retail 823988F0
 cNonGameBase::cNonGameBase(const RWS::CAttributePacket& attr) : m_pMemoryBlock(0), m_UnknownAC(0), m_UnknownEC(0)
@@ -425,3 +426,21 @@ GOM_REGISTER_SPAWNABLE(cNonGameBase);
 // retail 82B21798: cNonGameBase inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNonGameBase_cScriptHost(*cNonGameBase::StaticCreateClass(), *cScriptHost::StaticCreateClass());
 
+// PROVISIONAL class name: the exposed enum "eGameImportance" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eGameImportance : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8239DA18 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 823987F8
+};
+
+const char* cExposedEnum_eGameImportance::RetName() const { return "eGameImportance"; }
+
+void cExposedEnum_eGameImportance::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nCritical", 9, 0.0f);
+    ExposeSetTableNumber(this, L, "nHigh", 5, 1.0f);
+    ExposeSetTableNumber(this, L, "nDefault", 8, 2.0f);
+    ExposeSetTableNumber(this, L, "nLow", 4, 3.0f);
+}

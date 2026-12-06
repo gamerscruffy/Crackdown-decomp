@@ -3,6 +3,7 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "script/cExposeObject.h"
 
 class cAudioVocalManager
 {
@@ -33,3 +34,78 @@ public:
 
 // retail 82B11ED0: cAudioVocalManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioVocalManager_cNonGameBase(*cAudioVocalManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "etVoiceType" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_etVoiceType : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 82263C58 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 8227A098
+};
+
+const char* cExposedEnum_etVoiceType::RetName() const { return "etVoiceType"; }
+
+void cExposedEnum_etVoiceType::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "G1_SSM", 6, 8.0f);
+    ExposeSetTableNumber(this, L, "CIV_G1_MST", 10, 36.0f);
+}
+
+// PROVISIONAL class name: the exposed enum "etVocalEventID" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_etVocalEventID : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 82263C68 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 8227A108
+};
+
+const char* cExposedEnum_etVocalEventID::RetName() const { return "etVocalEventID"; }
+
+void cExposedEnum_etVocalEventID::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "VOCAL_EVENT_UNUSED", 18, 0.0f);
+    ExposeSetTableNumber(this, L, "AI_INV", 6, 1.0f);
+    ExposeSetTableNumber(this, L, "AI_ALE", 6, 2.0f);
+    ExposeSetTableNumber(this, L, "AI_SHA", 6, 3.0f);
+    ExposeSetTableNumber(this, L, "AI_HHA", 6, 4.0f);
+    ExposeSetTableNumber(this, L, "AI_GRA", 6, 5.0f);
+    ExposeSetTableNumber(this, L, "AI_GRP", 6, 6.0f);
+    ExposeSetTableNumber(this, L, "AI_THA", 6, 7.0f);
+    ExposeSetTableNumber(this, L, "AI_APO", 6, 8.0f);
+    ExposeSetTableNumber(this, L, "AI_INS", 6, 9.0f);
+    ExposeSetTableNumber(this, L, "AI_GW1", 6, 10.0f);
+    ExposeSetTableNumber(this, L, "AI_GW2", 6, 11.0f);
+    ExposeSetTableNumber(this, L, "AI_GW3", 6, 12.0f);
+    ExposeSetTableNumber(this, L, "AI_GUP", 6, 13.0f);
+    ExposeSetTableNumber(this, L, "AI_CHA", 6, 14.0f);
+    ExposeSetTableNumber(this, L, "AI_SEA", 6, 15.0f);
+    ExposeSetTableNumber(this, L, "AI_TCO", 6, 16.0f);
+    ExposeSetTableNumber(this, L, "AI_VAG", 6, 17.0f);
+    ExposeSetTableNumber(this, L, "AI_VEN", 6, 18.0f);
+    ExposeSetTableNumber(this, L, "AI_CHE", 6, 19.0f);
+    ExposeSetTableNumber(this, L, "AI_BOO", 6, 20.0f);
+    ExposeSetTableNumber(this, L, "AI_HIT", 6, 21.0f);
+    ExposeSetTableNumber(this, L, "AI_PAI", 6, 22.0f);
+    ExposeSetTableNumber(this, L, "AI_PAN", 6, 23.0f);
+    ExposeSetTableNumber(this, L, "AI_INT", 6, 24.0f);
+    ExposeSetTableNumber(this, L, "AI_CJA", 6, 25.0f);
+    ExposeSetTableNumber(this, L, "AI_BCJ", 6, 26.0f);
+    ExposeSetTableNumber(this, L, "AI_DRC", 6, 27.0f);
+    ExposeSetTableNumber(this, L, "AI_PCD", 6, 28.0f);
+    ExposeSetTableNumber(this, L, "AI_CIC", 6, 29.0f);
+    ExposeSetTableNumber(this, L, "AI_CIA", 6, 30.0f);
+    ExposeSetTableNumber(this, L, "AI_RDB", 6, 31.0f);
+    ExposeSetTableNumber(this, L, "AI_SUR", 6, 32.0f);
+    ExposeSetTableNumber(this, L, "AI_FRE", 6, 33.0f);
+    ExposeSetTableNumber(this, L, "AI_ANG", 6, 34.0f);
+    ExposeSetTableNumber(this, L, "AI_YES", 6, 35.0f);
+    ExposeSetTableNumber(this, L, "AI_NO", 5, 36.0f);
+    ExposeSetTableNumber(this, L, "AI_HAP", 6, 37.0f);
+    ExposeSetTableNumber(this, L, "AI_SAD", 6, 38.0f);
+    ExposeSetTableNumber(this, L, "AI_EXE", 6, 39.0f);
+    ExposeSetTableNumber(this, L, "AI_MUS", 6, 40.0f);
+    ExposeSetTableNumber(this, L, "AI_DEA", 6, 41.0f);
+    ExposeSetTableNumber(this, L, "NUM_VOCAL_EVENTS", 16, 42.0f);
+}

@@ -5,6 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "ai/aiconstants.h" // header statics: this TU's initialiser run opens with them
 #include "fundamental/cClass.h"
+#include "script/cExposeObject.h"
 
 class cAiTargetInfo
 {
@@ -31,3 +32,64 @@ public:
 
 // retail 82B08320: cAiTargetInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiTargetInfo_cScriptHost(*cAiTargetInfo::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eTargetInfoFlags" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eTargetInfoFlags : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821EBC10 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821ECF30
+};
+
+const char* cExposedEnum_eTargetInfoFlags::RetName() const { return "eTargetInfoFlags"; }
+
+void cExposedEnum_eTargetInfoFlags::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nAlwaysTrack", 12, 1.0f);
+    ExposeSetTableNumber(this, L, "nVisibilityChecks", 17, 2.0f);
+    ExposeSetTableNumber(this, L, "nPrimaryFireChecks", 18, 4.0f);
+    ExposeSetTableNumber(this, L, "nSecondaryFireChecks", 20, 8.0f);
+    ExposeSetTableNumber(this, L, "nThrowChecks", 12, 16.0f);
+    ExposeSetTableNumber(this, L, "nCombatTargetingChecks", 22, 32.0f);
+    ExposeSetTableNumber(this, L, "nObjectTargetingChecks", 22, 64.0f);
+    ExposeSetTableNumber(this, L, "nVehicleTargetingChecks", 23, 128.0f);
+    ExposeSetTableNumber(this, L, "nInventoryWeaponChecks", 22, 256.0f);
+    ExposeSetTableNumber(this, L, "nAreaWeaponChecks", 17, 512.0f);
+    ExposeSetTableNumber(this, L, "nAreaVehicleChecks", 18, 1024.0f);
+    ExposeSetTableNumber(this, L, "nDangerousObjectChecks", 22, 2048.0f);
+    ExposeSetTableNumber(this, L, "nLeanOverWallChecks", 19, 4096.0f);
+    ExposeSetTableNumber(this, L, "nHeadLookAt", 11, 8192.0f);
+    ExposeSetTableNumber(this, L, "nUpperBodyLookAt", 16, 16384.0f);
+    ExposeSetTableNumber(this, L, "nFacingTargetChecks", 19, 32768.0f);
+    ExposeSetTableNumber(this, L, "nTargetFacingMeChecks", 21, 65536.0f);
+    ExposeSetTableNumber(this, L, "nLookAt", 7, 24576.0f);
+}
+
+// PROVISIONAL class name: the exposed enum "eTargetEventFlags" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eTargetEventFlags : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821EBC20 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821ED190
+};
+
+const char* cExposedEnum_eTargetEventFlags::RetName() const { return "eTargetEventFlags"; }
+
+void cExposedEnum_eTargetEventFlags::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nInRange", 8, 1.0f);
+    ExposeSetTableNumber(this, L, "nNotInRange", 11, 2.0f);
+    ExposeSetTableNumber(this, L, "nTooClose", 9, 4.0f);
+    ExposeSetTableNumber(this, L, "nNotTooClose", 12, 8.0f);
+    ExposeSetTableNumber(this, L, "nAreaClear", 10, 16.0f);
+    ExposeSetTableNumber(this, L, "nAreaNotClear", 13, 32.0f);
+    ExposeSetTableNumber(this, L, "nPathClear", 10, 64.0f);
+    ExposeSetTableNumber(this, L, "nPathNotClear", 13, 128.0f);
+    ExposeSetTableNumber(this, L, "nBlocked", 8, 256.0f);
+    ExposeSetTableNumber(this, L, "nUnblocked", 10, 512.0f);
+    ExposeSetTableNumber(this, L, "nCanFire", 8, 601.0f);
+    ExposeSetTableNumber(this, L, "nCannotFire", 11, 422.0f);
+}

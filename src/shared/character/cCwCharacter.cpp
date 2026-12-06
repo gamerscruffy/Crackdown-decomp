@@ -3,6 +3,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "script/cExposeObject.h"
 
 class cCwCharacter
 {
@@ -37,3 +38,23 @@ public:
 
 // retail 82B13B18: cCwCharacter inherits cCharacter (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCwCharacter_cCharacter(*cCwCharacter::StaticCreateClass(), *cCharacter::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eCharacterStates" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eCharacterStates : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 82297668 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 8229D7D0
+};
+
+const char* cExposedEnum_eCharacterStates::RetName() const { return "eCharacterStates"; }
+
+void cExposedEnum_eCharacterStates::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nNormal", 7, 0.0f);
+    ExposeSetTableNumber(this, L, "nPatrol", 7, 1.0f);
+    ExposeSetTableNumber(this, L, "nCombat", 7, 2.0f);
+    ExposeSetTableNumber(this, L, "nRooftopCombat", 14, 3.0f);
+    ExposeSetTableNumber(this, L, "nHandToHandCombat", 17, 4.0f);
+}

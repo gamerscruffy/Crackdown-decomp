@@ -6,6 +6,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "script/cExposeObject.h"
 
 class cPlayer
 {
@@ -49,3 +50,23 @@ public:
 
 // retail 82B2D7F8: cPlayer inherits cCharacterEntityIF (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayer_cCharacterEntityIF(*cPlayer::StaticCreateClass(), *cCharacterEntityIF::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eBreakoutInput" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eBreakoutInput : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 824F2DD8 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 824F3540
+};
+
+const char* cExposedEnum_eBreakoutInput::RetName() const { return "eBreakoutInput"; }
+
+void cExposedEnum_eBreakoutInput::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nMovement", 9, 1.0f);
+    ExposeSetTableNumber(this, L, "nEnterVehicle", 13, 2.0f);
+    ExposeSetTableNumber(this, L, "nObjectInteract", 15, 4.0f);
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nAll", 4, 7.0f);
+}

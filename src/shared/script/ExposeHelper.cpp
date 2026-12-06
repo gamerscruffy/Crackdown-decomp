@@ -1,9 +1,15 @@
 // z:\rtw\depts\prog\libraries\shared\script\exposure\exposehelper.cpp (Lua argument readers and result pushers)
 // The readers take an unused leading argument (a type tag in retail's calls); its type is not known yet.
+// retail Lua uses float numbers (see tools/tuflags.txt for middleware/lua/)
+#define LUA_USER_H "luser_number.h"
+#define USE_FLOAT
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
 #include "../../middleware/lua/lauxlib.h"
+#include "../../middleware/lua/lobject.h"
+#include "../../middleware/lua/lstate.h"
+#include "../../middleware/lua/lvm.h"
 }
 #include "script/cExposeManager.h"
 #include "script/cScriptHost.h"
@@ -193,9 +199,13 @@ float* ExposeGetTableVector3(float* pOut, lua_State* L, const char* pKey, size_t
 
 // retail 82564F98 (38 callers: the enum exposers). PROVISIONAL name: sets field pKey of the table on top of the stack
 // to fValue. The owner (the enum object whose Expose runs) is unused.
-void ExposeSetTableNumber(double fValue, const cExposeObject* /*pOwner*/, lua_State* L, const char* pKey, size_t nLen)
+void ExposeSetTableNumber(const cExposeObject* /*pOwner*/, lua_State* L, const char* pKey, size_t nLen, float fValue)
 {
     lua_pushlstring(L, pKey, nLen);
-    lua_pushnumber(L, (float)fValue);
-    lua_settable(L, -3);
+    setnvalue(L->top, fValue);
+    L->top++;
+    TObject* pTable = L->top - 3;
+    TObject* pVal = L->top - 1;
+    luaV_settable(L, pTable, L->top - 2, pVal);
+    L->top -= 2;
 }

@@ -5,6 +5,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "script/cExposeObject.h"
 
 class cCharacterInterface
 {
@@ -39,3 +40,24 @@ public:
 
 // retail 82B14070: cCharacterInterface inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterInterface_cNonGameBase(*cCharacterInterface::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eLODLevel" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eLODLevel : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 82298B40 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 822B6788
+};
+
+const char* cExposedEnum_eLODLevel::RetName() const { return "eLODLevel"; }
+
+void cExposedEnum_eLODLevel::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nLOD_0", 6, 0.0f);
+    ExposeSetTableNumber(this, L, "nLOD_1", 6, 1.0f);
+    ExposeSetTableNumber(this, L, "nLOD_2", 6, 2.0f);
+    ExposeSetTableNumber(this, L, "nLOD_3", 6, 3.0f);
+    ExposeSetTableNumber(this, L, "nLOD_4", 6, 4.0f);
+    ExposeSetTableNumber(this, L, "nLOD_5", 6, 5.0f);
+}

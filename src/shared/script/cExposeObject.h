@@ -18,6 +18,6 @@ public:
 };
 
 // retail 82564F98 PROVISIONAL name: sets field pKey of the table on top of the stack to fValue.
-void ExposeSetTableNumber(double fValue, const cExposeObject* pOwner, lua_State* L, const char* pKey, size_t nLen);
+void ExposeSetTableNumber(const cExposeObject* pOwner, lua_State* L, const char* pKey, size_t nLen, float fValue);
 
 #endif // CEXPOSEOBJECT_H

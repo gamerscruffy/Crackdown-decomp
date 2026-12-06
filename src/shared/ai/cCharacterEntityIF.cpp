@@ -45,11 +45,11 @@ const char* cExposedEnum_eMovementType::RetName() const { return "eMovementType"
 
 void cExposedEnum_eMovementType::Expose(lua_State* L)
 {
-    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
-    ExposeSetTableNumber(1.0, this, L, "nWalk", 5);
-    ExposeSetTableNumber(2.0, this, L, "nRun", 4);
-    ExposeSetTableNumber(3.0, this, L, "nSprint", 7);
-    ExposeSetTableNumber(4.0, this, L, "nLimp", 5);
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nWalk", 5, 1.0f);
+    ExposeSetTableNumber(this, L, "nRun", 4, 2.0f);
+    ExposeSetTableNumber(this, L, "nSprint", 7, 3.0f);
+    ExposeSetTableNumber(this, L, "nLimp", 5, 4.0f);
 }
 
 // PROVISIONAL class name: the exposed enum "ePerceptionOptions" (one cExposeObject subclass per enum; static object built by the legacy
@@ -65,15 +65,15 @@ const char* cExposedEnum_ePerceptionOptions::RetName() const { return "ePercepti
 
 void cExposedEnum_ePerceptionOptions::Expose(lua_State* L)
 {
-    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
-    ExposeSetTableNumber(1.0, this, L, "nEnemy", 6);
-    ExposeSetTableNumber(2.0, this, L, "nNeutral", 8);
-    ExposeSetTableNumber(4.0, this, L, "nFriendly", 9);
-    ExposeSetTableNumber(8.0, this, L, "nEnemyCorpse", 12);
-    ExposeSetTableNumber(16.0, this, L, "nNeutralCorpse", 14);
-    ExposeSetTableNumber(32.0, this, L, "nFriendlyCorpse", 15);
-    ExposeSetTableNumber(64.0, this, L, "nTarget", 7);
-    ExposeSetTableNumber(127.0, this, L, "nEverything", 11);
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nEnemy", 6, 1.0f);
+    ExposeSetTableNumber(this, L, "nNeutral", 8, 2.0f);
+    ExposeSetTableNumber(this, L, "nFriendly", 9, 4.0f);
+    ExposeSetTableNumber(this, L, "nEnemyCorpse", 12, 8.0f);
+    ExposeSetTableNumber(this, L, "nNeutralCorpse", 14, 16.0f);
+    ExposeSetTableNumber(this, L, "nFriendlyCorpse", 15, 32.0f);
+    ExposeSetTableNumber(this, L, "nTarget", 7, 64.0f);
+    ExposeSetTableNumber(this, L, "nEverything", 11, 127.0f);
 }
 
 // PROVISIONAL class name: the exposed enum "eFaceTarget" (one cExposeObject subclass per enum; static object built by the legacy
@@ -89,10 +89,10 @@ const char* cExposedEnum_eFaceTarget::RetName() const { return "eFaceTarget"; }
 
 void cExposedEnum_eFaceTarget::Expose(lua_State* L)
 {
-    ExposeSetTableNumber(0.0, this, L, "nAlways", 7);
-    ExposeSetTableNumber(30.0, this, L, "nUpperBody", 10);
-    ExposeSetTableNumber(90.0, this, L, "nNatural", 8);
-    ExposeSetTableNumber(180.0, this, L, "nNever", 6);
+    ExposeSetTableNumber(this, L, "nAlways", 7, 0.0f);
+    ExposeSetTableNumber(this, L, "nUpperBody", 10, 30.0f);
+    ExposeSetTableNumber(this, L, "nNatural", 8, 90.0f);
+    ExposeSetTableNumber(this, L, "nNever", 6, 180.0f);
 }
 
 // PROVISIONAL class name: the exposed enum "eState" (one cExposeObject subclass per enum; static object built by the legacy
@@ -108,9 +108,9 @@ const char* cExposedEnum_eState::RetName() const { return "eState"; }
 
 void cExposedEnum_eState::Expose(lua_State* L)
 {
-    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
-    ExposeSetTableNumber(1.0, this, L, "nWander", 7);
-    ExposeSetTableNumber(2.0, this, L, "nRetreat", 8);
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nWander", 7, 1.0f);
+    ExposeSetTableNumber(this, L, "nRetreat", 8, 2.0f);
 }
 
 // PROVISIONAL class name: the exposed enum "eAttackState" (one cExposeObject subclass per enum; static object built by the legacy
@@ -126,11 +126,11 @@ const char* cExposedEnum_eAttackState::RetName() const { return "eAttackState"; 
 
 void cExposedEnum_eAttackState::Expose(lua_State* L)
 {
-    ExposeSetTableNumber(0.0, this, L, "nNone", 5);
-    ExposeSetTableNumber(1.0, this, L, "nStandingAttack1", 16);
-    ExposeSetTableNumber(2.0, this, L, "nStandingAttack2", 16);
-    ExposeSetTableNumber(3.0, this, L, "nRunningAttack", 14);
-    ExposeSetTableNumber(4.0, this, L, "nStompAttack", 12);
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nStandingAttack1", 16, 1.0f);
+    ExposeSetTableNumber(this, L, "nStandingAttack2", 16, 2.0f);
+    ExposeSetTableNumber(this, L, "nRunningAttack", 14, 3.0f);
+    ExposeSetTableNumber(this, L, "nStompAttack", 12, 4.0f);
 }
 
 // retail 82159F78 PROVISIONAL name: stores the mission and whether it is a cMission.

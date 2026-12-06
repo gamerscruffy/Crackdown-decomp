@@ -3,6 +3,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "script/cExposeObject.h"
 
 class cAiPlayer
 {
@@ -37,3 +38,67 @@ public:
 
 // retail 82AFC1E0: cAiPlayer inherits cCharacterEntityIF (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiPlayer_cCharacterEntityIF(*cAiPlayer::StaticCreateClass(), *cCharacterEntityIF::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eTriggerEventFlags" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file unknown: it sits in this class's address range only.
+class cExposedEnum_eTriggerEventFlags : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213FB08 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 8214A690
+};
+
+const char* cExposedEnum_eTriggerEventFlags::RetName() const { return "eTriggerEventFlags"; }
+
+void cExposedEnum_eTriggerEventFlags::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nDied", 5, 1.0f);
+    ExposeSetTableNumber(this, L, "nInFriendlyFire", 15, 2.0f);
+    ExposeSetTableNumber(this, L, "nHeardSuspiciousSound", 21, 4.0f);
+    ExposeSetTableNumber(this, L, "nAttacked", 9, 8.0f);
+    ExposeSetTableNumber(this, L, "nDetectedEnemy", 14, 16.0f);
+    ExposeSetTableNumber(this, L, "nAll", 4, 31.0f);
+}
+
+// PROVISIONAL class name: the exposed enum "eEnemyStatus" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file unknown: it sits in this class's address range only.
+class cExposedEnum_eEnemyStatus : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213FB18 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 8214A778
+};
+
+const char* cExposedEnum_eEnemyStatus::RetName() const { return "eEnemyStatus"; }
+
+void cExposedEnum_eEnemyStatus::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nFriendlyFire", 13, 1.0f);
+    ExposeSetTableNumber(this, L, "nSuspicious", 11, 2.0f);
+    ExposeSetTableNumber(this, L, "nAlert", 6, 3.0f);
+    ExposeSetTableNumber(this, L, "nActive", 7, 4.0f);
+    ExposeSetTableNumber(this, L, "nLost", 5, 5.0f);
+    ExposeSetTableNumber(this, L, "nDead", 5, 6.0f);
+}
+
+// PROVISIONAL class name: the exposed enum "eMapStatus" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file unknown: it sits in this class's address range only.
+class cExposedEnum_eMapStatus : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 8213FB28 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 8214A858
+};
+
+const char* cExposedEnum_eMapStatus::RetName() const { return "eMapStatus"; }
+
+void cExposedEnum_eMapStatus::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nStandard", 9, 0.0f);
+    ExposeSetTableNumber(this, L, "nPatrolling", 11, 1.0f);
+    ExposeSetTableNumber(this, L, "nFleeing", 8, 2.0f);
+    ExposeSetTableNumber(this, L, "nAlerted", 8, 3.0f);
+    ExposeSetTableNumber(this, L, "nAttacking", 10, 4.0f);
+}

@@ -3,6 +3,7 @@
 #include "ai/aiconstants.h" // header statics: this TU's initialiser run opens with them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "script/cExposeObject.h"
 
 class cAIAnimEventProfile
 {
@@ -33,3 +34,200 @@ public:
 
 // retail 82B016D0: cAIAnimEventProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAIAnimEventProfile_cNonGameBase(*cAIAnimEventProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// PROVISIONAL class name: the exposed enum "eEventType" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eEventType : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821E36E8 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821E38E0
+};
+
+const char* cExposedEnum_eEventType::RetName() const { return "eEventType"; }
+
+void cExposedEnum_eEventType::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "AIE_BASE", 8, 0.0f);
+    ExposeSetTableNumber(this, L, "AIE_GENERIC", 11, 1.0f);
+    ExposeSetTableNumber(this, L, "AIE_REACHED_DESTINATION", 23, 2.0f);
+    ExposeSetTableNumber(this, L, "AIE_DODGE_FINISHED", 18, 3.0f);
+    ExposeSetTableNumber(this, L, "AIE_ENEMY_APPEARED", 18, 4.0f);
+    ExposeSetTableNumber(this, L, "AIE_ENTITY_APPEARED", 19, 5.0f);
+    ExposeSetTableNumber(this, L, "AIE_CORPSE_APPEARED", 19, 6.0f);
+    ExposeSetTableNumber(this, L, "AIE_GRENADE_APPEARED", 20, 7.0f);
+    ExposeSetTableNumber(this, L, "AIE_DAMAGE_TAKEN", 16, 8.0f);
+    ExposeSetTableNumber(this, L, "AIE_DIED", 8, 9.0f);
+    ExposeSetTableNumber(this, L, "AIE_REINCARNATED", 16, 10.0f);
+    ExposeSetTableNumber(this, L, "AIE_SET_ON_FIRE", 15, 11.0f);
+    ExposeSetTableNumber(this, L, "AIE_END_FIRE", 12, 12.0f);
+    ExposeSetTableNumber(this, L, "AIE_TRIGGER", 11, 13.0f);
+    ExposeSetTableNumber(this, L, "AIE_CAMANIM", 11, 14.0f);
+    ExposeSetTableNumber(this, L, "AIE_DEADPLAYER", 14, 15.0f);
+    ExposeSetTableNumber(this, L, "AIE_DEADBOSS", 12, 16.0f);
+    ExposeSetTableNumber(this, L, "AIE_SOUND", 9, 17.0f);
+    ExposeSetTableNumber(this, L, "AIE_FOOTSTEP_SOUND", 18, 18.0f);
+    ExposeSetTableNumber(this, L, "AIE_WEAPON_SOUND", 16, 19.0f);
+    ExposeSetTableNumber(this, L, "AIE_BULLET_SOUND", 16, 20.0f);
+    ExposeSetTableNumber(this, L, "AIE_EXPLOSION_SOUND", 19, 21.0f);
+    ExposeSetTableNumber(this, L, "AIE_GRENADE_SOUND", 17, 22.0f);
+    ExposeSetTableNumber(this, L, "AIE_PROP_SOUND", 14, 23.0f);
+    ExposeSetTableNumber(this, L, "AIE_HORN_SOUND", 14, 24.0f);
+    ExposeSetTableNumber(this, L, "AIE_VOCAL", 9, 25.0f);
+    ExposeSetTableNumber(this, L, "AIE_PAIN_VOCAL", 14, 26.0f);
+    ExposeSetTableNumber(this, L, "AIE_DANGER_VOCAL", 16, 27.0f);
+    ExposeSetTableNumber(this, L, "AIE_GRENADE_VOCAL", 17, 28.0f);
+    ExposeSetTableNumber(this, L, "AIE_TIMER_FINISHED", 18, 29.0f);
+    ExposeSetTableNumber(this, L, "AIE_OUT_OF_AMMO", 15, 30.0f);
+    ExposeSetTableNumber(this, L, "AIE_LOW_AMMO", 12, 31.0f);
+    ExposeSetTableNumber(this, L, "AIE_TRAVERSAL_FINISHED", 22, 32.0f);
+    ExposeSetTableNumber(this, L, "AIE_RELOAD_FINISHED", 19, 33.0f);
+    ExposeSetTableNumber(this, L, "AIE_EQUIP_ITEM_FINISHED", 23, 34.0f);
+    ExposeSetTableNumber(this, L, "AIE_STORE_ITEM_FINISHED", 23, 35.0f);
+    ExposeSetTableNumber(this, L, "AIE_PICKUP_ITEM_FINISHED", 24, 36.0f);
+    ExposeSetTableNumber(this, L, "AIE_PICKUP_FINISHED", 19, 37.0f);
+    ExposeSetTableNumber(this, L, "AIE_DROP_FINISHED", 17, 38.0f);
+    ExposeSetTableNumber(this, L, "AIE_ENTER_VEHICLE_FINISHED", 26, 39.0f);
+    ExposeSetTableNumber(this, L, "AIE_EXIT_VEHICLE_FINISHED", 25, 40.0f);
+    ExposeSetTableNumber(this, L, "AIE_EJECTED_FROM_VEHICLE", 24, 41.0f);
+    ExposeSetTableNumber(this, L, "AIE_HIJACKING_VEHICLE", 21, 42.0f);
+    ExposeSetTableNumber(this, L, "AIE_CLOSE_ATTACK_FINISHED", 25, 43.0f);
+    ExposeSetTableNumber(this, L, "AIE_PRIMARY_FIRE_FINISHED", 25, 44.0f);
+    ExposeSetTableNumber(this, L, "AIE_SECONDARY_FIRE_FINISHED", 27, 45.0f);
+    ExposeSetTableNumber(this, L, "AIE_THROW_FINISHED", 18, 46.0f);
+    ExposeSetTableNumber(this, L, "AIE_EQUIPMENT_LOST", 18, 47.0f);
+    ExposeSetTableNumber(this, L, "AIE_CARRIED_OBJECT_LOST", 23, 48.0f);
+    ExposeSetTableNumber(this, L, "AIE_SHOT_IN_LEG", 15, 49.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_APPEARED", 19, 50.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_DISAPPEARED", 22, 51.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_FACING_ME", 20, 52.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_NOT_FACING_ME", 24, 53.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_DIED", 15, 54.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_DELETED", 18, 55.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_CHANGED_WEAPON", 25, 56.0f);
+    ExposeSetTableNumber(this, L, "AIE_FACING_TARGET", 17, 57.0f);
+    ExposeSetTableNumber(this, L, "AIE_NOT_FACING_TARGET", 21, 58.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_IN_PROXIMITY", 23, 59.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_NOT_IN_PROXIMITY", 27, 60.0f);
+    ExposeSetTableNumber(this, L, "AIE_PRIMARY_FIRE", 16, 61.0f);
+    ExposeSetTableNumber(this, L, "AIE_SECONDARY_FIRE", 18, 62.0f);
+    ExposeSetTableNumber(this, L, "AIE_THROW", 9, 63.0f);
+    ExposeSetTableNumber(this, L, "AIE_OBJECT_TARGET_FOUND", 23, 64.0f);
+    ExposeSetTableNumber(this, L, "AIE_OBJECT_TARGET_LOST", 22, 65.0f);
+    ExposeSetTableNumber(this, L, "AIE_COMBAT_TARGET_FOUND", 23, 66.0f);
+    ExposeSetTableNumber(this, L, "AIE_COMBAT_TARGET_LOST", 22, 67.0f);
+    ExposeSetTableNumber(this, L, "AIE_VEHICLE_TARGET_FOUND", 24, 68.0f);
+    ExposeSetTableNumber(this, L, "AIE_VEHICLE_TARGET_LOST", 23, 69.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_ENTERED_VEHICLE", 26, 70.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGET_EXITED_VEHICLE", 25, 71.0f);
+    ExposeSetTableNumber(this, L, "AIE_LEAN_OVER_WALL", 18, 72.0f);
+    ExposeSetTableNumber(this, L, "AIE_NOT_LEAN_OVER_WALL", 22, 73.0f);
+    ExposeSetTableNumber(this, L, "AIE_INVENTORY_WEAPON_CAN_BE_USED", 32, 74.0f);
+    ExposeSetTableNumber(this, L, "AIE_AREA_WEAPON_CAN_BE_USED", 27, 75.0f);
+    ExposeSetTableNumber(this, L, "AIE_AREA_VEHICLE_CAN_BE_USED", 28, 76.0f);
+    ExposeSetTableNumber(this, L, "AIE_DANGEROUS_OBJECT_CAN_BE_USED", 32, 77.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_MEMBER_ADDED", 21, 78.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_MEMBER_REMOVED", 23, 79.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_ENEMY_ADDED", 20, 80.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_ENEMY_REMOVED", 22, 81.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_ENEMY_APPEARED", 23, 82.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_ENEMY_DISAPPEARED", 26, 83.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_ENEMY_STATUS_CHANGED", 29, 84.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_ENEMY_DIED", 19, 85.0f);
+    ExposeSetTableNumber(this, L, "AIE_TEAM_LEADER_CHANGED", 23, 86.0f);
+    ExposeSetTableNumber(this, L, "AIE_ANIMATION_FINISHED", 22, 87.0f);
+    ExposeSetTableNumber(this, L, "AIE_TODDAWN", 11, 88.0f);
+    ExposeSetTableNumber(this, L, "AIE_TODDUSK", 11, 89.0f);
+    ExposeSetTableNumber(this, L, "AIE_TIME_OF_DAY", 15, 90.0f);
+    ExposeSetTableNumber(this, L, "AIE_ZONE", 8, 91.0f);
+    ExposeSetTableNumber(this, L, "AIE_ZONE_PLAYER", 15, 92.0f);
+    ExposeSetTableNumber(this, L, "AIE_ZONE_AIPLAYER", 17, 93.0f);
+    ExposeSetTableNumber(this, L, "AIE_ZONE_PROP", 13, 94.0f);
+    ExposeSetTableNumber(this, L, "AIE_ZONE_EQUIPMENT", 18, 95.0f);
+    ExposeSetTableNumber(this, L, "AIE_ZONE_VEHICLE", 16, 96.0f);
+    ExposeSetTableNumber(this, L, "AIE_ZONE_PROJECTILE", 19, 97.0f);
+    ExposeSetTableNumber(this, L, "AIE_OBJECT_LOCKED", 17, 98.0f);
+    ExposeSetTableNumber(this, L, "AIE_VEHICLE_PICKED_UP", 21, 99.0f);
+    ExposeSetTableNumber(this, L, "AIE_VEHICLE_DROPPED", 19, 100.0f);
+    ExposeSetTableNumber(this, L, "AIE_TOUCHED", 11, 101.0f);
+    ExposeSetTableNumber(this, L, "AIE_TOUCHED_GRENADE", 19, 102.0f);
+    ExposeSetTableNumber(this, L, "AIE_COLLISION", 13, 103.0f);
+    ExposeSetTableNumber(this, L, "AIE_OBJECT_APPROACHING", 22, 104.0f);
+    ExposeSetTableNumber(this, L, "AIE_CUSTOM", 10, 105.0f);
+    ExposeSetTableNumber(this, L, "AIE_DRIVETOAGENT_ARRIVED", 24, 107.0f);
+    ExposeSetTableNumber(this, L, "AIE_BRAKEAGENT_FINISHED", 23, 106.0f);
+    ExposeSetTableNumber(this, L, "AIE_PLAYER_AI_BREAKOUT_ATTEMPT", 30, 108.0f);
+    ExposeSetTableNumber(this, L, "AIE_TIME_PERIOD_CHANGED", 23, 109.0f);
+    ExposeSetTableNumber(this, L, "AIE_TARGETED", 12, 110.0f);
+    ExposeSetTableNumber(this, L, "AIE_HINGED_PROP_ROTATED_TO_MIN", 30, 111.0f);
+    ExposeSetTableNumber(this, L, "AIE_HINGED_PROP_ROTATED_TO_MAX", 30, 112.0f);
+    ExposeSetTableNumber(this, L, "AIE_SLIDING_PROP_SLID_TO_MIN", 28, 113.0f);
+    ExposeSetTableNumber(this, L, "AIE_SLIDING_PROP_SLID_TO_MAX", 28, 114.0f);
+    ExposeSetTableNumber(this, L, "AIE_BOSS_DEATH_CEREMONY", 23, 115.0f);
+    ExposeSetTableNumber(this, L, "AIE_BOSS_DEATH_CEREMONY_GANG", 28, 116.0f);
+    ExposeSetTableNumber(this, L, "AIE_VEHICLE_INOPERABLE", 22, 117.0f);
+    ExposeSetTableNumber(this, L, "AIE_PEDESTRIAN_CROSSING_GREEN", 29, 119.0f);
+    ExposeSetTableNumber(this, L, "AIE_PEDESTRIAN_CROSSING_RED", 27, 118.0f);
+    ExposeSetTableNumber(this, L, "AIE_SHOTS_COUNTER", 17, 120.0f);
+    ExposeSetTableNumber(this, L, "AIE_AI_GRENADE_THROW_ALLOWED", 28, 121.0f);
+    ExposeSetTableNumber(this, L, "AIE_INTELLIFLEE_TIMED_OUT", 25, 122.0f);
+    ExposeSetTableNumber(this, L, "AIE_INTELLIFLEE_TRAPPED", 23, 123.0f);
+    ExposeSetTableNumber(this, L, "AIE_INTELLIFLEE_ESCAPED", 23, 124.0f);
+    ExposeSetTableNumber(this, L, "AIE_ONEOFF_ANIMATION_TRIGGER", 28, 125.0f);
+    ExposeSetTableNumber(this, L, "AIE_INTERESTING_OBJECT", 22, 126.0f);
+    ExposeSetTableNumber(this, L, "AIE_INTERESTING_OBJECT_BASIC_REACTION", 37, 127.0f);
+    ExposeSetTableNumber(this, L, "AIE_INTERESTING_OBJECT_DELETED", 30, 128.0f);
+    ExposeSetTableNumber(this, L, "AIE_WANDERFLEE_TIMED_OUT", 24, 129.0f);
+    ExposeSetTableNumber(this, L, "AIE_GANG_ENFORCER_LEVEL_CHANGED", 31, 130.0f);
+    ExposeSetTableNumber(this, L, "AIE_FRIENDLY_FIRE", 17, 131.0f);
+    ExposeSetTableNumber(this, L, "AIE_HEARD_SUSPICIOUS_SOUND", 26, 132.0f);
+    ExposeSetTableNumber(this, L, "AIE_ATTACKED", 12, 133.0f);
+    ExposeSetTableNumber(this, L, "AIE_ENEMY_DETECTED", 18, 134.0f);
+    ExposeSetTableNumber(this, L, "AIE_LIFT_IN_TRANSIT_UP", 22, 135.0f);
+    ExposeSetTableNumber(this, L, "AIE_LIFT_IN_TRANSIT_DOWN", 24, 136.0f);
+    ExposeSetTableNumber(this, L, "AIE_LIFT_STOPPED_DOWN", 21, 137.0f);
+    ExposeSetTableNumber(this, L, "AIE_LIFT_STOPPED_UP", 19, 138.0f);
+    ExposeSetTableNumber(this, L, "AIE_FINALE_MISSION_COMPLETED", 28, 139.0f);
+    ExposeSetTableNumber(this, L, "AIE_SPEECH_FINISHED", 19, 140.0f);
+}
+
+// PROVISIONAL class name: the exposed enum "eSystemEventID" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eSystemEventID : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821E3730 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821E4DF8
+};
+
+const char* cExposedEnum_eSystemEventID::RetName() const { return "eSystemEventID"; }
+
+void cExposedEnum_eSystemEventID::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "RaceStarted", 11, 1000.0f);
+    ExposeSetTableNumber(this, L, "RaceEnded", 9, 1001.0f);
+    ExposeSetTableNumber(this, L, "CheckpointRaceInit", 18, 1002.0f);
+    ExposeSetTableNumber(this, L, "CheckpointRaceTerm", 18, 1003.0f);
+    ExposeSetTableNumber(this, L, "CheckpointGone", 14, 1004.0f);
+    ExposeSetTableNumber(this, L, "AIDoneRacing", 12, 1005.0f);
+    ExposeSetTableNumber(this, L, "CheckpointMissionInit", 21, 1006.0f);
+    ExposeSetTableNumber(this, L, "CheckPointMissionSuccess", 24, 1007.0f);
+    ExposeSetTableNumber(this, L, "CheckPointMissionFailed", 23, 1008.0f);
+}
+
+// PROVISIONAL class name: the exposed enum "eSoundEventSubscriptionType" (one cExposeObject subclass per enum; static object built by the legacy
+// StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
+class cExposedEnum_eSoundEventSubscriptionType : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821E3798 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821E6B40
+};
+
+const char* cExposedEnum_eSoundEventSubscriptionType::RetName() const { return "eSoundEventSubscriptionType"; }
+
+void cExposedEnum_eSoundEventSubscriptionType::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nCanHear", 8, 0.0f);
+    ExposeSetTableNumber(this, L, "nConcerns", 9, 1.0f);
+}
