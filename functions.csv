@@ -25530,7 +25530,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B1BEB0,132,4,0,functional,`dynamic initializer for 'sBoatPartNames''
 0x82B1BF38,60,3,0,matched,`dynamic initializer for 'sDATA_DRIVE''
 0x82B1BF78,76,3,0,matched,`dynamic initializer for cGlassWall__Registrar'
-0x82B1BFC8,176,3,0,todo,cGlassWall::StaticCreateClass
+0x82B1BFC8,176,3,0,functional,cGlassWall::StaticCreateClass
 0x82B1C078,336,4,0,todo,sub_82B1C078
 0x82B1C1F8,84,4,0,matched,`dynamic initializer for 'CHARACTER::gRandGen''
 0x82B1C2A8,788,4,0,functional,`dynamic initializer for 'sVehicleDoorLightNames''
