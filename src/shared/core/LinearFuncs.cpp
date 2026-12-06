@@ -958,7 +958,7 @@ extern char Const_82141488[]; // retail 82141488
 extern char Const_82142090[]; // retail 82142090
 extern char Const_82142158[]; // retail 82142158
 extern char Const_82142228[]; // retail 82142228
-extern char Const_821422D0[]; // retail 821422D0
+namespace AI { float RetGameTimeSecs_DebugUseOnly(); } // retail 821422D0 (ai/AIUtil.cpp)
 extern char Const_8215B520[]; // retail 8215B520
 extern char Const_8215B568[]; // retail 8215B568
 extern char Const_8215B5B0[]; // retail 8215B5B0
@@ -11345,7 +11345,7 @@ int Linear_82AFB870() // retail 82AFB870
 
 int Linear_82AFB8C0() // retail 82AFB8C0
 {
-    int v1 = LinearHelper_8217AD18((int)Const_82075E70, (int)Const_82076088, (int)Const_821422D0);
+    int v1 = LinearHelper_8217AD18((int)Const_82075E70, (int)Const_82076088, (int)AI::RetGameTimeSecs_DebugUseOnly);
     int v2 = LinearHelper_82561608((int)Const_82DEBFAB, v1);
     return v2;
 }

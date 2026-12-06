@@ -256,7 +256,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82142090,196,5,0,todo,sub_82142090
 0x82142158,208,7,0,todo,sub_82142158
 0x82142228,164,4,0,todo,sub_82142228
-0x821422D0,92,3,0,todo,sub_821422D0
+0x821422D0,92,3,0,matched,AI::RetGameTimeSecs_DebugUseOnly
 0x821424D0,244,5,0,todo,sub_821424D0
 0x82142608,92,4,0,matched,Linear_82142608
 0x82142678,92,5,0,matched,FreeDeletingDtor_82142678
@@ -591,7 +591,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82165458,64,4,0,todo,sub_82165458
 0x82165498,140,3,0,todo,sub_82165498
 0x82165538,96,3,0,todo,sub_82165538
-0x821655E8,160,5,0,todo,sub_821655E8
+0x821655E8,160,5,0,functional,ExposeMethods_821655E8
 0x82165688,160,5,0,todo,sub_82165688
 0x82165728,88,4,0,todo,sub_82165728
 0x82165790,100,5,0,todo,sub_82165790
@@ -810,10 +810,10 @@ address,size,prolog_insns,has_eh,status,name
 0x821776E8,172,3,0,todo,sub_821776E8
 0x82177798,152,3,0,matched,cAllocator_Allocate_82177798
 0x82177830,908,3,0,todo,sub_82177830
-0x82177C78,100,3,0,todo,sub_82177C78
-0x82177CE0,100,3,0,todo,sub_82177CE0
-0x82177D48,100,3,0,todo,sub_82177D48
-0x82177DB0,100,3,0,todo,sub_82177DB0
+0x82177C78,100,3,0,matched,MakeFunctor_82177C78
+0x82177CE0,100,3,0,matched,MakeFunctor_82177CE0
+0x82177D48,100,3,0,matched,MakeFunctor_82177D48
+0x82177DB0,100,3,0,matched,MakeFunctor_82177DB0
 0x82177E18,112,5,0,matched,MakeFunctor_82177E18
 0x82177E88,112,5,0,matched,MakeFunctor_82177E88
 0x82177EF8,112,5,0,matched,MakeFunctor_82177EF8
@@ -845,8 +845,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82178A58,112,5,0,matched,MakeFunctor_82178A58
 0x82178AC8,112,5,0,matched,MakeFunctor_82178AC8
 0x82178B38,112,5,0,matched,MakeFunctor_82178B38
-0x82178BA8,124,5,0,todo,sub_82178BA8
-0x82178C28,124,5,0,todo,sub_82178C28
+0x82178BA8,124,5,0,functional,MakeFunctor_82178BA8
+0x82178C28,124,5,0,functional,MakeFunctor_82178C28
 0x82178CA8,116,3,0,todo,sub_82178CA8
 0x82178D20,112,5,0,matched,MakeFunctor_82178D20
 0x82178D90,112,5,0,matched,MakeFunctor_82178D90
@@ -864,9 +864,9 @@ address,size,prolog_insns,has_eh,status,name
 0x821792D0,112,5,0,matched,MakeFunctor_821792D0
 0x82179340,112,5,0,matched,MakeFunctor_82179340
 0x821793B0,112,5,0,matched,MakeFunctor_821793B0
-0x82179420,100,3,0,todo,sub_82179420
-0x82179488,100,3,0,todo,sub_82179488
-0x821794F0,100,3,0,todo,sub_821794F0
+0x82179420,100,3,0,matched,MakeFunctor_82179420
+0x82179488,100,3,0,matched,MakeFunctor_82179488
+0x821794F0,100,3,0,matched,MakeFunctor_821794F0
 0x82179558,184,3,0,todo,sub_82179558
 0x82179610,180,3,0,todo,sub_82179610
 0x821796C8,240,3,0,todo,sub_821796C8
@@ -886,9 +886,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8217A878,180,5,0,todo,sub_8217A878
 0x8217A930,332,3,0,todo,sub_8217A930
 0x8217AAE0,332,3,0,todo,sub_8217AAE0
-0x8217AC30,100,3,0,todo,sub_8217AC30
-0x8217AC98,124,5,0,todo,sub_8217AC98
-0x8217AD18,124,5,0,todo,sub_8217AD18
+0x8217AC30,100,3,0,matched,MakeFunctor_8217AC30
+0x8217AC98,124,5,0,functional,MakeFunctor_8217AC98
+0x8217AD18,124,5,0,functional,MakeFunctor_8217AD18
 0x8217AD98,112,5,0,matched,MakeFunctor_8217AD98
 0x8217AE08,152,3,0,matched,std::operator+<wchar_t;std::char_traits<wchar_t>;Fun_Runtime::cAllocator<wchar_t;1> >
 0x8217AEA0,148,4,0,todo,sub_8217AEA0
@@ -2031,8 +2031,8 @@ address,size,prolog_insns,has_eh,status,name
 0x821DD9D0,248,3,0,todo,sub_821DD9D0
 0x821DDAC8,232,3,0,todo,sub_821DDAC8
 0x821DDBB0,232,3,0,todo,sub_821DDBB0
-0x821DDC98,100,3,0,todo,sub_821DDC98
-0x821DDD00,100,3,0,todo,sub_821DDD00
+0x821DDC98,100,3,0,matched,MakeFunctor_821DDC98
+0x821DDD00,100,3,0,matched,MakeFunctor_821DDD00
 0x821DDD68,112,5,0,matched,MakeFunctor_821DDD68
 0x821DDDD8,112,5,0,matched,MakeFunctor_821DDDD8
 0x821DDE48,112,5,0,matched,MakeFunctor_821DDE48
@@ -2396,8 +2396,8 @@ address,size,prolog_insns,has_eh,status,name
 0x821FA238,152,3,0,matched,cAllocator_Allocate_821FA238
 0x821FA2D0,264,3,0,todo,sub_821FA2D0
 0x821FA3D8,152,3,0,todo,sub_821FA3D8
-0x821FA470,100,3,0,todo,sub_821FA470
-0x821FA4D8,100,3,0,todo,sub_821FA4D8
+0x821FA470,100,3,0,matched,MakeFunctor_821FA470
+0x821FA4D8,100,3,0,matched,MakeFunctor_821FA4D8
 0x821FA540,124,4,0,todo,sub_821FA540
 0x821FA5C0,212,4,0,matched,Linear_821FA5C0
 0x821FA698,104,5,0,matched,DeletingDtor_821FA698
@@ -6928,7 +6928,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824058A8,116,4,0,todo,sub_824058A8
 0x82405920,404,4,0,todo,sub_82405920
 0x82405AB8,100,5,0,todo,sub_82405AB8
-0x82405B20,100,3,0,todo,sub_82405B20
+0x82405B20,100,3,0,matched,MakeFunctor_82405B20
 0x82405B88,132,3,0,todo,sub_82405B88
 0x82405C10,404,4,0,todo,sub_82405C10
 0x82405DA8,220,3,0,todo,sub_82405DA8

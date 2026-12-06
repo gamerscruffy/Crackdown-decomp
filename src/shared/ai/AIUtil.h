@@ -12,6 +12,7 @@ class cScriptHost;
 namespace AI
 {
 
+float Dist(Fun_Runtime::Vec3 vecA, Fun_Runtime::Vec3 vecB);                       // retail 82141018 (no .pdata row)
 float AngleInRad(const Fun_Runtime::Vec3& vecA, const Fun_Runtime::Vec3& vecB); // retail 82141088
 float CharacterDist(cScriptHost* pA, cScriptHost* pB);                           // retail 82141170
 float CharacterPosDist(cScriptHost* pHost, Fun_Runtime::Vec3 vecPosition);       // retail 821411F8
@@ -19,6 +20,8 @@ float VecToYaw(Fun_Runtime::Vec3 vecDirection);                                 
 cScriptFile* FileCreate(const char* pFileName, bool bCreate); // retail 82141660
 void FileWriteLine(cScriptFile* pFile, const char* pLine);    // retail 82141730
 void FileClose(cScriptFile* pFile);                           // retail 82141780
+float RetGameTimeSecs_DebugUseOnly();                         // retail 821422D0
+float RetGameTime();                                          // retail 82142330 (no .pdata row)
 
 } // namespace AI
 

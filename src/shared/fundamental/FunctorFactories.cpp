@@ -537,3 +537,105 @@ sFunctor_826A5428* MakeFunctor_826A5428(int nTarget, __int64 nPayload) // retail
 {
     return new((eMemType)0x37, "cFunctorFactory.h", 0x50) sFunctor_826A5428(nTarget, nPayload);
 }
+
+struct sFunctor3_82177C78 { sFunctor3_82177C78(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_82177C78* MakeFunctor_82177C78(int nSelf, int nA, int nB) // retail 82177C78
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xae) sFunctor3_82177C78(nSelf, nA, nB);
+}
+
+struct sFunctor3_82177CE0 { sFunctor3_82177CE0(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_82177CE0* MakeFunctor_82177CE0(int nSelf, int nA, int nB) // retail 82177CE0
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xae) sFunctor3_82177CE0(nSelf, nA, nB);
+}
+
+struct sFunctor3_82177D48 { sFunctor3_82177D48(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_82177D48* MakeFunctor_82177D48(int nSelf, int nA, int nB) // retail 82177D48
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xa2) sFunctor3_82177D48(nSelf, nA, nB);
+}
+
+struct sFunctor3_82177DB0 { sFunctor3_82177DB0(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_82177DB0* MakeFunctor_82177DB0(int nSelf, int nA, int nB) // retail 82177DB0
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xa8) sFunctor3_82177DB0(nSelf, nA, nB);
+}
+
+struct sFunctor3_82179420 { sFunctor3_82179420(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_82179420* MakeFunctor_82179420(int nSelf, int nA, int nB) // retail 82179420
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xa2) sFunctor3_82179420(nSelf, nA, nB);
+}
+
+struct sFunctor3_82179488 { sFunctor3_82179488(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_82179488* MakeFunctor_82179488(int nSelf, int nA, int nB) // retail 82179488
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xa8) sFunctor3_82179488(nSelf, nA, nB);
+}
+
+struct sFunctor3_821794F0 { sFunctor3_821794F0(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_821794F0* MakeFunctor_821794F0(int nSelf, int nA, int nB) // retail 821794F0
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xa8) sFunctor3_821794F0(nSelf, nA, nB);
+}
+
+struct sFunctor3_8217AC30 { sFunctor3_8217AC30(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_8217AC30* MakeFunctor_8217AC30(int nSelf, int nA, int nB) // retail 8217AC30
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctor3_8217AC30(nSelf, nA, nB);
+}
+
+struct sFunctor3_821DDC98 { sFunctor3_821DDC98(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_821DDC98* MakeFunctor_821DDC98(int nSelf, int nA, int nB) // retail 821DDC98
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xa8) sFunctor3_821DDC98(nSelf, nA, nB);
+}
+
+struct sFunctor3_821DDD00 { sFunctor3_821DDD00(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_821DDD00* MakeFunctor_821DDD00(int nSelf, int nA, int nB) // retail 821DDD00
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xa8) sFunctor3_821DDD00(nSelf, nA, nB);
+}
+
+struct sFunctor3_821FA470 { sFunctor3_821FA470(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_821FA470* MakeFunctor_821FA470(int nSelf, int nA, int nB) // retail 821FA470
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xae) sFunctor3_821FA470(nSelf, nA, nB);
+}
+
+struct sFunctor3_821FA4D8 { sFunctor3_821FA4D8(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_821FA4D8* MakeFunctor_821FA4D8(int nSelf, int nA, int nB) // retail 821FA4D8
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xae) sFunctor3_821FA4D8(nSelf, nA, nB);
+}
+
+struct sFunctor3_82405B20 { sFunctor3_82405B20(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctor3_82405B20* MakeFunctor_82405B20(int nSelf, int nA, int nB) // retail 82405B20
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xae) sFunctor3_82405B20(nSelf, nA, nB);
+}
+
+struct sFunctorNamed_82178BA8 { sFunctorNamed_82178BA8(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctorNamed_82178BA8* MakeFunctor_82178BA8(int nUnused, int nA, int nB) // retail 82178BA8
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctorNamed_82178BA8((int)"cInfo", nA, nB);
+}
+
+struct sFunctorNamed_82178C28 { sFunctorNamed_82178C28(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctorNamed_82178C28* MakeFunctor_82178C28(int nUnused, int nA, int nB) // retail 82178C28
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctorNamed_82178C28((int)"cInfo", nA, nB);
+}
+
+struct sFunctorNamed_8217AC98 { sFunctorNamed_8217AC98(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctorNamed_8217AC98* MakeFunctor_8217AC98(int nUnused, int nA, int nB) // retail 8217AC98
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctorNamed_8217AC98((int)"AILib", nA, nB);
+}
+
+struct sFunctorNamed_8217AD18 { sFunctorNamed_8217AD18(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+sFunctorNamed_8217AD18* MakeFunctor_8217AD18(int nUnused, int nA, int nB) // retail 8217AD18
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xd4) sFunctorNamed_8217AD18((int)"AILib", nA, nB);
+}

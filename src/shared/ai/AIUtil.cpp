@@ -3,7 +3,11 @@
 #include "script/cScriptFile.h"
 #include "script/cScriptHost.h"
 #include "fundamental/Memory.h"
+#include "gamemanager/cGameManager.h"
 #include <math.h>
+
+extern bool g_bUseFixedTime; // retail 82DE3FB0 (game/GameSpew.cpp)
+extern DWORD g_nFixedTime;   // retail 82D9912C
 
 namespace AI
 {
@@ -12,6 +16,13 @@ namespace AI
 static inline float Dot3(const __vector4& a, const __vector4& b)
 {
     return __vmsum3fp(a, b).x;
+}
+
+// retail 82141018 ("Dist"): the distance between two points.
+float Dist(Fun_Runtime::Vec3 vecA, Fun_Runtime::Vec3 vecB)
+{
+    __vector4 d = __vsubfp(vecA.m_Vector, vecB.m_Vector);
+    return sqrtf(Dot3(d, d));
 }
 
 // retail 82141088 ("AngleInRad"): the angle between two vectors, the cosine clamped to [-1, 1]. The dot product of
@@ -86,6 +97,18 @@ void FileClose(cScriptFile* pFile)
     if (pFile->m_File.IsOpen())
         pFile->m_File.Close();
     delete pFile;
+}
+
+// retail 821422D0 ("RetGameTimeSecs_DebugUseOnly"): the tick count in seconds (the fixed time when it is set).
+float RetGameTimeSecs_DebugUseOnly()
+{
+    return (float)(g_bUseFixedTime ? g_nFixedTime : GetTickCount()) * 0.001f;
+}
+
+// retail 82142330 ("RetGameTime"): the game timer in seconds.
+float RetGameTime()
+{
+    return cGameManager::ms_fGameTimerSecs;
 }
 
 } // namespace AI

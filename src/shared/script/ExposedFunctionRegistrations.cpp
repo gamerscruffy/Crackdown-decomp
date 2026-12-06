@@ -10,7 +10,6 @@ extern void* ExposeRegisterSecond(void* pRet, void* pObj); // retail 82561608
 extern char g_bExposed_82DEBF80; // retail 82DEBF80
 extern void ExposedFn_82140EA8(); // retail 82140EA8
 extern char g_bExposed_82DEBF81; // retail 82DEBF81
-extern void ExposedFn_82141018(); // retail 82141018
 extern char g_bExposed_82DEBF82; // retail 82DEBF82
 extern char g_bExposed_82DEBF83; // retail 82DEBF83
 extern char g_bExposed_82DEBF84; // retail 82DEBF84
@@ -47,7 +46,6 @@ extern void ExposedFn_82141F40(); // retail 82141F40
 extern char g_bExposed_82DEBF97; // retail 82DEBF97
 extern void ExposedFn_82141F48(); // retail 82141F48
 extern char g_bExposed_82DEBFAC; // retail 82DEBFAC
-extern void ExposedFn_82142330(); // retail 82142330
 extern char g_bExposed_82DEBFAD; // retail 82DEBFAD
 extern void ExposedFn_827B76E8(); // retail 827B76E8
 extern char g_bExposed_82DEBFAE; // retail 82DEBFAE
@@ -93,7 +91,7 @@ void ExposeRegister_82AFAB38() // retail 82AFAB38
 struct sExposed_82AFABC0 : sExposedBase { sExposed_82AFABC0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFABC0() // retail 82AFABC0
 {
-    sExposed_82AFABC0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFABC0("Dist", "AILib", ExposedFn_82141018);
+    sExposed_82AFABC0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFABC0("Dist", "AILib", (void (*)())AI::Dist);
     ExposeRegisterSecond(&g_bExposed_82DEBF81, pObj);
 }
 
@@ -247,7 +245,7 @@ void ExposeRegister_82AFB748() // retail 82AFB748
 struct sExposed_82AFB910 : sExposedBase { sExposed_82AFB910(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB910() // retail 82AFB910
 {
-    sExposed_82AFB910* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 212) sExposed_82AFB910("RetGameTime", "AILib", ExposedFn_82142330);
+    sExposed_82AFB910* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 212) sExposed_82AFB910("RetGameTime", "AILib", (void (*)())AI::RetGameTime);
     ExposeRegisterSecond(&g_bExposed_82DEBFAC, pObj);
 }
 
