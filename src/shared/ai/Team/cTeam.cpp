@@ -4,6 +4,7 @@
 #include "cTeam.h"
 #include "ai/cAiManager.h"
 #include "ai/cCharacterEntityIF.h"
+#include "ai/cAiPlayer.h"
 #include <float.h>
 #include <string.h>
 
@@ -42,6 +43,21 @@ bool cTeam::IsVisible(cCharacterEntityIF* pEntity) // retail 8216D9A8
         }
     }
     return false;
+}
+
+// retail 8216DA28: the damage the members have taken from pAttacker (sum over the members' damage-caused lists).
+float cTeam::RecallDamageCaused(cGameBase* pAttacker)
+{
+    float fTotal = 0.0f;
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        char* pMemberBase = (char*)(cGameBase*)(*it)->m_pEntity;
+        cAiPlayer* pMember = pMemberBase != 0 ? (cAiPlayer*)(pMemberBase - 0x20) : 0;
+        void* pKey = pAttacker != 0 ? (char*)pAttacker + 0x20 : 0;
+        void* pRecord = pMember->m_DamageCaused.Find(pKey);
+        fTotal += pRecord != 0 ? *(float*)((char*)pRecord + 0x18) : 0.0f;
+    }
+    return fTotal;
 }
 
 int cTeam::RetNumberOfMembersWhoCanSeeEntity(cCharacterEntityIF* pEntity) // retail 8216DD58
@@ -175,6 +191,95 @@ cGameBase* cTeam::RetRandomTeamMember()
     return RetMember(cAiManager::ms_pInstance->m_RandGen.Rand(nMembers));
 }
 
+// retail 8216E148: the live, visible enemy with status nStatus that is closest to vPosition (within fRadius) among
+// those with the fewest members assigned (at most nMaxAssigned).
+cGameBase* cTeam::RetBestEnemy(int nStatus, unsigned int nMaxAssigned, float fRadius, Fun_Runtime::Vec3 vPosition)
+{
+    cGameBase* pBest = 0;
+    float fBestDistanceSq = fRadius * fRadius;
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        cEnemyInfo* pInfo = *it;
+        if (pInfo->m_bAlive && !pInfo->m_bRemoved && pInfo->m_nStatus == nStatus)
+        {
+            cGameBase* pEntity = pInfo->m_pEntity;
+            unsigned int nAssigned = RetNumberOfMembersAssignedToEnemy(pEntity);
+            if (nAssigned <= nMaxAssigned)
+            {
+                if (nAssigned < nMaxAssigned)
+                {
+                    fBestDistanceSq = fRadius * fRadius;
+                }
+                float fDY = vPosition.Y() - pInfo->m_LastKnownPosition[1];
+                float fDZ = vPosition.Z() - pInfo->m_LastKnownPosition[2];
+                float fDX = vPosition.X() - pInfo->m_LastKnownPosition[0];
+                float fDistanceSq = fDY * fDY + fDZ * fDZ + fDX * fDX;
+                if (fDistanceSq <= fBestDistanceSq)
+                {
+                    pBest = pEntity;
+                    nMaxAssigned = nAssigned;
+                    fBestDistanceSq = fDistanceSq;
+                }
+            }
+        }
+    }
+    return pBest;
+}
+
+// retail 8216E240: as RetBestEnemy, but enemies nobody is assigned to always qualify and the others only while
+// fewer than nDispersed enemies are taken.
+cGameBase* cTeam::RetBestEnemyDispersed(int nStatus, unsigned int nMaxAssigned, unsigned int nDispersed, float fRadius, Fun_Runtime::Vec3 vPosition)
+{
+    unsigned int nTaken = 0;
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        cEnemyInfo* pInfo = *it;
+        if (pInfo->m_bAlive && !pInfo->m_bRemoved && pInfo->m_nStatus == nStatus)
+        {
+            if (RetNumberOfMembersAssignedToEnemy(pInfo->m_pEntity) != 0)
+            {
+                nTaken++;
+            }
+        }
+    }
+    cGameBase* pBest = 0;
+    float fBestDistanceSq = fRadius * fRadius;
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        cEnemyInfo* pInfo = *it;
+        if (pInfo->m_bAlive && !pInfo->m_bRemoved && pInfo->m_nStatus == nStatus)
+        {
+            cGameBase* pEntity = pInfo->m_pEntity;
+            unsigned int nAssigned = RetNumberOfMembersAssignedToEnemy(pEntity);
+            if ((nTaken < nDispersed || nAssigned != 0) && nAssigned <= nMaxAssigned)
+            {
+                if (nAssigned < nMaxAssigned)
+                {
+                    fBestDistanceSq = fRadius * fRadius;
+                }
+                float fDY = vPosition.Y() - pInfo->m_LastKnownPosition[1];
+                float fDZ = vPosition.Z() - pInfo->m_LastKnownPosition[2];
+                float fDX = vPosition.X() - pInfo->m_LastKnownPosition[0];
+                float fDistanceSq = fDY * fDY + fDZ * fDZ + fDX * fDX;
+                if (fDistanceSq <= fBestDistanceSq)
+                {
+                    pBest = pEntity;
+                    nMaxAssigned = nAssigned;
+                    fBestDistanceSq = fDistanceSq;
+                }
+            }
+        }
+    }
+    return pBest;
+}
+
+// retail 8216E3C8: as RetBestEnemyDispersed, with the dispersal limit drawn at random from [nMinDispersed, nMaxDispersed].
+cGameBase* cTeam::RetBestEnemyRandDispersed(int nStatus, unsigned int nMaxAssigned, int nMinDispersed, int nMaxDispersed, float fRadius, Fun_Runtime::Vec3 vPosition)
+{
+    unsigned int nDispersed = cAiManager::ms_pInstance->m_RandGen.Rand(nMaxDispersed - nMinDispersed + 1) + nMinDispersed;
+    return RetBestEnemyDispersed(nStatus, nMaxAssigned, nDispersed, fRadius, vPosition);
+}
+
 cEnemyInfo* cTeam::RetHighestPriorityEnemyInfo()
 {
     if (RetNumberOfEnemies() != 0)
@@ -219,6 +324,24 @@ int cTeam::RetNumberOfEnemiesWithStatus(int nStatus)
         }
     }
     return nCount;
+}
+
+// retail 8216F278: the damage pAttacker has done to the enemies that are characters (sum over the enemies' damage lists).
+float cTeam::RetTotalDamageToEnemiesInflictedBy(cGameBase* pAttacker)
+{
+    float fTotal = 0.0f;
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        cGameBase* pEntity = (*it)->m_pEntity;
+        if (pEntity != 0 && static_cast<cScriptHost*>(pEntity)->IsA(*g_pClass_cAiPlayer))
+        {
+            cAiPlayer* pEnemy = (cAiPlayer*)((char*)pEntity - 0x20);
+            void* pKey = pAttacker != 0 ? (char*)pAttacker + 0x20 : 0;
+            void* pRecord = pEnemy->m_DamageCaused.Find(pKey);
+            fTotal += pRecord != 0 ? *(float*)((char*)pRecord + 0x18) : 0.0f;
+        }
+    }
+    return fTotal;
 }
 
 bool cTeam::IsInEnemyList(cGameBase* pEntity)

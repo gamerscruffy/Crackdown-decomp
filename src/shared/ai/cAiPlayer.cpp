@@ -4,15 +4,8 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
+#include "ai/cAiPlayer.h"
 
-class cAiPlayer
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8213F968
-    // retail 821491A0. Builds the class descriptor on first use: class ID 5, size 0xC80.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213FA58 (no .pdata)
-};
 
 Fun_Runtime::cClass* cAiPlayer::StaticCreateClass()
 {
@@ -30,11 +23,6 @@ RWS_REGISTERCLASS(cAiPlayer, 0xC80);
 // retail 82AFC298: static initialiser registering the class's spawn function with the GOM (object 82DEC6C2).
 GOM_REGISTER_SPAWNABLE(cAiPlayer);
 
-class cCharacterEntityIF
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82151088
-};
 
 // retail 82AFC1E0: cAiPlayer inherits cCharacterEntityIF (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiPlayer_cCharacterEntityIF(*cAiPlayer::StaticCreateClass(), *cCharacterEntityIF::StaticCreateClass());

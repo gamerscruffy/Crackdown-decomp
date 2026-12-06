@@ -29,6 +29,7 @@ public:
     bool IsVisible(cCharacterEntityIF* pEntity);
     // retail 8216DD58: how many members can see pEntity.
     int RetNumberOfMembersWhoCanSeeEntity(cCharacterEntityIF* pEntity);
+    float RecallDamageCaused(cGameBase* pAttacker); // retail 8216DA28
     cMemberInfo* AddEntity(cGameBase* pEntity);  // retail 8216D2E8
     void RemoveEntity(cGameBase* pEntity);           // retail 8216D500
     cGameBase* RetMember(int nIndex);                // retail 8216E770
@@ -48,11 +49,15 @@ public:
     cEnemyInfo* RetEnemyInfo(int nIndex);       // retail 8216F3B0 (no .pdata)
     void ClearEnemyList();                           // retail 8216F1B0
     int RetNumberOfMembers();                        // retail 8216E758 (no .pdata)
+    cGameBase* RetBestEnemy(int nStatus, unsigned int nMaxAssigned, float fRadius, Fun_Runtime::Vec3 vPosition); // retail 8216E148
+    cGameBase* RetBestEnemyDispersed(int nStatus, unsigned int nMaxAssigned, unsigned int nDispersed, float fRadius, Fun_Runtime::Vec3 vPosition); // retail 8216E240
+    cGameBase* RetBestEnemyRandDispersed(int nStatus, unsigned int nMaxAssigned, int nMinDispersed, int nMaxDispersed, float fRadius, Fun_Runtime::Vec3 vPosition); // retail 8216E3C8
     // retail 8216E598 (never inlined in retail; our LTCG would inline it into RetHighestPriorityEnemyStatus).
     __declspec(noinline) cEnemyInfo* RetHighestPriorityEnemyInfo();
     int RetHighestPriorityEnemyStatus();             // retail 8216E5F8
     int RetNumberOfEnemies();                        // retail 8216F228
     int RetNumberOfEnemiesWithStatus(int nStatus);   // retail 8216F240 (no .pdata)
+    float RetTotalDamageToEnemiesInflictedBy(cGameBase* pAttacker); // retail 8216F278
     bool IsInEnemyList(cGameBase* pEntity);          // retail 8216F338 (no .pdata)
     cEnemyInfo* FindEnemyInfo(cGameBase* pEntity);   // retail 8216F3C0 (no .pdata)
     cMemberInfo* FindMemberInfo(cGameBase* pEntity); // retail 8216F420 (no .pdata)

@@ -29,6 +29,7 @@ public:
     unsigned char m_Unknown00[0xA90];
     bool m_bMissionIsCMission;  // +0xA90 PROVISIONAL name: the mission is a cMission (IsA)
     cMission* m_pMission;       // +0xA94 PROVISIONAL name
+    unsigned char m_UnknownA98[0xAB0 - 0xA98]; // filler up to the class size 0xAB0 (same exception)
 };
 
 #endif // CCHARACTERENTITYIF_H

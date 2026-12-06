@@ -30,7 +30,9 @@ public:
     bool m_bVisible;               // +0x34 PROVISIONAL name (IsVisible)
     bool m_bAlive;                 // +0x35 PROVISIONAL name (IsAlive)
     bool m_bRemoved;               // +0x36 PROVISIONAL name (IsRemoved)
-    unsigned char m_Unknown37[0x50 - 0x37];
+    unsigned char m_Unknown37[0x40 - 0x37];
+    float m_LastKnownPosition[3];  // +0x40 PROVISIONAL name (RetLastKnownPosition 821E3748 returns it)
+    unsigned char m_Unknown4C[0x50 - 0x4C];
     float m_LastKnownVelocity[3];  // +0x50 PROVISIONAL name (RetLastKnownVelocity returns it with a constant w)
     unsigned char m_Unknown5C[0x60 - 0x5C];
     float m_fDamageToTeam;         // +0x60 PROVISIONAL name (AddDamageToTeam)
