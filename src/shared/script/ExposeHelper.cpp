@@ -14,6 +14,8 @@ extern "C"
 #include "script/cExposeManager.h"
 #include "script/cScriptHost.h"
 #include "script/cExposeObject.h"
+#include "ai/targeting/AiTargetingScalars.h"
+#include <new>
 
 float ExposeGetTableNumber(lua_State* L, const char* pKey, size_t nLen, int idx); // retail 825613F0, below
 float ExposeGetArrayNumber(lua_State* L, lua_Number fIndex, int idx);            // retail 82561480, below
@@ -157,6 +159,24 @@ int* ExposeGetIntVector3(int* pOut, int /*a*/, int /*b*/, lua_State* L, int idx)
     pOut[0] = static_cast<int>(ExposeGetArrayNumber(L, 1.0f, idx));
     pOut[1] = static_cast<int>(ExposeGetArrayNumber(L, 2.0f, idx));
     pOut[2] = static_cast<int>(ExposeGetArrayNumber(L, 3.0f, idx));
+    return pOut;
+}
+
+// retail 82561268. PROVISIONAL name: reads the targeting scalars table at idx into pOut (default-constructed first).
+sAITargetingScalars* ExposeGetAITargetingScalars(sAITargetingScalars* pOut, sAITargetingScalars /*Tag*/, lua_State* L,
+                                                 int idx)
+{
+    new (pOut) sAITargetingScalars;
+    pOut->nEnemyDistanceScalar = ExposeGetTableNumber(L, "nEnemyDistanceScalar", 20, idx);
+    pOut->nTeamDamageScalar = ExposeGetTableNumber(L, "nTeamDamageScalar", 17, idx);
+    pOut->nEnemyVisibleScalar = ExposeGetTableNumber(L, "nEnemyVisibleScalar", 19, idx);
+    pOut->nEnemyPoints = ExposeGetTableNumber(L, "nEnemyPoints", 12, idx);
+    pOut->afStatusScalar[1] = ExposeGetTableNumber(L, "nFriendlyFireStatusScalar", 25, idx);
+    pOut->afStatusScalar[2] = ExposeGetTableNumber(L, "nSuspiciousStatusScalar", 23, idx);
+    pOut->afStatusScalar[3] = ExposeGetTableNumber(L, "nAlertStatusScalar", 18, idx);
+    pOut->afStatusScalar[4] = ExposeGetTableNumber(L, "nActiveStatusScalar", 19, idx);
+    pOut->afStatusScalar[5] = ExposeGetTableNumber(L, "nLostStatusScalar", 17, idx);
+    pOut->afStatusScalar[6] = ExposeGetTableNumber(L, "nDeadStatusScalar", 17, idx);
     return pOut;
 }
 

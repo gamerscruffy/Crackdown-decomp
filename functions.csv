@@ -2293,12 +2293,12 @@ address,size,prolog_insns,has_eh,status,name
 0x821F31D8,168,3,0,matched,cTargetMarker::StaticCreateClass
 0x821F3280,156,5,0,todo,sub_821F3280
 0x821F33E8,104,5,0,matched,DeletingDtor_821F33E8
-0x821F3490,132,5,0,todo,sub_821F3490
+0x821F3490,132,5,0,matched,cAITargetingScalarsManager::~cAITargetingScalarsManager
 0x821F35A8,104,5,0,matched,DeletingDtor_821F35A8
 0x821F3610,452,3,0,todo,sub_821F3610
 0x821F37E8,168,3,0,matched,cAITargetingScalarsManager::StaticCreateClass
-0x821F3890,204,5,0,todo,sub_821F3890
-0x821F3960,80,3,0,todo,sub_821F3960
+0x821F3890,204,5,0,functional,cAITargetingScalarsManager::SetTargetScalarsSize
+0x821F3960,80,3,0,functional,cAITargetingScalarsManager::SetTargetScalars
 0x821F3AF0,120,5,0,todo,sub_821F3AF0
 0x821F3B68,320,5,0,todo,sub_821F3B68
 0x821F3CA8,324,3,0,todo,sub_821F3CA8
@@ -2320,7 +2320,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F4E18,104,5,0,todo,sub_821F4E18
 0x821F4F40,168,3,0,matched,cAiTargetCharacterInfo::StaticCreateClass
 0x821F4FE8,164,4,0,functional,cAiTargetCharacterInfo::cAiTargetCharacterInfo
-0x821F5090,132,5,0,todo,sub_821F5090
+0x821F5090,132,5,0,functional,cAiTargetCharacterInfo::`scalar deleting destructor'
 0x821F5118,152,4,0,todo,sub_821F5118
 0x821F51B0,296,3,0,todo,sub_821F51B0
 0x821F52D8,196,4,0,todo,sub_821F52D8
@@ -2356,11 +2356,11 @@ address,size,prolog_insns,has_eh,status,name
 0x821F6EC8,120,5,0,matched,SetTarget
 0x821F7080,168,3,0,matched,cAmbientCrimeInstance::StaticCreateClass
 0x821F7128,456,3,0,todo,sub_821F7128
-0x821F72F0,248,3,0,todo,sub_821F72F0
+0x821F72F0,248,3,0,functional,cAmbientCrimeInstance::cAmbientCrimeInstance
 0x821F73E8,104,5,0,matched,DeletingDtor_821F73E8
 0x821F7450,88,4,0,matched,Linear_821F7450
 0x821F74D0,64,3,0,functional,SetFloat44
-0x821F7510,224,3,0,todo,sub_821F7510
+0x821F7510,224,3,0,functional,cAmbientCrimeInstanceInfo::cAmbientCrimeInstanceInfo
 0x821F7680,88,4,0,matched,Linear_821F7680
 0x821F7768,104,5,0,matched,DeletingDtor_821F7768
 0x821F77D0,1200,3,0,todo,sub_821F77D0
@@ -10441,7 +10441,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82561000,144,5,0,matched,ExposeGetVector3
 0x82561090,320,3,0,functional,ExposeGetMatrix
 0x825611D0,152,3,0,functional,ExposeGetIntVector3
-0x82561268,388,5,0,todo,sub_82561268
+0x82561268,388,5,0,functional,ExposeGetAITargetingScalars
 0x825613F0,140,5,0,functional,ExposeGetTableNumber
 0x82561480,188,4,0,functional,ExposeGetArrayNumber
 0x82561540,200,5,0,functional,ExposeGetTableVector3
