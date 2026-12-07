@@ -1,8 +1,8 @@
-# Handoff (2026-12-07, session 100): build green, 5275 matched (build), 6 new functional
-- S100 cAiTargetInfo::CanLeanOverWall 821F17C0; cAiTargetStack CreatePositionTargetInfo 821F2C40 / SetTargetInfo 821F30E0; cAiTargetPositionInfo (new header, 0x120) CalcTargetVisibilityInfo 821F6D50 + no-pdata slots 821F6A80/6AA8/6D30/6DC0/6DF8; cMemberInfo OnEnemyAdded 8216BEA0 / OnEnemyRemoved 8216BF20.
-- Layout: RetTarget (+0x4C) now returns cScriptHost*; cCharacterEntityIF has m_TargetStack +0x994, m_pUnknown9D4 (view point Vec3 at +0x110); cAiTargetStack +0x04 m_pTarget, +0x14 m_TargetInfoStack. g_vZero8306F480 declared in fundamental/Vector.h.
-- PROVISIONAL owner helpers declared only: cCharacterEntityIF::CanLeanOverWall 82159258, CanSeePosition 82155AA0, RetViewPointPosition (inline); cAiTargetStack::AddTarget 821F2EE8.
-- Next: model cAiTargetObjectInfo (vtable 820822B8, RuffKing members +0x30: pos +0x100, vel +0x110, centre +0x120, view +0x130, suppress +0x140, target cScriptHost* ptr +0x150; slots +0x78 RetTargetFocusPoint 821F6198, +0x7C SetLastKnownPosition 821F67F0) then cAiTargetCharacterInfo (820821B8), then AddTarget 821F2EE8.
-- cAiTargetPositionInfo::OnActive 821F6C00 is still legacy CallVirtA4OnSubObject (HandSmall12.cpp): move once cNonGameBase::ForcePosition (+0xA4) params are typed.
-- Blocked: docs/BLOCKED.md S100/S99. Check cTeam.cpp's m_pEntity - 0x20 casts (look 0x20 off).
+# Handoff (2026-12-07, session 101): build green, 5276 matched (build, +1), 6 new functional
+- S101 new headers cAiTargetObjectInfo.h (0x160: pos/vel/centre/view/suppress Vec3 +0x100..+0x140, cSafeDeletablePointer<cScriptHost> m_pTarget +0x150) and cAiTargetCharacterInfo.h (0x180: eye +0x160, heading +0x170). Done: ctors 821F5A40/821F4FE8, CanUpdateLastKnownTargetInfo 821F5E08, RetTargetChasePoint 821F5E58 (MATCH), RetTargetFacePoint 821F5EF0, RetCharacterTarget 821F68F0, + no-pdata slots.
+- New equipment/cEquipment.h (class + g_pClass_cEquipment); g_pClass_cGameBase extern in cGameBase.h.
+- Blocked (docs/BLOCKED.md S101): AddTarget 821F2EE8/821F2D50 (owner +0x124/+0x18A0 component), other object/char info slots (cGameBase vslots +0xB8/+0xBC/+0x1A8), UpdateTargetVisibilityInfo 821EE4A8 (unnamed time-slicer singleton 82A13D68), CalcFacingTargetInfo 821EFDC0.
+- Next: AiTargetingScalars.cpp. cAITargetingScalarsManager : cScriptHost (0x2C), std::vector of 0x19C sets at +0x1C (9 x 0x2C scalars, 4 constraint floats +0x18C), instance 82DE23B4 (RetInstance 821F37D8). Dtor 821F3490, SetTargetScalarsSize 821F3890 (resize 821F3DF0), SetTargetScalars 821F3960 (0x2C by value), SetConstraints 821F39B0 (no pdata), exposure 821F3610. Default scalars: 7 x -1.0f then 4 x float 82BA9090.
+- CD2 trail index is not built (tsearch reports "no graph"); searches only hit Decomp.
+- Still from S100: cTeam.cpp m_pEntity - 0x20 casts look 0x20 off; cAiTargetPositionInfo::OnActive 821F6C00 is legacy HandSmall12.cpp.
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/.

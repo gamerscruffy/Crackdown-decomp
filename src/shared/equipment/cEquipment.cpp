@@ -6,15 +6,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cEquipment
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82352C58
-    // retail 82353590. Builds the class descriptor on first use: class ID 6, size 0x4E0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352CD0 (no .pdata)
-};
+#include "equipment/cEquipment.h"
 
 Fun_Runtime::cClass* cEquipment::StaticCreateClass()
 {

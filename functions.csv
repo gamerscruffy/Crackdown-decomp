@@ -2319,7 +2319,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F4C68,208,8,0,todo,sub_821F4C68
 0x821F4E18,104,5,0,todo,sub_821F4E18
 0x821F4F40,168,3,0,matched,cAiTargetCharacterInfo::StaticCreateClass
-0x821F4FE8,164,4,0,todo,sub_821F4FE8
+0x821F4FE8,164,4,0,functional,cAiTargetCharacterInfo::cAiTargetCharacterInfo
 0x821F5090,132,5,0,todo,sub_821F5090
 0x821F5118,152,4,0,todo,sub_821F5118
 0x821F51B0,296,3,0,todo,sub_821F51B0
@@ -2329,12 +2329,12 @@ address,size,prolog_insns,has_eh,status,name
 0x821F56B0,244,6,0,todo,sub_821F56B0
 0x821F58F8,168,3,0,matched,cAiTargetObjectInfo::StaticCreateClass
 0x821F59A0,160,5,0,todo,sub_821F59A0
-0x821F5A40,308,5,0,todo,sub_821F5A40
+0x821F5A40,308,5,0,functional,cAiTargetObjectInfo::cAiTargetObjectInfo
 0x821F5B78,104,5,0,matched,DeletingDtor_821F5B78
 0x821F5C48,444,4,0,todo,sub_821F5C48
-0x821F5E08,80,3,0,todo,sub_821F5E08
-0x821F5E58,152,5,0,todo,sub_821F5E58
-0x821F5EF0,164,4,0,todo,sub_821F5EF0
+0x821F5E08,80,3,0,functional,cAiTargetObjectInfo::CanUpdateLastKnownTargetInfo
+0x821F5E58,152,5,0,matched,cAiTargetObjectInfo::RetTargetChasePoint
+0x821F5EF0,164,4,0,functional,cAiTargetObjectInfo::RetTargetFacePoint
 0x821F5F98,268,3,0,todo,sub_821F5F98
 0x821F60A8,236,4,0,todo,sub_821F60A8
 0x821F6198,240,3,0,todo,sub_821F6198
@@ -2345,7 +2345,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F6710,112,3,0,todo,sub_821F6710
 0x821F6780,112,3,0,todo,sub_821F6780
 0x821F6838,144,7,0,todo,sub_821F6838
-0x821F68F0,112,4,0,todo,sub_821F68F0
+0x821F68F0,112,4,0,functional,cAiTargetObjectInfo::RetCharacterTarget
 0x821F6960,148,4,0,todo,sub_821F6960
 0x821F6AD0,168,3,0,matched,cAiTargetPositionInfo::StaticCreateClass
 0x821F6B78,132,5,0,todo,sub_821F6B78

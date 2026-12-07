@@ -13,12 +13,12 @@
 #include "fundamental/Matrix.h"
 #include "fundamental/cString.h"
 #include "graphicaldebug/console.h"
+#include "equipment/cEquipment.h"
 
 extern Fun_Runtime::cClass* g_pClass_cVehicle;   // retail 8309E218 (cVehicle.cpp)
 extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.cpp)
 extern Fun_Runtime::cClass* g_pClass_cAiPlayer;  // retail 82DEC6BC (cAiPlayer.cpp)
 extern Fun_Runtime::cClass* g_pClass_cProp;      // retail 830A771C (cProp.cpp)
-extern Fun_Runtime::cClass* g_pClass_cEquipment; // retail 8306BBFC (cEquipment.cpp)
 extern int g_iUnknown82BA9AA0; // retail 82BA9AA0, set to -1000 by the reset
 extern bool g_bUnknown82DE2684;                 // retail 82DE2684, set from the spawner's +0x1C flag before each spawn
 extern unsigned int g_nMessageCount835AA6C8;    // retail 835AA6C8 PROVISIONAL name: counts the messages the manager handled

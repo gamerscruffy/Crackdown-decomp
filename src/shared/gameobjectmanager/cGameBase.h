@@ -81,4 +81,6 @@ public:
 // Script wrapper registered as "SetFullHealthMultiplier" (retail 8239DBF0).
 void ScriptSetFullHealthMultiplier(cGameBase* pObject, unsigned int nMultiplier);
 
+extern Fun_Runtime::cClass* g_pClass_cGameBase; // retail 830747B4 (cGameBase.cpp) PROVISIONAL name
+
 #endif // CGAMEBASE_H
