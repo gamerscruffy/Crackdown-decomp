@@ -42,6 +42,7 @@ public:
     cMemberInfo* RetMemberInfo(int nIndex);      // retail 8216F410 (no .pdata)
     void ClearMemberList();                          // retail 8216D7A8
     cGameBase* RetLeader();                          // retail 8216E840 (no .pdata)
+    void SetLeader(cGameBase* pEntity);              // retail 8216E910
     cGameBase* RetLeaderOrRandomTeamMember();        // retail 8216E868 (no .pdata)
     cGameBase* RetRandomTeamMember();                // retail 8216E890 (no .pdata)
     void RemoveEnemy(cGameBase* pEntity);            // retail 8216EEE0

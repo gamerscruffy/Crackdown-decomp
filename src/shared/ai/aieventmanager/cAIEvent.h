@@ -164,6 +164,8 @@ class cAIEvent : public cScriptHost, public Fun_Runtime::cLinkedListItem
 {
 public:
     cAIEvent(int nType, cScriptHost* pSource); // retail 8213FE38
+    // Events come from the AI event pool (retail inlines 82140960 on g_AIEventPool with a null check).
+    static void* operator new(size_t nSize);
     virtual ~cAIEvent();                       // retail 8213FEE8 (no .pdata; deleting 82516C80 is shared)
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; } // +0x04 retail 8213FF58 (no .pdata)
@@ -188,5 +190,12 @@ public:
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pSource; // +0x2C (its pointer is at +0x38)
     void* m_pUnknown3C;                                       // +0x3C the constructor zeroes it
 };
+
+#include "ai/aieventmanager/cAIEventManager.h"
+
+inline void* cAIEvent::operator new(size_t nSize)
+{
+    return g_AIEventPool.Allocate(nSize);
+}
 
 #endif // CAIEVENT_H

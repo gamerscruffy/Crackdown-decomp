@@ -3,8 +3,6 @@
 #include "ai/aieventmanager/cAIEvent.h"
 #include "script/cSmallBlockAllocator.h"
 
-extern cSmallBlockAllocator g_AIEventPool; // retail 82BACF90 (PROVISIONAL name)
-
 void cAIEventManager::Post(cAIEvent* pEvent) // retail 82140A40
 {
     char* pThis = (char*)this;

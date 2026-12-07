@@ -5,6 +5,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 #include "ai/cAiPlayer.h"
+#include "fundamental/tGlobalConstants.h"
 
 
 Fun_Runtime::cClass* cAiPlayer::StaticCreateClass()
@@ -89,4 +90,23 @@ void cExposedEnum_eMapStatus::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nFleeing", 8, 2.0f);
     ExposeSetTableNumber(this, L, "nAlerted", 8, 3.0f);
     ExposeSetTableNumber(this, L, "nAttacking", 10, 4.0f);
+}
+
+// retail 8214BE50 (PROVISIONAL name, after cTeam::RecallDamageCaused which sums it over the members): the damage
+// pAttacker has done to this one, 0 if not remembered.
+float cAiPlayer::RecallDamageCaused(cGameBase* pAttacker)
+{
+    const cAIDamageRecord* pRecord = m_DamageCaused.Find(pAttacker);
+    if (pRecord != 0)
+    {
+        return pRecord->m_fDamage;
+    }
+    return Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+}
+
+// retail 8214BEB0 (PROVISIONAL name): remembers fDamage dealt by pAttacker (called by the damage handlers 8214CA58 /
+// 8214CB18 with the event's attacker and amount).
+void cAiPlayer::RememberDamage(cGameBase* pAttacker, float fDamage)
+{
+    m_DamageCaused.Remember(cAIDamageRecord(pAttacker, fDamage));
 }

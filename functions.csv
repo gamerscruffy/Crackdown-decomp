@@ -326,8 +326,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8214BD48,96,4,0,todo,sub_8214BD48
 0x8214BDA8,68,3,0,todo,sub_8214BDA8
 0x8214BDF0,96,4,0,todo,sub_8214BDF0
-0x8214BE50,92,3,0,todo,sub_8214BE50
-0x8214BEB0,124,5,0,todo,sub_8214BEB0
+0x8214BE50,92,3,0,matched,cAiPlayer::RecallDamageCaused
+0x8214BEB0,124,5,0,functional,cAiPlayer::RememberDamage
 0x8214BF30,188,3,0,todo,sub_8214BF30
 0x8214C080,188,3,0,todo,sub_8214C080
 0x8214C288,248,5,0,todo,sub_8214C288
@@ -693,7 +693,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216E598,96,4,0,functional,cTeam::RetHighestPriorityEnemyInfo
 0x8216E5F8,64,3,0,matched,cTeam::RetHighestPriorityEnemyStatus
 0x8216E798,164,3,0,functional,cTeam::RetMemberWithName
-0x8216E910,140,3,0,todo,cTeam::SetLeader
+0x8216E910,140,3,0,functional,cTeam::SetLeader
 0x8216E9A0,144,3,0,todo,cTeam::AddEnemy
 0x8216EA30,1196,3,0,todo,cTeam::AddEnemyWithPosition
 0x8216EEE0,720,3,0,todo,sub_8216EEE0
@@ -884,7 +884,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8217A610,116,4,0,todo,sub_8217A610
 0x8217A688,496,3,0,todo,sub_8217A688
 0x8217A878,180,5,0,todo,sub_8217A878
-0x8217A930,332,3,0,todo,sub_8217A930
+0x8217A930,332,3,0,functional,cAIMemory<cAIDamageRecord>::Remember
 0x8217AAE0,332,3,0,todo,sub_8217AAE0
 0x8217AC30,100,3,0,matched,MakeFunctor_8217AC30
 0x8217AC98,124,5,0,functional,MakeFunctor_8217AC98

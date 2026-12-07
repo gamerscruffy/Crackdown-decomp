@@ -5,11 +5,19 @@
 #ifndef CAIEVENTMANAGER_H
 #define CAIEVENTMANAGER_H
 
+#include "script/cSmallBlockAllocator.h"
+
 class cAIEvent;
 
 class cAIEventManager
 {
 public:
+    // PROVISIONAL name: posters skip building an event once this many are queued (inline 0x5DC compare).
+    enum { kMaxQueuedEvents = 1500 };
+
+    // PROVISIONAL name: the number of queued events (+0xA8; raw offset until the layout is modelled).
+    unsigned int RetNumQueuedEvents() const { return *(const unsigned int*)((const char*)this + 0xA8); }
+
     // retail 82140A40 (133 callers). Queues pEvent after the list head, or destroys it and returns its block to the
     // event pool when the queue already holds more events than pEvent->RetMaxQueuedEvents().
     void Post(cAIEvent* pEvent);
@@ -17,5 +25,8 @@ public:
 
 // retail 82DE23A4
 extern cAIEventManager* g_pAIEventManager;
+
+// retail 82BACF90 (PROVISIONAL name): the pool every cAIEvent is allocated from.
+extern cSmallBlockAllocator g_AIEventPool;
 
 #endif // CAIEVENTMANAGER_H

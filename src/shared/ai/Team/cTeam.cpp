@@ -5,6 +5,8 @@
 #include "ai/cAiManager.h"
 #include "ai/cCharacterEntityIF.h"
 #include "ai/cAiPlayer.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cTeamLeaderChangedEvent.h"
 #include <float.h>
 #include <string.h>
 
@@ -53,9 +55,8 @@ float cTeam::RecallDamageCaused(cGameBase* pAttacker)
     {
         char* pMemberBase = (char*)(cGameBase*)(*it)->m_pEntity;
         cAiPlayer* pMember = pMemberBase != 0 ? (cAiPlayer*)(pMemberBase - 0x20) : 0;
-        void* pKey = pAttacker != 0 ? (char*)pAttacker + 0x20 : 0;
-        void* pRecord = pMember->m_DamageCaused.Find(pKey);
-        fTotal += pRecord != 0 ? *(float*)((char*)pRecord + 0x18) : 0.0f;
+        const cAIDamageRecord* pRecord = pMember->m_DamageCaused.Find(pAttacker);
+        fTotal += pRecord != 0 ? pRecord->m_fDamage : 0.0f;
     }
     return fTotal;
 }
@@ -300,6 +301,17 @@ int cTeam::RetHighestPriorityEnemyStatus()
     return 0;
 }
 
+// retail 8216E910: makes pEntity's member record the leader (0 when it is not a member) and tells the AI.
+void cTeam::SetLeader(cGameBase* pEntity)
+{
+    m_pLeader = FindMemberInfo(pEntity);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cTeamLeaderChangedEvent(this));
+    }
+}
+
 void cTeam::ClearEnemyList()
 {
     while (RetNumberOfEnemies() != 0)
@@ -336,9 +348,8 @@ float cTeam::RetTotalDamageToEnemiesInflictedBy(cGameBase* pAttacker)
         if (pEntity != 0 && static_cast<cScriptHost*>(pEntity)->IsA(*g_pClass_cAiPlayer))
         {
             cAiPlayer* pEnemy = (cAiPlayer*)((char*)pEntity - 0x20);
-            void* pKey = pAttacker != 0 ? (char*)pAttacker + 0x20 : 0;
-            void* pRecord = pEnemy->m_DamageCaused.Find(pKey);
-            fTotal += pRecord != 0 ? *(float*)((char*)pRecord + 0x18) : 0.0f;
+            const cAIDamageRecord* pRecord = pEnemy->m_DamageCaused.Find(pAttacker);
+            fTotal += pRecord != 0 ? pRecord->m_fDamage : 0.0f;
         }
     }
     return fTotal;
