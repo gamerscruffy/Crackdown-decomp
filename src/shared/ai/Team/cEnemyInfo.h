@@ -14,15 +14,18 @@ public:
     // retail 8216A9A8. Builds the class descriptor on first use: class ID 1022, size 0x90.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    virtual ~cEnemyInfo(); // retail 8216B0A0 (deleting 8216B038)
+
     // Script-exposed accessors (names from the registration 8216AA50; inlined, no .pdata). Not declared yet:
     // SetStatus 8216B380 (posts an AI event), RetLastKnownPosition 821E3748 and RetLastKnownVelocity 82149170
-    // (vector returns), SetTeamMemberLastHit 8216B840.
+    // (vector returns).
     cGameBase* RetEnemy() { return m_pEntity; }                     // retail 82149148 (shared with cMemberInfo::RetMember)
     int RetStatus() { return m_nStatus; }                           // retail 824708E8 (shared)
     bool IsVisible() { return m_bVisible; }                         // retail 82149160
     bool IsAlive() { return m_bAlive; }                             // retail 82149168
     bool IsRemoved() { return m_bRemoved; }                         // retail 82149198
     void AddDamageToTeam(float fDamage) { m_fDamageToTeam += fDamage; } // retail 8216B830
+    void SetTeamMemberLastHit(cGameBase* pMember);                  // retail 8216B840 (no .pdata)
 
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pEntity; // +0x1C PROVISIONAL name
     class cTeam* m_pTeam;          // +0x2C PROVISIONAL name: SetStatus clears its +0xBE flag and sets +0xC8
@@ -36,7 +39,8 @@ public:
     float m_LastKnownVelocity[3];  // +0x50 PROVISIONAL name (RetLastKnownVelocity returns it with a constant w)
     unsigned char m_Unknown5C[0x60 - 0x5C];
     float m_fDamageToTeam;         // +0x60 PROVISIONAL name (AddDamageToTeam)
-    unsigned char m_Unknown64[0x78 - 0x64];
+    unsigned char m_Unknown64[0x68 - 0x64];
+    Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pTeamMemberLastHit; // +0x68 PROVISIONAL name (SetTeamMemberLastHit)
     float m_fPriority;             // +0x78 PROVISIONAL name: cTeam::SortEnemiesByPriority 8216F568 stores the score
     unsigned char m_Unknown7C[0x90 - 0x7C];
 };

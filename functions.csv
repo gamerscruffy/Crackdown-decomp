@@ -660,7 +660,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216AA50,820,3,0,todo,sub_8216AA50
 0x8216AD88,688,3,0,todo,sub_8216AD88
 0x8216B038,104,5,0,matched,DeletingDtor_8216B038
-0x8216B0A0,356,3,0,todo,sub_8216B0A0
+0x8216B0A0,356,3,0,functional,cEnemyInfo::~cEnemyInfo
 0x8216B208,372,5,0,todo,sub_8216B208
 0x8216B380,404,3,0,todo,sub_8216B380
 0x8216B518,788,3,0,todo,sub_8216B518
@@ -2240,11 +2240,11 @@ address,size,prolog_insns,has_eh,status,name
 0x821EC168,3524,3,0,todo,sub_821EC168
 0x821ECF30,604,3,0,functional,cExposedEnum_eTargetInfoFlags::Expose
 0x821ED190,384,3,0,functional,cExposedEnum_eTargetEventFlags::Expose
-0x821ED310,516,3,0,todo,sub_821ED310
+0x821ED310,516,3,0,functional,cAiTargetInfo::cAiTargetInfo
 0x821ED518,104,5,0,matched,DeletingDtor_821ED518
 0x821ED6B0,2332,4,0,todo,sub_821ED6B0
 0x821EDFD0,404,4,0,todo,sub_821EDFD0
-0x821EE168,52,4,0,matched,Linear_821EE168
+0x821EE168,52,4,0,matched,cAiTargetInfo::Reveal
 0x821EE1A0,776,3,0,todo,sub_821EE1A0
 0x821EE4A8,368,3,0,todo,sub_821EE4A8
 0x821EE618,296,3,0,todo,sub_821EE618
@@ -2272,8 +2272,8 @@ address,size,prolog_insns,has_eh,status,name
 0x821F17C0,96,5,0,todo,sub_821F17C0
 0x821F1900,304,6,0,todo,sub_821F1900
 0x821F1A30,192,4,0,todo,sub_821F1A30
-0x821F1AF0,1404,5,0,todo,sub_821F1AF0
-0x821F2230,140,5,0,todo,sub_821F2230
+0x821F1AF0,1404,5,0,functional,cAiTargetInfo::SetFlags
+0x821F2230,140,5,0,functional,cAiTargetInfo::RetDistance
 0x821F22C0,404,3,0,todo,sub_821F22C0
 0x821F2458,60,4,0,matched,CallVirt24KeepArg
 0x821F2498,60,4,0,functional,CallVirt30ReturnArg

@@ -6,13 +6,11 @@
 #include "ai/aiconstants.h" // header statics: this TU's initialiser run opens with them
 #include "fundamental/cClass.h"
 #include "script/cExposeObject.h"
-
-class cAiTargetInfo
-{
-public:
-    // retail 821EC0C0. Builds the class descriptor on first use: class ID 1037, size 0x100.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
+#include "cAiTargetInfo.h"
+#include "cAiTargetStack.h"
+#include "ai/cCharacterEntityIF.h"
+#include <math.h>
+#include "gamemanager/cGameManager.h"
 
 Fun_Runtime::cClass* cAiTargetInfo::StaticCreateClass()
 {
@@ -23,12 +21,6 @@ Fun_Runtime::cClass* cAiTargetInfo::StaticCreateClass()
 
 // retail 82B082F8: static initialiser caching the class descriptor in 82DFB478 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAiTargetInfo = cAiTargetInfo::StaticCreateClass();
-
-class cScriptHost
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8255CBA0
-};
 
 // retail 82B08320: cAiTargetInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiTargetInfo_cScriptHost(*cAiTargetInfo::StaticCreateClass(), *cScriptHost::StaticCreateClass());
@@ -92,4 +84,259 @@ void cExposedEnum_eTargetEventFlags::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nUnblocked", 10, 512.0f);
     ExposeSetTableNumber(this, L, "nCanFire", 8, 601.0f);
     ExposeSetTableNumber(this, L, "nCannotFire", 11, 422.0f);
+}
+
+// retail 821ED310.
+cAiTargetInfo::cAiTargetInfo(cAiTargetStack* pTargetStack)
+{
+    m_bPrimaryFireInRange = false;
+    m_bPrimaryFireTooClose = false;
+    m_bPrimaryFireAreaClear = false;
+    m_bPrimaryFirePathClear = false;
+    m_bPrimaryFireBlocked = false;
+    m_bPrimaryFireSuppressingBlocked = false;
+    m_bSecondaryFireInRange = false;
+    m_bSecondaryFireTooClose = false;
+    m_bSecondaryFireAreaClear = false;
+    m_bSecondaryFirePathClear = false;
+    m_bSecondaryFireBlocked = false;
+    m_bSecondaryFireSuppressingBlocked = false;
+    m_bThrowInRange = false;
+    m_bThrowTooClose = false;
+    m_bThrowAreaClear = false;
+    m_bThrowPathClear = false;
+    m_bThrowBlocked = false;
+    m_bThrowSuppressingBlocked = false;
+    m_bVisible = false;
+    m_bFacingTarget = false;
+    m_bFacingWall = false;
+    m_bFacingMe = false;
+    m_bActive = false;
+    m_bUseSuppressingFirePosition = true;
+    m_bTargetInfoUpToDate = false;
+    m_bHasWeapon = false;
+    m_bIsAlive = false;
+    m_bIsDeleted = false;
+    m_bTargetInsideVehicle = false;
+    m_bCanCloseAttackTarget = false;
+    m_bCanPickUpTarget = false;
+    m_bCanEnterVehicleTarget = false;
+    for (int i = 0; i < (int)sizeof(m_nFlagCounts); ++i)
+    {
+        m_nFlagCounts[i] = (unsigned char)Fun_Runtime::g_GlobalConstants.CONST_INT_0;
+    }
+    m_nNumReferences = (unsigned char)Fun_Runtime::g_GlobalConstants.CONST_INT_0;
+    m_fLastVisibleTime = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+    m_fLastPrimaryFireCheckTime = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+    m_nUnknownF4 = 0;
+    m_pTargetStack = pTargetStack;
+}
+
+// retail 821EE168.
+void cAiTargetInfo::Reveal()
+{
+    Update();
+    m_bTargetInfoUpToDate = true;
+}
+
+// retail 821F2230: straight-line distance from the owner to where the target was last seen.
+float cAiTargetInfo::RetDistance() const
+{
+    // TODO typed member: cCharacterEntityIF's cScriptHost base sits at +0x20 (its base chain isn't modelled).
+    Fun_Runtime::Vec3 vOwner =
+        reinterpret_cast<const cScriptHost*>(reinterpret_cast<const char*>(m_pTargetStack->m_pOwner) + 0x20)->RetScriptPosition();
+    Fun_Runtime::Vec3 vTarget = RetLastTargetPosition();
+    __vector4 vDelta = __vsubfp(vTarget.m_Vector, vOwner.m_Vector);
+    return sqrtf(__vmsum3fp(vDelta, vDelta).x);
+}
+
+// retail 821F2458 (folded with every class's "return slot +0x24" override).
+Fun_Runtime::Vec3 cAiTargetInfo::RetScriptPosition() const
+{
+    return RetLastTargetPosition();
+}
+
+// retail 821F2458 (folded).
+Fun_Runtime::Vec3 cAiTargetInfo::RetTargetAttackPoint()
+{
+    return RetLastTargetPosition();
+}
+
+// retail 821F2458 (folded).
+Fun_Runtime::Vec3 cAiTargetInfo::RetHeadLookAtPoint()
+{
+    return RetLastTargetPosition();
+}
+
+// retail 821F2458 (folded).
+Fun_Runtime::Vec3 cAiTargetInfo::RetTargetFacePoint()
+{
+    return RetLastTargetPosition();
+}
+
+// retail 821F2498 (folded).
+Fun_Runtime::Vec3 cAiTargetInfo::RetTargetChasePoint()
+{
+    return RetLastTargetCentrePosition();
+}
+
+// retail 827B76E8 (folded).
+cGameBase* cAiTargetInfo::RetTarget()
+{
+    return 0;
+}
+
+// retail 827B76E8 (folded).
+cGameBase* cAiTargetInfo::RetCharacterTarget()
+{
+    return 0;
+}
+
+// retail 821F1AF0: counts one more user of each flag in nFlags; the first one starts the matching checks.
+void cAiTargetInfo::SetFlags(unsigned int nFlags)
+{
+    if (nFlags & eAlwaysTrack)
+    {
+        if (m_nFlagCounts[0] == 0)
+        {
+            CalcLastKnownTargetInfo();
+            m_bTargetInfoUpToDate = true;
+        }
+        ++m_nFlagCounts[0];
+    }
+    if (nFlags & eFacingTargetChecks)
+    {
+        if (m_nFlagCounts[15] == 0)
+        {
+            CalcFacingTargetInfo();
+        }
+        ++m_nFlagCounts[15];
+    }
+    if (nFlags & eTargetFacingMeChecks)
+    {
+        if (m_nFlagCounts[16] == 0)
+        {
+            CalcTargetFacingMeInfo();
+        }
+        ++m_nFlagCounts[16];
+    }
+    if (nFlags & eVisibilityChecks)
+    {
+        if (m_nFlagCounts[1] == 0)
+        {
+            CalcTargetVisibilityInfo();
+        }
+        ++m_nFlagCounts[1];
+    }
+    if (nFlags & ePrimaryFireChecks)
+    {
+        if (m_nFlagCounts[2] == 0)
+        {
+            CalcTargetPrimaryFireInfo();
+        }
+        ++m_nFlagCounts[2];
+    }
+    if (nFlags & eSecondaryFireChecks)
+    {
+        if (m_nFlagCounts[3] == 0)
+        {
+            CalcTargetSecondaryFireInfo();
+        }
+        ++m_nFlagCounts[3];
+    }
+    if (nFlags & eThrowChecks)
+    {
+        if (m_nFlagCounts[4] == 0)
+        {
+            CalcTargetThrowInfo();
+        }
+        ++m_nFlagCounts[4];
+    }
+    if (nFlags & eCombatTargetingChecks)
+    {
+        if (m_nFlagCounts[5] == 0)
+        {
+            CalcCombatTargetInfo();
+        }
+        ++m_nFlagCounts[5];
+    }
+    if (nFlags & eObjectTargetingChecks)
+    {
+        if (m_nFlagCounts[6] == 0)
+        {
+            CalcObjectTargetInfo();
+        }
+        ++m_nFlagCounts[6];
+    }
+    if (nFlags & eVehicleTargetingChecks)
+    {
+        if (m_nFlagCounts[7] == 0)
+        {
+            CalcVehicleTargetInfo();
+        }
+        ++m_nFlagCounts[7];
+    }
+    if (nFlags & eInventoryWeaponChecks)
+    {
+        if (m_nFlagCounts[8] == 0)
+        {
+            m_pInventoryWeapon = Fun_Runtime::cSafeDeletablePointer<cGameBase>();
+        }
+        ++m_nFlagCounts[8];
+    }
+    if (nFlags & eAreaWeaponChecks)
+    {
+        if (m_nFlagCounts[9] == 0)
+        {
+            m_pAreaWeapon = Fun_Runtime::cSafeDeletablePointer<cGameBase>();
+        }
+        ++m_nFlagCounts[9];
+    }
+    if (nFlags & eAreaVehicleChecks)
+    {
+        if (m_nFlagCounts[10] == 0)
+        {
+            m_pAreaVehicle = Fun_Runtime::cSafeDeletablePointer<cGameBase>();
+        }
+        ++m_nFlagCounts[10];
+    }
+    if (nFlags & eDangerousObjectChecks)
+    {
+        if (m_nFlagCounts[11] == 0)
+        {
+            m_pDangerousObject = Fun_Runtime::cSafeDeletablePointer<cGameBase>();
+        }
+        ++m_nFlagCounts[11];
+    }
+    if (nFlags & eLeanOverWallChecks)
+    {
+        if (m_nFlagCounts[12] == 0 && m_pTargetStack->m_pOwner->m_pRooftopInfo != 0)
+        {
+            m_bLeanOverWall = CanLeanOverWall(m_pTargetStack->m_pOwner->m_pRooftopInfo);
+        }
+        ++m_nFlagCounts[12];
+    }
+    if (nFlags & eHeadLookAt)
+    {
+        ++m_nFlagCounts[13];
+    }
+    if (nFlags & eUpperBodyLookAt)
+    {
+        ++m_nFlagCounts[14];
+    }
+}
+
+// retail 821EFD60 (no .pdata): tracked targets always update; others only while they were seen recently enough.
+bool cAiTargetInfo::CanUpdateLastKnownTargetInfo()
+{
+    if (m_nFlagCounts[0] != 0 || m_bVisible)
+    {
+        return true;
+    }
+    if (m_fLastVisibleTime > 0.0001f &&
+        cGameManager::ms_fGameTimerSecs - m_fLastVisibleTime <= m_pTargetStack->m_pOwner->m_fTargetTrackingTimeout)
+    {
+        return true;
+    }
+    return false;
 }

@@ -5,6 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "ai/aiconstants.h" // header statics: this TU's initialiser run opens with them
 #include "fundamental/cClass.h"
+#include "cAiTargetInfo.h"
 
 class cAiTargetObjectInfo
 {
@@ -23,11 +24,6 @@ Fun_Runtime::cClass* cAiTargetObjectInfo::StaticCreateClass()
 // retail 82B0B4C0: static initialiser caching the class descriptor in 82E0062C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAiTargetObjectInfo = cAiTargetObjectInfo::StaticCreateClass();
 
-class cAiTargetInfo
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 821EC0C0
-};
 
 // retail 82B0B4E8: cAiTargetObjectInfo inherits cAiTargetInfo (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiTargetObjectInfo_cAiTargetInfo(*cAiTargetObjectInfo::StaticCreateClass(), *cAiTargetInfo::StaticCreateClass());

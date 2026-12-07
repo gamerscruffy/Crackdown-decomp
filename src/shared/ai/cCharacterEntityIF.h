@@ -26,10 +26,15 @@ public:
 
     // FILLER EXCEPTION (user-approved, session 93): the base chain cCharacterInterface (0x150) up to 0xAB0 is not
     // modelled and CD2's layout (0x540) differs, so everything before the first known field is filler.
-    unsigned char m_Unknown00[0xA90];
+    unsigned char m_Unknown00[0xA84];
+    void* m_pRooftopInfo;       // +0xA84 PROVISIONAL type (82159258 asserts "pRooftopInfo" on it; cAiTargetInfo::SetFlags reads it)
+    unsigned char m_UnknownA88[0xA90 - 0xA88];
     bool m_bMissionIsCMission;  // +0xA90 PROVISIONAL name: the mission is a cMission (IsA)
     cMission* m_pMission;       // +0xA94 PROVISIONAL name
-    unsigned char m_UnknownA98[0xAB0 - 0xA98]; // filler up to the class size 0xAB0 (same exception)
+    unsigned char m_UnknownA98[0xA9C - 0xA98];
+    float m_fTargetTrackingTimeout; // +0xA9C PROVISIONAL name: seconds a target stays tracked after it was last seen
+                                    // (cAiTargetInfo::CanUpdateLastKnownTargetInfo 821EFD60)
+    unsigned char m_UnknownAA0[0xAB0 - 0xAA0]; // filler up to the class size 0xAB0 (same exception)
 };
 
 #endif // CCHARACTERENTITYIF_H
