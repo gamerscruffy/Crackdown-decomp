@@ -2367,12 +2367,12 @@ address,size,prolog_insns,has_eh,status,name
 0x821F7C80,308,4,0,todo,sub_821F7C80
 0x821F7DB8,104,5,0,matched,DeletingDtor_821F7DB8
 0x821F7E20,164,5,0,todo,sub_821F7E20
-0x821F7EE8,244,3,0,todo,sub_821F7EE8
-0x821F7FE0,508,3,0,todo,sub_821F7FE0
+0x821F7EE8,244,3,0,functional,cAmbientCrimeManager::NewType
+0x821F7FE0,508,3,0,functional,cAmbientCrimeManager::DeleteType
 0x821F8290,132,3,0,matched,cAmbientCrimeManager::RegisterNewInstance
 0x821F8318,208,4,0,functional,cAmbientCrimeManager::NewInstance
 0x821F83E8,216,3,0,functional,cAmbientCrimeManager::SetHasEnded
-0x821F8570,572,3,0,todo,sub_821F8570
+0x821F8570,572,3,0,functional,cAmbientCrimeManager::EndInstance
 0x821F87B0,152,5,0,matched,cAmbientCrimeManager::EndQueuedInstances
 0x821F8848,340,4,0,todo,sub_821F8848
 0x821F89A0,856,4,0,todo,sub_821F89A0

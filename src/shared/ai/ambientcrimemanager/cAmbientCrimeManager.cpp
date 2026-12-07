@@ -1,13 +1,73 @@
 // z:\rtw\depts\prog\libraries\shared\ai\ambientcrimemanager\cAmbientCrimeManager.cpp (part)
 #include "cAmbientCrimeManager.h"
 #include "cAmbientCrimeInstance.h"
+#include "cAmbientCrimeType.h"
 #include "ai/cInfo.h"
+#include "script/cScriptManager.h"
 #include <string.h>
 
+cAmbientCrimeManager::cTypeList cAmbientCrimeManager::ms_Types;
 cAmbientCrimeManager::cInstanceInfoVector cAmbientCrimeManager::ms_InstanceInfos;
 cAmbientCrimeManager::cInstanceList cAmbientCrimeManager::ms_Instances;
 cAmbientCrimeManager::cInstanceInfoList cAmbientCrimeManager::ms_EndedInstanceInfos;
+int cAmbientCrimeManager::ms_anUnknown82D30F84[9];
+int cAmbientCrimeManager::ms_nUnknown82D33398;
 int cAmbientCrimeManager::ms_nUnknown82D333A0;
+
+// retail 821F7EE8.
+cAmbientCrimeType* cAmbientCrimeManager::NewType(const char* pName)
+{
+    cAmbientCrimeType* pType = new(eMem_AI, __FILE__, 142) cAmbientCrimeType(pName);
+    ms_Types.push_front(pType);
+    return pType;
+}
+
+// retail 821F7FE0.
+void cAmbientCrimeManager::DeleteType(cAmbientCrimeType* pType)
+{
+    EndQueuedInstances();
+    // ORIGINAL BUG: no end check; pType must be in ms_Types.
+    cTypeList::iterator itType = ms_Types.begin();
+    while (*itType != pType)
+    {
+        ++itType;
+    }
+    // ORIGINAL BUG: the body runs once before the end check, so an empty ms_InstanceInfos reads past its end.
+    cInstanceInfoVector::iterator it = ms_InstanceInfos.begin();
+    do
+    {
+        if (strcmp((*it)->m_sTypeName.c_str(), pType->m_sName.c_str()) == 0)
+        {
+            if ((*it)->m_bUnknown4C)
+            {
+                EndInstance(*it);
+            }
+            delete *it;
+            *it = 0;
+            it = ms_InstanceInfos.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    } while (it != ms_InstanceInfos.end());
+    delete *itType;
+    *itType = 0;
+    ms_Types.erase(itType);
+}
+
+// retail 821F81E0 (no .pdata).
+cAmbientCrimeType* cAmbientCrimeManager::RetType(const char* pName)
+{
+    for (cTypeList::iterator it = ms_Types.begin(); it != ms_Types.end(); ++it)
+    {
+        if (strcmp((*it)->m_sName.c_str(), pName) == 0)
+        {
+            return *it;
+        }
+    }
+    return 0;
+}
 
 // retail 821F8290.
 void cAmbientCrimeManager::RegisterNewInstance(const char* pTypeName, const char* pName, const char* pInfoName,
@@ -57,6 +117,29 @@ cAmbientCrimeInstanceInfo* cAmbientCrimeManager::RetInstanceInfo(const char* pNa
         }
     }
     return 0;
+}
+
+// retail 821F8570.
+void cAmbientCrimeManager::EndInstance(cAmbientCrimeInstanceInfo* pInfo)
+{
+    RetType(pInfo->m_sTypeName.c_str())->DestroyInstance(pInfo->m_sName.c_str());
+    pInfo->SetUnknown4C(false);
+    for (cInstanceList::iterator it = ms_Instances.begin(); it != ms_Instances.end(); ++it)
+    {
+        if (strcmp(pInfo->m_sName.c_str(), (*it)->m_sName.c_str()) == 0)
+        {
+            ms_nUnknown82D33398 -= pInfo->m_nUnknown40;
+            ms_anUnknown82D30F84[pInfo->m_nUnknown50] -= pInfo->m_nUnknown40;
+            if (cScriptManager::ms_pInstance && cScriptManager::ms_pInstance->RetLuaState())
+            {
+                (*it)->TerminateInstanceTable(cScriptManager::ms_pInstance->RetLuaState());
+            }
+            delete *it;
+            *it = 0;
+            ms_Instances.remove(*it);
+            return;
+        }
+    }
 }
 
 // retail 821F87B0.

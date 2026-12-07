@@ -22,6 +22,11 @@ Fun_Runtime::cClass* g_pClass_cAmbientCrimeType = cAmbientCrimeType::StaticCreat
 // retail 82B0C578: cAmbientCrimeType inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAmbientCrimeType_cScriptHost(*cAmbientCrimeType::StaticCreateClass(), *cScriptHost::StaticCreateClass());
 
+// retail 821F7680.
+cAmbientCrimeType::~cAmbientCrimeType()
+{
+}
+
 // retail 821F93D8 (called by the manager's update 821F89A0).
 bool cAmbientCrimeType::CanSpawnInstance(const int& nArg1, const int& nArg2)
 {

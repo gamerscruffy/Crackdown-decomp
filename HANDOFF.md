@@ -1,9 +1,7 @@
-# Handoff (2026-12-07, session 103): build green, 5281 matched (build, +4), 11 new functional
-- S103 cAmbientCrimeType.h (0x38 : cScriptHost): CanSpawnInstance/CreateInstance/DestroyInstance (inline Lua calls; DIFF because our Lua API is not inlined).
-- S103 cAmbientCrimeManager.h/.cpp: static containers ms_InstanceInfos (vector 82E03CA0), ms_Instances (list 82E03CB0), ms_EndedInstanceInfos (list 82E03CBC), all eMem_AI. RegisterNewInstance + EndQueuedInstances MATCH; NewInstance, SetHasEnded, RetInstanceInfo done. Info record fields fixed: +0 type name, +0x1C instance name (key).
-- S103 cInterestingObject.h (0x40): layout + script accessors from exposure 821FC380; deleting dtor 821FAE50 MATCH (objdiff_map entry, also 821F5090 now MATCH).
-- AiTargetingScalars vector allocator fixed to eMem_AI (821F3F28).
-- Blocked (docs/BLOCKED.md S103): EndInstance 821F8570, NotifyCustomEvent, OnEvent profiler, interesting-object ctors, mission base class at +0x1C.
-- Next: cAmbientCrimeManager NewType/DeleteType 821F7EE8/821F7FE0, EndInstance (needs 821F81E0/821F75F0); or name the mission state base (vtable 82082440) and do cBaseMission.
-- Deleting dtors (??_G) only diff when listed in tools/objdiff_map.txt (`tools/comdat_map.py <Class> N=ADDR`).
-- Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/.
+# Handoff (2026-12-07, session 104): build green, 5281 matched (build), 4 new functional
+- S104 cAmbientCrimeType: inline ctor (forceinline, name at +0x1C cStringc), dtor 821F7680, RetScriptTypeRegistration/RetClass/IsA overrides.
+- S104 cAmbientCrimeManager: ms_Types list (82E03C94), NewType 821F7EE8, DeleteType 821F7FE0, RetType 821F81E0 (no .pdata), EndInstance 821F8570; statics 82D30F84[9]/82D33398. cAmbientCrimeInstanceInfo inline dtor + SetUnknown4C 821F75F0 (declared only).
+- build.py breaks: tools/dis.py shadows stdlib `dis` (build.py puts tools/ on sys.path). Use `python -I work/runbuild.py --all --update` (pre-imports stdlib dis).
+- Blocked (docs/BLOCKED.md S104): manager ctor/dtor/spawn check 821F7C80/821F7E20/821F8848 (cNetRoleObject slot +0x0C checksum override 821F8DB0).
+- Next: cDynamicInterestingObject (0x60): ctor 821FD4D0 (cSafeDeletablePointer<cNonGameBase> at +0x40, +0x50/+0x54 from g_afUnknown82BADCD4[5]/[4], ID from 82DE23BC+0x23E), slot +0x18 821FD9C8 (dist^2 <= f range test via Virtual_B8), RetScriptTypeRegistration 821FAF48 -> 82BADDA4; script methods RetObject/SetUpdateInterval/RetUpdateInterval/IsDeleted (exposure 821FD308). cInterestingObject needs pure virtual at +0x18.
+- Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/, tools/dis.py.

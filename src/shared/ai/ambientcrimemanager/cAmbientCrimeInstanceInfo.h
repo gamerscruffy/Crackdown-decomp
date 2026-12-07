@@ -16,6 +16,19 @@ public:
     // not known).
     cAmbientCrimeInstanceInfo(const char* pTypeName, const char* pName, const char* pInfoName, int nUnknown50);
 
+    // Inlined into cAmbientCrimeManager::DeleteType 821F7FE0.
+    ~cAmbientCrimeInstanceInfo()
+    {
+        if (m_bUnknown4C)
+        {
+            SetUnknown4C(false);
+        }
+    }
+
+    // retail 821F75F0 PROVISIONAL name (declared only): sets m_bUnknown4C when it changes, keeping a count of set
+    // records in 82DE23B8; setting resets m_fNextPossibleSpawnDelay, clearing sets m_nUnknown48 from a clock.
+    void SetUnknown4C(bool bValue);
+
     Fun_Runtime::cStringc m_sTypeName; // +0x00 the cAmbientCrimeType's name (looked up by 821F81E0)
     Fun_Runtime::cStringc m_sName;     // +0x1C the instance's name (the key of RetInstanceInfo 821F84C0)
     cInfo* m_pInfo;                    // +0x38 cInfo::RetInfoByName(pInfoName): where the instance spawns
