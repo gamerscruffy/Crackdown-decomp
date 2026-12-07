@@ -10,7 +10,10 @@
 #include "fundamental/cString.h"
 #include <stdarg.h>
 #include <string.h>
+#include <new>
 #include "script/cExposeManager.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cAIEventSubscription.h"
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
@@ -29,6 +32,23 @@ cScriptHost::~cScriptHost()
     {
         TerminateInstanceTable(cScriptManager::ms_pInstance->RetLuaState());
     }
+}
+
+cAIEventSubscription* cScriptHost::Subscribe(unsigned int eEventType, cScriptHost* pSourceFilter,
+                                             unsigned int nUserData) // retail 8255D0B0
+{
+    // Inlined cAIEventManager::Subscribe: the manager is loaded before the allocation. Retail calls Allocate
+    // (82140960) out of line here; our LTCG inlines it (an inline manager Subscribe gets outlined instead).
+    cAIEventManager* pManager = g_pAIEventManager;
+    cAIEventSubscription* pSubscription = new (g_AIEventSubscriptionPool.Allocate(sizeof(cAIEventSubscription)))
+        cAIEventSubscription(this, pSourceFilter, eEventType, nUserData);
+    pManager->AddSubscription(pSubscription);
+    return pSubscription;
+}
+
+cAIEventSubscription* cScriptHost::Unsubscribe(cAIEventSubscription* pSubscription) // retail 8255D120
+{
+    return g_pAIEventManager->Unsubscribe(pSubscription);
 }
 
 void cScriptHost::RetState(lua_State* L)

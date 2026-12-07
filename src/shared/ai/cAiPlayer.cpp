@@ -5,6 +5,9 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 #include "ai/cAiPlayer.h"
+#include "gameobjectmanager/cGameBase.h"
+#include "ai/aieventmanager/cAIEvent.h"
+#include "script/cExposeManager.h"
 #include "fundamental/tGlobalConstants.h"
 
 
@@ -109,4 +112,83 @@ float cAiPlayer::RecallDamageCaused(cGameBase* pAttacker)
 void cAiPlayer::RememberDamage(cGameBase* pAttacker, float fDamage)
 {
     m_DamageCaused.Remember(cAIDamageRecord(pAttacker, fDamage));
+}
+
+// retail 8214D800: script "SetOwnedVehicle". Drops the old vehicle (and its event subscriptions) and takes the new one.
+void cAiPlayer::SetOwnedVehicle(cGameBase* pVehicle)
+{
+    bool bChanged = m_pOwnedVehicle.m_pPtr != pVehicle;
+    if (bChanged)
+    {
+        ReleaseOwnedVehicle();
+        if (pVehicle != 0)
+        {
+            AcquireOwnedVehicle(pVehicle);
+        }
+    }
+}
+
+// retail 8214D880: stores pVehicle and subscribes this player to its damage and picked-up events.
+void cAiPlayer::AcquireOwnedVehicle(cGameBase* pVehicle)
+{
+    m_pOwnedVehicle = pVehicle;
+    // The cScriptHost base at +0x20 (cCharacterEntityIF's cGameBase chain is not modelled).
+    m_pVehicleDamageSubscription = ((cScriptHost*)((char*)this + 0x20))->Subscribe(AIE_DAMAGE_TAKEN,
+        (cGameBase*)m_pOwnedVehicle, g_nLuaIntDefault);
+    m_pVehiclePickedUpSubscription = ((cScriptHost*)((char*)this + 0x20))->Subscribe(AIE_VEHICLE_PICKED_UP,
+        (cGameBase*)m_pOwnedVehicle, g_nLuaIntDefault);
+}
+
+// retail 8214D9E0: drops both vehicle subscriptions and clears the vehicle.
+void cAiPlayer::ReleaseOwnedVehicle()
+{
+    cScriptHost* pHost = (cScriptHost*)((char*)this + 0x20); // as in AcquireOwnedVehicle
+    if (m_pVehicleDamageSubscription != 0)
+    {
+        m_pVehicleDamageSubscription = pHost->Unsubscribe(m_pVehicleDamageSubscription);
+    }
+    if (m_pVehiclePickedUpSubscription != 0)
+    {
+        m_pVehiclePickedUpSubscription = pHost->Unsubscribe(m_pVehiclePickedUpSubscription);
+    }
+    m_pOwnedVehicle = (cGameBase*)0;
+}
+
+// retail 8214DD68: subscribes this player to its own events (once).
+void cAiPlayer::SubscribeToEvents()
+{
+    if (!m_bSubscribedToEvents)
+    {
+        m_pDiedSubscription = RetScriptHost()->Subscribe(AIE_DIED, RetScriptHost(), g_nLuaIntDefault);
+        m_pDamageTakenSubscription = RetScriptHost()->Subscribe(AIE_DAMAGE_TAKEN, RetScriptHost(), g_nLuaIntDefault);
+        m_pEnemyAppearedSubscription = RetScriptHost()->Subscribe(AIE_ENEMY_APPEARED, RetScriptHost(), g_nLuaIntDefault);
+        m_pCorpseAppearedSubscription = RetScriptHost()->Subscribe(AIE_CORPSE_APPEARED, RetScriptHost(), g_nLuaIntDefault);
+        m_pGrenadeAppearedSubscription = RetScriptHost()->Subscribe(AIE_GRENADE_APPEARED, RetScriptHost(), g_nLuaIntDefault);
+        m_pSoundSubscription = RetScriptHost()->Subscribe(AIE_SOUND, RetScriptHost(), g_nLuaIntDefault);
+        m_pTouchedGrenadeSubscription = RetScriptHost()->Subscribe(AIE_TOUCHED_GRENADE, RetScriptHost(), g_nLuaIntDefault);
+        m_pTouchedSubscription = RetScriptHost()->Subscribe(AIE_TOUCHED, RetScriptHost(), g_nLuaIntDefault);
+        m_pObjectApproachingSubscription = RetScriptHost()->Subscribe(AIE_OBJECT_APPROACHING, RetScriptHost(), g_nLuaIntDefault);
+        m_pSetOnFireSubscription = RetScriptHost()->Subscribe(AIE_SET_ON_FIRE, RetScriptHost(), g_nLuaIntDefault);
+        m_bSubscribedToEvents = true;
+    }
+}
+
+// retail 8214DEB0: drops every subscription SubscribeToEvents made.
+void cAiPlayer::UnsubscribeFromEvents()
+{
+    if (m_bSubscribedToEvents)
+    {
+        cScriptHost* pHost = (cScriptHost*)((char*)this + 0x20);
+        m_pDiedSubscription = pHost->Unsubscribe(m_pDiedSubscription);
+        m_pDamageTakenSubscription = pHost->Unsubscribe(m_pDamageTakenSubscription);
+        m_pEnemyAppearedSubscription = pHost->Unsubscribe(m_pEnemyAppearedSubscription);
+        m_pCorpseAppearedSubscription = pHost->Unsubscribe(m_pCorpseAppearedSubscription);
+        m_pGrenadeAppearedSubscription = pHost->Unsubscribe(m_pGrenadeAppearedSubscription);
+        m_pSoundSubscription = pHost->Unsubscribe(m_pSoundSubscription);
+        m_pTouchedGrenadeSubscription = pHost->Unsubscribe(m_pTouchedGrenadeSubscription);
+        m_pTouchedSubscription = pHost->Unsubscribe(m_pTouchedSubscription);
+        m_pObjectApproachingSubscription = pHost->Unsubscribe(m_pObjectApproachingSubscription);
+        m_pSetOnFireSubscription = pHost->Unsubscribe(m_pSetOnFireSubscription);
+        m_bSubscribedToEvents = false;
+    }
 }

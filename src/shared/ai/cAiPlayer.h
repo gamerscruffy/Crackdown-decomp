@@ -7,8 +7,11 @@
 
 #include "ai/cCharacterEntityIF.h"
 #include "ai/cAIMemory.h"
+#include "fundamental/cSafeDeletablePointer.h"
 
 class cGameBase;
+class cAIEventSubscription;
+class cScriptHost;
 extern Fun_Runtime::cClass* g_pClass_cAiPlayer; // retail 82DEC6BC (cAiPlayer.cpp)
 
 class cAiPlayer : public cCharacterEntityIF
@@ -20,12 +23,34 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213FA58 (no .pdata)
     float RecallDamageCaused(cGameBase* pAttacker);            // retail 8214BE50 PROVISIONAL name
     void RememberDamage(cGameBase* pAttacker, float fDamage); // retail 8214BEB0 PROVISIONAL name
+    // The cScriptHost base at +0x20 (cCharacterEntityIF's cGameBase chain is not modelled).
+    cScriptHost* RetScriptHost() { return (cScriptHost*)((char*)this + 0x20); }
+    void SubscribeToEvents();                      // retail 8214DD68 PROVISIONAL name: 10 event types on itself, once
+    void UnsubscribeFromEvents();                  // retail 8214DEB0 PROVISIONAL name: undoes SubscribeToEvents
+    void SetOwnedVehicle(cGameBase* pVehicle);     // retail 8214D800 (script name, expose table 82149248)
+    void AcquireOwnedVehicle(cGameBase* pVehicle); // retail 8214D880 PROVISIONAL name (as cTeam's)
+    void ReleaseOwnedVehicle();                    // retail 8214D9E0 PROVISIONAL name (as cTeam's)
 
     unsigned char m_UnknownAB0[0xBC8 - 0xAB0];
     cAIMemory<cAIDamageRecord> m_DamageCaused;  // +0xBC8 PROVISIONAL name: damage others did to this one (8216DA28, 8216F278)
     cAIMemory<cAIMemoryRecord> m_MemoryBDC;     // +0xBDC PROVISIONAL name (filled by 8214BF30)
     cAIMemory<cAIMemoryRecord> m_MemoryBF0;     // +0xBF0 PROVISIONAL name (filled by 8214C080)
-    unsigned char m_UnknownC04[0xC80 - 0xC04];
+    unsigned char m_UnknownC04[0xC0C - 0xC04];
+    bool m_bSubscribedToEvents; // +0xC0C PROVISIONAL name: set by SubscribeToEvents, cleared by UnsubscribeFromEvents
+    cAIEventSubscription* m_pDiedSubscription;              // +0xC10 AIE_DIED on itself
+    cAIEventSubscription* m_pDamageTakenSubscription;       // +0xC14 AIE_DAMAGE_TAKEN on itself
+    cAIEventSubscription* m_pEnemyAppearedSubscription;     // +0xC18 AIE_ENEMY_APPEARED on itself
+    cAIEventSubscription* m_pCorpseAppearedSubscription;    // +0xC1C AIE_CORPSE_APPEARED on itself
+    cAIEventSubscription* m_pGrenadeAppearedSubscription;   // +0xC20 AIE_GRENADE_APPEARED on itself
+    cAIEventSubscription* m_pSoundSubscription;             // +0xC24 AIE_SOUND on itself
+    cAIEventSubscription* m_pTouchedSubscription;           // +0xC28 AIE_TOUCHED on itself
+    cAIEventSubscription* m_pTouchedGrenadeSubscription;    // +0xC2C AIE_TOUCHED_GRENADE on itself
+    cAIEventSubscription* m_pObjectApproachingSubscription; // +0xC30 AIE_OBJECT_APPROACHING on itself
+    cAIEventSubscription* m_pSetOnFireSubscription;         // +0xC34 AIE_SET_ON_FIRE on itself
+    cAIEventSubscription* m_pVehicleDamageSubscription;   // +0xC38 PROVISIONAL name: AIE_DAMAGE_TAKEN on the vehicle
+    cAIEventSubscription* m_pVehiclePickedUpSubscription; // +0xC3C PROVISIONAL name: AIE_VEHICLE_PICKED_UP on it
+    Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pOwnedVehicle; // +0xC40
+    unsigned char m_UnknownC50[0xC80 - 0xC50];
 };
 
 #endif // CAIPLAYER_H

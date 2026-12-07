@@ -77,6 +77,9 @@ public:
     bool IsSetToBeDestroyed() { return m_bDestroy; } // retail 82149088 (no .pdata)
     void SetDestroyWhenEmpty(bool bDestroyWhenEmpty); // retail 8216F4E8 (no .pdata)
     bool IsSetToBeDestroyedWhenEmpty() { return m_bDestroyWhenEmpty; }             // retail 82149090 (no .pdata)
+    void SetOwnedVehicle(cGameBase* pVehicle);       // retail 82170660 (script name)
+    void AcquireOwnedVehicle(cGameBase* pVehicle);   // retail 821706E0 PROVISIONAL name
+    void ReleaseOwnedVehicle();                      // retail 82170838 PROVISIONAL name
     cGameBase* RetOwnedVehicle() { return m_pOwnedVehicle; }                      // retail 82149098 (no .pdata)
     bool RetStatusChangedSinceEvaluateEnemies() { return m_bStatusChangedSinceEvaluateEnemies; } // retail 821490B0
 
@@ -86,8 +89,8 @@ public:
     Fun_Runtime::cVectorip<cEnemyInfo*, kMaxEnemies> m_Enemies; // +0x70
     cMemberInfo* m_pLeader;                               // +0xA0
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pOwnedVehicle; // +0xA4
-    unsigned int m_nUnknownB4;                                // +0xB4
-    unsigned int m_nUnknownB8;                                // +0xB8
+    cAIEventSubscription* m_pVehicleDamageSubscription;       // +0xB4 PROVISIONAL name: AIE_DAMAGE_TAKEN on the vehicle
+    cAIEventSubscription* m_pVehiclePickedUpSubscription;     // +0xB8 PROVISIONAL name: AIE_VEHICLE_PICKED_UP on it
     bool m_bDestroy;                                          // +0xBC
     bool m_bDestroyWhenEmpty;                                 // +0xBD constructor argument
     bool m_bUnknownBE;                                        // +0xBE

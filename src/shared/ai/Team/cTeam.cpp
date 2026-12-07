@@ -7,6 +7,8 @@
 #include "ai/cAiPlayer.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTeamLeaderChangedEvent.h"
+#include "ai/aieventmanager/cAIEvent.h"
+#include "script/cExposeManager.h"
 #include <float.h>
 #include <string.h>
 
@@ -430,4 +432,40 @@ void cTeam::EvaluateEnemies()
     SortEnemiesByPriority();
     CalculateMembersPerEnemy();
     AssignMembersToEnemies();
+}
+
+// retail 82170660: script "SetOwnedVehicle". Drops the old vehicle (and its event subscriptions) and takes the new one.
+void cTeam::SetOwnedVehicle(cGameBase* pVehicle)
+{
+    bool bChanged = m_pOwnedVehicle.m_pPtr != pVehicle;
+    if (bChanged)
+    {
+        ReleaseOwnedVehicle();
+        if (pVehicle != 0)
+        {
+            AcquireOwnedVehicle(pVehicle);
+        }
+    }
+}
+
+// retail 821706E0: stores pVehicle and subscribes the team to its damage and picked-up events.
+void cTeam::AcquireOwnedVehicle(cGameBase* pVehicle)
+{
+    m_pOwnedVehicle = pVehicle;
+    m_pVehicleDamageSubscription = Subscribe(AIE_DAMAGE_TAKEN, (cGameBase*)m_pOwnedVehicle, g_nLuaIntDefault);
+    m_pVehiclePickedUpSubscription = Subscribe(AIE_VEHICLE_PICKED_UP, (cGameBase*)m_pOwnedVehicle, g_nLuaIntDefault);
+}
+
+// retail 82170838: drops both vehicle subscriptions and clears the vehicle.
+void cTeam::ReleaseOwnedVehicle()
+{
+    if (m_pVehicleDamageSubscription != 0)
+    {
+        m_pVehicleDamageSubscription = Unsubscribe(m_pVehicleDamageSubscription);
+    }
+    if (m_pVehiclePickedUpSubscription != 0)
+    {
+        m_pVehiclePickedUpSubscription = Unsubscribe(m_pVehiclePickedUpSubscription);
+    }
+    m_pOwnedVehicle = (cGameBase*)0;
 }

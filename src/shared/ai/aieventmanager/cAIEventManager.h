@@ -8,6 +8,7 @@
 #include "script/cSmallBlockAllocator.h"
 
 class cAIEvent;
+class cAIEventSubscription;
 
 class cAIEventManager
 {
@@ -21,6 +22,12 @@ public:
     // retail 82140A40 (133 callers). Queues pEvent after the list head, or destroys it and returns its block to the
     // event pool when the queue already holds more events than pEvent->RetMaxQueuedEvents().
     void Post(cAIEvent* pEvent);
+
+    // retail 821E65F8 (RuffKing name; not decompiled): files pSubscription under its event type.
+    void AddSubscription(cAIEventSubscription* pSubscription);
+    // retail 821E5F20 (RuffKing/CD2 name; not decompiled): unlinks and frees pSubscription; callers store the result
+    // back over their handle.
+    cAIEventSubscription* Unsubscribe(cAIEventSubscription* pSubscription);
 };
 
 // retail 82DE23A4
@@ -28,5 +35,8 @@ extern cAIEventManager* g_pAIEventManager;
 
 // retail 82BACF90 (PROVISIONAL name): the pool every cAIEvent is allocated from.
 extern cSmallBlockAllocator g_AIEventPool;
+
+// retail 82BACF74 (PROVISIONAL name; RuffKing: cAIEventManager::ms_SubscriptionAllocator): every cAIEventSubscription.
+extern cSmallBlockAllocator g_AIEventSubscriptionPool;
 
 #endif // CAIEVENTMANAGER_H
