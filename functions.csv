@@ -669,8 +669,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8216BB80,324,3,0,todo,sub_8216BB80
 0x8216BCC8,104,5,0,matched,DeletingDtor_8216BCC8
 0x8216BD30,364,3,0,todo,sub_8216BD30
-0x8216BEA0,124,3,0,todo,sub_8216BEA0
-0x8216BF20,208,3,0,todo,sub_8216BF20
+0x8216BEA0,124,3,0,functional,cMemberInfo::OnEnemyAdded
+0x8216BF20,208,3,0,functional,cMemberInfo::OnEnemyRemoved
 0x8216BFF0,168,3,0,matched,cTeam::StaticCreateClass
 0x8216C098,4148,3,0,todo,sub_8216C098
 0x8216D0D0,220,3,0,todo,sub_8216D0D0
@@ -2269,7 +2269,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F0E70,1008,5,0,todo,sub_821F0E70
 0x821F1260,292,3,0,todo,sub_821F1260
 0x821F1388,1080,3,0,todo,sub_821F1388
-0x821F17C0,96,5,0,todo,sub_821F17C0
+0x821F17C0,96,5,0,functional,cAiTargetInfo::CanLeanOverWall
 0x821F1900,304,6,0,todo,sub_821F1900
 0x821F1A30,192,4,0,todo,sub_821F1A30
 0x821F1AF0,1404,5,0,functional,cAiTargetInfo::SetFlags
@@ -2285,10 +2285,10 @@ address,size,prolog_insns,has_eh,status,name
 0x821F29E0,248,3,0,todo,sub_821F29E0
 0x821F2AD8,224,3,0,todo,sub_821F2AD8
 0x821F2BB8,136,3,0,functional,cAiTargetStack::FindTargetInfo
-0x821F2C40,272,3,0,todo,sub_821F2C40
+0x821F2C40,272,3,0,functional,cAiTargetStack::CreatePositionTargetInfo
 0x821F2D50,408,3,0,todo,sub_821F2D50
 0x821F2EE8,500,3,0,todo,sub_821F2EE8
-0x821F30E0,164,5,0,todo,sub_821F30E0
+0x821F30E0,164,5,0,functional,cAiTargetStack::SetTargetInfo
 0x821F3188,80,4,0,functional,CallVirt20IfFound
 0x821F31D8,168,3,0,matched,cTargetMarker::StaticCreateClass
 0x821F3280,156,5,0,todo,sub_821F3280
@@ -2351,7 +2351,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F6B78,132,5,0,todo,sub_821F6B78
 0x821F6C00,92,4,0,matched,CallVirtA4OnSubObject
 0x821F6C60,204,4,0,todo,sub_821F6C60
-0x821F6D50,112,4,0,todo,sub_821F6D50
+0x821F6D50,112,4,0,functional,cAiTargetPositionInfo::CalcTargetVisibilityInfo
 0x821F6E40,136,5,0,todo,sub_821F6E40
 0x821F6EC8,120,5,0,matched,SetTarget
 0x821F7080,168,3,0,matched,cAmbientCrimeInstance::StaticCreateClass

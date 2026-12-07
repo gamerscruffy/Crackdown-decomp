@@ -40,4 +40,6 @@ public:
 
 } // namespace Fun_Runtime
 
+extern const Fun_Runtime::Vec3 g_vZero8306F480; // retail 8306F480 PROVISIONAL name: an all-zero vector (w = 1)
+
 #endif // VECTOR_H

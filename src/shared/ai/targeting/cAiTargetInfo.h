@@ -65,7 +65,9 @@ public:
     virtual Fun_Runtime::Vec3 RetTargetFacePoint();                   // +0x40 retail 821F2458
     virtual Fun_Runtime::Vec3 RetTargetChasePoint();                  // +0x44 retail 821F2498 (RuffKing name and slot order)
     virtual float RetLastTargetHeading() const { return Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0; } // +0x48 retail 821EBCA8
-    virtual cGameBase* RetTarget();                                   // +0x4C retail 827B76E8 (folded)
+    // Returns the target's cScriptHost sub-object (cGameBase +0x20): cAiTargetPositionInfo::RetTarget 821F6DC0 converts
+    // its cGameBase back up by +0x20, and FindTargetInfo's callers pass cGameBase + 0x20.
+    virtual cScriptHost* RetTarget();                                 // +0x4C retail 827B76E8 (folded)
     virtual cGameBase* RetCharacterTarget();                          // +0x50 retail 827B76E8 (folded)
     // +0x54..+0x74: SetFlags 821F1AF0 runs +0x58/+0x5C/+0x60/+0x68/+0x6C/+0x70 when the first user of a flag sets it;
     // the names follow RuffKing's slot order (CalcLastKnownTargetInfo, CalcTargetVisibilityInfo, CalcTargetFacingMeInfo,

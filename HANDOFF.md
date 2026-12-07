@@ -1,8 +1,8 @@
-# Handoff (2026-12-06, session 99): build green, 5275 matched (build), csv 5276 matched / 2748 functional
-- S99 cAiTargetInfo: real Update 821EDFD0 (matched), UpdateLastKnownTargetInfo 821EE1A0 (was "Update"; Reveal calls it), UpdateTargetFacingMeInfo/FacingTarget/Combat/Object/Vehicle 821EE618..821EEAB0, UpdateLeanOverWallInfo 821EFC28 (functional). Slot +0x54 renamed UpdateTargetVisibilityInfo (RuffKing).
-- 17 new cAIEvent subclass headers in src/shared/ai/aieventmanager/ (cTarget*/c*Target*/c*LeanOverWall*Event, PROVISIONAL names from AIE_* enum; same pattern as cTeamLeaderChangedEvent).
-- cAiTargetStack: vector<cAiTargetInfo*> at +0x24 modelled; new cAiTargetStack.cpp with FindTargetInfo 821F2BB8 (PROVISIONAL name).
-- Updaters diff only by operator new inlining (same as cTeam::SetLeader).
-- Next: name helpers 82186568/821F4E18 -> CalcFacingTargetInfo 821EFDC0; profiler/time-slice trio 82A13D68/82178CA8/82A13468 (unblocks UpdateTargetVisibilityInfo + fire/weapon updaters); cMemberInfo stack helpers (see BLOCKED S99).
-- Blocked: docs/BLOCKED.md S99 entries (and S98).
+# Handoff (2026-12-07, session 100): build green, 5275 matched (build), 6 new functional
+- S100 cAiTargetInfo::CanLeanOverWall 821F17C0; cAiTargetStack CreatePositionTargetInfo 821F2C40 / SetTargetInfo 821F30E0; cAiTargetPositionInfo (new header, 0x120) CalcTargetVisibilityInfo 821F6D50 + no-pdata slots 821F6A80/6AA8/6D30/6DC0/6DF8; cMemberInfo OnEnemyAdded 8216BEA0 / OnEnemyRemoved 8216BF20.
+- Layout: RetTarget (+0x4C) now returns cScriptHost*; cCharacterEntityIF has m_TargetStack +0x994, m_pUnknown9D4 (view point Vec3 at +0x110); cAiTargetStack +0x04 m_pTarget, +0x14 m_TargetInfoStack. g_vZero8306F480 declared in fundamental/Vector.h.
+- PROVISIONAL owner helpers declared only: cCharacterEntityIF::CanLeanOverWall 82159258, CanSeePosition 82155AA0, RetViewPointPosition (inline); cAiTargetStack::AddTarget 821F2EE8.
+- Next: model cAiTargetObjectInfo (vtable 820822B8, RuffKing members +0x30: pos +0x100, vel +0x110, centre +0x120, view +0x130, suppress +0x140, target cScriptHost* ptr +0x150; slots +0x78 RetTargetFocusPoint 821F6198, +0x7C SetLastKnownPosition 821F67F0) then cAiTargetCharacterInfo (820821B8), then AddTarget 821F2EE8.
+- cAiTargetPositionInfo::OnActive 821F6C00 is still legacy CallVirtA4OnSubObject (HandSmall12.cpp): move once cNonGameBase::ForcePosition (+0xA4) params are typed.
+- Blocked: docs/BLOCKED.md S100/S99. Check cTeam.cpp's m_pEntity - 0x20 casts (look 0x20 off).
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/.

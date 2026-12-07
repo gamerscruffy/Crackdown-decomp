@@ -19,7 +19,6 @@ Fun_Runtime::cClass* cGameBase::StaticCreateClass()
     return s_pClass;
 }
 
-extern const Fun_Runtime::Vec3 g_vZero8306F480; // retail 8306F480 PROVISIONAL name: an all-zero vector
 
 // PROVISIONAL: the game manager singleton and the byte cGameBase::SetHealth compares the net info with.
 struct sGameSessionPlaceholder

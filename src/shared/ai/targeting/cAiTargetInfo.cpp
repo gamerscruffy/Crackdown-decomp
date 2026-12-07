@@ -422,7 +422,7 @@ Fun_Runtime::Vec3 cAiTargetInfo::RetTargetChasePoint()
 }
 
 // retail 827B76E8 (folded).
-cGameBase* cAiTargetInfo::RetTarget()
+cScriptHost* cAiTargetInfo::RetTarget()
 {
     return 0;
 }
@@ -462,6 +462,13 @@ void cAiTargetInfo::UpdateLeanOverWallInfo()
             pManager->Post(new cNotLeanOverWallEvent(this));
         }
     }
+}
+
+// retail 821F17C0: asks the owner whether it can lean over the wall in its rooftop info at the target's centre.
+bool cAiTargetInfo::CanLeanOverWall(void* pRooftopInfo)
+{
+    cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;
+    return pOwner->CanLeanOverWall(pRooftopInfo, RetLastTargetCentrePosition());
 }
 
 // retail 821F1AF0: counts one more user of each flag in nFlags; the first one starts the matching checks.

@@ -4,6 +4,8 @@
 
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/Vector.h"
+#include "ai/targeting/cAiTargetStack.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
 class cMission;
@@ -24,9 +26,30 @@ public:
     // cGameBase (0 gives false); pOut is a 16-byte result buffer. Returns whether the observer can see the target.
     bool CanSee(cGameBase* pTarget, void* pOut);
 
+    // retail 82159258, PROVISIONAL name, declared only (352 bytes, cCharacterEntityIF.cpp asserts "pRooftopInfo"):
+    // true when vPosition lies below the rooftop info's point and in front of it (dot product against 82DEBF60);
+    // this is not read. cAiTargetInfo::CanLeanOverWall passes the target's centre.
+    bool CanLeanOverWall(void* pRooftopInfo, const Fun_Runtime::Vec3& vPosition);
+
+    // retail 82155AA0, PROVISIONAL name, declared only (236 bytes: time-sliced 82A13D68 raycast 82494600 from the
+    // owner): whether vPosition is in sight. cAiTargetPositionInfo::CalcTargetVisibilityInfo passes it by value.
+    bool CanSeePosition(Fun_Runtime::Vec3 vPosition);
+
+    // PROVISIONAL name (inline accessor guess): the view point held by m_pUnknown9D4.
+    Fun_Runtime::Vec3 RetViewPointPosition() const
+    {
+        return *reinterpret_cast<const Fun_Runtime::Vec3*>(m_pUnknown9D4 + 0x110);
+    }
+
     // FILLER EXCEPTION (user-approved, session 93): the base chain cCharacterInterface (0x150) up to 0xAB0 is not
     // modelled and CD2's layout (0x540) differs, so everything before the first known field is filler.
-    unsigned char m_Unknown00[0xA84];
+    unsigned char m_Unknown00[0x994];
+    cAiTargetStack m_TargetStack; // +0x994 PROVISIONAL name (RuffKing: m_TargetCache); 8213F550/8213F668 pass it
+    unsigned char m_Unknown9C8[0x9D4 - 0x9C8];
+    // +0x9D4 PROVISIONAL: object of an unmodelled class; its Vec3 at +0x110 is the owner's view point
+    // (cAiTargetPositionInfo 821F2C40/821F6D30 copy it; the AI time-slicer 82178CA8 is also handed it).
+    unsigned char* m_pUnknown9D4;
+    unsigned char m_Unknown9D8[0xA84 - 0x9D8];
     void* m_pRooftopInfo;       // +0xA84 PROVISIONAL type (82159258 asserts "pRooftopInfo" on it; cAiTargetInfo::SetFlags reads it)
     unsigned char m_UnknownA88[0xA90 - 0xA88];
     bool m_bMissionIsCMission;  // +0xA90 PROVISIONAL name: the mission is a cMission (IsA)
