@@ -1,7 +1,9 @@
-# Handoff (2026-12-07, session 104): build green, 5281 matched (build), 4 new functional
-- S104 cAmbientCrimeType: inline ctor (forceinline, name at +0x1C cStringc), dtor 821F7680, RetScriptTypeRegistration/RetClass/IsA overrides.
-- S104 cAmbientCrimeManager: ms_Types list (82E03C94), NewType 821F7EE8, DeleteType 821F7FE0, RetType 821F81E0 (no .pdata), EndInstance 821F8570; statics 82D30F84[9]/82D33398. cAmbientCrimeInstanceInfo inline dtor + SetUnknown4C 821F75F0 (declared only).
-- build.py breaks: tools/dis.py shadows stdlib `dis` (build.py puts tools/ on sys.path). Use `python -I work/runbuild.py --all --update` (pre-imports stdlib dis).
-- Blocked (docs/BLOCKED.md S104): manager ctor/dtor/spawn check 821F7C80/821F7E20/821F8848 (cNetRoleObject slot +0x0C checksum override 821F8DB0).
-- Next: cDynamicInterestingObject (0x60): ctor 821FD4D0 (cSafeDeletablePointer<cNonGameBase> at +0x40, +0x50/+0x54 from g_afUnknown82BADCD4[5]/[4], ID from 82DE23BC+0x23E), slot +0x18 821FD9C8 (dist^2 <= f range test via Virtual_B8), RetScriptTypeRegistration 821FAF48 -> 82BADDA4; script methods RetObject/SetUpdateInterval/RetUpdateInterval/IsDeleted (exposure 821FD308). cInterestingObject needs pure virtual at +0x18.
+# Handoff (2026-12-07, session 105): build green, 5284 matched (+3 interesting objects)
+- S105 cDynamicInterestingObject (0x60) header: ctor 821FD4D0 MATCH (ID via inline cAIInterestingObjectManager::NewDynamicID), IsInRange 821FD9C8 MATCH (+0x18, <=), RetScriptTypeRegistration/dtor/script getters declared+defined (no .pdata).
+- S105 cStaticInterestingObject now derives cInterestingObject (RWS bases +0x40/+0x58 not declared); IsInRange 821FD1C0 MATCH (strict <, via RetScriptPosition). cInterestingObject has pure virtual IsInRange at +0x18.
+- New cAIInterestingObjectManager.h/.cpp: only ms_pInstance (82DE23BC) + counters +0x23C/+0x23E; rest blocked (docs/BLOCKED.md S105).
+- Learnings added: range-test bool shape; inline accessor keeps load order. Both uncommitted in .trail/learnings/.
+- build.py breaks: tools/dis.py shadows stdlib `dis`. Use `python -I work/runbuild.py --all --update` / `--fn X --diff`.
+- Scanned and blocked: 821FDB00-82220000 is missions (need cBaseMission base name), cFunctorFactory thunks, and cAnimationProfile (needs cMap at +0x28 via 82248B30; CD2 layout differs, 0x108 vs 0x5C).
+- Next: name the 0x3C event-subscription record (8255D0B0 / ctor 821E69E0) to unblock cTeam 821706E0 and 3 other callers; else model cBaseMission base. Most remaining todo clusters need a larger modelling step (cMap, cFunctorFactory, mission base).
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/, tools/dis.py.

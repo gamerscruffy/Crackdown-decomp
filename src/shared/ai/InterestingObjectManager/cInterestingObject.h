@@ -7,6 +7,8 @@
 
 #include "script/cScriptHost.h"
 
+class cNonGameBase;
+
 // retail 82BADCD4: zero-initialised data whose float at +0x10 seeds the range, dot product and reaction
 // probability (owner not found; PROVISIONAL name).
 extern float g_afUnknown82BADCD4[8];
@@ -16,6 +18,9 @@ class cInterestingObject : public cScriptHost
 public:
     cInterestingObject();           // retail 821FAD20 (no .pdata, inlined into the derived constructors)
     virtual ~cInterestingObject();  // inlined into the deleting destructor 821FAE50
+    // +0x18 pure (retail 82AB6388 in vtable 82082E8C); cDynamicInterestingObject 821FD9C8 tests the squared
+    // distance between its object and pObject (PROVISIONAL name).
+    virtual bool IsInRange(cNonGameBase* pObject, float fRangeSq) = 0;
 
     // retail 821FC180. Builds the class descriptor on first use: class ID 1002, size 0x40.
     static Fun_Runtime::cClass* StaticCreateClass();

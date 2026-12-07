@@ -2435,13 +2435,13 @@ address,size,prolog_insns,has_eh,status,name
 0x821FCD68,288,4,0,todo,sub_821FCD68
 0x821FCE88,592,3,0,todo,sub_821FCE88
 0x821FD0D8,232,5,0,todo,sub_821FD0D8
-0x821FD1C0,156,6,0,todo,sub_821FD1C0
+0x821FD1C0,156,6,0,matched,cStaticInterestingObject::IsInRange
 0x821FD260,168,3,0,matched,cDynamicInterestingObject::StaticCreateClass
 0x821FD308,456,3,0,todo,sub_821FD308
-0x821FD4D0,224,5,0,todo,sub_821FD4D0
+0x821FD4D0,224,5,0,matched,cDynamicInterestingObject::cDynamicInterestingObject
 0x821FD5B0,336,4,0,todo,sub_821FD5B0
 0x821FD700,708,3,0,todo,sub_821FD700
-0x821FD9C8,172,6,0,todo,sub_821FD9C8
+0x821FD9C8,172,6,0,matched,cDynamicInterestingObject::IsInRange
 0x821FDA78,116,5,0,matched,DeletingDtor_821FDA78
 0x821FDAF0,264,3,0,todo,sub_821FDAF0
 0x821FDF38,112,5,0,matched,MakeFunctor_821FDF38
