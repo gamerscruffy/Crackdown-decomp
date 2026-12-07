@@ -65,8 +65,8 @@ public:
     void SetTargetScalars(unsigned int nSet, unsigned int nScalar, sAITargetingScalars Scalars); // retail 821F3960
     void SetConstraints(unsigned int nSet, float f0, float f1, float f2, float f3);         // retail 821F39B0 (no .pdata)
 
-    // Memory type not checked yet.
-    typedef std::vector<sAITargetingScalarSet, Fun_Runtime::cAllocator<sAITargetingScalarSet, eMem_Default_STL> >
+    // Elements come from eMem_AI (retail allocator 821F3F28: n * 0x19C bytes).
+    typedef std::vector<sAITargetingScalarSet, Fun_Runtime::cAllocator<sAITargetingScalarSet, eMem_AI> >
         cSetVector;
 
     cSetVector m_Sets; // +0x1C (begin pointer at +0x20)

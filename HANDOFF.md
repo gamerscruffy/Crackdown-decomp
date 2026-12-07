@@ -1,8 +1,9 @@
-# Handoff (2026-12-07, session 102): build green, 5277 matched (build, +1), 7 new functional
-- S102 AiTargetingScalars.h: cAITargetingScalarsManager : cScriptHost (vector<sAITargetingScalarSet> +0x1C), sAITargetingScalars (Lua keys from ExposeGetAITargetingScalars 82561268, in ExposeHelper.cpp). Done: dtor 821F3490 (MATCH), SetTargetScalarsSize, SetTargetScalars, SetConstraints, RetInstance. 82BA9090 = g_fMinusOne (extern in AiTargetingScalars.h).
-- S102 ambientcrimemanager: new cAmbientCrimeInstance.h (0x50: m_sName +0x1C, pos +0x40), cAmbientCrimeInstanceInfo.h/.cpp (0x54 record, ctor 821F7510), cAmbientCrimeManager.h (statics SetHasEnded 821F83E8, RetInstanceInfo 821F84C0 declared only). Instance ctor 821F72F0, dtor, RetCrimeName/SetHasEnded/SetNextPossibleSpawnDelay done; deleting dtor 821F5090 (char info) registered.
-- Blocked (docs/BLOCKED.md S102): all cFunctorFactory exposures/thunks; manager lists (821F9xxx list<T>) and ctor 821F7C80.
-- Next: cAmbientCrimeManager list type (82E03CA0, push_backs 821F98C0/821F9DC8, find 821F84C0) then SetHasEnded/NewInstance/RegisterNewInstance; or cAmbientCrimeType (0x38, 821F9258 area: CanSpawnInstance 821F93D8, CreateInstance 821F9570, DestroyInstance 821F96E8).
-- Still from S100/S101: cTeam.cpp m_pEntity - 0x20 casts look 0x20 off; targeting object/char info slots blocked on cGameBase vslots.
-- CD2 trail index is not built (tsearch reports "no graph"); searches only hit Decomp.
+# Handoff (2026-12-07, session 103): build green, 5281 matched (build, +4), 11 new functional
+- S103 cAmbientCrimeType.h (0x38 : cScriptHost): CanSpawnInstance/CreateInstance/DestroyInstance (inline Lua calls; DIFF because our Lua API is not inlined).
+- S103 cAmbientCrimeManager.h/.cpp: static containers ms_InstanceInfos (vector 82E03CA0), ms_Instances (list 82E03CB0), ms_EndedInstanceInfos (list 82E03CBC), all eMem_AI. RegisterNewInstance + EndQueuedInstances MATCH; NewInstance, SetHasEnded, RetInstanceInfo done. Info record fields fixed: +0 type name, +0x1C instance name (key).
+- S103 cInterestingObject.h (0x40): layout + script accessors from exposure 821FC380; deleting dtor 821FAE50 MATCH (objdiff_map entry, also 821F5090 now MATCH).
+- AiTargetingScalars vector allocator fixed to eMem_AI (821F3F28).
+- Blocked (docs/BLOCKED.md S103): EndInstance 821F8570, NotifyCustomEvent, OnEvent profiler, interesting-object ctors, mission base class at +0x1C.
+- Next: cAmbientCrimeManager NewType/DeleteType 821F7EE8/821F7FE0, EndInstance (needs 821F81E0/821F75F0); or name the mission state base (vtable 82082440) and do cBaseMission.
+- Deleting dtors (??_G) only diff when listed in tools/objdiff_map.txt (`tools/comdat_map.py <Class> N=ADDR`).
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/.

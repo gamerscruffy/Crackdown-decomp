@@ -2320,7 +2320,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F4E18,104,5,0,todo,sub_821F4E18
 0x821F4F40,168,3,0,matched,cAiTargetCharacterInfo::StaticCreateClass
 0x821F4FE8,164,4,0,functional,cAiTargetCharacterInfo::cAiTargetCharacterInfo
-0x821F5090,132,5,0,functional,cAiTargetCharacterInfo::`scalar deleting destructor'
+0x821F5090,132,5,0,matched,cAiTargetCharacterInfo::`scalar deleting destructor'
 0x821F5118,152,4,0,todo,sub_821F5118
 0x821F51B0,296,3,0,todo,sub_821F51B0
 0x821F52D8,196,4,0,todo,sub_821F52D8
@@ -2369,19 +2369,19 @@ address,size,prolog_insns,has_eh,status,name
 0x821F7E20,164,5,0,todo,sub_821F7E20
 0x821F7EE8,244,3,0,todo,sub_821F7EE8
 0x821F7FE0,508,3,0,todo,sub_821F7FE0
-0x821F8290,132,3,0,todo,sub_821F8290
-0x821F8318,208,4,0,todo,sub_821F8318
-0x821F83E8,216,3,0,todo,sub_821F83E8
+0x821F8290,132,3,0,matched,cAmbientCrimeManager::RegisterNewInstance
+0x821F8318,208,4,0,functional,cAmbientCrimeManager::NewInstance
+0x821F83E8,216,3,0,functional,cAmbientCrimeManager::SetHasEnded
 0x821F8570,572,3,0,todo,sub_821F8570
-0x821F87B0,152,5,0,todo,sub_821F87B0
+0x821F87B0,152,5,0,matched,cAmbientCrimeManager::EndQueuedInstances
 0x821F8848,340,4,0,todo,sub_821F8848
 0x821F89A0,856,4,0,todo,sub_821F89A0
 0x821F91B8,156,3,0,todo,sub_821F91B8
 0x821F9258,168,3,0,matched,cAmbientCrimeType::StaticCreateClass
 0x821F9300,216,5,0,todo,sub_821F9300
-0x821F93D8,404,3,0,todo,sub_821F93D8
-0x821F9570,376,3,0,todo,sub_821F9570
-0x821F96E8,296,3,0,todo,sub_821F96E8
+0x821F93D8,404,3,0,functional,cAmbientCrimeType::CanSpawnInstance
+0x821F9570,376,3,0,functional,cAmbientCrimeType::CreateInstance
+0x821F96E8,296,3,0,functional,cAmbientCrimeType::DestroyInstance
 0x821F9810,172,5,0,todo,sub_821F9810
 0x821F98C0,272,5,0,todo,sub_821F98C0
 0x821F99D0,92,4,0,todo,sub_821F99D0
@@ -2410,7 +2410,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821FAA70,100,5,0,todo,sub_821FAA70
 0x821FAAD8,120,5,0,todo,sub_821FAAD8
 0x821FAB68,180,3,0,functional,Fun_Runtime::cString::cString
-0x821FAE50,120,5,0,todo,sub_821FAE50
+0x821FAE50,120,5,0,matched,cInterestingObject::`scalar deleting destructor'
 0x821FAFE0,104,5,0,matched,DeletingDtor_821FAFE0
 0x821FB0E8,96,4,0,todo,cStaticInterestingObject::MakeNew
 0x821FB1A8,348,3,0,todo,sub_821FB1A8

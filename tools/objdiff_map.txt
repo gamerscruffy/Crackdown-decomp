@@ -2168,3 +2168,5 @@ LoadLocals 82ADE4B0
 ??__Eg_ScriptProfiler@@YAXXZ 82B380A8
 ??__Fg_ScriptProfiler@@YAXXZ 82B61F70
 ?Remember@?$cAIMemory@VcAIDamageRecord@@@@QAAXABVcAIDamageRecord@@@Z 8217A930
+??_GcInterestingObject@@UAAPAXI@Z 821FAE50
+??_GcAiTargetCharacterInfo@@UAAPAXI@Z 821F5090

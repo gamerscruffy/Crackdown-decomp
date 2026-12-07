@@ -12,17 +12,18 @@ class cInfo;
 class cAmbientCrimeInstanceInfo
 {
 public:
-    // retail 821F7510: nUnknown50 is the 821F8290 caller's last argument (type not known).
-    cAmbientCrimeInstanceInfo(const char* pName, const char* pTypeName, const char* pInfoName, int nUnknown50);
+    // retail 821F7510: arguments as given to cAmbientCrimeManager::RegisterNewInstance 821F8290 (nUnknown50's type
+    // not known).
+    cAmbientCrimeInstanceInfo(const char* pTypeName, const char* pName, const char* pInfoName, int nUnknown50);
 
-    Fun_Runtime::cStringc m_sName;     // +0x00 (the key of 821F84C0)
-    Fun_Runtime::cStringc m_sTypeName; // +0x1C
-    cInfo* m_pInfo;                    // +0x38 cInfo::RetInfoByName(pInfoName)
+    Fun_Runtime::cStringc m_sTypeName; // +0x00 the cAmbientCrimeType's name (looked up by 821F81E0)
+    Fun_Runtime::cStringc m_sName;     // +0x1C the instance's name (the key of RetInstanceInfo 821F84C0)
+    cInfo* m_pInfo;                    // +0x38 cInfo::RetInfoByName(pInfoName): where the instance spawns
     bool m_bUnknown3C;                 // +0x3C
     int m_nUnknown40;                  // +0x40
     float m_fNextPossibleSpawnDelay;   // +0x44 set by the script's SetNextPossibleSpawnDelay
     int m_nUnknown48;                  // +0x48
-    bool m_bUnknown4C;                 // +0x4C
+    bool m_bUnknown4C;                 // +0x4C SetHasEnded only queues records with this set
     int m_nUnknown50;                  // +0x50
 };
 

@@ -4,11 +4,11 @@
 #include "ai/cInfo.h"
 
 // retail 821F7510.
-cAmbientCrimeInstanceInfo::cAmbientCrimeInstanceInfo(const char* pName, const char* pTypeName, const char* pInfoName,
+cAmbientCrimeInstanceInfo::cAmbientCrimeInstanceInfo(const char* pTypeName, const char* pName, const char* pInfoName,
                                                      int nUnknown50)
 {
-    m_sName = pName;
     m_sTypeName = pTypeName;
+    m_sName = pName;
     m_pInfo = cInfo::RetInfoByName(pInfoName);
     m_nUnknown50 = nUnknown50;
     m_nUnknown48 = 0;
