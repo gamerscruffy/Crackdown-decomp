@@ -70,8 +70,9 @@ public:
     // +0x54..+0x74: SetFlags 821F1AF0 runs +0x58/+0x5C/+0x60/+0x68/+0x6C/+0x70 when the first user of a flag sets it;
     // the names follow RuffKing's slot order (CalcLastKnownTargetInfo, CalcTargetVisibilityInfo, CalcTargetFacingMeInfo,
     // CalcSuppressingFireInfo, CalcObjectTargetInfo, CalcVehicleTargetInfo), with CalcCombatTargetInfo (exposed, +0x68)
-    // moved in. +0x74 is RuffKing's last slot (bool CanUpdateLastKnownTargetInfo); +0x54 has no evidence yet.
-    virtual void Virtual_54();                                        // +0x54 retail 821EE4A8
+    // moved in. +0x74 is RuffKing's last slot (bool CanUpdateLastKnownTargetInfo). +0x54 is RuffKing's
+    // UpdateTargetVisibilityInfo: Update runs it for eVisibilityChecks and it runs +0x5C.
+    virtual void UpdateTargetVisibilityInfo();                        // +0x54 retail 821EE4A8
     virtual void CalcLastKnownTargetInfo() {}                         // +0x58 retail 82299000 (empty, folded); flag eAlwaysTrack
     virtual void CalcTargetVisibilityInfo() {}                        // +0x5C retail 82299000 (empty, folded); eVisibilityChecks
     virtual void CalcTargetFacingMeInfo() {}                          // +0x60 retail 82299000 (empty, folded); eTargetFacingMeChecks
@@ -81,7 +82,22 @@ public:
     virtual void CalcVehicleTargetInfo() {}                           // +0x70 retail 82299000 (empty, folded); eVehicleTargetingChecks
     virtual bool CanUpdateLastKnownTargetInfo();                      // +0x74 retail 821EFD60 (no .pdata) PROVISIONAL name
 
-    void Update();                  // retail 821EE1A0 (RuffKing name: Reveal runs it)
+    // retail 821EDFD0 (RuffKing name): runs the last-known-target update when allowed, then each flag's Update*Info.
+    void Update();
+    void UpdateLastKnownTargetInfo(); // retail 821EE1A0 (RuffKing name; Reveal and Update run it)
+    void UpdateTargetFacingMeInfo();  // retail 821EE618 (RuffKing name); eTargetFacingMeChecks
+    void UpdateFacingTargetInfo();    // retail 821EE740 (RuffKing name); eFacingTargetChecks
+    void UpdateCombatTargetInfo();    // retail 821EE860 PROVISIONAL name; eCombatTargetingChecks
+    void UpdateObjectTargetInfo();    // retail 821EE988 (RuffKing name); eObjectTargetingChecks
+    void UpdateVehicleTargetInfo();   // retail 821EEAB0 (RuffKing name); eVehicleTargetingChecks
+    void UpdateTargetPrimaryFireInfo();   // retail 821EEBD8 (RuffKing name); ePrimaryFireChecks
+    void UpdateTargetSecondaryFireInfo(); // retail 821EEFB8 (RuffKing name); eSecondaryFireChecks
+    void UpdateTargetThrowInfo();         // retail 821EF398 (RuffKing name); eThrowChecks
+    void UpdateInventoryWeaponInfo();     // retail 821EF778 (RuffKing name); eInventoryWeaponChecks
+    void UpdateAreaWeaponInfo();          // retail 821EF8A0 PROVISIONAL name; eAreaWeaponChecks
+    void UpdateAreaVehicleInfo();         // retail 821EF9D0 (RuffKing name); eAreaVehicleChecks
+    void UpdateDangerousObjectInfo();     // retail 821EFB00 PROVISIONAL name; eDangerousObjectChecks
+    void UpdateLeanOverWallInfo();        // retail 821EFC28 PROVISIONAL name; eLeanOverWallChecks
     void Reveal();                  // retail 821EE168
     void SetFlags(unsigned int nFlags);   // retail 821F1AF0
     void ClearFlags(unsigned int nFlags); // retail 821F2070

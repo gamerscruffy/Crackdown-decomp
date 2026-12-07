@@ -11,6 +11,24 @@
 #include "ai/cCharacterEntityIF.h"
 #include <math.h>
 #include "gamemanager/cGameManager.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cTargetEnteredVehicleEvent.h"
+#include "ai/aieventmanager/cTargetExitedVehicleEvent.h"
+#include "ai/aieventmanager/cTargetDiedEvent.h"
+#include "ai/aieventmanager/cTargetDeletedEvent.h"
+#include "ai/aieventmanager/cTargetChangedWeaponEvent.h"
+#include "ai/aieventmanager/cTargetFacingMeEvent.h"
+#include "ai/aieventmanager/cTargetNotFacingMeEvent.h"
+#include "ai/aieventmanager/cFacingTargetEvent.h"
+#include "ai/aieventmanager/cNotFacingTargetEvent.h"
+#include "ai/aieventmanager/cCombatTargetFoundEvent.h"
+#include "ai/aieventmanager/cCombatTargetLostEvent.h"
+#include "ai/aieventmanager/cObjectTargetFoundEvent.h"
+#include "ai/aieventmanager/cObjectTargetLostEvent.h"
+#include "ai/aieventmanager/cVehicleTargetFoundEvent.h"
+#include "ai/aieventmanager/cVehicleTargetLostEvent.h"
+#include "ai/aieventmanager/cLeanOverWallEvent.h"
+#include "ai/aieventmanager/cNotLeanOverWallEvent.h"
 
 Fun_Runtime::cClass* cAiTargetInfo::StaticCreateClass()
 {
@@ -132,11 +150,234 @@ cAiTargetInfo::cAiTargetInfo(cAiTargetStack* pTargetStack)
     m_pTargetStack = pTargetStack;
 }
 
+// retail 821EDFD0: runs the visibility and last-known-target updates, then each flag that has a user.
+void cAiTargetInfo::Update()
+{
+    m_bTargetInfoUpToDate = false;
+    if (m_nFlagCounts[1] != 0) // eVisibilityChecks
+    {
+        UpdateTargetVisibilityInfo();
+    }
+    if (CanUpdateLastKnownTargetInfo())
+    {
+        UpdateLastKnownTargetInfo();
+        m_bTargetInfoUpToDate = true;
+    }
+    CalcSuppressingFireInfo();
+    if (m_nFlagCounts[15] != 0) UpdateFacingTargetInfo();        // eFacingTargetChecks
+    if (m_nFlagCounts[16] != 0) UpdateTargetFacingMeInfo();      // eTargetFacingMeChecks
+    if (m_nFlagCounts[5] != 0) UpdateCombatTargetInfo();         // eCombatTargetingChecks
+    if (m_nFlagCounts[6] != 0) UpdateObjectTargetInfo();         // eObjectTargetingChecks
+    if (m_nFlagCounts[7] != 0) UpdateVehicleTargetInfo();        // eVehicleTargetingChecks
+    if (m_nFlagCounts[2] != 0) UpdateTargetPrimaryFireInfo();    // ePrimaryFireChecks
+    if (m_nFlagCounts[3] != 0) UpdateTargetSecondaryFireInfo();  // eSecondaryFireChecks
+    if (m_nFlagCounts[4] != 0) UpdateTargetThrowInfo();          // eThrowChecks
+    if (m_nFlagCounts[8] != 0) UpdateInventoryWeaponInfo();      // eInventoryWeaponChecks
+    if (m_nFlagCounts[9] != 0) UpdateAreaWeaponInfo();           // eAreaWeaponChecks
+    if (m_nFlagCounts[10] != 0) UpdateAreaVehicleInfo();         // eAreaVehicleChecks
+    if (m_nFlagCounts[11] != 0) UpdateDangerousObjectInfo();     // eDangerousObjectChecks
+    if (m_nFlagCounts[12] != 0) UpdateLeanOverWallInfo();        // eLeanOverWallChecks
+}
+
 // retail 821EE168.
 void cAiTargetInfo::Reveal()
 {
-    Update();
+    UpdateLastKnownTargetInfo();
     m_bTargetInfoUpToDate = true;
+}
+
+// retail 821EE1A0: refreshes the last known target state, then tells the AI about each change of vehicle, life,
+// deletion and weapon state.
+void cAiTargetInfo::UpdateLastKnownTargetInfo()
+{
+    bool bWasInsideVehicle = m_bTargetInsideVehicle;
+    bool bHadWeapon = m_bHasWeapon;
+    bool bWasAlive = m_bIsAlive;
+    bool bWasDeleted = m_bIsDeleted;
+
+    CalcLastKnownTargetInfo();
+
+    if (!bWasInsideVehicle)
+    {
+        if (m_bTargetInsideVehicle)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cTargetEnteredVehicleEvent(this));
+            }
+        }
+    }
+    else if (!m_bTargetInsideVehicle)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cTargetExitedVehicleEvent(this));
+        }
+    }
+
+    if (bWasAlive && !m_bIsAlive)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cTargetDiedEvent(this));
+        }
+    }
+
+    if (!bWasDeleted && m_bIsDeleted)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cTargetDeletedEvent(this));
+        }
+    }
+
+    if (bHadWeapon != m_bHasWeapon)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cTargetChangedWeaponEvent(this));
+        }
+    }
+}
+
+// retail 821EE618: recalculates whether the target faces the owner and posts the change.
+void cAiTargetInfo::UpdateTargetFacingMeInfo()
+{
+    bool bWas = m_bFacingMe;
+    CalcTargetFacingMeInfo();
+
+    if (!bWas)
+    {
+        if (m_bFacingMe)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cTargetFacingMeEvent(this));
+            }
+        }
+    }
+    else if (!m_bFacingMe)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cTargetNotFacingMeEvent(this));
+        }
+    }
+}
+
+// retail 821EE740: recalculates whether the owner faces the target and posts the change.
+void cAiTargetInfo::UpdateFacingTargetInfo()
+{
+    bool bWas = m_bFacingTarget;
+    CalcFacingTargetInfo();
+
+    if (!bWas)
+    {
+        if (m_bFacingTarget)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cFacingTargetEvent(this));
+            }
+        }
+    }
+    else if (!m_bFacingTarget)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cNotFacingTargetEvent(this));
+        }
+    }
+}
+
+// retail 821EE860: recalculates whether the owner can close-attack the target and posts the change.
+void cAiTargetInfo::UpdateCombatTargetInfo()
+{
+    bool bWas = m_bCanCloseAttackTarget;
+    CalcCombatTargetInfo();
+
+    if (!bWas)
+    {
+        if (m_bCanCloseAttackTarget)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cCombatTargetFoundEvent(this));
+            }
+        }
+    }
+    else if (!m_bCanCloseAttackTarget)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cCombatTargetLostEvent(this));
+        }
+    }
+}
+
+// retail 821EE988: recalculates whether the owner can pick the target up and posts the change.
+void cAiTargetInfo::UpdateObjectTargetInfo()
+{
+    bool bWas = m_bCanPickUpTarget;
+    CalcObjectTargetInfo();
+
+    if (!bWas)
+    {
+        if (m_bCanPickUpTarget)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cObjectTargetFoundEvent(this));
+            }
+        }
+    }
+    else if (!m_bCanPickUpTarget)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cObjectTargetLostEvent(this));
+        }
+    }
+}
+
+// retail 821EEAB0: recalculates whether the owner can enter the target vehicle and posts the change.
+void cAiTargetInfo::UpdateVehicleTargetInfo()
+{
+    bool bWas = m_bCanEnterVehicleTarget;
+    CalcVehicleTargetInfo();
+
+    if (!bWas)
+    {
+        if (m_bCanEnterVehicleTarget)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cVehicleTargetFoundEvent(this));
+            }
+        }
+    }
+    else if (!m_bCanEnterVehicleTarget)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cVehicleTargetLostEvent(this));
+        }
+    }
 }
 
 // retail 821F2230: straight-line distance from the owner to where the target was last seen.
@@ -190,6 +431,37 @@ cGameBase* cAiTargetInfo::RetTarget()
 cGameBase* cAiTargetInfo::RetCharacterTarget()
 {
     return 0;
+}
+
+// retail 821EFC28: rechecks whether the owner can lean over a wall at the target (only while it has rooftop info) and
+// posts the change.
+void cAiTargetInfo::UpdateLeanOverWallInfo()
+{
+    bool bWas = m_bLeanOverWall;
+    if (m_pTargetStack->m_pOwner->m_pRooftopInfo != 0)
+    {
+        m_bLeanOverWall = CanLeanOverWall(m_pTargetStack->m_pOwner->m_pRooftopInfo);
+    }
+
+    if (!bWas)
+    {
+        if (m_bLeanOverWall)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cLeanOverWallEvent(this));
+            }
+        }
+    }
+    else if (!m_bLeanOverWall)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cNotLeanOverWallEvent(this));
+        }
+    }
 }
 
 // retail 821F1AF0: counts one more user of each flag in nFlags; the first one starts the matching checks.
