@@ -2,19 +2,6 @@
 // (the constructors keep their retail names until the classes are decompiled). Sizes, pool and source line are
 // taken from the retail allocation call; the object type is a raw stand-in of the right size.
 #include "fundamental/Memory.h"
-// BYTE BLOCKER: retail does not merge the null/non-null epilogues and does not tail-call the constructor (104 bytes);
-// both `if (!p) return 0; return ctor()` (tail call, 100) and `if (p) p = ctor(); return p;` (merged epilogue, 80) miss.
-
-struct sRaw_8213F2E0 { char b[0x90]; };
-extern void* sub_82159BF8(void* pMem, int p); // retail 82159BF8
-struct cCharacterEntityIF { static void* MakeNew(int p); };
-void* cCharacterEntityIF::MakeNew(int p) // retail 8213F2E0
-{
-    void* pMem = new((eMemType)0x13, "MakeNew", 0x3d) sRaw_8213F2E0;
-    if (pMem)
-        pMem = sub_82159BF8(pMem, p);
-    return pMem;
-}
 
 struct sRaw_82140AF8 { char b[0x248]; };
 extern void* sub_821456C0(void* pMem, int p); // retail 821456C0

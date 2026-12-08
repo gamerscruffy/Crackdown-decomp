@@ -7,6 +7,7 @@
 #include "fundamental/Vector.h"
 #include "ai/targeting/cAiTargetStack.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "character/cCharacterInterface.h"
 
 class cMission;
 class cGameBase;
@@ -14,7 +15,27 @@ class cGameBase;
 class cCharacterEntityIF
 {
 public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8213F2E0
+    // The prototype MakeNew builds (0x90 bytes; cPlayer's and cAiPlayer's prototypes derive from it). Vtable 8207C058:
+    // HandleAttributes 82159C58, Init 82150BF8 (cAiPlayer's prototype table 8207C0E4 has the same slot); secondary
+    // table 820BF55C (the streaming client's, shared by every prototype).
+    class cCharacterEntityIFPrototype : public cCharacterInterface::cCharacterInterfacePrototype
+    {
+    public:
+        cCharacterEntityIFPrototype(const RWS::CAttributePacket& attr); // retail 82159BF8 (out of line)
+        // retail 82159C58: calls the base, then reads +0x80 from every type 0 attribute (byte-swapped).
+        virtual void HandleAttributes(const RWS::CAttributePacket& attr);
+        // retail 82150BF8: returns the word at 82DEA470.
+        virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr);
+
+        float m_fUnknown80;                   // +0x80 default 2.0 (attribute 0)
+        unsigned char m_Unknown84[0x90 - 0x84];
+    };
+
+    // retail 8213F2E0 (defined in the header: the allocation names cCharacterEntityIF.h, line 61)
+    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
+    {
+        return new(eMem_Prototype, __FILE__, 61) cCharacterEntityIFPrototype(attr);
+    }
     // retail 82151088. Builds the class descriptor on first use: class ID 1521, size 0xAB0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213F358 (no .pdata)

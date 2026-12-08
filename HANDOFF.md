@@ -1,7 +1,6 @@
-# Handoff (2026-12-08, session 117): build green, 5392 matched (tracker), 2796 functional
-- 6 MakeNews MATCH: cHUDSettings (CAttributeHandler + CEventHandler, empty HandleEvents), cPickupProfile / cVoAProfile (ctor fills a static array: 7x -1 / 270x 0), cVehicleController, CCarController, cCharacterInterface.
-- New pattern: MakeNews that call GOM::cNonGameBasePrototype's ctor build a nested `X::XPrototype : GOM::cNonGameBasePrototype` (inline ctor, Init override, eMem_Prototype, header __LINE__). work/proto_scan.py lists them; all such are now done.
-- Next: same pattern on the InitVT7C058 (82159BF8, HandSmall24.cpp) base: cPlayer 824F2D18, cTargetMarker 821F25D8, likely more. Identify that base (a cNonGameBasePrototype-derived proto, prob. cGameBase's), model it in cObjectPrototype.h / game_base header, migrate InitVT7C058 out of HandSmall24.
-- Audio profile family (~20 MakeNews, e.g. cAudioMiscProfile 82264090) needs cAudioBaseProfile modeled (CAttributeHandler, CEventHandler, cScriptHost, cString +0x3C, CEventId +0x58; ctor 8226F450 = Linear_8226F450 in LinearFuncs.cpp; CD2 has the header). Blocker: cSafeDeletable ctor is declared-only but retail inlines it.
-- cInfo::MakeNew functional only (shared float-base limitation). cAchievementAndLeaderBoardInfoHandler blocked (docs/BLOCKED.md).
-- Inline MakeNews need a tools/objdiff_map.txt line. Use work/runbuild.py, never tools/build.py directly.
+﻿# Handoff (2026-12-08, session 118): build green, 5395 matched (tracker), 2796 functional
+- Modeled cCharacterEntityIF::cCharacterEntityIFPrototype (: cCharacterInterface's prototype, 0x90, +0x80 float default 2.0) and new player/cPlayer.h with cPlayerPrototype. MATCH: cCharacterEntityIF::MakeNew (old byte blocker), cPlayer::MakeNew, proto ctor 82159BF8 (out of line: needs __declspec(noinline)). Removed InitVT7C058 (HandSmall24) and the old MakeNew (ClassFactoryMakers).
+- Functional: HandleAttributes of cCharacterInterface/cCharacterEntityIF/cPlayer prototypes. Loop shape still differs (retail keeps 0 in r31; see trail learning); added CAttributeCursor::IsFinished (RWS name).
+- Prototype Init overrides return a per-TU static Ret_OK; our result.h has one extern, so they stay declared-only.
+- Blocked (docs/BLOCKED.md): cAiPlayer::MakeNew (unnamed float global 82BAAE94); cGameBase prototype ctor 82397BB0 (10 MakeNews incl. cTargetMarker) needs the +0x70 member ctor 82397C80 named (82711D98 is RWS::FindAttributeBlock already).
+- Next: crack the HandleAttributes hoisted-zero loop shape (would unlock many), or name 82397C80 to unblock the cGameBase prototype family. Use work/runbuild.py, never tools/build.py directly.

@@ -4,6 +4,8 @@
 #include "ai/aiconstants.h" // header statics: this TU's initialiser run opens with them
 #include "character/cCharacterInterface.h"
 #include "script/cExposeObject.h"
+#include "rws/attributes.h"
+#include "rwlegacy/src/plcore/bastream.h"
 
 Fun_Runtime::cClass* cCharacterInterface::StaticCreateClass()
 {
@@ -49,4 +51,38 @@ void cExposedEnum_eLODLevel::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nLOD_3", 6, 3.0f);
     ExposeSetTableNumber(this, L, "nLOD_4", 6, 4.0f);
     ExposeSetTableNumber(this, L, "nLOD_5", 6, 5.0f);
+}
+
+// retail 822B77F8: attribute 0 picks the value of +0x70 (0..5 map to 0, 1, 2, 4, 5, 6).
+void cCharacterInterface::cCharacterInterfacePrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    CollectResources(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCharacterInterface";
+    cursor.Step(0);
+    const RWS::CAttributePacket* pEntry = &attr;
+    while (pEntry->m_nNextOffset != 0)
+    {
+        switch (pEntry->m_nType)
+        {
+        case 0:
+            {
+                unsigned int nValue = pEntry->m_Data[0];
+                RwMemNative32(&nValue, 4);
+                switch (nValue)
+                {
+                case 0: m_Unknown70 = 0; break;
+                case 1: m_Unknown70 = 1; break;
+                case 2: m_Unknown70 = 2; break;
+                case 3: m_Unknown70 = 4; break;
+                case 4: m_Unknown70 = 5; break;
+                case 5: m_Unknown70 = 6; break;
+                }
+            }
+            break;
+        }
+        pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

@@ -8,14 +8,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 
-class cPlayer
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824F2D18
-    // retail 824F2EB8. Builds the class descriptor on first use: class ID 4, size 0x1730.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 824F2DA8 (no .pdata)
-};
+#include "player/cPlayer.h"
 
 Fun_Runtime::cClass* cPlayer::StaticCreateClass()
 {
@@ -42,11 +35,6 @@ public:
 // retail 82B2D790: cPlayer inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayer_cDebugPageHandler(*cPlayer::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
 
-class cCharacterEntityIF
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82151088
-};
 
 // retail 82B2D7F8: cPlayer inherits cCharacterEntityIF (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayer_cCharacterEntityIF(*cPlayer::StaticCreateClass(), *cCharacterEntityIF::StaticCreateClass());
@@ -69,4 +57,10 @@ void cExposedEnum_eBreakoutInput::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nObjectInteract", 15, 4.0f);
     ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
     ExposeSetTableNumber(this, L, "nAll", 4, 7.0f);
+}
+
+// retail 82504AA0
+void cPlayer::cPlayerPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cCharacterEntityIF::cCharacterEntityIFPrototype::HandleAttributes(attr);
 }

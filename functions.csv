@@ -203,7 +203,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213EF28,76,3,0,matched,GetDegrees2A0
 0x8213F090,60,3,0,todo,sub_8213F090
 0x8213F1A8,180,3,0,todo,sub_8213F1A8
-0x8213F2E0,104,4,0,functional,cCharacterEntityIF::MakeNew
+0x8213F2E0,104,4,0,matched,cCharacterEntityIF::MakeNew
 0x8213F480,76,3,0,todo,sub_8213F480
 0x8213F500,76,3,0,todo,sub_8213F500
 0x8213F550,76,3,0,todo,sub_8213F550
@@ -458,8 +458,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82159A20,176,3,0,todo,sub_82159A20
 0x82159AD0,180,3,0,todo,sub_82159AD0
 0x82159B88,112,3,0,todo,sub_82159B88
-0x82159BF8,92,4,0,functional,InitVT7C058
-0x82159C58,232,5,0,todo,sub_82159C58
+0x82159BF8,92,4,0,matched,cCharacterEntityIF::cCharacterEntityIFPrototype::cCharacterEntityIFPrototype
+0x82159C58,232,5,0,functional,cCharacterEntityIF::cCharacterEntityIFPrototype::HandleAttributes
 0x82159D40,200,3,0,todo,sub_82159D40
 0x82159E08,80,4,0,matched,SetField6FCOfVirt13C
 0x82159E58,80,4,0,todo,sub_82159E58
@@ -3745,7 +3745,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822B7210,504,3,0,todo,sub_822B7210
 0x822B74A8,200,5,0,todo,sub_822B74A8
 0x822B76A8,332,7,0,todo,sub_822B76A8
-0x822B77F8,308,3,0,todo,sub_822B77F8
+0x822B77F8,308,3,0,functional,cCharacterInterface::cCharacterInterfacePrototype::HandleAttributes
 0x822B7930,104,4,0,functional,cGlobalControlsProfile::MakeNew
 0x822B79A8,168,3,0,matched,cCharacterMotion::StaticCreateClass
 0x822B7A50,804,5,0,todo,sub_822B7A50
@@ -9211,7 +9211,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824F2688,384,3,0,todo,sub_824F2688
 0x824F2808,568,6,0,todo,sub_824F2808
 0x824F2BD0,200,5,0,todo,sub_824F2BD0
-0x824F2D18,128,5,0,todo,cPlayer::MakeNew
+0x824F2D18,128,5,0,matched,cPlayer::MakeNew
 0x824F2DF0,68,3,0,functional,CallWithStackBuf32
 0x824F2EB8,168,3,0,matched,cPlayer::StaticCreateClass
 0x824F2F60,1500,3,0,todo,sub_824F2F60

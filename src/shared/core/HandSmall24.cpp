@@ -192,18 +192,6 @@ void CheckThenFwd13EA4(int a, int b, int c) // retail 827A88D0
     }
 }
 
-extern void Fn_82399FC8();
-extern void* VT_8207C058[];
-extern void* VT_820BF55C[];
-unsigned* InitVT7C058(unsigned* p) // retail 82159BF8
-{
-    Fn_82399FC8();
-    p[0x20] = 0x40000000;
-    *p = (unsigned)VT_8207C058;
-    p[6] = (unsigned)VT_820BF55C;
-    p[0x1c] = 0;
-    return p;
-}
 
 extern int Fn_8269BDD8(void* a, void* b, int c, int d);
 extern int Fn_826D9790(int a, void* b);

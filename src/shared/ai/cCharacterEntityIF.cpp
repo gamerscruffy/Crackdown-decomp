@@ -6,6 +6,8 @@
 #include "ai/cCharacterEntityIF.h"
 #include "script/cExposeObject.h"
 #include "ai/missionmanager/cMission.h"
+#include "rws/attributes.h"
+#include "rwlegacy/src/plcore/bastream.h"
 
 Fun_Runtime::cClass* cCharacterEntityIF::StaticCreateClass()
 {
@@ -22,12 +24,6 @@ RWS_REGISTERCLASS(cCharacterEntityIF, 0xAB0);
 
 // retail 82AFC5A0: static initialiser registering the class's spawn function with the GOM (object 82DEC6E5).
 GOM_REGISTER_SPAWNABLE(cCharacterEntityIF);
-
-class cCharacterInterface
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 822B5BC0
-};
 
 // retail 82AFC4E8: cCharacterEntityIF inherits cCharacterInterface (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterEntityIF_cCharacterInterface(*cCharacterEntityIF::StaticCreateClass(), *cCharacterInterface::StaticCreateClass());
@@ -131,6 +127,37 @@ void cExposedEnum_eAttackState::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nStandingAttack2", 16, 2.0f);
     ExposeSetTableNumber(this, L, "nRunningAttack", 14, 3.0f);
     ExposeSetTableNumber(this, L, "nStompAttack", 12, 4.0f);
+}
+
+// retail 82159BF8: out of line (LTCG would inline it here, so noinline keeps retail's call).
+__declspec(noinline) cCharacterEntityIF::cCharacterEntityIFPrototype::cCharacterEntityIFPrototype(const RWS::CAttributePacket& attr)
+    : cCharacterInterface::cCharacterInterfacePrototype(attr), m_fUnknown80(2.0f)
+{
+}
+
+// retail 82159C58
+void cCharacterEntityIF::cCharacterEntityIFPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cCharacterInterface::cCharacterInterfacePrototype::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCharacterEntityIF";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            {
+                float fValue = *reinterpret_cast<const float*>(cursor.m_pEntry->m_Data);
+                RwMemNative32(&fValue, 4);
+                m_fUnknown80 = fValue;
+            }
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }
 
 // retail 82159F78 PROVISIONAL name: stores the mission and whether it is a cMission.

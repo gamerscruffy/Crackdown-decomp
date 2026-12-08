@@ -2189,3 +2189,5 @@ LoadLocals 82ADE4B0
 ?MakeNew@cVehicleController@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82593488
 ?MakeNew@CCarController@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 825935E0
 ?MakeNew@cCharacterInterface@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82298A78
+?MakeNew@cCharacterEntityIF@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 8213F2E0
+?MakeNew@cPlayer@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 824F2D18

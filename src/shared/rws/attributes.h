@@ -52,6 +52,8 @@ struct CAttributeCursor
     const CAttributePacket* m_pEntry;
     const char* m_pTag;
     void Step(unsigned int nStep); // retail 8270E378
+    // RWS CAttributeCommandIterator::IsFinished (inline in CD2): the walk ends at the zero-size terminator chunk.
+    bool IsFinished() const { return m_pEntry->m_nNextOffset == 0; }
 };
 
 // PROVISIONAL name for retail 82711D98: the payload of the attribute block called pName ("INFO" for a prototype's bounds), or 0.
