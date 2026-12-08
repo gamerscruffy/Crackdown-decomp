@@ -17,7 +17,7 @@ public:
     virtual ~cEnemyInfo(); // retail 8216B0A0 (deleting 8216B038)
 
     // Script-exposed accessors (names from the registration 8216AA50; inlined, no .pdata). Not declared yet:
-    // SetStatus 8216B380 (posts an AI event), RetLastKnownPosition 821E3748 and RetLastKnownVelocity 82149170
+    // RetLastKnownPosition 821E3748 and RetLastKnownVelocity 82149170
     // (vector returns).
     cGameBase* RetEnemy() { return m_pEntity; }                     // retail 82149148 (shared with cMemberInfo::RetMember)
     int RetStatus() { return m_nStatus; }                           // retail 824708E8 (shared)
@@ -26,6 +26,7 @@ public:
     bool IsRemoved() { return m_bRemoved; }                         // retail 82149198
     void AddDamageToTeam(float fDamage) { m_fDamageToTeam += fDamage; } // retail 8216B830
     void SetTeamMemberLastHit(cGameBase* pMember);                  // retail 8216B840 (no .pdata)
+    void SetStatus(int nStatus);                                    // retail 8216B380 (not decompiled; posts an AI event)
 
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pEntity; // +0x1C PROVISIONAL name
     class cTeam* m_pTeam;          // +0x2C PROVISIONAL name: SetStatus clears its +0xBE flag and sets +0xC8
@@ -42,7 +43,10 @@ public:
     unsigned char m_Unknown64[0x68 - 0x64];
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pTeamMemberLastHit; // +0x68 PROVISIONAL name (SetTeamMemberLastHit)
     float m_fPriority;             // +0x78 PROVISIONAL name: cTeam::SortEnemiesByPriority 8216F568 stores the score
-    unsigned char m_Unknown7C[0x90 - 0x7C];
+    unsigned int m_nUnknown7C;     // +0x7C breaks priority ties (lower first) in cTeam's enemy sort
+    unsigned char m_Unknown80[0x84 - 0x80];
+    float m_fLastSeenTime;         // +0x84 PROVISIONAL name: game time; the lost status fades as it ages
+    unsigned char m_Unknown88[0x90 - 0x88];
 };
 
 #endif // CENEMYINFO_H

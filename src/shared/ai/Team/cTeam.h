@@ -31,6 +31,7 @@ public:
     // retail 8216DD58: how many members can see pEntity.
     int RetNumberOfMembersWhoCanSeeEntity(cCharacterEntityIF* pEntity);
     float RecallDamageCaused(cGameBase* pAttacker); // retail 8216DA28
+    bool IsAnyoneWithinActivityVolume();             // retail 8216DAC8
     cMemberInfo* AddEntity(cGameBase* pEntity);  // retail 8216D2E8
     void RemoveEntity(cGameBase* pEntity);           // retail 8216D500
     cGameBase* RetMember(int nIndex);                // retail 8216E770
@@ -62,10 +63,13 @@ public:
     float RetTotalDamageToEnemiesInflictedBy(cGameBase* pAttacker); // retail 8216F278
     bool IsInEnemyList(cGameBase* pEntity);          // retail 8216F338 (no .pdata)
     cEnemyInfo* FindEnemyInfo(cGameBase* pEntity);   // retail 8216F3C0 (no .pdata)
+    // retail 8216E9A0: re-rates a known enemy, otherwise adds it at its script position.
+    cEnemyInfo* AddEnemy(cGameBase* pEntity, int nStatus);
+    cEnemyInfo* AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vPosition, int nStatus); // retail 8216EA30
     cMemberInfo* FindMemberInfo(cGameBase* pEntity); // retail 8216F420 (no .pdata)
     void UnassignAllEnemies();                       // retail 8216F470 (no .pdata)
-    // retail 8216F568, PROVISIONAL name. Not decompiled: scores each enemy (821F39E8) into cEnemyInfo +0x78 and sorts
-    // m_Enemies (8213A900 with the predicate 8216F6C8) unless m_bUnknownBE says they are already sorted.
+    // retail 8216F568, PROVISIONAL name: scores each enemy (RetTargetPriority) into cEnemyInfo::m_fPriority and
+    // sorts m_Enemies highest first, unless m_bUnknownBE says they are already sorted.
     void SortEnemiesByPriority();
     void EvaluateEnemies();                          // retail 8216F520
     // retail 8216F708, PROVISIONAL name. Not decompiled: shares the members out over the enemies by score into
@@ -82,7 +86,7 @@ public:
     bool CanReplaceEnemy(cGameBase* pEntity, int nStatus);
     // retail 82170068 (name from retail strings): whether pEntity may be added (or re-rated) as an enemy with status
     // nStatus, judged by the team's targeting scalars.
-    bool CanAddEnemy(cGameBase* pEntity, int nStatus);
+    bool CanAddEnemy(cGameBase* pEntity, unsigned int nStatus);
     void SetOwnedVehicle(cGameBase* pVehicle);       // retail 82170660 (script name)
     void AcquireOwnedVehicle(cGameBase* pVehicle);   // retail 821706E0 PROVISIONAL name
     void ReleaseOwnedVehicle();                      // retail 82170838 PROVISIONAL name

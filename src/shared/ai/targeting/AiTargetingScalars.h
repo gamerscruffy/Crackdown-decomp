@@ -51,6 +51,14 @@ struct sAITargetingScalarSet
     float m_afConstraints[4];          // +0x18C (SetConstraints; not initialised by the constructor)
 };
 
+// retail 821F39E8 (no .pdata; follows SetConstraints, not decompiled). PROVISIONAL name: scores one enemy against
+// rSet.m_aScalars[nScalars]. 0 when bDead; distance factor 1 - |vEnemy - vTeam| / m_afConstraints[1] (0 past it),
+// damage factor min(fDamage / m_afConstraints[2], 1); the weighted sum plus nEnemyPoints is scaled by
+// afStatusScalar[nStatus], fading over fLostTime / m_afConstraints[3] when nStatus is 5 (lost).
+float RetTargetPriority(unsigned int nScalars, bool bDead, unsigned int nStatus, const Fun_Runtime::Vec3& vEnemy,
+                        float fDamage, bool bVisible, float fLostTime, const Fun_Runtime::Vec3& vTeam,
+                        const sAITargetingScalarSet* pSet);
+
 class cAITargetingScalarsManager : public cScriptHost
 {
 public:

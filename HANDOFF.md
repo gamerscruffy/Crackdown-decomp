@@ -1,8 +1,7 @@
-# Handoff (2026-12-07, session 107): build green, 5296 matched (+5)
-- cAIEventManager (raw offsets; RuffKing field names in header comment): MATCH Unsubscribe 821E5F20, SetCurrentSubscription 821E5FB8, SetCurrentEvent 821E6020, RemoveEvent 821E6800.
-- Functional: AddSubscription 821E65F8 (retail inlines Allocate + !empty() guard), manager Subscribe 821E5EB0 (ours inlines Allocate), cTeam::CanAddEnemy 82170068 (296/296; retail reads +0x114 as signed int, single shared return-false exit).
-- cSmallBlockAllocator::Free now __declspec(noinline) (no regressions). cAIEventSubscription +0x38 = m_pNextLinked; g_IntVectors = per-event-type child types (decl in cAIEvent.h). cTeam::m_pSideInfo typed sAITargetingScalarSet*.
-- Blocked (docs/BLOCKED.md): ~cAIEventManager, ProcessSubscription/Update, cAIEvent::RetDebugString family, AI time-budget singleton 82A13D68 (gates OnNPC* callbacks).
-- Use `python -I work/runbuild.py --all --update` / `--fn X --diff`; work/reg.py takes ADDR without 0x; never reg while a --update build runs.
-- Next: finish CanAddEnemy match; CanReplaceEnemy 8216FF58; Allocate inlining for AddSubscription/Subscribe.
+# Handoff (2026-12-07, session 108): build green, 5300 matched (+4)
+- cTeam MATCH: CanAddEnemy 82170068 (unsigned status compares, shared false exit via goto), CanReplaceEnemy 8216FF58, IsAnyoneWithinActivityVolume 8216DAC8, SortEnemiesByPriority 8216F568 (scoring inputs pre-loaded into locals; static predicate HigherPriority = 8216F6C8).
+- Functional: cTeam::AddEnemy 8216E9A0 (retail copies x/y/z float-wise into AddEnemyWithPosition's by-value arg: likely an unmodelled 3-float type).
+- New decls: RetTargetPriority 821F39E8 (PROVISIONAL, AiTargetingScalars.h, undefined), cPersistenceController::IsPositionInside 82136200 (PROVISIONAL), cEnemyInfo::SetStatus 8216B380, cTeam::AddEnemyWithPosition 8216EA30; cEnemyInfo +0x7C tie-break, +0x84 m_fLastSeenTime.
+- Next: CalculateMembersPerEnemy 8216F708 (asm fully read: share = prio/total*nMembers+0.5f, status 4 = active, +0x80 = members per enemy; assert names nNumTeamMembersNotAssigned/bNoEnemiesActive), member sort predicate 8216F8A8 (needs cGameBase+0x18 subobject slot 1), AddEnemyWithPosition 8216EA30.
+- Use `python -I work/runbuild.py --all --update` / `--fn X --diff` (PEDIFF_MAX=100 with tools/pediff.py for longer diffs); work/reg.py takes ADDR without 0x; never reg while a --update build runs.
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/, tools/dis.py.

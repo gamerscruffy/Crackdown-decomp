@@ -5,6 +5,8 @@
 #ifndef CACTIVITYMANAGER_H
 #define CACTIVITYMANAGER_H
 
+#include "fundamental/Vector.h"
+
 class cNonGameBase;
 
 namespace Activity
@@ -16,6 +18,10 @@ class cPersistenceController
 {
 public:
     void RemovePersistingObject(cNonGameBase* pObject); // retail 821300D0 PROVISIONAL name
+    // retail 82136200 (not decompiled), PROVISIONAL name: true when any of the volume pointers at +0x20 (count
+    // byte at +0x28) answers its vtable slot +0x0C with true for vPosition. cTeam::IsAnyoneWithinActivityVolume
+    // calls it on element 0, so this element may be CD1's activity volume list rather than a persistence controller.
+    bool IsPositionInside(const Fun_Runtime::Vec3& vPosition);
     unsigned char m_Unknown00[0xA0];
 };
 

@@ -3,12 +3,16 @@
 #include "fundamental/cClass.h"
 #include "cTeam.h"
 #include "ai/cAiManager.h"
+#include "activitymanager/cActivityManager.h"
 #include "ai/cCharacterEntityIF.h"
 #include "ai/cAiPlayer.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTeamLeaderChangedEvent.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "script/cExposeManager.h"
+#include "gamemanager/cGameManager.h"
+#include "fundamental/tGlobalConstants.h"
+#include <algorithm>
 #include <float.h>
 #include <string.h>
 
@@ -61,6 +65,21 @@ float cTeam::RecallDamageCaused(cGameBase* pAttacker)
         fTotal += pRecord != 0 ? pRecord->m_fDamage : 0.0f;
     }
     return fTotal;
+}
+
+// retail 8216DAC8: true when a member's script position lies in an activity volume.
+bool cTeam::IsAnyoneWithinActivityVolume()
+{
+    for (cMemberInfo** it = m_Members.begin(), **end = m_Members.end(); it != end; ++it)
+    {
+        cGameBase* pMember = (*it)->m_pEntity;
+        Activity::cPersistenceController& rVolumes =
+            Activity::cActivityManager::RetActivityManager().m_aPersistenceControllers[0];
+        Fun_Runtime::Vec3 vPosition = pMember->RetScriptPosition();
+        if (rVolumes.IsPositionInside(vPosition))
+            return true;
+    }
+    return false;
 }
 
 int cTeam::RetNumberOfMembersWhoCanSeeEntity(cCharacterEntityIF* pEntity) // retail 8216DD58
@@ -314,6 +333,20 @@ void cTeam::SetLeader(cGameBase* pEntity)
     }
 }
 
+cEnemyInfo* cTeam::AddEnemy(cGameBase* pEntity, int nStatus)
+{
+    cEnemyInfo* pEnemyInfo = FindEnemyInfo(pEntity);
+    if (pEnemyInfo)
+    {
+        pEnemyInfo->SetStatus(nStatus);
+        return pEnemyInfo;
+    }
+    // Retail copies x, y, z one float at a time from the returned temp into the by-value argument (w left unset),
+    // as if the parameter were a 3-float type converted from Vec3; not modelled, so this is functional only.
+    const Fun_Runtime::Vec3& vPosition = pEntity->RetScriptPosition();
+    return AddEnemyWithPosition(pEntity, Fun_Runtime::Vec3(vPosition.X(), vPosition.Y(), vPosition.Z()), nStatus);
+}
+
 void cTeam::ClearEnemyList()
 {
     while (RetNumberOfEnemies() != 0)
@@ -434,34 +467,102 @@ void cTeam::EvaluateEnemies()
     AssignMembersToEnemies();
 }
 
+// retail 8216F6C8 (no .pdata; name PROVISIONAL): higher priority first, ties by cEnemyInfo +0x7C ascending.
+static bool HigherPriority(const cEnemyInfo* pA, const cEnemyInfo* pB)
+{
+    if (pA->m_fPriority > pB->m_fPriority)
+        return true;
+    if (pB->m_fPriority > pA->m_fPriority)
+        return false;
+    return pA->m_nUnknown7C < pB->m_nUnknown7C;
+}
+
+// retail 8216F568. Enemies without the +0x114 record score 0. Retail loads every scoring input before the
+// Virtual_B8 call, as if they were the parameters of an inlined helper; the locals reproduce that.
+void cTeam::SortEnemiesByPriority()
+{
+    if (!m_bUnknownBE)
+    {
+        cEnemyInfo** it = m_Enemies.begin();
+        cEnemyInfo** end = m_Enemies.end();
+        Fun_Runtime::Vec3 vTeam = RetScriptPosition();
+        for (; it != end; ++it)
+        {
+            cEnemyInfo* pEnemyInfo = *it;
+            float fPriority;
+            if (*(const int*)((const char*)(cGameBase*)pEnemyInfo->m_pEntity + 0x114) != 0)
+            {
+                cGameBase* pEntity = pEnemyInfo->m_pEntity;
+                float fLostTime = cGameManager::ms_fGameTimerSecs - pEnemyInfo->m_fLastSeenTime;
+                bool bVisible = pEnemyInfo->m_bVisible;
+                float fDamage = pEnemyInfo->m_fDamageToTeam;
+                int nStatus = pEnemyInfo->m_nStatus;
+                bool bRemoved = pEnemyInfo->m_bRemoved;
+                int nScalars =
+                    *(const int*)(*(const char* const*)((const char*)(cGameBase*)pEnemyInfo->m_pEntity + 0x114) + 0x64);
+                fPriority = RetTargetPriority(nScalars, bRemoved, nStatus, pEntity->Virtual_B8(), fDamage, bVisible,
+                                              fLostTime, vTeam, m_pSideInfo);
+            }
+            else
+            {
+                fPriority = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            }
+            (*it)->m_fPriority = fPriority;
+        }
+        std::sort(m_Enemies.begin(), m_Enemies.end(), HigherPriority);
+        m_bUnknownBE = true;
+    }
+}
+
+// retail 8216FF58. Replacing the lowest-priority enemy needs pEntity to outscore it by m_afConstraints[0].
+// pEntity is handed to IsVisible unadjusted.
+bool cTeam::CanReplaceEnemy(cGameBase* pEntity, int nStatus)
+{
+    if (*(const int*)((const char*)pEntity + 0x114) != 0)
+    {
+        SortEnemiesByPriority();
+        Fun_Runtime::Vec3 vTeam = RetScriptPosition();
+        int nScalars = *(const int*)(*(const char* const*)((const char*)pEntity + 0x114) + 0x64);
+        float fPriority = RetTargetPriority(nScalars, false, nStatus, pEntity->Virtual_B8(), RecallDamageCaused(pEntity),
+                                            IsVisible((cCharacterEntityIF*)(void*)pEntity), 0.0f, vTeam, m_pSideInfo);
+        if (fPriority > m_Enemies.begin()[m_Enemies.size() - 1]->m_fPriority + m_pSideInfo->m_afConstraints[0])
+            return true;
+    }
+    return false;
+}
+
 // retail 82170068. pEntity's +0x114 record (not modelled) holds at +0x64 the index of its scalars in the team's set.
 // A friendly-fire rating (status 1) is refused unless every listed enemy is friendly fire. A known enemy may only be
 // re-rated to a status with a higher scalar; a new one needs a free slot or CanReplaceEnemy.
-bool cTeam::CanAddEnemy(cGameBase* pEntity, int nStatus)
+bool cTeam::CanAddEnemy(cGameBase* pEntity, unsigned int nStatus)
 {
-    const char* pAIInfo = *(const char* const*)((const char*)pEntity + 0x114);
-    if (pAIInfo == 0)
-        return false;
-    if (nStatus == 1)
+    int nAIInfo = *(const int*)((const char*)pEntity + 0x114);
+    if (nAIInfo != 0)
     {
-        unsigned int nFriendlyFire = 0;
-        for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+        const char* pAIInfo = (const char*)nAIInfo;
+        if (nStatus == 1)
         {
-            if ((*it)->m_nStatus == 1)
-                ++nFriendlyFire;
+            unsigned int nFriendlyFire = 0;
+            for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+            {
+                if ((unsigned int)(*it)->m_nStatus == 1)
+                    ++nFriendlyFire;
+            }
+            if (nFriendlyFire < m_Enemies.size())
+                goto refuse;
         }
-        if (nFriendlyFire < m_Enemies.size())
-            return false;
+        cEnemyInfo* pEnemyInfo = FindEnemyInfo(pEntity);
+        if (pEnemyInfo)
+        {
+            const sAITargetingScalars& rScalars = m_pSideInfo->m_aScalars[*(const int*)(pAIInfo + 0x64)];
+            return rScalars.afStatusScalar[nStatus] > rScalars.afStatusScalar[pEnemyInfo->m_nStatus];
+        }
+        if (m_Enemies.size() == kMaxEnemies)
+            return CanReplaceEnemy(pEntity, nStatus);
+        return true;
     }
-    cEnemyInfo* pEnemyInfo = FindEnemyInfo(pEntity);
-    if (pEnemyInfo)
-    {
-        const sAITargetingScalars& rScalars = m_pSideInfo->m_aScalars[*(const int*)(pAIInfo + 0x64)];
-        return rScalars.afStatusScalar[nStatus] > rScalars.afStatusScalar[pEnemyInfo->m_nStatus];
-    }
-    if (m_Enemies.size() == kMaxEnemies)
-        return CanReplaceEnemy(pEntity, nStatus);
-    return true;
+refuse:
+    return false;
 }
 
 // retail 82170660: script "SetOwnedVehicle". Drops the old vehicle (and its event subscriptions) and takes the new one.
