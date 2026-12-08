@@ -88,6 +88,9 @@ Fun_Runtime::Vec3 ScriptRetLinearVelocity(cNonGameBase* pObject);
 // 8-byte alignment puts it at +0x40.
 extern Fun_Runtime::cClass* g_pClass_cNonGameBase; // retail 830747C8, defined in cNonGameBase.cpp
 
+// Values from retail's script enum exposure "eGameImportance" (823987F8).
+enum eGameImportance { nCritical, nHigh, nDefault, nLow };
+
 class cNonGameBase : public RWS::CAttributeHandler,
                      public RWS::CEventHandler,
                      public cScriptHost,
@@ -169,11 +172,11 @@ public:
     virtual void Virtual_B4(); // +0xB4 PROVISIONAL name
     virtual Fun_Runtime::Vec3 Virtual_B8(); // +0xB8 PROVISIONAL name; the script wrapper RetCentre (8239DA90) returns its result
     virtual const Fun_Runtime::Vec3& Virtual_BC(); // +0xBC PROVISIONAL name; the script wrapper RetLinearVelocity (8239DA28) copies it
-    virtual void Virtual_C0(); // +0xC0 PROVISIONAL name
+    virtual float RetSpeedSquared() const; // +0xC0 name from the script registration at 82398350 (thunk 8239D728; const no-arg overload, line 0x70)
     virtual bool IsAlive(); // +0xC4 name from the script registration at 82398350 (thunk 8239D6A0)
     virtual void Virtual_C8(); // +0xC8 PROVISIONAL name
-    virtual void SetGameImportance(); // +0xCC name from the script registration at 82398350 (thunk 8239D6D8); parameters unknown
-    virtual void RetGameImportance(); // +0xD0 name from the script registration at 82398350 (thunk 8239D738); return type unknown
+    virtual void SetGameImportance(eGameImportance eImportance); // +0xCC name from the script registration at 82398350 (thunk 8239D6D8; one-arg overload)
+    virtual eGameImportance RetGameImportance(); // +0xD0 name from the script registration at 82398350 (thunk 8239D738)
     virtual void Virtual_D4(); // +0xD4 PROVISIONAL name
     virtual Fun_Runtime::RetVal Virtual_D8(int nUniqueID); // +0xD8 PROVISIONAL name; retail 82399728, called by Init with m_nUniqueID
     virtual void Virtual_DC(); // +0xDC PROVISIONAL name

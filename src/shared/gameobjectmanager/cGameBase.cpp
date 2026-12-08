@@ -11,12 +11,33 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "fundamental/cRegisteredClass.h"
+#include "script/exposure/cFunctorFactory.h"
+#include "script/ExposedStandIns.h"
+#include "fundamental/FunctorFactories.h"
 
 Fun_Runtime::cClass* cGameBase::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 80) Fun_Runtime::cClass(1007, "cGameBase", 0x1A0);
     return s_pClass;
+}
+
+// retail 82394C18: cGameBase's script method registration (CD2: cScriptTypeRegistrar<T>::RegisterMethods, vtable +4).
+// Targets without a cGameBase member yet use the stand-ins in script/ExposedStandIns.h.
+void ExposeMethods_82394C18(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetHealth", MethodPayload(&cExposedTarget_82186DF0::RetHealth)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetFullHealth", MethodPayload(&cExposedTarget_82186E90::RetFullHealth)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetHealthFraction", MethodPayload(&cExposedTarget_82317F48::RetHealthFraction)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetFullHealthMultiplier", MethodPayload(&cExposedTarget_82283550::RetFullHealthMultiplier)));
+    pTable->m_Methods.push_back(CreateMethod("IsInCone", &cExposedTarget_8239DC30::IsInCone));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821784A8((int)"SetHealth", MethodPayload(&cGameBase::SetHealth)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821784A8((int)"SetFullHealth", MethodPayload(&cExposedTarget_82317D30::SetFullHealth)));
+    pTable->m_Methods.push_back(CreateConstMethod("SetFullHealthMultiplier", &cExposedTarget_8239DBF0::SetFullHealthMultiplier));
+    pTable->m_Methods.push_back(CreateConstMethod("Kill", &cExposedTarget_8239D708::Kill));
+    pTable->m_Methods.push_back(CreateMethod("TakeDamage", &cExposedTarget_8239D748::TakeDamage));
+    pTable->m_Methods.push_back(CreateConstMethod("RetTransform", &cExposedTarget_8239D6B0::RetTransform));
+    pTable->m_Methods.push_back(CreateMethod("RetAudioHandle", &cExposedTarget_821865E8::RetAudioHandle));
 }
 
 

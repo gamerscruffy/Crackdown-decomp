@@ -9,6 +9,29 @@
 #include "activitymanager/cActivityManager.h"
 #include "networkcore/cNetBaseManager.h"
 #include "script/cExposeObject.h"
+#include "script/exposure/cFunctorFactory.h"
+#include "script/ExposedStandIns.h"
+#include "fundamental/FunctorFactories.h"
+
+// retail 82398350: cNonGameBase's script method registration (CD2: cScriptTypeRegistrar<T>::RegisterMethods, vtable +4).
+// Virtual targets bind MSVC vcall thunks (retail 8239D6A0/D6D8/D728/D738); the rest use script/ExposedStandIns.h.
+void ExposeMethods_82398350(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back(CreateMethod("RetProtoTypeName", &cExposedTarget_8239DB40::RetProtoTypeName));
+    pTable->m_Methods.push_back(CreateMethodAt<0x3E, cNonGameBase>("Teleport", &cNonGameBase::Teleport));
+    pTable->m_Methods.push_back(CreateConstMethod("ForcePosition", &cExposedTarget_8239DAE0::ForcePosition));
+    pTable->m_Methods.push_back(CreateConstMethod("ForceTransform", &cExposedTarget_8239DAD0::ForceTransform));
+    pTable->m_Methods.push_back(CreateMethodAt<0x3E, cNonGameBase>("SetGameImportance", &cNonGameBase::SetGameImportance));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82178748((int)"RetGameImportance", MethodPayload(&cNonGameBase::RetGameImportance)));
+    pTable->m_Methods.push_back(CreateMethod("IsInsideAnyActivityVolume", &cExposedTarget_82399E88::IsInsideAnyActivityVolume));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82178748((int)"RetUniqueID", MethodPayload(static_cast<void (cExposedTarget_8239D6F8::*)()>(&cExposedTarget_8239D6F8::RetUniqueID))));
+    pTable->m_Methods.push_back(CreateMethod("RetOwner", &cExposedTarget_82353BF0::RetOwner));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D048((int)"IsAlive", MethodPayload(&cNonGameBase::IsAlive)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D048((int)"IsInPhysicalState", MethodPayload(&cExposedTarget_8213BD58::IsInPhysicalState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D0B8((int)"RetCentre", MethodPayload(&cExposedTarget_8239DA90::RetCentre)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D0B8((int)"RetLinearVelocity", MethodPayload(&cExposedTarget_8239DA28::RetLinearVelocity)));
+    pTable->m_Methods.push_back(CreateConstMethod("RetSpeedSquared", &cNonGameBase::RetSpeedSquared));
+}
 
 // retail 823988F0
 cNonGameBase::cNonGameBase(const RWS::CAttributePacket& attr) : m_pMemoryBlock(0), m_UnknownAC(0), m_UnknownEC(0)
