@@ -48,15 +48,46 @@ struct sScriptConstMethod0 : public sScriptMethodBase
     tMethod m_pMethod;             // +0x08
 };
 
+// Non-const member function exposure for any arity (cFunctorFactory.h lines 0x44 two args, 0x4A three, 0x56 five).
+template <class C, class F>
+struct sScriptMethodN : public sScriptMethodBase
+{
+    sScriptMethodN(const char* pName, F pMethod) : sScriptMethodBase(pName), m_pMethod(pMethod) {}
+    virtual void Call() {}
+    F m_pMethod;                   // +0x08
+};
+
 #pragma pack(pop)
+
+// Static function exposure (+0x18 list; cFunctorFactory.h lines 0xA2 no args, 0xA8 one, ... 0xC0 five): the owner
+// pointer copied from the table's +4, then the function. Retail fills owner and function before the final vtable
+// store, so they live in an abstract intermediate base.
+template <class F>
+struct sScriptFunctionBase : public sScriptMethodBase
+{
+    sScriptFunctionBase(const char* pName, void* pOwner, F pFunction)
+        : sScriptMethodBase(pName), m_pOwner(pOwner), m_pFunction(pFunction) {}
+    void* m_pOwner;                // +0x08
+    F m_pFunction;                 // +0x0C
+};
+
+template <class F>
+struct sScriptFunction : public sScriptFunctionBase<F>
+{
+    sScriptFunction(const char* pName, void* pOwner, F pFunction) : sScriptFunctionBase<F>(pName, pOwner, pFunction) {}
+    virtual void Call() {}
+};
 
 class cScriptMethodTable
 {
 public:
     typedef std::list<sScriptMethodBase*, Fun_Runtime::cAllocator<sScriptMethodBase*, eMem_Script> > cMethodList;
 
-    int m_aPad[3];
-    cMethodList m_Methods; // +0x0C
+    int m_nUnknown00;
+    void* m_pOwner;          // +0x04 (copied into each static function exposure)
+    int m_nUnknown08;
+    cMethodList m_Methods;   // +0x0C member functions
+    cMethodList m_Functions; // +0x18 static functions
 };
 
 #endif // CSCRIPTMETHODTABLE_H

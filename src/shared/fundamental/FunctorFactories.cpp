@@ -2,6 +2,7 @@
 // Each factory allocates a 16-byte object (vtable, int, 64-bit payload) from the script pool; the vtables are
 // provisional single-slot stand-ins since only their addresses matter here.
 #include "Memory.h"
+#include "FunctorFactories.h"
 using namespace Fun_Runtime;
 
 struct sFunctor_82177E18 { sFunctor_82177E18(int nTarget, __int64 nPayload) : m_nTarget(nTarget) { *(__int64*)m_aPayload = nPayload; } virtual void Call(); int m_nTarget; unsigned int m_aPayload[2]; };
