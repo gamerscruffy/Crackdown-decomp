@@ -279,7 +279,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82144BA0,320,3,0,todo,sub_82144BA0
 0x82144D10,92,4,0,matched,cTrivialVirtual_82144D10::`scalar deleting destructor'
 0x82144EA0,168,3,0,matched,cAiManager::StaticCreateClass
-0x82144F48,1908,3,0,todo,sub_82144F48
+0x82144F48,1908,3,0,matched,ExposeMethods_82144F48
 0x821456C0,452,3,0,todo,sub_821456C0
 0x82145888,104,5,0,matched,DeletingDtor_82145888
 0x821458F0,200,4,0,matched,Linear_821458F0
@@ -308,7 +308,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82148D58,264,4,0,todo,sub_82148D58
 0x82148E70,160,3,0,todo,sub_82148E70
 0x821491A0,168,3,0,matched,cAiPlayer::StaticCreateClass
-0x82149248,5188,3,0,todo,sub_82149248
+0x82149248,5188,3,0,matched,ExposeMethods_82149248
 0x8214A690,232,3,0,functional,cExposedEnum_eTriggerEventFlags::Expose
 0x8214A778,224,3,0,functional,cExposedEnum_eEnemyStatus::Expose
 0x8214A858,168,3,0,functional,cExposedEnum_eMapStatus::Expose
@@ -369,7 +369,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82150FC8,92,4,0,matched,Linear_82150FC8
 0x82151028,92,5,0,matched,FreeDeletingDtor_82151028
 0x82151088,168,3,0,matched,cCharacterEntityIF::StaticCreateClass
-0x82151130,11272,3,0,todo,sub_82151130
+0x82151130,11272,3,0,matched,ExposeMethods_82151130
 0x82153D38,168,3,0,functional,cExposedEnum_eMovementType::Expose
 0x82153DE0,292,3,0,functional,cExposedEnum_ePerceptionOptions::Expose
 0x82153F08,140,3,0,functional,cExposedEnum_eFaceTarget::Expose
@@ -624,11 +624,11 @@ address,size,prolog_insns,has_eh,status,name
 0x821674B0,672,5,0,todo,sub_821674B0
 0x82167750,920,4,0,todo,sub_82167750
 0x82167AE8,284,3,0,todo,sub_82167AE8
-0x82167C08,768,3,0,todo,sub_82167C08
+0x82167C08,768,3,0,matched,ExposeMethods_82167C08
 0x82167F08,288,5,0,todo,sub_82167F08
 0x82168028,132,5,0,todo,sub_82168028
 0x82168238,168,3,0,matched,cTraversalParams::StaticCreateClass
-0x821682E0,1444,3,0,todo,sub_821682E0
+0x821682E0,1444,3,0,matched,ExposeMethods_821682E0
 0x82168888,572,3,0,todo,sub_82168888
 0x82168AC8,104,5,0,matched,DeletingDtor_82168AC8
 0x82168B30,200,4,0,todo,sub_82168B30
@@ -657,7 +657,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216A788,100,4,0,todo,sub_8216A788
 0x8216A7F0,120,5,0,todo,sub_8216A7F0
 0x8216A9A8,168,3,0,matched,cEnemyInfo::StaticCreateClass
-0x8216AA50,820,3,0,todo,sub_8216AA50
+0x8216AA50,820,3,0,matched,ExposeMethods_8216AA50
 0x8216AD88,688,3,0,todo,sub_8216AD88
 0x8216B038,104,5,0,matched,DeletingDtor_8216B038
 0x8216B0A0,356,3,0,functional,cEnemyInfo::~cEnemyInfo
@@ -672,7 +672,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216BEA0,124,3,0,functional,cMemberInfo::OnEnemyAdded
 0x8216BF20,208,3,0,functional,cMemberInfo::OnEnemyRemoved
 0x8216BFF0,168,3,0,matched,cTeam::StaticCreateClass
-0x8216C098,4148,3,0,todo,sub_8216C098
+0x8216C098,4148,3,0,matched,ExposeMethods_8216C098
 0x8216D0D0,220,3,0,functional,cTeam::cTeam
 0x8216D1B0,104,5,0,matched,cTeam::`scalar deleting destructor'
 0x8216D218,208,4,0,functional,cTeam::~cTeam
@@ -734,7 +734,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82171D80,248,5,0,functional,sAiTimer::sAiTimer
 0x82171E78,248,3,0,functional,sAiTimer::Update
 0x82171F70,168,3,0,matched,cAiTimerManager::StaticCreateClass
-0x82172018,848,3,0,todo,sub_82172018
+0x82172018,848,3,0,matched,ExposeMethods_82172018
 0x82172368,272,3,0,functional,cAiTimerManager::cAiTimerManager
 0x82172478,168,5,0,functional,cAiTimerManager::`scalar deleting destructor'
 0x82172520,296,3,0,functional,cAiTimerManager::AddTimer
@@ -1678,7 +1678,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821C2090,92,4,0,matched,Linear_821C2090
 0x821C21D0,132,5,0,todo,sub_821C21D0
 0x821C2258,168,3,0,matched,cNavigationManager::StaticCreateClass
-0x821C2300,772,3,0,todo,sub_821C2300
+0x821C2300,772,3,0,functional,ExposeMethods_821C2300
 0x821C2608,352,3,0,todo,sub_821C2608
 0x821C2768,104,5,0,matched,DeletingDtor_821C2768
 0x821C27D0,1068,3,0,todo,sub_821C27D0
@@ -1702,7 +1702,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821C4F98,716,7,0,todo,sub_821C4F98
 0x821C5268,336,4,0,todo,sub_821C5268
 0x821C53B8,168,3,0,matched,cPatrolRoute::StaticCreateClass
-0x821C5460,872,3,0,todo,sub_821C5460
+0x821C5460,872,3,0,matched,ExposeMethods_821C5460
 0x821C57C8,364,3,0,todo,sub_821C57C8
 0x821C5938,284,3,0,todo,sub_821C5938
 0x821C5A58,272,3,0,todo,sub_821C5A58
@@ -2237,7 +2237,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821EBEE0,108,5,0,matched,Linear_821EBEE0
 0x821EBF60,108,5,0,matched,Linear_821EBF60
 0x821EC0C0,168,3,0,matched,cAiTargetInfo::StaticCreateClass
-0x821EC168,3524,3,0,todo,sub_821EC168
+0x821EC168,3524,3,0,matched,ExposeMethods_821EC168
 0x821ECF30,604,3,0,functional,cExposedEnum_eTargetInfoFlags::Expose
 0x821ED190,384,3,0,functional,cExposedEnum_eTargetEventFlags::Expose
 0x821ED310,516,3,0,functional,cAiTargetInfo::cAiTargetInfo
@@ -2363,7 +2363,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F7510,224,3,0,functional,cAmbientCrimeInstanceInfo::cAmbientCrimeInstanceInfo
 0x821F7680,88,4,0,matched,Linear_821F7680
 0x821F7768,104,5,0,matched,DeletingDtor_821F7768
-0x821F77D0,1200,3,0,todo,sub_821F77D0
+0x821F77D0,1200,3,0,matched,ExposeMethods_821F77D0
 0x821F7C80,308,4,0,todo,sub_821F7C80
 0x821F7DB8,104,5,0,matched,DeletingDtor_821F7DB8
 0x821F7E20,164,5,0,todo,sub_821F7E20
@@ -2426,7 +2426,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821FC180,168,3,0,matched,cInterestingObject::StaticCreateClass
 0x821FC228,196,3,0,todo,sub_821FC228
 0x821FC2F0,140,3,0,functional,cExposedEnum_eBasicReactions::Expose
-0x821FC380,1600,3,0,todo,sub_821FC380
+0x821FC380,1600,3,0,matched,ExposeMethods_821FC380
 0x821FC9C0,160,5,0,matched,ExposeMethods_821FC9C0
 0x821FCA60,168,3,0,matched,cStaticInterestingObject::StaticCreateClass
 0x821FCB08,268,3,0,todo,sub_821FCB08
@@ -2464,7 +2464,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821FF168,104,5,0,matched,DeletingDtor_821FF168
 0x821FF1D0,88,4,0,todo,sub_821FF1D0
 0x821FF2B8,168,3,0,matched,cBaseMission::StaticCreateClass
-0x821FF360,1288,3,0,todo,sub_821FF360
+0x821FF360,1288,3,0,matched,ExposeMethods_821FF360
 0x821FF868,360,4,0,todo,sub_821FF868
 0x821FF9D0,104,5,0,matched,DeletingDtor_821FF9D0
 0x821FFA38,168,5,0,todo,sub_821FFA38
@@ -2487,7 +2487,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82200720,128,3,0,todo,sub_82200720
 0x822007A0,128,3,0,todo,sub_822007A0
 0x82200820,168,3,0,matched,cMission::StaticCreateClass
-0x822008C8,1756,3,0,todo,sub_822008C8
+0x822008C8,1756,3,0,matched,ExposeMethods_822008C8
 0x82200FA8,644,4,0,functional,cExposedEnum_eSpawnInfoFlags::Expose
 0x82201230,176,3,0,todo,sub_82201230
 0x822012E0,104,5,0,matched,DeletingDtor_822012E0
@@ -2505,7 +2505,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82201CC0,140,5,0,todo,sub_82201CC0
 0x82201E78,176,3,0,todo,sub_82201E78
 0x82201F28,184,3,0,todo,sub_82201F28
-0x82202128,156,5,0,todo,sub_82202128
+0x82202128,156,5,0,matched,ExposeMethods_82202128
 0x822021C8,800,3,0,functional,cExposedEnum_eRACE_MISSION::Expose
 0x822024E8,480,3,0,todo,sub_822024E8
 0x822026C8,104,5,0,matched,DeletingDtor_822026C8
@@ -2573,7 +2573,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82207DC8,476,3,0,todo,sub_82207DC8
 0x82207FA8,168,3,0,matched,cRooftopRaceMission::StaticCreateClass
 0x82208050,84,3,0,functional,cExposedEnum_eRaceFlags::Expose
-0x822080A8,1080,3,0,todo,sub_822080A8
+0x822080A8,1080,3,0,matched,ExposeMethods_822080A8
 0x822084E0,688,3,0,todo,sub_822084E0
 0x82208790,104,5,0,matched,DeletingDtor_82208790
 0x822087F8,272,3,0,todo,sub_822087F8
@@ -2720,7 +2720,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82213138,228,6,0,todo,sub_82213138
 0x82213220,236,3,0,todo,sub_82213220
 0x82213360,168,3,0,matched,cAnimationParams::StaticCreateClass
-0x82213408,768,3,0,todo,sub_82213408
+0x82213408,768,3,0,matched,ExposeMethods_82213408
 0x82213958,104,4,0,functional,cCharacterAnimSetManager::MakeNew
 0x82213A50,104,4,0,functional,cAnimationProfile::MakeNew
 0x82213AC8,100,3,0,todo,sub_82213AC8
@@ -3407,7 +3407,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82284E70,232,3,0,todo,sub_82284E70
 0x82285058,276,3,0,todo,sub_82285058
 0x82285180,168,3,0,matched,cVirtualCamera::StaticCreateClass
-0x82285228,160,5,0,todo,sub_82285228
+0x82285228,160,5,0,matched,ExposeMethods_82285228
 0x822852C8,656,5,0,todo,sub_822852C8
 0x82285558,3836,5,0,todo,sub_82285558
 0x82286458,104,5,0,matched,DeletingDtor_82286458
@@ -3730,7 +3730,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822B4100,3132,7,0,todo,sub_822B4100
 0x822B4D40,2492,7,0,todo,sub_822B4D40
 0x822B5BC0,168,3,0,matched,cCharacterInterface::StaticCreateClass
-0x822B5C68,2848,3,0,todo,sub_822B5C68
+0x822B5C68,2848,3,0,matched,ExposeMethods_822B5C68
 0x822B6788,196,3,0,functional,cExposedEnum_eLODLevel::Expose
 0x822B6850,212,4,0,todo,sub_822B6850
 0x822B6928,104,5,0,matched,DeletingDtor_822B6928
@@ -4569,7 +4569,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8231FA00,104,5,0,matched,DeletingDtor_8231FA00
 0x8231FA68,476,3,0,todo,sub_8231FA68
 0x8231FC48,452,3,0,todo,sub_8231FC48
-0x8231FE10,224,4,0,functional,Cmd::cCommandProcessor::RemoveCommand
+0x8231FE10,224,4,0,matched,Cmd::cCommandProcessor::RemoveCommand
 0x8231FEF0,1300,3,0,todo,sub_8231FEF0
 0x82320408,272,3,0,functional,Cmd::cCommandProcessor::RebuildHelpCategories
 0x82320518,224,3,0,todo,sub_82320518
@@ -5177,7 +5177,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8235F4D8,908,3,0,todo,sub_8235F4D8
 0x8235F8C0,220,3,0,todo,sub_8235F8C0
 0x8235F9A0,168,3,0,matched,cCWWeapon::StaticCreateClass
-0x8235FA48,840,5,0,todo,sub_8235FA48
+0x8235FA48,840,5,0,matched,ExposeMethods_8235FA48
 0x8235FD90,296,4,0,todo,sub_8235FD90
 0x8235FEB8,104,5,0,matched,DeletingDtor_8235FEB8
 0x8235FF20,396,3,0,todo,sub_8235FF20
@@ -5469,7 +5469,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82378FA8,80,3,0,functional,Fun_Runtime::ThreadEntry
 0x82378FF8,180,5,0,matched,Fun_Runtime::cThread::~cThread
 0x823790B0,256,4,0,matched,Fun_Runtime::cThreadManager::cThreadManager
-0x823791B0,656,3,0,functional,Fun_Runtime::cThreadManager::~cThreadManager
+0x823791B0,656,3,0,matched,Fun_Runtime::cThreadManager::~cThreadManager
 0x82379440,376,3,0,functional,Fun_Runtime::cThreadManager::CreateThread
 0x823795B8,408,3,0,matched,Fun_Runtime::cThreadManager::ShutDownThread
 0x82379750,300,5,0,matched,Fun_Runtime::cThreadManager::DeleteThread
@@ -5853,7 +5853,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82394600,488,3,0,functional,GOM::cObjectPrototype::GenerateName
 0x82394808,644,1,0,todo,sub_82394808
 0x82394B70,168,3,0,matched,cGameBase::StaticCreateClass
-0x82394C18,976,3,0,todo,sub_82394C18
+0x82394C18,976,3,0,matched,ExposeMethods_82394C18
 0x82394FE8,276,4,0,todo,sub_82394FE8
 0x82395100,104,5,0,matched,DeletingDtor_82395100
 0x82395168,288,4,0,functional,cGameBase::cGameBase
@@ -5894,7 +5894,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82397C80,540,3,0,todo,sub_82397C80
 0x82397EA0,1016,5,0,todo,sub_82397EA0
 0x823982A8,168,3,0,matched,cNonGameBase::StaticCreateClass
-0x82398350,1188,3,0,todo,sub_82398350
+0x82398350,1188,3,0,matched,ExposeMethods_82398350
 0x823987F8,140,3,0,functional,cExposedEnum_eGameImportance::Expose
 0x82398888,104,5,0,matched,DeletingDtor_82398888
 0x823988F0,260,3,0,functional,cNonGameBase::cNonGameBase
@@ -6283,7 +6283,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823C7E88,84,4,0,matched,Linear_823C7E88
 0x823C7EE0,84,4,0,matched,Linear_823C7EE0
 0x823C7FA8,168,3,0,matched,cGangInfo::StaticCreateClass
-0x823C8050,3108,3,0,todo,sub_823C8050
+0x823C8050,3108,3,0,matched,ExposeMethods_823C8050
 0x823C8C78,1016,3,0,todo,sub_823C8C78
 0x823C9070,104,5,0,matched,DeletingDtor_823C9070
 0x823C90D8,112,3,0,todo,sub_823C90D8
@@ -6301,7 +6301,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823CAAA0,368,5,0,todo,sub_823CAAA0
 0x823CAC10,376,5,0,todo,sub_823CAC10
 0x823CADC8,168,3,0,matched,cBossInfo::StaticCreateClass
-0x823CAE70,1080,3,0,todo,sub_823CAE70
+0x823CAE70,1080,3,0,matched,ExposeMethods_823CAE70
 0x823CB2A8,372,3,0,todo,sub_823CB2A8
 0x823CB420,224,5,0,todo,sub_823CB420
 0x823CB500,832,5,0,todo,sub_823CB500
@@ -6314,7 +6314,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823CC1A8,292,5,0,todo,sub_823CC1A8
 0x823CC520,852,3,0,todo,sub_823CC520
 0x823CC8E0,168,3,0,matched,cGangManager::StaticCreateClass
-0x823CC988,868,3,0,todo,sub_823CC988
+0x823CC988,868,3,0,matched,ExposeMethods_823CC988
 0x823CCCF0,284,3,0,functional,cExposedEnum_eGangs::Expose
 0x823CCE10,644,3,0,functional,cExposedEnum_eBosses::Expose
 0x823CD098,356,3,0,todo,sub_823CD098
@@ -7109,7 +7109,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82418068,404,3,0,todo,sub_82418068
 0x82418200,92,4,0,functional,Linear_82418200
 0x82418260,120,4,0,functional,Linear_82418260
-0x824182D8,244,5,0,functional,Live::cLocalPlayer::cLocalPlayer
+0x824182D8,244,5,0,matched,Live::cLocalPlayer::cLocalPlayer
 0x824183D0,108,3,0,matched,Live::cLocalPlayer::`scalar deleting destructor'
 0x82418440,160,3,0,functional,Live::cLocalPlayer::~cLocalPlayer
 0x824184E0,284,3,0,functional,Live::cLocalPlayer::Name
@@ -8225,7 +8225,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8247C9F8,136,5,0,todo,cAITrigger::MakeNew
 0x8247CA90,172,4,0,todo,sub_8247CA90
 0x8247CB50,168,3,0,matched,cAITrigger::StaticCreateClass
-0x8247CBF8,156,5,0,todo,sub_8247CBF8
+0x8247CBF8,156,5,0,matched,ExposeMethods_8247CBF8
 0x8247CC98,104,5,0,matched,DeletingDtor_8247CC98
 0x8247CD80,64,4,0,todo,sub_8247CD80
 0x8247CDC0,148,6,0,todo,sub_8247CDC0
@@ -8355,7 +8355,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82484300,640,3,0,todo,sub_82484300
 0x82484658,172,5,0,todo,sub_82484658
 0x82484738,168,3,0,matched,cDynamicBody::StaticCreateClass
-0x824847E0,612,3,0,todo,sub_824847E0
+0x824847E0,612,3,0,matched,ExposeMethods_824847E0
 0x82484A48,724,5,0,todo,sub_82484A48
 0x82484D20,104,5,0,matched,DeletingDtor_82484D20
 0x82484D88,136,5,0,todo,sub_82484D88
@@ -8912,7 +8912,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824CF608,120,5,0,todo,sub_824CF608
 0x824CF708,104,4,0,functional,cStuntZone::MakeNew
 0x824CF798,168,3,0,matched,cVehicle::StaticCreateClass
-0x824CF840,1340,3,0,todo,sub_824CF840
+0x824CF840,1340,3,0,matched,ExposeMethods_824CF840
 0x824CFD80,976,3,0,todo,sub_824CFD80
 0x824D0150,104,5,0,matched,DeletingDtor_824D0150
 0x824D01B8,816,3,0,todo,sub_824D01B8
@@ -9214,7 +9214,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824F2D18,128,5,0,matched,cPlayer::MakeNew
 0x824F2DF0,68,3,0,functional,CallWithStackBuf32
 0x824F2EB8,168,3,0,matched,cPlayer::StaticCreateClass
-0x824F2F60,1500,3,0,todo,sub_824F2F60
+0x824F2F60,1500,3,0,matched,ExposeMethods_824F2F60
 0x824F3540,172,3,0,functional,cExposedEnum_eBreakoutInput::Expose
 0x824F35F0,1056,5,0,todo,sub_824F35F0
 0x824F3A10,104,5,0,matched,DeletingDtor_824F3A10
@@ -10217,7 +10217,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8254DD50,116,3,0,functional,SaveGame::cSaveGame::LoadChunk
 0x8254DDC8,120,3,0,functional,SaveGame::cSaveGame::LoadPlayerChunk
 0x8254DE40,428,3,0,matched,SaveGame::cSaveGame::LoadChunk
-0x8254DFF0,432,3,0,functional,SaveGame::cSaveGame::LoadPlayerChunk
+0x8254DFF0,432,3,0,matched,SaveGame::cSaveGame::LoadPlayerChunk
 0x8254E1A0,1412,3,0,todo,sub_8254E1A0
 0x8254E728,428,5,0,functional,SaveGame::cSaveGame::Verify
 0x8254E8D8,100,4,0,functional,SaveGame::cSaveGame::Unregister
@@ -10500,7 +10500,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825653B0,168,3,0,matched,cTODNotification::StaticCreateClass
 0x82565458,168,3,0,matched,cTimeOfDay::StaticCreateClass
 0x82565500,456,3,0,matched,ExposeMethods_82565500
-0x825656C8,1076,3,0,todo,sub_825656C8
+0x825656C8,1076,3,0,matched,ExposeMethods_825656C8
 0x82565B00,132,2,0,todo,sub_82565B00
 0x82565B88,844,4,0,todo,sub_82565B88
 0x82565ED8,104,5,0,matched,DeletingDtor_82565ED8
@@ -10597,7 +10597,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8256EE28,272,3,0,todo,sub_8256EE28
 0x8256EF38,108,5,0,functional,Linear_8256EF38
 0x8256EFA8,204,3,0,todo,sub_8256EFA8
-0x8256F088,156,5,0,todo,sub_8256F088
+0x8256F088,156,5,0,matched,ExposeMethods_8256F088
 0x8256F128,100,4,0,todo,sub_8256F128
 0x8256F190,284,3,0,todo,sub_8256F190
 0x8256F2B0,360,3,0,todo,sub_8256F2B0
@@ -11664,7 +11664,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825E5ED0,168,3,0,matched,cParticleEffectResourceHolder::StaticCreateClass
 0x825E5F78,288,3,0,functional,VFX::cParticleEffectResourceHandler::Load
 0x825E6098,40,3,0,matched,SL_825E6098
-0x825E6100,128,4,0,functional,VFX::cParticleEffectResource::cParticleEffectResource
+0x825E6100,128,4,0,matched,VFX::cParticleEffectResource::cParticleEffectResource
 0x825E6180,464,3,0,functional,VFX::cParticleEffectResource::~cParticleEffectResource
 0x825E6350,1676,3,0,functional,VFX::cParticleEffectResource::Fixup
 0x825E69E0,376,3,0,functional,VFX::cParticleEffectResource::FixupNode
@@ -24484,9 +24484,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82AEF630,412,3,0,matched,luaL_loadfile
 0x82AEF7D0,84,4,0,matched,lua_dobuffer
 0x82AEF828,116,4,0,matched,lua_dostring
-0x82AEFBB8,128,3,0,functional,lua_setfenv
+0x82AEFBB8,128,3,0,matched,lua_setfenv
 0x82AEFC38,156,3,0,matched,lua_setmetatable
-0x82AEFCD8,108,3,0,functional,lua_getfenv
+0x82AEFCD8,108,3,0,matched,lua_getfenv
 0x82AEFD48,192,3,0,matched,lua_getmetatable
 0x82AEFE08,112,3,0,matched,lua_rawgeti
 0x82AEFE78,116,3,0,matched,lua_tothread
@@ -24524,7 +24524,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AF10C8,184,5,0,matched,lua_concat
 0x82AF1180,128,11,0,matched,lua_pushfstring
 0x82AF1200,72,3,0,matched,lua_pushvfstring
-0x82AF1248,88,4,0,functional,lua_next
+0x82AF1248,88,4,0,matched,lua_next
 0x82AF12A0,116,4,0,matched,lua_load
 0x82AF1318,220,4,0,matched,luaX_setinput
 0x82AF13F8,272,3,0,functional,readname
@@ -24533,7 +24533,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AF15E8,148,3,0,matched,luaX_errorline
 0x82AF1688,100,5,0,functional,luaX_error
 0x82AF16F0,128,5,0,matched,luaX_syntaxerror
-0x82AF1770,72,4,0,functional,luaX_checklimit
+0x82AF1770,72,4,0,matched,luaX_checklimit
 0x82AF17B8,1216,3,0,functional,read_numeral
 0x82AF1C78,164,4,0,matched,inclinenumber
 0x82AF1D20,2072,3,0,matched,read_string

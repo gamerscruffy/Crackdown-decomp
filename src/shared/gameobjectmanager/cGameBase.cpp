@@ -45,7 +45,7 @@ cGameBase::cGameBase(const RWS::CAttributePacket& attr)
 {
     m_LinearVelocity = g_vZero8306F480;
     m_AngularVelocity = g_vZero8306F480;
-    m_nUnknown184 = -8;
+    m_nAudioHandle = -8;
     m_bUnknown18C = false;
 }
 

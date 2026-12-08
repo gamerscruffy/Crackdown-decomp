@@ -68,7 +68,7 @@ public:
     bool m_bDoFadeIn;                         // +0x17E
     bool m_bRequestingDeath;                  // +0x17F
     float m_fUnknown180;                      // +0x180
-    int m_nUnknown184;                        // +0x184 starts as -8
+    int m_nAudioHandle;                       // +0x184 starts as -8; returned by script "RetAudioHandle" (retail 821865E8)
     int m_nUnknown188;                        // +0x188
     bool m_bUnknown18C;                       // +0x18C
     unsigned char m_Unknown18D[3];            // +0x18D
