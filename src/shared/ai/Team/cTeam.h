@@ -72,12 +72,14 @@ public:
     // sorts m_Enemies highest first, unless m_bUnknownBE says they are already sorted.
     void SortEnemiesByPriority();
     void EvaluateEnemies();                          // retail 8216F520
-    // retail 8216F708, PROVISIONAL name. Not decompiled: shares the members out over the enemies by score into
-    // cEnemyInfo +0x80.
+    // retail 8216F708, PROVISIONAL name: shares the members out over the enemies by score into
+    // cEnemyInfo::m_nMembersPerEnemy.
     void CalculateMembersPerEnemy();
     // retail 8216FA90, PROVISIONAL name. Not decompiled: moves members off over-subscribed enemies (scores pairs with
     // 8216F968 into cMemberInfo +0x40, sorts with 8216F8A8).
     void AssignMembersToEnemies();
+    // retail 8216F968, PROVISIONAL name: AssignMembersToEnemies' score for giving pMemberInfo pEnemyInfo.
+    float RetAssignmentScore(cMemberInfo* pMemberInfo, cEnemyInfo* pEnemyInfo);
     void Destroy() { m_bDestroy = true; }            // retail 82149078 (no .pdata)
     bool IsSetToBeDestroyed() { return m_bDestroy; } // retail 82149088 (no .pdata)
     void SetDestroyWhenEmpty(bool bDestroyWhenEmpty); // retail 8216F4E8 (no .pdata)

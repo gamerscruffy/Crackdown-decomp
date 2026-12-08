@@ -36,7 +36,8 @@ public:
     cEnemyInfo* m_pDesiredAssignedEnemy; // +0x30 PROVISIONAL name
     unsigned char m_Unknown34[0x38 - 0x34];
     bool m_bRemoved;                     // +0x38 PROVISIONAL name
-    unsigned char m_Unknown39[0x48 - 0x39];
+    unsigned char m_Unknown39[0x40 - 0x39];
+    double m_dAssignmentScore;           // +0x40 PROVISIONAL name: cTeam::AssignMembersToEnemies' member score (8216F968)
 };
 
 #endif // CMEMBERINFO_H

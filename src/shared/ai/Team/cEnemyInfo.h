@@ -44,7 +44,7 @@ public:
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pTeamMemberLastHit; // +0x68 PROVISIONAL name (SetTeamMemberLastHit)
     float m_fPriority;             // +0x78 PROVISIONAL name: cTeam::SortEnemiesByPriority 8216F568 stores the score
     unsigned int m_nUnknown7C;     // +0x7C breaks priority ties (lower first) in cTeam's enemy sort
-    unsigned char m_Unknown80[0x84 - 0x80];
+    unsigned int m_nMembersPerEnemy; // +0x80 PROVISIONAL name: cTeam::CalculateMembersPerEnemy 8216F708 shares members out
     float m_fLastSeenTime;         // +0x84 PROVISIONAL name: game time; the lost status fades as it ages
     unsigned char m_Unknown88[0x90 - 0x88];
 };

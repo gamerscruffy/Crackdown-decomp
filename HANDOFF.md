@@ -1,7 +1,8 @@
-# Handoff (2026-12-07, session 108): build green, 5300 matched (+4)
-- cTeam MATCH: CanAddEnemy 82170068 (unsigned status compares, shared false exit via goto), CanReplaceEnemy 8216FF58, IsAnyoneWithinActivityVolume 8216DAC8, SortEnemiesByPriority 8216F568 (scoring inputs pre-loaded into locals; static predicate HigherPriority = 8216F6C8).
-- Functional: cTeam::AddEnemy 8216E9A0 (retail copies x/y/z float-wise into AddEnemyWithPosition's by-value arg: likely an unmodelled 3-float type).
-- New decls: RetTargetPriority 821F39E8 (PROVISIONAL, AiTargetingScalars.h, undefined), cPersistenceController::IsPositionInside 82136200 (PROVISIONAL), cEnemyInfo::SetStatus 8216B380, cTeam::AddEnemyWithPosition 8216EA30; cEnemyInfo +0x7C tie-break, +0x84 m_fLastSeenTime.
-- Next: CalculateMembersPerEnemy 8216F708 (asm fully read: share = prio/total*nMembers+0.5f, status 4 = active, +0x80 = members per enemy; assert names nNumTeamMembersNotAssigned/bNoEnemiesActive), member sort predicate 8216F8A8 (needs cGameBase+0x18 subobject slot 1), AddEnemyWithPosition 8216EA30.
-- Use `python -I work/runbuild.py --all --update` / `--fn X --diff` (PEDIFF_MAX=100 with tools/pediff.py for longer diffs); work/reg.py takes ADDR without 0x; never reg while a --update build runs.
+# Handoff (2026-12-07, session 109): build green, 5300 matched (tracker), 2780 functional (+3)
+- cTeam functional: CalculateMembersPerEnemy 8216F708 (body word-identical; only the shared float-literal base differs), HigherAssignmentScore 8216F8A8 (3 words: retail calls pB's RetUniqueID first), RetAssignmentScore 8216F968 (literal base).
+- Retail pins several float literals off one lis/addi base (820701F0 / 8207047C); ours does a lis per literal. Unsolved: likely blocks every multi-literal function.
+- New fields: cEnemyInfo +0x80 m_nMembersPerEnemy, cMemberInfo +0x40 double m_dAssignmentScore.
+- New helper: `python -I work/ourdis.py OURVA RETAILVA NWORDS` disassembles our linked copy (VA from build/cd.map).
+- Next: AssignMembersToEnemies 8216FA90 (1220 B; sorts with HigherAssignmentScore -> then make it static), AddEnemyWithPosition 8216EA30.
+- Use `python -I work/runbuild.py --all --update` / `--fn X --diff`; work/reg.py takes ADDR without 0x; never reg while a --update build runs.
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/, tools/dis.py.

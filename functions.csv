@@ -701,9 +701,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8216F278,192,4,0,functional,RetTotalDamageToEnemiesInflictedBy
 0x8216F520,68,4,0,matched,cTeam::EvaluateEnemies
 0x8216F568,352,5,0,matched,cTeam::SortEnemiesByPriority
-0x8216F708,412,1,0,todo,sub_8216F708
-0x8216F8A8,192,5,0,todo,sub_8216F8A8
-0x8216F968,296,4,0,todo,sub_8216F968
+0x8216F708,412,1,0,functional,cTeam::CalculateMembersPerEnemy
+0x8216F8A8,192,5,0,functional,HigherAssignmentScore
+0x8216F968,296,4,0,functional,cTeam::RetAssignmentScore
 0x8216FA90,1220,3,0,todo,sub_8216FA90
 0x8216FF58,272,5,0,matched,cTeam::CanReplaceEnemy
 0x82170068,296,3,0,matched,cTeam::CanAddEnemy

@@ -6,6 +6,7 @@
 #include "activitymanager/cActivityManager.h"
 #include "ai/cCharacterEntityIF.h"
 #include "ai/cAiPlayer.h"
+#include "ai/targeting/cAiTargetInfo.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTeamLeaderChangedEvent.h"
 #include "ai/aieventmanager/cAIEvent.h"
@@ -512,6 +513,110 @@ void cTeam::SortEnemiesByPriority()
         std::sort(m_Enemies.begin(), m_Enemies.end(), HigherPriority);
         m_bUnknownBE = true;
     }
+}
+
+// retail 8216F708, PROVISIONAL name. Each enemy gets its priority's share of the members (rounded); members left
+// over go one at a time to positive-priority enemies (or, when every share rounded to 0, to active ones).
+// Retail compiles out ASSERT(nNumTeamMembersNotAssigned == 0 || bNoEnemiesActive). Functional: the body matches
+// word for word, but retail reaches 0.5f and 0.0f off one lis/addi base (8207047C) where ours re-does the lis.
+void cTeam::CalculateMembersPerEnemy()
+{
+    cEnemyInfo** pBegin = m_Enemies.begin();
+    cEnemyInfo** pEnd = m_Enemies.end();
+    float fTotalPriority = 0.0f;
+    cEnemyInfo** it;
+    if (pBegin == pEnd)
+        return;
+    for (it = pBegin; it != pEnd; ++it)
+    {
+        cEnemyInfo* pInfo = *it;
+        fTotalPriority += pInfo->m_fPriority;
+        pInfo->m_nMembersPerEnemy = 0;
+    }
+
+    bool bAllSharesZero = true;
+    bool bNoEnemiesActive = true;
+    unsigned int nNumTeamMembersNotAssigned = m_Members.size();
+    float fNumTeamMembers = (float)nNumTeamMembersNotAssigned;
+    for (it = pBegin; it != pEnd; ++it)
+    {
+        unsigned int nShare = fTotalPriority > 0.0f
+            ? (unsigned int)((*it)->m_fPriority / fTotalPriority * fNumTeamMembers + 0.5f) : 0;
+        if (nShare != 0)
+            bAllSharesZero = false;
+        cEnemyInfo* pInfo = *it;
+        if ((unsigned int)pInfo->m_nStatus == 4 && !pInfo->m_bRemoved)
+            bNoEnemiesActive = false;
+        if (nNumTeamMembersNotAssigned == 0)
+            break;
+        if (nShare <= nNumTeamMembersNotAssigned)
+        {
+            nNumTeamMembersNotAssigned -= nShare;
+        }
+        else
+        {
+            nShare = nNumTeamMembersNotAssigned;
+            nNumTeamMembersNotAssigned = 0;
+        }
+        pInfo->m_nMembersPerEnemy = nShare;
+    }
+
+    if (bNoEnemiesActive)
+        return;
+
+    while (nNumTeamMembersNotAssigned != 0)
+    {
+        for (it = pBegin; it != pEnd; ++it)
+        {
+            if (nNumTeamMembersNotAssigned == 0)
+                return;
+            if ((bAllSharesZero && (unsigned int)(*it)->m_nStatus == 4 && !(*it)->m_bRemoved) ||
+                (*it)->m_fPriority > 0.0f)
+            {
+                (*it)->m_nMembersPerEnemy++;
+                nNumTeamMembersNotAssigned--;
+            }
+        }
+    }
+}
+
+// retail 8216F8A8 (name PROVISIONAL): AssignMembersToEnemies' sort order, higher score first, ties by the lower
+// RetUniqueID. Not static until AssignMembersToEnemies uses it. Functional: retail calls pB's RetUniqueID first
+// (ours calls pA's first whichever way the compare is written; an int local for pB's id splits the epilogue).
+bool HigherAssignmentScore(const cMemberInfo* pA, const cMemberInfo* pB)
+{
+    if (pA->m_dAssignmentScore > pB->m_dAssignmentScore)
+        return true;
+    if (pA->m_dAssignmentScore < pB->m_dAssignmentScore)
+        return false;
+    cGameBase* pEntityA = pA->m_pEntity;
+    cGameBase* pEntityB = pB->m_pEntity;
+    return (int)pEntityA->RetUniqueID() < (int)pEntityB->RetUniqueID();
+}
+
+// retail 8216F968 (name PROVISIONAL): how well pMemberInfo suits pEnemyInfo for AssignMembersToEnemies. 10000 when
+// the member can see the enemy, +1000 when it was the member the enemy last hit, plus up to 900 for closeness
+// (900 less a hundredth of the squared distance, never below 0). Functional: retail addresses all four float
+// literals off one lis/addi base (820701F0) where ours does a lis per literal.
+float cTeam::RetAssignmentScore(cMemberInfo* pMemberInfo, cEnemyInfo* pEnemyInfo)
+{
+    float fScore = 0.0f;
+    cGameBase* pMember = pMemberInfo->m_pEntity;
+    cGameBase* pEnemy = pEnemyInfo->m_pEntity;
+    cCharacterEntityIF* pCharacter = reinterpret_cast<cCharacterEntityIF*>(pMember);
+    if (pCharacter->m_TargetStack.FindTargetInfo(pEnemy)->m_bVisible)
+        fScore = 10000.0f;
+    if (pMember == static_cast<cGameBase*>(pEnemyInfo->m_pTeamMemberLastHit))
+        fScore += 1000.0f;
+    Fun_Runtime::Vec3 vMemberPosition = pMember->RetScriptPosition();
+    Fun_Runtime::Vec3 vEnemyPosition = pEnemy->RetScriptPosition();
+    __vector4 vDelta = __vsubfp(vMemberPosition.m_Vector, vEnemyPosition.m_Vector);
+    Fun_Runtime::Vec3 vDistSq;
+    vDistSq.m_Vector = __vmsum3fp(vDelta, vDelta);
+    float fDistance = vDistSq.m_Vector.x * 0.01f;
+    if (fDistance > 900.0f)
+        fDistance = 900.0f;
+    return (900.0f - fDistance) + fScore;
 }
 
 // retail 8216FF58. Replacing the lowest-priority enemy needs pEntity to outscore it by m_afConstraints[0].
