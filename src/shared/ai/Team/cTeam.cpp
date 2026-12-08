@@ -434,6 +434,36 @@ void cTeam::EvaluateEnemies()
     AssignMembersToEnemies();
 }
 
+// retail 82170068. pEntity's +0x114 record (not modelled) holds at +0x64 the index of its scalars in the team's set.
+// A friendly-fire rating (status 1) is refused unless every listed enemy is friendly fire. A known enemy may only be
+// re-rated to a status with a higher scalar; a new one needs a free slot or CanReplaceEnemy.
+bool cTeam::CanAddEnemy(cGameBase* pEntity, int nStatus)
+{
+    const char* pAIInfo = *(const char* const*)((const char*)pEntity + 0x114);
+    if (pAIInfo == 0)
+        return false;
+    if (nStatus == 1)
+    {
+        unsigned int nFriendlyFire = 0;
+        for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+        {
+            if ((*it)->m_nStatus == 1)
+                ++nFriendlyFire;
+        }
+        if (nFriendlyFire < m_Enemies.size())
+            return false;
+    }
+    cEnemyInfo* pEnemyInfo = FindEnemyInfo(pEntity);
+    if (pEnemyInfo)
+    {
+        const sAITargetingScalars& rScalars = m_pSideInfo->m_aScalars[*(const int*)(pAIInfo + 0x64)];
+        return rScalars.afStatusScalar[nStatus] > rScalars.afStatusScalar[pEnemyInfo->m_nStatus];
+    }
+    if (m_Enemies.size() == kMaxEnemies)
+        return CanReplaceEnemy(pEntity, nStatus);
+    return true;
+}
+
 // retail 82170660: script "SetOwnedVehicle". Drops the old vehicle (and its event subscriptions) and takes the new one.
 void cTeam::SetOwnedVehicle(cGameBase* pVehicle)
 {

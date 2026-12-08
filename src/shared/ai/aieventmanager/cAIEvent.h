@@ -193,6 +193,14 @@ public:
 
 #include "ai/aieventmanager/cAIEventManager.h"
 
+// Per-event-type list of child event types (a std::vector<int> each; PROVISIONAL names). Static initialisers in
+// IntVectorRegistrations.cpp push the children; cAIEventManager::AddSubscription (821E65F8) gives a subscription to a
+// type a chained copy for every child type.
+struct sIntVector { void* proxy; int* first; int* last; int* end; };
+extern void IntVector_PushBack(sIntVector* pVec, const int* pValue); // retail 821E8168
+
+extern sIntVector g_IntVectors[]; // retail 82DF59E0 (16-byte elements, indexed by event type)
+
 inline void* cAIEvent::operator new(size_t nSize)
 {
     return g_AIEventPool.Allocate(nSize);

@@ -12,6 +12,7 @@
 #include "gameobjectmanager/cGameBase.h"
 #include "cMemberInfo.h"
 #include "cEnemyInfo.h"
+#include "ai/targeting/AiTargetingScalars.h"
 
 class cCharacterEntityIF;
 
@@ -77,6 +78,11 @@ public:
     bool IsSetToBeDestroyed() { return m_bDestroy; } // retail 82149088 (no .pdata)
     void SetDestroyWhenEmpty(bool bDestroyWhenEmpty); // retail 8216F4E8 (no .pdata)
     bool IsSetToBeDestroyedWhenEmpty() { return m_bDestroyWhenEmpty; }             // retail 82149090 (no .pdata)
+    // retail 8216FF58 (name from retail strings; not decompiled): CanAddEnemy's answer when the enemy list is full.
+    bool CanReplaceEnemy(cGameBase* pEntity, int nStatus);
+    // retail 82170068 (name from retail strings): whether pEntity may be added (or re-rated) as an enemy with status
+    // nStatus, judged by the team's targeting scalars.
+    bool CanAddEnemy(cGameBase* pEntity, int nStatus);
     void SetOwnedVehicle(cGameBase* pVehicle);       // retail 82170660 (script name)
     void AcquireOwnedVehicle(cGameBase* pVehicle);   // retail 821706E0 PROVISIONAL name
     void ReleaseOwnedVehicle();                      // retail 82170838 PROVISIONAL name
@@ -94,7 +100,7 @@ public:
     bool m_bDestroy;                                          // +0xBC
     bool m_bDestroyWhenEmpty;                                 // +0xBD constructor argument
     bool m_bUnknownBE;                                        // +0xBE
-    void* m_pSideInfo;                                        // +0xC0 PROVISIONAL: a 0x19C-byte record in the array at 82DE23B4+0x20
+    sAITargetingScalarSet* m_pSideInfo;                       // +0xC0 PROVISIONAL: a 0x19C-byte record in the array at 82DE23B4+0x20
     unsigned int m_nUnknownC4;                                // +0xC4
     bool m_bStatusChangedSinceEvaluateEnemies;                // +0xC8
 };

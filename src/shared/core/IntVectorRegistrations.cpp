@@ -1,9 +1,6 @@
 // Static initialisers that each register one integer in a global std::vector<int> (retail 82AFD710 family; PROVISIONAL
 // names). Each TU's initialiser pushes its own ID; the push_back stays at its retail address until std::vector<int> is built.
-struct sIntVector { void* proxy; int* first; int* last; int* end; };
-extern void IntVector_PushBack(sIntVector* pVec, const int* pValue); // retail 821E8168
-
-extern sIntVector g_IntVectors[]; // retail 82DF59E0 (16-byte elements; PROVISIONAL array)
+#include "ai/aieventmanager/cAIEvent.h"
 
 void StaticInit_RegisterInt_82AFD710() // retail 82AFD710
 {
