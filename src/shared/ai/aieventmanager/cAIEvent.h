@@ -201,7 +201,7 @@ extern void IntVector_PushBack(sIntVector* pVec, const int* pValue); // retail 8
 
 extern sIntVector g_IntVectors[]; // retail 82DF59E0 (16-byte elements, indexed by event type)
 
-inline void* cAIEvent::operator new(size_t nSize)
+__forceinline void* cAIEvent::operator new(size_t nSize)
 {
     return g_AIEventPool.Allocate(nSize);
 }

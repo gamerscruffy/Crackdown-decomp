@@ -9,7 +9,7 @@
 class cTeamLeaderChangedEvent : public cAIEvent
 {
 public:
-    cTeamLeaderChangedEvent(cScriptHost* pTeam) : cAIEvent(AIE_TEAM_LEADER_CHANGED, pTeam) {}
+    __forceinline cTeamLeaderChangedEvent(cScriptHost* pTeam) : cAIEvent(AIE_TEAM_LEADER_CHANGED, pTeam) {}
 
     // +0x04 retail 8216A998 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

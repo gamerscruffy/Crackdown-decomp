@@ -9,7 +9,7 @@
 class cTeamEnemyRemovedEvent : public cTeamEntityEvent
 {
 public:
-    cTeamEnemyRemovedEvent(cScriptHost* pTeam, cGameBase* pEntity) : cTeamEntityEvent(AIE_TEAM_ENEMY_REMOVED, pTeam, pEntity) {}
+    __forceinline cTeamEnemyRemovedEvent(cScriptHost* pTeam, cGameBase* pEntity) : cTeamEntityEvent(AIE_TEAM_ENEMY_REMOVED, pTeam, pEntity) {}
 
     // +0x04 retail 8216A948 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

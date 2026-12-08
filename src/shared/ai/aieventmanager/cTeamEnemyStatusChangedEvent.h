@@ -9,7 +9,7 @@
 class cTeamEnemyStatusChangedEvent : public cTeamEntityEvent
 {
 public:
-    cTeamEnemyStatusChangedEvent(cScriptHost* pTeam, cGameBase* pEntity) : cTeamEntityEvent(AIE_TEAM_ENEMY_STATUS_CHANGED, pTeam, pEntity) {}
+    __forceinline cTeamEnemyStatusChangedEvent(cScriptHost* pTeam, cGameBase* pEntity) : cTeamEntityEvent(AIE_TEAM_ENEMY_STATUS_CHANGED, pTeam, pEntity) {}
 
     // +0x04 retail 8216A978 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

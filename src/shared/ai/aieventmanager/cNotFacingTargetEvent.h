@@ -9,7 +9,7 @@
 class cNotFacingTargetEvent : public cAIEvent
 {
 public:
-    cNotFacingTargetEvent(cScriptHost* pSource) : cAIEvent(AIE_NOT_FACING_TARGET, pSource) {}
+    __forceinline cNotFacingTargetEvent(cScriptHost* pSource) : cAIEvent(AIE_NOT_FACING_TARGET, pSource) {}
 
     // +0x04 retail 821EBE50 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

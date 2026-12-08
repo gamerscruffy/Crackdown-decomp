@@ -9,7 +9,7 @@
 class cTargetDiedEvent : public cAIEvent
 {
 public:
-    cTargetDiedEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_DIED, pSource) {}
+    __forceinline cTargetDiedEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_DIED, pSource) {}
 
     // +0x04 retail 821EBE10 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

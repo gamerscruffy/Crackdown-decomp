@@ -10,7 +10,7 @@
 class cProximityEvent : public cAIEvent
 {
 public:
-    cProximityEvent(int nType, cScriptHost* pHost, unsigned int nCheckID) : cAIEvent(nType, pHost)
+    __forceinline cProximityEvent(int nType, cScriptHost* pHost, unsigned int nCheckID) : cAIEvent(nType, pHost)
     {
         m_nCheckID = nCheckID;
     }
@@ -24,7 +24,7 @@ public:
 class cTargetInProximityEvent : public cProximityEvent
 {
 public:
-    cTargetInProximityEvent(cScriptHost* pHost, unsigned int nCheckID)
+    __forceinline cTargetInProximityEvent(cScriptHost* pHost, unsigned int nCheckID)
         : cProximityEvent(AIE_TARGET_IN_PROXIMITY, pHost, nCheckID) {}
 
     // +0x04 retail 82172C28 (no .pdata)
@@ -37,7 +37,7 @@ public:
 class cTargetNotInProximityEvent : public cProximityEvent
 {
 public:
-    cTargetNotInProximityEvent(cScriptHost* pHost, unsigned int nCheckID)
+    __forceinline cTargetNotInProximityEvent(cScriptHost* pHost, unsigned int nCheckID)
         : cProximityEvent(AIE_TARGET_NOT_IN_PROXIMITY, pHost, nCheckID) {}
 
     // +0x04 retail 82172C50 (no .pdata)

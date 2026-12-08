@@ -9,7 +9,7 @@
 class cObjectTargetLostEvent : public cAIEvent
 {
 public:
-    cObjectTargetLostEvent(cScriptHost* pSource) : cAIEvent(AIE_OBJECT_TARGET_LOST, pSource) {}
+    __forceinline cObjectTargetLostEvent(cScriptHost* pSource) : cAIEvent(AIE_OBJECT_TARGET_LOST, pSource) {}
 
     // +0x04 retail 821EBFF0 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

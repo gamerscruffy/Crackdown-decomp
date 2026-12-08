@@ -9,7 +9,7 @@
 class cTargetEnteredVehicleEvent : public cAIEvent
 {
 public:
-    cTargetEnteredVehicleEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_ENTERED_VEHICLE, pSource) {}
+    __forceinline cTargetEnteredVehicleEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_ENTERED_VEHICLE, pSource) {}
 
     // +0x04 retail 821EC040 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

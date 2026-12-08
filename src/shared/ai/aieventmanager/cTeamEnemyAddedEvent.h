@@ -9,7 +9,7 @@
 class cTeamEnemyAddedEvent : public cTeamEntityEvent
 {
 public:
-    cTeamEnemyAddedEvent(cScriptHost* pTeam, cGameBase* pEntity) : cTeamEntityEvent(AIE_TEAM_ENEMY_ADDED, pTeam, pEntity) {}
+    __forceinline cTeamEnemyAddedEvent(cScriptHost* pTeam, cGameBase* pEntity) : cTeamEntityEvent(AIE_TEAM_ENEMY_ADDED, pTeam, pEntity) {}
 
     // +0x04 retail 8216A938 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

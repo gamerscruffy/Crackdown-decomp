@@ -58,14 +58,24 @@ void cProximityCheck::Update()
     {
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cTargetInProximityEvent(m_pHost, m_nID));
+            cTargetInProximityEvent* pEvent = (cTargetInProximityEvent*)g_AIEventPool.Allocate(sizeof(cTargetInProximityEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetInProximityEvent(m_pHost, m_nID);
+            }
+            pManager->Post(pEvent);
         }
     }
     else if (m_bInProximity && !bInProximity)
     {
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cTargetNotInProximityEvent(m_pHost, m_nID));
+            cTargetNotInProximityEvent* pEvent = (cTargetNotInProximityEvent*)g_AIEventPool.Allocate(sizeof(cTargetNotInProximityEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetNotInProximityEvent(m_pHost, m_nID);
+            }
+            pManager->Post(pEvent);
         }
     }
     m_bInProximity = bInProximity;

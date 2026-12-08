@@ -64,7 +64,12 @@ void cTeam::RemoveEntity(cGameBase* pEntity)
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cTeamMemberRemovedEvent(this, pEntity));
+                cTeamMemberRemovedEvent* pEvent = (cTeamMemberRemovedEvent*)g_AIEventPool.Allocate(sizeof(cTeamMemberRemovedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cTeamMemberRemovedEvent(this, pEntity);
+                }
+                pManager->Post(pEvent);
             }
             CallMethod("OnTeamMemberRemoved", "p", static_cast<cScriptHost*>(pEntity));
             if (*it == m_pLeader)
@@ -411,7 +416,12 @@ void cTeam::SetLeader(cGameBase* pEntity)
     cAIEventManager* pManager = g_pAIEventManager;
     if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
     {
-        pManager->Post(new cTeamLeaderChangedEvent(this));
+        cTeamLeaderChangedEvent* pEvent = (cTeamLeaderChangedEvent*)g_AIEventPool.Allocate(sizeof(cTeamLeaderChangedEvent));
+        if (pEvent != 0)
+        {
+            ::new (pEvent) cTeamLeaderChangedEvent(this);
+        }
+        pManager->Post(pEvent);
     }
 }
 
@@ -443,7 +453,12 @@ void cTeam::RemoveEnemy(cGameBase* pEntity)
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cTeamEnemyRemovedEvent(this, pEntity));
+                cTeamEnemyRemovedEvent* pEvent = (cTeamEnemyRemovedEvent*)g_AIEventPool.Allocate(sizeof(cTeamEnemyRemovedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cTeamEnemyRemovedEvent(this, pEntity);
+                }
+                pManager->Post(pEvent);
             }
             for (cMemberInfo** ppMember = m_Members.begin(); ppMember != m_Members.end(); ++ppMember)
             {

@@ -1,9 +1,8 @@
-﻿# Handoff (2026-12-08, session 119): build green, 5426 MATCH in last full build (tracker 5435 matched), 2788 functional
-- Exposure layout: helpers in script/exposure/cFunctorFactory.h, stand-ins in script/ExposedStandIns.h. cGameBase's 82394C18 and cNonGameBase's 82398350 moved to their owner .cpp files (both still MATCH); `python -I work/exposure_owners.py [ADDR]` lists owner evidence (address neighbours, named targets, vcall thunks) for the rest.
-- 31 script method exposures: 30 MATCH, incl. cGameBase's 82394C18/82398350 (RetUniqueID needs a 0x18 this-adjustor stand-in). New generic `CreateMethodAt<LINE, C>` helper for unmodelled cFunctorFactory.h lines (0x50/0x5C/0x68/0x76/0x94).
-- `python -I work/genexpose.py ADDR [--apply]` generates an exposure from its Ghidra C (stand-ins + body); then reg + build. Fails loudly on adjustors / missing factories.
-- DIFF: 821C2300 (756/772): CacheRoute/CachePatrolRoute and RetRoute/RetPatrolRoute bind one function each; try a single member per address.
-- Next: apply staged `work/s119_fac.py` (MakeFunctor_821FA540, "NotifyCustomEvent" name folded), declare ExposeNewBoundCall in cExposeManager.h, then generate 821F9300 / 8255CC48.
-- Full-build results vary run to run: ~9-14 matched functions (Lua API, FunMalloc, cFile, functor factories) DIFF in one --all run and MATCH in the next (`--fn` matches). Not caused by a specific edit; see trail learning.
-- cGameBase +0x184 renamed m_nAudioHandle. Blocked: ~cGameBase 82395F48 (needs 82257BE0 audio release), 82397C80 (see docs/BLOCKED.md).
-- Use work/runbuild.py, never tools/build.py directly.
+﻿# Handoff (2026-12-08, session 120): build green, 5434 MATCH in last full build (tracker 5443 matched), 2785 functional
+- AI event posts now match. The fix: an explicit `g_AIEventPool.Allocate` + `if (p) ::new (p) T(...)` + `Post(p)`, `__forceinline` event ctors, and noinline `cSmallBlockAllocator::Allocate` / `cScriptHost::Subscribe` (trail learning). New matches: cTeam::SetLeader, sAiTimer::Update, cScriptHost::Subscribe/NotifyCustomEvent (new cCustomEvent.h, AIE_CUSTOM), factories 821FA540/821E85C8, exposures 821F9300/8255CC48.
+- The other rewritten event sites (cAiTargetInfo::Update*Info, cTeam::RemoveEntity/RemoveEnemy, cProximityCheck::Update) are still DIFF: diff them next, since the event part should now be right.
+- Next: the 0x60-byte NPC events, out-of-line ctors 82140388/498/568/638 (AIE 131..134, vtables 8207C23C/60/84/A8): derive from cTeamEntityEvent, add a w=1 position at +0x50 (RetScriptPosition 82149170), deleting dtor 82484658. Don't force-inline these ctors. 82140298 is a similar 208-byte ctor.
+- Possibly flaky DIFFs seen in one --all run: RemoveCommand, ~cThreadManager, cLocalPlayer ctor, LoadPlayerChunk, cParticleEffectResource ctor (no changed headers involved). Recheck after the next full build.
+- DIFF: 821C2300 (756/772): CacheRoute/CachePatrolRoute and RetRoute/RetPatrolRoute bind one function each.
+- Blocked: cScriptHost::OnEvent 8255D010 and the AI time-budget singleton 82A13D68 (docs/BLOCKED.md).
+- Use work/runbuild.py, never tools/build.py directly. Don't edit functions.csv while an --update build runs.

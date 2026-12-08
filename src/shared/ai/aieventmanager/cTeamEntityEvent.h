@@ -11,7 +11,7 @@
 class cTeamEntityEvent : public cAIEvent
 {
 public:
-    cTeamEntityEvent(int nType, cScriptHost* pTeam, cGameBase* pEntity) : cAIEvent(nType, pTeam), m_pEntity(pEntity) {}
+    __forceinline cTeamEntityEvent(int nType, cScriptHost* pTeam, cGameBase* pEntity) : cAIEvent(nType, pTeam), m_pEntity(pEntity) {}
 
     // +0x1C retail 82140458 (no .pdata): needs the entity as well as the source.
     virtual bool HasSource() const { return cAIEvent::HasSource() && m_pEntity != 0; }

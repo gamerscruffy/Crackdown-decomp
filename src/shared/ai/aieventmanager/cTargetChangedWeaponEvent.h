@@ -9,7 +9,7 @@
 class cTargetChangedWeaponEvent : public cAIEvent
 {
 public:
-    cTargetChangedWeaponEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_CHANGED_WEAPON, pSource) {}
+    __forceinline cTargetChangedWeaponEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_CHANGED_WEAPON, pSource) {}
 
     // +0x04 retail 821EBE30 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

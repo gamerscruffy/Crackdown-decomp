@@ -329,6 +329,14 @@ sFunctor_821F4718* MakeFunctor_821F4718(int nTarget, __int64 nPayload) // retail
     return new((eMemType)0x37, "cFunctorFactory.h", 0x3e) sFunctor_821F4718(nTarget, nPayload);
 }
 
+// Both callers expose "NotifyCustomEvent", so LTCG folds the name into the body (r3 is ignored).
+struct sFunctorTargetBase_821FA540 { sFunctorTargetBase_821FA540(int nTarget) : m_nTarget(nTarget) {} virtual void Call() = 0; int m_nTarget; };
+struct sFunctor_821FA540 : sFunctorTargetBase_821FA540 { sFunctor_821FA540(int nTarget, __int64 nPayload) : sFunctorTargetBase_821FA540(nTarget) { *(__int64*)m_aPayload = nPayload; } virtual void Call(); unsigned int m_aPayload[2]; };
+sFunctor_821FA540* MakeFunctor_821FA540(int nUnused, __int64 nPayload) // retail 821FA540
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0x3e) sFunctor_821FA540((int)"NotifyCustomEvent", nPayload);
+}
+
 struct sFunctor_821FDF38 { sFunctor_821FDF38(int nTarget, __int64 nPayload) : m_nTarget(nTarget) { *(__int64*)m_aPayload = nPayload; } virtual void Call(); int m_nTarget; unsigned int m_aPayload[2]; };
 sFunctor_821FDF38* MakeFunctor_821FDF38(int nTarget, __int64 nPayload) // retail 821FDF38
 {
@@ -642,4 +650,10 @@ struct sFunctorNamed_8217AD18 : sFunctorNamedBase { sFunctorNamed_8217AD18(int n
 sFunctorNamed_8217AD18* MakeFunctor_8217AD18(int nUnused, int nA, int nB) // retail 8217AD18
 {
     return new((eMemType)0x37, "cFunctorFactory.h", 0xd4) sFunctorNamed_8217AD18((int)"AILib", nA, nB);
+}
+
+struct sFunctorNamed_821E85C8 : sFunctorNamedBase { sFunctorNamed_821E85C8(int nSelf, int nA, int nB) : sFunctorNamedBase(nA, nSelf), m_nB(nB) {} virtual void Call(); int m_nB; };
+sFunctorNamed_821E85C8* MakeFunctor_821E85C8(int nUnused, int nA, int nB) // retail 821E85C8
+{
+    return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctorNamed_821E85C8((int)"cAIEventSubscription", nA, nB);
 }

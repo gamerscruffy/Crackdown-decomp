@@ -15,5 +15,7 @@ extern sLuaDefaults g_LuaDefaults;       // retail 82C636E0 (PROVISIONAL: shared
 int ExposePushObject(lua_State* L, cScriptHost* pObj);      // retail 82560B30
 void ExposePushVector3(lua_State* L, const float* pVector); // retail 82560B90
 void ExposePushMatrix(lua_State* L, const float* pMatrix);  // retail 82560CE0
+class cExposeBoundCall;
+cExposeBoundCall* ExposeNewBoundCall(int nTarget, __int64 nPayload); // retail 82564970
 
 #endif // CEXPOSEMANAGER_H

@@ -9,7 +9,7 @@
 class cTargetDeletedEvent : public cAIEvent
 {
 public:
-    cTargetDeletedEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_DELETED, pSource) {}
+    __forceinline cTargetDeletedEvent(cScriptHost* pSource) : cAIEvent(AIE_TARGET_DELETED, pSource) {}
 
     // +0x04 retail 821EBE20 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

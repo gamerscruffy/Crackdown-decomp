@@ -14,6 +14,7 @@
 #include "script/cExposeManager.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cAIEventSubscription.h"
+#include "ai/aieventmanager/cCustomEvent.h"
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
@@ -37,11 +38,15 @@ cScriptHost::~cScriptHost()
 cAIEventSubscription* cScriptHost::Subscribe(unsigned int eEventType, cScriptHost* pSourceFilter,
                                              unsigned int nUserData) // retail 8255D0B0
 {
-    // Inlined cAIEventManager::Subscribe: the manager is loaded before the allocation. Retail calls Allocate
-    // (82140960) out of line here; our LTCG inlines it (an inline manager Subscribe gets outlined instead).
+    // Inlined cAIEventManager::Subscribe: the manager is loaded before the allocation. The explicit null-checked
+    // placement (not a new-expression) keeps retail's single Post/return tail for the null case.
     cAIEventManager* pManager = g_pAIEventManager;
-    cAIEventSubscription* pSubscription = new (g_AIEventSubscriptionPool.Allocate(sizeof(cAIEventSubscription)))
-        cAIEventSubscription(this, pSourceFilter, eEventType, nUserData);
+    cAIEventSubscription* pSubscription =
+        (cAIEventSubscription*)g_AIEventSubscriptionPool.Allocate(sizeof(cAIEventSubscription));
+    if (pSubscription != 0)
+    {
+        new (pSubscription) cAIEventSubscription(this, pSourceFilter, eEventType, nUserData);
+    }
     pManager->AddSubscription(pSubscription);
     return pSubscription;
 }
@@ -49,6 +54,18 @@ cAIEventSubscription* cScriptHost::Subscribe(unsigned int eEventType, cScriptHos
 cAIEventSubscription* cScriptHost::Unsubscribe(cAIEventSubscription* pSubscription) // retail 8255D120
 {
     return g_pAIEventManager->Unsubscribe(pSubscription);
+}
+
+cCustomEvent* cScriptHost::NotifyCustomEvent(unsigned int nCustomID) // retail 8255D1F8
+{
+    cAIEventManager* pManager = g_pAIEventManager;
+    cCustomEvent* pEvent = (cCustomEvent*)g_AIEventPool.Allocate(sizeof(cCustomEvent));
+    if (pEvent != 0)
+    {
+        ::new (pEvent) cCustomEvent(this, nCustomID);
+    }
+    pManager->Post(pEvent);
+    return pEvent;
 }
 
 void cScriptHost::RetState(lua_State* L)

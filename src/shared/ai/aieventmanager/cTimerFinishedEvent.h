@@ -11,7 +11,7 @@
 class cTimerFinishedEvent : public cAIEvent
 {
 public:
-    cTimerFinishedEvent(cScriptHost* pOwner, unsigned int nTimerID) : cAIEvent(AIE_TIMER_FINISHED, pOwner)
+    __forceinline cTimerFinishedEvent(cScriptHost* pOwner, unsigned int nTimerID) : cAIEvent(AIE_TIMER_FINISHED, pOwner)
     {
         m_nTimerID = nTimerID;
     }

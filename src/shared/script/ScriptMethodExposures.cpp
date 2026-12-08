@@ -3,6 +3,7 @@
 #include "script/exposure/cFunctorFactory.h"
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
+#include "script/cExposeManager.h"
 #include "ai/aieventmanager/cProximityEvent.h"
 #include "ai/aieventmanager/cTimerFinishedEvent.h"
 
@@ -1415,6 +1416,26 @@ void ExposeMethods_825656C8(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back(CreateMethod("AddTimeOfDayEvent", &cExposedTarget_82567018::AddTimeOfDayEvent));
     pTable->m_Methods.push_back(CreateConstMethod("RemoveTimeOfDayEvent", &cExposedTarget_825670C8::RemoveTimeOfDayEvent));
     pTable->m_Methods.push_back(CreateConstMethod("RetTimeOfDayEvent", &cExposedTarget_82567160::RetTimeOfDayEvent));
+}
+
+// retail 821F9300
+void ExposeMethods_821F9300(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821FA540((int)"NotifyCustomEvent", MethodPayload(&cExposedTarget_8255D1F8::NotifyCustomEvent)));
+    pTable->m_Methods.push_back(CreateMethod("RetName", &cExposedTarget_821F74A8::RetName));
+}
+
+// retail 8255CC48
+void ExposeMethods_8255CC48(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)ExposeNewBoundCall((int)"Subscribe", MethodPayload(&cExposedTarget_8255D090::Subscribe)));
+    pTable->m_Methods.push_back(CreateMethod("SubscribeWithID", &cExposedTarget_8255D090::SubscribeWithID));
+    pTable->m_Methods.push_back((sScriptMethodBase*)ExposeNewBoundCall((int)"SubscribeImmediate", MethodPayload(&cExposedTarget_8255D0B0::SubscribeImmediate)));
+    pTable->m_Methods.push_back(CreateConstMethod("Unsubscribe", &cExposedTarget_8255D120::Unsubscribe));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821FA540((int)"NotifyCustomEvent", MethodPayload(&cExposedTarget_8255D1F8::NotifyCustomEvent)));
+    pTable->m_Methods.push_back(CreateMethod("RetName", &cExposedTarget_82564D58::RetName));
+    pTable->m_Methods.push_back(CreateConstMethod("RetPosition", &cExposedTarget_82564D70::RetPosition));
+    pTable->m_Methods.push_back(CreateMethod("TerminateScript", &cExposedTarget_8255CFE8::TerminateScript));
 }
 
 // retail 82481408

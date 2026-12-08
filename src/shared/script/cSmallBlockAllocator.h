@@ -10,7 +10,7 @@
 class cSmallBlockAllocator
 {
 public:
-    void* Allocate(unsigned int nSize); // retail 82140960: pops the free list, else falls back to FunMalloc (line 0x5B)
+    __declspec(noinline) void* Allocate(unsigned int nSize); // retail 82140960 (retail callers seen call it out of line): pops the free list, else falls back to FunMalloc (line 0x5B)
     __declspec(noinline) void Free(void* pBlock); // retail 821409C0 (retail callers never inline it): pushes onto the free list, else cMemoryBlock::Deallocate
     void Init();                        // retail 821E37B0 (not decompiled yet): allocates the pool, threads the free list
 

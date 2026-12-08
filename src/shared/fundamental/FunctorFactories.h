@@ -75,6 +75,7 @@ struct sFunctor_82316DB0;
 struct sFunctor_8236B478;
 struct sFunctor_8236B4E8;
 struct sFunctor_8239CFD8;
+struct sFunctor_821FA540;
 struct sFunctor_8239D048;
 struct sFunctor_8239D0B8;
 struct sFunctor_823CDA80;
@@ -109,6 +110,7 @@ struct sFunctorNamed_82178BA8;
 struct sFunctorNamed_82178C28;
 struct sFunctorNamed_8217AC98;
 struct sFunctorNamed_8217AD18;
+struct sFunctorNamed_821E85C8;
 
 __declspec(noinline) sFunctor_82177E18* MakeFunctor_82177E18(int nTarget, __int64 nPayload);
 __declspec(noinline) sFunctor_82177E88* MakeFunctor_82177E88(int nTarget, __int64 nPayload);
@@ -182,6 +184,7 @@ __declspec(noinline) sFunctor_82316DB0* MakeFunctor_82316DB0(int nTarget, __int6
 __declspec(noinline) sFunctor_8236B478* MakeFunctor_8236B478(int nTarget, __int64 nPayload);
 __declspec(noinline) sFunctor_8236B4E8* MakeFunctor_8236B4E8(int nTarget, __int64 nPayload);
 __declspec(noinline) sFunctor_8239CFD8* MakeFunctor_8239CFD8(int nTarget, __int64 nPayload);
+__declspec(noinline) sFunctor_821FA540* MakeFunctor_821FA540(int nUnused, __int64 nPayload);
 __declspec(noinline) sFunctor_8239D048* MakeFunctor_8239D048(int nTarget, __int64 nPayload);
 __declspec(noinline) sFunctor_8239D0B8* MakeFunctor_8239D0B8(int nTarget, __int64 nPayload);
 __declspec(noinline) sFunctor_823CDA80* MakeFunctor_823CDA80(int nTarget, __int64 nPayload);
@@ -216,5 +219,6 @@ __declspec(noinline) sFunctorNamed_82178BA8* MakeFunctor_82178BA8(int nUnused, i
 __declspec(noinline) sFunctorNamed_82178C28* MakeFunctor_82178C28(int nUnused, int nA, int nB);
 __declspec(noinline) sFunctorNamed_8217AC98* MakeFunctor_8217AC98(int nUnused, int nA, int nB);
 __declspec(noinline) sFunctorNamed_8217AD18* MakeFunctor_8217AD18(int nUnused, int nA, int nB);
+__declspec(noinline) sFunctorNamed_821E85C8* MakeFunctor_821E85C8(int nUnused, int nA, int nB);
 
 #endif // FUNCTORFACTORIES_H

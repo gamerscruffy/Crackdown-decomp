@@ -33,7 +33,12 @@ void sAiTimer::Update(float fDeltaTime)
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cTimerFinishedEvent(m_pOwner, m_nHandle));
+                cTimerFinishedEvent* pEvent = (cTimerFinishedEvent*)g_AIEventPool.Allocate(sizeof(cTimerFinishedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cTimerFinishedEvent(m_pOwner, m_nHandle);
+                }
+                pManager->Post(pEvent);
             }
             if (m_bLooping)
             {

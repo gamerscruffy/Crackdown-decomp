@@ -9,7 +9,7 @@
 class cLeanOverWallEvent : public cAIEvent
 {
 public:
-    cLeanOverWallEvent(cScriptHost* pSource) : cAIEvent(AIE_LEAN_OVER_WALL, pSource) {}
+    __forceinline cLeanOverWallEvent(cScriptHost* pSource) : cAIEvent(AIE_LEAN_OVER_WALL, pSource) {}
 
     // +0x04 retail 821EC060 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

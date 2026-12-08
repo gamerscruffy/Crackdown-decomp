@@ -41,9 +41,11 @@ public:
 
     // retail 8255D0B0 (RuffKing: AI::cAIEventHandler::Subscribe; CD1 keeps it on cScriptHost). Allocates a
     // subscription from g_AIEventSubscriptionPool and hands it to g_pAIEventManager.
-    cAIEventSubscription* Subscribe(unsigned int eEventType, cScriptHost* pSourceFilter, unsigned int nUserData);
+    __declspec(noinline) cAIEventSubscription* Subscribe(unsigned int eEventType, cScriptHost* pSourceFilter, unsigned int nUserData);
     // retail 8255D120 (no .pdata; RuffKing: AI::cAIEventHandler::Unsubscribe): forwards to g_pAIEventManager.
     cAIEventSubscription* Unsubscribe(cAIEventSubscription* pSubscription);
+    // retail 8255D1F8 (script "NotifyCustomEvent"): posts an AIE_CUSTOM event from this host carrying nCustomID.
+    class cCustomEvent* NotifyCustomEvent(unsigned int nCustomID);
     void RetState(lua_State* L);                // retail 8255D130 PROVISIONAL name: pushes the result of the instance's Lua RetState()
     void PushInstanceTable(lua_State* L);       // retail 8255D2E0 PROVISIONAL name: pushes InstanceTable[this]
     void CreateInstanceTable(lua_State* L);     // retail 8255D3B8 PROVISIONAL name: creates InstanceTable[this] and pushes it

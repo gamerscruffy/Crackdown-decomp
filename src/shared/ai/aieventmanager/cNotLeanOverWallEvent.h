@@ -9,7 +9,7 @@
 class cNotLeanOverWallEvent : public cAIEvent
 {
 public:
-    cNotLeanOverWallEvent(cScriptHost* pSource) : cAIEvent(AIE_NOT_LEAN_OVER_WALL, pSource) {}
+    __forceinline cNotLeanOverWallEvent(cScriptHost* pSource) : cAIEvent(AIE_NOT_LEAN_OVER_WALL, pSource) {}
 
     // +0x04 retail 821EC070 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }

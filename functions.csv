@@ -693,7 +693,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216E598,96,4,0,functional,cTeam::RetHighestPriorityEnemyInfo
 0x8216E5F8,64,3,0,matched,cTeam::RetHighestPriorityEnemyStatus
 0x8216E798,164,3,0,functional,cTeam::RetMemberWithName
-0x8216E910,140,3,0,functional,cTeam::SetLeader
+0x8216E910,140,3,0,matched,cTeam::SetLeader
 0x8216E9A0,144,3,0,functional,cTeam::AddEnemy
 0x8216EA30,1196,3,0,todo,cTeam::AddEnemyWithPosition
 0x8216EEE0,720,3,0,functional,cTeam::RemoveEnemy
@@ -732,7 +732,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82171960,316,3,0,todo,sub_82171960
 0x82171AA0,704,3,0,todo,sub_82171AA0
 0x82171D80,248,5,0,functional,sAiTimer::sAiTimer
-0x82171E78,248,3,0,functional,sAiTimer::Update
+0x82171E78,248,3,0,matched,sAiTimer::Update
 0x82171F70,168,3,0,matched,cAiTimerManager::StaticCreateClass
 0x82172018,848,3,0,matched,ExposeMethods_82172018
 0x82172368,272,3,0,functional,cAiTimerManager::cAiTimerManager
@@ -2183,7 +2183,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E8110,84,4,0,todo,sub_821E8110
 0x821E8168,328,5,0,todo,sub_821E8168
 0x821E82B0,792,3,0,todo,sub_821E82B0
-0x821E85C8,124,5,0,todo,sub_821E85C8
+0x821E85C8,124,5,0,matched,MakeFunctor_821E85C8
 0x821E8648,64,3,0,functional,UseFirstOf
 0x821E8688,144,4,0,todo,sub_821E8688
 0x821E8718,148,4,0,todo,sub_821E8718
@@ -2378,7 +2378,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F89A0,856,4,0,todo,sub_821F89A0
 0x821F91B8,156,3,0,todo,sub_821F91B8
 0x821F9258,168,3,0,matched,cAmbientCrimeType::StaticCreateClass
-0x821F9300,216,5,0,todo,sub_821F9300
+0x821F9300,216,5,0,matched,ExposeMethods_821F9300
 0x821F93D8,404,3,0,functional,cAmbientCrimeType::CanSpawnInstance
 0x821F9570,376,3,0,functional,cAmbientCrimeType::CreateInstance
 0x821F96E8,296,3,0,functional,cAmbientCrimeType::DestroyInstance
@@ -2398,7 +2398,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821FA3D8,152,3,0,todo,sub_821FA3D8
 0x821FA470,100,3,0,matched,MakeFunctor_821FA470
 0x821FA4D8,100,3,0,matched,MakeFunctor_821FA4D8
-0x821FA540,124,4,0,todo,sub_821FA540
+0x821FA540,124,4,0,matched,MakeFunctor_821FA540
 0x821FA5C0,212,4,0,matched,Linear_821FA5C0
 0x821FA698,104,5,0,matched,DeletingDtor_821FA698
 0x821FA700,304,3,0,functional,Linear_821FA700
@@ -10390,13 +10390,13 @@ address,size,prolog_insns,has_eh,status,name
 0x8255C498,1520,3,0,todo,sub_8255C498
 0x8255CB18,104,4,0,functional,cScriptManager::MakeNew
 0x8255CBA0,168,3,0,matched,cScriptHost::StaticCreateClass
-0x8255CC48,716,3,0,todo,sub_8255CC48
+0x8255CC48,716,3,0,matched,ExposeMethods_8255CC48
 0x8255CF18,104,5,0,matched,DeletingDtor_8255CF18
 0x8255CF80,104,4,0,functional,cScriptHost::~cScriptHost
 0x8255D010,128,6,0,todo,sub_8255D010
-0x8255D0B0,108,3,0,functional,cScriptHost::Subscribe
+0x8255D0B0,108,3,0,matched,cScriptHost::Subscribe
 0x8255D130,200,4,0,functional,cScriptHost::RetState
-0x8255D1F8,132,3,0,todo,sub_8255D1F8
+0x8255D1F8,132,3,0,matched,cScriptHost::NotifyCustomEvent
 0x8255D280,96,5,0,matched,cScriptHost::RetDebugString
 0x8255D2E0,212,5,0,functional,cScriptHost::PushInstanceTable
 0x8255D3B8,944,3,0,functional,cScriptHost::CreateInstanceTable

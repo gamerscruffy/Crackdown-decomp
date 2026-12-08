@@ -204,7 +204,12 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cTargetEnteredVehicleEvent(this));
+                cTargetEnteredVehicleEvent* pEvent = (cTargetEnteredVehicleEvent*)g_AIEventPool.Allocate(sizeof(cTargetEnteredVehicleEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cTargetEnteredVehicleEvent(this);
+                }
+                pManager->Post(pEvent);
             }
         }
     }
@@ -213,7 +218,12 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cTargetExitedVehicleEvent(this));
+            cTargetExitedVehicleEvent* pEvent = (cTargetExitedVehicleEvent*)g_AIEventPool.Allocate(sizeof(cTargetExitedVehicleEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetExitedVehicleEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 
@@ -222,7 +232,12 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cTargetDiedEvent(this));
+            cTargetDiedEvent* pEvent = (cTargetDiedEvent*)g_AIEventPool.Allocate(sizeof(cTargetDiedEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetDiedEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 
@@ -231,7 +246,12 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cTargetDeletedEvent(this));
+            cTargetDeletedEvent* pEvent = (cTargetDeletedEvent*)g_AIEventPool.Allocate(sizeof(cTargetDeletedEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetDeletedEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 
@@ -240,7 +260,12 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cTargetChangedWeaponEvent(this));
+            cTargetChangedWeaponEvent* pEvent = (cTargetChangedWeaponEvent*)g_AIEventPool.Allocate(sizeof(cTargetChangedWeaponEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetChangedWeaponEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 }
@@ -258,7 +283,12 @@ void cAiTargetInfo::UpdateTargetFacingMeInfo()
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cTargetFacingMeEvent(this));
+                cTargetFacingMeEvent* pEvent = (cTargetFacingMeEvent*)g_AIEventPool.Allocate(sizeof(cTargetFacingMeEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cTargetFacingMeEvent(this);
+                }
+                pManager->Post(pEvent);
             }
         }
     }
@@ -267,7 +297,12 @@ void cAiTargetInfo::UpdateTargetFacingMeInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cTargetNotFacingMeEvent(this));
+            cTargetNotFacingMeEvent* pEvent = (cTargetNotFacingMeEvent*)g_AIEventPool.Allocate(sizeof(cTargetNotFacingMeEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetNotFacingMeEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 }
@@ -285,7 +320,12 @@ void cAiTargetInfo::UpdateFacingTargetInfo()
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cFacingTargetEvent(this));
+                cFacingTargetEvent* pEvent = (cFacingTargetEvent*)g_AIEventPool.Allocate(sizeof(cFacingTargetEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cFacingTargetEvent(this);
+                }
+                pManager->Post(pEvent);
             }
         }
     }
@@ -294,7 +334,12 @@ void cAiTargetInfo::UpdateFacingTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cNotFacingTargetEvent(this));
+            cNotFacingTargetEvent* pEvent = (cNotFacingTargetEvent*)g_AIEventPool.Allocate(sizeof(cNotFacingTargetEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cNotFacingTargetEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 }
@@ -312,7 +357,12 @@ void cAiTargetInfo::UpdateCombatTargetInfo()
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cCombatTargetFoundEvent(this));
+                cCombatTargetFoundEvent* pEvent = (cCombatTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cCombatTargetFoundEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cCombatTargetFoundEvent(this);
+                }
+                pManager->Post(pEvent);
             }
         }
     }
@@ -321,7 +371,12 @@ void cAiTargetInfo::UpdateCombatTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cCombatTargetLostEvent(this));
+            cCombatTargetLostEvent* pEvent = (cCombatTargetLostEvent*)g_AIEventPool.Allocate(sizeof(cCombatTargetLostEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cCombatTargetLostEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 }
@@ -339,7 +394,12 @@ void cAiTargetInfo::UpdateObjectTargetInfo()
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cObjectTargetFoundEvent(this));
+                cObjectTargetFoundEvent* pEvent = (cObjectTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cObjectTargetFoundEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cObjectTargetFoundEvent(this);
+                }
+                pManager->Post(pEvent);
             }
         }
     }
@@ -348,7 +408,12 @@ void cAiTargetInfo::UpdateObjectTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cObjectTargetLostEvent(this));
+            cObjectTargetLostEvent* pEvent = (cObjectTargetLostEvent*)g_AIEventPool.Allocate(sizeof(cObjectTargetLostEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cObjectTargetLostEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 }
@@ -366,7 +431,12 @@ void cAiTargetInfo::UpdateVehicleTargetInfo()
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cVehicleTargetFoundEvent(this));
+                cVehicleTargetFoundEvent* pEvent = (cVehicleTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cVehicleTargetFoundEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cVehicleTargetFoundEvent(this);
+                }
+                pManager->Post(pEvent);
             }
         }
     }
@@ -375,7 +445,12 @@ void cAiTargetInfo::UpdateVehicleTargetInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cVehicleTargetLostEvent(this));
+            cVehicleTargetLostEvent* pEvent = (cVehicleTargetLostEvent*)g_AIEventPool.Allocate(sizeof(cVehicleTargetLostEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cVehicleTargetLostEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 }
@@ -450,7 +525,12 @@ void cAiTargetInfo::UpdateLeanOverWallInfo()
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                pManager->Post(new cLeanOverWallEvent(this));
+                cLeanOverWallEvent* pEvent = (cLeanOverWallEvent*)g_AIEventPool.Allocate(sizeof(cLeanOverWallEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cLeanOverWallEvent(this);
+                }
+                pManager->Post(pEvent);
             }
         }
     }
@@ -459,7 +539,12 @@ void cAiTargetInfo::UpdateLeanOverWallInfo()
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            pManager->Post(new cNotLeanOverWallEvent(this));
+            cNotLeanOverWallEvent* pEvent = (cNotLeanOverWallEvent*)g_AIEventPool.Allocate(sizeof(cNotLeanOverWallEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cNotLeanOverWallEvent(this);
+            }
+            pManager->Post(pEvent);
         }
     }
 }

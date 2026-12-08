@@ -248,6 +248,13 @@ struct cExposedTarget_82399E88 : cExposedBaseA, cExposedBaseB { void IsInsideAny
 struct cExposedTarget_8213BD58 : cExposedBaseA, cExposedBaseB { void IsInPhysicalState(); }; // retail 8213BD58
 struct cExposedTarget_8239DA90 : cExposedBaseA, cExposedBaseB { void RetCentre(); }; // retail 8239DA90
 struct cExposedTarget_8239DA28 : cExposedBaseA, cExposedBaseB { void RetLinearVelocity(); }; // retail 8239DA28
+struct cExposedTarget_8255D1F8 : cExposedBaseA, cExposedBaseB { void NotifyCustomEvent(); }; // retail 8255D1F8
+struct cExposedTarget_8255D090 : cExposedBaseA, cExposedBaseB { void Subscribe(); void SubscribeWithID(int, int, int); }; // retail 8255D090
+struct cExposedTarget_8255D0B0 : cExposedBaseA, cExposedBaseB { void SubscribeImmediate(); }; // retail 8255D0B0
+struct cExposedTarget_8255D120 : cExposedBaseA, cExposedBaseB { void Unsubscribe(int) const; }; // retail 8255D120
+struct cExposedTarget_82564D58 : cExposedBaseA, cExposedBaseB { void RetName(); }; // retail 82564D58
+struct cExposedTarget_82564D70 : cExposedBaseA, cExposedBaseB { sExposedValue RetPosition() const; }; // retail 82564D70
+struct cExposedTarget_8255CFE8 : cExposedBaseA, cExposedBaseB { void TerminateScript(); }; // retail 8255CFE8
 // RetUniqueID lives in a secondary base at +0x18 (retail's member pointer carries this adjustor 0x18).
 struct cExposedBase18 { int m_aUnknown[6]; };
 struct cExposedUniqueIDBase { int m_n; void RetUniqueID(); }; // retail 8239D6F8
