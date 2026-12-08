@@ -53,27 +53,28 @@ bool cProximityCheck::IsInProximity()
 void cProximityCheck::Update()
 {
     bool bInProximity = IsInProximity();
-    cAIEventManager* pManager = g_pAIEventManager;
-    if (!m_bInProximity && bInProximity)
+    if (m_bInProximity && !bInProximity)
     {
-        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
-        {
-            cTargetInProximityEvent* pEvent = (cTargetInProximityEvent*)g_AIEventPool.Allocate(sizeof(cTargetInProximityEvent));
-            if (pEvent != 0)
-            {
-                ::new (pEvent) cTargetInProximityEvent(m_pHost, m_nID);
-            }
-            pManager->Post(pEvent);
-        }
-    }
-    else if (m_bInProximity && !bInProximity)
-    {
+        cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
             cTargetNotInProximityEvent* pEvent = (cTargetNotInProximityEvent*)g_AIEventPool.Allocate(sizeof(cTargetNotInProximityEvent));
             if (pEvent != 0)
             {
                 ::new (pEvent) cTargetNotInProximityEvent(m_pHost, m_nID);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+    else if (!m_bInProximity && bInProximity)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTargetInProximityEvent* pEvent = (cTargetInProximityEvent*)g_AIEventPool.Allocate(sizeof(cTargetInProximityEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetInProximityEvent(m_pHost, m_nID);
             }
             pManager->Post(pEvent);
         }

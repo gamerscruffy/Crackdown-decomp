@@ -197,23 +197,21 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
 
     CalcLastKnownTargetInfo();
 
-    if (!bWasInsideVehicle)
+    if (!bWasInsideVehicle && m_bTargetInsideVehicle)
     {
-        if (m_bTargetInsideVehicle)
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            cAIEventManager* pManager = g_pAIEventManager;
-            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            cTargetEnteredVehicleEvent* pEvent = (cTargetEnteredVehicleEvent*)g_AIEventPool.Allocate(sizeof(cTargetEnteredVehicleEvent));
+            if (pEvent != 0)
             {
-                cTargetEnteredVehicleEvent* pEvent = (cTargetEnteredVehicleEvent*)g_AIEventPool.Allocate(sizeof(cTargetEnteredVehicleEvent));
-                if (pEvent != 0)
-                {
-                    ::new (pEvent) cTargetEnteredVehicleEvent(this);
-                }
-                pManager->Post(pEvent);
+                ::new (pEvent) cTargetEnteredVehicleEvent(this);
             }
+            pManager->Post(pEvent);
         }
     }
-    else if (!m_bTargetInsideVehicle)
+
+    if (bWasInsideVehicle && !m_bTargetInsideVehicle)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
@@ -255,7 +253,21 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
         }
     }
 
-    if (bHadWeapon != m_bHasWeapon)
+    if (bHadWeapon && !m_bHasWeapon)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTargetChangedWeaponEvent* pEvent = (cTargetChangedWeaponEvent*)g_AIEventPool.Allocate(sizeof(cTargetChangedWeaponEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetChangedWeaponEvent(this);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+
+    if (!bHadWeapon && m_bHasWeapon)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
@@ -276,23 +288,21 @@ void cAiTargetInfo::UpdateTargetFacingMeInfo()
     bool bWas = m_bFacingMe;
     CalcTargetFacingMeInfo();
 
-    if (!bWas)
+    if (!bWas && m_bFacingMe)
     {
-        if (m_bFacingMe)
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            cAIEventManager* pManager = g_pAIEventManager;
-            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            cTargetFacingMeEvent* pEvent = (cTargetFacingMeEvent*)g_AIEventPool.Allocate(sizeof(cTargetFacingMeEvent));
+            if (pEvent != 0)
             {
-                cTargetFacingMeEvent* pEvent = (cTargetFacingMeEvent*)g_AIEventPool.Allocate(sizeof(cTargetFacingMeEvent));
-                if (pEvent != 0)
-                {
-                    ::new (pEvent) cTargetFacingMeEvent(this);
-                }
-                pManager->Post(pEvent);
+                ::new (pEvent) cTargetFacingMeEvent(this);
             }
+            pManager->Post(pEvent);
         }
     }
-    else if (!m_bFacingMe)
+
+    if (bWas && !m_bFacingMe)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
@@ -313,23 +323,21 @@ void cAiTargetInfo::UpdateFacingTargetInfo()
     bool bWas = m_bFacingTarget;
     CalcFacingTargetInfo();
 
-    if (!bWas)
+    if (!bWas && m_bFacingTarget)
     {
-        if (m_bFacingTarget)
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            cAIEventManager* pManager = g_pAIEventManager;
-            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            cFacingTargetEvent* pEvent = (cFacingTargetEvent*)g_AIEventPool.Allocate(sizeof(cFacingTargetEvent));
+            if (pEvent != 0)
             {
-                cFacingTargetEvent* pEvent = (cFacingTargetEvent*)g_AIEventPool.Allocate(sizeof(cFacingTargetEvent));
-                if (pEvent != 0)
-                {
-                    ::new (pEvent) cFacingTargetEvent(this);
-                }
-                pManager->Post(pEvent);
+                ::new (pEvent) cFacingTargetEvent(this);
             }
+            pManager->Post(pEvent);
         }
     }
-    else if (!m_bFacingTarget)
+
+    if (bWas && !m_bFacingTarget)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
@@ -350,23 +358,21 @@ void cAiTargetInfo::UpdateCombatTargetInfo()
     bool bWas = m_bCanCloseAttackTarget;
     CalcCombatTargetInfo();
 
-    if (!bWas)
+    if (!bWas && m_bCanCloseAttackTarget)
     {
-        if (m_bCanCloseAttackTarget)
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            cAIEventManager* pManager = g_pAIEventManager;
-            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            cCombatTargetFoundEvent* pEvent = (cCombatTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cCombatTargetFoundEvent));
+            if (pEvent != 0)
             {
-                cCombatTargetFoundEvent* pEvent = (cCombatTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cCombatTargetFoundEvent));
-                if (pEvent != 0)
-                {
-                    ::new (pEvent) cCombatTargetFoundEvent(this);
-                }
-                pManager->Post(pEvent);
+                ::new (pEvent) cCombatTargetFoundEvent(this);
             }
+            pManager->Post(pEvent);
         }
     }
-    else if (!m_bCanCloseAttackTarget)
+
+    if (bWas && !m_bCanCloseAttackTarget)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
@@ -387,23 +393,21 @@ void cAiTargetInfo::UpdateObjectTargetInfo()
     bool bWas = m_bCanPickUpTarget;
     CalcObjectTargetInfo();
 
-    if (!bWas)
+    if (!bWas && m_bCanPickUpTarget)
     {
-        if (m_bCanPickUpTarget)
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            cAIEventManager* pManager = g_pAIEventManager;
-            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            cObjectTargetFoundEvent* pEvent = (cObjectTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cObjectTargetFoundEvent));
+            if (pEvent != 0)
             {
-                cObjectTargetFoundEvent* pEvent = (cObjectTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cObjectTargetFoundEvent));
-                if (pEvent != 0)
-                {
-                    ::new (pEvent) cObjectTargetFoundEvent(this);
-                }
-                pManager->Post(pEvent);
+                ::new (pEvent) cObjectTargetFoundEvent(this);
             }
+            pManager->Post(pEvent);
         }
     }
-    else if (!m_bCanPickUpTarget)
+
+    if (bWas && !m_bCanPickUpTarget)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
@@ -424,23 +428,21 @@ void cAiTargetInfo::UpdateVehicleTargetInfo()
     bool bWas = m_bCanEnterVehicleTarget;
     CalcVehicleTargetInfo();
 
-    if (!bWas)
+    if (!bWas && m_bCanEnterVehicleTarget)
     {
-        if (m_bCanEnterVehicleTarget)
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            cAIEventManager* pManager = g_pAIEventManager;
-            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            cVehicleTargetFoundEvent* pEvent = (cVehicleTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cVehicleTargetFoundEvent));
+            if (pEvent != 0)
             {
-                cVehicleTargetFoundEvent* pEvent = (cVehicleTargetFoundEvent*)g_AIEventPool.Allocate(sizeof(cVehicleTargetFoundEvent));
-                if (pEvent != 0)
-                {
-                    ::new (pEvent) cVehicleTargetFoundEvent(this);
-                }
-                pManager->Post(pEvent);
+                ::new (pEvent) cVehicleTargetFoundEvent(this);
             }
+            pManager->Post(pEvent);
         }
     }
-    else if (!m_bCanEnterVehicleTarget)
+
+    if (bWas && !m_bCanEnterVehicleTarget)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
@@ -518,23 +520,21 @@ void cAiTargetInfo::UpdateLeanOverWallInfo()
         m_bLeanOverWall = CanLeanOverWall(m_pTargetStack->m_pOwner->m_pRooftopInfo);
     }
 
-    if (!bWas)
+    if (!bWas && m_bLeanOverWall)
     {
-        if (m_bLeanOverWall)
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
-            cAIEventManager* pManager = g_pAIEventManager;
-            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            cLeanOverWallEvent* pEvent = (cLeanOverWallEvent*)g_AIEventPool.Allocate(sizeof(cLeanOverWallEvent));
+            if (pEvent != 0)
             {
-                cLeanOverWallEvent* pEvent = (cLeanOverWallEvent*)g_AIEventPool.Allocate(sizeof(cLeanOverWallEvent));
-                if (pEvent != 0)
-                {
-                    ::new (pEvent) cLeanOverWallEvent(this);
-                }
-                pManager->Post(pEvent);
+                ::new (pEvent) cLeanOverWallEvent(this);
             }
+            pManager->Post(pEvent);
         }
     }
-    else if (!m_bLeanOverWall)
+
+    if (bWas && !m_bLeanOverWall)
     {
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)

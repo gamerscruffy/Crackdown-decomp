@@ -10,10 +10,7 @@
 class cProximityEvent : public cAIEvent
 {
 public:
-    __forceinline cProximityEvent(int nType, cScriptHost* pHost, unsigned int nCheckID) : cAIEvent(nType, pHost)
-    {
-        m_nCheckID = nCheckID;
-    }
+    __forceinline cProximityEvent(int nType, cScriptHost* pHost) : cAIEvent(nType, pHost) {}
 
     // retail 82172C38 (no .pdata), script "HasProximityCheckID".
     bool HasProximityCheckID(unsigned int nID) const { return m_nCheckID == nID; }
@@ -25,7 +22,10 @@ class cTargetInProximityEvent : public cProximityEvent
 {
 public:
     __forceinline cTargetInProximityEvent(cScriptHost* pHost, unsigned int nCheckID)
-        : cProximityEvent(AIE_TARGET_IN_PROXIMITY, pHost, nCheckID) {}
+        : cProximityEvent(AIE_TARGET_IN_PROXIMITY, pHost)
+    {
+        m_nCheckID = nCheckID;
+    }
 
     // +0x04 retail 82172C28 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
@@ -38,7 +38,10 @@ class cTargetNotInProximityEvent : public cProximityEvent
 {
 public:
     __forceinline cTargetNotInProximityEvent(cScriptHost* pHost, unsigned int nCheckID)
-        : cProximityEvent(AIE_TARGET_NOT_IN_PROXIMITY, pHost, nCheckID) {}
+        : cProximityEvent(AIE_TARGET_NOT_IN_PROXIMITY, pHost)
+    {
+        m_nCheckID = nCheckID;
+    }
 
     // +0x04 retail 82172C50 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
