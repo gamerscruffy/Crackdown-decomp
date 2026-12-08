@@ -673,9 +673,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8216BF20,208,3,0,functional,cMemberInfo::OnEnemyRemoved
 0x8216BFF0,168,3,0,matched,cTeam::StaticCreateClass
 0x8216C098,4148,3,0,todo,sub_8216C098
-0x8216D0D0,220,3,0,todo,sub_8216D0D0
-0x8216D1B0,104,5,0,matched,DeletingDtor_8216D1B0
-0x8216D218,208,4,0,todo,sub_8216D218
+0x8216D0D0,220,3,0,functional,cTeam::cTeam
+0x8216D1B0,104,5,0,matched,cTeam::`scalar deleting destructor'
+0x8216D218,208,4,0,functional,cTeam::~cTeam
 0x8216D2E8,536,3,0,todo,sub_8216D2E8
 0x8216D500,676,3,0,todo,sub_8216D500
 0x8216D7A8,116,5,0,functional,cTeam::ClearMemberList
@@ -684,7 +684,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216DA28,160,5,0,functional,RecallDamageCaused
 0x8216DAC8,164,3,0,matched,cTeam::IsAnyoneWithinActivityVolume
 0x8216DD58,124,3,0,functional,cTeam::RetNumberOfMembersWhoCanSeeEntity
-0x8216DE30,352,6,0,todo,sub_8216DE30
+0x8216DE30,352,6,0,functional,cTeam::RetScriptPosition
 0x8216DF90,200,5,0,functional,cTeam::RetClosestMemberToPosition
 0x8216E058,236,5,0,functional,cTeam::RetClosestUnassignedMember
 0x8216E148,248,3,0,functional,RetBestEnemy
@@ -696,7 +696,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216E910,140,3,0,functional,cTeam::SetLeader
 0x8216E9A0,144,3,0,functional,cTeam::AddEnemy
 0x8216EA30,1196,3,0,todo,cTeam::AddEnemyWithPosition
-0x8216EEE0,720,3,0,todo,sub_8216EEE0
+0x8216EEE0,720,3,0,functional,cTeam::RemoveEnemy
 0x8216F1B0,116,5,0,functional,cTeam::ClearEnemyList
 0x8216F278,192,4,0,functional,RetTotalDamageToEnemiesInflictedBy
 0x8216F520,68,4,0,matched,cTeam::EvaluateEnemies
@@ -718,11 +718,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82170CD0,160,5,0,todo,sub_82170CD0
 0x82170D70,160,5,0,todo,sub_82170D70
 0x82170E10,584,3,0,todo,sub_82170E10
-0x82171058,212,3,0,todo,sub_82171058
-0x82171130,192,3,0,todo,sub_82171130
-0x821711F0,148,3,0,todo,sub_821711F0
-0x82171288,136,3,0,todo,sub_82171288
-0x82171310,256,5,0,todo,sub_82171310
+0x82171058,212,3,0,functional,cTeamManager::cTeamManager
+0x82171130,192,3,0,functional,cTeamManager::`scalar deleting destructor'
+0x821711F0,148,3,0,functional,cTeamManager::DeleteTeams
+0x82171288,136,3,0,functional,cTeamManager::CreateTeam
+0x82171310,256,5,0,functional,cTeamManager::DestroyTeam
 0x82171410,188,3,0,todo,sub_82171410
 0x821714E0,144,3,0,todo,sub_821714E0
 0x82171570,292,3,0,todo,sub_82171570

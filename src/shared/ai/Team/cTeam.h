@@ -24,6 +24,12 @@ public:
     // retail 8216BFF0. Builds the class descriptor on first use: class ID 1024, size 0xD0.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    // retail 8216D0D0 (called by cTeamManager 82171288); nSideIndex picks the team's targeting scalar set.
+    cTeam(const char* pName, int nTeamSide, bool bDestroyWhenEmpty, int nSideIndex);
+    virtual ~cTeam(); // retail 8216D218 (deleting 8216D1B0)
+
+    // +0x0C retail 8216DE30: the average of the members' Virtual_B8 (RetCentre) positions, w = 1.
+    virtual Fun_Runtime::Vec3 RetScriptPosition() const;
     virtual const char* RetName() const { return m_sName.c_str(); } // +0x10 retail 82149058 (no .pdata)
 
     // retail 8216D9A8: true when any member can see pEntity (CanSee 82155BB8).

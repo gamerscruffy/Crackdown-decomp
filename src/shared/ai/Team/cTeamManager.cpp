@@ -1,0 +1,55 @@
+// z:\rtw\depts\prog\libraries\shared\ai\Team\cTeamManager.cpp (part)
+#include "cTeamManager.h"
+#include "cTeam.h"
+#include <algorithm>
+
+cTeamManager* cTeamManager::ms_pInstance;
+
+cTeamManager::cTeamManager()
+{
+    ms_pInstance = this;
+}
+
+cTeamManager::~cTeamManager()
+{
+    DeleteTeams();
+    ms_pInstance = 0;
+}
+
+void cTeamManager::DeleteTeams()
+{
+    for (cTeamList::iterator it = ms_pInstance->m_Teams.begin(); it != ms_pInstance->m_Teams.end(); ++it)
+    {
+        if (*it != 0)
+        {
+            delete *it;
+            *it = 0;
+        }
+    }
+    ms_pInstance->m_Teams.clear();
+}
+
+cTeam* cTeamManager::CreateTeam(const char* pName, int nTeamSide, bool bDestroyWhenEmpty, int nSideIndex)
+{
+    cTeam* pTeam = new(eMem_AI, __FILE__, 82) cTeam(pName, nTeamSide, bDestroyWhenEmpty, nSideIndex);
+    ms_pInstance->m_Teams.push_back(pTeam);
+    return pTeam;
+}
+
+void cTeamManager::DestroyTeam(cTeam* pTeam)
+{
+    cTeamList::iterator it = std::find(ms_pInstance->m_Teams.begin(), ms_pInstance->m_Teams.end(), pTeam);
+    if (it == ms_pInstance->m_Teams.end())
+    {
+        return;
+    }
+    delete *it;
+    *it = 0;
+    ms_pInstance->m_Teams.erase(it);
+}
+
+void cTeamManager::OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole)
+{
+    ++m_Unknown4A;
+    m_Unknown38 += m_Teams.size();
+}

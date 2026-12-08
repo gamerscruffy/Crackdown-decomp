@@ -9,8 +9,10 @@
 #include "ai/targeting/cAiTargetInfo.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTeamLeaderChangedEvent.h"
+#include "ai/aieventmanager/cTeamEnemyRemovedEvent.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "script/cExposeManager.h"
+#include "script/cScriptManager.h"
 #include "gamemanager/cGameManager.h"
 #include "fundamental/tGlobalConstants.h"
 #include <algorithm>
@@ -29,6 +31,25 @@ Fun_Runtime::cClass* g_pClass_cTeam = cTeam::StaticCreateClass();
 
 // retail 82AFE450: cTeam inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTeam_cScriptHost(*cTeam::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+cTeam::cTeam(const char* pName, int nTeamSide, bool bDestroyWhenEmpty, int nSideIndex)
+    : m_nTeamSide(nTeamSide), m_sName(pName), m_pLeader(0), m_pVehicleDamageSubscription(0),
+      m_pVehiclePickedUpSubscription(0), m_bDestroy(false), m_bDestroyWhenEmpty(bDestroyWhenEmpty),
+      m_bUnknownBE(false), m_pSideInfo(0), m_nUnknownC4(0), m_bStatusChangedSinceEvaluateEnemies(false)
+{
+    m_pSideInfo = &cAITargetingScalarsManager::ms_pInstance->m_Sets[nSideIndex];
+}
+
+cTeam::~cTeam()
+{
+    if (cScriptManager::ms_pInstance != 0 && cScriptManager::ms_pInstance->RetLuaState() != 0)
+    {
+        TerminateInstanceTable(cScriptManager::ms_pInstance->RetLuaState());
+    }
+    ClearEnemyList();
+    ClearMemberList();
+    ReleaseOwnedVehicle();
+}
 
 void cTeam::ClearMemberList()
 {
@@ -113,6 +134,34 @@ int cTeam::RetNumberOfMembersAssignedToEnemy(cGameBase* pEnemy)
         }
     }
     return nCount;
+}
+
+Fun_Runtime::Vec3 cTeam::RetScriptPosition() const
+{
+    unsigned int nMembers = m_Members.size();
+    if (nMembers == 0)
+    {
+        Fun_Runtime::Vec3 vZero(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
+        vZero.m_Vector.w = 1.0f;
+        return vZero;
+    }
+    Fun_Runtime::Vec3 vSum(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
+    vSum.m_Vector.w = 1.0f;
+    for (Fun_Runtime::cVectorip<cMemberInfo*, kMaxMembers>::const_iterator it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        cGameBase* pMember = (*it)->m_pEntity;
+        vSum.m_Vector = __vaddfp(vSum.m_Vector, pMember->Virtual_B8().m_Vector);
+    }
+    float fScale = (float)(1.0 / nMembers);
+    __vector4 vScale;
+    vScale.x = fScale;
+    vScale.y = fScale;
+    vScale.z = fScale;
+    vScale.w = fScale;
+    vSum.m_Vector = __vmulfp(vSum.m_Vector, vScale);
+    Fun_Runtime::Vec3 vResult(vSum.X(), vSum.Y(), vSum.Z());
+    vResult.m_Vector.w = 1.0f;
+    return vResult;
 }
 
 cGameBase* cTeam::RetClosestMemberToPosition(Fun_Runtime::Vec3 vPosition)
@@ -346,6 +395,40 @@ cEnemyInfo* cTeam::AddEnemy(cGameBase* pEntity, int nStatus)
     // as if the parameter were a 3-float type converted from Vec3; not modelled, so this is functional only.
     const Fun_Runtime::Vec3& vPosition = pEntity->RetScriptPosition();
     return AddEnemyWithPosition(pEntity, Fun_Runtime::Vec3(vPosition.X(), vPosition.Y(), vPosition.Z()), nStatus);
+}
+
+// retail 8216EEE0: marks pEntity's enemy record removed, tells the AI, the members and the script, then drops
+// and deletes the record.
+void cTeam::RemoveEnemy(cGameBase* pEntity)
+{
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        cEnemyInfo* pEnemyInfo = *it;
+        if (pEnemyInfo->m_pEntity == pEntity)
+        {
+            pEnemyInfo->m_bRemoved = true;
+            m_bUnknownBE = false;
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cTeamEnemyRemovedEvent(this, pEntity));
+            }
+            for (cMemberInfo** ppMember = m_Members.begin(); ppMember != m_Members.end(); ++ppMember)
+            {
+                (*ppMember)->OnEnemyRemoved(pEnemyInfo);
+            }
+            CallMethod("OnEnemyRemoved", "p", static_cast<cScriptHost*>(pEntity));
+            for (cEnemyInfo** it2 = m_Enemies.begin(); it2 != m_Enemies.end(); ++it2)
+            {
+                if ((*it2)->m_pEntity == pEntity)
+                {
+                    m_Enemies.erase(it2);
+                    delete pEnemyInfo;
+                    return;
+                }
+            }
+        }
+    }
 }
 
 void cTeam::ClearEnemyList()

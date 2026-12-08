@@ -26,6 +26,8 @@ public:
 
     iterator begin() { return base(); }
     iterator end() { return m_pEnd; }
+    const_iterator begin() const { return (const T*)m_Data; }
+    const_iterator end() const { return m_pEnd; }
     unsigned int size() const { return (unsigned int)(m_pEnd - (const T*)m_Data); }
     bool empty() const { return size() == 0; }
 

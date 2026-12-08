@@ -2170,3 +2170,5 @@ LoadLocals 82ADE4B0
 ?Remember@?$cAIMemory@VcAIDamageRecord@@@@QAAXABVcAIDamageRecord@@@Z 8217A930
 ??_GcInterestingObject@@UAAPAXI@Z 821FAE50
 ??_GcAiTargetCharacterInfo@@UAAPAXI@Z 821F5090
+??_GcTeam@@UAAPAXI@Z 8216D1B0
+??_GcTeamManager@@UAAPAXI@Z 82171130
