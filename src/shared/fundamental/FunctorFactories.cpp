@@ -616,25 +616,28 @@ sFunctor3_82405B20* MakeFunctor_82405B20(int nSelf, int nA, int nB) // retail 82
     return new((eMemType)0x37, "cFunctorFactory.h", 0xae) sFunctor3_82405B20(nSelf, nA, nB);
 }
 
-struct sFunctorNamed_82178BA8 { sFunctorNamed_82178BA8(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+// The named functors' base holds the first field: retail stores it (base ctor) before the rest and the vtable.
+struct sFunctorNamedBase { sFunctorNamedBase(int nA, int nSelf) : m_nA(nA), m_nSelf(nSelf) {} virtual void Call() = 0; int m_nA; int m_nSelf; };
+
+struct sFunctorNamed_82178BA8 : sFunctorNamedBase { sFunctorNamed_82178BA8(int nSelf, int nA, int nB) : sFunctorNamedBase(nA, nSelf), m_nB(nB) {} virtual void Call(); int m_nB; };
 sFunctorNamed_82178BA8* MakeFunctor_82178BA8(int nUnused, int nA, int nB) // retail 82178BA8
 {
     return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctorNamed_82178BA8((int)"cInfo", nA, nB);
 }
 
-struct sFunctorNamed_82178C28 { sFunctorNamed_82178C28(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+struct sFunctorNamed_82178C28 : sFunctorNamedBase { sFunctorNamed_82178C28(int nSelf, int nA, int nB) : sFunctorNamedBase(nA, nSelf), m_nB(nB) {} virtual void Call(); int m_nB; };
 sFunctorNamed_82178C28* MakeFunctor_82178C28(int nUnused, int nA, int nB) // retail 82178C28
 {
     return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctorNamed_82178C28((int)"cInfo", nA, nB);
 }
 
-struct sFunctorNamed_8217AC98 { sFunctorNamed_8217AC98(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+struct sFunctorNamed_8217AC98 : sFunctorNamedBase { sFunctorNamed_8217AC98(int nSelf, int nA, int nB) : sFunctorNamedBase(nA, nSelf), m_nB(nB) {} virtual void Call(); int m_nB; };
 sFunctorNamed_8217AC98* MakeFunctor_8217AC98(int nUnused, int nA, int nB) // retail 8217AC98
 {
     return new((eMemType)0x37, "cFunctorFactory.h", 0xdb) sFunctorNamed_8217AC98((int)"AILib", nA, nB);
 }
 
-struct sFunctorNamed_8217AD18 { sFunctorNamed_8217AD18(int nSelf, int nA, int nB) : m_nA(nA), m_nSelf(nSelf), m_nB(nB) {} virtual void Call(); int m_nA; int m_nSelf; int m_nB; };
+struct sFunctorNamed_8217AD18 : sFunctorNamedBase { sFunctorNamed_8217AD18(int nSelf, int nA, int nB) : sFunctorNamedBase(nA, nSelf), m_nB(nB) {} virtual void Call(); int m_nB; };
 sFunctorNamed_8217AD18* MakeFunctor_8217AD18(int nUnused, int nA, int nB) // retail 8217AD18
 {
     return new((eMemType)0x37, "cFunctorFactory.h", 0xd4) sFunctorNamed_8217AD18((int)"AILib", nA, nB);

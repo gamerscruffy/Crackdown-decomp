@@ -27,6 +27,8 @@ public:
 
     // retail 82171D70 (no .pdata), script "RetTimerID".
     sScriptID RetTimerID() const { return sScriptID(m_nTimerID); }
+    // retail 82565288 (no .pdata; an identical body elsewhere folds onto it), script "HasTimerID".
+    bool HasTimerID(unsigned int nID) const { return m_nTimerID == nID; }
 
     // retail 82BAB2BC PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;

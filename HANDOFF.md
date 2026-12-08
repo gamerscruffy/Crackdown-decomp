@@ -1,8 +1,8 @@
-# Handoff (2026-12-07, session 113): build green, 5302 matched (tracker), 2798 functional
-- Functional: cTeam::RemoveEntity 8216D500 (new PROVISIONAL cTeamMemberRemovedEvent, vtable 8207B60C; stays functional because retail inlines the event pool alloc).
-- New module src/shared/ai/DangerousObjectManager: cDangerousObjectManager (singleton 82DE2398, cAiManager +0x1E4; inline ctor) and its list node cDangerousObject (0x3C). MATCH: dtor 82173788, deleting dtor 82173720 (moved out of DeletingDestructors.cpp, mapped in objdiff_map), Update 821738C0. Functional: AddDangerousObject 82173800 (2 words off), cDangerousObject::IsCloserThan 82173D60.
-- Blocked (docs/BLOCKED.md S113): cTeam::AddEntity 8216D2E8, cEnemyInfo::SetStatus 8216B380 (unnamed sink 8258D0F0 on *82DE40A8), cMemberInfo ctor 8216BB80 (entity vslot +0x1C4), owner of 8214B868 (vtable 8207BB20, unnamed). Other cDangerousObject methods (82173998/82173BF0/82173CC8) read unmodelled entity fields (+0x114, +0x98 chains, vslot +0x3C8).
-- Looked at but not started: cAIFileIO 82187158.. (needs the std stringstream member at +0x10 modelled); 82186658 = narrow copy of a cString (at() + size re-read; owner/name unknown).
-- Next: AddDangerousObject's 2-word diff, then the cAiTargetInfo dangerous-object callers 821F1388 / 821F22C0 once entity fields are modelled.
-- Helpers: `python -I work/ourdis.py OURVA RETAILVA NWORDS`; `python -I work/runbuild.py --all --update` / `--fn X --diff`; work/reg.py ADDR=Name; work/vt.py VA:N (a 0 word ends a vtable); `tools/comdat_map.py <Class> N=0xADDR`.
+# Handoff (2026-12-08, session 114): build green, 5335 matched (tracker), 2793 functional
+- Script method exposures (cScriptTypeRegistrar<T>::RegisterMethods stand-ins, src/shared/script/ScriptMethodExposures.cpp) now MATCH: name in a base class (sScriptMethodBase), typed mfp member, pack(4), stand-in targets multiply derived (learning l-34cc287c). 30 MATCH incl. 821655E8, 82173550, 82172AF0.
+- Same base-class trick matched the 4 named-self functor factories (MakeFunctor_82178BA8/82178C28/8217AC98/8217AD18).
+- Next: 13 multi-method exposures already generated in work/expose_gen.txt (+ work/expose_reg.txt for reg.py): paste the stand-ins and functions into ScriptMethodExposures.cpp, register, build. Then overloads 0x44/0x4A/0x56 (one+ args) and the static-function lists (+0x18 list; lines 0xa2/0xa8/0xae/0xb4/0xba; e.g. 82172FF0, 82170E10, 82172018) — see work/expose_skip.txt.
+- Not matched: cDangerousObjectManager::AddDangerousObject is only a lis register choice (r9 vs r11) off.
+- Never run tools/build.py directly (tools/dis.py shadows stdlib dis): use work/runbuild.py. Don't run reg.py during a background --update build.
+- Helpers: `python -I work/ourdis.py OURVA RETAILVA NWORDS`; `python -I work/runbuild.py --all --update` / `--fn X --diff`; work/reg.py ADDR=Name; work/vt.py VA:N; work/expose_gen2.py MAXSIZE.
 - Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, docs/REFERENCE.md, .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py, tools/scratch_gen/, tools/dis.py, tools/fn.py, tools/tsearch.py.
