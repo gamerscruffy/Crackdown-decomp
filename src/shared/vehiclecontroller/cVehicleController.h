@@ -1,0 +1,36 @@
+// z:\rtw\depts\prog\libraries\shared\vehiclecontroller\cVehicleController.h (part)
+#ifndef CVEHICLECONTROLLER_H
+#define CVEHICLECONTROLLER_H
+
+#include "rws/classfactory.h"
+#include "fundamental/cClass.h"
+#include "fundamental/Memory.h"
+#include "gameobjectmanager/cObjectPrototype.h"
+#include "gameobjectmanager/cProtoRegistrar.h"
+
+class cVehicleController
+{
+public:
+    // The prototype MakeNew builds (0x70 bytes: no members of its own; CD2 nests each class's prototype like this).
+    // Vtable 820D3DE0 (CCarController's prototype shares it: identical tables folded): deleting dtor 8252C7F0,
+    // HandleAttributes 82595840 (tail-calls GOM::cObjectPrototype::CollectResources), Init 82598038; secondary
+    // table 820BF55C (the streaming client's, shared by every prototype).
+    class cVehicleControllerPrototype : public GOM::cNonGameBasePrototype
+    {
+    public:
+        cVehicleControllerPrototype(const RWS::CAttributePacket& attr) : GOM::cNonGameBasePrototype(attr) {}
+        // retail 82598038: returns the word at 830D218C (cNonGameBasePrototype's 82398298 returns 83072C3C's).
+        virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr);
+    };
+
+    // retail 82593488 (defined in the header: the allocation names cVehicleController.h, line 51)
+    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
+    {
+        return new(eMem_Prototype, __FILE__, 51) cVehicleControllerPrototype(attr);
+    }
+    // retail 82597548. Builds the class descriptor on first use: class ID 14, size 0x900.
+    static Fun_Runtime::cClass* StaticCreateClass();
+    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82593518 (no .pdata)
+};
+
+#endif // CVEHICLECONTROLLER_H

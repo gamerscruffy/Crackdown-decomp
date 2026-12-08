@@ -8,6 +8,15 @@ RWS_REGISTERCLASS(cInfo, 0x30);
 
 cInfo::cInfoMap cInfo::ms_Infos;
 char cInfo::ms_acNameBuffer[256];
+int cInfo::ms_nNumInfos;
+
+// retail 8215A4F0: the info is parsed into a new cInfo, which registers itself; no handler object is returned.
+RWS::CAttributeHandler* cInfo::MakeNew(const RWS::CAttributePacket& attr)
+{
+    cInfo* pInfo = new((eMemType)0x11, __FILE__, 50) cInfo();
+    pInfo->HandleAttributes(attr);
+    return 0;
+}
 
 // retail 8215AD88: the info registered under the case-insensitive name, or null.
 cInfo* cInfo::RetInfoByName(const char* pName)

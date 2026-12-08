@@ -5,16 +5,8 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
 #include "rws/classfactory.h"
-#include "gameobjectmanager/cProtoRegistrar.h"
+#include "vehiclecontroller/CarController.h"
 
-class CCarController
-{
-public:
-    // retail 82593708. Builds the class descriptor on first use: class ID 2345, size 0xAD0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82593670 (no .pdata)
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825935E0
-};
 
 Fun_Runtime::cClass* CCarController::StaticCreateClass()
 {
@@ -32,11 +24,6 @@ RWS_REGISTERCLASS(CCarController, 0xAD0);
 // retail 82B3E978: static initialiser registering the class's spawn function with the GOM (object 830D21B2).
 GOM_REGISTER_SPAWNABLE(CCarController);
 
-class cVehicleController
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82597548
-};
 
 // retail 82B3E8C0: CCarController inherits cVehicleController (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_CCarController_cVehicleController(*CCarController::StaticCreateClass(), *cVehicleController::StaticCreateClass());

@@ -2182,3 +2182,10 @@ LoadLocals 82ADE4B0
 ?MakeNew@cPoSProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82586428
 ?MakeNew@cRPGGlobalsInterface@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82542F60
 ?MakeNew@cVFXPriorityTable@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 825D4D90
+?MakeNew@cPickupProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 824EFAE8
+?MakeNew@cVoAProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82582378
+?MakeNew@cHUDSettings@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 823E2228
+?MakeNew@cInfo@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 8215A4F0
+?MakeNew@cVehicleController@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82593488
+?MakeNew@CCarController@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 825935E0
+?MakeNew@cCharacterInterface@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82298A78

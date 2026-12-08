@@ -15,6 +15,7 @@ class Quat
 public:
     // Retail 82317530: leaf without .pdata (not tracked, not decompiled yet); called with the out
     // quaternion in r3 and the matrix in r4.
+    Quat() {}
     Quat(const Mtx& m);
 
     float& X() { return m_Vector.x; }

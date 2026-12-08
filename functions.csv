@@ -469,7 +469,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82159FE0,156,3,0,todo,sub_82159FE0
 0x8215A080,760,3,0,todo,sub_8215A080
 0x8215A378,184,5,0,todo,sub_8215A378
-0x8215A4F0,156,4,0,todo,cInfo::MakeNew
+0x8215A4F0,156,4,0,functional,cInfo::MakeNew
 0x8215A590,168,4,0,todo,sub_8215A590
 0x8215A638,112,4,0,todo,sub_8215A638
 0x8215A6A8,1472,6,0,todo,sub_8215A6A8
@@ -3507,7 +3507,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822986A0,116,4,0,todo,sub_822986A0
 0x82298878,104,4,0,functional,MakeNew_82298878
 0x82298958,92,5,0,todo,sub_82298958
-0x82298A78,136,5,0,todo,cCharacterInterface::MakeNew
+0x82298A78,136,5,0,matched,cCharacterInterface::MakeNew
 0x82298C90,96,5,0,matched,Linear_82298C90
 0x82298CF0,72,3,0,todo,sub_82298CF0
 0x82298D38,176,3,0,todo,cGameDamageProfile::MakeNew
@@ -6584,7 +6584,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823E1AA0,1320,3,0,todo,sub_823E1AA0
 0x823E1FC8,224,5,0,todo,sub_823E1FC8
 0x823E2170,184,3,0,todo,sub_823E2170
-0x823E2228,148,3,0,todo,cHUDSettings::MakeNew
+0x823E2228,148,3,0,matched,cHUDSettings::MakeNew
 0x823E22D0,1352,5,0,todo,sub_823E22D0
 0x823E2818,104,5,0,matched,DeletingDtor_823E2818
 0x823E2880,188,3,0,todo,sub_823E2880
@@ -9167,7 +9167,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824EF588,364,4,0,todo,sub_824EF588
 0x824EF6F8,496,3,0,todo,sub_824EF6F8
 0x824EF8E8,284,3,0,todo,sub_824EF8E8
-0x824EFAE8,148,3,0,todo,cPickupProfile::MakeNew
+0x824EFAE8,148,3,0,matched,cPickupProfile::MakeNew
 0x824EFB90,348,3,0,todo,sub_824EFB90
 0x824EFCF0,168,3,0,matched,cPickup::StaticCreateClass
 0x824EFD98,204,4,0,todo,sub_824EFD98
@@ -10747,7 +10747,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82581FF8,268,5,0,todo,sub_82581FF8
 0x82582108,224,3,0,todo,sub_82582108
 0x825821E8,268,4,0,todo,sub_825821E8
-0x82582378,144,3,0,todo,cVoAProfile::MakeNew
+0x82582378,144,3,0,matched,cVoAProfile::MakeNew
 0x82582518,124,5,0,todo,sub_82582518
 0x82582598,156,3,0,todo,sub_82582598
 0x82582638,232,3,0,todo,sub_82582638
@@ -10926,8 +10926,8 @@ address,size,prolog_insns,has_eh,status,name
 0x825932E8,104,4,0,functional,cVehicleTrainer::MakeNew
 0x82593360,96,4,0,todo,sub_82593360
 0x825933C0,56,4,0,matched,Linear_825933C0
-0x82593488,128,5,0,todo,cVehicleController::MakeNew
-0x825935E0,128,5,0,todo,CCarController::MakeNew
+0x82593488,128,5,0,matched,cVehicleController::MakeNew
+0x825935E0,128,5,0,matched,CCarController::MakeNew
 0x82593708,168,3,0,matched,CCarController::StaticCreateClass
 0x825937B8,84,3,0,todo,sub_825937B8
 0x82593810,64,4,0,matched,Linear_82593810

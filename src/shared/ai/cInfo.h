@@ -12,19 +12,36 @@ class cInfo
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8215A4F0
+    // retail 8215A4F0 inlines this (the only caller).
+    cInfo()
+    {
+        m_vPosition[0] = 0.0f;
+        m_vPosition[1] = 0.0f;
+        m_vPosition[2] = 0.0f;
+        m_fUnknown24 = 10.0f;
+        m_fUnknown28 = 20.0f;
+        m_fUnknown2C = 4.0f;
+        ++ms_nNumInfos;
+    }
+    // retail 8215A6A8 PROVISIONAL name: walks the packet's "cInfo" attributes (RWS attribute iterator 8270E378).
+    void HandleAttributes(const RWS::CAttributePacket& attr);
     static cInfo* RetInfoByName(const char* pName);                            // retail 8215AD88 PROVISIONAL name
     Fun_Runtime::Mtx RetMatrix() const;                                        // retail 8215AC68 PROVISIONAL name
 
     float m_vPosition[3];                // +0x00 PROVISIONAL name
     unsigned char m_Unknown0C[4];        // +0x0C
     Fun_Runtime::Quat m_Rotation;        // +0x10 PROVISIONAL name
-    unsigned char m_Unknown20[0x10];     // +0x20
+    unsigned char m_Unknown20[4];        // +0x20
+    float m_fUnknown24;                  // +0x24 starts as 10
+    float m_fUnknown28;                  // +0x28 starts as 20
+    float m_fUnknown2C;                  // +0x2C starts as 4
 
     // Memory type not checked yet.
     typedef std::map<unsigned int, cInfo*, std::less<unsigned int>,
                      Fun_Runtime::cAllocator<std::pair<const unsigned int, cInfo*>, eMem_Default_STL> > cInfoMap;
 
     static cInfoMap ms_Infos;            // retail 82DEC6FC PROVISIONAL name: infos by FNV-1 hash of the lowercased name
+    static int ms_nNumInfos;             // retail 82DE2374 PROVISIONAL name: the constructor counts instances
     static char ms_acNameBuffer[256];    // retail 82D32F68 PROVISIONAL name (size unknown): the lowercased lookup name
 };
 

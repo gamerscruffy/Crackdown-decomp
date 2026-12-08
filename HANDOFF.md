@@ -1,9 +1,7 @@
-# Handoff (2026-12-08, session 116): build green, 5386 matched (tracker), 2795 functional
-- RWS MakeNew unblocked: CAttributeHandler() now zeroes its GUID via inline RWSGUID::Clear() (CD2 shape; learning l-dc4ef894). 9 MakeNews MATCH as real CAttributeHandler-derived classes with inline MakeNew in their own headers: cPersistenceProfile, cDemoSettings, cAudioLogicRWSScriptObjectInterface, cCheckPointMissionProfile, cRooftopRaceProfile (static default arrays filled by a loop), cHUDPromptProfile, cPoSProfile, cRPGGlobalsInterface, cVFXPriorityTable.
-- Inline MakeNews need a tools/objdiff_map.txt line (mangled name -> address) or pediff skips them. Never map no-.pdata addresses (KeyError crash).
-- Next: remaining 0x18 MakeNews cPickupProfile 824EFAE8, cVoAProfile 82582378, cAchievementAndLeaderBoardInfoHandler 82442800, cHUDSettings 823E2228 (0x20). Then bigger ones from work/makenew_scan.txt (address, size, alloc size, name).
-- Helpers: work/mn_info.py ADDR... (path/line/vtable/slots), work/mn_gen.py (rewrites a declared-only header into the derived class + map line).
-- Demoted 8254DFF0 SaveGame::cSaveGame::LoadPlayerChunk to functional: it already diffed at HEAD (frame 0xC0 vs 0xB0), not caused by S116.
-- Open from S115: ExposeMethods_826A1170 not matched. Legacy ScriptMethodExposures.cpp / FunctorFactories.*: add nothing, migrate to owner files.
-- Never run tools/build.py directly (tools/dis.py shadows stdlib dis): use work/runbuild.py. Don't run reg.py during a background --update build.
-- Not committed, not ours: tools/xdk_fake_vs2005.ps1, .claude/CLAUDE.md, .claude/skills/, docs/REFERENCE.md, staged .trail/learnings deletions, deleted tools/{ourasm,callpairs,keysim,gen_classaccessors}.py + tools/scratch_gen/, tools/dis.py, tools/fn.py, tools/tsearch.py, learning 2026-12-08-decompile-functions-in-their-owner-class.
+# Handoff (2026-12-08, session 117): build green, 5392 matched (tracker), 2796 functional
+- 6 MakeNews MATCH: cHUDSettings (CAttributeHandler + CEventHandler, empty HandleEvents), cPickupProfile / cVoAProfile (ctor fills a static array: 7x -1 / 270x 0), cVehicleController, CCarController, cCharacterInterface.
+- New pattern: MakeNews that call GOM::cNonGameBasePrototype's ctor build a nested `X::XPrototype : GOM::cNonGameBasePrototype` (inline ctor, Init override, eMem_Prototype, header __LINE__). work/proto_scan.py lists them; all such are now done.
+- Next: same pattern on the InitVT7C058 (82159BF8, HandSmall24.cpp) base: cPlayer 824F2D18, cTargetMarker 821F25D8, likely more. Identify that base (a cNonGameBasePrototype-derived proto, prob. cGameBase's), model it in cObjectPrototype.h / game_base header, migrate InitVT7C058 out of HandSmall24.
+- Audio profile family (~20 MakeNews, e.g. cAudioMiscProfile 82264090) needs cAudioBaseProfile modeled (CAttributeHandler, CEventHandler, cScriptHost, cString +0x3C, CEventId +0x58; ctor 8226F450 = Linear_8226F450 in LinearFuncs.cpp; CD2 has the header). Blocker: cSafeDeletable ctor is declared-only but retail inlines it.
+- cInfo::MakeNew functional only (shared float-base limitation). cAchievementAndLeaderBoardInfoHandler blocked (docs/BLOCKED.md).
+- Inline MakeNews need a tools/objdiff_map.txt line. Use work/runbuild.py, never tools/build.py directly.
