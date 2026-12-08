@@ -75,8 +75,7 @@ public:
     // retail 8216F708, PROVISIONAL name: shares the members out over the enemies by score into
     // cEnemyInfo::m_nMembersPerEnemy.
     void CalculateMembersPerEnemy();
-    // retail 8216FA90, PROVISIONAL name. Not decompiled: moves members off over-subscribed enemies (scores pairs with
-    // 8216F968 into cMemberInfo +0x40, sorts with 8216F8A8).
+    // retail 8216FA90, PROVISIONAL name: rebalances members over the enemies into m_pDesiredAssignedEnemy.
     void AssignMembersToEnemies();
     // retail 8216F968, PROVISIONAL name: AssignMembersToEnemies' score for giving pMemberInfo pEnemyInfo.
     float RetAssignmentScore(cMemberInfo* pMemberInfo, cEnemyInfo* pEnemyInfo);

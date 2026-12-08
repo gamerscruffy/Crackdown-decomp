@@ -26,7 +26,8 @@ public:
     bool IsRemoved() { return m_bRemoved; }                         // retail 82149198
     void AddDamageToTeam(float fDamage) { m_fDamageToTeam += fDamage; } // retail 8216B830
     void SetTeamMemberLastHit(cGameBase* pMember);                  // retail 8216B840 (no .pdata)
-    void SetStatus(int nStatus);                                    // retail 8216B380 (not decompiled; posts an AI event)
+    void AddDamageFromMemberMemory(class cMemberInfo* pMemberInfo); // retail 8216B208 PROVISIONAL name
+    void SetStatus(int nStatus);                                  // retail 8216B380 (not decompiled; posts an AI event)
 
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pEntity; // +0x1C PROVISIONAL name
     class cTeam* m_pTeam;          // +0x2C PROVISIONAL name: SetStatus clears its +0xBE flag and sets +0xC8
@@ -40,7 +41,7 @@ public:
     float m_LastKnownVelocity[3];  // +0x50 PROVISIONAL name (RetLastKnownVelocity returns it with a constant w)
     unsigned char m_Unknown5C[0x60 - 0x5C];
     float m_fDamageToTeam;         // +0x60 PROVISIONAL name (AddDamageToTeam)
-    unsigned char m_Unknown64[0x68 - 0x64];
+    float m_fLastHitTime;          // +0x64 PROVISIONAL name: time of the newest member damage record (8216B208)
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pTeamMemberLastHit; // +0x68 PROVISIONAL name (SetTeamMemberLastHit)
     float m_fPriority;             // +0x78 PROVISIONAL name: cTeam::SortEnemiesByPriority 8216F568 stores the score
     unsigned int m_nUnknown7C;     // +0x7C breaks priority ties (lower first) in cTeam's enemy sort

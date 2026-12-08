@@ -48,6 +48,11 @@ public:
         }
     }
 
+    // Range erase: retail (cTeam 8216FA90) inlines clear() as std::copy(last, end, first), a memmove_s of
+    // whatever lies past last.
+    void erase(iterator first, iterator last) { m_pEnd = std::copy(last, m_pEnd, first); }
+    void clear() { erase(begin(), end()); }
+
 private:
     T* base() { return (T*)m_Data; }
     // Inlined into retail ~cVectorip (82375D48); our LTCG keeps it out of line without __forceinline.

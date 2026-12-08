@@ -581,9 +581,9 @@ void cTeam::CalculateMembersPerEnemy()
 }
 
 // retail 8216F8A8 (name PROVISIONAL): AssignMembersToEnemies' sort order, higher score first, ties by the lower
-// RetUniqueID. Not static until AssignMembersToEnemies uses it. Functional: retail calls pB's RetUniqueID first
+// RetUniqueID. Functional: retail calls pB's RetUniqueID first
 // (ours calls pA's first whichever way the compare is written; an int local for pB's id splits the epilogue).
-bool HigherAssignmentScore(const cMemberInfo* pA, const cMemberInfo* pB)
+static bool HigherAssignmentScore(const cMemberInfo* pA, const cMemberInfo* pB)
 {
     if (pA->m_dAssignmentScore > pB->m_dAssignmentScore)
         return true;
@@ -617,6 +617,104 @@ float cTeam::RetAssignmentScore(cMemberInfo* pMemberInfo, cEnemyInfo* pEnemyInfo
     if (fDistance > 900.0f)
         fDistance = 900.0f;
     return (900.0f - fDistance) + fScore;
+}
+
+// AssignMembersToEnemies' scratch lists: members kept on an over-subscribed enemy, and members free to reassign.
+// Retail 82BAB0D0 / 82BAB100, statically initialised and referenced only by AssignMembersToEnemies.
+static Fun_Runtime::cVectorip<cMemberInfo*, cTeam::kMaxMembers> s_AssignedMembers;
+static Fun_Runtime::cVectorip<cMemberInfo*, cTeam::kMaxMembers> s_FreeMembers;
+
+// retail 8216FA90 (name PROVISIONAL). Moves the lowest-scoring members off enemies that have more than
+// m_nMembersPerEnemy, then hands the free members to enemies that have too few. A member is only taken while its
+// current enemy's priority plus m_afConstraints[0] is still below the new enemy's. The result goes into
+// m_pDesiredAssignedEnemy.
+void cTeam::AssignMembersToEnemies()
+{
+    cEnemyInfo** pEnemiesBegin = m_Enemies.begin();
+    cEnemyInfo** pEnemiesEnd = m_Enemies.end();
+    cMemberInfo** pMembersBegin = m_Members.begin();
+    cMemberInfo** pMembersEnd = m_Members.end();
+    for (cEnemyInfo** itEnemy = pEnemiesBegin; itEnemy != pEnemiesEnd; ++itEnemy)
+    {
+        cEnemyInfo* pEnemyInfo = *itEnemy;
+        unsigned int nWanted = pEnemyInfo->m_nMembersPerEnemy;
+        if (nWanted == 0)
+            continue;
+        unsigned int nAssigned = 0;
+        for (cMemberInfo** it = pMembersBegin; it != pMembersEnd; ++it)
+        {
+            if ((*it)->m_pAssignedEnemy == pEnemyInfo)
+                ++nAssigned;
+        }
+        if (nAssigned > nWanted)
+        {
+            s_AssignedMembers.clear();
+            for (cMemberInfo** it = pMembersBegin; it != pMembersEnd; ++it)
+            {
+                if ((*it)->m_pAssignedEnemy == pEnemyInfo)
+                {
+                    s_AssignedMembers.push_back(*it);
+                    (*it)->m_dAssignmentScore = RetAssignmentScore(*it, pEnemyInfo);
+                }
+            }
+            std::sort(s_AssignedMembers.begin(), s_AssignedMembers.end(), HigherAssignmentScore);
+            for (unsigned int i = 0; i < nWanted; ++i)
+                s_AssignedMembers.begin()[i]->m_pDesiredAssignedEnemy = pEnemyInfo;
+            for (unsigned int i = nWanted; i < nAssigned; ++i)
+                s_FreeMembers.push_back(s_AssignedMembers.begin()[i]);
+        }
+    }
+
+    for (cMemberInfo** it = pMembersBegin; it != pMembersEnd; ++it)
+    {
+        (*it)->m_pDesiredAssignedEnemy = (*it)->m_pAssignedEnemy;
+        cMemberInfo* pMemberInfo = *it;
+        cEnemyInfo* pAssigned = pMemberInfo->m_pAssignedEnemy;
+        if (pAssigned == 0 || (cGameBase*)pAssigned->m_pEntity == 0 || pAssigned->m_nMembersPerEnemy == 0)
+            s_FreeMembers.push_back(pMemberInfo);
+    }
+
+    for (cEnemyInfo** itEnemy = pEnemiesBegin; itEnemy != pEnemiesEnd && !s_FreeMembers.empty(); ++itEnemy)
+    {
+        cEnemyInfo* pEnemyInfo = *itEnemy;
+        unsigned int nWanted = pEnemyInfo->m_nMembersPerEnemy;
+        if (nWanted == 0)
+            continue;
+        unsigned int nAssigned = 0;
+        for (cMemberInfo** it = pMembersBegin; it != pMembersEnd; ++it)
+        {
+            if ((*it)->m_pAssignedEnemy == pEnemyInfo)
+                ++nAssigned;
+        }
+        if (nAssigned < nWanted)
+        {
+            for (cMemberInfo** it = s_FreeMembers.begin(); it != s_FreeMembers.end(); ++it)
+            {
+                (*it)->m_pDesiredAssignedEnemy = pEnemyInfo;
+                (*it)->m_dAssignmentScore = RetAssignmentScore(*it, pEnemyInfo);
+            }
+            std::sort(s_FreeMembers.begin(), s_FreeMembers.end(), HigherAssignmentScore);
+            int nTaken = 0;
+            for (unsigned int i = 0; i < s_FreeMembers.size(); ++i)
+            {
+                cMemberInfo* pMemberInfo = s_FreeMembers.begin()[i];
+                if (pMemberInfo->m_pAssignedEnemy == 0 ||
+                    m_pSideInfo->m_afConstraints[0] + pMemberInfo->m_pAssignedEnemy->m_fPriority < pEnemyInfo->m_fPriority)
+                {
+                    s_FreeMembers.erase(s_FreeMembers.begin() + i);
+                    ++nTaken;
+                    --i;
+                    if (nTaken == nWanted - nAssigned)
+                        break;
+                }
+            }
+        }
+    }
+
+    for (cMemberInfo** it = s_FreeMembers.begin(); it != s_FreeMembers.end(); ++it)
+        (*it)->m_pDesiredAssignedEnemy = (*it)->m_pAssignedEnemy;
+    s_AssignedMembers.clear();
+    s_FreeMembers.clear();
 }
 
 // retail 8216FF58. Replacing the lowest-priority enemy needs pEntity to outscore it by m_afConstraints[0].

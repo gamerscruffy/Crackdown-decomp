@@ -661,7 +661,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216AD88,688,3,0,todo,sub_8216AD88
 0x8216B038,104,5,0,matched,DeletingDtor_8216B038
 0x8216B0A0,356,3,0,functional,cEnemyInfo::~cEnemyInfo
-0x8216B208,372,5,0,todo,sub_8216B208
+0x8216B208,372,5,0,functional,cEnemyInfo::AddDamageFromMemberMemory
 0x8216B380,404,3,0,todo,sub_8216B380
 0x8216B518,788,3,0,todo,sub_8216B518
 0x8216B910,168,3,0,matched,cMemberInfo::StaticCreateClass
@@ -704,7 +704,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216F708,412,1,0,functional,cTeam::CalculateMembersPerEnemy
 0x8216F8A8,192,5,0,functional,HigherAssignmentScore
 0x8216F968,296,4,0,functional,cTeam::RetAssignmentScore
-0x8216FA90,1220,3,0,todo,sub_8216FA90
+0x8216FA90,1220,3,0,functional,cTeam::AssignMembersToEnemies
 0x8216FF58,272,5,0,matched,cTeam::CanReplaceEnemy
 0x82170068,296,3,0,matched,cTeam::CanAddEnemy
 0x82170190,344,4,0,todo,sub_82170190

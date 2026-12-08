@@ -3,6 +3,7 @@
 #include "fundamental/cClass.h"
 #include "cEnemyInfo.h"
 #include "cTeam.h"
+#include "ai/cAiPlayer.h"
 
 Fun_Runtime::cClass* cEnemyInfo::StaticCreateClass()
 {
@@ -22,6 +23,24 @@ cEnemyInfo::~cEnemyInfo()
 {
     for (unsigned int i = 0; i < m_pTeam->m_Members.size(); ++i)
     {
+    }
+}
+
+// retail 8216B208 (name PROVISIONAL; called per member by the constructor 8216AD88 and by cTeam::AddEntity): adds
+// the damage this enemy did to pMemberInfo's entity to m_fDamageToTeam. The most recent hit makes that member
+// m_pTeamMemberLastHit.
+void cEnemyInfo::AddDamageFromMemberMemory(cMemberInfo* pMemberInfo)
+{
+    cGameBase* pMember = pMemberInfo->m_pEntity;
+    const cAIDamageRecord* pRecord = ((cAiPlayer*)pMember)->m_DamageCaused.Find(m_pEntity);
+    if (pRecord != 0)
+    {
+        m_fDamageToTeam += pRecord->m_fDamage;
+        if (m_fLastHitTime < pRecord->m_fTime)
+        {
+            m_pTeamMemberLastHit = pMember;
+            m_fLastHitTime = pRecord->m_fTime;
+        }
     }
 }
 
