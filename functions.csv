@@ -216,14 +216,14 @@ address,size,prolog_insns,has_eh,status,name
 0x8213F968,224,5,0,todo,cAiPlayer::MakeNew
 0x8213FCD0,84,4,0,matched,Linear_8213FCD0
 0x8213FE38,172,2,0,functional,cAIEvent::cAIEvent
-0x8213FFB0,228,3,0,todo,sub_8213FFB0
-0x821400C0,228,5,0,todo,sub_821400C0
-0x821401A8,176,5,0,todo,sub_821401A8
-0x82140298,208,5,0,todo,sub_82140298
-0x82140388,192,3,0,functional,cFriendlyFireEvent::cFriendlyFireEvent
-0x82140498,192,3,0,functional,cHeardSuspiciousSoundEvent::cHeardSuspiciousSoundEvent
-0x82140568,192,3,0,functional,cAttackedEvent::cAttackedEvent
-0x82140638,192,3,0,functional,cEnemyDetectedEvent::cEnemyDetectedEvent
+0x8213FFB0,228,3,0,matched,cObjectApproachingEvent::cObjectApproachingEvent
+0x821400C0,228,5,0,functional,cObjectApproachingEvent::`scalar deleting destructor'
+0x821401A8,176,5,0,matched,cEjectedFromVehicleEvent::cEjectedFromVehicleEvent
+0x82140298,208,5,0,matched,cInterestingObjectEvent::cInterestingObjectEvent
+0x82140388,192,3,0,matched,cFriendlyFireEvent::cFriendlyFireEvent
+0x82140498,192,3,0,matched,cHeardSuspiciousSoundEvent::cHeardSuspiciousSoundEvent
+0x82140568,192,3,0,matched,cAttackedEvent::cAttackedEvent
+0x82140638,192,3,0,matched,cEnemyDetectedEvent::cEnemyDetectedEvent
 0x82140718,100,5,0,todo,sub_82140718
 0x821407C8,176,5,0,todo,sub_821407C8
 0x821408A0,172,5,0,todo,sub_821408A0

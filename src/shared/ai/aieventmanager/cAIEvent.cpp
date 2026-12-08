@@ -1,5 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\ai\aieventmanager\cAIEvent.cpp (part)
 #include "cAIEvent.h"
+#include "cEjectedFromVehicleEvent.h"
+#include "cInterestingObjectEvent.h"
+#include "cObjectApproachingEvent.h"
 #include "cNPCEvent.h"
 
 cAIEvent::cAIEvent(int nType, cScriptHost* pSource)
@@ -13,9 +16,32 @@ cAIEvent::~cAIEvent()
 {
 }
 
+// retail 8213FFB0
+cObjectApproachingEvent::cObjectApproachingEvent(cScriptHost* pSource, cGameBase* pInstigator, cNonGameBase* pObject)
+    : cAIEvent(AIE_OBJECT_APPROACHING, pSource),
+      m_pObject(pObject),
+      m_pInstigator(pInstigator)
+{
+}
+
+// retail 821401A8
+cEjectedFromVehicleEvent::cEjectedFromVehicleEvent(cScriptHost* pSource, cGameBase* pEjector)
+    : cAIEvent(AIE_EJECTED_FROM_VEHICLE, pSource),
+      m_pEjector(pEjector)
+{
+}
+
+// retail 82140298
+cInterestingObjectEvent::cInterestingObjectEvent(int nType, cScriptHost* pSource, Fun_Runtime::cSafeDeletablePointer<cNonGameBase> pObject)
+    : cAIEvent(nType, pSource),
+      m_pObject(pObject)
+{
+}
+
 // retail 82140388
 cFriendlyFireEvent::cFriendlyFireEvent(cScriptHost* pSource, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition)
-    : cNPCEvent(AIE_FRIENDLY_FIRE, pSource, pEntity)
+    : cAIEvent(AIE_FRIENDLY_FIRE, pSource),
+      m_pEntity(pEntity)
 {
     m_vecPosition.m_Vector.x = vecPosition.m_Vector.x;
     m_vecPosition.m_Vector.y = vecPosition.m_Vector.y;
@@ -25,7 +51,8 @@ cFriendlyFireEvent::cFriendlyFireEvent(cScriptHost* pSource, cGameBase* pEntity,
 
 // retail 82140498
 cHeardSuspiciousSoundEvent::cHeardSuspiciousSoundEvent(cScriptHost* pSource, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition)
-    : cNPCEvent(AIE_HEARD_SUSPICIOUS_SOUND, pSource, pEntity)
+    : cAIEvent(AIE_HEARD_SUSPICIOUS_SOUND, pSource),
+      m_pEntity(pEntity)
 {
     m_vecPosition.m_Vector.x = vecPosition.m_Vector.x;
     m_vecPosition.m_Vector.y = vecPosition.m_Vector.y;
@@ -35,7 +62,8 @@ cHeardSuspiciousSoundEvent::cHeardSuspiciousSoundEvent(cScriptHost* pSource, cGa
 
 // retail 82140568
 cAttackedEvent::cAttackedEvent(cScriptHost* pSource, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition)
-    : cNPCEvent(AIE_ATTACKED, pSource, pEntity)
+    : cAIEvent(AIE_ATTACKED, pSource),
+      m_pEntity(pEntity)
 {
     m_vecPosition.m_Vector.x = vecPosition.m_Vector.x;
     m_vecPosition.m_Vector.y = vecPosition.m_Vector.y;
@@ -45,7 +73,8 @@ cAttackedEvent::cAttackedEvent(cScriptHost* pSource, cGameBase* pEntity, const F
 
 // retail 82140638
 cEnemyDetectedEvent::cEnemyDetectedEvent(cScriptHost* pSource, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition)
-    : cNPCEvent(AIE_ENEMY_DETECTED, pSource, pEntity)
+    : cAIEvent(AIE_ENEMY_DETECTED, pSource),
+      m_pEntity(pEntity)
 {
     m_vecPosition.m_Vector.x = vecPosition.m_Vector.x;
     m_vecPosition.m_Vector.y = vecPosition.m_Vector.y;
