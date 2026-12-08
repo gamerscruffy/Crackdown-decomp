@@ -1,5 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\ai\ProximityCheck/cProximityCheck.cpp (part)
 #include "cProximityCheck.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cProximityEvent.h"
 
 unsigned int cProximityCheck::ms_nNextID; // retail 82BAB2E0 (initial value not checked)
 
@@ -46,4 +48,25 @@ bool cProximityCheck::IsInProximity()
         }
     }
     return false;
+}
+
+void cProximityCheck::Update()
+{
+    bool bInProximity = IsInProximity();
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (!m_bInProximity && bInProximity)
+    {
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cTargetInProximityEvent(m_pHost, m_nID));
+        }
+    }
+    else if (m_bInProximity && !bInProximity)
+    {
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            pManager->Post(new cTargetNotInProximityEvent(m_pHost, m_nID));
+        }
+    }
+    m_bInProximity = bInProximity;
 }

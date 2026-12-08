@@ -33,6 +33,10 @@ public:
     static void DeleteTeams();
     // retail 82171310, script "DestroyTeam": deletes pTeam and drops it from the list (nothing when not listed).
     static void DestroyTeam(cTeam* pTeam);
+    // retail 82171410, script "RetTeamWithName": first listed team whose name matches, else 0.
+    static cTeam* RetTeamWithName(const char* pName);
+    // retail 821426F8 (no .pdata), script "RetNumTeams".
+    static int RetNumTeams() { return ms_pInstance->m_Teams.size(); }
 
     // retail 82BAB274 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;

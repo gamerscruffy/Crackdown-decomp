@@ -2,6 +2,7 @@
 #include "cTeamManager.h"
 #include "cTeam.h"
 #include <algorithm>
+#include <string.h>
 
 cTeamManager* cTeamManager::ms_pInstance;
 
@@ -46,6 +47,19 @@ void cTeamManager::DestroyTeam(cTeam* pTeam)
     delete *it;
     *it = 0;
     ms_pInstance->m_Teams.erase(it);
+}
+
+cTeam* cTeamManager::RetTeamWithName(const char* pName)
+{
+    cTeamList::iterator itEnd = ms_pInstance->m_Teams.end();
+    for (cTeamList::iterator it = ms_pInstance->m_Teams.begin(); it != itEnd; ++it)
+    {
+        if (strcmp((*it)->RetName(), pName) == 0)
+        {
+            return *it;
+        }
+    }
+    return 0;
 }
 
 void cTeamManager::OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole)

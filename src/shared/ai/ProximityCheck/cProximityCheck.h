@@ -44,6 +44,9 @@ public:
 
     // retail 82172D38 PROVISIONAL name: whether the host is within the radius of the target or position.
     bool IsInProximity();
+    // retail 82172E28 PROVISIONAL name (cAiManager::Update 821472F8 runs it): posts AIE_TARGET_IN_PROXIMITY /
+    // AIE_TARGET_NOT_IN_PROXIMITY to the host when the result changes.
+    void Update();
 
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pHost;   // +0x00
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pTarget; // +0x10

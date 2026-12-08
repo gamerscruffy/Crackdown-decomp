@@ -10,12 +10,15 @@
 #include "script/cScriptHost.h"
 #include "fundamental/cSafeDeletablePointer.h"
 #include "fundamental/Memory.h"
+#include "ai/ProximityCheck/cProximityCheck.h" // sScriptID
 #include <map>
 
 // One timer (the map's value; layout from the node offsets the accessors read).
 struct sAiTimer
 {
     sAiTimer(cScriptHost* pOwner, float fPeriod, bool bLooping); // retail 82171D80
+    // retail 82171E78 PROVISIONAL name: counts down; posts AIE_TIMER_FINISHED to the owner when it runs out.
+    void Update(float fDeltaTime);
 
     float m_fTimeLeft;   // +0x00 ResetTimer sets it to the period
     float m_fPeriod;     // +0x04 RetTimerPeriod
@@ -39,6 +42,8 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
 
     // Script library functions (retail registration 82172018; no this, they use ms_pInstance).
+    // retail 82172520: a new timer for pOwner, filed under its handle.
+    static sScriptID AddTimer(cScriptHost* pOwner, float fPeriod, bool bLooping);
     static void PauseTimer(unsigned int nTimer);               // retail 821726C0
     static void ResumeTimer(unsigned int nTimer);              // retail 82172738
     static void ResetTimer(unsigned int nTimer, float fPeriod); // retail 821727A8

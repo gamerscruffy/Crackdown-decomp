@@ -4,6 +4,8 @@
 #include "cAiTimerManager.h"
 #include "graphicaldebug/cDebugPageHandler.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cTimerFinishedEvent.h"
 
 sAiTimer::sAiTimer(cScriptHost* pOwner, float fPeriod, bool bLooping)
     : m_fTimeLeft(fPeriod),
@@ -18,6 +20,28 @@ sAiTimer::sAiTimer(cScriptHost* pOwner, float fPeriod, bool bLooping)
     if (static_cast<cScriptHost*>(m_pOwner)->IsA(*g_pClass_cNonGameBase))
     {
         m_nOwnerUniqueID = static_cast<cNonGameBase*>(static_cast<cScriptHost*>(m_pOwner))->RetUniqueID();
+    }
+}
+
+void sAiTimer::Update(float fDeltaTime)
+{
+    if (!m_bPaused && !m_bFinished && static_cast<cScriptHost*>(m_pOwner) != 0)
+    {
+        m_fTimeLeft -= fDeltaTime;
+        if (m_fTimeLeft <= 0.0f)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cTimerFinishedEvent(m_pOwner, m_nHandle));
+            }
+            if (m_bLooping)
+            {
+                m_fTimeLeft += m_fPeriod;
+                return;
+            }
+            m_bFinished = true;
+        }
     }
 }
 
@@ -48,6 +72,13 @@ cAiTimerManager::cAiTimerManager()
 cAiTimerManager::~cAiTimerManager()
 {
     ms_pInstance = 0;
+}
+
+sScriptID cAiTimerManager::AddTimer(cScriptHost* pOwner, float fPeriod, bool bLooping)
+{
+    sAiTimer timer(pOwner, fPeriod, bLooping);
+    ms_pInstance->m_Timers.insert(std::make_pair(timer.m_nHandle, timer));
+    return sScriptID(timer.m_nHandle);
 }
 
 void cAiTimerManager::PauseTimer(unsigned int nTimer)
