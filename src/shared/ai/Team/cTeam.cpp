@@ -10,6 +10,7 @@
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTeamLeaderChangedEvent.h"
 #include "ai/aieventmanager/cTeamEnemyRemovedEvent.h"
+#include "ai/aieventmanager/cTeamMemberRemovedEvent.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "script/cExposeManager.h"
 #include "script/cScriptManager.h"
@@ -49,6 +50,37 @@ cTeam::~cTeam()
     ClearEnemyList();
     ClearMemberList();
     ReleaseOwnedVehicle();
+}
+
+// retail 8216D500: marks pEntity's member record removed, tells the AI and the script, drops the leader if it was
+// the leader, then deletes and erases the record; an emptied team set to destroy when empty is flagged for destruction.
+void cTeam::RemoveEntity(cGameBase* pEntity)
+{
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        if ((*it)->m_pEntity == pEntity)
+        {
+            (*it)->m_bRemoved = true;
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                pManager->Post(new cTeamMemberRemovedEvent(this, pEntity));
+            }
+            CallMethod("OnTeamMemberRemoved", "p", static_cast<cScriptHost*>(pEntity));
+            if (*it == m_pLeader)
+            {
+                m_pLeader = 0;
+            }
+            delete *it;
+            *it = 0;
+            m_Members.erase(it);
+            if (m_bDestroyWhenEmpty && RetNumberOfMembers() == 0)
+            {
+                m_bDestroy = true;
+            }
+            return;
+        }
+    }
 }
 
 void cTeam::ClearMemberList()

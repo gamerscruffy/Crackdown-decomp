@@ -2172,3 +2172,4 @@ LoadLocals 82ADE4B0
 ??_GcAiTargetCharacterInfo@@UAAPAXI@Z 821F5090
 ??_GcTeam@@UAAPAXI@Z 8216D1B0
 ??_GcTeamManager@@UAAPAXI@Z 82171130
+??_GcDangerousObjectManager@@UAAPAXI@Z 0X82173720

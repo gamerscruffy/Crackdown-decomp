@@ -677,7 +677,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216D1B0,104,5,0,matched,cTeam::`scalar deleting destructor'
 0x8216D218,208,4,0,functional,cTeam::~cTeam
 0x8216D2E8,536,3,0,todo,sub_8216D2E8
-0x8216D500,676,3,0,todo,sub_8216D500
+0x8216D500,676,3,0,functional,cTeam::RemoveEntity
 0x8216D7A8,116,5,0,functional,cTeam::ClearMemberList
 0x8216D820,144,5,0,todo,sub_8216D820
 0x8216D9A8,128,3,0,functional,cTeam::IsVisible
@@ -760,14 +760,14 @@ address,size,prolog_insns,has_eh,status,name
 0x82173550,160,5,0,todo,sub_82173550
 0x821735F0,84,3,0,todo,sub_821735F0
 0x82173648,212,3,0,todo,sub_82173648
-0x82173720,104,5,0,matched,DeletingDtor_82173720
-0x82173788,120,4,0,todo,sub_82173788
-0x82173800,192,5,0,todo,sub_82173800
-0x821738C0,212,5,0,todo,sub_821738C0
+0x82173720,104,5,0,matched,cDangerousObjectManager::`scalar deleting destructor'
+0x82173788,120,4,0,matched,cDangerousObjectManager::~cDangerousObjectManager
+0x82173800,192,5,0,functional,cDangerousObjectManager::AddDangerousObject
+0x821738C0,212,5,0,matched,cDangerousObjectManager::Update
 0x82173998,600,3,0,todo,sub_82173998
 0x82173BF0,212,3,0,todo,sub_82173BF0
 0x82173CC8,152,3,0,todo,sub_82173CC8
-0x82173D60,268,3,0,todo,sub_82173D60
+0x82173D60,268,3,0,functional,cDangerousObject::IsCloserThan
 0x82173EF8,92,4,0,todo,sub_82173EF8
 0x82173F58,224,3,0,todo,sub_82173F58
 0x82174038,108,4,0,todo,sub_82174038
