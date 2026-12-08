@@ -19,7 +19,6 @@ One line per blocker: what it needs. Delete a line once it is resolved. `HANDOFF
 - Save `8254E1A0`; `cIORequestQueue::Update` `8254F348`; `ShowSelector` `82551A88`; `Skip` `82553D10`.
 
 ## Other
-- `MakeNew` of `cDemoSettings`/`cPersistenceProfile`/`cAudioLogicRWSScriptObjectInterface`.
 - `rtwubershader.cpp`, `cGameManager` game modes, `cNavigationManager`/`cMission` layouts.
 
 ## SpeedTree
@@ -39,7 +38,7 @@ One line per blocker: what it needs. Delete a line once it is resolved. `HANDOFF
 - S93 triage: enum exposers 82153D38/82153DE0/82153F08/82153F98/82154008 (+8214A690/8214A778/8214A858, 38 callers of 82564F98 total): helper args (r3 unused ctx, r4 lua_State*, r5 name, r6 len, f1 value); no direct callers (table-referenced), owner file unknown.
 - S93 triage: 821424D0 ShouldScaleSpeedWithDistance needs script-host +0x124 safe-ptr type and the class at 830A33AC; 82142090/82142158/82142228 are default-arg thunks (Linear_82AFB7D0/820/870, names unknown); 821331A8/82132F38/82134008/82134448/821383C8 MakeNew need inlined ctors of unmodelled classes (cSpawnPoint etc.).
 - cCharacterEntityIF.h / cMission.h use user-approved FILLER arrays (0xA90 / 0xD0) because their base chains are unmodelled; replace with real fields when cCharacterInterface..cCharacterEntityIF (0x150..0xAB0) and cBaseMission..cMission are modelled.
-- Profile MakeNew (82207D10 cRooftopRaceProfile, 8220DB28 cCheckPointMissionProfile, 8224E1B0, 8229ACB8 ...): inline CAttributeHandler-derived ctor + vtable (825D4E18 slot0, HandleAttributes etc. unwritten) + static default arrays; need the class's virtuals first.
+- RESOLVED S116 (CAttributeHandler ctor zeroes the GUID via RWSGUID::Clear; 9 0x18-byte MakeNews match, see work/makenew_scan.txt for the rest). Still open: 8229ACB8 cStrengthSkillProfile (cNonGameBase-derived, 0x380, std::string at +0x100, five vtables) and 82298D38 cGameDamageProfile (0x88, member ctor 8231BB08 at +0x18, two vtables); 8224E1B0 is an audio profile (see below).
 - Audio profiles (82263xxx MakeNews, cAudioBaseProfile 8226F168..8226F7A0): 4-vtable multiple inheritance, base ctor 8226F450, helper string/hash container 8270xxxx (8270E378/8270FD48/82710028/827101E0) unmodelled. Model the 8270xxxx container + cAudioBaseProfile first.
 - Enum exposers (82153D38.. 8214A690.. ~38): each is slot 2 of a per-enum static object's vtable (triplets {821ebd70, name getter 8213F388.., enum fn} at 8207C07x/8207C10x, objects built by StaticInit_DerivedObject_* over base ctor 82564DB0). Needs the base class (825649E0..82564F98 exposure module: name unknown) and its vtable slot names before the 38 can be written; helper 82564F98 = ExposeSetTableNumber is done.
 - cTimeOfDay (82565B88 ctor, 82566188, 82566D00, 82566E28/82566F20 = post AIE_TODDAWN/AIE_TODDUSK, 825665D8 attr handler): need cSmallBlockAllocator.h (alloc 82140960, free 821409C0, instances 82BACF90), cAIEventManager::Post 82140A40 (+0x84 list, +0xA8 count), cTimeOfDay base chain. Write the allocator + Post first.

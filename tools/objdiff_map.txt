@@ -2173,3 +2173,12 @@ LoadLocals 82ADE4B0
 ??_GcTeam@@UAAPAXI@Z 8216D1B0
 ??_GcTeamManager@@UAAPAXI@Z 82171130
 ??_GcDangerousObjectManager@@UAAPAXI@Z 0X82173720
+?MakeNew@cPersistenceProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 821383C8
+?MakeNew@cDemoSettings@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82350870
+?MakeNew@cAudioLogicRWSScriptObjectInterface@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82264138
+?MakeNew@cCheckPointMissionProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 8220DB28
+?MakeNew@cRooftopRaceProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82207D10
+?MakeNew@cHUDPromptProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82587A40
+?MakeNew@cPoSProfile@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82586428
+?MakeNew@cRPGGlobalsInterface@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 82542F60
+?MakeNew@cVFXPriorityTable@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 825D4D90

@@ -103,7 +103,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821381E8,152,3,0,todo,sub_821381E8
 0x82138280,224,3,0,todo,sub_82138280
 0x82138360,104,6,0,functional,SumEntries14
-0x821383C8,116,3,0,todo,cPersistenceProfile::MakeNew
+0x821383C8,116,3,0,matched,cPersistenceProfile::MakeNew
 0x82138450,728,4,0,todo,sub_82138450
 0x82138728,256,5,0,todo,sub_82138728
 0x82138828,188,5,0,todo,sub_82138828
@@ -2569,7 +2569,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82207908,148,3,0,todo,sub_82207908
 0x82207A68,472,5,0,todo,sub_82207A68
 0x82207CC0,76,4,0,matched,Linear_82207CC0
-0x82207D10,164,3,0,todo,cRooftopRaceProfile::MakeNew
+0x82207D10,164,3,0,matched,cRooftopRaceProfile::MakeNew
 0x82207DC8,476,3,0,todo,sub_82207DC8
 0x82207FA8,168,3,0,matched,cRooftopRaceMission::StaticCreateClass
 0x82208050,84,3,0,functional,cExposedEnum_eRaceFlags::Expose
@@ -2634,7 +2634,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8220D8F8,84,3,0,todo,sub_8220D8F8
 0x8220D950,220,3,0,todo,sub_8220D950
 0x8220DA30,244,3,0,todo,sub_8220DA30
-0x8220DB28,144,3,0,todo,cCheckPointMissionProfile::MakeNew
+0x8220DB28,144,3,0,matched,cCheckPointMissionProfile::MakeNew
 0x8220DBC8,168,3,0,matched,cCheckPointMission::StaticCreateClass
 0x8220DC70,352,3,0,matched,ExposeMethods_8220DC70
 0x8220DDD0,228,3,0,todo,sub_8220DDD0
@@ -3202,7 +3202,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82263E20,104,4,0,functional,cAudioWeaponProfile::MakeNew
 0x82263F18,232,5,0,todo,cAudioPropProfile::MakeNew
 0x82264090,152,5,0,todo,cAudioMiscProfile::MakeNew
-0x82264138,116,3,0,todo,cAudioLogicRWSScriptObjectInterface::MakeNew
+0x82264138,116,3,0,matched,cAudioLogicRWSScriptObjectInterface::MakeNew
 0x82264240,152,5,0,todo,cAudioSystemProfile::MakeNew
 0x82264300,40,3,0,matched,Wrapper_82264300
 0x82264340,112,3,0,todo,sub_82264340
@@ -5033,7 +5033,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82350290,612,4,0,todo,sub_82350290
 0x823504F8,760,6,0,todo,sub_823504F8
 0x82350810,92,4,0,matched,cTrivialVirtual_82350810::`scalar deleting destructor'
-0x82350870,116,3,0,todo,cDemoSettings::MakeNew
+0x82350870,116,3,0,matched,cDemoSettings::MakeNew
 0x823508F8,252,4,0,todo,sub_823508F8
 0x82350A10,92,3,0,todo,sub_82350A10
 0x82350B18,104,5,0,matched,DeletingDtor_82350B18
@@ -10095,7 +10095,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82541BF0,156,5,0,todo,sub_82541BF0
 0x82541C90,4516,5,0,todo,sub_82541C90
 0x82542E38,168,3,0,todo,sub_82542E38
-0x82542F60,116,3,0,todo,cRPGGlobalsInterface::MakeNew
+0x82542F60,116,3,0,matched,cRPGGlobalsInterface::MakeNew
 0x82542FE8,100,4,0,todo,sub_82542FE8
 0x825430D0,168,3,0,matched,cSkillSet::StaticCreateClass
 0x82543178,96,4,0,functional,Linear_82543178
@@ -10217,7 +10217,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8254DD50,116,3,0,functional,SaveGame::cSaveGame::LoadChunk
 0x8254DDC8,120,3,0,functional,SaveGame::cSaveGame::LoadPlayerChunk
 0x8254DE40,428,3,0,matched,SaveGame::cSaveGame::LoadChunk
-0x8254DFF0,432,3,0,matched,SaveGame::cSaveGame::LoadPlayerChunk
+0x8254DFF0,432,3,0,functional,SaveGame::cSaveGame::LoadPlayerChunk
 0x8254E1A0,1412,3,0,todo,sub_8254E1A0
 0x8254E728,428,5,0,functional,SaveGame::cSaveGame::Verify
 0x8254E8D8,100,4,0,functional,SaveGame::cSaveGame::Unregister
@@ -10790,7 +10790,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82585E90,364,3,0,todo,sub_82585E90
 0x82586000,364,3,0,todo,sub_82586000
 0x82586170,692,3,0,todo,sub_82586170
-0x82586428,116,3,0,todo,cPoSProfile::MakeNew
+0x82586428,116,3,0,matched,cPoSProfile::MakeNew
 0x825864B0,132,5,0,todo,sub_825864B0
 0x825866D8,528,5,0,todo,sub_825866D8
 0x82586D28,516,4,0,todo,sub_82586D28
@@ -10801,7 +10801,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825876F0,236,4,0,functional,ConsoleCmd_SetProbabilityOfSuccess
 0x825877E0,232,6,0,todo,sub_825877E0
 0x825878C8,248,3,0,todo,sub_825878C8
-0x82587A40,116,3,0,todo,cHUDPromptProfile::MakeNew
+0x82587A40,116,3,0,matched,cHUDPromptProfile::MakeNew
 0x82587AC8,420,3,0,todo,sub_82587AC8
 0x82587C70,104,5,0,matched,DeletingDtor_82587C70
 0x82587CD8,88,4,0,matched,Linear_82587CD8
@@ -11441,7 +11441,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825D4B80,92,4,0,matched,cTrivialVirtual_825D4B80::`scalar deleting destructor'
 0x825D4C60,176,5,0,todo,cAmbientVFX::MakeNew
 0x825D4D40,64,4,0,todo,sub_825D4D40
-0x825D4D90,116,3,0,todo,cVFXPriorityTable::MakeNew
+0x825D4D90,116,3,0,matched,cVFXPriorityTable::MakeNew
 0x825D4E18,112,5,0,todo,sub_825D4E18
 0x825D4F08,104,4,0,functional,cAmbientVFXManager::MakeNew
 0x825D4F90,168,3,0,matched,cAmbientVFX::StaticCreateClass

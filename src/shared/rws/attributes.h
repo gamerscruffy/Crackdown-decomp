@@ -16,6 +16,8 @@ struct RWSGUID
 {
     unsigned int m_Data[4];
 
+    void Clear() { m_Data[0] = 0; m_Data[1] = 0; m_Data[2] = 0; m_Data[3] = 0; } // CD2's inline
+
     bool operator==(const RWSGUID& other) const
     {
         return m_Data[0] == other.m_Data[0] && m_Data[1] == other.m_Data[1] && m_Data[2] == other.m_Data[2] &&
@@ -70,7 +72,7 @@ public:
     // Retail's base constructor stores the vtable 82075144 and clears words 1..5 (cNonGameBase ctor 823988F0).
     CAttributeHandler() : m_Unknown04(0)
     {
-        m_InstanceId.m_Data[0] = m_InstanceId.m_Data[1] = m_InstanceId.m_Data[2] = m_InstanceId.m_Data[3] = 0;
+        m_InstanceId.Clear();
     }
     virtual ~CAttributeHandler();
     // Vtable layout from retail 82075144 (the base vtable) and the vtables of its derived classes: ten slots
