@@ -1,8 +1,7 @@
-# HANDOFF (S128)
-- Build green: 5493 MATCH in `work/build_s128b.log` (+1, no regressions); tracker 5502 matched, 2747 functional.
-- cManagerBase: real `~cManagerBase` (8239A328 MATCH; deleting dtor 8239A2C0 now compiler-generated via objdiff_map, stand-in removed). New functional: Virtual_34 8239A930 (spawn check: spawnable class, world bounds, resources) and Virtual_38 8239AA98 (spawn finish).
-- Virtual_38 near miss is caused by our short `cNonGameBase::SetOwner` (132 vs 400 bytes, gets inlined): write SetOwner 82399B58 fully to fix both.
-- Moved placeholders to headers: sGameManagerPlaceholder + `g_pHelicamBlocker` (82DE3EA8, void*) in cNonGameBase.h, `g_RetFailed82C3E5C0` in result.h, `g_bUnknown82DE2684` in cManagerBase.h, sWorldBoundsPlaceholder (82DE3EEC) in cManagerBase.h; `Mtx::GetPos()` added (Burn name).
-- Blocked: Spawn 8239A748 (unmodelled cActivityManager calls, see BLOCKED.md); 8239A070 has no name evidence. cGameBase 823962F0 is ready to write: Burn `cGameBasePrototype::m_apLODResources[4]` at +0x70, CResource vslot 0x28 result -> `m_pClump->RefreshGraphics(apMeshes)`, returns true (watch the `clrrwi r3,r11,0` before each vcall).
-- WATCH OUT: `python -I tools/build.py` still broken; use `python work/runbuild.py`. CD2 trail index has no graph (don't `trail grep` from cd2_decomp: it starts a build); plain `grep -rln` in its src/include works.
-- Next todo: SetOwner, 823962F0, then XUIFE_G_cGameWorld.cpp (82612000-82614800) per S127 notes.
+# HANDOFF (S129c)
+- Build green: see `work/build_s129c.log` (5494 MATCH, +1: cGameBase::RefreshClumpGraphics 823962F0, name PROVISIONAL, loop must be unrolled); SetOwner 82399B58 now full body (396/400 bytes, stays functional); AddChild is __forceinline in cNonGameBase.cpp.
+- Near miss shared by SetOwner and Virtual_38 (8239AA98, 180/184): retail has an extra `clrlwi r11,r11,24` after `cntlzw/extrwi/xori` (a bool from `ptr != 0`). Tried: ?: true:false, !!, (bool) cast, !(==0), ==true, inline member HasNetInfo(): none emit it. Likely a bool-returning out-of-line helper inlined via LTCG; find it before retrying.
+- XUIFE_cGameDynamicEntity now derives cGameBase (size 0x1E0, m_pClump2 +0x1C4); TermClump 826141A0 functional only (160/136: ours caches m_pClump in r30, retail reloads). Rest of XUIFE_G_cGameWorld.cpp blocked, see BLOCKED.md. Build green 5494 (`work/build_s129d.log`).
+- Blocked: Spawn 8239A748 (BLOCKED.md); 8239A070 no name evidence.
+- WATCH OUT: `python -I tools/build.py` broken; use `python work/runbuild.py` (full build ~2+ min, run in background; `--fn X --diff` also ~100s). Never grep -r orig/pdb_refs (hangs).
+- Next todo: pick a different module (todo.py on another range); the XUIFE range 82612000-82614800 is mostly unmodelled singleton/string members.

@@ -3,6 +3,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cGameBase.h"
+#include "gamerenderer/cLODClump.h"
+#include "gamerenderer/cLODClumpManager.h"
 
 // Vtable 820E5970; overrides cGameBase's slots 0x00/0x04/0x18/0x1C/0x2C/0x68, no members of its own (size 0x1A0).
 class XUIFE_cGameStaticEntity : public cGameBase
@@ -47,12 +49,19 @@ Fun_Runtime::RetVal XUIFE_cGameStaticEntity::Term()
     return cGameBase::Term();
 }
 
-class XUIFE_cGameDynamicEntity
+// Size 0x1E0 (derives from cGameBase, 0x1A0). Only the second clump (+0x1C4) is modelled so far.
+class XUIFE_cGameDynamicEntity : public cGameBase
 {
 public:
+    virtual void TermClump(); // +0x108 retail 826141A0
+
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8260FF90
     // retail 82613BB8. Builds the class descriptor on first use: class ID 4060, size 0x1E0.
     static Fun_Runtime::cClass* StaticCreateClass();
+
+    unsigned char m_Unknown1A0[0x1C4 - 0x1A0];
+    GameRenderer::cLODClump* m_pClump2; // +0x1C4 PROVISIONAL name
+    unsigned char m_Unknown1C8[0x1E0 - 0x1C8];
 };
 
 Fun_Runtime::cClass* XUIFE_cGameDynamicEntity::StaticCreateClass()
@@ -60,6 +69,24 @@ Fun_Runtime::cClass* XUIFE_cGameDynamicEntity::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 278) Fun_Runtime::cClass(4060, "XUIFE_cGameDynamicEntity", 0x1E0);
     return s_pClass;
+}
+
+// retail 826141A0 (vtable +0x108): terminates both clumps; cGameBase's version without the renderer removal call.
+void XUIFE_cGameDynamicEntity::TermClump()
+{
+    m_pClump->TermLOD();
+    m_pClump2->TermLOD();
+    m_pClump2->Synchronise(GameRenderer::g_nGameIndex, GameRenderer::g_nRenderIndex);
+    if (m_pClump->m_bIsAddedToRenderer)
+    {
+        m_pClump->m_pGameBase = 0;
+        m_pClump->m_bToBeDeleted = true;
+    }
+    else
+    {
+        GameRenderer::g_pLODClumpManager->StopUsingLODClump(m_pClump);
+    }
+    m_pClump = 0;
 }
 
 class XUIFE_cGameAnimation

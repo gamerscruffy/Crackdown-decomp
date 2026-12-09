@@ -301,8 +301,37 @@ bool cNonGameBase::RetResourceState()
     return (m_nNGBFlags & 2) == 0 && !Virtual_F0();
 }
 
-// retail 82399B58. Retail also walks all descendants of this and the owner's children before and after the
-// re-parenting with a fixed 31-entry stack; those walks only read links and their results are unused.
+// Appends pChildToAdd to this object's child list (inlined into SetOwner in retail). The walk gives up after
+// 1000 siblings.
+__forceinline void cNonGameBase::AddChild(cNonGameBase* pChildToAdd)
+{
+    cNonGameBase* pChild = m_pFirstChild;
+    if (pChild != 0)
+    {
+        for (int i = 0; i < 1000; ++i)
+        {
+            if (pChild == pChildToAdd)
+            {
+                return;
+            }
+            if (pChild->m_pNextSibling == 0)
+            {
+                pChildToAdd->m_pOwner = this;
+                pChild->m_pNextSibling = pChildToAdd;
+                return;
+            }
+            pChild = pChild->m_pNextSibling;
+        }
+    }
+    else
+    {
+        pChildToAdd->m_pOwner = this;
+        m_pFirstChild = pChildToAdd;
+    }
+}
+
+// retail 82399B58. Retail walks all descendants of this (fixed 32-entry stack) and the owner's children before
+// and after the re-parenting; those walks only read links and their results are unused.
 void cNonGameBase::SetOwner(cNonGameBase* pOwner)
 {
     if (m_pOwner == pOwner)
@@ -314,40 +343,35 @@ void cNonGameBase::SetOwner(cNonGameBase* pOwner)
         m_pOwner->RemoveChild(this);
     }
     m_pOwner = pOwner;
+    cNonGameBase* apStack[32] = { this };
+    unsigned char nCount = 1;
+    // ORIGINAL BUG: pushes into the fixed 32-entry stack without a bounds check
+    while (nCount != 0)
+    {
+        cNonGameBase* pNode = apStack[--nCount];
+        if (pNode->m_pFirstChild != 0)
+        {
+            apStack[nCount++] = pNode->m_pFirstChild;
+        }
+        if (pNode->m_pNextSibling != 0)
+        {
+            apStack[nCount++] = pNode->m_pNextSibling;
+        }
+    }
     if (pOwner != 0)
     {
+        for (cNonGameBase* pChild = pOwner->m_pFirstChild; pChild != 0; pChild = pChild->m_pNextSibling)
+        {
+        }
         pOwner->AddChild(this);
+        for (cNonGameBase* pChild = pOwner->m_pFirstChild; pChild != 0; pChild = pChild->m_pNextSibling)
+        {
+        }
     }
-    if (m_pNetInfo != 0 && m_pOwner != 0 && pOwner->m_pNetInfo != 0)
+    bool bHasNetInfo = m_pNetInfo != 0;
+    if (bHasNetInfo && m_pOwner != 0 && pOwner->m_pNetInfo != 0)
     {
         m_pNetInfo->m_Unknown24 = pOwner->m_pNetInfo->m_Unknown24;
-    }
-}
-
-// Appends pChildToAdd to this object's child list (inlined into SetOwner in retail). The walk gives up after
-// 1000 siblings.
-void cNonGameBase::AddChild(cNonGameBase* pChildToAdd)
-{
-    cNonGameBase* pChild = m_pFirstChild;
-    if (pChild == 0)
-    {
-        pChildToAdd->m_pOwner = this;
-        m_pFirstChild = pChildToAdd;
-        return;
-    }
-    for (int i = 0; i < 1000; ++i)
-    {
-        if (pChild == pChildToAdd)
-        {
-            return;
-        }
-        if (pChild->m_pNextSibling == 0)
-        {
-            pChildToAdd->m_pOwner = this;
-            pChild->m_pNextSibling = pChildToAdd;
-            return;
-        }
-        pChild = pChild->m_pNextSibling;
     }
 }
 

@@ -10,13 +10,32 @@
 #include "fundamental/Vector.h"
 
 namespace GameRenderer { class cClumpInfo; }
+namespace Renderer { class RuffianMesh; }
 class cTeam;
+
+// PROVISIONAL name: the resource behind each prototype LOD slot (Burn: m_apLODResources); only vtable +0x28 is known, it
+// returns the loaded mesh.
+class cLODMeshResource
+{
+public:
+    virtual void Virtual_00();
+    virtual void Virtual_04();
+    virtual void Virtual_08();
+    virtual void Virtual_0C();
+    virtual void Virtual_10();
+    virtual void Virtual_14();
+    virtual void Virtual_18();
+    virtual void Virtual_1C();
+    virtual void Virtual_20();
+    virtual void Virtual_24();
+    virtual Renderer::RuffianMesh* RetMesh(); // +0x28
+};
 
 // Burn: cGameBase::cGameBasePrototype (a cObjectPrototype). Only the members retail 823960F0 reads are known; names PROVISIONAL.
 class cGameBasePrototype : public GOM::cObjectPrototype
 {
 public:
-    unsigned char m_Unknown70[0x80 - 0x70];
+    cLODMeshResource* m_apLODResources[4]; // +0x70 Burn: m_apLODResources
     GameRenderer::cClumpInfo* m_pClumpInfo; // +0x80 PROVISIONAL name: InitClump builds the object's clump from it
     float m_fClumpParam84;      // +0x84 copied into the object's clump (+0x6D4)
     float m_fClumpParam88;      // +0x88 (+0x6D8)
@@ -96,6 +115,7 @@ public:
     virtual cTeam* RetTeam();                             // +0x1C8 retail 82299000 (default blr); script "RetTeam" (vcall thunk 821848D8, exposure 82151130)
 
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 823960F0 PROVISIONAL name
+    bool RefreshClumpGraphics(const cGameBasePrototype* pPrototype); // retail 823962F0 PROVISIONAL name (calls cLODClump::RefreshGraphics)
     cNonGameBase* RetGameBaseOwner(); // retail 82396C90 PROVISIONAL name: the owner unless it is not a cGameBase
     cNonGameBase* RetCharacterOwner(); // retail 82396CF0 PROVISIONAL name: the owner when it is a cCharacter, else 0
 

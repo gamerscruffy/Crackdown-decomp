@@ -5870,7 +5870,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82396068,132,5,0,functional,cGameBase::TermClump
 0x823960F0,188,3,0,functional,cGameBase::InitFromPrototype
 0x823961B0,316,3,0,functional,cGameBase::HandleAttributes
-0x823962F0,232,3,0,todo,sub_823962F0
+0x823962F0,232,3,0,matched,cGameBase::RefreshClumpGraphics
 0x823963D8,140,4,0,matched,cGameBase::LeaveRenderableState
 0x82396468,784,5,0,todo,sub_82396468
 0x82396898,116,0,0,functional,cGameBase::SetHealth
@@ -12181,7 +12181,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82613C60,104,5,0,matched,DeletingDtor_82613C60
 0x82613CC8,1112,3,0,todo,sub_82613CC8
 0x82614120,128,3,0,functional,Linear_82614120
-0x826141A0,136,4,0,todo,sub_826141A0
+0x826141A0,136,4,0,functional,XUIFE_cGameDynamicEntity::TermClump
 0x82614228,108,4,0,todo,sub_82614228
 0x82614298,104,4,0,todo,sub_82614298
 0x82614300,184,5,0,todo,sub_82614300

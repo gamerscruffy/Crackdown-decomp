@@ -304,6 +304,21 @@ void cGameBase::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
+// retail 823962F0 PROVISIONAL name: re-resolves the prototype's LOD meshes and hands them to the clump.
+bool cGameBase::RefreshClumpGraphics(const cGameBasePrototype* pPrototype)
+{
+    if (pPrototype != 0)
+    {
+        Renderer::RuffianMesh* apMeshes[4];
+        apMeshes[0] = pPrototype->m_apLODResources[0] != 0 ? pPrototype->m_apLODResources[0]->RetMesh() : 0;
+        apMeshes[1] = pPrototype->m_apLODResources[1] != 0 ? pPrototype->m_apLODResources[1]->RetMesh() : 0;
+        apMeshes[2] = pPrototype->m_apLODResources[2] != 0 ? pPrototype->m_apLODResources[2]->RetMesh() : 0;
+        apMeshes[3] = pPrototype->m_apLODResources[3] != 0 ? pPrototype->m_apLODResources[3]->RetMesh() : 0;
+        m_pClump->RefreshGraphics(apMeshes);
+    }
+    return true;
+}
+
 // retail 823963D8 (vtable +0x7C)
 void cGameBase::LeaveRenderableState()
 {
