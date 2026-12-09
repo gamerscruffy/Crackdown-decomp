@@ -677,7 +677,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216D1B0,104,5,0,matched,cTeam::`scalar deleting destructor'
 0x8216D218,208,4,0,functional,cTeam::~cTeam
 0x8216D2E8,536,3,0,todo,sub_8216D2E8
-0x8216D500,676,3,0,functional,cTeam::RemoveEntity
+0x8216D500,676,3,0,matched,cTeam::RemoveEntity
 0x8216D7A8,116,5,0,functional,cTeam::ClearMemberList
 0x8216D820,144,5,0,todo,sub_8216D820
 0x8216D9A8,128,3,0,functional,cTeam::IsVisible
@@ -696,7 +696,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216E910,140,3,0,matched,cTeam::SetLeader
 0x8216E9A0,144,3,0,functional,cTeam::AddEnemy
 0x8216EA30,1196,3,0,todo,cTeam::AddEnemyWithPosition
-0x8216EEE0,720,3,0,functional,cTeam::RemoveEnemy
+0x8216EEE0,720,3,0,matched,cTeam::RemoveEnemy
 0x8216F1B0,116,5,0,functional,cTeam::ClearEnemyList
 0x8216F278,192,4,0,functional,RetTotalDamageToEnemiesInflictedBy
 0x8216F520,68,4,0,matched,cTeam::EvaluateEnemies

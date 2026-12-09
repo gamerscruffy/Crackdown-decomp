@@ -1,7 +1,9 @@
-# Handoff (2026-12-09, session 122): build green, 5451 MATCH in build (+3), README 5460 matched
-- MATCH now: cSoundEvent ctor 82140718 (noinline: out of line in retail), cPainVocalEvent ctor 821407C8 + deleting dtor 821408A0 (new cSoundEvent.h / cPainVocalEvent.h, CD2 slot order).
-- Team entity events now own m_pEntity/HasSource (no cTeamEntityEvent base; that header is unused). New cSmallBlockAllocator::AllocateInline (PROVISIONAL) = retail's inlined pool pop + AllocateNormalForced fallback (learning l-8fb35daa).
-- cTeam::RemoveEntity 8216D500 now 660/676 (was 536): left = retail hoists m_Members end into a register for the search loop and has a 0x110 frame (ours 0xF0). RemoveEnemy 8216EEE0 uses the same changes; diff it next.
-- AddEnemyWithPosition 8216EA30 (todo) uses AllocateInline too.
-- Blocked: cGrenadeSoundEvent ctor 823581C8 (type 22, vtable 8209B7B4) has no real owner file in the weapon module; AIE_TARGETED (vtable 8207C188, poster 82154A00) and cVocalEvent (8207C330, poster 82155110) are inlined in the unmodeled AI character class.
+# Handoff (2026-12-09, session 123): build green, 5453 MATCH in build (+2), README 5462 matched
+- MATCH now: cTeam::RemoveEntity 8216D500, cTeam::RemoveEnemy 8216EEE0 (learning l-3647d92e: cached end, reused iterator, `members` reference, guarded delete).
+- AllocateInline pop now re-reads m_pFreeList (`m_pFreeList = *(void**)m_pFreeList`); that's what gives retail's extra `mr`.
+- Fixed a real bug: CallMethod "p" args take a cScriptHost** (pass &local), not the pointer. Check other "p" callers when you meet them.
+- Scratch tool: work/ourdis.py <mangled-substr> 0xRETAIL [N] [--all] prints ours vs retail side by side (capstone) and marks differing lines.
+- New docs/BLOCKED.md lines (S123): AddEnemyWithPosition (cGameBase vslot +0x1C8 unmodeled), cEnemyInfo::SetStatus (g_pHud post 8258D0F0),
+  AddEntity (SetTeamSide is on the AI character class), the 4 OnNPC* posters (AI time-budget singleton 82A13D68).
+- Team module todos still untriaged: 8216D820, 821714E0 (calls RemoveEnemy), 82171570..82171AA0, 8216A3B0..8216A7F0.
 - Use work/runbuild.py, never tools/build.py directly. Don't edit functions.csv while an --update build runs.

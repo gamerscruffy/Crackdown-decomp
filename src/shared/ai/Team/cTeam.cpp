@@ -56,7 +56,9 @@ cTeam::~cTeam()
 // the leader, then deletes and erases the record; an emptied team set to destroy when empty is flagged for destruction.
 void cTeam::RemoveEntity(cGameBase* pEntity)
 {
-    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    Fun_Runtime::cVectorip<cMemberInfo*, kMaxMembers>& members = m_Members;
+    cMemberInfo** end = members.end();
+    for (cMemberInfo** it = m_Members.begin(); it != end; ++it)
     {
         if ((*it)->m_pEntity == pEntity)
         {
@@ -71,15 +73,19 @@ void cTeam::RemoveEntity(cGameBase* pEntity)
                 }
                 pManager->Post(pEvent);
             }
-            CallMethod("OnTeamMemberRemoved", "p", static_cast<cScriptHost*>(pEntity));
+            cScriptHost* pHost = pEntity;
+            CallMethod("OnTeamMemberRemoved", "p", &pHost);
             if (*it == m_pLeader)
             {
                 m_pLeader = 0;
             }
-            delete *it;
-            *it = 0;
-            m_Members.erase(it);
-            if (m_bDestroyWhenEmpty && RetNumberOfMembers() == 0)
+            if (*it != 0)
+            {
+                delete *it;
+                *it = 0;
+            }
+            members.erase(it);
+            if (m_bDestroyWhenEmpty && members.end() - members.begin() == 0)
             {
                 m_bDestroy = true;
             }
@@ -443,7 +449,9 @@ cEnemyInfo* cTeam::AddEnemy(cGameBase* pEntity, int nStatus)
 // and deletes the record.
 void cTeam::RemoveEnemy(cGameBase* pEntity)
 {
-    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    cEnemyInfo** it = m_Enemies.begin();
+    cEnemyInfo** end = m_Enemies.end();
+    for (; it != end; ++it)
     {
         cEnemyInfo* pEnemyInfo = *it;
         if (pEnemyInfo->m_pEntity == pEntity)
@@ -464,12 +472,14 @@ void cTeam::RemoveEnemy(cGameBase* pEntity)
             {
                 (*ppMember)->OnEnemyRemoved(pEnemyInfo);
             }
-            CallMethod("OnEnemyRemoved", "p", static_cast<cScriptHost*>(pEntity));
-            for (cEnemyInfo** it2 = m_Enemies.begin(); it2 != m_Enemies.end(); ++it2)
+            cScriptHost* pHost = pEntity;
+            CallMethod("OnEnemyRemoved", "p", &pHost);
+            // ORIGINAL BUG: reuses the outer iterator for this search, so a miss would resume the outer loop past end.
+            for (it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
             {
-                if ((*it2)->m_pEntity == pEntity)
+                if ((*it)->m_pEntity == pEntity)
                 {
-                    m_Enemies.erase(it2);
+                    m_Enemies.erase(it);
                     delete pEnemyInfo;
                     return;
                 }

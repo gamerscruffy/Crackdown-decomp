@@ -18,10 +18,10 @@ public:
     __forceinline void* AllocateInline(unsigned int nSize)
     {
         m_nLiveBlocks++;
-        void* pBlock = m_pFreeList;
-        if (pBlock != 0 && nSize <= m_nBlockSize)
+        if (m_pFreeList != 0 && nSize <= m_nBlockSize)
         {
-            m_pFreeList = *(void**)pBlock;
+            void* pBlock = m_pFreeList;
+            m_pFreeList = *(void**)m_pFreeList;
             return pBlock;
         }
         return Fun_Runtime::AllocateNormalForced(nSize, 16, m_MemType);
