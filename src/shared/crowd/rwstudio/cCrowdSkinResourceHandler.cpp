@@ -99,14 +99,22 @@ void* cCrowdSkinResourceHandler::Load(const char* pName, const char* pType, cons
 }
 
 // retail 823469B8
+static __forceinline void FreeMemoryBlock(void* p, Fun_Runtime::eMemCtorType type)
+{
+    Fun_Runtime::cMemoryBlock block(p, type);
+    block.Deallocate();
+}
+
 bool cCrowdSkinResourceHandler::UnLoad(const char* pType, void* pResource, unsigned int nSize)
 {
     sHierarchySkin* pSkin = (sHierarchySkin*)pResource;
-    D3DVertexBuffer* pVB = (D3DVertexBuffer*)pSkin->m_pVertices->m_pResource;
-    delete (D3DIndexBuffer*)pSkin->m_pIndices->m_pResource;
-    delete pVB;
-    Fun_Runtime::cMemoryBlock block(pResource, Fun_Runtime::eMemCtorType_None); // freed without a null check
-    block.Deallocate();
+    void* pIB = pSkin->m_pIndices->m_pResource;
+    void* pVB = pSkin->m_pVertices->m_pResource;
+    if (pIB != 0)
+        FreeMemoryBlock(pIB, Fun_Runtime::eMemCtorType_New);
+    if (pVB != 0)
+        FreeMemoryBlock(pVB, Fun_Runtime::eMemCtorType_New);
+    FreeMemoryBlock(pResource, Fun_Runtime::eMemCtorType_None); // freed without a null check
     return true;
 }
 

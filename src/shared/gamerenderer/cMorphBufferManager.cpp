@@ -47,13 +47,13 @@ void cMorphBufferManager::UpdateCachedMemoryFlag(sMeshVertexBuffer* pHeader)
     void* pAddress = (void*)(pHeader->m_VB.Format.BaseAddress << 2);
     if (pAddress != 0)
     {
-        if ((MmQueryAddressProtect(pAddress) & (PAGE_NOCACHE | PAGE_WRITECOMBINE)) == 0)
+        if ((MmQueryAddressProtect(pAddress) & (PAGE_NOCACHE | PAGE_WRITECOMBINE)) != 0)
         {
-            pHeader->m_VB.Common |= D3DCOMMON_CPU_CACHED_MEMORY;
+            pHeader->m_VB.Common &= ~D3DCOMMON_CPU_CACHED_MEMORY;
         }
         else
         {
-            pHeader->m_VB.Common &= ~D3DCOMMON_CPU_CACHED_MEMORY;
+            pHeader->m_VB.Common |= D3DCOMMON_CPU_CACHED_MEMORY;
         }
     }
 }

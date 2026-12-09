@@ -187,8 +187,8 @@ void cLODClump::TermLOD()
     {
         g_pTestRenderer->RemoveRenderable(this);
     }
+    cLODClump** pFound = g_pTestRenderer->m_ClumpList2060.begin();
     Fun_Runtime::cVectorip<cLODClump*, 256>& list = g_pTestRenderer->m_ClumpList2060;
-    cLODClump** pFound = list.begin();
     while (pFound != list.end() && *pFound != this)
     {
         ++pFound;
@@ -402,7 +402,7 @@ void cLODClump::ProcessQueries()
         while (ms_NumFreeQueries < NUM_QUERIES)
         {
             Query& query = ms_QueryList[ms_QueryHead];
-            unsigned char dummy[48];
+            unsigned char dummy[16];
             void* pResult = query.pLODClump != 0 ? (void*)&query.pLODClump->m_numVisiblePixels : (void*)dummy;
             if (D3DQuery_GetData(query.pD3DQuery, pResult, 4, 9) != 0) // 9 = D3DGETDATA_FLUSH | 8
             {
