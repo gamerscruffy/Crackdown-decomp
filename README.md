@@ -18,14 +18,14 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 5636 | 20.50 % | 700,860 | 7.03 % |
+| `matched`: byte-identical when built with the XDK | 5650 | 20.55 % | 703,208 | 7.05 % |
 | `functional`: same behaviour and layout, not yet byte-identical | 2672 | 9.72 % | 541,104 | 5.43 % |
-| `todo` | 19182 | 69.78 % | 8,729,636 | 87.55 % |
+| `todo` | 19168 | 69.73 % | 8,727,288 | 87.52 % |
 
-**Rough estimate: about 10 % done by code size** (30.2 % of functions and 12.5 % of code bytes decompiled; 20.5 % of functions and 7.0 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
+**Rough estimate: about 10 % done by code size** (30.2 % of functions and 12.5 % of code bytes decompiled; 20.6 % of functions and 7.1 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
-These numbers come from `functions.csv` (as of 2026-12-09, S133).
+These numbers come from `functions.csv` (as of 2026-12-09, S134).
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`

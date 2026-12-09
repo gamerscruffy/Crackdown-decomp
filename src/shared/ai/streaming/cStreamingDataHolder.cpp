@@ -35,3 +35,28 @@ public:
 
 // retail 82B07C38: cStreamingDataHolder inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStreamingDataHolder_cNonGameBase(*cStreamingDataHolder::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_82081018[]; // retail 82081018
+extern char Vtbl_8208111C[]; // retail 8208111C
+extern char Vtbl_82081134[]; // retail 82081134
+extern char Vtbl_8208114C[]; // retail 8208114C
+extern char Vtbl_82081154[]; // retail 82081154
+extern void* g_pStreamingDataHolder_82DE23A8; // retail 82DE23A8 (PROVISIONAL name)
+struct sRaw_821EA0B8 { char b[0x100]; };
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+RWS::CAttributeHandler* cStreamingDataHolder::MakeNew(const RWS::CAttributePacket& attr) // retail 821EA0B8
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\streaming\\cStreamingDataHolder.h", 0x14) sRaw_821EA0B8;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_82081018;
+        *(int*)(pMem + 0x18) = (int)Vtbl_8208111C;
+        *(int*)(pMem + 0x20) = (int)Vtbl_82081134;
+        *(int*)(pMem + 0x34) = (int)Vtbl_8208114C;
+        *(int*)(pMem + 0x40) = (int)Vtbl_82081154;
+        g_pStreamingDataHolder_82DE23A8 = pMem;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

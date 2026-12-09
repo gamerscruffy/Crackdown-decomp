@@ -70,3 +70,15 @@ public:
 
 // retail 82B40D60: cProjectedDecal inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cProjectedDecal_cNonGameBase(*cProjectedDecal::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+struct sRaw_825D6D80 { char b[0x258]; };
+extern void* sub_825D74A8(void* pMem, const RWS::CAttributePacket& attr); // retail 825D74A8
+RWS::CAttributeHandler* cProjectedDecal::MakeNew(const RWS::CAttributePacket& attr) // retail 825D6D80
+{
+    void* pMem = new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\vfx\\cProjectedDecal.h", 0x45) sRaw_825D6D80;
+    if (pMem)
+    {
+        return (RWS::CAttributeHandler*)sub_825D74A8(pMem, attr);
+    }
+    return 0;
+}

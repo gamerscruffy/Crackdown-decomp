@@ -26,3 +26,32 @@ Fun_Runtime::cClass* g_pClass_cSpawnPoint = cSpawnPoint::StaticCreateClass();
 
 // retail 82AF9470: static initialiser registering the class with the RWS class factory (object 82DE6D30).
 RWS_REGISTERCLASS(cSpawnPoint, 0x50);
+
+extern char Vtbl_82074D20[]; // retail 82074D20
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
+struct sRaw_821331A8 { char b[0x50]; };
+extern void sub_82133618(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 82133618
+// ORIGINAL BUG (probable): the attribute handler is constructed and registered by 82133618, but 0 is returned.
+RWS::CAttributeHandler* cSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 821331A8
+{
+    char* pMem = (char*)new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\SpawnPoint/cSpawnPoint.cpp", 0x4b) sRaw_821331A8;
+    if (pMem)
+    {
+        *(int*)pMem = (int)Vtbl_82074D20;
+        *(float*)(pMem + 0x10) = g_f820722DC;
+        *(float*)(pMem + 0x14) = g_f820722DC;
+        *(float*)(pMem + 0x18) = g_f820722DC;
+        *(char*)(pMem + 0x41) = 1;
+        *(char*)(pMem + 0x42) = 2;
+        *(int*)(pMem + 0x38) = g_nSpawnPointCounter_82BAAC00++;
+        *(int*)(pMem + 0x30) = 0;
+        *(int*)(pMem + 0x34) = 0;
+        *(int*)(pMem + 0x3c) = 0;
+        *(char*)(pMem + 0x40) = 0;
+        *(char*)(pMem + 0x43) = 0;
+        *(int*)(pMem + 0x44) = 0;
+    }
+    sub_82133618(pMem, attr);
+    return 0;
+}

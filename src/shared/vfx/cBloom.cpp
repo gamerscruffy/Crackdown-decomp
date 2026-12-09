@@ -32,3 +32,29 @@ public:
 
 // retail 82B3FBE0: cBloom inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBloom_cNonGameBase(*cBloom::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_820D8E90[]; // retail 820D8E90
+extern char Vtbl_820D8F94[]; // retail 820D8F94
+extern char Vtbl_820D8FAC[]; // retail 820D8FAC
+extern char Vtbl_820D8FC4[]; // retail 820D8FC4
+extern char Vtbl_820D8FCC[]; // retail 820D8FCC
+extern void* g_pBloom_82DE4174; // retail 82DE4174 (PROVISIONAL name)
+struct sRaw_825ABE30 { char b[0x108]; };
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+RWS::CAttributeHandler* cBloom::MakeNew(const RWS::CAttributePacket& attr) // retail 825ABE30
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\vfx\\cBloom.h", 0xc) sRaw_825ABE30;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820D8E90;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820D8F94;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820D8FAC;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820D8FC4;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820D8FCC;
+        *(int*)(pMem + 0x100) = 0;
+        g_pBloom_82DE4174 = pMem;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

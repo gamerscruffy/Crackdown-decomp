@@ -41,3 +41,32 @@ public:
 
 // retail 82B2ADA0: cWaterProfile inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWaterProfile_cDebugPageHandler(*cWaterProfile::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+extern char Vtbl_820B4BB0[]; // retail 820B4BB0
+extern char Vtbl_820B4CB4[]; // retail 820B4CB4
+extern char Vtbl_820B4CCC[]; // retail 820B4CCC
+extern char Vtbl_820B4CE4[]; // retail 820B4CE4
+extern char Vtbl_820B4CEC[]; // retail 820B4CEC
+extern float g_afUnknown82C626B0[]; // retail 82C626B0
+extern float g_f82072D38; // retail 82072D38
+struct sWaterStatics { char b[0x24]; float m_f24; float m_f28; }; // retail 8309D6C0
+extern sWaterStatics g_WaterStatics_8309D6C0; // retail 8309D6C0
+struct sRaw_8247FC30 { char b[0x100]; };
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+RWS::CAttributeHandler* cWaterProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 8247FC30
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\physics\\cWaterProfile.h", 0x57) sRaw_8247FC30;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820B4BB0;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820B4CB4;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820B4CCC;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820B4CE4;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820B4CEC;
+        g_WaterStatics_8309D6C0.m_f24 = g_afUnknown82C626B0[4];
+        g_WaterStatics_8309D6C0.m_f28 = g_f82072D38;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

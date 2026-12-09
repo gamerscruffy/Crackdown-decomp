@@ -37,3 +37,31 @@ public:
 
 // retail 82B1CE78: cCWHeavyWeapon inherits cCWWeapon (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCWHeavyWeapon_cCWWeapon(*cCWHeavyWeapon::StaticCreateClass(), *cCWWeapon::StaticCreateClass());
+
+extern char Vtbl_8209C300[]; // retail 8209C300
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern float g_afUnknown82C3E11C[]; // retail 82C3E11C
+extern char g_szEmpty_8207CAA8[]; // retail 8207CAA8 ("")
+struct sRaw_8235CE18 { char b[0x340]; };
+extern void* sub_823616B8(void* pMem, const RWS::CAttributePacket& attr); // retail 823616B8
+extern void sub_8213C638(void* pThis, const char* pStr); // retail 8213C638 (cString::cString(const char*))
+RWS::CAttributeHandler* cCWHeavyWeapon::MakeNew(const RWS::CAttributePacket& attr) // retail 8235CE18
+{
+    char* pMem = (char*)new((eMemType)0x13, "z:\\rtw\\depts\\prog\\libraries\\shared\\equipment\\weapon\\cCWHeavyWeapon.h", 0x2b) sRaw_8235CE18;
+    if (pMem)
+    {
+        sub_823616B8(pMem, attr);
+        *(int*)pMem = (int)Vtbl_8209C300;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820BF55C;
+        *(float*)(pMem + 0x310) = g_afUnknown82C3E11C[4];
+        *(float*)(pMem + 0x314) = g_afUnknown82C3E11C[4];
+        sub_8213C638(pMem + 0x318, g_szEmpty_8207CAA8);
+        *(char*)(pMem + 0x334) = 0;
+        *(char*)(pMem + 0x335) = 0;
+        *(char*)(pMem + 0x336) = 0;
+        *(char*)(pMem + 0x337) = 0;
+        *(char*)(pMem + 0x338) = 0;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

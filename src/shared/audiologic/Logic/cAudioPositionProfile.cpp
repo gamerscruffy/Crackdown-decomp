@@ -32,3 +32,40 @@ public:
 
 // retail 82B12210: cAudioPositionProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioPositionProfile_cNonGameBase(*cAudioPositionProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_82087B74[]; // retail 82087B74
+extern char Vtbl_82087BAC[]; // retail 82087BAC
+extern char Vtbl_82087BC4[]; // retail 82087BC4
+extern char Vtbl_82087BDC[]; // retail 82087BDC
+extern float g_af820722DC[]; // retail 820722DC: [0] 0.0f, [-4] (820722CC) 1.0f
+// 3x4 float block at +0x60 of the profile (identity rows; the fourth column is left untouched).
+struct sMatrix
+{
+    float m[15];
+    __forceinline void Init()
+    {
+        float zero = g_af820722DC[0];
+        float one = g_af820722DC[-4];
+        m[0] = one; m[1] = zero; m[2] = zero;
+        m[4] = zero; m[5] = one; m[6] = zero;
+        m[8] = zero; m[9] = zero; m[10] = one;
+        m[12] = zero; m[13] = zero; m[14] = zero;
+    }
+};
+struct sRaw_8227D2E8 { char b[0xa0]; };
+extern void* Linear_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450
+RWS::CAttributeHandler* cAudioPositionProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 8227D2E8 (near-miss: retail addresses the matrix through a +0x60 base register)
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\logic\\cAudioPositionProfile.h", 0x1b) sRaw_8227D2E8;
+    if (pMem)
+    {
+        Linear_8226F450(pMem, attr);
+        *(int*)pMem = (int)Vtbl_82087B74;
+        *(int*)(pMem + 0x20) = (int)Vtbl_82087BC4;
+        *(int*)(pMem + 0x34) = (int)Vtbl_82087BDC;
+        *(int*)(pMem + 0x18) = (int)Vtbl_82087BAC;
+        ((sMatrix*)(pMem + 0x60))->Init();
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

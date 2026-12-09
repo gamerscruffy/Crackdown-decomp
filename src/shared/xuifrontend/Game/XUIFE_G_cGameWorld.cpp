@@ -154,3 +154,61 @@ RWS::CAttributeHandler* XUIFE_cGameStaticEntity::MakeNew(const RWS::CAttributePa
     }
     return 0;
 }
+
+extern char Vtbl_820E5DC0[]; // retail 820E5DC0
+extern char Vtbl_820E5EC4[]; // retail 820E5EC4
+extern char Vtbl_820E5EDC[]; // retail 820E5EDC
+extern char Vtbl_820E5EF4[]; // retail 820E5EF4
+extern char Vtbl_820E5EFC[]; // retail 820E5EFC
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (std::string::_Tidy)
+struct sRaw_82610110 { char b[0x120]; };
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+RWS::CAttributeHandler* XUIFE_cGameAnimation::MakeNew(const RWS::CAttributePacket& attr) // retail 82610110
+{
+    char* pMem = (char*)new((eMemType)0x10, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontEnd/Game/XUIFE_G_cGameWorld.h", 0xb7) sRaw_82610110;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820E5DC0;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820E5EC4;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820E5EDC;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820E5EF4;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820E5EFC;
+        sub_8213BFF8(pMem + 0x100, 0, 0);
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}
+
+extern char Vtbl_820E5B98[]; // retail 820E5B98
+extern char Vtbl_820E5D6C[]; // retail 820E5D6C
+extern char Vtbl_820E5D84[]; // retail 820E5D84
+extern char Vtbl_820E5D9C[]; // retail 820E5D9C
+extern char Vtbl_820E5DA4[]; // retail 820E5DA4
+extern float g_f820722DC; // retail 820722DC
+struct sRaw_8260FF90 { char b[0x1e0]; };
+extern void* sub_82395168(void* pMem, const RWS::CAttributePacket& attr); // retail 82395168 (cGameBase::cGameBase)
+extern void* sub_823B7D88(void* pThis); // retail 823B7D88
+extern int sub_8270E8F8(const RWS::CAttributePacket& attr, int n); // retail 8270E8F8
+RWS::CAttributeHandler* XUIFE_cGameDynamicEntity::MakeNew(const RWS::CAttributePacket& attr) // retail 8260FF90
+{
+    char* pMem = (char*)new((eMemType)0x10, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontEnd/Game/XUIFE_G_cGameWorld.h", 0x80) sRaw_8260FF90;
+    if (pMem)
+    {
+        sub_82395168(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820E5B98;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820E5D6C;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820E5D84;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820E5D9C;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820E5DA4;
+        sub_8213BFF8(pMem + 0x1a4, 0, 0);
+        int n = sub_8270E8F8(attr, 3);
+        *(float*)(pMem + 0x1c0) = g_f820722DC;
+        *(int*)(pMem + 0x1a0) = n;
+        *(char*)(pMem + 0x1d8) = 0;
+        *(char*)(pMem + 0x1d9) = 0;
+        *(void**)(pMem + 0x1c4) = sub_823B7D88(GameRenderer::g_pLODClumpManager);
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

@@ -32,3 +32,34 @@ public:
 
 // retail 82B111D8: cAudioCueListProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioCueListProfile_cNonGameBase(*cAudioCueListProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_82087E3C[]; // retail 82087E3C
+extern char Vtbl_82087E74[]; // retail 82087E74
+extern char Vtbl_82087E8C[]; // retail 82087E8C
+extern char Vtbl_82087EA4[]; // retail 82087EA4
+struct sRaw_82263420 { char b[0x248]; };
+extern void* Linear_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450
+RWS::CAttributeHandler* cAudioCueListProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 82263420
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\logic\\cAudioCueListProfile.h", 0x1f) sRaw_82263420;
+    if (pMem)
+    {
+        Linear_8226F450(pMem, attr);
+        *(int*)pMem = (int)Vtbl_82087E3C;
+        *(int*)(pMem + 0x18) = (int)Vtbl_82087E74;
+        *(int*)(pMem + 0x20) = (int)Vtbl_82087E8C;
+        *(int*)(pMem + 0x34) = (int)Vtbl_82087EA4;
+        int* p = (int*)(pMem + 0x60);
+        for (int i = 0x27; i >= 0; --i)
+        {
+            p[0] = -7;
+            p[1] = -6;
+            p[2] = -6;
+            p += 3;
+        }
+        *(int*)(pMem + 0x240) = 0;
+        *(char*)(pMem + 0x244) = 0;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

@@ -46,3 +46,29 @@ public:
 
 // retail 82B2B970: cTransformingTruck inherits cTransforming (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTransformingTruck_cTransforming(*cTransformingTruck::StaticCreateClass(), *cTransforming::StaticCreateClass());
+
+extern char Vtbl_820B7EE8[]; // retail 820B7EE8
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern float g_fUnknown8207047C; // retail 8207047C
+extern char g_Unknown820A1D4C[]; // retail 820A1D4C
+struct sRaw_82480F28 { char b[0x480]; };
+extern void* sub_824CBE08(void* pMem, const RWS::CAttributePacket& attr); // retail 824CBE08
+extern void sub_824B5640(void* pMem); // retail 824B5640
+extern void sub_82484300(void* pMem, int n, const RWS::CAttributePacket& attr, void* p); // retail 82484300
+RWS::CAttributeHandler* cTransformingTruck::MakeNew(const RWS::CAttributePacket& attr) // retail 82480F28
+{
+    char* pMem = (char*)new((eMemType)0x13, "z:\\rtw\\depts\\prog\\libraries\\shared\\physics\\cTransformingTruck.h", 0x50) sRaw_82480F28;
+    if (pMem)
+    {
+        sub_824CBE08(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820B7EE8;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820BF55C;
+        sub_824B5640(pMem + 0x2a4);
+        *(float*)(pMem + 0x46c) = g_fUnknown8207047C;
+        *(char*)(pMem + 0x470) = 1;
+        sub_82484300(pMem + 0x290, 5, attr, g_Unknown820A1D4C);
+        *(char*)(pMem + 0x250) = 1;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

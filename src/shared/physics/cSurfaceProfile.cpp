@@ -32,3 +32,26 @@ public:
 
 // retail 82B2AC58: cSurfaceProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSurfaceProfile_cNonGameBase(*cSurfaceProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_820B8088[]; // retail 820B8088
+extern char Vtbl_820B818C[]; // retail 820B818C
+extern char Vtbl_820B81A4[]; // retail 820B81A4
+extern char Vtbl_820B81BC[]; // retail 820B81BC
+extern char Vtbl_820B81C4[]; // retail 820B81C4
+struct sRaw_82497CE8 { char b[0x108]; };
+extern void* sub_823989F8(void* pMem); // retail 823989F8 (cNonGameBase::cNonGameBase())
+RWS::CAttributeHandler* cSurfaceProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 82497CE8
+{
+    void* pMem = new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\physics\\cSurfaceProfile.h", 0x2a) sRaw_82497CE8;
+    if (pMem)
+    {
+        sub_823989F8(pMem);
+        *(int*)pMem = (int)Vtbl_820B8088;
+        *(int*)((char*)pMem + 0x18) = (int)Vtbl_820B818C;
+        *(int*)((char*)pMem + 0x20) = (int)Vtbl_820B81A4;
+        *(int*)((char*)pMem + 0x34) = (int)Vtbl_820B81BC;
+        *(int*)((char*)pMem + 0x40) = (int)Vtbl_820B81C4;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

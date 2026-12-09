@@ -33,3 +33,26 @@ public:
 
 // retail 82B0F000: cAudioSurfaceProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioSurfaceProfile_cNonGameBase(*cAudioSurfaceProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_82085558[]; // retail 82085558
+extern char Vtbl_8208565C[]; // retail 8208565C
+extern char Vtbl_82085674[]; // retail 82085674
+extern char Vtbl_8208568C[]; // retail 8208568C
+extern char Vtbl_82085694[]; // retail 82085694
+struct sRaw_8224E1B0 { char b[0x108]; };
+extern void* sub_823989F8(void* pMem); // retail 823989F8 (cNonGameBase::cNonGameBase())
+RWS::CAttributeHandler* cAudioSurfaceProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 8224E1B0
+{
+    void* pMem = new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\audioengine\\cAudioSurfaceProfile.h", 0x24) sRaw_8224E1B0;
+    if (pMem)
+    {
+        sub_823989F8(pMem);
+        *(int*)pMem = (int)Vtbl_82085558;
+        *(int*)((char*)pMem + 0x18) = (int)Vtbl_8208565C;
+        *(int*)((char*)pMem + 0x20) = (int)Vtbl_82085674;
+        *(int*)((char*)pMem + 0x34) = (int)Vtbl_8208568C;
+        *(int*)((char*)pMem + 0x40) = (int)Vtbl_82085694;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

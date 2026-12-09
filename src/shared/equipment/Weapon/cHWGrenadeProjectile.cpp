@@ -37,3 +37,24 @@ public:
 
 // retail 82B1DC60: cHWGrenadeProjectile inherits cHWProjectile (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cHWGrenadeProjectile_cHWProjectile(*cHWGrenadeProjectile::StaticCreateClass(), *cHWProjectile::StaticCreateClass());
+
+extern char Vtbl_8209DC60[]; // retail 8209DC60
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern float g_afUnknown82C3E11C[]; // retail 82C3E11C
+struct sRaw_823653E0 { char b[0x280]; };
+extern void* Linear_823685A0(void* pMem, const RWS::CAttributePacket& attr); // retail 823685A0
+RWS::CAttributeHandler* cHWGrenadeProjectile::MakeNew(const RWS::CAttributePacket& attr) // retail 823653E0
+{
+    char* pMem = (char*)new((eMemType)0x13, "z:\\rtw\\depts\\prog\\libraries\\shared\\equipment\\weapon\\cHWGrenadeProjectile.h", 0x26) sRaw_823653E0;
+    if (pMem)
+    {
+        Linear_823685A0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_8209DC60;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820BF55C;
+        *(float*)(pMem + 0x260) = g_afUnknown82C3E11C[4];
+        *(float*)(pMem + 0x26c) = g_afUnknown82C3E11C[4];
+        *(int*)(pMem + 0x270) = *(int*)g_afUnknown82C3E11C;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

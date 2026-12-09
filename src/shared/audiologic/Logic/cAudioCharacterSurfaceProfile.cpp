@@ -32,3 +32,32 @@ public:
 
 // retail 82B10E68: cAudioCharacterSurfaceProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioCharacterSurfaceProfile_cNonGameBase(*cAudioCharacterSurfaceProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_82088074[]; // retail 82088074
+extern char Vtbl_820880AC[]; // retail 820880AC
+extern char Vtbl_820880C4[]; // retail 820880C4
+extern char Vtbl_820880DC[]; // retail 820880DC
+struct sRaw_82263B80 { char b[0x43c]; };
+extern void* Linear_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450
+RWS::CAttributeHandler* cAudioCharacterSurfaceProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 82263B80
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\logic\\cAudioCharacterSurfaceProfile.h", 0x65) sRaw_82263B80;
+    if (pMem)
+    {
+        Linear_8226F450(pMem, attr);
+        *(int*)pMem = (int)Vtbl_82088074;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820880AC;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820880C4;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820880DC;
+        int* p = (int*)(pMem + 0x60);
+        for (int i = 0x39; i >= 0; --i)
+        {
+            p[0] = -7;
+            p[1] = -6;
+            p[2] = -6;
+            p += 3;
+        }
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

@@ -33,3 +33,35 @@ public:
 
 // retail 82B35B80: cExplosivesSkillProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cExplosivesSkillProfile_cNonGameBase(*cExplosivesSkillProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_820C7448[]; // retail 820C7448
+extern char Vtbl_820C754C[]; // retail 820C754C
+extern char Vtbl_820C7564[]; // retail 820C7564
+extern char Vtbl_820C757C[]; // retail 820C757C
+extern char Vtbl_820C7584[]; // retail 820C7584
+extern float g_f820727DC; // retail 820727DC
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (std::string::_Tidy)
+struct sTail { int n; short s0, s1; float f; };
+struct sRaw_82541410 { char b[0x128]; };
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+RWS::CAttributeHandler* cExplosivesSkillProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 82541410
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\rpg\\cExplosivesSkillProfile.h", 0x1b) sRaw_82541410;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820C7448;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820C754C;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820C7564;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820C757C;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820C7584;
+        sub_8213BFF8(pMem + 0x100, 0, 0);
+        sTail* pT = (sTail*)(pMem + 0x11c);
+        pT->n = 0;
+        pT->s0 = 0;
+        pT->s1 = 0;
+        pT->f = g_f820727DC;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

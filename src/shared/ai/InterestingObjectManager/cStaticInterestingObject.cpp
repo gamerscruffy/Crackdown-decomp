@@ -44,3 +44,17 @@ bool cStaticInterestingObject::IsInRange(cNonGameBase* pObject, float fRangeSq)
     }
     return false;
 }
+
+struct sRaw_821FB0E8 { char b[0xD0]; };
+extern void* sub_821FCB08(void* pMem, const RWS::CAttributePacket& attr); // retail 821FCB08
+// retail 821FB0E8: the returned handler is the CAttributeHandler base subobject at +0x40.
+RWS::CAttributeHandler* cStaticInterestingObject::MakeNew(const RWS::CAttributePacket& attr)
+{
+    void* pMem = new((eMemType)0x10, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\AI/InterestingObjectManager/cStaticInterestingObject.h", 0x25) sRaw_821FB0E8;
+    if (pMem)
+    {
+        char* p = (char*)sub_821FCB08(pMem, attr);
+        return p ? (RWS::CAttributeHandler*)(p + 0x40) : 0;
+    }
+    return 0;
+}

@@ -2207,7 +2207,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E9D08,136,5,0,todo,sub_821E9D08
 0x821E9DF0,316,3,0,todo,sub_821E9DF0
 0x821E9F30,364,3,0,todo,sub_821E9F30
-0x821EA0B8,172,5,0,todo,cStreamingDataHolder::MakeNew
+0x821EA0B8,172,5,0,matched,cStreamingDataHolder::MakeNew
 0x821EA1F8,168,3,0,matched,cStreamingDataHolder::StaticCreateClass
 0x821EA2A0,168,5,0,todo,sub_821EA2A0
 0x821EA348,176,3,0,todo,sub_821EA348
@@ -2412,7 +2412,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821FAB68,180,3,0,functional,Fun_Runtime::cString::cString
 0x821FAE50,120,5,0,matched,cInterestingObject::`scalar deleting destructor'
 0x821FAFE0,104,5,0,matched,DeletingDtor_821FAFE0
-0x821FB0E8,96,4,0,todo,cStaticInterestingObject::MakeNew
+0x821FB0E8,96,4,0,matched,cStaticInterestingObject::MakeNew
 0x821FB1A8,348,3,0,matched,ExposeMethods_821FB1A8
 0x821FB308,424,3,0,todo,sub_821FB308
 0x821FB4B0,104,5,0,matched,DeletingDtor_821FB4B0
@@ -3076,7 +3076,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8224DDC8,120,3,0,todo,sub_8224DDC8
 0x8224DE40,312,3,0,todo,sub_8224DE40
 0x8224E010,288,3,0,todo,sub_8224E010
-0x8224E1B0,164,4,0,todo,cAudioSurfaceProfile::MakeNew
+0x8224E1B0,164,4,0,matched,cAudioSurfaceProfile::MakeNew
 0x8224E268,168,3,0,matched,cAudioSurfaceProfile::StaticCreateClass
 0x8224E310,156,5,0,todo,sub_8224E310
 0x8224E3C0,2940,3,0,todo,sub_8224E3C0
@@ -3191,13 +3191,13 @@ address,size,prolog_insns,has_eh,status,name
 0x82263148,104,5,0,matched,DeletingDtor_82263148
 0x82263230,104,4,0,matched,cAudioBaseProfile::MakeNew
 0x82263328,104,4,0,matched,cAudioEngineProfile::MakeNew
-0x82263420,208,5,0,todo,cAudioCueListProfile::MakeNew
+0x82263420,208,5,0,matched,cAudioCueListProfile::MakeNew
 0x82263580,104,4,0,matched,cAudioWheelsProfile::MakeNew
 0x82263678,176,5,0,matched,cAudioLandVehicleExtrasProfile::MakeNew
 0x822637B8,240,5,0,todo,cAudioHornProfile::MakeNew
 0x82263938,104,4,0,matched,cAudioLandVehicleProfile::MakeNew
 0x82263A30,164,5,0,functional,cAudioControlValueProfile::MakeNew
-0x82263B80,196,5,0,todo,cAudioCharacterSurfaceProfile::MakeNew
+0x82263B80,196,5,0,matched,cAudioCharacterSurfaceProfile::MakeNew
 0x82263CF8,152,5,0,matched,cAudioVocalManager::MakeNew
 0x82263E20,104,4,0,matched,cAudioWeaponProfile::MakeNew
 0x82263F18,232,5,0,functional,cAudioPropProfile::MakeNew
@@ -3537,7 +3537,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8229A738,752,5,0,todo,sub_8229A738
 0x8229AA28,300,3,0,todo,sub_8229AA28
 0x8229AB58,348,5,0,todo,sub_8229AB58
-0x8229ACB8,196,5,0,todo,cStrengthSkillProfile::MakeNew
+0x8229ACB8,196,5,0,matched,cStrengthSkillProfile::MakeNew
 0x8229AE10,104,4,0,matched,cGenCharProfile::MakeNew
 0x8229AE88,236,2,0,functional,VFX::cParticleEffectInstance::SetMatrix
 0x8229AF78,148,5,0,todo,sub_8229AF78
@@ -5139,7 +5139,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82359C90,2496,11,0,todo,sub_82359C90
 0x8235A8F8,256,4,0,todo,sub_8235A8F8
 0x8235A9F8,9120,3,0,todo,sub_8235A9F8
-0x8235CE18,192,5,0,todo,cCWHeavyWeapon::MakeNew
+0x8235CE18,192,5,0,matched,cCWHeavyWeapon::MakeNew
 0x8235CEE8,208,4,0,todo,sub_8235CEE8
 0x8235D030,104,5,0,matched,DeletingDtor_8235D030
 0x8235D098,120,5,0,todo,sub_8235D098
@@ -5260,7 +5260,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82365190,68,4,0,todo,sub_82365190
 0x823651D8,64,4,0,todo,sub_823651D8
 0x82365258,264,4,0,todo,sub_82365258
-0x823653E0,160,5,0,todo,cHWGrenadeProjectile::MakeNew
+0x823653E0,160,5,0,matched,cHWGrenadeProjectile::MakeNew
 0x82365490,220,4,0,todo,sub_82365490
 0x82365580,168,3,0,matched,cHWGrenadeProjectile::StaticCreateClass
 0x82365628,160,5,0,todo,sub_82365628
@@ -7511,7 +7511,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82442428,104,3,0,todo,sub_82442428
 0x82442490,452,3,0,todo,sub_82442490
 0x82442658,164,5,0,todo,sub_82442658
-0x82442800,140,4,0,todo,cAchievementAndLeaderBoardInfoHandler::MakeNew
+0x82442800,140,4,0,matched,cAchievementAndLeaderBoardInfoHandler::MakeNew
 0x824428A0,10088,3,0,todo,sub_824428A0
 0x82445088,104,5,0,matched,DeletingDtor_82445088
 0x824450F0,152,4,0,todo,sub_824450F0
@@ -8516,7 +8516,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82497620,712,3,0,todo,sub_82497620
 0x824978E8,464,4,0,todo,sub_824978E8
 0x82497AB8,428,3,0,todo,sub_82497AB8
-0x82497CE8,164,4,0,todo,cSurfaceProfile::MakeNew
+0x82497CE8,164,4,0,matched,cSurfaceProfile::MakeNew
 0x82497DA0,168,3,0,matched,cSurfaceProfile::StaticCreateClass
 0x82497E48,156,5,0,todo,sub_82497E48
 0x82497EE8,648,3,0,todo,sub_82497EE8
@@ -8698,7 +8698,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824B17A8,104,4,0,matched,cCarDamageProfile::MakeNew
 0x824B1A38,148,3,0,todo,sub_824B1A38
 0x824B1AD0,2416,4,0,todo,sub_824B1AD0
-0x824B2460,196,4,0,todo,cGenericCarDamageProfile::MakeNew
+0x824B2460,196,4,0,matched,cGenericCarDamageProfile::MakeNew
 0x824B2538,156,5,0,todo,sub_824B2538
 0x824B25D8,400,4,0,todo,sub_824B25D8
 0x824B2768,172,3,0,matched,cTransforming::StaticCreateClass
@@ -11111,7 +11111,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825AB638,68,3,0,functional,InitWithGlobal831A4680
 0x825AB680,72,3,0,todo,sub_825AB680
 0x825AB6C8,1668,3,0,todo,sub_825AB6C8
-0x825ABE30,180,5,0,todo,cBloom::MakeNew
+0x825ABE30,180,5,0,matched,cBloom::MakeNew
 0x825ABEF8,172,3,0,matched,cBloom::StaticCreateClass
 0x825ABFA8,104,5,0,matched,DeletingDtor_825ABFA8
 0x825AC010,128,3,0,todo,sub_825AC010
@@ -11474,7 +11474,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825D6A18,88,4,0,matched,Linear_825D6A18
 0x825D6A70,320,3,0,todo,sub_825D6A70
 0x825D6BB0,332,4,0,todo,sub_825D6BB0
-0x825D6D80,104,4,0,todo,cProjectedDecal::MakeNew
+0x825D6D80,104,4,0,matched,cProjectedDecal::MakeNew
 0x825D6DF8,172,3,0,matched,cProjectedDecal::StaticCreateClass
 0x825D6EA8,108,4,0,matched,ShutdownGlobal_825D6EA8
 0x825D6F28,124,5,0,matched,DeletingDtor_825D6F28
@@ -12120,7 +12120,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8260FD20,184,4,0,todo,sub_8260FD20
 0x8260FE58,164,5,0,matched,XUIFE_cGameStaticEntity::MakeNew
 0x8260FF90,240,5,0,todo,XUIFE_cGameDynamicEntity::MakeNew
-0x82610110,180,5,0,todo,XUIFE_cGameAnimation::MakeNew
+0x82610110,180,5,0,matched,XUIFE_cGameAnimation::MakeNew
 0x826101D8,436,3,0,todo,sub_826101D8
 0x82610390,200,4,0,todo,sub_82610390
 0x82610458,128,3,0,todo,sub_82610458
