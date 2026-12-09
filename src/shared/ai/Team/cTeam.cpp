@@ -469,17 +469,18 @@ cEnemyInfo* cTeam::AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vP
         pEnemyInfo->SetStatus(nStatus);
         if (!pEnemyInfo->m_bVisible)
         {
-            pEnemyInfo->m_LastKnownPosition[0] = vPosition.X();
-            pEnemyInfo->m_LastKnownPosition[1] = vPosition.Y();
-            pEnemyInfo->m_LastKnownPosition[2] = vPosition.Z();
+            float* pLast = pEnemyInfo->m_LastKnownPosition;
+            pLast[0] = vPosition.X();
+            pLast[1] = vPosition.Y();
+            pLast[2] = vPosition.Z();
         }
         return pEnemyInfo;
     }
     if (nStatus != 1)
     {
-        for (int i = RetNumberOfEnemies() - 1; i >= 0; --i)
+        for (int i = m_Enemies.size() - 1; i >= 0; --i)
         {
-            if (m_Enemies.begin()[i]->m_nStatus == 1)
+            if ((unsigned int)m_Enemies.begin()[i]->m_nStatus == 1)
             {
                 RemoveEnemy(m_Enemies.begin()[i]->m_pEntity);
             }
@@ -488,10 +489,10 @@ cEnemyInfo* cTeam::AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vP
     if (m_Enemies.size() == kMaxEnemies && CanReplaceEnemy(pEntity, nStatus))
     {
         bool bRemoved = false;
-        for (int i = RetNumberOfEnemies() - 1; i >= 0; --i)
+        for (int i = m_Enemies.size() - 1; i >= 0; --i)
         {
             cEnemyInfo* pOther = m_Enemies.begin()[i];
-            if (RetNumberOfMembersAssignedToEnemy(pOther->m_pEntity) == 0)
+            if ((unsigned int)RetNumberOfMembersAssignedToEnemy(pOther->m_pEntity) == 0)
             {
                 RemoveEnemy(pOther->m_pEntity);
                 bRemoved = true;
@@ -500,16 +501,17 @@ cEnemyInfo* cTeam::AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vP
         }
         if (!bRemoved)
         {
-            RemoveEnemy(m_Enemies.begin()[RetNumberOfEnemies() - 1]->m_pEntity);
+            RemoveEnemy(m_Enemies.begin()[m_Enemies.size() - 1]->m_pEntity);
         }
     }
-    if ((unsigned int)RetNumberOfEnemies() < kMaxEnemies)
+    if (m_Enemies.size() < kMaxEnemies)
     {
     m_bUnknownBE = false;
     Fun_Runtime::cSafeDeletablePointer<cEnemyInfo> pNew =
         new((eMemType)38, __FILE__, 962) cEnemyInfo(this, pEntity, Fun_Runtime::Vec3(vPosition.X(), vPosition.Y(), vPosition.Z()), nStatus, m_nUnknownC4++);
     m_Enemies.push_back(pNew);
-    for (cMemberInfo** ppMember = m_Members.begin(); ppMember != m_Members.end(); ++ppMember)
+    cMemberInfo** ppEnd = m_Members.end();
+    for (cMemberInfo** ppMember = m_Members.begin(); ppMember != ppEnd; ++ppMember)
     {
         (*ppMember)->OnEnemyAdded(pNew);
     }

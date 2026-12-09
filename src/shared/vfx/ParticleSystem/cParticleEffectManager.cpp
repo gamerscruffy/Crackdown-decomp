@@ -312,17 +312,17 @@ void cParticleEffectManager::SetMaxInstances(const unsigned int max_instances)
         m_aInstanceRenderOrder = 0;
         // ORIGINAL BUG: the pre- and post-render order arrays are not freed before being allocated again.
 
-        m_aEffectInstances = new(eMem_Effects, __FILE__, __LINE__) cParticleEffectInstance*[m_nMaxInstances];
+        m_aEffectInstances = new(eMem_Effects, __FILE__, 809) cParticleEffectInstance*[m_nMaxInstances];
         m_pNextFreeEffectInstance = m_aEffectInstances;
         m_pEffectInstancesEnd = m_aEffectInstances + m_nMaxInstances;
-        m_aNewEffectInstances = new(eMem_Effects, __FILE__, __LINE__) cParticleEffectInstance*[m_nMaxInstances];
+        m_aNewEffectInstances = new(eMem_Effects, __FILE__, 813) cParticleEffectInstance*[m_nMaxInstances];
         m_pNextNewEffectInstance = m_aNewEffectInstances;
-        m_aInstancePreRenderOrder = new(eMem_Effects, __FILE__, __LINE__) InstanceRender[m_nMaxInstances];
-        m_aInstanceRenderOrder = new(eMem_Effects, __FILE__, __LINE__) InstanceRender[m_nMaxInstances];
-        m_aInstancePostRenderOrder = new(eMem_Effects, __FILE__, __LINE__) InstanceRender[m_nMaxInstances];
+        m_aInstancePreRenderOrder = new(eMem_Effects, __FILE__, 816) InstanceRender[m_nMaxInstances];
+        m_aInstanceRenderOrder = new(eMem_Effects, __FILE__, 817) InstanceRender[m_nMaxInstances];
+        m_aInstancePostRenderOrder = new(eMem_Effects, __FILE__, 818) InstanceRender[m_nMaxInstances];
 
         // 400 node blocks on one free list.
-        m_pNodeBlocks = new(eMem_Effects, __FILE__, __LINE__) ParticleNodeBlock[400];
+        m_pNodeBlocks = new(eMem_Effects, __FILE__, 822) ParticleNodeBlock[400];
         for (unsigned int i = 0; i < 399; ++i)
         {
             m_pNodeBlocks[i].Next = &m_pNodeBlocks[i + 1];
@@ -488,11 +488,11 @@ void cParticleEffectManager::LoadParticles(void* pObjectUntyped, wchar_t* sArgs)
         return; // ORIGINAL BUG: the file handle is not closed on this path
     }
 
-    PFXResource* data = new(eMem_Effects, __FILE__, __LINE__) PFXResource(header.CPUSize, header.GPUSize);
+    PFXResource* data = new(eMem_Effects, __FILE__, 1853) PFXResource(header.CPUSize, header.GPUSize);
     ReadFile(file, data->CPUData, header.CPUSize, &bytesRead, 0);
     ReadFile(file, data->GPUData, header.GPUSize, &bytesRead, 0);
     CloseHandle(file);
-    cParticleEffectResource* resource = new(eMem_Effects, __FILE__, __LINE__) cParticleEffectResource(data, true);
+    cParticleEffectResource* resource = new(eMem_Effects, __FILE__, 1862) cParticleEffectResource(data, true);
     ms_pInstance->RegisterParticleEffectResource(name, resource);
 }
 

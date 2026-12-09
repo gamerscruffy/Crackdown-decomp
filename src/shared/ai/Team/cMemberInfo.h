@@ -25,7 +25,7 @@ public:
 
     // retail 8216BEA0, PROVISIONAL name (cTeam::AddEnemyWithPosition and OnTeamMemberAdded's 8216BB80 run it): the
     // member starts tracking the enemy at its last known position with visibility checks.
-    void OnEnemyAdded(cEnemyInfo* pEnemyInfo);
+    __declspec(noinline) void OnEnemyAdded(cEnemyInfo* pEnemyInfo); // retail keeps it out of line
     // retail 8216BF20, PROVISIONAL name (cTeam's OnEnemyRemoved 8216EEE0 and the destructor 8216BD30 run it):
     // forgets the enemy as (desired) assignment and drops the visibility check and reference taken by OnEnemyAdded.
     void OnEnemyRemoved(cEnemyInfo* pEnemyInfo);

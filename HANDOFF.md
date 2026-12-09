@@ -1,7 +1,6 @@
-# HANDOFF (S125)
-- Tooling/docs session, no decomp changes: build totals unchanged from S124 (5470 MATCH in build_s124d; tracker 5479 matched, 2764 functional).
-- New `tools/dis.py 0xADDR [N] [--calls]`: compact retail disassembly (prologue/epilogue and save/restore helpers folded). Use it instead of raw ppcdis.
-- `fn.py` default output is compact (callees/callers on one line, save/restore helpers dropped; `--full` for the old view). `tsearch.py` strips trail status lines and calls trail.js via node.
-- `.claude/CLAUDE.md` rewritten/condensed; commit whitelist and author moved to `docs/REFERENCE.md` "Git & Commits". Blockers go to `docs/BLOCKED.md`.
-- Removed one-off tools: callpairs, gen_classaccessors (-> classaccessors.py), keysim, ourasm, scratch_gen/*.
-- Next (from S124): AddEnemyWithPosition diff (read count via RetNumberOfEnemies(), drop Vec3 temp); 82170928 cTeam OnEvent blocked (BLOCKED.md S111); review remaining `work/onediff.txt` classes.
+# HANDOFF (S126)
+- Build green: 5477 MATCH in `work/build_s126.log` (+7, no regressions); tracker 5486 matched, 2757 functional.
+- New matches: cTeam::AddEnemyWithPosition (m_Enemies.size(), unsigned compares, noinline cMemberInfo::OnEnemyAdded, cached member end), cGameManager::Virtual_130 + cDemoGame::Virtual_124 (RWS::CMsg +0x10 is a word), cEmitterNode::GlobalUpdate + cParticleEffectManager::LoadParticles (literal retail line numbers), ConsoleCmd_SetPresentImmediateThreshold (unsigned convert), cCrowdSkinResourceHandler::FixupStreamed_MainThread (`nLen > 2`).
+- WATCH OUT: `python -I tools/build.py` is broken since S125 (`tools/dis.py` shadows stdlib `dis`). Use `python work/runbuild.py [--update|--fn X --diff]` until tools/dis.py is renamed.
+- New helpers: `work/realdiff.py <sym> 0xADDR [N]` (ourdis minus relocation noise), `work/scan_near.py LOG MINW MAXW` (near-miss triage -> `work/near24.txt`).
+- Next: remaining __LINE__ literals (SetMaxInstances done but has store-scheduling diffs); cTeam::AddEnemy needs a 3-float param type (retail reads through RetScriptPosition's returned pointer); cMemberInfo::OnEnemyAdded same grouped-load issue; named near misses in `work/near24.txt`.

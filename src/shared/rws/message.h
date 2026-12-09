@@ -32,7 +32,7 @@ class CMsg
 public:
     // Inlined in retail (CD2 keeps it out of line); the reference signature has the target id as an int.
     CMsg(const CEventId& tId, int toID)
-        : Id(tId.pEventId), pData(0), nDataSize(-1), nToId(toID), bSendNetworked(false)
+        : Id(tId.pEventId), pData(0), nDataSize(-1), nToId(toID), bSendNetworked(0)
     {
     }
 
@@ -40,7 +40,7 @@ public:
     void* pData;                   // +0x04
     int nDataSize;                 // +0x08
     unsigned int nToId;            // +0x0C
-    bool bSendNetworked;           // +0x10
+    int bSendNetworked;            // +0x10 a word in retail (every CMsg constructor stores it with stw), not Burn's bool
     unsigned int nNetCommID;       // +0x14
 };
 

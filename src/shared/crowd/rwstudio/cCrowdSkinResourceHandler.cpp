@@ -120,7 +120,7 @@ bool cCrowdSkinResourceHandler::IsHandled(const char* pType)
 void* cCrowdSkinResourceHandler::FixupStreamed_MainThread(void* pResource, unsigned int nSize, const char* pType)
 {
     int nLen = (int)strlen(pType);
-    if (nLen >= 3 && pType[nLen - 2] == '_' && pType[nLen - 1] == 'R')
+    if (nLen > 2 && pType[nLen - 2] == '_' && pType[nLen - 1] == 'R')
     {
         HierarchyFixupPSKN_Reduced(pResource);
         D3DFixupSkinReduced((sHierarchySkin*)pResource);

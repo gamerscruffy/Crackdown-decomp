@@ -695,7 +695,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8216E798,164,3,0,functional,cTeam::RetMemberWithName
 0x8216E910,140,3,0,matched,cTeam::SetLeader
 0x8216E9A0,144,3,0,functional,cTeam::AddEnemy
-0x8216EA30,1196,3,0,functional,cTeam::AddEnemyWithPosition
+0x8216EA30,1196,3,0,matched,cTeam::AddEnemyWithPosition
 0x8216EEE0,720,3,0,matched,cTeam::RemoveEnemy
 0x8216F1B0,116,5,0,functional,cTeam::ClearEnemyList
 0x8216F278,192,4,0,functional,RetTotalDamageToEnemiesInflictedBy
@@ -4716,7 +4716,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8232A820,168,3,0,matched,ConsoleCmd_ToggleDebugCamFixY
 0x8232A8C8,168,3,0,matched,ConsoleCmd_ToggleOriginalHelicam
 0x8232A970,132,3,0,matched,ConsoleCmd_SetSpeedTreeClipDistSq
-0x8232A9F8,144,3,0,functional,ConsoleCmd_SetPresentImmediateThreshold
+0x8232A9F8,144,3,0,matched,ConsoleCmd_SetPresentImmediateThreshold
 0x8232AA88,132,3,0,matched,ConsoleCmd_SetSpeedTreeBillboardDistSq
 0x8232AB10,144,3,0,matched,ConsoleCmd_SetVehicleLod1DistOveride
 0x8232ABA0,168,3,0,matched,ConsoleCmd_ToggleAndrewKePerfTest
@@ -4920,7 +4920,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823467B0,248,3,0,functional,D3DFixupSkinReduced
 0x823468A8,272,3,0,functional,cCrowdSkinResourceHandler::Load
 0x823469B8,152,5,0,functional,cCrowdSkinResourceHandler::UnLoad
-0x82346AD0,152,4,0,functional,cCrowdSkinResourceHandler::FixupStreamed_MainThread
+0x82346AD0,152,4,0,matched,cCrowdSkinResourceHandler::FixupStreamed_MainThread
 0x82346B68,280,3,0,matched,cCrowdStaticMeshResourceHandler::Load
 0x82346D38,112,4,0,matched,cCrowdSkinResourceHandler::ReleaseStreamed
 0x82346E98,108,5,0,todo,sub_82346E98
@@ -5720,14 +5720,14 @@ address,size,prolog_insns,has_eh,status,name
 0x8238BC28,168,3,0,matched,cDeathMatch::StaticCreateClass
 0x8238BCD0,168,5,0,todo,sub_8238BCD0
 0x8238BD80,308,5,0,todo,sub_8238BD80
-0x8238BEB8,100,3,0,functional,cGameManager::Virtual_130
+0x8238BEB8,100,3,0,matched,cGameManager::Virtual_130
 0x8238BF20,100,3,0,functional,Linear_8238BF20
 0x8238BF88,236,5,0,todo,sub_8238BF88
 0x8238C078,168,3,0,matched,cDemoGame::StaticCreateClass
 0x8238C120,168,5,0,todo,sub_8238C120
 0x8238C1C8,264,5,0,todo,sub_8238C1C8
 0x8238C2E0,112,3,0,todo,sub_8238C2E0
-0x8238C350,128,3,0,functional,cDemoGame::Virtual_124
+0x8238C350,128,3,0,matched,cDemoGame::Virtual_124
 0x8238C3F0,168,3,0,matched,cPlayerStart::StaticCreateClass
 0x8238C498,256,4,0,functional,cPlayerStart::cPlayerStart
 0x8238C598,160,3,0,todo,sub_8238C598
@@ -11637,7 +11637,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825E3D08,340,3,0,functional,VFX::cParticleEffectManager::TerminateLowestPriorityInstance
 0x825E3E60,216,5,0,functional,VFX::cParticleEffectManager::RetEffectId
 0x825E3FC8,720,5,0,todo,sub_825E3FC8
-0x825E4298,340,3,0,functional,VFX::cParticleEffectManager::LoadParticles
+0x825E4298,340,3,0,matched,VFX::cParticleEffectManager::LoadParticles
 0x825E43F0,56,3,0,matched,VFX::cParticleEffectManager::UnloadParticles
 0x825E4428,64,3,0,matched,VFX::cParticleEffectManager::EnableParticles
 0x825E4468,164,4,0,todo,sub_825E4468
@@ -11696,7 +11696,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825E99E8,1376,4,0,todo,sub_825E99E8
 0x825E9F48,896,5,0,todo,sub_825E9F48
 0x825EA338,304,5,0,todo,sub_825EA338
-0x825EA468,216,5,0,functional,VFX::cEmitterNode::GlobalUpdate
+0x825EA468,216,5,0,matched,VFX::cEmitterNode::GlobalUpdate
 0x825EA540,292,6,0,todo,sub_825EA540
 0x825EA668,92,4,0,matched,cTrivialVirtual_825EA668::`scalar deleting destructor'
 0x825EA6C8,116,4,0,todo,sub_825EA6C8

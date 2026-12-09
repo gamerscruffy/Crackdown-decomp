@@ -26,7 +26,7 @@ void cEmitterNode::GlobalUpdate()
 {
     if (ms_pSpawnParams == 0 && ms_MaxEffectEmitters != 0)
     {
-        ms_pSpawnParams = new(eMem_Effects, __FILE__, __LINE__) ParticleSpawnParams[ms_MaxEffectEmitters];
+        ms_pSpawnParams = new(eMem_Effects, __FILE__, 678) ParticleSpawnParams[ms_MaxEffectEmitters];
         ms_pNextSpawnParams = ms_pSpawnParams;
     }
 }

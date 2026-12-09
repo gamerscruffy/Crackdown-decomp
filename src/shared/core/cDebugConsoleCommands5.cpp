@@ -99,7 +99,7 @@ void ConsoleCmd_SetPresentImmediateThreshold(void* /*pObject*/, wchar_t* pArgs)
         GDb::ConsoleOutput(L"SetPresentImmediateThreshold failed");
         return;
     }
-    g_nPresentImmediateThreshold = (int)fValue;
+    g_nPresentImmediateThreshold = (unsigned int)fValue; // retail converts through fctidz (unsigned)
     g_bPresentImmediate = true;
     GDb::ConsoleOutput(L"SetPresentImmediateThreshold is now on and set to %d.", g_nPresentImmediateThreshold);
 }
