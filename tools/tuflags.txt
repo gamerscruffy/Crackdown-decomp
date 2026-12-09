@@ -11,3 +11,4 @@ middleware/lua/ -DLUA_USER_H="luser_number.h" -DUSE_FLOAT  # float numbers: reta
 middleware/lua/ldo.c -Ob1
 middleware/lua/lstring.c -Ob1
 middleware/kynapse/ClassRegistrar.cpp /Os  # retail uses record forms (clrlwi.): size-optimized
+xui/XuiClassRegister.cpp /Os  # XUI runtime lib: cr0 compares as retail
