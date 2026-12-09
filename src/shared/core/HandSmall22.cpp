@@ -48,11 +48,11 @@ void InitConstFloat8306F324() // retail 82B1F118
     g_8306F324 = (float)Fn_82AB60E0(0.1740000066347420);
 }
 
-extern int Fn_827437C0(int a, int b, void* out);
+extern unsigned Fn_827437C0(int a, int b, void* out);
 extern void Fn_826E0740(void* p);
 int TryTempFF() // retail 8269B130
 {
-    char buf[16];
+    char buf[8];
     if (Fn_827437C0(0xff, 0xff, buf) == 0) {
         Fn_826E0740(buf);
     }

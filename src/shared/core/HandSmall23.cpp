@@ -123,7 +123,8 @@ int ResetState11C(int p) // retail 82624AC0
 extern void Fn_824D5B38(int* p);
 void ReleaseB4AndVirt2AC(int* p) // retail 824D2248
 {
-    ((VFn0)VSLOT(p[0xb4], 8))((void*)p[0xb4]);
+    void* pSub = (void*)(p + 0xb4);
+    ((VFn0)VSLOT(pSub, 8))(pSub);
     ((VFn0)VSLOT(p, 0x2ac))(p);
     Fn_824D5B38(p);
 }

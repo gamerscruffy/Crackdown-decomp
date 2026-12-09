@@ -209,15 +209,14 @@ extern void Fn_8269B6D0(void* a, void* b, int c);
 extern int Fn_826D9790(int a, void* p);
 int QueryInt(int a) // retail 8269B7C0
 {
-    char b4[4];
-    int v;
+    struct { int u; int v; } o;
     char b30[32];
-    Fn_8269B6D0(b30, b4, 1);
+    Fn_8269B6D0(b30, &o, 1);
     int r = Fn_826D9790(a, b30);
-    if (r < 0 || v < 0) {
-        v = 0;
+    if (r < 0 || o.v < 0) {
+        o.v = 0;
     }
-    return v;
+    return o.v;
 }
 
 extern void Fn_826E18B8(unsigned p, void* t);

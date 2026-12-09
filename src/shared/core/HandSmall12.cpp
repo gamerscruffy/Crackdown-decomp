@@ -86,7 +86,7 @@ extern void ScopeInit_82380BC0(void* s, unsigned v, int k);
 extern void ScopeDone_82380C78(void* s);
 void ReleaseTwoSlotsFB8(char* p) // retail 82220470
 {
-    char s[96];
+    char s[64];
     unsigned* pp = (unsigned*)(p + 0xfb8);
     unsigned i = 2;
     do {

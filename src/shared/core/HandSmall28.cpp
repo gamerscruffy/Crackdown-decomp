@@ -91,7 +91,8 @@ extern void Fn_8238B220();
 void CallThenVirt8Field18(int p) // retail 8238D770
 {
     Fn_8238B220();
-    ((VFn0)VSLOT(*(int*)(p + 0x18), 8))(*(void**)(p + 0x18));
+    void* pSub = (void*)(p + 0x18);
+    ((VFn0)VSLOT(pSub, 8))(pSub);
 }
 
 int Field14IsSetOrVirt2C(int* p) // retail 82A050D8

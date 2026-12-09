@@ -236,7 +236,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821411F8,112,3,0,functional,AI::CharacterPosDist
 0x82141268,544,5,0,todo,sub_82141268
 0x82141488,56,3,0,matched,Linear_82141488
-0x821414C0,60,4,0,functional,DegToRadThenCall
+0x821414C0,60,4,0,matched,DegToRadThenCall
 0x82141500,96,3,0,functional,AI::VecToYaw
 0x82141560,256,3,0,todo,sub_82141560
 0x82141660,208,3,0,functional,AI::FileCreate
@@ -1741,7 +1741,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821C80A0,336,3,0,todo,sub_821C80A0
 0x821C81F0,468,3,0,todo,sub_821C81F0
 0x821C83C8,496,3,0,todo,sub_821C83C8
-0x821C85B8,68,5,0,functional,Call8A50ThenFloat
+0x821C85B8,68,5,0,matched,Call8A50ThenFloat
 0x821C8600,516,3,0,todo,sub_821C8600
 0x821C8808,252,3,0,todo,sub_821C8808
 0x821C8908,328,5,0,todo,sub_821C8908
@@ -1767,7 +1767,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821C9968,172,5,0,todo,sub_821C9968
 0x821C9A18,132,5,0,todo,sub_821C9A18
 0x821C9AA0,96,3,0,todo,sub_821C9AA0
-0x821C9B00,88,5,0,functional,Serialize4C50
+0x821C9B00,88,5,0,matched,Serialize4C50
 0x821C9B58,396,3,0,todo,sub_821C9B58
 0x821C9CE8,336,3,0,todo,sub_821C9CE8
 0x821C9E38,276,3,0,todo,sub_821C9E38
@@ -2800,7 +2800,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82220170,356,3,0,todo,sub_82220170
 0x822202D8,152,4,0,todo,sub_822202D8
 0x82220370,252,4,0,todo,sub_82220370
-0x82220470,84,3,0,functional,ReleaseTwoSlotsFB8
+0x82220470,84,3,0,matched,ReleaseTwoSlotsFB8
 0x822204C8,176,5,0,todo,sub_822204C8
 0x82220578,3668,4,0,todo,sub_82220578
 0x822214B0,444,3,0,todo,sub_822214B0
@@ -3608,7 +3608,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822A0C30,604,5,0,todo,sub_822A0C30
 0x822A0E90,836,4,0,todo,sub_822A0E90
 0x822A11D8,1160,5,0,todo,sub_822A11D8
-0x822A16C8,96,4,0,functional,Check822A16C8
+0x822A16C8,96,4,0,matched,Check822A16C8
 0x822A1728,624,3,0,todo,sub_822A1728
 0x822A1998,304,3,0,todo,sub_822A1998
 0x822A1AC8,116,3,0,functional,VirtOnTarget78
@@ -4088,7 +4088,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822EDFB8,92,4,0,functional,DeletingDtor_822EDFB8
 0x822EE0E0,11400,3,0,todo,sub_822EE0E0
 0x822F0D68,416,3,0,todo,sub_822F0D68
-0x822F1038,68,4,0,functional,FlagBit30Then
+0x822F1038,68,4,0,matched,FlagBit30Then
 0x822F1080,448,4,0,todo,sub_822F1080
 0x822F1240,288,4,0,todo,sub_822F1240
 0x822F14D0,972,5,0,todo,sub_822F14D0
@@ -4422,7 +4422,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82312C28,104,5,0,matched,DeletingDtor_82312C28
 0x82312C90,104,4,0,functional,Linear_82312C90
 0x82312CF8,468,3,0,todo,sub_82312CF8
-0x82312ED0,92,4,0,functional,MaybeSetFlag5A
+0x82312ED0,92,4,0,matched,MaybeSetFlag5A
 0x82312F30,160,5,0,todo,sub_82312F30
 0x823130E8,172,5,0,todo,sub_823130E8
 0x82313198,692,3,0,todo,sub_82313198
@@ -5749,7 +5749,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8238D338,236,3,0,todo,sub_8238D338
 0x8238D428,120,3,0,functional,cGameManager::Virtual_124
 0x8238D4A0,716,3,0,todo,sub_8238D4A0
-0x8238D770,64,4,0,functional,CallThenVirt8Field18
+0x8238D770,64,4,0,matched,CallThenVirt8Field18
 0x8238D7D0,104,4,0,functional,cJammerZone::MakeNew
 0x8238D848,168,3,0,matched,cJammerGame::StaticCreateClass
 0x8238D8F0,196,5,0,todo,sub_8238D8F0
@@ -8928,7 +8928,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824D16C0,1900,6,0,todo,sub_824D16C0
 0x824D1E30,880,8,0,todo,sub_824D1E30
 0x824D21A0,168,3,0,todo,sub_824D21A0
-0x824D2248,88,4,0,functional,ReleaseB4AndVirt2AC
+0x824D2248,88,4,0,matched,ReleaseB4AndVirt2AC
 0x824D2308,2428,3,0,todo,sub_824D2308
 0x824D2C88,2476,5,0,todo,sub_824D2C88
 0x824D3648,924,7,0,todo,sub_824D3648
@@ -13763,7 +13763,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8269A7A0,480,3,0,todo,sub_8269A7A0
 0x8269AF58,292,3,0,todo,sub_8269AF58
 0x8269B080,172,4,0,todo,sub_8269B080
-0x8269B130,64,3,0,functional,TryTempFF
+0x8269B130,64,3,0,matched,TryTempFF
 0x8269B170,76,5,0,todo,sub_8269B170
 0x8269B1C0,64,4,0,functional,CallVirt10ThenFree
 0x8269B200,148,5,0,todo,sub_8269B200
@@ -13782,7 +13782,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8269B6D0,76,5,0,matched,ErrorSetter_8269B6D0
 0x8269B720,76,5,0,matched,ErrorSetter_8269B720
 0x8269B770,80,4,0,todo,sub_8269B770
-0x8269B7C0,92,4,0,functional,QueryInt
+0x8269B7C0,92,4,0,matched,QueryInt
 0x8269B820,68,4,0,matched,Linear_8269B820
 0x8269B868,84,5,0,matched,Linear_8269B868
 0x8269B8C0,128,5,0,functional,QueryVec4

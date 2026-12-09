@@ -131,9 +131,11 @@ int CheckThenFwd(int p, int b) // retail 823036B0
 
 extern void Fn_82313608(int p, int a);
 extern void Fn_822DF0F8(int p);
+struct Flag30Obj26 { char pad[0x20]; unsigned top : 1; unsigned f30 : 1; unsigned rest : 30; };
 void MaybeSetFlag5A(int p) // retail 82312ED0
 {
-    if (((*(unsigned*)(p + 0x20) >> 0x1e) & 1) != 0 && *(char*)(p + 0x59) != 0) {
+    bool b = ((Flag30Obj26*)p)->f30;
+    if (b && *(char*)(p + 0x59) != 0) {
         *(char*)(p + 0x5a) = 1;
         Fn_82313608(p, 0);
     }

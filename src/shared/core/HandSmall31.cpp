@@ -75,12 +75,12 @@ void FreeWithDivCheck(unsigned p) // retail 8213B2A0
 
 extern void Fn_821871E0(int a, int b);
 extern void Fn_821CA3D8(int a, int b);
-extern void Fn_82187248(double d, int b);
+extern void Fn_82187248(int b, double d);
 void Serialize4C50(int p, int s) // retail 821C9B00
 {
     Fn_821871E0(s, *(int*)(p + 0x4c));
     Fn_821CA3D8(p, s);
-    Fn_82187248((double)*(float*)(p + 0x50), s);
+    Fn_82187248(s, (double)*(float*)(p + 0x50));
 }
 
 extern char VT_82061DAC[];
@@ -334,10 +334,10 @@ int CallWithFloatM4(int a, int p) // retail 82434CD8
     return a;
 }
 
-extern int Fn_82397328();
+extern unsigned Fn_82397328();
 int Check822A16C8(int p) // retail 822A16C8
 {
-    int r = Fn_82397328();
+    unsigned r = Fn_82397328();
     if ((r & 0xff) != 0 && (*(unsigned char*)(p + 0x1551) & 0x10) != 0 &&
         (*(unsigned char*)(*(int*)(p + 0x15cc) + 0xbb) & 1) == 0) {
         r = 0;

@@ -179,9 +179,11 @@ void DtorBodyVT61900(unsigned* p) // retail 82AA3590
 
 extern void Fn_822F7E20(int p);
 extern void Base_822DF0F8(int p);
+struct FlagBit30Obj { char pad[0x20]; unsigned top : 1; unsigned f30 : 1; unsigned rest : 30; };
 void FlagBit30Then(int p) // retail 822F1038
 {
-    if (((*(unsigned*)(p + 0x20) >> 0x1e) & 1) != 0) {
+    bool b = ((FlagBit30Obj*)p)->f30;
+    if (b) {
         Fn_822F7E20(p);
     }
     Base_822DF0F8(p);

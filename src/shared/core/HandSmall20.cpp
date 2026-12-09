@@ -325,18 +325,18 @@ void SetFour7C(float v) // retail 8252E718
 }
 
 extern void Fn_82186A18(float a);
-int DegToRadThenCall(float deg, int a) // retail 821414C0
+int DegToRadThenCall(int a, float deg) // retail 821414C0
 {
     Fn_82186A18(deg * 0.017453f);
     return a;
 }
 
 extern void Fn_821C8A50();
-extern void Fn_82187248(float a, int b);
+extern void Fn_82187248(int b, float a);
 void Call8A50ThenFloat(char* p, int a) // retail 821C85B8
 {
     Fn_821C8A50();
-    Fn_82187248(*(float*)(p + 8), a);
+    Fn_82187248(a, *(float*)(p + 8));
 }
 
 extern float Fn_82AB5CF8(float a);

@@ -1,7 +1,6 @@
-# HANDOFF (S129c)
-- Build green: see `work/build_s129c.log` (5494 MATCH, +1: cGameBase::RefreshClumpGraphics 823962F0, name PROVISIONAL, loop must be unrolled); SetOwner 82399B58 now full body (396/400 bytes, stays functional); AddChild is __forceinline in cNonGameBase.cpp.
-- Near miss shared by SetOwner and Virtual_38 (8239AA98, 180/184): retail has an extra `clrlwi r11,r11,24` after `cntlzw/extrwi/xori` (a bool from `ptr != 0`). Tried: ?: true:false, !!, (bool) cast, !(==0), ==true, inline member HasNetInfo(): none emit it. Likely a bool-returning out-of-line helper inlined via LTCG; find it before retrying.
-- XUIFE_cGameDynamicEntity now derives cGameBase (size 0x1E0, m_pClump2 +0x1C4); TermClump 826141A0 functional only (160/136: ours caches m_pClump in r30, retail reloads). Rest of XUIFE_G_cGameWorld.cpp blocked, see BLOCKED.md. Build green 5494 (`work/build_s129d.log`).
-- Blocked: Spawn 8239A748 (BLOCKED.md); 8239A070 no name evidence.
-- WATCH OUT: `python -I tools/build.py` broken; use `python work/runbuild.py` (full build ~2+ min, run in background; `--fn X --diff` also ~100s). Never grep -r orig/pdb_refs (hangs).
-- Next todo: pick a different module (todo.py on another range); the XUIFE range 82612000-82614800 is mostly unmodelled singleton/string members.
+# HANDOFF (S130)
+- Build green: 5505 MATCH (`work/build_s130b.log`). S130 matched 11 near-misses (HandSmall12/15/20/22/23/26/28/31/32); tricks saved in a trail learning (arg order int-first, &member vs load, bool-from-bitfield, unsigned return, struct out buf).
+- Next: `StaticInit_PartNames_*` (8 fns, PartNameStatics.cpp:2851+, 1 word off): retail loop base `addi r11,r31,0xac` with stores at 0x14/0x10/0x0; ours uses 0xbc base (PartNameSlot layout/pointer anchoring at line 8). Fixing one likely fixes all 8.
+- Other 1-word misses: SetBitMask 8261BA08 (retail `clrldi 32`), UpdateFlagged 82311E90. work/near24.txt is stale; ReleaseOwnedPair cr0-vs-cr6 unsolved.
+- Blocked: cActionManager/cBaseActionIF (82300AD8, CD2 has only a stub); HUD_cConfig std::map getters 82404E18+ (not yet modelled).
+- WATCH OUT: use `python work/runbuild.py` (not build.py); `--fn X --diff` ~100s, left = ours. No git checkout (denied).
