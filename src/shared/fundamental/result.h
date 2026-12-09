@@ -23,4 +23,11 @@ extern RetVal Ret_OK; // retail 83072C3C
 
 } // namespace Fun_Runtime
 
+extern Fun_Runtime::RetVal g_RetFailed82C3E5C0; // retail 82C3E5C0 PROVISIONAL name: the failing Init/spawn result
+
+namespace Fun_Runtime
+{
+
+} // namespace Fun_Runtime
+
 #endif // RESULT_H

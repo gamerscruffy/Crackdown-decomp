@@ -61,6 +61,10 @@ public:
         return *this;
     }
 
+    // Burn's accessor: the position row (+0x30) seen as a Vec3.
+    Vec3& GetPos() { return *reinterpret_cast<Vec3*>(&m_Matrix.r[3]); }
+    const Vec3& GetPos() const { return *reinterpret_cast<const Vec3*>(&m_Matrix.r[3]); }
+
     Mtx& TranslatePre(const Vec3 v);
     Mtx& RotatePre(const Vec3 vAxis, float fDegrees);
     Mtx& RotatePost(const Vec3 vAxis, float fDegrees);

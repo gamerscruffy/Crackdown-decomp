@@ -55,6 +55,21 @@ public:
 
 class cNonGameBase;
 
+// PROVISIONAL: the game manager singleton and its session, as far as the game object code reads them (cGameBase::SetHealth
+// compares the session's +0x50 byte with the net info's +0x23; finished spawns copy it to the net info's +0x26).
+struct sGameSessionPlaceholder
+{
+    unsigned char m_Unknown00[0x50];
+    unsigned char m_nUnknown50;    // +0x50
+};
+struct sGameManagerPlaceholder
+{
+    unsigned char m_Unknown00[0x328];
+    sGameSessionPlaceholder* m_pSession; // +0x328
+};
+extern sGameManagerPlaceholder* g_pGameManager82DE3EA0; // retail 82DE3EA0 PROVISIONAL name
+extern void* g_pHelicamBlocker;                         // retail 82DE3EA8 (defined with the debug console variables, cDebugConsoleCommands4.cpp)
+
 // PROVISIONAL name and layout: what the pointer at cNonGameBase+0xC4 points to (net/replication state of the
 // object). Only the bytes that cNonGameBase's own code touches are known (SetOwner copies +0x24 from the
 // owner's, Term clears +0x40 and sets +0x1E).
@@ -65,7 +80,9 @@ struct sNetObjectInfo
     unsigned char m_Unknown1F[0x23 - 0x1F];
     unsigned char m_nUnknown23; // +0x23 PROVISIONAL name: compared with a byte of the game session (cGameBase::SetHealth)
     unsigned char m_Unknown24; // +0x24 copied from the owner's info by SetOwner
-    unsigned char m_Unknown25[0x30 - 0x25];
+    unsigned char m_Unknown25;  // +0x25
+    unsigned char m_nUnknown26; // +0x26 PROVISIONAL name: set from the game session's +0x50 byte when a spawn finishes (cManagerBase::Virtual_38)
+    unsigned char m_Unknown27[0x30 - 0x27];
     unsigned int m_Unknown30;  // +0x30 low 16 bits are the unique ID AutoAssignUniqueID takes from the net info
     unsigned char m_Unknown34[0x40 - 0x34];
     unsigned int m_Unknown40;  // +0x40 cleared by Term

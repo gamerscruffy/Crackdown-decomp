@@ -20,10 +20,8 @@ extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.
 extern Fun_Runtime::cClass* g_pClass_cAiPlayer;  // retail 82DEC6BC (cAiPlayer.cpp)
 extern Fun_Runtime::cClass* g_pClass_cProp;      // retail 830A771C (cProp.cpp)
 extern int g_iUnknown82BA9AA0; // retail 82BA9AA0, set to -1000 by the reset
-extern bool g_bUnknown82DE2684;                 // retail 82DE2684, set from the spawner's +0x1C flag before each spawn
 extern unsigned int g_nMessageCount835AA6C8;    // retail 835AA6C8 PROVISIONAL name: counts the messages the manager handled
 extern float g_fMaxTickTime830747B0;            // retail 830747B0 PROVISIONAL name: the longest time step handed to the factories
-extern Fun_Runtime::RetVal g_RetFailed82C3E5C0; // retail 82C3E5C0 PROVISIONAL name: the failing Init result (the spawn code deletes the object on it)
 float RetFrameTime8254C568();                   // retail 8254C568 (no .pdata, other module) PROVISIONAL name: the time step of the running tick
 
 namespace GOM

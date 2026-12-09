@@ -6,6 +6,9 @@
 #include "gameobjectmanager/cManagerBase.h"
 #include "gameobjectmanager/cNonGameBase.h"
 #include "gameobjectmanager/GOMManager.h"
+#include "gameobjectmanager/cSpawner.h"
+#include "gameobjectmanager/cObjectPrototype.h"
+#include "fundamental/Matrix.h"
 
 // retail 82391C30
 void InsertSortedObject(cManagerBase::tObjectList& list, cNonGameBase* pObject)
@@ -38,6 +41,12 @@ Fun_Runtime::cClass* cManagerBase::StaticCreateClass()
 
 // retail 82B219C8: static initialiser caching the class descriptor in 830747D4 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cManagerBase = cManagerBase::StaticCreateClass();
+
+// retail 8239A328 (body; deleting 8239A2C0, vtable +0x08): only the member vectors' destructors (memory blocks, prototypes,
+// objects, in reverse declaration order).
+cManagerBase::~cManagerBase()
+{
+}
 
 // retail 8239A3E0 (vtable +0x18): iMsgRunningPreTick. Every object is ticked with itself recorded as the protected
 // object; if its destruction was requested meanwhile it is deleted afterwards and the walk resumes at the same index.
@@ -155,6 +164,60 @@ void cManagerBase::UnRegisterGameObject(cNonGameBase* pObject)
         }
     }
     m_Objects.erase(it);
+}
+
+// retail 8239A930 (vtable +0x34): fails without a prototype, when the prototype's class has no spawnable base the game
+// object manager accepts, or when the location lies 30 units or more outside the world bounds; otherwise refreshes the
+// prototype's resource state and fails only if the spawner demands loaded resources (+0x1D) the prototype lacks.
+Fun_Runtime::RetVal cManagerBase::Virtual_34(GOM::cSpawner* pSpawner)
+{
+    if (pSpawner->m_pPrototype != 0)
+    {
+        GOM::cGameObjectManager* pManager = GOM::g_pGameObjectManager;
+        const Fun_Runtime::cClass* pBase = pManager->SpawnableBaseClassOf(*pSpawner->m_pPrototype->m_pClass);
+        if (pManager->IsSpawnableBaseClass(pBase != 0 ? *pBase : Fun_Runtime::cClass::ms_NullClass))
+        {
+            if (pSpawner->m_pLocation != 0)
+            {
+                Fun_Runtime::Vec3 vPos = pSpawner->m_pLocation->GetPos();
+                __vector4 vClamped = __vminfp(g_pWorldBounds82DE3EEC->m_vMax.m_Vector,
+                                             __vmaxfp(g_pWorldBounds82DE3EEC->m_vMin.m_Vector, vPos.m_Vector));
+                __vector4 vDelta = __vsubfp(vClamped, vPos.m_Vector);
+                bool bNear = __vmsum3fp(vDelta, vDelta).x < 900.0f;
+                if (!bNear)
+                {
+                    return g_RetFailed82C3E5C0;
+                }
+            }
+            static_cast<ResourceManager::cStreamingResourceClient*>(pSpawner->m_pPrototype)->ReCalculateResourceState();
+            if (!pSpawner->m_bUnknown1D || (pSpawner->m_pPrototype->m_nResourceFlags & 1) != 0)
+            {
+                return Fun_Runtime::Ret_OK;
+            }
+        }
+    }
+    return g_RetFailed82C3E5C0;
+}
+
+// retail 8239AA98 (vtable +0x38): hands the built object to the spawner and finishes it: unique ID (only in a game with
+// no helicam blocker (82DE3EA8)), the spawn flag global, +0xE0, owner, and the session byte in its net info.
+Fun_Runtime::RetVal cManagerBase::Virtual_38(GOM::cSpawner* pSpawner, cNonGameBase* pObject)
+{
+    sGameManagerPlaceholder* pGameManager = g_pGameManager82DE3EA0;
+    pSpawner->m_pObject = pObject;
+    bool bHaveGameManager = pGameManager != 0;
+    if (bHaveGameManager && g_pHelicamBlocker == 0 && pSpawner->m_nUniqueID != 0)
+    {
+        pObject->m_nUniqueID = pSpawner->m_nUniqueID;
+    }
+    g_bUnknown82DE2684 = pSpawner->m_bUnknown1C;
+    pSpawner->m_pObject->m_UnknownE0 = pSpawner->m_nUnknown10;
+    pSpawner->m_pObject->SetOwner(pSpawner->m_pOwner);
+    if (pSpawner->m_pObject != 0 && pSpawner->m_pObject->m_pNetInfo != 0)
+    {
+        pSpawner->m_pObject->m_pNetInfo->m_nUnknown26 = pGameManager->m_pSession->m_nUnknown50;
+    }
+    return Fun_Runtime::Ret_OK;
 }
 
 // retail 8239AB50 (vtable +0x44): the first free block of the first memory block list (the class is ignored).

@@ -47,22 +47,8 @@ void ExposeMethods_82394C18(cScriptMethodTable* pTable)
 }
 
 
-// PROVISIONAL: the game manager singleton and the byte cGameBase::SetHealth compares the net info with.
-struct sGameSessionPlaceholder
-{
-    unsigned char m_Unknown00[0x50];
-    unsigned char m_nUnknown50;    // +0x50
-};
-struct sGameManagerPlaceholder
-{
-    unsigned char m_Unknown00[0x328];
-    sGameSessionPlaceholder* m_pSession; // +0x328
-};
-extern sGameManagerPlaceholder* g_pGameManager82DE3EA0; // retail 82DE3EA0 PROVISIONAL name
 extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.cpp)
-extern Fun_Runtime::RetVal g_RetFailed82C3E5C0; // retail 82C3E5C0 PROVISIONAL name: the failing Init result
 extern float g_fDefaultHealth82BAE744; // retail 82BAE744 PROVISIONAL name: the health used when full health * multiplier is zero
-extern int g_nUnknown82DE3EA8;                          // retail 82DE3EA8 PROVISIONAL name
 
 // retail 82395168
 cGameBase::cGameBase(const RWS::CAttributePacket& attr)
@@ -99,7 +85,7 @@ void ScriptSetFullHealthMultiplier(cGameBase* pObject, unsigned int nMultiplier)
 // net info's byte at +0x23 equals the session's byte (the owning machine); otherwise the call does nothing.
 void cGameBase::SetHealth(float fHealth)
 {
-    if (m_pNetInfo != 0 && g_nUnknown82DE3EA8 == 0)
+    if (m_pNetInfo != 0 && g_pHelicamBlocker == 0)
     {
         bool bOwner = g_pGameManager82DE3EA0 != 0 && g_pGameManager82DE3EA0->m_pSession != 0 &&
                       g_pGameManager82DE3EA0->m_pSession->m_nUnknown50 == m_pNetInfo->m_nUnknown23;

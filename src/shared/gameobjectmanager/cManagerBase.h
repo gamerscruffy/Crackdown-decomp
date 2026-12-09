@@ -11,6 +11,7 @@
 #include <vector>
 #include "fundamental/cClass.h"
 #include "fundamental/cVector.h"
+#include "fundamental/Vector.h"
 #include "fundamental/result.h"
 
 class cNonGameBase;
@@ -19,6 +20,17 @@ class cNonGameBase;
 // a request to destroy it is only flagged (cGameObjectManager::DestroyGameObject); the manager deletes it after the call.
 extern cNonGameBase* g_pProtectedObject82DE2688; // retail 82DE2688 PROVISIONAL name
 extern bool g_bDeleteDeferred82DE2685;           // retail 82DE2685 PROVISIONAL name
+extern bool g_bUnknown82DE2684;                  // retail 82DE2684, set from the spawner's +0x1C flag before each spawn
+
+// PROVISIONAL: the object behind the pointer at 82DE3EEC, as far as cManagerBase::Virtual_34 reads it (an axis-aligned
+// box, likely the playable world's bounds: spawns more than 30 units outside it are refused).
+struct sWorldBoundsPlaceholder
+{
+    unsigned char m_Unknown00[0x390];
+    Fun_Runtime::Vec3 m_vMin; // +0x390
+    Fun_Runtime::Vec3 m_vMax; // +0x3A0
+};
+extern sWorldBoundsPlaceholder* g_pWorldBounds82DE3EEC; // retail 82DE3EEC PROVISIONAL name
 
 namespace GOM
 {
@@ -81,7 +93,7 @@ public:
     virtual cNonGameBase* Spawn(GOM::cSpawner& spawner);      // +0x28 cGameObjectManager::Spawn forwards here; retail 8239A748
     virtual void Virtual_2C();                                // +0x2C PROVISIONAL (retail 8239A830)
     virtual void DeleteGameObject(cNonGameBase* pObject);     // +0x30 cGameObjectManager's delete path forwards here; retail 8239A868 (no .pdata)
-    virtual void Virtual_34();                                // +0x34 PROVISIONAL (retail 8239A930)
+    virtual Fun_Runtime::RetVal Virtual_34(GOM::cSpawner* pSpawner); // +0x34 PROVISIONAL name (retail 8239A930): whether the spawn may go ahead
     virtual Fun_Runtime::RetVal Virtual_38(GOM::cSpawner* pSpawner, cNonGameBase* pObject); // +0x38 PROVISIONAL name (retail 8239AA98): stores the object in the spawner and finishes the spawn (owner, net info)
     virtual void RegisterGameObject(cNonGameBase* pObject);   // +0x3C Burn's name; retail 8239A878
     virtual void UnRegisterGameObject(cNonGameBase* pObject); // +0x40 Burn's name; retail 8239A880
