@@ -25,7 +25,7 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 **Rough estimate: about 10 % done by code size** (30.0 % of functions and 12.4 % of code bytes decompiled; 19.9 % of functions and 6.8 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
-These numbers come from `functions.csv` (as of 2026-12-08, S116).
+These numbers come from `functions.csv` (as of 2026-12-08, S125).
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`
@@ -67,7 +67,7 @@ object files. See `docs/REFERENCE.md` and `tools/build.py` for details.
 ## Contributing
 
 1. Work module by module: pick one source file/class (see `HANDOFF.md`, `.claude/CLAUDE.md` "Code organisation") and list its functions. Don't sample `todo` rows at random.
-2. Run `python -I tools/fn.py 0xADDR` for each function's context, and write it under `src/shared/...` in the module's own file until it behaves the same (`functional`).
+2. Run `python -I tools/fn.py 0xADDR` for each function's context (`tools/dis.py 0xADDR` for compact retail disassembly), and write it under `src/shared/...` in the module's own file until it behaves the same (`functional`).
 3. Iterate with `build.py --fn <Name> --diff` until it reports `MATCH`.
 
 Keep it faithful: don't fix original bugs, and don't add port-specific changes.

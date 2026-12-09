@@ -5,7 +5,8 @@ callees and callers (named from functions.csv, with hints), then Ghidra's decomp
 when that's missing or --asm is given, the ppcdis disassembly.
 
 Usage: python -I tools/fn.py 0xADDR [--asm] [--no-code] [--full]
---full also prints callee/caller names with their full template arguments.
+--asm prints tools/dis.py's compact disassembly. --full also prints callee/caller names with their full template
+arguments, one per line, the save/restore helper calls and empty prototype lines.
 Needs: python -I tools/protomap.py (once), sh tools/ghidra_scripts/export_decomp.sh (once) for decompiled C.
 """
 import bisect
@@ -17,6 +18,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 MAX_CALLERS = 5
+SAVEREST = (0x82ABDEE0, 0x82ABDF84)  # __savegprlr_*/__restgprlr_* helpers: noise in every call list
 
 
 def rows(path):
@@ -75,9 +77,12 @@ def main():
         name = t[5] if t else "loc_%08X" % a
         if "--full" not in flags:
             name = short_name(name)
+            if name.startswith(("sub_", "loc_")):
+                name = "%08X" % a
         h = pmap.get(a, [""])[-1] if a in pmap else ""
         return name + (" [" + h + "]" if h and not name.count("::") else "")
 
+    full = "--full" in flags
     done = set()
     for q in args:
         a = int(q, 16)
@@ -93,7 +98,8 @@ def main():
         if s in pmap:
             p = pmap[s]
             m = ", ".join("%s=%s" % (h, v) for h, v in zip(phead[1:-2], p[1:-2]) if v)
-            print("proto: %s  (%s)" % (m or "none", p[-2] or "-"))
+            if m or p[-2] or full:
+                print("proto: %s  (%s)" % (m or "none", p[-2] or "-"))
             if p[-1]:
                 print("hints: " + p[-1])
         if s in info and info[s][2]:
@@ -103,14 +109,24 @@ def main():
             for c in info[s][1].split():
                 if c not in seen:
                     seen.append(c)
-            print("calls:")
-            for c in seen:
-                print("  %s  %s" % (c, label(int(c, 16))))
+            if full:
+                print("calls:")
+                for c in seen:
+                    print("  %s  %s" % (c, label(int(c, 16))))
+            else:
+                names = [label(int(c, 16)) for c in seen if not SAVEREST[0] <= int(c, 16) < SAVEREST[1]]
+                if names:
+                    print("calls: " + ", ".join(names))
         cs = sorted(callers.get(s, ()))
         if cs:
-            print("called by (%d):%s" % (len(cs), " (first %d)" % MAX_CALLERS if len(cs) > MAX_CALLERS else ""))
-            for c in cs[:MAX_CALLERS]:
-                print("  %08X  %s" % (c, label(c)))
+            more = " (first %d)" % MAX_CALLERS if len(cs) > MAX_CALLERS else ""
+            if full:
+                print("called by (%d):%s" % (len(cs), more))
+                for c in cs[:MAX_CALLERS]:
+                    print("  %08X  %s" % (c, label(c)))
+            else:
+                print("called by (%d)%s: %s" % (len(cs), more, ", ".join(
+                    label(c) if label(c)[:8] == "%08X" % c else "%08X %s" % (c, label(c)) for c in cs[:MAX_CALLERS])))
         if "--no-code" in flags:
             continue
         c_path = os.path.join(ROOT, "ghidra", "decomp", "%04X" % (s >> 16), "%08X.c" % s)
@@ -119,9 +135,9 @@ def main():
             print(condense(open(c_path, encoding="utf-8").read(), "--full" in flags))
             print("```")
         else:
-            exe = os.path.join(ROOT, "tools", "ppcdis", "target", "release", "ppcdis.exe")
-            print(subprocess.run([exe, os.path.join(ROOT, "orig", "default.pe"), "0x%08X" % s, str(int(t[1]) // 4)],
-                                 capture_output=True, text=True).stdout.rstrip())
+            out = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "dis.py"), "0x%08X" % s]
+                                 + (["--raw"] if full else []), capture_output=True, text=True).stdout.rstrip()
+            print(out.split(chr(10), 1)[1] if out.startswith("#") else out)
 
 
 if __name__ == "__main__":

@@ -4,10 +4,13 @@
     python -I tools/tsearch.py ask  [trail ask options] "<query>"
 
 Options pass straight to trail (e.g. --fixed, -i, --in src/shared/, -n 5). Output is trail's own, one section per
-index. The CD2 copy is static, so it is searched with --no-refresh. Ghidra output is not indexed on purpose
-(docs/REFERENCE.md): use tools/fn.py for it.
+index, minus trail's "[trail] ..." status lines and blank lines; an index without a graph prints one short line.
+--verbose prints trail's output unchanged. The CD2 copy is static, so it is searched with --no-refresh.
+trail runs through node directly (not the Windows shell), so patterns may contain | ( ) without quoting trouble.
+Ghidra output is not indexed on purpose (docs/REFERENCE.md): use tools/fn.py for it.
 """
 import os
+import shutil
 import subprocess
 import sys
 
@@ -19,19 +22,45 @@ INDEXES = [
 COMMANDS = ("grep", "ask")
 
 
+def trail_command():
+    """node + trail.js when the npm shim is found, so cmd.exe never parses the arguments; else the shim via the shell."""
+    shim = shutil.which("trail")
+    if shim and os.name == "nt":
+        js = os.path.join(os.path.dirname(shim), "node_modules", "@trailhq", "trail-code", "dist", "bin", "trail.js")
+        if os.path.exists(js):
+            return ["node", js], False
+    return ["trail"], os.name == "nt"
+
+
 def main():
     if len(sys.argv) < 3 or sys.argv[1] not in COMMANDS:
         sys.exit(__doc__)
     command, args = sys.argv[1], sys.argv[2:]
+    verbose = "--verbose" in args
+    args = [a for a in args if a != "--verbose"]
+    trail, use_shell = trail_command()
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     status = 0
     for label, root, extra in INDEXES:
-        print(f"===== {label} ({root})", flush=True)
         if not os.path.isdir(root):
-            print("index root missing, skipped")
+            print("== %s: index root missing, skipped" % label)
             continue
-        # trail is an npm shim (trail.cmd on Windows), so let the shell resolve it.
-        result = subprocess.run(["trail", command, *extra, *args, root], cwd=DECOMP, shell=(os.name == "nt"))
-        status = status or result.returncode
+        result = subprocess.run(trail + [command, *extra, *args, root], cwd=DECOMP, shell=use_shell,
+                                capture_output=True, text=True, encoding="utf-8", errors="replace")
+        text = result.stdout + result.stderr
+        if "no graph" not in text:
+            status = status or result.returncode
+        if verbose:
+            print("===== %s (%s)" % (label, root))
+            print(text.rstrip())
+            continue
+        lines = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("[trail]")]
+        if any("no graph" in ln for ln in lines):
+            print("== %s: no trail graph" % label)
+            continue
+        print("== %s" % label)
+        if lines:
+            print(chr(10).join(lines))
     sys.exit(status)
 
 
