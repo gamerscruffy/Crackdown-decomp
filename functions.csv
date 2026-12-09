@@ -224,9 +224,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82140498,192,3,0,matched,cHeardSuspiciousSoundEvent::cHeardSuspiciousSoundEvent
 0x82140568,192,3,0,matched,cAttackedEvent::cAttackedEvent
 0x82140638,192,3,0,matched,cEnemyDetectedEvent::cEnemyDetectedEvent
-0x82140718,100,5,0,todo,sub_82140718
-0x821407C8,176,5,0,todo,sub_821407C8
-0x821408A0,172,5,0,todo,sub_821408A0
+0x82140718,100,5,0,matched,cSoundEvent::cSoundEvent
+0x821407C8,176,5,0,matched,cPainVocalEvent::cPainVocalEvent
+0x821408A0,172,5,0,matched,cPainVocalEvent::`scalar deleting destructor'
 0x821409C0,124,4,0,matched,cSmallBlockAllocator::Free
 0x82140A40,184,5,0,functional,cAIEventManager::Post
 0x82140AF8,104,4,0,functional,cAiManager::MakeNew

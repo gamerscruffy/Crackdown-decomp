@@ -64,7 +64,7 @@ void cTeam::RemoveEntity(cGameBase* pEntity)
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                cTeamMemberRemovedEvent* pEvent = (cTeamMemberRemovedEvent*)g_AIEventPool.Allocate(sizeof(cTeamMemberRemovedEvent));
+                cTeamMemberRemovedEvent* pEvent = (cTeamMemberRemovedEvent*)g_AIEventPool.AllocateInline(sizeof(cTeamMemberRemovedEvent));
                 if (pEvent != 0)
                 {
                     ::new (pEvent) cTeamMemberRemovedEvent(this, pEntity);
@@ -453,7 +453,7 @@ void cTeam::RemoveEnemy(cGameBase* pEntity)
             cAIEventManager* pManager = g_pAIEventManager;
             if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
             {
-                cTeamEnemyRemovedEvent* pEvent = (cTeamEnemyRemovedEvent*)g_AIEventPool.Allocate(sizeof(cTeamEnemyRemovedEvent));
+                cTeamEnemyRemovedEvent* pEvent = (cTeamEnemyRemovedEvent*)g_AIEventPool.AllocateInline(sizeof(cTeamEnemyRemovedEvent));
                 if (pEvent != 0)
                 {
                     ::new (pEvent) cTeamEnemyRemovedEvent(this, pEntity);

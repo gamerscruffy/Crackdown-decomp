@@ -4,6 +4,8 @@
 #include "cInterestingObjectEvent.h"
 #include "cObjectApproachingEvent.h"
 #include "cNPCEvent.h"
+#include "cSoundEvent.h"
+#include "cPainVocalEvent.h"
 
 cAIEvent::cAIEvent(int nType, cScriptHost* pSource)
     : m_nType(nType),
@@ -80,4 +82,18 @@ cEnemyDetectedEvent::cEnemyDetectedEvent(cScriptHost* pSource, cGameBase* pEntit
     m_vecPosition.m_Vector.y = vecPosition.m_Vector.y;
     m_vecPosition.m_Vector.z = vecPosition.m_Vector.z;
     m_vecPosition.m_Vector.w = 1.0f;
+}
+
+// retail 82140718
+cSoundEvent::cSoundEvent(int nType, cScriptHost* pSource, float fVolume)
+    : cAIEvent(nType, pSource),
+      m_fVolume(fVolume)
+{
+}
+
+// retail 821407C8
+cPainVocalEvent::cPainVocalEvent(cScriptHost* pSource, cGameBase* pAttacker, float fVolume)
+    : cSoundEvent(AIE_PAIN_VOCAL, pSource, fVolume),
+      m_pAttacker(pAttacker)
+{
 }

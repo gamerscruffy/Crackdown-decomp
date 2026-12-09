@@ -12,6 +12,20 @@ class cSmallBlockAllocator
 public:
     __declspec(noinline) void* Allocate(unsigned int nSize); // retail 82140960 (retail callers seen call it out of line): pops the free list, else falls back to FunMalloc (line 0x5B)
     __declspec(noinline) void Free(void* pBlock); // retail 821409C0 (retail callers never inline it): pushes onto the free list, else cMemoryBlock::Deallocate
+    // PROVISIONAL name. Inline variant seen in cTeam::RemoveEntity 8216D500, RemoveEnemy 8216EEE0 and
+    // AddEnemyWithPosition 8216EA30: the same free-list pop as Allocate, but the fallback is an inlined
+    // AllocateNormalForced (16-byte aligned) instead of FunMalloc with the file/line.
+    __forceinline void* AllocateInline(unsigned int nSize)
+    {
+        m_nLiveBlocks++;
+        void* pBlock = m_pFreeList;
+        if (pBlock != 0 && nSize <= m_nBlockSize)
+        {
+            m_pFreeList = *(void**)pBlock;
+            return pBlock;
+        }
+        return Fun_Runtime::AllocateNormalForced(nSize, 16, m_MemType);
+    }
     void Init();                        // retail 821E37B0 (not decompiled yet): allocates the pool, threads the free list
 
     char* m_pPool;                 // +0x00 pool memory

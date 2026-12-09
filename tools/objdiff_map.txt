@@ -2192,3 +2192,4 @@ LoadLocals 82ADE4B0
 ?MakeNew@cCharacterEntityIF@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 8213F2E0
 ?MakeNew@cPlayer@@SAPAVCAttributeHandler@RWS@@ABVCAttributePacket@3@@Z 824F2D18
 ??_GcObjectApproachingEvent@@UAAPAXI@Z 0x821400C0
+??_GcPainVocalEvent@@UAAPAXI@Z 0x821408A0
