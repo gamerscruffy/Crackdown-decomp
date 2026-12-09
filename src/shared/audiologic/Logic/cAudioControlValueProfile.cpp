@@ -38,7 +38,7 @@ extern char Vtbl_82087D48[]; // retail 82087D48
 extern char Vtbl_82087D80[]; // retail 82087D80
 extern char Vtbl_82087D98[]; // retail 82087D98
 extern char Vtbl_82087DB0[]; // retail 82087DB0
-extern char Glob_820722DC[]; // retail 820722DC (float)
+extern float g_af820722DC[]; // retail 820722DC
 struct sRaw_82263A30 { char b[0x64]; };
 extern void* sub_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450
 RWS::CAttributeHandler* cAudioControlValueProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 82263A30
@@ -47,7 +47,7 @@ RWS::CAttributeHandler* cAudioControlValueProfile::MakeNew(const RWS::CAttribute
     if (pMem)
     {
         sub_8226F450(pMem, attr);
-        *(float*)((char*)pMem + 0x60) = *(float*)Glob_820722DC;
+        *(float*)((char*)pMem + 0x60) = g_af820722DC[0];
         *(int*)pMem = (int)Vtbl_82087D48;
         *(int*)((char*)pMem + 0x20) = (int)Vtbl_82087D98;
         *(int*)((char*)pMem + 0x18) = (int)Vtbl_82087D80;

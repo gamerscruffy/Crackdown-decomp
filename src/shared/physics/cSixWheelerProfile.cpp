@@ -19,15 +19,16 @@ RWS::CAttributeHandler* cSixWheelerProfile::MakeNew(const RWS::CAttributePacket&
     if (pMem)
     {
         sub_824ABFE8(pMem, attr);
+        float f0 = *(float*)Glob_8207047C;
         *(int*)pMem = (int)Vtbl_820B84F8;
         *(int*)((char*)pMem + 0x18) = (int)Vtbl_820B8608;
         *(int*)((char*)pMem + 0x20) = (int)Vtbl_820B8620;
         *(int*)((char*)pMem + 0x34) = (int)Vtbl_820A15F4;
         *(int*)((char*)pMem + 0x40) = (int)Vtbl_820B8638;
-        *(int*)((char*)pMem + 0x944) = 0;
-        *(short*)((char*)pMem + 0x948) = 0;
-        *(short*)((char*)pMem + 0x94a) = 0;
-        *(float*)((char*)pMem + 0x77c) = *(float*)Glob_8207047C;
+        *(volatile int*)((char*)pMem + 0x944) = 0;
+        *(volatile short*)((char*)pMem + 0x948) = 0;
+        *(volatile short*)((char*)pMem + 0x94a) = 0;
+        *(volatile float*)((char*)pMem + 0x77c) = f0;
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;

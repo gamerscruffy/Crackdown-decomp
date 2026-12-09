@@ -415,15 +415,16 @@ RWS::CAttributeHandler* cParticleEffectResourceHolder::MakeNew(const RWS::CAttri
     if (pMem)
     {
         sub_823988F0(pMem, attr);
+        float f0 = *(float*)Glob_820722DC;
         *(int*)pMem = (int)Vtbl_820DA2C0;
         *(int*)((char*)pMem + 0x18) = (int)Vtbl_820DA3C4;
         *(int*)((char*)pMem + 0x20) = (int)Vtbl_820DA3DC;
         *(int*)((char*)pMem + 0x34) = (int)Vtbl_820DA3F4;
         *(int*)((char*)pMem + 0x40) = (int)Vtbl_820DA3FC;
-        *(int*)((char*)pMem + 0x104) = 0;
-        *(int*)((char*)pMem + 0x108) = 0;
-        *(int*)((char*)pMem + 0x10c) = 0;
-        *(float*)((char*)pMem + 0x110) = *(float*)Glob_820722DC;
+        *(volatile int*)((char*)pMem + 0x104) = 0;
+        *(volatile int*)((char*)pMem + 0x108) = 0;
+        *(volatile int*)((char*)pMem + 0x10c) = 0;
+        *(volatile float*)((char*)pMem + 0x110) = f0;
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;

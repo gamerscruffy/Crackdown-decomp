@@ -56,7 +56,7 @@ RWS::CAttributeHandler* cExplosivesSkillProfile::MakeNew(const RWS::CAttributePa
         *(int*)(pMem + 0x34) = (int)Vtbl_820C757C;
         *(int*)(pMem + 0x40) = (int)Vtbl_820C7584;
         sub_8213BFF8(pMem + 0x100, 0, 0);
-        sTail* pT = (sTail*)(pMem + 0x11c);
+        volatile sTail* pT = (volatile sTail*)(pMem + 0x11c);
         pT->n = 0;
         pT->s0 = 0;
         pT->s1 = 0;

@@ -32,3 +32,44 @@ public:
 
 // retail 82B23460: cPlayerSession inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerSession_cNonGameBase(*cPlayerSession::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_820A4518[]; // retail 820A4518
+extern char Vtbl_820A461C[]; // retail 820A461C
+extern char Vtbl_820A4634[]; // retail 820A4634
+extern char Vtbl_820A464C[]; // retail 820A464C
+extern char Vtbl_820A4654[]; // retail 820A4654
+extern float g_af820722DC[]; // retail 820722DC: [0] 0.0f, [-4] 1.0f
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (std::string::_Tidy)
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+// 3x4 float block at +0x150 (identity rows; the fourth column is left untouched).
+struct sMatrix_PlayerSession
+{
+    float m[15];
+    __forceinline void Init()
+    {
+        float zero = g_af820722DC[0];
+        float one = g_af820722DC[-4];
+        m[0] = one; m[1] = zero; m[2] = zero;
+        m[4] = zero; m[5] = one; m[6] = zero;
+        m[8] = zero; m[9] = zero; m[10] = one;
+        m[12] = zero; m[13] = zero; m[14] = zero;
+    }
+};
+struct sRaw_823C3380 { char b[0x1e0]; };
+RWS::CAttributeHandler* cPlayerSession::MakeNew(const RWS::CAttributePacket& attr) // retail 823C3380
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\gamesessionmanager\cPlayerSession.h", 0x1a) sRaw_823C3380;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820A4518;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820A461C;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820A464C;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820A4654;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820A4634;
+        ((sMatrix_PlayerSession*)(pMem + 0x150))->Init();
+        sub_8213BFF8(pMem + 0x1c0, 0, 0);
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

@@ -32,3 +32,33 @@ public:
 
 // retail 82B122F0: cAudioPortalsProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioPortalsProfile_cNonGameBase(*cAudioPortalsProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_82087BE4[]; // retail 82087BE4
+extern char Vtbl_82087C1C[]; // retail 82087C1C
+extern char Vtbl_82087C34[]; // retail 82087C34
+extern char Vtbl_82087C4C[]; // retail 82087C4C
+extern float g_af820722DC[]; // retail 820722DC: [0] 0.0f, [320] 100.0f
+struct sRaw_8227D688 { char b[0xdc]; };
+extern void* Linear_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450
+RWS::CAttributeHandler* cAudioPortalsProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 8227D688
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\audiologic\logic\cAudioPortalsProfile.h", 0x21) sRaw_8227D688;
+    if (pMem)
+    {
+        Linear_8226F450(pMem, attr);
+        *(float*)(pMem + 0xb0) = g_af820722DC[320];
+        *(int*)pMem = (int)Vtbl_82087BE4;
+        *(int*)(pMem + 0x18) = (int)Vtbl_82087C1C;
+        *(int*)(pMem + 0xb4) = 0;
+        *(int*)(pMem + 0x20) = (int)Vtbl_82087C34;
+        *(int*)(pMem + 0x34) = (int)Vtbl_82087C4C;
+        *(char*)(pMem + 0xb8) = 0;
+        for (int i = 0; i < 20; i++)
+            *(char*)(pMem + 0xb9 + i) = 0;
+        *(volatile float*)(pMem + 0xd8) = g_af820722DC[0];
+        *(volatile int*)(pMem + 0xd0) = 0;
+        *(volatile int*)(pMem + 0xd4) = -1;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

@@ -3194,7 +3194,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82263420,208,5,0,matched,cAudioCueListProfile::MakeNew
 0x82263580,104,4,0,matched,cAudioWheelsProfile::MakeNew
 0x82263678,176,5,0,matched,cAudioLandVehicleExtrasProfile::MakeNew
-0x822637B8,240,5,0,todo,cAudioHornProfile::MakeNew
+0x822637B8,240,5,0,matched,cAudioHornProfile::MakeNew
 0x82263938,104,4,0,matched,cAudioLandVehicleProfile::MakeNew
 0x82263A30,164,5,0,functional,cAudioControlValueProfile::MakeNew
 0x82263B80,196,5,0,matched,cAudioCharacterSurfaceProfile::MakeNew
@@ -3326,7 +3326,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8227D3D8,168,3,0,matched,cAudioPositionProfile::StaticCreateClass
 0x8227D480,144,5,0,matched,DeletingDtor_8227D480
 0x8227D510,244,3,0,todo,sub_8227D510
-0x8227D688,228,5,0,todo,cAudioPortalsProfile::MakeNew
+0x8227D688,228,5,0,matched,cAudioPortalsProfile::MakeNew
 0x8227D780,168,3,0,matched,cAudioPortalsProfile::StaticCreateClass
 0x8227D828,168,5,0,todo,sub_8227D828
 0x8227D8D0,152,4,0,todo,sub_8227D8D0
@@ -5381,7 +5381,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82371898,152,3,0,matched,cAllocator_Allocate_82371898
 0x82371930,176,3,0,todo,sub_82371930
 0x82371A60,108,4,0,matched,cExplosionManager::MakeNew
-0x82371B08,232,3,0,todo,ExplosionManager::cExplosionLevelInfo::MakeNew
+0x82371B08,232,3,0,functional,ExplosionManager::cExplosionLevelInfo::MakeNew
 0x82371C00,372,1,0,functional,ExplosionManager::cExplosionEffect::cExplosionEffect
 0x82371D78,104,5,0,matched,ExplosionManager::cExplosionEffect::`scalar deleting destructor'
 0x82371DE0,656,2,0,matched,ExplosionManager::cExplosionEffect::Initialise
@@ -8280,7 +8280,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8247F710,104,4,0,matched,MakeNew_8247F710
 0x8247F7A8,476,4,0,todo,sub_8247F7A8
 0x8247F988,224,5,0,todo,sub_8247F988
-0x8247FC30,200,5,0,todo,cWaterProfile::MakeNew
+0x8247FC30,200,5,0,functional,cWaterProfile::MakeNew
 0x8247FD88,104,4,0,matched,MakeNew_8247FD88
 0x8247FE80,104,4,0,matched,cDynamicBody::MakeNew
 0x8247FFB0,104,4,0,matched,cVehicle::MakeNew
@@ -8658,7 +8658,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824A91B0,168,5,0,todo,sub_824A91B0
 0x824A9258,104,5,0,functional,Linear_824A9258
 0x824A92C0,144,4,0,todo,sub_824A92C0
-0x824A9370,192,5,0,functional,cEightWheelerProfile::MakeNew
+0x824A9370,192,5,0,matched,cEightWheelerProfile::MakeNew
 0x824A9440,168,5,0,todo,sub_824A9440
 0x824A94E8,104,5,0,functional,Linear_824A94E8
 0x824A9550,64,4,0,matched,Linear_824A9550
@@ -8690,7 +8690,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824B0958,104,5,0,matched,DeletingDtor_824B0958
 0x824B09C0,144,4,0,todo,sub_824B09C0
 0x824B0A50,2128,5,0,todo,sub_824B0A50
-0x824B12A0,192,5,0,functional,cSixWheelerProfile::MakeNew
+0x824B12A0,192,5,0,matched,cSixWheelerProfile::MakeNew
 0x824B1370,168,5,0,todo,sub_824B1370
 0x824B1418,104,5,0,functional,Linear_824B1418
 0x824B1480,64,4,0,matched,Linear_824B1480
@@ -9636,7 +9636,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82522110,140,3,0,todo,sub_82522110
 0x825221F0,228,3,0,todo,sub_825221F0
 0x82522308,228,3,0,todo,sub_82522308
-0x825224A0,220,5,0,todo,cMovingPlatform::MakeNew
+0x825224A0,220,5,0,functional,cMovingPlatform::MakeNew
 0x82522590,224,3,0,todo,sub_82522590
 0x82522670,168,3,0,matched,cMovingPlatform::StaticCreateClass
 0x82522718,104,5,0,matched,DeletingDtor_82522718
@@ -10085,7 +10085,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82540DE8,100,3,0,todo,sub_82540DE8
 0x82540E58,844,3,0,todo,sub_82540E58
 0x825411A8,484,3,0,todo,sub_825411A8
-0x82541410,208,5,0,todo,cExplosivesSkillProfile::MakeNew
+0x82541410,208,5,0,matched,cExplosivesSkillProfile::MakeNew
 0x825414F0,168,3,0,matched,cExplosivesSkillProfile::StaticCreateClass
 0x82541598,196,5,0,todo,sub_82541598
 0x82541670,420,4,0,todo,sub_82541670
@@ -11531,7 +11531,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825DCD58,108,4,0,matched,ConsoleCmd_cmfarclip
 0x825DCDC8,412,3,0,todo,sub_825DCDC8
 0x825DCF68,92,4,0,todo,sub_825DCF68
-0x825DD048,192,5,0,functional,cParticleEffectResourceHolder::MakeNew
+0x825DD048,192,5,0,matched,cParticleEffectResourceHolder::MakeNew
 0x825DD490,408,3,0,todo,sub_825DD490
 0x825DD628,168,3,0,matched,VFX::cParticleEffectManager::StaticCreateClass
 0x825DD6D0,108,4,0,matched,ShutdownGlobal_825DD6D0
@@ -12455,7 +12455,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8262A098,256,5,0,todo,sub_8262A098
 0x8262A198,224,5,0,todo,sub_8262A198
 0x8262A278,116,3,0,functional,DeletingDtor_8262A278
-0x8262A370,236,5,0,todo,XUIFE_S_ROH_cConfig::MakeNew
+0x8262A370,236,5,0,functional,XUIFE_S_ROH_cConfig::MakeNew
 0x8262A470,124,5,0,todo,sub_8262A470
 0x8262A4F0,16008,4,0,todo,sub_8262A4F0
 0x8262E378,1332,3,0,todo,sub_8262E378

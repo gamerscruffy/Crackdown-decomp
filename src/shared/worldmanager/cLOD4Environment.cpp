@@ -32,3 +32,36 @@ public:
 
 // retail 82B42B20: cLOD4Environment inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLOD4Environment_cGameBase(*cLOD4Environment::StaticCreateClass(), *cGameBase::StaticCreateClass());
+
+extern char Vtbl_820E5958[]; // retail 820E5958
+extern char Vtbl_820DB9D8[]; // retail 820DB9D8
+extern char Vtbl_820DBBAC[]; // retail 820DBBAC
+extern char Vtbl_820DBBC4[]; // retail 820DBBC4
+extern char Vtbl_820DBBDC[]; // retail 820DBBDC
+extern char Vtbl_820DBBE4[]; // retail 820DBBE4
+extern char Vtbl_820DBBFC[]; // retail 820DBBFC
+struct sRaw_826035C8 { char b[0x220]; };
+extern void* sub_82395168(void* pMem, const RWS::CAttributePacket& attr); // retail 82395168 (cGameBase::cGameBase)
+RWS::CAttributeHandler* cLOD4Environment::MakeNew(const RWS::CAttributePacket& attr) // retail 826035C8
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\worldmanager\cLOD4Environment.h", 0x26) sRaw_826035C8;
+    if (pMem)
+    {
+        sub_82395168(pMem, attr);
+        char* pSub = pMem + 0x1c0;
+        *(const void* volatile*)(pMem + 0x1a0) = Vtbl_820E5958;
+        *(volatile int*)(pMem + 0x1a4) = 0;
+        *(volatile int*)(pMem + 0x1a8) = 0;
+        *(volatile int*)(pMem + 0x1ac) = 0;
+        *(volatile int*)(pMem + 0x1b0) = 0;
+        *(int*)pMem = (int)Vtbl_820DB9D8;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820DBBAC;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820DBBC4;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820DBBDC;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820DBBE4;
+        *(int*)(pMem + 0x1a0) = (int)Vtbl_820DBBFC;
+        *(char**)pSub = pSub + 0x10;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

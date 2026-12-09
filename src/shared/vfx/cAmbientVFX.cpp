@@ -50,14 +50,14 @@ RWS::CAttributeHandler* cAmbientVFX::MakeNew(const RWS::CAttributePacket& attr) 
     if (pMem)
     {
         sub_82397BB0(pMem, attr);
-        *(float*)((char*)pMem + 0xd8) = *(float*)Glob_820722DC;
-        *(int*)((char*)pMem + 0xd0) = -1;
-        *(int*)((char*)pMem + 0x18) = (int)Vtbl_820BF55C;
-        *(char*)((char*)pMem + 0xd4) = 0;
-        *(int*)pMem = (int)Vtbl_820D9DDC;
-        *(int*)((char*)pMem + 0xdc) = -7;
-        *(int*)((char*)pMem + 0xe0) = -6;
-        *(int*)((char*)pMem + 0xe4) = -6;
+        *(volatile float*)((char*)pMem + 0xd8) = *(float*)Glob_820722DC;
+        *(volatile int*)((char*)pMem + 0xd0) = -1;
+        *(volatile int*)((char*)pMem + 0x18) = (int)Vtbl_820BF55C;
+        *(volatile char*)((char*)pMem + 0xd4) = 0;
+        *(volatile int*)pMem = (int)Vtbl_820D9DDC;
+        *(volatile int*)((char*)pMem + 0xdc) = -7;
+        *(volatile int*)((char*)pMem + 0xe0) = -6;
+        *(volatile int*)((char*)pMem + 0xe4) = -6;
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;

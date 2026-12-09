@@ -50,7 +50,7 @@ namespace Fun_Runtime
 {
 
 unsigned int g_nCurrentID;                          // retail 82DE264C
-__declspec(thread) unsigned int t_nThreadID;        // retail TLS +0x20
+__declspec(thread) unsigned int t_nThreadID;
 
 // What the new thread needs before it runs pFunc (0xc bytes, eMem_System). Name provisional.
 struct sThreadStartData

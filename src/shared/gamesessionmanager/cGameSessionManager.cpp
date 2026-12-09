@@ -35,3 +35,58 @@ public:
 
 // retail 82B23380: cGameSessionManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameSessionManager_cNonGameBase(*cGameSessionManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_820A1B44[]; // retail 820A1B44
+extern char Vtbl_820A4670[]; // retail 820A4670
+extern char Vtbl_820A4774[]; // retail 820A4774
+extern char Vtbl_820A478C[]; // retail 820A478C
+extern char Vtbl_820A47A4[]; // retail 820A47A4
+extern char Vtbl_820A47AC[]; // retail 820A47AC
+extern char Vtbl_820A47C4[]; // retail 820A47C4
+extern void sub_823C6438(void* pThis); // retail 823C6438 (constructor of the 12-byte members at +0x4f8/+0x504/+0x510)
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+struct sSub_10c
+{
+    int m_n00, m_n04, m_n08, m_n0c, m_n10, m_n14, m_n18, m_n1c, m_n20;
+    char m_Pad24[0x1c0 - 0x24];
+    int m_n1c0;
+    int m_n1c4;
+    int m_n1c8;
+    __forceinline void Init()
+    {
+        m_n00 = 0;
+        m_n1c0 = 0;
+        m_n1c8 = -1;
+        m_n14 = 0;
+        m_n18 = 0;
+        m_n1c = 0;
+        m_n20 = 0;
+        m_n04 = 0;
+        m_n08 = 0;
+        m_n0c = 0;
+        m_n10 = 0;
+    }
+};
+struct sRaw_823C3508 { char b[0x520]; };
+RWS::CAttributeHandler* cGameSessionManager::MakeNew(const RWS::CAttributePacket& attr) // retail 823C3508
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\gamesessionmanager\cGameSessionManager.h", 0x58) sRaw_823C3508;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        char* pSub = pMem + 0x10c;
+        *(const void* volatile*)(pMem + 0x100) = Vtbl_820A1B44;
+        *(int*)pMem = (int)Vtbl_820A4670;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820A4774;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820A478C;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820A47A4;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820A47AC;
+        *(int*)(pMem + 0x100) = (int)Vtbl_820A47C4;
+        ((sSub_10c*)pSub)->Init();
+        sub_823C6438(pMem + 0x4f8);
+        sub_823C6438(pMem + 0x504);
+        sub_823C6438(pMem + 0x510);
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

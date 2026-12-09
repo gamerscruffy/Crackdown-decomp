@@ -42,7 +42,7 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSpinningProp_cPivotBasedPro
 extern char Vtbl_820BF55C[]; // retail 820BF55C
 extern char Vtbl_820C18E0[]; // retail 820C18E0
 extern char Glob_82072F40[]; // retail 82072F40 (float)
-extern char Glob_82C62BCC[]; // retail 82C62BCC (float)
+extern float g_af82C62BB8[]; // retail 82C62BB8
 struct sRaw_82526520 { char b[0x2c0]; };
 extern void* sub_8251B250(void* pMem, const RWS::CAttributePacket& attr); // retail 8251B250
 RWS::CAttributeHandler* cSpinningProp::MakeNew(const RWS::CAttributePacket& attr) // retail 82526520
@@ -51,10 +51,11 @@ RWS::CAttributeHandler* cSpinningProp::MakeNew(const RWS::CAttributePacket& attr
     if (pMem)
     {
         sub_8251B250(pMem, attr);
-        *(int*)pMem = (int)Vtbl_820C18E0;
-        *(int*)((char*)pMem + 0x18) = (int)Vtbl_820BF55C;
-        *(float*)((char*)pMem + 0x2b0) = *(float*)Glob_82C62BCC;
-        *(float*)((char*)pMem + 0x2b4) = *(float*)Glob_82072F40;
+        float f0 = *(float*)Glob_82072F40;
+        *(volatile int*)pMem = (int)Vtbl_820C18E0;
+        *(volatile int*)((char*)pMem + 0x18) = (int)Vtbl_820BF55C;
+        *(volatile float*)((char*)pMem + 0x2b0) = g_af82C62BB8[5];
+        *(volatile float*)((char*)pMem + 0x2b4) = f0;
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;

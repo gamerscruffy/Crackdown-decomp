@@ -37,3 +37,38 @@ public:
 
 // retail 82B2FBD8: cMovingPlatform inherits cProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMovingPlatform_cProp(*cMovingPlatform::StaticCreateClass(), *cProp::StaticCreateClass());
+
+extern char Vtbl_820C0AEC[]; // retail 820C0AEC
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern float g_af8207092C[]; // retail 8207092C
+extern float g_af82C62BB8[]; // retail 82C62BB8
+extern void* sub_8251B250(void* pMem, const RWS::CAttributePacket& attr); // retail 8251B250 (cProp::cProp(attr))
+struct sRaw_825224A0 { char b[0x2d0]; };
+RWS::CAttributeHandler* cMovingPlatform::MakeNew(const RWS::CAttributePacket& attr) // retail 825224A0
+{
+    char* pMem = (char*)new((eMemType)0x13, "z:\rtw\depts\prog\libraries\shared\props\constrained\cMovingPlatform.h", 0x29) sRaw_825224A0;
+    if (pMem)
+    {
+        sub_8251B250(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820C0AEC;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820BF55C;
+        float f0 = g_af8207092C[1644];
+        float f13 = g_af8207092C[-992];
+        float f12 = g_af8207092C[2008];
+        float f11 = g_af8207092C[0];
+        __declspec(align(16)) float v[4];
+        v[3] = f0;
+        float a = g_af82C62BB8[4];
+        float b = g_af82C62BB8[5];
+        v[0] = a;
+        v[2] = a;
+        v[1] = b;
+        *(__vector4*)(pMem + 0x2b0) = *(__vector4*)v;
+        *(float*)(pMem + 0x2c0) = f13;
+        *(float*)(pMem + 0x2c4) = g_af82C62BB8[4];
+        *(float*)(pMem + 0x2c8) = f12;
+        *(float*)(pMem + 0x2cc) = f11;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

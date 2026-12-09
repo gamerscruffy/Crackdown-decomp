@@ -1,6 +1,7 @@
-# HANDOFF (S135)
-- Build green: 5641 MATCH (`work/build_s135.log`), no new matches. 7 MakeNew written as `functional` near-misses: cLongDistancePropManager (256/256, vtbl-store schedule), cAIAnimEventProfile (228/228, 7 words: lis/addi scheduling), cSpawnPoint/GlobalLight/Parked (counter++ + store schedule), cAITriggerZone/cVOATriggerZone (retail uses __savegprlr_29 and keeps `li r31,0` live for the end-of-list test; ours 208 vs 196).
-- New: `PEDIFF_OURS=1 python -I work/runbuild.py --fn X --diff` prints OUR disassembly after the diff (tools/pediff.py).
-- Recipes: dead first vtbl store (e.g. +0x100, +0x18/+0x1c/+0x20) kept via `volatile` store; spawn-point family likely needs real inlined cSpawnPoint ctor (tried stand-in struct, same schedule).
-- Todo MakeNew drafted (asm read, not written): cAudioHornProfile (base 8226F450, 20x{-7,-6,-6} loop at +0xA0, floats 3,10,3,10), cAudioPortalsProfile (loop 20 bytes at +0xB9, 100.0f at +0xB0), cLOD4Environment (base cGameBase ctor, +0x1A0 dead vtbl, +0x1C0=this+0x1D0), XUIFE_S_ROH_cConfig, cExplosionLevelInfo, cPlayerSession, cGameSessionManager, cBillboard, cMovingPlatform, cPopulationZone.
-- Batch builds: write 3-4 MakeNew, one `--fn MakeNew --diff` run (each build ~2-3 min).
+# HANDOFF
+Status: 5647 MATCH (work/s145.log). Added this session: Horn, Portals, ExplosivesSkill, SixWheeler, EightWheeler, ParticleEffectResourceHolder MakeNews.
+Recipe (.trail/learnings 2026-12-09, uncommitted): hold early-loaded float in a local, make tail stores `volatile` in retail order.
+Near-misses: cSpinningProp 9 (use g_af82C62BB8[5], f0 local), cTransformingTruck 2w (stb before mr r3 unfixable so far), cAIAnimEventProfile 7, cAudioControlValueProfile 10, cAmbientVFX 16, cAudioPropProfile 15, cMovingPlatform 19, XUIFE_cGameDynamicEntity 20, cWaterProfile 22, cExplosionLevelInfo 23.
+Skipped: ThreadEntry (needs TLS +4..+0x1f owners), cBillboard, cTrafficSpawnPoint.
+Run builds via `python -I work/runbuild.py` (not tools/build.py). Nothing committed; README progress not updated.
+Finding: AI::Spawn/SpawnNPC/SpawnNPCWithScript/VecToYaw/CharacterPosDist (Vec3 by value) all mismatch ABI-wise: retail passes Vec3 in GPRs (homes r5/r6 to 0xd0/0xd8, next arg lands in r8); ours passes a pointer. Fix Vec3's by-value ABI (POD-like) to unlock the family; const Vec3& alone gave SpawnNPC 57->49 but breaks nothing else.

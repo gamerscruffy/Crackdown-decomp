@@ -33,3 +33,42 @@ public:
 
 // retail 82B43628: XUIFE_S_ROH_cConfig inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_XUIFE_S_ROH_cConfig_cNonGameBase(*XUIFE_S_ROH_cConfig::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern void* sub_823989F8(void* pMem); // retail 823989F8 (cNonGameBase::cNonGameBase())
+extern char Vtbl_820E6398[]; // retail 820E6398
+extern char Vtbl_820E649C[]; // retail 820E649C
+extern char Vtbl_820E64B4[]; // retail 820E64B4
+extern char Vtbl_820E64CC[]; // retail 820E64CC
+extern char Vtbl_820E64D4[]; // retail 820E64D4
+extern char Vtbl_820E64EC[]; // retail 820E64EC
+extern char Vtbl_820E64F0[]; // retail 820E64F0
+extern float g_af820727DC[]; // retail 820727DC (index -324 = 820722CC)
+extern float g_f820EDB60; // retail 820EDB60
+extern void* g_pXUIFE_S_ROH_cConfig; // retail 835AA884 (PROVISIONAL name; last constructed instance)
+struct sRaw_8262A370 { char b[0x118]; };
+RWS::CAttributeHandler* XUIFE_S_ROH_cConfig::MakeNew(const RWS::CAttributePacket& attr) // retail 8262A370
+{
+    char* pMem = (char*)new((eMemType)0x10, "Z:\RTW\Depts\Prog\Libraries\Shared\XUIFrontEnd/Screen/RollOfHonour/XUIFE_S_ROH_cConfig.h", 0x37) sRaw_8262A370;
+    if (pMem)
+    {
+        sub_823989F8(pMem);
+        char* pSub = pMem + 0x100;
+        *(const void* volatile*)pSub = Vtbl_820E64F0;
+        float f12 = g_f820EDB60;
+        float f0 = g_af820727DC[0];
+        float f13 = g_af820727DC[-324];
+        *(float*)(pMem + 0x104) = f13;
+        *(float*)(pMem + 0x108) = f0;
+        *(float*)(pMem + 0x10c) = f0;
+        *(float*)(pMem + 0x110) = f12;
+        *(int*)pMem = (int)Vtbl_820E6398;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820E649C;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820E64B4;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820E64CC;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820E64D4;
+        *(int*)pSub = (int)Vtbl_820E64EC;
+        g_pXUIFE_S_ROH_cConfig = pSub - 0x100;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}
