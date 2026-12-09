@@ -781,7 +781,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82174CD0,288,3,0,todo,sub_82174CD0
 0x82174E98,312,3,0,todo,sub_82174E98
 0x82174FD0,108,4,0,matched,VectorTidy_82174FD0
-0x82175058,72,4,0,functional,ConditionalNotify04
+0x82175058,72,4,0,matched,ConditionalNotify04
 0x82175120,140,4,0,todo,sub_82175120
 0x821751B0,184,3,0,todo,sub_821751B0
 0x82175268,560,3,0,todo,sub_82175268
@@ -1955,7 +1955,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821D68E0,192,3,0,todo,sub_821D68E0
 0x821D69A0,152,3,0,matched,cAllocator_Allocate_821D69A0
 0x821D6A38,216,3,0,todo,sub_821D6A38
-0x821D6B48,184,5,0,functional,Linear_821D6B48
+0x821D6B48,184,5,0,matched,Linear_821D6B48
 0x821D6C68,152,3,0,matched,cAllocator_Allocate_821D6C68
 0x821D6D68,248,3,0,todo,sub_821D6D68
 0x821D6F50,160,5,0,todo,sub_821D6F50
@@ -2831,7 +2831,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82224FB8,552,5,0,todo,sub_82224FB8
 0x822251E0,88,4,0,todo,sub_822251E0
 0x82225238,276,4,0,todo,sub_82225238
-0x82225350,88,4,0,functional,ClearIfVirt8
+0x82225350,88,4,0,matched,ClearIfVirt8
 0x822253A8,268,3,0,todo,sub_822253A8
 0x822254B8,132,4,0,todo,sub_822254B8
 0x82225540,164,4,0,todo,sub_82225540
@@ -3343,12 +3343,12 @@ address,size,prolog_insns,has_eh,status,name
 0x8227F318,1272,3,0,todo,sub_8227F318
 0x8227F810,156,4,0,matched,Linear_8227F810
 0x8227F8B0,136,4,0,matched,Linear_8227F8B0
-0x8227F938,208,5,0,functional,Linear_8227F938
-0x8227FA08,200,5,0,functional,Linear_8227FA08
-0x8227FAD0,200,5,0,functional,Linear_8227FAD0
-0x8227FB98,200,5,0,functional,Linear_8227FB98
+0x8227F938,208,5,0,matched,Linear_8227F938
+0x8227FA08,200,5,0,matched,Linear_8227FA08
+0x8227FAD0,200,5,0,matched,Linear_8227FAD0
+0x8227FB98,200,5,0,matched,Linear_8227FB98
 0x8227FC60,264,5,0,todo,sub_8227FC60
-0x8227FD68,200,5,0,functional,Linear_8227FD68
+0x8227FD68,200,5,0,matched,Linear_8227FD68
 0x8227FE30,200,5,0,functional,Linear_8227FE30
 0x8227FEF8,1656,3,0,todo,sub_8227FEF8
 0x82280570,192,5,0,functional,Linear_82280570
@@ -4075,7 +4075,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822EC808,92,4,0,todo,sub_822EC808
 0x822EC868,92,4,0,matched,ApplyStateToOwner
 0x822EC8C8,100,4,0,todo,sub_822EC8C8
-0x822EC930,76,4,0,functional,SetState1A
+0x822EC930,76,4,0,matched,SetState1A
 0x822EC9C0,92,4,0,functional,DeletingDtor_822EC9C0
 0x822ECA88,84,3,0,functional,IncCounterAddByte50
 0x822ECAE0,144,5,0,todo,sub_822ECAE0
@@ -4137,7 +4137,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822F8BC8,304,5,0,todo,sub_822F8BC8
 0x822F8CF8,472,4,0,todo,sub_822F8CF8
 0x822F8ED0,1336,4,0,todo,sub_822F8ED0
-0x822F9408,64,4,0,functional,CallIfNot88D0
+0x822F9408,64,4,0,matched,CallIfNot88D0
 0x822F9448,1024,5,0,todo,sub_822F9448
 0x822F9848,364,6,0,todo,sub_822F9848
 0x822F99B8,96,4,0,todo,sub_822F99B8
@@ -4993,7 +4993,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8234D2B0,72,4,0,todo,sub_8234D2B0
 0x8234D2F8,296,3,0,todo,sub_8234D2F8
 0x8234D440,120,3,0,todo,sub_8234D440
-0x8234D4B8,96,5,0,functional,CallIfVirt0True
+0x8234D4B8,96,5,0,matched,CallIfVirt0True
 0x8234D518,96,4,0,todo,sub_8234D518
 0x8234D5F8,232,2,0,todo,sub_8234D5F8
 0x8234D6E0,188,3,0,todo,sub_8234D6E0
@@ -5878,7 +5878,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823969E8,236,4,0,todo,sub_823969E8
 0x82396B40,100,5,0,matched,CallVirt68A4Then
 0x82396BA8,228,3,0,todo,sub_82396BA8
-0x82396C90,92,4,0,todo,sub_82396C90
+0x82396C90,92,4,0,matched,cGameBase::RetGameBaseOwner
 0x82396CF0,96,4,0,matched,cGameBase::RetCharacterOwner
 0x82396D50,144,5,0,todo,sub_82396D50
 0x82396DE0,344,3,0,todo,sub_82396DE0
@@ -7369,7 +7369,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82434CD8,52,4,0,matched,CallWithFloatM4
 0x82434D10,68,4,0,todo,sub_82434D10
 0x82434D58,100,4,0,functional,DtorVT5958C
-0x82434E08,104,3,0,functional,Linear_82434E08
+0x82434E08,104,3,0,matched,Linear_82434E08
 0x82434E70,88,5,0,matched,Linear_82434E70
 0x82434EC8,84,4,0,todo,sub_82434EC8
 0x82434F20,56,4,0,matched,Linear_82434F20
@@ -12173,10 +12173,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82613660,208,5,0,todo,sub_82613660
 0x82613808,168,3,0,matched,XUIFE_cGameStaticEntity::StaticCreateClass
 0x826138B0,156,5,0,todo,sub_826138B0
-0x82613950,152,4,0,todo,sub_82613950
+0x82613950,152,4,0,functional,XUIFE_cGameStaticEntity::HandleAttributes
 0x826139E8,280,4,0,todo,sub_826139E8
 0x82613B00,96,4,0,todo,sub_82613B00
-0x82613B60,88,5,0,todo,sub_82613B60
+0x82613B60,88,5,0,matched,XUIFE_cGameStaticEntity::Term
 0x82613BB8,168,3,0,matched,XUIFE_cGameDynamicEntity::StaticCreateClass
 0x82613C60,104,5,0,matched,DeletingDtor_82613C60
 0x82613CC8,1112,3,0,todo,sub_82613CC8
@@ -12859,7 +12859,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82658B78,208,3,0,functional,Linear_82658B78
 0x82658C48,44,3,0,matched,SL_82658C48
 0x82658C78,128,4,0,todo,sub_82658C78
-0x82658CF8,124,5,0,functional,Linear_82658CF8
+0x82658CF8,124,5,0,matched,Linear_82658CF8
 0x82658D78,588,3,0,todo,sub_82658D78
 0x82658FC8,116,3,0,functional,DeletingDtor_82658FC8
 0x82659040,116,4,0,matched,Linear_82659040

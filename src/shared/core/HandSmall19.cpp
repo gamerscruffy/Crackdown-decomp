@@ -3,17 +3,18 @@
 typedef void (*VFn0)(void*);
 typedef void (*VFn1)(void*, void*);
 typedef char (*VFnC)(void*);
+typedef bool (*VFnB)(void*);
 typedef int (*VFnI)(void*);
 #define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
 
 extern void ScopeInit_82380BC0(void* s, void* v, int k);
 extern void ScopeDone_82380C78(void* s);
 
-extern char Fn_822F88D0();
+extern bool Fn_822F88D0();
 extern void Fn_822F8ED0(int a);
 void CallIfNot88D0(int a) // retail 822F9408
 {
-    char c = Fn_822F88D0();
+    bool c = Fn_822F88D0();
     if (c == 0) {
         Fn_822F8ED0(a);
     }
@@ -156,7 +157,7 @@ extern void Fn_829D9E18(char* p, int a);
 void CallIfVirt0True(char* p, int a) // retail 8234D4B8
 {
     void* o = *(void**)(p + 0x40);
-    char c = ((VFnC)VSLOT(o, 0))(o);
+    bool c = ((VFnB)VSLOT(o, 0))(o);
     if (c != 0) {
         Fn_829D9E18(p, a);
     }

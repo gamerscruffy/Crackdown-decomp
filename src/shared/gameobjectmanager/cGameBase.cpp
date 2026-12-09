@@ -15,6 +15,12 @@
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
 
+// retail 82394A90 (no .pdata; its one caller is RetGameBaseOwner). PROVISIONAL name: a cNonGameBase that is not a cGameBase.
+static __declspec(noinline) bool IsNonGameObject(const Fun_Runtime::cClass& cls)
+{
+    return cls.IsA(*g_pClass_cNonGameBase) && !cls.IsA(*g_pClass_cGameBase);
+}
+
 Fun_Runtime::cClass* cGameBase::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
@@ -324,6 +330,17 @@ void cGameBase::LeaveRenderableState()
     {
         m_pClump->RemoveGraphics();
     }
+}
+
+// retail 82396C90. PROVISIONAL name: the owner unless it is a plain (non-cGameBase) object.
+cNonGameBase* cGameBase::RetGameBaseOwner()
+{
+    cNonGameBase* pOwner = m_pOwner;
+    if (pOwner != 0 && !IsNonGameObject(static_cast<Fun_Runtime::cRegisteredClass*>(pOwner)->RetClass()))
+    {
+        return pOwner;
+    }
+    return 0;
 }
 
 // retail 82396CF0

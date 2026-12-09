@@ -4,6 +4,7 @@ typedef void (*VFn0)(void*);
 typedef void (*VFn1I)(void*, int);
 typedef int (*VFnI)(void*);
 typedef char (*VFnC)(void*);
+typedef bool (*VFnB)(void*);
 typedef unsigned (*VFnU)(void*);
 typedef void* (*VFnP)(void*);
 #define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
@@ -53,8 +54,8 @@ unsigned* DtorBody761918(unsigned* p, unsigned flags) // retail 827623E8
 
 void ClearIfVirt8(int* p, int a, int q) // retail 82225350
 {
-    char c;
-    if (*(int*)(q + 4) == 0x1b && (c = ((VFnC)VSLOT(p, 8))(p), c != 0)) {
+    bool c;
+    if (*(int*)(q + 4) == 0x1b && (c = ((VFnB)VSLOT(p, 8))(p), c != 0)) {
         *(int*)(q + 4) = -1;
     }
 }

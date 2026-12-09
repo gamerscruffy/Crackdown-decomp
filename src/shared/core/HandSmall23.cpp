@@ -136,7 +136,7 @@ int AssertThenGet28(int p) // retail 82838578
     return *(int*)(p + 0x28);
 }
 
-extern char Fn_822DF3F0();
+extern bool Fn_822DF3F0();
 void SetState1A(int p) // retail 822EC930
 {
     if (*(char*)(p + 0x25) != 0 && Fn_822DF3F0() != 0) {

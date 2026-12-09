@@ -96,6 +96,7 @@ public:
     virtual cTeam* RetTeam();                             // +0x1C8 retail 82299000 (default blr); script "RetTeam" (vcall thunk 821848D8, exposure 82151130)
 
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 823960F0 PROVISIONAL name
+    cNonGameBase* RetGameBaseOwner(); // retail 82396C90 PROVISIONAL name: the owner unless it is not a cGameBase
     cNonGameBase* RetCharacterOwner(); // retail 82396CF0 PROVISIONAL name: the owner when it is a cCharacter, else 0
 
     __declspec(noinline) void SetHealth(float fHealth); // retail 82396898 (no .pdata; Burn's name); retail never inlines it

@@ -64,7 +64,7 @@ void CallIf1C0Set(char* p) // retail 8247D250
 }
 
 extern void Fn_821EA918(int a, int b);
-void ConditionalNotify04(int p, char c) // retail 82175058
+void ConditionalNotify04(int p, bool c) // retail 82175058
 {
     if (c != 0) {
         Fn_821EA918(*(int*)(p + 4), p);
