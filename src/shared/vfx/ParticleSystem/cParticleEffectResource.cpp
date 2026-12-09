@@ -400,3 +400,31 @@ RWS_REGISTERCLASS(cParticleEffectResourceHolder, 0x118);
 
 // retail 82B41328: cParticleEffectResourceHolder inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParticleEffectResourceHolder_cNonGameBase(*cParticleEffectResourceHolder::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_820DA2C0[]; // retail 820DA2C0
+extern char Vtbl_820DA3C4[]; // retail 820DA3C4
+extern char Vtbl_820DA3DC[]; // retail 820DA3DC
+extern char Vtbl_820DA3F4[]; // retail 820DA3F4
+extern char Vtbl_820DA3FC[]; // retail 820DA3FC
+extern char Glob_820722DC[]; // retail 820722DC (float)
+struct sRaw_825DD048 { char b[0x118]; };
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0
+RWS::CAttributeHandler* cParticleEffectResourceHolder::MakeNew(const RWS::CAttributePacket& attr) // retail 825DD048
+{
+    void* pMem = new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\vfx\\particlesystem\\cParticleEffectResource.h", 167) sRaw_825DD048;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820DA2C0;
+        *(int*)((char*)pMem + 0x18) = (int)Vtbl_820DA3C4;
+        *(int*)((char*)pMem + 0x20) = (int)Vtbl_820DA3DC;
+        *(int*)((char*)pMem + 0x34) = (int)Vtbl_820DA3F4;
+        *(int*)((char*)pMem + 0x40) = (int)Vtbl_820DA3FC;
+        *(int*)((char*)pMem + 0x104) = 0;
+        *(int*)((char*)pMem + 0x108) = 0;
+        *(int*)((char*)pMem + 0x10c) = 0;
+        *(float*)((char*)pMem + 0x110) = *(float*)Glob_820722DC;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

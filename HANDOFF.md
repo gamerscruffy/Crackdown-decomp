@@ -1,7 +1,6 @@
-# HANDOFF (S132)
-- Build green: 5588 MATCH (`work/build_s132.log`). New: 77 ClassFactoryMakers MakeNew stubs (early `return f(); return 0;` form), cLODClump::TermLOD (begin() from g_pTestRenderer directly) / ProcessQueries (dummy[16]), cMorphBufferManager::UpdateCachedMemoryFlag (swap if/else), cCrowdSkinResourceHandler::UnLoad (__forceinline free helper shares the cMemoryBlock stack slot).
-- Fast diff without relinking: `python -I tools/pediff.py build/cd.pe --fn <Name> --diff` (left=ours); full list: `pediff.py build/cd.pe --all > work/pd_all.txt`.
-- Open near-misses: cDeleteGameObject 82391FE0 (try local factory ptr), cGameManager::Init 82388B80 (store order), cTeam::RetHighestPriorityEnemyInfo, cTeamManager::CreateTeam, cClump::ShutdownGraphics, SpawnNPCWithScript 82141DE8 (Vec3 by-value copy +0x10 frame), cMission 82201230/822018A8/82201908.
-- Ruled out: ThreadEntry (TLS slot 4 vs 0x20), OutputString (sthx rA/rB swap), InitString (retail reuses ctor return), AddDangerousObject (vtable addr), CheckResourcesFor (this is cStreamingResourceClient subobject), GetTexture (r9 across call).
-- Unfixed families (placeholder files, migrate-only): cPlainVirtual_* scalar deleting dtors (15), cExposedEnum_*::Expose (5).
-- Blocked as before: PartNames statics, cActionManager, HUD_cConfig getters.
+# HANDOFF (S133)
+- Build green: 5627 MATCH (`work/build_s133f.log`). New: 47 attribute-handler `MakeNew` (alloc + shared ctor call + inline vtable/field stores) generated from retail asm by `work/genmk.py` (reads `work/mk_dump.json`) + `work/applymk.py`; 38 matched, rest `functional` (store scheduling / float-load order differs: cAiPlayer, cEightWheeler/SixWheelerProfile, cAudio{ControlValue,EmitterOffset,EmitterGroup,Prop}Profile, cStarPickup, cSpinningProp, cHingedSpawnDoor, cSearchLight, cAmbientVFX, cParticleEffectResourceHolder).
+- Build: use `python -I work/runbuild.py --all [--update]` (plain `tools/build.py` breaks on py3.14: tools/dis.py shadows stdlib dis).
+- Next: ~45 todo `MakeNew` remain (shapes with lwz/lvx/loops/inline ctors, or ctor names unresolved): extend genmk.py or hand-write; the rest of the named todos are 4 non-MakeNew.
+- Near-misses parked this session (no fix found): cDeleteGameObject, cGameManager::Init (static data addresses), cTeam::RetHighestPriorityEnemyInfo (srawi vs mask fold), LockAccessToThreads (load/store pairing), cConsoleCommand::Add (loop-tail load order), SpinReturnTrue_* (li after emit), UpdateFlagged/SetBitMask (fixable in HandSmall but migrate-only; UpdateFlagged: bool local of bitfield; SetBitMask: drop `& 0x7f`).
+- Ruled out earlier: ThreadEntry, OutputString, InitString, AddDangerousObject, CheckResourcesFor, GetTexture. Blocked: PartNames statics, cActionManager, HUD_cConfig getters.
