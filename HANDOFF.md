@@ -4,3 +4,4 @@
 - Other 1-word misses: SetBitMask 8261BA08 (retail `clrldi 32`), UpdateFlagged 82311E90. work/near24.txt is stale; ReleaseOwnedPair cr0-vs-cr6 unsolved.
 - Blocked: cActionManager/cBaseActionIF (82300AD8, CD2 has only a stub); HUD_cConfig std::map getters 82404E18+ (not yet modelled).
 - WATCH OUT: use `python work/runbuild.py` (not build.py); `--fn X --diff` ~100s, left = ours. No git checkout (denied).
+- RULE (user): Do NOT polish/near-miss-fix HandSmall*.cpp functions. HandSmall is only a source for migrating functions OUT into their real owner class files. Work on actual named functions/modules (todo.py on a real module), not HandSmall.
