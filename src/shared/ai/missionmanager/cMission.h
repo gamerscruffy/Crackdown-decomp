@@ -1,19 +1,40 @@
-// z:\rtw\depts\prog\libraries\shared\ai\missionmanager\cMission.h (partial: only what callers touch)
+// z:\rtw\depts\prog\libraries\shared\ai\missionmanager\cMission.h (layout from retail's constructor 82201230; virtuals not modelled yet)
 #ifndef CMISSION_H
 #define CMISSION_H
 
-#include "fundamental/cRegisteredClass.h"
+#include "ai/missionmanager/cBaseMission.h"
 
-class cMission
+class cMissionSpawnInfo; // PROVISIONAL name: the 0x70-byte object built by retail 82202B30 (cInfo +0x14, matrix +0x20, flags +0x64)
+
+class cMission : public cBaseMission
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82200820
 
-    // FILLER EXCEPTION (user-approved, session 93): cMission's base chain (cBaseMission and up) is not modelled, so the
-    // object is filler. Retail's 82159F78 calls IsA through the cRegisteredClass subobject at +0x14 (PROVISIONAL name).
-    Fun_Runtime::cRegisteredClass& Registered() { return *reinterpret_cast<Fun_Runtime::cRegisteredClass*>(m_Unknown00 + 0x14); }
-    unsigned char m_Unknown00[0xD0];
+    // retail 82201230 (called by cRaceMission/cCheckPointMission/... constructors)
+    cMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName);
+
+    Fun_Runtime::cRegisteredClass& Registered() { return *this; } // retail 82159F78 calls IsA through the +0x14 subobject
+
+    virtual void OnLoad(void* pStream); // retail 822018A8
+    virtual void OnSave(void* pStream); // retail 82201908
+
+    Fun_Runtime::cStringc m_Name;        // +0x80 (PROVISIONAL name: built from the constructor's 2nd argument)
+    bool m_bUnknown9C;      // +0x9C
+    int m_nUnknownA0;       // +0xA0
+    int m_nUnknownA4;       // +0xA4 (constructor argument)
+    int m_nUnknownA8;       // +0xA8
+    float m_fUnknownAC;     // +0xAC
+    float m_fUnknownB0;     // +0xB0
+    int m_nUnknownB4;       // +0xB4
+    std::vector<cMissionSpawnInfo*> m_SpawnInfos; // +0xB8 (AddSpawnInfo 82201E78 pushes here)
+    int m_nUnknownC8;       // +0xC8
+    int m_nUnknownCC;       // +0xCC (padding)
 };
+
+// PROVISIONAL: retail 82BADDC8, a global read by the cMission constructor (+0 word, +0x10 float) and by 82202B30.
+struct sMissionDefaults { int m_nWord0; int m_nPad[3]; float m_fFloat10; };
+extern sMissionDefaults g_MissionDefaults_82BADDC8;
 
 extern Fun_Runtime::cClass* g_pClass_cMission; // retail 82E07328 PROVISIONAL name
 

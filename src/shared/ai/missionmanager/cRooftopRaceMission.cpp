@@ -20,11 +20,7 @@ Fun_Runtime::cClass* cRooftopRaceMission::StaticCreateClass()
 // retail 82B0E000: static initialiser caching the class descriptor in 82E07344 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cRooftopRaceMission = cRooftopRaceMission::StaticCreateClass();
 
-class cMission
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82200820
-};
+#include "ai/missionmanager/cMission.h"
 
 // retail 82B0E028: cRooftopRaceMission inherits cMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRooftopRaceMission_cMission(*cRooftopRaceMission::StaticCreateClass(), *cMission::StaticCreateClass());

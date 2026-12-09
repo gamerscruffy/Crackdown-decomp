@@ -19,11 +19,7 @@ Fun_Runtime::cClass* cCheckPointMission::StaticCreateClass()
 // retail 82B0E1B0: static initialiser caching the class descriptor in 82E0734C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cCheckPointMission = cCheckPointMission::StaticCreateClass();
 
-class cMission
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82200820
-};
+#include "ai/missionmanager/cMission.h"
 
 // retail 82B0E1D8: cCheckPointMission inherits cMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCheckPointMission_cMission(*cCheckPointMission::StaticCreateClass(), *cMission::StaticCreateClass());

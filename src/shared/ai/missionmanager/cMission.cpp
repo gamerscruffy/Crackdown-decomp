@@ -15,12 +15,6 @@ Fun_Runtime::cClass* cMission::StaticCreateClass()
 // retail 82B0D8C0: static initialiser caching the class descriptor in 82E07328 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cMission = cMission::StaticCreateClass();
 
-class cBaseMission
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 821FF2B8
-};
-
 // retail 82B0D8E8: cMission inherits cBaseMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMission_cBaseMission(*cMission::StaticCreateClass(), *cBaseMission::StaticCreateClass());
 
@@ -98,4 +92,32 @@ void cExposedEnum_eRACE_MISSION::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "eRACE_MISSION_24", 16, 23.0f);
     ExposeSetTableNumber(this, L, "eRACE_MISSION_25", 16, 24.0f);
     ExposeSetTableNumber(this, L, "eRACE_MISSION_26", 16, 25.0f);
+}
+
+// retail 82201230
+cMission::cMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName)
+    : cBaseMission(nUnknown28, pInfoName), m_Name(pName)
+{
+    m_nUnknownA4 = nUnknownA4;
+    m_fUnknownAC = 60.0f;
+    m_bUnknown9C = false;
+    m_nUnknownA0 = 0;
+    m_nUnknownA8 = 0;
+    m_fUnknownB0 = g_MissionDefaults_82BADDC8.m_fFloat10;
+    m_nUnknownB4 = g_MissionDefaults_82BADDC8.m_nWord0;
+    m_nUnknownC8 = 0;
+}
+
+// retail 822018A8: tells the script instance, then every child mission
+void cMission::OnLoad(void* pStream)
+{
+    CallMethod("OnLoad", "p", &pStream);
+    cMissionSaveIF::OnLoad(pStream);
+}
+
+// retail 82201908
+void cMission::OnSave(void* pStream)
+{
+    CallMethod("OnSave", "p", &pStream);
+    cMissionSaveIF::OnSave(pStream);
 }

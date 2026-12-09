@@ -5,12 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
 
-class cBaseMission
-{
-public:
-    // retail 821FF2B8. Builds the class descriptor on first use: class ID 1028, size 0x80.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
+#include "ai/missionmanager/cBaseMission.h"
 
 Fun_Runtime::cClass* cBaseMission::StaticCreateClass()
 {
@@ -22,11 +17,19 @@ Fun_Runtime::cClass* cBaseMission::StaticCreateClass()
 // retail 82B0D760: static initialiser caching the class descriptor in 82E07320 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cBaseMission = cBaseMission::StaticCreateClass();
 
-class cScriptHost
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8255CBA0
-};
-
 // retail 82B0D788: cBaseMission inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBaseMission_cScriptHost(*cBaseMission::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 82200720: forwards to every child mission's own OnLoad
+void cMissionSaveIF::OnLoad(void* pStream)
+{
+    for (std::vector<cBaseMission*>::iterator it = m_Children.begin(); it != m_Children.end(); ++it)
+        (*it)->OnLoad(pStream);
+}
+
+// retail 822007A0
+void cMissionSaveIF::OnSave(void* pStream)
+{
+    for (std::vector<cBaseMission*>::iterator it = m_Children.begin(); it != m_Children.end(); ++it)
+        (*it)->OnSave(pStream);
+}
