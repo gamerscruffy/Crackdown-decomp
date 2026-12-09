@@ -132,7 +132,7 @@ int NotifyIfAbove3(char* p) // retail 826374D0
 
 int DeleteSubobject8(int p) // retail 8260B7E8
 {
-    if (p != 0) {
+    if ((unsigned)p != 0) {
         void* o = (void*)(p + 8);
         ((VFn1I)VSLOT(o, 0))(o, 1);
     }
@@ -153,7 +153,7 @@ extern char S_82028E84[], S_8202C22C[], S_8202C030[];
 extern void Fn_82832CE8(int a, void* b, void* c, void* d, int line);
 int GetField14Checked(int p) // retail 82837338
 {
-    if (p == 0) {
+    if ((unsigned)p == 0) {
         Fn_82832CE8(0, S_82028E84, S_8202C22C, S_8202C030, 0x91e);
     }
     return *(int*)(p + 0x14);

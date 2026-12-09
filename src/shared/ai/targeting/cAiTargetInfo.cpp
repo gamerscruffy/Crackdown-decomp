@@ -553,7 +553,8 @@ void cAiTargetInfo::UpdateLeanOverWallInfo()
 bool cAiTargetInfo::CanLeanOverWall(void* pRooftopInfo)
 {
     cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;
-    return pOwner->CanLeanOverWall(pRooftopInfo, RetLastTargetCentrePosition());
+    Fun_Runtime::Vec3 vTarget = RetLastTargetCentrePosition();
+    return pOwner->CanLeanOverWall(pRooftopInfo, vTarget);
 }
 
 // retail 821F1AF0: counts one more user of each flag in nFlags; the first one starts the matching checks.

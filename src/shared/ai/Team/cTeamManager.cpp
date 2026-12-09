@@ -62,6 +62,51 @@ cTeam* cTeamManager::RetTeamWithName(const char* pName)
     return 0;
 }
 
+void cTeamManager::RemoveEnemyFromAllTeams(cGameBase* pEntity)
+{
+    if (ms_pInstance == 0)
+    {
+        return;
+    }
+    cTeamList::iterator itEnd = ms_pInstance->m_Teams.end();
+    for (cTeamList::iterator it = ms_pInstance->m_Teams.begin(); it != itEnd; ++it)
+    {
+        cTeam* pTeam = *it;
+        if (pTeam->IsInEnemyList(pEntity))
+        {
+            pTeam->RemoveEnemy(pEntity);
+        }
+    }
+}
+
+void cTeamManager::Update()
+{
+    cTeamList::iterator it = ms_pInstance->m_Teams.begin();
+    while (it != ms_pInstance->m_Teams.end())
+    {
+        cTeam* pTeam = *it;
+        if (pTeam->IsSetToBeDestroyed())
+        {
+            if (*it != 0)
+            {
+                delete *it;
+                *it = 0;
+            }
+            it = ms_pInstance->m_Teams.erase(it);
+        }
+        else
+        {
+            cEnemyInfo** ppEnd = pTeam->m_Enemies.end();
+            for (cEnemyInfo** ppEnemy = pTeam->m_Enemies.begin(); ppEnemy != ppEnd; ++ppEnemy)
+            {
+                (*ppEnemy)->Update();
+            }
+            pTeam->m_bUnknownBE = false;
+            ++it;
+        }
+    }
+}
+
 void cTeamManager::OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole)
 {
     ++m_Unknown4A;

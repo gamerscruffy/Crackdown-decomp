@@ -34,7 +34,7 @@ void WriteStrings940BA8(int a, int b) // retail 82940BA8
 {
     int u = Fn_82942A78(a, S_8203F840);
     u = Fn_82942A78(u, S_8203F7F8);
-    if (b == 0x28) {
+    if ((unsigned)b == 0x28) {
         Fn_82942A78(u, S_8203F7B8);
     }
 }

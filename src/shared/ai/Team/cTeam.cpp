@@ -9,6 +9,7 @@
 #include "ai/targeting/cAiTargetInfo.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTeamLeaderChangedEvent.h"
+#include "ai/aieventmanager/cTeamEnemyAddedEvent.h"
 #include "ai/aieventmanager/cTeamEnemyRemovedEvent.h"
 #include "ai/aieventmanager/cTeamMemberRemovedEvent.h"
 #include "ai/aieventmanager/cAIEvent.h"
@@ -100,6 +101,16 @@ void cTeam::ClearMemberList()
     {
         RemoveEntity(RetMember(0));
     }
+}
+
+// retail 8216D820 (script "IsEntityMemberOfTeam"): only AI players carry a team.
+bool cTeam::IsEntityMemberOfTeam(cGameBase* pEntity)
+{
+    if (pEntity != 0 && static_cast<Fun_Runtime::cRegisteredClass*>(pEntity)->IsA(*g_pClass_cAiPlayer))
+    {
+        return pEntity->RetTeam() == this;
+    }
+    return false;
 }
 
 bool cTeam::IsVisible(cCharacterEntityIF* pEntity) // retail 8216D9A8
@@ -445,6 +456,81 @@ cEnemyInfo* cTeam::AddEnemy(cGameBase* pEntity, int nStatus)
     return AddEnemyWithPosition(pEntity, Fun_Runtime::Vec3(vPosition.X(), vPosition.Y(), vPosition.Z()), nStatus);
 }
 
+// retail 8216EA30: re-rates a known enemy (refreshing its last known position while unseen); otherwise, unless pEntity
+// is on this team, drops the status-1 enemies when the new one is not status 1, makes room in a full list when
+// CanReplaceEnemy allows (an enemy nobody is assigned to, else the last one), and adds a new record.
+cEnemyInfo* cTeam::AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vPosition, unsigned int nStatus)
+{
+    if (pEntity->RetTeam() != this)
+    {
+    cEnemyInfo* pEnemyInfo = FindEnemyInfo(pEntity);
+    if (pEnemyInfo != 0)
+    {
+        pEnemyInfo->SetStatus(nStatus);
+        if (!pEnemyInfo->m_bVisible)
+        {
+            pEnemyInfo->m_LastKnownPosition[0] = vPosition.X();
+            pEnemyInfo->m_LastKnownPosition[1] = vPosition.Y();
+            pEnemyInfo->m_LastKnownPosition[2] = vPosition.Z();
+        }
+        return pEnemyInfo;
+    }
+    if (nStatus != 1)
+    {
+        for (int i = RetNumberOfEnemies() - 1; i >= 0; --i)
+        {
+            if (m_Enemies.begin()[i]->m_nStatus == 1)
+            {
+                RemoveEnemy(m_Enemies.begin()[i]->m_pEntity);
+            }
+        }
+    }
+    if (m_Enemies.size() == kMaxEnemies && CanReplaceEnemy(pEntity, nStatus))
+    {
+        bool bRemoved = false;
+        for (int i = RetNumberOfEnemies() - 1; i >= 0; --i)
+        {
+            cEnemyInfo* pOther = m_Enemies.begin()[i];
+            if (RetNumberOfMembersAssignedToEnemy(pOther->m_pEntity) == 0)
+            {
+                RemoveEnemy(pOther->m_pEntity);
+                bRemoved = true;
+                break;
+            }
+        }
+        if (!bRemoved)
+        {
+            RemoveEnemy(m_Enemies.begin()[RetNumberOfEnemies() - 1]->m_pEntity);
+        }
+    }
+    if ((unsigned int)RetNumberOfEnemies() < kMaxEnemies)
+    {
+    m_bUnknownBE = false;
+    Fun_Runtime::cSafeDeletablePointer<cEnemyInfo> pNew =
+        new((eMemType)38, __FILE__, 962) cEnemyInfo(this, pEntity, Fun_Runtime::Vec3(vPosition.X(), vPosition.Y(), vPosition.Z()), nStatus, m_nUnknownC4++);
+    m_Enemies.push_back(pNew);
+    for (cMemberInfo** ppMember = m_Members.begin(); ppMember != m_Members.end(); ++ppMember)
+    {
+        (*ppMember)->OnEnemyAdded(pNew);
+    }
+    cScriptHost* pHost = pEntity;
+    CallMethod("OnEnemyAdded", "p", &pHost);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        cTeamEnemyAddedEvent* pEvent = (cTeamEnemyAddedEvent*)g_AIEventPool.AllocateInline(sizeof(cTeamEnemyAddedEvent));
+        if (pEvent != 0)
+        {
+            ::new (pEvent) cTeamEnemyAddedEvent(this, pEntity);
+        }
+        pManager->Post(pEvent);
+    }
+    return pNew;
+    }
+    }
+    return 0;
+}
+
 // retail 8216EEE0: marks pEntity's enemy record removed, tells the AI, the members and the script, then drops
 // and deletes the record.
 void cTeam::RemoveEnemy(cGameBase* pEntity)
@@ -521,7 +607,7 @@ float cTeam::RetTotalDamageToEnemiesInflictedBy(cGameBase* pAttacker)
     for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
     {
         cGameBase* pEntity = (*it)->m_pEntity;
-        if (pEntity != 0 && static_cast<cScriptHost*>(pEntity)->IsA(*g_pClass_cAiPlayer))
+        if (pEntity != 0 && static_cast<Fun_Runtime::cRegisteredClass*>(pEntity)->IsA(*g_pClass_cAiPlayer))
         {
             cAiPlayer* pEnemy = (cAiPlayer*)((char*)pEntity - 0x20);
             const cAIDamageRecord* pRecord = pEnemy->m_DamageCaused.Find(pAttacker);

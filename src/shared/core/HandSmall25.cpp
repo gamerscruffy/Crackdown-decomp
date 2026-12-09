@@ -186,7 +186,7 @@ extern int g_82DE409C;
 void ReleaseAndReset(int p) // retail 82589240
 {
     int r = *(int*)(p + 0xc);
-    if (r != 0) {
+    if ((unsigned)r != 0) {
         int h = Fn_823224B0(0);
         Fn_823DF7F0(h, r);
         int v = g_82DE409C;

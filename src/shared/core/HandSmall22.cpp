@@ -136,7 +136,7 @@ extern int Fn_82460250();
 void CallVirt58OnChild() // retail 826175F0
 {
     int r = Fn_82460250();
-    if (*(int*)(r + 0xc) != 0) {
+    if (*(void**)(r + 0xc) != 0) {
         r = Fn_82460250();
         ((VFn0)VSLOT(*(int*)(r + 0xc), 0x58))(*(void**)(r + 0xc));
     }

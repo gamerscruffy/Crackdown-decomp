@@ -121,7 +121,7 @@ int InitStringCopy(int* p, int s) // retail 826E3E10
 extern void Fn_82ABDE40(int d, int v, int n);
 void ResetAndCopy14(int p, int s) // retail 82A9ADD0
 {
-    if (s != 0) {
+    if ((unsigned)s != 0) {
         Fn_82ABDE40(p + 0x14, 0, 0x14);
         Fn_82ABDF90((void*)(p + 0x14), s, 0x14);
     }
@@ -238,7 +238,7 @@ int InitRefAt4(int p, int v) // retail 82693878
 {
     Fn_826977E8();
     *(int*)(p + 4) = v;
-    if (v != 0) {
+    if ((unsigned)v != 0) {
         int t = *(int*)(*(int*)(v + 8) + 8) + v;
         *(int*)(t + 0xc) = *(int*)(t + 0xc) + 1;
     }

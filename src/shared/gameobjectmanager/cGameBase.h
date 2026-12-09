@@ -10,6 +10,7 @@
 #include "fundamental/Vector.h"
 
 namespace GameRenderer { class cClumpInfo; }
+class cTeam;
 
 // Burn: cGameBase::cGameBasePrototype (a cObjectPrototype). Only the members retail 823960F0 reads are known; names PROVISIONAL.
 class cGameBasePrototype : public GOM::cObjectPrototype
@@ -44,6 +45,55 @@ public:
     // The first virtuals cGameBase adds; Burn's names and order (Burn has InitUIClump between them).
     virtual Fun_Runtime::RetVal InitClump();                             // +0x104 retail 82395FD0
     virtual void TermClump();                                            // +0x108 retail 82396068
+    // +0x10C..+0x1C4: slots of cGameBase's own vtable 8207F908, names unknown (placeholders keep later slots in place).
+    virtual void Virtual_10C();                           // +0x10C retail 82396910
+    virtual void Virtual_110();                           // +0x110 retail 823969E8
+    virtual void Virtual_114();                           // +0x114 retail 82396468
+    virtual void Virtual_118();                           // +0x118 retail 82396778
+    virtual void Virtual_11C();                           // +0x11C retail 82299000
+    virtual void Virtual_120();                           // +0x120 retail 82299000
+    virtual void Virtual_124();                           // +0x124 retail 82299000
+    virtual void Virtual_128();                           // +0x128 retail 82299000
+    virtual void Virtual_12C();                           // +0x12C retail 82299000
+    virtual void Virtual_130();                           // +0x130 retail 82299000
+    virtual void Virtual_134();                           // +0x134 retail 82299000
+    virtual void Virtual_138();                           // +0x138 retail 823972C8
+    virtual void Virtual_13C();                           // +0x13C retail 821E04C8
+    virtual void Virtual_140();                           // +0x140 retail 827B76E8
+    virtual void Virtual_144();                           // +0x144 retail 82299000
+    virtual void Virtual_148();                           // +0x148 retail 823972E0
+    virtual void Virtual_14C();                           // +0x14C retail 821E04D0
+    virtual void Virtual_150();                           // +0x150 retail 821E04C0
+    virtual void Virtual_154();                           // +0x154 retail 82299000
+    virtual void Virtual_158();                           // +0x158 retail 82299000
+    virtual void Virtual_15C();                           // +0x15C retail 82397B10
+    virtual void Virtual_160();                           // +0x160 retail 82397B38
+    virtual void Virtual_164();                           // +0x164 retail 82397B90
+    virtual void Virtual_168();                           // +0x168 retail 82397BA0
+    virtual void Virtual_16C();                           // +0x16C retail 821E04B0
+    virtual void Virtual_170();                           // +0x170 retail 821E0488
+    virtual void Virtual_174();                           // +0x174 retail 821E0478
+    virtual void Virtual_178();                           // +0x178 retail 821E0468
+    virtual void Virtual_17C();                           // +0x17C retail 821E0458
+    virtual void Virtual_180();                           // +0x180 retail 821E0448
+    virtual void Virtual_184();                           // +0x184 retail 82506608
+    virtual void Virtual_188();                           // +0x188 retail 82299000
+    virtual void Virtual_18C();                           // +0x18C retail 82299000
+    virtual void Virtual_190();                           // +0x190 retail 82299000
+    virtual void Virtual_194();                           // +0x194 retail 82299000
+    virtual void Virtual_198();                           // +0x198 retail 821E04B0
+    virtual void Virtual_19C();                           // +0x19C retail 821E04B0
+    virtual void Virtual_1A0();                           // +0x1A0 retail 827B76E8
+    virtual void Virtual_1A4();                           // +0x1A4 retail 827B76E8
+    virtual void Virtual_1A8();                           // +0x1A8 retail 827B76E8
+    virtual void Virtual_1AC();                           // +0x1AC retail 827B76E8
+    virtual void Virtual_1B0();                           // +0x1B0 retail 82A25DD0
+    virtual void Virtual_1B4();                           // +0x1B4 retail 82A25DD0
+    virtual void Virtual_1B8();                           // +0x1B8 retail 827B76E8
+    virtual void Virtual_1BC();                           // +0x1BC retail 82299000
+    virtual void Virtual_1C0();                           // +0x1C0 retail 82397648
+    virtual void Virtual_1C4();                           // +0x1C4 retail 82A25DD0
+    virtual cTeam* RetTeam();                             // +0x1C8 retail 82299000 (default blr); script "RetTeam" (vcall thunk 821848D8, exposure 82151130)
 
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 823960F0 PROVISIONAL name
     cNonGameBase* RetCharacterOwner(); // retail 82396CF0 PROVISIONAL name: the owner when it is a cCharacter, else 0

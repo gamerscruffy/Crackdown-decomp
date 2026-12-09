@@ -96,7 +96,7 @@ void CallVirt0OnRange(int a, int* b, int* e) // retail 8244F638
 void ReleaseScoped1AndClear(int* p) // retail 8224AD40
 {
     char buf[64];
-    if (*p != 0) {
+    if ((unsigned)*p != 0) {
         ScopeInit_82380BC0(buf, (void*)*p, 1);
         ScopeDone_82380C78(buf);
         *p = 0;

@@ -48,7 +48,7 @@ int* CopyRefCounted(int* dst, int* src) // retail 82459B70
 {
     Fn_8245B9B8();
     int r = src[1];
-    if (r == 0) {
+    if ((unsigned)r == 0) {
         dst[1] = 0;
     } else {
         dst[1] = r;

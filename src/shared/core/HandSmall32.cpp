@@ -103,7 +103,7 @@ void DtorBody8243AA50(int* p) // retail 8243AA50
 {
     char scope[64];
     *p = (int)VT_820ACB38;
-    if (p[4] != 0) {
+    if ((unsigned)p[4] != 0) {
         ScopeInit_82380BC0(scope, (void*)p[4], 0);
         ScopeDone_82380C78(scope);
         p[4] = 0;
@@ -311,7 +311,7 @@ extern void Fn_824C6198(int p, int a, int b, int n, int v);
 void Update24C02E0(int p) // retail 824C02E0
 {
     Fn_824C63F0();
-    if (g_82DE42A8 != 0) {
+    if ((unsigned)g_82DE42A8 != 0) {
         int o = *(int*)(p + 0x98);
         Fn_824C6198(p, p + 0x1df0, p + 0x1e30, 10, *(unsigned char*)(o + 0x280));
         Fn_824C6198(p, p + 0x1e18, p + 0x1e58, 6, *(unsigned char*)(o + 0x281));

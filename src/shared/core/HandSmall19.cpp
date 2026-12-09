@@ -116,7 +116,7 @@ void ReleaseAtNeg0C(char* p) // retail 826340F0
 {
     char s[64];
     char* o = p - 0x10;
-    if (*(int*)(o + 4) != 0) {
+    if (*(void**)(o + 4) != 0) {
         ScopeInit_82380BC0(s, *(void**)(o + 4), 0);
         ScopeDone_82380C78(s);
     }

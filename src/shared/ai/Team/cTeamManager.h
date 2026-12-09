@@ -12,6 +12,7 @@
 #include <list>
 
 class cTeam;
+class cGameBase;
 
 class cTeamManager : public cScriptHost, public Network::cNetRoleObject
 {
@@ -35,6 +36,12 @@ public:
     static void DestroyTeam(cTeam* pTeam);
     // retail 82171410, script "RetTeamWithName": first listed team whose name matches, else 0.
     static cTeam* RetTeamWithName(const char* pName);
+    // retail 821714E0, PROVISIONAL name: RemoveEnemy(pEntity) on every team that lists it as an enemy
+    // (callers 821544E8 and the AgencyCharacter interesting-object type 824F5010).
+    static void RemoveEnemyFromAllTeams(cGameBase* pEntity);
+    // retail 82171570, PROVISIONAL name: per-frame step from the AI manager update 821472F8. Deletes and unlists
+    // teams flagged by Destroy(); for every other team updates each enemy info and clears cTeam::m_bUnknownBE.
+    static void Update();
     // retail 821426F8 (no .pdata), script "RetNumTeams".
     static int RetNumTeams() { return ms_pInstance->m_Teams.size(); }
 

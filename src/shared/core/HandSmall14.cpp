@@ -53,7 +53,7 @@ void MapMemberF4(char* p) // retail 82158458
 extern void Touch_8291AAB8(char* p, int i);
 unsigned GetEntryTouchIfSet(char* p, int i) // retail 8291ABB8
 {
-    if (*(int*)(*(int*)(p + 0xc) + i * 4) != 0) {
+    if (*(unsigned*)(*(int*)(p + 0xc) + i * 4) != 0) {
         Touch_8291AAB8(p, i);
     }
     return *(unsigned*)(*(int*)(p + 0x10) + i * 4);

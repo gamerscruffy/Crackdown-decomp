@@ -14,6 +14,9 @@ public:
     // retail 8216A9A8. Builds the class descriptor on first use: class ID 1022, size 0x90.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    // retail 8216AD88, declared only (688 bytes). cTeam::AddEnemyWithPosition passes the team's running enemy count
+    // (cTeam +0xC4, post-incremented) as nOrder.
+    cEnemyInfo(class cTeam* pTeam, cGameBase* pEntity, const Fun_Runtime::Vec3& vPosition, int nStatus, unsigned int nOrder);
     virtual ~cEnemyInfo(); // retail 8216B0A0 (deleting 8216B038)
 
     // Script-exposed accessors (names from the registration 8216AA50; inlined, no .pdata). Not declared yet:
@@ -28,6 +31,9 @@ public:
     void SetTeamMemberLastHit(cGameBase* pMember);                  // retail 8216B840 (no .pdata)
     void AddDamageFromMemberMemory(class cMemberInfo* pMemberInfo); // retail 8216B208 PROVISIONAL name
     void SetStatus(int nStatus);                                  // retail 8216B380 (not decompiled; posts an AI event)
+    // retail 8216B518, PROVISIONAL name, declared only (788 bytes: re-tests visibility via cTeam::IsVisible and posts
+    // AI events); cTeamManager::Update calls it on every enemy of every live team each frame.
+    void Update();
 
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pEntity; // +0x1C PROVISIONAL name
     class cTeam* m_pTeam;          // +0x2C PROVISIONAL name: SetStatus clears its +0xBE flag and sets +0xC8

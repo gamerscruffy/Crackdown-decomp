@@ -49,6 +49,7 @@ public:
     cGameBase* RetMemberWithName(const char* pName); // retail 8216E798 (no .pdata)
     cMemberInfo* RetMemberInfo(int nIndex);      // retail 8216F410 (no .pdata)
     void ClearMemberList();                          // retail 8216D7A8
+    bool IsEntityMemberOfTeam(cGameBase* pEntity);   // retail 8216D820
     cGameBase* RetLeader();                          // retail 8216E840 (no .pdata)
     void SetLeader(cGameBase* pEntity);              // retail 8216E910
     cGameBase* RetLeaderOrRandomTeamMember();        // retail 8216E868 (no .pdata)
@@ -67,11 +68,11 @@ public:
     int RetNumberOfEnemies();                        // retail 8216F228
     int RetNumberOfEnemiesWithStatus(int nStatus);   // retail 8216F240 (no .pdata)
     float RetTotalDamageToEnemiesInflictedBy(cGameBase* pAttacker); // retail 8216F278
-    bool IsInEnemyList(cGameBase* pEntity);          // retail 8216F338 (no .pdata)
+    __declspec(noinline) bool IsInEnemyList(cGameBase* pEntity); // retail 8216F338 (no .pdata; never inlined in retail)
     cEnemyInfo* FindEnemyInfo(cGameBase* pEntity);   // retail 8216F3C0 (no .pdata)
     // retail 8216E9A0: re-rates a known enemy, otherwise adds it at its script position.
     cEnemyInfo* AddEnemy(cGameBase* pEntity, int nStatus);
-    cEnemyInfo* AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vPosition, int nStatus); // retail 8216EA30
+    cEnemyInfo* AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vPosition, unsigned int nStatus); // retail 8216EA30
     cMemberInfo* FindMemberInfo(cGameBase* pEntity); // retail 8216F420 (no .pdata)
     void UnassignAllEnemies();                       // retail 8216F470 (no .pdata)
     // retail 8216F568, PROVISIONAL name: scores each enemy (RetTargetPriority) into cEnemyInfo::m_fPriority and
