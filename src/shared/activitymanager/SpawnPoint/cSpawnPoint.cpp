@@ -30,28 +30,27 @@ RWS_REGISTERCLASS(cSpawnPoint, 0x50);
 extern char Vtbl_82074D20[]; // retail 82074D20
 extern float g_f820722DC; // retail 820722DC (0.0f)
 extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
-struct sRaw_821331A8 { char b[0x50]; };
+extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
 extern void sub_82133618(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 82133618
+// Stand-in for the inlined base constructor (retail stores the vtable through pointer 82074D20).
+struct SpawnPointStandIn
+{
+    const void* m_pVtbl;
+    char m_Pad04[0x0c];
+    float m_fX, m_fY, m_fZ;       // +0x10
+    char m_Pad1C[0x14];
+    int m_nUnknown30, m_nUnknown34, m_nId, m_nUnknown3C; // +0x30
+    char m_b40, m_b41, m_b42, m_b43; // +0x40
+    int m_nUnknown44;
+    char m_Pad48[0x08];
+    __forceinline SpawnPointStandIn()
+        : m_pVtbl(Vtbl_82074D20), m_fX(0.0f), m_fY(0.0f), m_fZ(0.0f), m_nUnknown30(0), m_nUnknown34(0),
+          m_nId(g_nSpawnPointCounter_82BAAC00++), m_nUnknown3C(0), m_b40(0), m_b41(1), m_b42(2), m_b43(0), m_nUnknown44(0) {}
+};
 // ORIGINAL BUG (probable): the attribute handler is constructed and registered by 82133618, but 0 is returned.
 RWS::CAttributeHandler* cSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 821331A8
 {
-    char* pMem = (char*)new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\SpawnPoint/cSpawnPoint.cpp", 0x4b) sRaw_821331A8;
-    if (pMem)
-    {
-        *(int*)pMem = (int)Vtbl_82074D20;
-        *(float*)(pMem + 0x10) = g_f820722DC;
-        *(float*)(pMem + 0x14) = g_f820722DC;
-        *(float*)(pMem + 0x18) = g_f820722DC;
-        *(char*)(pMem + 0x41) = 1;
-        *(char*)(pMem + 0x42) = 2;
-        *(int*)(pMem + 0x38) = g_nSpawnPointCounter_82BAAC00++;
-        *(int*)(pMem + 0x30) = 0;
-        *(int*)(pMem + 0x34) = 0;
-        *(int*)(pMem + 0x3c) = 0;
-        *(char*)(pMem + 0x40) = 0;
-        *(char*)(pMem + 0x43) = 0;
-        *(int*)(pMem + 0x44) = 0;
-    }
+    SpawnPointStandIn* pMem = new((eMemType)0x11, "z:\rtw\depts\prog\libraries\shared\activitymanager\SpawnPoint/cSpawnPoint.cpp", 0x4b) SpawnPointStandIn;
     sub_82133618(pMem, attr);
     return 0;
 }

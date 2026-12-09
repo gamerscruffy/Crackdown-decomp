@@ -32,3 +32,36 @@ public:
 
 // retail 82AF9620: cGlobalLightSpawnPoint inherits cSpawnPoint (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGlobalLightSpawnPoint_cSpawnPoint(*cGlobalLightSpawnPoint::StaticCreateClass(), *cSpawnPoint::StaticCreateClass());
+
+extern char Vtbl_82075098[]; // retail 82075098
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
+struct sRaw_82134448 { char b[0x60]; };
+extern void sub_821346D8(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 821346D8
+// ORIGINAL BUG (probable): the object is constructed and registered by 821346D8, but 0 is returned.
+RWS::CAttributeHandler* cGlobalLightSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 82134448
+{
+    char* pMem = (char*)new((eMemType)0x11, "z:\rtw\depts\prog\libraries\shared\activitymanager\SpawnPoint/cGlobalLightSpawnPoint.cpp", 0x22) sRaw_82134448;
+    if (pMem)
+    {
+        int nId = g_nSpawnPointCounter_82BAAC00;
+        *(float*)(pMem + 0x10) = g_f820722DC;
+        *(float*)(pMem + 0x14) = g_f820722DC;
+        *(float*)(pMem + 0x18) = g_f820722DC;
+        *(char*)(pMem + 0x41) = 1;
+        *(char*)(pMem + 0x42) = 2;
+        *(int*)pMem = (int)Vtbl_82075098;
+        *(int*)(pMem + 0x30) = 0;
+        *(int*)(pMem + 0x34) = 0;
+        *(int*)(pMem + 0x38) = nId;
+        *(int*)(pMem + 0x3c) = 0;
+        *(char*)(pMem + 0x40) = 0;
+        *(char*)(pMem + 0x43) = 0;
+        *(int*)(pMem + 0x44) = 0;
+        *(int*)(pMem + 0x50) = 0;
+        g_nSpawnPointCounter_82BAAC00 = nId + 1;
+        *(int*)(pMem + 0x54) = 0;
+    }
+    sub_821346D8(pMem, attr);
+    return 0;
+}

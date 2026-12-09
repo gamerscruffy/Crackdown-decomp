@@ -219,6 +219,15 @@ def show_diff(ours, ret, ra, bad):
         w = "%08X" % struct.unpack_from(">I", ours, i * 4)[0] if i * 4 < len(ours) else "--------"
         print("  %s %s  %s" % ("!" if i in bs else " ", w, rasm[i] if i < len(rasm) else ""))
         shown, prev = shown + 1, i
+    if os.environ.get("PEDIFF_OURS"):  # ours, disassembled in full: patch our bytes into a scratch copy of retail
+        tmp = os.path.join(ROOT, "build", "_pediff_ours.bin")
+        img = bytearray(open(RETAIL, "rb").read())
+        img[ra - RBASE:ra - RBASE + len(ours)] = ours
+        open(tmp, "wb").write(img)
+        print("  --- OURS ---")
+        for l in subprocess.run([PPCDIS, tmp, "0x%08X" % ra], capture_output=True, text=True).stdout.splitlines()[:len(ours) // 4 + 1]:
+            if not l.startswith("#"):
+                print("  " + l[10:].split(";")[0].strip())
 
 
 def main():

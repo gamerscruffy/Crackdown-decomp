@@ -32,3 +32,35 @@ public:
 
 // retail 82B2EA28: cParkedSpawnPoint inherits cSpawnPoint (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParkedSpawnPoint_cSpawnPoint(*cParkedSpawnPoint::StaticCreateClass(), *cSpawnPoint::StaticCreateClass());
+
+extern char Vtbl_820BCD68[]; // retail 820BCD68
+extern float g_f8207047C; // retail 8207047C (0.5f)
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
+struct sRaw_82514718 { char b[0x60]; };
+extern void sub_825147E8(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 825147E8
+// ORIGINAL BUG (probable): the object is constructed and registered by 825147E8, but 0 is returned.
+RWS::CAttributeHandler* cParkedSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 82514718
+{
+    char* pMem = (char*)new((eMemType)0x11, "z:\rtw\depts\prog\libraries\shared\populationmanager\cParkedSpawnPoint.cpp", 0x21) sRaw_82514718;
+    if (pMem)
+    {
+        *(float*)(pMem + 0x10) = g_f820722DC;
+        *(float*)(pMem + 0x14) = g_f820722DC;
+        *(float*)(pMem + 0x18) = g_f820722DC;
+        *(int*)(pMem + 0x30) = 0;
+        *(float*)(pMem + 0x50) = g_f8207047C;
+        *(int*)(pMem + 0x34) = 0;
+        *(int*)(pMem + 0x38) = g_nSpawnPointCounter_82BAAC00++;
+        *(int*)(pMem + 0x3c) = 0;
+        *(char*)(pMem + 0x40) = 0;
+        *(char*)(pMem + 0x41) = 1;
+        *(char*)(pMem + 0x42) = 2;
+        *(char*)(pMem + 0x43) = 0;
+        *(int*)(pMem + 0x44) = 0;
+        *(int*)pMem = (int)Vtbl_820BCD68;
+        *(int*)(pMem + 0x54) = 1;
+    }
+    sub_825147E8(pMem, attr);
+    return 0;
+}

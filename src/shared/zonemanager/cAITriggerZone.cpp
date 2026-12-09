@@ -5,6 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
 
 class cAITriggerZone
 {
@@ -35,3 +36,31 @@ public:
 
 // retail 82B44998: cAITriggerZone inherits cZone (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAITriggerZone_cZone(*cAITriggerZone::StaticCreateClass(), *cZone::StaticCreateClass());
+
+extern char Data_8207CAA8[]; // retail 8207CAA8 (default entry payload when the packet has no resource entry)
+extern void* g_pZoneManager_82DE44FC; // retail 82DE44FC (PROVISIONAL name)
+extern void* sub_8269F1C8(void* pManager, const void* pEntryData); // retail 8269F1C8 (looks the zone up by the entry's GUID)
+extern void sub_8269FB00(void* pZone, const RWS::CAttributePacket& attr); // retail 8269FB00 (applies the packet to the zone)
+// ORIGINAL BUG (probable): the zone is looked up and configured, but 0 is returned (the object is not created here).
+RWS::CAttributeHandler* cAITriggerZone::MakeNew(const RWS::CAttributePacket& attr) // retail 8269F810
+{
+    const void* pData = Data_8207CAA8;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAITriggerZone";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            pData = cursor.m_pEntry->m_Data;
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    void* pZone = sub_8269F1C8(g_pZoneManager_82DE44FC, pData);
+    if (pZone)
+        sub_8269FB00(pZone, attr);
+    return 0;
+}

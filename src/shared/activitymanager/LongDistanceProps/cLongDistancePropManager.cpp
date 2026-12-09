@@ -32,3 +32,42 @@ public:
 
 // retail 82AF9858: cLongDistancePropManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLongDistancePropManager_cNonGameBase(*cLongDistancePropManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern char Vtbl_82074F38[]; // retail 82074F38
+extern char Vtbl_8207503C[]; // retail 8207503C
+extern char Vtbl_82075054[]; // retail 82075054
+extern char Vtbl_8207506C[]; // retail 8207506C
+extern char Vtbl_82075074[]; // retail 82075074
+extern char Vtbl_8207508C[]; // retail 8207508C
+extern char Vtbl_820A1B44[]; // retail 820A1B44
+extern int g_831A4680; // retail 831A4680 (message id)
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern void* g_pLongDistancePropManager_82D30F80; // retail 82D30F80 (PROVISIONAL name)
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+struct sRaw_82132F38 { char b[0x118]; };
+RWS::CAttributeHandler* cLongDistancePropManager::MakeNew(const RWS::CAttributePacket& attr) // retail 82132F38
+{
+    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\activitymanager\spawnpoint\../LongDistanceProps/cLongDistancePropManager.h", 0x1c) sRaw_82132F38;
+    if (pMem)
+    {
+        sub_823988F0(pMem, attr);
+        char* pH = pMem + 0x18;
+        *(volatile int*)(pMem + 0x100) = (int)Vtbl_820A1B44;
+        *(int*)pMem = (int)Vtbl_82074F38;
+        *(int*)pH = (int)Vtbl_8207503C;
+        *(int*)(pMem + 0x20) = (int)Vtbl_82075054;
+        *(int*)(pMem + 0x34) = (int)Vtbl_8207506C;
+        *(int*)(pMem + 0x40) = (int)Vtbl_82075074;
+        *(int*)(pMem + 0x100) = (int)Vtbl_8207508C;
+        *(int*)(pMem + 0x108) = 0;
+        *(int*)(pMem + 0x10c) = 0;
+        *(int*)(pMem + 0x110) = 0;
+        *(short*)(pMem + 0x114) = 0;
+        if (g_831A4680 != g_831A4BD8)
+            sub_827102D0(pH, &g_831A4680, 0x8000);
+        g_pLongDistancePropManager_82D30F80 = pMem;
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

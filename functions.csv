@@ -33,10 +33,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82132978,932,5,0,todo,sub_82132978
 0x82132D20,172,3,0,todo,sub_82132D20
 0x82132DD0,232,3,0,todo,sub_82132DD0
-0x82132F38,256,5,0,todo,cLongDistancePropManager::MakeNew
+0x82132F38,256,5,0,functional,cLongDistancePropManager::MakeNew
 0x82133048,176,3,0,todo,sub_82133048
 0x821330F8,172,3,0,matched,cSpawnPoint::StaticCreateClass
-0x821331A8,192,4,0,todo,cSpawnPoint::MakeNew
+0x821331A8,192,4,0,functional,cSpawnPoint::MakeNew
 0x82133268,376,4,0,todo,sub_82133268
 0x821333E0,104,5,0,matched,DeletingDtor_821333E0
 0x82133448,200,3,0,todo,sub_82133448
@@ -49,7 +49,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821341D0,192,3,0,todo,sub_821341D0
 0x82134290,260,4,0,todo,sub_82134290
 0x82134398,172,3,0,matched,cGlobalLightSpawnPoint::StaticCreateClass
-0x82134448,200,4,0,todo,cGlobalLightSpawnPoint::MakeNew
+0x82134448,200,4,0,functional,cGlobalLightSpawnPoint::MakeNew
 0x82134510,272,3,0,todo,sub_82134510
 0x82134620,180,3,0,todo,sub_82134620
 0x821346D8,508,3,0,todo,sub_821346D8
@@ -2118,7 +2118,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E2DE8,176,3,0,todo,sub_821E2DE8
 0x821E2E98,604,3,0,todo,sub_821E2E98
 0x821E30F8,292,3,0,todo,sub_821E30F8
-0x821E32A0,228,5,0,todo,cAIAnimEventProfile::MakeNew
+0x821E32A0,228,5,0,functional,cAIAnimEventProfile::MakeNew
 0x821E3398,172,3,0,matched,cAIAnimEventProfile::StaticCreateClass
 0x821E3448,176,3,0,todo,sub_821E3448
 0x821E3508,448,3,0,todo,sub_821E3508
@@ -9474,7 +9474,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82513EB8,484,4,0,todo,sub_82513EB8
 0x825140A0,1352,5,0,todo,sub_825140A0
 0x82514668,172,3,0,matched,cParkedSpawnPoint::StaticCreateClass
-0x82514718,204,4,0,todo,cParkedSpawnPoint::MakeNew
+0x82514718,204,4,0,functional,cParkedSpawnPoint::MakeNew
 0x825147E8,280,5,0,todo,sub_825147E8
 0x82514900,248,3,0,todo,sub_82514900
 0x82514A78,164,3,0,todo,sub_82514A78
@@ -13844,7 +13844,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8269F3E0,240,3,0,todo,sub_8269F3E0
 0x8269F4D0,168,3,0,matched,cAITriggerZone::StaticCreateClass
 0x8269F578,664,3,0,matched,ExposeMethods_8269F578
-0x8269F810,196,3,0,todo,cAITriggerZone::MakeNew
+0x8269F810,196,3,0,functional,cAITriggerZone::MakeNew
 0x8269F8D8,236,4,0,todo,sub_8269F8D8
 0x8269F9C8,120,5,0,todo,sub_8269F9C8
 0x8269FA40,100,5,0,todo,sub_8269FA40
@@ -13861,7 +13861,7 @@ address,size,prolog_insns,has_eh,status,name
 0x826A0FD8,240,4,0,todo,sub_826A0FD8
 0x826A10C8,168,3,0,matched,cVOATriggerZone::StaticCreateClass
 0x826A1170,564,3,0,functional,ExposeMethods_826A1170
-0x826A13A8,196,3,0,todo,cVOATriggerZone::MakeNew
+0x826A13A8,196,3,0,functional,cVOATriggerZone::MakeNew
 0x826A1470,208,4,0,todo,sub_826A1470
 0x826A1540,104,5,0,matched,DeletingDtor_826A1540
 0x826A15A8,92,4,0,functional,Linear_826A15A8

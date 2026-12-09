@@ -4,6 +4,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "script/cExposeObject.h"
+#include "rws/attributes.h"
+#include "fundamental/Memory.h"
 
 class cAIAnimEventProfile
 {
@@ -230,4 +232,41 @@ void cExposedEnum_eSoundEventSubscriptionType::Expose(lua_State* L)
 {
     ExposeSetTableNumber(this, L, "nCanHear", 8, 0.0f);
     ExposeSetTableNumber(this, L, "nConcerns", 9, 1.0f);
+}
+
+extern char Vtbl_82080E3C[]; // retail 82080E3C (CEventHandler base table)
+extern char Vtbl_82083EB0[]; // retail 82083EB0
+extern char Vtbl_82080CA4[]; // retail 82080CA4
+extern char Vtbl_82080CBC[]; // retail 82080CBC
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (std::string::_Tidy)
+// Retail vtable 82080C70; the class's own virtuals are not decompiled, so one stands in to give it a vtable.
+struct sHandler_821E32A0 : public RWS::CAttributeHandler
+{
+    const void* m_pVtbl18;
+    int m_n1c;
+    const void* m_pVtbl20;
+    float m_f24;
+    int m_n28;
+    char m_Str2c[0x1c]; // std::string
+    int m_n48;
+    short m_n4c, m_n4e;
+    virtual void Virtual_08() {}
+    __forceinline sHandler_821E32A0()
+    {
+        *(const void* volatile*)&m_pVtbl18 = Vtbl_82080E3C;
+        *(volatile int*)&m_n1c = 1;
+        *(const void* volatile*)&m_pVtbl20 = Vtbl_82083EB0;
+        m_pVtbl18 = Vtbl_82080CA4;
+        m_pVtbl20 = Vtbl_82080CBC;
+        sub_8213BFF8(m_Str2c, 0, 0);
+        m_n48 = 0;
+        m_n4c = 0;
+        m_n4e = 0;
+        m_n28 = 0;
+        m_f24 = 10.0f;
+    }
+};
+RWS::CAttributeHandler* cAIAnimEventProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 821E32A0
+{
+    return new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\ai\aieventmanager\cAIAnimEventProfile.h", 0x2c) sHandler_821E32A0;
 }
