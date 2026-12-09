@@ -52,19 +52,18 @@ template<class T> typename CClassRegistrar<T>::cList& CClassRegistrar<T>::GetLis
 template<class T> bool CClassRegistrar<T>::Register(CClassRegistrar* pItem)
 {
     cList& list = GetList();
-    int i;
-    for (i = 0; i < list.m_nCount; ++i)
-        if (strcmp(list.m_apItems[i]->m_szName, pItem->m_szName) == 0)
-            break;
-    if (i < list.m_nCount)
-        list.m_apItems[i] = pItem;
-    else
-    {
-        if (list.m_nCount == 256)
-            return false;
-        list.m_apItems[list.m_nCount] = pItem;
-        ++list.m_nCount;
-    }
+    const char* pName = pItem->m_szName;
+    int nCount = list.m_nCount;
+    for (int i = 0; i < list.m_nCount; ++i)
+        if (strcmp(list.m_apItems[i]->m_szName, pName) == 0)
+        {
+            list.m_apItems[i] = pItem;
+            return true;
+        }
+    if (nCount == 256)
+        return false;
+    list.m_apItems[nCount] = pItem;
+    ++list.m_nCount;
     return true;
 }
 
