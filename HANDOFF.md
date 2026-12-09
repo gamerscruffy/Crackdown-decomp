@@ -1,7 +1,8 @@
 # HANDOFF
-Status: 5647 MATCH (work/s145.log). Added this session: Horn, Portals, ExplosivesSkill, SixWheeler, EightWheeler, ParticleEffectResourceHolder MakeNews.
-Recipe (.trail/learnings 2026-12-09, uncommitted): hold early-loaded float in a local, make tail stores `volatile` in retail order.
-Near-misses: cSpinningProp 9 (use g_af82C62BB8[5], f0 local), cTransformingTruck 2w (stb before mr r3 unfixable so far), cAIAnimEventProfile 7, cAudioControlValueProfile 10, cAmbientVFX 16, cAudioPropProfile 15, cMovingPlatform 19, XUIFE_cGameDynamicEntity 20, cWaterProfile 22, cExplosionLevelInfo 23.
-Skipped: ThreadEntry (needs TLS +4..+0x1f owners), cBillboard, cTrafficSpawnPoint.
-Run builds via `python -I work/runbuild.py` (not tools/build.py). Nothing committed; README progress not updated.
-Finding: AI::Spawn/SpawnNPC/SpawnNPCWithScript/VecToYaw/CharacterPosDist (Vec3 by value) all mismatch ABI-wise: retail passes Vec3 in GPRs (homes r5/r6 to 0xd0/0xd8, next arg lands in r8); ours passes a pointer. Fix Vec3's by-value ABI (POD-like) to unlock the family; const Vec3& alone gave SpawnNPC 57->49 but breaks nothing else.
+Status: 5704 tracked matched / 5695 built MATCH (work/s146f.log). S146: 48 Kynapse registrar functions (src/middleware/kynapse/ClassRegistrar.*, /Os).
+Next: its 18 Register functions (204 vs 200 B); XUI register family 826DA3B0/826DA308 (likely XuiRegisterClass); _Tree::erase, vector push_back families.
+Shape-twin clones match easily but are only wanted with real names in owner files (no grab-bags; see learnings). XUIFE_U_cSingleton Instance family (12, retail line 51) needs real class names.
+Leftover: src/shared/xuifrontend/utility/XUIFE_SingletonShapes.cpp fails to compile (header removed); delete it before building.
+Recipe: hold early-loaded float in a local, make tail stores `volatile` in retail order. Near-misses: cSpinningProp 9, cTransformingTruck 2w, cAIAnimEventProfile 7, cAmbientVFX 16.
+Run builds via `python -I work/runbuild.py` (not tools/build.py).
+Open: AI::Spawn family needs Vec3 by-value ABI (retail passes in GPRs).

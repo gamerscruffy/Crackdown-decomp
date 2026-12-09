@@ -10,3 +10,4 @@ havok/classes/hkxMaterialClass.cpp /GL-  # same
 middleware/lua/ -DLUA_USER_H="luser_number.h" -DUSE_FLOAT  # float numbers: retail has "%.5g", no "%.14g"
 middleware/lua/ldo.c -Ob1
 middleware/lua/lstring.c -Ob1
+middleware/kynapse/ClassRegistrar.cpp /Os  # retail uses record forms (clrlwi.): size-optimized
