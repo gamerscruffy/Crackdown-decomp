@@ -109,16 +109,6 @@ unsigned* NewObjCC_A45758(int a, int b, int c) // retail 82A46960
     return p;
 }
 
-extern int Fn_8217AA80(int a, int b);
-bool CheckAt0BA0(int a, int b) // retail 8214BD00
-{
-    int r = b + 0x20;
-    if (b == 0) {
-        r = 0;
-    }
-    return Fn_8217AA80(a + 0xba0, r) != 0;
-}
-
 extern char Fn_822DA230(int a);
 extern int Fn_822DF1F8(int a, int b);
 int CheckThenFwd(int p, int b) // retail 823036B0

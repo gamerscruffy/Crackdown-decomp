@@ -21,8 +21,22 @@ public:
     // retail 821491A0. Builds the class descriptor on first use: class ID 5, size 0xC80.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213FA58 (no .pdata)
-    float RecallDamageCaused(cGameBase* pAttacker);            // retail 8214BE50 PROVISIONAL name
-    void RememberDamage(cGameBase* pAttacker, float fDamage); // retail 8214BEB0 PROVISIONAL name
+    // The AI memory script methods (names from the expose table 82149248).
+    bool RecallCharacter(cGameBase* pCharacter) const;         // retail 8214BD00
+    void RememberCharacter(cGameBase* pCharacter);             // retail 8214BD48
+    bool RecallCorpse(cGameBase* pCorpse) const;               // retail 8214BDA8
+    void RememberCorpse(cGameBase* pCorpse);                   // retail 8214BDF0
+    float RecallDamageCaused(cGameBase* pAttacker) const;      // retail 8214BE50
+    void RememberDamageInstigator(cGameBase* pAttacker, float fDamage); // retail 8214BEB0
+    void RememberThreatObject(cGameBase* pObject) const;       // retail 8214BF30
+    bool RecallThreatObject(cGameBase* pObject) const;         // retail 8214BFF0 (no .pdata)
+    void RememberInoperableVehicle(cGameBase* pVehicle);       // retail 8214C080
+    bool RecallInoperableVehicle(cGameBase* pVehicle) const;   // retail 8214C140 (no .pdata)
+    void SetCharacterMemoryParams(int nMaxEntries, float fMaxAge);         // retail 8214C238 (no .pdata)
+    void SetCorpseMemoryParams(int nMaxEntries, float fMaxAge);            // retail 8214C248 (no .pdata)
+    void SetDamageMemoryParams(int nMaxEntries, float fMaxAge);            // retail 8214C258 (no .pdata)
+    void SetThreatObjectMemoryParams(int nMaxEntries, float fMaxAge);      // retail 8214C268 (no .pdata)
+    void SetInoperableVehicleMemoryParams(int nMaxEntries, float fMaxAge); // retail 8214C278 (no .pdata)
     // The cScriptHost base at +0x20 (cCharacterEntityIF's cGameBase chain is not modelled).
     cScriptHost* RetScriptHost() { return (cScriptHost*)((char*)this + 0x20); }
     void SubscribeToEvents();                      // retail 8214DD68 PROVISIONAL name: 10 event types on itself, once
@@ -41,10 +55,12 @@ public:
 
     unsigned char m_UnknownAB0[0xAE8 - 0xAB0];
     class cTeam* m_pTeam;                       // +0xAE8 PROVISIONAL name
-    unsigned char m_UnknownAEC[0xBC8 - 0xAEC];
+    unsigned char m_UnknownAEC[0xBA0 - 0xAEC];
+    cAIMemory<cAIEntityRecord> m_Characters;    // +0xBA0 PROVISIONAL member names (after the script methods)
+    cAIMemory<cAIEntityRecord> m_Corpses;       // +0xBB4
     cAIMemory<cAIDamageRecord> m_DamageCaused;  // +0xBC8 PROVISIONAL name: damage others did to this one (8216DA28, 8216F278)
-    cAIMemory<cAIMemoryRecord> m_MemoryBDC;     // +0xBDC PROVISIONAL name (filled by 8214BF30)
-    cAIMemory<cAIMemoryRecord> m_MemoryBF0;     // +0xBF0 PROVISIONAL name (filled by 8214C080)
+    mutable cAIMemory<cAIObjectRecord> m_ThreatObjects; // +0xBDC (RememberThreatObject is const in retail)
+    cAIMemory<cAIObjectRecord> m_InoperableVehicles;    // +0xBF0
     unsigned char m_UnknownC04[0xC0C - 0xC04];
     bool m_bSubscribedToEvents; // +0xC0C PROVISIONAL name: set by SubscribeToEvents, cleared by UnsubscribeFromEvents
     cAIEventSubscription* m_pDiedSubscription;              // +0xC10 AIE_DIED on itself

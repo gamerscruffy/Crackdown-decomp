@@ -34,11 +34,20 @@ public:
     float m_fTime;                                           // +0x14 cGameManager::ms_fGameTimerSecs when recorded
 };
 
-// PROVISIONAL name, 0x1C bytes, vtable 8207C0D4 (slots 0-2 inherited, slot 3 new): accumulated damage.
-class cAIDamageRecord : public cAIMemoryRecord
+// PROVISIONAL names. Retail has two Remember instantiations besides the damage one, over two 0x18-byte record classes
+// whose vtables fold into cAIMemoryRecord's: characters and corpses (8217A688, ctor 8213F8F8 out of line) and threat
+// objects and inoperable vehicles (8217AAE0, ctor inlined).
+class cAIEntityRecord : public cAIMemoryRecord
 {
 public:
-    cAIDamageRecord(cGameBase* pEntity, float fDamage) : cAIMemoryRecord(pEntity), m_fDamage(fDamage) {}
+    __declspec(noinline) cAIEntityRecord(cGameBase* pEntity) : cAIMemoryRecord(pEntity) {}
+};
+
+// PROVISIONAL name, 0x1C bytes, vtable 8207C0D4 (slots 0-2 inherited, slot 3 new): accumulated damage.
+class cAIDamageRecord : public cAIEntityRecord
+{
+public:
+    cAIDamageRecord(cGameBase* pEntity, float fDamage) : cAIEntityRecord(pEntity), m_fDamage(fDamage) {}
 
     // retail 82173ED8 (no .pdata).
     virtual void Refresh(const cAIDamageRecord& other)
@@ -48,6 +57,12 @@ public:
     }
 
     float m_fDamage; // +0x18
+};
+
+class cAIObjectRecord : public cAIMemoryRecord
+{
+public:
+    __forceinline cAIObjectRecord(cGameBase* pEntity) : cAIMemoryRecord(pEntity) {}
 };
 
 // PROVISIONAL name, 0x14 bytes: an std::list of records (allocator proxy, _Myhead, _Mysize) holding at most
@@ -85,6 +100,25 @@ public:
             }
         }
         return 0;
+    }
+
+    // Find's inlined form (retail 8214BFF0, 8214C140).
+    __forceinline const T* FindInline(const Fun_Runtime::cSafeDeletable* pEntity) const
+    {
+        for (typename tList::const_iterator it = m_List.begin(); it != m_List.end(); ++it)
+        {
+            if (it->m_pEntity.m_pPtr == pEntity)
+            {
+                return &*it;
+            }
+        }
+        return 0;
+    }
+
+    void SetParams(unsigned nMaxEntries, float fMaxAge)
+    {
+        m_nMaxEntries = nMaxEntries;
+        m_fMaxAge = fMaxAge;
     }
 
     // retail 8217AAE0 (cAIMemoryRecord), 8217A930 (cAIDamageRecord): refreshes the entity's record and moves it to

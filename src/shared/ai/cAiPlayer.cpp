@@ -12,6 +12,7 @@
 #include "ai/Team/cTeam.h"
 #include "script/cExposeManager.h"
 #include "fundamental/tGlobalConstants.h"
+#include <float.h>
 
 
 Fun_Runtime::cClass* cAiPlayer::StaticCreateClass()
@@ -98,9 +99,101 @@ void cExposedEnum_eMapStatus::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nAttacking", 10, 4.0f);
 }
 
-// retail 8214BE50 (PROVISIONAL name, after cTeam::RecallDamageCaused which sums it over the members): the damage
+// retail 8214BD00: script "RecallCharacter".
+bool cAiPlayer::RecallCharacter(cGameBase* pCharacter) const
+{
+    return m_Characters.Find(pCharacter) != 0;
+}
+
+// retail 8214BD48: script "RememberCharacter".
+void cAiPlayer::RememberCharacter(cGameBase* pCharacter)
+{
+    m_Characters.Remember(cAIEntityRecord(pCharacter));
+}
+
+// retail 8214BDA8: script "RecallCorpse".
+bool cAiPlayer::RecallCorpse(cGameBase* pCorpse) const
+{
+    return m_Corpses.Find(pCorpse) != 0;
+}
+
+// retail 8214BDF0: script "RememberCorpse".
+void cAiPlayer::RememberCorpse(cGameBase* pCorpse)
+{
+    m_Corpses.Remember(cAIEntityRecord(pCorpse));
+}
+
+// retail 8214BF30: script "RememberThreatObject".
+void cAiPlayer::RememberThreatObject(cGameBase* pObject) const
+{
+    m_ThreatObjects.Remember(cAIObjectRecord(pObject));
+}
+
+// retail 8214BFF0: script "RecallThreatObject".
+bool cAiPlayer::RecallThreatObject(cGameBase* pObject) const
+{
+    return m_ThreatObjects.FindInline(pObject) != 0;
+}
+
+// retail 8214C080: script "RememberInoperableVehicle".
+void cAiPlayer::RememberInoperableVehicle(cGameBase* pVehicle)
+{
+    m_InoperableVehicles.Remember(cAIObjectRecord(pVehicle));
+}
+
+// retail 8214C140: script "RecallInoperableVehicle". Also true when any vehicle was remembered in the last 2 seconds.
+bool cAiPlayer::RecallInoperableVehicle(cGameBase* pVehicle) const
+{
+    if (m_InoperableVehicles.FindInline(pVehicle) != 0)
+    {
+        return true;
+    }
+    float fMinAge = FLT_MAX;
+    for (cAIMemory<cAIObjectRecord>::tList::const_iterator it = m_InoperableVehicles.m_List.begin();
+         it != m_InoperableVehicles.m_List.end(); ++it)
+    {
+        float fAge = cGameManager::ms_fGameTimerSecs - it->m_fTime;
+        if (fAge < fMinAge)
+        {
+            fMinAge = fAge;
+        }
+    }
+    if (fMinAge < 2.0f)
+    {
+        return true;
+    }
+    return false;
+}
+
+// retail 8214C238-8214C278: script "Set...MemoryParams".
+void cAiPlayer::SetCharacterMemoryParams(int nMaxEntries, float fMaxAge)
+{
+    m_Characters.SetParams(nMaxEntries, fMaxAge);
+}
+
+void cAiPlayer::SetCorpseMemoryParams(int nMaxEntries, float fMaxAge)
+{
+    m_Corpses.SetParams(nMaxEntries, fMaxAge);
+}
+
+void cAiPlayer::SetDamageMemoryParams(int nMaxEntries, float fMaxAge)
+{
+    m_DamageCaused.SetParams(nMaxEntries, fMaxAge);
+}
+
+void cAiPlayer::SetThreatObjectMemoryParams(int nMaxEntries, float fMaxAge)
+{
+    m_ThreatObjects.SetParams(nMaxEntries, fMaxAge);
+}
+
+void cAiPlayer::SetInoperableVehicleMemoryParams(int nMaxEntries, float fMaxAge)
+{
+    m_InoperableVehicles.SetParams(nMaxEntries, fMaxAge);
+}
+
+// retail 8214BE50 (after cTeam::RecallDamageCaused which sums it over the members): the damage
 // pAttacker has done to this one, 0 if not remembered.
-float cAiPlayer::RecallDamageCaused(cGameBase* pAttacker)
+float cAiPlayer::RecallDamageCaused(cGameBase* pAttacker) const
 {
     const cAIDamageRecord* pRecord = m_DamageCaused.Find(pAttacker);
     if (pRecord != 0)
@@ -110,9 +203,9 @@ float cAiPlayer::RecallDamageCaused(cGameBase* pAttacker)
     return Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
 }
 
-// retail 8214BEB0 (PROVISIONAL name): remembers fDamage dealt by pAttacker (called by the damage handlers 8214CA58 /
+// retail 8214BEB0: remembers fDamage dealt by pAttacker (called by the damage handlers 8214CA58 /
 // 8214CB18 with the event's attacker and amount).
-void cAiPlayer::RememberDamage(cGameBase* pAttacker, float fDamage)
+void cAiPlayer::RememberDamageInstigator(cGameBase* pAttacker, float fDamage)
 {
     m_DamageCaused.Remember(cAIDamageRecord(pAttacker, fDamage));
 }
