@@ -18,6 +18,9 @@ for a, (s, l, fixed, agree) in lib.items():
     out[a] = dem(s).replace(',', ';')
 for a, s in prop.items():
     if a not in out and not s.startswith(('$', '__imp', '.')): out[a] = dem(s).replace(',', ';')
+claims = collections.Counter([v[0] for v in lib.values()] + list(prop.values()))
+for a, s in prop.items():  # one decorated symbol on two addresses means propagation went wrong (Xui header inlines excepted)
+    if claims[s] > 1 and not s.startswith('Xui'): out.pop(a, None)
 n = 0
 for r in rows[1:]:
     a = int(r[0], 16)

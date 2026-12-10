@@ -15207,7 +15207,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8271A480,208,5,0,todo,sub_8271A480
 0x8271A550,164,4,0,todo,sub_8271A550
 0x8271A620,148,3,0,todo,sub_8271A620
-0x8271A6B8,552,3,0,todo,XACT::CEngine::~CEngine
+0x8271A6B8,552,3,0,todo,sub_8271A6B8
 0x8271A8E0,188,3,0,todo,sub_8271A8E0
 0x8271A9A0,80,5,0,matched,XACT::CEngine::`scalar deleting destructor'
 0x8271A9F0,1140,3,0,todo,sub_8271A9F0
@@ -15233,7 +15233,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8271D1C0,344,5,0,todo,sub_8271D1C0
 0x8271D318,140,3,0,todo,sub_8271D318
 0x8271D3A8,432,5,0,todo,sub_8271D3A8
-0x8271D558,192,3,0,todo,XACT::CEngine::~CEngine
+0x8271D558,192,3,0,todo,sub_8271D558
 0x8271D618,80,5,0,matched,XACT::CEngine::`scalar deleting destructor'
 0x8271D668,144,3,0,todo,sub_8271D668
 0x8271D6F8,172,3,0,todo,sub_8271D6F8
@@ -15241,7 +15241,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8271D848,136,5,0,matched,Linear_8271D848
 0x8271D8D0,268,3,0,todo,sub_8271D8D0
 0x8271D9E0,68,4,0,matched,Linear_8271D9E0
-0x8271DA28,176,5,0,todo,XACT::CEngine::~CEngine
+0x8271DA28,176,5,0,todo,sub_8271DA28
 0x8271DAD8,696,3,0,todo,sub_8271DAD8
 0x8271DDA0,72,3,0,todo,sub_8271DDA0
 0x8271DE08,460,3,0,todo,sub_8271DE08
@@ -15262,7 +15262,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8271E9F0,288,3,0,todo,sub_8271E9F0
 0x8271EB10,372,6,0,todo,sub_8271EB10
 0x8271ECB0,148,4,0,todo,sub_8271ECB0
-0x8271ED48,148,3,0,todo,XACT::CEngine::~CEngine
+0x8271ED48,148,3,0,todo,sub_8271ED48
 0x8271EDE0,224,4,0,todo,sub_8271EDE0
 0x8271EEC0,936,4,0,todo,sub_8271EEC0
 0x8271F268,128,3,0,todo,sub_8271F268
@@ -15335,7 +15335,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82725730,248,3,0,todo,sub_82725730
 0x82725828,576,3,0,todo,sub_82725828
 0x82725A68,320,5,0,todo,sub_82725A68
-0x82725BA8,148,3,0,todo,XACT::CEngine::~CEngine
+0x82725BA8,148,3,0,todo,sub_82725BA8
 0x82725C40,80,5,0,matched,XACT::CEngine::`scalar deleting destructor'
 0x82725C90,1256,5,0,todo,sub_82725C90
 0x82726178,200,3,0,todo,sub_82726178
@@ -15621,7 +15621,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82741240,432,6,0,todo,sub_82741240
 0x827413F0,848,4,0,todo,sub_827413F0
 0x82741740,188,3,0,todo,sub_82741740
-0x82741950,136,4,0,todo,XACT::CEngine::~CEngine
+0x82741950,136,4,0,todo,sub_82741950
 0x82741A08,108,3,0,todo,sub_82741A08
 0x82741AB8,128,5,0,todo,sub_82741AB8
 0x82741B38,80,5,0,matched,XACT::CEngine::`scalar deleting destructor'
@@ -16190,8 +16190,8 @@ address,size,prolog_insns,has_eh,status,name
 0x8278F0A8,80,5,0,functional,PreIfNoFlag40
 0x8278F0F8,1160,3,0,todo,D3DX::png_read_row
 0x8278F580,104,3,0,todo,D3DX::png_read_image
-0x8278F5E8,336,3,0,todo,D3DX::png_read_destroy
-0x8278F738,168,3,0,todo,D3DX::png_destroy_read_struct
+0x8278F5E8,336,3,0,todo,sub_8278F5E8
+0x8278F738,168,3,0,todo,sub_8278F738
 0x8278F8A0,268,3,0,todo,D3DX::png_get_IHDR
 0x8278FD50,572,2,0,todo,sub_8278FD50
 0x827903C8,1124,2,0,todo,sub_827903C8
@@ -17060,7 +17060,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82816620,252,2,0,todo,sub_82816620
 0x82816720,384,2,0,todo,sub_82816720
 0x828168B0,748,3,0,todo,D3DX::jinit_upsampler
-0x82816BA0,308,3,0,todo,D3DX::build_ycc_rgb_table
+0x82816BA0,308,3,0,todo,sub_82816BA0
 0x82816CD8,224,2,0,todo,D3DX::ycc_rgb_convert
 0x82816DB8,144,2,0,todo,D3DX::null_convert
 0x82816E68,108,1,0,todo,D3DX::gray_rgb_convert
@@ -17069,7 +17069,7 @@ address,size,prolog_insns,has_eh,status,name
 0x828174D8,376,2,0,todo,D3DX::cmyk_rgb_convert
 0x82817650,476,2,0,todo,D3DX::ycck_rgb_convert
 0x82817830,708,3,0,todo,D3DX::jinit_color_deconverter
-0x82817AF8,308,3,0,todo,D3DX::build_ycc_rgb_table
+0x82817AF8,308,3,0,todo,sub_82817AF8
 0x82817C48,260,3,0,todo,D3DX::merged_2v_upsample
 0x82817D50,108,5,0,todo,D3DX::merged_1v_upsample
 0x82817DC0,336,2,0,todo,D3DX::h2v1_merged_upsample
@@ -22924,8 +22924,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82A7A550,80,5,0,todo,XuiTex::png_read_update_info
 0x82A7A5A0,1144,3,0,todo,XuiTex::png_read_row
 0x82A7AA18,104,3,0,todo,XuiTex::png_read_image
-0x82A7AA80,336,3,0,todo,D3DX::png_read_destroy
-0x82A7ABD0,168,3,0,todo,D3DX::png_destroy_read_struct
+0x82A7AA80,336,3,0,todo,sub_82A7AA80
+0x82A7ABD0,168,3,0,todo,sub_82A7ABD0
 0x82A7ACA0,268,3,0,todo,sub_82A7ACA0
 0x82A7ADB0,296,5,0,todo,XuiTex::png_format_buffer
 0x82A7AED8,52,4,0,functional,CallCb140ThenExit
