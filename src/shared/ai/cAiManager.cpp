@@ -6,6 +6,39 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "cAiManager.h"
+#include "ai/cAiPlayer.h"
+#include "script/cScriptHost.h"
+#include "script/cExposeManager.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include <string.h>
+
+cAiPlayer* cAiManager::RetAiPlayerByName(const char* pName) const
+{
+    for (const Fun_Runtime::cLinkedListItem* pNode = m_NPCs.m_pNext; pNode != &m_NPCs; pNode = pNode->m_pNext)
+    {
+        cAiPlayer* pNPC = static_cast<const cAiManagerNPCNode*>(pNode)->m_pNPC;
+        const char* pNPCName = pNPC->RetScriptHost()->RetName();
+        if (strcmp(pNPCName, pName) == 0)
+        {
+            return pNPC;
+        }
+    }
+    return 0;
+}
+
+int cAiManager::RetNumLivingNPCs() const
+{
+    int nCount = g_nLuaIntDefault;
+    const Fun_Runtime::cLinkedListItem* pHead = &m_NPCs;
+    for (const Fun_Runtime::cLinkedListItem* pNode = pHead->m_pNext; pNode != pHead; pNode = pNode->m_pNext)
+    {
+        if (((cNonGameBase*)(void*)static_cast<const cAiManagerNPCNode*>(pNode)->m_pNPC)->IsAlive())
+        {
+            ++nCount;
+        }
+    }
+    return nCount;
+}
 
 int cAiManager::Rand(int nMin, int nMax)
 {

@@ -108,8 +108,6 @@ struct cExposedTarget_821FB9A8 : cExposedBaseA, cExposedBaseB { void RetMaxDynam
 struct cExposedTarget_822040F0 : cExposedBaseA, cExposedBaseB { void AddRegion(int, int); }; // retail 822040F0
 struct cExposedTarget_822041D8 : cExposedBaseA, cExposedBaseB { void DeleteAllRegions(); }; // retail 822041D8
 struct cExposedTarget_82374288 : cExposedBaseA, cExposedBaseB { static sExposedRet_820BC3C4* RetExplosionManager(); }; // retail 82374288
-struct cExposedTarget_82374528 : cExposedBaseA, cExposedBaseB { void InitiateExplosion(int, int, int); }; // retail 82374528
-struct cExposedTarget_823745C0 : cExposedBaseA, cExposedBaseB { void InitiateExplosionFromInfo(int, int, int); }; // retail 823745C0
 struct cExposedTarget_8255FF20 : cExposedBaseA, cExposedBaseB { static sExposedRet_8207B80C* RetMissionsEnabled(); }; // retail 8255FF20
 struct cExposedTarget_825B90F8 : cExposedBaseA, cExposedBaseB { void SetMode(int) const; }; // retail 825B90F8
 struct cExposedTarget_825B9238 : cExposedBaseA, cExposedBaseB { void SetColour(int, int, int); }; // retail 825B9238
@@ -283,8 +281,6 @@ struct cExposedTarget_82172A30 : cExposedBaseA, cExposedBaseB { static sExposedR
 struct cExposedTarget_821729A8 : cExposedBaseA, cExposedBaseB { static sExposedRet_8207B3A8* RetTimerPeriod(int); }; // retail 821729A8
 
 struct cExposedTarget_82133F48 : cExposedBaseA, cExposedBaseB { static sExposedRet_820BC3C4* RetAiManager(); }; // retail 82133F48
-struct cExposedTarget_82147850 : cExposedBaseA, cExposedBaseB { void RetAiPlayerByName(int) const; }; // retail 82147850
-struct cExposedTarget_821476D0 : cExposedBaseA, cExposedBaseB { void RetNumLivingNPCs(); }; // retail 821476D0
 struct cExposedTarget_82147730 : cExposedBaseA, cExposedBaseB { void RetNumNPCs(); }; // retail 82147730
 struct cExposedTarget_82140C00 : cExposedBaseA, cExposedBaseB { void RetCurrentEvent(); }; // retail 82140C00
 struct cExposedTarget_82146A80 : cExposedBaseA, cExposedBaseB { void IsCoop(); }; // retail 82146A80

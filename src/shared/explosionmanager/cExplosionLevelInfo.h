@@ -11,19 +11,7 @@
 
 #include "fundamental/Vector.h"
 
-// PROVISIONAL stand-in until the RenderWare Studio framework is decompiled: retail's CAttributeHandler is
-// 0x18 bytes like Burn's (vtable, m_Flags, a 16-byte RWSGUID); MakeNew zeroes words 1..5.
-namespace RWS
-{
-class CAttributePacket;
-class CAttributeHandler
-{
-public:
-    virtual ~CAttributeHandler();
-    unsigned int m_Flags;             // +0x04
-    unsigned char m_InstanceId[0x10]; // +0x08 RWSGUID
-};
-} // namespace RWS
+#include "rws/attributes.h"
 
 namespace ExplosionManager
 {

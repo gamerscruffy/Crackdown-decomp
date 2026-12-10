@@ -1,9 +1,8 @@
 # HANDOFF
-Status (S153): 5882 matched, 2702 functional. 8 gang/time-of-day/zone script methods written (3 matched); no lost matches.
+Status (S154): 5884 matched. cAiManager RetAiPlayerByName/RetNumLivingNPCs matched; cExplosionManager InitiateExplosion(FromInfo) functional.
 User rule: every function worked on must carry its real retail name. No new sub_ADDR free functions.
-Name sources: script registration strings (~74 todo targets in ScriptMethodExposures.cpp), Class::Method strings (Massive SDK 82A9CFE0+).
-Next: cAiManager::RetAiPlayerByName, cExplosionManager::InitiateExplosion*, cGlobalLightManager::SpawnGlobalLight*.
-Skip: cRoute::IsObjectUsingRoute (cost 17 matches), mission family (cBaseMission chain unmodelled).
-After a batch compare full build logs with an untouched baseline (work/cmp.py, work/b0.log). Build: `python -I work/runbuild.py --all`.
-3 .trail/learnings files from 2026-12-08 and .claude/CLAUDE.md changes are uncommitted and not ours: ask the user.
+Next: 141 `todo` script methods in ExposedStandIns.h, smallest first: cAiPlayer RecallCorpse 8214BDA8 / RememberCorpse / RememberCharacter (cAIMemory), CanLeanOverWall 8213F848, IsPositionInViewCone 8213F480.
+Later: SpawnGlobalLight* (needs 825B9ED0/825B9F60/825BA370 modelled). Skip: cRoute::IsObjectUsingRoute, mission family.
+After a batch compare with a baseline (work/cmp.py, work/b0.log). Build: `python -I work/runbuild.py --all`.
+Not ours, left uncommitted: .claude/ changes, 5 deleted 2026-12-08 learnings: ask the user.
 Older: XUI ctor/delete diffs; 142 libmatch relocation conflicts; AI::Spawn needs Vec3 by-value ABI.

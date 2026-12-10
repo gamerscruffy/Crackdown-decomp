@@ -6,6 +6,15 @@
 
 #include "gameobjectmanager/cNonGameBase.h"
 #include "fundamental/cRandGen.h"
+#include "fundamental/cLinkedListItem.h"
+
+class cAiPlayer;
+
+// PROVISIONAL name: a node of the AI manager's NPC list.
+struct cAiManagerNPCNode : public Fun_Runtime::cLinkedListItem
+{
+    cAiPlayer* m_pNPC; // +0x0C
+};
 
 class cAiManager : public cNonGameBase
 {
@@ -20,7 +29,12 @@ public:
     float FRand(float fMin, float fMax); // retail 82140C90
     float FRandMax(float fMax);          // retail 82140CE0
 
-    unsigned char m_Unknown100[0x23C - 0x100];
+    cAiPlayer* RetAiPlayerByName(const char* pName) const; // retail 82147850
+    int RetNumLivingNPCs() const;                          // retail 821476D0
+
+    unsigned char m_Unknown100[0x114 - 0x100];
+    Fun_Runtime::cLinkedListItem m_NPCs; // +0x114 PROVISIONAL name: list head, nodes are cAiManagerNPCNode
+    unsigned char m_Unknown120[0x23C - 0x120];
     cRandGen m_RandGen;            // +0x23C PROVISIONAL name (cTeam::RetRandomTeamMember draws from it)
     unsigned char m_Unknown244[4]; // +0x244
 

@@ -292,10 +292,10 @@ address,size,prolog_insns,has_eh,status,name
 0x821471C0,308,4,0,todo,sub_821471C0
 0x821472F8,708,4,0,todo,sub_821472F8
 0x821475C0,268,3,0,todo,sub_821475C0
-0x821476D0,96,3,0,todo,sub_821476D0
+0x821476D0,96,3,0,matched,cAiManager::RetNumLivingNPCs
 0x82147760,120,4,0,todo,sub_82147760
 0x821477D8,120,4,0,todo,sub_821477D8
-0x82147850,144,3,0,todo,sub_82147850
+0x82147850,144,3,0,matched,cAiManager::RetAiPlayerByName
 0x821478E0,288,3,0,todo,sub_821478E0
 0x82147A00,1020,5,0,todo,sub_82147A00
 0x82147E00,180,3,0,todo,sub_82147E00
@@ -5407,8 +5407,8 @@ address,size,prolog_insns,has_eh,status,name
 0x823740A0,232,5,0,todo,sub_823740A0
 0x82374188,256,5,0,todo,sub_82374188
 0x82374298,656,4,0,todo,sub_82374298
-0x82374528,152,3,0,todo,sub_82374528
-0x823745C0,112,3,0,todo,sub_823745C0
+0x82374528,152,3,0,functional,cExplosionManager::InitiateExplosion
+0x823745C0,112,3,0,functional,cExplosionManager::InitiateExplosionFromInfo
 0x82374630,1052,8,0,todo,sub_82374630
 0x82374A50,624,6,0,todo,sub_82374A50
 0x82374CC0,412,3,0,todo,sub_82374CC0

@@ -4,6 +4,8 @@
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
 #include "script/cExposeManager.h"
+#include "ai/cAiManager.h"
+#include "explosionmanager/cExplosionManager.h"
 #include "ai/aieventmanager/cProximityEvent.h"
 #include "ai/aieventmanager/cTimerFinishedEvent.h"
 
@@ -322,8 +324,8 @@ void ExposeMethods_82203DA8(cScriptMethodTable* pTable)
 void ExposeMethods_82373C78(cScriptMethodTable* pTable)
 {
     pTable->m_Functions.push_back(CreateFunction("RetExplosionManager", pTable->m_pOwner, &cExposedTarget_82374288::RetExplosionManager));
-    pTable->m_Methods.push_back(CreateMethod("InitiateExplosion", &cExposedTarget_82374528::InitiateExplosion));
-    pTable->m_Methods.push_back(CreateMethod("InitiateExplosionFromInfo", &cExposedTarget_823745C0::InitiateExplosionFromInfo));
+    pTable->m_Methods.push_back(CreateMethod("InitiateExplosion", &cExplosionManager::InitiateExplosion));
+    pTable->m_Methods.push_back(CreateMethod("InitiateExplosionFromInfo", &cExplosionManager::InitiateExplosionFromInfo));
 }
 
 // retail 8255E258
@@ -589,8 +591,8 @@ void ExposeMethods_82172018(cScriptMethodTable* pTable)
 void ExposeMethods_82144F48(cScriptMethodTable* pTable)
 {
     pTable->m_Functions.push_back(CreateFunction("RetAiManager", pTable->m_pOwner, &cExposedTarget_82133F48::RetAiManager));
-    pTable->m_Methods.push_back(CreateConstMethod("RetAiPlayerByName", &cExposedTarget_82147850::RetAiPlayerByName));
-    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8217AD98((int)"RetNumLivingNPCs", MethodPayload(&cExposedTarget_821476D0::RetNumLivingNPCs)));
+    pTable->m_Methods.push_back(CreateConstMethod("RetAiPlayerByName", &cAiManager::RetAiPlayerByName));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8217AD98((int)"RetNumLivingNPCs", MethodPayload(&cAiManager::RetNumLivingNPCs)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8217AD98((int)"RetNumNPCs", MethodPayload(&cExposedTarget_82147730::RetNumNPCs)));
     pTable->m_Methods.push_back(CreateMethod("RetCurrentEvent", &cExposedTarget_82140C00::RetCurrentEvent));
     pTable->m_Methods.push_back(CreateMethod("IsCoop", &cExposedTarget_82146A80::IsCoop));

@@ -6,14 +6,9 @@
 #include "fundamental/cClass.h"
 #include "rws/classfactory.h"
 #include "cExplosionLevelInfo.h"
+#include "cExplosionManager.h"
+#include "ai/cInfo.h"
 
-class cExplosionManager
-{
-public:
-    // retail 82373BC8. Builds the class descriptor on first use: class ID 7896, size 0x91980.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82371A60
-};
 
 Fun_Runtime::cClass* cExplosionManager::StaticCreateClass()
 {
@@ -31,11 +26,20 @@ static RWS::CClassFactory::CRegistrar cExplosionLevelInfo__Registrar("cExplosion
 // retail 82B1F278: static initialiser registering the class with the RWS class factory (object 8306F32E).
 RWS_REGISTERCLASS(cExplosionManager, 0x91980);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B1F210: cExplosionManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cExplosionManager_cNonGameBase(*cExplosionManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+void cExplosionManager::InitiateExplosion(const Fun_Runtime::Vec3& vecPosition, int eType, unsigned short nMaterialId)
+{
+    const float fX = vecPosition.X();
+    const float fY = vecPosition.Y();
+    const float fZ = vecPosition.Z();
+    Fun_Runtime::Mtx mtxTransform;
+    mtxTransform.Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, fX, fY, fZ);
+    InitiateExplosion(mtxTransform, eType, 1, 0, 0, 0, 0, nMaterialId, 0, false, true);
+}
+
+void cExplosionManager::InitiateExplosionFromInfo(const char* pInfoName, int eType, unsigned short nMaterialId)
+{
+    InitiateExplosion(cInfo::RetInfoByName(pInfoName)->RetMatrix(), eType, 1, 0, 0, 0, 0, nMaterialId, 0, false, true);
+}
