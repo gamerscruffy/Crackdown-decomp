@@ -2,9 +2,38 @@
 // Symbol names come from the XDK's xuirun libraries; the element classes are declared only as far as Register needs.
 #include <xtl.h>
 #include <xui.h>
+#include "../shared/fundamental/Memory.h"
+
+// The game's operator delete, inlined into the runtime's element classes.
+static __forceinline void XuiDelete(void* pUser)
+{
+    Fun_Runtime::cMemoryBlock block(pUser, (Fun_Runtime::eMemCtorType)0);
+    block.Deallocate();
+}
+
+extern int g_nXuiRuntimeFlags; // retail 82DE4F68; PROVISIONAL name
 
 namespace Xui
 {
+
+// Allocation attributes the runtime's element classes pass to XMemAlloc.
+class CXuiElementAlloc
+{
+public:
+    void* operator new(size_t nSize) { return XMemAlloc(nSize, 0x248E0000); }
+    void operator delete(void* pUser) { XuiDelete(pUser); }
+    HXUIOBJ m_hObj;
+};
+
+// Shared text members of the text elements (ctor/dtor in the runtime); size from XuiTextElement's layout.
+class XuiTextCommon
+{
+public:
+    ~XuiTextCommon(); // retail 826D19A8
+    DWORD m_aWords[7];
+};
+
+// ORIGINAL layouts are unknown; members below are only the words the factory functions write.
 
 template<class T> class CXuiClassBase
 {
@@ -26,234 +55,466 @@ public:
         return S_OK;
     }
 
-    static HRESULT APIENTRY CreateInstance(HXUIOBJ hObj, void** ppvObj);
-    static HRESULT APIENTRY DestroyInstance(void* pvObj);
-    static HRESULT APIENTRY _ObjectProc(HXUIOBJ hObj, XUIMessage* pMessage, void* pvThis);
+    static HRESULT APIENTRY CreateInstance(HXUIOBJ hObj, void** ppvObj)
+    {
+        T* pThis = new T;
+        if (!pThis)
+            return E_OUTOFMEMORY;
+        pThis->m_hObj = hObj;
+        *ppvObj = pThis;
+        return S_OK;
+    }
+    static HRESULT APIENTRY DestroyInstance(void* pvObj)
+    {
+        delete (T*)pvObj;
+        return S_OK;
+    }
+    static HRESULT APIENTRY _ObjectProc(HXUIOBJ hObj, XUIMessage* pMessage, void* pvThis)
+    {
+        return ((T*)pvThis)->ObjectProc(pMessage);
+    }
     static HXUICLASS s_hClass;
 };
 
-class XuiTextElement
+class XuiTextElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiText"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiTextElement>::Register(); // 826DA3B0
 
-class XuiFigureElement
+class XuiFigureElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiFigure"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04;
+    DWORD m_08;
+    DWORD m_0C;
+    DWORD m_10;
+    DWORD m_14;
+    DWORD m_18;
+    DWORD m_1C;
+    DWORD m_20;
+    DWORD m_24;
+    DWORD m_28;
+    DWORD m_2C;
+    DWORD m_30;
+    DWORD m_34;
+    DWORD m_38;
+    DWORD m_3C;
+    DWORD m_40;
+    DWORD m_44;
+    DWORD m_48;
+    DWORD m_4C;
+    DWORD m_50;
+    DWORD m_54;
+    DWORD m_58;
+    DWORD m_5C;
+    DWORD m_60;
+    DWORD m_64;
+    DWORD m_68;
+    DWORD m_6C;
+    DWORD m_70;
+    DWORD m_74;
+    DWORD m_78;
+    DWORD m_7C;
+    DWORD m_80;
+    DWORD m_84;
+    DWORD m_88;
+    DWORD m_8C;
+    DWORD m_90;
+    DWORD m_94;
+    DWORD m_98;
+    DWORD m_9C;
+    DWORD m_A0;
+    DWORD m_A4;
+    DWORD m_A8;
+    DWORD m_AC;
+    DWORD m_B0;
+    DWORD m_B4;
+    DWORD m_B8;
+    DWORD m_BC;
+    DWORD m_C0;
+    DWORD m_C4;
+    DWORD m_C8;
+    DWORD m_CC;
+    DWORD m_D0;
+    XuiFigureElement(); // retail 826D37D0
 };
 template HRESULT CXuiClassBase<XuiFigureElement>::Register(); // 826DA500
 
-class XuiControlElement
+class XuiControlElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiControl"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04, m_08; int m_0C; DWORD m_10, m_14, m_18, m_1C, m_20, m_24; float m_28; DWORD m_2C; BYTE m_30; DWORD m_34;
+    XuiControlElement() { m_28 = -1.0f; m_04 = 0; m_08 = 0; m_14 = 0; m_18 = 0; m_1C = 0; m_20 = 0; m_24 = 0; m_2C = 0; m_0C = -1; m_10 = 1; m_30 = 0xFF; m_34 = 0; }
+    ~XuiControlElement(); // retail 826D3A68
 };
 template HRESULT CXuiClassBase<XuiControlElement>::Register(); // 826DA5A8
 
-class XuiSceneElement
+class XuiSceneElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiScene"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiControl"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04;
+    DWORD m_08;
+    DWORD m_0C;
+    DWORD m_10;
+    DWORD m_14;
+    DWORD m_18;
+    DWORD m_1C;
+    DWORD m_20;
+    DWORD m_24;
+    DWORD m_28;
+    DWORD m_2C;
+    DWORD m_30;
+    DWORD m_34;
+    DWORD m_38;
+    DWORD m_3C;
+    DWORD m_40;
+    DWORD m_44;
+    DWORD m_48;
+    DWORD m_4C;
+    DWORD m_50;
+    XuiSceneElement() { m_0C = 0; m_10 = 0; m_14 = 0; m_04 = 0; m_08 = 0; m_18 = 0; m_1C = 0; m_20 = 0; m_24 = 0; m_28 = 0; m_2C = 0; m_30 = 0; m_34 = 0; m_38 = 0; m_50 = 0; m_3C = 0; if (g_nXuiRuntimeFlags) m_38 = 8; m_40 = 0; m_44 = 0; m_48 = 0; m_4C = 0; }
+    ~XuiSceneElement(); // retail 826D4060
 };
 template HRESULT CXuiClassBase<XuiSceneElement>::Register(); // 826DA6F8
 
-class XuiNavButtonElement
+class XuiNavButtonElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiNavButton"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiButton"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    char* m_p04; DWORD m_08, m_0C, m_10;
+    XuiNavButtonElement() { m_p04 = 0; m_08 = 0; m_0C = 0; m_10 = 0; }
+    ~XuiNavButtonElement() { if (m_p04) XuiDelete(m_p04); }
 };
 template HRESULT CXuiClassBase<XuiNavButtonElement>::Register(); // 826DA8C0
 
-class XuiTextPresenterElement
+class XuiTextPresenterElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiTextPresenter"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiTextPresenterElement>::Register(); // 826DACF8
 
-class XuiSoundElement
+class XuiSoundElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiSound"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04;
+    DWORD m_08;
+    DWORD m_0C;
+    XuiSoundElement(); // retail 826FBA98
 };
 template HRESULT CXuiClassBase<XuiSoundElement>::Register(); // 826DAE48
 
-class XuiListItemElement
+class XuiListItemElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiListItem"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiCheckbox"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04, m_08; float m_0C, m_10, m_14, m_18, m_1C, m_20;
+    XuiListItemElement() { m_04 = 0; m_08 = 0; m_0C = 0.0f; m_10 = 0.0f; m_14 = 0.0f; m_18 = 0.0f; m_1C = 0.0f; m_20 = 0.0f; }
 };
 template HRESULT CXuiClassBase<XuiListItemElement>::Register(); // 826DAF98
 
-class XuiCommonListElement
+class XuiCommonListElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiCommonList"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiList"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04;
+    DWORD m_08;
+    DWORD m_0C;
+    DWORD m_10;
+    DWORD m_14;
+    DWORD m_18;
+    DWORD m_1C;
+    DWORD m_20;
+    DWORD m_24;
+    DWORD m_28;
+    DWORD m_2C;
+    DWORD m_30;
+    DWORD m_34;
+    DWORD m_38;
+    DWORD m_3C;
+    XuiCommonListElement() { m_10 = 0; m_14 = 0; m_18 = 0; m_1C = 0; m_20 = 0; m_24 = 0; m_28 = 0; m_2C = 0; m_30 = 0; m_34 = 0; m_38 = 0; m_3C = 0; m_04 = 0; m_08 = 0; m_0C = 0; }
+    ~XuiCommonListElement(); // retail 826D4F40
 };
 template HRESULT CXuiClassBase<XuiCommonListElement>::Register(); // 826DB2C0
 
-class XuiProgressBarElement
+class XuiProgressBarElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiProgressBar"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiControl"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04, m_08, m_0C, m_10; WORD m_14, m_16; DWORD m_18, m_1C, m_20, m_24, m_28;
+    XuiProgressBarElement() { m_04 = 0; m_08 = 0; m_0C = 100; m_10 = 0; m_14 = 0x30; m_16 = 0; }
 };
 template HRESULT CXuiClassBase<XuiProgressBarElement>::Register(); // 826DB368
 
-class XuiSliderElement
+class XuiSliderElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiSlider"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiControl"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04, m_08, m_0C, m_10, m_14, m_18, m_1C, m_20, m_24, m_28, m_2C; WCHAR m_30, m_32; DWORD m_34, m_38, m_3C, m_40, m_44, m_48;
+    XuiSliderElement() { m_14 = 100; m_04 = 0; m_10 = 0; m_18 = 0; m_1C = 1; m_30 = 0x30; m_20 = 0; m_24 = 0; m_28 = 0; m_2C = 0; m_32 = 0; m_48 = 0; m_08 = 0; m_0C = 0; }
 };
 template HRESULT CXuiClassBase<XuiSliderElement>::Register(); // 826DB410
 
-class XuiEditElement
+class XuiEditElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiEdit"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiControl"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04;
+    DWORD m_08;
+    DWORD m_0C;
+    DWORD m_10;
+    DWORD m_14;
+    DWORD m_18;
+    DWORD m_1C;
+    DWORD m_20;
+    DWORD m_24;
+    DWORD m_28;
+    DWORD m_2C;
+    DWORD m_30;
+    DWORD m_34;
+    DWORD m_38;
+    DWORD m_3C;
+    DWORD m_40;
+    DWORD m_44;
+    DWORD m_48;
+    DWORD m_4C;
+    DWORD m_50;
+    DWORD m_54;
+    DWORD m_58;
+    DWORD m_5C;
+    DWORD m_60;
+    DWORD m_64;
+    DWORD m_68;
+    DWORD m_6C;
+    DWORD m_70;
+    DWORD m_74;
+    DWORD m_78;
+    DWORD m_7C;
+    DWORD m_80;
+    DWORD m_84;
+    DWORD m_88;
+    DWORD m_8C;
+    DWORD m_90;
+    DWORD m_94;
+    DWORD m_98;
+    DWORD m_9C;
+    DWORD m_A0;
+    DWORD m_A4;
+    DWORD m_A8;
+    DWORD m_AC;
+    DWORD m_B0;
+    DWORD m_B4;
+    DWORD m_B8;
+    DWORD m_BC;
+    DWORD m_C0;
+    DWORD m_C4;
+    DWORD m_C8;
+    DWORD m_CC;
+    XuiEditElement(); // retail 826D5C28
 };
 template HRESULT CXuiClassBase<XuiEditElement>::Register(); // 826DB4B8
 
-class XuiImagePresenterElement
+class XuiImagePresenterElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiImagePresenter"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiImagePresenterElement>::Register(); // 826DB6B0
 
-class XuiImageElement
+class XuiImageElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiImage"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiImageElement>::Register(); // 826DB758
 
-class XuiTabSceneElement
+class XuiTabSceneElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiTabScene"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiScene"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04, m_08; int m_0C; DWORD m_10, m_14;
+    XuiTabSceneElement() { m_04 = 0; m_08 = 1; m_0C = -1; m_10 = 0; m_14 = 1; }
 };
 template HRESULT CXuiClassBase<XuiTabSceneElement>::Register(); // 826DB800
 
-class XuiNineGridElement
+class XuiNineGridElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiNineGrid"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04; char* m_p08; DWORD m_0C, m_10, m_14, m_18; void* m_p1C; DWORD m_20; DWORD m_aRest[112];
+    XuiNineGridElement() { m_04 = 2; m_p08 = 0; m_p1C = 0; m_0C = 0; m_10 = 0; m_14 = 0; m_18 = 0; m_20 = 0; }
 };
 template HRESULT CXuiClassBase<XuiNineGridElement>::Register(); // 826DB8A8
 
-class XuiCanvasElement
+class XuiCanvasElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiCanvas"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    char* m_p04; char* m_p08;
+    XuiCanvasElement() { m_p04 = 0; m_p08 = 0; }
+    ~XuiCanvasElement() { if (m_p04) XuiDelete(m_p04); if (m_p08) XuiDelete(m_p08); }
 };
 template HRESULT CXuiClassBase<XuiCanvasElement>::Register(); // 826DA308
 
-class XuiLabelElement
+class XuiLabelElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiLabel"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiControl"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiLabelElement>::Register(); // 826DA458
 
-class XuiVisualElement
+class XuiVisualElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiVisual"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    char* m_p04;
+    XuiVisualElement() { m_p04 = 0; }
+    ~XuiVisualElement() { if (m_p04) XuiDelete(m_p04); }
 };
 template HRESULT CXuiClassBase<XuiVisualElement>::Register(); // 826DA650
 
-class XuiBackButtonElement
+class XuiBackButtonElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiBackButton"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiButton"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiBackButtonElement>::Register(); // 826DA968
 
-class XuiRadioGroupElement
+class XuiRadioGroupElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiRadioGroup"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiControl"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    char* m_p04; char* m_p08;
+    XuiRadioGroupElement() { m_p04 = 0; m_p08 = 0; }
+    ~XuiRadioGroupElement() { if (m_p04) XuiDelete(m_p04); if (m_p08) XuiDelete(m_p08); }
 };
 template HRESULT CXuiClassBase<XuiRadioGroupElement>::Register(); // 826DAC50
 
-class XuiGroupElement
+class XuiGroupElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiGroup"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiGroupElement>::Register(); // 826DADA0
 
-class XuiTransitionElement
+class XuiTransitionElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiTransition"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04;
+    DWORD m_08;
+    DWORD m_0C;
+    DWORD m_10;
+    DWORD m_14;
+    DWORD m_18;
+    DWORD m_1C;
+    DWORD m_20;
+    DWORD m_24;
+    XuiTransitionElement() { m_04 = 0; m_08 = 0; m_0C = 0; m_10 = 0; m_14 = 0; m_18 = 0; }
 };
 template HRESULT CXuiClassBase<XuiTransitionElement>::Register(); // 826DAEF0
 
-class XuiCaretElement
+class XuiCaretElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiCaret"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiControl"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+
 };
 template HRESULT CXuiClassBase<XuiCaretElement>::Register(); // 826DB560
 
-class XuiMessageBoxElement
+class XuiMessageBoxElement : public CXuiElementAlloc
 {
 public:
     static LPCWSTR GetXuiClassName() { return L"XuiMessageBox"; }
     static LPCWSTR GetXuiBaseClassName() { return L"XuiScene"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
+    HRESULT ObjectProc(XUIMessage* pMessage);
+    DWORD m_04, m_08, m_0C;
 };
 template HRESULT CXuiClassBase<XuiMessageBoxElement>::Register(); // 826DB608
 
