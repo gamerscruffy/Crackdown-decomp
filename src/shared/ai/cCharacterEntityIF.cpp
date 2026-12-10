@@ -10,6 +10,7 @@
 #include "script/cExposeObject.h"
 #include "ai/missionmanager/cMission.h"
 #include "rws/attributes.h"
+#include "script/cExposeManager.h"
 #include "rwlegacy/src/plcore/bastream.h"
 
 Fun_Runtime::cClass* cCharacterEntityIF::StaticCreateClass()
@@ -185,47 +186,143 @@ void cExposedEnum_eAttackState::Expose(lua_State* L)
 }
 
 // retail 82159830: script "IsTargetInRange". Asks the equipment about the object held at +0x124.
-bool cCharacterEntityIF::IsTargetInRange(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cCharacterEntityIF::IsTargetInRange(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
     cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
-    return pEquipment->IsTargetInRange(static_cast<cGameBase*>(pHost), fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z),
-                         Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    Fun_Runtime::Vec3 target(vTarget.x, vTarget.y, vTarget.z);
+    Fun_Runtime::Vec3 from(vFrom.x, vFrom.y, vFrom.z);
+    return pEquipment->IsTargetInRange(static_cast<cGameBase*>(pHost), pTarget, from, target);
 }
 
 // retail 821598C0: script "IsTargetTooClose". Asks the equipment about the object held at +0x124.
-bool cCharacterEntityIF::IsTargetTooClose(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cCharacterEntityIF::IsTargetTooClose(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
-    if (!*(reinterpret_cast<const bool*>(this) + 0xA98))
+    Fun_Runtime::Vec3 target(vTarget.x, vTarget.y, vTarget.z);
+    Fun_Runtime::Vec3 from(vFrom.x, vFrom.y, vFrom.z);
+    if (*(reinterpret_cast<const bool*>(this) + 0xA98))
     {
-        return false;
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+        return pEquipment->IsTargetTooClose(static_cast<cGameBase*>(pHost), pTarget, from, target);
     }
-    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
-    return pEquipment->IsTargetTooClose(static_cast<cGameBase*>(pHost), fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z),
-                         Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    return false;
 }
 
 // retail 82159970: script "IsTargetAreaClear". Asks the equipment about the object held at +0x124.
-bool cCharacterEntityIF::IsTargetAreaClear(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cCharacterEntityIF::IsTargetAreaClear(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
-    if (!*(reinterpret_cast<const bool*>(this) + 0xA99))
+    Fun_Runtime::Vec3 target(vTarget.x, vTarget.y, vTarget.z);
+    Fun_Runtime::Vec3 from(vFrom.x, vFrom.y, vFrom.z);
+    if (*(reinterpret_cast<const bool*>(this) + 0xA99))
     {
-        return true;
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+        return pEquipment->IsTargetAreaClear(static_cast<cGameBase*>(pHost), pTarget, from, target);
     }
-    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
-    return pEquipment->IsTargetAreaClear(static_cast<cGameBase*>(pHost), fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z),
-                         Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    return true;
 }
 
 // retail 82159A20: script "IsTargetPathClear". Asks the equipment about the object held at +0x124.
-bool cCharacterEntityIF::IsTargetPathClear(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cCharacterEntityIF::IsTargetPathClear(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
-    if (!*(reinterpret_cast<const bool*>(this) + 0xA9A))
+    Fun_Runtime::Vec3 target(vTarget.x, vTarget.y, vTarget.z);
+    Fun_Runtime::Vec3 from(vFrom.x, vFrom.y, vFrom.z);
+    if (*(reinterpret_cast<const bool*>(this) + 0xA9A))
+    {
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+        return pEquipment->IsTargetPathClear(static_cast<cGameBase*>(pHost), pTarget, from, target);
+    }
+    return true;
+}
+
+inline bool cCharacterEntityIF::IsTargetInRange(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom,
+                                              const Fun_Runtime::Vec3& vTarget)
+{
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+    return pEquipment->IsTargetInRange(static_cast<cGameBase*>(pHost), pTarget, vFrom, vTarget);
+}
+
+inline bool cCharacterEntityIF::IsTargetTooClose(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom,
+                                              const Fun_Runtime::Vec3& vTarget)
+{
+    if (*(reinterpret_cast<const bool*>(this) + 0xA98))
+    {
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+        return pEquipment->IsTargetTooClose(static_cast<cGameBase*>(pHost), pTarget, vFrom, vTarget);
+    }
+    return false;
+}
+
+inline bool cCharacterEntityIF::IsTargetAreaClear(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom,
+                                              const Fun_Runtime::Vec3& vTarget)
+{
+    if (*(reinterpret_cast<const bool*>(this) + 0xA99))
+    {
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+        return pEquipment->IsTargetAreaClear(static_cast<cGameBase*>(pHost), pTarget, vFrom, vTarget);
+    }
+    return true;
+}
+
+inline bool cCharacterEntityIF::IsTargetPathClear(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom,
+                                              const Fun_Runtime::Vec3& vTarget)
+{
+    if (*(reinterpret_cast<const bool*>(this) + 0xA9A))
+    {
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+        return pEquipment->IsTargetPathClear(static_cast<cGameBase*>(pHost), pTarget, vFrom, vTarget);
+    }
+    return true;
+}
+
+// retail 821597B8: the by-reference form of "IsTargetBlocked".
+__declspec(noinline) bool cCharacterEntityIF::IsTargetBlocked(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom,
+                                                              const Fun_Runtime::Vec3& vTarget, Fun_Runtime::Vec3& vHit, int& nHit,
+                                                              char& nSurface)
+{
+    if (*(reinterpret_cast<const bool*>(this) + 0xA9B))
+    {
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+        return pEquipment->IsTargetBlocked(static_cast<cGameBase*>(pHost), pTarget, vFrom, vTarget, vHit, nHit, nSurface);
+    }
+    return false;
+}
+
+// retail 82159AD0: script "IsTargetBlocked". The hit results are discarded.
+bool cCharacterEntityIF::IsTargetBlocked(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
+{
+    Fun_Runtime::Vec3 vHit(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
+    vHit.m_Vector.w = 1.0f;
+    int nHit = 0;
+    char nSurface = static_cast<char>(g_nLuaIntDefault);
+    Fun_Runtime::Vec3 target(vTarget.x, vTarget.y, vTarget.z);
+    Fun_Runtime::Vec3 from(vFrom.x, vFrom.y, vFrom.z);
+    return IsTargetBlocked(pEquipment, pTarget, from, target, vHit, nHit, nSurface);
+}
+
+// retail 821595B8: the by-reference form of "CanAttackTarget".
+__declspec(noinline) bool cCharacterEntityIF::CanAttackTarget(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom,
+                                                              const Fun_Runtime::Vec3& vTarget, unsigned int nFlags, bool bCheck)
+{
+    int nHit = 0;
+    Fun_Runtime::Vec3 vHit(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
+    vHit.m_Vector.w = 1.0f;
+    char nSurface = static_cast<char>(g_nLuaIntDefault);
+    Fun_Runtime::Vec3 vStart = pEquipment->Unmodelled3AC(vFrom, vTarget, nFlags, bCheck);
+    if (IsTargetInRange(pEquipment, pTarget, vStart, vTarget) && !IsTargetTooClose(pEquipment, pTarget, vStart, vTarget)
+        && IsTargetAreaClear(pEquipment, pTarget, vStart, vTarget) && IsTargetPathClear(pEquipment, pTarget, vStart, vTarget)
+        && !IsTargetBlocked(pEquipment, pTarget, vStart, vTarget, vHit, nHit, nSurface))
     {
         return true;
     }
-    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
-    return pEquipment->IsTargetPathClear(static_cast<cGameBase*>(pHost), fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z),
-                         Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    return false;
+}
+
+// retail 82159B88: script "CanAttackTarget".
+bool cCharacterEntityIF::CanAttackTarget(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags,
+                                         bool bCheck)
+{
+    Fun_Runtime::Vec3 target(vTarget.x, vTarget.y, vTarget.z);
+    Fun_Runtime::Vec3 from(vFrom.x, vFrom.y, vFrom.z);
+    return CanAttackTarget(pEquipment, pTarget, from, target, nFlags, bCheck);
 }
 
 // retail 82159BF8: out of line (LTCG would inline it here, so noinline keeps retail's call).

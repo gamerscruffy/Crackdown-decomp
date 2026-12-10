@@ -2697,3 +2697,6 @@ XuiRegisterClass 826D8710
 ?_Buy@?$vector@_KV?$cAllocator@_K$0EA@@Fun_Runtime@@@std@@IAA_NI@Z 82450F00
 ??0?$list@PAVcTeam@@V?$cAllocator@PAVcTeam@@$0CG@@Fun_Runtime@@@std@@QAA@XZ 8258E988
 # S149 automap (byte + callee match)
+# CharacterEntityIF script / by-reference overloads (same demangled name)
+?CanAttackTarget@cCharacterEntityIF@@QAA_NPAVcDynamicBody@@PAVcGameBase@@ABVVec3@Fun_Runtime@@2I_N@Z 821595B8
+?CanAttackTarget@cCharacterEntityIF@@QAA_NPAVcDynamicBody@@PAVcGameBase@@UsFloat3@@2I_N@Z 82159B88

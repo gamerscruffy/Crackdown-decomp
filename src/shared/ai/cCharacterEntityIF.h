@@ -71,10 +71,22 @@ public:
     bool CanLeanOverWall(void* pRooftopInfo, sFloat3 vPosition);                                        // retail 8213F848
     bool IsPositionInViewCone(sFloat3 vPosition);                                                       // retail 8213F480
     void SetViewingAngle(float fDegrees);                                                               // retail 82155A18
-    bool IsTargetInRange(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 82159830
-    bool IsTargetTooClose(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 821598C0
-    bool IsTargetAreaClear(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 82159970
-    bool IsTargetPathClear(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 82159A20
+    bool IsTargetInRange(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget); // retail 82159830
+    bool IsTargetTooClose(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget); // retail 821598C0
+    bool IsTargetAreaClear(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget); // retail 82159970
+    bool IsTargetPathClear(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget); // retail 82159A20
+    bool IsTargetBlocked(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget);   // retail 82159AD0
+    bool IsTargetBlocked(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget,
+                         Fun_Runtime::Vec3& vHit, int& nHit, char& nSurface); // retail 821597B8
+    bool CanAttackTarget(cDynamicBody* pEquipment, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags,
+                         bool bCheck); // retail 82159B88
+    bool CanAttackTarget(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget,
+                         unsigned int nFlags, bool bCheck); // retail 821595B8
+    // Inlined into CanAttackTarget.
+    bool IsTargetInRange(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
+    bool IsTargetTooClose(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
+    bool IsTargetAreaClear(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
+    bool IsTargetPathClear(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
 
     // retail 82155AA0, PROVISIONAL name, declared only (236 bytes: time-sliced 82A13D68 raycast 82494600 from the
     // owner): whether vPosition is in sight. cAiTargetPositionInfo::CalcTargetVisibilityInfo passes it by value.

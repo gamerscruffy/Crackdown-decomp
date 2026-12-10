@@ -18,6 +18,8 @@ template <int N> class cUnmodelledVirtuals : public cUnmodelledVirtuals<N - 1>
 };
 template <> class cUnmodelledVirtuals<0> {};
 
+extern int g_nDefaultSurface82C626B0; // retail 82C626B0 (PROVISIONAL)
+
 class cDynamicBody : public cUnmodelledVirtuals<0x3A8 / 4>
 {
 public:
@@ -28,17 +30,21 @@ public:
 
     // Target queries registered as script methods by 824847E0 (retail's script names). The by-value forms are the script
     // wrappers; the by-reference forms call the virtuals at the noted slots.
-    bool CanAttackTarget(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags, bool bCheck);
-    virtual bool CanAttackTarget(cGameBase* pTarget, float fRange, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget, unsigned int nFlags, bool bCheck); // +0x3A8
-    virtual void Unmodelled3AC();
-    bool IsTargetInRange(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget);
-    virtual bool IsTargetInRange(cGameBase* pTarget, float fRange, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3B0
-    bool IsTargetTooClose(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget);
-    virtual bool IsTargetTooClose(cGameBase* pTarget, float fRange, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3B4
-    bool IsTargetAreaClear(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget);
-    virtual bool IsTargetAreaClear(cGameBase* pTarget, float fRange, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3B8
-    bool IsTargetPathClear(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget);
-    virtual bool IsTargetPathClear(cGameBase* pTarget, float fRange, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3BC
+    bool CanAttackTarget(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags, bool bCheck);
+    virtual bool CanAttackTarget(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget, unsigned int nFlags, bool bCheck); // +0x3A8
+    // PROVISIONAL name: returns the point to test from.
+    virtual Fun_Runtime::Vec3 Unmodelled3AC(const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget, unsigned int nFlags, bool bCheck);
+    bool IsTargetInRange(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget);
+    virtual bool IsTargetInRange(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3B0
+    bool IsTargetTooClose(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget);
+    virtual bool IsTargetTooClose(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3B4
+    bool IsTargetAreaClear(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget);
+    virtual bool IsTargetAreaClear(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3B8
+    bool IsTargetPathClear(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget);
+    virtual bool IsTargetPathClear(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget); // +0x3BC
+    bool IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget); // retail 824876E0
+    virtual bool IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget,
+                                 Fun_Runtime::Vec3& vHit, int& nHit, char& nSurface); // +0x3C0
 };
 
 #endif // CDYNAMICBODY_H

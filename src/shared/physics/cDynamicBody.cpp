@@ -33,31 +33,43 @@ public:
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDynamicBody_cBody(*cDynamicBody::StaticCreateClass(), *cBody::StaticCreateClass());
 
 // retail 82487500: script "IsTargetInRange".
-bool cDynamicBody::IsTargetInRange(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cDynamicBody::IsTargetInRange(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
-    return IsTargetInRange(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    return IsTargetInRange(pOwner, pTarget, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
 }
 
 // retail 82487578: script "IsTargetTooClose".
-bool cDynamicBody::IsTargetTooClose(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cDynamicBody::IsTargetTooClose(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
-    return IsTargetTooClose(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    return IsTargetTooClose(pOwner, pTarget, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
 }
 
 // retail 824875F0: script "IsTargetAreaClear".
-bool cDynamicBody::IsTargetAreaClear(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cDynamicBody::IsTargetAreaClear(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
-    return IsTargetAreaClear(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    return IsTargetAreaClear(pOwner, pTarget, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
 }
 
 // retail 82487668: script "IsTargetPathClear".
-bool cDynamicBody::IsTargetPathClear(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+bool cDynamicBody::IsTargetPathClear(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
 {
-    return IsTargetPathClear(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+    return IsTargetPathClear(pOwner, pTarget, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+}
+
+// retail 824876E0: script "IsTargetBlocked". The hit results are discarded.
+bool cDynamicBody::IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget)
+{
+    int nHit = 0;
+    Fun_Runtime::Vec3 vHit(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
+    vHit.m_Vector.w = 1.0f;
+    char nSurface = static_cast<char>(g_nDefaultSurface82C626B0);
+    Fun_Runtime::Vec3 target(vTarget.x, vTarget.y, vTarget.z);
+    Fun_Runtime::Vec3 from(vFrom.x, vFrom.y, vFrom.z);
+    return IsTargetBlocked(pOwner, pTarget, from, target, vHit, nHit, nSurface);
 }
 
 // retail 824877A0: script "CanAttackTarget".
-bool cDynamicBody::CanAttackTarget(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags, bool bCheck)
+bool cDynamicBody::CanAttackTarget(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags, bool bCheck)
 {
-    return CanAttackTarget(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z), nFlags, bCheck);
+    return CanAttackTarget(pOwner, pTarget, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z), nFlags, bCheck);
 }
