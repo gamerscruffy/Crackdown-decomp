@@ -530,6 +530,7 @@ void cCharacterEntityIF::SetScaledMovementSpeed(float fNearDistance, float fFarD
 
     cAiTargetInfo* pTargetInfo = m_TargetStack.RetTargetInfo();
     float fZero = *reinterpret_cast<float*>(reinterpret_cast<char*>(&g_nLuaIntDefault) + 0x10);
+    // ORIGINAL BUG: RetDistance is called on a null target info when the target stack is empty.
     float fDistance = pTargetInfo->RetDistance();
 
     float fLow;
