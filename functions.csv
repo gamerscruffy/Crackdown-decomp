@@ -435,9 +435,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82157B20,104,3,0,matched,cCharacterEntityIF::Wander
 0x82157B88,100,3,0,matched,cCharacterEntityIF::LocalWander
 0x82157D98,132,5,0,matched,cCharacterEntityIF::UpperBodyAnimateAndMove
-0x82157E20,152,5,0,todo,sub_82157E20
-0x82157EE0,676,6,0,todo,sub_82157EE0
-0x82158188,396,5,0,todo,sub_82158188
+0x82157E20,152,5,0,matched,cCharacterEntityIF::SetCharacterState
+0x82157EE0,676,6,0,functional,cCharacterEntityIF::SetScaledMovementSpeed
+0x82158188,396,5,0,matched,cCharacterEntityIF::SetMovementType
 0x82158318,156,5,0,todo,sub_82158318
 0x821583B8,64,3,0,functional,cCharacterEntityIF::EquipItem
 0x82158458,56,3,0,functional,MapMemberF4

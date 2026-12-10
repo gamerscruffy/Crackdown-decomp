@@ -10,13 +10,7 @@ class cGameBase;
 namespace Fun_Runtime { class cClass; }
 namespace RWS { class CAttributeHandler; class CAttributePacket; }
 
-// Stands for N virtuals that are not modelled, so the ones after them land in their retail slots.
-template <int N> struct cUnmodelledSlot;
-template <int N> class cUnmodelledVirtuals : public cUnmodelledVirtuals<N - 1>
-{
-    virtual void Unmodelled(cUnmodelledSlot<N>*);
-};
-template <> class cUnmodelledVirtuals<0> {};
+#include "fundamental/cUnmodelledVirtuals.h"
 
 extern int g_nDefaultSurface82C626B0; // retail 82C626B0 (PROVISIONAL)
 

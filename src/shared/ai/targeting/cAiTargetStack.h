@@ -40,6 +40,9 @@ public:
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pTarget;
     cTargetInfoVector m_TargetInfoStack; // +0x14 PROVISIONAL name: active info is back() (SetTargetInfo)
     cTargetInfoVector m_TargetInfos; // +0x24 PROVISIONAL name
+
+    // PROVISIONAL name: the active info, or 0.
+    cAiTargetInfo* RetTargetInfo() const { return m_TargetInfoStack.size() != 0 ? m_TargetInfoStack.back() : 0; }
 };
 
 #endif // AI_CAITARGETSTACK_H

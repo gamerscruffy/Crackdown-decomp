@@ -17,6 +17,10 @@ class cMission;
 class cPatrol;
 class cGameBase;
 class cDynamicBody;
+namespace CHARACTER
+{
+    class cCharacter;
+}
 namespace AI
 {
     class cAgent;
@@ -104,6 +108,18 @@ public:
                          bool bCheck); // retail 82159B88
     bool CanAttackTarget(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget,
                          unsigned int nFlags, bool bCheck); // retail 821595B8
+    // retail 82157E20: script "SetCharacterState".
+    void SetCharacterState(unsigned int nState);
+    // retail 82158188: script "SetMovementType": stores the type and sets the speed from the character's range.
+    void SetMovementType(unsigned char nMovementType);
+    // retail 82157EE0: script "SetScaledMovementSpeed": picks speed and type from the distance to the top target.
+    void SetScaledMovementSpeed(float fNearDistance, float fFarDistance, float fRandomSpeed);
+    // retail 82158318, PROVISIONAL name, declared only: hands the speed to the movement agent and view point.
+    void SetMovementSpeed(float fSpeed);
+
+    // PROVISIONAL name: the character behind the host at +0x124.
+    CHARACTER::cCharacter* RetCharacter() const;
+
     // Movement script methods (registered by 82151130).
     void PatrolTo(sFloat3 vPosition);                                          // retail 821571F0
     void MoveTo(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout);   // retail 821573A0
@@ -157,7 +173,10 @@ public:
     // (cAiTargetPositionInfo 821F2C40/821F6D30 copy it; the AI time-slicer 82178CA8 is also handed it).
     unsigned char* m_pUnknown9D4;
     unsigned char* m_pCharacterBrain; // +0x9D8 (CD2 name; class not modelled)
-    unsigned char m_Unknown9DC[0xA84 - 0x9DC];
+    unsigned char m_Unknown9DC[0x9E8 - 0x9DC];
+    int m_nMovementType;         // +0x9E8 (CD2 name)
+    float m_fMovementSpeedBlend; // +0x9EC PROVISIONAL name: position between the type's minimum and maximum speed
+    unsigned char m_Unknown9F0[0xA84 - 0x9F0];
     void* m_pRooftopInfo;       // +0xA84 PROVISIONAL type (82159258 asserts "pRooftopInfo" on it; cAiTargetInfo::SetFlags reads it)
     unsigned char m_UnknownA88[0xA90 - 0xA88];
     bool m_bMissionIsCMission;  // +0xA90 PROVISIONAL name: the mission is a cMission (IsA)

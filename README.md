@@ -18,9 +18,9 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 5942 | 21.61 % | 746,616 | 7.49 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2715 | 9.87 % | 548,852 | 5.50 % |
-| `todo` | 18840 | 68.52 % | 8,676,584 | 87.01 % |
+| `matched`: byte-identical when built with the XDK | 5944 | 21.62 % | 747,164 | 7.49 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2716 | 9.88 % | 549,528 | 5.51 % |
+| `todo` | 18837 | 68.51 % | 8,675,360 | 87.00 % |
 
 **Rough estimate: about 10 % done by code size** (31.5 % of functions and 13.0 % of code bytes decompiled; 21.6 % of functions and 7.5 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
@@ -28,7 +28,7 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 About 4,500 more functions that are unmodified XDK library code now carry their library names (`tools/libmatch.py`,
 `tools/libprop.py`, `tools/libapply.py`); they stay `todo` because no source of ours builds them.
 
-These numbers come from `functions.csv` (as of 2026-12-10, S160).
+These numbers come from `functions.csv` (as of 2026-12-10, S161).
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`
