@@ -95,6 +95,12 @@ public:
     // retail 82170068 (name from retail strings): whether pEntity may be added (or re-rated) as an enemy with status
     // nStatus, judged by the team's targeting scalars.
     bool CanAddEnemy(cGameBase* pEntity, unsigned int nStatus);
+    // retail 82170190, 821702E8, 82170410, 82170538 (names from the script method strings): pNPC reports about
+    // pEntity at vecPosition; calls the script method of the same name and posts the matching event.
+    void OnNPCInFriendlyFire(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    void OnNPCHeardSuspiciousSound(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    void OnNPCAttacked(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    void OnNPCDetectedEnemy(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
     void SetOwnedVehicle(cGameBase* pVehicle);       // retail 82170660 (script name)
     void AcquireOwnedVehicle(cGameBase* pVehicle);   // retail 821706E0 PROVISIONAL name
     void ReleaseOwnedVehicle();                      // retail 82170838 PROVISIONAL name

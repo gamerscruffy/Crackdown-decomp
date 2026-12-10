@@ -13,6 +13,7 @@
 #include "ai/aieventmanager/cTeamEnemyRemovedEvent.h"
 #include "ai/aieventmanager/cTeamMemberRemovedEvent.h"
 #include "ai/aieventmanager/cAIEvent.h"
+#include "ai/aieventmanager/cNPCEvent.h"
 #include "script/cExposeManager.h"
 #include "script/cScriptManager.h"
 #include "gamemanager/cGameManager.h"
@@ -994,6 +995,88 @@ bool cTeam::CanAddEnemy(cGameBase* pEntity, unsigned int nStatus)
     }
 refuse:
     return false;
+}
+
+extern void sub_82A13D68(); // retail 82A13D68 (creates its singleton on first use)
+extern float Glob_82D1FF20; // retail 82D1FF20: running estimated AI time
+extern float Glob_82D30FE8[]; // retail 82D30FE8: estimated cost per AI job
+// Inlined copy of retail 82163F88.
+static __forceinline void AddEstimatedAiTime(int nJob)
+{
+    float fCost = Glob_82D30FE8[nJob];
+    sub_82A13D68();
+    Glob_82D1FF20 += fCost;
+}
+
+// retail 82170190
+void cTeam::OnNPCInFriendlyFire(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (pEntity == 0)
+    {
+        if (m_Enemies.size() != 0)
+            return;
+    }
+    else if (!CanAddEnemy(pEntity, 1))
+    {
+        return;
+    }
+    AddEstimatedAiTime(5);
+    cScriptHost* pSourceHost = pNPC;
+    cScriptHost* pEntityHost = pEntity;
+    CallMethod("OnNPCInFriendlyFire", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cFriendlyFireEvent(pNPC, pEntity, vecPosition));
+    }
+}
+
+// retail 821702E8
+void cTeam::OnNPCHeardSuspiciousSound(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (!CanAddEnemy(pEntity, 2))
+        return;
+    AddEstimatedAiTime(5);
+    cScriptHost* pSourceHost = pNPC;
+    cScriptHost* pEntityHost = pEntity;
+    CallMethod("OnNPCHeardSuspiciousSound", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cHeardSuspiciousSoundEvent(pNPC, pEntity, vecPosition));
+    }
+}
+
+// retail 82170410
+void cTeam::OnNPCAttacked(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (!CanAddEnemy(pEntity, 3))
+        return;
+    AddEstimatedAiTime(5);
+    cScriptHost* pSourceHost = pNPC;
+    cScriptHost* pEntityHost = pEntity;
+    CallMethod("OnNPCAttacked", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cAttackedEvent(pNPC, pEntity, vecPosition));
+    }
+}
+
+// retail 82170538
+void cTeam::OnNPCDetectedEnemy(cGameBase* pNPC, cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (!CanAddEnemy(pEntity, 4))
+        return;
+    AddEstimatedAiTime(5);
+    cScriptHost* pSourceHost = pNPC;
+    cScriptHost* pEntityHost = pEntity;
+    CallMethod("OnNPCDetectedEnemy", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cEnemyDetectedEvent(pNPC, pEntity, vecPosition));
+    }
 }
 
 // retail 82170660: script "SetOwnedVehicle". Drops the old vehicle (and its event subscriptions) and takes the new one.

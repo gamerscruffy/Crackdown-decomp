@@ -8,6 +8,8 @@
 #include "ai/cAiPlayer.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "ai/aieventmanager/cAIEvent.h"
+#include "ai/aieventmanager/cNPCEvent.h"
+#include "ai/Team/cTeam.h"
 #include "script/cExposeManager.h"
 #include "fundamental/tGlobalConstants.h"
 
@@ -191,6 +193,99 @@ void cAiPlayer::UnsubscribeFromEvents()
         m_pObjectApproachingSubscription = pHost->Unsubscribe(m_pObjectApproachingSubscription);
         m_pSetOnFireSubscription = pHost->Unsubscribe(m_pSetOnFireSubscription);
         m_bSubscribedToEvents = false;
+    }
+}
+
+extern void sub_82163F88(int nJob); // retail 82163F88: adds job nJob's cost to the estimated AI time
+
+// retail 8214E338: a player in a team hands the report to the team; a lone player judges and posts it itself.
+void cAiPlayer::OnNPCInFriendlyFire(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (m_pTeam != 0)
+    {
+        m_pTeam->OnNPCInFriendlyFire((cGameBase*)this, pEntity, vecPosition, pData);
+        return;
+    }
+    if (pEntity == 0)
+    {
+        if (m_nUnknownC60 != 0)
+            return;
+    }
+    else if (!CanAddEnemy(pEntity, 1))
+    {
+        return;
+    }
+    sub_82163F88(5);
+    cScriptHost* pSourceHost = RetScriptHost();
+    cScriptHost* pEntityHost = pEntity;
+    pSourceHost->CallMethod("OnNPCInFriendlyFire", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cFriendlyFireEvent(RetScriptHost(), pEntity, vecPosition));
+    }
+}
+
+// retail 8214E458
+void cAiPlayer::OnNPCHeardSuspiciousSound(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (m_pTeam != 0)
+    {
+        m_pTeam->OnNPCHeardSuspiciousSound((cGameBase*)this, pEntity, vecPosition, pData);
+        return;
+    }
+    if (!CanAddEnemy(pEntity, 2))
+        return;
+    sub_82163F88(5);
+    cScriptHost* pSourceHost = RetScriptHost();
+    cScriptHost* pEntityHost = pEntity;
+    pSourceHost->CallMethod("OnNPCHeardSuspiciousSound", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cHeardSuspiciousSoundEvent(RetScriptHost(), pEntity, vecPosition));
+    }
+}
+
+// retail 8214E560
+void cAiPlayer::OnNPCAttacked(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (m_pTeam != 0)
+    {
+        m_pTeam->OnNPCAttacked((cGameBase*)this, pEntity, vecPosition, pData);
+        return;
+    }
+    if (!CanAddEnemy(pEntity, 3))
+        return;
+    sub_82163F88(5);
+    cScriptHost* pSourceHost = RetScriptHost();
+    cScriptHost* pEntityHost = pEntity;
+    pSourceHost->CallMethod("OnNPCAttacked", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cAttackedEvent(RetScriptHost(), pEntity, vecPosition));
+    }
+}
+
+// retail 8214E668
+void cAiPlayer::OnNPCDetectedEnemy(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
+{
+    if (m_pTeam != 0)
+    {
+        m_pTeam->OnNPCDetectedEnemy((cGameBase*)this, pEntity, vecPosition, pData);
+        return;
+    }
+    if (!CanAddEnemy(pEntity, 4))
+        return;
+    sub_82163F88(5);
+    cScriptHost* pSourceHost = RetScriptHost();
+    cScriptHost* pEntityHost = pEntity;
+    pSourceHost->CallMethod("OnNPCDetectedEnemy", "ppvp", &pSourceHost, &pEntityHost, &vecPosition, &pData);
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        pManager->Post(new cEnemyDetectedEvent(RetScriptHost(), pEntity, vecPosition));
     }
 }
 

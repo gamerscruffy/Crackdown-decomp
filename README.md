@@ -19,16 +19,16 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
 | `matched`: byte-identical when built with the XDK | 5847 | 21.27 % | 736,560 | 7.39 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2683 | 9.76 % | 543,248 | 5.45 % |
-| `todo` | 18960 | 68.97 % | 8,691,792 | 87.17 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2691 | 9.79 % | 545,536 | 5.47 % |
+| `todo` | 18952 | 68.94 % | 8,689,504 | 87.14 % |
 
-**Rough estimate: about 10 % done by code size** (31.0 % of functions and 12.8 % of code bytes decompiled; 21.3 % of functions and 7.4 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
+**Rough estimate: about 10 % done by code size** (31.1 % of functions and 12.9 % of code bytes decompiled; 21.3 % of functions and 7.4 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 About 4,500 more functions that are unmodified XDK library code now carry their library names (`tools/libmatch.py`,
 `tools/libprop.py`, `tools/libapply.py`); they stay `todo` because no source of ours builds them.
 
-These numbers come from `functions.csv` (as of 2026-12-09, S149).
+These numbers come from `functions.csv` (as of 2026-12-09, S150).
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`

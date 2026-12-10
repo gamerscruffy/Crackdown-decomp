@@ -31,7 +31,17 @@ public:
     void AcquireOwnedVehicle(cGameBase* pVehicle); // retail 8214D880 PROVISIONAL name (as cTeam's)
     void ReleaseOwnedVehicle();                    // retail 8214D9E0 PROVISIONAL name (as cTeam's)
 
-    unsigned char m_UnknownAB0[0xBC8 - 0xAB0];
+    // retail 8214E338, 8214E458, 8214E560, 8214E668 (names from the script method strings).
+    void OnNPCInFriendlyFire(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    void OnNPCHeardSuspiciousSound(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    void OnNPCAttacked(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    void OnNPCDetectedEnemy(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    // retail 8214DFC0, PROVISIONAL name (as cTeam::CanAddEnemy). Declared only.
+    bool CanAddEnemy(cGameBase* pEntity, unsigned int nStatus);
+
+    unsigned char m_UnknownAB0[0xAE8 - 0xAB0];
+    class cTeam* m_pTeam;                       // +0xAE8 PROVISIONAL name
+    unsigned char m_UnknownAEC[0xBC8 - 0xAEC];
     cAIMemory<cAIDamageRecord> m_DamageCaused;  // +0xBC8 PROVISIONAL name: damage others did to this one (8216DA28, 8216F278)
     cAIMemory<cAIMemoryRecord> m_MemoryBDC;     // +0xBDC PROVISIONAL name (filled by 8214BF30)
     cAIMemory<cAIMemoryRecord> m_MemoryBF0;     // +0xBF0 PROVISIONAL name (filled by 8214C080)
@@ -50,7 +60,9 @@ public:
     cAIEventSubscription* m_pVehicleDamageSubscription;   // +0xC38 PROVISIONAL name: AIE_DAMAGE_TAKEN on the vehicle
     cAIEventSubscription* m_pVehiclePickedUpSubscription; // +0xC3C PROVISIONAL name: AIE_VEHICLE_PICKED_UP on it
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pOwnedVehicle; // +0xC40
-    unsigned char m_UnknownC50[0xC80 - 0xC50];
+    unsigned char m_UnknownC50[0xC60 - 0xC50];
+    unsigned int m_nUnknownC60;                 // +0xC60 nonzero: a friendly-fire report with no entity is dropped
+    unsigned char m_UnknownC64[0xC80 - 0xC64];
 };
 
 #endif // CAIPLAYER_H
