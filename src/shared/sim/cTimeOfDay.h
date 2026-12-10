@@ -7,6 +7,23 @@
 
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "script/cScriptHost.h"
+#include <set>
+
+// A scripted time-of-day event, kept in cTimeOfDay's set ordered by time (0x2C bytes).
+class cTODNotification : public cScriptHost
+{
+public:
+    // retail 825653B0. Builds the class descriptor on first use: class ID 1018, size 0x2C.
+    static Fun_Runtime::cClass* StaticCreateClass();
+
+    bool operator<(const cTODNotification& rhs) const { return m_fTime < rhs.m_fTime; }
+
+    unsigned int m_nUnknown1C;
+    float m_fTime; // +0x20 PROVISIONAL name: the set's ordering key
+    unsigned int m_nID; // +0x24 PROVISIONAL name: the argument of Ret/RemoveTimeOfDayEvent
+    unsigned int m_nUnknown28;
+};
 
 class cTimeOfDay
 {
@@ -14,6 +31,12 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82565148
     // retail 82565458. Builds the class descriptor on first use: class ID 1017, size 0x90.
     static Fun_Runtime::cClass* StaticCreateClass();
+
+    bool RemoveTimeOfDayEvent(unsigned int nID);                         // retail 825670C8 (script name)
+    const cTODNotification* RetTimeOfDayEvent(unsigned int nID) const;   // retail 82567160 (script name)
+
+    unsigned char m_Unknown00[0x80];
+    std::set<cTODNotification> m_Events; // +0x80
 };
 
 // retail 82DE4044: the time-of-day instance (defined in the legacy cDebugConsoleCommands4.cpp until cTimeOfDay.cpp

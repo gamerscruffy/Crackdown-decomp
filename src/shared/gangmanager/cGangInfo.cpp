@@ -5,13 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "ai/aiconstants.h" // header statics: this TU's initialiser run opens with them
 #include "fundamental/cClass.h"
-
-class cGangInfo
-{
-public:
-    // retail 823C7FA8. Builds the class descriptor on first use: class ID 1035, size 0x2FB0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
+#include "gangmanager/cGangInfo.h"
 
 Fun_Runtime::cClass* cGangInfo::StaticCreateClass()
 {
@@ -23,11 +17,12 @@ Fun_Runtime::cClass* cGangInfo::StaticCreateClass()
 // retail 82B24078: static initialiser caching the class descriptor in 830811E8 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cGangInfo = cGangInfo::StaticCreateClass();
 
-class cScriptHost
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8255CBA0
-};
-
 // retail 82B240A0: cGangInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGangInfo_cScriptHost(*cGangInfo::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 823CA158
+bool cGangInfo::IsInControl(sFloat3 vPosition) const
+{
+    sGangZone* pZone = g_pGangZoneOwner->m_pZoneMap->RetZoneAt(vPosition.x, vPosition.z);
+    return pZone && pZone->m_pGang == this;
+}

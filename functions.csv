@@ -6290,7 +6290,7 @@ address,size,prolog_insns,has_eh,status,name
 0x823C9148,148,3,0,todo,sub_823C9148
 0x823C9238,200,4,0,todo,sub_823C9238
 0x823C9F80,472,3,0,todo,sub_823C9F80
-0x823CA158,96,3,0,todo,sub_823CA158
+0x823CA158,96,3,0,functional,cGangInfo::IsInControl
 0x823CA1B8,444,3,0,todo,sub_823CA1B8
 0x823CA640,132,5,0,matched,Linear_823CA640
 0x823CA6C8,292,5,0,todo,sub_823CA6C8
@@ -6320,11 +6320,11 @@ address,size,prolog_insns,has_eh,status,name
 0x823CD098,356,3,0,todo,sub_823CD098
 0x823CD200,104,5,0,matched,DeletingDtor_823CD200
 0x823CD268,392,3,0,todo,sub_823CD268
-0x823CD400,144,3,0,todo,sub_823CD400
-0x823CD4A0,244,3,0,todo,sub_823CD4A0
-0x823CD598,224,6,0,todo,sub_823CD598
+0x823CD400,144,3,0,functional,cGangManager::RetGangInfoByName
+0x823CD4A0,244,3,0,functional,cGangManager::RetBossInfoByName
+0x823CD598,224,6,0,matched,cGangManager::RetNearestBossInfo
 0x823CD678,200,3,0,todo,sub_823CD678
-0x823CD750,100,3,0,todo,sub_823CD750
+0x823CD750,100,3,0,matched,cGangManager::RetGangInControl
 0x823CD7B8,100,3,0,todo,sub_823CD7B8
 0x823CD820,148,3,0,todo,sub_823CD820
 0x823CD8B8,148,3,0,todo,sub_823CD8B8
@@ -10518,8 +10518,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82566E28,248,3,0,todo,sub_82566E28
 0x82566F20,248,3,0,todo,sub_82566F20
 0x82567018,172,4,0,todo,sub_82567018
-0x825670C8,152,3,0,todo,sub_825670C8
-0x82567160,152,5,0,todo,sub_82567160
+0x825670C8,152,3,0,functional,cTimeOfDay::RemoveTimeOfDayEvent
+0x82567160,152,5,0,matched,cTimeOfDay::RetTimeOfDayEvent
 0x82567210,80,4,0,todo,sub_82567210
 0x82567280,88,4,0,todo,sub_82567280
 0x825672D8,104,4,0,matched,ContainerClear_825672D8
@@ -13894,7 +13894,7 @@ address,size,prolog_insns,has_eh,status,name
 0x826A38C0,196,5,0,functional,Linear_826A38C0
 0x826A3988,168,3,0,matched,cZoneManager::StaticCreateClass
 0x826A3A30,556,3,0,matched,ExposeMethods_826A3A30
-0x826A3C60,160,3,0,todo,sub_826A3C60
+0x826A3C60,160,3,0,functional,cZoneManager::RetNamedPopulationZone
 0x826A3E08,384,3,0,todo,sub_826A3E08
 0x826A3F88,104,5,0,matched,DeletingDtor_826A3F88
 0x826A3FF0,300,3,0,todo,sub_826A3FF0

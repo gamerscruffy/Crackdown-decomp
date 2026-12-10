@@ -7,13 +7,6 @@
 #include "fundamental/cClass.h"
 #include "sim/cTimeOfDay.h"
 
-class cTODNotification
-{
-public:
-    // retail 825653B0. Builds the class descriptor on first use: class ID 1018, size 0x2C.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
-
 Fun_Runtime::cClass* cTODNotification::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
@@ -37,12 +30,6 @@ Fun_Runtime::cClass* g_pClass_cTimeOfDay = cTimeOfDay::StaticCreateClass();
 // retail 82B38CB8: static initialiser registering the class with the RWS class factory (object 830C05A7).
 RWS_REGISTERCLASS(cTimeOfDay, 0x90);
 
-class cScriptHost
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8255CBA0
-};
-
 // retail 82B38B58: cTODNotification inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTODNotification_cScriptHost(*cTODNotification::StaticCreateClass(), *cScriptHost::StaticCreateClass());
 
@@ -57,3 +44,28 @@ public:
 
 // retail 82B38C50: cTimeOfDay inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTimeOfDay_cDebugPageHandler(*cTimeOfDay::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// retail 825670C8
+bool cTimeOfDay::RemoveTimeOfDayEvent(unsigned int nID)
+{
+    for (std::set<cTODNotification>::iterator it = m_Events.begin(); it != m_Events.end(); ++it)
+    {
+        if (it->m_nID == nID)
+        {
+            m_Events.erase(it);
+            return true;
+        }
+    }
+    return false;
+}
+
+// retail 82567160
+const cTODNotification* cTimeOfDay::RetTimeOfDayEvent(unsigned int nID) const
+{
+    for (std::set<cTODNotification>::const_iterator it = m_Events.begin(); it != m_Events.end(); ++it)
+    {
+        if (it->m_nID == nID)
+            return &*it;
+    }
+    return 0;
+}
