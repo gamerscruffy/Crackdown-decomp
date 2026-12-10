@@ -62,6 +62,8 @@ public:
     virtual Fun_Runtime::RetVal Virtual_94(const Fun_Runtime::Mtx* pLocation); // +0x94 retail 82395F08: clears m_fUnknown180 first
     virtual Fun_Runtime::RetVal TermForReuse();                          // +0x98 retail 82395EC8: clears m_fUnknown180 first
     // The first virtuals cGameBase adds; Burn's names and order (Burn has InitUIClump between them).
+    bool IsInCone(sFloat3 vPosition, float fDegrees); // retail 8239DC30 (script name "IsInCone")
+    bool IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians); // retail 82396BA8 (not decompiled)
     virtual Fun_Runtime::RetVal InitClump();                             // +0x104 retail 82395FD0
     virtual void TermClump();                                            // +0x108 retail 82396068
     // +0x10C..+0x1C4: slots of cGameBase's own vtable 8207F908, names unknown (placeholders keep later slots in place).

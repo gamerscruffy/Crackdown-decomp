@@ -36,7 +36,7 @@ void ExposeMethods_82394C18(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetFullHealth", MethodPayload(&cExposedTarget_82186E90::RetFullHealth)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetHealthFraction", MethodPayload(&cExposedTarget_82317F48::RetHealthFraction)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetFullHealthMultiplier", MethodPayload(&cExposedTarget_82283550::RetFullHealthMultiplier)));
-    pTable->m_Methods.push_back(CreateMethod("IsInCone", &cExposedTarget_8239DC30::IsInCone));
+    pTable->m_Methods.push_back(CreateMethod("IsInCone", static_cast<bool (cGameBase::*)(sFloat3, float)>(&cGameBase::IsInCone)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821784A8((int)"SetHealth", MethodPayload(&cGameBase::SetHealth)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821784A8((int)"SetFullHealth", MethodPayload(&cExposedTarget_82317D30::SetFullHealth)));
     pTable->m_Methods.push_back(CreateConstMethod("SetFullHealthMultiplier", &cExposedTarget_8239DBF0::SetFullHealthMultiplier));
@@ -353,4 +353,10 @@ cNonGameBase* cGameBase::RetCharacterOwner()
         return pOwner;
     }
     return 0;
+}
+
+// retail 8239DC30
+bool cGameBase::IsInCone(sFloat3 vPosition, float fDegrees)
+{
+    return IsInCone(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), fDegrees * 0.017453f);
 }

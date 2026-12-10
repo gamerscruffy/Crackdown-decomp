@@ -4,15 +4,7 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
-#include "fundamental/cClass.h"
-
-class cWorldManager
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826032C0
-    // retail 826039D0. Builds the class descriptor on first use: class ID 1549, size 0x4530.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
+#include "worldmanager/cWorldManager.h"
 
 Fun_Runtime::cClass* cWorldManager::StaticCreateClass()
 {
@@ -27,12 +19,6 @@ Fun_Runtime::cClass* g_pClass_cWorldManager = cWorldManager::StaticCreateClass()
 // retail 82B428E8: static initialiser registering the class with the RWS class factory (object 8319BB1A).
 RWS_REGISTERCLASS(cWorldManager, 0x4530);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B42818: cWorldManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWorldManager_cNonGameBase(*cWorldManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
@@ -44,3 +30,9 @@ public:
 
 // retail 82B42880: cWorldManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWorldManager_cDebugPageHandler(*cWorldManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// retail 82603348
+bool cWorldManager::IsCollisionLoadedAt(sFloat3 vPosition)
+{
+    return IsCollisionLoadedAt(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z));
+}

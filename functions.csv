@@ -5973,7 +5973,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8239DAF0,80,3,0,functional,cNonGameBase::Teleport
 0x8239DB88,104,4,0,matched,cNonGameBase::MakeNew
 0x8239DBF0,64,3,0,matched,ScriptSetFullHealthMultiplier
-0x8239DC30,80,3,0,todo,sub_8239DC30
+0x8239DC30,80,3,0,matched,cGameBase::IsInCone
 0x8239DCA0,104,4,0,matched,MakeNew_8239DCA0
 0x8239DD08,484,3,0,todo,sub_8239DD08
 0x8239DEF0,104,5,0,matched,DeletingDtor_8239DEF0
@@ -11949,7 +11949,7 @@ address,size,prolog_insns,has_eh,status,name
 0x826012D0,7432,3,0,todo,XMConvertFloatToHalfStream
 0x826030C0,380,2,0,todo,sub_826030C0
 0x826032C0,104,4,0,matched,cWorldManager::MakeNew
-0x82603348,68,3,0,todo,sub_82603348
+0x82603348,68,3,0,matched,cWorldManager::IsCollisionLoadedAt
 0x82603420,104,4,0,matched,cStaticEnvironment::MakeNew
 0x826034A0,120,5,0,todo,sub_826034A0
 0x826035C8,200,3,0,todo,cLOD4Environment::MakeNew

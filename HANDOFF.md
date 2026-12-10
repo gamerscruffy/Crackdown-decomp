@@ -1,8 +1,8 @@
 # HANDOFF
-Status (S151): 5877 matched, 2697 functional. 9 "matched" rows DIFF in a full build, same as before S151 (work/lost.py).
-S151: ~40 small (<=88 byte) accessors/wrappers added to owner files as free functions named sub_ADDR; most match first time.
-Next: continue that tier (work/small.py dumps candidates; ~200 left at 64..88 bytes), then work/pick.py owner files.
-ScriptGlue 8217xxxx thunks are sScriptMethodN/sScriptFunction::Call bodies, 43 shapes in 60; needs templates, not yet tried.
-2 .trail/learnings files from 2026-12-08 show deleted in the worktree (not by S151, uncommitted): ask the user.
+Status (S152): 5879 matched, 2697 functional. 9 "matched" rows DIFF in a full build, same as before (work/lost.py).
+User rule: every function worked on must carry its real retail name. No new sub_ADDR free functions.
+Name sources: script registration strings (~80 todo targets in ScriptMethodExposures.cpp), Class::Method strings (Massive SDK 82A9CFE0+).
+S152 tried cRoute::IsObjectUsingRoute + cNonGameBase::IsInsideAnyActivityVolume: diff and cost 17 matches, reverted (work/cRoute.h.s152).
+After a batch compare full build logs with an untouched baseline (work/cmp.py). Build: `python -I work/runbuild.py --all`.
+3 .trail/learnings files from 2026-12-08 show deleted in the worktree (not by S151/S152, uncommitted): ask the user.
 Older: XUI ctor/delete diffs; 142 libmatch relocation conflicts; AI::Spawn needs Vec3 by-value ABI.
-Run builds via `python -I work/runbuild.py`.
