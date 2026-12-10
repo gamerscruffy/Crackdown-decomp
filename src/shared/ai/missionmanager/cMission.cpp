@@ -101,7 +101,7 @@ cMission::cMission(int nUnknown28, const char* pName, int nUnknownA4, const char
     m_nUnknownA4 = nUnknownA4;
     m_fUnknownAC = 60.0f;
     m_bUnknown9C = false;
-    m_nUnknownA0 = 0;
+    m_nGraph = 0;
     m_nUnknownA8 = 0;
     m_fUnknownB0 = g_MissionDefaults_82BADDC8.m_fFloat10;
     m_nUnknownB4 = g_MissionDefaults_82BADDC8.m_nWord0;
@@ -120,4 +120,43 @@ void cMission::OnSave(void* pStream)
 {
     CallMethod("OnSave", "p", &pStream);
     cMissionSaveIF::OnSave(pStream);
+}
+
+// Finds a graph by name; declared only (PROVISIONAL names).
+class cGraphLookup
+{
+public:
+    int RetGraph(const Fun_Runtime::cString& rName); // retail 821C4CF0
+};
+struct sGraphOwner
+{
+    unsigned char m_Unknown00[0x158];
+    cGraphLookup* m_pGraphs; // +0x158
+};
+extern sGraphOwner* g_pGraphOwner; // retail 82DE2368
+
+// retail 82201510
+void cMission::SetGraphName(const char* pName)
+{
+    Fun_Runtime::cString sName(pName);
+    if (!sName.empty())
+    {
+        cGraphLookup* pGraphs = g_pGraphOwner->m_pGraphs;
+        m_nGraph = pGraphs->RetGraph(Fun_Runtime::cString(pName));
+    }
+}
+
+// retail 82201E78
+int cMission::AddSpawnInfo(const char* p1, const char* p2, int n3)
+{
+    m_SpawnInfos.push_back(new((eMemType)38, __FILE__, 420) cMissionSpawnInfo(this, p1, p2, n3, "", "", ""));
+    return (int)m_SpawnInfos.size() - 1;
+}
+
+// retail 82201F28
+int cMission::AddSpawnInfoWithEquipment(const char* p1, const char* p2, int n3, const char* p4, const char* p5,
+                                        const char* p6)
+{
+    m_SpawnInfos.push_back(new((eMemType)38, __FILE__, 453) cMissionSpawnInfo(this, p1, p2, n3, p4, p5, p6));
+    return (int)m_SpawnInfos.size() - 1;
 }

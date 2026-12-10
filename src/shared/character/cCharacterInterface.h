@@ -7,8 +7,11 @@
 #include "fundamental/Memory.h"
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class cCharacterInterface
+class cGangInfo;
+
+class cCharacterInterface : public cNonGameBase
 {
 public:
     // The prototype MakeNew builds (0x80 bytes). Vtable 8208B240: HandleAttributes 822B77F8, Init 822C1680,
@@ -33,6 +36,15 @@ public:
     // retail 822B5BC0. Builds the class descriptor on first use: class ID 1517, size 0x150.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82298B10 (no .pdata)
+
+    // +0x124 PROVISIONAL name: the host of the character behind this one.
+    cCharacterInterface* RetCharacterInterface() const
+    {
+        return static_cast<cCharacterInterface*>(*reinterpret_cast<cScriptHost* const*>(reinterpret_cast<const char*>(this) + 0x124));
+    }
+
+    // +0x114 PROVISIONAL name (the members past cNonGameBase are not modelled).
+    cGangInfo* RetGangInfo() const { return *reinterpret_cast<cGangInfo* const*>(reinterpret_cast<const char*>(this) + 0x114); }
 };
 
 #endif // CCHARACTERINTERFACE_H

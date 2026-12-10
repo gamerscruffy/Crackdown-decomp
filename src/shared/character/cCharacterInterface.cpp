@@ -23,12 +23,6 @@ RWS_REGISTERCLASS(cCharacterInterface, 0x150);
 // retail 82B14128: static initialiser registering the class's spawn function with the GOM (object 82E52530).
 GOM_REGISTER_SPAWNABLE(cCharacterInterface);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B14070: cCharacterInterface inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterInterface_cNonGameBase(*cCharacterInterface::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 

@@ -4,7 +4,17 @@
 
 #include "ai/missionmanager/cBaseMission.h"
 
-class cMissionSpawnInfo; // PROVISIONAL name: the 0x70-byte object built by retail 82202B30 (cInfo +0x14, matrix +0x20, flags +0x64)
+class cMission;
+
+// PROVISIONAL name: the 0x70-byte object built by retail 82202B30 (cInfo +0x14, matrix +0x20, flags +0x64).
+class cMissionSpawnInfo
+{
+public:
+    cMissionSpawnInfo(cMission* pMission, const char* p1, const char* p2, int n3, const char* p4, const char* p5,
+                      const char* p6); // retail 82202B30
+
+    unsigned char m_Unknown00[0x70];
+};
 
 class cMission : public cBaseMission
 {
@@ -19,9 +29,15 @@ public:
     virtual void OnLoad(void* pStream); // retail 822018A8
     virtual void OnSave(void* pStream); // retail 82201908
 
+    void SetGraphName(const char* pName); // retail 82201510 (script name)
+    // Script "AddSpawnInfo" / "AddSpawnInfoWithEquipment": both return the new entry's index.
+    int AddSpawnInfo(const char* p1, const char* p2, int n3); // retail 82201E78
+    int AddSpawnInfoWithEquipment(const char* p1, const char* p2, int n3, const char* p4, const char* p5,
+                                  const char* p6); // retail 82201F28
+
     Fun_Runtime::cStringc m_Name;        // +0x80 (PROVISIONAL name: built from the constructor's 2nd argument)
     bool m_bUnknown9C;      // +0x9C
-    int m_nUnknownA0;       // +0xA0
+    int m_nGraph;           // +0xA0 PROVISIONAL name: looked up from SetGraphName
     int m_nUnknownA4;       // +0xA4 (constructor argument)
     int m_nUnknownA8;       // +0xA8
     float m_fUnknownAC;     // +0xAC

@@ -12,6 +12,9 @@ public:
     unsigned char m_Unknown1C[0x24 - 0x1C];
     Fun_Runtime::cString m_strName; // +0x24
     cGangInfo* m_pGang;             // +0x40
+    unsigned char m_Unknown44[0x9C - 0x44];
+    class cBossMarker* m_pMarker;   // +0x9C PROVISIONAL name and class
+    class cAiPlayer* m_pBoss;       // +0xA0 PROVISIONAL name
 };
 
 class cGangManager : public cScriptHost

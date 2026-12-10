@@ -4,6 +4,7 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
+#include "zonemanager/cZone.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 
@@ -27,12 +28,6 @@ Fun_Runtime::cClass* g_pClass_cAITriggerZone = cAITriggerZone::StaticCreateClass
 
 // retail 82B44920: static initialiser registering the class with the RWS class factory (object 831A0F4D).
 RWS_REGISTERCLASS(cAITriggerZone, 0xB0);
-
-class cZone
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 826A3818
-};
 
 // retail 82B44998: cAITriggerZone inherits cZone (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAITriggerZone_cZone(*cAITriggerZone::StaticCreateClass(), *cZone::StaticCreateClass());

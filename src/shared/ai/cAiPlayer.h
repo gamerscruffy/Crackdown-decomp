@@ -12,7 +12,16 @@
 class cGameBase;
 class cAIEventSubscription;
 class cScriptHost;
+class cBossInfo;
+extern unsigned char* g_pHud; // retail 82DE40A8 PROVISIONAL type (cDebugConsoleCommands7.cpp)
+extern unsigned char* g_pUnknown82DE2368; // retail 82DE2368 PROVISIONAL: its +0x1C0 is the spatial query below
+extern char g_CharacterTypeTag_82DECB5C; // retail 82DECB5C PROVISIONAL: type tag of a query hit that holds a character
+extern cBossInfo* g_pLastBossInfo; // retail 82DE27EC PROVISIONAL name (cAiPlayer.cpp)
 extern Fun_Runtime::cClass* g_pClass_cAiPlayer; // retail 82DEC6BC (cAiPlayer.cpp)
+// Class descriptors used by the script methods (defined in cGrenade.cpp, cHWGrenadeProjectile.cpp, cPlayer.cpp).
+extern Fun_Runtime::cClass* g_pClass_cGrenade;             // retail 8306BC4C
+extern Fun_Runtime::cClass* g_pClass_cHWGrenadeProjectile; // retail 8306BC68
+extern Fun_Runtime::cClass* g_pClass_cPlayer;              // retail 830A33AC
 
 class cAiPlayer : public cCharacterEntityIF
 {
@@ -50,12 +59,30 @@ public:
     void OnNPCHeardSuspiciousSound(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
     void OnNPCAttacked(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
     void OnNPCDetectedEnemy(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
-    // retail 8214DFC0, PROVISIONAL name (as cTeam::CanAddEnemy). Declared only.
-    bool CanAddEnemy(cGameBase* pEntity, unsigned int nStatus);
+    // retail 8214DFC0: script "CanSwitchToEnemy".
+    bool CanSwitchToEnemy(cCharacterInterface* pEnemy, unsigned int nStatus);
+
+    // Script methods of the expose table 82149248.
+    void SetBossInfo(cBossInfo* pBossInfo);                                     // retail 82150D48
+    void ShoutGrenadeWarningAudio(int nAudio, float fDelay, cScriptHost* pGrenade); // retail 8214D448
+    bool IsDamageToVehicleAnAttack(cCharacterInterface* pAttacker, unsigned int nDamageType); // retail 821501A8
+    bool IsCorpseSuspicious(cCharacterInterface* pCorpse);                      // retail 82150688
+    bool IsSoundSuspicious(cCharacterInterface* pSource);                       // retail 82150750
+    void SetEnemy(cCharacterInterface* pEnemy, unsigned int nStatus);            // retail 8214DAD0
+    cCharacterInterface* FindNearbyCharacter(float fRadius, bool bIncludePlayers); // retail 8214D698
+    // retail 8214CC20, PROVISIONAL name, declared only: a player not already shouting something more urgent shouts.
+    void Shout(cScriptHost* pSubject, int nPriority, int nAudio);
+    // retail 821505C0 / 821504C8, PROVISIONAL names, declared only: the damage tolerated from pEntity.
+    float RetDamageTolerance(cCharacterInterface* pEntity);
+    bool IsDamageTolerated(cCharacterInterface* pEntity, float fTolerance);
 
     unsigned char m_UnknownAB0[0xAE8 - 0xAB0];
     class cTeam* m_pTeam;                       // +0xAE8 PROVISIONAL name
-    unsigned char m_UnknownAEC[0xBA0 - 0xAEC];
+    unsigned char m_UnknownAEC[0xB84 - 0xAEC];
+    int m_nShoutPriority;                       // +0xB84 PROVISIONAL name
+    unsigned char m_UnknownB88[0xB8C - 0xB88];
+    int m_nUnknownB8C;                          // +0xB8C PROVISIONAL (handed to the boss info's marker)
+    unsigned char m_UnknownB90[0xBA0 - 0xB90];
     cAIMemory<cAIEntityRecord> m_Characters;    // +0xBA0 PROVISIONAL member names (after the script methods)
     cAIMemory<cAIEntityRecord> m_Corpses;       // +0xBB4
     cAIMemory<cAIDamageRecord> m_DamageCaused;  // +0xBC8 PROVISIONAL name: damage others did to this one (8216DA28, 8216F278)
@@ -76,9 +103,11 @@ public:
     cAIEventSubscription* m_pVehicleDamageSubscription;   // +0xC38 PROVISIONAL name: AIE_DAMAGE_TAKEN on the vehicle
     cAIEventSubscription* m_pVehiclePickedUpSubscription; // +0xC3C PROVISIONAL name: AIE_VEHICLE_PICKED_UP on it
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pOwnedVehicle; // +0xC40
-    unsigned char m_UnknownC50[0xC60 - 0xC50];
-    unsigned int m_nUnknownC60;                 // +0xC60 nonzero: a friendly-fire report with no entity is dropped
-    unsigned char m_UnknownC64[0xC80 - 0xC64];
+    Fun_Runtime::cSafeDeletablePointer<cCharacterInterface> m_pEnemy; // +0xC50 PROVISIONAL name
+    unsigned int m_nEnemyStatus;                // +0xC60 (SetEnemy's second argument) nonzero: a friendly-fire report with no entity is dropped
+    float m_fEnemyStatusTime;                   // +0xC64 PROVISIONAL name: game time status 5 began
+    cBossInfo* m_pBossInfo;                     // +0xC68 PROVISIONAL name
+    unsigned char m_UnknownC6C[0xC80 - 0xC6C];
 };
 
 #endif // CAIPLAYER_H

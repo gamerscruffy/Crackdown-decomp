@@ -4,6 +4,54 @@
 
 #include "script/cScriptHost.h"
 #include "gameobjectmanager/cNonGameBase.h" // sFloat3
+#include "fundamental/cString.h"
+
+// One character type a gang can spawn: the model index and its name. PROVISIONAL names.
+struct sGangCharacterType
+{
+    int m_nModel;   // +0x00
+    Fun_Runtime::cStringc m_Name; // +0x04
+};
+
+// One vehicle type; only the model index is modelled.
+struct sGangVehicleType
+{
+    int m_nModel; // +0x00
+    unsigned char m_Unknown04[0x68 - 0x04];
+};
+
+// One entry of an enforcer setup: which type, its cumulative share of the picks and its AI name.
+// PROVISIONAL names.
+struct sGangEnforcerSlot
+{
+    void* m_pType;                  // +0x00 sGangCharacterType or sGangVehicleType
+    unsigned char m_nCumulative;    // +0x04
+    float m_fChance;                // +0x08
+    Fun_Runtime::cStringc m_Name;   // +0x0C
+};
+
+struct sGangEnforcerSetup
+{
+    sGangEnforcerSlot m_aPedestrians[8]; // +0x000
+    unsigned char m_nPedestrians;        // +0x140
+    sGangEnforcerSlot m_aVehicles[16];   // +0x144
+    unsigned char m_nVehicles;           // +0x3C4
+};
+
+// The civilian types a gang offers to the population zones. PROVISIONAL name.
+struct sGangCivilianTypes
+{
+    sGangCharacterType m_aCharacters[8]; // +0x000
+    unsigned char m_nCharacters;         // +0x100
+    sGangVehicleType m_aVehicles[32];    // +0x104
+    unsigned char m_nVehicles;           // +0xE04
+};
+
+// Limits a value to a range.
+template <class T> inline const T& Clamp(const T& value, const T& low, const T& high)
+{
+    return value > high ? high : (value < low ? low : value);
+}
 
 class cGangInfo : public cScriptHost
 {
@@ -13,8 +61,29 @@ public:
 
     bool IsInControl(sFloat3 vPosition) const; // retail 823CA158 (script name)
 
+    unsigned char AddCivCharacterType(const char* pModelName, const char* pName); // retail 823CA810 (script name)
+    unsigned char AddCivVehicleType(const char* pModelName);                      // retail 823CA898 (script name)
+    unsigned char AddEnfCharacterType(const char* pModelName, const char* pName); // retail 823CA930 (script name)
+    unsigned char AddEnfVehicleType(const char* pModelName);                      // retail 823CA9B8
+    void SetupEnforcerPedestrian(unsigned char nSetup, unsigned char nType, float fChance, const char* pName); // retail 823CAAA0 (script name)
+    void SetupEnforcerVehicle(unsigned char nSetup, unsigned char nType, float fChance, const char* pName);    // retail 823CAC10 (script name)
+
     unsigned char m_Unknown1C[0x64 - 0x1C];
     unsigned int m_eGang; // +0x64 PROVISIONAL name: compared with the eGangs argument of RetNearestBossInfo
+    unsigned char m_Unknown68[0x110 - 0x68];
+    int m_nRelationship[1]; // +0x110 PROVISIONAL name: indexed by the other gang's m_eGang; -1 is hostile
+    unsigned char m_Unknown114[0x140 - 0x114];
+    struct sAITargetingScalarSet* m_pTargetingSet; // +0x140 PROVISIONAL name
+    unsigned char m_Unknown144[0x148 - 0x144];
+    sGangCivilianTypes m_Civilians;              // +0x148 PROVISIONAL names from here
+    sGangCharacterType m_aEnfCharacterTypes[24]; // +0xF50
+    unsigned char m_nEnfCharacterTypes;          // +0x1250
+    sGangVehicleType m_aEnfVehicleTypes[16];     // +0x1254
+    unsigned char m_nEnfVehicleTypes;            // +0x18D4
+    sGangEnforcerSetup m_aEnforcerSetups[6];     // +0x18D8
+
+    int RetRelationshipWith(const cGangInfo* pGang) const { return pGang ? m_nRelationship[pGang->m_eGang] : 0; }
+    bool IsHostileTo(const cGangInfo* pGang) const { return RetRelationshipWith(pGang) == -1; }
 };
 
 // The object at +0x104 of the global at 82DE44F4: a leaf lookup (826A4E70) finds the zone at (x, z).

@@ -83,6 +83,8 @@ public:
     void SetDriveParrams(int n1, float f1, int n2, float f2, float f3, float f4, int n3); // retail 821588B8
     void EquipItem(cGameBase* pItem, int nUnknown); // retail 821583B8
     void Chase(bool bUnknown, cScriptHost* pTarget, sFloat3 vPosition, float fUnknown); // retail 821589B8
+    void SetRooftopPoint(class cInfo* pPoint);        // retail 821593B8
+    void TeleportToNamedLocation(const char* pName);  // retail 82159510
     void DriveTrafficVehicle();                 // retail 82158748
     void SetGlobalGraphTracking(bool bEnabled); // retail 82159148
     void StopGlobalGraphTracking();             // retail 821591B0, PROVISIONAL name, declared only
@@ -116,6 +118,10 @@ public:
     void SetScaledMovementSpeed(float fNearDistance, float fFarDistance, float fRandomSpeed);
     // retail 82158318, PROVISIONAL name, declared only: hands the speed to the movement agent and view point.
     void SetMovementSpeed(float fSpeed);
+
+    // retail 822B7570 / 822B75C0 (script names), declared only; inherited from cCharacterInterface in retail.
+    bool IsEnemy(cCharacterInterface* pOther);
+    bool IsFriend(cCharacterInterface* pOther);
 
     // PROVISIONAL name: the character behind the host at +0x124.
     CHARACTER::cCharacter* RetCharacter() const;
@@ -178,7 +184,8 @@ public:
     float m_fMovementSpeedBlend; // +0x9EC PROVISIONAL name: position between the type's minimum and maximum speed
     unsigned char m_Unknown9F0[0xA84 - 0x9F0];
     void* m_pRooftopInfo;       // +0xA84 PROVISIONAL type (82159258 asserts "pRooftopInfo" on it; cAiTargetInfo::SetFlags reads it)
-    unsigned char m_UnknownA88[0xA90 - 0xA88];
+    bool m_bUnknownA88;         // +0xA88 PROVISIONAL name: set once a rooftop point is given
+    unsigned char m_UnknownA89[0xA90 - 0xA89];
     bool m_bMissionIsCMission;  // +0xA90 PROVISIONAL name: the mission is a cMission (IsA)
     cMission* m_pMission;       // +0xA94 PROVISIONAL name
     unsigned char m_UnknownA98[0xA9C - 0xA98];

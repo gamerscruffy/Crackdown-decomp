@@ -12,6 +12,9 @@
 #include "ai/Team/cTeam.h"
 #include "script/cExposeManager.h"
 #include "fundamental/tGlobalConstants.h"
+#include "gangmanager/cGangManager.h"
+#include "gamemanager/cGameManager.h"
+#include "ai/targeting/AiTargetingScalars.h"
 #include <float.h>
 
 
@@ -98,6 +101,46 @@ void cExposedEnum_eMapStatus::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nAlerted", 8, 3.0f);
     ExposeSetTableNumber(this, L, "nAttacking", 10, 4.0f);
 }
+
+// PROVISIONAL class name: what cBossInfo +0x9C points at; only the call below is declared.
+class cBossMarker
+{
+public:
+    void Apply(int nValue); // retail 823EADA8
+};
+
+cBossInfo* g_pLastBossInfo;
+
+// PROVISIONAL names: what the HUD and the spatial query calls need; only declared.
+struct sHudMessage { int nID; int nParam; };
+class cHud
+{
+public:
+    void PostMessage(const sHudMessage& message); // retail 8258D0F0
+};
+class cSpatialObject
+{
+public:
+    virtual void Virtual_00();
+    virtual void Virtual_04();
+    virtual void Virtual_08();
+    virtual void Virtual_0C();
+    virtual const void* RetTypeTag(); // +0x10
+
+    unsigned char m_Unknown04[0x128 - 0x04];
+    cCharacterInterface* m_pCharacter; // +0x128
+};
+class cSpatialQuery
+{
+public:
+    cSpatialObject* Find(const Fun_Runtime::Vec3* pPosition, float fRadius); // retail 82A17240
+    cSpatialObject* FindAround(const Fun_Runtime::Vec3& position, float fRadius)
+    {
+        Fun_Runtime::Vec3 vPosition(position.m_Vector.x, position.m_Vector.y, position.m_Vector.z);
+        return Find(&vPosition, fRadius);
+    }
+    cSpatialObject* Next();                                                  // retail 82A16D00
+};
 
 // retail 8214BD00: script "RecallCharacter".
 bool cAiPlayer::RecallCharacter(cGameBase* pCharacter) const
@@ -210,6 +253,105 @@ void cAiPlayer::RememberDamageInstigator(cGameBase* pAttacker, float fDamage)
     m_DamageCaused.Remember(cAIDamageRecord(pAttacker, fDamage));
 }
 
+// retail 8214D448: script "ShoutGrenadeWarningAudio". Anything that is not a grenade is dropped as the subject.
+void cAiPlayer::ShoutGrenadeWarningAudio(int nAudio, float fDelay, cScriptHost* pGrenade)
+{
+    if (pGrenade && !pGrenade->IsA(*g_pClass_cGrenade) && !pGrenade->IsA(*g_pClass_cHWGrenadeProjectile))
+        pGrenade = 0;
+    if (m_nShoutPriority < 3)
+        Shout(pGrenade, 3, nAudio);
+}
+
+// retail 8214D698: script "FindNearbyCharacter": the first character the spatial query returns around this one.
+cCharacterInterface* cAiPlayer::FindNearbyCharacter(float fRadius, bool bIncludePlayers)
+{
+    cCharacterInterface* pFound = 0;
+    cSpatialQuery* pQuery = *reinterpret_cast<cSpatialQuery**>(g_pUnknown82DE2368 + 0x1C0);
+    cSpatialObject* pObject = pQuery->FindAround(reinterpret_cast<cNonGameBase*>(this)->Virtual_B8(), fRadius);
+    do
+    {
+        if (pObject && &g_CharacterTypeTag_82DECB5C == pObject->RetTypeTag())
+        {
+            pFound = pObject->m_pCharacter;
+            if (pFound && !bIncludePlayers && pFound->IsA(*g_pClass_cPlayer))
+                pFound = 0;
+        }
+        pObject = pQuery->Next();
+    } while (pObject && !pFound);
+
+    if (pFound)
+    {
+        cScriptHost* pOther =
+            reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pFound->RetCharacterInterface()) + 0x20);
+        // Both positions are fetched and then unused in retail.
+        Fun_Runtime::Vec3 vMine = RetScriptHost()->RetScriptPosition();
+        Fun_Runtime::Vec3 vTheirs = pOther->RetScriptPosition();
+    }
+    return pFound;
+}
+
+// retail 8214DAD0: script "SetEnemy". Gang 1 taking a flagged player's character as status 4 raises a HUD message.
+void cAiPlayer::SetEnemy(cCharacterInterface* pEnemy, unsigned int nStatus)
+{
+    m_pEnemy = Fun_Runtime::cSafeDeletablePointer<cCharacterInterface>(pEnemy);
+    unsigned int nCurrent = m_nEnemyStatus;
+    if (nCurrent != nStatus)
+    {
+        nCurrent = nStatus;
+        m_nEnemyStatus = nStatus;
+        if (nStatus == 5)
+            m_fEnemyStatusTime = cGameManager::ms_fGameTimerSecs;
+    }
+    if (reinterpret_cast<cCharacterInterface*>(this)->RetGangInfo()->m_eGang == 1 && nCurrent == 4
+        && static_cast<cCharacterInterface*>(m_pEnemy) && static_cast<cCharacterInterface*>(m_pEnemy)->RetCharacterInterface()
+        && (*(reinterpret_cast<unsigned char*>(static_cast<cCharacterInterface*>(m_pEnemy)->RetCharacterInterface()) + 0x234D) & 0x80))
+    {
+        sHudMessage message = { 0x6C, 0 };
+        reinterpret_cast<cHud*>(g_pHud)->PostMessage(message);
+    }
+}
+
+// retail 8214DFC0: script "CanSwitchToEnemy". The current enemy is only dropped for one that scores higher by
+// the targeting set's first constraint.
+bool cAiPlayer::CanSwitchToEnemy(cCharacterInterface* pEnemy, unsigned int nStatus)
+{
+    if (pEnemy->RetGangInfo())
+    {
+        cScriptHost* pHost = reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pEnemy) + 0x20);
+        const sAITargetingScalarSet* pSet = reinterpret_cast<cCharacterInterface*>(this)->RetGangInfo()->m_pTargetingSet;
+        bool bCurrent = reinterpret_cast<cScriptHost*>(m_pEnemy.m_pPtr) == pHost;
+        if (bCurrent)
+        {
+            const sAITargetingScalars& rScalars = pSet->m_aScalars[pEnemy->RetGangInfo()->m_eGang];
+            return rScalars.afStatusScalar[nStatus] > rScalars.afStatusScalar[m_nEnemyStatus];
+        }
+
+        if (!static_cast<cCharacterInterface*>(m_pEnemy)
+            || !static_cast<cCharacterInterface*>(m_pEnemy)->RetGangInfo())
+            return true;
+
+        cGameBase* pCurrentHost = reinterpret_cast<cGameBase*>(static_cast<cScriptHost*>(
+            static_cast<cCharacterInterface*>(m_pEnemy)));
+        cCharacterInterface* pCurrent = static_cast<cCharacterInterface*>(m_pEnemy);
+        float fAge = cGameManager::ms_fGameTimerSecs - m_fEnemyStatusTime;
+        int nHit; // out parameter of CanSee, unused
+        bool bSeeCurrent = CanSee(pCurrentHost, &nHit);
+        cGameBase* pDamager = reinterpret_cast<cGameBase*>(static_cast<cCharacterInterface*>(m_pEnemy));
+        unsigned int eCurrentGang = static_cast<cCharacterInterface*>(m_pEnemy)->RetGangInfo()->m_eGang;
+        float fCurrent = RetTargetPriority(eCurrentGang, false, m_nEnemyStatus, pCurrent->Virtual_B8(),
+            RecallDamageCaused(pDamager),
+            bSeeCurrent, fAge, reinterpret_cast<cNonGameBase*>(this)->Virtual_B8(), pSet);
+
+        bool bSeeEnemy = CanSee(reinterpret_cast<cGameBase*>(pHost), &nHit);
+        unsigned int eEnemyGang = pEnemy->RetGangInfo()->m_eGang;
+        float fNew = RetTargetPriority(eEnemyGang, false, nStatus, pEnemy->Virtual_B8(),
+            RecallDamageCaused(reinterpret_cast<cGameBase*>(pEnemy)), bSeeEnemy, 0.0f,
+            reinterpret_cast<cNonGameBase*>(this)->Virtual_B8(), pSet);
+        return fNew > fCurrent + pSet->m_afConstraints[0] ? true : false;
+    }
+    return false;
+}
+
 // retail 8214D800: script "SetOwnedVehicle". Drops the old vehicle (and its event subscriptions) and takes the new one.
 void cAiPlayer::SetOwnedVehicle(cGameBase* pVehicle)
 {
@@ -301,10 +443,10 @@ void cAiPlayer::OnNPCInFriendlyFire(cGameBase* pEntity, const Fun_Runtime::Vec3&
     }
     if (pEntity == 0)
     {
-        if (m_nUnknownC60 != 0)
+        if (m_nEnemyStatus != 0)
             return;
     }
-    else if (!CanAddEnemy(pEntity, 1))
+    else if (!CanSwitchToEnemy(reinterpret_cast<cCharacterInterface*>(pEntity), 1))
     {
         return;
     }
@@ -327,7 +469,7 @@ void cAiPlayer::OnNPCHeardSuspiciousSound(cGameBase* pEntity, const Fun_Runtime:
         m_pTeam->OnNPCHeardSuspiciousSound((cGameBase*)this, pEntity, vecPosition, pData);
         return;
     }
-    if (!CanAddEnemy(pEntity, 2))
+    if (!CanSwitchToEnemy(reinterpret_cast<cCharacterInterface*>(pEntity), 2))
         return;
     sub_82163F88(5);
     cScriptHost* pSourceHost = RetScriptHost();
@@ -348,7 +490,7 @@ void cAiPlayer::OnNPCAttacked(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPo
         m_pTeam->OnNPCAttacked((cGameBase*)this, pEntity, vecPosition, pData);
         return;
     }
-    if (!CanAddEnemy(pEntity, 3))
+    if (!CanSwitchToEnemy(reinterpret_cast<cCharacterInterface*>(pEntity), 3))
         return;
     sub_82163F88(5);
     cScriptHost* pSourceHost = RetScriptHost();
@@ -369,7 +511,7 @@ void cAiPlayer::OnNPCDetectedEnemy(cGameBase* pEntity, const Fun_Runtime::Vec3& 
         m_pTeam->OnNPCDetectedEnemy((cGameBase*)this, pEntity, vecPosition, pData);
         return;
     }
-    if (!CanAddEnemy(pEntity, 4))
+    if (!CanSwitchToEnemy(reinterpret_cast<cCharacterInterface*>(pEntity), 4))
         return;
     sub_82163F88(5);
     cScriptHost* pSourceHost = RetScriptHost();
@@ -389,6 +531,74 @@ extern char Glob_820722CC[]; // retail 820722CC (float)
 extern char Glob_820722DC[]; // retail 820722DC (float)
 extern char Glob_82BAAE94[]; // retail 82BAAE94 (float)
 struct sRaw_8213F968 { char b[0xd0]; };
+// retail 821501A8: script "IsDamageToVehicleAnAttack".
+bool cAiPlayer::IsDamageToVehicleAnAttack(cCharacterInterface* pAttacker, unsigned int nDamageType)
+{
+    if (pAttacker && pAttacker->IsAlive())
+    {
+        switch (nDamageType)
+        {
+        case 3:
+        case 4:
+            return IsEnemy(pAttacker);
+        default:
+            return !IsDamageTolerated(pAttacker, RetDamageTolerance(pAttacker));
+        }
+    }
+    return false;
+}
+
+// retail 82150688: script "IsCorpseSuspicious": a friend's corpse whose killer is an enemy or the player.
+bool cAiPlayer::IsCorpseSuspicious(cCharacterInterface* pCorpse)
+{
+    if (pCorpse)
+    {
+        // +0xA14 PROVISIONAL: the host of whoever killed it.
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<char*>(pCorpse) + 0xA14);
+        if (pHost)
+        {
+            cCharacterInterface* pKiller = static_cast<cCharacterInterface*>(pHost);
+            if (pKiller && pKiller->IsAlive() && IsFriend(pCorpse))
+            {
+                if (IsEnemy(pKiller) || pKiller->IsA(*g_pClass_cPlayer))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+// retail 82150750: script "IsSoundSuspicious": a living enemy that cannot be seen.
+bool cAiPlayer::IsSoundSuspicious(cCharacterInterface* pSource)
+{
+    int nHit; // out parameter of CanSee, unused
+    if (pSource && reinterpret_cast<cCharacterInterface*>(this)->RetGangInfo()->IsHostileTo(pSource->RetGangInfo())
+        && pSource->IsAlive() && !CanSee(reinterpret_cast<cGameBase*>(reinterpret_cast<char*>(pSource) + 0x20), &nHit))
+    {
+        return true;
+    }
+    return false;
+}
+
+// retail 82150D48: script "SetBossInfo". Only the first call counts.
+void cAiPlayer::SetBossInfo(cBossInfo* pBossInfo)
+{
+    if (!m_pBossInfo)
+    {
+        m_pBossInfo = pBossInfo;
+        cBossMarker* pMarker = pBossInfo->m_pMarker;
+        int nValue = m_nUnknownB8C;
+        if (pMarker)
+        {
+            pMarker->Apply(nValue);
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(pMarker) + 0x378) = nValue;
+        }
+        cBossInfo* pStored = m_pBossInfo;
+        pStored->m_pBoss = this;
+        g_pLastBossInfo = pStored;
+    }
+}
+
 extern void* sub_82159BF8(void* pMem, const RWS::CAttributePacket& attr); // retail 82159BF8
 RWS::CAttributeHandler* cAiPlayer::MakeNew(const RWS::CAttributePacket& attr) // retail 8213F968
 {

@@ -78,16 +78,6 @@ int CallVirt68ThenFn(int a, int* p) // retail 82614A08
     return a;
 }
 
-extern int g_82DE267C;
-extern char S_82C3E470[];
-extern int Fn_823925C0(int a, int b, void* c);
-void AppendEntry18D4(char* p, int a) // retail 823CA9B8
-{
-    int v = Fn_823925C0(g_82DE267C, a, S_82C3E470);
-    *(int*)((unsigned)*(unsigned char*)(p + 0x18d4) * 0x68 + (int)p + 0x1254) = v;
-    *(char*)(p + 0x18d4) = *(char*)(p + 0x18d4) + 1;
-}
-
 extern void (*g_82D301C8)();
 extern void Fn_82AC49F0(int a);
 extern void Fn_82AB8180(int a, int b);

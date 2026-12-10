@@ -26,3 +26,88 @@ bool cGangInfo::IsInControl(sFloat3 vPosition) const
     sGangZone* pZone = g_pGangZoneOwner->m_pZoneMap->RetZoneAt(vPosition.x, vPosition.z);
     return pZone && pZone->m_pGang == this;
 }
+
+// Maps a model name to its index; declared only (PROVISIONAL name).
+class cModelNameMap
+{
+public:
+    int RetModelIndex(const char* pName, const char* pDefault); // retail 823925C0
+};
+extern cModelNameMap* g_pModelNameMap; // 82DE267C
+extern char g_szNoModel_82C3E470[];
+
+// retail 823CA810: script "AddCivCharacterType".
+unsigned char cGangInfo::AddCivCharacterType(const char* pModelName, const char* pName)
+{
+    sGangCharacterType& rType = m_Civilians.m_aCharacters[m_Civilians.m_nCharacters];
+    rType.m_nModel = g_pModelNameMap->RetModelIndex(pModelName, g_szNoModel_82C3E470);
+    {
+        Fun_Runtime::cStringc sName(pName);
+        rType.m_Name = sName;
+    }
+    return m_Civilians.m_nCharacters++;
+}
+
+// retail 823CA898: script "AddCivVehicleType".
+unsigned char cGangInfo::AddCivVehicleType(const char* pModelName)
+{
+    int nModel = g_pModelNameMap->RetModelIndex(pModelName, g_szNoModel_82C3E470);
+    m_Civilians.m_aVehicles[m_Civilians.m_nVehicles].m_nModel = nModel;
+    return m_Civilians.m_nVehicles++;
+}
+
+// retail 823CA930: script "AddEnfCharacterType".
+unsigned char cGangInfo::AddEnfCharacterType(const char* pModelName, const char* pName)
+{
+    sGangCharacterType& rType = m_aEnfCharacterTypes[m_nEnfCharacterTypes];
+    rType.m_nModel = g_pModelNameMap->RetModelIndex(pModelName, g_szNoModel_82C3E470);
+    {
+        Fun_Runtime::cStringc sName(pName);
+        rType.m_Name = sName;
+    }
+    return m_nEnfCharacterTypes++;
+}
+
+// retail 823CA9B8: the enforcer counterpart of AddCivVehicleType.
+unsigned char cGangInfo::AddEnfVehicleType(const char* pModelName)
+{
+    int nModel = g_pModelNameMap->RetModelIndex(pModelName, g_szNoModel_82C3E470);
+    m_aEnfVehicleTypes[m_nEnfVehicleTypes].m_nModel = nModel;
+    return m_nEnfVehicleTypes++;
+}
+
+// retail 823CAAA0: script "SetupEnforcerPedestrian".
+void cGangInfo::SetupEnforcerPedestrian(unsigned char nSetup, unsigned char nType, float fChance, const char* pName)
+{
+    sGangEnforcerSetup& rSetup = m_aEnforcerSetups[nSetup];
+    sGangEnforcerSlot& rSlot = rSetup.m_aPedestrians[rSetup.m_nPedestrians];
+    rSlot.m_pType = &m_aEnfCharacterTypes[nType];
+    rSlot.m_fChance = Clamp(fChance, 0.0f, 1.0f);
+    rSlot.m_nCumulative = 0;
+    if (rSetup.m_nPedestrians > 0)
+        rSlot.m_nCumulative = rSetup.m_aPedestrians[rSetup.m_nPedestrians - 1].m_nCumulative;
+    rSlot.m_nCumulative = (unsigned char)Clamp(fChance * 100.0f + rSlot.m_nCumulative, 0.0f, 100.0f);
+    {
+        Fun_Runtime::cStringc sName(pName);
+        rSlot.m_Name = sName;
+    }
+    ++rSetup.m_nPedestrians;
+}
+
+// retail 823CAC10: script "SetupEnforcerVehicle".
+void cGangInfo::SetupEnforcerVehicle(unsigned char nSetup, unsigned char nType, float fChance, const char* pName)
+{
+    sGangEnforcerSetup& rSetup = m_aEnforcerSetups[nSetup];
+    sGangEnforcerSlot& rSlot = rSetup.m_aVehicles[rSetup.m_nVehicles];
+    rSlot.m_pType = &m_aEnfVehicleTypes[nType];
+    rSlot.m_fChance = Clamp(fChance, 0.0f, 1.0f);
+    rSlot.m_nCumulative = 0;
+    if (rSetup.m_nVehicles > 0)
+        rSlot.m_nCumulative = rSetup.m_aVehicles[rSetup.m_nVehicles - 1].m_nCumulative;
+    rSlot.m_nCumulative = (unsigned char)Clamp(fChance * 100.0f + rSlot.m_nCumulative, 0.0f, 100.0f);
+    {
+        Fun_Runtime::cStringc sName(pName);
+        rSlot.m_Name = sName;
+    }
+    ++rSetup.m_nVehicles;
+}
