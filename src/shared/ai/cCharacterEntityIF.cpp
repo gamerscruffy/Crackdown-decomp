@@ -6,6 +6,9 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "ai/cCharacterEntityIF.h"
 #include "ai/agents/cWanderAgents.h"
+#include "ai/agents/cProtectAgents.h"
+#include "ai/agents/cMoveToAndActivateAgents.h"
+#include "equipment/cEquipment.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "physics/cDynamicBody.h"
 #include "script/cExposeObject.h"
@@ -184,6 +187,63 @@ void cExposedEnum_eAttackState::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nStandingAttack2", 16, 2.0f);
     ExposeSetTableNumber(this, L, "nRunningAttack", 14, 3.0f);
     ExposeSetTableNumber(this, L, "nStompAttack", 12, 4.0f);
+}
+
+// retail 82155720
+Fun_Runtime::Vec3 cCharacterEntityIF::RetHeadingDirection()
+{
+    Fun_Runtime::Vec3 vDirection(g_vZero8306F490.X(), g_vZero8306F490.Y(), g_vZero8306F490.Z());
+    vDirection.m_Vector.w = 1.0f;
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+    cNonGameBase* pObject = static_cast<cNonGameBase*>(pHost);
+    vDirection = Fun_Runtime::HeadingFromAngle(*reinterpret_cast<const float*>(reinterpret_cast<unsigned char*>(pObject) + 0x1040));
+    return vDirection;
+}
+
+// retail 82156FE0
+Fun_Runtime::Vec3 cCharacterEntityIF::RetPosFromYaw(float fDistance, float fYaw)
+{
+    Fun_Runtime::Vec3 vHeading = Fun_Runtime::HeadingFromAngle(fYaw * 0.017453292f);
+    sFloat3 vDirection;
+    vDirection.x = vHeading.X();
+    vDirection.y = vHeading.Y();
+    vDirection.z = vHeading.Z();
+    return RetPosFromDirection(fDistance, vDirection);
+}
+
+// retail 82157068
+Fun_Runtime::Vec3 cCharacterEntityIF::RetPosFromDirection(float fDistance, sFloat3 vDirection)
+{
+    Fun_Runtime::Vec3 vOffset = Fun_Runtime::Vec3(vDirection.x, vDirection.y, vDirection.z) * fDistance;
+    return reinterpret_cast<cNonGameBase*>(this)->Virtual_B8() + vOffset;
+}
+
+// retail 82157130
+Fun_Runtime::Vec3 cCharacterEntityIF::RetPosAwayFromObject(cNonGameBase* pObject)
+{
+    Fun_Runtime::Vec3 vAway = reinterpret_cast<cNonGameBase*>(this)->Virtual_B8() - pObject->Virtual_B8();
+    sFloat3 vDirection;
+    vDirection.x = vAway.X();
+    vDirection.y = vAway.Y();
+    vDirection.z = vAway.Z();
+    return RetPosFromDirection(1.0f, vDirection);
+}
+
+// retail 82159148: script "SetGlobalGraphTracking".
+void cCharacterEntityIF::SetGlobalGraphTracking(bool bEnabled)
+{
+    unsigned char* pThis = reinterpret_cast<unsigned char*>(this);
+    bool& bTracking = *reinterpret_cast<bool*>(pThis + 0x9DF); // PROVISIONAL
+    if (bEnabled != bTracking)
+    {
+        unsigned int& nUnknown9E0 = *reinterpret_cast<unsigned int*>(pThis + 0x9E0); // PROVISIONAL
+        if (!bEnabled && nUnknown9E0 != 0)
+        {
+            StopGlobalGraphTracking();
+            nUnknown9E0 = 0;
+        }
+        bTracking = bEnabled;
+    }
 }
 
 // retail 82159830: script "IsTargetInRange". Asks the equipment about the object held at +0x124.
@@ -372,6 +432,19 @@ void cCharacterEntityIF::PatrolTo(sFloat3 vPosition)
     SetActiveAgent(pAgent);
 }
 
+// retail 82157278: script "FollowPatrol".
+void cCharacterEntityIF::FollowPatrol(cPatrol* pPatrol, int n1, int n2, int n3, cGameBase* pTarget, float f1)
+{
+    AI::cFollowPatrolAgent* pAgent = RetAgentSlot<AI::cFollowPatrolAgent>(0x110);
+    pAgent->SetPatrol(pPatrol);
+    pAgent->m_nUnknownF4 = n1;
+    pAgent->m_nUnknownF8 = n2;
+    pAgent->m_nUnknownFC = n3;
+    pAgent->SetTargetObject(pTarget);
+    pAgent->m_fUnknownF0 = f1;
+    SetActiveAgent(pAgent);
+}
+
 // retail 821573A0: script "MoveTo".
 void cCharacterEntityIF::MoveTo(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout)
 {
@@ -410,6 +483,89 @@ void cCharacterEntityIF::UpperBodyAnimateAndMove(sFloat3 vPosition)
     SetActiveAgent(pAgent);
 }
 
+// retail 821583B8: script "EquipItem".
+void cCharacterEntityIF::EquipItem(cGameBase* pItem, int nUnknown)
+{
+    AI::cEquipAgent* pAgent = RetAgentSlot<AI::cEquipAgent>(0xF8);
+    pAgent->m_fUnknown68 = pAgent->SetItem(pItem, nUnknown);
+    SetActiveAgent(pAgent);
+}
+
+// retail 821585D0: script "ProtectPosition".
+void cCharacterEntityIF::ProtectPosition(float fUnknownF0, sFloat3 vPosition, float fUnknownE0)
+{
+    AI::cProtectAgent* pAgent = RetAgentSlot<AI::cProtectAgent>(0x15C);
+    pAgent->m_fUnknownF0 = fUnknownF0;
+    pAgent->m_vPosition = Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z);
+    pAgent->m_fUnknownE0 = fUnknownE0;
+    SetActiveAgent(pAgent);
+}
+
+// retail 82158630: script "ProtectObject".
+void cCharacterEntityIF::ProtectObject(float fUnknownF0, cGameBase* pObject, float fUnknownE0)
+{
+    AI::cProtectAgent* pAgent = RetAgentSlot<AI::cProtectAgent>(0x15C);
+    pAgent->m_fUnknownF0 = fUnknownF0;
+    pAgent->SetProtectObject(pObject);
+    pAgent->m_fUnknownE0 = fUnknownE0;
+    SetActiveAgent(pAgent);
+}
+
+// retail 821586E0: script "Panic".
+void cCharacterEntityIF::Panic(bool bUnknown, sFloat3 vPosition, float fUnknown)
+{
+    AI::cPanicAgent* pAgent = RetAgentSlot<AI::cPanicAgent>(0x144);
+    pAgent->m_bUnknown154 = bUnknown;
+    pAgent->m_vPosition = Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z);
+    pAgent->m_fUnknown150 = fUnknown;
+    SetActiveAgent(pAgent);
+}
+
+// retail 821588B8: script "SetDriveParrams".
+void cCharacterEntityIF::SetDriveParrams(int n1, float f1, int n2, float f2, float f3, float f4, int n3)
+{
+    AI::cDriveAgent* pAgent = RetAgentSlot<AI::cDriveAgent>(0xEC);
+    SetActiveAgent(pAgent);
+    pAgent->SetDriveParrams(n1, f1, n2, f2, f3, f4, n3);
+}
+
+// retail 82BAAE84, PROVISIONAL name: a constant block; element 4 is read as zero.
+struct sFloats82BAAE84
+{
+    float m_f[8];
+};
+extern const sFloats82BAAE84 g_Floats82BAAE84;
+
+// retail 82158748: script "DriveTrafficVehicle".
+void cCharacterEntityIF::DriveTrafficVehicle()
+{
+    AI::cDriveTrafficAgent* pAgent = RetAgentSlot<AI::cDriveTrafficAgent>(0x170);
+    SetActiveAgent(pAgent);
+    // PROVISIONAL: +0x9CC/+0x9D0 are a pending start node pair.
+    int& nStart = *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0x9CC);
+    if (nStart != -1)
+    {
+        pAgent->StartAt(nStart, *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0x9D0), 0,
+                        g_Floats82BAAE84.m_f[4], 0);
+        nStart = -1;
+    }
+    else
+    {
+        pAgent->Start();
+    }
+}
+
+// retail 821589B8: script "Chase".
+void cCharacterEntityIF::Chase(bool bUnknown, cScriptHost* pTarget, sFloat3 vPosition, float fUnknown)
+{
+    AI::cChaseAgent* pAgent = RetAgentSlot<AI::cChaseAgent>(0xD0);
+    pAgent->m_bUnknownD0 = bUnknown;
+    pAgent->SetChaseTarget(reinterpret_cast<Fun_Runtime::cSafeDeletable*>(pTarget));
+    pAgent->m_vPosition = Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z);
+    pAgent->m_fUnknown100 = fUnknown;
+    SetActiveAgent(pAgent);
+}
+
 // retail 82158BB8
 void cCharacterEntityIF::SetActiveAgent(AI::cAgent* pAgent)
 {
@@ -425,6 +581,29 @@ void cCharacterEntityIF::SetActiveAgent(AI::cAgent* pAgent)
         *reinterpret_cast<int*>(pBrain + 0x94) = nChanges + 1;
         pAgent->OnEnter();
     }
+}
+
+// retail 82157538: script "MoveToAndEnterVehicle".
+void cCharacterEntityIF::MoveToAndEnterVehicle(cGameBase* pVehicle, int nDoorSelection)
+{
+    if (static_cast<Fun_Runtime::cRegisteredClass*>(pVehicle)->IsA(*g_pClass_cVehicle))
+    {
+        AI::cMoveToAndEnterVehicleAgent* pAgent = RetAgentSlot<AI::cMoveToAndEnterVehicleAgent>(0x138);
+        pAgent->m_bUnknown244 = false;
+        pAgent->m_nDoorSelection = nDoorSelection;
+        SetActiveAgent(pAgent->SetTargetObject(pVehicle));
+    }
+}
+
+// retail 821575A8: script "MoveToAndPickUpItem".
+void cCharacterEntityIF::MoveToAndPickUpItem(cGameBase* pObject)
+{
+    AI::cMoveToAndPickUpItemAgent* pAgent = RetAgentSlot<AI::cMoveToAndPickUpItemAgent>(0x13C);
+    pAgent->SetTargetObject(pObject);
+    cGameBase* pTarget = pAgent->m_pTargetObject;
+    pAgent->m_nPickUpType = static_cast<Fun_Runtime::cRegisteredClass*>(pTarget)->IsA(*g_pClass_cEquipment) ? 1 : 2;
+    pAgent->m_bUnknown234 = false;
+    SetActiveAgent(pAgent);
 }
 
 // retail 82157648: script "MoveAndPrimaryFire".
@@ -454,6 +633,19 @@ void cCharacterEntityIF::Flee(bool b1, sFloat3 vPosition, float f1, int n1, floa
     SetActiveAgent(pAgent);
 }
 
+// retail 82157808: script "SetIntelliFleeLookBehindAnim".
+void cCharacterEntityIF::SetIntelliFleeLookBehindAnim(bool bUse, sAnimID lookAnim, sAnimID turnAnim, float fMinTime,
+                                                      float fMaxTime)
+{
+    RetAgentSlot<AI::cIntelliFleeAgent>(0x11C)->SetLookBehindAnim(bUse, lookAnim, turnAnim, fMinTime, fMaxTime);
+}
+
+// retail 82157880: script "SetIntelliFleeCowerAnim".
+void cCharacterEntityIF::SetIntelliFleeCowerAnim(sAnimID startAnim, sAnimID loopAnim, sAnimID endAnim)
+{
+    RetAgentSlot<AI::cIntelliFleeAgent>(0x11C)->SetCowerAnim(startAnim, loopAnim, endAnim);
+}
+
 // retail 82157930: script "WanderFlee".
 void cCharacterEntityIF::WanderFlee(bool bWander, bool b1, float f1)
 {
@@ -464,6 +656,13 @@ void cCharacterEntityIF::WanderFlee(bool bWander, bool b1, float f1)
     pAgent->m_bUnknown190 = b1;
     if (b1)
         pAgent->m_fUnknown194 = f1;
+}
+
+// retail 82157A60: script "SetWanderFleeLookBehindAnim".
+void cCharacterEntityIF::SetWanderFleeLookBehindAnim(bool bUse, sAnimID lookAnim, sAnimID turnAnim, float fMinTime,
+                                                     float fMaxTime)
+{
+    RetAgentSlot<AI::cWanderFleeAgent>(0x180)->SetLookBehindAnim(bUse, lookAnim, turnAnim, fMinTime, fMaxTime);
 }
 
 // retail 82157B20: script "Wander".

@@ -169,6 +169,15 @@ def link(objs):
             f.write('"%s"\n' % o)
         for a in anchors():  # in the response file: thousands of /INCLUDEs overflow the 32k command line
             f.write('"%s"\n' % a)
+    # The link depends only on the response file and the objects, so skip it when neither changed since the
+    # last successful one (a rerun for another --fn / --diff then only compares). An empty stamp means "relink".
+    stamp = OUT + ".linked"
+    want = open(rsp).read()
+    if all(os.path.exists(f) for f in (stamp, OUT + ".pe", OUT + ".map")) and open(stamp).read() == want:
+        if os.path.getmtime(stamp) > max(os.path.getmtime(f) for f in objs + [__file__, xdkenv.__file__]):
+            print("link up to date")
+            return True
+    open(stamp, "w").close()
     args = [os.path.join(xdkenv.XDK, "bin", "win32", "link.exe"), "-nologo", "-LTCG", "-FORCE:UNRESOLVED",
             "-OPT:NOREF", "-NOENTRY", "-map:" + OUT + ".map", "-out:" + OUT + ".exe", "@" + rsp,
             "xapilib.lib", "xboxkrnl.lib", "libcmt.lib", "libcpmt.lib"]
@@ -179,6 +188,8 @@ def link(objs):
     for l in fatal:
         print(l)
     print("linked %s.pe (%d unresolved externals allowed)" % (os.path.relpath(OUT, ROOT), unres))
+    if not fatal:
+        open(stamp, "w").write(want)
     return not fatal
 
 

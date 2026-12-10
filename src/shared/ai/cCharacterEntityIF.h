@@ -9,8 +9,12 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "character/cCharacterInterface.h"
 #include "gameobjectmanager/cNonGameBase.h" // sFloat3
+#include "ai/agents/cWanderAgents.h"          // sAnimID
+
+extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
 
 class cMission;
+class cPatrol;
 class cGameBase;
 class cDynamicBody;
 namespace AI
@@ -69,6 +73,19 @@ public:
     bool CanLeanOverWall(void* pRooftopInfo, const Fun_Runtime::Vec3& vPosition);
 
     // Script methods (registered by 82151130), names are retail's script names.
+    void ProtectPosition(float fUnknownF0, sFloat3 vPosition, float fUnknownE0);       // retail 821585D0
+    void ProtectObject(float fUnknownF0, cGameBase* pObject, float fUnknownE0);        // retail 82158630
+    void Panic(bool bUnknown, sFloat3 vPosition, float fUnknown);                      // retail 821586E0
+    void SetDriveParrams(int n1, float f1, int n2, float f2, float f3, float f4, int n3); // retail 821588B8
+    void EquipItem(cGameBase* pItem, int nUnknown); // retail 821583B8
+    void Chase(bool bUnknown, cScriptHost* pTarget, sFloat3 vPosition, float fUnknown); // retail 821589B8
+    void DriveTrafficVehicle();                 // retail 82158748
+    void SetGlobalGraphTracking(bool bEnabled); // retail 82159148
+    void StopGlobalGraphTracking();             // retail 821591B0, PROVISIONAL name, declared only
+    Fun_Runtime::Vec3 RetHeadingDirection();                                    // retail 82155720
+    Fun_Runtime::Vec3 RetPosFromYaw(float fDistance, float fYaw);                // retail 82156FE0
+    Fun_Runtime::Vec3 RetPosFromDirection(float fDistance, sFloat3 vDirection);  // retail 82157068
+    Fun_Runtime::Vec3 RetPosAwayFromObject(cNonGameBase* pObject);               // retail 82157130
     cAiTargetInfo* AddTargetWithPosition(cScriptHost* pTarget, sFloat3 vPosition, unsigned int nFlags); // retail 8213F500
     cAiTargetInfo* AddTargetPosition(sFloat3 vPosition, unsigned int nFlags);                           // retail 8213F550
     cAiTargetInfo* PushTargetWithPosition(cScriptHost* pTarget, sFloat3 vPosition, unsigned int nFlags); // retail 8213F5F0
@@ -99,6 +116,14 @@ public:
     void WanderFlee(bool bWander, bool b1, float f1);                                  // retail 82157930
     void Wander(bool bWander);                                                         // retail 82157B20
     void LocalWander(bool b1, sFloat3 vPosition, float f1);                            // retail 82157B88
+    void FollowPatrol(cPatrol* pPatrol, int n1, int n2, int n3, cGameBase* pTarget, float f1); // retail 82157278
+    void MoveToAndEnterVehicle(cGameBase* pVehicle, int nDoorSelection);                       // retail 82157538
+    void MoveToAndPickUpItem(cGameBase* pObject);                                              // retail 821575A8
+    void SetIntelliFleeLookBehindAnim(bool bUse, sAnimID lookAnim, sAnimID turnAnim, float fMinTime,
+                                      float fMaxTime);                                         // retail 82157808
+    void SetIntelliFleeCowerAnim(sAnimID startAnim, sAnimID loopAnim, sAnimID endAnim);        // retail 82157880
+    void SetWanderFleeLookBehindAnim(bool bUse, sAnimID lookAnim, sAnimID turnAnim, float fMinTime,
+                                     float fMaxTime);                                          // retail 82157A60
     // retail 82158BB8 (CD2 name): exits the brain's active agent and enters pAgent, unless it is already active.
     void SetActiveAgent(AI::cAgent* pAgent);
 

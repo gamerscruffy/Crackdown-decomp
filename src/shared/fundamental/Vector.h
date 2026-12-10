@@ -35,11 +35,34 @@ public:
     const float& Y() const { return m_Vector.y; }
     const float& Z() const { return m_Vector.z; }
 
+    Vec3 operator+(const Vec3& v) const
+    {
+        Vec3 r;
+        r.m_Vector = XMVectorAdd(m_Vector, v.m_Vector);
+        return r;
+    }
+    Vec3 operator-(const Vec3& v) const
+    {
+        Vec3 r;
+        r.m_Vector = XMVectorSubtract(m_Vector, v.m_Vector);
+        return r;
+    }
+    Vec3 operator*(float f) const
+    {
+        Vec3 r;
+        r.m_Vector = XMVectorMultiply(m_Vector, XMVectorReplicate(f));
+        return r;
+    }
+
     __vector4 m_Vector; // +0x00
 };
 
+// retail 82186A18, PROVISIONAL name, declared only: the heading (sin, 0, cos) of an angle in radians.
+Vec3 HeadingFromAngle(float fRadians);
+
 } // namespace Fun_Runtime
 
+extern const Fun_Runtime::Vec3 g_vZero8306F490; // retail 8306F490 PROVISIONAL name
 extern const Fun_Runtime::Vec3 g_vZero8306F480; // retail 8306F480 PROVISIONAL name: an all-zero vector (w = 1)
 
 #endif // VECTOR_H

@@ -112,6 +112,14 @@ def resolve(names, rows):
                     MULTI.setdefault(p[0], [manual[p[0]]]).append(int(p[1], 16))
                 manual[p[0]] = int(p[1], 16)
     dem = undname(sorted(n for n in names if n.startswith("?")))
+    # Suffix index: a scan of every tracker name per unmatched symbol made this the slowest step of a build.
+    order = {k: i for i, k in enumerate(byname)}
+    tails = {}
+    for k in byname:
+        parts = k.split("::")
+        for i in range(1, len(parts)):
+            tails.setdefault("::".join(parts[i:]), []).append(k)
+    taken = set(manual.values())
     for n in names:
         if n in manual:
             out[n] = manual[n]
@@ -119,8 +127,11 @@ def resolve(names, rows):
         q = norm(dem.get(n, n))
         c = byname.get(q, [])
         if not c and "::" in q:
-            c = [a for k, v in byname.items() if k.endswith("::" + q) or q.endswith("::" + k) for a in v]
-        c = [a for a in c if a not in manual.values()]  # objdiff_map owns those addresses
+            parts = q.split("::")
+            keys = set(tails.get(q, ()))  # tracker names ending in "::q"
+            keys.update(k for k in ("::".join(parts[i:]) for i in range(1, len(parts))) if k in byname)
+            c = [a for k in sorted(keys, key=order.get) for a in byname[k]]
+        c = [a for a in c if a not in taken]  # objdiff_map owns those addresses
         if len(c) == 1:
             out[n] = c[0]
         elif c:

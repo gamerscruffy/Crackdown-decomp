@@ -5,6 +5,14 @@
 
 #include "ai/agents/cMoveAgent.h"
 
+// PROVISIONAL type name: a 12-byte animation reference the script methods pass by value.
+struct sAnimID
+{
+    int m_n0;
+    int m_n1;
+    int m_n2;
+};
+
 namespace AI
 {
     // PROVISIONAL class name: the agent script "Wander" starts. Slot 22 (+0x58) takes the owner's two words at
@@ -24,9 +32,26 @@ namespace AI
     class cWanderFleeAgent : public cWanderAgent
     {
     public:
+        // PROVISIONAL name (inline guess).
+        void SetLookBehindAnim(bool bUse, sAnimID lookAnim, sAnimID turnAnim, float fMinTime, float fMaxTime)
+        {
+            m_fLookBehindMinTime = fMinTime;
+            m_fLookBehindMaxTime = fMaxTime;
+            m_nUseLookBehind = bUse;
+            m_LookAnim = lookAnim;
+            m_TurnAnim = turnAnim;
+        }
+
         unsigned char m_Unknown9C[0x190 - 0x9C];
         bool m_bUnknown190;  // +0x190
         float m_fUnknown194; // +0x194
+        unsigned char m_Unknown198[0x1AC - 0x198];
+        sAnimID m_TurnAnim;          // +0x1AC
+        sAnimID m_LookAnim;          // +0x1B8
+        unsigned char m_Unknown1C4[0x1C8 - 0x1C4];
+        int m_nUseLookBehind;        // +0x1C8
+        float m_fLookBehindMinTime;  // +0x1CC
+        float m_fLookBehindMaxTime;  // +0x1D0
     };
 
     // CD2 name (clocalwanderagent.cpp). Member names are PROVISIONAL (by offset).
@@ -53,6 +78,40 @@ namespace AI
         unsigned char m_Unknown155[0x1A0 - 0x155];
         float m_fUnknown1A0; // +0x1A0
         int m_nUnknown1A4;   // +0x1A4
+    };
+
+    // PROVISIONAL class and member names: agent +0x11C of the brain (script "SetIntelliFlee..." methods).
+    class cIntelliFleeAgent : public cMoveAgent
+    {
+    public:
+        // PROVISIONAL names (inline guess).
+        void SetLookBehindAnim(bool bUse, sAnimID lookAnim, sAnimID turnAnim, float fMinTime, float fMaxTime)
+        {
+            m_fLookBehindMinTime = fMinTime;
+            m_fLookBehindMaxTime = fMaxTime;
+            m_nUseLookBehind = bUse;
+            m_LookAnim = lookAnim;
+            m_TurnAnim = turnAnim;
+        }
+        void SetCowerAnim(sAnimID startAnim, sAnimID loopAnim, sAnimID endAnim)
+        {
+            m_CowerStartAnim = startAnim;
+            m_CowerEndAnim = endAnim;
+            m_CowerLoopAnim = loopAnim;
+        }
+
+        unsigned char m_Unknown9C[0x108 - 0x9C];
+        int m_nUseLookBehind;       // +0x108
+        unsigned char m_Unknown10C[0x114 - 0x10C];
+        float m_fLookBehindMinTime; // +0x114
+        float m_fLookBehindMaxTime; // +0x118
+        unsigned char m_Unknown11C[0x124 - 0x11C];
+        sAnimID m_CowerStartAnim;   // +0x124
+        sAnimID m_CowerLoopAnim;    // +0x130
+        sAnimID m_CowerEndAnim;     // +0x13C
+        unsigned char m_Unknown148[0x160 - 0x148];
+        sAnimID m_TurnAnim;         // +0x160
+        sAnimID m_LookAnim;         // +0x16C
     };
 
     // CD2 name (cmoveandprimaryfireagent.cpp).
