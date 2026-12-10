@@ -2700,3 +2700,10 @@ XuiRegisterClass 826D8710
 # CharacterEntityIF script / by-reference overloads (same demangled name)
 ?CanAttackTarget@cCharacterEntityIF@@QAA_NPAVcDynamicBody@@PAVcGameBase@@ABVVec3@Fun_Runtime@@2I_N@Z 821595B8
 ?CanAttackTarget@cCharacterEntityIF@@QAA_NPAVcDynamicBody@@PAVcGameBase@@UsFloat3@@2I_N@Z 82159B88
+?Instance@?$cSingleton@VcSituation@Live@@@Live@@SAAAVcSituation@2@XZ 8213A868
+?Instance@?$cSingleton@VcAchievementReadQueue@Live@@@Live@@SAAAVcAchievementReadQueue@2@XZ 82211A68
+?Instance@?$cSingleton@VcFriendBanList@Live@@@Live@@SAAAVcFriendBanList@2@XZ 82458C20
+?Instance@?$cSingleton@VcStorage@Live@@@Live@@SAAAVcStorage@2@XZ 82458D60
+?Instance@?$cSingleton@VcGamerTile@Live@@@Live@@SAAAVcGamerTile@2@XZ 82458DF8
+?Instance@?$cSingleton@VcMonitorPlayer@Live@@@Live@@SAAAVcMonitorPlayer@2@XZ 824594D0
+?Instance@?$cSingleton@VcAchievementWriteQueue@Live@@@Live@@SAAAVcAchievementWriteQueue@2@XZ 82459568

@@ -96,6 +96,7 @@ public:
     tBanCounts m_BanCounts; // +0x18 PROVISIONAL name: positive answers per XUID; past 4 the XUID moves to m_Bans
                             // (its destructor folds with m_Bans')
     tXuids m_Queue;         // +0x24 PROVISIONAL name: XUIDs waiting for a query, reserved to 4
+    unsigned char m_Unknown30[0xA4 - 0x30]; // not modelled (holds the +0x38 helper); Instance() allocates 0xA8
 };
 
 // The pointer to OnSignInChanged inside m_SignInSlot needs the inheritance model before the class is complete.

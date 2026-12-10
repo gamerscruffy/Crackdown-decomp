@@ -132,7 +132,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8213A428,716,3,0,todo,sub_8213A428
 0x8213A6F8,216,4,0,todo,sub_8213A6F8
 0x8213A7D0,148,3,0,todo,sub_8213A7D0
-0x8213A868,152,3,0,todo,sub_8213A868
+0x8213A868,152,3,0,matched,Live::cSingleton<Live::cSituation>::Instance
 0x8213A900,380,3,0,todo,sub_8213A900
 0x8213AA80,232,3,0,matched,std::_Insertion_sort<cEnemyInfo * *;bool (__cdecl*)(cEnemyInfo const *;cEnemyInfo const *)>
 0x8213ACF0,52,3,0,matched,CallSub34Deref
@@ -2694,7 +2694,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82211388,888,3,0,todo,sub_82211388
 0x82211700,720,3,0,todo,sub_82211700
 0x822119D0,152,3,0,matched,cAllocator_Allocate_822119D0
-0x82211A68,152,3,0,todo,sub_82211A68
+0x82211A68,152,3,0,matched,Live::cSingleton<Live::cAchievementReadQueue>::Instance
 0x82211B00,112,5,0,matched,MakeFunctor_82211B00
 0x82211B70,112,5,0,matched,MakeFunctor_82211B70
 0x82211BE0,148,3,0,todo,sub_82211BE0
@@ -7746,10 +7746,10 @@ address,size,prolog_insns,has_eh,status,name
 0x82458858,276,5,0,todo,sub_82458858
 0x82458970,532,3,0,functional,Live::cSignal1<const XINVITE_INFO &>::Emit
 0x82458B88,152,3,0,matched,Live::cSingleton<Live::cFriendList>::Instance
-0x82458C20,152,3,0,todo,sub_82458C20
+0x82458C20,152,3,0,matched,Live::cSingleton<Live::cFriendBanList>::Instance
 0x82458CB8,168,3,0,todo,sub_82458CB8
-0x82458D60,152,3,0,todo,sub_82458D60
-0x82458DF8,152,3,0,todo,sub_82458DF8
+0x82458D60,152,3,0,matched,Live::cSingleton<Live::cStorage>::Instance
+0x82458DF8,152,3,0,matched,Live::cSingleton<Live::cGamerTile>::Instance
 0x82458E90,112,5,0,todo,sub_82458E90
 0x82458F00,84,5,0,todo,sub_82458F00
 0x82458F58,288,5,0,todo,sub_82458F58
@@ -7759,8 +7759,8 @@ address,size,prolog_insns,has_eh,status,name
 0x824592B0,140,5,0,todo,sub_824592B0
 0x82459340,152,3,0,todo,sub_82459340
 0x824593D8,248,5,0,todo,sub_824593D8
-0x824594D0,152,3,0,todo,sub_824594D0
-0x82459568,152,3,0,todo,sub_82459568
+0x824594D0,152,3,0,matched,Live::cSingleton<Live::cMonitorPlayer>::Instance
+0x82459568,152,3,0,matched,Live::cSingleton<Live::cAchievementWriteQueue>::Instance
 0x82459848,196,5,0,todo,sub_82459848
 0x82459910,296,3,0,todo,sub_82459910
 0x82459A38,100,5,0,todo,sub_82459A38

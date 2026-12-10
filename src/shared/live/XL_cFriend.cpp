@@ -343,4 +343,6 @@ bool cFriendBanList::Lookup(bool* pbBanned, XUID xuid)
     return false;
 }
 
+template class cSingleton<cFriendBanList>; // retail 82458C20
+
 } // namespace Live

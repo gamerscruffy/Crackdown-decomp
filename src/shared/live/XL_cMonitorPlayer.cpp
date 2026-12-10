@@ -86,5 +86,7 @@ void cMonitorPlayer::StopMonitoring(XUID xuid)
     }
 }
 
+template class cSingleton<cMonitorPlayer>; // retail 824594D0
+
 } // namespace Live
 
