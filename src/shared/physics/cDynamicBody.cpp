@@ -4,15 +4,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "physics/cDynamicBody.h"
 
-class cDynamicBody
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247FE80
-    // retail 82484738. Builds the class descriptor on first use: class ID 1605, size 0x480.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247FEE8 (no .pdata)
-};
 
 Fun_Runtime::cClass* cDynamicBody::StaticCreateClass()
 {
@@ -38,3 +31,33 @@ public:
 
 // retail 82B2A588: cDynamicBody inherits cBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDynamicBody_cBody(*cDynamicBody::StaticCreateClass(), *cBody::StaticCreateClass());
+
+// retail 82487500: script "IsTargetInRange".
+bool cDynamicBody::IsTargetInRange(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+{
+    return IsTargetInRange(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+}
+
+// retail 82487578: script "IsTargetTooClose".
+bool cDynamicBody::IsTargetTooClose(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+{
+    return IsTargetTooClose(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+}
+
+// retail 824875F0: script "IsTargetAreaClear".
+bool cDynamicBody::IsTargetAreaClear(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+{
+    return IsTargetAreaClear(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+}
+
+// retail 82487668: script "IsTargetPathClear".
+bool cDynamicBody::IsTargetPathClear(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget)
+{
+    return IsTargetPathClear(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z));
+}
+
+// retail 824877A0: script "CanAttackTarget".
+bool cDynamicBody::CanAttackTarget(cGameBase* pTarget, float fRange, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags, bool bCheck)
+{
+    return CanAttackTarget(pTarget, fRange, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z), nFlags, bCheck);
+}

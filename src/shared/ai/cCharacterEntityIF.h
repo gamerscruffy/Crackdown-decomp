@@ -8,9 +8,20 @@
 #include "ai/targeting/cAiTargetStack.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "character/cCharacterInterface.h"
+#include "gameobjectmanager/cNonGameBase.h" // sFloat3
 
 class cMission;
 class cGameBase;
+class cDynamicBody;
+
+// PROVISIONAL class name: the view point object at cCharacterEntityIF +0x9D4 (+0xE0 viewing angle, +0xE4 its cosine,
+// +0xE8 range, +0x100 direction, +0x110 position). Not modelled; only the call below is declared.
+class cAiViewPoint
+{
+public:
+    // retail 821607A0, PROVISIONAL name, declared only: within fRange and inside the cone.
+    bool IsPositionInViewCone(const Fun_Runtime::Vec3& vPosition, float fRange) const;
+};
 
 class cCharacterEntityIF
 {
@@ -51,6 +62,19 @@ public:
     // true when vPosition lies below the rooftop info's point and in front of it (dot product against 82DEBF60);
     // this is not read. cAiTargetInfo::CanLeanOverWall passes the target's centre.
     bool CanLeanOverWall(void* pRooftopInfo, const Fun_Runtime::Vec3& vPosition);
+
+    // Script methods (registered by 82151130), names are retail's script names.
+    cAiTargetInfo* AddTargetWithPosition(cScriptHost* pTarget, sFloat3 vPosition, unsigned int nFlags); // retail 8213F500
+    cAiTargetInfo* AddTargetPosition(sFloat3 vPosition, unsigned int nFlags);                           // retail 8213F550
+    cAiTargetInfo* PushTargetWithPosition(cScriptHost* pTarget, sFloat3 vPosition, unsigned int nFlags); // retail 8213F5F0
+    cAiTargetInfo* PushTargetPosition(sFloat3 vPosition, unsigned int nFlags);                          // retail 8213F668
+    bool CanLeanOverWall(void* pRooftopInfo, sFloat3 vPosition);                                        // retail 8213F848
+    bool IsPositionInViewCone(sFloat3 vPosition);                                                       // retail 8213F480
+    void SetViewingAngle(float fDegrees);                                                               // retail 82155A18
+    bool IsTargetInRange(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 82159830
+    bool IsTargetTooClose(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 821598C0
+    bool IsTargetAreaClear(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 82159970
+    bool IsTargetPathClear(cDynamicBody* pEquipment, float fRange, sFloat3 vFrom, sFloat3 vTarget); // retail 82159A20
 
     // retail 82155AA0, PROVISIONAL name, declared only (236 bytes: time-sliced 82A13D68 raycast 82494600 from the
     // owner): whether vPosition is in sight. cAiTargetPositionInfo::CalcTargetVisibilityInfo passes it by value.
