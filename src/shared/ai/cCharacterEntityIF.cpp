@@ -5,6 +5,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "ai/cCharacterEntityIF.h"
+#include "ai/agents/cWanderAgents.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "physics/cDynamicBody.h"
 #include "script/cExposeObject.h"
@@ -361,6 +362,127 @@ void cCharacterEntityIF::SetMission(cMission* pMission)
 {
     m_pMission = pMission;
     m_bMissionIsCMission = pMission != 0 && pMission->Registered().IsA(*g_pClass_cMission);
+}
+
+// retail 821571F0: script "PatrolTo".
+void cCharacterEntityIF::PatrolTo(sFloat3 vPosition)
+{
+    AI::cMoveAgent* pAgent = RetAgentSlot<AI::cMoveAgent>(0x148);
+    pAgent->SetDestination(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), true, false);
+    SetActiveAgent(pAgent);
+}
+
+// retail 821573A0: script "MoveTo".
+void cCharacterEntityIF::MoveTo(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout)
+{
+    AI::cMoveAgent* pAgent = RetAgentSlot<AI::cMoveAgent>(0x128);
+    pAgent->SetDestination(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), true, false);
+    pAgent->SetStuckTimeout(fStuckTimeout);
+    pAgent->SetUsePrecision(bUsePrecision);
+    SetActiveAgent(pAgent);
+}
+
+// retail 82157428: script "MoveAndFace".
+void cCharacterEntityIF::MoveAndFace(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout)
+{
+    AI::cMoveAgent* pAgent = RetAgentSlot<AI::cMoveAgent>(0x12C);
+    pAgent->SetDestination(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), true, false);
+    pAgent->SetStuckTimeout(fStuckTimeout);
+    pAgent->SetUsePrecision(bUsePrecision);
+    SetActiveAgent(pAgent);
+}
+
+// retail 821574B0: script "MoveAndReload".
+void cCharacterEntityIF::MoveAndReload(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout)
+{
+    AI::cMoveAgent* pAgent = RetAgentSlot<AI::cMoveAgent>(0x134);
+    pAgent->SetDestination(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), true, false);
+    pAgent->SetStuckTimeout(fStuckTimeout);
+    pAgent->SetUsePrecision(bUsePrecision);
+    SetActiveAgent(pAgent);
+}
+
+// retail 82157D98: script "UpperBodyAnimateAndMove".
+void cCharacterEntityIF::UpperBodyAnimateAndMove(sFloat3 vPosition)
+{
+    AI::cMoveAgent* pAgent = RetAgentSlot<AI::cMoveAgent>(0x17C);
+    pAgent->SetDestination(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), true, false);
+    SetActiveAgent(pAgent);
+}
+
+// retail 82158BB8
+void cCharacterEntityIF::SetActiveAgent(AI::cAgent* pAgent)
+{
+    unsigned char* pBrain = m_pCharacterBrain;
+    // PROVISIONAL names (CD2 layout): +0x90 the active agent, +0x94 the number of changes.
+    AI::cAgent*& pActiveAgent = *reinterpret_cast<AI::cAgent**>(pBrain + 0x90);
+    if (pAgent != pActiveAgent)
+    {
+        if (pActiveAgent)
+            pActiveAgent->OnExit();
+        int nChanges = *reinterpret_cast<int*>(pBrain + 0x94);
+        pActiveAgent = pAgent;
+        *reinterpret_cast<int*>(pBrain + 0x94) = nChanges + 1;
+        pAgent->OnEnter();
+    }
+}
+
+// retail 82157648: script "MoveAndPrimaryFire".
+void cCharacterEntityIF::MoveAndPrimaryFire(sFloat3 vPosition, float fSuppressingFireTime, bool bFaceTargetWhenNotFiring,
+                                            bool bUsePrecision, float fStuckTimeout)
+{
+    AI::cMoveAndPrimaryFireAgent* pAgent = RetAgentSlot<AI::cMoveAndPrimaryFireAgent>(0x130);
+    pAgent->SetDestination(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), true, false);
+    pAgent->SetSurpressingFireTime(fSuppressingFireTime);
+    pAgent->SetFaceTargetWhenNotFiring(bFaceTargetWhenNotFiring);
+    pAgent->SetStuckTimeout(fStuckTimeout);
+    pAgent->SetUsePrecision(bUsePrecision);
+    SetActiveAgent(pAgent);
+}
+
+// retail 82157700: script "Flee".
+void cCharacterEntityIF::Flee(bool b1, sFloat3 vPosition, float f1, int n1, float f2, bool b2, bool b3)
+{
+    AI::cFleeAgent* pAgent = RetAgentSlot<AI::cFleeAgent>(0x108);
+    pAgent->m_bUnknown154 = b1;
+    pAgent->m_vUnknown140 = Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z);
+    pAgent->m_fUnknown150 = f1;
+    pAgent->m_nUnknown1A4 = n1;
+    pAgent->m_fUnknown1A0 = f2;
+    pAgent->m_bUnknownED = b2;
+    pAgent->m_bUnknownEC = b3;
+    SetActiveAgent(pAgent);
+}
+
+// retail 82157930: script "WanderFlee".
+void cCharacterEntityIF::WanderFlee(bool bWander, bool b1, float f1)
+{
+    AI::cWanderFleeAgent* pAgent = RetAgentSlot<AI::cWanderFleeAgent>(0x180);
+    SetActiveAgent(pAgent);
+    if (bWander)
+        pAgent->vf22(m_nUnknown9C8, m_nUnknown9D0, 0, *reinterpret_cast<float*>(reinterpret_cast<char*>(&g_nLuaIntDefault) + 0x10), 0);
+    pAgent->m_bUnknown190 = b1;
+    if (b1)
+        pAgent->m_fUnknown194 = f1;
+}
+
+// retail 82157B20: script "Wander".
+void cCharacterEntityIF::Wander(bool bWander)
+{
+    AI::cWanderAgent* pAgent = RetAgentSlot<AI::cWanderAgent>(0x14C);
+    SetActiveAgent(pAgent);
+    if (bWander)
+        pAgent->vf22(m_nUnknown9C8, m_nUnknown9D0, 0, *reinterpret_cast<float*>(reinterpret_cast<char*>(&g_nLuaIntDefault) + 0x10), 0);
+}
+
+// retail 82157B88: script "LocalWander".
+void cCharacterEntityIF::LocalWander(bool b1, sFloat3 vPosition, float f1)
+{
+    AI::cLocalWanderAgent* pAgent = RetAgentSlot<AI::cLocalWanderAgent>(0x124);
+    pAgent->m_bUnknown154 = b1;
+    pAgent->m_vUnknown140 = Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z);
+    pAgent->m_fUnknown150 = f1;
+    SetActiveAgent(pAgent);
 }
 
 // S151 batch3 functions without a modelled class yet: free functions named by retail address.

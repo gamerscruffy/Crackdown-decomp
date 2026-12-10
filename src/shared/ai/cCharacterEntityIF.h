@@ -13,6 +13,11 @@
 class cMission;
 class cGameBase;
 class cDynamicBody;
+namespace AI
+{
+    class cAgent;
+    class cMoveAgent;
+}
 
 // PROVISIONAL class name: the view point object at cCharacterEntityIF +0x9D4 (+0xE0 viewing angle, +0xE4 its cosine,
 // +0xE8 range, +0x100 direction, +0x110 position). Not modelled; only the call below is declared.
@@ -82,6 +87,24 @@ public:
                          bool bCheck); // retail 82159B88
     bool CanAttackTarget(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget,
                          unsigned int nFlags, bool bCheck); // retail 821595B8
+    // Movement script methods (registered by 82151130).
+    void PatrolTo(sFloat3 vPosition);                                          // retail 821571F0
+    void MoveTo(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout);   // retail 821573A0
+    void MoveAndFace(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout);   // retail 82157428
+    void MoveAndReload(sFloat3 vPosition, bool bUsePrecision, float fStuckTimeout); // retail 821574B0
+    void UpperBodyAnimateAndMove(sFloat3 vPosition);                           // retail 82157D98
+    void MoveAndPrimaryFire(sFloat3 vPosition, float fSuppressingFireTime, bool bFaceTargetWhenNotFiring,
+                            bool bUsePrecision, float fStuckTimeout);                  // retail 82157648
+    void Flee(bool b1, sFloat3 vPosition, float f1, int n1, float f2, bool b2, bool b3); // retail 82157700
+    void WanderFlee(bool bWander, bool b1, float f1);                                  // retail 82157930
+    void Wander(bool bWander);                                                         // retail 82157B20
+    void LocalWander(bool b1, sFloat3 vPosition, float f1);                            // retail 82157B88
+    // retail 82158BB8 (CD2 name): exits the brain's active agent and enters pAgent, unless it is already active.
+    void SetActiveAgent(AI::cAgent* pAgent);
+
+    // PROVISIONAL name: the agent preallocated at nOffset in the brain (AI::cCharacterBrain, not modelled).
+    template <class T> T* RetAgentSlot(int nOffset) const { return *reinterpret_cast<T**>(m_pCharacterBrain + nOffset); }
+
     // Inlined into CanAttackTarget.
     bool IsTargetInRange(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
     bool IsTargetTooClose(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
@@ -102,11 +125,14 @@ public:
     // modelled and CD2's layout (0x540) differs, so everything before the first known field is filler.
     unsigned char m_Unknown00[0x994];
     cAiTargetStack m_TargetStack; // +0x994 PROVISIONAL name (RuffKing: m_TargetCache); 8213F550/8213F668 pass it
-    unsigned char m_Unknown9C8[0x9D4 - 0x9C8];
+    int m_nUnknown9C8; // +0x9C8 PROVISIONAL (handed to the wander agents)
+    unsigned char m_Unknown9CC[0x9D0 - 0x9CC];
+    int m_nUnknown9D0; // +0x9D0 PROVISIONAL
     // +0x9D4 PROVISIONAL: object of an unmodelled class; its Vec3 at +0x110 is the owner's view point
     // (cAiTargetPositionInfo 821F2C40/821F6D30 copy it; the AI time-slicer 82178CA8 is also handed it).
     unsigned char* m_pUnknown9D4;
-    unsigned char m_Unknown9D8[0xA84 - 0x9D8];
+    unsigned char* m_pCharacterBrain; // +0x9D8 (CD2 name; class not modelled)
+    unsigned char m_Unknown9DC[0xA84 - 0x9DC];
     void* m_pRooftopInfo;       // +0xA84 PROVISIONAL type (82159258 asserts "pRooftopInfo" on it; cAiTargetInfo::SetFlags reads it)
     unsigned char m_UnknownA88[0xA90 - 0xA88];
     bool m_bMissionIsCMission;  // +0xA90 PROVISIONAL name: the mission is a cMission (IsA)
