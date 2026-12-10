@@ -30,3 +30,17 @@ public:
 
 // retail 82B3B310: cTargetDebugManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTargetDebugManager_cDebugPageHandler(*cTargetDebugManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// S151 batch2 small functions without a modelled class yet: free functions named by retail address.
+extern "C" double sub_82AB60E0(double);
+// retail 82579DD8
+void sub_82579DD8(char* p, float fDegrees)
+{
+    *(float*)(p + 0x30) = (float)sub_82AB60E0(fDegrees * 0.01745329238474369f);
+}
+
+// retail 82579E48
+void sub_82579E48(char* p, float fDegrees)
+{
+    *(float*)(p + 0x34) = (float)sub_82AB60E0(fDegrees * 0.01745329238474369f);
+}

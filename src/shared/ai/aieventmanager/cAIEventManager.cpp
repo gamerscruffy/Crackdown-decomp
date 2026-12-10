@@ -131,3 +131,15 @@ cAIEventSubscription* cAIEventManager::Subscribe(cScriptHost* pSubscriber, unsig
     pSubscription->Insert((Fun_Runtime::cLinkedListItem*)((char*)this + 0x21B8));
     return pSubscription;
 }
+
+// S151 batch3 functions without a modelled class yet: free functions named by retail address.
+void* sub_82185520(unsigned int nSize); // retail 82185520 (pool allocate)
+void* sub_821E59D0(void* p);
+// retail 821E5988
+void* sub_821E5988()
+{
+    void* p = sub_82185520(0x2208);
+    if (p)
+        return sub_821E59D0(p);
+    return 0;
+}

@@ -59,3 +59,10 @@ RWS::CAttributeHandler* cAmmoBox::MakeNew(const RWS::CAttributePacket& attr) // 
     }
     return 0;
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+// retail 82354AB8
+bool sub_82354AB8(void* p)
+{
+    return !((bool (*)(void*))(*(void***)(p))[0x478 / 4])(p);
+}

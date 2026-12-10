@@ -55,3 +55,20 @@ RWS::CAttributeHandler* cSlidingDoor::MakeNew(const RWS::CAttributePacket& attr)
     }
     return 0;
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+void ToggleMode518950(int* p); // retail 82518950
+// retail 82524410
+void sub_82524410(int* p)
+{
+    ((void (*)(int*))(*(void***)(p))[0x4C4 / 4])(p);
+    ToggleMode518950(p);
+}
+
+void sub_825188E0(int* p);
+// retail 82524450
+void sub_82524450(int* p)
+{
+    sub_825188E0(p);
+    ((void (*)(int*))(*(void***)(p))[0x4C4 / 4])(p);
+}

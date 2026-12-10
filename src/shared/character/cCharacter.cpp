@@ -66,3 +66,11 @@ void cExposedEnum_eBones::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nBoneLFoot", 10, 11.0f);
     ExposeSetTableNumber(this, L, "nBoneRFoot", 10, 12.0f);
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+extern float g_Table_82D7AEAC[]; // retail 82D7AEAC
+// retail 822A5FC0
+float sub_822A5FC0(void* p)
+{
+    return g_Table_82D7AEAC[((int (*)(void*))(*(void***)(p))[0x438 / 4])(p)];
+}

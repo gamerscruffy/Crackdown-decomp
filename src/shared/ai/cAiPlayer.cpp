@@ -321,3 +321,45 @@ RWS::CAttributeHandler* cAiPlayer::MakeNew(const RWS::CAttributePacket& attr) //
     }
     return 0;
 }
+
+// S151 batch2 small functions without a modelled class yet: free functions named by retail address.
+bool sub_82A19350();
+// retail 82160E38
+bool sub_82160E38()
+{
+    return sub_82A19350() != 0;
+}
+
+bool sub_82A1F2D0();
+// retail 82165C68
+bool sub_82165C68()
+{
+    return sub_82A1F2D0() != 0;
+}
+
+// S151 batch3 functions without a modelled class yet: free functions named by retail address.
+void* sub_82185520(unsigned int nSize); // retail 82185520 (pool allocate)
+extern char Vtbl_8207B4B8[]; // retail 8207B4B8
+// retail 82164928
+void* sub_82164928()
+{
+    char* p = (char*)sub_82185520(8);
+    if (p)
+    {
+        *(bool*)(p + 4) = false;
+        *(char**)p = Vtbl_8207B4B8;
+        return p;
+    }
+    return 0;
+}
+
+extern void* g_pUnknown82DE2388; // retail 82DE2388
+// retail 821640B8
+void sub_821640B8()
+{
+    if (g_pUnknown82DE2388)
+    {
+        ((void (*)(void*, int))(*(void***)(g_pUnknown82DE2388))[0x0 / 4])(g_pUnknown82DE2388, 1);
+        g_pUnknown82DE2388 = 0;
+    }
+}

@@ -39,3 +39,18 @@ public:
 
 // retail 82B2BF30: cVehicle inherits cDynamicBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicle_cDynamicBody(*cVehicle::StaticCreateClass(), *cDynamicBody::StaticCreateClass());
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+void sub_824DD858(char* p, int nMode);
+// retail 824D62C0
+void sub_824D62C0(char* p)
+{
+    sub_824DD858(p, 1);
+    *(float*)(p + 0x85C) = 30.0f;
+}
+
+// retail 824DD718
+int sub_824DD718(void* p)
+{
+    return ((int (*)(void*))(*(void***)(p))[0x240 / 4])(p) != 0 ? 3 : 0;
+}

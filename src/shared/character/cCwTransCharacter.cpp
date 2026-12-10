@@ -40,3 +40,16 @@ public:
 
 // retail 82B139E0: cCwTransCharacter inherits cCharacter (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCwTransCharacter_cCharacter(*cCwTransCharacter::StaticCreateClass(), *cCharacter::StaticCreateClass());
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+// retail 82299258
+unsigned char sub_82299258(void* p)
+{
+    return (unsigned char)(((unsigned char (*)(void*, int))(*(void***)(p))[0x4C8 / 4])(p, 0) - 1);
+}
+
+// retail 82299298
+unsigned char sub_82299298(void* p)
+{
+    return (unsigned char)(((unsigned char (*)(void*, int))(*(void***)(p))[0x4C8 / 4])(p, 3) - 1);
+}

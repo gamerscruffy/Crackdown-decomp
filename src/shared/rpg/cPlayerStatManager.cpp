@@ -27,3 +27,13 @@ public:
 
 // retail 82B35FB8: cPlayerStatManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerStatManager_cDebugPageHandler(*cPlayerStatManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+void sub_8254C090(char* p, int nUnknown);
+// retail 8254C1B8
+int sub_8254C1B8(char* p)
+{
+    if (*(int*)(p + 0x20) != 1)
+        sub_8254C090(p, 0);
+    return *(int*)(p + 0x20);
+}

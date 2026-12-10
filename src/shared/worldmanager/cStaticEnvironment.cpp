@@ -32,3 +32,11 @@ public:
 
 // retail 82B42A90: cStaticEnvironment inherits cStaticBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStaticEnvironment_cStaticBody(*cStaticEnvironment::StaticCreateClass(), *cStaticBody::StaticCreateClass());
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+// retail 82606E48
+void sub_82606E48(char* p)
+{
+    void* pObject = *(void**)(p + 0x310);
+    *(int*)(p + 0x2D0) = ((int (*)(void*))(*(void***)(pObject))[0x28 / 4])(pObject);
+}

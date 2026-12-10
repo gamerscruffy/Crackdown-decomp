@@ -212,3 +212,22 @@ RWS::CAttributeHandler* XUIFE_cGameDynamicEntity::MakeNew(const RWS::CAttributeP
     }
     return 0;
 }
+
+// S151 batch2 small functions without a modelled class yet: free functions named by retail address.
+bool sub_823C44E8(void* p);
+extern void* g_Unknown82DE27E4; // retail 82DE27E4
+// retail 82617EC8
+bool sub_82617EC8()
+{
+    return sub_823C44E8(g_Unknown82DE27E4) != 0;
+}
+
+// retail 82656958
+int sub_82656958(char* p)
+{
+    char* pOwner = *(char**)(p + 0x2C);
+    pOwner[0xC] = 1;
+    void* pObject = pOwner + 0x1C;
+    ((void (*)(void*))(*(void***)(pObject))[0])(pObject);
+    return 1;
+}

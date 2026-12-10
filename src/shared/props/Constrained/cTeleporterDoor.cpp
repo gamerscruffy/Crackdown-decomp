@@ -58,3 +58,12 @@ RWS::CAttributeHandler* cTeleporterDoor::MakeNew(const RWS::CAttributePacket& at
     }
     return 0;
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+void sub_82525248(char* p);
+// retail 82533D60
+void sub_82533D60(char* p)
+{
+    sub_82525248(p);
+    *(float*)(p + 0x2B8) = 2.5f;
+}

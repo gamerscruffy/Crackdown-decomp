@@ -32,3 +32,22 @@ public:
 
 // retail 82B14848: cRagdollProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRagdollProfile_cNonGameBase(*cRagdollProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+void sub_822E14F0(char* p);
+void sub_822DF0F8(char* p);
+// retail 822E0480
+void sub_822E0480(char* p)
+{
+    if (!*(unsigned char*)(p + 0x6E))
+        sub_822E14F0(p);
+    sub_822DF0F8(p);
+}
+
+void sub_822DEF40(char* p);
+// retail 822E32E8
+void sub_822E32E8(char* p)
+{
+    sub_822DEF40(p);
+    *(unsigned int*)(p + 0x20) |= 0x20000000;
+}

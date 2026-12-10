@@ -23,3 +23,13 @@ Fun_Runtime::cClass* g_pClass_cRaceMission = cRaceMission::StaticCreateClass();
 
 // retail 82B0DE78: cRaceMission inherits cMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRaceMission_cMission(*cRaceMission::StaticCreateClass(), *cMission::StaticCreateClass());
+
+// S151 batch3 functions without a modelled class yet: free functions named by retail address.
+void* sub_826A3D00(void* p);
+extern void* g_pUnknown82DE44F4; // retail 82DE44F4
+// retail 82207448
+void sub_82207448(char* p)
+{
+    *(void**)(p + 0xF8) = sub_826A3D00(g_pUnknown82DE44F4);
+    ((void (*)(void*))(*(void***)(p))[0x44 / 4])(p);
+}

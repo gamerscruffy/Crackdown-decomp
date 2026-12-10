@@ -81,3 +81,19 @@ void cProximityCheck::Update()
     }
     m_bInProximity = bInProximity;
 }
+
+// S151 batch3 functions without a modelled class yet: free functions named by retail address.
+void* sub_82185520(unsigned int nSize); // retail 82185520 (pool allocate)
+extern char Vtbl_8207B5B4[]; // retail 8207B5B4
+// retail 821735F0
+void* sub_821735F0()
+{
+    char* p = (char*)sub_82185520(8);
+    if (p)
+    {
+        *(int*)(p + 4) = 0;
+        *(char**)p = Vtbl_8207B5B4;
+        return p;
+    }
+    return 0;
+}

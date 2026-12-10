@@ -115,3 +115,13 @@ Fun_Runtime::Vec3 cAiTargetObjectInfo::RetLastTargetViewPointPosition() const
 {
     return m_vecViewPointPosition;
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+bool sub_822D8CA0(void* p);
+// retail 8213F090
+int sub_8213F090(void* p)
+{
+    char* pBase = *(char**)((char*)p + 0x124);
+    pBase = pBase ? pBase - 0x20 : 0;
+    return sub_822D8CA0(pBase + 0x1430);
+}

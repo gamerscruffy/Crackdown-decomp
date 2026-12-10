@@ -23,3 +23,15 @@ Fun_Runtime::cClass* g_pClass_cCheckPointMission = cCheckPointMission::StaticCre
 
 // retail 82B0E1D8: cCheckPointMission inherits cMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCheckPointMission_cMission(*cCheckPointMission::StaticCreateClass(), *cMission::StaticCreateClass());
+
+#include "script/cScriptHost.h"
+
+// S151 batch3 functions without a modelled class yet: free functions named by retail address.
+void sub_82201968(char* p);
+// retail 8220E740
+void sub_8220E740(char* p)
+{
+    if (*(unsigned char*)(p + 0xD0))
+        ((cScriptHost*)(p - 0x1C))->NotifyCustomEvent(0x3F0);
+    sub_82201968(p);
+}

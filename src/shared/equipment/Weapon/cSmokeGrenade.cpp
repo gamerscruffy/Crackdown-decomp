@@ -57,3 +57,14 @@ RWS::CAttributeHandler* cSmokeGrenade::MakeNew(const RWS::CAttributePacket& attr
     }
     return 0;
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+void sub_82362C80(char* p);
+void sub_82392140(char* p);
+// retail 823651D8
+void sub_823651D8(char* p)
+{
+    sub_82362C80(p);
+    if (*(unsigned char*)(p + 0x558))
+        sub_82392140(p);
+}

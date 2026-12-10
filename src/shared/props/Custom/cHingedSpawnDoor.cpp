@@ -60,3 +60,24 @@ RWS::CAttributeHandler* cHingedSpawnDoor::MakeNew(const RWS::CAttributePacket& a
     }
     return 0;
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+// retail 82521EA8
+bool sub_82521EA8(void* p)
+{
+    return !((bool (*)(void*))(*(void***)(p))[0x4D0 / 4])(p);
+}
+
+// retail 82529568
+bool sub_82529568(void* p)
+{
+    return !((bool (*)(void*))(*(void***)(p))[0x4DC / 4])(p);
+}
+
+void ToggleMode518950(int* p); // retail 82518950
+// retail 82521078
+void sub_82521078(int* p)
+{
+    ((void (*)(int*))(*(void***)(p))[0x4B8 / 4])(p);
+    ToggleMode518950(p);
+}

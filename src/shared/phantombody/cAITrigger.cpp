@@ -59,3 +59,14 @@ RWS::CAttributeHandler* cAITrigger::MakeNew(const RWS::CAttributePacket& attr) /
     }
     return 0;
 }
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+void sub_8247D8E0(char* p);
+void sub_82392140(char* p);
+// retail 8247CD80
+void sub_8247CD80(char* p)
+{
+    sub_8247D8E0(p);
+    if (*(unsigned char*)(p + 0x1D0))
+        sub_82392140(p);
+}

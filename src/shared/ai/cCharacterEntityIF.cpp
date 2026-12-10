@@ -166,3 +166,43 @@ void cCharacterEntityIF::SetMission(cMission* pMission)
     m_pMission = pMission;
     m_bMissionIsCMission = pMission != 0 && pMission->Registered().IsA(*g_pClass_cMission);
 }
+
+// S151 batch3 functions without a modelled class yet: free functions named by retail address.
+// retail 82159E58
+void sub_82159E58(char* p, int nValue)
+{
+    char* pBase = *(char**)(p + 0x124);
+    pBase = pBase ? pBase - 0x20 : 0;
+    char* pTarget = ((char* (*)(void*))(*(void***)(pBase))[0x13C / 4])(pBase);
+    *(int*)(pTarget + 0x6F4) = nValue;
+}
+
+// retail 82159EA8
+void sub_82159EA8(char* p, int nValue)
+{
+    char* pBase = *(char**)(p + 0x124);
+    pBase = pBase ? pBase - 0x20 : 0;
+    char* pTarget = ((char* (*)(void*))(*(void***)(pBase))[0x13C / 4])(pBase);
+    *(int*)(pTarget + 0x6F8) = nValue;
+}
+
+// retail 82159EF8
+void sub_82159EF8(char* p, int nValue)
+{
+    char* pBase = *(char**)(p + 0x124);
+    pBase = pBase ? pBase - 0x20 : 0;
+    char* pTarget = ((char* (*)(void*))(*(void***)(pBase))[0x13C / 4])(pBase);
+    *(int*)(pTarget + 0x700) = nValue;
+}
+
+// retail 82158C38
+void sub_82158C38(char* p)
+{
+    char* pData = *(char**)(p + 0x9D8);
+    void* pObject = *(void**)(pData + 0x90);
+    if (pObject)
+    {
+        ((void (*)(void*))(*(void***)(pObject))[0x24 / 4])(pObject);
+        *(void**)(pData + 0x90) = 0;
+    }
+}

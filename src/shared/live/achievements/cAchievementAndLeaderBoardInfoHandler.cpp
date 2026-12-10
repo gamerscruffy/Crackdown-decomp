@@ -24,3 +24,14 @@ RWS::CAttributeHandler* cAchievementAndLeaderBoardInfoHandler::MakeNew(const RWS
     }
     return 0;
 }
+
+#include <xtl.h>
+
+// S151 small functions without a modelled class yet: free functions named by retail address.
+// retail 82424028
+int sub_82424028(void* pUnused, _XOVERLAPPED* pOverlapped)
+{
+    if (XGetOverlappedResult(pOverlapped, 0, 0) == ERROR_IO_INCOMPLETE)
+        return 0;
+    return 1;
+}
