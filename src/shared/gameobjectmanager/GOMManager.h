@@ -36,6 +36,8 @@ public:
 
     void RegisterPrototype(cObjectPrototype* pPrototype);      // retail 823918F0
     void UnRegisterPrototype(cObjectPrototype* pPrototype);    // retail 82391AB0
+    // retail 823925C0 (no .pdata) PROVISIONAL name; the body never reads this.
+    cObjectPrototype* FindPrototype(const char* pName, const Fun_Runtime::cClass& cls);
     void RegisterGameObject(cNonGameBase* pNGB);               // retail 82391CB0 (no .pdata); forwards to the class's factory, vcall +0x3C
     void UnRegisterGameObject(cNonGameBase* pNGB);             // retail 82391D60; factory vcall +0x40
     cNonGameBase* Spawn(cSpawner& spawner);                    // retail 82391F58
@@ -82,7 +84,6 @@ void PrintClassHierarchy(const Fun_Runtime::cClass* pClass, int nIndent); // ret
 cNonGameBase* FindObjectByUniqueID(int nUniqueID, const Fun_Runtime::cClass& cls); // retail 82391680
 cNonGameBase* FindObjectByName(const char* pName);                                 // retail 823917B0
 void ResetGameObjectManager();                                                      // retail 82391E60
-cObjectPrototype* FindPrototype(const char* pName, const Fun_Runtime::cClass& cls);              // retail 823925C0 (no .pdata)
 
 } // namespace GOM
 

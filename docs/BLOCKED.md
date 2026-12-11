@@ -115,10 +115,18 @@ InitRace 82208908 (cRooftopRaceMission), mission OnGuardAlerted/OnKilled/OnFinal
 MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard 8251EFD8, XUIFE_cGameDynamicEntity 8260FF90, cAudioPositionProfile 8227D2E8: need unmodelled base ctors/interfaces.
 - HandleAttributes todo list: work/ha.py -> work/ha.txt. cJammerZone/cRollItGoalZone/cAmbientVFX (base class not modelled), cEightWheelerProfile (needs cLandVehicleProfile 824AC390 base).
 - cCarProfile/cEightWheelerProfile handlers (824A92C0, 824A9590): base ctor chain through unmodelled 824B08B0.
-- 826A3088 cPopulationZone::HandleAttributes: cZone is a size stand-in (real: CAttributeHandler + bases at +0x18/+0x2C, string at +0x34); model cZone first.
+- 826A3180 cPopulationZone::MakeNew: calls unnamed 826A4820 (zone creation on the manager at 82DE44F8).
 - 82146E10 cAiManager handler (cString/cStringc work on string at +0x19C), 825E6E00 cParticleEffectResourceHolder (needs resource-entry types): not attempted. 825419B8 is cSkillProfile's ctor, not a handler.
 - 24 XUI header inlines are functional only: build skips CIL-module symbols (work/xuicmp.py shows 19 identical to retail); needs a tools/ objdiff_map entry, user's call.
 - 24 XUI header inlines are functional only: build skips CIL-module symbols (work/xuicmp.py shows 19 identical to retail); needs a tools/ objdiff_map entry, user's call.
 - Xui CXuiClassBase<T> Create/DestroyInstance todos (12): element classes lack member ctors/dtors (retail calls ??_G, e.g. 826DD6D0).
 - 2026-12-11 cAfterLightData::HandleAttributes 825BD0B8: cases decode with work/hcases.py, but after the loop it builds rotation matrices (Mtx::RotateSet + VMX concat) from the +0x100 angles; that post-processing is not decoded.
 - 2026-12-11 cVoAProfile 82585560 (helpers 82585D08/82586170/8258D748/8258D7D0 unnamed, entry struct unmodelled) and cStaticInterestingObject 821FCE88 (8213BB60 unnamed, nested blocks + manager globals): handlers deferred.
+- Script AddTargetPosition 82168E50 (table 821682E0): owner class unmodelled; inline push of {vec4, cSafeDeletablePointer} into a 1-element fixed vector at this+0x3A0.
+- Script GetNextCheckpointPosition 82207A68: calls unsplit 822076D8 and walks an unmodelled checkpoint list at this+0xD4.
+8248A208 cStaticBody::HandleAttributes: cBody/cGameBase chain unmodelled (writes +0x250..+0x290).
+8227D0E0/822703B8 cAudio{EmitterGroup,ControlValue}Profile::HandleAttributes: base cAudioBaseProfile (8226F648 handler, 0x60 bytes) has unmodelled subobjects at +0x18/+0x20/+0x3C.
+- 82397EA0 cGameBase::HandleAttributes (floats +0x84..+0xC4, calls CollectResources first): not yet written; needs cGameBase members modelled.
+- 823B5B50 cTestRenderer::HandleAttributes (1696 bytes): cTestRenderer only partially modelled (base chain unknown); needs the class first.
+- 8238E230 cJammerZone / 8238F100 cRollItGoalZone HandleAttributes: chain to 8238E390 ("CSystemCommands" base handler); zone base between cZone (0x38) and +0x70 unmodelled.
+- Other remaining attribute handlers (work/hinfo.txt: props, grenades, audio, cCar, weapons) chain to unmodelled base handlers (82525248, 82363238, 82139EC0, 8251B480, 82271E60).

@@ -2,6 +2,10 @@
 #include "cGenericCarDamageProfile.h"
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
+#include "fundamental/cClass.h"
+#include "gameobjectmanager/GOMManager.h"
+
+extern Fun_Runtime::cClass* g_pClass_cProp; // retail 830A771C (cProp.cpp)
 
 // retail 82B2B6C8: static initialiser registering the class with the RWS class factory (object 8309E1D7).
 RWS_REGISTERCLASS(cGenericCarDamageProfile, 0x5C);
@@ -29,4 +33,44 @@ struct sHandler_824B2460 : public RWS::CAttributeHandler
 RWS::CAttributeHandler* cGenericCarDamageProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 824B2460
 {
     return new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\physics\\cGenericCarDamageProfile.h", 0x25) sHandler_824B2460;
+}
+
+// retail 824B25D8
+void cGenericCarDamageProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cGenericCarDamageProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            const char* pName = reinterpret_cast<const char*>(cursor.m_pEntry->m_Data);
+            {
+                Fun_Runtime::cStringc sName(pName);
+                m_Name20 = sName;
+            }
+            m_pPrototype18 = GOM::g_pGameObjectManager->FindPrototype(pName, *g_pClass_cProp);
+            break;
+        }
+        case 1:
+        {
+            const char* pName = reinterpret_cast<const char*>(cursor.m_pEntry->m_Data);
+            {
+                Fun_Runtime::cStringc sName(pName);
+                m_Name3C = sName;
+            }
+            m_pPrototype1C = GOM::g_pGameObjectManager->FindPrototype(pName, *g_pClass_cProp);
+            break;
+        }
+        case 2:
+            m_f58 = SwapFloat(cursor.m_pEntry->m_Data) * 0.01f;
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

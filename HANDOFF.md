@@ -1,9 +1,7 @@
 # HANDOFF
-Status 2026-12-11: S166 committed; green, 6130 match (work/b71.log).
-User rules: real retail names only; never edit HandSmall files (read or migrate only).
-Done: cWorldManager/cHUDSettings handlers (HUD global names unchecked vs CD2); 24 XUI header inlines in src/xui/ (verify with work/xuicmp.py; build skips CIL-module symbols).
-Next family: script methods still todo (script/ExposedStandIns.h; docs/BLOCKED.md). object+0x34 slot 1 call = IsA(); owner = StaticCreateClass preceding the ExposeMethods_ADDR address.
-Recipe: cNonGameBase::IsInsideAnyActivityVolume; add to owner class, keep exposure stand-in, compile_one, work/reg.py ADDR=Name (no 0x).
-Script methods are mostly blocked on unnamed callees (work/scriptscan.py lists them; name column can be off by one).
-Also: work/inlscan.py (XDK inlines; slow, run in background), work/hcases.py (handler cases); model cZone base chain (unblocks cPopulationZone); handler candidates via work/screen.py.
-Build: `python -I work/runbuild.py --all --update`; match total must stay >= 6130.
+Status 2026-12-11: S167 committed; green, 6130 match / 2757 diff (work/b72.log). User rules: real retail names only; never edit HandSmall files.
+Done: attribute handlers with modelled/no base (recipe: src/shared/player/cDebugPlayer.cpp; big ones generated like work/sp_write.py). Blocked ones in docs/BLOCKED.md.
+Next family: base attribute handlers. Start at 82397EA0 (tag 8208909C = "cGameBase", calls CollectResources on this), then check what 8251B480 (cProp) chains to.
+Also open: 824428A0 (10088 B, ~589 cases writing globals, calls 8254A580).
+Build: compile_one, `python work/reg.py ADDR=Name` (no 0x), `python -I work/runbuild.py --all --update`; match >= 6130.
+Git: .trail/learnings deletions, .claude/hooks/, SpawnClassAtMatrix.h predate S167 (not mine); left uncommitted.

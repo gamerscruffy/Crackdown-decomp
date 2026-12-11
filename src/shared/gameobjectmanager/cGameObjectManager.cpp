@@ -217,7 +217,7 @@ void cGameObjectManager::DestroyGameObject(cNonGameBase* pObject)
 
 // retail 823925C0 (no .pdata) PROVISIONAL name. Prototype of that name from the global manager's name table (retail
 // ignores the manager passed in r3); with a class other than the null class, only if the prototype spawns exactly it.
-cObjectPrototype* FindPrototype(const char* pName, const Fun_Runtime::cClass& cls)
+cObjectPrototype* cGameObjectManager::FindPrototype(const char* pName, const Fun_Runtime::cClass& cls)
 {
     cObjectPrototype** ppPrototype = g_pGameObjectManager->m_PrototypesByName.find(pName);
     if (ppPrototype == 0)

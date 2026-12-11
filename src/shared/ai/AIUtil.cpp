@@ -139,7 +139,7 @@ cNonGameBase* SpawnPrototype(GOM::cObjectPrototype* pPrototype, const Fun_Runtim
             pName = "AIStreetSoldier1";
         else
             return pObject;
-        GOM::cObjectPrototype* pStock = GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass);
+        GOM::cObjectPrototype* pStock = GOM::g_pGameObjectManager->FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass);
         if (pStock != 0)
         {
             GOM::cSpawner stockSpawner;
@@ -166,13 +166,13 @@ cNonGameBase* Spawn(const char* pName, int nUnknown10, float fYaw, Fun_Runtime::
     mtxLocation.m_Matrix.r[3].x += vecPosition.X();
     mtxLocation.m_Matrix.r[3].y += vecPosition.Y();
     mtxLocation.m_Matrix.r[3].z += vecPosition.Z();
-    return SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+    return SpawnPrototype(GOM::g_pGameObjectManager->FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
 }
 
 // retail 82141B40 ("SpawnWithMatrix"): spawns the named prototype at a location.
 cNonGameBase* SpawnWithMatrix(const char* pName, int nUnknown10, const Fun_Runtime::Mtx* pLocation)
 {
-    return SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), pLocation, nUnknown10);
+    return SpawnPrototype(GOM::g_pGameObjectManager->FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), pLocation, nUnknown10);
 }
 
 // retail 82141B98 ("SpawnAtNamedLocation"): spawns the named prototype at the position of the named info; null when
@@ -185,7 +185,7 @@ cNonGameBase* SpawnAtNamedLocation(const char* pName, int nUnknown10, const char
         return 0;
     }
     Fun_Runtime::Mtx mtxLocation = pInfo->RetMatrix();
-    return SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+    return SpawnPrototype(GOM::g_pGameObjectManager->FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
 }
 
 // retail 82141C08 ("SpawnNPC"): Spawn, then hands the new character its mission.
@@ -196,7 +196,7 @@ cNonGameBase* SpawnNPC(const char* pName, int nUnknown10, float fYaw, Fun_Runtim
     mtxLocation.m_Matrix.r[3].x += vecPosition.X();
     mtxLocation.m_Matrix.r[3].y += vecPosition.Y();
     mtxLocation.m_Matrix.r[3].z += vecPosition.Z();
-    cNonGameBase* pObject = SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+    cNonGameBase* pObject = SpawnPrototype(GOM::g_pGameObjectManager->FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
     if (pObject != 0 && pMission != 0)
         reinterpret_cast<cCharacterEntityIF*>(pObject)->SetMission(pMission);
     return pObject;
@@ -205,7 +205,7 @@ cNonGameBase* SpawnNPC(const char* pName, int nUnknown10, float fYaw, Fun_Runtim
 // retail 82141CF8 ("SpawnNPCWithMatrix"): SpawnWithMatrix, then hands the new character its mission.
 cNonGameBase* SpawnNPCWithMatrix(const char* pName, int nUnknown10, const Fun_Runtime::Mtx* pLocation, cMission* pMission)
 {
-    cNonGameBase* pObject = SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), pLocation, nUnknown10);
+    cNonGameBase* pObject = SpawnPrototype(GOM::g_pGameObjectManager->FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), pLocation, nUnknown10);
     if (pObject != 0 && pMission != 0)
         reinterpret_cast<cCharacterEntityIF*>(pObject)->SetMission(pMission);
     return pObject;
@@ -219,7 +219,7 @@ cNonGameBase* SpawnNPCAtNamedLocation(const char* pName, int nUnknown10, const c
     if (pInfo != 0)
     {
         Fun_Runtime::Mtx mtxLocation = pInfo->RetMatrix();
-        pObject = SpawnPrototype(GOM::FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
+        pObject = SpawnPrototype(GOM::g_pGameObjectManager->FindPrototype(pName, Fun_Runtime::cClass::ms_NullClass), &mtxLocation, nUnknown10);
         if (pObject != 0 && pMission != 0)
             reinterpret_cast<cCharacterEntityIF*>(pObject)->SetMission(pMission);
     }

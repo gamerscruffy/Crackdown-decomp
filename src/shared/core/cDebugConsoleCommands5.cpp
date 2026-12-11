@@ -48,6 +48,7 @@ bool g_bVehicleTraining = false;           // retail 82DE4076
 void* g_pVehicleTrainer = 0;               // retail 82DE40AC
 bool g_bBertCam = false;                   // retail 82DE3F46
 bool g_bPreprocessScripts = true;          // retail 82BA740F
+#include "populationmanager/PopulationLimits.h"
 unsigned char g_nMaxEnforcerChars;         // retail 830A5B86
 unsigned char g_nMaxPeacekeeperChars;      // retail 830A5B87
 unsigned char g_nMaxEnforcerVehicles;      // retail 830A5B88

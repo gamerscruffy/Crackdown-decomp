@@ -5,13 +5,24 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include "populationmanager/PopulationLimits.h"
 
-class cPopulationManager
+// PROVISIONAL names: only the attribute handler is known to write these.
+unsigned char g_nPopulationLimit89; // retail 830A5B89
+unsigned char g_nPopulationLimit8A; // retail 830A5B8A
+float g_fPopulationSettingA8;       // retail 830A5BA8
+float g_fPopulationSettingAC;       // retail 830A5BAC
+float g_fPopulationSettingB0;       // retail 830A5BB0
+
+class cPopulationManager : public cNonGameBase
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8250F2E8
     // retail 82510558. Builds the class descriptor on first use: class ID 1537, size 0x110.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82511200
 };
 
 Fun_Runtime::cClass* cPopulationManager::StaticCreateClass()
@@ -27,11 +38,46 @@ Fun_Runtime::cClass* g_pClass_cPopulationManager = cPopulationManager::StaticCre
 // retail 82B2E8E0: static initialiser registering the class with the RWS class factory (object 830A5BD1).
 RWS_REGISTERCLASS(cPopulationManager, 0x110);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B2E878: cPopulationManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPopulationManager_cNonGameBase(*cPopulationManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// retail 82511200
+void cPopulationManager::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cPopulationManager";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            g_nMaxEnforcerChars = cursor.m_pEntry->m_Data[0];
+            break;
+        case 1:
+            g_nMaxPeacekeeperChars = cursor.m_pEntry->m_Data[0];
+            break;
+        case 2:
+            g_nMaxEnforcerVehicles = cursor.m_pEntry->m_Data[0];
+            break;
+        case 3:
+            g_nPopulationLimit8A = cursor.m_pEntry->m_Data[0];
+            break;
+        case 4:
+            g_nPopulationLimit89 = cursor.m_pEntry->m_Data[0];
+            break;
+        case 5:
+            g_fPopulationSettingA8 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 6:
+            g_fPopulationSettingAC = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 7:
+            g_fPopulationSettingB0 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

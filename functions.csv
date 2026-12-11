@@ -3822,7 +3822,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822C3560,10312,5,0,todo,sub_822C3560
 0x822C5E30,148,4,0,todo,sub_822C5E30
 0x822C5FD0,124,5,0,todo,sub_822C5FD0
-0x822C6050,1796,5,0,todo,sub_822C6050
+0x822C6050,1796,5,0,functional,cGlobalControlsProfile::HandleAttributes
 0x822C6758,196,5,0,todo,sub_822C6758
 0x822C6820,540,2,0,todo,sub_822C6820
 0x822C6A40,8336,3,0,todo,sub_822C6A40
@@ -8526,7 +8526,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82497CE8,164,4,0,matched,cSurfaceProfile::MakeNew
 0x82497DA0,168,3,0,matched,cSurfaceProfile::StaticCreateClass
 0x82497E48,156,5,0,todo,sub_82497E48
-0x82497EE8,648,3,0,todo,sub_82497EE8
+0x82497EE8,648,3,0,functional,cSurfaceProfile::HandleAttributes
 0x82498170,324,3,0,todo,sub_82498170
 0x824982B8,108,5,0,matched,PoolDeletingDtor_824982B8
 0x82498328,100,4,0,todo,sub_82498328
@@ -8537,7 +8537,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824993F0,488,5,0,todo,sub_824993F0
 0x824995D8,168,3,0,matched,cWaterProfile::StaticCreateClass
 0x82499680,156,5,0,todo,sub_82499680
-0x82499720,828,5,0,todo,sub_82499720
+0x82499720,828,5,0,functional,cWaterProfile::HandleAttributes
 0x82499A60,160,3,0,todo,sub_82499A60
 0x82499B00,132,5,0,todo,sub_82499B00
 0x82499C10,724,4,0,todo,sub_82499C10
@@ -8707,7 +8707,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824B1AD0,2416,4,0,todo,sub_824B1AD0
 0x824B2460,196,4,0,matched,cGenericCarDamageProfile::MakeNew
 0x824B2538,156,5,0,todo,sub_824B2538
-0x824B25D8,400,4,0,todo,sub_824B25D8
+0x824B25D8,400,4,0,functional,cGenericCarDamageProfile::HandleAttributes
 0x824B2768,172,3,0,matched,cTransforming::StaticCreateClass
 0x824B2968,196,5,0,todo,sub_824B2968
 0x824B2C60,388,3,0,todo,sub_824B2C60
@@ -9322,7 +9322,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825053A8,280,3,0,todo,sub_825053A8
 0x825054C0,112,4,0,functional,Linear_825054C0
 0x82505530,504,5,0,todo,sub_82505530
-0x82505728,736,5,0,todo,sub_82505728
+0x82505728,736,5,0,functional,cDebugPlayer::HandleAttributes
 0x82505A08,684,5,0,todo,sub_82505A08
 0x82505CB8,2276,5,0,todo,sub_82505CB8
 0x82506610,240,5,0,todo,sub_82506610
@@ -9449,7 +9449,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82510D80,356,4,0,todo,sub_82510D80
 0x82510EE8,268,4,0,todo,sub_82510EE8
 0x82510FF8,432,3,0,todo,sub_82510FF8
-0x82511200,436,5,0,todo,sub_82511200
+0x82511200,436,5,0,functional,cPopulationManager::HandleAttributes
 0x825113B8,164,4,0,todo,sub_825113B8
 0x82511460,476,3,0,todo,sub_82511460
 0x82511640,104,5,0,matched,DeletingDtor_82511640
@@ -10100,7 +10100,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82541910,168,3,0,matched,cSkillProfile::StaticCreateClass
 0x825419B8,568,3,0,todo,sub_825419B8
 0x82541BF0,156,5,0,todo,sub_82541BF0
-0x82541C90,4516,5,0,todo,sub_82541C90
+0x82541C90,4516,5,0,functional,cSkillProfile::HandleAttributes
 0x82542E38,168,3,0,todo,sub_82542E38
 0x82542F60,116,3,0,matched,cRPGGlobalsInterface::MakeNew
 0x82542FE8,100,4,0,todo,sub_82542FE8
@@ -10147,7 +10147,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82548390,1352,10,0,todo,sub_82548390
 0x82548A20,312,3,0,todo,sub_82548A20
 0x82548C28,124,5,0,todo,sub_82548C28
-0x82548CA8,980,3,0,todo,sub_82548CA8
+0x82548CA8,980,3,0,functional,cSkillPickupProfile::HandleAttributes
 0x82549080,124,5,0,todo,sub_82549080
 0x82549100,276,3,0,todo,sub_82549100
 0x82549218,140,3,0,todo,sub_82549218
@@ -11117,7 +11117,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825AB5D0,100,4,0,todo,sub_825AB5D0
 0x825AB638,68,3,0,functional,InitWithGlobal831A4680
 0x825AB680,72,3,0,todo,sub_825AB680
-0x825AB6C8,1668,3,0,todo,sub_825AB6C8
+0x825AB6C8,1668,3,0,functional,cAgencyVision::HandleAttributes
 0x825ABE30,180,5,0,matched,cBloom::MakeNew
 0x825ABEF8,172,3,0,matched,cBloom::StaticCreateClass
 0x825ABFA8,104,5,0,matched,DeletingDtor_825ABFA8
@@ -11413,7 +11413,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825CD658,560,3,0,todo,sub_825CD658
 0x825CD888,168,4,0,todo,sub_825CD888
 0x825CD930,112,3,0,todo,sub_825CD930
-0x825CD9A0,264,5,0,todo,sub_825CD9A0
+0x825CD9A0,264,5,0,functional,cWater::HandleAttributes
 0x825CDAA8,380,1,0,todo,sub_825CDAA8
 0x825CDC28,224,1,0,todo,sub_825CDC28
 0x825CDD08,2036,6,0,todo,sub_825CDD08
@@ -12691,7 +12691,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82649AB0,196,3,0,todo,sub_82649AB0
 0x82649B78,168,3,0,matched,XUIFE_S_ROH_cConfig::StaticCreateClass
 0x82649C88,104,5,0,matched,DeletingDtor_82649C88
-0x82649CF0,436,5,0,todo,sub_82649CF0
+0x82649CF0,436,5,0,functional,XUIFE_S_ROH_cConfig::HandleAttributes
 0x82649EA8,3048,4,0,todo,sub_82649EA8
 0x8264AA90,116,3,0,functional,DeletingDtor_8264AA90
 0x8264AB40,168,3,0,todo,sub_8264AB40
@@ -13891,7 +13891,7 @@ address,size,prolog_insns,has_eh,status,name
 0x826A2ED0,104,5,0,matched,DeletingDtor_826A2ED0
 0x826A2F38,200,3,0,todo,sub_826A2F38
 0x826A3000,136,3,0,todo,sub_826A3000
-0x826A3088,248,3,0,todo,sub_826A3088
+0x826A3088,248,3,0,functional,cPopulationZone::HandleAttributes
 0x826A3180,516,4,0,todo,cPopulationZone::MakeNew
 0x826A3388,136,4,0,todo,sub_826A3388
 0x826A3450,368,5,0,functional,cPopulationZone::SetupCivPedestrian

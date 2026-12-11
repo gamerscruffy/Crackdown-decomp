@@ -99,4 +99,20 @@ public:
 
 } // namespace RWS
 
+// Reads a little-endian integer attribute.
+inline unsigned int SwapU32(const void* pData)
+{
+    unsigned int n = *static_cast<const unsigned int*>(pData);
+    return (n << 24) | ((n << 8) & 0x00FF0000) | ((n >> 8) & 0x0000FF00) | (n >> 24);
+}
+
+// Reads a little-endian float attribute through an integer swap.
+inline float SwapFloat(const void* pData)
+{
+    union { float f; unsigned int n; } u;
+    u.f = *static_cast<const float*>(pData);
+    u.n = (u.n << 24) | ((u.n << 8) & 0x00FF0000) | ((u.n >> 8) & 0x0000FF00) | (u.n >> 24);
+    return u.f;
+}
+
 #endif // RWS_ATTRIBUTES_H

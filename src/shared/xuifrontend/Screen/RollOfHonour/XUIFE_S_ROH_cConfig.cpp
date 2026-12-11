@@ -3,13 +3,21 @@
 #include "fundamental/trigconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class XUIFE_S_ROH_cConfig
+class XUIFE_S_ROH_cConfig : public cNonGameBase
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8262A370
     // retail 82649B78. Builds the class descriptor on first use: class ID 4058, size 0x118.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82649CF0
+
+    unsigned char m_Unknown100[4];   // +0x100 (vtable of an unmodelled second base)
+    float m_fUnknown104;             // +0x104
+    float m_fUnknown108;             // +0x108
+    float m_fUnknown10C;             // +0x10C
+    float m_fUnknown110;             // +0x110
 };
 
 Fun_Runtime::cClass* XUIFE_S_ROH_cConfig::StaticCreateClass()
@@ -24,12 +32,6 @@ Fun_Runtime::cClass* g_pClass_XUIFE_S_ROH_cConfig = XUIFE_S_ROH_cConfig::StaticC
 
 // retail 82B43690: static initialiser registering the class with the RWS class factory (object 8319D6A0).
 RWS_REGISTERCLASS(XUIFE_S_ROH_cConfig, 0x118);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B43628: XUIFE_S_ROH_cConfig inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_XUIFE_S_ROH_cConfig_cNonGameBase(*XUIFE_S_ROH_cConfig::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
@@ -71,4 +73,34 @@ RWS::CAttributeHandler* XUIFE_S_ROH_cConfig::MakeNew(const RWS::CAttributePacket
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 82649CF0
+void XUIFE_S_ROH_cConfig::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "XUIFE_S_ROH_cConfig";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            m_fUnknown104 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 1:
+            m_fUnknown108 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            m_fUnknown10C = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            m_fUnknown110 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(
+            reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

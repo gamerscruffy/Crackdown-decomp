@@ -5,13 +5,39 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class cAgencyVision
+// Colour attributes are byte-swapped, then re-ordered byte by byte (bytes 1,2,3,0).
+inline unsigned int RotateColourBytes(const void* p)
+{
+    union { unsigned int u; unsigned char b[4]; } src, dst;
+    src.u = SwapU32(p);
+    dst.b[0] = src.b[1];
+    dst.b[1] = src.b[2];
+    dst.b[2] = src.b[3];
+    dst.b[3] = src.b[0];
+    return dst.u;
+}
+
+class cAgencyVision : public cNonGameBase
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825AB238
     // retail 825AB2B0. Builds the class descriptor on first use: class ID 529405, size 0x168.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825AB6C8
+
+    unsigned char m_Unknown100[0x110 - 0x100];
+    unsigned int m_nUnknown110[4];    // +0x110
+    unsigned int m_aColour120[3];     // +0x120
+    float m_fUnknown12C;              // +0x12C
+    float m_fUnknown130;              // +0x130
+    float m_fUnknown134;              // +0x134
+    float m_fUnknown138;              // +0x138
+    unsigned int m_aColour13C[5];     // +0x13C
+    unsigned int m_nUnknown150[4];    // +0x150
+    float m_fUnknown160;              // +0x160
+    float m_fUnknown164;              // +0x164
 };
 
 Fun_Runtime::cClass* cAgencyVision::StaticCreateClass()
@@ -27,11 +53,89 @@ Fun_Runtime::cClass* g_pClass_cAgencyVision = cAgencyVision::StaticCreateClass()
 // retail 82B3FB68: static initialiser registering the class with the RWS class factory (object 8319326B).
 RWS_REGISTERCLASS(cAgencyVision, 0x168);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B3FB00: cAgencyVision inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAgencyVision_cNonGameBase(*cAgencyVision::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// retail 825AB6C8
+void cAgencyVision::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAgencyVision";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            m_fUnknown134 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 1:
+            m_fUnknown138 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            m_aColour120[0] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            m_aColour120[1] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 4:
+            m_aColour120[2] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 5:
+            m_nUnknown110[0] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 6:
+            m_nUnknown110[1] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 7:
+            m_nUnknown110[2] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 8:
+            m_nUnknown110[3] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 9:
+            m_fUnknown12C = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 10:
+            m_fUnknown130 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 11:
+            m_aColour13C[0] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 12:
+            m_aColour13C[1] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 13:
+            m_aColour13C[2] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 14:
+            m_aColour13C[3] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 15:
+            m_aColour13C[4] = RotateColourBytes(cursor.m_pEntry->m_Data);
+            break;
+        case 16:
+            m_nUnknown150[0] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 17:
+            m_nUnknown150[1] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 18:
+            m_nUnknown150[2] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 19:
+            m_nUnknown150[3] = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 20:
+            m_fUnknown160 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 21:
+            m_fUnknown164 = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(
+            reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
