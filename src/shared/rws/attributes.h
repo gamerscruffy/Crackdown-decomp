@@ -8,6 +8,8 @@
 #include "fundamental/result.h"
 #include <functional>
 
+namespace Fun_Runtime { class Vec3; }
+
 namespace RWS
 {
 
@@ -63,6 +65,8 @@ const void* FindAttributeBlock(const CAttributePacket& attr, const char* pName);
 void FormatGuid(char* pBuffer, const RWSGUID& guid);
 
 class CResource;
+// PROVISIONAL name for retail 822834D0: the entry's payload as a vector.
+Fun_Runtime::Vec3 ReadEntryVector(const CAttributePacket& entry);
 // PROVISIONAL names for retail 821EBAB8 (reads the entry's GUID, byte-swapping each word) and 82712858 (looks a resource
 // up in the global GUID hash table; 0 if it is not loaded).
 RWSGUID ReadEntryGuid(const CAttributePacket& entry);

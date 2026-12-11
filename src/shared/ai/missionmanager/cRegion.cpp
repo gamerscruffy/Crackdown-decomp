@@ -18,7 +18,8 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRegion_cScriptHost(*cRegion
 
 void cRegion::AddDataToRegion(int nType, const char* pName)
 {
-    m_Data[nType].push_back(Fun_Runtime::cStringc(pName));
+    Fun_Runtime::cStringc name(pName);
+    m_Data[nType].push_back(name);
 }
 
 void cRegion::RemoveDataFromRegion(int nType, const char* pName)

@@ -2,13 +2,20 @@
 #ifndef CMAINGAME_H
 #define CMAINGAME_H
 
+#include <new>
 #include "fundamental/cClass.h"
+#include "../cGameManager.h"
 #include "../cGamePrototype.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
-class cMainGame
+class cMainGame : public cGameManager
 {
 public:
+    // Inlined into SpawnFromPrototype; the prototype is passed on as cGameManager's attribute packet.
+    __forceinline cMainGame(const RWS::CAttributePacket& attr) : cGameManager(attr) {}
+    virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
+    virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
+    virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
     // retail 8238F720. Builds the class descriptor on first use: class ID 257, size 0x2C0.
     static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8238F680 (no .pdata)

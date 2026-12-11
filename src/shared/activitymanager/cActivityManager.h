@@ -25,6 +25,28 @@ public:
     unsigned char m_Unknown00[0xA0];
 };
 
+// PROVISIONAL names: two counted persistence slots, whose maximum cPersistenceProfile tunes.
+class cPersistenceSlots
+{
+public:
+    void SetMaximum(unsigned int nMaximum, int nSlot); // retail 82138170, PROVISIONAL name
+    unsigned char m_Unknown00[0x2C];
+};
+
+// PROVISIONAL names: the three sets the profile tunes.
+struct sPersistenceSet
+{
+    cPersistenceSlots m_Slots;
+    float m_fScale; // +0x2C: the profile stores its value times 0.01
+};
+
+// PROVISIONAL name: the block at cActivityManager+0x270 holding the three sets.
+struct sPersistenceSettings
+{
+    unsigned char m_Unknown00[4];
+    sPersistenceSet m_aSets[3]; // +0x04, 0x30 apart
+};
+
 class cActivityManager
 {
 public:
@@ -42,6 +64,8 @@ public:
 
     unsigned char m_Unknown00[0x120];
     cPersistenceController m_aPersistenceControllers[2]; // +0x120 PROVISIONAL
+    unsigned char m_Unknown260[0x270 - 0x260];
+    sPersistenceSettings m_PersistenceSettings;                   // +0x270 PROVISIONAL
     static cActivityManager* ms_pActivityManager;        // retail 82DE2338
 };
 

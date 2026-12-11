@@ -12,6 +12,7 @@
 #include "ai/agents/cWanderAgents.h"          // sAnimID
 
 extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
+extern Fun_Runtime::cClass* g_pClass_cProp;    // retail 830A771C (cProp.cpp)
 
 class cMission;
 class cPatrol;
@@ -32,6 +33,8 @@ namespace AI
 class cAiViewPoint
 {
 public:
+    // retail 82160698, PROVISIONAL name, declared only: line of sight to the target.
+    bool IsVisible(const class cScriptHost* pTarget);
     // retail 821607A0, PROVISIONAL name, declared only: within fRange and inside the cone.
     bool IsPositionInViewCone(const Fun_Runtime::Vec3& vPosition, float fRange) const;
 };
@@ -42,6 +45,13 @@ class cPointLockQuery
 public:
     void** FindFirst(const float* pPosition, float fRadiusSquared); // retail 82A45058, declared only
     void** FindNext();                                             // retail 82A44608, declared only
+};
+
+// PROVISIONAL name: a script method's hidden result, the number of values it left on the Lua stack.
+struct sScriptReturnCount
+{
+    explicit sScriptReturnCount(int nCount) : m_nCount(nCount) {}
+    int m_nCount;
 };
 
 class cCharacterEntityIF
@@ -130,6 +140,17 @@ public:
     // retail 822B7570 / 822B75C0 (script names), declared only; inherited from cCharacterInterface in retail.
     bool IsEnemy(cCharacterInterface* pOther);
     bool IsFriend(cCharacterInterface* pOther);
+
+    // retail 82155F38: script "RetNearestVisibleEnemy".
+    cCharacterInterface* RetNearestVisibleEnemy();
+    // retail 82156708: script "RetNearestCarriableObject".
+    cGameBase* RetNearestCarriableObject(float fRadius) const;
+    // retail 82156870: script "RetCarriableStationaryProps"; returns one table of the props found.
+    sScriptReturnCount RetCarriableStationaryProps(bool bIncludeOwned, sFloat3 vPosition, float fRadius, float fMaxHeight);
+    // retail 82156B18: script "RetVehicleForJacking".
+    cGameBase* RetVehicleForJacking(float fRadius, float fMaxSpeed);
+    // retail 82156E58: script "RetNearestObjectOfType" (a prototype name).
+    cGameBase* RetNearestObjectOfType(float fRadius, const char* pTypeName) const;
 
     // PROVISIONAL name: the character behind the host at +0x124.
     CHARACTER::cCharacter* RetCharacter() const;

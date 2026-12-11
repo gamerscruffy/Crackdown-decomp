@@ -7,15 +7,10 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "gameobjectmanager/GOMManager.h"
+#include "ai/cInfo.h"
+#include "cAITrigger.h"
 
-class cAITrigger
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247C9F8
-    // retail 8247CB50. Builds the class descriptor on first use: class ID 9909, size 0x1E0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247CA90 (no .pdata)
-};
 
 Fun_Runtime::cClass* cAITrigger::StaticCreateClass()
 {
@@ -26,6 +21,15 @@ Fun_Runtime::cClass* cAITrigger::StaticCreateClass()
 
 // retail 82B297B8: static initialiser caching the class descriptor in 83094BCC (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAITrigger = cAITrigger::StaticCreateClass();
+
+cNonGameBase* cAITrigger::SpawnAITrigger(const char* pName, const char* pLocationName)
+{
+    cNonGameBase* pTrigger = 0;
+    cInfo* pInfo = cInfo::RetInfoByName(pLocationName);
+    if (pInfo)
+        pTrigger = SpawnClassAtMatrix(g_pClass_cAITrigger, pName, pInfo->RetMatrix(), 0, true, 0, 0, 2, 0.0f);
+    return pTrigger;
+}
 
 // retail 82B29848: static initialiser registering the class with the RWS class factory (object 830966E5).
 RWS_REGISTERCLASS(cAITrigger, 0x1E0);

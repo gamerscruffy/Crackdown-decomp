@@ -22,3 +22,9 @@ GOM_REGISTER_SPAWNABLE(cMainGame);
 
 // retail 82B207D0: cMainGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMainGame_cGameManager(*cMainGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+// retail 8238F680
+cNonGameBase* cMainGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    return new (pMem) cMainGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
+}

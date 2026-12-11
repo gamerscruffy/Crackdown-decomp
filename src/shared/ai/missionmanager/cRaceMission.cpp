@@ -53,7 +53,7 @@ void cRaceMission::TerminateRace()
     {
         return;
     }
-    for (CheckPoints::iterator it = m_CheckPoints.begin(); it != m_CheckPoints.end(); ++it)
+    for (CheckPoints::iterator it = m_CheckPoints.begin(); it != m_CheckPoints.end(); it++)
     {
         sRaceCheckPoint& checkPoint = *it;
         if (checkPoint.m_pObject)

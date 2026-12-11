@@ -104,6 +104,12 @@ void cExposedEnum_eTargetEventFlags::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nCannotFire", 11, 422.0f);
 }
 
+// retail 821EBC50
+void cAiTargetInfo::OnDetectedTargetPosition(sFloat3 vPosition) const
+{
+    const_cast<cAiTargetInfo*>(this)->OnDetectedTargetPosition(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z));
+}
+
 // retail 821ED310.
 cAiTargetInfo::cAiTargetInfo(cAiTargetStack* pTargetStack)
 {

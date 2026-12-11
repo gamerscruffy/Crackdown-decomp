@@ -172,6 +172,19 @@ cNonGameBase* cGameObjectManager::Spawn(cSpawner& spawner)
     return m_Factories[nIndex]->Spawn(spawner);
 }
 
+// retail 8213BD68
+cManagerBase::tObjectList* cGameObjectManager::RetObjectList(const Fun_Runtime::cClass& cls)
+{
+    for (tGOMFactoryVec::iterator it = m_Factories.begin(); it != m_Factories.end(); ++it)
+    {
+        if (*(*it)->m_pClass == cls)
+        {
+            return &(*it)->m_Objects;
+        }
+    }
+    return 0;
+}
+
 // retail 82391FE0
 void cGameObjectManager::DeleteGameObject(cNonGameBase* pObject)
 {

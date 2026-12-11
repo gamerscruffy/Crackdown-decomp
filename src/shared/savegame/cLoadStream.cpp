@@ -1,10 +1,13 @@
 // z:\rtw\depts\prog\libraries\shared\savegame\cLoadStream.cpp
-// Retail 8254C760..8254D048 (PARTIAL: ReadAndRetString 8254CEE0 needs the wide-to-narrow helper 82186658 named).
+// Retail 8254C760..8254D048
 #include "savegame/cLoadStream.h"
 #include "savegame/xenon/SG_X_cDeviceIO.h"
 #include "fundamental/cFile.h"
 #include "fundamental/Memory.h"
 #include <string.h>
+
+// retail 82186658 PROVISIONAL name: wide to narrow copy.
+extern Fun_Runtime::cStringc ToNarrowString(const Fun_Runtime::cString& string);
 
 namespace SaveGame
 {
@@ -147,6 +150,21 @@ float cLoadStream::ReadAndRetReal()
     if (!Read(&value, sizeof(value)))
         cDeviceIO::SignalCorruptSave();
     return value;
+}
+
+// retail 8254CEE0
+const char* cLoadStream::ReadAndRetString()
+{
+    Fun_Runtime::cString sValue;
+    const bool bRead = ReadString(sValue, 0);
+    if (!bRead)
+        cDeviceIO::SignalCorruptSave();
+    if (bRead)
+    {
+        m_sTempNarrowString = ToNarrowString(sValue);
+        return m_sTempNarrowString.c_str();
+    }
+    return 0;
 }
 
 bool cLoadStream::ReadAndRetBool()

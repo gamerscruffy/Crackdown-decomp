@@ -6,6 +6,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 #include "ai/cAiPlayer.h"
+#include "ai/cSpatialQuery.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "ai/aieventmanager/cNPCEvent.h"
@@ -117,29 +118,6 @@ class cHud
 {
 public:
     void PostMessage(const sHudMessage& message); // retail 8258D0F0
-};
-class cSpatialObject
-{
-public:
-    virtual void Virtual_00();
-    virtual void Virtual_04();
-    virtual void Virtual_08();
-    virtual void Virtual_0C();
-    virtual const void* RetTypeTag(); // +0x10
-
-    unsigned char m_Unknown04[0x128 - 0x04];
-    cCharacterInterface* m_pCharacter; // +0x128
-};
-class cSpatialQuery
-{
-public:
-    cSpatialObject* Find(const Fun_Runtime::Vec3* pPosition, float fRadius); // retail 82A17240
-    cSpatialObject* FindAround(const Fun_Runtime::Vec3& position, float fRadius)
-    {
-        Fun_Runtime::Vec3 vPosition(position.m_Vector.x, position.m_Vector.y, position.m_Vector.z);
-        return Find(&vPosition, fRadius);
-    }
-    cSpatialObject* Next();                                                  // retail 82A16D00
 };
 
 // retail 8214BD00: script "RecallCharacter".

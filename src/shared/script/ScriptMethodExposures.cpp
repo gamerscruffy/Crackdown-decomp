@@ -6,6 +6,9 @@
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
 #include "script/cExposeManager.h"
+#include "ai/targeting/cAiTargetInfo.h"
+#include "vfx/cAmbientVFXManager.h"
+#include "phantombody/cAITrigger.h"
 #include "ai/cAiManager.h"
 #include "explosionmanager/cExplosionManager.h"
 #include "ai/aieventmanager/cProximityEvent.h"
@@ -356,9 +359,9 @@ void ExposeMethods_825B93C8(cScriptMethodTable* pTable)
 // retail 825D59E0
 void ExposeMethods_825D59E0(cScriptMethodTable* pTable)
 {
-    pTable->m_Functions.push_back(CreateFunction("ReleaseAmbientVFX", pTable->m_pOwner, &cExposedTarget_825D6428::ReleaseAmbientVFX));
-    pTable->m_Functions.push_back(CreateFunction("SpawnAmbientVFXAtNamedLocation", pTable->m_pOwner, &cExposedTarget_825D6130::SpawnAmbientVFXAtNamedLocation));
-    pTable->m_Functions.push_back(CreateFunction("SpawnAmbientVFX", pTable->m_pOwner, &cExposedTarget_825D6290::SpawnAmbientVFX));
+    pTable->m_Functions.push_back(CreateFunction("ReleaseAmbientVFX", pTable->m_pOwner, &cAmbientVFXManager::ReleaseAmbientVFX));
+    pTable->m_Functions.push_back(CreateFunction("SpawnAmbientVFXAtNamedLocation", pTable->m_pOwner, &cAmbientVFXManager::SpawnAmbientVFXAtNamedLocation));
+    pTable->m_Functions.push_back(CreateFunction("SpawnAmbientVFX", pTable->m_pOwner, &cAmbientVFXManager::SpawnAmbientVFX));
 }
 
 // retail 82603A78
@@ -552,7 +555,7 @@ void ExposeMethods_82285228(cScriptMethodTable* pTable)
 // retail 8247CBF8
 void ExposeMethods_8247CBF8(cScriptMethodTable* pTable)
 {
-    pTable->m_Functions.push_back(CreateFunction("SpawnAITrigger", pTable->m_pOwner, &cExposedTarget_8247CDC0::SpawnAITrigger));
+    pTable->m_Functions.push_back(CreateFunction("SpawnAITrigger", pTable->m_pOwner, &cAITrigger::SpawnAITrigger));
 }
 
 // retail 8256F088
@@ -1062,7 +1065,7 @@ void ExposeMethods_821EC168(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8224AAE8((int)"CalcAreaWeaponInfo", MethodPayload(&cExposedTarget_821F0998::CalcAreaWeaponInfo)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8224AAE8((int)"CalcAreaVehicleInfo", MethodPayload(&cExposedTarget_821F0E70::CalcAreaVehicleInfo)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821FE018((int)"Reveal", MethodPayload(&cExposedTarget_821EE168::Reveal)));
-    pTable->m_Methods.push_back(CreateConstMethod("OnDetectedTargetPosition", &cExposedTarget_821EBC50::OnDetectedTargetPosition));
+    pTable->m_Methods.push_back(CreateConstMethod("OnDetectedTargetPosition", static_cast<void (cAiTargetInfo::*)(sFloat3) const>(&cAiTargetInfo::OnDetectedTargetPosition)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821F4718((int)"SetFlags", MethodPayload(&cExposedTarget_821F1AF0::SetFlags)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821F4718((int)"ClearFlags", MethodPayload(&cExposedTarget_821F2070::ClearFlags)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821FE018((int)"AddReference", MethodPayload(&cExposedTarget_821F2210::AddReference)));

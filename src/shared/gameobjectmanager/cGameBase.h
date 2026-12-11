@@ -32,6 +32,10 @@ public:
 };
 
 // Burn: cGameBase::cGameBasePrototype (a cObjectPrototype). Only the members retail 823960F0 reads are known; names PROVISIONAL.
+// PROVISIONAL names: rows of a body transform; the second is its up axis.
+__declspec(align(16)) struct sBodyRow { float x, y, z, w; };
+struct sBodyTransform { sBodyRow m_Right; sBodyRow m_Up; };
+
 class cGameBasePrototype : public GOM::cObjectPrototype
 {
 public:
@@ -84,7 +88,7 @@ public:
     virtual void Virtual_144();                           // +0x144 retail 82299000
     virtual void Virtual_148();                           // +0x148 retail 823972E0
     virtual void Virtual_14C();                           // +0x14C retail 821E04D0
-    virtual void Virtual_150();                           // +0x150 retail 821E04C0
+    virtual const sBodyTransform* Virtual_150();          // +0x150 retail 821E04C0, PROVISIONAL type: the body's transform
     virtual void Virtual_154();                           // +0x154 retail 82299000
     virtual void Virtual_158();                           // +0x158 retail 82299000
     virtual void Virtual_15C();                           // +0x15C retail 82397B10

@@ -11,6 +11,42 @@
 
 class cGangInfo;
 
+class cGameBase;
+
+// PROVISIONAL names (from the cAiTargetInfo flag each answer is stored in): the object at cCharacterInterface+0x1420.
+class cTargetAbilityCheck
+{
+public:
+    virtual void Virtual_00();
+    virtual void Virtual_04();
+    virtual void Virtual_08();
+    virtual void Virtual_0C();
+    virtual void Virtual_10();
+    virtual void Virtual_14();
+    virtual void Virtual_18();
+    virtual void Virtual_1C();
+    virtual void Virtual_20();
+    virtual void Virtual_24();
+    virtual void Virtual_28();
+    virtual void Virtual_2C();
+    virtual void Virtual_30();
+    virtual void Virtual_34();
+    virtual void Virtual_38();
+    virtual void Virtual_3C();
+    virtual void Virtual_40();
+    virtual void Virtual_44();
+    virtual void Virtual_48();
+    virtual void Virtual_4C();
+    virtual void Virtual_50();
+    virtual void Virtual_54();
+    virtual void Virtual_58();
+    virtual void Virtual_5C();
+    virtual void Virtual_60();
+    virtual bool CanCloseAttack(cGameBase* pTarget);   // +0x64
+    virtual bool CanPickUp(cGameBase* pTarget);        // +0x68
+    virtual bool CanEnterVehicle(cGameBase* pTarget);  // +0x6C
+};
+
 class cCharacterInterface : public cNonGameBase
 {
 public:
@@ -42,6 +78,9 @@ public:
     {
         return static_cast<cCharacterInterface*>(*reinterpret_cast<cScriptHost* const*>(reinterpret_cast<const char*>(this) + 0x124));
     }
+
+    // +0x1420 PROVISIONAL name.
+    cTargetAbilityCheck* RetTargetAbilityCheck() const { return *reinterpret_cast<cTargetAbilityCheck* const*>(reinterpret_cast<const char*>(this) + 0x1420); }
 
     // +0x114 PROVISIONAL name (the members past cNonGameBase are not modelled).
     cGangInfo* RetGangInfo() const { return *reinterpret_cast<cGangInfo* const*>(reinterpret_cast<const char*>(this) + 0x114); }

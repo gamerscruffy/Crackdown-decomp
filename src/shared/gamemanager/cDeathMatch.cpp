@@ -23,3 +23,9 @@ GOM_REGISTER_SPAWNABLE(cDeathMatch);
 
 // retail 82B1FD98: cDeathMatch inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDeathMatch_cGameManager(*cDeathMatch::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+// retail 823876D0
+cNonGameBase* cDeathMatch::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    return new (pMem) cDeathMatch(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
+}

@@ -3,14 +3,8 @@
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 
-namespace ExplosionManager
-{
-class cExplosionLevelInfo
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82371B08
-};
-} // namespace ExplosionManager
+#include "cExplosionLevelInfo.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 extern char Vtbl_8209DE70[]; // retail 8209DE70
 extern float g_af820722DC[]; // retail 820722DC: [-4] 1.0f, [-1644] 5.0f, [364] 10.0f, [0] 0.0f
@@ -52,3 +46,80 @@ RWS::CAttributeHandler* ExplosionManager::cExplosionLevelInfo::MakeNew(const RWS
 {
     return new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\explosionmanager\cExplosionLevelInfo.h", 0x44) sHandler_82371B08;
 }
+
+// Attribute values are stored little-endian in the packet.
+static unsigned int ReadLittleEndianInt(unsigned int nRaw)
+{
+    return (nRaw >> 24) | ((nRaw >> 8) & 0xFF00) | ((nRaw & 0xFF00) << 8) | (nRaw << 24);
+}
+
+static float ReadLittleEndianFloat(float fRaw)
+{
+    unsigned int nSwapped = ReadLittleEndianInt(*reinterpret_cast<unsigned int*>(&fRaw));
+    return *reinterpret_cast<float*>(&nSwapped);
+}
+
+namespace ExplosionManager
+{
+
+// retail 823733A0
+void cExplosionLevelInfo::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cExplosionLevelInfo";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        const RWS::CAttributePacket* pEntry = cursor.m_pEntry;
+        switch (pEntry->m_nType)
+        {
+        case 0:
+            m_nLevel = ReadLittleEndianInt(pEntry->m_Data[0]);
+            break;
+        case 1:
+            m_fExplosionTime = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 9:
+            m_fVFXScale = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 5:
+            m_fAccumulationRadius = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 6:
+            m_fDamageRadius = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 11:
+            m_fDecalRadius = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 2:
+            m_fMaxDamage = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 3:
+            m_fMinDamage = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 4:
+            m_fMaxForce = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        case 8:
+            m_nExplosionEffectLevel = ReadLittleEndianInt(pEntry->m_Data[0]);
+            break;
+        case 7:
+            m_vDirectionOffset = RWS::ReadEntryVector(*pEntry);
+            break;
+        case 10:
+            m_nWaterExplosionVFXID = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)pEntry->m_Data);
+            break;
+        case 12:
+            m_fExplosionSoundVolume = ReadLittleEndianFloat(*(const float*)pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    if (attr.m_nNextOffset == 0 && attr.m_nType == 0x20000000 && g_ppExplosionLevelTable)
+        g_ppExplosionLevelTable[m_nLevel + 0x48] = this;
+}
+
+} // namespace ExplosionManager

@@ -33,7 +33,7 @@ void cTeamManager::DeleteTeams()
 cTeam* cTeamManager::CreateTeam(const char* pName, int nTeamSide, bool bDestroyWhenEmpty, int nSideIndex)
 {
     cTeam* pTeam = new(eMem_AI, __FILE__, 82) cTeam(pName, nTeamSide, bDestroyWhenEmpty, nSideIndex);
-    ms_pInstance->m_Teams.push_back(pTeam);
+    ms_pInstance->m_Teams.push_front(pTeam);
     return pTeam;
 }
 

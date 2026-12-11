@@ -32,3 +32,8 @@ GOM_REGISTER_SPAWNABLE(cDemoGame);
 // retail 82B1FED0: cDemoGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDemoGame_cGameManager(*cDemoGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
 
+// retail 82387A30
+cNonGameBase* cDemoGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    return new (pMem) cDemoGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
+}

@@ -37,6 +37,7 @@ extern RWS::CEventId iMsgScoreDamage;        // retail 83071054, format "Int32 *
 extern RWS::CEventId iMsgNetworkPaused;      // retail 8307105C
 extern RWS::CEventId iMsgNetworkHostQuit;    // retail 83071064
 extern RWS::CEventId iMsgLocalPlayerCreated; // retail 8307106C
+extern RWS::CEventId iMsgPlayerDied;         // retail 830710CC, format "Int32 *"
 
 // PROVISIONAL name. The 0x24-byte object cGameManager allocates in 823892E0 (with cGameManager.cpp's __FILE__)
 // and keeps at +0x274. Vtable 8209FDF4 { deleting destructor 8238DE38, 8238BAF8, 8238B9F0, 82A2E8F0 };

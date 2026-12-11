@@ -2,6 +2,7 @@
 #ifndef CJAMMERGAME_H
 #define CJAMMERGAME_H
 
+#include <new>
 #include "fundamental/cClass.h"
 #include "../cGamePrototype.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
@@ -10,6 +11,18 @@
 class cJammerGame : public cGameManager
 {
 public:
+    // Inlined into SpawnFromPrototype; the prototype is passed on as cGameManager's attribute packet.
+    __forceinline cJammerGame(const RWS::CAttributePacket& attr) : cGameManager(attr)
+    {
+        iMsgPlayerDied.Register("iMsgPlayerDied", "Int32 *");
+        LinkMsg(iMsgPlayerDied, 0x8000);
+        m_pObject2C0 = 0;
+        ms_pInstance = this;
+        m_pObject2C4 = 0;
+    }
+    virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
+    virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
+    virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
     // retail 8238D848. Builds the class descriptor on first use: class ID 264, size 0x2D0.
     static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82387E48 (no .pdata)

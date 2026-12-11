@@ -22,3 +22,9 @@ GOM_REGISTER_SPAWNABLE(cSpectatorGame);
 
 // retail 82B200E8: cSpectatorGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSpectatorGame_cGameManager(*cSpectatorGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+// retail 82387880
+cNonGameBase* cSpectatorGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    return new (pMem) cSpectatorGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
+}

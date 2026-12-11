@@ -29,6 +29,7 @@ public:
     // Script-exposed readers (cFunctorFactory names, retail 8254C600); a failed read flags the save corrupt.
     float ReadAndRetReal();                                 // retail 8254CFD8
     bool ReadAndRetBool();                                  // retail 8254D048
+    const char* ReadAndRetString();                         // retail 8254CEE0
 
     bool m_bLoaded;                          // +0x1C
     unsigned int m_nBufferSize;              // +0x20

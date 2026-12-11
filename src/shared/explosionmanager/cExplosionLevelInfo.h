@@ -57,6 +57,9 @@ public:
     int m_nWaterExplosionVFXID;             // +0x54  -1 (looked up by name, 825E3E60)
 };
 
+// retail 82DE2644 PROVISIONAL name: the table each level's info enters itself into (entries from index 0x48).
+extern cExplosionLevelInfo** g_ppExplosionLevelTable;
+
 } // namespace ExplosionManager
 
 #endif // CEXPLOSIONLEVELINFO_H

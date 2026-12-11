@@ -15,6 +15,7 @@
 RWS::CEventId iMsgBeginPlay; // retail 8307100C
 RWS::CEventId iMsgEndPlay; // retail 83071014
 RWS::CEventId iMsgScoreKill; // retail 8307101C
+RWS::CEventId iMsgPlayerDied; // retail 830710CC
 RWS::CEventId iMsgStartMatch; // retail 83071024
 RWS::CEventId iMsgEndMatch; // retail 8307102C
 RWS::CEventId iMsgRestartPlayer; // retail 83071034

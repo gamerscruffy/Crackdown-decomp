@@ -81,8 +81,8 @@ struct cExposedTarget_821FAFD8 : cExposedBaseA, cExposedBaseB { void SetUpdateIn
 struct cExposedTarget_82299000 : cExposedBaseA, cExposedBaseB { void SetCrimeDebugString(int) const; static sExposedRet_820A7AF8* VideoPlay(int, int); static sExposedRet_8208275C* SetCrimeDebugStringStatic(int, int); void ValidateMissionVolumes(); void SetShootingAccuracy(); void SetPersonality(); }; // retail 82299000
 struct cExposedTarget_8252DD00 : cExposedBaseA, cExposedBaseB { void SetVelocity(int) const; }; // retail 8252DD00
 struct cExposedTarget_8252DE08 : cExposedBaseA, cExposedBaseB { void RetPrice(); sExposedValue RetNumHands() const; }; // retail 8252DE08
-struct cExposedTarget_8254CEE0 : cExposedBaseA, cExposedBaseB { void ReadAndRetString(); }; // retail 8254CEE0
 struct cExposedTarget_8254CFD8 : cExposedBaseA, cExposedBaseB { void ReadAndRetReal(); }; // retail 8254CFD8
+struct cExposedTarget_8254CEE0 : cExposedBaseA, cExposedBaseB { void ReadAndRetString(); }; // retail 8254CEE0
 struct cExposedTarget_8254D048 : cExposedBaseA, cExposedBaseB { void ReadAndRetBool(); }; // retail 8254D048
 struct cExposedTarget_8254D738 : cExposedBaseA, cExposedBaseB { void WriteBool(int) const; }; // retail 8254D738
 struct cExposedTarget_8254D788 : cExposedBaseA, cExposedBaseB { void WriteReal(int) const; }; // retail 8254D788
@@ -115,9 +115,6 @@ struct cExposedTarget_825B9B30 : cExposedBaseA, cExposedBaseB { static sExposedR
 struct cExposedTarget_825BA5E0 : cExposedBaseA, cExposedBaseB { void SpawnGlobalLightAtNamedLocation(int, int); }; // retail 825BA5E0
 struct cExposedTarget_825BA6B0 : cExposedBaseA, cExposedBaseB { void SpawnGlobalLight(int, int); }; // retail 825BA6B0
 struct cExposedTarget_825BA7A0 : cExposedBaseA, cExposedBaseB { void ReleaseGlobalLight(int) const; }; // retail 825BA7A0
-struct cExposedTarget_825D6130 : cExposedBaseA, cExposedBaseB { static sExposedRet_820DB228* SpawnAmbientVFXAtNamedLocation(int, int, int, int, int); }; // retail 825D6130
-struct cExposedTarget_825D6290 : cExposedBaseA, cExposedBaseB { static sExposedRet_820DB22C* SpawnAmbientVFX(int, int, int, int, int); }; // retail 825D6290
-struct cExposedTarget_825D6428 : cExposedBaseA, cExposedBaseB { static sExposedRet_8207B7CC* ReleaseAmbientVFX(int); }; // retail 825D6428
 struct cExposedTarget_82603348 : cExposedBaseA, cExposedBaseB { void IsCollisionLoadedAt(int, int); }; // retail 82603348
 struct cExposedTarget_82603390 : cExposedBaseA, cExposedBaseB { static sExposedRet_820BC3C4* RetWorldManager(); }; // retail 82603390
 struct cExposedTarget_826A3C60 : cExposedBaseA, cExposedBaseB { void RetNamedPopulationZone(int) const; }; // retail 826A3C60
@@ -259,7 +256,6 @@ struct cExposedUniqueIDBase { int m_n; void RetUniqueID(); }; // retail 8239D6F8
 struct cExposedTarget_8239D6F8 : cExposedBase18, cExposedUniqueIDBase {};
 struct cExposedTarget_821FE6D0 : cExposedBaseA, cExposedBaseB { static sExposedRet_82083DB8* RetMissionManager(); }; // retail 821FE6D0
 struct cExposedTarget_82292770 : cExposedBaseA, cExposedBaseB { void WarpToLookAt(int, int); }; // retail 82292770
-struct cExposedTarget_8247CDC0 : cExposedBaseA, cExposedBaseB { static sExposedRet_820B0124* SpawnAITrigger(int, int); }; // retail 8247CDC0
 struct cExposedTarget_8256F5E0 : cExposedBaseA, cExposedBaseB { static sExposedRet_820CA480* subtitle(int, int); }; // retail 8256F5E0
 struct cExposedTarget_821443D8 : cExposedBaseA, cExposedBaseB { void HasTraversalID(int) const; }; // retail 821443D8
 struct cExposedTarget_821443F0 : cExposedBaseA, cExposedBaseB { void Success(); }; // retail 821443F0
@@ -694,7 +690,6 @@ struct cExposedTarget_821F4D48 : cExposedBaseA, cExposedBaseB { void CalcCombatT
 struct cExposedTarget_821F0998 : cExposedBaseA, cExposedBaseB { void CalcAreaWeaponInfo(); }; // retail 821F0998
 struct cExposedTarget_821F0E70 : cExposedBaseA, cExposedBaseB { void CalcAreaVehicleInfo(); }; // retail 821F0E70
 struct cExposedTarget_821EE168 : cExposedBaseA, cExposedBaseB { void Reveal(); }; // retail 821EE168
-struct cExposedTarget_821EBC50 : cExposedBaseA, cExposedBaseB { void OnDetectedTargetPosition(int) const; }; // retail 821EBC50
 struct cExposedTarget_821F1AF0 : cExposedBaseA, cExposedBaseB { void SetFlags(); }; // retail 821F1AF0
 struct cExposedTarget_821F2070 : cExposedBaseA, cExposedBaseB { void ClearFlags(); }; // retail 821F2070
 struct cExposedTarget_821F2210 : cExposedBaseA, cExposedBaseB { void AddReference(); }; // retail 821F2210

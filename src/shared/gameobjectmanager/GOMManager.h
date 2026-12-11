@@ -16,6 +16,13 @@
 
 class cNonGameBase;
 
+class cNonGameBase;
+namespace Fun_Runtime { struct Mtx; }
+
+// Spawns an object of a class at a transform.
+extern cNonGameBase* SpawnClassAtMatrix(Fun_Runtime::cClass* pClass, const char* pName, const Fun_Runtime::Mtx& m, int a,
+    bool b, int c, int d, int e, float f); // retail 8213B9D8 PROVISIONAL name
+
 namespace GOM
 {
 
@@ -48,6 +55,8 @@ public:
     // They read the global instead of `this` (retail ignores r3), except the first two and the reset, which are free functions.
     bool HasFreeSlot(const Fun_Runtime::cClass& cls);          // retail 82393240
     unsigned int RetLargestDerivedSize(const Fun_Runtime::cClass& cls); // retail 82393080 (this is used here)
+    // retail 8213BD68 PROVISIONAL name: the live object list of the factory for cls, 0 when there is none.
+    cManagerBase::tObjectList* RetObjectList(const Fun_Runtime::cClass& cls);
 
     unsigned char m_Unknown08[8];                  // +0x08
     // Burn's names (cPrototypeGUIDList / cPrototypeNameList): 2048 nodes, 1024 buckets each.

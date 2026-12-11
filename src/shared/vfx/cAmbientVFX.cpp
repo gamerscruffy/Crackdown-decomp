@@ -4,15 +4,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cAmbientVFX
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D4C60
-    // retail 825D4F90. Builds the class descriptor on first use: class ID 6555, size 0x210.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825D4D20 (no .pdata)
-};
+#include "cAmbientVFX.h"
 
 Fun_Runtime::cClass* cAmbientVFX::StaticCreateClass()
 {

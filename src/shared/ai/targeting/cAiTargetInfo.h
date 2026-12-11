@@ -105,6 +105,8 @@ public:
     void ClearFlags(unsigned int nFlags); // retail 821F2070
     float RetDistance() const;      // retail 821F2230
     // retail 821F17C0: asks the owner (82159258, cCharacterEntityIF.cpp) about its rooftop info and the target's centre.
+    // retail 821EBC50: script form of the +0x20 virtual (position by value).
+    void OnDetectedTargetPosition(sFloat3 vPosition) const;
     bool CanLeanOverWall(void* pRooftopInfo);
     void CalcFacingTargetInfo();        // retail 821EFDC0; flag eFacingTargetChecks
     void CalcTargetPrimaryFireInfo();   // retail 821EFED8; ePrimaryFireChecks

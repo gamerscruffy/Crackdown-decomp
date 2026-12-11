@@ -22,3 +22,9 @@ GOM_REGISTER_SPAWNABLE(cRollIt);
 
 // retail 82B20648: cRollIt inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRollIt_cGameManager(*cRollIt::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+// retail 82388038
+cNonGameBase* cRollIt::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    return new (pMem) cRollIt(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
+}

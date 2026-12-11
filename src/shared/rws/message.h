@@ -21,6 +21,7 @@ class CEventId
 {
 public:
     bool operator==(const CRegisteredMsgs* pOther) const { return pEventId == pOther; }
+    void Register(const char* pName, const char* pFormat); // retail 8270FD48, PROVISIONAL name
 
     CRegisteredMsgs* pEventId;     // +0x00
     short m_linked_count;          // +0x04

@@ -45,3 +45,8 @@ GOM_REGISTER_SPAWNABLE(cJammerGame);
 // retail 82B204C0: cJammerGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cJammerGame_cGameManager(*cJammerGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
 
+// retail 82387E48
+cNonGameBase* cJammerGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    return new (pMem) cJammerGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
+}

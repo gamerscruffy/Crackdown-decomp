@@ -5,15 +5,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cBody
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247F710
-    // retail 82481360. Builds the class descriptor on first use: class ID 1596, size 0x2D0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247F788 (no .pdata)
-};
+#include "gameobjectmanager/cGameBase.h"
+#include "physics/cBody.h"
 
 Fun_Runtime::cClass* cBody::StaticCreateClass()
 {
@@ -31,12 +24,6 @@ RWS_REGISTERCLASS(cBody, 0x2D0);
 // retail 82B2A3F8: static initialiser registering the class's spawn function with the GOM (object 83098213).
 GOM_REGISTER_SPAWNABLE(cBody);
 
-class cGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
-};
-
 // retail 82B2A2D8: cBody inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBody_cGameBase(*cBody::StaticCreateClass(), *cGameBase::StaticCreateClass());
 
@@ -48,3 +35,12 @@ public:
 
 // retail 82B2A340: cBody inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBody_cDebugPageHandler(*cBody::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// retail 82483C88: script "IsUpsideDown".
+bool cBody::IsUpsideDown()
+{
+    sBodyRow vUp = reinterpret_cast<cGameBase*>(this)->Virtual_150()->m_Up;
+    if (vUp.y < 0.5f)
+        return true;
+    return false;
+}
