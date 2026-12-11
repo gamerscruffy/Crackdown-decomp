@@ -102,6 +102,8 @@ struct sGangZoneOwner
 {
     unsigned char m_Unknown00[0x104];
     sGangZoneMap* m_pZoneMap; // +0x104
+
+    class cScriptHost* RetScriptObject(int nId); // retail 826A3D00 PROVISIONAL name, declared only
 };
 
 extern sGangZoneOwner* g_pGangZoneOwner; // retail 82DE44F4 PROVISIONAL name

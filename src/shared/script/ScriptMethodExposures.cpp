@@ -1,5 +1,7 @@
 // PROVISIONAL: per-class script method exposure virtuals (vtable +4 of the script-exposed classes). The target classes
 // are not known yet; each is a stand-in declaring only the exposed method.
+#include "ai/missionmanager/cDistributionMission.h"
+#include "ai/missionmanager/cRegion.h"
 #include "script/exposure/cFunctorFactory.h"
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
@@ -316,8 +318,8 @@ void ExposeMethods_821FB1A8(cScriptMethodTable* pTable)
 // retail 82203DA8
 void ExposeMethods_82203DA8(cScriptMethodTable* pTable)
 {
-    pTable->m_Methods.push_back(CreateMethod("AddRegion", &cExposedTarget_822040F0::AddRegion));
-    pTable->m_Methods.push_back(CreateMethod("DeleteAllRegions", &cExposedTarget_822041D8::DeleteAllRegions));
+    pTable->m_Methods.push_back(CreateMethod("AddRegion", &cDistributionMission::AddRegion));
+    pTable->m_Methods.push_back(CreateMethod("DeleteAllRegions", &cDistributionMission::DeleteAllRegions));
 }
 
 // retail 82373C78
@@ -457,8 +459,8 @@ void ExposeMethods_82204A88(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82211DC8((int)"RetNumUsers", MethodPayload(&cExposedTarget_825650A8::RetNumUsers)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821FE018((int)"AddUser", MethodPayload(&cExposedTarget_821FF120::AddUser)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_821FE018((int)"RemoveUser", MethodPayload(&cExposedTarget_821FF130::RemoveUser)));
-    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82211CE8((int)"AddDataToRegion", MethodPayload(&cExposedTarget_82204D20::AddDataToRegion)));
-    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82211CE8((int)"RemoveDataFromRegion", MethodPayload(&cExposedTarget_82204D88::RemoveDataFromRegion)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82211CE8((int)"AddDataToRegion", MethodPayload(&cRegion::AddDataToRegion)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82211CE8((int)"RemoveDataFromRegion", MethodPayload(&cRegion::RemoveDataFromRegion)));
     pTable->m_Methods.push_back(CreateConstMethod("AddRouteName", &cExposedTarget_82204F48::AddRouteName));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82211DC8((int)"RetRouteNameCount", MethodPayload(&cExposedTarget_821FF140::RetRouteNameCount)));
     pTable->m_Methods.push_back(CreateConstMethod("RetRouteId", &cExposedTarget_82204F78::RetRouteId));

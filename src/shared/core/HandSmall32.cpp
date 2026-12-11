@@ -401,16 +401,6 @@ void WriteQuoted(int p, unsigned s) // retail 82833728
     }
 }
 
-extern void Fn_821EB298(int p, void* v);
-extern void Fn_82200088(int p);
-void Detach1C(int p, int o) // retail 821FFB00
-{
-    int local = o;
-    Fn_821EB298(p + 0x2c, &local);
-    ((VFn1I)(*(void***)(o + 0x1c))[4 / 4])((void*)(o + 0x1c), 1);
-    Fn_82200088(p);
-}
-
 typedef void (*PerElemFn)(int);
 void ForEachReverse(int a, int base, int n, PerElemFn f) // retail 82130000
 {

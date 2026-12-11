@@ -8,6 +8,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "ai/cCharacterEntityIF.h"
 #include "ai/cAiManager.h"
+#include "ai/cAiPlayer.h"
 #include "ai/targeting/cAiTargetInfo.h"
 #include "character/cCharacter.h"
 #include "ai/agents/cWanderAgents.h"
@@ -20,6 +21,8 @@
 #include "ai/missionmanager/cMission.h"
 #include "rws/attributes.h"
 #include "script/cExposeManager.h"
+
+extern float g_fPointLockRadius; // retail 82BAAEEC, PROVISIONAL name
 #include "rwlegacy/src/plcore/bastream.h"
 
 Fun_Runtime::cClass* cCharacterEntityIF::StaticCreateClass()
@@ -797,6 +800,43 @@ void cCharacterEntityIF::LocalWander(bool b1, sFloat3 vPosition, float f1)
     pAgent->m_vUnknown140 = Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z);
     pAgent->m_fUnknown150 = f1;
     SetActiveAgent(pAgent);
+}
+
+// PROVISIONAL name: the object returned by slot 0x13C/4 of the host's primary base, which holds the variation.
+static inline unsigned char* VariationData(const cCharacterEntityIF* pEntity)
+{
+    unsigned char* pBase = *reinterpret_cast<unsigned char* const*>(reinterpret_cast<const unsigned char*>(pEntity) + 0x124);
+    pBase = pBase ? pBase - 0x20 : 0;
+    return ((unsigned char* (*)(void*))(*(void***)(pBase))[0x13C / 4])(pBase);
+}
+
+// retail 82159D40: script "SetVariation".
+void cCharacterEntityIF::SetVariation(int n1, int n2, int n3, int n4)
+{
+    *reinterpret_cast<int*>(VariationData(this) + 0x6F4) = n1;
+    *reinterpret_cast<int*>(VariationData(this) + 0x6FC) = n2;
+    *reinterpret_cast<int*>(VariationData(this) + 0x700) = n3;
+    *reinterpret_cast<int*>(VariationData(this) + 0x6F8) = n4;
+}
+
+// retail 82159440: script "IsPointLocked". Whether another character holds a lock near the point.
+bool cCharacterEntityIF::IsPointLocked(Fun_Runtime::Vec3 vPosition)
+{
+    unsigned char* pSelf = m_pUnknown9D4;
+    cPointLockQuery* pQuery = *reinterpret_cast<cPointLockQuery**>(g_pUnknown82DE2368 + 0x1C4);
+    float position[3];
+    position[0] = vPosition.X();
+    position[1] = vPosition.Y();
+    position[2] = vPosition.Z();
+    for (void** pResult = pQuery->FindFirst(position, g_fPointLockRadius * g_fPointLockRadius); pResult;
+         pResult = pQuery->FindNext())
+    {
+        if (*pResult != pSelf)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 // S151 batch3 functions without a modelled class yet: free functions named by retail address.

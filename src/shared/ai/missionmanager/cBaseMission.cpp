@@ -6,6 +6,11 @@
 #include "fundamental/cClass.h"
 
 #include "ai/missionmanager/cBaseMission.h"
+#include "ai/missionmanager/cMission.h"
+#include "ai/missionmanager/cRaceMission.h"
+#include "ai/missionmanager/cRooftopRaceMission.h"
+#include "ai/missionmanager/cDistributionMission.h"
+#include "ai/missionmanager/cCheckPointMission.h"
 
 Fun_Runtime::cClass* cBaseMission::StaticCreateClass()
 {
@@ -19,6 +24,144 @@ Fun_Runtime::cClass* g_pClass_cBaseMission = cBaseMission::StaticCreateClass();
 
 // retail 82B0D788: cBaseMission inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBaseMission_cScriptHost(*cBaseMission::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 821FAFD0
+float cBaseMission::RetRadius() { return m_fRadius; }
+
+// retail 821FE490
+int cBaseMission::RetNumMissions() const { return m_Children.size(); }
+
+// retail 821FE4B8
+void cBaseMission::SetHeight(float fHeight) { m_fHalfHeight = fHeight * 0.5f; }
+
+// retail 821FE4D0
+float cBaseMission::RetHeight() { return m_fHalfHeight * 2.0f; }
+
+// retail 821FE4E8: inside the mission's cylinder
+bool cBaseMission::IsInside(cScriptHost* pHost)
+{
+    const Fun_Runtime::Vec3& position = pHost->RetScriptPosition();
+    if (position.Y() < m_Position.Y() - m_fHalfHeight || position.Y() > m_fHalfHeight + m_Position.Y())
+        return false;
+    Fun_Runtime::Vec3 centre(m_Position.X(), 0.0f, m_Position.Z()), point(position.X(), 0.0f, position.Z());
+    return XMVector3LengthSq(XMVectorSubtract(point.m_Vector, centre.m_Vector)).x < m_fRadius * m_fRadius;
+}
+
+// retail 821FFAE0
+bool cBaseMission::IsCompressed() const { return m_nCompressState != 2; }
+
+// retail 821FFB00
+void cBaseMission::AddMission(cBaseMission* pMission)
+{
+    m_Children.push_back(pMission);
+    pMission->IF2Slot1(1);
+    UpdateBounds();
+}
+
+// retail 82200040
+void cBaseMission::SetRadius(float fRadius)
+{
+    m_fRadius = fRadius;
+    UpdateBounds();
+}
+
+// retail 821FFB68
+cMission* cBaseMission::NewMission(const char* pName, int nUnknownA4, const char* pInfoName)
+{
+    cMission* pMission = new((eMemType)38, __FILE__, 105) cMission((int)this, pName, nUnknownA4, pInfoName);
+    AddMission(pMission);
+    return pMission;
+}
+
+// retail 821FFBE0
+cRaceMission* cBaseMission::NewRaceMission(const char* pName, int nUnknownA4, const char* pInfoName, int n4)
+{
+    cRaceMission* pMission = new((eMemType)38, __FILE__, 113) cRaceMission((int)this, pName, nUnknownA4, pInfoName, n4);
+    AddMission(pMission);
+    return pMission;
+}
+
+// retail 821FFC60
+cRooftopRaceMission* cBaseMission::NewRooftopRaceMission(const char* pName, int nUnknownA4, const char* pInfoName,
+                                                         int n4, int n5)
+{
+    cRooftopRaceMission* pMission =
+        new((eMemType)38, __FILE__, 121) cRooftopRaceMission((int)this, pName, nUnknownA4, pInfoName, n4, n5);
+    AddMission(pMission);
+    return pMission;
+}
+
+// retail 821FFCE8
+cCheckPointMission* cBaseMission::NewCheckPointMission(const char* pName, int nUnknownA4, const char* pInfoName)
+{
+    cCheckPointMission* pMission =
+        new((eMemType)38, __FILE__, 129) cCheckPointMission((int)this, pName, nUnknownA4, pInfoName);
+    AddMission(pMission);
+    return pMission;
+}
+
+// retail 821FFDE8
+cDistributionMission* cBaseMission::NewDistributionMission(const char* pName, int nUnknownA4, const char* pInfoName,
+                                                           int n4)
+{
+    cDistributionMission* pMission =
+        new((eMemType)38, __FILE__, 140) cDistributionMission((int)this, pName, nUnknownA4, pInfoName, n4);
+    AddMission(pMission);
+    return pMission;
+}
+
+// retail 821FFE68
+void cBaseMission::DeleteMission(cBaseMission* pMission)
+{
+    for (std::vector<cBaseMission*>::iterator it = m_Children.begin(); it != m_Children.end(); ++it)
+    {
+        if (*it == pMission)
+        {
+            pMission->IF2Slot1(0);
+            if (*it)
+            {
+                delete *it;
+                *it = 0;
+            }
+            m_Children.erase(it);
+            UpdateBounds();
+            return;
+        }
+    }
+}
+
+static inline void SetFloat3(Fun_Runtime::Vec3& out, float x, float y, float z)
+{
+    out.X() = x;
+    out.Y() = y;
+    out.Z() = z;
+}
+
+// retail 82200048
+void cBaseMission::SetPosition(Fun_Runtime::Vec3 position)
+{
+    SetFloat3(m_Position, position.X(), position.Y(), position.Z());
+    UpdateBounds();
+}
+
+// retail 82200088: this mission's bounding radius and its parents', grown to cover every child's
+void cBaseMission::UpdateBounds()
+{
+    cBaseMission* pMission = this;
+    do
+    {
+        pMission->m_fBoundingRadius = pMission->m_fRadius + 10.0f;
+        XMVECTOR centre = pMission->m_Position.m_Vector;
+        for (std::vector<cBaseMission*>::iterator it = pMission->m_Children.begin(); it != pMission->m_Children.end(); ++it)
+        {
+            cBaseMission* pChild = *it;
+            XMVECTOR offset = XMVectorSubtract(pChild->RetScriptPosition().m_Vector, centre);
+            float fReach = pChild->m_fBoundingRadius + XMVector3LengthEst(offset).x;
+            pMission->m_fBoundingRadius = (float)__fsel(pMission->m_fBoundingRadius - fReach, pMission->m_fBoundingRadius, fReach);
+        }
+        pMission = pMission->m_pParent;
+    } while (pMission);
+}
 
 // retail 82200720: forwards to every child mission's own OnLoad
 void cMissionSaveIF::OnLoad(void* pStream)

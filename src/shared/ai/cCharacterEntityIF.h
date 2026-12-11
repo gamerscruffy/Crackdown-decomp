@@ -36,6 +36,14 @@ public:
     bool IsPositionInViewCone(const Fun_Runtime::Vec3& vPosition, float fRange) const;
 };
 
+// PROVISIONAL name: the unmodelled Kynapse query at +0x1C4 of the object at 82DE2368. Results point at the locker.
+class cPointLockQuery
+{
+public:
+    void** FindFirst(const float* pPosition, float fRadiusSquared); // retail 82A45058, declared only
+    void** FindNext();                                             // retail 82A44608, declared only
+};
+
 class cCharacterEntityIF
 {
 public:
@@ -146,6 +154,8 @@ public:
     void SetIntelliFleeCowerAnim(sAnimID startAnim, sAnimID loopAnim, sAnimID endAnim);        // retail 82157880
     void SetWanderFleeLookBehindAnim(bool bUse, sAnimID lookAnim, sAnimID turnAnim, float fMinTime,
                                      float fMaxTime);                                          // retail 82157A60
+    void SetVariation(int n1, int n2, int n3, int n4);                         // retail 82159D40
+    bool IsPointLocked(Fun_Runtime::Vec3 vPosition);                           // retail 82159440
     // retail 82158BB8 (CD2 name): exits the brain's active agent and enters pAgent, unless it is already active.
     void SetActiveAgent(AI::cAgent* pAgent);
 

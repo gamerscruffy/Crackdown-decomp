@@ -13,7 +13,10 @@ struct sPopulationZoneBase
 
 struct sPopulationZoneSlot : sPopulationZoneBase, cScriptHost
 {
-    unsigned char m_Unknown34[0x820 - 0x18 - sizeof(cScriptHost)];
+    unsigned char m_Unknown34[0x54 - 0x34];
+    class cGangInfo* m_pUnknown54;        // +0x54 set once, from the first gang given control
+    class cGangInfo* m_pGangInControl;    // +0x58 (cPopulationZone's member)
+    unsigned char m_Unknown5C[0x820 - 0x5C];
 };
 
 struct sPopulationZoneData
@@ -34,6 +37,8 @@ public:
 
     unsigned char m_Unknown00[0x104];
     sPopulationZoneData* m_pPopulation; // +0x104
+
+    static void SetPopZoneControl(const char* pName, cGangInfo* pGang); // retail 826A4290 (script name)
 };
 
 Fun_Runtime::cClass* cZoneManager::StaticCreateClass()
@@ -77,4 +82,20 @@ sPopulationZoneSlot* cZoneManager::RetNamedPopulationZone(const char* pName) con
             return pZone;
     }
     return 0;
+}
+
+extern cZoneManager* g_pZoneManager; // retail 82DE44F4 PROVISIONAL name
+
+// retail 826A4290
+void cZoneManager::SetPopZoneControl(const char* pName, cGangInfo* pGang)
+{
+    sPopulationZoneSlot* pZone = g_pZoneManager->RetNamedPopulationZone(pName);
+    if (pZone)
+    {
+        pZone->m_pGangInControl = pGang;
+        if (!pZone->m_pUnknown54)
+        {
+            pZone->m_pUnknown54 = pGang;
+        }
+    }
 }

@@ -5,6 +5,7 @@ Reference: `docs/REFERENCE.md` (`grep -n` + narrow line ranges only).
 
 ## Functional Pass Rules
 - **Research cap:** Stop at ~3 tool calls per function (module owner/file lookups count once per module). If blocked by an unmodeled sub-module or unknown type, log one line in `docs/BLOCKED.md` and take the next function.
+- **One family per session:** Work only the family of similar functions that `HANDOFF.md` names, using its recipe (one example done, build command). At wrap-up, record the next family and its recipe there; this takes priority over detail trimmed to fit the line limit.
 
 ## Hard Rules
 - **Preserve original bugs:** Never fix bugs; mark each with `// ORIGINAL BUG: <what>`.
@@ -15,17 +16,19 @@ Reference: `docs/REFERENCE.md` (`grep -n` + narrow line ranges only).
 - **Large files/dirs:** Never read whole `functions.csv`, `build/cd.map`, PDB dumps or logs; never recurse into `build/`, `orig/`, `ghidra/`, `work/`.
 - **Project tools:** `fn.py --no-code` to triage; `fn.py` (C) or `tools/dis.py 0xADDR [N] [--calls]` (retail asm, not `ppcdis.exe`) only for the function being written; `tools/comdat_map.py <Class>` instead of grepping mangled names; `work/runbuild.py --fn <Name> --diff` (left = ours).
 - **Bulk dumps:** batch stubs (`tools/stub.py ... > work/stub.txt`) and large symbol queries go to `work/`.
-- **Search:** `python -I tools/tsearch.py grep|ask ... --in <dir>/` (also for `cd2_decomp`). Never run bare `trail build` from the parent folder.
+- **Search:** `python -I tools/tsearch.py grep|ask ... --in <dir>/` is this project's trail wrapper (also covers `cd2_decomp`). Never run bare `trail build` from the parent folder.
+- **Session start:** `HANDOFF.md` is the only orientation. Don't open tool sources (`work/*.py`, `tools/*.py`), `docs/REFERENCE.md` beyond a `grep -n` hit, or `.trail/learnings/*.md`; run a tool's `-h` only if its usage is unknown.
+- **Disassembly:** `tools/dis.py 0xADDR N` with N sized to the function (from `fn.py --no-code`); one function per call, never loops over several addresses.
 
 ## Code Organisation & Standards
-- **File layout:** One source file per original class/file matching original paths (`source_paths.txt`, Burn PDB via `tools/pdb_modules.py`, `Class::Method` strings). Place functions in address order inside one namespace block, includes at top. Never create grab-bag files (`HandSmall<N>.cpp`, `Misc*.cpp`, `LinearFuncs*.cpp`, or random `todo` sampling); migrate functions out of legacy ones when touching their owner class. Existing `HandSmall*.cpp` files are migrate-only: never polish or near-miss-fix functions in them (ignore them in `work/near24.txt` and closest-miss lists); spend effort on real named functions in their owner class files. Don't create .cpp or .h files not in retail.
+- **File layout:** One source file per original class/file matching original paths (`source_paths.txt`, Burn PDB via `tools/pdb_modules.py`, `Class::Method` strings). Place functions in address order inside one namespace block, includes at top. Never create grab-bag files (`HandSmall<N>.cpp`, `Misc*.cpp`, `LinearFuncs*.cpp`, or random `todo` sampling); migrate functions out of legacy ones when touching their owner class. Existing `HandSmall*.cpp` files are migrate-only: never polish or near-miss-fix functions in them (ignore them in `work/near24.txt` and closest-miss lists); spend effort on real named functions in their owner class files.
 - **Naming & evidence:** Real names only; leave unknown functions `todo` (no `Fn_<addr>`). Use `// PROVISIONAL name` only when the module is known and evidence is documented; never rename a placeholder without new evidence.
 - **Evidence hierarchy:** Retail (strings, script names, vtable slots, callers) > CD2 decomp (verify against retail) > prototype builds > Burn/`orig/pdb_refs` (match virtuals by behavior, not slot) > Ghidra names. Reference builds inform names/layouts, never matches.
-- **Ownership & types:** Mismatched `this` belongs to another class. Vtable entries are `virtual` in that slot on the table's class (or common/secondary base if in multiple tables). Two names at one address = override or identical-body fold. Define types (`class`/`struct` consistent) and globals once in headers (no `extern` in `.cpp`). Unknown gaps inside a modeled class may use filler arrays (`m_Unknown40[0x6A - 0x40]`); never pad a class to an offset when its base chain isn't modeled. Check `docs/REFERENCE.md` / `.trail/learnings/` for compiler quirks before starting a module.
+- **Ownership & types:** Mismatched `this` belongs to another class. Vtable entries are `virtual` in that slot on the table's class (or common/secondary base if in multiple tables). Two names at one address = override or identical-body fold. Define types (`class`/`struct` consistent) and globals once in headers (no `extern` in `.cpp`). Unknown gaps inside a modeled class may use filler arrays (`m_Unknown40[0x6A - 0x40]`); never pad a class to an offset when its base chain isn't modeled. For compiler quirks, `grep -n` `docs/REFERENCE.md` or use `tsearch.py ask` (it surfaces matching learnings).
 
 ## Workflow
-1. **Triage & fetch:** `tools/todo.py LO HI` -> `fn.py --no-code` -> pull C/asm (`| head -80`) or dump batch stubs to `work/stub.txt`.
+1. **Triage & fetch:** `tools/todo.py LO HI` -> `fn.py --no-code` -> pull C/asm for one function, or dump batch stubs to `work/stub.txt`.
 2. **Compile & verify layout:** `python -I tools/compile_one.py <file.cpp>`. Check offsets via temporary `typedef char chk[(expr) == 0xNN ? 1 : -1];` (remove afterward).
 3. **Register:** `python work/reg.py ADDR=Name ...` (marks `functional` + name).
-4. **Batch link check:** Run ONE `build.py --all --update` per batch in the background (takes minutes; do not poll), then check `tail -3` and `build.py --fn <Name> --diff | head -40`.
-5. **Wrap up:** Verify green build, update `HANDOFF.md` (≤10 lines) and `README.md` progress, then commit (only if stopping).
+4. **Batch link check:** Run ONE `work/runbuild.py --all --update` per batch (background, output to `work/`), then check `tail -3` and `work/runbuild.py --fn <Name> --diff | head -40` (rebuilds on every call; never loop it over names).
+5. **Wrap up:** Verify green build, update `HANDOFF.md` and `README.md` progress, then commit (only if stopping).

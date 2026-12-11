@@ -17,12 +17,14 @@ public:
     // retail 825653B0. Builds the class descriptor on first use: class ID 1018, size 0x2C.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    cTODNotification(unsigned int nUnknown1C, float fTime, bool bUnknown28); // retail 82565B00
+
     bool operator<(const cTODNotification& rhs) const { return m_fTime < rhs.m_fTime; }
 
     unsigned int m_nUnknown1C;
     float m_fTime; // +0x20 PROVISIONAL name: the set's ordering key
     unsigned int m_nID; // +0x24 PROVISIONAL name: the argument of Ret/RemoveTimeOfDayEvent
-    unsigned int m_nUnknown28;
+    bool m_bUnknown28;
 };
 
 class cTimeOfDay
@@ -35,8 +37,19 @@ public:
     bool RemoveTimeOfDayEvent(unsigned int nID);                         // retail 825670C8 (script name)
     const cTODNotification* RetTimeOfDayEvent(unsigned int nID) const;   // retail 82567160 (script name)
 
-    unsigned char m_Unknown00[0x80];
-    std::set<cTODNotification> m_Events; // +0x80
+    unsigned int AddTimeOfDayEvent(unsigned int nUnknown1C, float fTime, bool bUnknown28); // retail 82567018 (script name)
+    void SetPhase(float fPhase);                                         // retail 82566D00 (script name)
+    void OnDawn(); // retail 82566E28 PROVISIONAL name, declared only
+    void OnDusk(); // retail 82566F20 PROVISIONAL name, declared only
+    bool IsDaylight(float fPhase) const { return fPhase > m_fDawn && fPhase < m_fDusk; } // PROVISIONAL name
+
+    unsigned char m_Unknown00[0x48];
+    float m_fPhase;                 // +0x48 (CD1 offsets, see above)
+    unsigned char m_Unknown4C[0x54 - 0x4C];
+    float m_fDawn;                  // +0x54
+    float m_fDusk;                  // +0x58
+    unsigned char m_Unknown5C[0x80 - 0x5C];
+    std::multiset<cTODNotification> m_Events; // +0x80
 };
 
 // retail 82DE4044: the time-of-day instance (defined in the legacy cDebugConsoleCommands4.cpp until cTimeOfDay.cpp

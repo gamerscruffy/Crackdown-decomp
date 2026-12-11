@@ -6,6 +6,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "sim/cTimeOfDay.h"
+#include <math.h>
 
 Fun_Runtime::cClass* cTODNotification::StaticCreateClass()
 {
@@ -48,7 +49,7 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTimeOfDay_cDebugPageHandler
 // retail 825670C8
 bool cTimeOfDay::RemoveTimeOfDayEvent(unsigned int nID)
 {
-    for (std::set<cTODNotification>::iterator it = m_Events.begin(); it != m_Events.end(); ++it)
+    for (std::multiset<cTODNotification>::iterator it = m_Events.begin(); it != m_Events.end(); ++it)
     {
         if (it->m_nID == nID)
         {
@@ -62,10 +63,44 @@ bool cTimeOfDay::RemoveTimeOfDayEvent(unsigned int nID)
 // retail 82567160
 const cTODNotification* cTimeOfDay::RetTimeOfDayEvent(unsigned int nID) const
 {
-    for (std::set<cTODNotification>::const_iterator it = m_Events.begin(); it != m_Events.end(); ++it)
+    for (std::multiset<cTODNotification>::const_iterator it = m_Events.begin(); it != m_Events.end(); ++it)
     {
         if (it->m_nID == nID)
             return &*it;
     }
     return 0;
+}
+
+extern float g_fHoursPerDay;               // retail 82C63908 PROVISIONAL name
+extern unsigned int g_nNextTimeOfDayEvent; // retail 82BA7AD8 PROVISIONAL name
+
+// retail 82565B00
+cTODNotification::cTODNotification(unsigned int nUnknown1C, float fTime, bool bUnknown28)
+    : m_nUnknown1C(nUnknown1C), m_fTime(fTime), m_nID(g_nNextTimeOfDayEvent), m_bUnknown28(bUnknown28)
+{
+    if (nUnknown1C)
+    {
+        ++g_nNextTimeOfDayEvent;
+    }
+}
+
+// retail 82566D00
+void cTimeOfDay::SetPhase(float fPhase)
+{
+    float fOldPhase = m_fPhase;
+    m_fPhase = (float)fmod(fPhase, g_fHoursPerDay);
+    if (!IsDaylight(fOldPhase) && IsDaylight(m_fPhase))
+    {
+        OnDawn();
+    }
+    else if (IsDaylight(fOldPhase) && !IsDaylight(m_fPhase))
+    {
+        OnDusk();
+    }
+}
+
+// retail 82567018
+unsigned int cTimeOfDay::AddTimeOfDayEvent(unsigned int nUnknown1C, float fTime, bool bUnknown28)
+{
+    return m_Events.insert(cTODNotification(nUnknown1C, fTime, bUnknown28))->m_nID;
 }

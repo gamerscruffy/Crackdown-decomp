@@ -11,6 +11,11 @@
 #include <vector>
 
 class cBaseMission;
+class cMission;
+class cRaceMission;
+class cRooftopRaceMission;
+class cDistributionMission;
+class cCheckPointMission;
 
 // PROVISIONAL name. Interface at cBaseMission+0x24; its vtable (retail 82083E20 for cBaseMission) holds the default
 // OnLoad 82200720 and OnSave 822007A0, each of which forwards to every child mission's own interface.
@@ -21,7 +26,7 @@ public:
     virtual void OnLoad(void* pStream); // retail 82200720
     virtual void OnSave(void* pStream); // retail 822007A0
 
-    int m_nUnknown04;                    // +0x04 (cBaseMission+0x28: the constructor's first argument)
+    cBaseMission* m_pParent;             // +0x04 (cBaseMission+0x28: the constructor's first argument; UpdateBounds walks it)
     std::vector<cBaseMission*> m_Children; // +0x08 (cBaseMission+0x2C)
 };
 
@@ -32,12 +37,12 @@ class cMissionIF2
 public:
     cMissionIF2() {}
     virtual void IF2Slot0();
-    virtual void IF2Slot1();
+    virtual void IF2Slot1(int n);
     virtual void OnCompress(void* pStream);
     virtual void OnUncompress(void* pStream);
     virtual void IF2Slot4() = 0;
     virtual void IF2Slot5() = 0;
-    int m_nUnknown20; // +0x20 (cBaseMission +0x20)
+    int m_nCompressState; // +0x20 (cBaseMission +0x20) PROVISIONAL name: IsCompressed tests it against 2
 };
 
 class cBaseMission : public cScriptHost, public cMissionIF2, public cMissionSaveIF
@@ -47,11 +52,32 @@ public:
 
     cBaseMission(int nUnknown28, const char* pInfoName); // retail 821FF868 (not decompiled yet)
 
+    // Script methods; each creates a child mission of this one and adds it.
+    cMission* NewMission(const char* pName, int nUnknownA4, const char* pInfoName); // retail 821FFB68
+    cRaceMission* NewRaceMission(const char* pName, int nUnknownA4, const char* pInfoName, int n4); // retail 821FFBE0
+    cRooftopRaceMission* NewRooftopRaceMission(const char* pName, int nUnknownA4, const char* pInfoName, int n4,
+                                               int n5); // retail 821FFC60
+    cCheckPointMission* NewCheckPointMission(const char* pName, int nUnknownA4, const char* pInfoName); // retail 821FFCE8
+    cDistributionMission* NewDistributionMission(const char* pName, int nUnknownA4, const char* pInfoName,
+                                                 int n4); // retail 821FFDE8
+    void SetPosition(Fun_Runtime::Vec3 position); // retail 82200048
+    void SetRadius(float fRadius);                // retail 82200040
+    void SetHeight(float fHeight);                // retail 821FE4B8
+    float RetRadius();                            // retail 821FAFD0
+    float RetHeight();                            // retail 821FE4D0
+    int RetNumMissions() const;                   // retail 821FE490
+    bool IsCompressed() const;                    // retail 821FFAE0
+    bool IsInside(cScriptHost* pHost);            // retail 821FE4E8
+    void DeleteMission(cBaseMission* pMission);   // retail 821FFE68
+    // PROVISIONAL name: appends to m_Children, calls the child's IF2Slot1, then UpdateBounds.
+    __declspec(noinline) void AddMission(cBaseMission* pMission); // retail 821FFB00
+    void UpdateBounds(); // retail 82200088 (PROVISIONAL name)
+
     // Members written by retail's constructor 821FF868 (names PROVISIONAL, no evidence beyond the stores).
-    float m_vUnknown40[4];  // +0x40 (one vector store; xyz from a global default / cInfo::RetInfoByName, w = 1.0)
-    float m_fUnknown50;     // +0x50
-    float m_fUnknown54;     // +0x54
-    float m_fUnknown58;     // +0x58
+    Fun_Runtime::Vec3 m_Position; // +0x40 (SetPosition)
+    float m_fRadius;          // +0x50 (SetRadius)
+    float m_fHalfHeight;      // +0x54 (SetHeight)
+    float m_fBoundingRadius;  // +0x58 PROVISIONAL name: UpdateBounds
     int m_nUnknown5C;       // +0x5C
     int m_nUnknown60;       // +0x60
     float m_fUnknown64;     // +0x64

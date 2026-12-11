@@ -28,6 +28,8 @@ public:
 
     virtual void OnLoad(void* pStream); // retail 822018A8
     virtual void OnSave(void* pStream); // retail 82201908
+    virtual void IF2Slot4(); // pure in cBaseMission (not decompiled)
+    virtual void IF2Slot5(); // pure in cBaseMission (not decompiled)
 
     void SetGraphName(const char* pName); // retail 82201510 (script name)
     // Script "AddSpawnInfo" / "AddSpawnInfoWithEquipment": both return the new entry's index.
