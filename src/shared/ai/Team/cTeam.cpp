@@ -12,6 +12,8 @@
 #include "ai/aieventmanager/cTeamEnemyAddedEvent.h"
 #include "ai/aieventmanager/cTeamEnemyRemovedEvent.h"
 #include "ai/aieventmanager/cTeamMemberRemovedEvent.h"
+#include "ai/aieventmanager/cTeamMemberAddedEvent.h"
+#include "character/cCharacterInterface.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "ai/aieventmanager/cNPCEvent.h"
 #include "script/cExposeManager.h"
@@ -53,6 +55,29 @@ cTeam::~cTeam()
     ClearEnemyList();
     ClearMemberList();
     ReleaseOwnedVehicle();
+}
+
+// retail 8216D2E8: a live entity joins on the team's side. The new member picks up every known enemy; the script and
+// the AI are told.
+cMemberInfo* cTeam::AddEntity(cGameBase* pEntity)
+{
+    if (pEntity->IsAlive())
+    {
+        reinterpret_cast<cCharacterInterface*>(pEntity)->SetTeamSide(m_nTeamSide);
+        if (m_Members.size() < kMaxMembers)
+        {
+            Fun_Runtime::cSafeDeletablePointer<cMemberInfo> pInfo(new((eMemType)38, __FILE__, 162) cMemberInfo(this, pEntity));
+            m_Members.push_back(pInfo);
+            for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+                (*it)->AddDamageFromMemberMemory(pInfo);
+            cScriptHost* pHost = pEntity;
+            CallMethod("OnTeamMemberAdded", "p", &pHost);
+            if (g_pAIEventManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                g_pAIEventManager->Post(new cTeamMemberAddedEvent(this, pEntity));
+            return pInfo;
+        }
+    }
+    return 0;
 }
 
 // retail 8216D500: marks pEntity's member record removed, tells the AI and the script, drops the leader if it was

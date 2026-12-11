@@ -7,6 +7,9 @@
 #ifndef VFX_CSKIDMARKS_H
 #define VFX_CSKIDMARKS_H
 
+#include <map>
+#include "fundamental/cString.h"
+#include "fundamental/Memory.h"
 #include <xtl.h>
 #include <xboxmath.h>
 #include "gameobjectmanager/cNonGameBase.h"
@@ -101,6 +104,10 @@ private:
     unsigned char* m_pQuadTexture;    // +0x348
     float* m_pVertexV;                // +0x34C
 
+    typedef std::map<Fun_Runtime::cString, unsigned int, std::less<Fun_Runtime::cString>,
+                     Fun_Runtime::cAllocator<std::pair<const Fun_Runtime::cString, unsigned int>, eMem_Effects> > tTextureIDMap;
+
+    static tTextureIDMap ms_TextureIDs;   // retail 83194DC0 PROVISIONAL name
     static unsigned int ms_NumTextures;   // retail 82DE425C
     static D3DTexture* ms_pTextures[8];   // retail 82D9D8FC
 };

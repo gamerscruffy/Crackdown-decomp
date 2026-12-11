@@ -8,6 +8,19 @@
 #include "fundamental/cSafeDeletablePointer.h"
 #include "script/cScriptHost.h"
 
+extern const float g_fVisibility_82BADB24; // retail 82BADB24 PROVISIONAL name: CanSee's starting value
+
+// A copy of a position with w = 1 (retail copies x/y/z as floats). PROVISIONAL name.
+__forceinline Fun_Runtime::Vec3 PointFrom(const Fun_Runtime::Vec3& v)
+{
+    Fun_Runtime::Vec3 vPoint;
+    vPoint.m_Vector.x = v.X();
+    vPoint.m_Vector.y = v.Y();
+    vPoint.m_Vector.z = v.Z();
+    vPoint.m_Vector.w = 1.0f;
+    return vPoint;
+}
+
 class cAiTargetObjectInfo : public cAiTargetInfo
 {
 public:
@@ -33,21 +46,21 @@ public:
     virtual Fun_Runtime::Vec3 RetLastTargetEyePosition() const;       // +0x2C retail 821F58D0 (no .pdata)
     virtual Fun_Runtime::Vec3 RetLastTargetCentrePosition() const;    // +0x30 retail 821F58D0 (folded)
     virtual Fun_Runtime::Vec3 RetLastTargetViewPointPosition() const; // +0x34 retail 8213F180 (no .pdata, folded)
-    virtual Fun_Runtime::Vec3 RetTargetAttackPoint();                 // +0x38 retail 821F60A8 declared only
-    virtual Fun_Runtime::Vec3 RetHeadLookAtPoint();                   // +0x3C retail 821F5F98 declared only
+    virtual Fun_Runtime::Vec3 RetTargetAttackPoint(bool bUseSuppressingFire); // +0x38 retail 821F60A8
+    virtual Fun_Runtime::Vec3 RetHeadLookAtPoint();                   // +0x3C retail 821F5F98
     virtual Fun_Runtime::Vec3 RetTargetFacePoint();                   // +0x40 retail 821F5EF0
     virtual Fun_Runtime::Vec3 RetTargetChasePoint();                  // +0x44 retail 821F5E58
     virtual cScriptHost* RetTarget() { return m_pTarget; }            // +0x4C retail 821F68E8 (no .pdata)
     virtual cGameBase* RetCharacterTarget();                          // +0x50 retail 821F68F0
-    virtual void CalcLastKnownTargetInfo();                           // +0x58 retail 821F6288 declared only
-    virtual void CalcTargetVisibilityInfo();                          // +0x5C retail 821F63A8 declared only
+    virtual void CalcLastKnownTargetInfo();                           // +0x58 retail 821F6288
+    virtual void CalcTargetVisibilityInfo();                          // +0x5C retail 821F63A8
     virtual void CalcSuppressingFireInfo();                           // +0x64 retail 821F6450 declared only
     virtual void CalcCombatTargetInfo();                              // +0x68 retail 821F66A0 declared only
     virtual void CalcObjectTargetInfo();                              // +0x6C retail 821F6710 declared only
     virtual void CalcVehicleTargetInfo();                             // +0x70 retail 821F6780 declared only
     virtual bool CanUpdateLastKnownTargetInfo();                      // +0x74 retail 821F5E08
-    virtual Fun_Runtime::Vec3 RetTargetFocusPoint();                  // +0x78 retail 821F6198 declared only (RuffKing name)
-    virtual void SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition); // +0x7C retail 821F67F0 (no .pdata) declared only
+    virtual Fun_Runtime::Vec3 RetTargetFocusPoint();                  // +0x78 retail 821F6198 (RuffKing name)
+    virtual void SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition); // +0x7C retail 821F67F0 (no .pdata)
 
     Fun_Runtime::Vec3 m_vecPosition;                 // +0x100
     Fun_Runtime::Vec3 m_vecVelocity;                 // +0x110

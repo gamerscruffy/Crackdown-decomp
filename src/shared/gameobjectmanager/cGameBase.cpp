@@ -355,6 +355,17 @@ cNonGameBase* cGameBase::RetCharacterOwner()
     return 0;
 }
 
+// retail 82396BA8: the angle from the at vector to vPosition is under fRadians (the offset is not normalised).
+bool cGameBase::IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians)
+{
+    Fun_Runtime::Vec3 vAt = *reinterpret_cast<const Fun_Runtime::Vec3*>(&m_Transform.m_Matrix.r[2]);
+    Fun_Runtime::Vec3 vOffset = vPosition - m_Transform.GetPos();
+    Fun_Runtime::Vec3 vA(vOffset.X(), vOffset.Y(), vOffset.Z());
+    Fun_Runtime::Vec3 vB(vAt.X(), vAt.Y(), vAt.Z());
+    XMVECTOR vDot = XMVector3Dot(vA.m_Vector, vB.m_Vector);
+    return vDot.x > (float)cos((double)fRadians);
+}
+
 // retail 8239DC30
 bool cGameBase::IsInCone(sFloat3 vPosition, float fDegrees)
 {

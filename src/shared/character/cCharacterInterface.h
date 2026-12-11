@@ -82,6 +82,8 @@ public:
     // +0x1420 PROVISIONAL name.
     cTargetAbilityCheck* RetTargetAbilityCheck() const { return *reinterpret_cast<cTargetAbilityCheck* const*>(reinterpret_cast<const char*>(this) + 0x1420); }
 
+    void SetTeamSide(int nTeamSide) const; // retail 822B74A8 (script name), declared only
+
     // +0x114 PROVISIONAL name (the members past cNonGameBase are not modelled).
     cGangInfo* RetGangInfo() const { return *reinterpret_cast<cGangInfo* const*>(reinterpret_cast<const char*>(this) + 0x114); }
 };

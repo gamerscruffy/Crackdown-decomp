@@ -10,6 +10,7 @@
 #include "cAiTargetStack.h"
 #include "ai/cCharacterEntityIF.h"
 #include <math.h>
+float GetDegrees2A0(char* p); // retail 8213EF28, core/HandSmall16.cpp
 #include "gamemanager/cGameManager.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTargetEnteredVehicleEvent.h"
@@ -324,6 +325,29 @@ void cAiTargetInfo::UpdateTargetFacingMeInfo()
 }
 
 // retail 821EE740: recalculates whether the owner faces the target and posts the change.
+// retail 821EFDC0: whether the owner's heading points at the target.
+void cAiTargetInfo::CalcFacingTargetInfo()
+{
+    cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;
+    Fun_Runtime::Vec3 vOwner =
+        reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pOwner) + 0x20)->RetScriptPosition();
+    Fun_Runtime::Vec3 vTarget = RetTargetFacePoint();
+    if (!IsNearlyEqual(vTarget, vOwner, 0.0001f))
+    {
+        float fX = vTarget.X() - vOwner.X();
+        float fZ = vTarget.Z() - vOwner.Z();
+        float fInverse = 1.0f / sqrtf(fX * fX + fZ * fZ);
+        fX *= fInverse;
+        fZ *= fInverse;
+        sDirection2D vFacing = HeadingToDirection2D(GetDegrees2A0(reinterpret_cast<char*>(pOwner)) * 0.017453f);
+        m_bFacingTarget = vFacing.x * fX + vFacing.y * fZ >= fFACING_TARGET_MIN_DOT_PRODUCT;
+    }
+    else
+    {
+        m_bFacingTarget = false;
+    }
+}
+
 void cAiTargetInfo::UpdateFacingTargetInfo()
 {
     bool bWas = m_bFacingTarget;
@@ -481,7 +505,7 @@ Fun_Runtime::Vec3 cAiTargetInfo::RetScriptPosition() const
 }
 
 // retail 821F2458 (folded).
-Fun_Runtime::Vec3 cAiTargetInfo::RetTargetAttackPoint()
+Fun_Runtime::Vec3 cAiTargetInfo::RetTargetAttackPoint(bool bUseSuppressingFire)
 {
     return RetLastTargetPosition();
 }

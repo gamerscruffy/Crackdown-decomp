@@ -15,6 +15,8 @@ public:
     // retail 8216B910. Builds the class descriptor on first use: class ID 1023, size 0x48.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    cMemberInfo(class cTeam* pTeam, cGameBase* pEntity); // retail 8216BB80, declared only
+
     // Script-exposed accessors (names from the registration 8216B9B8; all inlined, no .pdata).
     cGameBase* RetMember() { return m_pEntity; }                                        // retail 82149148 (shared with cEnemyInfo::RetEnemy)
     cEnemyInfo* RetAssignedEnemyInfo() { return m_pAssignedEnemy; }                    // retail 8216A8F8

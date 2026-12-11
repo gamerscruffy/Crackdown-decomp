@@ -9,13 +9,29 @@ namespace RWS
 
 class CLinkedMsg;
 
-// Only the head of the linked-handler list is known (the inline SendMsg tests it); the rest of the record is not
-// modelled. Member name from CD2's decomp (descriptive).
+class CEventHandler;
+
+// One handler linked to a message. PROVISIONAL member names (retail 82710498).
+class CLinkedMsg
+{
+public:
+    CLinkedMsg* m_pNext;       // +0x00
+    int m_Unknown04;           // +0x04
+    CEventHandler* m_pHandler; // +0x08
+};
+
+// The record behind a message id. m_pLinkedMessages is CD2's (descriptive) name; the two flags are from retail 82710498.
 class CRegisteredMsgs
 {
 public:
     CLinkedMsg* m_pLinkedMessages; // +0x00
+    unsigned char m_Unknown04[0x5C - 4];
+    int m_bHasUnlinked;            // +0x5C PROVISIONAL name: set while a send needs a purge afterwards
+    int m_bSending;                // +0x60 PROVISIONAL name
 };
+
+// retail 82710580 PROVISIONAL name: drops the links removed during a send.
+void PurgeUnlinkedMessages(CLinkedMsg* pMessages);
 
 class CEventId
 {

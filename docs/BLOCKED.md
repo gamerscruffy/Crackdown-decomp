@@ -105,3 +105,6 @@ One line per blocker: what it needs. Delete a line once it is resolved. `HANDOFF
 - 821698C8/821699F0/82169D28 (script Traverse/Cancel/EvaluatePosition): cTraversalService request class (ctor 82168888, 0x440) and its deque (82174730/82175848) unmodeled.
 825044F8 GatherNearestObjects / 824D9660 RetGetClearPosition: owner classes unmodeled (members at +0x1658; helpers 821F3AF0/8213F1A8)
 - HandleAttributes: retail's loop test holds zero in a register (li/subf), ours folds it: 8 bytes short on 8220EAB0/82207DC8/824EFB90; not solved
+- 821EFED8/821F01E0/821F0480 (CalcTarget Primary/Secondary/Throw): unmodelled weapon vtable slots.
+- Update*Info time-budget functions: singleton behind 82A13D68 unmodelled. 822D8CA0 (CanCarry): unmodelled +0x34 interface, slot 0x3D0. 82605F08 (IsCollisionLoadedAt): template tree query 82136C90.
+- 8220EA20/8220E788 (cCheckPointMission): manager 82DE3F3C unmodelled. 82298D38 (cGameDamageProfile::MakeNew): class unmodelled. 824394B0 (cStorage ctor). 825B9ED0/825B9F60/825BA370 (cGlobalLightManager). 82297560 (cMemoryBlockList::Init): allocator descriptor unmodelled.

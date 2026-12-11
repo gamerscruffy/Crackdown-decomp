@@ -9,6 +9,8 @@
 #include "fundamental/cClass.h"
 #include "cAiTargetObjectInfo.h"
 #include "equipment/cEquipment.h"
+#include "gameobjectmanager/cGameBase.h"
+#include "ai/cCharacterEntityIF.h"
 
 // retail 821F58D0 (no .pdata; folded with RetLastTargetCentrePosition).
 Fun_Runtime::Vec3 cAiTargetObjectInfo::RetLastTargetEyePosition() const
@@ -118,6 +120,108 @@ Fun_Runtime::Vec3 cAiTargetObjectInfo::RetLastTargetViewPointPosition() const
     return m_vecViewPointPosition;
 }
 
+// retail 821F5F98: a visible object's own centre, else the (suppressing fire adjusted) centre position.
+Fun_Runtime::Vec3 cAiTargetObjectInfo::RetHeadLookAtPoint()
+{
+    cScriptHost* pTarget = m_pTarget;
+    if (m_bVisible && pTarget != 0 && pTarget->IsA(*g_pClass_cNonGameBase))
+    {
+        return static_cast<cNonGameBase*>(pTarget)->Virtual_B8();
+    }
+    if (m_bUseSuppressingFirePosition)
+    {
+        Fun_Runtime::Vec3 vOffset = m_vecCentrePosition - m_vecPosition;
+        Fun_Runtime::Vec3 vPoint = m_vecSuppressingFirePosition + vOffset;
+        return vPoint;
+    }
+    return PointFrom(m_vecCentrePosition);
+}
+
+// retail 821F60A8.
+Fun_Runtime::Vec3 cAiTargetObjectInfo::RetTargetAttackPoint(bool bUseSuppressingFire)
+{
+    if (m_bVisible)
+    {
+        return RetTargetFocusPoint();
+    }
+    if (m_bUseSuppressingFirePosition && bUseSuppressingFire)
+    {
+        Fun_Runtime::Vec3 vOffset = m_vecCentrePosition - m_vecPosition;
+        Fun_Runtime::Vec3 vPoint = m_vecSuppressingFirePosition + vOffset;
+        return vPoint;
+    }
+    return PointFrom(m_vecCentrePosition);
+}
+
+// retail 821F6198.
+Fun_Runtime::Vec3 cAiTargetObjectInfo::RetTargetFocusPoint()
+{
+    cScriptHost* pTarget = m_pTarget;
+    if (pTarget != 0)
+    {
+        if (pTarget->IsA(*g_pClass_cGameBase))
+        {
+            cAttachPoint* pPoint = static_cast<cGameBase*>(pTarget)->Virtual_1A8(g_nAttachID_82BADB14);
+            if (pPoint != 0 && pPoint->IsAttached())
+            {
+                return pPoint->RetWorldPosition();
+            }
+        }
+        else
+        {
+            return pTarget->RetScriptPosition();
+        }
+    }
+    return PointFrom(m_vecCentrePosition);
+}
+
+// retail 821F6288
+void cAiTargetObjectInfo::CalcLastKnownTargetInfo()
+{
+    cScriptHost* pTarget = m_pTarget;
+    if (pTarget != 0)
+    {
+        cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;
+        m_vecPosition = pTarget->RetScriptPosition();
+        m_vecViewPointPosition = *reinterpret_cast<const Fun_Runtime::Vec3*>(pOwner->m_pUnknown9D4 + 0x110);
+        if (pTarget->IsA(*g_pClass_cNonGameBase))
+        {
+            cNonGameBase* pObject = static_cast<cNonGameBase*>(pTarget);
+            m_vecVelocity = pObject->Virtual_BC();
+            m_vecCentrePosition = pObject->Virtual_B8();
+            m_bIsAlive = pObject->IsAlive();
+        }
+        else
+        {
+            m_vecCentrePosition = m_vecPosition;
+        }
+    }
+    else
+    {
+        m_bIsDeleted = true;
+    }
+}
+
+// retail 821F63A8: remembers where the target was last seen best.
+void cAiTargetObjectInfo::CalcTargetVisibilityInfo()
+{
+    cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;
+    cScriptHost* pTarget = m_pTarget;
+    if (pTarget != 0)
+    {
+        float fVisibility = g_fVisibility_82BADB24;
+        m_bVisible = pOwner->CanSee(reinterpret_cast<cGameBase*>(pTarget), &fVisibility);
+        if (m_bVisible)
+        {
+            if (fVisibility > m_fLastVisibleTime)
+            {
+                m_vecSuppressingFirePosition = pTarget->RetScriptPosition();
+            }
+            m_fLastVisibleTime = fVisibility;
+        }
+    }
+}
+
 // retail 821F66A0
 void cAiTargetObjectInfo::CalcCombatTargetInfo()
 {
@@ -161,6 +265,14 @@ void cAiTargetObjectInfo::CalcVehicleTargetInfo()
             m_bCanEnterVehicleTarget = pCheck->CanEnterVehicle(RetCharacterTarget());
         }
     }
+}
+
+// retail 821F67F0: the other points keep their offsets from the position.
+void cAiTargetObjectInfo::SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition)
+{
+    m_vecCentrePosition = vPosition + (m_vecCentrePosition - m_vecPosition);
+    m_vecViewPointPosition = vPosition + (m_vecViewPointPosition - m_vecPosition);
+    m_vecPosition = vPosition;
 }
 
 // S151 small functions without a modelled class yet: free functions named by retail address.

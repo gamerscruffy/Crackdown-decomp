@@ -30,7 +30,7 @@ public:
     void AddDamageToTeam(float fDamage) { m_fDamageToTeam += fDamage; } // retail 8216B830
     void SetTeamMemberLastHit(cGameBase* pMember);                  // retail 8216B840 (no .pdata)
     void AddDamageFromMemberMemory(class cMemberInfo* pMemberInfo); // retail 8216B208 PROVISIONAL name
-    void SetStatus(int nStatus);                                  // retail 8216B380 (not decompiled; posts an AI event)
+    void SetStatus(int nStatus);                                  // retail 8216B380 (posts an AI event)
     // retail 8216B518, PROVISIONAL name, declared only (788 bytes: re-tests visibility via cTeam::IsVisible and posts
     // AI events); cTeamManager::Update calls it on every enemy of every live team each frame.
     void Update();

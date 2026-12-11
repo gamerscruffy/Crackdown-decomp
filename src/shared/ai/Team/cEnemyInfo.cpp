@@ -4,6 +4,11 @@
 #include "cEnemyInfo.h"
 #include "cTeam.h"
 #include "ai/cAiPlayer.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cTeamEnemyStatusChangedEvent.h"
+#include "character/cCharacterInterface.h"
+#include "gamemanager/cGameManager.h"
+#include "hud/cHud.h"
 
 Fun_Runtime::cClass* cEnemyInfo::StaticCreateClass()
 {
@@ -48,4 +53,30 @@ void cEnemyInfo::AddDamageFromMemberMemory(cMemberInfo* pMemberInfo)
 void cEnemyInfo::SetTeamMemberLastHit(cGameBase* pMember)
 {
     m_pTeamMemberLastHit = pMember;
+}
+
+// retail 8216B380.
+void cEnemyInfo::SetStatus(int nStatus)
+{
+    if ((unsigned int)nStatus != (unsigned int)m_nStatus)
+    {
+        m_nStatus = nStatus;
+        if ((unsigned int)nStatus == 5)
+            m_fLastSeenTime = cGameManager::ms_fGameTimerSecs;
+        m_pTeam->m_bUnknownBE = false;
+        m_pTeam->m_bStatusChangedSinceEvaluateEnemies = true;
+        if (g_pAIEventManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            g_pAIEventManager->Post(new cTeamEnemyStatusChangedEvent(m_pTeam, m_pEntity));
+        // PROVISIONAL reading of +0x64 on what the team's +0x1C points at.
+        if (*reinterpret_cast<const int*>(m_pTeam->m_nTeamSide + 0x64) == 1 && m_nStatus == 4)
+        {
+            const char* pCharacter = reinterpret_cast<const char*>(
+                reinterpret_cast<cCharacterInterface*>(static_cast<cGameBase*>(m_pEntity))->RetCharacterInterface());
+            if (pCharacter[0x234D] & 0x80)
+            {
+                sHudMessage message = { 0x6C, 0 };
+                reinterpret_cast<cHud*>(g_pHud)->PostMessage(message);
+            }
+        }
+    }
 }

@@ -42,6 +42,9 @@ struct tDeleteArgs;
 // Burn: GOM::cMemoryBlock (size 8).
 struct cMemoryBlock
 {
+    cMemoryBlock() : bFree(true), pMemory(0) {}
+    ~cMemoryBlock() {} // retail's block arrays carry the element count
+
     bool bFree;                       // +0x00 cleared when an object is built in the block, set when its deletion is requested
     unsigned char m_Unknown01[3];
     void* pMemory;                    // +0x04
@@ -51,7 +54,7 @@ struct cMemoryBlock
 // Only the destructor's visible part and the fields the code reads are known.
 struct cMemoryBlockList
 {
-    cMemoryBlockList(unsigned int nBlocks);                 // retail 82297498 (cManagerBase.h region, not written yet)
+    __declspec(noinline) cMemoryBlockList(unsigned int nBlocks); // retail 82297498
     void Init(unsigned int nBlockSize, eMemType nMemType);  // retail 82297560 (Burn's name and signature)
     ~cMemoryBlockList() // retail inlines it into cManagerBase::ClearMemoryBlocks: frees the block array, leaves m_pData alone
     {
@@ -63,6 +66,11 @@ struct cMemoryBlockList
     unsigned int m_nSize;       // +0x04 number of blocks (GetMemoryBlock loops over it)
     unsigned char* m_pData;     // +0x08 PROVISIONAL position
 };
+
+inline cMemoryBlockList::cMemoryBlockList(unsigned int nBlocks) : m_nSize(nBlocks)
+{
+    m_pListHead = new((eMemType)3, __FILE__, 124) cMemoryBlock[nBlocks];
+}
 
 } // namespace GOM
 

@@ -19,14 +19,14 @@ public:
     virtual Fun_Runtime::Vec3 RetLastTargetEyePosition() const;       // +0x2C retail 821F4F10 (no .pdata)
     virtual Fun_Runtime::Vec3 RetHeadLookAtPoint();                   // +0x3C retail 821F53A0 (no .pdata) declared only
     virtual float RetLastTargetHeading() const { return m_fLastTargetHeading; } // +0x48 retail 821F4F38 (no .pdata)
-    // +0x50 retail 821F5810 (no .pdata) declared only: reads the target cGameBase's +0x124 (unmodelled) less 0x20.
+    // +0x50 retail 821F5810 (no .pdata): the character behind the target's +0x124 host.
     virtual cGameBase* RetCharacterTarget();
     virtual void UpdateTargetVisibilityInfo();                        // +0x54 retail 821F51B0 declared only
     virtual void CalcLastKnownTargetInfo();                           // +0x58 retail 821F5530 declared only
-    virtual void CalcTargetFacingMeInfo();                            // +0x60 retail 821F56B0 declared only
-    virtual bool CanUpdateLastKnownTargetInfo();                      // +0x74 retail 821F52D8 declared only
-    virtual Fun_Runtime::Vec3 RetTargetFocusPoint();                  // +0x78 retail 821F5468 declared only
-    virtual void SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition); // +0x7C retail 821F57A8 (no .pdata) declared only
+    virtual void CalcTargetFacingMeInfo();                            // +0x60 retail 821F56B0
+    virtual bool CanUpdateLastKnownTargetInfo();                      // +0x74 retail 821F52D8
+    virtual Fun_Runtime::Vec3 RetTargetFocusPoint();                  // +0x78 retail 821F5468
+    virtual void SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition); // +0x7C retail 821F57A8 (no .pdata)
 
     Fun_Runtime::Vec3 m_vecEyePosition; // +0x160 PROVISIONAL name (RetLastTargetEyePosition returns it)
     float m_fLastTargetHeading;         // +0x170 PROVISIONAL name (RetLastTargetHeading returns it)

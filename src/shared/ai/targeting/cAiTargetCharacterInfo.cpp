@@ -5,6 +5,12 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
 #include "cAiTargetCharacterInfo.h"
+#include "ai/cCharacterEntityIF.h"
+#include "ai/Team/cEnemyInfo.h"
+#include "ai/Team/cTeam.h"
+#include "character/cCharacterInterface.h"
+#include "gameobjectmanager/cGameBase.h"
+#include "cAiTargetStack.h"
 #include <math.h>
 
 namespace AI
@@ -40,4 +46,79 @@ cAiTargetCharacterInfo::cAiTargetCharacterInfo(cAiTargetStack* pTargetStack, cGa
     m_vecEyePosition = Fun_Runtime::Vec3(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
     m_vecEyePosition.m_Vector.w = 1.0f;
     m_fLastTargetHeading = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+}
+
+// retail 821F57A8: the other points keep their offsets from the position.
+void cAiTargetCharacterInfo::SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition)
+{
+    m_vecEyePosition = vPosition + (m_vecEyePosition - m_vecPosition);
+    m_vecCentrePosition = vPosition + (m_vecCentrePosition - m_vecPosition);
+    m_vecViewPointPosition = vPosition + (m_vecViewPointPosition - m_vecPosition);
+    m_vecPosition = vPosition;
+}
+
+// retail 821F5810 (no .pdata).
+cGameBase* cAiTargetCharacterInfo::RetCharacterTarget()
+{
+    cScriptHost* pTarget = m_pTarget;
+    if (pTarget != 0)
+    {
+        return reinterpret_cast<cGameBase*>(static_cast<cCharacterInterface*>(pTarget)->RetCharacterInterface());
+    }
+    return 0;
+}
+
+// retail 821F5468
+Fun_Runtime::Vec3 cAiTargetCharacterInfo::RetTargetFocusPoint()
+{
+    cScriptHost* pTarget = m_pTarget;
+    if (pTarget != 0)
+    {
+        cAttachPoint* pPoint = cAiTargetCharacterInfo::RetCharacterTarget()->Virtual_1A8(g_nAttachID_82BADA8C);
+        if (pPoint != 0 && pPoint->IsAttached())
+        {
+            return pPoint->RetWorldPosition();
+        }
+    }
+    return PointFrom(m_vecCentrePosition);
+}
+
+// retail 821F52D8: also allowed while the owner's team can still see the target.
+bool cAiTargetCharacterInfo::CanUpdateLastKnownTargetInfo()
+{
+    if (cAiTargetObjectInfo::CanUpdateLastKnownTargetInfo())
+    {
+        return true;
+    }
+    cTeam* pTeam = reinterpret_cast<cGameBase*>(m_pTargetStack->m_pOwner)->RetTeam();
+    if (pTeam != 0)
+    {
+        cEnemyInfo* pEnemyInfo = pTeam->FindEnemyInfo(static_cast<cGameBase*>((cScriptHost*)m_pTarget));
+        if (pEnemyInfo != 0 && pEnemyInfo->IsVisible())
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// retail 821F56B0: faces the owner when the owner's view point lies within the target's facing cone.
+void cAiTargetCharacterInfo::CalcTargetFacingMeInfo()
+{
+    Fun_Runtime::Vec3 vOwner =
+        PointFrom(*reinterpret_cast<const Fun_Runtime::Vec3*>(m_pTargetStack->m_pOwner->m_pUnknown9D4 + 0x110));
+    if (!IsNearlyEqual(vOwner, m_vecEyePosition, 0.0001f))
+    {
+        float fX = vOwner.X() - m_vecEyePosition.X();
+        float fZ = vOwner.Z() - m_vecEyePosition.Z();
+        float fInverse = 1.0f / sqrtf(fX * fX + fZ * fZ);
+        fX *= fInverse;
+        fZ *= fInverse;
+        sDirection2D vFacing = HeadingToDirection2D(m_fLastTargetHeading * 0.017453f);
+        m_bFacingMe = vFacing.x * fX + vFacing.y * fZ >= AI::fTARGET_FACING_ME_MIN_DOT_PRODUCT;
+    }
+    else
+    {
+        m_bFacingMe = false;
+    }
 }

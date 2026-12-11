@@ -13,6 +13,16 @@
 #include "gameobjectmanager/cGameBase.h"
 #include "fundamental/tGlobalConstants.h"
 
+// Heading (radians) to a 2D direction; used with x/z. PROVISIONAL names, owner module unknown.
+struct sDirection2D
+{
+    float x;
+    float y;
+};
+sDirection2D HeadingToDirection2D(float fRadians); // retail 821F4E18 PROVISIONAL name
+// retail 82186568 PROVISIONAL name: x, y and z each within fTolerance.
+bool IsNearlyEqual(const Fun_Runtime::Vec3& vA, const Fun_Runtime::Vec3& vB, float fTolerance);
+
 class cAiTargetStack;
 
 class cAiTargetInfo : public cScriptHost, public Network::cNetRoleObject
@@ -60,7 +70,7 @@ public:
     virtual Fun_Runtime::Vec3 RetLastTargetEyePosition() const;       // +0x2C retail 82573B80 (folded)
     virtual Fun_Runtime::Vec3 RetLastTargetCentrePosition() const;    // +0x30 retail 82573B80 (folded)
     virtual Fun_Runtime::Vec3 RetLastTargetViewPointPosition() const; // +0x34 retail 82573B80 (folded)
-    virtual Fun_Runtime::Vec3 RetTargetAttackPoint();                 // +0x38 retail 821F2458
+    virtual Fun_Runtime::Vec3 RetTargetAttackPoint(bool bUseSuppressingFire); // +0x38 retail 821F2458
     virtual Fun_Runtime::Vec3 RetHeadLookAtPoint();                   // +0x3C retail 821F2458
     virtual Fun_Runtime::Vec3 RetTargetFacePoint();                   // +0x40 retail 821F2458
     virtual Fun_Runtime::Vec3 RetTargetChasePoint();                  // +0x44 retail 821F2498 (RuffKing name and slot order)

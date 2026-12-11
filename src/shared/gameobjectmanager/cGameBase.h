@@ -52,6 +52,19 @@ public:
 
 namespace GameRenderer { class cLODClump; }
 
+// A named point on an object, returned by cGameBase::Virtual_1A8; owner module unmodelled, names PROVISIONAL.
+class cAttachPoint
+{
+public:
+    bool IsAttached() const { return m_pFrame != 0; }
+    Fun_Runtime::Vec3 RetWorldPosition(); // retail 8239A070 PROVISIONAL name: the offset, transformed by the frame
+
+    Fun_Runtime::Vec3 m_vecOffset; // +0x00
+    void* m_pFrame;                // +0x10
+};
+extern const unsigned int g_nAttachID_82BADA8C; // retail 82BADA8C PROVISIONAL name
+extern const unsigned int g_nAttachID_82BADB14; // retail 82BADB14 PROVISIONAL name
+
 class cGameBase : public cNonGameBase
 {
 public:
@@ -67,7 +80,7 @@ public:
     virtual Fun_Runtime::RetVal TermForReuse();                          // +0x98 retail 82395EC8: clears m_fUnknown180 first
     // The first virtuals cGameBase adds; Burn's names and order (Burn has InitUIClump between them).
     bool IsInCone(sFloat3 vPosition, float fDegrees); // retail 8239DC30 (script name "IsInCone")
-    bool IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians); // retail 82396BA8 (not decompiled)
+    bool IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians); // retail 82396BA8
     virtual Fun_Runtime::RetVal InitClump();                             // +0x104 retail 82395FD0
     virtual void TermClump();                                            // +0x108 retail 82396068
     // +0x10C..+0x1C4: slots of cGameBase's own vtable 8207F908, names unknown (placeholders keep later slots in place).
@@ -110,7 +123,7 @@ public:
     virtual void Virtual_19C();                           // +0x19C retail 821E04B0
     virtual void Virtual_1A0();                           // +0x1A0 retail 827B76E8
     virtual void Virtual_1A4();                           // +0x1A4 retail 827B76E8
-    virtual void Virtual_1A8();                           // +0x1A8 retail 827B76E8
+    virtual cAttachPoint* Virtual_1A8(unsigned int nID);  // +0x1A8 retail 827B76E8; PROVISIONAL signature
     virtual void Virtual_1AC();                           // +0x1AC retail 827B76E8
     virtual void Virtual_1B0();                           // +0x1B0 retail 82A25DD0
     virtual void Virtual_1B4();                           // +0x1B4 retail 82A25DD0
