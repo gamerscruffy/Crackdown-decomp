@@ -11,6 +11,15 @@
 #include "rws/eventhandler.h"
 #include "fundamental/Memory.h"
 
+// HUD tuning globals set by cHUDSettings::HandleAttributes (PROVISIONAL names: address based).
+extern float g_fHUDSetting82BA8E0C;          // attribute 0, stored squared
+extern float g_fHUDSetting82BA8E00;          // attribute 1
+extern float g_fHUDSetting82BA8DFC;          // attribute 2
+extern float g_fHUDSetting82BA8E08;          // attribute 3
+extern float g_fHUDSetting82BA8E04;          // attribute 4
+extern unsigned short g_nHUDSetting82DE4094; // attribute 5, accumulated
+extern unsigned short g_nHUDSetting82DE4098; // attribute 6, accumulated
+
 class cHUDSettings : public RWS::CAttributeHandler, public RWS::CEventHandler
 {
 public:

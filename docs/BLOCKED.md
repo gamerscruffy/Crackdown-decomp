@@ -108,3 +108,17 @@ One line per blocker: what it needs. Delete a line once it is resolved. `HANDOFF
 - 821EFED8/821F01E0/821F0480 (CalcTarget Primary/Secondary/Throw): unmodelled weapon vtable slots.
 - Update*Info time-budget functions: singleton behind 82A13D68 unmodelled. 822D8CA0 (CanCarry): unmodelled +0x34 interface, slot 0x3D0. 82605F08 (IsCollisionLoadedAt): template tree query 82136C90.
 - 8220EA20/8220E788 (cCheckPointMission): manager 82DE3F3C unmodelled. 82298D38 (cGameDamageProfile::MakeNew): class unmodelled. 824394B0 (cStorage ctor). 825B9ED0/825B9F60/825BA370 (cGlobalLightManager). 82297560 (cMemoryBlockList::Init): allocator descriptor unmodelled.
+- 2026-12-11: HandleAttributes 825896E0/82585560/825449B8/825DA358 (unmodeled profile tables); 82605F08 (tree-query template); 822D8CA0, 826A2110 (cGameBase+0x34 IsA interface); 821EF778 (4 unnamed callees); 821F6838, 82298CF0 (unknown class / inventory list); 825B9F60 (cGlobalLight ctor/reset).
+- 2026-12-11: script methods with unmodeled owners/helpers: 821F1260 (cGameBase+0x34 IsA, 822B75C0, 821A93A0); 821FB870 (custom hash container, node alloc 821FDE48); 821F91B8 (unnamed singletons 821FA2D0/821FA3D8); 82147E00 (spawner 821478E0, 821858C0); 82292770 (owner unknown, VMX matrix).
+- 2026-12-11 (update): the "cGameBase+0x34 interface" is just IsA(); 826A0550/826A2110/822D8CA0 are done. 821F1260 still needs unnamed 822B75C0, 821A93A0.
+InitRace 82208908 (cRooftopRaceMission), mission OnGuardAlerted/OnKilled/OnFinaleMissionCompleted, TestSound(ByName): need unmodelled HUD/audio/mission types.
+MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard 8251EFD8, XUIFE_cGameDynamicEntity 8260FF90, cAudioPositionProfile 8227D2E8: need unmodelled base ctors/interfaces.
+- HandleAttributes todo list: work/ha.py -> work/ha.txt. cJammerZone/cRollItGoalZone/cAmbientVFX (base class not modelled), cEightWheelerProfile (needs cLandVehicleProfile 824AC390 base).
+- cCarProfile/cEightWheelerProfile handlers (824A92C0, 824A9590): base ctor chain through unmodelled 824B08B0.
+- 826A3088 cPopulationZone::HandleAttributes: cZone is a size stand-in (real: CAttributeHandler + bases at +0x18/+0x2C, string at +0x34); model cZone first.
+- 82146E10 cAiManager handler (cString/cStringc work on string at +0x19C), 825E6E00 cParticleEffectResourceHolder (needs resource-entry types): not attempted. 825419B8 is cSkillProfile's ctor, not a handler.
+- 24 XUI header inlines are functional only: build skips CIL-module symbols (work/xuicmp.py shows 19 identical to retail); needs a tools/ objdiff_map entry, user's call.
+- 24 XUI header inlines are functional only: build skips CIL-module symbols (work/xuicmp.py shows 19 identical to retail); needs a tools/ objdiff_map entry, user's call.
+- Xui CXuiClassBase<T> Create/DestroyInstance todos (12): element classes lack member ctors/dtors (retail calls ??_G, e.g. 826DD6D0).
+- 2026-12-11 cAfterLightData::HandleAttributes 825BD0B8: cases decode with work/hcases.py, but after the loop it builds rotation matrices (Mtx::RotateSet + VMX concat) from the +0x100 angles; that post-processing is not decoded.
+- 2026-12-11 cVoAProfile 82585560 (helpers 82585D08/82586170/8258D748/8258D7D0 unnamed, entry struct unmodelled) and cStaticInterestingObject 821FCE88 (8213BB60 unnamed, nested blocks + manager globals): handlers deferred.

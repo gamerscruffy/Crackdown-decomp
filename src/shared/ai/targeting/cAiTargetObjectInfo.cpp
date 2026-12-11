@@ -222,6 +222,32 @@ void cAiTargetObjectInfo::CalcTargetVisibilityInfo()
     }
 }
 
+// retail 821F6450: suppressing fire is allowed while the unseen target's position and the suppressing fire position lie
+// in about the same direction from the owner's view point.
+void cAiTargetObjectInfo::CalcSuppressingFireInfo()
+{
+    if (!m_bVisible)
+    {
+        const cAiViewPoint* pViewPoint = reinterpret_cast<const cAiViewPoint*>(m_pTargetStack->m_pOwner->m_pUnknown9D4);
+        Fun_Runtime::Vec3 vEye = PointFrom(*reinterpret_cast<const Fun_Runtime::Vec3*>(reinterpret_cast<const char*>(pViewPoint) + 0x110));
+        if (!IsNearlyEqual(m_vecPosition, vEye, 0.0001f) && !IsNearlyEqual(m_vecSuppressingFirePosition, vEye, 0.0001f))
+        {
+            Fun_Runtime::Vec3 vTarget = PointFrom(m_vecPosition - vEye);
+            Fun_Runtime::Vec3 vSuppress = PointFrom(m_vecSuppressingFirePosition - vEye);
+            vTarget.m_Vector = XMVector3Normalize(vTarget.m_Vector);
+            vSuppress.m_Vector = XMVector3Normalize(vSuppress.m_Vector);
+            XMVECTOR vDot = XMVector3Dot(Fun_Runtime::Vec3(vTarget.X(), vTarget.Y(), vTarget.Z()).m_Vector,
+                                         Fun_Runtime::Vec3(vSuppress.X(), vSuppress.Y(), vSuppress.Z()).m_Vector);
+            float fMinDot = pViewPoint->RetViewer()->RetCharacterInterface()->IsInsideVehicle()
+                ? -Fun_Runtime::g_GlobalConstants.CONST_FLOAT_1
+                : pViewPoint->RetCosViewingAngle();
+            m_bUseSuppressingFirePosition = vDot.x >= fMinDot;
+            return;
+        }
+    }
+    m_bUseSuppressingFirePosition = false;
+}
+
 // retail 821F66A0
 void cAiTargetObjectInfo::CalcCombatTargetInfo()
 {

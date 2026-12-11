@@ -11,6 +11,7 @@
 #include "ai/cAiManager.h"
 #include "ai/cAiPlayer.h"
 #include "ai/cSpatialQuery.h"
+#include "fundamental/cUnmodelledVirtuals.h"
 #include "gangmanager/cGangInfo.h"
 #include "ai/targeting/cAiTargetInfo.h"
 #include "character/cCharacter.h"
@@ -1052,6 +1053,40 @@ cGameBase* cCharacterEntityIF::RetVehicleForJacking(float fRadius, float fMaxSpe
     }
     *reinterpret_cast<float*>(
         reinterpret_cast<char*>(*reinterpret_cast<cAiViewPoint**>(reinterpret_cast<char*>(this) + 0x9D4)) + 0xE8) = fOldRange;
+    return pNearest;
+}
+
+// PROVISIONAL name: view of the prop virtual at +0x420.
+class cValuedProp : public cUnmodelledVirtuals<0x420 / 4>
+{
+public:
+    virtual float Virtual_420();
+};
+
+// retail 82156CE0: script "RetNearestValuableProp".
+cGameBase* cCharacterEntityIF::RetNearestValuableProp(float fRadius, float fMinValue)
+{
+    cGameBase* pNearest = 0;
+    const cScriptHost* pHost = reinterpret_cast<const cScriptHost*>(reinterpret_cast<const char*>(this) + 0x20);
+    float fNearestSq = fRadius * fRadius;
+    Fun_Runtime::Vec3 vPosition = pHost->RetScriptPosition();
+    if (FindObjectsInBox(vPosition, Fun_Runtime::Vec3(fRadius, fRadius, fRadius), &g_aCarriableObjects))
+    {
+        for (std::vector<cGameBase*>::iterator it = g_aCarriableObjects.begin(); it != g_aCarriableObjects.end(); ++it)
+        {
+            cGameBase* pObject = *it;
+            float fDistanceSq = DistanceSquared(
+                reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pObject) + 0x20)->RetScriptPosition(),
+                pHost->RetScriptPosition());
+            if (fDistanceSq <= fNearestSq
+                && reinterpret_cast<cKindQuery*>(reinterpret_cast<char*>(pObject) + 0x34)->IsA(*g_pClass_cProp)
+                && reinterpret_cast<cValuedProp*>(pObject)->Virtual_420() >= fMinValue)
+            {
+                fNearestSq = fDistanceSq;
+                pNearest = pObject;
+            }
+        }
+    }
     return pNearest;
 }
 

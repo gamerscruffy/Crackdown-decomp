@@ -234,15 +234,6 @@ unsigned* CtorVT26CC(unsigned* p, int a) // retail 829F34F0
     return p;
 }
 
-typedef float (*VFnF)(void*);
-float GetDegrees2A0(char* p) // retail 8213EF28
-{
-    unsigned v = *(unsigned*)(p + 0x124);
-    int* q = v != 0 ? (int*)(v - 0x20) : 0;
-    float r = ((VFnF)VSLOT(q, 0x2a0))(q);
-    return r * 57.2957763671875f;
-}
-
 void CallIndirect486420(int* p) // retail 82486420
 {
     (*(VFn0*)(p[0xb4] + 8))(p);

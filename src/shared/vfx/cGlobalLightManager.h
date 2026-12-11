@@ -2,7 +2,10 @@
 #ifndef CGLOBALLIGHTMANAGER_H
 #define CGLOBALLIGHTMANAGER_H
 
+#include <xtl.h>
+#include <map>
 #include "rws/classfactory.h"
+#include "fundamental/cString.h"
 #include "fundamental/cClass.h"
 #include "fundamental/Matrix.h"
 #include "script/cScriptHost.h"
@@ -30,13 +33,41 @@ public:
     Fun_Runtime::Mtx m_Matrix;      // +0x30
     cGlobalLightRenderable* m_pRenderable; // +0x70 PROVISIONAL name
     unsigned char m_Unknown74[0x7C - 0x74];
-    bool m_bUnknown7C;
-    unsigned char m_Unknown7D[0x80 - 0x7D];
+    char m_cUnknown7C;
+    unsigned char m_Unknown7D;
+    short m_nSlot;                  // +0x7E
     unsigned int m_nColour;         // +0x80 0xAARRGGBB
     unsigned char m_Unknown84[0x90 - 0x84];
 
     void SetColour(unsigned char r, unsigned char g, unsigned char b); // retail 825B9238 (script name)
 };
+
+// PROVISIONAL names: the slot table behind the global pointer 82DE42A8 (512 twelve-byte slots from +0x4369).
+struct sLightSlots
+{
+    struct sSlot
+    {
+        bool bUsed;
+        unsigned char m_Unknown01[11];
+    };
+    unsigned char m_Unknown00[0x4369];
+    sSlot aSlots[512];
+
+    // Takes the first free slot; -1 when all are in use.
+    __forceinline int Allocate()
+    {
+        for (int i = 0; i < 512; ++i)
+        {
+            if (!aSlots[i].bUsed)
+            {
+                aSlots[i].bUsed = true;
+                return i;
+            }
+        }
+        return -1;
+    }
+};
+extern sLightSlots* g_pLightSlots; // retail 82DE42A8
 
 class cGlobalLightManager
 {
@@ -49,9 +80,16 @@ public:
     cGlobalLight* SpawnGlobalLight(int nType, const Fun_Runtime::Vec3& vPosition);    // retail 825BA6B0 (script name)
 
     // Declared only; PROVISIONAL names.
-    bool RetTypeFlag(int nType);                   // retail 825B9ED0
+    char RetTypeFlag(const char* pType);           // retail 825B9ED0 (-1 when the type is unknown)
     void AllocateLight(cGlobalLight** ppLight);    // retail 825B9F60
-    void AddLight(cGlobalLight* pLight);           // retail 825BA370
+    bool AddLight(cGlobalLight* pLight);           // retail 825BA370
+
+    // PROVISIONAL member names.
+    unsigned char m_Unknown00[0x104];
+    CRITICAL_SECTION m_Lock;                                   // +0x104
+    std::map<Fun_Runtime::cString, char> m_TypeFlags;          // +0x120
+    unsigned char m_Unknown12C[0x3B50 - 0x12C];
+    cGlobalLight** m_ppLightsEnd;                              // +0x3B50
 };
 
 void sub_82185FF0(Fun_Runtime::Mtx* pMatrix); // retail 82185FF0, unnamed; declared only

@@ -18,17 +18,17 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 5984 | 21.76 % | 754,124 | 7.56 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2773 | 10.08 % | 566,900 | 5.68 % |
-| `todo` | 18740 | 68.15 % | 8,651,028 | 86.75 % |
+| `matched`: byte-identical when built with the XDK | 5989 | 21.78 % | 755,312 | 7.57 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2811 | 10.22 % | 574,004 | 5.76 % |
+| `todo` | 18697 | 68.00 % | 8,642,736 | 86.67 % |
 
-**Rough estimate: about 10 % done by code size** (31.8 % of functions and 13.2 % of code bytes decompiled; 21.8 % of functions and 7.6 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
+**Rough estimate: about 10 % done by code size** (32.0 % of functions and 13.3 % of code bytes decompiled; 21.8 % of functions and 7.6 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 About 4,500 more functions that are unmodified XDK library code now carry their library names (`tools/libmatch.py`,
 `tools/libprop.py`, `tools/libapply.py`); they stay `todo` because no source of ours builds them.
 
-These numbers come from `functions.csv` (as of 2026-12-10, S162).
+These numbers come from `functions.csv` (as of 2026-12-11, S166).
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`

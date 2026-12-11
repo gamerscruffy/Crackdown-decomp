@@ -7,6 +7,8 @@
 #include "rws/classfactory.h"
 #include "cExplosionLevelInfo.h"
 #include "cExplosionManager.h"
+#include "rws/attributes.h"
+#include "rwlegacy/src/plcore/bastream.h"
 #include "ai/cInfo.h"
 
 
@@ -42,4 +44,34 @@ void cExplosionManager::InitiateExplosion(const Fun_Runtime::Vec3& vecPosition, 
 void cExplosionManager::InitiateExplosionFromInfo(const char* pInfoName, int eType, unsigned short nMaterialId)
 {
     InitiateExplosion(cInfo::RetInfoByName(pInfoName)->RetMatrix(), eType, 1, 0, 0, 0, 0, nMaterialId, 0, false, true);
+}
+
+void cExplosionManager::HandleAttributes(const RWS::CAttributePacket& attr) // retail 82374188
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cExplosionManager";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            {
+                int nValue = cursor.m_pEntry->m_Data[0];
+                RwMemNative32(&nValue, 4);
+                m_nUnknown160 = nValue;
+            }
+            break;
+        case 1:
+            {
+                int nValue = cursor.m_pEntry->m_Data[0];
+                RwMemNative32(&nValue, 4);
+                m_nUnknown164 = nValue;
+            }
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

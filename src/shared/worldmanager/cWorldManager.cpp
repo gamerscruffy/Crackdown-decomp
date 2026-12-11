@@ -4,6 +4,8 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
+#include "rws/attributes.h"
+#include "rwlegacy/src/plcore/bastream.h"
 #include "worldmanager/cWorldManager.h"
 
 Fun_Runtime::cClass* cWorldManager::StaticCreateClass()
@@ -22,17 +24,53 @@ RWS_REGISTERCLASS(cWorldManager, 0x4530);
 // retail 82B42818: cWorldManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWorldManager_cNonGameBase(*cWorldManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
-class cDebugPageHandler
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823CED60
-};
-
 // retail 82B42880: cWorldManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWorldManager_cDebugPageHandler(*cWorldManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWorldManager_cDebugPageHandler(*cWorldManager::StaticCreateClass(), *GDb::cDebugPageHandler::StaticCreateClass());
 
 // retail 82603348
 bool cWorldManager::IsCollisionLoadedAt(sFloat3 vPosition)
 {
     return IsCollisionLoadedAt(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z));
+}
+
+// retail 82603E60
+void cWorldManager::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cWorldManager";
+    cursor.Step(0);
+
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            float fValue = *reinterpret_cast<const float*>(&cursor.m_pEntry->m_Data[0]);
+            RwMemNative32(&fValue, 4);
+            unsigned int nValue = static_cast<unsigned int>(fValue * 1000.0f);
+            m_nUnknown121C = nValue > 1 ? nValue : 1;
+            break;
+        }
+        case 1:
+        {
+            float fValue = *reinterpret_cast<const float*>(&cursor.m_pEntry->m_Data[0]);
+            RwMemNative32(&fValue, 4);
+            unsigned int nValue = static_cast<unsigned int>(fValue * 1000.0f);
+            m_nUnknown1220 = nValue > 1 ? nValue : 1;
+            break;
+        }
+        case 2:
+        {
+            float fValue = *reinterpret_cast<const float*>(&cursor.m_pEntry->m_Data[0]);
+            RwMemNative32(&fValue, 4);
+            m_fUnknown1224 = fValue;
+            break;
+        }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(
+            reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

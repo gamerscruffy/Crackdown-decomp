@@ -701,27 +701,6 @@ void* cOutlines::MakeNew(int p) // retail 8259F270
     return 0;
 }
 
-struct sRaw_8259F2E8 { char b[0x140]; };
-extern void* sub_825BBE68(void* pMem, int p); // retail 825BBE68
-struct cLightData { static void* MakeNew(int p); };
-void* cLightData::MakeNew(int p) // retail 8259F2E8
-{
-    void* pMem = new((eMemType)0x10, "MakeNew", 0x26) sRaw_8259F2E8;
-    if (pMem)
-        return sub_825BBE68(pMem, p);
-    return 0;
-}
-
-struct sRaw_8259F5C0 { char b[0x110]; };
-extern void* sub_825BCFB0(void* pMem, int p); // retail 825BCFB0
-void* MakeNew_8259F5C0(int p) // retail 8259F5C0
-{
-    void* pMem = new((eMemType)0x10, "MakeNew", 0xe9) sRaw_8259F5C0;
-    if (pMem)
-        return sub_825BCFB0(pMem, p);
-    return 0;
-}
-
 struct sRaw_825A7278 { char b[0x3f0]; };
 extern void* sub_825E01D0(void* pMem, int p); // retail 825E01D0
 struct cParticleEffectManager { static void* MakeNew(int p); };

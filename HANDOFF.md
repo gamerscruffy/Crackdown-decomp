@@ -1,7 +1,9 @@
 # HANDOFF
-Status: build green, 6125 match / 2732 diff (work/b47.log), committed.
-User rule: every function worked on must carry its real retail name. No new sub_ADDR free functions.
-Next family: methods declared in headers with a `retail 8xxxxxxx` comment but still todo (`python -I work/hd.py` lists them by size). Left: cLightData::MakeNew, HandleAttributes (cHUDPromptProfile, cVoAProfile, RPGGlobals, cVFXPriorityTable), cAiTargetCharacterInfo 821F51B0/821F53A0/821F5530, CalcSuppressingFireInfo 821F6450.
-Recipe: example cTeam::AddEntity; disassemble, declare unnamed callees PROVISIONAL in the owner header, compile_one, work/reg.py. Skip what docs/BLOCKED.md lists.
-Build: `python -I work/runbuild.py --all --update`; match total must stay >= 6125.
-Older: XUI ctor/delete diffs; 142 libmatch relocation conflicts; AI::Spawn needs Vec3 by-value ABI; Chase/EquipItem near-misses.
+Status 2026-12-11: S166 committed; green, 6130 match (work/b71.log).
+User rules: real retail names only; never edit HandSmall files (read or migrate only).
+Done: cWorldManager/cHUDSettings handlers (HUD global names unchecked vs CD2); 24 XUI header inlines in src/xui/ (verify with work/xuicmp.py; build skips CIL-module symbols).
+Next family: script methods still todo (script/ExposedStandIns.h; docs/BLOCKED.md). object+0x34 slot 1 call = IsA(); owner = StaticCreateClass preceding the ExposeMethods_ADDR address.
+Recipe: cNonGameBase::IsInsideAnyActivityVolume; add to owner class, keep exposure stand-in, compile_one, work/reg.py ADDR=Name (no 0x).
+Script methods are mostly blocked on unnamed callees (work/scriptscan.py lists them; name column can be off by one).
+Also: work/inlscan.py (XDK inlines; slow, run in background), work/hcases.py (handler cases); model cZone base chain (unblocks cPopulationZone); handler candidates via work/screen.py.
+Build: `python -I work/runbuild.py --all --update`; match total must stay >= 6130.

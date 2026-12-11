@@ -79,6 +79,14 @@ public:
         return static_cast<cCharacterInterface*>(*reinterpret_cast<cScriptHost* const*>(reinterpret_cast<const char*>(this) + 0x124));
     }
 
+    // retail 8213EF28 (script name): the +0x2A0 virtual of the character behind this one, in degrees.
+    __declspec(noinline) float RetHeading() const;
+    bool IsCurrentPrimaryEquipmentEquiped(); // retail 822B7408 (script name, no .pdata), declared only
+    // +0x1551 bit 4 and +0x18A0, PROVISIONAL names (past the modelled members).
+    bool IsInsideVehicle() const { return (*(reinterpret_cast<const unsigned char*>(this) + 0x1551) >> 4) & 1; }
+    cNonGameBase* RetVehicle() const { return *reinterpret_cast<cNonGameBase* const*>(reinterpret_cast<const char*>(this) + 0x15CC); } // PROVISIONAL name
+    bool HasPrimaryEquipment() const { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x18A0) != 0; }
+
     // +0x1420 PROVISIONAL name.
     cTargetAbilityCheck* RetTargetAbilityCheck() const { return *reinterpret_cast<cTargetAbilityCheck* const*>(reinterpret_cast<const char*>(this) + 0x1420); }
 

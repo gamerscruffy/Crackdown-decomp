@@ -5,6 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "zonemanager/cZone.h"
+#include "zonemanager/cTriggerSubject.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 
@@ -14,6 +15,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8269F810
     // retail 8269F4D0. Builds the class descriptor on first use: class ID 1044, size 0xB0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A0550 (script name)
 };
 
 Fun_Runtime::cClass* cAITriggerZone::StaticCreateClass()
@@ -58,4 +60,18 @@ RWS::CAttributeHandler* cAITriggerZone::MakeNew(const RWS::CAttributePacket& att
     if (pZone)
         sub_8269FB00(pZone, attr);
     return 0;
+}
+
+// retail 826A0550, script name
+bool cAITriggerZone::IsInTriggerZone(cNonGameBase* pObject) const
+{
+    // +0xA4 PROVISIONAL name: the zone's volume.
+    cTriggerVolume* const& pVolume = *reinterpret_cast<cTriggerVolume* const*>(reinterpret_cast<const char*>(this) + 0xA4);
+    if (pVolume)
+    {
+        cNonGameBase* pSubject = RetTriggerSubject(pObject);
+        if (pSubject)
+            return pVolume->Virtual_28(pSubject);
+    }
+    return false;
 }

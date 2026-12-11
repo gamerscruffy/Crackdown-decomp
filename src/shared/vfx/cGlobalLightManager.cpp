@@ -40,11 +40,41 @@ public:
 // retail 82B40368: cGlobalLightManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGlobalLightManager_cNonGameBase(*cGlobalLightManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
+// retail 825B9ED0
+char cGlobalLightManager::RetTypeFlag(const char* pType)
+{
+    std::map<Fun_Runtime::cString, char>::iterator it = m_TypeFlags.find(Fun_Runtime::cString(pType));
+    if (it != m_TypeFlags.end())
+    {
+        return it->second;
+    }
+    return -1;
+}
+
+// retail 825BA370
+bool cGlobalLightManager::AddLight(cGlobalLight* pLight)
+{
+    short nIndex = (short)g_pLightSlots->Allocate();
+    if (nIndex == -1)
+    {
+        return false;
+    }
+    pLight->m_nSlot = nIndex;
+    EnterCriticalSection(&m_Lock);
+    if (m_ppLightsEnd)
+    {
+        *m_ppLightsEnd = pLight;
+    }
+    ++m_ppLightsEnd;
+    LeaveCriticalSection(&m_Lock);
+    return true;
+}
+
 // retail 825BA5E0
 cGlobalLight* cGlobalLightManager::SpawnGlobalLightAtNamedLocation(int nType, const char* pName)
 {
     cInfo* pInfo = cInfo::RetInfoByName(pName);
-    bool bFlag = RetTypeFlag(nType);
+    char cFlag = RetTypeFlag(reinterpret_cast<const char*>(nType)); // the type name travels as an int
     cGlobalLight* pLight = 0;
     AllocateLight(&pLight);
     if (!pLight)
@@ -54,7 +84,7 @@ cGlobalLight* cGlobalLightManager::SpawnGlobalLightAtNamedLocation(int nType, co
     Fun_Runtime::Mtx mMatrix = pInfo->RetMatrix();
     sub_82185FF0(&mMatrix);
     pLight->m_Matrix = mMatrix;
-    pLight->m_bUnknown7C = bFlag;
+    pLight->m_cUnknown7C = cFlag;
     AddLight(pLight);
     return pLight;
 }
@@ -62,7 +92,7 @@ cGlobalLight* cGlobalLightManager::SpawnGlobalLightAtNamedLocation(int nType, co
 // retail 825BA6B0
 cGlobalLight* cGlobalLightManager::SpawnGlobalLight(int nType, const Fun_Runtime::Vec3& vPosition)
 {
-    bool bFlag = RetTypeFlag(nType);
+    char cFlag = RetTypeFlag(reinterpret_cast<const char*>(nType)); // the type name travels as an int
     cGlobalLight* pLight = 0;
     AllocateLight(&pLight);
     if (!pLight)
@@ -72,7 +102,7 @@ cGlobalLight* cGlobalLightManager::SpawnGlobalLight(int nType, const Fun_Runtime
     Fun_Runtime::Mtx mMatrix;
     mMatrix.GetPos() = vPosition;
     pLight->m_Matrix = mMatrix;
-    pLight->m_bUnknown7C = bFlag;
+    pLight->m_cUnknown7C = cFlag;
     AddLight(pLight);
     return pLight;
 }

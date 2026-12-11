@@ -191,6 +191,7 @@ public:
     virtual const Fun_Runtime::Vec3& Virtual_BC(); // +0xBC PROVISIONAL name; the script wrapper RetLinearVelocity (8239DA28) copies it
     virtual float RetSpeedSquared() const; // +0xC0 name from the script registration at 82398350 (thunk 8239D728; const no-arg overload, line 0x70)
     virtual bool IsAlive(); // +0xC4 name from the script registration at 82398350 (thunk 8239D6A0)
+    bool IsInsideAnyActivityVolume(); // retail 82399E88 (script name)
     virtual void Virtual_C8(); // +0xC8 PROVISIONAL name
     virtual void SetGameImportance(eGameImportance eImportance); // +0xCC name from the script registration at 82398350 (thunk 8239D6D8; one-arg overload)
     virtual eGameImportance RetGameImportance(); // +0xD0 name from the script registration at 82398350 (thunk 8239D738)

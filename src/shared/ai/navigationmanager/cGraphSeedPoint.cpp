@@ -4,10 +4,13 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cGameBase.h"
+#include "rws/attributes.h"
 
-class cGraphSeedPoint
+class cGraphSeedPoint : public cGameBase
 {
 public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821BFFF8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821BFD68
     // retail 821BFEB0. Builds the class descriptor on first use: class ID 3454, size 0x1A0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -25,12 +28,6 @@ Fun_Runtime::cClass* g_pClass_cGraphSeedPoint = cGraphSeedPoint::StaticCreateCla
 
 // retail 82B01098: static initialiser registering the class with the RWS class factory (object 82DF3CFA).
 RWS_REGISTERCLASS(cGraphSeedPoint, 0x1A0);
-
-class cGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
-};
 
 // retail 82B01030: cGraphSeedPoint inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGraphSeedPoint_cGameBase(*cGraphSeedPoint::StaticCreateClass(), *cGameBase::StaticCreateClass());
@@ -57,3 +54,17 @@ RWS::CAttributeHandler* cGraphSeedPoint::MakeNew(const RWS::CAttributePacket& at
     }
     return 0;
 }
+
+void cGraphSeedPoint::HandleAttributes(const RWS::CAttributePacket& attr) // retail 821BFFF8
+{
+    cGameBase::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cGraphSeedPoint";
+    cursor.Step(0);
+    // ORIGINAL BUG: the loop never steps the cursor, so it spins forever on any command.
+    while (!cursor.IsFinished())
+    {
+    }
+}
+

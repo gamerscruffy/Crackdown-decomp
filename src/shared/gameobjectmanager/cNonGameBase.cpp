@@ -414,6 +414,12 @@ void cNonGameBase::RemoveChild(cNonGameBase* pChildToRemove)
     pChildToRemove->m_pOwner = 0;
 }
 
+// retail 82399E88, script name
+bool cNonGameBase::IsInsideAnyActivityVolume()
+{
+    return Activity::cActivityManager::RetActivityManager().m_aPersistenceControllers[0].IsPositionInside(RetScriptPosition());
+}
+
 // retail 82399FC8
 extern unsigned int g_Unknown82DE4FA4; // retail 82DE4FA4: passed to cObjectPrototype as its bool argument
 GOM::cNonGameBasePrototype::cNonGameBasePrototype(const RWS::CAttributePacket& attr)

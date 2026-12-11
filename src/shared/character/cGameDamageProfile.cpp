@@ -3,30 +3,89 @@
 #include "cGameDamageProfile.h"
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
+#include "rwlegacy/src/plcore/bastream.h"
+
+bool g_bRegisterGameDamageProfiles;
+cGameDamageProfileList* g_pGameDamageProfileList;
 
 // retail 82B151E8: static initialiser registering the class with the RWS class factory (object 82E52AB0).
 RWS_REGISTERCLASS(cGameDamageProfile, 0x88);
 
-extern char Glob_820722DC[]; // retail 820722DC (float)
-extern char Vtbl_8208B86C[]; // retail 8208B86C
-extern char Vtbl_8208B838[]; // retail 8208B838
-extern void sub_8231BB08(void* pThis); // retail 8231BB08
-// Retail vtable 8208B838; the class's own virtuals are not decompiled, so one stands in to give it a vtable.
-struct sHandler_82298D38 : public RWS::CAttributeHandler
+__forceinline cGameDamageProfile::cGameDamageProfile()
+    : m_bUnknown80(false), m_nUnknown84(0)
 {
-    char m_Sub18[0x70 - 0x18]; // secondary base at +0x18, vtable 8208B86C, constructed by 8231BB08
-    float m_f70, m_f74, m_f78, m_f7c;
-    char m_b80;
-    int m_n84;
-    virtual void Virtual_08() {}
-    __forceinline sHandler_82298D38() : m_b80(0), m_n84(0)
-    {
-        sub_8231BB08(m_Sub18);
-        m_f70 = m_f74 = m_f78 = m_f7c = *(float*)Glob_820722DC;
-        *(int*)m_Sub18 = (int)Vtbl_8208B86C;
-    }
-};
+    const float fDefault = 0.0f; // retail 820722DC
+    m_fUnknown70 = fDefault;
+    m_fUnknown74 = fDefault;
+    m_fUnknown78 = fDefault;
+    m_fUnknown7C = fDefault;
+}
+
 RWS::CAttributeHandler* cGameDamageProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 82298D38
 {
-    return new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\character\\cGameDamageProfile.h", 0x1b) sHandler_82298D38;
+    return new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\character\\cGameDamageProfile.h", 0x1b) cGameDamageProfile;
+}
+
+void cGameDamageProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 823160C0
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cGameDamageProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            {
+                int nValue = cursor.m_pEntry->m_Data[0];
+                RwMemNative32(&nValue, 4);
+                m_nUnknown84 = nValue;
+            }
+            break;
+        case 1:
+            {
+                int nValue = cursor.m_pEntry->m_Data[0];
+                RwMemNative32(&nValue, 4);
+                m_bUnknown80 = nValue != 0;
+            }
+            break;
+        case 2:
+            {
+                float fValue = *reinterpret_cast<const float*>(&cursor.m_pEntry->m_Data[0]);
+                RwMemNative32(&fValue, 4);
+                m_fUnknown70 = fValue * 0.01f; // retail 82070478
+            }
+            break;
+        case 3:
+            {
+                float fValue = *reinterpret_cast<const float*>(&cursor.m_pEntry->m_Data[0]);
+                RwMemNative32(&fValue, 4);
+                m_fUnknown74 = fValue * 0.01f;
+            }
+            break;
+        case 4:
+            {
+                float fValue = *reinterpret_cast<const float*>(&cursor.m_pEntry->m_Data[0]);
+                RwMemNative32(&fValue, 4);
+                m_fUnknown78 = fValue * 0.01f;
+            }
+            break;
+        case 5:
+            {
+                float fValue = *reinterpret_cast<const float*>(&cursor.m_pEntry->m_Data[0]);
+                RwMemNative32(&fValue, 4);
+                m_fUnknown7C = fValue * 0.01f;
+            }
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    if (g_bRegisterGameDamageProfiles)
+    {
+        g_pGameDamageProfileList->m_apProfiles[g_pGameDamageProfileList->m_nNumProfiles] = this;
+        ++g_pGameDamageProfileList->m_nNumProfiles;
+    }
 }

@@ -13,6 +13,7 @@
 
 extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
 extern Fun_Runtime::cClass* g_pClass_cProp;    // retail 830A771C (cProp.cpp)
+extern Fun_Runtime::cClass* g_pClass_cCharacterEntityIF; // retail 82DEC6E0
 
 class cMission;
 class cPatrol;
@@ -37,6 +38,9 @@ public:
     bool IsVisible(const class cScriptHost* pTarget);
     // retail 821607A0, PROVISIONAL name, declared only: within fRange and inside the cone.
     bool IsPositionInViewCone(const Fun_Runtime::Vec3& vPosition, float fRange) const;
+    // PROVISIONAL names: the cosine of the viewing angle (+0xE4) and the viewing character (+0x128).
+    float RetCosViewingAngle() const { return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0xE4); }
+    class cCharacterInterface* RetViewer() const { return *reinterpret_cast<class cCharacterInterface* const*>(reinterpret_cast<const char*>(this) + 0x128); }
 };
 
 // PROVISIONAL name: the unmodelled Kynapse query at +0x1C4 of the object at 82DE2368. Results point at the locker.
@@ -149,6 +153,8 @@ public:
     sScriptReturnCount RetCarriableStationaryProps(bool bIncludeOwned, sFloat3 vPosition, float fRadius, float fMaxHeight);
     // retail 82156B18: script "RetVehicleForJacking".
     cGameBase* RetVehicleForJacking(float fRadius, float fMaxSpeed);
+    // retail 82156CE0: script "RetNearestValuableProp".
+    cGameBase* RetNearestValuableProp(float fRadius, float fMinValue);
     // retail 82156E58: script "RetNearestObjectOfType" (a prototype name).
     cGameBase* RetNearestObjectOfType(float fRadius, const char* pTypeName) const;
 

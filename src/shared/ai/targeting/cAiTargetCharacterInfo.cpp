@@ -11,7 +11,11 @@
 #include "character/cCharacterInterface.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "cAiTargetStack.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cTargetAppearedEvent.h"
+#include "ai/aieventmanager/cTargetDisappearedEvent.h"
 #include <math.h>
+
 
 namespace AI
 {
@@ -46,6 +50,65 @@ cAiTargetCharacterInfo::cAiTargetCharacterInfo(cAiTargetStack* pTargetStack, cGa
     m_vecEyePosition = Fun_Runtime::Vec3(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
     m_vecEyePosition.m_Vector.w = 1.0f;
     m_fLastTargetHeading = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+}
+
+// retail 821F51B0: recomputes visibility and tells the AI when the target comes into or goes out of view.
+void cAiTargetCharacterInfo::UpdateTargetVisibilityInfo()
+{
+    bool bWasVisible = m_bVisible;
+
+    CalcTargetVisibilityInfo();
+
+    if (!bWasVisible && m_bVisible)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTargetAppearedEvent* pEvent = (cTargetAppearedEvent*)g_AIEventPool.Allocate(sizeof(cTargetAppearedEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetAppearedEvent(this);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+
+    if (bWasVisible && !m_bVisible)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTargetDisappearedEvent* pEvent = (cTargetDisappearedEvent*)g_AIEventPool.Allocate(sizeof(cTargetDisappearedEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTargetDisappearedEvent(this);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+}
+
+// retail 821F5530: the character version also takes the eye position, heading and weapon state.
+void cAiTargetCharacterInfo::CalcLastKnownTargetInfo()
+{
+    cScriptHost* pTarget = m_pTarget;
+    if (pTarget != 0)
+    {
+        cCharacterInterface* pCharacter = static_cast<cCharacterInterface*>(pTarget);
+        m_vecViewPointPosition = *reinterpret_cast<const Fun_Runtime::Vec3*>(m_pTargetStack->m_pOwner->m_pUnknown9D4 + 0x110);
+        m_vecPosition = pCharacter->RetScriptPosition();
+        m_vecVelocity = pCharacter->Virtual_BC();
+        m_vecCentrePosition = pCharacter->Virtual_B8();
+        m_vecEyePosition = *reinterpret_cast<const Fun_Runtime::Vec3*>(reinterpret_cast<cCharacterEntityIF*>(pCharacter)->m_pUnknown9D4 + 0x110);
+        m_fLastTargetHeading = pCharacter->RetHeading();
+        m_bTargetInsideVehicle = pCharacter->RetCharacterInterface()->IsInsideVehicle();
+        m_bIsAlive = pCharacter->IsAlive();
+        m_bHasWeapon = pCharacter->RetCharacterInterface()->HasPrimaryEquipment() && pCharacter->IsCurrentPrimaryEquipmentEquiped();
+    }
+    else
+    {
+        m_bIsDeleted = true;
+    }
 }
 
 // retail 821F57A8: the other points keep their offsets from the position.

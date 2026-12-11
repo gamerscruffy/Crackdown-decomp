@@ -20,6 +20,13 @@ public:
     void InitiateExplosion(const Fun_Runtime::Mtx& mtxTransform, int eType, int nUnknown6, int nUnknown7, int nUnknown8,
                            int nUnknown9, int nUnknown10, unsigned short nMaterialId, unsigned short nUnknown,
                            bool bUnknown11, bool bUnknown12);
+
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82374188
+
+    // Member names PROVISIONAL (set from attribute commands 0 and 1).
+    char m_Unknown100[0x160 - 0x100];
+    int m_nUnknown160; // +0x160
+    int m_nUnknown164; // +0x164
 };
 
 #endif // CEXPLOSIONMANAGER_H

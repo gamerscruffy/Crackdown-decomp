@@ -5,6 +5,8 @@
 #include "character/cCharacterInterface.h"
 #include "script/cExposeObject.h"
 #include "rws/attributes.h"
+#include "fundamental/cLinkedListItem.h"
+#include "fundamental/cUnmodelledVirtuals.h"
 #include "rwlegacy/src/plcore/bastream.h"
 
 Fun_Runtime::cClass* cCharacterInterface::StaticCreateClass()
@@ -78,5 +80,40 @@ void cCharacterInterface::cCharacterInterfacePrototype::HandleAttributes(const R
         }
         pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
+    }
+}
+
+// retail 8213EF28.
+float cCharacterInterface::RetHeading() const
+{
+    typedef float (*RetHeadingFn)(cCharacterInterface*);
+    cCharacterInterface* pCharacter = RetCharacterInterface();
+    return (*reinterpret_cast<RetHeadingFn**>(pCharacter))[0x2A0 / 4](pCharacter) * 57.2957763671875f; // +0x2A0 not modelled
+}
+
+// PROVISIONAL name: view of the virtual at +0x18C.
+class cGangChangeListener : public cUnmodelledVirtuals<0x18C / 4>
+{
+public:
+    virtual void Virtual_18C();
+};
+
+// retail 822B74A8: script "SetTeamSide". The argument is the gang the character joins.
+void cCharacterInterface::SetTeamSide(int nTeamSide) const
+{
+    cCharacterInterface* pThis = const_cast<cCharacterInterface*>(this);
+    reinterpret_cast<cGangChangeListener*>(pThis)->Virtual_18C();
+    // PROVISIONAL layout: the gang member list node (+0x100), its linked flag and the gang (+0x114).
+    bool& bLinked = *reinterpret_cast<bool*>(reinterpret_cast<char*>(pThis) + 0x110);
+    if (bLinked)
+    {
+        reinterpret_cast<Fun_Runtime::cLinkedListItem*>(reinterpret_cast<char*>(pThis) + 0x100)->Remove();
+        bLinked = false;
+    }
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(pThis) + 0x114) = nTeamSide;
+    if (reinterpret_cast<void*>(nTeamSide) && pThis->IsAlive())
+    {
+        reinterpret_cast<Fun_Runtime::cLinkedListItem*>(reinterpret_cast<char*>(pThis) + 0x100)->Insert(reinterpret_cast<Fun_Runtime::cLinkedListItem*>(nTeamSide + 0xF0));
+        bLinked = true;
     }
 }

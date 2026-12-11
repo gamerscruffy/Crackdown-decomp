@@ -10,7 +10,6 @@
 #include "cAiTargetStack.h"
 #include "ai/cCharacterEntityIF.h"
 #include <math.h>
-float GetDegrees2A0(char* p); // retail 8213EF28, core/HandSmall16.cpp
 #include "gamemanager/cGameManager.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTargetEnteredVehicleEvent.h"
@@ -339,7 +338,7 @@ void cAiTargetInfo::CalcFacingTargetInfo()
         float fInverse = 1.0f / sqrtf(fX * fX + fZ * fZ);
         fX *= fInverse;
         fZ *= fInverse;
-        sDirection2D vFacing = HeadingToDirection2D(GetDegrees2A0(reinterpret_cast<char*>(pOwner)) * 0.017453f);
+        sDirection2D vFacing = HeadingToDirection2D(reinterpret_cast<cCharacterInterface*>(pOwner)->RetHeading() * 0.017453f);
         m_bFacingTarget = vFacing.x * fX + vFacing.y * fZ >= fFACING_TARGET_MIN_DOT_PRODUCT;
     }
     else
