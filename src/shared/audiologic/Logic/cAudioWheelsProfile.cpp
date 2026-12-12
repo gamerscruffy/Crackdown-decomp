@@ -8,6 +8,7 @@ class cAudioWheelsProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263580
+    cAudioWheelsProfile(const RWS::CAttributePacket& attr); // retail 82278EC8 (base chain unmodelled: raw stores)
     // retail 82278E20. Builds the class descriptor on first use: class ID 2804, size 0xAC.
     static Fun_Runtime::cClass* StaticCreateClass();
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82279060 (non-virtual here: the base chain is unmodelled)
@@ -86,5 +87,42 @@ void cAudioWheelsProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
             cursor.Step(1);
         }
+    }
+}
+
+extern void* sub_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450 (cAudioBaseProfile ctor)
+extern void* sub_82258948(void* pMem, int n); // retail 82258948 (ctor of an unnamed 0xD4-byte object)
+extern void sub_82258F28(void* pObj, int a, int b); // retail 82258F28
+extern char Vtbl_82087EAC[]; // retail 82087EAC
+extern char Vtbl_82087EE4[]; // retail 82087EE4
+extern char Vtbl_82087EFC[]; // retail 82087EFC
+extern char Vtbl_82087F14[]; // retail 82087F14
+
+struct sRaw_82278EC8 { char b[0xd4]; };
+
+// retail 82278EC8
+cAudioWheelsProfile::cAudioWheelsProfile(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8226F450(this, attr);
+    *(char**)p = Vtbl_82087EAC;
+    *(char**)(p + 0x18) = Vtbl_82087EE4;
+    *(char**)(p + 0x20) = Vtbl_82087EFC;
+    *(char**)(p + 0x34) = Vtbl_82087F14;
+    int* q = (int*)(p + 0x60);
+    for (int i = 2; i >= 0; i--, q += 3)
+    {
+        q[0] = -7;
+        q[1] = -6;
+        q[2] = -6;
+    }
+    
+    for (int n = 0; n < 4; n++)
+    {
+        void* pMem = new((eMemType)59, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\Logic/cAudioWheelsProfile.cpp", 51) sRaw_82278EC8;
+        ((void**)(p + 0x9c))[n] = pMem ? sub_82258948(pMem, 1) : 0;
+        sub_82258F28(((void**)(p + 0x9c))[n], 1, 1);
+        char* pObj = ((char**)(p + 0x9c))[n];
+        *(char**)pObj = pObj + 0x5c;
     }
 }

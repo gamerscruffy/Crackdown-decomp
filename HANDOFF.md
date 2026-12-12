@@ -1,6 +1,6 @@
 # HANDOFF
-Status 2026-12-12: green, 9867 matched in functions.csv; committed. Rules: real names only; never edit HandSmall files; advisor max 2/session.
-Done: XDK library objects linked via src/xdk/<lib>/<obj>.cpp manifests (work/libscan.py, libplace.py, libfix.py, liboff.py); learning in .trail has the why. xhv/xonline/xstorage etc. also hand-decompiled.
-Next (libs): ~1000 lib-identical funcs still unmarked (d3dx9 240, xhv 172, xuirun 169, xaudio 87): colliding objects, ambiguous names, or targets differ.
-Next (game): cString helpers are matched, so write cAudioBaseProfile handler 8226F648 (in cAudioBaseProfile.cpp; cursor recipe as cAudioHornProfile.cpp, assign name to +0x3C), then cAudioEngineProfile ctor 82272AD0.
-Build: compile_one; `python work/reg.py ADDR=Name` (no 0x); `python -I work/runbuild.py --all --update`; match >= 10010. A hook blocks file deletion.
+Status 2026-12-12: green (10010 match in build), committed, not pushed. Rules: real names only; never edit HandSmall files; advisor max 2/session.
+Done: XDK library objects linked via src/xdk manifests (work/lib*.py). Audio family: base/emitter/landvehicle/pointlist/system HandleAttributes; engine/wheels/landvehicle/emitter/pointlist ctors, all functional.
+Next (libs): ~1000 lib-identical funcs still unmarked (d3dx9 240, xhv 172, xuirun 169, xaudio 87).
+Next (game family: audio profiles): remaining todo >=200B in 8226F000-8227A000 is mostly update code; 82278FB0/8226F5A8 need a virtual-dtor model; 8226F7A0 has no name evidence.
+Recipe: cursor handler as cAudioLandVehicleProfile.cpp; compile_one, `python work/reg.py ADDR=Name`, `python -I work/runbuild.py --all --update`; match >= 10010.

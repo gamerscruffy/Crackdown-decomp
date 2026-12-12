@@ -4,8 +4,13 @@
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
+#include <new>
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/cString.h"
+#include "rws/attributes.h"
+#include "rws/eventhandler.h"
+#include "rws/message.h"
 
 // Own statics (names made up): retail 82B0FBB8 / 82B0FBF0, sin of the angle with a widened float PI, as in
 // fundamental/trigconsts.h.
@@ -16,6 +21,7 @@ class cAudioBaseProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263230
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8226F648 (non-virtual here: the base chain is unmodelled)
     // retail 8226F3A8. Builds the class descriptor on first use: class ID 2800, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -41,3 +47,37 @@ public:
 
 // retail 82B10D88: cAudioBaseProfile inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioBaseProfile_cScriptHost(*cAudioBaseProfile::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0
+extern void sub_82710028(void* pId); // retail 82710028
+
+// retail 8226F648: tag "cAudioBaseProfile". Type 0 names the event the profile listens for (string at +0x3C,
+// event id at +0x58, format "return cAudioBaseProfile*").
+void cAudioBaseProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAudioBaseProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            const char* pName = (const char*)cursor.m_pEntry->m_Data;
+            // retail inlines the temporary's destructor (see cString::TidyInLoop)
+            __declspec(align(8)) unsigned char tempStorage[sizeof(Fun_Runtime::cString)];
+            Fun_Runtime::cString* pTmp = new (tempStorage) Fun_Runtime::cString(pName);
+            ((Fun_Runtime::cString*)(p + 0x3C))->assign(*pTmp, 0, (unsigned int)-1);
+            pTmp->TidyInLoop();
+            RWS::CEventId* pId = (RWS::CEventId*)(p + 0x58);
+            sub_827101E0(p + 0x18, pId);
+            sub_82710028(pId);
+            pId->Register(pName, "return cAudioBaseProfile*");
+            if (pId->pEventId != RWS::iMsgRunningPreTick.pEventId)
+                RWS::CEventHandler::LinkMsgToEventHandler((RWS::CEventHandler*)(p + 0x18), *pId, 0x8000);
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

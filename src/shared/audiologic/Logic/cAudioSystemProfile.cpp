@@ -3,10 +3,13 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
+#include <string.h>
 
 class cAudioSystemProfile
 {
 public:
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82276C38 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82264240
     // retail 82276B00. Builds the class descriptor on first use: class ID 2814, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -53,4 +56,587 @@ RWS::CAttributeHandler* cAudioSystemProfile::MakeNew(const RWS::CAttributePacket
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile::HandleAttributes)
+extern void sub_8224EF40(const void* pData, void* pCurve);                // retail 8224EF40 (reads a curve from text)
+extern void sub_8224F040(void* pCurve, int i, float x, float y);          // retail 8224F040
+extern void sub_8224F0B0(void* pCurve, float x, float y);                 // retail 8224F0B0
+extern float sub_8224F110(void* pCurve, float x);                         // retail 8224F110
+extern void sub_82256578();                                               // retail 82256578
+extern void sub_82256FE0();                                               // retail 82256FE0
+extern void sub_8254A580(void* p, unsigned int nBytes);                   // retail 8254A580 (byte-swaps words in place)
+extern void sub_82278828();                                               // retail 82278828
+extern void sub_82263028(void* p, float f1, int n, float f2, float f3, float f4, float f5, float f6, float f7, int m,
+                         float f8, float f9, float f10, float f11);      // retail 82263028
+extern void sub_82262F18(void* p, float f1, int n, float f2, float f3, float f4, float f5, float f6, float f7, int m,
+                         float f8, float f9, float f10, float f11);      // retail 82262F18
+extern void sub_82256F20(void* pA, void* pB, float f);                    // retail 82256F20
+extern void sub_82256E60(void* pA, void* pB, float f);                    // retail 82256E60
+
+// PROVISIONAL names: the audio system's global settings, curves and curve pointers, named by retail address.
+extern char g_b82D7A510[]; // retail 82D7A510 (0x120 bytes of mixer settings)
+extern float g_f82BAA54C;
+extern float g_f82BAA550;
+extern float g_f82BAA554;
+extern float g_f82BAA558;
+extern float g_f82BAA560;
+extern float g_f82BAA564;
+extern float g_f82BAA56C;
+extern float g_f82BAA574;
+extern float g_f82BAA604;
+extern float g_f82D75070;
+extern float g_f82E4E7A0;
+extern float g_f82E4E7A4;
+extern float g_f82E4E7A8;
+extern float g_f82E4E7AC;
+extern float g_f82E4E7B0;
+extern float g_f82E4E7B4;
+extern float g_f82E4E7B8;
+extern float g_f82E4E7BC;
+extern int g_n82BAA620;
+extern int g_n82BAA568;
+extern int g_n82BAA570;
+extern unsigned char g_c82BAA55F;
+extern unsigned char g_c82DE239E;
+extern unsigned char g_c82DE2449;
+extern unsigned char g_c82BAA3CF;
+extern unsigned char g_c82BAA55C;
+extern unsigned char g_c82BAA55D;
+extern char g_a82E4E3A4[]; // curve: count at +0x38
+extern char g_a82E4E3E0[]; // curve: count at +0x38
+extern char g_a82E4E41C[]; // curve: count at +0x38
+extern char g_a82E4E4D0[]; // curve: count at +0x38
+extern char g_a82E4E458[]; // curve: count at +0x38
+extern char g_a82E4E50C[]; // curve: count at +0x38
+extern char g_a82E4E494[]; // curve: count at +0x38
+extern char g_a82E4E548[]; // curve: count at +0x38
+extern char g_a82E4E584[]; // curve: count at +0x38
+extern char g_a82E4E5C0[]; // curve: count at +0x38
+extern char g_a82E4E5FC[]; // curve: count at +0x38
+extern char g_a82E4E638[]; // curve: count at +0x38
+extern char g_a82E4E674[]; // curve: count at +0x38
+extern char g_a82E4E6B0[]; // curve: count at +0x38
+extern char g_a82E4E6EC[]; // curve: count at +0x38
+extern char g_a82E4E728[]; // curve: count at +0x38
+extern char g_a82E4E764[]; // curve: count at +0x38
+extern void* g_p82DE23FC;
+extern void* g_p82DE2400;
+extern void* g_p82DE2410;
+extern void* g_p82DE240C;
+extern void* g_p82DE2414;
+extern void* g_p82DE241C;
+extern void* g_p82DE2418;
+extern void* g_p82DE2420;
+extern void* g_p82DE2424;
+extern void* g_p82DE2428;
+extern void* g_p82DE242C;
+
+// PROVISIONAL name (inlined in retail): a big-endian word swapped by the out-of-line routine.
+static inline int SwapWordAt(const void* pData)
+{
+    int v = *(const int*)pData;
+    sub_8254A580(&v, 4);
+    return v;
+}
+
+static inline float SwapFloatWordAt(const void* pData)
+{
+    float v = *(const float*)pData;
+    sub_8254A580(&v, 4);
+    return v;
+}
+
+// PROVISIONAL name (inlined in retail): reads a curve and squares its x values.
+static inline void ReadSquaredCurve(const void* pData, char* pCurve, void*& pGlobal)
+{
+    sub_8224EF40(pData, pCurve);
+    for (int i = 0; i < *(int*)(pCurve + 0x38); i++)
+    {
+        float x = ((float*)pCurve)[i];
+        sub_8224F040(pCurve, i, x * x, ((float*)(pCurve + 0x1c))[i]);
+    }
+    pGlobal = pCurve;
+}
+
+// PROVISIONAL name (inlined in retail): reads a curve, or makes it the constant 1 when the text is empty.
+static inline void ReadOptionalCurve(const void* pData, void* pCurve, void*& pGlobal)
+{
+    if (strlen((const char*)pData) == 0)
+        sub_8224F0B0(pCurve, 0.0f, 1.0f);
+    else
+        sub_8224EF40(pData, pCurve);
+    pGlobal = pCurve;
+}
+
+// retail 82276C38
+void cAudioSystemProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    sub_8226F648(this, attr);
+    char* s = g_b82D7A510;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAudioSystemProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        const void* d = &cursor.m_pEntry->m_Data;
+        if (g_c82BAA55F != 0 || cursor.m_pEntry->m_nType == 0)
+        {
+            switch (cursor.m_pEntry->m_nType)
+            {
+            case 0:
+            {
+                bool bOn = SwapU32(d) != 0;
+                int n = g_n82BAA620;
+                g_n82BAA620 = n + 1;
+                if (n >= 0)
+                {
+                    if (!bOn)
+                    {
+                        sub_82256FE0();
+                        g_c82DE2449 = 1;
+                        g_c82DE239E = 0;
+                        g_c82BAA55F = 0;
+                    }
+                    else if (g_c82DE2449 != 0)
+                    {
+                        g_c82DE239E = 1;
+                        g_c82BAA55F = 1;
+                        sub_82256578();
+                    }
+                }
+                break;
+            }
+            case 1:
+                ReadSquaredCurve(d, g_a82E4E3A4, g_p82DE23FC);
+                break;
+            case 2:
+                ReadSquaredCurve(d, g_a82E4E3E0, g_p82DE2400);
+                break;
+            case 3:
+                g_c82BAA3CF = (unsigned char)SwapU32(d);
+                break;
+            case 4:
+                g_f82BAA550 = (float)(unsigned int)SwapU32(d);
+                break;
+            case 5:
+                sub_8224EF40(d, g_a82E4E41C);
+                break;
+            case 6:
+                sub_8224EF40(d, g_a82E4E4D0);
+                break;
+            case 7:
+                g_f82BAA554 = (float)(unsigned int)SwapU32(d);
+                break;
+            case 8:
+                sub_8224EF40(d, g_a82E4E458);
+                break;
+            case 9:
+                sub_8224EF40(d, g_a82E4E50C);
+                break;
+            case 10:
+                g_f82BAA558 = (float)(unsigned int)SwapU32(d);
+                break;
+            case 11:
+                sub_8224EF40(d, g_a82E4E494);
+                break;
+            case 12:
+                sub_8224EF40(d, g_a82E4E548);
+                break;
+            case 13:
+                sub_8224EF40(d, g_a82E4E584);
+                g_p82DE2410 = g_a82E4E584;
+                break;
+            case 14:
+                sub_8224EF40(d, g_a82E4E5C0);
+                g_p82DE240C = g_a82E4E5C0;
+                break;
+            case 15:
+                sub_8224EF40(d, g_a82E4E5FC);
+                g_p82DE2414 = g_a82E4E5FC;
+                break;
+            case 16:
+                sub_8224EF40(d, g_a82E4E638);
+                g_p82DE241C = g_a82E4E638;
+                break;
+            case 17:
+                sub_8224EF40(d, g_a82E4E674);
+                g_p82DE2418 = g_a82E4E674;
+                break;
+            case 18:
+                ReadOptionalCurve(d, g_a82E4E6B0, g_p82DE2420);
+                break;
+            case 19:
+                g_f82E4E7AC = SwapFloat(d);
+                break;
+            case 20:
+                g_f82E4E7B0 = SwapFloat(d);
+                break;
+            case 21:
+                ReadOptionalCurve(d, g_a82E4E6EC, g_p82DE2424);
+                break;
+            case 22:
+                ReadOptionalCurve(d, g_a82E4E728, g_p82DE2428);
+                g_f82D75070 = sub_8224F110(g_a82E4E728, 0.0f);
+                break;
+            case 23:
+            {
+                float f = SwapFloat(d);
+                g_f82BAA54C = f;
+                g_f82BAA604 = f;
+                break;
+            }
+            case 28:
+                ReadOptionalCurve(d, g_a82E4E764, g_p82DE242C);
+                break;
+            case 24:
+                g_c82BAA55C = SwapU32(d) == 1;
+                break;
+            case 25:
+                g_f82BAA560 = SwapFloat(d);
+                break;
+            case 26:
+                g_c82BAA55D = SwapU32(d) == 1;
+                break;
+            case 27:
+                g_f82BAA564 = SwapFloat(d);
+                break;
+            case 29:
+                g_n82BAA570 = SwapU32(d);
+                break;
+            case 30:
+                g_f82BAA574 = SwapFloat(d);
+                break;
+            case 31:
+                g_f82E4E7B4 = SwapFloat(d);
+                break;
+            case 32:
+                g_f82E4E7B8 = SwapFloat(d);
+                break;
+            case 33:
+                g_f82E4E7BC = SwapFloat(d);
+                break;
+            case 34:
+                g_n82BAA568 = SwapU32(d);
+                break;
+            case 35:
+                g_f82BAA56C = SwapFloat(d);
+                break;
+            case 36:
+                g_f82E4E7A0 = SwapFloat(d);
+                break;
+            case 37:
+                g_f82E4E7A4 = SwapFloat(d);
+                break;
+            case 38:
+                g_f82E4E7A8 = SwapFloat(d);
+                break;
+            case 39:
+                *(int*)(s + 0xf0) = SwapU32(d);
+                break;
+            case 41:
+                *(char*)(s + 0xf5) = (char)SwapU32(d);
+                break;
+            case 42:
+                *(char*)(s + 0xf6) = (char)SwapU32(d);
+                break;
+            case 43:
+                *(char*)(s + 0xf7) = (char)SwapU32(d);
+                break;
+            case 44:
+                *(char*)(s + 0xf8) = (char)SwapU32(d);
+                break;
+            case 45:
+                *(char*)(s + 0xf9) = (char)SwapU32(d);
+                break;
+            case 46:
+                *(char*)(s + 0xfa) = (char)SwapU32(d);
+                break;
+            case 47:
+                *(char*)(s + 0xfb) = (char)SwapU32(d);
+                break;
+            case 48:
+                *(char*)(s + 0xfc) = (char)SwapU32(d);
+                break;
+            case 49:
+                *(char*)(s + 0xfd) = (char)SwapU32(d);
+                break;
+            case 50:
+                *(char*)(s + 0xfe) = (char)SwapU32(d);
+                break;
+            case 51:
+                *(char*)(s + 0xff) = (char)SwapU32(d);
+                break;
+            case 52:
+                *(float*)(s + 0x100) = SwapFloat(d);
+                break;
+            case 53:
+                *(float*)(s + 0x104) = SwapFloat(d);
+                break;
+            case 54:
+                *(float*)(s + 0x108) = SwapFloat(d);
+                break;
+            case 55:
+                *(float*)(s + 0x10c) = SwapFloat(d);
+                break;
+            case 56:
+                *(float*)(s + 0x110) = SwapFloat(d);
+                break;
+            case 57:
+                *(float*)(s + 0x114) = SwapFloat(d);
+                break;
+            case 58:
+                *(float*)(s + 0x118) = SwapFloat(d);
+                break;
+            case 59:
+                *(float*)(s + 0x11c) = SwapFloat(d);
+                break;
+            case 60:
+                *(int*)(s + 0xc0) = SwapU32(d);
+                break;
+            case 61:
+                *(int*)(s + 0xc4) = SwapU32(d);
+                break;
+            case 62:
+                *(float*)(s + 0xc8) = SwapFloat(d);
+                break;
+            case 63:
+                *(float*)(s + 0xcc) = SwapFloat(d);
+                break;
+            case 64:
+                *(float*)(s + 0xd0) = SwapFloat(d);
+                break;
+            case 65:
+                *(int*)(s + 0xd4) = SwapU32(d);
+                break;
+            case 66:
+                *(float*)(s + 0xd8) = SwapFloat(d);
+                break;
+            case 67:
+                *(int*)(s + 0xdc) = SwapU32(d);
+                break;
+            case 68:
+                *(float*)(s + 0xe0) = SwapFloat(d);
+                break;
+            case 69:
+                *(float*)(s + 0xe4) = SwapFloat(d);
+                break;
+            case 70:
+                *(float*)(s + 0xe8) = SwapFloat(d);
+                break;
+            case 71:
+                *(float*)(s + 0xec) = SwapFloat(d);
+                break;
+            case 72:
+                *(int*)(s + 0x90) = SwapU32(d);
+                break;
+            case 74:
+                *(char*)(s + 0x95) = (char)SwapU32(d);
+                break;
+            case 75:
+                *(char*)(s + 0x96) = (char)SwapU32(d);
+                break;
+            case 76:
+                *(char*)(s + 0x97) = (char)SwapU32(d);
+                break;
+            case 77:
+                *(char*)(s + 0x98) = (char)SwapU32(d);
+                break;
+            case 78:
+                *(char*)(s + 0x99) = (char)SwapU32(d);
+                break;
+            case 79:
+                *(char*)(s + 0x9a) = (char)SwapU32(d);
+                break;
+            case 80:
+                *(char*)(s + 0x9b) = (char)SwapU32(d);
+                break;
+            case 81:
+                *(char*)(s + 0x9c) = (char)SwapU32(d);
+                break;
+            case 82:
+                *(char*)(s + 0x9d) = (char)SwapU32(d);
+                break;
+            case 83:
+                *(char*)(s + 0x9e) = (char)SwapU32(d);
+                break;
+            case 84:
+                *(char*)(s + 0x9f) = (char)SwapU32(d);
+                break;
+            case 85:
+                *(float*)(s + 0xa0) = SwapFloat(d);
+                break;
+            case 86:
+                *(float*)(s + 0xa4) = SwapFloat(d);
+                break;
+            case 87:
+                *(float*)(s + 0xa8) = SwapFloat(d);
+                break;
+            case 88:
+                *(float*)(s + 0xac) = SwapFloat(d);
+                break;
+            case 89:
+                *(float*)(s + 0xb0) = SwapFloat(d);
+                break;
+            case 90:
+                *(float*)(s + 0xb4) = SwapFloat(d);
+                break;
+            case 91:
+                *(float*)(s + 0xb8) = SwapFloat(d);
+                break;
+            case 92:
+                *(float*)(s + 0xbc) = SwapFloat(d);
+                break;
+            case 93:
+                *(int*)(s + 0x60) = SwapU32(d);
+                break;
+            case 94:
+                *(int*)(s + 0x64) = SwapU32(d);
+                break;
+            case 95:
+                *(float*)(s + 0x68) = SwapFloat(d);
+                break;
+            case 96:
+                *(float*)(s + 0x6c) = SwapFloat(d);
+                break;
+            case 97:
+                *(float*)(s + 0x70) = SwapFloat(d);
+                break;
+            case 98:
+                *(int*)(s + 0x74) = SwapU32(d);
+                break;
+            case 99:
+                *(float*)(s + 0x78) = SwapFloat(d);
+                break;
+            case 100:
+                *(int*)(s + 0x7c) = SwapU32(d);
+                break;
+            case 101:
+                *(float*)(s + 0x80) = SwapFloat(d);
+                break;
+            case 102:
+                *(float*)(s + 0x84) = SwapFloat(d);
+                break;
+            case 103:
+                *(float*)(s + 0x88) = SwapFloat(d);
+                break;
+            case 104:
+                *(float*)(s + 0x8c) = SwapFloat(d);
+                break;
+            case 105:
+                *(int*)(s + 0x30) = SwapU32(d);
+                break;
+            case 107:
+                *(char*)(s + 0x35) = (char)SwapWordAt(d);
+                break;
+            case 108:
+                *(char*)(s + 0x36) = (char)SwapWordAt(d);
+                break;
+            case 109:
+                *(char*)(s + 0x37) = (char)SwapWordAt(d);
+                break;
+            case 110:
+                *(char*)(s + 0x38) = (char)SwapWordAt(d);
+                break;
+            case 111:
+                *(char*)(s + 0x39) = (char)SwapWordAt(d);
+                break;
+            case 112:
+                *(char*)(s + 0x3a) = (char)SwapWordAt(d);
+                break;
+            case 113:
+                *(char*)(s + 0x3b) = (char)SwapWordAt(d);
+                break;
+            case 114:
+                *(char*)(s + 0x3c) = (char)SwapWordAt(d);
+                break;
+            case 115:
+                *(char*)(s + 0x3d) = (char)SwapWordAt(d);
+                break;
+            case 116:
+                *(char*)(s + 0x3e) = (char)SwapWordAt(d);
+                break;
+            case 117:
+                *(char*)(s + 0x3f) = (char)SwapWordAt(d);
+                break;
+            case 118:
+                *(float*)(s + 0x40) = SwapFloatWordAt(d);
+                break;
+            case 119:
+                *(float*)(s + 0x44) = SwapFloatWordAt(d);
+                break;
+            case 120:
+                *(float*)(s + 0x48) = SwapFloatWordAt(d);
+                break;
+            case 121:
+                *(float*)(s + 0x4c) = SwapFloatWordAt(d);
+                break;
+            case 122:
+                *(float*)(s + 0x50) = SwapFloatWordAt(d);
+                break;
+            case 123:
+                *(float*)(s + 0x54) = SwapFloatWordAt(d);
+                break;
+            case 124:
+                *(float*)(s + 0x58) = SwapFloatWordAt(d);
+                break;
+            case 125:
+                *(float*)(s + 0x5c) = SwapFloatWordAt(d);
+                break;
+            case 126:
+                *(int*)(s + 0x0) = SwapWordAt(d);
+                break;
+            case 127:
+                *(int*)(s + 0x4) = SwapWordAt(d);
+                break;
+            case 128:
+                *(float*)(s + 0x8) = SwapFloatWordAt(d);
+                break;
+            case 129:
+                *(float*)(s + 0xc) = SwapFloatWordAt(d);
+                break;
+            case 130:
+                *(float*)(s + 0x10) = SwapFloatWordAt(d);
+                break;
+            case 131:
+                *(int*)(s + 0x14) = SwapWordAt(d);
+                break;
+            case 132:
+                *(float*)(s + 0x18) = SwapFloatWordAt(d);
+                break;
+            case 133:
+                *(int*)(s + 0x1c) = SwapWordAt(d);
+                break;
+            case 134:
+                *(float*)(s + 0x20) = SwapFloatWordAt(d);
+                break;
+            case 135:
+                *(float*)(s + 0x24) = SwapFloatWordAt(d);
+                break;
+            case 136:
+                *(float*)(s + 0x28) = SwapFloatWordAt(d);
+                break;
+            case 137:
+                *(float*)(s + 0x2c) = SwapFloatWordAt(d);
+                break;
+            }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    if (g_c82BAA55F != 0)
+    {
+        sub_82278828();
+        if (g_c82BAA55C != 0)
+            sub_82263028(s + 0xc0, g_f82BAA560, g_n82BAA568, g_f82BAA56C, g_f82E4E7A0, g_f82E4E7A4, g_f82E4E7A8,
+                         g_f82E4E7AC, g_f82E4E7B0, g_n82BAA570, g_f82BAA574, g_f82E4E7B4, g_f82E4E7B8, g_f82E4E7BC);
+        else
+            sub_82262F18(s + 0xf0, g_f82BAA560, g_n82BAA568, g_f82BAA56C, g_f82E4E7A0, g_f82E4E7A4, g_f82E4E7A8,
+                         g_f82E4E7AC, g_f82E4E7B0, g_n82BAA570, g_f82BAA574, g_f82E4E7B4, g_f82E4E7B8, g_f82E4E7BC);
+        if (g_c82BAA55D != 0)
+            sub_82256F20(s + 0x60, s, g_f82BAA564);
+        else
+            sub_82256E60(s + 0x90, s + 0x30, g_f82BAA564);
+    }
 }
