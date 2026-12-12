@@ -4,6 +4,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+#include "cPrismaticProp.h"
 
 class cPrismaticProp
 {
@@ -38,13 +39,6 @@ public:
 
 // retail 82B2FEA0: cPrismaticProp inherits cPivotBasedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPrismaticProp_cPivotBasedProp(*cPrismaticProp::StaticCreateClass(), *cPivotBasedProp::StaticCreateClass());
-
-// PROVISIONAL name: the cPrismaticProp prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).
-class cPrismaticPropPrototype
-{
-public:
-    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82525248
-};
 
 extern void sub_8251B480(void* pThis, const RWS::CAttributePacket& attr); // retail 8251B480 (cProp prototype HandleAttributes)
 

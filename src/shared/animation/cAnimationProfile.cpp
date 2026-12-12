@@ -3,14 +3,10 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "cAnimationProfile.h"
 
-class cAnimationProfile
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82213A50
-    // retail 82213B30. Builds the class descriptor on first use: class ID 1515, size 0x5C.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
+// retail 82BADF4C: {0, 1, 2, 100} as ints, then the floats 0, 1, 2, 100; only +0x00 and +0x14 are read.
+sProfileDefaults g_ProfileDefaults = { 0, { 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 100, 0, 0, 0, 0 }, 1.0f };
 
 Fun_Runtime::cClass* cAnimationProfile::StaticCreateClass()
 {
@@ -24,3 +20,25 @@ Fun_Runtime::cClass* g_pClass_cAnimationProfile = cAnimationProfile::StaticCreat
 
 // retail 82B0E5A0: static initialiser registering the class with the RWS class factory (object 82E07352).
 RWS_REGISTERCLASS(cAnimationProfile, 0x5C);
+
+void cAnimationProfile::SetValue(int nSet, unsigned int nAnim, int nValue) // retail 82214A30
+{
+    m_aEntries[nSet][nAnim].m_nUnknown00 = nValue;
+}
+
+void cAnimationProfile::SetScale(int nSet, unsigned int nAnim, float fValue)
+{
+    unsigned short nValue = (unsigned short)(unsigned int)(fValue * 100.0f);
+    m_aEntries[nSet][nAnim].m_nScale = nValue;
+}
+
+void cAnimationProfile::SetType(int nSet, unsigned int nAnim, float fValue)
+{
+    unsigned char nValue = (unsigned char)(unsigned int)(fValue * 100.0f);
+    m_aEntries[nSet][nAnim].m_nType = nValue;
+}
+
+void cAnimationProfile::SetFlag(int nSet, unsigned int nAnim, unsigned char nFlag) // retail 82214B50
+{
+    m_aEntries[nSet][nAnim].m_nFlag = nFlag;
+}

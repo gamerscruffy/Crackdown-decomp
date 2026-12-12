@@ -7,6 +7,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "cPrismaticProp.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cAgencyGarageDoor
 {
@@ -58,4 +60,30 @@ RWS::CAttributeHandler* cAgencyGarageDoor::MakeNew(const RWS::CAttributePacket& 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// PROVISIONAL name: the cAgencyGarageDoor prototype (vtable 820C3C6C, slot 1).
+class cAgencyGarageDoorPrototype : public cPrismaticPropPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8252FC70
+};
+
+// retail 8252FC70
+void cAgencyGarageDoorPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cPrismaticPropPrototype::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAgencyGarageDoor";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(int*)((char*)this + 0x2c0) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

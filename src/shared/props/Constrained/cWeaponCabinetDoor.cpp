@@ -7,6 +7,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "cPrismaticProp.h"
 
 class cWeaponCabinetDoor
 {
@@ -93,4 +94,30 @@ cNonGameBase* cWeaponCabinetDoor::SpawnFromPrototype(GOM::cObjectPrototype* pPro
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+// PROVISIONAL name: the cWeaponCabinetDoor prototype (vtable 820C6010, slot 1).
+class cWeaponCabinetDoorPrototype : public cPrismaticPropPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825343A8
+};
+
+// retail 825343A8
+void cWeaponCabinetDoorPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cPrismaticPropPrototype::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cWeaponCabinetDoor";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(unsigned int*)((char*)this + 0x2c0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

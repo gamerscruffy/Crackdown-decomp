@@ -4,12 +4,14 @@
 #include "rws/classfactory.h"
 #include "rws/attributes.h"
 #include "fundamental/cString.h"
+#include "fundamental/Matrix.h"
 #include "fundamental/cClass.h"
 
 class cAudioEngineProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263328
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82272D78
     cAudioEngineProfile(const RWS::CAttributePacket& attr); // retail 82272AD0 (base chain unmodelled: raw stores)
     // retail 82272A28. Builds the class descriptor on first use: class ID 2802, size 0x1E0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -85,4 +87,66 @@ cAudioEngineProfile::cAudioEngineProfile(const RWS::CAttributePacket& attr)
     int n = g_nAudioEngineProfiles++;
     *(char**)pObj = pObj + 0x5c;
     g_apAudioEngineProfiles[n] = this;
+}
+
+// PROVISIONAL names: the block at +0x1DC the handler fills.
+struct sEngineData
+{
+    char m_Unknown00[0x5c];
+    float m_fUnknown5C;
+    float m_fUnknown60;
+    float m_fUnknown64;
+    float m_fUnknown68;
+    float m_fUnknown6C;
+    float m_fUnknown70;
+};
+
+// PROVISIONAL name: a 0x40-byte matrix, four rows.
+struct sEngineMtx
+{
+    Fun_Runtime::Vec3 r[4];
+};
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile::HandleAttributes)
+extern sEngineMtx sub_8213BB60(const RWS::CAttributePacket& entry);       // retail 8213BB60 (the entry's payload as a matrix)
+extern void sub_8224EF40(const void* pName, void* pOut);                  // retail 8224EF40
+extern void sub_82259490(sEngineData* pData, int nIndex, const sEngineMtx& mtx); // retail 82259490
+extern void sub_822732E8(cAudioEngineProfile* pProfile);                  // retail 822732E8
+extern bool Glob_82BAA55F;                                                // retail 82BAA55F
+extern int Glob_82DE4FA4;                                                 // retail 82DE4FA4
+
+// retail 82272D78
+void cAudioEngineProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    sub_8226F648(this, attr);
+    if (!Glob_82BAA55F)
+        return;
+
+    char* p = (char*)this;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAudioEngineProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: sub_8224EF40(cursor.m_pEntry->m_Data, p + 0x1a0); break;
+        case 1: sub_82259490(*(sEngineData**)(p + 0x1dc), 0, sub_8213BB60(*cursor.m_pEntry)); break;
+        case 2: sub_82259490(*(sEngineData**)(p + 0x1dc), 1, sub_8213BB60(*cursor.m_pEntry)); break;
+        case 3: (*(sEngineData**)(p + 0x1dc))->m_fUnknown5C = SwapFloat(cursor.m_pEntry->m_Data) * 3.14159274f; break;
+        case 4: (*(sEngineData**)(p + 0x1dc))->m_fUnknown60 = SwapFloat(cursor.m_pEntry->m_Data) * 3.14159274f; break;
+        case 5: (*(sEngineData**)(p + 0x1dc))->m_fUnknown64 = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 6: (*(sEngineData**)(p + 0x1dc))->m_fUnknown68 = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 7: (*(sEngineData**)(p + 0x1dc))->m_fUnknown6C = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 8: (*(sEngineData**)(p + 0x1dc))->m_fUnknown70 = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 9:
+            *(Fun_Runtime::cString*)(p + 0x184) = Fun_Runtime::cString::Format(L"%S%S", "D:\\Audio\\", (const char*)cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    if (!Glob_82DE4FA4)
+        sub_822732E8(this);
 }

@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\vfx\ParticleSystem/cParticleEffectResource.cpp
 // VFX::cParticleEffectResource. Only CreateInstance is written so far; retail inlines it into
 // cParticleEffectManager::SpawnParticleEffect, which is why that function's allocation names this file.
+#include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectResource.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
@@ -358,6 +359,9 @@ void* cParticleEffectResourceHandler::Load(const char* psName, const char* psTyp
 
 } // namespace VFX
 
+// retail 82712760 PROVISIONAL name: finds the loaded resource with this GUID and returns its name through ppName.
+extern VFX::cParticleEffectResource* sub_82712760(const RWS::RWSGUID& guid, void* pUnknown, int nUnknown, const char** ppName);
+
 // Holds the particle effect resources a level's attribute block names, registered with the manager while it lives.
 class cParticleEffectResourceHolder : public cNonGameBase
 {
@@ -367,6 +371,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825DD048
     // retail 825E5ED0 (PROVISIONAL accessor name). Builds the class descriptor on first use: class ID 4712, size 0x118.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825E6E00
 
 private:
     // Element type and allocator PROVISIONAL: the names 825E6E00 registers (the destructor unregisters each).
@@ -375,6 +380,47 @@ private:
     float m_fDefaultPriority;     // +0x110, copied into each resource's m_fDefaultPriority
     unsigned int m_Unknown114;    // +0x114
 };
+
+// retail 825E6E00
+void cParticleEffectResourceHolder::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cParticleEffectResourceHolder";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: m_fDefaultPriority = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            const RWS::RWSGUID guid = ReadEntryGuid(*cursor.m_pEntry);
+            const char* pName;
+            char unknown[8];
+            VFX::cParticleEffectResource* pResource = sub_82712760(guid, unknown, 0, &pName);
+            if (pResource)
+            {
+                pResource->m_fDefaultPriority = m_fDefaultPriority;
+                m_ResourceNames.push_back(pName);
+                ++pResource->m_RefCount;
+                VFX::cParticleEffectManager::ms_pInstance->RegisterParticleEffectResource(pName, pResource);
+            }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
 
 // retail 825E6D28
 cParticleEffectResourceHolder::~cParticleEffectResourceHolder()

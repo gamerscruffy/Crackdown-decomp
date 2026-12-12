@@ -36,6 +36,49 @@ cPlayerStart::cPlayerStart(const RWS::CAttributePacket& attr)
     LinkMsg(iMsgBeginPlay, 0x8000);
 }
 
+// Local mirror of the matrix returned by sub_8213BB60.
+struct sStartMtx
+{
+    Fun_Runtime::Vec3 r[4];
+};
+extern sStartMtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+
+// retail 8238C728 (vtable 8209FE04, slot 1)
+void cPlayerStart::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 1:
+            *(sStartMtx*)&m_Transform = sub_8213BB60(*cursor.m_pEntry);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cPlayerStart";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(unsigned char*)&m_bUnknown8C = (unsigned char)SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 1: m_sString = Fun_Runtime::cString((const char*)&cursor.m_pEntry->m_Data); break;
+        case 2: *(unsigned char*)&m_bUnknown8E = (unsigned char)SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 3: m_nStartType = (char)SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 4: m_nTeam = (char)SwapU32(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
+
 void cPlayerStart::HandleEvents(RWS::CMsg& msg)
 {
     if (msg.Id == iMsgBeginPlay.pEventId && cGameManager::ms_pInstance)

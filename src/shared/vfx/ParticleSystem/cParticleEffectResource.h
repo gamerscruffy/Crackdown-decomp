@@ -15,6 +15,8 @@ namespace Fun_Runtime
 class Mtx;
 }
 
+class cParticleEffectResourceHolder;
+
 namespace VFX
 {
 
@@ -25,6 +27,7 @@ struct ParticleEffectParentPtr;
 
 class cParticleEffectResource
 {
+    friend class ::cParticleEffectResourceHolder;
     friend class cParticleEffectInstance;
 
 public:

@@ -3,3 +3,97 @@
 
 // retail 82B2B678: static initialiser registering the class with the RWS class factory (object 8309E1D6).
 RWS_REGISTERCLASS(cCarDamageProfile, 0x210);
+
+void cCarDamageProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 824B1AD0
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCarDamageProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: sub_82710430(m_Unknown18, &m_nUnknown20, (const char*)&cursor.m_pEntry->m_Data, "return cCarDamageProfile*"); break;
+        case 1: m_bUnknown28 = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 2:
+            m_fUnknown30 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown80 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            m_fUnknown34 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown84 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 4:
+            m_fUnknownB0 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown60 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 5:
+            m_fUnknownB4 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown64 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 6:
+            m_fUnknownB8 = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f;
+            m_fUnknown68 = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f;
+            break;
+        case 7:
+            m_fUnknownC0 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown70 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 8:
+            m_fUnknown120 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknownD0 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 9:
+            m_fUnknown124 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknownD4 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 10:
+            m_fUnknown150 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown100 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 11:
+            m_fUnknown154 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown104 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 12:
+            m_fUnknown158 = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f;
+            m_fUnknown108 = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f;
+            break;
+        case 13:
+            m_fUnknown160 = SwapFloat(&cursor.m_pEntry->m_Data);
+            m_fUnknown110 = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 14: m_fUnknown1B0 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 15: m_fUnknown1B4 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 16: m_fUnknown1E0 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 17: m_fUnknown1E4 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 18: m_fUnknown1E8 = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f; break;
+        case 19: m_fUnknown170 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 20: m_fUnknown174 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 21: m_fUnknown1A0 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 22: m_fUnknown1A4 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 23: m_fUnknown1A8 = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f; break;
+        case 24: m_fUnknown1F0 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 25: m_fUnknown1F4 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 26: m_fUnknown1F8 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 27: m_fUnknown1FC = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 28: m_fUnknown200 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 29: m_fUnknown204 = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 30: m_vUnknown40 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 31: m_vUnknown50 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 32: m_vUnknown90 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 33: m_vUnknownA0 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 34: m_vUnknownE0 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 35: m_vUnknownF0 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 36: m_vUnknown130 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 37: m_vUnknown140 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 38: m_vUnknown180 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 39: m_vUnknown190 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 40: m_vUnknown1C0 = ReadEntryVector(*cursor.m_pEntry); break;
+        case 41: m_vUnknown1D0 = ReadEntryVector(*cursor.m_pEntry); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

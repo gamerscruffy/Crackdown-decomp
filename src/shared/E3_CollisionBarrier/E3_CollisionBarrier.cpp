@@ -4,6 +4,8 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
+#include "rws/attributes.h"
+#include "fundamental/Matrix.h"
 #include "fundamental/cClass.h"
 
 class cGlassWall
@@ -12,6 +14,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82350C00
     // retail 82B1BFC8. Builds the class descriptor on first use: class ID 439826, size 0xA0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82350F40
 };
 
 Fun_Runtime::cClass* cGlassWall::StaticCreateClass()
@@ -23,3 +26,47 @@ Fun_Runtime::cClass* cGlassWall::StaticCreateClass()
 
 // retail 82B1BF78: static initialiser registering the class with the RWS class factory (object 83069DE4).
 RWS_REGISTERCLASS(cGlassWall, 0xA0);
+
+// PROVISIONAL name: a 0x40-byte matrix, four rows.
+struct sWallMtx
+{
+    Fun_Runtime::Vec3 r[4];
+};
+
+extern sWallMtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+extern void sub_82351158(void* pWall);                            // retail 82351158
+extern bool Glob_82DE4512;                                        // retail 82DE4512
+
+// retail 82350F40 (vtable 82097828, slot 1)
+void cGlassWall::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 1:
+            *(sWallMtx*)((char*)this + 0x20) = sub_8213BB60(*cursor.m_pEntry);
+            if (Glob_82DE4512)
+                sub_82351158(this);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cGlassWall";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *((unsigned char*)this + 0x9e) = (unsigned char)SwapU32(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

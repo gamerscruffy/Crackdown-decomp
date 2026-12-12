@@ -4,6 +4,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "cCharacterPickup.h"
 
 class cStarPickup
 {
@@ -29,12 +30,6 @@ RWS_REGISTERCLASS(cStarPickup, 0x210);
 
 // retail 82B29D10: static initialiser registering the class's spawn function with the GOM (object 830966F7).
 GOM_REGISTER_SPAWNABLE(cStarPickup);
-
-class cCharacterPickup
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8247CFA0
-};
 
 // retail 82B29C58: cStarPickup inherits cCharacterPickup (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStarPickup_cCharacterPickup(*cStarPickup::StaticCreateClass(), *cCharacterPickup::StaticCreateClass());
@@ -69,4 +64,33 @@ RWS::CAttributeHandler* cStarPickup::MakeNew(const RWS::CAttributePacket& attr) 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// PROVISIONAL name: the cStarPickup prototype (vtable 820B00F8, slot 1).
+class cStarPickupPrototype : public cCharacterPickupPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8247E4F8
+};
+
+// retail 8247E4F8
+void cStarPickupPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cCharacterPickupPrototype::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cStarPickup";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(float*)((char*)this + 0xf0) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 1: *(Fun_Runtime::Vec3*)((char*)this + 0x100) = RWS::ReadEntryVector(*cursor.m_pEntry); break;
+        case 2: *(float*)((char*)this + 0x110) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 3: *(float*)((char*)this + 0x114) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

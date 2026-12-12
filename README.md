@@ -18,11 +18,11 @@ data), about **9.97 MB** of code. That count includes statically linked XDK, D3D
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 9867 | 35.88 % | 2,835,000 | 28.43 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 2746 | 9.99 % | 630,276 | 6.32 % |
-| `todo` | 14884 | 54.13 % | 6,506,776 | 65.25 % |
+| `matched`: byte-identical when built with the XDK | 9869 | 35.89 % | 2,835,160 | 28.43 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 2801 | 10.19 % | 729,208 | 7.31 % |
+| `todo` | 14827 | 53.92 % | 6,407,684 | 64.26 % |
 
-**Rough estimate: about 46 % of functions and 35 % of code bytes decompiled or verified** (35.9 % of functions and 28.4 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
+**Rough estimate: about 46 % of functions and 36 % of code bytes decompiled or verified** (35.9 % of functions and 28.4 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands and the statically linked Lua 5.0.2 library.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 About 3,800 of the matched functions are unmodified XDK library code: there is no source for them, the

@@ -3,6 +3,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include <xtl.h>
 
 class cBillboard
 {
@@ -37,3 +38,38 @@ public:
 
 // retail 82B2F640: cBillboard inherits cProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBillboard_cProp(*cBillboard::StaticCreateClass(), *cProp::StaticCreateClass());
+
+extern char Vtbl_820C0AEC[]; // retail 820C0AEC
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern void* sub_8251B250(void* pMem, const RWS::CAttributePacket& attr); // retail 8251B250 (cProp::cProp(attr))
+extern void sub_8251F770(); // retail 8251F770
+extern IDirect3DTexture9* g_pBillboardTexture; // retail 82DE3F60 (PROVISIONAL name)
+extern char g_aBillboardData[]; // retail 830A7748 (PROVISIONAL name)
+extern char* g_pBillboardBegin; // retail 82DE3F68 (PROVISIONAL name)
+extern char* g_pBillboardCurrent; // retail 82DE3F6C (PROVISIONAL name)
+extern int g_nBillboardCount; // retail 82DE3F70 (PROVISIONAL name)
+extern float g_fBillboard_82DE3F74; // retail 82DE3F74
+
+struct sRaw_8251EFD8 { char b[0x2b0]; };
+
+RWS::CAttributeHandler* cBillboard::MakeNew(const RWS::CAttributePacket& attr) // retail 8251EFD8
+{
+    char* pMem = (char*)new((eMemType)0x13, "z:\\rtw\\depts\\prog\\libraries\\shared\\props\\cBillboard.h", 0x28) sRaw_8251EFD8;
+    if (pMem)
+    {
+        sub_8251B250(pMem, attr);
+        *(int*)pMem = (int)Vtbl_820C0AEC;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820BF55C;
+        if (g_pBillboardTexture == 0)
+        {
+            sub_8251F770();
+            g_pBillboardBegin = g_aBillboardData;
+            g_pBillboardCurrent = g_aBillboardData + 0x30;
+            g_fBillboard_82DE3F74 = 0.0f;
+            g_nBillboardCount = 0;
+            g_pBillboardTexture = static_cast<IDirect3DTexture9*>(D3DDevice_CreateTexture(0x200, 0x100, 1, 1, 0, (D3DFORMAT)0x18280186, 0, (D3DRESOURCETYPE)3));
+        }
+        return (RWS::CAttributeHandler*)pMem;
+    }
+    return 0;
+}

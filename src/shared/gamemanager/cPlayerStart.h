@@ -25,6 +25,7 @@ public:
     // unnamed 8270E458 on m_InstanceId.
     virtual ~cPlayerStart();
     // retail 8238C638 (CEventHandler +0x14): on BeginPlay, registers with the game manager if it suits the game.
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8238C728
     virtual void HandleEvents(RWS::CMsg& msg);
 
     // retail 82387548 (line 27). Inline in the header in retail (address taken by the RWS class factory

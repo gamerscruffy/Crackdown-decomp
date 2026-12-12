@@ -172,3 +172,5 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 824B1AD0 cCarDamageProfile::HandleAttributes (2416 B): 12 cases use 822834D0 (vector read, 16-byte aligned copy).
 - 821E3508 cAIAnimEventProfile / 82213E88 cAnimationProfile handlers: resource-handle ops 827101E0/82710028/8270FD48/827102D0 unmodelled.
 - 824B0A50 cRigidBodyProfile::HandleAttributes (2128 B): ~20 cases use 822834D0 vector reads plus nested switches.
+- 823649D0 cShrapnelGrenade::HandleAttributes: builds a name lookup via unmodeled 8270FD48/82710028 + RWS::_SendMsg message struct.
+- 82213E88 cAnimationProfile::HandleAttributes: script message lookup by name (8270FD48/_SendMsg/LinkMsgToEventHandler) not modeled.
