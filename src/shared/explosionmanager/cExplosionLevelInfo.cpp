@@ -44,7 +44,7 @@ struct sHandler_82371B08 : public RWS::CAttributeHandler
 };
 RWS::CAttributeHandler* ExplosionManager::cExplosionLevelInfo::MakeNew(const RWS::CAttributePacket& attr) // retail 82371B08
 {
-    return new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\explosionmanager\cExplosionLevelInfo.h", 0x44) sHandler_82371B08;
+    return new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\explosionmanager\\cExplosionLevelInfo.h", 0x44) sHandler_82371B08;
 }
 
 // Attribute values are stored little-endian in the packet.

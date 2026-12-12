@@ -50,7 +50,7 @@ struct SpawnPointStandIn
 // ORIGINAL BUG (probable): the attribute handler is constructed and registered by 82133618, but 0 is returned.
 RWS::CAttributeHandler* cSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 821331A8
 {
-    SpawnPointStandIn* pMem = new((eMemType)0x11, "z:\rtw\depts\prog\libraries\shared\activitymanager\SpawnPoint/cSpawnPoint.cpp", 0x4b) SpawnPointStandIn;
+    SpawnPointStandIn* pMem = new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\SpawnPoint/cSpawnPoint.cpp", 0x4b) SpawnPointStandIn;
     sub_82133618(pMem, attr);
     return 0;
 }

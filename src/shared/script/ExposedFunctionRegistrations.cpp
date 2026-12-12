@@ -79,286 +79,286 @@ extern void ExposedFn_82299000(); // retail 82299000
 struct sExposed_82AFAB38 : sExposedBase { sExposed_82AFAB38(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAB38() // retail 82AFAB38
 {
-    sExposed_82AFAB38* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAB38("Mod", "AILib", ExposedFn_82140EA8);
+    sExposed_82AFAB38* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFAB38("Mod", "AILib", ExposedFn_82140EA8);
     ExposeRegisterSecond(&g_bExposed_82DEBF80, pObj);
 }
 
 struct sExposed_82AFABC0 : sExposedBase { sExposed_82AFABC0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFABC0() // retail 82AFABC0
 {
-    sExposed_82AFABC0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFABC0("Dist", "AILib", (void (*)())AI::Dist);
+    sExposed_82AFABC0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFABC0("Dist", "AILib", (void (*)())AI::Dist);
     ExposeRegisterSecond(&g_bExposed_82DEBF81, pObj);
 }
 
 struct sExposed_82AFAC48 : sExposedBase { sExposed_82AFAC48(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAC48() // retail 82AFAC48
 {
-    sExposed_82AFAC48* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAC48("AngleInRad", "AILib", (void (*)())AI::AngleInRad);
+    sExposed_82AFAC48* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFAC48("AngleInRad", "AILib", (void (*)())AI::AngleInRad);
     ExposeRegisterSecond(&g_bExposed_82DEBF82, pObj);
 }
 
 struct sExposed_82AFACD0 : sExposedBase { sExposed_82AFACD0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFACD0() // retail 82AFACD0
 {
-    sExposed_82AFACD0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFACD0("CharacterDist", "AILib", (void (*)())AI::CharacterDist);
+    sExposed_82AFACD0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFACD0("CharacterDist", "AILib", (void (*)())AI::CharacterDist);
     ExposeRegisterSecond(&g_bExposed_82DEBF83, pObj);
 }
 
 struct sExposed_82AFAD58 : sExposedBase { sExposed_82AFAD58(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAD58() // retail 82AFAD58
 {
-    sExposed_82AFAD58* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAD58("CharacterPosDist", "AILib", (void (*)())AI::CharacterPosDist);
+    sExposed_82AFAD58* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFAD58("CharacterPosDist", "AILib", (void (*)())AI::CharacterPosDist);
     ExposeRegisterSecond(&g_bExposed_82DEBF84, pObj);
 }
 
 struct sExposed_82AFADE0 : sExposedBase { sExposed_82AFADE0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFADE0() // retail 82AFADE0
 {
-    sExposed_82AFADE0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFADE0("Emit", "AILib", ExposedFn_82299000);
+    sExposed_82AFADE0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFADE0("Emit", "AILib", ExposedFn_82299000);
     ExposeRegisterSecond(&g_bExposed_82DEBF85, pObj);
 }
 
 struct sExposed_82AFAEB8 : sExposedBase { sExposed_82AFAEB8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAEB8() // retail 82AFAEB8
 {
-    sExposed_82AFAEB8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFAEB8("YawToVec", "AILib", ExposedFn_821414C0);
+    sExposed_82AFAEB8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFAEB8("YawToVec", "AILib", ExposedFn_821414C0);
     ExposeRegisterSecond(&g_bExposed_82DEBF87, pObj);
 }
 
 struct sExposed_82AFAF40 : sExposedBase { sExposed_82AFAF40(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAF40() // retail 82AFAF40
 {
-    sExposed_82AFAF40* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFAF40("VecToYaw", "AILib", (void (*)())AI::VecToYaw);
+    sExposed_82AFAF40* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFAF40("VecToYaw", "AILib", (void (*)())AI::VecToYaw);
     ExposeRegisterSecond(&g_bExposed_82DEBF88, pObj);
 }
 
 struct sExposed_82AFAFC8 : sExposedBase { sExposed_82AFAFC8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFAFC8() // retail 82AFAFC8
 {
-    sExposed_82AFAFC8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFAFC8("IsSameObject", "AILib", ExposedFn_82141560);
+    sExposed_82AFAFC8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFAFC8("IsSameObject", "AILib", ExposedFn_82141560);
     ExposeRegisterSecond(&g_bExposed_82DEBF89, pObj);
 }
 
 struct sExposed_82AFB050 : sExposedBase { sExposed_82AFB050(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB050() // retail 82AFB050
 {
-    sExposed_82AFB050* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFB050("FileCreate", "AILib", (void (*)())AI::FileCreate);
+    sExposed_82AFB050* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFB050("FileCreate", "AILib", (void (*)())AI::FileCreate);
     ExposeRegisterSecond(&g_bExposed_82DEBF8A, pObj);
 }
 
 struct sExposed_82AFB0D8 : sExposedBase { sExposed_82AFB0D8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB0D8() // retail 82AFB0D8
 {
-    sExposed_82AFB0D8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFB0D8("FileWriteLine", "AILib", (void (*)())AI::FileWriteLine);
+    sExposed_82AFB0D8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFB0D8("FileWriteLine", "AILib", (void (*)())AI::FileWriteLine);
     ExposeRegisterSecond(&g_bExposed_82DEBF8B, pObj);
 }
 
 struct sExposed_82AFB160 : sExposedBase { sExposed_82AFB160(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB160() // retail 82AFB160
 {
-    sExposed_82AFB160* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFB160("FileClose", "AILib", (void (*)())AI::FileClose);
+    sExposed_82AFB160* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFB160("FileClose", "AILib", (void (*)())AI::FileClose);
     ExposeRegisterSecond(&g_bExposed_82DEBF8C, pObj);
 }
 
 struct sExposed_82AFB1E8 : sExposedBase { sExposed_82AFB1E8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB1E8() // retail 82AFB1E8
 {
-    sExposed_82AFB1E8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 243) sExposed_82AFB1E8("Spawn", "AILib", ExposedFn_82141A60);
+    sExposed_82AFB1E8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 243) sExposed_82AFB1E8("Spawn", "AILib", ExposedFn_82141A60);
     ExposeRegisterSecond(&g_bExposed_82DEBF8D, pObj);
 }
 
 struct sExposed_82AFB270 : sExposedBase { sExposed_82AFB270(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB270() // retail 82AFB270
 {
-    sExposed_82AFB270* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB270("SpawnWithMatrix", "AILib", ExposedFn_82141B40);
+    sExposed_82AFB270* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 237) sExposed_82AFB270("SpawnWithMatrix", "AILib", ExposedFn_82141B40);
     ExposeRegisterSecond(&g_bExposed_82DEBF8E, pObj);
 }
 
 struct sExposed_82AFB2F8 : sExposedBase { sExposed_82AFB2F8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB2F8() // retail 82AFB2F8
 {
-    sExposed_82AFB2F8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB2F8("SpawnAtNamedLocation", "AILib", ExposedFn_82141B98);
+    sExposed_82AFB2F8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 237) sExposed_82AFB2F8("SpawnAtNamedLocation", "AILib", ExposedFn_82141B98);
     ExposeRegisterSecond(&g_bExposed_82DEBF8F, pObj);
 }
 
 struct sExposed_82AFB380 : sExposedBase { sExposed_82AFB380(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB380() // retail 82AFB380
 {
-    sExposed_82AFB380* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 243) sExposed_82AFB380("SpawnNPC", "AILib", (void (*)())AI::SpawnNPC);
+    sExposed_82AFB380* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 243) sExposed_82AFB380("SpawnNPC", "AILib", (void (*)())AI::SpawnNPC);
     ExposeRegisterSecond(&g_bExposed_82DEBF90, pObj);
 }
 
 struct sExposed_82AFB408 : sExposedBase { sExposed_82AFB408(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB408() // retail 82AFB408
 {
-    sExposed_82AFB408* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB408("SpawnNPCWithMatrix", "AILib", (void (*)())AI::SpawnNPCWithMatrix);
+    sExposed_82AFB408* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 237) sExposed_82AFB408("SpawnNPCWithMatrix", "AILib", (void (*)())AI::SpawnNPCWithMatrix);
     ExposeRegisterSecond(&g_bExposed_82DEBF91, pObj);
 }
 
 struct sExposed_82AFB490 : sExposedBase { sExposed_82AFB490(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB490() // retail 82AFB490
 {
-    sExposed_82AFB490* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 237) sExposed_82AFB490("SpawnNPCAtNamedLocation", "AILib", (void (*)())AI::SpawnNPCAtNamedLocation);
+    sExposed_82AFB490* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 237) sExposed_82AFB490("SpawnNPCAtNamedLocation", "AILib", (void (*)())AI::SpawnNPCAtNamedLocation);
     ExposeRegisterSecond(&g_bExposed_82DEBF92, pObj);
 }
 
 struct sExposed_82AFB518 : sExposedBase { sExposed_82AFB518(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB518() // retail 82AFB518
 {
-    sExposed_82AFB518* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 249) sExposed_82AFB518("SpawnNPCWithScript", "AILib", (void (*)())AI::SpawnNPCWithScript);
+    sExposed_82AFB518* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 249) sExposed_82AFB518("SpawnNPCWithScript", "AILib", (void (*)())AI::SpawnNPCWithScript);
     ExposeRegisterSecond(&g_bExposed_82DEBF93, pObj);
 }
 
 struct sExposed_82AFB5A0 : sExposedBase { sExposed_82AFB5A0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB5A0() // retail 82AFB5A0
 {
-    sExposed_82AFB5A0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 243) sExposed_82AFB5A0("SpawnNPCAtNamedLocationWithScript", "AILib", (void (*)())AI::SpawnNPCAtNamedLocationWithScript);
+    sExposed_82AFB5A0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 243) sExposed_82AFB5A0("SpawnNPCAtNamedLocationWithScript", "AILib", (void (*)())AI::SpawnNPCAtNamedLocationWithScript);
     ExposeRegisterSecond(&g_bExposed_82DEBF94, pObj);
 }
 
 struct sExposed_82AFB628 : sExposedBase { sExposed_82AFB628(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB628() // retail 82AFB628
 {
-    sExposed_82AFB628* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 249) sExposed_82AFB628("SpawnNPCIntoVehicle", "AILib", ExposedFn_82141EA8);
+    sExposed_82AFB628* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 249) sExposed_82AFB628("SpawnNPCIntoVehicle", "AILib", ExposedFn_82141EA8);
     ExposeRegisterSecond(&g_bExposed_82DEBF95, pObj);
 }
 
 struct sExposed_82AFB6B0 : sExposedBase { sExposed_82AFB6B0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB6B0() // retail 82AFB6B0
 {
-    sExposed_82AFB6B0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFB6B0("DeleteGameObject", "AILib", ExposedFn_82141F40);
+    sExposed_82AFB6B0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFB6B0("DeleteGameObject", "AILib", ExposedFn_82141F40);
     ExposeRegisterSecond(&g_bExposed_82DEBF96, pObj);
 }
 
 struct sExposed_82AFB748 : sExposedBase { sExposed_82AFB748(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB748() // retail 82AFB748
 {
-    sExposed_82AFB748* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFB748("RetObjectsInRadius", "AILib", ExposedFn_82141F48);
+    sExposed_82AFB748* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFB748("RetObjectsInRadius", "AILib", ExposedFn_82141F48);
     ExposeRegisterSecond(&g_bExposed_82DEBF97, pObj);
 }
 
 struct sExposed_82AFB910 : sExposedBase { sExposed_82AFB910(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB910() // retail 82AFB910
 {
-    sExposed_82AFB910* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 212) sExposed_82AFB910("RetGameTime", "AILib", (void (*)())AI::RetGameTime);
+    sExposed_82AFB910* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 212) sExposed_82AFB910("RetGameTime", "AILib", (void (*)())AI::RetGameTime);
     ExposeRegisterSecond(&g_bExposed_82DEBFAC, pObj);
 }
 
 struct sExposed_82AFB998 : sExposedBase { sExposed_82AFB998(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFB998() // retail 82AFB998
 {
-    sExposed_82AFB998* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 212) sExposed_82AFB998("IsDemo", "AILib", ExposedFn_827B76E8);
+    sExposed_82AFB998* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 212) sExposed_82AFB998("IsDemo", "AILib", ExposedFn_827B76E8);
     ExposeRegisterSecond(&g_bExposed_82DEBFAD, pObj);
 }
 
 struct sExposed_82AFBA20 : sExposedBase { sExposed_82AFBA20(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFBA20() // retail 82AFBA20
 {
-    sExposed_82AFBA20* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFBA20("RetGlobalGraphNodePosition", "AILib", ExposedFn_82142340);
+    sExposed_82AFBA20* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFBA20("RetGlobalGraphNodePosition", "AILib", ExposedFn_82142340);
     ExposeRegisterSecond(&g_bExposed_82DEBFAE, pObj);
 }
 
 struct sExposed_82AFBAA8 : sExposedBase { sExposed_82AFBAA8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFBAA8() // retail 82AFBAA8
 {
-    sExposed_82AFBAA8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 231) sExposed_82AFBAA8("DotProductNormalisedVectors", "AILib", ExposedFn_821423A0);
+    sExposed_82AFBAA8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 231) sExposed_82AFBAA8("DotProductNormalisedVectors", "AILib", ExposedFn_821423A0);
     ExposeRegisterSecond(&g_bExposed_82DEBFAF, pObj);
 }
 
 struct sExposed_82AFBB30 : sExposedBase { sExposed_82AFBB30(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFBB30() // retail 82AFBB30
 {
-    sExposed_82AFBB30* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFBB30("ShouldScaleSpeedWithDistance", "AILib", ExposedFn_821424D0);
+    sExposed_82AFBB30* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFBB30("ShouldScaleSpeedWithDistance", "AILib", ExposedFn_821424D0);
     ExposeRegisterSecond(&g_bExposed_82DEBFB0, pObj);
 }
 
 struct sExposed_82AFBBB8 : sExposedBase { sExposed_82AFBBB8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFBBB8() // retail 82AFBBB8
 {
-    sExposed_82AFBBB8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 212) sExposed_82AFBBB8("IsTimeTrialGame", "AILib", ExposedFn_821425C8);
+    sExposed_82AFBBB8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 212) sExposed_82AFBBB8("IsTimeTrialGame", "AILib", ExposedFn_821425C8);
     ExposeRegisterSecond(&g_bExposed_82DEBFB1, pObj);
 }
 
 struct sExposed_82AFC970 : sExposedBase { sExposed_82AFC970(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFC970() // retail 82AFC970
 {
-    sExposed_82AFC970* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFC970("FindInfoByName", "cInfo", ExposedFn_8215B518);
+    sExposed_82AFC970* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFC970("FindInfoByName", "cInfo", ExposedFn_8215B518);
     ExposeRegisterSecond(&g_bExposed_82DEC6E7, pObj);
 }
 
 struct sExposed_82AFCAE8 : sExposedBase { sExposed_82AFCAE8(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCAE8() // retail 82AFCAE8
 {
-    sExposed_82AFCAE8* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFCAE8("RetWalkPosition", "cInfo", ExposedFn_8215B070);
+    sExposed_82AFCAE8* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFCAE8("RetWalkPosition", "cInfo", ExposedFn_8215B070);
     ExposeRegisterSecond(&g_bExposed_82DEC70F, pObj);
 }
 
 struct sExposed_82AFCB70 : sExposedBase { sExposed_82AFCB70(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCB70() // retail 82AFCB70
 {
-    sExposed_82AFCB70* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFCB70("RetTransform", "cInfo", ExposedFn_8215B5D8);
+    sExposed_82AFCB70* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFCB70("RetTransform", "cInfo", ExposedFn_8215B5D8);
     ExposeRegisterSecond(&g_bExposed_82DEC710, pObj);
 }
 
 struct sExposed_82AFCC48 : sExposedBase { sExposed_82AFCC48(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCC48() // retail 82AFCC48
 {
-    sExposed_82AFCC48* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFCC48("RetHeading", "cInfo", ExposedFn_8215B638);
+    sExposed_82AFCC48* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFCC48("RetHeading", "cInfo", ExposedFn_8215B638);
     ExposeRegisterSecond(&g_bExposed_82DEC712, pObj);
 }
 
 struct sExposed_82AFCCD0 : sExposedBase { sExposed_82AFCCD0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCCD0() // retail 82AFCCD0
 {
-    sExposed_82AFCCD0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFCCD0("RetName", "cInfo", ExposedFn_8215B6A0);
+    sExposed_82AFCCD0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFCCD0("RetName", "cInfo", ExposedFn_8215B6A0);
     ExposeRegisterSecond(&g_bExposed_82DEC713, pObj);
 }
 
 struct sExposed_82AFCD58 : sExposedBase { sExposed_82AFCD58(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCD58() // retail 82AFCD58
 {
-    sExposed_82AFCD58* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFCD58("IsInsideAnyActivityVolume", "cInfo", ExposedFn_8215B6A8);
+    sExposed_82AFCD58* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFCD58("IsInsideAnyActivityVolume", "cInfo", ExposedFn_8215B6A8);
     ExposeRegisterSecond(&g_bExposed_82DEC714, pObj);
 }
 
 struct sExposed_82AFCDE0 : sExposedBase { sExposed_82AFCDE0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCDE0() // retail 82AFCDE0
 {
-    sExposed_82AFCDE0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFCDE0("IsInOuterZone", "cInfo", ExposedFn_8215B720);
+    sExposed_82AFCDE0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFCDE0("IsInOuterZone", "cInfo", ExposedFn_8215B720);
     ExposeRegisterSecond(&g_bExposed_82DEC715, pObj);
 }
 
 struct sExposed_82AFCE68 : sExposedBase { sExposed_82AFCE68(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCE68() // retail 82AFCE68
 {
-    sExposed_82AFCE68* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFCE68("IsInInnerZone", "cInfo", ExposedFn_8215B788);
+    sExposed_82AFCE68* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFCE68("IsInInnerZone", "cInfo", ExposedFn_8215B788);
     ExposeRegisterSecond(&g_bExposed_82DEC716, pObj);
 }
 
 struct sExposed_82AFCEF0 : sExposedBase { sExposed_82AFCEF0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCEF0() // retail 82AFCEF0
 {
-    sExposed_82AFCEF0* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 225) sExposed_82AFCEF0("DistanceToPosition", "cInfo", ExposedFn_8215B7F0);
+    sExposed_82AFCEF0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 225) sExposed_82AFCEF0("DistanceToPosition", "cInfo", ExposedFn_8215B7F0);
     ExposeRegisterSecond(&g_bExposed_82DEC717, pObj);
 }
 
 struct sExposed_82AFCF78 : sExposedBase { sExposed_82AFCF78(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFCF78() // retail 82AFCF78
 {
-    sExposed_82AFCF78* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 219) sExposed_82AFCF78("RooftopPointFix", "cInfo", ExposedFn_8215B860);
+    sExposed_82AFCF78* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82AFCF78("RooftopPointFix", "cInfo", ExposedFn_8215B860);
     ExposeRegisterSecond(&g_bExposed_82DEC718, pObj);
 }
 
 struct sExposed_82AFD000 : sExposedBase { sExposed_82AFD000(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFD000() // retail 82AFD000
 {
-    sExposed_82AFD000* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 212) sExposed_82AFD000("InitRooftopPointFix", "cInfo", ExposedFn_82299000);
+    sExposed_82AFD000* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 212) sExposed_82AFD000("InitRooftopPointFix", "cInfo", ExposedFn_82299000);
     ExposeRegisterSecond(&g_bExposed_82DEC719, pObj);
 }
 
 struct sExposed_82AFD088 : sExposedBase { sExposed_82AFD088(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
 void ExposeRegister_82AFD088() // retail 82AFD088
 {
-    sExposed_82AFD088* pObj = new((eMemType)0x37, "z:\rtw\depts\prog\libraries\shared\script\exposure\cFunctorFactory.h", 212) sExposed_82AFD088("TermRooftopPointFix", "cInfo", ExposedFn_82299000);
+    sExposed_82AFD088* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 212) sExposed_82AFD088("TermRooftopPointFix", "cInfo", ExposedFn_82299000);
     ExposeRegisterSecond(&g_bExposed_82DEC71A, pObj);
 }

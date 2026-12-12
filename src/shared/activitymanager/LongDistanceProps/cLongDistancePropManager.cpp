@@ -50,7 +50,7 @@ extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); //
 struct sRaw_82132F38 { char b[0x118]; };
 RWS::CAttributeHandler* cLongDistancePropManager::MakeNew(const RWS::CAttributePacket& attr) // retail 82132F38
 {
-    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\activitymanager\spawnpoint\../LongDistanceProps/cLongDistancePropManager.h", 0x1c) sRaw_82132F38;
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\spawnpoint\\../LongDistanceProps/cLongDistancePropManager.h", 0x1c) sRaw_82132F38;
     if (pMem)
     {
         sub_823988F0(pMem, attr);

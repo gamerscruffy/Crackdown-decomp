@@ -44,7 +44,7 @@ struct sRaw_8227D688 { char b[0xdc]; };
 extern void* Linear_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450
 RWS::CAttributeHandler* cAudioPortalsProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 8227D688
 {
-    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\audiologic\logic\cAudioPortalsProfile.h", 0x21) sRaw_8227D688;
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\logic\\cAudioPortalsProfile.h", 0x21) sRaw_8227D688;
     if (pMem)
     {
         Linear_8226F450(pMem, attr);

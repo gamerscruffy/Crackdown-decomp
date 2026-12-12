@@ -44,7 +44,7 @@ struct sRaw_826035C8 { char b[0x220]; };
 extern void* sub_82395168(void* pMem, const RWS::CAttributePacket& attr); // retail 82395168 (cGameBase::cGameBase)
 RWS::CAttributeHandler* cLOD4Environment::MakeNew(const RWS::CAttributePacket& attr) // retail 826035C8
 {
-    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\worldmanager\cLOD4Environment.h", 0x26) sRaw_826035C8;
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\worldmanager\\cLOD4Environment.h", 0x26) sRaw_826035C8;
     if (pMem)
     {
         sub_82395168(pMem, attr);

@@ -70,7 +70,7 @@ struct sSub_10c
 struct sRaw_823C3508 { char b[0x520]; };
 RWS::CAttributeHandler* cGameSessionManager::MakeNew(const RWS::CAttributePacket& attr) // retail 823C3508
 {
-    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\gamesessionmanager\cGameSessionManager.h", 0x58) sRaw_823C3508;
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\gamesessionmanager\\cGameSessionManager.h", 0x58) sRaw_823C3508;
     if (pMem)
     {
         sub_823988F0(pMem, attr);

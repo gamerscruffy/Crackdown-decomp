@@ -50,7 +50,7 @@ extern void* g_pXUIFE_S_ROH_cConfig; // retail 835AA884 (PROVISIONAL name; last 
 struct sRaw_8262A370 { char b[0x118]; };
 RWS::CAttributeHandler* XUIFE_S_ROH_cConfig::MakeNew(const RWS::CAttributePacket& attr) // retail 8262A370
 {
-    char* pMem = (char*)new((eMemType)0x10, "Z:\RTW\Depts\Prog\Libraries\Shared\XUIFrontEnd/Screen/RollOfHonour/XUIFE_S_ROH_cConfig.h", 0x37) sRaw_8262A370;
+    char* pMem = (char*)new((eMemType)0x10, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontEnd/Screen/RollOfHonour/XUIFE_S_ROH_cConfig.h", 0x37) sRaw_8262A370;
     if (pMem)
     {
         sub_823989F8(pMem);

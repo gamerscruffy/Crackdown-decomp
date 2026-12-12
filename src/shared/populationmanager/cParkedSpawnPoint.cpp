@@ -42,7 +42,7 @@ extern void sub_825147E8(void* pSpawnPoint, const RWS::CAttributePacket& attr); 
 // ORIGINAL BUG (probable): the object is constructed and registered by 825147E8, but 0 is returned.
 RWS::CAttributeHandler* cParkedSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 82514718
 {
-    char* pMem = (char*)new((eMemType)0x11, "z:\rtw\depts\prog\libraries\shared\populationmanager\cParkedSpawnPoint.cpp", 0x21) sRaw_82514718;
+    char* pMem = (char*)new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\populationmanager\\cParkedSpawnPoint.cpp", 0x21) sRaw_82514718;
     if (pMem)
     {
         *(float*)(pMem + 0x10) = g_f820722DC;

@@ -58,7 +58,7 @@ struct sMatrix_PlayerSession
 struct sRaw_823C3380 { char b[0x1e0]; };
 RWS::CAttributeHandler* cPlayerSession::MakeNew(const RWS::CAttributePacket& attr) // retail 823C3380
 {
-    char* pMem = (char*)new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\gamesessionmanager\cPlayerSession.h", 0x1a) sRaw_823C3380;
+    char* pMem = (char*)new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\gamesessionmanager\\cPlayerSession.h", 0x1a) sRaw_823C3380;
     if (pMem)
     {
         sub_823988F0(pMem, attr);

@@ -41,7 +41,7 @@ extern void sub_821346D8(void* pSpawnPoint, const RWS::CAttributePacket& attr); 
 // ORIGINAL BUG (probable): the object is constructed and registered by 821346D8, but 0 is returned.
 RWS::CAttributeHandler* cGlobalLightSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 82134448
 {
-    char* pMem = (char*)new((eMemType)0x11, "z:\rtw\depts\prog\libraries\shared\activitymanager\SpawnPoint/cGlobalLightSpawnPoint.cpp", 0x22) sRaw_82134448;
+    char* pMem = (char*)new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\SpawnPoint/cGlobalLightSpawnPoint.cpp", 0x22) sRaw_82134448;
     if (pMem)
     {
         int nId = g_nSpawnPointCounter_82BAAC00;

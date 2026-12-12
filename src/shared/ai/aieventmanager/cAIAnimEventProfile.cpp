@@ -268,5 +268,5 @@ struct sHandler_821E32A0 : public RWS::CAttributeHandler
 };
 RWS::CAttributeHandler* cAIAnimEventProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 821E32A0
 {
-    return new((eMemType)0x10, "z:\rtw\depts\prog\libraries\shared\ai\aieventmanager\cAIAnimEventProfile.h", 0x2c) sHandler_821E32A0;
+    return new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\aieventmanager\\cAIAnimEventProfile.h", 0x2c) sHandler_821E32A0;
 }

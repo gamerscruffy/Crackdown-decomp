@@ -46,7 +46,7 @@ extern void* sub_8251B250(void* pMem, const RWS::CAttributePacket& attr); // ret
 struct sRaw_825224A0 { char b[0x2d0]; };
 RWS::CAttributeHandler* cMovingPlatform::MakeNew(const RWS::CAttributePacket& attr) // retail 825224A0
 {
-    char* pMem = (char*)new((eMemType)0x13, "z:\rtw\depts\prog\libraries\shared\props\constrained\cMovingPlatform.h", 0x29) sRaw_825224A0;
+    char* pMem = (char*)new((eMemType)0x13, "z:\\rtw\\depts\\prog\\libraries\\shared\\props\\constrained\\cMovingPlatform.h", 0x29) sRaw_825224A0;
     if (pMem)
     {
         sub_8251B250(pMem, attr);

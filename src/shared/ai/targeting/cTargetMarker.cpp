@@ -47,7 +47,7 @@ struct sRaw_821F25D8 { char b[0xd0]; };
 extern void* sub_82397BB0(void* pMem, const RWS::CAttributePacket& attr); // retail 82397BB0
 RWS::CAttributeHandler* cTargetMarker::MakeNew(const RWS::CAttributePacket& attr)
 {
-    void* pMem = new((eMemType)0x13, "z:\rtw\depts\prog\libraries\shared\ai\targeting\cTargetMarker.h", 0x1b) sRaw_821F25D8;
+    void* pMem = new((eMemType)0x13, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\targeting\\cTargetMarker.h", 0x1b) sRaw_821F25D8;
     if (pMem)
     {
         sub_82397BB0(pMem, attr);
