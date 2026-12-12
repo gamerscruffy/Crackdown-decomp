@@ -130,3 +130,6 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 823B5B50 cTestRenderer::HandleAttributes (1696 bytes): cTestRenderer only partially modelled (base chain unknown); needs the class first.
 - 8238E230 cJammerZone / 8238F100 cRollItGoalZone HandleAttributes: chain to 8238E390 ("CSystemCommands" base handler); zone base between cZone (0x38) and +0x70 unmodelled.
 - Other remaining attribute handlers (work/hinfo.txt: props, grenades, audio, cCar, weapons) chain to unmodelled base handlers (82525248, 82363238, 82139EC0, 8251B480, 82271E60).
+- 8247D2C0 (cCharacterPickup proto handler, +0xD0/+0xE0/+0xE1), 82488CD8 (cDynamicBody), 82533540, 825D56D0, 8247DE28: chain to cGameBasePrototype::HandleAttributes (82397EA0, now functional) but their prototype subclasses start at an unmodelled size (>0xC8, phantom-body prototype layer unknown); not written.
+- 82395F48 (cGameBase dtor body: releases audio handle +0x184 via unnamed 82257BE0, then ~cNonGameBase): cGameBase has no declared virtual dtor and 82257BE0 is unnamed; not written.
+- 82397BB0 (cGameBasePrototype ctor, size 0xC8: +0xA0 array of 10 floats from DAT_82c3e5a8): needs 82397C80 (todo, LOD loader on the +0x70 sub-struct) and the +0x80 attribute name string; not written.

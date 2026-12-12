@@ -5,6 +5,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "cAmbientVFX.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 Fun_Runtime::cClass* cAmbientVFX::StaticCreateClass()
 {
@@ -21,12 +22,6 @@ RWS_REGISTERCLASS(cAmbientVFX, 0x210);
 
 // retail 82B40A10: static initialiser registering the class's spawn function with the GOM (object 83194EB8).
 GOM_REGISTER_SPAWNABLE(cAmbientVFX);
-
-class cGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
-};
 
 // retail 82B40958: cAmbientVFX inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAmbientVFX_cGameBase(*cAmbientVFX::StaticCreateClass(), *cGameBase::StaticCreateClass());
@@ -53,4 +48,26 @@ RWS::CAttributeHandler* cAmbientVFX::MakeNew(const RWS::CAttributePacket& attr) 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 825D56D0
+void cAmbientVFXPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cGameBasePrototype::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAmbientVFX";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: m_nEffectId = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)cursor.m_pEntry->m_Data); break;
+        case 1: m_bUnknownD4 = SwapU32(cursor.m_pEntry->m_Data) != 0; break;
+        case 2: m_fUnknownD8 = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 3: ParseSoundIdTriple(cursor.m_pEntry->m_Data, &m_nSoundDC, &m_nSoundE0, &m_nSoundE4); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

@@ -36,7 +36,7 @@ public:
 __declspec(align(16)) struct sBodyRow { float x, y, z, w; };
 struct sBodyTransform { sBodyRow m_Right; sBodyRow m_Up; };
 
-class cGameBasePrototype : public GOM::cObjectPrototype
+class cGameBasePrototype : public GOM::cNonGameBasePrototype
 {
 public:
     cLODMeshResource* m_apLODResources[4]; // +0x70 Burn: m_apLODResources
@@ -48,6 +48,9 @@ public:
     float m_fStartHealthScale;  // +0x94 starting health = this * full health * multiplier
     float m_fFullHealth;        // +0x98
     float m_fFullHealthMultiplier; // +0x9C an integral value (retail converts it through an int)
+    float m_afScaledAttrs[10];  // +0xA0 PROVISIONAL name: retail 82397BB0 (the constructor) fills all ten from one global; HandleAttributes sets [1] (type 7), [3] and [4] (type 5), [6] (type 4), [7] (type 6), [8] (type 3), each attribute * 0.01
+
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82397EA0 (calls CollectResources first)
 };
 
 namespace GameRenderer { class cLODClump; }

@@ -366,6 +366,39 @@ bool cGameBase::IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians)
     return vDot.x > (float)cos((double)fRadians);
 }
 
+// retail 82397EA0
+void cGameBasePrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    CollectResources(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cGameBase";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 10: m_fClumpParam84 = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 11: m_fClumpParam88 = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 12: m_fClumpParam8C = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 13: m_fClumpParam90 = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 0: m_fFullHealth = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 2: m_fFullHealthMultiplier = (float)SwapU32(cursor.m_pEntry->m_Data); break;
+        case 1: m_fStartHealthScale = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 3: m_afScaledAttrs[8] = SwapFloat(cursor.m_pEntry->m_Data) * 0.01f; break;
+        case 4: m_afScaledAttrs[6] = SwapFloat(cursor.m_pEntry->m_Data) * 0.01f; break;
+        case 5:
+            m_afScaledAttrs[3] = SwapFloat(cursor.m_pEntry->m_Data) * 0.01f;
+            m_afScaledAttrs[4] = SwapFloat(cursor.m_pEntry->m_Data) * 0.01f;
+            break;
+        case 6: m_afScaledAttrs[7] = SwapFloat(cursor.m_pEntry->m_Data) * 0.01f; break;
+        case 7: m_afScaledAttrs[1] = SwapFloat(cursor.m_pEntry->m_Data) * 0.01f; break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
+
 // retail 8239DC30
 bool cGameBase::IsInCone(sFloat3 vPosition, float fDegrees)
 {

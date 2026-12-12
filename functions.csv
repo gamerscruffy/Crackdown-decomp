@@ -5899,7 +5899,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82397B38,84,5,0,matched,CallVirt150Then4808
 0x82397BB0,204,5,0,todo,sub_82397BB0
 0x82397C80,540,3,0,todo,sub_82397C80
-0x82397EA0,1016,5,0,todo,sub_82397EA0
+0x82397EA0,1016,5,0,functional,cGameBasePrototype::HandleAttributes
 0x823982A8,168,3,0,matched,cNonGameBase::StaticCreateClass
 0x82398350,1188,3,0,matched,ExposeMethods_82398350
 0x823987F8,140,3,0,functional,cExposedEnum_eGameImportance::Expose
@@ -11462,7 +11462,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825D53C8,348,5,0,todo,sub_825D53C8
 0x825D5528,208,4,0,todo,sub_825D5528
 0x825D55F8,212,4,0,todo,sub_825D55F8
-0x825D56D0,348,3,0,todo,sub_825D56D0
+0x825D56D0,348,3,0,functional,cAmbientVFXPrototype::HandleAttributes
 0x825D58C0,104,4,0,matched,cAmbientVFXSpawner::MakeNew
 0x825D5938,168,3,0,matched,cAmbientVFXManager::StaticCreateClass
 0x825D59E0,340,3,0,matched,ExposeMethods_825D59E0

@@ -4,9 +4,28 @@
 
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cGameBase.h"
 
 class cNonGameBase;
 namespace GOM { class cObjectPrototype; }
+
+// PROVISIONAL name for retail 8224DE40 (AudioInterface.cpp, uses "Silence"): reads three sound ids from an attribute payload.
+void ParseSoundIdTriple(const void* pData, int* pFirst, int* pSecond, int* pThird);
+
+// PROVISIONAL name: the prototype built by retail 825D4C60 (size 0xF0); its base is cGameBasePrototype (size 0xC8).
+class cAmbientVFXPrototype : public cGameBasePrototype
+{
+public:
+    unsigned char m_UnknownC8[0xD0 - 0xC8]; // +0xC8
+    int m_nEffectId;     // +0xD0 PROVISIONAL name: particle effect id (attribute 0), -1 from MakeNew
+    bool m_bUnknownD4;   // +0xD4 attribute 1 (non-zero test)
+    unsigned char m_UnknownD5[3]; // +0xD5
+    float m_fUnknownD8;  // +0xD8 attribute 2
+    int m_nSoundDC;      // +0xDC PROVISIONAL name: attribute 3 via ParseSoundIdTriple (-7 from MakeNew)
+    int m_nSoundE0;      // +0xE0 (-6 from MakeNew)
+    int m_nSoundE4;      // +0xE4 (-6 from MakeNew)
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D56D0
+};
 
 class cAmbientVFX
 {
