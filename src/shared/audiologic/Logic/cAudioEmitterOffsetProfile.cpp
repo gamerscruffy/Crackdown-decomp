@@ -3,11 +3,14 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/Vector.h"
+#include "rws/attributes.h"
 
 class cAudioEmitterOffsetProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82270D20
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822710C8 (non-virtual here: the base chain is unmodelled)
     // retail 82270F50. Builds the class descriptor on first use: class ID 2810, size 0x130.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -64,4 +67,41 @@ RWS::CAttributeHandler* cAudioEmitterOffsetProfile::MakeNew(const RWS::CAttribut
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82271E60(void* pThis, const RWS::CAttributePacket& attr); // retail 82271E60 (cAudioEmitterProfile attribute handler)
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+
+// retail 822710C8
+void cAudioEmitterOffsetProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82271E60(this, attr);
+    if (g_c82BAA55F != 0)
+    {
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioEmitterOffsetProfile";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            switch (cursor.m_pEntry->m_nType)
+            {
+            case 0:
+                *(Fun_Runtime::Vec3*)(p + 0x100) = RWS::ReadEntryVector(*cursor.m_pEntry);
+                break;
+            case 1:
+                *(Fun_Runtime::Vec3*)(p + 0x110) = RWS::ReadEntryVector(*cursor.m_pEntry);
+                break;
+            case 2:
+                *(unsigned int*)(p + 0x120) = SwapU32(&cursor.m_pEntry->m_Data);
+                break;
+            case 3:
+                *(unsigned int*)(p + 0x124) = SwapU32(&cursor.m_pEntry->m_Data);
+                break;
+            }
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+    }
 }

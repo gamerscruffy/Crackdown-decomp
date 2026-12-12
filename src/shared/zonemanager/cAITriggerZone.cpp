@@ -13,6 +13,7 @@ class cAITriggerZone
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8269F810
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8269FB00 (non-virtual here: the base chain is unmodelled)
     // retail 8269F4D0. Builds the class descriptor on first use: class ID 1044, size 0xB0.
     static Fun_Runtime::cClass* StaticCreateClass();
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A0550 (script name)
@@ -74,4 +75,27 @@ bool cAITriggerZone::IsInTriggerZone(cNonGameBase* pObject) const
             return pVolume->Virtual_28(pSubject);
     }
     return false;
+}
+
+extern void sub_8269FC40(void* pThis, const RWS::CAttributePacket& attr); // retail 8269FC40 (attribute handler of the trigger-zone base)
+
+// retail 8269FB00
+void cAITriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    int aTable[6] = { 10, 11, 12, 13, 14, 15 };
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAITriggerZone";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+            *(char*)(p + 0x91) = (char)aTable[SwapU32(&cursor.m_pEntry->m_Data)];
+        else if (cursor.m_pEntry->m_nType == 2)
+            *(bool*)(p + 0x92) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    sub_8269FC40(this, attr);
 }

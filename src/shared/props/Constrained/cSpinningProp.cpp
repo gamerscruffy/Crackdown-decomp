@@ -4,6 +4,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cSpinningProp
 {
@@ -59,4 +60,35 @@ RWS::CAttributeHandler* cSpinningProp::MakeNew(const RWS::CAttributePacket& attr
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// PROVISIONAL name: the cSpinningProp prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).
+class cSpinningPropPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825275E8
+};
+
+extern void sub_8251B480(void* pThis, const RWS::CAttributePacket& attr); // retail 8251B480 (cProp prototype HandleAttributes)
+extern char Glob_82C62BE8[]; // retail 82C62BE8 (float)
+
+// retail 825275E8
+void cSpinningPropPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8251B480(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cSpinningProp";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 1: *(float*)(p + 0x2b0) = *(float*)Glob_82C62BE8 * SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 2: *(float*)(p + 0x2b4) = *(float*)Glob_82C62BE8 * SwapFloat(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

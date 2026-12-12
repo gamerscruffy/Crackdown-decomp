@@ -3,11 +3,13 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
 
 class cAudioVolumeGroupProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82279CE0
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82279EC8 (non-virtual here: the base chain is unmodelled)
     // retail 82279D90. Builds the class descriptor on first use: class ID 2815, size 0x64.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -54,4 +56,49 @@ RWS::CAttributeHandler* cAudioVolumeGroupProfile::MakeNew(const RWS::CAttributeP
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// PROVISIONAL layout of the 0x8C-byte volume group records at retail 82D3CE38.
+struct sVolumeGroup
+{
+    float fVolume;       // +0x00
+    float fScaledVolume; // +0x04
+    char bScaled;        // +0x08
+    char pad[0x8C - 9];
+};
+extern sVolumeGroup g_aVolumeGroups[]; // retail 82D3CE38
+extern char Glob_82BAA610[]; // retail 82BAA610 (float)
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile attribute handler)
+extern int sub_82258238(void* pThis); // retail 82258238 (allocates a volume group slot)
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+
+// retail 82279EC8
+void cAudioVolumeGroupProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8226F648(this, attr);
+    if (g_c82BAA55F != 0)
+    {
+        *(int*)(p + 0x60) = sub_82258238(p + 0x3c);
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioVolumeGroupProfile";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            if (cursor.m_pEntry->m_nType == 0)
+            {
+                int nGroup = *(int*)(p + 0x60);
+                float fVolume = SwapFloat(&cursor.m_pEntry->m_Data);
+                float fScaled = fVolume;
+                char bScaled = g_aVolumeGroups[nGroup].bScaled;
+                g_aVolumeGroups[nGroup].fVolume = fVolume;
+                if (bScaled != 0)
+                    fScaled = *(float*)Glob_82BAA610 * fVolume;
+                g_aVolumeGroups[nGroup].fScaledVolume = fScaled;
+            }
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+    }
 }

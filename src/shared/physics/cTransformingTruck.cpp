@@ -3,11 +3,13 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cTransformingTruck
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82480F28
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824BEE28 (non-virtual here: the base chain is unmodelled)
     // retail 824BDAF8. Builds the class descriptor on first use: class ID 21, size 0x5510.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480FE0 (no .pdata)
@@ -71,4 +73,28 @@ RWS::CAttributeHandler* cTransformingTruck::MakeNew(const RWS::CAttributePacket&
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_824C5378(void* pThis, const RWS::CAttributePacket& attr); // retail 824C5378 (cCar attribute handler)
+extern void sub_824B5730(void* pTransforming, const RWS::CAttributePacket& attr); // retail 824B5730 (cTransforming attribute handler)
+
+// retail 824BEE28
+void cTransformingTruck::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_824C5378(this, attr);
+    sub_824B5730(p + 0x2A4, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cTransformingTruck";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+            *(bool*)(p + 0x470) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+        else if (cursor.m_pEntry->m_nType == 1)
+            *(unsigned int*)(p + 0x46C) = SwapU32(&cursor.m_pEntry->m_Data);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

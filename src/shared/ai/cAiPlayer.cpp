@@ -597,6 +597,35 @@ RWS::CAttributeHandler* cAiPlayer::MakeNew(const RWS::CAttributePacket& attr) //
     return 0;
 }
 
+// retail 82150810 (PROVISIONAL name): cAiPlayer's prototype attribute handler (vtable 8207C0E4 slot +0x04). The prototype
+// layout is only modelled raw (sRaw_8213F968, 0xD0 bytes), so this is a free function taking the prototype as this.
+extern int sub_823925C0(void* pThis, const void* pName, const void* pDefault); // retail 823925C0 (model/name lookup)
+extern void* g_p82DE267C; // retail 82DE267C PROVISIONAL name
+extern char g_sz82C3E470[]; // retail 82C3E470 (default lookup name)
+void cAiPlayerPrototype_HandleAttributes(void* pThis, const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)pThis;
+    static_cast<cCharacterEntityIF::cCharacterEntityIFPrototype*>(pThis)->cCharacterEntityIF::cCharacterEntityIFPrototype::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAiPlayer";
+    cursor.Step(0);
+    void* pLookup = g_p82DE267C;
+    while (!cursor.IsFinished())
+    {
+        const void* d = &cursor.m_pEntry->m_Data;
+        unsigned int nType = cursor.m_pEntry->m_nType;
+        if (nType == 0)
+            *(int*)(p + 0xC0) = sub_823925C0(pLookup, d, g_sz82C3E470);
+        else if (nType == 1)
+            *(unsigned int*)(p + 0xC4) = (SwapU32(d) != 0);
+        else if (nType >= 2 && nType <= 0xD)
+            *(unsigned int*)(p + 0x90 + (nType - 2) * 4) = SwapU32(d);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
+
 // S151 batch2 small functions without a modelled class yet: free functions named by retail address.
 bool sub_82A19350();
 // retail 82160E38

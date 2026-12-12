@@ -8,6 +8,7 @@ class cJammerZone
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8238D7D0
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8238E230 (non-virtual here: the base chain is unmodelled)
 };
 
 #endif // CJAMMERZONE_H

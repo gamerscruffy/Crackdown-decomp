@@ -1,6 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\physics\cSixWheelerProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "fundamental/Memory.h"
 #include "cSixWheelerProfile.h"
+#include "fundamental/cString.h"
+#include "rws/message.h"
 
 // retail 82B2B628: static initialiser registering the class with the RWS class factory (object 8309E1D5).
 RWS_REGISTERCLASS(cSixWheelerProfile, 0x950);
@@ -32,4 +34,37 @@ RWS::CAttributeHandler* cSixWheelerProfile::MakeNew(const RWS::CAttributePacket&
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_824AC390(void* pThis, const RWS::CAttributePacket& attr); // retail 824AC390 (cLandVehicleProfile attribute handler)
+
+// retail 824B14C0
+void cSixWheelerProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cSixWheelerProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(bool*)(p + 0x79E) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 1: *(float*)(p + 0x77C) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 2: *(float*)(p + 0x930) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 3: *(float*)(p + 0x934) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 4: *(float*)(p + 0x93C) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 5: *(float*)(p + 0x938) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 6: *(float*)(p + 0x940) = SwapFloat(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    sub_824AC390(this, attr);
+    // Sends the message stored at +0x944 with the profile name (string at +0x330) as its data.
+    RWS::CMsg msg(*(RWS::CEventId*)(p + 0x944), 0);
+    msg.pData = (void*)((Fun_Runtime::cString*)(p + 0x330))->c_str();
+    msg.nNetCommID = 0;
+    RWS::SendMsg(msg);
 }

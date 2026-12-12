@@ -4,11 +4,14 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cSmokeGrenade
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82364B78
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82365258 (non-virtual here: the base chain is unmodelled)
     // retail 82364CE0. Builds the class descriptor on first use: class ID 16013, size 0x560.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82364C18 (no .pdata)
@@ -67,4 +70,26 @@ void sub_823651D8(char* p)
     sub_82362C80(p);
     if (*(unsigned char*)(p + 0x558))
         sub_82392140(p);
+}
+
+extern void sub_82363238(void* pThis, const RWS::CAttributePacket& attr); // retail 82363238 (cGrenade::HandleAttributes)
+
+// retail 82365258
+void cSmokeGrenade::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82363238(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cSmokeGrenade";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+            *(int*)(p + 0x2C0) = (int)((double)SwapFloat(&cursor.m_pEntry->m_Data) * 1000.0);
+        else if (cursor.m_pEntry->m_nType == 1)
+            *(int*)(p + 0x2C4) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

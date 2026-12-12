@@ -3,11 +3,13 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
 
 class cAudioControllerProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8226FEF8
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822700E0 (non-virtual here: the base chain is unmodelled)
     // retail 8226FFA8. Builds the class descriptor on first use: class ID 2808, size 0xA4.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -54,4 +56,34 @@ RWS::CAttributeHandler* cAudioControllerProfile::MakeNew(const RWS::CAttributePa
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile attribute handler)
+extern int sub_8226F7A0(void* pThis, const void* pData); // retail 8226F7A0 (returns cAudioBaseProfile*)
+extern void sub_8224EF40(const void* pData, void* pOut); // retail 8224EF40 (parses a "%f,%f" pair)
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+
+// retail 822700E0
+void cAudioControllerProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8226F648(this, attr);
+    if (g_c82BAA55F != 0)
+    {
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioControllerProfile";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            switch (cursor.m_pEntry->m_nType)
+            {
+            case 0: *(unsigned int*)(p + 0x60) = SwapU32(&cursor.m_pEntry->m_Data); break;
+            case 1: *(int*)(p + 0x64) = sub_8226F7A0(this, &cursor.m_pEntry->m_Data); break;
+            case 2: sub_8224EF40(&cursor.m_pEntry->m_Data, p + 0x68); break;
+            }
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+    }
 }

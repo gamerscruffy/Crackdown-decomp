@@ -5,6 +5,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cEquipment
 {
@@ -13,6 +14,7 @@ public:
     // retail 82353590. Builds the class descriptor on first use: class ID 6, size 0x4E0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352CD0 (no .pdata)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82355850 (non-virtual here: this class is modelled without its members)
 };
 
 extern Fun_Runtime::cClass* g_pClass_cEquipment; // retail 8306BBFC (cEquipment.cpp) PROVISIONAL name

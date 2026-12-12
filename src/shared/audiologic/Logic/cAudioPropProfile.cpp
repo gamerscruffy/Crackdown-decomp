@@ -3,11 +3,13 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
 
 class cAudioPropProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263F18
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8227E128 (non-virtual here: the base chain is unmodelled)
     // retail 8227DFF0. Builds the class descriptor on first use: class ID 2822, size 0xA8.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -71,4 +73,33 @@ RWS::CAttributeHandler* cAudioPropProfile::MakeNew(const RWS::CAttributePacket& 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile attribute handler)
+extern void sub_8224DE40(const void* pData, void* pA, void* pB, void* pC); // retail 8224DE40 (AudioInterface.cpp)
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+
+// retail 8227E128
+void cAudioPropProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8226F648(this, attr);
+    if (g_c82BAA55F != 0)
+    {
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioPropProfile";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            int nType = cursor.m_pEntry->m_nType;
+            if (nType >= 1 && nType <= 6)
+            {
+                int nBase = 0x60 + (nType - 1) * 0xC;
+                sub_8224DE40(&cursor.m_pEntry->m_Data, p + nBase, p + nBase + 4, p + nBase + 8);
+            }
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+    }
 }

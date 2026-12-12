@@ -4,11 +4,14 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cCWSatchelCharge
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8235E448
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8235F8C0 (non-virtual here: the base chain is unmodelled)
     // retail 8235E538. Builds the class descriptor on first use: class ID 16023, size 0x660.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235E4E8 (no .pdata)
@@ -56,4 +59,26 @@ RWS::CAttributeHandler* cCWSatchelCharge::MakeNew(const RWS::CAttributePacket& a
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82363DF8(void* pThis, const RWS::CAttributePacket& attr); // retail 82363DF8 (cExplosiveGrenade attribute handler)
+
+// retail 8235F8C0
+void cCWSatchelCharge::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82363DF8(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCWSatchelCharge";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+            *(unsigned int*)(p + 0x2C8) = SwapU32(&cursor.m_pEntry->m_Data);
+        else if (cursor.m_pEntry->m_nType == 1)
+            *(int*)(p + 0x2D0) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

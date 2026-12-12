@@ -3,11 +3,14 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cHWProjectile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8235D190
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82368610 (non-virtual here: the base chain is unmodelled)
     // retail 82366680. Builds the class descriptor on first use: class ID 17002, size 0x520.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235D208 (no .pdata)
@@ -37,3 +40,39 @@ public:
 
 // retail 82B1DE68: cHWProjectile inherits cWeaponProjectile (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cHWProjectile_cWeaponProjectile(*cHWProjectile::StaticCreateClass(), *cWeaponProjectile::StaticCreateClass());
+
+extern void sub_82355850(void* pThis, const RWS::CAttributePacket& attr); // retail 82355850 (cEquipment attribute handler)
+extern void sub_8224DE40(const void* pData, void* pA, void* pB, void* pC); // retail 8224DE40 (AudioInterface.cpp)
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+
+// retail 82368610
+void cHWProjectile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82355850(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cHWProjectile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *(bool*)(p + 0x250) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+            break;
+        case 1:
+            *(bool*)(p + 0x251) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+            break;
+        case 2:
+            *(int*)(p + 0x24C) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            if (g_c82BAA55F != 0)
+                sub_8224DE40(&cursor.m_pEntry->m_Data, p + 0x240, p + 0x244, p + 0x248);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

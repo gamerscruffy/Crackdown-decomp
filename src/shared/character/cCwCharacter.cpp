@@ -4,11 +4,13 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
+#include "rws/attributes.h"
 
 class cCwCharacter
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82298F08
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8229D640 (non-virtual here: the base chain is unmodelled)
     // retail 8229CA70. Builds the class descriptor on first use: class ID 1698, size 0x2390.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82298F80 (no .pdata)
@@ -57,4 +59,44 @@ void cExposedEnum_eCharacterStates::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nCombat", 7, 2.0f);
     ExposeSetTableNumber(this, L, "nRooftopCombat", 14, 3.0f);
     ExposeSetTableNumber(this, L, "nHandToHandCombat", 17, 4.0f);
+}
+
+extern void sub_822A61D8(void* pThis, const RWS::CAttributePacket& attr); // retail 822A61D8 (cCharacter attribute handler)
+extern int sub_8229A2D0(void* pManager, const void* pName); // retail 8229A2D0 (returns cCwCharacterStateProfile*)
+extern void* g_p82DE2584; // retail 82DE2584 PROVISIONAL name (state profile manager)
+
+// retail 8229D640
+void cCwCharacter::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_822A61D8(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCwCharacter";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        unsigned short nShort = *(const unsigned short*)&cursor.m_pEntry->m_Data;
+        nShort = (unsigned short)((nShort << 8) | (nShort >> 8));
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *(unsigned short*)(p + 0x244) = nShort;
+            break;
+        case 1:
+            *(unsigned short*)(p + 0x246) = nShort;
+            break;
+        case 2:
+            *(int*)(p + 0x240) = sub_8229A2D0(g_p82DE2584, &cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            *(bool*)(p + 0x248) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+            break;
+        case 4:
+            *(bool*)(p + 0x249) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

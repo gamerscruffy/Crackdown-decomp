@@ -3,11 +3,13 @@
 #define CEIGHTWHEELERPROFILE_H
 
 #include "rws/classfactory.h"
+#include "rws/attributes.h"
 
 class cEightWheelerProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824A9370
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824A9590 (non-virtual here: the base chain is unmodelled)
 };
 
 #endif // CEIGHTWHEELERPROFILE_H

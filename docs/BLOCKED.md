@@ -143,3 +143,32 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 8252A4F8 cSlidingDoor Spawn: tail-calls Linear_8252A6C8 with inlined 0x910 sub-object init (0x28 bytes zeroed + vtable 8207C61C); not modelled
 - 825346D8 (replay module, sends unnamed CEventId at 830B3914): module/event unmodeled; 82534000-82536000 is the replay system (.replay/.rap strings)
 - 825361D0-82537xxx replay family (cReplayBinIn/BinOut/IndentedOutput): no member-name evidence in CD2/pdb_refs, cFile/ReadFile callees unmodeled; revisit if names found
+- 8252B548 (cTrafficLight HandleAttributes): needs colour-unpack helper 822834D0 + cGlobalLightManager::RetTypeFlag signature; skipped S170.
+- 82529EE8 (cHingedSpawnDoor HandleAttributes): needs 822834D0 vector-attribute reader signature (same as 8252B548).
+- 82528598 (PROP_Duck spawn loop): deep unmodelled player/vtable chain (DAT_82de27e4+0x418), skipped S170.
+- 825478C0 (cSkillPickupManager pool-resize, 0x1C-byte slots/64-byte items): class entirely unmodelled; needs 82547610 owner first.
+- S170 probes, all unmodelled owners/helpers: 825821E8 (cTriggerComponent factory), 82585D08 (cVoAProfile factory), 8257F450 (cTargeting init), 825603A0 (cScriptManager realloc), 825F65C0+ (cParticleEffectNode.h factories, ctors unnamed), 821698C8 (cTraversalService deque insert), 821504C8 (cAiPlayer attack test; 82155980/822B75C0/8214BE50 unmodelled).
+- 82272AD0 cAudioEngineProfile ctor: needs unmodelled sub_8213BFF8 string init, AudioPlatform helpers 82258948/82258F28; skipped (S170)
+- 8226F648 cAudioBaseProfile handler: cString/std::string assign + cMemoryBlock helpers unmodelled; skipped (S170)
+- cProfileData*/cAnimationProfile handlers (8223B6B0, 82213E88, ...): need std::map<int,...>::operator[] 82248B30 + setters 82214A80/82214AE8 (animation profile module unmodelled); skipped (S170)
+- 8238E390 zone base attribute handler (shared by cJammerZone/cRollItGoalZone): base class unnamed + 8213BB60 matrix reader unmodelled; skipped (S170)
+8235E0B0 cCWHeavyWeapon handler: needs cString/assign helpers (8213C638/8213C1C0/8213BFF8)
+82355850 cEquipment handler: case 3 needs cString/assign helpers (8213C638/8213C1C0/8213BFF8) + 82355488
+825B6F48 cTracers handler: std::vector<0x50> helpers 825FA438/8239D8F8/825F5CD0 unmodelled
+824B14C0 cSixWheelerProfile handler: trailing RWS::_SendMsg 82710498 unmodelled
+8229C500 cCwTransCharacter handler: virtual-slot dispatch switch (slots 0x38-0x44), skipped
+- 825D9E58 cVFXSurfaceProfile::HandleAttributes: cString helpers 8213C638/8213BFF8 + 825F55A8, global 0x68-byte record table.
+- 82271E60 cAudioEmitterProfile::HandleAttributes (1864 B): sscanf/alloc sub-modules 82381650/82258948/82258F28/82259250/8224EF40 unmodelled; skipped.
+- 8251B480 cProp::HandleAttributes (3280 B): ~40 cases fine, but tail is VMX matrix build (RotateSet + sub_82378A70 x3, 822834D0 vec reader, 825E3E60/825B9ED0 lookups) unmodelled; skipped.
+82498170 cTrajectory: constructor (not handler), class unmodelled, base 8298C6C8 unmodelled
+825D6A70 cAmbientVFXSpawner handler: unmodelled +0x7c effect instance vcall 0xAC, 8229AE88, 825D6BB0
+82133618 cSpawnPoint handler: 1892B, unmodelled singletons/RTTI checks, 823925C0/8239E560/821305A0
+825BBFA0 cLightData handler: 2908B, 822834D0 vector reader + Mtx::RotateSet + 825B9CE8
+8224E3C0 cAudioSurfaceProfile handler: 2940B, 8224EF40/8224DE40 stack triples, 0x534 record table
+822746F8 cAudioLandVehicleProfile handler: 2220B, 822834D0 + 8224F040 SetPair + nested slot lookups
+825BD0B8 cAfterLightData handler: 822834D0 vector reader + RotateSet (same as 825BBFA0)
+82492448 cPhysicsUniverse handler: VMX gravity vector store at 830987F0, 8298D768, 8248E8A8
+- 824AC390 cLandVehicleProfile::HandleAttributes (1436 B): dispatches to 824AC930/824ACF10/824AD428 sub-handlers, big post-processing with VMX stores; class unmodelled.
+- 824B1AD0 cCarDamageProfile::HandleAttributes (2416 B): 12 cases use 822834D0 (vector read, 16-byte aligned copy).
+- 821E3508 cAIAnimEventProfile / 82213E88 cAnimationProfile handlers: resource-handle ops 827101E0/82710028/8270FD48/827102D0 unmodelled.
+- 824B0A50 cRigidBodyProfile::HandleAttributes (2128 B): ~20 cases use 822834D0 vector reads plus nested switches.

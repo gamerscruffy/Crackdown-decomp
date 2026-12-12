@@ -4,11 +4,14 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cGrenade
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363238 (non-virtual here: the base chain is unmodelled)
     // retail 82361E08. Builds the class descriptor on first use: class ID 16010, size 0x550.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82353488 (no .pdata)
@@ -38,3 +41,37 @@ public:
 
 // retail 82B1D588: cGrenade inherits cWeapon (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGrenade_cWeapon(*cGrenade::StaticCreateClass(), *cWeapon::StaticCreateClass());
+
+extern void sub_82369D90(void* pThis, const RWS::CAttributePacket& attr); // retail 82369D90 (cWeapon attribute handler)
+extern void sub_8224DE40(const void* pData, void* pA, void* pB, void* pC); // retail 8224DE40 (AudioInterface.cpp)
+
+// retail 82363238
+void cGrenade::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82369D90(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cGrenade";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *(int*)(p + 0x2A0) = (int)((double)SwapFloat(&cursor.m_pEntry->m_Data) * 1000.0);
+            break;
+        case 1:
+            *(unsigned int*)(p + 0x2A4) = SwapU32(&cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            *(int*)(p + 0x2A8) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, p + 0x2AC, p + 0x2B0, p + 0x2B4);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

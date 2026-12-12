@@ -7,6 +7,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cLift
 {
@@ -60,4 +62,37 @@ RWS::CAttributeHandler* cLift::MakeNew(const RWS::CAttributePacket& attr) // ret
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// PROVISIONAL name: the cLift prototype (members at 0x2B0.. only partly known; base cPrismaticProp prototype is local to cPrismaticProp.cpp).
+class cLiftPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82532158
+};
+
+extern void sub_82525248(void* pThis, const RWS::CAttributePacket& attr); // retail 82525248 (cPrismaticPropPrototype::HandleAttributes)
+
+// retail 82532158
+void cLiftPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82525248(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cLift";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(int*)(p + 0x2cc) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 1: *(int*)(p + 0x2c0) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 2: *(int*)(p + 0x2c4) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 3: *(int*)(p + 0x2c8) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    *(float*)(p + 0x2b8) = 3.5f;
 }

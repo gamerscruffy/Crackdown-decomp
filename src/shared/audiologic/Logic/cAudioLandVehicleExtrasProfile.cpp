@@ -3,11 +3,13 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
 
 class cAudioLandVehicleExtrasProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263678
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82274378 (non-virtual here: the base chain is unmodelled)
     // retail 82274240. Builds the class descriptor on first use: class ID 2805, size 0x18C.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -58,4 +60,39 @@ RWS::CAttributeHandler* cAudioLandVehicleExtrasProfile::MakeNew(const RWS::CAttr
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile attribute handler)
+extern void sub_8224EF40(const void* pData, void* pOut); // retail 8224EF40 (parses a "%f,%f" pair)
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+
+// retail 82274378
+void cAudioLandVehicleExtrasProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8226F648(this, attr);
+    if (g_c82BAA55F != 0)
+    {
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioLandVehicleExtrasProfile";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            char* pOut;
+            switch (cursor.m_pEntry->m_nType)
+            {
+            case 0: pOut = p + 0x60; break;
+            case 1: pOut = p + 0x9c; break;
+            case 2: pOut = p + 0xd8; break;
+            case 3: pOut = p + 0x114; break;
+            case 4: pOut = p + 0x150; break;
+            default: goto next;
+            }
+            sub_8224EF40(&cursor.m_pEntry->m_Data, pOut);
+        next:
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+    }
 }

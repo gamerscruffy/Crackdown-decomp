@@ -3,11 +3,14 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "vfx/cGlobalLightManager.h"
 
 class cLandVehicle
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824805B0
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824CBE88 (non-virtual here: the base chain is unmodelled)
     // retail 824C54D8. Builds the class descriptor on first use: class ID 1602, size 0x17F0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480628 (no .pdata)
@@ -37,3 +40,38 @@ public:
 
 // retail 82B2BBE0: cLandVehicle inherits cVehicle (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLandVehicle_cVehicle(*cLandVehicle::StaticCreateClass(), *cVehicle::StaticCreateClass());
+
+extern void sub_824DDF70(void* pThis, const RWS::CAttributePacket& attr); // retail 824DDF70 (cVehicle attribute handler)
+
+// retail 824CBE88
+void cLandVehicle::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_824DDF70(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cLandVehicle";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        const char* pName = (const char*)&cursor.m_pEntry->m_Data;
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(bool*)(p + 0x289) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 1: *(bool*)(p + 0x288) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 2: *(unsigned int*)(p + 0x28C) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 3: *(char*)(p + 0x280) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName); break;
+        case 4: *(char*)(p + 0x281) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName); break;
+        case 5:
+            *(char*)(p + 0x282) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName);
+            *(char*)(p + 0x283) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName);
+            break;
+        case 6: *(char*)(p + 0x284) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName); break;
+        case 7: *(char*)(p + 0x285) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName); break;
+        case 8: *(char*)(p + 0x286) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName); break;
+        case 9: *(char*)(p + 0x287) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag(pName); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

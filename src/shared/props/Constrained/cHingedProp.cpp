@@ -3,6 +3,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cHingedProp
 {
@@ -37,3 +38,36 @@ public:
 
 // retail 82B2F7C0: cHingedProp inherits cPivotBasedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cHingedProp_cPivotBasedProp(*cHingedProp::StaticCreateClass(), *cPivotBasedProp::StaticCreateClass());
+
+// PROVISIONAL name: the cHingedProp prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).
+class cHingedPropPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82521F58
+};
+
+extern void sub_8251B480(void* pThis, const RWS::CAttributePacket& attr); // retail 8251B480 (cProp prototype HandleAttributes)
+extern char Glob_820EE2E4[]; // retail 820EE2E4 (1/360)
+extern char Glob_82C62BE8[]; // retail 82C62BE8
+
+// retail 82521F58
+void cHingedPropPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8251B480(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cHingedProp";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 2: *(float*)(p + 0x2b0) = (*(float*)Glob_82C62BE8 * *(float*)Glob_820EE2E4) * SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 3: *(float*)(p + 0x2b4) = (*(float*)Glob_82C62BE8 * *(float*)Glob_820EE2E4) * SwapFloat(&cursor.m_pEntry->m_Data); break;
+        case 4: *(bool*)(p + 0x2b8) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

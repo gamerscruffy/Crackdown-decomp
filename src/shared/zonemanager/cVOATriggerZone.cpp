@@ -10,6 +10,7 @@ class cVOATriggerZone
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826A13A8
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 826A1748 (non-virtual here: the base chain is unmodelled)
     // retail 826A10C8. Builds the class descriptor on first use: class ID 1045, size 0x320.
     static Fun_Runtime::cClass* StaticCreateClass();
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A2110 (script name)
@@ -70,4 +71,27 @@ bool cVOATriggerZone::IsInTriggerZone(cNonGameBase* pObject) const
         return pVolume->Virtual_28(pSubject);
     }
     return false;
+}
+
+extern void sub_826A1880(void* pThis, const RWS::CAttributePacket& attr); // retail 826A1880 (attribute handler of the trigger-zone base)
+
+// retail 826A1748
+void cVOATriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    int aTable[6] = { 10, 11, 12, 13, 14, 15 };
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cVOATriggerZone";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+            *(int*)(p + 0x314) = aTable[SwapU32(&cursor.m_pEntry->m_Data)];
+        else if (cursor.m_pEntry->m_nType == 2)
+            *(unsigned int*)(p + 0x318) = SwapU32(&cursor.m_pEntry->m_Data);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    sub_826A1880(this, attr);
 }

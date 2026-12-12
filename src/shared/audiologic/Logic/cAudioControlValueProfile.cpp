@@ -3,11 +3,13 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
 
 class cAudioControlValueProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263A30
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822703B8 (non-virtual here: the base chain is unmodelled)
     // retail 822701E0. Builds the class descriptor on first use: class ID 2809, size 0x64.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -55,4 +57,28 @@ RWS::CAttributeHandler* cAudioControlValueProfile::MakeNew(const RWS::CAttribute
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile attribute handler)
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+
+// retail 822703B8
+void cAudioControlValueProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8226F648(this, attr);
+    if (g_c82BAA55F != 0)
+    {
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioControlValueProfile";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            if (cursor.m_pEntry->m_nType == 0)
+                *(unsigned int*)(p + 0x60) = SwapU32(&cursor.m_pEntry->m_Data);
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+    }
 }

@@ -18,6 +18,7 @@ class cDynamicBody : public cUnmodelledVirtuals<0x3A8 / 4>
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247FE80
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82488CD8 (non-virtual here: the base chain is unmodelled)
     // retail 82484738. Builds the class descriptor on first use: class ID 1605, size 0x480.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247FEE8 (no .pdata)

@@ -4,6 +4,9 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "fundamental/Vector.h"
+#include "vfx/cGlobalLightManager.h"
 
 class cTrafficLight
 {
@@ -56,4 +59,49 @@ RWS::CAttributeHandler* cTrafficLight::MakeNew(const RWS::CAttributePacket& attr
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// PROVISIONAL name: the cTrafficLight prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).
+class cTrafficLightPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8252B548
+};
+
+extern void sub_8251B480(void* pThis, const RWS::CAttributePacket& attr); // retail 8251B480 (cProp prototype HandleAttributes)
+
+// retail 8252B548
+void cTrafficLightPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8251B480(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cTrafficLight";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *(unsigned int*)(p + 0x2b0) = SwapU32(&cursor.m_pEntry->m_Data);
+            break;
+        case 1:
+            *(char*)(p + 0x2c0) = ((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag((const char*)&cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+        case 3:
+        case 4:
+        {
+            Fun_Runtime::Vec3 v = RWS::ReadEntryVector(*cursor.m_pEntry);
+            unsigned char* d = (unsigned char*)(p + 0x2b4 + (cursor.m_pEntry->m_nType - 2) * 4);
+            d[0] = (unsigned char)(v.X() * 255.0);
+            d[1] = (unsigned char)(v.Y() * 255.0);
+            d[2] = (unsigned char)(v.Z() * 255.0);
+            break;
+        }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

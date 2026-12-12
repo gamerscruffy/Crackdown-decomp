@@ -4,6 +4,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "fundamental/Vector.h"
 
 class cHingedSpawnDoor
 {
@@ -80,4 +82,40 @@ void sub_82521078(int* p)
 {
     ((void (*)(int*))(*(void***)(p))[0x4B8 / 4])(p);
     ToggleMode518950(p);
+}
+
+// PROVISIONAL name: the cHingedSpawnDoor prototype (members at 0x2C0.. only partly known; base cHingedProp prototype is local to cHingedProp.cpp).
+class cHingedSpawnDoorPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82529EE8
+};
+
+extern void sub_82521F58(void* pThis, const RWS::CAttributePacket& attr); // retail 82521F58 (cHingedPropPrototype::HandleAttributes)
+
+// retail 82529EE8
+void cHingedSpawnDoorPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82521F58(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cHingedSpawnDoor";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            *(Fun_Runtime::Vec3*)(p + 0x2c0) = RWS::ReadEntryVector(*cursor.m_pEntry);
+            float* v = (float*)(p + 0x2c0);
+            float y = v[1];
+            float z = v[2];
+            v[0] = -v[0];
+            v[1] = -y;
+            v[2] = -z;
+            v[3] = 0.0f;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

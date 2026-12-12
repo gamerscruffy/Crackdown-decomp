@@ -1,6 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\physics\cEightWheelerProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "fundamental/Memory.h"
 #include "cEightWheelerProfile.h"
+#include "fundamental/cString.h"
+#include "rws/message.h"
 
 // retail 82B2B458: static initialiser registering the class with the RWS class factory (object 8309E1CC).
 RWS_REGISTERCLASS(cEightWheelerProfile, 0x940);
@@ -32,4 +34,29 @@ RWS::CAttributeHandler* cEightWheelerProfile::MakeNew(const RWS::CAttributePacke
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_824AC390(void* pThis, const RWS::CAttributePacket& attr); // retail 824AC390 (cLandVehicleProfile attribute handler)
+
+// retail 824A9590
+void cEightWheelerProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cEightWheelerProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+            *(float*)(p + 0x77C) = SwapFloat(&cursor.m_pEntry->m_Data);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    sub_824AC390(this, attr);
+    // Sends the message stored at +0x930 with the profile name (string at +0x330) as its data.
+    RWS::CMsg msg(*(RWS::CEventId*)(p + 0x930), 0);
+    msg.pData = (void*)((Fun_Runtime::cString*)(p + 0x330))->c_str();
+    msg.nNetCommID = 0;
+    RWS::SendMsg(msg);
 }

@@ -5,6 +5,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "physics/cDynamicBody.h"
+#include "rws/attributes.h"
 
 
 Fun_Runtime::cClass* cDynamicBody::StaticCreateClass()
@@ -72,4 +73,79 @@ bool cDynamicBody::IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, sFloat
 bool cDynamicBody::CanAttackTarget(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget, unsigned int nFlags, bool bCheck)
 {
     return CanAttackTarget(pOwner, pTarget, Fun_Runtime::Vec3(vFrom.x, vFrom.y, vFrom.z), Fun_Runtime::Vec3(vTarget.x, vTarget.y, vTarget.z), nFlags, bCheck);
+}
+
+extern void sub_82397EA0(void* pThis, const RWS::CAttributePacket& attr); // retail 82397EA0 (cGameBasePrototype::HandleAttributes)
+
+// retail 82488CD8
+void cDynamicBody::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82397EA0(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cDynamicBody";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            switch (SwapU32(&cursor.m_pEntry->m_Data))
+            {
+            case 0: *(char*)(p + 0x1A0) = 7; break;
+            default: *(char*)(p + 0x1A0) = 2; break;
+            case 2: *(char*)(p + 0x1A0) = 3; break;
+            case 3: *(char*)(p + 0x1A0) = 4; break;
+            case 4: *(char*)(p + 0x1A0) = 5; break;
+            case 5: *(char*)(p + 0x1A0) = 6; break;
+            }
+            break;
+        case 1:
+        {
+            float fValue = SwapFloat(&cursor.m_pEntry->m_Data);
+            *(float*)(p + 0x180) = fValue;
+            if ((double)fValue <= 0.01)
+                *(float*)(p + 0x1B4) = 1.0f;
+            else
+                *(float*)(p + 0x1B4) = (float)(1.0 / (double)fValue);
+            break;
+        }
+        case 2: *(unsigned int*)(p + 0x18C) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 3: *(unsigned int*)(p + 0x190) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 4: *(unsigned int*)(p + 0x184) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 5: *(unsigned int*)(p + 0x188) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 6: *(unsigned int*)(p + 0x19C) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 7:
+        {
+            unsigned int nByte = ((const unsigned char*)&cursor.m_pEntry->m_Data)[0];
+            *(unsigned char*)(p + 0x1B0) = (unsigned char)nByte;
+            if (nByte < 0x1E)
+                *(unsigned char*)(p + 0x1B0) = 0x1E;
+            break;
+        }
+        case 8: *(unsigned char*)(p + 0x1B1) = ((const unsigned char*)&cursor.m_pEntry->m_Data)[0]; break;
+        case 9:
+        {
+            Fun_Runtime::Vec3 v = RWS::ReadEntryVector(*cursor.m_pEntry);
+            float* pf = (float*)((unsigned int)(p + 0xE0) & 0xFFFFFFF0);
+            pf[0] = (float)((double)v.X() * 0.01);
+            pf[1] = (float)((double)v.Y() * 0.01);
+            pf[2] = (float)((double)v.Z() * 0.01);
+            pf[3] = 0.0f;
+            break;
+        }
+        case 10: *(bool*)(p + 0x1B2) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0xB: *(unsigned int*)(p + 0x1E0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0xC: *(unsigned int*)(p + 0x1E4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0xD: *(bool*)(p + 0x1E8) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0xE: *(bool*)(p + 0x1E9) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0xF: *(bool*)(p + 0x1B9) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0x10: *(bool*)(p + 0x1BA) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0x11: *(bool*)(p + 0x1BB) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0x12: *(bool*)(p + 0x1BC) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

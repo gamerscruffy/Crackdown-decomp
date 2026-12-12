@@ -8,6 +8,9 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "equipment/cEquipment.h"
+#include "fundamental/cString.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include <wchar.h>
 
 Fun_Runtime::cClass* cEquipment::StaticCreateClass()
 {
@@ -27,3 +30,55 @@ GOM_REGISTER_SPAWNABLE(cEquipment);
 
 // retail 82B1C778: cEquipment inherits cDynamicBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cEquipment_cDynamicBody(*cEquipment::StaticCreateClass(), *cDynamicBody::StaticCreateClass());
+
+extern void sub_82488CD8(void* pThis, const RWS::CAttributePacket& attr); // retail 82488CD8 (cDynamicBody attribute handler)
+extern int sub_825E3E60(void* pObj, const void* pData); // retail 825E3E60
+extern void* g_p82D9D8F0; // retail 82D9D8F0 PROVISIONAL name
+extern wchar_t g_wsz82097A9C[]; // retail 82097A9C PROVISIONAL name (compared with the equipment name)
+extern int sub_82355488(const wchar_t* pName); // retail 82355488 (equipment name to type id)
+
+// retail 82355850
+void cEquipment::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82488CD8(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cEquipment";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(int*)(p + 0x22C) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 1: *(int*)(p + 0x230) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 2:
+        {
+            unsigned short n = *(const unsigned short*)&cursor.m_pEntry->m_Data;
+            *(unsigned short*)(p + 0x1F8) = (unsigned short)((n << 8) | (n >> 8));
+            break;
+        }
+        case 3:
+        {
+            Fun_Runtime::cString& name = *(Fun_Runtime::cString*)(p + 0x20C);
+            {
+                Fun_Runtime::cString str((const char*)&cursor.m_pEntry->m_Data);
+                name.assign(str, 0, Fun_Runtime::cString::npos);
+            }
+            const wchar_t* pName = name.c_str();
+            if (wcscmp(pName, g_wsz82097A9C) == 0)
+                *(int*)(p + 0x228) = 0x23A;
+            else
+                *(int*)(p + 0x228) = sub_82355488(pName);
+            break;
+        }
+        case 4: *(bool*)(p + 0x204) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 5: *(unsigned int*)(p + 0x1FC) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 6: *(unsigned int*)(p + 0x200) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 7: *(unsigned int*)(p + 0x1F0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 8: *(unsigned int*)(p + 0x1F4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

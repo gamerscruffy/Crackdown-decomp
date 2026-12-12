@@ -4,6 +4,9 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include <string.h>
 
 class cCWWeapon
 {
@@ -12,6 +15,7 @@ public:
     // retail 8235F9A0. Builds the class descriptor on first use: class ID 16002, size 0x5A0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82357FE0 (no .pdata)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82361830 (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cCWWeapon::StaticCreateClass()
@@ -38,3 +42,53 @@ public:
 
 // retail 82B1D328: cCWWeapon inherits cWeapon (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCWWeapon_cWeapon(*cCWWeapon::StaticCreateClass(), *cWeapon::StaticCreateClass());
+
+extern void sub_82369D90(void* pThis, const RWS::CAttributePacket& attr); // retail 82369D90 (cWeapon attribute handler)
+extern int sub_8226F7A0(void* pThis, const void* pData); // retail 8226F7A0
+
+// retail 82361830
+void cCWWeapon::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82369D90(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCWWeapon";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(int*)(p + 0x2A0) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 1: *(unsigned int*)(p + 0x2EC) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 2: *(unsigned int*)(p + 0x2F0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 3: *(unsigned int*)(p + 0x2F4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 4: *(unsigned int*)(p + 0x2F8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 5: *(unsigned int*)(p + 0x2FC) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 6: *(unsigned int*)(p + 0x2A8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 7: *(unsigned int*)(p + 0x2AC) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 8: *(unsigned int*)(p + 0x2B4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 9: *(unsigned int*)(p + 0x2B8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 10: *(unsigned int*)(p + 0x2B0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 11: *(unsigned int*)(p + 0x2BC) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 12: *(unsigned int*)(p + 0x2C0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 13: *(unsigned int*)(p + 0x2C4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 14: *(unsigned int*)(p + 0x2C8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 15: *(unsigned int*)(p + 0x2CC) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 16: *(unsigned int*)(p + 0x2D0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 17: *(unsigned int*)(p + 0x2D4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 18: *(unsigned int*)(p + 0x2D8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 19: *(unsigned int*)(p + 0x2A4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 21: *(unsigned int*)(p + 0x2DC) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 22: *(unsigned int*)(p + 0x2E0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 23: *(unsigned int*)(p + 0x2E4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 24: *(unsigned int*)(p + 0x2E8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0x14:
+            if (strlen((const char*)&cursor.m_pEntry->m_Data) != 0)
+                *(int*)(p + 0x300) = sub_8226F7A0(this, &cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

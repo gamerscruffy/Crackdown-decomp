@@ -3,11 +3,13 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cExplosiveGrenade
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8235E2E8
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363DF8 (non-virtual here: the base chain is unmodelled)
     // retail 823633B8. Builds the class descriptor on first use: class ID 16011, size 0x5B0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235E360 (no .pdata)
@@ -37,3 +39,24 @@ public:
 
 // retail 82B1D7E8: cExplosiveGrenade inherits cGrenade (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cExplosiveGrenade_cGrenade(*cExplosiveGrenade::StaticCreateClass(), *cGrenade::StaticCreateClass());
+
+extern void sub_82363238(void* pThis, const RWS::CAttributePacket& attr); // retail 82363238 (cGrenade attribute handler)
+
+// retail 82363DF8
+void cExplosiveGrenade::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82363238(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cExplosiveGrenade";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        unsigned int nType = cursor.m_pEntry->m_nType;
+        if (nType <= 4)
+            *(char*)(p + 0x2C0 + nType) = *(const char*)&cursor.m_pEntry->m_Data;
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

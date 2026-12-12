@@ -3,11 +3,13 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
 
 class cAudioRWSToolsProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8227CCE0
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8227CEC0 (non-virtual here: the base chain is unmodelled)
     // retail 8227CD88. Builds the class descriptor on first use: class ID 2818, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -53,4 +55,40 @@ RWS::CAttributeHandler* cAudioRWSToolsProfile::MakeNew(const RWS::CAttributePack
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile attribute handler)
+extern void sub_82256578(); // retail 82256578
+extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
+extern int g_i82BAA620; // retail 82BAA620 PROVISIONAL name
+extern char g_c82DE2449; // retail 82DE2449 PROVISIONAL name
+extern char g_c82DE239E; // retail 82DE239E PROVISIONAL name
+
+// retail 8227CEC0
+void cAudioRWSToolsProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    sub_8226F648(this, attr);
+    if (g_c82BAA55F != 0)
+    {
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioRWSToolsProfile";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            if (cursor.m_pEntry->m_nType == 0)
+            {
+                bool bWasSet = -1 < g_i82BAA620;
+                g_i82BAA620 = g_i82BAA620 + 1;
+                if (bWasSet && g_c82DE2449 != 0)
+                {
+                    g_c82DE239E = 1;
+                    g_c82BAA55F = 1;
+                    sub_82256578();
+                }
+            }
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+    }
 }

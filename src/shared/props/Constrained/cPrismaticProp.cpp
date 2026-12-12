@@ -3,6 +3,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cPrismaticProp
 {
@@ -37,3 +38,35 @@ public:
 
 // retail 82B2FEA0: cPrismaticProp inherits cPivotBasedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPrismaticProp_cPivotBasedProp(*cPrismaticProp::StaticCreateClass(), *cPivotBasedProp::StaticCreateClass());
+
+// PROVISIONAL name: the cPrismaticProp prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).
+class cPrismaticPropPrototype
+{
+public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82525248
+};
+
+extern void sub_8251B480(void* pThis, const RWS::CAttributePacket& attr); // retail 8251B480 (cProp prototype HandleAttributes)
+
+// retail 82525248
+void cPrismaticPropPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8251B480(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cPrismaticProp";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 2: *(unsigned int*)(p + 0x2b0) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 3: *(unsigned int*)(p + 0x2b4) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 4: *(unsigned int*)(p + 0x2b8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 5: *(unsigned int*)(p + 0x2bc) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

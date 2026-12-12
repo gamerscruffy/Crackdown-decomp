@@ -3,6 +3,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "fundamental/cString.h"
+#include "rws/attributes.h"
 
 class cCWHeavyWeapon
 {
@@ -11,6 +13,7 @@ public:
     // retail 8235D3D8. Builds the class descriptor on first use: class ID 17001, size 0x5B0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235CEE8 (no .pdata)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8235E0B0 (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cCWHeavyWeapon::StaticCreateClass()
@@ -64,4 +67,38 @@ RWS::CAttributeHandler* cCWHeavyWeapon::MakeNew(const RWS::CAttributePacket& att
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82361830(void* pThis, const RWS::CAttributePacket& attr); // retail 82361830 (cCWWeapon attribute handler)
+
+// retail 8235E0B0
+void cCWHeavyWeapon::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82361830(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCWHeavyWeapon";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(char*)(p + 0x334) = *(const char*)&cursor.m_pEntry->m_Data; break;
+        case 1: *(char*)(p + 0x335) = *(const char*)&cursor.m_pEntry->m_Data; break;
+        case 2: *(char*)(p + 0x336) = *(const char*)&cursor.m_pEntry->m_Data; break;
+        case 3: *(char*)(p + 0x337) = *(const char*)&cursor.m_pEntry->m_Data; break;
+        case 4: *(char*)(p + 0x338) = *(const char*)&cursor.m_pEntry->m_Data; break;
+        case 5: *(unsigned int*)(p + 0x310) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 6:
+        {
+            Fun_Runtime::cString str((const char*)&cursor.m_pEntry->m_Data);
+            ((Fun_Runtime::cString*)(p + 0x318))->assign(str, 0, Fun_Runtime::cString::npos);
+            break;
+        }
+        case 7: *(unsigned int*)(p + 0x314) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

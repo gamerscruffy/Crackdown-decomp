@@ -8,6 +8,7 @@ class cRollItGoalZone
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8238E808
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8238F100 (non-virtual here: the base chain is unmodelled)
 };
 
 #endif // CROLLITGOALZONE_H

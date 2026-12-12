@@ -4,6 +4,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "fundamental/cString.h"
+#include "rws/attributes.h"
 
 class cCar
 {
@@ -12,6 +14,7 @@ public:
     // retail 824C2008. Builds the class descriptor on first use: class ID 16, size 0x1BA0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480970 (no .pdata)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824C5378 (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cCar::StaticCreateClass()
@@ -54,4 +57,32 @@ RWS::CAttributeHandler* cCar::MakeNew(const RWS::CAttributePacket& attr) // reta
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_824CBE88(void* pThis, const RWS::CAttributePacket& attr); // retail 824CBE88 (cLandVehicle attribute handler)
+
+// retail 824C5378
+void cCar::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_824CBE88(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCar";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            Fun_Runtime::cString str((const char*)&cursor.m_pEntry->m_Data);
+            ((Fun_Runtime::cString*)(p + 0x1F0))->assign(str, 0, Fun_Runtime::cString::npos);
+        }
+        else if (cursor.m_pEntry->m_nType == 1)
+        {
+            Fun_Runtime::cString str((const char*)&cursor.m_pEntry->m_Data);
+            ((Fun_Runtime::cString*)(p + 0x20C))->assign(str, 0, Fun_Runtime::cString::npos);
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

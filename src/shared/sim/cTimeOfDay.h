@@ -39,6 +39,7 @@ public:
 
     unsigned int AddTimeOfDayEvent(unsigned int nUnknown1C, float fTime, bool bUnknown28); // retail 82567018 (script name)
     void SetPhase(float fPhase);                                         // retail 82566D00 (script name)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825665D8 (non-virtual here: the base chain is unmodelled)
     void OnDawn(); // retail 82566E28 PROVISIONAL name, declared only
     void OnDusk(); // retail 82566F20 PROVISIONAL name, declared only
     bool IsDaylight(float fPhase) const { return fPhase > m_fDawn && fPhase < m_fDusk; } // PROVISIONAL name

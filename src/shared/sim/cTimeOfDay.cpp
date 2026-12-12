@@ -4,6 +4,7 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
+#include "rws/attributes.h"
 #include "fundamental/cClass.h"
 #include "sim/cTimeOfDay.h"
 #include <math.h>
@@ -103,4 +104,43 @@ void cTimeOfDay::SetPhase(float fPhase)
 unsigned int cTimeOfDay::AddTimeOfDayEvent(unsigned int nUnknown1C, float fTime, bool bUnknown28)
 {
     return m_Events.insert(cTODNotification(nUnknown1C, fTime, bUnknown28))->m_nID;
+}
+
+extern float g_f82BA7AD0; // retail 82BA7AD0 PROVISIONAL name
+
+// retail 825665D8. Attribute 0: length setting (scaled by 0.1, clamped to 0.05..1440) stored at +0x4C; 1: dawn; 2: dusk.
+void cTimeOfDay::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cTimeOfDay";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            if (g_f82BA7AD0 < 0.0f)
+            {
+                float fValue = SwapFloat(&cursor.m_pEntry->m_Data) * 0.1f;
+                float fMax = 1440.0f;
+                float fMin = 0.05f;
+                const float* pResult = &fValue;
+                if (fValue > fMax)
+                    pResult = &fMax;
+                else if (fValue < fMin)
+                    pResult = &fMin;
+                *(float*)((char*)this + 0x4c) = *pResult;
+            }
+            break;
+        case 1:
+            m_fDawn = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            m_fDusk = SwapFloat(&cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

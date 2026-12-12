@@ -4,11 +4,13 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cAmmoBox
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82355B98
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82355F70 (non-virtual here: the base chain is unmodelled)
     // retail 82355D18. Builds the class descriptor on first use: class ID 129, size 0x4F0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82355C48 (no .pdata)
@@ -65,4 +67,31 @@ RWS::CAttributeHandler* cAmmoBox::MakeNew(const RWS::CAttributePacket& attr) // 
 bool sub_82354AB8(void* p)
 {
     return !((bool (*)(void*))(*(void***)(p))[0x478 / 4])(p);
+}
+
+extern void sub_82355850(void* pThis, const RWS::CAttributePacket& attr); // retail 82355850 (cEquipment attribute handler)
+
+// retail 82355F70
+void cAmmoBox::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82355850(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAmmoBox";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        unsigned int nType = cursor.m_pEntry->m_nType;
+        unsigned short nVal = *(const unsigned short*)&cursor.m_pEntry->m_Data;
+        nVal = (unsigned short)((nVal << 8) | (nVal >> 8));
+        if (nType == 0)
+            *(unsigned short*)(p + 0x240) = nVal;
+        else if (nType == 1)
+            *(unsigned short*)(p + 0x242) = nVal;
+        else if (nType < 3)
+            *(unsigned short*)(p + 0x244) = nVal;
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

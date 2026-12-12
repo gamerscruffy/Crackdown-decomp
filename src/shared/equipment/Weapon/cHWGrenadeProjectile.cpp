@@ -3,11 +3,13 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
 
 class cHWGrenadeProjectile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823653E0
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82366478 (non-virtual here: the base chain is unmodelled)
     // retail 82365580. Builds the class descriptor on first use: class ID 17013, size 0x530.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82365490 (no .pdata)
@@ -57,4 +59,40 @@ RWS::CAttributeHandler* cHWGrenadeProjectile::MakeNew(const RWS::CAttributePacke
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82368610(void* pThis, const RWS::CAttributePacket& attr); // retail 82368610 (cHWProjectile attribute handler)
+
+// retail 82366478
+void cHWGrenadeProjectile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82368610(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cHWGrenadeProjectile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *(unsigned int*)(p + 0x260) = SwapU32(&cursor.m_pEntry->m_Data);
+            break;
+        case 1:
+            *(unsigned int*)(p + 0x264) = SwapU32(&cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            *(unsigned int*)(p + 0x268) = SwapU32(&cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            *(int*)(p + 0x270) = (int)((double)SwapFloat(&cursor.m_pEntry->m_Data) * 1000.0);
+            break;
+        case 4:
+            *(unsigned int*)(p + 0x26C) = SwapU32(&cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

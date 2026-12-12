@@ -3,6 +3,8 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/cString.h"
+#include "rws/attributes.h"
 
 class cVFXSurfaceProfile
 {
@@ -10,6 +12,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D9C58
     // retail 825D9D10. Builds the class descriptor on first use: class ID 5476, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D9E58 (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cVFXSurfaceProfile::StaticCreateClass()
@@ -55,4 +58,77 @@ RWS::CAttributeHandler* cVFXSurfaceProfile::MakeNew(const RWS::CAttributePacket&
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern char g_aSurfaceRecs[]; // retail 83194EF0 PROVISIONAL name: table of 0x68-byte surface records
+extern char g_a831982F0[]; // retail 831982F0 PROVISIONAL name
+extern void* g_p82D9D8F0; // retail 82D9D8F0 PROVISIONAL name
+extern int sub_825E3E60(void* pObj, const void* pData); // retail 825E3E60
+extern int sub_825D9A80(const void* pData); // retail 825D9A80
+extern void sub_825F55A8(void* pOut, void* pObj, const Fun_Runtime::cString& str); // retail 825F55A8
+
+static inline char* Rec(const char* p)
+{
+    return g_aSurfaceRecs + (*(unsigned int*)(p + 0x100) & 0xFFFF) * 0x68;
+}
+
+// retail 825D9E58
+void cVFXSurfaceProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    char* rec;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cVFXSurfaceProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            unsigned int n = SwapU32(&cursor.m_pEntry->m_Data);
+            *(unsigned int*)(p + 0x100) = n;
+            if (g_aSurfaceRecs[n * 0x68] == 0)
+                g_aSurfaceRecs[n * 0x68] = 1;
+            break;
+        }
+        case 1:
+        {
+            char buf[16];
+            Fun_Runtime::cString str((const char*)&cursor.m_pEntry->m_Data);
+            sub_825F55A8(buf, g_a831982F0, str);
+            break;
+        }
+        case 0x2: rec = Rec(p); *(int*)(rec + 0x4) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x3: rec = Rec(p); *(int*)(rec + 0x8) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x4: rec = Rec(p); *(int*)(rec + 0xC) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x5: rec = Rec(p); *(int*)(rec + 0x10) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x6: rec = Rec(p); *(int*)(rec + 0x14) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x7: rec = Rec(p); *(int*)(rec + 0x18) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x8: rec = Rec(p); *(int*)(rec + 0x50) = sub_825D9A80(&cursor.m_pEntry->m_Data); break;
+        case 0x9: rec = Rec(p); *(int*)(rec + 0x20) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0xA: rec = Rec(p); *(int*)(rec + 0x4C) = sub_825D9A80(&cursor.m_pEntry->m_Data); break;
+        case 0xB: rec = Rec(p); *(char*)(rec + 0x63) = *(const char*)&cursor.m_pEntry->m_Data; break;
+        case 0xC: rec = Rec(p); *(unsigned int*)(rec + 0x64) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0xD: rec = Rec(p); *(int*)(rec + 0x24) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0xE: rec = Rec(p); *(int*)(rec + 0x28) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0xF: rec = Rec(p); *(int*)(rec + 0x2C) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x10: rec = Rec(p); *(int*)(rec + 0x30) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x11: rec = Rec(p); *(int*)(rec + 0x34) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x12: rec = Rec(p); *(int*)(rec + 0x54) = sub_825D9A80(&cursor.m_pEntry->m_Data); break;
+        case 0x13: rec = Rec(p); *(int*)(rec + 0x38) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x14: rec = Rec(p); *(int*)(rec + 0x3C) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x15: rec = Rec(p); *(unsigned int*)(rec + 0x58) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0x16: rec = Rec(p); *(bool*)(rec + 0x60) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0x17: rec = Rec(p); *(unsigned int*)(rec + 0x5C) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0x18: rec = Rec(p); *(bool*)(rec + 0x61) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0x19: rec = Rec(p); *(int*)(rec + 0x40) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x1A: rec = Rec(p); *(int*)(rec + 0x44) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        case 0x1B: rec = Rec(p); *(bool*)(rec + 0x62) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 0x1D: rec = Rec(p); *(int*)(rec + 0x48) = sub_825E3E60(g_p82D9D8F0, &cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

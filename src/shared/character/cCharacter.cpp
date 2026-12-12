@@ -4,11 +4,13 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
+#include "rws/attributes.h"
 
 class cCharacter
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82298878
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822A61D8 (non-virtual here: the base chain is unmodelled)
     // retail 8229E570. Builds the class descriptor on first use: class ID 0, size 0x2360.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 822988F0 (no .pdata)
@@ -73,4 +75,40 @@ extern float g_Table_82D7AEAC[]; // retail 82D7AEAC
 float sub_822A5FC0(void* p)
 {
     return g_Table_82D7AEAC[((int (*)(void*))(*(void***)(p))[0x438 / 4])(p)];
+}
+
+extern void sub_82488CD8(void* pThis, const RWS::CAttributePacket& attr); // retail 82488CD8 (cDynamicBody attribute handler)
+
+// retail 822A61D8. Types 0, 2, 3 and 5 call unmodelled virtual slots with the raw entry data.
+void cCharacter::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    typedef void (*SlotFn)(void* pThis, int nArg, const void* pData);
+    char* p = (char*)this;
+    sub_82488CD8(this, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCharacter";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        const void* pData = &cursor.m_pEntry->m_Data;
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: (*(SlotFn*)(*(char**)this + 0x44))(this, 0, pData); break;
+        case 2: (*(SlotFn*)(*(char**)this + 0x38))(this, 0, pData); break;
+        case 3: (*(SlotFn*)(*(char**)this + 0x3C))(this, 0, pData); break;
+        case 5: (*(SlotFn*)(*(char**)this + 0x40))(this, 0, pData); break;
+        case 6: *(unsigned int*)(p + 0x21C) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 7: *(bool*)(p + 0x220) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 8: *(unsigned int*)(p + 0x224) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 9: *(unsigned int*)(p + 0x228) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 10: *(unsigned int*)(p + 0x234) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0xB: *(unsigned int*)(p + 0x22C) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0xC: *(unsigned int*)(p + 0x230) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0xD: *(unsigned int*)(p + 0x204) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 0xE: *(unsigned int*)(p + 0x208) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }
