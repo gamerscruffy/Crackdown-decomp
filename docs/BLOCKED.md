@@ -133,3 +133,13 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 8247D2C0 (cCharacterPickup proto handler, +0xD0/+0xE0/+0xE1), 82488CD8 (cDynamicBody), 82533540, 825D56D0, 8247DE28: chain to cGameBasePrototype::HandleAttributes (82397EA0, now functional) but their prototype subclasses start at an unmodelled size (>0xC8, phantom-body prototype layer unknown); not written.
 - 82395F48 (cGameBase dtor body: releases audio handle +0x184 via unnamed 82257BE0, then ~cNonGameBase): cGameBase has no declared virtual dtor and 82257BE0 is unnamed; not written.
 - 82397BB0 (cGameBasePrototype ctor, size 0xC8: +0xA0 array of 10 floats from DAT_82c3e5a8): needs 82397C80 (todo, LOD loader on the +0x70 sub-struct) and the +0x80 attribute name string; not written.
+- 82488CD8 cDynamicBody prototype HandleAttributes (1468 B): ~12 cases over unmodeled prototype fields +0x180..+0x1B8 (cDynamicBodyPrototype layout unknown); needs a dedicated session.
+- 82397C80 (called by cGameBasePrototype ctor 82397BB0): 540 B, std::string/cStringc temporaries, RX2/proptd lookups, several unmodeled callees (821EBAB8, 82712858, 82AB*, 8213B*); blocks 82397BB0.
+- 8247D290 (cCharacterPickup init-from-prototype, 48 B): needs cCharacterPickup to derive cPhantomBody->cGameBase; cPhantomBody is only a local stub in 4 cpps (no header). Model cPhantomBody.h first (size/base), then this and 8247D5A8..8247D698.
+- 8247D698 (cCharacterPickup init, 580 B): physics callees 8294E030/82317F80/829887F8/8298CFB8/82981E40, unmodelled vtable slot 0x1BC and a physics-body vtable call; blocked until the physics body type is modelled.
+- 82532788 (cTeleporterDoor? method, this+0x8f4 test): callees 82521990/82520EE0/82520E48 unmodeled
+- 82533368 (cTeleporterDoor method, singleton 82DE2678 + callees 82390EF0/823913D0): callees unmodeled
+- 82533430 (cTeleporterDoor method): same unmodeled singleton callees 82390EF0/82391118/823913D0
+- 8252A4F8 cSlidingDoor Spawn: tail-calls Linear_8252A6C8 with inlined 0x910 sub-object init (0x28 bytes zeroed + vtable 8207C61C); not modelled
+- 825346D8 (replay module, sends unnamed CEventId at 830B3914): module/event unmodeled; 82534000-82536000 is the replay system (.replay/.rap strings)
+- 825361D0-82537xxx replay family (cReplayBinIn/BinOut/IndentedOutput): no member-name evidence in CD2/pdb_refs, cFile/ReadFile callees unmodeled; revisit if names found

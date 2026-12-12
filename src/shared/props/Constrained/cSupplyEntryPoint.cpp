@@ -7,15 +7,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cSupplyEntryPoint
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825329E0
-    // retail 82532B80. Builds the class descriptor on first use: class ID 4127, size 0x1C0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82532A90 (no .pdata)
-};
+#include "cSupplyEntryPoint.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 Fun_Runtime::cClass* cSupplyEntryPoint::StaticCreateClass()
 {
@@ -32,12 +25,6 @@ RWS_REGISTERCLASS(cSupplyEntryPoint, 0x1C0);
 
 // retail 82B338E8: static initialiser registering the class's spawn function with the GOM (object 830AE75B).
 GOM_REGISTER_SPAWNABLE(cSupplyEntryPoint);
-
-class cGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
-};
 
 // retail 82B33830: cSupplyEntryPoint inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSupplyEntryPoint_cGameBase(*cSupplyEntryPoint::StaticCreateClass(), *cGameBase::StaticCreateClass());
@@ -61,4 +48,64 @@ RWS::CAttributeHandler* cSupplyEntryPoint::MakeNew(const RWS::CAttributePacket& 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern char Vtbl_820C5110[]; // retail 820C5110
+extern char Vtbl_820C52F8[]; // retail 820C52F8
+extern char Vtbl_820C5310[]; // retail 820C5310
+extern char Vtbl_820C5328[]; // retail 820C5328
+extern char Vtbl_820C5330[]; // retail 820C5330
+extern char Glob_820722DC[]; // retail 820722DC (float)
+extern int g_831A4680; // retail 831A4680 (message id)
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern void* sub_82394FE8(void* pMem, GOM::cObjectPrototype* pProto); // retail 82394FE8
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+
+// retail 82532A90 (no .pdata): constructs the object in place and links it to message 831A4680.
+cNonGameBase* cSupplyEntryPoint::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82394FE8(p, pProto);
+        *(int*)p = (int)Vtbl_820C5110;
+        char* pH = p + 0x18;
+        *(float*)(p + 0x1b4) = *(float*)Glob_820722DC;
+        *(int*)(p + 0x1b0) = 0;
+        *(char*)(p + 0x1b8) = 0;
+        *(int*)pH = (int)Vtbl_820C52F8;
+        *(char*)(p + 0x1a5) = 1;
+        *(int*)(p + 0x20) = (int)Vtbl_820C5310;
+        *(int*)(p + 0x34) = (int)Vtbl_820C5328;
+        *(int*)(p + 0x40) = (int)Vtbl_820C5330;
+        *(int*)(p + 0x1a8) = 1;
+        if (g_831A4680 != g_831A4BD8)
+            sub_827102D0(pH, &g_831A4680, 0x8000);
+        *(char*)(p + 0x1ac) = 1;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}
+
+// retail 82533540
+void cSupplyEntryPointPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cGameBasePrototype::HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cSupplyEntryPoint";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: m_bUnknownD0 = SwapU32(cursor.m_pEntry->m_Data) != 0; break;
+        case 1: m_bUnknownD1 = SwapU32(cursor.m_pEntry->m_Data) != 0; break;
+        case 2: m_nEffectId = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)cursor.m_pEntry->m_Data);
+            // ORIGINAL BUG: missing break, falls through into case 3
+        case 3: m_cUnknownD2 = *(const char*)&cursor.m_pEntry->m_Data - 1; break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

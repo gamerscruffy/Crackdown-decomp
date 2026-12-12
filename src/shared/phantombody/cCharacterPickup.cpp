@@ -4,15 +4,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cCharacterPickup
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247CED8
-    // retail 8247CFA0. Builds the class descriptor on first use: class ID 267, size 0x1D0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247CF80 (no .pdata)
-};
+#include "rws/attributes.h"
+#include "cCharacterPickup.h"
 
 Fun_Runtime::cClass* cCharacterPickup::StaticCreateClass()
 {
@@ -29,12 +22,6 @@ RWS_REGISTERCLASS(cCharacterPickup, 0x1D0);
 
 // retail 82B29AA0: static initialiser registering the class's spawn function with the GOM (object 830966ED).
 GOM_REGISTER_SPAWNABLE(cCharacterPickup);
-
-class cPhantomBody
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8247D3F8
-};
 
 // retail 82B299E8: cCharacterPickup inherits cPhantomBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterPickup_cPhantomBody(*cCharacterPickup::StaticCreateClass(), *cPhantomBody::StaticCreateClass());
@@ -57,4 +44,53 @@ RWS::CAttributeHandler* cCharacterPickup::MakeNew(const RWS::CAttributePacket& a
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 8247D290
+void cCharacterPickup::InitFromPrototype(const cCharacterPickupPrototype* pPrototype)
+{
+    cGameBase::InitFromPrototype(pPrototype);
+    m_bUnknown1C1 = pPrototype->m_bUnknownE0;
+    m_bUnknown1C2 = pPrototype->m_bUnknownE1;
+}
+
+// retail 8247D2C0
+void cCharacterPickupPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    cGameBasePrototype::HandleAttributes(attr);
+    m_pCollision = RWS::FindAttributeBlock(attr, "rwID_COLLISION");
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCharacterPickup";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+            m_bUnknownE0 = SwapU32(cursor.m_pEntry->m_Data) != 0;
+        else if (cursor.m_pEntry->m_nType == 1)
+            m_bUnknownE1 = SwapU32(cursor.m_pEntry->m_Data) != 0;
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
+
+extern char Vtbl_820AF810[]; // retail 820AF810
+extern char Vtbl_820AF9EC[]; // retail 820AF9EC
+extern char Vtbl_820AFA04[]; // retail 820AFA04
+extern char Vtbl_820AFA1C[]; // retail 820AFA1C
+extern char Vtbl_820AFA24[]; // retail 820AFA24
+extern void sub_8247DB88(void* pMember); // retail 8247DB88 (destroys the member at +0x1A8)
+extern void sub_82395F48(void* pThis); // retail 82395F48 (cGameBase destructor body)
+
+// retail 8247D5A8: cCharacterPickup destructor body (called by the deleting destructor 8247D540); name follows the Dtor_ convention.
+void Dtor_8247D5A8(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(int*)p = (int)Vtbl_820AF810;
+    *(int*)(p + 0x18) = (int)Vtbl_820AF9EC;
+    *(int*)(p + 0x20) = (int)Vtbl_820AFA04;
+    *(int*)(p + 0x34) = (int)Vtbl_820AFA1C;
+    *(int*)(p + 0x40) = (int)Vtbl_820AFA24;
+    sub_8247DB88(p + 0x1a8);
+    sub_82395F48(p);
 }

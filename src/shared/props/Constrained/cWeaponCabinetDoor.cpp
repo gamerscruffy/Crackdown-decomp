@@ -58,3 +58,39 @@ RWS::CAttributeHandler* cWeaponCabinetDoor::MakeNew(const RWS::CAttributePacket&
     }
     return 0;
 }
+
+extern char Vtbl_820C5A80[]; // retail 820C5A80
+extern char Vtbl_820C5F60[]; // retail 820C5F60
+extern char Vtbl_820C5F78[]; // retail 820C5F78
+extern char Vtbl_820C5F90[]; // retail 820C5F90
+extern char Vtbl_820C5F98[]; // retail 820C5F98
+extern char Vtbl_820C5FB0[]; // retail 820C5FB0
+extern char Vtbl_820C5FBC[]; // retail 820C5FBC
+extern char Vtbl_820C5FF0[]; // retail 820C5FF0
+extern char Vtbl_820C35FC[]; // retail 820C35FC
+extern char Vtbl_820C5FFC[]; // retail 820C5FFC
+extern char Vtbl_820BE9DC[]; // retail 820BE9DC
+extern void* sub_82523D70(void* pMem, GOM::cObjectPrototype* pProto); // retail 82523D70 (cPrismaticProp constructor)
+
+// retail 82533EF8 (no .pdata): constructs the object in place.
+cNonGameBase* cWeaponCabinetDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82523D70(p, pProto);
+        *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+        *(int*)p = (int)Vtbl_820C5A80;
+        *(int*)(p + 0x18) = (int)Vtbl_820C5F60;
+        *(int*)(p + 0x20) = (int)Vtbl_820C5F78;
+        *(int*)(p + 0x34) = (int)Vtbl_820C5F90;
+        *(int*)(p + 0x40) = (int)Vtbl_820C5F98;
+        *(int*)(p + 0x1a0) = (int)Vtbl_820C5FB0;
+        *(int*)(p + 0x2d0) = (int)Vtbl_820C5FBC;
+        *(int*)(p + 0x314) = (int)Vtbl_820C5FF0;
+        *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+        *(int*)(p + 0x48c) = (int)Vtbl_820BE9DC;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

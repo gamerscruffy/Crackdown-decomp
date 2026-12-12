@@ -1,0 +1,33 @@
+// \Rtw\Depts\Prog\Libraries\Shared\Props\Constrained\cSupplyEntryPoint.h
+#ifndef CSUPPLYENTRYPOINT_H
+#define CSUPPLYENTRYPOINT_H
+
+#include "rws/classfactory.h"
+#include "fundamental/cClass.h"
+#include "gameobjectmanager/cGameBase.h"
+
+class cNonGameBase;
+
+// PROVISIONAL name: the prototype built by retail 825329E0 (size 0xE0); its base is cGameBasePrototype (members end at 0xC8, sizeof 0xD0).
+class cSupplyEntryPointPrototype : public cGameBasePrototype
+{
+public:
+    bool m_bUnknownD0;   // +0xD0 attribute 0 (non-zero test; 0 from MakeNew)
+    bool m_bUnknownD1;   // +0xD1 attribute 1 (non-zero test; 0 from MakeNew)
+    char m_cUnknownD2;   // +0xD2 attribute 3 (first payload byte - 1; 1 from MakeNew)
+    unsigned char m_UnknownD3; // +0xD3
+    int m_nEffectId;     // +0xD4 PROVISIONAL name: particle effect id (attribute 2; -1 from MakeNew)
+    unsigned char m_UnknownD8[0xE0 - 0xD8]; // +0xD8
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82533540
+};
+
+class cSupplyEntryPoint
+{
+public:
+    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825329E0
+    // retail 82532B80. Builds the class descriptor on first use: class ID 4127, size 0x1C0.
+    static Fun_Runtime::cClass* StaticCreateClass();
+    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82532A90 (no .pdata)
+};
+
+#endif // CSUPPLYENTRYPOINT_H

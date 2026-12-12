@@ -10,6 +10,7 @@
 #include "gameobjectmanager/GOMManager.h"
 #include "ai/cInfo.h"
 #include "cAITrigger.h"
+#include "cPhantomBody.h"
 
 
 Fun_Runtime::cClass* cAITrigger::StaticCreateClass()
@@ -36,12 +37,6 @@ RWS_REGISTERCLASS(cAITrigger, 0x1E0);
 
 // retail 82B29898: static initialiser registering the class's spawn function with the GOM (object 830966E6).
 GOM_REGISTER_SPAWNABLE(cAITrigger);
-
-class cPhantomBody
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 8247D3F8
-};
 
 // retail 82B297E0: cAITrigger inherits cPhantomBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAITrigger_cPhantomBody(*cAITrigger::StaticCreateClass(), *cPhantomBody::StaticCreateClass());

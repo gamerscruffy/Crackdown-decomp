@@ -58,3 +58,40 @@ RWS::CAttributeHandler* cAgencyGaragePlatform::MakeNew(const RWS::CAttributePack
     }
     return 0;
 }
+
+extern char Vtbl_820C3D60[]; // retail 820C3D60
+extern char Vtbl_820C4240[]; // retail 820C4240
+extern char Vtbl_820C4258[]; // retail 820C4258
+extern char Vtbl_820C4270[]; // retail 820C4270
+extern char Vtbl_820C4278[]; // retail 820C4278
+extern char Vtbl_820C4290[]; // retail 820C4290
+extern char Vtbl_820C429C[]; // retail 820C429C
+extern char Vtbl_820C42D0[]; // retail 820C42D0
+extern char Vtbl_820C35FC[]; // retail 820C35FC
+extern char Vtbl_820C5FFC[]; // retail 820C5FFC
+extern char Vtbl_820BE9DC[]; // retail 820BE9DC
+extern void* sub_82523D70(void* pMem, GOM::cObjectPrototype* pProto); // retail 82523D70 (cPrismaticProp constructor)
+
+// retail 8252FE80 (no .pdata): constructs the object in place.
+cNonGameBase* cAgencyGaragePlatform::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82523D70(p, pProto);
+        *(int*)p = (int)Vtbl_820C3D60;
+        *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+        *(int*)(p + 0x18) = (int)Vtbl_820C4240;
+        *(int*)(p + 0x20) = (int)Vtbl_820C4258;
+        *(int*)(p + 0x34) = (int)Vtbl_820C4270;
+        *(int*)(p + 0x40) = (int)Vtbl_820C4278;
+        *(int*)(p + 0x1a0) = (int)Vtbl_820C4290;
+        *(int*)(p + 0x2d0) = (int)Vtbl_820C429C;
+        *(int*)(p + 0x314) = (int)Vtbl_820C42D0;
+        *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+        *(int*)(p + 0x48c) = (int)Vtbl_820BE9DC;
+        *(int*)(p + 0x910) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

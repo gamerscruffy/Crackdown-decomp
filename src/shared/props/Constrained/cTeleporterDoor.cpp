@@ -59,6 +59,44 @@ RWS::CAttributeHandler* cTeleporterDoor::MakeNew(const RWS::CAttributePacket& at
     return 0;
 }
 
+extern char Vtbl_820C5418[]; // retail 820C5418
+extern char Vtbl_820C58F8[]; // retail 820C58F8
+extern char Vtbl_820C5910[]; // retail 820C5910
+extern char Vtbl_820C5928[]; // retail 820C5928
+extern char Vtbl_820C5930[]; // retail 820C5930
+extern char Vtbl_820C5948[]; // retail 820C5948
+extern char Vtbl_820C5954[]; // retail 820C5954
+extern char Vtbl_820C5988[]; // retail 820C5988
+extern char Vtbl_820C35FC[]; // retail 820C35FC
+extern char Vtbl_820C5FFC[]; // retail 820C5FFC
+extern char Vtbl_820BE9DC[]; // retail 820BE9DC
+extern void* sub_82523D70(void* pMem, GOM::cObjectPrototype* pProto); // retail 82523D70 (cPrismaticProp constructor)
+
+// retail 825337C8 (no .pdata): constructs the object in place.
+cNonGameBase* cTeleporterDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82523D70(p, pProto);
+        *(int*)p = (int)Vtbl_820C5418;
+        *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+        *(char*)(p + 0x918) = 0;
+        *(int*)(p + 0x18) = (int)Vtbl_820C58F8;
+        *(int*)(p + 0x20) = (int)Vtbl_820C5910;
+        *(int*)(p + 0x34) = (int)Vtbl_820C5928;
+        *(int*)(p + 0x40) = (int)Vtbl_820C5930;
+        *(int*)(p + 0x1a0) = (int)Vtbl_820C5948;
+        *(int*)(p + 0x2d0) = (int)Vtbl_820C5954;
+        *(int*)(p + 0x314) = (int)Vtbl_820C5988;
+        *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+        *(int*)(p + 0x48c) = (int)Vtbl_820BE9DC;
+        *(int*)(p + 0x91c) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}
+
 // S151 small functions without a modelled class yet: free functions named by retail address.
 void sub_82525248(char* p);
 // retail 82533D60

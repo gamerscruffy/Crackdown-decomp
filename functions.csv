@@ -8241,12 +8241,12 @@ address,size,prolog_insns,has_eh,status,name
 0x8247D048,128,4,0,functional,Linear_8247D048
 0x8247D0C8,388,3,0,todo,sub_8247D0C8
 0x8247D250,64,4,0,matched,CallIf1C0Set
-0x8247D290,48,3,0,todo,sub_8247D290
-0x8247D2C0,308,5,0,todo,sub_8247D2C0
+0x8247D290,48,3,0,matched,cCharacterPickup::InitFromPrototype
+0x8247D2C0,308,5,0,functional,cCharacterPickupPrototype::HandleAttributes
 0x8247D3F8,168,3,0,matched,cPhantomBody::StaticCreateClass
 0x8247D4A0,160,5,0,functional,Linear_8247D4A0
 0x8247D540,104,5,0,matched,DeletingDtor_8247D540
-0x8247D5A8,108,3,0,todo,sub_8247D5A8
+0x8247D5A8,108,3,0,functional,Dtor_8247D5A8
 0x8247D618,124,5,0,todo,sub_8247D618
 0x8247D698,580,3,0,todo,sub_8247D698
 0x8247D8E0,492,6,0,todo,sub_8247D8E0
@@ -9860,7 +9860,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8252FC30,64,4,0,matched,ResetAndSetSix
 0x8252FC70,176,3,0,todo,sub_8252FC70
 0x8252FDF0,128,5,0,matched,cAgencyGaragePlatform::MakeNew
-0x8252FE80,200,3,0,todo,sub_8252FE80
+0x8252FE80,200,3,0,functional,cAgencyGaragePlatform::SpawnFromPrototype
 0x8252FF48,168,3,0,matched,cAgencyGaragePlatform::StaticCreateClass
 0x82530090,104,5,0,matched,DeletingDtor_82530090
 0x825300F8,156,3,0,matched,Linear_825300F8
@@ -9900,7 +9900,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82532788,88,4,0,todo,sub_82532788
 0x825327E0,288,7,0,todo,sub_825327E0
 0x825329E0,156,5,0,matched,cSupplyEntryPoint::MakeNew
-0x82532A90,220,5,0,todo,sub_82532A90
+0x82532A90,220,5,0,functional,cSupplyEntryPoint::SpawnFromPrototype
 0x82532B80,168,3,0,matched,cSupplyEntryPoint::StaticCreateClass
 0x82532C28,104,5,0,matched,DeletingDtor_82532C28
 0x82532C90,184,4,0,todo,sub_82532C90
@@ -9909,9 +9909,9 @@ address,size,prolog_insns,has_eh,status,name
 0x82533368,196,5,0,todo,sub_82533368
 0x82533430,220,3,0,todo,sub_82533430
 0x82533510,48,3,0,functional,Copy2Bytes
-0x82533540,332,3,0,todo,sub_82533540
+0x82533540,332,3,0,functional,cSupplyEntryPointPrototype::HandleAttributes
 0x82533738,128,5,0,matched,cTeleporterDoor::MakeNew
-0x825337C8,204,3,0,todo,sub_825337C8
+0x825337C8,204,3,0,functional,cTeleporterDoor::SpawnFromPrototype
 0x82533898,168,3,0,matched,cTeleporterDoor::StaticCreateClass
 0x82533940,104,5,0,matched,DeletingDtor_82533940
 0x825339A8,156,3,0,matched,Linear_825339A8
@@ -9919,7 +9919,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82533C10,316,6,0,todo,sub_82533C10
 0x82533D60,56,4,0,matched,sub_82533D60
 0x82533E68,128,5,0,matched,cWeaponCabinetDoor::MakeNew
-0x82533EF8,192,3,0,todo,sub_82533EF8
+0x82533EF8,192,3,0,functional,cWeaponCabinetDoor::SpawnFromPrototype
 0x82533FB8,168,3,0,matched,cWeaponCabinetDoor::StaticCreateClass
 0x82534060,104,5,0,matched,DeletingDtor_82534060
 0x825340C8,156,3,0,matched,Linear_825340C8
@@ -10095,7 +10095,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82541410,208,5,0,matched,cExplosivesSkillProfile::MakeNew
 0x825414F0,168,3,0,matched,cExplosivesSkillProfile::StaticCreateClass
 0x82541598,196,5,0,todo,sub_82541598
-0x82541670,420,4,0,todo,sub_82541670
+0x82541670,420,4,0,functional,cExplosivesSkillProfile::HandleAttributes
 0x82541898,104,4,0,matched,cSkillProfile::MakeNew
 0x82541910,168,3,0,matched,cSkillProfile::StaticCreateClass
 0x825419B8,568,3,0,todo,sub_825419B8

@@ -12,11 +12,10 @@ namespace GOM { class cObjectPrototype; }
 // PROVISIONAL name for retail 8224DE40 (AudioInterface.cpp, uses "Silence"): reads three sound ids from an attribute payload.
 void ParseSoundIdTriple(const void* pData, int* pFirst, int* pSecond, int* pThird);
 
-// PROVISIONAL name: the prototype built by retail 825D4C60 (size 0xF0); its base is cGameBasePrototype (size 0xC8).
+// PROVISIONAL name: the prototype built by retail 825D4C60 (size 0xF0); its base is cGameBasePrototype (members end at 0xC8, sizeof 0xD0).
 class cAmbientVFXPrototype : public cGameBasePrototype
 {
 public:
-    unsigned char m_UnknownC8[0xD0 - 0xC8]; // +0xC8
     int m_nEffectId;     // +0xD0 PROVISIONAL name: particle effect id (attribute 0), -1 from MakeNew
     bool m_bUnknownD4;   // +0xD4 attribute 1 (non-zero test)
     unsigned char m_UnknownD5[3]; // +0xD5

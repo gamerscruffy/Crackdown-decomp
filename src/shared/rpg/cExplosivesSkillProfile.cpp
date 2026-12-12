@@ -3,11 +3,16 @@
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/cString.h"
+#include "rws/attributes.h"
+#include "rws/message.h"
+#include "rws/eventhandler.h"
 
 class cExplosivesSkillProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82541410
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82541670
     // retail 825414F0. Builds the class descriptor on first use: class ID 1543, size 0x128.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -64,4 +69,43 @@ RWS::CAttributeHandler* cExplosivesSkillProfile::MakeNew(const RWS::CAttributePa
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0
+extern void sub_82710028(void* pId); // retail 82710028
+extern const float g_f82070478; // retail 82070478 (byte-swapped float scale)
+
+// retail 82541670: tag "cExplosivesSkillProfile". Type 0 names the event the profile listens for (string at +0x100,
+// event id at +0x11c, format "return cExplosivesSkillProfile*"); type 1 is a float scaled into +0x124.
+void cExplosivesSkillProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cExplosivesSkillProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            const char* pName = (const char*)cursor.m_pEntry->m_Data;
+            Fun_Runtime::cString tmp(pName);
+            ((Fun_Runtime::cString*)(p + 0x100))->assign(tmp, 0, (unsigned int)-1);
+            RWS::CEventId* pId = (RWS::CEventId*)(p + 0x11c);
+            sub_827101E0(p + 0x18, pId);
+            sub_82710028(pId);
+            pId->Register(pName, "return cExplosivesSkillProfile*");
+            if (pId->pEventId != RWS::iMsgRunningPreTick.pEventId)
+                RWS::CEventHandler::LinkMsgToEventHandler((RWS::CEventHandler*)(p + 0x18), *pId, 0x8000);
+            break;
+        }
+        case 1:
+            *(float*)(p + 0x124) = SwapFloat(cursor.m_pEntry->m_Data) * g_f82070478;
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

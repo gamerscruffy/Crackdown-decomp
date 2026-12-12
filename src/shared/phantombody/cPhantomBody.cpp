@@ -4,15 +4,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
-
-class cPhantomBody
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247C8C0
-    // retail 8247D3F8. Builds the class descriptor on first use: class ID 7, size 0x1C0.
-    static Fun_Runtime::cClass* StaticCreateClass();
-    static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247C958 (no .pdata)
-};
+#include "cPhantomBody.h"
 
 Fun_Runtime::cClass* cPhantomBody::StaticCreateClass()
 {
@@ -30,14 +22,9 @@ RWS_REGISTERCLASS(cPhantomBody, 0x1C0);
 // retail 82B29BD8: static initialiser registering the class's spawn function with the GOM (object 830966F4).
 GOM_REGISTER_SPAWNABLE(cPhantomBody);
 
-class cGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
-};
-
 // retail 82B29B20: cPhantomBody inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPhantomBody_cGameBase(*cPhantomBody::StaticCreateClass(), *cGameBase::StaticCreateClass());
+
 
 extern char Vtbl_820AFA48[]; // retail 820AFA48
 extern char Vtbl_820BF55C[]; // retail 820BF55C
