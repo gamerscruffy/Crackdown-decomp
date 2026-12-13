@@ -3,18 +3,26 @@
 #define CCARPROFILE_H
 
 #include "rws/classfactory.h"
+#include "rws/message.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class cLandVehicleProfile // PROVISIONAL: not modelled yet
+class cLandVehicleProfile : public cNonGameBase // PROVISIONAL: members not modelled yet
 {
 public:
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824AC390
+    virtual ~cLandVehicleProfile(); // retail 824AC2D8
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824AC390
+
+    unsigned char m_Unknown100[0x930 - 0x100];
 };
 
 class cCarProfile : public cLandVehicleProfile
 {
 public:
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824A92C0 (vtable 820B6140 slot 1)
+    virtual ~cCarProfile(); // retail 824A91B0 (deleting)
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824A92C0 (vtable 820B6140 slot 1)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824A90E8
+
+    RWS::CEventId m_PublishEvent; // +0x930 PROVISIONAL name
 };
 
 #endif // CCARPROFILE_H

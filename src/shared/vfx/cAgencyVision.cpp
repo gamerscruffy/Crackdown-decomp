@@ -22,6 +22,7 @@ inline unsigned int RotateColourBytes(const void* p)
 class cAgencyVision : public cNonGameBase
 {
 public:
+    virtual ~cAgencyVision(); // retail 825AB530 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825AB238
     // retail 825AB2B0. Builds the class descriptor on first use: class ID 529405, size 0x168.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -39,6 +40,10 @@ public:
     float m_fUnknown160;              // +0x160
     float m_fUnknown164;              // +0x164
 };
+
+cAgencyVision::~cAgencyVision() // retail 825AB530
+{
+}
 
 Fun_Runtime::cClass* cAgencyVision::StaticCreateClass()
 {

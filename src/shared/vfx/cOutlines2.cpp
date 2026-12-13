@@ -3,14 +3,20 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class cOutlines2
+class cOutlines2 : public cNonGameBase
 {
 public:
+    virtual ~cOutlines2(); // retail 825AFAB0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825AF948
     // retail 825AFA00. Builds the class descriptor on first use: class ID 1058811, size 0x100.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
+
+cOutlines2::~cOutlines2() // retail 825AFAB0
+{
+}
 
 Fun_Runtime::cClass* cOutlines2::StaticCreateClass()
 {
@@ -24,12 +30,6 @@ Fun_Runtime::cClass* g_pClass_cOutlines2 = cOutlines2::StaticCreateClass();
 
 // retail 82B3FD88: static initialiser registering the class with the RWS class factory (object 83194DAF).
 RWS_REGISTERCLASS(cOutlines2, 0x100);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B3FD20: cOutlines2 inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cOutlines2_cNonGameBase(*cOutlines2::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

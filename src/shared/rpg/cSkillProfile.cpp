@@ -7,6 +7,7 @@
 class cSkillProfile : public cNonGameBase
 {
 public:
+    virtual ~cSkillProfile(); // retail 82541BF0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82541898
     // retail 82541910. Builds the class descriptor on first use: class ID 1545, size 0x340.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -116,6 +117,10 @@ public:
     unsigned int m_nUnknown338; // +0x338
     unsigned char m_Unknown33C[0x340 - 0x33C];
 };
+
+cSkillProfile::~cSkillProfile() // retail 82541BF0
+{
+}
 
 Fun_Runtime::cClass* cSkillProfile::StaticCreateClass()
 {

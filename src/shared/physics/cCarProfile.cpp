@@ -33,6 +33,10 @@ RWS::CAttributeHandler* cCarProfile::MakeNew(const RWS::CAttributePacket& attr) 
     return 0;
 }
 
+cCarProfile::~cCarProfile() // retail 824A91B0
+{
+}
+
 void cCarProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 824A92C0
 {
     cLandVehicleProfile::HandleAttributes(attr);

@@ -28,3 +28,7 @@ cNonGameBase* cSpectatorGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, 
 {
     return new (pMem) cSpectatorGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
 }
+
+cSpectatorGame::~cSpectatorGame() // retail 8238CA28
+{
+}

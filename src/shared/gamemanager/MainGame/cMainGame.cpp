@@ -28,3 +28,7 @@ cNonGameBase* cMainGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void*
 {
     return new (pMem) cMainGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
 }
+
+cMainGame::~cMainGame() // retail 8238F7C8
+{
+}

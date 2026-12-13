@@ -25,11 +25,16 @@ sWaterProfile g_WaterProfile; // retail 8309D6C0
 class cWaterProfile : public cNonGameBase
 {
 public:
+    virtual ~cWaterProfile(); // retail 82499680 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247FC30
     // retail 824995D8. Builds the class descriptor on first use: class ID 1535, size 0x100.
     static Fun_Runtime::cClass* StaticCreateClass();
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82499720
 };
+
+cWaterProfile::~cWaterProfile() // retail 82499680
+{
+}
 
 Fun_Runtime::cClass* cWaterProfile::StaticCreateClass()
 {

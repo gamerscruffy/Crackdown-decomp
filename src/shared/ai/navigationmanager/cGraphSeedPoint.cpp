@@ -10,11 +10,16 @@
 class cGraphSeedPoint : public cGameBase
 {
 public:
+    virtual ~cGraphSeedPoint(); // retail 821BFF58 (deleting)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821BFFF8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821BFD68
     // retail 821BFEB0. Builds the class descriptor on first use: class ID 3454, size 0x1A0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
+
+cGraphSeedPoint::~cGraphSeedPoint() // retail 821BFF58
+{
+}
 
 Fun_Runtime::cClass* cGraphSeedPoint::StaticCreateClass()
 {

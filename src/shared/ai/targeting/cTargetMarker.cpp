@@ -3,16 +3,22 @@
 #include "rws/classfactory.h"
 #include "fundamental/Memory.h"
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cGameBase.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
-class cTargetMarker
+class cTargetMarker : public cGameBase
 {
 public:
+    virtual ~cTargetMarker(); // retail 821F3280 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821F25D8
     // retail 821F31D8. Builds the class descriptor on first use: class ID 1008, size 0x1C0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 821F2668 (no .pdata)
 };
+
+cTargetMarker::~cTargetMarker() // retail 821F3280
+{
+}
 
 Fun_Runtime::cClass* cTargetMarker::StaticCreateClass()
 {
@@ -29,12 +35,6 @@ RWS_REGISTERCLASS(cTargetMarker, 0x1C0);
 
 // retail 82B085D8: static initialiser registering the class's spawn function with the GOM (object 82DFB489).
 GOM_REGISTER_SPAWNABLE(cTargetMarker);
-
-class cGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
-};
 
 // retail 82B08520: cTargetMarker inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTargetMarker_cGameBase(*cTargetMarker::StaticCreateClass(), *cGameBase::StaticCreateClass());

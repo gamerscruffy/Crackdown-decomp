@@ -4,13 +4,15 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/cNonGameBase.h"
 #include <string.h>
 
-class cAudioSurfaceProfile
+class cAudioSurfaceProfile : public cNonGameBase
 {
 public:
+    virtual ~cAudioSurfaceProfile(); // retail 8224E310 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8224E1B0
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8224E3C0 (vtable 82085558 slot 1)
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8224E3C0 (vtable 82085558 slot 1)
     struct sSurfaceData& SurfaceData() const;
     // retail 8224E268. Builds the class descriptor on first use: class ID 2701, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -18,6 +20,10 @@ public:
     unsigned char m_Unknown000[0x100];
     int m_nSurfaceType; // +0x100 PROVISIONAL name
 };
+
+cAudioSurfaceProfile::~cAudioSurfaceProfile() // retail 8224E310
+{
+}
 
 Fun_Runtime::cClass* cAudioSurfaceProfile::StaticCreateClass()
 {
@@ -31,12 +37,6 @@ Fun_Runtime::cClass* g_pClass_cAudioSurfaceProfile = cAudioSurfaceProfile::Stati
 
 // retail 82B0F068: static initialiser registering the class with the RWS class factory (object 82E328E9).
 RWS_REGISTERCLASS(cAudioSurfaceProfile, 0x108);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B0F000: cAudioSurfaceProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioSurfaceProfile_cNonGameBase(*cAudioSurfaceProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

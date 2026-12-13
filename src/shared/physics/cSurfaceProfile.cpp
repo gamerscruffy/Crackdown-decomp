@@ -24,10 +24,15 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82497CE8
     // retail 82497DA0. Builds the class descriptor on first use: class ID 2700, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual ~cSurfaceProfile(); // retail 82497E48 (deleting)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82497EE8
 
     unsigned int m_nSurfaceId;  // +0x100
 };
+
+cSurfaceProfile::~cSurfaceProfile() // retail 82497E48
+{
+}
 
 Fun_Runtime::cClass* cSurfaceProfile::StaticCreateClass()
 {

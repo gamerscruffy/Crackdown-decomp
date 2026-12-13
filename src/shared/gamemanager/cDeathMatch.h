@@ -11,6 +11,7 @@
 class cDeathMatch : public cGameManager
 {
 public:
+    virtual ~cDeathMatch(); // retail 8238BCD0 (deleting)
     // Inlined into SpawnFromPrototype; the prototype is passed on as cGameManager's attribute packet.
     __forceinline cDeathMatch(const RWS::CAttributePacket& attr) : cGameManager(attr) {}
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled

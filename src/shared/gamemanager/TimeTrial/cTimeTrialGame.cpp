@@ -22,3 +22,7 @@ GOM_REGISTER_SPAWNABLE(cTimeTrialGame);
 
 // retail 82B20908: cTimeTrialGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTimeTrialGame_cGameManager(*cTimeTrialGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+cTimeTrialGame::~cTimeTrialGame() // retail 8238FCC8
+{
+}

@@ -11,6 +11,7 @@ static __forceinline void XuiDelete(void* pUser)
     block.Deallocate();
 }
 
+extern HXUICLASS g_hXuiElementClass; // retail 835AAB48; PROVISIONAL name (class looked up by the image presenter)
 extern int g_nXuiRuntimeFlags; // retail 82DE4F68; PROVISIONAL name
 
 namespace Xui
@@ -25,13 +26,79 @@ public:
     HXUIOBJ m_hObj;
 };
 
-// Shared text members of the text elements (ctor/dtor in the runtime); size from XuiTextElement's layout.
+// Shared text members of the text elements (defaults and dtor in the runtime); size from XuiTextElement's layout.
 class XuiTextCommon
 {
 public:
+    static XUIElementPropVal* GetDefaultTextColor();
+    static XUIElementPropVal* GetDefaultTextDropShadowColor();
+    static XUIElementPropVal* GetDefaultPointSize();
+    static XUIElementPropVal* GetDefaultStyleFlags();
+    static XUIElementPropVal* GetDefaultLineSpacing();
+
+    // XUIElementPropVal is only forward declared by xui.h; the value union is at +4.
+    __forceinline XuiTextCommon()
+    {
+        m_dwTextColor = *(DWORD*)((char*)GetDefaultTextColor() + 4);
+        m_dwDropShadowColor = *(DWORD*)((char*)GetDefaultTextDropShadowColor() + 4);
+        m_fPointSize = *(float*)((char*)GetDefaultPointSize() + 4);
+        m_p0C = NULL;
+        m_p10 = NULL;
+        m_dwStyleFlags = *(DWORD*)((char*)GetDefaultStyleFlags() + 4);
+        m_nLineSpacing = *(DWORD*)((char*)GetDefaultLineSpacing() + 4);
+    }
     ~XuiTextCommon(); // retail 826D19A8
-    DWORD m_aWords[7];
+
+    DWORD m_dwTextColor;
+    DWORD m_dwDropShadowColor;
+    float m_fPointSize;
+    void* m_p0C;
+    void* m_p10;
+    DWORD m_dwStyleFlags;
+    DWORD m_nLineSpacing;
 };
+
+// Only the flags word of the runtime's element implementation is modeled.
+struct XuiElementImplFlags
+{
+    DWORD m_Unknown00[0xEC / 4];
+    DWORD m_dwFlags;
+};
+
+// Image state of the image elements; ReleaseImage is in the runtime.
+class XuiImageCommon
+{
+public:
+    void ReleaseImage(); // retail 826F7938
+    __forceinline XuiImageCommon()
+    {
+        m_p00 = NULL;
+        m_78 = 1;
+        m_74 = 0;
+        m_84 = 0;
+        m_04 = 0;
+        m_08 = 0;
+        m_7C = 0;
+        m_80 = 0;
+    }
+    __forceinline ~XuiImageCommon()
+    {
+        ReleaseImage();
+        if (m_p00)
+            XuiDelete(m_p00);
+    }
+    void* m_p00;
+    DWORD m_04;
+    char m_08;
+    DWORD m_Unknown0C[(0x74 - 0x0C) / 4];
+    DWORD m_74;
+    DWORD m_78;
+    DWORD m_7C;
+    DWORD m_80;
+    DWORD m_84;
+};
+
+void* _GetObject(HXUIOBJ hObj, HXUICLASS hClass); // retail 826DDE80
 
 // ORIGINAL layouts are unknown; members below are only the words the factory functions write.
 
@@ -66,7 +133,13 @@ public:
     }
     static HRESULT APIENTRY DestroyInstance(void* pvObj)
     {
-        delete (T*)pvObj;
+        // Spelled out: a delete expression calls ??_G out of line, retail has it inlined.
+        T* pThis = (T*)pvObj;
+        if (pThis)
+        {
+            pThis->T::~T();
+            T::operator delete(pThis);
+        }
         return S_OK;
     }
     static HRESULT APIENTRY _ObjectProc(HXUIOBJ hObj, XUIMessage* pMessage, void* pvThis)
@@ -83,7 +156,14 @@ public:
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
     HRESULT ObjectProc(XUIMessage* pMessage);
-
+    __forceinline XuiTextElement() : m_p20(NULL) {}
+    __forceinline ~XuiTextElement()
+    {
+        if (m_p20)
+            XuiDelete(m_p20);
+    }
+    XuiTextCommon m_Text;
+    void* m_p20;
 };
 template HRESULT CXuiClassBase<XuiTextElement>::Register(); // 826DA3B0
 
@@ -190,7 +270,7 @@ public:
     DWORD m_48;
     DWORD m_4C;
     DWORD m_50;
-    XuiSceneElement() { m_0C = 0; m_10 = 0; m_14 = 0; m_04 = 0; m_08 = 0; m_18 = 0; m_1C = 0; m_20 = 0; m_24 = 0; m_28 = 0; m_2C = 0; m_30 = 0; m_34 = 0; m_38 = 0; m_50 = 0; m_3C = 0; if (g_nXuiRuntimeFlags) m_38 = 8; m_40 = 0; m_44 = 0; m_48 = 0; m_4C = 0; }
+    __forceinline XuiSceneElement() { m_0C = 0; m_10 = 0; m_14 = 0; m_04 = 0; m_08 = 0; m_18 = 0; m_1C = 0; m_20 = 0; m_24 = 0; m_28 = 0; m_2C = 0; m_30 = 0; m_34 = 0; m_38 = 0; m_50 = 0; m_3C = 0; if (g_nXuiRuntimeFlags) m_38 = 8; m_40 = 0; m_44 = 0; m_48 = 0; m_4C = 0; }
     ~XuiSceneElement(); // retail 826D4060
 };
 template HRESULT CXuiClassBase<XuiSceneElement>::Register(); // 826DA6F8
@@ -215,7 +295,12 @@ public:
     static LPCWSTR GetXuiBaseClassName() { return L"XuiElement"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
     HRESULT ObjectProc(XUIMessage* pMessage);
-
+    __forceinline XuiTextPresenterElement() : m_20(-1.0f), m_24(0), m_28(0) {}
+    XuiTextCommon m_Text;
+    float m_20;
+    DWORD m_24;
+    DWORD m_28;
+    __forceinline ~XuiTextPresenterElement() {}
 };
 template HRESULT CXuiClassBase<XuiTextPresenterElement>::Register(); // 826DACF8
 
@@ -355,7 +440,14 @@ public:
     DWORD m_C8;
     DWORD m_CC;
     XuiEditElement(); // retail 826D5C28
+    ~XuiEditElement(); // members freed by the retail ??_G, not modeled yet
 };
+// Its ??_G is too large to inline, so retail calls it.
+template<> HRESULT CXuiClassBase<XuiEditElement>::DestroyInstance(void* pvObj)
+{
+    delete (XuiEditElement*)pvObj;
+    return S_OK;
+}
 template HRESULT CXuiClassBase<XuiEditElement>::Register(); // 826DB4B8
 
 class XuiImagePresenterElement : public CXuiElementAlloc
@@ -366,7 +458,29 @@ public:
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
     HRESULT ObjectProc(XUIMessage* pMessage);
 
+    XuiImagePresenterElement(); // retail 826D62F8
+    __forceinline ~XuiImagePresenterElement() {}
+    XuiImageCommon m_Image;
+    DWORD m_Unknown08[(0xD8 - 0x08) / 4];
 };
+// Also flags the object's element implementation.
+template<> HRESULT APIENTRY CXuiClassBase<XuiImagePresenterElement>::CreateInstance(HXUIOBJ hObj, void** ppvObj)
+{
+    XuiImagePresenterElement* pThis = new XuiImagePresenterElement;
+    if (!pThis)
+        return E_OUTOFMEMORY;
+    pThis->m_hObj = hObj;
+    XuiElementImplFlags* pElement = (XuiElementImplFlags*)_GetObject(hObj, g_hXuiElementClass);
+    if (pElement)
+    {
+        pElement->m_dwFlags |= 8;
+        *ppvObj = pThis;
+        return S_OK;
+    }
+    pThis->XuiImagePresenterElement::~XuiImagePresenterElement();
+    XuiImagePresenterElement::operator delete(pThis);
+    return 0x80300016;
+}
 template HRESULT CXuiClassBase<XuiImagePresenterElement>::Register(); // 826DB6B0
 
 class XuiImageElement : public CXuiElementAlloc
@@ -377,7 +491,28 @@ public:
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
     HRESULT ObjectProc(XUIMessage* pMessage);
 
+    __forceinline XuiImageElement() {}
+    __forceinline ~XuiImageElement() {}
+    XuiImageCommon m_Image;
 };
+// Also flags the object's element implementation.
+template<> HRESULT APIENTRY CXuiClassBase<XuiImageElement>::CreateInstance(HXUIOBJ hObj, void** ppvObj)
+{
+    XuiImageElement* pThis = new XuiImageElement;
+    if (!pThis)
+        return E_OUTOFMEMORY;
+    pThis->m_hObj = hObj;
+    XuiElementImplFlags* pElement = (XuiElementImplFlags*)_GetObject(hObj, g_hXuiElementClass);
+    if (pElement)
+    {
+        pElement->m_dwFlags |= 8;
+        *ppvObj = pThis;
+        return S_OK;
+    }
+    pThis->XuiImageElement::~XuiImageElement();
+    XuiImageElement::operator delete(pThis);
+    return 0x80300016;
+}
 template HRESULT CXuiClassBase<XuiImageElement>::Register(); // 826DB758
 
 class XuiTabSceneElement : public CXuiElementAlloc
@@ -401,6 +536,13 @@ public:
     HRESULT ObjectProc(XUIMessage* pMessage);
     DWORD m_04; char* m_p08; DWORD m_0C, m_10, m_14, m_18; void* m_p1C; DWORD m_20; DWORD m_aRest[112];
     XuiNineGridElement() { m_04 = 2; m_p08 = 0; m_p1C = 0; m_0C = 0; m_10 = 0; m_14 = 0; m_18 = 0; m_20 = 0; }
+    __forceinline ~XuiNineGridElement()
+    {
+        if (m_p08)
+            XuiDelete(m_p08);
+        if (m_p1C)
+            XuiDestroyBrush((HXUIBRUSH)m_p1C);
+    }
 };
 template HRESULT CXuiClassBase<XuiNineGridElement>::Register(); // 826DB8A8
 
@@ -413,7 +555,7 @@ public:
     HRESULT ObjectProc(XUIMessage* pMessage);
     char* m_p04; char* m_p08;
     XuiCanvasElement() { m_p04 = 0; m_p08 = 0; }
-    ~XuiCanvasElement() { if (m_p04) XuiDelete(m_p04); if (m_p08) XuiDelete(m_p08); }
+    __forceinline ~XuiCanvasElement() { if (m_p04) XuiDelete(m_p04); if (m_p08) XuiDelete(m_p08); }
 };
 template HRESULT CXuiClassBase<XuiCanvasElement>::Register(); // 826DA308
 
@@ -493,7 +635,14 @@ public:
     DWORD m_20;
     DWORD m_24;
     XuiTransitionElement() { m_04 = 0; m_08 = 0; m_0C = 0; m_10 = 0; m_14 = 0; m_18 = 0; }
+    ~XuiTransitionElement(); // members freed by the retail ??_G, not modeled yet
 };
+// Its ??_G is too large to inline, so retail calls it.
+template<> HRESULT CXuiClassBase<XuiTransitionElement>::DestroyInstance(void* pvObj)
+{
+    delete (XuiTransitionElement*)pvObj;
+    return S_OK;
+}
 template HRESULT CXuiClassBase<XuiTransitionElement>::Register(); // 826DAEF0
 
 class XuiCaretElement : public CXuiElementAlloc
@@ -514,7 +663,7 @@ public:
     static LPCWSTR GetXuiBaseClassName() { return L"XuiScene"; }
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount) { *pdwCount = 0; return 0; }
     HRESULT ObjectProc(XUIMessage* pMessage);
-    DWORD m_04, m_08, m_0C;
+    DWORD m_04, m_08, m_0C; XuiMessageBoxElement() {}
 };
 template HRESULT CXuiClassBase<XuiMessageBoxElement>::Register(); // 826DB608
 

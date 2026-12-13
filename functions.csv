@@ -1674,7 +1674,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821BFC00,192,3,0,todo,sub_821BFC00
 0x821BFD68,164,5,0,matched,cGraphSeedPoint::MakeNew
 0x821BFEB0,168,3,0,matched,cGraphSeedPoint::StaticCreateClass
-0x821BFF58,156,5,0,todo,sub_821BFF58
+0x821BFF58,156,5,0,matched,cGraphSeedPoint::`scalar deleting destructor'
 0x821BFFF8,100,4,0,functional,cGraphSeedPoint::HandleAttributes
 0x821C0178,716,3,0,todo,sub_821C0178
 0x821C0448,228,3,0,functional,Linear_821C0448
@@ -2224,7 +2224,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821E9F30,364,3,0,todo,sub_821E9F30
 0x821EA0B8,172,5,0,matched,cStreamingDataHolder::MakeNew
 0x821EA1F8,168,3,0,matched,cStreamingDataHolder::StaticCreateClass
-0x821EA2A0,168,5,0,todo,sub_821EA2A0
+0x821EA2A0,168,5,0,matched,cStreamingDataHolder::`scalar deleting destructor'
 0x821EA348,176,3,0,functional,cStreamingDataHolder::HandleAttributes
 0x821EA3F8,456,3,0,todo,sub_821EA3F8
 0x821EA5C0,156,5,0,functional,Linear_821EA5C0
@@ -2306,7 +2306,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821F30E0,164,5,0,functional,cAiTargetStack::SetTargetInfo
 0x821F3188,80,4,0,functional,CallVirt20IfFound
 0x821F31D8,168,3,0,matched,cTargetMarker::StaticCreateClass
-0x821F3280,156,5,0,todo,sub_821F3280
+0x821F3280,156,5,0,matched,cTargetMarker::`scalar deleting destructor'
 0x821F33E8,104,5,0,matched,DeletingDtor_821F33E8
 0x821F3490,132,5,0,matched,cAITargetingScalarsManager::~cAITargetingScalarsManager
 0x821F35A8,104,5,0,matched,DeletingDtor_821F35A8
@@ -3096,7 +3096,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8224E010,288,3,0,todo,sub_8224E010
 0x8224E1B0,164,4,0,matched,cAudioSurfaceProfile::MakeNew
 0x8224E268,168,3,0,matched,cAudioSurfaceProfile::StaticCreateClass
-0x8224E310,156,5,0,todo,sub_8224E310
+0x8224E310,156,5,0,matched,cAudioSurfaceProfile::`scalar deleting destructor'
 0x8224E3C0,2940,3,0,functional,cAudioSurfaceProfile::HandleAttributes
 0x8224EF40,256,3,0,todo,sub_8224EF40
 0x8224F040,112,3,0,functional,SetPair38
@@ -3834,7 +3834,7 @@ address,size,prolog_insns,has_eh,status,name
 0x822C5E30,148,4,0,todo,sub_822C5E30
 0x822C5FD0,124,5,0,todo,sub_822C5FD0
 0x822C6050,1796,5,0,functional,cGlobalControlsProfile::HandleAttributes
-0x822C6758,196,5,0,todo,sub_822C6758
+0x822C6758,196,5,0,functional,cStrengthSkillProfile::`scalar deleting destructor'
 0x822C6820,540,2,0,todo,sub_822C6820
 0x822C6A40,8336,3,0,functional,cStrengthSkillProfile::HandleAttributes
 0x822C8C30,648,5,0,todo,sub_822C8C30
@@ -5739,13 +5739,13 @@ address,size,prolog_insns,has_eh,status,name
 0x8238B610,208,4,0,matched,cGamePrototype::~cGamePrototype
 0x8238B6E0,764,3,0,functional,cGamePrototype::HandleAttributes
 0x8238BC28,168,3,0,matched,cDeathMatch::StaticCreateClass
-0x8238BCD0,168,5,0,todo,sub_8238BCD0
+0x8238BCD0,168,5,0,matched,cDeathMatch::`scalar deleting destructor'
 0x8238BD80,308,5,0,todo,sub_8238BD80
 0x8238BEB8,100,3,0,matched,cGameManager::Virtual_130
 0x8238BF20,100,3,0,functional,Linear_8238BF20
 0x8238BF88,236,5,0,todo,sub_8238BF88
 0x8238C078,168,3,0,matched,cDemoGame::StaticCreateClass
-0x8238C120,168,5,0,todo,sub_8238C120
+0x8238C120,168,5,0,matched,cDemoGame::`scalar deleting destructor'
 0x8238C1C8,264,5,0,todo,sub_8238C1C8
 0x8238C2E0,112,3,0,todo,sub_8238C2E0
 0x8238C350,128,3,0,matched,cDemoGame::Virtual_124
@@ -5755,7 +5755,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8238C638,236,5,0,matched,cPlayerStart::HandleEvents
 0x8238C728,600,3,0,functional,cPlayerStart::HandleAttributes
 0x8238C980,168,3,0,matched,cSpectatorGame::StaticCreateClass
-0x8238CA28,168,5,0,todo,sub_8238CA28
+0x8238CA28,168,5,0,matched,cSpectatorGame::`scalar deleting destructor'
 0x8238CAD0,168,3,0,matched,cStarGame::StaticCreateClass
 0x8238CB78,240,3,0,todo,sub_8238CB78
 0x8238CC68,200,3,0,todo,sub_8238CC68
@@ -5804,12 +5804,12 @@ address,size,prolog_insns,has_eh,status,name
 0x8238F5F0,128,5,0,matched,cMainGame::MakePrototype
 0x8238F680,160,4,0,matched,cMainGame::SpawnFromPrototype
 0x8238F720,168,3,0,matched,cMainGame::StaticCreateClass
-0x8238F7C8,168,5,0,todo,sub_8238F7C8
+0x8238F7C8,168,5,0,matched,cMainGame::`scalar deleting destructor'
 0x8238F870,392,4,0,todo,sub_8238F870
 0x8238FA80,128,5,0,matched,cTimeTrialGame::MakePrototype
 0x8238FB10,240,4,0,todo,sub_8238FB10
 0x8238FC20,168,3,0,matched,cTimeTrialGame::StaticCreateClass
-0x8238FCC8,168,5,0,todo,sub_8238FCC8
+0x8238FCC8,168,5,0,matched,cTimeTrialGame::`scalar deleting destructor'
 0x8238FD70,152,6,0,todo,sub_8238FD70
 0x8238FE08,80,5,0,matched,Linear_8238FE08
 0x8238FE78,532,3,0,todo,sub_8238FE78
@@ -8539,7 +8539,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82497AB8,428,3,0,todo,sub_82497AB8
 0x82497CE8,164,4,0,matched,cSurfaceProfile::MakeNew
 0x82497DA0,168,3,0,matched,cSurfaceProfile::StaticCreateClass
-0x82497E48,156,5,0,todo,sub_82497E48
+0x82497E48,156,5,0,matched,cSurfaceProfile::`scalar deleting destructor'
 0x82497EE8,648,3,0,functional,cSurfaceProfile::HandleAttributes
 0x82498170,324,3,0,todo,sub_82498170
 0x824982B8,108,5,0,matched,PoolDeletingDtor_824982B8
@@ -8550,7 +8550,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824991B8,568,5,0,todo,sub_824991B8
 0x824993F0,488,5,0,todo,sub_824993F0
 0x824995D8,168,3,0,matched,cWaterProfile::StaticCreateClass
-0x82499680,156,5,0,todo,sub_82499680
+0x82499680,156,5,0,matched,cWaterProfile::`scalar deleting destructor'
 0x82499720,828,5,0,functional,cWaterProfile::HandleAttributes
 0x82499A60,160,3,0,todo,sub_82499A60
 0x82499B00,132,5,0,todo,sub_82499B00
@@ -8608,7 +8608,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8249DA38,104,4,0,todo,sub_8249DA38
 0x8249DAF8,768,9,0,todo,sub_8249DAF8
 0x8249DE78,104,4,0,matched,cGenVehicleProfile::MakeNew
-0x8249DEF0,156,5,0,todo,sub_8249DEF0
+0x8249DEF0,156,5,0,matched,cGenVehicleProfile::`scalar deleting destructor'
 0x8249E158,108,5,0,matched,PoolDeletingDtor_8249E158
 0x8249E1C8,104,5,0,todo,sub_8249E1C8
 0x8249E230,88,4,0,todo,sub_8249E230
@@ -8676,7 +8676,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824A8EE0,204,4,0,todo,sub_824A8EE0
 0x824A8FB8,300,3,0,todo,sub_824A8FB8
 0x824A90E8,180,5,0,matched,cCarProfile::MakeNew
-0x824A91B0,168,5,0,todo,sub_824A91B0
+0x824A91B0,168,5,0,functional,cCarProfile::`scalar deleting destructor'
 0x824A9258,104,5,0,functional,Linear_824A9258
 0x824A92C0,144,4,0,functional,cCarProfile::HandleAttributes
 0x824A9370,192,5,0,matched,cEightWheelerProfile::MakeNew
@@ -9136,7 +9136,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824EB680,104,4,0,matched,cWaterZone::MakeNew
 0x824EB700,168,3,0,matched,cWaterZone::StaticCreateClass
 0x824EB7A8,280,4,0,todo,sub_824EB7A8
-0x824EB8C0,164,5,0,todo,sub_824EB8C0
+0x824EB8C0,164,5,0,matched,cWaterZone::`scalar deleting destructor'
 0x824EB968,168,5,0,todo,sub_824EB968
 0x824EBA10,1036,6,0,todo,sub_824EBA10
 0x824EBE20,116,5,0,todo,sub_824EBE20
@@ -9192,7 +9192,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824EFB90,348,3,0,functional,cPickupProfile::HandleAttributes
 0x824EFCF0,168,3,0,matched,cPickup::StaticCreateClass
 0x824EFD98,204,4,0,todo,sub_824EFD98
-0x824EFE68,156,5,0,todo,sub_824EFE68
+0x824EFE68,156,5,0,matched,cPickup::`scalar deleting destructor'
 0x824EFF08,156,5,0,todo,sub_824EFF08
 0x824EFFA8,420,3,0,functional,cPickup::Init
 0x824F0150,832,5,0,todo,sub_824F0150
@@ -10108,12 +10108,12 @@ address,size,prolog_insns,has_eh,status,name
 0x825411A8,484,3,0,todo,sub_825411A8
 0x82541410,208,5,0,matched,cExplosivesSkillProfile::MakeNew
 0x825414F0,168,3,0,matched,cExplosivesSkillProfile::StaticCreateClass
-0x82541598,196,5,0,todo,sub_82541598
+0x82541598,196,5,0,functional,cExplosivesSkillProfile::`scalar deleting destructor'
 0x82541670,420,4,0,functional,cExplosivesSkillProfile::HandleAttributes
 0x82541898,104,4,0,matched,cSkillProfile::MakeNew
 0x82541910,168,3,0,matched,cSkillProfile::StaticCreateClass
 0x825419B8,568,3,0,todo,sub_825419B8
-0x82541BF0,156,5,0,todo,sub_82541BF0
+0x82541BF0,156,5,0,matched,cSkillProfile::`scalar deleting destructor'
 0x82541C90,4516,5,0,functional,cSkillProfile::HandleAttributes
 0x82542E38,168,3,0,todo,sub_82542E38
 0x82542F60,116,3,0,matched,cRPGGlobalsInterface::MakeNew
@@ -11130,7 +11130,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825AB238,104,4,0,matched,cAgencyVision::MakeNew
 0x825AB2B0,172,3,0,matched,cAgencyVision::StaticCreateClass
 0x825AB360,460,4,0,todo,sub_825AB360
-0x825AB530,156,5,0,todo,sub_825AB530
+0x825AB530,156,5,0,matched,cAgencyVision::`scalar deleting destructor'
 0x825AB5D0,100,4,0,todo,sub_825AB5D0
 0x825AB638,68,3,0,functional,InitWithGlobal831A4680
 0x825AB680,72,3,0,todo,sub_825AB680
@@ -11166,7 +11166,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825AF370,1368,3,0,todo,sub_825AF370
 0x825AF948,164,5,0,matched,cOutlines2::MakeNew
 0x825AFA00,172,3,0,matched,cOutlines2::StaticCreateClass
-0x825AFAB0,156,5,0,todo,sub_825AFAB0
+0x825AFAB0,156,5,0,matched,cOutlines2::`scalar deleting destructor'
 0x825AFB50,172,3,0,matched,cRenderToTextureManager::StaticCreateClass
 0x825AFC00,476,5,0,todo,sub_825AFC00
 0x825AFDE0,104,5,0,matched,DeletingDtor_825AFDE0
@@ -11191,7 +11191,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825B0B10,172,3,0,matched,VFX::cSkidMarks::StaticCreateClass
 0x825B0BC0,108,4,0,matched,ShutdownGlobal_825B0BC0
 0x825B0C40,124,5,0,matched,DeletingDtor_825B0C40
-0x825B0CC0,240,5,0,functional,VFX::cSkidMarks::cSkidMarks
+0x825B0CC0,240,5,0,matched,VFX::cSkidMarks::cSkidMarks
 0x825B0DB0,104,5,0,matched,DeletingDtor_825B0DB0
 0x825B0E18,216,4,0,matched,VFX::cSkidMarks::~cSkidMarks
 0x825B0FA8,340,3,0,functional,VFX::cSkidMarks::HandleAttributes
@@ -11531,7 +11531,7 @@ address,size,prolog_insns,has_eh,status,name
 0x825D9A80,340,3,0,todo,sub_825D9A80
 0x825D9C58,164,5,0,matched,cVFXSurfaceProfile::MakeNew
 0x825D9D10,168,3,0,matched,cVFXSurfaceProfile::StaticCreateClass
-0x825D9DB8,156,5,0,todo,sub_825D9DB8
+0x825D9DB8,156,5,0,matched,cVFXSurfaceProfile::`scalar deleting destructor'
 0x825D9E58,1280,3,0,functional,cVFXSurfaceProfile::HandleAttributes
 0x825DA358,3464,5,0,functional,cVFXPriorityTable::HandleAttributes
 0x825DB0E0,108,4,0,matched,ShutdownGlobal_825DB0E0
@@ -12196,7 +12196,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82613588,216,4,0,todo,sub_82613588
 0x82613660,208,5,0,todo,sub_82613660
 0x82613808,168,3,0,matched,XUIFE_cGameStaticEntity::StaticCreateClass
-0x826138B0,156,5,0,todo,sub_826138B0
+0x826138B0,156,5,0,matched,XUIFE_cGameStaticEntity::`scalar deleting destructor'
 0x82613950,152,4,0,functional,XUIFE_cGameStaticEntity::HandleAttributes
 0x826139E8,280,4,0,todo,sub_826139E8
 0x82613B00,96,4,0,todo,sub_82613B00
@@ -14482,26 +14482,26 @@ address,size,prolog_insns,has_eh,status,name
 0x826DB950,348,3,0,functional,Linear_826DB950
 0x826DBAB0,120,5,0,todo,sub_826DBAB0
 0x826DBB30,128,5,0,matched,Xui::CXuiClassBase<XuiCanvasElement>::CreateInstance
-0x826DBBB0,140,4,0,todo,Xui::CXuiClassBase<XuiCanvasElement>::DestroyInstance
+0x826DBBB0,140,4,0,functional,Xui::CXuiClassBase<XuiCanvasElement>::DestroyInstance
 0x826DBC40,236,4,0,todo,sub_826DBC40
-0x826DBD30,168,3,0,todo,Xui::CXuiClassBase<XuiTextElement>::CreateInstance
-0x826DBDD8,116,4,0,todo,Xui::CXuiClassBase<XuiTextElement>::DestroyInstance
-0x826DBE58,64,3,0,functional,Xui::CXuiClassBase<XuiSoundElement>::DestroyInstance
+0x826DBD30,168,3,0,functional,Xui::CXuiClassBase<XuiTextElement>::CreateInstance
+0x826DBDD8,116,4,0,functional,Xui::CXuiClassBase<XuiTextElement>::DestroyInstance
+0x826DBE58,64,3,0,matched,Xui::CXuiClassBase<XuiSoundElement>::DestroyInstance
 0x826DBEC0,124,5,0,functional,Xui::CXuiClassBase<XuiFigureElement>::CreateInstance
 0x826DBF40,48,3,0,matched,FreeIfNonNull
 0x826DBF78,192,5,0,matched,Xui::CXuiClassBase<XuiControlElement>::CreateInstance
 0x826DC038,80,4,0,matched,ScopedFn3A68
 0x826DC090,120,5,0,matched,Xui::CXuiClassBase<XuiVisualElement>::CreateInstance
-0x826DC110,224,5,0,todo,Xui::CXuiClassBase<XuiSceneElement>::CreateInstance
-0x826DC1F0,80,4,0,functional,Xui::CXuiClassBase<XuiSceneElement>::DestroyInstance
+0x826DC110,224,5,0,functional,Xui::CXuiClassBase<XuiSceneElement>::CreateInstance
+0x826DC1F0,80,4,0,matched,Xui::CXuiClassBase<XuiSceneElement>::DestroyInstance
 0x826DC248,132,5,0,todo,sub_826DC248
 0x826DC2D0,220,5,0,todo,sub_826DC2D0
 0x826DC3B0,136,5,0,matched,Xui::CXuiClassBase<XuiNavButtonElement>::CreateInstance
 0x826DC438,108,4,0,functional,ScopedFreeTwo
 0x826DC4A8,204,5,0,todo,Xui::CXuiClassBase<Xui::XuiNavButtonElement>::_ObjectProc
 0x826DC578,132,5,0,todo,sub_826DC578
-0x826DC620,184,3,0,todo,Xui::CXuiClassBase<XuiTextPresenterElement>::CreateInstance
-0x826DC6D8,84,4,0,todo,Xui::CXuiClassBase<XuiTextPresenterElement>::DestroyInstance
+0x826DC620,184,3,0,matched,Xui::CXuiClassBase<XuiTextPresenterElement>::CreateInstance
+0x826DC6D8,84,4,0,matched,Xui::CXuiClassBase<XuiTextPresenterElement>::DestroyInstance
 0x826DC738,144,5,0,todo,sub_826DC738
 0x826DC7C8,120,5,0,matched,Xui::CXuiClassBase<XuiSoundElement>::CreateInstance
 0x826DC848,144,5,0,matched,Xui::CXuiClassBase<XuiTransitionElement>::CreateInstance
@@ -14510,20 +14510,20 @@ address,size,prolog_insns,has_eh,status,name
 0x826DC9B8,236,4,0,todo,sub_826DC9B8
 0x826DCAA8,276,5,0,todo,sub_826DCAA8
 0x826DCBC8,180,5,0,matched,Xui::CXuiClassBase<XuiCommonListElement>::CreateInstance
-0x826DCC80,80,4,0,functional,Xui::CXuiClassBase<XuiCommonListElement>::DestroyInstance
+0x826DCC80,80,4,0,matched,Xui::CXuiClassBase<XuiCommonListElement>::DestroyInstance
 0x826DCCD8,152,5,0,functional,Xui::CXuiClassBase<XuiProgressBarElement>::CreateInstance
 0x826DCD78,188,5,0,functional,Xui::CXuiClassBase<XuiSliderElement>::CreateInstance
 0x826DCE40,120,5,0,matched,Xui::CXuiClassBase<XuiEditElement>::CreateInstance
-0x826DCEB8,48,3,0,todo,Xui::CXuiClassBase<XuiEditElement>::DestroyInstance
+0x826DCEB8,48,3,0,matched,Xui::CXuiClassBase<XuiEditElement>::DestroyInstance
 0x826DCEF0,100,5,0,matched,NewBox4
-0x826DCF58,100,5,0,functional,Xui::CXuiClassBase<XuiMessageBoxElement>::CreateInstance
+0x826DCF58,100,5,0,matched,Xui::CXuiClassBase<XuiMessageBoxElement>::CreateInstance
 0x826DCFC0,232,3,0,todo,sub_826DCFC0
-0x826DD0A8,212,3,0,todo,Xui::CXuiClassBase<XuiImagePresenterElement>::CreateInstance
-0x826DD188,248,3,0,todo,Xui::CXuiClassBase<XuiImageElement>::CreateInstance
-0x826DD280,128,5,0,todo,Xui::CXuiClassBase<XuiImagePresenterElement>::DestroyInstance
+0x826DD0A8,212,3,0,functional,Xui::CXuiClassBase<XuiImagePresenterElement>::CreateInstance
+0x826DD188,248,3,0,functional,Xui::CXuiClassBase<XuiImageElement>::CreateInstance
+0x826DD280,128,5,0,functional,Xui::CXuiClassBase<XuiImagePresenterElement>::DestroyInstance
 0x826DD308,148,5,0,matched,Xui::CXuiClassBase<XuiTabSceneElement>::CreateInstance
 0x826DD3A8,156,5,0,matched,Xui::CXuiClassBase<XuiNineGridElement>::CreateInstance
-0x826DD448,124,4,0,todo,Xui::CXuiClassBase<XuiNineGridElement>::DestroyInstance
+0x826DD448,124,4,0,functional,Xui::CXuiClassBase<XuiNineGridElement>::DestroyInstance
 0x826DD4D0,156,3,0,functional,Xui::CXuiStringHashTable<void *>::FindKey
 0x826DD570,180,4,0,todo,sub_826DD570
 0x826DD628,164,3,0,todo,sub_826DD628

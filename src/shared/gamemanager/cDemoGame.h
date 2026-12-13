@@ -11,6 +11,7 @@
 class cDemoGame : public cGameManager
 {
 public:
+    virtual ~cDemoGame(); // retail 8238C120 (deleting)
     // Inlined into SpawnFromPrototype; the prototype is passed on as cGameManager's attribute packet.
     __forceinline cDemoGame(const RWS::CAttributePacket& attr) : cGameManager(attr), m_nUnknown2C0(100) {}
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled

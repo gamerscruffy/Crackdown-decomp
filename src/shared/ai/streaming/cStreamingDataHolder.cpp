@@ -6,16 +6,25 @@
 #include "rws/attributes.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class cStreamingDataHolder
+extern void* g_pStreamingDataHolder_82DE23A8; // retail 82DE23A8 (PROVISIONAL name)
+
+class cStreamingDataHolder : public cNonGameBase
 {
 public:
+    virtual ~cStreamingDataHolder(); // retail 821EA2A0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821EA0B8
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821EA348 (vtable 82081018 slot 1)
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821EA348 (vtable 82081018 slot 1)
     void sub_821EA3F8(const RWS::RWSGUID& guid); // retail 821EA3F8 (unnamed)
     // retail 821EA1F8. Builds the class descriptor on first use: class ID 7498, size 0x100.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
+
+cStreamingDataHolder::~cStreamingDataHolder() // retail 821EA2A0
+{
+    g_pStreamingDataHolder_82DE23A8 = 0;
+}
 
 Fun_Runtime::cClass* cStreamingDataHolder::StaticCreateClass()
 {
@@ -30,12 +39,6 @@ Fun_Runtime::cClass* g_pClass_cStreamingDataHolder = cStreamingDataHolder::Stati
 // retail 82B07CA0: static initialiser registering the class with the RWS class factory (object 82DF9931).
 RWS_REGISTERCLASS(cStreamingDataHolder, 0x100);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B07C38: cStreamingDataHolder inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStreamingDataHolder_cNonGameBase(*cStreamingDataHolder::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
@@ -44,7 +47,6 @@ extern char Vtbl_8208111C[]; // retail 8208111C
 extern char Vtbl_82081134[]; // retail 82081134
 extern char Vtbl_8208114C[]; // retail 8208114C
 extern char Vtbl_82081154[]; // retail 82081154
-extern void* g_pStreamingDataHolder_82DE23A8; // retail 82DE23A8 (PROVISIONAL name)
 struct sRaw_821EA0B8 { char b[0x100]; };
 extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
 RWS::CAttributeHandler* cStreamingDataHolder::MakeNew(const RWS::CAttributePacket& attr) // retail 821EA0B8

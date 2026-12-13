@@ -37,3 +37,7 @@ cNonGameBase* cDemoGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void*
 {
     return new (pMem) cDemoGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
 }
+
+cDemoGame::~cDemoGame() // retail 8238C120
+{
+}

@@ -5,6 +5,8 @@
 #include "rws/classfactory.h"
 #include "rws/attributes.h"
 #include "fundamental/cString.h"
+#include "rws/message.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
 // retail 82710430 PROVISIONAL name: stores the named message's event in pEvent and links it to the handler.
 extern void sub_82710430(void* pLinks, void* pEvent, const char* pName, const char* pType);
@@ -12,16 +14,17 @@ extern void sub_82710430(void* pLinks, void* pEvent, const char* pName, const ch
 extern int g_83058EA4[];
 extern int g_83058EA8[];
 
-class cStrengthSkillProfile : public RWS::CAttributeHandler
+class cStrengthSkillProfile : public cNonGameBase
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8229ACB8
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822C6A40
 
+    virtual ~cStrengthSkillProfile(); // retail 822C6758 (deleting)
+
     // Offsets-based PROVISIONAL names; size 0x380.
-    char m_Unknown18[0x100 - 0x18]; // 0x18: event links are registered here
     Fun_Runtime::cString m_sUnknown100;
-    int m_nUnknown11C;
+    RWS::CEventId m_Msg11C; // 0x11C: linked by HandleAttributes
     char m_Unknown120[0x124 - 0x120];
     float m_fUnknown124;
     float m_fUnknown128;

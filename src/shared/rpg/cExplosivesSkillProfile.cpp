@@ -7,15 +7,26 @@
 #include "rws/attributes.h"
 #include "rws/message.h"
 #include "rws/eventhandler.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class cExplosivesSkillProfile
+class cExplosivesSkillProfile : public cNonGameBase
 {
 public:
+    virtual ~cExplosivesSkillProfile(); // retail 82541598 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82541410
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82541670
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82541670
     // retail 825414F0. Builds the class descriptor on first use: class ID 1543, size 0x128.
     static Fun_Runtime::cClass* StaticCreateClass();
+
+    Fun_Runtime::cString m_sUnknown100; // +0x100
+    RWS::CEventId m_Msg11C;             // +0x11C
+    int m_nUnknown124;                  // +0x124
 };
+
+cExplosivesSkillProfile::~cExplosivesSkillProfile() // retail 82541598
+{
+    UnLinkMsg(m_Msg11C);
+}
 
 Fun_Runtime::cClass* cExplosivesSkillProfile::StaticCreateClass()
 {
@@ -29,12 +40,6 @@ Fun_Runtime::cClass* g_pClass_cExplosivesSkillProfile = cExplosivesSkillProfile:
 
 // retail 82B35BE8: static initialiser registering the class with the RWS class factory (object 830B8B99).
 RWS_REGISTERCLASS(cExplosivesSkillProfile, 0x128);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B35B80: cExplosivesSkillProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cExplosivesSkillProfile_cNonGameBase(*cExplosivesSkillProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

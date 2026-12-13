@@ -29,3 +29,7 @@ cNonGameBase* cDeathMatch::SpawnFromPrototype(GOM::cObjectPrototype* pProto, voi
 {
     return new (pMem) cDeathMatch(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
 }
+
+cDeathMatch::~cDeathMatch() // retail 8238BCD0
+{
+}

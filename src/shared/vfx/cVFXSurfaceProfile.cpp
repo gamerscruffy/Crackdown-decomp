@@ -5,15 +5,21 @@
 #include "fundamental/cClass.h"
 #include "fundamental/cString.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
-class cVFXSurfaceProfile
+class cVFXSurfaceProfile : public cNonGameBase
 {
 public:
+    virtual ~cVFXSurfaceProfile(); // retail 825D9DB8 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D9C58
     // retail 825D9D10. Builds the class descriptor on first use: class ID 5476, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D9E58 (non-virtual here: the base chain is unmodelled)
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D9E58
 };
+
+cVFXSurfaceProfile::~cVFXSurfaceProfile() // retail 825D9DB8
+{
+}
 
 Fun_Runtime::cClass* cVFXSurfaceProfile::StaticCreateClass()
 {
@@ -27,12 +33,6 @@ Fun_Runtime::cClass* g_pClass_cVFXSurfaceProfile = cVFXSurfaceProfile::StaticCre
 
 // retail 82B41008: static initialiser registering the class with the RWS class factory (object 83194ECB).
 RWS_REGISTERCLASS(cVFXSurfaceProfile, 0x108);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B40FA0: cVFXSurfaceProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVFXSurfaceProfile_cNonGameBase(*cVFXSurfaceProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

@@ -11,6 +11,7 @@
 class XUIFE_cGameStaticEntity : public cGameBase
 {
 public:
+    virtual ~XUIFE_cGameStaticEntity(); // retail 826138B0 (deleting)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // +0x04 retail 82613950
     virtual Fun_Runtime::RetVal Term();                               // +0x18 retail 82613B60
     virtual const char* RetName() { return "XUIFE_cGameStaticEntity"; } // +0x2C retail 8260FF00 (no .pdata)
@@ -19,6 +20,10 @@ public:
     // retail 82613808. Builds the class descriptor on first use: class ID 4059, size 0x1A0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
+
+XUIFE_cGameStaticEntity::~XUIFE_cGameStaticEntity() // retail 826138B0
+{
+}
 
 Fun_Runtime::cClass* XUIFE_cGameStaticEntity::StaticCreateClass()
 {
