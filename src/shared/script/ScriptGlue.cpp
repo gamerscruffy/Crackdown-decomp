@@ -2,7 +2,8 @@
 // object 0x20 before the referenced pointer), then forwards it with the binding's 64-bit field at +8 and the VM to the
 // native method. Native methods keep their retail addresses.
 struct sGlueBinding { int m_nUnused; int m_nPad; __int64 m_nField; };
-extern unsigned int* ScriptGetHandle(void* pVM, int nIndex); // retail 82AEFEF0
+struct lua_State;
+extern "C" void* lua_touserdata(lua_State* L, int nIndex); // retail 82AEFEF0 (Lua is in the LTCG set, so its register use is known)
 
 extern void ScriptMethod_821809B0(void* pObj, __int64 nField, void* pVM, int nMode); // retail 821809B0
 extern void ScriptMethod_82180AA0(void* pObj, __int64 nField, void* pVM, int nMode); // retail 82180AA0
@@ -33,182 +34,182 @@ extern void ScriptMethod_824F1A98(void* pObj, __int64 nField, void* pVM, int nMo
 
 void ScriptGlue_8217BF88(sGlueBinding* pThis, void* pVM) // retail 8217BF88
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_821809B0(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217BFD8(sGlueBinding* pThis, void* pVM) // retail 8217BFD8
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82180AA0(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217C028(sGlueBinding* pThis, void* pVM) // retail 8217C028
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82180B78(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217C150(sGlueBinding* pThis, void* pVM) // retail 8217C150
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82180C78(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217C490(sGlueBinding* pThis, void* pVM) // retail 8217C490
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82180DC0(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217C4E0(sGlueBinding* pThis, void* pVM) // retail 8217C4E0
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82180ED0(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217CA78(sGlueBinding* pThis, void* pVM) // retail 8217CA78
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82180FC8(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217CAC8(sGlueBinding* pThis, void* pVM) // retail 8217CAC8
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_821810C8(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217CB18(sGlueBinding* pThis, void* pVM) // retail 8217CB18
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_821811B0(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217CC30(sGlueBinding* pThis, void* pVM) // retail 8217CC30
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_821812A8(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217CEE0(sGlueBinding* pThis, void* pVM) // retail 8217CEE0
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82181390(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217D0C8(sGlueBinding* pThis, void* pVM) // retail 8217D0C8
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82181468(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217D118(sGlueBinding* pThis, void* pVM) // retail 8217D118
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82181548(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217D290(sGlueBinding* pThis, void* pVM) // retail 8217D290
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82181618(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217DAE8(sGlueBinding* pThis, void* pVM) // retail 8217DAE8
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82181700(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217FAF0(sGlueBinding* pThis, void* pVM) // retail 8217FAF0
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82182B88(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217FB40(sGlueBinding* pThis, void* pVM) // retail 8217FB40
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82182CA0(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8217FB90(sGlueBinding* pThis, void* pVM) // retail 8217FB90
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82182E30(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_82297360(sGlueBinding* pThis, void* pVM) // retail 82297360
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82213138(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_82376648(sGlueBinding* pThis, void* pVM) // retail 82376648
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_82376740(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8239D128(sGlueBinding* pThis, void* pVM) // retail 8239D128
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_8239D358(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8239D178(sGlueBinding* pThis, void* pVM) // retail 8239D178
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_8239D448(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_8239D308(sGlueBinding* pThis, void* pVM) // retail 8239D308
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_8239D5A0(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_824F1738(sGlueBinding* pThis, void* pVM) // retail 824F1738
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_824F1828(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_824F1788(sGlueBinding* pThis, void* pVM) // retail 824F1788
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_824F1900(pObj, pThis->m_nField, pVM, 2);
 }
 
 void ScriptGlue_824F17D8(sGlueBinding* pThis, void* pVM) // retail 824F17D8
 {
-    unsigned int* pHandle = ScriptGetHandle(pVM, 1);
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     void* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
     ScriptMethod_824F1A98(pObj, pThis->m_nField, pVM, 2);
 }
@@ -217,35 +218,35 @@ void ScriptGlue_824F17D8(sGlueBinding* pThis, void* pVM) // retail 824F17D8
 extern void Use_821E8920(unsigned a, int b);
 void UseFirstOf(char* p, void* b) // retail 821E8648
 {
-    unsigned* q = ScriptGetHandle(b, 1);
+    unsigned* q = (unsigned int*)lua_touserdata((lua_State*)b, 1);
     Use_821E8920(*q, *(int*)(p + 8));
 }
 
 extern void Fn_82181C38(unsigned a, int b);
 void Call181C38(char* p, void* a) // retail 8217EA28
 {
-    unsigned* q = ScriptGetHandle(a, 1);
+    unsigned* q = (unsigned int*)lua_touserdata((lua_State*)a, 1);
     Fn_82181C38(*q, *(int*)(p + 8));
 }
 
 extern void Fn_82564C60(unsigned a, int b);
 void Call564C60(char* p, void* a) // retail 82564B00
 {
-    unsigned* q = ScriptGetHandle(a, 1);
+    unsigned* q = (unsigned int*)lua_touserdata((lua_State*)a, 1);
     Fn_82564C60(*q, *(int*)(p + 8));
 }
 
 extern void Fn_821F4C68(unsigned a, int b);
 void Call1F4C68(char* p, void* a) // retail 821F4B18
 {
-    unsigned* q = ScriptGetHandle(a, 1);
+    unsigned* q = (unsigned int*)lua_touserdata((lua_State*)a, 1);
     Fn_821F4C68(*q, *(int*)(p + 8));
 }
 
 extern void Fn_82181848(unsigned a, int b);
 void CallWithLookup8(int p, void* a) // retail 8217E450
 {
-    unsigned* r = ScriptGetHandle(a, 1);
+    unsigned* r = (unsigned int*)lua_touserdata((lua_State*)a, 1);
     Fn_82181848(*r, *(int*)(p + 8));
 }
 

@@ -1,6 +1,7 @@
 // PROVISIONAL: per-class script method exposure virtuals (vtable +4 of the script-exposed classes). The target classes
 // are not known yet; each is a stand-in declaring only the exposed method.
 #include "ai/missionmanager/cDistributionMission.h"
+#include "physics/vehiclepartnames.h"
 #include "ai/missionmanager/cRegion.h"
 #include "script/exposure/cFunctorFactory.h"
 #include "script/ExposedStandIns.h"

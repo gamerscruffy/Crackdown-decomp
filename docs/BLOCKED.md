@@ -176,3 +176,4 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 82213E88 cAnimationProfile::HandleAttributes: script message lookup by name (8270FD48/_SendMsg/LinkMsgToEventHandler) not modeled.
 - cTrafficSpawnPoint::MakeNew 82134008: needs the cSpawnPoint / cGlobalLightSpawnPoint base chain modelled (inlined ctor, members 0x10-0x60); it returns 0.
 - 824EBA10 cWaterZone init (not an attribute parser): needs the water phantom shape class (vtable 820B3920), 8213C980, 82185FF0 and the manager at 82DE3F28.
+- Audio profile virtuals 8226F000-8227A000 (e.g. 82271D78, 822725A8, 82272620): cAudioBaseProfile chain unmodelled, no name evidence.

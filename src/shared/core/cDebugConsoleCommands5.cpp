@@ -2,6 +2,7 @@
 // retail .cpp held them is unknown; command names come from the registration strings, globals are named
 // after the command using them. Callees that are not decompiled yet keep their retail address as name.
 #include "graphicaldebug/console.h"
+#include "physics/vehiclepartnames.h"
 #include "sim/cTimeOfDay.h"
 #include "fundamental/cString.h"
 #include "fundamental/cParser.h"

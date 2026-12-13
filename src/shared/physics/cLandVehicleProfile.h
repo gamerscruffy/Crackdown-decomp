@@ -7,6 +7,7 @@
 class cLandVehicleProfile
 {
 public:
+    cLandVehicleProfile(const RWS::CAttributePacket& attr); // retail 824ABFE8 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82480440
 };
 

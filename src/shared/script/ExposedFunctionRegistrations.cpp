@@ -2,6 +2,7 @@
 // (vtable, name, library, native function) from the script pool and appends it to the expose manager's second registry.
 // The byte flags at 82DEBF80.. keep their retail addresses; vtables are single-slot stand-ins (only addresses matter).
 #include "fundamental/Memory.h"
+#include "physics/vehiclepartnames.h"
 #include "ai/AIUtil.h"
 using namespace Fun_Runtime;
 struct sExposedBase { sExposedBase(const char* pName, const char* pLib) : m_pName(pName), m_pLib(pLib) {} virtual void Call(); const char* m_pName; const char* m_pLib; };

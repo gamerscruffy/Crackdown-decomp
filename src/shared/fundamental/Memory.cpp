@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\fundamental\Memory.cpp
 #include "Memory.h"
+#include "physics/vehiclepartnames.h"
 #include "cString.h"
 #include "Fundamental.h"
 #include "dlmalloc.h"

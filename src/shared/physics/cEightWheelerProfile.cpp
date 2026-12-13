@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\physics\cEightWheelerProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "fundamental/Memory.h"
+#include "physics/vehiclepartnames.h"
 #include "cEightWheelerProfile.h"
 #include "fundamental/cString.h"
 #include "rws/message.h"

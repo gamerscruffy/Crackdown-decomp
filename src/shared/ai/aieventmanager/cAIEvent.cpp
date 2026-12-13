@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\aieventmanager\cAIEvent.cpp (part)
 #include "cAIEvent.h"
+#include "physics/vehiclepartnames.h"
 #include "cEjectedFromVehicleEvent.h"
 #include "cInterestingObjectEvent.h"
 #include "cObjectApproachingEvent.h"

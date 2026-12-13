@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\aieventmanager\cAIEventManager.cpp (part)
 #include "ai/aieventmanager/cAIEventManager.h"
+#include "physics/vehiclepartnames.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "ai/aieventmanager/cAIEventSubscription.h"
 #include "script/cSmallBlockAllocator.h"

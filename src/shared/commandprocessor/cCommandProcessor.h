@@ -39,7 +39,7 @@ public:
     // registered is not added again.
     __forceinline bool AddCommand(cConsoleCommand* pCommand)
     {
-        for (tCommandList::iterator it = m_Commands.begin(); it != m_Commands.end(); ++it)
+        for (tCommandList::iterator it = m_Commands.begin(); it != m_Commands.end(); it++)
         {
             if (wcscmp(pCommand->m_sName, (*it)->m_sName) == 0)
             {

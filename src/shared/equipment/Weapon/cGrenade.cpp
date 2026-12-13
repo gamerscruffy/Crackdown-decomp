@@ -5,11 +5,14 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+struct sDefaults_82C3E11C { int n; int m_Unknown4[3]; float f; };
+extern sDefaults_82C3E11C g_Defaults82C3E11C;
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cGrenade
 {
 public:
+    cGrenade(const RWS::CAttributePacket& attr); // retail 823631B0 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363238 (non-virtual here: the base chain is unmodelled)
     // retail 82361E08. Builds the class descriptor on first use: class ID 16010, size 0x550.
@@ -44,6 +47,37 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGrenade_cWeapon(*cGrenade::
 
 extern void sub_82369D90(void* pThis, const RWS::CAttributePacket& attr); // retail 82369D90 (cWeapon attribute handler)
 extern void sub_8224DE40(const void* pData, void* pA, void* pB, void* pC); // retail 8224DE40 (AudioInterface.cpp)
+
+extern void sub_82369CA8(void* pThis, const RWS::CAttributePacket& attr); // retail 82369CA8 (cWeapon ctor)
+extern char Vtbl_8209A390[]; // retail 8209A390
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+
+struct sFields_823631B0 // PROVISIONAL name: cGrenade members at +0x2A0
+{
+    int m_nHandle;
+    float m_fValue;
+    int m_Unknown08;
+    int m_Unknown0C;
+    int m_Unknown10;
+    int m_Unknown14;
+};
+
+// retail 823631B0
+cGrenade::cGrenade(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82369CA8(this, attr);
+    *(char**)p = Vtbl_8209A390;
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    sFields_823631B0* f = (sFields_823631B0*)(p + 0x2A0);
+    f->m_nHandle = g_Defaults82C3E11C.n;
+    f->m_fValue = g_Defaults82C3E11C.f;
+    f->m_Unknown08 = -1;
+    f->m_Unknown0C = -7;
+    f->m_Unknown10 = -6;
+    f->m_Unknown14 = -6;
+    *(int*)(p + 0x234) = 2;
+}
 
 // retail 82363238
 void cGrenade::HandleAttributes(const RWS::CAttributePacket& attr)

@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\Team\cTeamManager.cpp (part)
 #include "cTeamManager.h"
+#include "physics/vehiclepartnames.h"
 #include "cTeam.h"
 #include <algorithm>
 #include <string.h>

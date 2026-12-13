@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\AIUtil.cpp (part)
 #include "ai/AIUtil.h"
+#include "physics/vehiclepartnames.h"
 #include "script/cScriptFile.h"
 #include "script/cScriptHost.h"
 #include "fundamental/Memory.h"

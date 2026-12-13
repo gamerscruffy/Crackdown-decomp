@@ -2,15 +2,23 @@
 // including TU gets three dynamic initialisers in a row (retail e.g. 82AF8EF8 / 82AF9210 / 82AF92D8, 98 copies each):
 // wide literals through basic_string<wchar_t>(const wchar_t*) 8213BF98, narrow ones through cString(const char*)
 // 8213C638, the remaining elements default-constructed in a loop, one atexit each.
-// functional, not matched (initialisers and their atexit array destructors, e.g. 82B52278): retail's LTCG inlined
-// basic_string::_Tidy inside the compiler-generated construct/destruct loops, while ours calls the noinline
-// _Tidy specialisation from fundamental/cString.h (needed out of line at 3263 other sites).
+// Both the initialisers and their atexit array destructors match (see cPartName below).
 #ifndef PHYSICS_VEHICLEPARTNAMES_H
 #define PHYSICS_VEHICLEPARTNAMES_H
 
 #include "fundamental/cString.h"
 
-static Fun_Runtime::cString sVehicleDoorLightNames[50] = {
+// Modelling only: retail's element is Fun_Runtime::cString. It is a separate instantiation here so that
+// these loops use the stock _Tidy (which LTCG inlines, as retail did) instead of cString.h's noinline one.
+class cPartName : public std::basic_string<wchar_t, std::char_traits<wchar_t>, Fun_Runtime::cAllocator<wchar_t, eMem_Max> >
+{
+public:
+    cPartName() {}
+    cPartName(const wchar_t* p); // retail 8213BF98
+    cPartName(const char* p); // retail 8213C638
+};
+
+static cPartName sVehicleDoorLightNames[50] = {
     L"Small_Door_0_RF0_0", L"Normal_Door_0_RF0_1", L"Big_Door_0_RF0_2", L"Huge_Door_0_RF0_3",
     L"Female_Door_0_RF0_4", L"Generic_Door_0_RF1", L"Generic_Door_0_RF2", L"Generic_Door_0_RF3",
     L"Small_Door_1_RF0_0", L"Normal_Door_1_RF0_1", L"Big_Door_1_RF0_2", L"Huge_Door_1_RF0_3",
@@ -28,11 +36,11 @@ static Fun_Runtime::cString sVehicleDoorLightNames[50] = {
     L"LIGHT_PLB" L"LIGHT_PLR" L"LIGHT_PLO"
 };
 
-static Fun_Runtime::cString sVehiclePartNames[98] = {
+static cPartName sVehiclePartNames[98] = {
     L"BODY", "FSUS", L"BSUS", L"STEERING", L"FRONT WHEEL", L"BACK WHEEL"
 };
 
-static Fun_Runtime::cString sBoatPartNames[98] = {
+static cPartName sBoatPartNames[98] = {
     L"BODY", "RUDDER"
 };
 

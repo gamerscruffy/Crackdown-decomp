@@ -6,10 +6,13 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "fundamental/Vector.h"
+#include <string>
+#include "fundamental/inplace.h"
 
 class cWeapon
 {
 public:
+    cWeapon(const RWS::CAttributePacket& attr); // retail 82369CA8 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82352E48
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82369D90 (non-virtual here: the base chain is unmodelled)
     // retail 82368778. Builds the class descriptor on first use: class ID 128, size 0x530.
@@ -61,6 +64,7 @@ GOM_REGISTER_SPAWNABLE(cWeaponProjectile);
 class cEquipment
 {
 public:
+    cEquipment(const RWS::CAttributePacket& attr); // retail 823552D8 (base chain unmodelled: raw stores)
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82353590
 };
 
@@ -85,6 +89,67 @@ RWS::CAttributeHandler* cWeaponProjectile::MakeNew(const RWS::CAttributePacket& 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern const float g_f820722DC; // retail 820722DC
+extern int Linear_82484068(int pThis, int pAttr); // retail 82484068 (base ctor)
+extern char Vtbl_82098C40[]; // retail 82098C40
+extern const float g_f82073068; // retail 82073068
+
+// retail 823552D8
+cEquipment::cEquipment(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    Linear_82484068((int)this, (int)&attr);
+    *(char**)p = Vtbl_82098C40;
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    *(bool*)(p + 0x1E9) = false;
+    *(float*)(p + 0x1F0) = g_f820722DC;
+    *(bool*)(p + 0x1E8) = true;
+    *(float*)(p + 0x1F4) = g_f820722DC;
+    *(float*)(p + 0x1FC) = g_f82073068;
+    *(short*)(p + 0x1F8) = 0;
+    *(float*)(p + 0x200) = g_f820722DC;
+    *(bool*)(p + 0x204) = false;
+    *(int*)(p + 0x208) = 0;
+    std::wstring* pName = new (p + 0x20C, kInPlace) std::wstring();
+    *(int*)(p + 0x234) = 0;
+    *(int*)(p + 0x22C) = -1;
+    *(int*)(p + 0x228) = 0x241;
+    *(int*)(p + 0x230) = -1;
+    *pName = std::wstring(L"EquipmentName");
+}
+
+extern char Vtbl_82099D90[]; // retail 82099D90
+extern float g_f8306F480[3];      // retail 8306F480
+extern const float g_f820722CC;   // retail 820722CC
+struct sRaw4_82369CA8 { float x, y, z, w; }; // PROVISIONAL name
+
+// retail 82369CA8
+cWeapon::cWeapon(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_823552D8(this, attr);
+    *(char**)p = Vtbl_82099D90;
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    *(int*)(p + 0x240) = 0;
+    *(int*)(p + 0x244) = 0;
+    *(int*)(p + 0x248) = 0;
+    *(int*)(p + 0x24C) = 0;
+    *(int*)(p + 0x250) = 0;
+    sRaw4_82369CA8* v = (sRaw4_82369CA8*)(p + 0x260);
+    for (int i = 0; i < 3; ++i)
+    {
+        v[i].x = g_f8306F480[0];
+        v[i].y = g_f8306F480[1];
+        v[i].z = g_f8306F480[2];
+        v[i].w = g_f820722CC;
+    }
+    *(int*)(p + 0x298) = 0;
+    *(float*)(p + 0x290) = g_f820722DC;
+    *(int*)(p + 0x208) = 0;
+    *(float*)(p + 0x294) = g_f820722DC;
+    *(int*)(p + 0x234) = 1;
 }
 
 extern void sub_82355850(void* pThis, const RWS::CAttributePacket& attr); // retail 82355850 (cEquipment attribute handler)

@@ -5,6 +5,7 @@
 // (823921D8..82392D88). 82391C30 (sorted insert into a vector of unsigned ints, 2 callers outside this file)
 // belongs to another module.
 #include <string.h>
+#include "physics/vehiclepartnames.h"
 #include "gameobjectmanager/GOMManager.h"
 #include "gameobjectmanager/cNonGameBase.h"
 #include "gameobjectmanager/cObjectPrototype.h"

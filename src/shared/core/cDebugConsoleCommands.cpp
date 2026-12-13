@@ -2,6 +2,7 @@
 // command names come from the registration strings, globals are named after the first command using them.
 // Generated from retail by instruction-shape templates (toggle, enable, float set/show).
 #include "graphicaldebug/console.h"
+#include "physics/vehiclepartnames.h"
 #include <stdio.h>
 
 bool g_bNewDesignBuild = true; // retail 82BA50F9

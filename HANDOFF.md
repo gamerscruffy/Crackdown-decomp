@@ -1,5 +1,7 @@
-Status 2026-12-13: build green (11567 match, 11398 marked). Rules: real names only; never edit HandSmall files; advisor max 2/session.
-Library matching: `python -I work/libreloc.py --write` (name callees), `work/libunlisted.py --add` (tracker rows for unlisted callees), `work/libscan.py`, `work/libiter.py [rounds]`. Converged; xhv/xuirun/xaudio/xonline now link (our duplicate wrappers removed, XMemSize added). Switched-off objects are only retried by `libiter.py N xhv xuirun xaudio xonline`; find clashes with work/linkpulls.py. Our own callees/vtable slots: work/selfiter.py and work/unliter.py (adds rows for unlisted callees; both converged, rerun after new code).
-Next (game): near misses in work/build_all.txt ("1-3 words differ", e.g. AI::SpawnWithMatrix is just r4/r5 load order), then audio 8226F000-8227A000 (mostly update code); cTrafficSpawnPoint::MakeNew 82134008 is blocked (docs/BLOCKED.md).
-Family: deleting destructors (todo list: work/alldtor.txt, work/basescan.py). Recipe: `work/adddtor2.py Class ADDR path [cGameBase]`, `work/reg.py "ADDR=Class::`scalar deleting destructor'"`, `work/addmap.py Class=ADDR` (without the map line it is not compared). Bigger bodies stay out of line (DIFF, keep functional).
-Build: `python -I work/runbuild.py --all --update` (background); match must stay >= 11567, and check `python -I work/chk_matched.py` (no rows after "===").
+Status 2026-12-13: build green (12047 match, 11878 marked), committed. Rules: real names only; never edit HandSmall files; advisor max 2/session.
+Next family: named `X::MakeNew` -> todo ctor `X::X` (`python -I work/pn/factories.py`). Example: cLandVehicle ctor (MATCH), raw stores + extern Vtbl_/g_f; strings are Fun_Runtime::cString placed with fundamental/inplace.h.
+Watch out: cBulletData.cpp/cCWFirearm.cpp already exist (append, don't overwrite); unfinished ctors in work/pn/{ccw.cpp.new,*.hold}; naming sub_X can break callers using that extern.
+Delete (user): src/shared/core/PartName.{h,cpp}, src/xdk/libcpMT/filebuf.cpp.
+Ruled out: basic_filebuf<char>; noinline operator delete; libreloc 826B31D8/826B3290; cParser::InitString, near3 scheduler diffs; audio profile virtuals (docs/BLOCKED.md).
+Library matching tools: work/libreloc.py --write, libunlisted.py --add, libscan.py, libiter.py, selfiter.py, unliter.py (converged). Dtors: work/adddtor2.py, addmap.py.
+Build: `python -I work/runbuild.py --all --update` (background); match >= 12047; compare total (match+diff) too.

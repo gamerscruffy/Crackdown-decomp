@@ -2,6 +2,7 @@
 // (the constructors keep their retail names until the classes are decompiled). Sizes, pool and source line are
 // taken from the retail allocation call; the object type is a raw stand-in of the right size.
 #include "fundamental/Memory.h"
+#include "physics/vehiclepartnames.h"
 
 struct sRaw_82140AF8 { char b[0x248]; };
 extern void* sub_821456C0(void* pMem, int p); // retail 821456C0

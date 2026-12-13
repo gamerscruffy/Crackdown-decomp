@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\DangerousObjectManager/cDangerousObjectManager.cpp (path from retail 82173800)
 #include "cDangerousObjectManager.h"
+#include "physics/vehiclepartnames.h"
 #include "fundamental/Memory.h"
 #include "fundamental/Vector.h"
 #include "gameobjectmanager/cNonGameBase.h"

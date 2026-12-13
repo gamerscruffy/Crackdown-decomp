@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\physics\cCarProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "fundamental/Memory.h"
+#include "physics/vehiclepartnames.h"
 #include "cCarProfile.h"
 #include "rws/message.h"
 #include <string>
@@ -41,8 +42,9 @@ void cCarProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 
 {
     cLandVehicleProfile::HandleAttributes(attr);
     const std::wstring& name = *reinterpret_cast<const std::wstring*>(reinterpret_cast<char*>(this) + 0x330);
+    const wchar_t* pName = name.c_str();
     RWS::CMsg msg(*reinterpret_cast<RWS::CEventId*>(reinterpret_cast<char*>(this) + 0x930), 0);
-    msg.pData = const_cast<wchar_t*>(name.c_str());
+    msg.pData = const_cast<wchar_t*>(pName);
     msg.nNetCommID = 0;
     RWS::SendMsg(msg);
 }

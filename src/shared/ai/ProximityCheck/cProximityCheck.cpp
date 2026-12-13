@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\ProximityCheck/cProximityCheck.cpp (part)
 #include "cProximityCheck.h"
+#include "physics/vehiclepartnames.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cProximityEvent.h"
 
