@@ -3,6 +3,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "script/cScriptHost.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include "graphicaldebug/cDebugPageHandler.h"
 #include <string.h>
 
 // One zone slot of the population data: the zone's script host sits at +0x18.
@@ -26,16 +28,16 @@ struct sPopulationZoneData
     unsigned char m_nZones;          // +0x110E0
 };
 
-class cZoneManager
+class cZoneManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
 public:
+    cZoneManager(const RWS::CAttributePacket& attr); // retail 826A3E08
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8269EDD0
     // retail 826A3988. Builds the class descriptor on first use: class ID 1550, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
 
     sPopulationZoneSlot* RetNamedPopulationZone(const char* pName) const; // retail 826A3C60 (script name)
 
-    unsigned char m_Unknown00[0x104];
     sPopulationZoneData* m_pPopulation; // +0x104
 
     static void SetPopZoneControl(const char* pName, cGangInfo* pGang); // retail 826A4290 (script name)
@@ -54,23 +56,11 @@ Fun_Runtime::cClass* g_pClass_cZoneManager = cZoneManager::StaticCreateClass();
 // retail 82B450C0: static initialiser registering the class with the RWS class factory (object 831A2A9F).
 RWS_REGISTERCLASS(cZoneManager, 0x108);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B44FF0: cZoneManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cZoneManager_cNonGameBase(*cZoneManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
-class cDebugPageHandler
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823CED60
-};
-
 // retail 82B45058: cZoneManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
-static Fun_Runtime::cInheritanceRegistrar s_Inherit_cZoneManager_cDebugPageHandler(*cZoneManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+static Fun_Runtime::cInheritanceRegistrar s_Inherit_cZoneManager_cDebugPageHandler(*cZoneManager::StaticCreateClass(), *GDb::cDebugPageHandler::StaticCreateClass());
 
 // retail 826A3C60
 sPopulationZoneSlot* cZoneManager::RetNamedPopulationZone(const char* pName) const
@@ -85,6 +75,46 @@ sPopulationZoneSlot* cZoneManager::RetNamedPopulationZone(const char* pName) con
 }
 
 extern cZoneManager* g_pZoneManager; // retail 82DE44F4 PROVISIONAL name
+
+// Unnamed constructors and globals of the three zone tables.
+extern void* sub_826A4650(void* p);
+extern void* sub_8269EFA0(void* p);
+extern void sub_826A1470(void* p);
+extern void* g_82DE44FC;
+extern char* g_82DE4500;
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern unsigned int g_831A4680;
+extern unsigned int g_831A4BD8;
+
+// retail 826A3E08
+cZoneManager::cZoneManager(const RWS::CAttributePacket& attr)
+    : cNonGameBase(attr)
+{
+    g_pZoneManager = this;
+
+    void* p = operator new(0x110F0, (eMemType)3, __FILE__, 0x4D);
+    m_pPopulation = p ? (sPopulationZoneData*)sub_826A4650(p) : 0;
+
+    p = operator new(0x6DF80, (eMemType)3, __FILE__, 0x4F);
+    g_82DE44FC = p ? sub_8269EFA0(p) : 0;
+
+    char* pTable = (char*)operator new(0x6D70, (eMemType)3, __FILE__, 0x51);
+    if (pTable)
+    {
+        char* pElement = pTable;
+        for (int i = 34; i >= 0; --i, pElement += 0x320)
+            sub_826A1470(pElement);
+        g_82DE4500 = pTable;
+        *(unsigned short*)(pTable + 0x6D60) = 0;
+    }
+    else
+    {
+        g_82DE4500 = 0;
+    }
+
+    if (g_831A4680 != g_831A4BD8)
+        sub_827102D0((char*)this + 0x18, &g_831A4680, 0x8000);
+}
 
 // retail 826A4290
 void cZoneManager::SetPopZoneControl(const char* pName, cGangInfo* pGang)

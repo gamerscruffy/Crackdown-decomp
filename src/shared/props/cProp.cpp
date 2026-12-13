@@ -6,10 +6,19 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include <string.h>
+#include "rws/attributes.h"
+#include "rws/eventhandler.h"
+#include "rws/message.h"
+#include "vfx/cGlobalLightManager.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "fundamental/Matrix.h"
 
 class cProp
 {
 public:
+    cProp(const RWS::CAttributePacket& attr); // retail 8251B250
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8251B480
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82516B08
     // retail 82516D10. Builds the class descriptor on first use: class ID 2, size 0x840.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -36,7 +45,196 @@ class cDynamicBody
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82484738
+    void HandleAttributes(const RWS::CAttributePacket& attr);
 };
 
 // retail 82B2F1C8: cProp inherits cDynamicBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cProp_cDynamicBody(*cProp::StaticCreateClass(), *cDynamicBody::StaticCreateClass());
+
+extern void Linear_82484068(void* pThis, const RWS::CAttributePacket& attr); // unnamed base constructor
+extern const char* sub_82711D98(const RWS::CAttributePacket& attr, const char* pName);
+extern unsigned int sub_8292D500(const char* pStr, unsigned int seed);       // FNV-1a
+extern const unsigned int g_8203D150;                                        // FNV seed 0x811C9DC5
+extern float g_82C62BC8;
+extern void* Vtbl_820BE9EC[];
+extern void* Vtbl_820BF55C[];
+
+// retail 8251B250
+cProp::cProp(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    Linear_82484068(this, attr);
+    *(void**)p = Vtbl_820BE9EC;
+    *(void**)(p + 0x18) = Vtbl_820BF55C;
+    *(p + 0x1E9) = 0;
+    *(p + 0x1E8) = 1;
+    *(float*)(p + 0x1F0) = 0.0f;
+    *(float*)(p + 0x1F4) = 0.0f;
+    *(float*)(p + 0x1F8) = 0.0f;
+    *(int*)(p + 0x200) = 2;
+    *(float*)(p + 0x204) = 0.0f;
+    *(float*)(p + 0x208) = g_82C62BC8;
+    *(p + 0x21C) = 0;
+    *(p + 0x21D) = 0;
+    *(float*)(p + 0x20C) = 1.0f;
+    *(p + 0x21E) = 0;
+    *(float*)(p + 0x210) = 1.0f;
+    *(int*)(p + 0x220) = 0;
+    *(float*)(p + 0x214) = 0.0f;
+    *(float*)(p + 0x218) = 0.0f;
+    float* m = (float*)(p + 0x230);
+    m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+    m[4] = 0.0f; m[5] = 1.0f; m[6] = 0.0f;
+    m[8] = 0.0f; m[9] = 0.0f; m[10] = 1.0f;
+    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
+    *(float*)(p + 0x2A0) = 0.0f;
+    *(p + 0x270) = 0;
+    *(p + 0x271) = 0;
+    *(p + 0x272) = 0;
+    *(int*)(p + 0x280) = -1;
+    *(int*)(p + 0x284) = -1;
+    *(int*)(p + 0x288) = -1;
+    *(int*)(p + 0x28C) = -1;
+    *(p + 0x290) = 0;
+    *(p + 0x291) = 1;
+    *(p + 0x292) = 1;
+    *(p + 0x293) = 0;
+    *(p + 0x294) = 0;
+    *(p + 0x295) = 0;
+    *(p + 0x296) = 1;
+    *(p + 0x298) = 1;
+    *(p + 0x29C) = 0;
+    *(int*)(p + 0x2A4) = 0;
+    *(p + 0x2AD) = 0;
+    *(unsigned char*)(p + 0x297) = 0xFF;
+
+    sub_8292D500("_PROPLIGHT_0", g_8203D150);
+    sub_8292D500("_PROPLIGHT_0", g_8203D150);
+    sub_8292D500("_PROPLIGHT_1", g_8203D150);
+    sub_8292D500("_PROPLIGHT_1", g_8203D150);
+
+    *(unsigned __int64*)(p + 0x278) = 0;
+    const char* pInfo = sub_82711D98(attr, "INFO");
+    const char* names[2] = { "_PROPLIGHT_0", "_PROPLIGHT_1" };
+    if (pInfo)
+    {
+        const void** ppSlot = (const void**)(p + 0x278);
+        for (int i = 0; i < 2; ++i)
+        {
+            const char* pFound = 0;
+            for (unsigned short j = 0; j < *(const unsigned int*)(pInfo + 0x20); ++j)
+            {
+                const char* pEntry = *(const char* const*)(pInfo + 0x24) + j * 0x70;
+                if (strstr(*(const char* const*)(pEntry + 0x60), names[i]))
+                {
+                    pFound = *(const char* const*)(pInfo + 0x24) + j * 0x70;
+                    break;
+                }
+            }
+            ppSlot[i] = pFound;
+        }
+    }
+    *(short*)(p + 0x274) = -1;
+    *(short*)(p + 0x276) = -1;
+}
+
+extern int sub_8226F7A0(void* pThis, const void* pName); // retail 8226F7A0 (profile lookup by name)
+
+// retail 8251B480
+void cProp::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    ((cDynamicBody*)this)->HandleAttributes(attr);
+
+    char* pModel = *(char**)(p + 0x80);
+    if (pModel != 0)
+    {
+        for (unsigned int i = 0; i < *(unsigned int*)(*(char**)(p + 0x80) + 0x20); i++)
+        {
+            if (strstr(*(const char**)(*(char**)(*(char**)(p + 0x80) + 0x24) + i * 0x70 + 0x60), "_TARGET") != 0)
+            {
+                *(char*)(p + 0x297) = (char)i;
+                break;
+            }
+        }
+    }
+
+    Fun_Runtime::Vec3 vScale(0.0f, 0.0f, 0.0f);
+    Fun_Runtime::Vec3 vPosition(0.0f, 0.0f, 0.0f);
+    Fun_Runtime::Vec3 vRotation(0.0f, 0.0f, 0.0f);
+
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cProp";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0: *(char*)(p + 0x29C) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 1: *(float*)(p + 0x2A0) = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 21: *(short*)(p + 0x274) = (signed char)((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag((const char*)&cursor.m_pEntry->m_Data); break;
+        case 22: *(short*)(p + 0x276) = (signed char)((cGlobalLightManager*)g_pLightSlots)->RetTypeFlag((const char*)&cursor.m_pEntry->m_Data); break;
+        case 10: *(int*)(p + 0x280) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 11: *(int*)(p + 0x284) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 14: *(int*)(p + 0x288) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 15: *(int*)(p + 0x28C) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 13: *(char*)(p + 0x294) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 12: *(unsigned int*)(p + 0x2A8) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 16: *(char*)(p + 0x21D) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 17: *(char*)(p + 0x21E) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 18: *(int*)(p + 0x220) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data); break;
+        case 19: vScale = RWS::ReadEntryVector(*cursor.m_pEntry); break;
+        case 20: vPosition = RWS::ReadEntryVector(*cursor.m_pEntry); break;
+        case 37: vRotation = RWS::ReadEntryVector(*cursor.m_pEntry); break;
+        case 2: *(unsigned int*)(p + 0x200) = SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 3: *(float*)(p + 0x214) = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 4: *(float*)(p + 0x210) = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 5: *(float*)(p + 0x20C) = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 6: *(char*)(p + 0x290) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 7: *(char*)(p + 0x299) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 8: *(char*)(p + 0x29A) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 9: *(char*)(p + 0x29B) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 30: *(float*)(p + 0x204) = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 27: *(char*)(p + 0x291) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 28: *(char*)(p + 0x292) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 31: *(char*)(p + 0x21C) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 32: *(float*)(p + 0x218) = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 23: *(char*)(p + 0x293) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 29: *(char*)(p + 0x270) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 36: *(char*)(p + 0x271) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 24: *(char*)(p + 0x296) = (char)SwapU32(&cursor.m_pEntry->m_Data); break;
+        case 25: *(char*)(p + 0x2AC) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 33: *(Fun_Runtime::Vec3*)(p + 0x1F0) = RWS::ReadEntryVector(*cursor.m_pEntry); break;
+        case 26: *(char*)(p + 0x295) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 34: *(char*)(p + 0x298) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        case 35: *(float*)(p + 0x208) = SwapFloat(cursor.m_pEntry->m_Data); break;
+        case 38:
+            if (strlen((const char*)&cursor.m_pEntry->m_Data) != 0)
+                *(int*)(p + 0x2A4) = sub_8226F7A0(&cursor, (const char*)&cursor.m_pEntry->m_Data);
+            break;
+        case 39: *(char*)(p + 0x2AD) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(
+            reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    Fun_Runtime::Mtx mTranslate;
+    mTranslate.GetPos() = vPosition;
+    Fun_Runtime::Mtx mRotX;
+    Fun_Runtime::Mtx mRotY;
+    Fun_Runtime::Mtx mRotZ;
+    mRotX.RotateSet(Fun_Runtime::Vec3(1.0f, 0.0f, 0.0f), vRotation.X());
+    mRotY.RotateSet(Fun_Runtime::Vec3(0.0f, 1.0f, 0.0f), vRotation.Y());
+    mRotZ.RotateSet(Fun_Runtime::Vec3(0.0f, 0.0f, 1.0f), vRotation.Z());
+    Fun_Runtime::Mtx mResult(vScale.X(), 0.0f, 0.0f, 0.0f, vScale.Y(), 0.0f, 0.0f, 0.0f, vScale.Z());
+    mResult.TransformPost(mRotZ);
+    mResult.TransformPost(mRotY);
+    mResult.TransformPost(mRotX);
+    mResult.TransformPost(mTranslate);
+    *(Fun_Runtime::Mtx*)(p + 0x230) = mResult;
+
+    if (strcmp(*(const char**)(p + 0x34), "PROP_Console_001") == 0)
+        *(char*)(p + 0x272) = 1;
+}

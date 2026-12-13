@@ -7,6 +7,7 @@
 class cScreenCapture
 {
 public:
+    cScreenCapture(); // retail 823B0EE8 (raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823B0548
 };
 

@@ -5,11 +5,15 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/cString.h"
+#include "rws/attributes.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
 class cCwTransCharacter
 {
 public:
+    cCwTransCharacter(const RWS::CAttributePacket& attr); // retail 8229C420 (raw stores)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8229C500 (vtable slot; raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822991B8
     // retail 8229B010. Builds the class descriptor on first use: class ID 1697, size 0x24C0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -36,6 +40,7 @@ class cCharacter
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 8229E570
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822A61D8
 };
 
 // retail 82B139E0: cCwTransCharacter inherits cCharacter (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -52,4 +57,113 @@ unsigned char sub_82299258(void* p)
 unsigned char sub_82299298(void* p)
 {
     return (unsigned char)(((unsigned char (*)(void*, int))(*(void***)(p))[0x4C8 / 4])(p, 3) - 1);
+}
+
+extern void sub_822A60E8(void* pThis, const RWS::CAttributePacket& attr); // retail 822A60E8 (base ctor)
+extern void sub_82397C80(void* pThis, const RWS::CAttributePacket& attr, const char* pName); // retail 82397C80
+extern char Vtbl_8208D218[]; // retail 8208D218
+extern char Vtbl_8208D1FC[]; // retail 8208D1FC
+
+// retail 8229C420
+cCwTransCharacter::cCwTransCharacter(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_822A60E8(this, attr);
+    *(char**)p = Vtbl_8208D218;
+    *(char**)(p + 0x18) = Vtbl_8208D1FC;
+    *(bool*)(*(char**)(p + 0x200) + 2) = true;
+    for (int i = 0; i < 5; ++i)
+    {
+        char szName[0x10];
+        Fun_Runtime::Fun_snprintf(szName, 0x10, "body_l%d", i + 1);
+        sub_82397C80(p + 0x240 + i * 0x10, attr, szName);
+        Fun_Runtime::Fun_snprintf(szName, 0x10, "head_l%d", i + 1);
+        sub_82397C80(p + 0x290 + i * 0x10, attr, szName);
+        ((int*)(p + 0x330))[i] = 1;
+        ((int*)(p + 0x2f4))[i] = 0;
+        ((int*)(p + 0x308))[i] = 0;
+        ((int*)(p + 0x31c))[i] = 0;
+        ((int*)(p + 0x2e0))[i] = 0;
+    }
+}
+
+// retail 8229C500. Entries 0-15 and 20-23 go to four per-slot virtuals (+0x38..+0x44, argument 1-4);
+// 16-19 are words stored at +0x334. The virtuals are not modelled, so they are called through the vtable.
+void cCwTransCharacter::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    reinterpret_cast<cCharacter*>(this)->HandleAttributes(attr);
+    char* p = reinterpret_cast<char*>(this);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCwTransCharacter";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x38 / 4])(this, 1, cursor.m_pEntry->m_Data);
+            break;
+        case 4:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x38 / 4])(this, 2, cursor.m_pEntry->m_Data);
+            break;
+        case 8:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x38 / 4])(this, 3, cursor.m_pEntry->m_Data);
+            break;
+        case 12:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x38 / 4])(this, 4, cursor.m_pEntry->m_Data);
+            break;
+        case 1:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x3C / 4])(this, 1, cursor.m_pEntry->m_Data);
+            break;
+        case 5:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x3C / 4])(this, 2, cursor.m_pEntry->m_Data);
+            break;
+        case 9:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x3C / 4])(this, 3, cursor.m_pEntry->m_Data);
+            break;
+        case 13:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x3C / 4])(this, 4, cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x40 / 4])(this, 1, cursor.m_pEntry->m_Data);
+            break;
+        case 7:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x40 / 4])(this, 2, cursor.m_pEntry->m_Data);
+            break;
+        case 11:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x40 / 4])(this, 3, cursor.m_pEntry->m_Data);
+            break;
+        case 15:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x40 / 4])(this, 4, cursor.m_pEntry->m_Data);
+            break;
+        case 16:
+            *reinterpret_cast<unsigned int*>(p + 0x334) = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 17:
+            *reinterpret_cast<unsigned int*>(p + 0x338) = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 18:
+            *reinterpret_cast<unsigned int*>(p + 0x33C) = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 19:
+            *reinterpret_cast<unsigned int*>(p + 0x340) = SwapU32(cursor.m_pEntry->m_Data);
+            break;
+        case 20:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x44 / 4])(this, 1, cursor.m_pEntry->m_Data);
+            break;
+        case 21:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x44 / 4])(this, 2, cursor.m_pEntry->m_Data);
+            break;
+        case 22:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x44 / 4])(this, 3, cursor.m_pEntry->m_Data);
+            break;
+        case 23:
+            ((void (*)(void*, int, const void*))(*(void***)this)[0x44 / 4])(this, 4, cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    *reinterpret_cast<int*>(p + 0x330) = *reinterpret_cast<int*>(p + 0x21C);
 }

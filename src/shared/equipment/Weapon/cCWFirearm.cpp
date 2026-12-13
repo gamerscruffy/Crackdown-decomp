@@ -4,10 +4,16 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "weapondefaults.h"
+#include "rws/message.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cCWFirearm
 {
 public:
+    cCWFirearm(const RWS::CAttributePacket& attr); // retail 8235A8F8 (base chain unmodelled: raw stores)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8235A9F8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823580B8
     // retail 82358318. Builds the class descriptor on first use: class ID 16001, size 0x5C0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -34,7 +40,654 @@ class cCWWeapon
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 8235F9A0
+    void HandleAttributes(const RWS::CAttributePacket& attr);
 };
 
 // retail 82B1CC70: cCWFirearm inherits cCWWeapon (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCWFirearm_cCWWeapon(*cCWFirearm::StaticCreateClass(), *cCWWeapon::StaticCreateClass());
+
+extern void sub_823616B8(void* pThis, const RWS::CAttributePacket& attr); // retail 823616B8 (cCWWeapon ctor)
+extern char Vtbl_8209B6A8[]; // retail 8209B6A8
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+
+// retail 8235A8F8
+cCWFirearm::cCWFirearm(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_823616B8(this, attr);
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    *(char**)p = Vtbl_8209B6A8;
+    *(int*)(p + 0x310) = 0;
+    *(float*)(p + 0x314) = g_Defaults82C3E11C.f;
+    *(int*)(p + 0x318) = -1;
+    *(int*)(p + 0x31C) = -1;
+    *(bool*)(p + 0x320) = false;
+    *(float*)(p + 0x324) = g_Defaults82C3E11C.f;
+    *(float*)(p + 0x600) = g_Defaults82C3E11C.f;
+    float (*q)[5] = (float (*)[5])(p + 0x330);
+    for (int i = 0; i < 5; ++i)
+    {
+        q[0][i] = 0.0f;
+        q[1][i] = 0.0f;
+        q[2][i] = 0.0f;
+        q[3][i] = 0.0f;
+        q[4][i] = 0.0f;
+        q[5][i] = 0.0f;
+        q[6][i] = 0.0f;
+        q[7][i] = 0.0f;
+        q[8][i] = 0.0f;
+        q[9][i] = 0.0f;
+        q[10][i] = 0.0f;
+        q[11][i] = 0.0f;
+        q[12][i] = 0.0f;
+        q[13][i] = 0.0f;
+        q[14][i] = 0.0f;
+        q[15][i] = 0.0f;
+        q[16][i] = 0.0f;
+        q[17][i] = 0.0f;
+        q[18][i] = 0.0f;
+        q[19][i] = 0.0f;
+        q[20][i] = 0.0f;
+        q[21][i] = 0.0f;
+        q[22][i] = 0.0f;
+        q[24][i] = 0.0f;
+    }
+}
+
+// retail 8235A9F8
+void cCWFirearm::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    ((cCWWeapon*)this)->HandleAttributes(attr);
+
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cCWFirearm";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            RWS::CEventId id;
+            id.pEventId = 0;
+            id.m_linked_count = 0;
+            id.m_registered_count = 0;
+            id.Register((const char*)cursor.m_pEntry->m_Data, "cBulletData*");
+            RWS::CMsg msg(id, 0);
+            msg.nNetCommID = 0;
+            RWS::SendMsg(msg);
+            *(void**)(p + 0x310) = msg.pData;
+            break;
+        }
+        case 1:
+            p[0x320] = *(const char*)cursor.m_pEntry->m_Data;
+            break;
+        case 2:
+            *(float*)(p + 0x324) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            *(float*)(p + 0x600) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 4:
+            *(float*)(p + 0x32c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 5:
+            *(float*)(p + 0x328) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 39:
+            *(float*)(p + 0x5c4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 40:
+            *(float*)(p + 0x5d8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 41:
+            *(float*)(p + 0x5ec) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 31:
+            *(float*)(p + 0x524) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 32:
+            *(float*)(p + 0x538) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 33:
+            *(float*)(p + 0x54c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 34:
+            *(float*)(p + 0x560) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 35:
+            *(float*)(p + 0x574) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 36:
+            *(float*)(p + 0x588) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 37:
+            *(float*)(p + 0x59c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 38:
+            *(float*)(p + 0x5b0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 75:
+            *(float*)(p + 0x5c8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 76:
+            *(float*)(p + 0x5dc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 77:
+            *(float*)(p + 0x5f0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 67:
+            *(float*)(p + 0x528) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 68:
+            *(float*)(p + 0x53c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 69:
+            *(float*)(p + 0x550) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 70:
+            *(float*)(p + 0x564) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 71:
+            *(float*)(p + 0x578) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 72:
+            *(float*)(p + 0x58c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 73:
+            *(float*)(p + 0x5a0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 74:
+            *(float*)(p + 0x5b4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 111:
+            *(float*)(p + 0x5cc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 112:
+            *(float*)(p + 0x5e0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 113:
+            *(float*)(p + 0x5f4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 103:
+            *(float*)(p + 0x52c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 104:
+            *(float*)(p + 0x540) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 105:
+            *(float*)(p + 0x554) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 106:
+            *(float*)(p + 0x568) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 107:
+            *(float*)(p + 0x57c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 108:
+            *(float*)(p + 0x590) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 109:
+            *(float*)(p + 0x5a4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 110:
+            *(float*)(p + 0x5b8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 147:
+            *(float*)(p + 0x5d0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 148:
+            *(float*)(p + 0x5e4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 149:
+            *(float*)(p + 0x5f8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 139:
+            *(float*)(p + 0x530) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 140:
+            *(float*)(p + 0x544) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 141:
+            *(float*)(p + 0x558) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 142:
+            *(float*)(p + 0x56c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 143:
+            *(float*)(p + 0x580) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 144:
+            *(float*)(p + 0x594) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 145:
+            *(float*)(p + 0x5a8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 146:
+            *(float*)(p + 0x5bc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 183:
+            *(float*)(p + 0x5d4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 184:
+            *(float*)(p + 0x5e8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 185:
+            *(float*)(p + 0x5fc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 175:
+            *(float*)(p + 0x534) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 176:
+            *(float*)(p + 0x548) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 177:
+            *(float*)(p + 0x55c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 178:
+            *(float*)(p + 0x570) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 179:
+            *(float*)(p + 0x584) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 180:
+            *(float*)(p + 0x598) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 181:
+            *(float*)(p + 0x5ac) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 182:
+            *(float*)(p + 0x5c0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 6:
+            *(float*)(p + 0x330) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 7:
+            *(float*)(p + 0x344) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 8:
+            *(float*)(p + 0x358) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 9:
+            *(float*)(p + 0x36c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 10:
+            *(float*)(p + 0x380) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 11:
+            *(float*)(p + 0x394) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 12:
+            *(float*)(p + 0x3a8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 13:
+            *(float*)(p + 0x3bc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 14:
+            *(float*)(p + 0x3d0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 15:
+            *(float*)(p + 0x3e4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 16:
+            *(float*)(p + 0x3f8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 17:
+            *(float*)(p + 0x40c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 18:
+            *(float*)(p + 0x420) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 19:
+            *(float*)(p + 0x434) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 20:
+            *(float*)(p + 0x448) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 21:
+            *(float*)(p + 0x45c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 22:
+            *(float*)(p + 0x470) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 23:
+            *(float*)(p + 0x484) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 24:
+            *(float*)(p + 0x498) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 25:
+            *(float*)(p + 0x4ac) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 26:
+            *(float*)(p + 0x4c0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 27:
+            *(float*)(p + 0x4d4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 28:
+            *(float*)(p + 0x4e8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 29:
+            *(float*)(p + 0x4fc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 30:
+            *(float*)(p + 0x510) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 42:
+            *(float*)(p + 0x334) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 43:
+            *(float*)(p + 0x348) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 44:
+            *(float*)(p + 0x35c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 45:
+            *(float*)(p + 0x370) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 46:
+            *(float*)(p + 0x384) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 47:
+            *(float*)(p + 0x398) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 48:
+            *(float*)(p + 0x3ac) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 49:
+            *(float*)(p + 0x3c0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 50:
+            *(float*)(p + 0x3d4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 51:
+            *(float*)(p + 0x3e8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 52:
+            *(float*)(p + 0x3fc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 53:
+            *(float*)(p + 0x410) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 54:
+            *(float*)(p + 0x424) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 55:
+            *(float*)(p + 0x438) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 56:
+            *(float*)(p + 0x44c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 57:
+            *(float*)(p + 0x460) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 58:
+            *(float*)(p + 0x474) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 59:
+            *(float*)(p + 0x488) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 60:
+            *(float*)(p + 0x49c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 61:
+            *(float*)(p + 0x4b0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 62:
+            *(float*)(p + 0x4c4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 63:
+            *(float*)(p + 0x4d8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 64:
+            *(float*)(p + 0x4ec) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 65:
+            *(float*)(p + 0x500) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 66:
+            *(float*)(p + 0x514) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 78:
+            *(float*)(p + 0x338) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 79:
+            *(float*)(p + 0x34c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 80:
+            *(float*)(p + 0x360) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 81:
+            *(float*)(p + 0x374) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 82:
+            *(float*)(p + 0x388) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 83:
+            *(float*)(p + 0x39c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 84:
+            *(float*)(p + 0x3b0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 85:
+            *(float*)(p + 0x3c4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 86:
+            *(float*)(p + 0x3d8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 87:
+            *(float*)(p + 0x3ec) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 88:
+            *(float*)(p + 0x400) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 89:
+            *(float*)(p + 0x414) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 90:
+            *(float*)(p + 0x428) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 91:
+            *(float*)(p + 0x43c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 92:
+            *(float*)(p + 0x450) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 93:
+            *(float*)(p + 0x464) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 94:
+            *(float*)(p + 0x478) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 95:
+            *(float*)(p + 0x48c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 96:
+            *(float*)(p + 0x4a0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 97:
+            *(float*)(p + 0x4b4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 98:
+            *(float*)(p + 0x4c8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 99:
+            *(float*)(p + 0x4dc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 100:
+            *(float*)(p + 0x4f0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 101:
+            *(float*)(p + 0x504) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 102:
+            *(float*)(p + 0x518) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 114:
+            *(float*)(p + 0x33c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 115:
+            *(float*)(p + 0x350) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 116:
+            *(float*)(p + 0x364) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 117:
+            *(float*)(p + 0x378) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 118:
+            *(float*)(p + 0x38c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 119:
+            *(float*)(p + 0x3a0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 120:
+            *(float*)(p + 0x3b4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 121:
+            *(float*)(p + 0x3c8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 122:
+            *(float*)(p + 0x3dc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 123:
+            *(float*)(p + 0x3f0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 124:
+            *(float*)(p + 0x404) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 125:
+            *(float*)(p + 0x418) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 126:
+            *(float*)(p + 0x42c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 127:
+            *(float*)(p + 0x440) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 128:
+            *(float*)(p + 0x454) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 129:
+            *(float*)(p + 0x468) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 130:
+            *(float*)(p + 0x47c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 131:
+            *(float*)(p + 0x490) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 132:
+            *(float*)(p + 0x4a4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 133:
+            *(float*)(p + 0x4b8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 134:
+            *(float*)(p + 0x4cc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 135:
+            *(float*)(p + 0x4e0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 136:
+            *(float*)(p + 0x4f4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 137:
+            *(float*)(p + 0x508) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 138:
+            *(float*)(p + 0x51c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 150:
+            *(float*)(p + 0x340) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 151:
+            *(float*)(p + 0x354) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 152:
+            *(float*)(p + 0x368) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 153:
+            *(float*)(p + 0x37c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 154:
+            *(float*)(p + 0x390) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 155:
+            *(float*)(p + 0x3a4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 156:
+            *(float*)(p + 0x3b8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 157:
+            *(float*)(p + 0x3cc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 158:
+            *(float*)(p + 0x3e0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 159:
+            *(float*)(p + 0x3f4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 160:
+            *(float*)(p + 0x408) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 161:
+            *(float*)(p + 0x41c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 162:
+            *(float*)(p + 0x430) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 163:
+            *(float*)(p + 0x444) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 164:
+            *(float*)(p + 0x458) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 165:
+            *(float*)(p + 0x46c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 166:
+            *(float*)(p + 0x480) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 167:
+            *(float*)(p + 0x494) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 168:
+            *(float*)(p + 0x4a8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 169:
+            *(float*)(p + 0x4bc) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 170:
+            *(float*)(p + 0x4d0) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 171:
+            *(float*)(p + 0x4e4) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 172:
+            *(float*)(p + 0x4f8) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 173:
+            *(float*)(p + 0x50c) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 174:
+            *(float*)(p + 0x520) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 186:
+            *(float*)(p + 0x314) = SwapFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 187:
+            *(int*)(p + 0x318) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)cursor.m_pEntry->m_Data);
+            break;
+        case 188:
+            *(int*)(p + 0x31c) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(
+            reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

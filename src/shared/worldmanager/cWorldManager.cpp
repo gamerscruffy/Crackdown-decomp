@@ -15,6 +15,51 @@ Fun_Runtime::cClass* cWorldManager::StaticCreateClass()
     return s_pClass;
 }
 
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern void sub_82136348(void* pThis, float fExtent, const void* pVec, int n0, int n1); // retail 82136348
+extern char Vtbl_820DB9C4[];  // retail 820DB9C4
+extern float g_v8306F480[4];  // retail 8306F480
+extern float g_f82CFDFD8;     // retail 82CFDFD8
+extern cWorldManager* g_pWorldManager; // retail 82DE4498, PROVISIONAL name
+extern int g_n831A4680; // retail 831A4680 (event id)
+extern int g_n831A4678; // retail 831A4678 (event id)
+extern int g_n8307100C; // retail 8307100C (event id)
+extern int g_n831A4BD8; // retail 831A4BD8
+
+// retail 82603B68
+cWorldManager::cWorldManager(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    char* p = (char*)this;
+    *(char**)(p + 0x110) = p + 0x120;
+    *(char**)(p + 0x8F0) = p + 0x900;
+    sub_82136348(p + 0xA00, 9999.0f, g_v8306F480, 5, 0x3A);
+    *(void**)(p + 0xA00) = Vtbl_820DB9C4;
+    *(int*)(p + 0xA24) = 0;
+    *(int*)(p + 0xA28) = 0;
+    *(int*)(p + 0xA2C) = 0;
+    *(char**)(p + 0xA30) = p + 0xA40;
+    for (int i = 0; i < 16; ++i)
+        *(char**)(p + 0x1230 + i * 0x330) = p + 0x1240 + i * 0x330;
+    void* pHandler = p + 0x18;
+    if (g_n831A4680 != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n831A4680, 0x8000);
+    if (g_n831A4678 != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n831A4678, 0x8000);
+    if (g_n8307100C != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n8307100C, 0x8000);
+    *(int*)(p + 0x1210) = 0;
+    *(int*)(p + 0x1214) = 0;
+    *(int*)(p + 0x1218) = 0;
+    m_nUnknown121C = 1000;
+    m_nUnknown1220 = 300;
+    *(p + 0x122C) = 0;
+    m_fUnknown1224 = -g_f82CFDFD8;
+    *(int*)(p + 0x1228) = 0;
+    *(p + 0x122D) = 0;
+    *(p + 0x122E) = 0;
+    g_pWorldManager = this;
+}
+
 // retail 82B427F0: static initialiser caching the class descriptor in 8319BB14 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cWorldManager = cWorldManager::StaticCreateClass();
 

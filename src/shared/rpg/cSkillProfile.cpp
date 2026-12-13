@@ -3,10 +3,13 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "rws/attributes.h"
+#include <string.h>
 
 class cSkillProfile : public cNonGameBase
 {
 public:
+    cSkillProfile(const RWS::CAttributePacket& attr); // retail 825419B8
     virtual ~cSkillProfile(); // retail 82541BF0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82541898
     // retail 82541910. Builds the class descriptor on first use: class ID 1545, size 0x340.
@@ -432,5 +435,74 @@ void cSkillProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(
             reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
+    }
+}
+
+extern float g_f82C6335C;          // retail 82C6335C
+extern cSkillProfile* g_p82D990AC; // retail 82D990AC
+
+// retail 825419B8
+cSkillProfile::cSkillProfile(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    m_uUnknown220 = 0x19;
+    bool bDemo = false;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cNonGameBase";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0 && _stricmp((const char*)&cursor.m_pEntry->m_Data, "DEMO") == 0)
+            bDemo = true;
+        cursor.m_pEntry = (const RWS::CAttributePacket*)((const char*)cursor.m_pEntry + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    if (!bDemo)
+        g_p82D990AC = this;
+
+    m_fUnknown100 = g_f82C6335C;
+    m_fUnknown104 = g_f82C6335C;
+    m_fUnknown108 = g_f82C6335C;
+    int i;
+    for (i = 0; i < 5; ++i)
+    {
+        for (int j = 0; j < 5; ++j)
+        {
+            (&m_nUnknown224)[i * 5 + j] = 0;
+            (&m_nUnknown288)[i * 5 + j] = 0;
+        }
+        ((float*)((char*)this + 0x2EC))[i] = 0.0f;
+        (&m_nUnknown314)[i] = 0;
+        (&m_nUnknown328)[i] = 0;
+    }
+    m_nUnknown300 = 0;
+    m_nUnknown304 = 0;
+    m_nUnknown308 = 0;
+    m_nUnknown30C = 0;
+    m_fUnknown10C = 5.0f;
+    m_fUnknown114 = 5.0f;
+    m_fUnknown11C = 5.0f;
+    m_fUnknown124 = 5.0f;
+    m_uUnknown310 = 0;
+    m_uUnknown311 = 0;
+    m_uUnknown312 = 0;
+    m_fUnknown1FC = 50.0f;
+    m_fUnknown200 = 5.0f;
+    m_uUnknown313 = 0;
+    m_fUnknown208 = 100.0f;
+    m_fUnknown20C = 10.0f;
+    m_uUnknown110 = 5;
+    m_uUnknown118 = 5;
+    m_uUnknown120 = 5;
+    m_uUnknown128 = 5;
+    m_uUnknown204 = 5;
+    m_uUnknown210 = 10;
+    m_fUnknown214 = 150.0f;
+    m_fUnknown218 = 15.0f;
+    m_uUnknown21C = 15;
+    for (i = 0; i < 26; ++i)
+    {
+        *(float*)((char*)this + 0x12C + i * 8) = 15.0f;
+        *((unsigned char*)this + 0x130 + i * 8) = 15;
     }
 }

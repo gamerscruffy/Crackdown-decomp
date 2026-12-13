@@ -5,10 +5,12 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/inplace.h"
 
 class cCameraManager
 {
 public:
+    cCameraManager(); // retail 822846A0 (raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822842A0
     // retail 82284338. Builds the class descriptor on first use: class ID 1570, size 0x2C0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -35,3 +37,56 @@ public:
 
 // retail 82B12E88: cCameraManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCameraManager_cNonGameBase(*cCameraManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern void* sub_823989F8(void* pMem); // retail 823989F8 (cNonGameBase::cNonGameBase())
+extern void sub_82296E88(void* pThis); // retail 82296E88
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern char Vtbl_82088F18[]; // retail 82088F18
+extern char Vtbl_8208901C[]; // retail 8208901C
+extern char Vtbl_82089034[]; // retail 82089034
+extern char Vtbl_8208904C[]; // retail 8208904C
+extern char Vtbl_82089054[]; // retail 82089054
+extern float g_f82BAA498; // retail 82BAA498
+extern int g_831A4688; // retail 831A4688
+extern int g_831A46B0; // retail 831A46B0
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern cCameraManager* g_p82DE2574; // retail 82DE2574
+
+struct sCameraSlotEntry // PROVISIONAL name
+{
+    sCameraSlotEntry(); // retail 82284F58
+    char m_Unknown0[0x60];
+};
+
+struct sCameraSlot // PROVISIONAL name
+{
+    sCameraSlot()
+    {
+        m_Unknown0 = 0;
+        g_f82BAA498 = 1.7777778f;
+    }
+    int m_Unknown0;
+    char m_Unknown4[0x10 - 4];
+    sCameraSlotEntry m_Entries[2];
+};
+
+// retail 822846A0
+cCameraManager::cCameraManager()
+{
+    char* p = (char*)this;
+    sub_823989F8(this);
+    *(char**)p = Vtbl_82088F18;
+    *(char**)(p + 0x20) = Vtbl_82089034;
+    *(char**)(p + 0x34) = Vtbl_8208904C;
+    *(char**)(p + 0x40) = Vtbl_82089054;
+    *(char**)(p + 0x18) = Vtbl_8208901C;
+    sub_82296E88(p + 0x100);
+    for (int i = 0; i < 2; ++i)
+        new (p + 0x110 + i * 0xd0) sCameraSlot;
+    sub_82296E88(p + 0x2b0);
+    if (g_831A4688 != g_831A4BD8)
+        sub_827102D0(p + 0x18, &g_831A4688, 0x8000);
+    if (g_831A46B0 != g_831A4BD8)
+        sub_827102D0(p + 0x18, &g_831A46B0, 0x8000);
+    g_p82DE2574 = this;
+}

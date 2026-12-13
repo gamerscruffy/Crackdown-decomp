@@ -5,9 +5,31 @@
 #include "rws/attributes.h"
 #include "gameobjectmanager/cNonGameBase.h"
 
+class cDebugPlayer;
+#include "commandprocessor/cConsoleCommand.h"
+
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern float g_f82C62AA8;            // retail 82C62AA8
+extern int g_n8307100C;              // retail 8307100C (event id)
+extern int g_n8307106C;              // retail 8307106C (event id)
+extern int g_n831A4BD8;              // retail 831A4BD8
+extern cDebugPlayer* g_pDebugPlayer; // retail 82D990A8, PROVISIONAL name
+extern Cmd::cConsoleCommand g_830A33D0; // retail 830A33D0
+extern void sub_82504D70(void* pObject, wchar_t* pArgs); // retail 82504D70
+extern Cmd::cConsoleCommand g_830A33F0; // retail 830A33F0
+extern void sub_82504E00(void* pObject, wchar_t* pArgs); // retail 82504E00
+extern Cmd::cConsoleCommand g_830A3410; // retail 830A3410
+extern void sub_82504ED0(void* pObject, wchar_t* pArgs); // retail 82504ED0
+extern Cmd::cConsoleCommand g_830A3430; // retail 830A3430
+extern void sub_82504F28(void* pObject, wchar_t* pArgs); // retail 82504F28
+extern Cmd::cConsoleCommand g_830A3450; // retail 830A3450
+extern void sub_82504F80(void* pObject, wchar_t* pArgs); // retail 82504F80
+
 class cDebugPlayer : public cNonGameBase
 {
 public:
+    cDebugPlayer(const RWS::CAttributePacket& attr); // retail 825050E8
+
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82504BA0
     // retail 82504CC8. Builds the class descriptor on first use: class ID 1597, size 0x200.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -25,6 +47,67 @@ public:
     float m_fUnknown1D0;
     float m_fUnknown1D4;
 };
+
+// retail 825050E8
+cDebugPlayer::cDebugPlayer(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    char* p = (char*)this;
+    *(float*)(p + 0x120) = 0.0f;
+    *(float*)(p + 0x124) = 0.0f;
+    *(float*)(p + 0x128) = 0.0f;
+    *(float*)(p + 0x130) = 0.0f;
+    *(float*)(p + 0x134) = 0.0f;
+    *(float*)(p + 0x138) = 0.0f;
+    *(float*)(p + 0x140) = 0.0f;
+    *(float*)(p + 0x144) = 0.0f;
+    *(float*)(p + 0x148) = 0.0f;
+    *(float*)(p + 0x150) = 0.0f;
+    *(float*)(p + 0x154) = 0.0f;
+    *(float*)(p + 0x158) = 0.0f;
+    *(float*)(p + 0x160) = 1.0f;
+    *(float*)(p + 0x164) = 0.0f;
+    *(float*)(p + 0x168) = 0.0f;
+    *(float*)(p + 0x170) = 0.0f;
+    *(float*)(p + 0x174) = 1.0f;
+    *(float*)(p + 0x178) = 0.0f;
+    *(float*)(p + 0x180) = 0.0f;
+    *(float*)(p + 0x184) = 0.0f;
+    *(float*)(p + 0x188) = 1.0f;
+    *(float*)(p + 0x190) = 0.0f;
+    *(float*)(p + 0x194) = 0.0f;
+    *(float*)(p + 0x198) = 0.0f;
+    *(float*)(p + 0x1A0) = 0.0f;
+    *(float*)(p + 0x1A4) = 0.0f;
+    *(float*)(p + 0x1A8) = 0.0f;
+    *(p + 0x1DB) = 0;
+    *(float*)(p + 0x1E0) = 0.0f;
+    *(float*)(p + 0x1E4) = 0.0f;
+    *(float*)(p + 0x1E8) = 0.0f;
+    *(int*)(p + 0x1FC) = 0;
+    *(p + 0x1D8) = 0;
+    *(p + 0x1DC) = 0;
+    *(float*)(p + 0x1CC) = g_f82C62AA8;
+    *(float*)(p + 0x1D0) = 3.0f;
+    *(float*)(p + 0x1D4) = 9.0f;
+    *(float*)(p + 0x1E0) = 1928.0f;
+    *(float*)(p + 0x1E4) = 200.0f;
+    *(float*)(p + 0x1E8) = -1804.0f;
+    *(float*)(p + 0x1F0) = 100.0f;
+    *(float*)(p + 0x1F4) = 10.0f;
+    *(float*)(p + 0x1F8) = 0.0f;
+    g_830A33D0.Add(L"resetme", sub_82504D70, this, L"Resets the debug player", L"player", false, 0);
+    g_830A33F0.Add(L"hcspincenter", sub_82504E00, this, L"Sets the focu point for helicam spin", L"player", false, 0);
+    g_830A3410.Add(L"hcspinradius", sub_82504ED0, this, L"Sets the radius for helicam spin (m)", L"player", false, 0);
+    g_830A3430.Add(L"hcspinspeed", sub_82504F28, this, L"Sets the speed for helicam spin (degrees/sec)", L"player", false, 0);
+    g_830A3450.Add(L"dohcspin", sub_82504F80, this, L"Sets/toggles helicam spin mode", L"player", false, 0);
+    g_pDebugPlayer = this;
+    void* pHandler = p + 0x18;
+    if (g_n8307100C != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n8307100C, 0x8000);
+    if (g_n8307106C != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n8307106C, 0x8000);
+    *(p + 0x100) = 0;
+}
 
 Fun_Runtime::cClass* cDebugPlayer::StaticCreateClass()
 {

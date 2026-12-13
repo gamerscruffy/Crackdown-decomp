@@ -10,6 +10,8 @@
 class cWorldManager : public cNonGameBase, public GDb::cDebugPageHandler // vptr at +0x100 (ctor 82603B68)
 {
 public:
+    cWorldManager(const RWS::CAttributePacket& attr); // retail 82603B68
+
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826032C0
     // retail 826039D0. Builds the class descriptor on first use: class ID 1549, size 0x4530.
     static Fun_Runtime::cClass* StaticCreateClass();

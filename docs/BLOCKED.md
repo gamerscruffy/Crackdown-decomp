@@ -177,3 +177,9 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - cTrafficSpawnPoint::MakeNew 82134008: needs the cSpawnPoint / cGlobalLightSpawnPoint base chain modelled (inlined ctor, members 0x10-0x60); it returns 0.
 - 824EBA10 cWaterZone init (not an attribute parser): needs the water phantom shape class (vtable 820B3920), 8213C980, 82185FF0 and the manager at 82DE3F28.
 - Audio profile virtuals 8226F000-8227A000 (e.g. 82271D78, 822725A8, 82272620): cAudioBaseProfile chain unmodelled, no name evidence.
+- cWaterZone/cStuntZone/cPickup/cStaticInterestingObject ctors (824EB7A8, 824EC490, 824EFD98, 821FCB08): classes derive from cNonGameBase etc. whose intermediate base ctors are unmodelled; a derived ctor would auto-call the wrong base.
+82213C20 cAnimationProfile ctor blocked: class derives RWS::CAttributeHandler plus an unmodelled CEventHandler at 0x18 and std::map members at 0x28/0x40.
+82565B88 cTimeOfDay ctor blocked: seven-class base chain and script-host members unmodelled.
+82373DD8 cExplosionManager ctor blocked: second base at 0x100 plus fixed-pool containers unmodelled.
+- 82510690 cPopulationManager ctor: allocates unmodeled cNetRoleObject-derived (0x1a0, sub-objects 82513DE8) and 0x600 object (82511460).
+- 824AC390 cLandVehicleProfile::HandleAttributes: post-loop needs vehicle wheel/engine layout (vslot 67, 824AB2E8, 824AAF88); dispatcher itself is simple range checks.

@@ -7,6 +7,8 @@
 class cBulletData
 {
 public:
+    cBulletData(const RWS::CAttributePacket& attr); // retail 8236A0C0 (base chain unmodelled: raw stores)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8236A388 (base chain unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823582A0
 };
 

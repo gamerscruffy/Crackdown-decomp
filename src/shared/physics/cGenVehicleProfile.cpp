@@ -9,6 +9,7 @@
 class cGenVehicleProfile : public cNonGameBase
 {
 public:
+    cGenVehicleProfile(const RWS::CAttributePacket& attr); // retail 824A9780
     virtual ~cGenVehicleProfile(); // retail 8249DEF0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8249DE78
     // retail 824A96D8. Builds the class descriptor on first use: class ID 1799, size 0x100.
@@ -411,4 +412,28 @@ void cGenVehicleProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern int g_a82D98FC8[27];  // retail 82D98FC8
+extern int g_a82D98F24[10];  // retail 82D98F24
+extern int g_a82D98F4C[10];  // retail 82D98F4C
+extern int g_a82D98F74[10];  // retail 82D98F74
+extern int g_a82D98F9C[10];  // retail 82D98F9C
+extern float g_f82BA8A8C;    // retail 82BA8A8C
+
+// retail 824A9780
+cGenVehicleProfile::cGenVehicleProfile(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    int i;
+    for (i = 0; i < 27; ++i)
+        g_a82D98FC8[i] = -1;
+    for (i = 0; i < 10; ++i)
+        g_a82D98F24[i] = 0;
+    for (i = 0; i < 10; ++i)
+        g_a82D98F4C[i] = 0;
+    for (i = 0; i < 10; ++i)
+        g_a82D98F74[i] = 0;
+    for (i = 0; i < 10; ++i)
+        g_a82D98F9C[i] = 0;
+    *(float*)&g_82ba85f4 = g_f82BA8A8C;
 }

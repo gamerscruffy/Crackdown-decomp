@@ -11,6 +11,11 @@
 #include "script/cExposeManager.h"
 #include "gameobjectmanager/cNonGameBase.h"
 #include <string.h>
+#include <string>
+#include "fundamental/inplace.h"
+
+struct sAiDefaults { int m_n00; int m_Unknown04[3]; float m_f10; };
+extern sAiDefaults g_82BAAE84; // retail 82BAAE84
 
 cAiPlayer* cAiManager::RetAiPlayerByName(const char* pName) const
 {
@@ -60,6 +65,65 @@ float cAiManager::FRandMax(float fMax)
     return (float)m_RandGen.Rand() * fMax * (1.0f / 32767.0f);
 }
 
+// retail 821456C0
+cAiManager::cAiManager(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    char* p = (char*)this;
+    m_Unknown100 = 0;
+    *(int*)(p + 0x124) = g_82BAAE84.m_n00;
+    *(int*)(p + 0x128) = g_82BAAE84.m_n00;
+    *(int*)(p + 0x12C) = g_82BAAE84.m_n00;
+    *(int*)(p + 0x130) = g_82BAAE84.m_n00;
+    *(float*)(p + 0x134) = g_82BAAE84.m_f10;
+    *(float*)(p + 0x138) = g_82BAAE84.m_f10;
+    *(p + 0x13C) = 1;
+    *(int*)(p + 0x140) = 0;
+    *(int*)(p + 0x144) = 0;
+    *(int*)(p + 0x148) = 0;
+    *(int*)(p + 0x14C) = 0;
+    *(int*)(p + 0x150) = 0;
+    *(p + 0x154) = 0;
+    *(p + 0x155) = 0;
+    *(int*)(p + 0x158) = 0;
+    *(int*)(p + 0x15C) = 0;
+    *(int*)(p + 0x160) = 0;
+    new (p + 0x164) std::string;
+    new (p + 0x180) std::string;
+    new (p + 0x19C) std::string;
+    *(int*)(p + 0x1B8) = 0;
+    *(int*)(p + 0x1BC) = 0;
+    *(int*)(p + 0x1C0) = 0;
+    *(int*)(p + 0x1C4) = 0;
+    *(int*)(p + 0x1C8) = 0;
+    *(int*)(p + 0x1CC) = 0;
+    *(int*)(p + 0x1D0) = 0;
+    *(int*)(p + 0x1D4) = 0;
+    *(int*)(p + 0x1D8) = 0;
+    *(int*)(p + 0x1DC) = 0;
+    *(int*)(p + 0x1E4) = 0;
+    *(int*)(p + 0x1E8) = -1;
+    *(int*)(p + 0x1EC) = -1;
+    *(int*)(p + 0x1F0) = -1;
+    *(int*)(p + 0x1F4) = -1;
+    *(int*)(p + 0x1F8) = -1;
+    *(int*)(p + 0x1FC) = -1;
+    *(int*)(p + 0x200) = -1;
+    *(int*)(p + 0x204) = -1;
+    *(int*)(p + 0x208) = -1;
+    *(int*)(p + 0x20C) = -1;
+    *(int*)(p + 0x210) = -1;
+    *(int*)(p + 0x214) = -1;
+    *(int*)(p + 0x218) = -1;
+    *(int*)(p + 0x21C) = -1;
+    *(int*)(p + 0x220) = -1;
+    *(int*)(p + 0x224) = -1;
+    *(int*)(p + 0x228) = -1;
+    *(int*)(p + 0x22C) = -1;
+    *(int*)(p + 0x230) = -1;
+    *(int*)(p + 0x234) = -1;
+    ms_pInstance = this;
+}
+
 Fun_Runtime::cClass* cAiManager::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
@@ -77,3 +141,43 @@ cAiManager* cAiManager::ms_pInstance;
 
 // retail 82AFC030: cAiManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiManager_cNonGameBase(*cAiManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern void sub_821C2C00(void* pGraphs, const char* pPath, const char* pName, int nFlag); // retail 821C2C00
+extern void sub_82146A98(cAiManager* pThis); // retail 82146A98
+
+// retail 82146E10. Three path strings (+0x164, +0x180, +0x19C).
+void cAiManager::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = reinterpret_cast<char*>(this);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAiManager";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *reinterpret_cast<Fun_Runtime::cString*>(p + 0x164) = Fun_Runtime::cString((const char*)cursor.m_pEntry->m_Data);
+            break;
+        case 1:
+            *reinterpret_cast<Fun_Runtime::cString*>(p + 0x180) = Fun_Runtime::cString((const char*)cursor.m_pEntry->m_Data);
+            // ORIGINAL BUG: the value just read is overwritten with the default path.
+            *reinterpret_cast<Fun_Runtime::cString*>(p + 0x180) = Fun_Runtime::cString(L"AI\\Default\\game.kbf");
+            sub_82146A98(this);
+            break;
+        case 2:
+        {
+            Fun_Runtime::cString& sGraph = *reinterpret_cast<Fun_Runtime::cString*>(p + 0x19C);
+            sGraph = Fun_Runtime::cString((const char*)cursor.m_pEntry->m_Data);
+            // ORIGINAL BUG: the value just read is overwritten with the default path.
+            sGraph = Fun_Runtime::cString(L"AI\\Default\\global_graph.bin");
+            Fun_Runtime::cStringc sPath(Fun_Runtime::cString(sGraph.c_str()));
+            sub_821C2C00(*reinterpret_cast<void**>(reinterpret_cast<char*>(ms_pInstance) + 0x158), sPath.c_str(), "GlobalGraph", 1);
+            break;
+        }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

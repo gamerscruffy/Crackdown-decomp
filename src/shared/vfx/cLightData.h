@@ -7,14 +7,18 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "rws/attributes.h"
+#include "fundamental/Matrix.h"
 
 class cLightData : public RWS::CAttributeHandler
 {
 public:
-    cLightData(const RWS::CAttributePacket& attr); // retail 825BBE68 declared only
+    cLightData(const RWS::CAttributePacket& attr); // retail 825BBE68
 
     // retail 8259F2E8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr);
+
+    // retail 825BBFA0
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr);
 
     unsigned char m_Unknown18[0x140 - 0x18];
 };
@@ -44,12 +48,31 @@ public:
 class cAfterLightData : public RWS::CAttributeHandler
 {
 public:
-    cAfterLightData(const RWS::CAttributePacket& attr); // retail 825BCFB0 declared only
+    cAfterLightData(const RWS::CAttributePacket& attr); // retail 825BCFB0
 
     // retail 8259F5C0
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr);
 
-    unsigned char m_Unknown18[0x110 - 0x18];
+    // retail 825BD0B8
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr);
+
+    // member names PROVISIONAL
+    Fun_Runtime::cString m_strName;   // +0x18
+    bool m_bUnknown34;                // +0x34
+    Fun_Runtime::Mtx m_mtx;           // +0x40
+    Fun_Runtime::Vec3 m_vUnknown80;   // +0x80
+    Fun_Runtime::Vec3 m_vUnknown90;   // +0x90
+    Fun_Runtime::Vec3 m_vUnknownA0;   // +0xA0
+    float m_fUnknownB0;               // +0xB0
+    float m_fUnknownB4;               // +0xB4
+    float m_fUnknownB8;               // +0xB8
+    float m_fUnknownBC[3];            // +0xBC
+    unsigned char m_UnknownC8[4];     // +0xC8
+    float m_fUnknownCC[3];            // +0xCC
+    unsigned char m_nUnknownDC;       // +0xDC
+    Fun_Runtime::Vec3 m_vPosition;    // +0xE0
+    Fun_Runtime::Vec3 m_vScale;       // +0xF0
+    Fun_Runtime::Vec3 m_vRotation;    // +0x100
 };
 
 #endif // CLIGHTDATA_H

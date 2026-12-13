@@ -5,9 +5,11 @@
 #include "fundamental/cClass.h"
 #include "cCommonAnimProfile.h"
 
-class cCommonAnimProfile
+class cCommonAnimProfile : public cAnimationProfile
 {
 public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82224FB8
+
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822245E8
     // retail 82224660. Builds the class descriptor on first use: class ID 12742, size 0x13C.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -35,6 +37,44 @@ static float ReadLittleEndianFloat(float fRaw)
     unsigned int nRaw = *reinterpret_cast<unsigned int*>(&fRaw);
     unsigned int nSwapped = (nRaw >> 24) | ((nRaw >> 8) & 0xFF00) | ((nRaw & 0xFF00) << 8) | (nRaw << 24);
     return *reinterpret_cast<float*>(&nSwapped);
+}
+
+// The attribute parsers are members at +0x5C onwards (the members themselves are not modelled here yet).
+void cCommonAnimProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 82224FB8
+{
+    cAnimationProfile::HandleAttributes(attr);
+    char* p = reinterpret_cast<char*>(this);
+    reinterpret_cast<cDeathProfileData*>(p + 0x5C)->cDeathProfileData::HandleAttributes(*this, attr);
+    reinterpret_cast<cDamageProfileData*>(p + 0x60)->cDamageProfileData::HandleAttributes(*this, attr);
+    reinterpret_cast<cStunnedProfileData*>(p + 0x64)->cStunnedProfileData::HandleAttributes(*this, attr);
+    reinterpret_cast<cLandVehicleProfileData*>(p + 0x68)->cLandVehicleProfileData::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataStand*>(p + 0x6C)->cProfileDataStand::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataStandTurn*>(p + 0x7C)->cProfileDataStandTurn::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataCrouch*>(p + 0x80)->cProfileDataCrouch::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataRunWalk*>(p + 0x90)->cProfileDataRunWalk::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataSprint*>(p + 0xB0)->cProfileDataSprint::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataJumpLaunch*>(p + 0xBC)->cProfileDataJumpLaunch::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataJump*>(p + 0xC0)->cProfileDataJump::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataJumpLand*>(p + 0xC4)->cProfileDataJumpLand::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataJumpLandFast*>(p + 0xC8)->cProfileDataJumpLandFast::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataSwim*>(p + 0xDC)->cProfileDataSwim::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataSwimLaunch*>(p + 0xEC)->cProfileDataSwimLaunch::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataEquipmentPickUp*>(p + 0xF0)->cProfileDataEquipmentPickUp::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataEquipmentCarry*>(p + 0xF4)->cProfileDataEquipmentCarry::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataEquipmentAimAndFire*>(p + 0xF8)->cProfileDataEquipmentAimAndFire::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataEquipmentReload*>(p + 0xFC)->cProfileDataEquipmentReload::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataEquipmentSwap*>(p + 0x100)->cProfileDataEquipmentSwap::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataEquipmentThrow*>(p + 0x104)->cProfileDataEquipmentThrow::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataPropPickUpFull*>(p + 0x10C)->cProfileDataPropPickUpFull::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataPropPickUp*>(p + 0x110)->cProfileDataPropPickUp::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataPropCarry*>(p + 0x114)->cProfileDataPropCarry::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataPropDrop*>(p + 0x118)->cProfileDataPropDrop::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataPropThrow*>(p + 0x11C)->cProfileDataPropThrow::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataHand2HandUpper*>(p + 0x120)->cProfileDataHand2HandUpper::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataHand2HandFull*>(p + 0x124)->cProfileDataHand2HandFull::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataTransformation*>(p + 0x130)->cProfileDataTransformation::HandleAttributes(*this, attr);
+    reinterpret_cast<cProfileDataLedgeLaunch*>(p + 0x134)->cProfileDataLedgeLaunch::HandleAttributes(*this, attr);
+    reinterpret_cast<cLedgeProfileData*>(p + 0x138)->cLedgeProfileData::HandleAttributes(*this, attr);
 }
 
 void cProfileDataJump::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82225AB0

@@ -1,12 +1,48 @@
 // z:\rtw\depts\prog\libraries\shared\gamemanager\jammergame\cJammerZone.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "cJammerZone.h"
 #include "rws/attributes.h"
+#include "fundamental/Matrix.h"
 
 // retail 82B205D0: static initialiser registering the class with the RWS class factory (object 830710EF).
 RWS_REGISTERCLASS(cJammerZone, 0xC0);
 
 extern void sub_8238E390(void* pThis, const RWS::CAttributePacket& attr); // retail 8238E390 (zone base attribute handler, shared with cRollItGoalZone)
 extern char* sub_82AB6918(char* pDst, const void* pSrc, unsigned int nCount); // retail 82AB6918 (strncpy)
+
+extern char Vtbl_82080E3C[]; // retail 82080E3C (CEventHandler)
+extern char Vtbl_820A0A08[]; // retail 820A0A08
+extern char Vtbl_820A0A3C[]; // retail 820A0A3C
+extern int g_831A4680; // retail 831A4680 (message id)
+extern float g_f82C3E4D4; // retail 82C3E4D4
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+
+// retail 8238E078
+cJammerZone::cJammerZone(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    int* h = (int*)(p + 0x18);
+    *(int*)(p + 0x4) = 0;
+    *(int*)(p + 0x8) = 0;
+    *(int*)(p + 0xc) = 0;
+    *(int*)(p + 0x10) = 0;
+    *(int*)(p + 0x14) = 0;
+    *(char**)h = Vtbl_82080E3C;
+    h[1] = 1;
+    *(char**)p = Vtbl_820A0A08;
+    *(char**)h = Vtbl_820A0A3C;
+    ((Fun_Runtime::Mtx*)(p + 0x30))->Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f);
+    *(bool*)(p + 0x70) = false;
+    *(int*)(p + 0x9c) = 0;
+    *(bool*)(p + 0xb0) = false;
+    *(int*)(p + 0xb4) = 0;
+    *(int*)(p + 0xa0) = 0;
+    *(int*)(p + 0xa4) = 0;
+    *(float*)(p + 0xa8) = g_f82C3E4D4;
+    *(float*)(p + 0xac) = g_f82C3E4D4;
+    if (g_831A4680 != g_831A4BD8)
+        sub_827102D0(h, &g_831A4680, 0x8000);
+}
 
 // retail 8238E230
 void cJammerZone::HandleAttributes(const RWS::CAttributePacket& attr)

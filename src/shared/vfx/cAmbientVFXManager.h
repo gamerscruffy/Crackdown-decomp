@@ -5,12 +5,16 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "fundamental/Vector.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include "commandprocessor/cConsoleCommand.h"
 
 class cAmbientVFX;
 
-class cAmbientVFXManager
+class cAmbientVFXManager : public cNonGameBase
 {
 public:
+    cAmbientVFXManager(const RWS::CAttributePacket& attr); // retail 825D5B38
+
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D4F08
     // retail 825D5938. Builds the class descriptor on first use: class ID 6556, size 0x168.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -19,6 +23,11 @@ public:
     static cAmbientVFX* SpawnAmbientVFXAtNamedLocation(const char* pName, const char* pLocation, float fScale, int a4, int a5); // retail 825D6130
     static cAmbientVFX* SpawnAmbientVFX(const char* pName, const Fun_Runtime::Vec3& vPos, float fScale, int a4, int a5);         // retail 825D6290
     static void ReleaseAmbientVFX(cAmbientVFX* pEffect);                                                        // retail 825D6428
+
+    void* m_pUnknownVtbl100;             // +0x100 second base (vtable 820D9D94), unmodelled
+    Cmd::cConsoleCommand m_cmdSpawn;     // +0x104 (member names PROVISIONAL)
+    Cmd::cConsoleCommand m_cmdRemove;    // +0x124
+    Cmd::cConsoleCommand m_cmdUpdate;    // +0x144
 };
 
 #endif // CAMBIENTVFXMANAGER_H

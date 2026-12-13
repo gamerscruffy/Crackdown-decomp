@@ -8,6 +8,7 @@
 class cAudioWeaponProfile
 {
 public:
+    cAudioWeaponProfile(const RWS::CAttributePacket& attr); // retail 82278988
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263E20
     // retail 822788E0. Builds the class descriptor on first use: class ID 2812, size 0x158.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -77,4 +78,50 @@ void cAudioWeaponProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             cursor.Step(1);
         }
     }
+}
+
+extern void sub_8226F450(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F450 (cAudioBaseProfile ctor)
+extern char Vtbl_820880FC[]; // retail 820880FC
+extern char Vtbl_82088134[]; // retail 82088134
+extern char Vtbl_8208814C[]; // retail 8208814C
+extern char Vtbl_82088164[]; // retail 82088164
+
+// retail 82278988
+cAudioWeaponProfile::cAudioWeaponProfile(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8226F450(this, attr);
+    *(char**)p = Vtbl_820880FC;
+    *(char**)(p + 0x18) = Vtbl_82088134;
+    *(char**)(p + 0x20) = Vtbl_8208814C;
+    *(char**)(p + 0x34) = Vtbl_82088164;
+    *(int*)(p + 0x60) = -7;
+    *(int*)(p + 0x64) = -6;
+    *(int*)(p + 0x68) = -6;
+    *(int*)(p + 0x70) = -6;
+    *(int*)(p + 0x74) = -6;
+    *(int*)(p + 0x6c) = -7;
+    *(int*)(p + 0x78) = -7;
+    *(int*)(p + 0x7c) = -6;
+    *(int*)(p + 0x80) = -6;
+    *(int*)(p + 0x84) = -7;
+    *(int*)(p + 0x88) = -6;
+    *(int*)(p + 0x8c) = -6;
+    *(int*)(p + 0x90) = -7;
+    *(int*)(p + 0x94) = -6;
+    *(int*)(p + 0x98) = -6;
+    *(int*)(p + 0x9c) = -7;
+    *(int*)(p + 0xa0) = -6;
+    *(int*)(p + 0xa4) = -6;
+    *(int*)(p + 0xa8) = -7;
+    *(int*)(p + 0xac) = -6;
+    *(int*)(p + 0xb0) = -6;
+    *(int*)(p + 0xb4) = -7;
+    *(int*)(p + 0xb8) = -6;
+    *(int*)(p + 0xbc) = -6;
+    *(int*)(p + 0xc0) = -7;
+    *(int*)(p + 0xc4) = -6;
+    *(int*)(p + 0xc8) = -6;
+    *(int*)(p + 0x104) = 0;
+    *(int*)(p + 0x140) = 0;
 }

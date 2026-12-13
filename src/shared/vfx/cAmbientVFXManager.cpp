@@ -108,6 +108,31 @@ void cAmbientVFXManager::ReleaseAmbientVFX(cAmbientVFX* pEffect)
     }
 }
 
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern void sub_825D65C8(void* pObject, wchar_t* pArgs); // retail 825D65C8
+extern void sub_825D65C0(void* pObject, wchar_t* pArgs); // retail 825D65C0
+extern void sub_825D64B8(void* pObject, wchar_t* pArgs); // retail 825D64B8
+extern int g_n8307100C; // retail 8307100C (event id)
+extern int g_n83071014; // retail 83071014 (event id)
+extern int g_n831A4BD8; // retail 831A4BD8
+extern cAmbientVFXManager* g_pAmbientVFXManager; // retail 82DE4340, PROVISIONAL name
+extern char Vtbl_820D9D94[];
+
+// retail 825D5B38
+cAmbientVFXManager::cAmbientVFXManager(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    m_pUnknownVtbl100 = Vtbl_820D9D94;
+    g_pAmbientVFXManager = this;
+    void* pHandler = (char*)this + 0x18;
+    if (g_n8307100C != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n8307100C, 0x8000);
+    if (g_n83071014 != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n83071014, 0x8000);
+    m_cmdSpawn.Add(L"spawnambientvfx", sub_825D65C8, this, L"Test Ambient VFX", L"vfx", false, 0);
+    m_cmdRemove.Add(L"removeambientvfx", sub_825D65C0, this, L"Remove All Ambient VFX", L"vfx", false, 0);
+    m_cmdUpdate.Add(L"updateambientvfx", sub_825D64B8, this, L"Updates All Ambient VFX", L"vfx", false, 0);
+}
+
 Fun_Runtime::cClass* cAmbientVFXManager::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =

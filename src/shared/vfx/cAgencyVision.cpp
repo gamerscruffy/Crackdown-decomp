@@ -19,9 +19,25 @@ inline unsigned int RotateColourBytes(const void* p)
     return dst.u;
 }
 
+extern float g_f82C63FE0; // retail 82C63FE0
+extern float g_f82C63FE4; // retail 82C63FE4
+
+// A colour built byte by byte into one word.
+inline unsigned int MakeColourWord(unsigned char b0, unsigned char b1, unsigned char b2, unsigned char b3)
+{
+    union { unsigned int u; unsigned char b[4]; } c;
+    c.b[0] = b0;
+    c.b[1] = b1;
+    c.b[2] = b2;
+    c.b[3] = b3;
+    return c.u;
+}
+
 class cAgencyVision : public cNonGameBase
 {
 public:
+    cAgencyVision(const RWS::CAttributePacket& attr); // retail 825AB360
+
     virtual ~cAgencyVision(); // retail 825AB530 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825AB238
     // retail 825AB2B0. Builds the class descriptor on first use: class ID 529405, size 0x168.
@@ -40,6 +56,38 @@ public:
     float m_fUnknown160;              // +0x160
     float m_fUnknown164;              // +0x164
 };
+
+// retail 825AB360
+cAgencyVision::cAgencyVision(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    *(char*)m_Unknown100 = 0;
+    float* f = (float*)(m_Unknown100 + 4);
+    f[0] = g_f82C63FE4;
+    f[1] = g_f82C63FE0;
+    f[2] = g_f82C63FE0;
+    m_aColour120[0] = MakeColourWord(0x37, 0x37, 0xFF, 0x80);
+    m_aColour120[1] = MakeColourWord(0x37, 0x37, 0x96, 0x80);
+    m_aColour120[2] = MakeColourWord(0xFF, 0xFF, 0xFF, 0x80);
+    m_fUnknown12C = g_f82C63FE4;
+    m_fUnknown130 = g_f82C63FE4;
+    m_aColour13C[4] = MakeColourWord(0xFF, 0xFF, 0xFF, 0x80);
+    m_fUnknown134 = 0.1f;
+    m_fUnknown138 = 0.2f;
+    m_fUnknown160 = g_f82C63FE4;
+    m_fUnknown164 = g_f82C63FE4;
+    m_aColour13C[0] = MakeColourWord(0xFF, 0xFF, 0x00, 0x80);
+    m_aColour13C[1] = MakeColourWord(0x00, 0xFF, 0x00, 0x80);
+    m_aColour13C[2] = MakeColourWord(0x00, 0x00, 0xFF, 0x80);
+    m_aColour13C[3] = MakeColourWord(0xFF, 0x00, 0x00, 0x80);
+    m_nUnknown110[0] = 0x40;
+    m_nUnknown110[1] = 100;
+    m_nUnknown110[2] = 100;
+    m_nUnknown110[3] = 10;
+    m_nUnknown150[0] = 0x40;
+    m_nUnknown150[1] = 120;
+    m_nUnknown150[2] = 100;
+    m_nUnknown150[3] = 10;
+}
 
 cAgencyVision::~cAgencyVision() // retail 825AB530
 {

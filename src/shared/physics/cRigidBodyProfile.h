@@ -7,6 +7,7 @@
 class cRigidBodyProfile
 {
 public:
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824B0A50 (base chain unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82480190
 };
 

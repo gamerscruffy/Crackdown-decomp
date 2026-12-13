@@ -11,6 +11,7 @@
 class cGlassWall
 {
 public:
+    cGlassWall(const RWS::CAttributePacket& attr); // retail 82350C78
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82350C00
     // retail 82B1BFC8. Builds the class descriptor on first use: class ID 439826, size 0xA0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -69,4 +70,48 @@ void cGlassWall::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern char Vtbl_82097828[]; // retail 82097828
+extern char Vtbl_82097864[]; // retail 82097864
+extern char Vtbl_82080E3C[]; // retail 82080E3C (CEventHandler)
+extern int g_8307100C; // retail 8307100C (message id)
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+
+// retail 82350C78
+cGlassWall::cGlassWall(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    int* h = (int*)(p + 0x18);
+    *(int*)(p + 0x4) = 0;
+    *(int*)(p + 0x8) = 0;
+    *(int*)(p + 0xc) = 0;
+    *(int*)(p + 0x10) = 0;
+    *(int*)(p + 0x14) = 0;
+    *(char**)h = Vtbl_82080E3C;
+    h[1] = 1;
+    *(char**)p = Vtbl_82097828;
+    *(char**)h = Vtbl_82097864;
+    ((Fun_Runtime::Mtx*)(p + 0x20))->Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f);
+    *(bool*)(p + 0x71) = false;
+    *(int*)(p + 0x64) = 0;
+    *(bool*)(p + 0x72) = false;
+    *(bool*)(p + 0x70) = false;
+    *(float*)(p + 0x94) = 400.0f;
+    *(int*)(p + 0x68) = 0;
+    *(float*)(p + 0x98) = 25.0f;
+    *(int*)(p + 0x6c) = 0;
+    *(bool*)(p + 0x9e) = false;
+    *(short*)(p + 0x9c) = 0;
+    *(int*)(p + 0x74) = 0;
+    *(int*)(p + 0x78) = 0;
+    *(float*)(p + 0x84) = 0.1f;
+    *(float*)(p + 0x88) = 0.3f;
+    *(float*)(p + 0x8c) = 1.0f;
+    *(float*)(p + 0x90) = 1.0f;
+    if (g_8307100C != g_831A4BD8)
+        sub_827102D0(h, &g_8307100C, 0x4000);
+    *(int*)(p + 0x7c) = 0;
+    *(int*)(p + 0x80) = 0;
 }

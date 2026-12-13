@@ -1,12 +1,45 @@
 // z:\rtw\depts\prog\libraries\shared\gamemanager\rollit\cRollItGoalZone.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "cRollItGoalZone.h"
 #include "rws/attributes.h"
+#include "fundamental/Matrix.h"
 
 // retail 82B20758: static initialiser registering the class with the RWS class factory (object 830710F7).
 RWS_REGISTERCLASS(cRollItGoalZone, 0xB0);
 
 extern void sub_8238E390(void* pThis, const RWS::CAttributePacket& attr); // retail 8238E390 (zone base attribute handler, shared with cJammerZone)
 extern char* sub_82AB6918(char* pDst, const void* pSrc, unsigned int nCount); // retail 82AB6918 (strncpy)
+
+extern char Vtbl_82080E3C[]; // retail 82080E3C (CEventHandler)
+extern char Vtbl_820A0C40[]; // retail 820A0C40
+extern char Vtbl_820A0C74[]; // retail 820A0C74
+extern int g_831A4680; // retail 831A4680 (message id)
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+
+// retail 8238EF60
+cRollItGoalZone::cRollItGoalZone(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    int* h = (int*)(p + 0x18);
+    *(int*)(p + 0x4) = 0;
+    *(int*)(p + 0x8) = 0;
+    *(int*)(p + 0xc) = 0;
+    *(int*)(p + 0x10) = 0;
+    *(int*)(p + 0x14) = 0;
+    *(char**)h = Vtbl_82080E3C;
+    h[1] = 1;
+    *(char**)p = Vtbl_820A0C40;
+    *(char**)h = Vtbl_820A0C74;
+    ((Fun_Runtime::Mtx*)(p + 0x30))->Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f);
+    *(bool*)(p + 0x76) = false;
+    *(bool*)(p + 0xac) = false;
+    *(int*)(p + 0xa8) = 0;
+    *(bool*)(p + 0x74) = false;
+    *(bool*)(p + 0x75) = false;
+    *(int*)(p + 0xa4) = 0;
+    if (g_831A4680 != g_831A4BD8)
+        sub_827102D0(h, &g_831A4680, 0x8000);
+}
 
 // retail 8238F100
 void cRollItGoalZone::HandleAttributes(const RWS::CAttributePacket& attr)

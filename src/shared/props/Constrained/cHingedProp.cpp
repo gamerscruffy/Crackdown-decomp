@@ -9,6 +9,7 @@ class cHingedProp
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82520210
+    cHingedProp(const RWS::CAttributePacket& attr); // retail 82521EE8
     // retail 82520430. Builds the class descriptor on first use: class ID 4125, size 0x8F0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82520288 (no .pdata)
@@ -38,6 +39,23 @@ public:
 
 // retail 82B2F7C0: cHingedProp inherits cPivotBasedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cHingedProp_cPivotBasedProp(*cHingedProp::StaticCreateClass(), *cPivotBasedProp::StaticCreateClass());
+
+extern void sub_8251B250(void* pThis, const RWS::CAttributePacket& attr); // retail 8251B250 (cProp ctor)
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern char Vtbl_820C0530[]; // retail 820C0530
+extern float g_82C62BB8[]; // retail 82C62BB8 (float constant table)
+
+// retail 82521EE8
+cHingedProp::cHingedProp(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8251B250(this, attr);
+    *(char**)p = Vtbl_820C0530;
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    *(float*)(p + 0x2b0) = g_82C62BB8[5];
+    *(float*)(p + 0x2b4) = 2.0f;
+    *(bool*)(p + 0x2b8) = false;
+}
 
 // PROVISIONAL name: the cHingedProp prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).
 class cHingedPropPrototype

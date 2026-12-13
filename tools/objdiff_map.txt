@@ -8613,3 +8613,6 @@ OutputDebugStringW 82AD6DC0
 ??__FsBoatPartNames@@YAXXZ 82B64790
 ??__EsBoatPartNames@@YAXXZ 82B46130
 ??__FsBoatPartNames@@YAXXZ 82B64E20
+?inflateInit_@XuiTex@@YAHPAUz_stream_s@1@PBDH@Z 82A7EA00
+write_char 82ACB748
+?inflateInit2_@XuiTex@@YAHPAUz_stream_s@1@HPBDH@Z 82A7E8A0

@@ -10,6 +10,7 @@ class cPrismaticProp
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82523310
+    cPrismaticProp(const RWS::CAttributePacket& attr); // retail 825251D0
     // retail 82523610. Builds the class descriptor on first use: class ID 4126, size 0x910.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82523388 (no .pdata)
@@ -63,4 +64,22 @@ void cPrismaticPropPrototype::HandleAttributes(const RWS::CAttributePacket& attr
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern void sub_8251B250(void* pThis, const RWS::CAttributePacket& attr); // retail 8251B250 (cProp ctor)
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern char Vtbl_820C2B40[]; // retail 820C2B40
+extern float g_82C62BB8[]; // retail 82C62BB8 (float constant table)
+
+// retail 825251D0
+cPrismaticProp::cPrismaticProp(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_8251B250(this, attr);
+    *(char**)p = Vtbl_820C2B40;
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    *(float*)(p + 0x2b0) = g_82C62BB8[4];
+    *(float*)(p + 0x2b4) = 10.0f;
+    *(float*)(p + 0x2b8) = 10.0f;
+    *(float*)(p + 0x2bc) = 2.0f;
 }

@@ -5,15 +5,82 @@
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 #include "fundamental/cString.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include <string>
+#include "fundamental/inplace.h"
 
-class cVehicleTrainer
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern void* sub_824E8FF8(void* pThis); // retail 824E8FF8 (constructor of the object at +0x180)
+extern char Vtbl_8207B734[], Vtbl_820B81E0[], Vtbl_820D39B0[];
+extern float g_f82C626C4;            // retail 82C626C4
+extern float g_f82C63D5C;            // retail 82C63D5C
+extern float g_v8306F480[4];         // retail 8306F480
+extern int g_n831A4680;              // retail 831A4680 (event id)
+extern int g_n8307100C;              // retail 8307100C (event id)
+extern int g_n831A4BD8;              // retail 831A4BD8
+
+class cVehicleTrainer;
+extern cVehicleTrainer* g_pVehicleTrainer; // retail 82DE40AC, PROVISIONAL name
+
+class cVehicleTrainer : public cNonGameBase
 {
 public:
+    cVehicleTrainer(const RWS::CAttributePacket& attr); // retail 82599EF0
+
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8259A478
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825932E8
     // retail 82599E48. Builds the class descriptor on first use: class ID 1737, size 0x4A0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
+
+// retail 82599EF0
+cVehicleTrainer::cVehicleTrainer(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    char* p = (char*)this;
+    *(int*)(p + 0x100) = 8;
+    *(int*)(p + 0x108) = 0;
+    *(int*)(p + 0x10C) = 0;
+    *(int*)(p + 0x110) = 0;
+    *(int*)(p + 0x114) = 0;
+    *(int*)(p + 0x118) = 0;
+    *(int*)(p + 0x11C) = -1;
+    *(float*)(p + 0x130) = 0.0f;
+    *(float*)(p + 0x134) = 0.0f;
+    *(float*)(p + 0x138) = 0.0f;
+    new (p + 0x140) std::string;
+    *(int*)(p + 0x160) = 0;
+    *(int*)(p + 0x164) = 0;
+    *(int*)(p + 0x168) = 0;
+    char* q = (char*)sub_824E8FF8(p + 0x180);
+    *(int*)(q + 0x2B0) = 0;
+    *(void**)q = Vtbl_820B81E0;
+    *(float*)(q + 0x2B4) = g_f82C626C4;
+    *(float*)(q + 0x2C0) = 0.0f;
+    *(float*)(q + 0x2C4) = 0.0f;
+    *(float*)(q + 0x2C8) = 0.0f;
+    *(void**)q = Vtbl_820D39B0;
+    g_pVehicleTrainer = this;
+    *(int*)(q + 0x2E0) = 0;
+    *(int*)(p + 0x47C) = 0;
+    *(void**)(p + 0x470) = Vtbl_8207B734;
+    *(float*)(p + 0x480) = 0.0f;
+    *(float*)(p + 0x484) = 0.0f;
+    *(float*)(p + 0x488) = 0.0f;
+    *(p + 0x16E) = 0;
+    *(p + 0x16F) = 0;
+    *(int*)(p + 0x120) = 1;
+    *(float*)(p + 0x170) = g_f82C63D5C;
+    float* v = (float*)(p + 0x130);
+    v[0] = g_v8306F480[0];
+    v[1] = g_v8306F480[1];
+    v[2] = g_v8306F480[2];
+    v[3] = g_v8306F480[3];
+    void* pHandler = p + 0x18;
+    if (g_n831A4680 != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n831A4680, 0x9C40);
+    if (g_n8307100C != g_n831A4BD8)
+        sub_827102D0(pHandler, &g_n8307100C, 0x8000);
+}
 
 Fun_Runtime::cClass* cVehicleTrainer::StaticCreateClass()
 {
@@ -27,12 +94,6 @@ Fun_Runtime::cClass* g_pClass_cVehicleTrainer = cVehicleTrainer::StaticCreateCla
 
 // retail 82B3EC78: static initialiser registering the class with the RWS class factory (object 830D21D4).
 RWS_REGISTERCLASS(cVehicleTrainer, 0x4A0);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B3EBA8: cVehicleTrainer inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleTrainer_cNonGameBase(*cVehicleTrainer::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

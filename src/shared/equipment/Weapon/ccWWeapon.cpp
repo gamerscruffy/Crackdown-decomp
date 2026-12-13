@@ -5,12 +5,14 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+#include "weapondefaults.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include <string.h>
 
 class cCWWeapon
 {
 public:
+    cCWWeapon(const RWS::CAttributePacket& attr); // retail 823616B8 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82357F68
     // retail 8235F9A0. Builds the class descriptor on first use: class ID 16002, size 0x5A0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -42,6 +44,34 @@ public:
 
 // retail 82B1D328: cCWWeapon inherits cWeapon (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCWWeapon_cWeapon(*cCWWeapon::StaticCreateClass(), *cWeapon::StaticCreateClass());
+
+extern void sub_82369CA8(void* pThis, const RWS::CAttributePacket& attr); // retail 82369CA8 (cWeapon ctor)
+extern char Vtbl_8209B030[]; // retail 8209B030
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+
+// retail 823616B8
+cCWWeapon::cCWWeapon(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82369CA8(this, attr);
+    *(char**)p = Vtbl_8209B030;
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    *(int*)(p + 0x2A0) = g_Defaults82C3E11C.n;
+    *(int*)(p + 0x2A4) = g_Defaults82C3E11C.n;
+    *(float*)(p + 0x2A8) = 0.1f;
+    *(float*)(p + 0x2AC) = 15.0f;
+    *(float*)(p + 0x2B0) = 5.0f;
+    for (int i = 0; i < 4; ++i)
+        ((float*)(p + 0x2BC))[i] = g_Defaults82C3E11C.f;
+    for (int j = 0; j < 8; ++j)
+        ((int*)(p + 0x2CC))[j] = g_Defaults82C3E11C.n;
+    *(float*)(p + 0x2EC) = 0.5f;
+    *(float*)(p + 0x2F0) = 0.5f;
+    *(int*)(p + 0x300) = 0;
+    *(float*)(p + 0x2F4) = 0.5f;
+    *(float*)(p + 0x2F8) = 0.5f;
+    *(float*)(p + 0x2FC) = 0.5f;
+}
 
 extern void sub_82369D90(void* pThis, const RWS::CAttributePacket& attr); // retail 82369D90 (cWeapon attribute handler)
 extern int sub_8226F7A0(void* pThis, const void* pData); // retail 8226F7A0

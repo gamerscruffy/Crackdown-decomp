@@ -10,6 +10,7 @@
 class cTransformingCar
 {
 public:
+    cTransformingCar(const RWS::CAttributePacket& attr); // retail 824B9690 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82480BB0
     // retail 824B71F8. Builds the class descriptor on first use: class ID 20, size 0x5300.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -135,4 +136,42 @@ void cTransformingCar::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern void sub_824CBE08(void* pThis, const RWS::CAttributePacket& attr); // retail 824CBE08 (cLandVehicle ctor)
+extern void sub_824B5640(void* pThis); // retail 824B5640
+extern void sub_82484300(void* pThis, int n, const RWS::CAttributePacket& attr, const char* pName); // retail 82484300
+extern char Vtbl_820B7054[]; // retail 820B7054
+extern char Vtbl_820BF55C[]; // retail 820BF55C
+extern const char g_sz820A1D4C[]; // retail 820A1D4C
+extern float g_f82BA9090; // retail 82BA9090
+
+// retail 824B9690
+cTransformingCar::cTransformingCar(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_824CBE08(this, attr);
+    *(char**)p = Vtbl_820B7054;
+    *(char**)(p + 0x18) = Vtbl_820BF55C;
+    sub_824B5640(p + 0x2a4);
+    *(float*)(p + 0x474) = 12.0f;
+    *(int*)(p + 0x488) = 0x3b;
+    *(bool*)(p + 0x46c) = false;
+    *(float*)(p + 0x47c) = 2.0f;
+    *(bool*)(p + 0x480) = false;
+    *(float*)(p + 0x478) = 0.5f;
+    *(float*)(p + 0x470) = 1.0f;
+    *(float*)(p + 0x484) = 0.1f;
+    *(float*)(p + 0x490) = 2.5f;
+    *(float*)(p + 0x494) = 2.5f;
+    *(float*)(p + 0x498) = 2.5f;
+    *(float*)(p + 0x4a0) = g_f82BA9090;
+    *(float*)(p + 0x4a4) = 1.0f;
+    *(float*)(p + 0x4a8) = -0.5f;
+    *(float*)(p + 0x4b0) = 1.0f;
+    *(float*)(p + 0x4b4) = 1.0f;
+    *(float*)(p + 0x4b8) = -0.5f;
+    *(int*)(p + 0x4c0) = 0;
+    sub_82484300(p + 0x290, 5, attr, g_sz820A1D4C);
+    *(bool*)(p + 0x250) = true;
 }

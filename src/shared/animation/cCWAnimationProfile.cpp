@@ -6,6 +6,7 @@
 class cCWAnimationProfile
 {
 public:
+    cCWAnimationProfile(const RWS::CAttributePacket& attr); // retail 82248680
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82248560
     // retail 822485D8. Builds the class descriptor on first use: class ID 12743, size 0x13C.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -32,3 +33,82 @@ public:
 
 // retail 82B0EDA8: cCWAnimationProfile inherits cCommonAnimProfile (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCWAnimationProfile_cCommonAnimProfile(*cCWAnimationProfile::StaticCreateClass(), *cCommonAnimProfile::StaticCreateClass());
+
+extern void sub_82224708(void* pThis, const RWS::CAttributePacket& attr); // cCommonAnimProfile constructor
+extern void* Vtbl_82084C28[];
+extern void* Vtbl_82084C90[];
+extern void* Vtbl_82084CD4[];
+extern void* Vtbl_82084D00[];
+extern void* Vtbl_82084D40[];
+extern void* Vtbl_82084D4C[];
+extern void* Vtbl_82084D60[];
+extern void* Vtbl_82084D70[];
+extern void* Vtbl_82084D7C[];
+extern void* Vtbl_82084DD0[];
+extern void* Vtbl_82084DE4[];
+extern void* Vtbl_82084E3C[];
+extern void* Vtbl_82084E40[];
+extern void* Vtbl_82084E44[];
+extern void* Vtbl_82084E48[];
+extern void* Vtbl_82084E4C[];
+extern void* Vtbl_82084E50[];
+extern void* Vtbl_82084E54[];
+extern void* Vtbl_82084E58[];
+extern void* Vtbl_82084E94[];
+extern void* Vtbl_82084EAC[];
+extern void* Vtbl_82084EB0[];
+extern void* Vtbl_82084EB4[];
+extern void* Vtbl_82084EB8[];
+extern void* Vtbl_82084EBC[];
+extern void* Vtbl_82084EC0[];
+extern void* Vtbl_82084EC4[];
+extern void* Vtbl_82084EC8[];
+extern void* Vtbl_82084ECC[];
+extern void* Vtbl_82084ED0[];
+extern void* Vtbl_82084ED4[];
+extern void* Vtbl_82084ED8[];
+extern void* Vtbl_82084EDC[];
+extern void* Vtbl_820E6234[];
+
+// retail 82248680
+cCWAnimationProfile::cCWAnimationProfile(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82224708(this, attr);
+    *(void**)(p + 0x0) = Vtbl_82084E58;
+    *(void**)(p + 0x18) = Vtbl_82084E94;
+    *(void**)(p + 0x5C) = Vtbl_82084E3C;
+    *(void**)(p + 0x60) = Vtbl_82084EAC;
+    *(void**)(p + 0x64) = Vtbl_82084EB0;
+    *(void**)(p + 0x68) = Vtbl_82084E40;
+    *(void**)(p + 0x6C) = Vtbl_82084EB4;
+    *(void**)(p + 0x7C) = Vtbl_82084EB8;
+    *(void**)(p + 0x80) = Vtbl_82084EBC;
+    *(void**)(p + 0x90) = Vtbl_82084C28;
+    *(void**)(p + 0xB0) = Vtbl_82084C90;
+    *(void**)(p + 0xBC) = Vtbl_82084EC0;
+    *(void**)(p + 0xC0) = Vtbl_82084E44;
+    *(void**)(p + 0xC4) = Vtbl_82084CD4;
+    *(void**)(p + 0xC8) = Vtbl_82084E48;
+    *(void**)(p + 0xDC) = Vtbl_82084DD0;
+    *(void**)(p + 0xEC) = Vtbl_82084EC4;
+    *(void**)(p + 0xF0) = Vtbl_82084EC8;
+    *(void**)(p + 0xF4) = Vtbl_82084ECC;
+    *(void**)(p + 0xF8) = Vtbl_82084D00;
+    *(void**)(p + 0xFC) = Vtbl_82084ED0;
+    *(void**)(p + 0x100) = Vtbl_82084E4C;
+    *(void**)(p + 0x104) = Vtbl_82084E50;
+    *(void**)(p + 0x108) = Vtbl_820E6234;
+    *(void**)(p + 0x10C) = Vtbl_82084ED4;
+    *(void**)(p + 0x110) = Vtbl_82084D40;
+    *(void**)(p + 0x114) = Vtbl_82084D4C;
+    *(void**)(p + 0x118) = Vtbl_82084E54;
+    *(void**)(p + 0x11C) = Vtbl_82084D60;
+    *(void**)(p + 0x120) = Vtbl_82084D70;
+    *(void**)(p + 0x124) = Vtbl_82084D7C;
+    *(void**)(p + 0x128) = Vtbl_820E6234;
+    *(void**)(p + 0x12C) = Vtbl_820E6234;
+    *(void**)(p + 0x130) = Vtbl_82084DE4;
+    *(void**)(p + 0x134) = Vtbl_82084ED8;
+    *(void**)(p + 0x138) = Vtbl_82084EDC;
+}
