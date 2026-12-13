@@ -1,7 +1,5 @@
-# HANDOFF
-Status 2026-12-12: green (10012 match, 9860 marked), committed. Rules: real names only; never edit HandSmall files; advisor max 2/session.
-Done: cAnimationProfile + cProfileData* parsers; attribute handlers (props, pickups, trainer, player start, strength/character/car damage/particle/test renderer profiles); 7 MakeNew.
-Recipe: `python -I work/gen_member.py ADDR Class`, then work/merge_gm.py, compile_one, reg.py. Handlers left: `python -I work/todo_h.py` (cRagdoll/cGenChar need modelling).
-Next (game): cPopulationZone::MakeNew 826A3180, cTrafficSpawnPoint::MakeNew 82134008; audio 8226F000-8227A000 is mostly update code.
-Next (libs): ~1000 lib-identical funcs unmarked (d3dx9 240, xhv 172, xuirun 169, xaudio 87); src/xdk manifests, work/lib*.py.
-Build: `python -I work/runbuild.py --all --update`; match >= 10012.
+Status 2026-12-13: committed, build green (11539 match, 11373 marked). Rules: real names only; never edit HandSmall files; advisor max 2/session.
+Library matching: `python -I work/libreloc.py --write` (name callees), `work/libunlisted.py --add` (tracker rows for unlisted callees), `work/libscan.py`, `work/libiter.py [rounds]`. Converged; xhv/xuirun/xaudio/xonline now link (our duplicate wrappers removed, XMemSize added). Switched-off objects are only retried by `libiter.py N xhv xuirun xaudio xonline`; find clashes with work/linkpulls.py. Our own callees/vtable slots: work/selfiter.py and work/unliter.py (adds rows for unlisted callees; both converged, rerun after new code).
+Next (game): audio 8226F000-8227A000 (mostly update code); cTrafficSpawnPoint::MakeNew 82134008 is blocked (docs/BLOCKED.md).
+Next family: HandleAttributes (vtable slot 1). `python -I work/slot1.py` lists unwritten ones by MakeNew vtable (verify: some hits are dtors/Lua thunks), `work/todo_h.py` lists the rest. Done examples: cStreamingDataHolder, cAudioSurfaceProfile (work/gen_surf.py). Generator: `work/gen_member.py ADDR Class`, merge_gm.py, compile_one, reg.py.
+Build: `python -I work/runbuild.py --all --update` (background); match must stay >= 11539, and check `python -I work/chk_matched.py` (no rows after "===").

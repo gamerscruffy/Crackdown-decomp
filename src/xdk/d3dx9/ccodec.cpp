@@ -76,3 +76,12 @@
 #pragma comment(linker, "/INCLUDE:?Decode@CCodecDXT@D3DXTex@@UAAXIIPAUD3DXCOLOR@@@Z") // retail 82762068
 #pragma comment(linker, "/INCLUDE:??1CCodecYUV@D3DXTex@@UAA@XZ") // retail 82762340
 #pragma comment(linker, "/INCLUDE:?Create@CCodec@D3DXTex@@SAPAV12@PAUD3DX_BLT@@@Z") // retail 82762438
+#pragma comment(linker, "/INCLUDE:?Encode@CCodec_D16@D3DXTex@@UAAXIIPAUD3DXCOLOR@@@Z") // retail 8275E058
+#pragma comment(linker, "/INCLUDE:?Encode@CCodec_D3DX_A16L16@D3DXTex@@UAAXIIPAUD3DXCOLOR@@@Z") // retail 8275E5D8
+#pragma comment(linker, "/INCLUDE:?Encode@CCodec_D3DX_R16G16B16@D3DXTex@@UAAXIIPAUD3DXCOLOR@@@Z") // retail 8275E928
+#pragma comment(linker, "/INCLUDE:?Decode@CCodec_D16@D3DXTex@@UAAXIIPAUD3DXCOLOR@@@Z") // retail 827606C0
+#pragma comment(linker, "/INCLUDE:?Decode@CCodec_D3DX_A16L16@D3DXTex@@UAAXIIPAUD3DXCOLOR@@@Z") // retail 82760BA8
+#pragma comment(linker, "/INCLUDE:?Decode@CCodec_D3DX_R16G16B16@D3DXTex@@UAAXIIPAUD3DXCOLOR@@@Z") // retail 82760C90
+#pragma comment(linker, "/INCLUDE:?Convert@CCodec@D3DXTex@@IAAPAUD3DXCOLOR@@PAU3@@Z") // retail 827575A0
+#pragma comment(linker, "/INCLUDE:?AddDiffusionError@CCodec@D3DXTex@@IAAXPAUD3DXCOLOR@@@Z") // retail 827587F8
+#pragma comment(linker, "/INCLUDE:?ColorKey@CCodec@D3DXTex@@IAAXPAUD3DXCOLOR@@@Z") // retail 828E5D90

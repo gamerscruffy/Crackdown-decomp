@@ -6,3 +6,4 @@
 #pragma comment(linker, "/INCLUDE:?Unlock@CLockVolume@D3DXTex@@QAAJXZ") // retail 82756CF8
 #pragma comment(linker, "/INCLUDE:?Lock@CLockSurface@D3DXTex@@QAAJPAUD3DX_BLT@@PAUD3DSurface@@PBUtagPALETTEENTRY@@PBUtagRECT@@KK@Z") // retail 82756D58
 #pragma comment(linker, "/INCLUDE:?Lock@CLockVolume@D3DXTex@@QAAJPAUD3DX_BLT@@PAUD3DVolume@@PBUtagPALETTEENTRY@@PBU_D3DBOX@@KK@Z") // retail 82757250
+#pragma comment(linker, "/INCLUDE:?CreateTexture@D3DDevice@@QAAJIIIKW4_D3DFORMAT@@KPAPAUD3DTexture@@PAPAX@Z") // retail 8270CD98

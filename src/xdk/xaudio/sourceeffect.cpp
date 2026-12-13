@@ -4,3 +4,4 @@
 #pragma comment(linker, "/INCLUDE:??1CSourceEffect@XAUDIO@@UAA@XZ") // retail 82A4A6A8
 #pragma comment(linker, "/INCLUDE:??_GCSourceEffect@XAUDIO@@UAAPAXI@Z") // retail 82A4AC68
 #pragma comment(linker, "/INCLUDE:?CompletePacket@CSourceEffect@XAUDIO@@MAAPAUXAUDIOPACKETCTX@2@PAU32@J@Z") // retail 82A4ACF0
+#pragma comment(linker, "/INCLUDE:??_GCSourceEffect@XAUDIO@@UAAPAXI@Z") // retail 82A4AC68

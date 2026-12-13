@@ -40,3 +40,5 @@
 #pragma comment(linker, "/INCLUDE:?AddPendingInstructionToRegOptSolutionStep@Compiler@D3DXShader@@AAAXPAV?$ArrayList@PAVInstruction@D3DXShader@@$1?AllocInContext@CompilerHeap@2@SAPAXPAXK@Z$1?FreeInContext@42@SAX00K@Z@2@PAVInstruction@2@@Z") // retail 82849C88
 #pragma comment(linker, "/INCLUDE:?ReducePeakRegisterUsageInBlock@Compiler@D3DXShader@@AAA_NPAVBlock@2@PAVInfiniteLocalRegisterSet@2@@Z") // retail 82849DF8
 #pragma comment(linker, "/INCLUDE:?OptimizeRegisterUsage@Compiler@D3DXShader@@AAAXXZ") // retail 8284BC08
+#pragma comment(linker, "/INCLUDE:?GetSpaceWorker@?$ArrayList@I$1?AllocInContext@CompilerHeap@D3DXShader@@SAPAXPAXK@Z$1?FreeInContext@23@SAX00K@Z@D3DXShader@@AAAPAUArrayListEntry@12@K@Z") // retail 82847B68
+#pragma comment(linker, "/INCLUDE:?Append@?$ArrayList@I$1?AllocInContext@CompilerHeap@D3DXShader@@SAPAXPAXK@Z$1?FreeInContext@23@SAX00K@Z@D3DXShader@@QAAXI@Z") // retail 828A72E0

@@ -4,3 +4,6 @@
 // static ?deflate_stored@D3DX@@YA?AW4block_state@1@PAUinternal_state@1@H@Z, retail 8280DC20
 // static ?deflate_fast@D3DX@@YA?AW4block_state@1@PAUinternal_state@1@H@Z, retail 8280DDE8
 // static ?deflate_slow@D3DX@@YA?AW4block_state@1@PAUinternal_state@1@H@Z, retail 8280E200
+// static ?flush_pending@D3DX@@YAXPAUz_stream_s@1@@Z, retail 8280DB60
+// static ?longest_match@D3DX@@YAIPAUinternal_state@1@I@Z, retail 82A842D0
+// static ?fill_window@D3DX@@YAXPAUinternal_state@1@@Z, retail 82A844C8

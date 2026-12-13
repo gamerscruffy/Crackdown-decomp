@@ -64,3 +64,4 @@
 #pragma comment(linker, "/INCLUDE:?EmitElse@Assembler@XGRAPHICS@@QAAXPAVIfHeader@2@@Z") // retail 829046E8
 #pragma comment(linker, "/INCLUDE:?Assemble@IRVertexFetch@XGRAPHICS@@UAAXPAVAssembler@2@PADPAVCompiler@2@@Z") // retail 82904920
 #pragma comment(linker, "/INCLUDE:?Assemble@CFG@XGRAPHICS@@QAAXAAIH@Z") // retail 82904C40
+#pragma comment(linker, "/INCLUDE:?Pop@?$stack@H@XGRAPHICS@@QAAHXZ") // retail 8291BA90

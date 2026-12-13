@@ -27,3 +27,4 @@
 #pragma comment(linker, "/INCLUDE:?LayoutBlockElement@CHtmlLayoutRect@XuiHtml@@QAAJPAVCHtmlElement@2@@Z") // retail 82A784E0
 #pragma comment(linker, "/INCLUDE:?LayoutTableRowElement@CHtmlLayoutRect@XuiHtml@@QAAJPAVCHtmlTrElement@2@@Z") // retail 82A78590
 #pragma comment(linker, "/INCLUDE:?AddTableRow@CHtmlLayoutRect@XuiHtml@@QAAJPAVCHtmlTrElement@2@@Z") // retail 82A787D0
+#pragma comment(linker, "/INCLUDE:?Add@?$CHtmlPtrList@VCHtmlElement@XuiHtml@@@XuiHtml@@QAAJPAVCHtmlElement@2@@Z") // retail 82A77588

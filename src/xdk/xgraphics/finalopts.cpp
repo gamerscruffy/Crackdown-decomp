@@ -11,3 +11,4 @@
 #pragma comment(linker, "/INCLUDE:?SimulateBackwards@FinalSchedulingSimulator@D3DXShader@@QAAXPAVInstruction@2@@Z") // retail 82844F08
 #pragma comment(linker, "/INCLUDE:?ReserveBlockOutputRegisters@Compiler@D3DXShader@@AAAXPAVBlock@2@PAV?$_SpecialRegisterSet@VGeneralRegisterSet@D3DXShader@@@2@@Z") // retail 82845060
 #pragma comment(linker, "/INCLUDE:?FinalScheduling@Compiler@D3DXShader@@AAAXXZ") // retail 82845168
+#pragma comment(linker, "/INCLUDE:?ReserveContiguousRegisters@?$RegisterSet@V?$FixedSizeBitSet@_K$03@D3DXShader@@$1?PrintTempRegister@2@YAXPAVCompiler@2@I@Z$0EA@$03$1?ReportOutOfTempRegistersError@2@YAX0@Z@D3DXShader@@QAAXII@Z") // retail 82854E18

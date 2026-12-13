@@ -13,3 +13,8 @@
 #pragma comment(linker, "/INCLUDE:??0CPCMSourceEffect@XAUDIO@@QAA@PBUXAUDIOSOURCEFXINIT@@PAUIXAudioBatchAllocator@@@Z") // retail 82A58828
 #pragma comment(linker, "/INCLUDE:?Process@CPCMSourceEffect@XAUDIO@@UAAJPAUIXAudioFrameBuffer@@0@Z") // retail 82A58938
 #pragma comment(linker, "/INCLUDE:XAudioCreatePCMSourceEffect") // retail 82A59058
+#pragma comment(linker, "/INCLUDE:?GetPitch@CPCMSourceEffect@XAUDIO@@UAAJPAM@Z") // retail 82A55810
+#pragma comment(linker, "/INCLUDE:?GetPacketContext@CPCMSourceEffect@XAUDIO@@UAAJPAPAX@Z") // retail 82A558D0
+#pragma comment(linker, "/INCLUDE:?Discontinuity@CPCMSourceEffect@XAUDIO@@UAAJXZ") // retail 82A56298
+#pragma comment(linker, "/INCLUDE:?GetPacketLoopCount@CPCMSourceEffect@XAUDIO@@UAAJPAK@Z") // retail 82A57FD0
+#pragma comment(linker, "/INCLUDE:?GetFormat@CPCMSourceEffect@XAUDIO@@UAAJPAUXAUDIOSOURCEFORMAT@@PAE@Z") // retail 82A58078

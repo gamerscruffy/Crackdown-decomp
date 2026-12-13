@@ -89,3 +89,7 @@
 #pragma comment(linker, "/INCLUDE:?ReadNext@CHtmlReader@XuiHtml@@IAAJXZ") // retail 82A75568
 #pragma comment(linker, "/INCLUDE:?Read@CHtmlReader@XuiHtml@@QAAJXZ") // retail 82A75620
 #pragma comment(linker, "/INCLUDE:?LayoutTree@CHtmlElement@XuiHtml@@QAAJPAUtagRECT@@@Z") // retail 82A75720
+// static XuiElementGetBasePath, retail 82A718F0
+#pragma comment(linker, "/INCLUDE:?Push@?$CHtmlPtrStack@VCHtmlElement@XuiHtml@@@XuiHtml@@QAAJPAVCHtmlElement@2@@Z") // retail 82A729E8
+#pragma comment(linker, "/INCLUDE:?Pop@?$CHtmlPtrStack@VCHtmlElement@XuiHtml@@@XuiHtml@@QAAPAVCHtmlElement@2@XZ") // retail 82A72A68
+#pragma comment(linker, "/INCLUDE:?CreateInstance@CHtmlHeadElement@XuiHtml@@SAPAVCHtmlElement@2@XZ") // retail 82A75390

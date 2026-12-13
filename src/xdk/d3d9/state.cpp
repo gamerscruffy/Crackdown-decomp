@@ -14,3 +14,4 @@
 #pragma comment(linker, "/INCLUDE:D3DDevice_SetIndices") // retail 826B1E50
 #pragma comment(linker, "/INCLUDE:D3DDevice_SetRenderTarget") // retail 826B1EE0
 #pragma comment(linker, "/INCLUDE:D3DDevice_SetDepthStencilSurface") // retail 826B2218
+#pragma comment(linker, "/INCLUDE:D3DDevice_SetGammaRamp") // retail 826B2508

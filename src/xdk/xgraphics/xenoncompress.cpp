@@ -6,3 +6,4 @@
 #pragma comment(linker, "/INCLUDE:?EncodeSurfaceDXN@@YAXHHPBEHPAEHHH@Z") // retail 828B6350
 #pragma comment(linker, "/INCLUDE:?EncodeBlockCTX1@@YAXPAEQAY03M1HH@Z") // retail 828B6470
 #pragma comment(linker, "/INCLUDE:?EncodeSurfaceCTX1@@YAXHHPBEHPAEHHH@Z") // retail 828B6A20
+#pragma comment(linker, "/INCLUDE:?FindBestEntryCTX1@@YAHQAY01GMM@Z") // retail 828B5FF0

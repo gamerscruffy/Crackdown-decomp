@@ -4,6 +4,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "cAnimationProfile.h"
+#include "rws/eventhandler.h"
+#include "rws/message.h"
 
 // retail 82BADF4C: {0, 1, 2, 100} as ints, then the floats 0, 1, 2, 100; only +0x00 and +0x14 are read.
 sProfileDefaults g_ProfileDefaults = { 0, { 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 100, 0, 0, 0, 0 }, 1.0f };
@@ -20,6 +22,61 @@ Fun_Runtime::cClass* g_pClass_cAnimationProfile = cAnimationProfile::StaticCreat
 
 // retail 82B0E5A0: static initialiser registering the class with the RWS class factory (object 82E07352).
 RWS_REGISTERCLASS(cAnimationProfile, 0x5C);
+
+extern void sub_82214238(void* pThis, const RWS::CAttributePacket& attr); // retail 82214238
+extern void sub_82710028(void* pId);                                       // retail 82710028: releases an event id
+
+// retail 82213E88: entry 0 of both maps takes the default scale and type and is flagged; then the two events
+// (type 0: sent at once, keeping the reply's data at +0x58; type 1: linked to the handler at +0x18).
+void cAnimationProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    sub_82214238(this, attr);
+
+    SetScale(0, 0, 1.0f);
+    SetType(0, 0, *(const float*)((const char*)&g_ProfileDefaults + 0x10));
+    m_aEntries[0][0].m_nFlag = 1;
+    SetScale(1, 0, 1.0f);
+    SetType(1, 0, *(const float*)((const char*)&g_ProfileDefaults + 0x10));
+    m_aEntries[1][0].m_nFlag = 1;
+
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAnimationProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            RWS::CEventId id;
+            id.pEventId = 0;
+            id.m_linked_count = 0;
+            id.m_registered_count = 0;
+            id.Register((const char*)&cursor.m_pEntry->m_Data, "return cAnimationProfile*");
+            RWS::CMsg msg(id, 0);
+            msg.nNetCommID = 0;
+            RWS::SendMsg(msg);
+            sub_82710028(&id);
+            *(void**)(p + 0x58) = msg.pData;
+            break;
+        }
+        case 1:
+        {
+            RWS::CEventId* pId = (RWS::CEventId*)(p + 0x20);
+            ((RWS::CEventHandler*)(p + 0x18))->UnLinkMsg(*pId);
+            sub_82710028(pId);
+            pId->Register((const char*)&cursor.m_pEntry->m_Data, "return cAnimationProfile*");
+            if (pId->pEventId != RWS::g_pNotAValidMessage)
+                RWS::CEventHandler::LinkMsgToEventHandler((RWS::CEventHandler*)(p + 0x18), *pId, 0x8000);
+            break;
+        }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
 
 void cAnimationProfile::SetValue(int nSet, unsigned int nAnim, int nValue) // retail 82214A30
 {

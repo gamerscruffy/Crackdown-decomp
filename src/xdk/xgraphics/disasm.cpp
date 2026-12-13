@@ -13,3 +13,4 @@
 #pragma comment(linker, "/INCLUDE:?PrintFetch@Disassembler@XGRAPHICS@@AAAXPADH@Z") // retail 82834558
 #pragma comment(linker, "/INCLUDE:?PrintInst@Disassembler@XGRAPHICS@@AAAXHPADHHH@Z") // retail 82834E38
 #pragma comment(linker, "/INCLUDE:?doDisassembly@Disassembler@XGRAPHICS@@QAAPADPADII@Z") // retail 82835040
+#pragma comment(linker, "/INCLUDE:?DoPrintImp@Disassembler@XGRAPHICS@@AAAXPADZZ") // retail 82832FC0

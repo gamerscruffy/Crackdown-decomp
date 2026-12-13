@@ -18,3 +18,4 @@
 #pragma comment(linker, "/INCLUDE:?Stop@CVoice@XAUDIO@@UAAJE@Z") // retail 82A5D2D0
 #pragma comment(linker, "/INCLUDE:?Initialize@CVoice@XAUDIO@@IAAJPBUXAUDIOVOICEINIT@2@@Z") // retail 82A5D670
 #pragma comment(linker, "/INCLUDE:?ProcessEffects@CVoice@XAUDIO@@MAAJPAPAUIXAudioFrameBuffer@@@Z") // retail 82A5D7A8
+#pragma comment(linker, "/INCLUDE:??_GCBatchAllocatedObject@XAUDIO@@UAAPAXI@Z") // retail 82A50508

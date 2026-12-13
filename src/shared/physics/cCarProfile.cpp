@@ -1,6 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\physics\cCarProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "fundamental/Memory.h"
 #include "cCarProfile.h"
+#include "rws/message.h"
+#include <string>
 
 // retail 82B2B408: static initialiser registering the class with the RWS class factory (object 8309D6EF).
 RWS_REGISTERCLASS(cCarProfile, 0x940);
@@ -29,4 +31,14 @@ RWS::CAttributeHandler* cCarProfile::MakeNew(const RWS::CAttributePacket& attr) 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+void cCarProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 824A92C0
+{
+    cLandVehicleProfile::HandleAttributes(attr);
+    const std::wstring& name = *reinterpret_cast<const std::wstring*>(reinterpret_cast<char*>(this) + 0x330);
+    RWS::CMsg msg(*reinterpret_cast<RWS::CEventId*>(reinterpret_cast<char*>(this) + 0x930), 0);
+    msg.pData = const_cast<wchar_t*>(name.c_str());
+    msg.nNetCommID = 0;
+    RWS::SendMsg(msg);
 }

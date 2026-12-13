@@ -3,3 +3,5 @@
 #pragma comment(lib, "d3dx9.lib")
 #pragma comment(linker, "/INCLUDE:?inflateEnd@D3DX@@YAHPAUz_stream_s@1@@Z") // retail 8280E728
 #pragma comment(linker, "/INCLUDE:?inflate@D3DX@@YAHPAUz_stream_s@1@H@Z") // retail 8280E920
+#pragma comment(linker, "/INCLUDE:?inflateInit2_@D3DX@@YAHPAUz_stream_s@1@HPBDH@Z") // retail 8280E7B0
+#pragma comment(linker, "/INCLUDE:?inflateReset@D3DX@@YAHPAUz_stream_s@1@@Z") // retail 82A7E828

@@ -3,3 +3,4 @@
 #pragma comment(lib, "xaudio.lib")
 #pragma comment(linker, "/INCLUDE:XAudioCreateEvent") // retail 82A4F9B8
 #pragma comment(linker, "/INCLUDE:XAudioWaitForMultipleObjects") // retail 82A4FA80
+#pragma comment(linker, "/INCLUDE:XAudioCreateEvent") // retail 82A4F9B8

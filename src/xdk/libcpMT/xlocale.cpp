@@ -3,3 +3,4 @@
 #pragma comment(lib, "libcpMT.lib")
 #pragma comment(linker, "/INCLUDE:?_Do_widen_s@?$ctype@D@std@@MBAPBDPBD0PADI@Z") // retail 82188D20
 #pragma comment(linker, "/INCLUDE:?_Do_narrow_s@?$ctype@D@std@@MBAPBDPBD0DPADI@Z") // retail 82188D88
+#pragma comment(linker, "/INCLUDE:?do_tolower@?$ctype@D@std@@MBAPBDPADPBD@Z") // retail 82188C18

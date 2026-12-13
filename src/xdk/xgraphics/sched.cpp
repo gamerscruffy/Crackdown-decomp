@@ -39,3 +39,4 @@
 #pragma comment(linker, "/INCLUDE:?ScheduleBlock@Scheduler@XGRAPHICS@@AAAXPAVBlock@2@@Z") // retail 8290F680
 #pragma comment(linker, "/INCLUDE:?Run@Scheduler@XGRAPHICS@@QAAXPAVCFG@2@@Z") // retail 8290FA18
 #pragma comment(linker, "/INCLUDE:?ScheduleInstructions@CFG@XGRAPHICS@@QAAXXZ") // retail 8290FD10
+#pragma comment(linker, "/INCLUDE:??_G?$HashTable@PAVIRInst@XGRAPHICS@@@XGRAPHICS@@QAAPAXI@Z") // retail 82905CA8

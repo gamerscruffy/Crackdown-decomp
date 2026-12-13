@@ -31,3 +31,4 @@
 #pragma comment(linker, "/INCLUDE:?CleanInBlock@Compiler@D3DXShader@@AAAXPAVBlock@2@@Z") // retail 82876AC8
 #pragma comment(linker, "/INCLUDE:?Clean@Compiler@D3DXShader@@AAAXXZ") // retail 82878D30
 #pragma comment(linker, "/INCLUDE:?UpdateOutputComponentCount@Compiler@D3DXShader@@AAAPAVInstruction@2@PAV32@PAV?$Stack@PAVInstruction@D3DXShader@@$1?AllocInContext@CompilerHeap@2@SAPAXPAXK@Z$1?FreeInContext@42@SAX00K@Z@2@@Z") // retail 82879BD0
+#pragma comment(linker, "/INCLUDE:?GetTFETCHInfo@Instruction@D3DXShader@@QAAPAUInstruction_TFETCH@2@PAVCompiler@2@@Z") // retail 8283F200

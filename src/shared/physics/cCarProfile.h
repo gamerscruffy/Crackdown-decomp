@@ -4,9 +4,16 @@
 
 #include "rws/classfactory.h"
 
-class cCarProfile
+class cLandVehicleProfile // PROVISIONAL: not modelled yet
 {
 public:
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824AC390
+};
+
+class cCarProfile : public cLandVehicleProfile
+{
+public:
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824A92C0 (vtable 820B6140 slot 1)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824A90E8
 };
 

@@ -3,6 +3,9 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "rws/message.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cTransformingCar
 {
@@ -11,6 +14,7 @@ public:
     // retail 824B71F8. Builds the class descriptor on first use: class ID 20, size 0x5300.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480C28 (no .pdata)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824B98D0 (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cTransformingCar::StaticCreateClass()
@@ -33,6 +37,7 @@ class cCar
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 824C2008
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824C5378
 };
 
 // retail 82B2B768: cTransformingCar inherits cCar (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -46,3 +51,88 @@ public:
 
 // retail 82B2B7D0: cTransformingCar inherits cTransforming (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTransformingCar_cTransforming(*cTransformingCar::StaticCreateClass(), *cTransforming::StaticCreateClass());
+
+extern void sub_824B5730(void* pTransforming, const RWS::CAttributePacket& attr); // retail 824B5730 (cTransforming attribute handler)
+extern void sub_82710028(void* pId); // retail 82710028
+
+union FloatWord
+{
+    float f;
+    unsigned int n;
+};
+
+// PROVISIONAL name (inlined in retail): the cases share one stack word.
+static inline float SwapFloatInto(FloatWord& u, const void* pData)
+{
+    u.f = *static_cast<const float*>(pData);
+    u.n = (u.n << 24) | ((u.n << 8) & 0x00FF0000) | ((u.n >> 8) & 0x0000FF00) | (u.n >> 24);
+    return u.f;
+}
+
+// retail 824B98D0
+void cTransformingCar::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    reinterpret_cast<cCar*>(this)->HandleAttributes(attr);
+    sub_824B5730(p + 0x2A4, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cTransformingCar";
+    cursor.Step(0);
+    FloatWord word;
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *(bool*)(p + 0x46C) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+            break;
+        case 1:
+            *(float*)(p + 0x474) = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            *(float*)(p + 0x478) = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            *(float*)(p + 0x470) = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 4:
+            *(float*)(p + 0x47C) = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 5:
+            *(bool*)(p + 0x480) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+            break;
+        case 6:
+        {
+            RWS::CEventId id;
+            id.pEventId = 0;
+            id.m_linked_count = 0;
+            id.m_registered_count = 0;
+            id.Register((const char*)&cursor.m_pEntry->m_Data, "cBulletData*");
+            RWS::CMsg msg(id, 0);
+            msg.nNetCommID = 0;
+            RWS::SendMsg(msg);
+            *(void**)(p + 0x4C0) = msg.pData;
+            sub_82710028(&id);
+            break;
+        }
+        case 7:
+            *(float*)(p + 0x484) = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 8:
+            *(int*)(p + 0x488) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId((const char*)&cursor.m_pEntry->m_Data);
+            break;
+        case 9:
+            *(Fun_Runtime::Vec3*)(p + 0x490) = RWS::ReadEntryVector(*cursor.m_pEntry);
+            break;
+        case 10:
+            *(Fun_Runtime::Vec3*)(p + 0x4A0) = RWS::ReadEntryVector(*cursor.m_pEntry);
+            break;
+        case 11:
+            *(Fun_Runtime::Vec3*)(p + 0x4B0) = RWS::ReadEntryVector(*cursor.m_pEntry);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

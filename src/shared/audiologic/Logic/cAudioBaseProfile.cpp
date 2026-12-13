@@ -11,20 +11,12 @@
 #include "rws/attributes.h"
 #include "rws/eventhandler.h"
 #include "rws/message.h"
+#include "cAudioBaseProfile.h"
 
 // Own statics (names made up): retail 82B0FBB8 / 82B0FBF0, sin of the angle with a widened float PI, as in
 // fundamental/trigconsts.h.
 static const float fSIN_HALF_DEGREE = (float)sin(0.5 * (fTRIG_PI / 180.0));
 static const float fSIN_70_DEGREES = (float)sin(70.0 * (fTRIG_PI / 180.0));
-
-class cAudioBaseProfile
-{
-public:
-    static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263230
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8226F648 (non-virtual here: the base chain is unmodelled)
-    // retail 8226F3A8. Builds the class descriptor on first use: class ID 2800, size 0x60.
-    static Fun_Runtime::cClass* StaticCreateClass();
-};
 
 Fun_Runtime::cClass* cAudioBaseProfile::StaticCreateClass()
 {

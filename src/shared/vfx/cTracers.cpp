@@ -3,10 +3,27 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/SwapBytes.h"
+#include "fundamental/Vector.h"
+#include "rws/attributes.h"
+
+#include <vector>
+
+// Element of the tracer array (0x50 bytes; PROVISIONAL name). Only the two vectors are initialised.
+struct sTracer
+{
+    sTracer() : m_vStart(0.0f, 0.0f, 0.0f), m_vEnd(0.0f, 0.0f, 0.0f) {}
+
+    Fun_Runtime::Vec3 m_vStart; // 0x00
+    Fun_Runtime::Vec3 m_vEnd;   // 0x10
+    char m_Unknown20[0x50 - 0x20];
+};
 
 class cTracers
 {
 public:
+    // retail 825B6F48. Non-virtual here: the base chain is not declared.
+    void HandleAttributes(const RWS::CAttributePacket& attr);
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825B6900
     // retail 825B6978. Builds the class descriptor on first use: class ID 129405, size 0x1C0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -33,3 +50,42 @@ public:
 
 // retail 82B40128: cTracers inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTracers_cNonGameBase(*cTracers::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// retail 825B6F48: type 0 sizes the tracer array (+0x124) and lists every element in the free list (+0x144); the
+// lists at +0x134 and +0x154 get the same capacity. Types 0 and 1 are byte-reversed words.
+void cTracers::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cTracers";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            unsigned int nMax = SwapBytes32(*(const unsigned int*)&cursor.m_pEntry->m_Data);
+            std::vector<sTracer>& tracers = *(std::vector<sTracer>*)(p + 0x124);
+            std::vector<sTracer*>& freeList = *(std::vector<sTracer*>*)(p + 0x144);
+            *(unsigned int*)(p + 0x178) = nMax;
+            tracers.resize(nMax, sTracer());
+            freeList.reserve(tracers.size());
+            ((std::vector<sTracer*>*)(p + 0x134))->reserve(tracers.size());
+            ((std::vector<sTracer*>*)(p + 0x154))->reserve(tracers.size());
+            *(int*)(p + 0x164) = 0;
+            for (unsigned int i = 0; i < tracers.size(); ++i)
+            {
+                freeList.push_back(&tracers[i]);
+            }
+            break;
+        }
+        case 1:
+            *(unsigned int*)(p + 0x174) = SwapBytes32(*(const unsigned int*)&cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}

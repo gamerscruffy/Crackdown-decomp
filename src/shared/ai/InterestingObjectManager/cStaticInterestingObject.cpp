@@ -4,12 +4,18 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cNonGameBase.h"
 #include "cInterestingObject.h"
+#include "cAIInterestingObjectManager.h"
+#include "fundamental/Matrix.h"
+#include "fundamental/cString.h"
+#include "rws/attributes.h"
 
 // Primary vtable 82082F38. The RWS CAttributeHandler (+0x40) and CEventHandler (+0x58) bases are not declared yet.
 class cStaticInterestingObject : public cInterestingObject
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821FB0E8
+    // retail 821FCE88. `this` is the CAttributeHandler base at +0x40 (non-virtual here: that base is not declared).
+    void HandleAttributes(const RWS::CAttributePacket& attr);
     // retail 821FCA60. Builds the class descriptor on first use: class ID 1003, size 0xD0.
     static Fun_Runtime::cClass* StaticCreateClass();
 
@@ -57,4 +63,52 @@ RWS::CAttributeHandler* cStaticInterestingObject::MakeNew(const RWS::CAttributeP
         return p ? (RWS::CAttributeHandler*)(p + 0x40) : 0;
     }
     return 0;
+}
+
+extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& attr); // retail 8213BB60
+
+// retail 821FCE88: the script position is the command matrix's position raised by 0.9; then the object joins the
+// manager's static list and takes the next id (+0x38 of the object).
+void cStaticInterestingObject::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    const char* pName = 0;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cStaticInterestingObject";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            pName = (const char*)&cursor.m_pEntry->m_Data;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+        {
+            *(Fun_Runtime::Mtx*)(p + 0x30) = sub_8213BB60(*cursor.m_pEntry);
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    Fun_Runtime::Vec3& vPos = *(Fun_Runtime::Vec3*)(p + 0x60);
+    Fun_Runtime::Vec3 vRaised = vPos + Fun_Runtime::Vec3(0.0f, 0.9f, 0.0f);
+    vPos.X() = vRaised.X();
+    vPos.Y() = vRaised.Y();
+    vPos.Z() = vRaised.Z();
+
+    ((Fun_Runtime::cStringc*)(p + 0x70))->assign(Fun_Runtime::cStringc(pName), 0, (unsigned int)-1);
+
+    cAIInterestingObjectManager* pManager = cAIInterestingObjectManager::ms_pInstance;
+    pManager->m_StaticObjects.PushBack(reinterpret_cast<cInterestingObject*>(p - 0x40));
+    *(unsigned short*)(p - 8) = ++pManager->m_nUnknown23C;
 }

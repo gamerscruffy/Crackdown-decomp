@@ -174,3 +174,5 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 824B0A50 cRigidBodyProfile::HandleAttributes (2128 B): ~20 cases use 822834D0 vector reads plus nested switches.
 - 823649D0 cShrapnelGrenade::HandleAttributes: builds a name lookup via unmodeled 8270FD48/82710028 + RWS::_SendMsg message struct.
 - 82213E88 cAnimationProfile::HandleAttributes: script message lookup by name (8270FD48/_SendMsg/LinkMsgToEventHandler) not modeled.
+- cTrafficSpawnPoint::MakeNew 82134008: needs the cSpawnPoint / cGlobalLightSpawnPoint base chain modelled (inlined ctor, members 0x10-0x60); it returns 0.
+- 824EBA10 cWaterZone init (not an attribute parser): needs the water phantom shape class (vtable 820B3920), 8213C980, 82185FF0 and the manager at 82DE3F28.

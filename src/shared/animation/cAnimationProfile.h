@@ -43,6 +43,7 @@ struct sProfileDataEntry
 class cAnimationProfile : public RWS::CAttributeHandler
 {
 public:
+    virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82213E88
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82213A50
     // retail 82213B30. Builds the class descriptor on first use: class ID 1515, size 0x5C.
     static Fun_Runtime::cClass* StaticCreateClass();

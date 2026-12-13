@@ -34,3 +34,4 @@
 #pragma comment(linker, "/INCLUDE:?MarkDataDependentBranching@Compiler@D3DXShader@@AAAXXZ") // retail 828E2718
 #pragma comment(linker, "/INCLUDE:?Predication@Compiler@D3DXShader@@AAAXXZ") // retail 828E2E58
 #pragma comment(linker, "/INCLUDE:?ReducePredication@Compiler@D3DXShader@@AAA_NPAVBlock@2@@Z") // retail 828E3E40
+#pragma comment(linker, "/INCLUDE:?RemoveAll@?$ArrayList@PAVDependency@D3DXShader@@$1?AllocInContext@CompilerHeap@2@SAPAXPAXK@Z$1?FreeInContext@42@SAX00K@Z@D3DXShader@@QAAXXZ") // retail 82847798

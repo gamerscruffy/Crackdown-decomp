@@ -4,13 +4,19 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "script/cExposeObject.h"
+#include <new>
+#include "fundamental/cString.h"
 #include "rws/attributes.h"
+#include "rws/eventhandler.h"
+#include "rws/message.h"
+#include "fundamental/SwapBytes.h"
 #include "fundamental/Memory.h"
 
 class cAIAnimEventProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821E32A0
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821E3508 (non-virtual here: the base chain is unmodelled)
     // retail 821E3398. Builds the class descriptor on first use: class ID 654564, size 0x50.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -269,4 +275,56 @@ struct sHandler_821E32A0 : public RWS::CAttributeHandler
 RWS::CAttributeHandler* cAIAnimEventProfile::MakeNew(const RWS::CAttributePacket& attr) // retail 821E32A0
 {
     return new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\aieventmanager\\cAIAnimEventProfile.h", 0x2c) sHandler_821E32A0;
+}
+
+extern void sub_82710028(void* pId); // retail 82710028
+
+// retail 821E3508: tag "cAIAnimEventProfile". Types 0 and 1 are stored byte-reversed; type 2 names the profile and the
+// event it listens for (string at +0x2C, event id at +0x48, format "return cAIAnimEventProfile*").
+void cAIAnimEventProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAIAnimEventProfile";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            union
+            {
+                float f;
+                unsigned int u;
+            } value;
+            value.f = *(const float*)&cursor.m_pEntry->m_Data;
+            value.u = SwapBytes32(value.u);
+            *(float*)(p + 0x24) = value.f;
+            break;
+        }
+        case 1:
+            *(unsigned int*)(p + 0x28) = SwapBytes32(*(const unsigned int*)&cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+        {
+            const char* pName = (const char*)&cursor.m_pEntry->m_Data;
+            // retail inlines the temporary's destructor (see cString::TidyInLoop)
+            __declspec(align(8)) unsigned char tempStorage[sizeof(Fun_Runtime::cString)];
+            Fun_Runtime::cString* pTmp = new (tempStorage) Fun_Runtime::cString(pName);
+            ((Fun_Runtime::cString*)(p + 0x2C))->assign(*pTmp, 0, (unsigned int)-1);
+            pTmp->TidyInLoop();
+            RWS::CEventId* pId = (RWS::CEventId*)(p + 0x48);
+            ((RWS::CEventHandler*)(p + 0x18))->UnLinkMsg(*pId);
+            sub_82710028(pId);
+            pId->Register(pName, "return cAIAnimEventProfile*");
+            if (pId->pEventId != RWS::g_pNotAValidMessage)
+                RWS::CEventHandler::LinkMsgToEventHandler((RWS::CEventHandler*)(p + 0x18), *pId, 0x8000);
+            break;
+        }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

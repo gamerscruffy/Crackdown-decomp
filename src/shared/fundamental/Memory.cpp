@@ -719,3 +719,10 @@ VOID WINAPI XMemFree(PVOID pAddress, DWORD dwAllocAttributes)
         block.Deallocate();
     }
 }
+
+// Inlined into the XUI library's XuiRealloc (retail 826E8EA0), which shows the ctor type and the size read.
+SIZE_T WINAPI XMemSize(PVOID pAddress, DWORD dwAllocAttributes)
+{
+    cMemoryBlock block(pAddress, eMemCtorType_Unknown);
+    return block.Attributes().Size();
+}

@@ -22,3 +22,4 @@
 #pragma comment(linker, "/INCLUDE:??0HosCoord@XGRAPHICS@@QAA@HW4RegType@R400Tables@@PAVCompiler@1@@Z") // retail 82917860
 #pragma comment(linker, "/INCLUDE:??0ExportAddress@XGRAPHICS@@QAA@HW4RegType@R400Tables@@PAVCompiler@1@@Z") // retail 82917AF8
 #pragma comment(linker, "/INCLUDE:??0ExportSlot@XGRAPHICS@@QAA@HW4RegType@R400Tables@@PAVCompiler@1@@Z") // retail 82917B80
+#pragma comment(linker, "/INCLUDE:??_GAddrIndexedSet@XGRAPHICS@@UAAPAXI@Z") // retail 82917C10

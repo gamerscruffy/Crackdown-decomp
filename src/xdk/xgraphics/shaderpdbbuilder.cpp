@@ -71,3 +71,7 @@
 #pragma comment(linker, "/INCLUDE:?WritePDB@ShaderPDBBuilder@XGRAPHICS@@AAAXPAVStream@2@@Z") // retail 82825518
 #pragma comment(linker, "/INCLUDE:?GetPDBSize@ShaderPDBBuilder@XGRAPHICS@@QAAKXZ") // retail 82825628
 #pragma comment(linker, "/INCLUDE:?GetPDB@ShaderPDBBuilder@XGRAPHICS@@QAAJPAXKPAK@Z") // retail 828256C8
+#pragma comment(linker, "/INCLUDE:?ensure2@?$FastVector@UVariableDebugInfo@XGRAPHICS@@@XGRAPHICS@@QAAXKAAJ@Z") // retail 82821718
+#pragma comment(linker, "/INCLUDE:?ensure2@?$FastVector@UDefine@XGRAPHICS@@@XGRAPHICS@@QAAXKAAJ@Z") // retail 828217A8
+#pragma comment(linker, "/INCLUDE:?ensure2@?$FastVector@UFuncInfo@XGRAPHICS@@@XGRAPHICS@@QAAXKAAJ@Z") // retail 828218C8
+#pragma comment(linker, "/INCLUDE:?ensure2@?$FastVector@K@XGRAPHICS@@QAAXKAAJ@Z") // retail 828219E8

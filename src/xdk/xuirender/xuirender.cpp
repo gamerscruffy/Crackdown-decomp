@@ -25,3 +25,4 @@
 #pragma comment(linker, "/INCLUDE:XuiSetColorFactor") // retail 8270B210
 #pragma comment(linker, "/INCLUDE:XuiSetBlendMode") // retail 8270B268
 #pragma comment(linker, "/INCLUDE:?_XuiRenderDrawTexturedPrimitive@Xui@@YAXPAU_XUIDC@@W4_D3DPRIMITIVETYPE@@IPBXI@Z") // retail 8270B4E8
+#pragma comment(linker, "/INCLUDE:?Release@XUILinearGradientBrush@Xui@@UAAXXZ") // retail 82709C68

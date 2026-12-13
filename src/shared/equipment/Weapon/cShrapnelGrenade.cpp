@@ -4,11 +4,14 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "rws/attributes.h"
+#include "rws/message.h"
 
 class cShrapnelGrenade
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82363F90
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 823649D0 (non-virtual here: the base chain is unmodelled)
     // retail 823640F0. Builds the class descriptor on first use: class ID 16012, size 0x5B0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82364030 (no .pdata)
@@ -33,6 +36,7 @@ GOM_REGISTER_SPAWNABLE(cShrapnelGrenade);
 class cExplosiveGrenade
 {
 public:
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363DF8
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 823633B8
 };
 
@@ -56,4 +60,42 @@ RWS::CAttributeHandler* cShrapnelGrenade::MakeNew(const RWS::CAttributePacket& a
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82710028(void* pId); // retail 82710028
+
+// retail 823649D0: tag "cShrapnelGrenade". Type 0 names an event returning the bullet data; type 1 is a flag.
+void cShrapnelGrenade::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)this;
+    reinterpret_cast<cExplosiveGrenade*>(this)->HandleAttributes(attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cShrapnelGrenade";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            RWS::CEventId id;
+            id.pEventId = 0;
+            id.m_linked_count = 0;
+            id.m_registered_count = 0;
+            id.Register((const char*)&cursor.m_pEntry->m_Data, "cBulletData*");
+            RWS::CMsg msg(id, 0);
+            msg.nNetCommID = 0;
+            RWS::SendMsg(msg);
+            *(void**)(p + 0x2D0) = msg.pData;
+            sub_82710028(&id);
+            break;
+        }
+        case 1:
+            *(char*)(p + 0x2D4) = *(const char*)&cursor.m_pEntry->m_Data;
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

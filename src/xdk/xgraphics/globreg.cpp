@@ -35,3 +35,4 @@
 #pragma comment(linker, "/INCLUDE:?MergeGroups@Compiler@D3DXShader@@AAAPAURegGroupInfo@2@PAU32@0V?$BitFieldSet@V?$FixedSizeBitSet@I$00@D3DXShader@@II$03@2@I_N@Z") // retail 8284FB90
 #pragma comment(linker, "/INCLUDE:?BuildRegGroups@Compiler@D3DXShader@@AAA_N_NPAPAPAVInstruction@2@I@Z") // retail 8284FF28
 #pragma comment(linker, "/INCLUDE:?GlobalRegisterAllocation@Compiler@D3DXShader@@AAAXXZ") // retail 82853DA0
+#pragma comment(linker, "/INCLUDE:?EnsureContiguousRegistersInUse@?$RegisterSet@V?$FixedSizeBitSet@_K$03@D3DXShader@@$1?PrintTempRegister@2@YAXPAVCompiler@2@I@Z$0EA@$03$1?ReportOutOfTempRegistersError@2@YAX0@Z@D3DXShader@@QAAXII@Z") // retail 8284E8C0

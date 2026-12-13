@@ -3,3 +3,4 @@
 #pragma comment(lib, "d3dx9.lib")
 #pragma comment(linker, "/INCLUDE:?inflate_blocks@D3DX@@YAHPAUinflate_blocks_state@1@PAUz_stream_s@1@H@Z") // retail 828191B8
 #pragma comment(linker, "/INCLUDE:?inflate_blocks_free@D3DX@@YAHPAUinflate_blocks_state@1@PAUz_stream_s@1@@Z") // retail 82819A00
+#pragma comment(linker, "/INCLUDE:?inflate_blocks_reset@D3DX@@YAXPAUinflate_blocks_state@1@PAUz_stream_s@1@PAK@Z") // retail 82A851E0

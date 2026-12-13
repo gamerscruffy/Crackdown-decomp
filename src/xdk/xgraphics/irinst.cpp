@@ -49,3 +49,7 @@
 #pragma comment(linker, "/INCLUDE:?NewInst@IRAllocInterp@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A420
 #pragma comment(linker, "/INCLUDE:?MakeIRVertexFetch@IRVertexFetch@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@II@Z") // retail 8291A640
 #pragma comment(linker, "/INCLUDE:??0IRNop@XGRAPHICS@@QAA@W4Op@R400Tables@@PAVCompiler@1@@Z") // retail 8291A6A0
+#pragma comment(linker, "/INCLUDE:?MakeIRTrinary@IRTrinary@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 82919EE8
+#pragma comment(linker, "/INCLUDE:?MakeIRZeroary@IRZeroary@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A4A8
+#pragma comment(linker, "/INCLUDE:?MakeIRUnary@IRUnary@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A518
+#pragma comment(linker, "/INCLUDE:?MakeIRBinary@IRBinary@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A5D0

@@ -10,3 +10,11 @@
 #pragma comment(linker, "/INCLUDE:?CreateObject@CDynamicBatchAllocator@XAUDIO@@SAJPAPAVCBatchAllocator@2@@Z") // retail 82A5BEB8
 #pragma comment(linker, "/INCLUDE:?CreateObject@CStaticBatchAllocator@XAUDIO@@SAJKKPAPAVCBatchAllocator@2@@Z") // retail 82A5BF68
 #pragma comment(linker, "/INCLUDE:XAudioPrepareBatchAllocator") // retail 82A5C008
+#pragma comment(linker, "/INCLUDE:?Release@CBatchAllocator@XAUDIO@@UAAKXZ") // retail 82A4F5D0
+#pragma comment(linker, "/INCLUDE:?CreateHeap@CBatchAllocator@XAUDIO@@UAAJK@Z") // retail 82A5BBA8
+#pragma comment(linker, "/INCLUDE:??1CBatchAllocator@XAUDIO@@UAA@XZ") // retail 82A5BC90
+#pragma comment(linker, "/INCLUDE:?AbsoluteRelease@CStaticBatchAllocator@XAUDIO@@UAAXXZ") // retail 82A5BD28
+#pragma comment(linker, "/INCLUDE:??_GCBatchAllocator@XAUDIO@@UAAPAXI@Z") // retail 82A5BD90
+#pragma comment(linker, "/INCLUDE:??_GCDynamicBatchAllocator@XAUDIO@@UAAPAXI@Z") // retail 82A5BDF0
+#pragma comment(linker, "/INCLUDE:?CreateObject@CDynamicBatchAllocator@XAUDIO@@SAJPAPAVCBatchAllocator@2@@Z") // retail 82A5BEB8
+#pragma comment(linker, "/INCLUDE:?CreateObject@CStaticBatchAllocator@XAUDIO@@SAJKKPAPAVCBatchAllocator@2@@Z") // retail 82A5BF68

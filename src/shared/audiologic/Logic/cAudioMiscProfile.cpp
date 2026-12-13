@@ -3,6 +3,8 @@
 #include "fundamental/Memory.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
+#include <string.h>
 
 class cAudioMiscProfile
 {
@@ -10,6 +12,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82264090
     // retail 8227E270. Builds the class descriptor on first use: class ID 2823, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8227E3A8 (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cAudioMiscProfile::StaticCreateClass()
@@ -53,4 +56,234 @@ RWS::CAttributeHandler* cAudioMiscProfile::MakeNew(const RWS::CAttributePacket& 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern unsigned char g_b82BAA55F; // retail 82BAA55F
+extern float g_f82BAA5C8; // retail 82BAA5C8
+extern float g_f82BAA5CC; // retail 82BAA5CC
+extern float g_f82BAA5D0; // retail 82BAA5D0
+extern float g_f82BAA5D4; // retail 82BAA5D4
+extern float g_f82BAA5D8; // retail 82BAA5D8
+extern float g_f82BAA5DC; // retail 82BAA5DC
+extern float g_f82BAA5E0; // retail 82BAA5E0
+extern float g_f82BAA5E4; // retail 82BAA5E4
+extern float g_f82BAA5E8; // retail 82BAA5E8
+extern float g_f82BAA5EC; // retail 82BAA5EC
+extern float g_af82E4E998[]; // retail 82E4E998
+extern float g_af82E4EA10[]; // retail 82E4EA10
+extern float g_af82E4EA88[]; // retail 82E4EA88
+extern float g_af82E4EB00[]; // retail 82E4EB00
+extern char g_a82E4E91C[]; // retail 82E4E91C
+extern char g_a82E4E958[]; // retail 82E4E958
+extern int g_n82D75084; // retail 82D75084
+extern int g_n82D75088; // retail 82D75088
+extern int g_n82D7508C; // retail 82D7508C
+extern int g_n82D75090; // retail 82D75090
+
+extern void sub_8226F648(void* pThis, const RWS::CAttributePacket& attr); // retail 8226F648 (cAudioBaseProfile attribute handler)
+extern int sub_8226F7A0(void* pThis, const char* szName);                 // retail 8226F7A0
+extern void sub_8224EF40(const void* pData, void* pCurve);                // retail 8224EF40
+extern void sub_8224DE40(const void* pData, float* pfA, float* pfB, float* pfC); // retail 8224DE40
+
+union FloatWord
+{
+    float f;
+    unsigned int n;
+};
+
+// PROVISIONAL name (inlined in retail): the cases share one stack word.
+static inline float SwapFloatInto(FloatWord& u, const void* pData)
+{
+    u.f = *static_cast<const float*>(pData);
+    u.n = (u.n << 24) | ((u.n << 8) & 0x00FF0000) | ((u.n >> 8) & 0x0000FF00) | (u.n >> 24);
+    return u.f;
+}
+
+// retail 8227E3A8
+void cAudioMiscProfile::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    sub_8226F648(this, attr);
+    if (!g_b82BAA55F)
+        return;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAudioMiscProfile";
+    cursor.Step(0);
+    FloatWord word;
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            sub_8224EF40(&cursor.m_pEntry->m_Data, g_a82E4E91C);
+            break;
+        case 1:
+            g_f82BAA5C8 = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            g_f82BAA5CC = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            g_f82BAA5D4 = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 4:
+            g_f82BAA5D0 = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 5:
+            g_f82BAA5D8 = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 6:
+            g_f82BAA5DC = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 7:
+            g_f82BAA5E0 = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 8:
+            g_f82BAA5E4 = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 9:
+            g_f82BAA5E8 = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 10:
+            g_f82BAA5EC = SwapFloatInto(word, &cursor.m_pEntry->m_Data);
+            break;
+        case 11:
+            sub_8224EF40(&cursor.m_pEntry->m_Data, g_a82E4E958);
+            break;
+        case 12:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998, g_af82E4E998 + 1, g_af82E4E998 + 2);
+            break;
+        case 13:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10, g_af82E4EA10 + 1, g_af82E4EA10 + 2);
+            break;
+        case 14:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88, g_af82E4EA88 + 1, g_af82E4EA88 + 2);
+            break;
+        case 15:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00, g_af82E4EB00 + 1, g_af82E4EB00 + 2);
+            break;
+        case 16:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 3, g_af82E4E998 + 4, g_af82E4E998 + 5);
+            break;
+        case 17:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 3, g_af82E4EA10 + 4, g_af82E4EA10 + 5);
+            break;
+        case 18:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 3, g_af82E4EA88 + 4, g_af82E4EA88 + 5);
+            break;
+        case 19:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 3, g_af82E4EB00 + 4, g_af82E4EB00 + 5);
+            break;
+        case 20:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 6, g_af82E4E998 + 7, g_af82E4E998 + 8);
+            break;
+        case 21:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 6, g_af82E4EA10 + 7, g_af82E4EA10 + 8);
+            break;
+        case 22:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 6, g_af82E4EA88 + 7, g_af82E4EA88 + 8);
+            break;
+        case 23:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 6, g_af82E4EB00 + 7, g_af82E4EB00 + 8);
+            break;
+        case 24:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 9, g_af82E4E998 + 10, g_af82E4E998 + 11);
+            break;
+        case 25:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 9, g_af82E4EA10 + 10, g_af82E4EA10 + 11);
+            break;
+        case 26:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 9, g_af82E4EA88 + 10, g_af82E4EA88 + 11);
+            break;
+        case 27:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 9, g_af82E4EB00 + 10, g_af82E4EB00 + 11);
+            break;
+        case 28:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 12, g_af82E4E998 + 13, g_af82E4E998 + 14);
+            break;
+        case 29:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 12, g_af82E4EA10 + 13, g_af82E4EA10 + 14);
+            break;
+        case 30:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 12, g_af82E4EA88 + 13, g_af82E4EA88 + 14);
+            break;
+        case 31:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 12, g_af82E4EB00 + 13, g_af82E4EB00 + 14);
+            break;
+        case 32:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 15, g_af82E4E998 + 16, g_af82E4E998 + 17);
+            break;
+        case 33:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 15, g_af82E4EA10 + 16, g_af82E4EA10 + 17);
+            break;
+        case 34:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 15, g_af82E4EA88 + 16, g_af82E4EA88 + 17);
+            break;
+        case 35:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 15, g_af82E4EB00 + 16, g_af82E4EB00 + 17);
+            break;
+        case 36:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 18, g_af82E4E998 + 19, g_af82E4E998 + 20);
+            break;
+        case 37:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 18, g_af82E4EA10 + 19, g_af82E4EA10 + 20);
+            break;
+        case 38:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 18, g_af82E4EA88 + 19, g_af82E4EA88 + 20);
+            break;
+        case 39:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 18, g_af82E4EB00 + 19, g_af82E4EB00 + 20);
+            break;
+        case 40:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 21, g_af82E4E998 + 22, g_af82E4E998 + 23);
+            break;
+        case 41:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 21, g_af82E4EA10 + 22, g_af82E4EA10 + 23);
+            break;
+        case 42:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 21, g_af82E4EA88 + 22, g_af82E4EA88 + 23);
+            break;
+        case 43:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 21, g_af82E4EB00 + 22, g_af82E4EB00 + 23);
+            break;
+        case 44:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 24, g_af82E4E998 + 25, g_af82E4E998 + 26);
+            break;
+        case 45:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 24, g_af82E4EA10 + 25, g_af82E4EA10 + 26);
+            break;
+        case 46:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 24, g_af82E4EA88 + 25, g_af82E4EA88 + 26);
+            break;
+        case 47:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 24, g_af82E4EB00 + 25, g_af82E4EB00 + 26);
+            break;
+        case 48:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4E998 + 27, g_af82E4E998 + 28, g_af82E4E998 + 29);
+            break;
+        case 49:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA10 + 27, g_af82E4EA10 + 28, g_af82E4EA10 + 29);
+            break;
+        case 50:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EA88 + 27, g_af82E4EA88 + 28, g_af82E4EA88 + 29);
+            break;
+        case 51:
+            sub_8224DE40(&cursor.m_pEntry->m_Data, g_af82E4EB00 + 27, g_af82E4EB00 + 28, g_af82E4EB00 + 29);
+            break;
+        case 52:
+            g_n82D75090 = strlen((const char*)&cursor.m_pEntry->m_Data) != 0 ? sub_8226F7A0(this, (const char*)&cursor.m_pEntry->m_Data) : 0;
+            break;
+        case 53:
+            g_n82D7508C = strlen((const char*)&cursor.m_pEntry->m_Data) != 0 ? sub_8226F7A0(this, (const char*)&cursor.m_pEntry->m_Data) : 0;
+            break;
+        case 54:
+            g_n82D75088 = strlen((const char*)&cursor.m_pEntry->m_Data) != 0 ? sub_8226F7A0(this, (const char*)&cursor.m_pEntry->m_Data) : 0;
+            break;
+        case 55:
+            g_n82D75084 = strlen((const char*)&cursor.m_pEntry->m_Data) != 0 ? sub_8226F7A0(this, (const char*)&cursor.m_pEntry->m_Data) : 0;
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

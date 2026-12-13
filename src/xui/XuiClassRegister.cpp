@@ -280,7 +280,7 @@ public:
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
     HRESULT ObjectProc(XUIMessage* pMessage);
     DWORD m_04, m_08, m_0C, m_10; WORD m_14, m_16; DWORD m_18, m_1C, m_20, m_24, m_28;
-    XuiProgressBarElement() { m_04 = 0; m_08 = 0; m_0C = 100; m_10 = 0; m_14 = 0x30; m_16 = 0; }
+    XuiProgressBarElement(); // defined by xuirun.lib:xuielemimp.obj
 };
 template HRESULT CXuiClassBase<XuiProgressBarElement>::Register(); // 826DB368
 
@@ -292,7 +292,7 @@ public:
     static const XUIElementPropDef* _GetPropDef(DWORD* pdwCount);
     HRESULT ObjectProc(XUIMessage* pMessage);
     DWORD m_04, m_08, m_0C, m_10, m_14, m_18, m_1C, m_20, m_24, m_28, m_2C; WCHAR m_30, m_32; DWORD m_34, m_38, m_3C, m_40, m_44, m_48;
-    XuiSliderElement() { m_14 = 100; m_04 = 0; m_10 = 0; m_18 = 0; m_1C = 1; m_30 = 0x30; m_20 = 0; m_24 = 0; m_28 = 0; m_2C = 0; m_32 = 0; m_48 = 0; m_08 = 0; m_0C = 0; }
+    XuiSliderElement(); // defined by xuirun.lib:xuielemimp.obj
 };
 template HRESULT CXuiClassBase<XuiSliderElement>::Register(); // 826DB410
 

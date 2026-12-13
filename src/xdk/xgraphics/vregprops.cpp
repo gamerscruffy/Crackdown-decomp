@@ -13,3 +13,4 @@
 #pragma comment(linker, "/INCLUDE:?NewItem@Physical@XGRAPHICS@@SAPAVVRegInfo@2@HW4RegType@R400Tables@@PAVCompiler@2@@Z") // retail 82926168
 #pragma comment(linker, "/INCLUDE:?NewItem@ExportValue@XGRAPHICS@@SAPAVVRegInfo@2@HW4RegType@R400Tables@@PAVCompiler@2@@Z") // retail 829261C0
 #pragma comment(linker, "/INCLUDE:?NewItem@AutoIndexVtx@XGRAPHICS@@SAPAVVRegInfo@2@HW4RegType@R400Tables@@PAVCompiler@2@@Z") // retail 82926218
+#pragma comment(linker, "/INCLUDE:?NewItem@AddrIndexedSet@XGRAPHICS@@SAPAVVRegInfo@2@HW4RegType@R400Tables@@PAVCompiler@2@@Z") // retail 82925F00

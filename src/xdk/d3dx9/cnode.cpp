@@ -38,3 +38,5 @@
 #pragma comment(linker, "/INCLUDE:?Copy@CNodeFormat@D3DXShader@@UAAPAV12@XZ") // retail 827968C8
 #pragma comment(linker, "/INCLUDE:?Copy@CNodeAttribute@D3DXShader@@UAAPAV12@XZ") // retail 827969E0
 #pragma comment(linker, "/INCLUDE:?Copy@CNodeCBuffer@D3DXShader@@UAAPAV12@XZ") // retail 82796AC8
+#pragma comment(linker, "/INCLUDE:?IsEqual@CNodeAttribute@D3DXShader@@UAAHPAVCNode@2@@Z") // retail 827952F8
+#pragma comment(linker, "/INCLUDE:?IsEqual@CNodeCBuffer@D3DXShader@@UAAHPAVCNode@2@@Z") // retail 827953D8

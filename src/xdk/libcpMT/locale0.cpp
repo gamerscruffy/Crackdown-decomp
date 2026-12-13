@@ -11,3 +11,5 @@
 // static __unwind$21546, retail 82AB4D54
 #pragma comment(linker, "/INCLUDE:?_Locinfo_ctor@_Locinfo@std@@SAXPAV12@PBD@Z") // retail 82AB4D80
 // static ??__Fclassic_locale@std@@YAXXZ, retail 82B66F58
+// static __unwind$20719, retail 82AB497C
+// static __unwind$21505, retail 82AB4BF4

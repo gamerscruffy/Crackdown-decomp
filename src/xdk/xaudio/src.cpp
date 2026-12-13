@@ -59,3 +59,6 @@
 #pragma comment(linker, "/INCLUDE:??$Process@M$00@DoubleVector@SRC@XAUDIO@@SAXPAUXAUDIOSRCHDR@2@@Z") // retail 82A6E018
 #pragma comment(linker, "/INCLUDE:??$Process@F$00@DoubleVector@SRC@XAUDIO@@SAXPAUXAUDIOSRCHDR@2@@Z") // retail 82A6E290
 #pragma comment(linker, "/INCLUDE:??$Process@E$00@DoubleVector@SRC@XAUDIO@@SAXPAUXAUDIOSRCHDR@2@@Z") // retail 82A6E540
+#pragma comment(linker, "/INCLUDE:??$Process@M$00@LinearVector@SRC@XAUDIO@@SAXPAUXAUDIOSRCHDR@2@@Z") // retail 82A6C080
+#pragma comment(linker, "/INCLUDE:??$Process@F$00@LinearVector@SRC@XAUDIO@@SAXPAUXAUDIOSRCHDR@2@@Z") // retail 82A6C3E0
+#pragma comment(linker, "/INCLUDE:??$Process@E$00@LinearVector@SRC@XAUDIO@@SAXPAUXAUDIOSRCHDR@2@@Z") // retail 82A6C740

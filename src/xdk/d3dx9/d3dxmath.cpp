@@ -5,3 +5,5 @@
 #pragma comment(linker, "/INCLUDE:D3DXMatrixTranspose") // retail 8274EAE8
 #pragma comment(linker, "/INCLUDE:D3DXMatrixInverse") // retail 8274EC28
 #pragma comment(linker, "/INCLUDE:D3DXMatrixTranslation") // retail 8274F090
+#pragma comment(linker, "/INCLUDE:?XMVectorATan@@YA?AU__vector4@@U1@@Z") // retail 8224B388
+#pragma comment(linker, "/INCLUDE:?XMVectorSin@@YA?AU__vector4@@U1@@Z") // retail 8224B528

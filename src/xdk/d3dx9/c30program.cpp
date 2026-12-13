@@ -13,3 +13,13 @@
 #pragma comment(linker, "/INCLUDE:?EmitInstructions@C30Program@D3DXShader@@MAAJXZ") // retail 827C4E88
 #pragma comment(linker, "/INCLUDE:?EmitDCL@C30Program@D3DXShader@@MAAJPAVCArgument@2@PAK@Z") // retail 827C5688
 #pragma comment(linker, "/INCLUDE:?GetArgumentName@C30Program@D3DXShader@@MAAXPAVCArgument@2@PADI@Z") // retail 827C5BE0
+#pragma comment(linker, "/INCLUDE:?EmitVersion@C30Program@D3DXShader@@MAAJXZ") // retail 827A2ED0
+#pragma comment(linker, "/INCLUDE:?SrcSwizzle@C30Program@D3DXShader@@MAAJPAIIKPAK@Z") // retail 827A2FA8
+#pragma comment(linker, "/INCLUDE:?DestMask@C30Program@D3DXShader@@MAAJPAIIPAKH@Z") // retail 827A3028
+#pragma comment(linker, "/INCLUDE:?EmitSrc@C30Program@D3DXShader@@MAAJKKK@Z") // retail 827C3C38
+#pragma comment(linker, "/INCLUDE:?DestRegister@C30Program@D3DXShader@@MAAJPAVCArgument@2@PAK1PAH@Z") // retail 827C3D00
+#pragma comment(linker, "/INCLUDE:?ViolatesPortConstraints@C30Program@D3DXShader@@MAAHPAVCInstruction@2@PAI@Z") // retail 827C40F8
+#pragma comment(linker, "/INCLUDE:?EmitAddresses@C30Program@D3DXShader@@IAAJXZ") // retail 827C43E8
+#pragma comment(linker, "/INCLUDE:?EmitObjectDCL@C30Program@D3DXShader@@MAAJPAVCArgument@2@@Z") // retail 827F4698
+#pragma comment(linker, "/INCLUDE:?Constrain@C30Program@D3DXShader@@MAAJXZ") // retail 82807628
+#pragma comment(linker, "/INCLUDE:??_GC30Program@D3DXShader@@UAAPAXI@Z") // retail 827F6170

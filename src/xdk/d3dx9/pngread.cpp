@@ -5,3 +5,5 @@
 #pragma comment(linker, "/INCLUDE:?png_read_info@D3DX@@YAXPAUpng_struct_def@1@PAUpng_info_struct@1@@Z") // retail 8278ED90
 #pragma comment(linker, "/INCLUDE:?png_read_row@D3DX@@YAXPAUpng_struct_def@1@PAE1@Z") // retail 8278F0F8
 #pragma comment(linker, "/INCLUDE:?png_read_image@D3DX@@YAXPAUpng_struct_def@1@PAPAE@Z") // retail 8278F580
+#pragma comment(linker, "/INCLUDE:?png_read_destroy@D3DX@@YAXPAUpng_struct_def@1@PAUpng_info_struct@1@1@Z") // retail 8278F5E8
+#pragma comment(linker, "/INCLUDE:?png_destroy_read_struct@D3DX@@YAXPAPAUpng_struct_def@1@PAPAUpng_info_struct@1@1@Z") // retail 8278F738

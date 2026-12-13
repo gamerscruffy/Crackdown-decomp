@@ -5,7 +5,27 @@
 #ifndef AI_CAIINTERESTINGOBJECTMANAGER_H
 #define AI_CAIINTERESTINGOBJECTMANAGER_H
 
+#include <new>
 #include "script/cScriptHost.h"
+
+class cInterestingObject;
+
+// The fixed list of the static objects: end pointer, then 128 slots from +0x10 (retail 821FCE88). PROVISIONAL names.
+struct sStaticInterestingObjectList
+{
+    cInterestingObject** m_pEnd;
+    void* m_Unknown04[3];
+    cInterestingObject* m_apObjects[0x80];
+
+    void PushBack(cInterestingObject* pObject)
+    {
+        if (m_pEnd - m_apObjects < 0x80)
+        {
+            new (m_pEnd) cInterestingObject*(pObject);
+            ++m_pEnd;
+        }
+    }
+};
 
 class cAIInterestingObjectManager : public cScriptHost
 {
@@ -15,7 +35,9 @@ public:
     // Inlined into the cDynamicInterestingObject constructor (PROVISIONAL name).
     unsigned short NewDynamicID() { return ++m_nLastDynamicID; }
 
-    unsigned char m_Unknown1C[0x23C - 0x1C];
+    unsigned char m_Unknown1C[0x20 - 0x1C];
+    sStaticInterestingObjectList m_StaticObjects; // +0x20
+    unsigned char m_Unknown230[0x23C - 0x230];
     unsigned short m_nUnknown23C;    // +0x23C zeroed by the constructor
     unsigned short m_nLastDynamicID; // +0x23E PROVISIONAL name: pre-incremented for each new cDynamicInterestingObject
 };

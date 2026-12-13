@@ -32,3 +32,5 @@
 #pragma comment(linker, "/INCLUDE:?_SetText@CXuiHtmlElement@XuiHtml@@KAJKPAXPBUXUIElementPropVal@@@Z") // retail 82A76F80
 #pragma comment(linker, "/INCLUDE:?OnRender@CXuiHtmlPresenter@XuiHtml@@IAAJPAUXUIMessageRender@@AAH@Z") // retail 82A76FE8
 #pragma comment(linker, "/INCLUDE:?OnSkinChangedMessage@CXuiHtmlControl@XuiHtml@@IAAJPAUXUIMessage@@@Z") // retail 82A77030
+// static XuiElementGetBounds, retail 826E3E88
+#pragma comment(linker, "/INCLUDE:?SetVScrollTarget@CXuiHtmlControl@XuiHtml@@IAAXHH@Z") // retail 82A75898

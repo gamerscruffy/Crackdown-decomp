@@ -72,6 +72,10 @@ extern CEventId iMsgSpawnGameObject; // retail 830747A8 (name string at 82071340
 // Descriptive name, from CD2's decomp.
 extern CRegisteredMsgs* g_pNullMessage;
 
+// An event id whose record is this one is never linked to (retail 831A4BD8). PROVISIONAL name, from the retail
+// identifier ERROR_NOT_A_VALID_MESSAGE_ID recorded for the same address.
+extern CRegisteredMsgs* g_pNotAValidMessage;
+
 bool _SendMsg(CMsg& message); // retail 82710498 (reference name, from CD2's decomp)
 
 // Inlined everywhere in retail: only messages someone has linked to are sent.

@@ -15,3 +15,4 @@
 #pragma comment(linker, "/INCLUDE:?png_handle_tRNS@D3DX@@YAXPAUpng_struct_def@1@PAUpng_info_struct@1@K@Z") // retail 82810388
 #pragma comment(linker, "/INCLUDE:?png_handle_unknown@D3DX@@YAXPAUpng_struct_def@1@PAUpng_info_struct@1@K@Z") // retail 828105C0
 #pragma comment(linker, "/INCLUDE:?png_read_finish_row@D3DX@@YAXPAUpng_struct_def@1@@Z") // retail 82810630
+#pragma comment(linker, "/INCLUDE:?png_combine_row@D3DX@@YAXPAUpng_struct_def@1@PAEH@Z") // retail 8280F018

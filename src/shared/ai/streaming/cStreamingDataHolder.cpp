@@ -3,6 +3,7 @@
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
+#include "rws/attributes.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 
@@ -10,6 +11,8 @@ class cStreamingDataHolder
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821EA0B8
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821EA348 (vtable 82081018 slot 1)
+    void sub_821EA3F8(const RWS::RWSGUID& guid); // retail 821EA3F8 (unnamed)
     // retail 821EA1F8. Builds the class descriptor on first use: class ID 7498, size 0x100.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -59,4 +62,21 @@ RWS::CAttributeHandler* cStreamingDataHolder::MakeNew(const RWS::CAttributePacke
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+void cStreamingDataHolder::HandleAttributes(const RWS::CAttributePacket& attr) // retail 821EA348
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            sub_821EA3F8(RWS::ReadEntryGuid(*cursor.m_pEntry));
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }

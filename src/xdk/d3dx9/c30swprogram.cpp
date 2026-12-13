@@ -73,3 +73,6 @@
 #pragma comment(linker, "/INCLUDE:?EmitMATSW@C30SWProgram@D3DXShader@@IAAJPBD0@Z") // retail 827AC638
 #pragma comment(linker, "/INCLUDE:?EmitADD@C30SWProgramCI@D3DXShader@@MAAJXZ") // retail 827ACA20
 #pragma comment(linker, "/INCLUDE:?EmitADD@C30SWProgramML@D3DXShader@@MAAJXZ") // retail 827ACF68
+#pragma comment(linker, "/INCLUDE:?EmitRotateRightOctetOp@C30SWProgramCI@D3DXShader@@MAAJPBDI@Z") // retail 827A6D70
+#pragma comment(linker, "/INCLUDE:?EmitStoreQWordOp@C30SWProgramCI@D3DXShader@@MAAJPBD0@Z") // retail 827A8918
+#pragma comment(linker, "/INCLUDE:?EmitMAT@C30SWProgramCI@D3DXShader@@MAAJXZ") // retail 827AD260

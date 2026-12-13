@@ -7,3 +7,4 @@
 #pragma comment(linker, "/INCLUDE:?XMMatrixRotationZ@@YA?AU_XMMATRIX@@M@Z") // retail 82409288
 #pragma comment(linker, "/INCLUDE:?XuiMatrixMultiply@@YAPAUD3DXMATRIX@@PAU1@PBU1@1@Z") // retail 8270C348
 #pragma comment(linker, "/INCLUDE:?XuiMatrixRotationZ@@YAPAUD3DXMATRIX@@PAU1@M@Z") // retail 8270C560
+#pragma comment(linker, "/INCLUDE:?XuiMatrixTranslation@@YAPAUD3DXMATRIX@@PAU1@MMM@Z") // retail 8270C228

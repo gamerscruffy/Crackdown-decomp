@@ -19,3 +19,6 @@
 #pragma comment(linker, "/INCLUDE:??_G?$stereo_room_3dl2_t@M@princeton_digital@@UAAPAXI@Z") // retail 82A4F780
 #pragma comment(linker, "/INCLUDE:??0CReverbEffect@XAUDIO@@QAA@PBUXAUDIOFXINIT@@PAUIXAudioBatchAllocator@@@Z") // retail 82A4F7F8
 #pragma comment(linker, "/INCLUDE:XAudioCreateReverbEffect") // retail 82A4F900
+#pragma comment(linker, "/INCLUDE:??_G?$stereo_room_t@M@princeton_digital@@UAAPAXI@Z") // retail 82A4A700
+#pragma comment(linker, "/INCLUDE:??_GCStereoRoomFloat@XAUDIO@@UAAPAXI@Z") // retail 82A4F550
+#pragma comment(linker, "/INCLUDE:??_G?$stereo_room_3dl2_t@M@princeton_digital@@UAAPAXI@Z") // retail 82A4F780

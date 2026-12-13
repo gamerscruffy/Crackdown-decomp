@@ -12,3 +12,4 @@
 #pragma comment(linker, "/INCLUDE:?D3DXDecodeDXT2@D3DXTex@@YAJPAUD3DXCOLOR@@PBE@Z") // retail 827935B0
 #pragma comment(linker, "/INCLUDE:?D3DXEncodeDXT2@D3DXTex@@YAJPAEPBUD3DXCOLOR@@H@Z") // retail 82793640
 #pragma comment(linker, "/INCLUDE:?D3DXEncodeDXT4@D3DXTex@@YAJPAEPBUD3DXCOLOR@@H@Z") // retail 827936C8
+// static ?Encode565@D3DXTex@@YAGPBUD3DXCOLOR@@@Z, retail 82791438

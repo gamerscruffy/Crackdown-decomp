@@ -25,3 +25,7 @@
 #pragma comment(linker, "/INCLUDE:?AssociateErrorData@Compiler@D3DXShader@@QAAXPAX0@Z") // retail 82856418
 #pragma comment(linker, "/INCLUDE:?ComputeGlobalVariableLayout@Compiler@D3DXShader@@AAAXI@Z") // retail 82856518
 #pragma comment(linker, "/INCLUDE:?ConstantRegisterAllocation@Compiler@D3DXShader@@AAAXXZ") // retail 82856D30
+#pragma comment(linker, "/INCLUDE:?FindLastBitSetInRange@?$FixedSizeBitSet@_K$03@D3DXShader@@QAAIII@Z") // retail 82854C08
+#pragma comment(linker, "/INCLUDE:?ReserveContiguousRegisters@?$RegisterSet@V?$FixedSizeBitSet@I$00@D3DXShader@@$1?PrintIntegerRegister@2@YAXPAVCompiler@2@I@Z$0CA@$00$1?ReportOutOfIntegerRegistersError@2@YAX0@Z@D3DXShader@@QAAXII@Z") // retail 828550B8
+#pragma comment(linker, "/INCLUDE:?FindContiguousRegisters@?$RegisterSet@V?$FixedSizeBitSet@I$00@D3DXShader@@$1?PrintIntegerRegister@2@YAXPAVCompiler@2@I@Z$0CA@$00$1?ReportOutOfIntegerRegistersError@2@YAX0@Z@D3DXShader@@QAAIII@Z") // retail 828551F8
+#pragma comment(linker, "/INCLUDE:?EnsureContiguousRegistersInUse@?$RegisterSet@V?$FixedSizeBitSet@I$00@D3DXShader@@$1?PrintIntegerRegister@2@YAXPAVCompiler@2@I@Z$0CA@$00$1?ReportOutOfIntegerRegistersError@2@YAX0@Z@D3DXShader@@QAAXII@Z") // retail 82856298

@@ -3,13 +3,20 @@
 #include "fundamental/trigconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
+#include <string.h>
 
 class cAudioSurfaceProfile
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8224E1B0
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8224E3C0 (vtable 82085558 slot 1)
+    struct sSurfaceData& SurfaceData() const;
     // retail 8224E268. Builds the class descriptor on first use: class ID 2701, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
+
+    unsigned char m_Unknown000[0x100];
+    int m_nSurfaceType; // +0x100 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cAudioSurfaceProfile::StaticCreateClass()
@@ -55,4 +62,302 @@ RWS::CAttributeHandler* cAudioSurfaceProfile::MakeNew(const RWS::CAttributePacke
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// PROVISIONAL layout: the per surface-type record retail 82E08EE8 holds (stride 0x534).
+struct sSurfaceData
+{
+    union
+    {
+        void* m_pOwner; // +0x00
+        unsigned char m_Unknown000[0x534];
+    };
+};
+extern sSurfaceData g_aSurfaceData[];  // retail 82E08EE8
+extern bool g_b82BAA55F;               // retail 82BAA55F (unnamed)
+extern int g_anMaterialSurface[];      // retail 82D578F8
+struct sSurfaceRef { unsigned char m_Unknown00[6]; short m_nSurfaceType; unsigned char m_Unknown08[4]; };
+extern sSurfaceRef g_82D0061C;         // retail 82D0061C
+extern sSurfaceRef g_82D00628;         // retail 82D00628
+extern sSurfaceRef g_82D00634;         // retail 82D00634
+extern sSurfaceRef g_82D00640;         // retail 82D00640
+extern sSurfaceRef g_82D0064C;         // retail 82D0064C
+extern int sub_8226F7A0(void* pThis, const char* szName);                          // retail 8226F7A0
+extern void sub_8224EF40(const void* pData, void* pCurve);                         // retail 8224EF40
+extern void sub_8224DE40(const void* pData, float* pfA, float* pfB, float* pfC);   // retail 8224DE40
+extern unsigned int SwapU32(unsigned int nValue);
+// The record for this profile's surface type, or the first one while nothing owns it.
+__forceinline sSurfaceData& cAudioSurfaceProfile::SurfaceData() const
+{
+    return g_aSurfaceData[static_cast<unsigned short>(m_nSurfaceType)].m_pOwner != 0
+               ? g_aSurfaceData[static_cast<unsigned short>(m_nSurfaceType)]
+               : g_aSurfaceData[0];
+}
+struct sRange
+{
+    sRange() { *reinterpret_cast<int*>(&m_fA) = -7; *reinterpret_cast<int*>(&m_fB) = -6; *reinterpret_cast<int*>(&m_fC) = -6; }
+    float m_fA, m_fB, m_fC;
+};
+
+void cAudioSurfaceProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 8224E3C0
+{
+    if (!g_b82BAA55F)
+    {
+        return;
+    }
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cAudioSurfaceProfile";
+    cursor.Step(0);
+    unsigned int nMaterial = 0;
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            m_nSurfaceType = static_cast<unsigned short>(SwapU32(cursor.m_pEntry->m_Data[0]));
+            if (g_aSurfaceData[m_nSurfaceType].m_pOwner == 0 || g_aSurfaceData[m_nSurfaceType].m_pOwner == this)
+            {
+                g_aSurfaceData[m_nSurfaceType].m_pOwner = this;
+            }
+            break;
+        }
+        case 1:
+        {
+            nMaterial = SwapU32(cursor.m_pEntry->m_Data[0]);
+            break;
+        }
+        case 2:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0xB0);
+            break;
+        }
+        case 3:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0xEC);
+            break;
+        }
+        case 4:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x128);
+            break;
+        }
+        case 5:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x164);
+            break;
+        }
+        case 6:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x1A0);
+            break;
+        }
+        case 7:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x1DC);
+            break;
+        }
+        case 8:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x218);
+            break;
+        }
+        case 9:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x254);
+            break;
+        }
+        case 10:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x2A0);
+            break;
+        }
+        case 11:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x2DC);
+            break;
+        }
+        case 12:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x318);
+            break;
+        }
+        case 13:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x354);
+            break;
+        }
+        case 14:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x390);
+            break;
+        }
+        case 15:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x3CC);
+            break;
+        }
+        case 16:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x408);
+            break;
+        }
+        case 17:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x444);
+            break;
+        }
+        case 18:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x480);
+            break;
+        }
+        case 19:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x4BC);
+            break;
+        }
+        case 20:
+        {
+            sub_8224EF40(&cursor.m_pEntry->m_Data, SurfaceData().m_Unknown000 + 0x4F8);
+            break;
+        }
+        case 21:
+        {
+            if (strlen(reinterpret_cast<const char*>(&cursor.m_pEntry->m_Data)) != 0)
+            {
+                sSurfaceData& surface = SurfaceData();
+                *reinterpret_cast<int*>(surface.m_Unknown000 + 0xA4) = sub_8226F7A0(&cursor, reinterpret_cast<const char*>(&cursor.m_pEntry->m_Data));
+            }
+            break;
+        }
+        case 22:
+        {
+            if (strlen(reinterpret_cast<const char*>(&cursor.m_pEntry->m_Data)) != 0)
+            {
+                sSurfaceData& surface = SurfaceData();
+                *reinterpret_cast<int*>(surface.m_Unknown000 + 0xA8) = sub_8226F7A0(&cursor, reinterpret_cast<const char*>(&cursor.m_pEntry->m_Data));
+            }
+            break;
+        }
+        case 23:
+        {
+            if (strlen(reinterpret_cast<const char*>(&cursor.m_pEntry->m_Data)) != 0)
+            {
+                sSurfaceData& surface = SurfaceData();
+                *reinterpret_cast<int*>(surface.m_Unknown000 + 0xAC) = sub_8226F7A0(&cursor, reinterpret_cast<const char*>(&cursor.m_pEntry->m_Data));
+            }
+            break;
+        }
+        case 24:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x14) = range;
+            break;
+        }
+        case 25:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x20) = range;
+            break;
+        }
+        case 26:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x2C) = range;
+            break;
+        }
+        case 27:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x38) = range;
+            break;
+        }
+        case 28:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x44) = range;
+            break;
+        }
+        case 29:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x50) = range;
+            break;
+        }
+        case 30:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x5C) = range;
+            break;
+        }
+        case 31:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x68) = range;
+            break;
+        }
+        case 32:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x74) = range;
+            break;
+        }
+        case 33:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x80) = range;
+            break;
+        }
+        case 34:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x8C) = range;
+            break;
+        }
+        case 35:
+        {
+            sRange range;
+            sub_8224DE40(&cursor.m_pEntry->m_Data, &range.m_fA, &range.m_fB, &range.m_fC);
+            *reinterpret_cast<sRange*>(g_aSurfaceData[m_nSurfaceType].m_Unknown000 + 0x98) = range;
+            break;
+        }
+        case 36:
+        {
+            g_aSurfaceData[m_nSurfaceType].m_Unknown000[0x294] = *reinterpret_cast<const unsigned char*>(&cursor.m_pEntry->m_Data);
+            break;
+        }
+        case 37:
+        {
+            *reinterpret_cast<unsigned int*>(SurfaceData().m_Unknown000 + 0x290) = SwapU32(cursor.m_pEntry->m_Data[0]);
+            break;
+        }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    if (nMaterial != 0)
+    {
+        g_anMaterialSurface[nMaterial] = m_nSurfaceType;
+        switch (nMaterial)
+        {
+        case 4: g_82D00640.m_nSurfaceType = static_cast<short>(m_nSurfaceType); break;
+        case 5: g_82D0061C.m_nSurfaceType = static_cast<short>(m_nSurfaceType); break;
+        case 6: g_82D00628.m_nSurfaceType = static_cast<short>(m_nSurfaceType); break;
+        case 7: g_82D00634.m_nSurfaceType = static_cast<short>(m_nSurfaceType); break;
+        case 8: g_82D0064C.m_nSurfaceType = static_cast<short>(m_nSurfaceType); break;
+        }
+    }
 }

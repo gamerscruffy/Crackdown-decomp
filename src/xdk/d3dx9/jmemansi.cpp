@@ -4,3 +4,4 @@
 // static ?read_backing_store@D3DX@@YAXPAUjpeg_common_struct@1@PAUbacking_store_struct@1@PAXJJ@Z, retail 82812350
 // static ?write_backing_store@D3DX@@YAXPAUjpeg_common_struct@1@PAUbacking_store_struct@1@PAXJJ@Z, retail 828123E8
 #pragma comment(linker, "/INCLUDE:?jpeg_open_backing_store@D3DX@@YAXPAUjpeg_common_struct@1@PAUbacking_store_struct@1@J@Z") // retail 82812488
+#pragma comment(linker, "/INCLUDE:?jpeg_get_large@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z") // retail 828122C8

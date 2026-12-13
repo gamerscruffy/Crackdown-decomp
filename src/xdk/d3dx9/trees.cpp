@@ -5,3 +5,8 @@
 // static ?compress_block@D3DX@@YAXPAUinternal_state@1@PAUct_data_s@1@1@Z, retail 828185F0
 // static ?build_tree@D3DX@@YAXPAUinternal_state@1@PAUtree_desc_s@1@@Z, retail 82818A48
 #pragma comment(linker, "/INCLUDE:?_tr_flush_block@D3DX@@YAXPAUinternal_state@1@PADKH@Z") // retail 82818DB8
+// static ?pqdownheap@D3DX@@YAXPAUinternal_state@1@PAUct_data_s@1@H@Z, retail 82A86018
+// static ?gen_bitlen@D3DX@@YAXPAUinternal_state@1@PAUtree_desc_s@1@@Z, retail 82A86108
+// static ?scan_tree@D3DX@@YAXPAUinternal_state@1@PAUct_data_s@1@H@Z, retail 82A86350
+// static ?send_tree@D3DX@@YAXPAUinternal_state@1@PAUct_data_s@1@H@Z, retail 82A86478
+// static ?copy_block@D3DX@@YAXPAUinternal_state@1@PADIH@Z, retail 82A870C8

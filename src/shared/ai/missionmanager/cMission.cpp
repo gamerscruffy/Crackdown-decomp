@@ -142,7 +142,8 @@ void cMission::SetGraphName(const char* pName)
     if (!sName.empty())
     {
         cGraphLookup* pGraphs = g_pGraphOwner->m_pGraphs;
-        m_nGraph = pGraphs->RetGraph(Fun_Runtime::cString(pName));
+        Fun_Runtime::cString sGraph(pName);
+        m_nGraph = pGraphs->RetGraph(sGraph);
     }
 }
 

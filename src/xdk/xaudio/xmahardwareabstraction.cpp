@@ -8,3 +8,4 @@
 #pragma comment(linker, "/INCLUDE:XMAPlaybackConsumeDecodedData") // retail 82A51D80
 #pragma comment(linker, "/INCLUDE:XMAPlaybackAllocateContexts") // retail 82A524F8
 #pragma comment(linker, "/INCLUDE:XMAPlaybackWaitUntilModifyLockObtained") // retail 82A52648
+#pragma comment(linker, "/INCLUDE:XMAPlaybackCreate") // retail 82A51820

@@ -42,3 +42,4 @@
 #pragma comment(linker, "/INCLUDE:?GetToken@CPreProcessor@D3DXShader@@QAAJPAUD3DXTOKEN@2@@Z") // retail 82767278
 #pragma comment(linker, "/INCLUDE:?End@CPreProcessor@D3DXShader@@QAAJXZ") // retail 82767768
 #pragma comment(linker, "/INCLUDE:?CallDefine@CPreProcessor@D3DXShader@@IAAHPAUD3DXTOKEN@2@PAVCNode@2@1@Z") // retail 82767808
+#pragma comment(linker, "/INCLUDE:??_GCPPConditional@D3DXShader@@QAAPAXI@Z") // retail 82763F60

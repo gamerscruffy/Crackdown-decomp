@@ -46,3 +46,10 @@
 #pragma comment(linker, "/INCLUDE:?Initialize@CConstantTable@D3DXShader@@QAAJPBKPAPAUID3DXBuffer@@@Z") // retail 8276D0D8
 #pragma comment(linker, "/INCLUDE:?FindConstantByName@CConstantTable@D3DXShader@@QAAJPBDPAPAVCConstant@2@@Z") // retail 8276D220
 #pragma comment(linker, "/INCLUDE:?GetConstantByName@CConstantTable@D3DXShader@@UAAKKPBD@Z") // retail 8276D490
+#pragma comment(linker, "/INCLUDE:?Set@?$SetShaderConstant@$00$0A@$01@D3DXShader@@SAJPBXI0PAKI@Z") // retail 82768BD8
+#pragma comment(linker, "/INCLUDE:?Set@?$SetShaderConstant@$00$0A@$02@D3DXShader@@SAJPBXI0PAKI@Z") // retail 82768C38
+#pragma comment(linker, "/INCLUDE:?Set@?$SetShaderConstant@$00$00$00@D3DXShader@@SAJPBXI0PAKI@Z") // retail 82768CC8
+#pragma comment(linker, "/INCLUDE:?Set@?$SetShaderConstant@$00$00$02@D3DXShader@@SAJPBXI0PAKI@Z") // retail 82768D20
+#pragma comment(linker, "/INCLUDE:?Set@?$SetShaderConstant@$01$01$02@D3DXShader@@SAJPBXI0PAKI@Z") // retail 82769320
+#pragma comment(linker, "/INCLUDE:?Set@?$SetShaderConstant@$00$01$00@D3DXShader@@SAJPBXI0PAKI@Z") // retail 827690F0
+#pragma comment(linker, "/INCLUDE:?Set@?$SetShaderConstant@$00$01$01@D3DXShader@@SAJPBXI0PAKI@Z") // retail 82769188
