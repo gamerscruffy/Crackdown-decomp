@@ -70,6 +70,29 @@ bool cGlobalLightManager::AddLight(cGlobalLight* pLight)
     return true;
 }
 
+// retail 825BA508
+void cGlobalLightManager::CreateLight(cGlobalLight** ppLight)
+{
+    cGlobalLightManager* pManager = reinterpret_cast<cGlobalLightManager*>(g_pLightSlots);
+    pManager->AllocateLight(ppLight);
+    if (*ppLight && !pManager->AddLight(*ppLight))
+    {
+        g_GlobalLightFactory.Free(*ppLight);
+        *ppLight = 0;
+    }
+}
+
+// retail 825BA588
+void cGlobalLightManager::ReleaseLight(cGlobalLight** ppLight)
+{
+    if (*ppLight)
+    {
+        reinterpret_cast<cGlobalLightManager*>(g_pLightSlots)->RemoveLight(*ppLight);
+        g_GlobalLightFactory.Free(*ppLight);
+        *ppLight = 0;
+    }
+}
+
 // retail 825BA5E0
 cGlobalLight* cGlobalLightManager::SpawnGlobalLightAtNamedLocation(int nType, const char* pName)
 {

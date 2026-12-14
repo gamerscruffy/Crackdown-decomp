@@ -13,6 +13,29 @@ class cGameBase;
 class cAIEventSubscription;
 class cScriptHost;
 class cBossInfo;
+
+// PROVISIONAL class name: the object at +0x90 of the one the view point (+0x9D4) keeps at +0x18. Only its +0x3C slot
+// is known (EnterPhysicalState calls it).
+class cAiViewAgent
+{
+public:
+    virtual void Unknown00();
+    virtual void Unknown04();
+    virtual void Unknown08();
+    virtual void Unknown0C();
+    virtual void Unknown10();
+    virtual void Unknown14();
+    virtual void Unknown18();
+    virtual void Unknown1C();
+    virtual void Unknown20();
+    virtual void Unknown24();
+    virtual void Unknown28();
+    virtual void Unknown2C();
+    virtual void Unknown30();
+    virtual void Unknown34();
+    virtual void Unknown38();
+    virtual void Unknown3C();
+};
 extern unsigned char* g_pHud; // retail 82DE40A8 PROVISIONAL type (cDebugConsoleCommands7.cpp)
 extern unsigned char* g_pUnknown82DE2368; // retail 82DE2368 PROVISIONAL: its +0x1C0 is the spatial query below
 extern char g_CharacterTypeTag_82DECB5C; // retail 82DECB5C PROVISIONAL: type tag of a query hit that holds a character
@@ -76,6 +99,15 @@ public:
     float RetDamageTolerance(cCharacterInterface* pEntity);
     bool IsDamageTolerated(cCharacterInterface* pEntity, float fTolerance);
     bool Unknown82155980();                     // retail 82155980, declared only
+    // retail 8214C828: the override of cNonGameBase's +0x1C slot (that base chain is not modelled, so not virtual here).
+    bool EnterPhysicalState();
+    void ExitPhysicalState(); // retail 8214C8C8: the +0x20 slot's override
+    // retail 8214CA58 / 8214CB18, PROVISIONAL names (adjacent cAiPlayer vtable slots): both remember the damage and
+    // tell the team; only the first also alerts the boss markers and runs the base.
+    void OnDamageReceived(const sDamageReport* pReport);
+    void RecordDamage(const sDamageReport* pReport);
+    // retail 8214CBA0, PROVISIONAL name: alerts the boss marker with the attacker, then runs the base.
+    void OnKilled(const sKillReport* pReport);
 
     unsigned char m_UnknownAB0[0xAE8 - 0xAB0];
     class cTeam* m_pTeam;                       // +0xAE8 PROVISIONAL name
@@ -108,7 +140,7 @@ public:
     unsigned int m_nEnemyStatus;                // +0xC60 (SetEnemy's second argument) nonzero: a friendly-fire report with no entity is dropped
     float m_fEnemyStatusTime;                   // +0xC64 PROVISIONAL name: game time status 5 began
     cBossInfo* m_pBossInfo;                     // +0xC68 PROVISIONAL name
-    unsigned char m_UnknownC6C[0xC70 - 0xC6C];
+    cBossInfo* m_pBossInfoC6C;                  // +0xC6C PROVISIONAL name: alerted as m_pBossInfo is
     float m_fDamageTolerance;                   // +0xC70 PROVISIONAL name (RetDamageTolerance)
     float m_fNonTargetDamageTolerance;          // +0xC74 PROVISIONAL name: others, while fighting an enemy
     unsigned char m_UnknownC78[0xC80 - 0xC78];

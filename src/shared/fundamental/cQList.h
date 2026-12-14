@@ -7,6 +7,7 @@
 #define CQLIST_H
 
 #include "cQPool.h"
+#include "Memory.h"
 
 namespace Fun_Runtime
 {
@@ -34,7 +35,7 @@ public:
     typedef cPoolBase<QLNode> PoolType;
 
     // Inlined into the cHashTable constructor (retail 823835A8, vtable 820A1900).
-    cQList() : m_pPool(0), m_pHead(0), m_pTail(0), m_Count(0) {}
+    cQList(); // defined below the class: a specialisation of an in-class body would stay inline
     ~cQList() {}
 
     virtual void PoolBeingDestroyed() { m_pPool = 0; } // body not yet checked against retail
@@ -155,6 +156,25 @@ public:
     unsigned int m_Count;   // +0x10
 };
 
+template <class T, int A, int B>
+cQList<T, A, B>::cQList() : m_pPool(0), m_pHead(0), m_pTail(0), m_Count(0)
+{
+}
+
 } // namespace Fun_Runtime
+
+// Some instantiations have a constructor that allocates the list's own pool of N nodes (the retail bodies pass
+// cQList.h line 132, e.g. 8246DFC0). Written as cQList<T, N, 0> specialisations; that N is the second template
+// argument is PROVISIONAL. An explicit specialisation is also what tools/pediff.py can compare.
+// Declare in a header, before the instantiation is first used; define with QLIST_WITH_POOL_CTOR in one .cpp.
+#define QLIST_WITH_POOL_DECLARE(T, N) template <> Fun_Runtime::cQList<T, N, 0>::cQList();
+
+#define QLIST_WITH_POOL_CTOR(T, N)                                                                                  \
+    template <>                                                                                                     \
+    __declspec(noinline) Fun_Runtime::cQList<T, N, 0>::cQList() : m_pPool(0), m_pTail(0), m_Count(0)    \
+    {                                                                                                               \
+        m_pHead = 0; SetPool(new((eMemType)0, "z:\\rtw\\depts\\prog\\libraries\\shared\\fundamental\\cQList.h", 132)              \
+                    Fun_Runtime::cPool<Fun_Runtime::cQNode<T>, N>);                                                 \
+    }
 
 #endif // CQLIST_H

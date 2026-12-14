@@ -9,6 +9,7 @@
 class cBossInfo : public cScriptHost
 {
 public:
+    void OnGuardAlerted(class cGameBase* pAttacker, class cAiPlayer* pGuard); // retail 823CB908, declared only
     unsigned char m_Unknown1C[0x24 - 0x1C];
     Fun_Runtime::cString m_strName; // +0x24
     cGangInfo* m_pGang;             // +0x40

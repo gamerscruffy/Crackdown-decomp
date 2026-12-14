@@ -117,6 +117,28 @@ void cCheckPointMission::TermCheckPointMission()
     g_pCurrentCheckPointMission = 0;
 }
 
+// retail 8220E150
+void cCheckPointMission::Update()
+{
+    if (m_bUnknownEC)
+    {
+        float fOld = m_fUnknownF0;
+        int nUnknown = *reinterpret_cast<int*>(*reinterpret_cast<unsigned char**>(g_pUnknown82DE2674 + 0x274) + 0x20);
+        m_fUnknownF0 = static_cast<float>(nUnknown) * g_fUnknown820722D0;
+        UpdateParticipants(m_fUnknownF0 - fOld);
+    }
+}
+
+// retail 8220E1B8
+bool cCheckPointMission::OnEvent(cScriptHost* pEvent)
+{
+    if (!(m_bUnknownEC && HandleParticipantEvent(pEvent)))
+    {
+        return cScriptHost::OnEvent(pEvent);
+    }
+    // ORIGINAL BUG: no return value when a participant handles the event
+}
+
 // retail 8220E268: script "AddCheckPoint".
 void cCheckPointMission::AddCheckPoint(int nId)
 {

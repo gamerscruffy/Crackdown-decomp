@@ -118,7 +118,108 @@ public:
 cBossInfo* g_pLastBossInfo;
 
 
+// retail 8214C828: once the non-game base has its physical state, restores the movement type and starts the agent.
+bool cAiPlayer::EnterPhysicalState()
+{
+    bool bEntered = false;
+    cNonGameBase* pBase = reinterpret_cast<cNonGameBase*>(this);
+    if (!(pBase->m_nNGBFlags & 1))
+    {
+        bEntered = pBase->cNonGameBase::EnterPhysicalState();
+        if (bEntered)
+        {
+            SetMovementType(static_cast<unsigned char>(m_nMovementType));
+            char* pViewPoint = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D4);
+            char* pData = *reinterpret_cast<char**>(pViewPoint + 0x18);
+            if (pData != 0)
+            {
+                int nAgent = *reinterpret_cast<int*>(pData + 0x90);
+                if (nAgent != 0)
+                {
+                    reinterpret_cast<cAiViewAgent*>(nAgent)->Unknown3C();
+                }
+            }
+        }
+    }
+    return bEntered;
+}
+
 // retail 8214BD00: script "RecallCharacter".
+// retail 8214C8C8: runs the class's own +0x18C slot, drops the physical-state bit and tells the owner (+0x6C slot).
+void cAiPlayer::ExitPhysicalState()
+{
+    cNonGameBase* pBase = reinterpret_cast<cNonGameBase*>(this);
+    if (pBase->m_nNGBFlags & 1)
+    {
+        typedef void (*tSlot)(void*);
+        typedef void (*tOwnerSlot)(cNonGameBase*, cNonGameBase*);
+        reinterpret_cast<tSlot>((*reinterpret_cast<void***>(this))[0x18C / 4])(this);
+        pBase->m_nNGBFlags &= ~1;
+        cNonGameBase* pOwner = pBase->m_pOwner;
+        if (pOwner != 0)
+        {
+            reinterpret_cast<tOwnerSlot>((*reinterpret_cast<void***>(pOwner))[0x6C / 4])(pOwner, pBase);
+        }
+    }
+}
+
+// retail 8214CA58: remembers the damage, adds it to the team's record of the attacker and alerts the boss markers.
+void cAiPlayer::OnDamageReceived(const sDamageReport* pReport)
+{
+    if (pReport != 0 && pReport->m_nAttacker != 0)
+    {
+        RememberDamageInstigator(reinterpret_cast<cGameBase*>(pReport->m_nAttacker), pReport->m_fDamage);
+        if (m_pTeam != 0)
+        {
+            cEnemyInfo* pInfo = m_pTeam->FindEnemyInfo(reinterpret_cast<cGameBase*>(pReport->m_nAttacker));
+            if (pInfo != 0)
+            {
+                pInfo->m_fDamageToTeam += pReport->m_fDamage;
+                pInfo->SetTeamMemberLastHit(reinterpret_cast<cGameBase*>(this));
+            }
+        }
+        if (m_pBossInfo != 0)
+        {
+            m_pBossInfo->OnGuardAlerted(reinterpret_cast<cGameBase*>(pReport->m_nAttacker), this);
+        }
+        if (m_pBossInfoC6C != 0)
+        {
+            m_pBossInfoC6C->OnGuardAlerted(reinterpret_cast<cGameBase*>(pReport->m_nAttacker), this);
+        }
+    }
+    cCharacterEntityIF::OnDamageReceived(pReport);
+}
+
+// retail 8214CB18: the same bookkeeping without the boss markers or the base.
+void cAiPlayer::RecordDamage(const sDamageReport* pReport)
+{
+    if (pReport != 0 && pReport->m_nAttacker != 0)
+    {
+        RememberDamageInstigator(reinterpret_cast<cGameBase*>(pReport->m_nAttacker), pReport->m_fDamage);
+        if (m_pTeam != 0)
+        {
+            cEnemyInfo* pInfo = m_pTeam->FindEnemyInfo(reinterpret_cast<cGameBase*>(pReport->m_nAttacker));
+            if (pInfo != 0)
+            {
+                pInfo->m_fDamageToTeam += pReport->m_fDamage;
+                pInfo->SetTeamMemberLastHit(reinterpret_cast<cGameBase*>(this));
+            }
+        }
+    }
+}
+
+// retail 8214CBA0.
+void cAiPlayer::OnKilled(const sKillReport* pReport)
+{
+    if (m_pBossInfo != 0)
+    {
+        char* pHost = pReport->m_pAttackerHost;
+        cGameBase* pAttacker = pHost != 0 ? reinterpret_cast<cGameBase*>(pHost - 0x20) : 0;
+        m_pBossInfo->OnGuardAlerted(pAttacker, this);
+    }
+    cCharacterEntityIF::OnKilled(pReport);
+}
+
 bool cAiPlayer::RecallCharacter(cGameBase* pCharacter) const
 {
     return m_Characters.Find(pCharacter) != 0;

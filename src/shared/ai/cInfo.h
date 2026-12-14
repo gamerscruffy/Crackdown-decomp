@@ -26,12 +26,13 @@ public:
     // retail 8215A6A8 PROVISIONAL name: walks the packet's "cInfo" attributes (RWS attribute iterator 8270E378).
     void HandleAttributes(const RWS::CAttributePacket& attr);
     static cInfo* RetInfoByName(const char* pName);                            // retail 8215AD88 PROVISIONAL name
+    void Unregister();                                                          // retail 8215A590 PROVISIONAL name
     Fun_Runtime::Mtx RetMatrix() const;                                        // retail 8215AC68 PROVISIONAL name
 
     float m_vPosition[3];                // +0x00 PROVISIONAL name
     unsigned char m_Unknown0C[4];        // +0x0C
     Fun_Runtime::Quat m_Rotation;        // +0x10 PROVISIONAL name
-    unsigned char m_Unknown20[4];        // +0x20
+    const char* m_pName;                 // +0x20 PROVISIONAL name: the name the info is registered under
     float m_fUnknown24;                  // +0x24 starts as 10
     float m_fUnknown28;                  // +0x28 starts as 20
     float m_fUnknown2C;                  // +0x2C starts as 4

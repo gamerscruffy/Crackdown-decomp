@@ -18,6 +18,22 @@ RWS::CAttributeHandler* cInfo::MakeNew(const RWS::CAttributePacket& attr)
     return 0;
 }
 
+// retail 8215A590: drops the info from the name table (the hash does not lower-case, unlike RetInfoByName's).
+void cInfo::Unregister()
+{
+    unsigned int nHash = 0x811C9DC5;
+    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(m_pName); *p; ++p)
+    {
+        nHash = (nHash * 0x01000193) ^ *p;
+    }
+    const unsigned int nKey = nHash;
+    cInfoMap::iterator it = ms_Infos.find(nKey);
+    if (it != ms_Infos.end())
+    {
+        ms_Infos.erase(it);
+    }
+}
+
 // retail 8215AD88: the info registered under the case-insensitive name, or null.
 cInfo* cInfo::RetInfoByName(const char* pName)
 {

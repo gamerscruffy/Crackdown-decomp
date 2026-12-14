@@ -38,6 +38,7 @@ public:
     {
     }
     bool IsLocalPlayer(); // retail 8220EA20, declared only
+    bool OnEvent(cScriptHost* pEvent); // retail 8220E928 PROVISIONAL name, declared only
 
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_Object; // +0x00
     bool m_bUnknown10;                     // +0x10
@@ -61,16 +62,31 @@ public:
         m_fUnknownF0 = fDefault;
     }
 
+    virtual bool OnEvent(cScriptHost* pEvent); // retail 8220E1B8: offers the event to each participant first
     void InitCheckPointMission();     // retail 8220DEB8
     void TermCheckPointMission();     // retail 8220DF60
     void AddCheckPoint(int nId);      // retail 8220E268
     void AddParticipant(cGameBase* pObject); // retail 8220E368
+    void Update();                    // retail 8220E150 PROVISIONAL name: per-tick time step (no callers, so virtual in retail)
+    void UpdateParticipants(float fDeltaTime); // retail 8220E668 PROVISIONAL name, declared only (asserts on pParticipant)
 
     // Member names PROVISIONAL.
     typedef std::vector<cCheckPointInfo*> CheckPoints;
     typedef std::list<cCheckPointParticipant*, Fun_Runtime::cAllocator<cCheckPointParticipant*, eMem_AI> > Participants;
     CheckPoints m_UnknownD0;  // +0xD0
     Participants m_UnknownE0; // +0xE0
+    // PROVISIONAL: inlined into OnEvent.
+    __forceinline bool HandleParticipantEvent(cScriptHost* pEvent)
+    {
+        for (Participants::iterator it = m_UnknownE0.begin(); it != m_UnknownE0.end(); ++it)
+        {
+            if ((*it)->OnEvent(pEvent))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     bool m_bUnknownEC;              // +0xEC
     float m_fUnknownF0;             // +0xF0
     int m_nUnknownF4;               // +0xF4

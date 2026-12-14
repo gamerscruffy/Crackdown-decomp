@@ -58,9 +58,28 @@ struct sScriptReturnCount
     int m_nCount;
 };
 
+// PROVISIONAL name: the damage record the damage slots receive; only these two members are read.
+struct sDamageReport
+{
+    unsigned char m_Unknown00[0x60];
+    float m_fDamage;               // +0x60
+    unsigned char m_Unknown64[4];
+    int m_nAttacker;               // +0x68 a cGameBase pointer; retail tests it with a signed compare
+};
+
+// PROVISIONAL name: the record the +0x1414 region of which names who did it; only +0x141C is read.
+struct sKillReport
+{
+    unsigned char m_Unknown00[0x141C];
+    char* m_pAttackerHost; // +0x141C a cGameBase's +0x20 base, or null
+};
+
 class cCharacterEntityIF
 {
 public:
+    void OnKilled(const sKillReport* pReport); // retail 82154A00, PROVISIONAL name, declared only
+    // retail 82154650, PROVISIONAL name, declared only: the base of cAiPlayer's damage slot.
+    void OnDamageReceived(const sDamageReport* pReport);
     // The prototype MakeNew builds (0x90 bytes; cPlayer's and cAiPlayer's prototypes derive from it). Vtable 8207C058:
     // HandleAttributes 82159C58, Init 82150BF8 (cAiPlayer's prototype table 8207C0E4 has the same slot); secondary
     // table 820BF55C (the streaming client's, shared by every prototype).
@@ -151,6 +170,7 @@ public:
     cGameBase* RetNearestCarriableObject(float fRadius) const;
     // retail 82156870: script "RetCarriableStationaryProps"; returns one table of the props found.
     sScriptReturnCount RetCarriableStationaryProps(bool bIncludeOwned, sFloat3 vPosition, float fRadius, float fMaxHeight);
+    bool IsVehicleUsable(cGameBase* pVehicle); // retail 82158810 PROVISIONAL name
     // retail 82156B18: script "RetVehicleForJacking".
     cGameBase* RetVehicleForJacking(float fRadius, float fMaxSpeed);
     // retail 82156CE0: script "RetNearestValuableProp".

@@ -1130,6 +1130,19 @@ cGameBase* cCharacterEntityIF::RetVehicleForJacking(float fRadius, float fMaxSpe
     return pNearest;
 }
 
+// retail 82158810: alive, passes the vehicle's virtual +0x50C (PROVISIONAL) and is the right way up.
+bool cCharacterEntityIF::IsVehicleUsable(cGameBase* pVehicle)
+{
+    typedef bool (*PredicateFn)(cGameBase*);
+    if (pVehicle && pVehicle->IsAlive()
+        && (*reinterpret_cast<PredicateFn**>(pVehicle))[0x50C / 4](pVehicle)
+        && !reinterpret_cast<cBody*>(pVehicle)->IsUpsideDown())
+    {
+        return true;
+    }
+    return false;
+}
+
 // PROVISIONAL name: view of the prop virtual at +0x420.
 class cValuedProp : public cUnmodelledVirtuals<0x420 / 4>
 {

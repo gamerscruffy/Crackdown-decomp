@@ -18,6 +18,14 @@ struct cAiManagerNPCNode : public Fun_Runtime::cLinkedListItem
     cAiPlayer* m_pNPC; // +0x0C
 };
 
+// PROVISIONAL name: the Kynapse object the manager holds at +0x140; declared only.
+class cAiKynapseHandle
+{
+public:
+    bool TryAdd();    // retail 82A6F2A8 PROVISIONAL name
+    bool TryRemove(); // retail 82A6F2D8 PROVISIONAL name
+};
+
 class cAiManager : public cNonGameBase
 {
 public:
@@ -35,12 +43,19 @@ public:
     float FRandMax(float fMax);          // retail 82140CE0
 
     cAiPlayer* RetAiPlayerByName(const char* pName) const; // retail 82147850
+    bool AddToKynapse();                                   // retail 82147760 PROVISIONAL name
+    bool RemoveFromKynapse();                              // retail 821477D8 PROVISIONAL name
     int RetNumLivingNPCs() const;                          // retail 821476D0
 
     int m_Unknown100;              // +0x100
     cAiManagerNPCNode m_Unknown104; // +0x104 a second list head
     cAiManagerNPCNode m_NPCs;       // +0x114 PROVISIONAL name: list head
-    unsigned char m_Unknown124[0x23C - 0x124];
+    int m_nNumAdded;               // +0x124 PROVISIONAL name: counts what Add/Remove let through
+    unsigned char m_Unknown128[0x140 - 0x128];
+    cAiKynapseHandle* m_pHandle;   // +0x140 PROVISIONAL name
+    unsigned char m_Unknown144[0x155 - 0x144];
+    bool m_bUnknown155;            // +0x155
+    unsigned char m_Unknown156[0x23C - 0x156];
     cRandGen m_RandGen;            // +0x23C PROVISIONAL name (cTeam::RetRandomTeamMember draws from it)
     unsigned char m_Unknown244[4]; // +0x244
 

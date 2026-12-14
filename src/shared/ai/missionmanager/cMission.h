@@ -13,6 +13,8 @@ public:
     cMissionSpawnInfo(cMission* pMission, const char* p1, const char* p2, int n3, const char* p4, const char* p5,
                       const char* p6); // retail 82202B30
 
+    void Spawn(); // retail 82202EB8 PROVISIONAL name (retail class is cSpawnInfo), declared only
+
     unsigned char m_Unknown00[0x70];
 };
 
@@ -26,11 +28,13 @@ public:
 
     Fun_Runtime::cRegisteredClass& Registered() { return *this; } // retail 82159F78 calls IsA through the +0x14 subobject
 
+    virtual void OnUncompress(void* pStream); // retail 82201A78
     virtual void OnLoad(void* pStream); // retail 822018A8
     virtual void OnSave(void* pStream); // retail 82201908
     virtual void IF2Slot4(); // pure in cBaseMission (not decompiled)
     virtual void IF2Slot5(); // pure in cBaseMission (not decompiled)
 
+    void UpdateSpawning(); // retail 82201CC0 PROVISIONAL name: spawns one entry per call, then sets compress state 2
     void SetGraphName(const char* pName); // retail 82201510 (script name)
     // Script "AddSpawnInfo" / "AddSpawnInfoWithEquipment": both return the new entry's index.
     int AddSpawnInfo(const char* p1, const char* p2, int n3); // retail 82201E78

@@ -69,6 +69,14 @@ struct sLightSlots
 };
 extern sLightSlots* g_pLightSlots; // retail 82DE42A8
 
+// PROVISIONAL: the static object at 82C70C40 that spawned lights go back to.
+class cGlobalLightFactory
+{
+public:
+    void Free(cGlobalLight* pLight); // retail 82375E30 PROVISIONAL name, declared only
+};
+extern cGlobalLightFactory g_GlobalLightFactory; // retail 82C70C40
+
 class cGlobalLightManager
 {
 public:
@@ -83,6 +91,9 @@ public:
     char RetTypeFlag(const char* pType);           // retail 825B9ED0 (-1 when the type is unknown)
     void AllocateLight(cGlobalLight** ppLight);    // retail 825B9F60
     bool AddLight(cGlobalLight* pLight);           // retail 825BA370
+    void RemoveLight(cGlobalLight* pLight);        // retail 825BA430 PROVISIONAL name, declared only
+    void CreateLight(cGlobalLight** ppLight);      // retail 825BA508 PROVISIONAL name
+    void ReleaseLight(cGlobalLight** ppLight);     // retail 825BA588 PROVISIONAL name
 
     // PROVISIONAL member names.
     unsigned char m_Unknown00[0x104];

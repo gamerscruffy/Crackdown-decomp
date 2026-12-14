@@ -189,3 +189,5 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - cGameManager::Virtual_110 823893E8: needs the character class (+0x1320, vtable +0x1EC) and callees 82503788, 82284948.
 - cGameBase::Virtual_10C 82396910: builds an unmodelled event struct (ctor 82317E18, 9+ args).
 - cRaceMission::cRaceMission (82205850): two 0xA18-byte sub-objects at +0x124/+0xB3C (ctor 821FE830: 10 wchar_t[128] lines filled by wsprintfW) are not modelled; existing members +0xB2C/+0xB30/+0x1544/+0x1548 fall inside them.
+- 8246B5C0..8246BB50 (cSyncManager message handlers): need the unmodelled message-buffer container (8246E648/8246B318/82469BF8/8246E6D0).
+- 824648E8 / 82468B90 (cNetClientManager / cNetServerManager client factories): need the client class (0x94, vtable 820AE0D0), the node pool at +0x2A0 and the 24-byte entry array at +0xD8. Senders 82468880, 82460F00, 824669C0, 82464558, 8246CD00 belong to the same unmodelled classes.

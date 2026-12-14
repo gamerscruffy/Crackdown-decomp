@@ -5,6 +5,8 @@
 
 #include "ai/missionmanager/cMission.h"
 #include "script/cExposeObject.h"
+#include "hud/cHud.h"
+extern unsigned char* g_pHud; // retail 82DE40A8
 
 Fun_Runtime::cClass* cMission::StaticCreateClass()
 {
@@ -123,11 +125,27 @@ void cMission::OnSave(void* pStream)
     cMissionSaveIF::OnSave(pStream);
 }
 
+// PROVISIONAL: the graph object m_nGraph points at (fields read by OnUncompress).
+struct sMissionGraph
+{
+    unsigned char m_Unknown00[0x14];
+    int m_nUnknown14;
+    unsigned char m_Unknown18[0x34 - 0x18];
+    int m_nUnknown34;
+};
+class cGraphRunner
+{
+public:
+    void Unknown821EABC0(sMissionGraph* pGraph); // retail 821EABC0, declared only
+};
+
 // Finds a graph by name; declared only (PROVISIONAL names).
 class cGraphLookup
 {
 public:
     int RetGraph(const Fun_Runtime::cString& rName); // retail 821C4CF0
+    unsigned char m_Unknown00[0x140];
+    cGraphRunner* m_pUnknown140; // +0x140
 };
 struct sGraphOwner
 {
@@ -145,6 +163,42 @@ void cMission::SetGraphName(const char* pName)
         cGraphLookup* pGraphs = g_pGraphOwner->m_pGraphs;
         Fun_Runtime::cString sGraph(pName);
         m_nGraph = pGraphs->RetGraph(sGraph);
+    }
+}
+
+// retail 82201A78
+void cMission::OnUncompress(void* pStream)
+{
+    sMissionGraph* pGraph = reinterpret_cast<sMissionGraph*>(m_nGraph);
+    if (pGraph)
+    {
+        if (pGraph->m_nUnknown14 == 1 && pGraph->m_nUnknown34)
+        {
+            g_pGraphOwner->m_pGraphs->m_pUnknown140->Unknown821EABC0(pGraph);
+        }
+        if (m_bUnknown9C)
+        {
+            sHudMessage message = { 0xCF, 0 };
+            reinterpret_cast<cHud*>(g_pHud)->PostMessage(message);
+        }
+    }
+    CallMethod("OnUncompress", "");
+}
+
+// retail 82201CC0
+void cMission::UpdateSpawning()
+{
+    typedef std::vector<cMissionSpawnInfo*>::iterator SpawnIterator;
+    SpawnIterator& it = *reinterpret_cast<SpawnIterator*>(&m_nUnknownC8); // PROVISIONAL: the next entry to spawn
+    for (unsigned int i = 0; i < 1; ++i)
+    {
+        if (it == m_SpawnInfos.end())
+        {
+            IF2Slot1(2);
+            return;
+        }
+        (*it)->Spawn();
+        ++it;
     }
 }
 

@@ -31,6 +31,28 @@ cAiPlayer* cAiManager::RetAiPlayerByName(const char* pName) const
     return 0;
 }
 
+// retail 82147760
+bool cAiManager::AddToKynapse()
+{
+    if (!m_bUnknown155 && m_pHandle && m_pHandle->TryAdd())
+    {
+        ++m_nNumAdded;
+        return true;
+    }
+    return false;
+}
+
+// retail 821477D8
+bool cAiManager::RemoveFromKynapse()
+{
+    if (!m_bUnknown155 && m_pHandle && m_pHandle->TryRemove())
+    {
+        --m_nNumAdded;
+        return true;
+    }
+    return false;
+}
+
 int cAiManager::RetNumLivingNPCs() const
 {
     int nCount = g_nLuaIntDefault;

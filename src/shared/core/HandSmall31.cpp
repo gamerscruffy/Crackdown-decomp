@@ -23,18 +23,6 @@ extern int g_82BA371C;
 extern int g_82BA3720[];
 extern int Fn_82AA3410(unsigned a, unsigned b);
 extern void Fn_82AA3490(unsigned a, unsigned b);
-long long LockedTableLookup(int i) // retail 82A9D050
-{
-    long long r;
-    if (g_82BA371C == 0 && Fn_82AA3410(0x82d2b28c, 0x820603fc) != 0) {
-        r = (unsigned)g_82BA3720[i * 2];
-        Fn_82AA3490(0x82d2b28c, 0x820603fc);
-    } else {
-        r = -1;
-    }
-    return r;
-}
-
 extern int Fn_829FE668();
 extern int Fn_829FDFC0(int a);
 extern int Fn_829FE128(int a);
