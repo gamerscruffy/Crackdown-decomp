@@ -75,6 +75,7 @@ public:
     // retail 821505C0 / 821504C8, PROVISIONAL names, declared only: the damage tolerated from pEntity.
     float RetDamageTolerance(cCharacterInterface* pEntity);
     bool IsDamageTolerated(cCharacterInterface* pEntity, float fTolerance);
+    bool Unknown82155980();                     // retail 82155980, declared only
 
     unsigned char m_UnknownAB0[0xAE8 - 0xAB0];
     class cTeam* m_pTeam;                       // +0xAE8 PROVISIONAL name
@@ -107,7 +108,10 @@ public:
     unsigned int m_nEnemyStatus;                // +0xC60 (SetEnemy's second argument) nonzero: a friendly-fire report with no entity is dropped
     float m_fEnemyStatusTime;                   // +0xC64 PROVISIONAL name: game time status 5 began
     cBossInfo* m_pBossInfo;                     // +0xC68 PROVISIONAL name
-    unsigned char m_UnknownC6C[0xC80 - 0xC6C];
+    unsigned char m_UnknownC6C[0xC70 - 0xC6C];
+    float m_fDamageTolerance;                   // +0xC70 PROVISIONAL name (RetDamageTolerance)
+    float m_fNonTargetDamageTolerance;          // +0xC74 PROVISIONAL name: others, while fighting an enemy
+    unsigned char m_UnknownC78[0xC80 - 0xC78];
 };
 
 #endif // CAIPLAYER_H

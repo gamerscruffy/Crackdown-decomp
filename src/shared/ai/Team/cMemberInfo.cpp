@@ -4,6 +4,7 @@
 #include "physics/vehiclepartnames.h"
 #include "cMemberInfo.h"
 #include "ai/cCharacterEntityIF.h"
+#include "ai/Team/cTeam.h"
 #include "ai/targeting/cAiTargetInfo.h"
 
 Fun_Runtime::cClass* cMemberInfo::StaticCreateClass()
@@ -18,6 +19,20 @@ Fun_Runtime::cClass* g_pClass_cMemberInfo = cMemberInfo::StaticCreateClass();
 
 // retail 82AFE2F0: cMemberInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cMemberInfo_cScriptHost(*cMemberInfo::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 8216BB80
+cMemberInfo::cMemberInfo(cTeam* pTeam, cGameBase* pEntity)
+    : m_pEntity(pEntity)
+    , m_pAssignedEnemy(0)
+    , m_pDesiredAssignedEnemy(0)
+    , m_pTeam(pTeam)
+    , m_bRemoved(false)
+    , m_dAssignmentScore(0.0)
+{
+    static_cast<cGameBase*>(m_pEntity)->Virtual_1C4();
+    for (unsigned int i = 0; i < m_pTeam->m_Enemies.size(); ++i)
+        OnEnemyAdded(m_pTeam->m_Enemies.begin()[i]);
+}
 
 // retail 8216BEA0.
 void cMemberInfo::OnEnemyAdded(cEnemyInfo* pEnemyInfo)

@@ -1,6 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\gamemanager\cGameManager.cpp (part)
 // cGameManager (retail 82388120..8238B4F0). Not decompiled yet: the destructor 823885C8 (it clears a static vector
-// at 83071088 whose element type is unknown), InitGameTimer 823892E0, Virtual_D8 823891B8 and the rest.
+// at 83071088 whose element type is unknown), and the rest.
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
@@ -186,3 +186,95 @@ GOM_REGISTER_SPAWNABLE(cGameManager);
 
 // retail 82B1FBB0: cGameManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameManager_cNonGameBase(*cGameManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+void cGameManager::InitGameTimer() // retail 823892E0
+{
+    m_pGameTimer = new(eMem_Game, __FILE__, 631) cGameTimer;
+    m_nGameTimerSize = sizeof(cGameTimer);
+    wcscpy(m_szPageName, L"Game");
+    const int* pSettings = g_pUnknown82DE27E4->m_pUnknown408;
+    if (pSettings)
+    {
+        m_pGameTimer->m_nUnknown14 = pSettings[0];
+        m_pGameTimer->m_nUnknown18 = pSettings[2];
+        m_pGameTimer->m_nUnknown1C = pSettings[1];
+    }
+    else
+    {
+        m_pGameTimer->m_nUnknown14 = 0;
+        m_pGameTimer->m_nUnknown18 = 0;
+        m_pGameTimer->m_nUnknown1C = 0;
+    }
+    m_pGameTimer->m_nState = 1;
+}
+
+void cGameTimer::Virtual_04() // retail 8238BAF8: reads the state back from the buffer at +0x08
+{
+    m_nUnknown04 = 0;
+    m_nUnknown0C = m_nState;
+    Read(&m_nState);
+    Read(&m_nUnknown14);
+    Read(&m_nUnknown18);
+    Read(&m_nUnknown1C);
+    Read(&m_nUnknown20);
+}
+
+void cGameTimer::Virtual_08() // retail 8238B9F0: writes the state to the buffer at +0x08
+{
+    m_nUnknown04 = 0;
+    Write(&m_nState);
+    Write(&m_nUnknown14);
+    Write(&m_nUnknown18);
+    Write(&m_nUnknown1C);
+    Write(&m_nUnknown20);
+}
+
+// Retail returns this TU's own success value (8306F504), not the shared Ret_OK (Burn: a static per TU).
+static Fun_Runtime::RetVal s_RetOK8306F504;
+
+Fun_Runtime::RetVal cGameManager::Virtual_D8(int nUniqueID) // retail 823891B8
+{
+    sGameManagerPlaceholder* pGameManager = g_pGameManager82DE3EA0;
+    bool bUp = pGameManager != 0;
+    if (bUp && (pGameManager->m_bUnknown321 || g_pHelicamBlocker))
+        return cNonGameBase::Virtual_D8(nUniqueID);
+    return s_RetOK8306F504;
+}
+
+void cGameManager::Virtual_134() // retail 8238B220
+{
+    if (m_pGameTimer->m_nState == 0)
+    {
+        Virtual_118();
+    }
+    else if (m_pGameTimer->m_nState == 1)
+    {
+        if (m_pGameTimer->m_nUnknown18 > 0 && m_pGameTimer->m_nUnknown20 > m_pGameTimer->m_nUnknown18)
+            Virtual_124(0);
+    }
+    else if (m_pGameTimer->m_nState == 2)
+    {
+        if (m_pGameTimer->m_nUnknown20 > m_pGameTimer->m_nUnknown1C)
+            Virtual_128();
+    }
+
+    cUnknown82DE3EA8* pFlags = static_cast<cUnknown82DE3EA8*>(g_pHelicamBlocker);
+    if (pFlags)
+    {
+        bool bUnknown = pFlags->m_bUnknown93;
+        pFlags->m_bUnknown93 = false;
+        if (bUnknown)
+        {
+            int nRef = g_pUnknown82DE27E4->m_nUnknown418;
+            Virtual_150(nRef != 0 ? reinterpret_cast<cUnknownPlayerRef*>(nRef)->m_pUnknown1DC : 0);
+            pFlags = static_cast<cUnknown82DE3EA8*>(g_pHelicamBlocker);
+        }
+        bUnknown = pFlags->m_bUnknown94;
+        pFlags->m_bUnknown94 = false;
+        if (bUnknown)
+        {
+            int nRef = g_pUnknown82DE27E4->m_nUnknown41C;
+            Virtual_150(nRef != 0 ? reinterpret_cast<cUnknownPlayerRef*>(nRef)->m_pUnknown1DC : 0);
+        }
+    }
+}

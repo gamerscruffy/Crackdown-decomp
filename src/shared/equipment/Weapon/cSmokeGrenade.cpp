@@ -93,3 +93,36 @@ void cSmokeGrenade::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern char Vtbl_8209D0D8[]; // retail 8209D0D8
+extern char Vtbl_8209D624[]; // retail 8209D624
+extern char Vtbl_8209D63C[]; // retail 8209D63C
+extern char Vtbl_8209D654[]; // retail 8209D654
+extern char Vtbl_8209D65C[]; // retail 8209D65C
+extern char Vtbl_8209D674[]; // retail 8209D674
+extern char Vtbl_8209D680[]; // retail 8209D680
+extern char Vtbl_8209D6B4[]; // retail 8209D6B4
+extern void sub_82362010(void* pMem, GOM::cObjectPrototype* pProto); // retail 82362010 (base constructor)
+
+// retail 82364C18 (no .pdata): constructs the object in place.
+cNonGameBase* cSmokeGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82362010(p, pProto);
+        *(int*)p = (int)Vtbl_8209D0D8;
+        *(int*)(p + 0x550) = 0;
+        *(int*)(p + 0x18) = (int)Vtbl_8209D624;
+        *(int*)(p + 0x20) = (int)Vtbl_8209D63C;
+        *(int*)(p + 0x34) = (int)Vtbl_8209D654;
+        *(int*)(p + 0x40) = (int)Vtbl_8209D65C;
+        *(int*)(p + 0x1a0) = (int)Vtbl_8209D674;
+        *(int*)(p + 0x2d0) = (int)Vtbl_8209D680;
+        *(int*)(p + 0x314) = (int)Vtbl_8209D6B4;
+        *(int*)(p + 0x554) = 0;
+        *(char*)(p + 0x558) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

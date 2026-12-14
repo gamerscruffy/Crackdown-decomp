@@ -7,6 +7,19 @@
 
 
 
+// retail 82203C08: lets the entry's object go (deactivating or demoting it).
+cDistributionEntry::~cDistributionEntry()
+{
+    if (static_cast<cNonGameBase*>(m_pObject))
+    {
+        --m_pCount->m_nLive;
+        if (static_cast<cNonGameBase*>(m_pObject)->IsAlive())
+            static_cast<cNonGameBase*>(m_pObject)->Unknown82392140();
+        else
+            static_cast<cNonGameBase*>(m_pObject)->SetGameImportance(static_cast<eGameImportance>(2));
+    }
+}
+
 Fun_Runtime::cClass* cDistributionMission::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
@@ -21,6 +34,17 @@ Fun_Runtime::cClass* g_pClass_cDistributionMission = cDistributionMission::Stati
 // retail 82B0DBB8: cDistributionMission inherits cMission (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDistributionMission_cMission(*cDistributionMission::StaticCreateClass(), *cMission::StaticCreateClass());
 
+// retail 82203EA0
+cDistributionMission::cDistributionMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5)
+    : cMission(nUnknown28, pName, nUnknownA4, pInfoName)
+    , m_nUnknown0F0(n5)
+    , m_nUnknown0F4(n5)
+    , m_bUnknown0F8(true)
+    , m_bUnknown0F9(false)
+    , m_nUnknown0FC(0)
+{
+}
+
 void cDistributionMission::AddRegion(int nUnknown1C, int nUnknown20)
 {
     cRegion* pRegion = new((eMemType)38, __FILE__, 85) cRegion(nUnknown1C, nUnknown20);
@@ -29,7 +53,7 @@ void cDistributionMission::AddRegion(int nUnknown1C, int nUnknown20)
 
 void cDistributionMission::DeleteAllRegions()
 {
-    for (std::vector<cDistributionEntry*>::iterator it = m_Entries.begin(); it != m_Entries.end(); ++it)
+    for (tEntryList::iterator it = m_Entries.begin(); it != m_Entries.end(); ++it)
     {
         if (*it)
         {
@@ -38,7 +62,7 @@ void cDistributionMission::DeleteAllRegions()
         }
     }
     m_Entries.clear();
-    for (std::set<cRegion*>::iterator it = m_Regions.begin(); it != m_Regions.end();)
+    for (tRegionSet::iterator it = m_Regions.begin(); it != m_Regions.end();)
     {
         cRegion* pRegion = *it;
         it = m_Regions.erase(it);

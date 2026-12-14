@@ -23,7 +23,7 @@ public:
     // RetLastKnownPosition 821E3748 and RetLastKnownVelocity 82149170
     // (vector returns).
     cGameBase* RetEnemy() { return m_pEntity; }                     // retail 82149148 (shared with cMemberInfo::RetMember)
-    int RetStatus() { return m_nStatus; }                           // retail 824708E8 (shared)
+    unsigned int RetStatus() { return m_nStatus; }                         // retail 824708E8 (shared)
     bool IsVisible() { return m_bVisible; }                         // retail 82149160
     bool IsAlive() { return m_bAlive; }                             // retail 82149168
     bool IsRemoved() { return m_bRemoved; }                         // retail 82149198
@@ -37,7 +37,7 @@ public:
 
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_pEntity; // +0x1C PROVISIONAL name
     class cTeam* m_pTeam;          // +0x2C PROVISIONAL name: SetStatus clears its +0xBE flag and sets +0xC8
-    int m_nStatus;                 // +0x30 PROVISIONAL name (RetStatus)
+    unsigned int m_nStatus;        // +0x30 PROVISIONAL name (RetStatus)
     bool m_bVisible;               // +0x34 PROVISIONAL name (IsVisible)
     bool m_bAlive;                 // +0x35 PROVISIONAL name (IsAlive)
     bool m_bRemoved;               // +0x36 PROVISIONAL name (IsRemoved)

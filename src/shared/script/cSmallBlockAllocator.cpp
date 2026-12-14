@@ -31,3 +31,17 @@ void cSmallBlockAllocator::Free(void* pBlock) // retail 821409C0
     }
     m_nLiveBlocks--;
 }
+
+// retail 821E37B0: allocates the pool and threads every block onto the free list.
+void cSmallBlockAllocator::Init()
+{
+    m_pPool = static_cast<char*>(Fun_Runtime::AllocateNormalForced(m_nPoolBytes, 16, m_MemType));
+    char* pBlock = m_pPool;
+    for (unsigned int i = 0; i < m_nBlockCount - 1; ++i)
+    {
+        *reinterpret_cast<char**>(pBlock) = pBlock + m_nBlockSize;
+        pBlock += m_nBlockSize;
+    }
+    *reinterpret_cast<char**>(pBlock) = 0;
+    m_pFreeList = m_pPool;
+}

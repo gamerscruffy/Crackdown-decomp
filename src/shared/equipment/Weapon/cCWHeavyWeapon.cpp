@@ -102,3 +102,36 @@ void cCWHeavyWeapon::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern char Vtbl_8209BD30[]; // retail 8209BD30
+extern char Vtbl_8209C264[]; // retail 8209C264
+extern char Vtbl_8209C27C[]; // retail 8209C27C
+extern char Vtbl_8209C294[]; // retail 8209C294
+extern char Vtbl_8209C29C[]; // retail 8209C29C
+extern char Vtbl_8209C2B4[]; // retail 8209C2B4
+extern char Vtbl_8209C2C0[]; // retail 8209C2C0
+extern char Vtbl_8209C2F4[]; // retail 8209C2F4
+extern char g_Unknown82C3E11C[]; // retail 82C3E11C (run-time data)
+extern void sub_8235FD90(void* pMem, GOM::cObjectPrototype* pProto); // retail 8235FD90 (base constructor)
+
+// retail 8235CEE8 (no .pdata): constructs the object in place.
+cNonGameBase* cCWHeavyWeapon::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_8235FD90(p, pProto);
+        *(int*)p = (int)Vtbl_8209BD30;
+        *(char*)(p + 0x5a0) = 0;
+        *(int*)(p + 0x18) = (int)Vtbl_8209C264;
+        *(int*)(p + 0x20) = (int)Vtbl_8209C27C;
+        *(int*)(p + 0x34) = (int)Vtbl_8209C294;
+        *(int*)(p + 0x40) = (int)Vtbl_8209C29C;
+        *(int*)(p + 0x1a0) = (int)Vtbl_8209C2B4;
+        *(int*)(p + 0x2d0) = (int)Vtbl_8209C2C0;
+        *(int*)(p + 0x314) = (int)Vtbl_8209C2F4;
+        *(float*)(p + 0x5a4) = *(float*)(g_Unknown82C3E11C + 0x10);
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

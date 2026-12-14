@@ -56,6 +56,17 @@ struct ReservedParticleRange
     ReservedParticleRange* Next; // +0x0C
 };
 
+// PROVISIONAL: the object AttachParticles reaches through the handle at +0x124 of the local player's object.
+struct cUnknownEffectTarget
+{
+    void Unknown822A5190(int nEffectId, float fUnknown, int nUnknown1, int nUnknown2); // retail 822A5190
+};
+struct cUnknownEffectTargetRef
+{
+    unsigned char m_Unknown000[0x124];
+    char* m_pTarget124; // +0x124, 0x20 past the object
+};
+
 class cParticleEffectManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
     friend class cParticleEffectInstance;
@@ -174,7 +185,7 @@ private:
     static void EnableParticles(void* pObjectUntyped, wchar_t* sArgs); // retail 825E4428
     static void TestParticles(void* pObjectUntyped, wchar_t* sArgs);   // retail 825E3FC8 (todo)
     static void LoadParticles(void* pObjectUntyped, wchar_t* sArgs);   // retail 825E4298
-    static void AttachParticles(void* pObjectUntyped, wchar_t* sArgs); // retail 825E4468 (todo)
+    static void AttachParticles(void* pObjectUntyped, wchar_t* sArgs); // retail 825E4468
 
     static tTextureMap ms_TextureMap; // retail 8319849C
 

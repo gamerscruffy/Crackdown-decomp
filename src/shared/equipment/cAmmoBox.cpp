@@ -95,3 +95,36 @@ void cAmmoBox::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern char Vtbl_82098CB0[]; // retail 82098CB0
+extern char Vtbl_82099138[]; // retail 82099138
+extern char Vtbl_82099150[]; // retail 82099150
+extern char Vtbl_82099168[]; // retail 82099168
+extern char Vtbl_82099170[]; // retail 82099170
+extern char Vtbl_82099188[]; // retail 82099188
+extern char Vtbl_82099194[]; // retail 82099194
+extern char Vtbl_820991C8[]; // retail 820991C8
+extern void sub_82353978(void* pMem, GOM::cObjectPrototype* pProto); // retail 82353978 (base constructor)
+
+// retail 82355C48 (no .pdata): constructs the object in place.
+cNonGameBase* cAmmoBox::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82353978(p, pProto);
+        *(int*)p = (int)Vtbl_82098CB0;
+        *(int*)(p + 0x18) = (int)Vtbl_82099138;
+        *(short*)(p + 0x4e0) = 10;
+        *(int*)(p + 0x20) = (int)Vtbl_82099150;
+        *(int*)(p + 0x34) = (int)Vtbl_82099168;
+        *(int*)(p + 0x40) = (int)Vtbl_82099170;
+        *(int*)(p + 0x1a0) = (int)Vtbl_82099188;
+        *(int*)(p + 0x2d0) = (int)Vtbl_82099194;
+        *(int*)(p + 0x314) = (int)Vtbl_820991C8;
+        *(short*)(p + 0x4e2) = 10;
+        *(short*)(p + 0x4e4) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

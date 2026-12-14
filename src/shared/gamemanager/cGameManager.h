@@ -45,18 +45,61 @@ extern RWS::CEventId iMsgPlayerDied;         // retail 830710CC, format "Int32 *
 class cGameTimer
 {
 public:
+    cGameTimer() : m_nUnknown04(0), m_nState(0), m_nUnknown14(0), m_nUnknown18(0), m_nUnknown1C(0), m_nUnknown20(0) { m_nUnknown0C = 0; }
     virtual ~cGameTimer() {}
     virtual void Virtual_04(); // +0x04 PROVISIONAL name
     virtual void Virtual_08(); // +0x08 PROVISIONAL name
     virtual void Virtual_0C(); // +0x0C PROVISIONAL name
 
-    unsigned char m_Unknown04[0x08 - 0x04];
+    // PROVISIONAL helper names: unaligned 4-byte copies to/from the buffer whose address is in +0x08.
+    __forceinline void Read(void* pValue)
+    {
+        memcpy(pValue, (const unsigned char*)m_nUnknown08, 4);
+        m_nUnknown08 += 4;
+        m_nUnknown04 += 4;
+    }
+    __forceinline void Write(const void* pValue)
+    {
+        memcpy((unsigned char*)m_nUnknown08, pValue, 4);
+        m_nUnknown08 += 4;
+        m_nUnknown04 += 4;
+    }
+
+    int m_nUnknown04; // +0x04 bytes read or written
     int m_nUnknown08; // +0x08 cGameManager's Virtual_140/Virtual_148 store their argument here before calling Virtual_08/Virtual_04
-    unsigned char m_Unknown0C[0x10 - 0x0C];
+    int m_nUnknown0C; // +0x0C
     int m_nState;     // +0x10 cGameManager's Virtual_124 sets 2 when the match ends
-    unsigned char m_Unknown14[0x20 - 0x14];
+    int m_nUnknown14; // +0x14 InitGameTimer fills +0x14..+0x1C from three settings values
+    int m_nUnknown18; // +0x18
+    int m_nUnknown1C; // +0x1C
     int m_nUnknown20; // +0x20 cleared by Virtual_124 (cExplosionEffectManager's update reads it as a timer)
 };
+
+// PROVISIONAL address name: what cUnknown82DE27E4 +0x418/+0x41C point to.
+struct cUnknownPlayerRef
+{
+    unsigned char m_Unknown000[0x1DC];
+    void* m_pUnknown1DC; // +0x1DC
+};
+
+// PROVISIONAL address name: the flags Virtual_134 consumes in the object at retail 82DE3EA8.
+struct cUnknown82DE3EA8
+{
+    unsigned char m_Unknown00[0x93];
+    bool m_bUnknown93; // +0x93
+    bool m_bUnknown94; // +0x94
+};
+
+// PROVISIONAL address name: the object at retail 82DE27E4; InitGameTimer reads three values through +0x408.
+struct cUnknown82DE27E4
+{
+    unsigned char m_Unknown000[0x408];
+    const int* m_pUnknown408; // +0x408
+    unsigned char m_Unknown40C[0x418 - 0x40C];
+    int m_nUnknown418; // +0x418 a cUnknownPlayerRef address (retail tests it signed)
+    int m_nUnknown41C; // +0x41C likewise
+};
+extern cUnknown82DE27E4* g_pUnknown82DE27E4; // retail 82DE27E4
 
 class cGameManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
@@ -85,7 +128,7 @@ public:
     virtual void Virtual_120();    // +0x120
     // +0x124 retail 8238D428. Defined in this header: retail emits it in cSphereGame.cpp's address range.
     // Stops the game timer and announces the end of the match.
-    virtual void Virtual_124()
+    virtual void Virtual_124(int /*nUnused*/) // Virtual_134 passes 0
     {
         m_pGameTimer->m_nState = 2;
         m_pGameTimer->m_nUnknown20 = 0;
@@ -102,7 +145,7 @@ public:
     virtual void Virtual_144();           // +0x144 retail 82389258 (no .pdata row)
     virtual void Virtual_148(int nValue); // +0x148 retail 82389270 (no .pdata row)
     virtual void Virtual_14C();    // +0x14C (cGameBase's Init calls it with the new object)
-    virtual void Virtual_150();    // +0x150
+    virtual void Virtual_150(void* pUnknown);    // +0x150
     virtual void Virtual_154();    // +0x154 retail 8238A7F8
     virtual void Virtual_158();    // +0x158 retail 823874B0
     virtual void Virtual_15C();    // +0x15C

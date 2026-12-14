@@ -15,7 +15,7 @@ public:
     // retail 8216B910. Builds the class descriptor on first use: class ID 1023, size 0x48.
     static Fun_Runtime::cClass* StaticCreateClass();
 
-    cMemberInfo(class cTeam* pTeam, cGameBase* pEntity); // retail 8216BB80, declared only
+    cMemberInfo(class cTeam* pTeam, cGameBase* pEntity); // retail 8216BB80
 
     // Script-exposed accessors (names from the registration 8216B9B8; all inlined, no .pdata).
     cGameBase* RetMember() { return m_pEntity; }                                        // retail 82149148 (shared with cEnemyInfo::RetEnemy)
@@ -36,7 +36,7 @@ public:
     // cTeam::UnassignAllEnemies 8216F470 clears both.
     cEnemyInfo* m_pAssignedEnemy;        // +0x2C PROVISIONAL name (accessor names above)
     cEnemyInfo* m_pDesiredAssignedEnemy; // +0x30 PROVISIONAL name
-    unsigned char m_Unknown34[0x38 - 0x34];
+    class cTeam* m_pTeam;                // +0x34 PROVISIONAL name
     bool m_bRemoved;                     // +0x38 PROVISIONAL name
     unsigned char m_Unknown39[0x40 - 0x39];
     double m_dAssignmentScore;           // +0x40 PROVISIONAL name: cTeam::AssignMembersToEnemies' member score (8216F968)

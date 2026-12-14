@@ -24,7 +24,7 @@ public:
     // out of line until that is decompiled, so only cDemoGame.cpp may include this header for now.
     static GOM::cObjectPrototype* MakePrototype(const RWS::CAttributePacket& attr);
 
-    virtual void Virtual_124(); // +0x124 retail 8238C350: cGameManager's, keeping the timer value first
+    virtual void Virtual_124(int nUnused); // +0x124 retail 8238C350: cGameManager's, keeping the timer value first
 
     int m_nUnknown2C0; // +0x2C0 PROVISIONAL name: starts at 100
     int m_nEndTimer; // +0x2C4 PROVISIONAL name: the game timer's +0x20 when the match ended

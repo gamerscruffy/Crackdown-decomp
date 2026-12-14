@@ -134,6 +134,23 @@ public:
         new (m_aLists[nReduced].AddHead()) HashNode(nHash, nReduced, index, data);
     }
 
+    // Insert's body again, for the one caller retail inlines it into (GOM::cProtoRegistrar's constructor, 82393670).
+    __forceinline void InsertInline(const K& index, const D& data)
+    {
+        unsigned int nHash = Hash()(index);
+        unsigned int nReduced = nHash & m_nMask;
+        for (QLNode* pNode = m_aLists[nReduced].GetHead(); pNode != 0; pNode = pNode->GetTail())
+        {
+            HashNode& node = pNode->Data();
+            if (node.nOrigHashedValue == nHash && Equal()(node.IndexValue, index))
+            {
+                node.DataValue = data;
+                return;
+            }
+        }
+        new (m_aLists[nReduced].AddHead()) HashNode(nHash, nReduced, index, data);
+    }
+
     // e.g. retail 8239B740 (GUID-keyed) / 8239BB48 (name-keyed). Removes the entry with this key. ORIGINAL BUG: the
     // loop keeps walking from the removed node, whose links RemoveNode has cleared, so it ends there (harmless: keys
     // are unique).

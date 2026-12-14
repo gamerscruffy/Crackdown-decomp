@@ -69,3 +69,31 @@ void sub_8247CD80(char* p)
     if (*(unsigned char*)(p + 0x1D0))
         sub_82392140(p);
 }
+
+extern char Vtbl_8207B734[]; // retail 8207B734
+extern char Vtbl_820AFA78[]; // retail 820AFA78
+extern char Vtbl_820AFC54[]; // retail 820AFC54
+extern char Vtbl_820AFC6C[]; // retail 820AFC6C
+extern char Vtbl_820AFC84[]; // retail 820AFC84
+extern char Vtbl_820AFC8C[]; // retail 820AFC8C
+extern void sub_8247D4A0(void* pMem, GOM::cObjectPrototype* pProto); // retail 8247D4A0 (base constructor)
+
+// retail 8247CA90 (no .pdata): constructs the object in place.
+cNonGameBase* cAITrigger::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_8247D4A0(p, pProto);
+        *(int*)p = (int)Vtbl_820AFA78;
+        *(int*)(p + 0x18) = (int)Vtbl_820AFC54;
+        *(int*)(p + 0x20) = (int)Vtbl_820AFC6C;
+        *(int*)(p + 0x34) = (int)Vtbl_820AFC84;
+        *(int*)(p + 0x40) = (int)Vtbl_820AFC8C;
+        *(int*)(p + 0x1cc) = 0;
+        *(int*)(p + 0x1c0) = (int)Vtbl_8207B734;
+        *(char*)(p + 0x1d0) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

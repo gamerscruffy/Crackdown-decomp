@@ -9,6 +9,9 @@
 #include "script/cExposeObject.h"
 #include "ai/cAiPlayer.h"
 #include "ai/cSpatialQuery.h"
+#include "ai/cKindQuery.h"
+#include "ai/Team/cEnemyInfo.h"
+#include <ppcintrinsics.h>
 #include "gameobjectmanager/cGameBase.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "ai/aieventmanager/cNPCEvent.h"
@@ -519,6 +522,51 @@ bool cAiPlayer::IsDamageToVehicleAnAttack(cCharacterInterface* pAttacker, unsign
         }
     }
     return false;
+}
+
+static __forceinline float HealthFraction(const char* pCharacter, float fDamage)
+{
+    float fRatio = fDamage / (*reinterpret_cast<const float*>(pCharacter + 0x198)
+        * *reinterpret_cast<const float*>(pCharacter + 0x194));
+    return static_cast<float>(__fsel(fRatio - 1.0f, 1.0, fRatio));
+}
+
+// retail 821504C8, PROVISIONAL name: whether the damage an attacker has done is still within tolerance.
+bool cAiPlayer::IsDamageTolerated(cCharacterInterface* pEntity, float fTolerance)
+{
+    if (pEntity)
+    {
+        float fDamage;
+        if (Unknown82155980())
+            return true;
+        if (IsFriend(pEntity)
+                && (!reinterpret_cast<cKindQuery*>(reinterpret_cast<char*>(pEntity) + 0x34)->IsA(*g_pClass_cPlayer)
+                    || (fDamage = RecallDamageCaused(reinterpret_cast<cGameBase*>(pEntity)),
+                        HealthFraction(reinterpret_cast<const char*>(RetCharacter()), fDamage) <= fTolerance)))
+            return true;
+    }
+    return false;
+}
+
+// retail 821505C0, PROVISIONAL name: how much of its health an attacker may take before it counts.
+float cAiPlayer::RetDamageTolerance(cCharacterInterface* pEntity)
+{
+    if (m_pTeam)
+    {
+        cEnemyInfo* pHighest = m_pTeam->RetHighestPriorityEnemyInfo();
+        unsigned int nStatus;
+        if (pHighest && (nStatus = pHighest->RetStatus()) != 0 && nStatus != 1)
+        {
+            cEnemyInfo* pInfo = m_pTeam->FindEnemyInfo(reinterpret_cast<cGameBase*>(pEntity));
+            return (!pInfo || static_cast<unsigned int>(pInfo->RetStatus()) == 1u)
+                ? m_fNonTargetDamageTolerance : 0.0f;
+        }
+    }
+    else if (m_nEnemyStatus != 0 && m_nEnemyStatus != 1)
+    {
+        return static_cast<cCharacterInterface*>(m_pEnemy) != pEntity ? m_fNonTargetDamageTolerance : 0.0f;
+    }
+    return m_fDamageTolerance;
 }
 
 // retail 82150688: script "IsCorpseSuspicious": a friend's corpse whose killer is an enemy or the player.

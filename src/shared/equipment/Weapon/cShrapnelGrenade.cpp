@@ -99,3 +99,34 @@ void cShrapnelGrenade::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern char Vtbl_8209CA90[]; // retail 8209CA90
+extern char Vtbl_8209CFE4[]; // retail 8209CFE4
+extern char Vtbl_8209CFFC[]; // retail 8209CFFC
+extern char Vtbl_8209D014[]; // retail 8209D014
+extern char Vtbl_8209D01C[]; // retail 8209D01C
+extern char Vtbl_8209D034[]; // retail 8209D034
+extern char Vtbl_8209D040[]; // retail 8209D040
+extern char Vtbl_8209D074[]; // retail 8209D074
+extern void sub_82363460(void* pMem, GOM::cObjectPrototype* pProto); // retail 82363460 (cExplosiveGrenade constructor)
+
+// retail 82364030 (no .pdata): constructs the object in place.
+cNonGameBase* cShrapnelGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82363460(p, pProto);
+        *(int*)p = (int)Vtbl_8209CA90;
+        *(int*)(p + 0x18) = (int)Vtbl_8209CFE4;
+        *(int*)(p + 0x20) = (int)Vtbl_8209CFFC;
+        *(int*)(p + 0x34) = (int)Vtbl_8209D014;
+        *(int*)(p + 0x40) = (int)Vtbl_8209D01C;
+        *(int*)(p + 0x1a0) = (int)Vtbl_8209D034;
+        *(int*)(p + 0x2d0) = (int)Vtbl_8209D040;
+        *(int*)(p + 0x314) = (int)Vtbl_8209D074;
+        *(char*)(p + 0x5a0) = 5;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

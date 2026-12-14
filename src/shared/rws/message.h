@@ -25,13 +25,25 @@ class CRegisteredMsgs
 {
 public:
     CLinkedMsg* m_pLinkedMessages; // +0x00
-    unsigned char m_Unknown04[0x5C - 4];
+    unsigned char m_Unknown04[0x14 - 4];
+    char m_sName[0x58 - 0x14];      // +0x14 PROVISIONAL: the key ~CEventId removes from the message table
+    int m_nRegisteredCount;         // +0x58 PROVISIONAL name
     int m_bHasUnlinked;            // +0x5C PROVISIONAL name: set while a send needs a purge afterwards
     int m_bSending;                // +0x60 PROVISIONAL name
 };
 
 // retail 82710580 PROVISIONAL name: drops the links removed during a send.
 void PurgeUnlinkedMessages(CLinkedMsg* pMessages);
+
+// PROVISIONAL name: the table of registered messages (retail 831A4BE0).
+class cRegisteredMsgTable
+{
+public:
+    void Remove(const char* pName); // retail 82710828 PROVISIONAL name
+};
+
+extern cRegisteredMsgTable g_RegisteredMsgTable;  // retail 831A4BE0
+extern CRegisteredMsgs* g_pNotAValidMessage;      // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
 
 class CEventId
 {

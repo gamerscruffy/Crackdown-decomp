@@ -96,3 +96,38 @@ void cHWGrenadeProjectile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern char Vtbl_8209D718[]; // retail 8209D718
+extern char Vtbl_8209DBC0[]; // retail 8209DBC0
+extern char Vtbl_8209DBD8[]; // retail 8209DBD8
+extern char Vtbl_8209DBF0[]; // retail 8209DBF0
+extern char Vtbl_8209DBF8[]; // retail 8209DBF8
+extern char Vtbl_8209DC10[]; // retail 8209DC10
+extern char Vtbl_8209DC1C[]; // retail 8209DC1C
+extern char Vtbl_8209DC50[]; // retail 8209DC50
+extern char Vtbl_8209DC5C[]; // retail 8209DC5C
+extern char g_Unknown82C3E11C[]; // retail 82C3E11C (run-time data)
+extern void sub_82366880(void* pMem, GOM::cObjectPrototype* pProto); // retail 82366880 (base constructor)
+
+// retail 82365490 (no .pdata): constructs the object in place.
+cNonGameBase* cHWGrenadeProjectile::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82366880(p, pProto);
+        *(int*)p = (int)Vtbl_8209D718;
+        *(int*)(p + 0x18) = (int)Vtbl_8209DBC0;
+        *(int*)(p + 0x4e0) = (int)Vtbl_8209DC5C;
+        *(int*)(p + 0x20) = (int)Vtbl_8209DBD8;
+        *(int*)(p + 0x34) = (int)Vtbl_8209DBF0;
+        *(int*)(p + 0x40) = (int)Vtbl_8209DBF8;
+        *(int*)(p + 0x1a0) = (int)Vtbl_8209DC10;
+        *(int*)(p + 0x2d0) = (int)Vtbl_8209DC1C;
+        *(int*)(p + 0x314) = (int)Vtbl_8209DC50;
+        *(float*)(p + 0x520) = *(float*)(g_Unknown82C3E11C + 0x10);
+        *(char*)(p + 0x524) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

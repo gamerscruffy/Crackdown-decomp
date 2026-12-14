@@ -72,3 +72,43 @@ RWS::CAttributeHandler* cMovingPlatform::MakeNew(const RWS::CAttributePacket& at
     }
     return 0;
 }
+
+extern char Vtbl_820BE9DC[]; // retail 820BE9DC
+extern char Vtbl_820C05E0[]; // retail 820C05E0
+extern char Vtbl_820C0A50[]; // retail 820C0A50
+extern char Vtbl_820C0A68[]; // retail 820C0A68
+extern char Vtbl_820C0A80[]; // retail 820C0A80
+extern char Vtbl_820C0A88[]; // retail 820C0A88
+extern char Vtbl_820C0AA0[]; // retail 820C0AA0
+extern char Vtbl_820C0AAC[]; // retail 820C0AAC
+extern char Vtbl_820C0AE0[]; // retail 820C0AE0
+extern char Vtbl_820C35FC[]; // retail 820C35FC
+extern char Vtbl_820C5FFC[]; // retail 820C5FFC
+extern char g_Unknown82C62BB8[]; // retail 82C62BB8 (run-time data)
+extern void sub_82516EB0(void* pMem, GOM::cObjectPrototype* pProto); // retail 82516EB0 (base constructor)
+
+// retail 82522590 (no .pdata): constructs the object in place.
+cNonGameBase* cMovingPlatform::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82516EB0(p, pProto);
+        *(int*)p = (int)Vtbl_820C05E0;
+        *(int*)(p + 0x18) = (int)Vtbl_820C0A50;
+        *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+        *(int*)(p + 0x20) = (int)Vtbl_820C0A68;
+        *(int*)(p + 0x34) = (int)Vtbl_820C0A80;
+        *(int*)(p + 0x40) = (int)Vtbl_820C0A88;
+        *(int*)(p + 0x1a0) = (int)Vtbl_820C0AA0;
+        *(int*)(p + 0x2d0) = (int)Vtbl_820C0AAC;
+        *(int*)(p + 0x314) = (int)Vtbl_820C0AE0;
+        *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+        *(int*)(p + 0x48c) = (int)Vtbl_820BE9DC;
+        *(float*)(p + 0x840) = *(float*)(g_Unknown82C62BB8 + 0x10);
+        *(int*)(p + 0x848) = 2;
+        *(float*)(p + 0x844) = *(float*)(g_Unknown82C62BB8 + 0x10);
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

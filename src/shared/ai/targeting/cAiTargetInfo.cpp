@@ -29,6 +29,11 @@
 #include "ai/aieventmanager/cVehicleTargetLostEvent.h"
 #include "ai/aieventmanager/cLeanOverWallEvent.h"
 #include "ai/aieventmanager/cNotLeanOverWallEvent.h"
+#include "ai/aieventmanager/cInventoryWeaponCanBeUsedEvent.h"
+#include "ai/aieventmanager/cAreaWeaponCanBeUsedEvent.h"
+#include "ai/aieventmanager/cAreaVehicleCanBeUsedEvent.h"
+#include "ai/aieventmanager/cDangerousObjectCanBeUsedEvent.h"
+#include "ai/cAiManager.h"
 
 Fun_Runtime::cClass* cAiTargetInfo::StaticCreateClass()
 {
@@ -539,6 +544,124 @@ cGameBase* cAiTargetInfo::RetCharacterTarget()
     return 0;
 }
 
+// PROVISIONAL name: retail materialises this comparison (inline bool); both sides compare as cSafeDeletable*.
+static __forceinline bool IsDifferentTarget(const Fun_Runtime::cSafeDeletablePointerBase& pointer, cGameBase* pOld)
+{
+    return pointer.m_pPtr != static_cast<Fun_Runtime::cSafeDeletable*>(pOld);
+}
+
+// retail 821EF778
+void cAiTargetInfo::UpdateInventoryWeaponInfo()
+{
+    // +0x200 of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x200), nOwner) == true)
+    {
+        cGameBase* pOld = m_pInventoryWeapon;
+        CalcInventoryWeaponInfo();
+        if (static_cast<cGameBase*>(m_pInventoryWeapon) != 0 && IsDifferentTarget(m_pInventoryWeapon, pOld))
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cInventoryWeaponCanBeUsedEvent* pEvent = (cInventoryWeaponCanBeUsedEvent*)g_AIEventPool.Allocate(sizeof(cInventoryWeaponCanBeUsedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cInventoryWeaponCanBeUsedEvent(this);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x200), nOwner);
+    }
+}
+
+// retail 821EF8A0
+void cAiTargetInfo::UpdateAreaWeaponInfo()
+{
+    // +0x204 of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x204), nOwner) == true)
+    {
+        cGameBase* pOld = m_pAreaWeapon;
+        CalcAreaWeaponInfo(5.0f);
+        if (static_cast<cGameBase*>(m_pAreaWeapon) != 0 && IsDifferentTarget(m_pAreaWeapon, pOld))
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cAreaWeaponCanBeUsedEvent* pEvent = (cAreaWeaponCanBeUsedEvent*)g_AIEventPool.Allocate(sizeof(cAreaWeaponCanBeUsedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cAreaWeaponCanBeUsedEvent(this);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x204), nOwner);
+    }
+}
+
+// retail 821EF9D0
+void cAiTargetInfo::UpdateAreaVehicleInfo()
+{
+    // +0x208 of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x208), nOwner) == true)
+    {
+        cGameBase* pOld = m_pAreaVehicle;
+        CalcAreaVehicleInfo(20.0f);
+        if (static_cast<cGameBase*>(m_pAreaVehicle) != 0 && IsDifferentTarget(m_pAreaVehicle, pOld))
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cAreaVehicleCanBeUsedEvent* pEvent = (cAreaVehicleCanBeUsedEvent*)g_AIEventPool.Allocate(sizeof(cAreaVehicleCanBeUsedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cAreaVehicleCanBeUsedEvent(this);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x208), nOwner);
+    }
+}
+
+// retail 821EFB00
+void cAiTargetInfo::UpdateDangerousObjectInfo()
+{
+    // +0x20C of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x20C), nOwner) == true)
+    {
+        cGameBase* pOld = m_pDangerousObject;
+        CalcDangerousObjectInfo();
+        if (static_cast<cGameBase*>(m_pDangerousObject) != 0 && IsDifferentTarget(m_pDangerousObject, pOld))
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cDangerousObjectCanBeUsedEvent* pEvent = (cDangerousObjectCanBeUsedEvent*)g_AIEventPool.Allocate(sizeof(cDangerousObjectCanBeUsedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cDangerousObjectCanBeUsedEvent(this);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x20C), nOwner);
+    }
+}
+
 // retail 821EFC28: rechecks whether the owner can lean over a wall at the target (only while it has rooftop info) and
 // posts the change.
 void cAiTargetInfo::UpdateLeanOverWallInfo()
@@ -733,4 +856,13 @@ bool cAiTargetInfo::CanUpdateLastKnownTargetInfo()
         return true;
     }
     return false;
+}
+
+// retail 821F4E18: unit vector for a heading (x = sine, y = cosine).
+sDirection2D HeadingToDirection2D(float fRadians)
+{
+    sDirection2D vDirection;
+    vDirection.x = sinf(fRadians);
+    vDirection.y = cosf(fRadians);
+    return vDirection;
 }

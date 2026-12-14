@@ -108,6 +108,31 @@ void cManagerBase::TickUpdate(float fTime)
     g_pProtectedObject82DE2688 = 0;
 }
 
+// retail 824EEC88 (vtable +0x20): iMsgRunningPostTick.
+void cManagerBase::PostTickUpdate(float fTime)
+{
+    tObjectList::iterator it = m_Objects.begin();
+    while (it != m_Objects.end())
+    {
+        cNonGameBase* pObject = *it;
+        g_pProtectedObject82DE2688 = pObject;
+        int nIndex = it - m_Objects.begin();
+        pObject->PostTickUpdate(fTime);
+        if (g_bDeleteDeferred82DE2685)
+        {
+            g_pProtectedObject82DE2688 = 0;
+            DeleteGameObject(*it);
+            it = m_Objects.begin() + nIndex;
+        }
+        else
+        {
+            ++it;
+        }
+        g_bDeleteDeferred82DE2685 = false;
+    }
+    g_pProtectedObject82DE2688 = 0;
+}
+
 // retail 8239A648 (vtable +0x24): iMsgPreRenderTick.
 void cManagerBase::PreRenderTickUpdate(float fTime)
 {
@@ -241,6 +266,14 @@ void cManagerBase::InitMemoryBlocks()
     m_MemoryBlockLists.push_back(pList);
     tMemoryBlockListVec::iterator itFirst = m_MemoryBlockLists.begin();
     (*itFirst)->Init(GOM::g_pGameObjectManager->RetLargestDerivedSize(*m_pSpawnableClass), (eMemType)3);
+}
+
+// retail 82297560: one allocation for all the blocks, then each block's slice of it.
+void GOM::cMemoryBlockList::Init(unsigned int nBlockSize, eMemType nMemType)
+{
+    m_pData = (unsigned char*)Fun_Runtime::AllocateNormalForced(m_nSize * nBlockSize, 16, nMemType);
+    for (unsigned int i = 0; i < m_nSize; ++i)
+        m_pListHead[i].pMemory = m_pData + i * nBlockSize;
 }
 
 // retail 8239AC30

@@ -322,6 +322,11 @@ unsigned int cFriendList::NumJoinable() const
     return nJoinable;
 }
 
+// retail 82436968 (deleting destructor, body inlined)
+cFriendBanList::~cFriendBanList()
+{
+}
+
 bool cFriendBanList::Lookup(bool* pbBanned, XUID xuid)
 {
     tBans::iterator it = m_Bans.find(xuid);

@@ -15,6 +15,7 @@
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cAIEventSubscription.h"
 #include "ai/aieventmanager/cCustomEvent.h"
+#include "ai/cAiTimeEstimate.h"
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
@@ -49,6 +50,15 @@ cAIEventSubscription* cScriptHost::Subscribe(unsigned int eEventType, cScriptHos
     }
     pManager->AddSubscription(pSubscription);
     return pSubscription;
+}
+
+// retail 8255D010
+bool cScriptHost::OnEvent(cScriptHost* pEvent)
+{
+    AddEstimatedAiTime(5);
+    cScriptHost* pArg = pEvent;
+    bool bResult;
+    return CallMethod("OnEvent", "p:b", &pArg, &bResult);
 }
 
 cAIEventSubscription* cScriptHost::Unsubscribe(cAIEventSubscription* pSubscription) // retail 8255D120

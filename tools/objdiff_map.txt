@@ -8616,3 +8616,5 @@ OutputDebugStringW 82AD6DC0
 ?inflateInit_@XuiTex@@YAHPAUz_stream_s@1@PBDH@Z 82A7EA00
 write_char 82ACB748
 ?inflateInit2_@XuiTex@@YAHPAUz_stream_s@1@HPBDH@Z 82A7E8A0
+?inflateInit_@D3DX@@YAHPAUz_stream_s@1@PBDH@Z 8280E910
+stricmp 82ABD120

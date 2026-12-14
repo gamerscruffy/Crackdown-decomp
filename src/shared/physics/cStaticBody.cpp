@@ -3,15 +3,45 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/cGameBase.h"
 
-class cStaticBody
+// Intermediate base cBody is not modelled; it does not override Init or Term. Members are reached by offset.
+class cStaticBody : public cGameBase
 {
 public:
+    virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // +0x14 retail 82481858
+    virtual Fun_Runtime::RetVal Term();                                  // +0x18 retail 82481958
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824812F8
     // retail 8248A050. Builds the class descriptor on first use: class ID 1606, size 0x2E0.
     static Fun_Runtime::cClass* StaticCreateClass();
-    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8248A208 (non-virtual here: the base chain is unmodelled)
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8248A208 (declared non-virtual here)
 };
+
+struct sUnknown82C626B0 { char m_Unknown00[0x10]; float m_fUnknown10; }; // PROVISIONAL: filled at run time
+extern sUnknown82C626B0 g_Unknown82C626B0;
+
+// retail 82481858 (vtable +0x14)
+Fun_Runtime::RetVal cStaticBody::Init(const RWS::CAttributePacket& attr)
+{
+    cGameBase::Init(attr);
+    char* p = (char*)this;
+    *(int*)(p + 0x2A4) = 0;
+    *(int*)(p + 0x2A0) = 0;
+    *(int*)(p + 0x2C4) = 0;
+    *(float*)(p + 0x1A4) = g_Unknown82C626B0.m_fUnknown10;
+    *(char*)(p + 0x2C2) = 0;
+    *(float*)(p + 0x1A8) = g_Unknown82C626B0.m_fUnknown10;
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 82481958 (vtable +0x18): calls the unmodelled virtual at +0x224 first.
+Fun_Runtime::RetVal cStaticBody::Term()
+{
+    typedef void (*tVirtual224)(cStaticBody* pThis);
+    (*reinterpret_cast<tVirtual224**>(this))[0x224 / 4](this);
+    cGameBase::Term();
+    return Fun_Runtime::Ret_OK;
+}
 
 Fun_Runtime::cClass* cStaticBody::StaticCreateClass()
 {

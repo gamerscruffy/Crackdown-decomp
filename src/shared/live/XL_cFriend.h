@@ -71,10 +71,18 @@ public:
                              // state for friends - 0x%x" in the 2007 builds)
 };
 
+// PROVISIONAL name: the XDK-side helper inside cFriendBanList (constructor retail 82718220, destructor 82718388,
+// query 827183E8); only its size is used.
+class cBanQueryHelper
+{
+public:
+    ~cBanQueryHelper(); // retail 82718388
+    unsigned char m_Unknown00[0x6C];
+};
+
 // PROVISIONAL name: the friends' ban state cache (vtable 820ACA74, cUpdate vtable 820ACA78 at +4).
 // Instance() is retail 82458C20, constructor 82436818, deleting destructor 82436968.
-// Not modelled yet: the object at +0x38 (an XDK-side helper: constructor retail 82718220, destructor 82718388,
-// query 827183E8), so the class is still short of its real size.
+// The object at +0x38 is cBanQueryHelper.
 class cFriendBanList : public cSingleton<cFriendBanList>, public cUpdate
 {
 public:
@@ -85,7 +93,7 @@ public:
     typedef std::vector<XUID, Fun_Runtime::cAllocator<XUID, eMem_XboxLive> > tXuids;
 
     cFriendBanList();           // retail 82436818 todo: needs the +0x38 helper
-    virtual ~cFriendBanList();  // retail 82436968 (deleting, body inlined) todo: needs the +0x38 helper
+    virtual ~cFriendBanList();  // retail 82436968 (deleting, body inlined)
     virtual void Update();      // retail 82436BA8 (leaf, no .pdata) todo
 
     // Reports the cached ban state of xuid; an unknown one is queued (at most 4 at a time) and false returned.
@@ -96,7 +104,8 @@ public:
     tBanCounts m_BanCounts; // +0x18 PROVISIONAL name: positive answers per XUID; past 4 the XUID moves to m_Bans
                             // (its destructor folds with m_Bans')
     tXuids m_Queue;         // +0x24 PROVISIONAL name: XUIDs waiting for a query, reserved to 4
-    unsigned char m_Unknown30[0xA4 - 0x30]; // not modelled (holds the +0x38 helper); Instance() allocates 0xA8
+    unsigned char m_Unknown30[0x38 - 0x30];
+    cBanQueryHelper m_Helper; // +0x38; Instance() allocates 0xA8
 };
 
 // The pointer to OnSignInChanged inside m_SignInSlot needs the inheritance model before the class is complete.

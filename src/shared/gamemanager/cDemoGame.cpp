@@ -11,7 +11,7 @@ Fun_Runtime::cClass* cDemoGame::StaticCreateClass()
 }
 
 // retail 8238C350 (vtable +0x124)
-void cDemoGame::Virtual_124()
+void cDemoGame::Virtual_124(int)
 {
     m_pGameTimer->m_nState = 2;
     m_nEndTimer = m_pGameTimer->m_nUnknown20;

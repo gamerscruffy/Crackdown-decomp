@@ -109,7 +109,7 @@ public:
     void TeleportToNamedLocation(const char* pName);  // retail 82159510
     void DriveTrafficVehicle();                 // retail 82158748
     void SetGlobalGraphTracking(bool bEnabled); // retail 82159148
-    void StopGlobalGraphTracking();             // retail 821591B0, PROVISIONAL name, declared only
+    void StopGlobalGraphTracking();             // retail 821591B0, PROVISIONAL name
     Fun_Runtime::Vec3 RetHeadingDirection();                                    // retail 82155720
     Fun_Runtime::Vec3 RetPosFromYaw(float fDistance, float fYaw);                // retail 82156FE0
     Fun_Runtime::Vec3 RetPosFromDirection(float fDistance, sFloat3 vDirection);  // retail 82157068

@@ -1,0 +1,138 @@
+// Globals written by cGenCharProfile::HandleAttributes (822C3560). No names are evidenced; named by retail address.
+#pragma once
+#include "fundamental/Vector.h"
+
+struct sGenCharEntry // PROVISIONAL name: 8-byte table rows at 82D7AFF8
+{
+    int m_nUnknown00;
+    int m_nUnknown04;
+};
+
+extern sGenCharEntry g_aGenChar82D7AFF8[];
+extern unsigned short g_uGenChar82D7AFE0;
+extern float g_fGenChar82D7AE28;
+extern float g_fGenChar82D7AE2C;
+extern int g_nGenChar82D7AE30;
+extern int g_nGenChar82D7AE34;
+extern int g_nGenChar82D7AE38;
+extern int g_nGenChar82D7AE3C;
+extern int g_nGenChar82D7AE40;
+extern int g_nGenChar82D7AE44;
+extern int g_nGenChar82D7AE48;
+extern int g_nGenChar82D7AE4C;
+extern int g_nGenChar82D7AE50;
+extern int g_nGenChar82D7AE54;
+extern int g_nGenChar82D7AE58;
+extern int g_nGenChar82D7AE5C;
+extern int g_nGenChar82D7AE60;
+extern int g_nGenChar82D7AE64;
+extern int g_nGenChar82D7AE68;
+extern int g_nGenChar82D7AE6C;
+extern int g_nGenChar82D7AE70;
+extern int g_nGenChar82D7AE74;
+extern int g_nGenChar82D7AE78;
+extern int g_nGenChar82D7AE7C;
+extern int g_nGenChar82D7AE80;
+extern int g_nGenChar82D7AE84;
+extern int g_nGenChar82D7AE88;
+extern int g_nGenChar82D7AE8C;
+extern int g_nGenChar82D7AE90;
+extern int g_nGenChar82D7AE94;
+extern int g_nGenChar82D7AE98;
+extern int g_nGenChar82D7AE9C;
+extern int g_nGenChar82D7AEA0;
+extern int g_nGenChar82D7AEA4;
+extern int g_nGenChar82D7AEA8;
+extern int g_nGenChar82D7AEAC;
+extern int g_nGenChar82D7AEB0;
+extern int g_nGenChar82D7AEB4;
+extern int g_nGenChar82D7AEB8;
+extern int g_nGenChar82D7AEBC;
+extern int g_nGenChar82D7AEC0;
+extern int g_nGenChar82D7AEC4;
+extern int g_nGenChar82D7AEC8;
+extern int g_nGenChar82D7AECC;
+extern int g_nGenChar82D7AED0;
+extern int g_nGenChar82D7AED4;
+extern int g_nGenChar82D7AED8;
+extern int g_nGenChar82D7AEE0;
+extern int g_nGenChar82D7AEE4;
+extern int g_nGenChar82D7AEEC;
+extern int g_nGenChar82D7AEF0;
+extern int g_nGenChar82D7AEF8;
+extern int g_nGenChar82D7AEFC;
+extern int g_nGenChar82D7AF04;
+extern int g_nGenChar82D7AF08;
+extern int g_nGenChar82D7AF10;
+extern int g_nGenChar82D7AF14;
+extern int g_nGenChar82D7AF18;
+extern int g_nGenChar82D7AF1C;
+extern int g_nGenChar82D7AF20;
+extern int g_nGenChar82D7AF24;
+extern int g_nGenChar82D7AF28;
+extern int g_nGenChar82D7AF2C;
+extern int g_nGenChar82D7AF30;
+extern int g_nGenChar82D7AF34;
+extern int g_nGenChar82D7AF38;
+extern int g_nGenChar82D7AF3C;
+extern int g_nGenChar82D7AF40;
+extern int g_nGenChar82D7AF44;
+extern int g_nGenChar82D7AF48;
+extern float g_fGenChar82D7AF4C;
+extern float g_fGenChar82D7AF50;
+extern int g_nGenChar82D7AF54;
+extern int g_nGenChar82D7AF58;
+extern int g_nGenChar82D7AF5C;
+extern int g_nGenChar82D7AF60;
+extern int g_nGenChar82D7AF64;
+extern int g_nGenChar82D7AF68;
+extern int g_nGenChar82D7AF6C;
+extern float g_fGenChar82D7AF70;
+extern int g_nGenChar82D7AF74;
+extern int g_nGenChar82D7AF78;
+extern int g_nGenChar82D7AF7C;
+extern int g_nGenChar82D7AF80;
+extern int g_nGenChar82D7AF84;
+extern int g_nGenChar82D7AF88;
+extern int g_nGenChar82D7AF8C;
+extern int g_nGenChar82D7AF90;
+extern int g_nGenChar82D7AF94;
+extern int g_nGenChar82D7AF98;
+extern int g_nGenChar82D7AF9C;
+extern int g_nGenChar82D7AFA0;
+extern int g_nGenChar82D7AFA4;
+extern int g_nGenChar82D7AFA8;
+extern int g_nGenChar82D7AFAC;
+extern int g_nGenChar82D7AFB0;
+extern int g_nGenChar82D7AFB4;
+extern int g_nGenChar82D7AFB8;
+extern int g_nGenChar82D7AFBC;
+extern int g_nGenChar82D7AFC0;
+extern int g_nGenChar82D7AFC4;
+extern int g_nGenChar82D7AFC8;
+extern int g_nGenChar82D7AFCC;
+extern float g_fGenChar82D7AFD0;
+extern float g_fGenChar82D7AFD4;
+extern float g_fGenChar82D7AFD8;
+extern float g_fGenChar82D7AFDC;
+extern float g_fGenChar82D7AFE4;
+extern float g_fGenChar82D7AFE8;
+extern float g_fGenChar82D7AFEC;
+extern int g_nGenChar82D7AFF0;
+extern Fun_Runtime::Vec3 g_vGenChar82DE4FC0;
+extern Fun_Runtime::Vec3 g_vGenChar82DE4FD0;
+extern Fun_Runtime::Vec3 g_vGenChar82DE4FE0;
+extern Fun_Runtime::Vec3 g_vGenChar82DE4FF0;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5000;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5020;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5030;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5040;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5050;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5060;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5070;
+extern float g_fGenChar82DE5080;
+
+extern void sub_8254A580(void* p, unsigned int nBytes); // retail 8254A580 (byte-swaps words in place)
+extern void sub_82710430(void* pLinks, void* pEvent, const char* pName, const char* pType); // retail 82710430
+extern int sub_825D9A80(const void* pData); // retail 825D9A80
+extern int sub_822C5E30(void* pThis, const char* szName); // retail 822C5E30

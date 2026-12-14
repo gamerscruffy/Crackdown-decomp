@@ -26,7 +26,7 @@ public:
         }
         return Fun_Runtime::AllocateNormalForced(nSize, 16, m_MemType);
     }
-    void Init();                        // retail 821E37B0 (not decompiled yet): allocates the pool, threads the free list
+    void Init();                        // retail 821E37B0: allocates the pool, threads the free list
 
     char* m_pPool;                 // +0x00 pool memory
     void* m_pFreeList;             // +0x04 head of the free list

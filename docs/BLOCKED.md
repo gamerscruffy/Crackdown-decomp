@@ -183,3 +183,9 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 82373DD8 cExplosionManager ctor blocked: second base at 0x100 plus fixed-pool containers unmodelled.
 - 82510690 cPopulationManager ctor: allocates unmodeled cNetRoleObject-derived (0x1a0, sub-objects 82513DE8) and 0x600 object (82511460).
 - 824AC390 cLandVehicleProfile::HandleAttributes: post-loop needs vehicle wheel/engine layout (vslot 67, 824AB2E8, 824AAF88); dispatcher itself is simple range checks.
+- 82220578 cCharacterAnimSetManager handler: 38-case switch is easy (deg->rad 8206F070, stores 0x100..0x1E4/0xFC8..0xFD0), but then a CSystemCommands resource walk (GUID lookup, head/body/B_PSKL names) and SIMD sprite setup on unmodelled 0x28-byte pools at +0x16C/+0x174 (8233CCF0)
+- wcscmp (user decision): row/map 82ABAED0 is named wcscmp but folds A-Z (it is _wcsicmp); retail wcscmp is 82AB9D98. cParser::Is/Have (cParser.h) call 82ABAED0, so retail compares case-insensitively while our source says wcscmp. Also the only diff in 82321728 cConsoleCommand::Add. Fixing needs a tools/objdiff_map.txt edit.
+- Xui::*Element::ObjectProc (18): XUI runtime internals with unnamed callees/globals (e.g. 826EFF48); not modelled, left todo.
+- cGameManager::Virtual_110 823893E8: needs the character class (+0x1320, vtable +0x1EC) and callees 82503788, 82284948.
+- cGameBase::Virtual_10C 82396910: builds an unmodelled event struct (ctor 82317E18, 9+ args).
+- cRaceMission::cRaceMission (82205850): two 0xA18-byte sub-objects at +0x124/+0xB3C (ctor 821FE830: 10 wchar_t[128] lines filled by wsprintfW) are not modelled; existing members +0xB2C/+0xB30/+0x1544/+0x1548 fall inside them.

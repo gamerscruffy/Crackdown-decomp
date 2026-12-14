@@ -55,6 +55,17 @@ public:
 
 namespace GameRenderer { class cLODClump; }
 
+// PROVISIONAL name: two bounding points.
+struct sClumpBounds
+{
+    float m_fMin[4];
+    float m_fMax[4];
+};
+
+class cGameBase;
+// retail 82DE3F3C. PROVISIONAL type (compared by unique ID; used as the local player's object).
+extern cGameBase* g_pUnknown82DE3F3C;
+
 // A named point on an object, returned by cGameBase::Virtual_1A8; owner module unmodelled, names PROVISIONAL.
 class cAttachPoint
 {
@@ -133,7 +144,9 @@ public:
     virtual void Virtual_1B4();                           // +0x1B4 retail 82A25DD0
     virtual void Virtual_1B8();                           // +0x1B8 retail 827B76E8
     virtual void Virtual_1BC();                           // +0x1BC retail 82299000
-    virtual void Virtual_1C0();                           // +0x1C0 retail 82397648
+    virtual void Virtual_1C0(void* pUnknown);             // +0x1C0 retail 82397648
+    // retail 823976C8 PROVISIONAL: takes the clump's bounds as two points with w = 1.
+    void Unknown823976C8(const struct sClumpBounds& Bounds, void* pUnknown);
     virtual void Virtual_1C4();                           // +0x1C4 retail 82A25DD0
     virtual cTeam* RetTeam();                             // +0x1C8 retail 82299000 (default blr); script "RetTeam" (vcall thunk 821848D8, exposure 82151130)
 

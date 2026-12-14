@@ -92,3 +92,42 @@ void cSpinningPropPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern char Vtbl_820BE9DC[]; // retail 820BE9DC
+extern char Vtbl_820C1380[]; // retail 820C1380
+extern char Vtbl_820C1844[]; // retail 820C1844
+extern char Vtbl_820C185C[]; // retail 820C185C
+extern char Vtbl_820C1874[]; // retail 820C1874
+extern char Vtbl_820C187C[]; // retail 820C187C
+extern char Vtbl_820C1894[]; // retail 820C1894
+extern char Vtbl_820C18A0[]; // retail 820C18A0
+extern char Vtbl_820C18D4[]; // retail 820C18D4
+extern char Vtbl_820C35FC[]; // retail 820C35FC
+extern char Vtbl_820C5FFC[]; // retail 820C5FFC
+extern void sub_82522C40(void* pMem, GOM::cObjectPrototype* pProto); // retail 82522C40 (base constructor)
+
+// retail 825265D0 (no .pdata): constructs the object in place.
+cNonGameBase* cSpinningProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82522C40(p, pProto);
+        *(int*)p = (int)Vtbl_820C1380;
+        *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+        *(int*)(p + 0x880) = 0;
+        *(int*)(p + 0x18) = (int)Vtbl_820C1844;
+        *(int*)(p + 0x20) = (int)Vtbl_820C185C;
+        *(int*)(p + 0x34) = (int)Vtbl_820C1874;
+        *(int*)(p + 0x40) = (int)Vtbl_820C187C;
+        *(int*)(p + 0x1a0) = (int)Vtbl_820C1894;
+        *(int*)(p + 0x2d0) = (int)Vtbl_820C18A0;
+        *(int*)(p + 0x314) = (int)Vtbl_820C18D4;
+        *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+        *(int*)(p + 0x48c) = (int)Vtbl_820BE9DC;
+        *(int*)(p + 0x884) = 0;
+        *(int*)(p + 0x888) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\gamerenderer\cTestRenderer.cpp (part: the attribute parser only)
 #include "cTestRenderer.h"
+#include "cLODClump.h"
 
 void GameRenderer::cTestRenderer::HandleAttributes(const RWS::CAttributePacket& attr) // retail 823B5B50
 {
@@ -40,4 +41,30 @@ void GameRenderer::cTestRenderer::HandleAttributes(const RWS::CAttributePacket& 
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// ORIGINAL BUG: the search of the second list is discarded, so the clump is appended even if already there.
+void GameRenderer::cTestRenderer::RemoveRenderable(cLODClump* pLODClump) // retail 823B50E0
+{
+    cTestRenderer* pRenderer = g_pTestRenderer;
+    if (!pLODClump)
+        return;
+
+    if (g_Unknown82BA9C65)
+    {
+        cLODClump** pIt = std::find(pRenderer->m_ClumpList110.begin(), pRenderer->m_ClumpList110.end(), pLODClump);
+        if (pIt != pRenderer->m_ClumpList110.end())
+        {
+            pRenderer->m_ClumpList110.erase(pIt);
+            pLODClump->StopUsing();
+            cLODClump** pFound = pRenderer->m_ClumpList2060.begin();
+            while (pFound != pRenderer->m_ClumpList2060.end() && *pFound != pLODClump)
+                ++pFound;
+            pRenderer->m_ClumpList2060.push_back(pLODClump);
+            return;
+        }
+    }
+
+    cLODClumpListChange change = { pLODClump, 1 };
+    pRenderer->m_LODClumpListChanges.push_back(change);
 }

@@ -57,3 +57,32 @@ RWS::CAttributeHandler* cTargetMarker::MakeNew(const RWS::CAttributePacket& attr
     }
     return 0;
 }
+
+extern char Vtbl_82081AA0[]; // retail 82081AA0
+extern char Vtbl_82081C74[]; // retail 82081C74
+extern char Vtbl_82081C8C[]; // retail 82081C8C
+extern char Vtbl_82081CA4[]; // retail 82081CA4
+extern char Vtbl_82081CAC[]; // retail 82081CAC
+extern void sub_82394FE8(void* pMem, GOM::cObjectPrototype* pProto); // retail 82394FE8 (base constructor)
+
+// retail 821F2668 (no .pdata): constructs the object in place.
+cNonGameBase* cTargetMarker::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_82394FE8(p, pProto);
+        *(int*)(p + 0x18) = (int)Vtbl_82081C74;
+        *(int*)p = (int)Vtbl_82081AA0;
+        *(int*)(p + 0x20) = (int)Vtbl_82081C8C;
+        *(int*)(p + 0x34) = (int)Vtbl_82081CA4;
+        *(int*)(p + 0x40) = (int)Vtbl_82081CAC;
+        *(float*)(p + 0x1a0) = 0.0f;
+        *(float*)(p + 0x1a4) = 0.0f;
+        *(int*)(p + 0x1b0) = 0;
+        *(float*)(p + 0x1a8) = 0.0f;
+        *(char*)(p + 0x1b4) = -1;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

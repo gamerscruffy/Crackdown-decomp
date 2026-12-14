@@ -56,3 +56,41 @@ RWS::CAttributeHandler* cTransVehicleDamageProp::MakeNew(const RWS::CAttributePa
     }
     return 0;
 }
+
+extern char Vtbl_820BE9DC[]; // retail 820BE9DC
+extern char Vtbl_820BF010[]; // retail 820BF010
+extern char Vtbl_820BF488[]; // retail 820BF488
+extern char Vtbl_820BF4A0[]; // retail 820BF4A0
+extern char Vtbl_820BF4B8[]; // retail 820BF4B8
+extern char Vtbl_820BF4C0[]; // retail 820BF4C0
+extern char Vtbl_820BF4D8[]; // retail 820BF4D8
+extern char Vtbl_820BF4E4[]; // retail 820BF4E4
+extern char Vtbl_820BF518[]; // retail 820BF518
+extern char Vtbl_820C35FC[]; // retail 820C35FC
+extern char Vtbl_820C5FFC[]; // retail 820C5FFC
+extern void sub_8251DE60(void* pMem, GOM::cObjectPrototype* pProto); // retail 8251DE60 (base constructor)
+
+// retail 8251CD10 (no .pdata): constructs the object in place.
+cNonGameBase* cTransVehicleDamageProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        sub_8251DE60(p, pProto);
+        *(float*)(p + 0x8d4) = 0.0f;
+        *(int*)p = (int)Vtbl_820BF010;
+        *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+        *(int*)(p + 0x18) = (int)Vtbl_820BF488;
+        *(int*)(p + 0x20) = (int)Vtbl_820BF4A0;
+        *(int*)(p + 0x34) = (int)Vtbl_820BF4B8;
+        *(int*)(p + 0x40) = (int)Vtbl_820BF4C0;
+        *(int*)(p + 0x1a0) = (int)Vtbl_820BF4D8;
+        *(int*)(p + 0x2d0) = (int)Vtbl_820BF4E4;
+        *(int*)(p + 0x314) = (int)Vtbl_820BF518;
+        *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+        *(int*)(p + 0x48c) = (int)Vtbl_820BE9DC;
+        *(char*)(p + 0x8d0) = 0;
+        return (cNonGameBase*)p;
+    }
+    return 0;
+}

@@ -98,3 +98,20 @@ void cTransformingTruck::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern char* sub_824BDBA0(void* pMem, GOM::cObjectPrototype* pProto); // retail 824BDBA0 (constructor)
+
+// retail 82480FE0 (no .pdata): constructs in place and returns the cNonGameBase sub-object at +0x3630.
+cNonGameBase* cTransformingTruck::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    char* p = (char*)pMem;
+    if (p)
+    {
+        p = sub_824BDBA0(p, pProto);
+        if (p)
+        {
+            return (cNonGameBase*)(p + 0x3630);
+        }
+    }
+    return 0;
+}

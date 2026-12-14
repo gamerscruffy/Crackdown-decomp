@@ -64,7 +64,9 @@ struct sGameSessionPlaceholder
 };
 struct sGameManagerPlaceholder
 {
-    unsigned char m_Unknown00[0x328];
+    unsigned char m_Unknown00[0x321];
+    bool m_bUnknown321; // +0x321 cGameManager::Virtual_D8 tests it
+    unsigned char m_Unknown322[0x328 - 0x322];
     sGameSessionPlaceholder* m_pSession; // +0x328
 };
 extern sGameManagerPlaceholder* g_pGameManager82DE3EA0; // retail 82DE3EA0 PROVISIONAL name
@@ -190,6 +192,7 @@ public:
     virtual Fun_Runtime::Vec3 Virtual_B8(); // +0xB8 PROVISIONAL name; the script wrapper RetCentre (8239DA90) returns its result
     virtual const Fun_Runtime::Vec3& Virtual_BC(); // +0xBC PROVISIONAL name; the script wrapper RetLinearVelocity (8239DA28) copies it
     virtual float RetSpeedSquared() const; // +0xC0 name from the script registration at 82398350 (thunk 8239D728; const no-arg overload, line 0x70)
+    void Unknown82392140(); // retail 82392140, declared only
     virtual bool IsAlive(); // +0xC4 name from the script registration at 82398350 (thunk 8239D6A0)
     bool IsInsideAnyActivityVolume(); // retail 82399E88 (script name)
     virtual void Virtual_C8(); // +0xC8 PROVISIONAL name

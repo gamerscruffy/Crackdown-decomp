@@ -4,6 +4,8 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "fundamental/Vector.h"
+#include "ai/cInfo.h"
 
 #include "ai/missionmanager/cBaseMission.h"
 #include "ai/missionmanager/cMission.h"
@@ -49,6 +51,24 @@ bool cBaseMission::IsInside(cScriptHost* pHost)
 
 // retail 821FFAE0
 bool cBaseMission::IsCompressed() const { return m_nCompressState != 2; }
+
+// retail 821FF868
+cBaseMission::cBaseMission(int nUnknown28, const char* pInfoName)
+    : m_Position(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z()),
+      m_fRadius(250.0f), m_fHalfHeight(5000.0f), m_fBoundingRadius(250.0f), m_nUnknown5C(0), m_nUnknown60(0),
+      m_fUnknown64(0.0f), m_n64Unknown68(0), m_n64Unknown70(0), m_nUnknown78(0)
+{
+    m_pParent = reinterpret_cast<cBaseMission*>(nUnknown28);
+    if (*pInfoName)
+    {
+        cInfo* pInfo = cInfo::RetInfoByName(pInfoName);
+        if (pInfo)
+        {
+            m_Position = Fun_Runtime::Vec3(pInfo->m_vPosition[0], pInfo->m_vPosition[1], pInfo->m_vPosition[2]);
+            UpdateBounds();
+        }
+    }
+}
 
 // retail 821FFB00
 void cBaseMission::AddMission(cBaseMission* pMission)

@@ -51,13 +51,16 @@ public:
     float m_fUnknown7C;
     float m_fUnknown80;
     float m_fUnknown84;
-    unsigned char m_Unknown0088[0x2060 - 0x88];
+    unsigned char m_Unknown0088[0x110 - 0x88];
+    Fun_Runtime::cVectorip<cLODClump*, 256> m_ClumpList110;    // +0x110 PROVISIONAL offset name; capacity not verified
+    unsigned char m_Unknown0520[0x2060 - 0x520];
     Fun_Runtime::cVectorip<cLODClump*, 256> m_ClumpList2060;   // +0x2060 (Burn: one of the cVectorip<cLODClump*,512> lists)
     unsigned char m_Unknown2870[0x9DA0 - 0x2870]; // size of the list above not verified
     Fun_Runtime::cVectorip<cLODClumpListChange, 3000> m_LODClumpListChanges; // Burn name; capacity from Burn; // +0x9DA0 8-byte entries {clump, op}; PROVISIONAL
 };
 
 extern cTestRenderer* g_pTestRenderer; // retail 82DE2704
+extern unsigned char g_Unknown82BA9C65;  // retail 82BA9C65 PROVISIONAL address name (tested by RemoveRenderable)
 } // namespace GameRenderer
 
 #endif

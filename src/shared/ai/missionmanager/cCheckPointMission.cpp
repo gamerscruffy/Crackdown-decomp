@@ -4,6 +4,8 @@
 
 #include "ai/missionmanager/cCheckPointMission.h"
 #include "gangmanager/cGangInfo.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 
 extern int g_nUnknown82D333A4;                        // retail 82D333A4
 extern unsigned char* g_pUnknown82DE2674;             // retail 82DE2674
@@ -44,6 +46,26 @@ void sub_8220E740(char* p)
     if (*(unsigned char*)(p + 0xD0))
         ((cScriptHost*)(p - 0x1C))->NotifyCustomEvent(0x3F0);
     sub_82201968(p);
+}
+
+// retail 8220E8C0: stops and releases the check point's effect.
+// retail 8220EA20
+
+bool cCheckPointParticipant::IsLocalPlayer()
+{
+    cGameBase* pObject = static_cast<cGameBase*>(m_Object.m_pPtr);
+    return pObject && pObject->RetUniqueID() == g_pUnknown82DE3F3C->RetUniqueID();
+}
+
+cCheckPointInfo::~cCheckPointInfo()
+{
+    VFX::cParticleEffectInstance* pEffect = reinterpret_cast<VFX::cParticleEffectInstance*>(m_nUnknown10);
+    if (pEffect)
+    {
+        VFX::cParticleEffectManager::ms_pInstance->TerminateParticleEffect(pEffect);
+        reinterpret_cast<VFX::cParticleEffectInstance*>(m_nUnknown10)->Release();
+        m_nUnknown10 = 0;
+    }
 }
 
 // retail 8220DEB8: script "InitCheckPointMission".

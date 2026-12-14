@@ -18,12 +18,22 @@ struct sDirection2D
 {
     float x;
     float y;
+    sDirection2D() : x(0.0f), y(0.0f) {}
 };
 sDirection2D HeadingToDirection2D(float fRadians); // retail 821F4E18 PROVISIONAL name
 // retail 82186568 PROVISIONAL name: x, y and z each within fTolerance.
 bool IsNearlyEqual(const Fun_Runtime::Vec3& vA, const Fun_Runtime::Vec3& vB, float fTolerance);
 
 class cAiTargetStack;
+
+// PROVISIONAL (module unmodelled): a lazily built 0x54-byte singleton (accessor 82A13D68, constructor 82A13778). The
+// item checks below only run when 82178CA8 allows it, and report back through 82A13468.
+struct cUnknown82A13778
+{
+    bool Unknown82178CA8(int nUnknown200, int nUnknown9D4);
+    void Unknown82A13468(int nUnknown200, int nUnknown9D4);
+};
+cUnknown82A13778* RetUnknown82A13D68();
 
 class cAiTargetInfo : public cScriptHost, public Network::cNetRoleObject
 {
@@ -110,6 +120,10 @@ public:
     void UpdateAreaVehicleInfo();         // retail 821EF9D0 (RuffKing name); eAreaVehicleChecks
     void UpdateDangerousObjectInfo();     // retail 821EFB00 PROVISIONAL name; eDangerousObjectChecks
     void UpdateLeanOverWallInfo();        // retail 821EFC28 PROVISIONAL name; eLeanOverWallChecks
+    void CalcInventoryWeaponInfo();                // retail 821F0720 PROVISIONAL name, declared only
+    void CalcAreaWeaponInfo(float fUnknown);       // retail 821F0998 PROVISIONAL name, declared only
+    void CalcAreaVehicleInfo(float fUnknown);      // retail 821F0E70 PROVISIONAL name, declared only
+    void CalcDangerousObjectInfo();                // retail 821F1388 PROVISIONAL name, declared only
     void Reveal();                  // retail 821EE168
     void SetFlags(unsigned int nFlags);   // retail 821F1AF0
     void ClearFlags(unsigned int nFlags); // retail 821F2070

@@ -6,6 +6,7 @@
 #include "vfx/ParticleSystem/cParticleEffectResource.h"
 #include "vfx/ParticleSystem/particleeffectdata.h"
 #include "vfx/VFXTexture.h"
+#include "gameobjectmanager/cGameBase.h"
 #include "rws/attributes.h"
 #include "rws/classfactory.h"
 #include "rws/message.h"
@@ -703,5 +704,25 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cParticleEffectManager_cNonG
 
 // retail 82B41170: static initialiser registering the class with the RWS class factory (object 831982FE).
 RWS_REGISTERCLASS(cParticleEffectManager, 0x3F0);
+
+// retail 825E4468
+void cParticleEffectManager::AttachParticles(void* pObjectUntyped, wchar_t* sArgs)
+{
+    if (wcslen(sArgs) != 0)
+    {
+        char szName[256];
+        wcstombs(szName, sArgs, sizeof(szName));
+        int nEffectId = ms_pInstance->RetEffectId(szName);
+        if (nEffectId != -1 && g_pUnknown82DE3F3C)
+        {
+            char* pRef = reinterpret_cast<cUnknownEffectTargetRef*>(g_pUnknown82DE3F3C)->m_pTarget124;
+            cUnknownEffectTarget* pTarget = reinterpret_cast<cUnknownEffectTarget*>(pRef ? pRef - 0x20 : 0);
+            if (pTarget)
+            {
+                pTarget->Unknown822A5190(nEffectId, 0.0f, 1, 0);
+            }
+        }
+    }
+}
 
 } // namespace VFX

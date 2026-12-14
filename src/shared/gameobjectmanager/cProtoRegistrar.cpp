@@ -12,8 +12,10 @@ cSpawnFunctionTable& RetSpawnFunctionTable()
     return s_Table;
 }
 
-// TODO retail 82393670 (cProtoRegistrar::cProtoRegistrar, 200 bytes) is Insert(&cls, pSpawn) on the table, but defining it
-// here makes LTCG inline it into the 73 registrar initialisers and un-match them (-71 matched); retail keeps it out of
-// line. Blocker: no non-fake way found yet to keep it out of line (a compiler quirk of Insert's size under /GL).
+// retail 82393670. noinline: without it LTCG inlines this into the registrar initialisers, which call it in retail.
+__declspec(noinline) cProtoRegistrar::cProtoRegistrar(const Fun_Runtime::cClass& cls, SpawnFromPrototypeFn pSpawn)
+{
+    RetSpawnFunctionTable().InsertInline(&cls, pSpawn);
+}
 
 } // namespace GOM

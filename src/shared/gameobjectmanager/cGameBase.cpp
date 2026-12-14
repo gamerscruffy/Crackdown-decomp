@@ -404,3 +404,57 @@ bool cGameBase::IsInCone(sFloat3 vPosition, float fDegrees)
 {
     return IsInCone(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), fDegrees * 0.017453f);
 }
+
+void sub_82257BE0(int nAudioHandle); // retail 82257BE0
+
+// retail 82395F48
+cGameBase::~cGameBase()
+{
+    if (m_nAudioHandle >= 0)
+    {
+        sub_82257BE0(m_nAudioHandle);
+        m_nAudioHandle = -8;
+    }
+}
+
+// retail 8239A070 (PROVISIONAL name): the offset as a point, transformed by the frame when there is one.
+Fun_Runtime::Vec3 cAttachPoint::RetWorldPosition()
+{
+    Fun_Runtime::Vec3 vResult;
+    if (m_pFrame == 0)
+    {
+        vResult.X() = m_vecOffset.X();
+        vResult.Y() = m_vecOffset.Y();
+        vResult.Z() = m_vecOffset.Z();
+        vResult.m_Vector.w = 1.0f;
+    }
+    else
+    {
+        Fun_Runtime::Vec3 v(m_vecOffset.X(), m_vecOffset.Y(), m_vecOffset.Z());
+        v.m_Vector.w = 1.0f;
+        Fun_Runtime::Mtx m = *(const Fun_Runtime::Mtx*)static_cast<cGameBase*>(m_pFrame)->Virtual_150();
+        vResult.m_Vector.w = 1.0f;
+        v.m_Vector = XMVector3Transform(v.m_Vector, m.m_Matrix);
+        vResult.X() = v.X();
+        vResult.Y() = v.Y();
+        vResult.Z() = v.Z();
+    }
+    return vResult;
+}
+
+// retail 82397648
+void cGameBase::Virtual_1C0(void* pUnknown)
+{
+    sClumpBounds Bounds;
+    Bounds.m_fMin[3] = 1.0f;
+    Bounds.m_fMax[3] = 1.0f;
+    const GameRenderer::cClumpInfo* pInfo = m_pClump->m_LODClumps[GameRenderer::g_nGameIndex].m_pClumpInfo;
+    Bounds.m_fMin[0] = pInfo->m_vBoundsMin.x;
+    Bounds.m_fMin[1] = pInfo->m_vBoundsMin.y;
+    Bounds.m_fMin[2] = pInfo->m_vBoundsMin.z;
+    Bounds.m_fMax[0] = pInfo->m_vBoundsMax.x;
+    Bounds.m_fMax[1] = pInfo->m_vBoundsMax.y;
+    Bounds.m_fMax[2] = pInfo->m_vBoundsMax.z;
+    Unknown823976C8(Bounds, pUnknown);
+}
+

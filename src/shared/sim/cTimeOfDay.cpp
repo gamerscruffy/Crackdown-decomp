@@ -7,6 +7,10 @@
 #include "rws/attributes.h"
 #include "fundamental/cClass.h"
 #include "sim/cTimeOfDay.h"
+#include <new>
+#include "ai/cAiManager.h"
+#include "ai/aieventmanager/cAIEvent.h"
+#include "rws/message.h"
 #include <math.h>
 
 Fun_Runtime::cClass* cTODNotification::StaticCreateClass()
@@ -143,4 +147,70 @@ void cTimeOfDay::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// PROVISIONAL class and message names: AIE_TODDAWN / AIE_TODDUSK events (size 0x40) with this object as source; each
+// class only overrides RetScriptTypeRegistration (vtables 820C98E0 / 820C98BC).
+class cTodDawnEvent : public cAIEvent
+{
+public:
+    __forceinline cTodDawnEvent(cScriptHost* pSource) : cAIEvent(AIE_TODDAWN, pSource) {}
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; } // retail 82565268
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C6397C
+};
+
+class cTodDuskEvent : public cAIEvent
+{
+public:
+    __forceinline cTodDuskEvent(cScriptHost* pSource) : cAIEvent(AIE_TODDUSK, pSource) {}
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; } // retail 82565258
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C63958
+};
+
+namespace RWS
+{
+extern CEventId iMsgTimeOfDayDawn; // retail 830C0590
+extern CEventId iMsgTimeOfDayDusk; // retail 830C0598
+}
+
+// retail 82566E28
+void cTimeOfDay::OnDawn()
+{
+    // +0x1CC of the AI manager is not modelled yet.
+    if (cAiManager::ms_pInstance != 0 && *(const int*)((const char*)cAiManager::ms_pInstance + 0x1CC) != 0)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            // The cScriptHost base sits at +0x20 (unmodelled base chain). Explicit placement as in NotifyCustomEvent.
+            cTodDawnEvent* pEvent = (cTodDawnEvent*)g_AIEventPool.Allocate(sizeof(cTodDawnEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTodDawnEvent(this != 0 ? (cScriptHost*)((char*)this + 0x20) : 0);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+    RWS::CMsg msg(RWS::iMsgTimeOfDayDawn, 0);
+    RWS::SendMsg(msg);
+}
+
+// retail 82566F20
+void cTimeOfDay::OnDusk()
+{
+    if (cAiManager::ms_pInstance != 0 && *(const int*)((const char*)cAiManager::ms_pInstance + 0x1CC) != 0)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTodDuskEvent* pEvent = (cTodDuskEvent*)g_AIEventPool.Allocate(sizeof(cTodDuskEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTodDuskEvent(this != 0 ? (cScriptHost*)((char*)this + 0x20) : 0);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+    RWS::CMsg msg(RWS::iMsgTimeOfDayDusk, 0);
+    RWS::SendMsg(msg);
 }

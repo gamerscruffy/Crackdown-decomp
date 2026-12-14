@@ -5,6 +5,7 @@
 #ifndef CACTIVITYMANAGER_H
 #define CACTIVITYMANAGER_H
 
+#include <map>
 #include "fundamental/Vector.h"
 
 class cNonGameBase;
@@ -22,7 +23,9 @@ public:
     // byte at +0x28) answers its vtable slot +0x0C with true for vPosition. cTeam::IsAnyoneWithinActivityVolume
     // calls it on element 0, so this element may be CD1's activity volume list rather than a persistence controller.
     bool IsPositionInside(const Fun_Runtime::Vec3& vPosition);
-    unsigned char m_Unknown00[0xA0];
+    unsigned char m_Unknown00[0x70];
+    std::map<int, cNonGameBase*> m_Objects; // +0x70 PROVISIONAL name and value type: keyed by RetUniqueID
+    unsigned char m_Unknown7C[0xA0 - 0x7C];
 };
 
 // PROVISIONAL names: two counted persistence slots, whose maximum cPersistenceProfile tunes.
@@ -30,7 +33,13 @@ class cPersistenceSlots
 {
 public:
     void SetMaximum(unsigned int nMaximum, int nSlot); // retail 82138170, PROVISIONAL name
-    unsigned char m_Unknown00[0x2C];
+    unsigned char m_Unknown00[4];
+    struct sSlot
+    {
+        unsigned char m_Unknown00[0xC];
+        int m_nCount;            // +0x0C
+        unsigned int m_nMaximum; // +0x10
+    } m_aSlots[2]; // +0x04
 };
 
 // PROVISIONAL names: the three sets the profile tunes.
