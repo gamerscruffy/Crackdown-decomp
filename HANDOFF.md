@@ -4,5 +4,5 @@ Next family: declared-but-unwritten functions (`python work/declared_todo.py`); 
 After that: `Xui::*Element::ObjectProc` (smallest 826D1B68, 826EFF48; needs XuiTextElement modelled) or the 6 `vector deleting destructor` rows.
 Ruled out: RetTypeFlag variants, OutputString index order, cParser::InitString, near3 diffs, basic_filebuf<char>, noinline operator delete, libreloc 826B31D8/826B3290.
 classfactory.cpp is `#if 0` on purpose (its ctor breaks ~190 static-init matches). work/pn/{ccw.cpp.new,*.hold} unfinished.
-Delete (user): src/shared/core/PartName.{h,cpp}, src/xdk/libcpMT/filebuf.cpp. 15 .trail/learnings show deleted in the tree (not mine; don't stage).
+Delete (user): src/shared/core/PartName.{h,cpp}, src/xdk/libcpMT/filebuf.cpp. 16 .trail/learnings show deleted in the tree (not mine; don't stage).
 Build: `python -I work/runbuild.py --all --update` (background); match >= 12078; compare total too.
