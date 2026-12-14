@@ -8,10 +8,12 @@
 struct sDefaults_82C3E11C { int n; int m_Unknown4[3]; float f; };
 extern sDefaults_82C3E11C g_Defaults82C3E11C;
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "gameobjectmanager/cGameBase.h"
 
 class cGrenade
 {
 public:
+    void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82362490 PROVISIONAL name
     cGrenade(const RWS::CAttributePacket& attr); // retail 823631B0 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363238 (non-virtual here: the base chain is unmodelled)
@@ -108,4 +110,18 @@ void cGrenade::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern void sub_82481BB8(void* pThis, const void* pData); // retail 82481BB8
+
+// retail 82362490
+void cGrenade::InitFromPrototype(const cGameBasePrototype* pPrototype)
+{
+    char* p = (char*)this;
+    const char* pProto = (const char*)pPrototype;
+    ((cGameBase*)this)->InitFromPrototype(pPrototype);
+    sub_82481BB8(p + 0x1b0, pProto + 0xe0);
+    *(float*)(p + 0x33c) = *(const float*)(pProto + 0x1e0);
+    *(int*)(p + 0x520) = *(const int*)(pProto + 0x248);
+    *(int*)(p + 0x538) = *(const int*)(*(char**)(p + 0x98) + 0x2a0);
 }

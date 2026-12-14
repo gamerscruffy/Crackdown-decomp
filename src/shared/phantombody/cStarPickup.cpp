@@ -13,6 +13,8 @@ public:
     // retail 8247E010. Builds the class descriptor on first use: class ID 268, size 0x210.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247DFF0 (no .pdata)
+public:
+    void InitFromPrototype(const struct cGameBasePrototype* pPrototype); // retail 8247E4A0
 };
 
 Fun_Runtime::cClass* cStarPickup::StaticCreateClass()
@@ -93,4 +95,18 @@ void cStarPickupPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 8247E4A0 (vtable +0x34)
+void cStarPickup::InitFromPrototype(const cGameBasePrototype* pPrototype)
+{
+    reinterpret_cast<cGameBase*>(this)->InitFromPrototype(pPrototype);
+    char* p = reinterpret_cast<char*>(this);
+    const char* pProto = reinterpret_cast<const char*>(pPrototype);
+    p[0x1c1] = pProto[0xe0];
+    p[0x1c2] = pProto[0xe1];
+    *reinterpret_cast<__vector4*>(p + 0x1f0) = *reinterpret_cast<const __vector4*>(pProto + 0x100);
+    *reinterpret_cast<float*>(p + 0x1e4) = *reinterpret_cast<const float*>(pProto + 0xf0);
+    *reinterpret_cast<float*>(p + 0x200) = *reinterpret_cast<const float*>(pProto + 0x110);
+    *reinterpret_cast<float*>(p + 0x204) = *reinterpret_cast<const float*>(pProto + 0x114);
 }

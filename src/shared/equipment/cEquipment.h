@@ -15,6 +15,9 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352CD0 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82355850 (non-virtual here: this class is modelled without its members)
+public:
+    bool EnterPhysicalState(); // retail 82354810
+    Fun_Runtime::RetVal Term(); // retail 82353B60
 };
 
 extern Fun_Runtime::cClass* g_pClass_cEquipment; // retail 8306BBFC (cEquipment.cpp) PROVISIONAL name

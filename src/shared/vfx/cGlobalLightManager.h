@@ -73,7 +73,15 @@ extern sLightSlots* g_pLightSlots; // retail 82DE42A8
 class cGlobalLightFactory
 {
 public:
-    void Free(cGlobalLight* pLight); // retail 82375E30 PROVISIONAL name, declared only
+    void Free(cGlobalLight* pLight); // retail 82375E30 PROVISIONAL name
+
+    // PROVISIONAL names: a ring of free light pointers.
+    unsigned char m_Unknown00[4];
+    unsigned int m_nCapacity;  // +0x04
+    int m_nAllocated;          // +0x08
+    unsigned char m_Unknown0C[4];
+    unsigned int m_nFreeIndex; // +0x10
+    cGlobalLight** m_apFree;   // +0x14
 };
 extern cGlobalLightFactory g_GlobalLightFactory; // retail 82C70C40
 

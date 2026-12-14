@@ -14,6 +14,8 @@ public:
     // retail 82523610. Builds the class descriptor on first use: class ID 4126, size 0x910.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82523388 (no .pdata)
+public:
+    void InitFromPrototype(const struct cPropPrototypeUnknown* pPrototype); // retail 82524270
 };
 
 Fun_Runtime::cClass* cPrismaticProp::StaticCreateClass()
@@ -82,4 +84,41 @@ cPrismaticProp::cPrismaticProp(const RWS::CAttributePacket& attr)
     *(float*)(p + 0x2b4) = 10.0f;
     *(float*)(p + 0x2b8) = 10.0f;
     *(float*)(p + 0x2bc) = 2.0f;
+}
+
+#include <vectorintrinsics.h>
+class cProp
+{
+public:
+    void InitFromPrototype(const cPropPrototypeUnknown* pPrototype); // retail 82517D48
+};
+extern void sub_8237DAB8(void** pp, void* pOld);
+
+// retail 82524270 (vtable +0x34)
+void cPrismaticProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
+{
+    reinterpret_cast<cProp*>(this)->InitFromPrototype(pPrototype);
+    char* pThis = reinterpret_cast<char*>(this);
+    const __vector4* pSrc = reinterpret_cast<const __vector4*>(pThis + 0x110);
+    __vector4* pDst = reinterpret_cast<__vector4*>(pThis + 0x880);
+    pDst[0] = pSrc[0];
+    pDst[1] = pSrc[1];
+    pDst[2] = pSrc[2];
+    pDst[3] = pSrc[3];
+    typedef void (*tThisFn)(void*);
+    (*reinterpret_cast<tThisFn**>(this))[0x4AC / 4](this);
+    void** pp = reinterpret_cast<void**>(pThis + 0x840);
+    void* pOld = *pp;
+    if (pOld != 0)
+    {
+        typedef void (*tReleaseFn)(void*, void**);
+        (*reinterpret_cast<tReleaseFn**>(pOld))[1](pOld, pp);
+        *pp = 0;
+    }
+    if (pThis[0xBB] & 1)
+    {
+        (*reinterpret_cast<tThisFn**>(this))[0x474 / 4](this);
+        (*reinterpret_cast<tThisFn**>(this))[0x470 / 4](this);
+    }
+    sub_8237DAB8(pp, pOld);
 }

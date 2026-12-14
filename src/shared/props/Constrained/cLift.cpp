@@ -17,6 +17,8 @@ public:
     // retail 82530C30. Builds the class descriptor on first use: class ID 4139, size 0x970.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82530BD0 (no .pdata)
+public:
+    void InitFromPrototype(const void* pPrototype); // retail 82532108
 };
 
 Fun_Runtime::cClass* cLift::StaticCreateClass()
@@ -95,4 +97,17 @@ void cLiftPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
     *(float*)(p + 0x2b8) = 3.5f;
+}
+
+extern void sub_82524270(void* pThis, const void* pPrototype);
+extern void sub_82525130(void* pThis);
+
+// retail 82532108 (vtable +0x34)
+void cLift::InitFromPrototype(const void* pPrototype)
+{
+    sub_82524270(this, pPrototype);
+    int nValue = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(pPrototype) + 0x2cc);
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x920) = nValue;
+    if (nValue != 0)
+        sub_82525130(this);
 }

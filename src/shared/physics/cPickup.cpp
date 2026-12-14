@@ -15,6 +15,8 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824EEE08
     // retail 824EFCF0. Builds the class descriptor on first use: class ID 274, size 0x140.
     static Fun_Runtime::cClass* StaticCreateClass();
+public:
+    Fun_Runtime::RetVal Term(); // retail 824EFF08
 };
 
 cPickup::~cPickup() // retail 824EFE68
@@ -83,3 +85,28 @@ Fun_Runtime::RetVal cPickup::Init(const RWS::CAttributePacket& attr)
 
 // retail 82B2C580: cPickup inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPickup_cNonGameBase(*cPickup::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern void sub_827101E0(void* pList, void* pArg);
+extern char g_Unknown831A4680[];
+extern void* g_pUnknown82D9D8F0;
+extern void sub_825E3F38(void* pManager, void* pEffect);
+extern void sub_822052C8(void* pEffect, int nFlags);
+extern Fun_Runtime::RetVal g_Ret83098208;
+
+// retail 824EFF08 (vtable +0x18)
+Fun_Runtime::RetVal cPickup::Term()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    sub_827101E0(pThis + 0x18, g_Unknown831A4680);
+    void** ppEffect = reinterpret_cast<void**>(pThis + 0x124);
+    if (*ppEffect != 0)
+    {
+        sub_825E3F38(g_pUnknown82D9D8F0, *ppEffect);
+        char* pEffect = reinterpret_cast<char*>(*ppEffect);
+        if (--*reinterpret_cast<int*>(pEffect + 0x8C) == 0)
+            sub_822052C8(pEffect, 1);
+        *ppEffect = 0;
+    }
+    cNonGameBase::Term();
+    return g_Ret83098208;
+}

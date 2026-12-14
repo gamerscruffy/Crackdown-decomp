@@ -30,6 +30,10 @@ public:
     // retail 824F2EB8. Builds the class descriptor on first use: class ID 4, size 0x1730.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 824F2DA8 (no .pdata)
+public:
+    void PostTickUpdate(float fTime); // retail 825032F8
+public:
+    void PreTickUpdate(float fTime); // retail 82500DA8
 };
 
 #endif // CPLAYER_H

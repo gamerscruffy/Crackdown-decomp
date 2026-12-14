@@ -31,6 +31,8 @@ public:
     // retail 82597548. Builds the class descriptor on first use: class ID 14, size 0x900.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82593518 (no .pdata)
+public:
+    Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82597790
 };
 
 #endif // CVEHICLECONTROLLER_H

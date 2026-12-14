@@ -15,6 +15,8 @@ public:
     // retail 8252FF48. Builds the class descriptor on first use: class ID 4132, size 0x920.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252FE80 (no .pdata)
+public:
+    bool EnterPhysicalState(); // retail 82530220
 };
 
 Fun_Runtime::cClass* cAgencyGaragePlatform::StaticCreateClass()
@@ -94,4 +96,15 @@ cNonGameBase* cAgencyGaragePlatform::SpawnFromPrototype(GOM::cObjectPrototype* p
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+extern bool sub_82523120(void* pThis);
+
+// retail 82530220 (vtable +0x1C)
+bool cAgencyGaragePlatform::EnterPhysicalState()
+{
+    bool bResult = sub_82523120(this);
+    typedef void (*tVirtual28C)(cAgencyGaragePlatform* pThis, int a, int b, int c);
+    (*reinterpret_cast<tVirtual28C**>(this))[0x28c / 4](this, 8, 1, 1);
+    return bResult;
 }

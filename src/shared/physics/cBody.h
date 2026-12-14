@@ -14,6 +14,9 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247F788 (no .pdata)
     bool IsUpsideDown(); // retail 82483C88 (script "IsUpsideDown")
+public:
+    Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 824817B8
+    bool EnterPhysicalState(); // retail 82481D80
 };
 
 #endif // CBODY_H

@@ -40,6 +40,11 @@ public:
     bool IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget); // retail 824876E0
     virtual bool IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget,
                                  Fun_Runtime::Vec3& vHit, int& nHit, char& nSurface); // +0x3C0
+public:
+    Fun_Runtime::RetVal Term(); // retail 822B8A70
+    Fun_Runtime::RetVal TermForReuse(); // retail 822B8AE0
+public:
+    Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 82484D88
 };
 
 #endif // CDYNAMICBODY_H

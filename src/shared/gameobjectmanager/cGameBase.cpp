@@ -458,3 +458,18 @@ void cGameBase::Virtual_1C0(void* pUnknown)
     Unknown823976C8(Bounds, pUnknown);
 }
 
+extern bool sub_82399A10(void* pThis);
+
+// retail 82486AD8 (vtable +0x78)
+bool cGameBase::EnterRenderableState()
+{
+    bool bResult = sub_82399A10(this);
+    if (bResult)
+    {
+        typedef bool (*tVirtual3F0)(cGameBase* pThis);
+        typedef void (*tVirtual3FC)(cGameBase* pThis);
+        if ((*reinterpret_cast<tVirtual3F0**>(this))[0x3f0 / 4](this))
+            (*reinterpret_cast<tVirtual3FC**>(this))[0x3fc / 4](this);
+    }
+    return bResult;
+}

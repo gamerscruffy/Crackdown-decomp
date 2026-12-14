@@ -94,6 +94,8 @@ public:
 
     // +0x114 PROVISIONAL name (the members past cNonGameBase are not modelled).
     cGangInfo* RetGangInfo() const { return *reinterpret_cast<cGangInfo* const*>(reinterpret_cast<const char*>(this) + 0x114); }
+public:
+    Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 822B6A18
 };
 
 #endif // CCHARACTERINTERFACE_H

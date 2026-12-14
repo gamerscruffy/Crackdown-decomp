@@ -12,6 +12,11 @@ public:
     // retail 824CCE08. Builds the class descriptor on first use: class ID 17, size 0x1DC0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480E88 (no .pdata)
+public:
+    bool EnterPhysicalState(); // retail 824CD068
+public:
+    void TickUpdate(float fDeltaTime); // retail 824CD2A8
+    bool IsUnknown1BA0Set() const { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x1BA0) != 0; } // PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cTruck::StaticCreateClass()
@@ -54,4 +59,44 @@ RWS::CAttributeHandler* cTruck::MakeNew(const RWS::CAttributePacket& attr) // re
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern bool sub_824C39D0(void* pThis);
+extern void sub_8298B688(void* pA, void* pB);
+
+// retail 824CD068 (vtable +0x1C)
+bool cTruck::EnterPhysicalState()
+{
+    bool bResult = sub_824C39D0(this);
+    char* pThis = reinterpret_cast<char*>(this);
+    if (bResult && (*reinterpret_cast<char**>(pThis + 0x11E0))[0x438] != 0)
+        sub_8298B688(*reinterpret_cast<void**>(pThis + 0x2A4), pThis + 0x1BB0);
+    typedef void (*tVirtual)(void* pThis);
+    (*reinterpret_cast<tVirtual**>(this))[0x5E0 / 4](this);
+    return bResult;
+}
+
+extern void sub_824CF5B0(void* pThis);
+extern void sub_824C74F8(void* pThis, float fDeltaTime);
+
+// retail 824CD2A8 (vtable +0x58)
+void cTruck::TickUpdate(float fDeltaTime)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    typedef bool (*tBoolFn)(void*);
+    typedef void (*tThisFn)(void*);
+    int nState = *reinterpret_cast<int*>(pThis + 0x2C4);
+    if (nState != 0 && IsUnknown1BA0Set())
+    {
+        sub_824CF5B0(this);
+    }
+    else if (nState == 0)
+    {
+        if ((*reinterpret_cast<tBoolFn**>(this))[0x1E0 / 4](this)
+            && !(*reinterpret_cast<tBoolFn**>(this))[0x498 / 4](this) && !IsUnknown1BA0Set())
+        {
+            (*reinterpret_cast<tThisFn**>(this))[0x5E0 / 4](this);
+        }
+    }
+    sub_824C74F8(this, fDeltaTime);
 }

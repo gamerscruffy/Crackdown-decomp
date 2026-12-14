@@ -16,6 +16,8 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480970 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824C5378 (non-virtual here: the base chain is unmodelled)
+public:
+    bool EnterPhysicalState(); // retail 824C39D0
 };
 
 Fun_Runtime::cClass* cCar::StaticCreateClass()
@@ -86,4 +88,20 @@ void cCar::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern bool sub_824C7210(void* pThis);
+extern void sub_824D6EB0(void* pThis);
+
+// retail 824C39D0 (vtable +0x1C)
+bool cCar::EnterPhysicalState()
+{
+    if (sub_824C7210(this))
+    {
+        reinterpret_cast<char*>(this)[0x17F0] = 0;
+        if (reinterpret_cast<char*>(this)[0xBF0] != 0)
+            sub_824D6EB0(this);
+        return true;
+    }
+    return false;
 }

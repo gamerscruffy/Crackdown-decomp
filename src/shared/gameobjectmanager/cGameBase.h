@@ -183,6 +183,8 @@ public:
     float m_fFullHealth;                      // +0x194
     float m_fFullHealthMultiplier;                      // +0x198 starts as 1.0
     unsigned char m_Unknown19C[4];            // +0x19C
+public:
+    bool EnterRenderableState(); // retail 82486AD8 PROVISIONAL owner: held by many cGameBase subclass vtables
 };
 
 // Script wrapper registered as "SetFullHealthMultiplier" (retail 8239DBF0).

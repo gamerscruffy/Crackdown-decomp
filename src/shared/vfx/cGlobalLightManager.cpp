@@ -40,6 +40,17 @@ public:
 // retail 82B40368: cGlobalLightManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGlobalLightManager_cNonGameBase(*cGlobalLightManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
+// retail 82375E30
+void cGlobalLightFactory::Free(cGlobalLight* pLight)
+{
+    pLight->~cGlobalLight();
+    m_apFree[m_nFreeIndex] = pLight;
+    m_nFreeIndex++;
+    m_nAllocated--;
+    if (m_nFreeIndex >= m_nCapacity)
+        m_nFreeIndex = 0;
+}
+
 // retail 825B9ED0
 char cGlobalLightManager::RetTypeFlag(const char* pType)
 {

@@ -5,6 +5,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/cGameBase.h"
 
 class cAmmoBox
 {
@@ -13,6 +14,7 @@ public:
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82355F70 (non-virtual here: the base chain is unmodelled)
     // retail 82355D18. Builds the class descriptor on first use: class ID 129, size 0x4F0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82355E80 PROVISIONAL name
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82355C48 (no .pdata)
 };
 
@@ -70,6 +72,21 @@ bool sub_82354AB8(void* p)
 }
 
 extern void sub_82355850(void* pThis, const RWS::CAttributePacket& attr); // retail 82355850 (cEquipment attribute handler)
+
+extern void sub_82481BB8(void* pThis, const void* pData); // retail 82481BB8
+
+// retail 82355E80
+void cAmmoBox::InitFromPrototype(const cGameBasePrototype* pPrototype)
+{
+    char* p = (char*)this;
+    const char* pProto = (const char*)pPrototype;
+    ((cGameBase*)this)->InitFromPrototype(pPrototype);
+    sub_82481BB8(p + 0x1b0, pProto + 0xe0);
+    *(float*)(p + 0x33c) = *(const float*)(pProto + 0x1e0);
+    *(unsigned short*)(p + 0x4e4) = *(const unsigned short*)(pProto + 0x240);
+    *(unsigned short*)(p + 0x4e0) = *(const unsigned short*)(pProto + 0x242);
+    *(unsigned short*)(p + 0x4e2) = *(const unsigned short*)(pProto + 0x244);
+}
 
 // retail 82355F70
 void cAmmoBox::HandleAttributes(const RWS::CAttributePacket& attr)

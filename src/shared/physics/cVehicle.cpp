@@ -20,6 +20,10 @@ public:
     // retail 824CF798. Builds the class descriptor on first use: class ID 1, size 0x11E0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480028 (no .pdata)
+public:
+    bool EnterRenderableState(); // retail 824D6CB0
+public:
+    void InitFromPrototype(const struct cVehiclePrototypeUnknown* pPrototype); // retail 824D1570
 };
 
 Fun_Runtime::cClass* cVehicle::StaticCreateClass()
@@ -149,4 +153,41 @@ void cVehicle::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern bool sub_82486AD8(void* pThis);
+extern void sub_823485C0(void* p);
+
+// retail 824D6CB0 (vtable +0x78)
+bool cVehicle::EnterRenderableState()
+{
+    bool bResult = sub_82486AD8(this);
+    typedef char* (*tVirtual)(void* pThis);
+    if ((*reinterpret_cast<tVirtual**>(this))[0x4D8 / 4](this) != 0)
+        sub_823485C0((*reinterpret_cast<tVirtual**>(this))[0x4D8 / 4](this) + 8);
+    return bResult;
+}
+
+extern void sub_823960F0(void* pThis, const cVehiclePrototypeUnknown* pPrototype);
+extern void sub_82481BB8(void* pThis, const void* p);
+extern void sub_824DA540(void* pThis);
+
+// PROVISIONAL name: a list head whose sentinel sits 0x10 in
+struct cUnknownListC30
+{
+    const char* m_pHead;
+    char m_Unknown4[0xC];
+    bool IsEmpty() const { return reinterpret_cast<const char*>(this) + 0x10 == m_pHead; }
+};
+
+// retail 824D1570 (vtable +0x34)
+void cVehicle::InitFromPrototype(const cVehiclePrototypeUnknown* pPrototype)
+{
+    sub_823960F0(this, pPrototype);
+    const char* pProto = reinterpret_cast<const char*>(pPrototype);
+    char* pThis = reinterpret_cast<char*>(this);
+    sub_82481BB8(pThis + 0x1B0, pProto + 0xE0);
+    *reinterpret_cast<float*>(pThis + 0x33C) = *reinterpret_cast<const float*>(pProto + 0x1E0);
+    if (reinterpret_cast<const cUnknownListC30*>(pThis + 0xC30)->IsEmpty())
+        sub_824DA540(this);
 }

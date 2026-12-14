@@ -34,6 +34,12 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825D4D20 (no .pdata)
     void SpawnEffect(); // retail 825D5528 PROVISIONAL name: calls SpawnParticleEffect
+public:
+    bool EnterRenderableState(); // retail 825D5328
+public:
+    Fun_Runtime::RetVal Term(); // retail 825D52B8
+public:
+    Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 825D5238
 };
 
 extern Fun_Runtime::cClass* g_pClass_cAmbientVFX; // retail 83194EB4 PROVISIONAL name

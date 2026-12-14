@@ -13,6 +13,8 @@ public:
     // retail 824BDAF8. Builds the class descriptor on first use: class ID 21, size 0x5510.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480FE0 (no .pdata)
+public:
+    bool HandleRenderableResources(); // retail 824BE2F0
 };
 
 Fun_Runtime::cClass* cTransformingTruck::StaticCreateClass()
@@ -114,4 +116,43 @@ cNonGameBase* cTransformingTruck::SpawnFromPrototype(GOM::cObjectPrototype* pPro
         }
     }
     return 0;
+}
+
+extern int g_nUnknown82DE2708;
+namespace Damage
+{
+class cDamageMorphManager
+{
+public:
+    void UpdateMorphAnim(); // retail 8224C1F0
+    void SetMorphAnimTime(float fTime) { m_fMorphAnimTime = fTime; UpdateMorphAnim(); } // PROVISIONAL name
+    char m_Unknown00[0x90];
+    float m_fMorphAnimTime;
+};
+}
+class cGameBase
+{
+public:
+    void RefreshClumpGraphics(); // retail 823962F0
+};
+
+// retail 824BE2F0
+bool cTransformingTruck::HandleRenderableResources()
+{
+    reinterpret_cast<cGameBase*>(this)->RefreshClumpGraphics();
+    char* pClump = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x170);
+    struct sLodSlot
+    {
+        char m_Unknown000[0x50];
+        char m_Morph[0x318 - 0x50];
+        char* m_pLod;
+        char m_Unknown31C[0x340 - 0x31C];
+    };
+    sLodSlot* pSlots = reinterpret_cast<sLodSlot*>(pClump);
+    int i = g_nUnknown82DE2708;
+    char* pLod = *reinterpret_cast<char**>(pClump + i * 0x340 + 0x318);
+    float fTime = pLod == 0 ? 0.0f : *reinterpret_cast<float*>(pLod + 0x20);
+    reinterpret_cast<Damage::cDamageMorphManager*>(pSlots[i].m_Morph)->SetMorphAnimTime(fTime);
+    *reinterpret_cast<unsigned int*>(pClump + 0x6B8) |= 0x200;
+    return true;
 }

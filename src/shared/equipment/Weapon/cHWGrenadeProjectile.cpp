@@ -4,10 +4,12 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/cGameBase.h"
 
 class cHWGrenadeProjectile
 {
 public:
+    void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82365880 PROVISIONAL name
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823653E0
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82366478 (non-virtual here: the base chain is unmodelled)
     // retail 82365580. Builds the class descriptor on first use: class ID 17013, size 0x530.
@@ -130,4 +132,17 @@ cNonGameBase* cHWGrenadeProjectile::SpawnFromPrototype(GOM::cObjectPrototype* pP
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+extern void sub_82481BB8(void* pThis, const void* pData); // retail 82481BB8
+
+// retail 82365880
+void cHWGrenadeProjectile::InitFromPrototype(const cGameBasePrototype* pPrototype)
+{
+    char* p = (char*)this;
+    const char* pProto = (const char*)pPrototype;
+    ((cGameBase*)this)->InitFromPrototype(pPrototype);
+    sub_82481BB8(p + 0x1b0, pProto + 0xe0);
+    *(float*)(p + 0x33c) = *(const float*)(pProto + 0x1e0);
+    *(float*)(p + 0x514) = (float)(long long)*(const int*)(pProto + 0x270) * 1000.0f;
 }

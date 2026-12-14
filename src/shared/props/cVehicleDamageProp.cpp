@@ -13,6 +13,10 @@ public:
     // retail 8251DDB0. Builds the class descriptor on first use: class ID 84522, size 0x8D0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8251CBD0 (no .pdata)
+public:
+    void TickUpdate(float fDeltaTime); // retail 8251E850
+public:
+    bool EnterPhysicalState(); // retail 8251EE48
 };
 
 Fun_Runtime::cClass* cVehicleDamageProp::StaticCreateClass()
@@ -55,4 +59,42 @@ RWS::CAttributeHandler* cVehicleDamageProp::MakeNew(const RWS::CAttributePacket&
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_825184E8(void* pThis, float fDeltaTime);
+
+// retail 8251E850 (vtable +0x58)
+void cVehicleDamageProp::TickUpdate(float fDeltaTime)
+{
+    sub_825184E8(this, fDeltaTime);
+    unsigned char* pThis = reinterpret_cast<unsigned char*>(this);
+    if (pThis[0x8C0] != 0 && (pThis[0xBB] & 1) != 0)
+    {
+        typedef unsigned int* (*tGet)(void* pThis);
+        unsigned int* p = (*reinterpret_cast<tGet**>(this))[0x260 / 4](this);
+        if (p[0x78 / 4] + p[0x6C / 4] == 0)
+        {
+            typedef void (*tVirtual)(void* pThis);
+            (*reinterpret_cast<tVirtual**>(this))[0x474 / 4](this);
+        }
+    }
+}
+
+extern bool sub_825180A0(void* pThis);
+extern void sub_8251ED68(void* pThis);
+
+// retail 8251EE48 (vtable +0x1C)
+bool cVehicleDamageProp::EnterPhysicalState()
+{
+    bool bResult = sub_825180A0(this);
+    typedef char* (*tGet)(void* pThis);
+    if ((*reinterpret_cast<tGet**>(this))[0x260 / 4](this) != 0)
+    {
+        char* pA = (*reinterpret_cast<tGet**>(this))[0x260 / 4](this);
+        *reinterpret_cast<float*>(*reinterpret_cast<char**>(pA + 0x50) + 0xC8) = 0.1f;
+        char* pB = (*reinterpret_cast<tGet**>(this))[0x260 / 4](this);
+        *reinterpret_cast<float*>(*reinterpret_cast<char**>(pB + 0x50) + 0xCC) = 1.0f;
+        sub_8251ED68(this);
+    }
+    return bResult;
 }

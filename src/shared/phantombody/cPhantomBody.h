@@ -18,6 +18,8 @@ public:
     // retail 8247D3F8. Builds the class descriptor on first use: class ID 7, size 0x1C0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247C958 (no .pdata)
+public:
+    Fun_Runtime::RetVal Term(); // retail 8247D618
 };
 
 #endif // CPHANTOMBODY_H

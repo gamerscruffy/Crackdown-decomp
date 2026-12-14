@@ -18,6 +18,8 @@ public:
     // retail 8229B010. Builds the class descriptor on first use: class ID 1697, size 0x24C0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82299230 (no .pdata)
+public:
+    void TickUpdate(float fTime); // retail 8229B5C0
 };
 
 Fun_Runtime::cClass* cCwTransCharacter::StaticCreateClass()
@@ -166,4 +168,14 @@ void cCwTransCharacter::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
     *reinterpret_cast<int*>(p + 0x330) = *reinterpret_cast<int*>(p + 0x21C);
+}
+
+extern void sub_82544180(void* pUnknown);
+extern void sub_822A02D0(void* pThis, float fTime);
+
+// retail 8229B5C0 (vtable +0x58)
+void cCwTransCharacter::TickUpdate(float fTime)
+{
+    sub_82544180(reinterpret_cast<char*>(this) + 0x2360);
+    sub_822A02D0(this, fTime);
 }

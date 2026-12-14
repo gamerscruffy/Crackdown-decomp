@@ -64,3 +64,37 @@ void cPlayer::cPlayerPrototype::HandleAttributes(const RWS::CAttributePacket& at
 {
     cCharacterEntityIF::cCharacterEntityIFPrototype::HandleAttributes(attr);
 }
+
+extern void sub_821F3AF0(void* pUnknown);
+
+// retail 825032F8 (vtable +0x5C)
+void cPlayer::PostTickUpdate(float fTime)
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (p[0x1668] != 0)
+    {
+        sub_821F3AF0(p + 0x1658);
+        p[0x1668] = 1;
+    }
+}
+
+struct cUnknown82500DA8
+{
+    typedef void (*tVirtual450)(cUnknown82500DA8* pThis);
+};
+extern void sub_82500E20(void* pThis, float fTime);
+
+// retail 82500DA8 (vtable +0x54)
+void cPlayer::PreTickUpdate(float fTime)
+{
+    char* p = reinterpret_cast<char*>(this);
+    bool& bFlag = *reinterpret_cast<bool*>(p + 0x1641);
+    if (bFlag)
+    {
+        bFlag = false;
+        char* pBase = *reinterpret_cast<char**>(p + 0x124);
+        cUnknown82500DA8* pObject = pBase ? reinterpret_cast<cUnknown82500DA8*>(pBase - 0x20) : 0;
+        (*reinterpret_cast<cUnknown82500DA8::tVirtual450**>(pObject))[0x450 / 4](pObject);
+    }
+    sub_82500E20(this, fTime);
+}

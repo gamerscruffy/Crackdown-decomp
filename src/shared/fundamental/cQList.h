@@ -171,9 +171,9 @@ cQList<T, A, B>::cQList() : m_pPool(0), m_pHead(0), m_pTail(0), m_Count(0)
 
 #define QLIST_WITH_POOL_CTOR(T, N)                                                                                  \
     template <>                                                                                                     \
-    __declspec(noinline) Fun_Runtime::cQList<T, N, 0>::cQList() : m_pPool(0), m_pTail(0), m_Count(0)    \
+    __declspec(noinline) Fun_Runtime::cQList<T, N, 0>::cQList() : m_pPool(0), m_pTail(0)    \
     {                                                                                                               \
-        m_pHead = 0; SetPool(new((eMemType)0, "z:\\rtw\\depts\\prog\\libraries\\shared\\fundamental\\cQList.h", 132)              \
+        m_pHead = 0; m_Count = 0; SetPool(new((eMemType)0, "z:\\rtw\\depts\\prog\\libraries\\shared\\fundamental\\cQList.h", 132)              \
                     Fun_Runtime::cPool<Fun_Runtime::cQNode<T>, N>);                                                 \
     }
 

@@ -13,6 +13,10 @@ public:
     // retail 82520430. Builds the class descriptor on first use: class ID 4125, size 0x8F0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82520288 (no .pdata)
+public:
+    void InitFromPrototype(const struct cPropPrototypeUnknown* pPrototype); // retail 825218A8
+public:
+    void TickUpdate(float fDeltaTime); // retail 82521990
 };
 
 Fun_Runtime::cClass* cHingedProp::StaticCreateClass()
@@ -87,5 +91,73 @@ void cHingedPropPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
         }
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
+    }
+}
+
+#include <vectorintrinsics.h>
+class cProp
+{
+public:
+    void InitFromPrototype(const cPropPrototypeUnknown* pPrototype); // retail 82517D48
+};
+extern void sub_8237DAB8(void** pp, void* pOld);
+
+// retail 825218A8 (vtable +0x34)
+void cHingedProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
+{
+    reinterpret_cast<cProp*>(this)->InitFromPrototype(pPrototype);
+    char* pThis = reinterpret_cast<char*>(this);
+    const __vector4* pSrc = reinterpret_cast<const __vector4*>(pThis + 0x110);
+    __vector4* pDst = reinterpret_cast<__vector4*>(pThis + 0x880);
+    pDst[0] = pSrc[0];
+    pDst[1] = pSrc[1];
+    pDst[2] = pSrc[2];
+    pDst[3] = pSrc[3];
+    typedef void (*tThisFn)(void*);
+    (*reinterpret_cast<tThisFn**>(this))[0x4A0 / 4](this);
+    void** pp = reinterpret_cast<void**>(pThis + 0x840);
+    void* pOld = *pp;
+    if (pOld != 0)
+    {
+        typedef void (*tReleaseFn)(void*, void**);
+        (*reinterpret_cast<tReleaseFn**>(pOld))[1](pOld, pp);
+        *pp = 0;
+    }
+    if (pThis[0xBB] & 1)
+    {
+        (*reinterpret_cast<tThisFn**>(this))[0x474 / 4](this);
+        (*reinterpret_cast<tThisFn**>(this))[0x470 / 4](this);
+    }
+    sub_8237DAB8(pp, pOld);
+}
+
+extern void sub_825184E8(void* pThis, float fDeltaTime);
+extern void sub_82520F78(void* pThis);
+extern void sub_82520E48(void* pThis);
+extern void sub_82520EE0(void* pThis);
+
+// retail 82521990 (vtable +0x58)
+void cHingedProp::TickUpdate(float fDeltaTime)
+{
+    sub_825184E8(this, fDeltaTime);
+    char* pThis = reinterpret_cast<char*>(this);
+    void** pp = reinterpret_cast<void**>(pThis + 0x840);
+    if (*pp != 0)
+    {
+        typedef void (*tArgFn)(void*, void**);
+        (*reinterpret_cast<tArgFn**>(*pp))[2](*pp, pp);
+    }
+    typedef bool (*tBoolFn)(void*);
+    if (pThis[0x8D0] && !(*reinterpret_cast<tBoolFn**>(this))[0x4CC / 4](this))
+        sub_82520F78(this);
+    if (pThis[0x8E0])
+    {
+        if ((*reinterpret_cast<tBoolFn**>(this))[0x4BC / 4](this))
+        {
+            sub_82520E48(this);
+            return;
+        }
+        if ((*reinterpret_cast<tBoolFn**>(this))[0x4C0 / 4](this))
+            sub_82520EE0(this);
     }
 }

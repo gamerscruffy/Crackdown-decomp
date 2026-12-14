@@ -12,6 +12,8 @@ public:
     // retail 8251F0F0. Builds the class descriptor on first use: class ID 1541, size 0x840.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8251F0D0 (no .pdata)
+public:
+    void TickUpdate(float fTime); // retail 8251F708
 };
 
 Fun_Runtime::cClass* cBillboard::StaticCreateClass()
@@ -72,4 +74,17 @@ RWS::CAttributeHandler* cBillboard::MakeNew(const RWS::CAttributePacket& attr) /
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern bool g_b82DE3F56;
+extern cBillboard* g_pUnknown82DE3F5C;
+extern void sub_8251F7D8(void* pThis);
+extern void sub_825184E8(void* pThis, float fTime);
+
+// retail 8251F708 (vtable +0x58)
+void cBillboard::TickUpdate(float fTime)
+{
+    if (g_b82DE3F56 && g_pUnknown82DE3F5C == this)
+        sub_8251F7D8(this);
+    sub_825184E8(this, fTime);
 }

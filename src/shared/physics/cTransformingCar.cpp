@@ -16,6 +16,8 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480C28 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824B98D0 (non-virtual here: the base chain is unmodelled)
+public:
+    bool EnterPhysicalState(); // retail 824BC118
 };
 
 Fun_Runtime::cClass* cTransformingCar::StaticCreateClass()
@@ -174,4 +176,16 @@ cTransformingCar::cTransformingCar(const RWS::CAttributePacket& attr)
     *(int*)(p + 0x4c0) = 0;
     sub_82484300(p + 0x290, 5, attr, g_sz820A1D4C);
     *(bool*)(p + 0x250) = true;
+}
+
+extern bool sub_824C39D0(void* pThis);
+
+// retail 824BC118 (vtable +0x1C)
+bool cTransformingCar::EnterPhysicalState()
+{
+    if (!sub_824C39D0(this))
+        return false;
+    typedef void (*tVirtual)(void* pThis);
+    (*reinterpret_cast<tVirtual**>(this))[0x5E0 / 4](this);
+    return true;
 }

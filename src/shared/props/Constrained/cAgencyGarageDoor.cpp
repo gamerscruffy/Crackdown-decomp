@@ -17,6 +17,8 @@ public:
     // retail 8252E188. Builds the class descriptor on first use: class ID 4131, size 0x970.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252E168 (no .pdata)
+public:
+    bool EnterPhysicalState(); // retail 8252E480
 };
 
 Fun_Runtime::cClass* cAgencyGarageDoor::StaticCreateClass()
@@ -86,4 +88,21 @@ void cAgencyGarageDoorPrototype::HandleAttributes(const RWS::CAttributePacket& a
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+#include <vectorintrinsics.h>
+extern bool sub_82523120(void* pThis);
+extern __vector4 g_avUnknown82C62E50[];
+
+// retail 8252E480 (vtable +0x1C)
+bool cAgencyGarageDoor::EnterPhysicalState()
+{
+    bool bResult = sub_82523120(this);
+    typedef char* (*tPartFn)(void*);
+    char* pPart = (*reinterpret_cast<tPartFn**>(this))[0x260 / 4](this);
+    *reinterpret_cast<float*>(*reinterpret_cast<char**>(pPart + 0x50) + 0xB8) = 4.0f;
+    pPart = (*reinterpret_cast<tPartFn**>(this))[0x260 / 4](this);
+    *reinterpret_cast<float*>(*reinterpret_cast<char**>(pPart + 0x50) + 0xB4) = 4.0f;
+    *reinterpret_cast<__vector4*>(reinterpret_cast<char*>(this) + 0x950) = g_avUnknown82C62E50[3];
+    return bResult;
 }

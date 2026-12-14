@@ -15,6 +15,8 @@ public:
     // retail 82532408. Builds the class descriptor on first use: class ID 4133, size 0x900.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825323E8 (no .pdata)
+public:
+    void TickUpdate(float fTime); // retail 82532788
 };
 
 Fun_Runtime::cClass* cSpawnPortal::StaticCreateClass()
@@ -57,4 +59,18 @@ RWS::CAttributeHandler* cSpawnPortal::MakeNew(const RWS::CAttributePacket& attr)
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82521990(void* pThis, float fTime);
+extern void sub_82520EE0(void* pThis);
+extern void sub_82520E48(void* pThis);
+
+// retail 82532788 (vtable +0x58)
+void cSpawnPortal::TickUpdate(float fTime)
+{
+    sub_82521990(this, fTime);
+    if (*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x8f4) > 0)
+        sub_82520EE0(this);
+    else
+        sub_82520E48(this);
 }

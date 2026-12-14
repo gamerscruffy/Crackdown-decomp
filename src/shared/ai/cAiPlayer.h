@@ -144,6 +144,8 @@ public:
     float m_fDamageTolerance;                   // +0xC70 PROVISIONAL name (RetDamageTolerance)
     float m_fNonTargetDamageTolerance;          // +0xC74 PROVISIONAL name: others, while fighting an enemy
     unsigned char m_UnknownC78[0xC80 - 0xC78];
+public:
+    Fun_Runtime::RetVal Term(); // retail 8214B868
 };
 
 #endif // CAIPLAYER_H
