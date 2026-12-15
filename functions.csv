@@ -5553,7 +5553,7 @@ address,size,prolog_insns,has_eh,status,name
 0x8237CAB0,332,3,0,functional,Fun_Runtime::cLog::OutputString
 0x8237CC00,132,4,0,functional,Fun_Runtime::cParser::cParser
 0x8237CC88,124,4,0,matched,Fun_Runtime::cParser::Init
-0x8237CD08,164,3,0,functional,Fun_Runtime::cParser::InitString
+0x8237CD08,164,3,0,matched,Fun_Runtime::cParser::InitString
 0x8237CDB0,124,4,0,matched,Fun_Runtime::cParser::InitAsFile
 0x8237CE30,80,3,0,matched,Fun_Runtime::cParser::NextToken
 0x8237CE80,96,4,0,matched,Fun_Runtime::cParser::IsInt32
@@ -5866,7 +5866,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82393C90,240,0,0,matched,GOM::RetResourceTypeBit
 0x82393D80,192,0,0,functional,GOM::DoesTypeBitCover
 0x82393E40,368,3,0,todo,sub_82393E40
-0x82393FB0,216,3,0,functional,GOM::cObjectPrototype::CheckResourcesFor
+0x82393FB0,216,3,0,matched,GOM::cObjectPrototype::CheckResources
 0x82394088,720,3,0,todo,sub_82394088
 0x82394358,312,3,0,todo,sub_82394358
 0x82394490,156,4,0,functional,GOM::AdvanceToResourceEntry

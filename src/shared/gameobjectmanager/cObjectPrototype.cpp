@@ -176,7 +176,7 @@ bool DoesTypeBitCover(int nBits, int nOther)
 }
 
 // retail 82393FB0
-int cObjectPrototype::CheckResourcesFor(int nTypeBits)
+int cObjectPrototype::CheckResources(int nTypeBits)
 {
     int nResult = 0;
     for (tResourceVec::iterator it = m_Resources.begin(); it != m_Resources.end(); ++it)

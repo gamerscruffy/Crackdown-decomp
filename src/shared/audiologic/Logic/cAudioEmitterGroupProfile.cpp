@@ -82,7 +82,7 @@ void cAudioEmitterGroupProfile::HandleAttributes(const RWS::CAttributePacket& at
         while (!cursor.IsFinished())
         {
             if (cursor.m_pEntry->m_nType == 0)
-                *(unsigned int*)(p + 0x60) = SwapU32(&cursor.m_pEntry->m_Data);
+                *(float*)(p + 0x60) = SwapFloat(&cursor.m_pEntry->m_Data);
             cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
             cursor.Step(1);
         }

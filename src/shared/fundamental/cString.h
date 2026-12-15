@@ -316,6 +316,14 @@ public:
     static cString Format(const wchar_t* pFormat, ...);
 };
 
+// Modelling only: cString(const wchar_t*) kept out of line, for the site where retail calls it and uses the
+// returned this (cLexer::InitString's temporary).
+class cStringOutOfLine : public cString
+{
+public:
+    __declspec(noinline) cStringOutOfLine(const wchar_t* p) : cString(p) {}
+};
+
 class cStringc : public std::basic_string<char, std::char_traits<char>, cAllocator<char, eMem_Default_STL> >
 {
 public:

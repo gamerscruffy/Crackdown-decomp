@@ -105,7 +105,7 @@ public:
     {
         m_bUsingFile = false;
         m_vSourceFile.clear();                   // retail 823834D0
-        m_vSourceFile.push_back(cString(pText)); // retail 823833A8
+        m_vSourceFile.push_back(cStringOutOfLine(pText)); // retail 823833A8
         cString eofLine;
         eofLine.push_back((wchar_t)WEOF);        // retail 8213C6F0
         m_vSourceFile.push_back(eofLine);
