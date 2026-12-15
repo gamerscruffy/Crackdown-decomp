@@ -171,7 +171,9 @@ bool cAiTimerManager::IsTimerDeleted(unsigned int nTimer)
     return it == pManager->m_Timers.end();
 }
 
+#pragma optimize("s", on)
 void cAiTimerManager::DeleteTimer(unsigned int nTimer)
 {
     ms_pInstance->m_Timers.erase(nTimer);
 }
+#pragma optimize("", on)

@@ -182,11 +182,13 @@ void cEnumerateDevicesRequest::Poll()
     m_nState = 3;
 }
 
+#pragma optimize("s", on)
 cOpenContainerRequest::cOpenContainerRequest(const cPtr<cFile>& pFile)
 {
     m_pFile = pFile;
     m_nState = 0;
 }
+#pragma optimize("", on)
 
 void cOpenContainerRequest::Update()
 {

@@ -1,3 +1,4 @@
+#pragma optimize("s", on)
 // Deleting destructors that free through an out-of-line helper (retail 82A746C8 family; PROVISIONAL names).
 
 extern void Dtor_82A74388(void* pThis); // retail 82A74388

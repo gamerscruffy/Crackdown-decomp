@@ -974,12 +974,14 @@ void sub_82158C38(char* p)
 }
 
 // retail 821593B8: script "SetRooftopPoint".
+#pragma inline_depth(0)
 void cCharacterEntityIF::SetRooftopPoint(cInfo* pPoint)
 {
     m_pRooftopInfo = pPoint;
     reinterpret_cast<cNonGameBase*>(this)->Virtual_AC(&pPoint->RetMatrix());
     m_bUnknownA88 = true;
 }
+#pragma inline_depth()
 
 // retail 82159510: script "TeleportToNamedLocation".
 void cCharacterEntityIF::TeleportToNamedLocation(const char* pName)

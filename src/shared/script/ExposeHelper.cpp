@@ -25,6 +25,7 @@ class cInfo;                 // PROVISIONAL: owner namespace unknown
 class cAIEventSubscription;  // PROVISIONAL: owner namespace unknown
 
 // retail 82560B30. PROVISIONAL name: pushes nil for NULL, otherwise the object's Lua instance table.
+#pragma optimize("s", on)
 int ExposePushObject(lua_State* L, cScriptHost* pObj)
 {
     if (pObj != 0)
@@ -37,6 +38,7 @@ int ExposePushObject(lua_State* L, cScriptHost* pObj)
     }
     return g_LuaDefaults.nReturnCount;
 }
+#pragma optimize("", on)
 
 // retail 82560B90. PROVISIONAL name: pushes pVector as a new table {x, y, z}.
 void ExposePushVector3(lua_State* L, const float* pVector)

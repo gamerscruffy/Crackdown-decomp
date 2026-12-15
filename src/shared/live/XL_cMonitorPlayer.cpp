@@ -5,6 +5,7 @@
 namespace Live
 {
 
+#pragma optimize("s", on)
 cMonitorPlayer::cMonitorPlayer()
 {
     m_State = 0;
@@ -13,6 +14,7 @@ cMonitorPlayer::cMonitorPlayer()
     m_bUpToDate = false;
     XPresenceInitialize(MAX_SUBSCRIBED);
 }
+#pragma optimize("", on)
 
 cMonitorPlayer::~cMonitorPlayer()
 {

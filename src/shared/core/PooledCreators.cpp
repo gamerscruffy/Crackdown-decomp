@@ -1,3 +1,4 @@
+#pragma optimize("s", on)
 // Pooled object factories (PROVISIONAL names): allocate a block of fixed size from the global pool allocator (82D1AEE8,
 // Not byte-matched: retail compares the initialiser result with cr0 (ours uses cr6) around the +8 adjustment.
 // virtual slot 4), stamp the size at +4, run the instantiation's initialiser and return the object past its 8-byte header.

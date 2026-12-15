@@ -2966,6 +2966,7 @@ void* DeletingDtor_826A3F88(void* pThis, unsigned nFlags)
 }
 
 extern void Dtor_826CE918(void* pThis); // retail 826CE918
+#pragma optimize("s", on)
 void* DeletingDtor_826CE980(void* pThis, unsigned nFlags)
 {
     Dtor_826CE918(pThis);
@@ -2973,6 +2974,7 @@ void* DeletingDtor_826CE980(void* pThis, unsigned nFlags)
         operator delete(pThis);
     return pThis;
 }
+#pragma optimize("", on)
 
 extern void Dtor_82712280(void* pThis); // retail 82712280
 void* DeletingDtor_82712218(void* pThis, unsigned nFlags)
@@ -3059,6 +3061,7 @@ void* DeletingDtorPlain_82741B38(void* pThis, unsigned nFlags)
 }
 
 extern void Dtor_828E5700(void* pThis); // retail 828E5700
+#pragma optimize("s", on)
 void* DeletingDtorPlain_828EF5F0(void* pThis, unsigned nFlags)
 {
     Dtor_828E5700(pThis);
@@ -3066,8 +3069,10 @@ void* DeletingDtorPlain_828EF5F0(void* pThis, unsigned nFlags)
         sub_82381778(pThis);
     return pThis;
 }
+#pragma optimize("", on)
 
 extern void Dtor_828E5750(void* pThis); // retail 828E5750
+#pragma optimize("s", on)
 void* DeletingDtorPlain_828EF640(void* pThis, unsigned nFlags)
 {
     Dtor_828E5750(pThis);
@@ -3075,8 +3080,10 @@ void* DeletingDtorPlain_828EF640(void* pThis, unsigned nFlags)
         sub_82381778(pThis);
     return pThis;
 }
+#pragma optimize("", on)
 
 extern void Dtor_828EF690(void* pThis); // retail 828EF690
+#pragma optimize("s", on)
 void* DeletingDtorPlain_828F0230(void* pThis, unsigned nFlags)
 {
     Dtor_828EF690(pThis);
@@ -3084,8 +3091,10 @@ void* DeletingDtorPlain_828F0230(void* pThis, unsigned nFlags)
         sub_82381778(pThis);
     return pThis;
 }
+#pragma optimize("", on)
 
 extern void Dtor_82950408(void* pThis); // retail 82950408
+#pragma optimize("s", on)
 void* DeletingDtorPlain_82950B98(void* pThis, unsigned nFlags)
 {
     Dtor_82950408(pThis);
@@ -3093,8 +3102,10 @@ void* DeletingDtorPlain_82950B98(void* pThis, unsigned nFlags)
         sub_82381778(pThis);
     return pThis;
 }
+#pragma optimize("", on)
 
 extern void Dtor_829DDC48(void* pThis); // retail 829DDC48
+#pragma optimize("s", on)
 void* DeletingDtorPlain_829DDCD0(void* pThis, unsigned nFlags)
 {
     Dtor_829DDC48(pThis);
@@ -3102,8 +3113,10 @@ void* DeletingDtorPlain_829DDCD0(void* pThis, unsigned nFlags)
         sub_82381778(pThis);
     return pThis;
 }
+#pragma optimize("", on)
 
 extern void Dtor_82AB4B68(void* pThis); // retail 82AB4B68
+#pragma optimize("s", on)
 void* DeletingDtorPlain_82AB4C20(void* pThis, unsigned nFlags)
 {
     Dtor_82AB4B68(pThis);
@@ -3111,3 +3124,4 @@ void* DeletingDtorPlain_82AB4C20(void* pThis, unsigned nFlags)
         sub_82381778(pThis);
     return pThis;
 }
+#pragma optimize("", on)

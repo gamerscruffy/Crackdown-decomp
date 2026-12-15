@@ -157,8 +157,7 @@ void cSkidMarks::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
-
-// retail 825B1100
+#pragma optimize("s", on) // retail 825B1100
 void cSkidMarks::AllocBuffers()
 {
     if (m_pVertices == 0)
@@ -183,6 +182,7 @@ void cSkidMarks::AllocBuffers()
         }
     }
 }
+#pragma optimize("", on)
 
 // retail 825B1220
 void cSkidMarks::FreeBuffers()

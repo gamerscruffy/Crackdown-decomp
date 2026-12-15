@@ -844,6 +844,7 @@ void cAiTargetInfo::SetFlags(unsigned int nFlags)
 }
 
 // retail 821EFD60 (no .pdata): tracked targets always update; others only while they were seen recently enough.
+#pragma auto_inline(off)
 bool cAiTargetInfo::CanUpdateLastKnownTargetInfo()
 {
     if (m_nFlagCounts[0] != 0 || m_bVisible)
@@ -857,6 +858,7 @@ bool cAiTargetInfo::CanUpdateLastKnownTargetInfo()
     }
     return false;
 }
+#pragma auto_inline()
 
 // retail 821F4E18: unit vector for a heading (x = sine, y = cosine).
 sDirection2D HeadingToDirection2D(float fRadians)

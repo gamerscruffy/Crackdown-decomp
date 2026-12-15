@@ -23,6 +23,7 @@ Fun_Runtime::cClass* cAITrigger::StaticCreateClass()
 // retail 82B297B8: static initialiser caching the class descriptor in 83094BCC (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAITrigger = cAITrigger::StaticCreateClass();
 
+#pragma inline_depth(0)
 cNonGameBase* cAITrigger::SpawnAITrigger(const char* pName, const char* pLocationName)
 {
     cNonGameBase* pTrigger = 0;
@@ -31,6 +32,7 @@ cNonGameBase* cAITrigger::SpawnAITrigger(const char* pName, const char* pLocatio
         pTrigger = SpawnClassAtMatrix(g_pClass_cAITrigger, pName, pInfo->RetMatrix(), 0, true, 0, 0, 2, 0.0f);
     return pTrigger;
 }
+#pragma inline_depth()
 
 // retail 82B29848: static initialiser registering the class with the RWS class factory (object 830966E5).
 RWS_REGISTERCLASS(cAITrigger, 0x1E0);

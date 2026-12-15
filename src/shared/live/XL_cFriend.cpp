@@ -10,15 +10,17 @@ namespace Live
 
 bool g_bDisableFriendList;
 
+#pragma inline_depth(0)
 Fun_Runtime::cString cFriend::Gamertag() const
 {
     unsigned int nLength = 0;
-    while (nLength < XUSER_NAME_SIZE && m_Friend.szGamertag[nLength] != 0)
+    while (nLength <= XUSER_NAME_SIZE - 1 && m_Friend.szGamertag[nLength] != 0)
     {
         nLength++;
     }
     return Fun_Runtime::cString(m_Friend.szGamertag, m_Friend.szGamertag + nLength);
 }
+#pragma inline_depth()
 
 bool cFriend::IsJoinable() const
 {
