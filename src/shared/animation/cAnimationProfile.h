@@ -14,7 +14,8 @@
 struct sProfileDefaults
 {
     unsigned char m_nType; // 0x00
-    char m_Unknown01[0x14 - 0x01];
+    char m_Unknown01[0x10 - 0x01];
+    float m_fBlend;        // 0x10: blend time the animation actions pass (PROVISIONAL name)
     float m_fScale;        // 0x14
 };
 extern sProfileDefaults g_ProfileDefaults;

@@ -8,7 +8,7 @@
 #include "rws/message.h"
 
 // retail 82BADF4C: {0, 1, 2, 100} as ints, then the floats 0, 1, 2, 100; only +0x00 and +0x14 are read.
-sProfileDefaults g_ProfileDefaults = { 0, { 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 100, 0, 0, 0, 0 }, 1.0f };
+sProfileDefaults g_ProfileDefaults = { 0, { 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 100 }, 0.0f, 1.0f };
 
 Fun_Runtime::cClass* cAnimationProfile::StaticCreateClass()
 {

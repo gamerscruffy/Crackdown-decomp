@@ -1,7 +1,8 @@
-Status 2026-12-14: build green (13498 match / 2451 diff; 12418 unique marked by build, 12455 rows in csv, ~35 stale: work/chk_matched.py), committed, not pushed.
-Rules: real names only; never edit HandSmall files or tools/*.py. Report unique count, not "total match".
-ASK USER: docs/BLOCKED.md "wcscmp" line; may work/libplace.py add the 13 XAudio `Process<T;2|4|6>` rows (work/named_todo.txt)? Keep the Std*/cVectorInstances instantiation files? Allow a comparator fix in tools for ~15 CRT functions that differ only by the next function's SEH prefix (+8)?
-Deleted .trail/learnings in tree are not mine; don't stage.
-Next family: named todo functions by class (work/named_todos.txt: awk functions.csv $5==todo, name not sub_); pick classes whose .cpp exists. Untried near misses: cCwCharacter::Init, LockAccessToThreads, cHud::PostMessage.
-Recipe: cr0 vs cr6 compare = wrong `#pragma optimize("s")` region; keep callees noinline. Call-only diffs: work/blonly.py apply. Open: PrepareForShutdown (2 words).
-Templates: push_back/_Insert_n clone families wait on their base 825539A8/82552480 matching (insert not inlined). Library pass: work/libscan.py -> libplace.py -> libfix.py -> libiter.py (left off xapilib/xuser).
+# HANDOFF
+Status: 12491 unique matched (13576 total match / 2451 diff), build green. Goal: continue decomp until user says stop; provisional names approved (documented `// PROVISIONAL`).
+Done this session: animation families (src/shared/animation/cAnimActions.*), prop script methods (props/Constrained/PropStateSlots.h views + cHinged/cPrismatic/cSpinningProp methods).
+Lever: `python -I work/luareg.py` -> work/luareg.txt lists todo funcs with OFFICIAL script names (registrar func, addr, size, name). Done: Rot*/Slide*/Spin*. Sound four blocked (BLOCKED.md). Next: SetStreetEnabled 821C4058, Show 823DD870, fullcity 8260D188, gamertag 826624B0, EvaluatePosition 82169D28, RetDoBossAndFinaleCrimeChecks 821F91B8.
+Recipe: `tools/dis.py 0xADDR N`, write method, `python work/reg.py ADDR=Class::Name`, `python -I work/runbuild.py --all --update > work/build_all.txt 2>&1; tail -3 work/build_all.txt`.
+Still functional (DIFF): 822331A0, 82233288, 82233358 (+4 B), 82243898 (jump table), cPrismaticProp ctor 825251D0.
+ASK USER: objdiff_map line `_XuiMessageExtra 826E5C68` (denied for me; needs your approval), BLOCKED.md "wcscmp" line, 13 XAudio rows via work/libplace.py, keep Std*/cVectorInstances files, comparator fix for ~15 CRT SEH-prefix diffs.
+On stop: trail check, update README progress, commit explicit paths (incl. src/shared/animation/cAnimActions.*, PropStateSlots.h), never -A, never push.

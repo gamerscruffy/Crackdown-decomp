@@ -3,6 +3,8 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "rws/attributes.h"
+#include <stdlib.h>
 
 class cTrafficSpawnPoint
 {
@@ -33,3 +35,54 @@ public:
 
 // retail 82AF9540: cTrafficSpawnPoint inherits cGlobalLightSpawnPoint (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTrafficSpawnPoint_cGlobalLightSpawnPoint(*cTrafficSpawnPoint::StaticCreateClass(), *cGlobalLightSpawnPoint::StaticCreateClass());
+
+extern char Vtbl_820750AC[]; // retail 820750AC
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
+struct sRaw_82134008 { char b[0x70]; };
+extern void sub_821346D8(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 821346D8
+extern void sub_82133D80(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 82133D80
+extern void sub_82134290(void* pSpawnPoint); // retail 82134290
+// ORIGINAL BUG (probable): the object is constructed and registered, but 0 is returned.
+RWS::CAttributeHandler* cTrafficSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 82134008
+{
+    char* pMem = (char*)new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\SpawnPoint/cTrafficSpawnPoint.cpp", 0x23) sRaw_82134008;
+    char* pObj = 0;
+    if (pMem)
+    {
+        int nId = g_nSpawnPointCounter_82BAAC00;
+        *(float*)(pMem + 0x10) = g_f820722DC;
+        *(float*)(pMem + 0x14) = g_f820722DC;
+        *(float*)(pMem + 0x18) = g_f820722DC;
+        *(int*)(pMem + 0x30) = 0;
+        *(int*)(pMem + 0x34) = 0;
+        *(int*)(pMem + 0x3c) = 0;
+        *(int*)(pMem + 0x38) = nId;
+        *(char*)(pMem + 0x40) = 0;
+        *(char*)(pMem + 0x41) = 1;
+        *(char*)(pMem + 0x42) = 2;
+        *(char*)(pMem + 0x43) = 0;
+        *(int*)(pMem + 0x44) = 0;
+        *(int*)(pMem + 0x50) = 0;
+        *(int*)(pMem + 0x54) = 0;
+        g_nSpawnPointCounter_82BAAC00 = nId + 1;
+        *(int*)pMem = (int)Vtbl_820750AC;
+        *(__int64*)(pMem + 0x60) = 0;
+        pObj = pMem;
+    }
+    sub_821346D8(pObj, attr);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cTrafficSpawnPoint";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+            *(__int64*)(pObj + 0x60) = atoi((const char*)cursor.m_pEntry->m_Data);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+    sub_82133D80(pObj, attr);
+    sub_82134290(pObj);
+    return 0;
+}

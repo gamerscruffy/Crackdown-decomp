@@ -1,5 +1,6 @@
 // XDK xuielement.h: the inline functions retail emitted out of line. Taking their addresses emits them here.
 #include <xtl.h>
+#pragma optimize("s", on) // retail built these for size (cr0 compares)
 #include <xui.h>
 
 extern void* const g_apfnXuiElementInlines[] = {
