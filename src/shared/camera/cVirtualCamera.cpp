@@ -5,12 +5,15 @@
 #include "rws/attributes.h"
 #include "fundamental/Vector.h"
 #include <ppcintrinsics.h>
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cCamAnimEvent.h"
 
 class cVirtualCamera
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822840E8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82294710
+    void StopCamAnim(); // retail 82295858, PROVISIONAL name
     // retail 82285180. Builds the class descriptor on first use: class ID 1591, size 0x1DA0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -52,6 +55,7 @@ extern void sub_82987B38(void* pMem);                                           
 extern void sub_82496500(void* pThis, float fValue);                              // retail 82496500
 extern void sub_82297210(void* pList, void* pWhere, cVirtualCamera* const& pItem); // retail 82297210 (list insert)
 extern void sub_82289C18(cVirtualCamera* pThis, int nState);                      // retail 82289C18
+extern void sub_8228B440(cVirtualCamera* pThis, int nValue);                      // retail 8228B440
 extern unsigned char g_bUnknown82DE4511;                                          // 82DE4511
 extern char* g_pUnknown82DE2574;                                                  // 82DE2574
 
@@ -179,5 +183,20 @@ void cVirtualCamera::HandleAttributes(const RWS::CAttributePacket& attr)
             sub_82289C18(this, 1);
             *(cVirtualCamera**)(pManager + 0x110) = this;
         }
+    }
+}
+
+// retail 82295858 (PROVISIONAL name)
+void cVirtualCamera::StopCamAnim()
+{
+    sub_82289C18(this, 0);
+    sub_8228B440(this, *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1934));
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        cCamAnimEvent* pEvent = (cCamAnimEvent*)cAIEvent::operator new(sizeof(cCamAnimEvent));
+        if (pEvent)
+            ::new((void*)pEvent) cCamAnimEvent(reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20));
+        pManager->Post(pEvent);
     }
 }

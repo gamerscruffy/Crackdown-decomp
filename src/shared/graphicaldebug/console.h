@@ -11,6 +11,9 @@ namespace GDb
 
     // retail 823216B0: formats into a 255-character buffer and hands it to CommonConsoleOutput.
     void ConsoleOutput(const wchar_t* fmt, ...);
+
+    // retail 82321630 (defined in cDebugConsoleCommands3.cpp): narrow-string console output.
+    void ConsoleOutputA(const char* pText);
 }
 
 #endif // GRAPHICALDEBUG_CONSOLE_H

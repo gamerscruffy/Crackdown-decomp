@@ -77,7 +77,9 @@ struct sKillReport
 class cCharacterEntityIF
 {
 public:
-    void OnKilled(const sKillReport* pReport); // retail 82154A00, PROVISIONAL name, declared only
+    void OnSetOnFire(cGameBase* pEntity); // retail 82154888, PROVISIONAL name
+    void OnEndFire();                     // retail 82154968, PROVISIONAL name
+    void OnKilled(const sKillReport* pReport); // retail 82154A00, PROVISIONAL name
     // retail 82154650, PROVISIONAL name, declared only: the base of cAiPlayer's damage slot.
     void OnDamageReceived(const sDamageReport* pReport);
     // The prototype MakeNew builds (0x90 bytes; cPlayer's and cAiPlayer's prototypes derive from it). Vtable 8207C058:

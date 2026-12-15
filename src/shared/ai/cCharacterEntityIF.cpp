@@ -13,6 +13,9 @@
 #include "ai/cCharacterEntityIF.h"
 #include "ai/cAiManager.h"
 #include "ai/cAiPlayer.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cTargetedEvent.h"
+#include "ai/aieventmanager/cFireEvents.h"
 #include "ai/cSpatialQuery.h"
 #include "fundamental/cUnmodelledVirtuals.h"
 #include "gangmanager/cGangInfo.h"
@@ -210,6 +213,53 @@ void cExposedEnum_eAttackState::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nStandingAttack2", 16, 2.0f);
     ExposeSetTableNumber(this, L, "nRunningAttack", 14, 3.0f);
     ExposeSetTableNumber(this, L, "nStompAttack", 12, 4.0f);
+}
+
+// retail 82154888
+void cCharacterEntityIF::OnSetOnFire(cGameBase* pEntity)
+{
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        cSetOnFireEvent* pEvent = (cSetOnFireEvent*)cAIEvent::operator new(sizeof(cSetOnFireEvent));
+        if (pEvent)
+            ::new((void*)pEvent) cSetOnFireEvent(this ? reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20) : 0, pEntity);
+        pManager->Post(pEvent);
+    }
+}
+
+// retail 82154968
+void cCharacterEntityIF::OnEndFire()
+{
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        cEndFireEvent* pEvent = (cEndFireEvent*)cAIEvent::operator new(sizeof(cEndFireEvent));
+        if (pEvent)
+            ::new((void*)pEvent) cEndFireEvent(this ? reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20) : 0);
+        pManager->Post(pEvent);
+    }
+}
+
+// retail 82154A00 (PROVISIONAL name)
+static __forceinline cGameBase* AttackerOf(const sKillReport* pReport)
+{
+    return pReport->m_pAttackerHost ? reinterpret_cast<cGameBase*>(pReport->m_pAttackerHost - 0x20) : 0;
+}
+
+void cCharacterEntityIF::OnKilled(const sKillReport* pReport)
+{
+    if (AttackerOf(pReport))
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTargetedEvent* pEvent = (cTargetedEvent*)cAIEvent::operator new(sizeof(cTargetedEvent));
+            if (pEvent)
+                ::new((void*)pEvent) cTargetedEvent(this ? reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20) : 0, AttackerOf(pReport));
+            pManager->Post(pEvent);
+        }
+    }
 }
 
 // retail 82155720

@@ -7,6 +7,15 @@
 #include "cNPCEvent.h"
 #include "cSoundEvent.h"
 #include "cPainVocalEvent.h"
+#include "cActionFinishedEvents.h"
+#include "cFireEvents.h"
+#include "cZoneEvent.h"
+
+// cScriptHost is embedded at +0x20 of the AI character; null stays null (ORIGINAL BUG: the +0x9D8 load then faults).
+static inline char* SourceCharacter(cScriptHost* pSource)
+{
+    return pSource ? (char*)pSource - 0x20 : 0;
+}
 
 cAIEvent::cAIEvent(int nType, cScriptHost* pSource)
     : m_nType(nType),
@@ -96,5 +105,93 @@ cSoundEvent::cSoundEvent(int nType, cScriptHost* pSource, float fVolume)
 cPainVocalEvent::cPainVocalEvent(cScriptHost* pSource, cGameBase* pAttacker, float fVolume)
     : cSoundEvent(AIE_PAIN_VOCAL, pSource, fVolume),
       m_pAttacker(pAttacker)
+{
+}
+
+// retail 82189AD8
+cReachedDestinationEvent::cReachedDestinationEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_REACHED_DESTINATION, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
+// retail 82189B60
+cDodgeFinishedEvent::cDodgeFinishedEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_DODGE_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
+// retail 8218A318
+cEquipItemFinishedEvent::cEquipItemFinishedEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_EQUIP_ITEM_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
+// retail 8218A400
+cPickupItemFinishedEvent::cPickupItemFinishedEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_PICKUP_ITEM_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
+// retail 8218A520
+cEnterVehicleFinishedEvent::cEnterVehicleFinishedEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_ENTER_VEHICLE_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
+// retail 8218A5D8
+cThrowFinishedEvent::cThrowFinishedEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_THROW_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
+// retail 8218A660
+cAnimationFinishedEvent::cAnimationFinishedEvent(cScriptHost* pSource, bool bFlag)
+    : cAIEvent(AIE_ANIMATION_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = bFlag;
+}
+
+// retail 8218A278
+cReloadFinishedEvent::cReloadFinishedEvent(cScriptHost* pSource)
+    : cAIEvent(AIE_RELOAD_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = true;
+}
+
+// retail 821A9768
+cExitVehicleFinishedEvent::cExitVehicleFinishedEvent(cScriptHost* pSource)
+    : cAIEvent(AIE_EXIT_VEHICLE_FINISHED, pSource)
+{
+    m_nActionState = *(int*)(*(char**)((char*)SourceCharacter(pSource) + 0x9d8) + 0x94);
+    m_bFlag = true;
+}
+
+// retail 82148E70
+cDiedEvent::cDiedEvent(cScriptHost* pSource, cGameBase* pEntity, int nCause)
+    : cAIEvent(AIE_DIED, pSource),
+      m_pEntity(pEntity),
+      m_nCause(nCause)
+{
+}
+
+// retail 8269EE58
+cZoneEvent::cZoneEvent(eAIEventType nType, cScriptHost* pSource, cGameBase* pEntity, bool bEntered)
+    : cAIEvent(nType, pSource),
+      m_pEntity(pEntity),
+      m_bEntered(bEntered)
 {
 }

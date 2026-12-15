@@ -1,4 +1,5 @@
 // atexit destructors of global vector containers (PROVISIONAL names; owner modules unidentified).
+#include "hud/base/HUD_cTimer.h"
 #include "fundamental/Memory.h"
 #include "core/StaticVectorGlobals.h"
 
@@ -63,11 +64,7 @@ void ReleaseCountedBuffer_8243B780(sPtrCount* pThis)
     }
 }
 
-namespace {
-struct sPtrAt4 { int m_Unknown0; char* m_pData; };
-}
-
-sPtrAt4* ReplaceBuffer_82407DD0(sPtrAt4* pThis, char* pNew)
+sHUDBufferSlot* ReplaceBuffer_82407DD0(sHUDBufferSlot* pThis, char* pNew)
 {
     if (pThis->m_pData)
     {
