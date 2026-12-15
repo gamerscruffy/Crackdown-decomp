@@ -133,6 +133,6 @@ extern Fun_Runtime::Vec3 g_vGenChar82DE5070;
 extern float g_fGenChar82DE5080;
 
 extern void sub_8254A580(void* p, unsigned int nBytes); // retail 8254A580 (byte-swaps words in place)
-extern void sub_82710430(void* pLinks, void* pEvent, const char* pName, const char* pType); // retail 82710430
+extern void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, const char* pType); // retail 82710430
 extern int sub_825D9A80(const void* pData); // retail 825D9A80
-extern int sub_822C5E30(void* pThis, const char* szName); // retail 822C5E30
+extern int RequestAIAnimEventProfile(void* pThis, const char* szName); // retail 822C5E30

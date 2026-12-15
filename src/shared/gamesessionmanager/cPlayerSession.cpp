@@ -73,3 +73,71 @@ RWS::CAttributeHandler* cPlayerSession::MakeNew(const RWS::CAttributePacket& att
     }
     return 0;
 }
+
+#include <string>
+#include "fundamental/Memory.h"
+extern void sub_82AB9DE0(void* pThis, const void* pSrc, int nCount); // retail 82AB9DE0
+extern char g_sz82065E90[]; // retail 82065E90 ("NoName")
+extern void* sub_8213BF98(void* pThis, const char* psz); // retail 8213BF98 (std::string ctor from char*)
+extern void* sub_8213C1C0(void* pThis, void* pSrc, int nOff, int nCount); // retail 8213C1C0 (std::string::assign)
+extern char g_sz820A4504[]; // retail 820A4504
+
+// retail 823C5D00 (PROVISIONAL name): clears the session state and frees the buffer at +0x198.
+void cPlayerSession_Reset(char* pThis)
+{
+    pThis[0x138] = 0; pThis[0x139] = 0; pThis[0x13a] = 0; pThis[0x13b] = 0; pThis[0x13c] = 0; pThis[0x13d] = 0;
+    char tmp[0x20];
+    sub_8213BF98(tmp, g_sz82065E90);
+    sub_8213C1C0(pThis + 0x1c0, tmp, 0, -1);
+    sub_8213BFF8(tmp, 1, 0);
+    pThis[0x144] = 0; pThis[0x13e] = 0; pThis[0x13f] = 0; pThis[0x141] = 0; pThis[0x142] = 0; pThis[0x143] = 0;
+    pThis[0x145] = 0; pThis[0x140] = 0; pThis[0x134] = 0; pThis[0x194] = 0; pThis[0x195] = 0;
+    void* pBuf = *(void**)(pThis + 0x198);
+    if (pBuf)
+    {
+        Fun_Runtime::cMemoryBlock block(pBuf, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+        *(int*)(pThis + 0x198) = 0;
+    }
+    *(int*)(pThis + 0x19c) = 0;
+}
+
+// retail 823C5C28 (PROVISIONAL name): initialises the session members to defaults.
+void cPlayerSession_InitMembers(char* pThis)
+{
+    pThis[0x138] = 0; pThis[0x139] = 0; pThis[0x13a] = 0; pThis[0x13b] = 0; pThis[0x13c] = 0; pThis[0x13d] = 0;
+    char tmp[0x20];
+    sub_8213BF98(tmp, g_sz82065E90);
+    sub_8213C1C0(pThis + 0x1c0, tmp, 0, -1);
+    sub_8213BFF8(tmp, 1, 0);
+    char* pName = pThis + 0x1a0;
+    pThis[0x144] = 0; pThis[0x13e] = 0; pThis[0x13f] = 0; pThis[0x141] = 0; pThis[0x142] = 0; pThis[0x143] = 0;
+    pThis[0x145] = 0; pThis[0x140] = 0;
+    *(int*)(pThis + 0x1dc) = 0; *(int*)(pThis + 0x130) = 0; *(int*)(pThis + 0x190) = 0;
+    *(long long*)(pThis + 0x128) = 0;
+    pThis[0x135] = 0; pThis[0x136] = 0; pThis[0x134] = 0; pThis[0x137] = 0;
+    sub_82AB9DE0(pName, g_sz820A4504, 15);
+    *(short*)(pName + 0x1e) = 0;
+    pThis[0x194] = 0; pThis[0x195] = 0;
+    *(int*)(pThis + 0x198) = 0; *(int*)(pThis + 0x19c) = 0; *(int*)(pThis + 0x68) = 0;
+}
+
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+// retail 823C5B70 (PROVISIONAL name): destructor body + deleting flag handling for cPlayerSession.
+void* cPlayerSession_Destroy(char* pThis, unsigned int flags)
+{
+    *(int*)pThis = (int)Vtbl_820A4518;
+    *(int*)(pThis + 0x18) = (int)Vtbl_820A461C;
+    *(int*)(pThis + 0x20) = (int)Vtbl_820A4634;
+    *(int*)(pThis + 0x34) = (int)Vtbl_820A464C;
+    *(int*)(pThis + 0x40) = (int)Vtbl_820A4654;
+    cPlayerSession_Reset(pThis);
+    sub_8213BFF8(pThis + 0x1c0, 1, 0);
+    sub_82398E60(pThis);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}

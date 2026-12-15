@@ -97,3 +97,28 @@ void cLongDistancePropManager::HandleAttributes(const RWS::CAttributePacket& att
         cursor.Step(1);
     }
 }
+
+#include "fundamental/Memory.h"
+extern void sub_827101E0(void* pHandler, int* pMsgId); // retail 827101E0 (message handler cleanup)
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+// retail 821393D8 (PROVISIONAL name): destructor body for cLongDistancePropManager.
+void cLongDistancePropManager_DestroyBody(char* pThis)
+{
+    *(int*)pThis = (int)Vtbl_82074F38;
+    *(int*)(pThis + 0x18) = (int)Vtbl_8207503C;
+    *(int*)(pThis + 0x20) = (int)Vtbl_82075054;
+    *(int*)(pThis + 0x34) = (int)Vtbl_8207506C;
+    *(int*)(pThis + 0x40) = (int)Vtbl_82075074;
+    *(int*)(pThis + 0x100) = (int)Vtbl_8207508C;
+    sub_827101E0(pThis + 0x18, &g_831A4680);
+    char* pList = pThis + 0x104;
+    void* pBuf = *(void**)(pList + 4);
+    if (pBuf)
+    {
+        Fun_Runtime::cMemoryBlock block(pBuf, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(pList + 4) = 0; *(int*)(pList + 8) = 0; *(int*)(pList + 0xc) = 0;
+    *(int*)(pThis + 0x100) = (int)Vtbl_820A1B44;
+    sub_82398E60(pThis);
+}

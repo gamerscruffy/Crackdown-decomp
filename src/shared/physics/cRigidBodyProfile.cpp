@@ -4,7 +4,7 @@
 #include "fundamental/cString.h"
 #include "fundamental/Vector.h"
 
-extern void sub_82710430(void* pHandler, void* pId, const char* szName, const char* szType); // retail 82710430
+extern void RegisterAndLinkMsg(void* pHandler, void* pId, const char* szName, const char* szType); // retail 82710430
 extern float g_fUnknown82C626C4; // retail 82C626C4
 
 // retail 82B2B5D8: static initialiser registering the class with the RWS class factory (object 8309E1D4).
@@ -23,7 +23,7 @@ void cRigidBodyProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         {
         case 0:
             *(Fun_Runtime::cString*)(p + 0x330) = Fun_Runtime::cString((const char*)&cursor.m_pEntry->m_Data);
-            sub_82710430(p + 0x18, p + 0x34C, (const char*)&cursor.m_pEntry->m_Data, "return cRigidBodyProfile*");
+            RegisterAndLinkMsg(p + 0x18, p + 0x34C, (const char*)&cursor.m_pEntry->m_Data, "return cRigidBodyProfile*");
             break;
         case 1:
             switch (SwapU32(cursor.m_pEntry->m_Data))

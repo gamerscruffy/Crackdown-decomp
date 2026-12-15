@@ -8,7 +8,7 @@
 #include "fundamental/cString.h"
 
 // retail 82710430 PROVISIONAL name: stores the named message's event in pEvent and links it to the handler.
-extern void sub_82710430(void* pLinks, void* pEvent, const char* pName, const char* pType);
+extern void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, const char* pType);
 
 class cCharacterProfile : public RWS::CAttributeHandler
 {

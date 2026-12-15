@@ -193,3 +193,16 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 824648E8 / 82468B90 (cNetClientManager / cNetServerManager client factories): need the client class (0x94, vtable 820AE0D0), the node pool at +0x2A0 and the 24-byte entry array at +0xD8. Senders 82468880, 82460F00, 824669C0, 82464558, 8246CD00 belong to the same unmodelled classes.
 - 821324A8 ActivityManagerMissing: really the lazy-create path (operator new 0x2CC0, ctor 821309C0, stores ms_pActivityManager, registers console commands at +0x2914); needs the 752-byte ctor modeled.
 - 82264340/822643B0/82264478/82264568 (sound script PlayVocal/TestSound/TestSoundByName/PlaySoundFromPosition): blocked on todo callee 8227C3F0 (1792 B, sound play request, unmodeled).
+- 821C4058 SetStreetEnabled: callees 8215CAD8/821C2CF0/821C2E38 unmodeled (street manager lookup + enable); stand-in signature (int,int) is wrong (r3/r4 carry vec3 floats).
+- 82605F08 cWorldManager::IsCollisionLoadedAt(Vec3): stack functor (vtbl 82605EE0/82603518) into unmodeled 82136C90.
+- 821324A8 cActivityManager factory: needs ctor 821309C0 (752 B, size 0x2cc0) first; 82A13D68 cAiTimeEstimate singleton needs ctor 82A13778 (>60 insns, calls 82185520).
+- 82133048 lazy singleton (0x20 B, six zero words, assert path cAgencyGaragePlatform.h:0x65): owner class unknown.
+- 82392140 cNonGameBase::Unknown82392140: needs 821319D0 (cActivityManager: std::map find on +0x110 keyed by first word of r4, returns bool) - map instantiation not modeled.
+- 825D5528 cAmbientVFX::SpawnEffect: cAmbientVFX members unmodeled (+0x98 proto, +0x184, +0x200 pos, vslot 0x150), SpawnParticleEffect args, 82257AD0, globals 82DE239E/82D57968 (0x88-byte table).
+- 82710828 cRegisteredMsgTable::Remove: draft in work/remove_82710828.txt (hash table + ring pool; ignores this, uses global 831A4BE0) is 24 B short; defining it breaks ~CEventId 82710028 match (LTCG interprocedural regs), so left undefined until it matches.
+- 8229D9D8, 822C19F8, 822D33E8, 823740A0, 8248DDB8: NonGameBase dtors whose owner classes (vtables 8208A588, 8208A940, 8208A7E8, 8209DEB8, 820B4D38) have no source file/registrar yet; need the class model first.
+NonGameBase/GameBase dtors with unknown owner class (vt only): 824B09C0 vt=820B4EE0, 82504C18 vt=820BC228, 82510988 vt=820BCD80, 82532C90 vt=820C5110 (needs 825E3F38 + particle refcount), 825976E8 vt=820D3A20, 825AFE48 vt=820D8490
+- 822F99B8/82314DF0/82347A80/8234D518 (BaseCallDeletingDtors.cpp, #if 0): retail keeps flags in r4 across the base-dtor call (custom convention), ours saves r30; unmatched.
+- 82A0xxxx alloc+ctor factories (82A040F0 etc., 19 fns, AllocConstructFactories.cpp #if 0): retail uses cmplwi cr0 + shared epilogue (different codegen/lib); not matchable.
+- 82165790 (exception-like class, base ctor 82A1CF58 in 82A0xxxx range): not matchable with our flags.
+- 82189AD8 x6 cAIEvent 'action finished' ctors (types 2,3,0x22,0x24,0x27,0x2e; extra vptrs 8207C2F0@0x14, 820C49A0@0x1c, fields +0x40/+0x44): needs intermediate base class model, not attempted.

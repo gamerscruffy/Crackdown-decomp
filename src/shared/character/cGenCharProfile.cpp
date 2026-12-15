@@ -64,7 +64,7 @@ void cGenCharProfile::HandleAttributes(const RWS::CAttributePacket& attr)
     cursor.m_pEntry = &attr;
     cursor.m_pTag = "cGenCharProfile";
     cursor.Step(0);
-    sub_82710430(p + 0x18, p + 0x100, "GenericCharacterProfile", "return cGenCharProfile*");
+    RegisterAndLinkMsg(p + 0x18, p + 0x100, "GenericCharacterProfile", "return cGenCharProfile*");
     int nIndex = -1;
     while (!cursor.IsFinished())
     {
@@ -410,154 +410,154 @@ void cGenCharProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             if (nIndex != -1) g_aGenChar82D7AFF8[nIndex].m_nUnknown00 = ReadSwappedInt(pEntry->m_Data);
             break;
         case 80:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 83:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 86:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 89:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 92:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 95:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 98:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 101:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 104:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 107:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 110:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 113:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 116:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 119:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 122:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 125:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 128:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 131:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 134:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 137:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 140:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 143:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 146:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 149:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 152:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 155:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 158:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 161:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 164:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 167:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 170:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 173:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 176:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 179:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 182:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 185:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 188:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 191:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 194:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 197:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 200:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 203:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 206:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 209:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 212:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 215:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 218:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 221:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 224:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 227:
-            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = sub_822C5E30(this, (const char*)pEntry->m_Data);
+            if (nIndex != -1 && strlen((const char*)pEntry->m_Data) != 0) g_aGenChar82D7AFF8[nIndex].m_nUnknown04 = RequestAIAnimEventProfile(this, (const char*)pEntry->m_Data);
             break;
         case 232:
             g_fGenChar82D7AE2C = ReadSwappedFloat(pEntry->m_Data);

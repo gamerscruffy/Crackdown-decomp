@@ -50,7 +50,7 @@ void cStrengthSkillProfile::HandleAttributes(const RWS::CAttributePacket& attr) 
         {
         case 0:
             m_sUnknown100 = Fun_Runtime::cString((const char*)&cursor.m_pEntry->m_Data);
-            sub_82710430((char*)this + 0x18, &m_Msg11C, (const char*)&cursor.m_pEntry->m_Data, "return cStrengthSkillProfile*");
+            RegisterAndLinkMsg((char*)this + 0x18, &m_Msg11C, (const char*)&cursor.m_pEntry->m_Data, "return cStrengthSkillProfile*");
             break;
         case 1: m_fUnknown124 = SwapFloat(&cursor.m_pEntry->m_Data); break;
         case 2: m_fUnknown128 = SwapFloat(&cursor.m_pEntry->m_Data); break;

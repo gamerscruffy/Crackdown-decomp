@@ -95,6 +95,38 @@ void XUIFE_cGameDynamicEntity::TermClump()
     m_pClump = 0;
 }
 
+extern char Vtbl_820E5B98[];
+extern char Vtbl_820E5D6C[];
+extern char Vtbl_820E5D84[];
+extern char Vtbl_820E5D9C[];
+extern char Vtbl_820E5DA4[];
+extern void sub_8213BFF8(void* pStr, int bFree, int nZero); // std::string::_Tidy
+extern void sub_82395F48(void* pThis);                       // cGameBase::~cGameBase
+
+// retail 82614300: non-deleting destructor body of XUIFE_cGameDynamicEntity.
+void XUIFE_cGameDynamicEntity_DestroyBody(XUIFE_cGameDynamicEntity* pThis)
+{
+    unsigned int* pVtbl = (unsigned int*)pThis;
+    pVtbl[0x00 / 4] = (unsigned int)Vtbl_820E5B98;
+    pVtbl[0x18 / 4] = (unsigned int)Vtbl_820E5D6C;
+    pVtbl[0x20 / 4] = (unsigned int)Vtbl_820E5D84;
+    pVtbl[0x34 / 4] = (unsigned int)Vtbl_820E5D9C;
+    pVtbl[0x40 / 4] = (unsigned int)Vtbl_820E5DA4;
+    GameRenderer::cLODClump* pClump = pThis->m_pClump2;
+    if (pClump->m_bIsAddedToRenderer)
+    {
+        pClump->m_pGameBase = 0;
+        pClump->m_bToBeDeleted = true;
+    }
+    else
+    {
+        GameRenderer::g_pLODClumpManager->StopUsingLODClump(pClump);
+    }
+    pThis->m_pClump2 = 0;
+    sub_8213BFF8((char*)pThis + 0x1A4, 1, 0);
+    sub_82395F48(pThis);
+}
+
 class XUIFE_cGameAnimation
 {
 public:

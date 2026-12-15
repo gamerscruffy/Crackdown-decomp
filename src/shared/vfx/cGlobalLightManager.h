@@ -99,7 +99,7 @@ public:
     char RetTypeFlag(const char* pType);           // retail 825B9ED0 (-1 when the type is unknown)
     void AllocateLight(cGlobalLight** ppLight);    // retail 825B9F60
     bool AddLight(cGlobalLight* pLight);           // retail 825BA370
-    void RemoveLight(cGlobalLight* pLight);        // retail 825BA430 PROVISIONAL name, declared only
+    bool RemoveLight(cGlobalLight* pLight);        // retail 825BA430 PROVISIONAL name
     void CreateLight(cGlobalLight** ppLight);      // retail 825BA508 PROVISIONAL name
     void ReleaseLight(cGlobalLight** ppLight);     // retail 825BA588 PROVISIONAL name
 

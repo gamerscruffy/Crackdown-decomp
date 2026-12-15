@@ -90,3 +90,29 @@ cCameraManager::cCameraManager()
         sub_827102D0(p + 0x18, &g_831A46B0, 0x8000);
     g_p82DE2574 = this;
 }
+
+#include "fundamental/Memory.h"
+extern void sub_827101E0(void* pHandler, int* pMsgId); // retail 827101E0 (message handler cleanup)
+extern void sub_82296EE8(void* pThis); // retail 82296EE8
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+// retail 822847B8 (PROVISIONAL name): destructor body + deleting flag handling for cCameraManager.
+void* cCameraManager_Destroy(char* pThis, unsigned int flags)
+{
+    *(int*)pThis = (int)Vtbl_82088F18;
+    *(int*)(pThis + 0x18) = (int)Vtbl_8208901C;
+    *(int*)(pThis + 0x20) = (int)Vtbl_82089034;
+    *(int*)(pThis + 0x34) = (int)Vtbl_8208904C;
+    *(int*)(pThis + 0x40) = (int)Vtbl_82089054;
+    sub_827101E0(pThis + 0x18, &g_831A4688);
+    sub_827101E0(pThis + 0x18, &g_831A46B0);
+    g_p82DE2574 = 0;
+    sub_82296EE8(pThis + 0x2b0);
+    sub_82296EE8(pThis + 0x100);
+    sub_82398E60(pThis);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}

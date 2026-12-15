@@ -138,7 +138,7 @@ extern float g_f82BAE750; // retail 82BAE750
 extern int g_anUnknown83058EA8[]; // retail 83058EA8
 extern void* g_pUnknown82DE2594; // retail 82DE2594
 extern void sub_822D0CC8(void* p); // retail 822D0CC8
-extern void sub_82710430(void* pLinks, void* pEvent, const char* pName, const char* pType); // retail 82710430
+extern void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, const char* pType); // retail 82710430
 #define F32(o) (*(float*)(p + (o)))
 
 // retail 822D16F0
@@ -206,7 +206,7 @@ void cRagdollProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         {
         case 0:
             *(Fun_Runtime::cString*)(p + 0x400) = Fun_Runtime::cString((const char*)cursor.m_pEntry->m_Data);
-            sub_82710430(p + 0x18, p + 0x41C, (const char*)cursor.m_pEntry->m_Data, "return cRagdollProfile*");
+            RegisterAndLinkMsg(p + 0x18, p + 0x41C, (const char*)cursor.m_pEntry->m_Data, "return cRagdollProfile*");
             break;
         case 14:
             F32(0x2F4) = SwapFloat(cursor.m_pEntry->m_Data);

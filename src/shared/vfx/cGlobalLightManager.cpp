@@ -81,6 +81,47 @@ bool cGlobalLightManager::AddLight(cGlobalLight* pLight)
     return true;
 }
 
+// retail 823BEDD0 (shared pointer-vector erase helper, PROVISIONAL name; defined in the legacy files as Fn_823BEDD0)
+extern void EraseLightPointers(cGlobalLight*** ppEnd, cGlobalLight** pWhere, int nCount);
+
+// PROVISIONAL name: the 12-byte per-light state at manager+0x4364 that RemoveLight resets (also see sLightSlots).
+struct sLightState
+{
+    float fValue;            // +0x00 reset to the constant at 820722DC
+    unsigned char bFlag04;   // +0x04
+    unsigned char bUsed;     // +0x05
+    unsigned char bFlag06;   // +0x06
+    unsigned char m_Pad[5];
+};
+
+// retail 825BA430
+bool cGlobalLightManager::RemoveLight(cGlobalLight* pLight)
+{
+    EnterCriticalSection(&m_Lock);
+    cGlobalLight** pIt = (cGlobalLight**)((char*)this + 0x3B60);
+    bool bFound = false;
+    for (; pIt != m_ppLightsEnd; ++pIt)
+    {
+        if (*pIt == pLight)
+        {
+            if (pIt == m_ppLightsEnd)
+                --m_ppLightsEnd;
+            else
+                EraseLightPointers(&m_ppLightsEnd, pIt, 1);
+            bFound = true;
+            break;
+        }
+    }
+    LeaveCriticalSection(&m_Lock);
+    sLightState* pState = (sLightState*)((char*)this + 0x4364) + pLight->m_nSlot;
+    pState->fValue = 0.0f; // value at 820722DC
+    pState->bUsed = 0;
+    pState->bFlag06 = 0;
+    pState->bFlag04 = 0;
+    pLight->m_nSlot = -1;
+    return bFound;
+}
+
 // retail 825BA508
 void cGlobalLightManager::CreateLight(cGlobalLight** ppLight)
 {

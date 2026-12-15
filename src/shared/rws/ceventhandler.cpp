@@ -18,3 +18,16 @@ void CEventHandler::LinkMsg(CEventId& Id, unsigned short priority)
 }
 
 } // namespace RWS
+
+// retail 82710430 (PROVISIONAL name): the profile handlers' "link this event to the handler" attribute step. Drops the
+// previous link, destroys and re-registers the id under the given name/format, then links it at priority 0x8000.
+void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, const char* pType)
+{
+    RWS::CEventHandler* pHandler = (RWS::CEventHandler*)pLinks;
+    RWS::CEventId* pId = (RWS::CEventId*)pEvent;
+    pHandler->UnLinkMsg(*pId);
+    pId->~CEventId();
+    pId->Register(pName, pType);
+    if (pId->pEventId != RWS::g_pNotAValidMessage)
+        RWS::CEventHandler::LinkMsgToEventHandler(pHandler, *pId, 0x8000);
+}

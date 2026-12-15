@@ -16,7 +16,7 @@ void cCharacterProfile::HandleAttributes(const RWS::CAttributePacket& attr) // r
         {
         case 0:
             m_sUnknown270 = Fun_Runtime::cString((const char*)&cursor.m_pEntry->m_Data);
-            sub_82710430(m_Unknown18, &m_nUnknown28C, (const char*)&cursor.m_pEntry->m_Data, "return cCharacterProfile*");
+            RegisterAndLinkMsg(m_Unknown18, &m_nUnknown28C, (const char*)&cursor.m_pEntry->m_Data, "return cCharacterProfile*");
             break;
         case 1: m_fUnknown148 = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f; break;
         case 2: m_fUnknown14C = SwapFloat(&cursor.m_pEntry->m_Data) * 0.0174532924f; break;

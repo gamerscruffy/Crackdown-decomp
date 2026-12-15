@@ -1,0 +1,65 @@
+// cAIFileIO: AI file reader/writer helper. Retail path:
+// \Rtw\Depts\Prog\Libraries\Shared\Ai\cAIFileIO.cpp
+// Only the fields used so far are modelled; endian-swaps values when the two flags at +8/+0xC differ.
+
+#include "fundamental/Memory.h"
+
+extern void sub_82187058(void* pThis); // PROVISIONAL cAIFileIO-related destroy body
+extern int sub_82743F30(void* hFile, const void* pBuf, unsigned nBytes, unsigned* pWritten, void* pOverlapped); // WriteFile
+
+class cAIFileIO
+{
+public:
+    void WriteU32(unsigned value); // retail 821871E0
+    void WriteFloat(float value);  // retail 82187248
+
+    int m_Unknown0;
+    void* m_hFile;      // +4 PROVISIONAL name
+    int m_nEndianA;     // +8 PROVISIONAL name
+    int m_nEndianB;     // +0xC PROVISIONAL name
+};
+
+void cAIFileIO::WriteU32(unsigned value)
+{
+    unsigned written;
+    if (m_nEndianA != m_nEndianB)
+    {
+        unsigned char* p = (unsigned char*)&value;
+        unsigned char t = p[0];
+        p[0] = p[3];
+        p[3] = t;
+        t = p[1];
+        p[1] = p[2];
+        p[2] = t;
+    }
+    sub_82743F30(m_hFile, &value, 4, &written, 0);
+}
+
+void cAIFileIO::WriteFloat(float value)
+{
+    unsigned written;
+    if (m_nEndianA != m_nEndianB)
+    {
+        unsigned char* p = (unsigned char*)&value;
+        unsigned char t = p[0];
+        p[0] = p[3];
+        p[3] = t;
+        t = p[1];
+        p[1] = p[2];
+        p[2] = t;
+    }
+    sub_82743F30(m_hFile, &value, 4, &written, 0);
+}
+
+// retail 82187D88: scalar deleting destructor thunk, adjusts this by -0x54 (PROVISIONAL name).
+void* cAIFileIO_DeletingDtorThunk(char* pThis, unsigned flags)
+{
+    char* pBase = pThis - 0x54;
+    sub_82187058(pBase);
+    if ((flags & 1) && pBase)
+    {
+        Fun_Runtime::cMemoryBlock block(pBase, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pBase;
+}

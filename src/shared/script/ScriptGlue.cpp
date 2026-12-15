@@ -250,3 +250,127 @@ void CallWithLookup8(int p, void* a) // retail 8217E450
     Fn_82181848(*r, *(int*)(p + 8));
 }
 
+
+extern void ScriptMethod_82213220(void* pObj, __int64 nField, void* pVM, int nMode); // retail 82213220
+
+// The handle's pointer is passed on as is (no -0x20 adjustment).
+void ScriptGlue_82212728(sGlueBinding* pThis, void* pVM) // retail 82212728
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_82213138((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+
+void ScriptGlue_82212838(sGlueBinding* pThis, void* pVM) // retail 82212838
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_82213220((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+
+// Same glue with the handle pointer passed on unadjusted.
+extern void ScriptMethod_82181B50(void* pObj, __int64 nField, void* pVM, int nMode); // retail 82181B50
+extern void ScriptMethod_82181D28(void* pObj, __int64 nField, void* pVM, int nMode); // retail 82181D28
+extern void ScriptMethod_82181E38(void* pObj, __int64 nField, void* pVM, int nMode); // retail 82181E38
+extern void ScriptMethod_821F4B58(void* pObj, __int64 nField, void* pVM, int nMode); // retail 821F4B58
+void ScriptGlue_8217E490(sGlueBinding* pThis, void* pVM) // retail 8217E490
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_8239D358((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+void ScriptGlue_8217E680(sGlueBinding* pThis, void* pVM) // retail 8217E680
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_82181B50((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+void ScriptGlue_8217EA68(sGlueBinding* pThis, void* pVM) // retail 8217EA68
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_82181D28((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+void ScriptGlue_8217EAA8(sGlueBinding* pThis, void* pVM) // retail 8217EAA8
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_82181E38((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+void ScriptGlue_821F4AD8(sGlueBinding* pThis, void* pVM) // retail 821F4AD8
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_821F4B58((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+void ScriptGlue_823CE190(sGlueBinding* pThis, void* pVM) // retail 823CE190
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    ScriptMethod_82181548((void*)*pHandle, pThis->m_nField, pVM, 2);
+}
+
+// Member-function-pointer glue: the binding's 64-bit field is {function pointer, this adjustment}.
+union uGluePmf { __int64 m_n; struct { void (*m_pFn)(void*); int m_nAdj; } m_s; };
+
+int ScriptGlue_8217E500(sGlueBinding* pThis, void* pVM) // retail 8217E500 (returns 0 results)
+{
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    pmf.m_s.m_pFn((char*)pmf.m_s.m_nAdj + *pHandle);
+    return 0;
+}
+
+class cScriptHost;
+extern int ExposePushObject(lua_State* L, cScriptHost* pObj); // retail 82560B30
+union uGluePmfObj { __int64 m_n; struct { cScriptHost* (*m_pFn)(void*); int m_nAdj; } m_s; };
+
+// Member-function-pointer glue that pushes the returned object.
+int ScriptGlue_821F4788(sGlueBinding* pThis, void* pVM) // retail 821F4788
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    uGluePmfObj pmf;
+    pmf.m_n = pThis->m_nField;
+    return ExposePushObject((lua_State*)pVM, pmf.m_s.m_pFn((char*)pmf.m_s.m_nAdj + *pHandle));
+}
+int ScriptGlue_823CDEE0(sGlueBinding* pThis, void* pVM) // retail 823CDEE0
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    uGluePmfObj pmf;
+    pmf.m_n = pThis->m_nField;
+    return ExposePushObject((lua_State*)pVM, pmf.m_s.m_pFn((char*)pmf.m_s.m_nAdj + *pHandle));
+}
+int ScriptGlue_82564BF8(sGlueBinding* pThis, void* pVM) // retail 82564BF8
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    uGluePmfObj pmf;
+    pmf.m_n = pThis->m_nField;
+    return ExposePushObject((lua_State*)pVM, pmf.m_s.m_pFn((char*)pmf.m_s.m_nAdj + *pHandle));
+}
+
+// Plain function-pointer glue (binding +0xc): the handle is null-checked twice.
+struct sGlueFnBinding { int m_n0; int m_n4; int m_n8; void (*m_pFn)(void*); };
+int ScriptGlue_8217F430(sGlueFnBinding* pThis, void* pVM) // retail 8217F430
+{
+    void (*pFn)(void*) = pThis->m_pFn;
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    unsigned int* pTarget = pHandle ? (*pHandle ? (unsigned int*)*pHandle : 0) : 0;
+    pFn(pTarget);
+    return 0;
+}
+int ScriptGlue_825FF430(sGlueFnBinding* pThis, void* pVM) // retail 825FF430 (handle target is 0x20 before the pointer)
+{
+    void (*pFn)(void*) = pThis->m_pFn;
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    void* pObj = 0;
+    if (pHandle && *pHandle)
+        pObj = (char*)*pHandle - 0x20;
+    pFn(pObj);
+    return 0;
+}
+
+// Member-function-pointer glue on a handle whose target is 0x20 before the referenced pointer.
+int ScriptGlue_8217FBE0(sGlueBinding* pThis, void* pVM) // retail 8217FBE0
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    char* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    void* pAdj = pmf.m_s.m_nAdj + pObj;
+    void (*pFn)(void*) = pmf.m_s.m_pFn;
+    pFn(pAdj);
+    return 0;
+}

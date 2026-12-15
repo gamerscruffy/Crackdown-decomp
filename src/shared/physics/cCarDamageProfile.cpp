@@ -14,7 +14,7 @@ void cCarDamageProfile::HandleAttributes(const RWS::CAttributePacket& attr) // r
     {
         switch (cursor.m_pEntry->m_nType)
         {
-        case 0: sub_82710430(m_Unknown18, &m_nUnknown20, (const char*)&cursor.m_pEntry->m_Data, "return cCarDamageProfile*"); break;
+        case 0: RegisterAndLinkMsg(m_Unknown18, &m_nUnknown20, (const char*)&cursor.m_pEntry->m_Data, "return cCarDamageProfile*"); break;
         case 1: m_bUnknown28 = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
         case 2:
             m_fUnknown30 = SwapFloat(&cursor.m_pEntry->m_Data);

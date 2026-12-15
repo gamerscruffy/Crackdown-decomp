@@ -90,3 +90,30 @@ RWS::CAttributeHandler* cGameSessionManager::MakeNew(const RWS::CAttributePacket
     }
     return 0;
 }
+
+#include "fundamental/Memory.h"
+extern void sub_8267EB38(void* pThis); // retail 8267EB38 (destructor of the 12-byte members)
+extern void ReleaseOwnerAndBuffer(unsigned* p); // retail 823C5F08
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+// retail 823C3960 (PROVISIONAL name): destructor body + deleting flag handling for cGameSessionManager.
+void* cGameSessionManager_Destroy(char* pThis, unsigned int flags)
+{
+    *(int*)pThis = (int)Vtbl_820A4670;
+    *(int*)(pThis + 0x18) = (int)Vtbl_820A4774;
+    *(int*)(pThis + 0x20) = (int)Vtbl_820A478C;
+    *(int*)(pThis + 0x34) = (int)Vtbl_820A47A4;
+    *(int*)(pThis + 0x40) = (int)Vtbl_820A47AC;
+    *(int*)(pThis + 0x100) = (int)Vtbl_820A47C4;
+    sub_8267EB38(pThis + 0x510);
+    sub_8267EB38(pThis + 0x504);
+    sub_8267EB38(pThis + 0x4f8);
+    ReleaseOwnerAndBuffer((unsigned*)(pThis + 0x10c));
+    *(int*)(pThis + 0x100) = (int)Vtbl_820A1B44;
+    sub_82398E60(pThis);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}

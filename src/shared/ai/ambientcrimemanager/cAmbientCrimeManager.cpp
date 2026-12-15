@@ -154,3 +154,22 @@ void cAmbientCrimeManager::EndQueuedInstances()
         ms_EndedInstanceInfos.clear();
     }
 }
+
+extern char Vtbl_820827B8[]; // retail 820827B8
+extern char Vtbl_820828BC[]; // retail 820828BC
+extern char Vtbl_820828D4[]; // retail 820828D4
+extern char Vtbl_820A15F4[]; // retail 820A15F4
+extern char Vtbl_820828EC[]; // retail 820828EC
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+// retail 821F7E20 (PROVISIONAL name): destructor body; deletes every registered crime type.
+void cAmbientCrimeManager_DestroyBody(char* pThis)
+{
+    *(int*)pThis = (int)Vtbl_820827B8;
+    *(int*)(pThis + 0x18) = (int)Vtbl_820828BC;
+    *(int*)(pThis + 0x20) = (int)Vtbl_820828D4;
+    *(int*)(pThis + 0x34) = (int)Vtbl_820A15F4;
+    *(int*)(pThis + 0x40) = (int)Vtbl_820828EC;
+    while (cAmbientCrimeManager::ms_Types.size() != 0)
+        cAmbientCrimeManager::DeleteType(*cAmbientCrimeManager::ms_Types.begin());
+    sub_82398E60(pThis);
+}
