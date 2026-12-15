@@ -22,8 +22,10 @@ struct cAiManagerNPCNode : public Fun_Runtime::cLinkedListItem
 class cAiKynapseHandle
 {
 public:
-    bool TryAdd();    // retail 82A6F2A8 PROVISIONAL name
-    bool TryRemove(); // retail 82A6F2D8 PROVISIONAL name
+    __declspec(noinline) bool TryAdd();    // retail 82A6F2A8 PROVISIONAL name
+    __declspec(noinline) bool TryRemove(); // retail 82A6F2D8 PROVISIONAL name
+    unsigned char Add();    // retail 82A1A428 PROVISIONAL name; declared only (Kynapse)
+    unsigned char Remove(); // retail 82A1A3B0 PROVISIONAL name; declared only (Kynapse)
 };
 
 class cAiManager : public cNonGameBase

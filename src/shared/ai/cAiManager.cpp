@@ -203,3 +203,14 @@ void cAiManager::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+// The Kynapse handle wrappers: both report whether the middleware call returned non-zero.
+bool cAiKynapseHandle::TryAdd()
+{
+    return Add() != 0;
+}
+
+bool cAiKynapseHandle::TryRemove()
+{
+    return Remove() != 0;
+}
