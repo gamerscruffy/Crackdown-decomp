@@ -212,3 +212,8 @@ NonGameBase/GameBase dtors with unknown owner class (vt only): 824B09C0 vt=820B4
 - cLog::OutputString 8237CAB0: sthx base/index operand order swapped (1 word); indexed-store rewrites (m_pInsertPoint[i], byte-offset add, int add) do not change it.
 - ConsoleCmd_EnableAllVehicles 82143DA8: 292/300 B; retail hoists (nEnable!=0) into the loop preheader after the empty-list test (xori r6); every placement of the bool (inline, before list fetch, before loop) hoists it elsewhere. 82143ED8 ("Vehicle is enabled") needs the player-info chain at 82DE3F3C modelled.
 - 82144168 (console cmd, "Could not find player!"): needs cInfo::RetInfoByName string plumbing, 822A30D8 and the cVehicle list at 82E523F0 modelled; 8215A430/8215AE70 custom-cc helpers (cAiManager handle dtors 82161760/82162098/8215B520) have no .pdata rows.
+82407E38 owner-release dtor: needs unmodeled subobjects (823D8240 x4, DtorBodyVT7BD8, 823D6078)
+824060A8 HUDTimerInit_824060A8: functional, diffs (retail keeps runtime null check on const callback 823E3688 and spills r6; InitTimer2<true> with extern consts folds it)
+82407EC0/82407FC0 HUDTimerInit (InitTimer3): functional, diffs (retail hoists the constant 2nd callback address into a saved reg before the first operator_new, same as 824060A8)
+HUD_cConfig getters 82404E18-82405690: need std::map<wstring,cValue*> model + unmodeled 8213BFF8/82296D88/823FFFC0/82402C88/82406B30 (skipped)
+82405920/82405C10 HUDTimerInit (InitTimer4): functional, diffs (same const-callback hoisting + null check as 824060A8)
