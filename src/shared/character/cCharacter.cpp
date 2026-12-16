@@ -6,6 +6,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 #include "rws/attributes.h"
+#include "rws/message.h"
 
 class cCharacter
 {
@@ -19,6 +20,10 @@ public:
     void InitFromPrototype(const struct cGameBasePrototype* pPrototype); // retail 8229B2A0
 public:
     void TickUpdate(float fTime); // retail 822A02D0
+    // PROVISIONAL names: send the "return c...Profile*" message named pName and keep the reply (+0x210/+0x214/+0x218).
+    void ReceiveCharacterProfile(int nUnused, const char* pName);        // retail 822A65C0
+    void ReceiveExplosivesSkillProfile(int nUnused, const char* pName);  // retail 822A6668
+    void ReceiveStrengthSkillProfile(int nUnused, const char* pName);    // retail 822A6710
 };
 
 Fun_Runtime::cClass* cCharacter::StaticCreateClass()
@@ -146,4 +151,49 @@ void cCharacter::TickUpdate(float fTime)
     (*reinterpret_cast<tVirtual**>(this))[0x40c / 4](this);
     (*reinterpret_cast<tVirtual**>(this))[0x3e0 / 4](this);
     reinterpret_cast<cUnknownSub822A02D0*>(p + 0x2d0)->TickUpdate(fTime);
+}
+
+// retail 822A65C0
+void cCharacter::ReceiveCharacterProfile(int /*nUnused*/, const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cCharacterProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    *(void**)((char*)this + 0x210) = msg.pData;
+}
+
+// retail 822A6668
+void cCharacter::ReceiveExplosivesSkillProfile(int /*nUnused*/, const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cExplosivesSkillProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    *(void**)((char*)this + 0x214) = msg.pData;
+}
+
+// retail 822A6710
+void cCharacter::ReceiveStrengthSkillProfile(int /*nUnused*/, const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cStrengthSkillProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    *(void**)((char*)this + 0x218) = msg.pData;
 }

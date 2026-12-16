@@ -1,0 +1,52 @@
+#include "ai/cAiManager.h"
+#include "ai/cAiObstacleHolder.h"
+
+// retail 821616C8
+bool cAiObstacleHolder::Register()
+{
+    if (m_pObject == 0)
+    {
+        cAiObstacleObject* pObject = 0;
+        cAiManager* pManager = cAiManager::ms_pInstance;
+        if (!pManager->m_bUnknown155 && pManager->m_pHandle != 0)
+        {
+            pObject = (cAiObstacleObject*)pManager->m_pObjects->Create(3, this);
+        }
+        m_pObject = pObject;
+        return pObject != 0;
+    }
+    return false;
+}
+
+// retail 82161760
+void cAiObstacleHolder::Unregister()
+{
+    cAiObstacleObject* pObject = m_pObject;
+    if (pObject != 0)
+    {
+        cAiManager* pManager = cAiManager::ms_pInstance;
+        if (!pManager->m_bUnknown155 && pManager->m_pHandle != 0)
+        {
+            pObject->Deactivate();
+            pManager->m_pObjects->Release(3, pObject);
+        }
+        m_pObject = 0;
+    }
+}
+
+// retail 82162098
+void cAiObstacleHolder::Activate()
+{
+    if (m_pObject != 0)
+    {
+        cAiManager* pManager = cAiManager::ms_pInstance;
+        if (!pManager->m_bUnknown155 && pManager->m_pHandle != 0)
+        {
+            bool bAdded = pManager->m_pHandle->Add() == 1;
+            if (bAdded)
+            {
+                ++pManager->m_nNumObstacles;
+            }
+        }
+    }
+}

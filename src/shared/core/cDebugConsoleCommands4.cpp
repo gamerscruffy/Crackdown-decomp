@@ -755,3 +755,21 @@ void ConsoleCmd_todtoggle(void* /*pObject*/, wchar_t* /*pArgs*/)
     }
     GDb::ConsoleOutput(L"Time of day change is now %s.", bOn ? L"on" : L"off");
 }
+
+extern void sub_82510C60(void* pManager, int nArg0, int nArg1);
+
+// retail 8250F440: console command that populates the level immediately (PROVISIONAL name "populate")
+void ConsoleCmd_populate(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pManager = (char*)g_pPopulationManager;
+    if (pManager)
+    {
+        for (void*** ppEntry = (void***)(pManager + 0x100); ppEntry != (void***)(pManager + 0x108); ppEntry++)
+            ((void (*)(void*))(*(void***)*ppEntry)[8])(*ppEntry);
+        GDb::ConsoleOutputA("Performing immediate population....");
+        sub_82510C60(pManager, 0, 1);
+        GDb::ConsoleOutputA("...Population spawned.");
+    }
+    else
+        GDb::ConsoleOutputA("Cannot populate - no population manager has been added to the level.");
+}

@@ -7,6 +7,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "fundamental/cString.h"
 #include "rws/attributes.h"
+#include "rws/message.h"
 
 class cCar
 {
@@ -17,6 +18,7 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480970 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824C5378 (non-virtual here: the base chain is unmodelled)
 public:
+    void ReceiveCarDamageProfile(const char* pName); // retail 824C3928 PROVISIONAL name: sends the named "return cCarDamageProfile*" message, keeps the reply at +0x1964
     bool EnterPhysicalState(); // retail 824C39D0
 };
 
@@ -92,6 +94,21 @@ void cCar::HandleAttributes(const RWS::CAttributePacket& attr)
 
 extern bool sub_824C7210(void* pThis);
 extern void sub_824D6EB0(void* pThis);
+
+// retail 824C3928
+void cCar::ReceiveCarDamageProfile(const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cCarDamageProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    *(void**)((char*)this + 0x1964) = msg.pData;
+}
 
 // retail 824C39D0 (vtable +0x1C)
 bool cCar::EnterPhysicalState()

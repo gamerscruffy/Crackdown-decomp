@@ -133,6 +133,8 @@ struct cExposedTarget_8216A900 : cExposedBaseA, cExposedBaseB { void SetAssigned
 struct cExposedTarget_8216A908 : cExposedBaseA, cExposedBaseB { void IsRemoved(); }; // retail 8216A908
 struct cExposedTarget_8216A910 : cExposedBaseA, cExposedBaseB { void SetDesiredAssignedEnemyInfo(int) const; }; // retail 8216A910
 struct cExposedTarget_821711F0 : cExposedBaseA, cExposedBaseB { static void DeleteTeams(); }; // retail 821711F0
+struct cExposedTarget_82510C38 : cExposedBaseA, cExposedBaseB { static void PopulateImmediately(); }; // retail 82510C38
+struct cExposedTarget_82510C50 : cExposedBaseA, cExposedBaseB { static void DeleteAllPopulation(); }; // retail 82510C50
 struct cExposedTarget_82171288 : cExposedBaseA, cExposedBaseB { static sExposedRet_8207B388* CreateTeam(int, int, int, int); }; // retail 82171288
 struct cExposedTarget_82171310 : cExposedBaseA, cExposedBaseB { static sExposedRet_82082750* DestroyTeam(int); }; // retail 82171310
 struct cExposedTarget_82171410 : cExposedBaseA, cExposedBaseB { static sExposedRet_8207B38C* RetTeamWithName(int); }; // retail 82171410

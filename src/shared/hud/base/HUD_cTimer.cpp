@@ -276,3 +276,58 @@ void HUDTimerInit_82405920(char* pThis, unsigned pOwner, int, int, void (*pFunc2
 
 // retail 82405C10 (r5/r6 unused)
 void HUDTimerInit_82405C10(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823F1C60, (void (*)())(unsigned)HUDTimerCallback_823F1C68, pFunc2, f0, 3.3333333f); }
+
+extern void HUDTimerCallback_823F0E70();
+
+// retail 823F0CB8: same timer init as 82406448 applied to the timer block embedded at +0x2550 (owner = outer object, duration 1.0)
+void HUDTimerInit_823F0CB8(char* pOwner)
+{
+    char* pTimer = pOwner + 0x2550;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x21F) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pOwner;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = HUDTimerCallback_823F0E70;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x1C), (char*)pCallback);
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x24), 0);
+    *(float*)(pTimer + 0x18) = 1.0f;
+    *(int*)(pTimer + 0x2C) = 0;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pTimer + 8) = now.QuadPart;
+    *(long long*)(pTimer + 0x10) = now.QuadPart;
+    *(char*)(pTimer + 4) = 1;
+}
+
+extern void HUDTimerCallback_823F1B20();
+
+// retail 823F1D50: clears two fields at +0x189C/+0x18A0, then starts the timer block embedded at +0x3278 (PROVISIONAL name)
+void HUDTimerInit_823F1D50(char* pOwner)
+{
+    char* pTimer = pOwner + 0x3278;
+    *(float*)(pOwner + 0x18A0) = 0.0f;
+    *(char*)(pOwner + 0x189C) = 0;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pOwner;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = HUDTimerCallback_823F1B20;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x18), (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pTimer + 8) = now.QuadPart;
+    *(long long*)(pTimer + 0x10) = now.QuadPart;
+    *(char*)(pTimer + 4) = 1;
+}

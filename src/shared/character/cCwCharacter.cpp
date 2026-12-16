@@ -6,6 +6,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 #include "rws/attributes.h"
+#include "rws/message.h"
 
 class cCwCharacter
 {
@@ -16,8 +17,59 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82298F80 (no .pdata)
 public:
+    // PROVISIONAL names: each sends the "return c...Profile*" message named pName and files the reply in slot nSlot
+    // of its own 5-entry table (+0x2F4 characters, +0x308 explosives, +0x31C strength; array base unmodelled).
+    void ReceiveCharacterProfile(unsigned char nSlot, const char* pName);        // retail 8229C7C0
+    void ReceiveExplosivesSkillProfile(unsigned char nSlot, const char* pName);  // retail 8229C860
+    void ReceiveStrengthSkillProfile(unsigned char nSlot, const char* pName);    // retail 8229C900
     Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 8229CD40
 };
+
+// retail 8229C7C0
+void cCwCharacter::ReceiveCharacterProfile(unsigned char nSlot, const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cCharacterProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    void** pSlot = reinterpret_cast<void**>(this) + nSlot + 0xbd;
+    *pSlot = msg.pData;
+}
+
+// retail 8229C860
+void cCwCharacter::ReceiveExplosivesSkillProfile(unsigned char nSlot, const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cExplosivesSkillProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    reinterpret_cast<void**>(this)[nSlot + 0xc2] = msg.pData;
+}
+
+// retail 8229C900
+void cCwCharacter::ReceiveStrengthSkillProfile(unsigned char nSlot, const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cStrengthSkillProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    reinterpret_cast<void**>(this)[nSlot + 0xc7] = msg.pData;
+}
 
 Fun_Runtime::cClass* cCwCharacter::StaticCreateClass()
 {

@@ -99,3 +99,18 @@ void cAnimationProfile::SetFlag(int nSet, unsigned int nAnim, unsigned char nFla
 {
     m_aEntries[nSet][nAnim].m_nFlag = nFlag;
 }
+
+// retail 822202D8
+cAnimationProfile* cAnimationProfile::RequestProfile(const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cAnimationProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    return (cAnimationProfile*)msg.pData;
+}

@@ -22,7 +22,7 @@ namespace GDb
 }
 
 // Not yet decompiled callees (PROVISIONAL names = retail addresses).
-void sub_8250C578();
+void UpdateLockOnTargeting();
 void sub_82566D00(void* pTimeOfDay);
 FILE* sub_825625A0(const char* pFileName, const char* pMode); // fopen replacement that reports Lua file access
 void sub_8259A260(void* pVehicleTrainer);
@@ -364,7 +364,7 @@ void ConsoleCmd_ToggleBertCam(void* /*pObject*/, wchar_t* pArgs)
         g_bBertCam = !g_bBertCam;
     }
     GDb::ConsoleOutput(L"Bert Cam is %s.", g_bBertCam ? L"on" : L"off");
-    sub_8250C578();
+    UpdateLockOnTargeting();
 }
 
 // retail 823C6840: console command "showenforcerrating".

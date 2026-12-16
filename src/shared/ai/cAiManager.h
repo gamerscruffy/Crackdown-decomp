@@ -28,6 +28,14 @@ public:
     unsigned char Remove(); // retail 82A1A3B0 PROVISIONAL name; declared only (Kynapse)
 };
 
+// PROVISIONAL name: pool at cAiManager+0x1B8 that owns the AI-side objects (type 3 = door/obstacle link).
+class cAiObjectPool
+{
+public:
+    void* Create(int nType, void* pOwner);   // retail 8215A378 PROVISIONAL name
+    void Release(int nType, void* pObject);  // retail 8215A430 PROVISIONAL name
+};
+
 class cAiManager : public cNonGameBase
 {
 public:
@@ -53,11 +61,14 @@ public:
     cAiManagerNPCNode m_Unknown104; // +0x104 a second list head
     cAiManagerNPCNode m_NPCs;       // +0x114 PROVISIONAL name: list head
     int m_nNumAdded;               // +0x124 PROVISIONAL name: counts what Add/Remove let through
-    unsigned char m_Unknown128[0x140 - 0x128];
+    int m_nNumObstacles;           // +0x128 PROVISIONAL name: counts obstacle links added through the handle
+    unsigned char m_Unknown12C[0x140 - 0x12C];
     cAiKynapseHandle* m_pHandle;   // +0x140 PROVISIONAL name
     unsigned char m_Unknown144[0x155 - 0x144];
     bool m_bUnknown155;            // +0x155
-    unsigned char m_Unknown156[0x23C - 0x156];
+    unsigned char m_Unknown156[0x1B8 - 0x156];
+    cAiObjectPool* m_pObjects;     // +0x1B8 PROVISIONAL name: creates/destroys the AI-side object a prop registers
+    unsigned char m_Unknown1BC[0x23C - 0x1BC];
     cRandGen m_RandGen;            // +0x23C PROVISIONAL name (cTeam::RetRandomTeamMember draws from it)
     unsigned char m_Unknown244[4]; // +0x244
 

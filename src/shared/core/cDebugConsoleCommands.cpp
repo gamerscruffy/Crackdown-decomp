@@ -4,6 +4,7 @@
 #include "graphicaldebug/console.h"
 #include "physics/vehiclepartnames.h"
 #include <stdio.h>
+#include <string>
 
 bool g_bNewDesignBuild = true; // retail 82BA50F9
 bool g_bGputiming = true; // retail 82BA6425
@@ -1131,4 +1132,78 @@ void ConsoleCmd_togglemassive(void* /*pObject*/, wchar_t* pArgs)
         g_bTogglemassive = !g_bTogglemassive;
     }
     GDb::ConsoleOutput(L"Massive Textures are now %s.", g_bTogglemassive ? L"on" : L"off");
+}
+
+bool g_bDeathcam = false;         // retail 82DE279D PROVISIONAL name (from the output string)
+float g_fDeathcamValueA = 0.0f;   // retail 82DE27D8 PROVISIONAL name: 1.0 while deathcam mode is on
+float g_fDeathcamValueB = 0.0f;   // retail 82DE27DC
+float g_fDeathcamValueC = 0.0f;   // retail 82DE27E0
+
+// retail 82328B00: PROVISIONAL console command (name from output string "Deathcam mode is now %s.").
+void ConsoleCmd_deathcam(void* /*pObject*/, wchar_t* pArgs)
+{
+    int nValue = 0;
+    bool bOn;
+    if (swscanf(pArgs, L"%d", &nValue) > 0)
+    {
+        bOn = nValue != 0;
+    }
+    else
+    {
+        bOn = !g_bDeathcam;
+    }
+    float fValue;
+    if (bOn)
+    {
+        g_bDeathcam = true;
+        fValue = 1.0f;
+    }
+    else
+    {
+        g_bDeathcam = false;
+        fValue = 0.0f;
+    }
+    g_fDeathcamValueA = fValue;
+    g_fDeathcamValueB = fValue;
+    g_fDeathcamValueC = fValue;
+    GDb::ConsoleOutput(L"Deathcam mode is now %s.", bOn ? L"on" : L"off");
+}
+
+// PROVISIONAL name: boolean toggle console command (on/true/1, off/false/0, else flip)
+bool g_bConsoleToggle; // 82BAA55F
+
+void ConsoleCmd_toggle(void*, wchar_t* pArgs)
+{
+    if (wcscmp(pArgs, L"on") == 0 || wcscmp(pArgs, L"true") == 0 || wcscmp(pArgs, L"1") == 0)
+    {
+        g_bConsoleToggle = true;
+    }
+    else if (wcscmp(pArgs, L"off") == 0 || wcscmp(pArgs, L"false") == 0 || wcscmp(pArgs, L"0") == 0)
+    {
+        g_bConsoleToggle = false;
+    }
+    else
+    {
+        g_bConsoleToggle = !g_bConsoleToggle;
+    }
+}
+
+extern char* XL_SingletonInstance_821FA3D8();
+extern void XL_cPreference_Save_82419108();
+
+// retail 82329B38: sets the difficulty setting (easy/normal/hard; empty argument means easy) - PROVISIONAL name
+void ConsoleCmd_difficulty(void* /*pObject*/, wchar_t* pArgs)
+{
+    std::wstring Arg(pArgs);
+    int nDifficulty;
+    if (Arg.size() == 0 || Arg == std::wstring(L"easy"))
+        nDifficulty = 0;
+    else if (Arg == std::wstring(L"normal"))
+        nDifficulty = 1;
+    else if (Arg == std::wstring(L"hard"))
+        nDifficulty = 2;
+    else
+        return;
+    *(int*)(XL_SingletonInstance_821FA3D8() + 0x6C0) = nDifficulty;
+    XL_cPreference_Save_82419108();
 }

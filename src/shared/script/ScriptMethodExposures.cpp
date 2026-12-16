@@ -1503,3 +1503,10 @@ void ExposeMethods_826A2BB0(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back(CreateMethod("ClearPopData", &cExposedTarget_826A3740::ClearPopData));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_826A53B8((int)"SetCivilianGang", MethodPayload(&cExposedTarget_826A3440::SetCivilianGang)));
 }
+
+// retail 82510600
+void ExposeMethods_82510600(cScriptMethodTable* pTable)
+{
+    pTable->m_Functions.push_back((sScriptMethodBase*)MakeFunctor_82179420((int)pTable->m_pOwner, (int)"PopulateImmediately", (int)&cExposedTarget_82510C38::PopulateImmediately));
+    pTable->m_Functions.push_back((sScriptMethodBase*)MakeFunctor_82179420((int)pTable->m_pOwner, (int)"DeleteAllPopulation", (int)&cExposedTarget_82510C50::DeleteAllPopulation));
+}

@@ -6,6 +6,8 @@
 #include "fundamental/cString.h"
 #include "fundamental/cParser.h"
 #include "script/cScriptProfiler.h"
+#include "fundamental/tGlobalConstants.h"
+#include "gameobjectmanager/GOMManager.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -13,7 +15,7 @@
 using namespace Fun_Runtime;
 
 // Not yet decompiled callees (PROVISIONAL names = retail addresses).
-void sub_8250C578();
+void UpdateLockOnTargeting();
 void sub_82506610(const wchar_t* pFileName);   // starts recording the helicam path
 void sub_82506700(const wchar_t* pFileName);   // plays a recorded helicam path back
 
@@ -53,7 +55,7 @@ void ConsoleCmd_ToggleBertMovement(void* /*pObject*/, wchar_t* pArgs)
         g_bBertMovement = !g_bBertMovement;
     }
     GDb::ConsoleOutput(L"Bert Movement is %s.", g_bBertMovement ? L"on" : L"off");
-    sub_8250C578();
+    UpdateLockOnTargeting();
 }
 
 // retail 8226F2F0: console command "A_UseFiles".
@@ -201,6 +203,84 @@ void ConsoleCmd_setenforcersactivemult(void* /*pObject*/, wchar_t* pArgs)
     }
 }
 
+float g_fActivityVolumeRadius;                  // retail 82BAAC08
+float g_fActivityVolumeRadiusPad;               // retail 82BAAC0C
+float g_fActivityVolumeRadiusSq;                // retail 82DE6D4C
+float g_fActivityVolumeOuterRadius;             // retail 82DE6D50
+float g_fActivityVolumeOuterRadiusSq;           // retail 82DE6D54
+
+// retail 82138AA0: PROVISIONAL console command (name from output string "Activity volume radius set to %f metres.").
+void ConsoleCmd_activityvolumeradius(void* /*pObject*/, wchar_t* pArgs)
+{
+    cParser parser;
+    parser.InitString(pArgs);
+    float fRadius = g_fActivityVolumeRadius;
+    parser.HaveFlint(&fRadius);
+    if (fRadius > Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0)
+    {
+        g_fActivityVolumeRadius = fRadius;
+        g_fActivityVolumeRadiusPad = 5.0f;
+        g_fActivityVolumeOuterRadius = fRadius + 5.0f;
+        g_fActivityVolumeRadiusSq = fRadius * fRadius;
+        g_fActivityVolumeOuterRadiusSq = g_fActivityVolumeOuterRadius * g_fActivityVolumeOuterRadius;
+        GDb::ConsoleOutput(L"Activity volume radius set to %f metres.", fRadius);
+    }
+    else
+    {
+        GDb::ConsoleOutput(L"Invalid Radius < g_GlobalConstants.CONST_FLOAT_0.");
+    }
+}
+
+// Slots +0x68 / +0x7C of the object found by UID (class unmodelled; both are called back to back).
+struct cNonPhysicalTarget
+{
+    virtual void Slot00() {} virtual void Slot01() {} virtual void Slot02() {} virtual void Slot03() {}
+    virtual void Slot04() {} virtual void Slot05() {} virtual void Slot06() {} virtual void Slot07() {}
+    virtual void Slot08() {} virtual void Slot09() {} virtual void Slot10() {} virtual void Slot11() {}
+    virtual void Slot12() {} virtual void Slot13() {} virtual void Slot14() {} virtual void Slot15() {}
+    virtual void Slot16() {} virtual void Slot17() {} virtual void Slot18() {} virtual void Slot19() {}
+    virtual void Slot20() {} virtual void Slot21() {} virtual void Slot22() {} virtual void Slot23() {}
+    virtual void Slot24() {} virtual void Slot25() {}
+    virtual void MakeNonPhysical() {}   // +0x68
+    virtual void Slot27() {} virtual void Slot28() {} virtual void Slot29() {} virtual void Slot30() {}
+    virtual void PrepareNonPhysical() {} // +0x7C
+};
+
+// retail 82138828: PROVISIONAL console command (name from output string "Object with UID: %d made non-physical.").
+void ConsoleCmd_nonphysobject(void* /*pObject*/, wchar_t* pArgs)
+{
+    if (wcslen(pArgs) != 0)
+    {
+        int nUID = _wtoi(pArgs);
+        cNonPhysicalTarget* pTarget = (cNonPhysicalTarget*)GOM::FindObjectByUniqueID(nUID, Fun_Runtime::cClass::ms_NullClass);
+        if (pTarget != 0)
+        {
+            pTarget->PrepareNonPhysical();
+            pTarget->MakeNonPhysical();
+            GDb::ConsoleOutput(L"Object with UID: %d made non-physical.", nUID);
+        }
+        else
+        {
+            GDb::ConsoleOutput(L"Invalid UID: %d.", nUID);
+        }
+    }
+    else
+    {
+        GDb::ConsoleOutputA("A UID must be provided.");
+    }
+}
+
+float g_fActivityVolumeOffset;                  // retail 82BA84F0
+
+// retail 82138A30: PROVISIONAL console command (name from output string "Activity volume offset by %f metres.").
+void ConsoleCmd_activityvolumeoffset(void* /*pObject*/, wchar_t* pArgs)
+{
+    cParser parser;
+    parser.InitString(pArgs);
+    parser.HaveFlint(&g_fActivityVolumeOffset);
+    GDb::ConsoleOutput(L"Activity volume offset by %f metres.", g_fActivityVolumeOffset);
+}
+
 // retail 8232AE78: console command "moviecapture".
 void ConsoleCmd_moviecapture(void* /*pObject*/, wchar_t* pArgs)
 {
@@ -335,4 +415,39 @@ void ConsoleCmd_playbackhelicam(void* /*pObject*/, wchar_t* pArgs)
         parser.NextToken();
     }
     sub_82506700(szFileName);
+}
+
+extern bool g_bBertCam;
+bool g_bLockOnTargeting = false; // retail 82BA84E1
+
+// retail 8250B2D8: PROVISIONAL console command (name from output string "Targing is %s.").
+void ConsoleCmd_targing(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            int anValue[4];
+            anValue[0] = 0;
+            if (swscanf(pArgs, L"%d", &anValue[0]) > 0)
+                g_bLockOnTargeting = anValue[0] > 0;
+            else
+                g_bLockOnTargeting = !g_bLockOnTargeting;
+            GDb::ConsoleOutput(L"Targing is %s.", g_bLockOnTargeting ? L"on" : L"off");
+        }
+    }
+}
+
+// retail 8250C578: keeps lock-on targeting enabled only while neither Bert cam nor Bert movement is active (PROVISIONAL name)
+void UpdateLockOnTargeting()
+{
+    if (!g_bLockOnTargeting)
+    {
+        if (!g_bBertCam && !g_bBertMovement)
+            g_bLockOnTargeting = true;
+    }
+    else if (g_bBertCam || g_bBertMovement)
+        g_bLockOnTargeting = false;
+    GDb::ConsoleOutput(L"Lock On Targeting is %s.", g_bLockOnTargeting ? L"on" : L"off");
 }

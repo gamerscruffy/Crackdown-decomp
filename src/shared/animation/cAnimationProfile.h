@@ -49,6 +49,8 @@ public:
     // retail 82213B30. Builds the class descriptor on first use: class ID 1515, size 0x5C.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    cAnimationProfile* RequestProfile(const char* pName); // retail 822202D8 PROVISIONAL name: sends the named "return cAnimationProfile*" message
+
     // PROVISIONAL names: store value * 100 in one entry of one map.
     // noinline: retail calls these from the handlers (Transformation has its own inlined copy of the store).
     __declspec(noinline) void SetValue(int nSet, unsigned int nAnim, int nValue);          // retail 82214A30 (raw word)

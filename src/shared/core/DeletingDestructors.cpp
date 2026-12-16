@@ -976,6 +976,16 @@ void* DeletingDtor_823D6010(void* pThis, unsigned nFlags)
     return pThis;
 }
 
+extern void DtorBodyVT7BD8(unsigned* p); // retail 82404800
+void* DeletingDtor_823D6750(void* pThis, unsigned nFlags)
+{
+    DtorBodyVT7BD8((unsigned*)((char*)pThis + 0x18));
+    Dtor_823D6078(pThis);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
 extern void Dtor_823D6A58(void* pThis); // retail 823D6A58
 void* DeletingDtor_823D69F0(void* pThis, unsigned nFlags)
 {
@@ -3125,3 +3135,24 @@ void* DeletingDtorPlain_82AB4C20(void* pThis, unsigned nFlags)
     return pThis;
 }
 #pragma optimize("", on)
+
+extern char Vtbl_820A7B4C[]; // retail 820A7B4C
+extern int LinearHelper_821FF1D0(int); // retail 821FF1D0
+// retail 823D9D98: deleting destructor of the HUD skill element (three embedded HUD sub-objects at +0, +0x2C, +0x190).
+void* DeletingDtor_823D9D98(void* pThis, unsigned nFlags)
+{
+    char* p = (char*)pThis;
+    Dtor_823D6A58(p + 0x3A0);
+    Dtor_823D57E0(p + 0x2F4);
+    char* pC = p + 0x190;
+    *(char**)pC = Vtbl_820A7B4C;
+    LinearHelper_821FF1D0((int)(pC + 0x18));
+    char* pB = p + 0x2C;
+    *(char**)pB = Vtbl_820A7B4C;
+    LinearHelper_821FF1D0((int)(pB + 0x18));
+    *(char**)p = Vtbl_820A7B4C;
+    LinearHelper_821FF1D0((int)(p + 0x18));
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}

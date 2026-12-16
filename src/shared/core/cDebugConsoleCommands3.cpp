@@ -92,6 +92,33 @@ void ConsoleCmd_attogocam(void* /*pObject*/, wchar_t* /*pArgs*/)
     sub_8228B440(sub_8224F1C0(), 0xC);
 }
 
+float g_fSkillTimeScale;                   // retail 82C633B0
+
+// retail 8250ABB0: PROVISIONAL console command (name from output string "Skill Time Scale set to %5.3f").
+// pChannel is the +0xAB8 sub-object of its owner (retail subtracts and re-adds 0xAB8).
+void ConsoleCmd_skilltimescale(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            float afScale[8];
+            swscanf(pArgs, L"%f", &afScale[4]);
+            float fScale = afScale[4];
+            if (fScale > 0.0f)
+            {
+                g_fSkillTimeScale = fScale;
+                GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"Skill Time Scale set to %5.3f", (double)fScale);
+            }
+            else
+            {
+                GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"Skill Time Scale must be > 0");
+            }
+        }
+    }
+}
+
 // retail 8250B2B0: console command "reboot".
 void ConsoleCmd_reboot(void* /*pObject*/, wchar_t* /*pArgs*/)
 {

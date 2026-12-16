@@ -4,6 +4,9 @@
 struct HUDWord3 { unsigned a, b, c; };
 struct HUDWord2 { unsigned a, b; };
 
+extern char Vtbl_820A7B2C[];
+extern char Vtbl_820A7B34[];
+extern char Vtbl_820A7B3C[];
 extern char Vtbl_820A7B44[];
 extern char Vtbl_820A7B04[];
 extern char Vtbl_820A7B14[];
@@ -55,6 +58,43 @@ void* HUDElementClone_82408708(char* pThis)
         *(char**)pNew = Vtbl_820A7B1C;
         *(unsigned*)(pNew + 4) = *(unsigned*)(pThis + 4);
         *(HUDWord2*)(pNew + 8) = *(HUDWord2*)(pThis + 8);
+        return pNew;
+    }
+    return 0;
+}
+
+// retail 823CF320
+void* HUDElementClone_823CF320(char* pThis)
+{
+    char* pNew = new((eMemType)0x33, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\HUD/Base/HUD_cConfig.h", 0x6b) char[8];
+    if (pNew) {
+        *(char**)pNew = Vtbl_820A7B2C;
+        *(unsigned*)(pNew + 4) = *(unsigned*)(pThis + 4);
+        return pNew;
+    }
+    return 0;
+}
+
+// retail 823CF398
+void* HUDElementClone_823CF398(char* pThis)
+{
+    char* pNew = new((eMemType)0x33, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\HUD/Base/HUD_cConfig.h", 0x78) char[8];
+    if (pNew) {
+        *(char**)pNew = Vtbl_820A7B34;
+        *(unsigned*)(pNew + 4) = *(unsigned*)(pThis + 4);
+        return pNew;
+    }
+    return 0;
+}
+
+// retail 823CF410
+void* HUDElementClone_823CF410(char* pThis)
+{
+    char* pNew = new((eMemType)0x33, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\HUD/Base/HUD_cConfig.h", 0x85) char[0xC];
+    if (pNew) {
+        *(char**)pNew = Vtbl_820A7B3C;
+        *(unsigned*)(pNew + 4) = *(unsigned*)(pThis + 4);
+        *(unsigned*)(pNew + 8) = *(unsigned*)(pThis + 8);
         return pNew;
     }
     return 0;

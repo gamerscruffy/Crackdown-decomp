@@ -217,3 +217,61 @@ NonGameBase/GameBase dtors with unknown owner class (vt only): 824B09C0 vt=820B4
 82407EC0/82407FC0 HUDTimerInit (InitTimer3): functional, diffs (retail hoists the constant 2nd callback address into a saved reg before the first operator_new, same as 824060A8)
 HUD_cConfig getters 82404E18-82405690: need std::map<wstring,cValue*> model + unmodeled 8213BFF8/82296D88/823FFFC0/82402C88/82406B30 (skipped)
 82405920/82405C10 HUDTimerInit (InitTimer4): functional, diffs (same const-callback hoisting + null check as 824060A8)
+- 82404860/82404960/82404A60/82404B60/82404C60 (HUD_c*Image_GetInstance): functional; only diff is zero 9th stack arg: retail li r7,0 (hoisted before vtable store), ours li r6,0. int/void* arg type no change.
+- 82400520 push_back / 824036C0 _Insert_n (game vector<T*,cAllocator<..,0x33>>): retail push_back is 320B (size==capacity -> 82402258(this,0) grow, then _Insert_n or direct store); our std::vector<void*,cAllocator<,51>> push_back is 144B, so retail uses a different (custom) vector template; mapping gives DIFF.
+- 821616C8 cAiObstacleHolder::Register (retail: bne early-out to shared tail, main path falls through; ours inverted block order, 148/152), 82162098 Activate (only diff: retail loads m_pObject into r4, ours r11). 82161760 Unregister MATCH.
+- 82138728 (non-physical target cmd): needs global 82DE27E4 object chain (+0x418 -> +0x1DC -> +0x124 secondary base, -0x20 adjust, +0x1420) unmodeled.
+- 821388E8 (non-physical by class cmd): needs 8213BD68 (class -> object vector lookup in GOM, vector at +4/+8) and a cRegisteredClass IsA vslot (+0x34 sub-object vtable +4) unmodeled.
+- 8226F7A0 cAudioBaseProfile::RequestProfile: retail loads msg.pData into r3 AFTER ~CEventId (return value read after dtor); ours saves it in r31 first (8 words). volatile read and explicit dtor call did not help. 8229A2D0 needs the state-profile list walk (82DE2584+0x3D08/0x3D10) unmodeled. 824C3828 (cRigidBodyProfile) has trailing virtual call +0x108 on +0x850 sub-object, unmodeled.
+- 824B2C60 (cRigidBodyProfile loop, 5 entries stride 0x1C with wstring->cString temporaries) needs cString/std::wstring temp modelling; skipped.
+- 82328B00 ConsoleCmd_deathcam: functional, 28 words differ (220/224); retail loads 1.0f via addi r11,0x22dc + lfs -0x10 and 0.0f via lfs 0x22dc(r11) in separate branches; not reproduced.
+- 8232B468 (Vsync toggle): needs 8232EF40/82930868 D3D present-params helpers + memcpy of 0x60 from 82D08050; 8232C328 (RunFast): needs 8213BF98/8213BFF8 (ini script exec) - unmodeled.
+- 82248EC0/82249090 (bitset<N>::reference ops w/ _Xran check at 8224A340; callers unnamed, no bitset include found in xdk/include).
+- 82331B48 ReleaseCrowdCharacterSlot (src/shared/crowd/crowdRTW.cpp): 236/240, 24w differ (reg alloc/scheduling); pool is one block at 82E61D30 (slots +0x18, counters +0x2340/44/48, flagged +0x17C730); 82335508 takes (ushort* flags, vec @+0x80, vec @+0x90).
+- 82331198 StepCrowdCharacterMove: 140/144, 30w (reg alloc r10/r11 + one reload); sub_82331228/82330E08 externs.
+- 82333730 LoadCrowdCharacterMatrix: 168/184, 42w; retail issues extra dead lvx128 at table+0x40 and different pool-relative addressing (table at pool+0xFB450, stride 0x70); volatile __vector4 not supported by compiler.
+- 823D8420 HUD_cSkill_GetInstance: 176/176, 4 words (store order: retail writes fields +8/+C/+10 then vptr; compiler hoists vptr store first; volatile didn't help).
+- 823E2170 HUD_cManager_GetInstance: 9 words differ, store scheduling of vptr vs field zeroing (same as HUD_cSkill 823D8420)
+- 823F10C0/823F11D0 HUD_cTimer.h ctors: base ctor 823D5F98 and multi-vtable class unmodeled
+- 82405DA8 XUIFE singleton (inline ctor + g_nXUIFEObjectCount 82DE44A8): retail stores static ptr before running ctor body; 38 words differ
+- 824058A8 wstring substr helper: pair-struct passed in caller's home area, no owner
+- 824078E8/82407CE0 HUD timer init from HUD_cConfig lookup (823CF528/823D8168/823CF038, wstring L"cycle"): config classes unmodeled
+- 82329B38 ConsoleCmd_difficulty: functional, DIFF (76 words); retail uses 3 distinct 0x20-byte wstring temps (frame 0xE0) + out-of-line 821E2AE8 compare, ours frame 0x110
+- 8232EAB8 (XUIFE singleton, inline ctor): same ptr-store-before-ctor ordering as 82405DA8; static-local idiom cannot express it
+- 82133048 cAgencyGaragePlatform_GetList: 3 words differ, retail stores static ptr after +4/+8/+C stores, ours earlier
+82138728 (nonphystarget console cmd): needs unmodeled player->controller->target chain (+0x418/+0x1dc/+0x124/+0x1420), vslots 0x68/0x7c/0x20.
+825113B8 (cPopulationManager pChar lookup): needs unmodeled 82516790/825168A0 pool-bucket helpers and g_pPopulationManager+0x104 table.
+82510EE8 (population activity-radius blend): VMX vmsum3 + unmodeled 82510D80 out-params; DAT_830a5bc4/8 globals unnamed.
+82510D80 (per-player terrain/tint sample): unmodeled player chain +0x418/+0x41c/+0x1dc/+0x150c and terrain lookup 826A4E70.
+8250B2D8 ConsoleCmd_targing: DIFF 42 words; retail scan local at sp+0x80 in 0x90 frame (ours 0x70) and one extra insn; padded-array trick used by 8250ABB0 does not fit.
+8250A870/8250A998 (tyre blown/inflated cmds): unmodeled vehicle class (+0x15cc, vslot 0x498, +0x491 array, sub_82382308 string temp).
+8250F798 (population boss alive multiplier cmd): global 82DE27F4 +0x90 object unmodeled (vslot 0x10 returns gang name), DAT_830a5b98 float table.
+8250F8B0 (population console command registration): needs 11 static cConsoleCommand objects at 830A59EC.. and handlers 8250F370/F3A8/F3D8/F3C0/F4D0/F578/F620/F6C8/F798 still todo; no registration-function precedent yet.
+8218E518 (FleeingCharacter interesting-object update): owner class unmodeled (this+0x130/+0x1A4/+0x160 chain, base 82195C28).
+8218FAF8 (cIdleAgent start-idle-anim): writes unmodeled character-interface block at +0xA34..+0xA7E via agent+0x58+0xC0; floats in f1/f2 params.
+HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 and element vtables 820A7BC8/820A7FA0 unmodeled; model the HUD_cElement base first.
+823E86C0 HUDElementInit_823E86C0: DIFF 67 words (schedule/size 280 vs 268); retail unrolls the three 0x14 sub-slot inits interleaved with scalar stores; needs per-store ordering search.
+823E9A70 (HUD timer init + 82403FF8 tween call with 8 args and two callbacks 823E9B58/9B60): 82403FF8 unmodeled.
+- 823D6668: HUD looping tween Update needs unnamed CRT math helpers 82AB8200 (fmod?) / 82AB5EC8 (floor?); not modeled.
+- 823D6668 sHUDLoopTween::Update: near-miss (4 words, load/store scheduling of floor result; floor helper 82AB5EC8 call unverified). 823D6480 (triangle-wave variant) same helpers.
+- 823D6AB8: HUD move-toward-target element Update (340 bytes, QPC + u64tod + 3 callbacks); deferred, intricate float scheduling.
+- 823D7870 (HUD .hcf config parser char reader, family 823D76F8-823D7EC8): parser class unmodeled (cFile at +0x18, mem buffer +0x38/+0x3c/+0x40, unget flag +0x24, cur char +0x26).
+- 823D8240 Dtor_823D8240: near-miss (31 words; this/it register swap r30/r31, 4 bytes short).
+- 823DA070: timer-init caller needs float constants at 820722DC/82072F40 (no data reader tool known) and the 823DA0E8/823DA298 callbacks (todo).
+- 823D9FA8: skill-strip timer start (MakeTimerCallback is file-static in HUD_cTimer.cpp; owner class unmodeled; calls todo 823DA298).
+- 82400958 sHUDNamedEntry ctor: near-miss (size equal 104, 15 words: callee-saved register order only).
+- 82400C88: std::deque<wstring,cAllocator>::pop_back template instance; needs exact allocator/instantiation naming, not a member function.
+- Dtor_82630B00: near-miss (6 words, vtable/global register allocation).
+- Dtor_82609E50: 2-word near-miss (cmplwi/addi order).
+- Dtor_821CA788/821CD0D8/821BF3C0/82439D68/8245E770/82137888: list-clear+cMemoryBlock free bodies DIFF (frame 0x10 smaller than retail, different free sequence).
+- Dtor_824ED550: 5-word near-miss (lis scheduling).
+- 82741950 Dtor_82741950 (XACT-like refcount dtor): 8-word scheduling diff (retail keeps this in r31 before global load); needs real class
+- 82621080 Dtor_82621080: r30/r31 swap (this vs XUIFE singleton) near-miss
+- 8231F460/82190328/825AFE48/824450F0/82561A68 (Dtor_, cMemoryBlock type 0 free): retail frame is 0x50 bytes larger than ours (embedded vector clear inlined, this+N cached in r30); type-1 frees match fine
+- 824592B0 Dtor_824592B0: refcounted ptr release, retail keeps constant 0 in r30 (ours rematerialises) 33 words
+- 82463018 Dtor_82463018: embedded vector clear at +0x300 (same r30-cached frame-0xb0 family as 8231F460); near-miss
+- Dtor_8251E270 (cProp-derived, global dec between vtable stores): 232/236, retail schedules lis/stores differently and saves r28-r31; not matched.
+- Dtor_8253DAC8 (owner vector erase + 82712280): iterator idiom applied (208/240), register allocation of owner/iterator differs (r31 vs r11); not matched.
+- Dtor_8242B120 (cUpdate-derived, two-level memblock): 228/240, retail has 3 extra words and r29/r30 swapped (this+4 local vs zero const); registered as functional, not matched.
+- Dtor_82607990 (manager pointer-array erase, +0x900/+0x8F0): 228/244, frame 0x70 vs retail 0x80 (retail uses r29-r31); registered functional, not matched.
+- Dtor_821B9EE8 (child delete + 6 intrusive-list nodes loop): 236/244, node pointer hoisting differs (retail uses this+0xCC as base reg); registered functional, not matched.

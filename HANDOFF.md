@@ -1,7 +1,8 @@
-# HANDOFF
-Status: 13765 match / 2484 diff, 12680 marked matched, build green (last `--all --update`). Uncommitted.
-Done: hud/font/cFontRendering.cpp 8240AAD0 (inline ctor needed for the guarded flag store); HUD_cTimer.cpp InitTimer family: 82405B88, 82405AB8 (owner setter), 82406EB8 (callback clone), 82406448, 824064F0, 82406730, 82407548 all MATCH (static __forceinline InitTimer/InitTimer2<bool kVtblFirst> templates; store order differs for const vs param callbacks).
-Functional-only (diffs, in BLOCKED.md): 82405920, 82405C10 (InitTimer4), 824060A8, 82407EC0, 82407FC0 (retail hoists const 2nd callback address into saved reg + runtime null check; try passing callbacks through a non-folded variable). Skipped: HUD_cConfig getters (need map model), 82407E38.
-Next family: (unspec ranges 82408000+ mostly have no owner info; 8240A788 font loader 752B is large) first solve the const-callback hoisting diff (retail keeps runtime null check on constant fn addresses; extern fn/array/int-cast all fold), then 824087F8/82408950 (same + virtual calls); 82408198 is a copy-assign of unmodeled class (base 82408218); or model game vector push_back 82400520 (57 callers; std::vector<T*,cAllocator<T*,0x33>> + growth reserve 82402258/_Insert_n 824036C0) and 82407458 (vector<wstring> uninit copy; needs objdiff_map name).
-libplace rerun (d3d9..xaudio) placed 4 but libfix turned them off (no gain).
-ASK USER: objdiff_map `_XuiMessageExtra 826E5C68` line, BLOCKED.md "wcscmp" line, 13 XAudio rows via libplace.py, keep Std*/cVectorInstances files, comparator fix for ~15 CRT SEH-prefix diffs.
+# Handoff
+Status: 13820 match / 12735 matched rows (committed).
+Family: todo `Dtor_<ADDR>` externs of DeletingDestructors.cpp (bodies in src/shared/core/DtorBodies.cpp). List: `python work/dtorlist.py` -> work/dtors.txt (read ~100 lines/call; done to ~line 2680, size 244).
+Recipe: `void Dtor_ADDR(void* pObj){ unsigned* pThis=(unsigned*)pObj; ... }`, vtbls as `extern char Vtbl_ADDR[]`, free = `Fun_Runtime::cMemoryBlock block(p, eMemCtorType_X); block.Deallocate();` (X = ctor-type arg: 1=New, 0=None). Compile `compile_one.py`, `reg.py ADDR=Dtor_ADDR`, check `runbuild.py --fn Dtor_ADDR --diff`, bank with `runbuild.py --all --update > work/build_X.txt`.
+Idioms: null-guarded `p+N` = `(p != 0) ? p + N : 0`; load globals inside the `if` they feed; unsigned loop counter for cmplwi.
+Open near-misses (docs/BLOCKED.md): bodies with an embedded vector/list clear inlined (retail frame larger, this+N cached in r30): 821CA788, 8231F460, 823DC5C8, 82190328, 825AFE48, 82561A68; 824592B0; 82621080; 82741950; also 8251E270, 8253DAC8, 8242B120, 82607990 (vector erase/frames), 821B9EE8.
+Next: continue dtors.txt from line ~2680 (821FB518 onward; 823F2900 HUD array dtor looks simple); then HUD skill-strip family blocked on owner classes.
+Wrap-up: full build, trail check, commit.

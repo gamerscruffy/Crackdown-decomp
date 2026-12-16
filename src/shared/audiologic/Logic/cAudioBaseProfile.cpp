@@ -73,3 +73,22 @@ void cAudioBaseProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+// retail 8226F7A0
+cAudioBaseProfile* cAudioBaseProfile::RequestProfile(const char* pName)
+{
+    if (strcmp(pName, "") == 0)
+    {
+        return 0;
+    }
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cAudioBaseProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    return (cAudioBaseProfile*)msg.pData;
+}
