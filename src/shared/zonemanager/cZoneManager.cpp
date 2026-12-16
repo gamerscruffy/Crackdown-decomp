@@ -6,6 +6,7 @@
 #include "gameobjectmanager/cNonGameBase.h"
 #include "graphicaldebug/cDebugPageHandler.h"
 #include <string.h>
+#include "script/cExposeObject.h"
 
 // One zone slot of the population data: the zone's script host sits at +0x18.
 struct sPopulationZoneBase

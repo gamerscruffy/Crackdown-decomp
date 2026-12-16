@@ -71,7 +71,7 @@ RWS::CAttributeHandler* cTransformingTruck::MakeNew(const RWS::CAttributePacket&
         *(float*)(pMem + 0x46c) = g_fUnknown8207047C;
         *(char*)(pMem + 0x470) = 1;
         sub_82484300(pMem + 0x290, 5, attr, g_Unknown820A1D4C);
-        *(char*)(pMem + 0x250) = 1;
+        *(volatile char*)(pMem + 0x250) = 1;
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;

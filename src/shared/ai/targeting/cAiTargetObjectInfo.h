@@ -8,7 +8,6 @@
 #include "fundamental/cSafeDeletablePointer.h"
 #include "script/cScriptHost.h"
 
-extern const float g_fVisibility_82BADB24; // retail 82BADB24 PROVISIONAL name: CanSee's starting value
 
 // A copy of a position with w = 1 (retail copies x/y/z as floats). PROVISIONAL name.
 __forceinline Fun_Runtime::Vec3 PointFrom(const Fun_Runtime::Vec3& v)

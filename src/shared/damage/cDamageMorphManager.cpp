@@ -3,6 +3,7 @@
 #include "damage/cDamageMorphManager.h"
 #include "gamerenderer/cClump.h"
 #include "gamerenderer/cMorphBufferManager.h"
+#include "fundamental/cNumbers.h"
 
 namespace Damage
 {
@@ -55,7 +56,7 @@ void cDamageMorphManager::ClearMorphSections()
         m_apSectionSource[i] = 0;
     }
     m_MorphSections.Clear();
-    m_fMorphAnimTime = 0.0f;
+    m_fMorphAnimTime = Fun_Runtime::g_Numbers.m_f0;
 }
 
 // retail 8224BE78
@@ -170,7 +171,7 @@ void cDamageMorphManager::UpdateMorphAnim()
         float fTime = m_fMorphAnimTime;
         unsigned int nKey0 = (unsigned int)-1;
         unsigned int nKey1 = (unsigned int)-1;
-        float fLerp = 0.0f;
+        float fLerp = Fun_Runtime::g_Numbers.m_f0;
         if (pSource->m_pKeyTimes[0] < fTime)
         {
             if (fTime < pSource->m_pKeyTimes[pSource->m_nNumKeys - 1])

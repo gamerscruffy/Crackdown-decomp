@@ -74,7 +74,7 @@ void cClump::ShutdownGraphics(unsigned char nLOD)
         for (unsigned int i = 0; i < m_nNumFrames; ++i)
         {
             m_Frames[i]->m_pMesh[0] = 0;
-            if (m_Frames[i]->m_pMorphVertexBuffer != 0)
+            if ((int)m_Frames[i]->m_pMorphVertexBuffer != 0)
             {
                 m_Frames[i]->m_pMorphVertexBuffer->RemoveOwner(m_Frames[i]);
             }
@@ -154,7 +154,6 @@ void cClump::CopyGraphicsFrom(cClump& other)
 // No retail copy: inlined into cLODClump::SetMorphAnimTime (823A3DC0).
 void cClump::SetMorphAnimTime(float fTime)
 {
-    m_MorphManager.m_fMorphAnimTime = fTime;
-    m_MorphManager.UpdateMorphAnim();
+    m_MorphManager.SetMorphAnimTime(fTime);
 }
 } // namespace GameRenderer

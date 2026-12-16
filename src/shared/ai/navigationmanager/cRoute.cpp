@@ -41,5 +41,5 @@ void cRoute::RemoveObjectFromRoute(cGameBase* pObject)
 // retail 821C69D8: script "IsObjectUsingRoute".
 bool cRoute::IsObjectUsingRoute(cGameBase* pObject) const
 {
-    return !(std::find(m_Objects.begin(), m_Objects.end(), pObject) == m_Objects.end());
+    return !(std::find(m_Objects.begin(), m_Objects.end(), pObject) == m_Objects.end()) ? true : false;
 }

@@ -6,6 +6,7 @@
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
+#include "fundamental/cNumbers.h"
 #include "../../middleware/lua/lauxlib.h"
 #include "../../middleware/lua/lobject.h"
 #include "../../middleware/lua/lstate.h"
@@ -154,10 +155,10 @@ float* ExposeGetMatrix(float* pOut, int /*nTag*/, lua_State* L, int idx)
 }
 
 // retail 825611D0. PROVISIONAL name: reads the integer array {[1], [2], [3]} at idx into pOut; the three words start
-// as g_nLuaIntDefault (the unmodelled type's constructor).
+// as Fun_Runtime::g_Numbers.m_n0 (the unmodelled type's constructor).
 int* ExposeGetIntVector3(int* pOut, int /*a*/, int /*b*/, lua_State* L, int idx)
 {
-    pOut[0] = pOut[1] = pOut[2] = g_nLuaIntDefault;
+    pOut[0] = pOut[1] = pOut[2] = Fun_Runtime::g_Numbers.m_n0;
     pOut[0] = static_cast<int>(ExposeGetArrayNumber(L, 1.0f, idx));
     pOut[1] = static_cast<int>(ExposeGetArrayNumber(L, 2.0f, idx));
     pOut[2] = static_cast<int>(ExposeGetArrayNumber(L, 3.0f, idx));

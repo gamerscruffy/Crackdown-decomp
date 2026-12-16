@@ -106,8 +106,8 @@ cMission::cMission(int nUnknown28, const char* pName, int nUnknownA4, const char
     m_bUnknown9C = false;
     m_nGraph = 0;
     m_nUnknownA8 = 0;
-    m_fUnknownB0 = g_MissionDefaults_82BADDC8.m_fFloat10;
-    m_nUnknownB4 = g_MissionDefaults_82BADDC8.m_nWord0;
+    m_fUnknownB0 = Fun_Runtime::g_Numbers.m_f0;
+    m_nUnknownB4 = Fun_Runtime::g_Numbers.m_n0;
     m_nUnknownC8 = 0;
 }
 

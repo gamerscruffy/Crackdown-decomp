@@ -54,6 +54,12 @@ public:
     static Fun_Runtime::cPoolBase<cMorphSectionList::QLNode>* ms_pMorphSectionPool; // retail 82DE23F8 (Burn: ms_MorphSectionPool, a cPool<cMorphSection,8000> there)
 
     bool m_bDirty;                                           // +0x8C set once the sections were built (8224BC18)
+    void SetMorphAnimTime(float fTime) // PROVISIONAL name: inlined into retail 823A3DC0
+    {
+        m_fMorphAnimTime = fTime;
+        UpdateMorphAnim();
+    }
+
     float m_fMorphAnimTime;                                  // +0x90 PROVISIONAL name: reset from the global constant at 82BAE024
 };
 

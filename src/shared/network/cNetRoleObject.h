@@ -7,6 +7,7 @@
 #define CNETROLEOBJECT_H
 
 #include "network/cChecksumManager.h"
+#include "fundamental/cNumbers.h"
 
 namespace Network
 {
@@ -56,9 +57,9 @@ public:
         m_Unknown4D = 0;
         m_Unknown50 = 0;
         m_Unknown44 = -1;
-        m_Unknown38 = 0.0f;
+        m_Unknown38 = Fun_Runtime::g_Numbers.m_f0;
         m_Unknown40 = 0;
-        m_Unknown30 = 0.0f;
+        m_Unknown30 = Fun_Runtime::g_Numbers.m_f0;
         if (g_bChecksumsEnabled)
         {
             g_ChecksumManager.RegisterObject(this);

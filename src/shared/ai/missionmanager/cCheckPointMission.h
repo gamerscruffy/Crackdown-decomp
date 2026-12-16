@@ -56,7 +56,7 @@ public:
     __forceinline cCheckPointMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName)
         : cMission(nUnknown28, pName, nUnknownA4, pInfoName)
     {
-        float fDefault = g_MissionDefaults_82BADDC8.m_fFloat10;
+        float fDefault = Fun_Runtime::g_Numbers.m_f0;
         m_bUnknownEC = false;
         m_nUnknownF4 = 0;
         m_fUnknownF0 = fDefault;

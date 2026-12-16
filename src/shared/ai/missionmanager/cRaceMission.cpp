@@ -38,8 +38,8 @@ void cRaceMission::InitRace()
     m_nUnknownB30 = 100;
     m_nUnknown1544 = 800;
     m_nUnknown1548 = 300;
-    m_fUnknown118 = g_MissionDefaults_82BADDC8.m_fFloat10;
-    m_pStartSubscription = g_pAIEventManager->Subscribe(this, 0x5C, m_pStart, g_MissionDefaults_82BADDC8.m_nWord0);
+    m_fUnknown118 = Fun_Runtime::g_Numbers.m_f0;
+    m_pStartSubscription = g_pAIEventManager->Subscribe(this, 0x5C, m_pStart, Fun_Runtime::g_Numbers.m_n0);
     int nResult;
     ((void (*)(int*, cScriptHost*))(*(void***)m_pStart)[0x34 / 4])(&nResult, m_pStart);
     m_bActive = true;

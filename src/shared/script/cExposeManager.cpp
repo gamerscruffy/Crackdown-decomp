@@ -118,6 +118,23 @@ void* ExposeInvokeSlot3(void* pRet, void** pCallable)
     return pRet;
 }
 
+static __forceinline void PushStringInline(lua_State* L, const char* pString)
+{
+    if (pString == 0)
+    {
+        lua_pushnil(L);
+        return;
+    }
+    lua_pushlstring(L, pString, strlen(pString));
+}
+
+// retail 821855A0. PROVISIONAL name: the narrow-string sibling of ExposePushWString (pushes, returns the default count).
+int ExposePushString(lua_State* L, const char* pString)
+{
+    PushStringInline(L, pString);
+    return g_LuaDefaults.nReturnCount;
+}
+
 // retail 825609E0. PROVISIONAL name: pushes the wide string pString, narrowed to at most 255 characters.
 int ExposePushWString(lua_State* L, const wchar_t* pString)
 {
@@ -133,6 +150,13 @@ int ExposePushWString(lua_State* L, const wchar_t* pString)
 // retail 82560A80. PROVISIONAL name: as ExposePushWString, for a std::wstring.
 int ExposePushWString(lua_State* L, const std::wstring& String)
 {
-    return ExposePushWString(L, String.c_str());
+    const wchar_t* pString = String.c_str();
+    char aBuffer[256];
+    unsigned int i;
+    for (i = 0; pString[i] != 0 && i < 255; ++i)
+        aBuffer[i] = static_cast<char>(pString[i]);
+    aBuffer[i] = 0;
+    lua_pushstring(L, aBuffer);
+    return g_LuaDefaults.nReturnCount;
 }
 

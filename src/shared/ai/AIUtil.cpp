@@ -1,4 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\ai\AIUtil.cpp (part)
+#include "fundamental/cNumbers.h"
 #include "ai/AIUtil.h"
 #include "physics/vehiclepartnames.h"
 #include "script/cScriptFile.h"
@@ -43,17 +44,23 @@ float Dist(Fun_Runtime::Vec3 vecA, Fun_Runtime::Vec3 vecB)
 // the two uses copies with w = 1.
 float AngleInRad(const Fun_Runtime::Vec3& vecA, const Fun_Runtime::Vec3& vecB)
 {
-    __vector4 vA = vecA.m_Vector;
-    vA.w = 1.0f;
-    __vector4 vB = vecB.m_Vector;
-    vB.w = 1.0f;
+    __declspec(align(16)) float afA[4];
+    __declspec(align(16)) float afB[4];
+    afB[0] = vecB.X();
+    afB[1] = vecB.Y();
+    afB[3] = 1.0f;
+    afB[2] = vecB.Z();
+    afA[3] = 1.0f;
+    afA[0] = vecA.X();
+    afA[1] = vecA.Y();
+    afA[2] = vecA.Z();
     float fLengthSqA = Dot3(vecA.m_Vector, vecA.m_Vector);
     float fLengthSqB = Dot3(vecB.m_Vector, vecB.m_Vector);
-    float fCos = Dot3(vA, vB) / (sqrtf(fLengthSqB) * sqrtf(fLengthSqA));
-    if (fCos < -1.0f)
-        fCos = -1.0f;
-    if (!(fCos < 1.0f))
-        fCos = 1.0f;
+    float fCos = Dot3(__lvx(afA, 0), __lvx(afB, 0)) / (sqrtf(fLengthSqB) * sqrtf(fLengthSqA));
+    float fMax = Fun_Runtime::g_Numbers.m_f1;
+    float fMin = -fMax;
+    fCos = (float)__fsel(fCos - fMin, fCos, fMin);
+    fCos = (float)__fsel(fCos - fMax, fMax, fCos);
     return acosf(fCos);
 }
 
@@ -80,8 +87,8 @@ float CharacterPosDist(cScriptHost* pHost, Fun_Runtime::Vec3 vecPosition)
 float VecToYaw(Fun_Runtime::Vec3 vecDirection)
 {
     float fYaw = atan2f(vecDirection.X(), vecDirection.Z());
-    if (fYaw < 0.0f)
-        fYaw = 6.2831855f + fYaw;
+    if (fYaw < Fun_Runtime::g_Numbers.m_f0)
+        fYaw += Fun_Runtime::g_f2Pi;
     return fYaw * 57.2958f;
 }
 
@@ -258,3 +265,9 @@ float RetGameTime()
 }
 
 } // namespace AI
+
+// The shared copy of the constant table (see cNumbers.h).
+Fun_Runtime::sNumbers Fun_Runtime::g_Numbers =
+    { 0, 1, 2, 100, 0.0f, 1.0f, 2.0f, 100.0f, 3.1415927f, 1.0e-6f, 0.25f, -1 };
+float Fun_Runtime::g_f2Pi = 6.2831855f;
+float Fun_Runtime::g_fHalfPi = 1.5707964f;

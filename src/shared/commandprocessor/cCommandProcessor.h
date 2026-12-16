@@ -41,7 +41,7 @@ public:
     {
         for (tCommandList::iterator it = m_Commands.begin(); it != m_Commands.end(); it++)
         {
-            if (wcscmp(pCommand->m_sName, (*it)->m_sName) == 0)
+            if (lstrcmpW(pCommand->m_sName, (*it)->m_sName) == 0)
             {
                 return false;
             }

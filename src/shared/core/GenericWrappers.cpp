@@ -1,3 +1,5 @@
+#include "fundamental/cNumbers.h"
+
 // Straight-line wrappers recovered by symbolic execution of their (single-call) bodies (PROVISIONAL names): arguments
 // are forwarded, reordered or offset; stack temporaries / address-taken parameters are passed by address.
 struct cWrapperBlock_1 { short m_00; int m_04; int m_08; };
@@ -52,7 +54,7 @@ extern char VTable_82974B08[]; // retail 82974B08
 extern int WrapperHelper_82155BB8(int, int, void*); // retail 82155BB8
 extern int WrapperHelper_821D07D0(int, void*); // retail 821D07D0
 extern int WrapperHelper_8220F1F8(int, void*); // retail 8220F1F8
-extern int WrapperHelper_82219C80(int, int, int, int); // retail 82219C80
+extern int WrapperHelper_82219C80(int, int, int, int, float, int); // retail 82219C80
 extern int WrapperHelper_8226F7A0(void*, int); // retail 8226F7A0
 extern int WrapperHelper_823216B0(int); // retail 823216B0
 extern int WrapperHelper_823216B0(int, int); // retail 823216B0
@@ -107,19 +109,19 @@ int Wrapper_82204F48(int p0, int p1) // retail 82204F48
 
 int Wrapper_82243220(int p0, int p1) // retail 82243220
 {
-    WrapperHelper_82219C80(p1, 2701, 0, 0);
+    WrapperHelper_82219C80(p1, 2701, 0, 0, Fun_Runtime::g_Numbers.m_f0, 0);
     return 1;
 }
 
 int Wrapper_82243268(int p0, int p1) // retail 82243268
 {
-    WrapperHelper_82219C80(p1, 2702, 0, 0);
+    WrapperHelper_82219C80(p1, 2702, 0, 0, Fun_Runtime::g_Numbers.m_f0, 0);
     return 1;
 }
 
 int Wrapper_822432B0(int p0, int p1) // retail 822432B0
 {
-    WrapperHelper_82219C80(p1, 2703, 0, 0);
+    WrapperHelper_82219C80(p1, 2703, 0, 0, Fun_Runtime::g_Numbers.m_f0, 0);
     return 1;
 }
 

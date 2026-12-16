@@ -3,6 +3,7 @@
 #include "zonemanager/cPopulationZoneContainer.h"
 #include "physics/vehiclepartnames.h"
 #include "fundamental/Matrix.h"
+#include "script/cExposeObject.h"
 
 extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
 

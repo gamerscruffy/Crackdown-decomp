@@ -3,6 +3,7 @@
 // native method. Native methods keep their retail addresses.
 struct sGlueBinding { int m_nUnused; int m_nPad; __int64 m_nField; };
 struct lua_State;
+#include <string>
 extern "C" void* lua_touserdata(lua_State* L, int nIndex); // retail 82AEFEF0 (Lua is in the LTCG set, so its register use is known)
 
 extern void ScriptMethod_821809B0(void* pObj, __int64 nField, void* pVM, int nMode); // retail 821809B0
@@ -324,21 +325,29 @@ int ScriptGlue_821F4788(sGlueBinding* pThis, void* pVM) // retail 821F4788
     unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
     uGluePmfObj pmf;
     pmf.m_n = pThis->m_nField;
-    return ExposePushObject((lua_State*)pVM, pmf.m_s.m_pFn((char*)pmf.m_s.m_nAdj + *pHandle));
+    return ExposePushObject((lua_State*)pVM, pmf.m_s.m_pFn(reinterpret_cast<char*>(*pHandle) + pmf.m_s.m_nAdj));
 }
+extern int ExposePushWString(lua_State* L, const std::wstring& String); // retail 82560A80
+union uGluePmfWString { __int64 m_n; struct { const std::wstring* (*m_pFn)(void*); int m_nAdj; } m_s; };
+
+// Member-function-pointer glue that pushes the returned string.
 int ScriptGlue_823CDEE0(sGlueBinding* pThis, void* pVM) // retail 823CDEE0
 {
     unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
-    uGluePmfObj pmf;
+    uGluePmfWString pmf;
     pmf.m_n = pThis->m_nField;
-    return ExposePushObject((lua_State*)pVM, pmf.m_s.m_pFn((char*)pmf.m_s.m_nAdj + *pHandle));
+    return ExposePushWString((lua_State*)pVM, *pmf.m_s.m_pFn(reinterpret_cast<char*>(*pHandle) + pmf.m_s.m_nAdj));
 }
+extern int ExposePushString(lua_State* L, const char* pString); // retail 821855A0
+union uGluePmfString { __int64 m_n; struct { const char* (*m_pFn)(void*); int m_nAdj; } m_s; };
+
+// Member-function-pointer glue that pushes the returned string.
 int ScriptGlue_82564BF8(sGlueBinding* pThis, void* pVM) // retail 82564BF8
 {
     unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
-    uGluePmfObj pmf;
+    uGluePmfString pmf;
     pmf.m_n = pThis->m_nField;
-    return ExposePushObject((lua_State*)pVM, pmf.m_s.m_pFn((char*)pmf.m_s.m_nAdj + *pHandle));
+    return ExposePushString((lua_State*)pVM, pmf.m_s.m_pFn(reinterpret_cast<char*>(*pHandle) + pmf.m_s.m_nAdj));
 }
 
 // Plain function-pointer glue (binding +0xc): the handle is null-checked twice.

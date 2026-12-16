@@ -42,7 +42,7 @@ void cAiObstacleHolder::Activate()
         cAiManager* pManager = cAiManager::ms_pInstance;
         if (!pManager->m_bUnknown155 && pManager->m_pHandle != 0)
         {
-            bool bAdded = pManager->m_pHandle->Add() == 1;
+            bool bAdded = pManager->m_pHandle->Add(m_pObject) == 1;
             if (bAdded)
             {
                 ++pManager->m_nNumObstacles;

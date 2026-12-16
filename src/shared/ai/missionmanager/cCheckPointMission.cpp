@@ -147,7 +147,7 @@ void cCheckPointMission::AddCheckPoint(int nId)
     cCheckPointInfo* pCheckPoint = m_UnknownD0.back();
     pCheckPoint->m_pSubscription = g_pAIEventManager->Subscribe(
         pCheckPoint->m_pOwner, 0x5C, pCheckPoint->m_pOwner->m_UnknownD0[pCheckPoint->m_nIndex]->m_pObject,
-        g_MissionDefaults_82BADDC8.m_nWord0);
+        Fun_Runtime::g_Numbers.m_n0);
     CallSlot(pCheckPoint->m_pObject, 0x34 / 4);
 }
 

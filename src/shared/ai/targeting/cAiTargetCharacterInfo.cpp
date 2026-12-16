@@ -14,6 +14,7 @@
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTargetAppearedEvent.h"
 #include "ai/aieventmanager/cTargetDisappearedEvent.h"
+#include "fundamental/cNumbers.h"
 #include <math.h>
 
 
@@ -47,9 +48,11 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAiTargetCharacterInfo_cAiTa
 cAiTargetCharacterInfo::cAiTargetCharacterInfo(cAiTargetStack* pTargetStack, cGameBase* pCharacter)
     : cAiTargetObjectInfo(pTargetStack, pCharacter)
 {
-    m_vecEyePosition = Fun_Runtime::Vec3(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
+    m_vecEyePosition.m_Vector.x = g_vZero8306F480.X();
+    m_vecEyePosition.m_Vector.y = g_vZero8306F480.Y();
+    m_vecEyePosition.m_Vector.z = g_vZero8306F480.Z();
     m_vecEyePosition.m_Vector.w = 1.0f;
-    m_fLastTargetHeading = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+    m_fLastTargetHeading = Fun_Runtime::g_Numbers.m_f0;
 }
 
 // retail 821F51B0: recomputes visibility and tells the AI when the target comes into or goes out of view.

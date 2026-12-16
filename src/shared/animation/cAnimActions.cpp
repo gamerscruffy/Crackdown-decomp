@@ -791,3 +791,14 @@ void cRequestAnimActions::PlayAnim1005(cCharacterAnimation* pAnim, sAnimActionAr
         args.m_nVariant = -1;
     }
 }
+
+// retail 8221ADC8: true when one of the four animation channels (+0x158, stride 0xB0) holds nId.
+// PROVISIONAL name.
+__declspec(noinline) bool cCharacterAnimation::Query8221ADC8(int nId)
+{
+    const char* pChannel = reinterpret_cast<const char*>(this) + 0x158;
+    return *reinterpret_cast<const short*>(pChannel) == nId ||
+           *reinterpret_cast<const short*>(pChannel + 0xB0) == nId ||
+           *reinterpret_cast<const short*>(pChannel + 0x160) == nId ||
+           *reinterpret_cast<const short*>(pChannel + 0x210) == nId;
+}

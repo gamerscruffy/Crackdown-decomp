@@ -81,7 +81,7 @@ void* HUDElementClone_823CF398(char* pThis)
     char* pNew = new((eMemType)0x33, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\HUD/Base/HUD_cConfig.h", 0x78) char[8];
     if (pNew) {
         *(char**)pNew = Vtbl_820A7B34;
-        *(unsigned*)(pNew + 4) = *(unsigned*)(pThis + 4);
+        *(float*)(pNew + 4) = *(float*)(pThis + 4);
         return pNew;
     }
     return 0;

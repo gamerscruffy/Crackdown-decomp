@@ -3,6 +3,7 @@
 #define CMISSION_H
 
 #include "ai/missionmanager/cBaseMission.h"
+#include "fundamental/cNumbers.h"
 
 class cMission;
 
@@ -54,9 +55,6 @@ public:
     int m_nUnknownCC;       // +0xCC (padding)
 };
 
-// PROVISIONAL: retail 82BADDC8, a global read by the cMission constructor (+0 word, +0x10 float) and by 82202B30.
-struct sMissionDefaults { int m_nWord0; int m_nPad[3]; float m_fFloat10; };
-extern sMissionDefaults g_MissionDefaults_82BADDC8;
 
 extern Fun_Runtime::cClass* g_pClass_cMission; // retail 82E07328 PROVISIONAL name
 
