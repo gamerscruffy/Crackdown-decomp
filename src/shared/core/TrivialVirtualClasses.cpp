@@ -106,6 +106,6 @@ struct cTrivialVirtual_8269C218 { virtual ~cTrivialVirtual_8269C218() {} }; // r
 cTrivialVirtual_8269C218* NewTrivialVirtual_8269C218() { return new((eMemType)0, "cTrivialVirtual", 0) cTrivialVirtual_8269C218; }
 
 #pragma optimize("s", on)
-struct cTrivialVirtual_82706840 { virtual ~cTrivialVirtual_82706840() {} }; // retail 82706840
+struct cTrivialVirtual_82706840 { virtual ~cTrivialVirtual_82706840() {} static void operator delete(void* p) { Fun_Runtime::cMemoryBlock block(p, Fun_Runtime::eMemCtorType_None); block.Deallocate(); } }; // retail 82706840
 cTrivialVirtual_82706840* NewTrivialVirtual_82706840() { return new((eMemType)0, "cTrivialVirtual", 0) cTrivialVirtual_82706840; }
 #pragma optimize("", on)

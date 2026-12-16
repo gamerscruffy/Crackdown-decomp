@@ -1,8 +1,7 @@
-# Handoff
-Status: 13820 match / 12735 matched rows (committed).
-Family: todo `Dtor_<ADDR>` externs of DeletingDestructors.cpp (bodies in src/shared/core/DtorBodies.cpp). List: `python work/dtorlist.py` -> work/dtors.txt (read ~100 lines/call; done to ~line 2680, size 244).
-Recipe: `void Dtor_ADDR(void* pObj){ unsigned* pThis=(unsigned*)pObj; ... }`, vtbls as `extern char Vtbl_ADDR[]`, free = `Fun_Runtime::cMemoryBlock block(p, eMemCtorType_X); block.Deallocate();` (X = ctor-type arg: 1=New, 0=None). Compile `compile_one.py`, `reg.py ADDR=Dtor_ADDR`, check `runbuild.py --fn Dtor_ADDR --diff`, bank with `runbuild.py --all --update > work/build_X.txt`.
-Idioms: null-guarded `p+N` = `(p != 0) ? p + N : 0`; load globals inside the `if` they feed; unsigned loop counter for cmplwi.
-Open near-misses (docs/BLOCKED.md): bodies with an embedded vector/list clear inlined (retail frame larger, this+N cached in r30): 821CA788, 8231F460, 823DC5C8, 82190328, 825AFE48, 82561A68; 824592B0; 82621080; 82741950; also 8251E270, 8253DAC8, 8242B120, 82607990 (vector erase/frames), 821B9EE8.
-Next: switch lever. todo=13393 (6.0MB; 100-300B:6881, 300B-1KB:4626, 1-3KB:957) is mid-size logic needing unmodeled owner classes; 2259 `functional` near-misses are cheaper wins (work/near24.txt, frame/register diffs). Dtor_* one-by-one (done to ~line 2680 of work/dtors.txt) has stopped paying off.
-Why session gain was small: easy dtor families are exhausted; ~20 dtors stuck on retail frame size/reg order. Try a shared-owner-class family instead.
+# HANDOFF
+Status: 14090+ match rows / 12925 matched rows in functions.csv (session start 13820/12735). Committed.
+Done: all StaticInit_Call stubs MATCH via (a) code-address args as `extern void StaticFn_XXXX();` cast to void*, (b) member ptr as `(g_Data_<base> + 4)`. See .trail learning 2026-12-16.
+New tool: `python -I tools/pestr.py 8207A394 ...` prints retail string at VA. `docs/StaticCallPairNames.txt` = (fn addr, status, size, StaticCall, class/string name) for 58 registered factories; 40 still todo (CAction*/CEntity*/cCharacter* attribute factories, Visible*/Hole* pathing checks).
+Blocked: 82A0xxxx..82A4xxxx alloc+ctor factories compile differently (see docs/BLOCKED.md); only 8215/8216xxxx factories (8215CFC0, 821642A8, 82164768, 82164840) are matchable.
+Ruled out: operand-order edits on ScriptGlue_821F4788, HUD_cSkill ctor reorder, RetTypeFlag named local, AIUtil const Vec3&.
+Done: src/shared/ai/cAiNodeFactories.cpp (12 alloc+ctor+vtable factories; use `if (p) { ctor; vtbl; return p; } return 0;`). Next family: remaining 82A0-82A4 factories only if a cr6 variant exists; else closest-miss list (work/near_live.py).

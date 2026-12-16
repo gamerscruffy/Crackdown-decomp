@@ -559,7 +559,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82161FB8,112,4,0,todo,sub_82161FB8
 0x82162028,112,3,0,todo,sub_82162028
 0x82162098,120,4,0,functional,cAiObstacleHolder::Activate
-0x82162168,96,3,0,todo,sub_82162168
+0x82162168,96,3,0,matched,CreateAiNode_82162168
 0x82162200,112,4,0,todo,sub_82162200
 0x82162270,112,3,0,todo,sub_82162270
 0x82162358,540,3,0,todo,sub_82162358
@@ -582,7 +582,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82163D60,548,3,0,todo,sub_82163D60
 0x82163F88,72,4,0,todo,sub_82163F88
 0x82164020,148,4,0,todo,sub_82164020
-0x821640B8,80,4,0,functional,sub_821640B8
+0x821640B8,80,4,0,matched,sub_821640B8
 0x82164108,416,2,0,todo,sub_82164108
 0x821642A8,112,4,0,todo,sub_821642A8
 0x82164318,108,5,0,todo,sub_82164318
@@ -592,33 +592,33 @@ address,size,prolog_insns,has_eh,status,name
 0x82164768,128,3,0,todo,sub_82164768
 0x82164840,128,3,0,todo,sub_82164840
 0x82164928,84,3,0,matched,sub_82164928
-0x821649E8,104,3,0,todo,sub_821649E8
+0x821649E8,104,3,0,matched,CreateAiNode_821649E8
 0x82164A50,156,3,0,todo,sub_82164A50
 0x82164AF0,796,3,0,todo,sub_82164AF0
 0x82164E10,1080,3,0,todo,sub_82164E10
 0x82165248,220,5,0,todo,sub_82165248
-0x82165328,104,3,0,todo,sub_82165328
-0x82165390,104,3,0,todo,sub_82165390
-0x821653F8,96,3,0,todo,sub_821653F8
+0x82165328,104,3,0,matched,CreateAiNode_82165328
+0x82165390,104,3,0,matched,CreateAiNode_82165390
+0x821653F8,96,3,0,matched,CreateAiNode_821653F8
 0x82165458,64,4,0,todo,sub_82165458
 0x82165498,140,3,0,todo,sub_82165498
-0x82165538,96,3,0,todo,sub_82165538
+0x82165538,96,3,0,matched,CreateAiNode_82165538
 0x821655E8,160,5,0,matched,ExposeMethods_821655E8
 0x82165688,160,5,0,matched,ExposeMethods_82165688
 0x82165728,88,4,0,matched,cObjectApproachingEvent::RetScriptPosition
-0x82165790,100,5,0,todo,sub_82165790
+0x82165790,100,5,0,matched,CreateAiNode_82165790
 0x821657F8,104,5,0,todo,sub_821657F8
 0x82165860,132,3,0,todo,sub_82165860
 0x821658E8,164,3,0,todo,sub_821658E8
-0x821659A0,100,5,0,todo,sub_821659A0
+0x821659A0,100,5,0,matched,CreateAiNode_821659A0
 0x82165A08,104,5,0,todo,sub_82165A08
 0x82165A70,136,4,0,todo,sub_82165A70
 0x82165AF8,140,3,0,todo,sub_82165AF8
-0x82165B98,100,5,0,todo,sub_82165B98
+0x82165B98,100,5,0,matched,CreateAiNode_82165B98
 0x82165C00,104,5,0,todo,sub_82165C00
 0x82165C68,48,3,0,functional,sub_82165C68
 0x82165C98,84,3,0,todo,sub_82165C98
-0x82165D00,100,4,0,todo,sub_82165D00
+0x82165D00,100,4,0,matched,CreateAiNode_82165D00
 0x82165D68,120,5,0,todo,sub_82165D68
 0x82165FF0,144,4,0,todo,sub_82165FF0
 0x82166080,92,5,0,matched,FreeDeletingDtor_82166080
@@ -664,9 +664,9 @@ address,size,prolog_insns,has_eh,status,name
 0x8216A3B0,176,4,0,todo,sub_8216A3B0
 0x8216A460,176,3,0,todo,sub_8216A460
 0x8216A510,304,3,0,todo,sub_8216A510
-0x8216A698,100,4,0,todo,sub_8216A698
+0x8216A698,100,4,0,matched,CreateAiNode_8216A698
 0x8216A700,120,5,0,todo,sub_8216A700
-0x8216A788,100,4,0,todo,sub_8216A788
+0x8216A788,100,4,0,matched,CreateAiNode_8216A788
 0x8216A7F0,120,5,0,todo,sub_8216A7F0
 0x8216A9A8,168,3,0,matched,cEnemyInfo::StaticCreateClass
 0x8216AA50,820,3,0,matched,ExposeMethods_8216AA50
@@ -2244,7 +2244,7 @@ address,size,prolog_insns,has_eh,status,name
 0x821EB298,320,5,0,todo,sub_821EB298
 0x821EB3D8,228,5,0,todo,sub_821EB3D8
 0x821EB4C0,620,3,0,todo,sub_821EB4C0
-0x821EB758,116,5,0,todo,sub_821EB758
+0x821EB758,116,5,0,functional,std::vector<cAmbientCrimeInstanceInfo *;Fun_Runtime::cAllocator<cAmbientCrimeInstanceInfo *;38> >::_Buy
 0x821EB7D0,716,3,0,todo,sub_821EB7D0
 0x821EBC50,80,3,0,matched,cAiTargetInfo::OnDetectedTargetPosition
 0x821EBD70,92,4,0,matched,cTrivialVirtual_821EBD70::`scalar deleting destructor'
@@ -15046,7 +15046,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82706348,252,4,0,matched,XuiGetFontMetrics
 0x82706560,380,4,0,matched,XuiGetCharMetrics
 0x827066E0,336,3,0,todo,sub_827066E0
-0x82706840,88,4,0,functional,cTrivialVirtual_82706840::`scalar deleting destructor'
+0x82706840,88,4,0,matched,cTrivialVirtual_82706840::`scalar deleting destructor'
 0x82706898,16,0,0,matched,
 0x827069C0,116,5,0,functional,DtorVT827069C0
 0x82706A38,56,3,0,functional,CopyField10AndNotify
@@ -22859,7 +22859,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82A3ADC8,184,5,0,todo,sub_82A3ADC8
 0x82A3AEB0,1000,5,0,todo,sub_82A3AEB0
 0x82A3B308,2272,5,0,todo,sub_82A3B308
-0x82A3BBE8,68,3,0,todo,sub_82A3BBE8
+0x82A3BBE8,68,3,0,functional,VisibilityCheck_82A3BBE8
 0x82A3BC30,76,3,0,todo,sub_82A3BC30
 0x82A3BC80,588,7,0,todo,sub_82A3BC80
 0x82A3BED0,748,5,0,todo,sub_82A3BED0
@@ -25678,26 +25678,26 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFCF78,132,3,0,matched,ExposeRegister_82AFCF78
 0x82AFD000,132,3,0,matched,ExposeRegister_82AFD000
 0x82AFD088,132,3,0,matched,ExposeRegister_82AFD088
-0x82AFD110,68,3,0,functional,StaticInit_Call_82AFD110
-0x82AFD158,68,3,0,functional,StaticInit_Call_82AFD158
-0x82AFD1A0,68,3,0,functional,StaticInit_Call_82AFD1A0
-0x82AFD1E8,80,3,0,functional,StaticInit_Call_82AFD1E8
-0x82AFD238,72,3,0,functional,StaticInit_Call_82AFD238
-0x82AFD280,72,3,0,functional,StaticInit_Call_82AFD280
-0x82AFD2C8,76,3,0,functional,StaticInit_Call_82AFD2C8
-0x82AFD318,72,3,0,functional,StaticInit_Call_82AFD318
-0x82AFD360,84,3,0,functional,StaticInit_Call_82AFD360
-0x82AFD3B8,68,3,0,functional,StaticInit_Call_82AFD3B8
-0x82AFD400,68,3,0,functional,StaticInit_Call_82AFD400
-0x82AFD460,68,3,0,functional,StaticInit_Call_82AFD460
-0x82AFD4A8,68,3,0,functional,StaticInit_Call_82AFD4A8
-0x82AFD4F0,68,3,0,functional,StaticInit_Call_82AFD4F0
-0x82AFD538,68,3,0,functional,StaticInit_Call_82AFD538
-0x82AFD580,76,3,0,functional,StaticInit_Call_82AFD580
-0x82AFD5D0,76,3,0,functional,StaticInit_Call_82AFD5D0
-0x82AFD620,76,3,0,functional,StaticInit_Call_82AFD620
-0x82AFD670,76,3,0,functional,StaticInit_Call_82AFD670
-0x82AFD6C0,76,3,0,functional,StaticInit_Call_82AFD6C0
+0x82AFD110,68,3,0,matched,StaticInit_Call_82AFD110
+0x82AFD158,68,3,0,matched,StaticInit_Call_82AFD158
+0x82AFD1A0,68,3,0,matched,StaticInit_Call_82AFD1A0
+0x82AFD1E8,80,3,0,matched,StaticInit_Call_82AFD1E8
+0x82AFD238,72,3,0,matched,StaticInit_Call_82AFD238
+0x82AFD280,72,3,0,matched,StaticInit_Call_82AFD280
+0x82AFD2C8,76,3,0,matched,StaticInit_Call_82AFD2C8
+0x82AFD318,72,3,0,matched,StaticInit_Call_82AFD318
+0x82AFD360,84,3,0,matched,StaticInit_Call_82AFD360
+0x82AFD3B8,68,3,0,matched,StaticInit_Call_82AFD3B8
+0x82AFD400,68,3,0,matched,StaticInit_Call_82AFD400
+0x82AFD460,68,3,0,matched,StaticInit_Call_82AFD460
+0x82AFD4A8,68,3,0,matched,StaticInit_Call_82AFD4A8
+0x82AFD4F0,68,3,0,matched,StaticInit_Call_82AFD4F0
+0x82AFD538,68,3,0,matched,StaticInit_Call_82AFD538
+0x82AFD580,76,3,0,matched,StaticInit_Call_82AFD580
+0x82AFD5D0,76,3,0,matched,StaticInit_Call_82AFD5D0
+0x82AFD620,76,3,0,matched,StaticInit_Call_82AFD620
+0x82AFD670,76,3,0,matched,StaticInit_Call_82AFD670
+0x82AFD6C0,76,3,0,matched,StaticInit_Call_82AFD6C0
 0x82AFD710,52,3,0,matched,StaticInit_RegisterInt_82AFD710
 0x82AFD748,52,3,0,matched,StaticInit_RegisterInt_82AFD748
 0x82AFD780,52,3,0,matched,StaticInit_RegisterInt_82AFD780
@@ -25706,22 +25706,22 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFD8C0,208,4,0,matched,StaticInit_ExposeTables_82AFD8C0
 0x82AFD990,208,4,0,matched,StaticInit_ExposeTables_82AFD990
 0x82AFDA60,208,4,0,matched,StaticInit_ExposeTables_82AFDA60
-0x82AFDB30,72,3,0,functional,StaticInit_Call_82AFDB30
-0x82AFDB78,72,3,0,functional,StaticInit_Call_82AFDB78
-0x82AFDBC0,72,3,0,functional,StaticInit_Call_82AFDBC0
-0x82AFDC08,84,3,0,functional,StaticInit_Call_82AFDC08
-0x82AFDC60,72,3,0,functional,StaticInit_Call_82AFDC60
+0x82AFDB30,72,3,0,matched,StaticInit_Call_82AFDB30
+0x82AFDB78,72,3,0,matched,StaticInit_Call_82AFDB78
+0x82AFDBC0,72,3,0,matched,StaticInit_Call_82AFDBC0
+0x82AFDC08,84,3,0,matched,StaticInit_Call_82AFDC08
+0x82AFDC60,72,3,0,matched,StaticInit_Call_82AFDC60
 0x82AFDCA8,52,3,0,matched,StaticInit_RegisterInt_82AFDCA8
 0x82AFDCE0,208,4,0,matched,StaticInit_ExposeTables_82AFDCE0
 0x82AFDDB0,40,3,0,matched,`dynamic initializer for g_pClass_cTraversalParams'
 0x82AFDDD8,104,5,0,matched,`dynamic initializer for 's_Inherit_cTraversalParams_cScriptHost''
 0x82AFDE40,208,4,0,matched,StaticInit_ExposeTables_82AFDE40
 0x82AFDF10,52,3,0,matched,StaticInit_Object_82AFDF10
-0x82AFDF48,80,3,0,functional,StaticInit_Call_82AFDF48
+0x82AFDF48,80,3,0,matched,StaticInit_Call_82AFDF48
 0x82AFDF98,208,4,0,matched,StaticInit_ExposeTables_82AFDF98
 0x82AFE068,76,4,0,matched,StaticInit_DerivedObject_82AFE068
-0x82AFE0B8,84,3,0,functional,StaticInit_Call_82AFE0B8
-0x82AFE110,84,3,0,functional,StaticInit_Call_82AFE110
+0x82AFE0B8,84,3,0,matched,StaticInit_Call_82AFE0B8
+0x82AFE110,84,3,0,matched,StaticInit_Call_82AFE110
 0x82AFE168,40,3,0,matched,`dynamic initializer for g_pClass_cEnemyInfo'
 0x82AFE190,104,5,0,matched,`dynamic initializer for 's_Inherit_cEnemyInfo_cScriptHost''
 0x82AFE1F8,208,4,0,matched,StaticInit_ExposeTables_82AFE1F8
@@ -25763,7 +25763,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFF428,52,3,0,matched,StaticInit_RegisterInt_82AFF428
 0x82AFF460,208,4,0,matched,StaticInit_ExposeTables_82AFF460
 0x82AFF530,208,4,0,matched,StaticInit_ExposeTables_82AFF530
-0x82AFF600,76,3,0,functional,StaticInit_Call_82AFF600
+0x82AFF600,76,3,0,matched,StaticInit_Call_82AFF600
 0x82AFF680,84,4,0,matched,StaticInit_RandGen_82AFF680
 0x82AFF730,788,4,0,matched,`dynamic initializer for 'sVehicleDoorLightNames''
 0x82AFFA48,196,4,0,matched,`dynamic initializer for 'sVehiclePartNames''
@@ -25772,8 +25772,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82AFFBD8,52,3,0,todo,sub_82AFFBD8
 0x82AFFC10,52,3,0,matched,InitHalfPi
 0x82AFFC48,76,4,0,matched,StaticInit_DerivedObject_82AFFC48
-0x82AFFC98,72,3,0,functional,StaticInit_Call_82AFFC98
-0x82AFFCE0,76,3,0,functional,StaticInit_Call_82AFFCE0
+0x82AFFC98,72,3,0,matched,StaticInit_Call_82AFFC98
+0x82AFFCE0,76,3,0,matched,StaticInit_Call_82AFFCE0
 0x82AFFD30,52,3,0,matched,StaticInit_RegisterInt_82AFFD30
 0x82AFFD68,52,3,0,matched,StaticInit_RegisterInt_82AFFD68
 0x82AFFDA0,52,3,0,matched,StaticInit_RegisterInt_82AFFDA0
@@ -25902,7 +25902,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B04508,208,4,0,matched,StaticInit_ExposeTables_82B04508
 0x82B045D8,208,4,0,matched,StaticInit_ExposeTables_82B045D8
 0x82B046A8,208,4,0,matched,StaticInit_ExposeTables_82B046A8
-0x82B047B8,80,3,0,functional,StaticInit_Call_82B047B8
+0x82B047B8,80,3,0,matched,StaticInit_Call_82B047B8
 0x82B04808,64,3,0,functional,Linear_82B04808
 0x82B04848,64,3,0,functional,Linear_82B04848
 0x82B048A0,76,3,0,functional,Linear_82B048A0
@@ -26325,11 +26325,11 @@ address,size,prolog_insns,has_eh,status,name
 0x82B13B18,104,5,0,matched,`dynamic initializer for 's_Inherit_cCwCharacter_cCharacter''
 0x82B13B80,76,3,0,matched,`dynamic initializer for cCwCharacter__Registrar'
 0x82B13BD0,84,4,0,matched,`dynamic initializer for cCwCharacterSpawningRegistrar'
-0x82B13C28,76,3,0,functional,StaticInit_Call_82B13C28
+0x82B13C28,76,3,0,matched,StaticInit_Call_82B13C28
 0x82B13C78,76,4,0,matched,StaticInit_DerivedObject_82B13C78
 0x82B13CC8,40,3,0,matched,`dynamic initializer for g_pClass_cCharacter'
 0x82B13CF0,104,5,0,matched,`dynamic initializer for 's_Inherit_cCharacter_cCharacterMotion''
-0x82B13D58,76,3,0,functional,StaticInit_Call_82B13D58
+0x82B13D58,76,3,0,matched,StaticInit_Call_82B13D58
 0x82B13DA8,84,4,0,matched,`dynamic initializer for cCharacterSpawningRegistrar'
 0x82B13E00,208,4,0,matched,StaticInit_ExposeTables_82B13E00
 0x82B13ED0,76,4,0,matched,StaticInit_DerivedObject_82B13ED0
@@ -26628,7 +26628,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B214B0,132,4,0,matched,`dynamic initializer for 'sBoatPartNames''
 0x82B21568,40,3,0,matched,`dynamic initializer for g_pClass_cGameBase'
 0x82B21590,104,5,0,matched,`dynamic initializer for 's_Inherit_cGameBase_cNonGameBase''
-0x82B215F8,76,3,0,functional,StaticInit_Call_82B215F8
+0x82B215F8,76,3,0,matched,StaticInit_Call_82B215F8
 0x82B21648,84,4,0,matched,`dynamic initializer for cGameBaseSpawningRegistrar'
 0x82B216A0,208,4,0,matched,StaticInit_ExposeTables_82B216A0
 0x82B21770,40,3,0,matched,`dynamic initializer for g_pClass_cNonGameBase'
@@ -26646,8 +26646,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B21F70,84,4,0,matched,StaticInit_RandGen_82B21F70
 0x82B22020,60,3,0,matched,StaticInit_Call_82B22020
 0x82B22100,84,4,0,matched,`dynamic initializer for 'CHARACTER::gRandGen''
-0x82B221B0,76,3,0,functional,StaticInit_Call_82B221B0
-0x82B22200,76,3,0,functional,StaticInit_Call_82B22200
+0x82B221B0,76,3,0,matched,StaticInit_Call_82B221B0
+0x82B22200,76,3,0,matched,StaticInit_Call_82B22200
 0x82B22250,788,4,0,matched,`dynamic initializer for 'sVehicleDoorLightNames''
 0x82B22568,196,4,0,matched,`dynamic initializer for 'sVehiclePartNames''
 0x82B22630,132,4,0,matched,`dynamic initializer for 'sBoatPartNames''
@@ -26813,7 +26813,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B2A2B0,40,3,0,matched,`dynamic initializer for g_pClass_cBody'
 0x82B2A2D8,104,5,0,matched,`dynamic initializer for 's_Inherit_cBody_cGameBase''
 0x82B2A340,104,5,0,matched,`dynamic initializer for 's_Inherit_cBody_cDebugPageHandler''
-0x82B2A3A8,76,3,0,functional,StaticInit_Call_82B2A3A8
+0x82B2A3A8,76,3,0,matched,StaticInit_Call_82B2A3A8
 0x82B2A3F8,84,4,0,matched,`dynamic initializer for cBodySpawningRegistrar'
 0x82B2A450,208,4,0,matched,StaticInit_ExposeTables_82B2A450
 0x82B2A520,60,3,0,matched,`dynamic initializer for 'sDATA_DRIVE''
@@ -26828,7 +26828,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B2A958,40,3,0,matched,`dynamic initializer for g_pClass_cPhysicsUniverse'
 0x82B2A980,104,5,0,matched,`dynamic initializer for 's_Inherit_cPhysicsUniverse_cNonGameBase''
 0x82B2A9E8,104,5,0,matched,`dynamic initializer for 's_Inherit_cPhysicsUniverse_cDebugPageHandler''
-0x82B2AA50,76,3,0,functional,StaticInit_Call_82B2AA50
+0x82B2AA50,76,3,0,matched,StaticInit_Call_82B2AA50
 0x82B2AAA0,108,4,0,functional,Linear_82B2AAA0
 0x82B2AC30,40,3,0,matched,`dynamic initializer for g_pClass_cSurfaceProfile'
 0x82B2AC58,104,5,0,matched,`dynamic initializer for 's_Inherit_cSurfaceProfile_cNonGameBase''
@@ -27093,7 +27093,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B35238,132,4,0,matched,`dynamic initializer for 'sBoatPartNames''
 0x82B352C0,52,3,0,matched,StaticInit_Object_82B352C0
 0x82B352F8,284,4,0,todo,sub_82B352F8
-0x82B35438,56,3,0,functional,StaticInit_Call_82B35438
+0x82B35438,56,3,0,matched,StaticInit_Call_82B35438
 0x82B35470,92,4,0,todo,sub_82B35470
 0x82B354D0,200,4,0,functional,Linear_82B354D0
 0x82B35598,72,3,0,matched,StaticInit_Event_82B35598
@@ -27295,8 +27295,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82B403D0,76,3,0,matched,`dynamic initializer for cGlobalLightManager__Registrar'
 0x82B40420,208,4,0,matched,StaticInit_ExposeTables_82B40420
 0x82B40530,76,3,0,matched,`dynamic initializer for cLightData__Registrar'
-0x82B40580,76,3,0,functional,StaticInit_Call_82B40580
-0x82B405D0,76,3,0,functional,StaticInit_Call_82B405D0
+0x82B40580,76,3,0,matched,StaticInit_Call_82B40580
+0x82B405D0,76,3,0,matched,StaticInit_Call_82B405D0
 0x82B40620,40,3,0,matched,`dynamic initializer for g_pClass_cWater'
 0x82B40648,104,5,0,matched,`dynamic initializer for 's_Inherit_cWater_cNonGameBase''
 0x82B406B0,76,3,0,matched,`dynamic initializer for cWater__Registrar'
@@ -27442,7 +27442,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82B46068,196,4,0,matched,`dynamic initializer for 'sVehiclePartNames''
 0x82B46130,132,4,0,matched,`dynamic initializer for 'sBoatPartNames''
 0x82B461B8,60,3,0,matched,StaticInit_Call_82B461B8
-0x82B46208,56,3,0,functional,StaticInit_Call_82B46208
+0x82B46208,56,3,0,matched,StaticInit_Call_82B46208
 0x82B46240,72,3,0,matched,StaticInit_Event_82B46240
 0x82B46288,72,3,0,matched,StaticInit_Event_82B46288
 0x82B462D0,72,3,0,matched,StaticInit_Event_82B462D0
@@ -27809,111 +27809,111 @@ address,size,prolog_insns,has_eh,status,name
 0x82B4F688,52,3,0,matched,StaticInit_Object_82B4F688
 0x82B4F6C0,52,3,0,matched,StaticInit_Object_82B4F6C0
 0x82B4F6F8,52,3,0,matched,StaticInit_Object_82B4F6F8
-0x82B4F730,72,3,0,functional,StaticInit_Call_82B4F730
-0x82B4F778,72,3,0,functional,StaticInit_Call_82B4F778
-0x82B4F7C0,80,3,0,functional,StaticInit_Call_82B4F7C0
-0x82B4F810,80,3,0,functional,StaticInit_Call_82B4F810
-0x82B4F860,80,3,0,functional,StaticInit_Call_82B4F860
-0x82B4F8B0,80,3,0,functional,StaticInit_Call_82B4F8B0
-0x82B4F900,80,3,0,functional,StaticInit_Call_82B4F900
-0x82B4F950,80,3,0,functional,StaticInit_Call_82B4F950
-0x82B4F9A0,80,3,0,functional,StaticInit_Call_82B4F9A0
-0x82B4F9F0,68,3,0,functional,StaticInit_Call_82B4F9F0
-0x82B4FA38,68,3,0,functional,StaticInit_Call_82B4FA38
-0x82B4FA80,68,3,0,functional,StaticInit_Call_82B4FA80
-0x82B4FAC8,68,3,0,functional,StaticInit_Call_82B4FAC8
-0x82B4FB10,68,3,0,functional,StaticInit_Call_82B4FB10
-0x82B4FB58,68,3,0,functional,StaticInit_Call_82B4FB58
-0x82B4FBA0,68,3,0,functional,StaticInit_Call_82B4FBA0
-0x82B4FBE8,68,3,0,functional,StaticInit_Call_82B4FBE8
-0x82B4FC30,68,3,0,functional,StaticInit_Call_82B4FC30
-0x82B4FC78,68,3,0,functional,StaticInit_Call_82B4FC78
-0x82B4FCC0,68,3,0,functional,StaticInit_Call_82B4FCC0
-0x82B4FD08,68,3,0,functional,StaticInit_Call_82B4FD08
-0x82B4FD50,68,3,0,functional,StaticInit_Call_82B4FD50
-0x82B4FD98,68,3,0,functional,StaticInit_Call_82B4FD98
-0x82B4FDE0,68,3,0,functional,StaticInit_Call_82B4FDE0
-0x82B4FE28,68,3,0,functional,StaticInit_Call_82B4FE28
-0x82B4FE70,68,3,0,functional,StaticInit_Call_82B4FE70
-0x82B4FEB8,68,3,0,functional,StaticInit_Call_82B4FEB8
-0x82B4FF00,68,3,0,functional,StaticInit_Call_82B4FF00
-0x82B4FF48,68,3,0,functional,StaticInit_Call_82B4FF48
-0x82B4FF90,68,3,0,functional,StaticInit_Call_82B4FF90
-0x82B4FFD8,68,3,0,functional,StaticInit_Call_82B4FFD8
-0x82B50020,68,3,0,functional,StaticInit_Call_82B50020
-0x82B50068,68,3,0,functional,StaticInit_Call_82B50068
-0x82B500B0,80,3,0,functional,StaticInit_Call_82B500B0
-0x82B50100,80,3,0,functional,StaticInit_Call_82B50100
-0x82B50150,80,3,0,functional,StaticInit_Call_82B50150
-0x82B501A0,80,3,0,functional,StaticInit_Call_82B501A0
+0x82B4F730,72,3,0,matched,StaticInit_Call_82B4F730
+0x82B4F778,72,3,0,matched,StaticInit_Call_82B4F778
+0x82B4F7C0,80,3,0,matched,StaticInit_Call_82B4F7C0
+0x82B4F810,80,3,0,matched,StaticInit_Call_82B4F810
+0x82B4F860,80,3,0,matched,StaticInit_Call_82B4F860
+0x82B4F8B0,80,3,0,matched,StaticInit_Call_82B4F8B0
+0x82B4F900,80,3,0,matched,StaticInit_Call_82B4F900
+0x82B4F950,80,3,0,matched,StaticInit_Call_82B4F950
+0x82B4F9A0,80,3,0,matched,StaticInit_Call_82B4F9A0
+0x82B4F9F0,68,3,0,matched,StaticInit_Call_82B4F9F0
+0x82B4FA38,68,3,0,matched,StaticInit_Call_82B4FA38
+0x82B4FA80,68,3,0,matched,StaticInit_Call_82B4FA80
+0x82B4FAC8,68,3,0,matched,StaticInit_Call_82B4FAC8
+0x82B4FB10,68,3,0,matched,StaticInit_Call_82B4FB10
+0x82B4FB58,68,3,0,matched,StaticInit_Call_82B4FB58
+0x82B4FBA0,68,3,0,matched,StaticInit_Call_82B4FBA0
+0x82B4FBE8,68,3,0,matched,StaticInit_Call_82B4FBE8
+0x82B4FC30,68,3,0,matched,StaticInit_Call_82B4FC30
+0x82B4FC78,68,3,0,matched,StaticInit_Call_82B4FC78
+0x82B4FCC0,68,3,0,matched,StaticInit_Call_82B4FCC0
+0x82B4FD08,68,3,0,matched,StaticInit_Call_82B4FD08
+0x82B4FD50,68,3,0,matched,StaticInit_Call_82B4FD50
+0x82B4FD98,68,3,0,matched,StaticInit_Call_82B4FD98
+0x82B4FDE0,68,3,0,matched,StaticInit_Call_82B4FDE0
+0x82B4FE28,68,3,0,matched,StaticInit_Call_82B4FE28
+0x82B4FE70,68,3,0,matched,StaticInit_Call_82B4FE70
+0x82B4FEB8,68,3,0,matched,StaticInit_Call_82B4FEB8
+0x82B4FF00,68,3,0,matched,StaticInit_Call_82B4FF00
+0x82B4FF48,68,3,0,matched,StaticInit_Call_82B4FF48
+0x82B4FF90,68,3,0,matched,StaticInit_Call_82B4FF90
+0x82B4FFD8,68,3,0,matched,StaticInit_Call_82B4FFD8
+0x82B50020,68,3,0,matched,StaticInit_Call_82B50020
+0x82B50068,68,3,0,matched,StaticInit_Call_82B50068
+0x82B500B0,80,3,0,matched,StaticInit_Call_82B500B0
+0x82B50100,80,3,0,matched,StaticInit_Call_82B50100
+0x82B50150,80,3,0,matched,StaticInit_Call_82B50150
+0x82B501A0,80,3,0,matched,StaticInit_Call_82B501A0
 0x82B50200,100,4,0,functional,Linear_82B50200
 0x82B50268,100,4,0,functional,Linear_82B50268
 0x82B502D0,76,3,0,matched,StaticInit_Call_82B502D0
 0x82B50320,100,4,0,functional,Linear_82B50320
 0x82B50388,104,4,0,functional,Linear_82B50388
-0x82B503F0,72,3,0,functional,StaticInit_Call_82B503F0
-0x82B50438,72,3,0,functional,StaticInit_Call_82B50438
-0x82B50480,72,3,0,functional,StaticInit_Call_82B50480
-0x82B504C8,80,3,0,functional,StaticInit_Call_82B504C8
-0x82B50518,68,3,0,functional,StaticInit_Call_82B50518
+0x82B503F0,72,3,0,matched,StaticInit_Call_82B503F0
+0x82B50438,72,3,0,matched,StaticInit_Call_82B50438
+0x82B50480,72,3,0,matched,StaticInit_Call_82B50480
+0x82B504C8,80,3,0,matched,StaticInit_Call_82B504C8
+0x82B50518,68,3,0,matched,StaticInit_Call_82B50518
 0x82B50560,68,3,0,matched,StaticInit_Call_82B50560
-0x82B505A8,76,3,0,functional,StaticInit_Call_82B505A8
-0x82B505F8,76,3,0,functional,StaticInit_Call_82B505F8
-0x82B50648,76,3,0,functional,StaticInit_Call_82B50648
-0x82B50698,76,3,0,functional,StaticInit_Call_82B50698
-0x82B506E8,76,3,0,functional,StaticInit_Call_82B506E8
+0x82B505A8,76,3,0,matched,StaticInit_Call_82B505A8
+0x82B505F8,76,3,0,matched,StaticInit_Call_82B505F8
+0x82B50648,76,3,0,matched,StaticInit_Call_82B50648
+0x82B50698,76,3,0,matched,StaticInit_Call_82B50698
+0x82B506E8,76,3,0,matched,StaticInit_Call_82B506E8
 0x82B50738,104,4,0,functional,Linear_82B50738
 0x82B507A0,104,4,0,functional,Linear_82B507A0
 0x82B50808,104,4,0,functional,Linear_82B50808
 0x82B50870,68,3,0,matched,StaticInit_Call_82B50870
 0x82B508B8,68,3,0,matched,StaticInit_Call_82B508B8
-0x82B50900,72,3,0,functional,StaticInit_Call_82B50900
-0x82B50948,68,3,0,functional,StaticInit_Call_82B50948
-0x82B50990,80,3,0,functional,StaticInit_Call_82B50990
-0x82B509E0,68,3,0,functional,StaticInit_Call_82B509E0
-0x82B50A28,68,3,0,functional,StaticInit_Call_82B50A28
-0x82B50A70,80,3,0,functional,StaticInit_Call_82B50A70
-0x82B50AC0,68,3,0,functional,StaticInit_Call_82B50AC0
-0x82B50B08,80,3,0,functional,StaticInit_Call_82B50B08
-0x82B50B58,76,3,0,functional,StaticInit_Call_82B50B58
-0x82B50BA8,84,3,0,functional,StaticInit_Call_82B50BA8
-0x82B50C00,68,3,0,functional,StaticInit_Call_82B50C00
-0x82B50C48,68,3,0,functional,StaticInit_Call_82B50C48
-0x82B50C90,68,3,0,functional,StaticInit_Call_82B50C90
-0x82B50CD8,68,3,0,functional,StaticInit_Call_82B50CD8
-0x82B50D20,68,3,0,functional,StaticInit_Call_82B50D20
-0x82B50D68,68,3,0,functional,StaticInit_Call_82B50D68
-0x82B50DB0,68,3,0,functional,StaticInit_Call_82B50DB0
-0x82B50DF8,68,3,0,functional,StaticInit_Call_82B50DF8
-0x82B50E40,68,3,0,functional,StaticInit_Call_82B50E40
-0x82B50E88,68,3,0,functional,StaticInit_Call_82B50E88
-0x82B50ED0,68,3,0,functional,StaticInit_Call_82B50ED0
-0x82B50F18,68,3,0,functional,StaticInit_Call_82B50F18
-0x82B50F60,68,3,0,functional,StaticInit_Call_82B50F60
-0x82B50FA8,68,3,0,functional,StaticInit_Call_82B50FA8
-0x82B50FF0,68,3,0,functional,StaticInit_Call_82B50FF0
-0x82B51038,68,3,0,functional,StaticInit_Call_82B51038
-0x82B51080,68,3,0,functional,StaticInit_Call_82B51080
-0x82B510C8,68,3,0,functional,StaticInit_Call_82B510C8
-0x82B51110,68,3,0,functional,StaticInit_Call_82B51110
-0x82B51158,80,3,0,functional,StaticInit_Call_82B51158
-0x82B511A8,68,3,0,functional,StaticInit_Call_82B511A8
-0x82B511F0,80,3,0,functional,StaticInit_Call_82B511F0
-0x82B51240,76,3,0,functional,StaticInit_Call_82B51240
-0x82B51290,76,3,0,functional,StaticInit_Call_82B51290
-0x82B512E0,76,3,0,functional,StaticInit_Call_82B512E0
-0x82B51330,76,3,0,functional,StaticInit_Call_82B51330
-0x82B51380,76,3,0,functional,StaticInit_Call_82B51380
-0x82B513D0,76,3,0,functional,StaticInit_Call_82B513D0
-0x82B51420,76,3,0,functional,StaticInit_Call_82B51420
-0x82B51470,76,3,0,functional,StaticInit_Call_82B51470
-0x82B514C0,76,3,0,functional,StaticInit_Call_82B514C0
-0x82B51510,76,3,0,functional,StaticInit_Call_82B51510
-0x82B51560,76,3,0,functional,StaticInit_Call_82B51560
-0x82B515B0,80,3,0,functional,StaticInit_Call_82B515B0
-0x82B51600,56,3,0,functional,StaticInit_Call_82B51600
-0x82B51638,56,3,0,functional,StaticInit_Call_82B51638
-0x82B51670,56,3,0,functional,StaticInit_Call_82B51670
+0x82B50900,72,3,0,matched,StaticInit_Call_82B50900
+0x82B50948,68,3,0,matched,StaticInit_Call_82B50948
+0x82B50990,80,3,0,matched,StaticInit_Call_82B50990
+0x82B509E0,68,3,0,matched,StaticInit_Call_82B509E0
+0x82B50A28,68,3,0,matched,StaticInit_Call_82B50A28
+0x82B50A70,80,3,0,matched,StaticInit_Call_82B50A70
+0x82B50AC0,68,3,0,matched,StaticInit_Call_82B50AC0
+0x82B50B08,80,3,0,matched,StaticInit_Call_82B50B08
+0x82B50B58,76,3,0,matched,StaticInit_Call_82B50B58
+0x82B50BA8,84,3,0,matched,StaticInit_Call_82B50BA8
+0x82B50C00,68,3,0,matched,StaticInit_Call_82B50C00
+0x82B50C48,68,3,0,matched,StaticInit_Call_82B50C48
+0x82B50C90,68,3,0,matched,StaticInit_Call_82B50C90
+0x82B50CD8,68,3,0,matched,StaticInit_Call_82B50CD8
+0x82B50D20,68,3,0,matched,StaticInit_Call_82B50D20
+0x82B50D68,68,3,0,matched,StaticInit_Call_82B50D68
+0x82B50DB0,68,3,0,matched,StaticInit_Call_82B50DB0
+0x82B50DF8,68,3,0,matched,StaticInit_Call_82B50DF8
+0x82B50E40,68,3,0,matched,StaticInit_Call_82B50E40
+0x82B50E88,68,3,0,matched,StaticInit_Call_82B50E88
+0x82B50ED0,68,3,0,matched,StaticInit_Call_82B50ED0
+0x82B50F18,68,3,0,matched,StaticInit_Call_82B50F18
+0x82B50F60,68,3,0,matched,StaticInit_Call_82B50F60
+0x82B50FA8,68,3,0,matched,StaticInit_Call_82B50FA8
+0x82B50FF0,68,3,0,matched,StaticInit_Call_82B50FF0
+0x82B51038,68,3,0,matched,StaticInit_Call_82B51038
+0x82B51080,68,3,0,matched,StaticInit_Call_82B51080
+0x82B510C8,68,3,0,matched,StaticInit_Call_82B510C8
+0x82B51110,68,3,0,matched,StaticInit_Call_82B51110
+0x82B51158,80,3,0,matched,StaticInit_Call_82B51158
+0x82B511A8,68,3,0,matched,StaticInit_Call_82B511A8
+0x82B511F0,80,3,0,matched,StaticInit_Call_82B511F0
+0x82B51240,76,3,0,matched,StaticInit_Call_82B51240
+0x82B51290,76,3,0,matched,StaticInit_Call_82B51290
+0x82B512E0,76,3,0,matched,StaticInit_Call_82B512E0
+0x82B51330,76,3,0,matched,StaticInit_Call_82B51330
+0x82B51380,76,3,0,matched,StaticInit_Call_82B51380
+0x82B513D0,76,3,0,matched,StaticInit_Call_82B513D0
+0x82B51420,76,3,0,matched,StaticInit_Call_82B51420
+0x82B51470,76,3,0,matched,StaticInit_Call_82B51470
+0x82B514C0,76,3,0,matched,StaticInit_Call_82B514C0
+0x82B51510,76,3,0,matched,StaticInit_Call_82B51510
+0x82B51560,76,3,0,matched,StaticInit_Call_82B51560
+0x82B515B0,80,3,0,matched,StaticInit_Call_82B515B0
+0x82B51600,56,3,0,matched,StaticInit_Call_82B51600
+0x82B51638,56,3,0,matched,StaticInit_Call_82B51638
+0x82B51670,56,3,0,matched,StaticInit_Call_82B51670
 0x82B516A8,64,3,0,matched,StaticInit_Call_82B516A8
 0x82B516E8,60,3,0,matched,StaticInit_Call_82B516E8
 0x82B51738,52,3,0,matched,StaticInit_Object_82B51738

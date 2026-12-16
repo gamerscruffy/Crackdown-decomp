@@ -815,8 +815,8 @@ void sub_821640B8()
     if (g_pUnknown82DE2388)
     {
         ((void (*)(void*, int))(*(void***)(g_pUnknown82DE2388))[0x0 / 4])(g_pUnknown82DE2388, 1);
-        g_pUnknown82DE2388 = 0;
     }
+    g_pUnknown82DE2388 = 0;
 }
 
 extern void sub_8216D500(void* pTeam, void* pEntity);

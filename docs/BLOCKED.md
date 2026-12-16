@@ -275,3 +275,4 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - Dtor_8242B120 (cUpdate-derived, two-level memblock): 228/240, retail has 3 extra words and r29/r30 swapped (this+4 local vs zero const); registered as functional, not matched.
 - Dtor_82607990 (manager pointer-array erase, +0x900/+0x8F0): 228/244, frame 0x70 vs retail 0x80 (retail uses r29-r31); registered functional, not matched.
 - Dtor_821B9EE8 (child delete + 6 intrusive-list nodes loop): 236/244, node pointer hoisting differs (retail uses this+0xCC as base reg); registered functional, not matched.
+- 8215CFC0/821642A8/82164768/82164840 (cCharacterAction, cCharacterControlsAttribute, cHeadDirection, cUpperBodyDirection factories): need unmodeled classes (ctor 8215D008 408B, bases 82A11E98/8231BB08); names in docs/StaticCallPairNames.txt
