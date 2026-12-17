@@ -26,6 +26,22 @@ public:
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D56D0
 };
 
+// PROVISIONAL names: the 800 0x88-byte voice records at 82D57968 and the flag 82DE239E that allows marking one.
+struct sAmbientSoundHandle { unsigned char m_Unknown00[0x7C]; int m_nUnknown7C; }; // non-zero while playing
+struct sAmbientVoice82D57968
+{
+    unsigned char m_bUsed;
+    unsigned char m_bUnknown01;
+    unsigned char m_nType;                  // +0x02
+    void* m_pOwner;                         // +0x04
+    unsigned char m_Unknown08[0x68 - 0x08];
+    sAmbientSoundHandle* m_apSounds[8];     // +0x68
+};
+extern sAmbientVoice82D57968 g_aVoices82D57968[800];
+extern unsigned char g_c82DE239E;
+extern unsigned int g_nVoiceCount82DE2484;
+int PlayAmbientSound(int nUnknown5, void* pOwner); // retail 82257AD0, PROVISIONAL name; claims a voice, or returns a negative error
+
 class cAmbientVFX
 {
 public:

@@ -43,13 +43,7 @@ public:
     class cCharacterInterface* RetViewer() const { return *reinterpret_cast<class cCharacterInterface* const*>(reinterpret_cast<const char*>(this) + 0x128); }
 };
 
-// PROVISIONAL name: the unmodelled Kynapse query at +0x1C4 of the object at 82DE2368. Results point at the locker.
-class cPointLockQuery
-{
-public:
-    void** FindFirst(const float* pPosition, float fRadiusSquared); // retail 82A45058, declared only
-    void** FindNext();                                             // retail 82A44608, declared only
-};
+#include "ai/cPointLockQuery.h"
 
 // PROVISIONAL name: a script method's hidden result, the number of values it left on the Lua stack.
 struct sScriptReturnCount
@@ -58,13 +52,22 @@ struct sScriptReturnCount
     int m_nCount;
 };
 
-// PROVISIONAL name: the damage record the damage slots receive; only these two members are read.
+// PROVISIONAL name: the damage record the damage slots receive; only the members retail reads are named.
 struct sDamageReport
 {
-    unsigned char m_Unknown00[0x60];
+    unsigned char m_Unknown00[0x10];
+    unsigned char m_Unknown10[0x10]; // +0x10 a vector (82154650 passes its address on)
+    unsigned char m_Unknown20[0x10]; // +0x20 likewise
+    unsigned char m_Unknown30[0x60 - 0x30];
     float m_fDamage;               // +0x60
     unsigned char m_Unknown64[4];
     int m_nAttacker;               // +0x68 a cGameBase pointer; retail tests it with a signed compare
+    unsigned char m_Unknown6C[4];
+    int m_nUnknown70;              // +0x70
+    unsigned char m_Unknown74[4];
+    int m_nUnknown78;              // +0x78
+    unsigned char m_Unknown7C[4];
+    int m_nUnknown80;              // +0x80 damage type; 6 posts no event
 };
 
 // PROVISIONAL name: the record the +0x1414 region of which names who did it; only +0x141C is read.
@@ -74,13 +77,21 @@ struct sKillReport
     char* m_pAttackerHost; // +0x141C a cGameBase's +0x20 base, or null
 };
 
+// retail 82140E00, PROVISIONAL name: flattened unit direction of the vector at the rooftop info's +0x10.
+Fun_Runtime::Vec3 RetRooftopDirection(const void* pRooftopInfo);
+extern float g_82DEBF60; // retail 82DEBF60, initialised by 82AFAAC0 (HandSmall23.cpp)
+
+// retail 82494600, PROVISIONAL name and signature, declared only: whether something blocks the line vFrom..vTo.
+bool IsLineBlocked(const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo, unsigned int nFilter, int nUnknown4,
+                   int nUnknown5, int nUnknown6, int nUnknown7);
+
 class cCharacterEntityIF
 {
 public:
     void OnSetOnFire(cGameBase* pEntity); // retail 82154888, PROVISIONAL name
     void OnEndFire();                     // retail 82154968, PROVISIONAL name
     void OnKilled(const sKillReport* pReport); // retail 82154A00, PROVISIONAL name
-    // retail 82154650, PROVISIONAL name, declared only: the base of cAiPlayer's damage slot.
+    // retail 82154650, PROVISIONAL name: the base of cAiPlayer's damage slot.
     void OnDamageReceived(const sDamageReport* pReport);
     // The prototype MakeNew builds (0x90 bytes; cPlayer's and cAiPlayer's prototypes derive from it). Vtable 8207C058:
     // HandleAttributes 82159C58, Init 82150BF8 (cAiPlayer's prototype table 8207C0E4 has the same slot); secondary
@@ -114,7 +125,7 @@ public:
     // cGameBase (0 gives false); pOut is a 16-byte result buffer. Returns whether the observer can see the target.
     bool CanSee(cGameBase* pTarget, void* pOut);
 
-    // retail 82159258, PROVISIONAL name, declared only (352 bytes, cCharacterEntityIF.cpp asserts "pRooftopInfo"):
+    // retail 82159258, PROVISIONAL name (cCharacterEntityIF.cpp asserts "pRooftopInfo"):
     // true when vPosition lies below the rooftop info's point and in front of it (dot product against 82DEBF60);
     // this is not read. cAiTargetInfo::CanLeanOverWall passes the target's centre.
     bool CanLeanOverWall(void* pRooftopInfo, const Fun_Runtime::Vec3& vPosition);
@@ -217,7 +228,7 @@ public:
     bool IsTargetAreaClear(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
     bool IsTargetPathClear(cDynamicBody* pEquipment, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget);
 
-    // retail 82155AA0, PROVISIONAL name, declared only (236 bytes: time-sliced 82A13D68 raycast 82494600 from the
+    // retail 82155AA0, PROVISIONAL name (in the view cone, then a raycast 82494600 from the
     // owner): whether vPosition is in sight. cAiTargetPositionInfo::CalcTargetVisibilityInfo passes it by value.
     bool CanSeePosition(Fun_Runtime::Vec3 vPosition);
 

@@ -1,9 +1,16 @@
 // z:\rtw\depts\prog\libraries\shared\live\XL_cMonitorPlayer.cpp
 #include "live/XL_cMonitorPlayer.h"
+#include "live/XL_cPlayer.h"
+#include "fundamental/Timers.h"
+#include "fundamental/Memory.h"
+#include <string.h>
 #include <algorithm>
 
 namespace Live
 {
+
+extern bool g_bDisableMonitorPlayer;        // retail 82DE2943 PROVISIONAL name
+extern void UnknownLiveSingletonInstance(); // retail 82458CB8: Instance() of an unidentified Live singleton
 
 #pragma optimize("s", on)
 cMonitorPlayer::cMonitorPlayer()
@@ -27,6 +34,67 @@ cMonitorPlayer::~cMonitorPlayer()
     {
         delete[] m_pPeers;
         m_pPeers = 0;
+    }
+}
+
+// retail 82437AE0: makes a fresh read buffer and starts the overlapped enumeration.
+void cMonitorPlayer::Enumerate()
+{
+    if (m_pBuffer)
+    {
+        delete m_pBuffer;
+        m_pBuffer = 0;
+    }
+    m_pBuffer = static_cast<XONLINE_PRESENCE*>(
+        Fun_Runtime::AllocateNormal(m_cbBuffer, 0x10, static_cast<eMemType>(0x53)));
+    memset(m_pBuffer, 0, m_cbBuffer);
+    memset(&m_Overlapped, 0, sizeof(m_Overlapped));
+    DWORD nResult = XEnumerate(m_hEnum, m_pBuffer, m_cbBuffer, 0, &m_Overlapped);
+    if (nResult != ERROR_SUCCESS && nResult != ERROR_IO_PENDING)
+    {
+        m_bUpToDate = false;
+        UnknownLiveSingletonInstance();
+        m_State = 0;
+    }
+    else
+    {
+        m_State = 4;
+    }
+}
+
+// retail 82437518: subscribes, waits 4 s, then enumerates and reads the presence list. An up to date list is
+// refreshed every 20 s.
+void cMonitorPlayer::Update()
+{
+    if (g_bDisableMonitorPlayer || cLocalPlayer::Instance().SignIn() != cLocalPlayer::eSignIn_Live)
+        return;
+    switch (m_State)
+    {
+    case 0:
+    {
+        unsigned __int64 nNow = Fun_Runtime::cTimer::GetTicks();
+        if (m_bUpToDate && Fun_Runtime::cTimer::Ticks2Secs(nNow - m_LastRefresh.QuadPart) <= 20.0f)
+            break;
+        UnknownLiveSingletonInstance();
+        m_LastRefresh.QuadPart = nNow;
+        m_bUpToDate = true;
+        m_NewPresences.clear();
+        UpdateSubscriptions();
+        break;
+    }
+    case 1:
+        if (Fun_Runtime::cTimer::Ticks2Secs(Fun_Runtime::cTimer::GetTicks() - m_SubscribeTime.QuadPart) >= 4.0f)
+            m_State = 2;
+        break;
+    case 2:
+        CreateEnumerator();
+        break;
+    case 3:
+        Enumerate();
+        break;
+    case 4:
+        ReadResults();
+        break;
     }
 }
 

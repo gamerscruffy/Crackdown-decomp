@@ -62,6 +62,41 @@ char cGlobalLightManager::RetTypeFlag(const char* pType)
     return -1;
 }
 
+// retail 825B9F60: takes a light from the factory's ring and resets it; null when all are out.
+void cGlobalLightManager::AllocateLight(cGlobalLight** ppLight)
+{
+    cGlobalLightFactory& factory = g_GlobalLightFactory;
+    cGlobalLight* pLight = 0;
+    if (static_cast<unsigned int>(factory.m_nAllocated) < factory.m_nCapacity)
+    {
+        cGlobalLight* pFree = factory.m_apFree[factory.m_nTakeIndex];
+        if (pFree)
+        {
+            pLight = Unknown825B8AD8(pFree);
+        }
+        factory.m_apFree[factory.m_nTakeIndex] = 0;
+        if (++factory.m_nTakeIndex >= factory.m_nCapacity)
+        {
+            factory.m_nTakeIndex = 0;
+        }
+        ++factory.m_nAllocated;
+    }
+    *ppLight = pLight;
+    if (pLight)
+    {
+        pLight->m_Unknown7D = 0;
+        pLight->m_pRenderable = 0;
+        reinterpret_cast<unsigned char*>(pLight)[0x84] = 0;
+        pLight->m_cUnknown7C = -1;
+        *reinterpret_cast<float*>(reinterpret_cast<char*>(pLight) + 0x74) = 1.0f;
+        *reinterpret_cast<float*>(reinterpret_cast<char*>(pLight) + 0x78) = 1.0f;
+        pLight->m_nSlot = -1;
+        pLight->m_Matrix = Fun_Runtime::g_mtxIdentity;
+        pLight->m_nColour = 0xFFFFFFFF;
+        *reinterpret_cast<unsigned __int64*>(reinterpret_cast<char*>(pLight) + 0x1C) = g_n82C430D8;
+    }
+}
+
 // retail 825BA370
 bool cGlobalLightManager::AddLight(cGlobalLight* pLight)
 {

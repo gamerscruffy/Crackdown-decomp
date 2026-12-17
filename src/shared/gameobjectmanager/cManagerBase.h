@@ -99,7 +99,7 @@ public:
     virtual void PostTickUpdate(float fTime);                 // +0x20 iMsgRunningPostTick; retail 824EEC88
     virtual void PreRenderTickUpdate(float fTime);            // +0x24 PROVISIONAL name (Burn has DebugPauseTickUpdate here): iMsgPreRenderTick; retail 8239A648
     virtual cNonGameBase* Spawn(GOM::cSpawner& spawner);      // +0x28 cGameObjectManager::Spawn forwards here; retail 8239A748
-    virtual void Virtual_2C();                                // +0x2C PROVISIONAL (retail 8239A830)
+    virtual void Virtual_2C(GOM::cSpawner& spawner);          // +0x2C PROVISIONAL (retail 8239A830); the activity manager spawns through it
     virtual void DeleteGameObject(cNonGameBase* pObject);     // +0x30 cGameObjectManager's delete path forwards here; retail 8239A868 (no .pdata)
     virtual Fun_Runtime::RetVal Virtual_34(GOM::cSpawner* pSpawner); // +0x34 PROVISIONAL name (retail 8239A930): whether the spawn may go ahead
     virtual Fun_Runtime::RetVal Virtual_38(GOM::cSpawner* pSpawner, cNonGameBase* pObject); // +0x38 PROVISIONAL name (retail 8239AA98): stores the object in the spawner and finishes the spawn (owner, net info)

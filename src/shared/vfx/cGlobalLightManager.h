@@ -69,6 +69,9 @@ struct sLightSlots
 };
 extern sLightSlots* g_pLightSlots; // retail 82DE42A8
 
+cGlobalLight* Unknown825B8AD8(cGlobalLight* pLight); // retail 825B8AD8, readies a free light; declared only
+extern const unsigned __int64 g_n82C430D8;           // retail 82C430D8, PROVISIONAL: a new light's +0x1C value
+
 // PROVISIONAL: the static object at 82C70C40 that spawned lights go back to.
 class cGlobalLightFactory
 {
@@ -79,7 +82,7 @@ public:
     unsigned char m_Unknown00[4];
     unsigned int m_nCapacity;  // +0x04
     int m_nAllocated;          // +0x08
-    unsigned char m_Unknown0C[4];
+    unsigned int m_nTakeIndex; // +0x0C where AllocateLight reads the next pointer
     unsigned int m_nFreeIndex; // +0x10
     cGlobalLight** m_apFree;   // +0x14
 };

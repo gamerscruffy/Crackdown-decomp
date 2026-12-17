@@ -16,6 +16,7 @@
 #include "ai/cAiPlayer.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTargetedEvent.h"
+#include "ai/aieventmanager/cDamageEvent.h"
 #include "ai/aieventmanager/cFireEvents.h"
 #include "ai/cSpatialQuery.h"
 #include "fundamental/cUnmodelledVirtuals.h"
@@ -59,6 +60,22 @@ bool cCharacterEntityIF::IsPositionInViewCone(sFloat3 vPosition)
     return pViewPoint->IsPositionInViewCone(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), fRange);
 }
 
+// retail 82155AA0, PROVISIONAL name.
+bool cCharacterEntityIF::CanSeePosition(Fun_Runtime::Vec3 vPosition)
+{
+    const cAiViewPoint* pViewPoint = reinterpret_cast<const cAiViewPoint*>(m_pUnknown9D4);
+    float fRange = *reinterpret_cast<const float*>(m_pUnknown9D4 + 0xE8);
+    if (pViewPoint->IsPositionInViewCone(vPosition, fRange))
+    {
+        const float* pEye = reinterpret_cast<const float*>(m_pUnknown9D4 + 0x110);
+        Fun_Runtime::Vec3 vFrom(pEye[0], pEye[1], pEye[2]);
+        AddEstimatedAiTime(9);
+        RetUnknown82A13D68();
+        return !IsLineBlocked(vFrom, vPosition, 0x2106C951, 0, 0, 0, 0);
+    }
+    return false;
+}
+
 // retail 8213F500: script "AddTargetWithPosition".
 cAiTargetInfo* cCharacterEntityIF::AddTargetWithPosition(cScriptHost* pTarget, sFloat3 vPosition, unsigned int nFlags)
 {
@@ -87,6 +104,23 @@ cAiTargetInfo* cCharacterEntityIF::PushTargetPosition(sFloat3 vPosition, unsigne
         m_TargetStack.CreatePositionTargetInfo(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z), nFlags);
     m_TargetStack.SetTargetInfo(pInfo);
     return pInfo;
+}
+
+// retail 82159258, PROVISIONAL name: the rooftop info starts with a point; the direction helper reads its +0x10.
+bool cCharacterEntityIF::CanLeanOverWall(void* pRooftopInfo, const Fun_Runtime::Vec3& vPosition)
+{
+    const Fun_Runtime::Vec3& vPoint = *static_cast<const Fun_Runtime::Vec3*>(pRooftopInfo);
+    Fun_Runtime::Vec3 vRaised(vPoint.X(), vPoint.Y() + 0.9f, vPoint.Z());
+    Fun_Runtime::Vec3 vDirection = RetRooftopDirection(pRooftopInfo);
+    if (vRaised.Y() > vPosition.Y() && !IsNearlyEqual(vPosition, vRaised, 0.0001f))
+    {
+        float fX = vPosition.X() - vPoint.X();
+        float fZ = vPosition.Z() - vPoint.Z();
+        float fScale = 1.0f / sqrtf(fX * fX + fZ * fZ);
+        float fDirScale = 1.0f / sqrtf(vDirection.X() * vDirection.X() + vDirection.Z() * vDirection.Z());
+        return vDirection.X() * fDirScale * (fX * fScale) + vDirection.Z() * fDirScale * (fZ * fScale) >= g_82DEBF60;
+    }
+    return false;
 }
 
 // retail 8213F848: script "CanLeanOverWall".
@@ -239,6 +273,25 @@ void cCharacterEntityIF::OnEndFire()
         if (pEvent)
             ::new((void*)pEvent) cEndFireEvent(this ? reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20) : 0);
         pManager->Post(pEvent);
+    }
+}
+
+// retail 82154650 (PROVISIONAL name)
+void cCharacterEntityIF::OnDamageReceived(const sDamageReport* pReport)
+{
+    if (pReport && pReport->m_nUnknown80 != 6)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cDamageEvent* pEvent = (cDamageEvent*)cAIEvent::operator new(sizeof(cDamageEvent));
+            if (pEvent)
+                ::new((void*)pEvent) cDamageEvent(
+                    this ? reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20) : 0, pReport->m_nAttacker,
+                    pReport->m_fDamage, pReport->m_Unknown10, pReport->m_Unknown20, pReport->m_nUnknown80,
+                    pReport->m_nUnknown78, pReport->m_nUnknown70);
+            pManager->Post(pEvent);
+        }
     }
 }
 

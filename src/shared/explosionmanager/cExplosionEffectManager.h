@@ -25,7 +25,7 @@ public:
                                             bool bForCrowd, const cExplosionLevelInfo& info,
                                             const Fun_Runtime::Mtx& mtxTransform, eDetonationType eDetType,
                                             unsigned short nMaterialId, bool bVisible, bool bApplyDecal);
-    void Update();                                   // retail 82373160 (not decompiled yet)
+    void Update();                                   // retail 82373160
     float RetChecksum();                             // retail 82373288 (name provisional)
 
 private:

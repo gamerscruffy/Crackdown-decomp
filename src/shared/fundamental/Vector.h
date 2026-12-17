@@ -57,7 +57,7 @@ public:
     __vector4 m_Vector; // +0x00
 };
 
-// retail 82186A18, PROVISIONAL name, declared only: the heading (sin, 0, cos) of an angle in radians.
+// retail 82186A18, PROVISIONAL name: the heading (sin, 0, cos) of an angle in radians.
 Vec3 HeadingFromAngle(float fRadians);
 
 } // namespace Fun_Runtime

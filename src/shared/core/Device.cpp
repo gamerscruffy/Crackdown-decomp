@@ -38,17 +38,53 @@ extern DWORD SKCoreStop();       // retail 82AA9C48
 struct sDeviceGlobals
 {
     int m_nUnknown00;  // +0x00
-    BYTE m_Unknown04[0xB8 - 4];
+    D3DDevice* m_pDevice; // +0x04
+    BYTE m_Unknown08[0xA4 - 8];
+    int m_nUnknownA4;  // +0xA4
+    int m_nUnknownA8;  // +0xA8
+    BYTE m_UnknownAC[4];
+    LARGE_INTEGER m_liStartTime; // +0xB0 PROVISIONAL name
     sDeviceParams m_Params; // +0xB8
 };
 extern sDeviceGlobals g_Device; // retail 82D07F98
 
 extern DWORD GraphicsAttach();                            // retail 8292FFF0
 extern void GraphicsSetParams(sDeviceParams* pParams);    // retail 82930158
-extern DWORD GraphicsOpenWithParams(sDeviceParams* pParams); // retail 82930930
+DWORD GraphicsOpenWithParams(sDeviceParams* pParams);       // retail 82930930
 
 extern DWORD g_nUnknown82D07F84; // retail 82D07F84 PROVISIONAL name: picks the second surface format
 extern int g_i_82D07F88;         // retail 82D07F88: set once the display settings are filled in
+
+// PROVISIONAL names: two 64-byte blocks the device globals point at, and the initialisation steps of the open.
+extern unsigned char g_Unknown82D07F00[0x40]; // retail 82D07F00
+extern unsigned char g_Unknown82D07F40[0x40]; // retail 82D07F40
+extern void* g_pUnknown82D07F8C;              // retail 82D07F8C
+extern void* g_pUnknown82D07F90;              // retail 82D07F90
+extern int Linear_8292FEE0(int pPresent, int pParams); // retail 8292FEE0: fills the present parameters
+extern void sub_82930338();                   // retail 82930338
+extern int Wrapper_8293F938();                // retail 8293F938
+extern void sub_8293F728();                   // retail 8293F728
+extern void sub_82933240();                   // retail 82933240
+
+// retail 82930930 (PROVISIONAL name): creates the device from the settings.
+DWORD GraphicsOpenWithParams(sDeviceParams* pParams)
+{
+    D3DPRESENT_PARAMETERS present;
+    g_pUnknown82D07F8C = g_Unknown82D07F40;
+    g_pUnknown82D07F90 = g_Unknown82D07F00;
+    Linear_8292FEE0(reinterpret_cast<int>(&present), reinterpret_cast<int>(pParams));
+    if (Direct3D_CreateDevice(0, D3DDEVTYPE_HAL, 0, pParams->m_nUnknown18, &present, &g_Device.m_pDevice) != 0)
+        return 0;
+    sub_82930338();
+    Wrapper_8293F938();
+    sub_8293F728();
+    sub_82933240();
+    g_i_82D07F88 = 2;
+    g_Device.m_nUnknownA4 = 0;
+    g_Device.m_nUnknownA8 = 0;
+    QueryPerformanceCounter(&g_Device.m_liStartTime);
+    return 1;
+}
 
 // retail 8292FCD0 (PROVISIONAL name): the display settings for a chosen video mode; 6 follows the console's.
 __declspec(noinline) void GraphicsParamsInit(sDeviceParams* pParams, int nMode)

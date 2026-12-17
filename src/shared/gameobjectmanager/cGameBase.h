@@ -111,9 +111,9 @@ public:
     virtual void Virtual_130();                           // +0x130 retail 82299000
     virtual void Virtual_134();                           // +0x134 retail 82299000
     virtual void Virtual_138();                           // +0x138 retail 823972C8
-    virtual void Virtual_13C();                           // +0x13C retail 821E04C8
+    virtual GameRenderer::cLODClump* RetPtrClump();        // +0x13C retail 821E04C8 PROVISIONAL name (returns m_pClump)
     virtual void Virtual_140();                           // +0x140 retail 827B76E8
-    virtual void Virtual_144();                           // +0x144 retail 82299000
+    virtual void Virtual_144(unsigned char nEvent);        // +0x144 retail 82299000 (receives animation events)
     virtual void Virtual_148();                           // +0x148 retail 823972E0
     virtual void Virtual_14C();                           // +0x14C retail 821E04D0
     virtual const sBodyTransform* Virtual_150();          // +0x150 retail 821E04C0, PROVISIONAL type: the body's transform

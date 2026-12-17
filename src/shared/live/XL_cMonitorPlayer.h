@@ -60,9 +60,7 @@ public:
 
     cMonitorPlayer();          // retail 82436F88
     virtual ~cMonitorPlayer(); // retail 824370E8 (deleting 82437080)
-    // todo: Update and its helpers (82437678, 82437940, 82437AE0, 82437C20) call the unidentified Live singleton
-    // whose Instance() is retail 82458CB8.
-    virtual void Update(); // retail 82437518 todo
+    virtual void Update();     // retail 82437518
 
     void StartMonitoring(XUID xuid); // retail 824371D8 PROVISIONAL name
     void StopMonitoring(XUID xuid);  // retail 82437378 PROVISIONAL name
@@ -84,6 +82,13 @@ public:
     bool m_bUpToDate;              // +0x98 PROVISIONAL name: the list is refreshed every 20 s
     LARGE_INTEGER m_LastRefresh;   // +0xA0 PROVISIONAL name
     cSignal m_Changed;             // +0xA8 PROVISIONAL name
+
+private:
+    // PROVISIONAL names, after the state each runs in (all todo).
+    void UpdateSubscriptions(); // retail 82437678
+    void CreateEnumerator();    // retail 82437940
+    void Enumerate();           // retail 82437AE0
+    void ReadResults();         // retail 82437C20
 };
 
 } // namespace Live

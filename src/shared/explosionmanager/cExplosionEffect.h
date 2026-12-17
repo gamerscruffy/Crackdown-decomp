@@ -68,6 +68,9 @@ public:
                     const cExplosionLevelInfo& info, const Fun_Runtime::Mtx& mtxTransform,
                     eDetonationType eDetType, unsigned short nMaterialId, bool bVisible, bool bApplyDecal);
 
+    void UpdateExplosion(); // retail 82372958 PROVISIONAL name
+    void Unknown82372130(); // retail 82372130, declared only
+
     bool IsExploding() const { return m_bDetonating; }
 
     virtual void BodyFoundCallback(PHYSICS::cBody* pBody); // retail 82372830 (no .pdata; not decompiled)

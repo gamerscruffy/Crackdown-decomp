@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\gamemanager\cGameManager.cpp (part)
 // cGameManager (retail 82388120..8238B4F0). Not decompiled yet: the destructor 823885C8 (it clears a static vector
 // at 83071088 whose element type is unknown), and the rest.
+#include <vector>
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
@@ -11,6 +12,13 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include <new>
+#include "gameobjectmanager/SpawnClassAtMatrix.h"
+#include "fundamental/Matrix.h"
+
+extern Fun_Runtime::cClass* g_pBasePlayerClass;   // retail 830A33AC PROVISIONAL name
+extern cNonGameBase* g_pUnknown82DE3F40;          // retail 82DE3F40
+extern void SetGlobalAndCheck(int a);             // retail 82503730
+extern void sub_824F6098(cNonGameBase* pObject, cUnknownPlayerRef* pPlayer); // retail 824F6098
 
 RWS::CEventId iMsgBeginPlay; // retail 8307100C
 RWS::CEventId iMsgEndPlay; // retail 83071014
@@ -161,6 +169,21 @@ void cGameManager::TermGameTimer()
     }
 }
 
+// retail 8238A7F8: spawns a BasePlayer for the slot and records which of the two local globals it belongs to.
+cNonGameBase* cGameManager::Virtual_154(int /*nUnused*/, cUnknownPlayerRef* pPlayer)
+{
+    cNonGameBase* pObject = SpawnClassAtMatrix(g_pBasePlayerClass, "BasePlayer",
+        *static_cast<Fun_Runtime::Mtx*>(0), 0, true, 0, 0, 0, 0.0f);
+    sub_824F6098(pObject, pPlayer);
+    if (reinterpret_cast<int>(pPlayer) == g_pUnknown82DE27E4->m_nUnknown4D8)
+        SetGlobalAndCheck(reinterpret_cast<int>(pObject));
+    else
+        g_pUnknown82DE3F40 = pObject;
+    pPlayer->m_pUnknown1DC = pObject;
+    pPlayer->m_bUnknown140 = true;
+    return pObject;
+}
+
 // retail 8238A8B0 (vtable +0x160): appends to m_apPlayerStarts (placement new: skipped when null).
 void cGameManager::AddPlayerStart(cPlayerStart* pPlayerStart)
 {
@@ -277,4 +300,25 @@ void cGameManager::Virtual_134() // retail 8238B220
             Virtual_150(nRef != 0 ? reinterpret_cast<cUnknownPlayerRef*>(nRef)->m_pUnknown1DC : 0);
         }
     }
+}
+
+// PROVISIONAL names: the table of playable character models.
+struct sCharacterModel
+{
+    DWORD m_nId;
+    BYTE m_Unknown04[0x20 - 0x04];
+    Fun_Runtime::cStringc m_sName; // +0x20
+    DWORD m_Unknown3C;
+};
+extern std::vector<sCharacterModel>& RetCharacterModels(); // retail 823872D8
+
+// retail 823899C0: the model name for a character id.
+Fun_Runtime::cStringc cGameManager::Virtual_174(DWORD nCharacterId)
+{
+    for (unsigned int i = 0; i < RetCharacterModels().size(); ++i)
+    {
+        if (RetCharacterModels()[i].m_nId == nCharacterId)
+            return RetCharacterModels()[i].m_sName;
+    }
+    return Fun_Runtime::cStringc(Fun_Runtime::cString(L"Male Character 1"));
 }

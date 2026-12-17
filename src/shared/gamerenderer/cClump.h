@@ -75,6 +75,22 @@ public:
     unsigned char* m_aMarkerNodeData;   // +0x3C Burn: m_aMarkerNodeData
 };
 
+// retail 82A01770 (HandSmall18.cpp; behaves as RtAnimInterpolatorSetCurrentTime, current time at +0x20).
+int SignedDelta(char* p, float a);
+void Unknown82A02150(void* p); // retail 82A02150, declared only
+
+// PROVISIONAL names: the timed events SetAnimTime raises on its game object.
+struct sAnimEvent
+{
+    float m_fTime;         // +0x00
+    unsigned char m_nType; // +0x04
+};
+struct sAnimEventList
+{
+    sAnimEvent* m_aEvents; // +0x00
+    unsigned char m_nCount; // +0x04
+};
+
 class cClump
 {
 public:
@@ -90,6 +106,7 @@ public:
     cClump& operator=(cClump& other);                                                               // retail 823A0A48
     void SetMorphAnimTime(float fTime);                                                             // PROVISIONAL name: stores the morph time, then Damage::cDamageMorphManager::UpdateMorphAnim (inlined into 823A3DC0)
     void SetAnimTime(float fTime, cGameBase* pGameBase);                                            // retail 823A0DC0 (PROVISIONAL name)
+    void Unknown823A0E60(float fFrom, float fTo, cGameBase* pGameBase);                                 // retail 823A0E60, declared only
 
     cFrameData* RetPtrFrame(unsigned int nIndex) { return nIndex < m_nNumFrames ? m_Frames[nIndex] : 0; } // Burn inline
     bool IsInitialised() const { return m_nNumFrames > 0; } // Burn inline (retail tests it with the unsigned carry idiom)
@@ -107,7 +124,7 @@ public:
     unsigned int m_Unknown30C;         // +0x30C cleared by the constructor
     cClumpInfo* m_pClumpInfo;          // +0x310 Burn: m_pClumpInfo
     int m_eFadeOverrideType;           // +0x314 Burn: eFadeOverrideType (cGameBase's fade code stores 3 = eFO_FadeIn)
-    unsigned int m_Unknown318;         // +0x318
+    sAnimEventList* m_pAnimEvents;     // +0x318 PROVISIONAL name
     float m_fUnknown31C;               // +0x31C cleared by the constructor
     unsigned char m_nRootNode;         // +0x320 Burn: m_nRootNode
     unsigned char m_nNumFrames;        // +0x321 Burn: m_nNumFrames (IsInitialised() is this != 0)

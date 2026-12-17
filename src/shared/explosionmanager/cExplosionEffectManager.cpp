@@ -1,8 +1,29 @@
 // z:\rtw\depts\prog\libraries\shared\explosionmanager\cExplosionEffectManager.cpp
-// Retail 82372F58..82373288 (deleting destructor, destructor, CreateExplosionEffect, checksum). Update
-// (82373160) is not decompiled yet: it inlines cExplosionEffect's per-frame update (Havok phantom removal,
-// timer at *(82DE2674)+0x274 -> +0x20) and needs physics first.
+// Retail 82372F58..82373288 (deleting destructor, destructor, CreateExplosionEffect, Update, checksum).
 #include "cExplosionEffectManager.h"
+
+// PROVISIONAL names: the game clock, the physics world and the engine calls Update makes.
+struct sExplosionClock
+{
+    BYTE m_Unknown00[0x20];
+    int m_nTime_msec; // +0x20
+};
+struct sExplosionClockOwner
+{
+    BYTE m_Unknown00[0x274];
+    sExplosionClock* m_pClock; // +0x274
+};
+class cExplosionEventSink
+{
+public:
+    void AddExplosion(const Fun_Runtime::Vec3& vPosition, const float& fRadius); // retail 82414E50
+};
+extern sExplosionClockOwner* g_pExplosionClockOwner;                                  // retail 82DE2674
+extern void* g_pExplosionPhysicsWorld;                                                // retail 82DE3EEC
+extern cExplosionEventSink g_ExplosionEventSink;                                      // retail 82C434C0
+extern void ExplosionQueryPhantom(hkAabbPhantom* pPhantom, ExplosionManager::cExplosionEffect* pEffect); // retail 82492ED8
+extern void RemoveExplosionPhantom(void* pWorld, hkAabbPhantom* pPhantom);            // retail 82981F68
+extern void ReleaseExplosionPhantom(hkAabbPhantom* pPhantom);                         // retail 82987B38
 
 namespace ExplosionManager
 {
@@ -46,6 +67,44 @@ cExplosionEffect* cExplosionEffectManager::CreateExplosionEffect(cGameBase* pIns
         m_pFirstActive = pEffect;
     }
     return pEffect;
+}
+
+// retail 82373160. Detonating effects are stepped until their end time, then drop their phantom; a finished
+// effect is unlinked and returned to the pool.
+void cExplosionEffectManager::Update()
+{
+    cExplosionEffect* pNext;
+    for (cExplosionEffect* pEffect = m_pFirstActive; pEffect != 0; pEffect = pNext)
+    {
+        pNext = pEffect->m_pNextEffect;
+        if (pEffect->m_bDetonating)
+        {
+            ExplosionQueryPhantom(pEffect->m_pExplosionPhantom, pEffect);
+            pEffect->UpdateExplosion();
+            if (g_pExplosionClockOwner->m_pClock->m_nTime_msec >= pEffect->m_nEndTime_msec)
+            {
+                pEffect->m_bDetonating = false;
+                RemoveExplosionPhantom(g_pExplosionPhysicsWorld, pEffect->m_pExplosionPhantom);
+                ReleaseExplosionPhantom(pEffect->m_pExplosionPhantom);
+                pEffect->m_pExplosionPhantom = 0;
+            }
+            Fun_Runtime::Vec3 vPosition = *reinterpret_cast<const Fun_Runtime::Vec3*>(
+                reinterpret_cast<const BYTE*>(&pEffect->m_mtxTransform) + 0x30);
+            g_ExplosionEventSink.AddExplosion(vPosition, pEffect->m_fDamageRadius);
+        }
+        else
+        {
+            if (m_pFirstActive == pEffect)
+                m_pFirstActive = pEffect->m_pNextEffect;
+            else if (pEffect->m_pPrevEffect != 0)
+                pEffect->m_pPrevEffect->m_pNextEffect = pEffect->m_pNextEffect;
+            if (pEffect->m_pNextEffect != 0)
+                pEffect->m_pNextEffect->m_pPrevEffect = pEffect->m_pPrevEffect;
+            pEffect->m_pPrevEffect = 0;
+            pEffect->m_pNextEffect = 0;
+            m_EffectPool.ReturnOne(pEffect);
+        }
+    }
 }
 
 // retail 82373288 (name provisional). Sum of every scalar of every active effect; its only caller

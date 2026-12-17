@@ -27,6 +27,8 @@ public:
     float m_fUnknown18;             // +0x18 0.0f in every spawner retail builds (820722DC)
     bool m_bUnknown1C;              // +0x1C stored in the global at 82DE2684
     bool m_bUnknown1D;              // +0x1D set to true by the spawners retail builds
+
+    float Unknown82134978();        // retail 82134978 (not decompiled)
 };
 
 } // namespace GOM

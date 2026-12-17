@@ -27,7 +27,33 @@ struct sSkeletonHardware
 extern sSkeletonHardware g_SkeletonHardware; // retail 82D1AE68
 
 DWORD SKHWInit(); // retail 8294D6A0
-extern void* CoreDefaultMemoryFuncs();   // retail 8292E2C8
+// PROVISIONAL names: the default pool of 0x800 two-word blocks and the descriptor CoreOpen is given.
+struct sCoreBlock
+{
+    DWORD m_Unknown00;
+    DWORD m_Unknown04;
+    sCoreBlock() : m_Unknown00(0), m_Unknown04(0) {}
+};
+struct sCoreBlockRange
+{
+    DWORD m_Unknown00;
+    DWORD m_Unknown04;
+};
+extern sCoreBlockRange CoreMakeBlockRange(sCoreBlock* pBlocks, int nCount); // retail 8292E068
+struct sCoreMemoryFuncs
+{
+    sCoreBlockRange m_Range;
+    void* m_Unknown08;
+    sCoreMemoryFuncs(sCoreBlock* pBlocks, int nCount) : m_Range(CoreMakeBlockRange(pBlocks, nCount)), m_Unknown08(0) {}
+};
+
+// retail 8292E2C8
+void* CoreDefaultMemoryFuncs()
+{
+    static sCoreBlock s_aBlocks[0x800];
+    static sCoreMemoryFuncs s_Funcs(s_aBlocks, 0x800);
+    return &s_Funcs;
+}
 extern void CoreOpen(sCoreEngine* pEngine, int nArenaSize, void* pMemoryFuncs); // retail 8292F228
 extern void CoreClose();                 // retail 8292F420
 DWORD SKHWTerm(); // retail 8294D738

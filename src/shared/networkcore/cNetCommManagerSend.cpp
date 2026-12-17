@@ -1,7 +1,6 @@
 // networkcore (PROVISIONAL file).
 #include "networkcore/cNetComm.h"
 
-extern int g_nNetState82DE3F90; // retail 82DE3F90 PROVISIONAL name
 
 // retail 82467BF0: the message's first byte has to be its id. Types 0 and 3 send with flag 0, the others with 1.
 Fun_Runtime::RetVal cNetCommManager::SendMsgTo(BYTE nMsgId, BYTE nType, int nNetID, void* pMessage, int nSize)

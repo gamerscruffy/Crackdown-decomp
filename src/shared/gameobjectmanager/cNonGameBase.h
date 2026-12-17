@@ -187,13 +187,13 @@ public:
     virtual Fun_Runtime::Vec3 Virtual_B8(); // +0xB8 PROVISIONAL name; the script wrapper RetCentre (8239DA90) returns its result
     virtual const Fun_Runtime::Vec3& Virtual_BC(); // +0xBC PROVISIONAL name; the script wrapper RetLinearVelocity (8239DA28) copies it
     virtual float RetSpeedSquared() const; // +0xC0 name from the script registration at 82398350 (thunk 8239D728; const no-arg overload, line 0x70)
-    void Unknown82392140(); // retail 82392140, declared only
+    void Unknown82392140(); // retail 82392140
     virtual bool IsAlive(); // +0xC4 name from the script registration at 82398350 (thunk 8239D6A0)
     bool IsInsideAnyActivityVolume(); // retail 82399E88 (script name)
     virtual void Virtual_C8(); // +0xC8 PROVISIONAL name
     virtual void SetGameImportance(eGameImportance eImportance); // +0xCC name from the script registration at 82398350 (thunk 8239D6D8; one-arg overload)
     virtual eGameImportance RetGameImportance(); // +0xD0 name from the script registration at 82398350 (thunk 8239D738)
-    virtual void Virtual_D4(); // +0xD4 PROVISIONAL name
+    virtual float Virtual_D4(); // +0xD4 PROVISIONAL name; cManagerBase::Spawn compares it with a spawner's value
     virtual Fun_Runtime::RetVal Virtual_D8(int nUniqueID); // +0xD8 PROVISIONAL name; retail 82399728, called by Init with m_nUniqueID
     virtual void Virtual_DC(); // +0xDC PROVISIONAL name
     virtual void Virtual_E0(); // +0xE0 PROVISIONAL name

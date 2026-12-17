@@ -28,7 +28,7 @@ public:
     virtual ~cLocalPlayer(); // retail 82418440 (deleting 824183D0)
 
     Fun_Runtime::cString Name() const; // retail 824184E0 PROVISIONAL name: the gamertag, L"<No Name>" on failure
-    virtual void Update();             // retail 82418600 todo (reached through a vtordisp thunk)
+    virtual void Update();             // retail 82418600 (reached through a vtordisp thunk)
     void RefreshSignIn();              // retail 82418870 PROVISIONAL name
     eSignIn SignIn() const;            // retail 82418938 (leaf, no .pdata)
 

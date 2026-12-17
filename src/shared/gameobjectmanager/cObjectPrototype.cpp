@@ -4,6 +4,7 @@
 #include "rws/resource.h"
 #include "gamerenderer/cLODClump.h"
 #include <string.h>
+#include "activitymanager/cActivityManager.h"
 
 extern float g_fStreamingInit82C3E590; // retail 82C3E590 PROVISIONAL name: the initial streaming priority
 
@@ -232,6 +233,52 @@ int cObjectPrototype::CheckResources(int nTypeBits)
         }
     }
     return nResult;
+}
+
+// PROVISIONAL stand-ins for the objects and the singleton NotifyResourceLoaded walks.
+struct sPrototypeClient
+{
+    BYTE m_Unknown00[0x98];
+    cObjectPrototype* m_pPrototype; // +0x98
+    BYTE m_Unknown9C[0xBC - 0x9C];
+    const Fun_Runtime::cClass* m_pClassBC; // +0xBC
+    BYTE m_UnknownC0[0xF8 - 0xC0];
+    BYTE m_bUnknownF8;
+    void RenderResourcesLoaded();   // retail 82132610
+    void PhysicalResourcesLoaded(); // retail 821326B0
+};
+struct sPrototypeClientList
+{
+    DWORD m_Unknown00;
+    sPrototypeClient** m_pBegin;
+    sPrototypeClient** m_pEnd;
+};
+extern const Fun_Runtime::cClass g_PrototypeDefaultClass;  // retail 82C3E470
+extern sPrototypeClientList& RetObjectsOfClass(cGameObjectManager* pManager, const Fun_Runtime::cClass& cls); // retail 8213BD68
+
+// retail 82394358: tells the objects built from this prototype that a resource has arrived.
+void cObjectPrototype::NotifyResourceLoaded(RWS::CResource* pResource)
+{
+    unsigned char nBit = static_cast<unsigned char>(RetResourceTypeBit(pResource));
+    ReCalculateResourceState();
+    const Fun_Runtime::cClass* pBase = g_pGameObjectManager->SpawnableBaseClassOf(*m_pClass);
+    sPrototypeClientList& list =
+        RetObjectsOfClass(g_pGameObjectManager, pBase ? *pBase : g_PrototypeDefaultClass);
+    sPrototypeClient** pEnd = list.m_pEnd;
+    for (sPrototypeClient** it = list.m_pBegin; it != pEnd; ++it)
+    {
+        sPrototypeClient* pClient = *it;
+        if (pClient->m_pPrototype != this)
+            continue;
+        if (Activity::cActivityManager::RetActivityManager().Unknown821319D0(pClient->m_pClassBC ? *pClient->m_pClassBC : g_PrototypeDefaultClass)
+            && pClient->m_bUnknownF8)
+        {
+            if (nBit & 0x1E)
+                pClient->RenderResourcesLoaded();
+            if (nBit & 1)
+                pClient->PhysicalResourcesLoaded();
+        }
+    }
 }
 
 // retail 82394490 PROVISIONAL name: moves the cursor on to the next entry that refers to a resource (type 0), or to the end.

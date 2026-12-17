@@ -7,6 +7,7 @@
 #include "rws/classfactory.h"
 #include "cExplosionLevelInfo.h"
 #include "cExplosionManager.h"
+#include "cExplosionEffect.h"
 #include "rws/attributes.h"
 #include "rwlegacy/src/plcore/bastream.h"
 #include "ai/cInfo.h"
@@ -39,6 +40,21 @@ void cExplosionManager::InitiateExplosion(const Fun_Runtime::Vec3& vecPosition, 
     Fun_Runtime::Mtx mtxTransform;
     mtxTransform.Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, fX, fY, fZ);
     InitiateExplosion(mtxTransform, eType, 1, 0, 0, 0, 0, nMaterialId, 0, false, true);
+}
+
+// retail 82374E60, PROVISIONAL signature.
+void cExplosionManager::InitiateExplosion(const Fun_Runtime::Mtx& mtxTransform, int eType, int nUnknown6, int nUnknown7,
+                                          int nUnknown8, int nUnknown9, int nUnknown10, unsigned short nMaterialId,
+                                          unsigned short nUnknown, bool bUnknown11, bool bUnknown12)
+{
+    ExplosionManager::cExplosionEffect* pEffect = CreateExplosionEffect(mtxTransform, eType, nUnknown6, nUnknown7, nUnknown8, nUnknown9,
+                                                      nUnknown10, nMaterialId, bUnknown11, bUnknown12, &nUnknown);
+    if (pEffect != 0)
+    {
+        ApplyExplosion(pEffect, nUnknown7, nUnknown8, nUnknown9, nUnknown,
+                       *reinterpret_cast<const int*>(reinterpret_cast<const char*>(pEffect) + 0x20CC));
+        pEffect->Unknown82372130();
+    }
 }
 
 void cExplosionManager::InitiateExplosionFromInfo(const char* pInfoName, int eType, unsigned short nMaterialId)

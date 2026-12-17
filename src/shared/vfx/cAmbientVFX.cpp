@@ -7,6 +7,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "cAmbientVFX.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/cVFXPriorityTable.h"
 
 Fun_Runtime::cClass* cAmbientVFX::StaticCreateClass()
 {
@@ -111,4 +112,63 @@ Fun_Runtime::RetVal cAmbientVFX::Init(cObjectPrototypeUnknown* pPrototype)
     if ((*reinterpret_cast<char**>(pThis + 0x98))[0xD4] != 0)
         sub_824EDF38(pThis + 0x1A0, 0, 0, 0, 0, 0.0f);
     return g_Ret8319328C;
+}
+
+// retail 825D5528, PROVISIONAL name.
+void cAmbientVFX::SpawnEffect()
+{
+    typedef const Fun_Runtime::Mtx* (*RetMatrix_t)(const void* pThis); // vtable +0x150 (cGameBase chain not modelled)
+    char* pThis = reinterpret_cast<char*>(this);
+    float fPriority = g_aVFXPriority[50].m_fValue;
+    const Fun_Runtime::Mtx* pMatrix = (*reinterpret_cast<RetMatrix_t**>(this))[0x150 / 4](this);
+    const cAmbientVFXPrototype* pPrototype = *reinterpret_cast<cAmbientVFXPrototype**>(pThis + 0x98);
+    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(
+        pPrototype->m_nEffectId, pMatrix, 0, reinterpret_cast<VFX::cParticleEffectInstance**>(pThis + 0x200), fPriority, true);
+    if ((*reinterpret_cast<cAmbientVFXPrototype**>(pThis + 0x98))->m_nSoundDC >= 0)
+    {
+        int nVoice = PlayAmbientSound(5, this);
+        *reinterpret_cast<int*>(pThis + 0x184) = nVoice;
+        if (nVoice >= 0 && g_c82DE239E && static_cast<unsigned int>(nVoice) < 800 && g_aVoices82D57968[nVoice].m_bUsed)
+            g_aVoices82D57968[nVoice].m_bUnknown01 = 1;
+    }
+}
+
+// retail 82257AD0 (address-wise part of the audio code, whose file is not identified). A record is free when it is not
+// marked used and none of its sounds is still playing.
+int PlayAmbientSound(int nType, void* pOwner)
+{
+    if (!g_c82DE239E)
+        return -8;
+    if (static_cast<unsigned int>(nType) >= 13)
+        return -4;
+    if (pOwner == 0)
+        return -5;
+    if (g_nVoiceCount82DE2484 < 800)
+    {
+        for (int nVoice = 0; nVoice < 800; ++nVoice)
+        {
+            sAmbientVoice82D57968& voice = g_aVoices82D57968[nVoice];
+            if (voice.m_bUsed)
+                continue;
+            bool bPlaying = false;
+            for (int i = 0; i < 8; ++i)
+            {
+                if (voice.m_apSounds[i]->m_nUnknown7C != 0)
+                {
+                    bPlaying = true;
+                    break;
+                }
+            }
+            if (!bPlaying)
+            {
+                ++g_nVoiceCount82DE2484;
+                voice.m_bUsed = 1;
+                voice.m_nType = static_cast<unsigned char>(nType);
+                voice.m_pOwner = pOwner;
+                voice.m_bUnknown01 = 0;
+                return nVoice;
+            }
+        }
+    }
+    return -3;
 }

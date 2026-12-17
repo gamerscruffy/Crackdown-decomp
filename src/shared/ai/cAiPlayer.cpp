@@ -634,13 +634,25 @@ static __forceinline float HealthFraction(const char* pCharacter, float fDamage)
     return static_cast<float>(__fsel(fRatio - 1.0f, 1.0, fRatio));
 }
 
+// retail 82155980, PROVISIONAL name: the same entity, or one whose vtable +0x1C8 returns the same non-null object.
+bool cAiPlayer::Unknown82155980(cCharacterInterface* pEntity)
+{
+    typedef void* (*RetObject_t)(const void* pThis); // vtable +0x1C8, owner slot not modelled
+    if (pEntity == 0)
+        return false;
+    if (static_cast<const void*>(pEntity) == static_cast<const void*>(this))
+        return true;
+    void* pObject = (*reinterpret_cast<RetObject_t**>(this))[0x1C8 / 4](this);
+    return pObject != 0 && (*reinterpret_cast<RetObject_t**>(pEntity))[0x1C8 / 4](pEntity) == pObject;
+}
+
 // retail 821504C8, PROVISIONAL name: whether the damage an attacker has done is still within tolerance.
 bool cAiPlayer::IsDamageTolerated(cCharacterInterface* pEntity, float fTolerance)
 {
     if (pEntity)
     {
         float fDamage;
-        if (Unknown82155980())
+        if (Unknown82155980(pEntity))
             return true;
         if (IsFriend(pEntity)
                 && (!reinterpret_cast<cKindQuery*>(reinterpret_cast<char*>(pEntity) + 0x34)->IsA(*g_pClass_cPlayer)

@@ -10,6 +10,10 @@
 
 class cNonGameBase;
 
+namespace GOM { class cSpawner; }
+
+namespace Fun_Runtime { class cClass; }
+
 namespace Activity
 {
 
@@ -56,6 +60,11 @@ struct sPersistenceSettings
     sPersistenceSet m_aSets[3]; // +0x04, 0x30 apart
 };
 
+// retail 821348D8 (not decompiled): the streaming priorities for an object.
+void Unknown821348D8(::cNonGameBase* pObject, float* pRenderPriority, float* pPriority);
+// retail 821349D8 (not decompiled): the streaming priorities for a position and importance.
+void Unknown821349D8(const Fun_Runtime::Vec3& vPosition, int nImportance, float* pRenderPriority, float* pPriority);
+
 class cActivityManager
 {
 public:
@@ -71,11 +80,20 @@ public:
     }
     static void ActivityManagerMissing(); // retail 821324A8, PROVISIONAL name
 
+    // retail 821319D0, PROVISIONAL name, declared only.
+    bool Unknown821319D0(const Fun_Runtime::cClass& rClass);
+
     unsigned char m_Unknown00[0x120];
     cPersistenceController m_aPersistenceControllers[2]; // +0x120 PROVISIONAL
     unsigned char m_Unknown260[0x270 - 0x260];
     sPersistenceSettings m_PersistenceSettings;                   // +0x270 PROVISIONAL
+    unsigned char m_Unknown304[0x509 - 0x304];
+    bool m_bUnknown509;                                           // +0x509 PROVISIONAL name: spawns get streaming priorities
     static cActivityManager* ms_pActivityManager;        // retail 82DE2338
+
+    // Neither is decompiled. Used by cManagerBase::Spawn when the class has no free slot, and to do the spawn.
+    ::cNonGameBase* Unknown821323C0(const Fun_Runtime::cClass& cls); // retail 821323C0
+    void Unknown82131198(GOM::cSpawner& spawner);                    // retail 82131198
 };
 
 } // namespace Activity

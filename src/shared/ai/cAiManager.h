@@ -4,6 +4,7 @@
 #ifndef CAIMANAGER_H
 #define CAIMANAGER_H
 
+#include <vector>
 #include "gameobjectmanager/cNonGameBase.h"
 #include "fundamental/cRandGen.h"
 #include "fundamental/cLinkedListItem.h"
@@ -29,12 +30,31 @@ public:
     unsigned char Remove(); // retail 82A1A3B0 PROVISIONAL name; declared only (Kynapse)
 };
 
+// PROVISIONAL names: an object the pool below hands out, and its pool slot.
+class cAiPoolObject
+{
+public:
+    virtual void Virtual_00();
+    virtual void Virtual_04();
+    virtual void Virtual_08();
+    virtual void Reset();                       // +0x0C
+    unsigned char m_Unknown04[0x20 - 0x04];
+    void* m_pOwner;                             // +0x20
+};
+struct sAiPoolSlot
+{
+    cAiPoolObject* m_pObject; // +0x00
+    bool m_bUsed;             // +0x04
+};
+
 // PROVISIONAL name: pool at cAiManager+0x1B8 that owns the AI-side objects (type 3 = door/obstacle link).
 class cAiObjectPool
 {
 public:
     void* Create(int nType, void* pOwner);   // retail 8215A378 PROVISIONAL name
     void Release(int nType, void* pObject);  // retail 8215A430 PROVISIONAL name
+    unsigned char m_Unknown00[0x70];
+    std::vector<sAiPoolSlot> m_aSlots[1];    // +0x70 one per type; count unknown
 };
 
 class cAiManager : public cNonGameBase

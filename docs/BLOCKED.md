@@ -294,3 +294,12 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 82208A50 TermRace: race manager (82DE23CC), list/particle teardown helpers unmodeled.
 - 821EFED8/821F01E0/821F0480 CalcTarget*FireInfo: weapon virtuals +0x3AC..0x3BC and 821F22C0 unmodeled.
 - 8238AE28 cGameManager::Virtual_114: character virtual +0x4C4 and 82543DB0 unmodeled.
+- 823969E8 cGameBase::Virtual_110: builds an unmodelled 0xB0-byte record via 82317E18 (mixed float/vector/stack args), passes it to slot 0x114; needs that record type first.
+- 8238AC10 cGameManager::Virtual_164: player removal; needs ~10 unmodelled types/globals (RWS message records, 82510C60, 82629C48).
+- 8233FBE8 HierarchyFixupPSKL: needs the cMemoryBlock descriptor allocation and matrix helper 82347178's signature (48 bytes by value).
+- 8241B608 cPreferenceManager::Update: needs the unmodelled cPreference request layouts and helpers 8241B828/8241BA68/8241BBB8.
+821F6838 SetLastKnownPosition / 821324A8 cActivityManager create: owner class (vtable 82082358; activity manager vtable +0x40, ctor 821309C0) not modelled.
+82396910 cGameBase::Virtual_10C: builds a struct via 82317E18 (10+ args), not modelled.
+824394B0 Live::cStorage ctor: list element types and second base unmodelled.
+821C4058 SetStreetEnabled / 821821 script statics: graph object at cAiManager+0x158 unmodelled.
+825B8AD8 cGlobalLight constructor: second base (vtable 820D8410 at +0x14) unmodelled.

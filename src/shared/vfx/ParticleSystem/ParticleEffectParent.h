@@ -21,6 +21,16 @@ namespace VFX
 
 struct SkinMeshInfo;
 
+// PROVISIONAL names: the attachment bone names of a character parent and, at 83058D00+0x1A4, their bone indices
+// (the entry after the matched one, falling back to the one before it when that is -1).
+struct sCharacterBoneTable
+{
+    unsigned char m_Unknown00[0x1A4];
+    int m_anBoneIndex[70];            // +0x1A4
+};
+extern unsigned int g_anCharacterBoneNameHashes[69]; // retail 82BA72A8
+extern sCharacterBoneTable g_CharacterBoneTable;     // retail 83058D00
+
 struct ParticleEffectParentPtr
 {
     enum
@@ -63,7 +73,7 @@ public:
 
     // Inlined into cParticleEffectInstance::Synchronise (out of line in Burn).
     void Synchronise() { m_RenderMatrix = m_Matrix; }
-    unsigned int FindBone(const unsigned int name) const; // retail 825E70F0 (todo)
+    unsigned int FindBone(const unsigned int name) const; // retail 825E70F0
 
     const ParticleEffectParentPtr& GetParent() const { return m_Parent; }
 

@@ -1,7 +1,27 @@
 // Static handler registrations (PROVISIONAL grouping and names): look the class id up in the handler map of the registry
 // singleton (82463C30 / 8246E238) and store the handler function in the slot. Ids and handlers keep their retail addresses.
-extern void* GetHandlerRegistry(); // retail 82463C30
-extern void** HandlerSlot(void* pRegistry, const int* pKey); // retail 8246E238
+#include <map>
+#include "fundamental/Memory.h"
+
+// PROVISIONAL name: class id to attribute handler.
+typedef std::map<unsigned int, void*, std::less<unsigned int>,
+                 Fun_Runtime::cAllocator<std::pair<const unsigned int, void*>, static_cast<eMemType>(35)> > HandlerMap;
+
+// Not optimised: otherwise LTCG sees into these and the matched registrations below reorder.
+#pragma optimize("", off)
+// retail 82463C30 (PROVISIONAL name): the registry, built on first use.
+void* GetHandlerRegistry()
+{
+    static HandlerMap s_Map;
+    return &s_Map;
+}
+
+// retail 8246E238 (PROVISIONAL name): the slot for a class id.
+void** HandlerSlot(void* pRegistry, const int* pKey)
+{
+    return &(*static_cast<HandlerMap*>(pRegistry))[*pKey];
+}
+#pragma optimize("", on)
 
 extern int g_nHandlerId_82E523F0; // retail 82E523F0
 extern void Handler_82463900(); // retail 82463900

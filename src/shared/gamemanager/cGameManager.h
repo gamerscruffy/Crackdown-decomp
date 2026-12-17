@@ -78,7 +78,9 @@ public:
 // PROVISIONAL address name: what cUnknown82DE27E4 +0x418/+0x41C point to.
 struct cUnknownPlayerRef
 {
-    unsigned char m_Unknown000[0x1DC];
+    unsigned char m_Unknown000[0x140];
+    bool m_bUnknown140;  // +0x140
+    unsigned char m_Unknown141[0x1DC - 0x141];
     void* m_pUnknown1DC; // +0x1DC
 };
 
@@ -98,6 +100,8 @@ struct cUnknown82DE27E4
     unsigned char m_Unknown40C[0x418 - 0x40C];
     int m_nUnknown418; // +0x418 a cUnknownPlayerRef address (retail tests it signed)
     int m_nUnknown41C; // +0x41C likewise
+    unsigned char m_Unknown420[0x4D8 - 0x420];
+    int m_nUnknown4D8; // +0x4D8 likewise
 };
 extern cUnknown82DE27E4* g_pUnknown82DE27E4; // retail 82DE27E4
 
@@ -146,7 +150,7 @@ public:
     virtual void Virtual_148(int nValue); // +0x148 retail 82389270 (no .pdata row)
     virtual void Virtual_14C();    // +0x14C (cGameBase's Init calls it with the new object)
     virtual void Virtual_150(void* pUnknown);    // +0x150
-    virtual void Virtual_154();    // +0x154 retail 8238A7F8
+    virtual cNonGameBase* Virtual_154(int nUnused, cUnknownPlayerRef* pPlayer); // +0x154 retail 8238A7F8: spawns a BasePlayer
     virtual void Virtual_158();    // +0x158 retail 823874B0
     virtual void Virtual_15C();    // +0x15C
     // +0x160 retail 8238A8B0 (no .pdata row). PROVISIONAL name: each cPlayerStart passes itself on BeginPlay.
@@ -155,7 +159,7 @@ public:
     virtual void Virtual_168();    // +0x168 retail 8238A8D0
     virtual void Virtual_16C();    // +0x16C retail 8238FE58
     virtual int Virtual_170();     // +0x170 retail 8213FFA8 (-1: no teams; else the local team, see cPlayerStart)
-    virtual void Virtual_174();    // +0x174 retail 823899C0
+    virtual Fun_Runtime::cStringc Virtual_174(DWORD nCharacterId); // +0x174 retail 823899C0
 
     // Burn's/RuffKing's GMan::cGameManager names and order; retail 8307107C / 83071080 / 83071084.
     static unsigned int ms_nGameTicks;

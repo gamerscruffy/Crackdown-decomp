@@ -9,6 +9,7 @@
 #include "gameobjectmanager/cSpawner.h"
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "fundamental/Matrix.h"
+#include "activitymanager/cActivityManager.h"
 
 // retail 82391C30
 void InsertSortedObject(cManagerBase::tObjectList& list, cNonGameBase* pObject)
@@ -155,6 +156,36 @@ void cManagerBase::PreRenderTickUpdate(float fTime)
         g_bDeleteDeferred82DE2685 = false;
     }
     g_pProtectedObject82DE2688 = 0;
+}
+
+// retail 8239A748 (vtable +0x28). When the class has no free slot, the activity manager picks an object to delete;
+// a spawner with m_nUnknown10 set only replaces one whose value is below its own.
+cNonGameBase* cManagerBase::Spawn(GOM::cSpawner& spawner)
+{
+    if (GOM::g_pGameObjectManager != 0)
+    {
+        const Fun_Runtime::cClass* pClass = spawner.m_pPrototype->m_pClass;
+        if (pClass->RetID() != (unsigned int)-1)
+        {
+            Activity::cActivityManager* pActivityManager = Activity::cActivityManager::ms_pActivityManager;
+            bool bSpawn = true;
+            if (!GOM::g_pGameObjectManager->HasFreeSlot(*pClass))
+            {
+                cNonGameBase* pVictim = pActivityManager->Unknown821323C0(*pClass);
+                if (pVictim == 0 || (spawner.m_nUnknown10 != 0 && pVictim->Virtual_D4() >= spawner.Unknown82134978()))
+                    bSpawn = false;
+                else
+                    GOM::g_pGameObjectManager->DeleteGameObject(pVictim);
+            }
+            if (bSpawn)
+                pActivityManager->Unknown82131198(spawner);
+        }
+    }
+
+    cNonGameBase* pObject = spawner.m_pObject;
+    if (pObject != 0 && pObject->m_pNetInfo != 0)
+        pObject->m_pNetInfo->m_nUnknown26 = g_pGameManager82DE3EA0->m_pSession->m_nUnknown50;
+    return pObject;
 }
 
 // retail 8239A868 (no .pdata; vtable +0x30): the destruction itself is the game object manager's (82392058).

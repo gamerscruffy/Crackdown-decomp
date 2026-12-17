@@ -12,21 +12,65 @@ public:
     BOOL IsReady();               // retail 82A9B720
     __declspec(noinline) void SetStatus(int nStatus);  // retail 82A9C0D0
     void Cancel();                // retail 82A9C280
-    int Reallocate(int nSize);    // retail 82A9BDA8 PROVISIONAL name; declared only
-    void SetError(int nError, const char* pMessage); // PROVISIONAL name; declared only (folded body)
+    int Allocate(int nSize);      // retail 82A9BCE8 PROVISIONAL name
+    int Reallocate(int nSize);    // retail 82A9BDA8 PROVISIONAL name
+    int SetError(int nError, const char* pMessage, ...); // retail 82A9B068 PROVISIONAL name (variadic)
     static __int64 RetTime(void* pClock); // retail 82A99580 PROVISIONAL name; declared only
     static void* RetClock();              // retail 82A99228 PROVISIONAL name; declared only
 
     DWORD m_Unknown00[5];
     int m_nState;           // +0x14
     int m_nStatus;          // +0x18
-    DWORD m_Unknown1C[3];
+    char* m_pData;          // +0x1C PROVISIONAL names from here on
+    int m_nUnknown20;       // +0x20
+    int m_nDataSize;        // +0x24
     int m_nBufferSize;      // +0x28 PROVISIONAL name
     DWORD m_Unknown2C[3];
     __int64 m_llStartTime;  // +0x38 PROVISIONAL name
     DWORD m_Unknown40[2];
     int m_nNeededSize;      // +0x48 PROVISIONAL name
 };
+
+extern void* (*g_pfnRequestAlloc)(int);  // retail 82BA37F4 PROVISIONAL name
+extern void (*g_pfnRequestFree)(void*);  // retail 82BA37F0 PROVISIONAL name
+
+// retail 82A9BCE8
+int CRequest::Allocate(int nSize)
+{
+    if (nSize <= 0)
+        return SetError(-99, "Can't allocate buffer of 0 or negative size.");
+    if (m_pData != 0 && m_nBufferSize > 0)
+        return SetError(-99, "Buffer already exists.  Can't allocate new, use ReAllocateDataBuffer.");
+    m_pData = static_cast<char*>(g_pfnRequestAlloc(nSize));
+    m_nUnknown20 = 0;
+    m_nDataSize = 0;
+    if (m_pData != 0)
+    {
+        m_nBufferSize = nSize;
+        return 0;
+    }
+    m_pData = 0;
+    m_nBufferSize = 0;
+    return SetError(-99, "Could not allocate raw request buffer");
+}
+
+// retail 82A9BDA8
+int CRequest::Reallocate(int nSize)
+{
+    if (nSize <= 0)
+        return SetError(-99, "Can't reallocate buffer where new size is 0 or negative size.");
+    if (m_pData == 0 || m_nBufferSize <= 0)
+        return Allocate(nSize);
+    int nNewSize = nSize + 0x40;
+    char* pData = static_cast<char*>(g_pfnRequestAlloc(nNewSize));
+    if (pData == 0)
+        return SetError(-99, "Could not reallocate buffer, leaving old buffer untouched.");
+    memcpy(pData, m_pData, m_nDataSize);
+    g_pfnRequestFree(m_pData);
+    m_pData = pData;
+    m_nBufferSize = nNewSize;
+    return 0;
+}
 
 class CRequestNode
 {

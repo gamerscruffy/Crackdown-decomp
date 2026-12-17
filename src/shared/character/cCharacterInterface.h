@@ -47,6 +47,25 @@ public:
     virtual bool CanEnterVehicle(cGameBase* pTarget);  // +0x6C
 };
 
+// PROVISIONAL name: the sub-object at cCharacterInterface +0x15F0.
+class cEquipmentInventory
+{
+public:
+    // PROVISIONAL name: one link of the item list.
+    struct sNode
+    {
+        sNode* m_pNext;       // +0x00
+        sNode* m_pPrev;       // +0x04
+        cGameBase* m_pItem;   // +0x08
+    };
+    cGameBase* Unknown82357DD0(int nEquipmentType); // retail 82357DD0: the item of that type, or null
+
+    unsigned char m_Unknown00[0x1C];
+    sNode* m_pItems;                                 // +0x1C
+    unsigned char m_Unknown20[0x2B4 - 0x20];
+    cGameBase* m_pUnknown2B4;                        // +0x2B4 PROVISIONAL: one more item, outside the list
+};
+
 class cCharacterInterface : public cNonGameBase
 {
 public:
@@ -82,6 +101,8 @@ public:
     // retail 8213EF28 (script name): the +0x2A0 virtual of the character behind this one, in degrees.
     __declspec(noinline) float RetHeading() const;
     bool IsCurrentPrimaryEquipmentEquiped(); // retail 822B7408 (script name, no .pdata), declared only
+    // retail 82298CF0 (script name). The inventory at +0x15F0 of the character behind this one.
+    bool IsEquipmentTypeInInventory(int nEquipmentType) const;
     // +0x1551 bit 4 and +0x18A0, PROVISIONAL names (past the modelled members).
     bool IsInsideVehicle() const { return (*(reinterpret_cast<const unsigned char*>(this) + 0x1551) >> 4) & 1; }
     cNonGameBase* RetVehicle() const { return *reinterpret_cast<cNonGameBase* const*>(reinterpret_cast<const char*>(this) + 0x15CC); } // PROVISIONAL name

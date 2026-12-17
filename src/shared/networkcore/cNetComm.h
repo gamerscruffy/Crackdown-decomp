@@ -13,7 +13,11 @@ extern void NetworkCoreLog(cNetworkLog* pLog, const wchar_t* szFormat, ...); // 
 class cNetComm;
 
 // Queue element types: only their sizes are known (from the pool allocations); names PROVISIONAL.
-struct sSendItem { BYTE m_Data[0x410]; };
+struct sSendItem
+{
+    Fun_Runtime::RetVal Unknown8246CD00(int nLastNetID); // retail 8246CD00, sends the item; declared only
+    BYTE m_Data[0x410];
+};
 struct sReceiveItem { BYTE m_Data[0x118]; };
 struct sReceivedItem { BYTE m_Data[0xA01C]; };
 
@@ -39,20 +43,25 @@ public:
     Fun_Runtime::RetVal SendMessage(BYTE nType, BYTE nMsgId, int nNetID, void* pMessage, int nSize); // retail 8246CFC8
     Fun_Runtime::RetVal ProcessSendMessages();                                                          // retail 8246D760
     BYTE m_bEnabled;
-    BYTE m_Unknown01[0x04 - 0x01];
+    BYTE m_bProcessNow; // +0x01 set when more than 50ms have passed
+    BYTE m_Unknown02[0x04 - 0x02];
     int m_nLastNetID; // +0x04
-    BYTE m_Unknown08[0x0C - 0x08];
+    DWORD m_nProcessTime; // +0x08
     cNetComm* m_pNetComm; // +0x0C
     cSendQueue m_Queue;   // +0x10
     cSendList m_ListA;    // +0x24
     cSendList m_ListB;    // +0x38
-    BYTE m_Unknown4C[0xA0 - 0x4C];
+    CRITICAL_SECTION m_aQueueLocks[3]; // +0x4C: one per queue (m_Queue, m_ListA, m_ListB)
     DWORD m_nRateTime;              // +0xA0 start of the current one-second window
     unsigned short m_nSendCount;    // +0xA4 queue type 0 sends in the window
     unsigned short m_nLastSendRate; // +0xA6 count of the previous window
     BYTE m_UnknownA8[0xEC - 0xA8];
 
 private:
+    // PROVISIONAL names: the three steps ProcessSendMessages runs.
+    Fun_Runtime::RetVal ProcessSendQueue(); // retail 8246D1B0
+    Fun_Runtime::RetVal ProcessSendListA(); // retail 8246D2E0
+    Fun_Runtime::RetVal ProcessSendListB(); // retail 8246D530
     BYTE* AllocateSendItem(int nQueue, int nSize); // retail 8246CEA8 PROVISIONAL name
 };
 

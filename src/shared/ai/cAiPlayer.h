@@ -98,7 +98,7 @@ public:
     // retail 821505C0 / 821504C8, PROVISIONAL names, declared only: the damage tolerated from pEntity.
     float RetDamageTolerance(cCharacterInterface* pEntity);
     bool IsDamageTolerated(cCharacterInterface* pEntity, float fTolerance);
-    bool Unknown82155980();                     // retail 82155980, declared only
+    bool Unknown82155980(cCharacterInterface* pEntity); // retail 82155980
     // retail 8214C828: the override of cNonGameBase's +0x1C slot (that base chain is not modelled, so not virtual here).
     bool EnterPhysicalState();
     void ExitPhysicalState(); // retail 8214C8C8: the +0x20 slot's override

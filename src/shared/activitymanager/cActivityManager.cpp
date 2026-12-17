@@ -1,9 +1,70 @@
 // z:\rtw\depts\prog\libraries\shared\activitymanager\cactivitymanager.cpp (part)
 #include "activitymanager/cActivityManager.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "gameobjectmanager/GOMManager.h"
+#include "gameobjectmanager/cManagerBase.h"
+#include "gameobjectmanager/cSpawner.h"
+#include "gameobjectmanager/cObjectPrototype.h"
+#include "fundamental/Matrix.h"
 
 extern void sub_82137B68(void* pSlot); // retail 82137B68
 void ClearFlag8C(int p);               // retail 82137C10
+
+// retail 82131198: the factory for the prototype's class builds the object, which then gets streaming priorities.
+void Activity::cActivityManager::Unknown82131198(GOM::cSpawner& spawner)
+{
+    if (spawner.m_pPrototype != 0)
+    {
+        int nFactory = GOM::g_pGameObjectManager->RetFactoryIndex(*spawner.m_pPrototype->m_pClass);
+        GOM::g_pGameObjectManager->m_Factories[nFactory]->Virtual_2C(spawner);
+    }
+
+    cNonGameBase* pObject = spawner.m_pObject;
+    if (pObject != 0 && m_bUnknown509)
+    {
+        float fRenderPriority;
+        float fPriority;
+        Unknown821348D8(pObject, &fRenderPriority, &fPriority);
+
+        spawner.m_pObject->m_fUnknownE4 = fPriority;
+        GOM::cObjectPrototype* pPrototype = spawner.m_pObject->m_pPrototype;
+        if (pPrototype != 0 && !(pPrototype->m_fStreamingPriority - fPriority >= 0.0f))
+            pPrototype->m_fStreamingPriority = fPriority;
+
+        spawner.m_pObject->m_fUnknownE8 = fRenderPriority;
+        pPrototype = spawner.m_pObject->m_pPrototype;
+        if (pPrototype != 0 && !(pPrototype->m_fRenderStreamingPriority - fRenderPriority >= 0.0f))
+            pPrototype->m_fRenderStreamingPriority = fRenderPriority;
+    }
+}
+
+// retail 821323C0: of the live objects of cls's spawnable base whose m_UnknownE0 is zero, the one with the lowest
+// Virtual_D4 value. ORIGINAL BUG: the object list is used without a null check.
+cNonGameBase* Activity::cActivityManager::Unknown821323C0(const Fun_Runtime::cClass& cls)
+{
+    ::cNonGameBase* pVictim = 0;
+    const Fun_Runtime::cClass* pBase = GOM::g_pGameObjectManager->SpawnableBaseClassOf(cls);
+    cManagerBase::tObjectList* pObjects =
+        GOM::g_pGameObjectManager->RetObjectList(pBase != 0 ? *pBase : Fun_Runtime::cClass::ms_NullClass);
+    for (cManagerBase::tObjectList::iterator it = pObjects->begin(); it != pObjects->end(); ++it)
+    {
+        ::cNonGameBase* pObject = *it;
+        if (pObject->m_UnknownE0 == 0 && (pVictim == 0 || !(pObject->Virtual_D4() > pVictim->Virtual_D4())))
+            pVictim = pObject;
+    }
+    return pVictim;
+}
+
+// retail 82134978: the streaming priority of what the spawner would build. ORIGINAL BUG: m_pLocation is used without
+// a null check.
+float GOM::cSpawner::Unknown82134978()
+{
+    float fPriority = 0.0f;
+    float fRenderPriority;
+    Fun_Runtime::Vec3 vPosition = m_pLocation->GetPos();
+    Activity::Unknown821349D8(vPosition, m_nUnknown10, &fRenderPriority, &fPriority);
+    return fPriority;
+}
 
 // retail 82138170: sets one slot's maximum and drops the objects above it.
 #pragma inline_depth(0)

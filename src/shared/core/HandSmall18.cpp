@@ -29,7 +29,7 @@ void Call188E0ThenVirt4B0(int* p) // retail 82526EF8
 
 extern void Fn_82A01648(float d);
 extern void Fn_82A012F0();
-int SignedDelta(float a, char* p) // retail 82A01770
+int SignedDelta(char* p, float a) // retail 82A01770
 {
     float d = a - *(float*)(p + 0x20);
     if (d < 0.0f) {

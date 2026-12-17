@@ -14,6 +14,8 @@ struct sNetCommNode
     cNetComm* m_pComm; // +0x0C
 };
 
+extern int g_nNetState82DE3F90; // retail 82DE3F90 PROVISIONAL name
+
 class cNetCommManager
 {
 public:

@@ -2,6 +2,7 @@
 // Retail 8239F4E0..823A0A48 (+ 823B7C88/823B7D08 further on). PARTIAL: only the functions written so far.
 #include "gamerenderer/cClump.h"
 #include "gamerenderer/cFrameManager.h"
+#include "gameobjectmanager/cGameBase.h"
 #include "gamerenderer/cMorphBufferManager.h"
 
 namespace GameRenderer
@@ -146,7 +147,7 @@ void cClump::Term()
         m_Frames[i]->Term();
     }
     g_pFrameManager->ShutDownClump(this);
-    m_Unknown318 = 0;
+    m_pAnimEvents = 0;
     m_nUnknownD4 = 0;
     m_Unknown308 = 0;
     m_nNumFrames = 0;
@@ -190,5 +191,59 @@ void cClump::CopyGraphicsFrom(cClump& other)
 void cClump::SetMorphAnimTime(float fTime)
 {
     m_MorphManager.SetMorphAnimTime(fTime);
+}
+
+// retail 823A0DC0: advances the animation and reports the span of time passed, lowest first.
+void cClump::SetAnimTime(float fTime, cGameBase* pGameBase)
+{
+    char* pAnim = reinterpret_cast<char*>(m_Unknown308);
+    if (pAnim)
+    {
+        float fFrom = *reinterpret_cast<float*>(pAnim + 0x20);
+        SignedDelta(pAnim, fTime);
+        typedef void (*tApply)(void*);
+        (*reinterpret_cast<tApply*>(*reinterpret_cast<char**>(pAnim + 8) + 4))(pAnim);
+        Unknown82A02150(&m_nUnknownD4);
+        float fTo = *reinterpret_cast<float*>(pAnim + 0x20);
+        if (fFrom > fTo)
+        {
+            float fSwap = fFrom;
+            fFrom = fTo;
+            fTo = fSwap;
+        }
+        Unknown823A0E60(fFrom, fTo, pGameBase);
+    }
+}
+
+// retail 823A0E60: raises every event the span (fFrom, fTo] passes over.
+void cClump::Unknown823A0E60(float fFrom, float fTo, cGameBase* pGameBase)
+{
+    sAnimEventList* pList = m_pAnimEvents;
+    if (!pList || !pGameBase || !pList->m_nCount)
+    {
+        return;
+    }
+    unsigned char i = 0;
+    do
+    {
+        const sAnimEvent& event = pList->m_aEvents[i];
+        float fTime = event.m_fTime;
+        bool bFire = fTime > fFrom && fTime <= fTo;
+        if (!bFire && fTo < fFrom && fTime < fFrom)
+        {
+            // The playing time wrapped round: the anim's duration hangs off +0x1C of the interpolator.
+            char* pAnim = reinterpret_cast<char*>(m_Unknown308);
+            float fDuration = *reinterpret_cast<float*>(*reinterpret_cast<char**>(pAnim + 0x1C) + 0x20);
+            bFire = fTime <= fTo - fDuration;
+        }
+        if (!bFire)
+        {
+            bFire = fTime < 0.0001f && fFrom < 0.0001f && fTo - fFrom > 0.0f;
+        }
+        if (bFire)
+        {
+            pGameBase->Virtual_144(event.m_nType);
+        }
+    } while (++i < pList->m_nCount);
 }
 } // namespace GameRenderer

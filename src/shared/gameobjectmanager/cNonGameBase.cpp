@@ -430,6 +430,17 @@ GOM::cNonGameBasePrototype::cNonGameBasePrototype(const RWS::CAttributePacket& a
     g_pGameObjectManager->RegisterPrototype(this);
 }
 
+// retail 82392140, PROVISIONAL name: deletes this object through the object manager.
+void cNonGameBase::Unknown82392140()
+{
+    const Fun_Runtime::cClass& rClass = m_pSpawnableClass ? *m_pSpawnableClass : Fun_Runtime::cClass::ms_NullClass;
+    if (Activity::cActivityManager::RetActivityManager().Unknown821319D0(rClass))
+    {
+        Activity::cActivityManager::RetActivityManager();
+    }
+    GOM::g_pGameObjectManager->DeleteGameObject(this);
+}
+
 // retail 8239DA28, script name "RetLinearVelocity" PROVISIONAL helper name (w is set to a constant)
 Fun_Runtime::Vec3 ScriptRetLinearVelocity(cNonGameBase* pObject)
 {
