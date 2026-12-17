@@ -16,11 +16,16 @@ namespace Live
 
 // PROVISIONAL name (class and member): the unidentified 0x18-byte Live singleton (accessor retail 824593D8, vtable
 // 820ACBC8) that owns an XNOTIFY_SYSTEM listener. Only what ShowSelector uses is declared.
-class cSystemListener : public virtual cUpdate
+class cSystemListener : public cSingleton<cSystemListener>, public virtual cUpdate
 {
 public:
+    __forceinline cSystemListener()
+    {
+        m_hNotification = XNotifyCreateListener(XNOTIFY_SYSTEM);
+        m_bUIShowing = false;
+    }
     virtual ~cSystemListener();
-    static cSystemListener& Instance(); // retail 824593D8
+    virtual void Update(); // declared only
 
     HANDLE m_hNotification; // +0x08
     bool m_bUIShowing;      // +0x0C PROVISIONAL name: the selector waits while set

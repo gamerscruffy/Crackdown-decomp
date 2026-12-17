@@ -1,6 +1,21 @@
 // Static initialisers that each register one integer in a global std::vector<int> (retail 82AFD710 family; PROVISIONAL
-// names). Each TU's initialiser pushes its own ID; the push_back stays at its retail address until std::vector<int> is built.
+// names). Each TU's initialiser pushes its own ID; the vector is a cVector<int>.
 #include "ai/aieventmanager/cAIEvent.h"
+#include "fundamental/Memory.h"
+#include <vector>
+
+// retail 821E8168: cVector<int>::push_back. PROVISIONAL name.
+void IntVector_PushBack(sIntVector* pVec, const int* pValue)
+{
+    // cVector<int>::push_back's body; calling the member compiles to a tail call instead.
+    typedef std::vector<int, Fun_Runtime::cAllocator<int, static_cast<eMemType>(35)> > tIntVector;
+    tIntVector& v = *reinterpret_cast<tIntVector*>(pVec);
+    if (v.size() == v.capacity())
+    {
+        v.reserve((tIntVector::size_type)(((float)v.capacity() + 1.0f) * 1.5f + 0.6f));
+    }
+    v.push_back(*pValue);
+}
 
 void StaticInit_RegisterInt_82AFD710() // retail 82AFD710
 {

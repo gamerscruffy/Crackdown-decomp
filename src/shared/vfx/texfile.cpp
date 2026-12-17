@@ -5,6 +5,18 @@
 #include <xtl.h>
 #include <xgraphics.h>
 #include <string.h>
+#include "rws/resourcehandler.h"
+
+// PROVISIONAL class: the resource handler for "TPK" resources (retail vtable 820DB1F4); its code sits directly after
+// the cTexturePack loaders. UnLoad is the same code as the crowd handler's (folded to retail 82346588).
+class cTexturePackResourceHandler : public RWS::CResourceHandler
+{
+public:
+    virtual bool IsHandled(const char* pType);
+    virtual void* Load(const char* pName, const char* pType, const char* pFile, RwStream* pStream,
+                       unsigned int nSize, unsigned int& nSizeOut);
+    virtual bool UnLoad(const char* pType, void* pResource, unsigned int nSize);
+};
 
 namespace VFX
 {
@@ -86,3 +98,28 @@ D3DTexture* cTexturePack::GetTexture(const char* name) const
 }
 
 } // namespace VFX
+
+// retail 825F3B98
+void* cTexturePackResourceHandler::Load(const char* pName, const char* pType, const char* pFile, RwStream* pStream,
+                                        unsigned int nSize, unsigned int& nSizeOut)
+{
+    nSizeOut = nSize;
+    int nMemType = 0;
+    if (strcmp(pName, "hudtextures.tpk") == 0)
+    {
+        nMemType = 0x33;
+    }
+    return new VFX::cTexturePack(pStream, static_cast<eMemType>(nMemType));
+}
+
+bool cTexturePackResourceHandler::UnLoad(const char* pType, void* pResource, unsigned int nSize)
+{
+    Fun_Runtime::FunFree(pResource, Fun_Runtime::eMemCtorType_None, __FILE__, __LINE__);
+    return true;
+}
+
+// retail 825F3C30 (leaf, no .pdata)
+bool cTexturePackResourceHandler::IsHandled(const char* pType)
+{
+    return strcmp(pType, "TPK") == 0;
+}

@@ -17,6 +17,7 @@
 #include <xgraphics.h>
 #include <stdlib.h>
 
+
 namespace VFX
 {
 
@@ -719,7 +720,63 @@ void cParticleEffectManager::AttachParticles(void* pObjectUntyped, wchar_t* sArg
             cUnknownEffectTarget* pTarget = reinterpret_cast<cUnknownEffectTarget*>(pRef ? pRef - 0x20 : 0);
             if (pTarget)
             {
-                pTarget->Unknown822A5190(nEffectId, 0.0f, 1, 0);
+                pTarget->Unknown822A5190(nEffectId, 0.0f, true, 0);
+            }
+        }
+    }
+}
+
+// retail 822A5190. PROVISIONAL names: plays an effect attached to this object in one of its ten effect slots.
+void cUnknownEffectTarget::Unknown822A5190(int nEffectId, float fPriority, bool bUnknown,
+                                           cParticleEffectInstance** ppInstance)
+{
+    if (ppInstance != 0)
+    {
+        *ppInstance = 0;
+    }
+    if (bUnknown)
+    {
+        ((void (*)(cUnknownEffectTarget*))(*(void***)this)[0x3F0 / 4])(this);
+    }
+    int i;
+    for (i = 0; i < 10; ++i)
+    {
+        if (m_aEffects[i].m_pInstance == 0)
+        {
+            break;
+        }
+    }
+    if (i == 10)
+    {
+        i = Unknown822A4CF0(fPriority);
+    }
+    if (i < 10)
+    {
+        ParticleEffectParentPtr parent;
+        parent.Type = ParticleEffectParentPtr::Type_Character;
+        parent.Pointer = this;
+        sEffectSlot& slot = m_aEffects[i];
+        cParticleEffectManager::ms_pInstance->SpawnParticleEffect(nEffectId, 0, &parent, &slot.m_pInstance,
+                                                                  fPriority, true);
+        slot.m_bUnknown0C = false;
+        slot.m_bUnknown0D = bUnknown;
+        float fAlpha = 0.0f;
+        slot.m_fAlpha = fAlpha;
+        if (m_pUnknown170[(g_nUnknown82DE2708 + 1) * 0x340])
+        {
+            fAlpha = m_fUnknown178;
+        }
+        cParticleEffectInstance* pInstance = slot.m_pInstance;
+        if (pInstance != 0)
+        {
+            pInstance->m_Alpha = fAlpha;
+            pInstance->m_MaxAlpha = fAlpha;
+            pInstance->m_LightBrightness = fAlpha;
+            pInstance->m_Unknown88 = fAlpha;
+            if (ppInstance != 0)
+            {
+                slot.m_pInstance->AddRef();
+                *ppInstance = slot.m_pInstance;
             }
         }
     }

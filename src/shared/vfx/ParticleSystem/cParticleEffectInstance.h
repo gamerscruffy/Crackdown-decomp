@@ -24,6 +24,8 @@ struct ParticleEffectHeader;
 
 class cParticleEffectInstance
 {
+    friend struct cUnknownEffectTarget;
+
     friend class cParticleEffectManager;
 
 public:

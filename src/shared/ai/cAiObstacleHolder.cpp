@@ -34,6 +34,34 @@ void cAiObstacleHolder::Unregister()
     }
 }
 
+// retail 82161FB8
+void cAiObstacleHolder::Virtual_00()
+{
+    if (m_pObject == 0)
+    {
+        cAiManager* pManager = cAiManager::ms_pInstance;
+        m_pObject = (!pManager->m_bUnknown155 && pManager->m_pHandle != 0)
+                        ? (cAiObstacleObject*)pManager->m_pObjects->Create(2, this)
+                        : 0;
+    }
+}
+
+// retail 82162028
+void cAiObstacleHolder::Virtual_04()
+{
+    cAiObstacleObject* pObject = m_pObject;
+    if (pObject != 0)
+    {
+        cAiManager* pManager = cAiManager::ms_pInstance;
+        if (!pManager->m_bUnknown155 && pManager->m_pHandle != 0)
+        {
+            pObject->v8();
+            pManager->m_pObjects->Release(2, pObject);
+        }
+        m_pObject = 0;
+    }
+}
+
 // retail 82162098
 void cAiObstacleHolder::Activate()
 {

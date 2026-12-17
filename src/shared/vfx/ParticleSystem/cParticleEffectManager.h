@@ -57,9 +57,30 @@ struct ReservedParticleRange
 };
 
 // PROVISIONAL: the object AttachParticles reaches through the handle at +0x124 of the local player's object.
+extern int g_nUnknown82DE2708; // retail 82DE2708
+
 struct cUnknownEffectTarget
 {
-    void Unknown822A5190(int nEffectId, float fUnknown, int nUnknown1, int nUnknown2); // retail 822A5190
+    // One attached effect (0x20 bytes).
+    struct sEffectSlot
+    {
+        cParticleEffectInstance* m_pInstance; // +0x00
+        unsigned char m_Unknown04[4];
+        float m_fAlpha;                        // +0x08
+        bool m_bUnknown0C;
+        bool m_bUnknown0D;
+        unsigned char m_Unknown0E[0x20 - 0x0E];
+    };
+
+    void Unknown822A5190(int nEffectId, float fPriority, bool bUnknown, cParticleEffectInstance** ppInstance); // retail 822A5190
+    int Unknown822A4CF0(float fPriority); // retail 822A4CF0, finds a slot to reuse; declared only
+
+    unsigned char m_Unknown000[0x170];
+    unsigned char* m_pUnknown170;          // +0x170 array of 0x340-byte records
+    unsigned char m_Unknown174[4];
+    float m_fUnknown178;                   // +0x178
+    unsigned char m_Unknown17C[0x1110 - 0x17C];
+    sEffectSlot m_aEffects[10];            // +0x1110
 };
 struct cUnknownEffectTargetRef
 {

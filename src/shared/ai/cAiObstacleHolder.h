@@ -20,9 +20,12 @@ class cAiObstacleHolder
 public:
     bool Register();   // retail 821616C8: acquire the AI object from the manager
     void Unregister(); // retail 82161760
-    void Activate();   // retail 82162098: add to Kynapse and count it
 
-    void* m_pVTable;                 // +0x00
+    // vtable at retail 8207BEA8; PROVISIONAL names for the first two slots.
+    virtual void Virtual_00(); // retail 82161FB8: acquire a type 2 AI object
+    virtual void Virtual_04(); // retail 82162028: release it
+    virtual void Activate();   // retail 82162098: add to Kynapse and count it
+
     cAiObstacleObject* m_pObject;    // +0x04
 };
 

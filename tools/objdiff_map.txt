@@ -10130,3 +10130,11 @@ luaK_setcallreturns 82AD8038
 luaF_getlocalname 82AE0E70
 # S149 automap (byte + callee match)
 ?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@D_K@Z 821E1ED0
+?Instance@?$cSingleton@VcSystemListener@Live@@@Live@@SAAAVcSystemListener@2@XZ 0x824593D8
+# S149 automap (byte + callee match)
+?insert@?$_Tree@V?$_Tmap_traits@IPAVcInfo@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIPAVcInfo@@@std@@$00@Fun_Runtime@@$0A@@std@@@std@@QAA?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@IPAVcInfo@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIPAVcInfo@@@std@@$00@Fun_Runtime@@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBIPAVcInfo@@@2@@Z 82176078
+?insert@?$_Tree@V?$_Tmap_traits@HUsAnimResource@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUsAnimResource@@@std@@@3@$0A@@std@@@std@@QAA?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@HUsAnimResource@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUsAnimResource@@@std@@@3@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBHUsAnimResource@@@2@@Z 82249F58
+?_Init@?$_Tree@V?$_Tmap_traits@PBDPAUsClassEntry@RWS@@UsClassNameLess@2@V?$cAllocator@U?$pair@QBDPAUsClassEntry@RWS@@@std@@$0CD@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ 82456DE8
+?erase@?$_Tree@V?$_Tmap_traits@HUsHUDPromptSetting@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUsHUDPromptSetting@@@std@@@3@$0A@@std@@@std@@QAA?AViterator@12@V312@0@Z 82608A58
+# S149 automap (byte + callee match)
+modff 8259E828
