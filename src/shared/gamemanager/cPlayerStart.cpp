@@ -2,6 +2,7 @@
 #include "rws/classfactory.h"
 #include "cPlayerStart.h"
 #include "cGameManager.h"
+#include "fundamental/Memory.h"
 
 Fun_Runtime::cClass* cPlayerStart::StaticCreateClass()
 {
@@ -95,4 +96,29 @@ void cPlayerStart::HandleEvents(RWS::CMsg& msg)
             cGameManager::ms_pInstance->AddPlayerStart(this);
         }
     }
+}
+
+extern void sub_827101E0(void* pHandler, void* pMsg); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (string _Tidy)
+extern void sub_8270E458(void* pThis); // retail 8270E458 (attribute handler base cleanup)
+extern int g_nUnknown8307100C; // retail 8307100C
+extern char Vtbl_8209FE04[]; // retail 8209FE04
+extern char Vtbl_8209FE40[]; // retail 8209FE40
+extern char Vtbl_82080E3C[]; // retail 82080E3C (RWS::CEventHandler)
+extern char Vtbl_82075144[]; // retail 82075144 (RWS::CAttributeHandler)
+
+// retail 8238C598: scalar deleting destructor.
+void* cPlayerStart_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_8209FE04;
+    *(void**)(p + 0x18) = Vtbl_8209FE40;
+    sub_827101E0(p + 0x18, &g_nUnknown8307100C);
+    sub_8213BFF8(p + 0x70, 1, 0);
+    *(void**)(p + 0x18) = Vtbl_82080E3C;
+    *(void**)p = Vtbl_82075144;
+    sub_8270E458(p + 0x8);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
 }

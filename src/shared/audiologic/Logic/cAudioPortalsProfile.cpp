@@ -4,6 +4,8 @@
 #include "cAudioBaseProfile.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "fundamental/Memory.h"
+#include "rws/message.h"
 
 class cAudioPortalsProfile
 {
@@ -107,4 +109,23 @@ void cAudioPortalsProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             cursor.Step(1);
         }
     }
+}
+
+extern void sub_827101E0(void* pHandler, void* pMsg); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8226F5A8(void* pThis); // retail 8226F5A8 (cAudioBaseProfile destructor)
+
+// retail 8227D828: scalar deleting destructor.
+void* cAudioPortalsProfile_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)(p) = Vtbl_82087BE4;
+    *(void**)(p + 0x18) = Vtbl_82087C1C;
+    *(void**)(p + 0x20) = Vtbl_82087C34;
+    *(void**)(p + 0x34) = Vtbl_82087C4C;
+    sub_827101E0(p + 0x18, p + 0x58);
+    ((RWS::CEventId*)(p + 0x58))->~CEventId();
+    sub_8226F5A8(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
 }

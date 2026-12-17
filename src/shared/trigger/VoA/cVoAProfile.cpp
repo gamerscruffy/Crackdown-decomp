@@ -1,3 +1,4 @@
+#include "fundamental/Memory.h"
 // z:\rtw\depts\prog\libraries\shared\trigger\voa\cVoAProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "cVoAProfile.h"
 #include "fundamental/cString.h"
@@ -75,4 +76,29 @@ void cVoAProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern char Vtbl_820D3410[]; // retail 820D3410
+extern char Vtbl_82075144[]; // retail 82075144
+extern void sub_8270E458(void* pThis); // retail 8270E458 (attribute handler base cleanup)
+void* g_apVoABuffers[0x10E]; // retail 82D9D210 (PROVISIONAL name): freed when the profile goes
+
+// retail 825854E0: cVoAProfile scalar deleting destructor (compiler-generated; the base chain is not modelled yet).
+void* cVoAProfile_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_820D3410;
+    for (unsigned int i = 0; i < 0x10E; ++i)
+    {
+        if (g_apVoABuffers[i])
+        {
+            operator delete(g_apVoABuffers[i]);
+            g_apVoABuffers[i] = 0;
+        }
+    }
+    *(void**)p = Vtbl_82075144;
+    sub_8270E458(p + 0x8);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
 }

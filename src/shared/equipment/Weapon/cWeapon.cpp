@@ -183,3 +183,16 @@ void cWeapon::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern void Dtor_82355418(void* pThis); // retail 82355418 (shared base destructor)
+
+// retail 823617B8: cWeapon scalar deleting destructor (compiler-generated; cWeapon's bases are not modelled yet).
+void* cWeapon_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    *(void**)pThis = Vtbl_82099D90;
+    *(void**)((char*)pThis + 0x18) = Vtbl_820BF55C;
+    Dtor_82355418(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}

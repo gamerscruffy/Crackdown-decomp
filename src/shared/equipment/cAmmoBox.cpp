@@ -145,3 +145,16 @@ cNonGameBase* cAmmoBox::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* 
     }
     return 0;
 }
+
+extern void Dtor_82355418(void* pThis); // retail 82355418 (shared base destructor)
+
+// retail 82355EF8: cAmmoBox scalar deleting destructor (compiler-generated; cAmmoBox's bases are not modelled yet).
+void* cAmmoBox_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    *(void**)pThis = Vtbl_8209AA10;
+    *(void**)((char*)pThis + 0x18) = Vtbl_820BF55C;
+    Dtor_82355418(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}

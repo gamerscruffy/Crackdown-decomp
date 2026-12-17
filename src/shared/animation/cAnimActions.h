@@ -81,7 +81,7 @@ public:
     virtual void Unknown44();
     virtual void Unknown45();
     virtual void Unknown46();
-    virtual void Unknown47();
+    virtual const float* GetUnknownVector47(); // slot 47: x,y,z (PROVISIONAL)
     virtual void Unknown48();
     virtual void Unknown49();
     virtual void Unknown50();
@@ -562,14 +562,23 @@ public:
     bool PlayRequest3(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223F768 (not decompiled)
 };
 
+// squared speed under which request 0x12 treats the owner as still (PROVISIONAL name, retail 82BAE000)
+extern float g_fAnimMinSpeedSq;
+
+// 16-byte axis at +0x20 of the animation target (PROVISIONAL)
+struct sAnimAxis
+{
+    float x, y, z, w;
+};
+
 class cAnimRequest12Actions // PROVISIONAL name: vtable 82084D44
 {
 public:
     virtual void Unknown00();
     virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822393B8
 
-    bool PlayRequest12Grounded(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82239508 (not decompiled)
-    bool PlayRequest12(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82239BC0 (not decompiled)
+    bool PlayRequest12Grounded(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82239508
+    bool PlayRequest12(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82239BC0
 };
 
 // what sAnimEntryTable::FindScale points at (PROVISIONAL)

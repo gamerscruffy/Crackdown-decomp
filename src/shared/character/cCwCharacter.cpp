@@ -7,6 +7,8 @@
 #include "script/cExposeObject.h"
 #include "rws/attributes.h"
 #include "rws/message.h"
+#include "animation/cAnimationProfile.h"
+#include "animation/cAnimActions.h"
 
 class cCwCharacter
 {
@@ -20,6 +22,7 @@ public:
     // PROVISIONAL names: each sends the "return c...Profile*" message named pName and files the reply in slot nSlot
     // of its own 5-entry table (+0x2F4 characters, +0x308 explosives, +0x31C strength; array base unmodelled).
     void ReceiveCharacterProfile(unsigned char nSlot, const char* pName);        // retail 8229C7C0
+    void ReceiveAnimationProfile(unsigned char nSlot, const char* pName);        // retail 8229C9A0 (table at +0x2E0)
     void ReceiveExplosivesSkillProfile(unsigned char nSlot, const char* pName);  // retail 8229C860
     void ReceiveStrengthSkillProfile(unsigned char nSlot, const char* pName);    // retail 8229C900
     Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 8229CD40
@@ -170,4 +173,10 @@ Fun_Runtime::RetVal cCwCharacter::Init(cObjectPrototypeUnknown* pPrototype)
     (*reinterpret_cast<tVirtual4A8**>(this))[0x4a8 / 4](this, *reinterpret_cast<int*>(p + 0x2360));
     sub_8229CC48(this);
     return result;
+}
+
+// retail 8229C9A0
+void cCwCharacter::ReceiveAnimationProfile(unsigned char nSlot, const char* pName)
+{
+    reinterpret_cast<cAnimationProfile**>(this)[nSlot + 0xb8] = reinterpret_cast<cAnimationProfile*>(g_pAnimRateGlobals)->RequestProfile(pName);
 }

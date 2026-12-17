@@ -61,3 +61,20 @@ void cEightWheelerProfile::HandleAttributes(const RWS::CAttributePacket& attr)
     msg.nNetCommID = 0;
     RWS::SendMsg(msg);
 }
+
+extern void Dtor_824AC2D8(void* pThis); // retail 824AC2D8 (base destructor)
+
+// retail 824A9440: cEightWheelerProfile scalar deleting destructor (compiler-generated; the base chain is not modelled yet).
+void* cEightWheelerProfile_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    *(void**)pThis = Vtbl_820B83A0;
+    *(void**)((char*)pThis + 0x18) = Vtbl_820B84B0;
+    *(void**)((char*)pThis + 0x20) = Vtbl_820B84C8;
+    *(void**)((char*)pThis + 0x34) = Vtbl_820A15F4;
+    *(void**)((char*)pThis + 0x40) = Vtbl_820B84E0;
+    ((RWS::CEventId*)((char*)pThis + 0x930))->~CEventId();
+    Dtor_824AC2D8(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}

@@ -1179,6 +1179,18 @@ bool cGaitAnimActions::PlayAnim4CE(cCharacterAnimation* pAnim, const sAnimAction
     return true;
 }
 
+float g_fAnimMinSpeedSq = 0.26f * 0.26f;
+
+static inline float LengthSq3(const float* p)
+{
+    return p[0] * p[0] + p[1] * p[1] + p[2] * p[2];
+}
+
+static inline float Dot3(const float* p, const sAnimAxis& axis)
+{
+    return p[0] * axis.x + p[1] * axis.y + p[2] * axis.z;
+}
+
 // retail 822393B8
 void cAnimRequest12Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
 {
@@ -1220,6 +1232,274 @@ void cAnimRequest12Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActio
         return;
     }
     args.m_nUnknown04 = -1;
+}
+
+// retail 82239508
+bool cAnimRequest12Actions::PlayRequest12Grounded(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    const sAnimAxis axis = *(const sAnimAxis*)((const char*)pAnim->m_pOwner->GetAnimationTarget() + 0x20);
+    const float* pVector = pAnim->m_pOwner->GetUnknownVector47();
+    bool bPlay = true;
+    int nId = -1;
+    switch (pAnim->m_nUnknown960)
+    {
+    case 1:
+        nId = 0x76E;
+        break;
+    case 2:
+        nId = 0x76F;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        nId = 0x770;
+        break;
+    case 15:
+    case 16:
+    case 17:
+    case 148:
+    case 149:
+    case 150:
+    case 151:
+    case 152:
+    case 153:
+    case 154:
+        nId = -1;
+        break;
+    case 18:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) <= g_ProfileDefaults.m_fBlend) ? 0x772 : 0x771;
+        break;
+    case 19:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) <= g_ProfileDefaults.m_fBlend) ? 0x775 : 0x774;
+        break;
+    case 20:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) < 0.0f) ? 0x778 : 0x777;
+        break;
+    case 21:
+        nId = 0x773;
+        break;
+    case 22:
+        nId = 0x776;
+        break;
+    case 23:
+        nId = 0x779;
+        break;
+    case 24:
+        nId = 0x77B;
+        break;
+    case 25:
+        nId = 0x77C;
+        break;
+    case 26:
+        nId = 0x77D;
+        break;
+    case 27:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) < 0.0f) ? 0x77F : 0x77E;
+        break;
+    case 28:
+        nId = 0x780;
+        break;
+    case 29:
+        nId = 0x781;
+        break;
+    case 30:
+        nId = 0x782;
+        break;
+    case 31:
+        nId = 0x783;
+        break;
+    case 32:
+        nId = 0x784;
+        break;
+    case 33:
+        nId = 0x785;
+        break;
+    case 34:
+        nId = 0x786;
+        break;
+    case 35:
+        nId = 0x787;
+        break;
+    case 36:
+        nId = 0x789;
+        break;
+    case 37:
+        nId = 0x78B;
+        break;
+    case 38:
+        nId = 0x78D;
+        break;
+    case 39:
+        nId = 0x78E;
+        break;
+    case 100:
+        nId = 0x78F;
+        break;
+    case 101:
+        nId = 0x790;
+        break;
+    case 102:
+        nId = 0x791;
+        break;
+    case 103:
+        nId = 0x792;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (!bPlay)
+    {
+        pAnim->Play82219C80(-1, 0, pAnim->m_nUnknown960, g_ProfileDefaults.m_fBlend, 0);
+        return false;
+    }
+    if (pAnim->m_nUnknown418 == 0xFFFF)
+    {
+        pAnim->Play82219C80(nId, 0, pAnim->m_nUnknown960, g_ProfileDefaults.m_fBlend, 0);
+        pAnim->m_fUnknown4DC = g_ProfileDefaults.m_fBlend;
+        return true;
+    }
+    pAnim->Play82219C80(nId, 0, pAnim->m_nUnknown960, g_ProfileDefaults.m_fBlend, 0);
+    return true;
+}
+
+// retail 82239BC0
+bool cAnimRequest12Actions::PlayRequest12(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    const sAnimAxis axis = *(const sAnimAxis*)((const char*)pAnim->m_pOwner->GetAnimationTarget() + 0x20);
+    const float* pVector = pAnim->m_pOwner->GetUnknownVector47();
+    bool bPlay = true;
+    int nId = -1;
+    switch (pAnim->m_nUnknown960)
+    {
+    case 1:
+        nId = 0x796;
+        break;
+    case 2:
+        nId = 0x797;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        nId = 0x798;
+        break;
+    case 15:
+    case 16:
+    case 17:
+    case 148:
+    case 149:
+    case 150:
+    case 151:
+    case 152:
+    case 153:
+    case 154:
+        nId = -1;
+        break;
+    case 18:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) <= g_ProfileDefaults.m_fBlend) ? 0x79A : 0x799;
+        break;
+    case 19:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) <= g_ProfileDefaults.m_fBlend) ? 0x79D : 0x79C;
+        break;
+    case 20:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) < 0.0f) ? 0x7A0 : 0x79F;
+        break;
+    case 21:
+        nId = 0x79B;
+        break;
+    case 22:
+        nId = 0x79E;
+        break;
+    case 23:
+        nId = 0x7A1;
+        break;
+    case 24:
+        nId = 0x7A3;
+        break;
+    case 25:
+        nId = 0x7A4;
+        break;
+    case 26:
+        nId = 0x7A5;
+        break;
+    case 27:
+        nId = (LengthSq3(pVector) > g_fAnimMinSpeedSq && Dot3(pVector, axis) < 0.0f) ? 0x7A7 : 0x7A6;
+        break;
+    case 28:
+        nId = 0x7A8;
+        break;
+    case 29:
+        nId = 0x7A9;
+        break;
+    case 30:
+        nId = 0x7AA;
+        break;
+    case 31:
+        nId = 0x7AB;
+        break;
+    case 32:
+        nId = 0x7AC;
+        break;
+    case 33:
+        nId = 0x7AD;
+        break;
+    case 34:
+        nId = 0x7AE;
+        break;
+    case 35:
+        nId = 0x7AF;
+        break;
+    case 36:
+        nId = 0x7B1;
+        break;
+    case 37:
+        nId = 0x7B3;
+        break;
+    case 38:
+        nId = 0x7B5;
+        break;
+    case 39:
+        nId = 0x7B6;
+        break;
+    case 100:
+        nId = 0x7B7;
+        break;
+    case 101:
+        nId = 0x7B8;
+        break;
+    case 102:
+        nId = 0x7B9;
+        break;
+    case 103:
+        nId = 0x7BA;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (!bPlay)
+    {
+        pAnim->Play82219C80(-1, 0, pAnim->m_nUnknown960, g_ProfileDefaults.m_fBlend, 0);
+        return false;
+    }
+    if (pAnim->m_nUnknown418 == 0xFFFF)
+    {
+        pAnim->Play82219C80(nId, 0, pAnim->m_nUnknown960, g_ProfileDefaults.m_fBlend, 0);
+        pAnim->m_fUnknown4DC = g_ProfileDefaults.m_fBlend;
+        return true;
+    }
+    pAnim->Play82219C80(nId, 0, pAnim->m_nUnknown960, g_ProfileDefaults.m_fBlend, 0);
+    return true;
 }
 
 // retail 8223B540

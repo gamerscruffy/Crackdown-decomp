@@ -1,3 +1,4 @@
+#include "fundamental/Memory.h"
 // z:\rtw\depts\prog\libraries\shared\gamemanager\jammergame\cJammerZone.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "cJammerZone.h"
 #include "rws/attributes.h"
@@ -74,4 +75,24 @@ void cJammerZone::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
     sub_8238E390(this, attr);
+}
+
+extern char Vtbl_82075144[]; // retail 82075144
+extern void sub_827101E0(void* pHandler, void* pMsg); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8270E458(void* pThis); // retail 8270E458 (attribute handler base cleanup)
+extern int g_nUnknown831A4680; // retail 831A4680: the message id the handler at +0x18 listens for
+
+// retail 8238E188: cJammerZone scalar deleting destructor (compiler-generated; the base chain is not modelled yet).
+void* cJammerZone_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_820A0A08;
+    *(void**)(p + 0x18) = Vtbl_820A0A3C;
+    sub_827101E0(p + 0x18, &g_nUnknown831A4680);
+    *(void**)(p + 0x18) = Vtbl_82080E3C;
+    *(void**)p = Vtbl_82075144;
+    sub_8270E458(p + 0x8);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
 }

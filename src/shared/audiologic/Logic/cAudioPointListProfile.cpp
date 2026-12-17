@@ -6,6 +6,8 @@
 #include "rws/attributes.h"
 #include "fundamental/Matrix.h"
 #include <string.h>
+#include "fundamental/Memory.h"
+#include "rws/message.h"
 
 class cAudioPointListProfile
 {
@@ -174,4 +176,23 @@ cAudioPointListProfile::cAudioPointListProfile(const RWS::CAttributePacket& attr
     InitPoint(*(sRawPoint_82275520*)(p + 0x310));
     *(int*)(p + 0x360) = 0;
     *(int*)(p + 0x364) = 0;
+}
+
+extern void sub_827101E0(void* pHandler, void* pMsg); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8226F5A8(void* pThis); // retail 8226F5A8 (cAudioBaseProfile destructor)
+
+// retail 82275780: scalar deleting destructor.
+void* cAudioPointListProfile_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)(p) = Vtbl_82087A24;
+    *(void**)(p + 0x18) = Vtbl_82087A5C;
+    *(void**)(p + 0x20) = Vtbl_82087A74;
+    *(void**)(p + 0x34) = Vtbl_82087A8C;
+    sub_827101E0(p + 0x18, p + 0x58);
+    ((RWS::CEventId*)(p + 0x58))->~CEventId();
+    sub_8226F5A8(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
 }

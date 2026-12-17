@@ -74,3 +74,22 @@ void cGenericCarDamageProfile::HandleAttributes(const RWS::CAttributePacket& att
         cursor.Step(1);
     }
 }
+
+extern void sub_8213B6D8(void* pThis, int bBuilt, int nNewSize); // retail 8213B6D8 (std::string::_Tidy)
+extern void sub_8270E458(void* pThis); // retail 8270E458 (attribute handler base cleanup)
+extern char Vtbl_820B3594[]; // retail 820B3594
+extern char Vtbl_82075144[]; // retail 82075144 (RWS::CAttributeHandler)
+
+// retail 824B2538: scalar deleting destructor.
+void* cGenericCarDamageProfile_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_820B3594;
+    sub_8213B6D8(p + 0x3c, 1, 0);
+    sub_8213B6D8(p + 0x20, 1, 0);
+    *(void**)p = Vtbl_82075144;
+    sub_8270E458(p + 0x8);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}

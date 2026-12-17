@@ -6,6 +6,7 @@
 #include "rws/eventhandler.h"
 #include "rws/message.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "fundamental/Memory.h"
 
 // retail 82B1E490: static initialiser registering the class with the RWS class factory (object 8306BC86).
 RWS_REGISTERCLASS(cBulletData, 0xAC);
@@ -186,4 +187,29 @@ void cBulletData::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
     sub_8236F798(*(const char**)(p + 0xA8), this);
+}
+
+extern void sub_827101E0(void* pHandler, void* pMsg); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (std::string::_Tidy)
+extern void sub_8270E458(void* pThis); // retail 8270E458 (attribute handler base cleanup)
+extern char Vtbl_8209B08C[]; // retail 8209B08C
+extern char Vtbl_8209B0C0[]; // retail 8209B0C0
+extern char Vtbl_82080E3C[]; // retail 82080E3C (RWS::CEventHandler)
+extern char Vtbl_82075144[]; // retail 82075144 (RWS::CAttributeHandler)
+
+// retail 8236A1C8: scalar deleting destructor.
+void* cBulletData_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_8209B08C;
+    *(void**)(p + 0x18) = Vtbl_8209B0C0;
+    sub_827101E0(p + 0x18, p + 0xa0);
+    ((RWS::CEventId*)(p + 0xa0))->~CEventId();
+    sub_8213BFF8(p + 0x80, 1, 0);
+    *(void**)(p + 0x18) = Vtbl_82080E3C;
+    *(void**)p = Vtbl_82075144;
+    sub_8270E458(p + 0x8);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
 }
