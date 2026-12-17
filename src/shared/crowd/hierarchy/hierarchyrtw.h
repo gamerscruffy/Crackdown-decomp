@@ -11,12 +11,27 @@ struct sHierarchyBufferRef
     unsigned int m_nCount; // +0x04 vertex/index count
 };
 
-// PROVISIONAL: the start of a loaded B_PSKN / B_PSKN_R resource.
+// PROVISIONAL: the start of a loaded B_PSKN / B_PSKN_R resource; the two pointers are stored as offsets.
 struct sHierarchySkin
 {
-    unsigned char m_Unknown00[8];
-    sHierarchyBufferRef* m_pVertices; // +0x08
-    sHierarchyBufferRef* m_pIndices;  // +0x0C
+    unsigned int m_nNumVertexBuffers;  // +0x00
+    unsigned int m_nNumIndexBuffers;   // +0x04
+    sHierarchyBufferRef* m_pVertices;  // +0x08
+    sHierarchyBufferRef* m_pIndices;   // +0x0C
+};
+
+// PROVISIONAL: the skinned vertex of each path; bone indices are matrix numbers times 3.
+struct sHierarchySkinVertex
+{
+    unsigned char m_Unknown00[0x1C];
+    unsigned char m_aBones[4];   // +0x1C
+    unsigned char m_aWeights[4]; // +0x20
+};
+struct sHierarchySkinVertexReduced
+{
+    unsigned char m_Unknown00[0x10];
+    unsigned char m_aBones[4];   // +0x10
+    unsigned char m_aWeights[4]; // +0x14
 };
 
 // PROVISIONAL: the start of a loaded BASE_B_PANIM resource (offsets relocated by HierarchyFixupPANMB).

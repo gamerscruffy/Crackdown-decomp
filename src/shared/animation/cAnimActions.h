@@ -3,6 +3,7 @@
 #ifndef CANIMACTIONS_H
 #define CANIMACTIONS_H
 
+#include <map>
 #include "animation/cAnimationProfile.h"
 
 struct sAnimActionItem
@@ -242,8 +243,9 @@ struct sAnimRateSource : sAnimRatePad, sAnimRates, sAnimScaleLimits {};
 
 struct sAnimRateEntry
 {
-    char m_Unknown00[4];
+    int m_nClip;               // 0x00 PROVISIONAL name: key into the table's clip map
     unsigned short m_nFrames;  // 0x04
+    unsigned char m_nRate;     // 0x06 playback rate in g_fAnimFrameTime units (PROVISIONAL)
 };
 // at 0x80 of the object at cCharacterAnimation 0x6B0 (PROVISIONAL)
 struct sAnimSpeedLimits
@@ -259,8 +261,14 @@ public:
     sAnimRateEntry* Find(int nUnknownA, int nId); // retail 82214778 (PROVISIONAL)
     float Rate(int nUnknownA, int nId);           // retail 82214990 (PROVISIONAL)
     float** FindScale(int nUnknownA, int nId);    // retail 82214660 (PROVISIONAL)
+
+    char m_Unknown00[0x28];
+    std::map<int, sAnimRateEntry> m_aEntries[2]; // 0x28 PROVISIONAL names: animation id -> entry, per nUnknownA
+    std::map<int, void*> m_aClips[2];            // 0x40 loaded clips
+    sAnimEntryTable* m_pFallback;                // 0x58 table searched when this one has no loaded clip
 };
 extern float g_fAnimFrameTime; // 82BADFA4 (PROVISIONAL)
+extern float g_fAnimMinRate;   // 82BADF5C (PROVISIONAL)
 
 // blend settings block reached through 82DE23D4 (PROVISIONAL)
 struct sAnimRateGlobals

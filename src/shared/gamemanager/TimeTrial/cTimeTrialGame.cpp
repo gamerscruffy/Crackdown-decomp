@@ -26,3 +26,9 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTimeTrialGame_cGameManager(
 cTimeTrialGame::~cTimeTrialGame() // retail 8238FCC8
 {
 }
+
+// retail 8238FB10
+cNonGameBase* cTimeTrialGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    return new (pMem) cTimeTrialGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
+}

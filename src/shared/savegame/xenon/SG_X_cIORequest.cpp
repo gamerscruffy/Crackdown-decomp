@@ -560,4 +560,43 @@ void cSelectDevice::Update()
     }
 }
 
+// retail 82551A88: once no system UI is up, asks for a save device (112640 bytes) for the signed-in user.
+void cSelectDevice::ShowSelector()
+{
+    Live::cSystemListener::Instance().Update();
+    if (Live::cSystemListener::Instance().m_bUIShowing)
+        return;
+
+    if (Live::cLocalPlayer::Instance().SignIn() == Live::cLocalPlayer::eSignIn_None)
+    {
+        if (m_pListener)
+            m_pListener->OnSelectFailed();
+        m_nState = 0;
+        return;
+    }
+
+    DWORD dwFlags = 0;
+    if (cDeviceIO::RetInstance()->m_bFlag05)
+    {
+        dwFlags = XCONTENTFLAG_MANAGESTORAGE;
+        cDeviceIO::RetInstance()->m_bFlag05 = false;
+    }
+
+    ULARGE_INTEGER nBytes;
+    nBytes.QuadPart = XContentCalculateSize(0x19000, 1);
+    memset(&m_Overlapped, 0, sizeof(m_Overlapped));
+    DWORD dwResult = XShowDeviceSelectorUI(Live::cLocalPlayer::Instance().m_LocalConsoleID, XCONTENTTYPE_SAVEDGAME,
+                                           dwFlags, nBytes, &m_DeviceID, &m_Overlapped);
+    if (dwResult < ERROR_CANCELLED && (dwResult == ERROR_SUCCESS || dwResult == ERROR_IO_PENDING))
+    {
+        m_nState = 2;
+    }
+    else
+    {
+        m_nState = 0;
+        if (m_pListener)
+            m_pListener->OnSelectFailed();
+    }
+}
+
 } // namespace SaveGame

@@ -41,6 +41,13 @@ struct sProfileDataEntry
     unsigned char m_nFlag;     // 0x07
 };
 
+// PROVISIONAL name: the loaded animation and its event table.
+struct sAnimResource
+{
+    void* m_pAnim;            // 0x00
+    unsigned int m_aEvents[2]; // 0x04
+};
+
 class cAnimationProfile : public RWS::CAttributeHandler
 {
 public:
@@ -49,6 +56,7 @@ public:
     // retail 82213B30. Builds the class descriptor on first use: class ID 1515, size 0x5C.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    void LoadAnimations(const RWS::CAttributePacket& attr); // PROVISIONAL name, retail 82214238
     cAnimationProfile* RequestProfile(const char* pName); // retail 822202D8 PROVISIONAL name: sends the named "return cAnimationProfile*" message
 
     // PROVISIONAL names: store value * 100 in one entry of one map.
@@ -60,6 +68,7 @@ public:
 
     char m_Unknown18[0x28 - 0x18];
     std::map<int, sProfileDataEntry> m_aEntries[2]; // 0x28 (the handlers use indices 0 and 1)
+    std::map<int, sAnimResource> m_aAnims[2];      // 0x40
 };
 
 #endif // CANIMATIONPROFILE_H

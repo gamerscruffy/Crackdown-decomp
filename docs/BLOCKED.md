@@ -113,7 +113,6 @@ One line per blocker: what it needs. Delete a line once it is resolved. `HANDOFF
 - 2026-12-11 (update): the "cGameBase+0x34 interface" is just IsA(); 826A0550/826A2110/822D8CA0 are done. 821F1260 still needs unnamed 822B75C0, 821A93A0.
 InitRace 82208908 (cRooftopRaceMission), mission OnGuardAlerted/OnKilled/OnFinaleMissionCompleted, TestSound(ByName): need unmodelled HUD/audio/mission types.
 MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard 8251EFD8, XUIFE_cGameDynamicEntity 8260FF90, cAudioPositionProfile 8227D2E8: need unmodelled base ctors/interfaces.
-- HandleAttributes todo list: work/ha.py -> work/ha.txt. cJammerZone/cRollItGoalZone/cAmbientVFX (base class not modelled), cEightWheelerProfile (needs cLandVehicleProfile 824AC390 base).
 - cCarProfile/cEightWheelerProfile handlers (824A92C0, 824A9590): base ctor chain through unmodelled 824B08B0.
 - 826A3180 cPopulationZone::MakeNew: calls unnamed 826A4820 (zone creation on the manager at 82DE44F8).
 - 82146E10 cAiManager handler (cString/cStringc work on string at +0x19C), 825E6E00 cParticleEffectResourceHolder (needs resource-entry types): not attempted. 825419B8 is cSkillProfile's ctor, not a handler.
@@ -168,7 +167,6 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 822746F8 cAudioLandVehicleProfile handler: 2220B, 822834D0 + 8224F040 SetPair + nested slot lookups
 825BD0B8 cAfterLightData handler: 822834D0 vector reader + RotateSet (same as 825BBFA0)
 82492448 cPhysicsUniverse handler: VMX gravity vector store at 830987F0, 8298D768, 8248E8A8
-- 824AC390 cLandVehicleProfile::HandleAttributes (1436 B): dispatches to 824AC930/824ACF10/824AD428 sub-handlers, big post-processing with VMX stores; class unmodelled.
 - 824B1AD0 cCarDamageProfile::HandleAttributes (2416 B): 12 cases use 822834D0 (vector read, 16-byte aligned copy).
 - 821E3508 cAIAnimEventProfile / 82213E88 cAnimationProfile handlers: resource-handle ops 827101E0/82710028/8270FD48/827102D0 unmodelled.
 - 824B0A50 cRigidBodyProfile::HandleAttributes (2128 B): ~20 cases use 822834D0 vector reads plus nested switches.
@@ -182,7 +180,6 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 82565B88 cTimeOfDay ctor blocked: seven-class base chain and script-host members unmodelled.
 82373DD8 cExplosionManager ctor blocked: second base at 0x100 plus fixed-pool containers unmodelled.
 - 82510690 cPopulationManager ctor: allocates unmodeled cNetRoleObject-derived (0x1a0, sub-objects 82513DE8) and 0x600 object (82511460).
-- 824AC390 cLandVehicleProfile::HandleAttributes: post-loop needs vehicle wheel/engine layout (vslot 67, 824AB2E8, 824AAF88); dispatcher itself is simple range checks.
 - 82220578 cCharacterAnimSetManager handler: 38-case switch is easy (deg->rad 8206F070, stores 0x100..0x1E4/0xFC8..0xFD0), but then a CSystemCommands resource walk (GUID lookup, head/body/B_PSKL names) and SIMD sprite setup on unmodelled 0x28-byte pools at +0x16C/+0x174 (8233CCF0)
 - wcscmp (user decision): row/map 82ABAED0 is named wcscmp but folds A-Z (it is _wcsicmp); retail wcscmp is 82AB9D98. cParser::Is/Have (cParser.h) call 82ABAED0, so retail compares case-insensitively while our source says wcscmp. Also the only diff in 82321728 cConsoleCommand::Add. Fixing needs a tools/objdiff_map.txt edit.
 - Xui::*Element::ObjectProc (18): XUI runtime internals with unnamed callees/globals (e.g. 826EFF48); not modelled, left todo.
@@ -277,3 +274,23 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - Dtor_821B9EE8 (child delete + 6 intrusive-list nodes loop): 236/244, node pointer hoisting differs (retail uses this+0xCC as base reg); registered functional, not matched.
 - 8215CFC0/821642A8/82164768/82164840 (cCharacterAction, cCharacterControlsAttribute, cHeadDirection, cUpperBodyDirection factories): need unmodeled classes (ctor 8215D008 408B, bases 82A11E98/8231BB08); names in docs/StaticCallPairNames.txt
 - Enum Expose functions (work/enums.txt, work/genenum.py): adding them costs 7 matched Lua functions (float-constant layout) and they differ too.
+- 8238E390: "CSystemCommands" reader shared by cJammerZone/cRollItGoalZone; owning base class unknown.
+- 82613CC8, 8227A810: large handlers over unmodelled types (XUIFE_cGameDynamicEntity, cAudioVocalManager).
+- 8269FC40 / 826A1880 (trigger-zone CSystemCommands matrix command): VMX matrix orthonormalise inlined (~500 insns); needs Fun_Runtime::Mtx orthonormalise modelled first.
+- 8221EAC8 / 82220578 (cCharacterAnimSetManager ctor + reader): class layout (0xFE0, cNonGameBase base) not modelled.
+- 82605F08 cWorldManager::IsCollisionLoadedAt(Vec3): visitor query on the unmodeled tree at this+0xA00 (82136C90, callbacks 82605EE0/82603518).
+- 82298CF0 IsEquipmentTypeInInventory: unnamed cCharacterInventory lookup 82357DD0 on the unmodeled character (+0x15F0).
+- 823A0DC0 cNodeInfo::SetAnimTime: unmodeled animation player at cClump+0x308 and unnamed 82A02150/823A0E60.
+- 825D5528 cAmbientVFX::SpawnEffect: unnamed audio call 82257AD0 and unmodeled cAmbientVFX base chain (vslot 0x150).
+- 8246B5C0/8246B738/8246B890/8246BB50 cSyncManager::ReceiveType25-28: unnamed queue helpers (8246E648, 8246B318, 82469D18, 82469BF8, 8246E6D0).
+- 823CB908 cGangManager OnGuardAlerted: two unnamed callees (823CB840, 82650428) and unmodelled fields.
+- 823893E8 cGameManager Virtual_110: hidden return type and unmodelled virtual signatures.
+- 821EE4A8 cAiTargetInfo::UpdateTargetVisibilityInfo: unmodelled cAIEvent subclasses (types 0x32/0x33) and unnamed helpers.
+- 821485F8 SummonAIVehicleAtPos: unmodelled spawn script tables.
+- 825B15A8 cSkidMarks::InitShaders: cSkidMarksShader and the cShader setup (825AFEE8) are unmodelled.
+- 8292F420/8292F228 CoreClose/CoreOpen: needs the core registry hash-map container (8292DA60, 8292E0C0, 8292E1A0) modeled.
+- 8238B028 cGameManager::Virtual_118: trigger-zone manager at 82DE44F4 and its lookup (826A3D80) unmodeled.
+- 82394088 NotifyResourceUnload: object registry lookup (8213BD68) and activity-manager notify (82131A88) unmodeled.
+- 82208A50 TermRace: race manager (82DE23CC), list/particle teardown helpers unmodeled.
+- 821EFED8/821F01E0/821F0480 CalcTarget*FireInfo: weapon virtuals +0x3AC..0x3BC and 821F22C0 unmodeled.
+- 8238AE28 cGameManager::Virtual_114: character virtual +0x4C4 and 82543DB0 unmodeled.

@@ -11,10 +11,20 @@ class cGameBase;
 
 namespace GameRenderer
 {
+
+void StopRenderThread();   // retail 826A6918 PROVISIONAL name: takes the render-thread lock and parks it (shared with cOutlines/cGlobalLightManager)
+void StartRenderThread();  // retail 826A69D0 PROVISIONAL name: releases it again
 extern unsigned int g_nGameIndex;   // retail 82DE2708 (name from the "m_LODClumps[(GameRenderer::g_nGameIndex)]" assert string)
 extern unsigned int g_nRenderIndex; // retail 82BA9060 (PROVISIONAL name: the other index)
 // PROVISIONAL name: retail reads it as the member at +4 of an unnamed RW4 graphics object at 82D07F98.
 extern D3DDevice* g_pD3DDevice; // retail 82D07F9C
+// render thread handshake (PROVISIONAL names)
+extern unsigned char g_b_82DE450A; // retail 82DE450A the render thread is running
+extern unsigned char g_b_82D7AFE3; // retail 82D7AFE3 it has been asked to park
+extern char g_Data_82CFE508[];     // retail 82CFE508 critical section
+extern void* g_h_82CFE528;         // retail 82CFE528
+extern void* g_h_82CFE530;         // retail 82CFE530 wake event
+extern void* g_h_82CFE5BC;         // retail 82CFE5BC
 
 class cLODClump
 {

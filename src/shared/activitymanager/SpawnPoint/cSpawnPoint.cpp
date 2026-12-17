@@ -5,6 +5,10 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
 #include "rws/classfactory.h"
+#include "rws/attributes.h"
+#include "fundamental/Matrix.h"
+#include "live/XL_cSituation.h"
+#include <string>
 
 class cSpawnPoint
 {
@@ -12,6 +16,19 @@ public:
     // retail 821330F8. Builds the class descriptor on first use: class ID 381427, size 0x50.
     static Fun_Runtime::cClass* StaticCreateClass();
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821331A8
+    void HandleSystemAttributes(const RWS::CAttributePacket& attr); // retail 82133D80, PROVISIONAL name
+    void HandleAttributes(const RWS::CAttributePacket& attr);       // retail 82133618, PROVISIONAL name
+
+    // Only the members the attribute reader touches.
+    char m_Unknown00[0x10];
+    float m_fX, m_fY, m_fZ;      // +0x10
+    char m_Unknown1C[0x14];
+    int m_nModel;                // +0x30 (retail keeps the returned prototype pointer here)
+    char m_Unknown34[0x0D];
+    unsigned char m_nFlags;      // +0x41
+    unsigned char m_nUnknown42;  // +0x42
+    unsigned char m_nUnknown43;  // +0x43
+    char m_Unknown44[0x0C];
 };
 
 Fun_Runtime::cClass* cSpawnPoint::StaticCreateClass()
@@ -31,7 +48,6 @@ extern char Vtbl_82074D20[]; // retail 82074D20
 extern float g_f820722DC; // retail 820722DC (0.0f)
 extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
 extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
-extern void sub_82133618(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 82133618
 // Stand-in for the inlined base constructor (retail stores the vtable through pointer 82074D20).
 struct SpawnPointStandIn
 {
@@ -51,6 +67,221 @@ struct SpawnPointStandIn
 RWS::CAttributeHandler* cSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 821331A8
 {
     SpawnPointStandIn* pMem = new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\SpawnPoint/cSpawnPoint.cpp", 0x4b) SpawnPointStandIn;
-    sub_82133618(pMem, attr);
+    reinterpret_cast<cSpawnPoint*>(pMem)->HandleAttributes(attr);
     return 0;
+}
+
+extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+extern void sub_821306C0(cSpawnPoint* pThis, const Fun_Runtime::Mtx& mWorld); // retail 821306C0
+
+// retail 82133D80. PROVISIONAL name: called by the spawn point's attribute reader (82133618); takes the first
+// "CSystemCommands" transform only.
+void cSpawnPoint::HandleSystemAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+        {
+            sub_821306C0(this, sub_8213BB60(*cursor.m_pEntry));
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
+
+// Stand-in: the prototype returned by the model lookup (only the fields read here).
+struct sSpawnPrototype
+{
+    char m_Unknown00[0x3c];
+    Fun_Runtime::cClass* m_pClass; // +0x3c
+    char m_Unknown40[0xd0 - 0x40];
+    unsigned char m_nUnknownD0, m_nUnknownD1, m_nUnknownD2; // +0xd0
+    char m_UnknownD3[0x29c - 0xd3];
+    unsigned char m_bUnknown29C;   // +0x29c
+};
+
+// Stand-in: an entry pushed into the list owned by 82DE2680.
+struct __declspec(align(16)) sSpawnPlacement
+{
+    XMFLOAT4A m_vPos;
+    RWS::RWSGUID m_Id;             // +0x10
+    bool m_bUnknown20;             // +0x20
+    sSpawnPlacement()
+    {
+        m_vPos.x = 0.0f;
+        m_vPos.y = 0.0f;
+        m_vPos.z = 0.0f;
+    }
+};
+
+struct sSpawnPlacementManager // PROVISIONAL stand-in
+{
+    char m_Unknown00[0x24];
+    int m_nCount;                  // +0x24
+    char m_Unknown28[0x08];
+    char m_List[4];                // +0x30
+};
+
+struct sPlayerSpawnTable // PROVISIONAL stand-in (retail 82DE2678)
+{
+    char m_Unknown00[4];
+    unsigned char m_nUnknown04;    // +0x04
+    unsigned char m_nUnknown05;    // +0x05
+    char m_Unknown06[2];
+    int m_nEntries;                // +0x08
+    char m_Unknown0C[4];
+    Fun_Runtime::Mtx m_aWorld[40];             // +0x10
+    unsigned char m_anUnknownA10[40];          // +0xa10
+    unsigned char m_abUnknownA38[2][40];       // +0xa38
+};
+
+extern Fun_Runtime::cClass* g_pClass_cProp;      // retail 830A771C (cProp.cpp)
+extern Fun_Runtime::cClass* g_pClass_830B0288;   // retail 830B0288 (class unidentified)
+extern Fun_Runtime::cClass* g_pClass_830AB0EC;   // retail 830AB0EC (class unidentified)
+extern void* g_pUnknown82DE267C;                 // retail 82DE267C
+extern sSpawnPlacementManager* g_pUnknown82DE2680; // retail 82DE2680
+extern sPlayerSpawnTable* g_pUnknown82DE2678;    // retail 82DE2678
+extern void* g_pUnknown82DE2340;                 // retail 82DE2340
+extern void* g_pLongDistancePropManager_82D30F80; // retail 82D30F80 (PROVISIONAL name)
+extern bool g_bPPPTool;                          // retail 82DE2686
+extern bool g_bRegisterGameDamageProfiles;       // retail 82DE4511
+extern const char g_sz82C3E470[];                // retail 82C3E470
+extern float g_f820ED464;                        // retail 820ED464
+extern int sub_823925C0(void* pThis, const void* pName, const void* pDefault); // retail 823925C0 (model lookup)
+extern Fun_Runtime::Mtx sub_821305A0(const cSpawnPoint* pThis); // retail 821305A0
+extern void sub_8239E560(void* pList, const sSpawnPlacement& entry); // retail 8239E560
+extern struct sAgencyGarageList* cAgencyGaragePlatform_GetList(); // retail 82133048
+extern void sub_825303E8(void* pList, const XMFLOAT4A* pPos); // retail 825303E8
+extern void sub_82530360(void* pList);                        // retail 82530360
+extern void sub_82139D80(void* pList, cSpawnPoint* const& pSpawnPoint); // retail 82139D80
+extern void sub_82137120(void* pContainer, cSpawnPoint* pSpawnPoint);   // retail 82137120
+
+// The packet test repeated twice by retail's reader.
+static __forceinline bool IsSpawnablePacket(const RWS::CAttributePacket& attr)
+{
+    const unsigned int* p = reinterpret_cast<const unsigned int*>(&attr);
+    return p[0] != 0 && p[1] == 0x20000000;
+}
+
+// retail 82133618
+void cSpawnPoint::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    std::string sModel;
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cSpawnPoint";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        const char* pData = reinterpret_cast<const char*>(cursor.m_pEntry) + 8;
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            sModel = std::string(pData);
+            break;
+        case 4:
+            switch (SwapU32(pData))
+            {
+            case 0: m_nUnknown42 = 3; break;
+            case 1: m_nUnknown42 = 2; break;
+            case 2: m_nUnknown42 = 1; break;
+            case 3: m_nUnknown42 = 0; break;
+            }
+            break;
+        case 5:
+            m_nUnknown43 = static_cast<unsigned char>(static_cast<unsigned int>(SwapFloat(pData) * g_f820ED464 + 0.5f));
+            break;
+        case 6:
+        {
+            unsigned int n = SwapU32(pData);
+            m_nFlags = static_cast<unsigned char>(((n - 1) << 1) | (m_nFlags & 0xf1));
+            break;
+        }
+        case 7:
+            if (SwapU32(pData) != 0)
+                m_nFlags |= 0x40;
+            else
+                m_nFlags &= 0xbf;
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    HandleSystemAttributes(attr);
+
+    m_nModel = sub_823925C0(g_pUnknown82DE267C, sModel.c_str(), g_sz82C3E470);
+    sSpawnPrototype* pPrototype = reinterpret_cast<sSpawnPrototype*>(m_nModel);
+    if (g_bPPPTool && pPrototype)
+    {
+        if (IsSpawnablePacket(attr) && pPrototype->m_pClass->IsA(*g_pClass_cProp))
+        {
+            sSpawnPlacementManager* pManager = g_pUnknown82DE2680;
+            Fun_Runtime::Mtx mWorld = sub_821305A0(this);
+            XMFLOAT4A vPos = reinterpret_cast<const XMFLOAT4A*>(&mWorld)[3];
+            RWS::RWSGUID id = attr.GetInstanceId();
+            sSpawnPlacement entry;
+            entry.m_Id = id;
+            entry.m_vPos = vPos;
+            entry.m_bUnknown20 = false;
+            sub_8239E560(pManager->m_List, entry);
+            ++pManager->m_nCount;
+        }
+    }
+
+    bool bAddToPropList = false;
+    if (pPrototype && IsSpawnablePacket(attr))
+    {
+        if (pPrototype->m_pClass->IsA(*g_pClass_830B0288))
+        {
+            unsigned char bD1 = pPrototype->m_nUnknownD1;
+            unsigned char nD0 = pPrototype->m_nUnknownD0;
+            Fun_Runtime::Mtx mWorld = sub_821305A0(this);
+            unsigned char nD2 = pPrototype->m_nUnknownD2;
+            sPlayerSpawnTable* pTable = g_pUnknown82DE2678;
+            pTable->m_anUnknownA10[pTable->m_nEntries] = nD2;
+            pTable->m_aWorld[pTable->m_nEntries] = mWorld;
+            for (int i = 0; i < 2; ++i)
+                pTable->m_abUnknownA38[i][pTable->m_nEntries] = nD0 != 0;
+            if (bD1)
+                pTable->m_nUnknown05 = static_cast<unsigned char>(pTable->m_nEntries);
+            if (nD0 == 1)
+                pTable->m_nUnknown04 = static_cast<unsigned char>(pTable->m_nEntries);
+            XMFLOAT4A vPos;
+            vPos.w = 1.0f;
+            ++pTable->m_nEntries;
+            vPos.x = m_fX;
+            vPos.y = m_fY;
+            vPos.z = m_fZ;
+            char* pSituation = reinterpret_cast<char*>(&Live::cSingleton<Live::cSituation>::Instance());
+            *reinterpret_cast<XMFLOAT4A*>(pSituation + 0x50) = vPos;
+        }
+        else if (pPrototype->m_pClass->IsA(*g_pClass_cProp))
+        {
+            const sSpawnPrototype* pModel = reinterpret_cast<const sSpawnPrototype*>(m_nModel);
+            if (pModel && pModel->m_bUnknown29C)
+                bAddToPropList = true;
+        }
+        else if (pPrototype->m_pClass->IsA(*g_pClass_830AB0EC))
+        {
+            Fun_Runtime::Mtx mWorld = sub_821305A0(this);
+            XMFLOAT4A vPos = reinterpret_cast<const XMFLOAT4A*>(&mWorld)[3];
+            struct sAgencyGarageList* pList = cAgencyGaragePlatform_GetList();
+            sub_825303E8(pList, &vPos);
+            sub_82530360(pList);
+        }
+    }
+
+    if (bAddToPropList)
+    {
+        if (g_pLongDistancePropManager_82D30F80)
+            sub_82139D80(static_cast<char*>(g_pLongDistancePropManager_82D30F80) + 0x104, this);
+    }
+    else if (g_bRegisterGameDamageProfiles)
+        sub_82137120(g_pUnknown82DE2340, this);
 }

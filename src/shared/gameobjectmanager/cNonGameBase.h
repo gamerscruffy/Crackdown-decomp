@@ -45,12 +45,7 @@ class Mtx;
 
 namespace AI
 {
-// PROVISIONAL: Burn's AI::Squad. cNonGameBase+0xB4 points at one; Term calls retail 822034C0 (cSpawnInfo.cpp) on it.
-class Squad
-{
-public:
-    void ReleaseFromObject(); // retail 822034C0 PROVISIONAL name
-};
+class Squad; // ai/cSquad.h
 } // namespace AI
 
 class cNonGameBase;

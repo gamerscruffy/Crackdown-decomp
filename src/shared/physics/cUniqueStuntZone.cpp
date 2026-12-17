@@ -3,15 +3,21 @@
 #include "fundamental/result.h"
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/cString.h"
+#include "fundamental/Matrix.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include "rws/attributes.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
-class cStuntZone
+class cStuntZone : public cNonGameBase
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824CF708
     // retail 824EC3E8. Builds the class descriptor on first use: class ID 272, size 0x200.
     static Fun_Runtime::cClass* StaticCreateClass();
 public:
-    Fun_Runtime::RetVal Term(); // retail 824EC6E8
+    virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // retail 824EC7B0 (vtable +0x14)
+    virtual Fun_Runtime::RetVal Term(); // retail 824EC6E8
 };
 
 Fun_Runtime::cClass* cStuntZone::StaticCreateClass()
@@ -27,25 +33,35 @@ Fun_Runtime::cClass* g_pClass_cStuntZone = cStuntZone::StaticCreateClass();
 // retail 82B2C3D8: static initialiser registering the class with the RWS class factory (object 8309E22F).
 RWS_REGISTERCLASS(cStuntZone, 0x200);
 
-class cNonGameBase
-{
-public:
-    Fun_Runtime::RetVal Term(); // retail 823993C8
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B2C450: cStuntZone inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStuntZone_cNonGameBase(*cStuntZone::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
 extern void sub_827101E0(void* pList, void* pArg);
 extern char g_Unknown831A4680[];
 extern Fun_Runtime::RetVal g_Ret83098208;
-class cUnknownZoneHandler
+struct sStuntExtents
+{
+    float x, y, z, w;
+};
+
+// The volume owned at +0x10C (0x290 bytes, vtable 820B3738 over the class built by 824E9FA0); names PROVISIONAL.
+class cStuntZoneVolumeBase
 {
 public:
-    virtual ~cUnknownZoneHandler(); // PROVISIONAL
-    virtual void Virtual_04();
-    virtual Fun_Runtime::RetVal Term();
+    cStuntZoneVolumeBase(); // retail 824E9FA0
+    virtual ~cStuntZoneVolumeBase(); // PROVISIONAL
+    virtual Fun_Runtime::RetVal Init(const sStuntExtents& vExtents, int nType); // +0x04
+    virtual Fun_Runtime::RetVal Term();                                         // +0x08
+
+    unsigned char m_Unknown04[0x280 - 0x04];
+    class cStuntZone* m_pOwner; // +0x280
+    unsigned char m_Unknown284[0x290 - 0x284];
+};
+
+class cStuntZoneVolume : public cStuntZoneVolumeBase
+{
+public:
+    virtual ~cStuntZoneVolume();
 };
 extern void* g_pUnknown82D9D8F0;
 extern void sub_825E3F38(void* pManager, void* pEffect);
@@ -56,7 +72,7 @@ Fun_Runtime::RetVal cStuntZone::Term()
 {
     char* pThis = reinterpret_cast<char*>(this);
     sub_827101E0(pThis + 0x18, g_Unknown831A4680);
-    cUnknownZoneHandler*& pHandler = *reinterpret_cast<cUnknownZoneHandler**>(pThis + 0x10C);
+    cStuntZoneVolumeBase*& pHandler = *reinterpret_cast<cStuntZoneVolumeBase**>(pThis + 0x10C);
     if (pHandler != 0)
     {
         pHandler->Term();
@@ -75,6 +91,128 @@ Fun_Runtime::RetVal cStuntZone::Term()
             sub_822052C8(pEffect, 1);
         *ppEffect = 0;
     }
-    reinterpret_cast<cNonGameBase*>(this)->Term();
+    cNonGameBase::Term();
     return g_Ret83098208;
+}
+
+struct sStuntZoneManager // PROVISIONAL name
+{
+    int m_Unknown00;
+    cStuntZone* m_apZones[(0x4D4 - 4) / 4];
+    int m_nZones; // +0x4D4
+};
+extern sStuntZoneManager* g_pStuntZoneManager_82DE3F2C; // retail 82DE3F2C (PROVISIONAL name)
+extern char* g_pUnknown82DE27E4;                        // retail 82DE27E4 (+0x304 looks like a game mode)
+
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern wchar_t sub_82ABCF90(wchar_t c);                            // retail 82ABCF90 (ASCII upper case)
+extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+extern Fun_Runtime::Mtx sub_8213C980(const Fun_Runtime::Mtx& m);          // retail 8213C980
+extern void sub_82185FF0(Fun_Runtime::Mtx& m);                            // retail 82185FF0
+
+// retail 824EC7B0
+Fun_Runtime::RetVal cStuntZone::Init(const RWS::CAttributePacket& attr)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    cNonGameBase::Init(attr);
+    if (*reinterpret_cast<int*>(g_Unknown831A4680) != g_831A4BD8)
+        sub_827102D0(pThis + 0x18, g_Unknown831A4680, 0x8000);
+
+    Fun_Runtime::cString& sName = *reinterpret_cast<Fun_Runtime::cString*>(pThis + 0x170);
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cStuntZone";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+            *reinterpret_cast<int*>(pThis + 0x18C) = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+            break;
+        case 1:
+        {
+            const char* szName = reinterpret_cast<const char*>(cursor.m_pEntry->m_Data);
+            sName = Fun_Runtime::cString(szName);
+            for (Fun_Runtime::cString::iterator it = sName.begin(); it != sName.end(); ++it)
+                *it = sub_82ABCF90(*it);
+            break;
+        }
+        case 2:
+            *reinterpret_cast<int*>(pThis + 0x1E4) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId(reinterpret_cast<const char*>(cursor.m_pEntry->m_Data));
+            break;
+        case 3:
+            *reinterpret_cast<int*>(pThis + 0x1E8) = VFX::cParticleEffectManager::ms_pInstance->RetEffectId(reinterpret_cast<const char*>(cursor.m_pEntry->m_Data));
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    Fun_Runtime::Mtx* pWorld = reinterpret_cast<Fun_Runtime::Mtx*>(pThis + 0x120);
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+            *pWorld = sub_8213BB60(*cursor.m_pEntry);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    cStuntZoneVolumeBase*& pHandler = *reinterpret_cast<cStuntZoneVolumeBase**>(pThis + 0x10C);
+    pHandler = 0;
+    if (g_pUnknown82DE27E4 == 0 || static_cast<unsigned int>(*reinterpret_cast<int*>(g_pUnknown82DE27E4 + 0x304) - 3) > 1)
+    {
+        const float* aRows = reinterpret_cast<const float*>(pWorld);
+        float fLength0 = sqrtf(aRows[0] * aRows[0] + aRows[1] * aRows[1] + aRows[2] * aRows[2]);
+        float fLength1 = sqrtf(aRows[4] * aRows[4] + aRows[5] * aRows[5] + aRows[6] * aRows[6]);
+        float fLength2 = sqrtf(aRows[8] * aRows[8] + aRows[9] * aRows[9] + aRows[10] * aRows[10]);
+        float* pHalf = reinterpret_cast<float*>(pThis + 0x160);
+        pHalf[0] = fLength0 * 0.5f;
+        pHalf[1] = fLength1 * 0.5f;
+        pHalf[2] = fLength2 * 0.5f;
+        sub_82185FF0(*pWorld);
+
+        pHandler = new((eMemType)5, __FILE__, 132) cStuntZoneVolume;
+
+        sStuntExtents vExtents;
+        vExtents.x = pHalf[0];
+        vExtents.y = pHalf[1];
+        vExtents.z = pHalf[2];
+        vExtents.w = 1.0f;
+        Fun_Runtime::Mtx mLocal = sub_8213C980(*pWorld);
+        *reinterpret_cast<sStuntExtents*>(pThis + 0x190) = vExtents;
+        *reinterpret_cast<Fun_Runtime::Mtx*>(pThis + 0x1A0) = mLocal;
+        pHandler->Init(vExtents, 12);
+        pHandler->m_pOwner = this;
+
+        *reinterpret_cast<float*>(pThis + 0x114) = 0.0f;
+        *reinterpret_cast<int*>(pThis + 0x110) = 0;
+        int& nPartner = *reinterpret_cast<int*>(pThis + 0x104);
+        int& nIndex = *reinterpret_cast<int*>(pThis + 0x100);
+        nPartner = -1;
+        sStuntZoneManager* pManager = g_pStuntZoneManager_82DE3F2C;
+        pManager->m_apZones[pManager->m_nZones] = this;
+        nIndex = pManager->m_nZones++;
+
+        // Pair this zone with the first zone of the same name (which may be itself).
+        int nFound = -1;
+        for (int i = 0; i < g_pStuntZoneManager_82DE3F2C->m_nZones; ++i)
+        {
+            Fun_Runtime::cString& sOther = *reinterpret_cast<Fun_Runtime::cString*>(reinterpret_cast<char*>(g_pStuntZoneManager_82DE3F2C->m_apZones[i]) + 0x170);
+            Fun_Runtime::cString& sMine = *reinterpret_cast<Fun_Runtime::cString*>(reinterpret_cast<char*>(g_pStuntZoneManager_82DE3F2C->m_apZones[nIndex]) + 0x170);
+            if (sMine.compare(sOther) == 0)
+            {
+                nFound = i;
+                break;
+            }
+        }
+        nPartner = nFound;
+        if (nFound != -1)
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(g_pStuntZoneManager_82DE3F2C->m_apZones[nFound]) + 0x104) = nIndex;
+    }
+    return Fun_Runtime::RetVal(0);
 }

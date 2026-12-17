@@ -24,7 +24,7 @@ namespace ResourceManager
 class cStreamingResourceClient
 {
 public:
-    virtual void RequestResources();         // +0x00 retail 82393E40
+    virtual bool RequestResources(int nTypeBits, bool bForce); // +0x00 retail 82393E40
     virtual int CheckResources(int nTypeBits); // +0x04 retail 82393FB0
     virtual void HasLoadedResources();       // +0x08 retail 823947E8
     virtual void NotifyResourceUnload();     // +0x0C retail 82394088
@@ -46,6 +46,7 @@ public:
 
     cObjectPrototype(const RWS::CAttributePacket& attr, bool bUnknown); // retail 82393830
     virtual ~cObjectPrototype();                                       // retail 82393738
+    virtual bool RequestResources(int nTypeBits, bool bForce);          // retail 82393E40 (PROVISIONAL parameter names)
     virtual int CheckResources(int nTypeBits);                          // retail 82393FB0: the highest Virtual_0C value of the streamable resources the bits cover
     virtual void ReCalculateResourceState();                            // retail 82394530 (the slot points straight at it: retail declares it in the streaming client with the resource list at +0xC); recomputes the resource flags
     void GenerateName(const RWS::CAttributePacket& attr);                // retail 82394600 PROVISIONAL name (not written yet): builds the name from the resource names

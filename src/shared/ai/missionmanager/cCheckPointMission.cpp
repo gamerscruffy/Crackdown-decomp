@@ -6,6 +6,8 @@
 #include "gangmanager/cGangInfo.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
+#include "vfx/cVFXPriorityTable.h"
+#include "fundamental/Matrix.h"
 
 extern int g_nUnknown82D333A4;                        // retail 82D333A4
 extern unsigned char* g_pUnknown82DE2674;             // retail 82DE2674
@@ -13,6 +15,31 @@ extern const float g_fUnknown820722D0;                // retail 820722D0
 extern cCheckPointMission* g_pCurrentCheckPointMission; // retail 82DE23D0 PROVISIONAL name
 
 // PROVISIONAL: slots 0x34/4 and 0x38/4 of the check point object return a word by value, which retail discards.
+// Stand-in for the two script host slots that return transforms: +0x44 the scale, +0x48 the matrix.
+class cScriptHostTransform
+{
+public:
+    virtual void Slot00();
+    virtual void Slot01();
+    virtual void Slot02();
+    virtual void Slot03();
+    virtual void Slot04();
+    virtual void Slot05();
+    virtual void Slot06();
+    virtual void Slot07();
+    virtual void Slot08();
+    virtual void Slot09();
+    virtual void Slot10();
+    virtual void Slot11();
+    virtual void Slot12();
+    virtual void Slot13();
+    virtual void Slot14();
+    virtual void Slot15();
+    virtual void Slot16();
+    virtual Fun_Runtime::Vec3 RetScale();
+    virtual Fun_Runtime::Mtx RetMatrix();
+};
+
 static inline void CallSlot(cScriptHost* pObject, int nSlot)
 {
     int nResult;
@@ -46,6 +73,51 @@ void sub_8220E740(char* p)
     if (*(unsigned char*)(p + 0xD0))
         ((cScriptHost*)(p - 0x1C))->NotifyCustomEvent(0x3F0);
     sub_82201968(p);
+}
+
+// retail 8220E668: tracks the local player's current check point
+void cCheckPointMission::UpdateParticipants(float fDeltaTime)
+{
+    m_nUnknownF4 = 0;
+    for (Participants::iterator it = m_UnknownE0.begin(); it != m_UnknownE0.end(); ++it)
+    {
+        cCheckPointParticipant* pParticipant = *it;
+        if (pParticipant->IsLocalPlayer())
+            m_nUnknownF4 = reinterpret_cast<int>(m_UnknownD0[pParticipant->m_nUnknown18]);
+    }
+}
+
+// retail 8220E788: spawns the check point marker effect, scaled 10% past the script object's extents.
+void cCheckPointInfo::Show(int nUnknown)
+{
+    Fun_Runtime::Mtx mtx = reinterpret_cast<cScriptHostTransform*>(m_pObject)->RetMatrix();
+    XMVECTOR vScale = XMVectorMultiply(reinterpret_cast<cScriptHostTransform*>(m_pObject)->RetScale().m_Vector,
+                                       XMVectorReplicate(1.1f));
+    Fun_Runtime::Vec3 scale;
+    scale.m_Vector = vScale;
+    mtx.m_Matrix.r[0] = XMVectorMultiply(mtx.m_Matrix.r[0], XMVectorReplicate(scale.X()));
+    mtx.m_Matrix.r[1] = XMVectorMultiply(mtx.m_Matrix.r[1], XMVectorReplicate(scale.Y()));
+    mtx.m_Matrix.r[2] = XMVectorMultiply(mtx.m_Matrix.r[2], XMVectorReplicate(scale.Z()));
+    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(nUnknown, &mtx, 0,
+        reinterpret_cast<VFX::cParticleEffectInstance**>(&m_nUnknown10), g_aVFXPriority[3].m_fValue, true);
+}
+
+// retail 8220E928
+bool cCheckPointParticipant::OnEvent(cScriptHost* pEvent)
+{
+    cAIObjectEvent* pObjectEvent = static_cast<cAIObjectEvent*>(pEvent);
+    if (m_pFirstSubscription &&
+        m_pFirstSubscription->m_nID == static_cast<cAIEventSubscription*>(pObjectEvent->m_pUnknown3C)->m_nID)
+    {
+        cGameBase* pOther = static_cast<cGameBase*>(pObjectEvent->m_Object.m_pPtr);
+        cGameBase* pObject = static_cast<cGameBase*>(m_Object.m_pPtr);
+        if (pOther && pObject && pOther->RetUniqueID() == pObject->RetUniqueID() && pObjectEvent->m_bUnknown50)
+        {
+            m_pOwner->ParticipantReachedCheckPoint(this);
+            return true;
+        }
+    }
+    return false;
 }
 
 // retail 8220E8C0: stops and releases the check point's effect.

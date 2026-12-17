@@ -9,6 +9,8 @@
 #include "fundamental/cSafeDeletablePointer.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "ai/aieventmanager/cAIEventManager.h"
+#include "ai/aieventmanager/cAIEvent.h"
+#include "ai/aieventmanager/cAIEventSubscription.h"
 
 class cCheckPointMission;
 
@@ -21,13 +23,21 @@ public:
     {
     }
     ~cCheckPointInfo(); // retail 8220E8C0, declared only
-    void Show(int nUnknown); // retail 8220E788, declared only
+    void Show(int nUnknown); // retail 8220E788
 
     cScriptHost* m_pObject;                // +0x00
     cAIEventSubscription* m_pSubscription; // +0x04
     int m_nIndex;                          // +0x08
     cCheckPointMission* m_pOwner;          // +0x0C
     int m_nUnknown10;                      // +0x10
+};
+
+// PROVISIONAL name: the event a participant reaching a check point sends.
+class cAIObjectEvent : public cAIEvent
+{
+public:
+    Fun_Runtime::cSafeDeletablePointer<cGameBase> m_Object; // +0x40
+    bool m_bUnknown50;                                      // +0x50
 };
 
 class cCheckPointParticipant
@@ -38,7 +48,7 @@ public:
     {
     }
     bool IsLocalPlayer(); // retail 8220EA20, declared only
-    bool OnEvent(cScriptHost* pEvent); // retail 8220E928 PROVISIONAL name, declared only
+    bool OnEvent(cScriptHost* pEvent); // retail 8220E928 PROVISIONAL name
 
     Fun_Runtime::cSafeDeletablePointer<cGameBase> m_Object; // +0x00
     bool m_bUnknown10;                     // +0x10
@@ -68,7 +78,8 @@ public:
     void AddCheckPoint(int nId);      // retail 8220E268
     void AddParticipant(cGameBase* pObject); // retail 8220E368
     void Update();                    // retail 8220E150 PROVISIONAL name: per-tick time step (no callers, so virtual in retail)
-    void UpdateParticipants(float fDeltaTime); // retail 8220E668 PROVISIONAL name, declared only (asserts on pParticipant)
+    void UpdateParticipants(float fDeltaTime); // retail 8220E668 PROVISIONAL name
+    void ParticipantReachedCheckPoint(cCheckPointParticipant* pParticipant); // retail 8220E4E8 PROVISIONAL name, declared only
 
     // Member names PROVISIONAL.
     typedef std::vector<cCheckPointInfo*> CheckPoints;

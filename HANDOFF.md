@@ -1,6 +1,7 @@
 # HANDOFF
-Status: build 14307 match / 2403 diff, 12987 matched rows (13034 in csv, 47 stale); green. Committed.
-Family: attribute readers. List: work/callscan.py "CAttributeCursor::Step" (hints: work/readers.py). Recipe: tools/dis.py; jump table via work/cases.py TABLE N END + work/classify.py.
-Done example: cCwCharacterStateProfile::HandleAttributes. Next: cWaterZone 824EBA10 (src/shared/physics/cWaterZone.cpp), cStuntZone 824EC7B0, then other todo vtable slots (work/todov.py).
+Status: build 14309 match / 2445 diff, 12989 matched rows (13035 in csv, 46 stale); green. Committed.
+Family: remaining declared-but-todo functions not in docs/BLOCKED.md (work/declared2.txt vs functions.csv).
+Recipe: find decl with tools/tsearch.py; tools/fn.py ADDR; write in owner file; compile_one.py; work/reg.py ADDR=Name; work/runbuild.py --all --update (foreground).
+Next: cPointLockQuery::FindFirst 82A45058 (ai/cCharacterEntityIF.h; cells like cSpatialQuery::Find, then FindNext), FindBone 825E70F0, GraphicsOpenWithParams 82930930.
 Still todo: 822253A8 / 82245DA8 (edit blocked by auto-mode classifier; ask user before redoing).
-`trail check` shows 2 keyword false positives. Pre-existing deleted/untracked .trail/learnings are not ours; don't stage.
+Pre-existing deleted/untracked .trail/learnings (12-11, 12-12) are not ours; don't stage.

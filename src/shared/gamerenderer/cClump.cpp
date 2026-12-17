@@ -93,6 +93,41 @@ void cClump::ShutdownGraphics(unsigned char nLOD)
     m_MorphManager.ClearMorphSections();
 }
 
+// retail 8239FFB8, PROVISIONAL name, declared only: walks a mesh's command buffer, counting the draw
+// packets that need alpha blending and those that do not.
+void CountAlphaPackets(void* pMesh, int* pnAlpha, int* pnOpaque);
+
+// retail 823A00A8 (PROVISIONAL name): caches in each frame's flags which of its meshes have alpha or
+// opaque packets (meshes 0, 2 and 3; mesh 1 is not looked at).
+void cClump::SetupAlphaFlags()
+{
+    for (unsigned int i = 0; i < m_nNumFrames; i++)
+    {
+        cFrameData* pFrame = m_Frames[i];
+        if (!pFrame)
+            continue;
+
+        int nAlpha = 0;
+        int nOpaque = 0;
+        if (pFrame->m_pMesh[0])
+            CountAlphaPackets(pFrame->m_pMesh[0], &nAlpha, &nOpaque);
+        pFrame->m_nFlags = (pFrame->m_nFlags & ~0x01) | (nAlpha > 0 ? 0x01 : 0);
+        pFrame->m_nFlags = (pFrame->m_nFlags & ~0x02) | (nOpaque > 0 ? 0x02 : 0);
+
+        nAlpha = 0;
+        nOpaque = 0;
+        if (pFrame->m_pMesh[2])
+            CountAlphaPackets(pFrame->m_pMesh[2], &nAlpha, &nOpaque);
+        pFrame->m_nFlags = (pFrame->m_nFlags & ~0x20) | (nOpaque > 0 ? 0x20 : 0);
+
+        nAlpha = 0;
+        nOpaque = 0;
+        if (pFrame->m_pMesh[3])
+            CountAlphaPackets(pFrame->m_pMesh[3], &nAlpha, &nOpaque);
+        pFrame->m_nFlags = (pFrame->m_nFlags & ~0x40) | (nOpaque > 0 ? 0x40 : 0);
+    }
+}
+
 // retail 823A0218
 void cClump::Term()
 {

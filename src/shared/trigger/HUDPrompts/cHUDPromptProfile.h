@@ -9,6 +9,19 @@
 #include "rws/classfactory.h"
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
+#include <map>
+
+// PROVISIONAL names: the per-prompt settings HandleAttributes writes. A std::map at retail 830CCA9C keyed by prompt id,
+// with an 8 byte mapped value (operator[] is 8258E368); what the two words mean is unknown.
+struct sHUDPromptSetting
+{
+    int m_nValue0; // 0x00
+    int m_nValue1; // 0x04
+};
+extern std::map<int, sHUDPromptSetting> g_mHUDPromptSettings; // retail 830CCA9C
+extern unsigned int g_n82DE409C;
+extern unsigned short g_n82DE40A0;
+extern unsigned short g_n82DE40A4;
 
 class cHUDPromptProfile : public RWS::CAttributeHandler
 {

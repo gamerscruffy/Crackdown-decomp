@@ -68,3 +68,15 @@ extern "C" DWORD XContentCreate(DWORD dwUserIndex, const char* szRootName, const
     return XContentCreateEx(dwUserIndex, szRootName, pContentData, dwContentFlags, pdwDisposition, pdwLicenseMask, 0,
         liContentSize, pOverlapped);
 }
+
+// retail 82745970 (not tracked; XDK name): the package size for cbData bytes and cDirectories entries, counting
+// both copies of each level of the STFS hash tables (0xAA blocks per table).
+extern "C" unsigned __int64 XContentCalculateSize(DWORD cbData, DWORD cDirectories)
+{
+    DWORD nBlocks = ((((cDirectories << 6) + 0x103F) * 2 & ~0x1FFF) + ((cbData + 0xFFF) & ~0xFFF)) >> 12;
+    DWORD nLevel0 = (nBlocks + 0xA9) / 0xAA;
+    DWORD nLevel1 = nLevel0 > 1 ? (nLevel0 + 0xA9) / 0xAA : 0;
+    DWORD nLevel2 = nLevel1 > 1 ? (nLevel1 + 0xA9) / 0xAA : 0;
+    DWORD nTotal = (nLevel0 + nLevel1 + nLevel2) * 2 + nBlocks;
+    return (static_cast<unsigned __int64>(nTotal) + 0x1A) << 12;
+}

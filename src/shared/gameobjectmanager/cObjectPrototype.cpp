@@ -2,6 +2,7 @@
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "gameobjectmanager/GOMManager.h"
 #include "rws/resource.h"
+#include "gamerenderer/cLODClump.h"
 #include <string.h>
 
 extern float g_fStreamingInit82C3E590; // retail 82C3E590 PROVISIONAL name: the initial streaming priority
@@ -173,6 +174,42 @@ bool DoesTypeBitCover(int nBits, int nOther)
         }
     }
     return false;
+}
+
+// Global at 82DE3F99, PROVISIONAL name: makes every resource request go through, forced or not.
+extern bool g_bRequestAllResources;
+
+// retail 82393E40: asks for every covered resource still waiting (state 7); true when the last one is already
+// idle (state 0) and none is in any other state.
+bool cObjectPrototype::RequestResources(int nTypeBits, bool bForce)
+{
+    bool bResult = true;
+    for (tResourceVec::iterator it = m_Resources.begin(); it != m_Resources.end(); ++it)
+    {
+        RWS::CResource* pResource = *it;
+        if (pResource->Virtual_0C() == 0)
+            continue;
+
+        if (pResource->Virtual_0C() != 7)
+        {
+            bResult = false;
+        }
+        else if (DoesTypeBitCover(nTypeBits, (int)RetResourceTypeBit(pResource)))
+        {
+            if (bForce || g_bRequestAllResources)
+                pResource->Virtual_10(bForce);
+
+            if (bForce && pResource->Virtual_0C() == 5)
+            {
+                GameRenderer::StopRenderThread();
+                if (pResource->m_pInfo && pResource->m_pInfo->m_nUnknown16C == 5)
+                    pResource->m_pInfo->Release();
+                GameRenderer::StartRenderThread();
+            }
+            bResult = pResource->Virtual_0C() == 0;
+        }
+    }
+    return bResult;
 }
 
 // retail 82393FB0

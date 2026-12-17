@@ -23,12 +23,27 @@ public:
     static Fun_Runtime::RetVal cbProcessSendMessages(cNetCommManager* pManager);                        // retail 82467F28
     static Fun_Runtime::RetVal ProcessMessageFromNetComm(cNetCommManager* pManager, BYTE* pMessage);    // retail 82468260
 
-    BYTE m_Unknown00[0x2BC];
+    BYTE m_Unknown00[0x94];
+    DWORD m_nBytesSent;       // +0x94 total
+    DWORD m_nSendRate;        // +0x98 bytes of the previous one-second window
+    BYTE m_Unknown9C[0xA4 - 0x9C];
+    DWORD m_nWindowBytes;     // +0xA4
+    BYTE m_UnknownA8[0xBC - 0xA8];
+    DWORD m_nRateTime;        // +0xBC
+    BYTE m_UnknownC0[0x2BC - 0xC0];
     sNetCommNode* m_pComms; // +0x2BC
-    BYTE m_Unknown2C0[0x338 - 0x2C0];
+    BYTE m_Unknown2C0[0x2E4 - 0x2C0];
+    CRITICAL_SECTION m_SendSection; // +0x2E4
+    BYTE m_Unknown300[0x325 - 0x300];
+    bool m_bSendDisabled;           // +0x325
+    BYTE m_Unknown326[0x338 - 0x326];
     Fun_Runtime::RetVal m_LastError; // +0x338
     DWORD m_Unknown33C;
     DWORD m_Unknown340; // copied into each new received-message buffer
     DWORD m_Unknown344; // as above
     DWORD m_Unknown348[2];
+
+private:
+    // retail 82460F00 PROVISIONAL name; a negative code is a failure
+    Fun_Runtime::RetVal SendPacket(int nUnreliable, int nNetID, void* pMessage, int nSize);
 };

@@ -10,6 +10,10 @@
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
 
+// PROVISIONAL name: the 51 priority floats at 83198300, stride 8 (one per attribute type 0..0x32).
+struct VFXPrioritySlot { float m_fValue; float m_fPad; };
+extern VFXPrioritySlot g_aVFXPriority[51];
+
 class cVFXPriorityTable : public RWS::CAttributeHandler
 {
 public:

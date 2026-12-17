@@ -12,8 +12,40 @@ unsigned int g_nGameIndex;   // retail 82DE2708
 unsigned int g_nRenderIndex; // retail 82BA9060
 cTestRenderer* g_pTestRenderer; // retail 82DE2704
 
-void StopRenderThread();   // retail 826A6918 PROVISIONAL name: takes the render-thread lock and parks it (shared with cOutlines/cGlobalLightManager)
-void StartRenderThread();  // retail 826A69D0 PROVISIONAL name: releases it again
+
+// retail 826A6918: parks the render thread and takes over the device
+void StopRenderThread()
+{
+    if (!g_b_82DE450A)
+        return;
+    CRITICAL_SECTION* pLock = (CRITICAL_SECTION*)g_Data_82CFE508;
+    EnterCriticalSection(pLock);
+    g_b_82D7AFE3 = 1;
+    LeaveCriticalSection(pLock);
+    if (g_h_82CFE528 != INVALID_HANDLE_VALUE)
+        WaitForSingleObject(g_h_82CFE528, INFINITE);
+    if (g_h_82CFE5BC != INVALID_HANDLE_VALUE)
+        WaitForSingleObject(g_h_82CFE5BC, INFINITE);
+    // the device's owning thread id
+    DWORD* pOwner = (DWORD*)((char*)g_pD3DDevice + 0x2A08);
+    if (*pOwner)
+        GetCurrentThreadId();
+    *pOwner = GetCurrentThreadId();
+}
+
+// retail 826A69D0: wakes the render thread and gives up the device
+void StartRenderThread()
+{
+    if (!g_b_82DE450A)
+        return;
+    CRITICAL_SECTION* pLock = (CRITICAL_SECTION*)g_Data_82CFE508;
+    EnterCriticalSection(pLock);
+    SetEvent(g_h_82CFE530);
+    g_b_82D7AFE3 = 0;
+    LeaveCriticalSection(pLock);
+    __eieio();
+    *(DWORD*)((char*)g_pD3DDevice + 0x2A08) = 0;
+}
 
 unsigned int cLODClump::nID;                    // retail 82DE26CC
 cLODClump::Query* cLODClump::ms_QueryList;      // retail 82D8527C

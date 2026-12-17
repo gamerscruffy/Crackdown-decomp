@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\gameobjectmanager\cNonGameBase.cpp
 // Retail 82398350..8239A070 (cManagerBase.cpp starts at 8239A198). Functions not written yet are listed in
 // HANDOFF.md with the reason (missing names/types); nothing here is a placeholder for them.
+#include "ai/cSquad.h"
 #include "gameobjectmanager/cNonGameBase.h"
 #include "gameobjectmanager/GOMManager.h"
 #include "rws/classfactory.h"

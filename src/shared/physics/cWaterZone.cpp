@@ -4,6 +4,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "rws/attributes.h"
+#include "fundamental/Matrix.h"
 
 class cWaterZone : public cNonGameBase
 {
@@ -12,6 +14,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824EB680
     // retail 824EB700. Builds the class descriptor on first use: class ID 271, size 0x1A0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // retail 824EBA10 (vtable +0x14)
 
     unsigned char m_Unknown100[0x10C - 0x100];
     bool m_bUnknown10C; // +0x10C cleared on destruction; PROVISIONAL name
@@ -42,21 +45,131 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWaterZone_cNonGameBase(*cWa
 
 extern void sub_827101E0(void* pList, void* pArg);
 extern char g_Unknown831A4680[];
+extern float g_Unknown8306F480[];
 extern Fun_Runtime::RetVal g_Ret83098208;
-class cUnknownZoneHandler
+struct sZoneExtents
+{
+    float x, y, z, w;
+};
+
+// The volume owned at +0x108 (0x80 bytes, vtable 820B3920 over base 820B378C); names PROVISIONAL.
+class cWaterZoneVolumeBase
 {
 public:
-    virtual ~cUnknownZoneHandler(); // PROVISIONAL
-    virtual void Virtual_04();
-    virtual Fun_Runtime::RetVal Term();
+    cWaterZoneVolumeBase() : m_nUnknown10(0) {}
+    virtual ~cWaterZoneVolumeBase();
+    virtual Fun_Runtime::RetVal Init(const sZoneExtents& vExtents, int nType); // +0x04
+    virtual Fun_Runtime::RetVal Term();                                        // +0x08
+
+    unsigned char m_Unknown04[0x10 - 0x04];
+    int m_nUnknown10;
+    unsigned char m_Unknown14[0x20 - 0x14];
 };
+
+class cWaterZoneVolume : public cWaterZoneVolumeBase
+{
+public:
+    cWaterZoneVolume()
+    {
+        const float* pOrigin = g_Unknown8306F480;
+        m_vPosition.x = pOrigin[0];
+        m_vPosition.y = pOrigin[1];
+        m_vPosition.z = pOrigin[2];
+        m_vPosition.w = 1.0f;
+        float* m = m_mTransform;
+        m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+        m[4] = 0.0f; m[5] = 1.0f; m[6] = 0.0f;
+        m[8] = 0.0f; m[9] = 0.0f; m[10] = 1.0f;
+        m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
+    }
+    virtual ~cWaterZoneVolume();
+
+    sZoneExtents m_vPosition; // +0x20
+    float m_mTransform[16];   // +0x30
+    class cWaterZone* m_pOwner; // +0x70
+    unsigned char m_Unknown74[0x80 - 0x74];
+};
+
+struct sWaterZoneManager // PROVISIONAL name
+{
+    unsigned char m_Unknown00[0x10];
+    class cWaterZone* m_apZones[(0x354 - 0x10) / 4];
+    int m_nZones; // +0x354
+};
+extern sWaterZoneManager* g_pWaterZoneManager_82DE3F28; // retail 82DE3F28 (PROVISIONAL name)
+
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern int g_831A4BD8; // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+extern Fun_Runtime::Mtx sub_8213C980(const Fun_Runtime::Mtx& m);          // retail 8213C980
+extern void sub_82185FF0(Fun_Runtime::Mtx& m);                            // retail 82185FF0
+
+// retail 824EBA10
+Fun_Runtime::RetVal cWaterZone::Init(const RWS::CAttributePacket& attr)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    cNonGameBase::Init(attr);
+    if (*reinterpret_cast<int*>(g_Unknown831A4680) != g_831A4BD8)
+        sub_827102D0(pThis + 0x18, g_Unknown831A4680, 0x8000);
+
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cWaterZone";
+    m_bUnknown10C = false;
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+            m_bUnknown10C = SwapU32(&cursor.m_pEntry->m_Data) != 0;
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    Fun_Runtime::Mtx* pWorld = reinterpret_cast<Fun_Runtime::Mtx*>(pThis + 0x110);
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+            *pWorld = sub_8213BB60(*cursor.m_pEntry);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    const float* aRows = reinterpret_cast<const float*>(pWorld);
+    float fLength0 = sqrtf(aRows[0] * aRows[0] + aRows[1] * aRows[1] + aRows[2] * aRows[2]);
+    float fLength1 = sqrtf(aRows[4] * aRows[4] + aRows[5] * aRows[5] + aRows[6] * aRows[6]);
+    float fLength2 = sqrtf(aRows[8] * aRows[8] + aRows[9] * aRows[9] + aRows[10] * aRows[10]);
+    sub_82185FF0(*pWorld);
+
+    cWaterZoneVolume*& pHandler = *reinterpret_cast<cWaterZoneVolume**>(pThis + 0x108);
+    pHandler = 0;
+    pHandler = new((eMemType)5, __FILE__, 91) cWaterZoneVolume;
+
+    sZoneExtents vExtents;
+    vExtents.x = fLength0 * 0.5f;
+    vExtents.y = fLength1 * 0.5f;
+    vExtents.z = fLength2 * 0.5f;
+    vExtents.w = 1.0f;
+    Fun_Runtime::Mtx mLocal = sub_8213C980(*pWorld);
+    *reinterpret_cast<sZoneExtents*>(pThis + 0x150) = vExtents;
+    *reinterpret_cast<Fun_Runtime::Mtx*>(pThis + 0x160) = mLocal;
+    pHandler->Init(vExtents, 5);
+    pHandler->m_pOwner = this;
+
+    sWaterZoneManager* pManager = g_pWaterZoneManager_82DE3F28;
+    pManager->m_apZones[pManager->m_nZones] = this;
+    *reinterpret_cast<int*>(pThis + 0x100) = pManager->m_nZones++;
+    return Fun_Runtime::RetVal(0);
+}
 
 // retail 824EB968 (vtable +0x18)
 Fun_Runtime::RetVal cWaterZone::Term()
 {
     char* pThis = reinterpret_cast<char*>(this);
     sub_827101E0(pThis + 0x18, g_Unknown831A4680);
-    cUnknownZoneHandler*& pHandler = *reinterpret_cast<cUnknownZoneHandler**>(pThis + 0x108);
+    cWaterZoneVolume*& pHandler = *reinterpret_cast<cWaterZoneVolume**>(pThis + 0x108);
     if (pHandler != 0)
     {
         pHandler->Term();

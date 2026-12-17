@@ -6,6 +6,7 @@ static inline const float& AnimClamp(const float& fValue, const float& fMin, con
 }
 
 float g_fAnimFrameTime = 0.01f;
+float g_fAnimMinRate = 0.0f;
 
 static inline bool GetStateAnimId(unsigned char nState, int& nId)
 {
@@ -40,6 +41,86 @@ static inline bool GetStateAnimId(unsigned char nState, int& nId)
         return true;
     }
     return false;
+}
+
+// retail 82214778: the entry for an animation id whose clip is loaded, searching the fallback tables. With no
+// fallback left, the first entry with a loaded clip is used instead.
+// ORIGINAL BUG: an empty table returns a pointer into its map's head node.
+sAnimRateEntry* sAnimEntryTable::Find(int nUnknownA, int nId)
+{
+    typedef std::map<int, sAnimRateEntry>::iterator tEntry;
+    typedef std::map<int, void*>::iterator tClip;
+    sAnimEntryTable* pTable = this;
+    for (;;)
+    {
+        std::map<int, sAnimRateEntry>& entries = pTable->m_aEntries[nUnknownA];
+        std::map<int, void*>& clips = pTable->m_aClips[nUnknownA];
+        tEntry it = entries.find(nId);
+        if (it != entries.end())
+        {
+            tClip clip = clips.find(it->second.m_nClip);
+            if (clip != clips.end() && clip->second)
+                return &it->second;
+        }
+        if (!pTable->m_pFallback)
+            break;
+        pTable = pTable->m_pFallback;
+    }
+    std::map<int, sAnimRateEntry>& entries = pTable->m_aEntries[nUnknownA];
+    std::map<int, void*>& clips = pTable->m_aClips[nUnknownA];
+    tEntry it = entries.begin();
+    while (it != entries.end())
+    {
+        tClip clip = clips.find(it->second.m_nClip);
+        if (clip != clips.end() && clip->second)
+            break;
+        ++it;
+    }
+    return &it->second;
+}
+
+// retail 82214660: the loaded clip of an animation, searching the fallback tables; failing that, the last
+// table's first loaded clip
+float** sAnimEntryTable::FindScale(int nUnknownA, int nId)
+{
+    typedef std::map<int, void*>::iterator tClip;
+    sAnimEntryTable* pTable = this;
+    std::map<int, void*>* pClips;
+    float** pScale;
+    for (;;)
+    {
+        int nClip = pTable->Find(nUnknownA, nId)->m_nClip;
+        pClips = &pTable->m_aClips[nUnknownA];
+        pScale = NULL;
+        tClip clip = pClips->find(nClip);
+        if (clip != pClips->end())
+        {
+            pScale = (float**)&clip->second;
+            if (pScale && *pScale)
+                return pScale;
+        }
+        pTable = pTable->m_pFallback;
+        if (!pTable)
+            break;
+    }
+    for (tClip clip = pClips->begin(); clip != pClips->end(); ++clip)
+    {
+        if (clip->second)
+            return (float**)&clip->second;
+    }
+    return pScale;
+}
+
+// retail 82214990: playback rate of an animation, at most 10
+float sAnimEntryTable::Rate(int nUnknownA, int nId)
+{
+    float fMax = 10.0f;
+    float fRate = (float)Find(nUnknownA, nId)->m_nRate * g_fAnimFrameTime;
+    if (fRate > fMax)
+        return fMax;
+    if (fRate < g_fAnimMinRate)
+        return g_fAnimMinRate;
+    return fRate;
 }
 
 // retail 82215568

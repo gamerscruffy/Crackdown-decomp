@@ -11,6 +11,9 @@
 #include "ai/cCharacterEntityIF.h"
 #include <math.h>
 #include "gamemanager/cGameManager.h"
+#include "ai/aieventmanager/cPrimaryFireEvent.h"
+#include "ai/aieventmanager/cSecondaryFireEvent.h"
+#include "ai/aieventmanager/cThrowEvent.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTargetEnteredVehicleEvent.h"
 #include "ai/aieventmanager/cTargetExitedVehicleEvent.h"
@@ -548,6 +551,498 @@ cGameBase* cAiTargetInfo::RetCharacterTarget()
 static __forceinline bool IsDifferentTarget(const Fun_Runtime::cSafeDeletablePointerBase& pointer, cGameBase* pOld)
 {
     return pointer.m_pPtr != static_cast<Fun_Runtime::cSafeDeletable*>(pOld);
+}
+
+// retail 821EEBD8
+void cAiTargetInfo::UpdateTargetPrimaryFireInfo()
+{
+    // +0x1F4 of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x1F4), nOwner) == true)
+    {
+        bool bOld0 = m_bPrimaryFireInRange;
+        bool bOld1 = m_bPrimaryFireTooClose;
+        bool bOld2 = m_bPrimaryFireAreaClear;
+        bool bOld3 = m_bPrimaryFirePathClear;
+        bool bOld4 = m_bPrimaryFireBlocked;
+        CalcTargetPrimaryFireInfo();
+        if (!bOld0)
+        {
+            if (m_bPrimaryFireInRange)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cPrimaryFireEvent(this, 0x1);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bPrimaryFireInRange)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cPrimaryFireEvent(this, 0x2);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld1)
+        {
+            if (m_bPrimaryFireTooClose)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cPrimaryFireEvent(this, 0x4);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bPrimaryFireTooClose)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cPrimaryFireEvent(this, 0x8);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld2)
+        {
+            if (m_bPrimaryFireAreaClear)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cPrimaryFireEvent(this, 0x10);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bPrimaryFireAreaClear)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cPrimaryFireEvent(this, 0x20);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld3)
+        {
+            if (m_bPrimaryFirePathClear)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cPrimaryFireEvent(this, 0x40);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bPrimaryFirePathClear)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cPrimaryFireEvent(this, 0x80);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld4)
+        {
+            if (m_bPrimaryFireBlocked)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cPrimaryFireEvent(this, 0x100);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bPrimaryFireBlocked)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cPrimaryFireEvent* pEvent = (cPrimaryFireEvent*)g_AIEventPool.Allocate(sizeof(cPrimaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cPrimaryFireEvent(this, 0x200);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x1F4), nOwner);
+    }
+}
+
+// retail 821EEFB8
+void cAiTargetInfo::UpdateTargetSecondaryFireInfo()
+{
+    // +0x1F8 of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x1F8), nOwner) == true)
+    {
+        bool bOld0 = m_bSecondaryFireInRange;
+        bool bOld1 = m_bSecondaryFireTooClose;
+        bool bOld2 = m_bSecondaryFireAreaClear;
+        bool bOld3 = m_bSecondaryFirePathClear;
+        bool bOld4 = m_bSecondaryFireBlocked;
+        CalcTargetSecondaryFireInfo();
+        if (!bOld0)
+        {
+            if (m_bSecondaryFireInRange)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cSecondaryFireEvent(this, 0x1);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bSecondaryFireInRange)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cSecondaryFireEvent(this, 0x2);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld1)
+        {
+            if (m_bSecondaryFireTooClose)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cSecondaryFireEvent(this, 0x4);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bSecondaryFireTooClose)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cSecondaryFireEvent(this, 0x8);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld2)
+        {
+            if (m_bSecondaryFireAreaClear)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cSecondaryFireEvent(this, 0x10);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bSecondaryFireAreaClear)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cSecondaryFireEvent(this, 0x20);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld3)
+        {
+            if (m_bSecondaryFirePathClear)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cSecondaryFireEvent(this, 0x40);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bSecondaryFirePathClear)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cSecondaryFireEvent(this, 0x80);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld4)
+        {
+            if (m_bSecondaryFireBlocked)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cSecondaryFireEvent(this, 0x100);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bSecondaryFireBlocked)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cSecondaryFireEvent* pEvent = (cSecondaryFireEvent*)g_AIEventPool.Allocate(sizeof(cSecondaryFireEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cSecondaryFireEvent(this, 0x200);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x1F8), nOwner);
+    }
+}
+
+// retail 821EF398
+void cAiTargetInfo::UpdateTargetThrowInfo()
+{
+    // +0x1FC of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x1FC), nOwner) == true)
+    {
+        bool bOld0 = m_bThrowInRange;
+        bool bOld1 = m_bThrowTooClose;
+        bool bOld2 = m_bThrowAreaClear;
+        bool bOld3 = m_bThrowPathClear;
+        bool bOld4 = m_bThrowBlocked;
+        CalcTargetThrowInfo();
+        if (!bOld0)
+        {
+            if (m_bThrowInRange)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cThrowEvent(this, 0x1);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bThrowInRange)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cThrowEvent(this, 0x2);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld1)
+        {
+            if (m_bThrowTooClose)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cThrowEvent(this, 0x4);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bThrowTooClose)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cThrowEvent(this, 0x8);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld2)
+        {
+            if (m_bThrowAreaClear)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cThrowEvent(this, 0x10);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bThrowAreaClear)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cThrowEvent(this, 0x20);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld3)
+        {
+            if (m_bThrowPathClear)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cThrowEvent(this, 0x40);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bThrowPathClear)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cThrowEvent(this, 0x80);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        if (!bOld4)
+        {
+            if (m_bThrowBlocked)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cThrowEvent(this, 0x100);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bThrowBlocked)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cThrowEvent* pEvent = (cThrowEvent*)g_AIEventPool.Allocate(sizeof(cThrowEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cThrowEvent(this, 0x200);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x1FC), nOwner);
+    }
 }
 
 // retail 821EF778

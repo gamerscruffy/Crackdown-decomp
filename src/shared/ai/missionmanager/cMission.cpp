@@ -139,13 +139,22 @@ public:
     void Unknown821EABC0(sMissionGraph* pGraph); // retail 821EABC0, declared only
 };
 
-// Finds a graph by name; declared only (PROVISIONAL names).
+// PROVISIONAL: a named graph (only its name is read here).
+struct sNamedGraph
+{
+    unsigned char m_Unknown00[0x18];
+    Fun_Runtime::cString m_sName; // +0x18
+};
+// Finds a graph by name (PROVISIONAL names).
 class cGraphLookup
 {
 public:
     int RetGraph(const Fun_Runtime::cString& rName); // retail 821C4CF0
-    unsigned char m_Unknown00[0x140];
-    cGraphRunner* m_pUnknown140; // +0x140
+    unsigned char m_Unknown00[0x60];
+    sNamedGraph** m_ppEnd; // +0x60
+    unsigned char m_Unknown64[0x70 - 0x64];
+    sNamedGraph* m_apGraphs[(0x140 - 0x70) / 4]; // +0x70
+    cGraphRunner* m_pUnknown140;                 // +0x140
 };
 struct sGraphOwner
 {
@@ -153,6 +162,24 @@ struct sGraphOwner
     cGraphLookup* m_pGraphs; // +0x158
 };
 extern sGraphOwner* g_pGraphOwner; // retail 82DE2368
+
+// retail 821C4CF0: the name is cut at the first '.'
+int cGraphLookup::RetGraph(const Fun_Runtime::cString& rName)
+{
+    Fun_Runtime::cString::size_type nDot = rName.find(L'.');
+    Fun_Runtime::cString sKey;
+    if (nDot != Fun_Runtime::cString::npos)
+        sKey = Fun_Runtime::cString(rName.substr(0, nDot));
+    else
+        sKey = rName;
+    for (sNamedGraph** pp = m_apGraphs; pp != m_ppEnd; ++pp)
+    {
+        sNamedGraph* pGraph = *pp;
+        if (pGraph->m_sName == sKey)
+            return reinterpret_cast<int>(pGraph);
+    }
+    return 0;
+}
 
 // retail 82201510
 void cMission::SetGraphName(const char* pName)

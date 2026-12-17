@@ -4,6 +4,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "cAnimationProfile.h"
+#include <string.h>
 #include "rws/eventhandler.h"
 #include "rws/message.h"
 
@@ -23,15 +24,61 @@ Fun_Runtime::cClass* g_pClass_cAnimationProfile = cAnimationProfile::StaticCreat
 // retail 82B0E5A0: static initialiser registering the class with the RWS class factory (object 82E07352).
 RWS_REGISTERCLASS(cAnimationProfile, 0x5C);
 
-extern void sub_82214238(void* pThis, const RWS::CAttributePacket& attr); // retail 82214238
+extern const unsigned int* sub_82712760(const RWS::RWSGUID& guid, const char** ppType, int nUnknown,
+                                        const char** ppName);      // retail 82712760 (loaded resource by GUID)
+extern void sub_82214090(int* pSlot, int* pAnim, const char* pName); // retail 82214090 (map and id from a name)
 extern void sub_82710028(void* pId);                                       // retail 82710028: releases an event id
+
+// retail 82214238: every resource entry of the packet is filed by the set and id its name encodes.
+void cAnimationProfile::LoadAnimations(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 0)
+        {
+            const RWS::RWSGUID guid = RWS::ReadEntryGuid(*cursor.m_pEntry);
+            const char* pType;
+            const char* pName;
+            const unsigned int* pResource = sub_82712760(guid, &pType, 0, &pName);
+            if (pResource != 0)
+            {
+                if (strcmp(pType, "B_PANIM") == 0)
+                {
+                    int nSet;
+                    int nAnim;
+                    sub_82214090(&nSet, &nAnim, pName);
+                    m_aAnims[nSet][nAnim].m_pAnim = const_cast<unsigned int*>(pResource);
+                }
+                else if (strcmp(pType, "rwID_ANIMEVENTS") == 0 || strcmp(pType, "AEV") == 0)
+                {
+                    int nSet;
+                    int nAnim;
+                    sub_82214090(&nSet, &nAnim, pName);
+                    sAnimResource& entry = m_aAnims[nSet][nAnim];
+                    entry.m_aEvents[0] = pResource[0];
+                    entry.m_aEvents[1] = pResource[1];
+                }
+            }
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    // The second set takes the first set's animation 1001 when there is one.
+    if (m_aAnims[0][1001].m_pAnim != 0)
+        m_aAnims[1][1001].m_pAnim = m_aAnims[0][1001].m_pAnim;
+}
 
 // retail 82213E88: entry 0 of both maps takes the default scale and type and is flagged; then the two events
 // (type 0: sent at once, keeping the reply's data at +0x58; type 1: linked to the handler at +0x18).
 void cAnimationProfile::HandleAttributes(const RWS::CAttributePacket& attr)
 {
     char* p = (char*)this;
-    sub_82214238(this, attr);
+    LoadAnimations(attr);
 
     SetScale(0, 0, 1.0f);
     SetType(0, 0, *(const float*)((const char*)&g_ProfileDefaults + 0x10));

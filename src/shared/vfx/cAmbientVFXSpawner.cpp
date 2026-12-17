@@ -6,6 +6,7 @@
 #include "rws/attributes.h"
 #include "fundamental/inplace.h"
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
+#include "fundamental/Matrix.h"
 
 extern char Data_8207CAA8[]; // retail 8207CAA8 (empty string)
 
@@ -23,6 +24,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
 
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D6A70
+    void HandleSystemAttributes(const RWS::CAttributePacket& attr);   // retail 825D6BB0, PROVISIONAL name
 
     unsigned char m_Unknown18[0x20 - 0x18];
     float m_fMatrix[16];              // +0x20 (member names PROVISIONAL)
@@ -52,7 +54,30 @@ cAmbientVFXSpawner::cAmbientVFXSpawner(const RWS::CAttributePacket& attr)
     ++g_ppAmbientVFXSpawnerEnd;
 }
 
-extern void sub_825D6BB0(cAmbientVFXSpawner* pThis, const RWS::CAttributePacket& attr);
+extern float g_fUnknown82BA8634; // retail 82BA8634
+extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+
+// retail 825D6BB0. PROVISIONAL name: only caller is HandleAttributes; reads the "CSystemCommands" transform.
+void cAmbientVFXSpawner::HandleSystemAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        float fScale = g_fUnknown82BA8634;
+        if (cursor.m_pEntry->m_nType == 1)
+        {
+            *reinterpret_cast<Fun_Runtime::Mtx*>(m_fMatrix) = sub_8213BB60(*cursor.m_pEntry);
+            for (int nRow = 0; nRow < 3; ++nRow)
+                for (int i = 0; i < 4; ++i)
+                    m_fMatrix[nRow * 4 + i] *= fScale;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
 
 // retail 825D6A70
 void cAmbientVFXSpawner::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -68,7 +93,7 @@ void cAmbientVFXSpawner::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
-    sub_825D6BB0(this, attr);
+    HandleSystemAttributes(attr);
 
     void* pEffect = reinterpret_cast<void*>(m_nUnknown7C);
     if (pEffect)

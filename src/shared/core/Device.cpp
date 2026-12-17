@@ -4,14 +4,29 @@
 
 extern void DevicePrint(const char* szMessage); // retail 82299000
 
+// PROVISIONAL names: the display settings, only the dimensions being identified (by the video modes chosen).
 struct sDeviceParams
 {
-    BYTE m_Unknown00[0x60];
+    int m_nWidth;        // +0x00
+    int m_nHeight;       // +0x04
+    DWORD m_nFormat;     // +0x08
+    int m_nFrontWidth;   // +0x0C
+    int m_nFrontHeight;  // +0x10
+    DWORD m_nFormat14;   // +0x14
+    DWORD m_nUnknown18;  // +0x18
+    DWORD m_nUnknown1C;  // +0x1C
+    DWORD m_nUnknown20;  // +0x20
+    DWORD m_nFormat24;   // +0x24
+    DWORD m_nUnknown28;  // +0x28
+    DWORD m_nRefreshRate; // +0x2C
+    DWORD m_nUnknown30;  // +0x30
+    DWORD m_aUnknown34[4]; // +0x34
+    DWORD m_aUnknown44[7]; // +0x44
 };
 
 extern DWORD SKCoreStart(void* pMemoryFuncs);             // retail 82AA9BA8
-extern void* GraphicsInitialize();                       // retail 829306B8
-extern void GraphicsParamsInit(sDeviceParams* pParams, int nMode); // retail 8292FCD0
+DWORD GraphicsInitialize();                              // retail 829306B8
+void GraphicsParamsInit(sDeviceParams* pParams, int nMode);    // retail 8292FCD0
 DWORD SKGraphicsPreStart(sDeviceParams* pParams);        // retail 8294D998
 DWORD SKGraphicsStart(sDeviceParams* pParams);           // retail 8294D7C0
 
@@ -22,7 +37,8 @@ extern DWORD SKCoreStop();       // retail 82AA9C48
 
 struct sDeviceGlobals
 {
-    BYTE m_Unknown00[0xB8];
+    int m_nUnknown00;  // +0x00
+    BYTE m_Unknown04[0xB8 - 4];
     sDeviceParams m_Params; // +0xB8
 };
 extern sDeviceGlobals g_Device; // retail 82D07F98
@@ -30,6 +46,134 @@ extern sDeviceGlobals g_Device; // retail 82D07F98
 extern DWORD GraphicsAttach();                            // retail 8292FFF0
 extern void GraphicsSetParams(sDeviceParams* pParams);    // retail 82930158
 extern DWORD GraphicsOpenWithParams(sDeviceParams* pParams); // retail 82930930
+
+extern DWORD g_nUnknown82D07F84; // retail 82D07F84 PROVISIONAL name: picks the second surface format
+extern int g_i_82D07F88;         // retail 82D07F88: set once the display settings are filled in
+
+// retail 8292FCD0 (PROVISIONAL name): the display settings for a chosen video mode; 6 follows the console's.
+__declspec(noinline) void GraphicsParamsInit(sDeviceParams* pParams, int nMode)
+{
+    pParams->m_nFormat = 0x18280186;
+    pParams->m_nUnknown1C = 0;
+    pParams->m_nFormat14 = 0x28280106;
+    pParams->m_nUnknown18 = 1;
+    pParams->m_nUnknown20 = 1;
+    pParams->m_nFormat24 = g_nUnknown82D07F84 ? 0x1A220197 : 0x2D200196;
+    pParams->m_nUnknown30 = 1;
+    pParams->m_nUnknown28 = 0;
+    memset(pParams->m_aUnknown34, 0, sizeof(pParams->m_aUnknown34));
+
+    switch (nMode)
+    {
+    case 6:
+    {
+        XVIDEO_MODE mode;
+        XGetVideoMode(&mode);
+        if (mode.dwDisplayHeight == 1080 && mode.fIsInterlaced)
+        {
+            pParams->m_nHeight = 1080;
+            pParams->m_nFrontHeight = 1080;
+            pParams->m_nWidth = 1920;
+            pParams->m_nFrontWidth = 1920;
+            pParams->m_nRefreshRate = 60;
+        }
+        else if (mode.dwDisplayHeight == 720 && !mode.fIsInterlaced)
+        {
+            pParams->m_nHeight = 720;
+            pParams->m_nFrontHeight = 720;
+            pParams->m_nWidth = 1280;
+            pParams->m_nFrontWidth = 1280;
+            pParams->m_nRefreshRate = 60;
+        }
+        else
+        {
+            pParams->m_nWidth = 640;
+            pParams->m_nFrontWidth = 640;
+            pParams->m_nHeight = 480;
+            pParams->m_nFrontHeight = 480;
+            pParams->m_nRefreshRate = 60;
+        }
+        break;
+    }
+    case 3:
+        pParams->m_nWidth = 720;
+        pParams->m_nHeight = 480;
+        pParams->m_nFrontWidth = 720;
+        pParams->m_nFrontHeight = 480;
+        pParams->m_nRefreshRate = 60;
+        break;
+    case 0:
+    case 2:
+        pParams->m_nWidth = 640;
+        pParams->m_nHeight = 480;
+        pParams->m_nFrontWidth = 640;
+        pParams->m_nFrontHeight = 480;
+        pParams->m_nRefreshRate = 60;
+        break;
+    case 1:
+        pParams->m_nWidth = 640;
+        pParams->m_nHeight = 576;
+        pParams->m_nFrontWidth = 640;
+        pParams->m_nFrontHeight = 576;
+        pParams->m_nRefreshRate = 50;
+        break;
+    case 4:
+    case 5:
+        pParams->m_nFrontHeight = 720;
+        pParams->m_nFrontWidth = 1280;
+        pParams->m_nHeight = 720;
+        pParams->m_nWidth = 1280;
+        pParams->m_nRefreshRate = 60;
+        break;
+    }
+    memset(pParams->m_aUnknown44, 0, sizeof(pParams->m_aUnknown44));
+}
+
+// retail 829306B8 (PROVISIONAL name): fills in the default display settings for the console's video mode.
+DWORD GraphicsInitialize()
+{
+    memset(&g_Device, 0, sizeof(g_Device));
+
+    sDeviceParams& params = g_Device.m_Params;
+    g_Device.m_nUnknown00 = 1;
+    params.m_nFormat = 0x18280186;
+    params.m_nFormat14 = 0x28280106;
+    params.m_nUnknown18 = 1;
+    params.m_nUnknown1C = 0;
+    params.m_nUnknown20 = 1;
+    params.m_nFormat24 = g_nUnknown82D07F84 ? 0x1A220197 : 0x2D200196;
+    params.m_nUnknown30 = 1;
+    params.m_nUnknown28 = 0;
+    memset(params.m_aUnknown34, 0, sizeof(params.m_aUnknown34));
+
+    XVIDEO_MODE mode;
+    XGetVideoMode(&mode);
+    if (mode.dwDisplayHeight == 1080 && mode.fIsInterlaced)
+    {
+        params.m_nWidth = 1920;
+        params.m_nHeight = 1080;
+        params.m_nFrontWidth = 1920;
+        params.m_nFrontHeight = 1080;
+    }
+    else if (mode.dwDisplayHeight == 720 && !mode.fIsInterlaced)
+    {
+        params.m_nWidth = 1280;
+        params.m_nHeight = 720;
+        params.m_nFrontWidth = 1280;
+        params.m_nFrontHeight = 720;
+    }
+    else
+    {
+        params.m_nWidth = 640;
+        params.m_nHeight = 480;
+        params.m_nFrontWidth = 640;
+        params.m_nFrontHeight = 480;
+    }
+    params.m_nRefreshRate = 60;
+    memset(params.m_aUnknown44, 0, sizeof(params.m_aUnknown44));
+    g_i_82D07F88 = 1;
+    return TRUE;
+}
 
 namespace Device
 {
@@ -94,7 +238,7 @@ DWORD SKGraphicsStart(sDeviceParams* pParams) // retail 8294D7C0
 
 __declspec(noinline) DWORD SKGraphicsPreStart(sDeviceParams* pParams) // retail 8294D998
 {
-    *(int*)&pParams->m_Unknown00[0x30] = 0x80000000;
-    *(int*)&pParams->m_Unknown00[0x28] = 0;
+    pParams->m_nUnknown30 = 0x80000000;
+    pParams->m_nUnknown28 = 0;
     return TRUE;
 }

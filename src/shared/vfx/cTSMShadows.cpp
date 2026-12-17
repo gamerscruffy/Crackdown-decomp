@@ -5,13 +5,46 @@
 #include <stdio.h>
 #include <wchar.h>
 
+// PROVISIONAL class and method names: the effect objects the shadows own, one method per permutation builder.
+class cTSMShader
+{
+public:
+    void Compile(const char* szFile, const char* szVertexShader, const char* szPixelShader, void* pVertexShader,
+                 void* pPixelShader); // retail 825B0218
+    void CreateSkinned(bool bShadowDepth);                                   // retail 825BF430
+    void CreateSkinnedFourMaps(bool bShadowDepth);                           // retail 825BF7A0
+    void CreateReceive(bool bShadowDepth, bool bEarlyOut, int nFilter);      // retail 825BDDB8
+    void CreateReceiveFourMaps(bool bShadowDepth, bool bEarlyOut, int nFilter); // retail 825BE030
+    void CreateFarClip(bool bEarlyOut, bool bSingle, int nFilter);           // retail 825BE2E0
+    void CreateReversed(bool bEarlyOut, int nFilter);                        // retail 825BE488
+    void CreateFalloff(bool bEarlyOut, int nFilter);                         // retail 825BE600
+    void CreateTwoMaps(bool bEarlyOut, bool bFalloff, int nFilter);          // retail 825BE778
+
+    unsigned char m_Unknown00[0x3C];
+    void* m_pVertexShader;      // +0x3C
+    void* m_pPixelShader;       // +0x40
+    unsigned char m_Unknown44[0x54 - 0x44];
+    const char* m_szDefines;    // +0x54
+};
+
 // Partial layout: only the members the console commands touch. Total size not known yet.
 class cTSMShadows
 {
 public:
-    void CreateShaders(); // retail 825CB6F0 (PROVISIONAL name; not yet decompiled). Rebuilds the TSM shaders.
+    void CreateShaders(); // retail 825CB6F0 (PROVISIONAL name). Rebuilds the TSM shaders.
 
-    unsigned char m_Unknown000[0x5D4];
+    cTSMShader* m_pStatic;          // 0x00 PROVISIONAL names from here to 0x28
+    cTSMShader* m_pSkinned;         // 0x04
+    cTSMShader* m_pStaticFourMaps;  // 0x08
+    cTSMShader* m_pSkinnedFourMaps; // 0x0C
+    cTSMShader* m_pReceive;         // 0x10
+    cTSMShader* m_pReceiveFourMaps; // 0x14
+    cTSMShader* m_pUnknown18;       // 0x18
+    cTSMShader* m_pFarClip;         // 0x1C
+    cTSMShader* m_pReversed;        // 0x20
+    cTSMShader* m_pFalloff;         // 0x24
+    cTSMShader* m_pTwoMaps;         // 0x28
+    unsigned char m_Unknown02C[0x5D4 - 0x2C];
     int m_nDebugFace;          // 0x5D4 "tsmdebugface" (-1 = off)
     unsigned char m_Unknown5D8[0x4];
     int m_nMapSize;            // 0x5DC "tsmmapsize"
@@ -103,6 +136,25 @@ void ConsoleCmd_tsmdepthbias(void* pObject, wchar_t* pArgs)
 void ConsoleCmd_tsmslopescale(void* pObject, wchar_t* pArgs)
 {
     ((cTSMShadows*)pObject)->m_fSlopeScale = (float)_wtof(pArgs);
+}
+
+// retail 825CB6F0
+void cTSMShadows::CreateShaders()
+{
+    m_pStatic->m_szDefines = m_bShadowDepth ? "USE_SHADOWMAP_DEPTH" : 0;
+    m_pStatic->Compile("d:\\vfx\\shader_tsm.fx", "vsStaticTSM", m_bShadowDepth ? 0 : "psTSM",
+                       &m_pStatic->m_pVertexShader, &m_pStatic->m_pPixelShader);
+    m_pSkinned->CreateSkinned(m_bShadowDepth);
+    m_pStaticFourMaps->m_szDefines = m_bShadowDepth ? "USE_SHADOWMAP_DEPTH;USE_FOUR_MAPS" : "USE_FOUR_MAPS";
+    m_pStaticFourMaps->Compile("d:\\vfx\\shader_tsm.fx", "vsStaticTSM", m_bShadowDepth ? 0 : "psTSM",
+                               &m_pStaticFourMaps->m_pVertexShader, &m_pStaticFourMaps->m_pPixelShader);
+    m_pSkinnedFourMaps->CreateSkinnedFourMaps(m_bShadowDepth);
+    m_pReceive->CreateReceive(m_bShadowDepth && !m_bProcessDepth, m_bEarlyOut, m_anFilter[0]);
+    m_pReceiveFourMaps->CreateReceiveFourMaps(m_bShadowDepth && !m_bProcessDepth, m_bEarlyOut, m_anFilter[0]);
+    m_pFarClip->CreateFarClip(m_bEarlyOut, m_nMulti == 1, m_anFilter[0]);
+    m_pReversed->CreateReversed(m_bEarlyOut, m_anFilter[1]);
+    m_pFalloff->CreateFalloff(m_bEarlyOut, m_anFilter[2]);
+    m_pTwoMaps->CreateTwoMaps(m_bEarlyOut, static_cast<unsigned int>(m_nMulti) < 3, m_anFilter[0]);
 }
 
 // retail 825CB890: console command "tsmfilter".

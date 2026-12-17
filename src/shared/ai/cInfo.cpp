@@ -1,7 +1,9 @@
 // z:\rtw\depts\prog\libraries\shared\ai\cInfo.cpp (part: only the RWS class registration so far)
 #include "ai/cInfo.h"
+#include "rws/attributes.h"
 #include "fundamental/cHashTable.h"
 #include <ctype.h>
+#include <string.h>
 
 // retail 82AFC858: static initialiser registering the class with the RWS class factory (object 82DEC6E6).
 RWS_REGISTERCLASS(cInfo, 0x30);
@@ -16,6 +18,98 @@ RWS::CAttributeHandler* cInfo::MakeNew(const RWS::CAttributePacket& attr)
     cInfo* pInfo = new((eMemType)0x11, __FILE__, 50) cInfo();
     pInfo->HandleAttributes(attr);
     return 0;
+}
+
+extern bool sub_8270E340(const RWS::CAttributePacket& attr);             // retail 8270E340
+extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+extern void sub_82185FF0(Fun_Runtime::Mtx& m);                            // retail 82185FF0
+extern unsigned int g_nLongestName_82DE2378;                              // retail 82DE2378
+extern unsigned int g_nNameBytes_82DE237C;                                // retail 82DE237C
+
+static float SwapInfoFloat(const unsigned int* pData)
+{
+    const unsigned char* p = reinterpret_cast<const unsigned char*>(pData);
+    union
+    {
+        unsigned int n;
+        float f;
+    } u;
+    u.n = (p[3] << 24) | (p[2] << 16) | (p[1] << 8) | p[0];
+    return u.f;
+}
+
+// retail 8215A6A8
+void cInfo::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "cInfo";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        switch (cursor.m_pEntry->m_nType)
+        {
+        case 0:
+        {
+            if (!sub_8270E340(attr))
+                Unregister();
+            const char* pSource = reinterpret_cast<const char*>(cursor.m_pEntry->m_Data);
+            const size_t nSize = strlen(pSource) + 1;
+            char* pName = static_cast<char*>(operator new(nSize, (eMemType)0x11, __FILE__, 135));
+            m_pName = pName;
+            if (nSize != 0)
+            {
+                strncpy(pName, pSource, nSize - 1);
+                pName[nSize - 1] = 0;
+            }
+            const unsigned int nLength = strlen(pSource);
+            if (g_nLongestName_82DE2378 < nLength)
+                g_nLongestName_82DE2378 = nLength;
+            g_nNameBytes_82DE237C += strlen(pSource);
+            if (strlen(m_pName) != 0)
+                _strupr(const_cast<char*>(m_pName));
+            unsigned int nHash = 0x811C9DC5;
+            for (const unsigned char* p = reinterpret_cast<const unsigned char*>(m_pName); *p; ++p)
+                nHash = (nHash * 0x01000193) ^ *p;
+            const unsigned int nKey = nHash;
+            cInfo*& pSlot = ms_Infos[nKey];
+            if (pSlot != 0)
+            {
+                delete pSlot;
+                pSlot = 0;
+            }
+            ms_Infos[nKey] = this;
+            break;
+        }
+        case 1:
+            m_fUnknown24 = SwapInfoFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 2:
+            m_fUnknown28 = SwapInfoFloat(cursor.m_pEntry->m_Data);
+            break;
+        case 3:
+            m_fUnknown2C = SwapInfoFloat(cursor.m_pEntry->m_Data);
+            break;
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+        {
+            Fun_Runtime::Mtx mWorld = sub_8213BB60(*cursor.m_pEntry);
+            sub_82185FF0(mWorld);
+            *reinterpret_cast<XMVECTOR*>(m_vPosition) = mWorld.m_Matrix.r[3];
+            m_Rotation = Fun_Runtime::Quat(mWorld);
+        }
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
 }
 
 // retail 8215A590: drops the info from the name table (the hash does not lower-case, unlike RetInfoByName's).

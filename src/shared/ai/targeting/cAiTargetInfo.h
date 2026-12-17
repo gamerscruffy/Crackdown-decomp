@@ -35,6 +35,8 @@ struct cUnknown82A13778
 };
 cUnknown82A13778* RetUnknown82A13D68();
 
+extern Fun_Runtime::cClass* g_pClass_cAiTargetInfo; // retail 82DFB478, defined in cAiTargetInfo.cpp
+
 class cAiTargetInfo : public cScriptHost, public Network::cNetRoleObject
 {
 public:

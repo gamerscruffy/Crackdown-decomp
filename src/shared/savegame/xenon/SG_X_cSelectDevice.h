@@ -9,6 +9,24 @@
 
 #include <xtl.h>
 #include "fundamental/Memory.h"
+#include "live/utility/XL_U_cUpdate.h"
+
+namespace Live
+{
+
+// PROVISIONAL name (class and member): the unidentified 0x18-byte Live singleton (accessor retail 824593D8, vtable
+// 820ACBC8) that owns an XNOTIFY_SYSTEM listener. Only what ShowSelector uses is declared.
+class cSystemListener : public virtual cUpdate
+{
+public:
+    virtual ~cSystemListener();
+    static cSystemListener& Instance(); // retail 824593D8
+
+    HANDLE m_hNotification; // +0x08
+    bool m_bUIShowing;      // +0x0C PROVISIONAL name: the selector waits while set
+};
+
+} // namespace Live
 
 namespace SaveGame
 {
@@ -43,7 +61,7 @@ public:
 
     // PROVISIONAL name: waits for the device selector UI (state 2) and reports the outcome.
     void Update(); // retail 82551998
-    void ShowSelector(); // retail 82551A88 PROVISIONAL name (not written yet): opens XShowDeviceSelectorUI
+    void ShowSelector(); // retail 82551A88 PROVISIONAL name: opens XShowDeviceSelectorUI
 
     bool m_bFlag04;                      // +0x04 set once a device was chosen; cleared when a save is found corrupt
     XCONTENTDEVICEID m_DeviceID;         // +0x08 PROVISIONAL name: filled by XShowDeviceSelectorUI

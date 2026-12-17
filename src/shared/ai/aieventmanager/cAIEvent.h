@@ -170,7 +170,7 @@ public:
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; } // +0x04 retail 8213FF58 (no .pdata)
     virtual const char* RetName() const { return ms_apEventTypeNames[m_nType]; } // +0x10 retail 8213FF70 (no .pdata)
-    virtual Fun_Runtime::cString RetDebugString();  // +0x14 retail 821E5610 (not decompiled)
+    virtual Fun_Runtime::cString RetDebugString();  // +0x14 retail 821E5610
     // +0x18 retail 821E55B0, PROVISIONAL name: true when the subscription's +0x28 equals this event's source.
     virtual bool MatchesSubscription(const cAIEventSubscription* pSubscription);
     virtual bool HasSource() const { return RetSource() != 0; } // +0x1C retail 8213FF90 (no .pdata) PROVISIONAL name

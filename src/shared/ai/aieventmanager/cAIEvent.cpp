@@ -10,6 +10,8 @@
 #include "cActionFinishedEvents.h"
 #include "cFireEvents.h"
 #include "cZoneEvent.h"
+#include "ai/targeting/cAiTargetInfo.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
 // cScriptHost is embedded at +0x20 of the AI character; null stays null (ORIGINAL BUG: the +0x9D8 load then faults).
 static inline char* SourceCharacter(cScriptHost* pSource)
@@ -194,4 +196,29 @@ cZoneEvent::cZoneEvent(eAIEventType nType, cScriptHost* pSource, cGameBase* pEnt
       m_pEntity(pEntity),
       m_bEntered(bEntered)
 {
+}
+
+// retail 821E5610
+Fun_Runtime::cString cAIEvent::RetDebugString()
+{
+    Fun_Runtime::cString sResult;
+    cScriptHost* pSource = RetSource();
+    if (pSource)
+    {
+        if (pSource->IsA(*g_pClass_cNonGameBase))
+        {
+            sResult += Fun_Runtime::cString(pSource->RetName());
+            sResult += L": ";
+        }
+        else if (pSource->IsA(*g_pClass_cAiTargetInfo))
+        {
+            // the first word of the target stack is the target entity; its cScriptHost base is at +0x20
+            char* pEntity = *reinterpret_cast<char**>(static_cast<cAiTargetInfo*>(RetSource())->m_pTargetStack);
+            sResult += Fun_Runtime::cString(reinterpret_cast<cScriptHost*>(pEntity + 0x20)->RetName());
+            sResult += L": ";
+        }
+    }
+    sResult += L": ";
+    sResult += Fun_Runtime::cString(RetName());
+    return sResult;
 }

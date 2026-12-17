@@ -17,6 +17,10 @@ struct sResourceInfoPlaceholder
 {
     unsigned char m_Unknown00[0x11C];
     wchar_t m_szName[1]; // +0x11C
+    unsigned char m_Unknown120[0x16C - 0x120];
+    int m_nUnknown16C;   // +0x16C PROVISIONAL name
+
+    void Release(); // retail 8253D5A0 PROVISIONAL name: called with the render thread stopped
 };
 
 class CResource
@@ -26,7 +30,7 @@ public:
     virtual void AssociatePrototype(ResourceManager::cStreamingResourceClient* pClient); // +0x04 Burn's name (its first introduced virtual)
     virtual void Virtual_08();
     virtual int Virtual_0C(); // +0x0C PROVISIONAL name: non-zero once the resource has loaded (retail 82394530)
-    virtual void Virtual_10();
+    virtual void Virtual_10(bool bForce); // +0x10 PROVISIONAL name: asks the resource to load
     virtual void Virtual_14();
     virtual void Virtual_18();
     virtual bool Virtual_1C(); // +0x1C PROVISIONAL name: tested by the prototype code before it keeps the resource
