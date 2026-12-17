@@ -42,6 +42,76 @@ static inline bool GetStateAnimId(unsigned char nState, int& nId)
     return false;
 }
 
+// retail 82215568
+void cAnimRequestTrackActions::SetTrackRate(cCharacterAnimation* pAnim, int nId, float fDuration)
+{
+    float fRate = 0.0f;
+    if (fDuration > 0.0001f)
+        fRate = **((sAnimEntryTable*)pAnim->m_pRates)->FindScale(1, nId) / fDuration;
+    int nTrack;
+    if ((short)pAnim->m_nUnknown418 == nId)
+        nTrack = 4;
+    else if ((short)pAnim->m_nUnknown4C8 == nId)
+        nTrack = 5;
+    else
+        return;
+    *(float*)((char*)pAnim + 0x100 + nTrack * 0xB0) = fRate;
+}
+
+// retail 822251E0
+void cAnimRequest7AActions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (args.m_nVariant == 0x7A && PlayRequest7A(pAnim, args))
+        args.m_nVariant = -1;
+}
+
+// retail 82225238
+bool cAnimRequest7AActions::PlayRequest7A(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    sAnimPlaySource* pSource = pAnim->m_pUnknown20;
+    if (!pSource)
+        return false;
+    if (m_nUnknown0A != pSource->m_nUnknown1C)
+    {
+        m_nUnknown0A = (unsigned short)pSource->m_nUnknown1C;
+        m_nUnknown08++;
+        if (m_nUnknown08 > 1)
+            m_nUnknown08 = 0;
+    }
+    sAnimPlayInfo info;
+    int nId = 0xF3D + m_nUnknown08;
+    info.m_nUnknown00 = pAnim->m_pUnknown20->m_nUnknown1C;
+    info.m_nUnknown04 = (unsigned short)(__int64)(pAnim->m_pUnknown20->m_fUnknown20 * 100.0f);
+    info.m_nUnknown06 = (unsigned char)(__int64)(pAnim->m_pUnknown20->m_fUnknown24 * 100.0f);
+    info.m_bUnknown07 = pAnim->m_pUnknown20->m_nUnknown2C == 0;
+    pAnim->Play82219838(nId, (unsigned char)args.m_nVariant, &info, args.m_pTarget, pAnim->m_nUnknown28,
+                        g_ProfileDefaults.m_fBlend, true, false);
+    return true;
+}
+
+// retail 822254B8
+void cAnimRequest1DActions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x1D:
+        if (!PlayAnim5DE(pAnim, args))
+            return;
+        break;
+    case 0x1E:
+        if (!PlayAnim5E3(pAnim, args))
+            return;
+        break;
+    case 0x1F:
+        if (!PlayAnim5E8(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}
+
 // retail 82225540
 bool cStanceAnimActions::PlayAnim5DE(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -78,6 +148,49 @@ bool cStanceAnimActions::PlayAnim5E8(cCharacterAnimation* pAnim, const sAnimActi
     return true;
 }
 
+// retail 82225EE8
+void cAnimRequest20Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x20:
+        if (!PlayAnim641(pAnim, args))
+            return;
+        break;
+    case 0x21:
+        if (!PlayRequest21(pAnim, args))
+            return;
+        break;
+    case 0x22:
+        if (!PlayAnim643(pAnim, args))
+            return;
+        break;
+    case 0x23:
+        if (!PlayRequest23(pAnim, args))
+            return;
+        break;
+    case 0x24:
+        if (!PlayRequest24(pAnim, args))
+            return;
+        break;
+    case 0x25:
+        if (!PlayRequest25(pAnim, args))
+            return;
+        break;
+    case 0x26:
+        if (!PlayAnim656(pAnim, args))
+            return;
+        break;
+    case 0x27:
+        if (!PlayAnim657(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}
+
 // retail 82225FD8
 bool cRunWalkAnimActions::PlayAnim641(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -89,6 +202,63 @@ bool cRunWalkAnimActions::PlayAnim641(cCharacterAnimation* pAnim, const sAnimAct
 bool cRunWalkAnimActions::PlayAnim643(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
     pAnim->Play(0x643, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, 0.0f, true, true);
+    return true;
+}
+
+// retail 822260E0
+bool cAnimRequest20Actions::PlayRequest23(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    float fTime = GetAnimationTime();
+    if (pAnim->m_pOwner->m_nFlags18C8 & 1)
+    {
+        pAnim->Play(0x644, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, 0.0f, true, true);
+        pAnim->Apply8221AE18(0x644, fTime);
+    }
+    else
+    {
+        float fRate = ((sAnimEntryTable*)pAnim->m_pRates)->Rate(0, 0x644);
+        pAnim->Play6Ids(args.m_nUnknown0C, args.m_nUnknown08, args.m_pTarget, fTime, fRate,
+                        g_pAnimRateGlobals->m_fUnknown144, g_pAnimRateGlobals->m_fUnknown140, 0x644, 0x647, 0x649,
+                        0x648, 0x645, 0x646, (unsigned char)args.m_nVariant);
+    }
+    return true;
+}
+
+// retail 822261F8
+bool cAnimRequest20Actions::PlayRequest24(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    float fTime = GetAnimationTime();
+    if (pAnim->m_pOwner->m_nFlags18C8 & 1)
+    {
+        pAnim->Play(0x64A, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, 0.0f, true, true);
+        pAnim->Apply8221AE18(0x64A, fTime);
+    }
+    else
+    {
+        float fRate = ((sAnimEntryTable*)pAnim->m_pRates)->Rate(0, 0x64A);
+        pAnim->Play6Ids(args.m_nUnknown0C, args.m_nUnknown08, args.m_pTarget, fTime, fRate,
+                        g_pAnimRateGlobals->m_fUnknown144, g_pAnimRateGlobals->m_fUnknown140, 0x64A, 0x64D, 0x64F,
+                        0x64E, 0x64B, 0x64C, (unsigned char)args.m_nVariant);
+    }
+    return true;
+}
+
+// retail 82226310
+bool cAnimRequest20Actions::PlayRequest25(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    float fTime = GetAnimationTime();
+    if (pAnim->m_pOwner->m_nFlags18C8 & 1)
+    {
+        pAnim->Play(0x650, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, 0.0f, true, true);
+        pAnim->Apply8221AE18(0x650, fTime);
+    }
+    else
+    {
+        float fRate = ((sAnimEntryTable*)pAnim->m_pRates)->Rate(0, 0x650);
+        pAnim->Play6Ids(args.m_nUnknown0C, args.m_nUnknown08, args.m_pTarget, fTime, fRate,
+                        g_pAnimRateGlobals->m_fUnknown144, g_pAnimRateGlobals->m_fUnknown140, 0x650, 0x653, 0x655,
+                        0x654, 0x651, 0x652, (unsigned char)args.m_nVariant);
+    }
     return true;
 }
 
@@ -108,6 +278,37 @@ bool cPropAnimActions::PlayAnim657(cCharacterAnimation* pAnim, const sAnimAction
     pAnim->Play(0x657, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, 0.0f, true, true);
     pAnim->Apply8221AE18(0x657, fTime);
     return true;
+}
+
+// retail 82226E88
+void cAnimRequest28Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x28:
+        if (!PlayAnim6A5(pAnim, args))
+            return;
+        break;
+    case 0x29:
+        if (!PlayAnim6A6(pAnim, args))
+            return;
+        break;
+    case 0x2A:
+        if (!PlayAnim6A7(pAnim, args))
+            return;
+        break;
+    case 0x2B:
+        if (!PlayAnim6A8(pAnim, args))
+            return;
+        break;
+    case 0x2C:
+        if (!PlayAnim6A9(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
 }
 
 // retail 82226F48
@@ -149,6 +350,27 @@ bool cRateAnimActions::PlayAnim6A9(cCharacterAnimation* pAnim, const sAnimAction
     return true;
 }
 
+// retail 82227190
+float cAnimRequest28Actions::Query82227190(cCharacterAnimation* pAnim, float fFrom, float fTo)
+{
+    cAnimationOwner* pOwner = pAnim->m_pOwner;
+    float fLow = pOwner->m_pSpeedRange->m_fValue110;
+    float fHigh = pOwner->m_pSpeedRange->m_fValue118;
+    float fRatio = (pOwner->Query2A4() - fLow) / (fHigh - fLow);
+    if (fRatio > g_ProfileDefaults.m_fScale)
+        fRatio = g_ProfileDefaults.m_fScale;
+    else if (fRatio < g_ProfileDefaults.m_fBlend)
+        fRatio = g_ProfileDefaults.m_fBlend;
+    return (fTo - fFrom) * fRatio + fFrom;
+}
+
+// retail 82227728
+void cAnimRequest1CActions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (args.m_nVariant == 0x1C && PlayAnim57A(pAnim, args))
+        args.m_nVariant = -1;
+}
+
 // retail 82227780
 bool cStanceAnimActions::PlayAnim57A(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -179,6 +401,90 @@ void cRequestAnimActions::PlayAnim0(cCharacterAnimation* pAnim, sAnimActionArgs&
             pAnim->Play82219C80(-1, 0, 0, g_ProfileDefaults.m_fBlend, 0);
         args.m_nUnknown04 = -1;
     }
+}
+
+// retail 8222B230
+void cAnimRequest72Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x72:
+        PlayAnim211(pAnim, args);
+        break;
+    case 0x73:
+        PlayRequest73(pAnim, args);
+        break;
+    case 0x74:
+        PlayAnim205(pAnim, args);
+        break;
+    case 0x75:
+        PlayAnim20D(pAnim, args);
+        break;
+    case 0x76:
+        PlayAnim209(pAnim, args);
+        break;
+    case 0x77:
+        PlayAnim1F5(pAnim, args);
+        break;
+    case 0x78:
+        PlayRequest78(pAnim, args);
+        break;
+    case 0x79:
+        PlayAnim1FE(pAnim, args);
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}
+
+// retail 8222B310
+void cAnimRequest72Actions::PlayRequest73(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    if (pAnim->m_nUnknown2C != 9)
+        return;
+    unsigned char nType = pAnim->m_nUnknown2B;
+    if (nType == 4)
+    {
+        unsigned short nPick = pAnim->m_nUnknown34 % 3;
+        if (nPick == 2)
+            nId = 0x224;
+        else
+            nId = 0x225 + (nPick != 1);
+    }
+    else if (nType == 3 || nType == 8 || nType == 12)
+        nId = 0x232;
+    else if (nType == 2 || nType == 7 || nType == 11)
+        nId = 0x231;
+    else if (nType == 9 || nType == 5)
+        nId = 0x22D + (pAnim->m_nUnknown2A == 3);
+    else if (nType == 10 || nType == 6)
+        nId = 0x22F + (pAnim->m_nUnknown2A == 3);
+    else
+    {
+        unsigned short nPick = pAnim->m_nUnknown34 % 3;
+        int nIdA, nIdB;
+        if (nPick == 2)
+        {
+            nIdB = 0x227;
+            nIdA = 0x22A;
+        }
+        else if (nPick == 1)
+        {
+            nIdB = 0x228;
+            nIdA = 0x22B;
+        }
+        else
+        {
+            nIdB = 0x229;
+            nIdA = 0x22C;
+        }
+        SelectAnimation(pAnim, args, nId, nIdA, nIdB, 0x22F, 0x22D);
+        if (nId == -1)
+            return;
+    }
+    pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
 }
 
 // retail 8222B578
@@ -213,6 +519,55 @@ void cSelectAnimActionsA::PlayAnim205(cCharacterAnimation* pAnim, const sAnimAct
         pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
 }
 
+// retail 8222B818
+void cAnimRequest72Actions::PlayRequest78(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    if (pAnim->m_nUnknown2C != 9)
+        return;
+    unsigned char nType = pAnim->m_nUnknown2B;
+    if (nType == 4)
+    {
+        unsigned short nPick = pAnim->m_nUnknown34 % 3;
+        if (nPick == 2)
+            nId = 0x215;
+        else
+            nId = 0x216 + (nPick != 1);
+    }
+    else if (nType == 3 || nType == 8 || nType == 12)
+        nId = 0x223;
+    else if (nType == 2 || nType == 7 || nType == 11)
+        nId = 0x222;
+    else if (nType == 9 || nType == 5)
+        nId = 0x21E + (pAnim->m_nUnknown2A == 3);
+    else if (nType == 10 || nType == 6)
+        nId = 0x220 + (pAnim->m_nUnknown2A == 3);
+    else
+    {
+        unsigned short nPick = pAnim->m_nUnknown34 % 3;
+        int nIdA, nIdB;
+        if (nPick == 2)
+        {
+            nIdB = 0x218;
+            nIdA = 0x21B;
+        }
+        else if (nPick == 1)
+        {
+            nIdB = 0x219;
+            nIdA = 0x21C;
+        }
+        else
+        {
+            nIdB = 0x21A;
+            nIdA = 0x21D;
+        }
+        SelectAnimation(pAnim, args, nId, nIdA, nIdB, 0x220, 0x21E);
+        if (nId == -1)
+            return;
+    }
+    pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+}
+
 // retail 8222BA80
 void cSelectAnimActionsA::PlayAnim1F5(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -245,11 +600,78 @@ void cSelectAnimActionsA::PlayAnim1FE(cCharacterAnimation* pAnim, const sAnimAct
         pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
 }
 
+// retail 8222EC40
+void cAnimRequest68Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x68:
+        PlayAnim32D(pAnim, args);
+        break;
+    case 0x69:
+        PlayRequest69(pAnim, args);
+        break;
+    case 0x6A:
+        PlayAnim321(pAnim, args);
+        break;
+    case 0x6B:
+        PlayAnim329(pAnim, args);
+        break;
+    case 0x6C:
+        PlayRequest6C(pAnim, args);
+        break;
+    case 0x6D:
+        PlayAnim325(pAnim, args);
+        break;
+    case 0x6E:
+        PlayRequest6E(pAnim, args);
+        break;
+    case 0x6F:
+        PlayRequest6F(pAnim, args);
+        break;
+    case 0x70:
+        PlayAnim34E(pAnim, args);
+        break;
+    case 0x71:
+        PlayAnim34F(pAnim, args);
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}
+
 // retail 8222ED40
 void cSelectAnimActionsB::PlayAnim32D(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
     int nId = -1;
     if (SelectAnimation(pAnim, args, nId, 0x32D, 0x32E, 0x330, 0x32F))
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+}
+
+// retail 8222EDE8
+void cAnimRequest68Actions::PlayRequest69(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bState9 = pAnim->m_nUnknown2C == 9;
+    unsigned char nType = pAnim->m_nUnknown2B;
+    int nPick;
+    if (pAnim->m_bUnknown58 && pAnim->m_nUnknown2A == 4)
+        nPick = 0x340;
+    else if (pAnim->m_bUnknown58 && pAnim->m_nUnknown2A == 3)
+        nPick = 0x33E;
+    else if (pAnim->HasTrackId(0x341) || pAnim->Query8221ADC8(0x342) ||
+             (!pAnim->Query8221ADC8(0x343) && !pAnim->Query8221ADC8(0x344) && bState9 &&
+              (nType == 2 || nType == 7 || nType == 11)))
+        nPick = pAnim->m_nUnknown34 % 2 == 1 ? 0x341 : 0x342;
+    else if (pAnim->Query8221ADC8(0x343) || pAnim->Query8221ADC8(0x344) ||
+             (!pAnim->Query8221ADC8(0x341) && !pAnim->Query8221ADC8(0x342) && bState9 &&
+              (nType == 3 || nType == 8 || nType == 12)))
+        nPick = pAnim->m_nUnknown34 % 2 == 1 ? 0x343 : 0x344;
+    else
+        nPick = pAnim->m_nUnknown2A == 3 ? 0x33D : 0x33F;
+
+    if (SelectAnimation(pAnim, args, nId, nPick, nPick, nPick, nPick))
         pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
 }
 
@@ -259,6 +681,32 @@ void cSelectAnimActionsB::PlayAnim329(cCharacterAnimation* pAnim, const sAnimAct
     int nId = -1;
     if (SelectAnimation(pAnim, args, nId, 0x329, 0x32A, 0x32C, 0x32B))
         pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, pAnim->m_nUnknown28, g_ProfileDefaults.m_fBlend, true, false);
+}
+
+// retail 8222F1A8
+void cAnimRequest68Actions::PlayRequest6C(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bState9 = pAnim->m_nUnknown2C == 9;
+    unsigned char nType = pAnim->m_nUnknown2B;
+    int nPick;
+    if (pAnim->m_bUnknown58 && pAnim->m_nUnknown2A == 4)
+        nPick = 0x338;
+    else if (pAnim->m_bUnknown58 && pAnim->m_nUnknown2A == 3)
+        nPick = 0x336;
+    else if (pAnim->HasTrackId(0x339) || pAnim->Query8221ADC8(0x33A) ||
+             (!pAnim->Query8221ADC8(0x33B) && !pAnim->Query8221ADC8(0x33C) && bState9 &&
+              (nType == 2 || nType == 7 || nType == 11)))
+        nPick = pAnim->m_nUnknown34 % 2 == 1 ? 0x339 : 0x33A;
+    else if (pAnim->Query8221ADC8(0x33B) || pAnim->Query8221ADC8(0x33C) ||
+             (!pAnim->Query8221ADC8(0x339) && !pAnim->Query8221ADC8(0x33A) && bState9 &&
+              (nType == 3 || nType == 8 || nType == 12)))
+        nPick = pAnim->m_nUnknown34 % 2 == 1 ? 0x33B : 0x33C;
+    else
+        nPick = pAnim->m_nUnknown2A == 3 ? 0x335 : 0x337;
+
+    if (SelectAnimation(pAnim, args, nId, nPick, nPick, nPick, nPick))
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
 }
 
 // retail 8222F4C0
@@ -277,6 +725,19 @@ void cSelectAnimActionsB::PlayAnim321(cCharacterAnimation* pAnim, const sAnimAct
         pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
 }
 
+// retail 8222F610
+void cAnimRequest68Actions::PlayRequest6E(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (pAnim->m_bUnknown59)
+        pAnim->Play(0x34D, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+    else
+    {
+        int nId = -1;
+        if (SelectAnimation(pAnim, args, nId, 0x331, 0x332, 0x334, 0x333))
+            pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+    }
+}
+
 // retail 8222F708
 bool cVariantAnimActions::PlayAnim34E(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -291,6 +752,56 @@ bool cVariantAnimActions::PlayAnim34F(cCharacterAnimation* pAnim, const sAnimAct
     if (pAnim->m_bUnknown59)
         return pAnim->Play(0x34D, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
     return pAnim->Play(0x34F, (unsigned char)args.m_nVariant, args.m_pTarget14, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+}
+
+// retail 8222F818
+void cAnimRequest68Actions::PlayRequest6F(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (pAnim->m_bUnknown59)
+    {
+        pAnim->Play(0x34D, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        return;
+    }
+    int nId = -1;
+    bool bState9 = pAnim->m_nUnknown2C == 9;
+    unsigned char nType = pAnim->m_nUnknown2B;
+    int nPick;
+    if (pAnim->m_bUnknown58 && pAnim->m_nUnknown2A == 4)
+        nPick = 0x348;
+    else if (pAnim->m_bUnknown58 && pAnim->m_nUnknown2A == 3)
+        nPick = 0x346;
+    else if (pAnim->Query8221ADC8(0x349) || pAnim->Query8221ADC8(0x34A) ||
+             (!pAnim->Query8221ADC8(0x34C) && !pAnim->Query8221ADC8(0x34B) && bState9 &&
+              (nType == 2 || nType == 7 || nType == 11)))
+        nPick = pAnim->m_nUnknown34 % 2 == 1 ? 0x349 : 0x34A;
+    else if (pAnim->Query8221ADC8(0x34B) || pAnim->Query8221ADC8(0x34C) ||
+             (!pAnim->Query8221ADC8(0x34A) && !pAnim->Query8221ADC8(0x349) && bState9 &&
+              (nType == 3 || nType == 8 || nType == 12)))
+        nPick = pAnim->m_nUnknown34 % 2 == 1 ? 0x34B : 0x34C;
+    else
+        nPick = pAnim->m_nUnknown2A == 3 ? 0x345 : 0x347;
+
+    if (SelectAnimation(pAnim, args, nId, nPick, nPick, nPick, nPick))
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+}
+
+// retail 82232010
+void cAnimRequest35Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x35:
+        if (!PlayAnim515(pAnim, args))
+            return;
+        break;
+    case 0x36:
+        if (!PlayAnim517(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
 }
 
 // retail 82232080
@@ -668,6 +1179,540 @@ bool cGaitAnimActions::PlayAnim4CE(cCharacterAnimation* pAnim, const sAnimAction
     return true;
 }
 
+// retail 822393B8
+void cAnimRequest12Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nUnknown04)
+    {
+    case 0x12:
+        if (pAnim->m_nUnknown38 == 2)
+        {
+            pAnim->Play82219C80(0x76D, 0, pAnim->m_nUnknown960, g_ProfileDefaults.m_fBlend, 0);
+        }
+        else if (pAnim->m_nUnknown38 == 3)
+        {
+            if (!PlayRequest12Grounded(pAnim, args))
+                return;
+        }
+        else if (!PlayRequest12(pAnim, args))
+            return;
+        break;
+    case 0x13:
+    {
+        pAnim->Play82219C80(0x793, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+        int nTrack;
+        if (pAnim->m_nUnknown418 == 0x793)
+            nTrack = 4;
+        else if (pAnim->m_nUnknown4C8 == 0x793)
+            nTrack = 5;
+        else
+            break;
+        *(float*)((char*)pAnim + nTrack * 0xB0 + 0x100) = 2.0f;
+        break;
+    }
+    case 0x14:
+        pAnim->Play82219C80(0x794, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+        break;
+    case 0x15:
+        pAnim->Play82219C80(0x795, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+        break;
+    default:
+        return;
+    }
+    args.m_nUnknown04 = -1;
+}
+
+// retail 8223B540
+void cAnimRequest19Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (args.m_nUnknown04 == 0x19)
+    {
+        int nAnim;
+        if (pAnim->m_nUnknown38 == 2)
+            nAnim = 0x7D1;
+        else if (pAnim->m_nUnknown38 == 3)
+            nAnim = 0x7D2;
+        else
+            nAnim = 0x7D3;
+        pAnim->Play82219C80(nAnim, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+        args.m_nUnknown04 = -1;
+    }
+}
+
+// retail 8223B890
+void cAnimRequest11Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (args.m_nUnknown04 == 0x11)
+    {
+        int nAnim;
+        if (pAnim->m_nUnknown38 == 2)
+            nAnim = 0x709;
+        else if (pAnim->m_nUnknown38 == 3)
+            nAnim = 0x70A;
+        else
+            nAnim = 0x70B;
+        pAnim->Play82219C80(nAnim, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+        args.m_nUnknown04 = -1;
+    }
+}
+
+// retail 8223C210
+void cAnimRequest16Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nAnim;
+    switch (args.m_nUnknown04)
+    {
+    case 0x16:
+        if (pAnim->m_nUnknown38 == 2)
+            nAnim = 0x835;
+        else if (pAnim->m_nUnknown38 == 3)
+            nAnim = pAnim->m_nUnknown5B ? 0x837 : 0x836;
+        else
+            nAnim = 0x838;
+        break;
+    case 0x17:
+        if (pAnim->m_nUnknown38 == 2)
+            nAnim = 0x839;
+        else if (pAnim->m_nUnknown38 == 3)
+            nAnim = 0x83A;
+        else
+            nAnim = 0x83B;
+        break;
+    case 0x18:
+        if (pAnim->m_nUnknown38 == 2)
+            nAnim = 0x83C;
+        else if (pAnim->m_nUnknown38 == 3)
+            nAnim = 0x83D;
+        else
+            nAnim = 0x83E;
+        break;
+    default:
+        return;
+    }
+    pAnim->Play82219C80(nAnim, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+    args.m_nUnknown04 = -1;
+}
+
+// retail 8223CA88
+void cAnimRequest5Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nUnknown04)
+    {
+    case 5:
+        if (!PlayRequest5(pAnim, args))
+            return;
+        break;
+    case 9:
+        if (!PlayRequest9(pAnim, args))
+            return;
+        break;
+    case 0xA:
+        if (!PlayRequestA(pAnim, args))
+            return;
+        break;
+    case 0xB:
+        if (!PlayRequestB(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nUnknown04 = -1;
+}
+
+// retail 8223CB38
+bool cAnimRequest5Actions::PlayRequest5(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (pAnim->m_nUnknown5C)
+    {
+    case 0:
+        PlayPair(pAnim, 0x9C5, 0x9CE, 0);
+        return true;
+    case 1:
+        PlayPair(pAnim, 0x9C6, 0x9CF, 0);
+        return true;
+    case 2:
+        PlayPair(pAnim, 0x9C7, 0x9D0, 0);
+        return true;
+    case 3:
+        PlayPair(pAnim, 0x9C8, 0x9D1, 0);
+        return true;
+    case 4:
+        PlayPair(pAnim, 0x9C9, 0x9D2, 0);
+        return true;
+    case 5:
+        PlayPair(pAnim, 0x9CA, 0x9D3, 0);
+        return true;
+    case 6:
+        PlayPair(pAnim, 0x9CB, 0x9D4, 0);
+        return true;
+    case 7:
+        PlayPair(pAnim, 0x9CC, 0x9D5, 0);
+        return true;
+    case 8:
+        PlayPair(pAnim, 0x9CD, 0x9D6, 0);
+        return true;
+    }
+    return false;
+}
+
+// retail 8223CCE8
+bool cAnimRequest5Actions::PlayRequest9(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nIdA, nIdB;
+    switch (pAnim->m_nUnknown5E)
+    {
+    case 0:
+        nIdA = 0x9D7;
+        nIdB = 0x9E1;
+        break;
+    case 1:
+        nIdA = 0x9D8;
+        nIdB = 0x9E2;
+        break;
+    case 2:
+        nIdA = 0x9D9;
+        nIdB = 0x9E3;
+        break;
+    case 3:
+        nIdA = 0x9DA;
+        nIdB = 0x9E4;
+        break;
+    case 4:
+        nIdA = 0x9DB;
+        nIdB = 0x9E5;
+        break;
+    case 5:
+        nIdA = 0x9DC;
+        nIdB = 0x9E6;
+        break;
+    case 6:
+        nIdA = 0x9DD;
+        nIdB = 0x9E7;
+        break;
+    case 7:
+        nIdA = 0x9DE;
+        nIdB = 0x9E8;
+        break;
+    case 8:
+        nIdA = 0x9DF;
+        nIdB = 0x9E9;
+        break;
+    case 9:
+        nIdA = 0x9E0;
+        nIdB = 0x9EA;
+        break;
+    default:
+        return false;
+    }
+    float fBlend = 0.0f;
+    int nId = nIdA;
+    int nOther = nIdB;
+    if (pAnim->m_bUnknown58)
+    {
+        nId = nIdB;
+        nOther = nIdA;
+    }
+    if ((short)pAnim->m_nUnknown418 == nOther || (short)pAnim->m_nUnknown4C8 == nOther)
+    {
+        float* pScale = *((sAnimEntryTable*)pAnim->m_pRates)->FindScale(1, nOther);
+        fBlend = pAnim->Query8221AEA8(nOther) * *pScale;
+    }
+    float fStep = pAnim->m_fUnknown44;
+    if (!((short)pAnim->m_nUnknown418 == nId || (short)pAnim->m_nUnknown4C8 == nId))
+    {
+        sAnimClipEntry* pEntry = (sAnimClipEntry*)((sAnimEntryTable*)pAnim->m_pRates)->FindScale(1, nId);
+        float fLength = **((sAnimEntryTable*)pAnim->m_pRates)->FindScale(1, nId);
+        m_nEvents = 0;
+        for (int i = 0; i < pEntry->m_nEvents; i++)
+        {
+            if (pEntry->m_pEvents[i].m_nType == 4 && pEntry->m_pEvents[i].m_fTime < fLength)
+                m_nEvents++;
+        }
+    }
+    pAnim->Play82219C80(nId, pAnim->m_nUnknown60, 0, fBlend, 1);
+    pAnim->m_fUnknown4DC = 0.0f;
+    SetTrackRate(pAnim, nId, (float)m_nEvents * fStep);
+    return true;
+}
+
+// retail 8223CFF0
+bool cAnimRequest5Actions::PlayRequestB(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nIdA, nIdB;
+    switch (pAnim->m_nUnknown5E)
+    {
+    case 0:
+        nIdA = 0x9EB;
+        nIdB = 0x9F5;
+        break;
+    case 1:
+        nIdA = 0x9EC;
+        nIdB = 0x9F6;
+        break;
+    case 2:
+        nIdA = 0x9ED;
+        nIdB = 0x9F7;
+        break;
+    case 3:
+        nIdA = 0x9EE;
+        nIdB = 0x9F8;
+        break;
+    case 4:
+        nIdA = 0x9EF;
+        nIdB = 0x9F9;
+        break;
+    case 5:
+        nIdA = 0x9F0;
+        nIdB = 0x9FA;
+        break;
+    case 6:
+        nIdA = 0x9F1;
+        nIdB = 0x9FB;
+        break;
+    case 7:
+        nIdA = 0x9F2;
+        nIdB = 0x9FC;
+        break;
+    case 8:
+        nIdA = 0x9F3;
+        nIdB = 0x9FD;
+        break;
+    case 9:
+        nIdA = 0x9F4;
+        nIdB = 0x9FE;
+        break;
+    default:
+        return false;
+    }
+    PlayPair(pAnim, nIdA, nIdB, 0);
+    pAnim->m_fUnknown4DC = 0.0f;
+    return true;
+}
+
+// retail 8223D1E0
+bool cAnimRequest5Actions::PlayRequestA(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (pAnim->m_nUnknown5E)
+    {
+    case 0:
+        PlayPair(pAnim, 0x9FF, 0xA09, 0);
+        return true;
+    case 1:
+        PlayPair(pAnim, 0xA00, 0xA0A, 0);
+        return true;
+    case 2:
+        PlayPair(pAnim, 0xA01, 0xA0B, 0);
+        return true;
+    case 3:
+        PlayPair(pAnim, 0xA02, 0xA0C, 0);
+        return true;
+    case 4:
+        PlayPair(pAnim, 0xA03, 0xA0D, 0);
+        return true;
+    case 5:
+        PlayPair(pAnim, 0xA04, 0xA0E, 0);
+        return true;
+    case 6:
+        PlayPair(pAnim, 0xA05, 0xA0F, 0);
+        return true;
+    case 7:
+        PlayPair(pAnim, 0xA06, 0xA10, 0);
+        return true;
+    case 8:
+        PlayPair(pAnim, 0xA07, 0xA11, 0);
+        return true;
+    case 9:
+        PlayPair(pAnim, 0xA08, 0xA12, 0);
+        return true;
+    }
+    return false;
+}
+
+// retail 8223F6B0
+void cAnimRequest3Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (args.m_nUnknown04 == 3)
+    {
+        if (PlayRequest3(pAnim, args))
+            args.m_nUnknown04 = -1;
+    }
+    else if (args.m_nUnknown04 == 4)
+    {
+        int nAnim;
+        switch (pAnim->m_nUnknown3C)
+        {
+        case 0: nAnim = 0x8FD; break;
+        case 1: nAnim = 0x8FE; break;
+        case 2: nAnim = 0x8FF; break;
+        default: nAnim = -1; break;
+        }
+        pAnim->Play82219C80(nAnim, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+        args.m_nUnknown04 = -1;
+    }
+}
+
+// retail 82241C68
+void cAnimRequest2Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    if (args.m_nUnknown04 == 0x2 && PlayRequest2(pAnim, args))
+        args.m_nUnknown04 = -1;
+}
+
+// retail 82241CC0
+bool cAnimRequest2Actions::PlayRequest2(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nAnim;
+    if (pAnim->m_nUnknown3C == 1)
+        nAnim = 0x899;
+    else if (pAnim->m_nUnknown3C == 2)
+        nAnim = 0x89A;
+    else
+        return false;
+    pAnim->Play82219C80(nAnim, 0, 0, g_ProfileDefaults.m_fBlend, 0);
+    return true;
+}
+
+// retail 82241EE0
+void cAnimRequestCActions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    bool bDone;
+    if (args.m_nUnknown04 == 0xC)
+        bDone = PlayRequestC(pAnim, args);
+    else if (args.m_nUnknown04 == 0xD)
+    {
+        int nAnim;
+        if (pAnim->m_nUnknown3C == 1)
+            nAnim = 0xA3B;
+        else if (pAnim->m_nUnknown3C == 2)
+            nAnim = 0xA3C;
+        else
+            return;
+        pAnim->Play82219C80(nAnim, 0, 0, 0.0f, 0);
+        SetTrackRate(pAnim, nAnim, pAnim->m_fUnknown40);
+        bDone = true;
+    }
+    else
+        return;
+    if (bDone)
+        args.m_nUnknown04 = -1;
+}
+
+// retail 82241FA8
+bool cAnimRequestCActions::PlayRequestC(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nIdA, nIdB;
+    switch (pAnim->m_nUnknown5D)
+    {
+    case 0:
+        nIdA = 0xA29;
+        nIdB = 0xA32;
+        break;
+    case 1:
+        nIdA = 0xA2A;
+        nIdB = 0xA33;
+        break;
+    case 2:
+        nIdA = 0xA2B;
+        nIdB = 0xA34;
+        break;
+    case 3:
+        nIdA = 0xA2C;
+        nIdB = 0xA35;
+        break;
+    case 4:
+        nIdA = 0xA2D;
+        nIdB = 0xA36;
+        break;
+    case 5:
+        nIdA = 0xA2E;
+        nIdB = 0xA37;
+        break;
+    case 6:
+        nIdA = 0xA2F;
+        nIdB = 0xA38;
+        break;
+    case 7:
+        nIdA = 0xA30;
+        nIdB = 0xA39;
+        break;
+    case 8:
+        nIdA = 0xA31;
+        nIdB = 0xA3A;
+        break;
+    default:
+        return false;
+    }
+    float fBlend = 0.0f;
+    int nId;
+    if ((short)pAnim->m_nUnknown418 == nIdB || (short)pAnim->m_nUnknown4C8 == nIdB)
+        nId = nIdB;
+    else if ((short)pAnim->m_nUnknown418 == nIdA || (short)pAnim->m_nUnknown4C8 == nIdA)
+        nId = nIdA;
+    else
+    {
+        nId = pAnim->m_bUnknown58 ? nIdB : nIdA;
+        int nOther = pAnim->m_bUnknown58 ? nIdA : nIdB;
+        if ((short)pAnim->m_nUnknown418 == nOther || (short)pAnim->m_nUnknown4C8 == nOther)
+        {
+            float* pScale = *((sAnimEntryTable*)pAnim->m_pRates)->FindScale(1, nOther);
+            fBlend = pAnim->Query8221AEA8(nOther) * *pScale;
+        }
+    }
+    pAnim->Play82219C80(nId, 0, 0, fBlend, 0);
+    SetTrackRate(pAnim, nId, pAnim->m_fUnknown40);
+    return true;
+}
+
+// retail 82242B18
+void cAnimRequest5Actions::PlayPair(cCharacterAnimation* pAnim, int nIdA, int nIdB, int nUnused)
+{
+    float fBlend = 0.0f;
+    int nId;
+    if (pAnim->m_bUnknown58)
+    {
+        nId = nIdB;
+        if ((short)pAnim->m_nUnknown418 == nIdA || (short)pAnim->m_nUnknown4C8 == nIdA)
+        {
+            float* pScale = *((sAnimEntryTable*)pAnim->m_pRates)->FindScale(1, nIdA);
+            fBlend = pAnim->Query8221AEA8(nIdA) * *pScale;
+        }
+    }
+    else
+    {
+        nId = nIdA;
+        if ((short)pAnim->m_nUnknown418 == nIdB || (short)pAnim->m_nUnknown4C8 == nIdB)
+        {
+            float* pScale = *((sAnimEntryTable*)pAnim->m_pRates)->FindScale(1, nIdB);
+            fBlend = pAnim->Query8221AEA8(nIdB) * *pScale;
+        }
+    }
+    pAnim->Play82219C80(nId, 0, 0, fBlend, 0);
+}
+
+// retail 82243198
+void cAnimRequestEActions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nUnknown04)
+    {
+    case 0xE:
+        if (!PlayRequestE(pAnim, args))
+            return;
+        break;
+    case 0xF:
+        if (!PlayRequestF(pAnim, args))
+            return;
+        break;
+    case 0x10:
+        if (!PlayRequest10(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nUnknown04 = -1;
+}
+
 // retail 82243898
 bool cStateAnimActions::PlayAnimBBC(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -698,10 +1743,73 @@ bool cStateAnimActions::PlayAnimBDC(cCharacterAnimation* pAnim, const sAnimActio
     }
 }
 
+// retail 82246A70
+void cAnimRequest18Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x18:
+        if (!PlayAnimD49(pAnim, args))
+            return;
+        break;
+    case 0x19:
+        if (!PlayAnimD4B(pAnim, args))
+            return;
+        break;
+    case 0x1A:
+        if (!PlayAnimD4A(pAnim, args))
+            return;
+        break;
+    case 0x1B:
+        if (!PlayRequest1B(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}
+
 // retail 82246B20
 bool cRunWalkAnimActions::PlayAnimD49(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
     pAnim->Play(0xD49, (unsigned char)args.m_nVariant, pAnim->m_pOwner->GetAnimationTarget(), 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+    return true;
+}
+
+// retail 82246BB0
+bool cAnimRequest18Actions::PlayRequest1B(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    sAnimSpeedLimits* pLimits =
+        pAnim->m_pRates ? (sAnimSpeedLimits*)((char*)pAnim->m_pRates + 0x80) : 0;
+    float fSpeed = pAnim->m_pOwner->m_fUnknown530 / pLimits->m_fDivisor;
+    if (fSpeed > pLimits->m_fMax)
+        fSpeed = pLimits->m_fMax;
+    else if (fSpeed < pLimits->m_fMin)
+        fSpeed = pLimits->m_fMin;
+
+    if (pAnim->m_pOwner->m_nFlags18C8 & 1)
+    {
+        float fBlend = g_ProfileDefaults.m_fBlend;
+        if (pAnim->m_nUnknown961 == 0x12 || pAnim->m_nUnknown961 == 0x13)
+        {
+            float fTime = pAnim->Query8221A848(1);
+            fBlend = fTime * **((sAnimEntryTable*)pAnim->m_pRates)->FindScale(0, 0xD4C);
+        }
+        else if (pAnim->m_fUnknown96C > 0.0001f)
+        {
+            fBlend = **((sAnimEntryTable*)pAnim->m_pRates)->FindScale(0, 0xD4C) * pAnim->m_fUnknown96C;
+        }
+        pAnim->Play(0xD4C, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, fBlend, true, false);
+        pAnim->Apply8221AE18(0xD4C, fSpeed);
+    }
+    else
+    {
+        float fRate = ((sAnimEntryTable*)pAnim->m_pRates)->Rate(0, 0xD4C);
+        pAnim->Play6Ids(args.m_nUnknown0C, args.m_nUnknown08, args.m_pTarget, fSpeed, fRate,
+                        g_pAnimRateGlobals->m_fUnknown144, g_pAnimRateGlobals->m_fUnknown140, 0xD4C, 0xD4F, 0xD51,
+                        0xD50, 0xD4D, 0xD4E, (unsigned char)args.m_nVariant);
+    }
     return true;
 }
 
@@ -716,6 +1824,58 @@ bool cRunWalkAnimActions::PlayAnimD4B(cCharacterAnimation* pAnim, const sAnimAct
 bool cRunWalkAnimActions::PlayAnimD4A(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
     pAnim->Play(0xD4A, (unsigned char)args.m_nVariant, pAnim->m_pOwner->GetAnimationTarget(), 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+    return true;
+}
+
+// retail 82247488
+void cAnimRequest14Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 0x14:
+        if (!PlayRequest14(pAnim, args))
+            return;
+        break;
+    case 0x17:
+        if (!PlayAnimE17(pAnim, args))
+            return;
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}
+
+// retail 822474F8
+bool cAnimRequest14Actions::PlayRequest14(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    sAnimRateLerp* pLerp = pAnim->m_pRates ? (sAnimRateLerp*)((char*)pAnim->m_pRates + 0xB0) : 0;
+    sAnimSpeedRange* pRange = pAnim->m_pOwner->m_pSpeedRange;
+    float fRatio = (pAnim->m_pOwner->m_fUnknown530 - pRange->m_fLow) / (pRange->m_fHigh - pRange->m_fLow);
+    if (fRatio > g_ProfileDefaults.m_fScale)
+        fRatio = g_ProfileDefaults.m_fScale;
+    else if (fRatio < g_ProfileDefaults.m_fBlend)
+        fRatio = g_ProfileDefaults.m_fBlend;
+    float fSpeed = (pLerp->m_fTo - pLerp->m_fFrom) * fRatio + pLerp->m_fFrom;
+
+    if (pAnim->m_pOwner->m_nFlags18C8 & 1)
+    {
+        float fBlend = g_ProfileDefaults.m_fBlend;
+        if (pAnim->m_nUnknown961 == 0x13)
+        {
+            float fTime = pAnim->Query8221A848(1);
+            fBlend = **((sAnimEntryTable*)pAnim->m_pRates)->FindScale(0, 0xE11) * fTime;
+        }
+        pAnim->Play(0xE11, (unsigned char)args.m_nVariant, args.m_pTarget1C, 0, 0, fBlend, true, false);
+        pAnim->Apply8221AE18(0xE11, fSpeed);
+    }
+    else
+    {
+        float fRate = ((sAnimEntryTable*)pAnim->m_pRates)->Rate(0, 0xE11);
+        pAnim->Play6Ids(args.m_nUnknown0C, args.m_nUnknown08, args.m_pTarget, fSpeed, fRate,
+                        g_pAnimRateGlobals->m_fUnknown144, g_pAnimRateGlobals->m_fUnknown140, 0xE11, 0xE14, 0xE16,
+                        0xE15, 0xE12, 0xE13, (unsigned char)args.m_nVariant);
+    }
     return true;
 }
 

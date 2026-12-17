@@ -12,6 +12,25 @@ struct sAnimActionItem
 };
 
 // The object at cCharacterAnimation+0x14: slot 84 (+0x150) returns the pointer passed to Play as its target.
+// reached through cAnimationOwner 0x4D0 (PROVISIONAL)
+struct sAnimSpeedRange
+{
+    char m_Unknown00[0x110];
+    float m_fValue110;         // 0x110
+    char m_Unknown114[0x118 - 0x114];
+    float m_fValue118;         // 0x118
+    char m_Unknown11C[0x128 - 0x11C];
+    float m_fLow;              // 0x128
+    float m_fHigh;             // 0x12C
+};
+// at 0xB0 of the object at cCharacterAnimation 0x6B0 (PROVISIONAL)
+struct sAnimRateLerp
+{
+    char m_Unknown00[4];
+    float m_fFrom;             // 0x04
+    float m_fTo;               // 0x08
+};
+
 class cAnimationOwner
 {
 public:
@@ -100,13 +119,100 @@ public:
     virtual void Unknown82();
     virtual void Unknown83();
     virtual void* GetAnimationTarget();
+    virtual void Unknown85();
+    virtual void Unknown86();
+    virtual void Unknown87();
+    virtual void Unknown88();
+    virtual void Unknown89();
+    virtual void Unknown90();
+    virtual void Unknown91();
+    virtual void Unknown92();
+    virtual void Unknown93();
+    virtual void Unknown94();
+    virtual void Unknown95();
+    virtual void Unknown96();
+    virtual void Unknown97();
+    virtual void Unknown98();
+    virtual void Unknown99();
+    virtual void Unknown100();
+    virtual void Unknown101();
+    virtual void Unknown102();
+    virtual void Unknown103();
+    virtual void Unknown104();
+    virtual void Unknown105();
+    virtual void Unknown106();
+    virtual void Unknown107();
+    virtual void Unknown108();
+    virtual void Unknown109();
+    virtual void Unknown110();
+    virtual void Unknown111();
+    virtual void Unknown112();
+    virtual void Unknown113();
+    virtual void Unknown114();
+    virtual void Unknown115();
+    virtual void Unknown116();
+    virtual void Unknown117();
+    virtual void Unknown118();
+    virtual void Unknown119();
+    virtual void Unknown120();
+    virtual void Unknown121();
+    virtual void Unknown122();
+    virtual void Unknown123();
+    virtual void Unknown124();
+    virtual void Unknown125();
+    virtual void Unknown126();
+    virtual void Unknown127();
+    virtual void Unknown128();
+    virtual void Unknown129();
+    virtual void Unknown130();
+    virtual void Unknown131();
+    virtual void Unknown132();
+    virtual void Unknown133();
+    virtual void Unknown134();
+    virtual void Unknown135();
+    virtual void Unknown136();
+    virtual void Unknown137();
+    virtual void Unknown138();
+    virtual void Unknown139();
+    virtual void Unknown140();
+    virtual void Unknown141();
+    virtual void Unknown142();
+    virtual void Unknown143();
+    virtual void Unknown144();
+    virtual void Unknown145();
+    virtual void Unknown146();
+    virtual void Unknown147();
+    virtual void Unknown148();
+    virtual void Unknown149();
+    virtual void Unknown150();
+    virtual void Unknown151();
+    virtual void Unknown152();
+    virtual void Unknown153();
+    virtual void Unknown154();
+    virtual void Unknown155();
+    virtual void Unknown156();
+    virtual void Unknown157();
+    virtual void Unknown158();
+    virtual void Unknown159();
+    virtual void Unknown160();
+    virtual void Unknown161();
+    virtual void Unknown162();
+    virtual void Unknown163();
+    virtual void Unknown164();
+    virtual void Unknown165();
+    virtual void Unknown166();
+    virtual void Unknown167();
+    virtual void Unknown168();
+    virtual float Query2A4(); // slot 169 (PROVISIONAL)
 
     unsigned int GetMode() const
     {
         return (m_nItems && m_nItem) ? ((sAnimActionItem*)m_nItem)->m_nMode : (unsigned int)-1;
     }
 
-    char m_Unknown04[0x530 - 0x04];
+    char m_Unknown04[0x4D0 - 0x04];
+    sAnimSpeedRange* m_pSpeedRange; // 0x4D0
+    char m_Unknown4D4[0x530 - 0x4D4];
     float m_fUnknown530;      // 0x530
     char m_Unknown534[0x15C8 - 0x534];
     int m_nItem;              // 0x15C8: an sAnimActionItem address (retail compares it signed)
@@ -139,12 +245,50 @@ struct sAnimRateEntry
     char m_Unknown00[4];
     unsigned short m_nFrames;  // 0x04
 };
+// at 0x80 of the object at cCharacterAnimation 0x6B0 (PROVISIONAL)
+struct sAnimSpeedLimits
+{
+    char m_Unknown00[4];
+    float m_fDivisor;          // 0x04
+    float m_fMin;              // 0x08
+    float m_fMax;              // 0x0C
+};
 class sAnimEntryTable
 {
 public:
     sAnimRateEntry* Find(int nUnknownA, int nId); // retail 82214778 (PROVISIONAL)
+    float Rate(int nUnknownA, int nId);           // retail 82214990 (PROVISIONAL)
+    float** FindScale(int nUnknownA, int nId);    // retail 82214660 (PROVISIONAL)
 };
 extern float g_fAnimFrameTime; // 82BADFA4 (PROVISIONAL)
+
+// blend settings block reached through 82DE23D4 (PROVISIONAL)
+struct sAnimRateGlobals
+{
+    char m_Unknown00[0x140];
+    float m_fUnknown140;       // 0x140
+    float m_fUnknown144;       // 0x144
+};
+extern sAnimRateGlobals* g_pAnimRateGlobals; // 82DE23D4
+
+// 0x20 of cCharacterAnimation (PROVISIONAL)
+struct sAnimPlaySource
+{
+    char m_Unknown00[0x1C];
+    int m_nUnknown1C;          // 0x1C
+    float m_fUnknown20;        // 0x20: seconds
+    float m_fUnknown24;        // 0x24: seconds
+    char m_Unknown28[0x2C - 0x28];
+    unsigned char m_nUnknown2C; // 0x2C
+};
+
+struct sAnimPlayInfo // PROVISIONAL
+{
+    int m_nUnknown00;
+    unsigned short m_nUnknown04;
+    unsigned char m_nUnknown06;
+    bool m_bUnknown07;
+};
 
 class cCharacterAnimation
 {
@@ -153,38 +297,81 @@ public:
               bool bUnknownC, bool bUnknownD); // retail 82219370
     bool Play4Ids(int nUnknownA, int nUnknownB, void* pTarget, int nIdA, int nIdB, int nIdC, int nIdD,
                   unsigned char nVariant); // retail 8221B0B8 (PROVISIONAL)
+    bool Play82219838(int nId, unsigned char nVariant, sAnimPlayInfo* pInfo, void* pTarget,
+                      unsigned char nUnknownA, float fBlend, bool bUnknownB,
+                      bool bUnknownC); // retail 82219838
     void Play82219C80(int nId, int nUnknownA, int nUnknownB, float fBlend, int nUnknownC); // retail 82219C80
     void Play4IdsScaled(int nUnknownA, void* pTarget, float fRate, int nIdA, int nIdB, int nIdC, int nIdD,
                         unsigned char nVariant); // retail 8221AF20 (PROVISIONAL)
     bool Query8221ADC8(int nId);                // retail 8221ADC8
+    float Query8221A848(int nUnknownA);         // retail 8221A848
+    float Query8221AEA8(int nId);                // retail 8221AEA8
     void Apply8221AD48(int nId, float fValue);  // retail 8221AD48
     void Apply8221AE18(int nId, float fValue);  // retail 8221AE18
+    void Play6Ids(int nUnknownA, int nUnknownB, void* pTarget, float fTime, float fRate, float fUnknownC,
+                  float fUnknownD, int nId0, int nId1, int nId2, int nId3, int nId4, int nId5,
+                  unsigned char nVariant); // retail 8221B348 (PROVISIONAL)
 
     char m_Unknown00[0x14];
     cAnimationOwner* m_pOwner; // 0x14
-    char m_Unknown18[0x28 - 0x18];
+    char m_Unknown18[0x20 - 0x18];
+    sAnimPlaySource* m_pUnknown20; // 0x20
+    char m_Unknown24[0x28 - 0x24];
     unsigned char m_nUnknown28; // 0x28
-    char m_Unknown29[0x2B - 0x29];
+    char m_Unknown29;
+    unsigned char m_nUnknown2A; // 0x2A
     unsigned char m_nUnknown2B; // 0x2B
-    char m_Unknown2C[0x38 - 0x2C];
+    int m_nUnknown2C;          // 0x2C
+    char m_Unknown30[0x34 - 0x30];
+    unsigned short m_nUnknown34; // 0x34
+    char m_Unknown36[0x38 - 0x36];
     int m_nUnknown38;          // 0x38
-    char m_Unknown3C[0x53 - 0x3C];
+    int m_nUnknown3C;          // 0x3C
+    float m_fUnknown40;        // 0x40
+    float m_fUnknown44;        // 0x44
+    char m_Unknown48[0x53 - 0x48];
     unsigned char m_nUnknown53; // 0x53
     unsigned char m_nUnknown54; // 0x54
     unsigned char m_nUnknown55; // 0x55
-    char m_Unknown56[0x59 - 0x56];
+    char m_Unknown56[0x58 - 0x56];
+    bool m_bUnknown58;         // 0x58
     bool m_bUnknown59;         // 0x59
     unsigned char m_nUnknown5A; // 0x5A
-    char m_Unknown5B[0x5C - 0x5B];
+    unsigned char m_nUnknown5B; // 0x5B
     unsigned char m_nUnknown5C; // 0x5C
-    char m_Unknown5D[0x61 - 0x5D];
+    unsigned char m_nUnknown5D; // 0x5D
+    unsigned char m_nUnknown5E; // 0x5E
+    char m_Unknown5F;
+    unsigned char m_nUnknown60; // 0x60
     bool m_bUnknown61;         // 0x61: picks the first of each id pair
     char m_Unknown62[0x70 - 0x62];
-    char m_Unknown70[0x4D8 - 0x70]; // 0x70
+    char m_Unknown70[0x158 - 0x70]; // 0x70
+    unsigned short m_nTrackId158; // 0x158: four of a 0xB0-stride run (PROVISIONAL)
+    char m_Unknown15A[0x208 - 0x15A];
+    unsigned short m_nTrackId208; // 0x208
+    char m_Unknown20A[0x2B8 - 0x20A];
+    unsigned short m_nTrackId2B8; // 0x2B8
+    char m_Unknown2BA[0x368 - 0x2BA];
+    unsigned short m_nTrackId368; // 0x368
+    char m_Unknown36A[0x418 - 0x36A];
+    unsigned short m_nUnknown418; // 0x418
+    char m_Unknown41A[0x4C8 - 0x41A];
+    unsigned short m_nUnknown4C8; // 0x4C8
+    char m_Unknown4CA[0x4D8 - 0x4CA];
     float m_fUnknown4D8;       // 0x4D8
-    char m_Unknown4DC[0x6B0 - 0x4DC];
+    float m_fUnknown4DC;       // 0x4DC
+    char m_Unknown4E0[0x6B0 - 0x4E0];
     sAnimRateSource* m_pRates; // 0x6B0
+    char m_Unknown6B4[0x960 - 0x6B4];
+    unsigned char m_nUnknown960; // 0x960
+    unsigned char m_nUnknown961; // 0x961
+    char m_Unknown962[0x96C - 0x962];
+    float m_fUnknown96C;       // 0x96C
 
+    bool HasTrackId(int nId) const
+    {
+        return m_nTrackId158 == nId || m_nTrackId208 == nId || m_nTrackId2B8 == nId || m_nTrackId368 == nId;
+    }
     sAnimRateEntry* FindEntry(int nUnknownA, int nId) { return ((sAnimEntryTable*)m_pRates)->Find(nUnknownA, nId); }
 };
 
@@ -198,6 +385,241 @@ struct sAnimActionArgs
     void* m_pTarget14;         // 0x14
     void* m_pTarget;           // 0x18
     void* m_pTarget1C;         // 0x1C
+};
+
+class cAnimRequest7AActions // PROVISIONAL name: vtable 82084CD8
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822251E0
+    virtual bool PlayRequest7A(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82225238
+
+    char m_Unknown04[4];
+    unsigned short m_nUnknown08; // 0x08
+    unsigned short m_nUnknown0A; // 0x0A
+};
+
+class cAnimRequest1DActions // PROVISIONAL name: vtable 82084C94
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822254B8
+    virtual bool PlayAnim5DE(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim5E3(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim5E8(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+};
+
+class cAnimRequest20Actions // PROVISIONAL name: vtable 82084CA8
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82225EE8
+    virtual bool PlayAnim641(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayRequest21(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim643(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayRequest23(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822260E0
+    virtual bool PlayRequest24(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822261F8
+    virtual bool PlayRequest25(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82226310
+    virtual bool PlayAnim656(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim657(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual float GetAnimationTime(); // slot 10
+};
+
+class cAnimRequest28Actions // PROVISIONAL name: vtable 82084DA8
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82226E88
+    virtual bool PlayAnim6A5(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim6A6(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim6A7(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim6A8(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim6A9(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual float Query82227190(cCharacterAnimation* pAnim, float fFrom, float fTo); // retail 82227190
+};
+
+class cAnimRequest1CActions // PROVISIONAL name: vtable 82084D9C
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82227728
+    virtual bool PlayAnim57A(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+};
+
+class cAnimRequest72Actions // PROVISIONAL name: vtable 8208CB88
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222B230
+    virtual void PlayAnim211(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayRequest73(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222B310
+    virtual void PlayAnim20D(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayAnim209(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayAnim205(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayAnim1F5(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayRequest78(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222B818
+    virtual void PlayAnim1FE(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    // slot 10 (PROVISIONAL name): picks one of four ids into nId.
+    virtual bool SelectAnimation(cCharacterAnimation* pAnim, const sAnimActionArgs& args, int& nId,
+                                 int nIdA, int nIdB, int nIdC, int nIdD);
+};
+
+class cAnimRequest68Actions // PROVISIONAL name: vtable 8208CBB4
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222EC40
+    virtual void PlayAnim32D(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayRequest69(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222EDE8
+    virtual void PlayAnim329(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayRequest6C(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222F1A8
+    virtual void PlayAnim325(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayAnim321(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayRequest6E(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222F610
+    virtual void PlayAnim34E(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayAnim34F(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual void PlayRequest6F(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8222F818
+    virtual void Unknown11();
+    // slot 12 (PROVISIONAL name): picks one of four ids into nId.
+    virtual bool SelectAnimation(cCharacterAnimation* pAnim, const sAnimActionArgs& args, int& nId,
+                                 int nIdA, int nIdB, int nIdC, int nIdD);
+};
+
+class cAnimRequest35Actions // PROVISIONAL name: vtable 82084D8C
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82232010
+    virtual bool PlayAnim515(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnim517(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+};
+
+class cAnimRequest2Actions // PROVISIONAL name: vtable 82084CE4
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82241C68
+    virtual bool PlayRequest2(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82241CC0
+};
+
+class cAnimRequestEActions // PROVISIONAL name: vtable 82084D14
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82243198
+    virtual bool PlayRequestE(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayRequestF(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayRequest10(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+};
+
+class cAnimRequest18Actions // PROVISIONAL name: vtable 82084C64
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82246A70
+    virtual bool PlayAnimD49(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayRequest1B(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82246BB0
+    virtual bool PlayAnimD4B(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+    virtual bool PlayAnimD4A(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+};
+
+class cAnimRequest14Actions // PROVISIONAL name: vtable 82084C7C
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82247488
+    virtual bool PlayRequest14(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822474F8
+    virtual bool PlayAnimE17(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+};
+
+class cAnimRequest11Actions // PROVISIONAL name: vtable 82084D38
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223B890
+};
+
+class cAnimRequest19Actions // PROVISIONAL name: vtable 82084D50
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223B540
+};
+
+class cAnimRequest16Actions // PROVISIONAL name: vtable 82084D58
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223C210
+};
+
+class cAnimRequest3Actions // PROVISIONAL name: vtable 82084CF0
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223F6B0
+
+    bool PlayRequest3(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223F768 (not decompiled)
+};
+
+class cAnimRequest12Actions // PROVISIONAL name: vtable 82084D44
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822393B8
+
+    bool PlayRequest12Grounded(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82239508 (not decompiled)
+    bool PlayRequest12(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82239BC0 (not decompiled)
+};
+
+// what sAnimEntryTable::FindScale points at (PROVISIONAL)
+struct sAnimEvent
+{
+    float m_fTime;             // 0x00
+    unsigned char m_nType;     // 0x04
+    char m_Unknown05[3];
+};
+struct sAnimClipEntry
+{
+    float* m_pLength;          // 0x00
+    sAnimEvent* m_pEvents;     // 0x04
+    unsigned char m_nEvents;   // 0x08
+};
+
+// shared by the request classes that retime a track (PROVISIONAL name)
+class cAnimRequestTrackActions
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args);
+
+    void SetTrackRate(cCharacterAnimation* pAnim, int nId, float fDuration); // retail 82215568 (PROVISIONAL)
+
+    char m_Unknown04[0x08 - 0x04];
+    int m_nEvents;             // 0x08: type 4 events inside the clip length
+};
+
+class cAnimRequest5Actions : public cAnimRequestTrackActions // PROVISIONAL name: vtable 82084CF8
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223CA88
+
+    bool PlayRequest5(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223CB38
+    bool PlayRequest9(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223CCE8
+    bool PlayRequestA(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223D1E0
+    // plays nIdB (0x58 set) or nIdA, blending if the other one is running
+    void PlayPair(cCharacterAnimation* pAnim, int nIdA, int nIdB, int nUnused); // retail 82242B18 (PROVISIONAL)
+    bool PlayRequestB(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223CFF0
+};
+
+class cAnimRequestCActions : public cAnimRequestTrackActions // PROVISIONAL name: vtable 82084D04
+{
+public:
+    virtual void Unknown00();
+    virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82241EE0
+
+    bool PlayRequestC(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82241FA8
 };
 
 class cSequenceAnimActions // PROVISIONAL name
