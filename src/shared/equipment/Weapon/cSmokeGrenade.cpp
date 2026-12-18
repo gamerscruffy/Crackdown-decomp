@@ -11,6 +11,8 @@ class cSmokeGrenade
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82364B78
+    void Unknown823650C0(); // retail 823650C0 (smoke timer tick)
+    void Unknown82365190(); // retail 82365190
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82365258 (non-virtual here: the base chain is unmodelled)
     // retail 82364CE0. Builds the class descriptor on first use: class ID 16013, size 0x560.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -73,6 +75,44 @@ void sub_823651D8(char* p)
 }
 
 extern void sub_82363238(void* pThis, const RWS::CAttributePacket& attr); // retail 82363238 (cGrenade::HandleAttributes)
+
+extern float RetFrameTime8254C568(); // retail 8254C568 (gameobjectmanager/cGameObjectManager.cpp)
+extern float g_fUnknown82BADDD8; // retail 82BADDD8
+extern void sub_82205280(void* pEffect); // retail 82205280, declared only
+extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
+extern void sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
+
+// retail 823650C0
+void cSmokeGrenade::Unknown823650C0()
+{
+    typedef int (*tIntVirtual)(cSmokeGrenade* pThis);
+    char* p = (char*)this;
+    int nRemain = *(int*)(p + 0x554) - (int)(RetFrameTime8254C568() * 1000.0f);
+    *(int*)(p + 0x554) = nRemain;
+    if (nRemain <= 0)
+    {
+        char* pEffect = *(char**)(p + 0x550);
+        if (pEffect != 0)
+        {
+            *(float*)(pEffect + 0x78) = g_fUnknown82BADDD8;
+            *(unsigned*)(pEffect + 0x90) |= 0x10;
+            sub_82205280(*(void**)(p + 0x550));
+            pEffect = *(char**)(p + 0x550);
+            if (--*(int*)(pEffect + 0x8C) == 0)
+                sub_822052C8(pEffect, 1);
+            *(void**)(p + 0x550) = 0;
+        }
+        sub_8237DAB8(p + 0x480, ((tIntVirtual)(*(void***)this)[0x46C / 4])(this));
+    }
+}
+
+// retail 82365190
+void cSmokeGrenade::Unknown82365190()
+{
+    typedef void (*tArgVirtual)(cSmokeGrenade* pThis, int nArg);
+    ((tArgVirtual)(*(void***)this)[0x534 / 4])(this, 0);
+    ((char*)this)[0x558] = 1;
+}
 
 // retail 82365258
 void cSmokeGrenade::HandleAttributes(const RWS::CAttributePacket& attr)

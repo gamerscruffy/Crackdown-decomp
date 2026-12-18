@@ -16,6 +16,10 @@ public:
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82362490 PROVISIONAL name
     cGrenade(const RWS::CAttributePacket& attr); // retail 823631B0 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
+    void Unknown823629B0(); // retail 823629B0
+    void Unknown823623A0(); // retail 823623A0 (adds state fields into the +0x38 accumulator)
+    float Unknown82362B68(char* pOther); // retail 82362B68
+    void TickUpdate(float fTime); // retail 82362C80 PROVISIONAL name (same slot role as cCWSatchelCharge::TickUpdate)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363238 (non-virtual here: the base chain is unmodelled)
     // retail 82361E08. Builds the class descriptor on first use: class ID 16010, size 0x550.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -124,4 +128,107 @@ void cGrenade::InitFromPrototype(const cGameBasePrototype* pPrototype)
     *(float*)(p + 0x33c) = *(const float*)(pProto + 0x1e0);
     *(int*)(p + 0x520) = *(const int*)(pProto + 0x248);
     *(int*)(p + 0x538) = *(const int*)(*(char**)(p + 0x98) + 0x2a0);
+}
+
+extern void sub_82353E70(void* pThis, float fTime); // retail 82353E70 (cWeapon base update)
+extern void sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
+extern void Draw_82257E20(float d, unsigned a, int b, int c, int e); // retail 82257E20 (HandSmall12.cpp)
+
+// retail 823629B0
+void cGrenade::Unknown823629B0()
+{
+    typedef char (*tBoolVirtual)(cGrenade* pThis);
+    typedef int (*tIntVirtual)(cGrenade* pThis);
+    char* p = (char*)this;
+    void** vt = *(void***)this;
+    void* pSub = p + 0x18;
+    typedef char (*tSubBool)(void* pSub);
+    if ((*(tSubBool**)pSub)[8 / 4](pSub))
+    {
+        if (!((tBoolVirtual)vt[0x528 / 4])(this))
+            sub_8237DAB8(p + 0x480, ((tIntVirtual)vt[0x538 / 4])(this));
+    }
+}
+
+extern float sub_82488B30(void* pThis, void* pArg); // retail 82488B30, declared only
+extern void sub_82368CE0(void* pThis); // retail 82368CE0 (cWeapon base accumulator), declared only
+
+// retail 823623A0
+void cGrenade::Unknown823623A0()
+{
+    char* p = (char*)this;
+    double* pAcc = (double*)(p + 0x38);
+    short* pCount = (short*)(p + 0x4A);
+    sub_82368CE0(this);
+    *pCount = *pCount + 1;
+    *pAcc = (double)*(unsigned char*)(p + 0x4F4) + *pAcc;
+    *pCount = *pCount + 1;
+    *pAcc = (double)*(unsigned char*)(p + 0x4F5) + *pAcc;
+    *pCount = *pCount + 1;
+    *pAcc = (double)(long long)*(int*)(p + 0x4F8) + *pAcc;
+    *pCount = *pCount + 1;
+    *pAcc = (double)(long long)*(int*)(*(char**)(p + 0x58) + 0x2A0) + *pAcc;
+    *pCount = *pCount + 1;
+    *pAcc = (double)*(unsigned char*)(p + 0x50C) + *pAcc;
+}
+
+// retail 82362B68
+float cGrenade::Unknown82362B68(char* pOther)
+{
+    typedef char (*tBoolVirtual)(cGrenade* pThis);
+    typedef void (*tArgVirtual)(cGrenade* pThis, void* pArg);
+    char* p = (char*)this;
+    void** vt = *(void***)this;
+    float fResult = sub_82488B30(this, pOther);
+    if (!((tBoolVirtual)vt[0xC4 / 4])(this) && *(int*)(p + 0x4B0) == 1)
+    {
+        char* pRef = 0;
+        char* pLink = *(char**)(pOther + 0x68);
+        if (pLink != 0)
+        {
+            unsigned nVal = *(unsigned*)(pLink + 0x124);
+            pRef = (char*)(nVal - 0x20);
+            if (nVal == 0)
+                pRef = 0;
+        }
+        ((tArgVirtual)vt[0x548 / 4])(this, pRef);
+        ((tArgVirtual)vt[0x534 / 4])(this, (void*)1);
+        Unknown823629B0();
+    }
+    return fResult;
+}
+
+// retail 82362C80
+void cGrenade::TickUpdate(float fTime)
+{
+    typedef char (*tBoolVirtual)(cGrenade* pThis);
+    typedef void (*tVoidVirtual)(cGrenade* pThis);
+    char* p = (char*)this;
+    void** vt = *(void***)this;
+    sub_82353E70(this, fTime);
+    ((tVoidVirtual)vt[0x260 / 4])(this);
+    if (p[0x370] != 0)
+        p[0x54C] = 1;
+    if (((tBoolVirtual)vt[0x450 / 4])(this) && !((tBoolVirtual)vt[0x454 / 4])(this) && p[0x54C] != 0)
+    {
+        int nRemain = *(int*)(p + 0x538) - (int)(fTime * 1000.0f);
+        *(int*)(p + 0x538) = nRemain;
+        if (nRemain <= 0)
+            Unknown823629B0();
+    }
+    if (((tBoolVirtual)vt[0x450 / 4])(this) && !((tBoolVirtual)vt[0x454 / 4])(this))
+    {
+        float fLevel = *(float*)((char*)&g_Defaults82C3E11C + 0x14);
+        if (p[0x54C] != 0)
+            fLevel = 2.0f - (float)*(int*)(p + 0x538) / (float)*(int*)(*(char**)(p + 0x98) + 0x2A0);
+        Draw_82257E20(fLevel, *(unsigned*)(p + 0x184), 8, 0, 0); // retail leaves r5 unset (stale register)
+    }
+    if (p[0x540] != 0 && *(int*)(p + 0x53C) != 0)
+    {
+        float fLeft = *(float*)(p + 0x548) - fTime;
+        *(float*)(p + 0x548) = fLeft;
+        float fRatio = fLeft / *(float*)(p + 0x544);
+        *(float*)(*(char**)(p + 0x53C) + 0x7C) = fRatio;
+        *(float*)(*(char**)(p + 0x53C) + 0x80) = fRatio;
+    }
 }

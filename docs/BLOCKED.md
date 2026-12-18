@@ -380,3 +380,71 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 82478C48 (1072 B, cNetProp record apply w/ vmsum3fp128 distance/velocity thresholds 35.0/20.0, 4 vslot vector reads): skipped, needs vec3 intrinsic modeling
 824769E8 (484 B, cNetPlayer record apply: 3 list walks, vslot 0x104 etc.): skipped for size/unmodeled player vslots
 82473410: 848-byte VMX quaternion-slerp interpolation (XMQuaternionSlerpV), deferred - needs owner object layout
+- 82470180/82470370/824706E8: STL introsort/heap on int array (std::_Sort/_Make_heap, template instantiation); needs templated model, deferred.
+- 82470950/82470E50: tiny ctor-like (stores DAT_8308F9F8 default at *p, optional log via 823C4BD0/82466640); owner class unknown.
+- 82470C20 (364B): peer/player readiness check with several vcalls; Ghidra output muddled, deferred to large pass.
+- 82475A28 (208B): switch 0xAA-0xAD -> vtable +0x6C/+0x68/+0x70/+0x74 with 3 args; cNetPlayerSession's own slots take 4 args, so owner is another class; owner unknown.
+- cScalerManager.cpp family 8247B000..8247C6A0 (16 todo; no Burn data): STL wstring/vector/event-id heavy (8247B738 dtor body, 8247C158 clear, 8247C270, 8247C3A8, 8247C4C8, 8247C6A0); needs std::wstring + cMemoryBlock models first. Small ones 8247B1C8/8247B858 have no proven owner yet.
+- 822253A8 (268B) / 82245DA8 (124B): animation request handlers 0x1A/0x1B; `this`=handler, r4=cCharacterAnimation (+0x3C/+0x29/+0x960 match header) but the signature has extra args (not HandleRequest(pAnim,args)); owner class unknown without vtable evidence.
+- 82470A70 (312B): creates peer player (game settings vtable +0x154); `this` is a peer object (+0x50 idx, +0x94, +0x98), not proven cNetPlayerSession; owner unknown. Reverted to todo.
+- 8246B890 cSyncManager::ReceiveType27 (700 B): sequence-delta ring buffer + two records; deferred, needs 82DE25C0 type and 8246C3C0.
+- 8246A5C0 cSyncManager per-frame update (616 B): many unmodeled globals (82DE27E4, 82DE2674 vtable+0x10C, 82DE4498, 82DE450A) and callees; deferred.
+- 8246BDC8/8246BFA0 cSyncManager senders: 0xA0xx-byte stack buffers, SendMsgTo-style args garbled; deferred.
+- 8246A828 cSyncManager list-verify (844 B): unmodeled vector 82BAEB88 of players, 82BAEBB0 double, 8231B8E8, pool alloc 8246DEF8/82549F80; deferred.
+- cCrowdPhysicsManager 82344E50 (sync work thread proc): globals 82BAEFB0/82BAEFA8/82DE2624 and 82335928/82343B50 unmodeled; family deferred.
+- 823434E8 crowd physics (VMX cross-product test, 280 B): VMX intrinsics; deferred.
+- 82335D98 constructor with vtables (owner is a crowdThreat class, caller 82335F28); deferred until class known.
+- 82332D78 crowd physics: copies ~25 anonymous globals (83054xxx/83057xxx/83058xxx); needs globals modeled; deferred.
+- 82336020 crowd physics: vector/float register args (in_vs33), deferred.
+- 82324330 render-frame callback (1540 B): spans leaderboards/XInput/D3D/particles/crowd; many unmodeled globals; deferred.
+- 821C2608 cNavigationManager ctor (352 B): inlined std::list/vtable stores (PTR_ tables), deferred.
+- 821C4908 cNavigationManager lookup-or-create (372 B): inlined std::wstring compare + inline vtable ctor; deferred.
+- XL_cStorage 824397C8/82439670 and XL_cPreference 82418F80: async-op objects (owner class unmodeled, XL_cStorage.h only has size), inline std::wstring; deferred.
+- 82342DB0 (164 B) crowd manager dtor: vtable stores + inline std::wstring/sub_823795B8 unmodeled; deferred.
+- 82345688 (356 B) crowd init: 0x420 stack buffer, 8 sub-inits and two cConsoleCommand registrations with unmodeled args; deferred.
+- 82342E58 (264 B) crowd manager init: allocs use two different __FILE__ strings (steering/transition) from inlined singletons; needs those owner files modeled; deferred.
+- 82335750 (196 B) crowd cache creator: builds a 28-byte config struct on stack from five rodata floats (82070E6C-0x9C0/+0x1970/+0xA14/+0, 82BAA140) whose values are unread; deferred.
+- 8233A3C0 (168 B) pooled 24-byte entry alloc (array 83056E80+, count 830579D8, mixed float/int args) and 823401D0 (148 B, VMX zero-init of 0x37-byte struct): owner file unknown / VMX; deferred.
+- 82348xxx-8234Dxxx vehicle damage family (823485C0, 8234B300, 8234D2B0, 8234A188 -> cVehicleDamageManager/cHingedComponent, 82347F38): classes unmodeled; needs a modeling session first.
+- 823DB150/823DB218/823DB908 HUD skills-bar config readers: inline std::wstring + HUD_cConfig lookup chain (823CF528/823D8168/82405268) with no modeled skills HUD class; deferred.
+- 8234C5A0/8234C630/8234B298/8234B300/8234D2B0/8234BB48 vehicle damage component-base handlers (flag +0x12, target +0x44, owner vehicle +0x18): base class unnamed (legacy IsActiveAndHasTarget in HandSmall12.cpp); deferred until the component class is identified.
+- 82356FC8 (552 B) cEquipmentInventory item-detach: inline intrusive list unlink with stack iterator nodes + SetOwner; deferred to end of family.
+- 823578E8 (548 B) cEquipmentInventory next-item search: same inline stack-iterator list walk as 82356FC8; deferred until the iterator type (vtable 820E5958, sub_82459DA8) is modeled.
+- 82356E18 (288 B) cEquipmentInventory sorted insert: same inline stack-iterator list walk; deferred with 82356FC8/823578E8.
+- 82355DC0 (dtor) and 82356080 (364 B ctor, many embedded vtables) cEquipmentInventory owner: vtable-storing, deferred.
+- NOTE: 82356E18/823578E8 were written without the inline safe-iterator (register/unregister has no net effect); 82356FC8 still deferred (pool node return + virtual 0x21C).
+- 82358560/8235D480/82360148: stat-accumulator helpers on a secondary base (this-0x40 virtuals 0x420/0x4D0); owner class unproven, deferred
+- 8235D4D0 (inline std::string + 8213B9D8 call), 8235DD30 (owner via this+0x98 unproven): deferred
+- 8235DDD0: sibling of 8235DD30 (DAT_82de2644 slot dispatch via this+0x98), owner unproven: deferred
+- 8235E880/8235EC50: same +0x38/+0x4A accumulator family, owner unproven: deferred
+- 82362FA8 (cGrenade?, AI event alloc + ctor 823581C8 + inline arena), 82362F20 (script-call helper), 823630E8: deferred
+- 823637A8: sibling of legacy UpdateSel550 (82363730); owner is the unmodeled grenade-subclass base holding the +0x550 item: deferred
+- 82363BF0/82363C90/82363D10: same DAT_82de2644 slot-dispatch family as 8235DD30 (weapon-subclass fire handlers, per-class proto offset 0x2bf), owner unproven: deferred
+- 82362010: vtable-storing ctor of the cGrenade-subclass base (8 vtable stores, called by 82363460 and cSmokeGrenade spawn): deferred
+- 82362178: cGrenade-family Term (inline particle-instance refcount release, intrusive list relink), deferred
+- 82362278: cGrenade-family dtor (vtable stores), deferred
+- 82364FC0: VMX matrix scale + particle spawn (cSmokeGrenade), deferred
+- 82364DF0: cSmokeGrenade dtor (vtable stores + inline effect release), deferred
+- 82369930/823699A8: cWeapon range-check with VMX vsub/vmsum3 on two vector args, deferred
+- 82369578/823691A0: cWeapon, return the (unknown-typed) result of 8237DAB8; its return type is unproven and MSVC mangles return types for free functions, deferred
+- 823684E8/82368468: cWeapon slot-dispatch via DAT_82de2644, tail-call 823737E8/823739B0 with passthrough args of unknown types: deferred (same family as 8235DD30)
+- 823667C8: builds a __vector4 on stack (lvx128/stvx) and calls 82317748 via this+0x1C object, deferred
+- 82366BB8: sync-hash accumulator (+0x38/+0x4A) for an unproven cWeapon subclass, deferred
+- 823678A0 (cHWProjectile particle spawn, local Mtx built via lvx128/stvx + fneg): deferred VMX
+- 823674F8: VMX normalize/rsqrt, deferred
+- 82368218: water-level check (globals DAT_82de3f00/4338 + cWater call, owner unproven), deferred
+- 82365D60: copies two vec3 from r5 and calls vslot 0x488 (no callers listed, owner unproven), deferred
+- 82366880: mid-chain ctor called by cHWGrenadeProjectile spawn (vtable stores incl. +0x4E0 sub-vtable, which the spawn then overwrites); owner level (cHWProjectile vs grenade) unproven, deferred
+- 823662C0: VMX vector math (cHWProjectile range), deferred
+- 8236AB40/8236ABF8/8236AEF8: intrusive-list pool manager (nodes +0x604/+0x608 on satchel objects, release via vslot 8) with unmodeled owner class, deferred
+- 8236BAD0: VMX matrix transpose/copy (lvx128/stvx); deferred.
+- 8236F420/8236F4B8/8236F698: global-state init/teardown on unmodeled singletons (8307100C, 831A4688, 8306D7C8); deferred.
+- 8236BF88: dtor of unmodeled class (vtbl 8209DD00, intrusive list at 82DE4448); deferred.
+- 82374EE8 (secondary-base thunk this-0x18, unknown class), 823739B0 (VMX distance test): deferred.
+- 8237DAB8: observer-slot setter (vtbl +0/+4 attach/detach), owner unknown, already extern'd as sub_8237DAB8 in cWeapon.cpp; deferred.
+- 82383AF0: uninitialized_fill_n<wstring> (inline STL, size 0x1c); deferred.
+- 8238F510 (cGameTimer-family serializer subclass, unproven owner), 8238D1C8 (unknown owner, calls 82388D90): deferred.
+- 82385168: std::allocator<T>::allocate(n) inline STL; deferred.
+- 82373DD8: cExplosionManager ctor, 0x91980-byte class with inlined pool/free-list inits (many unmodeled members); deferred.
+- 82373758: sum of radii via vtbl+0x19c on two optional objects + this+0x34, scaled by 8207169C; owner unproven; deferred.
+- 82375070: ring-buffer pool alloc at cExplosionManager+0x83AB0 (pool struct unmodeled); deferred.

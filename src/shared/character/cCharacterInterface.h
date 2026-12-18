@@ -59,11 +59,21 @@ public:
         cGameBase* m_pItem;   // +0x08
     };
     cGameBase* Unknown82357DD0(int nEquipmentType); // retail 82357DD0: the item of that type, or null
+    void Unknown82356608();                         // retail 82356608: releases every item and resets the inventory
+    bool Unknown823568B0(char* pObj);               // retail 823568B0: tries to add the item object to the inventory
+    int Unknown82356E18(char* pObj);                // retail 82356E18: inserts pObj into the sorted item list
+    bool Unknown82356F38(char* pItem);              // retail 82356F38: clears the current item when it is pItem, then re-selects a replacement
+    char* Unknown82357728();                        // retail 82357728: the owning character (+0x2B8) when it answers the type query, else null
+    bool Unknown82357890(int nEquipmentType);       // retail 82357890: makes the item of that type current; false when there is none
+    char* Unknown823578E8();                        // retail 823578E8: the next usable item after the current one, wrapping, or null
+    int Unknown82357D38(char* pItem);               // retail 82357D38: sets the current item (+0x2B0); always returns 1
 
     unsigned char m_Unknown00[0x1C];
     sNode* m_pItems;                                 // +0x1C
-    unsigned char m_Unknown20[0x2B4 - 0x20];
+    unsigned char m_Unknown20[0x2B0 - 0x20];
+    char* m_pCurrentItem;                            // +0x2B0 PROVISIONAL: set by 82357D38
     cGameBase* m_pUnknown2B4;                        // +0x2B4 PROVISIONAL: one more item, outside the list
+    char* m_pOwner;                                  // +0x2B8 PROVISIONAL: owning character
 };
 
 class cCharacterInterface : public cNonGameBase

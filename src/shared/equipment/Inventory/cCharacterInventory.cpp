@@ -1,0 +1,175 @@
+// z:\rtw\depts\prog\libraries\shared\equipment\Inventory/cCharacterInventory.cpp (PARTIAL; members of the provisional cEquipmentInventory sub-object, see character/cCharacterInterface.h)
+#include "fundamental/Memory.h"
+#include "character/cCharacterInterface.h"
+
+extern bool sub_82356FC8(cEquipmentInventory* pThis, char* pItem); // retail 82356FC8, declared only
+extern char* sub_823578E8(cEquipmentInventory* pThis);        // retail 823578E8, declared only
+
+extern void sub_8236AE88(char* pBlock);                       // retail 8236AE88, declared only
+extern void sub_8236AEF8(char* pBlock);                       // retail 8236AEF8, declared only
+
+extern int sub_823566A8(cEquipmentInventory* pThis, char* pObj); // retail 823566A8, declared only
+extern int* sub_8246DEF8(char* pBlock);                       // retail 8246DEF8, declared only (allocates a list node)
+extern int g_nUnknown_82DE2708;                               // retail 82DE2708
+extern int g_nUnknown_82E523F0;                               // retail 82E523F0
+
+// retail 82356608 - PROVISIONAL name: walks the item list (head at +0x18, next link at +4, item at +8) and the extra item at +0x2B4; for each calls virtual slot 0x424 / 4 with 1 and then cNonGameBase::Unknown82392140. Clears +0x2B0 / +0x2B4 and runs 8236AE88 / 8236AEF8 on the blocks at +0x10 / +0x150.
+void cEquipmentInventory::Unknown82356608()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    for (char* pNode = *reinterpret_cast<char**>(pThis + 0x18); pNode != 0; pNode = *reinterpret_cast<char**>(pNode + 4))
+    {
+        char* pItem = *reinterpret_cast<char**>(pNode + 8);
+        if (pItem != 0)
+        {
+            (*reinterpret_cast<void (**)(char*, int)>(*reinterpret_cast<char**>(pItem) + 0x424))(pItem, 1);
+            reinterpret_cast<cNonGameBase*>(pItem)->Unknown82392140();
+        }
+    }
+    cGameBase* pExtra = m_pUnknown2B4;
+    if (pExtra != 0)
+    {
+        (*reinterpret_cast<void (**)(cGameBase*, int)>(*reinterpret_cast<char**>(pExtra) + 0x424))(pExtra, 1);
+        reinterpret_cast<cNonGameBase*>(m_pUnknown2B4)->Unknown82392140();
+    }
+    m_pCurrentItem = 0;
+    m_pUnknown2B4 = 0;
+    sub_8236AE88(pThis + 0x10);
+    sub_8236AEF8(pThis + 0x150);
+}
+
+// retail 823568B0 - PROVISIONAL name: tries to add pObj. Fails when null or when an item of its type (+0x98) is already held (82357DD0); type 2 items need the extra slot (+0x2B4) free, type 1 items need room under the 16-entry cap (counter ushort at +0x2BC against +0x20); other types fail. Then adds through 823566A8. Returns whether it was added.
+bool cEquipmentInventory::Unknown823568B0(char* pObj)
+{
+    bool bAdded = false;
+    if (pObj != 0)
+    {
+        if (Unknown82357DD0(*reinterpret_cast<int*>(pObj + 0x98)) == 0)
+        {
+            int nType = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pObj + 0x98) + 0x234);
+            if (nType == 2)
+            {
+                if (m_pUnknown2B4 != 0)
+                    return false;
+            }
+            else
+            {
+                if (nType != 1)
+                    return false;
+                unsigned short nCount = *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(this) + 0x2BC);
+                if (static_cast<unsigned int>(nCount) == *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x20))
+                {
+                    if (nCount == 0xF)
+                        return false;
+                    *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(this) + 0x2BC) = nCount + 1;
+                }
+            }
+            if (sub_823566A8(this, pObj) != 0)
+                bAdded = true;
+        }
+    }
+    return bAdded;
+}
+
+// retail 82356E18 - PROVISIONAL name: walks the item list (head +0x18, next at +4, item at +8) for the first node whose item's key (+0x98) is greater than pObj's, then allocates a node from the pool block at +0x10 (8246DEF8) and stores pObj in it. Always returns 1. NOTE: retail walks with an inline safe-iterator (vtable 820E5958) registered on each item's sub-list at +0x20; its register/unregister pair has no net effect, so it is omitted here.
+int cEquipmentInventory::Unknown82356E18(char* pObj)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    for (char* pNode = *reinterpret_cast<char**>(pThis + 0x18); pNode != 0; pNode = *reinterpret_cast<char**>(pNode + 4))
+    {
+        char* pItem = *reinterpret_cast<char**>(pNode + 8);
+        if (*reinterpret_cast<unsigned int*>(pObj + 0x98) < *reinterpret_cast<unsigned int*>(pItem + 0x98))
+            break;
+    }
+    int* pNew = sub_8246DEF8(pThis + 0x10);
+    *pNew = reinterpret_cast<int>(pObj);
+    return 1;
+}
+
+// retail 82356F38 - PROVISIONAL name: asks 82356FC8 about pItem; when it answers yes and pItem is the current item (+0x2B0), clears the current item and, unless the flag at +0x2BE is set, picks a replacement (823578E8) whose virtual slot 0x480 / 4 accepts it and makes it current. Returns the 82356FC8 answer.
+bool cEquipmentInventory::Unknown82356F38(char* pItem)
+{
+    bool bResult = sub_82356FC8(this, pItem);
+    if (bResult && pItem == m_pCurrentItem)
+    {
+        m_pCurrentItem = 0;
+        if (reinterpret_cast<char*>(this)[0x2BE] == 0)
+        {
+            char* pNew = sub_823578E8(this);
+            if (pNew != 0 && (*reinterpret_cast<char (**)(char*)>(*reinterpret_cast<char**>(pNew) + 0x480))(pNew) != 0)
+                Unknown82357D38(pNew);
+        }
+    }
+    return bResult;
+}
+
+// retail 82357728 - PROVISIONAL name: returns the owning character (+0x2B8) when it is set and its sub-object (+0x34) answers virtual slot 1 with 82E523F0, else null.
+char* cEquipmentInventory::Unknown82357728()
+{
+    if (m_pOwner == 0)
+        return 0;
+    char* pSub = m_pOwner + 0x34;
+    if ((*reinterpret_cast<char (**)(char*, int)>(*reinterpret_cast<char**>(pSub) + 4))(pSub, g_nUnknown_82E523F0) == 0)
+        return 0;
+    return m_pOwner;
+}
+
+// retail 82357890 - PROVISIONAL name: looks up the item of the given type (82357DD0) and, when found, makes it the current item (82357D38). Returns whether one was found.
+bool cEquipmentInventory::Unknown82357890(int nEquipmentType)
+{
+    cGameBase* pItem = Unknown82357DD0(nEquipmentType);
+    if (pItem != 0)
+    {
+        Unknown82357D38(reinterpret_cast<char*>(pItem));
+        return true;
+    }
+    return false;
+}
+
+// retail 823578E8 - PROVISIONAL name: unless the flag at +0x2BE is set, finds the list node holding the current item (+0x2B0; the head when none matches), then steps forward (wrapping to the head) at most count (+0x20) times and returns the first item whose virtual slot 0x480 / 4 answers non-zero; null otherwise. NOTE: the retail safe-iterator (vtable 820E5958) registration around each item is omitted, as in 82356E18.
+char* cEquipmentInventory::Unknown823578E8()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (pThis[0x2BE] == 0)
+    {
+        char* pNode = *reinterpret_cast<char**>(pThis + 0x18);
+        for (; pNode != 0; pNode = *reinterpret_cast<char**>(pNode + 4))
+        {
+            if (*reinterpret_cast<char**>(pNode + 8) == m_pCurrentItem)
+                break;
+        }
+        if (pNode == 0)
+            pNode = *reinterpret_cast<char**>(pThis + 0x18);
+        unsigned int nTries = 0;
+        if (*reinterpret_cast<unsigned int*>(pThis + 0x20) != 0)
+        {
+            do
+            {
+                pNode = *reinterpret_cast<char**>(pNode + 4);
+                if (pNode == 0)
+                    pNode = *reinterpret_cast<char**>(pThis + 0x18);
+                char* pItem = *reinterpret_cast<char**>(pNode + 8);
+                if (pItem != 0 && (*reinterpret_cast<char (**)(char*)>(*reinterpret_cast<char**>(pItem) + 0x480))(pItem) != 0)
+                    return pItem;
+                nTries++;
+            } while (nTries < *reinterpret_cast<unsigned int*>(pThis + 0x20));
+        }
+    }
+    return 0;
+}
+
+// retail 82357D38 - PROVISIONAL name: stores the new current item (+0x2B0) when it changed; unless the owner's slot table entry (stride 0x340, from owner+0x170) is set and the owner's +0x107B flag is clear, calls virtual slot 0x438 / 4 on the item with 0. Always returns 1.
+int cEquipmentInventory::Unknown82357D38(char* pItem)
+{
+    if (pItem != m_pCurrentItem)
+    {
+        m_pCurrentItem = pItem;
+        char* pOwner = Unknown82357728();
+        bool bSkip = true;
+        if ((*reinterpret_cast<char*>((g_nUnknown_82DE2708 + 1) * 0x340 + *reinterpret_cast<int*>(pOwner + 0x170))) == 0 || pOwner[0x107B] != 0)
+            bSkip = false;
+        if (!bSkip)
+            (*reinterpret_cast<void (**)(char*, int)>(*reinterpret_cast<char**>(m_pCurrentItem) + 0x438))(m_pCurrentItem, 0);
+    }
+    return 1;
+}

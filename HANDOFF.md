@@ -1,7 +1,7 @@
-# Handoff
-Status: build green (14339 match / 2685 diff; 13019 marked matched by build). functions.csv: 13067 matched, 2694 functional, 12698 todo. Net family cNetPlayerSession.cpp 82470F18..82473F58 done.
-Family: net records (raw `char*` offsets, declared-only `sub_ADDR` externs, PROVISIONAL names, send via sub_82465478 then `*(int*)(pThis+4)+=size`).
-Recipe: `tools/todo.py 0x82470000 0x82472228` -> `fn.py --no-code` -> `fn.py`/`tools/dis.py 0xADDR N` -> `compile_one.py` -> `work/reg.py ADDR=Name` -> one `work/runbuild.py --all --update` (background).
-Next todos: 82470180 82470370 82470950 82470A70 82470BA8 82470C20 82470E50 82471D80 82471F28 (764B), 82472D48 (960B); owners elsewhere: 824711C8 (cCWNetServerManager), 82471518 (cNetCharacter).
-Blocked (docs/BLOCKED.md): 82473410 (VMX slerp), 82478C48, 824769E8; 82475A28 owner unknown.
-Known inexact: cNetSatchelCharge_ReallocRecordBuffer_824792B8 calls sub_82475E40 with old 1-arg extern.
+# HANDOFF (2026-12-18)
+Status: build green, 14345 match / 2736 diff, 13025 matched rows, 0 LNK. All work uncommitted (commit only when told to stop; `trail check` first).
+Done: net session/cSyncManager records, cNavigationManager::LoadGraphFile, crowd physics (crowd/physics/cCrowdPhysicsManager.cpp, crowd/crowdThreatRTW.cpp), vehicle damage (damage/cVehicleDamageManager.cpp, cHingedComponent.cpp), cEquipmentInventory members (equipment/Inventory/cCharacterInventory.cpp), cGrenade/cSmokeGrenade/cWeapon small `Unknown<ADDR>` members (equipment/Weapon/*.cpp, PROVISIONAL).
+Next family: remaining small cWeapon-range todos 82366000..82369A80 (823674F8, 823676E8, 823678A0, 823679F8, 82368218, 82368330, 82368B20). Recipe: fn.py ADDR -> dis.py (arg regs) -> add member in cWeapon.cpp -> compile_one.py -> work/reg.py ADDR=Name -> runbuild.py --all --update > work/build_out.txt.
+Deferred (docs/BLOCKED.md): vtable ctors/dtors, VMX functions, sync-hash accumulators (+0x38 double/+0x4A short, owners unproven), DAT_82de2644 slot-dispatch family (8235DD30, 82363BF0, 823684E8), 8237DAB8-return functions (82369578, 823691A0), vehicle-damage component base handlers.
+Watch out: one arity/return type per sub_ADDR extern (MSVC mangles return types); one dump per Bash call (hook).
+Update: 82368B20 (cWeapon ctor) + ScriptGlue_8236B610/8236B558 done. Build 14346 match / 13026 matched rows / 0 LNK. Probed 8236B000-82390000 smalls: nearly all deferred (VMX, inline STL, unmodeled owners; see BLOCKED.md). Next: mid-size (200-600 B) todos in modeled classes (cExplosionManager 82373DD8 range, cGameManager 8238xxxx).

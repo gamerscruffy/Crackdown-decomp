@@ -4,8 +4,8 @@ Tracker: `functions.csv` (`todo` -> `functional` [same behavior/layout/calls/con
 Reference: `docs/REFERENCE.md` (`grep -n` + narrow line ranges only).
 
 ## Functional Pass Rules
-- **Research cap:** Stop at ~3 tool calls per function (module owner/file lookups count once per module). If blocked by an unmodeled sub-module or unknown type, log one line in `docs/BLOCKED.md` and take the next function.
-- **One family per session:** Work only the family of similar functions that `HANDOFF.md` names, using its recipe (one example done, build command). At wrap-up, record the next family and its recipe there; this takes priority over detail trimmed to fit the line limit.
+- **Research cap:** Stop at ~3 tool calls per function (module owner/file lookups count once per module). If blocked by an unmodeled sub-module or unknown type, log one line in `docs/BLOCKED.md` and take the next function. Defer functions >600 B to the end of the family; do small ones first.
+- **One family per session:** Work only the family of similar functions that `HANDOFF.md` names, using its recipe (one example done, build command). Once the pattern is set, template the rest of the family; write 8-10 functions per compile/reg/build cycle. At wrap-up, record the next family and its recipe there; this takes priority over detail trimmed to fit the line limit.
 
 ## Hard Rules
 - **Preserve original bugs:** Never fix bugs; mark each with `// ORIGINAL BUG: <what>`.
@@ -28,7 +28,7 @@ Reference: `docs/REFERENCE.md` (`grep -n` + narrow line ranges only).
 
 ## Workflow
 1. **Triage & fetch:** `tools/todo.py LO HI` -> `fn.py --no-code` -> pull C/asm for one function, or dump batch stubs to `work/stub.txt`.
-2. **Compile & verify layout:** `python -I tools/compile_one.py <file.cpp>`. Check offsets via temporary `typedef char chk[(expr) == 0xNN ? 1 : -1];` (remove afterward).
+2. **Compile & verify layout:** `python -I tools/compile_one.py <file.cpp>` once per batch. Take `sub_ADDR` externs from `dis.py --calls` (one arity per address across files; check before redeclaring). Check offsets via temporary `typedef char chk[(expr) == 0xNN ? 1 : -1];` (remove afterward).
 3. **Register:** `python work/reg.py ADDR=Name ...` (marks `functional` + name).
 4. **Batch link check:** Run ONE `work/runbuild.py --all --update` per batch (background, output to `work/`), then check `tail -3` and `work/runbuild.py --fn <Name> --diff | head -40` (rebuilds on every call; never loop it over names).
 5. **Wrap up:** Verify green build, update `HANDOFF.md` and `README.md` progress, then commit (only if stopping).

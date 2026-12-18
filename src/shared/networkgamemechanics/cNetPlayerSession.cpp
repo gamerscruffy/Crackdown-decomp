@@ -4,6 +4,8 @@
 #include <string.h>
 #include "fundamental/Memory.h"
 #include <stdio.h>
+#include "ai/cAiPlayer.h"
+#include "commandprocessor/cCommandProcessor.h"
 
 extern int memcpy_s_82AB61F0(void* pDst, unsigned int nDstSize, const void* pSrc, unsigned int nCount); // retail 82AB61F0, declared only
 extern void sub_824681E0(void* pRetOut, void* pComm, int nType, int nNetID, void* pMessage, int nSize);  // retail 824681E0, declared only
@@ -94,6 +96,19 @@ void cNetPlayerSession_SendLinkRecord_82473F58(char* pThis, char* pArg, unsigned
     if (bMark != 0) {
         pPeer[0x1D] = 1;
         pPeer[0x23] = (*(char**)(g_pSessionComm_82DE3EA0 + 0x328))[0x50];
+    }
+}
+
+extern void sub_8231FEF0(void* pProc, void* pText, char* pTarget, int nUniqueID, int nFlag1, int nFlag2); // retail 8231FEF0, declared only
+
+// 82470BA8 - PROVISIONAL name: looks up the player object by unique id and, when the command processor exists, feeds it pText with the player's console target (+0xAB8).
+void cNetPlayerSession_ExecuteCommandForPlayer_82470BA8(char* pThis, int nUniqueID, void* pText)
+{
+    char* pObj = sub_82391680(nUniqueID, g_pClass_cPlayer);
+    if (pObj != 0) {
+        if (Cmd::g_pCommandProcessor != 0) {
+            sub_8231FEF0(Cmd::g_pCommandProcessor, pText, pObj + 0xAB8, nUniqueID, 1, 1);
+        }
     }
 }
 
@@ -315,6 +330,17 @@ void cNetPlayerSession_BuildStateRecord_82471B98(char* pThis, unsigned char* pRe
     } else {
         pRec[0x2A] = 0;
     }
+}
+
+// 82471D80 - PROVISIONAL name: builds the state record (82471B98) on the stack, sends it (0x33 bytes, type 1) and bumps the session byte counter at +4.
+void cNetPlayerSession_SendStateRecord_82471D80(int* pRet, char* pThis, void* pComm)
+{
+    unsigned char rec[0x40];
+    int aTmp[2];
+    cNetPlayerSession_BuildStateRecord_82471B98(pThis, rec);
+    sub_82465478(aTmp, pComm, 1, rec[0], rec, 0x33);
+    *pRet = aTmp[0];
+    *(int*)(pThis + 4) += 0x33;
 }
 
 // 82471DE0 - PROVISIONAL name: dispatches a send type (0-7) to the matching virtual of the session (+0x60, +0x64, +0x6C, +0x68, +0x70, +0x74, +0x78, +0x7C); any other type returns the session-ok value.
@@ -888,6 +914,28 @@ void cNetPlayerSession_SendPeerRecord_82473E60(char* pThis, char* pArg, unsigned
     *(unsigned int*)(rec + 5) = *(unsigned int*)(pPeer + 0x30) & 0xFFFF;
     sub_824681E0(ret, g_pSessionComm_82DE3EA0, 1, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 9);
     *(int*)(pThis + 4) += 9;
+}
+
+// 82474048 - PROVISIONAL name: when the session has flag +0x304 and its owner (+0x1F) is active, walks the session list (82D98EFC +0xC, next at +4) for the entry whose id (+0x30 & 0xFFFF) equals +0x2E8; if that entry is active and +0x314 is set, clears +0x304. Returns the session-ok value.
+void cNetPlayerSession_UpdateLinkFlag_82474048(int* pRet, char* pThis)
+{
+    int aTmp[2];
+    sub_824637D8(aTmp);
+    if (pThis[0x304] != 0 && pThis[0x1F] != 0) {
+        char* pNode = *(char**)(g_pSessionList_82D98EFC + 0xC);
+        if (pNode != 0) {
+            do {
+                if ((*(unsigned int*)(*(char**)(pNode + 8) + 0x30) & 0xFFFF) == *(unsigned int*)(pThis + 0x2E8)) {
+                    if (*(char**)(pNode + 8) != 0 && (*(char**)(pNode + 8))[0x1F] != 0 && *(int*)(pThis + 0x314) != 0) {
+                        pThis[0x304] = 0;
+                    }
+                    break;
+                }
+                pNode = *(char**)(pNode + 4);
+            } while (pNode != 0);
+        }
+    }
+    *pRet = g_nSessionOk_8309153C;
 }
 
 // 82475C38 - PROVISIONAL name: sends the 0xAC record (0x108 bytes: id + byte from the owner's +0x304) through the session comm; called by cGameSessionManager_CheckSession.

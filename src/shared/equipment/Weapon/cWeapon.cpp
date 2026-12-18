@@ -5,6 +5,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+#include "weapondefaults.h"
 #include "fundamental/Vector.h"
 #include <string>
 #include "fundamental/inplace.h"
@@ -18,6 +19,17 @@ public:
     // retail 82368778. Builds the class descriptor on first use: class ID 128, size 0x530.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352EC0 (no .pdata)
+    bool Unknown823690F0(); // retail 823690F0
+    bool Unknown82369270(); // retail 82369270
+    bool Unknown823692C8(); // retail 823692C8
+    unsigned char Unknown82369390(); // retail 82369390
+    unsigned char Unknown82369420(); // retail 82369420
+    unsigned Unknown82369490(unsigned nAmount); // retail 82369490
+    unsigned Unknown82369500(unsigned nAmount); // retail 82369500
+    unsigned Unknown823695F0(); // retail 823695F0
+    float Unknown82367B50(); // retail 82367B50
+    cWeapon* Unknown82368B20(); // retail 82368B20 (default constructor: raw stores, base chain unmodelled)
+    unsigned Unknown82369678(char* pOther); // retail 82369678
 };
 
 Fun_Runtime::cClass* cWeapon::StaticCreateClass()
@@ -195,4 +207,171 @@ void* cWeapon_DeletingDtor(void* pThis, unsigned int nFlags)
     if (nFlags & 1)
         operator delete(pThis);
     return pThis;
+}
+
+extern int g_nUnknown_82E523F0; // retail 82E523F0 (cCharacter class id)
+
+// retail 82369678
+unsigned cWeapon::Unknown82369678(char* pOther)
+{
+    typedef char (*tIsA)(void* pSub, int nClass);
+    typedef unsigned (*tArgVirtual)(char* pThis, int nArg);
+    if (pOther == 0)
+        return 1;
+    void* pSub = pOther + 0x34;
+    if (!(*(tIsA**)pSub)[4 / 4](pSub, g_nUnknown_82E523F0))
+        return 1;
+    return ((tArgVirtual)(*(void***)pOther)[0x4CC / 4])(pOther, 2);
+}
+
+extern void sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
+
+// retail 823690F0
+bool cWeapon::Unknown823690F0()
+{
+    typedef int (*tIntVirtual)(cWeapon* pThis);
+    sub_8237DAB8((char*)this + 0x480, ((tIntVirtual)(*(void***)this)[0x46C / 4])(this));
+    return true;
+}
+
+// retail 82369270
+bool cWeapon::Unknown82369270()
+{
+    typedef int (*tIntVirtual)(cWeapon* pThis);
+    *(float*)((char*)this + 0x4B4) = g_Defaults82C3E11C.f;
+    sub_8237DAB8((char*)this + 0x480, ((tIntVirtual)(*(void***)this)[0x46C / 4])(this));
+    return true;
+}
+
+// retail 823692C8
+bool cWeapon::Unknown823692C8()
+{
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    void** vt = *(void***)this;
+    return ((tBoolVirtual)vt[0x49C / 4])(this) && ((tBoolVirtual)vt[0x4F4 / 4])(this);
+}
+
+// retail 82369390
+unsigned char cWeapon::Unknown82369390()
+{
+    typedef char (*tIsA)(void* pSub, int nClass);
+    char* pOwner = *(char**)((char*)this + 0xA0);
+    if (pOwner != 0)
+    {
+        void* pSub = pOwner + 0x34;
+        if (!(*(tIsA**)pSub)[4 / 4](pSub, g_nUnknown_82E523F0))
+            pOwner = 0;
+    }
+    if (pOwner == 0)
+        return 0;
+    return (unsigned char)((*(unsigned char*)(pOwner + 0x234E) >> 4) & 1);
+}
+
+// retail 82369420
+unsigned char cWeapon::Unknown82369420()
+{
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    if (((tBoolVirtual)(*(void***)this)[0x4A0 / 4])(this))
+        return 1;
+    return *(int*)((char*)this + 0x524) != 0 ? 1 : 0;
+}
+
+// retail 82369490
+unsigned cWeapon::Unknown82369490(unsigned nAmount)
+{
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    char* p = (char*)this;
+    unsigned nAdded = 0;
+    unsigned nMax = *(unsigned*)(*(char**)(p + 0x98) + 0x244);
+    if (((tBoolVirtual)(*(void***)this)[0x4A0 / 4])(this))
+        return 0;
+    unsigned nCur = *(unsigned*)(p + 0x524);
+    nAdded = nMax - nCur;
+    if (nCur + nAmount <= nMax)
+        nAdded = nAmount;
+    *(unsigned*)(p + 0x524) = nCur + nAdded;
+    return nAdded;
+}
+
+// retail 82369500
+unsigned cWeapon::Unknown82369500(unsigned nAmount)
+{
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    char* p = (char*)this;
+    if (((tBoolVirtual)(*(void***)this)[0x4A0 / 4])(this))
+        return nAmount;
+    unsigned nCur = *(unsigned*)(p + 0x524);
+    unsigned nTaken = nCur;
+    if (nAmount <= nCur)
+        nTaken = nAmount;
+    *(unsigned*)(p + 0x524) = nCur - nTaken;
+    return nTaken;
+}
+
+// retail 823695F0
+unsigned cWeapon::Unknown823695F0()
+{
+    typedef char (*tIsA)(void* pSub, int nClass);
+    typedef unsigned (*tArgVirtual)(char* pThis, int nArg);
+    char* pOwner = *(char**)((char*)this + 0xA0);
+    if (pOwner == 0)
+        return 1;
+    void* pSub = pOwner + 0x34;
+    if (!(*(tIsA**)pSub)[4 / 4](pSub, g_nUnknown_82E523F0))
+        return 1;
+    return ((tArgVirtual)(*(void***)pOwner)[0x4CC / 4])(pOwner, 4);
+}
+
+extern float sub_82488B30(void* pThis); // retail 82488B30, declared only
+extern char g_Unknown82C3E430[]; // retail 82C3E430
+
+// retail 82367B50
+float cWeapon::Unknown82367B50()
+{
+    typedef void (*tVirtual49C)(cWeapon* pThis, int nA, int nB, void* pC);
+    float fValue = sub_82488B30(this);
+    if (fValue > g_Defaults82C3E11C.f)
+        ((tVirtual49C)(*(void***)this)[0x49C / 4])(this, 0, 0, g_Unknown82C3E430);
+    return fValue;
+}
+
+extern void sub_82353978(void* pThis); // retail 82353978 (base constructor), declared only
+extern char Vtbl_820997C0[]; // retail 820997C0
+extern char Vtbl_82099D68[]; // retail 82099D68
+extern char Vtbl_82099CD8[]; // retail 82099CD8
+extern char Vtbl_82099CF0[]; // retail 82099CF0
+extern char Vtbl_82099D08[]; // retail 82099D08
+extern char Vtbl_82099D10[]; // retail 82099D10
+extern char Vtbl_82099D28[]; // retail 82099D28
+extern char Vtbl_82099D34[]; // retail 82099D34
+
+// retail 82368B20
+cWeapon* cWeapon::Unknown82368B20()
+{
+    char* p = (char*)this;
+    sub_82353978(this);
+    *(char**)p = Vtbl_820997C0;
+    *(char**)(p + 0x314) = Vtbl_82099D68;
+    *(char**)(p + 0x18) = Vtbl_82099CD8;
+    *(char**)(p + 0x20) = Vtbl_82099CF0;
+    *(char**)(p + 0x34) = Vtbl_82099D08;
+    *(char**)(p + 0x40) = Vtbl_82099D10;
+    *(char**)(p + 0x1A0) = Vtbl_82099D28;
+    *(char**)(p + 0x2D0) = Vtbl_82099D34;
+    *(float*)(p + 0x4E0) = 1.0f;
+    *(int*)(p + 0x4E4) = 0;
+    *(int*)(p + 0x4E8) = 0;
+    *(int*)(p + 0x4F0) = 0;
+    *(float*)(p + 0x4F4) = 1.0f;
+    *(int*)(p + 0x4F8) = 0;
+    *(int*)(p + 0x500) = 0;
+    *(int*)(p + 0x504) = 0;
+    *(float*)(p + 0x508) = 1.0f;
+    *(int*)(p + 0x510) = 0;
+    *(int*)(p + 0x514) = 0;
+    *(int*)(p + 0x518) = 0;
+    *(int*)(p + 0x520) = 0;
+    *(int*)(p + 0x524) = 0;
+    *(char*)(p + 0x528) = 0;
+    return this;
 }

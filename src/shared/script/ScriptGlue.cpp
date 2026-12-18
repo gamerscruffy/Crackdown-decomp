@@ -383,3 +383,42 @@ int ScriptGlue_8217FBE0(sGlueBinding* pThis, void* pVM) // retail 8217FBE0
     pFn(pAdj);
     return 0;
 }
+
+// PROVISIONAL: pushes the unsigned result of a member-function-pointer call as a Lua number (tag 3).
+extern int g_nGlueResult_82BAAE88; // retail 82BAAE88 (returned as the glue's result count)
+int ScriptGlue_8236B610(sGlueBinding* pThis, void* pVM) // retail 8236B610
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    char* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    void* pAdj = pmf.m_s.m_nAdj + pObj;
+    unsigned int (*pFn)(void*) = (unsigned int (*)(void*))pmf.m_s.m_pFn;
+    unsigned int nRet = pFn(pAdj);
+    int* pTop = *(int**)((char*)pVM + 8);
+    pTop[0] = 3;
+    ((float*)pTop)[1] = (float)(unsigned __int64)nRet;
+    *(int**)((char*)pVM + 8) = pTop + 2;
+    return g_nGlueResult_82BAAE88;
+}
+
+// PROVISIONAL: forwards the second Lua argument (as float, default from the retail constant at 820722DC) to the member function.
+extern "C" void* luaV_tonumber(void* pObj, void* pOut); // retail luaV_tonumber
+extern float g_fGlueDefault_820722DC; // retail 820722DC
+int ScriptGlue_8236B558(sGlueBinding* pThis, void* pVM) // retail 8236B558
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    char* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
+    char* pArg = *(char**)((char*)pVM + 0xC) + 8;
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    float fArg;
+    char aTmp[8];
+    if (pArg < *(char**)((char*)pVM + 8) && pArg && (*(int*)pArg == 3 || (pArg = (char*)luaV_tonumber(pArg, aTmp)) != 0))
+        fArg = *(float*)(pArg + 4);
+    else
+        fArg = g_fGlueDefault_820722DC;
+    void (*pFn)(void*, float) = (void (*)(void*, float))pmf.m_s.m_pFn;
+    pFn(pmf.m_s.m_nAdj + pObj, fArg);
+    return 0;
+}

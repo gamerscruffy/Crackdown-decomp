@@ -1,0 +1,415 @@
+#include "fundamental/Memory.h"
+#include "gameobjectmanager/cGameBase.h"
+
+// Crowd physics manager (Crowd/Physics/cCrowdPhysicsManager.cpp). The class is not modeled yet; members are touched through raw offsets.
+extern char* g_pCrowdPhysicsManager_82DE2624;                 // retail 82DE2624 (lazily created singleton, 0x6B70 bytes)
+extern char g_bCrowdQueueDirty_82CFF150;                      // retail 82CFF150
+extern char* g_pCrowdTransitionManager_82DE261C;              // retail 82DE261C (lazily created singleton, 0xFC00 bytes)
+extern char* g_pUnknown82DE2674;                              // retail 82DE2674 (unmodeled global object)
+extern char* g_pUnknown82DE27E4;                              // retail 82DE27E4 (unmodeled global object)
+extern int g_nCrowdInit_82D7FFA0, g_nCrowdInit_82D7FFA4, g_nCrowdInit_82D7FFA8, g_nCrowdInit_82D7FFAC, g_nCrowdInit_82D7FFB0, g_nCrowdInit_82D7FFB4; // retail 82D7FFA0..82D7FFB4
+extern int g_nCrowdProcessing_82DE2620;                       // retail 82DE2620
+extern char g_aCrowdActive_82E64326[];                        // retail 82E64326, stride 0x2A0 per character
+extern float g_fCrowdRange_82BAAC08;                          // retail 82BAAC08
+extern float g_fCrowdRangeSq_82F5A27C;                        // retail 82F5A27C
+extern void sub_82331AD0();                                   // retail 82331AD0, declared only
+extern void sub_82AB62C8(void* p, int nBytes);                // retail 82AB62C8, declared only
+extern void sub_82335A98();                                   // retail 82335A98, declared only
+extern void sub_82330038();                                   // retail 82330038, declared only
+extern void CrowdPhysicsManager_RefreshBlock_82332D78();                                   // retail 82332D78, declared only
+extern int g_nCrowdGlobal_82FDE4B0;                           // retail 82FDE4B0
+extern float g_fCrowdA_82BAA138, g_fCrowdB_82BAA13C;          // retail 82BAA138, 82BAA13C
+extern float g_fCrowdBlock_830547A0, g_fCrowdBlock_830547A4, g_fCrowdBlock_830547A8; // retail 830547A0..830547A8
+extern unsigned int g_aCrowdVecDst_83058CA0[4];               // retail 83058CA0 (one vector, copy of 83057B90)
+extern unsigned int g_aCrowdVecSrc_83057B90[4];               // retail 83057B90
+extern unsigned int g_aCrowdVecsDst_83058BC0[28];             // retail 83058BC0 (seven vectors, copy of 83057A30..)
+extern unsigned int g_aCrowdVecsSrc_83057A30[28];             // retail 83057A30
+extern void sub_82343ED8();                                   // retail 82343ED8, declared only
+extern void sub_82332EC8();                                   // retail 82332EC8, declared only
+extern void sub_82346DA8(void* pList);                        // retail 82346DA8, declared only
+extern void sub_82340708(char* pTransitions);                                   // retail 82340708, declared only
+extern void sub_82335F90(char* pThreat);                                   // retail 82335F90, declared only
+extern void sub_823BEDD0(int* pList, int nData, int nCount);  // retail 823BEDD0, declared only
+void CrowdList_Trim_82346E98(int* pList);
+extern int g_nUnknown_8305DEF0;                               // retail 8305DEF0
+extern int g_nCrowdObj_82D7C620;                              // retail 82D7C620
+extern int g_nCrowdObj_82D7C624;                              // retail 82D7C624
+extern int g_nCrowdObj_82D7C628;                              // retail 82D7C628
+extern int g_nCrowdObj_82D7C630;                              // retail 82D7C630
+extern void sub_82335818(int pObj, int nFlag);                // retail 82335818, declared only
+int CrowdPhysicsManager_Shutdown_82342F60(char* pThis);
+extern void sub_82346F08(void* pList);                        // retail 82346F08, declared only
+extern void sub_82347048(int* pList, int nData, int nCount);  // retail 82347048, declared only
+void CrowdList_Trim_82346E98(int* pList);
+extern char* sub_82334398(char* pThis, int nId, unsigned short nMask, unsigned short* pFlags, __vector4 vPos); // retail 82334398, declared only
+extern int sub_82335070(char* pThis, __vector4 vPos);         // retail 82335070, declared only
+extern int g_nCrowdEnabled_82D7B620;                          // retail 82D7B620
+extern int g_nCrowdMagic_82E61D30;                            // retail 82E61D30
+extern char g_bCrowdReady_82BAA3CA;                           // retail 82BAA3CA
+extern int g_nCrowdTarget_82F5A224;                           // retail 82F5A224
+extern int g_nCrowdCurrent_82F5A228;                          // retail 82F5A228
+extern void sub_82339ED0();                                   // retail 82339ED0, declared only
+extern void sub_82344F08();                                   // retail 82344F08, declared only
+extern void* sub_82342C80(void* pMem);                        // retail 82342C80, constructor of the manager, declared only
+extern void sub_82346E28(void* pQueue);                       // retail 82346E28, declared only
+
+// retail 8232FA40 - PROVISIONAL name: resets the crowd init block, then walks the manager's active-character index list (+0x6370, data at +0x6380) running sub_82331AD0 for each active one, empties the list and, if the player's world state exists, refreshes the range-squared global and runs the two follow-up updates.
+void CrowdPhysicsManager_Reset_8232FA40()
+{
+    g_nCrowdInit_82D7FFA0 = 0;
+    g_nCrowdInit_82D7FFA4 = 0;
+    g_nCrowdInit_82D7FFA8 = 0;
+    g_nCrowdInit_82D7FFAC = 1;
+    g_nCrowdInit_82D7FFB0 = 0xAC71F;
+    g_nCrowdInit_82D7FFB4 = 0;
+    if (g_pCrowdPhysicsManager_82DE2624 == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+        if (pMem == 0)
+            g_pCrowdPhysicsManager_82DE2624 = 0;
+        else
+            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+    }
+    char* pMgr = g_pCrowdPhysicsManager_82DE2624;
+    int* pList = reinterpret_cast<int*>(pMgr + 0x6370);
+    int nCount = (*pList - reinterpret_cast<int>(pList) - 0x10) >> 2;
+    if (nCount != 0)
+    {
+        int* pIndex = reinterpret_cast<int*>(pMgr + 0x6380);
+        do
+        {
+            if (g_aCrowdActive_82E64326[*pIndex * 0x2A0] != 0)
+            {
+                g_nCrowdProcessing_82DE2620 = 1;
+                sub_82331AD0();
+                g_nCrowdProcessing_82DE2620 = 0;
+            }
+            nCount--;
+            pIndex++;
+        } while (nCount != 0);
+    }
+    int nBegin = reinterpret_cast<int>(pMgr) + 0x6380;
+    int nTail = (*pList - (((*pList - nBegin) >> 2) * 4 + nBegin)) >> 2;
+    int nTailBytes = nTail * 4;
+    if (nTail > 0)
+        sub_82AB62C8(reinterpret_cast<void*>(nBegin), nTailBytes);
+    *pList = nTailBytes + nBegin;
+    sub_82335A98();
+    char* pState = *reinterpret_cast<char**>(g_pUnknown82DE27E4 + 0x418);
+    if (pState != 0)
+    {
+        char* pWorld = *reinterpret_cast<char**>(pState + 0x1DC);
+        if (pWorld != 0 && *reinterpret_cast<int*>(pWorld + 0x163C) != 0)
+        {
+            g_fCrowdRangeSq_82F5A27C = g_fCrowdRange_82BAAC08 * g_fCrowdRange_82BAAC08;
+            sub_82330038();
+            CrowdPhysicsManager_RefreshBlock_82332D78();
+        }
+    }
+}
+
+// retail 82332D78 - PROVISIONAL name: when the local player and global 82FDE4B0 exist, snapshots the camera/projection vectors into the crowd block (including the squared ranges at 830547A4/830547A8), runs sub_82332EC8 and then the physics manager's refresh (sub_82343ED8), creating the manager if needed.
+void CrowdPhysicsManager_RefreshBlock_82332D78()
+{
+    if (g_pUnknown82DE3F3C == 0 || g_nCrowdGlobal_82FDE4B0 == 0)
+        return;
+    g_fCrowdBlock_830547A0 = g_fCrowdB_82BAA13C;
+    g_fCrowdBlock_830547A4 = g_fCrowdA_82BAA138 * g_fCrowdA_82BAA138;
+    for (int i = 0; i < 4; i++)
+        g_aCrowdVecDst_83058CA0[i] = g_aCrowdVecSrc_83057B90[i];
+    for (int i = 0; i < 28; i++)
+        g_aCrowdVecsDst_83058BC0[i] = g_aCrowdVecsSrc_83057A30[i];
+    g_fCrowdBlock_830547A8 = (g_fCrowdB_82BAA13C + g_fCrowdA_82BAA138) * (g_fCrowdB_82BAA13C + g_fCrowdA_82BAA138);
+    sub_82332EC8();
+    if (g_pCrowdPhysicsManager_82DE2624 == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+        if (pMem == 0)
+            g_pCrowdPhysicsManager_82DE2624 = 0;
+        else
+            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+    }
+    sub_82343ED8();
+}
+
+// retail 82333458 - PROVISIONAL name: queues one (a, b, c) triple (12 bytes) on the manager's fixed-capacity list at +0x5A0 (limit 1999 entries), creating the manager on first use. Returns 0.
+int CrowdPhysicsManager_QueueTriple_82333458(unsigned int a, unsigned int b, unsigned int c)
+{
+    if (g_pCrowdPhysicsManager_82DE2624 == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+        if (pMem == 0)
+            g_pCrowdPhysicsManager_82DE2624 = 0;
+        else
+            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+    }
+    char* pMgr = g_pCrowdPhysicsManager_82DE2624;
+    if (g_bCrowdQueueDirty_82CFF150 != 0)
+    {
+        sub_82346E28(pMgr + 0x5A0);
+        g_bCrowdQueueDirty_82CFF150 = 0;
+    }
+    char** pList = reinterpret_cast<char**>(pMgr + 0x5A0);
+    int nCount = (reinterpret_cast<int>(*pList) - reinterpret_cast<int>(pList) - 0x10) / 0xC;
+    if (static_cast<unsigned int>(nCount) < 1999)
+    {
+        unsigned int* pEntry = reinterpret_cast<unsigned int*>(*pList);
+        if (pEntry != 0)
+        {
+            pEntry[0] = a;
+            pEntry[1] = b;
+            pEntry[2] = c;
+        }
+        *pList += 0xC;
+    }
+    return 0;
+}
+
+// retail 82335168 - PROVISIONAL name: links a node from the free list (+0x574) into the entry's list (+0x38) tagged with nId, bumps the entry's count (+0x34) and sets nMask in *pFlags. Always returns 0.
+int CrowdPhysicsManager_AttachNode_82335168(char* pThis, int nId, unsigned short nMask, unsigned short* pFlags, __vector4 vPos)
+{
+    char* pEntry = sub_82334398(pThis, nId, nMask, pFlags, vPos);
+    if (pEntry != 0)
+    {
+        int* pNode = *reinterpret_cast<int**>(pThis + 0x574);
+        *reinterpret_cast<int*>(pThis + 0x574) = pNode[1];
+        pNode[0] = nId;
+        pNode[1] = *reinterpret_cast<int*>(pEntry + 0x38);
+        *reinterpret_cast<int**>(pEntry + 0x38) = pNode;
+        *reinterpret_cast<short*>(pEntry + 0x34) = *reinterpret_cast<short*>(pEntry + 0x34) + 1;
+        *pFlags = *pFlags | nMask;
+    }
+    return 0;
+}
+
+// retail 823351D8 - PROVISIONAL name: inverse of AttachNode; unlinks the node tagged nId from the entry's list (+0x38) back onto the free list (+0x574), decrements the count (+0x34) even when no node was found, and clears nMask in *pFlags. Always returns 0.
+int CrowdPhysicsManager_DetachNode_823351D8(char* pThis, int nId, unsigned short nMask, unsigned short* pFlags, __vector4 vPos)
+{
+    char* pEntry = sub_82334398(pThis, nId, nMask, pFlags, vPos);
+    if (pEntry != 0)
+    {
+        int** ppLink = reinterpret_cast<int**>(pEntry + 0x38);
+        int* pNode = *ppLink;
+        while (pNode != 0)
+        {
+            if (nId == pNode[0])
+            {
+                *ppLink = reinterpret_cast<int*>(pNode[1]);
+                pNode[1] = *reinterpret_cast<int*>(pThis + 0x574);
+                *reinterpret_cast<int**>(pThis + 0x574) = pNode;
+                pNode[0] = 0;
+                break;
+            }
+            ppLink = reinterpret_cast<int**>(pNode + 1);
+            pNode = *ppLink;
+        }
+        *reinterpret_cast<short*>(pEntry + 0x34) = *reinterpret_cast<short*>(pEntry + 0x34) - 1;
+    }
+    *pFlags = *pFlags & ~nMask;
+    return 0;
+}
+
+// retail 82335278 - PROVISIONAL name: re-files a node when its position's cell changed. If any bit of nMask is already set in *pFlags and the two positions map to different cells (82335070), detaches the node; then attaches it again at vNew.
+int CrowdPhysicsManager_MoveNode_82335278(char* pThis, int nId, unsigned short nMask, unsigned short* pFlags, __vector4 vOld, __vector4 vNew)
+{
+    if ((nMask & *pFlags) != 0)
+    {
+        int nOldCell = sub_82335070(pThis, vOld);
+        int nNewCell = sub_82335070(pThis, vNew);
+        if (nOldCell == nNewCell)
+            return 0;
+        CrowdPhysicsManager_DetachNode_823351D8(pThis, nId, nMask, pFlags, vOld);
+    }
+    CrowdPhysicsManager_AttachNode_82335168(pThis, nId, nMask, pFlags, vOld);
+    return 0;
+}
+
+// retail 82335C80 - PROVISIONAL name: returns true when the slot (cursor at +0x14, length at +0x18) is invalid or has run past the end counter in the object at global 82DE2674 (+0x274 -> +0x20); otherwise clears the slot (+0x10/+0x14/+0x18 and the aligned 16-byte vector at the object's base). Creates the physics manager as a side effect.
+bool CrowdPhysicsManager_IsSlotExpired_82335C80(char* pThis)
+{
+    bool bExpired;
+    if (*reinterpret_cast<int*>(pThis + 0x14) >= 0)
+    {
+        if (g_pCrowdPhysicsManager_82DE2624 == 0)
+        {
+            void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+            if (pMem == 0)
+                g_pCrowdPhysicsManager_82DE2624 = 0;
+            else
+                g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+        }
+        bExpired = false;
+        unsigned int nEnd = *reinterpret_cast<unsigned int*>(pThis + 0x18) + *reinterpret_cast<unsigned int*>(pThis + 0x14);
+        if (nEnd > *reinterpret_cast<unsigned int*>(*reinterpret_cast<char**>(g_pUnknown82DE2674 + 0x274) + 0x20))
+            bExpired = true;
+    }
+    else
+        bExpired = true;
+    if (!bExpired)
+    {
+        *reinterpret_cast<int*>(pThis + 0x14) = 0;
+        *reinterpret_cast<int*>(pThis + 0x18) = 0;
+        *reinterpret_cast<int*>(pThis + 0x10) = 0;
+        unsigned int* pVec = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(pThis) & 0xFFFFFFF0);
+        pVec[0] = 0;
+        pVec[1] = 0;
+        pVec[2] = 0;
+        pVec[3] = 0;
+    }
+    return bExpired;
+}
+
+// retail 82336020 - PROVISIONAL name: records a (vector, float) sample in the manager owner's queue at +0x17D70 (32-byte entries, limit 50) when bQueue is set, then claims the first of the 50 following 32-byte slots (starting at +0x20) that the expiry check reports as free: stores the float at +0x10, the vector at the aligned base, nValue at +0x14 and the current end counter (global 82DE2674 +0x274 -> +0x20) at +0x18.
+void CrowdPhysicsManager_AddSample_82336020(char* pThis, __vector4 vPos, int nValue, unsigned char bQueue, float fValue)
+{
+    if (bQueue != 0)
+    {
+        char** pQueue = reinterpret_cast<char**>(pThis + 0x17D70);
+        if (static_cast<unsigned int>((reinterpret_cast<int>(*pQueue) - reinterpret_cast<int>(pQueue) - 0x10) >> 5) < 0x32)
+        {
+            __vector4* pEntry = reinterpret_cast<__vector4*>(*pQueue);
+            if (pEntry != 0)
+            {
+                // ORIGINAL BUG: the last three words of the entry are copied from uninitialised stack; zeroed here
+                float aEntry[8] = { 0, 0, 0, 0, fValue, 0, 0, 0 };
+                pEntry[0] = vPos;
+                memcpy(reinterpret_cast<char*>(pEntry) + 0x10, aEntry + 4, 0x10);
+            }
+            *pQueue += 0x20;
+        }
+    }
+    unsigned int nIndex = 0;
+    char* pSlot = pThis;
+    do
+    {
+        pSlot += 0x20;
+        if (!CrowdPhysicsManager_IsSlotExpired_82335C80(pSlot))
+        {
+            char* pTarget = pThis + (nIndex + 1) * 0x20;
+            if (g_pCrowdPhysicsManager_82DE2624 == 0)
+            {
+                void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+                if (pMem == 0)
+                    g_pCrowdPhysicsManager_82DE2624 = 0;
+                else
+                    g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            }
+            int nEnd = *reinterpret_cast<int*>(*reinterpret_cast<char**>(g_pUnknown82DE2674 + 0x274) + 0x20);
+            *reinterpret_cast<float*>(pTarget + 0x10) = fValue;
+            *reinterpret_cast<__vector4*>(reinterpret_cast<unsigned int>(pTarget) & 0xFFFFFFF0) = vPos;
+            *reinterpret_cast<int*>(pTarget + 0x14) = nValue;
+            *reinterpret_cast<int*>(pTarget + 0x18) = nEnd;
+            return;
+        }
+        nIndex++;
+    } while (nIndex < 0x32);
+}
+
+// retail 82338BF8 - PROVISIONAL name: when the player's world state exists, the crowd is enabled, the magic value is 0xACED0FF0 and the ready flag is set, and the target setting (82F5A224) differs from the current one (82F5A228), copies it over and rebuilds the crowd (82339ED0, 82344F08, Reset).
+void CrowdPhysicsManager_ApplySetting_82338BF8()
+{
+    char* pState = *reinterpret_cast<char**>(g_pUnknown82DE27E4 + 0x418);
+    if (pState != 0 && *reinterpret_cast<int*>(pState + 0x1DC) != 0 && g_nCrowdEnabled_82D7B620 != 0
+        && g_nCrowdMagic_82E61D30 == -0x5312F010 && g_bCrowdReady_82BAA3CA != 0)
+    {
+        if (g_nCrowdTarget_82F5A224 != g_nCrowdCurrent_82F5A228)
+        {
+            g_nCrowdCurrent_82F5A228 = g_nCrowdTarget_82F5A224;
+            sub_82339ED0();
+            sub_82344F08();
+            CrowdPhysicsManager_Reset_8232FA40();
+        }
+    }
+}
+
+// retail 82340640 - PROVISIONAL name: constructor of the crowd transition manager (0xFC00 bytes). Registers itself as the singleton, points its four inline lists at their storage and links the physics manager (creating it if needed) at +0.
+char* CrowdTransitionManager_Construct_82340640(char* pThis)
+{
+    int* pInts = reinterpret_cast<int*>(pThis);
+    g_pCrowdTransitionManager_82DE261C = pThis;
+    pInts[4] = reinterpret_cast<int>(pInts + 8);
+    pInts[0x1C] = reinterpret_cast<int>(pInts + 0x20);
+    pInts[0x1F60] = reinterpret_cast<int>(pInts + 0x1F64);
+    pInts[0x3EA4] = reinterpret_cast<int>(pInts + 0x3EA8);
+    pInts[0x3EDC] = reinterpret_cast<int>(pInts + 0x3EE0);
+    bool bNeedCreate = g_pCrowdPhysicsManager_82DE2624 == 0;
+    pThis[0xC] = 0;
+    if (bNeedCreate)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+        if (pMem != 0)
+        {
+            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            *reinterpret_cast<char**>(pThis) = g_pCrowdPhysicsManager_82DE2624;
+            return pThis;
+        }
+        g_pCrowdPhysicsManager_82DE2624 = 0;
+    }
+    *reinterpret_cast<char**>(pThis) = g_pCrowdPhysicsManager_82DE2624;
+    return pThis;
+}
+
+// retail 82340708 - PROVISIONAL name: shutdown of the crowd transition manager (0xFC00 bytes); trims its lists at +0x10, +0xFA90 (twice) and +0xFB70, runs 82346F08 on the blocks at +0x70 / +0x7D80 and clears the active flag at +0xC.
+void CrowdTransitionManager_Shutdown_82340708(char* pThis)
+{
+    CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0x10));
+    sub_82346F08(pThis + 0x70);
+    sub_82346F08(pThis + 0x7D80);
+    int* pList = reinterpret_cast<int*>(pThis + 0xFB70);
+    sub_82347048(pList, reinterpret_cast<int>(pThis) + 0xFB80, (*pList - (reinterpret_cast<int>(pThis) + 0xFB80)) >> 6);
+    CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0xFA90));
+    pThis[0xC] = 0;
+    CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0xFA90));
+}
+
+// retail 82342F60 - PROVISIONAL name: shuts down the physics manager's per-run state when its active flag (+0x60) is set: resets the lists at +0x3B0, +0x80 and +0x6370, clears the flag and the byte pointed to by +0x6B54 and runs the two cleanup calls when +0x6B58 / +0x6B50 are set. Returns whether it was active.
+int CrowdPhysicsManager_Shutdown_82342F60(char* pThis)
+{
+    if (pThis[0x60] == 0)
+        return 0;
+    sub_82346DA8(pThis + 0x3B0);
+    pThis[0x60] = 0;
+    if (*reinterpret_cast<int*>(pThis + 0x6B58) != 0)
+        sub_82340708(*reinterpret_cast<char**>(pThis + 0x6B58));
+    if (*reinterpret_cast<char**>(pThis + 0x6B54) != 0)
+        **reinterpret_cast<char**>(pThis + 0x6B54) = 0;
+    if (*reinterpret_cast<int*>(pThis + 0x6B50) != 0)
+        sub_82335F90(*reinterpret_cast<char**>(pThis + 0x6B50));
+    int* pList = reinterpret_cast<int*>(pThis + 0x80);
+    sub_823BEDD0(pList, reinterpret_cast<int>(pThis) + 0x90, (*pList - (reinterpret_cast<int>(pThis) + 0x90)) >> 2);
+    CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0x6370));
+    return 1;
+}
+
+// retail 823457F0 - PROVISIONAL name: global crowd teardown. Raises the 8305DEF0 flag, releases the three crowd objects at 82D7C620/24/28 (clearing 82D7C630 after each of the last two), creates the physics manager if missing and shuts it down.
+void CrowdPhysicsManager_Teardown_823457F0()
+{
+    g_nUnknown_8305DEF0 = 1;
+    if (g_nCrowdObj_82D7C620 != 0)
+        sub_82335818(g_nCrowdObj_82D7C620, 1);
+    if (g_nCrowdObj_82D7C624 != 0)
+        sub_82335818(g_nCrowdObj_82D7C624, 1);
+    g_nCrowdObj_82D7C630 = 0;
+    if (g_nCrowdObj_82D7C628 != 0)
+        sub_82335818(g_nCrowdObj_82D7C628, 1);
+    g_nCrowdObj_82D7C630 = 0;
+    if (g_pCrowdPhysicsManager_82DE2624 == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+        if (pMem == 0)
+            g_pCrowdPhysicsManager_82DE2624 = 0;
+        else
+            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+    }
+    CrowdPhysicsManager_Shutdown_82342F60(g_pCrowdPhysicsManager_82DE2624);
+}
+
+// retail 82346E98 - PROVISIONAL name: trims an inline 4-byte-element list (end pointer at +0, data from +0x10): the elements past the (already trimmed) front are moved down through sub_82AB62C8 and the end pointer is reset to the data start plus the remaining count.
+void CrowdList_Trim_82346E98(int* pList)
+{
+    int* pData = pList + 4;
+    int nTail = (*pList - reinterpret_cast<int>(pData + ((*pList - reinterpret_cast<int>(pData)) >> 2))) >> 2;
+    if (nTail > 0)
+        sub_82AB62C8(pData, nTail * 4);
+    *pList = reinterpret_cast<int>(pData + nTail);
+}
