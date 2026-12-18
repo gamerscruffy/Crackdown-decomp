@@ -346,3 +346,32 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 823F0738 (HUD dossier ctor, 712B: 823DF300/823DF078/823DF3E8 sprite ctors + 823D5990 out-struct + float math, deferred)
 - 823F19B0 (percent HUD refresh, unmodelled 82DE40A8 struct + 823F17C0/824065A8, deferred)
 - 823FB248 (gamer tile async read, Live singleton + MapErrorCode + 82439F90 op, deferred)
+- 823FC580: HUD achievement-style manager ctor (0x70850 bytes, 400 x 0x480 elements); needs todo element ctor 823FB7E0 and 823FD138 first.
+- 823FDC48: writes through global DAT_82DE28F4 (HUD element block, layout unmodeled); needs the owning class first.
+- 823F73D8: writes through global DAT_82DE28A4 (HUD element block, layout unmodeled); 823FA660: needs element ctors 823F7D00/823FA478/82400520.
+- 823F7948: font element ctor; needs 823D5848/823F7C08/8240A788 and the unmodeled element base layout.
+- 823EF680/823EEE40: enforcer-rating observer ctors; need 823EF0C8, 82400520, 82404190 (callback/observer registration) modeled first.
+- 823F0118, 823F0218: use HUD config reader 82405268 (blocked).
+- 823EFB38: 1504-byte colour-flash updater using HUD config readers 82405690/82405268 (blocked with them).
+- 823EE0B8: VMX128 nearest-boss search over globals 82DE2678/82DE3F3C; deferred.
+823EB078: map icon ctor ends with sub_82381650 alloc + ReplaceBuffer_82407DD0 smart-ptr members and gap_827438A0 (unmodeled)
+823EB6A8: map icon ctor tail uses sub_82381650 alloc + ReplaceBuffer_82407DD0 smart-ptr members (unmodeled), same as 823EB078
+823EF050: deleting dtor of unmodeled class (vtbl 820A7B4C, sub_823D8240/82404800/823D6078/821FF1D0 members)
+823F0A00: deleting dtor of large unmodeled HUD element (vtbl 820A7B4C/7BEC members)
+823F0AF0: timer setup via sub_82403E60 with 3 member-fn callbacks (823F0CA8/0CB0/0CB8) + DAT_82DE40A8 unmodeled
+823F2160: deleting dtor of unmodeled class (5x sub_82403E00 members, vtbl 820A7B4C)
+823F2900: dtor body of unmodeled HUD element (mixed sub-elements, vtbls 820A7BEC/7BFC/7BC8)
+823F29F8: VMX (vmulfp128) + DAT_82DE3F3C chain, unmodeled
+823FFCB0: dtor body of unmodeled class (multi-vtbl 820A7A94/7AD0, clears DAT_82DE290C)
+823FFEA0: std::map<wstring,T>::operator[] instantiation (HUD config map), needs map type
+823FFFC0: std::map<wstring,T>::find (HUD config map) shared with 823FFEA0
+823F5438: dtor body of unmodeled HUD class (vtbl 820A76E8)
+823FA9E0: sorts index list at +0x6490 and writes pairs from +0x6460; owner class unknown (callers 823FAAE0/823FAC28 also todo)
+823F7B70: deleting dtor of singleton HUD element (vtbl 820A79BC, clears DAT_82D85298)
+823FAC28: pooled item allocator/sorter (+0x6480 active list, +0x64A0 free list) owner class unmodeled; needs 823F9590/823FAA68
+823FB248: Live gamer-tile async request with callback 823FB320, unmodeled
+8220C470: calls achievement-HUD 823FAAE0/823FAC28 with ms doubles; arg layout unclear (blocked on 823FAC28)
+8220CC48: particle-effect fade (VFX instance at +0x10, DAT_82D9D8F0, float consts), needs VFX model
+8220E4E8: cCheckPointMission checkpoint-reached handler; needs 8220EA20/E8C0/E788/DF60, DAT_82DE40A8, cCheckPointInfo model
+8220F050/82210770: string-node pool (vtbl 820A1900, ring free list at +0x14/+0x10) used by 8220D8F8/8220FB08; class name unevidenced
+8220FFA8: vector<{int,std::string}>::_Destroy range template (stride 0x1C), no owner file (7 callers)

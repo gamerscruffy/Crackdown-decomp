@@ -198,3 +198,28 @@ void cPlayerSession_UpdateMuteState(char* pThis)
     pVoice = *(void**)pSub;
     ((pfnVoice)(*(void***)pVoice)[0x50 / 4])(pVoice, *(long long*)(pThis + 0x128), *(int*)(pSub + 0x1c8), nMute, 0);
 }
+
+extern void* sub_82380E50(unsigned nSize, int a, int nType, int b, int c, const char* pFile, int nLine); // retail 82380E50 (FunMalloc), declared only
+extern const char g_szPlayerSessionFile_820A44B8[]; // retail 820A44B8 (this file's path string)
+extern void* sub_82ABDF90(void* pDst, const void* pSrc, unsigned nBytes); // retail 82ABDF90 (memcpy)
+
+// retail 82477AD8 (PROVISIONAL name): net message handler; reads the optional data blob from the packet into the
+// session at ctx+0x40 (+0x194 received flag, +0x195 has-data flag, +0x198 buffer, +0x19C size). Advances the cursor
+// at ctx+0x10 by 0x5008 bytes and sets *pResult = 1.
+void cPlayerSession_ReadDataBlob_82477AD8(int* pResult, char* pCtx, char* pPacket)
+{
+    char* pSession = *(char**)(pCtx + 0x40);
+    *(int*)(pCtx + 0x10) += 0x5008;
+    char cHasData = pPacket[5];
+    unsigned short nSize = *(unsigned short*)(pPacket + 0x5006);
+    pSession[0x194] = 1;
+    pSession[0x195] = cHasData;
+    if (cHasData != 0 && (unsigned)nSize - 1 < 0xA000)
+    {
+        void* pBuf = sub_82380E50(nSize, 0, 0x23, 0, 0, g_szPlayerSessionFile_820A44B8, 0xD0);
+        *(void**)(pSession + 0x198) = pBuf;
+        sub_82ABDF90(pBuf, pPacket + 6, nSize);
+        *(unsigned*)(pSession + 0x19C) = nSize;
+    }
+    *pResult = 1;
+}

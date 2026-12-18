@@ -7,7 +7,8 @@ extern void* sub_823DD9A8(void* pThis);
 extern void* sub_823F5250(void* pThis);
 extern void* sub_823ECEA0(void* pThis);
 extern void* sub_823FA660(void* pThis);
-extern void* sub_823FEC48(void* pThis);
+struct HUD_cManagerCmdObj;
+extern HUD_cManagerCmdObj* HUD_cManagerCmdObj_Ctor_823FEC48(HUD_cManagerCmdObj* pThis);
 
 // retail 823D2370
 void* HUD_SingletonInstance_823D2370()
@@ -61,6 +62,6 @@ void* HUD_SingletonInstance_823FAE40()
 void* HUD_SingletonInstance_823FEBB0()
 {
     void* pMem;
-    static void* s_pInstance = (pMem = new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\HUD_cManager.cpp", 0x59) char[0x40]) ? sub_823FEC48(pMem) : 0;
+    static void* s_pInstance = (pMem = new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\HUD_cManager.cpp", 0x59) char[0x40]) ? HUD_cManagerCmdObj_Ctor_823FEC48((HUD_cManagerCmdObj*)pMem) : 0;
     return s_pInstance;
 }

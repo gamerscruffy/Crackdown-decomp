@@ -37,3 +37,190 @@ void cExposedEnum_eRaceFlags::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nDefault", 8, 0.0f);
     ExposeSetTableNumber(this, L, "nRoadRace", 9, 1.0f);
 }
+
+extern int sub_82382228(wchar_t* pBuf, int nLen, const wchar_t* pFmt, ...); // retail 82382228 (snwprintf-style), declared only
+wchar_t g_RaceTimeText_82D333B4[16];                                       // retail 82D333B4
+
+// retail 8220C998: format a time in seconds as "MM:SS:mmm" into a shared static buffer (PROVISIONAL name).
+const wchar_t* RooftopRace_FormatTime_8220C998(double fTime)
+{
+    int nMinutes = (int)(fTime * 0.01666666753590107);
+    int nSeconds = (int)-(float)((double)nMinutes * 60.0 - fTime);
+    sub_82382228(g_RaceTimeText_82D333B4, 0x10, L"%02d:%02d:%03d", nMinutes, nSeconds, (int)fTime);
+    return g_RaceTimeText_82D333B4;
+}
+
+#include <string>
+extern const wchar_t* sub_82381F28(int nStringId);                                                   // retail 82381F28 (localised string lookup), declared only
+void RooftopRace_ReplaceToken_8220CA68(const wchar_t* pToken, const wchar_t* pValue, std::wstring* pText);
+extern void sub_823FD6A8(void* pHud, const wchar_t* pText);                                          // retail 823FD6A8 (HUD message), declared only
+extern void* g_pHudMessage_82DE28F0;                                                                 // retail DAT_82DE28F0
+
+// retail 8220C6E0: show a localised race message with %time% replaced (PROVISIONAL name).
+void RooftopRace_ShowTimeMessage_8220C6E0(char* pThis, double fTime, int nUnused1, int nUnused2, char bFirst, char bFlag)
+{
+    int nId;
+    if (bFlag == 0)
+        nId = 0x547;
+    else if (bFirst == 0)
+        nId = 0x546;
+    else
+        nId = 0x545;
+    std::wstring sText(sub_82381F28(nId));
+    RooftopRace_ReplaceToken_8220CA68(L"%time%", RooftopRace_FormatTime_8220C998(fTime), &sText);
+    if (g_pHudMessage_82DE28F0 != 0)
+        sub_823FD6A8(g_pHudMessage_82DE28F0, sText.c_str());
+}
+
+// retail 8220C7C0: show a localised race message with %name% (record holder) and %time% replaced (PROVISIONAL name).
+void RooftopRace_ShowNameTimeMessage_8220C7C0(char* pThis, double fTime, char* pPlayer)
+{
+    char* pBase = *(char**)(pPlayer + 0xC) - 0x20;
+    if (*(int*)(pPlayer + 0xC) == 0)
+        pBase = 0;
+    std::wstring sText(sub_82381F28(0x548));
+    RooftopRace_ReplaceToken_8220CA68(L"%name%", (const wchar_t*)(*(char**)(pBase + 0x1320) + 0x1A0), &sText);
+    RooftopRace_ReplaceToken_8220CA68(L"%time%", RooftopRace_FormatTime_8220C998(fTime), &sText);
+    if (g_pHudMessage_82DE28F0 != 0)
+        sub_823FD6A8(g_pHudMessage_82DE28F0, sText.c_str());
+}
+
+#include <wchar.h>
+// retail 8220CA68: replace the first occurrence of a %token% in the text with a value (PROVISIONAL name).
+void RooftopRace_ReplaceToken_8220CA68(const wchar_t* pToken, const wchar_t* pValue, std::wstring* pText)
+{
+    size_t nPos = pText->find(pToken, 0, wcslen(pToken));
+    if (nPos < pText->size())
+        pText->replace(nPos, wcslen(pToken), pValue);
+}
+
+void RooftopRace_ReplaceTokenInt_8220CB48(const wchar_t* pToken, int nValue, std::wstring* pText);
+extern void sub_823FD7E0(void* pHud, const wchar_t* pText, const void* pSound, bool bNegative); // retail 823FD7E0 (HUD message with sound), declared only
+extern const char g_RaceMsgSound_82065E90[]; // retail 82065E90 (PROVISIONAL: sound/name argument)
+
+// retail 8220C4F8: build the lap/checkpoint message in the string at +0xC and show it (PROVISIONAL name).
+// Params: r3 this, f1 time delta, r4 current, r5 count, r7 show-time flag.
+void RooftopRace_ShowProgressMessage_8220C4F8(char* pThis, double fDelta, int nCurrent, int nCount, int nUnused, unsigned char bShowTime)
+{
+    std::wstring* pMsg = (std::wstring*)(pThis + 0xC);
+    *pMsg = std::wstring(sub_82381F28(0x54E));
+    RooftopRace_ReplaceTokenInt_8220CB48(L"%current%", nCurrent, pMsg);
+    RooftopRace_ReplaceTokenInt_8220CB48(L"%count%", nCount, pMsg);
+    if (bShowTime == 0)
+    {
+        if (g_pHudMessage_82DE28F0 != 0)
+            sub_823FD7E0(g_pHudMessage_82DE28F0, pMsg->c_str(), g_RaceMsgSound_82065E90, fDelta < 0.0);
+    }
+    else
+    {
+        std::wstring sTime(sub_82381F28(0x54F));
+        RooftopRace_ReplaceToken_8220CA68(L"%aheadorbehind%", sub_82381F28(fDelta < 0.0 ? 0x551 : 0x550), &sTime);
+        RooftopRace_ReplaceToken_8220CA68(L"%time%", RooftopRace_FormatTime_8220C998(fDelta < 0.0 ? -fDelta : fDelta), &sTime);
+        if (g_pHudMessage_82DE28F0 != 0)
+            sub_823FD7E0(g_pHudMessage_82DE28F0, pMsg->c_str(), sTime.c_str(), fDelta < 0.0);
+    }
+}
+
+wchar_t g_RaceIntText_835D3AEC[30]; // retail 835D3AEC
+
+// retail 8220CB48: replace the first %token% in the text with an integer (PROVISIONAL name).
+void RooftopRace_ReplaceTokenInt_8220CB48(const wchar_t* pToken, int nValue, std::wstring* pText)
+{
+    sub_82382228(g_RaceIntText_835D3AEC, 0x1E, L"%d", nValue);
+    size_t nPos = pText->find(pToken, 0, wcslen(pToken));
+    if (nPos < pText->size())
+        pText->replace(nPos, wcslen(pToken), g_RaceIntText_835D3AEC);
+}
+
+extern char* g_pGameGlobal_82DE3F3C; // retail DAT_82DE3F3C (unmodeled global object)
+extern void RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(char* pCheckPoint);
+
+// retail 8220D950: when the object's slot-4 id equals the global's, clear the checkpoint flag of every other player
+// in the list at +0x4B24 and destroy its map icon (PROVISIONAL name).
+void RooftopRace_ClearOtherPlayerCheckPoints_8220D950(char* pThis, char* pExcept, char* pOther)
+{
+    char* pSub = g_pGameGlobal_82DE3F3C + 0x18;
+    char* pOtherSub = *(char**)(pOther + 0x18);
+    int nA = ((int (*)(void*))(*(void***)pOtherSub)[4 / 4])(pOtherSub);
+    int nB = ((int (*)(void*))(*(void***)pSub)[4 / 4])(pSub);
+    if (nA != nB)
+        return;
+    char** pEnd = *(char***)(pThis + 0x4B28);
+    for (char** pIt = *(char***)(pThis + 0x4B24); pEnd != pIt; ++pIt)
+    {
+        char* pPlayer = *pIt;
+        if (pPlayer == pExcept)
+            continue;
+        char* pCheckPoint = **(char***)(pPlayer + 0xD8);
+        if (pPlayer[0x175] != 0)
+        {
+            if (pCheckPoint == 0)
+                continue;
+            pCheckPoint[0x44] = 0;
+        }
+        if (pCheckPoint != 0)
+            RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pCheckPoint);
+    }
+}
+
+extern void sub_82209378(char* pPlayer, char* pCheckPoint, int nArg); // retail 82209378, declared only
+extern void sub_82209408(char* pPlayer, char* pCheckPoint, int nArg); // retail 82209408, declared only
+
+// retail 8220DA30: for every other player in state 1 or 2, run the two checkpoint hooks (PROVISIONAL name).
+void RooftopRace_UpdateOtherPlayerCheckPoints_8220DA30(char* pThis, char* pExcept, char* pOther)
+{
+    char* pSub = g_pGameGlobal_82DE3F3C + 0x18;
+    char* pOtherSub = *(char**)(pOther + 0x18);
+    int nA = ((int (*)(void*))(*(void***)pOtherSub)[4 / 4])(pOtherSub);
+    int nB = ((int (*)(void*))(*(void***)pSub)[4 / 4])(pSub);
+    if (nA != nB)
+        return;
+    char** pEnd = *(char***)(pThis + 0x4B28);
+    for (char** pIt = *(char***)(pThis + 0x4B24); pEnd != pIt; ++pIt)
+    {
+        char* pPlayer = *pIt;
+        if (pPlayer == pExcept)
+            continue;
+        if (*(int*)(pPlayer + 0xD0) == 2 || *(int*)(pPlayer + 0xD0) == 1)
+        {
+            if (pPlayer[0x175] != 0)
+                sub_82209378(pPlayer, **(char***)(pPlayer + 0xD8), 0);
+            sub_82209408(pPlayer, **(char***)(pPlayer + 0xD8), 0);
+        }
+    }
+}
+
+extern char* sub_8220FC18(char* pBucket); // retail 8220FC18 (allocate a bucket node), declared only
+
+// retail 8220EF90: insert or overwrite the entry for a key in the hash table at +0x1120 (20-byte buckets,
+// mask at +0x2524). Value = 8 bytes + a wstring (PROVISIONAL name).
+void RooftopRace_SetHashEntry_8220EF90(char* pThis, unsigned* pKey, char* pValue)
+{
+    unsigned nKey = *pKey;
+    unsigned nBucket = *(unsigned*)(pThis + 0x2524) & nKey;
+    char* pBucket = pThis + nBucket * 0x14;
+    char* pNode = *(char**)(pBucket + 0x1128);
+    char* pDst;
+    for (;;)
+    {
+        if (pNode == 0)
+        {
+            unsigned* pNew = (unsigned*)sub_8220FC18(pBucket + 0x1120);
+            if (pNew == 0)
+                return;
+            pNew[0] = nKey;
+            pNew[1] = nBucket;
+            pNew[2] = *pKey;
+            pDst = (char*)(pNew + 4);
+            break;
+        }
+        if (*(unsigned*)(pNode + 8) == nKey && nKey == *(unsigned*)(pNode + 0x10))
+        {
+            pDst = pNode + 0x18;
+            break;
+        }
+        pNode = *(char**)(pNode + 4);
+    }
+    *(unsigned long long*)pDst = *(unsigned long long*)pValue;
+    ((std::wstring*)(pDst + 8))->assign(*(std::wstring*)(pValue + 8));
+}

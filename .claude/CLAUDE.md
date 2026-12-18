@@ -32,3 +32,8 @@ Reference: `docs/REFERENCE.md` (`grep -n` + narrow line ranges only).
 3. **Register:** `python work/reg.py ADDR=Name ...` (marks `functional` + name).
 4. **Batch link check:** Run ONE `work/runbuild.py --all --update` per batch (background, output to `work/`), then check `tail -3` and `work/runbuild.py --fn <Name> --diff | head -40` (rebuilds on every call; never loop it over names).
 5. **Wrap up:** Verify green build, update `HANDOFF.md` and `README.md` progress, then commit (only if stopping).
+
+## When Compacting
+- Keep current struct layouts, compiler flags, register conventions, and remaining unmatched functions.
+- Drop raw diff outputs, detailed history for functions that are already matched, and other irrelevant info.
+

@@ -1,0 +1,355 @@
+// z:\rtw\depts\prog\libraries\shared\hud\Component/HUD_cMap.cpp (part; PROVISIONAL layout)
+extern char* g_pHUDMapGlobal_82DE3F3C; // PROVISIONAL: object with a pointer at +0x1720
+
+// declared only
+extern char** sub_823EE0B8();                 // retail 823EE0B8: returns the boss-info object (object with a vtable)
+extern void sub_823EDB58(void* pThis, void* pBossInfo); // retail 823EDB58
+
+
+// retail 823EDD10: shows the boss marker when the boss's rank is within the player's tier.
+void HUD_cMap_UpdateBoss_823EDD10(void* pThis)
+{
+    char* pPlayer = *(char**)(g_pHUDMapGlobal_82DE3F3C + 0x1720);
+    char** pBoss = sub_823EE0B8();
+    if (pBoss != 0)
+    {
+        typedef char* (*tGetInfo)(void*);
+        char* pInfo = ((tGetInfo)(*(void***)pBoss)[0x44 / 4])(pBoss);
+        unsigned nRank = *(unsigned*)(pInfo + 8);
+        unsigned nTier = *(unsigned*)(*(char**)(pPlayer + 0x40) + 0x64);
+        if ((nRank <= 5 && nTier == 4) || (nRank <= 10 && nTier == 5) || (nRank <= 14 && nTier == 6))
+        {
+            sub_823EDB58(pThis, pBoss);
+        }
+    }
+}
+
+extern char Vtbl_820A83E0[];
+extern int Linear_823D6398(int p0);
+extern void sub_823D6978(char* pThis);
+extern void sub_823D03C0(char* pThis);
+
+// retail 823E9970: base constructor of the map icon elements (PROVISIONAL name).
+char* HUD_cMapIcon_Ctor_823E9970(char* pThis)
+{
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    pThis[0xC] = 1;
+    *(int*)(pThis + 4) = 0;
+    *(int*)(pThis + 8) = 0;
+    *(char**)pThis = Vtbl_820A83E0;
+    *(float*)(pThis + 0x10) = 1.0f;
+    *(int*)(pThis + 0x14) = 0;
+    Linear_823D6398((int)(pThis + 0x28));
+    sub_823D6978(pThis + 0x58);
+    sub_823D03C0(pThis + 0x90);
+    sub_823D03C0(pThis + 0x1F4);
+    *(float*)(pThis + 0x360) = 48.0f;
+    *(float*)(pThis + 0x35C) = 1.0f;
+    pThis[0x358] = 0;
+    return pThis;
+}
+
+#include <string>
+extern char Vtbl_820A8428[];
+extern char Vtbl_820A83B0[];
+extern void sub_823D0550(char* pThis, std::wstring* pName, int nA, int nB); // retail 823D0550 (set image file)
+extern void sub_82400520(char* pList, char** ppItem);                       // retail 82400520 (push_back)
+
+// retail 823E9FB8: boss map icon constructor (PROVISIONAL name); pInfo is the boss info (flag at +4, id at +8).
+char* HUD_cMapBossIcon_Ctor_823E9FB8(char* pThis, char* pInfo)
+{
+    HUD_cMapIcon_Ctor_823E9970(pThis);
+    *(char**)pThis = Vtbl_820A8428;
+    pThis[0x36C] = 0;
+    *(char**)(pThis + 0x368) = Vtbl_820A83B0;
+    *(int*)(pThis + 0x370) = 0;
+    sub_823D03C0(pThis + 0x374);
+    *(float*)(pThis + 0x360) = 24.0f;
+    pThis[0x36C] = pInfo[4];
+    *(int*)(pThis + 0x370) = *(int*)(pInfo + 8);
+    pThis[0x3DD] = 1;
+    char* pSheet = pThis + 0x374;
+    {
+        std::wstring sName(L"map_icons.png");
+        sub_823D0550(pSheet, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheet + 0x7C) = 0x1F;
+    *(float*)(pSheet + 0x70) = ((float)*(unsigned*)(pSheet + 0x7C) * 4.0f) / (float)*(unsigned*)(pSheet + 0x4C);
+    *(float*)(pSheet + 0x78) = ((float)*(unsigned*)(pSheet + 0x7C) * 5.0f) / (float)*(unsigned*)(pSheet + 0x4C);
+    *(int*)(pThis + 0x464) = 0;
+    *(int*)(pThis + 0x468) = 0;
+    *(int*)(pThis + 0x46C) = 0;
+    pThis[0x39C] = 1;
+    *(float*)(pThis + 0x3A0) = 24.0f;
+    *(float*)(pThis + 0x3A4) = 24.0f;
+    char* pItem = pSheet;
+    sub_82400520(pThis + 0x18, &pItem);
+    pThis[0xF9] = 1;
+    char* pSheet2 = pThis + 0x90;
+    {
+        std::wstring sName(L"map_icons.png");
+        sub_823D0550(pSheet2, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheet2 + 0x7C) = 0x1F;
+    pThis[0xB8] = 1;
+    *(float*)(pThis + 0xBC) = 24.0f;
+    *(float*)(pThis + 0xC0) = 24.0f;
+    pItem = pSheet2;
+    sub_82400520(pThis + 0x18, &pItem);
+    *(float*)(pSheet2 + 0x78) = (float)*(unsigned*)(pSheet2 + 0x7C) / (float)*(unsigned*)(pSheet2 + 0x4C);
+    *(float*)(pSheet2 + 0x70) = ((float)*(unsigned*)(pSheet2 + 0x7C) * 0.0f) / (float)*(unsigned*)(pSheet2 + 0x4C);
+    return pThis;
+}
+
+extern char Vtbl_820A8360[];
+extern char Vtbl_820A83D8[];
+extern float g_fHUDMapIconScale_82BA8634; // PROVISIONAL name
+extern void* HUD_SingletonInstance_823ECE08();
+
+// retail 823EBC38: map icon constructor that also registers itself with the map (PROVISIONAL name).
+char* HUD_cMapIconRegistered_Ctor_823EBC38(char* pThis, int nParam)
+{
+    HUD_cMapIcon_Ctor_823E9970(pThis);
+    *(char**)pThis = Vtbl_820A8360;
+    pThis[0x36C] = 0;
+    *(char**)(pThis + 0x368) = Vtbl_820A83D8;
+    *(int*)(pThis + 0x370) = 0;
+    pThis[0x36C] = 0;
+    *(int*)(pThis + 0x370) = nParam;
+    *(int*)(pThis + 0x374) = 0;
+    pThis[0xF9] = 1;
+    char* pSheet = pThis + 0x90;
+    {
+        std::wstring sName(L"map_icons.png");
+        sub_823D0550(pSheet, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheet + 0x7C) = 0x1F;
+    *(float*)(pSheet + 0x70) = (float)*(unsigned*)(pSheet + 0x7C) / (float)*(unsigned*)(pSheet + 0x4C);
+    *(float*)(pSheet + 0x78) = ((float)*(unsigned*)(pSheet + 0x7C) * 2.0f) / (float)*(unsigned*)(pSheet + 0x4C);
+    pThis[0xB8] = 1;
+    *(float*)(pThis + 0xBC) = g_fHUDMapIconScale_82BA8634;
+    *(float*)(pThis + 0xC0) = g_fHUDMapIconScale_82BA8634;
+    *(float*)(pThis + 0xA0) = 0.7f;
+    char* pItem = pSheet;
+    sub_82400520(pThis + 0x18, &pItem);
+    char* pMap = (char*)HUD_SingletonInstance_823ECE08();
+    for (int i = 0; i < 200; i++)
+    {
+        if (*(int*)(pMap + 0x1D4 + i * 4) == 0)
+        {
+            pItem = pSheet;
+            sub_82400520(pMap + 0x180, &pItem);
+            *(char**)(pMap + 0x1D4 + i * 4) = pThis;
+            return pThis;
+        }
+    }
+    return pThis;
+}
+
+extern char Vtbl_820A8470[];
+extern char Vtbl_820A83B8[];
+
+struct HUD_Vec2 { float x, y; };
+struct HUD_Vec3 { float x, y, z; };
+
+// retail 823EA270: map icon with a direction arrow (PROVISIONAL name; called by cGangInfo.cpp).
+char* HUD_cMapGangIcon_Ctor_823EA270(char* pThis, int nId, HUD_Vec2 vPos, HUD_Vec3 vExtra)
+{
+    HUD_cMapIcon_Ctor_823E9970(pThis);
+    *(char**)pThis = Vtbl_820A8470;
+    *(char**)(pThis + 0x368) = Vtbl_820A83B8;
+    pThis[0x36C] = 0;
+    *(int*)(pThis + 0x378) = 0;
+    sub_823D03C0(pThis + 0x37C);
+    *(float*)(pThis + 0x360) = 24.0f;
+    char* pItem;
+
+    char* pSheetA = pThis + 0x1F4;
+    pThis[0x25D] = 1;
+    {
+        std::wstring sName(L"map.png");
+        sub_823D0550(pSheetA, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheetA + 0x7C) = 0x100;
+    *(float*)(pSheetA + 0x70) = ((float)*(unsigned*)(pSheetA + 0x7C) * 3.0f) / (float)*(unsigned*)(pSheetA + 0x4C);
+    *(float*)(pSheetA + 0x78) = ((float)*(unsigned*)(pSheetA + 0x7C) * 4.0f) / (float)*(unsigned*)(pSheetA + 0x4C);
+    pThis[0x21C] = 1;
+    *(float*)(pThis + 0x220) = 48.0f;
+    *(float*)(pThis + 0x224) = 48.0f;
+    pThis[0x200] = 0;
+    pItem = pSheetA;
+    sub_82400520(pThis + 0x18, &pItem);
+
+    char* pSheetB = pThis + 0x37C;
+    pThis[0x3E5] = 1;
+    {
+        std::wstring sName(L"map_icons.png");
+        sub_823D0550(pSheetB, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheetB + 0x7C) = 0x1F;
+    *(float*)(pSheetB + 0x70) = ((float)*(unsigned*)(pSheetB + 0x7C) * 7.0f) / (float)*(unsigned*)(pSheetB + 0x4C);
+    *(float*)(pSheetB + 0x78) = ((float)*(unsigned*)(pSheetB + 0x7C) * 8.0f) / (float)*(unsigned*)(pSheetB + 0x4C);
+    *(int*)(pThis + 0x46C) = 0;
+    *(int*)(pThis + 0x470) = 0;
+    *(int*)(pThis + 0x474) = 0;
+    pThis[0x3A4] = 1;
+    *(float*)(pThis + 0x3A8) = 24.0f;
+    *(float*)(pThis + 0x3AC) = 24.0f;
+    pItem = pSheetB;
+    sub_82400520(pThis + 0x18, &pItem);
+
+    char* pSheetC = pThis + 0x90;
+    pThis[0xF9] = 1;
+    {
+        std::wstring sName(L"map_icons.png");
+        sub_823D0550(pSheetC, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheetC + 0x7C) = 0x1F;
+    *(float*)(pSheetC + 0x70) = ((float)*(unsigned*)(pSheetC + 0x7C) * 3.0f) / (float)*(unsigned*)(pSheetC + 0x4C);
+    *(float*)(pSheetC + 0x78) = ((float)*(unsigned*)(pSheetC + 0x7C) * 4.0f) / (float)*(unsigned*)(pSheetC + 0x4C);
+    *(float*)(pThis + 0x180) = vExtra.x;
+    *(float*)(pThis + 0x184) = vExtra.y;
+    *(float*)(pThis + 0x188) = vExtra.z;
+    pThis[0xB8] = 1;
+    *(float*)(pThis + 0xBC) = 24.0f;
+    *(float*)(pThis + 0xC0) = 24.0f;
+    pItem = pSheetC;
+    sub_82400520(pThis + 0x18, &pItem);
+
+    *(float*)(pThis + 0x370) = vPos.x;
+    *(float*)(pThis + 0x374) = vPos.y;
+    *(int*)(pThis + 0x378) = nId;
+    return pThis;
+}
+
+extern char Vtbl_820A8318[];
+extern char Vtbl_820A83C0[];
+extern void sub_82402180(char* pList, unsigned nValue, char** ppItem); // retail 82402180 (list insert), declared only
+
+// retail 823EA658: boss map icon (PROVISIONAL name; called by cBossInfo::cBossInfo).
+char* HUD_cMapEnforcerIcon_Ctor_823EA658(char* pThis, int nParam)
+{
+    HUD_cMapIcon_Ctor_823E9970(pThis);
+    *(char**)pThis = Vtbl_820A8318;
+    pThis[0x36C] = 0;
+    *(char**)(pThis + 0x368) = Vtbl_820A83C0;
+    *(int*)(pThis + 0x370) = 0;
+    *(int*)(pThis + 0x374) = 0;
+    *(int*)(pThis + 0x378) = 0;
+    pThis[0x37C] = 0;
+    sub_823D03C0(pThis + 0x380);
+    *(int*)(pThis + 0x4E4) = 0;
+    char* pItem;
+
+    char* pSheetA = pThis + 0x1F4;
+    pThis[0x25D] = 1;
+    {
+        std::wstring sName(L"map.png");
+        sub_823D0550(pSheetA, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheetA + 0x7C) = 0x100;
+    *(float*)(pSheetA + 0x70) = ((float)*(unsigned*)(pSheetA + 0x7C) * 3.0f) / (float)*(unsigned*)(pSheetA + 0x4C);
+    *(float*)(pSheetA + 0x78) = ((float)*(unsigned*)(pSheetA + 0x7C) * 4.0f) / (float)*(unsigned*)(pSheetA + 0x4C);
+    pThis[0x21C] = 1;
+    *(float*)(pThis + 0x220) = 48.0f;
+    *(float*)(pThis + 0x224) = 48.0f;
+    pItem = pSheetA;
+    sub_82400520(pThis + 0x18, &pItem);
+    pThis[0x200] = 0;
+
+    char* pSheetB = pThis + 0x380;
+    pThis[0x3E9] = 1;
+    {
+        std::wstring sName(L"EnforcerRatingIcons.png");
+        sub_823D0550(pSheetB, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheetB + 0x7C) = 0x40;
+    *(float*)(pSheetB + 0x70) = ((float)*(unsigned*)(pSheetB + 0x7C) * 10.0f) / (float)*(unsigned*)(pSheetB + 0x4C);
+    *(float*)(pSheetB + 0x78) = ((float)*(unsigned*)(pSheetB + 0x7C) * 11.0f) / (float)*(unsigned*)(pSheetB + 0x4C);
+    pThis[0x3A8] = 1;
+    *(float*)(pThis + 0x3AC) = 48.0f;
+    *(float*)(pThis + 0x3B0) = 48.0f;
+    *(float*)(pSheetB + 0x10) = 1.0f;
+    *(int*)(pThis + 0x470) = 0;
+    *(int*)(pThis + 0x474) = 0;
+    *(int*)(pThis + 0x478) = 0;
+    pItem = pSheetB;
+    sub_82400520(pThis + 0x18, &pItem);
+
+    char* pSheetC = pThis + 0x90;
+    pThis[0xF9] = 1;
+    {
+        std::wstring sName(L"EnforcerRatingIcons.png");
+        sub_823D0550(pSheetC, &sName, 0, 0);
+    }
+    *(unsigned*)(pSheetC + 0x7C) = 0x40;
+    *(float*)(pSheetC + 0x70) = ((float)*(unsigned*)(pSheetC + 0x7C) * 6.0f) / (float)*(unsigned*)(pSheetC + 0x4C);
+    *(float*)(pSheetC + 0x78) = ((float)*(unsigned*)(pSheetC + 0x7C) * 7.0f) / (float)*(unsigned*)(pSheetC + 0x4C);
+    pThis[0xB8] = 1;
+    *(float*)(pThis + 0xBC) = 48.0f;
+    *(float*)(pThis + 0xC0) = 48.0f;
+    pItem = pSheetC;
+    sub_82400520(pThis + 0x18, &pItem);
+
+    *(int*)(pThis + 0x374) = nParam;
+    char* pMap = (char*)HUD_SingletonInstance_823ECE08();
+    pItem = pSheetC;
+    sub_82400520(pMap + 0x108, &pItem);
+    sub_82402180(pMap + 0x1A8, **(unsigned**)(pMap + 0x1AC), &pItem);
+    *(unsigned*)(pThis + 0x4E4) = **(unsigned**)(pMap + 0x1AC);
+    return pThis;
+}
+
+extern char* g_pMapOwner_82DE2678; // retail DAT_82DE2678, unmodeled owner object (byte +5 = id)
+
+// retail 823EE000: find the map icon whose slot-0x44 object has the id held by the owner (PROVISIONAL name).
+unsigned HUD_cMap_FindIconByOwnerId_823EE000(char* pThis)
+{
+    if (g_pMapOwner_82DE2678 != 0) {
+        void** pIt  = *(void***)(pThis + 0x1B8);
+        void** pEnd = *(void***)(pThis + 0x1BC);
+        while (pEnd != pIt) {
+            void* pObj = *pIt;
+            char* pId = ((char* (*)(void*))(*(void***)pObj)[0x44 / 4])(pObj);
+            if ((unsigned)(unsigned char)g_pMapOwner_82DE2678[5] == *(unsigned*)(pId + 8))
+                return (unsigned)*pIt;
+            ++pIt;
+        }
+    }
+    return 0;
+}
+
+extern void sub_823CF9A8(char* pObj);              // retail 823CF9A8, declared only
+extern void sub_82AB62C8(void* pDst, int nBytes);  // retail 82AB62C8 (memmove-style helper), declared only
+
+// retail 823EE2F8: remove an item from the vector at +0x19C/+0x1A0 (PROVISIONAL name).
+void HUD_cMap_RemoveItem_823EE2F8(char* pThis, int pItem)
+{
+    int* pIt = *(int**)(pThis + 0x19C);
+    while (*(int**)(pThis + 0x1A0) != pIt && *pIt != pItem)
+        ++pIt;
+    if (*(int**)(pThis + 0x1A0) != pIt) {
+        sub_823CF9A8(pThis + 200);
+        int nCount = (*(int*)(pThis + 0x1A0) - (int)(pIt + 1)) >> 2;
+        if (nCount > 0)
+            sub_82AB62C8(pIt, nCount << 2);
+        *(int*)(pThis + 0x1A0) = *(int*)(pThis + 0x1A0) - 4;
+    }
+}
+
+// retail 823EE3D8: lock, then remove an item from the vector at +0x1C8/+0x1CC (PROVISIONAL name).
+void HUD_cMap_RemoveItemLocked_823EE3D8(char* pThis, int pItem)
+{
+    sub_823CF9A8(pThis + 0x140);
+    int* pIt = *(int**)(pThis + 0x1C8);
+    while (*(int**)(pThis + 0x1CC) != pIt && *pIt != pItem)
+        ++pIt;
+    if (*(int**)(pThis + 0x1CC) != pIt) {
+        int nCount = (*(int*)(pThis + 0x1CC) - (int)(pIt + 1)) >> 2;
+        if (nCount > 0)
+            sub_82AB62C8(pIt, nCount << 2);
+        *(int*)(pThis + 0x1CC) = *(int*)(pThis + 0x1CC) - 4;
+    }
+}

@@ -15,7 +15,7 @@ function check(command) {
   const dumps = statements.filter((p) => dump.test(p)).length;
   const loop = /\bfor\b[\s\S]*\bdo\b/.test(s) && statements.some((p) => dump.test(p));
   if (dumps > 1 || loop)
-    return 'One dump per call (cat / sed -n / head / dis.py / fn.py). Split into separate tool calls, ~80 lines each; do not loop over files or addresses.';
+    return 'One dump per call (cat / sed -n / head / dis.py / fn.py). Split into separate parallel Bash calls in one turn (~80 lines each); do not loop over files or addresses.';
   return null;
 }
 
