@@ -1,0 +1,63 @@
+// PROVISIONAL owner file: no retail path evidence (source_paths.txt has no damage-event .cpp); chosen by address only (821E75xx,
+// the vtables around 821E74A8-821E7778 sit in the AI event range). Part: exposed damage enums only so far.
+#include "script/cExposeObject.h"
+
+// PROVISIONAL class names: exposed enums (one cExposeObject subclass per enum).
+class cExposedEnum_eDamageType : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821E7578 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821E75E8
+};
+
+class cExposedEnum_eDamageImpactType : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821E7588 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821E7720
+};
+
+class cExposedEnum_eDamageSpecialEffect : public cExposeObject
+{
+public:
+    virtual const char* RetName() const; // retail 821E7598 (no .pdata)
+    virtual void Expose(lua_State* L);   // retail 821E7778
+};
+
+const char* cExposedEnum_eDamageType::RetName() const { return "eDamageType"; }
+
+void cExposedEnum_eDamageType::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nDefault", 8, 0.0f);
+    ExposeSetTableNumber(this, L, "nWater", 6, 1.0f);
+    ExposeSetTableNumber(this, L, "nFall", 5, 2.0f);
+    ExposeSetTableNumber(this, L, "nCollision", 10, 3.0f);
+    ExposeSetTableNumber(this, L, "nAgencyVehicleCollision", 23, 4.0f);
+    ExposeSetTableNumber(this, L, "nTransformationBlast", 20, 5.0f);
+    ExposeSetTableNumber(this, L, "nFire", 5, 6.0f);
+    ExposeSetTableNumber(this, L, "nExplosion", 10, 7.0f);
+    ExposeSetTableNumber(this, L, "nFighting", 9, 8.0f);
+    ExposeSetTableNumber(this, L, "nFirearms", 9, 9.0f);
+}
+
+const char* cExposedEnum_eDamageImpactType::RetName() const { return "eDamageImpactType"; }
+
+void cExposedEnum_eDamageImpactType::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nNormal", 7, 0.0f);
+    ExposeSetTableNumber(this, L, "nHighImpact", 11, 2.0f);
+}
+
+const char* cExposedEnum_eDamageSpecialEffect::RetName() const { return "eDamageSpecialEffect"; }
+
+void cExposedEnum_eDamageSpecialEffect::Expose(lua_State* L)
+{
+    ExposeSetTableNumber(this, L, "nNone", 5, 0.0f);
+    ExposeSetTableNumber(this, L, "nHeadShot", 9, 1.0f);
+    ExposeSetTableNumber(this, L, "nArmShot", 8, 2.0f);
+    ExposeSetTableNumber(this, L, "nLegShot", 8, 3.0f);
+    ExposeSetTableNumber(this, L, "nPetrolCapShot", 14, 4.0f);
+    ExposeSetTableNumber(this, L, "nTyreShot", 9, 5.0f);
+    ExposeSetTableNumber(this, L, "nVehiclePassengerShot", 21, 6.0f);
+    ExposeSetTableNumber(this, L, "nVehicleFirearm", 15, 7.0f);
+}

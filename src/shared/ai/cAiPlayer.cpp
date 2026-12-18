@@ -110,13 +110,6 @@ void cExposedEnum_eMapStatus::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nAttacking", 10, 4.0f);
 }
 
-// PROVISIONAL class name: what cBossInfo +0x9C points at; only the call below is declared.
-class cBossMarker
-{
-public:
-    void Apply(int nValue); // retail 823EADA8
-};
-
 cBossInfo* g_pLastBossInfo;
 
 

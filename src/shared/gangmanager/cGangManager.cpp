@@ -124,6 +124,23 @@ cBossInfo* cGangManager::RetNearestBossInfo(sFloat3 vPosition, unsigned int eGan
     return pNearest;
 }
 
+// retail 823CD678 (PROVISIONAL name). The source line passed to operator new is 229 (0xE5).
+void cGangManager::CreateGangs()
+{
+    for (unsigned int nGang = 9; nGang != 0; --nGang)
+    {
+        m_Gangs.push_back(new((eMemType)0x26, __FILE__, 229) cGangInfo((int)m_Gangs.size()));
+        // Every gang so far gets one more relationship slot (zeroed).
+        for (cGangInfo** it = m_Gangs.begin(), **pEnd = m_Gangs.end(); it != pEnd; ++it)
+        {
+            cGangInfo* pGang = *it;
+            if (pGang->m_pRelationshipEnd)
+                *pGang->m_pRelationshipEnd = 0;
+            ++pGang->m_pRelationshipEnd;
+        }
+    }
+}
+
 // retail 823CD750
 cGangInfo* cGangManager::RetGangInControl(sFloat3 vPosition) const
 {
@@ -132,6 +149,18 @@ cGangInfo* cGangManager::RetGangInControl(sFloat3 vPosition) const
         sGangZone* pZone = g_pGangZoneOwner->m_pZoneMap->RetZoneAt(vPosition.x, vPosition.z);
         if (pZone)
             return pZone->m_pGang;
+    }
+    return 0;
+}
+
+// retail 823CD7B8 (PROVISIONAL name): the zone lookup of RetGangInControl, returning the field at zone +0x54.
+int cGangManager::RetZoneUnknown54At(sFloat3 vPosition) const
+{
+    if (g_pGangZoneOwner)
+    {
+        sGangZone* pZone = g_pGangZoneOwner->m_pZoneMap->RetZoneAt(vPosition.x, vPosition.z);
+        if (pZone)
+            return pZone->m_nUnknown54;
     }
     return 0;
 }

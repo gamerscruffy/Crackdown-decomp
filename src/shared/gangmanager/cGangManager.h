@@ -6,17 +6,49 @@
 #include "fundamental/cString.h"
 #include "fundamental/cVectorip.h"
 
+class cBossInfo;
+
+// PROVISIONAL class name: what cBossInfo +0x9C points at (size 0x4E8, built by retail 823EA658); only the calls below are declared.
+class cBossMarker
+{
+public:
+    explicit cBossMarker(cBossInfo* pBossInfo); // retail 823EA658, declared only
+    void Apply(int nValue); // retail 823EADA8
+    unsigned char m_Unknown[0x4E8];
+};
+
 class cBossInfo : public cScriptHost
 {
 public:
+    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823CADC8
+    explicit cBossInfo(int nIndex); // retail 823CB2A8 (PROVISIONAL arg name)
     void OnGuardAlerted(class cGameBase* pAttacker, class cAiPlayer* pGuard); // retail 823CB908, declared only
-    unsigned char m_Unknown1C[0x24 - 0x1C];
+    unsigned char m_Unknown1C[0x20 - 0x1C];
+    int m_nIndex;                   // +0x20 PROVISIONAL name: the constructor argument
     Fun_Runtime::cString m_strName; // +0x24
     cGangInfo* m_pGang;             // +0x40
-    unsigned char m_Unknown44[0x9C - 0x44];
-    class cBossMarker* m_pMarker;   // +0x9C PROVISIONAL name and class
+    Fun_Runtime::cString m_strUnknown44; // +0x44
+    Fun_Runtime::cString m_strUnknown60; // +0x60
+    int m_nUnknown7C;                    // +0x7C
+    float m_vUnknown80[3];               // +0x80 copied from 8306F480 (PROVISIONAL address name g_vUnknown8306F480)
+    float m_fUnknown8C;                  // +0x8C
+    unsigned char m_bUnknown90;          // +0x90..+0x94 five flag bytes, all cleared
+    unsigned char m_bUnknown91;
+    unsigned char m_bUnknown92;
+    unsigned char m_bUnknown93;
+    unsigned char m_bUnknown94;
+    unsigned char m_Unknown95[0x98 - 0x95];
+    int m_nUnknown98;                    // +0x98
+    cBossMarker* m_pMarker;   // +0x9C PROVISIONAL name and class
     class cAiPlayer* m_pBoss;       // +0xA0 PROVISIONAL name
 };
+
+// PROVISIONAL address names (retail cBossInfo.cpp constructor 823CB2A8).
+extern float g_vUnknown8306F480[3];  // retail 8306F480
+extern int g_nUnknown82BA8E90;       // retail 82BA8E90 (set to -1 around the marker allocation)
+extern int g_nUnknown82BA8E94;       // retail 82BA8E94
+extern int g_nUnknown82DE27E8;       // retail 82DE27E8 (cleared by the constructor; 82DE27EC is g_pLastBossInfo)
+extern int g_nUnknown82DE27F0;       // retail 82DE27F0
 
 class cGangManager : public cScriptHost
 {
@@ -24,6 +56,9 @@ public:
     // retail 823CC8E0. Builds the class descriptor on first use: class ID 1034, size 0x130.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    void CreateGangs(); // retail 823CD678 PROVISIONAL name: creates the nine cGangInfo objects (cGangManager.cpp:229) and appends a relationship slot to every gang so far
+
+    int RetZoneUnknown54At(sFloat3 vPosition) const; // retail 823CD7B8 PROVISIONAL name (callers: map icon code 823F0568, 82627D08, 8263F938...)
     cGangInfo* RetGangInfoByName(const char* pName) const;           // retail 823CD400 (script name)
     cBossInfo* RetBossInfoByName(const char* pName) const;           // retail 823CD4A0 (script name)
     cBossInfo* RetNearestBossInfo(sFloat3 vPosition, unsigned int eGang);     // retail 823CD598 (script name)

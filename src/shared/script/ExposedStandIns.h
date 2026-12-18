@@ -956,3 +956,8 @@ struct cExposedTarget_823A41A0 : cExposedBaseA, cExposedBaseB { void IsNightTime
 struct cExposedTarget_82567018 : cExposedBaseA, cExposedBaseB { void AddTimeOfDayEvent(int, int, int); }; // retail 82567018
 struct cExposedTarget_825670C8 : cExposedBaseA, cExposedBaseB { void RemoveTimeOfDayEvent(int) const; }; // retail 825670C8
 struct cExposedTarget_82567160 : cExposedBaseA, cExposedBaseB { void RetTimeOfDayEvent(int) const; }; // retail 82567160
+struct cExposedTarget_82298E80 : cExposedBaseA, cExposedBaseB { sExposedValue RetCurrentAmmoCount() const; }; // retail 82298E80
+struct cExposedTarget_82369338 : cExposedBaseA, cExposedBaseB { sExposedValue RetMaxAmmoCount() const; }; // retail 82369338
+struct cExposedTarget_8236B798 : cExposedBaseA, cExposedBaseB { void NeedsReload(); }; // retail 8236B798
+struct cExposedTarget_8236BAA8 : cExposedBaseA, cExposedBaseB { void RetLowAmmoThreshold(); }; // retail 8236BAA8
+struct cExposedTarget_8236B6E0 : cExposedBaseA, cExposedBaseB { void HasExploded(); }; // retail 8236B6E0

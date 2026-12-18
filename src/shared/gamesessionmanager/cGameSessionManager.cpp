@@ -5,6 +5,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include <stdio.h>
 
 class cGameSessionManager
 {
@@ -67,6 +68,7 @@ struct sSub_10c
         m_n10 = 0;
     }
 };
+extern char* g_pGameSessionManager; // retail 82DE27E4 (also typed as g_pUnknown82DE27E4 in cGameManager.h)
 struct sRaw_823C3508 { char b[0x520]; };
 RWS::CAttributeHandler* cGameSessionManager::MakeNew(const RWS::CAttributePacket& attr) // retail 823C3508
 {
@@ -89,6 +91,31 @@ RWS::CAttributeHandler* cGameSessionManager::MakeNew(const RWS::CAttributePacket
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void* sub_823989F8(void* pMem); // retail 823989F8 (cNonGameBase::cNonGameBase())
+extern void cGameSessionManager_Init(void* pOut, char* pThis); // retail 823C3A38
+// retail 823C3858 (PROVISIONAL name): creates the session manager, caches it in 82DE27E4 and initialises it.
+void cGameSessionManager_Create(void* pOut)
+{
+    char* pMem = (char*)new((eMemType)3, "z:\\rtw\\depts\\prog\\libraries\\shared\\gamesessionmanager\\cGameSessionManager.cpp", 0x60) sRaw_823C3508;
+    if (pMem)
+    {
+        sub_823989F8(pMem);
+        *(int*)(pMem + 0x100) = (int)Vtbl_820A1B44;
+        *(int*)pMem = (int)Vtbl_820A4670;
+        *(int*)(pMem + 0x18) = (int)Vtbl_820A4774;
+        *(int*)(pMem + 0x20) = (int)Vtbl_820A478C;
+        *(int*)(pMem + 0x34) = (int)Vtbl_820A47A4;
+        *(int*)(pMem + 0x40) = (int)Vtbl_820A47AC;
+        *(int*)(pMem + 0x100) = (int)Vtbl_820A47C4;
+        ((sSub_10c*)(pMem + 0x10c))->Init();
+        sub_823C6438(pMem + 0x4f8);
+        sub_823C6438(pMem + 0x504);
+        sub_823C6438(pMem + 0x510);
+    }
+    g_pGameSessionManager = pMem;
+    cGameSessionManager_Init(pOut, pMem);
 }
 
 #include "fundamental/Memory.h"
@@ -116,4 +143,49 @@ void* cGameSessionManager_Destroy(char* pThis, unsigned int flags)
         block.Deallocate();
     }
     return pThis;
+}
+
+extern void* sub_823C5AB0(void* pThis); // retail 823C5AB0 (cPlayerSession constructor, 0x1e0 bytes)
+extern void sub_823C4F70(void* pThis); // retail 823C4F70
+extern void sub_82B672E4(void* pThis); // retail 82B672E4
+extern void cPlayerSession_InitMembers(char* pThis); // retail 823C5C28
+extern int g_n8307C00C; // retail 8307C00C (value copied into pOut)
+// retail 823C3A38 (PROVISIONAL name): initialises the freshly created session manager's members.
+void cGameSessionManager_Init(void* pOut, char* pThis)
+{
+    char name[0x40];
+    typedef void (*pfnGetName)(void* pRet, char* pSelf);
+    ((pfnGetName)(*(void***)pThis)[0x40 / 4])(name, pThis);
+    pThis[0x108] = 0; pThis[0x109] = 0; pThis[0x10a] = 0;
+    *(int*)(pThis + 0x408) = 0;
+    *(int*)(pThis + 0x304) = 1;
+    pThis[0x2fc] = 0;
+    pThis[0x2f7] = 1;
+    void* pSession = new((eMemType)3, "z:\\rtw\\depts\\prog\\libraries\\shared\\gamesessionmanager\\cGameSessionManager.cpp", 0xa5) char[0x1e0];
+    if (pSession)
+        pSession = sub_823C5AB0(pSession);
+    *(void**)(pThis + 0x4d8) = pSession;
+    cPlayerSession_InitMembers((char*)pSession);
+    _snwprintf((wchar_t*)(*(char**)(pThis + 0x4d8) + 0x1a0), 0x10, L"%S", name + 0x10);
+    *(int*)(pThis + 0x4dc) = 0;
+    pThis[0x2fb] = 0;
+    pThis[0x300] = 0;
+    pThis[0x416] = 0; pThis[0x417] = 0;
+    *(int*)(pThis + 0x40c) = 0; *(int*)(pThis + 0x410) = 0;
+    pThis[0x414] = 0; pThis[0x415] = 0;
+    pThis[0x2fe] = 0; pThis[0x2ff] = 0;
+    for (int i = 0; i < 0x10; ++i)
+    {
+        *(int*)(pThis + 0x418 + i * 4) = 0;
+        *(int*)(pThis + 0x498 + i * 4) = 0;
+        *(int*)(pThis + 0x458 + i * 4) = 0;
+        pThis[0x4e4 + i] = 0;
+    }
+    sub_823C4F70(pThis);
+    pThis[0x4f5] = 0; pThis[0x4f6] = 1; pThis[0x4f7] = 0;
+    pThis[0x10b] = 0; pThis[0x4f4] = 1;
+    pThis[0x2f9] = 0; pThis[0x2f5] = 0; pThis[0x2f4] = 0; pThis[0x2f6] = 0;
+    sub_82B672E4(pThis + 0x2d8);
+    *(int*)(pThis + 0x68) = 0;
+    *(int*)pOut = g_n8307C00C;
 }

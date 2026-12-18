@@ -303,3 +303,22 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 824394B0 Live::cStorage ctor: list element types and second base unmodelled.
 821C4058 SetStreetEnabled / 821821 script statics: graph object at cAiManager+0x158 unmodelled.
 825B8AD8 cGlobalLight constructor: second base (vtable 820D8410 at +0x14) unmodelled.
+- 821AA328/821ABF30/821A1B30 agent ctors (cGenericVehicleAgent et al.): base ctor 8215FF50 is only a LinearFuncs stub (cNetRoleObject-derived agent base unmodeled); need base class + vtable 8207EBA0 model first.
+- 821C0778/821C07E0/821CA498/821CA0F0 (traffic graph XML attribute readers): Linear_821C0448 (string-returning attribute reader) and its parser object are unmodelled stubs.
+- 8234AD68 DMG_BODY* name-hash statics (calls 8292D500 string hash, guard-bit function statics at 835AA694): owner class unknown.
+- 82493FF8 TtcRayCast::CastThatRay: profiler scope (mftb ring buffer at r13+8, no model) + globals 82DE3EE8/82DE3EEC and callees 8248C0B0/82980D40/8248B660 unmodelled; 82494178/82494348 same family.
+- 8225B4F0 (.xwb path builder, D:\Audio\): audio module 8225xxxx unmodelled (callees 8225F308/8225DFF8 have no source); owner unknown.
+- cOctree.cpp (activitymanager/WorldMap) 82136608/82136A48/82136348: class unmodelled, only callee names are unnamed (821366D0 -> 821367E0); no method names evidenced; needs whole-class pass.
+- 821324A8 (cActivityManager factory: new 0x2cc0, ctor 821309C0, init 82138FC8 on +0x2914, vslot 0x40 call): ctor 821309C0 and 82138FC8 are todo and unmodelled; do ctor (752 B) first.
+- 823C8C78 cGangInfo::cGangInfo(int) (1016 B, 255 insns): initialises ~8 unmodelled sub-objects (embedded list +4, 2 vtable'd members +0x14/+0x1c, 3 cStrings, 7-entry and 24-entry struct arrays, civilian/enforcer tables to 0x2FB0); needs the cGangInfo.h member structs modelled first, then a dedicated session.
+- 823CD098 cGangManager ctor (356 B): bases cScriptHost+cNetRoleObject(+0x20) plus a debug-page-handler-like base at +0x78 (vtables 82083EB0/820A519C) registered via 821399A0 (std::map<int,..>::insert on global 82DE3FB4, key 5); that map type and base are unmodelled (same gap as cAiTimerManager). Rest is CreateGangs + 21 cBossInfo (0xB0, cGangManager.cpp:254) + g_82DE27F4=this.
+- 823CD820/823CD8B8: vtable 820A519C slots 2/3 of the base at cGangManager+0x78 (owns m_Gangs/m_BossInfos at its +0x08/+0x48); each calls vslot 0/1 of (element+0x1C) with one arg for every boss info then every gang. Base class and the +0x1C sub-object (cGangInfo/cBossInfo vtables at +0x14/+0x1C) unmodelled; model that base with the cGangManager ctor 823CD098.
+- 82396F38 (cGameBase.cpp, 444 B): wide-string name search over per-model-index (0x340 stride) part tables at obj+0x170 returning (obj,index) pair; needs the model/part-table structs (+0x320/+0x330/+0x331, 0x70-stride entries) modelled first.
+- 82397C80 (cGameBase.cpp, 540 B): RWS attribute-cursor + .anm/_lod/shad name building; needs cGameBase model-load structs and sub-calls 821EBAB8/823A3FF8 modelled first.
+- 823EDD10 (HUD_cMap.cpp, 140 B): needs 823EE0B8 (boss lookup) and 823EDB58 plus the virtual at +0x44 modelled; HUD map class layout (0x4F8) unmodelled.
+- 82476490 (cNetPlayer.cpp, 132 B) and 8243F5C0 (cAchievementSetCache.cpp, 128 B): operate on unmodelled net-message/achievement structs; need those types before writing.
+- networkgamemechanics module (cNetGrenade 82475E40, cNetEquipment, cNetExplosion, cNetProp, ...): no source/types modelled; needs net message structs first.
+- 8247C270 (cScalerManager.cpp, 180 B): scaler-entry ctor Linear_8247BE18 and manager class (performancescaler) unmodelled; name unevidenced.
+- 823C3858/823C3A38 (cGameSessionManager.cpp): full class layout (0x520, subobject +0x10C, 3x cRandManager at +0x4F8/504/510, 5 vtables) unmodelled; needs a combined modelling pass.
+- 821C2C00 (cNavigationManager.cpp, 236 B): cNavigationManager has no members modelled (+0x20 list end, +0x50); graph class 0x118 (ctor 821C0060, load 821C0A40) unmodelled.
+- 823C4BD0/823C5068 (cGameSessionManager.cpp): 823C4BD0 iterates the +0x508 std::list with an indirect call whose this is a stale r3; list node type and 82470950 caller context unmodelled. 823C5068 not examined (696 B).

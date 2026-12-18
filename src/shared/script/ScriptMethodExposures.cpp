@@ -1510,3 +1510,25 @@ void ExposeMethods_82510600(cScriptMethodTable* pTable)
     pTable->m_Functions.push_back((sScriptMethodBase*)MakeFunctor_82179420((int)pTable->m_pOwner, (int)"PopulateImmediately", (int)&cExposedTarget_82510C38::PopulateImmediately));
     pTable->m_Functions.push_back((sScriptMethodBase*)MakeFunctor_82179420((int)pTable->m_pOwner, (int)"DeleteAllPopulation", (int)&cExposedTarget_82510C50::DeleteAllPopulation));
 }
+
+// retail 82368910. CanReload/IsEmpty/IsAmmoLow/RetMaxOptimalRange/RetMinOptimalRange share identical-body targets with the vehicle
+// methods of the same address, so those stand-ins carry the vehicle names (the table strings are the evidence for these names).
+void ExposeMethods_82368910(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B4E8((int)"RetCurrentAmmoCount", MethodPayload(&cExposedTarget_82298E80::RetCurrentAmmoCount)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B4E8((int)"RetMaxAmmoCount", MethodPayload(&cExposedTarget_82369338::RetMaxAmmoCount)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D048((int)"CanReload", MethodPayload(&cExposedTarget_824F2188::RetNumberOfOccupants)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D048((int)"NeedsReload", MethodPayload(&cExposedTarget_8236B798::NeedsReload)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D048((int)"IsEmpty", MethodPayload(&cExposedTarget_824F1ED0::RetFirstAvailableSeat)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239D048((int)"IsAmmoLow", MethodPayload(&cExposedTarget_824F2030::IsVehicleOccupied)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetLowAmmoThreshold", MethodPayload(&cExposedTarget_8236BAA8::RetLowAmmoThreshold)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetMaxOptimalRange", MethodPayload(&cExposedTarget_824F21D0::ActivatePoliceLights)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8239CFD8((int)"RetMinOptimalRange", MethodPayload(&cExposedTarget_8236B7E0::ActivatePoliceSiren)));
+}
+
+// retail 82365628
+void ExposeMethods_82365628(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsLive", MethodPayload(&cExposedTarget_8236B910::IsLive)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"HasExploded", MethodPayload(&cExposedTarget_8236B6E0::HasExploded)));
+}

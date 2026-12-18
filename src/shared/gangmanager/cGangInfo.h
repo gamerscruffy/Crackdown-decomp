@@ -68,9 +68,13 @@ public:
     void SetupEnforcerPedestrian(unsigned char nSetup, unsigned char nType, float fChance, const char* pName); // retail 823CAAA0 (script name)
     void SetupEnforcerVehicle(unsigned char nSetup, unsigned char nType, float fChance, const char* pName);    // retail 823CAC10 (script name)
 
+    explicit cGangInfo(int nIndex); // retail 823C8C78, declared only (nIndex = m_Gangs.size() at creation; PROVISIONAL arg name)
+
     unsigned char m_Unknown1C[0x64 - 0x1C];
     unsigned int m_eGang; // +0x64 PROVISIONAL name: compared with the eGangs argument of RetNearestBossInfo
-    unsigned char m_Unknown68[0x110 - 0x68];
+    unsigned char m_Unknown68[0x100 - 0x68];
+    int* m_pRelationshipEnd; // +0x100 PROVISIONAL name: end pointer of the in-place list at +0x110 (a cVectorip<int, 12>, 0x140 - 0x110 bytes)
+    unsigned char m_Unknown104[0x110 - 0x104];
     int m_nRelationship[1]; // +0x110 PROVISIONAL name: indexed by the other gang's m_eGang; -1 is hostile
     unsigned char m_Unknown114[0x140 - 0x114];
     struct sAITargetingScalarSet* m_pTargetingSet; // +0x140 PROVISIONAL name
@@ -81,6 +85,7 @@ public:
     sGangVehicleType m_aEnfVehicleTypes[16];     // +0x1254
     unsigned char m_nEnfVehicleTypes;            // +0x18D4
     sGangEnforcerSetup m_aEnforcerSetups[6];     // +0x18D8
+    unsigned char m_Unknown2F88[0x2FB0 - 0x2F88]; // object size is 0x2FB0 (class descriptor 823C7FA8, operator new in 823CD678)
 
     int RetRelationshipWith(const cGangInfo* pGang) const { return pGang ? m_nRelationship[pGang->m_eGang] : 0; }
     bool IsHostileTo(const cGangInfo* pGang) const { return RetRelationshipWith(pGang) == -1; }
@@ -89,7 +94,8 @@ public:
 // The object at +0x104 of the global at 82DE44F4: a leaf lookup (826A4E70) finds the zone at (x, z).
 struct sGangZone
 {
-    unsigned char m_Unknown00[0x58];
+    unsigned char m_Unknown00[0x54];
+    int m_nUnknown54;   // +0x54 PROVISIONAL name: returned by cGangManager::RetZoneUnknown54At
     cGangInfo* m_pGang; // +0x58
 };
 
