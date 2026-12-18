@@ -375,3 +375,5 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 8220E4E8: cCheckPointMission checkpoint-reached handler; needs 8220EA20/E8C0/E788/DF60, DAT_82DE40A8, cCheckPointInfo model
 8220F050/82210770: string-node pool (vtbl 820A1900, ring free list at +0x14/+0x10) used by 8220D8F8/8220FB08; class name unevidenced
 8220FFA8: vector<{int,std::string}>::_Destroy range template (stride 0x1C), no owner file (7 callers)
+824783D8 (836 B net prop receive/validate): needs DAT_82de3ea0 session layout, sub_82396CF0, gap_8247B3A0 float tail; blocked.
+8247A0D0 (1560 B cNetVehicle receive/interp): VMX + XMQuaternionSlerp + 824671A0 time delta; blocked.

@@ -1,7 +1,14 @@
 // cNetProp.cpp - z:\rtw\depts\prog\libraries\shared\networkgamemechanics\cNetProp.cpp
 // PROVISIONAL name: builds the net-prop create record from a source prop (module known by string).
 
+#include "networkcore/cNetComm.h"
+
 extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine); // retail 82381650, declared only
+extern void* sub_82391680(int nUniqueID, const char* pClass); // retail 82391680 (GOM::FindObjectByUniqueID), declared only
+extern void sub_82399B58(void* pObj);                         // retail 82399B58 (cNonGameBase::SetOwner), declared only
+extern void sub_824637D8(void* pRetOut, void* pThis);          // retail 824637D8, declared only
+extern const char g_sNetPropClass_82C3E470[];                 // retail 82C3E470
+extern char* g_pNetPropSettings_82DE2674;                     // DAT_82DE2674
 extern unsigned int g_NetPropDefault_82BA9090;  // DAT_82BA9090
 extern unsigned int g_NetPropOutValue_8309153C; // DAT_8309153C
 
@@ -32,3 +39,209 @@ void cNetProp_BuildCreateRecord_82477ED0(unsigned int* pOutValue, char* pSrc, un
     *pOutType = 2;
     *pOutValue = g_NetPropOutValue_8309153C;
 }
+
+// 824781C8 - PROVISIONAL name: fills a 0x7E net-prop state record from the prop's owner object.
+typedef void (*NetPropVfn_t)(void* pThis, void* pOut);
+typedef unsigned int (*NetPropVfnU_t)(void* pThis);
+
+void cNetProp_BuildStateRecord_824781C8(char* pThis, unsigned char* pRec)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    pRec[0] = 0x7E;
+    pRec[0x29] = 0;
+    pRec[0x2A] = 0;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    char* pSub = *(char**)(pObj + 0xA0);
+    if (pSub != 0) {
+        void* pSubIface = pSub + 0x18;
+        *(unsigned int*)(pRec + 0x25) = (*(NetPropVfnU_t*)(*(char**)pSubIface + 4))(pSubIface);
+    } else {
+        *(unsigned int*)(pRec + 0x25) = 0;
+    }
+    float vPos[4];
+    vPos[0] = vPos[1] = vPos[2] = 0.0f;
+    (*(NetPropVfn_t*)(*(char**)pObj + 0xB4))(pObj, vPos);
+    *(float*)(pRec + 9) = vPos[0];
+    *(float*)(pRec + 0xD) = vPos[1];
+    *(float*)(pRec + 0x11) = vPos[2];
+    float vRot[4];
+    (*(NetPropVfn_t*)(*(char**)pObj + 0x284))(pObj, vRot);
+    *(float*)(pRec + 0x15) = vRot[0];
+    *(float*)(pRec + 0x19) = vRot[1];
+    *(float*)(pRec + 0x1D) = vRot[2];
+    *(float*)(pRec + 0x21) = vRot[3];
+}
+
+// 82478360 - PROVISIONAL name: sends via vslot 0x60 (type 0) or 0x68 (type 1); other types do nothing.
+typedef void (*NetPropSendVfn_t)(int* pRetOut, void* pThis, void* pArg);
+
+unsigned int* cNetProp_SendByType_82478360(unsigned int* pOut, char* pThis, unsigned char nType, int nUnused, void* pArg)
+{
+    *pOut = g_NetPropOutValue_8309153C;
+    int tmp;
+    if (nType == 0) {
+        (*(NetPropSendVfn_t*)(*(char**)pThis + 0x60))(&tmp, pThis, pArg);
+    } else if (nType == 1) {
+        (*(NetPropSendVfn_t*)(*(char**)pThis + 0x68))(&tmp, pThis, pArg);
+    }
+    return pOut;
+}
+
+// 82478720 - PROVISIONAL name: fills a 0x7F net-prop motion record (pos, rot, two vectors, flag byte).
+void cNetProp_BuildMotionRecord_82478720(char* pThis, unsigned char* pRec)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    pRec[0] = 0x7F;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    float vPos[4];
+    vPos[0] = vPos[1] = vPos[2] = 0.0f;
+    (*(NetPropVfn_t*)(*(char**)pObj + 0xB4))(pObj, vPos);
+    *(float*)(pRec + 9) = vPos[0];
+    *(float*)(pRec + 0xD) = vPos[1];
+    *(float*)(pRec + 0x11) = vPos[2];
+    float vRot[4];
+    (*(NetPropVfn_t*)(*(char**)pObj + 0x284))(pObj, vRot);
+    *(float*)(pRec + 0x15) = vRot[0];
+    *(float*)(pRec + 0x19) = vRot[1];
+    *(float*)(pRec + 0x1D) = vRot[2];
+    *(float*)(pRec + 0x21) = vRot[3];
+    float vLin[4];
+    vLin[0] = vLin[1] = vLin[2] = 0.0f;
+    (*(NetPropVfn_t*)(*(char**)pObj + 0x178))(pObj, vLin);
+    *(float*)(pRec + 0x25) = vLin[0];
+    *(float*)(pRec + 0x29) = vLin[1];
+    *(float*)(pRec + 0x2D) = vLin[2];
+    float vAng[4];
+    vAng[0] = vAng[1] = vAng[2] = 0.0f;
+    (*(NetPropVfn_t*)(*(char**)pObj + 0x180))(pObj, vAng);
+    *(float*)(pRec + 0x31) = vAng[0];
+    *(float*)(pRec + 0x35) = vAng[1];
+    *(float*)(pRec + 0x39) = vAng[2];
+    pRec[0x3D] = (unsigned char)(*(NetPropVfnU_t*)(*(char**)pObj + 0x254))(pObj);
+}
+
+// 82478998 - PROVISIONAL name: fills a 0x80 net-prop owner record.
+void cNetProp_BuildOwnerRecord_82478998(char* pThis, unsigned char* pRec)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    pRec[0] = 0x80;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    *(unsigned int*)(pRec + 9) = *(unsigned int*)(pObj + 0x190);
+    char* pSub = *(char**)(pObj + 0xA0);
+    if (pSub == 0) {
+        *(unsigned int*)(pRec + 5) = 0;
+        return;
+    }
+    void* pSubIface = pSub + 0x18;
+    *(unsigned int*)(pRec + 5) = (*(NetPropVfnU_t*)(*(char**)pSubIface + 4))(pSubIface);
+}
+
+// 82478300 - PROVISIONAL name: sends the 0x7E state record to a comm and advances the sent-byte counter.
+Fun_Runtime::RetVal* cNetProp_SendStateRecord_82478300(Fun_Runtime::RetVal* pOut, char* pThis, cNetComm* pComm)
+{
+    unsigned char rec[0x2B];
+    cNetProp_BuildStateRecord_824781C8(pThis, rec);
+    *pOut = pComm->SendMessageTo(1, 0x7E, rec, 0x2B);
+    *(int*)(pThis + 4) += 0x2B;
+    return pOut;
+}
+
+// 824788E8 - PROVISIONAL name: if the prop's vslot 0x64 check passes, sends its 0x7F motion record (0x3E bytes).
+typedef unsigned char (*NetPropVfnB_t)(void* pThis, void* pArg);
+
+Fun_Runtime::RetVal* cNetProp_SendMotionRecord_824788E8(Fun_Runtime::RetVal* pOut, char* pThis, cNetComm* pComm, char* pArg)
+{
+    if ((*(NetPropVfnB_t*)(*(char**)pThis + 0x64))(pThis, pArg) == 0) {
+        *pOut = *(Fun_Runtime::RetVal*)&g_NetPropOutValue_8309153C;
+        return pOut;
+    }
+    unsigned char* pRec = *(unsigned char**)(pArg + 0x14);
+    cNetProp_BuildMotionRecord_82478720(pThis, pRec);
+    Fun_Runtime::RetVal r = pComm->SendMessageTo((unsigned char)*(unsigned int*)(pArg + 8), 0x7F, pRec, 0x3E);
+    *(int*)(pThis + 4) += 0x3E;
+    *pOut = r;
+    return pOut;
+}
+
+// 82478A28 - PROVISIONAL name: sends the 0x80 owner record (0xD bytes).
+Fun_Runtime::RetVal* cNetProp_SendOwnerRecord_82478A28(Fun_Runtime::RetVal* pOut, char* pThis, cNetComm* pComm, char* pArg)
+{
+    unsigned char* pRec = *(unsigned char**)(pArg + 0x14);
+    *pOut = *(Fun_Runtime::RetVal*)&g_NetPropOutValue_8309153C;
+    cNetProp_BuildOwnerRecord_82478998(pThis, pRec);
+    Fun_Runtime::RetVal r = pComm->SendMessageTo((unsigned char)*(unsigned int*)(pArg + 8), 0x80, pRec, 0xD);
+    *(int*)(pThis + 4) += 0xD;
+    *pOut = r;
+    return pOut;
+}
+
+// 82478AA8 - PROVISIONAL name: dispatches a received prop message id (0x7E/0x7F/0x80) to the matching vslot.
+typedef void (*NetPropRecvVfn_t)(unsigned int* pOut, void* pThis, void* pData);
+
+unsigned int* cNetProp_DispatchRecv_82478AA8(unsigned int* pOut, char* pThis, unsigned int nMsgId, int nUnused, void* pData)
+{
+    int nSlot;
+    if (nMsgId == 0x7E) {
+        nSlot = 0x6C;
+    } else if (nMsgId == 0x7F) {
+        nSlot = 0x74;
+    } else if (nMsgId == 0x80) {
+        nSlot = 0x70;
+    } else {
+        *pOut = 1;
+        return pOut;
+    }
+    (*(NetPropRecvVfn_t*)(*(char**)pThis + nSlot))(pOut, pThis, pData);
+    return pOut;
+}
+
+// 82478B40 - PROVISIONAL name: applies a received 0x7E state record (0x2B bytes: position, rotation, optional id).
+extern void sub_82463AE8(char* pThis); // retail 82463AE8 (cNetBase.cpp), declared only
+
+unsigned int* cNetProp_ApplyStateRecord_82478B40(unsigned int* pOut, char* pThis, char* pRec)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    *(int*)(pThis + 0x10) += 0x2B;
+    if (pObj != 0) {
+        if (*(int*)(pRec + 0x25) != 0) {
+            pThis[0x169] = 1;
+            *(int*)(pThis + 0x16C) = *(int*)(pRec + 0x25);
+        }
+        float vPos[4];
+        vPos[0] = *(float*)(pRec + 9);
+        vPos[1] = *(float*)(pRec + 0xD);
+        vPos[2] = *(float*)(pRec + 0x11);
+        (*(NetPropVfn_t*)(*(char**)pObj + 0xA4))(pObj, vPos);
+        float vRot[4];
+        vRot[0] = *(float*)(pRec + 0x15);
+        vRot[1] = *(float*)(pRec + 0x19);
+        vRot[2] = *(float*)(pRec + 0x1D);
+        vRot[3] = *(float*)(pRec + 0x21);
+        (*(NetPropVfn_t*)(*(char**)pObj + 0x280))(pObj, vRot);
+    }
+    sub_82463AE8(pThis);
+    *pOut = 1;
+    return pOut;
+}
+
+// 82479088 - PROVISIONAL name: per-tick prop update; applies a pending owner id, then arms the +0x48 flag once the prop is moving.
+typedef float (*NetPropVfnF_t)(void* pThis);
+
+unsigned int* cNetProp_Update_82479088(unsigned int* pOut, char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    if (pThis[0x169] != 0 && sub_82391680(*(int*)(pThis + 0x16C), g_sNetPropClass_82C3E470) != 0) {
+        sub_82399B58(pObj);
+        pThis[0x169] = 0;
+    }
+    if (*(int*)(pThis + 0x160) + 2000 < *(int*)(*(char**)(g_pNetPropSettings_82DE2674 + 0x274) + 0x20)
+        && (*(NetPropVfnF_t*)(*(char**)pObj + 0x2A4))(pObj) != 0.0f
+        && *(int*)(pThis + 0x48) == 0) {
+        *(int*)(pThis + 0x48) = 1;
+    }
+    unsigned char tmp[16];
+    sub_824637D8(tmp, pThis);
+    *pOut = g_NetPropOutValue_8309153C;
+    return pOut;
+}
+
