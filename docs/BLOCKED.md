@@ -377,3 +377,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 8220FFA8: vector<{int,std::string}>::_Destroy range template (stride 0x1C), no owner file (7 callers)
 824783D8 (836 B net prop receive/validate): needs DAT_82de3ea0 session layout, sub_82396CF0, gap_8247B3A0 float tail; blocked.
 8247A0D0 (1560 B cNetVehicle receive/interp): VMX + XMQuaternionSlerp + 824671A0 time delta; blocked.
+82478C48 (1072 B, cNetProp record apply w/ vmsum3fp128 distance/velocity thresholds 35.0/20.0, 4 vslot vector reads): skipped, needs vec3 intrinsic modeling
+824769E8 (484 B, cNetPlayer record apply: 3 list walks, vslot 0x104 etc.): skipped for size/unmodeled player vslots
+82473410: 848-byte VMX quaternion-slerp interpolation (XMQuaternionSlerpV), deferred - needs owner object layout

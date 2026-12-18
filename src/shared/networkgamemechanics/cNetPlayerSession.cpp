@@ -2,12 +2,15 @@
 // Raw-offset pass: the session object layout is not modeled yet. Names are PROVISIONAL.
 #include "networkcore/cNetComm.h"
 #include <string.h>
+#include "fundamental/Memory.h"
 #include <stdio.h>
 
 extern int memcpy_s_82AB61F0(void* pDst, unsigned int nDstSize, const void* pSrc, unsigned int nCount); // retail 82AB61F0, declared only
 extern void sub_824681E0(void* pRetOut, void* pComm, int nType, int nNetID, void* pMessage, int nSize);  // retail 824681E0, declared only
 extern char* g_pVoiceSource_82DE27E4;  // DAT_82DE27E4
 extern int g_nVoiceSeq_835AA820;       // DAT_835AA820
+extern void sub_82467BF0(void* pRetOut, void* pComm, int nMsgId, int nType, int nNetID, void* pMessage, int nSize); // cNetCommManager::SendMsgTo, retail 82467BF0, declared only
+extern int g_pSessionBlock_82DE3EA8; // DAT_82DE3EA8
 extern void sub_82AB9DE0(void* pDst, const void* pSrc, int nCount); // retail 82AB9DE0 (wide strncpy), declared only
 extern void sub_82465478(int* pRetOut, void* pComm, int nType, int nMsgId, void* pMessage, int nSize); // cNetComm::SendMessageTo, retail 82465478
 extern int g_nSessionFailed_82C62588;    // DAT_82C62588
@@ -19,9 +22,1001 @@ extern int sub_82AB9D98(const void* pA, const void* pB); // retail 82AB9D98 (wid
 extern char* g_pSessionComm_82DE3EA0;  // DAT_82DE3EA0
 extern char* g_pSessionList_82D98EFC;  // DAT_82D98EFC
 extern int* sub_824637D8(void* pRetOut); // retail 824637D8, declared only
+static const char s_cNetPlayerSession_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\networkgamemechanics\\cNetPlayerSession.cpp";
+extern void* cPlayerSession_Construct(char* pThis);   // retail 823C5AB0, declared only
+extern void cPlayerSession_InitMembers(char* pThis);  // retail 823C5C28, declared only
+extern void sub_82399728(void* pRetOut, char* pObj, int nUniqueID); // retail 82399728 (cNonGameBase::Virtual_D8, direct call), declared only
+extern char* g_pPlayerStatics_82D98EE4;  // DAT_82D98EE4
+extern void sub_8213C980(void* pTmp, void* pArg);              // retail 8213C980, declared only
+extern void sub_82462D98(void* pTmp, char* pOut);               // retail 82462D98, declared only
+extern void sub_82AB6918(char* pDst, char* pSrc, int nLen);     // retail 82AB6918 (bounded string copy), declared only
+extern unsigned int g_u_82C3E470;                               // default id when the owner has no +0xBC entry
+typedef void* (*NetSessVfn_t)(void* pThis);
 extern int g_nSessionOk_8309153C;        // DAT_8309153C
 extern void sub_824634D8(char* pThis);   // retail 824634D8, declared only (base reset)
 extern char* g_pGameSettings_82DE2674;   // DAT_82DE2674
+
+extern const float g_f820722CC; // retail 820722CC (1.0f)
+extern const float g_f820722DC; // retail 820722DC (0.0f)
+extern void sub_82462E60(const void* pSrc, float* pMatrix); // retail 82462E60 (decode transform), declared only
+extern void sub_822DB680(void* pBlock);                    // retail 822DB680, declared only
+extern void sub_822BA7A0(void* pObj, const float* pMatrix); // retail 822BA7A0, declared only
+extern void sub_82576040(void* pDst, void* pSrc);          // retail 82576040, declared only
+extern void sub_822D9488(void* pBlock);                    // retail 822D9488, declared only
+extern void sub_822D93D8(void* pBlock, void* pLinked, int nFlag); // retail 822D93D8, declared only
+extern void sub_824DFB30(void* pSlot, void* pTarget);       // retail 824DFB30, declared only
+extern void sub_824DFA08(void* pSlot);                      // retail 824DFA08, declared only
+extern char* sub_82391680(int nUniqueID, const void* pClass);   // GOM::FindObjectByUniqueID, retail 82391680, declared only
+extern void sub_82576118();                                 // retail 82576118, declared only
+extern void sub_8257F008(void* pPart, int nValue);          // retail 8257F008, declared only
+extern void sub_8257F110(void* pPart, int nValue);          // retail 8257F110, declared only
+extern void sub_8257F218(void* pPart, int nValue);          // retail 8257F218, declared only
+extern void sub_822BA8E0(void* pObj, const float* pQuat);   // retail 822BA8E0, declared only
+extern void cNetPlayerSession_BuildCharacterRecord_82472B58(char* pThis, unsigned char* pRecord);
+extern unsigned int sub_8257A128(void* pSub);                // retail 8257A128, declared only
+extern void cNetPlayerSession_BuildBaseRecord_82472228(char* pThis, unsigned char* pRecord);
+extern void sub_822BAA70(void* pObj, float* pQuat);           // retail 822BAA70, declared only
+extern void* sub_823931A8(void* pGOM, void* pClass);          // GOM::cGameObjectManager::SpawnableBaseClassOf, retail 823931A8
+extern void* g_pGameObjectManager_82DE267C;                   // DAT_82DE267C
+extern int* g_pExpectedClass_830A33AC;                        // DAT_830A33AC
+extern void* sub_8246D978(void* pList);                       // retail 8246D978 (appends a node), declared only
+extern const char g_sFile_820AE180[];                          // retail 820AE180 (source file string)
+extern const char g_vtbl_820AE2D8[];                           // retail 820AE2D8
+extern const char g_vtbl_820AE210[];                           // retail 820AE210
+extern const unsigned char g_vDefault_8306F480[16];            // retail 8306F480 (default vector)
+extern int sub_822A30D8(void* pObj);                          // retail 822A30D8, declared only
+extern void cNetPlayerSession_BuildMoveRecord_82472588(char* pThis, unsigned char* pRecord);
+extern int sub_824671A0(void* pComm);                      // retail 824671A0 (comm time), declared only
+
+// 82473F58 - PROVISIONAL name: when the session block is clear and the session is in state 1/2 with a linked peer session, sends the 0x96 record (9 bytes: both ids), advances the sent counter and optionally marks the peer (+0x1D, +0x23).
+void cNetPlayerSession_SendLinkRecord_82473F58(char* pThis, char* pArg, unsigned char bMark)
+{
+    if (g_pSessionBlock_82DE3EA8 != 0)
+        return;
+    int nState = *(int*)(pThis + 0x44);
+    bool bActive;
+    if (nState == 1 || nState == 2)
+        bActive = true;
+    else
+        bActive = false;
+    if (!bActive)
+        return;
+    char* pPeer = *(char**)(pArg + 0xC4);
+    if (pPeer == 0)
+        return;
+    unsigned char rec[9];
+    unsigned char ret[8];
+    rec[0] = 0x96;
+    *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    *(unsigned int*)(rec + 5) = *(unsigned int*)(pPeer + 0x30) & 0xFFFF;
+    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 1, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 9);
+    *(int*)(pThis + 4) += 9;
+    if (bMark != 0) {
+        pPeer[0x1D] = 1;
+        pPeer[0x23] = (*(char**)(g_pSessionComm_82DE3EA0 + 0x328))[0x50];
+    }
+}
+
+// 82470F18 - PROVISIONAL name: registers a peer entry: appends a node to the list at +0x2A0 (8246D978), stores its index (position in the +0xD8 table, 0x18-byte stride), allocates a 0x9C-byte peer object (one of two vtables depending on bFlag), links it to the node, notifies it through vtable +0x1C and stores the type/flag/value in the node.
+void* cNetPlayerSession_AddPeerEntry_82470F18(char* pThis, unsigned char nType, unsigned char bFlag, unsigned int nValue)
+{
+    typedef void (*NotifyVfn_t)(void* pRetOut, void* pThis);
+    char* pNode = (char*)sub_8246D978(pThis + 0x2A0);
+    char* pFound = 0;
+    for (char* pIter = *(char**)(pThis + 0x2A8); pIter != 0; pIter = *(char**)(pIter + 4)) {
+        if (pIter + 8 == pNode) {
+            pFound = pIter;
+            break;
+        }
+    }
+    // ORIGINAL BUG: pFound is null when the node is not in the list, giving a garbage index
+    *(int*)pNode = (int)(pFound - *(char**)(pThis + 0xD8)) / 0x18;
+    char* pPeer;
+    if (bFlag != 0) {
+        pPeer = (char*)operator new(0x9C, eMem_Default, g_sFile_820AE180, 0x41);
+        if (pPeer != 0) {
+            *(int*)(pPeer + 4) = 0;
+            *(int*)(pPeer + 0x28) = 0;
+            *(const void**)pPeer = g_vtbl_820AE2D8;
+        }
+    } else {
+        pPeer = (char*)operator new(0x9C, eMem_Default, g_sFile_820AE180, 0x4D);
+        if (pPeer != 0) {
+            *(int*)(pPeer + 4) = 0;
+            *(int*)(pPeer + 0x28) = 0;
+            *(const void**)pPeer = g_vtbl_820AE210;
+        }
+    }
+    pPeer[0x50] = (char)*(int*)pNode;
+    *(char**)(pNode + 4) = pPeer;
+    int aTmp[4];
+    ((NotifyVfn_t)(*(void***)pPeer)[0x1C / 4])(aTmp, pPeer);
+    *(unsigned int*)(pNode + 0xC) = nValue;
+    pNode[8] = (char)nType;
+    pNode[9] = (char)bFlag;
+    return pPeer;
+}
+
+// 82471118 - PROVISIONAL name: deleting destructor: installs the final vtables (820AE320, secondary 820AE390 at +0x7C and 820AE394 at +0x84), runs the base destructor 82468AA8 and releases the object's memory block when bit 0 of nFlags is set.
+extern void Dtor_82468AA8(void* pThis); // retail 82468AA8
+extern const char g_vtbl_820AE320[];    // retail 820AE320
+extern const char g_vtbl_820AE390[];    // retail 820AE390
+extern const char g_vtbl_820AE394[];    // retail 820AE394
+void* cNetPlayerSession_DeletingDtor_82471118(char* pThis, unsigned int nFlags)
+{
+    *(const void**)pThis = g_vtbl_820AE320;
+    *(const void**)(pThis + 0x7C) = g_vtbl_820AE390;
+    *(const void**)(pThis + 0x84) = g_vtbl_820AE394;
+    Dtor_82468AA8(pThis);
+    if ((nFlags & 1) != 0) {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+// 82471390 - PROVISIONAL name: resets the session after the base reset (824634D8): state 1, mode 3, clears the pending/receive state and the 16 per-peer counters at +0x328 and loads the default 16-byte vector into +0x2B0.
+void cNetPlayerSession_Reset_82471390(char* pThis)
+{
+    sub_824634D8(pThis);
+    *(int*)(pThis + 0x48) = 3;
+    *(int*)(pThis + 0x2F8) = 0;
+    *(int*)(pThis + 0x44) = 1;
+    *(int*)(pThis + 0x2E0) = 0;
+    pThis[0x300] = 0;
+    *(int*)(pThis + 0x2E4) = 0;
+    pThis[0x305] = 0;
+    *(int*)(pThis + 0x2A0) = 0;
+    pThis[0x304] = 0;
+    *(int*)(pThis + 0x2E8) = 0;
+    memcpy(pThis + 0x2B0, g_vDefault_8306F480, 16);
+    pThis[0x307] = 0;
+    pThis[0x308] = 0;
+    *(int*)(pThis + 0x30C) = 0;
+    *(int*)(pThis + 0x310) = 0;
+    *(int*)(pThis + 0x314) = 0;
+    *(int*)(pThis + 0x318) = 0;
+    *(int*)(pThis + 0x31C) = 0;
+    *(int*)(pThis + 0x320) = 0;
+    *(int*)(pThis + 0x324) = 0;
+    for (int i = 0; i < 16; i++)
+        ((int*)(pThis + 0x328))[i] = 0;
+    pThis[0x301] = 0;
+    pThis[0x302] = 0;
+    pThis[0x303] = 0;
+    *(int*)(pThis + 0x2F4) = 0;
+    *(int*)(pThis + 0x2FC) = 0;
+    pThis[0x309] = 0;
+    pThis[0x22] = 1;
+}
+
+// 82471788 - PROVISIONAL name: when the session block is clear, sends the 0x0B info record (0x69 bytes, type 1): ids, the owner's +0xBC entry (or the default), a 0x1F-byte name copied from the owner's +0x98 entry and a string built by 82462D98.
+void cNetPlayerSession_SendInfoRecord0B_82471788(int* pRet, char* pThis, void* pComm)
+{
+    if (g_pSessionBlock_82DE3EA8 != 0) {
+        *pRet = g_nSessionOk_8309153C;
+        return;
+    }
+    unsigned char rec[0x69];
+    char aTmp[0x60];
+    int aRet[2];
+    char* pObj = *(char**)(pThis + 0x40);
+    rec[0] = 0x0B;
+    *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    unsigned int* pDefault = *(unsigned int**)(pObj + 0xBC);
+    if (pDefault == 0)
+        pDefault = &g_u_82C3E470;
+    *(unsigned int*)(rec + 5) = *pDefault;
+    *(unsigned int*)(rec + 9) = (unsigned char)pThis[0x26];
+    *(unsigned int*)(rec + 0xD) = (unsigned char)pThis[0x23];
+    sub_82AB6918((char*)(rec + 0x19), *(char**)(*(char**)(pObj + 0x98) + 0x34), 0x1F);
+    rec[0x38] = 0;
+    sub_8213C980(aTmp, ((void* (*)(void*))(*(void***)*(char**)(pThis + 0x40))[0x150 / 4])(*(char**)(pThis + 0x40)));
+    sub_82462D98(aTmp, (char*)(rec + 0x39));
+    sub_82465478(aRet, pComm, 1, 0x0B, rec, 0x69);
+    *pRet = aRet[0];
+    *(int*)(pThis + 4) += 0x69;
+}
+
+// 824718D0 - PROVISIONAL name: per-type check (types 2-8) of whether a received record is out of date: type 2 compares five bytes of the record (+5, stride 4) with the local object's vtable +0x4CC values when in state 1/2; type 3 is always stale; type 6 forwards to vtable +0x84; type 8 is true in state 1/2; others are false.
+int cNetPlayerSession_IsTypeStale_824718D0(char* pThis, unsigned char nType, char* pRequest)
+{
+    typedef int (*SlotVfn_t)(void* pThis, int nIndex);
+    typedef int (*ForwardVfn_t)(void* pThis, void* pRequest);
+    char* pObj = *(char**)(pThis + 0x40);
+    int nState;
+    switch (nType) {
+    case 2:
+        nState = *(int*)(pThis + 0x44);
+        if (nState == 1 || nState == 2) {
+            int* pExpected = (int*)(*(char**)(pRequest + 0x14) + 5);
+            for (int i = 0; i < 5; i++) {
+                if ((signed char)((SlotVfn_t)(*(void***)pObj)[0x4CC / 4])(pObj, i) != *pExpected)
+                    return 1;
+                pExpected++;
+            }
+        }
+        return 0;
+    case 3:
+        return 1;
+    case 5:
+        // retail computes (state == 4) here but returns 0
+        return 0;
+    case 6:
+        return ((ForwardVfn_t)(*(void***)pThis)[0x84 / 4])(pThis, pRequest);
+    case 8:
+        nState = *(int*)(pThis + 0x44);
+        return (nState == 1 || nState == 2) ? 1 : 0;
+    default:
+        return 0;
+    }
+}
+
+// 82471A18 - PROVISIONAL name: in state 4, returns true when the last received 0x6F record (request buffer +0x14) no longer matches the local object (ids at +5, slot values at +0x11/+0x15/+0x19, value at +0xD); false when it matches or the object is not ready.
+static int cNetPlayerSession_SlotValue(char* pSlot);
+bool cNetPlayerSession_IsRecordStale_82471A18(char* pThis, char* pRequest)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    if (*(int*)(pThis + 0x44) != 4)
+        return false;
+    char* pRec = *(char**)(pRequest + 0x14);
+    if (sub_822A30D8(pObj) == 0)
+        return false;
+    char* pSub = *(char**)(pObj + 0x1420);
+    if (*(int*)(pRec + 5) != *(int*)(pObj + 0x13E8))
+        return true;
+    char* pPart = pSub + 0x10;
+    if (*(int*)(pRec + 0x11) != cNetPlayerSession_SlotValue(pPart + 0xF8))
+        return true;
+    if (*(int*)(pRec + 0x15) != cNetPlayerSession_SlotValue(pPart + 0x108))
+        return true;
+    if (*(int*)(pRec + 0x19) != cNetPlayerSession_SlotValue(pPart + 0x11C))
+        return true;
+    if (*(unsigned int*)(pRec + 0xD) != sub_8257A128(pSub))
+        return true;
+    return false;
+}
+
+// 82471B98 - PROVISIONAL name: fills the 0x68 state record from the local object: session id, position (vtable +0xB4), orientation (+0x284), the pending-state byte/ids derived from the flag byte +0x1551 (bits 4, 3, 5) and the +0x4D8 value at +0x2F.
+void cNetPlayerSession_BuildStateRecord_82471B98(char* pThis, unsigned char* pRec)
+{
+    typedef unsigned int (*VfnU_t)(void* pThis);
+    typedef void (*VfnP_t)(void* pThis, float* pValue);
+    char* pObj = *(char**)(pThis + 0x40);
+    float vPos[3];
+    float vRot[4];
+    pRec[0] = 0x68;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    unsigned int nValue = ((VfnU_t)(*(void***)pObj)[0x4D8 / 4])(pObj);
+    float fZero = g_f820722DC;
+    vPos[0] = fZero;
+    *(unsigned int*)(pRec + 0x2F) = nValue;
+    vPos[1] = fZero;
+    vPos[2] = fZero;
+    ((VfnP_t)(*(void***)pObj)[0xB4 / 4])(pObj, vPos);
+    *(float*)(pRec + 9) = vPos[0];
+    *(float*)(pRec + 0xD) = vPos[1];
+    *(float*)(pRec + 0x11) = vPos[2];
+    ((VfnP_t)(*(void***)pObj)[0x284 / 4])(pObj, vRot);
+    *(float*)(pRec + 0x15) = vRot[0];
+    *(float*)(pRec + 0x19) = vRot[1];
+    *(float*)(pRec + 0x1D) = vRot[2];
+    *(float*)(pRec + 0x21) = vRot[3];
+    if ((pObj[0x1551] & 0x10) != 0) {
+        bool bFlag = ((pObj[0x1551] & 0x10) != 0) ? ((pObj[0x1551] & 0x08) != 0) : false;
+        pRec[0x25] = bFlag ? 1 : 2;
+        *(unsigned int*)(pRec + 0x26) = *(unsigned int*)(*(char**)(*(char**)(pObj + 0x15CC) + 0xC4) + 0x30) & 0xFFFF;
+    } else {
+        pRec[0x25] = 0;
+    }
+    if ((pObj[0x1551] & 0x20) != 0) {
+        pRec[0x2A] = 1;
+        *(unsigned int*)(pRec + 0x2B) = *(unsigned int*)(*(char**)(*(char**)(pObj + 0x15D4) + 0xC4) + 0x30) & 0xFFFF;
+    } else {
+        pRec[0x2A] = 0;
+    }
+}
+
+// 82471DE0 - PROVISIONAL name: dispatches a send type (0-7) to the matching virtual of the session (+0x60, +0x64, +0x6C, +0x68, +0x70, +0x74, +0x78, +0x7C); any other type returns the session-ok value.
+void cNetPlayerSession_DispatchSend_82471DE0(int* pRet, char* pThis, unsigned char nType, void* pArg1, void* pArg2)
+{
+    typedef void (*SendVfn_t)(int* pRet, char* pThis, void* pA, void* pB);
+    void** vtbl = *(void***)pThis;
+    switch (nType) {
+    case 0: ((SendVfn_t)vtbl[0x60 / 4])(pRet, pThis, pArg2, pArg1); break;
+    case 1: ((SendVfn_t)vtbl[0x64 / 4])(pRet, pThis, pArg2, pArg1); break;
+    case 2: ((SendVfn_t)vtbl[0x6C / 4])(pRet, pThis, pArg2, pArg1); break;
+    case 3: ((SendVfn_t)vtbl[0x68 / 4])(pRet, pThis, pArg2, pArg1); break;
+    case 4: ((SendVfn_t)vtbl[0x70 / 4])(pRet, pThis, pArg2, pArg1); break;
+    case 5: ((SendVfn_t)vtbl[0x74 / 4])(pRet, pThis, pArg2, pArg1); break;
+    case 6: ((SendVfn_t)vtbl[0x78 / 4])(pRet, pThis, pArg2, pArg1); break;
+    case 7: ((SendVfn_t)vtbl[0x7C / 4])(pRet, pThis, pArg2, pArg1); break;
+    default: *pRet = g_nSessionOk_8309153C; break;
+    }
+}
+
+// 82472228 - PROVISIONAL name: fills the 0x64 full-state record (0x55 bytes) from the local object: session id, time, position, orientation, velocity, a second orientation (822BAA70), a vector at +0x770 and the two ids at +0x13E8/+0x13EC.
+void cNetPlayerSession_BuildBaseRecord_82472228(char* pThis, unsigned char* pRec)
+{
+    typedef unsigned int (*VfnU_t)(void* pThis);
+    typedef void (*VfnP_t)(void* pThis, float* pValue);
+    char* pObj = *(char**)(pThis + 0x40);
+    float vPos[3];
+    float vRot[4];
+    float vVel[3];
+    float vQuat[4];
+    pRec[0] = 0x64;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    *(unsigned int*)(pRec + 0x25) = ((VfnU_t)(*(void***)pObj)[0x4D8 / 4])(pObj);
+    float fZero = g_f820722DC;
+    vPos[0] = fZero;
+    vPos[1] = fZero;
+    vPos[2] = fZero;
+    ((VfnP_t)(*(void***)pObj)[0xB4 / 4])(pObj, vPos);
+    *(float*)(pRec + 9) = vPos[0];
+    *(float*)(pRec + 0xD) = vPos[1];
+    *(float*)(pRec + 0x11) = vPos[2];
+    ((VfnP_t)(*(void***)pObj)[0x284 / 4])(pObj, vRot);
+    *(float*)(pRec + 0x15) = vRot[0];
+    *(float*)(pRec + 0x19) = vRot[1];
+    *(float*)(pRec + 0x1D) = vRot[2];
+    *(float*)(pRec + 0x21) = vRot[3];
+    vVel[0] = fZero;
+    vVel[1] = fZero;
+    vVel[2] = fZero;
+    ((VfnP_t)(*(void***)pObj)[0x178 / 4])(pObj, vVel);
+    *(float*)(pRec + 0x29) = vVel[0];
+    *(float*)(pRec + 0x2D) = vVel[1];
+    *(float*)(pRec + 0x31) = vVel[2];
+    sub_822BAA70(pObj, vQuat);
+    *(float*)(pRec + 0x35) = vQuat[0];
+    *(float*)(pRec + 0x39) = vQuat[1];
+    *(float*)(pRec + 0x3D) = vQuat[2];
+    *(float*)(pRec + 0x41) = vQuat[3];
+    *(int*)(pRec + 5) = sub_824671A0(g_pSessionComm_82DE3EA0);
+    // retail loads the 16-byte vector at +0x770 (lvx128) and stores its x and z lanes
+    *(float*)(pRec + 0x45) = *(float*)(pObj + 0x770);
+    *(float*)(pRec + 0x49) = *(float*)(pObj + 0x778);
+    *(unsigned int*)(pRec + 0x4D) = *(unsigned int*)(pObj + 0x13E8);
+    *(unsigned int*)(pRec + 0x51) = *(unsigned int*)(pObj + 0x13EC);
+}
+
+// 82472440 - PROVISIONAL name: when this session's vtable +0x88 accepts the peer, builds the record in place (+0x368, via 82472228) and, if the local object's linked class resolves to the expected spawnable base class, sends it (0x55 bytes, type 0) and bumps the per-peer counter at +0x328[peer +0x50].
+void cNetPlayerSession_SendBaseRecord_82472440(int* pRet, char* pThis, char* pComm, char* pRequest)
+{
+    typedef unsigned int (*AcceptVfn_t)(void* pThis, void* pComm, void* pRequest);
+    typedef void* (*ClassVfn_t)(void* pThis);
+    int nResult = g_nSessionOk_8309153C;
+    char* pObj = *(char**)(pThis + 0x40);
+    if ((unsigned char)((AcceptVfn_t)(*(void***)pThis)[0x88 / 4])(pThis, pComm, pRequest) == 0) {
+        *pRet = g_nSessionOk_8309153C;
+        return;
+    }
+    unsigned char* pRec = (unsigned char*)(pThis + 0x368);
+    cNetPlayerSession_BuildBaseRecord_82472228(pThis, pRec);
+    char* pLink = *(char**)(pObj + 0x141C);
+    if (pLink != 0 && pLink - 0x20 != 0) {
+        char* pTarget = *(char**)(pObj + 0x141C);
+        pTarget = (pTarget != 0) ? pTarget - 0x20 : 0;
+        char* pIface = pTarget + 0x34;
+        int* pExpected = g_pExpectedClass_830A33AC;
+        void* pClassRef = ((ClassVfn_t)(**(void***)pIface))(pIface);
+        int* pBase = (int*)sub_823931A8(g_pGameObjectManager_82DE267C, pClassRef);
+        if (pBase == 0)
+            pBase = (int*)&g_u_82C3E470;
+        if (*pBase == *pExpected) {
+            int aTmp[2];
+            sub_82465478(aTmp, pComm, 0, pRec[0], pRec, 0x55);
+            nResult = aTmp[0];
+            *(int*)(pThis + 4) += 0x55;
+            ((int*)(pThis + 0x328))[(unsigned char)pComm[0x50]] += 1;
+        }
+    }
+    *pRet = nResult;
+}
+
+// 82472588 - PROVISIONAL name: fills the 0x65 movement record (0x35 bytes) from the local object: session id, time, position (vtable +0xB4), orientation (+0x284), velocity (+0x178) and a value from vtable +0x4D8 at +0x31.
+void cNetPlayerSession_BuildMoveRecord_82472588(char* pThis, unsigned char* pRec)
+{
+    typedef unsigned int (*VfnU_t)(void* pThis);
+    typedef void (*VfnP_t)(void* pThis, float* pValue);
+    char* pObj = *(char**)(pThis + 0x40);
+    float vPos[3];
+    float vRot[4];
+    float vVel[3];
+    pRec[0] = 0x65;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    *(unsigned int*)(pRec + 0x31) = ((VfnU_t)(*(void***)pObj)[0x4D8 / 4])(pObj);
+    int nNow = sub_824671A0(g_pSessionComm_82DE3EA0);
+    float fZero = g_f820722DC;
+    vPos[0] = fZero;
+    *(int*)(pRec + 5) = nNow;
+    vPos[1] = fZero;
+    vPos[2] = fZero;
+    ((VfnP_t)(*(void***)pObj)[0xB4 / 4])(pObj, vPos);
+    *(float*)(pRec + 9) = vPos[0];
+    *(float*)(pRec + 0xD) = vPos[1];
+    *(float*)(pRec + 0x11) = vPos[2];
+    ((VfnP_t)(*(void***)pObj)[0x284 / 4])(pObj, vRot);
+    *(float*)(pRec + 0x15) = vRot[0];
+    *(float*)(pRec + 0x19) = vRot[1];
+    *(float*)(pRec + 0x1D) = vRot[2];
+    *(float*)(pRec + 0x21) = vRot[3];
+    vVel[0] = fZero;
+    vVel[1] = fZero;
+    vVel[2] = fZero;
+    ((VfnP_t)(*(void***)pObj)[0x178 / 4])(pObj, vVel);
+    *(float*)(pRec + 0x25) = vVel[0];
+    *(float*)(pRec + 0x29) = vVel[1];
+    *(float*)(pRec + 0x2D) = vVel[2];
+}
+
+// 82472710 - PROVISIONAL name: when the local object's flag byte +0x234D has bit 7 set, builds the 0x65 record in place (+0x3BD, via 82472588), sends it (0x35 bytes) and bumps the per-peer send counter at +0x328[peer +0x50].
+void cNetPlayerSession_SendRecord65_82472710(int* pRet, char* pThis, char* pComm, char* pRequest)
+{
+    *pRet = g_nSessionOk_8309153C;
+    if ((*(unsigned char*)(*(char**)(pThis + 0x40) + 0x234D) & 0x80) != 0) {
+        unsigned char* pRec = (unsigned char*)(pThis + 0x3BD);
+        int aTmp[2];
+        cNetPlayerSession_BuildMoveRecord_82472588(pThis, pRec);
+        sub_82465478(aTmp, pComm, *(unsigned int*)(pRequest + 8) & 0xFF, 0x65, pRec, 0x35);
+        *(int*)(pThis + 4) += 0x35;
+        *pRet = aTmp[0];
+        ((int*)(pThis + 0x328))[(unsigned char)pComm[0x50]] += 1;
+    }
+}
+
+// 824727B8 - PROVISIONAL name: when the local object's interface (+0x18) vtable +0x08 is true, sends the 0x70 record (0xA bytes, built in place at +0x3F2) and bumps the per-peer send counter at +0x328[peer +0x50].
+void cNetPlayerSession_SendRecord70_824727B8(int* pRet, char* pThis, char* pComm, char* pRequest)
+{
+    typedef unsigned int (*IfaceVfn_t)(void* pThis);
+    char* pIface = *(char**)(pThis + 0x40) + 0x18;
+    *pRet = g_nSessionOk_8309153C;
+    if ((unsigned char)((IfaceVfn_t)(*(void***)pIface)[2])(pIface) != 0) {
+        unsigned char* pRec = (unsigned char*)(pThis + 0x3F2);
+        int aTmp[2];
+        pRec[0] = 0x70;
+        *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+        sub_82465478(aTmp, pComm, *(unsigned int*)(pRequest + 8) & 0xFF, 0x70, pRec, 0xA);
+        *(int*)(pThis + 4) += 0xA;
+        *pRet = aTmp[0];
+        ((int*)(pThis + 0x328))[(unsigned char)pComm[0x50]] += 1;
+    }
+}
+
+// 82472878 - PROVISIONAL name: sends the 0x6B record (0x1A bytes; only the id and session id are filled) from the request's buffer (+0x14).
+void cNetPlayerSession_SendRecord6B_82472878(int* pRet, char* pThis, void* pComm, char* pRequest)
+{
+    unsigned char* pRec = *(unsigned char**)(pRequest + 0x14);
+    int aTmp[2];
+    pRec[0] = 0x6B;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    // ORIGINAL BUG: bytes 5..0x19 of the 0x1A-byte record are never filled
+    sub_82465478(aTmp, pComm, *(unsigned int*)(pRequest + 8) & 0xFF, 0x6B, pRec, 0x1A);
+    *(int*)(pThis + 4) += 0x1A;
+    *pRet = g_nSessionOk_8309153C;
+}
+
+// 82472900 - PROVISIONAL name: sends the 0x6A record (0x13 bytes: session id + the local object's float at +0x190) when that float differs from the one already in the request buffer; skipped for local peers that match this session (unless forced) and for remote peers when the request byte +1 is set.
+void cNetPlayerSession_SendFloatRecord_82472900(int* pRet, char* pThis, char* pComm, char* pRequest)
+{
+    typedef unsigned int (*PeerVfn_t)(void* pThis);
+    bool bChanged = false;
+    char* pObj = *(char**)(pThis + 0x40);
+    if ((unsigned char)((PeerVfn_t)(*(void***)pComm)[0x10 / 4])(pComm) != 0) {
+        if ((unsigned char)pThis[0x23] == (unsigned char)pComm[0x50] && (unsigned char)pRequest[1] == 0) {
+            *pRet = 0;
+            return;
+        }
+    } else if ((unsigned char)pRequest[1] != 0) {
+        *pRet = 0;
+        return;
+    }
+    unsigned char* pRec = *(unsigned char**)(pRequest + 0x14);
+    if (*(float*)(pObj + 0x190) != *(float*)(pRec + 5))
+        bChanged = true;
+    if (bChanged) {
+        int aTmp[2];
+        pRec[0] = 0x6A;
+        *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+        *(float*)(pRec + 5) = *(float*)(*(char**)(pThis + 0x40) + 0x190);
+        sub_82465478(aTmp, pComm, *(unsigned int*)(pRequest + 8) & 0xFF, 0x6A, pRec, 0x13);
+        *(int*)(pThis + 4) += 0x13;
+    }
+    *pRet = g_nSessionOk_8309153C;
+}
+
+// 82472A10 - PROVISIONAL name: forwards the prepared 0x69 record (0x35 bytes, request buffer +0x14) to the peer unless the peer is local (vtable +0x10 true and its +0x50 byte matches this session's +0x23).
+void cNetPlayerSession_ForwardRecord69_82472A10(int* pRet, char* pThis, char* pComm, char* pRequest)
+{
+    typedef unsigned int (*PeerVfn_t)(void* pThis);
+    if ((unsigned char)((PeerVfn_t)(*(void***)pComm)[0x10 / 4])(pComm) != 0
+        && (unsigned char)pThis[0x23] == (unsigned char)pComm[0x50]) {
+        *pRet = g_nSessionOk_8309153C;
+        return;
+    }
+    int aTmp[2];
+    sub_82465478(aTmp, pComm, *(unsigned int*)(pRequest + 8) & 0xFF, 0x69, *(void**)(pRequest + 0x14), 0x35);
+    *(int*)(pThis + 4) += 0x35;
+    *pRet = aTmp[0];
+}
+
+// 82472AB8 - PROVISIONAL name: clears the pending flags (+0x301/+0x302) and sends the 0x6C record (0xF bytes; only the id and session id are filled) from the request's buffer (+0x14).
+void cNetPlayerSession_SendResetRecord_82472AB8(int* pRet, char* pThis, void* pComm, char* pRequest)
+{
+    unsigned char* pRec = *(unsigned char**)(pRequest + 0x14);
+    pRec[0] = 0x6C;
+    *pRet = g_nSessionOk_8309153C;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    pThis[0x301] = 0;
+    pThis[0x302] = 0;
+    int aTmp[2];
+    // ORIGINAL BUG: bytes 5..0xE of the 0xF-byte record are never filled
+    sub_82465478(aTmp, pComm, *(unsigned int*)(pRequest + 8) & 0xFF, pRec[0], pRec, 0xF);
+    *(int*)(pThis + 4) += 0xF;
+    *pRet = aTmp[0];
+}
+
+// 82472B58 - PROVISIONAL name: fills the 0x6F character record (0x1D+ bytes: session id, two object ids, sub-object value, flag byte and three slot values) from the session's local object.
+static int cNetPlayerSession_SlotValue(char* pSlot)
+{
+    typedef int (*SlotVfn_t)(void* pThis);
+    char* pLink = *(char**)pSlot;
+    if (pLink != 0 && pLink - 0x20 != 0) {
+        char* pTarget = *(char**)pSlot;
+        pTarget = (pTarget != 0) ? pTarget - 0x20 : 0;
+        char* pIface = pTarget + 0x18;
+        return ((SlotVfn_t)(*(void***)pIface)[1])(pIface);
+    }
+    return 0;
+}
+
+void cNetPlayerSession_BuildCharacterRecord_82472B58(char* pThis, unsigned char* pRec)
+{
+    typedef unsigned int (*GetFlag_t)(void* pThis);
+    char* pObj = *(char**)(pThis + 0x40);
+    pRec[0] = 0x6F;
+    *(unsigned int*)(pRec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    char* pSub = *(char**)(pObj + 0x1420);
+    *(unsigned int*)(pRec + 5) = *(unsigned int*)(pObj + 0x13E8);
+    *(unsigned int*)(pRec + 9) = *(unsigned int*)(pObj + 0x13EC);
+    *(unsigned int*)(pRec + 0xD) = sub_8257A128(pSub);
+    pRec[0x1D] = (unsigned char)((GetFlag_t)(*(void***)pSub)[0x74 / 4])(pSub);
+    char* pPart = pSub + 0x10;
+    *(int*)(pRec + 0x11) = cNetPlayerSession_SlotValue(pPart + 0xF8);
+    *(int*)(pRec + 0x15) = cNetPlayerSession_SlotValue(pPart + 0x108);
+    *(int*)(pRec + 0x19) = cNetPlayerSession_SlotValue(pPart + 0x11C);
+}
+
+// 82472CC8 - PROVISIONAL name: fills the 0x1E-byte record (via 82472B58, which asserts pCharacter->RetPlayer()) from the request's buffer (+0x14) and sends message 0x6F with the request's type byte (+8).
+void cNetPlayerSession_SendCharacterRecord_82472CC8(int* pRet, char* pThis, void* pComm, char* pRequest)
+{
+    unsigned char* pRec = *(unsigned char**)(pRequest + 0x14);
+    *pRet = g_nSessionOk_8309153C;
+    cNetPlayerSession_BuildCharacterRecord_82472B58(pThis, pRec);
+    int aTmp[2];
+    sub_82465478(aTmp, pComm, *(unsigned int*)(pRequest + 8) & 0xFF, 0x6F, pRec, 0x1E);
+    *(int*)(pThis + 4) += 0x1E;
+    *pRet = aTmp[0];
+}
+
+// 82473108 - PROVISIONAL name: receive handler for a 0x33-byte state record: either stores a pending state byte/value (payload+0x25) or pushes position/orientation into the local object, stores the second pending pair (+0x2A) and applies the payload+0x2F value when the object's vtable +0xE4 is false.
+void cNetPlayerSession_ApplyStateRecord_82473108(int* pRet, char* pArg, char* pPayload)
+{
+    typedef void (*VfnP_t)(void* pThis, float* pValue);
+    typedef unsigned int (*VfnB_t)(void* pThis);
+    typedef void (*VfnI_t)(void* pThis, int nValue);
+    char* pObj = *(char**)(pArg + 0x40);
+    *(int*)(pArg + 0x10) += 0x33;
+    unsigned char nPending = (unsigned char)pPayload[0x25];
+    if (nPending != 0) {
+        pArg[0x300] = nPending;
+        *(unsigned int*)(pArg + 0x2E4) = *(unsigned int*)(pPayload + 0x26);
+    } else {
+        float vPos[3];
+        float vRot[4];
+        vPos[0] = *(float*)(pPayload + 9);
+        vPos[1] = *(float*)(pPayload + 0xD);
+        vPos[2] = *(float*)(pPayload + 0x11);
+        ((VfnP_t)(*(void***)pObj)[0xA4 / 4])(pObj, vPos);
+        vRot[0] = *(float*)(pPayload + 0x15);
+        vRot[1] = *(float*)(pPayload + 0x19);
+        vRot[2] = *(float*)(pPayload + 0x1D);
+        vRot[3] = *(float*)(pPayload + 0x21);
+        ((VfnP_t)(*(void***)pObj)[0x280 / 4])(pObj, vRot);
+    }
+    if ((unsigned char)pPayload[0x2A] != 0) {
+        pArg[0x304] = 1;
+        *(unsigned int*)(pArg + 0x2E8) = *(unsigned int*)(pPayload + 0x2B);
+    }
+    if ((unsigned char)((VfnB_t)(*(void***)pObj)[0xE4 / 4])(pObj) == 0)
+        ((VfnI_t)(*(void***)pObj)[0x4DC / 4])(pObj, *(int*)(pPayload + 0x2F));
+    sub_82463AE8(pArg);
+    *pRet = 1;
+}
+
+// 82473258 - PROVISIONAL name: receive handler for a movement-state record: stores the time offset, pushes position/orientation values into the local object via its vtable (+0xE4, +0xA4, +0x280), stores two ids and, when the object's +0xBB bit 0 is set and +0x1551 bit 4 is clear, applies a quaternion (822BA8E0) and the value at payload+0x25 (vtable +0x4DC).
+void cNetPlayerSession_ApplyMoveRecord_82473258(int* pRet, char* pArg, char* pPayload)
+{
+    typedef void (*VfnV_t)(void* pThis);
+    typedef void (*VfnP_t)(void* pThis, float* pValue);
+    typedef void (*VfnI_t)(void* pThis, int nValue);
+    char* pObj = *(char**)(pArg + 0x40);
+    float vPos[3];
+    float vRot[4];
+    float vQuat[4];
+    int nNow = sub_824671A0(g_pSessionComm_82DE3EA0);
+    *(int*)(pArg + 0x2FC) = nNow - *(int*)(pPayload + 5);
+    ((VfnV_t)(*(void***)pObj)[0xE4 / 4])(pObj);
+    vPos[0] = *(float*)(pPayload + 9);
+    vPos[1] = *(float*)(pPayload + 0xD);
+    vPos[2] = *(float*)(pPayload + 0x11);
+    ((VfnP_t)(*(void***)pObj)[0xA4 / 4])(pObj, vPos);
+    vRot[0] = *(float*)(pPayload + 0x15);
+    vRot[1] = *(float*)(pPayload + 0x19);
+    vRot[2] = *(float*)(pPayload + 0x1D);
+    vRot[3] = *(float*)(pPayload + 0x21);
+    ((VfnP_t)(*(void***)pObj)[0x280 / 4])(pObj, vRot);
+    *(unsigned int*)(pObj + 0x13E8) = *(unsigned int*)(pPayload + 0x4D);
+    *(unsigned int*)(pObj + 0x13EC) = *(unsigned int*)(pPayload + 0x51);
+    if ((pObj[0xBB] & 1) != 0 && (pObj[0x1551] & 0x10) == 0) {
+        vQuat[0] = *(float*)(pPayload + 0x35);
+        vQuat[1] = *(float*)(pPayload + 0x39);
+        vQuat[2] = *(float*)(pPayload + 0x3D);
+        vQuat[3] = *(float*)(pPayload + 0x41);
+        sub_822BA8E0(pObj, vQuat);
+        ((VfnI_t)(*(void***)pObj)[0x4DC / 4])(pObj, *(int*)(pPayload + 0x25));
+        *pRet = 1;
+        *(int*)(pArg + 0x30C) += 1;
+        return;
+    }
+    *pRet = 1;
+}
+
+// 824737F0 - PROVISIONAL name: receive handler for a 0x1E-byte record: stores two ids on the local object, re-targets its sub-object at the named game object, syncs the sub-object's flag byte (vtable +0x74/+0x94) and applies three payload values.
+void cNetPlayerSession_ApplyTargetRecord_824737F0(int* pRet, char* pArg, char* pPayload)
+{
+    char* pObj = *(char**)(pArg + 0x40);
+    *(int*)(pArg + 0x10) += 0x1E;
+    char* pSub = *(char**)(pObj + 0x1420);
+    *(unsigned int*)(pObj + 0x13E8) = *(unsigned int*)(pPayload + 5);
+    *(unsigned int*)(pObj + 0x13EC) = *(unsigned int*)(pPayload + 9);
+    char* pTarget = sub_82391680(*(int*)(pPayload + 0xD), (const void*)&g_u_82C3E470);
+    sub_82576040(pSub, pTarget);
+    sub_82576118();
+    unsigned char bFlag = (unsigned char)pPayload[0x1D];
+    typedef unsigned int (*GetFlag_t)(void* pThis);
+    typedef void (*SetFlag_t)(void* pThis);
+    void** vtbl = *(void***)pSub;
+    if (((GetFlag_t)vtbl[0x74 / 4])(pSub) != bFlag)
+        ((SetFlag_t)(*(void***)pSub)[0x94 / 4])(pSub);
+    char* pPart = pSub + 0x10;
+    pSub[0x7BD] = bFlag;
+    sub_8257F008(pPart, *(int*)(pPayload + 0x11));
+    sub_8257F110(pPart, *(int*)(pPayload + 0x15));
+    sub_8257F218(pPart, *(int*)(pPayload + 0x19));
+    *pRet = 1;
+    *(int*)(pArg + 0x324) += 1;
+}
+
+// 824738D0 - PROVISIONAL name: receive handler for the 0x94/0x95 link record (9 bytes): finds the session entry named at payload+5, updates the local object's block and notifies the entry's first (0x94) or second (0x95) list slot; 0x94 also marks the entry (state 4, +0x1D, +0x23) when this session is in state 4.
+void cNetPlayerSession_ApplyPeerRecord_824738D0(int* pRet, char* pArg, char* pPayload)
+{
+    *(int*)(pArg + 0x10) += 9;
+    char* pEntry = 0;
+    char* pNode = *(char**)(g_pSessionList_82D98EFC + 0xC);
+    if (pNode != 0) {
+        unsigned int nId = *(unsigned int*)(pPayload + 5);
+        while ((*(unsigned int*)(*(char**)(pNode + 8) + 0x30) & 0xFFFF) != nId) {
+            pNode = *(char**)(pNode + 4);
+            if (pNode == 0)
+                goto notFound;
+        }
+        pEntry = *(char**)(pNode + 8);
+    }
+notFound:
+    unsigned char nType = (unsigned char)pPayload[0];
+    char* pObj = *(char**)(pArg + 0x40);
+    // ORIGINAL BUG: pEntry is null when no entry matches, and is dereferenced anyway
+    char* pLinked = *(char**)(pEntry + 0x40);
+    if (nType == 0x94) {
+        sub_822D93D8(pObj + 0x1430, pLinked, 0);
+        char* pTarget = *(char**)(pObj + 0x141C);
+        pTarget = (pTarget != 0) ? pTarget - 0x20 : 0;
+        int nSpan = (*(int*)(pLinked + 0xC30) - (int)(pLinked + 0xC30) - 0x10) & ~3;
+        if (nSpan > 0) {
+            void* pSlot = *(void**)(pLinked + 0xC40);
+            if (pTarget != 0)
+                sub_824DFB30(pSlot, pTarget);
+            else
+                sub_824DFA08(pSlot);
+        }
+        if (*(int*)(pArg + 0x44) == 4) {
+            *(int*)(pEntry + 0x44) = 4;
+            pEntry[0x1D] = 1;
+            pEntry[0x23] = pArg[0x23];
+        }
+        *pRet = 1;
+        return;
+    }
+    sub_822D93D8(pObj + 0x1430, pLinked, 1);
+    char* pTarget = *(char**)(pObj + 0x141C);
+    pTarget = (pTarget != 0) ? pTarget - 0x20 : 0;
+    int nSpan = (*(int*)(pLinked + 0xC30) - (int)(pLinked + 0xC30) - 0x10) & ~3;
+    if (nSpan > 4) {
+        void* pSlot = *(void**)(pLinked + 0xC44);
+        if (pTarget != 0)
+            sub_824DFB30(pSlot, pTarget);
+        else
+            sub_824DFA08(pSlot);
+    }
+    *pRet = 1;
+}
+
+// 82473A50 - PROVISIONAL name: receive handler for a 9-byte record: finds the session entry named at payload+5, runs the local object's block routine, then marks the entry (state 3, +0x1D, +0x23).
+void cNetPlayerSession_ApplyMarkRecord_82473A50(int* pRet, char* pArg, char* pPayload)
+{
+    *(int*)(pArg + 0x10) += 9;
+    char* pEntry = 0;
+    char* pNode = *(char**)(g_pSessionList_82D98EFC + 0xC);
+    if (pNode != 0) {
+        unsigned int nId = *(unsigned int*)(pPayload + 5);
+        while ((*(unsigned int*)(*(char**)(pNode + 8) + 0x30) & 0xFFFF) != nId) {
+            pNode = *(char**)(pNode + 4);
+            if (pNode == 0)
+                goto notFound;
+        }
+        pEntry = *(char**)(pNode + 8);
+    }
+notFound:
+    sub_822D9488(*(char**)(pArg + 0x40) + 0x1430);
+    // ORIGINAL BUG: pEntry is null when no entry matches, and is written through anyway
+    *(int*)(pEntry + 0x44) = 3;
+    pEntry[0x1D] = 1;
+    *pRet = 1;
+    pEntry[0x23] = pArg[0x26];
+}
+
+// 82473B78 - PROVISIONAL name: receive handler for a 0x11-byte record: looks up the session entry named at payload+9 and hands its +0x40 object to the local object, then returns 1 when the entry named at payload+5 exists (else 2).
+void cNetPlayerSession_ApplyLinkRecord_82473B78(int* pRet, char* pArg, char* pPayload)
+{
+    *(int*)(pArg + 0x10) += 0x11;
+    char* pObj = *(char**)(pArg + 0x40);
+    unsigned int nId = *(unsigned int*)(pPayload + 9);
+    if (nId != 0) {
+        char* pNode = *(char**)(g_pSessionList_82D98EFC + 0xC);
+        if (pNode != 0) {
+            while ((*(unsigned int*)(*(char**)(pNode + 8) + 0x30) & 0xFFFF) != nId) {
+                pNode = *(char**)(pNode + 4);
+                if (pNode == 0)
+                    goto next;
+            }
+            char* pEntry = *(char**)(pNode + 8);
+            if (pEntry != 0) {
+                char* pLinked = *(char**)(pEntry + 0x40);
+                if (pLinked != 0)
+                    sub_82576040(*(void**)(pObj + 0x1420), pLinked);
+            }
+        }
+    }
+next:
+    int nResult = 2;
+    nId = *(unsigned int*)(pPayload + 5);
+    if (nId != 0) {
+        char* pNode = *(char**)(g_pSessionList_82D98EFC + 0xC);
+        if (pNode != 0) {
+            while ((*(unsigned int*)(*(char**)(pNode + 8) + 0x30) & 0xFFFF) != nId) {
+                pNode = *(char**)(pNode + 4);
+                if (pNode == 0)
+                    goto done;
+            }
+            if (*(char**)(pNode + 8) != 0)
+                nResult = 1;
+        }
+    }
+done:
+    *pRet = nResult;
+}
+
+// 82473C70 - PROVISIONAL name: receive handler for a 0x35-byte record: decodes the transform from the payload, applies it to the linked object's sub-object, flags it and stamps the receive time.
+void cNetPlayerSession_ApplyTransformRecord_82473C70(int* pRet, char* pArg, char* pPayload)
+{
+    float m[16];
+    *(int*)(pArg + 0x10) += 0x35;
+    char* pObj = *(char**)(pArg + 0x40);
+    if (pObj != 0) {
+        float fZero = g_f820722DC;
+        m[0] = g_f820722CC; m[1] = fZero; m[2] = fZero;
+        m[4] = fZero; m[5] = g_f820722CC; m[6] = fZero;
+        m[8] = fZero; m[9] = fZero; m[10] = g_f820722CC;
+        sub_82462E60(pPayload + 5, m);
+        char* pBlock = pObj + 0x1430;
+        sub_822DB680(pBlock);
+        char* pSub = *(char**)(pBlock + 0x104);
+        sub_822BA7A0(pSub, m);
+        *(float*)(pSub + 0x1080) = fZero;
+        pSub[0x1085] = 1;
+        *(float*)(pSub + 0x1090) = m[13];
+        pSub[0x1086] = 1;
+        int nTime = sub_824671A0(g_pSessionComm_82DE3EA0);
+        pArg[0x303] = 1;
+        *(int*)(pArg + 0x2F4) = nTime + 0x3E8;
+    }
+    *pRet = 1;
+}
+
+// 82473DB8 - PROVISIONAL name: when the session block is clear, sends the 0x98 record (0xD bytes, type 2: both ids) for the peer session.
+void cNetPlayerSession_SendPeerRecord98_82473DB8(char* pThis, char* pArg)
+{
+    if (g_pSessionBlock_82DE3EA8 != 0)
+        return;
+    unsigned char rec[0xD];  // ORIGINAL BUG: last 4 bytes of the 0xD-byte record are never filled
+    unsigned char ret[8];
+    char* pPeer = *(char**)(pArg + 0xC4);
+    rec[0] = 0x98;
+    *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    *(unsigned int*)(rec + 5) = *(unsigned int*)(pPeer + 0x30) & 0xFFFF;
+    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 0xD);
+    *(int*)(pThis + 4) += 0xD;
+}
+
+// 82473E60 - PROVISIONAL name: when the session block is clear and the session is in state 1/2, sends the 0x94 (bMark: also copies state/+0x1D/+0x23 into the peer session) or 0x95 record (9 bytes: both ids).
+void cNetPlayerSession_SendPeerRecord_82473E60(char* pThis, char* pArg, unsigned char bMark)
+{
+    if (g_pSessionBlock_82DE3EA8 != 0)
+        return;
+    int nState = *(int*)(pThis + 0x44);
+    bool bActive;
+    if (nState == 1 || nState == 2)
+        bActive = true;
+    else
+        bActive = false;
+    if (!bActive)
+        return;
+    char* pPeer = *(char**)(pArg + 0xC4);
+    unsigned char rec[9];
+    unsigned char ret[8];
+    if (bMark != 0) {
+        rec[0] = 0x94;
+        *(int*)(pPeer + 0x44) = nState;
+        pPeer[0x1D] = 1;
+        pPeer[0x23] = pThis[0x23];
+    } else {
+        rec[0] = 0x95;
+    }
+    *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    *(unsigned int*)(rec + 5) = *(unsigned int*)(pPeer + 0x30) & 0xFFFF;
+    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 1, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 9);
+    *(int*)(pThis + 4) += 9;
+}
+
+// 82475C38 - PROVISIONAL name: sends the 0xAC record (0x108 bytes: id + byte from the owner's +0x304) through the session comm; called by cGameSessionManager_CheckSession.
+void cNetPlayerSession_SendOwnerRecord_82475C38(char* pThis)
+{
+    unsigned char rec[0x108];
+    unsigned char ret[8];
+    rec[0] = 0xAC;
+    *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    rec[0x105] = (unsigned char)*(unsigned int*)(*(char**)(pThis + 0x40) + 0x304);
+    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 0x108);
+    *(int*)(pThis + 4) += 0x108;
+}
+
+// 82475CC0 - PROVISIONAL name: sends the 0xAD record (5 bytes: id) to the session comm (state 1/2 -> broadcast type 2, else via the comm's +0x32C peer).
+void cNetPlayerSession_SendStateRecordAD_82475CC0(char* pThis)
+{
+    unsigned char rec[8];
+    unsigned char ret[8];
+    int nState = *(int*)(pThis + 0x44);
+    rec[0] = 0xAD;
+    *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    bool bBroadcast;
+    if (nState == 1 || nState == 2)
+        bBroadcast = true;
+    else
+        bBroadcast = false;
+    if (bBroadcast) {
+        sub_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 5);
+    } else {
+        char* pPeer = *(char**)(g_pSessionComm_82DE3EA0 + 0x32C);
+        if (pPeer != 0)
+            sub_82467BF0(ret, g_pSessionComm_82DE3EA0, 0xAD, 2, *(int*)(pPeer + 0x58), rec, 5);
+    }
+    *(int*)(pThis + 4) += 5;
+}
+
+// 82476C98 - PROVISIONAL name: builds the two-part (0x6C profile / 0x5008 bulk) session create record from the source session.
+unsigned int* cNetPlayerSession_BuildCreateRecord_82476C98(unsigned int* pOut, char* pSrc, unsigned char* pOutType, char* pRec)
+{
+    *(unsigned int*)(pRec + 8) = *(unsigned int*)(pSrc + 0x60);
+    *(unsigned int*)(pRec + 4) = *(unsigned int*)(pSrc + 0x58);
+    *(unsigned short*)(pRec + 0xC) = *(unsigned short*)(pSrc + 0x5C);
+    unsigned char b = (unsigned char)pSrc[0x65];
+    *(unsigned int*)(pRec + 0x10) = 0;
+    pRec[3] = 1;
+    pRec[1] = b;
+    void* p = operator new(0x6C, eMem_Default, s_cNetPlayerSession_File, 0x79);
+    *(void**)(pRec + 0x14) = p;
+    memset(p, 0, 0x6C);
+    *(unsigned int*)(pRec + 0x20) = *(unsigned int*)(pSrc + 0x70);
+    *(unsigned int*)(pRec + 0x1C) = *(unsigned int*)(pSrc + 0x68);
+    *(unsigned short*)(pRec + 0x24) = *(unsigned short*)(pSrc + 0x6C);
+    b = (unsigned char)pSrc[0x75];
+    *(float*)(pRec + 0x28) = 0.0f;
+    pRec[0x1B] = 1;
+    pRec[0x19] = b;
+    p = operator new(0x5008, eMem_Default, s_cNetPlayerSession_File, 0x84);
+    *(void**)(pRec + 0x2C) = p;
+    memset(p, 0, 0x5008);
+    *pOutType = 2;
+    *pOut = g_nSessionOk_8309153C;
+    return pOut;
+}
+
+// 82476EA0 - PROVISIONAL name: applies a received session-join record: finds the player by id, binds the local or a new remote session object.
+unsigned int* cNetPlayerSession_ApplyJoinRecord_82476EA0(unsigned int* pOut, char* pRec)
+{
+    char* pComm = g_pSessionComm_82DE3EA0;
+    unsigned int nOk = g_nSessionOk_8309153C;
+    unsigned int nId = *(unsigned int*)(pRec + 1);
+    unsigned char nPlayer = (unsigned char)*(unsigned int*)(pRec + 9);
+    char* pSess;
+    char ret[16];
+    char* pNode = *(char**)(pComm + 0x2BC);
+    if (pNode == 0) {
+        *pOut = 2;
+        return pOut;
+    }
+    while ((unsigned char)(*(char**)(pNode + 0xC))[0x50] != nPlayer) {
+        pNode = *(char**)(pNode + 4);
+        if (pNode == 0) {
+            *pOut = 2;
+            return pOut;
+        }
+    }
+    if (*(char**)(pNode + 0xC) == 0) {
+        *pOut = 2;
+        return pOut;
+    }
+    if (*(unsigned int*)(pRec + 0xD) == (unsigned char)(*(char**)(pComm + 0x328))[0x50]) {
+        char* pVoice = g_pVoiceSource_82DE27E4;
+        pSess = *(char**)(pVoice + 0x4D8);
+        (g_pSessionList_82D98EFC + nId)[0x20] = 1;
+        sub_82399728(ret, pSess, nId);
+        *(unsigned int*)(pSess + 0xC0) = nId;
+        char* pSrc = g_pPlayerStatics_82D98EE4 + 0x13C;
+        if (pSrc != 0) {
+            char* pDst = *(char**)(pVoice + 0x4D8) + 0x1A0;
+            sub_82AB9DE0(pDst, pSrc, 0xF);
+            *(short*)(pDst + 0x1E) = 0;
+            sub_823C4FD8(g_pVoiceSource_82DE27E4);
+        }
+        char* pName = *(char**)(pVoice + 0x4D8);
+        char* pDst2 = *(char**)(pName + 0xC4) + 0x1F4;
+        sub_82AB9DE0(pDst2, pName + 0x1A0, 0xF);
+        *(short*)(pDst2 + 0x1E) = 0;
+        (*(char**)(pVoice + 0x4D8))[0x13F] = 0;
+        sub_823C4FD8(g_pVoiceSource_82DE27E4);
+    } else {
+        pSess = new((eMemType)0x3D, s_cNetPlayerSession_File, 0xD2) char[0x1E0];
+        if (pSess)
+            pSess = (char*)cPlayerSession_Construct(pSess);
+        cPlayerSession_InitMembers(pSess);
+        (g_pSessionList_82D98EFC + nId)[0x20] = 1;
+        sub_82399728(ret, pSess, nId);
+        *(unsigned int*)(pSess + 0xC0) = nId;
+    }
+    char* pInfo = *(char**)(pSess + 0xC4);
+    pSess[0x138] = pRec[0x69];
+    *(int*)(pInfo + 0x44) = 3;
+    pInfo[0x26] = (char)nPlayer;
+    pInfo[0x1D] = 1;
+    pInfo[0x23] = (char)*(unsigned int*)(pRec + 0xD);
+    if (*(unsigned int*)(pRec + 0xD) == (unsigned char)(*(char**)(g_pSessionComm_82DE3EA0 + 0x328))[0x50])
+        *(int*)(pInfo + 0x44) = 4;
+    *pOut = nOk;
+    return pOut;
+}
 
 // 824770A0 - PROVISIONAL name: type 0 = has the 0x79 profile record changed vs the owner object; type 1 = record not yet sent.
 bool cNetPlayerSession_IsRecordDirty_824770A0(char* pThis, unsigned char nType, char* pArg)
@@ -405,4 +1400,32 @@ void cNetPlayerSession_Reset_82477E28(char* pThis)
     *(int*)(pThis + 0x16C) = 0;
     *(float*)(pThis + 0x164) = 0.0f;
     *(int*)(pThis + 0x160) = *(int*)(*(char**)(g_pGameSettings_82DE2674 + 0x274) + 0x20);
+}
+
+// 82477FC0 - PROVISIONAL name: builds and sends the 0x76-byte session info record (msg 0xB) and advances the sent-byte counter.
+Fun_Runtime::RetVal* cNetPlayerSession_SendInfoRecord_82477FC0(Fun_Runtime::RetVal* pOut, char* pThis, cNetComm* pComm)
+{
+    unsigned char rec[0x76];
+    char* pObj = *(char**)(pThis + 0x40);
+    rec[0] = 0xB;
+    *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    unsigned int* pId = *(unsigned int**)(pObj + 0xBC);
+    if (pId == 0)
+        pId = &g_u_82C3E470;
+    *(unsigned int*)(rec + 5) = *pId;
+    rec[0x11] = 0;
+    rec[0x12] = 0;
+    *(unsigned int*)(rec + 9) = (unsigned char)pThis[0x26];
+    *(unsigned int*)(rec + 0xD) = (unsigned char)pThis[0x23];
+    unsigned char tmp[0x28];
+    sub_8213C980(tmp, (*(NetSessVfn_t*)(*(char**)pObj + 0x150))(pObj));
+    sub_82462D98(tmp, (char*)rec + 0x39);
+    sub_82AB6918((char*)rec + 0x19, *(char**)(*(char**)(*(char**)(pThis + 0x40) + 0x98) + 0x34), 0x1F);
+    rec[0x38] = 0;
+    *(float*)(rec + 0x71) = *(float*)(pObj + 0x190);
+    *(unsigned int*)(rec + 0x69) = 0;
+    rec[0x75] = (unsigned char)*(unsigned int*)(pObj + 0x640);
+    *(int*)(pThis + 4) += 0x76;
+    *pOut = pComm->SendMessageTo(1, 0xB, rec, 0x76);
+    return pOut;
 }

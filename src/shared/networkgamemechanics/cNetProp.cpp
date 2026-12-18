@@ -136,6 +136,27 @@ void cNetProp_BuildOwnerRecord_82478998(char* pThis, unsigned char* pRec)
     *(unsigned int*)(pRec + 5) = (*(NetPropVfnU_t*)(*(char**)pSubIface + 4))(pSubIface);
 }
 
+// 82478130 - PROVISIONAL name: true when the owner record (+0x14 of arg) differs from the prop object's current value (+0x190) or sub-object id.
+typedef unsigned int (*NetPropVfnId_t)(void* pThis);
+unsigned char cNetProp_IsOwnerRecordDirty_82478130(char* pThis, int nUnused, char* pArg)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    if (pObj == 0)
+        return 0;
+    char* pSub = *(char**)(pObj + 0xA0);
+    unsigned int nId = 0;
+    char* pRec = *(char**)(pArg + 0x14);
+    if (pSub != 0) {
+        void* pIface = pSub + 0x18;
+        nId = (*(NetPropVfnId_t*)(*(char**)pIface + 4))(pIface);
+    }
+    if (*(float*)(pRec + 9) == *(float*)(pObj + 0x190)) {
+        if (*(unsigned int*)(pRec + 5) == nId)
+            return 0;
+    }
+    return 1;
+}
+
 // 82478300 - PROVISIONAL name: sends the 0x7E state record to a comm and advances the sent-byte counter.
 Fun_Runtime::RetVal* cNetProp_SendStateRecord_82478300(Fun_Runtime::RetVal* pOut, char* pThis, cNetComm* pComm)
 {
