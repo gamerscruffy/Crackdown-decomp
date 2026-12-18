@@ -2,6 +2,8 @@
 #include <math.h>
 #include <string>
 #include "fundamental/Memory.h"
+#include "gameobjectmanager/cGameBase.h"
+#include "fundamental/cString.h"
 
 extern char Vtbl_820A7BBC[];
 
@@ -355,4 +357,590 @@ void Dtor_82403E00(void* pObj)
         ((void (*)(unsigned*, int))(*(unsigned**)pOwned)[0])(pOwned, 1);
         pThis[1] = 0;
     }
+}
+
+extern void HUDTimerCallback_823DFC08();
+
+// retail 823DF900 (PROVISIONAL name): HUD element with a string at +0x60 and a timer slot at +0x18 (caller 823DD510).
+char* HUDElementInit_823DF900(char* pThis, int nArg)
+{
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)pThis);
+    pThis[4] = 0;
+    *(char**)pThis = Vtbl_820A7BC8;
+    *(float*)(pThis + 0x40) = 0.0f;
+    *(float*)(pThis + 0x44) = 0.0f;
+    *(char**)(pThis + 0x18) = Vtbl_820A7BD8;
+    *(int*)(pThis + 0x1C) = 0;
+    *(float*)(pThis + 0x48) = 0.0f;
+    new (pThis + 0x60) std::string();
+    *(int*)(pThis + 0x20) = nArg;
+    pThis[0x24] = 0;
+    *(int*)(pThis + 0x28) = 0;
+    pThis[0x2C] = 0;
+    *(int*)(pThis + 0x30) = 1;
+    unsigned* pRaw = (unsigned*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    unsigned* pCallback;
+    if (pRaw)
+    {
+        pRaw[1] = (unsigned)pThis;
+        pRaw[0] = (unsigned)Vtbl_820A7AF0;
+        pRaw[2] = (unsigned)HUDTimerCallback_823DFC08;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x18), (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 8) = now.QuadPart;
+    *(long long*)(pThis + 0x10) = now.QuadPart;
+    pThis[4] = 1;
+    return pThis;
+}
+
+extern char Vtbl_820A80BC[];
+extern char Vtbl_820A7890[];
+extern void HUDTimerCallback_823E0070();
+extern void sub_823D6978(char* pThis); // retail 823D6978 (sub-object constructor at +0x28), declared only
+extern char* sub_823D6208(char* pThis); // retail 823D6208 (sub-object constructor at +0x60), declared only
+extern void sub_823D5660(char* pThis); // retail 823D5660 (font/Arial Unicode MS holder constructor at +0xC0), declared only
+
+// retail 823DFE70 (PROVISIONAL name): composite HUD element; the timed element at +0x90 owns the timer (+0xA8).
+char* HUDElementInit_823DFE70(char* pThis)
+{
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    pThis[0xC] = 1;
+    *(float*)(pThis + 4) = 0.0f;
+    *(float*)(pThis + 8) = 0.0f;
+    *(float*)(pThis + 0x10) = 1.0f;
+    *(float*)(pThis + 0x14) = 0.0f;
+    *(char**)pThis = Vtbl_820A80BC;
+    sub_823D6978(pThis + 0x28);
+    sub_823D6208(pThis + 0x60);
+    char* pTimed = pThis + 0x90;
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)pTimed);
+    pTimed[4] = 0;
+    *(char**)pTimed = Vtbl_820A7BC8;
+    *(int*)(pTimed + 0x1C) = 0;
+    *(char**)(pTimed + 0x18) = Vtbl_820A7BD8;
+    *(char**)(pThis + 0xB0) = Vtbl_820A7890;
+    *(int*)(pThis + 0xB4) = 0;
+    *(char**)(pThis + 0xB8) = Vtbl_820A7890;
+    *(int*)(pThis + 0xBC) = 0;
+    sub_823D5660(pThis + 0xC0);
+    *(float*)(pThis + 0x174) = 0.0f;
+    *(float*)(pThis + 0x178) = 0.0f;
+    unsigned* pRaw = (unsigned*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    unsigned* pCallback;
+    if (pRaw)
+    {
+        pRaw[1] = (unsigned)pThis;
+        pRaw[0] = (unsigned)Vtbl_820A7AF0;
+        pRaw[2] = (unsigned)HUDTimerCallback_823E0070;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimed + 0x18), (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    pTimed[4] = 1;
+    *(long long*)(pTimed + 8) = now.QuadPart;
+    *(long long*)(pTimed + 0x10) = now.QuadPart;
+    *(int*)(pThis + 0x17C) = 0;
+    return pThis;
+}
+
+extern void HUDTimerCallback_823E5850();
+extern char sub_823E4D60(char* pThis); // retail 823E4D60, declared only (argument is what 823D6208 returned)
+
+// retail 823E4C00 (PROVISIONAL name): equipment HUD element: five 0x14-byte sub-objects at +0x80..+0xD0 and a timer slot at +0x18 (caller 823E29C0).
+char* HUDElementInit_823E4C00(char* pThis)
+{
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)pThis);
+    *(char**)pThis = Vtbl_820A7BC8;
+    pThis[4] = 0;
+    *(int*)(pThis + 0x1C) = 0;
+    *(char**)(pThis + 0x18) = Vtbl_820A7BD8;
+    char* pSub50 = sub_823D6208(pThis + 0x50);
+    for (int i = 0; i < 5; i++)
+    {
+        char* pSub = pThis + 0x80 + i * 0x14;
+        *(char**)pSub = Vtbl_820A7FA0;
+        *(int*)(pSub + 8) = 0;
+        *(int*)(pSub + 0xC) = 0;
+        *(int*)(pSub + 0x10) = 0;
+    }
+    *(int*)(pThis + 0x24) = 0;
+    *(int*)(pThis + 0x28) = 0;
+    *(int*)(pThis + 0x2C) = 0;
+    *(int*)(pThis + 0x30) = 0;
+    *(int*)(pThis + 0x34) = 0;
+    char bFlag = g_pUnknown82DE3F3C ? sub_823E4D60(pSub50) : 0;
+    pThis[0x20] = bFlag;
+    unsigned* pRaw = (unsigned*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    unsigned* pCallback;
+    if (pRaw)
+    {
+        pRaw[1] = (unsigned)pThis;
+        pRaw[0] = (unsigned)Vtbl_820A7AF0;
+        pRaw[2] = (unsigned)HUDTimerCallback_823E5850;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x18), (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 8) = now.QuadPart;
+    *(long long*)(pThis + 0x10) = now.QuadPart;
+    pThis[4] = 1;
+    return pThis;
+}
+
+extern char Vtbl_820A827C[];
+extern void HUDTimerCallback_823E7E10();
+extern void sub_823D2488(char* pThis); // retail 823D2488 (image base constructor), declared only
+extern void sub_823D0550(char* pThis, std::wstring* pName, int nA, int nB); // retail 823D0550 (set image file), declared only
+
+// retail 823E7C50 (PROVISIONAL name): vehicle.png image element with a timed element at +0x150.
+char* HUDElementInit_823E7C50(char* pThis)
+{
+    sub_823D2488(pThis);
+    *(char**)pThis = Vtbl_820A827C;
+    char* pTimed = pThis + 0x150;
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)pTimed);
+    pTimed[4] = 0;
+    *(char**)pTimed = Vtbl_820A7BC8;
+    *(int*)(pTimed + 0x1C) = 0;
+    *(char**)(pTimed + 0x18) = Vtbl_820A7BD8;
+    *(float*)(pThis + 0x170) = 1.0f;
+    {
+        std::wstring strFile(L"vehicle.png");
+        sub_823D0550(pThis, &strFile, 0, 0);
+    }
+    float fWidth = (float)*(int*)(pThis + 0x4C);
+    *(int*)(pThis + 0x7C) = 0x88;
+    *(float*)(pThis + 0x70) = 680.0f / fWidth;
+    *(float*)(pThis + 0x78) = 816.0f / fWidth;
+    unsigned* pRaw = (unsigned*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    unsigned* pCallback;
+    if (pRaw)
+    {
+        pRaw[1] = (unsigned)pThis;
+        pRaw[0] = (unsigned)Vtbl_820A7AF0;
+        pRaw[2] = (unsigned)HUDTimerCallback_823E7E10;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimed + 0x18), (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pTimed + 8) = now.QuadPart;
+    *(long long*)(pTimed + 0x10) = now.QuadPart;
+    pTimed[4] = 1;
+    return pThis;
+}
+
+extern char* sub_823E87D0(); // retail 823E87D0 (returns the tracked vehicle object or 0), declared only
+
+// retail 823E7480 (PROVISIONAL name): vehicle speed readout; sets the dial colour/scale from fSpeed and the "%3d" text at +0x354.
+void HUDVehicleSpeed_Update(char* pThis, float fSpeed)
+{
+    typedef float (*pfnMax)(void*);
+    char* pVehicle = sub_823E87D0();
+    float fMax = pVehicle ? (*(pfnMax**)pVehicle)[0x4a8 / 4](pVehicle) : 1.0f;
+    float fRatio = fSpeed / fMax;
+    char* p = pThis + 0x2c;
+    *(float*)(p + 0xf0) = 0.001f;
+    *(char*)(p + 0xec) = 1;
+    *(float*)(p + 0xf4) = fRatio * 0.8666667f + 0.10196078f;
+    *(float*)(p + 0xf8) = 1.0f;
+    *(float*)(p + 0xfc) = 1.0f;
+    *(float*)(p + 0x100) = 1.0f;
+    float fShown = fSpeed;
+    if (fSpeed > 30.0f)
+        fShown = (fSpeed - 30.0f) * 1.5f + 30.0f;
+    *(Fun_Runtime::cString*)(pThis + 0x354) = Fun_Runtime::cString::Format(L"%3d", (int)fShown);
+}
+
+// retail 823E4260 (PROVISIONAL name): equipment ammo readout "%3d/%4d": current value from fAmmo, stored at +0x8BC, text at +0x754.
+void HUDEquipmentAmmo_Update(char* pThis, float fAmmo)
+{
+    int nAmmo = (int)fAmmo;
+    *(int*)(pThis + 0x8bc) = nAmmo;
+    *(Fun_Runtime::cString*)(pThis + 0x754) = Fun_Runtime::cString::Format(L"%3d/%4d", *(int*)(pThis + 0x6c0), nAmmo);
+}
+
+extern char* sub_823E4F90(char* pThis); // retail 823E4F90 (resolves the tracked object from the element at +0x28), declared only
+
+// retail 823E4170 (PROVISIONAL name): equipment clip readout "%3d/%4d": current value from fClip (stored at +0x6C0), text at +0x754, bar scale at +0x770.
+void HUDEquipmentClip_Update(char* pThis, float fClip)
+{
+    int nClip = (int)fClip;
+    *(int*)(pThis + 0x6c0) = nClip;
+    *(Fun_Runtime::cString*)(pThis + 0x754) = Fun_Runtime::cString::Format(L"%3d/%4d", *(int*)(pThis + 0x8bc), nClip);
+    char* pObj = sub_823E4F90(*(char**)(pThis + 0x28));
+    unsigned nMax = 1;
+    if (pObj)
+    {
+        unsigned nCount = *(unsigned*)(*(char**)(pObj + 0x98) + 0x240);
+        if (nCount > 1)
+            nMax = nCount;
+    }
+    char* p = pThis + 0x770;
+    *(float*)(p + 0xf0) = 0.001f;
+    *(char*)(p + 0xec) = 1;
+    *(float*)(p + 0xf4) = fClip / (float)nMax;
+    *(float*)(p + 0xf8) = 1.0f;
+    *(float*)(p + 0xfc) = 1.0f;
+    *(float*)(p + 0x100) = 1.0f;
+}
+
+extern char Vtbl_820A8170[];
+extern void sub_823D03C0(char* pThis); // retail 823D03C0 (sub-object constructor at +0x2C), declared only
+extern void sub_823D5848(char* pThis, const wchar_t* pFont); // retail 823D5848 (sets the font name), declared only
+extern float sub_823D5E78(int nSize); // retail 823D5E78, declared only
+extern void sub_8240A788(); // retail 8240A788 (cFontRendering init), declared only
+extern void sub_82400520(char* pList, char** ppItem); // retail 82400520 (list add), declared only
+extern void sub_823D0478(char* pThis); // retail 823D0478 (config reader), declared only
+extern void sub_823E4770(char* pThis); // retail 823E4770, declared only
+extern void sub_823E4918(char* pThis); // retail 823E4918, declared only
+extern int g_i_82D94CBC;
+extern void HUDObserver_Add_824074C8(char* pThis, unsigned pOwner, void (*pFunc)());
+extern void* HUD_cGlobalConfig_GetInstance();
+
+// retail 823E4568 (PROVISIONAL name): equipment "weapons_secondary" element constructor; pOwner at +0x28, Monospace text sub-object at +0x190.
+char* HUDElementInit_823E4568(char* pThis, int pOwner)
+{
+    char* pTimer = pThis + 0x18;
+    char* pSub = pThis + 0x2C;
+    *(int*)(pTimer + 4) = 0;
+    *(int*)(pTimer + 8) = 0;
+    *(int*)(pTimer + 0xC) = 0;
+    pThis[0xC] = 1;
+    *(float*)(pThis + 4) = 0.0f;
+    *(float*)(pThis + 8) = 0.0f;
+    *(float*)(pThis + 0x10) = 1.0f;
+    *(float*)(pThis + 0x14) = 0.0f;
+    *(char**)pThis = Vtbl_820A8170;
+    sub_823D03C0(pSub);
+    char* pText = pThis + 0x190;
+    sub_823D5660(pText);
+    *(int*)(pThis + 0x28) = pOwner;
+    sub_823D5848(pText, L"Monospace");
+    pText[0x28] = 1;
+    *(float*)(pText + 0x2C) = 23.0f;
+    *(float*)(pText + 0x30) = 37.0f;
+    *(float*)(pThis + 0x194) = 164.0f;
+    *(float*)(pThis + 0x198) = 88.0f;
+    *(float*)(pText + 0x64) = sub_823D5E78(7);
+    *(int*)(pText + 0x44) = 0;
+    sub_8240A788();
+    char* pItem = pText;
+    *(int*)(pText + 0x44) = g_i_82D94CBC;
+    long long vSize = *(long long*)(pThis + 0x194);
+    float fHeight = *(float*)((char*)&vSize + 4);
+    *(float*)(pThis + 0x21C) = 68.0f - fHeight;
+    sub_82400520(pTimer, &pItem);
+    HUD_cGlobalConfig_GetInstance();
+    *(float*)(pThis + 0x124) = 1.0f;
+    *(float*)(pThis + 0x11C) = 0.4313725531101227f;
+    *(float*)(pThis + 0x120) = 0.729411780834198f;
+    sub_823D0478(pSub);
+    pItem = pSub;
+    sub_82400520(pTimer, &pItem);
+    HUDObserver_Add_824074C8(*(char**)(pThis + 0x28) + 0xBC, (unsigned)pThis, (void (*)())sub_823E4770);
+    HUDObserver_Add_824074C8(*(char**)(pThis + 0x28) + 0xD0, (unsigned)pThis, (void (*)())sub_823E4918);
+    sub_823E4770(pThis);
+    sub_823E4918(pThis);
+    return pThis;
+}
+
+extern char* sub_823E57C8(char* pOwner); // retail 823E57C8 (resolves the tracked object from the element owner), declared only
+extern void sub_823D0550(char* pThis, Fun_Runtime::cString* pName, int a, int b); // retail 823D0550 (sets the sprite sheet), declared only
+extern unsigned g_u_8306BC2C;
+
+// retail 823E4770 (PROVISIONAL name): weapons_secondary element refresh: shows/hides (+0x38), sets the sheet and the u range of the current slot.
+void HUDWeaponsSecondary_Refresh(char* pThis)
+{
+    char* pObj = sub_823E57C8(*(char**)(pThis + 0x28));
+    bool bShow;
+    if (pObj)
+    {
+        typedef int (*tfn)(char*);
+        tfn pFn = *(tfn*)(*(char**)pObj + 0x458);
+        bShow = pFn(pObj) != 0;
+    }
+    else
+        bShow = false;
+    pThis[0x38] = bShow;
+    if (!bShow)
+        return;
+    char* pSheet = pThis + 0x2C;
+    {
+        Fun_Runtime::cString sName("weapons_secondary.png");
+        sub_823D0550(pSheet, &sName, 0, 0);
+    }
+    *(float*)(pThis + 0x30) = -12.0f;
+    *(float*)(pThis + 0x34) = 0.0f;
+    *(int*)(pThis + 0xA8) = 0x88;
+    pObj = sub_823E57C8(*(char**)(pThis + 0x28));
+    unsigned nIndex;
+    if (!pObj)
+        nIndex = 2;
+    else
+    {
+        char* pSub = pObj + 0x34;
+        typedef char (*tfn2)(char*, unsigned);
+        tfn2 pFn2 = *(tfn2*)(*(char**)pSub + 4);
+        nIndex = (pFn2(pSub, g_u_8306BC2C) != 0);
+    }
+    unsigned nFrame;
+    if (nIndex < 1)
+        nFrame = 0xB;
+    else if (nIndex == 1)
+        nFrame = 0xC;
+    else
+        nFrame = 0;
+    float fW = (float)*(int*)(pSheet + 0x4C);
+    float fStride = (float)*(int*)(pSheet + 0x7C);
+    *(float*)(pSheet + 0x70) = (float)(int)nFrame * fStride / fW;
+    *(float*)(pSheet + 0x78) = (float)(int)(nFrame + 1) * fStride / fW;
+}
+
+// retail 823E4918 (PROVISIONAL name): weapons_secondary element: visibility flag (+0x19C) and the "%d" readout text (+0x220).
+void HUDWeaponsSecondary_UpdateText(char* pThis)
+{
+    char* pObj = sub_823E57C8(*(char**)(pThis + 0x28));
+    bool bVisible = false;
+    if (pObj)
+    {
+        typedef int (*tfn)(char*);
+        tfn pFn = *(tfn*)(*(char**)pObj + 0x458);
+        bVisible = pFn(pObj) != 0;
+    }
+    if (!bVisible)
+    {
+        pThis[0x19C] = 0;
+        return;
+    }
+    char* pGame = (char*)g_pUnknown82DE3F3C;
+    bool bSuppressed = false;
+    if (pGame)
+    {
+        char* pField = *(char**)(pGame + 0x124);
+        if (pField)
+        {
+            pField -= 0x20;
+            if (pField)
+                bSuppressed = ((unsigned char)pField[0x234E] >> 4) & 1;
+        }
+    }
+    if (bSuppressed)
+    {
+        pThis[0x19C] = 0;
+        return;
+    }
+    pThis[0x19C] = 1;
+    pObj = sub_823E57C8(*(char**)(pThis + 0x28));
+    int nValue = 0;
+    if (pObj)
+    {
+        typedef int (*tfn)(char*);
+        tfn pFn = *(tfn*)(*(char**)pObj + 0x458);
+        nValue = pFn(pObj);
+    }
+    *(Fun_Runtime::cString*)(pThis + 0x220) = Fun_Runtime::cString::Format(L"%d", nValue);
+}
+
+extern int sub_82AB9D98(const wchar_t* a, const wchar_t* b); // retail 82AB9D98 (wide string compare, 0 when equal), declared only
+
+// retail 823E5100 (PROVISIONAL name): maps a weapon display name to its index (0..15), 16 when unknown.
+int HUDWeaponNameToIndex(const wchar_t* pName)
+{
+    if (sub_82AB9D98(pName, L"Watson HE79 'Grenadier'") == 0)
+        return 0;
+    if (sub_82AB9D98(pName, L"Watson HE99-X 'Firefly'") == 0)
+        return 1;
+    if (sub_82AB9D98(pName, L"Watson HE99 'Hotshot'") == 0)
+        return 2;
+    if (sub_82AB9D98(pName, L"Harman MP-50") == 0)
+        return 3;
+    if (sub_82AB9D98(pName, L"Ankram MG-60") == 0)
+        return 4;
+    if (sub_82AB9D98(pName, L"Harlington HMG-90") == 0)
+        return 5;
+    if (sub_82AB9D98(pName, L"Bastion S600 'Hawkeye'") == 0)
+        return 6;
+    if (sub_82AB9D98(pName, L"Bastion SX900 'Longshot'") == 0)
+        return 7;
+    if (sub_82AB9D98(pName, L"Volk_Revolver") == 0)
+        return 8;
+    if (sub_82AB9D98(pName, L"Smithson 'Punisher'") == 0)
+        return 9;
+    if (sub_82AB9D98(pName, L"Dempsey 190 'Equalizer'") == 0)
+        return 10;
+    if (sub_82AB9D98(pName, L"Colby Enforcer Pistol") == 0)
+        return 11;
+    if (sub_82AB9D98(pName, L"Colby EAR50 Machine Gun") == 0)
+        return 12;
+    if (sub_82AB9D98(pName, L"Ishkov 'Diktat'") == 0)
+        return 13;
+    if (sub_82AB9D98(pName, L"Ankram X80 SMG") == 0)
+        return 14;
+    return (sub_82AB9D98(pName, L"Dempsey SO-6 'Stub'") != 0) + 15;
+}
+
+extern char Vtbl_820A82D0[];
+extern char Vtbl_820A7B0C[];
+extern void sub_823D2488(char* pThis); // retail 823D2488 (sprite sub-object constructor at +0x3C), declared only
+extern char* sub_823E8280(char* pThis, int pOwner, int nIndex); // retail 823E8280 (vehicle dial constructor), declared only
+extern void sub_823E8148(char* pThis); // retail 823E8148, declared only
+
+// retail 823E7EB8 (PROVISIONAL name): vehicle HUD element constructor; sprite sheet "vehicle.png" at +0x3C plus 7 child elements.
+char* HUDVehicleElementInit_823E7EB8(char* pThis, int pOwner)
+{
+    char* pTimer = pThis + 0x18;
+    char* pChildren = pThis + 0x2C;
+    char* pSheet = pThis + 0x3C;
+    *(int*)(pTimer + 4) = 0;
+    *(int*)(pTimer + 8) = 0;
+    *(int*)(pTimer + 0xC) = 0;
+    pThis[0xC] = 1;
+    *(float*)(pThis + 4) = 0.0f;
+    *(float*)(pThis + 8) = 0.0f;
+    *(char**)pThis = Vtbl_820A82D0;
+    *(float*)(pThis + 0x10) = 1.0f;
+    *(float*)(pThis + 0x14) = 0.0f;
+    *(int*)(pChildren + 4) = 0;
+    *(int*)(pChildren + 8) = 0;
+    *(int*)(pChildren + 0xC) = 0;
+    sub_823D2488(pSheet);
+    *(int*)(pThis + 0x28) = pOwner;
+    {
+        std::wstring sName(L"vehicle.png");
+        sub_823D0550(pSheet, (Fun_Runtime::cString*)&sName, 0, 0);
+    }
+    char* pItem = pSheet;
+    *(int*)(pThis + 0xB8) = 0x88;
+    float fW = (float)*(int*)(pSheet + 0x4C);
+    float fStride = (float)*(int*)(pSheet + 0x7C);
+    *(float*)(pSheet + 0x70) = fStride * 8.0f / fW;
+    *(float*)(pSheet + 0x78) = fStride * 9.0f / fW;
+    sub_82400520(pTimer, &pItem);
+    for (int i = 1; i <= 7; i++)
+    {
+        char* pRaw = (char*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\component/HUD_cVehicle.cpp", 0x1d5) char[0xdc];
+        if (pRaw)
+            pItem = sub_823E8280(pRaw, pOwner, i);
+        else
+            pItem = 0;
+        sub_82400520(pChildren, &pItem);
+        pItem = *(char**)(*(char**)(pThis + 0x34) - 4);
+        sub_82400520(pTimer, &pItem);
+    }
+    char* pOwnerObj = *(char**)(pThis + 0x28);
+    unsigned* pCb = (unsigned*)new((eMemType)0x33, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\HUD/Base/HUD_cObserver.h", 0x39) char[0xC];
+    if (pCb)
+    {
+        pItem = (char*)pCb;
+        pCb[1] = (unsigned)pThis;
+        pCb[0] = (unsigned)Vtbl_820A7B0C;
+        pCb[2] = (unsigned)sub_823E8148;
+    }
+    else
+        pItem = 0;
+    sub_82400520(pOwnerObj + 0x34, &pItem);
+    sub_823E8148(pThis);
+    return pThis;
+}
+
+extern char Vtbl_820A8234[];
+extern void sub_823D6838(char* pThis); // retail 823D6838 (dial component constructor at +0x370), declared only
+extern void sub_82406830(char* pThis, int pOwner, void (*pFunc)(), char* pTarget, void (*pUpdate)(), std::wstring* pName, std::wstring* pDialName); // retail 82406830 (registers the "vehicle.speed.dial" variation callbacks), declared only
+extern void sub_823E8888(); // retail 823E8888, declared only
+
+// retail 823E70E8 (PROVISIONAL name): vehicle speed dial element ("vehicle.speed.dial"): two "vehicle.png" sprites (+0x2C, +0x178), Monospace readout (+0x2C4).
+char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
+{
+    char* pTimer = pThis + 0x18;
+    char* pSheet1 = pThis + 0x2C;
+    char* pSheet2 = pThis + 0x178;
+    char* pFont = pThis + 0x2C4;
+    char* pDial = pThis + 0x370;
+    *(int*)(pTimer + 4) = 0;
+    *(int*)(pTimer + 8) = 0;
+    *(int*)(pTimer + 0xC) = 0;
+    pThis[0xC] = 1;
+    *(float*)(pThis + 4) = 0.0f;
+    *(float*)(pThis + 8) = 0.0f;
+    *(char**)pThis = Vtbl_820A8234;
+    *(float*)(pThis + 0x10) = 1.0f;
+    *(float*)(pThis + 0x14) = 0.0f;
+    sub_823D2488(pSheet1);
+    sub_823D2488(pSheet2);
+    sub_823D5660(pFont);
+    sub_823D6838(pDial);
+    *(int*)(pThis + 0x28) = pOwner;
+    {
+        std::wstring sName(L"vehicle.png");
+        sub_823D0550(pSheet1, (Fun_Runtime::cString*)&sName, 0, 0);
+    }
+    *(int*)(pThis + 0xA8) = 0x88;
+    {
+        float fW = (float)*(int*)(pSheet1 + 0x4C);
+        float fStride = (float)*(int*)(pSheet1 + 0x7C);
+        *(float*)(pSheet1 + 0x70) = fStride * 4.0f / fW;
+        *(float*)(pSheet1 + 0x78) = fStride * 5.0f / fW;
+    }
+    {
+        std::wstring sName(L"vehicle.png");
+        sub_823D0550(pSheet2, (Fun_Runtime::cString*)&sName, 0, 0);
+    }
+    *(int*)(pThis + 0x1F4) = 0x88;
+    char* pItem = pSheet2;
+    {
+        float fW = (float)*(int*)(pSheet2 + 0x4C);
+        float fStride = (float)*(int*)(pSheet2 + 0x7C);
+        *(float*)(pSheet2 + 0x70) = fStride * 4.0f / fW;
+        *(float*)(pSheet2 + 0x78) = fStride * 5.0f / fW;
+    }
+    *(float*)(pThis + 0x188) = 0.3f;
+    pSheet2[0xEC] = 1;
+    *(float*)(pSheet2 + 0xF0) = 0.001f;
+    *(float*)(pSheet2 + 0xF4) = 1.0f;
+    *(float*)(pSheet2 + 0xF8) = 1.0f;
+    *(float*)(pSheet2 + 0xFC) = 1.0f;
+    *(float*)(pSheet2 + 0x100) = 1.0f;
+    sub_82400520(pTimer, &pItem);
+    pItem = pSheet1;
+    sub_82400520(pTimer, &pItem);
+    sub_823D5848(pFont, L"Monospace");
+    *(float*)(pThis + 0x330) = 1.0f;
+    *(float*)(pThis + 0x334) = 1.0f;
+    *(float*)(pThis + 0x338) = 1.0f;
+    pThis[0x34C] = 1;
+    pFont[0x28] = 1;
+    *(float*)(pFont + 0x2C) = 61.0f;
+    *(float*)(pFont + 0x30) = 45.0f;
+    *(float*)(pThis + 0x2CC) = 50.0f;
+    *(float*)(pThis + 0x2C8) = 68.0f;
+    long long vSize = *(long long*)(pThis + 0x2C8);
+    *(float*)(pThis + 0x350) = 68.0f - *(float*)((char*)&vSize + 4);
+    *(float*)(pFont + 0x64) = sub_823D5E78(0xB);
+    *(int*)(pFont + 0x44) = 0;
+    sub_8240A788();
+    pItem = pFont;
+    *(int*)(pFont + 0x44) = g_i_82D94CBC;
+    sub_82400520(pTimer, &pItem);
+    {
+        std::wstring sDialName(L"vehicle.speed.dial");
+        std::wstring sName(L"vehicle");
+        sub_82406830(pDial, *(int*)(pThis + 0x28), sub_823E8888, pThis, (void (*)())HUDVehicleSpeed_Update, &sName, &sDialName);
+    }
+    return pThis;
 }

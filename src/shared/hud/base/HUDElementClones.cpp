@@ -1,5 +1,7 @@
 // HUD element Clone() overrides: copy-construct a 16-byte object (vptr + 3 words) in eMem 0x33 (PROVISIONAL names).
 #include "fundamental/Memory.h"
+#include <string>
+#include <new>
 
 struct HUDWord3 { unsigned a, b, c; };
 struct HUDWord2 { unsigned a, b; };
@@ -95,6 +97,20 @@ void* HUDElementClone_823CF410(char* pThis)
         *(char**)pNew = Vtbl_820A7B3C;
         *(unsigned*)(pNew + 4) = *(unsigned*)(pThis + 4);
         *(unsigned*)(pNew + 8) = *(unsigned*)(pThis + 8);
+        return pNew;
+    }
+    return 0;
+}
+
+extern char Vtbl_820A7B24[];
+
+// retail 823CF2A0: clone of a 0x20-byte config node (vptr + std::string at +4).
+void* HUDElementClone_823CF2A0(char* pThis)
+{
+    char* pNew = new((eMemType)0x33, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\HUD/Base/HUD_cConfig.h", 0x5e) char[0x20];
+    if (pNew) {
+        *(char**)pNew = Vtbl_820A7B24;
+        new (pNew + 4) std::string(*(std::string*)(pThis + 4));
         return pNew;
     }
     return 0;

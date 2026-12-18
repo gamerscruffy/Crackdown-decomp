@@ -145,7 +145,7 @@ void* cGameSessionManager_Destroy(char* pThis, unsigned int flags)
     return pThis;
 }
 
-extern void* sub_823C5AB0(void* pThis); // retail 823C5AB0 (cPlayerSession constructor, 0x1e0 bytes)
+extern void* cPlayerSession_Construct(char* pThis); // retail 823C5AB0 (cPlayerSession constructor, 0x1e0 bytes)
 extern void sub_823C4F70(void* pThis); // retail 823C4F70
 extern void sub_82B672E4(void* pThis); // retail 82B672E4
 extern void cPlayerSession_InitMembers(char* pThis); // retail 823C5C28
@@ -163,7 +163,7 @@ void cGameSessionManager_Init(void* pOut, char* pThis)
     pThis[0x2f7] = 1;
     void* pSession = new((eMemType)3, "z:\\rtw\\depts\\prog\\libraries\\shared\\gamesessionmanager\\cGameSessionManager.cpp", 0xa5) char[0x1e0];
     if (pSession)
-        pSession = sub_823C5AB0(pSession);
+        pSession = cPlayerSession_Construct((char*)pSession);
     *(void**)(pThis + 0x4d8) = pSession;
     cPlayerSession_InitMembers((char*)pSession);
     _snwprintf((wchar_t*)(*(char**)(pThis + 0x4d8) + 0x1a0), 0x10, L"%S", name + 0x10);
@@ -188,4 +188,633 @@ void cGameSessionManager_Init(void* pOut, char* pThis)
     sub_82B672E4(pThis + 0x2d8);
     *(int*)(pThis + 0x68) = 0;
     *(int*)pOut = g_n8307C00C;
+}
+
+extern void sub_823C6498(void* pRet, void* pList, int pNode); // retail 823C6498 (std::list<int>::erase(iterator), hidden return slot)
+// retail 823C5960 (PROVISIONAL name): finds the node holding nValue in the list at +0x510 (head node at +0x514) and erases it.
+// ORIGINAL BUG: the found node is compared with the head of the other list at +0x4F8 (offset +0x4FC) rather than its own head at +0x514.
+void cGameSessionManager_RemoveFromList510(int nValue)
+{
+    char* pThis = g_pGameSessionManager;
+    int* pHead = *(int**)(pThis + 0x514);
+    int* pNode = (int*)*pHead;
+    while (pNode != pHead && pNode[2] != nValue)
+        pNode = (int*)*pNode;
+    if (pNode != *(int**)(pThis + 0x4fc))
+    {
+        char ret[4];
+        sub_823C6498(ret, pThis + 0x510, (int)pNode);
+    }
+}
+
+#include "fundamental/cThread.h"
+#include <xtl.h>
+extern int g_n82D98EE4;   // retail 82D98EE4 (non-zero while the network library is up)
+extern int g_n82DE3EA0;   // retail 82DE3EA0 (game manager pointer)
+extern char* g_p82DE3E98; // retail 82DE3E98 (network object; +0x80 holds its worker thread)
+extern void sub_82475CC0(int n); // retail 82475CC0
+// retail 823C5420 (PROVISIONAL name): shuts the network worker thread down and flags the session manager.
+void cGameSessionManager_ShutDownNetThread()
+{
+    char* pThis = g_pGameSessionManager;
+    if (g_n82D98EE4 && g_n82DE3EA0)
+    {
+        int n = *(int*)(pThis + 0xc4);
+        if (n)
+            sub_82475CC0(n);
+        Sleep(0x1e);
+        if (g_n82DE3EA0 && g_p82DE3E98)
+        {
+            Fun_Runtime::cThread** ppThread = (Fun_Runtime::cThread**)(g_p82DE3E98 + 0x80);
+            Fun_Runtime::cThreadManager::ShutDownThread(ppThread, 0, false);
+            *ppThread = 0;
+        }
+    }
+    pThis[0x2f5] = 1;
+}
+
+extern unsigned char g_b82DE25D8; // retail 82DE25D8
+extern unsigned char g_b82BA9C64; // retail 82BA9C64
+extern void sub_82475C38(int n);  // retail 82475C38
+// retail 823C5320 (PROVISIONAL name): per-frame session check; returns 0 only when a state needing a peer has none.
+int cGameSessionManager_CheckSession()
+{
+    char* pThis = g_pGameSessionManager;
+    if (g_b82DE25D8)
+        g_b82BA9C64 = 1;
+    int nState = *(int*)(pThis + 0x304);
+    bool bNeedsPeer = (nState == 2 || nState == 4 || nState == 0xd || nState == 0xe || nState == 0xf);
+    if (bNeedsPeer)
+    {
+        if (*(int*)(pThis + 0x4dc) == 0 || *(int*)(pThis + 0x41c) == 0)
+            return 0;
+        if (*(unsigned char*)(*(char**)(pThis + 0x4d8) + 0x13f))
+        {
+            sub_82475C38(*(int*)(pThis + 0xc4));
+            pThis[0x2f4] = 0xa;
+        }
+    }
+    else if (*(unsigned char*)(*(char**)(pThis + 0x4d8) + 0x13f))
+        sub_82475C38(*(int*)(pThis + 0xc4));
+    return 1;
+}
+
+extern void SetGlobalAndCheck(int a);       // retail 82503730
+extern void sub_821350F0(int p, int n);     // retail 821350F0
+extern void sub_82284CB8(int p);            // retail 82284CB8
+extern int g_n82DE3F40;                     // retail 82DE3F40
+extern int g_n82DE2574;                     // retail 82DE2574
+// retail 823C5578 (PROVISIONAL name): swaps which of the two player refs (+0x418/+0x41C) is the active one and toggles bit 2 of their +0x150C object's flag byte (+0x88).
+void cGameSessionManager_SwapActivePlayer()
+{
+    char* pThis = g_pGameSessionManager;
+    if (!pThis[0x2f6])
+        return;
+    char* pA = *(char**)(*(char**)(pThis + 0x418) + 0x1dc);
+    char* pB = *(char**)(*(char**)(pThis + 0x41c) + 0x1dc);
+    char* pFlagObj;
+    if (pA[0xabc])
+    {
+        pA[0xabc] = 0;
+        pB[0xabc] = 1;
+        g_n82DE3F40 = (int)pA;
+        SetGlobalAndCheck((int)pB);
+        sub_821350F0(*(int*)(pA + 0x150c), 0);
+        *(unsigned char*)(*(char**)(pA + 0x150c) + 0x88) &= 0xfb;
+        sub_821350F0(*(int*)(pB + 0x150c), 1);
+        pFlagObj = *(char**)(pB + 0x150c);
+        pFlagObj[0x88] |= 4;
+    }
+    else
+    {
+        pA[0xabc] = 1;
+        SetGlobalAndCheck((int)pA);
+        pB[0xabc] = 0;
+        g_n82DE3F40 = (int)pB;
+        sub_821350F0(*(int*)(pA + 0x150c), 1);
+        *(unsigned char*)(*(char**)(pA + 0x150c) + 0x88) |= 4;
+        sub_821350F0(*(int*)(pB + 0x150c), 0);
+        pFlagObj = *(char**)(pB + 0x150c);
+        pFlagObj[0x88] &= 0xfb;
+    }
+    sub_82284CB8(g_n82DE2574);
+}
+
+extern int g_n82DE3F3C;                    // retail 82DE3F3C
+extern void sub_824F6098(int p, int n);    // retail 824F6098
+// retail 823C56A0 (PROVISIONAL name): removes a player from the three 16-slot tables (+0x418/+0x458/+0x498) and destroys it.
+// With 82DE3F3C set it only flags the slot (+0x4E4) for later removal.
+void cGameSessionManager_RemovePlayer(char* pThis, char* pPlayer)
+{
+    int i;
+    if (g_n82DE3F3C)
+    {
+        for (i = 0; i < 0x10; ++i)
+            if (*(char**)(pThis + 0x418 + i * 4) == pPlayer)
+                pThis[0x4e4 + i] = 1;
+        return;
+    }
+    for (i = 0; i < 0x10; ++i)
+        if (*(char**)(pThis + 0x418 + i * 4) == pPlayer)
+        {
+            *(int*)(pThis + 0x418 + i * 4) = 0;
+            pThis[0x2fb] -= 1;
+            break;
+        }
+    for (i = 0; i < 0x10; ++i)
+        if (*(char**)(pThis + 0x498 + i * 4) == pPlayer)
+        {
+            *(int*)(pThis + 0x498 + i * 4) = 0;
+            pThis[0x415] -= 1;
+            break;
+        }
+    for (i = 0; i < 0x10; ++i)
+        if (*(char**)(pThis + 0x458 + i * 4) == pPlayer)
+        {
+            *(int*)(pThis + 0x458 + i * 4) = 0;
+            pThis[0x414] -= 1;
+            break;
+        }
+    char* pLocal = *(char**)(pThis + 0x4d8);
+    if (pPlayer == pLocal)
+    {
+        *(int*)(pLocal + 0xc0) = 0;
+        return;
+    }
+    if (*(int*)(pPlayer + 0x1dc))
+        sub_824F6098(*(int*)(pPlayer + 0x1dc), 0);
+    typedef void (*pfnDtor)(char*, int);
+    ((pfnDtor)(**(void***)pPlayer))(pPlayer, 1);
+}
+
+extern int g_n8205AD14; // retail 8205AD14
+extern int g_n8205AD18; // retail 8205AD18
+extern int g_n82C43110; // retail 82C43110
+extern int sub_82A89BA8(int* pOut, int nZero, char* pSub);  // retail 82A89BA8
+extern int sub_82744568(int n);                             // retail 82744568
+struct sVoiceInitDesc // retail stack layout at 0x64 (0x2C bytes), set up by 823C5F68
+{
+    int nType;      // 4
+    int* pArgB;     // -> {8205AD14, 8205AD18}
+    int nCount;     // 2
+    int* pArgA;     // -> {8205AD18}
+    int nUnknown10; // 1 at +0x74 in the retail frame
+    int m_Unknown14[6];
+};
+// retail 823C5F68 (PROVISIONAL name): starts the voice subobject (+0x10C) and writes a status value to *pOut.
+void cGameSessionManager_StartVoiceSub(int* pOut, char* pSub)
+{
+    int argA[1];
+    int argB[2];
+    int nOne;
+    sVoiceInitDesc desc;
+    int nResult;
+    *(int*)(pSub + 0x1c8) = -1;
+    memset(&desc, 0, 0x2c);
+    desc.nType = 4;
+    nOne = 1;
+    desc.nUnknown10 = 1;
+    argB[0] = g_n8205AD14;
+    argB[1] = g_n8205AD18;
+    argA[0] = g_n8205AD18;
+    desc.pArgB = argB;
+    desc.pArgA = argA;
+    desc.nCount = 2;
+    if (sub_82A89BA8(&nOne, 0, pSub) >= 0)
+    {
+        *(int*)(pSub + 0x1bc) = GetTickCount();
+        int h = sub_82744568(1);
+        *(int*)(pSub + 0x1c0) = h;
+        if (h && h != -1)
+        {
+            nResult = g_n8307C00C;
+            *pOut = nResult;
+            return;
+        }
+    }
+    *pOut = g_n82C43110;
+}
+
+// retail 823C4FD8 (PROVISIONAL name): calls every callback stored in the list at +0x504 (head node at +0x508); 14 callers.
+void cGameSessionManager_RunCallbacks()
+{
+    char* pThis = g_pGameSessionManager;
+    int* pHead = *(int**)(pThis + 0x508);
+    int* pNode = (int*)*pHead;
+    while (pNode != pHead)
+    {
+        ((void (*)())pNode[2])();
+        pHead = *(int**)(pThis + 0x508);
+        pNode = (int*)*pNode;
+    }
+}
+
+extern int cGameSessionManager_PollVoiceSub(char* pSub); // retail 823C6220
+extern char* cGameSessionManager_GetOtherPlayer(char* pMgr); // retail 823C4580
+extern void sub_82477D00(int n);            // retail 82477D00 (cNetPlayerSession.cpp)
+extern void cPlayerSession_UpdateMuteState(char* pThis);
+// retail 823C4D68 (PROVISIONAL name): refreshes mute state of all joined players and the local player's voice flag.
+void cGameSessionManager_UpdateVoice(char* pThis)
+{
+    int i;
+    for (i = 0; pThis[0x2fb] != 0 && i < (int)(unsigned char)pThis[0x2fb]; ++i)
+    {
+        char* pPlayer = *(char**)(pThis + 0x418 + i * 4);
+        if (pPlayer && !pPlayer[0x137] && *(long long*)(pPlayer + 0x128) != 0)
+            cPlayerSession_UpdateMuteState(pPlayer);
+    }
+    char* pLocal = *(char**)(pThis + 0x4d8);
+    if (pLocal[0x137])
+    {
+        char* pSub = pThis + 0x10c;
+        bool bFlag;
+        if (*(int*)(pSub + 0x1c8) < 0)
+            bFlag = false;
+        else
+        {
+            typedef int (*pfnQuery)(void* pObj, int nIndex);
+            void* pVoice = *(void**)pSub;
+            bFlag = ((pfnQuery)(*(void***)pVoice)[0x34 / 4])(pVoice, *(int*)(pSub + 0x1c8)) != 0;
+        }
+        (*(char**)(pThis + 0x4d8))[0x135] = bFlag;
+        if (cGameSessionManager_PollVoiceSub(pSub))
+        {
+            int n = *(int*)(*(char**)(pThis + 0x4d8) + 0xc4);
+            if (n)
+            {
+                char* pMgr = g_pGameSessionManager;
+                if (cGameSessionManager_GetOtherPlayer(pMgr) && !cGameSessionManager_GetOtherPlayer(pMgr)[0x136])
+                    sub_82477D00(n);
+            }
+        }
+    }
+}
+
+// retail 823C4580 (PROVISIONAL name): in a two-player session, returns the player (+0x418 table) that is not the local one, else 0.
+char* cGameSessionManager_GetOtherPlayer(char* pThis)
+{
+    if ((unsigned char)pThis[0x2fb] == 2)
+    {
+        for (unsigned i = 0; i < 0x10; ++i)
+        {
+            char* pPlayer = *(char**)(pThis + 0x418 + i * 4);
+            if (!pPlayer)
+                break;
+            if (*(char**)(pThis + 0x4d8) != pPlayer)
+                return *(char**)(pThis + 0x418 + i * 4);
+        }
+    }
+    return 0;
+}
+
+extern int sub_82B67054(int nHandle, int nType, int* pA, int* pB); // retail 82B67054
+extern void cGameSessionManager_SyncMuteFromVoice(char* pSub);      // retail 823C6348
+// retail 823C6220 (PROVISIONAL name): voice subobject (+0x10C) update; returns non-zero while voice data is pending/recent.
+int cGameSessionManager_PollVoiceSub(char* pSub)
+{
+    typedef int (*pfnMask)(void* pObj);
+    typedef void (*pfnRead)(void* pObj, int nIndex, char* pBuf, int* pnSize, int* pOut);
+    unsigned short nFill = 0;
+    int bFull = 0;
+    int nSize, a, b, out;
+    unsigned nMask = ((pfnMask)(*(void***)*(void**)pSub)[0x48 / 4])(*(void**)pSub);
+    if (sub_82B67054(*(int*)(pSub + 0x1c0), 0x11, &a, &b) && a == 0x11)
+        cGameSessionManager_SyncMuteFromVoice(pSub);
+    int nIndex = *(int*)(pSub + 0x1c8);
+    if (nIndex >= 0 && *(int*)(pSub + 4))
+    {
+        if (nMask & (1 << nIndex))
+        {
+            nSize = 100 - *(unsigned short*)(pSub + 0x1b4);
+            if ((unsigned)nSize >= 10)
+            {
+                void* pVoice = *(void**)pSub;
+                ((pfnRead)(*(void***)pVoice)[0x4c / 4])(pVoice, nIndex, pSub + *(unsigned short*)(pSub + 0x1b4) + 0x24, &nSize, &out);
+                *(unsigned short*)(pSub + 0x1b4) = (unsigned short)(*(unsigned short*)(pSub + 0x1b4) + nSize);
+                if (*(unsigned short*)(pSub + 0x1b4) > 0x46)
+                    bFull = 1;
+            }
+            else
+                bFull = 1;
+        }
+        nFill = *(unsigned short*)(pSub + 0x1b4);
+        if (bFull)
+            return 1;
+    }
+    if (nFill != 0 && GetTickCount() - *(unsigned*)(pSub + 0x1bc) > 0xc8)
+        return 1;
+    return 0;
+}
+
+extern char* g_pNetState;                                    // retail 82D98EE4 (network library state, 0x200 bytes)
+extern void sub_823C36E0(void* pName);                       // retail 823C36E0
+extern void* sub_82AB9DE0(void* pDst, const void* pSrc, int nCount); // retail 82AB9DE0
+// retail 823C47C8 (PROVISIONAL name): fills the network state block for a session join (xuid, name string, 8-byte key, 0x24-byte and 0x10-byte blobs).
+// Called through a fixed-signature thunk from 82616E10.
+void cGameSessionManager_SetupJoin(void* pUnused, long long* pXuid, char* pStr, const char* pKey8, const void* pBlob24, const void* pBlob10)
+{
+    char* pMgr = g_pGameSessionManager;
+    (*(char**)(pMgr + 0x4d8))[0x143] = 0;
+    cGameSessionManager_RunCallbacks();
+    sub_823C36E0(*(char**)(pMgr + 0x4d8) + 0x1a0);
+    g_pNetState[0x161] = 1;
+    const char* pText = (*(unsigned*)(pStr + 0x18) >= 8) ? *(const char**)(pStr + 4) : pStr + 4;
+    sub_82AB9DE0(g_pNetState + 0x48, pText, 0x64);
+    char* pNet = g_pNetState;
+    *(short*)(pNet + 0x10e) = 0;
+    for (int i = 0; i < 8; ++i)
+        pNet[0xc + i] = pKey8[i];
+    memcpy(pNet + 0x24, pBlob24, 0x24);
+    memcpy(pNet + 0x14, pBlob10, 0x10);
+    pNet[0x160] = 1;
+    *(int*)(pNet + 0x118) = 1;
+    pNet[0x162] = 0;
+    *(long long*)(pNet + 0x110) = *pXuid;
+}
+
+extern int g_n82DE3F90; // retail 82DE3F90 (network mode; 2 and 4 are the "busy" values)
+extern int g_n82C623EC; // retail 82C623EC (status written to *pOut)
+extern int g_n8308C334; // retail 8308C334 (status written to *pOut)
+// retail 823C48B0 (PROVISIONAL name): marks the network state block as ready/unready and writes a status value to *pOut.
+int* cGameSessionManager_SetupReady(int* pOut, int nUnused, char bFlag)
+{
+    char* pMgr = g_pGameSessionManager;
+    (*(char**)(pMgr + 0x4d8))[0x143] = 0;
+    cGameSessionManager_RunCallbacks();
+    if (!pMgr[0x4f6])
+    {
+        *pOut = g_n82C43110;
+        return pOut;
+    }
+    int nMode = g_n82DE3F90;
+    bool bBusy = (nMode == 2 || nMode == 4);
+    if (bBusy)
+    {
+        *pOut = g_n82C623EC;
+        return pOut;
+    }
+    int nStatus = g_n8308C334;
+    char* pNet = g_pNetState;
+    pNet[0x163] = bFlag;
+    pNet[0x160] = 0;
+    if (!(nMode == 2 || nMode == 4))
+        *(int*)(pNet + 0x118) = 3;
+    *pOut = nStatus;
+    return pOut;
+}
+
+extern void sub_823C5830(char* pMgr, char* pPlayer);  // retail 823C5830
+extern char* sub_8240E880(int n);                     // retail 8240E880
+extern int g_n82D94DD8;                               // retail 82D94DD8
+// retail 823C4E78 (PROVISIONAL name): copies the network name into the local player session, marks it ready (+0x13F) and notifies the net layer.
+void cGameSessionManager_SetLocalPlayerReady()
+{
+    char* pMgr = g_pGameSessionManager;
+    typedef void (*pfnGetName)(void* pRet, char* pSelf);
+    char name[0x40];
+    ((pfnGetName)(*(void***)pMgr)[0x40 / 4])(name, pMgr);
+    char* pNet = g_pNetState;
+    if (pNet + 0x13c)
+    {
+        char* pName = *(char**)(pMgr + 0x4d8) + 0x1a0;
+        sub_82AB9DE0(pName, pNet + 0x13c, 0xf);
+        *(short*)(pName + 0x1e) = 0;
+        cGameSessionManager_RunCallbacks();
+    }
+    char* pLocal = *(char**)(pMgr + 0x4d8);
+    ((pfnGetName)(*(void***)pLocal)[0x40 / 4])(name, pLocal);
+    (*(char**)(pMgr + 0x4d8))[0x13f] = 1;
+    cGameSessionManager_RunCallbacks();
+    sub_823C5830(pMgr, *(char**)(pMgr + 0x4d8));
+    pLocal = *(char**)(pMgr + 0x4d8);
+    char* pDst = *(char**)(pLocal + 0xc4) + 0x1f4;
+    sub_82AB9DE0(pDst, pLocal + 0x1a0, 0xf);
+    *(short*)(pDst + 0x1e) = 0;
+    char* pObj = sub_8240E880(g_n82D94DD8);
+    if (pObj)
+    {
+        typedef unsigned char (*pfnQuery)(void* pObj);
+        if (((pfnQuery)(*(void***)pObj)[0x24 / 4])(pObj))
+            pMgr[0x4f4] = 1;
+    }
+}
+
+extern void cPlayerSession_Reset(char* pThis);
+// retail 823C3B98 (PROVISIONAL name): resets the session manager to its idle state (flags the occupied player slots, clears the tables).
+void cGameSessionManager_Reset(char* pThis)
+{
+    *(int*)(pThis + 0x304) = 1;
+    *(int*)(pThis + 0x408) = 0;
+    pThis[0x2fc] = 0;
+    pThis[0x2f7] = 1;
+    g_b82BA9C64 = 1;
+    pThis[0x108] = 0; pThis[0x109] = 0; pThis[0x10a] = 0;
+    *(int*)(pThis + 0x4dc) = 0;
+    sub_823C4F70(pThis);
+    pThis[0x300] = 0;
+    pThis[0x416] = 0; pThis[0x417] = 0;
+    *(int*)(pThis + 0x40c) = 0; *(int*)(pThis + 0x410) = 0;
+    pThis[0x414] = 0; pThis[0x415] = 0;
+    pThis[0x2fe] = 0; pThis[0x2ff] = 0;
+    for (int i = 0; i < 0x10; ++i)
+    {
+        if (*(int*)(pThis + 0x418 + i * 4))
+            pThis[0x4e4 + i] = 1;
+        *(int*)(pThis + 0x498 + i * 4) = 0;
+        *(int*)(pThis + 0x458 + i * 4) = 0;
+    }
+    pThis[0x4f6] = 1;
+    pThis[0x4f4] = 1;
+    pThis[0x2f9] = 0; pThis[0x2f5] = 0; pThis[0x2f4] = 0; pThis[0x2f6] = 0;
+    cPlayerSession_Reset(*(char**)(pThis + 0x4d8));
+}
+
+struct cDebugLog;
+extern void DebugLogCategory(cDebugLog* pLog, int nCategory); // retail 823C49A0 (cSyncManager.cpp)
+extern void sub_82B672C4(void* pLock);                        // retail 82B672C4 (enter)
+extern void sub_82B672D4(void* pLock);                        // retail 82B672D4 (leave)
+extern int* sub_8245FC20(void* pOut, int nObj, int n);        // retail 8245FC20 (cCW network manager state)
+// retail 823C3F38 (PROVISIONAL name): per-frame network service while the net block exists and the session is neither shutting down nor in mode 1-4.
+void cGameSessionManager_ServiceNet()
+{
+    char* pMgr = g_pGameSessionManager;
+    if (!g_pNetState || pMgr[0x2f5])
+        return;
+    int nMode = g_n82DE3F90;
+    bool bIdle = (nMode == 1 || nMode == 3);
+    if (bIdle)
+        return;
+    bool bBusy = (nMode == 2 || nMode == 4);
+    if (bBusy)
+        return;
+    char* pLock = pMgr + 0x2d8;
+    sub_82B672C4(pLock);
+    if (pMgr[0x10b])
+    {
+        cGameSessionManager_UpdateVoice(pMgr);
+        char tmp[0x20];
+        int* pState = sub_8245FC20(tmp, (int)g_pNetState, 1);
+        if (*pState < 0)
+            DebugLogCategory((cDebugLog*)pMgr, 3);
+    }
+    sub_82B672D4(pLock);
+}
+
+#include "savegame/xenon/SG_X_cDLC.h"
+extern unsigned short g_us82DE25DC[]; // retail 82DE25DC (+2 is the low half of the flags word at 82DE25E0)
+extern unsigned int g_u82DE25E0;      // retail 82DE25E0
+// retail 823C4458 (PROVISIONAL name): sets the session state and rebuilds the presence flags word (DLC capabilities in the high half).
+void cGameSessionManager_SetState(char* pThis, int nState)
+{
+    *(int*)(pThis + 0x304) = nState;
+    unsigned int nCaps = SaveGame::cDLC::RetInstance()->RetCapabilities();
+    unsigned int nFlags = g_us82DE25DC[1];
+    nFlags = (nFlags & 0xffff) | (nCaps << 16);
+    switch (*(int*)(g_pGameSessionManager + 0x304))
+    {
+    case 1:
+    case 2:
+        nFlags &= ~0x01000000u;
+        break;
+    case 3:
+    case 4:
+        nFlags |= 0x01000000u;
+        break;
+    }
+    g_u82DE25E0 = nFlags | 0x0a000000u;
+}
+
+extern int g_n83071074;  // retail 83071074
+extern int g_n82DE2674;  // retail 82DE2674
+extern void sub_8213B9D8(int nObj, const char* pName, int a, int b, int c, int d, int e, int f, float fArg); // retail 8213B9D8
+// retail 823C4A38 (PROVISIONAL name): after a state change, starts the game-mode script/flow named for the new state (+0x304).
+void cGameSessionManager_StartModeFlow()
+{
+    char* pMgr = g_pGameSessionManager;
+    if (!pMgr[0x300])
+        return;
+    unsigned nIndex = *(int*)(pMgr + 0x304) - 1;
+    pMgr[0x300] = 0;
+    const char* pDefault = "DefaultGame";
+    const char* pName = pDefault;
+    if (nIndex <= 0xf)
+    {
+        switch (nIndex)
+        {
+        case 0: case 1: pName = "MainGame"; break;
+        case 2: case 3: pName = " TimeTrialGame"; break;
+        case 5: pName = "JammerGame"; break;
+        case 6: pName = "RollItGame"; break;
+        case 7: pName = "DeathmatchGame"; break;
+        case 8: pName = "StarGame"; break;
+        case 9: pName = "SphereGame"; break;
+        case 15: pName = "DemoGame"; break;
+        }
+    }
+    sub_8213B9D8(g_n83071074, pName, 0, 0, 1, 0, 0, 2, 0.0f);
+    if (!g_n82DE2674)
+        sub_8213B9D8(g_n83071074, pDefault, 0, 0, 1, 0, 0, 2, 0.0f);
+}
+
+// retail 823C6348 (PROVISIONAL name): reads the remote talker's xuid from the voice object and syncs the other player's mute flag (+0x136).
+void cGameSessionManager_SyncMuteFromVoice(char* pSub)
+{
+    typedef void (*pfnGetTalker)(void* pObj, int* pnCount, long long* pXuid);
+    typedef void (*pfnSetMute)(void* pObj, long long xuid, int nIndex, int nMute);
+    if (*(int*)(pSub + 0x1c8) < 0)
+        return;
+    int nCount = 1;
+    long long xuid;
+    BOOL bMuted;
+    void* pVoice = *(void**)pSub;
+    ((pfnGetTalker)(*(void***)pVoice)[0x30 / 4])(pVoice, &nCount, &xuid);
+    if (!*(int*)(pSub + 4))
+        return;
+    XUserMuteListQuery(*(int*)(pSub + 0x1c8), xuid, &bMuted);
+    char* pMgr = g_pGameSessionManager;
+    int nMute;
+    if (bMuted)
+    {
+        if (!cGameSessionManager_GetOtherPlayer(pMgr))
+            return;
+        nMute = -1;
+        cGameSessionManager_GetOtherPlayer(pMgr)[0x136] = 1;
+    }
+    else
+    {
+        if (!cGameSessionManager_GetOtherPlayer(pMgr))
+            return;
+        nMute = 0;
+        cGameSessionManager_GetOtherPlayer(pMgr)[0x136] = 0;
+    }
+    pVoice = *(void**)pSub;
+    ((pfnSetMute)(*(void***)pVoice)[0x50 / 4])(pVoice, xuid, *(int*)(pSub + 0x1c8), nMute);
+}
+
+extern int g_n82BA6F0C; // retail 82BA6F0C (active controller index, -1 when none)
+// retail 823C6128 (PROVISIONAL name): binds the voice subobject (+0x10C) to the active controller, registers the two voice settings and marks the player's voice ready (+0x137).
+int* cGameSessionManager_BindVoice(int* pOut, char* pSub, char* pPlayer)
+{
+    typedef int (*pfnInit)(void* pObj);
+    typedef int (*pfnRegister)(void* pObj, int nIndex, const void* pSetting, int nFlag);
+    int nController = g_n82BA6F0C;
+    *(int*)(pSub + 0x1c8) = nController;
+    if (nController != -1)
+    {
+        void* pVoice;
+        if (*(int*)(pSub + 4) == 0)
+        {
+            pVoice = *(void**)pSub;
+            if (((pfnInit)(*(void***)pVoice)[0x20 / 4])(pVoice) < 0)
+                goto fail;
+        }
+        pVoice = *(void**)pSub;
+        if (((pfnRegister)(*(void***)pVoice)[0xc / 4])(pVoice, *(int*)(pSub + 0x1c8), &g_n8205AD18, 1) < 0)
+            goto fail;
+        pVoice = *(void**)pSub;
+        if (((pfnRegister)(*(void***)pVoice)[0x10 / 4])(pVoice, *(int*)(pSub + 0x1c8), &g_n8205AD14, 1) < 0)
+            goto fail;
+        *(int*)(pSub + 4) = 1;
+        *(int*)(pSub + 0x14) = 0;
+        *(short*)(pSub + 0x1b4) = 0;
+        pPlayer[0x137] = 1;
+        *pOut = g_n8307C00C;
+        return pOut;
+    }
+fail:
+    *pOut = g_n82C43110;
+    return pOut;
+}
+
+// retail 823C6058 (PROVISIONAL name): shuts the voice subobject (+0x10C) down: removes every talker, releases the controller and clears the local player's voice flag.
+void cGameSessionManager_ShutDownVoice(char* pSub)
+{
+    typedef void (*pfnGetTalkers)(void* pObj, unsigned* pnCount, long long* pXuids);
+    typedef void (*pfnRemove)(void* pObj, long long xuid);
+    typedef void (*pfnRelease)(void* pObj, int nController);
+    unsigned nCount = 1;
+    long long xuids[4];
+    void* pVoice = *(void**)pSub;
+    ((pfnGetTalkers)(*(void***)pVoice)[0x30 / 4])(pVoice, &nCount, xuids);
+    unsigned i = 0;
+    if (nCount)
+    {
+        long long* pX = xuids;
+        do
+        {
+            pVoice = *(void**)pSub;
+            ((pfnRemove)(*(void***)pVoice)[0x2c / 4])(pVoice, *pX);
+            ++i;
+            *(int*)(pSub + 8) = 0;
+            ++pX;
+        } while (i < nCount);
+    }
+    if (*(int*)(pSub + 0x1c8) >= 0 && *(int*)(pSub + 4))
+    {
+        pVoice = *(void**)pSub;
+        ((pfnRelease)(*(void***)pVoice)[0x24 / 4])(pVoice, *(int*)(pSub + 0x1c8));
+        *(int*)(pSub + 0x1c8) = -1;
+    }
+    *(int*)(pSub + 4) = 0;
+    (*(char**)(g_pGameSessionManager + 0x4d8))[0x137] = 0;
 }

@@ -141,3 +141,60 @@ void* cPlayerSession_Destroy(char* pThis, unsigned int flags)
     }
     return pThis;
 }
+
+extern void* sub_823989F8(void* pMem); // retail 823989F8 (cNonGameBase::cNonGameBase())
+// retail 823C5AB0 (PROVISIONAL name): cPlayerSession default constructor (same body as MakeNew minus the attribute packet).
+void* cPlayerSession_Construct(char* pThis)
+{
+    sub_823989F8(pThis);
+    *(int*)pThis = (int)Vtbl_820A4518;
+    *(int*)(pThis + 0x18) = (int)Vtbl_820A461C;
+    *(int*)(pThis + 0x34) = (int)Vtbl_820A464C;
+    *(int*)(pThis + 0x40) = (int)Vtbl_820A4654;
+    *(int*)(pThis + 0x20) = (int)Vtbl_820A4634;
+    ((sMatrix_PlayerSession*)(pThis + 0x150))->Init();
+    sub_8213BFF8(pThis + 0x1c0, 0, 0);
+    return pThis;
+}
+
+#include <xtl.h>
+extern char* g_pGameSessionManager; // retail 82DE27E4
+extern int* cGameSessionManager_BindVoice(int* pOut, char* pSub, char* pPlayer); // retail 823C6128
+extern char g_sz8205AD18[]; // retail 8205AD18
+// retail 823C5DF0 (PROVISIONAL name): refreshes this player's mute-list state through the manager's voice subobject (+0x10C).
+void cPlayerSession_UpdateMuteState(char* pThis)
+{
+    char* pMgr = g_pGameSessionManager;
+    if (!pMgr[0x10b] || *(long long*)(pThis + 0x128) == 0)
+        return;
+    char* pSub = pMgr + 0x10c;
+    if (*(char**)(pMgr + 0x4d8) == pThis)
+    {
+        int ret;
+        cGameSessionManager_BindVoice(&ret, pSub, pThis);
+        return;
+    }
+    if (*(int*)(pSub + 0x1c8) < 0)
+        return;
+    typedef void (*pfnVoice)(void* pObj, long long xuid, int a, int b, int c);
+    pThis[0x137] = 1;
+    void* pVoice = *(void**)pSub;
+    ((pfnVoice)(*(void***)pVoice)[0x28 / 4])(pVoice, *(long long*)(pThis + 0x128), 0, 0, 0);
+    pVoice = *(void**)pSub;
+    ((pfnVoice)(*(void***)pVoice)[0x14 / 4])(pVoice, *(long long*)(pThis + 0x128), (int)g_sz8205AD18, 1, 0);
+    BOOL bMuted;
+    XUserMuteListQuery(*(int*)(pSub + 0x1c8), *(long long*)(pThis + 0x128), &bMuted);
+    int nMute;
+    if (bMuted)
+    {
+        pThis[0x136] = 1;
+        nMute = -1;
+    }
+    else
+    {
+        pThis[0x136] = 0;
+        nMute = 0;
+    }
+    pVoice = *(void**)pSub;
+    ((pfnVoice)(*(void***)pVoice)[0x50 / 4])(pVoice, *(long long*)(pThis + 0x128), *(int*)(pSub + 0x1c8), nMute, 0);
+}

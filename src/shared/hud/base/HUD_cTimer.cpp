@@ -2,6 +2,7 @@
 #include "fundamental/Memory.h"
 #include "hud/base/HUD_cTimer.h"
 #include <xtl.h>
+#include <string>
 
 extern char Vtbl_820A7AFC[];
 extern void HUDTimerCallback_823FB248();
@@ -330,4 +331,381 @@ void HUDTimerInit_823F1D50(char* pOwner)
     *(long long*)(pTimer + 8) = now.QuadPart;
     *(long long*)(pTimer + 0x10) = now.QuadPart;
     *(char*)(pTimer + 4) = 1;
+}
+
+extern void HUDTimerCallback_823DA070();
+extern void HUDSkillStart_823DA298(char* pThis, float fValue); // retail 823DA298, declared only
+
+// retail 823D9FA8 (PROVISIONAL name): restarts the element's 0.5s timer (+0x60) and kicks off the next stage.
+void HUDTimerRestart_823D9FA8(char* pThis)
+{
+    typedef void (*pfnVirt)(void*);
+    void* pObj = pThis + 0x28;
+    (*(pfnVirt**)pObj)[2](pObj);
+    InitTimer(pThis + 0x60, (unsigned)pThis, HUDTimerCallback_823DA070, 0.5f);
+    HUDSkillStart_823DA298(pThis, 1.0f);
+}
+
+extern int g_i_82DE2830; // retail 82DE2830 (HUD singleton pointer, defined in LinearFuncs2.cpp)
+extern void HUDTimerCallback_823DE178();
+
+// retail 823DE0B0 (PROVISIONAL name): stores a string on the HUD singleton (+0x124), marks it active (+0xC) and starts its 5s timer (+0x48).
+void HUDSingleton_SetTextAndStartTimer(const std::string& rText)
+{
+    char* pHud = (char*)g_i_82DE2830;
+    if (pHud)
+    {
+        ((std::string*)(pHud + 0x124))->assign(rText, 0, std::string::npos);
+        pHud = (char*)g_i_82DE2830;
+        pHud[0xC] = 1;
+        InitTimer(pHud + 0x48, (unsigned)pHud, HUDTimerCallback_823DE178, 5.0f);
+    }
+}
+
+extern void HUDTimerCallback_82408FD8();
+extern void HUDTimerCallback_823E9B58();
+extern void HUDTimerCallback_823E9B60();
+extern void sub_821E03D0(); // retail 821E03D0, declared only
+extern void sub_82403FF8(char* pTarget, char* pOwner, void (*pFunc0)(), void (*pFunc1)(), void (*pFunc2)(), float f0, float f1, float f2); // retail 82403FF8 (binds a fade/animation helper), declared only
+
+// retail 823E9A70 (PROVISIONAL name): map element timer setup; 1.5s timer at +0x28 with callback vtbl 820A7AF0, helper at +0x58.
+void HUDMapTimer_Init(char* pThis)
+{
+    char* pTimer = pThis + 0x28;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x21F) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pThis;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = HUDTimerCallback_82408FD8;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x1C), (char*)pCallback);
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x24), 0);
+    *(float*)(pTimer + 0x18) = 1.5f;
+    *(int*)(pTimer + 0x2C) = 0;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pTimer + 8) = now.QuadPart;
+    *(long long*)(pTimer + 0x10) = now.QuadPart;
+    *(char*)(pTimer + 4) = 1;
+    sub_82403FF8(pThis + 0x58, pThis, HUDTimerCallback_823E9B58, HUDTimerCallback_823E9B60, sub_821E03D0, 1.0f, 2.0f, 0.0f);
+    *(float*)(pThis + 0x35C) = 8.0f;
+    *(char*)(pThis + 0x200) = 1;
+}
+
+// retail 823EBF90 (PROVISIONAL name): sets the map element state (+0x378); 0 stops the timer at +0x28 (vslot 2), 1/2/>=3 restart it for 1.5s/1.0s/2.0s.
+void HUDMapTimer_SetState(char* pThis, int nState)
+{
+    if (*(int*)(pThis + 0x378) == nState)
+        return;
+    if (nState == 0)
+    {
+        char* pTimer = pThis + 0x28;
+        typedef void (*tfn)(char*);
+        (*(tfn*)(*(char**)pTimer + 8))(pTimer);
+        *(int*)(pThis + 0x378) = nState;
+        return;
+    }
+    float fDuration;
+    if ((unsigned)nState == 1)
+        fDuration = 1.5f;
+    else if ((unsigned)nState >= 3)
+        fDuration = 2.0f;
+    else
+        fDuration = 1.0f;
+    char* pTimer = pThis + 0x28;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x21F) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pThis;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = HUDTimerCallback_82408FD8;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x1C), (char*)pCallback);
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x24), 0);
+    *(float*)(pTimer + 0x18) = fDuration;
+    *(int*)(pTimer + 0x2C) = 0;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pTimer + 8) = now.QuadPart;
+    *(long long*)(pTimer + 0x10) = now.QuadPart;
+    *(char*)(pTimer + 4) = 1;
+    *(int*)(pThis + 0x378) = nState;
+}
+
+struct sHUDElementBase;
+extern sHUDElementBase* HUDElementBase_Init_823D5F98(sHUDElementBase* pThis);
+extern char Vtbl_820A7C0C[];
+extern char Vtbl_820A7BD8[];
+extern char Vtbl_820A7FA0[];
+extern void HUDTimerCallback_823F0568();
+
+// retail 823F0478 (PROVISIONAL name): timed HUD element constructor; callback (vtbl 820A7AFC) installed at the timer slot +0x18.
+char* HUDTimedElementInit_823F0478(char* pThis)
+{
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)pThis);
+    char* pTimer = pThis + 0x18;
+    *(char**)pThis = Vtbl_820A7C0C;
+    pThis[4] = 0;
+    *(int*)(pTimer + 4) = 0;
+    *(char**)pTimer = Vtbl_820A7BD8;
+    char* pList = pThis + 0x2C;
+    *(char**)pList = Vtbl_820A7FA0;
+    *(int*)(pList + 8) = 0;
+    *(int*)(pList + 0xC) = 0;
+    *(int*)(pList + 0x10) = 0;
+    *(int*)(pThis + 0x28) = 9;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x210) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pThis;
+        pRaw->m_pVtbl = Vtbl_820A7AFC;
+        pRaw->m_pFunc = HUDTimerCallback_823F0568;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)pTimer, (char*)pCallback);
+    *(float*)(pThis + 0x24) = 0.0f;
+    *(float*)(pThis + 0x20) = 1.0f;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 8) = now.QuadPart;
+    *(long long*)(pThis + 0x10) = now.QuadPart;
+    *(char*)(pThis + 4) = 1;
+    return pThis;
+}
+
+extern char Vtbl_820A7BC8[];
+extern void HUDTimerCallback_823F1198();
+
+// retail 823F10C0 (PROVISIONAL name): timed HUD element constructor; callback (vtbl 820A7AF0) installed at the timer slot +0x18.
+char* HUDTimedElementInit_823F10C0(char* pThis)
+{
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)pThis);
+    char* pTimer = pThis + 0x18;
+    *(char**)pThis = Vtbl_820A7BC8;
+    pThis[4] = 0;
+    *(int*)(pTimer + 4) = 0;
+    *(char**)pTimer = Vtbl_820A7BD8;
+    char* pList = pThis + 0x24;
+    *(char**)pList = Vtbl_820A7FA0;
+    *(int*)(pList + 8) = 0;
+    *(int*)(pList + 0xC) = 0;
+    *(int*)(pList + 0x10) = 0;
+    pThis[0x20] = 0;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pThis;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = HUDTimerCallback_823F1198;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)pTimer, (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 8) = now.QuadPart;
+    *(long long*)(pThis + 0x10) = now.QuadPart;
+    *(char*)(pThis + 4) = 1;
+    return pThis;
+}
+
+extern void HUDTimerCallback_823F12A8();
+
+// retail 823F11D0 (PROVISIONAL name): timed HUD element constructor; callback (vtbl 820A7AF0) installed at the timer slot +0x18.
+char* HUDTimedElementInit_823F11D0(char* pThis)
+{
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)pThis);
+    char* pTimer = pThis + 0x18;
+    *(char**)pThis = Vtbl_820A7BC8;
+    pThis[4] = 0;
+    *(int*)(pTimer + 4) = 0;
+    *(char**)pTimer = Vtbl_820A7BD8;
+    char* pList = pThis + 0x20;
+    *(char**)pList = Vtbl_820A7FA0;
+    *(int*)(pList + 8) = 0;
+    *(int*)(pList + 0xC) = 0;
+    *(int*)(pList + 0x10) = 0;
+    pThis[0x34] = 0;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pThis;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = HUDTimerCallback_823F12A8;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)pTimer, (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 8) = now.QuadPart;
+    *(long long*)(pThis + 0x10) = now.QuadPart;
+    *(char*)(pThis + 4) = 1;
+    return pThis;
+}
+
+// retail 823F1CA8 (PROVISIONAL name): resets the percentage readout text (+0x3138) to "0.00%", value +0x10 = 0, flag +0xC cleared.
+void HUDPercent_Reset(char* pThis)
+{
+    *(std::wstring*)(pThis + 0x3138) = std::wstring(L"0.00%");
+    *(float*)(pThis + 0x10) = 0.0f;
+    pThis[0xC] = 0;
+}
+
+#include "fundamental/cString.h"
+
+extern unsigned char g_b_82DE2848; // retail 82DE2848 (flag set when the percentage reaches its limit), declared only
+
+// retail 823F1B20 (PROVISIONAL name): advances the percentage value (+0x3270, limit +0x3274), formats it "%.2f%%" into +0x3238/+0x3138 and picks the colour (+0x3114..).
+void HUDPercent_Update(char* pThis)
+{
+    float fValue = *(float*)(pThis + 0x3270) + 1.2f;
+    *(float*)(pThis + 0x3270) = fValue;
+    if (!(fValue < *(float*)(pThis + 0x3274)))
+    {
+        *(float*)(pThis + 0x3270) = *(float*)(pThis + 0x3274);
+        g_b_82DE2848 = 1;
+        char* pObj = pThis + 0x3278;
+        typedef void (*tfn)(char*);
+        (*(tfn*)(*(char**)pObj + 8))(pObj);
+    }
+    wchar_t buf[20];
+    Fun_Runtime::Fun_snwprintf_Count(buf, 20, L"%.2f%%", (double)*(float*)(pThis + 0x3270));
+    *(std::wstring*)(pThis + 0x3238) = std::wstring(buf);
+    *(std::wstring*)(pThis + 0x3138) = *(std::wstring*)(pThis + 0x3238);
+    float fPercent = *(float*)(pThis + 0x3270);
+    if (!(fPercent > 20.0f))
+    {
+        *(float*)(pThis + 0x3114) = 1.0f;
+        *(float*)(pThis + 0x3118) = 0.0f;
+        *(float*)(pThis + 0x311C) = 0.0f;
+        return;
+    }
+    if (fPercent < 50.0f)
+    {
+        *(float*)(pThis + 0x3114) = 1.0f;
+        *(float*)(pThis + 0x3118) = 0.5f;
+        *(float*)(pThis + 0x311C) = 0.1f;
+        return;
+    }
+    *(float*)(pThis + 0x3114) = 0.0f;
+    *(float*)(pThis + 0x3118) = 1.0f;
+    *(float*)(pThis + 0x311C) = 0.0f;
+}
+
+extern void HUDTimerCallback_823F2DE8();
+extern void sub_823E8DC0(); // retail 823E8DC0, declared only
+extern void sub_823F2E20(); // retail 823F2E20, declared only
+extern void sub_824065A8(char* pTarget, char* pOwner, void (*pFunc0)(), void (*pFunc1)(), int nArg, float f0, float f1, float f2); // retail 824065A8 (starts an animation helper), declared only
+
+// retail 823F2CA0 (PROVISIONAL name): tracks a flag (+0x88) of the object at +0x84; on a change either restarts the timer at +0x138 (flag set) or stops it and starts the helper at +0x168.
+void HUDTimerElement_Refresh(char* pThis)
+{
+    unsigned char bFlag = *(unsigned char*)(*(char**)(pThis + 0x84) + 0x7C);
+    if (bFlag == *(unsigned char*)(pThis + 0x88))
+        return;
+    *(unsigned char*)(pThis + 0x88) = bFlag;
+    typedef void (*tfn)(char*);
+    if (bFlag)
+    {
+        char* pHelper = pThis + 0x168;
+        (*(tfn*)(*(char**)pHelper + 8))(pHelper);
+        float fDuration = *(float*)(pThis + 0x1A0);
+        char* pTimer = pThis + 0x138;
+        sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x23E) char[0xC];
+        sHUDTimerCallback* pCallback;
+        if (pRaw)
+        {
+            pRaw->m_pOwner = (unsigned)pThis;
+            pRaw->m_pVtbl = Vtbl_820A7AF0;
+            pRaw->m_pFunc = HUDTimerCallback_823F2DE8;
+            pCallback = pRaw;
+        }
+        else
+            pCallback = 0;
+        ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x1C), (char*)pCallback);
+        ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x24), 0);
+        *(float*)(pTimer + 0x18) = fDuration;
+        *(int*)(pTimer + 0x2C) = 0;
+        LARGE_INTEGER now;
+        QueryPerformanceCounter(&now);
+        *(long long*)(pTimer + 8) = now.QuadPart;
+        *(long long*)(pTimer + 0x10) = now.QuadPart;
+        *(char*)(pTimer + 4) = 1;
+    }
+    else
+    {
+        char* pTimer = pThis + 0x138;
+        (*(tfn*)(*(char**)pTimer + 8))(pTimer);
+        sub_824065A8(pThis + 0x168, pThis, sub_823E8DC0, sub_823F2E20, 0, 0.0f, *(float*)(pThis + 0x1A4), 0.0f);
+    }
+}
+
+extern void HUDTimerCallback_823F3DB8();
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect), declared only
+
+// retail 823F3C48 (PROVISIONAL name): visibility refresh; flag +0x1845 tracks the shown state. Showing plays effect 0x34 (unless already shown) and restarts the 0.5s fade timer at +0x1810.
+void HUDFadeElement_Refresh(char* pThis)
+{
+    unsigned char bShow = 0;
+    if (*(unsigned char*)(*(char**)(pThis + 0x28) + 0x7C))
+    {
+        typedef char (*tfn0)(char*);
+        if ((*(tfn0*)(*(char**)pThis + 0x44))(pThis))
+            bShow = 1;
+    }
+    typedef void (*tfn)(char*);
+    if (!bShow)
+    {
+        char* pTimer = pThis + 0x1810;
+        (*(tfn*)(*(char**)pTimer + 8))(pTimer);
+        if (*(unsigned char*)(pThis + 0x1844))
+            ((void (*)(char*))HUDTimerCallback_823F3DB8)(pThis);
+        *(unsigned char*)(pThis + 0x1845) = bShow;
+        return;
+    }
+    if (!*(unsigned char*)(pThis + 0x1845) && !*(unsigned char*)(pThis + 0x1846))
+        sub_82257E20(-1, 0x34, 0.0f, 0);
+    if (*(unsigned char*)(pThis + 0x1814))
+    {
+        char* pOld = pThis + 0x1810;
+        (*(tfn*)(*(char**)pOld + 8))(pOld);
+    }
+    char* pTimer = pThis + 0x1810;
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x210) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pThis;
+        pRaw->m_pVtbl = Vtbl_820A7AFC;
+        pRaw->m_pFunc = HUDTimerCallback_823F3DB8;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pTimer + 0x18), (char*)pCallback);
+    *(float*)(pTimer + 0x24) = 0.0f;
+    *(float*)(pTimer + 0x20) = 0.5f;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pTimer + 8) = now.QuadPart;
+    *(long long*)(pTimer + 0x10) = now.QuadPart;
+    *(char*)(pTimer + 4) = 1;
+    *(unsigned char*)(pThis + 0x1845) = bShow;
 }

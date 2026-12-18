@@ -322,3 +322,27 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 823C3858/823C3A38 (cGameSessionManager.cpp): full class layout (0x520, subobject +0x10C, 3x cRandManager at +0x4F8/504/510, 5 vtables) unmodelled; needs a combined modelling pass.
 - 821C2C00 (cNavigationManager.cpp, 236 B): cNavigationManager has no members modelled (+0x20 list end, +0x50); graph class 0x118 (ctor 821C0060, load 821C0A40) unmodelled.
 - 823C4BD0/823C5068 (cGameSessionManager.cpp): 823C4BD0 iterates the +0x508 std::list with an indirect call whose this is a stale r3; list node type and 82470950 caller context unmodelled. 823C5068 not examined (696 B).
+- 823C3620 cCWSystemLink / 823C36E0 cCWLive singleton creators: NetworkCarWars library unmodeled (globals 82DE3E94, 82D94DDC, 82DA8EF8 buffer, tail 8245E648 unknown).
+- 82300AD8 cBaseActionIF check + 822D67C0 cActionManager request dispatch: cActionManager / action request struct (vtbl 82089DA8, 8208B0FC) unmodeled.
+- 823C45D8 (336 B): Live::cSingleton/cLocalPlayer::Name, MapErrorCode, string temps, 82744510/82186658 callers unmodelled; needs Live local-player API first.
+- 823C4018 (1084 B state machine) and 823C3C68 (720 B, 'Sockets'): many unmodelled callees (82257E20, 8248EF70, 8231B9D8, 8231B190, 8245FB70, 826A5BE8); needs net-state and cNetCommManager modelled.
+- 823C6758: console cmd (cParser, table 82DE27F4 +0x24 entries, calls unmodelled 823CA378 + vslot 0x10, ConsoleOutput fmt 820A47D0); no console-cmd precedent in src
+- 823C69E8: switch fn on 82DE27F4 table entries (+0x58 flags, floats +0x50.., calls unmodelled 823CA378/824F2E38); type of 82DE27F4 object unmodelled
+- 823C6C88/823C6EC0/823C70B8: unnamed tree/list container (vtbl 820A1900, node erase 823C7310 unmodelled); owner class unknown
+- 823C8C78: cGangInfo ctor-like (1016B, 3x new in cGangInfo.cpp, 823C91E0/823EA270 unmodelled, many float consts, map.png/map_icons.png); layout of cGangInfo members beyond m_nRelationship unmodelled
+- 823C7408: cQPool-like 10-bucket flush (pool at +0x18, 12B elems, buckets +0x50 stride 0x18, erase 823C7310); template instantiation not modelled; callers 82356258/8236B148
+- 823CD098: cGangManager ctor; blocked on 821399A0 (std::_Tree insert into map at 82DE3FB4, unmodelled) and Network::cNetRoleObject ctor. NOTE 82DE27F4 = cGangManager singleton (so 823C69E8/823C6758 operate on gang entries +0x58 etc.)
+- 823CF528: HUD_cConfig.h:0x9f function-static std::map/set empty-head builder (835AA7B8 guard, 835AA7BC ptr); skipped, tree-head idiom
+- 823D0228: HUD_cImage singleton getter (835AA7C8 guard/835AA7CC ptr); unnamed call at 823D0300 (time source) unresolved
+- 823CFA68/823CFCC0: HUD config XML attr readers (opacity/position/size/pivot) use unmodelled Linear_823D79F8/823CF038/823CF108 helpers
+- 823D0478: HUD scanstrip.png texture-path setter (+0x100 wstring copy, flag +0xFC); owner class unknown, needs 823D1E00 (path builder, itself todo)
+- 82405268 (HUD_cConfig.cpp config-map lookup, 528B): calls 82186880/82296D88/823FFFC0/823D7BE0/82406B30 + map iterator 82402C88, all unmodelled; blocks the whole HUD config reader family (823CF038 etc.)
+- 823DD778: HUD message element, unnamed call at 823DD7A4 (blank) + 82400B78 on a deque/vector at +0x30; unmodelled
+- 823DBB28: HUD skill element ctor (HUDElementBase_Init + unmodelled 823DBC80/BF08/BFB8)
+- 823DB908/823DB9B0/823DB218/823DB2C0/823DB150: skills opacity/cycle config readers, all via 823CF528+823D8168+82405268 (config map, unmodelled)
+- 823E04A0: NetConnection.png HUD element ctor (628B): image objects +0x48/+0x1AC via 823D03C0/823D0550/82400520, ~8 float consts from 82070C0C pool, fcfid ratio math; deferred (large, not blocked)
+- 823E1600: PercentageBox.png element ctor; passes packed 12-byte float vec by value in r6/r7 to 823E0890 (signature unresolved); deferred
+- 823E7590 (vehicle revs dial ctor, 984B: localised string 0xAA + two fonts, deferred); 823E5C90 (HUD_cVehicle 2300B ctor, deferred)
+- 823F0738 (HUD dossier ctor, 712B: 823DF300/823DF078/823DF3E8 sprite ctors + 823D5990 out-struct + float math, deferred)
+- 823F19B0 (percent HUD refresh, unmodelled 82DE40A8 struct + 823F17C0/824065A8, deferred)
+- 823FB248 (gamer tile async read, Live singleton + MapErrorCode + 82439F90 op, deferred)
