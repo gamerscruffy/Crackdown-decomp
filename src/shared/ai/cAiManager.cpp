@@ -215,3 +215,38 @@ bool cAiKynapseHandle::TryRemove()
 {
     return Remove() != 0;
 }
+
+// ---- raw-offset event poster (retail 82148C80) ----
+extern void* sub_82140960(void* pPool, int nSize);      // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);     // cAIEventManager::Post
+extern void sub_8213FE38(void* pEvent, int nType, void* pSubject); // cAIEvent ctor
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern float g_f83071084;
+extern char Vtbl_8207C1D0[];
+extern char Vtbl_8207C2F0[];
+extern char Vtbl_820C49A0[];
+
+// retail 82148C80 - PROVISIONAL name: cAiManager::UpdateThresholdEvent. Posts event type 0x79 once when the count at +0x12C has reached
+// the limit at +0x130 and the timer (+0x138, period +0x134) has elapsed; +0x13C latches the condition.
+void AI_cAiManager_UpdateThresholdEvent_82148C80(char* pThis)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    bool bCond = true;
+    if (*(unsigned*)(pThis + 0x130) <= *(unsigned*)(pThis + 0x12C) ||
+        g_f83071084 - *(float*)(pThis + 0x138) < *(float*)(pThis + 0x134))
+        bCond = false;
+    if (bCond && pThis[0x13C] == 0 && *(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+        if (p)
+        {
+            sub_8213FE38(p, 0x79, pThis + 0x20);
+            p[0] = (int)Vtbl_8207C1D0;
+            p[5] = (int)Vtbl_8207C2F0;
+            p[7] = (int)Vtbl_820C49A0;
+        }
+        sub_82140A40(pMgr, p);
+    }
+    pThis[0x13C] = bCond;
+}

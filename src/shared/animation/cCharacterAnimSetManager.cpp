@@ -44,3 +44,31 @@ int cCharacterAnimSetManager::ParseBodyType(const char* name)
     if (strstr(name, "female")) return 4;
     return 5;
 }
+
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+extern char Glob_82084850[];   // retail 82084850 (source file path string)
+extern float g_f82BADF5C;
+extern float g_f82BADF60;
+
+// retail 82220370 - PROVISIONAL name: build the per-slot blend weight table (+0xFBC, +0x138 floats) from start index +0x100
+void AI_cCharacterAnimSetManager_BuildWeights_82220370(char* pThis)
+{
+    *(int*)(pThis + 0xFB8) = 0;
+    unsigned nCount = *(unsigned*)(pThis + 0x138);
+    unsigned nBytes = (nCount & 0x3FFFFFFF) << 2;
+    if (nCount > 0x3FFFFFFF)
+        nBytes = (unsigned)-1;
+    float* pTable = (float*)sub_82381650((int)nBytes, 0x30, Glob_82084850, 0x212);
+    *(float**)(pThis + 0xFBC) = pTable;
+    for (int i = 0; i < *(int*)(pThis + 0x138); i++)
+    {
+        unsigned nIdx = *(unsigned*)(pThis + 0x100) + i;
+        float* pOut = (float*)((char*)*(float**)(pThis + 0xFBC) + i * 4);
+        if (nIdx < 5)
+            *pOut = g_f82BADF5C;
+        else if (nIdx < 6)
+            *pOut = (float)(nIdx - 5) * (g_f82BADF60 - 0.75f) + 0.75f;
+        else
+            *pOut = g_f82BADF60;
+    }
+}

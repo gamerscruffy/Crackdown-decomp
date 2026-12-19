@@ -541,7 +541,14 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 82690F68 (136 B): XUIFE element child-by-name lookup via std::map find (82692260/823839D0); skipped.
 - 82690470 (196 B): cObserverSet list insert; callees 82695470/82694E80/82682EF0/82699C70 unnamed; skipped.
 - 826542E8 (180 B): splash screen-order lookup; calls unnamed Xam import thunk 82B67024; skipped.
-- 8268CD00 (284 B): XUIFE singleton with 2 inlined std::list sentinels + 8267EAD8 x3; deferred (needs list node idiom).
-- 82690910/82690FF0 (316 B): XUIFE singleton with multi-stage virtual-base vtable stores and stored fn pointer 826696B0; deferred.
-- 82691130 (280 B): singleton storing 4 callback addresses of todo fns (826723A8/826725F8/826723E0/82672430); deferred until callbacks are modeled.
-- 82691308 (248 B): same callback-address singleton pattern (82672C70/82672C98/82672D00).
+- XUIFE_G_cServer.cpp 826163E8..82619488 (12 fns): class cServer unmodeled; methods are secondary-base thunk-adjusted (this-0x124) with unknown 826151F8/82693878/8241C078 signatures; model cServer (file Game/XUIFE_G_cServer.cpp) first.
+- 82192520 cMoveToObjectAgent random-target pick: globals DAT_8306BC3C/BC44/BC48 (rand state object) unmodeled; revisit when RNG object is typed.
+- 8219DA48 cIntelliFleeAgent event poster: cAIEvent ctor sub_8213FE38, allocator 82140960, Post 82140A40, vtables 8207E620/44/68 unmodeled (cAIEvent family).
+- 82190E88 cMoveAgent ReachedDestination event post: needs cAIEvent/cAIEventManager (8214 0960/0A40, cReachedDestinationEvent ctor 82189AD8) modeling; same blocker as 8219DA48.
+- 8219BB50/8219C758 path-filter delegates (slot 0x10 class == 82DECB5C, then 82192FF8 on agent+0x138/0x13C, else 821904D8): owner class not evidenced.
+- 821B0E90, 821A9F40, 821A9DE0, 821A99A0 (agent event posters: alloc 82140960(pool 82BACF90,0x48) -> ctor -> Post 82140A40 on g_i_82DE23A4 mgr; owner agent class unevidenced); 821BF2C0, 821BFC00 (route classes, owner unevidenced); 821BA138 (cVehicleSensing, float args to virtual).
+- (resolved) event posters 8219DA48, 82190E88, 821B0E90, 821A9F40/9DE0/99A0 done with the raw pool/post recipe (see HANDOFF).
+- 8218C300 (+ family 8218B680/8218B8C8/8218BE38/8218C970, cMoveAgent-derived, event type 0x2B poster): owner class unevidenced; 82154B10/82154C00 (cInterestingObjectEvent posters), 8214C940, 82155528, 8218F970: owner unevidenced.
+- 821C6180/821C6258/821C6330 (stream-serializer on-stack file stream 0xA0, owner unevidenced), 821C4E78/821C4A80 (float args / bad Ghidra tail), 82164E10/8216B518/82154D10 (large event posters) deferred.
+- 82196188, 82196878 (agent member with fixed-size ring/array at +0x1A0, owner unevidenced), 82185C30 (ComputeWith, stack-arg), 82186D68 (heading atan2 helper, no owner), 8218A798 deferred.
+82AA2248 (MAO media-downloaded state): large, this arg lost in Ghidra, many unmodeled callees

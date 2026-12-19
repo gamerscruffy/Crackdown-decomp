@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\agents\vehicleagents\cDriveToAgent.cpp (part: exposed enum only so far)
 #include "script/cExposeObject.h"
+#include "fundamental/Memory.h"
 
 // PROVISIONAL class name: the exposed enum "eEndBehaviour" (one cExposeObject subclass per enum).
 class cExposedEnum_eEndBehaviour : public cExposeObject
@@ -20,4 +21,105 @@ void cExposedEnum_eEndBehaviour::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nBurnout", 8, 4.0f);
     ExposeSetTableNumber(this, L, "nDriveOnRoute", 13, 5.0f);
     ExposeSetTableNumber(this, L, "nBurnoutOnRoute", 15, 6.0f);
+}
+
+// PROVISIONAL cDriveToAgent init (retail 821A2A80): raw-offset, owner class not yet modeled.
+extern void sub_821AA620(char* pThis);
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+extern void sub_821BDAF8(void* p);
+extern void sub_821BCB18(void* p);
+extern float g_f82BAB4F8;
+namespace Fun_Runtime { class cClass; }
+extern Fun_Runtime::cClass* g_pClass_cLandVehicle;
+
+static const char s_cDriveToAgent_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\agents\\vehicleagents\\cDriveToAgent.cpp";
+
+static __forceinline char* DriveTo_Veh(char* pThis)
+{
+    char* p = *(char**)(pThis + 0x80);
+    return p ? p - 0x20 : 0;
+}
+
+void AI_cDriveToAgent_Init_821A2A80(char* pThis)
+{
+    sub_821AA620(pThis);
+    char* pBlk = (char*)sub_82381650(0x1FB0, 0x26, s_cDriveToAgent_File, 0x1ED);
+    char* pOut = 0;
+    if (pBlk)
+    {
+        *(int*)pBlk = 0;
+        pBlk[4] = 0;
+        pBlk[5] = 0;
+        sub_821BDAF8(pBlk + 0x10);
+        sub_821BCB18(pBlk + 0x1F70);
+        *(int*)(pBlk + 0x1F7C) = 0;
+        *(int*)(pBlk + 0x1F80) = 2;
+        float f = g_f82BAB4F8;
+        *(float*)(pBlk + 0x1F90) = f;
+        *(float*)(pBlk + 0x1F98) = f;
+        *(float*)(pBlk + 0x1F94) = f;
+        *(float*)(pBlk + 0x1FA0) = g_f82BAB4F8;
+        pOut = pBlk;
+    }
+    *(char**)(pThis + 0x1C0) = pOut;
+    char* pVeh = DriveTo_Veh(pThis);
+    void* pSub = pVeh + 0x34;
+    if (((char(*)(void*, void*))(*(void***)pSub)[1])(pSub, g_pClass_cLandVehicle))
+        *(int*)(DriveTo_Veh(pThis) + 0x16BC) = 0;
+    *(char*)(DriveTo_Veh(pThis) + 0x11DD) = 1;
+    pThis[0x187] = 1;
+    *(int*)(pThis + 0x1A0) = 0;
+    *(int*)(pThis + 0x1A4) = 0;
+}
+
+typedef float (*VFuncRetFloat)(void*);
+typedef int (*VFuncRetInt)(void*);
+
+// retail 821A1820 - PROVISIONAL name: speed of the agent's vehicle (+0x64 sub-object, vslot 0x358) converted mph -> m/s.
+float AI_cDriveToAgent_GetVehicleSpeed_821A1820(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x64);
+    pObj = pObj ? pObj - 0x20 : 0;
+    double d = (double)((VFuncRetFloat)(*(void***)pObj)[0x358 / 4])(pObj);
+    return (float)(d * 0.44703999161720276);
+}
+
+// retail 821A1890 - PROVISIONAL name: returns 1 unless (no override at +0x94 and the vehicle's vslot 0x260 reports non-zero).
+int AI_cDriveToAgent_IsVehicleFree_821A1890(char* pThis)
+{
+    if (*(int*)(pThis + 0x94) == 0)
+    {
+        char* pObj = *(char**)(pThis + 0x80);
+        pObj = pObj ? pObj - 0x20 : 0;
+        if (((VFuncRetInt)(*(void***)pObj)[0x260 / 4])(pObj) != 0)
+            return 0;
+    }
+    return 1;
+}
+
+extern void sub_821AA8C0(char* pThis);
+extern void sub_8253EFC8(void* pList);   // std::list<...>::clear
+extern void sub_821A2C20(void* p);
+extern void sub_821A28D8(char* pThis);
+
+// retail 821A2B98 - PROVISIONAL name: cDriveToAgent destructor body (frees the 0x1FB0 state block at +0x1C0).
+void AI_cDriveToAgent_Destruct_821A2B98(char* pThis)
+{
+    sub_821AA8C0(pThis);
+    char* pBlk = *(char**)(pThis + 0x1C0);
+    if (pBlk)
+    {
+        sub_8253EFC8(pBlk + 0x1F70);
+        if (*(void**)(pBlk + 0x1F74))
+        {
+            Fun_Runtime::cMemoryBlock block(*(void**)(pBlk + 0x1F74), Fun_Runtime::eMemCtorType_None);
+            block.Deallocate();
+        }
+        *(int*)(pBlk + 0x1F74) = 0;
+        sub_821A2C20(pBlk + 0x10);
+        Fun_Runtime::cMemoryBlock block2(pBlk, Fun_Runtime::eMemCtorType_New);
+        block2.Deallocate();
+        *(int*)(pThis + 0x1C0) = 0;
+    }
+    sub_821A28D8(pThis);
 }

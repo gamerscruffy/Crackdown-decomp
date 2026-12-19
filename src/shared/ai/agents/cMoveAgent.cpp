@@ -1,0 +1,505 @@
+// z:\rtw\depts\prog\libraries\shared\ai\agents\cMoveAgent.cpp (part)
+#include "fundamental/Memory.h"
+#include "fundamental/Vector.h"
+
+extern void* Linear_8215FF50(void* pThis, int nOwner); // retail 8215FF50 (cAgent base constructor, stores owner at +0x58)
+extern int sub_82A1B228(int nOwner, void* pKey);        // retail 82A1B228
+extern void sub_821911D8();                              // retail 821911D8 (callback stored in the delegate object)
+extern char Vtbl_8207DB70[];
+extern char Vtbl_8207E570[];
+extern char g_Data_82DECFAC[];
+extern float g_f82BAB360; // retail 82BAB360
+
+// retail 821901D0 - PROVISIONAL name: cMoveAgent constructor (vtable 8207DB70; owner passed through to the base at +0x58).
+void* AI_cMoveAgent_Construct_821901D0(char* pThis, int nOwner)
+{
+    int* p = (int*)pThis;
+    Linear_8215FF50(pThis, nOwner);
+    p[0x1A] = 0;
+    ((void**)p)[0] = Vtbl_8207DB70;
+    ((float*)p)[0x1C] = g_vZero8306F480.X();
+    ((float*)p)[0x1D] = g_vZero8306F480.Y();
+    ((float*)p)[0x1E] = g_vZero8306F480.Z();
+    ((float*)p)[0x1F] = 1.0f;
+    ((float*)p)[0x20] = g_vZero8306F480.X();
+    ((float*)p)[0x21] = g_vZero8306F480.Y();
+    ((float*)p)[0x22] = g_vZero8306F480.Z();
+    ((float*)p)[0x23] = 1.0f;
+    float fVal = g_f82BAB360;
+    *(char*)(p + 0x26) = 0;
+    ((float*)p)[0x24] = fVal;
+    *(pThis + 0x99) = 0;
+    ((float*)p)[0x25] = 3.0f;
+    *(pThis + 0x9A) = 1;
+    *(pThis + 0x9B) = 1;
+    p[0x27] = 0;
+    p[0x28] = 0;
+    p[0x29] = 0;
+    *(char*)(p + 0x2A) = 1;
+    p[0x2C] = 0;
+    p[0x2D] = 0;
+    p[0x2E] = 0;
+    p[0x2F] = 0;
+    p[0x31] = 0;
+    p[0x32] = 0;
+    int* pDelegate = (int*)new((eMemType)0x26, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\agents\\cMoveAgent.cpp", 0x43) char[0x10];
+    if (pDelegate != 0)
+    {
+        pDelegate[1] = 0;
+        pDelegate[3] = (int)pThis;
+        ((void**)pDelegate)[2] = (void*)sub_821911D8;
+        ((void**)pDelegate)[0] = Vtbl_8207E570;
+    }
+    p[0x30] = (int)pDelegate;
+    p[0x1A] = sub_82A1B228(p[0x16], g_Data_82DECFAC);
+    return pThis;
+}
+
+extern void sub_82160940(void* pObj); // retail 82160940
+
+typedef char (*VFuncRetChar)(void* pThis);
+typedef void (*VFuncVoidInt)(void* pThis, int nArg);
+#define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
+
+extern void SetTargetAndNotify(char* p, char* q);   // retail 8215FDE8
+extern void sub_82599610(void* pObj);                // retail 82599610
+extern void sub_82160878(void* pObj, void* pArg, int n); // retail 82160878
+extern void sub_821904D8();                          // retail 821904D8 (callback passed to the path object's slot 6)
+extern char* g_pUnknown82DE2368;                     // cAiManager instance
+typedef void (*VFuncVoid)(void* pThis);
+typedef void (*VFuncVoidPtr)(void* pThis, void* pArg);
+typedef void* (*VFuncRetPtrBuf)(void* pThis, void* pBuf);
+typedef void* (*VFuncRetPtr)(void* pThis);
+
+// retail 82190688 - PROVISIONAL name: cMoveAgent common init (clears state, notifies the target, snapshots the owner position into +0x80, resets path settings).
+void AI_cMoveAgent_Init_82190688(char* pThis)
+{
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    *(int*)(pThis + 0xC4) = 0;
+    ((VFuncVoid)VSLOT(pThis, 0x50))(pThis);
+    char* pTarget = (char*)((VFuncRetPtr)VSLOT(*(void**)(pThis + 0x58), 0x34))(*(void**)(pThis + 0x58));
+    if (pTarget != 0 && *(int*)(pTarget + 0x14) == 4)
+    {
+        SetTargetAndNotify(*(char**)(pThis + 0x58), pTarget);
+    }
+    void* pPath = *(void**)(*(char**)(pThis + 0x68) + 0x1AC);
+    ((VFuncVoidPtr)VSLOT(pPath, 0x18))(pPath, (void*)sub_821904D8);
+    char aBuf[16];
+    void* pSrc = *(void**)(pBrain + 0x20);
+    Fun_Runtime::Vec3* pPos = (Fun_Runtime::Vec3*)((VFuncRetPtrBuf)VSLOT(pSrc, 0xC))(pSrc, aBuf);
+    *(Fun_Runtime::Vec3*)(pThis + 0x80) = *pPos;
+    pThis[0x99] = 0;
+    *(float*)(pThis + 0x90) = g_f82BAB360;
+    pThis[0x9A] = 0;
+    *(int*)(pThis + 0xC8) = 0;
+    sub_82599610(pThis + 0xAC);
+    int* pList = *(int**)(*(char**)(g_pUnknown82DE2368 + 0x158) + 0x50);
+    *(int**)(pThis + 0x9C) = pList;
+    if (pList != 0)
+    {
+        *(int*)(pThis + 0xA0) = pList[0];
+        *(int*)(pThis + 0xA4) = pList[1];
+    }
+    if (((VFuncRetChar)VSLOT(pThis, 0x4C))(pThis) != 0 && *(char*)(*(char**)(*(char**)(pThis + 0x58) + 0x14) + 0x180) == 0)
+    {
+        sub_82160878(*(void**)(*(char**)(pThis + 0x58) + 0x14), pThis + 0x70, 2);
+    }
+    *(int*)(*(char**)(pThis + 0x68) + 0x50) = 5;
+    *(float*)(*(char**)(pThis + 0x68) + 0x48) = 100.0f;
+    *(float*)(*(char**)(pThis + 0x68) + 0x34) = 0.5f;
+    pThis[0x9B] = (*(char*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0xA90) == 0);
+}
+
+// retail 82190820 - PROVISIONAL name: cMoveAgent state reset helper (slot 0x4C query, delegate at +0xC0 slot 0x10/0xC).
+void AI_cMoveAgent_Reset_82190820(char* pThis)
+{
+    int* p = (int*)pThis;
+    if (((VFuncRetChar)VSLOT(pThis, 0x4C))(pThis) != 0)
+    {
+        char* pObj = *(char**)(p[0x16] + 0x14);
+        if (pObj[0x180] != 0)
+        {
+            pObj[0x180] = 0;
+            if (*(int*)(pObj + 300) == 2)
+                sub_82160940(pObj);
+        }
+    }
+    void* pDelegate = (void*)p[0x30];
+    if (((VFuncRetChar)VSLOT(pDelegate, 0x10))(pDelegate) != 0)
+        ((VFuncVoidInt)VSLOT(pDelegate, 0xC))(pDelegate, 1);
+    int nVal = *(int*)(*(int*)(p[0x16] + 0xC0) + 0x124);
+    if (nVal != 0 && nVal != 0x20)
+    {
+        int nBase = *(int*)(*(int*)(p[0x16] + 0xC0) + 0x124);
+        int nObj = nBase - 0x20;
+        if (nBase == 0)
+            nObj = 0;
+        *(char*)(nObj + 0x10E4) = 0;
+    }
+}
+
+extern void sub_8215FD00(int nObj, int nArg); // retail 8215FD00
+typedef void (*VFuncSetDest)(void* pThis, float* pDest, int bForced, int bRemember);
+
+// retail 821919B0 - PROVISIONAL name: cMoveAgent loads a path (pPath: count at +8, arrays at +0xC/+0x10/+0x14/+0x18) into the agent's path
+// state at +0x68 and sets the final waypoint as destination.
+void AI_cMoveAgent_SetPath_821919B0(char* pThis, char* pPath, int nTarget)
+{
+    int* p = (int*)pThis;
+    unsigned i = 0;
+    int nState = p[0x1A];
+    *(int*)(nState + 0x94) = 0;
+    *(int*)(nState + 0x78) = 0;
+    if (*(int*)(pPath + 8) != 0)
+    {
+        nState = p[0x1A];
+        int nOff12 = 0;
+        int nOff4 = 0;
+        do
+        {
+            i++;
+            *(int*)(*(int*)(nState + 0x7C) + nOff4) = *(int*)(nOff4 + *(int*)(pPath + 0xC));
+            *(int*)(*(int*)(p[0x1A] + 0x80) + nOff4) = *(int*)(nOff4 + *(int*)(pPath + 0x10));
+            *(int*)(*(int*)(p[0x1A] + 0x88) + nOff4) = *(int*)(nOff4 + *(int*)(pPath + 0x18));
+            nOff4 += 4;
+            nState = p[0x1A];
+            int* pSrc = (int*)(nOff12 + *(int*)(pPath + 0x14));
+            int* pDst = (int*)(*(int*)(nState + 0x84) + nOff12);
+            nOff12 += 0xC;
+            pDst[0] = pSrc[0];
+            pDst[1] = pSrc[1];
+            pDst[2] = pSrc[2];
+        } while (i < *(unsigned*)(pPath + 8));
+    }
+    *(int*)(p[0x1A] + 0x78) = *(int*)(pPath + 8);
+    *(char*)(p[0x1A] + 0x90) = 0;
+    *(float*)(p[0x1A] + 0x94) = g_f82BAB360;
+    *(char*)(p[0x1A] + 0x1B1) = 0;
+    nState = p[0x1A];
+    int* pFirst = (int*)(nState + 0xDC);
+    int nLast = *(int*)(nState + 0x78) * 0xC + *(int*)(nState + 0x84);
+    *pFirst = *(int*)(nLast - 0xC);
+    *(int*)(nState + 0xE0) = *(int*)(nLast - 8);
+    *(int*)(nState + 0xE4) = *(int*)(nLast - 4);
+    *(int*)(nState + 0xE8) = *pFirst;
+    *(int*)(nState + 0xEC) = *(int*)(nState + 0xE0);
+    *(int*)(nState + 0xF0) = *(int*)(nState + 0xE4);
+    *(int*)(nState + 0x140) = *pFirst;
+    *(int*)(nState + 0x144) = *(int*)(nState + 0xE0);
+    *(int*)(nState + 0x148) = *(int*)(nState + 0xE4);
+    *(int*)(nState + 0x138) = 0;
+    nState = p[0x1A];
+    int* pStart = *(int**)(nState + 0x84);
+    *(int*)(nState + 0xF4) = pStart[0];
+    *(int*)(nState + 0xF8) = pStart[1];
+    *(int*)(nState + 0xFC) = pStart[2];
+    *(char*)(nState + 0xB9) = 1;
+    *(char*)(p[0x1A] + 0xB8) = 0;
+    *(int*)(p[0x1A] + 0x68) = 0;
+    *(int*)(p[0x1A] + 0x174) = 0;
+    *(char*)(p[0x1A] + 0xBA) = 0;
+    *(char*)(p[0x1A] + 0xBB) = 0;
+    *(char*)(p[0x1A] + 0x1CC) = 0;
+    ((VFuncVoid)VSLOT((void*)p[0x1A], 0x88))((void*)p[0x1A]);
+    if (nTarget != 0)
+    {
+        int nOwner = p[0x16];
+        *(int*)(nOwner + 0x84) = nTarget;
+        sub_8215FD00(nOwner, *(int*)(nTarget + 4));
+        void* pObj80 = *(void**)(nOwner + 0x80);
+        ((VFuncVoidPtr)VSLOT(pObj80, 8))(pObj80, (void*)nTarget);
+    }
+    int nEnd = p[0x1A];
+    float vDest[4];
+    vDest[0] = *(float*)(nEnd + 0xDC);
+    vDest[1] = *(float*)(nEnd + 0xE0);
+    vDest[2] = *(float*)(nEnd + 0xE4);
+    ((VFuncSetDest)VSLOT(pThis, 0x40))(pThis, vDest, 1, 0);
+}
+
+extern char Vtbl_8207DBC8[];
+extern char Vtbl_8207DC20[];
+extern int g_i82BAB350;                              // retail 82BAB350
+
+// retail 82191F60 - PROVISIONAL name: constructor of the first cMoveAgent subclass (vtable 8207DBC8, owner passed through to cMoveAgent).
+char* AI_cMoveAgentSub1_Construct_82191F60(char* pThis, int nOwner)
+{
+    AI_cMoveAgent_Construct_821901D0(pThis, nOwner);
+    *(void**)pThis = Vtbl_8207DBC8;
+    *(float*)(pThis + 0xD0) = g_f82BAB360;
+    pThis[0xD8] = 1;
+    *(float*)(pThis + 0xD4) = g_f82BAB360;
+    return pThis;
+}
+
+// retail 82192430 - PROVISIONAL name: constructor of the second-level cMoveAgent subclass (vtable 8207DC20; base of cNavigationAgent).
+char* AI_cMoveAgentSub2_Construct_82192430(char* pThis, int nOwner)
+{
+    AI_cMoveAgentSub1_Construct_82191F60(pThis, nOwner);
+    *(void**)pThis = Vtbl_8207DC20;
+    *(float*)(pThis + 0xE0) = g_f82BAB360;
+    *(float*)(pThis + 0xE4) = g_f82BAB360;
+    int nVal = g_i82BAB350;
+    pThis[0xEC] = 0;
+    pThis[0xED] = 1;
+    *(int*)(pThis + 0xE8) = nVal;
+    return pThis;
+}
+
+extern char* sub_821903C0(char* pThis);              // retail 821903C0 (cMoveAgent state-hash accumulate; returns pThis)
+extern char* AI_cMoveAgentSub1_Hash_82191FC0(char* pThis);
+
+// retail 82191FC0 - PROVISIONAL name: first subclass state-hash accumulate (adds its fields into the double accumulator at +0x38, bumps count at +0x4A by 3).
+char* AI_cMoveAgentSub1_Hash_82191FC0(char* pThis)
+{
+    char* p = sub_821903C0(pThis);
+    *(unsigned short*)(p + 0x4A) += 3;
+    *(double*)(p + 0x38) = (double)(unsigned char)p[0xD8] + *(float*)(p + 0xD4) + *(float*)(p + 0xD0) + *(double*)(p + 0x38);
+    return p;
+}
+
+// retail 821924A0 - PROVISIONAL name: second subclass state-hash accumulate (base accumulate, +5 to count at +0x4A).
+char* AI_cMoveAgentSub2_Hash_821924A0(char* pThis)
+{
+    char* p = AI_cMoveAgentSub1_Hash_82191FC0(pThis);
+    *(unsigned short*)(p + 0x4A) += 5;
+    *(double*)(p + 0x38) = (double)(unsigned char)p[0xED] + (double)(unsigned char)p[0xEC] + (double)*(unsigned int*)(p + 0xE8) + *(float*)(p + 0xE4) + *(float*)(p + 0xE0) + *(double*)(p + 0x38);
+    return p;
+}
+
+typedef Fun_Runtime::Vec3 (*VFuncRetVec3)(void* pThis);
+
+// retail 82191BF8 - PROVISIONAL name: true if pPos is within the move radius (+0x18 of the object at +0x68) of the owner's position (brain slot 0xB8).
+bool AI_cMoveAgent_IsWithinRadius_82191BF8(char* pThis, const Fun_Runtime::Vec3* pPos)
+{
+    void* pBrain = *(void**)(*(char**)(pThis + 0x58) + 0xC0);
+    Fun_Runtime::Vec3 vOwner = ((VFuncRetVec3)VSLOT(pBrain, 0xB8))(pBrain);
+    Fun_Runtime::Vec3 vDelta = *pPos - vOwner;
+    float fRadius = *(float*)(*(char**)(pThis + 0x68) + 0x18);
+    __vector4 vDot = XMVector3Dot(vDelta.m_Vector, vDelta.m_Vector);
+    return vDot.x <= fRadius * fRadius;
+}
+
+extern void* sub_82140960(void* pPool, int nSize);      // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);     // cAIEventManager::Post
+extern void sub_82189AD8(void* pEvent, void* pSubject, int nArg); // cReachedDestinationEvent ctor
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+
+// retail 82190E88 - PROVISIONAL name: post a cReachedDestinationEvent for the brain object.
+void AI_cMoveAgent_PostReachedDestination_82190E88(char* pThis, int nArg)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+        if (pEvt)
+            sub_82189AD8(pEvt, pBrain ? pBrain + 0x20 : 0, nArg);
+        sub_82140A40(pMgr, pEvt);
+    }
+}
+
+extern void sub_8218A278(void* pEvent, void* pSubject, int bFlag); // cReloadFinishedEvent ctor
+
+// retail 82192398 - PROVISIONAL name: cMoveAgentSub2 state-change handler; on (2,0xC,3) posts cReloadFinishedEvent and sets done flag +0xD0.
+void AI_cMoveAgentSub2_OnStateChange_82192398(char* pThis, int nA, int nB, int nC)
+{
+    if (nA == 2 && nB == 0xC && nC == 3)
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A278(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0xD0] = 1;
+    }
+}
+
+extern void sub_82190908(char* pThis);
+extern char sub_822B7408(void* pBrain);
+extern char* sub_82A11B20(void* pObj, void* pKey);
+extern void sub_8213E580(void* p);
+extern void* g_pClass_8306BC78;
+extern char g_AIComponentKey_82DED2DC[];
+
+// retail 82192200 - PROVISIONAL name: cMoveAgentSub2 update (cReloadAgent 8218A818 twin, done flag at +0xD0).
+void AI_cMoveAgentSub2_Update_82192200(char* pThis)
+{
+    sub_82190908(pThis);
+    if (pThis[0xD0] != 0)
+        return;
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pVeh = *(char**)(pBrain + 0x124);
+    pVeh = pVeh ? pVeh - 0x20 : 0;
+    char* pWeapon = *(char**)(pVeh + 0x18A0);
+    if (pWeapon == 0 ||
+        ((char(*)(void*, void*))VSLOT(pWeapon + 0x34, 4))(pWeapon + 0x34, g_pClass_8306BC78) == 0 ||
+        ((char(*)(void*))VSLOT(pWeapon, 0x4F4))(pWeapon) == 0 ||
+        sub_822B7408(pBrain) == 0)
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A278(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0xD0] = 1;
+    }
+    else
+    {
+        char* pVeh2 = *(char**)(pBrain + 0x124);
+        pVeh2 = pVeh2 ? pVeh2 - 0x20 : 0;
+        if ((((unsigned char)pVeh2[0x18C4] >> 5 & 1 ^ 1) & ((unsigned char)pVeh[0x1550] >> 4 & 1 ^ 1)) != 0)
+        {
+            char* pComp = sub_82A11B20(*(void**)(*(char**)(pThis + 0x58) + 0x18), g_AIComponentKey_82DED2DC);
+            sub_8213E580(pComp + 0x10);
+            *(int*)(pComp + 0x9C) = 0xB;
+            pComp[4] = 1;
+        }
+    }
+}
+
+// retail 8219A530 - PROVISIONAL name: sibling of 82192398 (done flag at +0x78)
+void AI_cMoveAgentSub3_OnStateChange_8219A530(char* pThis, int nA, int nB, int nC)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (nA == 2 && nB == 0xC && nC == 3)
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A278(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0x78] = 1;
+    }
+}
+
+extern int sub_823577A0(void* pObj);
+extern void sub_8218A400(void* pEvt, void* pSubject, int nItem); // cPickupItemFinishedEvent ctor
+
+// retail 821999A8 - PROVISIONAL name: on (2,4,3) posts PickupItemFinished (item id from vehicle slot +0x15F0), sets done flag +0x78
+void AI_cMoveAgentSub4_OnStateChange_821999A8(char* pThis, int nA, int nB, int nC)
+{
+    if (nA == 2 && nB == 4 && nC == 3)
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pVeh = *(char**)(pBrain + 0x124);
+        pVeh = pVeh ? pVeh - 0x20 : 0;
+        int nItem = 0;
+        if (((int(*)(void*))VSLOT(*(void**)(pVeh + 0x1420), 0x40))(*(void**)(pVeh + 0x1420)) != 0)
+        {
+            char* pVeh2 = *(char**)(pBrain + 0x124);
+            pVeh2 = pVeh2 ? pVeh2 - 0x20 : 0;
+            nItem = sub_823577A0(pVeh2 + 0x15F0);
+        }
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A400(pEvt, pBrain ? pBrain + 0x20 : 0, nItem);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0x78] = 1;
+    }
+}
+
+extern void sub_8213FE38(void* pEvt, int nType, void* pSubject);
+extern char Vtbl_8207E468[], Vtbl_8207C2F0[], Vtbl_820C49A0[];
+
+// retail 82199CA8 - PROVISIONAL name: on (2,9,4) posts event type 0x2C carrying brain+0x9D8 value +0x94, sets done flag +0x78
+void AI_cMoveAgentSub4_OnStateChange_82199CA8(char* pThis, int* pA, int nB, short nC)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*pA == 2 && nB == 9 && nC == 4)
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (p)
+            {
+                char* pSubj = pBrain ? pBrain + 0x20 : 0;
+                sub_8213FE38(p, 0x2C, pSubj);
+                p[0] = (int)Vtbl_8207E468;
+                char* pObj = pSubj ? pSubj - 0x20 : 0;
+                p[5] = (int)Vtbl_8207C2F0;
+                p[7] = (int)Vtbl_820C49A0;
+                int nVal = *(int*)(*(char**)(pObj + 0x9D8) + 0x94);
+                *(char*)(p + 0x11) = 1;
+                p[0x10] = nVal;
+            }
+            sub_82140A40(pMgr, p);
+        }
+        pThis[0x78] = 1;
+    }
+}
+
+extern char Vtbl_8207E3FC[];
+
+// retail 8218D3C8 - PROVISIONAL name: on (3,5,3) posts event type 0x26 carrying brain+0x9D8 value +0x94, sets done flag +0x78
+void AI_cMoveAgentSub5_OnStateChange_8218D3C8(char* pThis, int nA, int nB, int nC)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (nA == 3 && nB == 5 && nC == 3)
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (p)
+            {
+                char* pSubj = pBrain ? pBrain + 0x20 : 0;
+                sub_8213FE38(p, 0x26, pSubj);
+                p[0] = (int)Vtbl_8207E3FC;
+                char* pObj = pSubj ? pSubj - 0x20 : 0;
+                p[5] = (int)Vtbl_8207C2F0;
+                p[7] = (int)Vtbl_820C49A0;
+                int nVal = *(int*)(*(char**)(pObj + 0x9D8) + 0x94);
+                *(char*)(p + 0x11) = 1;
+                p[0x10] = nVal;
+            }
+            sub_82140A40(pMgr, p);
+        }
+        pThis[0x78] = 1;
+    }
+}
+
+extern void sub_8218A318(void* pEvt, void* pSubject, int bFlag); // cEquipItemFinishedEvent ctor
+
+// retail 8218DB40 - PROVISIONAL name: on (2,8|9|10,3) posts EquipItemFinished once the equipped weapon matches the target at +0x88
+void AI_cMoveAgentSub5_OnStateChange_8218DB40(char* pThis, int nA, int nB, int nC)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (pThis[0x78] == 0 && nA == 2 && (nB == 8 || nB == 10 || nB == 9) && nC == 3)
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pVeh = *(char**)(pBrain + 0x124);
+        pVeh = pVeh ? pVeh - 0x20 : 0;
+        char* pTarget = *(char**)(pThis + 0x88);
+        pTarget = pTarget ? pTarget - 0x20 : 0;
+        if (*(char**)(pVeh + 0x18A0) == pTarget)
+        {
+            if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+            {
+                void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+                if (pEvt)
+                    sub_8218A318(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+                sub_82140A40(pMgr, pEvt);
+            }
+            pThis[0x78] = 1;
+            return;
+        }
+        pThis[0x78] = 0;
+    }
+}

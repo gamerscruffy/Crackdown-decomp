@@ -524,3 +524,370 @@ void* XUIFE_SingletonInstance_8268E4A8()
     static void* s_pInstance = XUIFE_Build_8268E4A8();
     return s_pInstance;
 }
+
+extern char Vtbl_820E6820[];
+extern char Vtbl_820E69FC[];
+extern char Vtbl_820E58FC[];
+extern char Vtbl_820E7488[];
+extern char Vtbl_820E6990[];
+extern char Vtbl_820E6984[];
+extern void sub_82642890();
+
+static __forceinline void* XUIFE_Build_82690FF0()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x1C];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E6820;
+    ((void**)pMem)[2] = Vtbl_820E69C4;
+    ((void**)pMem)[5] = Vtbl_820E61E8;
+    pMem[6] = 0;
+    ((void**)pMem)[1] = Vtbl_820E69FC;
+    g_nXUIFEObjectCount++;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E7488;
+    ((void**)pMem)[1] = Vtbl_820E58FC;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E7488;
+    ((void**)pMem)[1] = Vtbl_820E6990;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E6984;
+    ((void**)pMem)[3] = pMem;
+    ((void**)pMem)[4] = (void*)sub_82642890;
+    return pMem;
+}
+
+// retail 82690FF0 (object size 0x1C, virtual-base layout)
+void* XUIFE_SingletonInstance_82690FF0()
+{
+    static void* s_pInstance = XUIFE_Build_82690FF0();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E6A38[];
+
+static __forceinline void* XUIFE_Build_826920D8()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x94];
+    if (pMem == 0)
+        return 0;
+    int* pA = pMem + 1;
+    int* pB = pMem + 3;
+    ((void**)pMem)[0] = Vtbl_820E6A38;
+    for (int i = 2; i >= 0; i--)
+    {
+        pB[5] = 7;
+        pB[4] = 0;
+        *(short*)pB = 0;
+        pB[7] = 0;
+        pB[8] = 0;
+        pB[9] = 0;
+        pB += 0xC;
+        *pA = 0;
+        pA += 0xC;
+    }
+    return pMem;
+}
+
+// retail 826920D8 (object size 0x94, three inline string slots)
+void* XUIFE_SingletonInstance_826920D8()
+{
+    static void* s_pInstance = XUIFE_Build_826920D8();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E6D08[];
+extern char Vtbl_820E6D0C[];
+extern void sub_8265DC68(void*);
+extern void sub_8260A250(void*, int);
+
+static __forceinline void* XUIFE_Build_82693448()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x138];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E5958;
+    sub_8265DC68(pMem + 2);
+    ((void**)pMem)[0] = Vtbl_820E6D08;
+    ((void**)pMem)[2] = Vtbl_820E6D0C;
+    sub_8260A250(pMem + 0x44, 1);
+    return pMem;
+}
+
+// retail 82693448 (object size 0x138)
+void* XUIFE_SingletonInstance_82693448()
+{
+    static void* s_pInstance = XUIFE_Build_82693448();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E5858[];
+extern char Vtbl_820E6D58[];
+extern char Vtbl_820E6D5C[];
+extern char Vtbl_820E6D60[];
+extern void sub_8261B0D8(void*, int);
+
+static __forceinline void* XUIFE_Build_826935E0()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x54];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[2] = Vtbl_820E5858;
+    pMem[0x14] = 0;
+    ((void**)pMem)[0x13] = Vtbl_820E61E8;
+    ((void**)pMem)[0] = Vtbl_820E5958;
+    g_nXUIFEObjectCount++;
+    sub_8261B0D8(pMem + 1, 0);
+    ((void**)pMem)[0] = Vtbl_820E6D58;
+    ((void**)pMem)[1] = Vtbl_820E6D5C;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E6D60;
+    pMem[5] = 0;
+    pMem[6] = 0;
+    pMem[7] = 0;
+    pMem[8] = 0;
+    pMem[3] = 0;
+    pMem[0x12] = 0;
+    return pMem;
+}
+
+// retail 826935E0 (object size 0x54, virtual-base layout)
+void* XUIFE_SingletonInstance_826935E0()
+{
+    static void* s_pInstance = XUIFE_Build_826935E0();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E6AD8[];
+extern char Vtbl_820E6AE8[];
+extern char Vtbl_8209EE30[];
+extern void sub_82B672E4(void* pThis); // retail 82B672E4 (import thunk)
+
+static __forceinline void* XUIFE_Build_82692580()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x30];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[1] = Vtbl_820E5958;
+    ((void**)pMem)[0] = Vtbl_820E6AD8;
+    ((void**)pMem)[1] = Vtbl_820E6AE8;
+    ((void**)pMem)[2] = Vtbl_8209EE30;
+    sub_82B672E4(pMem + 3);
+    pMem[10] = 0;
+    return pMem;
+}
+
+// retail 82692580 (object size 0x30)
+void* XUIFE_SingletonInstance_82692580()
+{
+    static void* s_pInstance = XUIFE_Build_82692580();
+    return s_pInstance;
+}
+
+extern char Vtbl_820AC9D4[];
+extern char Vtbl_820E6A2C[];
+extern char Vtbl_820E6A90[];
+extern void* cAllocator_Allocate_82688AD0(void* pThis, unsigned n); // retail 82688AD0
+extern void* sub_82685F40(void* pThis, int n);                       // retail 82685F40 (tree head node allocate)
+
+static __forceinline int* XUIFE_BuildListHead_82688AD0(int* pAt)
+{
+    int* pNode = (int*)cAllocator_Allocate_82688AD0(pAt, 1);
+    if (pNode != 0)
+        pNode[0] = (int)pNode;
+    if (pNode + 1 != 0)
+        pNode[1] = (int)pNode;
+    return pNode;
+}
+
+static __forceinline void* XUIFE_Build_82691EE0()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x10];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820AC9D4;
+    pMem[2] = (int)XUIFE_BuildListHead_82688AD0(pMem + 1);
+    pMem[3] = 0;
+    return pMem;
+}
+
+// retail 82691EE0 (object size 0x10, list head)
+void* XUIFE_SingletonInstance_82691EE0()
+{
+    static void* s_pInstance = XUIFE_Build_82691EE0();
+    return s_pInstance;
+}
+
+static __forceinline void* XUIFE_Build_82691FC0()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x24];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E6A2C;
+    pMem[2] = (int)XUIFE_BuildListHead_82688AD0(pMem + 1);
+    pMem[3] = 0;
+    pMem[4] = 0;
+    pMem[6] = (int)XUIFE_BuildListHead_82688AD0(pMem + 5);
+    pMem[7] = 0;
+    pMem[8] = 0;
+    pMem[4] = pMem[2];
+    pMem[8] = pMem[6];
+    return pMem;
+}
+
+// retail 82691FC0 (object size 0x24, two list heads)
+void* XUIFE_SingletonInstance_82691FC0()
+{
+    static void* s_pInstance = XUIFE_Build_82691FC0();
+    return s_pInstance;
+}
+
+static __forceinline void* XUIFE_Build_82692260()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x10];
+    if (pMem == 0)
+        return 0;
+    int* pNode = (int*)sub_82685F40((char*)pMem + 5, 1);
+    if (pNode != 0)
+        pNode[0] = 0;
+    if (pNode + 1 != 0)
+        pNode[1] = 0;
+    if (pNode + 2 != 0)
+        pNode[2] = 0;
+    *((char*)pNode + 0x15) = 0;
+    *(char*)(pNode + 5) = 1;
+    pMem[2] = (int)pNode;
+    *((char*)pNode + 0x15) = 1;
+    *(int*)(pMem[2] + 4) = pMem[2];
+    *(int*)pMem[2] = pMem[2];
+    *(int*)(pMem[2] + 8) = pMem[2];
+    pMem[3] = 0;
+    ((void**)pMem)[0] = Vtbl_820E6A90;
+    return pMem;
+}
+
+// retail 82692260 (object size 0x10, map head)
+void* XUIFE_SingletonInstance_82692260()
+{
+    static void* s_pInstance = XUIFE_Build_82692260();
+    return s_pInstance;
+}
+
+extern void sub_826696B0();
+
+static __forceinline void* XUIFE_Build_82690910()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x1C];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E6820;
+    ((void**)pMem)[2] = Vtbl_820E69C4;
+    ((void**)pMem)[5] = Vtbl_820E61E8;
+    pMem[6] = 0;
+    ((void**)pMem)[1] = Vtbl_820E69FC;
+    g_nXUIFEObjectCount++;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E7488;
+    ((void**)pMem)[1] = Vtbl_820E58FC;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E7488;
+    ((void**)pMem)[1] = Vtbl_820E6990;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E6984;
+    ((void**)pMem)[3] = pMem;
+    ((void**)pMem)[4] = (void*)sub_826696B0;
+    return pMem;
+}
+
+// retail 82690910 (object size 0x1C, virtual-base layout, stores callback sub_826696B0)
+void* XUIFE_SingletonInstance_82690910()
+{
+    static void* s_pInstance = XUIFE_Build_82690910();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E698C[];
+extern void sub_82680900(void* pThis, int n); // retail 82680900 (delegate slot constructor)
+extern void sub_826723A8();
+extern void sub_826725F8();
+extern void sub_826723E0();
+extern void sub_82672430();
+
+static __forceinline void* XUIFE_Build_82691130()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x68];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E698C;
+    sub_82680900(pMem + 1, 1);
+    sub_82680900(pMem + 7, 1);
+    sub_82680900(pMem + 0xD, 1);
+    sub_82680900(pMem + 0x13, 1);
+    ((void**)pMem)[3] = pMem;
+    ((void**)pMem)[4] = (void*)sub_826723A8;
+    ((void**)pMem)[9] = pMem;
+    ((void**)pMem)[10] = (void*)sub_826725F8;
+    ((void**)pMem)[0xF] = pMem;
+    ((void**)pMem)[0x10] = (void*)sub_826723E0;
+    ((void**)pMem)[0x15] = pMem;
+    ((void**)pMem)[0x16] = (void*)sub_82672430;
+    pMem[0x19] = 0;
+    return pMem;
+}
+
+// retail 82691130 (object size 0x68, four delegate slots)
+void* XUIFE_SingletonInstance_82691130()
+{
+    static void* s_pInstance = XUIFE_Build_82691130();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E699C[];
+extern void sub_82672C70();
+extern void sub_82672C98();
+extern void sub_82672D00();
+
+static __forceinline void* XUIFE_Build_82691308()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x50];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E699C;
+    sub_82680900(pMem + 2, 1);
+    sub_82680900(pMem + 8, 1);
+    sub_82680900(pMem + 0xE, 1);
+    *(char*)(pMem + 1) = 0;
+    ((void**)pMem)[4] = pMem;
+    ((void**)pMem)[5] = (void*)sub_82672C70;
+    ((void**)pMem)[10] = pMem;
+    ((void**)pMem)[0xB] = (void*)sub_82672C98;
+    ((void**)pMem)[0x10] = pMem;
+    ((void**)pMem)[0x11] = (void*)sub_82672D00;
+    return pMem;
+}
+
+// retail 82691308 (object size 0x50, three delegate slots)
+void* XUIFE_SingletonInstance_82691308()
+{
+    static void* s_pInstance = XUIFE_Build_82691308();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E5F14[];
+extern void sub_8267EAD8(void* pThis); // retail 8267EAD8
+
+static __forceinline void* XUIFE_Build_8268CD00()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x40];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E5F14;
+    pMem[2] = (int)XUIFE_BuildListHead_82688AD0(pMem + 1);
+    pMem[3] = 0;
+    sub_8267EAD8(pMem + 4);
+    sub_8267EAD8(pMem + 7);
+    sub_8267EAD8(pMem + 10);
+    pMem[0xE] = (int)XUIFE_BuildListHead_82688AD0(pMem + 0xD);
+    pMem[0xF] = 0;
+    return pMem;
+}
+
+// retail 8268CD00 (object size 0x40, two list heads + three sub-objects)
+void* XUIFE_SingletonInstance_8268CD00()
+{
+    static void* s_pInstance = XUIFE_Build_8268CD00();
+    return s_pInstance;
+}

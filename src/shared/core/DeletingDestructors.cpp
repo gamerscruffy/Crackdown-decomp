@@ -174,6 +174,16 @@ void* DeletingDtor_82196B88(void* pThis, unsigned nFlags)
     return pThis;
 }
 
+extern char Vtbl_8207CAEC[];
+void* DeletingDtor_8219C9D0(void* pThis, unsigned nFlags)
+{
+    *(char**)((char*)pThis + 0xD4) = Vtbl_8207CAEC;
+    Dtor_82190328(pThis);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
 extern void Dtor_821AA438(void* pThis); // retail 821AA438
 void* DeletingDtor_821AA3D8(void* pThis, unsigned nFlags)
 {
@@ -3152,6 +3162,46 @@ void* DeletingDtor_823D9D98(void* pThis, unsigned nFlags)
     LinearHelper_821FF1D0((int)(pB + 0x18));
     *(char**)p = Vtbl_820A7B4C;
     LinearHelper_821FF1D0((int)(p + 0x18));
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+extern char Vtbl_8208E040[];
+void* DeletingDtor_821A9FE8(void* pThis, unsigned nFlags)
+{
+    *(char**)((char*)pThis + 0x5C) = Vtbl_8207CAEC;
+    *(char**)pThis = Vtbl_8208E040;
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+extern char Vtbl_820E5958[];
+extern char g_Unknown8207B734[];
+void* DeletingDtor_821A9808(void* pThis, unsigned nFlags)
+{
+    int* p = (int*)pThis;
+    p[0x1B] = (int)g_Unknown8207B734;
+    if (p[0x1E] != 0)
+    {
+        *(int*)(p[0x1D] + 4) = p[0x1C];
+        *(int*)(p[0x1C] + 8) = p[0x1D];
+    }
+    p[0x1B] = (int)Vtbl_820E5958;
+    p[0x17] = (int)Vtbl_8207CAEC;
+    p[0] = (int)Vtbl_8208E040;
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+extern void sub_821D4060(void* pContainer); // ContainerClear_821D4060 (arity as raw pointer)
+extern char Vtbl_8207F7A0[];
+void* DeletingDtor_821BF1E8(void* pThis, unsigned nFlags)
+{
+    sub_821D4060((int*)pThis + 3);
+    *(char**)pThis = Vtbl_8207F7A0;
     if ((nFlags & 1) && pThis)
         operator delete(pThis);
     return pThis;

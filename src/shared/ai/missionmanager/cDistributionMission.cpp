@@ -69,3 +69,40 @@ void cDistributionMission::DeleteAllRegions()
         delete pRegion;
     }
 }
+
+// ---- raw-offset functional pass ----
+#include "fundamental/Memory.h"
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+extern void* sub_82204638(void* pThis);
+extern void* sub_82203A20(void* pEntry, void* pMission, void* pArg); // cDistributionEntry constructor
+extern void sub_821EB298(void* pVec, void* pValue);                  // vector push_back
+extern void sub_82203C08(void* pEntry);                              // cDistributionEntry::~cDistributionEntry
+extern char Glob_82083700[];   // retail 82083700 (source file path string)
+
+// retail 82204550 - PROVISIONAL name: try to add one more entry to the +0xE0 vector; true when added
+char AI_cDistributionMission_TryAddEntry_82204550(char* pThis)
+{
+    unsigned nCount = 0;
+    if (*(int*)(pThis + 0xE4) != 0)
+        nCount = (unsigned)(*(int*)(pThis + 0xE8) - *(int*)(pThis + 0xE4)) >> 2;
+    if (nCount < *(unsigned*)(pThis + 0xF4))
+    {
+        void* pArg = sub_82204638(pThis);
+        if (pArg != 0)
+        {
+            void* pMem = sub_82381650(0x18, 0x26, Glob_82083700, 0xC6);
+            char* pEntry = 0;
+            if (pMem != 0)
+                pEntry = (char*)sub_82203A20(pMem, pThis, pArg);
+            if (*(int*)(pEntry + 0xC) != 0 && *(int*)(pEntry + 0xC) != 0x20)
+            {
+                sub_821EB298(pThis + 0xE0, &pEntry);
+                return 1;
+            }
+            sub_82203C08(pEntry);
+            Fun_Runtime::cMemoryBlock block(pEntry, Fun_Runtime::eMemCtorType_New);
+            block.Deallocate();
+        }
+    }
+    return 0;
+}

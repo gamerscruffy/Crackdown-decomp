@@ -1,0 +1,171 @@
+// z:\rtw\depts\prog\libraries\shared\ai\agents\cNavigationAgent.cpp (part)
+#include "fundamental/Vector.h"
+using namespace Fun_Runtime;
+
+extern void sub_82192430(void* pThis, int nOwner);       // retail 82192430 (cNavigationAgent base ctor)
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine); // operator new (file/line)
+extern float g_f82BAB360;
+extern char Vtbl_8207E4F8[];
+extern char Vtbl_8207E570[];
+extern char Vtbl_8207E584[];
+extern void sub_821A09E0();                  // retail 821A09E0 (callback)
+extern void sub_821A0A00();                  // retail 821A0A00 (callback)
+
+static const char s_cNavigationAgent_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\agents\\cNavigationAgent.cpp";
+
+// retail 821958B8 - PROVISIONAL name: cNavigationAgent constructor (base ctor, two list heads at +0xF0/+0x110, two 16-byte callback objects at +0x134/+0x138).
+char* AI_cNavigationAgent_Construct_821958B8(char* pThis, int nOwner)
+{
+    sub_82192430(pThis, nOwner);
+    *(void**)pThis = Vtbl_8207E4F8;
+    *(char**)(pThis + 0xF0) = pThis + 0x100;
+    *(char**)(pThis + 0x110) = pThis + 0x120;
+    *(int*)(pThis + 0x130) = 0;
+    *(float*)(pThis + 0x140) = g_vZero8306F480.m_Vector.x;
+    *(float*)(pThis + 0x144) = g_vZero8306F480.m_Vector.y;
+    *(float*)(pThis + 0x148) = g_vZero8306F480.m_Vector.z;
+    *(float*)(pThis + 0x14C) = 1.0f;
+    pThis[0x154] = 0;
+    *(float*)(pThis + 0x150) = g_f82BAB360;
+    pThis[0x155] = 0;
+    int* p = (int*)sub_82381650(0x10, 0x26, s_cNavigationAgent_File, 0x29);
+    if (p != 0)
+    {
+        p[1] = 0;
+        p[3] = (int)pThis;
+        p[2] = (int)sub_821A09E0;
+        p[0] = (int)Vtbl_8207E570;
+    }
+    *(int**)(pThis + 0x134) = p;
+    p = (int*)sub_82381650(0x10, 0x26, s_cNavigationAgent_File, 0x2A);
+    if (p != 0)
+    {
+        p[1] = 0;
+        p[3] = (int)pThis;
+        p[2] = (int)sub_821A0A00;
+        p[0] = (int)Vtbl_8207E584;
+    }
+    *(int**)(pThis + 0x138) = p;
+    pThis[0xED] = 0;
+    pThis[0xEC] = 0;
+    pThis[0xD8] = 0;
+    return pThis;
+}
+
+extern char* AI_cMoveAgentSub2_Hash_821924A0(char* pThis);
+
+// retail 82195A60 - PROVISIONAL name: cNavigationAgent state-hash accumulate (the two small pointer lists at +0xF0/+0x110, then the scalar state at +0x140..+0x155).
+char* AI_cNavigationAgent_Hash_82195A60(char* pThis)
+{
+    char* p = AI_cMoveAgentSub2_Hash_821924A0(pThis);
+    for (unsigned int** pp = (unsigned int**)(p + 0x100); pp != *(unsigned int***)(p + 0xF0); pp++)
+    {
+        unsigned int nVal = **pp;
+        *(unsigned short*)(p + 0x4A) += 1;
+        *(double*)(p + 0x38) = (double)nVal + *(double*)(p + 0x38);
+    }
+    for (unsigned int** pp = (unsigned int**)(p + 0x120); pp != *(unsigned int***)(p + 0x110); pp++)
+    {
+        if (*pp != 0)
+        {
+            unsigned int nVal = **pp;
+            *(unsigned short*)(p + 0x4A) += 1;
+            *(double*)(p + 0x38) = (double)nVal + *(double*)(p + 0x38);
+        }
+    }
+    double dAcc = (double)*(float*)(p + 0x140) + *(double*)(p + 0x38);
+    *(double*)(p + 0x38) = dAcc;
+    unsigned short nCount = *(unsigned short*)(p + 0x4A);
+    *(unsigned short*)(p + 0x4A) = nCount + 1;
+    dAcc = (double)*(float*)(p + 0x144) + dAcc;
+    *(double*)(p + 0x38) = dAcc;
+    *(unsigned short*)(p + 0x4A) = nCount + 2;
+    *(unsigned short*)(p + 0x4A) = nCount + 6;
+    *(double*)(p + 0x38) = (double)(unsigned char)p[0x155] + (double)(unsigned char)p[0x154] + (double)*(float*)(p + 0x150) + (double)*(float*)(p + 0x148) + dAcc;
+    return p;
+}
+
+// retail 82196638 - PROVISIONAL name: state-hash accumulate of a cNavigationAgent subclass (int list at +0x1A0, inline storage from +0x1B0).
+char* AI_cNavigationAgentSub_Hash_82196638(char* pThis)
+{
+    char* p = AI_cNavigationAgent_Hash_82195A60(pThis);
+    int* pEnd = *(int**)(p + 0x1A0);
+    unsigned int nCount = (unsigned int)(((int)pEnd - (int)(p + 0x1A0)) - 0x10) >> 2;
+    if (nCount != 0)
+    {
+        int* pItem = (int*)(p + 0x1B0);
+        unsigned int i = 0;
+        do
+        {
+            int nVal = *pItem;
+            i++;
+            pItem++;
+            *(unsigned short*)(p + 0x4A) += 1;
+            *(double*)(p + 0x38) = (double)nVal + *(double*)(p + 0x38);
+        } while (i < ((unsigned int)((*(int*)(p + 0x1A0) - (int)(p + 0x1A0)) - 0x10) >> 2));
+    }
+    return p;
+}
+
+typedef void* (*VFuncRetPtrV)(void* pThis);
+typedef void (*VFuncVoidV)(void* pThis);
+typedef int (*VFuncIntArgInt)(void* pThis, int nArg, int nFlag);
+typedef void (*VFuncVoidArgPtr)(void* pThis, void* pArg);
+#define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
+
+// retail 821955A0 - PROVISIONAL name: runs slot 0x60 then slot 0x64(nArg, 1) with the path object's (+0x68->+0x1AC) callback saved and restored around them; returns the slot 0x64 result.
+int AI_cNavigationAgent_RunPreservingCallback_821955A0(char* pThis, int nArg)
+{
+    void* pPath = *(void**)(*(char**)(pThis + 0x68) + 0x1AC);
+    void* pSaved = ((VFuncRetPtrV)VSLOT(pPath, 0x1C))(pPath);
+    ((VFuncVoidV)VSLOT(pThis, 0x60))(pThis);
+    int nRet = ((VFuncIntArgInt)VSLOT(pThis, 0x64))(pThis, nArg, 1);
+    pPath = *(void**)(*(char**)(pThis + 0x68) + 0x1AC);
+    ((VFuncVoidArgPtr)VSLOT(pPath, 0x18))(pPath, pSaved);
+    return nRet;
+}
+
+extern void sub_823BEDD0(int* pList, int nData, int nCount); // retail 823BEDD0 (small-vector shrink)
+
+// retail 82195DD0 - PROVISIONAL name: shrinks the two small pointer lists at +0xF0 and +0x110 back to their inline storage.
+void AI_cNavigationAgent_CompactLists_82195DD0(char* pThis)
+{
+    int* pList = (int*)(pThis + 0xF0);
+    sub_823BEDD0(pList, (int)(pThis + 0x100), (*pList - (int)(pThis + 0x100)) >> 2);
+    pList = (int*)(pThis + 0x110);
+    sub_823BEDD0(pList, (int)(pThis + 0x120), (*pList - (int)(pThis + 0x120)) >> 2);
+}
+
+extern void sub_82195D18(void* pThis);               // retail 82195D18 (cNavigationAgent reset)
+
+// retail 82196700 - PROVISIONAL name: reset of a cNavigationAgent subclass; sets bits 3..4 of the flag byte at +0x18D0 on the character containing the brain's +0x124 sub-object, clears brain+0xA80.
+void AI_cNavigationAgentSub_Reset_82196700(char* pThis)
+{
+    sub_82195D18(pThis);
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pSub = *(char**)(pBrain + 0x124);
+    char* pChar = (pSub != 0) ? pSub - 0x20 : 0;
+    pChar[0x18D0] = (pChar[0x18D0] & 0xE7) | 8;
+    pBrain[0xA80] = 0;
+}
+
+extern short sub_821FBA20(int a, int b, const char* pName); // retail 821FBA20 (cAIInterestingObjectManager type lookup)
+extern char* g_pUnknown82DE2368;                     // cAiManager instance
+extern void sub_82195C28(void* pThis);               // retail 82195C28 (cNavigationAgent init)
+
+// retail 8218E518 - PROVISIONAL name: flee-type navigation agent init (base init, abort via slot 0x44 when no target (+0x130) of kind 4, bumps a counter byte on the object at +0x1A4, resolves the FleeingCharacter interesting-object type into +0x160).
+void AI_cNavigationAgentFlee_Init_8218E518(char* pThis)
+{
+    sub_82195C28(pThis);
+    char* pTarget = *(char**)(pThis + 0x130);
+    if (pTarget == 0 || *(int*)(pTarget + 0x14) != 4)
+    {
+        ((void (*)(void*, int))VSLOT(pThis, 0x44))(pThis, 0);
+    }
+    char* pObj = *(char**)(pThis + 0x1A4);
+    pObj[0xAA] = pObj[0xAA] + 1;
+    if (*(short*)(pThis + 0x160) == 0)
+    {
+        *(short*)(pThis + 0x160) = sub_821FBA20(*(int*)(g_pUnknown82DE2368 + 0x160), *(int*)(*(char**)(pThis + 0x58) + 0xC0), "Config\\InterestingObjects\\Types\\FleeingCharacter");
+    }
+}

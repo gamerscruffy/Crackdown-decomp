@@ -1,0 +1,111 @@
+// PROVISIONAL file/class: cReloadAgent (evidence: posts cReloadFinishedEvent, retail ctor 8218A278; class name unconfirmed).
+
+#include "fundamental/Vector.h"
+using namespace Fun_Runtime;
+#define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
+
+extern void* sub_82140960(void* pPool, int nSize);      // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);     // cAIEventManager::Post
+extern void sub_8218A278(void* pEvent, void* pSubject, int bFlag); // cReloadFinishedEvent ctor
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+
+// retail 8218A9B0 - PROVISIONAL name: on state change (2,0xC,3) post a cReloadFinishedEvent and set done flag +0x110.
+void AI_cReloadAgent_OnStateChange_8218A9B0(char* pThis, int nA, int nB, int nC)
+{
+    if (nA == 2 && nB == 0xC && nC == 3)
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A278(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0x110] = 1;
+    }
+}
+
+extern void sub_821910A8(char* pThis);
+extern void sub_82190908(char* pThis);
+extern void sub_82189AD8(void* pEvent, void* pSubject, int nArg); // cReachedDestinationEvent ctor
+typedef Vec3 (*VFuncRetVec3)(void* pThis);
+
+// retail 8218A108 - PROVISIONAL name: per-update: while active (+0xD0), refresh the anchor position (+0xF0) from the object at +0xE0 and,
+// once the brain has moved further than the radius (+0x100) from it, post cReachedDestinationEvent and deactivate.
+void AI_cReloadAgent_Update_8218A108(char* pThis)
+{
+    sub_821910A8(pThis);
+    if (pThis[0xD0] != 0)
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        void* pAnchor = *(void**)(pThis + 0xE0);
+        if (pAnchor != 0)
+            *(Vec3*)(pThis + 0xF0) = ((VFuncRetVec3)VSLOT(pAnchor, 0xC))(pAnchor);
+        Vec3 vPos = ((VFuncRetVec3)VSLOT(pBrain, 0xB8))(pBrain);
+        Vec3 vDelta = vPos - *(Vec3*)(pThis + 0xF0);
+        __vector4 vDot = XMVector3Dot(vDelta.m_Vector, vDelta.m_Vector);
+        float fRadius = *(float*)(pThis + 0x100);
+        if (fRadius * fRadius < vDot.x)
+        {
+            char* pMgr = g_pAIEventMgr_82DE23A4;
+            if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+            {
+                void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+                if (pEvt)
+                    sub_82189AD8(pEvt, pBrain + 0x20, 0);
+                sub_82140A40(pMgr, pEvt);
+            }
+            pThis[0xD0] = 0;
+        }
+    }
+    sub_82190908(pThis);
+}
+
+extern char* sub_82A11B20(void* pOwner, void* pTypeKey); // find/create component by type key
+extern void sub_8213E580(void* p);
+extern char sub_822B7408(char* pBrain);
+extern char g_AIComponentKey_82DED2DC[];
+extern void* g_pClass_8306BC78;
+
+// retail 8218A818 - PROVISIONAL name: per-update after the base update: if the weapon object at vehicle+0x18A0 can no longer be used
+// (class check, vslot 0x4F4, 822B7408) finish with a cReloadFinishedEvent; otherwise publish code 0xB while the vehicle flags allow it.
+void AI_cReloadAgent_UpdateReload_8218A818(char* pThis)
+{
+    AI_cReloadAgent_Update_8218A108(pThis);
+    if (pThis[0x110] != 0)
+        return;
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pVeh = *(char**)(pBrain + 0x124);
+    pVeh = pVeh ? pVeh - 0x20 : 0;
+    char* pWeapon = *(char**)(pVeh + 0x18A0);
+    if (pWeapon == 0 ||
+        ((char(*)(void*, void*))VSLOT(pWeapon + 0x34, 4))(pWeapon + 0x34, g_pClass_8306BC78) == 0 ||
+        ((char(*)(void*))VSLOT(pWeapon, 0x4F4))(pWeapon) == 0 ||
+        sub_822B7408(pBrain) == 0)
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A278(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0x110] = 1;
+    }
+    else
+    {
+        char* pVeh2 = *(char**)(pBrain + 0x124);
+        pVeh2 = pVeh2 ? pVeh2 - 0x20 : 0;
+        if ((((unsigned char)pVeh2[0x18C4] >> 5 & 1 ^ 1) & ((unsigned char)pVeh[0x1550] >> 4 & 1 ^ 1)) != 0)
+        {
+            char* pComp = sub_82A11B20(*(void**)(*(char**)(pThis + 0x58) + 0x18), g_AIComponentKey_82DED2DC);
+            sub_8213E580(pComp + 0x10);
+            *(int*)(pComp + 0x9C) = 0xB;
+            pComp[4] = 1;
+        }
+    }
+}

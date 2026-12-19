@@ -310,7 +310,31 @@ struct sCharacterModel
     Fun_Runtime::cStringc m_sName; // +0x20
     DWORD m_Unknown3C;
 };
-extern std::vector<sCharacterModel>& RetCharacterModels(); // retail 823872D8
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+extern void sub_82389AE0(); // fills the character model table
+extern const char Glob_8209EF68[];
+extern unsigned g_f835AA6BC; // guard bits for the function-local static below
+extern int g_f835AA6C0;      // the lazily created table
+
+// retail 823872D8: lazily creates the character model table (function-local static in cGameManager.h)
+std::vector<sCharacterModel>& RetCharacterModels()
+{
+    if ((g_f835AA6BC & 1) != 0)
+        return *(std::vector<sCharacterModel>*)g_f835AA6C0;
+    g_f835AA6BC |= 1;
+    int* pTable = (int*)sub_82381650(0x10, 0, Glob_8209EF68, 0x56);
+    if (pTable == 0)
+    {
+        g_f835AA6C0 = 0;
+        return *(std::vector<sCharacterModel>*)0;
+    }
+    pTable[1] = 0;
+    pTable[2] = 0;
+    pTable[3] = 0;
+    sub_82389AE0();
+    g_f835AA6C0 = (int)pTable;
+    return *(std::vector<sCharacterModel>*)pTable;
+}
 
 // retail 823899C0: the model name for a character id.
 Fun_Runtime::cStringc cGameManager::Virtual_174(DWORD nCharacterId)

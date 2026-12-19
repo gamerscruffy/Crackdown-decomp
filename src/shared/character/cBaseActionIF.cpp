@@ -1,0 +1,122 @@
+// cBaseActionIF (z:\rtw\depts\prog\libraries\shared\character\cBaseActionIF.h) - raw-offset functional pass.
+// this+0x10 = owning character interface; character+0x104 = character object. Asserts (L"Character") compiled out.
+
+#include "fundamental/Vector.h"
+using namespace Fun_Runtime;
+#define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
+
+extern char sub_822DEE38(void* pThis);
+
+// retail 822DF360 - PROVISIONAL name: true unless the character is flagged and moving laterally slower than threshold
+bool AI_cBaseActionIF_IsMovingOrNotFlagged_822DF360(char* pThis)
+{
+    char* pChar = *(char**)(pThis + 0x10);
+    char* pObj = *(char**)(pChar + 0x104);
+    if ((pObj[0x53C] & 0x40) == 0 || (pChar[0x495] & 4) != 0)
+        return true;
+    char* pVec = ((char*(*)(void*))VSLOT(*(void**)(pChar + 0x104), 0xBC))(*(void**)(pChar + 0x104));
+    float f = *(float*)(pVec + 4);
+    if (f < 0.0f)
+        f = -f;
+    return 0.26f < f;
+}
+
+// retail 822DF3F0 - PROVISIONAL name: true when 822DEE38 holds and the character vector at +0x1360 has squared length > 0.0001
+bool AI_cBaseActionIF_HasInput_822DF3F0(char* pThis)
+{
+    char* pObj = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+    if (sub_822DEE38(pThis) != 0)
+    {
+        const Vec3* pV = (const Vec3*)(((unsigned)pObj + 0x1360) & 0xFFFFFFF0);
+        __vector4 vDot = XMVector3Dot(pV->m_Vector, pV->m_Vector);
+        if (0.0001f < vDot.x)
+            return true;
+    }
+    return false;
+}
+
+// retail 822E14F0 - PROVISIONAL name: sets flag +0x6E and issues virtual 0x434 with (virtual 0x2C0 << 16 | this+0x24)
+void AI_cBaseActionIF_Issue_822E14F0(char* pThis)
+{
+    pThis[0x6E] = 1;
+    void* pObj = *(void**)(*(char**)(pThis + 0x10) + 0x104);
+    int nHi = ((int(*)(void*))VSLOT(pObj, 0x2C0))(pObj);
+    ((void(*)(void*, unsigned, int))VSLOT(pObj, 0x434))(pObj, (nHi << 16) | *(unsigned*)(pThis + 0x24), 1);
+}
+
+// ---- cStateMachine2 (Fundamental/cStateMachine2.h) instance helpers used by the action classes ----
+extern char Glob_82E52A21[];   // retail 82E52A21 (idle-state marker)
+extern void sub_822DFD78();    // retail 822DFD78 (default state callback)
+extern void sub_82299000();    // retail 82299000 (default state data)
+
+// retail 822DEF40 - PROVISIONAL name: reset the state machine to the idle state (if not there already) then call virtual 0x4C
+void AI_cStateMachine2_ResetToIdle_822DEF40(int* pThis)
+{
+    if ((char*)pThis[1] != Glob_82E52A21)
+    {
+        ((void(*)())pThis[3])();
+        pThis[1] = (int)Glob_82E52A21;
+        pThis[3] = (int)sub_822DFD78;
+        pThis[2] = (int)sub_82299000;
+        pThis[8] = pThis[8] & 0xBFFFFFFF;
+    }
+    ((void(*)(void*))VSLOT(pThis, 0x4C))(pThis);
+}
+
+// retail 822DF0F8 - PROVISIONAL name: if flag bit30 is set, reset to idle and call virtual 0x4C; else clear short at +0x1A
+void AI_cStateMachine2_ClearOrReset_822DF0F8(int* pThis)
+{
+    if (((unsigned)pThis[8] >> 0x1E & 1) == 0)
+    {
+        *(short*)((char*)pThis + 0x1A) = 0;
+    }
+    else
+    {
+        if ((char*)pThis[1] != Glob_82E52A21)
+        {
+            ((void(*)())pThis[3])();
+            pThis[1] = (int)Glob_82E52A21;
+            pThis[2] = (int)sub_82299000;
+            pThis[3] = (int)sub_822DFD78;
+            pThis[8] = pThis[8] & 0xBFFFFFFF;
+        }
+        ((void(*)(void*))VSLOT(pThis, 0x4C))(pThis);
+    }
+}
+
+// retail 822F7E20 - PROVISIONAL name: clear flag +0x40 and issue virtual 0x434 with (virtual 0x2C0 & 0xFFFF) << 16 | (character flag bit7 ? 2 : 1)
+void AI_cBaseActionIF_IssueStance_822F7E20(char* pThis)
+{
+    pThis[0x40] = 0;
+    char* pObj = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+    unsigned char bFlags = (unsigned char)pObj[0x234D];
+    unsigned nHi = ((unsigned(*)(void*))VSLOT(pObj, 0x2C0))(pObj);
+    void* pObj2 = *(void**)(*(char**)(pThis + 0x10) + 0x104);
+    ((void(*)(void*, unsigned, int))VSLOT(pObj2, 0x434))(pObj2, ((nHi & 0xFFFF) << 16) | (unsigned)(((bFlags & 0x80) == 0 ^ 1) + 1), 1);
+}
+
+extern void sub_822DB8B8(void* pChar);
+
+// retail 82313550 - PROVISIONAL name: begin state 0x1B on the owning character, then force the state machine to idle and set flags
+char AI_cStateMachine2_EnterState1B_82313550(char* pThis)
+{
+    if (((unsigned)*(int*)(pThis + 0x20) >> 0x1E & 1) == 0)
+    {
+        sub_822DB8B8(*(void**)(pThis + 0x10));
+    }
+    char* pChar = *(char**)(pThis + 0x10);
+    unsigned short nVal = *(unsigned short*)(pThis + 0x18);
+    pChar[0x49F] = 0x1B;
+    *(unsigned short*)(pChar + 0x116) = nVal;
+    if (*(char**)(pThis + 4) != Glob_82E52A21)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        *(char**)(pThis + 4) = Glob_82E52A21;
+        *(void**)(pThis + 8) = (void*)sub_82299000;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+    }
+    pThis[0x58] = 1;
+    pThis[0x59] = 1;
+    pThis[0x5B] = 0;
+    return 1;
+}

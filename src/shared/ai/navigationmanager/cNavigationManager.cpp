@@ -64,3 +64,130 @@ public:
 
 // retail 82B01190: cNavigationManager inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNavigationManager_cScriptHost(*cNavigationManager::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+extern void sub_8213C638(void* pStr);                       // cString::cString(const char*) default form
+extern void* sub_821C4908(void* pThis, void* pName, int n); // retail 821C4908 (lookup by name)
+extern void sub_8213BFF8(void* pStr, int bBuilt, int nSize);
+extern void sub_821EA660(void* pObj);
+
+// retail 821C47A0 - PROVISIONAL name: look up the default-named entry and release it unless its +0x14 state is 1
+void AI_cNavigationManager_ReleaseDefault_821C47A0(void* pThis)
+{
+    char aStr[0x20];
+    sub_8213C638(aStr);
+    void* pObj = sub_821C4908(pThis, aStr, 0);
+    sub_8213BFF8(aStr, 1, 0);
+    if (pObj != 0 && *(int*)((char*)pObj + 0x14) != 1)
+        sub_821EA660(pObj);
+}
+
+extern void sub_8213C1C0(void* pDst, void* pSrc, int nPos, int nCount); // std::string::assign(substr)
+extern int sub_821CF540(void* pStr, const void* pWide);                 // compare with wide literal
+extern void* sub_821C4CF0(void* pThis);
+extern void sub_821EA5C0(void* pObj, int n);
+extern void sub_821EA798(void* pObj, void* pName);
+extern void* sub_821E9310(void* pThis, void* pName);
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+extern char Glob_8207EF9C[];   // retail 8207EF9C (wide literal L"mission")
+extern char Glob_8207EE70[];   // retail 8207EE70 (source file path string)
+extern char Vtbl_8207FB70[];
+
+// retail 821C4908 - PROVISIONAL name: find (or create when bCreate) a mission entry by name
+void* AI_cNavigationManager_FindEntry_821C4908(char* pThis, char* pName, unsigned char bCreate)
+{
+    char aStr[0x20];
+    bool bPrefix = false;
+    bool bIsMission = false;
+    if (*(unsigned*)(pName + 0x14) > 6)
+    {
+        bPrefix = true;
+        sub_8213BFF8(aStr, 0, 0);
+        sub_8213C1C0(aStr, pName, 0, 7);
+        if (sub_821CF540(aStr, Glob_8207EF9C) == 0)
+            bIsMission = true;
+    }
+    if (bPrefix)
+        sub_8213BFF8(aStr, 1, 0);
+    if (bIsMission)
+    {
+        int* p = (int*)sub_821C4CF0(pThis);
+        if (p == 0 && bCreate != 0)
+        {
+            p = (int*)sub_82381650(0xA0, 0x26, Glob_8207EE70, 0x4A2);
+            if (p != 0)
+            {
+                sub_821EA5C0(p, 1);
+                p[0] = (int)Vtbl_8207FB70;
+                p[0x1C] = 0;
+                p[0x1D] = 0;
+                p[0x1E] = 0;
+                p[0x20] = 0;
+                p[0x21] = 0;
+                p[0x22] = 0;
+                *(char*)(p + 0x24) = 0;
+            }
+            sub_821EA798(p, pName);
+            if (*(int**)(pThis + 0x60) != 0)
+                **(int***)(pThis + 0x60) = p;
+            *(int*)(pThis + 0x60) = *(int*)(pThis + 0x60) + 4;
+        }
+        return p;
+    }
+    return sub_821E9310(*(void**)(pThis + 0x54), pName);
+}
+
+extern char* g_pUnknown82DE2368; // cAiManager instance
+extern void sub_821C4A80(void* pGraphs, int nA, int nB);
+extern void sub_821EAD98(void* pList, void* pEntry);
+extern void sub_821EA9D8(void* pEntry, void* pArg);
+
+// retail 821C4820 - PROVISIONAL name: look up the default entry, set its +8 value and advance its state to 4
+void AI_cNavigationManager_UpdateDefault_821C4820(void* pThis, int nUnused, int nValue)
+{
+    char aStr[0x20];
+    sub_8213C638(aStr);
+    char* pObj = (char*)AI_cNavigationManager_FindEntry_821C4908((char*)pThis, aStr, 0);
+    sub_8213BFF8(aStr, 1, 0);
+    *(int*)(pObj + 8) = nValue;
+    sub_821C4A80(*(void**)(g_pUnknown82DE2368 + 0x158), *(int*)(pObj + 4), nValue);
+    sub_821EAD98(*(void**)(*(char**)(g_pUnknown82DE2368 + 0x158) + 0x140), pObj);
+    int nState = *(int*)(pObj + 0x14);
+    if (nState == 2 || nState == 1)
+    {
+        *(int*)(pObj + 0x14) = 4;
+        pObj[0x10] = 0;
+        sub_821EA9D8(pObj, pObj + 0x40);
+    }
+    else if (nState == 8)
+    {
+        *(int*)(pObj + 0x14) = 4;
+        pObj[0x10] = 0;
+        sub_821EA660(pObj);
+    }
+}
+
+extern unsigned sub_82186A98(void* pNode);
+extern int* sub_82186C88(void* pNode, unsigned nIndex);
+
+// retail 821C46B0 - PROVISIONAL name: scan a graph node's neighbour list (nodes are 0x14 bytes) for the entry matching the given node
+int* AI_cNavigationManager_FindNeighbour_821C46B0(int* pRef)
+{
+    char* pGraph = *(char**)(pRef + 1);
+    unsigned nIdx = 0;
+    int nOff = pRef[0] * 4;
+    unsigned nNode = *(unsigned*)(*(int*)(pGraph + 0x3C) + nOff);
+    if (sub_82186A98((char*)((((nNode + (nNode & 0x3FFFFFFF) * 4) & 0x3FFFFFFF) * 4) + *(unsigned*)(pGraph + 0x18))) != 0)
+    {
+        do
+        {
+            nNode = *(unsigned*)(*(int*)(pGraph + 0x3C) + nOff);
+            int* pLink = sub_82186C88((char*)((((nNode + (nNode & 0x3FFFFFFF) * 4) & 0x3FFFFFFF) * 4) + *(unsigned*)(pGraph + 0x18)), nIdx);
+            if (*(int*)(*pLink * 4 + *(int*)(pLink[1] + 0x3C)) * 0x14 + *(int*)(pLink[1] + 0x18) ==
+                *(int*)(*(int*)(pGraph + 0x38) + nOff) * 0x14 + *(int*)(pGraph + 0x18))
+                return pLink;
+            nIdx++;
+            nNode = *(unsigned*)(*(int*)(pGraph + 0x3C) + nOff);
+        } while (nIdx < sub_82186A98((char*)((((nNode + (nNode & 0x3FFFFFFF) * 4) & 0x3FFFFFFF) * 4) + *(unsigned*)(pGraph + 0x18))));
+    }
+    return 0;
+}

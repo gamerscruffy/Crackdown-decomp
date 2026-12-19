@@ -169,3 +169,78 @@ void* XL_SingletonInstance_82459BD8()
     static void* s_pInstance = XL_Build_82459BD8();
     return s_pInstance;
 }
+
+extern char Vtbl_820ACA24[];
+extern char Vtbl_820ACA18[];
+extern char Vtbl_820ACA1C[];
+extern char Vtbl_820ACA2C[];
+extern void sub_8243C318(void* pThis);
+extern int sub_82744568(int n); // retail 82744568 (import thunk)
+
+// retail 82693218 (object size 0x90, virtual-base layout)
+static __forceinline void* XL_Build_82693218()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Live/Utility/XL_U_cSingleton.h", 0x2f) char[0x90];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[1] = Vtbl_820ACA24;
+    sub_8243C318(pMem + 0x23);
+    ((void**)pMem)[0] = Vtbl_820ACA18;
+    int off = *(int*)((char*)((void**)pMem)[1] + 4);
+    *(void**)((char*)pMem + off + 4) = Vtbl_820ACA1C;
+    *(int*)((char*)pMem + off) = off - 0x88;
+    ((void**)pMem)[0x19] = Vtbl_820ACA2C;
+    pMem[0x1B] = 0;
+    pMem[0x1C] = 0;
+    pMem[0x1D] = 0;
+    pMem[0x1F] = 0;
+    pMem[0x20] = 0;
+    pMem[0x21] = 0;
+    *((char*)pMem + 9) = 0;
+    *(char*)(pMem + 2) = 0;
+    pMem[0x18] = sub_82744568(2);
+    return pMem;
+}
+
+void* XL_SingletonInstance_82693218()
+{
+    static void* s_pInstance = XL_Build_82693218();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E5958[];
+extern char Vtbl_820ACA34[];
+extern char Vtbl_820ACA38[];
+extern char Vtbl_820AC9D8[];
+
+// retail 82693340 (object size 0x70)
+static __forceinline void* XL_Build_82693340()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Live/Utility/XL_U_cSingleton.h", 0x2f) char[0x70];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E5958;
+    sub_8243C318(pMem + 1);
+    ((void**)pMem)[0] = Vtbl_820ACA34;
+    ((void**)pMem)[1] = Vtbl_820ACA38;
+    pMem[4] = 0;
+    pMem[5] = 0;
+    pMem[6] = 0;
+    pMem[7] = 0;
+    ((void**)pMem)[0x13] = Vtbl_820AC9D8;
+    pMem[0x15] = 0;
+    pMem[0x16] = 0;
+    pMem[0x17] = 0;
+    pMem[0x19] = 0;
+    pMem[0x1A] = 0;
+    pMem[0x1B] = 0;
+    pMem[8] = 0;
+    pMem[2] = 0;
+    return pMem;
+}
+
+void* XL_SingletonInstance_82693340()
+{
+    static void* s_pInstance = XL_Build_82693340();
+    return s_pInstance;
+}

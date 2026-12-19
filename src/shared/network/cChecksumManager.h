@@ -14,6 +14,8 @@ public:
     // PROVISIONAL name. Retail 8231B0D0: takes the manager's lock, allocates a 0x28-byte record that points back to
     // the object, stores it at object+0x40 and appends it to the manager's list.
     bool RegisterObject(cNetRoleObject* pObject);
+    // PROVISIONAL name. Retail 8231BA58: debug-print of the manager state (empty printer 82299000 in retail).
+    void DebugPrint(void* pPrinter, char* pLines);
 };
 
 extern cChecksumManager g_ChecksumManager;  // retail 82BAEB78 PROVISIONAL name

@@ -161,3 +161,48 @@ cAnimationProfile* cAnimationProfile::RequestProfile(const char* pName)
     RWS::SendMsg(msg);
     return (cAnimationProfile*)msg.pData;
 }
+
+// ---- raw-offset functional pass: constructor (retail 82213C20; called by MakeNew 82213A50) ----
+extern void sub_82248A90(void* p);   // per-slot init A (2 entries, stride 0xC at +0x28)
+extern void sub_82248C68(void* p);   // per-slot init B (2 entries, stride 0xC at +0x40)
+extern void sub_82321728(void* pMgr, const void* pName, void* pCallback, int a, const void* pHelp, const void* pArgs, int b, int c); // Cmd::cConsoleCommand::Add
+extern char Glob_82E0736C[];
+extern char Glob_82084770[];
+extern char Glob_8208474C[];
+extern char Glob_82084740[];
+extern char Vtbl_82084A58[];
+extern char Vtbl_82084A94[];
+extern char Vtbl_82080E3C[];
+extern void sub_82213BD8();
+
+// PROVISIONAL name: cAnimationProfile constructor; registers the L"anim" console command
+void* AI_cAnimationProfile_Construct_82213C20(int* p)
+{
+    p[1] = 0;
+    p[2] = 0;
+    int* pA = p + 10;
+    p[3] = 0;
+    p[4] = 0;
+    p[5] = 0;
+    p[6] = (int)Vtbl_82080E3C; // base-class vtable (inlined base constructor)
+    p[7] = 1;
+    p[0] = (int)Vtbl_82084A58;
+    p[6] = (int)Vtbl_82084A94;
+    p[8] = 0;
+    *(short*)(p + 9) = 0;
+    *(short*)((char*)p + 0x26) = 0;
+    for (int i = 1; i >= 0; i--)
+    {
+        sub_82248A90(pA);
+        pA += 3;
+    }
+    int* pB = p + 0x10;
+    for (int i = 1; i >= 0; i--)
+    {
+        sub_82248C68(pB);
+        pB += 3;
+    }
+    p[0x16] = 0;
+    sub_82321728(Glob_82E0736C, Glob_82084770, (void*)sub_82213BD8, 0, Glob_8208474C, Glob_82084740, 0, 0);
+    return p;
+}

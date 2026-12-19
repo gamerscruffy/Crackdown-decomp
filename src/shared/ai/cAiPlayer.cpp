@@ -842,3 +842,200 @@ Fun_Runtime::RetVal cAiPlayer::Term()
     sub_8214D9E0(this);
     return sub_821544E8(this);
 }
+
+// ---- raw-offset event posters (owner cAiPlayer; PROVISIONAL free-function form) ----
+#define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
+extern void* sub_82140960(void* pPool, int nSize);
+extern void sub_82140A40(void* pMgr, void* pEvent);
+extern void sub_8213FFB0(void* pEvt, void* pSubject, void* pObject, void* pOther); // cObjectApproachingEvent ctor
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern void* g_pClass_8309E218;
+extern void* g_pClass_82E5252C;
+
+// retail 82154FC0 - PROVISIONAL name: posts cObjectApproachingEvent for pOther
+void AI_cAiPlayer_PostObjectApproaching_82154FC0(char* pThis, char* pOther)
+{
+    char* pObj = 0;
+    char* pDirect = (char*)((char*(*)(void*))VSLOT(pOther, 0x23C))(pOther);
+    if (pDirect == 0)
+    {
+        if (((char(*)(void*, void*))VSLOT(pOther + 0x34, 4))(pOther + 0x34, g_pClass_8309E218) != 0)
+        {
+            char* pSub = *(char**)(*(char**)(pOther + 0xC40) + 0xBC);
+            if (pSub != 0 && pSub != (char*)0x20)
+            {
+                char* pAdj = *(char**)(*(char**)(pOther + 0xC40) + 0xBC);
+                pAdj = pAdj ? pAdj - 0x20 : 0;
+                if (((char(*)(void*, void*))VSLOT(pAdj + 0x34, 4))(pAdj + 0x34, g_pClass_82E5252C) != 0)
+                {
+                    char* pRaw = *(char**)(*(char**)(pOther + 0xC40) + 0xBC);
+                    pObj = pRaw ? pRaw - 0x20 : 0;
+                }
+            }
+        }
+    }
+    else
+    {
+        pObj = (char*)((char*(*)(void*))VSLOT(pOther, 0x23C))(pOther);
+    }
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x60);
+        if (pEvt)
+            sub_8213FFB0(pEvt, pThis ? pThis + 0x20 : 0, pObj, pOther);
+        sub_82140A40(pMgr, pEvt);
+    }
+}
+
+extern void sub_82140718(float fValue, void* pEvt, int nType, void* pSubject);
+extern int Glob_82D7AFFC[];
+extern char Vtbl_8207C330[], Vtbl_8207C368[], Vtbl_820C49A0[], Vtbl_8207C2F0[];
+extern float g_f83071084;
+
+// retail 82155110 - PROVISIONAL name: sound-category handler; posts cSoundEvent (type 0x12 / 0x19) from a sound-table entry
+void AI_cAiPlayer_OnSound_82155110(char* pThis, int* pA, int nB, short nC)
+{
+    ((void(*)(void*))VSLOT(*(void**)(pThis + 0x9D8), 0x2C))(*(void**)(pThis + 0x9D8));
+    if (*pA == 2 && nB == 9 && nC == 4)
+    {
+        *(float*)(pThis + 0x9F0) = g_f83071084;
+        *(int*)(pThis + 0x9F4) = *(int*)(pThis + 0x9F4) + 1;
+    }
+    if (nC < 0 || nC > 0x7F)
+        return;
+    char* pEntry = (char*)Glob_82D7AFFC[nC * 2];
+    if (pEntry == 0)
+        return;
+    int nKind = *(int*)(pEntry + 0x28);
+    int nType;
+    char* pVtbl;
+    char* pMgr;
+    if (nKind == 1)
+    {
+        char* pVeh = *(char**)(pThis + 0x124);
+        pVeh = pVeh ? pVeh - 0x20 : 0;
+        if ((pVeh[0x18C0] & 1) != 0)
+            return;
+        char bOk = ((char(*)(void*))VSLOT(pThis, 0x194))(pThis);
+        pMgr = g_pAIEventMgr_82DE23A4;
+        if (bOk == 0)
+            return;
+        nType = 0x12;
+        pVtbl = Vtbl_8207C330;
+    }
+    else
+    {
+        if (nKind != 2)
+            return;
+        char bOk = ((char(*)(void*))VSLOT(pThis, 400))(pThis);
+        pMgr = g_pAIEventMgr_82DE23A4;
+        if (bOk == 0)
+            return;
+        nType = 0x19;
+        pVtbl = Vtbl_8207C368;
+    }
+    if (*(unsigned*)(pMgr + 0xA8) > 0x5DB)
+        return;
+    int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x44);
+    if (p)
+    {
+        sub_82140718(*(float*)(pEntry + 0x24), p, nType, pThis + 0x20);
+        p[0] = (int)pVtbl;
+        p[7] = (int)Vtbl_820C49A0;
+        p[5] = (int)Vtbl_8207C2F0;
+    }
+    sub_82140A40(pMgr, p);
+}
+
+extern void sub_8213FE38(void* pEvt, int nType, void* pSubject);
+extern void sub_821401A8(void* pEvt, void* pSubject, int nFlag); // cEjectedFromVehicleEvent ctor
+extern void sub_82157CC8(void* pThis);
+extern void sub_82157C08(void* pThis);
+extern char Vtbl_8207C914[], Vtbl_8207C938[];
+
+static void AiPlayer_PostBaseEvent(char* pMgr, char* pThis, int nType, char* pVtbl)
+{
+    int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+    if (p)
+    {
+        sub_8213FE38(p, nType, pThis + 0x20);
+        p[0] = (int)pVtbl;
+        p[5] = (int)Vtbl_8207C2F0;
+        p[7] = (int)Vtbl_820C49A0;
+    }
+    sub_82140A40(pMgr, p);
+}
+
+// retail 821552F8 - PROVISIONAL name: state-change handler (nA=state group, nB, nC)
+void AI_cAiPlayer_OnStateChange_821552F8(char* pThis, int nA, int nB, int nC)
+{
+    ((void(*)(void*))VSLOT(*(void**)(pThis + 0x9D8), 0x28))(*(void**)(pThis + 0x9D8));
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (nA == 2)
+    {
+        if (nB == 6 && nC == 3 && *(unsigned*)(pMgr + 0xA8) < 0x5DC)
+            AiPlayer_PostBaseEvent(pMgr, pThis, 0x2F, Vtbl_8207C914);
+    }
+    else if (nA == 3)
+    {
+        if (nB == 6 && nC == 3 && *(unsigned*)(pMgr + 0xA8) < 0x5DC)
+            AiPlayer_PostBaseEvent(pMgr, pThis, 0x30, Vtbl_8207C938);
+    }
+    else if (nA == 4)
+    {
+        if (nB == 0x11 && nC == 3 && *(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x50);
+            if (pEvt)
+                sub_821401A8(pEvt, pThis + 0x20, 0);
+            sub_82140A40(pMgr, pEvt);
+        }
+    }
+    else if (nA == 1 && nC == 4)
+    {
+        if (nB == 2)
+        {
+            if (pThis[0xA81] != 0 && (pThis[0xA78] != 0 || pThis[0xA79] != 0))
+                sub_82157CC8(pThis);
+        }
+        else if (nB == 3 && pThis[0xA80] != 0 && pThis[0xA44] != 0)
+            sub_82157C08(pThis);
+    }
+}
+
+extern char Vtbl_8207C1AC[];
+
+// retail 8214D4E8 - PROVISIONAL name: sound handler override; counts down +0xB90 and posts event 0x78 at zero, then chains to 82155110
+void AI_cAiPlayer_OnSoundOverride_8214D4E8(char* pThis, int* pA, int nB, short nC)
+{
+    if (*pA == 2 && nB == 9 && nC == 4 && *(unsigned*)(pThis + 0xB90) != 0 && *(int*)(pThis + 0x9AC) != 0)
+    {
+        int nBegin = *(int*)(pThis + 0x9AC);
+        int nEnd = *(int*)(pThis + 0x9B0);
+        if (((nEnd - nBegin) >> 2) != 0)
+        {
+            char* pLast = *(char**)(nEnd - 4);
+            if (pLast != 0 && pLast[0x8A] != 0 && pLast[0x7C] == 0)
+            {
+                int nCount = *(int*)(pThis + 0xB90) - 1;
+                *(int*)(pThis + 0xB90) = nCount;
+                char* pMgr = g_pAIEventMgr_82DE23A4;
+                if (nCount == 0 && *(unsigned*)(pMgr + 0xA8) < 0x5DC)
+                {
+                    int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+                    if (p)
+                    {
+                        sub_8213FE38(p, 0x78, pThis + 0x20);
+                        p[0] = (int)Vtbl_8207C1AC;
+                        p[5] = (int)Vtbl_8207C2F0;
+                        p[7] = (int)Vtbl_820C49A0;
+                    }
+                    sub_82140A40(pMgr, p);
+                }
+            }
+        }
+    }
+    AI_cAiPlayer_OnSound_82155110(pThis, pA, nB, nC);
+}
