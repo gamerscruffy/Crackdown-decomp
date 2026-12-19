@@ -511,3 +511,37 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 821C07E0..821CA648 (InterestingObject type XML property readers, helpers 821C0778/821C07E0): owner type classes unnamed/unmodeled
 - 82690470/82690AF0/82697018: XUIFE_U_cObserverSet.h iterator/refcounted observer notify (virtual-base thunk, STL); needs cObserverSet model
 - 82584148: VoA playback in unmodeled big class (+0x54d0 state); owner unknown
+- 8253EE50 FileListThread starter: owner file unknown; thread proc 8253E918 and globals 82C63190/82C6321C/82C63334/82DE3F9A unmodeled (called by 82324A40 frontend).
+- 8253C640 ResCache log opener: inline std::wstring concat + 8253B268 unmodeled owner.
+- 82549EB0 cQList<12-byte T,61,0> ctor: element type unknown; owner is 825458E0 (Player-related, 1272 B, unmodeled).
+- 82375070 ring-buffer alloc on object with +0x83AB4..0x83AC4 (owner unmodeled, shared by Satchel/HWProjectile Init); 82374EE8 adjustor thunk this-0x18 vcall 0x58 (owner unknown).
+- 82337388 (crowd transition queue push, 64-byte VMX-aligned record copies) and 823434E8 (VMX plane test), 82335D98 (CrowdThreatManager ctor, 3 vtables) deferred.
+- 82335750 (crowdCache init): needs stack config struct {2,1000,5 floats at 8206F4AC/82BAA140/820727DC/82071880/82070E6C}; no tool to read .rdata floats.
+- 823355F8 (crowdCache init): same unreadable stack config + VMX fill loop as 82335750.
+- 82332488 (crowd concat file reader: stream-chunk read via cMemoryBlock + file handle table 82D805F0) deferred.
+- 8241C718 (XL_cSession, virtual-base thunk + refcounted ptr 8241DF40/8245B9B8) deferred; Live (XL_*) smalls probably same.
+- 82428EC0 (XL_cStatistics async-op MakeNew: virtual-base ctor inline, refcount) deferred; XL_* Live smalls share this pattern (model the async-op base first).
+- RESOLVED: 82332488/823458B8/82335750/823355F8 done (crowdConcatRead.h, crowdCacheRTW.cpp).
+- HUD_cTimer.h family (823DBB28 ctor w/ 5 vtables, 824078E8 inline wstring + 0xC callback holder via 82407DD0): unmodeled HUD timer base; 82300AD8 cBaseActionIF (class unmodeled in src/shared/character).
+- 82333538 (220 B): VMX (lvlx/vrlimi128) crowd step; skipped.
+- 82362010 (208 B): multi-vtable ctor of a cWeapon-derived class (grenade); vtables unmodeled; skipped.
+- 82366880 (224 B): vtable-heavy grenade ctor; skipped.
+- 8234C5A0 (144 B): unknown owner (IsActiveAndHasTarget class), writable float globals, float arg in f1; skipped.
+- 823007B8 (132 B): state-machine step storing unnamed gap_ function pointers (82302808, 82299000); skipped.
+- 82304E30 (172 B): action-state class (same family as 823007B8, cBaseActionIF unmodeled); skipped.
+- 8231D9D8 (116 B): std::allocator<wchar_t>::allocate with _Raise length error; STL template, skipped.
+- 8231BC58/8231CDB8/8231F308 (Memory.cpp hint): STL locale/facet internals; skipped.
+- 8243B900 (136 B): XL_U_cStream factory; callees 829296E0/8243B988 unnamed/todo; skipped.
+- 8247C270 (180 B): inline std::string temp + vector push_back (cScalerManager); skipped.
+- 82445360 (224 B): cAchievement copy-assign; class unmodeled, three inline std::string assigns; skipped.
+- 8243F5C0 (128 B): cAchievementSetCache map insert; callees 82457FA0/8244A368/8245B9B8 unnamed; skipped.
+- Family: action-state enter handlers (set char+0x49E state byte, +0x114 = this+0x18): 823007B8, 82304E30, 82314BA8 (+HandSmall13/6 precedents). Needs the cStateMachine2/cBaseActionIF state base modeled before writing.
+- 8233F0B0 (220 B): VMX vupkd3d; skipped.
+- 82624C10 (192 B): XUIFE_XUI_cVideo singleton with vtable 8209EE30 + unnamed ctor 82B672E4 (sibling of done 82624CD0); skipped.
+- 82690F68 (136 B): XUIFE element child-by-name lookup via std::map find (82692260/823839D0); skipped.
+- 82690470 (196 B): cObserverSet list insert; callees 82695470/82694E80/82682EF0/82699C70 unnamed; skipped.
+- 826542E8 (180 B): splash screen-order lookup; calls unnamed Xam import thunk 82B67024; skipped.
+- 8268CD00 (284 B): XUIFE singleton with 2 inlined std::list sentinels + 8267EAD8 x3; deferred (needs list node idiom).
+- 82690910/82690FF0 (316 B): XUIFE singleton with multi-stage virtual-base vtable stores and stored fn pointer 826696B0; deferred.
+- 82691130 (280 B): singleton storing 4 callback addresses of todo fns (826723A8/826725F8/826723E0/82672430); deferred until callbacks are modeled.
+- 82691308 (248 B): same callback-address singleton pattern (82672C70/82672C98/82672D00).

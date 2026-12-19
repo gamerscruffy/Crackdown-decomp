@@ -52,6 +52,11 @@ extern void sub_82339ED0();                                   // retail 82339ED0
 extern void sub_82344F08();                                   // retail 82344F08, declared only
 extern void* sub_82342C80(void* pMem);                        // retail 82342C80, constructor of the manager, declared only
 extern void sub_82346E28(void* pQueue);                       // retail 82346E28, declared only
+#include "fundamental/cThread.h"
+extern HANDLE g_hCrowdDoneEvent_82BAEFA8;                     // retail 82BAEFA8
+extern HANDLE g_hCrowdWorkEvent_82BAEFB0;                     // retail 82BAEFB0
+extern void sub_82335928();                                   // retail 82335928, declared only
+extern void sub_82343B50();                                   // retail 82343B50, declared only
 
 // retail 8232FA40 - PROVISIONAL name: resets the crowd init block, then walks the manager's active-character index list (+0x6370, data at +0x6380) running sub_82331AD0 for each active one, empties the list and, if the player's world state exists, refreshes the range-squared global and runs the two follow-up updates.
 void CrowdPhysicsManager_Reset_8232FA40()
@@ -305,6 +310,35 @@ void CrowdPhysicsManager_AddSample_82336020(char* pThis, __vector4 vPos, int nVa
     } while (nIndex < 0x32);
 }
 
+// retail 823375E0 - PROVISIONAL name: initialises a crowd handle block (+0 flag = 0, +4 = 3.0f, +8 = threat manager, +0xC = physics manager, +0x10 = transition manager), creating each singleton on demand.
+char* CrowdThreatManager_Create_82335F28();
+char* CrowdTransitionManager_Construct_82340640(char* pThis);
+char* CrowdHandle_Init_823375E0(char* pThis)
+{
+    *(float*)(pThis + 4) = 3.0f;
+    *pThis = 0;
+    *(char**)(pThis + 8) = CrowdThreatManager_Create_82335F28();
+    if (g_pCrowdPhysicsManager_82DE2624 == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+        if (pMem == 0)
+            g_pCrowdPhysicsManager_82DE2624 = 0;
+        else
+            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+    }
+    *(char**)(pThis + 0xC) = g_pCrowdPhysicsManager_82DE2624;
+    if (g_pCrowdTransitionManager_82DE261C == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0xFC00, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Transitions/cCrowdTransitionManager.cpp", 0x45);
+        if (pMem == 0)
+            g_pCrowdTransitionManager_82DE261C = 0;
+        else
+            g_pCrowdTransitionManager_82DE261C = CrowdTransitionManager_Construct_82340640(static_cast<char*>(pMem));
+    }
+    *(char**)(pThis + 0x10) = g_pCrowdTransitionManager_82DE261C;
+    return pThis;
+}
+
 // retail 82338BF8 - PROVISIONAL name: when the player's world state exists, the crowd is enabled, the magic value is 0xACED0FF0 and the ready flag is set, and the target setting (82F5A224) differs from the current one (82F5A228), copies it over and rebuilds the crowd (82339ED0, 82344F08, Reset).
 void CrowdPhysicsManager_ApplySetting_82338BF8()
 {
@@ -362,6 +396,40 @@ void CrowdTransitionManager_Shutdown_82340708(char* pThis)
     CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0xFA90));
 }
 
+extern char* g_pCrowdHandle_82DE2618;                         // retail 82DE2618 (lazily created 0x14-byte handle block)
+extern char g_bCrowd_82DE2622;                                // retail 82DE2622
+
+// retail 82342E58 - PROVISIONAL name: physics manager start-up (run once, guarded by the flag at +0x60): caches the threat manager (+0x6B50), the crowd handle block (+0x6B54, created on demand) and the transition manager (+0x6B58), clears 82DE2622, trims the active list at +0x6370, sets the flag and zeroes +0x6B60. Returns 1 when it ran, else 0.
+int CrowdPhysicsManager_Start_82342E58(char* pThis)
+{
+    if (*(pThis + 0x60) != 0)
+        return 0;
+    *(char**)(pThis + 0x6B50) = CrowdThreatManager_Create_82335F28();
+    if (g_pCrowdHandle_82DE2618 == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0x14, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Crowd/crowdSteeringRTW.cpp", 0x82);
+        if (pMem == 0)
+            g_pCrowdHandle_82DE2618 = 0;
+        else
+            g_pCrowdHandle_82DE2618 = CrowdHandle_Init_823375E0(static_cast<char*>(pMem));
+    }
+    *(char**)(pThis + 0x6B54) = g_pCrowdHandle_82DE2618;
+    if (g_pCrowdTransitionManager_82DE261C == 0)
+    {
+        void* pMem = Fun_Runtime::FunMalloc(0xFC00, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Transitions/cCrowdTransitionManager.cpp", 0x45);
+        if (pMem == 0)
+            g_pCrowdTransitionManager_82DE261C = 0;
+        else
+            g_pCrowdTransitionManager_82DE261C = CrowdTransitionManager_Construct_82340640(static_cast<char*>(pMem));
+    }
+    *(char**)(pThis + 0x6B58) = g_pCrowdTransitionManager_82DE261C;
+    g_bCrowd_82DE2622 = 0;
+    CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0x6370));
+    *(pThis + 0x60) = 1;
+    *(int*)(pThis + 0x6B60) = 0;
+    return 1;
+}
+
 // retail 82342F60 - PROVISIONAL name: shuts down the physics manager's per-run state when its active flag (+0x60) is set: resets the lists at +0x3B0, +0x80 and +0x6370, clears the flag and the byte pointed to by +0x6B54 and runs the two cleanup calls when +0x6B58 / +0x6B50 are set. Returns whether it was active.
 int CrowdPhysicsManager_Shutdown_82342F60(char* pThis)
 {
@@ -379,6 +447,37 @@ int CrowdPhysicsManager_Shutdown_82342F60(char* pThis)
     sub_823BEDD0(pList, reinterpret_cast<int>(pThis) + 0x90, (*pList - (reinterpret_cast<int>(pThis) + 0x90)) >> 2);
     CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0x6370));
     return 1;
+}
+
+// retail 82344E50 - PROVISIONAL name: body of the "Crowd Sync Work Thread". Loops forever: waits (INFINITE) on the work event 82BAEFB0 when it is set up, waits until the current thread is registered and its flag byte (+9) is clear, runs the per-frame sync 82335928, lazily creates the physics manager, runs 82343B50 and signals the done event 82BAEFA8.
+void CrowdPhysicsManager_SyncWorkThread_82344E50()
+{
+    for (;;)
+    {
+        for (;;)
+        {
+            if (g_hCrowdWorkEvent_82BAEFB0 != (HANDLE)-1)
+                WaitForSingleObject(g_hCrowdWorkEvent_82BAEFB0, INFINITE);
+            if (Fun_Runtime::cThreadManager::RetCurrentThread() != 0
+                && *(char*)((char*)Fun_Runtime::cThreadManager::RetCurrentThread() + 9) == 0)
+                break;
+        }
+        sub_82335928();
+        if (g_pCrowdPhysicsManager_82DE2624 == 0)
+        {
+            void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
+            if (pMem != 0)
+            {
+                g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+                sub_82343B50();
+                SetEvent(g_hCrowdDoneEvent_82BAEFA8);
+                continue;
+            }
+            g_pCrowdPhysicsManager_82DE2624 = 0;
+        }
+        sub_82343B50();
+        SetEvent(g_hCrowdDoneEvent_82BAEFA8);
+    }
 }
 
 // retail 823457F0 - PROVISIONAL name: global crowd teardown. Raises the 8305DEF0 flag, releases the three crowd objects at 82D7C620/24/28 (clearing 82D7C630 after each of the last two), creates the physics manager if missing and shuts it down.

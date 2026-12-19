@@ -9,6 +9,7 @@
 #include "fundamental/Vector.h"
 #include <string>
 #include "fundamental/inplace.h"
+#include "gameobjectmanager/cGameBase.h"
 
 class cWeapon
 {
@@ -30,6 +31,9 @@ public:
     float Unknown82367B50(); // retail 82367B50
     cWeapon* Unknown82368B20(); // retail 82368B20 (default constructor: raw stores, base chain unmodelled)
     unsigned Unknown82369678(char* pOther); // retail 82369678
+    unsigned Unknown82369BA8(); // retail 82369BA8
+    bool Unknown82369930(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 82369930
+    bool Unknown823699A8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 823699A8
 };
 
 Fun_Runtime::cClass* cWeapon::StaticCreateClass()
@@ -374,4 +378,53 @@ cWeapon* cWeapon::Unknown82368B20()
     *(int*)(p + 0x524) = 0;
     *(char*)(p + 0x528) = 0;
     return this;
+}
+
+// retail 82369BA8 - PROVISIONAL name: refreshes the cached value at +0x4B4 from virtual +0x4D0; if the sub-object at +0x18 reports ready (virtual +8), notifies the game base owner (virtual +0x148 with the data at +0x4E0) and returns 1.
+unsigned cWeapon::Unknown82369BA8()
+{
+    typedef float (*tFloatVirtual)(cWeapon* pThis);
+    typedef char (*tReady)(void* pSub);
+    typedef void (*tNotify)(void* pOwner, void* pData);
+    char* p = (char*)this;
+    *(float*)(p + 0x4B4) = ((tFloatVirtual)(*(void***)this)[0x4D0 / 4])(this);
+    void* pOwner = ((cGameBase*)this)->RetGameBaseOwner();
+    void* pSub = p + 0x18;
+    if (!((tReady)(*(void***)pSub)[8 / 4])(pSub))
+        return 0;
+    if (pOwner != 0)
+        ((tNotify)(*(void***)pOwner)[0x148 / 4])(pOwner, p + 0x4E0);
+    return 1;
+}
+
+// retail 82369930 - PROVISIONAL name: true if the squared distance between the two positions is within the squared range returned by virtual +0x510 (pA/pB are unused register arguments).
+bool cWeapon::Unknown82369930(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo)
+{
+    typedef float (*tRangeVirtual)(cWeapon* pThis);
+    float fRange = ((tRangeVirtual)(*(void***)this)[0x510 / 4])(this);
+    __vector4 d = __vsubfp(vTo.m_Vector, vFrom.m_Vector);
+    float fDistSq = __vmsum3fp(d, d).x;
+    return fDistSq <= fRange * fRange;
+}
+
+// retail 823699A8 - PROVISIONAL name: same as 82369930 but with the range from virtual +0x514.
+bool cWeapon::Unknown823699A8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo)
+{
+    typedef float (*tRangeVirtual)(cWeapon* pThis);
+    float fRange = ((tRangeVirtual)(*(void***)this)[0x514 / 4])(this);
+    __vector4 d = __vsubfp(vTo.m_Vector, vFrom.m_Vector);
+    float fDistSq = __vmsum3fp(d, d).x;
+    return fDistSq <= fRange * fRange;
+}
+
+// retail 82373758 - PROVISIONAL name: base value at +0x34 plus the virtual +0x19C value of each optional object, scaled by 1.25 (owner class unknown, weapon-side helper).
+float Weapon_ScaledRange_82373758(char* pThis, char* pObjA, char* pObjB)
+{
+    typedef float (*tValueVirtual)(void* pObj);
+    float fValue = *(float*)(pThis + 0x34);
+    if (pObjA != 0)
+        fValue = ((tValueVirtual)(*(void***)pObjA)[0x19C / 4])(pObjA) + fValue;
+    if (pObjB == 0)
+        return (float)(fValue * 1.25);
+    return (float)(((tValueVirtual)(*(void***)pObjB)[0x19C / 4])(pObjB) + fValue) * 1.25;
 }
