@@ -28,3 +28,25 @@ cNonGameBase* cRollIt::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* p
 {
     return new (pMem) cRollIt(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
 }
+
+void cRollIt::InitGameTimer() // retail 8238E9F0
+{
+    m_pGameTimer = new(eMem_Game, __FILE__, 77) cRollItTimer;
+    m_nGameTimerSize = sizeof(cRollItTimer);
+    wcscpy(m_szPageName, L"RollIt");
+    const int* pSettings = g_pUnknown82DE27E4->m_pUnknown408;
+    if (pSettings == 0)
+    {
+        m_pGameTimer->m_nUnknown14 = 10000;
+        m_pGameTimer->m_nUnknown18 = 1200000;
+        m_pGameTimer->m_nUnknown1C = 7000;
+    }
+    else
+    {
+        m_pGameTimer->m_nUnknown14 = pSettings[0];
+        m_pGameTimer->m_nUnknown18 = pSettings[2];
+        m_pGameTimer->m_nUnknown1C = pSettings[1];
+    }
+    m_pGameTimer->m_nState = 0;
+    m_bFlag1DB = true;
+}

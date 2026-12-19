@@ -422,3 +422,92 @@ int ScriptGlue_8236B558(sGlueBinding* pThis, void* pVM) // retail 8236B558
     pFn(pmf.m_s.m_nAdj + pObj, fArg);
     return 0;
 }
+
+// PROVISIONAL: object-by-id glue (retail 8250E6B0): r3 is the lookup function itself, called with Lua argument 1 as an
+// integer; the result (handle target is 0x20 before the pointer) is pushed, or null.
+extern "C" double lua_tonumber(lua_State* L, int nIndex); // retail lua_tonumber
+int ScriptGlue_8250E6B0(cScriptHost* (*pFn)(int), void* pVM)
+{
+    cScriptHost* pObj = pFn((int)lua_tonumber((lua_State*)pVM, 1));
+    return ExposePushObject((lua_State*)pVM, pObj ? (cScriptHost*)((char*)pObj + 0x20) : 0);
+}
+
+// PROVISIONAL: forwards (boolean arg 2, number arg 3) to the member function; the boolean test is lua_toboolean inlined.
+int ScriptGlue_8250E190(sGlueBinding* pThis, void* pVM) // retail 8250E190
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    char* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    char* pBase = *(char**)((char*)pVM + 0xC);
+    int bArg = 0;
+    if ((unsigned)(pBase + 8) < *(unsigned*)((char*)pVM + 8) && pBase != (char*)-8)
+    {
+        if (*(int*)(pBase + 8) != 0 && (*(int*)(pBase + 8) != 1 || *(int*)(pBase + 0xC) != 0))
+            bArg = 1;
+    }
+    float fArg = (float)lua_tonumber((lua_State*)pVM, 3);
+    void (*pFn)(void*, int, float) = (void (*)(void*, int, float))pmf.m_s.m_pFn;
+    pFn(pmf.m_s.m_nAdj + pObj, bArg, fArg);
+    return 0;
+}
+
+// PROVISIONAL: as ScriptGlue_8236B610 but the member function returns a signed int. retail 8250E278
+int ScriptGlue_8250E278(sGlueBinding* pThis, void* pVM)
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    char* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    void* pAdj = pmf.m_s.m_nAdj + pObj;
+    int (*pFn)(void*) = (int (*)(void*))pmf.m_s.m_pFn;
+    int nRet = pFn(pAdj);
+    int* pTop = *(int**)((char*)pVM + 8);
+    pTop[0] = 3;
+    ((float*)pTop)[1] = (float)(__int64)nRet;
+    *(int**)((char*)pVM + 8) = pTop + 2;
+    return g_nGlueResult_82BAAE88;
+}
+
+// PROVISIONAL: float f(float arg2, float arg3) member glue; arg2 defaults to 0. retail 8250E320
+int ScriptGlue_8250E320(sGlueBinding* pThis, void* pVM)
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    char* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
+    char* pArg = *(char**)((char*)pVM + 0xC) + 8;
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    float fArg;
+    char aTmp[8];
+    if (pArg < *(char**)((char*)pVM + 8) && pArg != (char*)0 && (*(int*)pArg == 3 || (pArg = (char*)luaV_tonumber(pArg, aTmp)) != 0))
+        fArg = *(float*)(pArg + 4);
+    else
+        fArg = 0.0f;
+    float fArg3 = (float)lua_tonumber((lua_State*)pVM, 3);
+    float (*pFn)(void*, float, float) = (float (*)(void*, float, float))pmf.m_s.m_pFn;
+    float fRet = pFn(pmf.m_s.m_nAdj + pObj, fArg, fArg3);
+    int* pTop = *(int**)((char*)pVM + 8);
+    ((float*)pTop)[1] = fRet;
+    pTop[0] = 3;
+    *(int**)((char*)pVM + 8) = pTop + 2;
+    return g_nGlueResult_82BAAE88;
+}
+
+// PROVISIONAL: object* f(float arg2) member glue (arg2 defaults to 0); pushes the result (+0x20) or null. retail 8250E420
+int ScriptGlue_8250E420(sGlueBinding* pThis, void* pVM)
+{
+    unsigned int* pHandle = (unsigned int*)lua_touserdata((lua_State*)pVM, 1);
+    char* pObj = *pHandle ? (char*)*pHandle - 0x20 : 0;
+    char* pArg = *(char**)((char*)pVM + 0xC) + 8;
+    uGluePmf pmf;
+    pmf.m_n = pThis->m_nField;
+    float fArg;
+    char aTmp[8];
+    if (pArg < *(char**)((char*)pVM + 8) && pArg != (char*)0 && (*(int*)pArg == 3 || (pArg = (char*)luaV_tonumber(pArg, aTmp)) != 0))
+        fArg = *(float*)(pArg + 4);
+    else
+        fArg = 0.0f;
+    cScriptHost* (*pFn)(void*, float) = (cScriptHost* (*)(void*, float))pmf.m_s.m_pFn;
+    cScriptHost* pRet = pFn(pmf.m_s.m_nAdj + pObj, fArg);
+    return ExposePushObject((lua_State*)pVM, pRet ? (cScriptHost*)((char*)pRet + 0x20) : 0);
+}

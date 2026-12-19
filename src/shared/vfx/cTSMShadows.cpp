@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <wchar.h>
+#include <string.h>
 
 // PROVISIONAL class and method names: the effect objects the shadows own, one method per permutation builder.
 class cTSMShader
@@ -25,6 +26,9 @@ public:
     void* m_pPixelShader;       // +0x40
     unsigned char m_Unknown44[0x54 - 0x44];
     const char* m_szDefines;    // +0x54
+    unsigned char m_Unknown58[0x128 - 0x58];
+    void* m_apSkinnedVS[4];     // +0x128 (retail 825BF430: one vertex shader per bone-count permutation)
+    void* m_apSkinnedPS[4];     // +0x138
 };
 
 // Partial layout: only the members the console commands touch. Total size not known yet.
@@ -136,6 +140,132 @@ void ConsoleCmd_tsmdepthbias(void* pObject, wchar_t* pArgs)
 void ConsoleCmd_tsmslopescale(void* pObject, wchar_t* pArgs)
 {
     ((cTSMShadows*)pObject)->m_fSlopeScale = (float)_wtof(pArgs);
+}
+
+// retail 825BDDB8
+void cTSMShader::CreateReceive(bool bShadowDepth, bool bEarlyOut, int nFilter)
+{
+    char aDefines[0xA0];
+    sprintf(aDefines, "FILTER_SIZE=%d", nFilter < 0 ? -nFilter : nFilter);
+    if (bShadowDepth)
+        strcat(aDefines, ";USE_SHADOWMAP_DEPTH");
+    if (nFilter < 0)
+        strcat(aDefines, ";BILINEAR_FILTER");
+    if (bEarlyOut)
+        strcat(aDefines, ";EARLY_OUT_ON_FULLY_SHADOWED");
+    strcat(aDefines, ";REVERSED_Z");
+    m_szDefines = _strdup(aDefines);
+    Compile("d:\\vfx\\shader_tsm_receive.fx", "vsTSMReceive", "psTSMReceive", &m_pVertexShader, &m_pPixelShader);
+}
+
+// retail 825BE030
+void cTSMShader::CreateReceiveFourMaps(bool bShadowDepth, bool bEarlyOut, int nFilter)
+{
+    char aDefines[0xA0];
+    sprintf(aDefines, "FILTER_SIZE=%d", nFilter < 0 ? -nFilter : nFilter);
+    if (bShadowDepth)
+        strcat(aDefines, ";USE_SHADOWMAP_DEPTH");
+    strcat(aDefines, ";USE_FOUR_MAPS");
+    if (nFilter < 0)
+        strcat(aDefines, ";BILINEAR_FILTER");
+    if (bEarlyOut)
+        strcat(aDefines, ";EARLY_OUT_ON_FULLY_SHADOWED");
+    strcat(aDefines, ";REVERSED_Z");
+    m_szDefines = _strdup(aDefines);
+    Compile("d:\\vfx\\shader_tsm_receive.fx", "vsTSMReceive", "psTSMReceive", &m_pVertexShader, &m_pPixelShader);
+}
+
+// retail 825BE2E0
+void cTSMShader::CreateFarClip(bool bEarlyOut, bool bSingle, int nFilter)
+{
+    char aDefines[0xA0];
+    sprintf(aDefines, "USE_SHADOWMAP_DEPTH;FILTER_SIZE=%d", nFilter);
+    if (!bSingle)
+        strcat(aDefines, ";FAR_CLIP_ONLY");
+    if (bEarlyOut)
+        strcat(aDefines, ";EARLY_OUT_ON_FULLY_SHADOWED");
+    strcat(aDefines, ";REVERSED_Z");
+    m_szDefines = _strdup(aDefines);
+    Compile("d:\\vfx\\shader_tsm_receive.fx", "vsTSMReceive", "psTSMReceive", &m_pVertexShader, &m_pPixelShader);
+}
+
+// retail 825BE488
+void cTSMShader::CreateReversed(bool bEarlyOut, int nFilter)
+{
+    char aDefines[0xA0];
+    sprintf(aDefines, "USE_SHADOWMAP_DEPTH;FILTER_SIZE=%d", nFilter);
+    if (bEarlyOut)
+        strcat(aDefines, ";EARLY_OUT_ON_FULLY_SHADOWED");
+    strcat(aDefines, ";REVERSED_Z");
+    m_szDefines = _strdup(aDefines);
+    Compile("d:\\vfx\\shader_tsm_receive.fx", "vsTSMReceive", "psTSMReceive", &m_pVertexShader, &m_pPixelShader);
+}
+
+// retail 825BE600
+void cTSMShader::CreateFalloff(bool bEarlyOut, int nFilter)
+{
+    char aDefines[0xA0];
+    sprintf(aDefines, "USE_SHADOWMAP_DEPTH;FILTER_SIZE=%d;FALLOFF_ONLY", nFilter);
+    if (bEarlyOut)
+        strcat(aDefines, ";EARLY_OUT_ON_FULLY_SHADOWED");
+    strcat(aDefines, ";REVERSED_Z");
+    m_szDefines = _strdup(aDefines);
+    Compile("d:\\vfx\\shader_tsm_receive.fx", "vsTSMReceive", "psTSMReceive", &m_pVertexShader, &m_pPixelShader);
+}
+
+// retail 825BE778
+void cTSMShader::CreateTwoMaps(bool bEarlyOut, bool bFalloff, int nFilter)
+{
+    char aDefines[0xA0];
+    sprintf(aDefines, "USE_SHADOWMAP_DEPTH;FILTER_SIZE=%d;TWO_MAPS", nFilter);
+    if (bFalloff)
+        strcat(aDefines, ";FALLOFF_ONLY");
+    else
+        strcat(aDefines, ";NO_FALLOFF");
+    if (bEarlyOut)
+        strcat(aDefines, ";EARLY_OUT_ON_FULLY_SHADOWED");
+    strcat(aDefines, ";REVERSED_Z");
+    m_szDefines = _strdup(aDefines);
+    Compile("d:\\vfx\\shader_tsm_receive.fx", "vsTSMReceive", "psTSMReceive", &m_pVertexShader, &m_pPixelShader);
+}
+
+// retail 825BF430
+void cTSMShader::CreateSkinned(bool bShadowDepth)
+{
+    int nBones = 0;
+    void** ppVS = m_apSkinnedVS;
+    do
+    {
+        nBones++;
+        char aDefines[0xC0];
+        sprintf(aDefines, "NUM_BONES=%d", nBones);
+        if (bShadowDepth)
+            strcat(aDefines, ";USE_SHADOWMAP_DEPTH");
+        m_szDefines = aDefines;
+        Compile("d:\\vfx\\shader_tsm.fx", "vsSkinnedTSM", bShadowDepth ? 0 : "psTSM", ppVS, ppVS + 4);
+        ppVS++;
+        m_szDefines = 0;
+    } while (nBones < 4);
+}
+
+// retail 825BF7A0
+void cTSMShader::CreateSkinnedFourMaps(bool bShadowDepth)
+{
+    int nBones = 0;
+    void** ppVS = m_apSkinnedVS;
+    do
+    {
+        nBones++;
+        char aDefines[0xC0];
+        sprintf(aDefines, "NUM_BONES=%d", nBones);
+        if (bShadowDepth)
+            strcat(aDefines, ";USE_SHADOWMAP_DEPTH");
+        strcat(aDefines, ";USE_FOUR_MAPS");
+        m_szDefines = aDefines;
+        Compile("d:\\vfx\\shader_tsm.fx", "vsSkinnedTSM", bShadowDepth ? 0 : "psTSM", ppVS, ppVS + 4);
+        ppVS++;
+        m_szDefines = 0;
+    } while (nBones < 4);
 }
 
 // retail 825CB6F0

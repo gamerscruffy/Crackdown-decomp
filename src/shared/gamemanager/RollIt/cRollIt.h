@@ -8,6 +8,11 @@
 #include "../cGamePrototype.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
+// PROVISIONAL name. The 0x24-byte timer 8238E9F0 allocates (vtable 820A0C30, own overrides not modelled).
+class cRollItTimer : public cGameTimer
+{
+};
+
 class cRollIt : public cGameManager
 {
 public:
@@ -21,6 +26,7 @@ public:
         m_nUnknown2C4 = 0;
         m_nUnknown2C8 = 0;
     }
+    virtual void InitGameTimer(); // +0x108 retail 8238E9F0
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
     virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled

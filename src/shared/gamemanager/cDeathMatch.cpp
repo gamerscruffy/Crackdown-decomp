@@ -33,3 +33,29 @@ cNonGameBase* cDeathMatch::SpawnFromPrototype(GOM::cObjectPrototype* pProto, voi
 cDeathMatch::~cDeathMatch() // retail 8238BCD0
 {
 }
+
+void cDeathMatch::InitGameTimer() // retail 8238BD80
+{
+    cDeathMatchTimer* pTimer = new(eMem_Game, __FILE__, 72) cDeathMatchTimer;
+    m_pGameTimer = pTimer;
+    m_nGameTimerSize = sizeof(cDeathMatchTimer);
+    wcscpy(m_szPageName, L"Deathmatch");
+    static_cast<cDeathMatchTimer*>(m_pGameTimer)->m_nUnknown28 = 0x20;
+    static_cast<cDeathMatchTimer*>(m_pGameTimer)->m_nUnknown2A = 0;
+    const int* pSettings = g_pUnknown82DE27E4->m_pUnknown408;
+    if (pSettings == 0)
+    {
+        static_cast<cDeathMatchTimer*>(m_pGameTimer)->m_nUnknown24 = 10;
+        m_pGameTimer->m_nUnknown14 = 20000;
+        m_pGameTimer->m_nUnknown18 = 600000;
+        m_pGameTimer->m_nUnknown1C = 20000;
+    }
+    else
+    {
+        static_cast<cDeathMatchTimer*>(m_pGameTimer)->m_nUnknown24 = pSettings[3];
+        m_pGameTimer->m_nUnknown14 = pSettings[0];
+        m_pGameTimer->m_nUnknown18 = pSettings[2];
+        m_pGameTimer->m_nUnknown1C = pSettings[1];
+    }
+    m_pGameTimer->m_nState = 0;
+}

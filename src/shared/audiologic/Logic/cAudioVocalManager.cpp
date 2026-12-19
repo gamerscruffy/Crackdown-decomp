@@ -131,3 +131,11 @@ RWS::CAttributeHandler* cAudioVocalManager::MakeNew(const RWS::CAttributePacket&
     }
     return 0;
 }
+
+// retail 82264830: Expose() slot of a second audio-event enum object (PROVISIONAL: enum name unknown, it
+// exposes only these two values).
+void cExposedEnum_AudioEvent_Expose_82264830(cExposeObject* pThis, lua_State* L)
+{
+    ExposeSetTableNumber(pThis, L, "AUDIO_EVENT_VEHICLE_AI_HORN", 27, 18.0f);
+    ExposeSetTableNumber(pThis, L, "AUDIO_EVENT_VOA_VOCAL", 21, 85.0f);
+}

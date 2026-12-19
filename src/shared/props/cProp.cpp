@@ -30,6 +30,8 @@ public:
     void InitFromPrototype(const struct cPropPrototypeUnknown* pPrototype); // retail 82517D48
 public:
     Fun_Runtime::RetVal Term(); // retail 82517C58
+public:
+    void SetMotionType(int nMotionType); // retail 82518F10 (PROVISIONAL name from the "m_nMotionType < eMT_MAX" assert string)
 };
 
 Fun_Runtime::cClass* cProp::StaticCreateClass()
@@ -317,4 +319,31 @@ Fun_Runtime::RetVal cProp::Term()
     (*reinterpret_cast<tThisFn**>(pSub))[1](pSub);
     sub_8251A020(this, 0);
     return result;
+}
+
+// retail 82BA8440: 8 bytes per motion type, first word is the physics motion value. PROVISIONAL: entry count unknown (eMT_MAX not
+// recovered); the words below are the raw image bytes at that address.
+int g_anMotionTypeTable_82BA8440[][2] = {
+    { 0x195D, 0x34 }, { 0xABEC, 0x7 }, { 0xE0000, 0x197D }, { 0x0, 0x20 }, { 0x20027, 0xE0000 }, { 0x198B, 0 }
+};
+extern void sub_82989808(void* p, int nA, int nB, int nC);
+extern void sub_8298B220(void* p);
+
+// retail 82518F10: stores the motion type at +0x640 and, when the prop has its physics object (flag bit 0 at +0xBB), pushes the
+// table's motion value to it if it differs from the current one.
+void cProp::SetMotionType(int nMotionType)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    *reinterpret_cast<int*>(pThis + 0x640) = nMotionType;
+    if ((pThis[0xBB] & 1) != 0)
+    {
+        void* pPhys = *reinterpret_cast<void**>(pThis + 0x2A4);
+        void* pSub = *reinterpret_cast<void**>(reinterpret_cast<char*>(pPhys) + 0x50);
+        int nCurrent = reinterpret_cast<int (**)(void*)>(*reinterpret_cast<void***>(pSub))[8 / 4](pSub);
+        if (nCurrent != g_anMotionTypeTable_82BA8440[nMotionType][0])
+        {
+            sub_82989808(pPhys, g_anMotionTypeTable_82BA8440[nMotionType][0], 1, 0);
+            sub_8298B220(pPhys);
+        }
+    }
 }

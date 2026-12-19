@@ -8,6 +8,7 @@ class cGameControlManager
 public:
     // retail 8240D950. Builds the class descriptor on first use: class ID 1309, size 0x5C60.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void ResetDeviceSlots(); // retail 82412078 (PROVISIONAL name)
 };
 
 Fun_Runtime::cClass* cGameControlManager::StaticCreateClass()
@@ -28,3 +29,50 @@ public:
 
 // retail 82B250F0: cGameControlManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGameControlManager_cDebugPageHandler(*cGameControlManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+#include "fundamental/Memory.h"
+#include "commandprocessor/cConsoleCommand.h"
+
+extern int sub_8240D9F8(void* pMem);                       // cGameControlManager constructor
+extern void sub_82410B70();
+extern void sub_824143C0();
+extern void sub_82411D88(void* pObject, wchar_t* pArgs);     // "minp" handler
+extern void sub_82411CE0(void* pObject, wchar_t* pArgs);     // "toggledebuginput" handler
+
+int g_n82D94DD8; // retail 82D94DD8: the cGameControlManager instance (PROVISIONAL typing)
+
+Cmd::cConsoleCommand g_cmdMinp;               // retail 83083AE8
+Cmd::cConsoleCommand g_cmdToggleDebugInput;   // retail 83083B28
+
+// retail 82410A98 (PROVISIONAL name): creates the control manager and registers its two console commands.
+void cGameControlManager_Create()
+{
+    void* pMem = new((eMemType)0x34, __FILE__, 799) char[0x5C60];
+    g_n82D94DD8 = pMem ? sub_8240D9F8(pMem) : 0;
+    sub_82410B70();
+    g_cmdMinp.Add(L"minp", sub_82411D88, 0, L"Binds input key(s) to an action", L"Input", false, 0);
+    g_cmdToggleDebugInput.Add(L"toggledebuginput", sub_82411CE0, 0, L"Toggle Debug Input for Final", L"Input", false, 0);
+    sub_824143C0();
+}
+
+extern int g_n82DE2920; // retail 82DE2920: device slot count (PROVISIONAL name)
+extern void sub_8240B538(char* pSlot);
+
+// retail 82412078: clears the flag at +0x78C and resets each 0x18-byte slot starting at +0x0C.
+void cGameControlManager::ResetDeviceSlots()
+{
+    char* pThis = (char*)this;
+    int n = g_n82DE2920;
+    pThis[0x78C] = 0;
+    if (0 < n)
+    {
+        char* pSlot = pThis + 0xC;
+        do
+        {
+            *(int*)(pSlot + 8) = 0;
+            sub_8240B538(pSlot);
+            n--;
+            pSlot += 0x18;
+        } while (n != 0);
+    }
+}

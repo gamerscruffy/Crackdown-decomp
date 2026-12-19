@@ -5,11 +5,14 @@
 #include "fundamental/Memory.h"
 
 extern void sub_82187058(void* pThis); // PROVISIONAL cAIFileIO-related destroy body
+extern int sub_82742D18(void* hFile, void* pBuf, unsigned nBytes, unsigned* pRead, void* pOverlapped); // ReadFile
+extern void sub_82187ED0(void* pBuffered, void* pBuf, int nOffset, unsigned nBytes); // buffered read (declared only)
 extern int sub_82743F30(void* hFile, const void* pBuf, unsigned nBytes, unsigned* pWritten, void* pOverlapped); // WriteFile
 
 class cAIFileIO
 {
 public:
+    unsigned Read(void* pBuf, unsigned nBytes); // retail 82187158 PROVISIONAL name
     void WriteU32(unsigned value); // retail 821871E0
     void WriteFloat(float value);  // retail 82187248
 
@@ -17,7 +20,23 @@ public:
     void* m_hFile;      // +4 PROVISIONAL name
     int m_nEndianA;     // +8 PROVISIONAL name
     int m_nEndianB;     // +0xC PROVISIONAL name
+    char m_Buffered[0x8C - 0x10 + 0x10]; // +0x10: buffered-reader state (unmodeled)
+    int m_nBytesRead;   // +0x9C PROVISIONAL name
+    bool m_bBuffered;   // +0xA0 PROVISIONAL name
 };
+
+unsigned cAIFileIO::Read(void* pBuf, unsigned nBytes)
+{
+    if (m_bBuffered)
+    {
+        sub_82187ED0(m_Buffered, pBuf, -1, nBytes);
+        m_nBytesRead += nBytes;
+        return nBytes;
+    }
+    unsigned nRead = 0;
+    sub_82742D18(m_hFile, pBuf, nBytes, &nRead, 0);
+    return nRead;
+}
 
 void cAIFileIO::WriteU32(unsigned value)
 {

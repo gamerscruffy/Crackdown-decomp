@@ -8,10 +8,23 @@
 #include "cGamePrototype.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
+// PROVISIONAL name. The 0x4C-byte timer 8238BD80 allocates (vtable 820A0058, own virtual overrides not modelled).
+class cDeathMatchTimer : public cGameTimer
+{
+public:
+    cDeathMatchTimer() : m_nUnknown24(0), m_nUnknown48(0) {}
+    int m_nUnknown24;                                 // +0x24 default 10 (or settings +0x0C)
+    short m_nUnknown28;                               // +0x28 set to 0x20 by InitGameTimer
+    short m_nUnknown2A;                               // +0x2A
+    unsigned char m_Unknown2C[0x48 - 0x2C];           // +0x2C
+    int m_nUnknown48;                                 // +0x48
+};
+
 class cDeathMatch : public cGameManager
 {
 public:
     virtual ~cDeathMatch(); // retail 8238BCD0 (deleting)
+    virtual void InitGameTimer(); // +0x108 retail 8238BD80
     // Inlined into SpawnFromPrototype; the prototype is passed on as cGameManager's attribute packet.
     __forceinline cDeathMatch(const RWS::CAttributePacket& attr) : cGameManager(attr) {}
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled

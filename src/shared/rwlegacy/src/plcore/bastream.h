@@ -20,6 +20,9 @@ RwStream* RwStreamReadChunkHeaderInfo(RwStream* pStream, RwChunkHeaderInfo* pChu
 // retail 8254AAF8 (Burn name; switches on the stream type: file, memory, custom callback, compressed)
 unsigned int RwStreamRead(RwStream* pStream, void* pBuffer, unsigned int nLength);
 
+// retail 8254A688 (RenderWare API name; reads nSize bytes, then byte-swaps them as 16-bit values; 0 on failure)
+RwStream* RwStreamReadInt16(RwStream* pStream, void* pBuffer, unsigned int nSize);
+
 // retail 8254ADC0 (RenderWare API name; advances the stream by nOffset bytes)
 RwStream* RwStreamSkip(RwStream* pStream, unsigned int nOffset);
 

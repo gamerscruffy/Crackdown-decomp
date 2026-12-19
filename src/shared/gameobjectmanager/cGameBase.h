@@ -50,6 +50,7 @@ public:
     float m_fFullHealthMultiplier; // +0x9C an integral value (retail converts it through an int)
     float m_afScaledAttrs[10];  // +0xA0 PROVISIONAL name: retail 82397BB0 (the constructor) fills all ten from one global; HandleAttributes sets [1] (type 7), [3] and [4] (type 5), [6] (type 4), [7] (type 6), [8] (type 3), each attribute * 0.01
 
+    cGameBasePrototype(const RWS::CAttributePacket& attr); // retail 82397BB0
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82397EA0 (calls CollectResources first)
 };
 

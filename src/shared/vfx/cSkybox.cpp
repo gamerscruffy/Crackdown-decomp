@@ -1,6 +1,9 @@
 // z:\rtw\depts\prog\libraries\shared\vfx\cSkybox.cpp (part: retail 825B1D40.., only the scattering block's constructor
 // so far).
 #include "vfx/cSkybox.h"
+#include "vfx/VFXTexture.h"
+#include "gamerenderer/cLODClump.h"
+#include <xtl.h>
 
 namespace VFX
 {
@@ -32,6 +35,21 @@ sSkyScattering::sSkyScattering()
     m_AMBM = m_AMB;
     m_BCM = m_BC;
     m_fSCB = 16.0f;
+}
+
+unsigned char g_bSunFlareLoaded;  // retail 83194DF0 PROVISIONAL name
+D3DTexture* g_pSunFlareTexture;   // retail 83194DF4 PROVISIONAL name
+
+// retail 825B51F0 PROVISIONAL name: (re)loads d:\Textures\SunFlare0.dds
+void LoadSunFlareTexture()
+{
+    g_bSunFlareLoaded = 0;
+    if (g_pSunFlareTexture != 0)
+    {
+        g_pSunFlareTexture->Release();
+        g_pSunFlareTexture = 0;
+    }
+    LoadVFXTexture(GameRenderer::g_pD3DDevice, "d:\\Textures\\SunFlare0.dds", &g_pSunFlareTexture);
 }
 
 } // namespace VFX

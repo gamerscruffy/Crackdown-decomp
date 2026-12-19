@@ -41,3 +41,24 @@ cNonGameBase* cDemoGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void*
 cDemoGame::~cDemoGame() // retail 8238C120
 {
 }
+
+void cDemoGame::InitGameTimer() // retail 8238C1C8
+{
+    m_pGameTimer = new(eMem_Game, __FILE__, 74) cGameTimer;
+    m_nGameTimerSize = sizeof(cGameTimer);
+    wcscpy(m_szPageName, L"Milestone Demo Game");
+    const int* pSettings = g_pUnknown82DE27E4->m_pUnknown408;
+    if (pSettings == 0)
+    {
+        m_pGameTimer->m_nUnknown14 = 0;
+        m_pGameTimer->m_nUnknown18 = 0;
+        m_pGameTimer->m_nUnknown1C = 10000;
+    }
+    else
+    {
+        m_pGameTimer->m_nUnknown14 = pSettings[0];
+        m_pGameTimer->m_nUnknown18 = pSettings[2];
+        m_pGameTimer->m_nUnknown1C = pSettings[1];
+    }
+    m_pGameTimer->m_nState = 1;
+}

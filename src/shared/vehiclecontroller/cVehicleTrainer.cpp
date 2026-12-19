@@ -8,6 +8,7 @@
 #include "gameobjectmanager/cNonGameBase.h"
 #include <string>
 #include "fundamental/inplace.h"
+#include "fundamental/cParser.h"
 
 extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
 extern void* sub_824E8FF8(void* pThis); // retail 824E8FF8 (constructor of the object at +0x180)
@@ -27,6 +28,7 @@ class cVehicleTrainer : public cNonGameBase
 public:
     cVehicleTrainer(const RWS::CAttributePacket& attr); // retail 82599EF0
 
+    void ReloadIni(); // retail 8259A260 PROVISIONAL name
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8259A478
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825932E8
     // retail 82599E48. Builds the class descriptor on first use: class ID 1737, size 0x4A0.
@@ -107,7 +109,36 @@ public:
 // retail 82B3EC10: cVehicleTrainer inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleTrainer_cDebugPageHandler(*cVehicleTrainer::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
 
-extern void sub_8259A260(cVehicleTrainer* pTrainer); // retail 8259A260
+extern int* sub_8259A5C8(int* pOut, void* pThis);                // retail 8259A5C8 (loads VehicleTraining.ini)
+extern void sub_82599A58(int* pIn, void* pRoute, void* pName);   // retail 82599A58 (cTrainingRouteData.cpp)
+extern int g_n830D218C;                                          // retail 830D218C (iterator end sentinel)
+
+// retail 8259A260 (raw offsets: bases not modeled). Resets the playback state and reads Playback.ini.
+void cVehicleTrainer::ReloadIni()
+{
+    unsigned char* pBytes = (unsigned char*)this;
+    pBytes[0x16D] = 0;
+    *(int*)(pBytes + 0x11C) = 0;
+    pBytes[0x16E] = 0;
+    *(int*)(pBytes + 0x120) = 1;
+    {
+        Fun_Runtime::cParser parser;
+        if (parser.Init(L"D:\\VehicleController\\Playback.ini"))
+            pBytes[0x16F] = 1;
+    }
+    int aResult[1];
+    int* pResult = sub_8259A5C8(aResult, this);
+    if (*pResult == g_n830D218C)
+    {
+        sub_82599A58(aResult, pBytes + 0x15C, pBytes + 0x140);
+        if (aResult[0] == g_n830D218C)
+        {
+            *(int*)(pBytes + 0x100) = 0;
+            return;
+        }
+    }
+    *(int*)(pBytes + 0x100) = 8;
+}
 
 // retail 8259A478 (vtable 820D385C; bases not modeled, so members are raw offsets)
 void cVehicleTrainer::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -129,5 +160,5 @@ void cVehicleTrainer::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
-    sub_8259A260(this);
+    ReloadIni();
 }

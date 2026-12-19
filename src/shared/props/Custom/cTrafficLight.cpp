@@ -136,3 +136,27 @@ Fun_Runtime::RetVal cTrafficLight::Term()
     (*reinterpret_cast<tVirtual**>(this))[0x474 / 4](this);
     return g_Ret830A5C0C;
 }
+
+#include "fundamental/cString.h"
+
+extern int sub_82396DE0(int pOut, int pThis, int pName); // retail 82396DE0: looks up a named light (legacy name LinearHelper_82396DE0)
+
+// retail 8252B3B0 (PROVISIONAL name): finds the prop light "_PROPLIGHT_TL<colour>_<index>" and copies its 8-byte result to *pOut.
+// State 0 = green, 1 = amber, 2 = red.
+// ORIGINAL BUG: a state of 3 or more leaves the format string null.
+void cTrafficLight_FindLight(void* pThis, int nIndex, unsigned int nState, int* pOut)
+{
+    const char* pFormat = 0;
+    if (nState == 0)
+        pFormat = "_PROPLIGHT_TLGREEN_%d";
+    else if (nState == 1)
+        pFormat = "_PROPLIGHT_TLAMBER_%d";
+    else if (nState < 3)
+        pFormat = "_PROPLIGHT_TLRED_%d";
+    char szName[0x28];
+    Fun_Runtime::Fun_snprintf(szName, 0x28, pFormat, nIndex);
+    int aResult[2];
+    int* pResult = (int*)sub_82396DE0((int)aResult, (int)pThis, (int)szName);
+    pOut[0] = pResult[0];
+    pOut[1] = pResult[1];
+}

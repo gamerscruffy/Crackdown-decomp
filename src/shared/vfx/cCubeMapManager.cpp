@@ -1,15 +1,31 @@
 // z:\rtw\depts\prog\libraries\shared\vfx\cCubeMapManager.cpp (part: only the "cm" debug console command callbacks so far)
 // Registered by retail 825DB500 (not yet decompiled; called from core init 82322F28) with the manager as pObject.
-// "cmfilter" (825DCB68) rebuilds the gaussian blur shaders and is not decompiled yet.
 #include <stdlib.h>
 #include <stdio.h>
 #include <wchar.h>
+#include <string.h>
+
+// PROVISIONAL name: the same effect object type as cTSMShader (cTSMShadows.cpp), only the members/method used here.
+class cBlurShader
+{
+public:
+    void Compile(const char* szFile, const char* szVertexShader, const char* szPixelShader, void* pVertexShader,
+                 void* pPixelShader); // retail 825B0218
+    unsigned char m_Unknown00[0x3C];
+    void* m_pVertexShader;   // +0x3C
+    void* m_pPixelShader;    // +0x40
+    unsigned char m_Unknown44[0x54 - 0x44];
+    const char* m_szDefines; // +0x54
+};
 
 // Partial layout: only the members the console commands touch. Total size not known yet.
 class cCubeMapManager
 {
 public:
-    unsigned char m_Unknown000[0xDC];
+    unsigned char m_Unknown000[0xC];
+    cBlurShader* m_pBlurH;       // 0x0C PROVISIONAL name (psGaussianBlurH)
+    cBlurShader* m_pBlurV;       // 0x10 PROVISIONAL name (psGaussianBlurV)
+    unsigned char m_Unknown014[0xDC - 0x14];
     int m_nEnable;               // 0xDC "cmenable": 0=off, 1=dynamic only, 2=dynamic+env
     int m_nFilterWidth;          // 0xE0 "cmfilter"
     unsigned int m_uDynFlags;    // 0xE4 bit 0 = low detail, bit 1 = all (cleared by "cmenvonly x 1"); map 0 = dynamic
@@ -23,6 +39,28 @@ public:
 void ConsoleCmd_cmenable(void* pObject, wchar_t* pArgs)
 {
     ((cCubeMapManager*)pObject)->m_nEnable = _wtoi(pArgs);
+}
+
+// retail 825DCB68: console command "cmfilter", rebuilds the gaussian blur shaders when the width is above 1.
+void ConsoleCmd_cmfilter(void* pObject, wchar_t* pArgs)
+{
+    cCubeMapManager* pManager = (cCubeMapManager*)pObject;
+    int nWidth = _wtoi(pArgs);
+    pManager->m_nFilterWidth = nWidth;
+    if (nWidth > 1)
+    {
+        char aDefines[0xA0];
+        cBlurShader* pH = pManager->m_pBlurH;
+        sprintf(aDefines, "FILTER_WIDTH=%d;RADIUS_SCALE=1;AMPLITUDE=1", nWidth);
+        pH->m_szDefines = _strdup(aDefines);
+        pH->Compile("d:\\vfx\\shader_gaussian_blur.fx", "vsGaussianBlur", "psGaussianBlurH", &pH->m_pVertexShader,
+                    &pH->m_pPixelShader);
+        cBlurShader* pV = pManager->m_pBlurV;
+        sprintf(aDefines, "FILTER_WIDTH=%d;RADIUS_SCALE=1;AMPLITUDE=1", nWidth);
+        pV->m_szDefines = _strdup(aDefines);
+        pV->Compile("d:\\vfx\\shader_gaussian_blur.fx", "vsGaussianBlur", "psGaussianBlurV", &pV->m_pVertexShader,
+                    &pV->m_pPixelShader);
+    }
 }
 
 // retail 825DCC30: console command "cmyoffset".

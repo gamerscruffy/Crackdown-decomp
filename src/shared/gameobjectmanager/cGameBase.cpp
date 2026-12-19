@@ -475,3 +475,20 @@ bool cGameBase::EnterRenderableState()
     }
     return bResult;
 }
+
+extern GameRenderer::cClumpInfo* sub_82711D98(const RWS::CAttributePacket& attr, const char* pszName); // retail 82711D98
+extern void sub_82397C80(void* pLODResources, const RWS::CAttributePacket& attr, int nUnknown);          // retail 82397C80
+extern float g_fUnknown82C3E5A4; // retail 82C3E5A4
+extern float g_fUnknown82C3E5A8; // retail 82C3E5A8
+
+cGameBasePrototype::cGameBasePrototype(const RWS::CAttributePacket& attr) : GOM::cNonGameBasePrototype(attr) // retail 82397BB0
+{
+    m_pClumpInfo = sub_82711D98(attr, "INFO");
+    sub_82397C80(m_apLODResources, attr, 0);
+    m_fClumpParam84 = g_fUnknown82C3E5A4;
+    m_fClumpParam88 = g_fUnknown82C3E5A4;
+    m_fClumpParam8C = g_fUnknown82C3E5A4;
+    m_fClumpParam90 = g_fUnknown82C3E5A4;
+    for (unsigned int i = 0; i < 10; i++)
+        m_afScaledAttrs[i] = g_fUnknown82C3E5A8;
+}

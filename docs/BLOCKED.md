@@ -448,3 +448,66 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 82373DD8: cExplosionManager ctor, 0x91980-byte class with inlined pool/free-list inits (many unmodeled members); deferred.
 - 82373758: sum of radii via vtbl+0x19c on two optional objects + this+0x34, scaled by 8207169C; owner unproven; deferred.
 - 82375070: ring-buffer pool alloc at cExplosionManager+0x83AB0 (pool struct unmodeled); deferred.
+- 8238DE98/8238DF88/8238BF88: game-timer subclass Virtual_08/Virtual_04 overrides (extra bytes +0xb4/+0xa0 of 82DE2674 +0x2c0/+0x2c4 objects); owning timer vtable unproven. 8238D338/8238CB78: unmodeled list 82E523F0 / vtable ctor.
+- 8238EB08: cRollIt slammer-registration handler (inline strcmp on object name vs PROP_RedSlammer/PROP_BlueSlammer, sets +0x2C4/+0x2C8); needs cProp name accessor (+0x98 proto ->+0x34, vslot 0x2C) unmodeled.
+- 82383AF0, 82385168: inline STL (wstring fill, allocator<T*>::allocate) - deferred.
+- 823A0338..823A0890 (823A0430 DMG_BODY* hash->part lookup, 823A0580 morph set value setter): called only from cDamageMorphManager 82348138; owner class (morph target list at +0xC0) unmodeled.
+- 823C68B8: cGangEnforcerManager init (3 console cmds via 82321728 + 0x38 manager with two cQList members 823C6FD0/823C7158) - GangManager module unmodeled.
+- HUD skills family (823DB150, DB218, DB2C0, DB908, DB9B0, 823D8168 HUD_cConfig map find-or-insert): needs HUD_cConfig map API (823CF528/823CF038/823D8168, inline std::map) - unmodeled.
+- HUD image-load helpers (823D0478 scanstrip, 823DF300 box, 823DF3E8 boxglows, 823E1600 PercentageBox): methods of unmodeled HUD classes sharing a +0x100 32-byte image struct/+0xFC flag; needs 823D1E00 (HUD image lookup) + class models.
+- 82412520, 824125B8: cGameControlManager slot objects (0x18 stride, vtable +0x14/+0x1C calls) unmodeled; slot class needed first.
+- 82412AC0 and the rest of 82410B70-82414400: cGameControlManager virtual calls on unmodeled device/slot objects.
+- 82451BC8 (and XL list-node/wstring helpers 8245xxxx, 8246D828 cQList): inline STL string/list; needs wstring+list node model.
+- 82507368-8250A998 (skill/pos/tyre debug console commands, 8250xxxx): need cPlayer secondary-base (this-0xAB8, +0x994 link) and its virtuals (+0xC4,+0xE4,+0x4C4) modeled; 82480128-82480208: unnamed 8248xxxx container/vtable dtors with no owner evidence.
+- 8250A870/8250A998 (tyre blow/inflate): inline wstring (cString::Format temp) + vehicle part virtuals.
+- 8250F798 (gang boss alive multiplier cmd): clamp constants 820ED4C0/820ED510/820722CC table and gang array 830A5B98 not modeled.
+- 82516690 (cVehicleSlotManager.cpp resize w/ FunMalloc/FunRealloc + float clamp): class cVehicleSlotManager not modeled; 82516790/825168A0 slot-list helpers undone.
+- 8251A0D0 (prop light attach, inline per-frame slot array 0x340 stride + 82396F38 out-struct): cProp light layout unmodeled.
+- 82536EF0 (replay per-client read wrapper over cReplayBinIn at +4, inline assert 'Client %d attempted to read data intended for client %d'): wrapper class unmodeled; needs 82536DE8 first.
+8253A808: cResourceCache slot-array alloc; sub_82381650/82380E50 arities conflict with existing externs (cNetProp/cPlayerSession), 8253A0D8 unmodeled
+82547768: ~cSkillPickupManager (particle-effect refcount/list DAT_82DE4448, cMemoryBlock dealloc) not modeled
+825479A8: VMX vector distance + particle effect scale; unmodeled attach/skill-pickup entry
+82548C28: deleting dtor of unmodeled class (vtbl 82075144, sets g_RPG 82DE3FA0=0, member dtor 8270E458 at +8)
+8254A800: bastream file-open + zlib init (inflateInit, globals 82D990B0/82DE3FA4) not modeled
+8254B038/8254AC48: cMemoryBlock inline alloc + RwStream open; unmodeled
+8254C3F8: angle-difference (fmod 360 wrap) free fn used by PlayerCam; owner file unknown
+82551BD8: std::map/set head-node ctor (inline STL, container type unknown)
+8254F348: SaveGame op-queue pump with inline list + unmodeled SaveGame helpers (8254F088/8254EFC8)
+82506860: sends CMsg(event CEventId@830A3470 unnamed, size 0x1c); event name not found
+82506700/82506610: .hrep log open with inline std::wstring + cString::Printf (unmodeled globals 8306F3E4/82C62B20)
+8250A570: rain-effect console cmd; float constant pool 82071F00 + 9-arg 822A4ED0 (spawn effect) unmodeled
+8250E520: std::sort introsort on 8-byte elements (8250E7B0/ED00/EF00 helpers); STL template, element type unknown
+8250C908: cSummoner ctor (class unmodeled, 8250B518 4KB registrar)
+8250CFB8/8250D1C8: cSummoner member (cClass bitmask checks, game-object iterator, std::sort); class unmodeled
+- 82300AD8: cBaseActionIF query helper; stack action-request struct (vtbl 8208B0FC, 0x5C bytes) and sub_822D67C0 owner (cActionManager) unmodeled.
+- 823030D8: no owner-class evidence (hints empty; callee 82303D28 todo, 444 B).
+- 8250EE50: std::sort median-of-3 swap helper (STL inline, compare 82506AD0); with 8250E520.
+- 8250D9A0: std::vector<8B>::push_back instantiation (callees 8250DAF0/8250DCB0 todo); owner cSummoner file unmodeled.
+- 8256B540/8256B420: no owner class evidence (831A4680 global; dtor of unmodeled 0x820CA428 class).
+- 825F8DB0: deleting dtor w/ inline cMemoryBlock dealloc (unmodeled class vtbl 820DA414).
+- 825F99A8: std::map<string,..>::lower_bound instantiation (STL inline).
+- 825FD510: inline cMemoryBlock allocation.
+- 8241C1F8/8241C2A8: XL session begin/end update; owner class + XL_U_cSingleton accessors (82459BD8/82459848) unmodeled.
+- 8243F5C0: std::map node insert w/ refcounted value (STL inline).
+- 82295598: animcam object lookup (class with std::map at +0x191c unmodeled).
+- 822DEF40: cStateMachine2 state reset (template unmodeled).
+- 821C07E0..821CA648 family: AI event-data (de)serializers (ScriptName/ChildID/Noise fields) via unmodeled 821C0850/821C08D8; owner class unknown.
+- 826A2DB0: Expose slot of DAYTIME/NIGHTTIME enum (0/1) - owner class/file unknown (826A range, XUI?).
+- 826A4488: Expose slot of nIsEntering/nIsExiting/nIsEnteringOrExiting enum (0/1/2) - owner unknown (same as 826A2DB0).
+- 8265BD40: XUI menu focus helper (owner class unmodeled; 826E04C8/8265B240/826DF800 todo).
+- 82660130/826626B8: XUI screen helpers, owner class unmodeled.
+- 82488BF8: cTrajectory component scan, owner class (vtable slot 0x260 on this) unmodeled
+- 823DE598: HUD timer init wrapper, owner of param_1 (+0x68 vtable obj, +0x30 timer) unmodeled
+- 82624198: cRadioGroup item scan, args/loop semantics unclear (needs asm study)
+- 821FE830: owner of this (+0xa00/0xa10 fields, wsprintfW "..." buffer) unmodeled
+- 82196F40/82197000: cPedestrianWanderAgent unmodeled (fields 0x68..0x164, DAT_82de2368 AI mgr)
+- 8225B4F0: xwb wave bank loader, stack buffer/args (local_c0) unclear, owner unmodeled
+- 821E5840: inline std::wstring append debug string, cString unmodeled
+- 8231D9D8/8231BC58/8231CDB8: Memory.cpp STL allocate wrappers (_Raise/overflow check), need std::exception modeling
+- 8244D9E0/8243B6D0/8243B900: XL_cStatistics list free loops / XL_U_cStream append (inline cMemoryBlock) owners unmodeled
+- 8245FB70: cNetCommManager init touching unmodeled globals 82DE3EA0/3EA8/3F3C, 82D98EE4
+- 825BF1E0/825BF518: ctors of unmodeled TSM shader-set class (vtable 820D9648/820D9678, global 82DE42EC, calls sub_825AFEE8 per-bone); needs class model
+- 8241C1F8/8241C2A8/82423EE8/82423F78: XL session update begin/end (owner XL_cSession-like class unmodeled; 8241DC90, 82299000 log fn)
+- 821C07E0..821CA648 (InterestingObject type XML property readers, helpers 821C0778/821C07E0): owner type classes unnamed/unmodeled
+- 82690470/82690AF0/82697018: XUIFE_U_cObserverSet.h iterator/refcounted observer notify (virtual-base thunk, STL); needs cObserverSet model
+- 82584148: VoA playback in unmodeled big class (+0x54d0 state); owner unknown

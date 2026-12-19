@@ -81,3 +81,27 @@ void cPopulationManager::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern void* g_pPopulationManager;                  // retail 82DE3F50 (cDebugConsoleCommands4.cpp)
+extern char sub_82516790(void* pSlotList, void* pObj);
+extern void* sub_825168A0(void* pSlotList, void* pObj = 0); // retail calls it with one or two args (r4 unset on one path)
+
+// retail 825113B8 (PROVISIONAL name): finds the population slot list for pObj (indexed by pObj+0x258, base manager+0x104+0x19C,
+// 8 bytes per entry) and returns pObj when it is already registered there or no replacement exists, else the replacement.
+void* cPopulationManager_ResolveSlotObject(void* pObj, char bSkip)
+{
+    char* pBase = (char*)*(void**)((char*)g_pPopulationManager + 0x104);
+    if (bSkip == 0)
+    {
+        if (pObj == 0)
+            return sub_825168A0(pBase + 0x19C, 0);
+        char* pList = pBase + 0x19C + *(int*)((char*)pObj + 0x258) * 8;
+        if (sub_82516790(pList, pObj) == 0)
+        {
+            void* pNew = sub_825168A0(pList);
+            if (pNew != 0)
+                return pNew;
+        }
+    }
+    return pObj;
+}

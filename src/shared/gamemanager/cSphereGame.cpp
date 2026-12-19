@@ -22,3 +22,25 @@ GOM_REGISTER_SPAWNABLE(cSphereGame);
 
 // retail 82B20388: cSphereGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSphereGame_cGameManager(*cSphereGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+void cSphereGame::InitGameTimer() // retail 8238D220
+{
+    m_pGameTimer = new(eMem_Game, __FILE__, 135) cSphereGameTimer;
+    m_nGameTimerSize = sizeof(cSphereGameTimer);
+    wcscpy(m_szPageName, L"SphereGame");
+    const int* pSettings = g_pUnknown82DE27E4->m_pUnknown408;
+    if (pSettings == 0)
+    {
+        m_pGameTimer->m_nUnknown14 = 10000;
+        m_pGameTimer->m_nUnknown18 = 1200000;
+        m_pGameTimer->m_nUnknown1C = 15000;
+    }
+    else
+    {
+        m_pGameTimer->m_nUnknown14 = pSettings[0];
+        m_pGameTimer->m_nUnknown18 = pSettings[2];
+        m_pGameTimer->m_nUnknown1C = pSettings[1];
+    }
+    m_pGameTimer->m_nState = 0;
+    m_bFlag1DB = true;
+}

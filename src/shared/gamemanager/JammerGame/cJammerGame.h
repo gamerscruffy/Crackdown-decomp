@@ -8,6 +8,11 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "../cGameManager.h"
 
+// PROVISIONAL name. The 0x24-byte timer 8238DA90 allocates (vtable 820A09F8, own overrides not modelled).
+class cJammerGameTimer : public cGameTimer
+{
+};
+
 class cJammerGame : public cGameManager
 {
 public:
@@ -30,6 +35,7 @@ public:
     // out of line until that is decompiled, so only cJammerGame.cpp may include this header for now.
     static GOM::cObjectPrototype* MakePrototype(const RWS::CAttributePacket& attr);
 
+    virtual void InitGameTimer(); // +0x108 retail 8238DA90
     virtual Fun_Runtime::RetVal Term(); // +0x18 retail 8238D9B8
 
     // Two objects the game owns: Term terms and deletes them. Typed cNonGameBase (PROVISIONAL): the code only

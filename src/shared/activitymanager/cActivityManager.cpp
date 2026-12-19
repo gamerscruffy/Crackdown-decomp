@@ -92,3 +92,22 @@ void Activity::cPersistenceController::RemovePersistingObject(cNonGameBase* pObj
     if (it != m_Objects.end())
         m_Objects.erase(it);
 }
+
+extern void* sub_821309C0(void* pThis);  // retail 821309C0: cActivityManager constructor (declared only)
+extern void sub_82138FC8(void* pThis);   // retail 82138FC8 (declared only), run on the member at +0x2914
+
+Activity::cActivityManager* Activity::cActivityManager::ms_pActivityManager; // retail 82DE2338
+
+// retail 821324A8: despite the header's name this builds the manager (callers test ms_pActivityManager first).
+void Activity::cActivityManager::ActivityManagerMissing()
+{
+    void* pMem = new((eMemType)3, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\cActivityManager.cpp", 0x391) char[0x2CC0];
+    cActivityManager* pManager = 0;
+    if (pMem)
+        pManager = (cActivityManager*)sub_821309C0(pMem);
+    ms_pActivityManager = pManager;
+    sub_82138FC8((char*)pManager + 0x2914);
+    char aBuffer[16];
+    typedef void (*tSlot40)(void*, cActivityManager*);
+    ((tSlot40)(*(void***)pManager)[0x40 / 4])(aBuffer, pManager);
+}

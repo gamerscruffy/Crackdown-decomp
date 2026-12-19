@@ -8,6 +8,10 @@
 #include "script/cScriptProfiler.h"
 #include "fundamental/tGlobalConstants.h"
 #include "gameobjectmanager/GOMManager.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include "gameobjectmanager/cGameBase.h"
+#include "gamemanager/cGameManager.h"
+#include "fundamental/cClass.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
@@ -451,3 +455,237 @@ void UpdateLockOnTargeting()
         g_bLockOnTargeting = false;
     GDb::ConsoleOutput(L"Lock On Targeting is %s.", g_bLockOnTargeting ? L"on" : L"off");
 }
+
+namespace GDb { void ConsoleOutputChannel(int nChannel, const wchar_t* fmt, ...); } // retail 82321490 (cDebugConsoleCommands3.cpp)
+
+// Raw virtual call on a player's linked object (PROVISIONAL: class not modeled). The player owner is pChannel - 0xAB8; its
+// link at owner+0x124 points at a +0x20 sub-object of the linked object (null link -> null object).
+struct sPlayerPos { float x, y, z; };
+static void* PlayerLinkObject(char* pOwner)
+{
+    int nLink = *(int*)(pOwner + 0x124);
+    return nLink ? (void*)(nLink - 0x20) : 0;
+}
+#define PLAYER_VCALL_BOOL(pObj, off) (((char (*)(void*))(*(void***)(pObj))[(off) / 4])(pObj))
+
+// retail 82507368: PROVISIONAL console command "pos" (name from output string "Pos is %f,%f,%f").
+void ConsoleCmd_pos(void* /*pObject*/, wchar_t* /*pArgs*/, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            if (PLAYER_VCALL_BOOL(PlayerLinkObject(pOwner), 0xC4) != 0
+                && *(int*)(pOwner + 0x124) != 0 && *(int*)(pOwner + 0x124) - 0x20 != 0)
+            {
+                if (PLAYER_VCALL_BOOL(PlayerLinkObject(pOwner), 0xE4) != 0)
+                {
+                    char* pSub = (char*)PlayerLinkObject(pOwner) + 0x20;
+                    sPlayerPos vPos = ((sPlayerPos (*)(void*))(*(void***)pSub)[0xC / 4])(pSub);
+                    GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"Pos is %f,%f,%f", (double)vPos.x, (double)vPos.y, (double)vPos.z);
+                }
+            }
+        }
+    }
+}
+
+// retail 82544950 / 82543DB0: read / set a player skill level (PROVISIONAL names; skill object = link object's virtual +0x4C4).
+extern int sub_82544950(void* pSkills, int nSkill);
+extern void sub_82543DB0(void* pSkills, int nSkill, char nLevel, int bFlag);
+#define PLAYER_VCALL_PTR(pObj, off) (((void* (*)(void*))(*(void***)(pObj))[(off) / 4])(pObj))
+
+// Skill debug commands (retail 82507A48..82508260, PROVISIONAL names, one increment and one decrement per skill).
+// ORIGINAL BUG: the decrement variants only store the new level when it stays above 0, so a skill never drops to 0.
+#define SKILL_CMD_UP(Name, nSkill, Fmt) \
+void Name(void*, wchar_t*, char* pChannel) \
+{ \
+    if (pChannel != 0) \
+    { \
+        char* pOwner = pChannel - 0xAB8; \
+        if (pOwner != 0) \
+        { \
+            if (PLAYER_VCALL_BOOL(PlayerLinkObject(pOwner), 0xC4) != 0) \
+            { \
+                char cLevel = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                int nNew = cLevel + 1; \
+                if (0 < nNew) \
+                    sub_82543DB0(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill, (char)nNew, 1); \
+                char cNow = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), Fmt, (int)cNow); \
+            } \
+        } \
+    } \
+}
+#define SKILL_CMD_DOWN(Name, nSkill, Fmt) \
+void Name(void*, wchar_t*, char* pChannel) \
+{ \
+    if (pChannel != 0) \
+    { \
+        char* pOwner = pChannel - 0xAB8; \
+        if (pOwner != 0) \
+        { \
+            if (PLAYER_VCALL_BOOL(PlayerLinkObject(pOwner), 0xC4) != 0) \
+            { \
+                char cLevel = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                int nNew = cLevel - 1; \
+                if (0 < nNew) \
+                    sub_82543DB0(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill, (char)nNew, 1); \
+                char cNow = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), Fmt, (int)cNow); \
+            } \
+        } \
+    } \
+}
+
+SKILL_CMD_UP(ConsoleCmd_skillup_athletics, 0, L"Athletics Skill is now %d")       // retail 82507A48
+SKILL_CMD_DOWN(ConsoleCmd_skilldown_athletics, 0, L"Athletics Skill is now %d")   // retail 82507B70
+SKILL_CMD_UP(ConsoleCmd_skillup_driving, 1, L"Driving Skill is now %d")           // retail 82507C98
+SKILL_CMD_DOWN(ConsoleCmd_skilldown_driving, 1, L"Driving Skill is now %d")       // retail 82507DC0
+SKILL_CMD_UP(ConsoleCmd_skillup_explosives, 2, L"Explosives Skill is now %d")     // retail 82507EE8
+SKILL_CMD_DOWN(ConsoleCmd_skilldown_explosives, 2, L"Explosives Skill is now %d") // retail 82508010
+SKILL_CMD_UP(ConsoleCmd_skillup_fighting, 3, L"Fighting Skill is now %d")         // retail 82508138
+SKILL_CMD_DOWN(ConsoleCmd_skilldown_fighting, 3, L"Fighting Skill is now %d")     // retail 82508260
+SKILL_CMD_UP(ConsoleCmd_skillup_firearms, 4, L"FireArms Skill is now %d")         // retail 82508388
+SKILL_CMD_DOWN(ConsoleCmd_skilldown_firearms, 4, L"FireArms Skill is now %d")     // retail 825084B0
+
+// retail 825085D8: PROVISIONAL console command raising every skill (name from output string "All skills incremented!").
+void ConsoleCmd_allskillsup(void* pObject, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel - 0xAB8;
+    if (pChannel == 0)
+        pOwner = 0;
+    ConsoleCmd_skillup_athletics(pObject, pArgs, pChannel);
+    ConsoleCmd_skillup_driving(pObject, pArgs, pChannel);
+    ConsoleCmd_skillup_explosives(pObject, pArgs, pChannel);
+    ConsoleCmd_skillup_firearms(pObject, pArgs, pChannel);
+    ConsoleCmd_skillup_fighting(pObject, pArgs, pChannel);
+    GDb::ConsoleOutputChannel(pOwner ? (int)(pOwner + 0xAB8) : 0, L"All skills incremented!");
+}
+
+// retail 825086C0: PROVISIONAL console command lowering every skill (name from output string "All skills decremented!").
+void ConsoleCmd_allskillsdown(void* pObject, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel - 0xAB8;
+    if (pChannel == 0)
+        pOwner = 0;
+    ConsoleCmd_skilldown_athletics(pObject, pArgs, pChannel);
+    ConsoleCmd_skilldown_driving(pObject, pArgs, pChannel);
+    ConsoleCmd_skilldown_explosives(pObject, pArgs, pChannel);
+    ConsoleCmd_skilldown_firearms(pObject, pArgs, pChannel);
+    ConsoleCmd_skilldown_fighting(pObject, pArgs, pChannel);
+    GDb::ConsoleOutputChannel(pOwner ? (int)(pOwner + 0xAB8) : 0, L"All skills decremented!");
+}
+
+// Player's current target object: virtual +0x20 of the object at linkObject+0x1420 (PROVISIONAL: classes not modeled).
+static void* PlayerTarget(char* pOwner)
+{
+    char* pLink = (char*)PlayerLinkObject(pOwner);
+    void* pHolder = *(void**)(pLink + 0x1420);
+    return ((void* (*)(void*))(*(void***)pHolder)[0x20 / 4])(pHolder);
+}
+
+// retail 8250A440: PROVISIONAL console command (name from output strings "Deleting target... %S" / "No target to delete").
+void ConsoleCmd_deletetarget(void* /*pObject*/, wchar_t* /*pArgs*/, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (*(int*)(pOwner + 0x124) != 0 && *(int*)(pOwner + 0x124) - 0x20 != 0 && PlayerTarget(pOwner) != 0)
+        {
+            char* pTarget = (char*)PlayerTarget(pOwner);
+            int nName;
+            if (*(int*)(pTarget + 0x98) == 0)
+                nName = ((int (*)(void*))(*(void***)pTarget)[0x2C / 4])(pTarget);
+            else
+                nName = *(int*)(*(int*)(pTarget + 0x98) + 0x34);
+            GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"Deleting target... %S", nName);
+            ((cNonGameBase*)PlayerTarget(pOwner))->Unknown82392140();
+        }
+        else
+        {
+            GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"No target to delete");
+        }
+    }
+}
+
+extern float g_fMinusOne; // retail 82BA9090 (cDebugConsoleCommands3.cpp)
+
+// retail 8250A740: PROVISIONAL console command (name from output strings "Killing target... %S (%S)" / "No target to kill").
+void ConsoleCmd_killtarget(void* /*pObject*/, wchar_t* /*pArgs*/, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (*(int*)(pOwner + 0x124) != 0 && *(int*)(pOwner + 0x124) - 0x20 != 0 && PlayerTarget(pOwner) != 0)
+        {
+            char* pTarget = (char*)PlayerTarget(pOwner);
+            char* pSub = pTarget + 0x20;
+            int nName = ((int (*)(void*))(*(void***)pSub)[0x10 / 4])(pSub);
+            GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"Killing target... %S (%S)", nName, " ");
+            ((cGameBase*)PlayerTarget(pOwner))->SetHealth(g_fMinusOne);
+        }
+        else
+        {
+            GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"No target to kill");
+        }
+    }
+}
+
+extern Fun_Runtime::cClass* g_pClass_cProp; // retail 830A771C (cProp.cpp)
+extern void sub_8251A020(void* pProp, int bFlag); // makes a prop explosive (PROVISIONAL)
+
+// retail 825284B8: PROVISIONAL console command (name from output strings "Target made explosive." / "No valid Target found.").
+void ConsoleCmd_makeexplosive(void*, wchar_t*)
+{
+    bool bDone = false;
+    int nPlayer = *(int*)((unsigned char*)g_pUnknown82DE27E4 + 0x418);
+    if (nPlayer != 0 && *(int*)(nPlayer + 0x1DC) != 0)
+    {
+        char* pOwner = (char*)(*(int*)(nPlayer + 0x1DC));
+        int nLink = *(int*)(pOwner + 0x124);
+        char* pLinkObj = nLink ? (char*)(nLink - 0x20) : 0;
+        void* pHolder = *(void**)(pLinkObj + 0x1420);
+        char* pTarget = (char*)((void* (*)(void*))(*(void***)pHolder)[0x20 / 4])(pHolder);
+        if (pTarget != 0)
+        {
+            void* pSub = pTarget + 0x34;
+            if (((char (*)(void*, void*))(*(void***)pSub)[4 / 4])(pSub, g_pClass_cProp) != 0)
+            {
+                sub_8251A020(pTarget, 1);
+                GDb::ConsoleOutputA("Target made explosive.");
+                bDone = true;
+            }
+        }
+    }
+    if (!bDone)
+        GDb::ConsoleOutputA("No valid Target found.");
+}
+
+// retail 8257AE38/8257AF00/8257AFC8/8257B090: lock-on subtarget selection commands (PROVISIONAL: command names
+// unknown). param_3 is an embedded sub-object at +0xAB8 of its owner (null-adjusted); the owner's game object
+// link (-0x994) leads to the object whose +0x1420 target-selection interface is driven through vtable slots.
+static __forceinline void SelectSubtarget(int pEmbedded, int nSelectSlot)
+{
+    if (pEmbedded == 0 || pEmbedded == 0xAB8)
+        return;
+    int nLink = *(int*)(pEmbedded - 0x994);
+    int nObj = nLink - 0x20;
+    if (nLink == 0)
+        nObj = 0;
+    int* pTarget = *(int**)(nObj + 0x1420);
+    int* pVtbl = (int*)*pTarget;
+    if (((int (*)(int*))pVtbl[0x14 / 4])(pTarget) != 0)
+    {
+        ((void (*)(int*))pVtbl[nSelectSlot / 4])(pTarget);
+        int nSub = ((int (*)(int*))pVtbl[0x74 / 4])(pTarget);
+        GDb::ConsoleOutput(L"Selected subtarget now %d", nSub);
+        return;
+    }
+    GDb::ConsoleOutput(L"No locked target");
+}
+
+void ConsoleCmd_8257AE38(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0x80); }
+void ConsoleCmd_8257AF00(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0x84); }
+void ConsoleCmd_8257AFC8(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0x88); }
+void ConsoleCmd_8257B090(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0x8C); }
