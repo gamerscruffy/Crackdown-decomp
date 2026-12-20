@@ -30,3 +30,31 @@ public:
 
 // retail 82B291B8: cPerformanceScaler inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPerformanceScaler_cDebugPageHandler(*cPerformanceScaler::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// ---- scaler entry list (raw layout; owner class names PROVISIONAL) ----
+#include <string>
+#include <vector>
+
+struct sScalerEntry // 0x2c bytes
+{
+    int m_Values[4];     // +0x00
+    std::string m_Name;  // +0x10
+};
+
+extern int Linear_8247BE18(int p0, int p1); // sScalerEntry copy-ctor (retail 8247BE18)
+
+// retail 8247C270: build a temporary entry from four ints + a name and push a heap copy on the list
+void cPerformanceScaler_AddEntry_8247C270(std::vector<sScalerEntry*>* pList, int a, int b, int c, int d, const std::string& rName)
+{
+    sScalerEntry tmp;
+    tmp.m_Values[0] = a;
+    tmp.m_Values[1] = b;
+    tmp.m_Values[2] = c;
+    tmp.m_Values[3] = d;
+    tmp.m_Name.assign(rName, 0, (size_t)-1);
+    char* pMem = new((eMemType)35, __FILE__, 0x80) char[0x2c];
+    sScalerEntry* pNew = 0;
+    if (pMem != 0)
+        pNew = (sScalerEntry*)Linear_8247BE18((int)pMem, (int)&tmp);
+    pList->push_back(pNew);
+}

@@ -80,6 +80,7 @@ public:
     // retail 8214E338, 8214E458, 8214E560, 8214E668 (names from the script method strings).
     void OnNPCInFriendlyFire(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
     void OnNPCHeardSuspiciousSound(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
+    void OnNPCDied(cGameBase* pKiller, void* pData);
     void OnNPCAttacked(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
     void OnNPCDetectedEnemy(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData);
     // retail 8214DFC0: script "CanSwitchToEnemy".

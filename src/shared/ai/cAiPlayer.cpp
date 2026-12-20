@@ -554,6 +554,18 @@ void cAiPlayer::OnNPCHeardSuspiciousSound(cGameBase* pEntity, const Fun_Runtime:
     }
 }
 
+// retail 8214E260
+void cAiPlayer::OnNPCDied(cGameBase* pKiller, void* pData)
+{
+    cScriptHost* pSourceHost = RetScriptHost();
+    cScriptHost* pKillerHost = pKiller ? (cScriptHost*)((char*)pKiller + 0x20) : 0;
+    cScriptHost* pCallHost = pSourceHost;
+    if (m_pTeam != 0)
+        pCallHost = (cScriptHost*)m_pTeam;
+    sub_82163F88(5);
+    pCallHost->CallMethod("OnNPCDied", "ppp", &pSourceHost, &pKillerHost, &pData);
+}
+
 // retail 8214E560
 void cAiPlayer::OnNPCAttacked(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
 {

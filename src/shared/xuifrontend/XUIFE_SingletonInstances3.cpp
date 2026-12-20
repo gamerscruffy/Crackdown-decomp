@@ -891,3 +891,36 @@ void* XUIFE_SingletonInstance_8268CD00()
     static void* s_pInstance = XUIFE_Build_8268CD00();
     return s_pInstance;
 }
+
+extern char Vtbl_820E5958[];
+extern char Vtbl_820E7498[];
+extern char Vtbl_820E749C[];
+extern void sub_82612CA0(void* pThis);
+
+struct XUIFE_ObjectD // 0x28 bytes
+{
+    void* m_pVTable;      // +0x00
+    void* m_pVTable2;     // +0x04
+    unsigned char m_Unknown08[0x24 - 0x08];
+    unsigned char m_Flag24;
+
+    XUIFE_ObjectD()
+    {
+        m_pVTable = Vtbl_820E5958;
+        sub_82612CA0(&m_pVTable2);
+        m_pVTable = Vtbl_820E7498;
+        m_pVTable2 = Vtbl_820E749C;
+        m_Flag24 = 0;
+    }
+    void* operator new(size_t nSize, eMemType eType, const char* pFile, int nLine)
+    {
+        return ::operator new(nSize, eType, pFile, nLine);
+    }
+};
+
+// retail 826938D8
+XUIFE_ObjectD* XUIFE_SingletonInstance_826938D8()
+{
+    static XUIFE_ObjectD* s_pInstance = new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) XUIFE_ObjectD;
+    return s_pInstance;
+}

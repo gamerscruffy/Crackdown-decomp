@@ -56,6 +56,25 @@ void RooftopRace_ReplaceToken_8220CA68(const wchar_t* pToken, const wchar_t* pVa
 extern void sub_823FD6A8(void* pHud, const wchar_t* pText);                                          // retail 823FD6A8 (HUD message), declared only
 extern void* g_pHudMessage_82DE28F0;                                                                 // retail DAT_82DE28F0
 
+extern const char g_RaceMsgSound_82065E90[]; // retail 82065E90 (also the default name when the player has no record)
+extern char* sub_8220C108(char* pObj);        // retail 8220C108, declared only (returns the player base)
+
+// retail 8220A508: PROVISIONAL name; announce the racing player (HUD message 0x54D with %racingplayer% replaced)
+void RooftopRace_AnnounceRacingPlayer_8220A508(char* pThis)
+{
+    *(float*)(pThis + 0xF4) = 0.0f; // value unverified (constant at 82072D7C)
+    *(int*)(pThis + 0xD0) = 3;
+    if (*(unsigned char*)(pThis + 0x16C) == 0)
+    {
+        char* pPlayer = sub_8220C108(*(char**)(**(char***)(pThis + 0xE8) + 8));
+        const wchar_t* pName = *(char**)(pPlayer + 0x1320) ? (const wchar_t*)(*(char**)(pPlayer + 0x1320) + 0x1A0) : (const wchar_t*)g_RaceMsgSound_82065E90;
+        std::wstring sText(sub_82381F28(0x54D));
+        RooftopRace_ReplaceToken_8220CA68(L"%racingplayer%", pName, &sText);
+        if (g_pHudMessage_82DE28F0 != 0)
+            sub_823FD6A8(g_pHudMessage_82DE28F0, sText.c_str());
+    }
+}
+
 // retail 8220C6E0: show a localised race message with %time% replaced (PROVISIONAL name).
 void RooftopRace_ShowTimeMessage_8220C6E0(char* pThis, double fTime, int nUnused1, int nUnused2, char bFirst, char bFlag)
 {
@@ -96,7 +115,6 @@ void RooftopRace_ReplaceToken_8220CA68(const wchar_t* pToken, const wchar_t* pVa
 
 void RooftopRace_ReplaceTokenInt_8220CB48(const wchar_t* pToken, int nValue, std::wstring* pText);
 extern void sub_823FD7E0(void* pHud, const wchar_t* pText, const void* pSound, bool bNegative); // retail 823FD7E0 (HUD message with sound), declared only
-extern const char g_RaceMsgSound_82065E90[]; // retail 82065E90 (PROVISIONAL: sound/name argument)
 
 // retail 8220C4F8: build the lap/checkpoint message in the string at +0xC and show it (PROVISIONAL name).
 // Params: r3 this, f1 time delta, r4 current, r5 count, r7 show-time flag.

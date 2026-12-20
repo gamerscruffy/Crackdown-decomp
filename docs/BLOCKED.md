@@ -571,3 +571,42 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 8294ECA8 (96 B, prints '(null)' when arg is 0, else vtable slot 3 of this with string+len from 8294DFF8): text-stream class unmodeled; callers 8294ED58/ED90/EDE0/EE30.
 - 82954098 read / 82954158 skip / 829541D8 hasMore / 829542C0 forward / 82954390 ctor / 82954410 dtor (vtbl 82047108, base 820E5958): buffered stream reader family (buf +0xC, pos +0x10, end +0x14, inner +0x8, refill = vtbl slot 0x2C; allocator global 82D1AEE8). No class-name evidence; asm summary in work/sum_8295a.txt. Needs owner name before writing.
 - Done: hkBoxShape slots 82954860/82954F70/82954FE0 (src/havok/shape/hkBoxShape.cpp), hkTriangleShape accept 829575F0. Still todo: 82954BC8 (TtrcBox, 932 B), 829558F8 (TtrcCylinder, 1428 B), 829577B8 (TtrcTriangle).
+- 82956338/829561A0/829580A0/82957D68/82957DC8/82957F40/82958158/82958220: shape-table small functions with no identifiable owner class (thunks, 0x30-elem quicksort, dtor/ctor of unnamed class, 829792D0 unknown helper).
+- 82957E48 (ctor, derived from 82957DC8 base, 32-entry -1 table at +0x1C): unnamed class.
+- 82957F88 (276B, linked-list search w/ flag bits; unknown class).
+- 82959450 (dtor, 2 refcounted members +0xC/+0x10, vtbl 820478D8), 82959758/829597F0 (reverse 'all children true' dispatch over ptr array at +0x10/+0x14 resp +0xC/+0x10): unnamed classes (collision-filter-list-like).
+- 82959940, 829598A0 (reverse-iter bool dispatch, vtable slot0), 82959C28 (dtor vtbl 82047948, 2 refcounted at +0x10/+0x14), 8295A200 (fwd vtbl+0x1c, sets +4 flag), 8295B060 (SoA->AoS vec4 unpack, this+0x30), 8295BAC8 (profiler wrapper, 829AAED8), 82959A70 (multi-inh dtor, vtbl 82047924), 8295B768/B868 (dtors vtbl 82047B0C/B34), 82959320 (deleting dtor vtbl 8204788C): owner class unnamed.
+- 8295A438 (profiler-wrapped fwd), 8295C1B8/C748 (Accept, tag 82047BE8/C70 unnamed), 8295DB90 (dtor vtbl 82047D34, array +0x40), 8295DF80 (buf dtor +0x60): owner unnamed.
+- 8295E388 (xform fwd vtbl+0xC, uses 829A2710), 8295E8D8, 8295E958, 8295E9E0 (vtbl+0x24 overloads): owner unnamed (TransformShape-adjacent?).
+- 8295EF60 (ctor vtbl 82047E94), 8295EFA0 (dtor, child +0x10), 8295F5B8/F630/F6A0 (composite fwd, children +0xC/+0x10, slots 0x18/0x20/0x24), 8295F8A0 (factory, ctor 8295F7A8): owner unnamed.
+- 829607D8 (fwd vtbl+0x1C to +0xC/+0x10), 82960B70 (deleting dtor vtbl 82075178), 82960CC8/82962120/82962270 (alloc+ctor factories 0x14/0x38 bytes, vtbl 82048FF8/82049074), 82960EE0 (release loop, stride 8): owner unnamed.
+- 821475C0 (debug HUD 'Critical Characters', globals 82DE2366/82E523F0, draw 82299000), 82138728 (console cmd non-physical target, *(82DE27E4)+0x418..): owner unnamed debug code.
+- 8215B520/B568 (Vec3 by-value thunks to 8215AE70/AF78), 8215B638 (yaw atan2), 8215B6A8 (Vec3->Vec4, cActivityManager+0x120 elem0 IsPositionInside 82136200), 8215CFC0 (alloc 0x180 + ctor 8215D008), 8215F228 (reset, vcall +0x24 on this+0x90): owner unnamed.
+- 82332930 (crowd Render/obj VB/IB header fixup, string 82096858), 82353BF8 (cDynamicBody::Init caller + PlayAmbientSound(4), r4 is object), 823B8810 (parse 'level<N>' index via _strlwr/strstr/atoi): owner unnamed.
+- 8245FB70 (cNetCommManager lazy-create 0x338 obj via sub_82469818/824699A0, then g_pNetState+0x118=8, vcall on 82DE3F3C+0xab8): method name unknown, not written.
+- 8241C718 (XL_cSession, 'End creating session'): virtual-base this adjust (vbtable at this-0x20), XL_cSession.cpp not modelled; skipped.
+- 82660470 (XUIFE_S_MM_cInvite): bl at 0x8266052C has no resolvable target in dis.py (64-bit time-like out-param at sp+0x50, stored to this+0x90); skipped.
+- 82670330 (XUIFE_S_SI_cAbsorbtion): needs wide cString::Format (retail one differs from modelled cStringc::Format 82382388) + cString assign to std::string at this+0xB8; skipped.
+- 827205E8/82720698 (SpeedTreeRT Set{Branch,Frond}WindMethod): dis.py shows unresolvable bl at +0x54 (blank target); needs target name.
+- 82295598/82295710 (BoxSpin_anim.anm, animcam): owner class unknown, left todo.
+- 822ECDE0: stack action-request struct with bitfields passed to todo 822D67C0 (cActionManager); skipped.
+- 8242B600 (leaderboard writes queue cursor): owner container unknown, left todo.
+- 82423EE8/82423F78 (XUserSetContextEx/property 'Begin updating ...'): owner class unknown (Live update-context); left todo.
+- 82488BF8 (cTrajectory scan via vslot 0x260): owner class unknown, left todo.
+- 8249BC28 ('Deactivate NOW' console cmd): command name unknown, left todo.
+- 8251A0D0 (_PROPLIGHT_%d): owner class unknown; 82396F38 handle struct + 82DE2708 table unmodeled.
+- 823D0478 (HUD icon/strip texture config reader, sub-object at element+0x2C, sibling of ctor 823D03C0): class name unknown, left todo.
+- 821C07E0/821C9AA0/821C97E8 family (XML attribute getters ScriptName/ChildID/AgilityRequirement over Linear_821C0448): owner XML-node class unknown; left todo.
+- 82612130: 'Idle %s' builder; virtual slot 2 on arg returns wstring, result built via todo 8267C5D0 into 0xC-byte struct; type unknown.
+- 826EFEC0/826E6308: XUI SDK internals (XuiResourceComposeLocator/'://'), library code; skipped.
+- 8263FE48: Button binder with VMX vector (lvx128/stvx) args; deferred.
+- 8260BC58: 'frontend automation - ' log builder (Linear_82282B00 + wstring operator+, result discarded); owner unknown; deferred.
+- 821E8058: cAIEvent-derived RetDebugString (' Toucher: ', obj ptr at +0x4C, name via cScriptHost slot +0x10); owner event class not identified.
+- 821FE830: ctor of a 0xA18+ byte object (10 x 256B wsprintfW rows L"...", count at +0xA00), called only by 82205850 (cRaceMission ctor, todo); class name unknown.
+- 821E7D50: cAIEvent-derived RetDebugString (' Amount: ', ' Type: ', cString::Printf); owner event class not found in src/.
+- 822B6B30: vector (lvx128) position copy + float add; owner unknown; deferred.
+- 823DB218/823DB908/823DB150: HUD skill-strip config readers (skills.* via 823CF528/823D8168/82405268, all todo); owner class unnamed (callers 823DADE0, 823DA298/823DA568 'skillstrip.png').
+- 8241C380: XSessionCreate wrapper; needs the Live::cSingleton<>::Instance address at C3EC (target unresolved by dis.py) and todo 82425078.
+- 82440518: achievement enumerator start (deque + unresolved cSingleton::Instance); deferred.
+- 825877E0: console cmd 'Showing PoS for %s. %f' (cParser + 825871E8/82587148/825875C8 todo); owner unknown.
+8249CE38 HK_MEMORY%03d dump command: owner unknown, uses CtorVT46820 (8294EF20) + vtable slot on 82D1AEE8; skipped

@@ -44,7 +44,7 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBillboard_cProp(*cBillboard
 extern char Vtbl_820C0AEC[]; // retail 820C0AEC
 extern char Vtbl_820BF55C[]; // retail 820BF55C
 extern void* sub_8251B250(void* pMem, const RWS::CAttributePacket& attr); // retail 8251B250 (cProp::cProp(attr))
-extern void sub_8251F770(); // retail 8251F770
+extern void cBillboard_EnsureFont_8251F770(); // retail 8251F770
 extern IDirect3DTexture9* g_pBillboardTexture; // retail 82DE3F60 (PROVISIONAL name)
 extern char g_aBillboardData[]; // retail 830A7748 (PROVISIONAL name)
 extern char* g_pBillboardBegin; // retail 82DE3F68 (PROVISIONAL name)
@@ -64,7 +64,7 @@ RWS::CAttributeHandler* cBillboard::MakeNew(const RWS::CAttributePacket& attr) /
         *(int*)(pMem + 0x18) = (int)Vtbl_820BF55C;
         if (g_pBillboardTexture == 0)
         {
-            sub_8251F770();
+            cBillboard_EnsureFont_8251F770();
             g_pBillboardBegin = g_aBillboardData;
             g_pBillboardCurrent = g_aBillboardData + 0x30;
             g_fBillboard_82DE3F74 = 0.0f;
@@ -87,4 +87,18 @@ void cBillboard::TickUpdate(float fTime)
     if (g_b82DE3F56 && g_pUnknown82DE3F5C == this)
         sub_8251F7D8(this);
     sub_825184E8(this, fTime);
+}
+
+// Billboard label font: created lazily on first spawn (retail 8251F770; PROVISIONAL name)
+extern long XuiCreateFont(const wchar_t* lpszTypeface, float fPointSize, unsigned long dwStyle, unsigned long dwReserved, unsigned long* phFont);
+extern unsigned long Glob_82DE3F80; // HXUIFONT of the billboard font
+extern unsigned long Glob_82DE3F7C;
+extern void sub_8270AA90();
+
+void cBillboard_EnsureFont_8251F770()
+{
+    if (Glob_82DE3F80 == 0)
+        XuiCreateFont(L"Arial Unicode MS", 12.0f /* value unverified, constant at 82072DDC */, 0, 0, &Glob_82DE3F80);
+    if (Glob_82DE3F7C == 0)
+        sub_8270AA90();
 }

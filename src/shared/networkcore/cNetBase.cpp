@@ -28,3 +28,28 @@ public:
 
 // retail 82B275A8: cNetBase inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNetBase_cDebugPageHandler(*cNetBase::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+#include "networkcore/cNetComm.h"
+
+// retail 82463AE8: PROVISIONAL name; flag this object, then send a 5-byte type-0xF message through the cNetComm whose id matches this+0x26
+void cNetBase_SendStateFlag_82463AE8(char* pThis)
+{
+    pThis[0x1F] = 1;
+    cNetComm* pComm = 0;
+    for (char* pNode = *(char**)((char*)g_pNetCommManager + 0x2BC); pNode != 0; pNode = *(char**)(pNode + 4))
+    {
+        cNetComm* pCand = *(cNetComm**)(pNode + 0xC);
+        if (*((unsigned char*)pCand + 0x50) == (unsigned char)pThis[0x26])
+        {
+            pComm = pCand;
+            break;
+        }
+    }
+    unsigned int nVal = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
+    unsigned char msg[8];
+    msg[0] = 0xF;
+    msg[1] = (unsigned char)(nVal >> 24);
+    *(unsigned short*)(msg + 2) = (unsigned short)(nVal >> 8);
+    msg[4] = (unsigned char)nVal;
+    pComm->SendMessageTo(1, 0xF, msg, 5);
+}

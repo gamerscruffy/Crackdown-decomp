@@ -1,0 +1,41 @@
+// hkMoppBvTreeShape serialization (Havok 4.x), raw-offset style. PROVISIONAL name from the "MoppShape" string (82047B78).
+// Layout: mesh shape pointer +0x0C, MOPP code object pointer +0x10 (byte size at +0x24 of that object).
+
+extern const char Glob_82047B78[]; // "MoppShape"
+extern const char Glob_82047B70[]; // "Mesh"
+extern const char Glob_82047B68[]; // "Mopp"
+
+// retail 8295BBB0
+void hkMoppBvTreeShape_Accept_8295BBB0(char* pThis, char* pVisitor)
+{
+    ((void (*)(void*, const char*, int, void*))(*(void***)pVisitor)[0])(pVisitor, Glob_82047B78, 1, pThis);
+    ((void (*)(void*, const char*, int, int))(*(void***)pVisitor)[2])(pVisitor, Glob_82047B70, 1, *(int*)(pThis + 0xC));
+    char* pMopp = *(char**)(pThis + 0x10);
+    ((void (*)(void*, const char*, int, void*, int, int))(*(void***)pVisitor)[1])(pVisitor, Glob_82047B68, 1, pMopp,
+        *(int*)(pMopp + 0x24), 0);
+    ((void (*)(void*))(*(void***)pVisitor)[5])(pVisitor);
+}
+
+#include <xtl.h>
+#include <xboxmath.h>
+
+extern const float Glob_82000A94;  // w component constant
+extern const float Glob_82035CE8;  // numerator of the MOPP extent (divided by the MOPP scale)
+void sub_829A9D98(void* pBounds, void* pMopp, void* pClamped, void* pOut); // MOPP AABB query (arity 4)
+
+// retail 8295B8E0: builds the MOPP bounds (origin at mopp+0x10, extent = const / scale at mopp+0x1C), clamps the input
+// AABB (pAabb[0] = min, pAabb[1] = max) to them and runs the MOPP query with the clamped box.
+void hkMoppBvTreeShape_QueryAabb_8295B8E0(char* pThis, const __vector4* pAabb, void* pOut)
+{
+    char* pMopp = *(char**)(pThis + 0x10);
+    __vector4 vOrigin = *(const __vector4*)(pMopp + 0x10);
+    float fExtent = Glob_82035CE8 / *(float*)(pMopp + 0x1C);
+    __vector4 vExt = XMVectorSet(fExtent, fExtent, fExtent, Glob_82000A94);
+    __vector4 vBounds[2];
+    vBounds[0] = vOrigin;
+    vBounds[1] = XMVectorAdd(vOrigin, vExt);
+    __vector4 vClamped[2];
+    vClamped[0] = XMVectorMax(vBounds[0], pAabb[0]);
+    vClamped[1] = XMVectorMin(vBounds[1], pAabb[1]);
+    sub_829A9D98(vBounds, pMopp, vClamped, pOut);
+}

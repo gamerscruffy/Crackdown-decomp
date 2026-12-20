@@ -36,15 +36,3 @@ Reference: `docs/REFERENCE.md` (`grep -n` + narrow line ranges only).
 ## When Compacting
 - Keep current struct layouts, compiler flags, register conventions, and remaining unmatched functions.
 - Drop raw diff outputs, detailed history for functions that are already matched, and other irrelevant info.
-
-## Delegating Bulk Scans to `agy` (Gemini Helium Low)
-Offload bulk disassembly/vtable scans and other simple tasks to `agy` (`gemini-helium-low`) in /c/Users/$USERNAME/AppData/Local/agy/bin to save Claude usage. Treat Helium's output as a fast first pass:
-1. Dump raw text to `work/<task>_in.txt`.
-2. Run in PowerShell from `$env:TEMP` (no tools; redirect output so the user can tail it live):
-   ```powershell
-   $f = Get-Content "E:\downloads\crackdown\Decomp\work\<task>_in.txt" -Raw
-   $p = "Analyze this PowerPC (Xbox 360) disassembly. Per function/slot give: role guess, arg regs, struct offsets, constants/strings, callees. Be terse; do not run tools.`n`n" + $f
-   Set-Location $env:TEMP
-   agy --model gemini-helium-low -p $p --print-timeout 180s > "E:\downloads\crackdown\Decomp\work\<task>_summary.txt"```
-3. Read work/<task>_summary.txt instead of the raw dump. Spot-check exact addresses, offsets, and strings against the raw disassembly before applying names or edits.
-

@@ -120,3 +120,53 @@ char AI_cStateMachine2_EnterState1B_82313550(char* pThis)
     pThis[0x5B] = 0;
     return 1;
 }
+
+// Stack message dispatched through sub_822D67C0 (layout from the two senders below).
+struct sActionMsg
+{
+    const void* m_pType;        // +0x00
+    unsigned m_n04;             // +0x04
+    unsigned char m_b08;        // +0x08
+    unsigned char m_b09;        // +0x09
+    unsigned char m_bStatus;    // +0x0A (0 on success)
+    unsigned char m_b0B;        // +0x0B (low 5 bits kept)
+    unsigned m_n0C;             // +0x0C
+    unsigned char m_b10;        // +0x10
+    unsigned char m_pad[3];
+    float m_f14;                // +0x14
+};
+extern void sub_822D67C0(void* pTarget, sActionMsg* pMsg, int nKind);
+extern const char Glob_8208B0FC[];
+extern const char Glob_82089DA8[];
+extern const float Glob_820722DC;
+
+// retail 82300AD8 - PROVISIONAL name: send kind-5 message, true when it reports status 0
+bool AI_cBaseActionIF_SendKind5_82300AD8(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_8208B0FC;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b0B &= 0x1F;
+    msg.m_b08 = 7;
+    msg.m_bStatus = 4;
+    sub_822D67C0(*(void**)(pThis + 0x10), &msg, 5);
+    return msg.m_bStatus == 0;
+}
+
+// retail 82315518 - PROVISIONAL name: send kind-2 message, true when it reports status 0
+bool AI_cBaseActionIF_SendKind2_82315518(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DA8;
+    msg.m_bStatus = 1;
+    msg.m_b0B &= 0x1F;
+    msg.m_f14 = Glob_820722DC;
+    msg.m_n0C = 1;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b10 = 0;
+    msg.m_b08 = 2;
+    sub_822D67C0(*(void**)(pThis + 0x10), &msg, 2);
+    return msg.m_bStatus == 0;
+}
