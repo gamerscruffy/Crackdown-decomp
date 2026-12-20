@@ -42,3 +42,27 @@ char* AI_CNetworkManager_FormatAddress_82AA08A8(void* /*pThis*/, unsigned* pAddr
     sub_82ABD620(pBuffer, nSize, Glob_82061158, nAddr >> 0x18, (nAddr >> 0x10) & 0xFF, (nAddr >> 8) & 0xFF, nAddr & 0xFF);
     return pBuffer;
 }
+
+extern void (*g_f82BA37F0)(void* p);           // SDK free hook
+extern void sub_82AA3590(void* pSub);          // dtor of the sub-object at +0x60
+extern void AI_CMassiveObject_Destruct_82A9AFD0(char* pThis);
+
+// retail 82A9CE18 - CNetworkManager destructor body
+void AI_CNetworkManager_Destruct_82A9CE18(char* pThis)
+{
+    *(void***)pThis = &Vtbl_820603C4;
+    if (*(int*)(pThis + 0x4C) != 0)
+    {
+        void** pSub = (void**)(*(char**)(pThis + 0x4C) + 0xC);
+        typedef void (*PfnDtor)(void*, int);
+        (*(PfnDtor*)(*pSub))(pSub, 1);
+        *(int*)(pThis + 0x4C) = 0;
+    }
+    if (*(int*)(pThis + 0x1C) != 0)
+    {
+        g_f82BA37F0(*(void**)(pThis + 0x1C));
+        *(int*)(pThis + 0x1C) = 0;
+    }
+    sub_82AA3590(pThis + 0x60);
+    AI_CMassiveObject_Destruct_82A9AFD0(pThis);
+}

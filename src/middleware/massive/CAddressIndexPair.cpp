@@ -27,3 +27,16 @@ void AI_CAddressIndexPair_Construct_82AA0010(int* pThis, const char* pAddress, u
         }
     }
 }
+
+extern void (*g_f82BA37F0)(void* p);   // SDK free hook
+extern void AI_CMassiveObject_Destruct_82A9AFD0(char* pThis);
+
+// retail 82AA00A0 - CAddressIndexPair destructor body
+void AI_CAddressIndexPair_Destruct_82AA00A0(int* pThis)
+{
+    *(void***)pThis = &Vtbl_82060EE8;
+    if (pThis[6] != 0)
+        g_f82BA37F0((void*)pThis[6]);
+    *(unsigned char*)(pThis + 5) = 0;
+    AI_CMassiveObject_Destruct_82A9AFD0((char*)pThis);
+}

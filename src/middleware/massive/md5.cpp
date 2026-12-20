@@ -23,3 +23,38 @@ void AI_MD5HexDigest_82AA2B20(const void* pData, unsigned nLen)
         pOut = pOut + 2;
     } while (nIdx < 0x10);
 }
+
+extern void sub_82AA9888(const char* pFile, const char* pExpr, int nLine); // assert failure
+extern const char Glob_820628C0[]; // ".\zeromem.c"
+extern const char Glob_820628CC[]; // "dst != NULL"
+
+// retail 82AA9840 - PROVISIONAL name: wipe roughly nBytes of stack, 0x20 at a time, by recursion
+void AI_MD5_WipeStack_82AA9840(unsigned nBytes);
+
+// retail 82AA9890 - zeromem.c: zero nBytes at pDst
+void AI_ZeroMem_82AA9890(unsigned char* pDst, unsigned nBytes)
+{
+    if (pDst == 0)
+    {
+        sub_82AA9888(Glob_820628C0, Glob_820628CC, 0x10);
+    }
+    if (nBytes != 0)
+    {
+        do
+        {
+            *pDst = 0;
+            pDst = pDst + 1;
+            nBytes = nBytes - 1;
+        } while (nBytes != 0);
+    }
+}
+
+void AI_MD5_WipeStack_82AA9840(unsigned nBytes)
+{
+    unsigned char aBuf[0x20];
+    AI_ZeroMem_82AA9890(aBuf, 0x20);
+    if (nBytes > 0x20)
+    {
+        AI_MD5_WipeStack_82AA9840(nBytes - 0x20);
+    }
+}

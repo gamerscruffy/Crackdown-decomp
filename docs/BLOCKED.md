@@ -552,3 +552,12 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 821C6180/821C6258/821C6330 (stream-serializer on-stack file stream 0xA0, owner unevidenced), 821C4E78/821C4A80 (float args / bad Ghidra tail), 82164E10/8216B518/82154D10 (large event posters) deferred.
 - 82196188, 82196878 (agent member with fixed-size ring/array at +0x1A0, owner unevidenced), 82185C30 (ComputeWith, stack-arg), 82186D68 (heading atan2 helper, no owner), 8218A798 deferred.
 82AA2248 (MAO media-downloaded state): large, this arg lost in Ghidra, many unmodeled callees
+- 82AA76D0: md5-based id generator, locals/md5 context arg types unclear (calls 82AA7460/82AA7580); revisit with md5.cpp
+- 82AA9918 and unnamed 82AA9A58..82AAAD08 block: owner unknown (no strings, callees outside Massive: 8292DE98, 82742560); needs owner id
+- 82A9B938/82A9B9C0 (CRequest ReadU64/ReadFloat): tail call to 8294EF18 with value in r3/f1 (byteswap helper?); arity clashes with variadic log extern
+82A9C3C0: AppendU64/Double; calls 8294EF18 with 1 arg (clashes with variadic log extern)
+82A9C428: AppendFloat; calls 8294EF18 (float conv, clashes with variadic log extern)
+82A9CEB0: client shutdown globals; 8294EF18 call has unknown args (log vs. other), table at 82BA371C
+82A9CF50: CNetworkManager helper; unmodeled 82AA3920/82AA39B8 (callback-holder object) and 8207CAA8 string
+82AA3B88: HTTP header wrap, needs asm-level args for 82A9D050/82ABD620 (snprintf fmt order)
+82A9E740: CZone impression-update handler, needs CMassiveAsset ctor 82AA4F00 prototype (14 args incl. 2 floats + stack slots 0x56/0x5e/0x74/0x7c)

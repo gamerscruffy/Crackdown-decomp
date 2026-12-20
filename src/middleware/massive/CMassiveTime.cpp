@@ -12,3 +12,21 @@ void* AI_CMassiveTime_Construct_82A991D8(char* pThis)
     *(unsigned long long*)(pThis + 0x20) = 0;
     return pThis;
 }
+
+extern unsigned long __stdcall GetTickCount();
+
+// retail 82A9EB48 - PROVISIONAL name: millisecond tick source used by the request timeouts
+unsigned AI_CMassiveTime_GetTicks_82A9EB48()
+{
+    return GetTickCount();
+}
+
+extern void AI_Massive_EnsureIdState_82A9EE28();
+
+// retail 82A9EFC8 - PROVISIONAL name: current time adjusted by the stored offset (+0x18 base, +0x20 reference)
+long long AI_CMassiveTime_GetAdjusted_82A9EFC8(char* pThis)
+{
+    AI_Massive_EnsureIdState_82A9EE28();
+    int nTicks = (int)AI_CMassiveTime_GetTicks_82A9EB48();
+    return (*(long long*)(pThis + 0x18) - *(long long*)(pThis + 0x20)) + nTicks;
+}
