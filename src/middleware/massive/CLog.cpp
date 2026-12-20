@@ -19,7 +19,7 @@ extern int* g_f82D2B2C4;   // PROVISIONAL: CLog singleton
 extern int g_f82D2B2C8;    // PROVISIONAL: set when the singleton was just created
 
 // retail 82A9FF80 - PROVISIONAL name: create the CLog singleton; returns 1 if newly created
-int AI_CLog_CreateSingleton_82A9FF80()
+int AI_CLog_CreateSingleton_82A9FF80(int nInitTag, const char* pLogPath) // args passed by the caller (init tag, log path) but unused here
 {
     if (g_f82D2B2C4 == 0)
     {

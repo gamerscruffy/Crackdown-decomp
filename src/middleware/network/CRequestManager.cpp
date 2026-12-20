@@ -15,9 +15,16 @@ public:
     int Allocate(int nSize);      // retail 82A9BCE8 PROVISIONAL name
     int Reallocate(int nSize);    // retail 82A9BDA8 PROVISIONAL name
     int Append(const void* pData, int nLength); // retail 82A9BE60 PROVISIONAL name
+    int Prepend(const void* pData, int nLength); // retail 82A9BF20 PROVISIONAL name
+    int Remove(int nPos, int nLength);           // retail 82A9C000 PROVISIONAL name
+    void Finalize(unsigned char nType, int bTimestamp, int bSign); // retail 82A9C6F0 PROVISIONAL name
     void Submit(); // retail 82A9C180 PROVISIONAL name
     unsigned short ReadU16(); // retail 82A9B828 PROVISIONAL name
     unsigned int ReadU32();   // retail 82A9B8B0 PROVISIONAL name
+    unsigned __int64 ReadU64(); // retail 82A9B938 PROVISIONAL name
+    float ReadFloat();        // retail 82A9B9C0 PROVISIONAL name
+    void AppendU64(unsigned __int64 nValue, int bPrepend); // retail 82A9C3C0 PROVISIONAL name
+    void AppendFloat(float fValue, int bPrepend);          // retail 82A9C428 PROVISIONAL name
     void AppendString(const char* pStr, int bPrepend); // retail 82A9C850 PROVISIONAL name
     void Complete(); // retail 82A9C670 PROVISIONAL name
     char* ReadString(); // retail 82A9C538 PROVISIONAL name
@@ -71,6 +78,31 @@ unsigned int CRequest::ReadU32()
     memcpy(&nValue, m_pData + m_nUnknown20, 4);
     m_nUnknown20 += 4;
     return nValue;
+}
+
+extern __int64 sub_8294EF18(__int64 nValue); // retail 82A9xxxx call sites: the retail target is a bare blr (value passes through)
+extern float sub_8294EF18(float fValue);
+
+// retail 82A9B938
+unsigned __int64 CRequest::ReadU64()
+{
+    if (m_pData == 0 || m_nBufferSize <= 0 || m_nDataSize - m_nUnknown20 < 8)
+        return 0;
+    unsigned __int64 nValue = 0;
+    memcpy(&nValue, m_pData + m_nUnknown20, 8);
+    m_nUnknown20 += 8;
+    return sub_8294EF18((__int64)nValue);
+}
+
+// retail 82A9B9C0
+float CRequest::ReadFloat()
+{
+    if (m_pData == 0 || m_nBufferSize <= 0 || m_nDataSize - m_nUnknown20 < 4)
+        return 0.0f;
+    float fValue = 0.0f;
+    memcpy(&fValue, m_pData + m_nUnknown20, 4);
+    m_nUnknown20 += 4;
+    return sub_8294EF18(fValue);
 }
 
 // retail 82A9BA50
@@ -206,6 +238,65 @@ int CRequest::Append(const void* pData, int nLength)
     return nLength;
 }
 
+// retail 82A9BF20
+int CRequest::Prepend(const void* pData, int nLength)
+{
+    if (m_pData == 0 || m_nBufferSize <= 0)
+    {
+        SetError(-99, "Can't prepend to an invalid buffer.");
+        return -1;
+    }
+    if (pData == 0 || nLength <= 0)
+    {
+        SetError(-99, "Data being passed to prepend is null or zero/negative length");
+        return -1;
+    }
+    if (m_nBufferSize < m_nDataSize + nLength)
+    {
+        if (Reallocate(m_nDataSize + nLength) != 0)
+            return -99;
+    }
+    for (int i = m_nDataSize - 1; i >= 0; i--)
+        m_pData[i + nLength] = m_pData[i];
+    memcpy(m_pData, pData, nLength);
+    m_nDataSize += nLength;
+    m_nUnknown20 = m_nDataSize;
+    return nLength;
+}
+
+// retail 82A9C000
+int CRequest::Remove(int nPos, int nLength)
+{
+    const char* pMsg;
+    if (m_pData == 0 || m_nBufferSize <= 0)
+        pMsg = "Can't remove data from an invalid buffer.";
+    else if (m_nDataSize < nPos + nLength)
+        pMsg = "Length of data to remove will overrun buffer. Not removing.";
+    else
+    {
+        if (nLength != 0)
+        {
+            int i = nPos;
+            if (nPos + nLength < m_nDataSize)
+            {
+                do
+                {
+                    char* p = m_pData + i;
+                    i++;
+                    *p = p[nLength];
+                } while (i + nLength < m_nDataSize);
+            }
+            m_nDataSize -= nLength;
+            if (nPos < m_nUnknown20)
+                m_nUnknown20 -= nLength;
+            return nLength;
+        }
+        pMsg = "Length of data to remove is zero.";
+    }
+    SetError(-99, pMsg);
+    return -1;
+}
+
 class CRequestNode
 {
 public:
@@ -247,6 +338,7 @@ public:
     int UpdateBandwidthBudget(); // retail 82A9D670 PROVISIONAL name
     long long Send(const char* pData, int nTotal); // retail 82A9D790 PROVISIONAL name
     long long Receive(); // retail 82A9D898 PROVISIONAL name
+    void Update();       // retail 82A9DA98 PROVISIONAL name
 
     DWORD m_Unknown00[18];
     CRequest* m_pRequest; // +0x48
@@ -429,7 +521,6 @@ void CRequest::Notify(int nArg)
 }
 
 extern unsigned sub_82AC3D40(const char*);
-extern void sub_82A9BF20(CRequest* pThis, const void* pData, int nLength);  // retail Prepend, todo
 
 // retail 82A9C300
 void CRequest::AppendByte(unsigned char nByte, int bPrepend)
@@ -438,7 +529,7 @@ void CRequest::AppendByte(unsigned char nByte, int bPrepend)
     if (bPrepend == 0)
         Append(&nLocal, 1);
     else
-        sub_82A9BF20(this, &nLocal, 1);
+        Prepend(&nLocal, 1);
 }
 
 // retail 82A9C340
@@ -448,7 +539,7 @@ void CRequest::AppendU16(unsigned short nValue, int bPrepend)
     if (bPrepend == 0)
         Append(&nLocal, 2);
     else
-        sub_82A9BF20(this, &nLocal, 2);
+        Prepend(&nLocal, 2);
 }
 
 // retail 82A9C380
@@ -458,17 +549,38 @@ void CRequest::AppendU32(unsigned int nValue, int bPrepend)
     if (bPrepend == 0)
         Append(&nLocal, 4);
     else
-        sub_82A9BF20(this, &nLocal, 4);
+        Prepend(&nLocal, 4);
+}
+
+// retail 82A9C3C0
+void CRequest::AppendU64(unsigned __int64 nValue, int bPrepend)
+{
+    unsigned __int64 nLocal = nValue;
+    nLocal = sub_8294EF18((__int64)nLocal);
+    if (bPrepend == 0)
+        Append(&nLocal, 8);
+    else
+        Prepend(&nLocal, 8);
+}
+
+// retail 82A9C428
+void CRequest::AppendFloat(float fValue, int bPrepend)
+{
+    float fLocal = fValue;
+    fLocal = sub_8294EF18(fLocal);
+    if (bPrepend == 0)
+        Append(&fLocal, 4);
+    else
+        Prepend(&fLocal, 4);
 }
 
 extern char sub_82A9B7E0(CRequest* pThis, int nPos);   // retail peek byte, todo
-extern void sub_82A9C000(CRequest* pThis, int nPos, int nLength);  // retail remove data, todo
 
 // retail 82A9C488
 bool CRequest::ConsumeEndMarker()
 {
     char cVal = sub_82A9B7E0(this, m_nUnknown20);
-    sub_82A9C000(this, m_nUnknown20, 1);  // r4 not set in retail (stale)
+    Remove(m_nUnknown20, 1);  // r4 not set in retail (stale)
     return cVal == 3;
 }
 
@@ -518,8 +630,8 @@ void CRequest::AppendString(const char* pStr, int bPrepend)
     }
     else
     {
-        sub_82A9BF20(this, pStr, nLen);
-        sub_82A9BF20(this, &nLen, 2);
+        Prepend(pStr, nLen);
+        Prepend(&nLen, 2);
     }
 }
 
@@ -529,7 +641,7 @@ void CRequest::SkipLengthPrefixed()
     int nPos = m_nUnknown20;
     unsigned short nCount;
     ReadBytes((char**)((char*)this + 0x30), &nCount);
-    sub_82A9C000(this, nPos, 2);
+    Remove(nPos, 2);
 }
 
 #pragma optimize("", on)
@@ -813,7 +925,34 @@ long long CRequestProcessor::Receive()
 
 extern void* sub_82A9EF90(unsigned nSize); // SDK operator new
 extern void* sub_82AA3A80(void* pThis); // CTransactionHTTP::CTransactionHTTP
-extern void sub_82A9CF50(void* pMgr, int nArg);
+class CRequestExtra
+{
+public:
+    virtual ~CRequestExtra();
+};
+extern CRequestExtra* g_p82D2B288; // retail 82D2B288 PROVISIONAL name
+extern int Linear_82AA3920(int p0); // CMassiveThread ctor (this in r3)
+extern int AI_CMassiveThread_Start_82AA39B8(char* pThis, void* pStart, void* pParam);
+extern void AI_Net_ThreadProc_82AA0920(); // PROVISIONAL: thread entry (todo)
+
+// retail 82A9CF50 - PROVISIONAL name: create the worker thread object (global 82D2B288) and start it
+long long AI_Net_StartWorkerThread_82A9CF50(void* pMgr, void* pParam)
+{
+    if (g_p82D2B288 == 0 && pParam != 0)
+    {
+        void* pThread = sub_82A9EF90(0x18);
+        if (pThread != 0)
+            pThread = (void*)Linear_82AA3920((int)pThread);
+        g_p82D2B288 = (CRequestExtra*)pThread;
+        if (pThread != 0)
+        {
+            AI_CMassiveThread_Start_82AA39B8((char*)pThread, (void*)AI_Net_ThreadProc_82AA0920, pParam);
+            return 0;
+        }
+        sub_82A9B068(pMgr, -99, Glob_8207CAA8);
+    }
+    return -1;
+}
 extern void* AI_CNetworkManager_Construct_82A9CD88(int* pThis);
 extern void* (*g_f82BA37F4)(int);
 extern const char Glob_820603C8[];  // "CNetworkManager"
@@ -869,7 +1008,7 @@ CRequestProcessor* CRequestManager_Initialize_82A9D490(char* pConfig, int nArg)
         {
             sub_8294EF18(5, *(int*)((char*)pMgr + 0xC), Glob_820605CC, g_f82BA37A0);
             if (nArg != 0)
-                sub_82A9CF50(pMgr, nArg);
+                AI_Net_StartWorkerThread_82A9CF50(pMgr, (void*)nArg);
             sub_8294EF18(5, *(int*)((char*)pMgr + 0xC), Glob_820605A4);
             return pMgr;
         }
@@ -881,4 +1020,177 @@ CRequestProcessor* CRequestManager_Initialize_82A9D490(char* pConfig, int nArg)
     (*(void (**)(void*, int))(**(int**)pMgr))(pMgr, 1);
     CRequestManager::ms_pProcessor = 0;
     return 0;
+}
+
+extern void AI_Massive_EnsureIdState_82A9EE28();
+extern unsigned AI_CMassiveTime_GetTicks_82A9EB48();
+extern int Linear_82ABD738(int p0);
+extern int sub_82A9B738(CRequest* pRequest); // PROVISIONAL: request finished/cancelled check
+extern bool AI_CMassiveSocket_HasData_82AA35E0(char* pThis);
+extern const char Glob_820608C8[]; // "Idle timeout of %d ms has been exceeded.  Disconnecting..."
+extern const char Glob_82060878[]; // "New request uses a different server.  Need to disconnect from current server."
+extern const char Glob_82060844[]; // "Connection attempt has exceeded timeout of %d ms"
+extern const char Glob_82060814[]; // "Waiting %d ms before next connection attempt"
+
+class CRequestSink
+{
+public:
+    virtual void OnRequestBegin(); // slot 0
+    virtual void OnRequestSend();  // slot 1
+};
+
+extern int g_82BA371C;
+
+// retail 82A9DA98 - PROVISIONAL name: per-tick connection state machine (0=idle/backoff, 1=connecting, 2=connected idle, 3=sending, 4=receiving)
+void CRequestProcessor::Update()
+{
+    char* pThis = (char*)this;
+    *(int*)(pThis + 4) = 0;
+    if (*(__int64*)(pThis + 0x28) == 0)
+    {
+        AI_Massive_EnsureIdState_82A9EE28();
+        *(__int64*)(pThis + 0x28) = (unsigned __int64)AI_CMassiveTime_GetTicks_82A9EB48();
+    }
+    else
+    {
+        *(__int64*)(pThis + 0x28) = *(__int64*)(pThis + 0x20);
+        AI_Massive_EnsureIdState_82A9EE28();
+    }
+    *(__int64*)(pThis + 0x20) = (unsigned __int64)AI_CMassiveTime_GetTicks_82A9EB48();
+
+    if (g_p82D2B288 != 0 && g_82BA371C == 0)
+    {
+        delete g_p82D2B288;
+        g_p82D2B288 = 0;
+    }
+
+    if (m_pRequest == 0 || sub_82A9B738(m_pRequest) != 0)
+    {
+        m_pRequest = CRequestManager::ms_pInstance->GetNextRequest();
+        *(int*)(pThis + 0x58) = 0;
+        if (m_pRequest != 0)
+            (*(CRequestSink**)(pThis + 0x4C))->OnRequestBegin();
+    }
+
+    unsigned nState = *(unsigned*)(pThis + 0x5C);
+    if (nState == 0)
+    {
+        __int64 nWait = (*(__int64*)(pThis + 0x28) - *(__int64*)(pThis + 0x20)) + *(__int64*)(pThis + 0x40);
+        *(__int64*)(pThis + 0x40) = nWait;
+        if (m_pRequest == 0)
+            return;
+        if (nWait < 1)
+        {
+            Connect();
+            *(__int64*)(pThis + 0x38) = 0;
+        }
+        return;
+    }
+    if (nState == 1)
+    {
+        *(__int64*)(pThis + 0x38) = (*(__int64*)(pThis + 0x38) - *(__int64*)(pThis + 0x28)) + *(__int64*)(pThis + 0x20);
+        if (!AI_CMassiveSocket_HasData_82AA35E0(pThis + 0x60))
+        {
+            if (*(unsigned __int64*)(pThis + 0x38) < 0x7531)
+                return;
+            sub_8294EF18(5, *(int*)((char*)CRequestManager::ms_pProcessor + 0xC), Glob_82060844, 30000);
+            Disconnect();
+            Linear_82ABD738((int)*(__int64*)(pThis + 0x20));
+            unsigned nRand = (unsigned)rand();
+            *(unsigned __int64*)(pThis + 0x40) = nRand % 30000;
+            sub_8294EF18(5, *(int*)((char*)CRequestManager::ms_pProcessor + 0xC), Glob_82060814, nRand % 30000);
+            return;
+        }
+        unsigned nAddr = *(unsigned*)(pThis + 0x78);
+        char szAddress[0x10];
+        *(unsigned short*)(pThis + 0x54) = *(unsigned short*)(pThis + 0x7C);
+        *(unsigned*)(pThis + 0x50) = nAddr;
+        AI_CNetworkManager_FormatAddress_82AA08A8((void*)2, &nAddr, szAddress, 0x10);
+        *(unsigned*)(pThis + 0x5C) = 3;
+        return;
+    }
+    if (nState > 2)
+    {
+        if (nState == 3)
+        {
+            if (m_pRequest == 0)
+                return;
+            *(__int64*)(pThis + 0x30) = 0;
+            (*(CRequestSink**)(pThis + 0x4C))->OnRequestSend();
+            UpdateBandwidthBudget();
+            Send(*(const char**)((char*)m_pRequest + 0x1C), *(int*)((char*)m_pRequest + 0x24));
+            return;
+        }
+        if (nState > 4 || m_pRequest == 0)
+            return;
+        *(__int64*)(pThis + 0x30) = 0;
+        UpdateBandwidthBudget();
+        Receive();
+        return;
+    }
+    // nState == 2
+    if (m_pRequest == 0)
+    {
+        unsigned __int64 nIdle = (unsigned __int64)((*(__int64*)(pThis + 0x20) - *(__int64*)(pThis + 0x28)) + *(__int64*)(pThis + 0x30));
+        *(unsigned __int64*)(pThis + 0x30) = nIdle;
+        if (nIdle < 0x1D4C1)
+            return;
+        sub_8294EF18(5, *(int*)((char*)CRequestManager::ms_pProcessor + 0xC), Glob_820608C8, 120000);
+    }
+    else
+    {
+        DWORD nServer = NetworkManager::GetServerAddressU32(sub_82A9B700(m_pRequest));
+        if (nServer == (DWORD)-1)
+            return;
+        if (*(int*)(pThis + 0x50) == (int)NetworkManager::GetServerAddressU32(sub_82A9B700(m_pRequest))
+            && *(short*)(pThis + 0x54) == (short)NetworkManager::GetServerPortU16(sub_82A9B700(m_pRequest)))
+        {
+            *(unsigned*)(pThis + 0x5C) = 3;
+            return;
+        }
+        sub_8294EF18(5, *(int*)((char*)CRequestManager::ms_pProcessor + 0xC), Glob_82060878);
+    }
+    Disconnect();
+}
+
+extern __int64 sub_82A99580(void* pClock); // PROVISIONAL: clock value
+extern unsigned char* AI_CMassiveSHA1_HmacSha1_82AA3160(const unsigned char* pData, unsigned nDataLen, const unsigned char* pKey, int nKeyLen);
+extern char g_f82D2B1B8[]; // PROVISIONAL: request signing key
+
+// retail 82A9C6F0 - PROVISIONAL name: wrap the request body with the optional timestamp/signature blocks and prepend the length + type header
+void CRequest::Finalize(unsigned char nType, int bTimestamp, int bSign)
+{
+    unsigned char nByte;
+    if (bTimestamp != 0)
+    {
+        nByte = 0x3B;
+        Append(&nByte, 1);
+        __int64 nTime = sub_82A99580(RetClock());
+        nTime = sub_8294EF18(nTime);
+        Append(&nTime, 8);
+        sub_82A99580(RetClock());
+    }
+    if (bSign != 0)
+    {
+        nByte = 0x1E;
+        Append(&nByte, 1);
+    }
+    int nSize = m_nDataSize;
+    if (bSign != 0)
+        nSize += 0x16;
+    Prepend(&nSize, 4);
+    nByte = nType;
+    Prepend(&nByte, 1);
+    if (bSign != 0)
+    {
+        unsigned char* pHash = AI_CMassiveSHA1_HmacSha1_82AA3160((const unsigned char*)m_pData, m_nDataSize,
+                                                                  (const unsigned char*)g_f82D2B1B8, (int)sub_82AC3D40(g_f82D2B1B8));
+        unsigned short nLen = 0x14;
+        Append(&nLen, 2);
+        Append(pHash, 0x14);
+        if (pHash != 0)
+            g_pfnRequestFree(pHash);
+    }
+    nByte = 3;
+    Prepend(&nByte, 1);
 }

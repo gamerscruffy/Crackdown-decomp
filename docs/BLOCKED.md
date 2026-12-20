@@ -561,3 +561,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 82A9CF50: CNetworkManager helper; unmodeled 82AA3920/82AA39B8 (callback-holder object) and 8207CAA8 string
 82AA3B88: HTTP header wrap, needs asm-level args for 82A9D050/82ABD620 (snprintf fmt order)
 82A9E740: CZone impression-update handler, needs CMassiveAsset ctor 82AA4F00 prototype (14 args incl. 2 floats + stack slots 0x56/0x5e/0x74/0x7c)
+- 82AA0C78 CMassiveAsset base ctor (+ derived ctors 82AA5A18/5A80/5B48/5C58, 82AA4F00): needs CMassiveAsset class model (vtable 82061368, 82A9B0C0/B028/B068 bases).
+- 82A99F10 (Shutdown AdClient Library) and 82A9A988 MassiveAdClientTick: call CRequestManager/CRequestProcessor/CNetworkManager statics, whose classes are defined only inside network/*.cpp; need a shared network header first.
+- 82A99D58 CMassiveClientCore init (creates CRequestManager/CNetworkManager via 82A9C9A0/82A9D490; needs shared network header)

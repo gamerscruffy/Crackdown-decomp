@@ -476,3 +476,575 @@ int AI_CRequestLocateService_ReadPortBlock_82A9F4F0(char* pThis)
     }
     return 1;
 }
+
+extern char* sub_82A9C538(char* pThis);                        // CRequest::ReadString
+extern unsigned __int64 sub_82A9B938(char* pThis);             // CRequest::ReadU64 (server time)
+extern void* sub_82ABB658(unsigned nSize);                     // SDK allocator
+extern void AI_CAddressIndexPair_Construct_82AA0010(int* pThis, const char* pAddress, unsigned char nIndex);
+extern const char Glob_82060EBC[]; // "Reading Response..."
+extern const char Glob_82060EAC[]; // "Block ID: %d"
+extern const char Glob_82060E70[]; // "Block ID of %d is not correct.  Assuming its an error block."
+extern const char Glob_82060E50[]; // "Reading Auto Reporting Time:%u"
+extern const char Glob_82060E28[]; // "Reading Server Configurable Options:%u"
+extern const char Glob_82060E10[]; // "Reading Server Time:%lu"
+extern const char Glob_82060DF0[]; // "Reading Impression Server:%s"
+extern const char Glob_82060DD8[]; // "Reading Media Server:%s"
+extern const char Glob_82060DC0[]; // "Reading Zone Server:%s"
+extern const char Glob_82060D90[]; // "Response contains all of the required fields."
+extern const char Glob_82060D30[]; // "Response does not contain all of the required fields."
+
+// PROVISIONAL helper (inlined in retail 82A9F8D0): read a server-address string, build a CAddressIndexPair of the given type and append it to the list at +0x50
+static void AddServerAddress(char* pThis, int nType, const char* pLogFmt)
+{
+    char* pStr = sub_82A9C538(pThis);
+    int* pPair = (int*)sub_82ABB658(0x1C);
+    if (pPair != 0)
+        AI_CAddressIndexPair_Construct_82AA0010(pPair, pStr, (unsigned char)nType);
+    void* pNode = sub_82ABB658(0xC);
+    if (pNode != 0)
+        pNode = sub_82A9EF68(pNode, (unsigned)pPair);
+    sub_82A9B218(pThis + 0x50, pNode);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), pLogFmt, *(int*)((char*)pPair + 0x18));
+    if (pStr != 0)
+        g_f82BA37F0(pStr);
+}
+
+// retail 82A9F8D0 - PROVISIONAL name: read and validate the locate-service response block (0xCA)
+int AI_CRequestLocateService_ReadResponse_82A9F8D0(char* pThis)
+{
+    char nFound = 0;
+    *(int*)(pThis + 0x20) = 0;
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060EBC);
+    if (sub_82A9C488(pThis) == 0)
+        return 0;
+    char nBlock = (char)sub_82A9B7E0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060EAC, nBlock);
+    if (nBlock != (char)0xCA)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060E70, nBlock);
+        return 0;
+    }
+    unsigned int nSize = sub_82A9B8B0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060CD8, nSize);
+    unsigned int nStart = *(unsigned int*)(pThis + 0x20);
+    if (nSize != 0)
+    {
+        do
+        {
+            unsigned char nId = sub_82A9B7E0(pThis);
+            if (nId == 0x0D)
+            {
+                unsigned char nTime = sub_82A9B7E0(pThis);
+                *(unsigned char*)(pThis + 0x7A) = nTime;
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060E50, (unsigned short)nTime);
+            }
+            else if (nId == 0x22)
+                AddServerAddress(pThis, 5, Glob_82060DF0);
+            else if (nId == 0x2D)
+                AddServerAddress(pThis, 4, Glob_82060DD8);
+            else if (nId == 0x3A)
+            {
+                unsigned short nOptions = sub_82A9B828(pThis);
+                *(unsigned short*)(pThis + 0x78) = nOptions;
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060E28, nOptions);
+            }
+            else if (nId == 0x3B)
+            {
+                unsigned __int64 nTime = sub_82A9B938(pThis);
+                *(unsigned __int64*)(pThis + 0x70) = nTime;
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060E10, (unsigned int)nTime);
+                nFound++;
+            }
+            else if (nId == 0x48)
+                AddServerAddress(pThis, 3, Glob_82060DC0);
+            else
+            {
+                int nOk;
+                if (nId == 0xE1)
+                    nOk = AI_CRequestLocateService_ReadPortBlock_82A9F4F0(pThis);
+                else
+                    nOk = sub_82A9BBD0(pThis, nId);
+                if (nOk == 0)
+                    return 0;
+            }
+        } while (*(unsigned int*)(pThis + 0x20) - nStart < nSize);
+    }
+    if (nFound == 1)
+    {
+        int nTag = *(int*)(pThis + 0xC);
+        sub_8294EF18(5, nTag, Glob_82060D90);
+        sub_8294EF18(5, nTag, Glob_82060D68);
+        return 1;
+    }
+    sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060D30);
+    return 0;
+}
+
+extern void sub_82A9C380(void* pThis, unsigned nValue, int bPrepend); // CRequest::AppendU32
+extern void sub_82A9C300(void* pThis, unsigned char nByte, int bPrepend); // CRequest::AppendByte
+extern unsigned g_f82D2B1E8; // PROVISIONAL: impression update header value A
+extern unsigned g_f82D2B1E4; // PROVISIONAL: impression update header value B
+
+// retail 82AA4750 - PROVISIONAL name: CRequestImpressionUpdate::Create(pListener)
+int AI_CRequestImpressionUpdate_Create_82AA4750(void* pThis, unsigned pListener)
+{
+    if (pListener == 0)
+        return -1100;
+    sub_82A9C5E8(pThis, pListener, 0x200, 0x200);
+    sub_82A9C380(pThis, g_f82D2B1E8, 1);
+    sub_82A9C300(pThis, 0x2A, 1);
+    sub_82A9C380(pThis, g_f82D2B1E4, 1);
+    sub_82A9C300(pThis, 0x2B, 1);
+    sub_82A9C0D0(pThis, 1);
+    return 0;
+}
+
+extern void sub_82A9C340(void* pThis, unsigned short nValue, int bPrepend); // CRequest::AppendU16
+extern void sub_82A9C3C0(void* pThis, unsigned __int64 nValue, int bPrepend); // CRequest::AppendU64
+extern void sub_82A9C428(void* pThis, float fValue, int bPrepend);          // CRequest::AppendFloat
+
+// retail 82AA47F0 - PROVISIONAL name: write one impression record (type 0x2E) into the request and bump the record count (+0x50)
+void AI_CRequestImpressionUpdate_WriteRecord_82AA47F0(char* pThis, unsigned char nA, unsigned nB, unsigned nC, unsigned nD,
+                                                      unsigned __int64 nE, unsigned __int64 nF, unsigned short nG, float fH, unsigned short nI)
+{
+    sub_82A9C300(pThis, 0xDF, 0);
+    sub_82A9C380(pThis, 0x2E, 0);
+    sub_82A9C300(pThis, 0x36, 0);
+    sub_82A9C300(pThis, nA, 0);
+    sub_82A9C300(pThis, 0x26, 0);
+    sub_82A9C380(pThis, nB, 0);
+    sub_82A9C300(pThis, 0x15, 0);
+    sub_82A9C380(pThis, nC, 0);
+    sub_82A9C300(pThis, 0x32, 0);
+    sub_82A9C380(pThis, nD, 0);
+    sub_82A9C300(pThis, 0x33, 0);
+    sub_82A9C3C0(pThis, nE, 0);
+    sub_82A9C300(pThis, 0x34, 0);
+    sub_82A9C3C0(pThis, nF, 0);
+    sub_82A9C300(pThis, 0x35, 0);
+    sub_82A9C340(pThis, nG, 0);
+    sub_82A9C300(pThis, 0x30, 0);
+    sub_82A9C428(pThis, fH, 0);
+    sub_82A9C300(pThis, 0x46, 0);
+    sub_82A9C340(pThis, nI, 0);
+    *(short*)(pThis + 0x50) = *(short*)(pThis + 0x50) + 1;
+}
+
+// retail 82AA4980 - PROVISIONAL name: write one impression record (type 0x2B)
+void AI_CRequestImpressionUpdate_WriteRecord_82AA4980(char* pThis, unsigned char nA, unsigned nB, unsigned nC, unsigned nD,
+                                                      unsigned __int64 nE, unsigned __int64 nF, float fH, unsigned short nI)
+{
+    sub_82A9C300(pThis, 0xDF, 0);
+    sub_82A9C380(pThis, 0x2B, 0);
+    sub_82A9C300(pThis, 0x36, 0);
+    sub_82A9C300(pThis, nA, 0);
+    sub_82A9C300(pThis, 0x26, 0);
+    sub_82A9C380(pThis, nB, 0);
+    sub_82A9C300(pThis, 0x15, 0);
+    sub_82A9C380(pThis, nC, 0);
+    sub_82A9C300(pThis, 0x32, 0);
+    sub_82A9C380(pThis, nD, 0);
+    sub_82A9C300(pThis, 0x33, 0);
+    sub_82A9C3C0(pThis, nE, 0);
+    sub_82A9C300(pThis, 0x34, 0);
+    sub_82A9C3C0(pThis, nF, 0);
+    sub_82A9C300(pThis, 0x31, 0);
+    sub_82A9C428(pThis, fH, 0);
+    sub_82A9C300(pThis, 0x46, 0);
+    sub_82A9C340(pThis, nI, 0);
+    *(short*)(pThis + 0x50) = *(short*)(pThis + 0x50) + 1;
+}
+
+// retail 82AA4AE8 - PROVISIONAL name: write one impression record (type 0x29)
+void AI_CRequestImpressionUpdate_WriteRecord_82AA4AE8(char* pThis, unsigned char nA, unsigned nB, unsigned nC, unsigned nD,
+                                                      unsigned __int64 nE, unsigned __int64 nF, unsigned short nG, unsigned short nI)
+{
+    sub_82A9C300(pThis, 0xDF, 0);
+    sub_82A9C380(pThis, 0x29, 0);
+    sub_82A9C300(pThis, 0x36, 0);
+    sub_82A9C300(pThis, nA, 0);
+    sub_82A9C300(pThis, 0x26, 0);
+    sub_82A9C380(pThis, nB, 0);
+    sub_82A9C300(pThis, 0x15, 0);
+    sub_82A9C380(pThis, nC, 0);
+    sub_82A9C300(pThis, 0x32, 0);
+    sub_82A9C380(pThis, nD, 0);
+    sub_82A9C300(pThis, 0x33, 0);
+    sub_82A9C3C0(pThis, nE, 0);
+    sub_82A9C300(pThis, 0x34, 0);
+    sub_82A9C3C0(pThis, nF, 0);
+    sub_82A9C300(pThis, 0x35, 0);
+    sub_82A9C340(pThis, nG, 0);
+    sub_82A9C300(pThis, 0x46, 0);
+    sub_82A9C340(pThis, nI, 0);
+    *(short*)(pThis + 0x50) = *(short*)(pThis + 0x50) + 1;
+}
+
+// retail 82AA4C48 - PROVISIONAL name: write one session record (type 0x18) and bump the record count (+0x52)
+void AI_CRequestImpressionUpdate_WriteRecord_82AA4C48(char* pThis, unsigned char nA, unsigned nB, unsigned nC,
+                                                      unsigned __int64 nE, unsigned short nG)
+{
+    sub_82A9C300(pThis, 0xE0, 0);
+    sub_82A9C380(pThis, 0x18, 0);
+    sub_82A9C300(pThis, 0x26, 0);
+    sub_82A9C380(pThis, nB, 0);
+    sub_82A9C300(pThis, 0x15, 0);
+    sub_82A9C380(pThis, nC, 0);
+    sub_82A9C300(pThis, 0x33, 0);
+    sub_82A9C3C0(pThis, nE, 0);
+    sub_82A9C300(pThis, 0x1F, 0);
+    sub_82A9C300(pThis, nA, 0);
+    sub_82A9C300(pThis, 0x20, 0);
+    sub_82A9C340(pThis, nG, 0);
+    *(short*)(pThis + 0x52) = *(short*)(pThis + 0x52) + 1;
+}
+
+// retail 82AA6FB8 - PROVISIONAL name/owner: scalar deleting destructor of a CRequest subclass (vtable 82062468, slot 0)
+extern void* Vtbl_82062468;
+int* AI_CRequestSub_DeletingDtor_82AA6FB8(int* pThis, unsigned nFlags)
+{
+    *(void***)pThis = &Vtbl_82062468;
+    AI_CRequest_Destruct_82A9B490((char*)pThis);
+    if ((nFlags & 1) != 0)
+        sub_82A9B0A0(pThis);
+    return pThis;
+}
+
+// retail 82AA4DC8 - PROVISIONAL name: parse a response block (marker 0xD4) containing exactly one 0x1E entry, then verify the hash
+bool AI_CRequest_ParseResponseBlock_82AA4DC8(char* pThis)
+{
+    unsigned char nCount = 0;
+    *(int*)(pThis + 0x20) = 0;
+    if (sub_82A9C488(pThis) == 0)
+        return false;
+    if (sub_82A9B7E0(pThis) != 0xD4)
+        return false;
+    unsigned int nSize = sub_82A9B8B0(pThis);
+    int nStart = *(int*)(pThis + 0x20);
+    while ((unsigned int)(*(int*)(pThis + 0x20) - nStart) < nSize)
+    {
+        unsigned char nId = sub_82A9B7E0(pThis);
+        if (nId == 0x1E)
+        {
+            sub_82A9C4D8(pThis);
+            sub_8294EF18((int)pThis, *(int*)(pThis + 0x30), (const char*)0x14);
+            nSize -= 0x16;
+            nCount++;
+        }
+        else if (sub_82A9BBD0(pThis, nId) == 0)
+        {
+            return false;
+        }
+    }
+    if (nCount != 1)
+        return false;
+    return AI_CRequest_CheckResponseHash_82A9B748(pThis) != 0;
+}
+
+// ---- CMassiveBaseObject ctor (name string copy) ----
+extern const char Glob_8207CAA8[];
+extern void* (*g_pfnRequestAlloc)(int);      // retail 82BA37F4
+extern const char* g_pszInvalidBaseObjectName; // retail 82BA36E8 -> "Invalid BaseObject Name"
+extern const void* g_vtbl_82A9B1B8_8205FF70;   // PROVISIONAL vtable 8205FF70
+
+int* AI_CMassiveBaseObject_Construct_82A9B0C0(int* pThis, const char* pName)
+{
+    pThis[0] = (int)&g_vtbl_82A9B1B8_8205FF70;
+    pThis[1] = 0;
+    pThis[2] = 0;
+    pThis[4] = 1;
+    const char* pUse = pName;
+    if (pName == 0 || sub_82AC3D40(pName) == 0)
+        pUse = g_pszInvalidBaseObjectName;
+    int nLen = (int)sub_82AC3D40(pUse) + 1;
+    char* pBuf = (char*)g_pfnRequestAlloc(nLen);
+    pThis[3] = (int)pBuf;
+    if (pBuf == 0)
+    {
+        sub_82A9B068(pThis, -99, Glob_8207CAA8);
+        pThis[4] = 0;
+        return pThis;
+    }
+    sub_82AB6918(pBuf, pUse, nLen);
+    return pThis;
+}
+
+// retail 82AA71D8 - PROVISIONAL name: parse an ExitZone response (block 0xD0 containing exactly one 0x1E HMAC entry), then verify the hash
+extern const char Glob_82062484[], Glob_82060F74[], Glob_82060D30[]; // "Reading ExitZone Response...", "Reading HMAC Signature:", "Response does not contain all of the required fields."
+bool AI_CRequest_ParseExitZoneResponse_82AA71D8(char* pThis)
+{
+    unsigned char nCount = 0;
+    *(int*)(pThis + 0x20) = 0;
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062484);
+    if (sub_82A9C488(pThis) == 0)
+        return false;
+    unsigned char nBlock = sub_82A9B7E0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060EAC, (int)nBlock);
+    if (nBlock != 0xD0)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060E70, (int)nBlock);
+        return false;
+    }
+    unsigned int nLen = sub_82A9B8B0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060CD8, nLen);
+    unsigned int nStart = *(unsigned int*)(pThis + 0x20);
+    while (nLen != 0)
+    {
+        unsigned char nId = sub_82A9B7E0(pThis);
+        if (nId == 0x1E)
+        {
+            sub_82A9C4D8(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060F74);
+            sub_8294EF18((int)pThis, *(int*)(pThis + 0x30), (const char*)0x14);
+            nLen -= 0x16;
+            nCount++;
+        }
+        else if (sub_82A9BBD0(pThis, nId) == 0)
+        {
+            return false;
+        }
+        if (*(unsigned int*)(pThis + 0x20) - nStart >= nLen)
+            break;
+    }
+    if (nCount != 1)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060D30);
+        return false;
+    }
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060D90);
+    if (AI_CRequest_CheckResponseHash_82A9B748(pThis) == 0)
+        return false;
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060D68);
+    return true;
+}
+
+// retail 82AA5DF8 - PROVISIONAL name: write a zone-name request (0x47 name, 0x2A player id, 0x2B session id, optional bandwidth 0x10/0x11/0x12)
+extern void sub_82A9C850(void* pThis, const char* pStr, int bPrepend);             // CRequest::AppendString
+extern void sub_82A9C6F0(void* pThis, unsigned char nBlock, int nArg1, int nArg2); // CRequest::Finalize
+extern const char Glob_82060C64[], Glob_820620A8[], Glob_82062088[], Glob_82062068[], Glob_82062044[], Glob_82062020[], Glob_82061FFC[];
+// 82060C64 "Writing Request...", 820620A8 "Writing Zone Name: %s", 82062088 "Writing Massive Player ID: %d", 82062068 "Writing Massive Session ID: %d",
+// 82062044 "Writing Bandwidth Total Size: %d", 82062020 "Writing Bandwidth Total Time: %d", 82061FFC "Writing Bandwidth Total Items: %d"
+
+int AI_CRequest_WriteZoneRequest_82AA5DF8(char* pThis, const char* pZoneName, unsigned nTotalSize, unsigned nTotalTime, unsigned short nTotalItems)
+{
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060C64);
+    sub_82A9C300(pThis, 0x47, 0);
+    sub_82A9C850(pThis, pZoneName, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820620A8, pZoneName);
+    sub_82A9C300(pThis, 0x2A, 0);
+    sub_82A9C380(pThis, g_f82D2B1E8, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062088, g_f82D2B1E8);
+    sub_82A9C300(pThis, 0x2B, 0);
+    sub_82A9C380(pThis, g_f82D2B1E4, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062068, g_f82D2B1E4);
+    if (nTotalSize != 0 && nTotalTime != 0 && nTotalItems != 0)
+    {
+        sub_82A9C300(pThis, 0x10, 0);
+        sub_82A9C380(pThis, nTotalSize, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062044, nTotalSize);
+        sub_82A9C300(pThis, 0x11, 0);
+        sub_82A9C380(pThis, nTotalTime, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062020, nTotalTime);
+        sub_82A9C300(pThis, 0x12, 0);
+        sub_82A9C340(pThis, nTotalItems, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82061FFC, (int)nTotalItems);
+    }
+    sub_82A9C6F0(pThis, 0xCD, 1, 1);
+    return 1;
+}
+
+// retail 82AA7010 - PROVISIONAL name: same body as 82AA5DF8 but finalized with block id 0xCF (ExitZone request)
+int AI_CRequest_WriteExitZoneRequest_82AA7010(char* pThis, const char* pZoneName, unsigned nTotalSize, unsigned nTotalTime, unsigned short nTotalItems)
+{
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060C64);
+    sub_82A9C300(pThis, 0x47, 0);
+    sub_82A9C850(pThis, pZoneName, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820620A8, pZoneName);
+    sub_82A9C300(pThis, 0x2A, 0);
+    sub_82A9C380(pThis, g_f82D2B1E8, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062088, g_f82D2B1E8);
+    sub_82A9C300(pThis, 0x2B, 0);
+    sub_82A9C380(pThis, g_f82D2B1E4, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062068, g_f82D2B1E4);
+    if (nTotalSize != 0 && nTotalTime != 0 && nTotalItems != 0)
+    {
+        sub_82A9C300(pThis, 0x10, 0);
+        sub_82A9C380(pThis, nTotalSize, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062044, nTotalSize);
+        sub_82A9C300(pThis, 0x11, 0);
+        sub_82A9C380(pThis, nTotalTime, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062020, nTotalTime);
+        sub_82A9C300(pThis, 0x12, 0);
+        sub_82A9C340(pThis, nTotalItems, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82061FFC, (int)nTotalItems);
+    }
+    sub_82A9C6F0(pThis, 0xCF, 1, 1);
+    return 1;
+}
+
+// retail 82AA0210 - PROVISIONAL name: parse an OpenSession response (block 0xCC with 0x1E HMAC, 0x2A session id, 0x2B player id and 0x47 zone names), then verify the hash
+extern const char Glob_82060FA4[], Glob_82060F34[], Glob_82060F54[], Glob_82060F8C[];
+extern void (*g_pfnRequestFree)(void*); // retail 82BA37F0
+extern int AI_CMassiveClientCore_AddName_82A99620(char* pThis, const char* pName);
+extern void* sub_82A99228();
+bool AI_CRequest_ParseOpenSessionResponse_82AA0210(char* pThis)
+{
+    unsigned char nCount = 0;
+    *(int*)(pThis + 0x20) = 0;
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060FA4);
+    if (sub_82A9C488(pThis) == 0)
+        return false;
+    unsigned char nBlock = sub_82A9B7E0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060EAC, (int)nBlock);
+    if (nBlock != 0xCC)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060E70, (int)nBlock);
+        return false;
+    }
+    unsigned int nLen = sub_82A9B8B0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060CD8, nLen);
+    unsigned int nStart = *(unsigned int*)(pThis + 0x20);
+    if (nLen != 0)
+    {
+        do
+        {
+            unsigned char nId = sub_82A9B7E0(pThis);
+            if (nId == 0x1E)
+            {
+                sub_82A9C4D8(pThis);
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060F74);
+                sub_8294EF18((int)pThis, *(int*)(pThis + 0x30), (const char*)0x14);
+                nLen -= 0x16;
+                nCount++;
+            }
+            else if (nId == 0x2A)
+            {
+                *(unsigned int*)(pThis + 0x50) = sub_82A9B8B0(pThis);
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060F34);
+                nCount++;
+            }
+            else if (nId == 0x2B)
+            {
+                *(unsigned int*)(pThis + 0x54) = sub_82A9B8B0(pThis);
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060F54);
+                nCount++;
+            }
+            else if (nId == 0x47)
+            {
+                char* pName = sub_82A9C538(pThis);
+                if (pName != 0)
+                {
+                    AI_CMassiveClientCore_AddName_82A99620((char*)sub_82A99228(), pName);
+                    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060F8C, pName);
+                    g_pfnRequestFree(pName);
+                }
+            }
+            else if (sub_82A9BBD0(pThis, nId) == 0)
+            {
+                return false;
+            }
+        } while (*(unsigned int*)(pThis + 0x20) - nStart < nLen);
+    }
+    if (nCount != 3)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060D30);
+        return false;
+    }
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060D90);
+    if (AI_CRequest_CheckResponseHash_82A9B748(pThis) == 0)
+        return false;
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060D68);
+    return true;
+}
+
+// retail 82AA6C80 - PROVISIONAL name: parse a zone/impression-update response (block 0xCE: 0x01 asset count, 0x25 IE count, 0x1E HMAC, 0xDD IE blocks, 0xDE asset blocks)
+extern const char Glob_82060EBC[], Glob_82062438[], Glob_82062448[];
+extern char* sub_82AA5FC0(char* pThis);   // PROVISIONAL: read one IE block into a new object
+extern char* sub_82AA6640(char* pThis);   // PROVISIONAL: read one asset block into a new object
+extern void* sub_82A9EF90(unsigned nSize);
+extern void* sub_82A9EF68(void* pNode, void* pValue);
+
+extern unsigned short sub_82A9B828(char* pThis); // CRequest::ReadU16
+bool AI_CRequest_ParseUpdateResponse_82AA6C80(char* pThis)
+{
+    unsigned char nCount = 0;
+    *(int*)(pThis + 0x20) = 0;
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060EBC);
+    if (sub_82A9C488(pThis) == 0)
+        return false;
+    unsigned char nBlock = sub_82A9B7E0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060EAC, (int)nBlock);
+    if (nBlock != 0xCE)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060E70, (int)nBlock);
+        return false;
+    }
+    unsigned int nLen = sub_82A9B8B0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060CD8, nLen);
+    unsigned int nStart = *(unsigned int*)(pThis + 0x20);
+    unsigned short nIEBlocks = 0;
+    unsigned short nAssetBlocks = 0;
+    if (nLen != 0)
+    {
+        do
+        {
+            unsigned char nId = sub_82A9B7E0(pThis);
+            if (nId == 0x01)
+            {
+                unsigned short nVal = sub_82A9B828(pThis);
+                *(unsigned short*)(pThis + 0x74) = nVal;
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062448, (int)nVal);
+                nCount++;
+            }
+            else if (nId == 0x1E)
+            {
+                sub_82A9C4D8(pThis);
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060F74);
+                sub_8294EF18((int)pThis, *(int*)(pThis + 0x30), (const char*)0x14);
+                nLen -= 0x16;
+                nCount++;
+            }
+            else if (nId == 0x25)
+            {
+                unsigned short nVal = sub_82A9B828(pThis);
+                *(unsigned short*)(pThis + 0x60) = nVal;
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062438, (int)nVal);
+                nCount++;
+            }
+            else if (nId == 0xDD)
+            {
+                char* pIE = sub_82AA5FC0(pThis);
+                if (pIE == 0 || *(int*)(pIE + 0x10) == 0)
+                    return false;
+                void* pMem = sub_82A9EF90(0xC);
+                void* pNode = pMem ? sub_82A9EF68(pMem, pIE) : 0;
+                sub_82A9B218(pThis + 0x50, pNode);
+                nIEBlocks++;
+            }
+            else if (nId == 0xDE)
+            {
+                char* pAsset = sub_82AA6640(pThis);
+                if (pAsset == 0 || *(int*)(pAsset + 0x10) == 0)
+                    return false;
+                void* pMem = sub_82A9EF90(0xC);
+                void* pNode = pMem ? sub_82A9EF68(pMem, pAsset) : 0;
+                sub_82A9B218(pThis + 0x64, pNode);
+                nAssetBlocks++;
+            }
+            else if (sub_82A9BBD0(pThis, nId) == 0)
+            {
+                return false;
+            }
+        } while (*(unsigned int*)(pThis + 0x20) - nStart < nLen);
+    }
+    if (nCount == 3 && *(short*)(pThis + 0x74) == (short)nAssetBlocks && *(short*)(pThis + 0x60) == (short)nIEBlocks)
+    {
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060D90);
+        if (AI_CRequest_CheckResponseHash_82A9B748(pThis) == 0)
+            return false;
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060D68);
+        return true;
+    }
+    sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060D30);
+    return false;
+}

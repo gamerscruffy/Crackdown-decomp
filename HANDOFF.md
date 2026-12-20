@@ -1,7 +1,8 @@
-# HANDOFF (decomp functional pass)
-Status: build green (0 LNK), 14399 match / 3114 diff; csv 13128 matched, 3118 functional, 12213 todo. Committed; never push.
-Recipe: tools/todo.py LO HI > work/todo_scanN.txt -> fn.py ADDR -> append raw-offset C to owner .cpp -> compile_one.py -> work/reg.py ADDR=Name -> one work/runbuild.py --all --update > work/build_out.txt (tail -n 2; grep -c LNK).
-Done this session: Massive SDK in src/middleware/massive/ (CMAO, CZone [ctor 82A9DDC8, Update 82A9E460, CompareNoCase 82A9ECD0], CRequest tail [82A9F150, 82A9F4F0], CMassiveSocket/Thread/CriticalSection/SHA1/TransactionHTTP/UniqueId/CLog) and network/CRequestManager.cpp (CRequestProcessor Connect/Disconnect/Send/Receive/UpdateBandwidthBudget, Initialize 82A9D490).
-Next: remaining 82A9xxxx/82AAxxxx todos: 82A9DA98 (816 B, connection state machine), 82A9F8D0 (896 B, response reader), 82AA2460 (904 B, impression report), 82AA3D70 (616 B). Blocked (docs/BLOCKED.md): 82A9E740 (needs CMassiveAsset ctor 82AA4F00 prototype), 82AA3B88 (HTTP header wrap).
-Notes: keep sub_82A9B068 / sub_8294EF18 externs variadic; one arity per address per TU (sub_82A9B028 is 2-arg in CZone.cpp, 1-arg in CMassiveClientCore.cpp); sub_82A9B7E0 is 1-arg in CRequest.cpp, 2-arg in CRequestManager.cpp. 82A9F150's call to 8294EF18(this,[this+0x30],0x14) is PROVISIONAL (likely mislabeled target).
-Matched count dipped by 1 vs earlier build (13080 -> 13079) after the CMassiveSocket Recv return-type fix; unchecked.
+# HANDOFF (2026-12-20)
+Status: Massive SDK pass done (MD5/MT/asset ctors+factories/AssetInfo/ClientCore/CZone/response parsers). Build green: 14403 match, LNK 0. functions.csv: 13132 matched, 3193 functional, 12134 todo.
+Next family: Massive large parsers 82AA5FC0 (1664 B, IE block) and 82AA6640 (1004 B, asset block), called from 82AA6C80 (extern there); then 82AA0458/82AA0920.
+Recipe: `tools/todo.py LO HI > work/todo_scan_X.txt` -> `fn.py 0xADDR` -> `dis.py 0xADDR N --calls` -> append raw-offset C (char* pThis) to src/middleware/massive/CRequest.cpp -> `compile_one.py` -> `work/reg.py ADDR=Name` -> one `runbuild.py --all --update > work/build_out.txt`.
+Alt family: AI property loaders 82A0xxxx-82A4xxxx ("RawData"/"Class" strings; XML API 82A18768 GetChildByName, 82A18900 GetChild); needs owner classes first.
+Blocked (docs/BLOCKED.md): 82A99D58/82A99F10/82A9A988 need a shared network header; 82AA3B88 HTTP header wrap. BLOCKED CMassiveAsset ctor line is stale (done).
+ABI: float args take a GPR slot but pass in f1..; args past r10 go to stack. Check asm, not Ghidra hidden params.
+Extern clash: sub_82A9B218 returns int (CRequest.cpp:300).

@@ -16,6 +16,7 @@ class CNetworkManager
 public:
     static void SetServerAddress(unsigned int nServer, DWORD dwAddress); // retail 82A9CFE0
     static void SetServerPort(unsigned int nServer, WORD wPort);         // retail 82A9D0C8
+    static void Shutdown();                                              // retail 82A9CEB0 PROVISIONAL name
 };
 
 class NetworkManager
@@ -90,4 +91,31 @@ void CNetworkLock::Leave(const char* szCaller)
 {
     LeaveCriticalSection(&m_Section);
     NetworkLog(7, m_szCategory, "Exit succeeded on %s by %s", m_szName, szCaller);
+}
+
+extern void sub_8294EF18(); // retail target is a bare blr
+extern void* g_p82D2B288;   // retail 82D2B288 PROVISIONAL name
+
+class CNetworkProcessorObj
+{
+public:
+    virtual ~CNetworkProcessorObj();
+};
+
+// retail 82A9CEB0 - PROVISIONAL name: destroy the request processor and reset the server table
+void CNetworkManager::Shutdown()
+{
+    CNetworkProcessorObj* pProcessor = (CNetworkProcessorObj*)g_bNetworkManagerStarted;
+    if (pProcessor != 0)
+        delete pProcessor;
+    g_bNetworkManagerStarted = 0;
+    sub_8294EF18();
+    g_bNetworkManagerStarted = 0;
+    g_p82D2B288 = 0;
+    g_bNetworkServersLocked = 1;
+    for (int i = 0; i < 16; i++)
+    {
+        g_aNetworkServers[i].m_dwPort = 1000;
+        g_aNetworkServers[i].m_dwAddress = 0;
+    }
 }
