@@ -1,8 +1,7 @@
-# HANDOFF (2026-12-20)
-Status: Massive SDK pass done (MD5/MT/asset ctors+factories/AssetInfo/ClientCore/CZone/response parsers). Build green: 14403 match, LNK 0. functions.csv: 13132 matched, 3193 functional, 12134 todo.
-Next family: Massive large parsers 82AA5FC0 (1664 B, IE block) and 82AA6640 (1004 B, asset block), called from 82AA6C80 (extern there); then 82AA0458/82AA0920.
-Recipe: `tools/todo.py LO HI > work/todo_scan_X.txt` -> `fn.py 0xADDR` -> `dis.py 0xADDR N --calls` -> append raw-offset C (char* pThis) to src/middleware/massive/CRequest.cpp -> `compile_one.py` -> `work/reg.py ADDR=Name` -> one `runbuild.py --all --update > work/build_out.txt`.
-Alt family: AI property loaders 82A0xxxx-82A4xxxx ("RawData"/"Class" strings; XML API 82A18768 GetChildByName, 82A18900 GetChild); needs owner classes first.
-Blocked (docs/BLOCKED.md): 82A99D58/82A99F10/82A9A988 need a shared network header; 82AA3B88 HTTP header wrap. BLOCKED CMassiveAsset ctor line is stale (done).
-ABI: float args take a GPR slot but pass in f1..; args past r10 go to stack. Check asm, not Ghidra hidden params.
-Extern clash: sub_82A9B218 returns int (CRequest.cpp:300).
+# Handoff
+- Build green: 14405 match, LNK 0. Working tree uncommitted (user commits).
+- Done this session: Massive CRequest parsers; hkBoxShape Accept/GetSupportDistance/CastRayWithCollector (82954860 MATCH); hkTriangleShape_Accept_829575F0 (MATCH).
+- Family recipe: shape "Accept" slot 0 = visitor vtbl[0](name,1,this); vtbl[5]() (see src/havok/shape/hkBoxShape.cpp). Register with FULL symbol name (Name_ADDR) or runbuild --fn finds nothing.
+- Next: other shape tables' small slots in 82955xxx-82957xxx (todo list work/todo_scan_8295.txt); large Ttrc* raycasts (82954BC8/829558F8/829577B8) last.
+- Blocked: buffered stream family 82954098..82954410 (no class name), see docs/BLOCKED.md.
+- agy: from PowerShell in %TEMP%, `agy --model gemini-helium-low -p "<generic prompt + dump>"`; no project identifiers.

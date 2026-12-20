@@ -1048,3 +1048,433 @@ bool AI_CRequest_ParseUpdateResponse_82AA6C80(char* pThis)
     sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060D30);
     return false;
 }
+
+// ---- Asset block parser (retail 82AA6640) ----
+extern float sub_82A9B9C0(char* pThis);                                // CRequest::ReadFloat
+extern void sub_82A9BB18(char* pThis, char** ppData, unsigned short* pCount); // CRequest::ReadBytes
+extern char* AI_CMassiveAssetInfo_Construct_82AA4F00(char* pThis, int nAssetId, int nFlag, int nArg3, int nArg4, int nArg5, long long nArg6, int nArg7,
+                                                     unsigned short nShort0, unsigned short nShort1, float fValue1, float fValue2, const char* pUrl, const void* pHash);
+extern const char Glob_82062420[]; // "Reading Asset Block..."
+extern const char Glob_82060CD8[]; // "Block Length: %d"
+extern const char Glob_82062404[]; // "Asset Size Threshold: %d"
+extern const char Glob_820623E4[]; // "Asset Distance Threshold: %f"
+extern const char Glob_820623C8[]; // "Asset Angle Threshold: %f"
+extern const char Glob_820623AC[]; // "Asset Rotation Duration: %d"
+extern const char Glob_820623A0[]; // "Asset Hash:"
+extern const char Glob_82062388[]; // "Asset Expiration: %I64d"
+extern const char Glob_82062370[]; // "Asset Frequency Cap: %d"
+extern const char Glob_82062360[]; // "Asset Size: %d"
+extern const char Glob_82062350[]; // "Asset Type: %d"
+extern const char Glob_82062340[]; // "Asset URL: %s"
+extern const char Glob_82062334[]; // "Crex ID: %d"
+extern const char Glob_82062324[]; // "Asset ID: %d"
+extern const char Glob_820622F0[]; // "Asset Block contains all of the required fields."
+extern const char Glob_820622B4[]; // error text
+
+char* AI_CRequest_ParseAssetBlock_82AA6640(char* pThis)
+{
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062420);
+    unsigned char nFields = 0;
+    int nAssetId = 0, nCrexId = 0, nType = 0, nSize = 0, nFreq = 0, nRotation = 0;
+    char* pUrl = 0;
+    char* pHash = 0;
+    unsigned short nHashLen = 0;
+    unsigned short nSizeThreshold = 100;
+    unsigned long long nExpiration = 0;
+    float fAngle = 0.0f;
+    float fDistance = 1.0f;
+    unsigned nBlockLen = sub_82A9B8B0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060CD8, nBlockLen);
+    unsigned nStart = *(unsigned*)(pThis + 0x20);
+    while (*(unsigned*)(pThis + 0x20) - nStart < nBlockLen)
+    {
+        unsigned char nTag = sub_82A9B7E0(pThis);
+        switch (nTag)
+        {
+        case 5:
+            nAssetId = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062324, nAssetId);
+            nFields++;
+            break;
+        case 21:
+            nCrexId = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062334, nCrexId);
+            nFields++;
+            break;
+        case 12:
+            pUrl = sub_82A9C538(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062340, pUrl);
+            nFields++;
+            break;
+        case 11:
+            nType = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062350, nType);
+            nFields++;
+            break;
+        case 7:
+            nSize = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062360, nSize);
+            nFields++;
+            break;
+        case 3:
+            nFreq = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062370, nFreq);
+            break;
+        case 2:
+            nExpiration = sub_82A9B938(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062388, nExpiration);
+            nFields++;
+            break;
+        case 4:
+            sub_82A9BB18(pThis, &pHash, &nHashLen);
+            if (pHash)
+            {
+                sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820623A0);
+                sub_8294EF18(5, *(int*)(pThis + 0xC), (const char*)pHash, nHashLen); // ORIGINAL BUG: hash bytes are passed as the format string
+                nFields++;
+            }
+            break;
+        case 6:
+            nRotation = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820623AC, nRotation);
+            nFields++;
+            break;
+        case 8:
+            fAngle = sub_82A9B9C0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820623C8, (double)fAngle);
+            break;
+        case 9:
+            fDistance = sub_82A9B9C0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820623E4, (double)fDistance);
+            break;
+        case 10:
+            nSizeThreshold = sub_82A9B828(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062404, (int)nSizeThreshold);
+            break;
+        default:
+            if (sub_82A9BBD0(pThis, nTag) == 0)
+            {
+                sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_820622B4);
+                return 0;
+            }
+            break;
+        }
+    }
+    if (nFields != 8)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_820622B4);
+        return 0;
+    }
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820622F0);
+    void* pMem = sub_82A9EF90(0x80);
+    char* pInfo = 0;
+    if (pMem)
+        pInfo = AI_CMassiveAssetInfo_Construct_82AA4F00((char*)pMem, nAssetId, nCrexId, nType, nSize, nRotation, (long long)nExpiration, nFreq,
+                                                         nSizeThreshold, 0, fAngle, fDistance, pUrl, pHash);
+    if (pUrl)
+        g_f82BA37F0(pUrl);
+    if (pHash)
+        g_f82BA37F0(pHash);
+    return pInfo;
+}
+
+// ---- Inventory Element (IE) block parser (retail 82AA5FC0) ----
+extern void sub_82A9BA50(char* pThis, unsigned** ppArray, unsigned short* pCount); // CRequest::ReadU32Array
+extern char* AI_CMassiveAdObjectTexture_Construct_82AA5A18(char* pThis, const char* pName, int nId, unsigned short nValue, float fValue, int nType, int nSession);
+extern char* AI_CMassiveAdObjectVideo_Construct_82AA5A80(char* pThis, const char* pName, int nId, unsigned short nValue, float fValue1, float fValue2, int nType, int nSession);
+extern char* AI_CMassiveAsset_ConstructSubtypeA_82AA5B48(char* pThis, const char* pName, int nId, int nUnused, int nType, int nSession);
+extern char* AI_CMassiveAsset_ConstructSubtypeB_82AA5C58(char* pThis, const char* pName, int nId, int nUnused, int nType, int nSession);
+extern char* AI_CMassiveAsset_Construct_82AA0C78(char* pThis, const char* pName, int nId, int nType, int pSession);
+extern int AI_MAO_AssetIDAdd_82AA0FC8(char* pThis, unsigned nAssetId);
+extern char Vtbl_82061F3C[];
+extern char Vtbl_82061F8C[];
+extern char Vtbl_82061EC4[];
+extern char Vtbl_82061F14[];
+extern const char Glob_82062278[]; // "Reading Inventory Element Block..."
+extern const char Glob_82062254[]; // "IE Primary Match List Size: %d"
+extern const char Glob_8206223C[]; // "IE Rotation Type: %d"
+extern const char Glob_82062228[]; // "IE Media Type: %d"
+extern const char Glob_82062210[]; // "IE Size Threshold: %d"
+extern const char Glob_820621F4[]; // "IE Distance Threshold: %.2f"
+extern const char Glob_820621D8[]; // "IE Angle Threshold: %.2f"
+extern const char Glob_820621C4[]; // "IE Adjustment: %.2f"
+extern const char Glob_820621B4[]; // "IE Asset Array:"
+extern const char Glob_820621A8[]; // "IE ID: %d"
+extern const char Glob_8206219C[]; // "IE Name: %s"
+extern const char Glob_8206216C[]; // "IE Block contains all of the required fields."
+extern const char Glob_82062144[]; // "Done Reading Inventory Element Block..."
+extern const char Glob_82062110[]; // "MAO media type not recognized.  Can not create MAO."
+extern const char Glob_820620F8[]; // "MAO creation failed."
+extern const char Glob_820620C0[]; // "IE Block does not contain all of the required fields."
+
+char* AI_CRequest_ParseIEBlock_82AA5FC0(char* pThis)
+{
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062278);
+    unsigned char nPrimaryMatch = 0;
+    unsigned short nArrayCount = 0;
+    unsigned* pArray = 0;
+    unsigned short nSizeThreshold = 100;
+    unsigned short nRotation = 0;
+    char* pName = 0;
+    unsigned char nFields = 0;
+    unsigned nMediaType = 0;
+    int nId = 0;
+    float fAngle = 0.0f;
+    float fDistance = 1.0f;
+    unsigned nBlockLen = sub_82A9B8B0(pThis);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060CD8, nBlockLen);
+    unsigned nStart = *(unsigned*)(pThis + 0x20);
+    while (*(unsigned*)(pThis + 0x20) - nStart < nBlockLen)
+    {
+        unsigned char nTag = sub_82A9B7E0(pThis);
+        switch (nTag)
+        {
+        case 0x23:
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820621C4, (double)sub_82A9B9C0(pThis));
+            break;
+        case 0x0B:
+            nMediaType = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062228, nMediaType);
+            nFields++;
+            break;
+        case 0x0A:
+            nSizeThreshold = sub_82A9B828(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062210, (int)nSizeThreshold);
+            break;
+        case 0x09:
+            fDistance = sub_82A9B9C0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820621F4, (double)fDistance);
+            break;
+        case 0x08:
+            fAngle = sub_82A9B9C0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820621D8, (double)fAngle);
+            break;
+        case 0x24:
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820621B4);
+            sub_82A9BA50(pThis, &pArray, &nArrayCount);
+            if (pArray == 0 && nArrayCount == 0)
+                break;
+            sub_8294EF18((int)pThis, (int)pArray, (const char*)(unsigned)nArrayCount); // ORIGINAL BUG: log call gets the request/array/count instead of level/tag/format
+            nFields++;
+            break;
+        case 0x26:
+            nId = sub_82A9B8B0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820621A8, nId);
+            nFields++;
+            break;
+        case 0x27:
+            pName = sub_82A9C538(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_8206219C, pName);
+            nFields++;
+            break;
+        case 0x28:
+            nRotation = sub_82A9B828(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_8206223C, (int)nRotation);
+            nFields++;
+            break;
+        case 0x2E:
+            nPrimaryMatch = sub_82A9B7E0(pThis);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062254, (int)nPrimaryMatch);
+            nFields++;
+            break;
+        default:
+            if (sub_82A9BBD0(pThis, nTag) == 0)
+                return 0;
+            break;
+        }
+    }
+    if (nFields != 6)
+    {
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_820620C0);
+        return 0;
+    }
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_8206216C);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82062144);
+    char* pMao = 0;
+    if (nMediaType < 0x400)
+    {
+        char* pMem = (char*)sub_82A9EF90(nRotation == 0x10 ? 0x80 : 0x68);
+        if (pMem)
+        {
+            if (nRotation == 0x10)
+            {
+                // ORIGINAL BUG: value/float read from the uninitialised allocation
+                AI_CMassiveAdObjectTexture_Construct_82AA5A18(pMem, pName, nId, *(unsigned short*)(pMem + 0x60), *(float*)(pMem + 0x64), 0x10, 0);
+                *(char**)pMem = Vtbl_82061F3C;
+                *(int*)(pMem + 0x68) = 0;
+                *(short*)(pMem + 0x6C) = 0;
+                *(int*)(pMem + 0x70) = 0;
+                *(int*)(pMem + 0x74) = 0;
+                *(int*)(pMem + 0x78) = 0;
+                *(int*)(pMem + 0x7C) = 0;
+                pMao = pMem;
+            }
+            else
+                pMao = AI_CMassiveAdObjectTexture_Construct_82AA5A18(pMem, pName, nId, nSizeThreshold, fAngle, nRotation, 0);
+        }
+    }
+    else if (nMediaType - 0x401 <= 0x3FE)
+    {
+        char* pMem = (char*)sub_82A9EF90(nRotation == 0x10 ? 0x84 : 0x6C);
+        if (pMem)
+        {
+            if (nRotation == 0x10)
+            {
+                // ORIGINAL BUG: value/float read from the uninitialised allocation
+                AI_CMassiveAdObjectVideo_Construct_82AA5A80(pMem, pName, nId, *(unsigned short*)(pMem + 0x64), *(float*)(pMem + 0x68), fDistance, 0x10, 0);
+                *(char**)pMem = Vtbl_82061F8C;
+                *(int*)(pMem + 0x6C) = 0;
+                *(short*)(pMem + 0x70) = 0;
+                *(int*)(pMem + 0x74) = 0;
+                *(int*)(pMem + 0x78) = 0;
+                *(int*)(pMem + 0x7C) = 0;
+                *(int*)(pMem + 0x80) = 0;
+                pMao = pMem;
+            }
+            else
+                pMao = AI_CMassiveAdObjectVideo_Construct_82AA5A80(pMem, pName, nId, nSizeThreshold, fAngle, fDistance, nRotation, 0);
+        }
+    }
+    else if (nMediaType - 0x801 <= 0x7FE)
+    {
+        if (nRotation == 0x10)
+        {
+            char* pMem = (char*)sub_82A9EF90(0x7C);
+            if (pMem)
+                pMao = AI_CMassiveAsset_ConstructSubtypeA_82AA5B48(pMem, pName, nId, 0, 0x10, 0);
+        }
+        else
+        {
+            char* pMem = (char*)sub_82A9EF90(0x64);
+            if (pMem)
+            {
+                AI_CMassiveAsset_Construct_82AA0C78(pMem, pName, nId, nRotation, 0);
+                *(float*)(pMem + 0x60) = fDistance;
+                *(char**)pMem = Vtbl_82061EC4;
+                pMao = pMem;
+            }
+        }
+    }
+    else if (nMediaType > 0x1000)
+    {
+        if (nRotation == 0x10)
+        {
+            char* pMem = (char*)sub_82A9EF90(0x7C);
+            if (pMem)
+                pMao = AI_CMassiveAsset_ConstructSubtypeB_82AA5C58(pMem, pName, nId, nSizeThreshold, 0x10, 0);
+        }
+        else
+        {
+            char* pMem = (char*)sub_82A9EF90(0x64);
+            if (pMem)
+            {
+                AI_CMassiveAsset_Construct_82AA0C78(pMem, pName, nId, nRotation, 0);
+                *(unsigned*)(pMem + 0x60) = nSizeThreshold;
+                *(char**)pMem = Vtbl_82061F14;
+                pMao = pMem;
+            }
+        }
+    }
+    else
+        sub_8294EF18(2, nFields, Glob_82062110);
+    if (pMao)
+    {
+        for (unsigned short i = 0; i < nArrayCount; i++)
+            AI_MAO_AssetIDAdd_82AA0FC8(pMao, pArray[i]);
+        *(unsigned short*)(pMao + 0x4C) = nPrimaryMatch;
+        (*(void (**)(char*))(*(char**)pMao + 4))(pMao);
+    }
+    else
+        sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_820620F8);
+    if (pArray)
+        g_f82BA37F0(pArray);
+    if (pName)
+        g_f82BA37F0(pName);
+    return pMao;
+}
+
+// ---- OpenSession request body writer (retail 82AA0458) ----
+extern void sub_82AA76D0(char* pOut);                         // generate session token
+extern void* sub_82A9EE28();                                  // ensure unique-id state; returns it
+extern void sub_82A9EC38(void* pIdState, char** ppOut);       // format MAC address into a heap string
+extern const char* sub_82AA2B20(const void* pData, unsigned nLen); // MD5 hex digest
+extern unsigned sub_82AC3D40(const char* pStr);               // strlen
+extern char g_f82D2B1B8[];                                    // session token buffer
+extern char* g_f82D2B1DC;                                     // third party id
+extern char* g_f82D2B1E0;                                     // third party service name
+extern const char Glob_82060C64[]; // "Writing Request..."
+extern const char Glob_82060C4C[]; // "Writing SKU Name: %s"
+extern const char Glob_82060C34[]; // "Writing SKU Version: %s"
+extern const char Glob_8206111C[]; // "Writing Session Type: %d"
+extern const char Glob_820610F8[]; // "Writing UnHashed Third Party ID: %s"
+extern const char Glob_820610E0[]; // "No Third Party ID Set"
+extern const char Glob_820610B8[]; // "Writing Third Party Service Name: %s"
+extern const char Glob_8206109C[]; // "No Third Party Service Set"
+extern const char Glob_8206107C[]; // "Writing Multiplayer GUID: %s"
+extern const char Glob_82061044[]; // "No Multiplayer GUID supplied for Multiplayer Session."
+extern const char Glob_82061010[]; // "Writing Token: <Not showing for security reasons>"
+extern const char Glob_82060FF0[]; // "Writing Hashed Hardware ID: %s"
+extern const char Glob_82060FC8[]; // "Could not get Hardware ID from system."
+
+void AI_CRequestOpenSession_WriteBody_82AA0458(char* pThis, const char* pSkuName, const char* pSkuVersion, int nSessionType, int bSendHardwareId, const char* pMultiplayerGuid)
+{
+    sub_82AA76D0(g_f82D2B1B8);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060C64);
+    sub_82A9C300(pThis, 0x3D, 0);
+    sub_82A9C850(pThis, pSkuName, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060C4C, pSkuName);
+    sub_82A9C300(pThis, 0x3E, 0);
+    sub_82A9C850(pThis, pSkuVersion, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060C34, pSkuVersion);
+    sub_82A9C300(pThis, 0x3C, 0);
+    sub_82A9C300(pThis, (unsigned char)nSessionType, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_8206111C, nSessionType);
+    if (g_f82D2B1DC)
+    {
+        sub_82A9C300(pThis, 0x41, 0);
+        sub_82A9C850(pThis, g_f82D2B1DC, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820610F8, g_f82D2B1DC);
+    }
+    else
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820610E0);
+    if (g_f82D2B1E0)
+    {
+        sub_82A9C300(pThis, 0x42, 0);
+        sub_82A9C850(pThis, g_f82D2B1E0, 0);
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_820610B8, g_f82D2B1E0);
+    }
+    else
+        sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_8206109C);
+    if (nSessionType == 2)
+    {
+        if (pMultiplayerGuid)
+        {
+            sub_82A9C300(pThis, 0x1C, 0);
+            sub_82A9C850(pThis, pMultiplayerGuid, 0);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_8206107C, pMultiplayerGuid);
+        }
+        else
+            sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82061044);
+    }
+    sub_82A9C300(pThis, 0x44, 0);
+    sub_82A9C850(pThis, g_f82D2B1B8, 0);
+    sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82061010);
+    if (bSendHardwareId)
+    {
+        char* pMac = 0;
+        void* pState = sub_82A9EE28();
+        sub_82A9EC38(pState, &pMac);
+        unsigned nMacLen = 0;
+        if (pMac && (nMacLen = sub_82AC3D40(pMac)) != 0)
+        {
+            const char* pHash = sub_82AA2B20(pMac, nMacLen);
+            sub_82A9C300(pThis, 0x1D, 0);
+            sub_82A9C850(pThis, pHash, 0);
+            sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82060FF0, pHash);
+            g_f82BA37F0(pMac);
+        }
+        else
+            sub_8294EF18(2, *(int*)(pThis + 0xC), Glob_82060FC8);
+    }
+    sub_82A9C6F0(pThis, 0xCB, 1, 1);
+}

@@ -20420,10 +20420,10 @@ address,size,prolog_insns,has_eh,status,name
 0x829545D8,104,5,0,matched,PoolDeletingDtor_829545D8
 0x82954650,256,4,0,todo,sub_82954650
 0x82954750,208,3,0,todo,sub_82954750
-0x82954860,96,4,0,todo,sub_82954860
+0x82954860,96,4,0,matched,hkBoxShape_Accept_82954860
 0x82954BC8,932,2,0,todo,sub_82954BC8
-0x82954F70,108,5,0,todo,sub_82954F70
-0x82954FE0,220,5,0,todo,sub_82954FE0
+0x82954F70,108,5,0,functional,hkBoxShape_GetSupportDistance_82954F70
+0x82954FE0,220,5,0,functional,hkBoxShape_CastRayWithCollector_82954FE0
 0x829550C0,168,3,0,todo,sub_829550C0
 0x82955190,96,4,0,matched,CallVirt0Then14
 0x82955608,340,2,0,todo,sub_82955608
@@ -20444,7 +20444,7 @@ address,size,prolog_insns,has_eh,status,name
 0x829573E8,92,3,0,functional,Linear_829573E8
 0x82957448,188,3,0,todo,sub_82957448
 0x82957508,104,5,0,matched,PoolDeletingDtor_82957508
-0x829575F0,96,4,0,todo,sub_829575F0
+0x829575F0,96,4,0,matched,hkTriangleShape_Accept_829575F0
 0x829576B0,184,5,0,todo,sub_829576B0
 0x829577B8,792,1,0,todo,sub_829577B8
 0x82957B68,312,5,0,todo,sub_82957B68
@@ -24238,7 +24238,7 @@ address,size,prolog_insns,has_eh,status,name
 0x82AA0150,84,4,0,matched,Linear_82AA0150
 0x82AA01B8,88,5,0,functional,AI_CRequestOpenSession_DeletingDtor_82AA01B8
 0x82AA0210,584,3,0,functional,AI_CRequest_ParseOpenSessionResponse_82AA0210
-0x82AA0458,772,3,0,todo,sub_82AA0458
+0x82AA0458,772,3,0,functional,AI_CRequestOpenSession_WriteBody_82AA0458
 0x82AA0760,152,3,0,functional,AI_CRequestOpenSession_Create_82AA0760
 0x82AA07F8,172,4,0,functional,Linear_82AA07F8
 0x82AA08A8,120,4,0,functional,AI_CNetworkManager_FormatAddress_82AA08A8
@@ -24344,8 +24344,8 @@ address,size,prolog_insns,has_eh,status,name
 0x82AA5D20,116,4,0,matched,Linear_82AA5D20
 0x82AA5DA8,76,4,0,matched,Linear_82AA5DA8
 0x82AA5DF8,452,3,0,functional,AI_CRequest_WriteZoneRequest_82AA5DF8
-0x82AA5FC0,1664,5,0,todo,sub_82AA5FC0
-0x82AA6640,1004,5,0,todo,sub_82AA6640
+0x82AA5FC0,1664,5,0,functional,AI_CRequest_ParseIEBlock_82AA5FC0
+0x82AA6640,1004,5,0,functional,AI_CRequest_ParseAssetBlock_82AA6640
 0x82AA6A30,136,3,0,functional,AI_Massive_CopyListInto_82AA6A30
 0x82AA6AB8,156,3,0,functional,AI_Massive_CopyListInto_82AA6AB8
 0x82AA6B58,76,5,0,matched,HelperDeletingDtor_82AA6B58

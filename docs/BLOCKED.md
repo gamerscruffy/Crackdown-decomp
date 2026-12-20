@@ -564,3 +564,10 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 82AA0C78 CMassiveAsset base ctor (+ derived ctors 82AA5A18/5A80/5B48/5C58, 82AA4F00): needs CMassiveAsset class model (vtable 82061368, 82A9B0C0/B028/B068 bases).
 - 82A99F10 (Shutdown AdClient Library) and 82A9A988 MassiveAdClientTick: call CRequestManager/CRequestProcessor/CNetworkManager statics, whose classes are defined only inside network/*.cpp; need a shared network header first.
 - 82A99D58 CMassiveClientCore init (creates CRequestManager/CNetworkManager via 82A9C9A0/82A9D490; needs shared network header)
+- 82AA0920 (856 B): LSP enumeration needs the Massive server-list class (82A9B290/B2C8/B2A0/B3B8/B400 list helpers) + XDK enumerator structs; frame 0x1120. Deferred.
+- 82A18768/82A186B0..82A18C88 XML node helpers (children array +0x18, count +0x20, name +0x10; 82ABD120 = string compare): no XML node class modeled/named in retail strings; needs owner class evidence.
+- 82A46640 (ComputeWith, 240 B): owner class unknown (this+4 -> list at +0x54/+0x5c; 82A1C9F0 predicate, 821796C8 helper).
+- Havok shape funcs 82954860/82954BC8/829558F8... (BoxShape/TtrcBox/...): entries of a per-shape function table at 82047514 (82954860,829A4CD0,82954A38,82954F70,82954BC8,82954FE0,829548C0,82954B50) preceded by the 'BoxShape' name; also pointed from 821158D8 table. Table owner/slot meaning unknown, so no real names yet.
+- 8294ECA8 (96 B, prints '(null)' when arg is 0, else vtable slot 3 of this with string+len from 8294DFF8): text-stream class unmodeled; callers 8294ED58/ED90/EDE0/EE30.
+- 82954098 read / 82954158 skip / 829541D8 hasMore / 829542C0 forward / 82954390 ctor / 82954410 dtor (vtbl 82047108, base 820E5958): buffered stream reader family (buf +0xC, pos +0x10, end +0x14, inner +0x8, refill = vtbl slot 0x2C; allocator global 82D1AEE8). No class-name evidence; asm summary in work/sum_8295a.txt. Needs owner name before writing.
+- Done: hkBoxShape slots 82954860/82954F70/82954FE0 (src/havok/shape/hkBoxShape.cpp), hkTriangleShape accept 829575F0. Still todo: 82954BC8 (TtrcBox, 932 B), 829558F8 (TtrcCylinder, 1428 B), 829577B8 (TtrcTriangle).
