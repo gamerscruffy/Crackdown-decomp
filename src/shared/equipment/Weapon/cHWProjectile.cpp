@@ -87,7 +87,7 @@ extern bool sub_82486AD8(void* pThis);
 extern void sub_823678A0(void* pThis);
 extern Fun_Runtime::RetVal sub_82353BF8(void* pThis, GOM::cObjectPrototype* pPrototype);
 extern void* g_pUnknown82DE2644;
-extern void sub_82375070(void* pManager, void** ppOut);
+extern void cGlobalLightPool_Allocate_82375070(void* pManager, void** ppOut);
 extern void sub_82375398(void* pItem, void* pOwner, int a, int b, void* pHandle, int c);
 
 // retail 82366B68 (vtable +0x78)
@@ -105,24 +105,88 @@ Fun_Runtime::RetVal cHWProjectile::Init(GOM::cObjectPrototype* pPrototype)
     Fun_Runtime::RetVal result = sub_82353BF8(this, pPrototype);
     char* p = reinterpret_cast<char*>(this);
     void** ppItem = reinterpret_cast<void**>(p + 0x4e4);
-    sub_82375070(g_pUnknown82DE2644, ppItem);
+    cGlobalLightPool_Allocate_82375070(g_pUnknown82DE2644, ppItem);
     if (*ppItem != 0)
         sub_82375398(*ppItem, this, 0, 0, p + 0x4e0, 1);
     return result;
 }
 
-extern void sub_82375128(void* pManager, void* pUnknown);
-extern void sub_823548A0(void* pThis);
+extern void cGlobalLightPool_Release_82375128(void* pManager, void** ppLight);
+extern void sub_82485678(void* pThis); // retail 82485678, declared only
+
+// retail 823548A0 - PROVISIONAL name: when state (+0x4B0) is 2 or 3 run virtual 0x3A4 and flag +0x37A, then base teardown
+void sub_823548A0(void* pThis)
+{
+    char* p = (char*)pThis;
+    int nState = *(int*)(p + 0x4B0);
+    if (nState == 2 || nState == 3)
+    {
+        typedef void (*tVirtual)(void*);
+        (*(tVirtual**)p)[0x3A4 / 4](p);
+        p[0x37A] = 1;
+    }
+    sub_82485678(p);
+}
 extern void sub_823963D8(void* pThis);
 extern Fun_Runtime::RetVal sub_82353B60(void* pThis);
 
 // retail 82366CE0 (vtable +0x18)
 Fun_Runtime::RetVal cHWProjectile::Term()
 {
-    sub_82375128(g_pUnknown82DE2644, reinterpret_cast<char*>(this) + 0x4e4);
+    cGlobalLightPool_Release_82375128(g_pUnknown82DE2644, (void**)(reinterpret_cast<char*>(this) + 0x4e4));
     sub_823548A0(this);
     sub_823963D8(this);
     typedef void (*tVirtual400)(cHWProjectile* pThis, int nValue);
     (*reinterpret_cast<tVirtual400**>(this))[0x400 / 4](this, 0);
     return sub_82353B60(this);
+}
+
+#include "fundamental/Matrix.h"
+extern void* g_pUnknown82D9D8F0;
+extern float g_f83198440;
+extern void Linear_823531B8(void* pMem);
+extern char Vtbl_820E69FC[], Vtbl_8209B7F0[], Vtbl_8209BC94[], Vtbl_8209BCAC[], Vtbl_8209BCC4[], Vtbl_8209BCCC[];
+extern char Vtbl_8209BCE4[], Vtbl_8209BCF0[], Vtbl_8209BD24[], Vtbl_8209DC5C[], Vtbl_8207B734[];
+
+// retail 823678A0 - PROVISIONAL name: spawn the trail effect once (handle at +0x510), facing backwards.
+void sub_823678A0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x510) != 0)
+        return;
+    typedef const Fun_Runtime::Mtx* (*tGetMtx)(void*);
+    Fun_Runtime::Mtx mtx = *(*(tGetMtx**)p)[0x150 / 4](p);
+    float* pRow = (float*)&mtx + 8;
+    pRow[0] = -pRow[0];
+    pRow[1] = -pRow[1];
+    pRow[2] = -pRow[2];
+    ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(*(char**)(p + 0x98) + 0x24C), &mtx, 0,
+        (VFX::cParticleEffectInstance**)(p + 0x510), g_f83198440, true);
+}
+
+// retail 82366880 (base constructor)
+void sub_82366880(void* pMem, GOM::cObjectPrototype* pProto)
+{
+    char* p = (char*)pMem;
+    Linear_823531B8(p);
+    *(char**)(p + 0x4E0) = Vtbl_820E69FC;
+    *(float*)(p + 0x4EC) = 0.0f;
+    *(char**)p = Vtbl_8209B7F0;
+    *(char**)(p + 0x18) = Vtbl_8209BC94;
+    *(char**)(p + 0x20) = Vtbl_8209BCAC;
+    *(char**)(p + 0x34) = Vtbl_8209BCC4;
+    *(char**)(p + 0x40) = Vtbl_8209BCCC;
+    *(char**)(p + 0x1A0) = Vtbl_8209BCE4;
+    *(char**)(p + 0x2D0) = Vtbl_8209BCF0;
+    *(char**)(p + 0x314) = Vtbl_8209BD24;
+    *(char**)(p + 0x4E0) = Vtbl_8209DC5C;
+    *(int*)(p + 0x4E4) = 0;
+    *(int*)(p + 0x4E8) = 0;
+    *(int*)(p + 0x4FC) = 0;
+    *(char**)(p + 0x4F0) = Vtbl_8207B734;
+    *(int*)(p + 0x50C) = 0;
+    *(char**)(p + 0x500) = Vtbl_8207B734;
+    *(float*)(p + 0x514) = 9.0f;
+    *(int*)(p + 0x510) = 0;
+    *(int*)(p + 0x100) = -2;
 }

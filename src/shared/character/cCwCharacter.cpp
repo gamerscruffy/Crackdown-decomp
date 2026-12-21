@@ -120,7 +120,40 @@ void cExposedEnum_eCharacterStates::Expose(lua_State* L)
 }
 
 extern void sub_822A61D8(void* pThis, const RWS::CAttributePacket& attr); // retail 822A61D8 (cCharacter attribute handler)
-extern int sub_8229A2D0(void* pManager, const void* pName); // retail 8229A2D0 (returns cCwCharacterStateProfile*)
+extern void sub_8270FD48(void* pId, const void* pName, const char* pType); // retail 8270FD48
+
+struct sStateProfileId
+{
+    int m_nId;
+    unsigned short m_Unknown4;
+    unsigned short m_Unknown6;
+};
+
+// retail 8229A2D0: finds the named profile in the manager's list (returns cCwCharacterStateProfile*).
+int sub_8229A2D0(void* pManager, const void* pName)
+{
+    char* p = (char*)pManager;
+    int nResult = 0;
+    sStateProfileId id;
+    id.m_nId = 0;
+    id.m_Unknown4 = 0;
+    id.m_Unknown6 = 0;
+    sub_8270FD48(&id, pName, "return cCwCharacterStateProfile*");
+    unsigned int nCount = *(unsigned int*)(p + 0x3D10);
+    for (unsigned int i = 0; i < nCount; ++i)
+    {
+        char* pNode = *(char**)(p + 0x3D08);
+        for (unsigned int j = i; j != 0; --j)
+            pNode = *(char**)(pNode + 4);
+        if (id.m_nId == *(int*)(pNode + 0x1D8))
+        {
+            nResult = (int)(pNode + 8);
+            break;
+        }
+    }
+    ((RWS::CEventId*)&id)->~CEventId();
+    return nResult;
+}
 extern void* g_p82DE2584; // retail 82DE2584 PROVISIONAL name (state profile manager)
 
 // retail 8229D640

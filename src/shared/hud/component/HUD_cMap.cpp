@@ -27,7 +27,7 @@ void HUD_cMap_UpdateBoss_823EDD10(void* pThis)
 extern char Vtbl_820A83E0[];
 extern int Linear_823D6398(int p0);
 extern void sub_823D6978(char* pThis);
-extern void sub_823D03C0(char* pThis);
+extern void HUD_cElementSub_Construct_823D03C0(char* p);
 
 // retail 823E9970: base constructor of the map icon elements (PROVISIONAL name).
 char* HUD_cMapIcon_Ctor_823E9970(char* pThis)
@@ -43,14 +43,15 @@ char* HUD_cMapIcon_Ctor_823E9970(char* pThis)
     *(int*)(pThis + 0x14) = 0;
     Linear_823D6398((int)(pThis + 0x28));
     sub_823D6978(pThis + 0x58);
-    sub_823D03C0(pThis + 0x90);
-    sub_823D03C0(pThis + 0x1F4);
+    HUD_cElementSub_Construct_823D03C0(pThis + 0x90);
+    HUD_cElementSub_Construct_823D03C0(pThis + 0x1F4);
     *(float*)(pThis + 0x360) = 48.0f;
     *(float*)(pThis + 0x35C) = 1.0f;
     pThis[0x358] = 0;
     return pThis;
 }
 
+#include <string.h>
 #include <string>
 extern char Vtbl_820A8428[];
 extern char Vtbl_820A83B0[];
@@ -65,7 +66,7 @@ char* HUD_cMapBossIcon_Ctor_823E9FB8(char* pThis, char* pInfo)
     pThis[0x36C] = 0;
     *(char**)(pThis + 0x368) = Vtbl_820A83B0;
     *(int*)(pThis + 0x370) = 0;
-    sub_823D03C0(pThis + 0x374);
+    HUD_cElementSub_Construct_823D03C0(pThis + 0x374);
     *(float*)(pThis + 0x360) = 24.0f;
     pThis[0x36C] = pInfo[4];
     *(int*)(pThis + 0x370) = *(int*)(pInfo + 8);
@@ -162,7 +163,7 @@ char* HUD_cMapGangIcon_Ctor_823EA270(char* pThis, int nId, HUD_Vec2 vPos, HUD_Ve
     *(char**)(pThis + 0x368) = Vtbl_820A83B8;
     pThis[0x36C] = 0;
     *(int*)(pThis + 0x378) = 0;
-    sub_823D03C0(pThis + 0x37C);
+    HUD_cElementSub_Construct_823D03C0(pThis + 0x37C);
     *(float*)(pThis + 0x360) = 24.0f;
     char* pItem;
 
@@ -239,7 +240,7 @@ char* HUD_cMapEnforcerIcon_Ctor_823EA658(char* pThis, int nParam)
     *(int*)(pThis + 0x374) = 0;
     *(int*)(pThis + 0x378) = 0;
     pThis[0x37C] = 0;
-    sub_823D03C0(pThis + 0x380);
+    HUD_cElementSub_Construct_823D03C0(pThis + 0x380);
     *(int*)(pThis + 0x4E4) = 0;
     char* pItem;
 
@@ -321,7 +322,21 @@ unsigned HUD_cMap_FindIconByOwnerId_823EE000(char* pThis)
     return 0;
 }
 
-extern void sub_823CF9A8(char* pObj);              // retail 823CF9A8, declared only
+// retail 823CF9A8 - PROVISIONAL name: removes pItem from the pointer vector at +0x18 (begin +0x1C, end +0x20), if present.
+void HUD_cMap_RemoveListEntry_823CF9A8(char* pObj, void* pItem)
+{
+    void** ppBegin = *(void***)(pObj + 0x1C);
+    void** ppEnd = *(void***)(pObj + 0x20);
+    void** pp = ppBegin;
+    while (pp != ppEnd && *pp != pItem)
+        ++pp;
+    if (pp == ppEnd)
+        return;
+    int nAfter = (int)(*(void***)(pObj + 0x20) - (pp + 1));
+    if (nAfter > 0)
+        memmove_s(pp, nAfter * 4, pp + 1, nAfter * 4);
+    *(void***)(pObj + 0x20) -= 1;
+}
 extern void sub_82AB62C8(void* pDst, int nBytes);  // retail 82AB62C8 (memmove-style helper), declared only
 
 // retail 823EE2F8: remove an item from the vector at +0x19C/+0x1A0 (PROVISIONAL name).
@@ -331,7 +346,7 @@ void HUD_cMap_RemoveItem_823EE2F8(char* pThis, int pItem)
     while (*(int**)(pThis + 0x1A0) != pIt && *pIt != pItem)
         ++pIt;
     if (*(int**)(pThis + 0x1A0) != pIt) {
-        sub_823CF9A8(pThis + 200);
+        HUD_cMap_RemoveListEntry_823CF9A8(pThis + 200, (void*)pItem);
         int nCount = (*(int*)(pThis + 0x1A0) - (int)(pIt + 1)) >> 2;
         if (nCount > 0)
             sub_82AB62C8(pIt, nCount << 2);
@@ -342,7 +357,7 @@ void HUD_cMap_RemoveItem_823EE2F8(char* pThis, int pItem)
 // retail 823EE3D8: lock, then remove an item from the vector at +0x1C8/+0x1CC (PROVISIONAL name).
 void HUD_cMap_RemoveItemLocked_823EE3D8(char* pThis, int pItem)
 {
-    sub_823CF9A8(pThis + 0x140);
+    HUD_cMap_RemoveListEntry_823CF9A8(pThis + 0x140, (void*)pItem);
     int* pIt = *(int**)(pThis + 0x1C8);
     while (*(int**)(pThis + 0x1CC) != pIt && *pIt != pItem)
         ++pIt;

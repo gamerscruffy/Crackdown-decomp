@@ -14,7 +14,18 @@ extern unsigned int g_aVoAGlobals[6];
 extern void sub_82585D08(unsigned int idx, unsigned int value);
 extern void sub_82586170(unsigned int idx, const Fun_Runtime::cString& str);
 extern unsigned int sub_8258D7D0(const Fun_Runtime::cString& str);
-extern unsigned int sub_8258D748(const Fun_Runtime::cString& str);
+extern Fun_Runtime::cString g_aVoANames_830CCAE0[0x111]; // retail 830CCAE0 (PROVISIONAL name)
+
+// retail 8258D748 - PROVISIONAL name: index of a name in the VoA name table (0x110 when absent)
+unsigned int sub_8258D748(const Fun_Runtime::cString& str)
+{
+    for (unsigned int i = 0; i < 0x111; ++i)
+    {
+        if (g_aVoANames_830CCAE0[i].compare(str) == 0)
+            return i;
+    }
+    return 0x110;
+}
 
 static inline unsigned short SwapU16At(const void* p)
 {

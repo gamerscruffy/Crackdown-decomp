@@ -266,3 +266,51 @@ unsigned int* cNetProp_Update_82479088(unsigned int* pOut, char* pThis)
     return pOut;
 }
 
+#include <xtl.h>
+extern void cNetComm_SendToAll_824681E0(void* pRetOut, void* pComm, int nType, int nNetID, void* pMessage, int nSize);
+extern char* g_pSessionComm_82DE3EA0;
+extern unsigned int g_n8308DEBC;
+
+// retail 824637D8 - PROVISIONAL name: per-second statistics roll over, then report or resolve a pending owner change.
+void sub_824637D8(void* pRetOut, void* pThis)
+{
+    char* p = (char*)pThis;
+    ++*(int*)(p + 0x34);
+    if (GetTickCount() > *(unsigned int*)(p + 0xC) + 1000)
+    {
+        int n = *(int*)(p + 4);
+        *(int*)(p + 4) = 0;
+        *(int*)(p + 8) = n;
+        DWORD nNow = GetTickCount();
+        n = *(int*)(p + 0x10);
+        *(DWORD*)(p + 0xC) = nNow;
+        *(int*)(p + 0x10) = 0;
+        *(int*)(p + 0x14) = n;
+        *(DWORD*)(p + 0x18) = GetTickCount();
+    }
+    if (p[0x1D] != 0)
+    {
+        int nState = *(int*)(p + 0x44);
+        if (nState == 1 || nState == 2)
+        {
+#pragma pack(push, 1)
+            struct
+            {
+                unsigned char nType;
+                unsigned int nSeq;
+                unsigned char nOwner;
+            } msg;
+#pragma pack(pop)
+            unsigned int nSeq = *(unsigned int*)(p + 0x30) & 0xFFFF;
+            msg.nType = 0x22;
+            msg.nSeq = nSeq;
+            msg.nOwner = p[0x23];
+            char aResult[4];
+            cNetComm_SendToAll_824681E0(aResult, g_pSessionComm_82DE3EA0, 2, nSeq, &msg, 6);
+        }
+        else
+            *(int*)(p + 0x44) = ((unsigned char)p[0x23] == *(unsigned char*)(*(char**)(g_pSessionComm_82DE3EA0 + 0x328) + 0x50)) + 3;
+        p[0x1D] = 0;
+    }
+    *(unsigned int*)pRetOut = g_n8308DEBC;
+}

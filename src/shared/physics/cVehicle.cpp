@@ -46,7 +46,31 @@ GOM_REGISTER_SPAWNABLE(cVehicle);
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicle_cDynamicBody(*cVehicle::StaticCreateClass(), *cDynamicBody::StaticCreateClass());
 
 // S151 small functions without a modelled class yet: free functions named by retail address.
-void sub_824DD858(char* p, int nMode);
+// retail 824DD858 - PROVISIONAL name: set the mode at +0xBF8 (mode 4 instead forwards to the +0x850 entry's virtual 0x104)
+void sub_824DD858(char* p, int nMode)
+{
+    if (*(int*)(p + 0xBF8) == 4)
+    {
+        char* pLink = *(char**)(p + 0x850);
+        if (pLink != 0 && pLink - 0x20 != 0)
+        {
+            char* pObj = *(char**)(p + 0x850) != 0 ? *(char**)(p + 0x850) - 0x20 : 0;
+            typedef void (*tVirtual)(void*, void*);
+            int nResult;
+            (*(tVirtual**)pObj)[0x104 / 4](&nResult, pObj);
+        }
+        return;
+    }
+    *(int*)(p + 0xBF8) = nMode;
+    if (nMode == 1)
+    {
+        *(float*)(p + 0xBFC) = 0.01f;
+        typedef void (*tSelf)(void*);
+        (*(tSelf**)p)[0x258 / 4](p);
+    }
+    else if (nMode == 3)
+        *(float*)(p + 0xBFC) = 0.5f;
+}
 // retail 824D62C0
 void sub_824D62C0(char* p)
 {
@@ -156,7 +180,17 @@ void cVehicle::HandleAttributes(const RWS::CAttributePacket& attr)
 }
 
 extern bool sub_82486AD8(void* pThis);
-extern void sub_823485C0(void* p);
+extern void sub_82348138(void* pThis, void* pItem, int nArg); // retail 82348138, declared only
+
+// retail 823485C0 - PROVISIONAL name: release every entry of the +8 pointer array (count byte at +0x88, plus two)
+void sub_823485C0(void* p)
+{
+    char* pThis = (char*)p;
+    void** pIt = (void**)(pThis + 8);
+    void** pEnd = (void**)pThis + (*(unsigned char*)(pThis + 0x88) + 2);
+    for (; pIt != pEnd; ++pIt)
+        sub_82348138(pThis, *pIt, 0);
+}
 
 // retail 824D6CB0 (vtable +0x78)
 bool cVehicle::EnterRenderableState()
@@ -170,7 +204,28 @@ bool cVehicle::EnterRenderableState()
 
 extern void sub_823960F0(void* pThis, const cVehiclePrototypeUnknown* pPrototype);
 extern void sub_82481BB8(void* pThis, const void* p);
-extern void sub_824DA540(void* pThis);
+extern void CrowdList_Trim_82346E98(int* pList);
+extern void sub_824DFA08(void* pSlot); // retail 824DFA08, declared only
+
+// retail 824DA540 - PROVISIONAL name: build one 0xD8-byte slot per prototype entry and add it to the +0xC30 list
+void sub_824DA540(void* pThis)
+{
+    char* p = (char*)pThis;
+    int* pList = (int*)(p + 0xC30);
+    CrowdList_Trim_82346E98(pList);
+    char* pSlot = p + 0xC6C;
+    for (int i = 0; i < *(int*)(*(char**)(p + 0x98) + 0x22C); ++i, pSlot += 0xD8)
+    {
+        sub_824DFA08(pSlot - 0xC);
+        *(char**)(pSlot + 0xC4) = p;
+        int nIndex = (*pList - (int)pList - 0x10) >> 2;
+        *(int*)(pSlot - 8) = nIndex;
+        *(int*)pSlot = nIndex % 2 != 0;
+        if (*pList != 0)
+            *(void**)*pList = pSlot - 0xC;
+        *pList += 4;
+    }
+}
 
 // PROVISIONAL name: a list head whose sentinel sits 0x10 in
 struct cUnknownListC30

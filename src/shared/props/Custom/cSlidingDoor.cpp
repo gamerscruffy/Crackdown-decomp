@@ -65,10 +65,24 @@ void sub_82524410(int* p)
     ToggleMode518950(p);
 }
 
-void sub_825188E0(int* p);
+extern void cProp_SetAttachedLight_8251A020(void* pThis, unsigned char bOn); // retail 8251A020
+
+// retail 825188E0 - PROVISIONAL name: resets the door (vtbl+0x41C(1), clears the +0x6CC pair and +0x6E3..5 flags).
+void cSlidingDoor_Reset_825188E0(int* p)
+{
+    typedef void (*tVirtual)(void*, int);
+    (*(tVirtual**)p)[0x41C / 4](p, 1);
+    cProp_SetAttachedLight_8251A020(p, 0);
+    char* pThis = (char*)p;
+    *(int*)(pThis + 0x6CC) = 0;
+    *(unsigned char*)(pThis + 0x6D0) = 0xFF;
+    pThis[0x6E3] = 0;
+    pThis[0x6E4] = 0;
+    pThis[0x6E5] = 0;
+}
 // retail 82524450
 void sub_82524450(int* p)
 {
-    sub_825188E0(p);
+    cSlidingDoor_Reset_825188E0(p);
     ((void (*)(int*))(*(void***)(p))[0x4C4 / 4])(p);
 }

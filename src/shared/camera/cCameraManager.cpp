@@ -93,7 +93,29 @@ cCameraManager::cCameraManager()
 
 #include "fundamental/Memory.h"
 extern void sub_827101E0(void* pHandler, int* pMsgId); // retail 827101E0 (message handler cleanup)
-extern void sub_82296EE8(void* pThis); // retail 82296EE8
+// retail 82296EE8 - PROVISIONAL name: destroy a std::list of trivially destructible elements (head at +4)
+void sub_82296EE8(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pHead = *(char**)(p + 4);
+    char* pNode = *(char**)pHead;
+    *(char**)pHead = pHead;
+    *(char**)(*(char**)(p + 4) + 4) = *(char**)(p + 4);
+    *(int*)(p + 8) = 0;
+    while (pNode != *(char**)(p + 4))
+    {
+        char* pNext = *(char**)pNode;
+        Fun_Runtime::cMemoryBlock block(pNode, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        pNode = pNext;
+    }
+    if (*(void**)(p + 4) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 4), (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    *(void**)(p + 4) = 0;
+}
 extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
 // retail 822847B8 (PROVISIONAL name): destructor body + deleting flag handling for cCameraManager.
 void* cCameraManager_Destroy(char* pThis, unsigned int flags)

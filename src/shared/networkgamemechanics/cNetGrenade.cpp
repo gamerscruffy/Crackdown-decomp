@@ -3,8 +3,8 @@
 #include "fundamental/Memory.h"
 #include "networkcore/cNetComm.h"
 
-extern void sub_8247A790(void* pTmp); // retail 8247A790 (cNetWeapon.cpp), declared only
-extern unsigned int* sub_8247A9B0(void* pRetOut); // retail 8247A9B0 (cNetWeapon.cpp), declared only
+extern unsigned int* cNetWeapon_BuildCreateRecord_8247A790(unsigned int* pOut, char* pSrc, unsigned char* pCounter, char* pRec); // cNetWeapon.cpp
+extern unsigned int* sub_8247A9B0(unsigned int* pOut, char* pThis, unsigned char nType, int nUnused, char* pArg); // retail 8247A9B0 (cNetWeapon.cpp)
 typedef unsigned int* (*NetGrenadeVfn_t)(void* pRetOut, void* pThis, char* pArg);
 extern unsigned int* sub_8247AF20(unsigned int* pOut, char* pThis, int nMsgId, int nUnused, char* pData); // retail 8247AF20 (cNetWeapon.cpp), declared only
 typedef unsigned int* (*NetGrenadeVfnRecv_t)(unsigned int* pOut, void* pThis, char* pData);
@@ -27,8 +27,8 @@ static const char s_cNetGrenade_File[] = "z:\\rtw\\depts\\prog\\libraries\\share
 // 82475E40 - PROVISIONAL name: builds the grenade part of the create record (+0x4A..+0x5C) and bumps the part counter.
 unsigned int* cNetGrenade_BuildCreateRecord_82475E40(unsigned int* pOut, char* pSrc, unsigned char* pCounter, char* pRec)
 {
-    unsigned char tmp[16];
-    sub_8247A790(tmp);
+    unsigned int tmp;
+    cNetWeapon_BuildCreateRecord_8247A790(&tmp, pSrc, pCounter, pRec);
     unsigned char nCount = *pCounter;
     *(unsigned int*)(pRec + 0x50) = *(unsigned int*)(pSrc + 0x90);
     *(unsigned int*)(pRec + 0x4C) = *(unsigned int*)(pSrc + 0x88);
@@ -53,7 +53,7 @@ unsigned int* cNetGrenade_HandleType_82475F30(unsigned int* pOut, char* pThis, u
     if (nType == 3)
         pRes = (*(NetGrenadeVfn_t*)(*(char**)pThis + 0xA0))(tmp + 4, pThis, pArg);
     else
-        pRes = sub_8247A9B0(tmp);
+        pRes = sub_8247A9B0((unsigned int*)tmp, pThis, nType, nUnused, pArg);
     *pOut = *pRes;
     return pOut;
 }

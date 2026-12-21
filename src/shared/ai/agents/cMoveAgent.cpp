@@ -55,7 +55,36 @@ void* AI_cMoveAgent_Construct_821901D0(char* pThis, int nOwner)
     return pThis;
 }
 
-extern void sub_82160940(void* pObj); // retail 82160940
+extern void* g_p82DE2368;                                               // retail 82DE2368
+extern void sub_82A44130(void* pWorld, void* pOwner, float* pPos);             // retail 82A44130
+extern void sub_82A44E30(void* pWorld, void* pOwner, float* pPos, float fArg); // retail 82A44E30
+
+// retail 82160940: pops inactive entries off the stack at +0x130 and reports the old and new tops.
+void sub_82160940(void* pObj)
+{
+    char* p = (char*)pObj;
+    float aPos[3];
+    float* pTop = (float*)(p + 0x130 + *(int*)(p + 0x12C) * 0x20);
+    aPos[0] = pTop[0];
+    aPos[1] = pTop[1];
+    aPos[2] = pTop[2];
+    sub_82A44130(*(void**)((char*)g_p82DE2368 + 0x1C4), p, aPos);
+    int n = *(int*)(p + 0x12C);
+    do
+    {
+        --n;
+        *(int*)(p + 0x12C) = n;
+    } while (!p[(n + 10) * 0x20] && n != -1);
+    if (n > -1)
+    {
+        float aNew[3];
+        float* pNew = (float*)(p + 0x130 + n * 0x20);
+        aNew[0] = pNew[0];
+        aNew[1] = pNew[1];
+        aNew[2] = pNew[2];
+        sub_82A44E30(*(void**)((char*)g_p82DE2368 + 0x1C4), p, aNew, 0.0f);
+    }
+}
 
 typedef char (*VFuncRetChar)(void* pThis);
 typedef void (*VFuncVoidInt)(void* pThis, int nArg);
@@ -63,9 +92,38 @@ typedef void (*VFuncVoidInt)(void* pThis, int nArg);
 
 extern void SetTargetAndNotify(char* p, char* q);   // retail 8215FDE8
 extern void sub_82599610(void* pObj);                // retail 82599610
-extern void sub_82160878(void* pObj, void* pArg, int n); // retail 82160878
-extern void sub_821904D8();                          // retail 821904D8 (callback passed to the path object's slot 6)
+extern bool sub_821904D8(void* pA, void* pB);                          // retail 821904D8 (callback passed to the path object's slot 6)
 extern char* g_pUnknown82DE2368;                     // cAiManager instance
+extern void sub_82A44130(void* pSystem, void* pObj, float* pPos);          // retail 82A44130
+extern void sub_82A44E30(void* pSystem, void* pObj, float* pPos, float f); // retail 82A44E30
+
+// retail 82160878 - PROVISIONAL name: stores position n (32-byte entries at +0x130, valid flag at +0x140) and, if it is past the
+// current one (+0x12C), moves this object from the current position to it.
+void AI_cMoveAgent_SetPosition_82160878(char* pThis, const void* pPos, int n)
+{
+    char* pEntry = pThis + 0x130 + n * 0x20;
+    memcpy(pEntry, pPos, 0x10);
+    pThis[(n + 0xA) * 0x20] = 1;
+    int nCur = *(int*)(pThis + 0x12C);
+    if (nCur >= n)
+        return;
+    float v[3];
+    if (nCur > -1)
+    {
+        const float* pOld = (const float*)(pThis + 0x130 + nCur * 0x20);
+        v[0] = pOld[0];
+        v[1] = pOld[1];
+        v[2] = pOld[2];
+        sub_82A44130(*(void**)(g_pUnknown82DE2368 + 0x1C4), pThis, v);
+    }
+    *(int*)(pThis + 0x12C) = n;
+    const float* pNew = (const float*)pEntry;
+    float w[3];
+    w[0] = pNew[0];
+    w[1] = pNew[1];
+    w[2] = pNew[2];
+    sub_82A44E30(*(void**)(g_pUnknown82DE2368 + 0x1C4), pThis, w, 0.0f);
+}
 typedef void (*VFuncVoid)(void* pThis);
 typedef void (*VFuncVoidPtr)(void* pThis, void* pArg);
 typedef void* (*VFuncRetPtrBuf)(void* pThis, void* pBuf);
@@ -102,7 +160,7 @@ void AI_cMoveAgent_Init_82190688(char* pThis)
     }
     if (((VFuncRetChar)VSLOT(pThis, 0x4C))(pThis) != 0 && *(char*)(*(char**)(*(char**)(pThis + 0x58) + 0x14) + 0x180) == 0)
     {
-        sub_82160878(*(void**)(*(char**)(pThis + 0x58) + 0x14), pThis + 0x70, 2);
+        AI_cMoveAgent_SetPosition_82160878(*(char**)(*(char**)(pThis + 0x58) + 0x14), pThis + 0x70, 2);
     }
     *(int*)(*(char**)(pThis + 0x68) + 0x50) = 5;
     *(float*)(*(char**)(pThis + 0x68) + 0x48) = 100.0f;
@@ -138,7 +196,39 @@ void AI_cMoveAgent_Reset_82190820(char* pThis)
     }
 }
 
-extern void sub_8215FD00(int nObj, int nArg); // retail 8215FD00
+extern void* g_p82DE2368; // retail 82DE2368
+extern void sub_8215BDB8(); // retail 8215BDB8
+extern void sub_8215C290(); // retail 8215C290
+
+// retail 8215FD00: switches the agent to a new target node and picks its update callback.
+void sub_8215FD00(int nObj, int nArg)
+{
+    typedef char (*tQuery)(void*);
+    typedef void (*tSetInt)(void*, int);
+    typedef void (*tVirtual)(void*);
+    char* p = (char*)nObj;
+    void* pBehaviour = *(void**)(p + 0x80);
+    if ((*(tQuery**)pBehaviour)[0x10 / 4](pBehaviour))
+    {
+        pBehaviour = *(void**)(p + 0x80);
+        (*(tSetInt**)pBehaviour)[0xC / 4](pBehaviour, 1);
+    }
+    char* pMover = *(char**)(p + 0x78);
+    if (*(int*)(pMover + 0x68) == nArg)
+        return;
+    (*(tSetInt**)pMover)[0x58 / 4](pMover, nArg);
+    pMover = *(char**)(p + 0x78);
+    int nPlayerTarget = ***(int***)(*(char**)((char*)g_p82DE2368 + 0x158) + 0x50);
+    if (nArg == nPlayerTarget)
+    {
+        *(void**)(pMover + 0x9C) = (void*)&sub_8215BDB8;
+        *(int*)(p + 0x84) = 0;
+    }
+    else
+        *(void**)(pMover + 0x9C) = (void*)&sub_8215C290;
+    pMover = *(char**)(p + 0x78);
+    (*(tVirtual**)pMover)[0x68 / 4](pMover);
+}
 typedef void (*VFuncSetDest)(void* pThis, float* pDest, int bForced, int bRemember);
 
 // retail 821919B0 - PROVISIONAL name: cMoveAgent loads a path (pPath: count at +8, arrays at +0xC/+0x10/+0x14/+0x18) into the agent's path
@@ -502,4 +592,49 @@ void AI_cMoveAgentSub5_OnStateChange_8218DB40(char* pThis, int nA, int nB, int n
         }
         pThis[0x78] = 0;
     }
+}
+
+extern char g_Unknown82DECB5C[]; // retail 82DECB5C (type info)
+extern char g_Unknown82DECC70[]; // retail 82DECC70 (type info)
+
+// retail 821904D8: path filter callback.
+bool sub_821904D8(void* pA, void* pB)
+{
+    typedef void* (*tGetType)(void*);
+    typedef char (*tBlocks)(void*, void*);
+    if ((*(tGetType**)pA)[0x10 / 4](pA) == g_Unknown82DECB5C)
+    {
+        char* pOwner = *(char**)((char*)pA + 0x128);
+        char* pLink = *(char**)(pOwner + 0x124);
+        if (*(void**)((pLink ? pLink - 0x20 : 0) + 0x15D4))
+        {
+            pLink = *(char**)(pOwner + 0x124);
+            void* pItem = *(void**)((pLink ? pLink - 0x20 : 0) + 0x15D4);
+            if ((*(tBlocks**)pItem)[0xFC / 4](pItem, pB))
+                return false;
+        }
+    }
+    if ((*(tGetType**)pB)[0x10 / 4](pB) == g_Unknown82DECC70)
+        return true;
+    return (*(tGetType**)pB)[0x10 / 4](pB) == g_Unknown82DECB5C;
+}
+
+extern char g_Unknown82DECB5C[]; // retail 82DECB5C (agent type descriptor)
+
+// retail 821905C8 - PROVISIONAL name: path filter callback; rejects what the reload agent's weapon rejects.
+bool sub_821905C8(void* pAgent, void* pArg)
+{
+    char* p = (char*)pAgent;
+    typedef void* (*tGet)(void*);
+    if ((*(tGet**)p)[0x10 / 4](p) == g_Unknown82DECB5C)
+    {
+        char* q = *(char**)(*(char**)(p + 0x128) + 0x124);
+        char* pChar = q ? q - 0x20 : 0;
+        void* pInv = *(void**)(pChar + 0x1420);
+        void* pItem = (*(tGet**)pInv)[0x20 / 4](pInv);
+        typedef bool (*tTest)(void*, void*);
+        if (pItem != 0 && (*(tTest**)pItem)[0xFC / 4](pItem, pArg))
+            return false;
+    }
+    return sub_821904D8(pAgent, pArg);
 }

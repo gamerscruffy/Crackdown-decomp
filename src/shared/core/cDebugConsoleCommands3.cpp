@@ -44,12 +44,24 @@ namespace GDb
 
 // Not yet decompiled callees (PROVISIONAL names = retail addresses).
 void* sub_8224F1C0();                         // returns the camera system object
-void sub_8228B440(void* pCameras, int nMode); // selects camera mode nMode
+void sub_8228B440(class cVirtualCamera* pCameras, int nMode); // selects camera mode nMode
 void sub_8228A828();
 void sub_82284A90(void* pObject, const char* pAnimName);
 void sub_82295710();
 void sub_823BD900();
-void sub_82554CF0();
+extern void* g_pFortSurfMap_82DE4024; // retail 82DE4024 (PROVISIONAL name)
+extern void* g_pFortSurfMap_82DE4028; // retail 82DE4028 (PROVISIONAL name)
+
+// retail 82554CF0 - PROVISIONAL name: release the two fort surface map textures
+void sub_82554CF0()
+{
+    if (g_pFortSurfMap_82DE4024 != 0)
+        D3DResource_Release((D3DResource*)g_pFortSurfMap_82DE4024);
+    if (g_pFortSurfMap_82DE4028 != 0)
+        D3DResource_Release((D3DResource*)g_pFortSurfMap_82DE4028);
+    g_pFortSurfMap_82DE4024 = 0;
+    g_pFortSurfMap_82DE4028 = 0;
+}
 void sub_82554C88();
 void sub_82568F78(void* pSpeedTree);
 void sub_825AD270();
@@ -83,13 +95,13 @@ void ConsoleCmd_reloadfortsurfmaps(void* /*pObject*/, wchar_t* /*pArgs*/)
 // retail 82293FB0: console command "isocam".
 void ConsoleCmd_isocam(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
-    sub_8228B440(sub_8224F1C0(), 0x17);
+    sub_8228B440((cVirtualCamera*)sub_8224F1C0(), 0x17);
 }
 
 // retail 82294010: console command "attogocam".
 void ConsoleCmd_attogocam(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
-    sub_8228B440(sub_8224F1C0(), 0xC);
+    sub_8228B440((cVirtualCamera*)sub_8224F1C0(), 0xC);
 }
 
 float g_fSkillTimeScale;                   // retail 82C633B0

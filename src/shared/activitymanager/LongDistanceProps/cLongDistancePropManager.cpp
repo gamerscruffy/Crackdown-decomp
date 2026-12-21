@@ -3,6 +3,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "fundamental/Memory.h"
+#include <string>
 
 class cLongDistancePropManager
 {
@@ -74,7 +76,42 @@ RWS::CAttributeHandler* cLongDistancePropManager::MakeNew(const RWS::CAttributeP
     return 0;
 }
 
-extern void sub_82139EC0(void* pVector, unsigned int nCount); // retail 82139EC0 (std::vector<T*>::reserve)
+extern void* cAllocator_Allocate_8213A260(void* pVector, unsigned int nCount);
+
+// retail 82139EC0: std::vector<T*>::reserve on the block allocator.
+void cLongDistancePropManager_Reserve_82139EC0(void* pVector, unsigned int nCount)
+{
+    struct sVec
+    {
+        int m_nUnknown0;
+        int* m_pFirst;
+        int* m_pLast;
+        int* m_pEnd;
+    };
+    sVec* v = (sVec*)pVector;
+    if (nCount > 0x3FFFFFFF)
+    {
+        std::_String_base::_Xlen(); // PROVISIONAL: std::vector<...>::_Xlen
+        return;
+    }
+    unsigned int nCapacity = v->m_pFirst ? (unsigned int)(v->m_pEnd - v->m_pFirst) : 0;
+    if (nCapacity >= nCount)
+        return;
+    int* pNew = (int*)cAllocator_Allocate_8213A260(v, nCount);
+    int* pDst = pNew;
+    for (int* pSrc = v->m_pFirst; pSrc != v->m_pLast; ++pSrc, ++pDst)
+        if (pDst)
+            *pDst = *pSrc;
+    int nSize = v->m_pFirst ? (int)(v->m_pLast - v->m_pFirst) : 0;
+    if (v->m_pFirst)
+    {
+        Fun_Runtime::cMemoryBlock block(v->m_pFirst, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    v->m_pFirst = pNew;
+    v->m_pEnd = pNew + nCount;
+    v->m_pLast = pNew + nSize;
+}
 
 // retail 821395F0
 void cLongDistancePropManager::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -91,7 +128,7 @@ void cLongDistancePropManager::HandleAttributes(const RWS::CAttributePacket& att
             unsigned int nRaw = cursor.m_pEntry->m_Data[0];
             unsigned short nCount = (unsigned short)(((nRaw >> 24) & 0xFF) | ((nRaw >> 8) & 0xFF00));
             *(short*)(p + 0x114) = nCount;
-            sub_82139EC0(p + 0x104, nCount);
+            cLongDistancePropManager_Reserve_82139EC0(p + 0x104, nCount);
         }
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
@@ -121,4 +158,30 @@ void cLongDistancePropManager_DestroyBody(char* pThis)
     *(int*)(pList + 4) = 0; *(int*)(pList + 8) = 0; *(int*)(pList + 0xc) = 0;
     *(int*)(pThis + 0x100) = (int)Vtbl_820A1B44;
     sub_82398E60(pThis);
+}
+
+class cSpawnPoint;
+extern void sub_8213A428(void* pVector, void* pWhere, int nCount, void* pValue); // vector insert
+
+// retail 82139D80: vector<cSpawnPoint*>::push_back (grows to (capacity + 1) * 1.5 + 0.6).
+void sub_82139D80(void* pList, cSpawnPoint* const& pSpawnPoint)
+{
+    char* p = (char*)pList;
+    cSpawnPoint** pBegin = *(cSpawnPoint***)(p + 4);
+    int nSize = pBegin ? *(cSpawnPoint***)(p + 8) - pBegin : 0;
+    int nCapacity = pBegin ? *(cSpawnPoint***)(p + 0xC) - pBegin : 0;
+    if (nSize == nCapacity)
+    {
+        int nOld = pBegin ? *(cSpawnPoint***)(p + 0xC) - pBegin : 0;
+        cLongDistancePropManager_Reserve_82139EC0(p, (unsigned int)(__int64)(((float)(unsigned int)nOld + 1.0f) * 1.5f + 0.6f));
+    }
+    pBegin = *(cSpawnPoint***)(p + 4);
+    cSpawnPoint** pEnd = *(cSpawnPoint***)(p + 8);
+    if (pBegin != 0 && (unsigned int)(pEnd - pBegin) < (unsigned int)(*(cSpawnPoint***)(p + 0xC) - pBegin))
+    {
+        *pEnd = pSpawnPoint;
+        *(cSpawnPoint***)(p + 8) = pEnd + 1;
+    }
+    else
+        sub_8213A428(p, *(cSpawnPoint***)(p + 8), 1, (void*)&pSpawnPoint);
 }

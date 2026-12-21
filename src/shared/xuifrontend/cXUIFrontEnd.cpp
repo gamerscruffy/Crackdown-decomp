@@ -5,8 +5,8 @@ extern void* XUIFE_SingletonInstance_823C6640();
 extern void* XUIFE_SingletonInstance_8268DCE8();
 extern void sub_8267D8A8(void* p);
 extern void sub_8266DD30();
-extern void sub_82460250();
-extern void sub_82619560();
+extern char* sub_82460250();
+extern void XUIFE_G_cServer_ReleaseListener_82619560(char* pThis); // XUIFE_G_cServer.cpp
 extern int sub_826542E8();
 extern int sub_823508F8();
 extern void sub_82628918(int a, int b, int c, int d, int e);
@@ -66,7 +66,6 @@ void XUIFE_cXUIFrontEnd_Exit_82611470(char* pThis)
     XUIFE_SingletonInstance_823C6640();
     sub_8266DD30();
     XUIFE_SingletonInstance_8268DCE8();
-    sub_82460250();
-    sub_82619560();
+    XUIFE_G_cServer_ReleaseListener_82619560(sub_82460250());
     *(int*)(pMgr + 0xC) = 1;
 }

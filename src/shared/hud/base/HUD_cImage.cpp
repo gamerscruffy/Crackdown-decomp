@@ -75,3 +75,40 @@ void* HUD_cDynamicImageArc_GetInstance()
     static void* s_pInstance = (pMem = new((eMemType)0x33, kImageHeader, 0x154) char[0xa8]) ? InitImageShader<4>(pMem, (void*)0x820A7EB4, "game:\\HUD\\DynamicImageArc.fx") : 0;
     return s_pInstance;
 }
+
+#include <string.h>
+extern void* cAllocator_Allocate_82403990(void* pAllocator, unsigned int nCount);
+extern char* g_pTexturePacks_82DE4FA0;
+
+// retail 823D2248 - PROVISIONAL name: image manager ctor (empty std::map plus the "hudtextures.tpk" texture pack lookup).
+void* sub_823D2248(void* pThis)
+{
+    char* p = (char*)pThis;
+    char** pHead = (char**)cAllocator_Allocate_82403990(p + 1, 1);
+    if (pHead) pHead[0] = 0;
+    if (pHead + 1) pHead[1] = 0;
+    if (pHead + 2) pHead[2] = 0;
+    char* pNode = (char*)pHead;
+    pNode[0x49] = 0;
+    pNode[0x48] = 1;
+    *(char**)(p + 4) = pNode;
+    pNode[0x49] = 1;
+    (*(char***)(p + 4))[1] = *(char**)(p + 4);
+    (*(char***)(p + 4))[0] = *(char**)(p + 4);
+    (*(char***)(p + 4))[2] = *(char**)(p + 4);
+    *(int*)(p + 8) = 0;
+    *(void**)(p + 0xC) = 0;
+    void* pTextures = 0;
+    for (char* pPack = g_pTexturePacks_82DE4FA0; pPack != 0; pPack = *(char**)(pPack + 4))
+    {
+        const char* szName = *(const char**)(pPack + 0xC);
+        if (szName != 0 && strcmp(szName, "hudtextures.tpk") == 0)
+        {
+            typedef void* (*tGet)(void*);
+            pTextures = (*(tGet**)pPack)[0x28 / 4](pPack);
+            break;
+        }
+    }
+    *(void**)(p + 0xC) = pTextures;
+    return p;
+}

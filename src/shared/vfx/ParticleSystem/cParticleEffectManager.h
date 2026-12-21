@@ -32,6 +32,13 @@ namespace Renderer
 class cCamera;
 }
 
+// cTrailNode.cpp
+void* cTrailNode_Construct_825EFFD0(void* pThis, void* pArg);
+void* cTrailNode_Destroy_825F0128(void* pThis, unsigned int nFlags);
+// cMeshTrailNode.cpp
+void* cMeshTrailNode_Construct_825F0F00(void* pThis, void* pArg);
+void* cMeshTrailNode_Destroy_825F10A0(void* pThis, unsigned int nFlags);
+
 namespace VFX
 {
 
@@ -92,6 +99,11 @@ class cParticleEffectManager : public cNonGameBase, public GDb::cDebugPageHandle
 {
     friend class cParticleEffectInstance;
     friend class cParticleEffectNode; // SetGlobalLighting reads the level lighting
+    // cTrailNode.cpp: these count their vertex buffers in m_TrailMemoryAllocated.
+    friend void* ::cTrailNode_Construct_825EFFD0(void* pThis, void* pArg);
+    friend void* ::cTrailNode_Destroy_825F0128(void* pThis, unsigned int nFlags);
+    friend void* ::cMeshTrailNode_Construct_825F0F00(void* pThis, void* pArg);
+    friend void* ::cMeshTrailNode_Destroy_825F10A0(void* pThis, unsigned int nFlags);
 
 public:
     enum LoadParameterTypes
@@ -158,6 +170,7 @@ public:
     Particle* LockParticles(const unsigned int num); // retail 825E4768
     // Reads ms_pInstance instead of this.
     ReservedParticleRange* ReserveParticles(const unsigned int sz); // retail 825E48D0
+    void ReleaseParticles(ReservedParticleRange* pRange);           // retail 825E49D0
 
     // retail 825E1BA8 (todo): loads d:\vfx\shader_particles_gpu.fx and the other particle shaders.
     static void InitShaders();

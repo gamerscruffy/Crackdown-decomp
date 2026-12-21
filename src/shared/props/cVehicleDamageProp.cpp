@@ -81,7 +81,25 @@ void cVehicleDamageProp::TickUpdate(float fDeltaTime)
 }
 
 extern bool sub_825180A0(void* pThis);
-extern void sub_8251ED68(void* pThis);
+// retail 8251ED68: squared half of the smallest bounding box extent, kept at +0x870.
+void sub_8251ED68(void* pThis)
+{
+    float aBox[8];
+    for (int i = 0; i < 8; ++i)
+        aBox[i] = 4294967296.0f;
+    typedef void (*tGetBox)(void*, float*);
+    (*(tGetBox**)pThis)[0x268 / 4](pThis, aBox);
+    float fX = aBox[4] - aBox[0];
+    float fY = aBox[5] - aBox[1];
+    float fZ = aBox[6] - aBox[2];
+    float fMin = fX;
+    if (fMin > fY)
+        fMin = fY;
+    if (fMin > fZ)
+        fMin = fZ;
+    fMin *= 0.5f;
+    *(float*)((char*)pThis + 0x870) = fMin * fMin;
+}
 
 // retail 8251EE48 (vtable +0x1C)
 bool cVehicleDamageProp::EnterPhysicalState()

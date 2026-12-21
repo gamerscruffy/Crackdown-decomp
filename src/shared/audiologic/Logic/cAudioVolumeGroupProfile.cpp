@@ -69,7 +69,20 @@ struct sVolumeGroup
 };
 extern sVolumeGroup g_aVolumeGroups[]; // retail 82D3CE38
 extern char Glob_82BAA610[]; // retail 82BAA610 (float)
-extern int sub_82258238(void* pThis); // retail 82258238 (allocates a volume group slot)
+extern char g_Unknown82D3CDB8[]; // retail 82D3CDB8 (20 group names, 0x8C apart)
+
+// retail 82258238: index of the volume group whose name matches, or -1.
+int sub_82258238(void* pThis)
+{
+    const std::string& sName = *(const std::string*)pThis;
+    for (int i = 0; i < 20; ++i)
+    {
+        std::string sGroup(g_Unknown82D3CDB8 + i * 0x8C);
+        if (sName.compare(sGroup) == 0)
+            return i;
+    }
+    return -1;
+}
 extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
 
 // retail 82279EC8

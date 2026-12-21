@@ -5,7 +5,22 @@
 using namespace Fun_Runtime;
 #define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
 
-extern char sub_822DEE38(void* pThis);
+extern char* g_p82DE3EA0; // retail 82DE3EA0
+
+// retail 822DEE38: non-zero when the character can take input.
+char sub_822DEE38(void* pThis)
+{
+    typedef char (*tQuery)(void*);
+    char* p = (char*)pThis;
+    char* pObj = *(char**)(*(char**)(p + 0x10) + 0x104);
+    if (!*(int*)(pObj + 0xC4))
+        return 1;
+    int nMode = *(int*)(g_p82DE3EA0 + 0x14);
+    if ((nMode == 2 || nMode == 3) && !(*(int*)(p + 0x20) & 0x20000000))
+        return (*(tQuery**)pObj)[0xE4 / 4](pObj) != 0;
+    char* pSub = pObj + 0x18;
+    return (*(tQuery**)pSub)[0x8 / 4](pSub) != 0;
+}
 
 // retail 822DF360 - PROVISIONAL name: true unless the character is flagged and moving laterally slower than threshold
 bool AI_cBaseActionIF_IsMovingOrNotFlagged_822DF360(char* pThis)
@@ -46,7 +61,67 @@ void AI_cBaseActionIF_Issue_822E14F0(char* pThis)
 
 // ---- cStateMachine2 (Fundamental/cStateMachine2.h) instance helpers used by the action classes ----
 extern char Glob_82E52A21[];   // retail 82E52A21 (idle-state marker)
-extern void sub_822DFD78();    // retail 822DFD78 (default state callback)
+// retail 822DB7E8: releases the object at +0xF4 and any of the 21 entries at +0x1C still active.
+void sub_822DB7E8(void* pObj)
+{
+    typedef void (*tVirtual)(void*);
+    char* p = (char*)pObj;
+    void* pItem = *(void**)(p + 0xF4);
+    if (pItem)
+    {
+        (*(tVirtual**)pItem)[0x10 / 4](pItem);
+        *(void**)(p + 0xF4) = 0;
+    }
+    char** ppEntry = (char**)(p + 0x1C);
+    for (int i = 0; i < 21; ++i, ++ppEntry)
+    {
+        char* e = *ppEntry;
+        if (!e)
+            continue;
+        bool bUsed = *(short*)(e + 0x1A) > 0 || *(int*)(e + 0x1C) != 0;
+        if (bUsed || (*(unsigned int*)(e + 0x20) & 0x40000000))
+            (*(tVirtual**)*ppEntry)[0x10 / 4](*ppEntry);
+    }
+}
+
+// retail 822DB8B8 - PROVISIONAL name: drop the +0xF8 state, then call virtual 0x10 on every active state in the +0x70 array
+void sub_822DB8B8(void* pObj)
+{
+    typedef void (*tVirtual)(void*);
+    char* p = (char*)pObj;
+    void* pState = *(void**)(p + 0xF8);
+    if (pState != 0)
+    {
+        (*(tVirtual**)pState)[0x10 / 4](pState);
+        *(void**)(p + 0xF8) = 0;
+    }
+    char** pIt = (char**)(p + 0x70);
+    for (int i = 0; i < *(unsigned char*)(p + 0xA6); ++i, ++pIt)
+    {
+        char* q = *pIt;
+        bool bActive = *(short*)(q + 0x1A) > 0 || *(int*)(q + 0x1C) != 0;
+        if (bActive || (*(unsigned*)(q + 0x20) & 0x40000000) != 0)
+            (*(tVirtual**)*pIt)[0x10 / 4](*pIt);
+    }
+}
+
+// retail 822DFD78: default state callback; registers the state on its owner (+0x10) by kind (+0x14: 3 or 4)
+void sub_822DFD78(int* pThis)
+{
+    if (pThis[5] == 3)
+    {
+        char* pObj = (char*)pThis[4];
+        sub_822DB7E8(pObj);
+        *(int**)(pObj + 0xF4) = pThis;
+    }
+    else if (pThis[5] == 4)
+    {
+        char* pObj = (char*)pThis[4];
+        sub_822DB8B8(pObj);
+        *(int**)(pObj + 0xF8) = pThis;
+    }
+    pThis[8] |= 0x40000000;
+}
 extern void sub_82299000();    // retail 82299000 (default state data)
 
 // retail 822DEF40 - PROVISIONAL name: reset the state machine to the idle state (if not there already) then call virtual 0x4C
@@ -122,19 +197,7 @@ char AI_cStateMachine2_EnterState1B_82313550(char* pThis)
 }
 
 // Stack message dispatched through sub_822D67C0 (layout from the two senders below).
-struct sActionMsg
-{
-    const void* m_pType;        // +0x00
-    unsigned m_n04;             // +0x04
-    unsigned char m_b08;        // +0x08
-    unsigned char m_b09;        // +0x09
-    unsigned char m_bStatus;    // +0x0A (0 on success)
-    unsigned char m_b0B;        // +0x0B (low 5 bits kept)
-    unsigned m_n0C;             // +0x0C
-    unsigned char m_b10;        // +0x10
-    unsigned char m_pad[3];
-    float m_f14;                // +0x14
-};
+#include "character/cActionMsg.h"
 extern void sub_822D67C0(void* pTarget, sActionMsg* pMsg, int nKind);
 extern const char Glob_8208B0FC[];
 extern const char Glob_82089DA8[];

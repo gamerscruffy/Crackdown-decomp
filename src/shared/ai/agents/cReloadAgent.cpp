@@ -29,6 +29,7 @@ void AI_cReloadAgent_OnStateChange_8218A9B0(char* pThis, int nA, int nB, int nC)
 }
 
 extern void sub_821910A8(char* pThis);
+extern bool sub_821905C8(void* pAgent, void* pArg);
 extern void sub_82190908(char* pThis);
 extern void sub_82189AD8(void* pEvent, void* pSubject, int nArg); // cReachedDestinationEvent ctor
 typedef Vec3 (*VFuncRetVec3)(void* pThis);
@@ -108,4 +109,34 @@ void AI_cReloadAgent_UpdateReload_8218A818(char* pThis)
             pComp[4] = 1;
         }
     }
+}
+
+// retail 821910A8 - PROVISIONAL name: move toward the last object of the brain's target list, then install the path filter.
+void sub_821910A8(char* pThis)
+{
+    char* pList = *(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0x994;
+    void** pBegin = *(void***)(pList + 0x18);
+    if (pBegin != 0 && *(void***)(pList + 0x1C) - pBegin != 0 && (*(void***)(pList + 0x1C))[-1] != 0)
+    {
+        void* pTarget = *(void***)(pList + 0x18) != 0 && *(void***)(pList + 0x1C) - *(void***)(pList + 0x18) != 0
+                            ? (*(void***)(pList + 0x1C))[-1] : 0;
+        typedef Vec3 (*tGetPos)(void*);
+        Vec3 vPos = ((tGetPos)VSLOT(pTarget, 0x44))(pTarget);
+        char* pFirst = *(char**)(pThis + 0xB0);
+        if (pFirst == 0 || (*(char**)(pThis + 0xB4) - pFirst) >> 4 == 0)
+        {
+            typedef void (*tMoveTo)(void*, Vec3*, int, int);
+            ((tMoveTo)VSLOT(pThis, 0x40))(pThis, &vPos, 0, 0);
+        }
+        else
+        {
+            float* pOut = *(float**)(pThis + 0xB0);
+            pOut[0] = ((float*)&vPos)[0];
+            pOut[1] = ((float*)&vPos)[1];
+            pOut[2] = ((float*)&vPos)[2];
+        }
+    }
+    void* pPath = *(void**)(*(char**)(pThis + 0x68) + 0x1AC);
+    typedef void (*tSetFilter)(void*, bool (*)(void*, void*));
+    ((tSetFilter)VSLOT(pPath, 0x18))(pPath, sub_821905C8);
 }

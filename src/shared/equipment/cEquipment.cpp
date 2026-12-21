@@ -12,6 +12,7 @@
 #include "equipment/cEquipment.h"
 #include "fundamental/cString.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/cAmbientVFX.h"
 #include <wchar.h>
 
 Fun_Runtime::cClass* cEquipment::StaticCreateClass()
@@ -86,7 +87,7 @@ void cEquipment::HandleAttributes(const RWS::CAttributePacket& attr)
 }
 
 extern bool sub_82485520(void* pThis);
-extern Fun_Runtime::RetVal sub_824851C0(void* pThis);
+extern Fun_Runtime::RetVal cDynamicBody_TermBase_824851C0(void* pThis);
 extern void sub_82257BE0(int nHandle);
 extern void* g_pUnknown82D9D8F0;
 extern void sub_825E3F38(void* pA, void* pB);
@@ -111,7 +112,7 @@ bool cEquipment::EnterPhysicalState()
 // retail 82353B60 (vtable +0x18)
 Fun_Runtime::RetVal cEquipment::Term()
 {
-    Fun_Runtime::RetVal result = sub_824851C0(this);
+    Fun_Runtime::RetVal result = cDynamicBody_TermBase_824851C0(this);
     char* pThis = reinterpret_cast<char*>(this);
     int nHandle = *reinterpret_cast<int*>(pThis + 0x184);
     if (nHandle >= 0)
@@ -134,6 +135,23 @@ Fun_Runtime::RetVal cEquipment::Term()
 extern char Vtbl_8209A338[]; // retail 8209A338
 extern char Vtbl_820BF55C[]; // retail 820BF55C
 extern void Dtor_82355418(void* pThis); // retail 82355418 (shared base destructor)
+
+extern void sub_8237DAB8(void** pp, void* pOld);
+
+// retail 82353BF8 - PROVISIONAL name: base Init of the equipment items (grenade, satchel, weapon, projectile).
+__declspec(noinline) Fun_Runtime::RetVal sub_82353BF8(void* pThis, GOM::cObjectPrototype* pPrototype)
+{
+    Fun_Runtime::RetVal result = reinterpret_cast<cDynamicBody*>(pThis)->Init(reinterpret_cast<cObjectPrototypeUnknown*>(pPrototype));
+    typedef void* (*tGet)(void* pThis);
+    sub_8237DAB8((void**)((char*)pThis + 0x480), (*reinterpret_cast<tGet**>(pThis))[0x468 / 4](pThis));
+    int nVoice = PlayAmbientSound(4, pThis);
+    *(int*)((char*)pThis + 0x184) = nVoice;
+    if (nVoice >= 0 && g_c82DE239E && static_cast<unsigned int>(nVoice) < 800 && g_aVoices82D57968[nVoice].m_bUsed)
+        g_aVoices82D57968[nVoice].m_bUnknown01 = 1;
+    typedef void (*tVirtual1BC)(void* pThis);
+    (*reinterpret_cast<tVirtual1BC**>(pThis))[0x1bc / 4](pThis);
+    return result;
+}
 
 // retail 823532B0: cEquipment scalar deleting destructor (compiler-generated; cEquipment's bases are not modelled yet).
 void* cEquipment_DeletingDtor(void* pThis, unsigned int nFlags)

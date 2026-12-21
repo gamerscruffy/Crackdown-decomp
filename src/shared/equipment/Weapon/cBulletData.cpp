@@ -213,3 +213,47 @@ void* cBulletData_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+#include "fundamental/cString.h"
+extern void sub_82370668(void* pResult, void* pMap, void* pPair); // map<cString,int>::insert
+extern void sub_82370488(void* pVector, void* pValue);            // vector push_back
+extern char g_BulletMap_8306BCD4[];
+extern char g_BulletVector_8306D7C8[];
+
+// retail 8236F798 - PROVISIONAL name: register bullet data by name in the first free slot (or the name's old slot).
+void sub_8236F798(const char* szName, cBulletData* pData)
+{
+    cBulletData* pValue = pData;
+    char* pVec = g_BulletVector_8306D7C8;
+    unsigned int nFree = 0;
+    cBulletData** pBegin = *(cBulletData***)(pVec + 4);
+    cBulletData** pEnd = *(cBulletData***)(pVec + 8);
+    while (pBegin != 0 && nFree < (unsigned int)(pEnd - pBegin) && pBegin[nFree] != 0)
+        ++nFree;
+    struct sPair
+    {
+        sPair(const char* sz, int n) : m_Name(sz), m_nIndex(n) {}
+        Fun_Runtime::cString m_Name;
+        int m_nIndex;
+    };
+    struct sResult
+    {
+        char* pNode;
+        bool bInserted;
+    } result;
+    {
+        sPair pair(szName, nFree);
+        sub_82370668(&result, g_BulletMap_8306BCD4, &pair);
+    }
+    if (!result.bInserted)
+    {
+        unsigned int nIndex = *(unsigned int*)(result.pNode + 0x28);
+        (*(cBulletData***)(pVec + 4))[nIndex] = pData;
+        return;
+    }
+    pBegin = *(cBulletData***)(pVec + 4);
+    if (nFree == (pBegin ? (unsigned int)(*(cBulletData***)(pVec + 8) - pBegin) : 0))
+        sub_82370488(pVec, &pValue);
+    else
+        pBegin[nFree] = pData;
+}

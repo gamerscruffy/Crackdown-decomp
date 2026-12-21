@@ -2,7 +2,7 @@
 #include "cCWSystemLink.h"
 
 #include "fundamental/Memory.h"
-extern void sub_8245E648(void* pArg); // retail 8245E648
+extern void cCWNetManager_Create_8245E648(void* pName); // retail 8245E648
 
 cCWSystemLink* cCWSystemLink::ms_pInstance;
 char* cCWSystemLink::ms_pBuffer;
@@ -24,5 +24,5 @@ void cCWSystemLink::Create(void* pArg)
         else
             ms_pBuffer[0x1FE] = 0;
     }
-    sub_8245E648(pArg);
+    cCWNetManager_Create_8245E648(pArg);
 }

@@ -3,8 +3,17 @@
 #include <xtl.h>
 #include "fundamental/cClass.h"
 #include "fundamental/result.h"
+#include "fundamental/cQList.h"
 
 class cNetComm;
+
+// PROVISIONAL names: payloads of the two 100-entry lists built by 82469818 (called from the cNetCommManager setup 8245FB70).
+// Sizes from the retail pool allocations (0xDC70 and 0xB10 bytes).
+struct sNetCommQueueItem { char m_Unknown0[0x228]; };
+struct sNetCommQueueRef { char m_Unknown0[0x10]; };
+
+QLIST_WITH_POOL_DECLARE(sNetCommQueueItem, 100)
+QLIST_WITH_POOL_DECLARE(sNetCommQueueRef, 100)
 
 struct sNetCommNode
 {

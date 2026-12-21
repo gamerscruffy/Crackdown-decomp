@@ -7,6 +7,8 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
+#include "vfx/cGlobalLightManager.h"
 
 class cCWSatchelCharge
 {
@@ -106,7 +108,7 @@ void cCWSatchelCharge::TickUpdate(float fTime)
 }
 
 extern void* g_pUnknown82DE2644;
-extern void sub_82375070(void* pManager, void** ppOut);
+extern void cGlobalLightPool_Allocate_82375070(void* pManager, void** ppOut);
 extern void sub_82375398(void* pItem, void* pOwner, int a, int b, void* pHandle, int c);
 extern Fun_Runtime::RetVal sub_82353BF8(void* pThis, GOM::cObjectPrototype* pPrototype);
 
@@ -114,17 +116,76 @@ extern Fun_Runtime::RetVal sub_82353BF8(void* pThis, GOM::cObjectPrototype* pPro
 Fun_Runtime::RetVal cCWSatchelCharge::Init(GOM::cObjectPrototype* pPrototype)
 {
     void** ppItem = reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x550);
-    sub_82375070(g_pUnknown82DE2644, ppItem);
+    cGlobalLightPool_Allocate_82375070(g_pUnknown82DE2644, ppItem);
     if (*ppItem != 0)
         sub_82375398(*ppItem, this, 1, 0, 0, 1);
     return sub_82353BF8(this, pPrototype);
 }
 
-extern void sub_8236AB40(void* pThis, void* pItem);
+// defined above
+
+extern void* g_pUnknown82DE42A8;
+extern void* g_pUnknown82D9D8F0;
+extern void sub_825E3F38(void* pManager, void* pEffect);
+extern void sub_82989808(void* p, int nA, int nB, int nC);
+void sub_8235EFF8(void* pItem); // retail 8235EFF8
+void cCWSatchelCharge_ReleaseToOwner_8236AB40(void* pThis, void* pItem);
+
+// retail 8235EFF8 - PROVISIONAL name: returns a charge to its idle state (physics, owner list, light, particle effect).
+__declspec(noinline) void sub_8235EFF8(void* pItem)
+{
+    char* p = (char*)pItem;
+    typedef void* (*tGet)(void* pThis);
+    void* pPhys = (*reinterpret_cast<tGet**>(pItem))[0x260 / 4](pItem);
+    if (pPhys)
+        sub_82989808(pPhys, 4, 1, 0);
+    void* pOwner = *(void**)(p + 0x60C);
+    p[0x5b8] = 0;
+    *(short*)(p + 0x5ba) = 0;
+    p[0x5b9] = 0;
+    if (pOwner)
+        cCWSatchelCharge_ReleaseToOwner_8236AB40(pOwner, pItem);
+    typedef void (*tVirtual28C)(void* pThis, int a, int b, int c);
+    (*reinterpret_cast<tVirtual28C**>(pItem))[0x28c / 4](pItem, 0x13, 1, 1);
+    ((cGlobalLightManager*)g_pUnknown82DE42A8)->ReleaseLight((cGlobalLight**)(p + 0x600));
+    if (*(void**)(p + 0x658))
+    {
+        sub_825E3F38(g_pUnknown82D9D8F0, *(void**)(p + 0x658));
+        VFX::cParticleEffectInstance* pEffect = *(VFX::cParticleEffectInstance**)(p + 0x658);
+        if (--*(int*)((char*)pEffect + 0x8c) == 0)
+            delete pEffect;
+        *(void**)(p + 0x658) = 0;
+    }
+}
+
+// retail 8236AB40 - PROVISIONAL name: removes a charge from the owner's live list (head +4; next +0x604, prev +0x608, owner +0x60C)
+// and hands it back to the owner (vtable +0x8). Does nothing if the charge is not in the list.
+void cCWSatchelCharge_ReleaseToOwner_8236AB40(void* pThis, void* pItem)
+{
+    char* pOwner = (char*)pThis;
+    for (char* p = *(char**)(pOwner + 4); p; p = *(char**)(p + 0x604))
+    {
+        if (p != pItem)
+            continue;
+        if (*(char**)(p + 0x608))
+            *(char**)(*(char**)(p + 0x608) + 0x604) = *(char**)(p + 0x604);
+        else
+            *(char**)(pOwner + 4) = *(char**)(p + 0x604);
+        if (*(char**)(p + 0x604))
+            *(char**)(*(char**)(p + 0x604) + 0x608) = *(char**)(p + 0x608);
+        *(char**)(p + 0x608) = 0;
+        *(char**)(p + 0x604) = 0;
+        *(char**)(p + 0x60C) = 0;
+        sub_8235EFF8(p);
+        typedef void (*tRelease)(void*, void*);
+        (*(tRelease**)pOwner)[0x8 / 4](pOwner, p);
+        return;
+    }
+}
 extern void* g_pUnknown82DE42A8;
 extern void sub_825BA588(void* pManager, void* pLight);
 extern void* g_pUnknown82DE2644;
-extern void sub_82375128(void* pManager, void* p);
+extern void cGlobalLightPool_Release_82375128(void* pManager, void** ppLight);
 extern Fun_Runtime::RetVal sub_82362178(void* pThis);
 
 // retail 8235F138 (vtable +0x18)
@@ -137,8 +198,8 @@ Fun_Runtime::RetVal cCWSatchelCharge::Term()
     (*reinterpret_cast<tVirtual**>(pSub))[0x4 / 4](pSub);
     void* pOwner = *reinterpret_cast<void**>(pThis + 0x60C);
     if (pOwner != 0)
-        sub_8236AB40(pOwner, this);
+        cCWSatchelCharge_ReleaseToOwner_8236AB40(pOwner, this);
     sub_825BA588(g_pUnknown82DE42A8, pThis + 0x600);
-    sub_82375128(g_pUnknown82DE2644, pThis + 0x550);
+    cGlobalLightPool_Release_82375128(g_pUnknown82DE2644, (void**)(pThis + 0x550));
     return sub_82362178(this);
 }

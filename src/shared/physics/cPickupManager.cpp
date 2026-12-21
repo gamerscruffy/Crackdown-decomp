@@ -1,7 +1,53 @@
 // z:\rtw\depts\prog\libraries\shared\physics\cPickupManager.cpp (part)
 #include "fundamental/Memory.h"
 
-extern void* sub_824EEEE8(void* pMem); // retail 824EEEE8 (ctor)
+extern char g_Unknown82083EB0[];  // retail 82083EB0 (vtable)
+extern char g_Unknown820B3B1C[];  // retail 820B3B1C (vtable)
+extern char g_Unknown820B3B34[];  // retail 820B3B34 (vtable)
+extern int g_nUnknown831A4688;    // retail 831A4688
+extern int g_nUnknown831A4BD8;    // retail 831A4BD8
+extern void* g_p82DE3F34;         // retail 82DE3F34
+extern char* g_p82DE3FB4;         // retail 82DE3FB4
+extern void sub_827102D0(void* pThis, void* pEvent, int nFlags);                // retail 827102D0
+extern void sub_821399A0(void* pOut, void* pList, const void* pDelegate);       // retail 821399A0
+
+// retail 824EEEE8: cPickupManager constructor.
+void* sub_824EEEE8(void* pMem)
+{
+    struct sDelegate
+    {
+        int m_nType;
+        void* m_pObject;
+    };
+    char* p = (char*)pMem;
+    void* pSub = p + 0x8;
+    *(int*)(p + 4) = 1;
+    *(void**)pSub = g_Unknown82083EB0;
+    *(void**)p = g_Unknown820B3B1C;
+    *(void**)pSub = g_Unknown820B3B34;
+    memset(p + 0xC, 0, 0xFA0);
+    for (int i = 0; i < 0x9C4; ++i)
+        ((int*)(p + 0xFC8))[i] = 0;
+    *(int*)(p + 0xFAC) = 0;
+    *(int*)(p + 0xFB0) = 0;
+    *(int*)(p + 0xFB4) = 0;
+    *(int*)(p + 0xFC0) = -1;
+    *(int*)(p + 0xFC4) = -1;
+    *(int*)(p + 0xFB8) = -1;
+    *(int*)(p + 0xFBC) = -1;
+    g_p82DE3F34 = pMem;
+    if (g_nUnknown831A4688 != g_nUnknown831A4BD8)
+        sub_827102D0(pMem, &g_nUnknown831A4688, -0x8000);
+    __declspec(align(16)) float aResult[4];
+    sDelegate delegate;
+    delegate.m_pObject = pSub;
+    delegate.m_nType = 12;
+    sub_821399A0(aResult, g_p82DE3FB4 + 0x18, &delegate);
+    delegate.m_nType = 12;
+    delegate.m_pObject = pSub;
+    sub_821399A0(aResult, g_p82DE3FB4 + 0x24, &delegate);
+    return pMem;
+}
 
 void* g_pPickupManager; // retail 82DE3F34
 
@@ -13,4 +59,41 @@ void cPickupManager_Create()
         g_pPickupManager = sub_824EEEE8(pMem);
     else
         g_pPickupManager = 0;
+}
+
+class cPickup;
+extern void sub_824EFA08(void* pMgr, float* pPos, int* pX, int* pY);
+
+// retail 824EF458 - PROVISIONAL name: add a pickup to the list (+0xC) and the 50-wide spatial grid (+0xFC8).
+void* sub_824EF458(void* pOwner, cPickup* pPickup)
+{
+    char* mgr = (char*)pOwner;
+    char* p = (char*)pPickup;
+    float aPos[4];
+    int x = 0;
+    int y = 0;
+    aPos[3] = 1.0f;
+    aPos[0] = *(float*)(p + 0x110);
+    aPos[1] = *(float*)(p + 0x114);
+    aPos[2] = *(float*)(p + 0x118);
+    *(char**)(mgr + (*(int*)(mgr + 0xFAC) + 3) * 4) = p;
+    int nIndex = *(int*)(mgr + 0xFAC);
+    sub_824EFA08(mgr, aPos, &x, &y);
+    int nCell = (x * 50 + y + 0x3F2) * 4;
+    char* pHead = *(char**)(mgr + nCell);
+    if (pHead != 0)
+    {
+        while (*(char**)(pHead + 0x104) != 0)
+            pHead = *(char**)(pHead + 0x104);
+        *(char**)(pHead + 0x104) = p;
+    }
+    else
+        *(char**)(mgr + nCell) = p;
+    ++*(int*)(mgr + 0xFAC);
+    int nType = *(int*)(p + 0x108);
+    if (nType == 4)
+        ++*(int*)(mgr + 0xFB0);
+    else if (nType == 0 || nType == 1 || nType == 2 || nType == 3)
+        ++*(int*)(mgr + 0xFB4);
+    return (void*)nIndex;
 }

@@ -1,13 +1,14 @@
 // z:\rtw\depts\prog\libraries\shared\replay\cReplayBinOut.cpp (part: the buffered write helper; class layout PROVISIONAL, raw offsets)
 #include <string.h>
 
-extern void sub_8237A480(void* pFile, const void* pData, unsigned int nSize); // retail 8237A480 (cFile::Write)
+extern bool sub_8237A480(void* pFile, const void* pData, unsigned int nSize); // retail 8237A480 (cFile::Write)
 extern void sub_82537050(void* pThis);                                        // retail 82537050 (flushes the buffer to the file)
 
 class cReplayBinOut
 {
 public:
     void Write(const void* pData, unsigned int nSize); // retail 825370E0 (PROVISIONAL name)
+    bool Flush();                                      // retail 82537050 (PROVISIONAL name)
 
 private:
     int m_nUnknown00;
@@ -45,7 +46,7 @@ void cReplayBinOut::Write(const void* pData, unsigned int nSize)
             pData = (const char*)pData + nRemain;
             nSize -= nRemain;
             m_pBufferCur += nRemain;
-            sub_82537050(this);
+            Flush();
             memset(m_pBufferStart, 0, m_nBufferSize);
             m_pBufferCur = m_pBufferStart;
         } while (nSize != 0);

@@ -59,6 +59,51 @@ extern void* g_pHudMessage_82DE28F0;                                            
 extern const char g_RaceMsgSound_82065E90[]; // retail 82065E90 (also the default name when the player has no record)
 extern char* sub_8220C108(char* pObj);        // retail 8220C108, declared only (returns the player base)
 
+extern char* g_pUnknown82DE3F3C;                                     // retail 82DE3F3C (unmodeled global object)
+extern void* g_pUnknown82DE23CC;                                     // retail 82DE23CC (unmodeled global object)
+extern void* g_pUnknown830A33AC;                                     // retail 830A33AC (class descriptor tested by IsKindOf)
+extern char* sub_821FEEF0(void* pThis, int nId);                     // retail 821FEEF0, declared only
+extern void sub_8220CDF0(char* pCheckPoint, unsigned char bArg, int nValue); // retail 8220CDF0, declared only
+extern void RooftopRaceCheckPoint_CreateMapIcon_8220D0C0(char* pThis, unsigned char bArg);
+
+static __forceinline char* RooftopRace_GetLocalPlayer()
+{
+    typedef int (*tGetId)(void*);
+    char* q = g_pUnknown82DE3F3C + 0x18;
+    int nId = (*(tGetId**)q)[1](q);
+    return sub_821FEEF0(g_pUnknown82DE23CC, nId);
+}
+
+// retail 82209378 - PROVISIONAL name: update a checkpoint's icon for a racer, unless it is the local player
+void sub_82209378(char* pPlayer, char* pCheckPoint, int nArg)
+{
+    char* p = RooftopRace_GetLocalPlayer();
+    if (pCheckPoint != 0 && (pPlayer[0x175] != 1 || p == pPlayer || p == 0 || *(int*)(p + 0xD0) == 6))
+        sub_8220CDF0(pCheckPoint, (unsigned char)nArg, *(int*)(pPlayer + 0x130));
+}
+
+// retail 82209408 - PROVISIONAL name: create a checkpoint's map icon when the racer is the local player
+void sub_82209408(char* pPlayer, char* pCheckPoint, int nArg)
+{
+    char* p = RooftopRace_GetLocalPlayer();
+    if (pCheckPoint != 0 && (p == pPlayer || p == 0 || *(int*)(p + 0xD0) == 6))
+        RooftopRaceCheckPoint_CreateMapIcon_8220D0C0(pCheckPoint, (unsigned char)nArg);
+}
+
+// retail 8220C108 - PROVISIONAL name: player base (-0x20) of an object's +0xC entry, if it is of the wanted class
+char* sub_8220C108(char* pObj)
+{
+    typedef int (*tIsKindOf)(void*, void*);
+    char* p = *(char**)(pObj + 0xC);
+    if (p == 0 || p - 0x20 == 0)
+        return 0;
+    char* pBase = p - 0x20;
+    char* pSub = pBase + 0x34;
+    if ((unsigned char)(*(tIsKindOf**)pSub)[1](pSub, g_pUnknown830A33AC))
+        return pBase;
+    return 0;
+}
+
 // retail 8220A508: PROVISIONAL name; announce the racing player (HUD message 0x54D with %racingplayer% replaced)
 void RooftopRace_AnnounceRacingPlayer_8220A508(char* pThis)
 {
@@ -208,7 +253,46 @@ void RooftopRace_UpdateOtherPlayerCheckPoints_8220DA30(char* pThis, char* pExcep
     }
 }
 
-extern char* sub_8220FC18(char* pBucket); // retail 8220FC18 (allocate a bucket node), declared only
+// retail 8220FC18: takes a node from the bucket's ring pool and links it at the head of the list.
+char* sub_8220FC18(char* pBucket)
+{
+    char* pPool = *(char**)(pBucket + 4);
+    if (*(unsigned int*)(pPool + 8) >= *(unsigned int*)(pPool + 4))
+        return 0;
+    char** pSlots = *(char***)(pPool + 0x14);
+    char* pNode = pSlots[*(int*)(pPool + 0xC)];
+    if (pNode)
+    {
+        *(int*)(pNode + 0x10) = 0;
+        *(__int64*)(pNode + 0x18) = 0;
+        new (pNode + 0x20) std::string;
+    }
+    (*(char***)(pPool + 0x14))[*(int*)(pPool + 0xC)] = 0;
+    unsigned int nNext = *(int*)(pPool + 0xC) + 1;
+    *(unsigned int*)(pPool + 0xC) = nNext;
+    if (nNext >= *(unsigned int*)(pPool + 4))
+        *(int*)(pPool + 0xC) = 0;
+    ++*(int*)(pPool + 8);
+    if (!pNode)
+        return 0;
+    char* pHead = *(char**)(pBucket + 8);
+    if (!pHead)
+    {
+        *(char**)(pBucket + 8) = pNode;
+        *(int*)pNode = 0;
+        *(int*)(pNode + 4) = 0;
+        *(char**)(pBucket + 0xC) = pNode;
+    }
+    else
+    {
+        *(int*)pNode = 0;
+        *(char**)(pNode + 4) = pHead;
+        **(char***)(pBucket + 8) = pNode;
+        *(char**)(pBucket + 8) = pNode;
+    }
+    ++*(int*)(pBucket + 0x10);
+    return pNode + 8;
+}
 
 // retail 8220EF90: insert or overwrite the entry for a key in the hash table at +0x1120 (20-byte buckets,
 // mask at +0x2524). Value = 8 bytes + a wstring (PROVISIONAL name).

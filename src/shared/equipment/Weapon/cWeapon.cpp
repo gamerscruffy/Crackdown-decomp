@@ -28,7 +28,7 @@ public:
     unsigned Unknown82369490(unsigned nAmount); // retail 82369490
     unsigned Unknown82369500(unsigned nAmount); // retail 82369500
     unsigned Unknown823695F0(); // retail 823695F0
-    float Unknown82367B50(); // retail 82367B50
+    float Unknown82367B50(void* pArg); // retail 82367B50
     cWeapon* Unknown82368B20(); // retail 82368B20 (default constructor: raw stores, base chain unmodelled)
     unsigned Unknown82369678(char* pOther); // retail 82369678
     unsigned Unknown82369BA8(); // retail 82369BA8
@@ -326,14 +326,14 @@ unsigned cWeapon::Unknown823695F0()
     return ((tArgVirtual)(*(void***)pOwner)[0x4CC / 4])(pOwner, 4);
 }
 
-extern float sub_82488B30(void* pThis); // retail 82488B30, declared only
+extern float sub_82488B30(void* pThis, void* pArg); // retail 82488B30
 extern char g_Unknown82C3E430[]; // retail 82C3E430
 
 // retail 82367B50
-float cWeapon::Unknown82367B50()
+float cWeapon::Unknown82367B50(void* pArg)
 {
     typedef void (*tVirtual49C)(cWeapon* pThis, int nA, int nB, void* pC);
-    float fValue = sub_82488B30(this);
+    float fValue = sub_82488B30(this, pArg);
     if (fValue > g_Defaults82C3E11C.f)
         ((tVirtual49C)(*(void***)this)[0x49C / 4])(this, 0, 0, g_Unknown82C3E430);
     return fValue;

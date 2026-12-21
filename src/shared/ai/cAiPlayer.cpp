@@ -10,6 +10,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 #include "ai/cAiPlayer.h"
+#include "ai/cAiTimeEstimate.h"
 #include "ai/cSpatialQuery.h"
 #include "ai/cKindQuery.h"
 #include "ai/Team/cEnemyInfo.h"
@@ -17,7 +18,8 @@
 #include "gameobjectmanager/cGameBase.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "ai/aieventmanager/cNPCEvent.h"
-#include "ai/Team/cTeam.h"
+#include "ai/Team/cTeam.h"
+#include "ai/Team/cTeamManager.h"
 #include "script/cExposeManager.h"
 #include "fundamental/tGlobalConstants.h"
 #include "gangmanager/cGangManager.h"
@@ -503,7 +505,11 @@ void cAiPlayer::UnsubscribeFromEvents()
     }
 }
 
-extern void sub_82163F88(int nJob); // retail 82163F88: adds job nJob's cost to the estimated AI time
+// retail 82163F88: adds job nJob's cost to the estimated AI time (PROVISIONAL name)
+void sub_82163F88(int nJob)
+{
+    AddEstimatedAiTime(nJob);
+}
 
 // retail 8214E338: a player in a team hands the report to the team; a lone player judges and posts it itself.
 void cAiPlayer::OnNPCInFriendlyFire(cGameBase* pEntity, const Fun_Runtime::Vec3& vecPosition, void* pData)
@@ -841,6 +847,11 @@ extern void sub_8216D500(void* pTeam, void* pEntity);
 extern void sub_8214DEB0(void* pThis);
 extern void sub_8214D9E0(void* pThis);
 extern Fun_Runtime::RetVal sub_821544E8(void* pThis);
+extern void cPlayer_ClearList(void* pList);
+extern void sub_821FBD60(void* pMgr, int nId);
+extern Fun_Runtime::RetVal sub_822B6A70(void* pThis);
+extern int g_i_82DE403C; // retail 82DE403C (cScriptManager instance)
+extern char* g_p82DE23BC;
 
 // retail 8214B868 (vtable +0x18)
 Fun_Runtime::RetVal cAiPlayer::Term()
@@ -1050,4 +1061,42 @@ void AI_cAiPlayer_OnSoundOverride_8214D4E8(char* pThis, int* pA, int nB, short n
         }
     }
     AI_cAiPlayer_OnSound_82155110(pThis, pA, nB, nC);
+}
+
+// retail 821544E8 - PROVISIONAL name: the tail of cAiPlayer::Term.
+Fun_Runtime::RetVal sub_821544E8(void* pThis)
+{
+    char* p = (char*)pThis;
+    p[0xA89] = 0;
+    cTeamManager::RemoveEnemyFromAllTeams((cGameBase*)pThis);
+    char* pScriptMgr = (char*)g_i_82DE403C;
+    if (pScriptMgr != 0 && *(lua_State**)(pScriptMgr + 0x4AC) != 0)
+        ((cScriptHost*)(p + 0x20))->TerminateInstanceTable(*(lua_State**)(pScriptMgr + 0x4AC));
+    char* q = p + 0x994;
+    void** pEnd = *(void***)(q + 0x2C);
+    for (void** it = *(void***)(q + 0x28); it != pEnd; ++it)
+    {
+        void* pObj = *it;
+        if (pObj != 0)
+        {
+            typedef void (*tDelete)(void*, int);
+            (*(tDelete**)pObj)[0](pObj, 1);
+        }
+        *it = 0;
+    }
+    cPlayer_ClearList(q + 0x24);
+    cPlayer_ClearList(q + 0x14);
+    char* x = *(char**)(q + 0x10);
+    ((cNonGameBase*)(x ? x - 0x20 : 0))->Unknown82392140();
+    *(int*)q = 0;
+    unsigned short nId = *(unsigned short*)(p + 0xA82);
+    if (nId != 0)
+    {
+        sub_821FBD60(g_p82DE23BC, nId);
+        *(unsigned short*)(p + 0xA82) = 0;
+    }
+    Fun_Runtime::RetVal result = sub_822B6A70(p);
+    typedef void (*tVirtual1A0)(void*);
+    (*(tVirtual1A0**)p)[0x1A0 / 4](p);
+    return result;
 }

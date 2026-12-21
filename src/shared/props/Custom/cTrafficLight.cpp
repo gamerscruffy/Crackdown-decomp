@@ -160,3 +160,33 @@ void cTrafficLight_FindLight(void* pThis, int nIndex, unsigned int nState, int* 
     pOut[0] = pResult[0];
     pOut[1] = pResult[1];
 }
+
+#include <string>
+extern unsigned int sub_8292D500(const char* pStr, unsigned int seed); // FNV-1a
+extern int g_i_82DE2708;          // retail 82DE2708 (current light table)
+extern int g_aDefault82C430D8[2]; // retail 82C430D8
+
+// retail 82396DE0: finds the named light in this prop's table; *pOut = {table, index}.
+int sub_82396DE0(int pOut, int pThis, int pName)
+{
+    std::string name((const char*)pName);
+    unsigned int nHash = sub_8292D500(name.c_str(), 0x811C9DC5);
+    char* pTables = *(char**)(pThis + 0x170);
+    char* e = pTables + g_i_82DE2708 * 0x340;
+    for (unsigned char i = (unsigned char)e[0x330]; i < (unsigned char)e[0x330] + (unsigned char)e[0x331]; ++i)
+    {
+        unsigned int k = i - (unsigned char)e[0x330];
+        char* pLight = k < (unsigned char)e[0x331] ? *(char**)(e + 0xF0 + k * 4) : 0;
+        char* pModel = *(char**)(pLight + 0x54);
+        unsigned char nBone = (unsigned char)pLight[0x5C];
+        if (*(unsigned int*)(*(char**)(*(char**)(pModel + 0x310) + 0x24) + nBone * 0x70 + 0x64) == nHash)
+        {
+            *(char**)pOut = pTables;
+            *(unsigned char*)(pOut + 4) = i;
+            return pOut;
+        }
+    }
+    *(int*)pOut = g_aDefault82C430D8[0];
+    *(char*)(pOut + 4) = *(char*)&g_aDefault82C430D8[1];
+    return pOut;
+}

@@ -80,10 +80,27 @@ void* cSyncManager::AllocRecord(unsigned char bSecondPool)
     return pRecord;
 }
 
-extern int sub_824671A0(void* pComm);                                       // retail 824671A0 (comm time), declared only
+extern int cNetCommManager_GetTime_824671A0(void* pComm);                     // cNetCommManager.cpp
 extern unsigned char sub_82469D18(void* pThis, unsigned int nId);          // retail 82469D18, declared only
 extern void sub_82469BF8(void* pThis);                                     // retail 82469BF8, declared only
-extern void sub_8246E6D0(void* pPool, void* pNode);                        // retail 8246E6D0, declared only
+// retail 8246E6D0 - PROVISIONAL name: free the node's +0x1C buffer and put the node back on the pool's ring
+void sub_8246E6D0(void* pPool, void* pNode)
+{
+    int* pRing = (int*)pPool;
+    void*& pBuffer = *(void**)((char*)pNode + 0x1C);
+    if (pBuffer != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(pBuffer, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        pBuffer = 0;
+    }
+    ((void**)pRing[0x14 / 4])[pRing[0x10 / 4]] = pNode;
+    int nNext = pRing[0x10 / 4] + 1;
+    pRing[0x10 / 4] = nNext;
+    --pRing[8 / 4];
+    if ((unsigned)nNext >= (unsigned)pRing[4 / 4])
+        pRing[0x10 / 4] = 0;
+}
 
 // retail 8246B050 - PROVISIONAL name: inverse of ParseRecord; packs the record into *ppCursor (stamping the record's +0x8C with the comm time) and adds the byte count to *pSize.
 void cSyncManager::WriteRecord(void* pThisV, BYTE** ppCursor, void* pRecordV, int* pSize)
@@ -96,7 +113,7 @@ void cSyncManager::WriteRecord(void* pThisV, BYTE** ppCursor, void* pRecordV, in
     *pSize += 0xB;
     p[9] = pRec[0x82];
     p[10] = pRec[0x83];
-    int nTime = sub_824671A0(g_pUnknown82DE3EA0);
+    int nTime = cNetCommManager_GetTime_824671A0(g_pUnknown82DE3EA0);
     *reinterpret_cast<int*>(pRec + 0x8C) = nTime;
     *reinterpret_cast<int*>(p + 11) = nTime;
     BYTE* q = p + 11;
@@ -169,7 +186,7 @@ void cSyncManager::ParseRecord(void* pThisV, const BYTE** ppCursor, void* pRecor
     pRec[0x8E] = p[13];
     pRec[0x8F] = p[14];
     *ppCursor = p + 15;
-    *reinterpret_cast<int*>(pThis + 4) = sub_824671A0(g_pUnknown82DE3EA0) - *reinterpret_cast<int*>(pRec + 0x8C);
+    *reinterpret_cast<int*>(pThis + 4) = cNetCommManager_GetTime_824671A0(g_pUnknown82DE3EA0) - *reinterpret_cast<int*>(pRec + 0x8C);
     const BYTE* q = *ppCursor;
     pRec[0x94] = q[0];
     pRec[0x10] = q[1];

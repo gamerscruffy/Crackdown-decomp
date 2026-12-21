@@ -1,5 +1,7 @@
 // HUD element registry (PROVISIONAL names): every HUD element base registers itself in a 2000-slot table.
 #include <math.h>
+#include <stdlib.h>
+#include "fundamental/cLocalisedString.h"
 #include <string>
 #include "fundamental/Memory.h"
 #include "gameobjectmanager/cGameBase.h"
@@ -454,7 +456,20 @@ char* HUDElementInit_823DFE70(char* pThis)
 }
 
 extern void HUDTimerCallback_823E5850();
-extern char sub_823E4D60(char* pThis); // retail 823E4D60, declared only (argument is what 823D6208 returned)
+struct HUD_cManagerObj;
+HUD_cManagerObj* HUD_cManager_GetInstance(); // HUD_cManager.cpp
+extern char* g_pUnknown82DE3F3C_Hud;          // retail 82DE3F3C
+
+// retail 823E4D60 - the argument (what 823D6208 returned) is unused.
+char HUD_IsSomethingVisible_823E4D60(char* pUnused) // PROVISIONAL name
+{
+    // ORIGINAL BUG: a null +0x124 entry is turned into a null object pointer and then read.
+    char* pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+    char* pObj = pEntry ? pEntry - 0x20 : 0;
+    if (*(int*)(pObj + 0x15cc))
+        return ((char*)HUD_cManager_GetInstance())[0x15] != 0;
+    return 1;
+}
 
 // retail 823E4C00 (PROVISIONAL name): equipment HUD element: five 0x14-byte sub-objects at +0x80..+0xD0 and a timer slot at +0x18 (caller 823E29C0).
 char* HUDElementInit_823E4C00(char* pThis)
@@ -478,7 +493,7 @@ char* HUDElementInit_823E4C00(char* pThis)
     *(int*)(pThis + 0x2C) = 0;
     *(int*)(pThis + 0x30) = 0;
     *(int*)(pThis + 0x34) = 0;
-    char bFlag = g_pUnknown82DE3F3C ? sub_823E4D60(pSub50) : 0;
+    char bFlag = g_pUnknown82DE3F3C ? HUD_IsSomethingVisible_823E4D60(pSub50) : 0;
     pThis[0x20] = bFlag;
     unsigned* pRaw = (unsigned*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
     unsigned* pCallback;
@@ -502,8 +517,34 @@ char* HUDElementInit_823E4C00(char* pThis)
 
 extern char Vtbl_820A827C[];
 extern void HUDTimerCallback_823E7E10();
-extern void sub_823D2488(char* pThis); // retail 823D2488 (image base constructor), declared only
-extern void sub_823D0550(char* pThis, std::wstring* pName, int nA, int nB); // retail 823D0550 (set image file), declared only
+extern void* HUD_cMaskImage_GetInstance();
+extern char Vtbl_820A7D64[];
+
+// retail 823D2488: image base constructor (PROVISIONAL name)
+void sub_823D2488(char* pThis)
+{
+    void* pMask = HUD_cMaskImage_GetInstance();
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    pThis[0xC] = 1;
+    *(float*)(pThis + 4) = 0.0f;
+    *(float*)(pThis + 8) = 0.0f;
+    pThis[0x28] = 0;
+    *(float*)(pThis + 0x10) = 1.0f;
+    pThis[0x38] = 0;
+    *(float*)(pThis + 0x14) = 0.0f;
+    *(float*)(pThis + 0x34) = 0.0f;
+    *(int*)(pThis + 0x44) = 0;
+    *(void**)(pThis + 0x64) = pMask;
+    *(int*)(pThis + 0x7C) = 0;
+    pThis[0x68] = 0;
+    *(char**)pThis = Vtbl_820A7D64;
+    pThis[0x69] = 0;
+    for (int i = 0; i < 4; ++i)
+        pThis[0xEC + i * 0x18] = 0;
+}
+void sub_823D0550(char* pThis, std::wstring* pName, int nA, int nB); // retail 823D0550 (set image file)
 
 // retail 823E7C50 (PROVISIONAL name): vehicle.png image element with a timed element at +0x150.
 char* HUDElementInit_823E7C50(char* pThis)
@@ -601,12 +642,74 @@ void HUDEquipmentClip_Update(char* pThis, float fClip)
 }
 
 extern char Vtbl_820A8170[];
-extern void sub_823D03C0(char* pThis); // retail 823D03C0 (sub-object constructor at +0x2C), declared only
+extern char g_Unknown820A7D04[]; // vtable
+extern void* HUD_cImage_GetInstance();
+
+// retail 823D03C0 - PROVISIONAL name: constructor of the element sub-object at +0x2C.
+void HUD_cElementSub_Construct_823D03C0(char* p)
+{
+    void* pImage = HUD_cImage_GetInstance();
+    *(int*)(p + 0x1C) = 0;
+    *(int*)(p + 0x20) = 0;
+    *(int*)(p + 0x24) = 0;
+    p[0xC] = 1;
+    *(float*)(p + 4) = 0.0f;
+    *(float*)(p + 8) = 0.0f;
+    p[0x28] = 0;
+    *(float*)(p + 0x10) = 1.0f;
+    p[0x38] = 0;
+    *(float*)(p + 0x14) = 0.0f;
+    *(float*)(p + 0x34) = 0.0f;
+    *(int*)(p + 0x44) = 0;
+    *(void**)(p + 0x64) = pImage;
+    *(int*)(p + 0x7C) = 0;
+    p[0x68] = 0;
+    *(void**)p = g_Unknown820A7D04;
+    *(float*)(p + 0xF0) = 1.0f;
+    *(int*)(p + 0x100) = 0;
+    *(float*)(p + 0xF4) = 1.0f;
+    *(float*)(p + 0xF8) = 1.0f;
+    *(int*)(p + 0x120) = 0;
+    *(int*)(p + 0x140) = 0;
+    p[0xEC] = 0;
+    p[0xFC] = 0;
+    p[0x160] = 0;
+}
 extern void sub_823D5848(char* pThis, const wchar_t* pFont); // retail 823D5848 (sets the font name), declared only
-extern float sub_823D5E78(int nSize); // retail 823D5E78, declared only
+extern const float g_afHUDFontScale_82BA8D48[];
+
+// retail 823D5E78 - a font scale: the localised override if the string exists, else the built-in table.
+float HUD_GetFontScale_823D5E78(int nFont) // PROVISIONAL name
+{
+    const wchar_t* pText = cLocalisedString::GetString(nFont + 0x622);
+    if (pText && *pText)
+        return (float)_wtof(pText);
+    return g_afHUDFontScale_82BA8D48[nFont];
+}
 extern void sub_8240A788(); // retail 8240A788 (cFontRendering init), declared only
 extern void sub_82400520(char* pList, char** ppItem); // retail 82400520 (list add), declared only
-extern void sub_823D0478(char* pThis); // retail 823D0478 (config reader), declared only
+struct sHUDTextureRef { int m_an[8]; };
+extern sHUDTextureRef sub_823D1E00(const Fun_Runtime::cString& name, int a, int b, int c); // retail 823D1E00 (texture lookup), declared only
+
+// retail 823D0550 - PROVISIONAL name: sets the image file; nB selects mode 3, otherwise nA picks mode 0 or 1.
+__declspec(noinline) void sub_823D0550(char* pThis, std::wstring* pName, int nA, int nB)
+{
+    const Fun_Runtime::cString& name = *reinterpret_cast<const Fun_Runtime::cString*>(pName);
+    int nMode = (nB & 0xff) ? 3 : ((nA & 0xff) ? 1 : 0);
+    *(sHUDTextureRef*)(pThis + 0x44) = sub_823D1E00(name, nMode, 0, 0);
+    *(int*)(pThis + 0x7c) = *(int*)(pThis + 0x4c);
+    *(float*)(pThis + 0x6c) = 0.0f;
+    *(float*)(pThis + 0x70) = 0.0f;
+    *(float*)(pThis + 0x74) = 1.0f;
+    *(float*)(pThis + 0x78) = 1.0f;
+}
+
+// retail 823D0478 - PROVISIONAL name: load the scan strip texture into +0x100 and mark it loaded (+0xFC)
+void sub_823D0478(char* pThis)
+{
+    *(sHUDTextureRef*)(pThis + 0x100) = sub_823D1E00(Fun_Runtime::cString(L"scanstrip.png"), 0, 0, 0);
+    pThis[0xFC] = 1;
+}
 extern void sub_823E4770(char* pThis); // retail 823E4770, declared only
 extern void sub_823E4918(char* pThis); // retail 823E4918, declared only
 extern int g_i_82D94CBC;
@@ -627,7 +730,7 @@ char* HUDElementInit_823E4568(char* pThis, int pOwner)
     *(float*)(pThis + 0x10) = 1.0f;
     *(float*)(pThis + 0x14) = 0.0f;
     *(char**)pThis = Vtbl_820A8170;
-    sub_823D03C0(pSub);
+    HUD_cElementSub_Construct_823D03C0(pSub);
     char* pText = pThis + 0x190;
     sub_823D5660(pText);
     *(int*)(pThis + 0x28) = pOwner;
@@ -637,7 +740,7 @@ char* HUDElementInit_823E4568(char* pThis, int pOwner)
     *(float*)(pText + 0x30) = 37.0f;
     *(float*)(pThis + 0x194) = 164.0f;
     *(float*)(pThis + 0x198) = 88.0f;
-    *(float*)(pText + 0x64) = sub_823D5E78(7);
+    *(float*)(pText + 0x64) = HUD_GetFontScale_823D5E78(7);
     *(int*)(pText + 0x44) = 0;
     sub_8240A788();
     char* pItem = pText;
@@ -661,7 +764,7 @@ char* HUDElementInit_823E4568(char* pThis, int pOwner)
 }
 
 extern char* sub_823E57C8(char* pOwner); // retail 823E57C8 (resolves the tracked object from the element owner), declared only
-extern void sub_823D0550(char* pThis, Fun_Runtime::cString* pName, int a, int b); // retail 823D0550 (sets the sprite sheet), declared only
+// sub_823D0550 (sets the sprite sheet) is defined above.
 extern unsigned g_u_8306BC2C;
 
 // retail 823E4770 (PROVISIONAL name): weapons_secondary element refresh: shows/hides (+0x38), sets the sheet and the u range of the current slot.
@@ -683,7 +786,7 @@ void HUDWeaponsSecondary_Refresh(char* pThis)
     char* pSheet = pThis + 0x2C;
     {
         Fun_Runtime::cString sName("weapons_secondary.png");
-        sub_823D0550(pSheet, &sName, 0, 0);
+        sub_823D0550(pSheet, reinterpret_cast<std::wstring*>(&sName), 0, 0);
     }
     *(float*)(pThis + 0x30) = -12.0f;
     *(float*)(pThis + 0x34) = 0.0f;
@@ -823,7 +926,7 @@ char* HUDVehicleElementInit_823E7EB8(char* pThis, int pOwner)
     *(int*)(pThis + 0x28) = pOwner;
     {
         std::wstring sName(L"vehicle.png");
-        sub_823D0550(pSheet, (Fun_Runtime::cString*)&sName, 0, 0);
+        sub_823D0550(pSheet, reinterpret_cast<std::wstring*>(&sName), 0, 0);
     }
     char* pItem = pSheet;
     *(int*)(pThis + 0xB8) = 0x88;
@@ -862,7 +965,18 @@ char* HUDVehicleElementInit_823E7EB8(char* pThis, int pOwner)
 extern char Vtbl_820A8234[];
 extern void sub_823D6838(char* pThis); // retail 823D6838 (dial component constructor at +0x370), declared only
 extern void sub_82406830(char* pThis, int pOwner, void (*pFunc)(), char* pTarget, void (*pUpdate)(), std::wstring* pName, std::wstring* pDialName); // retail 82406830 (registers the "vehicle.speed.dial" variation callbacks), declared only
-extern void sub_823E8888(); // retail 823E8888, declared only
+extern char* sub_823E87D0(); // retail 823E87D0 (returns the tracked vehicle object or 0), declared only
+
+typedef float (*HUDSpeedVfn_t)(void* pThis);
+
+// retail 823E8888 - the speedometer dial's value: |speed| of the tracked vehicle.
+float HUD_GetVehicleSpeed_823E8888() // PROVISIONAL name
+{
+    char* pVehicle = sub_823E87D0();
+    if (!pVehicle)
+        return 0.0f;
+    return fabsf((*(HUDSpeedVfn_t**)pVehicle)[0x358 / 4](pVehicle));
+}
 
 // retail 823E70E8 (PROVISIONAL name): vehicle speed dial element ("vehicle.speed.dial"): two "vehicle.png" sprites (+0x2C, +0x178), Monospace readout (+0x2C4).
 char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
@@ -888,7 +1002,7 @@ char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
     *(int*)(pThis + 0x28) = pOwner;
     {
         std::wstring sName(L"vehicle.png");
-        sub_823D0550(pSheet1, (Fun_Runtime::cString*)&sName, 0, 0);
+        sub_823D0550(pSheet1, reinterpret_cast<std::wstring*>(&sName), 0, 0);
     }
     *(int*)(pThis + 0xA8) = 0x88;
     {
@@ -899,7 +1013,7 @@ char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
     }
     {
         std::wstring sName(L"vehicle.png");
-        sub_823D0550(pSheet2, (Fun_Runtime::cString*)&sName, 0, 0);
+        sub_823D0550(pSheet2, reinterpret_cast<std::wstring*>(&sName), 0, 0);
     }
     *(int*)(pThis + 0x1F4) = 0x88;
     char* pItem = pSheet2;
@@ -931,7 +1045,7 @@ char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
     *(float*)(pThis + 0x2C8) = 68.0f;
     long long vSize = *(long long*)(pThis + 0x2C8);
     *(float*)(pThis + 0x350) = 68.0f - *(float*)((char*)&vSize + 4);
-    *(float*)(pFont + 0x64) = sub_823D5E78(0xB);
+    *(float*)(pFont + 0x64) = HUD_GetFontScale_823D5E78(0xB);
     *(int*)(pFont + 0x44) = 0;
     sub_8240A788();
     pItem = pFont;
@@ -940,7 +1054,7 @@ char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
     {
         std::wstring sDialName(L"vehicle.speed.dial");
         std::wstring sName(L"vehicle");
-        sub_82406830(pDial, *(int*)(pThis + 0x28), sub_823E8888, pThis, (void (*)())HUDVehicleSpeed_Update, &sName, &sDialName);
+        sub_82406830(pDial, *(int*)(pThis + 0x28), (void (*)())HUD_GetVehicleSpeed_823E8888, pThis, (void (*)())HUDVehicleSpeed_Update, &sName, &sDialName);
     }
     return pThis;
 }

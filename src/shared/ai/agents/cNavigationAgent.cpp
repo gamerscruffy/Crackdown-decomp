@@ -1,4 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cNavigationAgent.cpp (part)
+#include <string.h>
 #include "fundamental/Vector.h"
 using namespace Fun_Runtime;
 
@@ -125,18 +126,49 @@ int AI_cNavigationAgent_RunPreservingCallback_821955A0(char* pThis, int nArg)
     return nRet;
 }
 
-extern void sub_823BEDD0(int* pList, int nData, int nCount); // retail 823BEDD0 (small-vector shrink)
+// retail 823BEDD0 - PROVISIONAL name: erases the first nCount ints of a fixed vector whose storage starts at nData and end pointer is *pEnd.
+void FixedVector_ErasePrefix_823BEDD0(int* pEnd, int nData, int nCount)
+{
+    int* pDst = (int*)nData;
+    int* pSrc = pDst + nCount;
+    int nLeft = (int)((int*)*pEnd - pSrc);
+    if (nLeft > 0)
+        memmove_s(pDst, nLeft * 4, pSrc, nLeft * 4);
+    *pEnd = (int)(pDst + nLeft);
+}
 
 // retail 82195DD0 - PROVISIONAL name: shrinks the two small pointer lists at +0xF0 and +0x110 back to their inline storage.
 void AI_cNavigationAgent_CompactLists_82195DD0(char* pThis)
 {
     int* pList = (int*)(pThis + 0xF0);
-    sub_823BEDD0(pList, (int)(pThis + 0x100), (*pList - (int)(pThis + 0x100)) >> 2);
+    FixedVector_ErasePrefix_823BEDD0(pList, (int)(pThis + 0x100), (*pList - (int)(pThis + 0x100)) >> 2);
     pList = (int*)(pThis + 0x110);
-    sub_823BEDD0(pList, (int)(pThis + 0x120), (*pList - (int)(pThis + 0x120)) >> 2);
+    FixedVector_ErasePrefix_823BEDD0(pList, (int)(pThis + 0x120), (*pList - (int)(pThis + 0x120)) >> 2);
 }
 
-extern void sub_82195D18(void* pThis);               // retail 82195D18 (cNavigationAgent reset)
+extern void AI_cMoveAgent_Reset_82190820(char* pThis);
+
+// retail 82195D18 - PROVISIONAL name: cNavigationAgent reset
+void sub_82195D18(void* pThis)
+{
+    char* p = (char*)pThis;
+    AI_cMoveAgent_Reset_82190820(p);
+    p[0x9A] = 1;
+    typedef void (*tSelf)(void*);
+    (*(tSelf**)p)[0x64 / 4](p);
+    if (*(int*)(p + 0x130) != 0)
+    {
+        typedef void (*tStop)(void*, int);
+        void* pSub = *(void**)(p + 0x134);
+        (*(tStop**)pSub)[0xC / 4](pSub, 1);
+        pSub = *(void**)(p + 0x138);
+        (*(tStop**)pSub)[0xC / 4](pSub, 1);
+        *(int*)(p + 0x130) = 0;
+    }
+    char* q = *(char**)(p + 0x68);
+    *(int*)(q + 0x78) = 0;
+    *(float*)(q + 0x94) = 0.0f;
+}
 
 // retail 82196700 - PROVISIONAL name: reset of a cNavigationAgent subclass; sets bits 3..4 of the flag byte at +0x18D0 on the character containing the brain's +0x124 sub-object, clears brain+0xA80.
 void AI_cNavigationAgentSub_Reset_82196700(char* pThis)
@@ -151,7 +183,35 @@ void AI_cNavigationAgentSub_Reset_82196700(char* pThis)
 
 extern short sub_821FBA20(int a, int b, const char* pName); // retail 821FBA20 (cAIInterestingObjectManager type lookup)
 extern char* g_pUnknown82DE2368;                     // cAiManager instance
-extern void sub_82195C28(void* pThis);               // retail 82195C28 (cNavigationAgent init)
+extern void sub_82192520(void* pThis);               // retail 82192520 (base init)
+
+// retail 82195C28: cNavigationAgent init.
+void sub_82195C28(void* pThis)
+{
+    typedef void* (*tGet)(void*);
+    typedef void (*tSet)(void*, void*);
+    typedef void (*tVirtual)(void*);
+    char* p = (char*)pThis;
+    sub_82192520(pThis);
+    p[0x9A] = 1;
+    p[0x155] = 0;
+    int* pList = (int*)(p + 0xF0);
+    FixedVector_ErasePrefix_823BEDD0(pList, (int)(p + 0x100), (*pList - (int)(p + 0x100)) >> 2);
+    pList = (int*)(p + 0x110);
+    FixedVector_ErasePrefix_823BEDD0(pList, (int)(p + 0x120), (*pList - (int)(p + 0x120)) >> 2);
+    void* pAgent = *(void**)(p + 0x58);
+    void* pTarget = (*(tGet**)pAgent)[0x34 / 4](pAgent);
+    *(void**)(p + 0x130) = pTarget;
+    if (pTarget)
+    {
+        void* pA = *(void**)(p + 0x134);
+        (*(tSet**)pA)[0x8 / 4](pA, pTarget);
+        void* pB = *(void**)(p + 0x138);
+        (*(tSet**)pB)[0x8 / 4](pB, *(void**)(p + 0x130));
+        if (*(int*)(*(char**)(p + 0x130) + 0x14) == 4)
+            (*(tVirtual**)pThis)[0x60 / 4](pThis);
+    }
+}
 
 // retail 8218E518 - PROVISIONAL name: flee-type navigation agent init (base init, abort via slot 0x44 when no target (+0x130) of kind 4, bumps a counter byte on the object at +0x1A4, resolves the FleeingCharacter interesting-object type into +0x160).
 void AI_cNavigationAgentFlee_Init_8218E518(char* pThis)

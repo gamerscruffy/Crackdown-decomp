@@ -68,7 +68,7 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNavigationManager_cScriptHo
 extern void sub_8213C638(void* pStr);                       // cString::cString(const char*) default form
 extern void* sub_821C4908(void* pThis, void* pName, int n); // retail 821C4908 (lookup by name)
 extern void sub_8213BFF8(void* pStr, int bBuilt, int nSize);
-extern void sub_821EA660(void* pObj);
+extern int sub_821EA660(void* pObj);
 
 // retail 821C47A0 - PROVISIONAL name: look up the default-named entry and release it unless its +0x14 state is 1
 void AI_cNavigationManager_ReleaseDefault_821C47A0(void* pThis)
@@ -137,9 +137,41 @@ void* AI_cNavigationManager_FindEntry_821C4908(char* pThis, char* pName, unsigne
 }
 
 extern char* g_pUnknown82DE2368; // cAiManager instance
-extern void sub_821C4A80(void* pGraphs, int nA, int nB);
+extern int sub_821C4A80(void* pGraphs, int nA, int nB);
 extern void sub_821EAD98(void* pList, void* pEntry);
 extern void sub_821EA9D8(void* pEntry, void* pArg);
+
+extern int sub_821EAF10(void* pList, void* pEntry, int nIndex); // StartGraph, declared only
+extern void sub_821EAE10(void* pList, void* pEntry);
+
+// retail 821EAD98 - PROVISIONAL name: advance the entry to its next graph (+0x34 array, index +0x3C), queueing it when none can start
+void sub_821EAD98(void* pList, void* pEntry)
+{
+    char* p = (char*)pEntry;
+    int n = *(int*)(p + 0x3C);
+    if (*(int*)(p + (n + 0xD) * 4) != 0)
+    {
+        ++n;
+        *(int*)(p + 0x3C) = n;
+        if (n >= 2 || !(unsigned char)sub_821EAF10(pList, pEntry, n))
+            sub_821EAE10(pList, pEntry);
+    }
+}
+
+// retail 821EA798 - PROVISIONAL name: store the name up to its first '.' in the entry (+0x18)
+void sub_821EA798(void* pObj, void* pName)
+{
+    const Fun_Runtime::cString& name = *(const Fun_Runtime::cString*)pName;
+    Fun_Runtime::cString& member = *(Fun_Runtime::cString*)((char*)pObj + 0x18);
+    Fun_Runtime::cString::size_type nPos = name.find(L".", 0, 1);
+    if (nPos != Fun_Runtime::cString::npos)
+    {
+        Fun_Runtime::cString tmp(name.substr(0, nPos));
+        member.assign(tmp, 0, Fun_Runtime::cString::npos);
+    }
+    else
+        member.assign(name, 0, Fun_Runtime::cString::npos);
+}
 
 // retail 821C4820 - PROVISIONAL name: look up the default entry, set its +8 value and advance its state to 4
 void AI_cNavigationManager_UpdateDefault_821C4820(void* pThis, int nUnused, int nValue)
@@ -190,4 +222,117 @@ int* AI_cNavigationManager_FindNeighbour_821C46B0(int* pRef)
         } while (nIdx < sub_82186A98((char*)((((nNode + (nNode & 0x3FFFFFFF) * 4) & 0x3FFFFFFF) * 4) + *(unsigned*)(pGraph + 0x18))));
     }
     return 0;
+}
+
+#include <string>
+extern void sub_821EA9D8(void* pEntry, void* pArg);
+extern void sub_821C4BB8(void* pThis, int n);
+extern std::string sub_82186658(void* pSrc);
+extern void sub_82A20168(void* pThis, const char* pName);
+extern void sub_821EB128(void* pThis, void* pEntry);
+extern bool sub_821EAC98(void* pThis, void* pEntry);
+
+// retail 821EA660 - PROVISIONAL name: advance a mission entry (state +0x14: 4 = load, 2 = activate).
+int sub_821EA660(void* pEntry)
+{
+    char* p = (char*)pEntry;
+    sub_821EA9D8(p, p + 0x50);
+    void* pMgr = *(void**)(g_pUnknown82DE2368 + 0x158);
+    int nState = *(int*)(p + 0x14);
+    void* pList = *(void**)((char*)pMgr + 0x140);
+    if (nState == 4)
+    {
+        sub_821C4BB8(pMgr, *(int*)(p + 4));
+        *(int*)(p + 8) = 0;
+        sub_82A20168(*(void**)(g_pUnknown82DE2368 + 0x1BC), sub_82186658(p + 0x18).c_str());
+        *(int*)(p + 4) = 0;
+        sub_821EB128(pList, p);
+    }
+    else if (nState == 2)
+    {
+        if (!sub_821EAC98(pList, p))
+        {
+            *(int*)(p + 0x14) = 8;
+            p[0x10] = 0;
+            return 1;
+        }
+        sub_821EB128(pList, p);
+    }
+    else
+        return 0;
+    *(int*)(p + 0x3C) = 0;
+    *(int*)(p + 0x14) = 1;
+    p[0x10] = 0;
+    return 1;
+}
+
+// retail 821C4A80 - PROVISIONAL name: register an object (up to n entries at +0x8C) with the graph whose +0x84 id matches.
+int sub_821C4A80(void* pGraphs, int nA, int nB)
+{
+    char* pList = *(char**)(g_pUnknown82DE2368 + 0x1BC);
+    void* pObj = (void*)nB;
+    if (pList == 0 || pObj == 0 || nA == 0)
+        return 0;
+    unsigned int nCount = *(unsigned int*)(pList + 8);
+    unsigned int nFound = nCount;
+    for (unsigned int i = 0; i < nCount; ++i)
+        if (*(int*)((*(char***)(pList + 4))[i] + 0x84) == nA)
+        {
+            nFound = i;
+            break;
+        }
+    if (nFound == nCount)
+        return 0;
+    typedef void* (*tGet)(void*);
+    for (unsigned int j = 0; j < *(unsigned int*)((*(char***)(pList + 4))[nFound] + 0x10C); ++j)
+    {
+        void* pKey = (*(tGet**)pObj)[2](pObj);
+        void* pOther = *(void**)((*(char***)(pList + 4))[nFound] + 0x8C + j * 4);
+        if (pKey == (*(tGet**)pOther)[2](pOther))
+            return 0;
+    }
+    char* e = (*(char***)(pList + 4))[nFound];
+    *(void**)(e + (*(int*)(e + 0x10C) + 0x23) * 4) = pObj;
+    e = (*(char***)(pList + 4))[nFound];
+    ++*(int*)(e + 0x10C);
+    return 1;
+}
+
+// retail 82186C88 - PROVISIONAL name: returns the nIndex-th link record (8 bytes) of a navigation node.
+int* sub_82186C88(void* pNode, unsigned nIndex)
+{
+    char* pBlock = *(char**)((char*)pNode + 0x10);
+    int* pNext = *(int**)(pBlock + 0x24);
+    if (pNext == 0)
+    {
+        unsigned nFound = 0;
+        unsigned nMatch = 0;
+        int i = 0;
+        while (nFound < *(unsigned*)(pBlock + 0x30))
+        {
+            int* pLink = (int*)(*(char**)(pBlock + 0x34) + i * 8);
+            if (*pLink != -1)
+            {
+                ++nFound;
+                if ((*(int**)(pBlock + 0x38))[i] == *(int*)pNode)
+                {
+                    if (nMatch == nIndex)
+                        return pLink;
+                    ++nMatch;
+                }
+            }
+            ++i;
+        }
+        return 0;
+    }
+    int nLink = pNext[*(int*)pNode];
+    if (nLink == -1)
+        return 0;
+    for (unsigned n = 0; n != nIndex; ++n)
+    {
+        nLink = (*(int**)(pBlock + 0x44))[nLink];
+        if (nLink == -1)
+            return 0;
+    }
+    return (int*)(*(char**)(pBlock + 0x34) + nLink * 8);
 }

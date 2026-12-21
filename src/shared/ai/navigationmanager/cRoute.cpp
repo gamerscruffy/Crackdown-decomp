@@ -43,3 +43,29 @@ bool cRoute::IsObjectUsingRoute(cGameBase* pObject) const
 {
     return !(std::find(m_Objects.begin(), m_Objects.end(), pObject) == m_Objects.end()) ? true : false;
 }
+
+#include <string>
+#include "fundamental/Memory.h"
+
+class cAIFileIO // only Read is used here
+{
+public:
+    unsigned Read(void* pBuf, unsigned nBytes); // retail 82187158
+};
+
+extern unsigned char g_bRouteLoadResult_82BAAA44;
+
+// retail 821C6560 - PROVISIONAL name: read a length-prefixed route name and its two flag bytes.
+unsigned char cRoute_Load_821C6560(char* pThis, cAIFileIO* pFile)
+{
+    int nLength = 0;
+    pFile->Read(&nLength, 4);
+    char* pName = new((eMemType)0x26, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\navigationmanager\\cRoute.cpp", 0x89) char[nLength + 1];
+    pFile->Read(pName, nLength);
+    pName[nLength] = 0;
+    *(std::string*)(pThis + 0x24) = std::string(pName);
+    pFile->Read(pThis + 0x20, 1);
+    pFile->Read(pThis + 0x21, 1);
+    delete[] pName;
+    return g_bRouteLoadResult_82BAAA44;
+}

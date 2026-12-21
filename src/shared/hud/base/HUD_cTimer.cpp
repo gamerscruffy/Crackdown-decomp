@@ -709,3 +709,61 @@ void HUDFadeElement_Refresh(char* pThis)
     *(char*)(pTimer + 4) = 1;
     *(unsigned char*)(pThis + 0x1845) = bShow;
 }
+
+extern void* HUD_SingletonInstance_823CF528();
+extern void* sub_823D8168(void* pConfig, const void* pFile);
+extern void* sub_82405268(void* pFile, const std::wstring& key); // retail 82405268 (config value lookup)
+
+// retail 823CF038: float config value stored under "<key>.<section>".
+float sub_823CF038(void* pFile, const void* pKey, const std::wstring& section)
+{
+    std::wstring sFull;
+    sFull = *(const std::wstring*)pKey + L"." + section;
+    return ((float*)sub_82405268(pFile, sFull))[1];
+}
+
+// Arms the embedded fade with a duration read from the HUD config ("cycle" section).
+static __forceinline void StartCycleTimer(char* pThis, unsigned pOwner, void (*pFunc)(), const void* pFile, const void* pKey)
+{
+    float fDuration;
+    {
+        std::wstring section(L"cycle");
+        fDuration = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x21F) char[0xC];
+    if (pRaw)
+    {
+        pRaw->m_pOwner = pOwner;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = pFunc;
+    }
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x1C), (char*)pRaw);
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x24), 0);
+    *(float*)(pThis + 0x18) = fDuration;
+    *(int*)(pThis + 0x2C) = 0;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 8) = now.QuadPart;
+    *(long long*)(pThis + 0x10) = now.QuadPart;
+    *(char*)(pThis + 4) = 1;
+}
+
+// retail 823DB9B0: pulse callback, blends the configured minimum and maximum opacity.
+void sub_823DB9B0(char* pThis, float fT)
+{
+    float fMin = ((float*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &std::wstring(L"skills")), std::wstring(L"skills.bar.pulse.opacity.min")))[1];
+    float fMax = ((float*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &std::wstring(L"skills")), std::wstring(L"skills.bar.pulse.opacity.max")))[1];
+    *(float*)(pThis + 0x4C) = (fMax - fMin) * fT + fMin;
+}
+
+// retail 824078E8
+void HUDTimerInitFromConfig_824078E8(char* pThis, unsigned pOwner, const void* pFile, const void* pKey)
+{
+    StartCycleTimer(pThis, pOwner, (void (*)())sub_823DB9B0, pFile, pKey);
+}
+
+// retail 82407CE0
+void HUDTimerInitFromConfig_82407CE0(char* pThis, unsigned pOwner, void (*pFunc)(), const void* pFile, const void* pKey)
+{
+    StartCycleTimer(pThis, pOwner, pFunc, pFile, pKey);
+}

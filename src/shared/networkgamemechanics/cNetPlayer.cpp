@@ -124,3 +124,40 @@ unsigned int* cNetPlayer_ApplyNameRecord_82476948(unsigned int* pOut, char* pThi
     *pOut = 1;
     return pOut;
 }
+
+extern void sub_822864C0(void* pPlayer);
+extern void sub_82289C18(void* pPlayer, int n);
+extern unsigned int g_n82BAE5F4;
+extern unsigned int g_n82E4EB9C;
+
+// retail 82284948: hand pObj to the first free net player (+0x1628 set, +0x1640 empty) in the manager's list at +0x104.
+unsigned int* sub_82284948(void* pRetOut, void* pArg, char* pObj, int nFlag)
+{
+    unsigned int* pResult = (unsigned int*)pRetOut;
+    char* pMgr = (char*)g_pPlayerMgr_82DE2574;
+    for (char** pNode = **(char****)(pMgr + 0x104); pNode != *(char***)(pMgr + 0x104); pNode = (char**)*pNode)
+    {
+        char* p = pNode[2];
+        if (p[0x1628] == 0 || *(int*)(p + 0x1640) != 0)
+            continue;
+        sub_822864C0(p);
+        *(char**)(p + 0x1640) = pObj;
+        *(char**)(pObj + 0x163C) = p;
+        *(int*)(p + 0x1964) = 3;
+        sub_82289C18(p, 1);
+        char* x = *(char**)(pObj + 0x124);
+        char* pChar = x ? x - 0x20 : 0;
+        typedef void* (*tGet)(void*);
+        void* pValue = (*(tGet**)pChar)[0x150 / 4](pChar);
+        typedef void (*tSet)(void*, void*);
+        (*(tSet**)p)[0xAC / 4](p, pValue);
+        if ((unsigned char)nFlag)
+            *(char**)(pMgr + 0x110) = p;
+        else
+            *(char**)(pMgr + 0x1E0) = p;
+        *pResult = g_n82E4EB9C;
+        return pResult;
+    }
+    *pResult = g_n82BAE5F4;
+    return pResult;
+}

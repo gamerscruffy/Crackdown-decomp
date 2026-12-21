@@ -92,7 +92,32 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStaticEnvironment_cStaticBo
 
 // S151 small functions without a modelled class yet: free functions named by retail address.
 extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& attr); // retail 8213BB60: the entry's payload as a matrix
-extern int sub_823A3FF8(const Fun_Runtime::cStringc& sName);           // retail 823A3FF8: LOD index from a mesh name
+extern void sub_823C13D8(const Fun_Runtime::cStringc& sName);             // retail 823C13D8
+extern "C" const char* __cdecl strstr(const char*, const char*);
+extern int sub_82AB5EA8(const char* pText);                              // retail 82AB5EA8
+
+// retail 823A3FF8: LOD index from a mesh name ("..._lodN" gives N-1, "shad" gives 4).
+int sub_823A3FF8(const Fun_Runtime::cStringc& sName)
+{
+    sub_823C13D8(sName);
+    char sTag[5] = { '_', 'l', 'o', 'd', 0 };
+    const std::string& s = *(const std::string*)&sName;
+    unsigned int nLen = s.size() - 4; // ORIGINAL BUG: wraps for names shorter than 4 characters
+    const char* pText = s.c_str();
+    if (strstr(pText, "shad"))
+        return 4;
+    for (unsigned int i = 0; i < nLen; ++i)
+    {
+        if (*(const unsigned int*)(pText + i) == *(const unsigned int*)sTag)
+        {
+            int n = sub_82AB5EA8(pText + i + 4) - 1;
+            if (n != 0 && (unsigned int)n <= 4)
+                return n;
+            return 0;
+        }
+    }
+    return 0;
+}
 extern char* g_pUnknown82DE4498;                                       // retail 82DE4498
 extern void* g_pStatue;                                                // retail 82DE449C, PROVISIONAL name
 
@@ -225,7 +250,24 @@ extern void* g_pUnknown82DE449C;
 extern unsigned char g_bUnknown82BA6427;
 extern void* g_pUnknown82DE3EEC;
 extern void sub_82981E40(void* pManager, void* pObject);
-extern bool sub_8248A648(void* pThis);
+// retail 8248A648 - PROVISIONAL name: run the base physical entry and virtuals 0x1F8/0x204, latching a failure in bit 0 of +0xBB
+bool sub_8248A648(void* pThis)
+{
+    char* p = (char*)pThis;
+    if ((p[0xBB] & 1) == 0)
+    {
+        typedef bool (*tQuery)(void*);
+        typedef void (*tSelf)(void*);
+        if (!((cNonGameBase*)pThis)->cNonGameBase::EnterPhysicalState() || !(*(tQuery**)p)[0x1F8 / 4](p))
+        {
+            p[0xBB] |= 1;
+            *(int*)(p + 0x2D0) = 0;
+            return false;
+        }
+        (*(tSelf**)p)[0x204 / 4](p);
+    }
+    return true;
+}
 
 // retail 82606ED8 (vtable +0x78)
 bool cStaticEnvironment::EnterRenderableState()

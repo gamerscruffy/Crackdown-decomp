@@ -262,7 +262,25 @@ void cProp::PostTickUpdate(float fDeltaTime)
 
 extern void sub_823960F0(void* pThis, const cPropPrototypeUnknown* pPrototype);
 extern void sub_82481BB8(void* pThis, const void* p);
-extern void sub_8251A020(void* pThis, unsigned char n);
+extern void cGlobalLightPool_Release_82375128(void* pManager, void** ppLight);
+extern void cGlobalLightPool_Allocate_82375070(void* pManager, void** ppOut);
+extern void sub_82375398(void* pItem, void* pOwner, int a, int b, void* pHandle, int c);
+extern void* g_pUnknown82DE2644;
+
+// retail 8251A020 - PROVISIONAL name: attaches (bOn) or releases the prop's light held at +0x644.
+void cProp_SetAttachedLight_8251A020(void* pThis, unsigned char bOn)
+{
+    char* p = (char*)pThis;
+    void** ppLight = (void**)(p + 0x644);
+    if (bOn && !*ppLight)
+    {
+        cGlobalLightPool_Allocate_82375070(g_pUnknown82DE2644, ppLight);
+        if (*ppLight)
+            sub_82375398(*ppLight, p, *(unsigned char*)(*(char**)(p + 0x98) + 0x296), 1, p + 0x480, 0);
+    }
+    else if (!bOn && *ppLight)
+        cGlobalLightPool_Release_82375128(g_pUnknown82DE2644, ppLight);
+}
 extern void sub_82517498(void* pThis);
 
 // retail 82517D48 (vtable +0x34)
@@ -288,7 +306,7 @@ void cProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
     sub_823960F0(this, pPrototype);
     sub_82481BB8(pThis + 0x1B0, pProto + 0xE0);
     *reinterpret_cast<float*>(pThis + 0x33C) = *reinterpret_cast<const float*>(pProto + 0x1E0);
-    sub_8251A020(this, pProto[0x293]);
+    cProp_SetAttachedLight_8251A020(this, pProto[0x293]);
     pThis[0x6E3] = pProto[0x270];
     pThis[0x6E4] = pProto[0x271];
     pThis[0x6E5] = pProto[0x272];
@@ -297,8 +315,8 @@ void cProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
 
 extern void sub_825177C8(void* pThis);
 extern void sub_82257BE0(int nHandle);
-extern Fun_Runtime::RetVal sub_824851C0(void* pThis);
-extern void sub_8251A020(void* pThis, int nArg);
+extern Fun_Runtime::RetVal cDynamicBody_TermBase_824851C0(void* pThis);
+extern void cProp_SetAttachedLight_8251A020(void* pThis, int nArg);
 
 // retail 82517C58 (vtable +0x18)
 Fun_Runtime::RetVal cProp::Term()
@@ -314,10 +332,10 @@ Fun_Runtime::RetVal cProp::Term()
     }
     typedef void (*tThisFn)(void*);
     (*reinterpret_cast<tThisFn**>(this))[0x208 / 4](this);
-    sub_824851C0(this);
+    cDynamicBody_TermBase_824851C0(this);
     char* pSub = pThis + 0x484;
     (*reinterpret_cast<tThisFn**>(pSub))[1](pSub);
-    sub_8251A020(this, 0);
+    cProp_SetAttachedLight_8251A020(this, 0);
     return result;
 }
 

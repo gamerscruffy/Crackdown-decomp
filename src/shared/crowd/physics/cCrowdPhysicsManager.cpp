@@ -1,3 +1,4 @@
+#include "ai/aieventmanager/cAIEventManager.h"
 #include "fundamental/Memory.h"
 #include "gameobjectmanager/cGameBase.h"
 
@@ -28,8 +29,25 @@ extern void sub_82343ED8();                                   // retail 82343ED8
 extern void sub_82332EC8();                                   // retail 82332EC8, declared only
 extern void sub_82346DA8(void* pList);                        // retail 82346DA8, declared only
 extern void sub_82340708(char* pTransitions);                                   // retail 82340708, declared only
-extern void sub_82335F90(char* pThreat);                                   // retail 82335F90, declared only
-extern void sub_823BEDD0(int* pList, int nData, int nCount);  // retail 823BEDD0, declared only
+extern void sub_82346F68(char* pList);                     // retail 82346F68
+extern void sub_82346FE8(char* pList);                     // retail 82346FE8
+extern char* g_pUnknown82DE2368;
+extern char* g_pUnknown82DE23A4;                           // cAIEventManager
+
+// retail 82335F90 - PROVISIONAL name: clears the threat list and drops the AI event subscription.
+void CrowdPhysicsThreat_Term_82335F90(char* pThreat)
+{
+    sub_82346F68(pThreat + 0x660);
+    pThreat[0x1C] = 0;
+    if (g_pUnknown82DE2368)
+    {
+        int* pHandle = (int*)(pThreat + 0x183C4);
+        if (*pHandle)
+            *pHandle = (int)((cAIEventManager*)g_pUnknown82DE23A4)->Unsubscribe((cAIEventSubscription*)*pHandle);
+    }
+    sub_82346FE8(pThreat + 0x17D70);
+}
+extern void FixedVector_ErasePrefix_823BEDD0(int* pEnd, int nData, int nCount); // cNavigationAgent.cpp
 void CrowdList_Trim_82346E98(int* pList);
 extern int g_nUnknown_8305DEF0;                               // retail 8305DEF0
 extern int g_nCrowdObj_82D7C620;                              // retail 82D7C620
@@ -48,7 +66,19 @@ extern int g_nCrowdMagic_82E61D30;                            // retail 82E61D30
 extern char g_bCrowdReady_82BAA3CA;                           // retail 82BAA3CA
 extern int g_nCrowdTarget_82F5A224;                           // retail 82F5A224
 extern int g_nCrowdCurrent_82F5A228;                          // retail 82F5A228
-extern void sub_82339ED0();                                   // retail 82339ED0, declared only
+extern float g_aMatrices_83055AB0[];          // retail 83055AB0 (crowd physics statics)
+extern void sub_82935050(void* pMatrix);      // retail 82935050 (fills the matrix), declared only
+
+// retail 82339ED0 - PROVISIONAL name: fetch the matrix at +0x2060 and store its transpose at +0x20A0
+void sub_82339ED0()
+{
+    float* pSrc = g_aMatrices_83055AB0 + 0x2060 / 4;
+    float* pDst = g_aMatrices_83055AB0 + 0x20A0 / 4;
+    sub_82935050(pSrc);
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            pDst[j * 4 + i] = pSrc[i * 4 + j];
+}
 extern void sub_82344F08();                                   // retail 82344F08, declared only
 extern void* sub_82342C80(void* pMem);                        // retail 82342C80, constructor of the manager, declared only
 extern void sub_82346E28(void* pQueue);                       // retail 82346E28, declared only
@@ -442,9 +472,9 @@ int CrowdPhysicsManager_Shutdown_82342F60(char* pThis)
     if (*reinterpret_cast<char**>(pThis + 0x6B54) != 0)
         **reinterpret_cast<char**>(pThis + 0x6B54) = 0;
     if (*reinterpret_cast<int*>(pThis + 0x6B50) != 0)
-        sub_82335F90(*reinterpret_cast<char**>(pThis + 0x6B50));
+        CrowdPhysicsThreat_Term_82335F90(*reinterpret_cast<char**>(pThis + 0x6B50));
     int* pList = reinterpret_cast<int*>(pThis + 0x80);
-    sub_823BEDD0(pList, reinterpret_cast<int>(pThis) + 0x90, (*pList - (reinterpret_cast<int>(pThis) + 0x90)) >> 2);
+    FixedVector_ErasePrefix_823BEDD0(pList, reinterpret_cast<int>(pThis) + 0x90, (*pList - (reinterpret_cast<int>(pThis) + 0x90)) >> 2);
     CrowdList_Trim_82346E98(reinterpret_cast<int*>(pThis + 0x6370));
     return 1;
 }
@@ -511,4 +541,118 @@ void CrowdList_Trim_82346E98(int* pList)
     if (nTail > 0)
         sub_82AB62C8(pData, nTail * 4);
     *pList = reinterpret_cast<int>(pData + nTail);
+}
+
+extern char Glob_820E62D4[];
+extern char Glob_82083EB0[];
+extern char Glob_82096B80[];
+extern char Glob_8207C2F0[];
+
+// retail 82335D98 - PROVISIONAL name: constructor of the object holding 50 {vector, float} slots and two inline 4-byte lists; ensures the physics manager exists and caches it at +0x183C0.
+char* CrowdObject_Construct_82335D98(char* pThis)
+{
+    char* pSub = pThis + 4;
+    *(void**)pSub = Glob_820E62D4;
+    *(int*)(pSub + 0xc) = 0;
+    *(char**)(pSub + 4) = pSub;
+    *(char**)(pSub + 8) = pSub;
+    *(void**)(pThis + 0x14) = Glob_82083EB0;
+    pThis[0x18] = 0;
+    *(void**)pThis = Glob_82096B80;
+    *(void**)(pThis + 0x14) = Glob_8207C2F0;
+    char* pSlot = pThis + 0x20;
+    for (int i = 0; i < 50; ++i, pSlot += 0x20)
+    {
+        *(float*)(pSlot + 0x10) = 1.0f;
+        ((int*)pSlot)[0] = 0;
+        ((int*)pSlot)[1] = 0;
+        ((int*)pSlot)[2] = 0;
+        ((int*)pSlot)[3] = 0;
+    }
+    *(char**)(pThis + 0x660) = pThis + 0x670;
+    *(char**)(pThis + 0x17d70) = pThis + 0x17d80;
+    pThis[0x1c] = 0;
+    if (g_pCrowdPhysicsManager_82DE2624 == 0)
+    {
+        void* pMem = new((eMemType)0x2F, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Physics/cCrowdPhysicsManager.cpp", 0xC1) char[0x6B70];
+        g_pCrowdPhysicsManager_82DE2624 = pMem ? static_cast<char*>(sub_82342C80(pMem)) : 0;
+    }
+    *(char**)(pThis + 0x183c0) = g_pCrowdPhysicsManager_82DE2624;
+    *(int*)(pThis + 0x183c4) = 0;
+    return pThis;
+}
+
+extern void sub_82346FE8(char* pList);
+
+__declspec(align(16)) struct sCrowdTransitionRequest // 0x40 bytes, only these fields are written by 82337388
+{
+    int m_nState;            // +0x00
+    int m_aUnknown04[3];
+    unsigned m_aPosition[4]; // +0x10
+    float m_fValue;          // +0x20
+    int m_aUnknown24[3];
+    int m_nUnknown30;        // +0x30
+    int m_nUnknown34;        // +0x34
+    int m_aUnknown38[2];
+};
+
+// retail 82337388 - PROVISIONAL name: moves the pending 0x20-byte entries (+0x17D70) into the transition manager's request queue (max 499).
+void CrowdObject_FlushTransitions_82337388(char* pThis)
+{
+    char* pList = pThis + 0x17d70;
+    unsigned nCount = (*(char**)pList - pList - 0x10) >> 5;
+    char* pEntry = pThis + 0x17d90;
+    for (; nCount != 0; --nCount, pEntry += 0x20)
+    {
+        sCrowdTransitionRequest request;
+        request.m_fValue = *(float*)pEntry;
+        request.m_nState = 0;
+        request.m_nUnknown34 = 7;
+        request.m_nUnknown30 = 0;
+        unsigned* pVector = (unsigned*)(pEntry - 0x10);
+        for (int i = 0; i < 4; ++i)
+            request.m_aPosition[i] = pVector[i];
+        if (g_pCrowdTransitionManager_82DE261C == 0)
+        {
+            void* pMem = new((eMemType)0x2F, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Transitions/cCrowdTransitionManager.cpp", 0x45) char[0xFC00];
+            g_pCrowdTransitionManager_82DE261C = pMem ? CrowdTransitionManager_Construct_82340640(static_cast<char*>(pMem)) : 0;
+        }
+        char* pQueue = g_pCrowdTransitionManager_82DE261C + 0x70;
+        if ((unsigned)((*(char**)pQueue - pQueue - 0x10) >> 6) < 0x1f3)
+        {
+            sCrowdTransitionRequest* pDest = *(sCrowdTransitionRequest**)pQueue;
+            if (pDest)
+                *pDest = request;
+            *(char**)pQueue += 0x40;
+        }
+    }
+    sub_82346FE8(pList);
+}
+
+extern void sub_82334180(void* pThis, void* pEntry, int nUnknown);
+
+// retail 82335818 - PROVISIONAL name: destroys a crowd object and frees it (the second argument is unused).
+void sub_82335818(int pObj, int nFlag)
+{
+    char* p = (char*)pObj;
+    for (unsigned i = 0; i < *(unsigned*)(p + 0x10); ++i)
+        sub_82334180(p, *(char**)(p + 0x56c) + i * 0x40, 0);
+    if (*(void**)(p + 0x56c))
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0x56c), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    if (*(void**)(p + 0x570))
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0x570), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    if (*(void**)(p + 0x568))
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0x568), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(unsigned*)(p + 0x688) = 0x8208E040; // retail vtable 8208E040
+    Fun_Runtime::cMemoryBlock block(p, Fun_Runtime::eMemCtorType_New);
+    block.Deallocate();
 }

@@ -633,7 +633,7 @@ void ConsoleCmd_killtarget(void* /*pObject*/, wchar_t* /*pArgs*/, char* pChannel
 }
 
 extern Fun_Runtime::cClass* g_pClass_cProp; // retail 830A771C (cProp.cpp)
-extern void sub_8251A020(void* pProp, int bFlag); // makes a prop explosive (PROVISIONAL)
+extern void cProp_SetAttachedLight_8251A020(void* pThis, unsigned char bOn); // makes a prop explosive (PROVISIONAL)
 
 // retail 825284B8: PROVISIONAL console command (name from output strings "Target made explosive." / "No valid Target found.").
 void ConsoleCmd_makeexplosive(void*, wchar_t*)
@@ -652,7 +652,7 @@ void ConsoleCmd_makeexplosive(void*, wchar_t*)
             void* pSub = pTarget + 0x34;
             if (((char (*)(void*, void*))(*(void***)pSub)[4 / 4])(pSub, g_pClass_cProp) != 0)
             {
-                sub_8251A020(pTarget, 1);
+                cProp_SetAttachedLight_8251A020(pTarget, 1);
                 GDb::ConsoleOutputA("Target made explosive.");
                 bDone = true;
             }

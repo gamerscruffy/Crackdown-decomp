@@ -4,7 +4,21 @@ extern float g_f82BAB364;            // retail 82BAB364
 extern void sub_82190688(void* pThis); // retail 82190688 (cMoveAgent common init)
 extern void sub_8215FD00(int nObj, int nArg); // retail 8215FD00
 extern void sub_82197528(int pThis); // retail 82197528
-extern void sub_821991D0(int pThis); // retail 821991D0
+extern void sub_82198598(void* pThis, int nState); // retail 82198598, declared only
+
+// retail 821991D0 - PROVISIONAL name: reset the wander path (+0xD0 vector, +0x130 block) and state
+void sub_821991D0(int pThis)
+{
+    char* p = (char*)pThis;
+    *(int*)(p + 0xD8) = *(int*)(p + 0xD4);
+    char* q = *(char**)(p + 0x130);
+    *(float*)(q + 0x24) = 0.0f;
+    *(int*)(q + 8) = 0;
+    *(int*)(p + 0x120) = 0;
+    *(int*)(p + 0x124) = 0;
+    sub_82198598(p, 0);
+    p[0x9A] = 1;
+}
 
 extern void* g_pClass_cAiPlayer;                // retail 82DEC6BC (cAiPlayer class descriptor)
 typedef char (*VFuncIsKindOf)(void* pThis, void* pClass);
@@ -157,7 +171,36 @@ void AI_cPedestrianWanderAgent_SetTargetNode_82198750(char* pThis, char* pNode)
 }
 
 extern char* sub_82197BD0(char* pThis);              // retail 82197BD0 (picks the first node)
-extern char* sub_82197CD0(char* pThis);              // retail 82197CD0 (picks the next node)
+extern char* sub_82198C20(char* pThis);                                  // retail 82198C20
+extern char* sub_82197F10(char* pThis, char* pNode, int bFlag, int nArg); // retail 82197F10
+extern void sub_82198598(char* pThis, int bFound);                       // retail 82198598
+
+// retail 82197CD0: picks the next node.
+char* sub_82197CD0(char* pThis)
+{
+    char* pNode;
+    if (*(int*)(*(char**)(pThis + 0x68) + 0x68) != *(int*)(pThis + 0xA0))
+    {
+        sub_8215FD00(*(int*)(pThis + 0x58), *(int*)(pThis + 0xA0));
+        pNode = sub_82198C20(pThis);
+    }
+    else
+        pNode = *(char**)(pThis + 0x120);
+    if (!pNode)
+        return 0;
+    int bFlag = 1;
+    unsigned int* pIndex = *(unsigned int**)(pThis + 0x124);
+    if (pIndex)
+    {
+        char* pList = *(char**)(pThis + 0xE0);
+        int* pBegin = *(int**)(pList + 0x1C);
+        char* pElem = (pBegin && *pIndex < (unsigned int)(*(int**)(pList + 0x20) - pBegin)) ? (char*)pBegin[*pIndex] : 0;
+        bFlag = (*(int*)(pElem + 4) & 0x10) != 0;
+    }
+    char* pResult = sub_82197F10(pThis, pNode, bFlag, AI_cPedestrianWanderAgent_GetFlag155_82199268(pThis));
+    sub_82198598(pThis, pResult != 0);
+    return pResult;
+}
 
 // retail 82197B48 - PROVISIONAL name: advances to the next wander node; with none left, clears the current node (+0x120) and calls slot 0x44(0).
 void AI_cPedestrianWanderAgent_AdvanceNode_82197B48(char* pThis)
@@ -178,4 +221,47 @@ void AI_cPedestrianWanderAgent_AdvanceNode_82197B48(char* pThis)
         return;
     }
     AI_cPedestrianWanderAgent_SetTargetNode_82198750(pThis, pNode);
+}
+
+extern char* sub_82199380(void* pNode);
+extern void sub_82198450(void* pThis, int n);
+extern void sub_821987E0(void* pThis, void* pNode);
+
+// retail 82197DC0 - PROVISIONAL name: pick the next wander node from the path at +0x130.
+void sub_82197DC0(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pPath = *(char**)(p + 0x130);
+    unsigned int nLimit = *(unsigned int*)(p + 0x128);
+    if (*(unsigned int*)(pPath + 8) <= nLimit || *(unsigned int*)(pPath + 0x1C) <= nLimit)
+        return;
+    int n = *(int*)(*(char**)(p + 0x68) + 0x138);
+    if ((unsigned int)n <= 1 || n == -1)
+        return;
+    unsigned int nIndex = (*(unsigned int**)(pPath + 0x10))[n - 1];
+    char* pGraph = *(char**)(p + 0xE4);
+    if (nIndex >= *(unsigned int*)(pGraph + 0x28))
+        return;
+    int* pNode = (int*)(*(char**)(pGraph + 0x34) + nIndex * 8);
+    if (*pNode == -1 || pNode == 0 || pNode == *(int**)(p + 0x124))
+        return;
+    char* pMap = *(char**)(p + 0xE0);
+    unsigned int nId = *pNode;
+    char** pBegin = *(char***)(pMap + 0x1C);
+    char* pLink = pBegin != 0 && nId < (unsigned int)(*(char***)(pMap + 0x20) - pBegin) ? (*(char***)(pMap + 0x1C))[nId] : 0;
+    char* pObj = sub_82199380(pNode);
+    if (pObj != 0)
+    {
+        typedef void (*tUpdate)(void*);
+        (*(tUpdate**)pObj)[0x10 / 4](pObj);
+        if (*(unsigned int*)(pObj + 0x14) >= 3)
+        {
+            sub_82198450(p, 0);
+            return;
+        }
+    }
+    if (!(*(int*)(pLink + 4) & 0x10))
+        sub_82198450(p, 1);
+    else
+        sub_821987E0(p, pNode);
 }

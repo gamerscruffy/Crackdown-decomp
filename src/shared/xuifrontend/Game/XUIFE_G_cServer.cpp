@@ -6,6 +6,76 @@ extern int InitRefAt4(int p, int v);
 extern void sub_826151F8(void* pThis, void* pArg);
 extern void* sub_8241C078(void* pMem, int a, int b);
 
+extern void* sub_826164E0(void* pMem, int a);
+extern void sub_8260F658(void* pOut, void* pSrc);
+
+// shared tail of the three session starters: enter state 3, flagging the session when it is not yet closing
+static __forceinline void XUIFE_G_cServer_EnterState3(char* pThis)
+{
+    char* pSession = *(char**)(pThis + 0x38);
+    if (pSession != 0 && *(unsigned char*)(pThis + 0x3C) == 0)
+    {
+        *(int*)(pSession + 0x88) = 1;
+        *(int*)(pThis + 0x78) = 3;
+    }
+    else
+    {
+        *(int*)(pThis + 0x78) = 3;
+    }
+}
+
+// retail 826163E8: PROVISIONAL name; thunked through a virtual base (this is top+0x124), creates the 0xC8-byte
+// session object and enters state 3
+void XUIFE_G_cServer_StartSessionLocal_826163E8(char* pThis)
+{
+    char* pTop = pThis - 0x124;
+    sub_826151F8(pTop + *(int*)(*(int*)pTop + 8), pTop + 8);
+    char* pMem = new ((eMemType)35, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x13C) char[0xC8];
+    char* pObj = 0;
+    if (pMem != 0)
+        pObj = (char*)sub_826164E0(pMem, 1);
+    int nObj = 0;
+    if (pObj != 0)
+        nObj = (int)pObj + *(int*)(*(int*)pObj + 0xC);
+    char* pServer = pTop + *(int*)(*(int*)pTop + 8);
+    InitRefAt4((int)(pServer + 0x34), nObj);
+    XUIFE_G_cServer_EnterState3(pTop + *(int*)(*(int*)pTop + 8));
+}
+
+// retail 826168B8: PROVISIONAL name; as above but only creates the 0xC0-byte session when signed in to Live
+void XUIFE_G_cServer_StartSessionIfLive_826168B8(char* pThis)
+{
+    char* pTop = pThis - 0x124;
+    sub_826151F8(pTop + *(int*)(*(int*)pTop + 8), pTop + 8);
+    if (Live::cLocalPlayer::Instance().SignIn() == Live::cLocalPlayer::eSignIn_Live)
+    {
+        char* pMem = new ((eMemType)35, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x14D) char[0xC0];
+        int nObj = 0;
+        if (pMem != 0)
+            nObj = (int)sub_8241C078(pMem, 1, 1);
+        InitRefAt4((int)(pTop + *(int*)(*(int*)pTop + 8) + 0x34), nObj);
+    }
+    XUIFE_G_cServer_EnterState3(pTop + *(int*)(*(int*)pTop + 8));
+}
+
+// retail 826169B0: PROVISIONAL name; as above, building the argument block from the object at top+0x10 first
+void XUIFE_G_cServer_StartSessionCopy_826169B0(char* pThis)
+{
+    char aArg[0x108];
+    char* pTop = pThis - 0x15C;
+    sub_8260F658(aArg, pTop + 0x10);
+    sub_826151F8(pTop + *(int*)(*(int*)pTop + 8), aArg);
+    if (Live::cLocalPlayer::Instance().SignIn() == Live::cLocalPlayer::eSignIn_Live)
+    {
+        char* pMem = new ((eMemType)35, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x155) char[0xC0];
+        int nObj = 0;
+        if (pMem != 0)
+            nObj = (int)sub_8241C078(pMem, 1, 1);
+        InitRefAt4((int)(pTop + *(int*)(*(int*)pTop + 8) + 0x34), nObj);
+    }
+    XUIFE_G_cServer_EnterState3(pTop + *(int*)(*(int*)pTop + 8));
+}
+
 // retail 82616AB0: PROVISIONAL name; when signed in to Live create the session object, then move to state 3
 void XUIFE_G_cServer_StartSession_82616AB0(char* pThis)
 {
@@ -30,7 +100,58 @@ void XUIFE_G_cServer_StartSession_82616AB0(char* pThis)
     }
 }
 
-extern void sub_82619560();
+extern char Glob_820E7460[]; // vbtable and vtables (retail addresses)
+extern char Glob_820ACECC[];
+extern char Glob_820E61E8[];
+extern char Glob_820E73F4[];
+extern char Glob_820E7400[];
+extern int g_n82DE44A8;      // retail 82DE44A8, instance counter
+extern void sub_8260F790(void* pThis, int a);
+extern void sub_8260FAD0(void* pThis, int a);
+extern void sub_8265DC68(void* pThis);
+extern void sub_8260B8D8(void* pThis, void* pArg);
+extern char* XUIFE_G_cServerSearch_ConstructFromResult_8269D758(char* pThis, const char* pSrc);
+
+// retail 82618878: PROVISIONAL name; inlined constructor with virtual bases, then creates the 0x68-byte server search
+char* XUIFE_G_cServer_Construct_82618878(char* pThis, void* pArg, const char* pResult)
+{
+    char* pSearch = 0;
+    *(void**)pThis = Glob_820E7460;
+    *(void**)(pThis + 0x278) = Glob_820ACECC;
+    *(void**)(pThis + 0x268) = Glob_820E61E8;
+    *(int*)(pThis + 0x26C) = 0;
+    ++g_n82DE44A8;
+    sub_8260F790(pThis + 0x274, 0);
+    sub_8260FAD0(pThis, 0);
+    char* pSub = pThis + 0x158;
+    *(void**)(pThis + *(int*)(*(int*)pThis + 4)) = Glob_820E73F4;
+    *(void**)(pThis + *(int*)(*(int*)pThis + 8)) = Glob_820E7400;
+    int nOffset = *(int*)(*(int*)pThis + 8);
+    *(int*)(pThis + nOffset - 4) = nOffset - 0x274;
+    sub_8265DC68(pSub);
+    sub_8260B8D8(pSub, pArg);
+    pThis[0x260] = 0;
+    char* pMem = new ((eMemType)52, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x3A9) char[0x68];
+    if (pMem != 0)
+        pSearch = XUIFE_G_cServerSearch_ConstructFromResult_8269D758(pMem, pResult);
+    *(char**)(pThis + 0x264) = pSearch;
+    return pThis;
+}
+
+extern void sub_8245A110(void* pVector, void* ppValue); // vector<T*>::push_back (retail 8245A110)
+
+// retail 82619560 - PROVISIONAL name: closes the current screen request (vtbl+0x24) and queues it on the list at +0x10.
+void XUIFE_G_cServer_ReleaseListener_82619560(char* pThis)
+{
+    char** ppItem = (char**)(pThis + 0xC);
+    if (*ppItem)
+    {
+        typedef void (*tVirtual)(void*);
+        (*(tVirtual**)*ppItem)[0x24 / 4](*ppItem);
+        sub_8245A110(pThis + 0x10, ppItem);
+        *ppItem = 0;
+    }
+}
 extern void* sub_826158B0(void* pMem, void* pArg, int b);
 extern void* sub_82615BE8(void* pMem, void* pArg, int b);
 
@@ -38,7 +159,7 @@ extern void* sub_82615BE8(void* pMem, void* pArg, int b);
 // virtual-base adjusted pointer at this+0xC
 void XUIFE_G_cServer_CreateScreen_82619278(char* pThis, char* pArg)
 {
-    sub_82619560();
+    XUIFE_G_cServer_ReleaseListener_82619560(pThis);
     unsigned int nMode = *(unsigned int*)(pArg + 0xF8);
     if (nMode < 1)
     {
@@ -65,10 +186,8 @@ void XUIFE_G_cServer_CreateScreen_82619278(char* pThis, char* pArg)
 }
 
 extern char Glob_820E7378[]; // vtables (retail addresses)
-extern char Glob_820E61E8[];
 extern char Glob_820E7310[];
 extern char Glob_820E7370[];
-extern int g_n82DE44A8;      // retail 82DE44A8, instance counter
 extern void sub_8260F790(void* pThis, int a);
 extern void sub_8265DC68(void* pThis);
 extern void sub_826150D0(void* pThis);
@@ -78,7 +197,7 @@ extern void sub_8260B8D8(void* pThis, void* pArg);
 // stored at this+0xC (0 when the allocation fails)
 void XUIFE_G_cServer_CreateScreen2_82619488(char* pThis, void* pArg)
 {
-    sub_82619560();
+    XUIFE_G_cServer_ReleaseListener_82619560(pThis);
     char* p = new ((eMemType)52, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x480) char[0x198];
     if (p == 0)
     {

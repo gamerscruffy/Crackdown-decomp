@@ -261,7 +261,30 @@ int cGameSessionManager_CheckSession()
 
 extern void SetGlobalAndCheck(int a);       // retail 82503730
 extern void sub_821350F0(int p, int n);     // retail 821350F0
-extern void sub_82284CB8(int p);            // retail 82284CB8
+extern void* sub_82284A90(void* pManager);              // retail 82284A90, declared only
+extern void sub_82289C18(void* pCamera, bool bEnable);  // retail 82289C18, declared only
+extern char* g_pUnknown82DE2574;                        // retail 82DE2574 (camera manager)
+
+// retail 82284CB8 - PROVISIONAL name: switch off every listed camera and activate the manager's chosen one (argument unused)
+void sub_82284CB8(int p)
+{
+    char* pManager = g_pUnknown82DE2574;
+    char* pNode = **(char***)(pManager + 0x104);
+    while (pNode != *(char**)(pManager + 0x104))
+    {
+        char* pCamera = *(char**)(pNode + 8);
+        if (*(int*)(pCamera + 0x1964) != 0)
+        {
+            *(int*)(pCamera + 0x1964) = 0;
+            sub_82289C18(pCamera, false);
+        }
+        pNode = *(char**)pNode;
+    }
+    char* pActive = (char*)sub_82284A90(pManager);
+    *(int*)(pActive + 0x1964) = 3;
+    sub_82289C18(pActive, true);
+    *(char**)(pManager + 0x110) = pActive;
+}
 extern int g_n82DE3F40;                     // retail 82DE3F40
 extern int g_n82DE2574;                     // retail 82DE2574
 // retail 823C5578 (PROVISIONAL name): swaps which of the two player refs (+0x418/+0x41C) is the active one and toggles bit 2 of their +0x150C object's flag byte (+0x88).

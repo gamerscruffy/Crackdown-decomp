@@ -7,7 +7,27 @@ extern const float g_f8206F394;
 extern const unsigned int* sub_82712760(const RWS::RWSGUID& guid, const char** ppType, int nUnknown,
                                         const char** ppName); // retail 82712760
 extern int sub_8294D538(const void* pArena, void*** pppResults, int nMax, unsigned int nType); // retail 8294D538
-extern bool sub_824B5538(const char* pName); // retail 824B5538 (tests the name for an "_lN_" LOD tag)
+extern "C" const char* __cdecl strstr(const char*, const char*);
+extern "C" char* __cdecl _strlwr(char*);
+extern void sub_82AB6918(char* pDst, const char* pSrc, unsigned int nCount); // retail 82AB6918 (strncpy)
+
+// retail 824B5538: non-zero when the name carries an "_lN_" LOD tag past "_l1_".
+int sub_824B5538(const char* pName)
+{
+    char sName[0x100];
+    sub_82AB6918(sName, pName, 0xFE);
+    sName[0xFE] = 0;
+    _strlwr(sName);
+    if (strstr(sName, "_l1_"))
+        return 0;
+    if (strstr(sName, "_l2_"))
+        return 1;
+    if (strstr(sName, "_l3_"))
+        return 2;
+    if (strstr(sName, "_l4_"))
+        return 3;
+    return strstr(sName, "_l5_") ? 4 : 0;
+}
 
 static unsigned int TransformingInt(const RWS::CAttributePacket& attr)
 {

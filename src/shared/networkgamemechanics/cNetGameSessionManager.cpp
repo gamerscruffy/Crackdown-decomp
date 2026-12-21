@@ -1,5 +1,6 @@
 // cNetGameSessionManager.cpp - z:\rtw\depts\prog\libraries\shared\networkgamemechanics\cNetGameSessionManager.cpp
 // Raw-offset pass: the manager/record layouts are not modeled yet. Names are PROVISIONAL.
+#include "rws/message.h"
 #include "networkcore/cNetComm.h"
 #include <string.h>
 #include "fundamental/Memory.h"
@@ -269,4 +270,24 @@ Fun_Runtime::RetVal* cNetGameSessionManager_SendNameRecordAA_82475950(Fun_Runtim
     *pOut = r;
     *(int*)(pThis + 4) += 0x108;
     return pOut;
+}
+
+extern void* g_pUnknown82DE267C;          // retail 82DE267C
+extern RWS::CEventId g_evUnknown8307100C; // retail 8307100C
+
+// retail 82389538 - PROVISIONAL name: resets the session's state, notifies every listener and sends a message.
+void sub_82389538(char* pObj)
+{
+    char* pList = (char*)g_pUnknown82DE267C + 0x2C090;
+    *(int*)(*(char**)(pObj + 0x274) + 0x10) = 0;
+    *(int*)(*(char**)(pObj + 0x274) + 0x20) = 0;
+    for (unsigned short i = 0; i < (*(void***)(pList + 4) ? *(void***)(pList + 8) - *(void***)(pList + 4) : 0); ++i)
+    {
+        void* pItem = (*(void***)(pList + 4))[i];
+        typedef void (*tVirtualC)(void* pThis);
+        (*reinterpret_cast<tVirtualC**>(pItem))[0xc / 4](pItem);
+    }
+    RWS::CMsg message(g_evUnknown8307100C, 0);
+    RWS::SendMsg(message);
+    pObj[0x1d5] = 1;
 }

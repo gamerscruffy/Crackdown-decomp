@@ -7,7 +7,26 @@
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "fundamental/Matrix.h"
 
-extern void sub_82137B68(void* pSlot); // retail 82137B68
+extern void sub_821CFDC0(void* pResult, void* pList, void* pNode); // retail 821CFDC0 (std::list erase), declared only
+
+// retail 82137B68 - PROVISIONAL name: erase from the +4 list every node whose +0x14 is zero
+void sub_82137B68(void* pSlot)
+{
+    char* p = (char*)pSlot;
+    char* pNode = **(char***)(p + 8);
+    while (pNode != *(char**)(p + 8))
+    {
+        if (*(int*)(pNode + 0x14) == 0)
+        {
+            char* pErase = pNode;
+            pNode = *(char**)pNode;
+            void* pResult;
+            sub_821CFDC0(&pResult, p + 4, pErase);
+        }
+        else
+            pNode = *(char**)pNode;
+    }
+}
 void ClearFlag8C(int p);               // retail 82137C10
 
 // retail 82131198: the factory for the prototype's class builds the object, which then gets streaming priorities.

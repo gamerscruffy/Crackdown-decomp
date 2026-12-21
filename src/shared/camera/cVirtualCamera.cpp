@@ -200,3 +200,28 @@ void cVirtualCamera::StopCamAnim()
         pManager->Post(pEvent);
     }
 }
+
+// retail 8228B440 - PROVISIONAL name: select a camera mode; mode 0x16 first drops the delegate node at +0x1D64.
+__declspec(noinline) void sub_8228B440(cVirtualCamera* pThis, int nValue)
+{
+    char* p = (char*)pThis;
+    if (nValue == 0x16)
+    {
+        char* pNode = p + 0x1D64;
+        if (*(void**)(pNode + 0xC) != 0)
+        {
+            *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+            *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+        }
+        *(void**)(pNode + 0xC) = 0;
+        *(float*)(p + 0x3B0) = 0.0f;
+    }
+    sub_8228BAB8(pThis, nValue);
+    int nMode = *(int*)(p + 0x196C);
+    if (nMode == 0 || nMode == 1 || (nMode >= 4 && nMode <= 9))
+        p[0x17A6] = 0;
+    if (nMode == 10 || nMode == 11)
+        p[0x17A6] = 1;
+    if (nMode != 8)
+        p[0x17A5] = 0;
+}

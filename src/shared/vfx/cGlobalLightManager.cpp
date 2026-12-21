@@ -40,6 +40,46 @@ public:
 // retail 82B40368: cGlobalLightManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGlobalLightManager_cNonGameBase(*cGlobalLightManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
+extern cGlobalLight* sub_823751D8(cGlobalLight* pLight);                 // retail 823751D8, readies a free light
+extern void sub_823760F8(void* pList, void* pWhere, cGlobalLight** ppLight); // retail 823760F8 (list insert)
+
+// retail 82375070 - PROVISIONAL name: takes a light from the factory ring embedded at +0x83AB0 and adds it to the list at +0x104.
+void cGlobalLightPool_Allocate_82375070(void* pManager, void** ppOut)
+{
+    char* p = (char*)pManager;
+    cGlobalLightFactory& factory = *(cGlobalLightFactory*)(p + 0x83AB0);
+    cGlobalLight* pLight = 0;
+    if (static_cast<unsigned int>(factory.m_nAllocated) < factory.m_nCapacity)
+    {
+        cGlobalLight* pFree = factory.m_apFree[factory.m_nTakeIndex];
+        cGlobalLight* pReady = pFree ? sub_823751D8(pFree) : 0;
+        factory.m_apFree[factory.m_nTakeIndex] = 0;
+        if (++factory.m_nTakeIndex >= factory.m_nCapacity)
+            factory.m_nTakeIndex = 0;
+        ++factory.m_nAllocated;
+        pLight = pReady;
+    }
+    *ppOut = pLight;
+    if (pLight)
+        sub_823760F8(p + 0x104, *(void**)(p + 0x108), (cGlobalLight**)ppOut);
+}
+
+// retail 82375128 - PROVISIONAL name: returns *ppLight to the factory and clears both it and its list node's value.
+void cGlobalLightPool_Release_82375128(void* pManager, void** ppLight)
+{
+    char* p = (char*)pManager;
+    if (!ppLight || !*ppLight)
+        return;
+    struct sNode { sNode* pNext; sNode* pPrev; void* pValue; };
+    sNode* pHead = *(sNode**)(p + 0x108);
+    sNode* pNode = pHead->pNext;
+    while (pNode != pHead && pNode->pValue != *ppLight)
+        pNode = pNode->pNext;
+    ((cGlobalLightFactory*)(p + 0x83AB0))->Free((cGlobalLight*)*ppLight);
+    pNode->pValue = 0;
+    *ppLight = 0;
+}
+
 // retail 82375E30
 void cGlobalLightFactory::Free(cGlobalLight* pLight)
 {
@@ -116,8 +156,7 @@ bool cGlobalLightManager::AddLight(cGlobalLight* pLight)
     return true;
 }
 
-// retail 823BEDD0 (shared pointer-vector erase helper, PROVISIONAL name; defined in the legacy files as Fn_823BEDD0)
-extern void EraseLightPointers(cGlobalLight*** ppEnd, cGlobalLight** pWhere, int nCount);
+extern void FixedVector_ErasePrefix_823BEDD0(int* pEnd, int nData, int nCount); // cNavigationAgent.cpp
 
 // PROVISIONAL name: the 12-byte per-light state at manager+0x4364 that RemoveLight resets (also see sLightSlots).
 struct sLightState
@@ -142,7 +181,7 @@ bool cGlobalLightManager::RemoveLight(cGlobalLight* pLight)
             if (pIt == m_ppLightsEnd)
                 --m_ppLightsEnd;
             else
-                EraseLightPointers(&m_ppLightsEnd, pIt, 1);
+                FixedVector_ErasePrefix_823BEDD0((int*)&m_ppLightsEnd, (int)pIt, 1);
             bFound = true;
             break;
         }

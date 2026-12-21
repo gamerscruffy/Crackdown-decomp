@@ -142,7 +142,7 @@ void* ParticleNodeConstruct_825F7AC0(void* pThis, void* pArg, void* pMem)
     return pMem;
 }
 
-extern void sub_825E9880(unsigned* pCursor, unsigned nBlock);
+void sub_825E9880(unsigned* pCursor, unsigned nBlock);
 extern void sub_825F4E28(unsigned nAddr, unsigned* pCursor);
 
 // retail 825F7BC8: fixes up a 0x54-byte node data block (base part, then two sub-blocks at +0x44/+0x4C)
@@ -168,6 +168,39 @@ void* ParticleNodeConstruct_825F7CC0(void* pThis, void* pArg, void* pMem)
 }
 
 extern void sub_825F4E88(unsigned nAddr, unsigned* pCursor);
+
+extern void sub_825F4DC0(unsigned nAddr, unsigned* pCursor);
+
+// retail 825EF058: fixes up a 0xD0-byte node data block: a word array, an optional array of 0x30-byte records
+// (+0x94 first, +0x98 last) and five sub-blocks.
+void ParticleNodeFixup_825EF058(unsigned* pCursor)
+{
+    const unsigned nBlock = (*pCursor + 0xF) & 0xFFFFFFF0;
+    *pCursor = nBlock + 0xD0;
+    *pCursor = (nBlock + 0xD3) & 0xFFFFFFFC;
+    const unsigned nWords = *(unsigned*)(nBlock + 4);
+    *(unsigned*)(nBlock + 0x90) = *pCursor;
+    *pCursor += nWords * 4;
+    const unsigned nRecords = *(unsigned*)(nBlock + 0x94);
+    if (nRecords)
+    {
+        *pCursor = (*pCursor + 0xF) & 0xFFFFFFF0;
+        *(unsigned*)(nBlock + 0x94) = *pCursor;
+        *pCursor = (*pCursor + nRecords * 0x30 - 0x21) & 0xFFFFFFF0;
+        *(unsigned*)(nBlock + 0x98) = *pCursor;
+        *pCursor += 0x30;
+    }
+    else
+    {
+        *(unsigned*)(nBlock + 0x98) = 0;
+        *(unsigned*)(nBlock + 0x94) = 0;
+    }
+    sub_825F4E88(nBlock + 0x9C, pCursor);
+    sub_825F4E88(nBlock + 0xA4, pCursor);
+    sub_825F4E28(nBlock + 0xAC, pCursor);
+    sub_825F4DC0(nBlock + 0xB4, pCursor);
+    sub_825F4DC0(nBlock + 0xBC, pCursor);
+}
 
 // retail 825F8168: fixes up a 0x44-byte node data block (sub-blocks at +0x1C..+0x3C)
 void ParticleNodeFixup_825F8168(void* pThis, unsigned* pCursor)
@@ -203,4 +236,139 @@ void* ParticleNodeFactoryCreate_825F7280()
         return pMem;
     }
     return 0;
+}
+
+extern void sub_825F4DC0(unsigned nAddr, unsigned* pCursor);
+
+// retail 825E9880 - PROVISIONAL name: relocates a particle node block, placing its arrays after the cursor.
+__declspec(noinline) void sub_825E9880(unsigned* pCursor, unsigned nBlock)
+{
+    sub_825F4DC0(nBlock + 4, pCursor);
+    unsigned* p = (unsigned*)nBlock;
+    unsigned nCount = p[0xc / 4];
+    if (nCount)
+    {
+        *pCursor = (*pCursor + 3) & ~3u;
+        p[0xc / 4] = *pCursor;
+        *pCursor = (*pCursor + nCount * 8 - 5) & ~3u;
+        p[0x10 / 4] = *pCursor;
+        *pCursor += 8;
+    }
+    else
+    {
+        p[0x10 / 4] = 0;
+        p[0xc / 4] = 0;
+    }
+    unsigned nWide = p[0x14 / 4];
+    if (nWide)
+    {
+        *pCursor = (*pCursor + 15) & ~15u;
+        p[0x14 / 4] = *pCursor;
+        *pCursor = (nWide * 48 + *pCursor - 0x21) & ~15u;
+        p[0x18 / 4] = *pCursor;
+        *pCursor += 0x30;
+    }
+    else
+    {
+        p[0x18 / 4] = 0;
+        p[0x14 / 4] = 0;
+    }
+    sub_825F4DC0(nBlock + 0x1c, pCursor);
+    sub_825F4DC0(nBlock + 0x24, pCursor);
+    sub_825F4E28(nBlock + 0x2c, pCursor);
+}
+
+extern float g_Unknown82C63FD0[]; // retail 82C63FD0
+// Keyframed parameter evaluators: sample a track at time t into *pOut (pCache holds the key position).
+extern void sub_825FDF88(float t, void* pTrack, void* pCache, float* pOut);
+extern void sub_825FE128(float t, void* pTrack, void* pCache, unsigned* pOut);
+extern void sub_825FE1D0(float t, void* pTrack, void* pCache, __vector4* pOut);
+extern void sub_825FE470(float t, void* pTrack, void* pCache, unsigned __int64* pOut);
+extern void sub_825FEDE8(float t, void* pTrack, void* pCache, void* pOut);
+
+#define NODE_BASE_UPDATE(pThis, dt, pAttr)                                                                         \
+    ((VFX::cParticleEffectNode*)(pThis))->VFX::cParticleEffectNode::Update(                                        \
+        dt, *(VFX::cParticleEffectNode::Attributes*)(pAttr))
+
+// PROVISIONAL names: Update overrides of unidentified node classes (vtable +0x4). Attributes: +0x70 age,
+// +0x90 flags. Each sets attributes for the node's children, then runs the base update.
+
+// retail 825E88E0
+void ParticleNodeUpdate_825E88E0(void* pThis, const float dt, void* pAttr)
+{
+    char* p = (char*)pThis;
+    char* a = (char*)pAttr;
+    const unsigned nSaved = *(unsigned*)(a + 0x7C);
+    sub_825FE128(*(float*)(a + 0x70), *(void**)(p + 0xC), p + 0x10, (unsigned*)(a + 0x7C));
+    NODE_BASE_UPDATE(pThis, dt, pAttr);
+    *(unsigned*)(a + 0x7C) = nSaved;
+}
+
+// retail 825EDAC8
+void ParticleNodeUpdate_825EDAC8(void* pThis, const float dt, void* pAttr)
+{
+    char* p = (char*)pThis;
+    char* a = (char*)pAttr;
+    const unsigned __int64 nSaved = *(unsigned __int64*)(a + 0x80);
+    sub_825FE470(*(float*)(a + 0x70), *(void**)(p + 0xC), p + 0x10, (unsigned __int64*)(a + 0x80));
+    NODE_BASE_UPDATE(pThis, dt, pAttr);
+    *(unsigned __int64*)(a + 0x80) = nSaved;
+}
+
+// retail 825E9138: scales attribute +0x88 by the sampled track
+void ParticleNodeUpdate_825E9138(void* pThis, const float dt, void* pAttr)
+{
+    char* p = (char*)pThis;
+    char* a = (char*)pAttr;
+    float fScale;
+    sub_825FDF88(*(float*)(a + 0x70), *(void**)(p + 0xC), p + 0x10, &fScale);
+    const float fSaved = *(float*)(a + 0x88);
+    *(float*)(a + 0x88) = fSaved * fScale;
+    NODE_BASE_UPDATE(pThis, dt, pAttr);
+    *(float*)(a + 0x88) = fSaved;
+}
+
+// retail 825EA6C8
+void ParticleNodeUpdate_825EA6C8(void* pThis, const float dt, void* pAttr)
+{
+    char* a = (char*)pAttr;
+    const float fAge = *(float*)(a + 0x70);
+    const unsigned nFlags = *(unsigned*)(a + 0x90);
+    const bool bOld = !(fAge < g_Unknown82C63FD0[5]);
+    NODE_BASE_UPDATE(pThis, dt, pAttr);
+    *(float*)(a + 0x70) = fAge;
+    if (bOld)
+        *(unsigned*)(a + 0x90) &= ~1u;
+    *(unsigned*)(a + 0x90) |= nFlags;
+}
+
+// retail 825EB818
+void ParticleNodeUpdate_825EB818(void* pThis, const float dt, void* pAttr)
+{
+    char* p = (char*)pThis;
+    char* a = (char*)pAttr;
+    __vector4 vValue;
+    vValue.x = 0.0f;
+    vValue.y = 0.0f;
+    vValue.z = 0.0f;
+    sub_825FE1D0(*(float*)(a + 0x70), *(void**)(p + 0x34), p + 0x38, &vValue);
+    *(__vector4*)(p + 0x20) = vValue;
+    sub_825FDF88(*(float*)(a + 0x70), *(char**)(p + 0x34) + 8, p + 0x3C, (float*)(p + 0x30));
+    *(__vector4*)(p + 0x10) = *(__vector4*)(a + 0x30);
+    NODE_BASE_UPDATE(pThis, dt, pAttr);
+}
+
+// retail 825F21F8: samples two tracks and keeps a copy of the attribute matrix
+void ParticleNodeUpdate_825F21F8(void* pThis, const float dt, void* pAttr)
+{
+    char* p = (char*)pThis;
+    char* a = (char*)pAttr;
+    *(unsigned*)(a + 0x90) |= 0x21;
+    sub_825FE128(*(float*)(a + 0x70), *(char**)(p + 0xA0) + 0x14, p + 0xA4, (unsigned*)(p + 0xD0));
+    sub_825FEDE8(*(float*)(a + 0x70), *(char**)(p + 0xA0) + 0x1C, p + 0xA8, p + 0xB0);
+    *(__vector4*)(p + 0x10) = *(__vector4*)(a + 0x00);
+    *(__vector4*)(p + 0x20) = *(__vector4*)(a + 0x10);
+    *(__vector4*)(p + 0x30) = *(__vector4*)(a + 0x20);
+    *(__vector4*)(p + 0x40) = *(__vector4*)(a + 0x30);
+    NODE_BASE_UPDATE(pThis, dt, pAttr);
 }

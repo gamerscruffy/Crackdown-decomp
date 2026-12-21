@@ -1,4 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\gamerenderer\cScreenCapture.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
+#include "fundamental/cParser.h"
 #include "cScreenCapture.h"
 #include "commandprocessor/cConsoleCommand.h"
 #include "fundamental/inplace.h"
@@ -13,13 +14,13 @@ extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); //
 extern Cmd::cConsoleCommand g_83077F70; // retail 83077F70
 extern void sub_823B1F08(void* pObject, wchar_t* pArgs); // retail 823B1F08
 extern Cmd::cConsoleCommand g_83077F90; // retail 83077F90
-extern void sub_823B1F28(void* pObject, wchar_t* pArgs); // retail 823B1F28
+extern void ConsoleCmd_setcapturetiling_823B1F28(void* pObject, wchar_t* pArgs); // retail 823B1F28
 extern Cmd::cConsoleCommand g_83077FB0; // retail 83077FB0
 extern void sub_823B2018(void* pObject, wchar_t* pArgs); // retail 823B2018
 extern Cmd::cConsoleCommand g_83077FD0; // retail 83077FD0
 extern void sub_823B2040(void* pObject, wchar_t* pArgs); // retail 823B2040
 extern Cmd::cConsoleCommand g_83077FF0; // retail 83077FF0
-extern void sub_823B2090(void* pObject, wchar_t* pArgs); // retail 823B2090
+extern void ConsoleCmd_capname_823B2090(void* pObject, wchar_t* pArgs); // retail 823B2090
 extern Cmd::cConsoleCommand g_83078010; // retail 83078010
 extern void sub_823B2150(void* pObject, wchar_t* pArgs); // retail 823B2150
 extern Cmd::cConsoleCommand g_83078030; // retail 83078030
@@ -56,10 +57,10 @@ cScreenCapture::cScreenCapture()
     new (pName) std::string;
     new (pFile) std::string;
     g_83077F70.Add(L"screencapture", sub_823B1F08, 0, L"Takes a screenshot", L"capture", true, 0);
-    g_83077F90.Add(L"setcapturetiling", sub_823B1F28, 0, L"Sets horizontal & vertical screen tiling for captures", L"capture", true, 0);
+    g_83077F90.Add(L"setcapturetiling", ConsoleCmd_setcapturetiling_823B1F28, 0, L"Sets horizontal & vertical screen tiling for captures", L"capture", true, 0);
     g_83077FB0.Add(L"stopmc", sub_823B2018, 0, L"Stops current movie capture", L"capture", true, 0);
     g_83077FD0.Add(L"startmc", sub_823B2040, 0, L"Starts movie capture", L"capture", true, 0);
-    g_83077FF0.Add(L"capname", sub_823B2090, 0, L"Sets capture base filename", L"capture", true, 0);
+    g_83077FF0.Add(L"capname", ConsoleCmd_capname_823B2090, 0, L"Sets capture base filename", L"capture", true, 0);
     g_83078010.Add(L"capforcefx", sub_823B2150, 0, L"Force special effects on for captures", L"capture", true, 0);
     g_83078030.Add(L"capdefaultfx", sub_823B2140, 0, L"Use ingame effect settings for captures", L"capture", true, 0);
     g_83078050.Add(L"resetfc", sub_823B2070, 0, L"Resets the frame counter for output filenames back to zero", L"capture", true, 0);
@@ -83,5 +84,52 @@ cScreenCapture::cScreenCapture()
         *(float*)(p + 0x30) = g_f83077F18;
         *(bool*)(p + 0x3c) = true;
         *(bool*)(p + 0x3d) = true;
+    }
+}
+
+// retail 823B1F28
+void ConsoleCmd_setcapturetiling_823B1F28(void* pObject, wchar_t* pArgs) // PROVISIONAL name
+{
+    if (g_p82DE26F0)
+    {
+        int nX = 0;
+        int nY = 0;
+        Fun_Runtime::cParser parser;
+        parser.InitString(pArgs);
+        if (!parser.HaveInt32(&nX))
+        {
+            nX = 1;
+            nY = 1;
+        }
+        else
+        {
+            int nSecond = parser.HaveInt32(&nY) ? nY : nX;
+            int nFirst = nX;
+            if (nFirst < 1)
+                nFirst = 1;
+            else if (nFirst > 30)
+                nFirst = 30;
+            if (nSecond < 1)
+                nSecond = 1;
+            else if (nSecond > 30)
+                nSecond = 30;
+            nX = nFirst;
+            nY = nSecond;
+        }
+        *(int*)((char*)g_p82DE26F0 + 0x28) = nX;
+        *(int*)((char*)g_p82DE26F0 + 0x2c) = nY;
+    }
+}
+
+// retail 823B2090
+void ConsoleCmd_capname_823B2090(void* pObject, wchar_t* pArgs) // PROVISIONAL name
+{
+    if (g_p82DE26F0)
+    {
+        Fun_Runtime::cParser parser;
+        parser.InitString(pArgs);
+        wchar_t aName[100];
+        if (parser.HaveString(aName, 100))
+            *(std::wstring*)((char*)g_p82DE26F0 + 0x44) = std::wstring(aName);
     }
 }

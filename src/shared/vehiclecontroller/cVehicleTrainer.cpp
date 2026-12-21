@@ -9,9 +9,26 @@
 #include <string>
 #include "fundamental/inplace.h"
 #include "fundamental/cParser.h"
+#include "physics/PhysicsDefaults.h"
 
 extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
-extern void* sub_824E8FF8(void* pThis); // retail 824E8FF8 (constructor of the object at +0x180)
+extern void* sub_824E9FA0(void* pThis);  // retail 824E9FA0 (base constructor), declared only
+extern char Vtbl_820B7F20[], Vtbl_8207B734[];
+
+// retail 824E8FF8: constructor of the object at cVehicleTrainer+0x180 (PROVISIONAL name)
+void* sub_824E8FF8(void* pThis)
+{
+    char* p = (char*)sub_824E9FA0(pThis);
+    *(void**)p = Vtbl_820B7F20;
+    *(float*)(p + 0x280) = g_Unknown82C626B0.m_fUnknown10;
+    *(float*)(p + 0x284) = g_Unknown82C626B0.m_fUnknown10;
+    *(float*)(p + 0x288) = g_Unknown82C626B0.m_fUnknown10;
+    *(float*)(p + 0x28C) = g_Unknown82C626B0.m_fUnknown10;
+    *(float*)(p + 0x290) = g_Unknown82C626B0.m_fUnknown10;
+    *(int*)(p + 0x2A0) = 0;
+    *(void**)(p + 0x294) = Vtbl_8207B734;
+    return p;
+}
 extern char Vtbl_8207B734[], Vtbl_820B81E0[], Vtbl_820D39B0[];
 extern float g_f82C626C4;            // retail 82C626C4
 extern float g_f82C63D5C;            // retail 82C63D5C

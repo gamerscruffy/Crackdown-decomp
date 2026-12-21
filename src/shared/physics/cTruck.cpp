@@ -76,7 +76,22 @@ bool cTruck::EnterPhysicalState()
     return bResult;
 }
 
-extern void sub_824CF5B0(void* pThis);
+extern void sub_82987B38(void* pEntity);                               // retail 82987B38, declared only
+extern void sub_82981920(void* pResult, void* pWorld, void* pEntity); // retail 82981920 (remove from world), declared only
+extern void* g_pUnknown82DE3EEC;                                       // retail 82DE3EEC (physics world)
+
+// retail 824CF5B0 - PROVISIONAL name: remove the entity at +0x1BA0 from the world and forget it
+void sub_824CF5B0(void* pThis)
+{
+    void*& pEntity = *(void**)((char*)pThis + 0x1BA0);
+    if (pEntity != 0)
+    {
+        sub_82987B38(pEntity);
+        char aResult[0x10];
+        sub_82981920(aResult, g_pUnknown82DE3EEC, pEntity);
+        pEntity = 0;
+    }
+}
 extern void sub_824C74F8(void* pThis, float fDeltaTime);
 
 // retail 824CD2A8 (vtable +0x58)

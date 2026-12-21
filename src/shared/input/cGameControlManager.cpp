@@ -76,3 +76,37 @@ void cGameControlManager::ResetDeviceSlots()
         } while (n != 0);
     }
 }
+
+extern void sub_8240C300(void* p);
+extern void sub_8240D128(void* p);
+extern void sub_8240D0B8(void* p);
+extern void sub_8240D310(void* p);
+extern void sub_8240DCC0(void* p);
+extern char Vtbl_820A1B44[], Vtbl_820E62D4[], Vtbl_820AB04C[], Vtbl_820AB064[], Vtbl_820AB070[];
+
+// retail 8240D9F8: cGameControlManager constructor.
+int sub_8240D9F8(void* pMem)
+{
+    char* p = (char*)pMem;
+    *(int*)(p + 4) = 1;
+    *(char**)(p + 8) = Vtbl_820A1B44;
+    *(char**)(p + 0xC) = Vtbl_820E62D4;
+    *(int*)(p + 0x10) = 0;
+    *(char**)p = Vtbl_820AB04C;
+    *(char**)(p + 8) = Vtbl_820AB064;
+    *(char**)(p + 0xC) = Vtbl_820AB070;
+    int i;
+    for (i = 0; i < 2; ++i) sub_8240C300(p + 0x20 + i * 0x780);
+    for (i = 0; i < 2; ++i) sub_8240C300(p + 0xF20 + i * 0x780);
+    for (i = 0; i < 2; ++i) sub_8240C300(p + 0x1E20 + i * 0x780);
+    for (i = 0; i < 2; ++i) sub_8240C300(p + 0x2D20 + i * 0x780);
+    sub_8240D128(p + 0x3C28);
+    sub_8240D128(p + 0x43B4);
+    sub_8240D0B8(p + 0x4B40);
+    sub_8240D0B8(p + 0x52D0);
+    sub_8240D310(p + 0x5A60);
+    sub_8240D310(p + 0x5B60);
+    *(int*)(p + 0x14) = 0;
+    sub_8240DCC0(p);
+    return (int)p;
+}

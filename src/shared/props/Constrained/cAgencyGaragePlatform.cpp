@@ -98,12 +98,12 @@ cNonGameBase* cAgencyGaragePlatform::SpawnFromPrototype(GOM::cObjectPrototype* p
     return 0;
 }
 
-extern bool sub_82523120(void* pThis);
+extern bool cMovingPlatform_ResetWithChild_82523120(void* pThis);
 
 // retail 82530220 (vtable +0x1C)
 bool cAgencyGaragePlatform::EnterPhysicalState()
 {
-    bool bResult = sub_82523120(this);
+    bool bResult = cMovingPlatform_ResetWithChild_82523120(this);
     typedef void (*tVirtual28C)(cAgencyGaragePlatform* pThis, int a, int b, int c);
     (*reinterpret_cast<tVirtual28C**>(this))[0x28c / 4](this, 8, 1, 1);
     return bResult;

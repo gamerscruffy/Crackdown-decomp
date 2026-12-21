@@ -90,8 +90,34 @@ void AI_cExitVehicleAgent_Update_821A9DE0(char* pThis)
 extern char sub_824DED60(void* pBody);
 extern char sub_82483C88(void* pBody); // cBody::IsUpsideDown
 extern char sub_824D8E08(void* pBody, void* pVeh, int nSeat);
-extern char sub_824D9038(void* pBody, void* pVeh, int nSeat);
 extern int sub_824DA028(void* pBody, int nSeat);
+extern int sub_824DFC00(char* pChar); // retail 824DFC00
+extern char* g_pUnknown82DE2674;
+extern unsigned int g_nUnknown8307107C;
+
+// retail 824D9038 - PROVISIONAL name: is the seat that sub_824DA028 pairs with nSeat held by an occupant (+0xC40) that can be
+// displaced (not attached, not sub_824DFC00, and seated more than 5 ticks ago)?
+char AI_cExitVehicleAgent_IsSeatBlocked_824D9038(void* pBody, void* pVeh, int nSeat)
+{
+    char* p = (char*)pBody;
+    int nOther = sub_824DA028(pBody, nSeat);
+    int nCount = (int)(*(char**)(p + 0xC30) - (p + 0xC30) - 0x10) >> 2;
+    if (nCount > nOther)
+    {
+        char* pChar = *(char**)(p + 0xC40 + nOther * 4);
+        if (pChar)
+        {
+            char* pAttached = *(char**)(pChar + 0xBC);
+            if ((!pAttached || !(pAttached - 0x20)) && sub_824DFC00(pChar) == 0)
+            {
+                unsigned int nNow = g_pUnknown82DE2674 ? g_nUnknown8307107C : 0;
+                if (*(unsigned int*)pChar + 5 < nNow)
+                    return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 // retail 821A9C80 - PROVISIONAL name: can the character exit now? Always true after 4 retries (+0x70); else checks the body/seat state.
 char AI_cExitVehicleAgent_CanExit_821A9C80(char* pThis)
@@ -116,7 +142,7 @@ char AI_cExitVehicleAgent_CanExit_821A9C80(char* pThis)
             int nSeat = *(unsigned char*)(pVeh + 0x155E);
             if (sub_824D8E08(pBody, pVeh, nSeat) != 0)
                 return 1;
-            if (sub_824D9038(pBody, pVeh, nSeat) != 0)
+            if (AI_cExitVehicleAgent_IsSeatBlocked_824D9038(pBody, pVeh, nSeat) != 0)
             {
                 int nAlt = sub_824DA028(pBody, nSeat);
                 if (sub_824D8E08(pBody, pVeh, nAlt) != 0)

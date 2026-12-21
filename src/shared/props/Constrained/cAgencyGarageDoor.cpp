@@ -91,13 +91,13 @@ void cAgencyGarageDoorPrototype::HandleAttributes(const RWS::CAttributePacket& a
 }
 
 #include <vectorintrinsics.h>
-extern bool sub_82523120(void* pThis);
+extern bool cMovingPlatform_ResetWithChild_82523120(void* pThis);
 extern __vector4 g_avUnknown82C62E50[];
 
 // retail 8252E480 (vtable +0x1C)
 bool cAgencyGarageDoor::EnterPhysicalState()
 {
-    bool bResult = sub_82523120(this);
+    bool bResult = cMovingPlatform_ResetWithChild_82523120(this);
     typedef char* (*tPartFn)(void*);
     char* pPart = (*reinterpret_cast<tPartFn**>(this))[0x260 / 4](this);
     *reinterpret_cast<float*>(*reinterpret_cast<char**>(pPart + 0x50) + 0xB8) = 4.0f;

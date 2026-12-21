@@ -157,7 +157,20 @@ extern Fun_Runtime::Mtx sub_821305A0(const cSpawnPoint* pThis); // retail 821305
 extern void sub_8239E560(void* pList, const sSpawnPlacement& entry); // retail 8239E560
 extern struct sAgencyGarageList* cAgencyGaragePlatform_GetList(); // retail 82133048
 extern void sub_825303E8(void* pList, const XMFLOAT4A* pPos); // retail 825303E8
-extern void sub_82530360(void* pList);                        // retail 82530360
+// retail 82530360 - PROVISIONAL name: call every function in the list's +0x14..+0x18 array
+void sub_82530360(void* pList)
+{
+    typedef void (*tFunction)();
+    tFunction* pIt = *(tFunction**)((char*)pList + 0x14);
+    if (*(tFunction**)((char*)pList + 0x18) - pIt != 0)
+    {
+        do
+        {
+            (*pIt)();
+            ++pIt;
+        } while (*(tFunction**)((char*)pList + 0x18) - pIt != 0);
+    }
+}
 extern void sub_82139D80(void* pList, cSpawnPoint* const& pSpawnPoint); // retail 82139D80
 extern void sub_82137120(void* pContainer, cSpawnPoint* pSpawnPoint);   // retail 82137120
 

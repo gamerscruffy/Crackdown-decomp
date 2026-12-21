@@ -8,6 +8,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
+#include <string.h>
+#include "fundamental/Matrix.h"
 
 namespace GDb
 {
@@ -25,11 +27,26 @@ void sub_82289C18(void* pCamera, bool bEnable);
 void sub_823C54D0(void* pObject, bool bEnable);
 void sub_8239E408();
 void sub_823A1648(int nMode);
-void sub_82505020();
 void sub_82510FF8(void* pPopulation, int nUnused);
 void sub_82566258(int nPhase);
 
 extern void* g_pAnimcamObject;                // retail 82DE2574 (cDebugConsoleCommands3.cpp)
+
+extern int sub_82387280();                                      // retail 82387280
+extern void* sub_82284BE0(void* pObj);                          // retail 82284BE0
+extern Fun_Runtime::Mtx sub_8213C980(const Fun_Runtime::Mtx& m); // retail 8213C980
+extern char* g_pUnknown82D990A8;
+
+// retail 82505020 - PROVISIONAL name: copies the player's transform (through 8213C980) into the camera object's +0x160 matrix.
+void DebugConsole_CopyPlayerTransform_82505020()
+{
+    if (!sub_82387280() || !g_pAnimcamObject || !sub_82284BE0(g_pAnimcamObject) || !g_pUnknown82D990A8)
+        return;
+    void* pPlayer = sub_82284BE0(g_pAnimcamObject);
+    typedef const Fun_Runtime::Mtx& (*tGetTransform)(void*);
+    Fun_Runtime::Mtx m = sub_8213C980((*(tGetTransform**)pPlayer)[0x150 / 4](pPlayer));
+    memcpy(g_pUnknown82D990A8 + 0x160, &m, sizeof(m));
+}
 extern int g_nDesiredFPS;                     // retail 82BAA330 (cDebugConsoleCommands3.cpp)
 extern const wchar_t* g_apShadowModeNames[];  // retail 82CFF144 (not decompiled yet)
 extern float g_fTimeOfDay;                    // retail 82BA7ACC (not decompiled yet)
@@ -587,7 +604,7 @@ void ConsoleCmd_helicam(void* /*pObject*/, wchar_t* /*pArgs*/)
     if (g_pHelicamBlocker == 0)
     {
         g_bHelicam = !g_bHelicam;
-        sub_82505020();
+        DebugConsole_CopyPlayerTransform_82505020();
         GDb::ConsoleOutput(L"HeliCam mode %s", g_bHelicam ? L"ON" : L"OFF");
     }
 }

@@ -6,7 +6,22 @@ extern bool sub_82356FC8(cEquipmentInventory* pThis, char* pItem); // retail 823
 extern char* sub_823578E8(cEquipmentInventory* pThis);        // retail 823578E8, declared only
 
 extern void sub_8236AE88(char* pBlock);                       // retail 8236AE88, declared only
-extern void sub_8236AEF8(char* pBlock);                       // retail 8236AEF8, declared only
+extern void sub_823C7310(void* pPool, void* pNode); // retail 823C7310, declared only
+
+// retail 8236AEF8 - PROVISIONAL name: return every list node to the pool at +4 and empty the list
+void sub_8236AEF8(char* pBlock)
+{
+    char* pNode = *(char**)(pBlock + 8);
+    while (pNode != 0)
+    {
+        char* pNext = *(char**)(pNode + 4);
+        sub_823C7310(*(void**)(pBlock + 4), pNode);
+        pNode = pNext;
+    }
+    *(int*)(pBlock + 0x10) = 0;
+    *(int*)(pBlock + 0xC) = 0;
+    *(int*)(pBlock + 8) = 0;
+}
 
 extern int sub_823566A8(cEquipmentInventory* pThis, char* pObj); // retail 823566A8, declared only
 extern int* sub_8246DEF8(char* pBlock);                       // retail 8246DEF8, declared only (allocates a list node)

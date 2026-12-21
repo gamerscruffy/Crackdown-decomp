@@ -67,6 +67,38 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCheckPointMission_cMission(
 
 // S151 batch3 functions without a modelled class yet: free functions named by retail address.
 void sub_82201968(char* p);
+extern int sub_821EA660(void* pObj);         // retail 821EA660
+extern char sub_822032D0(void* pObj);        // retail 822032D0
+extern void sub_82392140(void* pObj);        // retail 82392140 (cNonGameBase::Unknown82392140)
+extern float g_fUnknown83071084;             // retail 83071084
+
+// retail 82201968: tells the script to compress, then retires the live checkpoint objects.
+void sub_82201968(char* p)
+{
+    ((cScriptHost*)(p - 0x1C))->CallMethod("OnCompress", "");
+    char* pTracker = *(char**)(p + 0x84);
+    if (pTracker && (*(int*)(pTracker + 0x14) == 2 || *(int*)(pTracker + 0x14) == 4))
+        sub_821EA660(pTracker);
+    char** pIt = *(char***)(p + 0xA0);
+    char** pEnd = *(char***)(p + 0xA4);
+    for (; pIt != pEnd; ++pIt)
+    {
+        char* e = *pIt;
+        void* pObj = *(void**)(e + 0x60);
+        if (!pObj)
+            continue;
+        if (sub_822032D0(e))
+            sub_82392140(*(void**)(e + 0x60));
+        else
+        {
+            pObj = *(void**)(e + 0x60);
+            typedef void (*tSet)(void*, int);
+            (*(tSet**)pObj)[0xCC / 4](pObj, 2);
+            *(int*)(e + 0x64) |= 0x800;
+        }
+    }
+    *(float*)(p + 0x94) = g_fUnknown83071084;
+}
 // retail 8220E740
 void sub_8220E740(char* p)
 {

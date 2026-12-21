@@ -7,7 +7,27 @@
 // retail 82B205D0: static initialiser registering the class with the RWS class factory (object 830710EF).
 RWS_REGISTERCLASS(cJammerZone, 0xC0);
 
-extern void sub_8238E390(void* pThis, const RWS::CAttributePacket& attr); // retail 8238E390 (zone base attribute handler, shared with cRollItGoalZone)
+struct sZoneMtx
+{
+    __vector4 v[4];
+};
+extern sZoneMtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
+
+// retail 8238E390: zone base attribute handler, shared with cRollItGoalZone.
+void sub_8238E390(void* pThis, const RWS::CAttributePacket& attr)
+{
+    RWS::CAttributeCursor cursor;
+    cursor.m_pEntry = &attr;
+    cursor.m_pTag = "CSystemCommands";
+    cursor.Step(0);
+    while (!cursor.IsFinished())
+    {
+        if (cursor.m_pEntry->m_nType == 1)
+            *(sZoneMtx*)((char*)pThis + 0x30) = sub_8213BB60(*cursor.m_pEntry);
+        cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+        cursor.Step(1);
+    }
+}
 extern char* sub_82AB6918(char* pDst, const void* pSrc, unsigned int nCount); // retail 82AB6918 (strncpy)
 
 extern char Vtbl_82080E3C[]; // retail 82080E3C (CEventHandler)

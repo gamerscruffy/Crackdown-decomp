@@ -71,8 +71,50 @@ extern void sub_82263028(void* p, float f1, int n, float f2, float f3, float f4,
                          float f8, float f9, float f10, float f11);      // retail 82263028
 extern void sub_82262F18(void* p, float f1, int n, float f2, float f3, float f4, float f5, float f6, float f7, int m,
                          float f8, float f9, float f10, float f11);      // retail 82262F18
-extern void sub_82256F20(void* pA, void* pB, float f);                    // retail 82256F20
-extern void sub_82256E60(void* pA, void* pB, float f);                    // retail 82256E60
+struct XAudioEffectData { void* pData; int nSize; };
+extern "C" int XAudioVoice_SetEffectParam(void* pVoice, int nStage, int nEffect, int nType, const void* pValue);
+extern void* g_pUnknown82D3368C; // retail 82D3368C (XAudio voice)
+extern float g_f82BAA564;
+extern float g_f82DE2430;
+extern char g_b82BAA608;
+extern void* g_p82DE2434;
+extern void* g_p82DE2438;
+extern void* g_p82DE243C;
+extern void* g_p82DE2440;
+extern char g_b82BAA694[0x30];
+extern char g_b82BAA664[0x30];
+
+// retail 82256E60 - PROVISIONAL name: stores a voice effect's setup and applies it (48-byte parameter block on effect 0, then the wet level).
+void cAudioSystemProfile_ApplyEffect_82256E60(void* pA, void* pB, float f)
+{
+    g_f82DE2430 = g_f82BAA564;
+    g_b82BAA608 = 0;
+    g_p82DE2434 = pA;
+    g_p82DE243C = pB;
+    memcpy(g_b82BAA694, pB, 0x30);
+    XAudioEffectData data;
+    data.pData = g_b82BAA694;
+    data.nSize = 0x30;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 0, 3, &data);
+    float fLevel = g_f82BAA564;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 2, 1, &fLevel);
+}
+
+// retail 82256F20 - PROVISIONAL name: stores a voice effect's setup and applies it (48-byte parameter block on effect 1, then the wet level).
+void cAudioSystemProfile_ApplyEffect_82256F20(void* pA, void* pB, float f)
+{
+    g_f82DE2430 = g_f82BAA564;
+    g_b82BAA608 = 1;
+    g_p82DE2438 = pA;
+    g_p82DE2440 = pB;
+    memcpy(g_b82BAA664, pB, 0x30);
+    XAudioEffectData data;
+    data.pData = g_b82BAA664;
+    data.nSize = 0x30;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 1, 3, &data);
+    float fLevel = g_f82BAA564;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 2, 1, &fLevel);
+}
 
 // PROVISIONAL names: the audio system's global settings, curves and curve pointers, named by retail address.
 extern char g_b82D7A510[]; // retail 82D7A510 (0x120 bytes of mixer settings)
@@ -635,8 +677,8 @@ void cAudioSystemProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             sub_82262F18(s + 0xf0, g_f82BAA560, g_n82BAA568, g_f82BAA56C, g_f82E4E7A0, g_f82E4E7A4, g_f82E4E7A8,
                          g_f82E4E7AC, g_f82E4E7B0, g_n82BAA570, g_f82BAA574, g_f82E4E7B4, g_f82E4E7B8, g_f82E4E7BC);
         if (g_c82BAA55D != 0)
-            sub_82256F20(s + 0x60, s, g_f82BAA564);
+            cAudioSystemProfile_ApplyEffect_82256F20(s + 0x60, s, g_f82BAA564);
         else
-            sub_82256E60(s + 0x90, s + 0x30, g_f82BAA564);
+            cAudioSystemProfile_ApplyEffect_82256E60(s + 0x90, s + 0x30, g_f82BAA564);
     }
 }

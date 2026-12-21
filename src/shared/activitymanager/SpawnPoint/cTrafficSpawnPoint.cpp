@@ -42,7 +42,28 @@ extern int g_nSpawnPointCounter_82BAAC00; // retail 82BAAC00 (PROVISIONAL name)
 struct sRaw_82134008 { char b[0x70]; };
 extern void sub_821346D8(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 821346D8
 extern void sub_82133D80(void* pSpawnPoint, const RWS::CAttributePacket& attr); // retail 82133D80
-extern void sub_82134290(void* pSpawnPoint); // retail 82134290
+extern void* g_p82DE2368;            // retail 82DE2368
+extern float g_fUnknown82073118;     // retail 82073118 (quaternion scale)
+extern void* sub_821C4F98(void* pManager, const void* pPos, const float* pDir); // retail 821C4F98
+
+// retail 82134290: looks up the nearest node along the spawn point's forward axis.
+void sub_82134290(void* pSpawnPoint)
+{
+    char* p = (char*)pSpawnPoint;
+    __int64 nNode = *(__int64*)(p + 0x60);
+    if (nNode != 0 && nNode != 999999)
+        return;
+    const float* q = (const float*)(p + 0x20);
+    float s = g_fUnknown82073118;
+    float x = q[0] * s, y = q[1] * s, z = q[2] * s, w = q[3] * s;
+    __declspec(align(16)) float aDir[4];
+    aDir[0] = w * y + z * x;
+    aDir[1] = z * y - w * x;
+    aDir[2] = 1.0f - x * x - y * y;
+    void* pFound = sub_821C4F98(*(void**)((char*)g_p82DE2368 + 0x158), p + 0x10, aDir);
+    if (pFound)
+        *(__int64*)(p + 0x60) = *(__int64*)((char*)pFound + 0x10);
+}
 // ORIGINAL BUG (probable): the object is constructed and registered, but 0 is returned.
 RWS::CAttributeHandler* cTrafficSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) // retail 82134008
 {

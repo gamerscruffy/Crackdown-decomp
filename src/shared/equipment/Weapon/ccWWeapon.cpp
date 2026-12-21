@@ -141,14 +141,15 @@ void cCWWeapon::InitFromPrototype(const cGameBasePrototype* pPrototype)
     *(int*)(p + 0x520) = *(const int*)(pProto + 0x248);
 }
 
-extern Fun_Runtime::RetVal sub_82353BF8(void* pThis, cObjectPrototypeUnknown* pPrototype);
+namespace GOM { class cObjectPrototype; }
+extern Fun_Runtime::RetVal sub_82353BF8(void* pThis, GOM::cObjectPrototype* pPrototype);
 extern Fun_Runtime::RetVal g_Ret8306A0F4;
 extern Fun_Runtime::RetVal g_Ret82C3E148;
 
 // retail 823600B0 (vtable +0x44)
 Fun_Runtime::RetVal cCWWeapon::Init(cObjectPrototypeUnknown* pPrototype)
 {
-    if (sub_82353BF8(this, pPrototype).m_nCode == g_Ret8306A0F4.m_nCode)
+    if (sub_82353BF8(this, reinterpret_cast<GOM::cObjectPrototype*>(pPrototype)).m_nCode == g_Ret8306A0F4.m_nCode)
     {
         char* pThis = reinterpret_cast<char*>(this);
         const char* pData = *reinterpret_cast<char**>(pThis + 0x98);
@@ -161,4 +162,41 @@ Fun_Runtime::RetVal cCWWeapon::Init(cObjectPrototypeUnknown* pPrototype)
         return g_Ret8306A0F4;
     }
     return g_Ret82C3E148;
+}
+
+#include <string.h>
+
+extern void sub_82368B20(void* pThis); // cWeapon default constructor
+extern char Glob_8209AA68[], Glob_8209AF94[], Glob_8209AFAC[], Glob_8209AFC4[];
+extern char Glob_8209AFCC[], Glob_8209AFE4[], Glob_8209AFF0[], Glob_8209B024[];
+extern const float g_fWeaponDefault_82C3E12C;
+extern const __int64 g_nWeaponDefault_82C430D8;
+
+// retail 8235FD90 - PROVISIONAL name: ccWWeapon constructor (raw offsets; base chain unmodelled).
+char* ccWWeapon_Construct_8235FD90(char* pThis)
+{
+    sub_82368B20(pThis);
+    *(void**)pThis = Glob_8209AA68;
+    *(void**)(pThis + 0x18) = Glob_8209AF94;
+    *(void**)(pThis + 0x20) = Glob_8209AFAC;
+    *(void**)(pThis + 0x314) = Glob_8209B024;
+    *(void**)(pThis + 0x34) = Glob_8209AFC4;
+    *(void**)(pThis + 0x40) = Glob_8209AFCC;
+    *(void**)(pThis + 0x1a0) = Glob_8209AFE4;
+    *(void**)(pThis + 0x2d0) = Glob_8209AFF0;
+    for (int i = 0; i < 4; ++i)
+        ((float*)(pThis + 0x530))[i] = g_fWeaponDefault_82C3E12C;
+    *(int*)(pThis + 0x540) = 0;
+    *(int*)(pThis + 0x544) = 0;
+    *(int*)(pThis + 0x550) = 0;
+    *(unsigned char*)(pThis + 0x554) = 0xff;
+    float* m = (float*)(pThis + 0x560);
+    m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+    m[4] = 0.0f; m[5] = 1.0f; m[6] = 0.0f;
+    m[8] = 0.0f; m[9] = 0.0f; m[10] = 1.0f;
+    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
+    *(__int64*)(pThis + 0x550) = g_nWeaponDefault_82C430D8;
+    *(int*)(pThis + 0x548) = 0;
+    *(int*)(pThis + 0x54c) = 0;
+    return pThis;
 }

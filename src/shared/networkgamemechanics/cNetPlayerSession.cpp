@@ -1,5 +1,7 @@
 // cNetPlayerSession.cpp - z:\rtw\depts\prog\libraries\shared\networkgamemechanics\cNetPlayerSession.cpp
 // Raw-offset pass: the session object layout is not modeled yet. Names are PROVISIONAL.
+#include "character/cActionMsg.h"
+extern void cActionManager_SendMessage_822D67C0(char* pThis, sActionMsg* pMsg, int nKind); // cActionManager.cpp
 #include "networkcore/cNetComm.h"
 #include <string.h>
 #include "fundamental/Memory.h"
@@ -8,7 +10,25 @@
 #include "commandprocessor/cCommandProcessor.h"
 
 extern int memcpy_s_82AB61F0(void* pDst, unsigned int nDstSize, const void* pSrc, unsigned int nCount); // retail 82AB61F0, declared only
-extern void sub_824681E0(void* pRetOut, void* pComm, int nType, int nNetID, void* pMessage, int nSize);  // retail 824681E0, declared only
+extern void sub_82465390(int* pRetOut, void* pConn, int nType, int nNetID, void* pMessage, int nSize); // retail 82465390, declared only
+extern char* g_pSessionOwner_82DE3EA0; // retail 82DE3EA0
+extern int g_nSendOk_8308DEBC;         // retail 8308DEBC
+
+// retail 824681E0 - sends to every connection; stops at the first failure. pComm is unused.
+void cNetComm_SendToAll_824681E0(void* pRetOut, void* pComm, int nType, int nNetID, void* pMessage, int nSize) // PROVISIONAL name
+{
+    for (char* pNode = *(char**)(g_pSessionOwner_82DE3EA0 + 0x2bc); pNode; pNode = *(char**)(pNode + 4))
+    {
+        int nResult;
+        sub_82465390(&nResult, *(void**)(pNode + 0xc), nType, nNetID, pMessage, nSize);
+        if (nResult < 0)
+        {
+            *(int*)pRetOut = nResult;
+            return;
+        }
+    }
+    *(int*)pRetOut = g_nSendOk_8308DEBC;
+}
 extern char* g_pVoiceSource_82DE27E4;  // DAT_82DE27E4
 extern int g_nVoiceSeq_835AA820;       // DAT_835AA820
 extern void sub_82467BF0(void* pRetOut, void* pComm, int nMsgId, int nType, int nNetID, void* pMessage, int nSize); // cNetCommManager::SendMsgTo, retail 82467BF0, declared only
@@ -35,7 +55,40 @@ extern void sub_82AB6918(char* pDst, char* pSrc, int nLen);     // retail 82AB69
 extern unsigned int g_u_82C3E470;                               // default id when the owner has no +0xBC entry
 typedef void* (*NetSessVfn_t)(void* pThis);
 extern int g_nSessionOk_8309153C;        // DAT_8309153C
-extern void sub_824634D8(char* pThis);   // retail 824634D8, declared only (base reset)
+// retail 824634D8: base reset.
+void sub_824634D8(char* pThis)
+{
+    *(float*)(pThis + 0x4C) = 0.0f;
+    *(int*)(pThis + 0x30) = 0;
+    *(int*)(pThis + 0x40) = 0;
+    *(int*)(pThis + 0x44) = 0;
+    pThis[0x1C] = 1;
+    *(int*)(pThis + 0x48) = 0;
+    pThis[0x23] = 0;
+    pThis[0x1D] = 0;
+    pThis[0x1E] = 0;
+    pThis[0x26] = 0;
+    pThis[0x24] = 0;
+    *(int*)(pThis + 0x3C) = 0;
+    pThis[0x25] = 0;
+    pThis[0x1F] = 0;
+    pThis[0x20] = 0;
+    pThis[0x21] = 0;
+    *(int*)(pThis + 0x28) = 0;
+    *(int*)(pThis + 0x2C) = 0;
+    memset(pThis + 0x58, 0, 0xA0);
+    int* pSlots = (int*)(pThis + 0xF8);
+    for (int i = 0; i < 10; ++i)
+        pSlots[i] = 0;
+    *(int*)(pThis + 0x4) = 0;
+    *(int*)(pThis + 0x8) = 0;
+    *(int*)(pThis + 0x10) = 0;
+    *(int*)(pThis + 0x14) = 0;
+    *(int*)(pThis + 0xC) = 0;
+    *(int*)(pThis + 0x34) = 0;
+    *(int*)(pThis + 0x38) = 0;
+    pThis[0x22] = 0;
+}
 extern char* g_pGameSettings_82DE2674;   // DAT_82DE2674
 
 extern const float g_f820722CC; // retail 820722CC (1.0f)
@@ -44,8 +97,52 @@ extern void sub_82462E60(const void* pSrc, float* pMatrix); // retail 82462E60 (
 extern void sub_822DB680(void* pBlock);                    // retail 822DB680, declared only
 extern void sub_822BA7A0(void* pObj, const float* pMatrix); // retail 822BA7A0, declared only
 extern void sub_82576040(void* pDst, void* pSrc);          // retail 82576040, declared only
-extern void sub_822D9488(void* pBlock);                    // retail 822D9488, declared only
-extern void sub_822D93D8(void* pBlock, void* pLinked, int nFlag); // retail 822D93D8, declared only
+extern float g_afUnknown8306F480[];
+extern char Glob_82089DB4[]; // action message vtable
+
+struct sActionMsgLinked // PROVISIONAL name
+{
+    const void* m_pType;     // +0x00
+    unsigned m_n04;          // +0x04
+    unsigned char m_b08;     // +0x08
+    unsigned char m_b09;     // +0x09
+    unsigned char m_bStatus; // +0x0A (0 on success)
+    unsigned char m_b0B;     // +0x0B
+    float m_afVector[4];     // +0x10
+    int m_nFlag;             // +0x20
+    void* m_pLinked;         // +0x24
+};
+
+// Shared body of 822D9488 / 822D93D8.
+static __forceinline char cActionLink_Send(void* pBlock, void* pLinked, int nFlag, unsigned char nStatus)
+{
+    sActionMsgLinked msg;
+    msg.m_afVector[0] = g_afUnknown8306F480[0];
+    msg.m_afVector[1] = g_afUnknown8306F480[1];
+    msg.m_afVector[2] = g_afUnknown8306F480[2];
+    msg.m_afVector[3] = 1.0f;
+    msg.m_pType = Glob_82089DB4;
+    msg.m_nFlag = nFlag;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_pLinked = pLinked;
+    msg.m_b08 = 5;
+    msg.m_bStatus = nStatus;
+    msg.m_b0B = (msg.m_b0B & 0x1F) | 0x80;
+    cActionManager_SendMessage_822D67C0((char*)pBlock, (sActionMsg*)&msg, 0xf);
+    return msg.m_bStatus == 0;
+}
+
+// retail 822D9488
+char cActionLink_Clear_822D9488(void* pBlock) // PROVISIONAL name
+{
+    return cActionLink_Send(pBlock, 0, -1, 7);
+}
+// retail 822D93D8
+char cActionLink_Set_822D93D8(void* pBlock, void* pLinked, int nFlag) // PROVISIONAL name
+{
+    return cActionLink_Send(pBlock, pLinked, nFlag, 6);
+}
 extern void sub_824DFB30(void* pSlot, void* pTarget);       // retail 824DFB30, declared only
 extern void sub_824DFA08(void* pSlot);                      // retail 824DFA08, declared only
 extern char* sub_82391680(int nUniqueID, const void* pClass);   // GOM::FindObjectByUniqueID, retail 82391680, declared only
@@ -55,7 +152,20 @@ extern void sub_8257F110(void* pPart, int nValue);          // retail 8257F110, 
 extern void sub_8257F218(void* pPart, int nValue);          // retail 8257F218, declared only
 extern void sub_822BA8E0(void* pObj, const float* pQuat);   // retail 822BA8E0, declared only
 extern void cNetPlayerSession_BuildCharacterRecord_82472B58(char* pThis, unsigned char* pRecord);
-extern unsigned int sub_8257A128(void* pSub);                // retail 8257A128, declared only
+typedef char* (*SessionSubVfn_t)(void* pThis);
+typedef unsigned int (*SessionIdVfn_t)(void* pThis);
+
+// retail 8257A128
+unsigned int cNetPlayerSession_GetSubId_8257A128(void* pSub) // PROVISIONAL name
+{
+    char* p = (*(SessionSubVfn_t**)pSub)[8](pSub);
+    if (p)
+    {
+        p += 0x18;
+        return (*(SessionIdVfn_t**)p)[1](p);
+    }
+    return 0;
+}
 extern void cNetPlayerSession_BuildBaseRecord_82472228(char* pThis, unsigned char* pRecord);
 extern void sub_822BAA70(void* pObj, float* pQuat);           // retail 822BAA70, declared only
 extern void* sub_823931A8(void* pGOM, void* pClass);          // GOM::cGameObjectManager::SpawnableBaseClassOf, retail 823931A8
@@ -91,7 +201,7 @@ void cNetPlayerSession_SendLinkRecord_82473F58(char* pThis, char* pArg, unsigned
     rec[0] = 0x96;
     *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
     *(unsigned int*)(rec + 5) = *(unsigned int*)(pPeer + 0x30) & 0xFFFF;
-    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 1, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 9);
+    cNetComm_SendToAll_824681E0(ret, g_pSessionComm_82DE3EA0, 1, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 9);
     *(int*)(pThis + 4) += 9;
     if (bMark != 0) {
         pPeer[0x1D] = 1;
@@ -287,7 +397,7 @@ bool cNetPlayerSession_IsRecordStale_82471A18(char* pThis, char* pRequest)
         return true;
     if (*(int*)(pRec + 0x19) != cNetPlayerSession_SlotValue(pPart + 0x11C))
         return true;
-    if (*(unsigned int*)(pRec + 0xD) != sub_8257A128(pSub))
+    if (*(unsigned int*)(pRec + 0xD) != cNetPlayerSession_GetSubId_8257A128(pSub))
         return true;
     return false;
 }
@@ -606,7 +716,7 @@ void cNetPlayerSession_BuildCharacterRecord_82472B58(char* pThis, unsigned char*
     char* pSub = *(char**)(pObj + 0x1420);
     *(unsigned int*)(pRec + 5) = *(unsigned int*)(pObj + 0x13E8);
     *(unsigned int*)(pRec + 9) = *(unsigned int*)(pObj + 0x13EC);
-    *(unsigned int*)(pRec + 0xD) = sub_8257A128(pSub);
+    *(unsigned int*)(pRec + 0xD) = cNetPlayerSession_GetSubId_8257A128(pSub);
     pRec[0x1D] = (unsigned char)((GetFlag_t)(*(void***)pSub)[0x74 / 4])(pSub);
     char* pPart = pSub + 0x10;
     *(int*)(pRec + 0x11) = cNetPlayerSession_SlotValue(pPart + 0xF8);
@@ -746,7 +856,7 @@ notFound:
     // ORIGINAL BUG: pEntry is null when no entry matches, and is dereferenced anyway
     char* pLinked = *(char**)(pEntry + 0x40);
     if (nType == 0x94) {
-        sub_822D93D8(pObj + 0x1430, pLinked, 0);
+        cActionLink_Set_822D93D8(pObj + 0x1430, pLinked, 0);
         char* pTarget = *(char**)(pObj + 0x141C);
         pTarget = (pTarget != 0) ? pTarget - 0x20 : 0;
         int nSpan = (*(int*)(pLinked + 0xC30) - (int)(pLinked + 0xC30) - 0x10) & ~3;
@@ -765,7 +875,7 @@ notFound:
         *pRet = 1;
         return;
     }
-    sub_822D93D8(pObj + 0x1430, pLinked, 1);
+    cActionLink_Set_822D93D8(pObj + 0x1430, pLinked, 1);
     char* pTarget = *(char**)(pObj + 0x141C);
     pTarget = (pTarget != 0) ? pTarget - 0x20 : 0;
     int nSpan = (*(int*)(pLinked + 0xC30) - (int)(pLinked + 0xC30) - 0x10) & ~3;
@@ -795,7 +905,7 @@ void cNetPlayerSession_ApplyMarkRecord_82473A50(int* pRet, char* pArg, char* pPa
         pEntry = *(char**)(pNode + 8);
     }
 notFound:
-    sub_822D9488(*(char**)(pArg + 0x40) + 0x1430);
+    cActionLink_Clear_822D9488(*(char**)(pArg + 0x40) + 0x1430);
     // ORIGINAL BUG: pEntry is null when no entry matches, and is written through anyway
     *(int*)(pEntry + 0x44) = 3;
     pEntry[0x1D] = 1;
@@ -882,7 +992,7 @@ void cNetPlayerSession_SendPeerRecord98_82473DB8(char* pThis, char* pArg)
     rec[0] = 0x98;
     *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
     *(unsigned int*)(rec + 5) = *(unsigned int*)(pPeer + 0x30) & 0xFFFF;
-    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 0xD);
+    cNetComm_SendToAll_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 0xD);
     *(int*)(pThis + 4) += 0xD;
 }
 
@@ -912,7 +1022,7 @@ void cNetPlayerSession_SendPeerRecord_82473E60(char* pThis, char* pArg, unsigned
     }
     *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
     *(unsigned int*)(rec + 5) = *(unsigned int*)(pPeer + 0x30) & 0xFFFF;
-    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 1, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 9);
+    cNetComm_SendToAll_824681E0(ret, g_pSessionComm_82DE3EA0, 1, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 9);
     *(int*)(pThis + 4) += 9;
 }
 
@@ -946,7 +1056,7 @@ void cNetPlayerSession_SendOwnerRecord_82475C38(char* pThis)
     rec[0] = 0xAC;
     *(unsigned int*)(rec + 1) = *(unsigned int*)(pThis + 0x30) & 0xFFFF;
     rec[0x105] = (unsigned char)*(unsigned int*)(*(char**)(pThis + 0x40) + 0x304);
-    sub_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 0x108);
+    cNetComm_SendToAll_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 0x108);
     *(int*)(pThis + 4) += 0x108;
 }
 
@@ -964,7 +1074,7 @@ void cNetPlayerSession_SendStateRecordAD_82475CC0(char* pThis)
     else
         bBroadcast = false;
     if (bBroadcast) {
-        sub_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 5);
+        cNetComm_SendToAll_824681E0(ret, g_pSessionComm_82DE3EA0, 2, *(unsigned int*)(pThis + 0x30) & 0xFFFF, rec, 5);
     } else {
         char* pPeer = *(char**)(g_pSessionComm_82DE3EA0 + 0x32C);
         if (pPeer != 0)
@@ -1435,7 +1545,7 @@ done:
     *(short*)(pThis + 0x1F1) = nTotal;
     if (g_pSessionComm_82DE3EA0 != 0) {
         unsigned char ret[8];
-        sub_824681E0(ret, g_pSessionComm_82DE3EA0, 3, *(unsigned int*)(pThis + 0x30) & 0xFFFF, pThis + 0x120, 0xD3);
+        cNetComm_SendToAll_824681E0(ret, g_pSessionComm_82DE3EA0, 3, *(unsigned int*)(pThis + 0x30) & 0xFFFF, pThis + 0x120, 0xD3);
     }
 }
 
@@ -1476,4 +1586,37 @@ Fun_Runtime::RetVal* cNetPlayerSession_SendInfoRecord_82477FC0(Fun_Runtime::RetV
     *(int*)(pThis + 4) += 0x76;
     *pOut = pComm->SendMessageTo(1, 0xB, rec, 0x76);
     return pOut;
+}
+
+#include <math.h>
+extern float g_f82BAAE94;
+extern float g_f82BAAEB4; // 2*pi
+
+// retail 822BA7A0 - PROVISIONAL name: apply a received transform: heading (+0x1040/+0x104C) and matrix (+0x110).
+void sub_822BA7A0(void* pObj, const float* pMatrix)
+{
+    char* p = (char*)pObj;
+    __declspec(align(16)) float aPos[4];
+    memcpy(aPos, pMatrix + 12, 16);
+    typedef void (*tSetPos)(void*, float*);
+    (*(tSetPos**)p)[0xA4 / 4](p, aPos);
+    __declspec(align(16)) float aDir[4];
+    memcpy(aDir, pMatrix + 8, 16);
+    aDir[1] = 0.0f;
+    float fLenSq = aDir[0] * aDir[0] + aDir[1] * aDir[1] + aDir[2] * aDir[2];
+    if (fLenSq != 0.0f)
+    {
+        float fInv = 1.0f / sqrtf(fLenSq);
+        aDir[0] *= fInv;
+        aDir[2] *= fInv;
+    }
+    float fHeading = (float)atan2(aDir[0], aDir[2]);
+    if (fHeading < g_f82BAAE94)
+        fHeading += g_f82BAAEB4;
+    *(float*)(p + 0x1040) = fHeading;
+    *(float*)(p + 0x104C) = fHeading;
+    memcpy(p + 0x110, pMatrix, 64);
+    typedef char* (*tGet)(void*);
+    char* q = (*(tGet**)p)[0x448 / 4](p);
+    q[0xC0 + 0x98C] |= 2;
 }

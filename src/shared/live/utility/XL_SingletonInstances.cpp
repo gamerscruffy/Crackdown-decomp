@@ -1,5 +1,7 @@
 // Lazily created XL singleton accessors (static-local style guard). PROVISIONAL names; owner classes unidentified.
 #include "fundamental/Memory.h"
+#include <map>
+#include <new>
 
 extern void* sub_821FA5C0(void* pThis);
 extern void* sub_8242BDA0(void* pThis);
@@ -100,6 +102,46 @@ void* XL_SingletonInstance_82457E00()
     return s_pInstance;
 }
 
+// inlined std::_Tree head allocation: links point at the head, black, nil
+static __forceinline void XL_InitTreeHead(char* pTree, void* pHead, int nNil)
+{
+    char* p = (char*)pHead;
+    if (p != 0)
+        *(int*)p = 0;
+    if (p + 4 != 0)
+        *(int*)(p + 4) = 0;
+    if (p + 8 != 0)
+        *(int*)(p + 8) = 0;
+    p[nNil] = 0;
+    p[nNil - 1] = 1;
+    *(char**)(pTree + 4) = p;
+    p[nNil] = 1;
+    *(char**)(*(char**)(pTree + 4) + 4) = *(char**)(pTree + 4);
+    **(char***)(pTree + 4) = *(char**)(pTree + 4);
+    *(char**)(*(char**)(pTree + 4) + 8) = *(char**)(pTree + 4);
+    *(int*)(pTree + 8) = 0;
+}
+
+extern char Vtbl_820AC9E4[];
+extern void* cAllocator_Allocate_82456FF0(void* pAlloc, int nCount);
+
+static __forceinline void* XL_Build_82458858()
+{
+    char* pMem = new((eMemType)0x34, XL_SINGLETON_FILE, 0x2f) char[0x10];
+    if (pMem == 0)
+        return 0;
+    *(char**)pMem = Vtbl_820AC9E4;
+    XL_InitTreeHead(pMem + 4, cAllocator_Allocate_82456FF0(pMem + 5, 1), 0x59);
+    return pMem;
+}
+
+// retail 82458858
+void* XL_SingletonInstance_82458858()
+{
+    static void* s_pInstance = XL_Build_82458858();
+    return s_pInstance;
+}
+
 static __forceinline void* XL_Build_82458CB8()
 {
     void* pMem = new((eMemType)0x34, XL_SINGLETON_FILE, 0x2f) char[8];
@@ -114,6 +156,79 @@ static __forceinline void* XL_Build_82458CB8()
 void* XL_SingletonInstance_82458CB8()
 {
     static void* s_pInstance = XL_Build_82458CB8();
+    return s_pInstance;
+}
+
+extern void sub_8243C318(void* pThis);   // retail 8243C318 (Live::cUpdate::cUpdate)
+extern char Vtbl_820ACB70[];
+extern char Vtbl_820ACB74[];
+extern char Vtbl_820ACB50[];
+extern char Vtbl_820ACB58[];
+extern char Vtbl_820ACB60[];
+extern char Vtbl_820ACE50[];
+
+static __forceinline void* XL_Build_82458F58()
+{
+    char* pMem = new((eMemType)0x34, XL_SINGLETON_FILE, 0x2f) char[0x88];
+    if (pMem == 0)
+        return 0;
+    *(char**)pMem = Vtbl_820E5958;
+    sub_8243C318(pMem + 4);
+    *(char**)pMem = Vtbl_820ACB70;
+    *(char**)(pMem + 4) = Vtbl_820ACB74;
+    *(int*)(pMem + 0x10) = 0;
+    *(int*)(pMem + 0x14) = 0;
+    *(int*)(pMem + 0x18) = 0;
+    *(int*)(pMem + 0x1C) = 0;
+    *(char**)(pMem + 0x28) = Vtbl_820ACE50;
+    *(int*)(pMem + 0x2C) = 0;
+    *(char**)(pMem + 0x34) = Vtbl_820ACB50;
+    *(int*)(pMem + 0x38) = 0;
+    *(int*)(pMem + 0x54) = 0;
+    *(int*)(pMem + 0x58) = 0;
+    *(int*)(pMem + 0x5C) = 0;
+    *(int*)(pMem + 0x64) = 0;
+    pMem[0x40] = 0;
+    pMem[0x41] = 0;
+    pMem[0x60] = 0;
+    *(int*)(pMem + 0x84) = 0;
+    *(int*)(pMem + 8) = 0;
+    return pMem;
+}
+
+// retail 82458F58
+void* XL_SingletonInstance_82458F58()
+{
+    static void* s_pInstance = XL_Build_82458F58();
+    return s_pInstance;
+}
+
+static __forceinline void* XL_Build_82459078()
+{
+    char* pMem = new((eMemType)0x34, XL_SINGLETON_FILE, 0x2f) char[0x70];
+    if (pMem == 0)
+        return 0;
+    sub_8243C318(pMem);
+    *(char**)(pMem + 4) = Vtbl_820E5958;
+    *(char**)pMem = Vtbl_820ACB58;
+    *(char**)(pMem + 4) = Vtbl_820ACB60;
+    *(int*)(pMem + 0x10) = 0;
+    *(int*)(pMem + 0x14) = 0;
+    *(int*)(pMem + 0x18) = 0;
+    *(int*)(pMem + 0x1C) = 0;
+    *(char**)(pMem + 0x30) = Vtbl_820ACE50;
+    *(int*)(pMem + 0x34) = 0;
+    *(int*)(pMem + 0x38) = 0;
+    *(int*)(pMem + 0x3C) = 0;
+    *(int*)(pMem + 0x40) = 0;
+    *(int*)(pMem + 8) = 0;
+    return pMem;
+}
+
+// retail 82459078
+void* XL_SingletonInstance_82459078()
+{
+    static void* s_pInstance = XL_Build_82459078();
     return s_pInstance;
 }
 
@@ -133,6 +248,30 @@ static __forceinline void* XL_Build_82459848()
 void* XL_SingletonInstance_82459848()
 {
     static void* s_pInstance = XL_Build_82459848();
+    return s_pInstance;
+}
+
+extern char Vtbl_820ACE44[];
+extern char Vtbl_820ACE48[];
+extern void* cAllocator_Allocate_82456670(void* pAlloc, int nCount);
+
+static __forceinline void* XL_Build_82459910()
+{
+    char* pMem = new((eMemType)0x34, XL_SINGLETON_FILE, 0x2f) char[0x14];
+    if (pMem == 0)
+        return 0;
+    *(char**)pMem = Vtbl_820E5958;
+    sub_8243C318(pMem + 4);
+    *(char**)pMem = Vtbl_820ACE44;
+    *(char**)(pMem + 4) = Vtbl_820ACE48;
+    XL_InitTreeHead(pMem + 8, cAllocator_Allocate_82456670(pMem + 9, 1), 0x61);
+    return pMem;
+}
+
+// retail 82459910
+void* XL_SingletonInstance_82459910()
+{
+    static void* s_pInstance = XL_Build_82459910();
     return s_pInstance;
 }
 
@@ -242,5 +381,34 @@ static __forceinline void* XL_Build_82693340()
 void* XL_SingletonInstance_82693340()
 {
     static void* s_pInstance = XL_Build_82693340();
+    return s_pInstance;
+}
+
+extern char Vtbl_820AC98C[];
+extern char Vtbl_820AC994[];
+
+static __forceinline void* XL_Build_8252D9E0()
+{
+    char* pMem = new((eMemType)0x34, XL_SINGLETON_FILE, 0x2f) char[0x40];
+    if (pMem == 0)
+        return 0;
+    sub_8243C318(pMem);
+    *(char**)(pMem + 4) = Vtbl_820E5958;
+    *(char**)pMem = Vtbl_820AC98C;
+    *(char**)(pMem + 4) = Vtbl_820AC994;
+    *(int*)(pMem + 0xc) = 0;
+    *(int*)(pMem + 0x10) = 0;
+    *(int*)(pMem + 0x14) = 0;
+    pMem[0x18] = 0;
+    new (pMem + 0x1c) std::map<int, int>; // PROVISIONAL: element types unknown
+    new (pMem + 0x28) std::map<int, int>; // PROVISIONAL: element types unknown
+    pMem[0x34] = 0;
+    return pMem;
+}
+
+// retail 8252D9E0
+void* XL_SingletonInstance_8252D9E0()
+{
+    static void* s_pInstance = XL_Build_8252D9E0();
     return s_pInstance;
 }

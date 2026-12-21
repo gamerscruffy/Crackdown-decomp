@@ -3,7 +3,7 @@ extern void AI_cMoveAgent_Reset_82190820(char* pThis);
 extern void sub_82190688(void* pThis);       // retail 82190688 (cMoveAgent common init)
 extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine); // operator new (file/line)
 extern void sub_82321630(const char* pMsg);  // retail 82321630 (GDb::ConsoleOutputA)
-extern void sub_821904D8();                  // retail 821904D8 (callback passed to the path object's slot 6)
+extern bool sub_821904D8(void* pA, void* pB);                  // retail 821904D8 (callback passed to the path object's slot 6)
 extern void (*g_pfnRelease_82BA2BFC)(void*); // retail 82BA2BFC (function pointer variable)
 
 typedef void (*VFuncVoidPtr)(void* pThis, void* pArg);

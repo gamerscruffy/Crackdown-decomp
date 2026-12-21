@@ -97,9 +97,62 @@ int AI_cDriveToAgent_IsVehicleFree_821A1890(char* pThis)
     return 1;
 }
 
-extern void sub_821AA8C0(char* pThis);
+extern void sub_821B6D28(void* pObj); // retail 821B6D28, declared only
+extern void sub_821B6A78(void* pObj); // retail 821B6A78 (destructor), declared only
+
+// retail 821AA8C0 - PROVISIONAL name: delete the three sub-objects at +0x84..+0x8C and the block at +0x90
+void sub_821AA8C0(char* pThis)
+{
+    typedef void (*tDelete)(void*, int);
+    sub_821B6D28(*(void**)(pThis + 0x90));
+    for (int i = 0x84; i <= 0x8C; i += 4)
+    {
+        void*& pSub = *(void**)(pThis + i);
+        if (pSub != 0)
+        {
+            (*(tDelete**)pSub)[0](pSub, 1);
+            pSub = 0;
+        }
+    }
+    void*& pBlock = *(void**)(pThis + 0x90);
+    if (pBlock != 0)
+    {
+        sub_821B6A78(pBlock);
+        Fun_Runtime::cMemoryBlock block(pBlock, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        pBlock = 0;
+    }
+}
 extern void sub_8253EFC8(void* pList);   // std::list<...>::clear
-extern void sub_821A2C20(void* p);
+extern void sub_8253EFC8(void* pList);              // retail 8253EFC8 (std::list<...>::clear), declared only
+extern char Vtbl_8207B734[], Vtbl_820E5958[];
+
+// retail 821A2C20 - PROVISIONAL name: unlink the 99 event handlers (0x50 bytes each, from +0x70) and free the +0x60 list
+void sub_821A2C20(void* p)
+{
+    char* pThis = (char*)p;
+    char* pEntry = pThis + 0x1F60;
+    for (int i = 0x62; i >= 0; --i)
+    {
+        pEntry -= 0x50;
+        *(char**)pEntry = Vtbl_8207B734;
+        if (*(void**)(pEntry + 0xC) != 0)
+        {
+            *(void**)(*(char**)(pEntry + 8) + 4) = *(void**)(pEntry + 4);
+            *(void**)(*(char**)(pEntry + 4) + 8) = *(void**)(pEntry + 8);
+        }
+        *(char**)pEntry = Vtbl_820E5958;
+    }
+    char* pList = pThis + 0x60;
+    sub_8253EFC8(pList);
+    void*& pHead = *(void**)(pList + 4);
+    if (pHead != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(pHead, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    pHead = 0;
+}
 extern void sub_821A28D8(char* pThis);
 
 // retail 821A2B98 - PROVISIONAL name: cDriveToAgent destructor body (frees the 0x1FB0 state block at +0x1C0).
