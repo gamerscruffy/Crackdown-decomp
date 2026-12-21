@@ -14,7 +14,9 @@
 #include "ai/cInfo.h"
 #include "ai/cCharacterEntityIF.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "character/cCharacterInterface.h"
 #include <math.h>
+#include <float.h>
 
 extern bool g_bUseFixedTime; // retail 82DE3FB0 (game/GameSpew.cpp)
 extern DWORD g_nFixedTime;   // retail 82D9912C
@@ -271,3 +273,127 @@ Fun_Runtime::sNumbers Fun_Runtime::g_Numbers =
     { 0, 1, 2, 100, 0.0f, 1.0f, 2.0f, 100.0f, 3.1415927f, 1.0e-6f, 0.25f, -1 };
 float Fun_Runtime::g_f2Pi = 6.2831855f;
 float Fun_Runtime::g_fHalfPi = 1.5707964f;
+
+extern Fun_Runtime::cClass* g_pClass82E523F0; // retail 82E523F0 (CHARACTER::cCharacter)
+extern Fun_Runtime::cClass* g_pClass830A33AC; // retail 830A33AC
+extern float g_f8207047C;                     // retail 8207047C
+
+namespace AI
+{
+
+// IsA through the registered-class base of an object.
+inline bool IsOfClass(void* pRegisteredClass, Fun_Runtime::cClass* pClass)
+{
+    typedef bool (*tIsA)(void*, Fun_Runtime::cClass*);
+    return (*(tIsA**)pRegisteredClass)[1](pRegisteredClass, pClass);
+}
+
+// A character inside a vehicle (+0x141C) stands for that vehicle.
+inline cScriptHost* ResolveVehicleHost(cScriptHost* pHost)
+{
+    if (pHost && IsOfClass(reinterpret_cast<char*>(pHost) + 0x14, g_pClass82E523F0))
+    {
+        char* pVehicle = *reinterpret_cast<char**>(reinterpret_cast<char*>(pHost) - 0x20 + 0x141C);
+        if (pVehicle && pVehicle - 0x20)
+            pHost = reinterpret_cast<cScriptHost*>(pVehicle);
+    }
+    return pHost;
+}
+
+// retail 82141560 ("IsSameObject")
+bool IsSameObject(cScriptHost* pA, cScriptHost* pB)
+{
+    pA = ResolveVehicleHost(pA);
+    pB = ResolveVehicleHost(pB);
+    return pA == pB;
+}
+
+// retail 82141EA8 ("SpawnNPCIntoVehicle")
+cNonGameBase* SpawnNPCIntoVehicle(const char* pName, int nUnknown10, cNonGameBase* pVehicle, int nSeat, int nTeamSide, cMission* pMission)
+{
+    typedef const Fun_Runtime::Mtx& (*tRetMatrix)(void*);
+    Fun_Runtime::Mtx mtx = (*(tRetMatrix**)pVehicle)[0x150 / 4](pVehicle);
+    cNonGameBase* pNPC = SpawnNPCWithMatrix(pName, nUnknown10, &mtx, pMission);
+    if (pNPC)
+    {
+        reinterpret_cast<cCharacterInterface*>(pNPC)->SetTeamSide(nTeamSide);
+        typedef void (*tEnter)(void*, void*, int);
+        (*(tEnter**)pNPC)[0x178 / 4](pNPC, pVehicle, nSeat);
+    }
+    return pNPC;
+}
+
+// retail 821424D0 ("ShouldScaleSpeedWithDistance")
+bool ShouldScaleSpeedWithDistance(cScriptHost* pHost, cNonGameBase* pTarget)
+{
+    if (pTarget && !IsOfClass(reinterpret_cast<char*>(pTarget) + 0x34, g_pClass830A33AC))
+        return true;
+    if (pHost)
+    {
+        char* pCharacterHost = *reinterpret_cast<char**>(reinterpret_cast<char*>(pHost) + 0x124);
+        if (pCharacterHost && pCharacterHost - 0x20)
+        {
+            const Fun_Runtime::Vec3& v = pTarget->Virtual_BC();
+            float fSpeedSquared = v.X() * v.X() + v.Y() * v.Y() + v.Z() * v.Z();
+            char* pObject = pCharacterHost - 0x20;
+            typedef float (*tRetSpeed)(void*);
+            return fSpeedSquared < (*(tRetSpeed**)pObject)[0x494 / 4](pObject) * g_f8207047C;
+        }
+    }
+    return false;
+}
+
+} // namespace AI
+
+extern void* g_p82DE2368;   // retail 82DE2368 (cAiManager instance; +0x158 the navigation manager)
+extern float g_f82BAAE94;   // retail 82BAAE94
+void* sub_821C4E78(void* pNavigation, const Fun_Runtime::Vec3* pPosition, float fRadius);
+void* sub_8215C6F8(void* pGraph, const Fun_Runtime::Vec3* pPosition, float fUnknownA, int nFlags, float fUnknownB);
+bool sub_8213F1A8(Fun_Runtime::Vec3* pPosition, const Fun_Runtime::Vec3* pExtent, float* pfOffset, int nFlags);
+
+namespace AI
+{
+
+// retail 82142090
+Fun_Runtime::Vec3 RetNearestVertexPosition(Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    void* pVertex = sub_821C4E78(*(void**)((char*)g_p82DE2368 + 0x158), &aPosition, 2.0f);
+    if (pVertex)
+    {
+        const float* pPosition = (const float*)((char*)pVertex + 4);
+        return Fun_Runtime::Vec3(pPosition[0], pPosition[1], pPosition[2]);
+    }
+    Fun_Runtime::Vec3 aZero(g_vZero8306F480.X(), g_vZero8306F480.Y(), g_vZero8306F480.Z());
+    aZero.m_Vector.w = 1.0f;
+    return aZero;
+}
+
+// retail 82142158
+Fun_Runtime::Vec3 RetNearestPedestrianVertexPosition(Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    aPosition.m_Vector.w = 1.0f;
+    char* pNavigation = *(char**)((char*)g_p82DE2368 + 0x158);
+    void* pGraph = *(void**)(*(char**)(pNavigation + 0x50) + 4);
+    void* pVertex = sub_8215C6F8(pGraph, &aPosition, FLT_MAX, 2, 30.0f);
+    if (pVertex)
+    {
+        const float* pPosition = (const float*)((char*)pVertex + 4);
+        return Fun_Runtime::Vec3(pPosition[0], pPosition[1], pPosition[2]);
+    }
+    return Fun_Runtime::Vec3(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+}
+
+// retail 82142228
+Fun_Runtime::Vec3 FindPositionOnGround(Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Vec3 aResult(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    float fOffset = g_f82BAAE94;
+    Fun_Runtime::Vec3 aExtent(0.4f, 0.9f, 0.4f);
+    if (sub_8213F1A8(&aResult, &aExtent, &fOffset, 0x1a))
+        aResult.Y() += fOffset;
+    return aResult;
+}
+
+} // namespace AI

@@ -34,6 +34,8 @@ public:
     static void EndInstance(cAmbientCrimeInstanceInfo* pInfo);
     // retail 821F87B0 PROVISIONAL name: runs EndInstance on every queued record and empties the queue.
     static void EndQueuedInstances();
+    // retail 821F91B8, script "RetDoBossAndFinaleCrimeChecks".
+    static bool RetDoBossAndFinaleCrimeChecks();
 
     typedef std::list<cAmbientCrimeType*, Fun_Runtime::cAllocator<cAmbientCrimeType*, eMem_AI> > cTypeList;
     typedef std::vector<cAmbientCrimeInstanceInfo*, Fun_Runtime::cAllocator<cAmbientCrimeInstanceInfo*, eMem_AI> >

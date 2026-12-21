@@ -10,6 +10,9 @@
 #include "rws/attributes.h"
 #include <string>
 #include "fundamental/inplace.h"
+#include "fundamental/Vector.h"
+
+bool sub_8213F1A8(Fun_Runtime::Vec3* pPosition, const Fun_Runtime::Vec3* pExtent, float* pfOffset, int nFlags);
 
 class cVehicle
 {
@@ -24,6 +27,7 @@ public:
     bool EnterRenderableState(); // retail 824D6CB0
 public:
     void InitFromPrototype(const struct cVehiclePrototypeUnknown* pPrototype); // retail 824D1570
+    Fun_Runtime::Vec3 RetGetClearPosition(sFloat3 vPosition, float fClearance) const; // retail 824D9660
 };
 
 Fun_Runtime::cClass* cVehicle::StaticCreateClass()
@@ -245,4 +249,36 @@ void cVehicle::InitFromPrototype(const cVehiclePrototypeUnknown* pPrototype)
     *reinterpret_cast<float*>(pThis + 0x33C) = *reinterpret_cast<const float*>(pProto + 0x1E0);
     if (reinterpret_cast<const cUnknownListC30*>(pThis + 0xC30)->IsEmpty())
         sub_824DA540(this);
+}
+
+// retail 824D9660: script "RetGetClearPosition". When the position is within fClearance of the vehicle's centre
+// plane (axis at +0x110, origin at +0x140), pushes it out to that distance on the same side and drops it onto
+// the ground; returns the position unchanged otherwise.
+Fun_Runtime::Vec3 cVehicle::RetGetClearPosition(sFloat3 vPosition, float fClearance) const
+{
+    const Fun_Runtime::Vec3* pAxis = reinterpret_cast<const Fun_Runtime::Vec3*>(reinterpret_cast<const char*>(this) + 0x110);
+    const Fun_Runtime::Vec3* pOrigin = reinterpret_cast<const Fun_Runtime::Vec3*>(reinterpret_cast<const char*>(this) + 0x140);
+    Fun_Runtime::Vec3 vPoint(vPosition.x, vPosition.y, vPosition.z);
+    float fSide = (vPosition.x - pOrigin->X()) * pAxis->X() + (vPosition.y - pOrigin->Y()) * pAxis->Y() +
+        (vPosition.z - pOrigin->Z()) * pAxis->Z();
+    float fPush;
+    if (fSide > 0.0f)
+    {
+        if (!(fSide < fClearance))
+            return vPoint;
+        fPush = fClearance - fSide;
+    }
+    else
+    {
+        if (!(fSide > -fClearance))
+            return vPoint;
+        fPush = -fClearance - fSide;
+    }
+    Fun_Runtime::Vec3 vPushed(vPosition.x + pAxis->X() * fPush, vPosition.y + pAxis->Y() * fPush,
+        vPosition.z + pAxis->Z() * fPush);
+    Fun_Runtime::Vec3 vExtent(0.4f, 0.9f, 0.4f);
+    float fOffset = 0.0f;
+    if (!sub_8213F1A8(&vPushed, &vExtent, &fOffset, 0x1a))
+        return vPoint;
+    return Fun_Runtime::Vec3(vPushed.X(), vPushed.Y() + fOffset, vPushed.Z());
 }

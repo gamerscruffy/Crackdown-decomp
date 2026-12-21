@@ -72,3 +72,48 @@ void AI_cCharacterAnimSetManager_BuildWeights_82220370(char* pThis)
             *pOut = g_f82BADF60;
     }
 }
+
+// retail 822214B0 - PROVISIONAL name: turns the hierarchy's per-bone push/pop flags into parent/child/sibling links.
+struct sBoneLink_822214B0 { short m_nParent; short m_nChild; short m_nSibling; };
+
+void cCharacterAnimSetManager_BuildBoneLinks_822214B0(char* pThis, unsigned int* pHierarchy)
+{
+    sBoneLink_822214B0*& pLinks = *(sBoneLink_822214B0**)(pThis + 0x1e8);
+    if (pLinks)
+        return;
+    pLinks = new((eMemType)0x30, "z:\\rtw\\depts\\prog\\libraries\\shared\\animation\\cCharacterAnimSetManager.cpp", 0x438)
+        sBoneLink_822214B0[*(unsigned int*)(pThis + 0x134)];
+
+    short aStack[32] = { 0 };
+    short* pStack = &aStack[1];
+    short nParent = -1;
+    for (unsigned int i = 0; i < pHierarchy[0]; ++i)
+    {
+        pLinks[i].m_nParent = nParent;
+        switch (((unsigned int*)pHierarchy[3])[i])
+        {
+        case 0:
+            pLinks[i].m_nSibling = -1;
+            nParent = (short)i;
+            pLinks[i].m_nChild = (short)(i + 1);
+            break;
+        case 1:
+            pLinks[i].m_nSibling = -1;
+            pLinks[i].m_nChild = -1;
+            if (pLinks[nParent].m_nSibling == -2)
+                pLinks[nParent].m_nSibling = (short)(i + 1);
+            nParent = *--pStack;
+            break;
+        case 2:
+            *pStack++ = nParent;
+            nParent = (short)i;
+            pLinks[i].m_nSibling = -2;
+            pLinks[i].m_nChild = (short)(i + 1);
+            break;
+        case 3:
+            pLinks[i].m_nSibling = (short)(i + 1);
+            pLinks[i].m_nChild = -1;
+            break;
+        }
+    }
+}

@@ -1,7 +1,7 @@
-# HANDOFF
-Status: build green 14429 match / 3432 diff, 0 link errors, 13109 marked matched in last run. Committed at wrap-up. Agy NOT used (user said stop).
-Last: XUIFE_U_cObserverSet add/remove variants, VFX trail/mesh-trail nodes + particle node Update/Fixup, ~200 others.
-Next family: todo funcs carrying source-path strings, listed by file in work/srcrefs.txt (python -I work/srcrefs.py): HUD_cObserver.h, HUD_cTimer.h, XUIFE_U_cSingleton.h.
-Recipe: `dis.py 0xADDR N` -> write in owner file (see XUIFE_U_cObserverSet.cpp macros) -> `compile_one.py` -> `work/reg.py ADDR=Name` (no 0x) -> `work/runbuild.py --all --update > work/build_out.txt`.
-Skipped: trail Render 825F1590/825F0658 need sDeviceGlobals g_Device (only in core/Device.cpp) moved to a header. Others: docs/BLOCKED.md.
-Maybe: rerun libplace/libfix (not done this session).
+# HANDOFF (2026-12-21, wrapped up)
+Build green: 14497 match / 3755 diff, 13175 marked matched. This session's work is committed, not pushed.
+Next (route graph leftovers, cNavNodeXml.cpp): 821C9B58/821C9CE8 (child POI vector), 821CA800, 821CA948, 821C9290.
+Console teleport commands 825D48A0 (count +0x338, data +0x348 stride 0x70, index +0x418) / 825D4A80 (+0x33c, +0x34c stride 0x110, +0x41c):
+position = entry+0x30 + (0,5.0,0), vslot 0xA8 on actor = *(82DE3F3C+0x124)-0x20.
+Small string-bearing todos: work/todo_str.txt. Others: work/srcrefs.txt, docs/BLOCKED.md.
+Larger: XUIFE_U_cObserverSet.h (8), HUD_cTimer.h (26, needs members modeled), 826105D8, 8264D5C8.

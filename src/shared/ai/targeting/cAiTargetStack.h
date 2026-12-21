@@ -31,6 +31,9 @@ public:
     // (slot +0x20); otherwise a new object (or, for characters, character) info is listed.
     cAiTargetInfo* AddTarget(cScriptHost* pTarget, const Fun_Runtime::Vec3& vPosition, unsigned int nFlags);
 
+    // retail 821F2D50, PROVISIONAL name: as AddTarget without a position.
+    cAiTargetInfo* AddTargetObject_821F2D50(cScriptHost* pTarget, unsigned int nFlags);
+
     // PROVISIONAL: the allocator's memory type is not checked (push_back 821EB298 not decompiled).
     typedef std::vector<cAiTargetInfo*, Fun_Runtime::cAllocator<cAiTargetInfo*, eMem_Default_STL> > cTargetInfoVector;
 

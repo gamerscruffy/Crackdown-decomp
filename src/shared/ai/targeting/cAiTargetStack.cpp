@@ -2,6 +2,7 @@
 #include "cAiTargetStack.h"
 #include "cAiTargetInfo.h"
 #include "cAiTargetPositionInfo.h"
+#include <string.h>
 
 // retail 821F2BB8: linear search of the target info list by target.
 cAiTargetInfo* cAiTargetStack::FindTargetInfo(cScriptHost* pTarget)
@@ -39,4 +40,88 @@ void cAiTargetStack::SetTargetInfo(cAiTargetInfo* pTargetInfo)
     m_TargetInfoStack.push_back(pTargetInfo);
     pTargetInfo->AddReference();
     pTargetInfo->OnActive();
+}
+
+// retail 821F5A40 / 821F4FE8: cAiTargetObjectInfo / cAiTargetCharacterInfo constructors.
+extern cAiTargetInfo* sub_821F5A40(void* pMem, cAiTargetStack* pStack, cScriptHost* pTarget);
+extern cAiTargetInfo* sub_821F4FE8(void* pMem, cAiTargetStack* pStack, char* pCharacter);
+extern unsigned int g_uClassId_8306BC3C; // 8306BC3C
+extern unsigned int g_uClassId_82DEC6E0; // 82DEC6E0
+
+// retail 821F2D50
+cAiTargetInfo* cAiTargetStack::AddTargetObject_821F2D50(cScriptHost* pTarget, unsigned int nFlags)
+{
+    cAiTargetInfo* pTargetInfo = FindTargetInfo(pTarget);
+    if (pTargetInfo)
+    {
+        pTargetInfo->AddReference();
+        pTargetInfo->SetFlags(nFlags);
+        return pTargetInfo;
+    }
+    typedef bool (*tIsKindOf)(void*, unsigned int);
+    char* pOwner = *(char**)((char*)m_pOwner + 0x124);
+    pOwner = pOwner ? pOwner - 0x20 : 0;
+    char* pObject = *(char**)(pOwner + 0x18a0);
+    if (pObject && (*(tIsKindOf**)(pObject + 0x34))[1](pObject + 0x34, g_uClassId_8306BC3C))
+        *(int*)(pObject + 0x544) = 0;
+    char* pHost = (char*)pTarget + 0x14;
+    if ((*(tIsKindOf**)pHost)[1](pHost, g_uClassId_82DEC6E0))
+    {
+        void* pMem = new(eMem_AI, __FILE__, 0xd4) char[0x180];
+        pTargetInfo = pMem ? sub_821F4FE8(pMem, this, (char*)pTarget - 0x20) : 0;
+    }
+    else
+    {
+        void* pMem = new(eMem_AI, __FILE__, 0xd6) char[0x160];
+        pTargetInfo = pMem ? sub_821F5A40(pMem, this, pTarget) : 0;
+    }
+    pTargetInfo->CalcLastKnownTargetInfo();
+    memcpy((char*)pTargetInfo + 0x140, (char*)pTargetInfo + 0x100, 0x10);
+    pTargetInfo->CalcFacingTargetInfo();
+    pTargetInfo->CalcSuppressingFireInfo();
+    pTargetInfo->SetFlags(nFlags);
+    m_TargetInfos.push_back(pTargetInfo);
+    pTargetInfo->AddReference();
+    return pTargetInfo;
+}
+
+// retail 821F2EE8
+cAiTargetInfo* cAiTargetStack::AddTarget(cScriptHost* pTarget, const Fun_Runtime::Vec3& vPosition, unsigned int nFlags)
+{
+    cAiTargetInfo* pTargetInfo = FindTargetInfo(pTarget);
+    if (pTargetInfo)
+    {
+        pTargetInfo->AddReference();
+        pTargetInfo->SetFlags(nFlags);
+        pTargetInfo->OnDetectedTargetPosition(vPosition);
+        return pTargetInfo;
+    }
+    typedef bool (*tIsKindOf)(void*, unsigned int);
+    char* pOwner = *(char**)((char*)m_pOwner + 0x124);
+    pOwner = pOwner ? pOwner - 0x20 : 0;
+    char* pObject = *(char**)(pOwner + 0x18a0);
+    if (pObject && (*(tIsKindOf**)(pObject + 0x34))[1](pObject + 0x34, g_uClassId_8306BC3C))
+        *(int*)(pObject + 0x544) = 0;
+    char* pHost = (char*)pTarget + 0x14;
+    if ((*(tIsKindOf**)pHost)[1](pHost, g_uClassId_82DEC6E0))
+    {
+        void* pMem = new(eMem_AI, __FILE__, 0xfe) char[0x180];
+        pTargetInfo = pMem ? sub_821F4FE8(pMem, this, (char*)pTarget - 0x20) : 0;
+    }
+    else
+    {
+        void* pMem = new(eMem_AI, __FILE__, 0x100) char[0x160];
+        pTargetInfo = pMem ? sub_821F5A40(pMem, this, pTarget) : 0;
+    }
+    pTargetInfo->CalcLastKnownTargetInfo();
+    pTargetInfo->SetFlags(nFlags & 3);
+    *((char*)pTargetInfo + 0x91) = pTargetInfo->CanUpdateLastKnownTargetInfo();
+    pTargetInfo->OnDetectedTargetPosition(vPosition);
+    memcpy((char*)pTargetInfo + 0x140, (char*)pTargetInfo + 0x100, 0x10);
+    pTargetInfo->CalcFacingTargetInfo();
+    pTargetInfo->CalcSuppressingFireInfo();
+    pTargetInfo->SetFlags(nFlags & ~3);
+    m_TargetInfos.push_back(pTargetInfo);
+    pTargetInfo->AddReference();
+    return pTargetInfo;
 }

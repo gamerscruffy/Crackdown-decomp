@@ -5,6 +5,7 @@
 #include "rws/classfactory.h"
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
+#include "fundamental/Vector.h"
 
 // An RWS attribute handler with no members of its own: retail's MakeNew (82264138) allocates 0x18 bytes, the size of
 // CAttributeHandler, and stores the vtable 8208824C after the base's zeroing. Vtable slots: dtor 825D4E18 (the base's),
@@ -22,6 +23,11 @@ public:
     // +0x28: the base's 827B76E8 (returns 0); our CAttributeHandler models ten slots only (see cMovableLight.h).
     virtual bool AllocatedFromFixedPool() { return false; }
     virtual const char* RetClassName() const { return "cAudioLogicRWSScriptObjectInterface"; } // +0x2C, retail 822641B0 (no .pdata); CD2's name
+
+    // Script functions (exposure 82264620).
+    static void TestSound(int nBank, int nCue);                              // retail 822643B0
+    static void TestSoundByName(const char* pBankName, const char* pCueName); // retail 82264478
+    static void PlaySoundFromPosition(const char* pBankName, const char* pCueName, Fun_Runtime::Vec3 vecPosition); // retail 82264568
 };
 
 #endif // CAUDIOLOGICRWSINTERFACE_H

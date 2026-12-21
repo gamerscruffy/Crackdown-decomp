@@ -218,3 +218,36 @@ void XUIFE_G_cServer_CreateScreen2_82619488(char* pThis, void* pArg)
     sub_8260B8D8(p + 0x80, pArg);
     *(char**)(pThis + 0xC) = p;
 }
+
+extern void sub_8260F658(void* pOut, const void* pSrc); // retail 8260F658
+extern void* sub_82618230(void* pMem, void* pArg, int b);
+extern void* sub_82615D98(void* pMem, void* pArg, int b);
+extern void* sub_82618A00(void* pMem, void* pArg, int b);
+extern char* g_pUnknown82DE27E4; // 82DE27E4
+extern void* g_pUnknown82DE3EA0; // 82DE3EA0
+
+#define SERVER_FILE "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp"
+#define SERVER_CREATE(SIZE, CTOR, LINE)                                            \
+    {                                                                              \
+        char* pMem = new ((eMemType)52, SERVER_FILE, LINE) char[SIZE];             \
+        char* pObj = pMem != 0 ? (char*)CTOR(pMem, pArg, 1) : 0;                   \
+        *(char**)(pThis + 0xC) = pObj != 0 ? pObj + (*(int**)pObj)[2] : 0;         \
+    }
+
+// retail 82619348 - PROVISIONAL name: creates the screen for the mode stored in the request at pArg+8.
+void XUIFE_G_cServer_CreateScreenForRequest_82619348(char* pThis, char* pArg)
+{
+    XUIFE_G_cServer_ReleaseListener_82619560(pThis);
+    char aRequest[0x120];
+    sub_8260F658(aRequest, pArg + 8);
+    unsigned int nMode = *(unsigned int*)(aRequest + 0xF8);
+    if (nMode < 1)
+    {
+        if (g_pUnknown82DE3EA0 != 0 && g_pUnknown82DE27E4[0x2F5] == 0)
+            SERVER_CREATE(0x1D8, sub_82615D98, 0x469)
+        else
+            SERVER_CREATE(0x328, sub_82618230, 0x467)
+    }
+    else if (nMode == 1)
+        SERVER_CREATE(0x2F0, sub_82618A00, 0x46D)
+}

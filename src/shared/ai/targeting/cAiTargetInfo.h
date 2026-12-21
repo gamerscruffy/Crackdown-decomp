@@ -134,6 +134,7 @@ public:
     // retail 821EBC50: script form of the +0x20 virtual (position by value).
     void OnDetectedTargetPosition(sFloat3 vPosition) const;
     bool CanLeanOverWall(void* pRooftopInfo);
+    bool CanUseVehicle(cGameBase* pVehicle);      // retail 821F1260
     void CalcFacingTargetInfo();        // retail 821EFDC0; flag eFacingTargetChecks
     void CalcTargetPrimaryFireInfo();   // retail 821EFED8; ePrimaryFireChecks
     void CalcTargetSecondaryFireInfo(); // retail 821F01E0; eSecondaryFireChecks

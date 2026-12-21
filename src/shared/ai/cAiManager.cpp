@@ -12,6 +12,7 @@
 #include "script/cExposeManager.h"
 #include "gameobjectmanager/cNonGameBase.h"
 #include <string.h>
+#include "ai/AIUtil.h"
 #include <string>
 #include "fundamental/inplace.h"
 
@@ -249,4 +250,151 @@ void AI_cAiManager_UpdateThresholdEvent_82148C80(char* pThis)
         sub_82140A40(pMgr, p);
     }
     pThis[0x13C] = bCond;
+}
+
+extern char* g_pUnknown82DE267C;   // retail 82DE267C (cPopulationManager instance)
+extern char g_sz82C3E470[];        // retail 82C3E470
+extern char* g_pUnknown82DEC6BC;   // retail 82DEC6BC
+extern float g_fUnknown82BAAE94;   // retail 82BAAE94
+void* sub_823925C0(void* pPopulationManager, const char* pName, const char* pDefault);
+void* cPopulationManager_ResolveSlotObject(void* pObj, char bSkip);
+void sub_821858C0(void* pMatrix, const Fun_Runtime::Vec3* pDirection);
+
+// retail 821478E0
+cNonGameBase* cAiManager::SpawnVehicleWithDriver(const void* pLocation, const char* pVehicleName,
+                                                 const char* pDriverName, const char* pScriptName, int nUnknownA,
+                                                 void* pMission, bool bUnknownB)
+{
+    const Fun_Runtime::Mtx* pMtx = static_cast<const Fun_Runtime::Mtx*>(pLocation);
+    void* pPrototype = cPopulationManager_ResolveSlotObject(
+        sub_823925C0(g_pUnknown82DE267C, pVehicleName, g_sz82C3E470), bUnknownB);
+    cNonGameBase* pVehicle = AI::SpawnPrototype(static_cast<GOM::cObjectPrototype*>(pPrototype), pMtx, 0);
+    if (pVehicle)
+    {
+        void* pDriverPrototype = sub_823925C0(g_pUnknown82DE267C, pDriverName, g_pUnknown82DEC6BC);
+        cNonGameBase* pDriver =
+            AI::SpawnPrototype(static_cast<GOM::cObjectPrototype*>(pDriverPrototype), pMtx, 0);
+        typedef char* (*RetUnknownFn)(cNonGameBase*);
+        char* pUnknown = ((*reinterpret_cast<RetUnknownFn**>(pVehicle))[0x458 / 4])(pVehicle);
+        *reinterpret_cast<void**>(pUnknown + 0xc) = pMission;
+        if (pDriver)
+        {
+            typedef void (*SetupFn)(cNonGameBase*, int, void*, int, float, int);
+            typedef void (*EnterFn)(cNonGameBase*, cNonGameBase*, int);
+            ((*reinterpret_cast<SetupFn**>(pDriver))[0x1d4 / 4])(pDriver, nUnknownA, pMission, 0, g_fUnknown82BAAE94, 0);
+            ((*reinterpret_cast<EnterFn**>(pDriver))[0x178 / 4])(pDriver, pVehicle, 0);
+            reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pDriver) + 0x20)->RunScript(pScriptName, "");
+            return pVehicle;
+        }
+        pVehicle->Unknown82392140();
+    }
+    return 0;
+}
+
+// retail 82147E00
+cNonGameBase* cAiManager::SpawnAiVehicleAtPos(const char* pVehicleName, const char* pScriptName,
+                                              const Fun_Runtime::Vec3* pPosition,
+                                              const Fun_Runtime::Vec3* pDirection, bool bUnknown)
+{
+    XMMATRIX aMatrix = XMMatrixIdentity();
+    aMatrix.r[3] = XMVectorZero();
+    sub_821858C0(&aMatrix, pDirection);
+    aMatrix.r[3] = pPosition->m_Vector;
+    return SpawnVehicleWithDriver(&aMatrix, pVehicleName, "AIStreetSoldier1", pScriptName, 0, 0, bUnknown);
+}
+
+int* sub_82148770(void* pAiManager, const Fun_Runtime::Vec3* pPosition, const Fun_Runtime::Vec3* pDirection,
+                  float fRadius, int nUnknown);
+bool sub_82147A00(int* pnIndex, void** ppMission, float fSpeed, void* pMatrix);
+
+// retail 82147EB8
+cNonGameBase* cAiManager::SpawnAiVehicleAtPositionAndDirection(const char* pVehicleName, const char* pScriptName,
+                                                               Fun_Runtime::Vec3 vecPosition, void* pMission,
+                                                               float fSpeed, Fun_Runtime::Vec3 vecDirection,
+                                                               const char* pDriverName, bool bUnknown)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    Fun_Runtime::Vec3 aDirection(vecDirection.X(), vecDirection.Y(), vecDirection.Z());
+    char* pNavigation = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x158) + 0x50);
+    int* pnFound = sub_82148770(ms_pInstance, &aPosition, &aDirection, 20.0f, 0);
+    if (!pnFound)
+        return 0;
+    unsigned int nElement = *pnFound;
+    char** ppBegin = *reinterpret_cast<char***>(pNavigation + 0x1c);
+    char* pElement = 0;
+    if (ppBegin && nElement < static_cast<unsigned int>(*reinterpret_cast<char***>(pNavigation + 0x20) - ppBegin))
+        pElement = ppBegin[nElement];
+    XMMATRIX aMatrix = XMMatrixIdentity();
+    aMatrix.r[3] = XMVectorZero();
+    void* pUnknownMission = pMission;
+    int nIndex = *reinterpret_cast<unsigned short*>(pElement + 4);
+    if (!sub_82147A00(&nIndex, &pUnknownMission, fSpeed, &aMatrix))
+        return 0;
+    return SpawnVehicleWithDriver(&aMatrix, pVehicleName, pDriverName ? pDriverName : "AIStreetSoldier1",
+                                  pScriptName, nIndex, pMission, bUnknown);
+}
+
+void* sub_8215C6F8(void* pGraph, const Fun_Runtime::Vec3* pPosition, float fUnknownA, int nFlags, float fUnknownB);
+unsigned int sub_82186A98(void* pVertex);
+int* sub_82186C88(void* pVertex, unsigned int nIndex);
+unsigned int sub_82186970(void* pVertex);
+int* sub_82186BA8(void* pVertex, unsigned int nIndex);
+void sub_82597E98(void* pThis, int nUnknown);
+
+inline char* RetGraphElement(char* pGraph, unsigned int nElement)
+{
+    char** ppBegin = *reinterpret_cast<char***>(pGraph + 0x1c);
+    if (ppBegin && nElement < static_cast<unsigned int>(*reinterpret_cast<char***>(pGraph + 0x20) - ppBegin))
+        return ppBegin[nElement];
+    return 0;
+}
+
+// retail 821485F8
+bool cAiManager::SummonAIVehicleAtPos(Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    char* pGraph = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x158) + 0x50);
+    void* pVertex = sub_8215C6F8(*reinterpret_cast<void**>(pGraph + 4), &aPosition, 2.0f, 3, 30.0f);
+    if (pVertex)
+    {
+        unsigned int nCount = sub_82186A98(pVertex);
+        for (unsigned int i = 0; i < nCount; ++i)
+        {
+            // ORIGINAL BUG: the element is read even when the index is out of range.
+            char* pElement = RetGraphElement(pGraph, *sub_82186C88(pVertex, i));
+            if ((*reinterpret_cast<unsigned int*>(pElement + 4) & 0xf) == 4)
+                return SummonAiVehicleAtNode(*reinterpret_cast<unsigned short*>(pElement + 4), 0, 0.0f);
+        }
+        nCount = sub_82186970(pVertex);
+        for (unsigned int j = 0; j < nCount; ++j)
+        {
+            char* pElement = RetGraphElement(pGraph, *sub_82186BA8(pVertex, j));
+            if ((*reinterpret_cast<unsigned int*>(pElement + 4) & 0xf) == 4)
+                return SummonAiVehicleAtNode(*reinterpret_cast<unsigned short*>(pElement + 4), 0, 0.0f);
+        }
+    }
+    return 0;
+}
+
+// retail 821484D0
+bool cAiManager::SummonAiVehicleAtNode(int nNode, void* pMission, float fSpeed)
+{
+    XMMATRIX aMatrix = XMMatrixIdentity();
+    aMatrix.r[3] = XMVectorZero();
+    int nIndex = nNode;
+    if (!sub_82147A00(&nIndex, &pMission, fSpeed, &aMatrix))
+        return false;
+    char* pVehicle = reinterpret_cast<char*>(SpawnVehicleWithDriver(&aMatrix, "G2_062_MobSaloon", "AIStreetSoldier1",
+                                                                   "Config\\NPC\\GenericVehicleSpawnScript", nNode,
+                                                                   pMission, true));
+    if (!pVehicle)
+        return false;
+    char* pDriver = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pVehicle + 0xc40) + 0xbc);
+    if (!pDriver || !(pDriver - 0x20))
+        return false;
+    char* pTarget = *reinterpret_cast<char**>(pVehicle + 0x850);
+    if (!pTarget || !(pTarget - 0x20))
+        return false;
+    sub_82597E98(pTarget - 0x20, 0);
+    return true;
 }

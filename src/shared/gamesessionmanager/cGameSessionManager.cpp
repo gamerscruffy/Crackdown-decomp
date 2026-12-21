@@ -841,3 +841,49 @@ void cGameSessionManager_ShutDownVoice(char* pSub)
     *(int*)(pSub + 4) = 0;
     (*(char**)(g_pGameSessionManager + 0x4d8))[0x137] = 0;
 }
+
+extern void sub_823C5888(void* pMgr, char* pPlayer); // retail 823C5888
+extern "C" wchar_t* wcsncpy(wchar_t*, const wchar_t*, size_t);
+
+// retail 823C4BD0 - PROVISIONAL name: creates a player session from a join record, names it and seats it.
+int* cGameSessionManager_AddJoinPlayer_823C4BD0(int* pOut, void* pUnused, char* pJoin)
+{
+    char* pMgr = g_pGameSessionManager;
+    void* pMem = new((eMemType)3, "z:\\rtw\\depts\\prog\\libraries\\shared\\gamesessionmanager\\cGameSessionManager.cpp", 0x578) char[0x1E0];
+    char* pPlayer = pMem ? (char*)cPlayerSession_Construct((char*)pMem) : 0;
+    cPlayerSession_InitMembers(pPlayer);
+    typedef void (*tInit)(void*, void*);
+    char aResult[8];
+    (*(tInit**)pPlayer)[0x40 / 4](aResult, pPlayer);
+    *(int*)(pPlayer + 0x68) = 0;
+    wcsncpy((wchar_t*)(pPlayer + 0x1a0), (const wchar_t*)(pJoin + 0x74), 0xf);
+    *(wchar_t*)(pPlayer + 0x1be) = 0;
+    char* pInfo = *(char**)(pPlayer + 0xc4);
+    pInfo[0x1d] = 1;
+    pInfo[0x23] = pJoin[0x50];
+    wcsncpy((wchar_t*)(pInfo + 0x1f4), (const wchar_t*)(pJoin + 0x74), 0xf);
+    *(wchar_t*)(pInfo + 0x212) = 0;
+    int* pNode = (int*)**(int**)(pMgr + 0x508);
+    while (pNode != *(int**)(pMgr + 0x508))
+    {
+        ((void (*)())pNode[2])();
+        pNode = (int*)*pNode;
+    }
+    pPlayer[0x13f] = 0;
+    cGameSessionManager_RunCallbacks();
+    int i = 0;
+    while (i < 0x10 && *(char**)(pMgr + 0x418 + i * 4) != 0)
+        ++i;
+    if (i < 0x10)
+    {
+        *(char**)(pMgr + (i + 0x106) * 4) = pPlayer;
+        pPlayer[0x138] = (char)i;
+        pMgr[0x2fb] = pMgr[0x2fb] + 1;
+        if (i == 0)
+            *(char**)(pMgr + 0x4DC) = pPlayer;
+    }
+    sub_823C5888(pMgr, pPlayer);
+    *(char**)(pJoin + 0x98) = pPlayer;
+    *pOut = g_n8307C00C;
+    return pOut;
+}

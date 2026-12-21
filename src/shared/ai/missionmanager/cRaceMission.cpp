@@ -78,3 +78,39 @@ void cRaceMission::TerminateRace()
         m_pRaceEffect = 0;
     }
 }
+
+// PROVISIONAL callee name: 822076D8 finds the racer's entry in the mission's second list (+0xDC).
+extern sRaceRacerProgress* sub_822076D8(const cRaceMission* pMission, cGameBase* pRacer);
+
+// retail 82207A68: script "GetNextCheckpointPosition". Once the racer's current checkpoint is found, it
+// returns the position of the second one after it, else the one after it, else the first.
+Fun_Runtime::Vec3 cRaceMission::GetNextCheckpointPosition(cGameBase* pRacer) const
+{
+    CheckPoints::const_iterator itFirst = m_CheckPoints.begin();
+    const sRaceRacerProgress* pInfo = sub_822076D8(this, pRacer);
+    CheckPoints::const_iterator it = itFirst;
+    for (int nNumber = 1; it != m_CheckPoints.end() && pInfo; ++it, ++nNumber)
+    {
+        sRaceCheckPoint Checkpoint = *it;
+        if (Checkpoint.m_pObject && Checkpoint.m_pObject == pInfo->m_pCheckPoint &&
+            pInfo->m_nCheckPointNumber == nNumber)
+        {
+            ++it;
+            break;
+        }
+    }
+    sRaceCheckPoint Target;
+    Target.m_pObject = 0;
+    if (it != m_CheckPoints.end())
+    {
+        CheckPoints::const_iterator itNext = it;
+        ++itNext;
+        if (itNext != m_CheckPoints.end())
+            Target = *itNext;
+        if (!Target.m_pObject)
+            Target = *it;
+    }
+    if (!Target.m_pObject)
+        Target = *itFirst;
+    return Target.m_pObject->RetScriptPosition();
+}

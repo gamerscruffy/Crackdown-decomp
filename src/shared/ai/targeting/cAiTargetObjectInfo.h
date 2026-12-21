@@ -60,6 +60,8 @@ public:
     virtual bool CanUpdateLastKnownTargetInfo();                      // +0x74 retail 821F5E08
     virtual Fun_Runtime::Vec3 RetTargetFocusPoint();                  // +0x78 retail 821F6198 (RuffKing name)
     virtual void SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition); // +0x7C retail 821F67F0 (no .pdata)
+    // retail 821F6838, script "SetLastKnownPosition" (C++ name PROVISIONAL): also sets the suppressing fire position.
+    void SetLastKnownPositionFromScript(Fun_Runtime::Vec3 vecPosition);
 
     Fun_Runtime::Vec3 m_vecPosition;                 // +0x100
     Fun_Runtime::Vec3 m_vecVelocity;                 // +0x110

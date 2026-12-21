@@ -4,6 +4,7 @@
 #include "fundamental/cClass.h"
 #include "fundamental/Memory.h"
 #include "fundamental/cString.h"
+#include "fundamental/Vector.h"
 
 class cNavigationManager
 {
@@ -11,6 +12,7 @@ public:
     // retail 821C2258. Builds the class descriptor on first use: class ID 1013, size 0x150.
     static Fun_Runtime::cClass* StaticCreateClass();
     void LoadGraphFile(const char* pFileName, int nResourceId, unsigned char bPrimary); // retail 821C2C00 (PROVISIONAL name)
+    static int SetStreetEnabled(Fun_Runtime::Vec3 vecPosition, bool bEnabled); // retail 821C4058 (script "SetStreetEnabled")
 };
 
 Fun_Runtime::cClass* cNavigationManager::StaticCreateClass()
@@ -27,6 +29,23 @@ extern void sub_821C0A40(void* pGraph, const char* pPath);         // retail 821
 extern int sub_82A0E630(int nPool, int nResourceId);               // retail 82A0E630, declared only
 extern int sub_82A207C0(int nPool, int nHandle, const char* pName);// retail 82A207C0, declared only
 extern void sub_821C4170(void* pThis, void* pGraph);               // retail 821C4170, declared only
+
+extern void* sub_8215CAD8(void* pGraph, const Fun_Runtime::Vec3* pPosition);
+extern bool sub_821C2CF0(void* pNavigation, void* pStreet, bool bEnabled);
+extern void sub_821C2E38(void* pNavigation, void* pStreet, bool bEnabled, int nUnknown);
+
+// retail 821C4058
+int cNavigationManager::SetStreetEnabled(Fun_Runtime::Vec3 vecPosition, bool bEnabled)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    aPosition.m_Vector.w = 1.0f;
+    char* pNavigation = *reinterpret_cast<char**>(g_pUnknown82DE2368 + 0x158);
+    void* pGraph = *reinterpret_cast<void**>(*reinterpret_cast<char**>(pNavigation + 0x50) + 4);
+    void* pStreet = sub_8215CAD8(pGraph, &aPosition);
+    if (pStreet && sub_821C2CF0(pNavigation, pStreet, bEnabled))
+        sub_821C2E38(pNavigation, pStreet, bEnabled, 0);
+    return 0;
+}
 
 // retail 821C2C00 - PROVISIONAL name: builds the path "D:\<pFileName>", creates a 0x118-byte graph object, loads it from that file and appends it to the manager's graph array (end pointer at +0x20); when bPrimary is set it also becomes the primary graph (+0x50). The graph's first two words receive a resource handle and its lookup result.
 void cNavigationManager::LoadGraphFile(const char* pFileName, int nResourceId, unsigned char bPrimary)

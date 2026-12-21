@@ -173,3 +173,23 @@ void cAmbientCrimeManager_DestroyBody(char* pThis)
         cAmbientCrimeManager::DeleteType(*cAmbientCrimeManager::ms_Types.begin());
     sub_82398E60(pThis);
 }
+
+extern void* g_p82DE3EA8;          // retail 82DE3EA8
+extern char* g_p82DE27E4;          // retail 82DE27E4
+extern char* XUIFE_SingletonInstance_821FA2D0();
+extern char* XL_SingletonInstance_821FA3D8();
+
+// retail 821F91B8
+bool cAmbientCrimeManager::RetDoBossAndFinaleCrimeChecks()
+{
+    if (g_p82DE3EA8)
+    {
+        char* pObject = *(char**)(g_p82DE27E4 + 0x4dc);
+        if (!pObject)
+            return false;
+        return pObject[0x13d] == 0;
+    }
+    if (XUIFE_SingletonInstance_821FA2D0()[0x12] && XL_SingletonInstance_821FA3D8()[0x6bf])
+        return false;
+    return true;
+}

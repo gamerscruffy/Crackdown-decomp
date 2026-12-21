@@ -326,3 +326,6 @@ template class std::vector<sElement<64>, cAllocator<sElement<64>, (eMemType)69 >
 template class std::list<sElement<62>, cAllocator<sElement<62>, (eMemType)69 > >;
 template class std::vector<char, cAllocator<char, (eMemType)83 > >;
 template class std::vector<unsigned char, cAllocator<unsigned char, (eMemType)83 > >;
+
+// retail 821756C0 / 82175780 / 821766A0 (cRoadNodeController allocator).
+template class std::deque<sPointee*, cAllocator<sPointee*, (eMemType)83 > >;

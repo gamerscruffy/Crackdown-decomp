@@ -1204,6 +1204,33 @@ bool cAiTargetInfo::CanLeanOverWall(void* pRooftopInfo)
     return pOwner->CanLeanOverWall(pRooftopInfo, vTarget);
 }
 
+// PROVISIONAL callee names: 822B75C0 (on the owner, given the driver), 821A93A0 (compares two positions).
+extern void* g_p82E5252C; // class tested for on the driver
+extern "C" unsigned char sub_822B75C0(void* pOwner, void* pDriver);
+extern "C" unsigned char sub_821A93A0(const Fun_Runtime::Vec3* pFrom, const Fun_Runtime::Vec3* pTo, int, int);
+
+// retail 821F1260: script "CanUseVehicle".
+bool cAiTargetInfo::CanUseVehicle(cGameBase* pVehicle)
+{
+    cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;
+    char* pDriver = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(pVehicle) + 0xc40) + 0xbc);
+    if (pDriver && pDriver - 0x20)
+    {
+        cGameBase* pCharacter = reinterpret_cast<cGameBase*>(pDriver - 0x20);
+        void* pSub = reinterpret_cast<char*>(pCharacter) + 0x34;
+        typedef bool (*IsA_t)(void*, void*);
+        if (reinterpret_cast<IsA_t>((*reinterpret_cast<void***>(pSub))[1])(pSub, g_p82E5252C) &&
+            sub_822B75C0(pOwner, pCharacter))
+            return false;
+    }
+    typedef bool (*CanUse_t)(void*, void*);
+    if (!reinterpret_cast<CanUse_t>((*reinterpret_cast<void***>(pOwner))[0x1c0 / 4])(pOwner, pVehicle))
+        return false;
+    Fun_Runtime::Vec3 vVehicle = reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pVehicle) + 0x20)->RetScriptPosition();
+    Fun_Runtime::Vec3 vTarget = RetLastTargetPosition();
+    return sub_821A93A0(&vTarget, &vVehicle, 0, 0) != 0;
+}
+
 // retail 821F1AF0: counts one more user of each flag in nFlags; the first one starts the matching checks.
 void cAiTargetInfo::SetFlags(unsigned int nFlags)
 {

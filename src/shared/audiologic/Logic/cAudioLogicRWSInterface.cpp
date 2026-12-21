@@ -29,3 +29,61 @@ void cAudioLogicRWSScriptObjectInterface::HandleAttributes(const RWS::CAttribute
         cursor.Step(1);
     }
 }
+
+extern char g_Unknown82D72268[];  // retail 82D72268, 0xA8 per sound bank (+0x88 the bank's cue table, 0x30 per cue)
+extern char g_Unknown82D57968[];  // retail 82D57968
+extern int g_nUnknown82BAA61C;    // retail 82BAA61C
+extern float g_fUnknown82BAE4C4;  // retail 82BAE4C4
+extern float g_Unknown82C3E430[]; // retail 82C3E430 PROVISIONAL name: the identity matrix
+
+void sub_8224F580(int nCue, void* pBank, void* pCue, int nUnknownA, int nUnknownB, void* pUnknown, float f1, float f2,
+                  float f3, bool bUnknownC, float f4, int nUnknownD, bool bUnknownE);
+bool sub_82258440(const char* pBankName, int* pnBank, int* pnUnknown);
+int sub_822584D0(int nBank, const char* pCueName);
+void sub_8213C980(void* pMatrix, const void* pSource);
+void sub_822580A0(int nUnknownA, void* pMatrix, int nUnknownB, int nSound);
+
+inline void TestSoundCue(int nBank, int nCue)
+{
+    if (nCue >= 0 && nBank >= 0)
+    {
+        char* pBank = g_Unknown82D72268 + nBank * 0xa8;
+        float fUnknown = g_fUnknown82BAE4C4;
+        sub_8224F580(nCue, pBank, *(char**)(pBank + 0x88) + nCue * 0x30, 2, 2,
+                     *(void**)(g_Unknown82D57968 + 0x68 + g_nUnknown82BAA61C * 0x88), fUnknown, fUnknown, fUnknown, true,
+                     0.0f, 0, false);
+    }
+}
+
+// retail 822643B0
+void cAudioLogicRWSScriptObjectInterface::TestSound(int nBank, int nCue)
+{
+    TestSoundCue(nBank, nCue);
+}
+
+// retail 82264478
+void cAudioLogicRWSScriptObjectInterface::TestSoundByName(const char* pBankName, const char* pCueName)
+{
+    int nBank;
+    int nUnknown;
+    if (sub_82258440(pBankName, &nBank, &nUnknown) && (unsigned int)nBank < 70)
+        TestSoundCue(nBank, sub_822584D0(nBank, pCueName));
+}
+
+// retail 82264568
+void cAudioLogicRWSScriptObjectInterface::PlaySoundFromPosition(const char* pBankName, const char* pCueName,
+                                                                Fun_Runtime::Vec3 vecPosition)
+{
+    int nBank;
+    int nUnknown;
+    if (sub_82258440(pBankName, &nBank, &nUnknown))
+    {
+        int nCue = (unsigned int)nBank < 70 ? sub_822584D0(nBank, pCueName) : -6;
+        __declspec(align(16)) float aMatrix[16];
+        sub_8213C980(aMatrix, g_Unknown82C3E430);
+        aMatrix[12] = vecPosition.X();
+        aMatrix[13] = vecPosition.Y();
+        aMatrix[14] = vecPosition.Z();
+        sub_822580A0(0, aMatrix, 0, (nBank << 16) | (nCue & 0xffff));
+    }
+}

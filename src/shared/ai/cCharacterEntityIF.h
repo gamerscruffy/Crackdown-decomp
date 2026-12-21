@@ -191,6 +191,9 @@ public:
     // retail 82156E58: script "RetNearestObjectOfType" (a prototype name).
     cGameBase* RetNearestObjectOfType(float fRadius, const char* pTypeName) const;
 
+    void OnEjectedFromVehicle(cGameBase* pVehicle);    // retail 82155528 (PROVISIONAL name)
+    void SetGameImportance(eGameImportance eImportance); // retail 821556C0 (PROVISIONAL name)
+
     // PROVISIONAL name: the character behind the host at +0x124.
     CHARACTER::cCharacter* RetCharacter() const;
 

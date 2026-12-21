@@ -363,3 +363,19 @@ void ExposeRegister_82AFD088() // retail 82AFD088
     sExposed_82AFD088* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 212) sExposed_82AFD088("TermRooftopPointFix", "cInfo", ExposedFn_82299000);
     ExposeRegisterSecond(&g_bExposed_82DEC71A, pObj);
 }
+
+extern char g_bExposed_830BE957; // retail 830BE957
+struct sExposed_82B37DA0 : sExposedBase { sExposed_82B37DA0(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
+void ExposeRegister_82B37DA0() // retail 82B37DA0
+{
+    sExposed_82B37DA0* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82B37DA0("WarnMsg", 0, ExposedFn_82299000);
+    ExposeRegisterSecond(&g_bExposed_830BE957, pObj);
+}
+
+extern char g_bExposed_830BE970; // retail 830BE970
+struct sExposed_82B37E20 : sExposedBase { sExposed_82B37E20(const char* pName, const char* pLib, void (*pFn)()) : sExposedBase(pName, pLib), m_pFn(pFn) {} virtual void Call(); void (*m_pFn)(); };
+void ExposeRegister_82B37E20() // retail 82B37E20
+{
+    sExposed_82B37E20* pObj = new((eMemType)0x37, "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\exposure\\cFunctorFactory.h", 219) sExposed_82B37E20("Emit", 0, ExposedFn_82299000);
+    ExposeRegisterSecond(&g_bExposed_830BE970, pObj);
+}

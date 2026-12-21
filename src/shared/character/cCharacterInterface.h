@@ -127,6 +127,9 @@ public:
     cGangInfo* RetGangInfo() const { return *reinterpret_cast<cGangInfo* const*>(reinterpret_cast<const char*>(this) + 0x114); }
 public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 822B6A18
+    Fun_Runtime::RetVal Term(); // retail 822B6A70
+    void Unknown822B6B30();     // retail 822B6B30
+    void Unknown822B6CA8(void* pArg); // retail 822B6CA8
 };
 
 #endif // CCHARACTERINTERFACE_H

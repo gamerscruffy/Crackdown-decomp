@@ -924,3 +924,147 @@ XUIFE_ObjectD* XUIFE_SingletonInstance_826938D8()
     static XUIFE_ObjectD* s_pInstance = new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) XUIFE_ObjectD;
     return s_pInstance;
 }
+
+extern char Vtbl_820E6E04[];
+extern void sub_8262A4F0(void* pThis); // retail 8262A4F0 (XUIFE_S_cScreenList setup)
+
+static __forceinline void* XUIFE_Build_823508F8()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x4C];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[0] = Vtbl_820E6E04;
+    pMem[2] = 0;
+    pMem[3] = 0;
+    pMem[4] = 0;
+    pMem[6] = 0;
+    pMem[7] = 0;
+    pMem[8] = 0;
+    pMem[10] = 0;
+    pMem[11] = 0;
+    pMem[12] = 0;
+    pMem[15] = 0;
+    pMem[16] = 0;
+    pMem[17] = 0;
+    pMem[18] = 0;
+    sub_8262A4F0(pMem);
+    return pMem;
+}
+
+// retail 823508F8 (screen list singleton)
+void* XUIFE_SingletonInstance_823508F8()
+{
+    static void* s_pInstance = XUIFE_Build_823508F8();
+    return s_pInstance;
+}
+
+extern char Vtbl_82083EB0[];
+extern char Vtbl_820E6148[];
+extern char Vtbl_820E6150[];
+extern char Vtbl_820E6158[];
+extern void* g_pUnknown82DE3FB4; // 82DE3FB4: map keyed by int (PROVISIONAL)
+struct XUIFE_sIntPtrPair
+{
+    int m_nKey;
+    void* m_pValue;
+};
+extern void sub_821399A0(void* pResult, void* pMap, const XUIFE_sIntPtrPair* pPair); // retail 821399A0
+
+static __forceinline void* XUIFE_Build_821FA2D0()
+{
+    char* pMem = new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x14];
+    if (pMem == 0)
+        return 0;
+    void** pListener = (void**)(pMem + 4);
+    pListener[0] = Vtbl_82083EB0;
+    *(void**)(pMem + 8) = Vtbl_820E5958;
+    pMem[0xC] = 0;
+    *(void**)pMem = Vtbl_820E6148;
+    XUIFE_sIntPtrPair pair;
+    pair.m_nKey = 0x13;
+    pair.m_pValue = pListener;
+    pListener[0] = Vtbl_820E6150;
+    *(void**)(pMem + 8) = Vtbl_820E6158;
+    pMem[0xD] = 1;
+    pMem[0xE] = 1;
+    pMem[0xF] = 1;
+    pMem[0x10] = 1;
+    pMem[0x11] = 1;
+    pMem[0x12] = 0;
+    char result[0x10];
+    sub_821399A0(result, g_pUnknown82DE3FB4, &pair);
+    return pMem;
+}
+
+// retail 821FA2D0
+void* XUIFE_SingletonInstance_821FA2D0()
+{
+    static void* s_pInstance = XUIFE_Build_821FA2D0();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E6CD0[];
+extern char Vtbl_820E746C[];
+extern char Vtbl_820E7470[];
+extern char Vtbl_820E7474[];
+
+static __forceinline void* XUIFE_Build_82460250()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x28];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[2] = Vtbl_820E6CD0;
+    pMem[9] = 0;
+    ((void**)pMem)[8] = Vtbl_820E61E8;
+    ((void**)pMem)[0] = Vtbl_820E5958;
+    g_nXUIFEObjectCount++;
+    sub_8261AF98(pMem + 1, 0);
+    ((void**)pMem)[0] = Vtbl_820E746C;
+    ((void**)pMem)[1] = Vtbl_820E7470;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E7474;
+    pMem[5] = 0;
+    pMem[6] = 0;
+    pMem[7] = 0;
+    pMem[3] = 0;
+    return pMem;
+}
+
+// retail 82460250 (object size 0x28, virtual-base layout)
+void* XUIFE_SingletonInstance_82460250()
+{
+    static void* s_pInstance = XUIFE_Build_82460250();
+    return s_pInstance;
+}
+
+extern char Vtbl_820E5F50[];
+extern char Vtbl_820E5F40[];
+extern char Vtbl_820E5F44[];
+extern char Vtbl_820E5F48[];
+extern void sub_8261B0D8(void* pThis, int nArg); // retail 8261B0D8, declared only (virtual-base constructor)
+
+static __forceinline void* XUIFE_Build_8232ED50()
+{
+    int* pMem = (int*)new((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x20];
+    if (pMem == 0)
+        return 0;
+    ((void**)pMem)[2] = Vtbl_820E5F50;
+    pMem[7] = 0;
+    ((void**)pMem)[6] = Vtbl_820E61E8;
+    ((void**)pMem)[0] = Vtbl_820E5958;
+    g_nXUIFEObjectCount++;
+    sub_8261B0D8(pMem + 1, 0);
+    ((void**)pMem)[0] = Vtbl_820E5F40;
+    ((void**)pMem)[1] = Vtbl_820E5F44;
+    *(void**)((char*)pMem + *(int*)((char*)((void**)pMem)[2] + 4) + 8) = Vtbl_820E5F48;
+    pMem[4] = 4;
+    ((char*)pMem)[0xC] = 0;
+    pMem[5] = 3;
+    return pMem;
+}
+
+// retail 8232ED50 (object size 0x20, virtual-base layout)
+void* XUIFE_SingletonInstance_8232ED50()
+{
+    static void* s_pInstance = XUIFE_Build_8232ED50();
+    return s_pInstance;
+}

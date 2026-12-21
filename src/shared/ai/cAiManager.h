@@ -7,6 +7,7 @@
 #include <vector>
 #include "gameobjectmanager/cNonGameBase.h"
 #include "fundamental/cRandGen.h"
+#include "fundamental/Vector.h"
 #include "fundamental/cLinkedListItem.h"
 
 class cAiPlayer;
@@ -76,6 +77,22 @@ public:
     cAiPlayer* RetAiPlayerByName(const char* pName) const; // retail 82147850
     bool AddToKynapse();                                   // retail 82147760 PROVISIONAL name
     bool RemoveFromKynapse();                              // retail 821477D8 PROVISIONAL name
+    // retail 821478E0 PROVISIONAL name: spawns a vehicle and a driver for it, then runs pScriptName on the driver.
+    cNonGameBase* SpawnVehicleWithDriver(const void* pLocation, const char* pVehicleName, const char* pDriverName,
+                                         const char* pScriptName, int nUnknownA, void* pMission, bool bUnknownB);
+    // retail 82147E00, script "SpawnAiVehicleAtPos".
+    cNonGameBase* SpawnAiVehicleAtPos(const char* pVehicleName, const char* pScriptName,
+                                      const Fun_Runtime::Vec3* pPosition, const Fun_Runtime::Vec3* pDirection,
+                                      bool bUnknown);
+    // retail 82147EB8, script "SpawnAiVehicleAtPositionAndDirection".
+    cNonGameBase* SpawnAiVehicleAtPositionAndDirection(const char* pVehicleName, const char* pScriptName,
+                                                       Fun_Runtime::Vec3 vecPosition, void* pMission, float fSpeed,
+                                                       Fun_Runtime::Vec3 vecDirection, const char* pDriverName,
+                                                       bool bUnknown);
+    // retail 821485F8, script "SummonAIVehicleAtPos": summons on a road node near vecPosition.
+    bool SummonAIVehicleAtPos(Fun_Runtime::Vec3 vecPosition);
+    // retail 821484D0 PROVISIONAL name: spawns the generic street vehicle and driver at a road node.
+    bool SummonAiVehicleAtNode(int nNode, void* pMission, float fSpeed);
     int RetNumLivingNPCs() const;                          // retail 821476D0
 
     int m_Unknown100;              // +0x100

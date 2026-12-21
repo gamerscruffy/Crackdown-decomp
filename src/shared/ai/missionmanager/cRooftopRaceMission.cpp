@@ -30,6 +30,54 @@ public:
     virtual void Expose(lua_State* L);   // retail 82208050
 };
 
+// The mission's 0x44-byte record at +0x100 (field names PROVISIONAL).
+struct sRooftopRaceRecord
+{
+    sRooftopRaceRecord(cRooftopRaceMission* pMission) : m_nUnknown00(100), m_nUnknown04(100), m_pMission(pMission)
+    {
+        m_Text.Printf(L"%i", 9);
+    }
+
+    int m_nUnknown00;
+    int m_nUnknown04;
+    cRooftopRaceMission* m_pMission;
+    Fun_Runtime::cString m_Name; // +0x0C
+    Fun_Runtime::cString m_Text; // +0x28
+};
+
+// PROVISIONAL callee names: 821EB298 appends the mission to the list at +0x4B20 of the 82DE23CC object,
+// 8220A100 runs on the mission with 0.
+extern void* g_pUnknown82DE23CC; // retail 82DE23CC (unmodeled global object)
+extern char* g_pUnknown82DE2674;
+extern void sub_821EB298(void* pList, cRooftopRaceMission** ppMission);
+extern void sub_8220A100(cRooftopRaceMission* pMission, int nUnknown);
+
+// retail 82208908: script "InitRace".
+void cRooftopRaceMission::InitRace()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    pThis[0xF0] = 1;
+    pThis[0x150] = 1;
+    *reinterpret_cast<sRooftopRaceRecord**>(pThis + 0x100) = new((eMemType)0x26, __FILE__, 264) sRooftopRaceRecord(this);
+    cRooftopRaceMission* pMission = this;
+    sub_821EB298(reinterpret_cast<char*>(g_pUnknown82DE23CC) + 0x4B20, &pMission);
+    *reinterpret_cast<int*>(pThis + 0xD0) = 0;
+    sub_8220A100(this, 0);
+    pThis[0x118] = 0;
+    *reinterpret_cast<int*>(pThis + 0x120) = 0;
+    *reinterpret_cast<float*>(pThis + 0x104) = 0.0f;
+    *reinterpret_cast<float*>(pThis + 0x10C) = 5.0f;
+    *reinterpret_cast<float*>(pThis + 0x110) = 3.0f;
+    *reinterpret_cast<float*>(pThis + 0x11C) = 0.0f;
+    *reinterpret_cast<float*>(pThis + 0x108) = 0.0f;
+    int nValue = *reinterpret_cast<int*>(*reinterpret_cast<char**>(g_pUnknown82DE2674 + 0x274) + 0x20);
+    pThis[0x16C] = 0;
+    *reinterpret_cast<int*>(pThis + 0x170) = 0;
+    pThis[0x174] = 0;
+    pThis[0x175] = 1;
+    *reinterpret_cast<float*>(pThis + 0x128) = static_cast<float>(nValue) * 0.001f;
+}
+
 const char* cExposedEnum_eRaceFlags::RetName() const { return "eRaceFlags"; }
 
 void cExposedEnum_eRaceFlags::Expose(lua_State* L)

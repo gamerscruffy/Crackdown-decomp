@@ -15,3 +15,89 @@
 -luaU_dump  # writer folded from str_dump via lua_dump
 -lua_dump
 -luaL_callmeta  # only caller luaB_tostring: obj 1, "__tostring" folded
+# SpeedTree st_allocator containers
+?reserve@?$vector@U?$sStElement@$06@@V?$st_allocator@U?$sStElement@$06@@@@@std@@QAAXI@Z
+?_Buy@?$vector@U?$sStElement@$0DA@@@V?$st_allocator@U?$sStElement@$0DA@@@@@@std@@IAA_NI@Z
+?reserve@?$vector@EV?$st_allocator@E@@@std@@QAAXI@Z
+?reserve@?$vector@MV?$st_allocator@M@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sStElement@$02@@V?$st_allocator@U?$sStElement@$02@@@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sStElement@$05@@V?$st_allocator@U?$sStElement@$05@@@@@std@@QAAXI@Z
+?_Buy@?$vector@MV?$st_allocator@M@@@std@@IAA_NI@Z
+?_Buy@?$vector@GV?$st_allocator@G@@@std@@IAA_NI@Z
+?_Destroy@?$vector@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@IAAXPAV?$vector@MV?$st_allocator@M@@@2@0@Z
+?reserve@?$vector@U?$sStElement@$00@@V?$st_allocator@U?$sStElement@$00@@@@@std@@QAAXI@Z
+?_Buy@?$vector@U?$sStElement@$03@@V?$st_allocator@U?$sStElement@$03@@@@@std@@IAA_NI@Z
+?reserve@?$vector@GV?$st_allocator@G@@@std@@QAAXI@Z
+?_Buy@?$vector@U?$sStElement@$05@@V?$st_allocator@U?$sStElement@$05@@@@@std@@IAA_NI@Z
+?reserve@?$vector@UsStElementA64@@V?$st_allocator@UsStElementA64@@@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sStElement@$03@@V?$st_allocator@U?$sStElement@$03@@@@@std@@QAAXI@Z
+?_Buy@?$vector@UsStElementA64@@V?$st_allocator@UsStElementA64@@@@@std@@IAA_NI@Z
+?_Buy@?$vector@U?$sStElement@$0M@@@V?$st_allocator@U?$sStElement@$0M@@@@@@std@@IAA_NI@Z
+?_Destroy@?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@IAAXPAUsStElementV48@@0@Z
+?reserve@?$vector@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@QAAXI@Z
+?_Destroy@?$vector@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@IAAXPAV?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@2@0@Z
+?reserve@?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@QAAXI@Z
+?reserve@?$vector@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sStElement@$01@@V?$st_allocator@U?$sStElement@$01@@@@@std@@QAAXI@Z
+
+# vector reserve per memory type
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0CG@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$0EA@@@V?$cAllocator@U?$sResvA@$0EA@@@$0EF@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0CG@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$0CK@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$0GH@@@V?$cAllocator@U?$sResvA@$0GH@@@$0CG@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@MV?$cAllocator@M$0CG@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@HV?$cAllocator@H$0CG@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$02@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0BD@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@MV?$cAllocator@M$02@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0DD@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0EA@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0EA@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$0EA@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$04@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0EF@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0DJ@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0CD@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@HV?$cAllocator@H$02@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0CC@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@GV?$cAllocator@G$0CC@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@MV?$cAllocator@M$0CC@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$00@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0DE@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$0DE@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvC@$01@@V?$cAllocator@U?$sResvC@$01@@$0DE@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@PAXV?$cAllocator@PAX$0DE@@Fun_Runtime@@@std@@QAAXI@Z
+?reserve@?$vector@U?$sResvA@$0BAA@@@V?$cAllocator@U?$sResvA@$0BAA@@@$0CD@@Fun_Runtime@@@std@@QAAXI@Z
+
+# map _Init per memory type
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$01@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$01@@@std@@$0DB@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$02@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$02@@@std@@$0DB@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$0BE@@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$0BE@@@@std@@$0DL@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$06@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$06@@@std@@$0CD@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ
+
+# list _Insert per memory type
+
+
+# list _Insert per memory type
+
+
+# list _Insert per memory type
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvB@$00@@V?$cAllocator@U?$sResvB@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvB@$00@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$00@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvC@$00@@V?$cAllocator@U?$sResvC@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvC@$00@@@Z
+?_Insert@?$list@U?$sResvD@$00@@V?$cAllocator@U?$sResvD@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvD@$00@@@Z
+?_Insert@?$list@U?$sResvE@$00@@V?$cAllocator@U?$sResvE@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvE@$00@@@Z
+?_Insert@?$list@U?$sResvC@$03@@V?$cAllocator@U?$sResvC@$03@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvC@$03@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0BC@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0DD@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0EA@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0CD@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$01@@@Z
+?_Insert@?$list@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0DJ@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$01@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0DH@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0CC@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$01@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0CC@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0DE@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0CD@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z

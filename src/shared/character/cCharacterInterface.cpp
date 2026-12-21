@@ -9,6 +9,7 @@
 #include "script/cExposeObject.h"
 #include "rws/attributes.h"
 #include "fundamental/cLinkedListItem.h"
+#include "ai/cSquad.h"
 #include "fundamental/cUnmodelledVirtuals.h"
 #include "rwlegacy/src/plcore/bastream.h"
 
@@ -132,6 +133,55 @@ Fun_Runtime::RetVal cCharacterInterface::Init(GOM::cObjectPrototype* pPrototype)
     *reinterpret_cast<float*>(p + 0x144) = g_afUnknown82BAE734[4];
     *reinterpret_cast<float*>(p + 0x148) = g_afUnknown82BAE734[4];
     return reinterpret_cast<cNonGameBase*>(this)->cNonGameBase::Init(pPrototype);
+}
+
+// retail 822B6A70 (vtable +0x18)
+Fun_Runtime::RetVal cCharacterInterface::Term()
+{
+    typedef void (*tVirtual)(void*);
+    char* p = reinterpret_cast<char*>(this);
+    (*(tVirtual**)this)[0x18C / 4](this);
+    if (*(bool*)(p + 0x110))
+    {
+        reinterpret_cast<Fun_Runtime::cLinkedListItem*>(p + 0x100)->Remove();
+        *(bool*)(p + 0x110) = false;
+    }
+    *reinterpret_cast<int*>(p + 0x114) = 0;
+    AI::Squad*& pSquad = *reinterpret_cast<AI::Squad**>(p + 0xB4);
+    if (pSquad)
+    {
+        pSquad->ReleaseFromObject();
+        pSquad = 0;
+    }
+    cNonGameBase* pHost = reinterpret_cast<cNonGameBase*>(RetCharacterInterface());
+    if (pHost)
+    {
+        (*(tVirtual**)this)[0x10C / 4](this);
+        pHost->Unknown82392140();
+    }
+    return reinterpret_cast<cNonGameBase*>(this)->cNonGameBase::Term();
+}
+
+// retail 822B6B30 PROVISIONAL name: caches the raised position (+0x130) and the host's IsAlive (+0x14C).
+void cCharacterInterface::Unknown822B6B30()
+{
+    typedef __vector4 (*tRetPosition)(void*);
+    char* p = reinterpret_cast<char*>(this);
+    void* pSub = p + 0x20;
+    *reinterpret_cast<__vector4*>(p + 0x130) = (*(tRetPosition**)pSub)[0xC / 4](pSub);
+    extern float g_f82071E8C; // retail 82071E8C
+    *reinterpret_cast<float*>(p + 0x134) += g_f82071E8C;
+    cNonGameBase* pHost = reinterpret_cast<cNonGameBase*>(RetCharacterInterface());
+    *reinterpret_cast<bool*>(p + 0x14C) = pHost->IsAlive();
+}
+
+// retail 822B6CA8 PROVISIONAL name
+void cCharacterInterface::Unknown822B6CA8(void* pArg)
+{
+    typedef void (*tDetach)(void*);
+    typedef void (*tAttach)(void*, void*);
+    (*(tDetach**)this)[0x10C / 4](this);
+    (*(tAttach**)this)[0x108 / 4](this, pArg);
 }
 
 bool cCharacterInterface::IsEquipmentTypeInInventory(int nEquipmentType) const

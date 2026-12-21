@@ -311,3 +311,12 @@ int sub_8213F090(void* p)
     pBase = pBase ? pBase - 0x20 : 0;
     return sub_822D8CA0(pBase + 0x1430);
 }
+
+// retail 821F6838
+void cAiTargetObjectInfo::SetLastKnownPositionFromScript(Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    SetLastKnownPosition(aPosition);
+    Fun_Runtime::Vec3 aSuppressing(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    m_vecSuppressingFirePosition = aSuppressing;
+}

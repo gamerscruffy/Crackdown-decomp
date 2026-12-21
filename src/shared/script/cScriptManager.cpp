@@ -105,3 +105,40 @@ public:
 
 // retail 82B378F0: cScriptManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cScriptManager_cNonGameBase(*cScriptManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern void* sub_82140960(void* pPool, int nSize);          // retail 82140960: pool allocate
+extern void sub_82560320(void* pBlock, unsigned int nSize); // retail 82560320: Lua block free
+extern void* g_apLuaPools_82D9D0D0[80];                     // one pool per 8-byte size class
+int g_nLuaReallocFallbacks_830BE958;
+int g_nLuaReallocCalls_830BE95C;
+int g_nLuaReallocCopies_830BE960;
+int g_nLuaReallocNoops_830BE964;
+
+// retail 825603A0. PROVISIONAL name: the Lua state's reallocator (small blocks come from size-class pools).
+void* cScriptManager_LuaRealloc_825603A0(void* pBlock, unsigned int nOldSize, unsigned int nNewSize)
+{
+    g_nLuaReallocCalls_830BE95C++;
+    if (nNewSize == nOldSize)
+    {
+        g_nLuaReallocNoops_830BE964++;
+        return pBlock;
+    }
+    void* pNew;
+    if (nNewSize == 0)
+        pNew = 0;
+    else if (nNewSize <= 0x280)
+        pNew = sub_82140960(g_apLuaPools_82D9D0D0[(nNewSize - 1) >> 3], nNewSize);
+    else
+    {
+        pNew = Fun_Runtime::FunMalloc(nNewSize, 0, (eMemType)0x37, false, Fun_Runtime::eMemCtorType_None,
+                                      "z:\\rtw\\depts\\prog\\libraries\\shared\\script\\cScriptManager.cpp", 0x43d);
+        g_nLuaReallocFallbacks_830BE958++;
+    }
+    if (pBlock != 0 && nOldSize != 0)
+    {
+        g_nLuaReallocCopies_830BE960++;
+        XMemCpy(pNew, pBlock, nOldSize < nNewSize ? nOldSize : nNewSize);
+        sub_82560320(pBlock, nOldSize);
+    }
+    return pNew;
+}

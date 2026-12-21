@@ -4,6 +4,7 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
 #include "networkcore/cNetBaseManager.h"
+#include "networkcore/cNetComm.h"
 
 
 Fun_Runtime::cClass* cNetBaseManager::StaticCreateClass()
@@ -24,3 +25,111 @@ public:
 
 // retail 82B27B50: cNetBaseManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cNetBaseManager_cDebugPageHandler(*cNetBaseManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// stand-ins: the manager's base chain and tables are not modelled (retail offsets: table +4, used-ID flags +0x20,
+// next-ID cursor +0x408). PROVISIONAL names.
+// +0x40 the owning object, +0x30 the unique ID
+class cStandInNetInfo
+{
+public:
+    virtual void Unknown00();
+    virtual void Unknown04();
+    virtual void Unknown08();
+    virtual void Unknown0C();
+    virtual void Unknown10();
+    virtual void Unknown14();
+    virtual void Unknown18();
+    virtual Fun_Runtime::RetVal Unknown1C();
+    char m_Unknown04[0x30 - 0x04];
+    int m_nID;
+    char m_Unknown34[0x40 - 0x34];
+    cNonGameBase* m_pObject;
+};
+
+class cStandInNetFactory
+{
+public:
+    virtual void Unknown00();
+    virtual void Unknown04();
+    virtual void Unknown08();
+    virtual void Unknown0C();
+    virtual void Unknown10();
+    virtual cStandInNetInfo* CreateNetInfo(cNonGameBase* pObject); // slot +0x14
+};
+
+struct cStandInNetTable
+{
+    cStandInNetInfo** Add(); // retail 8246DEF8
+};
+
+struct sStandInSession
+{
+    char m_Unknown00[0x14];
+    int m_nState;
+};
+
+extern sStandInSession* g_p82DE3EA0;
+extern void* g_p82DE3EA8;
+
+// retail 82463FE0
+Fun_Runtime::RetVal cNetBaseManager::RegisterNetBase(cStandInNetInfo* pInfo, int nUniqueID)
+{
+    cStandInNetInfo** ppEntry = ((cStandInNetTable*)((char*)this + 4))->Add();
+    *ppEntry = pInfo;
+    if (nUniqueID == 0)
+    {
+        int nState = g_p82DE3EA0->m_nState;
+        bool bHost = nState == 2 || nState == 0;
+        if (!bHost || g_p82DE3EA8 != 0)
+        {
+            char* pUsed = (char*)this + 0x20;
+            int& nNextID = *(int*)((char*)this + 0x408);
+            int nID = -1;
+            int i = nNextID;
+            while (i < 1000 && pUsed[i])
+                ++i;
+            if (i == 1000)
+            {
+                nNextID = 1;
+                i = 1;
+                while (i < 1000 && pUsed[i])
+                    ++i;
+            }
+            if (i < 1000)
+            {
+                pUsed[i] = 1;
+                nID = i;
+            }
+            if (nID < 0)
+            {
+                NetworkCoreLog(g_pNetworkLog, L"cNetBaseManager::RegisterNetBase - Failed To Get ID ");
+                return g_NetCommFailed;
+            }
+            pInfo->m_nID = nID;
+        }
+    }
+    else
+    {
+        pInfo->m_nID = nUniqueID;
+    }
+    return g_NetCommOk;
+}
+
+// retail 82464130
+Fun_Runtime::RetVal cNetBaseManager::RegisterNetBase(cNonGameBase* pObject, int nUniqueID)
+{
+    cStandInNetInfo* pInfo = ((cStandInNetFactory*)g_pNetBaseManager)->CreateNetInfo(pObject);
+    if (!pInfo)
+        return g_NetCommOk;
+    pInfo->Unknown10();
+    pInfo->m_pObject = pObject;
+    *(cStandInNetInfo**)((char*)pObject + 0xC4) = pInfo;
+    Fun_Runtime::RetVal result = g_NetCommOk;
+    if (result.IsOK())
+    {
+        result = g_pNetBaseManager->RegisterNetBase(pInfo, nUniqueID);
+        if (result.IsOK())
+            result = pInfo->Unknown1C();
+    }
+    return result;
+}

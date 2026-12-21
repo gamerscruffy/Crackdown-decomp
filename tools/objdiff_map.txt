@@ -10138,3 +10138,126 @@ luaF_getlocalname 82AE0E70
 ?erase@?$_Tree@V?$_Tmap_traits@HUsHUDPromptSetting@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUsHUDPromptSetting@@@std@@@3@$0A@@std@@@std@@QAA?AViterator@12@V312@0@Z 82608A58
 # S149 automap (byte + callee match)
 modff 8259E828
+# S149 automap (byte + callee match)
+?_Tidy@?$vector@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@IAAXXZ 821D0DE8
+?Reset@?$cPool@V?$cQNode@UsGangEnforcerEntry@@@Fun_Runtime@@$09@Fun_Runtime@@QAAXXZ 823C7408
+?Reset@?$cPool@V?$cQNode@UsNetCommQueueItem@@@Fun_Runtime@@$0GE@@Fun_Runtime@@QAAXXZ 8246F860
+??$unchecked_uninitialized_copy@PAU?$sStElement@$0DA@@@PAU1@V?$st_allocator@U?$sStElement@$0DA@@@@@@stdext@@YAPAU?$sStElement@$0DA@@@PAU1@00AAV?$st_allocator@U?$sStElement@$0DA@@@@@@Z 827249F0
+??$unchecked_uninitialized_copy@PAU?$sStElement@$0BN@@@PAU1@V?$st_allocator@U?$sStElement@$0BN@@@@@@stdext@@YAPAU?$sStElement@$0BN@@@PAU1@00AAV?$st_allocator@U?$sStElement@$0BN@@@@@@Z 827330C8
+??$_Uninit_copy@V?$_Vector_const_iterator@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@PAU?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@YAPAU?$sStElement@$0BN@@@V?$_Vector_const_iterator@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@0@0PAU1@AAV?$st_allocator@U?$sStElement@$0BN@@@@@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z 82733198
+??$_Uninit_copy@V?$_Vector_iterator@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@PAU?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@YAPAU?$sStElement@$0BN@@@V?$_Vector_iterator@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@0@0PAU1@AAV?$st_allocator@U?$sStElement@$0BN@@@@@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z 82733198
+?_Ufill@?$vector@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@IAAPAU?$sStElement@$0BN@@@PAU3@IABU3@@Z 827332D8
+?erase@?$vector@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@QAA?AV?$_Vector_iterator@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@2@V32@0@Z 82733688
+?insert@?$vector@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@QAA?AV?$_Vector_iterator@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@2@V32@ABU?$sStElement@$0BN@@@@Z 82734988
+?push_back@?$vector@UsStElementA64@@V?$st_allocator@UsStElementA64@@@@@std@@QAAXABUsStElementA64@@@Z 827350D8
+?push_back@?$vector@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@QAAXABU?$sStElement@$0BN@@@@Z 82735190
+?insert@?$vector@U?$sStElement@$0M@@@V?$st_allocator@U?$sStElement@$0M@@@@@@std@@QAA?AV?$_Vector_iterator@U?$sStElement@$0M@@@V?$st_allocator@U?$sStElement@$0M@@@@@@2@V32@ABU?$sStElement@$0M@@@@Z 827397A8
+?insert@?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@QAA?AV?$_Vector_iterator@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@2@V32@ABUsStElementV48@@@Z 827397A8
+?_Ufill@?$vector@U?$sStElement@$0DA@@@V?$st_allocator@U?$sStElement@$0DA@@@@@@std@@IAAPAU?$sStElement@$0DA@@@PAU3@IABU3@@Z 8273BA20
+?resize@?$vector@U?$sStElement@$0DA@@@V?$st_allocator@U?$sStElement@$0DA@@@@@@std@@QAAXIU?$sStElement@$0DA@@@@Z 8273BEB8
+# SpeedTree st_allocator containers
+?reserve@?$vector@U?$sStElement@$06@@V?$st_allocator@U?$sStElement@$06@@@@@std@@QAAXI@Z 82723488
+?_Buy@?$vector@U?$sStElement@$0DA@@@V?$st_allocator@U?$sStElement@$0DA@@@@@@std@@IAA_NI@Z 82725598
+?reserve@?$vector@EV?$st_allocator@E@@@std@@QAAXI@Z 82725648
+?reserve@?$vector@MV?$st_allocator@M@@@std@@QAAXI@Z 82725730
+?reserve@?$vector@U?$sStElement@$02@@V?$st_allocator@U?$sStElement@$02@@@@@std@@QAAXI@Z 82729BE0
+?reserve@?$vector@U?$sStElement@$05@@V?$st_allocator@U?$sStElement@$05@@@@@std@@QAAXI@Z 82729D18
+?_Buy@?$vector@MV?$st_allocator@M@@@std@@IAA_NI@Z 82729F80
+?_Buy@?$vector@GV?$st_allocator@G@@@std@@IAA_NI@Z 8272D3D0
+?_Destroy@?$vector@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@IAAXPAV?$vector@MV?$st_allocator@M@@@2@0@Z 8272D478
+?reserve@?$vector@U?$sStElement@$00@@V?$st_allocator@U?$sStElement@$00@@@@@std@@QAAXI@Z 8272D8D0
+?_Buy@?$vector@U?$sStElement@$03@@V?$st_allocator@U?$sStElement@$03@@@@@std@@IAA_NI@Z 8272D9C8
+?reserve@?$vector@GV?$st_allocator@G@@@std@@QAAXI@Z 8272DA70
+?_Buy@?$vector@U?$sStElement@$05@@V?$st_allocator@U?$sStElement@$05@@@@@std@@IAA_NI@Z 827343F8
+?reserve@?$vector@UsStElementA64@@V?$st_allocator@UsStElementA64@@@@@std@@QAAXI@Z 827344A8
+?reserve@?$vector@U?$sStElement@$0BN@@@V?$st_allocator@U?$sStElement@$0BN@@@@@@std@@QAAXI@Z 827345A0
+?reserve@?$vector@U?$sStElement@$03@@V?$st_allocator@U?$sStElement@$03@@@@@std@@QAAXI@Z 827346C8
+?_Buy@?$vector@UsStElementA64@@V?$st_allocator@UsStElementA64@@@@@std@@IAA_NI@Z 82734830
+?_Buy@?$vector@U?$sStElement@$0M@@@V?$st_allocator@U?$sStElement@$0M@@@@@@std@@IAA_NI@Z 827348D8
+?_Destroy@?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@IAAXPAUsStElementV48@@0@Z 827353A0
+?reserve@?$vector@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@QAAXI@Z 82737860
+?_Destroy@?$vector@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@IAAXPAV?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@2@0@Z 82738FF0
+?reserve@?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@QAAXI@Z 827390E8
+?reserve@?$vector@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@QAAXI@Z 8273A2F0
+?reserve@?$vector@U?$sStElement@$01@@V?$st_allocator@U?$sStElement@$01@@@@@std@@QAAXI@Z 82740D88
+# S149 automap (byte + callee match)
+??0?$vector@GV?$st_allocator@G@@@std@@QAA@ABV01@@Z 8272E5A8
+??0?$vector@UsStElementA64@@V?$st_allocator@UsStElementA64@@@@@std@@QAA@ABV01@@Z 82735300
+??$_Uninit_copy@V?$_Vector_const_iterator@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@PAV?$vector@MV?$st_allocator@M@@@2@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@YAPAV?$vector@MV?$st_allocator@M@@@0@V?$_Vector_const_iterator@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@0@0PAV10@AAV?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z 82735408
+??0?$vector@U?$sStElement@$0M@@@V?$st_allocator@U?$sStElement@$0M@@@@@@std@@QAA@ABV01@@Z 82737D60
+?push_back@?$vector@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@QAAXABV?$vector@MV?$st_allocator@M@@@2@@Z 827395A0
+# S149 automap (byte + callee match)
+?_Ufill@?$vector@V?$vector@MV?$st_allocator@M@@@std@@V?$st_allocator@V?$vector@MV?$st_allocator@M@@@std@@@@@std@@IAAPAV?$vector@MV?$st_allocator@M@@@2@PAV32@IABV32@@Z 82737448
+??$_Uninit_copy@V?$_Vector_const_iterator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@PAV?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@2@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@YAPAV?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@0@V?$_Vector_const_iterator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@0@0PAV10@AAV?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z 82739070
+?push_back@?$vector@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@V?$st_allocator@V?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@std@@@@@std@@QAAXABV?$vector@UsStElementV48@@V?$st_allocator@UsStElementV48@@@@@2@@Z 8273A920
+# S149 automap (byte + callee match)
+# S149 automap (byte + callee match)
+
+# vector reserve per memory type
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0CG@@Fun_Runtime@@@std@@QAAXI@Z 82175598
+?reserve@?$vector@U?$sResvA@$0EA@@@V?$cAllocator@U?$sResvA@$0EA@@@$0EF@@Fun_Runtime@@@std@@QAAXI@Z 821759B0
+?reserve@?$vector@PAXV?$cAllocator@PAX$0CG@@Fun_Runtime@@@std@@QAAXI@Z 821D4520
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$0CK@@Fun_Runtime@@@std@@QAAXI@Z 821D4D70
+?reserve@?$vector@U?$sResvA@$0GH@@@V?$cAllocator@U?$sResvA@$0GH@@@$0CG@@Fun_Runtime@@@std@@QAAXI@Z 821F3CA8
+?reserve@?$vector@MV?$cAllocator@M$0CG@@Fun_Runtime@@@std@@QAAXI@Z 821F9CA8
+?reserve@?$vector@HV?$cAllocator@H$0CG@@Fun_Runtime@@@std@@QAAXI@Z 8220F5C0
+?reserve@?$vector@PAXV?$cAllocator@PAX$02@Fun_Runtime@@@std@@QAAXI@Z 82370968
+?reserve@?$vector@PAXV?$cAllocator@PAX$0BD@@Fun_Runtime@@@std@@QAAXI@Z 8239C450
+?reserve@?$vector@MV?$cAllocator@M$02@Fun_Runtime@@@std@@QAAXI@Z 8239D8F8
+?reserve@?$vector@PAXV?$cAllocator@PAX$0DD@@Fun_Runtime@@@std@@QAAXI@Z 82402258
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0EA@@Fun_Runtime@@@std@@QAAXI@Z 82446BF0
+?reserve@?$vector@PAXV?$cAllocator@PAX$0EA@@Fun_Runtime@@@std@@QAAXI@Z 8244C1F8
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$0EA@@Fun_Runtime@@@std@@QAAXI@Z 8244F6A0
+?reserve@?$vector@PAXV?$cAllocator@PAX$04@Fun_Runtime@@@std@@QAAXI@Z 824F0D78
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0EF@@Fun_Runtime@@@std@@QAAXI@Z 8250DAF0
+?reserve@?$vector@PAXV?$cAllocator@PAX$0DJ@@Fun_Runtime@@@std@@QAAXI@Z 8253F960
+?reserve@?$vector@PAXV?$cAllocator@PAX$0CD@@Fun_Runtime@@@std@@QAAXI@Z 82552C98
+?reserve@?$vector@HV?$cAllocator@H$02@Fun_Runtime@@@std@@QAAXI@Z 82580890
+?reserve@?$vector@PAXV?$cAllocator@PAX$0CC@@Fun_Runtime@@@std@@QAAXI@Z 8258EA60
+?reserve@?$vector@GV?$cAllocator@G$0CC@@Fun_Runtime@@@std@@QAAXI@Z 8258EC90
+?reserve@?$vector@MV?$cAllocator@M$0CC@@Fun_Runtime@@@std@@QAAXI@Z 8258EDB0
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$00@Fun_Runtime@@@std@@QAAXI@Z 825F9E00
+?reserve@?$vector@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0DE@@Fun_Runtime@@@std@@QAAXI@Z 8267D770
+?reserve@?$vector@U?$sResvA@$03@@V?$cAllocator@U?$sResvA@$03@@$0DE@@Fun_Runtime@@@std@@QAAXI@Z 8267E610
+?reserve@?$vector@U?$sResvC@$01@@V?$cAllocator@U?$sResvC@$01@@$0DE@@Fun_Runtime@@@std@@QAAXI@Z 826825B0
+?reserve@?$vector@PAXV?$cAllocator@PAX$0DE@@Fun_Runtime@@@std@@QAAXI@Z 82694F98
+?reserve@?$vector@U?$sResvA@$0BAA@@@V?$cAllocator@U?$sResvA@$0BAA@@@$0CD@@Fun_Runtime@@@std@@QAAXI@Z 826A9110
+# S149 automap (byte + callee match)
+
+# map _Init per memory type
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$01@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$01@@@std@@$0DB@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ 82248A90
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$02@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$02@@@std@@$0DB@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ 82248C68
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$0BE@@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$0BE@@@@std@@$0DL@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ 82281E88
+?_Init@?$_Tree@V?$_Tmap_traits@IU?$sResvA@$06@@U?$less@I@std@@V?$cAllocator@U?$pair@$$CBIU?$sResvA@$06@@@std@@$0CD@@Fun_Runtime@@$0A@@std@@@std@@IAAXXZ 82415B90
+# S149 automap (byte + callee match)
+
+# list _Insert per memory type
+
+# S149 automap (byte + callee match)
+
+# list _Insert per memory type
+
+# S149 automap (byte + callee match)
+
+# list _Insert per memory type
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 821D41D0
+?_Insert@?$list@U?$sResvB@$00@@V?$cAllocator@U?$sResvB@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvB@$00@@@Z 821D4760
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$00@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 821D6A38
+?_Insert@?$list@U?$sResvC@$00@@V?$cAllocator@U?$sResvC@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvC@$00@@@Z 821F9BC8
+?_Insert@?$list@U?$sResvD@$00@@V?$cAllocator@U?$sResvD@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvD@$00@@@Z 821F9DC8
+?_Insert@?$list@U?$sResvE@$00@@V?$cAllocator@U?$sResvE@$00@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvE@$00@@@Z 821F9EA8
+?_Insert@?$list@U?$sResvC@$03@@V?$cAllocator@U?$sResvC@$03@@$0CG@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvC@$03@@@Z 8220F6E0
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0BC@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 823760F8
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0DD@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 82402180
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0EA@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 8244C120
+?_Insert@?$list@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0CD@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$01@@@Z 8253F3D0
+?_Insert@?$list@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0DJ@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$01@@@Z 8253F880
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0DH@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 82563908
+?_Insert@?$list@U?$sResvA@$01@@V?$cAllocator@U?$sResvA@$01@@$0CC@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$01@@@Z 8258E4D0
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0CC@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 8258E5B0
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0DE@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 82682EF0
+?_Insert@?$list@U?$sResvA@$00@@V?$cAllocator@U?$sResvA@$00@@$0CD@@Fun_Runtime@@@std@@QAAXV?$_Iterator@$0A@@12@ABU?$sResvA@$00@@@Z 8270FAD0
+# S149 automap (byte + callee match)
+?push_front@?$deque@PAUsPointee@@V?$cAllocator@PAUsPointee@@$0FD@@Fun_Runtime@@@std@@QAAXABQAUsPointee@@@Z 821756C0
+?push_back@?$deque@PAUsPointee@@V?$cAllocator@PAUsPointee@@$0FD@@Fun_Runtime@@@std@@QAAXABQAUsPointee@@@Z 82175780
+?_Growmap@?$deque@PAUsPointee@@V?$cAllocator@PAUsPointee@@$0FD@@Fun_Runtime@@@std@@IAAXI@Z 821766A0

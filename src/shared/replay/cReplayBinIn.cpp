@@ -1,5 +1,8 @@
 // z:\rtw\depts\prog\libraries\shared\replay\cReplayBinIn.cpp (part: the buffered read helpers; class layout PROVISIONAL, raw offsets)
 #include <string.h>
+#include <xtl.h>
+#include "fundamental/Memory.h"
+#include "fundamental/cFile.h"
 
 class cReplayBinIn
 {
@@ -106,4 +109,47 @@ void cReplayBinInReader::ReadForClient(void* pDest, unsigned int nSize)
             m_pInput->Read(aBuf, 1);
     }
     m_pInput->Read(pDest, nSize);
+}
+
+// retail 82536C18: wraps to the start when the buffer is drained, else compacts or doubles it, then reads more.
+void cReplayBinIn_Refill(void* pThis)
+{
+    char* p = (char*)pThis;
+    char*& pBuffer = *(char**)(p + 0x4);
+    char*& pEnd = *(char**)(p + 0x8);
+    char*& pCur = *(char**)(p + 0xC);
+    unsigned int& nSize = *(unsigned int*)(p + 0x10);
+    if (pEnd == pCur)
+    {
+        pCur = pBuffer;
+        pEnd = pBuffer;
+    }
+    if (pCur > pBuffer)
+    {
+        memcpy(pBuffer, pCur, pEnd - pCur);
+        pEnd = pBuffer - pCur + pEnd;
+        pCur = pBuffer;
+    }
+    else if (pEnd == pBuffer + nSize)
+    {
+        unsigned int nNewSize = nSize * 2;
+        char* pNew = (char*)operator new(nNewSize, (eMemType)0x23, "z:\\rtw\\depts\\prog\\libraries\\shared\\replay\\cReplayBinIn.cpp", 0xc4);
+        unsigned int nUsed = (unsigned int)(pEnd - pCur);
+        memcpy(pNew, pCur, nUsed);
+        if (pBuffer)
+        {
+            Fun_Runtime::cMemoryBlock block(pBuffer, (Fun_Runtime::eMemCtorType)1);
+            block.Deallocate();
+            pBuffer = 0;
+        }
+        pBuffer = pNew;
+        pCur = pNew;
+        pEnd = pNew + nUsed;
+        nSize = nNewSize;
+    }
+    DWORD nRead = 0;
+    ReadFile(*(HANDLE*)(p + 0x18), pEnd, (DWORD)(pBuffer - pEnd + nSize), &nRead, 0);
+    if (((Fun_Runtime::cFile*)(p + 0x14))->IsEOF())
+        *(bool*)(p + 0x24) = true;
+    pEnd += nRead;
 }

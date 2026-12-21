@@ -14,6 +14,7 @@ namespace GDb
 
     // retail 82321630 (defined in cDebugConsoleCommands3.cpp): narrow-string console output.
     void ConsoleOutputA(const char* pText);
+    void ConsoleOutputChannel(int nChannel, const wchar_t* fmt, ...); // PROVISIONAL name
 }
 
 #endif // GRAPHICALDEBUG_CONSOLE_H

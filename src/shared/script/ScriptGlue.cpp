@@ -315,7 +315,11 @@ int ScriptGlue_8217E500(sGlueBinding* pThis, void* pVM) // retail 8217E500 (retu
     return 0;
 }
 
+float* ExposeGetVector3(float* pOut, int a, int b, lua_State* L, int idx); // 82561000
+void** ExposeGetSubscriptionID(void** pOut, int nTag, lua_State* L, int idx); // 82560F88
 class cScriptHost;
+extern void ExposePushVector3(lua_State* L, const float* pVector); // retail 82560B90
+extern void ExposePushMatrix(lua_State* L, const float* pMatrix); // retail 82560CE0
 extern int ExposePushObject(lua_State* L, cScriptHost* pObj); // retail 82560B30
 union uGluePmfObj { __int64 m_n; struct { cScriptHost* (*m_pFn)(void*); int m_nAdj; } m_s; };
 
@@ -510,4 +514,1205 @@ int ScriptGlue_8250E420(sGlueBinding* pThis, void* pVM)
     cScriptHost* (*pFn)(void*, float) = (cScriptHost* (*)(void*, float))pmf.m_s.m_pFn;
     cScriptHost* pRet = pFn(pmf.m_s.m_nAdj + pObj, fArg);
     return ExposePushObject((lua_State*)pVM, pRet ? (cScriptHost*)((char*)pRet + 0x20) : 0);
+}
+
+// ---- Member/static method bindings (PROVISIONAL names): each unpacks its Lua arguments and calls the bound method. ----
+struct sGlueMethod { void* m_pFn; int m_nDelta; };      // the binding's 64-bit field as a member pointer
+struct sGlueTValue { int tt; union { int b; float n; } v; };
+struct sGlueState { char m_Unknown0[8]; sGlueTValue* top; };
+class cScriptHost;
+extern int ExposePushObject(lua_State* L, cScriptHost* pObj); // retail 82560B30
+extern "C" double lua_tonumber(lua_State* L, int nIndex);
+extern "C" int lua_toboolean(lua_State* L, int nIndex);
+extern "C" const char* lua_tostring(lua_State* L, int nIndex);
+extern int g_aGlueResults_82BAAE84[2];
+extern int g_aGlueResults_82BADCD4[2];
+extern int g_aGlueResults_82C636E0[2];
+
+// Argument handles point 0x20 past the object, or (raw) straight at it.
+inline void* GlueObject(lua_State* L, int i)
+{
+    unsigned int* p = (unsigned int*)lua_touserdata(L, i);
+    return *p ? (char*)*p - 0x20 : 0;
+}
+inline void* GlueOptObject(lua_State* L, int i)
+{
+    unsigned int* p = (unsigned int*)lua_touserdata(L, i);
+    return p && *p ? (char*)*p - 0x20 : 0;
+}
+inline void* GlueRawObject(lua_State* L, int i)
+{
+    void** p = (void**)lua_touserdata(L, i);
+    return p ? *p : 0;
+}
+inline cScriptHost* GlueHost(void* p) { return p ? (cScriptHost*)((char*)p + 0x20) : 0; }
+inline void GluePushPointer(lua_State* L, void* v)
+{
+    sGlueTValue* p = ((sGlueState*)L)->top;
+    if (v) { *(void**)&p->v = v; p->tt = 2; }
+    else p->tt = 0;
+    ((sGlueState*)L)->top++;
+}
+inline void GluePushPointerAlways(lua_State* L, void* v)
+{
+    sGlueTValue* p = ((sGlueState*)L)->top;
+    p->tt = 2;
+    *(void**)&p->v = v;
+    ((sGlueState*)L)->top++;
+}
+inline int GluePushBool(lua_State* L, bool b)
+{
+    sGlueTValue* p = ((sGlueState*)L)->top;
+    p->tt = 1;
+    p->v.b = b;
+    ((sGlueState*)L)->top++;
+    return g_aGlueResults_82BAAE84[1];
+}
+inline int GluePushNumber(lua_State* L, float f)
+{
+    sGlueTValue* p = ((sGlueState*)L)->top;
+    p->v.n = f;
+    p->tt = 3;
+    ((sGlueState*)L)->top++;
+    return g_aGlueResults_82BAAE84[1];
+}
+
+int ScriptGlue_8217B3A0(sGlueBinding* pThis, lua_State* L) // retail 8217B3A0
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta));
+}
+
+int ScriptGlue_8217B4E0(sGlueBinding* pThis, lua_State* L) // retail 8217B4E0
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_8217B668(sGlueBinding* pThis, lua_State* L) // retail 8217B668
+{
+    void* pObj1 = GlueObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    void* pObj3 = GlueRawObject(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, const char*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, pObj3);
+    return 0;
+}
+
+int ScriptGlue_8217BA40(sGlueBinding* pThis, lua_State* L) // retail 8217BA40
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_8217BB08(sGlueBinding* pThis, lua_State* L) // retail 8217BB08
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float result = ((float (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_8217BBC0(sGlueBinding* pThis, lua_State* L) // retail 8217BBC0
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3);
+    return 0;
+}
+
+int ScriptGlue_8217BD50(sGlueBinding* pThis, lua_State* L) // retail 8217BD50
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_8217BE28(sGlueBinding* pThis, lua_State* L) // retail 8217BE28
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3);
+    return 0;
+}
+
+int ScriptGlue_8217CE20(sGlueBinding* pThis, lua_State* L) // retail 8217CE20
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3);
+    return 0;
+}
+
+int ScriptGlue_8217D020(sGlueBinding* pThis, lua_State* L) // retail 8217D020
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3));
+}
+
+int ScriptGlue_8217D208(sGlueBinding* pThis, lua_State* L) // retail 8217D208
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return 0;
+}
+
+int ScriptGlue_8217D4C0(sGlueBinding* pThis, lua_State* L) // retail 8217D4C0
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_8217DA68(sGlueBinding* pThis, lua_State* L) // retail 8217DA68
+{
+    void* pObj1 = GlueObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2);
+    return 0;
+}
+
+int ScriptGlue_8217DB38(sGlueBinding* pThis, lua_State* L) // retail 8217DB38
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2));
+}
+
+int ScriptGlue_8217E5E0(sGlueBinding* pThis, lua_State* L) // retail 8217E5E0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3));
+}
+
+int ScriptGlue_8217E6C0(sGlueBinding* pThis, lua_State* L) // retail 8217E6C0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return 0;
+}
+
+int ScriptGlue_8217E818(sGlueBinding* pThis, lua_State* L) // retail 8217E818
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2));
+}
+
+int ScriptGlue_8217E8A8(sGlueBinding* pThis, lua_State* L) // retail 8217E8A8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_8217E978(sGlueBinding* pThis, lua_State* L) // retail 8217E978
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float result = ((float (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_8217F280(sGlueBinding* pThis, lua_State* L) // retail 8217F280
+{
+    void* pObj1 = GlueRawObject(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    bool result = ((bool (*)(void*, void*))(int)pThis->m_nField)(pObj1, pObj2);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_8217F3B8(sGlueBinding* pThis, lua_State* L) // retail 8217F3B8
+{
+    void* pObj1 = GlueRawObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    ((void (*)(void*, const char*))(int)pThis->m_nField)(pObj1, a2);
+    return 0;
+}
+
+int ScriptGlue_8217F8B8(sGlueBinding* pThis, lua_State* L) // retail 8217F8B8
+{
+    void* pObj1 = GlueOptObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    bool result = ((bool (*)(void*, void*))(int)pThis->m_nField)(pObj1, pObj2);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_821DF3D0(sGlueBinding* pThis, lua_State* L) // retail 821DF3D0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_821E8688(sGlueBinding* pThis, lua_State* L) // retail 821E8688
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_821E88A0(sGlueBinding* pThis, lua_State* L) // retail 821E88A0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float result = ((float (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_821FA8B8(sGlueBinding* pThis, lua_State* L) // retail 821FA8B8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2);
+    return 0;
+}
+
+int ScriptGlue_821FE330(sGlueBinding* pThis, lua_State* L) // retail 821FE330
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_822123A0(sGlueBinding* pThis, lua_State* L) // retail 822123A0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    void* pObj3 = GlueRawObject(L, 3);
+    const char* a4 = lua_tostring(L, 4);
+    float a5 = lua_tonumber(L, 5);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, const char*, void*, const char*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, pObj3, a4, a5));
+}
+
+int ScriptGlue_82212548(sGlueBinding* pThis, lua_State* L) // retail 82212548
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    void* pObj3 = GlueRawObject(L, 3);
+    const char* a4 = lua_tostring(L, 4);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, const char*, void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, pObj3, a4));
+}
+
+int ScriptGlue_822125F0(sGlueBinding* pThis, lua_State* L) // retail 822125F0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return 0;
+}
+
+int ScriptGlue_82212670(sGlueBinding* pThis, lua_State* L) // retail 82212670
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_82212E40(sGlueBinding* pThis, lua_State* L) // retail 82212E40
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_823CE020(sGlueBinding* pThis, lua_State* L) // retail 823CE020
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    void* pObj3 = GlueOptObject(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, pObj3);
+    return 0;
+}
+
+int ScriptGlue_823CE110(sGlueBinding* pThis, lua_State* L) // retail 823CE110
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2));
+}
+
+int ScriptGlue_823CE400(sGlueBinding* pThis, lua_State* L) // retail 823CE400
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2, a3);
+    return 0;
+}
+
+int ScriptGlue_823CE4B0(sGlueBinding* pThis, lua_State* L) // retail 823CE4B0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2);
+    return 0;
+}
+
+int ScriptGlue_824F1518(sGlueBinding* pThis, lua_State* L) // retail 824F1518
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float result = ((float (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_824F15A8(sGlueBinding* pThis, lua_State* L) // retail 824F15A8
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return 0;
+}
+
+int ScriptGlue_825FF2D8(sGlueBinding* pThis, lua_State* L) // retail 825FF2D8
+{
+    void* pObj1 = GlueObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    const char* a3 = lua_tostring(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, const char*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3));
+}
+
+int ScriptGlue_826A58D8(sGlueBinding* pThis, lua_State* L) // retail 826A58D8
+{
+    void* pObj1 = GlueObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2));
+}
+
+int ScriptGlue_8217BEE8(sGlueBinding* pThis, lua_State* L) // retail 8217BEE8
+{
+    void* pObj1 = GlueObject(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]);
+    return 0;
+}
+
+int ScriptGlue_8217F088(sGlueBinding* pThis, lua_State* L) // retail 8217F088
+{
+    void* pObj1 = GlueRawObject(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    float result = ((float (*)(void*, __int64, __int64))(int)pThis->m_nField)(pObj1, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_8217FA10(sGlueBinding* pThis, lua_State* L) // retail 8217FA10
+{
+    void* pObj1 = GlueObject(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_821DF568(sGlueBinding* pThis, lua_State* L) // retail 821DF568
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float result = ((float (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_821F6960(sGlueBinding* pThis, lua_State* L) // retail 821F6960
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]);
+    return 0;
+}
+
+int ScriptGlue_823CE298(sGlueBinding* pThis, lua_State* L) // retail 823CE298
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]));
+}
+
+int ScriptGlue_823CE558(sGlueBinding* pThis, lua_State* L) // retail 823CE558
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_8217CD78(sGlueBinding* pThis, lua_State* L) // retail 8217CD78
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned char result = ((unsigned char (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_8217E550(sGlueBinding* pThis, lua_State* L) // retail 8217E550
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, GlueHost(((cScriptHost* (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2)));
+}
+
+int ScriptGlue_8217E740(sGlueBinding* pThis, lua_State* L) // retail 8217E740
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, GlueHost(((cScriptHost* (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2)));
+}
+
+int ScriptGlue_8217EAE8(sGlueBinding* pThis, lua_State* L) // retail 8217EAE8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, GlueHost(((cScriptHost* (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1])));
+}
+
+int ScriptGlue_8217ECB8(sGlueBinding* pThis, lua_State* L) // retail 8217ECB8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned int result = ((unsigned int (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_8217F978(sGlueBinding* pThis, lua_State* L) // retail 8217F978
+{
+    void* pObj1 = GlueObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, GlueHost(((cScriptHost* (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2)));
+}
+
+int ScriptGlue_82181988(sGlueBinding* pThis, lua_State* L) // retail 82181988
+{
+    void* pObj1 = GlueOptObject(L, 1);
+    float a2 = lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, int, float))pThis)(pObj1, n2, a2));
+}
+
+int ScriptGlue_82181A00(sGlueBinding* pThis, lua_State* L) // retail 82181A00
+{
+    void* pObj1 = GlueOptObject(L, 1);
+    void* id2[1];
+    void** pId2 = ExposeGetSubscriptionID(id2, g_aGlueResults_82BAAE84[0], L, 2);
+    ((void (*)(void*, void*))pThis)(pObj1, *pId2);
+    return 0;
+}
+
+int ScriptGlue_82182008(sGlueBinding* pThis, lua_State* L) // retail 82182008
+{
+    void* pObj1 = GlueOptObject(L, 1);
+    return ExposePushObject(L, ((cScriptHost* (*)(void*))pThis)(pObj1));
+}
+
+int ScriptGlue_821DEEF8(sGlueBinding* pThis, lua_State* L) // retail 821DEEF8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float result = ((float (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_821DEFE0(sGlueBinding* pThis, lua_State* L) // retail 821DEFE0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned int result = ((unsigned int (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_821DF2C8(sGlueBinding* pThis, lua_State* L) // retail 821DF2C8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    int n3 = (int)a3;
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float result = ((float (*)(void*, int, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, a3);
+    return GluePushNumber(L, result);
+}
+
+int ScriptGlue_821DF490(sGlueBinding* pThis, lua_State* L) // retail 821DF490
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float vec2[4];
+    float* pVec2 = ExposeGetVector3(vec2, 0, 0, L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned int result = ((unsigned int (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, ((__int64*)pVec2)[0], ((__int64*)pVec2)[1]);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_821E8718(sGlueBinding* pThis, lua_State* L) // retail 821E8718
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    int result = ((int (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_821E87B0(sGlueBinding* pThis, lua_State* L) // retail 821E87B0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, GlueHost(((cScriptHost* (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta)));
+}
+
+int ScriptGlue_821F4A20(sGlueBinding* pThis, lua_State* L) // retail 821F4A20
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    return 0;
+}
+
+int ScriptGlue_821FE0F8(sGlueBinding* pThis, lua_State* L) // retail 821FE0F8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    int n3 = (int)a3;
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, int, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, a3);
+    return 0;
+}
+
+int ScriptGlue_821FE1E0(sGlueBinding* pThis, lua_State* L) // retail 821FE1E0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned short result = ((unsigned short (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    GluePushNumber(L, (float)result);
+    return g_aGlueResults_82BADCD4[1];
+}
+
+int ScriptGlue_82212768(sGlueBinding* pThis, lua_State* L) // retail 82212768
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    const char* a3 = lua_tostring(L, 3);
+    float a4 = lua_tonumber(L, 4);
+    int n4 = (int)a4;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned int result = ((unsigned int (*)(void*, const char*, const char*, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3, n4, a4);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_82212B80(sGlueBinding* pThis, lua_State* L) // retail 82212B80
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    int n3 = (int)a3;
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, int, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, a3));
+}
+
+int ScriptGlue_82212C70(sGlueBinding* pThis, lua_State* L) // retail 82212C70
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    const char* a3 = lua_tostring(L, 3);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, int, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, a3);
+    return 0;
+}
+
+int ScriptGlue_82316E98(sGlueBinding* pThis, lua_State* L) // retail 82316E98
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, GlueHost(((cScriptHost* (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta)));
+}
+
+int ScriptGlue_82316F18(sGlueBinding* pThis, lua_State* L) // retail 82316F18
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    int result = ((int (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_8239D1C8(sGlueBinding* pThis, lua_State* L) // retail 8239D1C8
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushString(L, ((const char* (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta));
+}
+
+int ScriptGlue_823CE1D0(sGlueBinding* pThis, lua_State* L) // retail 823CE1D0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2));
+}
+
+int ScriptGlue_823CE340(sGlueBinding* pThis, lua_State* L) // retail 823CE340
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    int result = ((int (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_823CE630(sGlueBinding* pThis, lua_State* L) // retail 823CE630
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    return 0;
+}
+
+int ScriptGlue_823CE7E8(sGlueBinding* pThis, lua_State* L) // retail 823CE7E8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned char result = ((unsigned char (*)(void*, void*))method.m_pFn)((char*)pObj1 + method.m_nDelta, pObj2);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_823CE8A8(sGlueBinding* pThis, lua_State* L) // retail 823CE8A8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    const char* a3 = lua_tostring(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned char result = ((unsigned char (*)(void*, const char*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_823CE958(sGlueBinding* pThis, lua_State* L) // retail 823CE958
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned char result = ((unsigned char (*)(void*, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_823CECC0(sGlueBinding* pThis, lua_State* L) // retail 823CECC0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned char result = ((unsigned char (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_826A5538(sGlueBinding* pThis, lua_State* L) // retail 826A5538
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    unsigned int result = ((unsigned int (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    return GluePushNumber(L, (float)result);
+}
+
+int ScriptGlue_826A5968(sGlueBinding* pThis, lua_State* L) // retail 826A5968
+{
+    const char* a1 = lua_tostring(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    ((void (*)(const char*, void*))pThis)(a1, pObj2);
+    return 0;
+}
+
+int ScriptGlue_8217D8E8(sGlueBinding* pThis, lua_State* L) // retail 8217D8E8
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    void* pResult = (void*)((cScriptHost* (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta);
+    GluePushPointer(L, pResult);
+    return g_aGlueResults_82C636E0[1];
+}
+
+int ScriptGlue_82181468(void* pSelf, __int64 nPacked, lua_State* L) // retail 82181468
+{
+    void* pObj2 = GlueRawObject(L, 2);
+    float vec3[4];
+    float* pVec3 = ExposeGetVector3(vec3, 0, 0, L, 3);
+    float a4 = lua_tonumber(L, 4);
+    int n4 = (int)a4;
+    __int64 nMethod = nPacked;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, void*, __int64, __int64, int, float))method.m_pFn)((char*)pSelf + method.m_nDelta, pObj2, ((__int64*)pVec3)[0], ((__int64*)pVec3)[1], n4, a4));
+}
+
+int ScriptGlue_82181B50(void* pSelf, __int64 nPacked, lua_State* L) // retail 82181B50
+{
+    void* pObj2 = GlueOptObject(L, 2);
+    float vec3[4];
+    float* pVec3 = ExposeGetVector3(vec3, 0, 0, L, 3);
+    float a4 = lua_tonumber(L, 4);
+    int n4 = (int)a4;
+    __int64 nMethod = nPacked;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, void*, __int64, __int64, int, float))method.m_pFn)((char*)pSelf + method.m_nDelta, pObj2, ((__int64*)pVec3)[0], ((__int64*)pVec3)[1], n4, a4));
+}
+
+int ScriptGlue_82212990(sGlueBinding* pThis, lua_State* L) // retail 82212990
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    void* pResult = (void*)((cScriptHost* (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    GluePushPointer(L, pResult);
+    return g_aGlueResults_82C636E0[1];
+}
+
+int ScriptGlue_8239D448(void* pSelf, __int64 nPacked, lua_State* L) // retail 8239D448
+{
+    void* pObj2 = GlueOptObject(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    float vec4[4];
+    float* pVec4 = ExposeGetVector3(vec4, 0, 0, L, 4);
+    float vec5[4];
+    float* pVec5 = ExposeGetVector3(vec5, 0, 0, L, 5);
+    float a6 = lua_tonumber(L, 6);
+    int n6 = (int)a6;
+    __int64 nMethod = nPacked;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, void*, float, __int64, __int64, __int64, __int64, int))method.m_pFn)((char*)pSelf + method.m_nDelta, pObj2, a3, ((__int64*)pVec4)[0], ((__int64*)pVec4)[1], ((__int64*)pVec5)[0], ((__int64*)pVec5)[1], n6);
+    return 0;
+}
+
+int ScriptGlue_824F1A98(void* pSelf, __int64 nPacked, lua_State* L) // retail 824F1A98
+{
+    void* pObj2 = GlueOptObject(L, 2);
+    void* pObj3 = GlueOptObject(L, 3);
+    float vec4[4];
+    float* pVec4 = ExposeGetVector3(vec4, 0, 0, L, 4);
+    float vec5[4];
+    float* pVec5 = ExposeGetVector3(vec5, 0, 0, L, 5);
+    __int64 nMethod = nPacked;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    bool result = ((bool (*)(void*, void*, void*, __int64, __int64, __int64, __int64))method.m_pFn)((char*)pSelf + method.m_nDelta, pObj2, pObj3, ((__int64*)pVec4)[0], ((__int64*)pVec4)[1], ((__int64*)pVec5)[0], ((__int64*)pVec5)[1]);
+    return GluePushBool(L, result);
+}
+
+int ScriptGlue_82564C60(void* pSelf, __int64 nPacked, lua_State* L) // retail 82564C60
+{
+    float a2 = lua_tonumber(L, 2);
+    void* pObj3 = GlueRawObject(L, 3);
+    void* id4[1];
+    void** pId4 = ExposeGetSubscriptionID(id4, g_aGlueResults_82BAAE84[0], L, 4);
+    int n2 = (int)a2;
+    __int64 nMethod = nPacked;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    void* pResult = (void*)((cScriptHost* (*)(void*, int, void*, void*))method.m_pFn)((char*)pSelf + method.m_nDelta, n2, pObj3, *pId4);
+    GluePushPointer(L, pResult);
+    return g_aGlueResults_82C636E0[1];
+}
+
+int ScriptGlue_821812A8(void* pSelf, __int64 nPacked, lua_State* L) // retail 821812A8
+{
+    bool a2 = lua_toboolean(L, 2) != 0;
+    void* pObj3 = GlueRawObject(L, 3);
+    float vec4[4];
+    float* pVec4 = ExposeGetVector3(vec4, 0, 0, L, 4);
+    float a5 = lua_tonumber(L, 5);
+    __int64 nMethod = nPacked;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, bool, void*, __int64, __int64, float))method.m_pFn)((char*)pSelf + method.m_nDelta, a2, pObj3, ((__int64*)pVec4)[0], ((__int64*)pVec4)[1], a5);
+    return 0;
+}
+
+int ScriptGlue_82181F60(sGlueBinding* pThis, lua_State* L) // retail 82181F60
+{
+    const char* a1 = lua_tostring(L, 1);
+    void* pObj2 = GlueRawObject(L, 2);
+    bool a3 = lua_toboolean(L, 3) != 0;
+    float a4 = lua_tonumber(L, 4);
+    int n4 = (int)a4;
+    return ExposePushObject(L, ((cScriptHost* (*)(const char*, void*, bool, int, float))pThis)(a1, pObj2, a3, n4, a4));
+}
+
+int ScriptGlue_823171C8(sGlueBinding* pThis, lua_State* L) // retail 823171C8
+{
+    void* pObj1 = GlueObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    bool a3 = lua_toboolean(L, 3) != 0;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, GlueHost(((cScriptHost* (*)(void*, const char*, bool))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3)));
+}
+
+int ScriptGlue_821FE278(sGlueBinding* pThis, lua_State* L) // retail 821FE278
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    unsigned short n2 = (unsigned short)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, unsigned short))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    return 0;
+}
+
+int ScriptGlue_822122E8(sGlueBinding* pThis, lua_State* L) // retail 822122E8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    unsigned char n2 = (unsigned char)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, unsigned char))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    return 0;
+}
+
+int ScriptGlue_823CEA08(sGlueBinding* pThis, lua_State* L) // retail 823CEA08
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    unsigned char n3 = (unsigned char)a3;
+    unsigned char n2 = (unsigned char)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, unsigned char, unsigned char, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, a3);
+    return 0;
+}
+
+int ScriptGlue_823CEAE8(sGlueBinding* pThis, lua_State* L) // retail 823CEAE8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    unsigned char n3 = (unsigned char)a3;
+    float a4 = lua_tonumber(L, 4);
+    const char* a5 = lua_tostring(L, 5);
+    unsigned char n2 = (unsigned char)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, unsigned char, unsigned char, float, const char*))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, a4, a5);
+    return 0;
+}
+
+int ScriptGlue_823CEBE0(sGlueBinding* pThis, lua_State* L) // retail 823CEBE0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    int n3 = (int)a3;
+    unsigned char n2 = (unsigned char)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, unsigned char, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, a3);
+    return 0;
+}
+
+int ScriptGlue_825FF1E0(sGlueBinding* pThis, lua_State* L) // retail 825FF1E0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    unsigned char n3 = (unsigned char)a3;
+    float a4 = lua_tonumber(L, 4);
+    unsigned char n4 = (unsigned char)a4;
+    unsigned char n2 = (unsigned char)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, unsigned char, unsigned char, unsigned char, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, n4, a4);
+    return 0;
+}
+
+int ScriptGlue_82212468(sGlueBinding* pThis, lua_State* L) // retail 82212468
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    void* pObj3 = GlueRawObject(L, 3);
+    const char* a4 = lua_tostring(L, 4);
+    float a5 = lua_tonumber(L, 5);
+    float a6 = lua_tonumber(L, 6);
+    int n5 = (int)a5;
+    int n6 = (int)a6;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushObject(L, ((cScriptHost* (*)(void*, const char*, void*, const char*, int, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, pObj3, a4, n5, n6, a6));
+}
+
+int ScriptGlue_82376698(sGlueBinding* pThis, lua_State* L) // retail 82376698
+{
+    void* pObj1 = GlueObject(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    float a4 = lua_tonumber(L, 4);
+    int n3 = (int)a3;
+    unsigned short n4 = (unsigned short)a4;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, const char*, int, unsigned short, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, n3, n4, a4);
+    return 0;
+}
+
+int ScriptGlue_825649E0(sGlueBinding* pThis, lua_State* L) // retail 825649E0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    void* pObj3 = GlueRawObject(L, 3);
+    float a4 = lua_tonumber(L, 4);
+    int n2 = (int)a2;
+    int n4 = (int)a4;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    void* pResult = (void*)((cScriptHost* (*)(void*, int, void*, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, pObj3, n4, a4);
+    GluePushPointer(L, pResult);
+    return g_aGlueResults_82C636E0[1];
+}
+
+int ScriptGlue_821DEE30(sGlueBinding* pThis, lua_State* L) // retail 821DEE30
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushWString(L, ((const std::wstring& (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2));
+}
+
+int ScriptGlue_821DF1D8(sGlueBinding* pThis, lua_State* L) // retail 821DF1D8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = lua_tonumber(L, 3);
+    int n3 = (int)a3;
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    return ExposePushWString(L, ((const std::wstring& (*)(void*, int, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, a3));
+}
+
+int ScriptGlue_8217B818(sGlueBinding* pThis, lua_State* L) // retail 8217B818
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ExposePushVector3(L, ((const float* (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta));
+    return g_aGlueResults_82BAAE84[1];
+}
+
+int ScriptGlue_8217EE68(sGlueBinding* pThis, lua_State* L) // retail 8217EE68
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    void* aResult[1];
+    void** pResult = ((void** (*)(void**, void*))method.m_pFn)(aResult, (char*)pObj1 + method.m_nDelta);
+    GluePushPointerAlways(L, *pResult);
+    return g_aGlueResults_82C636E0[1];
+}
+
+int ScriptGlue_82316E20(sGlueBinding* pThis, lua_State* L) // retail 82316E20
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ExposePushMatrix(L, ((const float* (*)(void*))method.m_pFn)((char*)pObj1 + method.m_nDelta));
+    return g_aGlueResults_82BAAE84[1];
+}
+
+int ScriptGlue_8217D168(sGlueBinding* pThis, lua_State* L) // retail 8217D168
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float aResult[3];
+    float* pResult = ((float* (*)(float*, void*))method.m_pFn)(aResult, (char*)pObj1 + method.m_nDelta);
+    ExposePushVector3(L, pResult);
+    return g_aGlueResults_82BAAE84[1];
+}
+
+int ScriptGlue_8217D7A0(sGlueBinding* pThis, lua_State* L) // retail 8217D7A0
+{
+    void* pObj1 = GlueObject(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float aResult[3];
+    float* pResult = ((float* (*)(float*, void*, void*))method.m_pFn)(aResult, (char*)pObj1 + method.m_nDelta, pObj2);
+    ExposePushVector3(L, pResult);
+    return g_aGlueResults_82BAAE84[1];
+}
+
+int ScriptGlue_821F48D8(sGlueBinding* pThis, lua_State* L) // retail 821F48D8
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float aResult[3];
+    float* pResult = ((float* (*)(float*, void*))method.m_pFn)(aResult, (char*)pObj1 + method.m_nDelta);
+    ExposePushVector3(L, pResult);
+    return g_aGlueResults_82BAAE84[1];
+}
+
+int ScriptGlue_82212EF0(sGlueBinding* pThis, lua_State* L) // retail 82212EF0
+{
+    void* pObj1 = *(void**)lua_touserdata(L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    float aResult[3];
+    float* pResult = ((float* (*)(float*, void*, void*))method.m_pFn)(aResult, (char*)pObj1 + method.m_nDelta, pObj2);
+    ExposePushVector3(L, pResult);
+    return g_aGlueResults_82BAAE84[1];
 }

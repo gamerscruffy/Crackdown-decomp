@@ -5,6 +5,7 @@
 #include "ai/missionmanager/cMission.h"
 #include <list>
 #include "ai/cAIMemory.h"
+#include "fundamental/Vector.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "fundamental/cSafeDeletablePointer.h"
 #include "gameobjectmanager/cGameBase.h"
@@ -19,6 +20,14 @@ struct sRaceCheckPoint
     cAIEventSubscription* m_pSubscriptionB;
 };
 
+// What FindRacer 822076D8 returns: one racer's progress (only these fields are known).
+struct sRaceRacerProgress // PROVISIONAL name
+{
+    unsigned char m_Unknown00[0x18];
+    cScriptHost* m_pCheckPoint; // +0x18
+    int m_nCheckPointNumber;    // +0x1C
+};
+
 class cRaceMission : public cMission
 {
 public:
@@ -29,6 +38,7 @@ public:
 
     void InitRace();      // retail 82205BD8
     void TerminateRace(); // retail 82205CA8
+    Fun_Runtime::Vec3 GetNextCheckpointPosition(cGameBase* pRacer) const; // retail 82207A68
     // retail 822056B8, PROVISIONAL name, declared only.
     void SpawnMarkerEffect(cScriptHost** ppObject, int nEffectId);
 

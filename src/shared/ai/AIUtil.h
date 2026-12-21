@@ -35,6 +35,13 @@ cNonGameBase* SpawnNPCWithScript(const char* pName, int nUnknown10, float fYaw, 
 cNonGameBase* SpawnNPCAtNamedLocationWithScript(const char* pName, int nUnknown10, const char* pLocationName, const char* pScriptName, cMission* pMission); // retail 82141E48
 float RetGameTimeSecs_DebugUseOnly();                         // retail 821422D0
 float RetGameTime();                                          // retail 82142330 (no .pdata row)
+bool IsSameObject(cScriptHost* pA, cScriptHost* pB);        // retail 82141560
+cNonGameBase* SpawnNPCIntoVehicle(const char* pName, int nUnknown10, cNonGameBase* pVehicle, int nSeat, int nTeamSide, cMission* pMission); // retail 82141EA8
+bool ShouldScaleSpeedWithDistance(cScriptHost* pHost, cNonGameBase* pTarget); // retail 821424D0
+
+Fun_Runtime::Vec3 RetNearestVertexPosition(Fun_Runtime::Vec3 vecPosition);           // retail 82142090
+Fun_Runtime::Vec3 RetNearestPedestrianVertexPosition(Fun_Runtime::Vec3 vecPosition); // retail 82142158
+Fun_Runtime::Vec3 FindPositionOnGround(Fun_Runtime::Vec3 vecPosition);               // retail 82142228
 
 } // namespace AI
 

@@ -14,6 +14,8 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822840E8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82294710
     void StopCamAnim(); // retail 82295858, PROVISIONAL name
+    // retail 82292770, script "WarpToLookAt".
+    void WarpToLookAt(Fun_Runtime::Vec3 vecPosition, Fun_Runtime::Vec3 vecTarget);
     // retail 82285180. Builds the class descriptor on first use: class ID 1591, size 0x1DA0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -224,4 +226,24 @@ __declspec(noinline) void sub_8228B440(cVirtualCamera* pThis, int nValue)
         p[0x17A6] = 1;
     if (nMode != 8)
         p[0x17A5] = 0;
+}
+
+void sub_821858C0(XMFLOAT4A* pMatrix, const Fun_Runtime::Vec3* pDirection);
+
+// retail 82292770
+void cVirtualCamera::WarpToLookAt(Fun_Runtime::Vec3 vecPosition, Fun_Runtime::Vec3 vecTarget)
+{
+    Fun_Runtime::Vec3 aDirection(vecTarget.X() - vecPosition.X(), vecTarget.Y() - vecPosition.Y(),
+                                 vecTarget.Z() - vecPosition.Z());
+    XMMATRIX aMatrix = XMMatrixIdentity();
+    aMatrix.r[3] = XMVectorZero();
+    aDirection.m_Vector = XMVector3Normalize(aDirection.m_Vector);
+    sub_821858C0(reinterpret_cast<XMFLOAT4A*>(&aMatrix), &aDirection);
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    typedef void (*SetMatrixFn)(cVirtualCamera*, XMMATRIX*);
+    ((*reinterpret_cast<SetMatrixFn**>(this))[0xac / 4])(this, &aMatrix);
+    aMatrix.r[3] = aPosition.m_Vector;
+    char* pThis = reinterpret_cast<char*>(this);
+    *reinterpret_cast<XMMATRIX*>(pThis + 0x1a80) = aMatrix;
+    *reinterpret_cast<XMVECTOR*>(pThis + 0x1ad0) = aMatrix.r[3];
 }

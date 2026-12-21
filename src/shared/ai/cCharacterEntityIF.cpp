@@ -18,6 +18,7 @@
 #include "ai/aieventmanager/cTargetedEvent.h"
 #include "ai/aieventmanager/cDamageEvent.h"
 #include "ai/aieventmanager/cFireEvents.h"
+#include "ai/aieventmanager/cEjectedFromVehicleEvent.h"
 #include "ai/cSpatialQuery.h"
 #include "fundamental/cUnmodelledVirtuals.h"
 #include "gangmanager/cGangInfo.h"
@@ -248,6 +249,28 @@ void cExposedEnum_eAttackState::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nStandingAttack2", 16, 2.0f);
     ExposeSetTableNumber(this, L, "nRunningAttack", 14, 3.0f);
     ExposeSetTableNumber(this, L, "nStompAttack", 12, 4.0f);
+}
+
+// retail 82155528 (PROVISIONAL name)
+void cCharacterEntityIF::OnEjectedFromVehicle(cGameBase* pVehicle)
+{
+    cAIEventManager* pManager = g_pAIEventManager;
+    m_pCharacterBrain[0x7F] = 0;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        cEjectedFromVehicleEvent* pEvent = (cEjectedFromVehicleEvent*)cAIEvent::operator new(sizeof(cEjectedFromVehicleEvent));
+        if (pEvent)
+            ::new((void*)pEvent) cEjectedFromVehicleEvent(reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20), pVehicle);
+        pManager->Post(pEvent);
+    }
+}
+
+// retail 821556C0 (PROVISIONAL name): forwarded to the character behind the host, and cached at +0xE0.
+void cCharacterEntityIF::SetGameImportance(eGameImportance eImportance)
+{
+    char* pHost = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x124);
+    reinterpret_cast<cNonGameBase*>(pHost ? pHost - 0x20 : 0)->SetGameImportance(eImportance);
+    *reinterpret_cast<eGameImportance*>(reinterpret_cast<char*>(this) + 0xE0) = eImportance;
 }
 
 // retail 82154888

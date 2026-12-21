@@ -4,6 +4,9 @@
 #include "fundamental/cHashTable.h"
 #include <ctype.h>
 #include <string.h>
+#include "ai/AIUtil.h"
+#include "ai/cCharacterEntityIF.h"
+#include "activitymanager/cActivityManager.h"
 
 // retail 82AFC858: static initialiser registering the class with the RWS class factory (object 82DEC6E6).
 RWS_REGISTERCLASS(cInfo, 0x30);
@@ -168,4 +171,34 @@ Fun_Runtime::Mtx cInfo::RetMatrix() const
     mtx.m_Matrix.r[3].y = m_vPosition[1];
     mtx.m_Matrix.r[3].z = m_vPosition[2];
     return mtx;
+}
+
+// retail 8215B638 ("RetHeading"): the yaw of the info's flattened facing direction, in degrees.
+float cInfo::RetHeading() const
+{
+    return AI::VecToYaw(RetRooftopDirection(this));
+}
+
+// retail 8215B6A8 ("IsInsideAnyActivityVolume")
+bool cInfo::IsInsideAnyActivityVolume() const
+{
+    return Activity::cActivityManager::RetActivityManager().m_aPersistenceControllers[0].IsPositionInside(
+        Fun_Runtime::Vec3(m_vPosition[0], m_vPosition[1], m_vPosition[2]));
+}
+
+extern cInfo* sub_8215AE70(const Fun_Runtime::Vec3* pPosition);
+extern cInfo* sub_8215AF78(const Fun_Runtime::Vec3* pPosition);
+
+// retail 8215B520 ("FindInfoNearest")
+cInfo* cInfo::FindInfoNearest(Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    return sub_8215AE70(&aPosition);
+}
+
+// retail 8215B568 ("FindInfoNearest_NoZeroSize")
+cInfo* cInfo::FindInfoNearest_NoZeroSize(Fun_Runtime::Vec3 vecPosition)
+{
+    Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
+    return sub_8215AF78(&aPosition);
 }
