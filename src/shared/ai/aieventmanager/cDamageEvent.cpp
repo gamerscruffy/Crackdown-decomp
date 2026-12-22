@@ -1,6 +1,8 @@
 // PROVISIONAL owner file: no retail path evidence (source_paths.txt has no damage-event .cpp); chosen by address only (821E75xx,
 // the vtables around 821E74A8-821E7778 sit in the AI event range). Part: exposed damage enums only so far.
 #include "script/cExposeObject.h"
+#include "ai/aieventmanager/cDamageEvent.h"
+#include "fundamental/cString.h"
 
 // PROVISIONAL class names: exposed enums (one cExposeObject subclass per enum).
 class cExposedEnum_eDamageType : public cExposeObject
@@ -60,4 +62,19 @@ void cExposedEnum_eDamageSpecialEffect::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nTyreShot", 9, 5.0f);
     ExposeSetTableNumber(this, L, "nVehiclePassengerShot", 21, 6.0f);
     ExposeSetTableNumber(this, L, "nVehicleFirearm", 15, 7.0f);
+}
+
+extern void sub_821E8A98(Fun_Runtime::cString* pOut, const wchar_t* pFormat, int nValue); // cString::Printf
+
+// retail 821E7D50: cAIEvent's string plus the amount (+0x5C) and type (+0x50)
+Fun_Runtime::cString cDamageEvent::RetDebugString()
+{
+    Fun_Runtime::cString sResult = cAIEvent::RetDebugString();
+    sResult += L" Amount: ";
+    sResult += Fun_Runtime::cString(*reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x5C));
+    sResult += L" Type: ";
+    Fun_Runtime::cString sType;
+    sub_821E8A98(&sType, L"%i", *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x50));
+    sResult += sType;
+    return sResult;
 }

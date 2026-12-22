@@ -19,3 +19,17 @@ const hkClass hkTransformShapeClass(
     HK_COUNT_OF(hkTransformShapeClass_Members), // members
     HK_NULL // defaults
     );
+
+// PROVISIONAL name: static-init class registration for hkTransformShape (retail 82B48F78)
+extern void sub_8295E1A0(unsigned* pOut, int a);
+extern void sub_8295E288();
+extern unsigned g_HkClassReg_82D1AFE8[3];
+void hkTransformShape_RegisterClass_82B48F78()
+{
+    unsigned tmp[1];
+    sub_8295E1A0(tmp, 0);
+    unsigned nHash = tmp[0];
+    g_HkClassReg_82D1AFE8[0] = (unsigned)"hkTransformShape";
+    g_HkClassReg_82D1AFE8[1] = (unsigned)sub_8295E288;
+    g_HkClassReg_82D1AFE8[2] = nHash;
+}

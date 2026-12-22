@@ -587,18 +587,184 @@ void PeerTree_Erase_8245AC18(void* pTree, sNode_8245AC18* pRoot)
     }
 }
 
-extern sPairIterator sub_8245AD90(sPairIterator first, sPairIterator last, sPairIterator dest, char tag, char tag2);
-extern sPairIterator sub_8245AEB0(sPairIterator first, sPairIterator last, sPairIterator dest, char tag, char tag2);
+extern sPairIterator PairIterator_CopyRefs_8245AD90(sPairIterator first, sPairIterator last, sPairIterator dest, char tag, char tag2);
+extern sPairIterator PairIterator_CopyRefsBackward_8245AEB0(sPairIterator first, sPairIterator last, sPairIterator dest, char tag, char tag2);
 
 // PROVISIONAL names: std algorithm dispatch thunks over 8-byte iterators
 sPairIterator PairIterator_Copy_82458188(const sPairIterator& first, const sPairIterator& last, const sPairIterator& dest)
 {
     char tag = 0;
-    return sub_8245AD90(first, last, dest, tag, tag);
+    return PairIterator_CopyRefs_8245AD90(first, last, dest, tag, tag);
 }
 
 sPairIterator PairIterator_Copy_82458210(const sPairIterator& first, const sPairIterator& last, const sPairIterator& dest)
 {
     char tag = 0;
-    return sub_8245AEB0(first, last, dest, tag, tag);
+    return PairIterator_CopyRefsBackward_8245AEB0(first, last, dest, tag, tag);
+}
+
+extern char sub_827407D0(sPairIterator* pFirst, sPairIterator* pLast); // iterator inequality
+extern char* sub_82450D60(sPairIterator* pIterator);                   // iterator dereference (0x20-byte elements)
+
+// Copies one 0x20-byte element: 8 raw bytes, a weak ref at +8, a ref-counted pointer at +0xC, a word at +0x10, a shared
+// ref at +0x14, a virtual-base ref-counted pointer at +0x18 and a flag byte at +0x1C.
+static void CopyRefElement(char* pDst, char* pSrc)
+{
+    *(long long*)pDst = *(long long*)pSrc;
+    RefPtr_ReleaseWeak_8245B938((sRefPtr*)(pDst + 8));
+    int pObj = *(int*)(pSrc + 0xc);
+    if (pObj == 0)
+    {
+        *(int*)(pDst + 0xc) = 0;
+    }
+    else
+    {
+        *(int*)(pDst + 0xc) = pObj;
+        *(int*)(pObj + 8) = *(int*)(pObj + 8) + 1;
+    }
+    *(int*)(pDst + 0x10) = *(int*)(pSrc + 0x10);
+    SharedRefPtr_Release_8245B890((sSharedRefPtr*)(pDst + 0x14));
+    int pShared = *(int*)(pSrc + 0x18);
+    if (pShared == 0)
+    {
+        *(int*)(pDst + 0x18) = 0;
+    }
+    else
+    {
+        *(int*)(pDst + 0x18) = pShared;
+        int pCount = *(int*)(*(int*)(pShared + 4) + 4) + pShared;
+        *(int*)(pCount + 8) = *(int*)(pCount + 8) + 1;
+    }
+    *(char*)(pDst + 0x1c) = *(char*)(pSrc + 0x1c);
+}
+
+// retail 8245AD90 - PROVISIONAL name: forward copy of ref-counted elements between pair iterators; returns the end of dest.
+sPairIterator PairIterator_CopyRefs_8245AD90(sPairIterator first, sPairIterator last, sPairIterator dest, char tag, char tag2)
+{
+    while (sub_827407D0(&first, &last))
+    {
+        char* pSrc = sub_82450D60(&first);
+        char* pDst = sub_82450D60(&dest);
+        CopyRefElement(pDst, pSrc);
+        dest.m_n4 = dest.m_n4 + 1;
+        first.m_n4 = first.m_n4 + 1;
+    }
+    return dest;
+}
+
+// retail 8245AEB0 - PROVISIONAL name: backward copy variant (last and dest step down before each element).
+sPairIterator PairIterator_CopyRefsBackward_8245AEB0(sPairIterator first, sPairIterator last, sPairIterator dest, char tag, char tag2)
+{
+    while (sub_827407D0(&first, &last))
+    {
+        last.m_n4 = last.m_n4 - 1;
+        dest.m_n4 = dest.m_n4 - 1;
+        char* pSrc = sub_82450D60(&last);
+        char* pDst = sub_82450D60(&dest);
+        CopyRefElement(pDst, pSrc);
+    }
+    return dest;
+}
+
+// retail 8245B0D0 - backward RefPtr-element copy; iterators passed by pointer, dest updated in place.
+sPairIterator PairIterator_CopyRefsBackwardPtr_8245B0D0(sPairIterator* pFirst, sPairIterator* pLast, sPairIterator* pDest)
+{
+    while (sub_827407D0(pFirst, pLast))
+    {
+        pLast->m_n4 = pLast->m_n4 - 1;
+        pDest->m_n4 = pDest->m_n4 - 1;
+        char* pSrc = sub_82450D60(pLast);
+        char* pDst = sub_82450D60(pDest);
+        CopyRefElement(pDst, pSrc);
+    }
+    return *pDest;
+}
+
+// retail 8245B1B0 - forward RefPtr-element copy; iterators passed by pointer, dest updated in place.
+sPairIterator PairIterator_CopyRefsPtr_8245B1B0(sPairIterator* pFirst, sPairIterator* pLast, sPairIterator* pDest)
+{
+    while (sub_827407D0(pFirst, pLast))
+    {
+        char* pSrc = sub_82450D60(pFirst);
+        char* pDst = sub_82450D60(pDest);
+        CopyRefElement(pDst, pSrc);
+        pDest->m_n4 = pDest->m_n4 + 1;
+        pFirst->m_n4 = pFirst->m_n4 + 1;
+    }
+    return *pDest;
+}
+
+static inline void AssignRefPtr(sRefPtr* pDst, cRefTarget* pNew)
+{
+    RefPtr_Release_8245B9B8(pDst);
+    pDst->m_pTarget = pNew;
+    if (pNew)
+        pNew->m_nRefs++;
+}
+
+
+// retail 8245BAB8 - PROVISIONAL name: heap push (sift up) of a ref-counted pointer; ordered by the float at +8 of the target.
+void RefPtr_HeapPushUp_8245BAB8(sRefPtr* pBase, int nHole, int nTop, sRefPtr* pValue)
+{
+    int nParent = (nHole - 1) / 2;
+    while (nHole > 0)
+    {
+        sRefPtr* pParent = &pBase[nParent];
+        float fValue = *(float*)((char*)pValue->m_pTarget + 8);
+        float fParent = *(float*)((char*)pParent->m_pTarget + 8);
+        if (!(fParent < fValue))
+            break;
+        AssignRefPtr(&pBase[nHole], pParent->m_pTarget);
+        nHole = nParent;
+        nParent = (nParent - 1) / 2;
+    }
+    AssignRefPtr(&pBase[nHole], pValue->m_pTarget);
+    *(unsigned*)pValue = 0x820ACE24; // vtable (global not yet modeled)
+    RefPtr_Release_8245B9B8(pValue);
+}
+
+extern char sub_824212A8(char* pCompare, sRefPtr* pLhs, sRefPtr* pRhs); // comparator
+extern void sub_82699A28(sRefPtr* pA, sRefPtr* pB);                    // swap
+
+// retail 8245D2B0 - PROVISIONAL name: median-of-three ordering of three elements (a, b, c).
+void RefPtr_Sort3_8245D2B0(sRefPtr* pA, sRefPtr* pB, sRefPtr* pC, char cCompare)
+{
+    if (sub_824212A8(&cCompare, pB, pA))
+        sub_82699A28(pB, pA);
+    if (sub_824212A8(&cCompare, pC, pB))
+        sub_82699A28(pC, pB);
+    if (sub_824212A8(&cCompare, pB, pA))
+        sub_82699A28(pB, pA);
+}
+
+
+// retail 824583D8 - PROVISIONAL name: backward copy of 16-byte elements (a byte at +4 and a qword at +8) between pair
+// iterators; returns the new dest iterator.
+sPairIterator PairIterator_CopyBackward16_824583D8(sPairIterator first, sPairIterator last, sPairIterator dest)
+{
+    while (sub_827407D0(&first, &last))
+    {
+        last.m_n4 = last.m_n4 - 1;
+        dest.m_n4 = dest.m_n4 - 1;
+        char* pSrc = sub_82450D60(&last);
+        char* pDst = sub_82450D60(&dest);
+        pDst[4] = pSrc[4];
+        *(long long*)(pDst + 8) = *(long long*)(pSrc + 8);
+    }
+    return dest;
+}
+
+extern char sub_8241EB28(char* pElem, void* pValue);
+// find-if over a pair-iterator range: advances *pFirst until the predicate matches
+sPairIterator PairIterator_FindIf_82459C80(sPairIterator* pFirst, sPairIterator* pLast, void* pValue)
+{
+    sPairIterator cur = *pFirst;
+    sPairIterator end = *pLast;
+    while (sub_827407D0(&cur, &end)) {
+        if (sub_8241EB28(sub_82450D60(&cur), pValue))
+            break;
+        cur.m_n4 = cur.m_n4 + 1;
+    }
+    pFirst->m_n0 = cur.m_n0; pFirst->m_n4 = cur.m_n4;
+    return *pFirst;
 }

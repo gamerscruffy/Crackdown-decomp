@@ -19,3 +19,17 @@ const hkClass hkSerializedDisplayMarkerClass(
     HK_COUNT_OF(hkSerializedDisplayMarkerClass_Members), // members
     HK_NULL // defaults
     );
+
+// PROVISIONAL name: static-init class registration for hkSerializedDisplayMarker (retail 82B4CD00)
+extern void sub_829DCA38(unsigned* pOut, int a);
+extern void sub_829DCB58();
+extern unsigned g_HkClassReg_82D1C11C[3];
+void hkSerializedDisplayMarker_RegisterClass_82B4CD00()
+{
+    unsigned tmp[1];
+    sub_829DCA38(tmp, 0);
+    unsigned nHash = tmp[0];
+    g_HkClassReg_82D1C11C[0] = (unsigned)"hkSerializedDisplayMarker";
+    g_HkClassReg_82D1C11C[1] = (unsigned)sub_829DCB58;
+    g_HkClassReg_82D1C11C[2] = nHash;
+}

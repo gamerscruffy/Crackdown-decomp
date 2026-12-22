@@ -19,3 +19,17 @@ const hkClass hkDisableEntityCollisionFilterClass(
     HK_COUNT_OF(hkDisableEntityCollisionFilterClass_Members), // members
     HK_NULL // defaults
     );
+
+// PROVISIONAL name: static-init class registration for hkDisableEntityCollisionFilter (retail 82B4CAF0)
+extern void sub_829DAE98(unsigned* pOut, int a);
+extern void sub_829DAF50();
+extern unsigned g_HkClassReg_82D1C0F8[3];
+void hkDisableEntityCollisionFilter_RegisterClass_82B4CAF0()
+{
+    unsigned tmp[1];
+    sub_829DAE98(tmp, 0);
+    unsigned nHash = tmp[0];
+    g_HkClassReg_82D1C0F8[0] = (unsigned)"hkDisableEntityCollisionFilter";
+    g_HkClassReg_82D1C0F8[1] = (unsigned)sub_829DAF50;
+    g_HkClassReg_82D1C0F8[2] = nHash;
+}

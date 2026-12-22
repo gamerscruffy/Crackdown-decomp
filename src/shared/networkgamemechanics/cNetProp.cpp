@@ -314,3 +314,159 @@ void sub_824637D8(void* pRetOut, void* pThis)
     }
     *(unsigned int*)pRetOut = g_n8308DEBC;
 }
+
+// 8247B2C0: update the prop unless it is in state 1/2 or flagged; otherwise ask the owner vtable slot 0x4CC (PROVISIONAL name)
+extern int g_nNotifyArg_8306BC3C;
+unsigned int* sub_8247B2C0(unsigned int* pOut, char* pThis)
+{
+    int* pObj;
+    if (*(int*)(pThis + 0x40) == 0 ||
+        (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+         ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+        pObj = 0;
+    else
+        pObj = *(int**)(pThis + 0x40);
+    bool bState = false;
+    if (*(int*)(pThis + 0x44) == 1 || *(int*)(pThis + 0x44) == 2)
+        bState = true;
+    unsigned int nRet;
+    if (bState || *(char*)(pThis + 0x170) == '\0')
+    {
+        unsigned int tmp[4];
+        cNetProp_Update_82479088(tmp, pThis);
+        nRet = g_NetPropOutValue_8309153C;
+    }
+    else
+    {
+        nRet = ((unsigned int(*)(int*))((int*)*pObj)[0x4CC / 4])(pObj);
+        nRet = nRet & 0xFF;
+    }
+    *pOut = nRet;
+    return pOut;
+}
+
+// 8247B120: add 0xB to the counter, clear the +0x170 flag and call owner vtable slot 0x524 (PROVISIONAL name)
+int* sub_8247B120(int* pResult, char* pThis)
+{
+    int* pObj;
+    *(int*)(pThis + 0x10) = *(int*)(pThis + 0x10) + 0xB;
+    if (*(int*)(pThis + 0x40) == 0 ||
+        (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+         ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+        pObj = 0;
+    else
+        pObj = *(int**)(pThis + 0x40);
+    *(char*)(pThis + 0x170) = 0;
+    // ORIGINAL BUG: pObj may be null here and is dereferenced unchecked
+    ((void(*)(int*))((int*)*pObj)[0x524 / 4])(pObj);
+    *pResult = 1;
+    return pResult;
+}
+
+// 8247B000: copy an object state block from the message, resolve the target object by unique ID and update its flag (PROVISIONAL name)
+extern void sub_82462E60(void* pDst, void* pSrc);                    // retail 82462E60, declared only
+extern char* sub_82391680(int nUniqueID, const void* pClass);        // GOM::FindObjectByUniqueID, retail 82391680
+extern char* sub_82576040(void* pDst, void* pSrc);                   // retail 82576040, declared only
+extern int g_nClass_82C3E470;
+extern int g_nTypeArg_830747B4;
+extern int g_nTypeArg_82E523F0;
+int* sub_8247B000(int* pResult, char* pThis, char* pMsg)
+{
+    char* pOwner;
+    *(int*)(pThis + 0x10) = *(int*)(pThis + 0x10) + 0x3A;
+    int* pObj;
+    if (*(int*)(pThis + 0x40) == 0 ||
+        (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+         ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+        pOwner = 0;
+    else
+        pOwner = *(char**)(pThis + 0x40);
+    sub_82462E60(pMsg + 5, pOwner + 0x4E0);
+    char* pTarget = sub_82391680(*(int*)(pMsg + 0x35), &g_nClass_82C3E470);
+    if (pTarget != 0 &&
+        ((char(*)(int*, int))(*(int**)(pTarget + 0x34))[1])((int*)(pTarget + 0x34), g_nTypeArg_830747B4) != '\0')
+    {
+        int* pSub;
+        if (*(int*)(pOwner + 0xA0) == 0 ||
+            (pSub = (int*)(*(char**)(pOwner + 0xA0) + 0x34),
+             ((char(*)(int*, int))((int*)*pSub)[1])(pSub, g_nTypeArg_82E523F0) == '\0'))
+            pOwner = 0;
+        else
+            pOwner = *(char**)(pOwner + 0xA0);
+        char* pRec = sub_82576040(*(void**)(pOwner + 0x1420), pTarget);
+        *(char*)(pRec + 0x7BD) = *(char*)(pMsg + 0x39);
+        *(char*)(pThis + 0x170) = 1;
+    }
+    *pResult = 1;
+    return pResult;
+}
+
+// 8247AE28: send a type-0x8E message (0xB bytes) when the owner's +0x520 value differs from the buffered one (PROVISIONAL name)
+extern int* sub_82465478(int* pRetOut, void* pComm, int nType, int nMsgId, void* pMessage, int nSize);
+int* sub_8247AE28(int* pResult, char* pThis, void* pComm, char* pArgs)
+{
+    if (*(char*)(pThis + 0x170) != '\0')
+    {
+        char* pMsg = *(char**)(pArgs + 0x14);
+        char* pOwner;
+        int* pObj;
+        if (*(int*)(pThis + 0x40) == 0 ||
+            (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+             ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+            pOwner = 0;
+        else
+            pOwner = *(char**)(pThis + 0x40);
+        if ((unsigned)*(unsigned short*)(pMsg + 5) != *(unsigned*)(pOwner + 0x520))
+        {
+            *pMsg = (char)0x8E;
+            *(unsigned*)(pMsg + 1) = *(unsigned*)(pThis + 0x30) & 0xFFFF;
+            int nVal = *(int*)(pOwner + 0x520);
+            *(int*)(pMsg + 7) = 0;
+            *(short*)(pMsg + 5) = (short)nVal;
+            int tmp[4];
+            int* pRet = sub_82465478(tmp, pComm, 1, 0x8E, pMsg, 0xB);
+            int nRes = *pRet;
+            *(int*)(pThis + 4) = *(int*)(pThis + 4) + 0xB;
+            *pResult = nRes;
+            return pResult;
+        }
+    }
+    *pResult = g_NetPropOutValue_8309153C;
+    return pResult;
+}
+
+// 8247ABA0: if no sync manager exists, send a type-0x8A message (0xB bytes) carrying the owner's +0x520 value (PROVISIONAL name)
+extern int* g_pSyncManager_82DE3EA8;
+int* sub_8247ABA0(int* pResult, char* pThis, void* pComm)
+{
+    *pResult = g_NetPropOutValue_8309153C;
+    if (g_pSyncManager_82DE3EA8 == 0)
+    {
+        unsigned char msg[0xB];
+        char* pOwner;
+        int* pObj;
+        if (*(int*)(pThis + 0x40) == 0 ||
+            (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+             ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+            pOwner = 0;
+        else
+            pOwner = *(char**)(pThis + 0x40);
+        unsigned nId = *(unsigned*)(pThis + 0x30) & 0xFFFF;
+        msg[0] = 0x8A;
+        msg[1] = (unsigned char)(nId >> 24);
+        *(short*)(msg + 2) = (short)(nId >> 8);
+        msg[4] = (unsigned char)nId;
+        unsigned nVal = *(unsigned*)(pOwner + 0x520) & 0xFFFF;
+        msg[5] = (unsigned char)(nVal >> 8);
+        msg[6] = (unsigned char)nVal;
+        msg[7] = 0;
+        *(short*)(msg + 8) = 0;
+        msg[0xA] = 0;
+        int tmp[4];
+        int* pRet = sub_82465478(tmp, pComm, 2, 0x8A, msg, 0xB);
+        int nRes = *pRet;
+        *(int*)(pThis + 4) = *(int*)(pThis + 4) + 0xB;
+        *pResult = nRes;
+    }
+    return pResult;
+}

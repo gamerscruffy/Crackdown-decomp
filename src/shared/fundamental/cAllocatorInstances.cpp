@@ -278,6 +278,12 @@ void* cAllocator_Allocate_82452238(void* pThis, unsigned n) // retail 82452238
     return AllocateNormalForced(n * 8, 4, (eMemType)64);
 }
 
+// retail 82452990: element size 40, 8-byte aligned; the returned pointer is the block address + 0x18 (unexplained offset)
+void* cAllocator_Allocate_82452990(void* pThis, unsigned n)
+{
+    return (char*)AllocateNormalForced(n * 40, 8, (eMemType)64) + 0x18;
+}
+
 void* cAllocator_Allocate_82452D10(void* pThis, unsigned n) // retail 82452D10
 {
     return AllocateNormalForced(n * 176, 4, (eMemType)64);

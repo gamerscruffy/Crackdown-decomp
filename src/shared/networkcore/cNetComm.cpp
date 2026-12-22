@@ -67,3 +67,41 @@ Fun_Runtime::RetVal cNetComm::SendMessageTo(BYTE nType, BYTE nMsgId, void* pMess
     }
     return g_pNetCommManager->SendMsgTo(nMsgId, nType, m_nNetID, pMessage, nSize);
 }
+
+extern void sub_8246E978(void* pThis); // sub-object dtor (shared)
+extern int g_nNetDefault_8308DEBC;     // PROVISIONAL name
+
+// retail 82464DA8 - PROVISIONAL name: releases the three owned members of a cNetComm. The object at +0x70 has three embedded sub-objects
+// (+0x38, +0x24, +0x10, each given vtable 0x820A1900 and destroyed) before being freed; the object at +0x6C is deleted through vtable slot 0;
+// the object at +0x68 has one sub-object at +4 destroyed before being freed. Each pointer is cleared.
+int* cNetComm_ReleaseMembers_82464DA8(int* pResult, char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x70);
+    if (pObj != 0)
+    {
+        *(unsigned*)(pObj + 0x38) = 0x820A1900;
+        sub_8246E978(pObj + 0x38);
+        *(unsigned*)(pObj + 0x24) = 0x820A1900;
+        sub_8246E978(pObj + 0x24);
+        *(unsigned*)(pObj + 0x10) = 0x820A1900;
+        sub_8246E978(pObj + 0x10);
+        operator delete(pObj);
+        *(int*)(pThis + 0x70) = 0;
+    }
+    char* pDel = *(char**)(pThis + 0x6C);
+    if (pDel != 0)
+    {
+        ((void(*)(char*, int))*(int*)*(int*)pDel)(pDel, 1);
+        *(int*)(pThis + 0x6C) = 0;
+    }
+    pObj = *(char**)(pThis + 0x68);
+    if (pObj != 0)
+    {
+        *(unsigned*)(pObj + 4) = 0x820A1900;
+        sub_8246E978(pObj + 4);
+        operator delete(pObj);
+        *(int*)(pThis + 0x68) = 0;
+    }
+    *pResult = g_nNetDefault_8308DEBC;
+    return pResult;
+}

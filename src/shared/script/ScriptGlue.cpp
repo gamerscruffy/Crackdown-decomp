@@ -1716,3 +1716,253 @@ int ScriptGlue_82212EF0(sGlueBinding* pThis, lua_State* L) // retail 82212EF0
     ExposePushVector3(L, pResult);
     return g_aGlueResults_82BAAE84[1];
 }
+
+// retail 8247E690: glue for a free function taking two strings and returning a script object (pushed at +0x20)
+void ScriptGlue_8247E690(char* (*pFn)(const char*, const char*), lua_State* L)
+{
+    const char* a1 = lua_tostring(L, 1);
+    const char* a2 = lua_tostring(L, 2);
+    char* pRes = pFn(a1, a2);
+    char* pPush = pRes + 0x20;
+    if (pRes == 0)
+        pPush = 0;
+    ExposePushObject(L, (cScriptHost*)pPush);
+}
+
+// ---- cInfo-argument glue family (vtable 8207B2D4..8207B32C): a plain function pointer at binding +0xC ----
+class cInfo;
+extern cInfo* ExposeGetCInfo(int nTag, lua_State* L, int idx); // retail 82560EB8
+extern void sub_8213C980(float* pDst, const float* pSrc);      // 64-byte matrix copy
+
+// retail 8217DF70: Lua passes a cInfo, the bound function returns a matrix by value
+void ScriptGlue_8217DF70(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void (*MatrixFn)(float* pOut, cInfo* pInfo);
+    MatrixFn pFn = *(MatrixFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    float aRaw[16];
+    pFn(aRaw, pInfo);
+    float aMatrix[16];
+    sub_8213C980(aMatrix, aRaw);
+    ExposePushMatrix(L, aMatrix);
+}
+
+// retail 8217DFD8: bound function returns a float for a cInfo argument
+int ScriptGlue_8217DFD8(sGlueBinding* pThis, lua_State* L)
+{
+    typedef float (*FloatFn)(cInfo* pInfo);
+    FloatFn pFn = *(FloatFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    return GluePushNumber(L, pFn(pInfo));
+}
+
+// retail 8217E048: bound function returns a C string for a cInfo argument
+int ScriptGlue_8217E048(sGlueBinding* pThis, lua_State* L)
+{
+    typedef const char* (*StringFn)(cInfo* pInfo);
+    StringFn pFn = *(StringFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    return ExposePushString(L, pFn(pInfo));
+}
+
+// retail 8217E0A0: bound function returns a bool for a cInfo argument
+int ScriptGlue_8217E0A0(sGlueBinding* pThis, lua_State* L)
+{
+    typedef char (*BoolFn)(cInfo* pInfo);
+    BoolFn pFn = *(BoolFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    return GluePushBool(L, pFn(pInfo) != 0);
+}
+
+// retail 8217DE38: bound function returns a vector by value for a cInfo argument
+void ScriptGlue_8217DE38(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void (*VectorFn)(float* pOut, cInfo* pInfo);
+    VectorFn pFn = *(VectorFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    float aResult[4];
+    pFn(aResult, pInfo);
+    ExposePushVector3(L, aResult);
+}
+
+// retail 8217E310: bound function with no result for a cInfo argument
+int ScriptGlue_8217E310(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void (*VoidFn)(cInfo* pInfo);
+    VoidFn pFn = *(VoidFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    pFn(pInfo);
+    return 0;
+}
+
+// retail 8217E120: bound function takes a cInfo and a vector, returns a bool
+int ScriptGlue_8217E120(sGlueBinding* pThis, lua_State* L)
+{
+    typedef char (*BoolVecFn)(cInfo* pInfo, __int64 nVec0, __int64 nVec1);
+    BoolVecFn pFn = *(BoolVecFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 2);
+    return GluePushBool(L, pFn(pInfo, ((__int64*)pVec)[0], ((__int64*)pVec)[1]) != 0);
+}
+
+// retail 8217E1C8: bound function takes a cInfo and a vector, returns an int pushed as a number
+int ScriptGlue_8217E1C8(sGlueBinding* pThis, lua_State* L)
+{
+    typedef int (*IntVecFn)(cInfo* pInfo, __int64 nVec0, __int64 nVec1);
+    IntVecFn pFn = *(IntVecFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 2);
+    return GluePushNumber(L, (float)pFn(pInfo, ((__int64*)pVec)[0], ((__int64*)pVec)[1]));
+}
+
+// retail 8217E278: bound function takes a cInfo and a vector, returns a float
+int ScriptGlue_8217E278(sGlueBinding* pThis, lua_State* L)
+{
+    typedef float (*FloatVecFn)(cInfo* pInfo, __int64 nVec0, __int64 nVec1);
+    FloatVecFn pFn = *(FloatVecFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 2);
+    return GluePushNumber(L, pFn(pInfo, ((__int64*)pVec)[0], ((__int64*)pVec)[1]));
+}
+
+// retail 8217D988: member method taking a cInfo and a vector, returns a bool
+int ScriptGlue_8217D988(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 2);
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 3);
+    char bResult = ((char (*)(void*, cInfo*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, pInfo, ((__int64*)pVec)[0], ((__int64*)pVec)[1]);
+    return GluePushBool(L, bResult != 0);
+}
+
+// retail 8217F790: bound static function returns a float
+int ScriptGlue_8217F790(sGlueBinding* pThis, lua_State* L)
+{
+    typedef float (*FloatFn)();
+    FloatFn pFn = *(FloatFn*)((char*)pThis + 0xC);
+    return GluePushNumber(L, pFn());
+}
+
+// retail 8217F6F8: bound static function takes a vector and returns a vector
+void ScriptGlue_8217F6F8(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void (*VecVecFn)(float* pOut, __int64 nVec0, __int64 nVec1);
+    VecVecFn pFn = *(VecVecFn*)((char*)pThis + 0xC);
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 1);
+    float aResult[4];
+    pFn(aResult, ((__int64*)pVec)[0], ((__int64*)pVec)[1]);
+    ExposePushVector3(L, aResult);
+}
+
+// retail 8217B320: bound static function takes one number argument
+int ScriptGlue_8217B320(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void (*NumberFn)(float f);
+    NumberFn pFn = *(NumberFn*)((char*)pThis + 0xC);
+    pFn((float)lua_tonumber(L, 1));
+    return 0;
+}
+
+// retail 8217C078: member method taking two numbers (args 2 and 3)
+int ScriptGlue_8217C078(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = (float)lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, float, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3);
+    return 0;
+}
+
+// retail 8217C280: member method taking four numbers (args 2 to 5)
+int ScriptGlue_8217C280(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = (float)lua_tonumber(L, 3);
+    float a4 = (float)lua_tonumber(L, 4);
+    float a5 = (float)lua_tonumber(L, 5);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, float, float, float, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3, a4, a5);
+    return 0;
+}
+
+// retail 8217C7A8: member method taking two booleans (args 2 and 3)
+int ScriptGlue_8217C7A8(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    bool b2 = lua_toboolean(L, 2) != 0;
+    bool b3 = lua_toboolean(L, 3) != 0;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, bool, bool))method.m_pFn)((char*)pObj1 + method.m_nDelta, b2, b3);
+    return 0;
+}
+
+// retail 8217C9A0: member method taking a boolean (arg 2) and a number (arg 3)
+int ScriptGlue_8217C9A0(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    bool b2 = lua_toboolean(L, 2) != 0;
+    float a3 = (float)lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, bool, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, b2, a3);
+    return 0;
+}
+
+// retail 8217C1A0: member method taking two booleans (args 2 and 3) and a number (arg 4)
+int ScriptGlue_8217C1A0(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    bool b2 = lua_toboolean(L, 2) != 0;
+    bool b3 = lua_toboolean(L, 3) != 0;
+    float a4 = (float)lua_tonumber(L, 4);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, bool, bool, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, b2, b3, a4);
+    return 0;
+}
+
+// retail 8217CC80: member method taking three numbers (args 2 to 4)
+int ScriptGlue_8217CC80(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = (float)lua_tonumber(L, 3);
+    float a4 = (float)lua_tonumber(L, 4);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, float, float, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3, a4);
+    return 0;
+}
+
+// retail 8217F7F0: bound static function takes an integer (arg 1) and returns a vector
+void ScriptGlue_8217F7F0(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void (*IntVecFn)(float* pOut, int n);
+    IntVecFn pFn = *(IntVecFn*)((char*)pThis + 0xC);
+    float fArg = (float)lua_tonumber(L, 1);
+    float aResult[4];
+    pFn(aResult, (int)fArg);
+    ExposePushVector3(L, aResult);
+}

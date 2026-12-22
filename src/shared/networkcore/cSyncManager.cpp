@@ -451,3 +451,547 @@ BOOL cSyncManager::ReceiveControlData(const BYTE* pData)
     DebugLogCategory(g_pDebugLog, 5);
     return TRUE;
 }
+
+extern char* g_pSyncManager_82DE3EA8;      // retail 82DE3EA8 (PROVISIONAL name: the cSyncManager instance)
+extern char g_bFlag_82DE25EB;              // PROVISIONAL name: set while a session is live
+extern int g_nValue_82C631F0;              // PROVISIONAL name: set while a session is live
+extern char* XL_SingletonInstance_821FA3D8();
+
+// retail 824699A0 - PROVISIONAL name: resets the sync manager's per-session state (flags, counters, 100-byte tables at +0x265/+0x2C9).
+void SyncManager_ResetSession_824699A0()
+{
+    char* pThis = g_pSyncManager_82DE3EA8;
+    g_bFlag_82DE25EB = 1;
+    pThis[0x1D] = 0;
+    char* p = pThis + 0x2C9;
+    pThis[0x1E] = 0;
+    pThis[9] = 0;
+    pThis[0x32D] = 1;
+    *(int*)(pThis + 0x28) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    pThis[0x264] = 0;
+    *(int*)(pThis + 0x25C) = 0;
+    pThis[8] = 1;
+    int n = 100;
+    do
+    {
+        n--;
+        p[-100] = 0;
+        *p = 0;
+        p++;
+    } while (n != 0);
+    pThis[0x8B] = 0;
+    pThis[0x8D] = 0;
+    pThis[0x8E] = 0;
+    *(int*)(pThis + 0x330) = 0;
+    pThis[0x8A] = pThis[8];
+    *(int*)(pThis + 0x334) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    pThis[0x8F] = 1;
+    pThis[0x90] = 0;
+    g_nValue_82C631F0 = 1;
+    pThis[0x91] = 0;
+    pThis[0x92] = 0;
+    pThis[0x95] = 0;
+    pThis[0x93] = 0;
+    pThis[0x94] = 0;
+    *(int*)(pThis + 0xAC) = 0;
+    *(int*)(pThis + 0xB0) = 0;
+    *(int*)(pThis + 0xB4) = 0;
+    pThis[0xBA] = 0;
+    pThis[0xBB] = 0;
+    pThis[0xBC] = 0;
+    pThis[0x96] = 0;
+    pThis[0x97] = 0;
+    *(short*)(pThis + 0x98) = 0;
+    *(short*)(pThis + 0x9A) = 0;
+    pThis[0xB8] = 0;
+    pThis[0xB9] = 0;
+    *(short*)(pThis + 0x9C) = 0;
+    *(short*)(pThis + 0x9E) = 0;
+    *(int*)(pThis + 0xA0) = 0;
+    *(int*)(pThis + 0xA4) = 0;
+    *(int*)(pThis + 0xA8) = 0;
+    pThis[0xBD] = 0;
+    pThis[0xBE] = 0;
+    char* pSingleton = XL_SingletonInstance_821FA3D8();
+    char bFlag = 0;
+    if (*(int*)(pSingleton + 0x1C0) != 0 && *(int*)(pSingleton + 0x1C0) == 1)
+        bFlag = 1;
+    pThis[0xBF] = bFlag;
+    pThis[0x258] = 0;
+    char* pTime = g_pUnknown82DE25C0;
+    *(int*)(pTime + 0x10) = 0;
+    pTime[0xE] = 1;
+    pThis[0x10] = 0;
+    pThis[0x11] = 0;
+    pThis[0x12] = 0;
+    pThis[0x13] = 0;
+    pThis[0x14] = 0;
+    pThis[0x259] = 0;
+    pThis[0x25A] = 0;
+    pThis[0xC1] = 0;
+    *(int*)(pThis + 0xC4) = 0;
+    *(int*)(pThis + 0x18) = 0;
+    pThis[0x1C] = 0;
+    *(int*)(pThis + 4) = 0;
+}
+
+extern void CWNet_ReleaseMember_82466468(char* pThis); // cSockets.cpp
+
+// retail 8246E900 - PROVISIONAL name: releases the node's member (node +8) and returns the node to the pool's ring (+0x14 array, +0x10 write index, +4 capacity, +8 live count).
+void sub_8246E900(void* pPool, void* pNode)
+{
+    int* pRing = (int*)pPool;
+    CWNet_ReleaseMember_82466468((char*)pNode + 8);
+    ((int*)pRing[5])[pRing[4]] = (int)pNode;
+    unsigned int nIndex = pRing[4] + 1;
+    pRing[4] = nIndex;
+    pRing[2] = pRing[2] - 1;
+    if ((unsigned int)pRing[1] <= nIndex)
+        pRing[4] = 0;
+}
+
+// retail 8246D8F8 - PROVISIONAL name: pooled-list destructor (vtable 0x820A1900): returns every node (list head at +8, next at node+4) to the pool at +4, then clears the list fields.
+void PooledList_Dtor_8246D8F8(void* pThis)
+{
+    int* p = (int*)pThis;
+    p[0] = 0x820A1900;
+    if (p[1] != 0)
+    {
+        int* pNode = (int*)p[2];
+        while (pNode != 0)
+        {
+            int* pNext = (int*)pNode[1];
+            sub_8246E900((void*)p[1], pNode);
+            pNode = pNext;
+        }
+        p[4] = 0;
+        p[3] = 0;
+        p[2] = 0;
+        *(int*)(p[1] + 0x1C) = 0;
+    }
+    p[3] = 0;
+    p[2] = 0;
+    p[4] = 0;
+    p[1] = 0;
+}
+
+// retail 8246DCC8 - PROVISIONAL name: like PooledList_Dtor_8246D8F8 but returns nodes through sub_8246E6D0 and also deletes the owned pool (deleting dtor, vtable slot 0).
+void PooledList_DtorOwned_8246DCC8(void* pThis)
+{
+    int* p = (int*)pThis;
+    p[0] = 0x820A1900;
+    if (p[1] != 0)
+    {
+        int* pNode = (int*)p[2];
+        while (pNode != 0)
+        {
+            int* pNext = (int*)pNode[1];
+            sub_8246E6D0((void*)p[1], pNode);
+            pNode = pNext;
+        }
+        p[4] = 0;
+        p[3] = 0;
+        p[2] = 0;
+        *(int*)(p[1] + 0x1C) = 0;
+    }
+    int* pPool = (int*)p[1];
+    if (pPool != 0)
+    {
+        ((void(*)(int*, int))((int*)*pPool)[0])(pPool, 1);
+        p[1] = 0;
+    }
+    p[3] = 0;
+    p[2] = 0;
+    p[4] = 0;
+    p[1] = 0;
+}
+
+extern void sub_82463160(void* pRecord); // retail 82463160, declared only
+
+// retail 8246E098 - PROVISIONAL name: pops a node from the pool's ring (pool at list+4: +4 capacity, +8 count, +0xC read index, +0x14 array), constructs its record (node+8), pushes it at the list's head (+0xC, tail +8, count +0x10) and returns the record, or 0 when the pool is exhausted.
+int* PooledList_Push_8246E098(void* pThis)
+{
+    int* p = (int*)pThis;
+    int* pPool = (int*)p[1];
+    if ((unsigned int)pPool[2] < (unsigned int)pPool[4 - 3])
+    {
+        int* pNode = *(int**)(pPool[3] * 4 + pPool[5]);
+        if (pNode != 0)
+            sub_82463160(pNode + 2);
+        *(int*)(pPool[3] * 4 + pPool[5]) = 0;
+        unsigned int nIndex = pPool[3] + 1;
+        pPool[3] = nIndex;
+        if ((unsigned int)pPool[1] <= nIndex)
+            pPool[3] = 0;
+        pPool[2] = pPool[2] + 1;
+        if (pNode != 0)
+        {
+            if (p[3] == 0)
+            {
+                p[3] = (int)pNode;
+                pNode[0] = 0;
+                *(int*)(p[3] + 4) = 0;
+                p[2] = p[3];
+            }
+            else
+            {
+                pNode[0] = p[3];
+                pNode[1] = 0;
+                *(int*)(p[3] + 4) = (int)pNode;
+                p[3] = (int)pNode;
+            }
+            p[4] = p[4] + 1;
+            return pNode + 2;
+        }
+    }
+    return 0;
+}
+
+// retail 8246E978 - PROVISIONAL name: PooledList_DtorOwned without the vtable store and with the node return inlined (ring push as in sub_8246E6D0-style helpers).
+void sub_8246E978(void* pThis)
+{
+    int* p = (int*)pThis;
+    if (p[1] != 0)
+    {
+        int* pNode = (int*)p[2];
+        while (pNode != 0)
+        {
+            int* pPool = (int*)p[1];
+            int* pNext = (int*)pNode[1];
+            ((int*)pPool[5])[pPool[4]] = (int)pNode;
+            unsigned int nIndex = pPool[4] + 1;
+            pPool[4] = nIndex;
+            pPool[2] = pPool[2] - 1;
+            pNode = pNext;
+            if ((unsigned int)pPool[1] <= nIndex)
+                pPool[4] = 0;
+        }
+        p[4] = 0;
+        p[3] = 0;
+        p[2] = 0;
+        *(int*)(p[1] + 0x1C) = 0;
+    }
+    int* pOwned = (int*)p[1];
+    if (pOwned != 0)
+    {
+        ((void(*)(int*, int))((int*)*pOwned)[0])(pOwned, 1);
+        p[1] = 0;
+    }
+    p[3] = 0;
+    p[2] = 0;
+    p[4] = 0;
+    p[1] = 0;
+}
+
+// retail 8246E7C8 - PROVISIONAL name: destroys a 16-entry (0x18-byte) node pool. Entries still referenced by the ring (+0x20..) are marked free; every other entry's owned member (entry+0x6C-0xC.. i.e. +0x18 within the entry) is released (vtable slot 1, then deleting dtor) and the entry is pushed back on the ring (+0x14 array, +0x10 index, +4 capacity, +8 count).
+void sub_8246E7C8(void* pThis)
+{
+    int* p = (int*)pThis;
+    if (p[2] != 0)
+    {
+        char flags[0x10];
+        int* pSlot = p + 8;
+        for (int i = 0; i < 0x10; i++)
+            flags[i] = 1;
+        int n = 0x10;
+        do
+        {
+            if (*pSlot != 0)
+            {
+                int nIdx = (*pSlot - p[6]) / 0x18;
+                flags[nIdx] = 0;
+            }
+            n--;
+            pSlot++;
+        } while (n != 0);
+        unsigned int i = 0;
+        int* pMember = p + 0x1B;
+        do
+        {
+            if (flags[i] != 0)
+            {
+                if ((int*)*pMember != 0)
+                {
+                    char tmp[0x10];
+                    ((void(*)(char*, int*))((int*)*(int*)*pMember)[1])(tmp, (int*)*pMember);
+                    int* pObj = (int*)*pMember;
+                    if (pObj != 0)
+                    {
+                        ((void(*)(int*, int))((int*)*pObj)[0])(pObj, 1);
+                        *pMember = 0;
+                    }
+                }
+                ((int**)p[5])[p[4]] = pMember - 3;
+                unsigned int nIndex = p[4] + 1;
+                p[4] = nIndex;
+                p[2] = p[2] - 1;
+                if ((unsigned int)p[1] <= nIndex)
+                    p[4] = 0;
+            }
+            i++;
+            pMember += 6;
+        } while (i < 0x10);
+    }
+}
+
+// retail 8246ECE0 - PROVISIONAL name: pops a 0xA024-byte buffer node from the pool ring (+0xC read index, +0x14 array, +4 capacity, +8 count), clears it and returns it, or 0 when exhausted.
+char* sub_8246ECE0(void* pThis)
+{
+    int* p = (int*)pThis;
+    char* pNode;
+    if ((unsigned int)p[2] < (unsigned int)p[1])
+    {
+        pNode = (char*)((int*)p[5])[p[3]];
+        if (pNode != 0)
+        {
+            pNode[8] = 0;
+            memset(pNode + 9, 0, 0xA000);
+            *(int*)(pNode + 0xA00C) = 0;
+            *(int*)(pNode + 0xA010) = 0;
+            *(int*)(pNode + 0xA014) = 0;
+            *(int*)(pNode + 0xA018) = 0;
+            *(int*)(pNode + 0xA01C) = 0;
+            pNode[0xA020] = 0;
+            pNode[0xA021] = 0;
+        }
+        ((int*)p[5])[p[3]] = 0;
+        unsigned int nIndex = p[3] + 1;
+        p[3] = nIndex;
+        if ((unsigned int)p[1] <= nIndex)
+            p[3] = 0;
+        p[2] = p[2] + 1;
+    }
+    else
+    {
+        pNode = 0;
+    }
+    return pNode;
+}
+
+extern int* g_pCWNetObjectList_82D98EFC; // cSockets.cpp: global object list (list at +0xC)
+
+// retail 8246C498 - PROVISIONAL name: dispatches a received message record. Types below 100 go to the session owner's vtable slot 0xB; others are routed to the object whose id (+0x30 & 0xFFFF) equals the record's id (+2), via that object's vtable slot 0xE. A failing delivery logs category 7 and is swallowed.
+int* sub_8246C498(int* pResult, unsigned char* pMsg)
+{
+    int nResult;
+    char tmp[0x10];
+    if (*pMsg < 100)
+    {
+        int* pOwner = (int*)g_pUnknown82DE3EA0;
+        int* pRet = ((int*(*)(char*, int*, unsigned char*))((int*)*pOwner)[0xB])(tmp, pOwner, pMsg);
+        nResult = *pRet;
+    }
+    else
+    {
+        for (int* pNode = *(int**)((char*)g_pCWNetObjectList_82D98EFC + 0xC); pNode != 0; pNode = (int*)pNode[1])
+        {
+            if ((*(unsigned int*)(pNode[2] + 0x30) & 0xFFFF) == *(unsigned int*)(pMsg + 2))
+            {
+                int* pObj = (int*)pNode[2];
+                if (pObj != 0 && pObj[0x10] != 0)
+                {
+                    int* pRet = ((int*(*)(char*, int*, int, int, unsigned char*, int))((int*)*pObj)[0xE])(
+                        tmp, pObj, *pMsg, *(int*)(pMsg + 0xA010), pMsg + 1, *(int*)(pMsg + 0xA008));
+                    nResult = *pRet;
+                    if (nResult >= 0)
+                        goto done;
+                    DebugLogCategory(g_pDebugLog, 7);
+                }
+                break;
+            }
+        }
+        nResult = 1;
+    }
+done:
+    *pResult = nResult;
+    return pResult;
+}
+
+extern int g_nCWNetDefault_8308DEBC;
+extern int g_nNetFailed_82C624B8;
+extern void sub_82B672C4(void* pLock);     // enter
+extern void sub_82B672D4(void* pLock);     // leave
+
+// retail 8246C5A8 - PROVISIONAL name: queues an outgoing message on the send queue: takes a 0xA024-byte buffer node from the pool (queue +0x1C) via sub_8246ECE0, links it at the head (+0x24, tail +0x20, count +0x28), fills type/data/size/param/ticks. The queue lock (+0x30) is taken only when the owner's byte +6 is set. Failure (no node) logs category 7.
+int* sub_8246C5A8(int* pResult, char* pQueue, unsigned char nType, void* pData, unsigned int nSize, int nParam, unsigned char nFlag)
+{
+    if (g_pUnknown82DE3EA0[6] != 0)
+        sub_82B672C4(pQueue + 0x30);
+    int* pNode = (int*)sub_8246ECE0(*(void**)(pQueue + 0x1C));
+    if (pNode != 0)
+    {
+        if (*(int*)(pQueue + 0x24) == 0)
+        {
+            *(int**)(pQueue + 0x24) = pNode;
+            pNode[0] = 0;
+            *(int*)(*(int*)(pQueue + 0x24) + 4) = 0;
+            *(int*)(pQueue + 0x20) = *(int*)(pQueue + 0x24);
+        }
+        else
+        {
+            pNode[0] = *(int*)(pQueue + 0x24);
+            pNode[1] = 0;
+            *(int**)(*(int*)(pQueue + 0x24) + 4) = pNode;
+            *(int**)(pQueue + 0x24) = pNode;
+        }
+        *(int*)(pQueue + 0x28) = *(int*)(pQueue + 0x28) + 1;
+        if (pNode + 2 != 0)
+        {
+            *(unsigned char*)(pNode + 2) = nType;
+            if (nSize < 0xA000)
+                memcpy((char*)pNode + 9, pData, nSize);
+            pNode[0x2804] = (int)nSize;
+            int nQueueId = *(int*)(pQueue + 0x2C);
+            pNode[0x2806] = nParam;
+            pNode[0x2803] = nQueueId;
+            int nTick = (int)GetTickCount();
+            pNode[0x2805] = nTick;
+            unsigned char* pOwner = g_pUnknown82DE3EA0;
+            pNode[0x2807] = nTick;
+            *((unsigned char*)pNode + 0xA021) = nFlag;
+            if (pOwner[6] != 0)
+                sub_82B672D4(pQueue + 0x30);
+            *pResult = g_nCWNetDefault_8308DEBC;
+            return pResult;
+        }
+    }
+    DebugLogCategory(g_pDebugLog, 7);
+    if (g_pUnknown82DE3EA0[6] != 0)
+        sub_82B672D4(pQueue + 0x30);
+    *pResult = g_nNetFailed_82C624B8;
+    return pResult;
+}
+
+// 8246FCA8: rebuild the free-ring of a 1000-entry pool of 0x120-byte records (PROVISIONAL name)
+void sub_8246FCA8(char* pPool)
+{
+    if (*(int*)(pPool + 8) != 0)
+    {
+        char used[1000];
+        memset(used, 1, 1000);
+        int* pSlot = (int*)(pPool + 0x20);
+        int n = 1000;
+        do
+        {
+            if (*pSlot != 0)
+            {
+                int d = *pSlot - *(int*)(pPool + 0x18);
+                used[d / 0x120] = 0;
+            }
+            n--;
+            pSlot++;
+        } while (n != 0);
+        unsigned i = 0;
+        int pRec = (int)(pPool + 0xFC0);
+        do
+        {
+            if (used[i] != 0)
+            {
+                *(int*)(*(int*)(pPool + 0x10) * 4 + *(int*)(pPool + 0x14)) = pRec;
+                unsigned w = *(unsigned*)(pPool + 0x10) + 1;
+                *(unsigned*)(pPool + 0x10) = w;
+                *(int*)(pPool + 8) = *(int*)(pPool + 8) - 1;
+                if (*(unsigned*)(pPool + 4) <= w)
+                    *(unsigned*)(pPool + 0x10) = 0;
+            }
+            i++;
+            pRec += 0x120;
+        } while (i < 1000);
+    }
+}
+
+// 82470950: join a player into the game session if the session owner is active, return default result (PROVISIONAL name)
+extern int* cGameSessionManager_AddJoinPlayer_823C4BD0(int* pOut, void* pUnused, char* pJoin);
+extern char* g_pUnknown82DE27E4;
+extern int g_nDefault_8308F9F8;
+int* sub_82470950(int* pResult, char* pJoin)
+{
+    if (*(char*)(g_pUnknown82DE3EA0 + 8) != '\0')
+    {
+        int tmp[8];
+        cGameSessionManager_AddJoinPlayer_823C4BD0(tmp, g_pUnknown82DE27E4, pJoin);
+    }
+    *pResult = g_nDefault_8308F9F8;
+    return pResult;
+}
+
+// 82470E50: init session state then invoke vtable slot 3 on the object, return default result (PROVISIONAL name)
+extern int* CWNet_InitSessionState_82466640(int* pResult, char* pThis);
+int* sub_82470E50(int* pResult, int* pObj)
+{
+    int tmp[8];
+    CWNet_InitSessionState_82466640(tmp, (char*)pObj);
+    ((void(*)(int*))((int*)*(int*)pObj)[3])(pObj);
+    *pResult = g_nDefault_8308F9F8;
+    return pResult;
+}
+
+// 82470A70: open a remote player slot from a join message and copy its wide name (PROVISIONAL name)
+extern int* g_pUnknown82DE2674;
+extern int g_nFailed_82C62520;
+int* sub_82470A70(int* pResult, char* pThis, char* pMsg)
+{
+    int nDefault = g_nDefault_8308F9F8;
+    int* pMgr = g_pUnknown82DE2674;
+    if (*(char*)(pThis + 0x52) == '\0')
+    {
+        short* pName = (short*)(pMsg + 10);
+        char* pSlot = ((char*(*)(int*, int, int, short*))((int*)*pMgr)[0x154 / 4])(pMgr, 1, *(int*)(pThis + 0x98), pName);
+        if (pSlot == 0)
+        {
+            *pResult = g_nFailed_82C62520;
+            return pResult;
+        }
+        char* pPlayer = *(char**)(pThis + 0x98);
+        *(char*)(pPlayer + 0x140) = 1;
+        *(char**)(pPlayer + 0x1DC) = pSlot;
+        int* pInner = *(int**)(pSlot + 0xC4);
+        *(char*)(pSlot + 0x14F1) = *(char*)(pMsg + 9);
+        *(char*)((char*)pInner + 0x24) = *(char*)(pThis + 0x50);
+        char c50 = *(char*)(pThis + 0x50);
+        *(char*)((char*)pInner + 0x1D) = 1;
+        *(char*)((char*)pInner + 0x23) = c50;
+        int tmp[8];
+        int* pSub = (int*)pMgr[0x31];
+        ((void(*)(int*, int*, char*))((int*)*pSub)[0x68 / 4])(tmp, pSub, pSlot);
+        short s = *pName;
+        unsigned i;
+        for (i = 0; s != 0 && i < 0xFE; i++)
+        {
+            short* p = pName;
+            pName++;
+            *(char*)(pSlot + 0x1534 + i) = (char)*p;
+            s = *pName;
+        }
+        *(char*)(pSlot + 0x1534 + i) = 0;
+        int r = ((int(*)(int*))((int*)*pInner)[0x40 / 4])(pInner);
+        *(int*)(pThis + 0x94) = r;
+    }
+    *pResult = nDefault;
+    return pResult;
+}
+
+// 82475A28: dispatch a net command id (0xAA-0xAD) to a vtable slot (PROVISIONAL name)
+int* sub_82475A28(int* pResult, int* pObj, int nCmd, int nArg4, int nArg5)
+{
+    switch (nCmd)
+    {
+    case 0xAA:
+        ((void(*)(int*, int*))((int*)*pObj)[0x6C / 4])(pResult, pObj);
+        break;
+    case 0xAB:
+        ((void(*)(int*, int*))((int*)*pObj)[0x68 / 4])(pResult, pObj);
+        break;
+    case 0xAC:
+        ((void(*)(int*, int*))((int*)*pObj)[0x70 / 4])(pResult, pObj);
+        break;
+    case 0xAD:
+        ((void(*)(int*, int*, int))((int*)*pObj)[0x74 / 4])(pResult, pObj, nArg5);
+        break;
+    default:
+        *pResult = 1;
+    }
+    return pResult;
+}

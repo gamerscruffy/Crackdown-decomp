@@ -36,3 +36,17 @@ const hkClass hkMeshShapeClass(
     HK_COUNT_OF(hkMeshShapeClass_Members), // members
     HK_NULL // defaults
     );
+
+// PROVISIONAL name: static-init class registration for hkMeshShape (retail 82B48A30)
+extern void sub_82958850(unsigned* pOut, int a);
+extern void sub_82958A08();
+extern unsigned g_HkClassReg_82D1AFAC[3];
+void hkMeshShape_RegisterClass_82B48A30()
+{
+    unsigned tmp[1];
+    sub_82958850(tmp, 0);
+    unsigned nHash = tmp[0];
+    g_HkClassReg_82D1AFAC[0] = (unsigned)"hkMeshShape";
+    g_HkClassReg_82D1AFAC[1] = (unsigned)sub_82958A08;
+    g_HkClassReg_82D1AFAC[2] = nHash;
+}

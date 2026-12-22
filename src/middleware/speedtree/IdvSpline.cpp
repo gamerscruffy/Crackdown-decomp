@@ -40,3 +40,42 @@ void* IdvSpline_Ctor_8273F580(char* pThis)
     }
     return pThis;
 }
+
+extern void* sub_82380E50(unsigned nSize, int a, int nType, int b, int c, const char* pFile, int nLine); // FunMalloc
+extern const char g_szMemoryH_820750F4[]; // "z:\rtw\depts\prog\libraries\shared\fundamental\Memory.h"
+
+// retail 8271A400 - PROVISIONAL name: allocates and initialises the 0x30-byte head node of an rb-tree container (Left/Parent/Right = 0, Color = 1 at +0x2C, Isnil = 0 at +0x2D).
+// ORIGINAL BUG: the +0x2C/+0x2D stores are not guarded against a failed allocation.
+char* IdvSpline_BuyHeadNode_8271A400()
+{
+    char* pNode = (char*)sub_82380E50(0x30, 4, 0x3E, 0, 0, g_szMemoryH_820750F4, 0x1C6);
+    if (pNode)
+        *(int*)(pNode + 0) = 0;
+    if (pNode + 4)
+        *(int*)(pNode + 4) = 0;
+    if (pNode + 8)
+        *(int*)(pNode + 8) = 0;
+    pNode[0x2D] = 0;
+    pNode[0x2C] = 1;
+    return pNode;
+}
+
+extern void sub_82381170(void* p, int a, const char* pFile, int nLine); // FunFree
+
+// retail 8271AE68 - PROVISIONAL name: recursively frees an rb-tree of nodes whose value starts with a wide string at +0x0C (buf +0x10, size +0x20, reserve +0x24).
+void IdvSpline_EraseTree_8271AE68(void* pAlloc, char* pNode)
+{
+    while (pNode[0x2D] == 0)
+    {
+        IdvSpline_EraseTree_8271AE68(pAlloc, *(char**)(pNode + 8));
+        char* pLeft = *(char**)pNode;
+        char* pStr = pNode + 0xC;
+        if (*(unsigned*)(pStr + 0x18) >= 8)
+            sub_82381170(*(void**)(pStr + 4), 0, g_szMemoryH_820750F4, 0x24B);
+        *(unsigned*)(pStr + 0x18) = 7;
+        *(unsigned*)(pStr + 0x14) = 0;
+        *(unsigned short*)(pStr + 4) = 0;
+        sub_82381170(pNode, 0, g_szMemoryH_820750F4, 0x24B);
+        pNode = pLeft;
+    }
+}

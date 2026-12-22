@@ -1620,3 +1620,266 @@ void sub_822BA7A0(void* pObj, const float* pMatrix)
     char* q = (*(tGet**)p)[0x448 / 4](p);
     q[0xC0 + 0x98C] |= 2;
 }
+
+// 82476518: send the type-0xB "BasePlayer" info message (0x71 bytes) to a comm (PROVISIONAL name)
+extern char g_BasePlayerName_8209F4E0[];
+extern int g_nDefaultPlayerId_82C3E470;
+static inline void PutBE32_82476518(unsigned char* p, unsigned v)
+{
+    p[0] = (unsigned char)(v >> 24);
+    *(short*)(p + 1) = (short)(v >> 8);
+    p[3] = (unsigned char)v;
+}
+void sub_82476518(int* pRetOut, char* pThis, void* pComm)
+{
+    unsigned char msg[0x71];
+    int i;
+    for (i = 0; i < 0x70; i += 4)
+        *(int*)(msg + i) = 0;
+    msg[0x70] = 0;
+    char* pInner = *(char**)(pThis + 0x40);
+    msg[0] = 0xB;
+    PutBE32_82476518(msg + 1, *(unsigned*)(pThis + 0x30) & 0xFFFF);
+    int* pId = *(int**)(pInner + 0xBC);
+    if (pId == 0)
+        pId = &g_nDefaultPlayerId_82C3E470;
+    PutBE32_82476518(msg + 5, *pId);
+    memcpy(msg + 0x19, g_BasePlayerName_8209F4E0, 0x1F);
+    msg[0x38] = 0;
+    PutBE32_82476518(msg + 9, *(unsigned char*)(pThis + 0x26));
+    PutBE32_82476518(msg + 0xD, *(unsigned char*)(pThis + 0x23));
+    PutBE32_82476518(msg + 0x69, *(unsigned char*)(pInner + 0x14F1));
+    PutBE32_82476518(msg + 0x6D, *(unsigned*)(pThis + 0x140));
+    *(int*)(pThis + 4) = *(int*)(pThis + 4) + 0x71;
+    sub_82465478(pRetOut, pComm, 1, 0xB, msg, 0x71);
+}
+
+// 82476D88: send the type-0xB "BasePlayerSession" info message (0x6A bytes) to a comm (PROVISIONAL name)
+extern char g_BasePlayerSessionName_820AE670[];
+void sub_82476D88(int* pRetOut, char* pThis, void* pComm)
+{
+    unsigned char msg[0x6A];
+    int i;
+    for (i = 0; i < 0x68; i += 4)
+        *(int*)(msg + i) = 0;
+    *(short*)(msg + 0x68) = 0;
+    char* pInner = *(char**)(pThis + 0x40);
+    msg[0] = 0xB;
+    PutBE32_82476518(msg + 1, *(unsigned*)(pThis + 0x30) & 0xFFFF);
+    msg[0x69] = *(unsigned char*)(pInner + 0x138);
+    void* pSub = pInner + 0x34;
+    int* pVal = ((int*(*)(void*))((int*)*(int*)pSub)[0])(pSub);
+    PutBE32_82476518(msg + 5, *pVal);
+    memcpy(msg + 0x19, g_BasePlayerSessionName_820AE670, 0x10);
+    PutBE32_82476518(msg + 9, *(unsigned char*)(pThis + 0x26));
+    PutBE32_82476518(msg + 0xD, *(unsigned char*)(pThis + 0x23));
+    msg[0x29] = 0;
+    *(int*)(pThis + 4) = *(int*)(pThis + 4) + 0x6A;
+    sub_82465478(pRetOut, pComm, 1, 0xB, msg, 0x6A);
+}
+
+// 824769E8: attach a remote player's session object to a created player slot (PROVISIONAL name)
+extern char* g_pSessionOwner_82DE3EA0;
+extern int* g_pUnknown82DE2674;
+extern int* g_pCWNetObjectList_82D98EFC;
+extern int g_nDefault_8309153C;
+int* sub_824769E8(int* pResult, char* pThis)
+{
+    int tmp[8];
+    int nRes = *sub_824637D8(tmp);
+    if (nRes >= 0)
+    {
+        int* pObj = *(int**)(pThis + 0x40);
+        bool bOk = false;
+        if ((pObj[0x49] == 0 || pObj[0x49] == 0x20) &&
+            (*(char*)(pThis + 0x1F) != '\0' ||
+             *(char*)(pThis + 0x26) == *(char*)(*(char**)(g_pSessionOwner_82DE3EA0 + 0x328) + 0x50)))
+            bOk = true;
+        if (bOk && g_pUnknown82DE2674[0x31] != 0)
+        {
+            int* pNode = *(int**)((char*)g_pCWNetObjectList_82D98EFC + 0xC);
+            if (pNode != 0)
+            {
+                do
+                {
+                    if ((*(unsigned*)(*(char**)(pNode + 2) + 0x30) & 0xFFFF) == *(unsigned*)(pThis + 0x140))
+                    {
+                        char* pOther = *(char**)(pNode + 2);
+                        if (pOther != 0 && *(int*)(pOther + 0x40) != 0)
+                        {
+                            *(char*)(pOther + 0x24) = *(char*)(pThis + 0x24);
+                            char c23 = *(char*)(pThis + 0x23);
+                            *(char*)(pOther + 0x1D) = 1;
+                            *(char*)(pOther + 0x23) = c23;
+                            ((void(*)(int*))((int*)*pObj)[0x104 / 4])(pObj);
+                            int bLocal = 1;
+                            if (g_pSessionOwner_82DE3EA0 == 0 ||
+                                *(char**)(g_pSessionOwner_82DE3EA0 + 0x328) == 0 ||
+                                *(char*)(*(char**)(g_pSessionOwner_82DE3EA0 + 0x328) + 0x50) != *(char*)(pThis + 0x23))
+                                bLocal = 0;
+                            int tmp2[8];
+                            int* pR = ((int*(*)(int*, int*, int))((int*)*pObj)[0x1EC / 4])(tmp2, pObj, bLocal);
+                            nRes = *pR;
+                            if (nRes < 0)
+                                goto done;
+                            pR = ((int*(*)(int*, int*, int*))((int*)*g_pUnknown82DE2674)[0x114 / 4])(tmp2, g_pUnknown82DE2674, pObj);
+                            nRes = *pR;
+                            if (nRes < 0)
+                                goto done;
+                            *(int*)(pOther + 0x44) = *(int*)(pThis + 0x44);
+                            if (bLocal != 0)
+                            {
+                                char* pSlot = *(char**)((char*)g_pUnknown82DE27E4 + 0x4D8);
+                                *(char*)(pSlot + 0x140) = 1;
+                                *(int**)(pSlot + 0x1DC) = pObj;
+                            }
+                        }
+                        break;
+                    }
+                    pNode = (int*)pNode[1];
+                } while (pNode != 0);
+            }
+        }
+        nRes = g_nDefault_8309153C;
+    }
+done:
+    *pResult = nRes;
+    return pResult;
+}
+
+// 8247B1C8: add 0x3A to the counter and notify the sub-object at +0x34 (PROVISIONAL name)
+extern int g_nNotifyArg_8306BC3C;
+int* sub_8247B1C8(int* pResult, char* pThis)
+{
+    *(int*)(pThis + 0x10) = *(int*)(pThis + 0x10) + 0x3A;
+    if (*(int*)(pThis + 0x40) != 0)
+    {
+        int* pSub = (int*)(*(char**)(pThis + 0x40) + 0x34);
+        ((void(*)(int*, int))((int*)*pSub)[1])(pSub, g_nNotifyArg_8306BC3C);
+    }
+    *pResult = 1;
+    return pResult;
+}
+
+// 8247B230: as 8247B1C8 but queries the sub-object and calls vtable slot 0x4A8 with a short from the message (PROVISIONAL name)
+int* sub_8247B230(int* pResult, char* pThis, char* pMsg)
+{
+    int* pObj;
+    *(int*)(pThis + 0x10) = *(int*)(pThis + 0x10) + 0x3A;
+    if (*(int*)(pThis + 0x40) == 0 ||
+        (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+         ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+        pObj = 0;
+    else
+        pObj = *(int**)(pThis + 0x40);
+    // ORIGINAL BUG: pObj may be null here and is dereferenced unchecked
+    ((void(*)(int*, short))((int*)*pObj)[0x4A8 / 4])(pObj, *(short*)(pMsg + 5));
+    *pResult = 1;
+    return pResult;
+}
+
+// 8247A878: send the type-0xB player info message (0x69 bytes: ids, name, formatted address) to a comm (PROVISIONAL name)
+void sub_8247A878(int* pRetOut, char* pThis, void* pComm)
+{
+    unsigned char msg[0x69];
+    char tmp[0x30];
+    char* pInner = *(char**)(pThis + 0x40);
+    msg[0] = 0xB;
+    PutBE32_82476518(msg + 1, *(unsigned*)(pThis + 0x30) & 0xFFFF);
+    int* pId = *(int**)(pInner + 0xBC);
+    if (pId == 0)
+        pId = &g_nDefaultPlayerId_82C3E470;
+    PutBE32_82476518(msg + 5, *pId);
+    PutBE32_82476518(msg + 9, *(unsigned char*)(pThis + 0x26));
+    PutBE32_82476518(msg + 0xD, *(unsigned char*)(pThis + 0x23));
+    void* pAddr = ((void*(*)(char*))((int*)*(int*)pInner)[0x150 / 4])(pInner);
+    sub_8213C980(tmp, pAddr);
+    sub_82462D98(tmp, (char*)msg + 0x39);
+    sub_82AB6918((char*)msg + 0x19, *(char**)(*(char**)(*(char**)(pThis + 0x40) + 0x98) + 0x34), 0x1F);
+    msg[0x38] = 0;
+    *(int*)(pThis + 4) = *(int*)(pThis + 4) + 0x69;
+    sub_82465478(pRetOut, pComm, 1, 0xB, msg, 0x69);
+}
+
+// 8247AA40: if no sync manager exists, send a type-0x89 message (0x3A bytes: id, sub id, flag, address) (PROVISIONAL name)
+extern int* g_pSyncManager_82DE3EA8;
+extern int g_nTypeArg_82E523F0;
+int* sub_8247AA40(int* pResult, char* pThis, void* pComm)
+{
+    *pResult = g_nDefault_8309153C;
+    if (g_pSyncManager_82DE3EA8 == 0)
+    {
+        unsigned char msg[0x3A];
+        char* pOwner;
+        int* pObj;
+        if (*(int*)(pThis + 0x40) == 0 ||
+            (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+             ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+            pOwner = 0;
+        else
+            pOwner = *(char**)(pThis + 0x40);
+        msg[0] = 0x89;
+        PutBE32_82476518(msg + 1, *(unsigned*)(pThis + 0x30) & 0xFFFF);
+        char* pAddr = pOwner + 0x4E0;
+        char* pMgr;
+        if (*(int*)(pOwner + 0xA0) == 0 ||
+            (pObj = (int*)(*(char**)(pOwner + 0xA0) + 0x34),
+             ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nTypeArg_82E523F0) == '\0'))
+            pMgr = 0;
+        else
+            pMgr = *(char**)(pOwner + 0xA0);
+        char* pSub = *(char**)(pMgr + 0x1420);
+        PutBE32_82476518(msg + 0x35, cNetPlayerSession_GetSubId_8257A128(pSub));
+        msg[0x39] = (unsigned char)((int(*)(char*))((int*)*(int*)pSub)[0x74 / 4])(pSub);
+        sub_82462D98(pAddr, (char*)msg + 5);
+        int tmp[4];
+        sub_82465478(tmp, pComm, 2, msg[0], msg, 0x3A);
+        int nRes = tmp[0];
+        *(int*)(pThis + 4) = *(int*)(pThis + 4) + 0x3A;
+        *pResult = nRes;
+    }
+    return pResult;
+}
+
+// 8247ACA8: resend the type-0x8D message (0x3A bytes) in the buffered args when the sub id or flag changed (PROVISIONAL name)
+int* sub_8247ACA8(int* pResult, char* pThis, void* pComm, char* pArgs)
+{
+    char* pMsg = *(char**)(pArgs + 0x14);
+    char* pOwner;
+    int* pObj;
+    if (*(int*)(pThis + 0x40) == 0 ||
+        (pObj = (int*)(*(char**)(pThis + 0x40) + 0x34),
+         ((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nNotifyArg_8306BC3C) == '\0'))
+        pOwner = 0;
+    else
+        pOwner = *(char**)(pThis + 0x40);
+    if (*(int*)(pOwner + 0xA0) != 0)
+    {
+        char* pMgr;
+        pObj = (int*)(*(char**)(pOwner + 0xA0) + 0x34);
+        if (((char(*)(int*, int))((int*)*pObj)[1])(pObj, g_nTypeArg_82E523F0) == '\0')
+            pMgr = 0;
+        else
+            pMgr = *(char**)(pOwner + 0xA0);
+        char* pSub = *(char**)(pMgr + 0x1420);
+        int nSubId = cNetPlayerSession_GetSubId_8257A128(pSub);
+        char bFlag;
+        if (*(int*)(pMsg + 0x35) != nSubId ||
+            (bFlag = ((char(*)(char*))((int*)*(int*)pSub)[0x74 / 4])(pSub), pMsg[0x39] != bFlag))
+        {
+            pMsg[0] = (char)0x8D;
+            *(unsigned*)(pMsg + 1) = *(unsigned*)(pThis + 0x30) & 0xFFFF;
+            sub_82462D98(pOwner + 0x4E0, pMsg + 5);
+            *(int*)(pMsg + 0x35) = cNetPlayerSession_GetSubId_8257A128(pSub);
+            pMsg[0x39] = (char)((int(*)(char*))((int*)*(int*)pSub)[0x74 / 4])(pSub);
+            int tmp[4];
+            sub_82465478(tmp, pComm, 2, (unsigned char)pMsg[0], pMsg, 0x3A);
+            int nRes = tmp[0];
+            *(int*)(pThis + 4) = *(int*)(pThis + 4) + 0x3A;
+            *pResult = nRes;
+            return pResult;
+        }
+    }
+    *pResult = g_nDefault_8309153C;
+    return pResult;
+}

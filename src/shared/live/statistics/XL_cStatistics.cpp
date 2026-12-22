@@ -117,6 +117,767 @@ char* XL_cStatistics_PoolAlloc_824522D0(XL_sStatPool* pThis)
     return pNode;
 }
 
+// retail 82447778 - PROVISIONAL name: construct three empty list pairs and a self-linked sentinel node taken from the pool.
+int* XL_cStatistics_Construct_82447778(int* pThis)
+{
+    pThis[0] = 0;
+    pThis[1] = 0;
+    XL_cStatistics_ClearLists_8244D9E0(pThis);
+    pThis[2] = 0;
+    pThis[3] = 0;
+    XL_cStatistics_ClearLists_8244D9E0(pThis + 2);
+    pThis[4] = 0;
+    pThis[5] = 0;
+    XL_cStatistics_ClearLists_8244D9E0(pThis + 4);
+    int* pSentinel = (int*)XL_cStatistics_PoolAlloc_824522D0((XL_sStatPool*)pThis);
+    if (pSentinel)
+        pSentinel[0] = (int)pSentinel;
+    if (pSentinel + 1)
+        pSentinel[1] = (int)pSentinel;
+    pThis[6] = (int)pSentinel;
+    pThis[7] = 0;
+    return pThis;
+}
+
+struct sRefPtr; // XL_U_cRefPtr.cpp
+extern void RefPtr_Release_8245B9B8(sRefPtr* pThis);
+extern int LinearHelper_8244DA70(int, int, int); // retail 8244DA70: frees a list node
+
+// retail 82447890 - PROVISIONAL name: unlink one node from the circular list (sentinel at +0x18), free it and
+// return the following node through pResult.
+int* XL_cStatistics_ListErase_82447890(int* pResult, int* pThis, int* pNode)
+{
+    int pNext = pNode[0];
+    if (pNode != (int*)pThis[6])
+    {
+        *(int*)pNode[1] = pNode[0];
+        *(int*)(pNode[0] + 4) = pNode[1];
+        pNode[2] = (int)0x820ACE24; // vtable of the node payload
+        RefPtr_Release_8245B9B8((sRefPtr*)(pNode + 2));
+        LinearHelper_8244DA70((int)pThis, (int)pNode, 1);
+        pThis[7] = pThis[7] - 1;
+    }
+    *pResult = pNext;
+    return pResult;
+}
+
+// retail 82447910 - PROVISIONAL name: empty the circular node list, releasing and freeing every node, keeping the sentinel.
+void XL_cStatistics_ListClear_82447910(int* pThis)
+{
+    int* pSentinel = (int*)pThis[6];
+    int* pNode = (int*)pSentinel[0];
+    pSentinel[0] = (int)pSentinel;
+    *(int*)(pThis[6] + 4) = pThis[6];
+    pThis[7] = 0;
+    if (pNode != (int*)pThis[6])
+    {
+        int* pNext;
+        do
+        {
+            pNext = (int*)pNode[0];
+            pNode[2] = (int)0x820ACE24; // vtable of the node payload
+            RefPtr_Release_8245B9B8((sRefPtr*)(pNode + 2));
+            LinearHelper_8244DA70((int)pThis, (int)pNode, 1);
+            pNode = pNext;
+        } while (pNext != (int*)pThis[6]);
+    }
+}
+
+// retail 82447830 - PROVISIONAL name: destroy the lists and sentinel built by XL_cStatistics_Construct_82447778.
+int* XL_cStatistics_Destruct_82447830(int* pThis)
+{
+    XL_cStatistics_ListClear_82447910(pThis);
+    LinearHelper_8244DA70((int)pThis, pThis[6], 1);
+    pThis[6] = 0;
+    XL_cStatistics_ClearLists_8244D9E0(pThis + 4);
+    XL_cStatistics_ClearLists_8244D9E0(pThis + 2);
+    XL_cStatistics_ClearLists_8244D9E0(pThis);
+    return pThis;
+}
+
+extern void* cAllocator_Allocate_824571A0(void* pThis, unsigned n); // cAllocatorInstances.cpp
+
+// retail 82447B10 - PROVISIONAL name: map constructor; allocates the red-black tree header node (parent/left/right
+// all pointing at itself, flagged as the nil node) and empties the element count.
+int* XL_cStatistics_MapConstruct_82447B10(int* pThis)
+{
+    int* pHead = (int*)cAllocator_Allocate_824571A0(pThis + 1, 1);
+    if (pHead)
+        pHead[0] = 0;
+    if (pHead + 1)
+        pHead[1] = 0;
+    if (pHead + 2)
+        pHead[2] = 0;
+    ((char*)pHead)[0x19] = 0;
+    ((char*)pHead)[0x18] = 1;
+    pThis[1] = (int)pHead;
+    ((char*)pHead)[0x19] = 1;
+    *(int*)(pThis[1] + 4) = pThis[1];
+    *(int*)pThis[1] = pThis[1];
+    *(int*)(pThis[1] + 8) = pThis[1];
+    pThis[2] = 0;
+    return pThis;
+}
+
+extern void LinearHelper_8244D778(int* pVector, int nNewCapacity); // retail 8244D778: vector reserve
+extern void LinearHelper_82454AF8(int* pVector, int* pWhere, int nCount, int* pValue); // retail 82454AF8: vector insert n
+
+// retail 824475F0 - PROVISIONAL name: vector<RefPtr>::push_back. Elements are 8 bytes (vtable, object); the vector
+// begin/end/capacity pointers sit at +4/+8/+0xC.
+void XL_cStatistics_VectorPushBack_824475F0(int* pThis, int* pValue)
+{
+    int nSize;
+    int nCap;
+    if (pThis[1] == 0)
+    {
+        nSize = 0;
+        nCap = 0;
+    }
+    else
+    {
+        nSize = (pThis[2] - pThis[1]) >> 3;
+        nCap = (pThis[3] - pThis[1]) >> 3;
+    }
+    if (nSize == nCap)
+        LinearHelper_8244D778(pThis, 0);
+    if (pThis[1] == 0 || (unsigned)((pThis[3] - pThis[1]) >> 3) <= (unsigned)((pThis[2] - pThis[1]) >> 3))
+    {
+        LinearHelper_82454AF8(pThis, (int*)pThis[2], 1, pValue);
+    }
+    else
+    {
+        int* pSlot = (int*)pThis[2];
+        if (pSlot)
+        {
+            pSlot[1] = 0;
+            pSlot[0] = 0x820ACB50;
+            int pObj = pValue[1];
+            if (pObj == 0)
+            {
+                pSlot[1] = 0;
+                pThis[2] = (int)(pSlot + 2);
+                return;
+            }
+            pSlot[1] = pObj;
+            int pCount = *(int*)(*(int*)(pObj + 4) + 4) + pObj;
+            *(int*)(pCount + 8) = *(int*)(pCount + 8) + 1;
+        }
+        pThis[2] = (int)(pSlot + 2);
+    }
+}
+
+extern void LinearHelper_8244DB70(int* pVector, int nNewCapacity); // retail 8244DB70: vector reserve (12-byte elements)
+extern void LinearHelper_82454DF8(int* pVector, int* pWhere, int nCount, int* pValue); // retail 82454DF8: vector insert n
+
+// retail 82447988 - PROVISIONAL name: vector of 12-byte POD elements push_back; begin/end/capacity at +4/+8/+0xC.
+void XL_cStatistics_VectorPushBack12_82447988(int* pThis, int* pValue)
+{
+    int nSize;
+    int nCap;
+    if (pThis[1] == 0)
+    {
+        nSize = 0;
+        nCap = 0;
+    }
+    else
+    {
+        nSize = (pThis[2] - pThis[1]) / 12;
+        nCap = (pThis[3] - pThis[1]) / 12;
+    }
+    if (nSize == nCap)
+        LinearHelper_8244DB70(pThis, 0);
+    if (pThis[1] == 0 || (unsigned)((pThis[3] - pThis[1]) / 12) <= (unsigned)((pThis[2] - pThis[1]) / 12))
+    {
+        LinearHelper_82454DF8(pThis, (int*)pThis[2], 1, pValue);
+    }
+    else
+    {
+        int* pSlot = (int*)pThis[2];
+        if (pSlot)
+        {
+            pSlot[0] = pValue[0];
+            pSlot[1] = pValue[1];
+            pSlot[2] = pValue[2];
+        }
+        pThis[2] = (int)(pSlot + 3);
+    }
+}
+
+// retail 82451AE0 - PROVISIONAL name: empty a circular node list (sentinel at +4, count at +8), freeing each node's
+// owned buffer at +0x38, its string storage at +0x1C and the node itself.
+void XL_cStatistics_NodeListClear_82451AE0(int* pThis)
+{
+    int* pSentinel = (int*)pThis[1];
+    int* pNode = (int*)pSentinel[0];
+    pSentinel[0] = (int)pSentinel;
+    *(int*)(pThis[1] + 4) = pThis[1];
+    pThis[2] = 0;
+    if (pNode != (int*)pThis[1])
+    {
+        int* pNext;
+        do
+        {
+            pNext = (int*)pNode[0];
+            pNode[2] = 0x820ACB34; // vtable of the node payload
+            if (pNode[0xe] != 0)
+            {
+                Fun_Runtime::cMemoryBlock block((void*)pNode[0xe], (Fun_Runtime::eMemCtorType)2);
+                block.Deallocate();
+                pNode[0xe] = 0;
+            }
+            if (7 < (unsigned)pNode[0xc] && pNode[7] != 0)
+            {
+                Fun_Runtime::cMemoryBlock block((void*)pNode[7], Fun_Runtime::eMemCtorType_None);
+                block.Deallocate();
+            }
+            pNode[0xc] = 7;
+            pNode[0xb] = 0;
+            *(short*)(pNode + 7) = 0;
+            Fun_Runtime::cMemoryBlock block(pNode, Fun_Runtime::eMemCtorType_None);
+            block.Deallocate();
+            pNode = pNext;
+        } while (pNext != (int*)pThis[1]);
+    }
+}
+
+extern int* LinearHelper_82451F10(int* pResult, int* pTree, int bLeft, int* pParent, unsigned long long* pValue); // retail 82451F10: tree node insert
+extern void LinearHelper_82453D88(int** pIterator); // retail 82453D88: iterator decrement
+
+// retail 82451CC0 - PROVISIONAL name: map<unsigned long long, ...>::insert (unique); fills pResult with the
+// {iterator, inserted} pair. Nodes keep the 64-bit key at +0x10 and the nil flag at +0x29.
+int* XL_cStatistics_MapInsert64_82451CC0(int* pResult, int* pTree, unsigned long long* pKey)
+{
+    bool bLeft = true;
+    int* pParent = (int*)pTree[1];
+    if (*(char*)(pParent[1] + 0x29) == 0)
+    {
+        int* pCur = (int*)pParent[1];
+        do
+        {
+            pParent = pCur;
+            bLeft = *pKey < *(unsigned long long*)(pParent + 4);
+            if (bLeft)
+                pCur = (int*)pParent[0];
+            else
+                pCur = (int*)pParent[2];
+        } while (*(char*)((int)pCur + 0x29) == 0);
+    }
+    int aTemp[4];
+    if (bLeft)
+    {
+        if (*(int**)pTree[1] == pParent)
+        {
+            int* pInserted = LinearHelper_82451F10(aTemp, pTree, 1, pParent, pKey);
+            ((char*)pResult)[4] = 1;
+            pResult[0] = pInserted[0];
+            return pResult;
+        }
+        int* pIter = pParent;
+        LinearHelper_82453D88(&pIter);
+        pParent = pIter;
+    }
+    if (*(unsigned long long*)(pParent + 4) < *pKey)
+    {
+        int* pInserted = LinearHelper_82451F10(aTemp, pTree, bLeft, pParent, pKey);
+        ((char*)pResult)[4] = 1;
+        pResult[0] = pInserted[0];
+    }
+    else
+    {
+        pResult[0] = (int)pParent;
+        ((char*)pResult)[4] = 0;
+    }
+    return pResult;
+}
+
+struct sNode_82457088; // XL_U_cRefPtr.cpp
+extern void RefTree_Erase_82457088(void* pTree, sNode_82457088* pRoot);
+extern void LinearHelper_8267F8C8(int** pIterator); // retail 8267F8C8: iterator increment
+extern void LinearHelper_82447090(int* pResult, int* pTree, int* pWhere); // retail 82447090: erase one node
+
+// retail 82451E18 - PROVISIONAL name: map::erase(first, last). Erasing the whole range just resets the tree.
+int* XL_cStatistics_MapEraseRange_82451E18(int* pResult, int* pTree, int* pFirst, int* pLast)
+{
+    int* pHeader = (int*)pTree[1];
+    if ((int*)pHeader[0] == pFirst && pHeader == pLast)
+    {
+        RefTree_Erase_82457088(pTree, (sNode_82457088*)pHeader[1]);
+        *(int*)(pTree[1] + 4) = pTree[1];
+        pTree[2] = 0;
+        *(int*)pTree[1] = pTree[1];
+        *(int*)(pTree[1] + 8) = pTree[1];
+        *pResult = *(int*)pTree[1];
+        return pResult;
+    }
+    while (pLast != pFirst)
+    {
+        int* pErase = pFirst;
+        LinearHelper_8267F8C8(&pFirst);
+        int aTemp[4];
+        LinearHelper_82447090(aTemp, pTree, pErase);
+    }
+    *pResult = (int)pFirst;
+    return pResult;
+}
+
+extern int* LinearHelper_8244CF20(int* pResult, int* pTree, int bLeft, int* pParent, unsigned* pValue); // retail 8244CF20: tree node insert
+extern void LinearHelper_82453ED8(int** pIterator); // retail 82453ED8: iterator decrement
+
+// retail 82452A30 - PROVISIONAL name: map<unsigned, ...>::insert (unique), same shape as the 64-bit key variant at
+// 82451CC0; 32-bit key at +0x10 and nil flag at +0x21.
+int* XL_cStatistics_MapInsert32_82452A30(int* pResult, int* pTree, unsigned* pKey)
+{
+    bool bLeft = true;
+    int* pParent = (int*)pTree[1];
+    if (*(char*)(pParent[1] + 0x21) == 0)
+    {
+        int* pCur = (int*)pParent[1];
+        do
+        {
+            pParent = pCur;
+            bLeft = *pKey < (unsigned)pParent[4];
+            if (bLeft)
+                pCur = (int*)pParent[0];
+            else
+                pCur = (int*)pParent[2];
+        } while (*(char*)((int)pCur + 0x21) == 0);
+    }
+    int aTemp[4];
+    if (bLeft)
+    {
+        if (*(int**)pTree[1] == pParent)
+        {
+            int* pInserted = LinearHelper_8244CF20(aTemp, pTree, 1, pParent, pKey);
+            ((char*)pResult)[4] = 1;
+            pResult[0] = pInserted[0];
+            return pResult;
+        }
+        int* pIter = pParent;
+        LinearHelper_82453ED8(&pIter);
+        pParent = pIter;
+    }
+    if ((unsigned)pParent[4] < *pKey)
+    {
+        int* pInserted = LinearHelper_8244CF20(aTemp, pTree, bLeft, pParent, pKey);
+        ((char*)pResult)[4] = 1;
+        pResult[0] = pInserted[0];
+    }
+    else
+    {
+        pResult[0] = (int)pParent;
+        ((char*)pResult)[4] = 0;
+    }
+    return pResult;
+}
+
+extern void LinearHelper_8270FC40(int* pTree, int* pRoot); // retail 8270FC40: std::_Tree::_Erase
+extern void LinearHelper_8270FBB0(int** pIterator); // retail 8270FBB0: iterator increment
+extern void LinearHelper_824492A0(int* pResult, int* pTree, int* pWhere); // retail 824492A0: erase one node
+
+// retail 82452B70 - PROVISIONAL name: map::erase(first, last) for the 8270FC40 tree instantiation (same shape as
+// XL_cStatistics_MapEraseRange_82451E18).
+int* XL_cStatistics_MapEraseRangeB_82452B70(int* pResult, int* pTree, int* pFirst, int* pLast)
+{
+    int* pHeader = (int*)pTree[1];
+    if ((int*)pHeader[0] == pFirst && pHeader == pLast)
+    {
+        LinearHelper_8270FC40(pTree, (int*)pHeader[1]);
+        *(int*)(pTree[1] + 4) = pTree[1];
+        pTree[2] = 0;
+        *(int*)pTree[1] = pTree[1];
+        *(int*)(pTree[1] + 8) = pTree[1];
+        *pResult = *(int*)pTree[1];
+        return pResult;
+    }
+    while (pLast != pFirst)
+    {
+        int* pErase = pFirst;
+        LinearHelper_8270FBB0(&pFirst);
+        int aTemp[4];
+        LinearHelper_824492A0(aTemp, pTree, pErase);
+    }
+    *pResult = (int)pFirst;
+    return pResult;
+}
+
+// retail 82452C68 - PROVISIONAL name: uninitialized fill of nCount 0xB0-byte virtual-base objects, each copied from
+// pSource (vtables set, then 0xA4 bytes of body copied from +4).
+void XL_cStatistics_UninitFill176_82452C68(char* pDest, unsigned nCount, char* pSource)
+{
+    for (; nCount != 0; --nCount)
+    {
+        if (pDest)
+        {
+            int* pObj = (int*)pDest;
+            pObj[0] = 0x820ACBD8;
+            pObj[0x2a] = 0x820E5958;
+            pObj[0x2b] = 0;
+            *(int*)(pDest + *(int*)(pObj[0] + 4)) = 0x820ACBD4;
+            memcpy(pDest + 4, pSource + 4, 0xa4);
+        }
+        pDest += 0xb0;
+    }
+}
+
+extern int* LinearHelper_824530F0(int* pResult, int* pTree, int bLeft, int* pParent, unsigned long long* pValue); // retail 824530F0: tree node insert
+
+// retail 82452EA0 - PROVISIONAL name: map<unsigned long long, ...>::insert (unique); 64-bit key at +0x10, nil flag at +0x21.
+int* XL_cStatistics_MapInsert64B_82452EA0(int* pResult, int* pTree, unsigned long long* pKey)
+{
+    bool bLeft = true;
+    int* pParent = (int*)pTree[1];
+    if (*(char*)(pParent[1] + 0x21) == 0)
+    {
+        int* pCur = (int*)pParent[1];
+        do
+        {
+            pParent = pCur;
+            bLeft = *pKey < *(unsigned long long*)(pParent + 4);
+            if (bLeft)
+                pCur = (int*)pParent[0];
+            else
+                pCur = (int*)pParent[2];
+        } while (*(char*)((int)pCur + 0x21) == 0);
+    }
+    int aTemp[4];
+    if (bLeft)
+    {
+        if (*(int**)pTree[1] == pParent)
+        {
+            int* pInserted = LinearHelper_824530F0(aTemp, pTree, 1, pParent, pKey);
+            ((char*)pResult)[4] = 1;
+            pResult[0] = pInserted[0];
+            return pResult;
+        }
+        int* pIter = pParent;
+        LinearHelper_82453ED8(&pIter);
+        pParent = pIter;
+    }
+    if (*(unsigned long long*)(pParent + 4) < *pKey)
+    {
+        int* pInserted = LinearHelper_824530F0(aTemp, pTree, bLeft, pParent, pKey);
+        ((char*)pResult)[4] = 1;
+        pResult[0] = pInserted[0];
+    }
+    else
+    {
+        pResult[0] = (int)pParent;
+        ((char*)pResult)[4] = 0;
+    }
+    return pResult;
+}
+
+struct sTreeNode_824501A8; // XL_U_cRefPtr.cpp
+extern void RefTree_Erase_824501A8(void* pTree, sTreeNode_824501A8* pRoot);
+extern void LinearHelper_82570F68(int** pIterator); // retail 82570F68: iterator increment
+extern void LinearHelper_8244A908(int* pResult, int* pTree, int* pWhere); // retail 8244A908: erase one node
+
+// retail 82453528 - PROVISIONAL name: map::erase(first, last), third instantiation (see MapEraseRange_82451E18).
+int* XL_cStatistics_MapEraseRangeC_82453528(int* pResult, int* pTree, int* pFirst, int* pLast)
+{
+    int* pHeader = (int*)pTree[1];
+    if ((int*)pHeader[0] == pFirst && pHeader == pLast)
+    {
+        RefTree_Erase_824501A8(pTree, (sTreeNode_824501A8*)pHeader[1]);
+        *(int*)(pTree[1] + 4) = pTree[1];
+        pTree[2] = 0;
+        *(int*)pTree[1] = pTree[1];
+        *(int*)(pTree[1] + 8) = pTree[1];
+        *pResult = *(int*)pTree[1];
+        return pResult;
+    }
+    while (pLast != pFirst)
+    {
+        int* pErase = pFirst;
+        LinearHelper_82570F68(&pFirst);
+        int aTemp[4];
+        LinearHelper_8244A908(aTemp, pTree, pErase);
+    }
+    *pResult = (int)pFirst;
+    return pResult;
+}
+
+extern void* cAllocator_Allocate_82457A68(void* pThis, unsigned n); // cAllocatorInstances.cpp
+
+// retail 82453CF0 - PROVISIONAL name: std::_Tree::_Buynode; allocate a node holding a copy of the ref-counted value
+// at pValue and link it with the given left/parent/right pointers and colour.
+void XL_cStatistics_BuyNode_82453CF0(int* pThis, int pLeft, int pParent, int pRight, int* pValue, char nColor)
+{
+    int* pNode = (int*)cAllocator_Allocate_82457A68(pThis + 1, 1);
+    if (pNode)
+    {
+        pNode[0] = pLeft;
+        pNode[1] = pParent;
+        pNode[2] = pRight;
+        pNode[3] = 0x820ACBB8; // vtable of the node payload
+        pNode[4] = 0;
+        int pObj = pValue[1];
+        if (pObj == 0)
+        {
+            pNode[4] = 0;
+            ((char*)pNode)[0x14] = nColor;
+            ((char*)pNode)[0x15] = 0;
+            return;
+        }
+        pNode[4] = pObj;
+        *(int*)(pObj + 4) = *(int*)(pObj + 4) + 1;
+        ((char*)pNode)[0x14] = nColor;
+        ((char*)pNode)[0x15] = 0;
+    }
+}
+
+extern void* cAllocator_Allocate_82452238(void* pThis, unsigned n); // cAllocatorInstances.cpp
+extern void sub_8239E900(); // std::vector<...>::_Xlen
+extern void CallVirt0Range(int a, unsigned* b, unsigned* e); // retail 82452E40: destroy range (XL_U_cRefPtr.cpp)
+
+// retail 82453A98 - PROVISIONAL name: vector<RefPtr>::reserve(n) (8-byte elements; begin/end/capacity at +4/+8/+0xC).
+void XL_cStatistics_VectorReserve_82453A98(int* pThis, unsigned nCount)
+{
+    if (nCount > 0x1fffffff)
+    {
+        sub_8239E900();
+        return;
+    }
+    int nOldSize = 0;
+    unsigned nCap;
+    if (pThis[1] == 0)
+        nCap = 0;
+    else
+        nCap = (unsigned)(pThis[3] - pThis[1]) >> 3;
+    if (nCap < nCount)
+    {
+        int pNew = (int)cAllocator_Allocate_82452238(pThis, nCount);
+        int pSrc = pThis[1];
+        int pEnd = pThis[2];
+        if (pEnd != pSrc)
+        {
+            int* pDst = (int*)(pNew + 4);
+            do
+            {
+                if (pDst != (int*)4)
+                {
+                    *pDst = 0;
+                    pDst[-1] = 0x820ACE24; // vtable of the ref-counted element
+                    int pObj = *(int*)(pSrc + 4);
+                    if (pObj == 0)
+                    {
+                        *pDst = 0;
+                    }
+                    else
+                    {
+                        *pDst = pObj;
+                        *(int*)(pObj + 4) = *(int*)(pObj + 4) + 1;
+                    }
+                }
+                pSrc += 8;
+                pDst += 2;
+            } while (pEnd != pSrc);
+        }
+        pSrc = pThis[1];
+        if (pSrc != 0)
+        {
+            nOldSize = (pThis[2] - pSrc) >> 3;
+            CallVirt0Range((int)pThis, (unsigned*)pSrc, (unsigned*)pThis[2]);
+            if (pThis[1] != 0)
+            {
+                Fun_Runtime::cMemoryBlock block((void*)pThis[1], Fun_Runtime::eMemCtorType_None);
+                block.Deallocate();
+            }
+        }
+        pThis[1] = pNew;
+        pThis[3] = (int)(nCount << 3) + pNew;
+        pThis[2] = nOldSize * 8 + pNew;
+    }
+}
+
+extern unsigned* sub_8259D630(unsigned nCount, int nUnused, int nMemType); // allocates nCount 4-byte elements
+
+// retail 824533A0 - PROVISIONAL name: vector<unsigned>::reserve(n) (4-byte elements; begin/end/capacity at +4/+8/+0xC).
+void XL_cStatistics_VectorReserve4_824533A0(int* pThis, unsigned nCount)
+{
+    if (nCount > 0x3fffffff)
+    {
+        sub_8239E900();
+        return;
+    }
+    unsigned nCap = 0;
+    if (pThis[1] != 0)
+        nCap = (unsigned)(pThis[3] - pThis[1]) >> 2;
+    if (nCap < nCount)
+    {
+        unsigned* pNew = sub_8259D630(nCount, 0, 0x40);
+        unsigned* pEnd = (unsigned*)pThis[2];
+        unsigned* pDst = pNew;
+        for (unsigned* pSrc = (unsigned*)pThis[1]; pEnd != pSrc; ++pSrc)
+        {
+            if (pDst)
+                *pDst = *pSrc;
+            ++pDst;
+        }
+        int nOldSize;
+        if (pThis[1] == 0)
+        {
+            nOldSize = 0;
+        }
+        else
+        {
+            nOldSize = (pThis[2] - pThis[1]) >> 2;
+            Fun_Runtime::cMemoryBlock block((void*)pThis[1], Fun_Runtime::eMemCtorType_None);
+            block.Deallocate();
+        }
+        pThis[1] = (int)pNew;
+        pThis[3] = (int)(nCount << 2) + (int)pNew;
+        pThis[2] = (int)(pNew + nOldSize);
+    }
+}
+
+// retail 8245AFD0 - PROVISIONAL name: uninitialized copy of the 0xB0-byte virtual-base objects in [pFirst, pLast)
+// to pDest (same element as XL_cStatistics_UninitFill176_82452C68).
+void XL_cStatistics_UninitCopy176_8245AFD0(char* pFirst, char* pLast, char* pDest)
+{
+    if (pFirst != pLast)
+    {
+        int nDelta = (int)pFirst - (int)pDest;
+        do
+        {
+            if (pDest)
+            {
+                int* pObj = (int*)pDest;
+                pObj[0] = 0x820ACBD8;
+                pObj[0x2a] = 0x820E5958;
+                pObj[0x2b] = 0;
+                *(int*)(pDest + *(int*)(pObj[0] + 4)) = 0x820ACBD4;
+                memcpy(pDest + 4, pDest + nDelta + 4, 0xa4);
+            }
+            pDest += 0xb0;
+        } while (pDest + nDelta != pLast);
+    }
+}
+
+extern char LinearHelper_827407D0(int* pFirst, int* pLast); // retail 827407D0: vector<bool> iterator inequality
+
+// retail 8245B290 - PROVISIONAL name: vector<bool>::copy; copies bits from [pFirst, pLast) to the bit iterator pDest
+// (iterators are {word pointer, bit index}) and returns the advanced destination iterator in pResult.
+int* XL_cStatistics_BitCopy_8245B290(int* pResult, int* pFirst, int* pLast, int* pDest)
+{
+    char bMore = LinearHelper_827407D0(pFirst, pLast);
+    while (bMore)
+    {
+        unsigned nBit = 1u << (pDest[1] & 0x3f);
+        unsigned nWord = *(unsigned*)pDest[0];
+        if ((1u << (pFirst[1] & 0x3f) & *(unsigned*)pFirst[0]) == 0)
+            nBit = nWord & ~nBit;
+        else
+            nBit = nBit | nWord;
+        *(unsigned*)pDest[0] = nBit;
+        if ((unsigned)pDest[1] < 0x1f)
+        {
+            pDest[1] = pDest[1] + 1;
+        }
+        else
+        {
+            pDest[1] = 0;
+            pDest[0] = pDest[0] + 4;
+        }
+        if ((unsigned)pFirst[1] < 0x1f)
+        {
+            pFirst[1] = pFirst[1] + 1;
+        }
+        else
+        {
+            pFirst[1] = 0;
+            pFirst[0] = pFirst[0] + 4;
+        }
+        bMore = LinearHelper_827407D0(pFirst, pLast);
+    }
+    int nBitIndex = pDest[1];
+    pResult[0] = pDest[0];
+    pResult[1] = nBitIndex;
+    return pResult;
+}
+
+// retail 8245B398 - PROVISIONAL name: vector<bool>::copy_backward; walks pLast and pDest backwards while pFirst != pLast.
+int* XL_cStatistics_BitCopyBackward_8245B398(int* pResult, int* pFirst, int* pLast, int* pDest)
+{
+    char bMore = LinearHelper_827407D0(pFirst, pLast);
+    while (bMore)
+    {
+        if (pLast[1] == 0)
+        {
+            pLast[1] = 0x1f;
+            pLast[0] = pLast[0] - 4;
+        }
+        else
+        {
+            pLast[1] = pLast[1] - 1;
+        }
+        unsigned* pSrcWord = (unsigned*)pLast[0];
+        unsigned nSrcBit = pLast[1];
+        if (pDest[1] == 0)
+        {
+            pDest[1] = 0x1f;
+            pDest[0] = pDest[0] - 4;
+        }
+        else
+        {
+            pDest[1] = pDest[1] - 1;
+        }
+        unsigned nWord = *(unsigned*)pDest[0];
+        unsigned nBit = 1u << (pDest[1] & 0x3f);
+        if ((1u << (nSrcBit & 0x3f) & *pSrcWord) == 0)
+            nBit = nWord & ~nBit;
+        else
+            nBit = nBit | nWord;
+        *(unsigned*)pDest[0] = nBit;
+        bMore = LinearHelper_827407D0(pFirst, pLast);
+    }
+    int nBitIndex = pDest[1];
+    pResult[0] = pDest[0];
+    pResult[1] = nBitIndex;
+    return pResult;
+}
+
+extern int* LinearHelper_8244DCD0(int* pResult, int* pTree, int* pHint, int* pValue); // retail 8244DCD0: map insert with hint
+
+// retail 82447BB0 - PROVISIONAL name: map<unsigned, ...>::operator[]; lower_bound on the key, inserting a default
+// element when it is absent. Returns the address of the mapped value (node + 0x10).
+int* XL_cStatistics_MapIndex_82447BB0(int* pThis, unsigned* pKey)
+{
+    int* pEnd = (int*)pThis[1];
+    int* pBound = pEnd;
+    if (*(char*)(pEnd[1] + 0x19) == 0)
+    {
+        int* pCur = (int*)pEnd[1];
+        int* pNext;
+        do
+        {
+            if ((unsigned)pCur[3] < *pKey)
+            {
+                pNext = (int*)pCur[2];
+            }
+            else
+            {
+                pNext = (int*)pCur[0];
+                pBound = pCur;
+            }
+            pCur = pNext;
+        } while (*(char*)((int)pNext + 0x19) == 0);
+    }
+    if ((int*)pThis[1] == pBound || *pKey < (unsigned)pBound[3])
+    {
+        int aResult[2];
+        int aKeyed[4]; // pair<key, default value>: key, vtable, null refptr
+        aKeyed[0] = (int)*pKey;
+        aKeyed[1] = 0x820ACE24;
+        aKeyed[2] = 0;
+        int* pInserted = LinearHelper_8244DCD0(aResult, pThis, pBound, aKeyed);
+        pBound = (int*)pInserted[0];
+        RefPtr_Release_8245B9B8((sRefPtr*)&aKeyed[1]);
+        RefPtr_Release_8245B9B8((sRefPtr*)&aResult[0]);
+    }
+    return pBound + 4;
+}
+
 extern char* sub_823C65A0();              // Live::cSingleton<Live::cLocalPlayer>::Instance
 extern int sub_82418938(void* pThis);     // sign-in state
 extern unsigned char g_bUnknown82DE293F;  // retail 82DE293F: blocks statistics updates

@@ -362,3 +362,390 @@ void sub_82485678(void* pThis)
         *(char**)(p + 0x400) = 0;
     }
 }
+
+// retail 82485460 - PROVISIONAL name: flag at +0x46f is set when there is no physics body at +0x2a4.
+void cDynamicBody_UpdateNoBodyFlag_82485460(void* pThis)
+{
+    char* p = (char*)pThis;
+    char bNoBody;
+    if (*(void**)(p + 0x2a4))
+    {
+        sub_8298B220(*(void**)(p + 0x2a4));
+        bNoBody = 0;
+    }
+    else
+        bNoBody = 1;
+    p[0x46f] = bNoBody;
+}
+
+// retail 824854C0 - PROVISIONAL name: true when the body's flag is set, or when no body exists the cached flag at +0x46f.
+bool cDynamicBody_QueryFlag_824854C0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x2a4))
+    {
+        char sResult[16];
+        return *sub_8298B208(sResult, *(void**)(p + 0x2a4)) != 0;
+    }
+    return p[0x46f] != 0;
+}
+
+struct sBodyLookupResult_82483FF8
+{
+    int nValue;       // +0
+    unsigned char nKey; // +4
+};
+extern sBodyLookupResult_82483FF8 g_DefaultBodyLookup_82C430D8;
+extern unsigned char sub_82483F98(void* pThis, int a, int b);
+
+// retail 82483FF8 - PROVISIONAL name: returns the value at +0x170 and key from the lookup, or the default entry when the key is 0xFF.
+sBodyLookupResult_82483FF8* cDynamicBody_Lookup_82483FF8(sBodyLookupResult_82483FF8* pOut, void* pThis, int a, int b)
+{
+    unsigned char nKey = sub_82483F98(pThis, a, b);
+    int nValue;
+    if (nKey < 0xFF)
+        nValue = *(int*)((char*)pThis + 0x170);
+    else
+    {
+        nValue = g_DefaultBodyLookup_82C430D8.nValue;
+        nKey = g_DefaultBodyLookup_82C430D8.nKey;
+    }
+    pOut->nKey = nKey;
+    pOut->nValue = nValue;
+    return pOut;
+}
+
+// retail 82484130 - PROVISIONAL name: caches the result of vtable slot 10 of the object at pSrc+0xD0 into this+0x1D0 (0 when absent).
+void cDynamicBody_CacheSourceValue_82484130(void* pThis, void* pSrc)
+{
+    char* p = (char*)pThis;
+    void* pObj = *(void**)((char*)pSrc + 0xD0);
+    if (pObj)
+        *(int*)(p + 0x1D0) = ((int(*)(void*))(*(int**)pObj)[0x28 / 4])(pObj);
+    else
+        *(int*)(p + 0x1D0) = 0;
+}
+
+extern void* g_pPhysicsWorld_82DE3EEC;
+extern void sub_82984310(void* pWorld, void* pEntity, int a, int b);
+
+// retail 82484198 - PROVISIONAL name: stores a value (+0x30) on the physics entity (vtable slot 0x260); optionally refilters it in the world.
+char cDynamicBody_SetEntityValue_82484198(void* pThis, int nValue, bool bUpdateFilter)
+{
+    char* p = (char*)pThis;
+    if (!(p[0xBB] & 1))
+        return 0;
+    typedef char* (*tGetEntity)(void* pThis);
+    tGetEntity pfnGet = (*reinterpret_cast<tGetEntity**>(pThis))[0x260 / 4];
+    *(int*)(pfnGet(pThis) + 0x30) = nValue;
+    if (bUpdateFilter)
+    {
+        void* pWorld = g_pPhysicsWorld_82DE3EEC;
+        sub_82984310(pWorld, pfnGet(pThis), 0, 1);
+    }
+    return 1;
+}
+
+extern void sub_82987C00(void* pOut, void* pBody, int a);
+extern void sub_82987B38(void* pBody);
+extern void sub_82981920(void* pOut, int nArg);
+
+// retail 82482610 - PROVISIONAL name: removes the physics body at +0x2A4 from the world, then calls vtable slot 0x264(0).
+void cDynamicBody_RemoveFromWorld_82482610(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x2A4))
+    {
+        char sLock[8];
+        sub_82987C00(sLock, *(void**)(p + 0x2A4), 0);
+        sub_82987B38(*(void**)(p + 0x2A4));
+        if (*(int*)(*(char**)(p + 0x2A4) + 8) != 0)
+        {
+            char sRemove[8];
+            sub_82981920(sRemove, *(int*)(p + 0x2A0));
+        }
+        typedef void (*tVirtual264)(void* pThis, int a);
+        (*reinterpret_cast<tVirtual264**>(pThis))[0x264 / 4](pThis, 0);
+    }
+}
+
+extern void sub_8298B348(void* pBody, void* pListener);
+extern void sub_82987B18(void* pBody);
+extern void sub_8298B688(void* pBody, void* pListener);
+
+// retail 82482970 - PROVISIONAL name: swaps the physics body at +0x2A4, unregistering the old one and registering the new one with listener at +0x2B4.
+void cDynamicBody_SetBody_82482970(void* pThis, void* pBody)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x2A4))
+    {
+        sub_8298B348(*(void**)(p + 0x2A4), p + 0x2B4);
+        sub_82987B38(*(void**)(p + 0x2A4));
+        *(int*)(p + 0x2B8) = 0;
+    }
+    *(void**)(p + 0x2A4) = pBody;
+    if (pBody)
+    {
+        *(void**)(p + 0x2B8) = pThis;
+        sub_82987B18(*(void**)(p + 0x2A4));
+        sub_8298B688(*(void**)(p + 0x2A4), p + 0x2B4);
+    }
+}
+
+extern void CallVirt50ThenSub(char* p); // retail 82989DA0
+
+// retail 82483518 - PROVISIONAL name: copies the 3x4 rotation/translation floats of a matrix into this+0x110.. (row padding skipped).
+void cDynamicBody_SetMatrix_82483518(void* pThis, const float* pMatrix)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x2A4))
+        CallVirt50ThenSub(*(char**)(p + 0x2A4));
+    float* d = (float*)(p + 0x110);
+    d[0x00] = pMatrix[0x00];
+    d[0x01] = pMatrix[0x01];
+    d[0x02] = pMatrix[0x02];
+    d[0x04] = pMatrix[0x04];
+    d[0x05] = pMatrix[0x05];
+    d[0x06] = pMatrix[0x06];
+    d[0x08] = pMatrix[0x08];
+    d[0x09] = pMatrix[0x09];
+    d[0x0A] = pMatrix[0x0A];
+    d[0x0C] = pMatrix[0x0C];
+    d[0x0D] = pMatrix[0x0D];
+    d[0x0E] = pMatrix[0x0E];
+}
+
+extern const float g_fOne_820722DC;
+extern void sub_82989CC8(void* pBody, float* pVec4);
+
+// retail 824836C8 - PROVISIONAL name: stores a position at +0x140; forwards it as a vec4 (w = constant) to the physics body if present.
+void cDynamicBody_SetPosition_824836C8(void* pThis, const float* pPos)
+{
+    char* p = (char*)pThis;
+    float* d = (float*)(p + 0x140);
+    d[0] = pPos[0];
+    d[1] = pPos[1];
+    d[2] = pPos[2];
+    if (*(void**)(p + 0x2A4))
+    {
+        __declspec(align(16)) float v[4];
+        v[0] = pPos[0];
+        v[1] = pPos[1];
+        v[3] = g_fOne_820722DC;
+        v[2] = pPos[2];
+        sub_82989CC8(*(void**)(p + 0x2A4), v);
+        return;
+    }
+    d[0] = pPos[0];
+    d[2] = pPos[2];
+    d[1] = pPos[1];
+}
+
+extern int g_nTypeArg_8309820C;
+
+// retail 82483E18 - PROVISIONAL name: notifies the owner at +0x2C4 (vtable slot 0x220) if its sub-object at +0x34 accepts the type.
+void cDynamicBody_NotifyOwner_82483E18(void* pThis)
+{
+    char* pOwner = *(char**)((char*)pThis + 0x2C4);
+    if (pOwner)
+    {
+        int* pSub = (int*)(pOwner + 0x34);
+        if (((char(*)(int*, int))((int*)*pSub)[1])(pSub, g_nTypeArg_8309820C))
+            ((void(*)(void*, void*))(*(int**)pOwner)[0x220 / 4])(pOwner, pThis);
+    }
+}
+
+extern int sub_8248C698(void* pArg, int nHandle, int nA, int nB, int nC);
+
+// retail 82486470 - PROVISIONAL name: forwards the handle returned by virtual slot 0x1A0 (pointer to a handle) to 8248C698, 0 if none.
+int cDynamicBody_QueryHandle_82486470(void* pThis, void* pArg)
+{
+    typedef int* (*tGetHandle)(void* pThis);
+    tGetHandle pfn = (*reinterpret_cast<tGetHandle**>(pThis))[0x1A0 / 4];
+    if (pfn(pThis) && *pfn(pThis))
+        return sub_8248C698(pArg, *pfn(pThis), -1, 0, 0);
+    return 0;
+}
+
+extern const float g_fOne_82C626C4;
+extern void sub_82989568(void* pBody, float fValue);
+
+// retail 82486540 - PROVISIONAL name: sets the value at +0x250 (and its reciprocal at +0x284), updating the physics body unless it is type 6 or flagged at +0x91.
+void cDynamicBody_SetScalar_82486540(void* pThis, float fValue)
+{
+    char* p = (char*)pThis;
+    char* pBody = *(char**)(p + 0x2A4);
+    if (pBody)
+    {
+        int* pSub = *(int**)(pBody + 0x50);
+        if (((int(*)(int*))((int*)*pSub)[2])(pSub) != 6 && pBody[0x91] == 0)
+            sub_82989568(pBody, fValue);
+    }
+    *(float*)(p + 0x250) = fValue;
+    *(float*)(p + 0x284) = g_fOne_82C626C4 / fValue;
+}
+
+// retail 82486760 - PROVISIONAL name: true when state at +0x418 is neither 0 nor 0x20 and virtual slot 0x254 or 0x250 reports true.
+bool cDynamicBody_IsActive_82486760(void* pThis)
+{
+    int nState = *(int*)((char*)pThis + 0x418);
+    if (nState != 0 && nState != 0x20)
+    {
+        typedef char (*tQuery)(void* pThis);
+        tQuery* vt = *reinterpret_cast<tQuery**>(pThis);
+        if (vt[0x254 / 4](pThis))
+            return true;
+        if (vt[0x250 / 4](pThis))
+            return true;
+    }
+    return false;
+}
+
+extern void* sub_82481A38(void* pA, void* pThis, int nC);
+
+// retail 82486858 - PROVISIONAL name: resets control state on the body (arg 2), releases the object at +0x3FC, then re-inits via 82481A38.
+void* cDynamicBody_ResetControls_82486858(void* pA, void* pThis, int nC)
+{
+    char* p = (char*)pThis;
+    p[0x372] = 0;
+    p[0x3FB] = 0;
+    *(int*)(p + 0x100) = -3;
+    *(void**)(p + 0x2E8) = pThis;
+    char* pObj = *(char**)(p + 0x3FC);
+    if (pObj)
+    {
+        int* pSub = *(int**)(pObj + 4);
+        ((void(*)(int*))((int*)*pSub)[0x4C / 4])(pSub);
+    }
+    ((void(*)(void*))(*(int**)pThis)[0x170 / 4])(pThis);
+    *(int*)(p + 0x470) = 0;
+    sub_82481A38(pA, pThis, nC);
+    return pA;
+}
+
+extern const float g_fDefault_82C626C0;
+extern void* g_pUnknown82DE3F38;
+extern void* sub_824F0778(void* pOwnerMgr, void* pThis, float f1, float f2, float f3, float f4, int nType);
+
+// retail 824868E0 - PROVISIONAL name: lazily creates the helper object at +0x3FC.
+void cDynamicBody_EnsureHelper_824868E0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x3FC) == 0)
+        *(void**)(p + 0x3FC) = sub_824F0778(g_pUnknown82DE3F38, pThis, 2.0f, 20.0f, 3.0f, g_fDefault_82C626C0, 6);
+}
+
+// retail 82486998 - PROVISIONAL name: when no helper exists at +0x3FC and virtual slot 0x3E4 says so, calls virtual slot 0x3E8.
+void cDynamicBody_CreateHelperIfNeeded_82486998(void* pThis)
+{
+    if (*(void**)((char*)pThis + 0x3FC) == 0)
+    {
+        int* vt = *(int**)pThis;
+        if (((char(*)(void*))vt[0x3E4 / 4])(pThis))
+            ((void(*)(void*))vt[0x3E8 / 4])(pThis);
+    }
+}
+
+// retail 82488208 - PROVISIONAL name: true when virtual 0x368 holds and (state 0x36C == 2 or value from 0x16C <= limit at pOther->+0x4D4->+0x124).
+bool cDynamicBody_CheckLimit_82488208(void* pThis, void* pOther)
+{
+    int* vt = *(int**)pThis;
+    if (((char(*)(void*))vt[0x368 / 4])(pThis))
+    {
+        if (((int(*)(void*))vt[0x36C / 4])(pThis) == 2)
+            return true;
+        char* pLimit = *(char**)((char*)pOther + 0x4D4);
+        if (pLimit)
+            return ((float(*)(void*))vt[0x16C / 4])(pThis) <= *(float*)(pLimit + 0x124);
+    }
+    return false;
+}
+
+// retail 82488908 - PROVISIONAL name: writes the body position (xyz from the physics entity's +0x60, else 16 bytes from virtual 0x150's +0x30) to pOut.
+void cDynamicBody_GetPosition_82488908(void* pThis, void* pOut)
+{
+    char* p = (char*)pThis;
+    if (!pOut)
+        return;
+    if ((p[0xBB] & 1) && *(char**)(p + 0x2A4))
+    {
+        const float* pSrc = (const float*)(*(char**)(*(char**)(p + 0x2A4) + 0x50) + 0x60);
+        float* d = (float*)pOut;
+        d[0] = pSrc[0];
+        d[1] = pSrc[1];
+        d[2] = pSrc[2];
+        return;
+    }
+    const __int64* pSrc = (const __int64*)(((char*(*)(void*))(*(int**)pThis)[0x150 / 4])(pThis) + 0x30);
+    __int64* d = (__int64*)pOut;
+    d[0] = pSrc[0];
+    d[1] = pSrc[1];
+}
+
+extern char g_bEnabled_82BAA55F;
+extern unsigned int g_nBase_82D57920;
+extern void sub_82257E20(float fValue, int a, int b, int c, int d);
+
+// retail 82489718 - PROVISIONAL name: reports (virtual 0x2A4 * virtual 0x16C) for the handle at +0x184 when the flag is on.
+void cDynamicBody_Report_82489718(void* pThis, int unused, int nArg)
+{
+    int* vt = *(int**)pThis;
+    float f1 = ((float(*)())vt[0x2A4 / 4])();
+    float f2 = ((float(*)(void*))vt[0x16C / 4])(pThis);
+    if (g_bEnabled_82BAA55F)
+        sub_82257E20(f2 * f1, *(int*)((char*)pThis + 0x184), (g_nBase_82D57920 & 0xFFFF) + 0x55, nArg, 0);
+}
+
+extern void* sub_829894F8(void* pBody);
+extern float sub_82988A48(void* pEntity);
+
+// retail 824897A8 - PROVISIONAL name: returns the scalar at +0x250 when bodiless, else the value of the body's entity (+0x50 or the one from 829894F8).
+float cDynamicBody_GetScalar_824897A8(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pBody = *(char**)(p + 0x2A4);
+    if (!pBody)
+        return *(float*)(p + 0x250);
+    void* pEntity;
+    if (pBody[0x92] == 0 || !(pEntity = sub_829894F8(pBody)))
+        pEntity = *(void**)(*(char**)(p + 0x2A4) + 0x50);
+    return sub_82988A48(pEntity);
+}
+
+// retail 82489C00 - PROVISIONAL name: wakes the physics body at +0x2A4 and forwards (a, b, c, f) to its entity's virtual slot 0x68.
+void cDynamicBody_ForwardToEntity_82489C00(void* pThis, int a, int b, int c, float f)
+{
+    char* pBody = *(char**)((char*)pThis + 0x2A4);
+    if (pBody)
+    {
+        sub_8298B220(pBody);
+        int* pEntity = *(int**)(pBody + 0x50);
+        ((void(*)(int*, int, int, int, float))((int*)*pEntity)[0x68 / 4])(pEntity, a, b, c, f);
+    }
+}
+
+extern unsigned int g_nGameState_8307100C;
+extern unsigned int g_nGameStateB_831A4680;
+extern char* g_pGameSettings_82DE25C0;
+extern char g_bFastStep_82DE3FB0;
+extern unsigned int g_nStepMs_82D99128;
+extern int g_nFrameCounter_82DE3EE4;
+extern const float g_fMsToSec_820722D0;
+extern void sub_82492118(void* pThis, float fDeltaSec);
+
+// retail 8248F210 - PROVISIONAL name: secondary-base thunk (this-0x18) that advances by a fixed step, in seconds, for one specific game state.
+void cDynamicBody_StepTimer_8248F210(char* pThis, unsigned int* pState)
+{
+    if (*pState != g_nGameState_8307100C && *pState == g_nGameStateB_831A4680)
+    {
+        unsigned int nStepMs;
+        if (g_pGameSettings_82DE25C0[0xD])
+            nStepMs = 0x21;
+        else if (g_bFastStep_82DE3FB0)
+            nStepMs = g_nStepMs_82D99128;
+        else
+            nStepMs = 0x10;
+        g_nFrameCounter_82DE3EE4++;
+        sub_82492118(pThis - 0x18, (float)nStepMs * g_fMsToSec_820722D0);
+    }
+}

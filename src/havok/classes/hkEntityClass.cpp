@@ -19,3 +19,17 @@ const hkClass hkEntityClass(
     HK_COUNT_OF(hkEntityClass_Members), // members
     HK_NULL // defaults
     );
+
+// PROVISIONAL name: static-init class registration for hkEntity (retail 82B4A520)
+extern void sub_8298A198(unsigned* pOut, int a);
+extern void sub_8298B748();
+extern unsigned g_HkClassReg_82D1B6B0[3];
+void hkEntity_RegisterClass_82B4A520()
+{
+    unsigned tmp[1];
+    sub_8298A198(tmp, 0);
+    unsigned nHash = tmp[0];
+    g_HkClassReg_82D1B6B0[0] = (unsigned)"hkEntity";
+    g_HkClassReg_82D1B6B0[1] = (unsigned)sub_8298B748;
+    g_HkClassReg_82D1B6B0[2] = nHash;
+}

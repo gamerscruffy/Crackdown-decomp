@@ -3206,3 +3206,71 @@ void* DeletingDtor_821BF1E8(void* pThis, unsigned nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+// retail 8245E5D0: dtor body inlined (resets the vtable pointers at +0 and +8), then frees when bit 0 is set.
+void* DeletingDtor_8245E5D0(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)((char*)pThis + 0x8) = 0x820A1B44;
+    *(unsigned*)pThis = 0x820E5958;
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+extern void sub_8246E978(void* pThis);                       // sub-object dtor at +0x18
+extern void sub_823781C0(void* pMgr, void* pRandGen);        // cRandManager::Unregister
+extern void* g_pRandManager_82DE2648;                        // PROVISIONAL name
+
+// retail 82464C68: sets the vtables (0x820ADFF4 at +0, 0x820A1900 at +0x18), runs the +0x18 sub-object dtor, unregisters the two
+// cRandGen members at +0x10 and +0x8 from the global manager, resets the base vtable and frees when bit 0 is set.
+void* DeletingDtor_82464C68(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x820ADFF4;
+    *(unsigned*)((char*)pThis + 0x18) = 0x820A1900;
+    sub_8246E978((char*)pThis + 0x18);
+    sub_823781C0(g_pRandManager_82DE2648, (char*)pThis + 0x10);
+    sub_823781C0(g_pRandManager_82DE2648, (char*)pThis + 0x8);
+    *(unsigned*)pThis = 0x820E5958;
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+extern int g_nSingleton_82DE3E9C; // PROVISIONAL name: cleared on destruction
+
+// retail 824647F8: sets vtables (0x820ADF80 at +0, 0x820ADFF0 at +0x7C, 0x820AE2C8 at +0x84), clears the global at 82DE3E9C, runs the
+// base dtor Dtor_82463018 and frees when bit 0 is set.
+void* DeletingDtor_824647F8(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x820ADF80;
+    *(unsigned*)((char*)pThis + 0x7C) = 0x820ADFF0;
+    *(unsigned*)((char*)pThis + 0x84) = 0x820AE2C8;
+    g_nSingleton_82DE3E9C = 0;
+    Dtor_82463018(pThis);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+extern void sub_8246DCC8(void* pThis);       // sub-object dtor
+extern char g_bFlag_82DE25EB;                // PROVISIONAL name: cleared on destruction
+extern int g_nValue_82C631F0;                // PROVISIONAL name: cleared on destruction
+
+// retail 824698F8: sets vtables, clears two globals, destroys the sub-objects at +0x68 and +0x54 (0x820A1900 vtables) and the members at +0x40/+0x2C,
+// restores the base vtable (0x820A1B44) and frees when bit 0 is set.
+void* DeletingDtor_824698F8(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x820ADFFC;
+    g_bFlag_82DE25EB = 0;
+    g_nValue_82C631F0 = 0;
+    *(unsigned*)((char*)pThis + 0x68) = 0x820A1900;
+    sub_8246E978((char*)pThis + 0x68);
+    *(unsigned*)((char*)pThis + 0x54) = 0x820A1900;
+    sub_8246E978((char*)pThis + 0x54);
+    sub_8246DCC8((char*)pThis + 0x40);
+    sub_8246DCC8((char*)pThis + 0x2C);
+    *(unsigned*)pThis = 0x820A1B44;
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}

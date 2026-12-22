@@ -12,6 +12,8 @@ public:
     cDamageEvent(cScriptHost* pSource, int nAttacker, float fDamage, const void* pPosition, const void* pDirection,
                  int nUnknown80, int nUnknown78, int nUnknown70);
 
+    virtual Fun_Runtime::cString RetDebugString(); // retail 821E7D50 (vtable 8207C8CC +0x14)
+
     unsigned char m_Unknown40[0x80 - 0x40];
 };
 

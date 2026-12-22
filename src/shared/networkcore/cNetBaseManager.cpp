@@ -133,3 +133,47 @@ Fun_Runtime::RetVal cNetBaseManager::RegisterNetBase(cNonGameBase* pObject, int 
     }
     return result;
 }
+
+extern int g_nNetResultDefault_8308DEBC; // PROVISIONAL name: default (success) result code
+
+// retail 82464AE0 - PROVISIONAL name (object is 0x414 bytes, i.e. cNetBaseManager): reports a completed request. With no flag only +0x322
+// is set. With the flag and a success code it sets +0x322 and invokes vtable slot 4 twice (finish, then ready); otherwise it records the
+// error: +0x324 = 1, +0x33C = code.
+void cNetBaseManager_OnResult_82464AE0(char* pThis, unsigned char bFlag, int nCode, int nArg)
+{
+    if (bFlag == 0)
+    {
+        pThis[0x322] = 1;
+        return;
+    }
+    if (nCode == g_nNetResultDefault_8308DEBC)
+    {
+        pThis[0x322] = 1;
+        ((void(*)(char*, int, int, int, int))((int*)*(int*)pThis)[4])(pThis, 0, nArg, 1, 0);
+        ((void(*)(char*, int, int, int, int))((int*)*(int*)pThis)[4])(pThis, 0, 1, 0, 1);
+        return;
+    }
+    pThis[0x324] = 1;
+    *(int*)(pThis + 0x33C) = nCode;
+}
+
+extern void sub_82467BF0(void* pRetOut, void* pComm, int nMsgId, int nType, int nNetID, void* pMessage, int nSize); // cNetCommManager::SendMsgTo
+extern char* g_pNetComm_82DE3EA0; // PROVISIONAL name
+
+// retail 82464558 - PROVISIONAL name: sends a 5-byte message {3, big-endian pSrc->+0x58} (message id 3, type 1, net id 0) through the
+// comm manager and returns its result.
+int* cNetBaseManager_SendId_82464558(int* pResult, char* pSrc)
+{
+    int ret[4];
+    unsigned int nValue = *(unsigned int*)(pSrc + 0x58);
+    unsigned char msg[8];
+    *pResult = g_nNetResultDefault_8308DEBC;
+    msg[0] = 3;
+    msg[1] = (unsigned char)(nValue >> 24);
+    msg[2] = (unsigned char)(nValue >> 16);
+    msg[3] = (unsigned char)(nValue >> 8);
+    msg[4] = (unsigned char)nValue;
+    sub_82467BF0(ret, g_pNetComm_82DE3EA0, 3, 1, 0, msg, 5);
+    *pResult = ret[0];
+    return pResult;
+}

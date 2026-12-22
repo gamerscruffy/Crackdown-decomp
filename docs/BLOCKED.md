@@ -615,3 +615,63 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 8242A580 / 8242A2E8 (XL_cStatistics enumerators): inline aligned buffer allocation with an unmodelled functor.
 - 8241C078, 8241D068, 8241DF40, 8241EFD8, 82424FF8 (XL_cSession area): unmodelled virtual-inheritance ctor/functor/stream/deque types.
 - 8241F0F8, 8242B600, 82420528, 82426480 (XL containers): STL internals or unknown base ctor.
+- 824412B8 (save-slot reset, caller 8266C7D8): unknown owner class and globals 82DE2E00/82DE3FB4; 8243BB88 (Live vbase dtor): unmodelled 8243B588 and cUpdateManager::Remove; 824583D8 / 82459C80 (XL iterator remove/find-if helpers): unmodelled iterator helpers 827407D0/82450D60.
+- 82452FF8 (erase-range clone): iterator increment call target at 30AC is unresolved in dis.py; same shape as XL_cStatistics_MapEraseRange_82451E18.
+- 82453688 (map<wstring,...>::insert): inline wstring compare via 82AB9D98 and XL_cWStringLess; deferred.
+- 82453BF8 (erase-range clone, LiveTree_Erase_82457880): iterator increment call target at 3CAC unresolved in dis.py.
+- 82454080 (vector<uint>::insert one, 716 B): deferred, large grow path with memmove_s.
+- 82457EC0: local std::wstring temp (_Tidy via 8213BFF8) with unknown params.
+- 824572D0 (vector<bool> grow/insert, called by 824564D0): bit-iterator temps and 82453F80/8245B398 unmodelled.
+- 8245B0D0 (deque copy_backward with RefPtr elements): unmodelled deque iterator helpers 827407D0/82450D60, same as 824583D8.
+- 8245B4A0: introsort over 20-byte elements (needs 8245BBB8 partition + insertion sort helpers); deferred.
+- 8245B710/8245B4A0/8245BBB8: introsort family over RefPtr heaps; needs helpers 8245C178, 8245C880, 8245CEA0, 8245D348 first. 8245B630: basic_string assign (unmodeled std::string).
+- 8245DD88: owner class unknown; globals 82BA6426, 82BA888C, 82DE3E88/8C, 82C438A0 unmodeled.
+- 8245DE28: unknown owner (1280x720 display-mode setup), callee 8245D990 unmodeled.
+- 8245E508: operates on global object 82C438A0 (subscriber array, count at +0x1EB10); global/class not modeled (same as 8245DD88).
+- 8245C9F8: uninit-copy of 0xD4-byte class with virtual base (vtables 820ACA54/58, 820E5958); class unknown.
+- 8245E1E8: loads d:\exporterout3b.bin (fopen/fread/fclose = 82AB6F80/82AB7B98/82AB7048); owner file and globals 82C623B0/B4/B5, 82C448B0 unknown.
+- 82461608: needs global 82DE3E98 (net socket owner) not modeled; its callee CWNet_SocketShutdownClose_824615B0 is done.
+- 8245F8E8: local event/packet structs (vtable 820E5958, 825379E0/82537280 callees, globals 82DE3F94/F90, 8308C334) unmodeled.
+- 8245F520/8245F670?/8245F7C8/8245F998/8245FA70: packet reader/writer family (825379E0, 82537280, 82537E00, 82537F20, 82537FF8, 82536E78; globals 82DE3F94) unmodeled; do those helpers first.
+82466AC0 (264 B): CWNet type-0x15 text message builder; 0x199-byte message with wcslen/memcpy and +0x10 timestamp, layout unclear
+82466BC8 (232 B): sibling of 82466AC0, type-0x16 text message, same unclear layout
+82466220 (308 B): packet/stream serializer with local writer object (vtable 820E5958) and 825379E0/82537280 write helpers; stack layout unclear
+82466848 (372 B): CWNet type-0x23 0x55-byte message builder (object name 0x1f + transform via 8213C980/82462D98); stack layout unclear
+824678D8 (452 B): packet-reader record parse using 825xxxxx reader helpers (locals overlap, layout unclear); sibling of 82466220
+82469050 (456 B): sync entry per-frame update with several vtable calls whose args are lost in the decompile (needs asm pass)
+82468310 (380 B): clock-offset sampler copying a ring buffer (+0x300 vector) into a stack array, sorting via 82470180; inlined modulo/trap logic
+82469218 (572 B): per-slot sync send with tick-as-float timing and vtable slots 0x30/0x3C; deferred (>500 B, typing unclear)
+82469BF8 (288 B): cSyncManager sorted-list insert (this, pNode); cSyncManager.cpp declares it as 1-arg extern and 3 callers (ReceiveType25/26/28) would need the 2nd arg (r4 passthrough) before it can be defined
+824694D8 (456 B): sync entry list sweep with inlined intrusive-list unlink + pool return; msg buffer (5 B, type 0xD) layout unclear
+82468010 (464 B): comm message dispatcher switch on type (9/10/0x18-0x1C), calls blocked 82468310 and 8246C5A8 with unclear args
+8246BFA0 (300 B): builds a 0xA000-byte stack buffer message (type 0x1C) via cSyncManager::WriteRecord; large frame, deferred
+8246BDC8 (472 B): type-0x1B delta-record sender with 0xA0A0 stack frame and byte-compare loop; deferred
+8246C0D0 (252 B): sibling of 8246BFA0 (type-0x19 sender, 0xA080 stack buffer)
+8246C1D0 (492 B): type-0x1A sender, 0xA090 stack buffer; same family as 8246BFA0
+8246D530 (560 B): cSendMessageManager chunk packer (0x400 stack buffer, type 0x11 packets, retry via 825344D0); deferred
+82470C20 (364 B): player-slot update, Ghidra arg mix-up (this vs param_2) and unclear vtable call args; deferred
+82470180 (492 B), 82470370: int introsort/partition (std::sort of ints, calls 824706E8 heap); same family as 8245B4A0, deferred
+824711C8 (300 B): cCWNetServerManager add-slot; needs unmodeled vtables 820AE210/820AE2D8 and sub_82381650 pool alloc; deferred
+8247B5A0..8247C6A0 PerformanceScaler/cScalerManager family (+8247B858): needs cParser/vector/cMemoryBlock modelling and new file src/shared/performancescaler/cScalerManager.cpp; deferred
+8247D8E0 (492 B): cPhantomBody pose update with VMX vector math (vectorAddFloatingPoint); deferred
+8247D000-82482000 small functions (82480128, 8247DD38, 8247E350 ...): owner classes unmodeled (vehicle/phantom body profiles), left todo
+TtcRayCast::* (82493FF8, 82494178, ...) and other profiler-scoped functions: need a modeled profiler scope (TLS r13 buffer at +0xC/+0x10, TB timestamp, DAT_82BA1BE8); no pattern in repo yet
+HUD_cTimer.h family (82403E60, 82403FF8, 82404668, 82405F18): delegate objects need unmodeled vtables 820A7AE8/7AF0/7AFC and sub_82381650 pool alloc; deferred
+82400AB0, 82400C88: ring-buffer queue of wstring ptrs (clear/pop_back); caller 823DD5E0 unmodeled, owner file unknown; deferred
+82418F80 (280 B): XL_cPreference init; list-insert via sub_8244C120 with stack node + string helpers, arg conventions unclear; deferred
+8241B608 (540 B): XL_cPreference per-frame update; Ghidra negative offsets from this+0x28 sub-object, many unmodeled helpers; deferred
+82419108 (328 B), 82418F80: XL_cPreference queue-entry + string copies with virtual-base adjust; family deferred
+8241CDF8, 8241C8F0, 8241CB10 (XL_cSession): inline virtual-base object construction with vtable data (820ACFD0/820ACF80); deferred
+82428EC0 (340 B) and similar XL_c* async-op constructors: virtual-base RefPtr objects with inline vtable stores; need a modeled base-object layout first
+std::map/set/list/deque template instances (0x82445000-0x8244F800, e.g. 82448200 head-node init): no template-owner file in repo; need one shared instantiation file modeled first
+- 82498170/82498328 cTrajectory ctor/dtor: vtable-literal stores (820b804c/820b8068) + 8298Cxxx base unmodeled; 82496830/82496AA8 cShapeCast (628/704 B) deferred.
+- 824B7898/824BE478 and 0x824A0000-0x824C0000 smalls: owner class (big vehicle/char class, offsets 0x3630+) unmodeled; 826D5358 Xui::CXuiSimpleArray<CXuiString>::RemoveAll: no Xui array model; 82492A58/82492B18/824942D8: vector-struct by-value forwarders.
+- Memory.h std::map/set node instances (8271A400 head node, 8271AE68 erase w/ std::string) at 0x8271xxxx-0x8273xxxx, 0x82570090-0x825F5508: need rb-tree node + std::string model; 82741CB8 Newran throw: needs std::string/_CxxThrowException model.
+- 82295598/82295710 (BoxSpin animcam object, g_pAnimcamObject, class at 0x82284xxx-0x82296xxx) and 826A6570 (path StaticVector 831A4650 'D:\\' init): owner class unmodeled.
+- 82572670/82572D30 (map node buy/copy, 0x61-byte nodes, map/set<T> too long at 82571348), 82682408, 8269DF78, 8273D9E8, 82736E00: std map/vector instances with no owner file; template from IdvSpline.cpp helpers once owner known.
+- 0x82284000-0x82297000 camera manager (Ret1stPlayerCamera 82284BE0, exposes at 822843E0): class name unevidenced; 82284170 VMX, 82284890 event handler (list at +0xEC, 82284FA0 at +0xF8/+0x1C8) need the class modeled.
+- 829DD3B0 (Constraints, secondary-base thunk calling 829F2538), 8294ECA8 (log-style forwarder, Linear_* family) , 82A24608/82A2EC00/82A30DC8 (RawData), 82A38FE0: no modeled owner; skipped.
+- 82B652C0 (Xui g_classMap atexit dtor, buckets 831A4798..831A4804): no Xui class-map owner file modeled; skipped.
+- 82164A50 (UsePOI attr reader; unnamed import thunks 82690BC0/82ABD120/82AB5EA8, owner unknown), 821E8058 (cAIEvent subclass RetDebugString w/ ' Toucher: ', class name unevidenced): skipped.
+- 821FE830 (10x0x100 wsprintfW buffer init, member of cRaceMission at +0xA00, base chain unmodeled): skipped.
+- 821E7D50 (Amount/Type RetDebugString, likely cDamageEvent, vtable 820E8058 slot unverified; xref.py found no vtable ref): skipped with 821E8058.
