@@ -322,6 +322,23 @@ unsigned HUD_cMap_FindIconByOwnerId_823EE000(char* pThis)
     return 0;
 }
 
+// retail 823EDF58 (PROVISIONAL name): like 823EE000, but compares the slot-0x44 object's id (+8) against nId (guarded by the same owner global).
+unsigned HUD_cMap_FindIconById_823EDF58(char* pThis, unsigned nId)
+{
+    if (g_pMapOwner_82DE2678 != 0) {
+        void** pIt  = *(void***)(pThis + 0x1B8);
+        void** pEnd = *(void***)(pThis + 0x1BC);
+        while (pEnd != pIt) {
+            void* pObj = *pIt;
+            char* pId = ((char* (*)(void*))(*(void***)pObj)[0x44 / 4])(pObj);
+            if (*(unsigned*)(pId + 8) == nId)
+                return (unsigned)*pIt;
+            ++pIt;
+        }
+    }
+    return 0;
+}
+
 // retail 823CF9A8 - PROVISIONAL name: removes pItem from the pointer vector at +0x18 (begin +0x1C, end +0x20), if present.
 void HUD_cMap_RemoveListEntry_823CF9A8(char* pObj, void* pItem)
 {

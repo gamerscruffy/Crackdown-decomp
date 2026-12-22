@@ -106,3 +106,10 @@ char AI_cDistributionMission_TryAddEntry_82204550(char* pThis)
     }
     return 0;
 }
+
+// retail 822043A8 - PROVISIONAL name: tries once to add an entry; latches +0xF8 when the attempt fails
+void AI_cDistributionMission_TryFillOnce_822043A8(char* pThis)
+{
+    if (pThis[0xF8] == 0 && AI_cDistributionMission_TryAddEntry_82204550(pThis) == 0)
+        pThis[0xF8] = 1;
+}

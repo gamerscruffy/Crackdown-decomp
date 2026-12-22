@@ -586,13 +586,34 @@ char* HUDElementInit_823E7C50(char* pThis)
     return pThis;
 }
 
-extern char* sub_823E87D0(); // retail 823E87D0 (returns the tracked vehicle object or 0), declared only
+extern char* g_pUnknown82DE3F3C_Hud;          // retail 82DE3F3C
+extern void* g_pClass_8309E1F4;               // retail 8309E1F4 (vehicle class descriptor)
+
+// retail 823E87D0 (PROVISIONAL name): the local player's current vehicle, or 0 when it isn't of the expected class
+char* HUD_GetTrackedVehicle_823E87D0()
+{
+    if (g_pUnknown82DE3F3C_Hud != 0)
+    {
+        char* pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+        if (pEntry != 0 && pEntry != (char*)0x20)
+        {
+            char* pVehicle = *(char**)(pEntry - 0x20 + 0x15CC);
+            if (pVehicle != 0)
+            {
+                char* pSub = pVehicle + 0x34;
+                char bIsA = ((char (*)(char*, void*))(*(char***)pSub)[1])(pSub, g_pClass_8309E1F4);
+                return bIsA ? pVehicle : 0;
+            }
+        }
+    }
+    return 0;
+}
 
 // retail 823E7480 (PROVISIONAL name): vehicle speed readout; sets the dial colour/scale from fSpeed and the "%3d" text at +0x354.
 void HUDVehicleSpeed_Update(char* pThis, float fSpeed)
 {
     typedef float (*pfnMax)(void*);
-    char* pVehicle = sub_823E87D0();
+    char* pVehicle = HUD_GetTrackedVehicle_823E87D0();
     float fMax = pVehicle ? (*(pfnMax**)pVehicle)[0x4a8 / 4](pVehicle) : 1.0f;
     float fRatio = fSpeed / fMax;
     char* p = pThis + 0x2c;
@@ -965,14 +986,13 @@ char* HUDVehicleElementInit_823E7EB8(char* pThis, int pOwner)
 extern char Vtbl_820A8234[];
 extern void sub_823D6838(char* pThis); // retail 823D6838 (dial component constructor at +0x370), declared only
 extern void sub_82406830(char* pThis, int pOwner, void (*pFunc)(), char* pTarget, void (*pUpdate)(), std::wstring* pName, std::wstring* pDialName); // retail 82406830 (registers the "vehicle.speed.dial" variation callbacks), declared only
-extern char* sub_823E87D0(); // retail 823E87D0 (returns the tracked vehicle object or 0), declared only
 
 typedef float (*HUDSpeedVfn_t)(void* pThis);
 
 // retail 823E8888 - the speedometer dial's value: |speed| of the tracked vehicle.
 float HUD_GetVehicleSpeed_823E8888() // PROVISIONAL name
 {
-    char* pVehicle = sub_823E87D0();
+    char* pVehicle = HUD_GetTrackedVehicle_823E87D0();
     if (!pVehicle)
         return 0.0f;
     return fabsf((*(HUDSpeedVfn_t**)pVehicle)[0x358 / 4](pVehicle));
@@ -1057,4 +1077,51 @@ char* HUDVehicleSpeedElementInit_823E70E8(char* pThis, int pOwner)
         sub_82406830(pDial, *(int*)(pThis + 0x28), (void (*)())HUD_GetVehicleSpeed_823E8888, pThis, (void (*)())HUDVehicleSpeed_Update, &sName, &sDialName);
     }
     return pThis;
+}
+
+// retail 823E5C40 (PROVISIONAL name): clears the manager's visible flag (+0x15) and calls its vtable slot 1
+void HUD_cManager_ClearVisible_823E5C40()
+{
+    char* pMgr = (char*)HUD_cManager_GetInstance();
+    if (pMgr[0x15] != 0)
+    {
+        void (*pFunc)(char*) = *(void (**)(char*))(*(int*)pMgr + 4);
+        pMgr[0x15] = 0;
+        pFunc(pMgr);
+    }
+}
+
+extern const float Glob_82C626C0;                                    // retail 82C626C0
+
+// retail 823E88E0 (PROVISIONAL name): value from vtable slot 9 of the tracked vehicle's sub-object at +0x146C
+float HUD_GetVehicleSubValue_823E88E0()
+{
+    char* pVehicle = HUD_GetTrackedVehicle_823E87D0();
+    if (pVehicle == 0)
+        return 0.0f;
+    char* pSub = *(char**)(pVehicle + 0x146C);
+    if (pSub == 0)
+        return Glob_82C626C0;
+    return (*(float (**)(char*))(*(int*)pSub + 0x24))(pSub);
+}
+
+// retail 823E8960 (PROVISIONAL name): the tracked vehicle's sub-object byte at +0xD1, plus one (0 if none)
+char HUD_GetVehicleSubLevel_823E8960()
+{
+    char* pVehicle = HUD_GetTrackedVehicle_823E87D0();
+    if (pVehicle == 0)
+        return 0;
+    char* pSub = *(char**)(pVehicle + 0x146C);
+    if (pSub == 0)
+        return 0;
+    return *(char*)(pSub + 0xD1) + 1;
+}
+
+// retail 823E89D0 (PROVISIONAL name): the tracked vehicle's sub-object flag at +0xD0
+bool HUD_GetVehicleSubFlag_823E89D0()
+{
+    char* pVehicle = HUD_GetTrackedVehicle_823E87D0();
+    if (pVehicle == 0 || *(char**)(pVehicle + 0x146C) == 0)
+        return false;
+    return *(char*)(*(char**)(pVehicle + 0x146C) + 0xD0) != 0;
 }

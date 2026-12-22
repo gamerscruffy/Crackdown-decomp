@@ -5,6 +5,8 @@
 #include <new>
 #include "fundamental/Memory.h"
 #include "fundamental/cFile.h"
+#include "fundamental/cString.h"
+#include <stdlib.h>
 
 struct sSubtitleFile // PROVISIONAL name
 {
@@ -36,4 +38,27 @@ void SubtitleFile_Load_8256BD68(void* pUnused, const std::wstring& rPath) // PRO
         rFile.m_File.Close();
         rFile.m_bLoaded = true;
     }
+}
+
+// retail 8256EE28: reports a subtitle parse error (message "Parse error reading subtitle file ..."), not decompiled yet.
+extern void sub_8256EE28(void* pThis, const Fun_Runtime::cString& sMessage);
+
+// retail 8256EC88: converts a token to a float; reports "Could not convert "<text>" to real" when trailing characters remain.
+float SubtitleParser_ToReal_8256EC88(void* pThis, const std::wstring& rText) // PROVISIONAL name
+{
+    wchar_t* pEnd;
+    float fValue = (float)wcstod(rText.c_str(), &pEnd);
+    if (*pEnd != 0)
+        sub_8256EE28(pThis, Fun_Runtime::cString((std::wstring(L"Could not convert \"") + rText + L"\" to real").c_str()));
+    return fValue;
+}
+
+// retail 8256ED58: converts a token to an unsigned integer; reports "Could not convert "<text>" to unsigned integer".
+unsigned int SubtitleParser_ToUInt_8256ED58(void* pThis, const std::wstring& rText) // PROVISIONAL name
+{
+    wchar_t* pEnd;
+    unsigned int nValue = wcstoul(rText.c_str(), &pEnd, 0);
+    if (*pEnd != 0)
+        sub_8256EE28(pThis, Fun_Runtime::cString((std::wstring(L"Could not convert \"") + rText + L"\" to unsigned integer").c_str()));
+    return nValue;
 }

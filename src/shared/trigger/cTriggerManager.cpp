@@ -23,7 +23,7 @@ __forceinline Fun_Runtime::cClass* cTriggerManager::StaticCreateClass()
 Fun_Runtime::cClass* g_pClass_cTriggerManager = cTriggerManager::StaticCreateClass();
 
 extern void* sub_8258CA20(void* pMem);                 // retail 8258CA20 (constructor, returns this)
-extern void sub_8258D4E8();                            // retail 8258D4E8
+extern void sub_8258D4E8(void* pThis);                 // retail 8258D4E8 (cTriggerManager_Activate_8258D4E8)
 extern void sub_825894E8();                            // retail 825894E8 (registers the remaining Trigger commands)
 extern void sub_825877E0(void* pObject, wchar_t* pArgs); // retail 825877E0 (console command "ShowPoS")
 extern void sub_825876F0(void* pObject, wchar_t* pArgs); // retail 825876F0 (console command "SetProbabilityOfSuccess")
@@ -40,9 +40,33 @@ void cTriggerManager_Init()
         g_pTriggerManager = 0;
     else
         g_pTriggerManager = sub_8258CA20(pMem);
-    sub_8258D4E8();
+    sub_8258D4E8(g_pTriggerManager);
     g_cmdShowPoS.Add(L"ShowPoS", sub_825877E0, 0, L"Show Probability of Success for the indicated boss", L"Trigger", true, 0);
     g_cmdSetProbabilityOfSuccess.Add(L"SetProbabilityOfSuccess", sub_825876F0, 0,
                                      L"Set Probability of Success HUD element on or off", L"Trigger", true, 0);
     sub_825894E8();
+}
+
+extern int g_831A4688, g_831A46B0, g_831A4BD8;           // retail 831A4688, 831A46B0 (event ids), 831A4BD8 (current id)
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+
+// retail 8258D4E8 PROVISIONAL name: raw-offset member of cTriggerManager; sets the active flag (+0xD4C), calls vtable slot 3 on every trigger in the vector (+0x6C..+0x70) and links the two event ids.
+void cTriggerManager_Activate_8258D4E8(char* pThis)
+{
+    typedef void (*tSlot)(void*);
+    pThis[0xD4C] = 1;
+    void** pIt = *(void***)(pThis + 0x6C);
+    if (*(void***)(pThis + 0x70) != pIt)
+    {
+        do
+        {
+            void* pObj = *pIt;
+            (*(tSlot**)pObj)[3](pObj);
+            pIt++;
+        } while (*(void***)(pThis + 0x70) != pIt);
+    }
+    if (g_831A4688 != g_831A4BD8)
+        sub_827102D0(pThis + 4, &g_831A4688, 0x8000);
+    if (g_831A46B0 != g_831A4BD8)
+        sub_827102D0(pThis + 4, &g_831A46B0, 0x8000);
 }

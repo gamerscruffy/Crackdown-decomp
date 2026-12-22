@@ -1,6 +1,28 @@
 // z:\rtw\depts\prog\libraries\shared\activitymanager\cResourceHelper.cpp (raw-offset pass)
 
-extern void sub_82132610(void* pThis);
+int cResourceHelper_RequestResources_82132610(char* pThis);
+extern int g_n830747B4; // retail 830747B4 (key passed to the sub-object's vtbl+4)
+
+// retail 82132610: PROVISIONAL name; unless flag bit 1 of the byte at +0xBB is set, requests resource type 0x1E through
+// virtual slot +0x78 and polls the sub-object at +0x34 (vtbl+4); when that reports ready, clears the field at +0x178.
+// Returns the slot's result, or 1 when the flag was set.
+int cResourceHelper_RequestResources_82132610(char* pThis)
+{
+    int nResult = 1;
+    if ((*(unsigned char*)(pThis + 0xBB) & 2) == 0)
+    {
+        void** pVtbl = *(void***)pThis;
+        nResult = ((int (*)(void*, int))pVtbl[0x78 / 4])(pThis, 0x1E);
+        void* pSub = pThis + 0x34;
+        void** pSubVtbl = *(void***)pSub;
+        char cReady = ((char (*)(void*, int))pSubVtbl[1])(pSub, g_n830747B4);
+        if (cReady != 0)
+        {
+            *(int*)(pThis + 0x178) = 0;
+        }
+    }
+    return nResult;
+}
 
 // retail 821327D8: PROVISIONAL name; polls the resource state (vtbl+4 with key 0x1E) of the sub-object at +0x98+0x18
 void cResourceHelper_Update_821327D8(char* pThis)
@@ -13,7 +35,7 @@ void cResourceHelper_Update_821327D8(char* pThis)
         switch (nState)
         {
         case 0:
-            sub_82132610(pThis);
+            cResourceHelper_RequestResources_82132610(pThis);
             return;
         case 6:
         case 7:

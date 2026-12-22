@@ -689,3 +689,37 @@ void ConsoleCmd_8257AE38(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0
 void ConsoleCmd_8257AF00(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0x84); }
 void ConsoleCmd_8257AFC8(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0x88); }
 void ConsoleCmd_8257B090(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0x8C); }
+
+// ---- population console command registration (retail 8250F8B0; called by 82322F28) ----
+extern void sub_82321728(void* pMgr, const void* pName, void* pCallback, int a, const void* pHelp, const void* pArgs, int b, int c); // Cmd::cConsoleCommand::Add
+extern void sub_8250F370();
+extern void sub_8250F3A8();
+extern void sub_8250F3C0();
+extern void sub_82299000();
+extern void ConsoleCmd_clearpop(void*, wchar_t*);
+extern void ConsoleCmd_populate(void*, wchar_t*);
+extern void ConsoleCmd_setmaxenforcerchars(void*, wchar_t*);
+extern void ConsoleCmd_setmaxenforcervehicles(void*, wchar_t*);
+extern void ConsoleCmd_setmaxpeacekeeperchars(void*, wchar_t*);
+extern void ConsoleCmd_setbossalivemult(void*, wchar_t*);
+extern char Glob_830A59EC[], Glob_830A5A0C[], Glob_830A5A4C[], Glob_830A5A2C[], Glob_830A5A6C[];
+extern char Glob_830A5A8C[], Glob_830A5AAC[], Glob_830A5ACC[], Glob_830A5AEC[], Glob_830A5B0C[], Glob_830A5B2C[];
+extern char Glob_820BCAE4[], Glob_820BCAF8[], Glob_820BCB10[], Glob_820BCB24[], Glob_820BCB40[], Glob_820BCB54[];
+extern char Glob_820BCB74[], Glob_820BCB9C[], Glob_820BCBCC[], Glob_820BCBFC[], Glob_820BCC2C[];
+extern char Glob_82065E90[], Glob_820BC838[];
+
+// PROVISIONAL name: registers the population debug console commands
+void Population_RegisterConsoleCommands_8250F8B0()
+{
+    sub_82321728(Glob_830A59EC, Glob_820BCAE4, (void*)sub_8250F370, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5A0C, Glob_820BCAF8, (void*)sub_8250F3A8, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5A4C, Glob_820BCB10, (void*)ConsoleCmd_clearpop, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5A2C, Glob_820BCB24, (void*)ConsoleCmd_populate, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5A6C, Glob_820BCB40, (void*)sub_8250F3C0, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5A8C, Glob_820BCB54, (void*)sub_82299000, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5AAC, Glob_820BCB74, (void*)ConsoleCmd_setmaxenforcerchars, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5ACC, Glob_820BCB9C, (void*)ConsoleCmd_setmaxenforcervehicles, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5AEC, Glob_820BCBCC, (void*)ConsoleCmd_setmaxpeacekeeperchars, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5B0C, Glob_820BCBFC, (void*)ConsoleCmd_setenforcersactivemult, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5B2C, Glob_820BCC2C, (void*)ConsoleCmd_setbossalivemult, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+}

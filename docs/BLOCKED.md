@@ -787,3 +787,131 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 826547B0, 82667238, 82612130, 82662C80: XUIFE ctors with inlined list/string/stack-object locals and virtual-base init; deferred.
 - Havok 82952838, 8295CF88, 82963C70..829FA8B8 (hkArray name-record ctors / stat walkers): owner not evidenced.
 - 82166368, 823434E8, 82599120 (VMX); 82418F80, 82419108 (inlined list/string).
+- 824EA158, 824EA320 (cVehicleTrainer member set-transform: aligned 16-byte VMX matrix copies + 82987F90 physics calls), 82484658/824E... shared cAIEvent deleting dtor 82484658 (cSafeDeletablePointer at +0x40, unnamed event family).
+- 8217A108, 8217A260, 8217A328, 8217A480, 8217A548 (name-lookup over a Kynapse registry via 8217AEA0 with inlined strcmp, called from cCharacterBrain.cpp): registry owner class not evidenced. work/callerscan.py (threaded; args: max size, workers) lists todo functions whose callers carry .cpp hints into work/callerscan.txt; caller file is a consumer, not proof of ownership.
+- 82342C80 (cCrowdPhysicsManager ctor, 304 B): VMX lvlx/vrlimi128 vector init + inlined cNetRoleObject base; blocked.
+- 82335928 (crowd cache rebuild, 364 B): vector arg (lvx128) to 82340268 plus inlined cMemoryBlock alloc via pool vtable; blocked.
+- 8236F120 (364 B): VMX vsubfp/vmsum3fp128 ray-vs-sphere math; blocked.
+- 8218DC38 (agent ctor: Linear_8215FF50 + vtable 8207D820, floats +0x68/+0x6C, byte +0x70): no class-name evidence for vtable 8207D820.
+- 8218A070/8218B170/82196A90/8219ED28 (agent ctors created inside cCharacterBrain ctor 8215E278): agent class names unevidenced; brain-member to string mapping speculative.
+- 8242FA40 (XL stats request ctor, vtable 820ACB88, weak ref at +0xC): class name unevidenced.
+- 8242FCE8/8244D8E0/82428450 (XL stats op ctors with vtable 820ACB90 etc.): class names unevidenced.
+- 825371F8 (replay stream Close: CloseHandle +0x14, free buffer +4; called by Bin In/Out dtors): shared helper, owner class unevidenced.
+- 825CDC28 (cWater AABB corners): VMX; blocked.
+- 8253E2D8/8253E350 (loading-video global 82C6324C: lock slot, counter +0x60, event +0x68): owner file unevidenced (callers span cXUIFrontEnd, cVideo, cScreenManager).
+- 8260F9D8 (virtual-base ctor/dtor with vbtable stores via [this+4]/[this+8]): blocked (virtual base).
+- 8247EE90 (hkMeshShape-derived ctor, vtable 820B4A1C, used by cEnvColLoader/cStrEnvColHandler): class name unevidenced.
+- 8248C308 (cPhysicsUniverse init, VMX matrix copies): blocked.
+- 827271F0 (SpeedTree string reader into inlined std::string reserve/+=): blocked, std::string modeling
+- 8272EBB8 (IndexedGeometry strip add; std::vector<...>::resize callee address unresolved by tools): blocked
+- 8273F498 (IdvSpline string compare/assign inlined std::basic_string): blocked
+- 8272DE90/8272F058/82730450/827305C8 (IndexedGeometry std::vector _Buy/resize inlines): blocked
+- 826819B8 (pending-block queue drain: wait 8267C538, free each cMemoryBlock; owner class unevidenced, not cGameManager itself): blocked
+- 82694B20 (vector _Buy copy): blocked
+- 8294EF80 (Havok object ctor, vtbl 82046820, hkMemory alloc 0x1c; class name unevidenced): blocked
+- 82954650 (hkClassMember::getSizeInBytes-like; no hkClass.cpp owner file/type table 82047288 modeled): blocked
+- 8292F608 (lock/iterate helper over 8292F118/8292DEC0/8292E5F0/8292D870; middleware lib unevidenced, only callers are cArenaResourceHandler): blocked
+- 82930210/829432C8 (0x829x graphics/middleware singleton init+refcount; owner unevidenced): blocked
+- 82604320 (cWorldManager list gather; lvx128/stvx128 16-byte copy): blocked VMX
+- 826034A0 (cVector dtor w/ cMemoryBlock), 82603708 (inlined intrusive msg-list temp + send via 82608480; owner unevidenced): blocked
+- 82603820 (bounds test; VMX lvx128/vmulfp128): blocked
+- 82611B40 (deleting dtor vtbl 820E6CD8, class unevidenced), 82612130 (cString::Format + inlined std::string _Tidy): blocked
+- 823D0350 (HUD deleting dtor vtbl 820A7B4C w/ cVector member, class unevidenced), 823D1A70 (704B, deferred), 823CE0D0 (ExposePushObject glue thunk): blocked/deferred
+- 8240B128: ctor of unnamed cNetRoleObject subclass (vtable 820AACF8); class name unevidenced.
+- 8240C240: array dtor (80 x 0x18 elems, vtable 820AACD4) for unnamed class; unevidenced.
+- 8240CED0: debug dump of unnamed object (vtable-only calls, format strs unresolved); unevidenced types.
+- 82481028: this-adjusted (this-0x3abc) vcall wrapper around 824CCA98; owner class unevidenced.
+- 82509380 (Stun claims %d victims console cmd): inlined list iteration + stack action message + cMemoryBlock dtor; deferred.
+- 82506610/82506700: .hrep log-file open (cString::Printf on unmodelled 8306F348 object + global cFile 82C62B20); deferred.
+- 82518B18, 8251C4A0, 82517CF8: small vtable-only methods; owner class unevidenced.
+- 8256EE28: subtitle parse-error reporter uses unmodelled stream helpers 8261F090/826211C0/8261F1F0; deferred.
+- 82599120: cRouteData normalise (VMX lvx128/vmsum3fp128/vmulfp128).
+- 822057E8/822056B8: effect-instance release/spawn on unidentified race checkpoint object (+0x1624); owner unevidenced.
+- 823DB3C0: localised-string assign + unmodelled HUD_cMessage singleton call 823DD778; no owner evidence.
+- 823DD510: lazy HUD element table factory; header string at 820A6070 not resolvable via tools.
+- 823DDB70: HUD message pump (circular buffer + inlined wstring + global history array 82de2834); 823DDAE0 vtable-only dtor, no owner.
+- 825092B0 (list sweep, no string/name evidence), 8250A570 (rain effect, unmodelled 822A4ED0 spawn-effect signature + matrix layout): no command name evidenced.
+- 8250A678: console cmd (swscanf float -> 824EDF38 on player+0x2d0), command name not evidenced.
+- 82203A20 (cDistributionEntry ctor, 488 B): inlined cSafeDeletablePointer link/unlink + SpawnNPC with vector args; 82204338: unmodelled mission subclass (+0xD4/+0xD8/+0x90), no owner.
+- 8220B260/8220B2B0/8220B3C0, 82207398, 822073F8: race-mission HUD countdown/state methods (globals 82DE28F4/82DE28F0/82DE44F4), owner class unevidenced.
+- 82209F20/8220B018/8220AEC8: rooftop-race methods with 64-bit pair args and many unmodelled callees (8220C470, 82209350, 8220A098).
+- 82408198/82408E48/82408218: HUD element copy ctors, bases (82403B58, 82408218) unmodelled.
+- 82500BA8/82500C10: player-object (+0x13xx/+0x14xx) init helpers; owner class (cPlayer-like) unmodelled.
+- 82510988 (cNonGameBase-derived dtor, 0x40-array delete loop), 8250FB00 (VMX lerp), 8250D1C8 (loop over sub_8250CFB8, no owner evidenced), 8250E720 (script glue thunk, ownerless): skipped.
+- 823DF290 (callee 823DEFC0 has no function row/tool output unreliable), 823DE3C8 (dtor w/ vtable chains), 823DE598 (HUDTimerInit_82405C10 args unresolved), 823DBAB8 (gap_823D2538 sig unknown), 823DC188 (700 B, deferred): skipped.
+- 8240C240/8240B128 (font/input area, no owner), 8220D8F8/8220F050 (pool dtor chain), 82213AC8 (vtable-assign ctor helper, class unknown), 82211C78 (inlined std::string copy): skipped.
+- 82503AC8, 82504098, 82504A18, 825031E8 (unnamed console/player helpers in 8250xxxx, no strings/callers evidencing a command name): skipped.
+- 82248EC0/82249090/82249100/82248F30/82249728 (std::vector<bool> reference/iterator proxies, STL template instances; _Xlen at 8224A340): skipped, would need template-instance modelling.
+- Anim-profile family (82213AC8, 8223B5D0, 82224708, 82227868 ...): all depend on 82248B30 = std::map<int,V>::operator[] instance (insert helper 822491E8); blocked until a map<int,V> instance is modelled.
+- 82500CB0, 82503218 (player-object method / yaw helper; owner class of +0x14EC/+0x163C unmodelled, 82503218 uses unmodelled gap_821858C0): skipped.
+- XUIFE frontend (82612130, 82616728, 82618FC0 ...): virtual-base stream/string-heavy members with this adjusted by negative offsets; owner classes unmodelled. Skipped.
+- 82205850 (cRaceMission ctor, 328 B): multiple vtable stores/secondary bases and in_r8 extra arg, needs cRaceMission layout; skipped.
+- 82400B78 (deque<cString>::push_front, allocator gap_823802D0/82380A78/823808C8 sigs unknown), 823FB248 (Live gamer-tile callback registration, 82418938/82744B50 unmodelled): skipped.
+- 8231D9D8/8231CDB8 (std::string _Copy alloc / std::locale facet init, MSVC lib internals): skipped.
+- 82506610/82506700 (helicam record/playback file open): needs global cString 8306F3E4 (path prefix) type, cString::Printf 821E8A98 sig and cFile 82C62B20 Open/OpenForWrite sigs; skipped.
+- 82503340 (player-owner per-frame update incl. AgentSkills.sav save; owner class with +0x1670/+0xB28 fields unmodelled): skipped.
+8250CC40/8250CDA8: console history navigation with inlined vector/min-max logic (HUD console UI); skipped
+82509380/82509508: Stun/Apocalypse console cmds need 8213BD68 (global registry lookup, DAT_82DE267C/82E523F0) + inlined cString; unmodelled
+8250A270 (combust): calls sub_824EDF38 whose arity/6th-arg type conflicts with cAmbientVFX.cpp:104 float decl (retail passes int bool); fix signature first
+8250A060 (possess): inlined cString temp (8213E4F8/8213EC88) + player vtable 0x104 chains; unmodelled
+823DDAE0 (vector dtor chain), 823DE4B8 (needs blocked 823DE598/823DE630): skipped
+823DFFB0: HUD scalar-deleting dtor chain (82403E00/82404800/823D6A58 ...)
+823D76F8: config token reader, wstring::insert(end iterator) inline 8213C750 with control-flow gotos; deferred
+823DB628/823DFFB0/823DDAE0: HUD scalar-deleting dtors (vector/base term chains); 823D6480 needs 82AB8200/82AB5EC8 (fmod/float->int libm) callee typing
+- 823E5018 (HUD_cEquipment): loops on unmodelled 823E5410 (todo) with local struct; skipped
+- 823E4700 (HUD_cEquipment dtor): vtable/scalar-deleting dtor chain; skipped
+- 823E6AB8 (HUD_cVehicle): VMX matrix multiply; blocks callers 823E6CD0/823E6D38
+- 823E73D8 (HUD_cVehicle dtor chain): skipped
+- 823E7968 (HUD_cVehicle dtor chain): skipped
+- 823E7D98 (HUD_cVehicle dtor chain): skipped
+- 823E7A18 (HUD_cVehicle): stack const tables + inlined std::string; skipped
+- 823E8148 (HUD_cVehicle): needs 823D3868 vec math + 823D2538 gap call w/ stack struct; skipped
+- 823E9850/823E91B8 (HUD sret 8-byte struct via vtable, struct unmodelled); 823E8C08/823EA538/823E8470 dtor chains: skipped
+- 82407458/82408198 (HUD containers): STL uninitialized copy / element copy ctor; skipped
+- 82517CF8/8251C4A0/8251CFA0: ownerless (props base class near cTransVehicleDamageProp not modelled); skipped
+- 825171E0 (cProp dtor body): vtable-chain dtor; skipped
+- 823434E8 (cCrowdPhysicsManager): VMX; 82164A50: unknown libc callees 82ABD120/82AB5EA8 + todo 82185C30; skipped
+- 82295598 (needs todo map-find 82296D88); 8238CB78 (cGameManager-derived ctor w/ vtable setup): skipped
+- 823EB3D8/823EF050 (HUD dtor chains): skipped
+- 8247B738 (cScalerManager dtor body w/ inlined string ops): skipped
+- 8247B5A0 (cScalerManager ctor: stack cParser/cLexer + inlined std::string + message registration): skipped
+- 8247C158 (scaler list clear + setscaler console cmd): inlined vector element delete via cMemoryBlock dealloc + std::string _Tidy; blocked
+- 8247C3A8 (scaler ini save helper): Printf format strings at 820AF4D0/E4/F8/510 and bool globals 82BAA3B5/A7/A8/AA unnamed/unevidenced; blocked until strings dumped
+- 82418F80 (XL_cPreference): inlined std::list::_Insert + std::string; blocked
+- 82419FF8 (left/right string select): inlined std::string assign/_Tidy; blocked
+- 8242B600 (leaderboard thunk to 824487A8): no owner class evidenced; blocked
+- 82445440 (date formatter): inlined std::string ctor/_Tidy; blocked
+- 8245F520 (replay HOSTING reader, sret-style return of global): sub-reader locals 82537E00/82537FF8/82537F20/82536E78/82536EF0 untyped; blocked
+- 8245F998 (replay CONNECTING reader): same as 8245F520; blocked
+- 82461260 (NetworkLog setup): inlined std::string; blocked
+- 8247E9A8 (log Report/Warning/Assert/Error dispatch): varargs forwarding on unmodeled logger class (vtable+0x10 enable check); blocked
+- 8248D2D8 (Havok hkError message dispatch HK_REPORT/WARNING/ASSERT/ERROR): hkError class not modeled; blocked
+- 8224EF40 (audio curve 'x,y' string parser, 7 points, count at +0x38): shared by 9 audio profiles, no owner file evidenced; blocked
+- 8225B4F0 (.xwb wave bank open): XACT wavebank class not modeled, helpers 8225DFF8/8225F308 unnamed; blocked
+- 8231BC58/8231CDB8/8231D9D8/8231F308 (hint 'Memory.cpp' bogus): CRT std::locale facet code (numpunct/_Locinfo); blocked as STL
+- 82341620 (AmbientPedSpawnScript runner): inlined intrusive-list unlink on iterator param, vtable reset; owner unclear; blocked
+- 8238EB08 (PROP_RedSlammer/BlueSlammer registration, stores at +0x2C4/+0x2C8): owner class not evidenced, no callers; blocked
+- 8239EE98 (occlusion.txt loader): global occlusion array 82C40F30/40 unmodeled (sizeof 0x24 elems); blocked
+- 823B8638/823B8718/823B8810/823BADA8/823BBA10 (DDST/RX2/PSKN resource-name parsing, 'level' suffix): no owner file evidenced; blocked
+- 82599120 (cRouteData direction between route points): VMX; blocked
+- 826A5BE8 (%S%S.dff search over path list): globals 831A4654/58, 82DE4518 unmodeled, no owner; blocked
+- 826A6570 (resets path-list 831A4654/58, memset + 826A8FA0): same unmodeled globals as 826A5BE8; blocked
+- 82312548 (character action-state exit, cStateMachine2 node at +4/+8/+0xC): state-machine node class unmodeled; blocked
+- 82506610/82506700 (.hrep log file open): inlined std::wstring/_Tidy; blocked
+- 82400D10 (std::list<node with string>::erase): STL instance; blocked
+- 82401280 (std::map<string,..>::lower_bound): STL instance; blocked
+- 8240B128 (ctor, vtable 820AACF8, calls cNetRoleObject ctor): class name for vtable 820AACF8 not evidenced; blocked
+- 821475C0 (debug overlay 'Critical Characters: %i', caller 821471C0): ownerless debug-overlay file, globals 82DE2366/82D07F8C/82930B48 unnamed; blocked
+- 821E8058 (cAIEvent subclass RetDebugString ' Toucher: ', object at +0x4C): subclass/vtable not modeled (not cDamageEvent/cInterestingObjectEvent); blocked
+- 821BF8E0/821BFAF0/821C5A58 (route Size= dump): std::basic_ios/ostream inlined; blocked
+- 82185C30 (POI ComputeWith attribute handler): unresolved callees 82A1C9F0/8290FF18/821796C8 and unmodeled POI types; blocked
+- 821448E8 (debug Spawn menu 'luafile' runner): unmodeled debug menu struct and globals 82DE25A4/82BAAB1C table; blocked
+- 829EF498 (Havok stats, 'Points' array of 32-byte elems in children at +0x10/+0x14): owner class not evidenced; blocked. 829AE2F0/829AE538 (sector-stream stats walkers): loop-heavy, deferred
+- 82959520/82959600/82960588 (Havok HK_TIMER_BEGIN/END 'TtrcBvShape'/'TthkBvAgent', TLS timer buffer via r13 + TBLr): timer macro inlined, unmodeled; blocked
+- 826A9668/826A96E0 (RWS::_SendMsg guard helpers around 831A46B8): ownerless; blocked
+- 826AED90: D3D texture header alloc w/ cMemoryBlock fallback + XMemAlloc path; sub_826AE6D0 unmodeled
+- 826ACB80: D3D resource release (lwarx/stwcx refcount + cache flush gap_826C4C70); atomics unmodeled
+- 826AF1B0: D3D::CDevice command-buffer writer (pushbuf regs); D3D internals unmodeled
+- 826A9330: inlined std::vector<1KB elem>::insert (global vector DAT_831A4650); STL instance
+- 826ADD50: D3D texture surface-level layout (AlignTextureDimensions/mip tail); D3D internals unmodeled
+- 82A000E0/82A001A8: array resize/init helper (vec at +0x28, elems refcounted via 82987B18); no owner evidenced (caller 822CB370)

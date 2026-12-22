@@ -22,6 +22,7 @@ class cBossInfo : public cScriptHost
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 823CADC8
     explicit cBossInfo(int nIndex); // retail 823CB2A8 (PROVISIONAL arg name)
+    virtual ~cBossInfo(); // retail deleting dtor 823CB420
     void OnGuardAlerted(class cGameBase* pAttacker, class cAiPlayer* pGuard); // retail 823CB908, declared only
     unsigned char m_Unknown1C[0x20 - 0x1C];
     int m_nIndex;                   // +0x20 PROVISIONAL name: the constructor argument

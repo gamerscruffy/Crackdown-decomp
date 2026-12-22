@@ -1,10 +1,11 @@
 // z:\rtw\depts\prog\libraries\shared\hud\base\HUD_cImage.h
 // Lazy accessors for the HUD image shader singletons (function-local static style guards). PROVISIONAL class names from
 // the "game:\HUD\*.fx" shader each instance loads.
+#include <xtl.h>
 #include "fundamental/Memory.h"
 #include "hud/base/HUD_cImage.h"
 
-extern void sub_823D15D8(void* pThis);
+extern void* HUDImage_Ctor_823D15D8(void* pThis);
 extern void sub_825AFEE8(void* pThis, int nId, void* pPixel, void* pVertex, void* pExtra, const char* pPixelName, const char* pVertexName, const char* pFxName, void* pUnused);
 
 static const char kImageHeader[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cImage.h";
@@ -24,7 +25,7 @@ template <int kSlot>
 static __forceinline void* InitImageShader(void* pMem, void* pVTable, const char* pFx)
 {
     sShaderObj* p = (sShaderObj*)pMem;
-    sub_823D15D8(p);
+    HUDImage_Ctor_823D15D8(p);
     p->m_pVTable = pVTable;
     if (kSlot == 0) g_pSingleton_82DE2808 = p;
     else if (kSlot == 1) g_pSingleton_82DE280C = p;
@@ -111,4 +112,29 @@ void* sub_823D2248(void* pThis)
     }
     *(void**)(p + 0xC) = pTextures;
     return p;
+}
+
+// retail 823D15D8: base ctor shared by the HUD image shader objects (vertex declaration: float3 pos, colour, float2 uv)
+void* HUDImage_Ctor_823D15D8(void* pThis)
+{
+    int* p = (int*)pThis;
+    p[0x2C / 4] = 0;
+    p[0x30 / 4] = 0;
+    p[0x34 / 4] = 0;
+    p[0x38 / 4] = 0;
+    p[0x3C / 4] = 0;
+    p[0x40 / 4] = 0;
+    p[0x44 / 4] = 0;
+    p[0x48 / 4] = 0;
+    p[0x4C / 4] = 0;
+    p[0x50 / 4] = 0;
+    p[0x54 / 4] = 0;
+    p[0] = 0x820A7C44;
+    D3DVERTEXELEMENT9 elems[4];
+    elems[0].Stream = 0; elems[0].Offset = 0;    elems[0].Type = D3DDECLTYPE_FLOAT3;  elems[0].Method = 0; elems[0].Usage = D3DDECLUSAGE_POSITION; elems[0].UsageIndex = 0;
+    elems[1].Stream = 0; elems[1].Offset = 0xC;  elems[1].Type = D3DDECLTYPE_D3DCOLOR; elems[1].Method = 0; elems[1].Usage = D3DDECLUSAGE_COLOR;    elems[1].UsageIndex = 0;
+    elems[2].Stream = 0; elems[2].Offset = 0x10; elems[2].Type = D3DDECLTYPE_FLOAT2;  elems[2].Method = 0; elems[2].Usage = D3DDECLUSAGE_TEXCOORD; elems[2].UsageIndex = 0;
+    elems[3].Stream = 0xFF; elems[3].Offset = 0; elems[3].Type = D3DDECLTYPE_UNUSED; elems[3].Method = 0; elems[3].Usage = 0; elems[3].UsageIndex = 0;
+    p[0x58 / 4] = (int)D3DDevice_CreateVertexDeclaration(elems);
+    return pThis;
 }

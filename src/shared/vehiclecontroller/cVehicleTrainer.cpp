@@ -9,6 +9,7 @@
 #include <string>
 #include "fundamental/inplace.h"
 #include "fundamental/cParser.h"
+#include "fundamental/Memory.h"
 #include "physics/PhysicsDefaults.h"
 
 extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
@@ -28,6 +29,53 @@ void* sub_824E8FF8(void* pThis)
     *(int*)(p + 0x2A0) = 0;
     *(void**)(p + 0x294) = Vtbl_8207B734;
     return p;
+}
+extern void sub_824EA0C0(void* pThis); // retail 824EA0C0 (base destructor body), declared only
+extern char Vtbl_820E5958[]; // retail 820E5958 (cLinkedListItem table left by an inlined cSafeDeletablePointer destructor)
+
+// retail 824E9068: deleting destructor of the object at cVehicleTrainer+0x180 (PROVISIONAL name); inlines the
+// destructor of the cSafeDeletablePointer at +0x294 (list links at +0x298/+0x29C, target at +0x2A0)
+char* sub_824E9068(char* p, unsigned flags)
+{
+    *(void**)p = Vtbl_820B7F20;
+    *(void**)(p + 0x294) = Vtbl_8207B734;
+    if (*(int*)(p + 0x2A0) != 0)
+    {
+        *(int*)(*(int*)(p + 0x29C) + 4) = *(int*)(p + 0x298);
+        *(int*)(*(int*)(p + 0x298) + 8) = *(int*)(p + 0x29C);
+    }
+    *(void**)(p + 0x294) = Vtbl_820E5958;
+    sub_824EA0C0(p);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(p, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return p;
+}
+extern void sub_824EA5B8(void* pThis); // retail 824EA5B8 (cShapePhantomBody.cpp retention check), declared only
+
+// retail 824E9DE0: virtual slot 12 of the +0x180 member object's table 820B7F20 (PROVISIONAL name). When the shape type at
+// +0x2A0 is neither 0 nor 0x20 it refreshes the cached radius (+0x284) and half radius (+0x28) from slots +0x54 / +0x60.
+void sub_824E9DE0(void* pThis)
+{
+    char* p = (char*)pThis;
+    int nType = *(int*)(p + 0x2A0);
+    if (nType != 0 && nType != 0x20)
+    {
+        void** pVtbl = *(void***)p;
+        typedef float (*tRetFloat)(void*);
+        typedef void* (*tRetVec)(void*, void*);
+        typedef void (*tSetVec)(void*, void*);
+        double dRadius = ((tRetFloat)pVtbl[0x54 / 4])(p);
+        *(float*)(p + 0x284) = (float)dRadius;
+        tRetVec pfnGet = (tRetVec)pVtbl[0x60 / 4];
+        *(float*)(p + 0x28) = (float)(dRadius * 0.5);
+        char aTemp[0x10];
+        void* pVec = pfnGet(aTemp, p);
+        ((tSetVec)pVtbl[0x10 / 4])(p, pVec);
+    }
+    sub_824EA5B8(p);
 }
 extern char Vtbl_8207B734[], Vtbl_820B81E0[], Vtbl_820D39B0[];
 extern float g_f82C626C4;            // retail 82C626C4

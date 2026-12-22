@@ -278,7 +278,33 @@ RWS::CAttributeHandler* cAIAnimEventProfile::MakeNew(const RWS::CAttributePacket
     return new((eMemType)0x10, "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\aieventmanager\\cAIAnimEventProfile.h", 0x2c) sHandler_821E32A0;
 }
 
+
 extern void sub_82710028(void* pId); // retail 82710028
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8270E458(void* pBase); // retail 8270E458
+extern char Vtbl_82075144[]; // retail 82075144
+extern char Vtbl_82080C70[]; // retail 82080C70
+
+// retail 821E3448: deleting destructor of the attribute handler built by MakeNew (message id at +0x48 is unlinked)
+char* cAIAnimEventProfile_DeletingDtor_821E3448(char* pThis, unsigned flags)
+{
+    char* pHandler = pThis + 0x18;
+    *(char**)pThis = Vtbl_82080C70;
+    *(char**)pHandler = Vtbl_82080CA4;
+    *(char**)(pThis + 0x20) = Vtbl_82080CBC;
+    sub_827101E0(pHandler, pThis + 0x48);
+    sub_82710028(pThis + 0x48);
+    sub_8213BFF8(pThis + 0x2C, 1, 0);
+    *(char**)pHandler = Vtbl_82080E3C;
+    *(char**)pThis = Vtbl_82075144;
+    sub_8270E458(pThis + 8);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
+}
 
 // retail 821E3508: tag "cAIAnimEventProfile". Types 0 and 1 are stored byte-reversed; type 2 names the profile and the
 // event it listens for (string at +0x2C, event id at +0x48, format "return cAIAnimEventProfile*").

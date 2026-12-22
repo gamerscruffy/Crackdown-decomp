@@ -1,5 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\hud\component\hud_cskill.h
 // Lazy accessor for the 0x14-byte HUD skill singleton (PROVISIONAL name; vtable 820A7FA0).
+#include <xtl.h>
+#include <string>
 #include "fundamental/Memory.h"
 
 extern char Vtbl_820A7FA0[];
@@ -32,4 +34,276 @@ HUD_cSkillObj* HUD_cSkill_GetInstance()
 {
     static HUD_cSkillObj* s_pInstance = new(((eMemType)0x33), kSkillHeader, 0x136) HUD_cSkillObj;
     return s_pInstance;
+}
+
+extern char* g_pUnknown82DE3F3C_Hud;   // retail 82DE3F3C (game object with the player list entry at +0x124)
+extern float g_f820722DC;              // retail 820722DC (0.0f)
+
+// retail 823DBF08 / 823DBFB8 (PROVISIONAL names): HUD_cSkill (index at +0) reads one float of the player's stat array (vtable slot 0x4C4).
+static float HUD_cSkill_ReadPlayerStat(char* pThis, int nBase)
+{
+    // ORIGINAL BUG: a null +0x124 entry is turned into a null object pointer and then dereferenced.
+    if (g_pUnknown82DE3F3C_Hud == 0)
+        return g_f820722DC;
+    char* pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+    char* pObj = pEntry ? pEntry - 0x20 : 0;
+    typedef float* (*tGetStats)(char*);
+    if ((*(tGetStats**)pObj)[0x4C4 / 4](pObj) == 0)
+        return g_f820722DC;
+    pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+    pObj = pEntry ? pEntry - 0x20 : 0;
+    float* pStats = (*(tGetStats**)pObj)[0x4C4 / 4](pObj);
+    return pStats[*(int*)pThis + nBase];
+}
+
+float HUD_cSkill_GetStatA_823DBF08(char* pThis) { return HUD_cSkill_ReadPlayerStat(pThis, 7); }
+float HUD_cSkill_GetStatB_823DBFB8(char* pThis) { return HUD_cSkill_ReadPlayerStat(pThis, 0xC); }
+
+extern int* g_pSkillTable_82D990AC;   // retail 82D990AC (int table, 5 entries per skill from +0x88)
+extern int sub_82544950(void* pSkills, int nSkill);
+
+// retail 823DBC80 (PROVISIONAL name): current level step of this skill (index at +0) from the player's skill object (vtable slot 0x4C4); 0 if no player/skills.
+int sub_823DBC80(void* pThis)
+{
+    if (g_pUnknown82DE3F3C_Hud != 0) {
+        typedef char* (*tGetSkills)(char*);
+        char* pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+        char* pObj = pEntry ? pEntry - 0x20 : 0;
+        if ((*(tGetSkills**)pObj)[0x4C4 / 4](pObj) != 0) {
+            pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+            pObj = pEntry ? pEntry - 0x20 : 0;
+            char* pSkills = (*(tGetSkills**)pObj)[0x4C4 / 4](pObj);
+            return (char)sub_82544950(pSkills, *(int*)pThis) - 1;
+        }
+    }
+    return 0;
+}
+
+// retail 823DBD30 (PROVISIONAL name): true if the player's skill object has a valid pending entry (index byte +0x148 < count +0x14C, entry flag set) and byte +0x16 is positive.
+bool HUD_cSkill_HasPendingEntry_823DBD30()
+{
+    typedef char* (*tGetSkills)(char*);
+    // ORIGINAL BUG: g_pUnknown82DE3F3C_Hud is dereferenced without a null check.
+    char* pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+    char* pObj = pEntry ? pEntry - 0x20 : 0;
+    if ((*(tGetSkills**)pObj)[0x4C4 / 4](pObj) != 0) {
+        pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+        pObj = pEntry ? pEntry - 0x20 : 0;
+        char* pSkills = (*(tGetSkills**)pObj)[0x4C4 / 4](pObj);
+        if ((int)(unsigned char)pSkills[0x148] < *(int*)(pSkills + 0x14C)
+            && pSkills[(unsigned char)pSkills[0x148] * 0x40 + 0x4D] != 0)
+            return pSkills[0x16] > 0;
+    }
+    return false;
+}
+
+// retail 823DBE08 (PROVISIONAL name): true when a pending entry exists (823DBD30) but its slot is invalid, unflagged, or its float +0x7C is below 0.25.
+bool HUD_cSkill_PendingEntryIdle_823DBE08()
+{
+    typedef char* (*tGetSkills)(char*);
+    if (g_pUnknown82DE3F3C_Hud != 0) {
+        char* pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+        char* pObj = pEntry ? pEntry - 0x20 : 0;
+        if ((*(tGetSkills**)pObj)[0x4C4 / 4](pObj) != 0) {
+            char cPending = (g_pUnknown82DE3F3C_Hud == 0) ? 0 : HUD_cSkill_HasPendingEntry_823DBD30();
+            if (cPending != 0) {
+                pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
+                pObj = pEntry ? pEntry - 0x20 : 0;
+                char* pSkills = (*(tGetSkills**)pObj)[0x4C4 / 4](pObj);
+                if (*(int*)(pSkills + 0x14C) <= (int)(unsigned char)pSkills[0x148])
+                    return true;
+                char* pSlot = pSkills + (unsigned char)pSkills[0x148] * 0x40;
+                if (pSlot[0x4D] == 0 || *(float*)(pSlot + 0x7C) < 0.25f)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+// retail 823DC068 (PROVISIONAL name): table value (+0xA1 block) for this skill's next step; 0 if the table is absent.
+float HUD_cSkill_GetNextStepValue_823DC068(char* pThis)
+{
+    if (g_pSkillTable_82D990AC == 0)
+        return g_f820722DC;
+    unsigned char nStep = (unsigned char)(sub_823DBC80(pThis) + 1);
+    int nSkill = *(int*)pThis;
+    return (float)(unsigned)g_pSkillTable_82D990AC[nSkill * 5 + nStep + 0xA1];
+}
+
+// retail 823DC0F8 (PROVISIONAL name): float value of the table entry for this skill's current step (step + 1, wrapped to a byte).
+float HUD_cSkill_GetTableValue_823DC0F8(char* pThis)
+{
+    if (g_pSkillTable_82D990AC == 0)
+        return g_f820722DC;
+    unsigned char nStep = (unsigned char)(sub_823DBC80(pThis) + 1);
+    int nSkill = *(int*)pThis;
+    return (float)g_pSkillTable_82D990AC[nSkill * 5 + nStep + 0x88];
+}
+
+// retail 823DB150 (PROVISIONAL name): arms the level-up timer (member +0x38) with the "cycle" duration of
+// "skills.levels.level_up" from the "Skills" HUD config file.
+extern void* HUD_SingletonInstance_823CF528();
+extern void* sub_823D8168(void* pConfig, const void* pFile);
+extern void* sub_82405268(void* pFile, const std::wstring& key);
+extern float sub_823CF038(void* pFile, const void* pKey, const std::wstring& section);
+extern void HUDTimerCallback_823DB218(char* pThis);
+extern void HUDTimerCallback_823DB2C0(char* pThis, float fT);
+extern void HUDTimerInit_82407548(char* pThis, unsigned pOwner, int, void (*pFunc2)(), float fDuration);
+
+void HUD_cSkill_InitLevelUpTimer_823DB150(char* pThis)
+{
+    std::wstring sKey(L"skills.levels.level_up");
+    std::wstring sFile(L"Skills");
+    float fDuration;
+    {
+        std::wstring sSection(L"cycle");
+        fDuration = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), &sKey, sSection);
+    }
+    HUDTimerInit_82407548(pThis + 0x38, (unsigned)pThis, (int)HUDTimerCallback_823DB2C0, (void (*)())HUDTimerCallback_823DB218, fDuration);
+}
+
+// retail 823DB218: level-up timer end callback, snaps opacity to the configured maximum.
+void HUDTimerCallback_823DB218(char* pThis)
+{
+    std::wstring sKey(L"skills.levels.level_up.opacity.max");
+    std::wstring sFile(L"skills");
+    *(float*)(pThis + 0x78) = ((float*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey))[1];
+    ((void (*)(void*))(*(void***)(pThis + 0x38))[2])(pThis + 0x38);
+}
+
+// retail 823DB2C0: level-up timer update callback, blends opacity from max to min.
+void HUDTimerCallback_823DB2C0(char* pThis, float fT)
+{
+    float fMax, fMin;
+    {
+        std::wstring sKey(L"skills.levels.level_up.opacity.max");
+        std::wstring sFile(L"skills");
+        fMax = ((float*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey))[1];
+    }
+    {
+        std::wstring sKey(L"skills.levels.level_up.opacity.min");
+        std::wstring sFile(L"skills");
+        fMin = ((float*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey))[1];
+    }
+    *(float*)(pThis + 0x78) = (fMin - fMax) * fT + fMax;
+}
+
+// retail 823DB908: pulse end callback; the configured max opacity is looked up but unused.
+void HUDTimerCallback_823DB908(char* pThis)
+{
+    {
+        std::wstring sKey(L"skills.bar.pulse.opacity.max");
+        std::wstring sFile(L"skills");
+        sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey);
+    }
+    ((void (*)(void*))(*(void***)(pThis + 0x1E0))[2])(pThis + 0x1E0);
+    *(float*)(pThis + 0x4C) = g_f820722DC;
+}
+
+// ---- retail 823DA070 (PROVISIONAL name): timer callback; resets the sub-object at +0x60 and restarts the +0x28 timer ----
+extern void HUDTimerInit_82405920(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0);
+extern void HUDTimerCallback_823DA0E8(char* pThis);
+
+void HUDTimerCallback_823DA070(char* pThis)
+{
+    char* pSub = pThis + 0x60;
+    (*(void (**)(char*))(*(char**)pSub + 8))(pSub);
+    HUDTimerInit_82405920(pThis + 0x28, (unsigned)pThis, 0, 0, (void (*)())(unsigned)HUDTimerCallback_823DA0E8, 0.0f);
+}
+
+// ---- retail 823DA498 (PROVISIONAL name): picks the skill strip colour; white (1,0,0) when the skill is not in its highlight window ----
+extern float* sub_823D84E0(float* pOut, int nSkill); // retail 823D84E0: colour for a skill id from the "skills.colours.*" config
+
+float* HUDSkill_GetStripColour_823DA498(float* pOut, char* pThis)
+{
+    unsigned nStep = (unsigned)sub_823DBC80(*(void**)(pThis + 0x9C));
+    if (*(unsigned*)(pThis + 0x1158) <= nStep)
+    {
+        char* pSkill = *(char**)(pThis + 0x9C);
+        float fRatio = HUD_cSkill_GetStatB_823DBFB8(pSkill) / HUD_cSkill_GetTableValue_823DC0F8(pSkill);
+        if (*(float*)(pThis + 0x1160) <= fRatio
+            || *(unsigned*)(pThis + 0x1158) < (unsigned)sub_823DBC80(pSkill)
+            || (double)*(float*)(pThis + 0x115C) < (double)HUD_cSkill_GetStatA_823DBF08(pSkill))
+            return sub_823D84E0(pOut, **(int**)(pThis + 0x9C));
+    }
+    ((unsigned*)pOut)[0] = 0x3F800000;
+    ((unsigned*)pOut)[1] = 0;
+    ((unsigned*)pOut)[2] = 0;
+    return pOut;
+}
+
+// ---- retail 823DB3C0 (PROVISIONAL name): shows the localised message (string ids 0x97..0x9B) for the skill-type in **pArg; caller 82543E70 ----
+#include "fundamental/cString.h"
+#include <string.h>
+extern const wchar_t* sub_82381F28(int nStringId); // retail 82381F28 (localised string lookup)
+extern void* HUD_SingletonInstance_823DD660();
+extern void sub_823DD778(void* pMessage, const Fun_Runtime::cString& sText);
+
+void HUDSkill_ShowTypeMessage_823DB3C0(int** pArg)
+{
+    int nId;
+    switch (**pArg)
+    {
+    default: nId = 0x97; break;
+    case 1: nId = 0x98; break;
+    case 2: nId = 0x99; break;
+    case 3: nId = 0x9A; break;
+    case 4: nId = 0x9B; break;
+    }
+    Fun_Runtime::cString sWide(sub_82381F28(nId));
+    Fun_Runtime::cString sText;
+    sText.assign(sWide, 0, (size_t)-1);
+    sub_823DD778(HUD_SingletonInstance_823DD660(), sText);
+}
+
+// ---- retail 823DA0E8 (PROVISIONAL name): timer completion callback; refreshes the cached step/stat thresholds and the four strip colours ----
+extern void HUDSkillStart_823DA298(char* pThis, float fValue);
+
+void HUDTimerCallback_823DA0E8(char* pThis)
+{
+    char* pSub28 = pThis + 0x28;
+    (*(void (**)(char*))(*(char**)pSub28 + 8))(pSub28);
+    char* pSub60 = pThis + 0x60;
+    (*(void (**)(char*))(*(char**)pSub60 + 8))(pSub60);
+    HUDSkillStart_823DA298(pThis, 0.0f);
+    pThis[0x94] = 0;
+    *(int*)(pThis + 0x1158) = sub_823DBC80(*(void**)(pThis + 0x9C));
+    *(float*)(pThis + 0x115C) = HUD_cSkill_GetStatA_823DBF08(*(char**)(pThis + 0x9C));
+    char* pSkill = *(char**)(pThis + 0x9C);
+    *(float*)(pThis + 0x1160) = HUD_cSkill_GetStatB_823DBFB8(pSkill) / HUD_cSkill_GetTableValue_823DC0F8(pSkill);
+    float aColour[3];
+    float* p;
+    p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+    *(float*)(pThis + 0x9F0) = p[0]; *(float*)(pThis + 0x9F4) = p[1]; *(float*)(pThis + 0x9F8) = p[2];
+    p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+    *(float*)(pThis + 0xB54) = p[0]; *(float*)(pThis + 0xB58) = p[1]; *(float*)(pThis + 0xB5C) = p[2];
+    p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+    *(float*)(pThis + 0xCB8) = p[0]; *(float*)(pThis + 0xCBC) = p[1]; *(float*)(pThis + 0xCC0) = p[2];
+    p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+    *(float*)(pThis + 0xE1C) = p[0]; *(float*)(pThis + 0xE20) = p[1]; *(float*)(pThis + 0xE24) = p[2];
+}
+
+// ---- retail 823D9E20 (PROVISIONAL name): first-show refresh; recomputes the four strip colours and starts the 1.0s timer (completion 823D9FA8) ----
+extern void HUDTimerRestart_823D9FA8(char* pThis);
+
+void HUDSkill_BeginStrip_823D9E20(char* pThis)
+{
+    if (pThis[0x94] == 0)
+    {
+        float aColour[3];
+        float* p;
+        p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+        *(float*)(pThis + 0x9F0) = p[0]; *(float*)(pThis + 0x9F4) = p[1]; *(float*)(pThis + 0x9F8) = p[2];
+        p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+        *(float*)(pThis + 0xB54) = p[0]; *(float*)(pThis + 0xB58) = p[1]; *(float*)(pThis + 0xB5C) = p[2];
+        p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+        *(float*)(pThis + 0xCB8) = p[0]; *(float*)(pThis + 0xCBC) = p[1]; *(float*)(pThis + 0xCC0) = p[2];
+        p = HUDSkill_GetStripColour_823DA498(aColour, pThis);
+        *(float*)(pThis + 0xE1C) = p[0]; *(float*)(pThis + 0xE20) = p[1]; *(float*)(pThis + 0xE24) = p[2];
+        char* pSub = pThis + 0x60;
+        (*(void (**)(char*))(*(char**)pSub + 8))(pSub);
+        HUDTimerInit_82405920(pThis + 0x28, (unsigned)pThis, 0, 0, (void (*)())(unsigned)HUDTimerRestart_823D9FA8, 1.0f);
+        pThis[0x94] = 1;
+    }
 }

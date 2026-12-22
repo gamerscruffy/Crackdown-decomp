@@ -119,3 +119,117 @@ void cWorldManager::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern void sub_8253B1A0(void* pA, void* pB);                 // retail 8253B1A0, declared only
+extern void sub_82604320(void* pOut, int* pCount, int nMax);  // retail 82604320, declared only
+extern void sub_82604438(void* pMgr, int n, void* pList, int nCount); // retail 82604438, declared only
+extern void sub_823242A8();                                   // retail 823242A8, declared only
+extern void sub_82604560(void* pMgr, int n);                  // retail 82604560, declared only
+extern char Glob_830B6F58[];                                  // retail 830B6F58
+extern char Glob_820DB3F0[];                                  // retail 820DB3F0
+extern const float Glob_820722DC;                             // retail 820722DC
+extern char g_b82DE450A;                                      // retail 82DE450A
+
+extern const double Glob_820ED4C0;  // retail 820ED4C0
+extern const double Glob_820ED510;  // retail 820ED510
+
+typedef float (*tVCallF)(char*);
+
+// retail 82603938 (PROVISIONAL name): sort predicate, true if pA's value (vtable slot 0xD4) >= pB's.
+bool cWorldManager_CompareObjects_82603938(void* pUnused, char* pA, char* pB)
+{
+    float fA = ((tVCallF)(*(char***)pA)[0xD4 / 4])(pA);
+    float fB = ((tVCallF)(*(char***)pB)[0xD4 / 4])(pB);
+    float fDiff = fA - fB;
+    double dSel = (fDiff >= 0.0f) ? Glob_820ED510 : Glob_820ED4C0;
+    return dSel != Glob_820ED4C0;
+}
+
+extern int g_n831A46A0;   // retail 831A46A0 (event id)
+extern int g_831A46A8;    // retail 831A46A8 (event id)
+
+extern const float Glob_82C3E590;   // retail 82C3E590
+
+typedef unsigned (*tVCall0)(char*);
+typedef void (*tVCall1)(char*, int);
+
+// retail 82604008 (PROVISIONAL name): resets every object in the vector at pMgr+0xA20 (begin +0xA24, end +0xA28).
+void cWorldManager_ResetObjects_82604008(char* pMgr)
+{
+    for (int i = 0; ; ++i)
+    {
+        char* pBegin = *(char**)(pMgr + 0xA24);
+        int nCount = 0;
+        if (pBegin != 0)
+            nCount = (*(int*)(pMgr + 0xA28) - (int)pBegin) >> 2;
+        if (i >= nCount)
+            break;
+        char* pObj = *(char**)(*(char**)(pMgr + 0xA24) + i * 4);
+        char** pVtbl = *(char***)pObj;
+        *(float*)(pObj + 0xE4) = Glob_820722DC;
+        char* pSub = *(char**)(pObj + 0x98);
+        if (pSub != 0)
+        {
+            float f = *(float*)(pSub + 0x1C);
+            *(float*)(pSub + 0x1C) = (f >= 0.0f) ? f : (float)Glob_820ED4C0;
+        }
+        *(float*)(pObj + 0x2E4) = Glob_82C3E590;
+        *(float*)(pObj + 0x2E8) = Glob_82C3E590;
+        if ((pObj[0xBB] & 1) == 0)
+        {
+            if (((tVCall0)pVtbl[0x8C / 4])(pObj) & 1)
+                ((tVCall0)(*(char***)pObj)[0x1C / 4])(pObj);
+        }
+        if (((tVCall0)(*(char***)pObj)[0x8C / 4])(pObj) & 0x1E)
+            ((tVCall1)(*(char***)pObj)[0x78 / 4])(pObj, 0x1E);
+    }
+}
+
+// retail 82604130 (PROVISIONAL name): event handler (this = secondary base, cWorldManager = this - 0x18; msg id at +0).
+void cWorldManager_HandleMessage_82604130(char* pThis, int* pMsg)
+{
+    int nId = *pMsg;
+    if (nId == g_n831A4678 || nId == g_n831A46A0)
+    {
+        char aList[0x200];
+        for (int i = 0xF; i >= 0; --i)
+        {
+            float* p = (float*)(aList + i * 0x20);
+            p[0] = Glob_820722DC;
+            p[1] = Glob_820722DC;
+            p[2] = Glob_820722DC;
+        }
+        int nCount = 0;
+        sub_82604320(aList, &nCount, 0x10);
+        sub_82604438(pThis - 0x18, 1, aList, nCount);
+    }
+    else if (nId == g_n831A4680 || nId == g_831A46A8)
+        sub_82604560(pThis - 0x18, 0);
+    else if (nId == g_n8307100C)
+        cWorldManager_ResetObjects_82604008(pThis - 0x18);
+}
+
+// retail 82604240 (PROVISIONAL name; evidence: "Ren_LOD1_cStaticEnvironment" string reached via 82604560): sets the manager's
+// busy flag (+0x122C), builds a 16-entry list (stride 0x20, xyz floats preset to Glob_820722DC), runs 82604438, then 82604560 twice.
+void cWorldManager_RebuildLod1_82604240(void* pUnused)
+{
+    char* pMgr = (char*)g_pWorldManager;
+    sub_8253B1A0(Glob_830B6F58, Glob_820DB3F0);
+    pMgr[0x122C] = 1;
+    char aList[0x200];
+    for (int i = 0xF; i >= 0; --i)
+    {
+        float* p = (float*)(aList + i * 0x20);
+        p[0] = Glob_820722DC;
+        p[1] = Glob_820722DC;
+        p[2] = Glob_820722DC;
+    }
+    int nCount = 0;
+    sub_82604320(aList, &nCount, 0x10);
+    sub_82604438(pMgr, 0, aList, nCount);
+    if (g_b82DE450A == 0)
+        sub_823242A8();
+    sub_82604560(pMgr, 1);
+    sub_82604560(pMgr, 1);
+    pMgr[0x122C] = 0;
+}

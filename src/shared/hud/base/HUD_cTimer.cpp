@@ -176,10 +176,10 @@ static __forceinline void InitTimer2(char* pThis, unsigned pOwner, void (*pFunc)
 // retail 82406730
 void HUDTimerInit_82406730(char* pThis, unsigned pOwner, void (*pFunc)(), void (*pFunc2)(), float fDuration) { InitTimer2<false>(pThis, pOwner, pFunc, pFunc2, fDuration); }
 
-extern void HUDTimerCallback_823DB2C0();
+extern void HUDTimerCallback_823DB2C0(char* pThis, float fT);
 
 // retail 82407548 (r5 unused)
-void HUDTimerInit_82407548(char* pThis, unsigned pOwner, int, void (*pFunc2)(), float fDuration) { InitTimer2<true>(pThis, pOwner, HUDTimerCallback_823DB2C0, pFunc2, fDuration); }
+void HUDTimerInit_82407548(char* pThis, unsigned pOwner, int, void (*pFunc2)(), float fDuration) { InitTimer2<true>(pThis, pOwner, (void (*)())HUDTimerCallback_823DB2C0, pFunc2, fDuration); }
 
 extern void HUDTimerCallback_823E3680();
 extern void HUDTimerCallback_823E3688();
@@ -766,4 +766,237 @@ void HUDTimerInitFromConfig_824078E8(char* pThis, unsigned pOwner, const void* p
 void HUDTimerInitFromConfig_82407CE0(char* pThis, unsigned pOwner, void (*pFunc)(), const void* pFile, const void* pKey)
 {
     StartCycleTimer(pThis, pOwner, pFunc, pFile, pKey);
+}
+
+// retail 82406830 (PROVISIONAL name): two-duration timer init; reads "variation" then "cycle" durations from the HUD config file
+// (r5/r7 unused).
+void HUDTimerInit_82406830(char* pThis, unsigned pOwner, int, unsigned pOwner2, int, const void* pFile, const void* pKey)
+{
+    float fVariation;
+    {
+        std::wstring section(L"variation");
+        fVariation = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    float fCycle;
+    {
+        std::wstring section(L"cycle");
+        fCycle = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    HUDTimerInit_82407EC0(pThis, pOwner, 0, pOwner2, 0, fVariation, fCycle);
+}
+
+// retail 82406910 (PROVISIONAL name): same as 82406830 but arms via 82407FC0.
+void HUDTimerInit_82406910(char* pThis, unsigned pOwner, int, unsigned pOwner2, int, const void* pFile, const void* pKey)
+{
+    float fVariation;
+    {
+        std::wstring section(L"variation");
+        fVariation = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    float fCycle;
+    {
+        std::wstring section(L"cycle");
+        fCycle = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    HUDTimerInit_82407FC0(pThis, pOwner, 0, pOwner2, 0, fVariation, fCycle);
+}
+
+extern int Linear_823D79F8(int pFile, int pKey, int pSection);              // retail 823D79F8 (key exists?)
+extern int Linear_823CF108(int pOut, int pFile, int pKey, int pSection);    // retail 823CF108 (read vector2 into pOut, returns pOut)
+
+// retail 823CFA68 (PROVISIONAL name): loads "opacity" (+0x10) and "position" (+4/+8) from the HUD config file when present.
+void HUDElement_LoadOpacityPosition_823CFA68(char* pThis, void* pFile, const void* pKey)
+{
+    bool bHas;
+    {
+        std::wstring s(L"opacity");
+        bHas = Linear_823D79F8((int)pFile, (int)pKey, (int)&s) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring s(L"opacity");
+        *(float*)(pThis + 0x10) = sub_823CF038(pFile, pKey, s);
+    }
+    {
+        std::wstring s(L"position");
+        bHas = Linear_823D79F8((int)pFile, (int)pKey, (int)&s) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring s(L"position");
+        float aVec[2];
+        float* pVec = (float*)Linear_823CF108((int)aVec, (int)pFile, (int)pKey, (int)&s);
+        float f0 = pVec[0];
+        float f1 = pVec[1];
+        *(float*)(pThis + 4) = f0;
+        *(float*)(pThis + 8) = f1;
+    }
+}
+
+// retail 823CFCC0 (PROVISIONAL name): base opacity/position load, then optional "size" (+0x28 flag, +0x2C/+0x30) and
+// "pivot" (+0x38 flag, +0x3C/+0x40) vectors.
+void HUDElement_LoadSizePivot_823CFCC0(char* pThis, void* pFile, const void* pKey)
+{
+    HUDElement_LoadOpacityPosition_823CFA68(pThis, pFile, pKey);
+    bool bHas;
+    {
+        std::wstring s(L"size");
+        bHas = Linear_823D79F8((int)pFile, (int)pKey, (int)&s) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring s(L"size");
+        float aVec[2];
+        float* pVec = (float*)Linear_823CF108((int)aVec, (int)pFile, (int)pKey, (int)&s);
+        float f0 = pVec[0];
+        float f1 = pVec[1];
+        pThis[0x28] = 1;
+        *(float*)(pThis + 0x2C) = f0;
+        *(float*)(pThis + 0x30) = f1;
+    }
+    {
+        std::wstring s(L"pivot");
+        bHas = Linear_823D79F8((int)pFile, (int)pKey, (int)&s) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring s(L"pivot");
+        float aVec[2];
+        float* pVec = (float*)Linear_823CF108((int)aVec, (int)pFile, (int)pKey, (int)&s);
+        float f0 = pVec[0];
+        float f1 = pVec[1];
+        *(float*)(pThis + 0x3C) = f0;
+        *(float*)(pThis + 0x40) = f1;
+        pThis[0x38] = 1;
+    }
+}
+
+extern int Linear_823CF1D0(int pOut, int pFile, int pKey, int pSection);    // retail 823CF1D0 (read vector3 into pOut, returns pointer)
+extern void sub_823D1A70(char* pThis, void* pFile, const void* pKey);        // retail 823D1A70, declared only
+
+// retail 823D1D30 (PROVISIONAL name): base load (823D1A70), then optional "colour" vector3 at +0xF0.
+void HUDElement_LoadColour_823D1D30(char* pThis, void* pFile, const void* pKey)
+{
+    sub_823D1A70(pThis, pFile, pKey);
+    bool bHas;
+    {
+        std::wstring s(L"colour");
+        bHas = Linear_823D79F8((int)pFile, (int)pKey, (int)&s) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring s(L"colour");
+        float aVec[3];
+        float* pVec = (float*)Linear_823CF1D0((int)aVec, (int)pFile, (int)pKey, (int)&s);
+        float f0 = pVec[0];
+        float f1 = pVec[1];
+        float f2 = pVec[2];
+        *(float*)(pThis + 0xF0) = f0;
+        *(float*)(pThis + 0xF4) = f1;
+        *(float*)(pThis + 0xF8) = f2;
+    }
+}
+
+extern void sub_8240A788();      // retail 8240A788, declared only (result passed through g_n82D94CBC)
+extern int g_n82D94CBC;          // retail 82D94CBC
+
+// retail 823D5D38 (PROVISIONAL name): size/pivot load, then optional "text_size" (+0x64, resets +0x44 via 8240A788) and
+// "colour" vector3 at +0x6C.
+void HUDText_LoadTextSizeColour_823D5D38(char* pThis, void* pFile, const void* pKey)
+{
+    HUDElement_LoadSizePivot_823CFCC0(pThis, pFile, pKey);
+    bool bHas;
+    {
+        std::wstring s(L"text_size");
+        bHas = Linear_823D79F8((int)pFile, (int)pKey, (int)&s) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring s(L"text_size");
+        *(float*)(pThis + 0x64) = sub_823CF038(pFile, pKey, s);
+        *(int*)(pThis + 0x44) = 0;
+        sub_8240A788();
+        *(int*)(pThis + 0x44) = g_n82D94CBC;
+    }
+    {
+        std::wstring s(L"colour");
+        bHas = Linear_823D79F8((int)pFile, (int)pKey, (int)&s) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring s(L"colour");
+        float aVec[3];
+        float* pVec = (float*)Linear_823CF1D0((int)aVec, (int)pFile, (int)pKey, (int)&s);
+        *(float*)(pThis + 0x6C) = pVec[0];
+        *(float*)(pThis + 0x70) = pVec[1];
+        *(float*)(pThis + 0x74) = pVec[2];
+    }
+}
+
+// retail 823CF930 (PROVISIONAL name): calls vtable slot 1 (arg r4) on every child in the pointer vector [+0x1C, +0x20).
+void HUDElement_ForEachChild_823CF930(char* pThis, int nArg)
+{
+    char** pIt = *(char***)(pThis + 0x1C);
+    char** pEnd = *(char***)(pThis + 0x20);
+    while (pEnd != pIt)
+    {
+        char* pChild = *pIt;
+        (*(void (**)(char*, int))(*(char**)pChild + 4))(pChild, nArg);
+        ++pIt;
+    }
+}
+
+extern const float Glob_8207047C; // retail 8207047C
+struct sHUDVec2 { float x, y; };
+
+// retail 823CFB90 (PROVISIONAL name): sets the position (+4/+8) from a centre point: pos = centre - size * factor, size = vtable slot 9.
+void HUDElement_SetCentre_823CFB90(char* pThis, sHUDVec2 vCentre)
+{
+    typedef float* (*tGetSize)(char*);
+    float* pSize = (*(tGetSize*)(*(char**)pThis + 0x24))(pThis);
+    float fY = pSize[1];
+    float fF = Glob_8207047C;
+    float fYOut = vCentre.y - fY * fF;
+    pSize = (*(tGetSize*)(*(char**)pThis + 0x24))(pThis);
+    *(float*)(pThis + 8) = fYOut;
+    *(float*)(pThis + 4) = vCentre.x - pSize[0] * fF;
+}
+
+// retail 823CFC20 (PROVISIONAL name): returns the pivot vector (+0x3C); if not yet set (+0x38 == 0) derives it as size * factor.
+float* HUDElement_GetPivot_823CFC20(char* pThis)
+{
+    typedef float* (*tGetSize)(char*);
+    if (pThis[0x38] == 0)
+    {
+        float* pSize = (*(tGetSize*)(*(char**)pThis + 0x24))(pThis);
+        float fF = Glob_8207047C;
+        float fY = pSize[1] * fF;
+        pSize = (*(tGetSize*)(*(char**)pThis + 0x24))(pThis);
+        float fX = pSize[0] * fF;
+        *(float*)(pThis + 0x40) = fY;
+        *(float*)(pThis + 0x3C) = fX;
+        pThis[0x38] = 1;
+    }
+    return (float*)(pThis + 0x3C);
+}
+
+// ---- retail 823DD510 (PROVISIONAL name): lazily allocates the 0x80-byte HUD element for slot nIndex (callers 823DFE00, 82502498) ----
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine); // operator new (file/line)
+extern char* HUDElementInit_823DF900(char* pThis, int nArg);
+extern char Glob_820A6070[];
+extern char* g_pHUDElementSlots_835AA7E8[];
+
+char* HUDElementGetSlot_823DD510(int nIndex)
+{
+    if (g_pHUDElementSlots_835AA7E8[nIndex] == 0)
+    {
+        void* pMem = sub_82381650(0x80, 0x33, Glob_820A6070, 0xA5);
+        if (pMem != 0)
+        {
+            g_pHUDElementSlots_835AA7E8[nIndex] = HUDElementInit_823DF900((char*)pMem, nIndex);
+            return g_pHUDElementSlots_835AA7E8[nIndex];
+        }
+        g_pHUDElementSlots_835AA7E8[nIndex] = 0;
+    }
+    return g_pHUDElementSlots_835AA7E8[nIndex];
 }

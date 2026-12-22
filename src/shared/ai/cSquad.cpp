@@ -36,4 +36,14 @@ void Squad::ReleaseFromObject() // retail 822034C0
     sub_822037F0(this);
 }
 
+// retail 82203658: notifies the owning object through two of its virtual slots, then releases it.
+void Squad::DetachObject()
+{
+    typedef void (*tSlotCC)(cNonGameBase*, int);
+    typedef void (*tSlot50)(cNonGameBase*, int);
+    (*reinterpret_cast<tSlotCC**>(m_pObject))[0xCC / 4](m_pObject, 2);
+    (*reinterpret_cast<tSlot50**>(m_pObject))[0x50 / 4](m_pObject, 0);
+    ReleaseFromObject();
+}
+
 } // namespace AI

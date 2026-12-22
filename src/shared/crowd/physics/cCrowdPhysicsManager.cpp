@@ -656,3 +656,99 @@ void sub_82335818(int pObj, int nFlag)
     Fun_Runtime::cMemoryBlock block(p, Fun_Runtime::eMemCtorType_New);
     block.Deallocate();
 }
+
+extern void sub_82220080(void* pDst, void* pSrc); // retail 82220080
+extern int g_831A46A8;      // retail 831A46A8 (event id)
+extern int g_i_82CFE570;    // retail 82CFE570
+extern unsigned int g_nRenderIndex; // retail 82BA9060
+
+// retail 82220170 - PROVISIONAL name: flips the double-buffer selectors at +0xFC0/+0xFC4, then for every flagged entry
+// (bitset pointer at +0x164, count at +0xFDC, 0x28-byte records, per-entry object pointers at +0xFB4) copies the record
+// between the two buffers (pointers at +0x16C + 4*selector) and points the entry's per-render-index slot at the new record.
+void CrowdPhysicsManager_FlipBuffers_82220170(char* pThis)
+{
+    int nOffset = 0;
+    if (*(int*)(pThis + 0xFC0) == 0)
+    {
+        *(int*)(pThis + 0xFC0) = 1;
+        *(int*)(pThis + 0xFC4) = 0;
+    }
+    else
+    {
+        *(int*)(pThis + 0xFC0) = 0;
+        *(int*)(pThis + 0xFC4) = 1;
+    }
+    unsigned int i = 0;
+    if (*(unsigned int*)(pThis + 0xFDC) != 0)
+    {
+        int nPtrOffset = 0;
+        do
+        {
+            if (((1 << (i & 7)) & *(unsigned char*)((i >> 3) + *(int*)(pThis + 0x164))) != 0 &&
+                *(int*)(*(int*)(pThis + 0xFB4) + nPtrOffset) != 0)
+            {
+                int nBufA = *(int*)(pThis + (*(int*)(pThis + 0xFC4) + 0x5B) * 4);
+                int nBufB;
+                if (g_831A46A8 == g_i_82CFE570)
+                {
+                    nBufB = *(int*)(pThis + (*(int*)(pThis + 0xFC0) + 0x5B) * 4) + nOffset;
+                    sub_82220080((void*)(nBufA + nOffset), (void*)nBufB);
+                }
+                else
+                {
+                    nBufB = nBufA + nOffset;
+                    if (*(char*)(nBufB + 6) != 0)
+                    {
+                        nBufA = *(int*)(pThis + (*(int*)(pThis + 0xFC0) + 0x5B) * 4);
+                        sub_82220080((void*)(nBufA + nOffset), (void*)nBufB);
+                    }
+                }
+                int nEntry = g_nRenderIndex * 0x340 + *(int*)(*(int*)(pThis + 0xFB4) + nPtrOffset);
+                if (*(char*)(nEntry + 0x331) != 0 && nEntry != -0x10)
+                {
+                    *(int*)(nEntry + 0x31C) = *(int*)(pThis + (*(int*)(pThis + 0xFC4) + 0x5B) * 4) + nOffset;
+                }
+            }
+            i++;
+            nPtrOffset += 4;
+            nOffset += 0x28;
+        } while (i < *(unsigned int*)(pThis + 0xFDC));
+    }
+}
+
+extern int g_nCrowdFlag_82DE4F18;                              // retail 82DE4F18
+extern char g_bCrowd_82DE25C5;                                 // retail 82DE25C5
+extern int g_nCrowdSlotState_82E61D34;                         // retail 82E61D34
+extern HANDLE g_hCrowdEvent_82BAEFAC;                          // retail 82BAEFAC
+extern int g_aCrowdCacheSlots_82D7C660[];                      // retail 82D7C660 (stride 0x30)
+extern void sub_82333E80(int);                                 // retail 82333E80, declared only
+
+// retail 82343600 - PROVISIONAL name: signals the crowd cache sync thread when the pool is valid and caching is active.
+void CrowdPhysicsManager_SignalSync_82343600()
+{
+    if (g_nCrowdEnabled_82D7B620 == 0 || g_nCrowdMagic_82E61D30 != -0x5312F010 || g_bCrowdReady_82BAA3CA == 0 || g_nCrowdFlag_82DE4F18 == 0)
+        return;
+    if (g_831A46A8 == g_i_82CFE570)
+    {
+        g_nCrowdSlotState_82E61D34 = 1;
+        return;
+    }
+    g_nCrowdSlotState_82E61D34 = 0;
+    if (g_bCrowd_82DE25C5 == 0 || g_bCrowd_82DE2622 == 0 || g_nCrowdInit_82D7FFB0 != 0xAC71F)
+        return;
+    g_nCrowdInit_82D7FFB4 = 1;
+    g_nCrowdInit_82D7FFA8 = 1;
+    if (g_nCrowdInit_82D7FFA4 != 0)
+    {
+        unsigned int i = 0;
+        int* p = g_aCrowdCacheSlots_82D7C660;
+        do
+        {
+            sub_82333E80(*p);
+            i++;
+            p += 0xC;
+        } while (i < (unsigned int)g_nCrowdInit_82D7FFA4);
+    }
+    g_nCrowdInit_82D7FFA8 = 0;
+    SetEvent(g_hCrowdEvent_82BAEFAC);
+}

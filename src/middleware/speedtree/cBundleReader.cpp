@@ -3,7 +3,22 @@
 #include <io.h>
 #include <fcntl.h>
 
-extern void sub_8271F8A0(void* pThis, void* pData);
+// retail 8271F8A0: PROVISIONAL name; frees the previous data, takes ownership of pData and validates its 0x12345678 magic (clears it when wrong)
+bool cBundleReader_SetData_8271F8A0(char* pThis, int* pData)
+{
+    if (*(char**)pThis != 0)
+    {
+        delete[] *(char**)pThis;
+        *(char**)pThis = 0;
+    }
+    *(int**)pThis = pData;
+    if (*pData != 0x12345678)
+    {
+        *(char**)pThis = 0;
+        return false;
+    }
+    return true;
+}
 
 // retail 8271F900: PROVISIONAL name; read the whole file pPath (binary) into a buffer and hand it to the parser
 bool cBundleReader_LoadFile_8271F900(void* pThis, const char* pPath)
@@ -20,6 +35,6 @@ bool cBundleReader_LoadFile_8271F900(void* pThis, const char* pPath)
         delete[] pBuf;
         return false;
     }
-    sub_8271F8A0(pThis, pBuf);
+    cBundleReader_SetData_8271F8A0((char*)pThis, (int*)pBuf);
     return true;
 }

@@ -14,6 +14,11 @@ public:
     cMissionSpawnInfo(cMission* pMission, const char* p1, const char* p2, int n3, const char* p4, const char* p5,
                       const char* p6); // retail 82202B30
 
+    // PROVISIONAL names: equipment prototype lookups by name (cEquipment class), empty name clears; called by 82202B30.
+    void SetEquipment1(const char* pName); // retail 822036B8 (+0x8)
+    void SetEquipment2(const char* pName); // retail 82203720 (+0xC)
+    void SetEquipment3(const char* pName); // retail 82203788 (+0x10)
+
     void Spawn(); // retail 82202EB8 PROVISIONAL name (retail class is cSpawnInfo), declared only
 
     unsigned char m_Unknown00[0x70];

@@ -87,3 +87,32 @@ CONFIG_GETTER(GetInt_82405058, cConfigInt, 1, sub_823D7AB8, 0x8)
 CONFIG_GETTER(GetFloat_82405268, cConfigFloat, 2, sub_823D7BE0, 0x8)
 CONFIG_GETTER(GetVector2_82405478, cConfigVector2, 3, sub_823D7D00, 0xc)
 CONFIG_GETTER(GetVector3_82405690, cConfigVector3, 4, sub_823D7EC8, 0x10)
+
+extern signed char sub_8237A630(void* pFile); // cFile::ReadChar, retail 8237A630
+
+// retail 823D7870 (PROVISIONAL name): next character of the config text; reads from the in-memory buffer (+0x38/+0x3C/+0x40) when loaded, else from the cFile at +0x18; a pushed-back flag at +0x24 re-returns the last character
+short HUDConfigFile_NextChar_823D7870(char* pThis)
+{
+    if (pThis[0x24] == 0)
+    {
+        if (*(int*)(pThis + 0x38) == 0)
+        {
+            *(short*)(pThis + 0x26) = (short)sub_8237A630(pThis + 0x18);
+        }
+        else
+        {
+            unsigned nPos = *(unsigned*)(pThis + 0x3C);
+            if (nPos < *(unsigned*)(pThis + 0x40))
+            {
+                char c = *(char*)(nPos + *(int*)(pThis + 0x38));
+                *(unsigned*)(pThis + 0x3C) = nPos + 1;
+                *(short*)(pThis + 0x26) = (short)c;
+            }
+            else
+                *(short*)(pThis + 0x26) = (short)0xFFFF;
+        }
+    }
+    else
+        pThis[0x24] = 0;
+    return *(short*)(pThis + 0x26);
+}

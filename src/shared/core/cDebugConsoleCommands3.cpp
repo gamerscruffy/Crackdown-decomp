@@ -107,6 +107,315 @@ void ConsoleCmd_attogocam(void* /*pObject*/, wchar_t* /*pArgs*/)
     sub_8228B440((cVirtualCamera*)sub_8224F1C0(), 0xC);
 }
 
+extern void sub_82543DB0(void* pSkills, int nSkill, int nLevel, int nFlag);
+extern int sub_82544950(void* pSkills, int nSkill);
+extern unsigned char Glob_82BA84E8[]; // per-skill default level table (PROVISIONAL name)
+
+// retail 825087A8: PROVISIONAL console helper shared by the per-skill level commands. Parses a level (1..5) from pArgs and
+// applies it to skill nSkill of the owner's player, or stores it as the default when there is no owner.
+void ConsoleSetSkillLevel_825087A8(wchar_t* pArgs, char* pOwner, int nSkill, const wchar_t* pName)
+{
+    int nLevel = 0;
+    swscanf(pArgs, L"%d", &nLevel);
+    if ((unsigned int)(nLevel - 1) <= 4)
+    {
+        if (pOwner != 0)
+        {
+            int nField = *(int*)(pOwner + 0x124);
+            if (nField != 0 && (char*)(nField - 0x20) != 0)
+            {
+                char* pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+                if (((bool (*)(char*))(*(int**)pPlayer)[0xC4 / 4])(pPlayer))
+                {
+                    nField = *(int*)(pOwner + 0x124);
+                    pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+                    sub_82543DB0(((char* (*)(char*))(*(int**)pPlayer)[0x4C4 / 4])(pPlayer), nSkill, (signed char)nLevel, 1);
+                    nField = *(int*)(pOwner + 0x124);
+                    pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+                    int nNow = sub_82544950(((char* (*)(char*))(*(int**)pPlayer)[0x4C4 / 4])(pPlayer), nSkill);
+                    GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"%s Skill is now %d", pName, (signed char)nNow);
+                }
+            }
+        }
+        else
+        {
+            Glob_82BA84E8[nSkill] = (unsigned char)nLevel;
+            GDb::ConsoleOutput(L"Player %s skill default set to %d", pName, nLevel);
+        }
+    }
+}
+
+// retail 82508B28: PROVISIONAL console command (sets all five skills to the level in pArgs).
+void ConsoleCmd_SetAllSkills(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner != 0 ? pOwner : (char*)0, 0, L"Athletics");
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner != 0 ? pOwner : (char*)0, 1, L"Driving");
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner != 0 ? pOwner : (char*)0, 2, L"Explosives");
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner != 0 ? pOwner : (char*)0, 3, L"Fighting");
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner != 0 ? pOwner : (char*)0, 4, L"FireArms");
+}
+
+// Shared shape of the "<skill> bonus level" console commands (retail 82508C60..82509160, one copy each). pChannel is the
+// +0xAB8 sub-object of the owner; the owner's +0x124 field points 0x20 into the player object (null stays null).
+extern void sub_82543A28(void* pSkills, int nSkill, float fValue);
+static __forceinline char* BonusSkillObject(char* pOwner)
+{
+    int nField = *(int*)(pOwner + 0x124);
+    return nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+}
+static __forceinline char* BonusSkillTable(char* pPlayer)
+{
+    return ((char* (*)(char*))(*(int**)pPlayer)[0x4C4 / 4])(pPlayer);
+}
+
+// retail 82508C60: PROVISIONAL console command (name from output string "Athletics bonus level now %d").
+void ConsoleCmd_AthleticsBonus(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            char* pPlayer = BonusSkillObject(pOwner);
+            if (((bool (*)(char*))(*(int**)pPlayer)[0xC4 / 4])(pPlayer))
+            {
+                float fBonus = 0.0f;
+                swscanf(pArgs, L"%f", &fBonus);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 0, fBonus);
+                char* pTable = BonusSkillTable(BonusSkillObject(pOwner));
+                // ORIGINAL BUG: a float is passed to a %d conversion
+                Fun_Runtime::cString sMsg = Fun_Runtime::cString::Format(L"Athletics bonus level now %d", (double)*(float*)(pTable + 0x1c));
+                GDb::ConsoleOutputChannel((int)pChannel, sMsg.c_str());
+            }
+        }
+    }
+}
+
+// retail 82508DA0: PROVISIONAL console command (name from output string "Driving bonus level now %d").
+void ConsoleCmd_DrivingBonus(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            char* pPlayer = BonusSkillObject(pOwner);
+            if (((bool (*)(char*))(*(int**)pPlayer)[0xC4 / 4])(pPlayer))
+            {
+                float fBonus = 0.0f;
+                swscanf(pArgs, L"%f", &fBonus);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 1, fBonus);
+                char* pTable = BonusSkillTable(BonusSkillObject(pOwner));
+                // ORIGINAL BUG: a float is passed to a %d conversion
+                Fun_Runtime::cString sMsg = Fun_Runtime::cString::Format(L"Driving bonus level now %d", (double)*(float*)(pTable + 0x20));
+                GDb::ConsoleOutputChannel((int)pChannel, sMsg.c_str());
+            }
+        }
+    }
+}
+
+// retail 82508EE0: PROVISIONAL console command (name from output string "Explosives bonus level now %d").
+void ConsoleCmd_ExplosivesBonus(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            char* pPlayer = BonusSkillObject(pOwner);
+            if (((bool (*)(char*))(*(int**)pPlayer)[0xC4 / 4])(pPlayer))
+            {
+                float fBonus = 0.0f;
+                swscanf(pArgs, L"%f", &fBonus);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 2, fBonus);
+                char* pTable = BonusSkillTable(BonusSkillObject(pOwner));
+                // ORIGINAL BUG: a float is passed to a %d conversion
+                Fun_Runtime::cString sMsg = Fun_Runtime::cString::Format(L"Explosives bonus level now %d", (double)*(float*)(pTable + 0x24));
+                GDb::ConsoleOutputChannel((int)pChannel, sMsg.c_str());
+            }
+        }
+    }
+}
+
+// retail 82509020: PROVISIONAL console command (name from output string "FireArms bonus level now %d").
+void ConsoleCmd_FireArmsBonus(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            char* pPlayer = BonusSkillObject(pOwner);
+            if (((bool (*)(char*))(*(int**)pPlayer)[0xC4 / 4])(pPlayer))
+            {
+                float fBonus = 0.0f;
+                swscanf(pArgs, L"%f", &fBonus);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 4, fBonus);
+                char* pTable = BonusSkillTable(BonusSkillObject(pOwner));
+                // ORIGINAL BUG: a float is passed to a %d conversion
+                Fun_Runtime::cString sMsg = Fun_Runtime::cString::Format(L"FireArms bonus level now %d", (double)*(float*)(pTable + 0x2c));
+                GDb::ConsoleOutputChannel((int)pChannel, sMsg.c_str());
+            }
+        }
+    }
+}
+
+// retail 82509160: PROVISIONAL console command (name from output string "Fighting bonus level now %d").
+void ConsoleCmd_FightingBonus(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            char* pPlayer = BonusSkillObject(pOwner);
+            if (((bool (*)(char*))(*(int**)pPlayer)[0xC4 / 4])(pPlayer))
+            {
+                float fBonus = 0.0f;
+                swscanf(pArgs, L"%f", &fBonus);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 3, fBonus);
+                char* pTable = BonusSkillTable(BonusSkillObject(pOwner));
+                // ORIGINAL BUG: a float is passed to a %d conversion
+                Fun_Runtime::cString sMsg = Fun_Runtime::cString::Format(L"Fighting bonus level now %d", (double)*(float*)(pTable + 0x28));
+                GDb::ConsoleOutputChannel((int)pChannel, sMsg.c_str());
+            }
+        }
+    }
+}
+
+extern Fun_Runtime::cClass* g_pClass_cLandVehicle;
+extern void sub_824E3078(char* pTyres, int nTyre, int nValue);
+extern void sub_824E3490(char* pTyres, int nTyre);
+
+// Returns the player's current land vehicle (owner+0x124 -> player; vehicle at player+0x15CC) when it is a cLandVehicle.
+static __forceinline char* GetPlayerLandVehicle(char* pOwner)
+{
+    int nField = *(int*)(pOwner + 0x124);
+    char* pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+    return *(char**)(pPlayer + 0x15CC);
+}
+
+// retail 8250A870: PROVISIONAL console command (name from output string "Tyre %d has been blown").
+void ConsoleCmd_TyreBlown(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            int nTyre = 0;
+            if (swscanf(pArgs, L"%d", &nTyre) > 0)
+            {
+                char* pVehicle = GetPlayerLandVehicle(pOwner);
+                if (nTyre < 8 && pVehicle != 0)
+                {
+                    char* pSub = pVehicle + 0x34;
+                    if (((char (*)(void*, void*))(*(void***)pSub)[1])(pSub, g_pClass_cLandVehicle))
+                    {
+                        int nExtra = ((int (*)(char*))(*(int**)pVehicle)[0x498 / 4])(pVehicle);
+                        sub_824E3078(pVehicle + 0x1244, (unsigned char)nTyre, nExtra);
+                        Fun_Runtime::cString sMsg = Fun_Runtime::cString::Format(L"Tyre %d has been blown", nTyre);
+                        GDb::ConsoleOutputChannel((int)pChannel, sMsg.c_str());
+                    }
+                }
+            }
+        }
+    }
+}
+
+// retail 8250A998: PROVISIONAL console command (name from output string "Tyre %d has been inflated").
+void ConsoleCmd_TyreInflated(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            int nTyre = 0;
+            if (swscanf(pArgs, L"%d", &nTyre) > 0)
+            {
+                char* pVehicle = GetPlayerLandVehicle(pOwner);
+                if (nTyre < 8 && pVehicle != 0)
+                {
+                    char* pSub = pVehicle + 0x34;
+                    if (((char (*)(void*, void*))(*(void***)pSub)[1])(pSub, g_pClass_cLandVehicle))
+                    {
+                        sub_824E3490(pVehicle + 0x1244, (unsigned char)nTyre);
+                        Fun_Runtime::cString sMsg = Fun_Runtime::cString::Format(L"Tyre %d has been inflated", nTyre);
+                        GDb::ConsoleOutputChannel((int)pChannel, sMsg.c_str());
+                    }
+                }
+            }
+        }
+    }
+}
+
+extern void cGameMessage_SendToOther_82506860(void* pThis, char* pOther);
+
+// retail 82509F30: PROVISIONAL console command (name from output strings "God Mode On"/"God Mode Off"). Toggles bit 0x20 of the
+// player's flag byte at +0x234E and sends the matching 0x1C-byte payload (vtable 820BC688, type 1, id 0x4E/0x4F) to the owner.
+void ConsoleCmd_GodMode(void* /*pObject*/, wchar_t* /*pArgs*/, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            int nField = *(int*)(pOwner + 0x124);
+            char* pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            nField = *(int*)(pOwner + 0x124);
+            char* pPlayer2 = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            pPlayer2[0x234E] = (pPlayer2[0x234E] & ~0x20) | (((~(pPlayer[0x234E] >> 5)) & 1) << 5);
+            nField = *(int*)(pOwner + 0x124);
+            pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            int aPayload[7];
+            if (pPlayer[0x234E] & 0x20)
+            {
+                GDb::ConsoleOutputChannel((int)pChannel, L"God Mode On");
+                aPayload[3] = 0x4E;
+            }
+            else
+            {
+                GDb::ConsoleOutputChannel((int)pChannel, L"God Mode Off");
+                aPayload[3] = 0x4F;
+            }
+            aPayload[0] = 0x820BC688;
+            aPayload[1] = 0;
+            aPayload[2] = 1;
+            aPayload[4] = 0;
+            aPayload[5] = 0;
+            aPayload[6] = 0;
+            cGameMessage_SendToOther_82506860(aPayload, pOwner);
+        }
+    }
+}
+
+extern float Glob_820EE530; // maximum skill bonus value (PROVISIONAL name)
+
+// retail 825088E8: PROVISIONAL console command (name from output string "Agent Maxed!"). Sets every skill bonus to the maximum.
+void ConsoleCmd_AgentMaxed(void* /*pObject*/, wchar_t* /*pArgs*/, char* pChannel)
+{
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            char* pPlayer = BonusSkillObject(pOwner);
+            if (((bool (*)(char*))(*(int**)pPlayer)[0xC4 / 4])(pPlayer))
+            {
+                float fMax = Glob_820EE530;
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 0, fMax);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 1, fMax);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 2, fMax);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 4, fMax);
+                sub_82543A28(BonusSkillTable(BonusSkillObject(pOwner)), 3, fMax);
+                GDb::ConsoleOutputChannel((int)pChannel, L"Agent Maxed!");
+            }
+        }
+    }
+}
+
 float g_fSkillTimeScale;                   // retail 82C633B0
 
 // retail 8250ABB0: PROVISIONAL console command (name from output string "Skill Time Scale set to %5.3f").
@@ -474,4 +783,56 @@ void ConsoleCmd_speeddn(void* /*pObject*/, wchar_t* /*pArgs*/)
         g_nDesiredFPS = 1;
     }
     GDb::ConsoleOutput(L"Desired FPS is now %d", g_nDesiredFPS);
+}
+
+// retail 82507478: console command "teleportplayer" (name from its usage string). Parses "x,y,z", reports the player's position,
+// calls the owner's vtable slot 0xA8 with the new position and reports the position again.
+void ConsoleCmd_teleportplayer(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    typedef char (*tQuery)(char*);
+    typedef void (*tGetPos)(char*, float*);
+    typedef void (*tSetPos)(char*, float*);
+    if (pChannel != 0)
+    {
+        char* pOwner = pChannel - 0xAB8;
+        if (pOwner != 0)
+        {
+            int nField = *(int*)(pOwner + 0x124);
+            char* pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            if ((*(tQuery**)pPlayer)[0xC4 / 4](pPlayer) != 0 && *(int*)(pOwner + 0x124) != 0 && *(int*)(pOwner + 0x124) != 0x20)
+            {
+                nField = *(int*)(pOwner + 0x124);
+                pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+                if ((*(tQuery**)pPlayer)[0xE4 / 4](pPlayer) != 0)
+                {
+                    float fX, fY, fZ;
+                    if (swscanf(pArgs, L"%f,%f,%f", &fX, &fY, &fZ) < 3)
+                    {
+                        GDb::ConsoleOutput(L"Error, correct format is:");
+                        GDb::ConsoleOutput(L"teleportplayer  <LocationX>, <LocationY>, <LocationZ>");
+                        GDb::ConsoleOutput(L"(The commas are required)");
+                    }
+                    else
+                    {
+                        float __declspec(align(16)) aPos[4];
+                        nField = *(int*)(pOwner + 0x124);
+                        char* pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+                        char* pSub = pObj + 0x20;
+                        (*(tGetPos**)pSub)[0xC / 4](pSub, aPos);
+                        GDb::ConsoleOutputChannel((int)pChannel, L"Pos was %f,%f,%f", (double)aPos[0], (double)aPos[1], (double)aPos[2]);
+                        float aNew[3];
+                        aNew[0] = fX;
+                        aNew[1] = fY;
+                        aNew[2] = fZ;
+                        (*(tSetPos**)pOwner)[0xA8 / 4](pOwner, aNew);
+                        nField = *(int*)(pOwner + 0x124);
+                        pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+                        pSub = pObj + 0x20;
+                        (*(tGetPos**)pSub)[0xC / 4](pSub, aPos);
+                        GDb::ConsoleOutputChannel((int)pChannel, L"Pos now %f,%f,%f", (double)aPos[0], (double)aPos[1], (double)aPos[2]);
+                    }
+                }
+            }
+        }
+    }
 }

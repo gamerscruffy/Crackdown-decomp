@@ -4,6 +4,8 @@
 #include "commandprocessor/cConsoleCommand.h"
 #include "fundamental/inplace.h"
 #include <string>
+#include "fundamental/Memory.h"
+#include <new>
 
 // retail 82B22B28: static initialiser registering the class with the RWS class factory (object 8307635B).
 RWS_REGISTERCLASS(cScreenCapture, 0x7C);
@@ -37,6 +39,9 @@ extern float g_f82C43080;           // retail 82C43080
 extern float g_f83077F18;           // retail 83077F18
 extern int g_831A4680;              // retail 831A4680
 extern int g_831A46A8;              // retail 831A46A8
+extern void* sub_827101E0(void* pHandler, int* pId); // retail 827101E0 (CEventHandler message unlink)
+extern void sub_8270E458(void* pBase); // retail 8270E458
+extern char Vtbl_82075144[]; // retail 82075144
 extern int g_831A4BD8;              // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
 
 // retail 823B0EE8
@@ -132,4 +137,26 @@ void ConsoleCmd_capname_823B2090(void* pObject, wchar_t* pArgs) // PROVISIONAL n
         if (parser.HaveString(aName, 100))
             *(std::wstring*)((char*)g_p82DE26F0 + 0x44) = std::wstring(aName);
     }
+}
+
+// retail 823B1230: deleting destructor (vtable 820A4228; the CEventHandler base sits at +0x18)
+char* cScreenCapture_DeletingDtor_823B1230(char* pThis, unsigned flags)
+{
+    char* pHandler = pThis + 0x18;
+    *(char**)pThis = Vtbl_820A4228;
+    *(char**)pHandler = Vtbl_820A425C;
+    g_p82DE26F0 = 0;
+    void* pRet = sub_827101E0(pHandler, &g_831A46A8);
+    sub_827101E0(pRet, &g_831A4680);
+    ((std::wstring*)(pThis + 0x60))->~basic_string();
+    ((std::wstring*)(pThis + 0x44))->~basic_string();
+    *(char**)pHandler = Vtbl_82080E3C;
+    *(char**)pThis = Vtbl_82075144;
+    sub_8270E458(pThis + 8);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
 }

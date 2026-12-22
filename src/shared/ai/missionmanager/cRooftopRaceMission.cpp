@@ -374,3 +374,130 @@ void RooftopRace_SetHashEntry_8220EF90(char* pThis, unsigned* pKey, char* pValue
     *(unsigned long long*)pDst = *(unsigned long long*)pValue;
     ((std::wstring*)(pDst + 8))->assign(*(std::wstring*)(pValue + 8));
 }
+
+extern int g_i_82DE28F4;          // retail 82DE28F4 (HUD race countdown object)
+extern int g_i_82DE28F0;          // retail 82DE28F0 (HUD message target)
+extern float g_af82BADDC8[];      // retail 82BADDC8
+extern char RooftopRace_IsLocalPlayer_8220A018(char* pThis); // retail 8220A018, declared only
+extern float g_f8207092C;         // retail 8207092C (5.0f)
+extern float g_f820722DC;     // retail 820722DC (0.0f)
+
+// retail 8220B260 - PROVISIONAL name: hides the HUD race countdown element
+void RooftopRace_HideCountdown_8220B260(char* pThis)
+{
+    char* pHud = (char*)g_i_82DE28F4;
+    if (pHud != 0)
+    {
+        ((void (*)(void*))(*(void***)(pHud + 0x28))[2])(pHud + 0x28);
+        pHud[0xC] = 0;
+    }
+}
+
+// retail 8220B2B0 - PROVISIONAL name: hides the countdown and resets the timer field at +0xF8
+void RooftopRace_ResetCountdown_8220B2B0(char* pThis)
+{
+    char* pHud = (char*)g_i_82DE28F4;
+    if (pHud != 0)
+    {
+        ((void (*)(void*))(*(void***)(pHud + 0x28))[2])(pHud + 0x28);
+        pHud[0xC] = 0;
+    }
+    *(float*)(pThis + 0xF8) = g_af82BADDC8[4];
+}
+
+// retail 8220B3C0 - PROVISIONAL name: shows the localised string 0x555 on the HUD and hides the countdown
+void RooftopRace_ShowGoMessage_8220B3C0(char* pThis)
+{
+    if (RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+    {
+        const wchar_t* pText = sub_82381F28(0x555);
+        if (g_i_82DE28F0 != 0)
+            sub_823FD6A8((void*)g_i_82DE28F0, pText);
+        RooftopRace_HideCountdown_8220B260(*(char**)(pThis + 0x100));
+    }
+    *(float*)(pThis + 0xF8) = g_f8207092C;
+}
+
+// retail 8220A018 - PROVISIONAL name: true when pThis is the local player's object
+char RooftopRace_IsLocalPlayer_8220A018(char* pThis)
+{
+    if (g_pUnknown82DE23CC != 0 && g_pUnknown82DE3F3C != 0 && RooftopRace_GetLocalPlayer() == pThis)
+        return 1;
+    return 0;
+}
+
+extern int Linear_8220C300(int p0, int p1); // retail 8220C300
+
+// retail 8220A610 - PROVISIONAL name: enters the countdown state (+0xD0 = 4), clears a non-local racer's first checkpoint icon
+void RooftopRace_EnterCountdown_8220A610(char* pThis)
+{
+    *(float*)(pThis + 0xF4) = *(float*)(pThis + 0x110);
+    *(int*)(pThis + 0xD0) = 4;
+    *(int*)(pThis + 0xFC) = 0;
+    if (*(int*)(pThis + 0xD8) != 0 && ((*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2) != 0
+        && RooftopRace_IsLocalPlayer_8220A018(pThis) == 0)
+    {
+        char* pFirst = **(char***)(pThis + 0xD8);
+        if (pFirst != 0)
+            pFirst[0x44] = 0;
+        pFirst = **(char***)(pThis + 0xD8);
+        if (pFirst != 0)
+            RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pFirst);
+    }
+    char* pStr = pThis + 0x134;
+    int pText = (*(unsigned*)(pStr + 0x18) < 8) ? (int)(pStr + 4) : *(int*)(pStr + 4);
+    Linear_8220C300(*(int*)(pThis + 0x100), pText);
+}
+
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect), declared only
+extern wchar_t g_wsz82D333D8[0x100];                        // retail 82D333D8 (HUD message buffer)
+
+// retail 8220A6D8 - PROVISIONAL name: counts the race countdown down, announcing each whole second to the local player
+void RooftopRace_TickCountdown_8220A6D8(char* pThis, float fDelta)
+{
+    float fLeft = *(float*)(pThis + 0xF4) - fDelta;
+    *(float*)(pThis + 0xF4) = fLeft;
+    if (fLeft > g_af82BADDC8[4])
+    {
+        float fSeconds = fLeft + g_af82BADDC8[5];
+        int nSeconds = (int)fSeconds;
+        if (nSeconds != *(int*)(pThis + 0xFC) && RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+        {
+            sub_82257E20(-1, 0x37, g_f820722DC, 0);
+            char* pCfg = *(char**)(pThis + 0x100) + 0xC;
+            const wchar_t* pFmt = (*(unsigned*)(pCfg + 0x18) < 8) ? (const wchar_t*)(pCfg + 4) : *(const wchar_t**)(pCfg + 4);
+            sub_82382228(g_wsz82D333D8, 0x100, pFmt, (int)(*(float*)(pThis + 0xF4) + g_af82BADDC8[5]));
+            if (g_i_82DE28F0 != 0)
+                sub_823FD6A8((void*)g_i_82DE28F0, g_wsz82D333D8);
+        }
+        *(int*)(pThis + 0xFC) = nSeconds;
+    }
+    else
+    {
+        *(int*)(pThis + 0xD0) = 5;
+        sub_8220A100((cRooftopRaceMission*)pThis, 5);
+        if (RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+            sub_82257E20(-1, 0x38, g_f820722DC, 0);
+    }
+}
+
+extern char sub_8220C070(char* pRacer);              // retail 8220C070, declared only
+extern void sub_82209F20(char* pThis, char* pRacer); // retail 82209F20, declared only
+
+// retail 82209D88 - PROVISIONAL name: advances every racer's time and the race clock by fDelta
+void RooftopRace_AdvanceRacerTimes_82209D88(char* pThis, float fDelta)
+{
+    char* pSentinel = *(char**)(pThis + 0xE8);
+    for (char* pNode = *(char**)pSentinel; pNode != pSentinel; pNode = *(char**)pNode)
+    {
+        char* pRacer = *(char**)(pNode + 8);
+        if (pRacer[0x1C] == 0)
+            *(float*)(pRacer + 0x10) = fDelta + *(float*)(pRacer + 0x10);
+        *(float*)(pThis + 0x12C) = fDelta + *(float*)(pThis + 0x12C);
+        if (pRacer[0x1C] == 0 && *(unsigned*)(pRacer + 0x24) > 0 && sub_8220C070(pRacer) != 0)
+        {
+            *(float*)(pThis + 0x12C) = g_af82BADDC8[4];
+            sub_82209F20(pThis, pRacer);
+        }
+    }
+}

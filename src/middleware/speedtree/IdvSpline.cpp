@@ -79,3 +79,20 @@ void IdvSpline_EraseTree_8271AE68(void* pAlloc, char* pNode)
         pNode = pLeft;
     }
 }
+
+extern void sub_82734DD0(char* pDst, char* pSrc); // retail 82734DD0, declared only
+extern void sub_8272D4E0(char* pDst, char* pSrc); // retail 8272D4E0, declared only
+
+// retail 82736B30 (PROVISIONAL name): member-wise copy-assign; returns this.
+char* IdvSpline_Assign_82736B30(char* pThis, char* pSrc)
+{
+    *(float*)(pThis + 0) = *(float*)(pSrc + 0);
+    *(float*)(pThis + 4) = *(float*)(pSrc + 4);
+    *(float*)(pThis + 8) = *(float*)(pSrc + 8);
+    sub_82734DD0(pThis + 0xC, pSrc + 0xC);
+    sub_82734DD0(pThis + 0x1C, pSrc + 0x1C);
+    sub_8272D4E0(pThis + 0x2C, pSrc + 0x2C);
+    sub_82734DD0(pThis + 0x3C, pSrc + 0x3C);
+    sub_82734DD0(pThis + 0x4C, pSrc + 0x4C);
+    return pThis;
+}

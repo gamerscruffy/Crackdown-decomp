@@ -4,6 +4,7 @@
 #include "cAudioBaseProfile.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "fundamental/Memory.h"
 
 class cAudioWheelsProfile
 {
@@ -125,4 +126,32 @@ cAudioWheelsProfile::cAudioWheelsProfile(const RWS::CAttributePacket& attr)
         char* pObj = ((char**)(p + 0x9c))[n];
         *(char**)pObj = pObj + 0x5c;
     }
+}
+
+extern void sub_82257480(void* pObj, int nFlags); // retail 82257480 (destructor of the 0xD4-byte sub-object)
+extern void sub_8226F5A8(void* pObj);             // retail 8226F5A8 (cAudioBaseProfile destructor body)
+
+// retail 82278FB0: deleting destructor (releases the four sub-objects at +0x9C..0xA8, then the base)
+char* cAudioWheelsProfile_DeletingDtor_82278FB0(char* pThis, unsigned flags)
+{
+    *(char**)pThis = Vtbl_82087EAC;
+    *(char**)(pThis + 0x18) = Vtbl_82087EE4;
+    *(char**)(pThis + 0x20) = Vtbl_82087EFC;
+    *(char**)(pThis + 0x34) = Vtbl_82087F14;
+    void** pSub = (void**)(pThis + 0x9C);
+    for (int i = 4; i != 0; i--, pSub++)
+    {
+        if (*pSub)
+        {
+            sub_82257480(*pSub, 1);
+            *pSub = 0;
+        }
+    }
+    sub_8226F5A8(pThis);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
 }

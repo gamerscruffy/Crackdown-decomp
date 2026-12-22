@@ -167,3 +167,50 @@ void SpeedTreeRT_GetCamera_82720498(void* pPosition, void* pDirection)
     memcpy(pPosition, aPos, 0xC);
     memcpy(pDirection, aDir, 0xC);
 }
+
+extern void sub_827218C0(void* pThis, void* pArg, int nLod);  // retail 827218C0 (branch geometry), declared only
+extern void sub_82721C40(void* pThis, void* pArg, int nLod);  // retail 82721C40 (frond geometry), declared only
+extern void sub_82720A90(void* pThis, void* pArg, int nLod);  // retail 82720A90 (leaf geometry), declared only
+extern void sub_82720D88(void* pThis, void* pArg);            // retail 82720D88 (billboard leaves), declared only
+
+// retail 82722250 (PROVISIONAL name): builds the geometry selected by the flag bits (1 branches, 2 fronds, 4 leaves, 8 billboards).
+void SpeedTreeRT_ComputeGeometry_82722250(void* pThis, void* pArg, int nFlags, int nBranchLod, int nFrondLod, int nLeafLod)
+{
+    if (nFlags & 1)
+        sub_827218C0(pThis, pArg, nBranchLod);
+    if (nFlags & 2)
+        sub_82721C40(pThis, pArg, nFrondLod);
+    if (nFlags & 4)
+        sub_82720A90(pThis, pArg, nLeafLod);
+    if (nFlags & 8)
+        sub_82720D88(pThis, pArg);
+}
+
+struct sSpeedTreeBuffer // memory buffer (see SpeedTreeForest.cpp)
+{
+    char bOwned;
+    int nPos;
+    int nSize;
+    char* pData;
+};
+extern bool SpeedTreeForest_BufferLoad_8271F700(char* pBuf, void* pA, void* pB);
+extern bool SpeedTreeForest_BufferRelease_8271F788(char* pBuf);
+extern void* sub_82724368(void* pThis, char* pData, int nSize); // retail 82724368 (loads a tree from memory), declared only
+
+// retail 82724660 (PROVISIONAL name): loads the tree description through a temporary buffer; null when pSource is null or loading fails.
+void* SpeedTreeRT_LoadFromSource_82724660(void* pThis, void* pA, void* pSource)
+{
+    void* pResult = 0;
+    if (pSource != 0)
+    {
+        sSpeedTreeBuffer buf;
+        buf.bOwned = 0;
+        buf.nPos = 0;
+        buf.nSize = 0;
+        buf.pData = 0;
+        if (SpeedTreeForest_BufferLoad_8271F700((char*)&buf, pA, pSource))
+            pResult = sub_82724368(pThis, buf.pData, buf.nSize);
+        SpeedTreeForest_BufferRelease_8271F788((char*)&buf);
+    }
+    return pResult;
+}

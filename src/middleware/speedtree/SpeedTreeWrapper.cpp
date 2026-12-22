@@ -8,6 +8,24 @@ extern void sub_82718940(void* pThis);
 extern void sub_82718DE0(void* pThis);
 extern void sub_82719218(void* pThis);
 extern const float Glob_82000A90;
+extern const float Glob_82000A94;
+
+#include <stdlib.h>
+extern const float Glob_820ED580;
+
+// retail 82718808 (PROVISIONAL name): entry constructor; xyz = Glob_82000A94, +0xC = Glob_820ED580, random 0..9999 at +0x10.
+void* SpeedTreeWrapper_EntryCtor_82718808(char* pThis)
+{
+    int nRand = rand();
+    float f = Glob_82000A94;
+    *(float*)(pThis + 0) = f;
+    pThis[0x12] = 0;
+    *(float*)(pThis + 4) = f;
+    *(float*)(pThis + 8) = f;
+    *(float*)(pThis + 0xC) = Glob_820ED580;
+    *(short*)(pThis + 0x10) = (short)(nRand % 10000);
+    return pThis;
+}
 
 // retail 8271A358: PROVISIONAL name; lazily create the 0xE0-byte helper at +0x1030 and rebuild
 void SpeedTreeWrapper_Rebuild_8271A358(char* pThis)
@@ -30,7 +48,6 @@ void SpeedTreeWrapper_Rebuild_8271A358(char* pThis)
 extern void* sub_82723E50(void* pMem);
 extern void* Vtbl_82000AF0[];
 extern int Glob_82D00688;
-extern const float Glob_82000A94;
 
 // retail 8271A480: PROVISIONAL name; constructor (instance size >= 0x1088)
 void* SpeedTreeWrapper_Ctor_8271A480(char* pThis)
@@ -62,7 +79,7 @@ void* SpeedTreeWrapper_Ctor_8271A480(char* pThis)
     return pThis;
 }
 
-extern void* sub_82718808(void* pMem, void* pOwner);
+extern void* sub_82718808(void* pMem);
 
 // retail 8271A550: PROVISIONAL name; allocate an 0x14-byte entry, copy the 3 floats at +0x105C and append to the pointer list at +0x20
 void* SpeedTreeWrapper_AddEntry_8271A550(char* pThis)
@@ -70,7 +87,7 @@ void* SpeedTreeWrapper_AddEntry_8271A550(char* pThis)
     void* pMem = new ((eMemType)0x3E, "\\Rtw\\Depts\\Prog\\Libraries\\Middleware\\SpeedTree\\Xenon\\SpeedTreeWrapper.cpp", 0x352) char[0x14];
     if (pMem == 0)
         return 0;
-    float* pEntry = (float*)sub_82718808(pMem, pThis);
+    float* pEntry = (float*)sub_82718808(pMem);
     if (pEntry != 0)
     {
         pEntry[0] = *(float*)(pThis + 0x105C);

@@ -142,3 +142,20 @@ void cResourceManager_CreateTypedNode_827124F0(const char* szPack, const unsigne
     pLocal = pNode;
     sub_82712DB0(Glob_8328A5E0, pId, &pLocal);
 }
+
+extern char* sub_827133F8(); // retail 827133F8: returns the static handler list (std::list; +4 = head node)
+
+// retail 82713568 (PROVISIONAL name): walks the registered CResourceHandler list and returns the first handler whose
+// IsHandled (vtable slot 2) accepts szName, else 0.
+char* sub_82713568(const char* szName)
+{
+    char* pNode = **(char***)(sub_827133F8() + 4);
+    while (pNode != *(char**)(sub_827133F8() + 4))
+    {
+        char* pHandler = *(char**)(pNode + 8);
+        if ((*(bool (**)(char*, const char*))(*(char**)pHandler + 8))(pHandler, szName))
+            return *(char**)(pNode + 8);
+        pNode = *(char**)pNode;
+    }
+    return 0;
+}

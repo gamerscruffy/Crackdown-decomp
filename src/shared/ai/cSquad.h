@@ -13,6 +13,7 @@ class Squad
 {
 public:
     void ReleaseFromObject(); // retail 822034C0 PROVISIONAL name
+    void DetachObject();      // retail 82203658 PROVISIONAL name
 
     unsigned char m_Unknown00[0x20];
     Fun_Runtime::Mtx m_mLocation; // +0x20 PROVISIONAL name: keeps the object's location when it is released

@@ -114,3 +114,21 @@ Fun_Runtime::Vec3 cRaceMission::GetNextCheckpointPosition(cGameBase* pRacer) con
         Target = *itFirst;
     return Target.m_pObject->RetScriptPosition();
 }
+
+extern "C" int __cdecl wsprintfW(wchar_t* pOut, const wchar_t* pFormat, ...);
+extern float g_f82BAB4F8;
+extern float g_f82BAB4FC;
+
+// retail 821FE830 (PROVISIONAL name): initialises the race mission's ten 0x100-byte text slots (+0x000..+0xA00) with L"...",
+// clears the slot counter (+0xA00) and stores the -g_f82BAB4FC / g_f82BAB4F8 pair at +0xA10/+0xA14.
+void RaceMission_InitTextSlots_821FE830(char* pThis)
+{
+    *(int*)(pThis + 0xA00) = 0;
+    *(float*)(pThis + 0xA10) = -g_f82BAB4FC;
+    *(float*)(pThis + 0xA14) = g_f82BAB4F8;
+    int n = 10;
+    do {
+        wsprintfW((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100), L"...");
+        --n;
+    } while (n != 0);
+}

@@ -1,12 +1,153 @@
 // z:\rtw\depts\prog\libraries\shared\hud\base\HUD_cMessage.cpp (PROVISIONAL class, retail address names).
 #include "fundamental/FunctorFactories.h"
+#include "fundamental/cString.h"
+#include <string.h>
 
-extern void HUDMessageShow_823DD870(); // retail 823DD870 (script method "Show" target), declared only
+void HUDMessageShow_823DD870(const char* pText); // retail 823DD870 (script method "Show" target)
+extern void* HUD_SingletonInstance_823DD660();
+extern void sub_823DD778(void* pMessage, const Fun_Runtime::cString& sText);
 extern void ListInsert_82563908(char* pList, int nPos, sFunctor3_82405B20** ppVal); // retail 82563908 (list node insert), declared only
 
 // retail 823DD588: exposes the "Show" method on the element's script method list (std::list at +0x18).
 void HUDMessage_ExposeShow(char* pThis)
 {
-    sFunctor3_82405B20* pFunctor = MakeFunctor_82405B20(*(int*)(pThis + 4), (int)"Show", (int)HUDMessageShow_823DD870);
+    sFunctor3_82405B20* pFunctor = MakeFunctor_82405B20(*(int*)(pThis + 4), (int)"Show", (int)(void*)HUDMessageShow_823DD870);
     ListInsert_82563908(pThis + 0x18, *(int*)(pThis + 0x1c), &pFunctor);
+}
+
+// retail 823DD870: widens the narrow text and hands it to the message singleton.
+void HUDMessageShow_823DD870(const char* pText)
+{
+    Fun_Runtime::cString sNarrow(pText, pText + strlen(pText));
+    Fun_Runtime::cString sText;
+    sText.assign(sNarrow, 0, (size_t)-1);
+    sub_823DD778(HUD_SingletonInstance_823DD660(), sText);
+}
+
+// retail 823DD7E0 (PROVISIONAL name): wide-string twin of 823DD870.
+void HUDMessageShowW_823DD7E0(const wchar_t* pText)
+{
+    Fun_Runtime::cString sWide(pText);
+    Fun_Runtime::cString sText;
+    sText.assign(sWide, 0, (size_t)-1);
+    sub_823DD778(HUD_SingletonInstance_823DD660(), sText);
+}
+
+// retail 823DE178 (PROVISIONAL name): calls vtable slot 2 on the member object at +0x48, then clears the flag byte at +0xC.
+void HUDMessage_ResetMember_823DE178(char* pThis)
+{
+    char* pMember = *(char**)(pThis + 0x48);
+    (*(void (***)(char*))pMember)[2](pMember);
+    pThis[0xC] = 0;
+}
+
+extern void sub_8213BFF8(void* pStr, int, int); // retail 8213BFF8 (std::wstring::_Tidy)
+
+// retail 82400C88 (PROVISIONAL name role): pops the last string of the message deque (map +4, size +8, start +0xC, count +0x10).
+void sub_82400C88(void* pQueue)
+{
+    char* pThis = (char*)pQueue;
+    if (*(int*)(pThis + 0x10) != 0) {
+        unsigned nIndex = (*(int*)(pThis + 0xC) + *(int*)(pThis + 0x10)) - 1;
+        if (*(unsigned*)(pThis + 8) <= nIndex)
+            nIndex = nIndex - *(unsigned*)(pThis + 8);
+        sub_8213BFF8(*(void**)(nIndex * 4 + *(int*)(pThis + 4)), 1, 0);
+        unsigned nCount = *(unsigned*)(pThis + 0x10) - 1;
+        *(unsigned*)(pThis + 0x10) = nCount;
+        if (nCount == 0)
+            *(int*)(pThis + 0xC) = 0;
+    }
+}
+extern void sub_82400B78(void* pQueue, const Fun_Runtime::cString& sText);
+
+// retail 823DD778 (PROVISIONAL name role): queues one message string in the deque at +0x30 (trimming it first when it holds more than 4),
+// then notifies the sub-object at +0x1C through its vtable slot 1.
+void sub_823DD778(void* pMessage, const Fun_Runtime::cString& sText)
+{
+    char* pThis = (char*)pMessage;
+    if (*(unsigned*)(pThis + 0x40) > 4)
+        sub_82400C88(pThis + 0x30);
+    sub_82400B78(pThis + 0x30, sText);
+    char* pSub = pThis + 0x1C;
+    (*(void (***)(char*))pSub)[1](pSub);
+}
+
+// ---- message-list entries (0x3C bytes: wstring at +0, fields +0x1C..+0x38); retail 823DF560..823DF748 ----
+extern void sub_8213C1C0(void* pStr, const void* pSrc, int nPos, int nCount); // retail 8213C1C0 (std::wstring::assign substr)
+extern void sub_82401F00(void* pList, int nPos, void* pEntry);                // retail 82401F00 (list insert)
+
+// retail 823DF748 (PROVISIONAL name): copies an entry; the +0x2C field is reset to 1.0f
+char* HUDMessageEntry_Copy_823DF748(char* pDst, char* pSrc)
+{
+    sub_8213BFF8(pDst, 0, 0);
+    sub_8213C1C0(pDst, pSrc, 0, -1);
+    *(int*)(pDst + 0x1C) = *(int*)(pSrc + 0x1C);
+    *(int*)(pDst + 0x20) = *(int*)(pSrc + 0x20);
+    *(int*)(pDst + 0x24) = *(int*)(pSrc + 0x24);
+    *(int*)(pDst + 0x28) = *(int*)(pSrc + 0x28);
+    *(float*)(pDst + 0x2C) = 1.0f;
+    *(int*)(pDst + 0x30) = *(int*)(pSrc + 0x30);
+    *(int*)(pDst + 0x34) = *(int*)(pSrc + 0x34);
+    *(int*)(pDst + 0x38) = *(int*)(pSrc + 0x38);
+    return pDst;
+}
+
+// retail 823DF6A0 (PROVISIONAL name): appends a copy of pEntry to the list at +0x1C (max 4 entries); returns the running id
+int HUDMessageList_Add_823DF6A0(char* pThis, char* pEntry)
+{
+    char aTemp[0x3C];
+    int nId;
+    if (*(unsigned*)(pThis + 0x24) < 5)
+    {
+        HUDMessageEntry_Copy_823DF748(aTemp, pEntry);
+        sub_82401F00(pThis + 0x1C, *(int*)(pThis + 0x20), aTemp);
+        nId = *(int*)(pThis + 0x3C);
+        *(int*)(pThis + 0x3C) = nId + 1;
+        if (*(int*)(pThis + 0x24) == 1)
+        {
+            char* pSub = *(char**)(pThis + 0x28);
+            (*(void (**)(char*))(*(char**)pSub + 4))(pSub);
+        }
+        sub_8213BFF8(aTemp, 1, 0);
+    }
+    else
+        nId = 0;
+    return nId;
+}
+
+// retail 823DF560 (PROVISIONAL name): adds an entry that carries only the given text
+int HUDMessageList_AddText_823DF560(char* pThis, const void* pText)
+{
+    char aTemp[0x3C];
+    sub_8213BFF8(aTemp, 0, 0);
+    sub_8213C1C0(aTemp, pText, 0, -1);
+    int nId = HUDMessageList_Add_823DF6A0(pThis, aTemp);
+    sub_8213BFF8(aTemp, 1, 0);
+    return nId;
+}
+
+extern void sub_82400D10(void* pOut, void* pList, void* pNode); // retail 82400D10 (list erase)
+
+// retail 823DF7F0 (PROVISIONAL name): removes the list entry whose id (node +0x48) matches; notifies the sub-object when the head was removed
+void HUDMessageList_Remove_823DF7F0(char* pThis, unsigned nId)
+{
+    int* pHead = *(int**)(pThis + 0x20);
+    int* pFirst = (int*)*pHead;
+    int* pNode = pFirst;
+    if (pHead != pFirst)
+    {
+        while ((unsigned)pNode[0x12] != nId)
+        {
+            pNode = (int*)*pNode;
+            if (pHead == pNode)
+                return;
+        }
+        char aOut[0x10];
+        sub_82400D10(aOut, pThis + 0x1C, pNode);
+        if (pFirst == pNode)
+        {
+            char* pSub = *(char**)(pThis + 0x28);
+            (*(void (**)(char*))(*(char**)pSub + 4))(pSub);
+        }
+    }
 }

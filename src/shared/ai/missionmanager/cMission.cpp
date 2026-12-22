@@ -7,6 +7,8 @@
 #include "ai/missionmanager/cMission.h"
 #include "script/cExposeObject.h"
 #include "hud/cHud.h"
+#include "gameobjectmanager/GOMManager.h"
+#include "equipment/cEquipment.h"
 extern unsigned char* g_pHud; // retail 82DE40A8
 
 Fun_Runtime::cClass* cMission::StaticCreateClass()
@@ -278,3 +280,18 @@ int cMission::AddSpawnInfoWithEquipment(const char* p1, const char* p2, int n3, 
     m_SpawnInfos.push_back(new((eMemType)38, __FILE__, 453) cMissionSpawnInfo(this, p1, p2, n3, p4, p5, p6));
     return (int)m_SpawnInfos.size() - 1;
 }
+
+// retail 822036B8 (+0x8), 82203720 (+0xC), 82203788 (+0x10)
+static void SetSpawnEquipment(char* pDest, const char* pName)
+{
+    if (*pName == '\0')
+    {
+        *(void**)pDest = 0;
+        return;
+    }
+    *(void**)pDest = GOM::g_pGameObjectManager->FindPrototype(pName, *g_pClass_cEquipment);
+}
+
+void cMissionSpawnInfo::SetEquipment1(const char* pName) { SetSpawnEquipment((char*)this + 0x8, pName); }
+void cMissionSpawnInfo::SetEquipment2(const char* pName) { SetSpawnEquipment((char*)this + 0xC, pName); }
+void cMissionSpawnInfo::SetEquipment3(const char* pName) { SetSpawnEquipment((char*)this + 0x10, pName); }

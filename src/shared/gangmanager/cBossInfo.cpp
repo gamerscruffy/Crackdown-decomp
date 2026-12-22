@@ -39,6 +39,18 @@ cBossInfo::cBossInfo(int nIndex)
     g_nUnknown82DE27F0 = 0;
 }
 
+// retail 823CB420 (deleting destructor; the three vptrs are rewritten, the marker is deleted, then the strings and base unwind)
+cBossInfo::~cBossInfo()
+{
+    if (m_pMarker)
+    {
+        // Slot 0 of the marker's vtable is its deleting destructor (the marker class is not modelled with virtuals yet).
+        typedef void (*tDeletingDtor)(cBossMarker*, int);
+        (*(tDeletingDtor**)m_pMarker)[0](m_pMarker, 1);
+        m_pMarker = 0;
+    }
+}
+
 // retail 82B241D8: static initialiser caching the class descriptor in 830811F0 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cBossInfo = cBossInfo::StaticCreateClass();
 
