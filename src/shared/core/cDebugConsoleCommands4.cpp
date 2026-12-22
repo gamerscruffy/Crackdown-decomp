@@ -10,6 +10,7 @@
 #include <wchar.h>
 #include <string.h>
 #include "fundamental/Matrix.h"
+#include "core/NetVersion.h"
 
 namespace GDb
 {

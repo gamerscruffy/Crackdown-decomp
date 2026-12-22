@@ -3,8 +3,13 @@
 #include <string.h>
 #include <deque>
 #include <algorithm>
+#include <string>
 #include "XL_cLive.h"
+#include "utility/XL_U_cUpdate.h"
 #include "../fundamental/Memory.h"
+#include "../fundamental/Timers.h"
+#include "../savegame/xenon/SG_X_cDLC.h"
+#include "../core/NetVersion.h"
 
 extern void* XL_SingletonInstance_82459BD8();
 extern void* XL_SingletonInstance_82459848();
@@ -22,6 +27,27 @@ extern void sub_8244A908(void** ppNext, void* pMap, void* pIterator);           
 extern void sub_8243B280(void* pThis, const unsigned __int64* pSessionId);
 extern void sub_8241DD68(void* pThis);
 extern char* sub_823C65A0(); // Live::cSingleton<Live::cLocalPlayer>::Instance, user index at +0x10
+extern float g_af8207092C[]; // retail 8207092C
+extern float g_af82072DDC[]; // retail 82072DDC
+int g_nQosBitsInFlight = 0;  // retail 82DE2938 PROVISIONAL name: bandwidth reserved by running QoS lookups
+extern char Vtbl_820ACF70[];
+extern char Vtbl_820ACF78[];
+extern char Vtbl_820ACF80[];
+extern char Vtbl_820ACFA0[];
+extern char Vtbl_820ACFB8[];
+extern char Vtbl_820ACFB0[];
+bool g_bUnknown82DE2927 = false; // retail 82DE2927 PROVISIONAL name
+extern bool sub_8241EC28(const char* pOther, const void* pElement); // membership test
+extern void sub_82570F68(void** ppNode); // tree iterator increment
+extern char Vtbl_820ACE38[];
+extern char Vtbl_820ACE40[];
+extern char Vtbl_820AC9CC[];
+extern char Vtbl_820ACE34[];
+extern char Vtbl_820E5958[];
+extern char* XL_SingletonInstance_82458F58();
+extern void sub_8244E458(void** ppResult, void* pVector, void* pFirst, void* pLast); // vector erase
+DWORD XL_cSession_SlotCount_82425078(void* pThis); // read twice (public and private)
+extern int sub_82459798(void* pUnknown);
 
 // stand-ins for the two session sub-objects (unmodelled); only size, ref count and ctor argument are known
 class cStandIn_8241DF40
@@ -75,6 +101,63 @@ void XL_cSession_EndUpdatingContents_8241C2A8(char* pThis)
         XL_SingletonInstance_82458CB8();
         sub_8241DC90(pThis);
     }
+}
+
+// retail 8241C380: PROVISIONAL name
+void XL_cSession_BeginCreatingSession_8241C380(char* pThis)
+{
+    Live::Log(L"Begin creating session");
+    typedef DWORD (*tGetFlags)(char*);
+    DWORD dwFlags = (*(tGetFlags**)pThis)[0x5c / 4](pThis) | 6;
+    DWORD dwPublic = XL_cSession_SlotCount_82425078((char*)XL_SingletonInstance_82459848() + 4);
+    DWORD dwPrivate = XL_cSession_SlotCount_82425078((char*)XL_SingletonInstance_82459848() + 4);
+    XOVERLAPPED* pOverlapped = (XOVERLAPPED*)(pThis + 0x68);
+    memset(pOverlapped, 0, sizeof(XOVERLAPPED));
+    DWORD dwResult = XSessionCreate(dwFlags, *(DWORD*)(sub_823C65A0() + 0x10), dwPublic, dwPrivate,
+        (ULONGLONG*)(pThis + 0x60), (XSESSION_INFO*)(pThis + 0x24), pOverlapped, (HANDLE*)(pThis + 0x20));
+    if (dwResult != ERROR_SUCCESS && dwResult != ERROR_IO_PENDING)
+    {
+        ((char*)XL_SingletonInstance_82459BD8())[4] = 0;
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pThis + 0x88) = 0;
+        *(int*)(pThis + 0x8C) = 1;
+        pThis[0x84] = 1;
+    }
+    else
+    {
+        pThis[0x84] = 0;
+        sub_8241DC90(pThis);
+    }
+}
+
+// retail 8241C5A8: PROVISIONAL name; called through a virtual base (pThis - 0x18 holds the vbtable)
+void XL_cSession_EndCreatingSession_8241C5A8(char* pThis)
+{
+    char* pBase = pThis + *(int*)(*(char**)(pThis - 0x18) + 0xc);
+    sub_8243B138(XL_SingletonInstance_82458858(), (unsigned __int64*)(pBase + 0xc));
+    Live::Log(L"End creating session");
+    pBase = pThis + *(int*)(*(char**)(pThis - 0x18) + 0xc);
+    IN_ADDR ina;
+    if (XNetXnAddrToInAddr((XNADDR*)(pBase + 0x14), (XNKID*)(pBase + 0xc), &ina) == 0)
+    {
+        char szAddress[0x400];
+        int nResult = XNetInAddrToString(ina, szAddress, sizeof(szAddress));
+        szAddress[sizeof(szAddress) - 1] = 0;
+        if (nResult != 0)
+            szAddress[0] = 0;
+        Live::Log(L"Connecting to %S (%d.%d.%d.%d)", szAddress, ina.S_un.S_un_b.s_b1, ina.S_un.S_un_b.s_b2,
+            ina.S_un.S_un_b.s_b3, ina.S_un.S_un_b.s_b4);
+        if (XNetConnect(ina) == 0)
+        {
+            sub_8241DC90(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xc) - 0x18);
+            return;
+        }
+    }
+    ((char*)XL_SingletonInstance_82459BD8())[4] = 0;
+    XL_SingletonInstance_82458CB8();
+    *(int*)(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xc) + 0x74) = 1;
+    *(int*)(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xc) + 0x70) = 0;
+    pThis[*(int*)(*(char**)(pThis - 0x18) + 0xc) + 0x6c] = 1;
 }
 
 // retail 8241C718: PROVISIONAL name; called through a virtual base (pThis - 0x20 holds the vbtable)
@@ -418,4 +501,453 @@ unsigned int XL_cSession_RetHostFlags_8241C4F0(const char* pThis)
     if (sub_82459798(*(void**)((char*)XL_SingletonInstance_82459848() + 0x5C)) != 2)
         nFlags |= 8;
     return nFlags;
+}
+
+// retail 8241D4B0: PROVISIONAL name; clears a vector once the local player is idle
+void XL_cSession_ClearPending_8241D4B0(char* pThis)
+{
+    if (*(int*)(XL_SingletonInstance_82458F58() + 8) != 0)
+        return;
+    char* pPlayer = sub_823C65A0();
+    if (*(int*)(pPlayer + 8) != 0 || *(int*)(pPlayer + 0x20) != 0)
+        return;
+    char* pInstance = XL_SingletonInstance_82458F58();
+    *(int*)(pInstance + 0x84) = 0;
+    void** ppVector = (void**)(pInstance + 0x50);
+    void* pResult;
+    sub_8244E458(&pResult, ppVector, ppVector[1], ppVector[2]);
+    sub_8241DD68(pThis);
+}
+
+// retail 8241DE38: PROVISIONAL name; reads the name and 64-bit id of the current search result (+0xA4)
+bool XL_cSession_GetResultInfo_8241DE38(const char* pThis, std::string& rName, unsigned __int64* pId)
+{
+    char* pInfo = *(char* const*)(pThis + 0xa4);
+    if (pInfo && pInfo[0x70])
+    {
+        rName.assign(*(const std::string*)(pInfo + 0x74), 0, std::string::npos);
+        *pId = *(const unsigned __int64*)(*(char* const*)(pThis + 0xa4) + 0x90);
+        return true;
+    }
+    return false;
+}
+
+// retail 8241E080: PROVISIONAL name; deleting destructor of the QoS listener (vtable 820ACE34), releases the listen
+char* XL_cSession_QosListenerDeletingDtor_8241E080(char* pThis, unsigned int nFlags)
+{
+    *(char**)pThis = Vtbl_820ACE34;
+    XNetQosListen((const XNKID*)(pThis + 8), NULL, 0, 0, XNET_QOS_LISTEN_RELEASE);
+    void* pData = *(void**)(pThis + 0x10);
+    if (pData)
+    {
+        Fun_Runtime::cMemoryBlock block(pData, (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+        *(void**)(pThis + 0x10) = NULL;
+    }
+    *(char**)pThis = Vtbl_820E5958;
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+// retail 8241E618: PROVISIONAL name; releases a QoS lookup's bandwidth and restarts its retry timer
+void XL_cSession_QosLookupReset_8241E618(char* pThis)
+{
+    pThis[0x11] = 1;
+    pThis[0x10] = 0;
+    if (pThis[0x98])
+    {
+        pThis[0x98] = 0;
+        XL_SingletonInstance_82458CB8();
+    }
+    g_nQosBitsInFlight -= 0x1000;
+    unsigned __int64 nNow = Fun_Runtime::cTimer::GetTicks();
+    *(int*)(pThis + 0xc) = 0;
+    *(unsigned __int64*)(pThis + 0xa0) = nNow;
+}
+
+// retail 8241E690: PROVISIONAL name; true when the advertised version differs from this title's DLC and net version
+bool XL_cSession_IsVersionMismatch_8241E690(const char* pThis)
+{
+    unsigned int nCaps = SaveGame::cDLC::RetInstance()->RetCapabilities();
+    unsigned int nVersion = ((nCaps << 16) | 0x8000000) | (unsigned short)g_nNetVersion;
+    return nVersion != *(const unsigned int*)(pThis + 0x48);
+}
+
+// retail 8241E1A0: PROVISIONAL name; starts a QoS lookup once the retry delay has passed and bandwidth allows
+void XL_cSession_QosLookupStart_8241E1A0(char* pThis)
+{
+    if (*(unsigned __int64*)(pThis + 0xa0) != 0)
+    {
+        unsigned __int64 nNow = Fun_Runtime::cTimer::GetTicks();
+        if (Fun_Runtime::cTimer::Ticks2Secs(nNow - *(unsigned __int64*)(pThis + 0xa0)) < g_af8207092C[0])
+            return;
+    }
+    int nBits = g_nQosBitsInFlight + 0x1000;
+    if ((unsigned int)nBits > 0x4000)
+        return;
+    g_nQosBitsInFlight = nBits;
+    XL_SingletonInstance_82458CB8();
+    XNQOS** ppQos = (XNQOS**)(pThis + 0x94);
+    pThis[0x98] = 1;
+    if (*ppQos)
+        XNetQosRelease(*ppQos);
+    *(void**)(pThis + 0x88) = pThis + 0x54;
+    *(void**)(pThis + 0x8c) = pThis + 0x4c;
+    *(void**)(pThis + 0x90) = pThis + 0x78;
+    if (XNetQosLookup(1, (const XNADDR**)(pThis + 0x88), (const XNKID**)(pThis + 0x8c), (const XNKEY**)(pThis + 0x90),
+            0, NULL, NULL, 8, 0x1000, 0, NULL, ppQos) != 0)
+        XL_cSession_QosLookupReset_8241E618(pThis);
+    else
+        *(int*)(pThis + 0xc) = 1;
+}
+
+// retail 8241E2A8: PROVISIONAL name; destructor of the QoS lookup object (cUpdate at +0, ref-counted base at +4)
+void XL_cSession_QosLookupDtor_8241E2A8(char* pThis)
+{
+    *(char**)pThis = Vtbl_820ACE38;
+    *(char**)(pThis + 4) = Vtbl_820ACE40;
+    if (*(XNQOS**)(pThis + 0x94))
+        XNetQosRelease(*(XNQOS**)(pThis + 0x94));
+    if (pThis[0x98])
+        XL_SingletonInstance_82458CB8();
+    if (*(int*)(pThis + 0xc) == 1)
+        g_nQosBitsInFlight -= 0x1000;
+    typedef std::string tString;
+    ((tString*)(pThis + 0x1c))->~tString();
+    *(char**)(pThis + 4) = Vtbl_820E5958;
+    *(char**)pThis = Vtbl_820AC9CC;
+    Live::cUpdateManager::Instance().Remove((Live::cUpdate*)pThis);
+}
+
+// PROVISIONAL name: network message stream (slot 1 writes, slot 2 reads)
+class cStandIn_LiveStream
+{
+public:
+    virtual ~cStandIn_LiveStream();
+    virtual void Write(const void* pData, int nSize);
+    virtual void Read(void* pData, int nSize);
+};
+
+// retail 8241EBB8: PROVISIONAL name; reads one player record
+void XL_cSession_ReadPlayer_8241EBB8(sSessionPlayer* pPlayer, cStandIn_LiveStream* pStream)
+{
+    pStream->Read(&pPlayer->m_bUnknown04, 1);
+    pStream->Read(&pPlayer->m_xuid, 8);
+}
+
+// retail 8241F7D0: PROVISIONAL name; reads a 64-bit id into +8
+void XL_cSession_ReadId_8241F7D0(char* pThis, cStandIn_LiveStream* pStream)
+{
+    unsigned __int64 nId;
+    pStream->Read(&nId, 8);
+    *(unsigned __int64*)(pThis + 8) = nId;
+}
+
+// retail 8241F820: PROVISIONAL name; writes the 64-bit id at +8
+void XL_cSession_WriteId_8241F820(const char* pThis, cStandIn_LiveStream* pStream)
+{
+    unsigned __int64 nId = *(const unsigned __int64*)(pThis + 8);
+    pStream->Write(&nId, 8);
+}
+
+// retail 8241ECC0: PROVISIONAL name; true when the two player lists differ
+bool XL_cSession_PlayerListsDiffer_8241ECC0(const char* pThis, const char* pOther)
+{
+    if (*(const int*)(pThis + 0x14) != *(const int*)(pOther + 0x14))
+        return true;
+    tSessionPlayers& players = *(tSessionPlayers*)(pThis + 4);
+    for (tSessionPlayers::iterator it = players.begin(); it != players.end(); ++it)
+    {
+        if (!sub_8241EC28(pOther, &*it))
+            return true;
+    }
+    return false;
+}
+
+// retail 8241F078: PROVISIONAL name
+bool XL_cSession_PlayerListsMatch_8241F078(const char* pThis)
+{
+    if (g_bUnknown82DE2927)
+        return true;
+    if (*(const int*)(pThis + 0x70) != 0)
+        return false;
+    return !XL_cSession_PlayerListsDiffer_8241ECC0(pThis + 0x10, pThis + 0x28);
+}
+
+// retail 8241ED90: PROVISIONAL name; writes the player count and each record
+void XL_cSession_WritePlayers_8241ED90(char* pThis, cStandIn_LiveStream* pStream)
+{
+    int nCount = *(int*)(pThis + 0x14);
+    pStream->Write(&nCount, 4);
+    tSessionPlayers& players = *(tSessionPlayers*)(pThis + 4);
+    for (tSessionPlayers::iterator it = players.begin(); it != players.end(); ++it)
+    {
+        typedef void (*tWrite)(void*, cStandIn_LiveStream*);
+        sSessionPlayer* pPlayer = &*it;
+        (*(tWrite**)pPlayer)[1](pPlayer, pStream);
+    }
+}
+
+// retail 8241EE50: PROVISIONAL name; reads the player list
+void XL_cSession_ReadPlayers_8241EE50(char* pThis, cStandIn_LiveStream* pStream)
+{
+    unsigned int nCount;
+    pStream->Read(&nCount, 4);
+    tSessionPlayers& players = *(tSessionPlayers*)(pThis + 4);
+    players.clear();
+    while (*(unsigned int*)(pThis + 0x14) < nCount)
+    {
+        sSessionPlayer player;
+        *(char**)&player.m_Unknown00 = Vtbl_820ACF70;
+        pStream->Read(&player.m_bUnknown04, 1);
+        pStream->Read(&player.m_xuid, 8);
+        players.push_back(player);
+    }
+}
+
+// retail 8241EA60: PROVISIONAL name; erases entries whose pending state has timed out
+void XL_cSession_ExpireEntries_8241EA60(char* pThis)
+{
+    unsigned __int64 nNow = Fun_Runtime::cTimer::GetTicks();
+    bool bErased;
+    do
+    {
+        char* pHead = *(char**)(pThis + 8);
+        void* pNode = *(void**)pHead;
+        bErased = false;
+        while (pNode != pHead)
+        {
+            char* pEntry = (char*)pNode;
+            if (*(unsigned int*)(*(char**)(pEntry + 0x5c) + 8) == 1
+                && Fun_Runtime::cTimer::Ticks2Secs(nNow - *(unsigned __int64*)(pEntry + 0x50)) > g_af82072DDC[0])
+            {
+                void* pNext;
+                sub_8244A908(&pNext, pThis + 4, pNode);
+                bErased = true;
+                break;
+            }
+            sub_82570F68(&pNode);
+        }
+    } while (bErased);
+}
+
+// retail 8241F970: PROVISIONAL name; destructor of a state object with virtual bases (vbtable at +8)
+void XL_cSession_StateDtor_8241F970(char* pThis)
+{
+    *(char**)pThis = Vtbl_820ACFB8;
+    *(char**)(pThis + (*(int**)(pThis + 8))[1] + 8) = Vtbl_820ACFB0;
+    int nOffset = (*(int**)(pThis + 8))[1];
+    *(int*)(pThis + nOffset + 4) = nOffset - 0x64;
+    void* pData = *(void**)(pThis + 0x40);
+    if (pData)
+    {
+        Fun_Runtime::cMemoryBlock block(pData, (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+    }
+    *(char**)pThis = Vtbl_820E5958;
+}
+
+// retail 8241EF00: PROVISIONAL name; constructor of the player-list state object (vtable 820ACF80, vbtable at +8)
+char* XL_cSession_PlayerStateCtor_8241EF00(char* pThis, int nUnknown, const sSessionPlayer* pPlayer)
+{
+    *(char**)pThis = Vtbl_820ACF80;
+    *(int*)(pThis + 4) = 0;
+    *(char**)(pThis + (*(int**)(pThis + 8))[1] + 8) = Vtbl_820ACFA0;
+    int nOffset = (*(int**)(pThis + 8))[1];
+    *(int*)(pThis + nOffset + 4) = nOffset - 0xbc;
+    for (int i = 0; i < 2; ++i)
+    {
+        char* pList = pThis + 0x10 + i * 0x18; // { vtbl, deque }
+        memset(pList + 8, 0, 0x10);
+        *(char**)pList = Vtbl_820ACF78;
+    }
+    *(int*)(pThis + 0x44) = 1;
+    *(int*)(pThis + 0x40) = 0;
+    *(int*)(pThis + 0x4c) = 1;
+    *(int*)(pThis + 0x48) = 1;
+    *(int*)(pThis + 0x50) = 2;
+    *(int*)(pThis + 0x54) = 2;
+    *(char**)(pThis + 0x60) = Vtbl_820ACF70;
+    *(char**)(pThis + 0xb0) = Vtbl_820ACF70;
+    *(int*)(pThis + 0x58) = nUnknown;
+    pThis[0x64] = pPlayer->m_bUnknown04;
+    *(unsigned __int64*)(pThis + 0x68) = pPlayer->m_xuid;
+    *(int*)(pThis + 0x70) = 0;
+    pThis[0x74] = 0;
+    pThis[0xa8] = 1;
+    return pThis;
+}
+
+// retail 82425078: PROVISIONAL name; slot count for the game type of the object at +0x40
+DWORD XL_cSession_SlotCount_82425078(void* pThis)
+{
+    switch (sub_82459798(*(void**)((char*)pThis + 0x40)))
+    {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        return 2;
+    case 5:
+    case 6:
+    case 7:
+        return 0x10;
+    default:
+        return 1;
+    }
+}
+
+struct sPeerAddressData { unsigned char m_Data[0x24]; }; // XNADDR
+struct sPeerKeyID { unsigned char ab[8]; };              // XNKID
+extern int sub_82929400(const void* pXnAddr, const void* pKeyID, void* pInAddr); // XNetXnAddrToInAddr
+extern void sub_829295F8(void* pHandle);
+extern void* sub_82459568();
+extern bool sub_8243F4F0(void* pManager);
+extern bool g_bUnknown82DE3F1F;
+extern char* g_pUnknown82DE3F3C;
+
+// PROVISIONAL name: resolves a peer's secure address (+0x34) from its XNADDR (+5) and key ID (+0x29)
+void XL_cSession_ResolvePeer_8243ADF0(char* pThis, const void* pXnAddr, const sPeerKeyID* pKeyID)
+{
+    memcpy(pThis + 5, pXnAddr, sizeof(sPeerAddressData));
+    *(sPeerKeyID*)(pThis + 0x29) = *pKeyID;
+    pThis[4] = sub_82929400(pThis + 5, pThis + 0x29, pThis + 0x34) == 0;
+}
+
+// PROVISIONAL name: releases the request handle at +0xC while the state is 1 or 2
+void XL_cSession_Release_8243BF00(char* pThis)
+{
+    if ((unsigned)(*(int*)(pThis + 8) - 1) < 2)
+    {
+        sub_829295F8(*(void**)(pThis + 0xC));
+        *(int*)(pThis + 8) = 3;
+    }
+}
+
+// PROVISIONAL name
+bool XL_cSession_CanStart_82442428()
+{
+    return sub_8243F4F0(sub_82459568()) && !g_bUnknown82DE3F1F && g_pUnknown82DE3F3C
+        && *(int*)(g_pUnknown82DE3F3C + 0x1320) != 0;
+}
+
+extern void* XL_SingletonInstance_82458858();
+extern bool sub_8243AEF8(void* pManager, const char* pSessionInfo);
+extern int sub_829293E0(const void* pKeyID, const void* pKey); // XNetRegisterKey
+extern char* sub_82445AA8(void* pMap, const class XL_cPeerAddress& key); // std::map operator[]
+
+// PROVISIONAL name: a registered peer's address, built from an XSESSION_INFO
+// (session ID at +0, host XNADDR at +8, key exchange key at +0x2C)
+class XL_cPeerAddress
+{
+public:
+    XL_cPeerAddress(const char* pSessionInfo, bool bRegister);
+    virtual ~XL_cPeerAddress()
+    {
+        if (m_bValid)
+            m_bValid = false;
+    }
+    XL_cPeerAddress& operator=(const XL_cPeerAddress& other);
+
+    bool m_bValid;                    // +4
+    sPeerAddressData m_Address;       // +5
+    sPeerKeyID m_KeyID;               // +0x29
+    unsigned long m_InAddr;           // +0x34
+};
+
+XL_cPeerAddress::XL_cPeerAddress(const char* pSessionInfo, bool bRegister)
+{
+    if (bRegister)
+    {
+        char* pManager = (char*)XL_SingletonInstance_82458858();
+        if (!sub_8243AEF8(pManager, pSessionInfo))
+        {
+            sub_829293E0(pSessionInfo, pSessionInfo + 0x2C);
+            *(int*)(sub_82445AA8(pManager + 4, XL_cPeerAddress(pSessionInfo, false)) + 0x10) = 1;
+        }
+    }
+    XL_cSession_ResolvePeer_8243ADF0((char*)this, pSessionInfo + 8, (const sPeerKeyID*)pSessionInfo);
+}
+
+XL_cPeerAddress& XL_cPeerAddress::operator=(const XL_cPeerAddress& other)
+{
+    if (!other.m_bValid)
+    {
+        m_bValid = other.m_bValid;
+    }
+    else
+    {
+        m_bValid = true;
+        m_InAddr = other.m_InAddr;
+        m_Address = other.m_Address;
+        m_KeyID = other.m_KeyID;
+    }
+    return *this;
+}
+
+extern void sub_8244BFE8(char** ppNode); // std::map iterator increment
+extern int sub_82418938(void* pInstance);
+struct sSessionRequest
+{
+    __int64 m_Unknown00;
+    char* m_pOwner;
+    int m_Unknown0C;
+};
+extern void sub_82449DC8(void* pQueue, const sSessionRequest& request);
+
+// PROVISIONAL name: is there a registered peer with this session's host address in a live state?
+bool XL_cSession_HasPeer_8243AEF8(char* pManager, const char* pSessionInfo)
+{
+    char* pHead = *(char**)(pManager + 8);
+    for (char* pNode = *(char**)pHead; pNode != pHead; sub_8244BFE8(&pNode))
+    {
+        const XL_cPeerAddress& peer = *(const XL_cPeerAddress*)(pNode + 0xC);
+        bool same = peer.m_bValid && memcmp(&peer.m_Address, pSessionInfo + 8, sizeof(sPeerAddressData)) == 0;
+        if (same && *(int*)(pNode + 0x54) != 0)
+            return true;
+    }
+    return false;
+}
+
+// PROVISIONAL name
+bool XL_cSession_IsReady_8243F4F0(char* pThis)
+{
+    if (sub_82418938(sub_823C65A0()) == 0)
+        return false;
+    if (!g_pUnknown82DE3F3C)
+        pThis[0x120] = 0;
+    if (pThis[0x120])
+        return false;
+    if (!pThis[0x20])
+    {
+        sSessionRequest request;
+        request.m_Unknown00 = 0;
+        request.m_Unknown0C = 0;
+        request.m_pOwner = pThis + 4;
+        sub_82449DC8(pThis + 0x50, request);
+        pThis[0x20] = 1;
+        return false;
+    }
+    return *(int*)(pThis + 0x1C) != 0;
+}
+
+extern const int g_aUnknown82070C10[];
+
+struct sSessionIdEntry { int m_Unknown00; char* m_pObject; };
+
+// PROVISIONAL name: the object registered for a slot type (its ID is at +8)
+char* XL_cSession_FindObject_82442658(void* pUnused, int nType)
+{
+    int id = g_aUnknown82070C10[nType];
+    sSessionIdEntry* pEntry = *(sSessionIdEntry**)(*(char**)((char*)sub_82459568() + 0x1C) + 0xC);
+    for (; pEntry != *(sSessionIdEntry**)(*(char**)((char*)sub_82459568() + 0x1C) + 0x10); ++pEntry)
+    {
+        if (*(int*)(pEntry->m_pObject + 8) == id)
+            return pEntry->m_pObject;
+    }
+    return 0;
 }

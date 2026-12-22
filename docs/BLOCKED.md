@@ -612,3 +612,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 8249CE38 HK_MEMORY%03d dump command: owner unknown, uses CtorVT46820 (8294EF20) + vtable slot on 82D1AEE8; skipped
 821C9B58 cStandInParentPoiNode::Load: custom vector (821D3138/821D2FB8/821D2E98) and stream type unmodeled
 - 82534740 console "playback": 2280 B, wide-string path search loop with unmodelled helpers; 8256F640: registered without a command name.
+- 8242A580 / 8242A2E8 (XL_cStatistics enumerators): inline aligned buffer allocation with an unmodelled functor.
+- 8241C078, 8241D068, 8241DF40, 8241EFD8, 82424FF8 (XL_cSession area): unmodelled virtual-inheritance ctor/functor/stream/deque types.
+- 8241F0F8, 8242B600, 82420528, 82426480 (XL containers): STL internals or unknown base ctor.

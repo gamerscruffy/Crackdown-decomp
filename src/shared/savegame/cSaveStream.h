@@ -28,6 +28,22 @@ public:
             m_nChunkSize += sizeof(value);
         }
     }
+    void WriteUInt64(unsigned __int64 value)           // PROVISIONAL name; inlined
+    {
+        if (m_bValid)
+        {
+            Write_Direct(&value, sizeof(value));
+            m_nChunkSize += sizeof(value);
+        }
+    }
+    template<class T> void WriteValue(T value)         // PROVISIONAL name; inlined
+    {
+        if (m_bValid)
+        {
+            Write_Direct(&value, sizeof(value));
+            m_nChunkSize += sizeof(value);
+        }
+    }
     void WriteBool(const bool value);                  // retail 8254D738
     void WriteReal(float value);                       // retail 8254D788
     void WriteString(const Fun_Runtime::cString& string); // retail 8254D7D8

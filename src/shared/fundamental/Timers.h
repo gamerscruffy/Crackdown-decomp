@@ -34,6 +34,7 @@ public:
     {
         return (float)nTicks * m_fInvTimerFreq;
     }
+    static unsigned __int64 GetTimerFreq() { return m_TimerFreq; } // PROVISIONAL name
 
 private:
     static unsigned __int64 m_TimerFreq;         // retail 82DE2668
