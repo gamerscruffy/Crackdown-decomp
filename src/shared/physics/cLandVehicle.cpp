@@ -142,3 +142,66 @@ void* cLandVehicle_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+extern void sub_824D5B38(void* pThis);
+extern void sub_824E29E8(void* pThis, int nIndex, float fDt);
+extern void sub_825B8D80(void* pObj, float fValue);
+extern float g_f820722CC;   // 1.0f
+
+// retail 824C7FE8 (PROVISIONAL name): per-frame update. Runs the virtual update slots, ticks each wheel/part of the
+// profile list, then ping-pongs a 0..1 blend value (+0x17D0, rate from +0x17CC) and pushes it to one of two objects.
+void cLandVehicle_Update(char* pThis, float fDt)
+{
+    void** vt;
+    char* pSub = pThis + 0x2D0;
+    (*(void (**)(void*))(*(char**)pSub + 8))(pSub);
+    vt = *(void***)pThis;
+    ((void (*)(void*))vt[0x2AC / 4])(pThis);
+    sub_824D5B38(pThis);
+    ((void (*)(void*, float))(*(void***)pThis)[0x584 / 4])(pThis, fDt);
+    ((void (*)(void*))(*(void***)pThis)[0x5A8 / 4])(pThis);
+    if (*(unsigned char*)(pThis + 0xBB) & 2)
+        ((void (*)(void*, float))(*(void***)pThis)[0x570 / 4])(pThis, fDt);
+
+    char* pBlock = pThis + 0x1244;
+    if (*(int*)(pBlock + 0x12C) != 0 && *(int*)(*(char**)(pBlock + 0x12C) + 0x146C) != 0)
+    {
+        for (int i = 0; ; ++i)
+        {
+            char* p1C = *(char**)(*(char**)(*(char**)(pBlock + 0x12C) + 0x146C) + 0x1C);
+            int nCount = p1C ? *(unsigned char*)(p1C + 0x20) : 0;
+            if (i >= nCount)
+                break;
+            sub_824E29E8(pBlock, i, fDt);
+        }
+    }
+
+    if (((char (*)(void*))(*(void***)pThis)[0x51C / 4])(pThis) == 0)
+        return;
+
+    float fRate = *(float*)(pThis + 0x17CC);
+    float f = *(float*)(*(char**)(pThis + 0x98) + 0x28C) * fRate * fDt + *(float*)(pThis + 0x17D0);
+    *(float*)(pThis + 0x17D0) = f;
+    if (f > g_f820722CC || f < g_f820722DC)
+    {
+        float fClamp = 0;
+        if (f > g_f820722CC)
+            fClamp = g_f820722CC;
+        else
+        {
+            *(int*)(pThis + 0x17C8) = (*(int*)(pThis + 0x17C8) == 0);
+            fClamp = g_f820722DC;
+        }
+        *(float*)(pThis + 0x17D0) = fClamp;
+        *(float*)(pThis + 0x17CC) = -fRate;
+    }
+    void* pTarget;
+    if (*(int*)(pThis + 0x17C8) == 0)
+        pTarget = *(void**)(pThis + 0x1744);
+    else if (*(int*)(pThis + 0x17C8) == 1)
+        pTarget = *(void**)(pThis + 0x1748);
+    else
+        return;
+    if (pTarget)
+        sub_825B8D80(pTarget, *(float*)(pThis + 0x17D0));
+}

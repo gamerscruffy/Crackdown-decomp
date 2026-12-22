@@ -675,3 +675,115 @@ std::map/set/list/deque template instances (0x82445000-0x8244F800, e.g. 82448200
 - 82164A50 (UsePOI attr reader; unnamed import thunks 82690BC0/82ABD120/82AB5EA8, owner unknown), 821E8058 (cAIEvent subclass RetDebugString w/ ' Toucher: ', class name unevidenced): skipped.
 - 821FE830 (10x0x100 wsprintfW buffer init, member of cRaceMission at +0xA00, base chain unmodeled): skipped.
 - 821E7D50 (Amount/Type RetDebugString, likely cDamageEvent, vtable 820E8058 slot unverified; xref.py found no vtable ref): skipped with 821E8058.
+- ScriptGlue.cpp (src/shared/script) is an invented grab-bag name. Retail glue thunks (8217B2xx-8217FCxx) are instantiations of the cMethodFunctor_{0..7}Arg / cConstMethodFunctor templates (source_paths.txt: shared\script\exposure\*.h) registered via cMethodInstanceRegistrar/cGlobalRegistrar/cRegistrar. Migrate by modeling those functor templates; append nothing more to ScriptGlue.cpp until then.
+- cMissionManager ctor 822024E8: class (base 821FF868, vtables 82084150/820840FC, global 82DE23C8) not modeled in src.
+- 82448F48 (deque<8-byte virtual elem> pop_front, caller 82434090 unowned): owner file unknown.
+- 82449BF0 (vector<0xB0 elem>::clear/erase tail, caller Live::cMonitorPlayer::Update 82437518 + 82449948): template instantiation, element type unmodeled.
+- 82449DC8 (deque push_back 16-byte elem via cMemoryBlock inline alloc, caller XL_cSession_IsReady): allocator inline not modeled.
+- 82438410 (leaderboard-ish weight accumulator, caller 824389E0 unowned): no owner evidence.
+- 8244A4F0 (vector<bool>::push_back, caller 8243F640): needs iterator temporaries from 82453F80/824564D0.
+- 8244B4D8 (priority_queue pop with iterator temps, caller XL_cBillboard): temporaries unmodeled.
+- 82612130 (builds L"Idle %s" label string, string class _Tidy): no caller/owner evidence.
+- XUIFE_S_M_cIslandController (82639970 area; 8263AF70 boss-name button lookup, 8263B148): class not modeled.
+- 82618230 XUIFE_G_cServer ctor: two stack temps copied via sub_8260F658 (type/size unknown, param_2+8), virtual-base vtables 820E73E8/820E7380; needs the request type modeled.
+- 82641DB8 XUIFE_S_G_cGarage ctor: cMemoryBlock temps, wstring assign, 3-element observer array loop, cHud::PostMessage; too entangled.
+- 82646C60 cLeaderboardList: stack temp for 8267FBE0/82697740 unknown type; skipped.
+- 82670330 cAbsorbtion: inlined wstring temps (sub_82435A58/82382308/8213C1C0) + cLocalisedString; skipped.
+- 82166368 cTraversalCallback: inlined cMemoryBlock allocator + vmsum3 float; skipped.
+- 821C2608 cNavigationManager ctor: std::list inserts via 827133F8/82552BC0 with temps; 82214BA0 cAnimEventSequence: Ghidra garbage, needs asm.
+- 82209180 cRooftopRaceMission: vector push_back with stack temp (821EB298) + vec4 copy; skipped.
+- 82192520 cMoveAgent/cBrainState: inlined cRandGen LCG + trapWord modulo; skipped.
+- 823FC580 HUD ctor (400x 0x480-byte sub-objects, timer 820A7AF0): owner unknown (HUD_cTimer.h is only the inlined timer); no owner file evidenced.
+- 82418F80 cPreference: wstring temps + list insert (8244C120) + Name(); skipped.
+- 823434E8 cCrowdPhysicsManager: VMX cross-product/compare intrinsics; skipped.
+- 82348138: vehicle damage-morph entry (callers 82347xxx, cVehicle_ReleaseEntries 823485C0); cDamageMorphManager hint is a string only, owner class not evidenced.
+- 82437940 cMonitorPlayer enumerate: inline cMemoryBlock dealloc + XPresenceCreateEnumerator; skipped.
+- 8243AFE8 cAddress: list iterator advance via 8244BFE8 with temp; not modeled.
+- 82312548 cStateMachine2 state exit: stack arg for 822D68A8 + DAT_82E52AA9 state ptr unknown.
+- 827120B8/827123F0 cResourceManager: unclear arg list (6 args + stack out), vtbl+0xC load; needs asm.
+82714EB0 attributehandlerstrfuncs: stack-built alloc-descriptor objects (vtbls 8209EE94/54/74) + inlined wstring 8213BC38; unmodeled
+8273A798 FrondEngine ctor: inlined std::string temp (8213B778) + dtor check; unmodeled
+82741B88/82741CB8/82741D40/82741E68 Newran: throw std::logic_error via _CxxThrowException, no EH precedent; unmodeled
+821BA138 cVehicleSensing: unmodeled base ctor 824E8FF8 + virtual w/ stack out-params; 82188E40 std::ios_base init (stdlib, unmodeled)
+822ECED0 cBaseActionIF: VMX vmulfp128/lvlx vector math + many untyped virtual slots; blocked
+823FB248 XL_cGamerTile.h inline: this is a 0x2678+ object (unmodeled owner), callback 823FB320; blocked
+82572670 map node builder (owner of the map at 82571348/82570280 unknown; no evidenced file)
+82616728 XUIFE_G_cServer: shared-tail fragment using caller's frame (param_1-0x164 locals); not a standalone function
+Memory.h-hinted 8271xxxx-8273xxxx (e.g. 827373A8): std::vector<0x30-byte elem> template helpers with no evidenced owner file
+82AAB018 hkBsdSocket::connect: sockaddr build (829297A0 inet_addr-style) + unmodeled socket class; 829F2C58 hkVisualDebugger: mixed 64-bit fields + 829F2B10 args unknown
+82B65880/82B65990/82B659F0/82B65AB0: atexit dtors for global vectors (FunFree of 82D02030 etc.); owning translation unit unevidenced
+82446780, 82446D70: std::vector erase/clear template instances (cFriendList callers); no owner file, need vector member typedef
+82448F48: std::deque pop_front instance (caller 82434090); no owner file
+8244B4D8: priority_queue RefPtr pop_heap instance (XL_cBillboard caller); template, no owner
+8244EBE0: std::deque dtor/clear instance (cStatistics callers); no owner
+82539268: RX2 asset-pack lookup (list 82DE4FA0, name +0x10); owner file unknown
+825604B0: LuaCallStack.txt dump (wstring global 8306F3E4, logger 82DE403C); owner file unknown
+8256EC88, 8256ED58: subtitle parser number conversion with wstring temps; blocked on wstring inlines
+82584148: VoA subtitle start (cString temp + ST_cInterface); blocked on string temp
+826A6570: startup string -> static vector assign (831A4650); string temp
+826DA268 and other 826Dxxxx-826Fxxxx Xui:: runtime (XuiElement register etc.): XDK xuirun library code, writing it gives LNK1169 (see learning 2026-12-14)
+82A24608, 82A0E8E8, 82A106F0, 82A2EC00, 82A30DC8, 82A6F050: Kynapse RawData property loaders; depend on unmodeled 82A231B0 (1064B)/82A18768 and no owner files
+82164A50: UsePOI attribute parse (Kynapse/Game XML), no owner
+82312548: character state exit (callers 82311EF0/823124D0); state class owner unknown
+823434E8: VMX plane test (cCrowdPhysicsManager)
+- 8254A800 (bastream, 292 B): inlined cFile::Open/ReadFile/GetFileSizeEx file-load with cFile temp + stack locals; Ghidra output garbled (params misdetected); needs asm pass.
+- 8254A028 (240 B): std::vector<unsigned>::resize template instance (calls 825FB928 insert-n); no owner file.
+- 8254C3F8 (128 B): fmod-based degree delta normalize (-180..180), 6 callers in 8228xxxx; no owner file evidenced.
+- 82418F80/82419108 (XL_cPreference): inlined std::wstring temps + std::list insert (8244C120) + subscriber alloc; no owner for string/list instances.
+- 82166368 (cTraversalCallback): vmsum3fp128 + vector subtract VMX intrinsics.
+- 8238DD00 (cCharacterInterface): iterates GameManager (DAT_82de27e4) 16-entry slot arrays with frame-linked loop; GameManager layout unmodeled.
+- 823FB248 (XL_cGamerTile.h): member of an unmodeled screen class (+0x2D8 flag, +0x2678 handle), not cGamerTile itself.
+- 82714EB0 (attributehandlerstrfuncs): needs AllocateNormalForced with size from a field + inlined std::string temp (8213BC38) + factory 8270E560.
+- 8273A798 (FrondEngine): inlined std::string temp (8213B778/82381778) around CIdvBezierSpline ctor.
+- 82670408 (XUIFE_S_SI_cAbsorbtion): vector<entry>::erase/push_back instances (82452E40/8267FBE0) + observer-set Add with member-function pointer.
+82676160 XUIFE_S_M_cMusic ctor: virtual-base class (vbase offset via vtbl+4, 82627528 base ctor) unmodeled
+82691400 SG_X_cSelectDevice.h inline (SetListener-style; 12-byte struct args x2, 0x24 listener vtbl 820E69B4): header-only inline emitted in caller 82674040's module; no owner cpp until that screen is identified
+823434E8 cCrowdPhysicsManager: VMX (vmsum3fp/vperm) plane test
+82334C98 crowdCacheRTW: VMX + global scratch table
+8229EC68 cCharacter (Init-phase): hidden-return struct, offsets 0x1354/0x1070/0x1430 unmodeled in cCharacter.h
+823DBB28 HUD element ctor w/ embedded timer (callback 823DC188, HUD_cTimer.h line 0x1E7): owner class file unidentified
+823E8280 HUD_cObserver.h ctor (string temps, font): header-inline ownerless
+824F0610 cPathPhantomManager: inlined intrusive-list unlink/relink via stack temp w/ vtbl 8207B734/820E5958; needs list node template
+- 8247D8E0 cPhantomBody: VMX vector add in the no-body branch (vectorAddFloatingPoint), not expressible.
+- 824CCA98 cLandVehicle: VMX (vsub/vmsum3fp128) distance test, not expressible.
+- 824E91E8 cObjectPathPhantom: inlined intrusive list splice + vector-register args, not modeled.
+- 82506610 / 82506700 helicam .hrep record open: no owner file evidenced (only called by ConsoleCmd_recordhelicam); logic is OutputDir+LogFiles\+name_RunNum+.hrep -> cFile::OpenForWrite(82C62B20).
+- 825431D8: XL_cGamerTile.h inline (AgentSkills.sav), no owner file.
+- 82599120 cRouteData: VMX normalize (vmsum3/vmul), not expressible.
+- 825B8F30 cGlobalLightManager: vector-register args with uninitialised stack lanes, not modeled.
+82428EC0: inlined virtual-base ctor (0x28 obj, vbase offsets), classes unmodeled
+8241CDF8: inlined virtual-base ctors (cSession player state objects)
+8241E8A0: map find-or-insert with inlined session-info object ctor
+826A8940: stack-built cFile/allocator objects (vtables 8209EE54/94/74) unmodeled
+82722088: SpeedTree camera-change check with packed 64-bit vec3 stores and uninitialised lanes
+82618FC0: XUIFE_G_cServer entry ctor with virtual base (vtable 820E7070), class unmodeled
+82599A58: route loader, parse loop with wcscmp tokens and float lanes, 648 B; research cap
+821BA138: virtual call with out-ptr + 4 floats + int arg (ABI slot mapping unclear)
+821C2608: cNavigationManager ctor with inlined bases/lists, class barely modeled
+82439DD8: XL_cStorage save node insert with inlined list<T> too-long throw
+824C3828: cRigidBodyProfile event send with inlined RWS message scope
+824B2C60: cRigidBodyProfile loop with inlined wstring temporaries and RWS event
+825F4410: shader define-list string builder (inlined strcat), no owner file evidenced
+821E8058: cAIEvent subclass RetDebugString (' Toucher: '), owning event class not evidenced
+ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instantiations (member-pointer thunks); no owner source file, ABI of float args unclear
+82348138: vehicle damage slot update with 3 unmodeled callees (823A3620/823A0580/823A0430) and double args; owner class unclear
+823CFA68/823CFCC0/823D1D30/823D5D38: HUD component config parse (opacity/position/size/colour) vtable-only, owning HUD class not evidenced
+8263FE48: map icon ctor with VMX 16-byte vector copy
+- 82664068: screen ctor (hostButton/joinButton), screen class/owner file not evidenced (only caller MakeScreenObject_8268F498)
+- 82641DB8, 82641C80, 826547B0, 826A8940, 8267AA68: inlined list/ref-count/cFile/hash helpers with unmodeled types; skipped
+- 82713D08, 8273A798 done; 82418F80, 82428EC0, 823434E8: inlined list/virtual-base ctor/VMX; skipped
+- 826115B8, 82611690: unknown vector helper args / ambiguous this; 82611B40 deleting dtor (DeletingDestructors.cpp grab-bag); skipped
+- 824E91E8, 824E9068, 824E9750: path phantom class unmodeled / float arg mapping; skipped
+- 8241E8A0, 82396F38, 82334C98: inlined map insert/long loops/VMX; skipped
+- 8225B4F0, 8271DDA0, 82726178, 821BA138, 82679D28, 82618FC0, 82618230: owner not evidenced / ABI-exception-virtual-base blockers (xwb bank loader, SpeedTree +0x3160 setter, branch-data parser, vehicle sensing alloc, observer loop, cServer ctors)
+- 823DB150 (HUD skills level-up timer init), 82283208/822833E0/82280630 (wstring/music-parse templates), 82282D48 (lua thunk): owner not evidenced
+- 8247B738, 8247BE80, 8247C158 (PerformanceScaler ini save/load/console), 8245F520, 8242B600, 82312548: owner file not evidenced
+- 826DC4A8 (XuiNavButtonElement ObjectProc get/set 0x803/0x804): defining XuiNavButtonElement::ObjectProc in src/xui/XuiClassRegister.cpp compiles but the link fails with LNK1169 multiply defined symbols; reverted. Body: 0x803 copies m_p04/m_08&1/m_0C/m_10 to msg data, 0x804 XuiCopyString(&m_p04,data[1]) then stores flags.
+- 82A24608, 82A2EC00, 82A0E8E8, 82A106F0 and other Kynapse RawData readers (82A..): owning Kynapse class not evidenced per function (generic slot-0x14 / 82A18768 pattern)
+- 82959520, 82959600, 82960588, 82960680, 8296BBB8-8296BE30, 829785E0, 82978748 etc (Havok collision agent timer-scope methods, Tt* names): owner Havok class per function not evidenced; mftb timer pattern unmodeled
+- 82164A50 (UsePOI property parser), 82188E40, 821E8058, 821FE830, 82A46640: owner class not evidenced (no source siblings).
+- 823DB218, 823DB2C0, 823DB908, 823DF300, 823DF3E8, 823E1600 (HUD skills/box config readers): owner class not evidenced (no src siblings), string-template inlines.
+- 82539268, 824C47A8: owner not evidenced (asset-type registry list walk with inlined strcmp).
+- 826547B0, 82667238, 82612130, 82662C80: XUIFE ctors with inlined list/string/stack-object locals and virtual-base init; deferred.
+- Havok 82952838, 8295CF88, 82963C70..829FA8B8 (hkArray name-record ctors / stat walkers): owner not evidenced.
+- 82166368, 823434E8, 82599120 (VMX); 82418F80, 82419108 (inlined list/string).

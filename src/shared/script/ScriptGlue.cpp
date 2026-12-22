@@ -526,6 +526,7 @@ extern "C" double lua_tonumber(lua_State* L, int nIndex);
 extern "C" int lua_toboolean(lua_State* L, int nIndex);
 extern "C" const char* lua_tostring(lua_State* L, int nIndex);
 extern int g_aGlueResults_82BAAE84[2];
+extern int* ExposeGetIntVector3(int* pOut, int a, int b, lua_State* L, int idx); // retail ExposeHelper.cpp
 extern int g_aGlueResults_82BADCD4[2];
 extern int g_aGlueResults_82C636E0[2];
 
@@ -1965,4 +1966,202 @@ void ScriptGlue_8217F7F0(sGlueBinding* pThis, lua_State* L)
     float aResult[4];
     pFn(aResult, (int)fArg);
     ExposePushVector3(L, aResult);
+}
+
+// retail 8217BC70: member method taking an integer (arg 2) and a number (arg 3)
+int ScriptGlue_8217BC70(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = (float)lua_tonumber(L, 3);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, int, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, a3);
+    return 0;
+}
+
+// retail 8217C6D0: member method taking a number (arg 2) and a boolean (arg 3)
+int ScriptGlue_8217C6D0(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    bool b3 = lua_toboolean(L, 3) != 0;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, float, bool))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, b3);
+    return 0;
+}
+
+// retail 8217C880: member method taking a boolean (arg 2), a vector (arg 3) and a number (arg 4)
+int ScriptGlue_8217C880(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    bool b2 = lua_toboolean(L, 2) != 0;
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 3);
+    float a4 = (float)lua_tonumber(L, 4);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, bool, __int64, __int64, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, b2, ((__int64*)pVec)[0], ((__int64*)pVec)[1], a4);
+    return 0;
+}
+
+// retail 8217CB68: member method taking an integer (arg 2)
+int ScriptGlue_8217CB68(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2);
+    return 0;
+}
+
+// retail 8217CF30: member method taking a number (arg 2), an optional object (arg 3) and a number (arg 4)
+int ScriptGlue_8217CF30(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    void* pObj3 = GlueOptObject(L, 3);
+    float a4 = (float)lua_tonumber(L, 4);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, float, void*, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, pObj3, a4);
+    return 0;
+}
+
+// retail 8217D2E0: member method taking two numbers (args 2 and 3), returns an object
+int ScriptGlue_8217D2E0(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = (float)lua_tonumber(L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    void* pRet = ((void* (*)(void*, float, float))method.m_pFn)((char*)pObj1 + method.m_nDelta, a2, a3);
+    return ExposePushObject(L, pRet ? (cScriptHost*)((char*)pRet + 0x20) : 0);
+}
+
+// retail 8217DBD0: member method taking four integers (args 2 to 5)
+int ScriptGlue_8217DBD0(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    int n3 = (int)lua_tonumber(L, 3);
+    int n4 = (int)lua_tonumber(L, 4);
+    int n5 = (int)lua_tonumber(L, 5);
+    int n2 = (int)a2;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, int, int, int, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3, n4, n5);
+    return 0;
+}
+
+// retail 8217DCF8: bound static function takes a string (arg 1) and returns a pointer
+int ScriptGlue_8217DCF8(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void* (*StrPtrFn)(const char*);
+    StrPtrFn pFn = *(StrPtrFn*)((char*)pThis + 0xC);
+    const char* a1 = lua_tostring(L, 1);
+    void* pResult = pFn(a1);
+    GluePushPointer(L, pResult);
+    return g_aGlueResults_82C636E0[1];
+}
+
+// retail 8217DD80: bound static function takes a vector (arg 1) and returns a pointer
+int ScriptGlue_8217DD80(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void* (*VecPtrFn)(__int64 nVec0, __int64 nVec1);
+    VecPtrFn pFn = *(VecPtrFn*)((char*)pThis + 0xC);
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 1);
+    void* pResult = pFn(((__int64*)pVec)[0], ((__int64*)pVec)[1]);
+    GluePushPointer(L, pResult);
+    return g_aGlueResults_82C636E0[1];
+}
+
+// retail 8217DEC0: bound static function takes a cInfo (arg 1) and an optional object (arg 2), returns a position
+void ScriptGlue_8217DEC0(sGlueBinding* pThis, lua_State* L)
+{
+    typedef float* (*InfoPosFn)(float* pOut, cInfo* pInfo, void* pObj);
+    InfoPosFn pFn = *(InfoPosFn*)((char*)pThis + 0xC);
+    int nTag; // ORIGINAL BUG: the unused tag argument is passed uninitialised
+    cInfo* pInfo = ExposeGetCInfo(nTag, L, 1);
+    void* pObj2 = GlueOptObject(L, 2);
+    float aTemp[4];
+    float* pPos = pFn(aTemp, pInfo, pObj2);
+    float aResult[4];
+    aResult[0] = pPos[0];
+    aResult[1] = pPos[1];
+    aResult[2] = pPos[2];
+    aResult[3] = 1.0f;
+    ExposePushVector3(L, aResult);
+}
+
+// retail 8217F558: bound static function takes a string, an integer, two strings and a raw pointer; returns an object
+int ScriptGlue_8217F558(sGlueBinding* pThis, lua_State* L)
+{
+    typedef void* (*StrIntStrStrPtrFn)(const char*, int, const char*, const char*, void*);
+    StrIntStrStrPtrFn pFn = *(StrIntStrStrPtrFn*)((char*)pThis + 0xC);
+    const char* a1 = lua_tostring(L, 1);
+    int n2 = (int)lua_tonumber(L, 2);
+    const char* a3 = lua_tostring(L, 3);
+    const char* a4 = lua_tostring(L, 4);
+    void* p5 = GlueRawObject(L, 5);
+    void* pRet = pFn(a1, n2, a3, a4, p5);
+    return ExposePushObject(L, pRet ? (cScriptHost*)((char*)pRet + 0x20) : 0);
+}
+
+// retail 8217F620: bound static function takes a number (arg 1) and a vector (arg 2); the result vector is not pushed
+int ScriptGlue_8217F620(sGlueBinding* pThis, lua_State* L)
+{
+    typedef int* (*NumVecFn)(float* pOut, float a1, __int64 nVec0, __int64 nVec1);
+    NumVecFn pFn = *(NumVecFn*)((char*)pThis + 0xC);
+    float a1 = (float)lua_tonumber(L, 1);
+    float aVec[4];
+    float* pVec = ExposeGetVector3(aVec, 0, 0, L, 2);
+    float aResult[4];
+    // ORIGINAL BUG: returns the first word of the result vector instead of a result count
+    return *pFn(aResult, a1, ((__int64*)pVec)[0], ((__int64*)pVec)[1]);
+}
+
+// retail 8217FC40: member method taking two integers (args 2 and 3), returns an integer
+int ScriptGlue_8217FC40(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    float a2 = (float)lua_tonumber(L, 2);
+    float a3 = (float)lua_tonumber(L, 3);
+    int n2 = (int)a2;
+    int n3 = (int)a3;
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    int result = ((int (*)(void*, int, int))method.m_pFn)((char*)pObj1 + method.m_nDelta, n2, n3);
+    return GluePushNumber(L, (float)result);
+}
+
+// retail 8217C390: member method taking a boolean (arg 2) and an integer vector (arg 3)
+int ScriptGlue_8217C390(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    bool b2 = lua_toboolean(L, 2) != 0;
+    int aVec[4];
+    int* pVec = ExposeGetIntVector3(aVec, g_aGlueResults_82BAAE84[0], g_aGlueResults_82BAAE84[0], L, 3);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, bool, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, b2, *(__int64*)pVec, (__int64)pVec[2] << 32);
+    return 0;
+}
+
+// retail 8217C530: member method taking an integer vector (arg 2)
+int ScriptGlue_8217C530(sGlueBinding* pThis, lua_State* L)
+{
+    void* pObj1 = GlueObject(L, 1);
+    int aVec[4];
+    int* pVec = ExposeGetIntVector3(aVec, g_aGlueResults_82BAAE84[0], g_aGlueResults_82BAAE84[0], L, 2);
+    __int64 nMethod = pThis->m_nField;
+    const sGlueMethod& method = *(const sGlueMethod*)&nMethod;
+    ((void (*)(void*, __int64, __int64))method.m_pFn)((char*)pObj1 + method.m_nDelta, *(__int64*)pVec, (__int64)pVec[2] << 32);
+    return 0;
 }

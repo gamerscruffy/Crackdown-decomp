@@ -219,6 +219,30 @@ int* XL_cStatistics_MapConstruct_82447B10(int* pThis)
     return pThis;
 }
 
+extern void* cAllocator_Allocate_82457238(void* pThis, unsigned n); // cAllocatorInstances.cpp
+
+// retail 82448200 - PROVISIONAL name: second map constructor (larger node, flags at +0x20/+0x21); same header-node
+// setup as XL_cStatistics_MapConstruct_82447B10.
+int* XL_cStatistics_MapConstruct_82448200(int* pThis)
+{
+    int* pHead = (int*)cAllocator_Allocate_82457238(pThis + 1, 1);
+    if (pHead)
+        pHead[0] = 0;
+    if (pHead + 1)
+        pHead[1] = 0;
+    if (pHead + 2)
+        pHead[2] = 0;
+    ((char*)pHead)[0x21] = 0;
+    ((char*)pHead)[0x20] = 1;
+    pThis[1] = (int)pHead;
+    ((char*)pHead)[0x21] = 1;
+    *(int*)(pThis[1] + 4) = pThis[1];
+    *(int*)pThis[1] = pThis[1];
+    *(int*)(pThis[1] + 8) = pThis[1];
+    pThis[2] = 0;
+    return pThis;
+}
+
 extern void LinearHelper_8244D778(int* pVector, int nNewCapacity); // retail 8244D778: vector reserve
 extern void LinearHelper_82454AF8(int* pVector, int* pWhere, int nCount, int* pValue); // retail 82454AF8: vector insert n
 
@@ -1351,4 +1375,303 @@ void XL_cStatistics_SaveProgress_824414A8(char* pThis, SaveGame::cSaveStream* pS
         for (unsigned j = 0; j < pGroup->m_nCount; ++j)
             pStream->WriteValue(pGroup->m_Entries[j].m_bUnlocked);
     }
+}
+
+extern void LinearHelper_8244E108(int* pDeque, int nCount); // retail 8244E108: deque grow map ("deque<T> too long")
+extern void* cAllocator_Allocate_8244E3C0(void* pThis, unsigned n); // cAllocatorInstances.cpp
+extern void LinearHelper_8244C078(void* pBlock, int nValue); // retail 8244C078: construct element
+
+// retail 82448420 - PROVISIONAL name: deque::push_front. Layout: map at +4, map size at +8, first block at +0xC,
+// element count at +0x10.
+void XL_cStatistics_DequePushFront_82448420(int* pThis, int nValue)
+{
+    if ((unsigned)pThis[2] <= (unsigned)(pThis[4] + 1))
+        LinearHelper_8244E108(pThis, 1);
+    int nBlock = pThis[3];
+    if (nBlock == 0)
+        nBlock = pThis[2];
+    nBlock = nBlock - 1;
+    int nOffset = nBlock * 4;
+    if (*(int*)(pThis[1] + nOffset) == 0)
+        *(void**)(pThis[1] + nOffset) = cAllocator_Allocate_8244E3C0(pThis + 1, 1);
+    void* pBlock = *(void**)(pThis[1] + nOffset);
+    if (pBlock)
+        LinearHelper_8244C078(pBlock, nValue);
+    pThis[3] = nBlock;
+    pThis[4] = pThis[4] + 1;
+}
+
+struct sRefPtr;       // XL_U_cRefPtr.cpp
+struct sSharedRefPtr; // XL_U_cRefPtr.cpp
+extern void RefPtr_ReleaseWeak_8245B938(sRefPtr* pThis);
+extern void SharedRefPtr_Release_8245B890(sSharedRefPtr* pThis);
+extern void* const g_vtbl_820ACB50[]; // retail 820ACB50: shared-ref vtable
+extern void* const g_vtbl_820ACE50[]; // retail 820ACE50: weak-ref vtable
+
+// retail 824484C0 - PROVISIONAL name: deque::pop_back for the 0x20-byte ref elements; resets the shared ref at +0x14
+// and the weak ref at +8 of the last element, then shrinks the count (clearing the first-block index when empty).
+void XL_cStatistics_DequePopBack_824484C0(int* pThis)
+{
+    if (pThis[4] != 0) {
+        unsigned int nBlock = (unsigned int)(pThis[3] + pThis[4]) - 1;
+        if ((unsigned int)pThis[2] <= nBlock)
+            nBlock = nBlock - (unsigned int)pThis[2];
+        char* pElem = *(char**)(nBlock * 4 + pThis[1]);
+        *(void***)(pElem + 0x14) = (void**)g_vtbl_820ACB50;
+        SharedRefPtr_Release_8245B890((sSharedRefPtr*)(pElem + 0x14));
+        *(void***)(pElem + 8) = (void**)g_vtbl_820ACE50;
+        RefPtr_ReleaseWeak_8245B938((sRefPtr*)(pElem + 8));
+        int nCount = pThis[4] - 1;
+        pThis[4] = nCount;
+        if (nCount == 0)
+            pThis[3] = 0;
+    }
+}
+
+extern void LinearHelper_8244E928(int* pDeque, int nCount); // retail 8244E928: deque grow map ("deque<T> too long")
+extern void* cAllocator_Allocate_82454A60(void* pThis, unsigned n); // cAllocatorInstances.cpp
+
+// retail 82448AA0 - PROVISIONAL name: deque::push_front for 0x18-byte elements (16 raw bytes, a weak ref at +0x10 whose
+// target at +0x14 gains a weak count).
+void XL_cStatistics_DequePushFront_82448AA0(int* pThis, int* pValue)
+{
+    if ((unsigned)pThis[2] <= (unsigned)(pThis[4] + 1))
+        LinearHelper_8244E928(pThis, 1);
+    int nBlock = pThis[3];
+    if (nBlock == 0)
+        nBlock = pThis[2];
+    nBlock = nBlock - 1;
+    int nOffset = nBlock * 4;
+    if (*(int*)(pThis[1] + nOffset) == 0)
+        *(void**)(pThis[1] + nOffset) = cAllocator_Allocate_82454A60(pThis + 1, 1);
+    int* pElem = *(int**)(pThis[1] + nOffset);
+    if (pElem) {
+        pElem[0] = pValue[0];
+        pElem[1] = pValue[1];
+        *(long long*)(pElem + 2) = *(long long*)(pValue + 2);
+        pElem[4] = (int)g_vtbl_820ACE50;
+        pElem[5] = 0;
+        int pTarget = pValue[5];
+        if (pTarget == 0) {
+            pElem[5] = 0;
+        } else {
+            pElem[5] = pTarget;
+            *(int*)(pTarget + 8) = *(int*)(pTarget + 8) + 1;
+        }
+    }
+    pThis[3] = nBlock;
+    pThis[4] = pThis[4] + 1;
+}
+
+// retail 82448B88 - PROVISIONAL name: deque::pop_front for the 0x18-byte elements; resets the weak ref at +0x10 of the
+// first element, advances the first-block index (wrapping) and shrinks the count.
+void XL_cStatistics_DequePopFront_82448B88(int* pThis)
+{
+    if (pThis[4] != 0) {
+        char* pElem = *(char**)(pThis[3] * 4 + pThis[1]);
+        *(void***)(pElem + 0x10) = (void**)g_vtbl_820ACE50;
+        RefPtr_ReleaseWeak_8245B938((sRefPtr*)(pElem + 0x10));
+        unsigned int nNext = (unsigned int)pThis[3] + 1;
+        pThis[3] = (int)nNext;
+        if ((unsigned int)pThis[2] <= nNext)
+            pThis[3] = 0;
+        int nCount = pThis[4] - 1;
+        pThis[4] = nCount;
+        if (nCount == 0)
+            pThis[3] = 0;
+    }
+}
+
+// retail 82448C20 - PROVISIONAL name: deque::push_back for the 0x18-byte elements (see XL_cStatistics_DequePushFront_82448AA0).
+void XL_cStatistics_DequePushBack_82448C20(int* pThis, int* pValue)
+{
+    if ((unsigned)pThis[2] <= (unsigned)(pThis[4] + 1))
+        LinearHelper_8244E928(pThis, 1);
+    unsigned int nBlock = (unsigned int)(pThis[3] + pThis[4]);
+    if ((unsigned int)pThis[2] <= nBlock)
+        nBlock = nBlock - (unsigned int)pThis[2];
+    int nOffset = (int)(nBlock * 4);
+    if (*(int*)(pThis[1] + nOffset) == 0)
+        *(void**)(pThis[1] + nOffset) = cAllocator_Allocate_82454A60(pThis + 1, 1);
+    int* pElem = *(int**)(pThis[1] + nOffset);
+    if (pElem) {
+        pElem[0] = pValue[0];
+        pElem[1] = pValue[1];
+        *(long long*)(pElem + 2) = *(long long*)(pValue + 2);
+        pElem[4] = (int)g_vtbl_820ACE50;
+        pElem[5] = 0;
+        int pTarget = pValue[5];
+        if (pTarget == 0) {
+            pElem[5] = 0;
+        } else {
+            pElem[5] = pTarget;
+            *(int*)(pTarget + 8) = *(int*)(pTarget + 8) + 1;
+        }
+    }
+    pThis[4] = pThis[4] + 1;
+}
+
+// retail 82448D20 - PROVISIONAL name: deque::pop_back for the 0x18-byte elements; resets the weak ref at +0x10.
+void XL_cStatistics_DequePopBack_82448D20(int* pThis)
+{
+    if (pThis[4] != 0) {
+        unsigned int nBlock = (unsigned int)(pThis[3] + pThis[4]) - 1;
+        if ((unsigned int)pThis[2] <= nBlock)
+            nBlock = nBlock - (unsigned int)pThis[2];
+        char* pElem = *(char**)(nBlock * 4 + pThis[1]);
+        *(void***)(pElem + 0x10) = (void**)g_vtbl_820ACE50;
+        RefPtr_ReleaseWeak_8245B938((sRefPtr*)(pElem + 0x10));
+        int nCount = pThis[4] - 1;
+        pThis[4] = nCount;
+        if (nCount == 0)
+            pThis[3] = 0;
+    }
+}
+
+extern int** LinearHelper_8244F1F0(void* pOut, int* pMap, int* pWhere, void* pPair); // retail 8244F1F0: map insert with hint
+
+// retail 82449158 - PROVISIONAL name: map<unsigned, 8-byte value>::operator[]. Nodes: left +0, right +8, key +0x10,
+// value +0x18, nil flag byte +0x21; the header node sits at pThis[1].
+long long* XL_cStatistics_MapIndex_82449158(int* pThis, unsigned int* pKey)
+{
+    int* pHead = (int*)pThis[1];
+    int* pBound = pHead;
+    int* pNode = (int*)pHead[1];
+    if (((char*)pNode)[0x21] == 0) {
+        do {
+            int* pNext;
+            if ((unsigned int)pNode[4] < *pKey) {
+                pNext = (int*)pNode[2];
+            } else {
+                pNext = (int*)pNode[0];
+                pBound = pNode;
+            }
+            pNode = pNext;
+        } while (((char*)pNode)[0x21] == 0);
+    }
+    if ((int*)pThis[1] == pBound || *pKey < (unsigned int)pBound[4]) {
+        struct { unsigned int m_nKey; long long m_nValue; } pair;
+        pair.m_nKey = *pKey;
+        pair.m_nValue = 0;
+        char aOut[16];
+        int** ppResult = LinearHelper_8244F1F0(aOut, pThis, pBound, &pair);
+        return (long long*)((char*)*ppResult + 0x18);
+    }
+    return (long long*)(pBound + 6);
+}
+
+extern int** LinearHelper_8244FD38(void* pOut, int* pMap, int* pWhere, void* pPair); // retail 8244FD38: map insert with hint
+extern void* const g_vtbl_820ACE24[]; // retail 820ACE24: ref-pointer vtable
+
+// retail 8244A368 - PROVISIONAL name: map<unsigned long long, RefPtr>::operator[]. Nodes: left +0, right +8, key +0x10,
+// value +0x18, nil flag byte +0x21; the header node sits at pThis[1].
+int* XL_cStatistics_MapIndex_8244A368(int* pThis, unsigned long long* pKey)
+{
+    int* pBound = (int*)pThis[1];
+    int* pNode = (int*)pBound[1];
+    if (((char*)pNode)[0x21] == 0) {
+        do {
+            int* pNext;
+            if (*(unsigned long long*)(pNode + 4) < *pKey) {
+                pNext = (int*)pNode[2];
+            } else {
+                pNext = (int*)pNode[0];
+                pBound = pNode;
+            }
+            pNode = pNext;
+        } while (((char*)pNode)[0x21] == 0);
+    }
+    if ((int*)pThis[1] == pBound || *pKey < *(unsigned long long*)(pBound + 4)) {
+        struct { void* m_pVTable; void* m_pTarget; } tempRef;
+        struct { unsigned long long m_nKey; void* m_pVTable; void* m_pTarget; } pair;
+        tempRef.m_pTarget = 0;
+        pair.m_pTarget = 0;
+        pair.m_nKey = *pKey;
+        pair.m_pVTable = (void*)g_vtbl_820ACE24;
+        char aOut[16];
+        int** ppResult = LinearHelper_8244FD38(aOut, pThis, pBound, &pair);
+        pBound = *ppResult;
+        pair.m_pVTable = (void*)g_vtbl_820ACE24;
+        RefPtr_Release_8245B9B8((sRefPtr*)&pair.m_pVTable);
+        tempRef.m_pVTable = (void*)g_vtbl_820ACE24;
+        RefPtr_Release_8245B9B8((sRefPtr*)&tempRef);
+    }
+    return pBound + 6;
+}
+
+// Bytewise compare of two 0x24-byte keys (first differing byte decides); returns the signed difference.
+static int CompareKey24(const unsigned char* pA, const unsigned char* pB)
+{
+    int nDiff;
+    const unsigned char* pEnd = pA + 0x24;
+    do {
+        nDiff = (int)*pA - (int)*pB;
+        if (nDiff != 0)
+            break;
+        pA++;
+        pB++;
+    } while (pA != pEnd);
+    return nDiff;
+}
+
+// retail 8244AD38 - PROVISIONAL name: map::find for a 0x24-byte bytewise key (key at +0x18 of each node, at +8 of the
+// search record). Writes the found node, or the header node when absent; nil flag byte at +0x61.
+void XL_cStatistics_MapFind_8244AD38(int** pOut, int* pThis, int pKeyRec)
+{
+    int* pBound = (int*)pThis[1];
+    int* pNode = (int*)pBound[1];
+    if (((char*)pNode)[0x61] == 0) {
+        do {
+            if (CompareKey24((unsigned char*)(pNode + 6), (unsigned char*)(pKeyRec + 8)) < 0) {
+                pNode = (int*)pNode[2];
+            } else {
+                pBound = pNode;
+                pNode = (int*)pNode[0];
+            }
+        } while (((char*)pNode)[0x61] == 0);
+    }
+    if ((int*)pThis[1] != pBound) {
+        if (CompareKey24((unsigned char*)(pKeyRec + 8), (unsigned char*)(pBound + 6)) >= 0) {
+            *pOut = pBound;
+            return;
+        }
+    }
+    *pOut = (int*)pThis[1];
+}
+
+// retail 82433D08: sorts the 0x28-byte stat entries then assigns ranks
+extern void sub_8245B4A0(int pBegin, int pEnd, long long nCount);
+void XL_cStatistics_SortAndRank_82433D08(char* pThis)
+{
+    int nBytes = *(int*)(pThis + 0x28) - *(int*)(pThis + 0x24);
+    int nCount = nBytes / 0x28;
+    sub_8245B4A0(*(int*)(pThis + 0x24), *(int*)(pThis + 0x28), (long long)nCount);
+
+    int nRank;
+    if (*(int*)(pThis + 0x24) == 0) {
+        nRank = 0;
+    } else {
+        nRank = (*(int*)(pThis + 0x28) - *(int*)(pThis + 0x24)) / 0x28;
+    }
+    int pCur = *(int*)(pThis + 0x28);
+    nRank = nRank - 1;
+    if (*(int*)(pThis + 0x24) != pCur) {
+        do {
+            int nSame = 0;
+            if (*(int*)(pThis + 0x24) != pCur) {
+                int pScan = pCur;
+                do {
+                    if (*(int*)(pCur - 0xC) != *(int*)(pScan - 0xC))
+                        break;
+                    *(int*)(pScan - 8) = nRank;
+                    pScan = pScan - 0x28;
+                    nSame = nSame + 1;
+                } while (*(int*)(pThis + 0x24) != pScan);
+            }
+            if (nRank != 0)
+                nRank = nRank - nSame;
+            pCur = pCur - 0x28;
+        } while (*(int*)(pThis + 0x24) != pCur);
+    }
+    *(int*)(pThis + 0x30) = 0;
 }

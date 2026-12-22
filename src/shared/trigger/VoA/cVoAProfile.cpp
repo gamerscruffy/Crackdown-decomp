@@ -11,7 +11,7 @@ unsigned int cVoAProfile::ms_aUnknown[270];
 
 // PROVISIONAL names: six global words at 82DE4070..84 set by attribute types 0..5.
 extern unsigned int g_aVoAGlobals[6];
-extern void sub_82585D08(unsigned int idx, unsigned int value);
+void cVoAProfile_CreateProfile(unsigned int nIndex, unsigned int nType); // retail 82585D08 (defined below)
 extern void sub_82586170(unsigned int idx, const Fun_Runtime::cString& str);
 extern unsigned int sub_8258D7D0(const Fun_Runtime::cString& str);
 extern Fun_Runtime::cString g_aVoANames_830CCAE0[0x111]; // retail 830CCAE0 (PROVISIONAL name)
@@ -54,7 +54,7 @@ void cVoAProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             switch ((type - 6) % 0x1a)
             {
             case 0:
-                sub_82585D08(idx, SwapU32(data));
+                cVoAProfile_CreateProfile(idx, SwapU32(data));
                 VOA_REC(0x28, int) = (int)idx;
                 break;
             case 1: { Fun_Runtime::cString s((const char*)data); sub_82586170(idx, s); break; }
@@ -112,4 +112,85 @@ void* cVoAProfile_DeletingDtor(void* pThis, unsigned int nFlags)
     if (nFlags & 1)
         operator delete(pThis);
     return pThis;
+}
+
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+extern void sub_82581CF8(void* pThis);                       // VoA profile base constructor
+extern void sub_8258EB80(void* pArray, int nCount, void* pInit);
+extern char Vtbl_820D317C[];
+extern char Vtbl_820D3184[];
+extern char Vtbl_820D318C[];
+extern void* g_pVoAProfiles_82D9D210[];                       // retail 82D9D210: one slot per profile index
+static const char s_cVoAProfile_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\VoA\\cVoAProfile.cpp";
+
+// retail 82585D08 (PROVISIONAL name): creates the profile object of the given type (0..2) for slot nIndex once.
+void cVoAProfile_CreateProfile(unsigned int nIndex, unsigned int nType)
+{
+    if (g_pVoAProfiles_82D9D210[nIndex] != 0)
+        return;
+    if (nType == 0)
+    {
+        char* p = (char*)sub_82381650(0x4C, 0x22, s_cVoAProfile_File, 0x94);
+        if (p)
+        {
+            sub_82581CF8(p);
+            *(int*)(p + 4) = 0;
+            *(void**)p = Vtbl_820D317C;
+        }
+        g_pVoAProfiles_82D9D210[nIndex] = p;
+    }
+    else if (nType == 1)
+    {
+        char* p = (char*)sub_82381650(0x5C, 0x22, s_cVoAProfile_File, 0x97);
+        if (p)
+        {
+            int tmp[4];                   // ORIGINAL BUG: tmp[0] is passed uninitialised
+            sub_82581CF8(p);
+            *(void**)p = Vtbl_820D3184;
+            *(short*)(p + 0x48) = 0;
+            *(int*)(p + 0x50) = 0;
+            *(int*)(p + 0x54) = 0;
+            *(int*)(p + 0x58) = 0;
+            tmp[1] = 0;
+            tmp[2] = 0;
+            tmp[3] = 0;
+            *(int*)(p + 4) = 1;
+            sub_8258EB80(p + 0x4C, 1, tmp);
+        }
+        g_pVoAProfiles_82D9D210[nIndex] = p;
+    }
+    else if (nType < 3)
+    {
+        char* p = (char*)sub_82381650(0x58, 0x22, s_cVoAProfile_File, 0x9A);
+        if (p)
+        {
+            sub_82581CF8(p);
+            *(void**)p = Vtbl_820D318C;
+            *(int*)(p + 0x4C) = 0;
+            *(int*)(p + 0x50) = 0;
+            *(int*)(p + 0x54) = 0;
+            *(int*)(p + 4) = 2;
+        }
+        g_pVoAProfiles_82D9D210[nIndex] = p;
+    }
+}
+
+#include "hud/cHud.h"
+extern char* ST_cInterface_Create();                                       // retail 8256F128 (ST_cInterface.cpp)
+extern void* ST_cInterface_CreateEntryEx(char* pThis, void* pArg, void* pArg2); // retail 8256F2B0 (ST_cInterface.cpp)
+extern cHud* g_pHud_82DE40A8;                                              // retail 82DE40A8 (PROVISIONAL name)
+
+// retail 82584148 - PROVISIONAL name: starts the subtitle for the current VoA line (VoA\VoA_%03d) and posts HUD message 0x10D
+void cVoA_StartSubtitle_82584148(char* pThis)
+{
+    *(int*)(pThis + 0x54D0) = 2;
+    Fun_Runtime::Fun_snprintf(pThis + 0x54D7, 0x14, "VoA\\VoA_%03d", (int)*(short*)(pThis + 0x54CC));
+    {
+        Fun_Runtime::cString strName(pThis + 0x54D7);
+        *(void**)(pThis + 0x54EC) = ST_cInterface_CreateEntryEx(ST_cInterface_Create(), &strName, (void*)1);
+    }
+    sHudMessage msg;
+    msg.nID = 0x10D;
+    msg.nParam = 0;
+    g_pHud_82DE40A8->PostMessage(msg);
 }

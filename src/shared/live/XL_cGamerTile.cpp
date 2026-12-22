@@ -15,3 +15,112 @@ cGamerTile::cGamerTile()
 template class cSingleton<cGamerTile>; // retail 82458DF8
 
 } // namespace Live
+
+#include "fundamental/Memory.h"
+extern void* XL_SingletonInstance_82458CB8();
+extern void sub_82299000(const wchar_t* pMsg);                                  // debug trace
+extern void* sub_82380E50(unsigned int nSize, int nAlign, int nMemType, int bZero, int nCtor, const char* pFile, int nLine);
+extern char* sub_823C65A0();                                                   // Live::cSingleton<...>::Instance
+extern int ForwardUnlessSet_8292A900(int nId, int nCtx, int a, int b, int c, void* pReq, void* pSize, void* pBuf, void* pExtra);
+extern void RefList_Erase_82447568(void* pOut, void* pList, int nValue);
+
+// retail 8243A5D8 (PROVISIONAL name): issues the "get game tile id" request (0x4D5307DC). The result buffer (+0x30,
+// size +0x34) grows on ERROR_INSUFFICIENT_BUFFER (0x7A); state +8 becomes 2 when the request is pending/done.
+void cGamerTile_BeginGetGameTileId(char* pThis)
+{
+    XL_SingletonInstance_82458CB8();
+    sub_82299000(L"Begin get game tile id");
+    if (*(void**)(pThis + 0x30) != 0)
+    {
+        Fun_Runtime::cMemoryBlock blk(*(void**)(pThis + 0x30), (Fun_Runtime::eMemCtorType)0);
+        blk.Deallocate();
+        *(void**)(pThis + 0x30) = 0;
+    }
+    unsigned int* pSize = (unsigned int*)(pThis + 0x34);
+    *(void**)(pThis + 0x30) = sub_82380E50(*pSize, 0, 0x40, 0, 0, "z:\\rtw\\depts\\prog\\libraries\\shared\\live\\XL_cGamerTile.cpp", 0x95);
+    unsigned int nOldSize = *pSize;
+    *(unsigned int*)(pThis + 0x2C) = 0x4064000F;
+    for (int i = 0; i < 7; ++i)
+        *(unsigned int*)(pThis + 0x3C + i * 4) = 0;
+    int nPlayer = *(int*)(*(char**)(pThis + 0x24) + 4);
+    int nRet = ForwardUnlessSet_8292A900(0x4D5307DC, *(int*)(sub_823C65A0() + 0x10), 1, nPlayer + 8, 1,
+                                         pThis + 0x2C, pSize, *(void**)(pThis + 0x30), pThis + 0x3C);
+    if (nRet == 0 || nRet == 0x3E5)
+    {
+        *(int*)(pThis + 8) = 2;
+        return;
+    }
+    if (nRet == 0x7A)
+    {
+        if (*pSize > nOldSize)
+            *pSize = nOldSize;
+        else
+            *pSize = *pSize << 1;
+        XL_SingletonInstance_82458CB8();
+        return;
+    }
+    char tmp[0x10];
+    RefList_Erase_82447568(tmp, pThis + 0x20, *(int*)(*(char**)(pThis + 0x24) + 4));
+    XL_SingletonInstance_82458CB8();
+    *(int*)(pThis + 8) = 0;
+}
+
+extern int sub_82744570();
+extern void sub_82459B70(void* pDst, void* pSrc);                 // copy a ref-counted smart pointer
+extern void sub_827438A0(long long* pOut);                        // QueryPerformanceCounter
+extern char* sub_82446F00(void* pMap, void* pKey);                 // map operator[]
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+extern void RefPtr_Release_8245B9B8(void* pRef);
+extern char Vtbl_820ACB38[];
+extern char Vtbl_820ACE24[];
+
+struct sGamerTileRef { void* m_pVTable; char* m_pObj; };
+
+// retail 8243A860 (PROVISIONAL name): completes the "get game tile id" request. On success a ref-counted result
+// object (vtable 820ACB38) is stored in the tile map under the player id and its listener is notified (slot 1).
+void cGamerTile_EndGetGameTileId(char* pThis)
+{
+    if (*(int*)(pThis + 0x3C) == 0x3E5)
+        return;
+    if (sub_82744570() != 0)
+    {
+        char tmp[0x10];
+        RefList_Erase_82447568(tmp, pThis + 0x20, *(int*)(*(char**)(pThis + 0x24) + 4));
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pThis + 8) = 0;
+        return;
+    }
+    char* pPlayer = *(char**)(*(char**)(pThis + 0x24) + 4);
+    char* pRes = (char*)sub_82381650(0x18, 0x40, "z:\\rtw\\depts\\prog\\libraries\\shared\\live\\XL_cGamerTile.cpp", 0x119);
+    if (pRes)
+    {
+        *(int*)(pRes + 4) = 0;
+        *(void**)pRes = Vtbl_820ACB38;
+        *(int*)(pRes + 0x10) = *(int*)(pThis + 0x38);
+        *(long long*)(pRes + 8) = *(long long*)(pPlayer + 8);
+    }
+    sGamerTileRef ref1 = { Vtbl_820ACE24, pRes };
+    if (pRes)
+        *(int*)(pRes + 4) += 1;
+    sGamerTileRef ref2 = { Vtbl_820ACE24, 0 };
+    sub_82459B70(&ref2, &ref1);
+    long long nTime;
+    sub_827438A0(&nTime);
+    char* pEntry = sub_82446F00(pThis + 0x10, pPlayer + 8);
+    sub_82459B70(pEntry, &ref2);
+    *(long long*)(pEntry + 8) = nTime;
+    pPlayer = *(char**)(*(char**)(pThis + 0x24) + 4);
+    if (*(void**)(pPlayer + 0x14) != 0)
+    {
+        void* pListener = *(void**)(pPlayer + 0x14);
+        ((void (*)(void*, void*))(*(void***)pListener)[4 / 4])(pListener, &ref1);
+    }
+    char tmp2[0x10];
+    RefList_Erase_82447568(tmp2, pThis + 0x20, *(int*)(*(char**)(pThis + 0x24) + 4));
+    XL_SingletonInstance_82458CB8();
+    ref2.m_pVTable = Vtbl_820ACE24;
+    *(int*)(pThis + 8) = 0;
+    RefPtr_Release_8245B9B8(&ref2);
+    ref1.m_pVTable = Vtbl_820ACE24;
+    RefPtr_Release_8245B9B8(&ref1);
+}

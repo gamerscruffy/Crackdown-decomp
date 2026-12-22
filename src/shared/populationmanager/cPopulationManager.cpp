@@ -105,3 +105,50 @@ void* cPopulationManager_ResolveSlotObject(void* pObj, char bSkip)
     }
     return pObj;
 }
+
+extern void** g_pUnknown82DE267C;                    // retail 82DE267C
+extern int g_n8309E218;
+extern int g_n82DEC6BC;
+extern char* sub_8213BD68(void* pMgr, int nType);    // returns object with vector begin at +4, end at +8
+extern void sub_82392140(void* pObj);                // cNonGameBase::Unknown82392140
+
+// retail 82510FF8 (PROVISIONAL name): used by the clearpop console command; removes matching entities of two types.
+void cPopulationManager_ClearEntities(int nFilter)
+{
+    char* pMgr = (char*)g_pUnknown82DE267C;
+    char* pList = sub_8213BD68(pMgr, g_n8309E218);
+    char** it = *(char***)(pList + 4);
+    while (*(char***)(pList + 8) != it)
+    {
+        char* pElem = *it;
+        if (*(int*)(pElem + 0xE0) != 0 && *(int*)(pElem + 0xB0) == 0 &&
+            (nFilter == 0 ||
+             (((int (*)(void*, int))(*(void***)pElem)[0xF8 / 4])(pElem, nFilter) != 0 && *(char*)(pElem + 0xF8) == 1)))
+        {
+            sub_82392140(pElem);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    pList = sub_8213BD68(pMgr, g_n82DEC6BC);
+    it = *(char***)(pList + 4);
+    while (*(char***)(pList + 8) != it)
+    {
+        char* pElem = *it;
+        char* pSub = (char*)*(int*)(pElem + 0x124);
+        pSub = pSub ? pSub - 0x20 : 0;
+        if (*(int*)(pElem + 0xE0) != 0 && *(int*)(pElem + 0xB0) == 0 &&
+            (nFilter == 0 ||
+             (((int (*)(void*, int))(*(void***)pSub)[0xF8 / 4])(pSub, nFilter) != 0 && *(char*)(pSub + 0xF8) == 1)))
+        {
+            sub_82392140(pElem);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}

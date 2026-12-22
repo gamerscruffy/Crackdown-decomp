@@ -106,3 +106,11 @@ void* XUIFE_XUI_cElement_FindChild_82690F68(char* pThis, const std::wstring& rNa
         return 0;
     return (void*)(nNode - 8);
 }
+
+// retail 82692EF8: PROVISIONAL name; true when pThis has a child element with the id rName
+bool XUIFE_XUI_cElement_HasChild_82692EF8(char* pThis, const std::wstring& rName)
+{
+    HXUIOBJ hChild;
+    XuiElementGetChildById(*(HXUIOBJ*)(pThis + 4), rName.c_str(), &hChild);
+    return hChild != 0;
+}

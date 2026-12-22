@@ -8,6 +8,40 @@ extern void* sub_823D2F40(void* pMem);
 
 static const char kDynamicImageHeader[] = "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\HUD/Base/HUD_cDynamicImage.h";
 
+extern void sub_824009C0(void* pMem, int nCount, void* pTemp);
+
+static char* HUD_cDynamicImage_BuildQuad(void* pMem)
+{
+    int* p = (int*)pMem;
+    char sTemp[16];
+    *(int**)p = p + 4;
+    sub_824009C0(p, 4, sTemp);
+    static const float kVerts[4][6] = {
+        {  0.5f, -0.5f, 1.0f, 0.0f,  0.5f, -0.5f },
+        { -0.5f, -0.5f, 1.0f, 0.0f, -0.5f, -0.5f },
+        {  0.5f,  0.5f, 1.0f, 0.0f,  0.5f,  0.5f },
+        { -0.5f,  0.5f, 1.0f, 0.0f, -0.5f,  0.5f } };
+    for (int i = 0; i < 4; i++)
+    {
+        float* pV = (float*)(p + 4 + i * 6);
+        pV[0] = kVerts[i][0];
+        pV[1] = kVerts[i][1];
+        pV[2] = kVerts[i][2];
+        p[4 + i * 6 + 3] = -1;
+        pV[4] = kVerts[i][4];
+        pV[5] = kVerts[i][5];
+    }
+    return (char*)p;
+}
+
+// retail 823D2798 - PROVISIONAL name: lazy unit quad (4 vertices of position, colour -1, uv) used by the dynamic image
+char* HUD_cDynamicImage_GetQuad_823D2798()
+{
+    void* pMem;
+    static char* s_pQuad = (pMem = new((eMemType)0x33, kDynamicImageHeader, 0x32) char[0x70]) ? HUD_cDynamicImage_BuildQuad(pMem) : 0;
+    return s_pQuad;
+}
+
 // retail 823D2938
 char* HUD_cDynamicImage_GetResource(void*, unsigned* pType, unsigned* pFlags)
 {

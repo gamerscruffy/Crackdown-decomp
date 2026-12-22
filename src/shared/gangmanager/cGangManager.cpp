@@ -78,6 +78,60 @@ void cExposedEnum_eBosses::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nVitalyRzeznik", 14, 20.0f);
 }
 
+// ---- raw-offset constructor (retail 823CD098); the member layout is only partly modeled in cGangManager.h ----
+extern char Glob_820E62D4[]; // vtables (retail addresses)
+extern char Glob_82083EB0[];
+extern char Glob_820C90B4[];
+extern char Glob_8207C2F0[];
+extern char Glob_820A5164[];
+extern char Glob_820A517C[];
+extern char Glob_820A5184[];
+extern char Glob_820A519C[];
+extern void* g_pUnknown82DE27F4;
+extern int g_nUnknown82DE3FB4;
+extern void sub_8231BB08(void* pThis);
+extern void sub_821399A0(void* pA, int nB, void* pC);
+
+// retail 823CD098: PROVISIONAL name; constructor: inlined cScriptHost base, publishes itself in 82DE27F4, creates the gangs,
+// then fills the 0x15-entry cBossInfo list (each 0xB0 bytes) and calls 821399A0 with two scratch buffers
+void* cGangManager_Ctor_823CD098(int* pThis)
+{
+    int* pNode = pThis + 1;
+    *pNode = (int)Glob_820E62D4;
+    pThis[4] = 0;
+    pThis[2] = (int)pNode;
+    pThis[3] = (int)pNode;
+    pThis[5] = (int)Glob_82083EB0;
+    pThis[0] = (int)Glob_820C90B4;
+    pThis[5] = (int)Glob_8207C2F0;
+    *(char*)(pThis + 6) = 0;
+    sub_8231BB08(pThis + 8);
+    g_pUnknown82DE27F4 = pThis;
+    pThis[0x1E] = (int)Glob_82083EB0;
+    int* pEnd = pThis + 0x30;
+    pThis[0] = (int)Glob_820A5164;
+    pThis[5] = (int)Glob_820A517C;
+    pThis[8] = (int)Glob_820A5184;
+    pThis[0x1E] = (int)Glob_820A519C;
+    pThis[0x20] = (int)(pThis + 0x24);
+    *pEnd = (int)(pThis + 0x34);
+    ((cGangManager*)pThis)->CreateGangs();
+    for (int n = 0x15; n != 0; --n)
+    {
+        char* pMem = new ((eMemType)38, "z:\\rtw\\depts\\prog\\libraries\\shared\\gangmanager\\cGangManager.cpp", 0xFE) char[0xB0];
+        cBossInfo* pBoss = 0;
+        if (pMem != 0)
+            pBoss = new (pMem) cBossInfo(((*pEnd - (int)pEnd) - 0x10) >> 2);
+        if ((int*)*pEnd != 0)
+            *(cBossInfo**)*pEnd = pBoss;
+        *pEnd = *pEnd + 4;
+    }
+    char aScratchA[0x10];
+    char aScratchB[0x10];
+    sub_821399A0(aScratchA, g_nUnknown82DE3FB4, aScratchB);
+    return pThis;
+}
+
 // retail 823CD400
 cGangInfo* cGangManager::RetGangInfoByName(const char* pName) const
 {

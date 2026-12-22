@@ -18,6 +18,35 @@ struct cOctree
     void AddItem(int nId, const int* pSrc);
 };
 
+extern char Glob_82074F28[]; // retail 82074F28: cOctree vtable
+
+// retail 82136348 - PROVISIONAL name: constructor; allocates the node block (10000 x 0x24), the item block and the per-level
+// size table (+4, 0x10 bytes per level) and seeds the root node. +0x18 = root size, +0x1C = max depth
+void* cOctree_Ctor_82136348(char* pThis, float fSize, const float* pRoot, char nMaxDepth, eMemType memType)
+{
+    *(float*)(pThis + 0x18) = fSize;
+    *(void**)pThis = Glob_82074F28;
+    *(char*)(pThis + 0x1C) = nMaxDepth;
+    *(unsigned short*)(pThis + 0xE) = 0;
+    *(unsigned short*)(pThis + 0x16) = 0;
+    *(unsigned short*)(pThis + 0xC) = 10000;
+    *(unsigned short*)(pThis + 0x14) = 0;
+    *(char**)(pThis + 8) = (char*)Fun_Runtime::AllocateNormalForced(0x57E40, 0x10, memType);
+    *(unsigned short*)(pThis + 0x14) = (unsigned short)(*(unsigned short*)(pThis + 0x14) + 10000);
+    *(char**)(pThis + 0x10) = (char*)Fun_Runtime::AllocateNormalForced((unsigned)*(unsigned short*)(pThis + 0x14) << 5, 0x10, memType);
+    *(char**)(pThis + 4) = (char*)Fun_Runtime::AllocateNormalForced(((unsigned)(unsigned char)nMaxDepth + 1) << 4, 0x10, memType);
+    for (int i = 0; i < (int)(unsigned char)*(char*)(pThis + 0x1C) + 1; ++i)
+    {
+        float f = *(float*)(pThis + 0x18) / (float)(1 << (i + 1));
+        float* pEntry = (float*)(*(char**)(pThis + 4) + i * 0x10);
+        pEntry[0] = f;
+        pEntry[1] = f;
+        pEntry[2] = f;
+    }
+    ((cOctree*)pThis)->AddNode(pRoot, 0);
+    return pThis;
+}
+
 // retail 82136608
 void cOctree::AddItem(int nId, const int* pSrc)
 {

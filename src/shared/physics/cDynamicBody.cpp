@@ -469,6 +469,78 @@ void cDynamicBody_RemoveFromWorld_82482610(void* pThis)
     }
 }
 
+extern int g_nUnknown82DE2708;
+
+// retail 82488670 - PROVISIONAL name: walks the +0x24 entry chain (0x70-byte entries) of the per-slot object at +0x170 for the first entry whose type (+0x6C) is 2..4; stores it at +0x344/+0x348.
+void cDynamicBody_FindEntryType_82488670(void* pThis, int nArg)
+{
+    char* p = (char*)pThis;
+    char* pSlot = *(char**)(g_nUnknown82DE2708 * 0x340 + *(int*)(p + 0x170) + 800);
+    if (pSlot == 0)
+        return;
+    typedef char* (*tVirtual38C)(void* pRet, void* pThis, int nArg);
+    char sRet[8];
+    *(int*)(p + 0x344) = 1;
+    char* pRes = (*reinterpret_cast<tVirtual38C**>(pThis))[0x38C / 4](sRet, pThis, nArg);
+    if ((unsigned char)pRes[4] == 0xFF)
+        return;
+    char* pEntries = *(char**)(pSlot + 0x24);
+    unsigned char nIdx = (unsigned char)pEntries[(unsigned char)pRes[4] * 0x70 + 0x6A];
+    while (nIdx != 0xFF)
+    {
+        char* pEntry = pEntries + nIdx * 0x70;
+        unsigned char nType = (unsigned char)pEntry[0x6C];
+        if (nType > 1 && nType < 5)
+        {
+            *(int*)(p + 0x344) = nType;
+            sRet[4] = pEntry[0x68];
+            *(int*)(p + 0x348) = *(int*)(sRet + 4);
+            *(int*)(p + 0x34C) = *(int*)(p + 0x170);
+            return;
+        }
+        nIdx = (unsigned char)pEntry[0x6B];
+    }
+}
+
+extern char g_bUnknown8309D6D4;
+extern void sub_8298B300(void* pBody, void* pListener);
+
+// retail 82485C58 - PROVISIONAL name: detaches the body; releases the ref-counted object at +0x358, removes the listener at +0x314 from the body at +0x2A4, then removes from world.
+void cDynamicBody_Detach_82485C58(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(int*)(p + 0x404) = 0;
+    if (*(int*)(p + 0x358) != 0 && g_bUnknown8309D6D4 != 0)
+    {
+        typedef char (*tVirtual354)(void* pThis);
+        if ((*reinterpret_cast<tVirtual354**>(pThis))[0x354 / 4](pThis) != 0)
+        {
+            int* pRef = *(int**)(p + 0x358);
+            if (*(short*)(pRef + 1) != 0)
+            {
+                short nCount = *(short*)((char*)pRef + 6) - 1;
+                *(short*)((char*)pRef + 6) = nCount;
+                if (nCount == 0)
+                {
+                    typedef void (*tDelete)(void* pObj, int a);
+                    (*reinterpret_cast<tDelete**>(pRef))[0](pRef, 1);
+                }
+            }
+        }
+    }
+    char* pBody = *(char**)(p + 0x2A4);
+    if (pBody != 0)
+    {
+        for (int i = 0; i < *(int*)(pBody + 0xA4); i++)
+        {
+            if (*(char**)(*(char**)(pBody + 0xA0) + i * 4) == p + 0x314)
+                sub_8298B300(pBody, p + 0x314);
+        }
+    }
+    cDynamicBody_RemoveFromWorld_82482610(pThis);
+    *(int*)(p + 0x358) = 0;
+}
+
 extern void sub_8298B348(void* pBody, void* pListener);
 extern void sub_82987B18(void* pBody);
 extern void sub_8298B688(void* pBody, void* pListener);

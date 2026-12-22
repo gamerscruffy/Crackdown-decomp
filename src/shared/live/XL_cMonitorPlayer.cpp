@@ -37,6 +37,39 @@ cMonitorPlayer::~cMonitorPlayer()
     }
 }
 
+extern char* sub_823C65A0(); // Live::cSingleton<Live::cLocalPlayer>::Instance, user index at +0x10
+extern unsigned long sub_82929DE8(unsigned long dwUser, unsigned long nPeers, XUID* pPeers, unsigned long nReserved,
+                                  unsigned long nReturn, unsigned long* pcbBuffer, HANDLE* phEnum); // XPresenceCreateEnumerator
+extern void* sub_82381650(unsigned nSize, unsigned nAlign, const char* szFile, int nLine);
+
+// retail 82437940: copies the subscribed XUIDs and starts the presence enumerator.
+void cMonitorPlayer::CreateEnumerator()
+{
+    m_dwPeersToReturn = 100;
+    if (m_pPeers)
+    {
+        delete[] m_pPeers;
+        m_pPeers = 0;
+    }
+    unsigned nCount = static_cast<unsigned>(m_Subscribed.size());
+    m_pPeers = static_cast<XUID*>(sub_82381650(nCount * sizeof(XUID), 0x40, "XL_cMonitorPlayer.cpp", 0x144));
+    for (unsigned i = 0; i < nCount; ++i)
+        m_pPeers[i] = m_Subscribed[i].m_Xuid;
+    unsigned long nResult = sub_82929DE8(*reinterpret_cast<unsigned long*>(sub_823C65A0() + 0x10), nCount, m_pPeers,
+                                         static_cast<unsigned long>(m_NewPresences.size()), m_dwPeersToReturn,
+                                         &m_cbBuffer, &m_hEnum);
+    if (nResult == ERROR_SUCCESS || nResult == ERROR_IO_PENDING)
+    {
+        m_State = 3;
+    }
+    else
+    {
+        m_bUpToDate = false;
+        UnknownLiveSingletonInstance();
+        m_State = 0;
+    }
+}
+
 // retail 82437AE0: makes a fresh read buffer and starts the overlapped enumeration.
 void cMonitorPlayer::Enumerate()
 {

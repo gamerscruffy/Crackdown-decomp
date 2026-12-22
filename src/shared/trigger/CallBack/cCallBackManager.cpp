@@ -149,3 +149,46 @@ void cCallBackManager::AddCallBack_82691580(void* pTarget, sCallBackArg96 arg, i
     if (*(int*)(pGame + 0x54D0) == 2 && *(int*)(pGame + 0x54C4) == nType)
         sub_8258BCE0();
 }
+
+#undef CALLBACK_FILE
+extern char sub_82582720(void* pList);
+extern void sub_8258E5B0(void* pList, void* pWhere, void* pValue);   // std::list<void*>::_Insert
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
+
+// retail 8258BCE0 (PROVISIONAL body): makes sure the current game-type slot has a queued entry; when a node for the
+// type already exists in the list at +0xC its callbacks are dispatched (vtable slot 4), otherwise a {pList, type}
+// node is appended to that list.
+void cCallBackManager::sub_8258BCE0()
+{
+    char* pThis = (char*)this;
+    int nType = *(int*)(*(char**)(*(char**)((char*)g_pUnknown82DE40A8 + 0x6C) + 4) + 0x54C4);
+    void* pList = *(void**)(pThis + 0x18 + nType * 4);
+    if (pList == 0)
+        return;
+    int* pHead = *(int**)(pThis + 0x10);
+    for (int* pNode = (int*)*pHead; pNode != pHead; pNode = (int*)*pNode)
+    {
+        int* pItem = (int*)pNode[2];
+        if (pItem[1] != nType)
+            continue;
+        char* pTypeList = *(char**)pItem;
+        int* pInner = *(int**)(pTypeList + 8);
+        for (int* pCur = (int*)*pInner; pCur != pInner; pCur = (int*)*pCur)
+        {
+            void* pTarget = (void*)pCur[2];
+            ((void (*)(void*))(*(void***)pTarget)[0x10 / 4])(pTarget);
+            pInner = *(int**)(pTypeList + 8);
+        }
+        return;
+    }
+    if (sub_82582720(pList) == 0)
+    {
+        int* pNew = (int*)sub_82381650(8, 0x22, "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\CallBack\\cCallBackManager.cpp", 0x71);
+        if (pNew)
+        {
+            pNew[1] = nType;
+            pNew[0] = (int)pList;
+        }
+        sub_8258E5B0(pThis + 0xC, *(void**)(pThis + 0x10), &pNew);
+    }
+}

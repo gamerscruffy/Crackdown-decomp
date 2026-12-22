@@ -126,7 +126,7 @@ public:
 // retail 82B3EC10: cVehicleTrainer inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleTrainer_cDebugPageHandler(*cVehicleTrainer::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
 
-extern int* sub_8259A5C8(int* pOut, void* pThis);                // retail 8259A5C8 (loads VehicleTraining.ini)
+int* cVehicleTrainer_LoadTrainingIni_8259A5C8(int* pOut, void* pThis);              // retail 8259A5C8 (loads VehicleTraining.ini)
 extern void sub_82599A58(int* pIn, void* pRoute, void* pName);   // retail 82599A58 (cTrainingRouteData.cpp)
 extern int g_n830D218C;                                          // retail 830D218C (iterator end sentinel)
 
@@ -144,7 +144,7 @@ void cVehicleTrainer::ReloadIni()
             pBytes[0x16F] = 1;
     }
     int aResult[1];
-    int* pResult = sub_8259A5C8(aResult, this);
+    int* pResult = cVehicleTrainer_LoadTrainingIni_8259A5C8(aResult, this);
     if (*pResult == g_n830D218C)
     {
         sub_82599A58(aResult, pBytes + 0x15C, pBytes + 0x140);
@@ -178,4 +178,34 @@ void cVehicleTrainer::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
     ReloadIni();
+}
+
+extern void sub_823834D0(void* pVector);                  // retail 823834D0: std::vector::clear (wstring entries)
+extern void sub_82321A00(void* pVector, void* pValue);    // retail 82321A00: vector push_back
+extern int g_n82C63D78;                                   // retail 82C63D78 (error result code)
+
+// retail 8259A5C8 - PROVISIONAL name: loads the list of vehicle names from VehicleTraining.ini into the vector at +0x104
+int* cVehicleTrainer_LoadTrainingIni_8259A5C8(int* pOut, void* pThis)
+{
+    int nResult;
+    sub_823834D0((char*)pThis + 0x104);
+    {
+        Fun_Runtime::cParser parser;
+        if (!parser.Init(L"D:\\VehicleController\\VehicleTraining.ini"))
+        {
+            nResult = g_n82C63D78;
+        }
+        else
+        {
+            wchar_t szName[0x80];
+            while (parser.HaveString_Inlined(szName, 0x80))
+            {
+                std::wstring sName(szName);
+                sub_82321A00((char*)pThis + 0x104, &sName);
+            }
+            nResult = g_n830D218C;
+        }
+    }
+    *pOut = nResult;
+    return pOut;
 }

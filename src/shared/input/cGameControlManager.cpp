@@ -81,8 +81,13 @@ extern void sub_8240C300(void* p);
 extern void sub_8240D128(void* p);
 extern void sub_8240D0B8(void* p);
 extern void sub_8240D310(void* p);
-extern void sub_8240DCC0(void* p);
+extern void sub_8240DCC0(char* p);
 extern char Vtbl_820A1B44[], Vtbl_820E62D4[], Vtbl_820AB04C[], Vtbl_820AB064[], Vtbl_820AB070[];
+extern void sub_8240B5B8(void* pSlot);
+extern char* sub_82412B78(void* p);
+extern void sub_824138D0(void* p);
+extern void* sub_82381650(unsigned nSize, unsigned nAlign, const char* szFile, int nLine);
+extern char Vtbl_820AB074[];
 
 // retail 8240D9F8: cGameControlManager constructor.
 int sub_8240D9F8(void* pMem)
@@ -109,4 +114,58 @@ int sub_8240D9F8(void* pMem)
     *(int*)(p + 0x14) = 0;
     sub_8240DCC0(p);
     return (int)p;
+}
+
+// retail 8240DCC0 PROVISIONAL name: resets the input state (called by the constructor): device slot lists, the two
+// 0x780-byte slot tables and a freshly allocated 0x2338-byte device block at +0x14.
+void sub_8240DCC0(char* pThis)
+{
+    ((cGameControlManager*)(pThis + 0x4B40))->ResetDeviceSlots();
+    (*(void (**)(void*, char*, int))(*(char**)(pThis + 0x4B40) + 0x1C))(pThis + 0x4B40, pThis + 0x20, 0);
+    ((cGameControlManager*)(pThis + 0x52D0))->ResetDeviceSlots();
+    (*(void (**)(void*, char*, int))(*(char**)(pThis + 0x52D0) + 0x1C))(pThis + 0x52D0, pThis + 0x2D20, 0);
+    int nSlots = g_n82DE2920;
+    int i;
+    if (0 < nSlots)
+    {
+        char* pSlot = pThis + 0x3C34;
+        for (i = nSlots; i != 0; --i)
+        {
+            *(int*)(pSlot + 8) = 0;
+            sub_8240B5B8(pSlot);
+            pSlot += 0x18;
+        }
+    }
+    if (0 < nSlots)
+    {
+        char* pSlot = pThis + 0x43C0;
+        for (i = nSlots; i != 0; --i)
+        {
+            *(int*)(pSlot + 8) = 0;
+            sub_8240B5B8(pSlot);
+            pSlot += 0x18;
+        }
+    }
+    (*(void (**)(void*, char*, int))(**(char***)(pThis + 0x3C28) + 0x1C))(pThis + 0x3C28, pThis + 0xF20, 0);
+    (*(void (**)(void*, char*, int))(**(char***)(pThis + 0x43B4) + 0x1C))(pThis + 0x43B4, pThis + 0x1E20, 0);
+    int* pBlock = (int*)sub_82381650(0x2338, 0x34, "cGameControlManager.cpp", 0x7E);
+    if (pBlock)
+    {
+        char* pItem = (char*)(pBlock + 1);
+        *(char**)pBlock = Vtbl_820AB074;
+        for (i = 3; -1 < i; --i)
+            pItem = sub_82412B78(pItem) + 0x8A8;
+        int* pSub = pBlock + 0x8A9;
+        sub_824138D0(pSub);
+        pBlock[0x220] = 0;
+        pBlock[0x44A] = 1;
+        pBlock[0x674] = 2;
+        pBlock[0x89E] = 3;
+        (*(void (**)(int*))(*(char**)*pSub + 4))(pSub);
+    }
+    *(int**)(pThis + 0x14) = pBlock;
+    pThis[0x1C] = 0;
+    *(int*)(pThis + 0x18) = 0;
+    pThis[0x3C24] = 0;
+    *(int*)(pThis + 0x3C20) = 0;
 }

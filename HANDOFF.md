@@ -1,7 +1,7 @@
-Status: green build, 14558 match / 4088 diff; functions.csv 13289 matched, 4163 functional, 11007 todo.
-Done: 8 hk*Class registrations, cDamageEvent::RetDebugString, ~21 cInfo glue fns at ScriptGlue.cpp tail.
-Next family: remaining cInfo glue (vtables 8207B2D4-8207B8B4). Static: fn ptr at binding+0xC; member: sGlueMethod from m_nField + GlueObject(L,1).
-Recipe: dis.py the fn, check lfs/fmr for float args, append to ScriptGlue.cpp, compile_one, reg.py, one runbuild --all --update.
-Left glue (unclear args): 8217BC70 C6D0 C880 CB68 CF30 D2E0 DBD0 DCF8 DD80 DEC0 F558 F620 FC40 C390 C530.
-Tools: work/rdva.py ADDR N [FNADDR] (read words / find vtable refs); work/vtscan.py (todo by vtable slot).
-Blocked: unowned classes (camera mgr, Xui class map, Toucher 8207C9A4, cRaceMission base); see docs/BLOCKED.md.
+# HANDOFF
+Status: build green (work/build_ad.txt: 14568 match / 4198 diff); later additions (hkOstream_WriteString, RwStreamLoadFile 8254A800) built per-function only.
+Remaining todo is almost all blocked (docs/BLOCKED.md): VMX, inlined wstring/list/map, virtual-base ctors, Kynapse RawData readers, Havok Tt* timer scopes, HUD config readers, ownerless getters.
+Next family: model cMethodFunctor_NArg templates + registrars in shared\script\exposure, then MIGRATE ScriptGlue_* thunks out of ScriptGlue.cpp (delete them there).
+Recipe: tools/todo.py LO HI | awk filter, fn.py one function, raw-offset free function in its owner file, compile_one, reg.py, one runbuild --all --update (background, check memory >=2GB first).
+Then: re-scan ranges for functions with path-string owners (e.g. XUIFE_*.cpp ctors) once their virtual-base/list helpers are modeled.
+Uncommitted learning: .trail/learnings/2026-12-22-lua-glue-thunks-... (commit with this change).

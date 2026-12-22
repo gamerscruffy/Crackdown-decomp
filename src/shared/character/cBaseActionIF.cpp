@@ -203,6 +203,64 @@ extern const char Glob_8208B0FC[];
 extern const char Glob_82089DA8[];
 extern const float Glob_820722DC;
 
+#include <string.h>
+extern int sub_8248C698(void* pArg, int nHandle, int nA, int nB, int nC);
+
+extern const char Glob_82089D9C[];
+extern float g_afUnknown82BAE734[];
+extern void sub_822ECED0(char* pThis, float* pA, float* pB, float* pC, char* pD); // retail 822ECED0, declared only
+
+// retail 822ECDE0 - PROVISIONAL name: builds a kind-8 move message from sub_822ECED0 outputs, true when it reports status 0
+// (kind-8 message layout differs from sActionMsg: 0x20 bytes with three floats at +0x0C)
+bool AI_cBaseActionIF_SendKind8_822ECDE0(char* pThis)
+{
+    struct sMsg8
+    {
+        const void* m_pType;
+        unsigned m_n04;
+        unsigned char m_b08, m_b09, m_bStatus, m_b0B;
+        float m_f0C, m_f10, m_f14;
+        unsigned char m_b18, m_b19, m_b1A;
+        unsigned m_n1C;
+    } msg;
+    char bD = 0;
+    float fA = g_afUnknown82BAE734[4];
+    float fB = g_afUnknown82BAE734[5];
+    float fC = fA;
+    sub_822ECED0(pThis, &fC, &fA, &fB, &bD);
+    msg.m_pType = Glob_82089D9C;
+    msg.m_n04 = 0;
+    msg.m_b08 = 3;
+    msg.m_b09 = 0;
+    msg.m_bStatus = 1;
+    msg.m_b0B &= 0x1F;
+    msg.m_f0C = fB;
+    msg.m_f10 = fC;
+    msg.m_f14 = fA;
+    msg.m_b18 = bD;
+    msg.m_b19 = *(unsigned char*)(pThis + 0x50);
+    msg.m_b1A = 0;
+    msg.m_n1C = 4;
+    sub_822D67C0(*(void**)(pThis + 0x10), (sActionMsg*)&msg, 8);
+    return msg.m_bStatus == 0;
+}
+
+// retail 822FA7C8 - PROVISIONAL name: queries the owner body (+0x104) with a 0x30-byte 0xFF-filled request buffer; true when
+// the query returns 0
+bool AI_cBaseActionIF_QueryBody_822FA7C8(char* pThis)
+{
+    char aRequest[0x30];
+    char aScratch[0x10];
+    char aOut[0x10];
+    memset(aRequest, 0xFF, 0x30);
+    memset(aScratch, 0xFF, 0x10);
+    void* pOwner = *(void**)(*(char**)(pThis + 0x10) + 0x104);
+    void* pSub = *(void**)((char*)pOwner + 0x20);
+    ((void (*)(void*, void*))(*(void***)pSub)[0xC / 4])(pSub, aOut);
+    int nHandle = ((int (*)(void*))(*(void***)pOwner)[0x1A0 / 4])(pOwner);
+    return (char)sub_8248C698(aRequest, *(int*)(pThis + 0x30), 0x28701, nHandle, 0) == 0;
+}
+
 // retail 82300AD8 - PROVISIONAL name: send kind-5 message, true when it reports status 0
 bool AI_cBaseActionIF_SendKind5_82300AD8(char* pThis)
 {
@@ -215,6 +273,29 @@ bool AI_cBaseActionIF_SendKind5_82300AD8(char* pThis)
     msg.m_bStatus = 4;
     sub_822D67C0(*(void**)(pThis + 0x10), &msg, 5);
     return msg.m_bStatus == 0;
+}
+
+extern bool AI_cBaseActionIF_SendKind2_82315518(char* pThis);
+
+// retail 82315430 - PROVISIONAL name: raises the character's flag 0x20 (after a vtbl+0x4C0 call when the owner reports vtbl+0x4E4),
+// then sends kind 2 when the +0x121 bit 2 is clear and the +0x530 value is <= 0.26, otherwise kind 5
+void AI_cBaseActionIF_SendKind2Or5_82315430(char* pThis)
+{
+    char* pChar = *(char**)(pThis + 0x10);
+    void** pOwnerVtbl = *(void***)(*(char**)(pChar + 0x104));
+    if (((char (*)(void*))pOwnerVtbl[0x4E4 / 4])(*(void**)(pChar + 0x104)) != 0)
+    {
+        void* pOwner = *(void**)(*(char**)(pThis + 0x10) + 0x104);
+        ((void (*)(void*, int, int))(*(void***)pOwner)[0x4C0 / 4])(pOwner, 1, 1);
+    }
+    *(unsigned char*)(*(char**)(pThis + 0x10) + 0x120) |= 0x20;
+    if ((*(unsigned char*)(*(char**)(pThis + 0x10) + 0x121) & 2) == 0
+        && *(float*)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x530) <= 0.26f)
+    {
+        AI_cBaseActionIF_SendKind2_82315518(pThis);
+        return;
+    }
+    AI_cBaseActionIF_SendKind5_82300AD8(pThis);
 }
 
 // retail 82315518 - PROVISIONAL name: send kind-2 message, true when it reports status 0

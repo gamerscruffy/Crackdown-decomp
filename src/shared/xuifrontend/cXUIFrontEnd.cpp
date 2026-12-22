@@ -1,6 +1,7 @@
 // XUIFE_cXUIFrontEnd.cpp (raw-offset pass; owner class layout not modelled)
 #include <stdlib.h>
 #include <string>
+#include "fundamental/Memory.h"
 
 extern std::string sub_82186658(void* pSrc);  // wide to narrow copy
 extern void sub_821E2BB0(void* pString);      // trims a std::wstring in place
@@ -42,6 +43,205 @@ void XUIFE_cXUIFrontEnd_ParseOnOff2_8260D188(void* pUnused, const wchar_t* pArg)
         Glob_835AA6C4[0x328] = 0;
 }
 
+extern char Vtbl_820E6E4C[]; extern char Vtbl_820E6E54[]; extern char Vtbl_820E6E50[]; extern char Vtbl_820E681C[]; extern char Vtbl_820E6E08[];
+extern char* g_pFrontEnd835AA88C;       // retail 835AA88C, current front end
+extern int g_nUnknown82BA6EBC;          // retail 82BA6EBC
+extern int g_n82DE44A8;                 // retail 82DE44A8, instance counter
+extern unsigned int g_nUnknown835D4804; // retail 835D4804, bit 0 = static guard
+extern void* g_pUnknown835D4800;        // retail 835D4800
+extern void* XUIFE_SingletonInstance_82282BA0();
+extern void* XUIFE_SingletonInstance_8268CE20();
+extern void* XUIFE_SingletonInstance_8268D060();
+extern void* XUIFE_SingletonInstance_8268D208();
+extern void* XUIFE_SingletonInstance_8268D4C8();
+extern void* XUIFE_SingletonInstance_8232EB70();
+extern void* XUIFE_SingletonInstance_8232ECB0();
+extern void* XUIFE_SingletonInstance_8268DF90();
+extern void sub_8261BF00(void* pSingleton, void* pA, void* pB);
+extern void sub_82695300(void* p);
+extern void* sub_8266EAE0(void* pMem, int n);
+
+// retail 826105D8: PROVISIONAL name; constructs the front end object (caller 826101D8)
+char* XUIFE_cXUIFrontEnd_Ctor_826105D8(char* pThis, char* pA, char* pB)
+{
+    *(int*)(pThis + 4) = 0;
+    *(void**)(pThis + 8) = Vtbl_820E6E54;
+    *(void**)pThis = Vtbl_820E6E4C;
+    *(void**)(pThis + 8) = Vtbl_820E6E50;
+    *(int*)(pThis + 0x1C) = 0;
+    *(void**)(pThis + 0x18) = Vtbl_820E681C;
+    *(int*)(pThis + 0x24) = 0;
+    g_pFrontEnd835AA88C = pThis;
+    *(int*)(pThis + 0x28) = 0;
+    *(int*)(pThis + 0x2C) = 0;
+    sub_8261BF00(XUIFE_SingletonInstance_82282BA0(), pA, pB);
+    char* pObj = new ((eMemType)0x34, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\XUIFE_cXUIFrontEnd.cpp", 0x186) char[0xC];
+    if (pObj != 0)
+    {
+        *(int*)(pObj + 4) = 0;
+        *(char**)(pObj + 8) = pA;
+        *(void**)pObj = Vtbl_820E6E08;
+        ++g_n82DE44A8;
+    }
+    sub_82695300(pThis + 0x18);
+    *(char**)(pThis + 0x1C) = pObj;
+    if (pObj != 0)
+        *(int*)(pObj + 4) = *(int*)(pObj + 4) + 1;
+    *(int*)(pThis + 0x14) = 0;
+    g_nUnknown82BA6EBC = 5;
+    XUIFE_SingletonInstance_8268CE20();
+    XUIFE_SingletonInstance_8268D060();
+    XUIFE_SingletonInstance_8268D208();
+    XUIFE_SingletonInstance_8268D4C8();
+    XUIFE_SingletonInstance_8232EB70();
+    XUIFE_SingletonInstance_8232ECB0();
+    if ((g_nUnknown835D4804 & 1) == 0)
+    {
+        g_nUnknown835D4804 |= 1;
+        void* pMem = new ((eMemType)0x34, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend/Utility/XUIFE_U_cSingleton.h", 0x33) char[0x70];
+        if (pMem != 0)
+            g_pUnknown835D4800 = sub_8266EAE0(pMem, 1);
+        else
+            g_pUnknown835D4800 = 0;
+    }
+    XUIFE_SingletonInstance_8268DF90();
+    return pThis;
+}
+
+extern char Vtbl_820E61E8[]; extern char Vtbl_820E62D4[]; extern char Vtbl_82083EB0[]; extern char Vtbl_820C90B4[]; extern char Vtbl_8207C2F0[];
+extern char Vtbl_820E6E14[]; extern char Vtbl_820E6E18[]; extern char Vtbl_820E6E20[]; extern char Vtbl_820E6E38[];
+extern char* g_pUnknown835AA888;        // retail 835AA888
+extern void XUIFE_cXUIFrontEnd_Exit_82611470(char* pThis);
+extern void XUIFE_cXUIFrontEnd_EnterMainMenu_82611540(char* pThis);
+extern int sub_826542E8();
+
+// retail 826101D8: PROVISIONAL name; creates the front end object and its helper once the prerequisites are set
+int XUIFE_cXUIFrontEnd_Create_826101D8(char* pThis)
+{
+    if (*(char*)(pThis + 4) != 0)
+        return 0;
+    if (*(int*)(pThis + 0xC) != 0 && *(int*)(pThis + 0x94) != 0 && *(char*)(*(int*)(pThis + 0x94) + 0x48) == 0 && *(int*)(pThis + 0x8C) != 0)
+    {
+        char* pFrontEnd = new ((eMemType)0x34, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\XUIFE_cXUIFrontEnd.cpp", 0xA6) char[0x34];
+        if (pFrontEnd != 0)
+            pFrontEnd = XUIFE_cXUIFrontEnd_Ctor_826105D8(pFrontEnd, *(char**)(pThis + 0xC), pThis + 0x10);
+        *(char**)(pThis + 0x90) = pFrontEnd;
+        char* pHelper = new ((eMemType)0x34, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\XUIFE_cXUIFrontEnd.cpp", 0xA7) char[0x28];
+        if (pHelper != 0)
+        {
+            *(int*)(pHelper + 8) = 0;
+            *(void**)(pHelper + 4) = Vtbl_820E61E8;
+            ++g_n82DE44A8;
+            char* pList = pHelper + 0x10;
+            g_pUnknown835AA888 = pHelper;
+            *(void**)pList = Vtbl_820E62D4;
+            *(int*)(pHelper + 0x1C) = 0;
+            *(char**)(pHelper + 0x14) = pList;
+            *(char**)(pHelper + 0x18) = pList;
+            *(void**)(pHelper + 0x20) = Vtbl_82083EB0;
+            *(void**)(pHelper + 0xC) = Vtbl_820C90B4;
+            *(void**)(pHelper + 0x20) = Vtbl_8207C2F0;
+            *(char*)(pHelper + 0x24) = 0;
+            *(void**)pHelper = Vtbl_820E6E14;
+            *(void**)(pHelper + 4) = Vtbl_820E6E18;
+            *(void**)(pHelper + 0xC) = Vtbl_820E6E20;
+            *(void**)(pHelper + 0x20) = Vtbl_820E6E38;
+        }
+        int nScreen = *(int*)(pThis + 0x8C);
+        *(char**)(pThis + 0x98) = pHelper;
+        if (nScreen == sub_826542E8())
+        {
+            XUIFE_cXUIFrontEnd_Exit_82611470(*(char**)(pThis + 0x90));
+            *(char*)(pThis + 4) = 1;
+        }
+        else
+        {
+            if (nScreen == 0x4D)
+                XUIFE_cXUIFrontEnd_EnterMainMenu_82611540(*(char**)(pThis + 0x90));
+            *(char*)(pThis + 4) = 1;
+        }
+    }
+    return 0;
+}
+
+extern char g_bUnknown82DE44A1;   // retail 82DE44A1
+extern char Glob_82C6324C[];      // retail 82C6324C
+extern void sub_8253E2D8(void* p);
+extern void sub_8253E350(void* p);
+extern void sub_8261C4A8(void* pSingleton);
+
+// retail 82610458: PROVISIONAL name; tears down the front end's scene state while it is active
+void XUIFE_cXUIFrontEnd_Shutdown_82610458(char* pThis)
+{
+    if (*(char*)(pThis + 4) != 0)
+    {
+        if (g_bUnknown82DE44A1 != 0)
+            sub_8253E2D8(Glob_82C6324C);
+        void* pTarget = *(void**)(*(char**)(pThis + 0x90) + 0x1C);
+        (*(void (**)(void*))(**(int**)pTarget + 8))(pTarget); // vslot 2
+        sub_8261C4A8(XUIFE_SingletonInstance_82282BA0());
+        if (g_bUnknown82DE44A1 != 0)
+        {
+            sub_8253E350(Glob_82C6324C);
+            g_bUnknown82DE44A1 = 0;
+        }
+    }
+}
+
+// retail 826104D8: PROVISIONAL name; first call creates the front end, later calls leave it
+void XUIFE_cXUIFrontEnd_Toggle_826104D8(char* pThis)
+{
+    if (*(char*)(pThis + 4) == 0)
+    {
+        *(int*)(pThis + 0x8C) = sub_826542E8();
+        XUIFE_cXUIFrontEnd_Create_826101D8(pThis);
+        return;
+    }
+    XUIFE_cXUIFrontEnd_Exit_82611470(*(char**)(pThis + 0x90));
+}
+
+extern char sub_82628B48(int nManager);
+
+// retail 82610540: PROVISIONAL name; true when the front end is not blocking gameplay
+bool XUIFE_cXUIFrontEnd_IsIdle_82610540(char* pThis)
+{
+    if (*(char*)(pThis + 4) == 0)
+    {
+        if (*(int*)(pThis + 0x94) == 0 || *(char*)(*(int*)(pThis + 0x94) + 0x48) == 0)
+            return true;
+    }
+    else
+    {
+        int nManager = sub_823508F8();
+        if (sub_82628B48(nManager) != 0)
+        {
+            int nManager2 = sub_823508F8();
+            return *(int*)(*(int*)(*(int*)(nManager2 + 0x2C) - 4) + 0x80) != 0;
+        }
+    }
+    return false;
+}
+
+extern char Vtbl_820E5958[];
+extern void sub_82628628(int nManager, int nScreen);
+extern void sub_821FF1D0(void* pVector);
+
+// retail 826107D0: PROVISIONAL name; destructor body (called by deleting dtor 82610768)
+void XUIFE_cXUIFrontEnd_DtorBody_826107D0(char* pThis)
+{
+    *(void**)pThis = Vtbl_820E6E4C;
+    *(void**)(pThis + 8) = Vtbl_820E6E50;
+    sub_82628628(sub_823508F8(), 0);
+    void* pSingleton = XUIFE_SingletonInstance_82282BA0();
+    (*(void (**)(void*))(*(int*)pSingleton + 4))(pSingleton); // vslot 1
+    sub_821FF1D0(pThis + 0x20);
+    *(void**)(pThis + 0x18) = Vtbl_820E681C;
+    sub_82695300(pThis + 0x18);
+    *(void**)(pThis + 8) = Vtbl_820E6E54;
+    *(void**)pThis = Vtbl_820E5958;
+    g_pFrontEnd835AA88C = 0;
+}
+
 // retail 82611470: PROVISIONAL name, leaves the screen the front end is on
 void XUIFE_cXUIFrontEnd_Exit_82611470(char* pThis)
 {
@@ -73,6 +273,21 @@ void XUIFE_cXUIFrontEnd_Exit_82611470(char* pThis)
     XUIFE_SingletonInstance_8268DCE8();
     XUIFE_G_cServer_ReleaseListener_82619560(sub_82460250());
     *(int*)(pMgr + 0xC) = 1;
+}
+
+// retail 82611540: PROVISIONAL name; switches the front end to mode 2 and shows screen 0x4D
+void XUIFE_cXUIFrontEnd_EnterMainMenu_82611540(char* pThis)
+{
+    if (*(int*)(pThis + 0x14) == 0)
+    {
+        sub_8267D8A8(pThis + 0x20);
+        char* pFE = (char*)XUIFE_SingletonInstance_824700E8();
+        *(int*)(pFE + 8) = 2;
+        int nArg = 2;
+        void* pTarget = pFE + 0xC;
+        (*(void (**)(void*, int*))(**(int**)pTarget))(pTarget, &nArg); // vslot 0
+        sub_82628918(sub_823508F8(), 0x4D, 0, 0, 0);
+    }
 }
 
 // retail 8260E4B8: console command "gamma".

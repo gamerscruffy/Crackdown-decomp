@@ -130,3 +130,47 @@ void Activity::cActivityManager::ActivityManagerMissing()
     typedef void (*tSlot40)(void*, cActivityManager*);
     ((tSlot40)(*(void***)pManager)[0x40 / 4])(aBuffer, pManager);
 }
+
+extern void sub_821381E8(void* pSet, const wchar_t* pName);   // retail 821381E8: persistence set constructor (named)
+extern int sub_8213A2F8(void* pList, int nCount);             // retail 8213A2F8: allocates a list sentinel node
+extern void sub_82138170(void* pSet, unsigned int nMaximum, int nSlot); // retail 82138170 (cPersistenceSlots::SetMaximum)
+extern char Vtbl_82074DB4[];                                  // retail 82074DB4
+extern char Vtbl_82074DA8[];                                  // retail 82074DA8
+extern char Vtbl_82074DA4[];                                  // retail 82074DA4
+
+// retail 82137D60 - PROVISIONAL name: constructs the persistence settings block (sPersistenceSettings): the "Vehicle" and
+// "SpecialVehicle" sets plus a third set built in place from two list slots, then sets the default maxima
+char* cActivityManager_PersistenceSettingsCtor_82137D60(char* pThis)
+{
+    *(char**)pThis = Vtbl_82074DB4;
+    char* pSet0 = pThis + 4;
+    sub_821381E8(pSet0, L"Vehicle");
+    char* pSet1 = pThis + 0x34;
+    sub_821381E8(pSet1, L"SpecialVehicle");
+    char* pSet2 = pThis + 0x64;
+    *(char**)pSet2 = Vtbl_82074DA8;
+    char* pSlot = pThis + 0x68;
+    int* pNodeField = (int*)(pThis + 0x74);
+    for (int i = 1; i >= 0; i--)
+    {
+        *(char**)pSlot = Vtbl_82074DA4;
+        int pNode = sub_8213A2F8(pNodeField - 2, 1);
+        if (pNode != 0)
+            *(int*)pNode = pNode;
+        if ((int*)(pNode + 4) != 0)
+            *(int*)(pNode + 4) = pNode;
+        pNodeField[-1] = pNode;
+        pNodeField[0] = 0;
+        pSlot += 0x14;
+        pNodeField[1] = 0;
+        pNodeField += 5;
+    }
+    *(float*)(pThis + 0x90) = 0.2f;
+    sub_82138170(pSet0, 2, 0);
+    sub_82138170(pSet0, 2, 1);
+    sub_82138170(pSet1, 1, 0);
+    sub_82138170(pSet1, 0, 1);
+    sub_82138170(pSet2, 0xF, 0);
+    sub_82138170(pSet2, 0xF, 1);
+    return pThis;
+}

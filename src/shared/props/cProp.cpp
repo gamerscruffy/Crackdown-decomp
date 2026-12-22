@@ -14,6 +14,7 @@
 #include "vfx/cGlobalLightManager.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "fundamental/Matrix.h"
+#include "fundamental/cString.h"
 
 class cProp
 {
@@ -282,6 +283,37 @@ void cProp_SetAttachedLight_8251A020(void* pThis, unsigned char bOn)
         cGlobalLightPool_Release_82375128(g_pUnknown82DE2644, ppLight);
 }
 extern void sub_82517498(void* pThis);
+
+struct sPropLightHandle { int nObject; unsigned short nIndex; };
+extern void sub_82396F38(sPropLightHandle* pOut, void* pThis, const wchar_t* pName, int nArg);
+extern void sub_825B8BF8(int nLight, sPropLightHandle* pHandle, int nValue);
+extern int g_nUnknown82DE2708;
+extern void cDynamicBody_FindEntryType_82488670(void* pThis, int nArg);
+
+// retail 8251A0D0 - PROVISIONAL name: for each of the two light slots at +0x6D4 looks up the model node "_PROPLIGHT_<n>" and applies it, then refreshes the dynamic body entry type.
+int cProp_ApplyPropLights_8251A0D0(void* pThis)
+{
+    char* p = (char*)pThis;
+    for (int i = 0; i < 2; i++)
+    {
+        int nLight = *(int*)(p + 0x6D4 + i * 4);
+        if (nLight != 0)
+        {
+            wchar_t szName[10];
+            Fun_Runtime::Fun_snwprintf(szName, 0x14, L"_PROPLIGHT_%d", i);
+            sPropLightHandle handle;
+            sub_82396F38(&handle, pThis, szName, 0);
+            char* pEntry = (char*)(g_nUnknown82DE2708 * 0x340 + handle.nObject);
+            unsigned int nRel = (unsigned int)handle.nIndex - *(unsigned char*)(pEntry + 0x330);
+            int nValue = 0;
+            if (nRel < *(unsigned char*)(pEntry + 0x331))
+                nValue = *(int*)(pEntry + 0xF0 + nRel * 4);
+            sub_825B8BF8(nLight, &handle, nValue);
+        }
+    }
+    cDynamicBody_FindEntryType_82488670(pThis, *(int*)(p + 0x170));
+    return 1;
+}
 
 // retail 82517D48 (vtable +0x34)
 void cProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
