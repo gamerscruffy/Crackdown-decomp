@@ -4,6 +4,7 @@
 #include "commandprocessor/cConsoleCommand.h"
 #include "cGangEnforcerManager.h"
 #include <new>
+#include "graphicaldebug/console.h"
 
 extern void ConsoleCmd_showenforcerrating(void* pObject, wchar_t* pArgs);
 extern void sub_823C6740(void* pObject, wchar_t* pArgs); // "toggleEnforcerManager"
@@ -61,4 +62,26 @@ void ConsoleCmd_setenforcerrating_823C6758(void* pObject, wchar_t* pArgs) // PRO
             GDb::ConsoleOutput(L"Enforcer rating of gang %S set to %d", (*(const char*(***)(void*))pGang)[4](pGang), nRating);
         }
     }
+}
+
+extern float g_afUnknown830A5B98[]; // retail 830A5B98: per-gang boss alive multiplier (PROVISIONAL name)
+
+// retail 8250F798: console command "setbossalivemult" (<gang> <multiplier 0..1>).
+void ConsoleCmd_setbossalivemult(void* /*pObject*/, wchar_t* pArgs)
+{
+    Fun_Runtime::cParser parser;
+    parser.InitString(pArgs);
+    int nGang = 0;
+    if (!parser.HaveInt32(&nGang))
+        return;
+    float fMultiplier = 1.0f;
+    // ORIGINAL BUG: the gang number is not range checked
+    char* pGang = ((char**)g_pUnknown82DE27F4)[nGang + 0x24];
+    if (pGang == 0 || !parser.HaveFlint(&fMultiplier))
+        return;
+    float fClamped = fMultiplier >= 0.0f ? fMultiplier : 0.0f;
+    fClamped = fClamped - 1.0f >= 0.0f ? 1.0f : fClamped;
+    g_afUnknown830A5B98[nGang] = fClamped;
+    const char* pName = ((const char* (*)(void*))(*(void***)pGang)[0x10 / 4])(pGang);
+    GDb::ConsoleOutput(L"Population boss alive multiplier of gang %S set to %f", pName, fClamped);
 }

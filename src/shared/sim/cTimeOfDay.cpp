@@ -12,6 +12,14 @@
 #include "ai/aieventmanager/cAIEvent.h"
 #include "rws/message.h"
 #include <math.h>
+#include <wchar.h>
+#include "fundamental/cRandGen.h"
+
+extern float g_fTimeOfDayMax;               // retail 82C63908
+extern float g_fTodPeriod;                  // retail 82BA7AD0 (PROVISIONAL name)
+void sub_82566CB0(void* pTimeOfDay);        // applies a new period
+extern float g_fTimeOfDay;                  // retail 82BA7ACC
+extern unsigned int g_nUnknown8306F34C;     // retail 8306F34C: random seed (PROVISIONAL name)
 
 Fun_Runtime::cClass* cTODNotification::StaticCreateClass()
 {
@@ -213,4 +221,39 @@ void cTimeOfDay::OnDusk()
     }
     RWS::CMsg msg(RWS::iMsgTimeOfDayDusk, 0);
     RWS::SendMsg(msg);
+}
+
+// retail 82566188: console command "todsetrandomphase".
+void ConsoleCmd_todsetrandomphase(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    static cRandGen s_RandGen(g_nUnknown8306F34C);
+    g_fTimeOfDay = s_RandGen.FRand();
+    if (g_pTimeOfDay != 0)
+        ((cTimeOfDay*)g_pTimeOfDay)->SetPhase(g_fTimeOfDay);
+}
+
+// PROVISIONAL class name: posted when the console changes the day length (vtable 820C9930, event type 0x6D)
+class cTodPeriodEvent : public cAIEvent
+{
+public:
+    __forceinline cTodPeriodEvent() : cAIEvent((eAIEventType)0x6D, 0) {}
+};
+
+// retail 82565FC8: console command "todsetperiod" (<period>).
+void ConsoleCmd_todsetperiod(void* /*pObject*/, wchar_t* pArgs)
+{
+    g_fTodPeriod = -g_fTimeOfDayMax;
+    swscanf(pArgs, L"%f", &g_fTodPeriod);
+    if (g_fTodPeriod > 0.0f && g_pTimeOfDay != 0)
+    {
+        sub_82566CB0(g_pTimeOfDay);
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTodPeriodEvent* pEvent = (cTodPeriodEvent*)g_AIEventPool.Allocate(sizeof(cTodPeriodEvent));
+            if (pEvent != 0)
+                ::new (pEvent) cTodPeriodEvent();
+            pManager->Post(pEvent);
+        }
+    }
 }

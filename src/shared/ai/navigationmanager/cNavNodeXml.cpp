@@ -196,7 +196,6 @@ public:
     float m_fDirectionX;      // +0x40
     float m_fDirectionY;
     float m_fDirectionZ;
-    char m_Unknown4C[4];
 };
 
 // retail 821CA0F0
@@ -230,7 +229,8 @@ class cStandInChildPoiNode : public cStandInPoiNode
 public:
     bool Load(cXmlReader* pReader);
     void Save(std::ostream& out, int nIndent);
-    float m_fNoise; // +0x50
+    int m_nChildID;  // +0x4C
+    float m_fNoise;  // +0x50
 };
 
 // retail 821C9968
@@ -247,10 +247,49 @@ bool cStandInChildPoiNode::Load(cXmlReader* pReader)
 // retail 821C9AA0
 void cStandInChildPoiNode::Save(std::ostream& out, int nIndent)
 {
-    // the object's +0x4C word is what gets written as ChildID
-    WriteAttribute(out, nIndent, "ChildID", *(int*)m_Unknown4C);
+    WriteAttribute(out, nIndent, "ChildID", m_nChildID);
     cStandInPoiNode::Save(out, nIndent);
     WriteAttribute(out, nIndent, "Noise", m_fNoise);
+}
+
+// POI node with a child list: a custom vector (first +4, last +8, end of storage +0xC)
+struct sStandInChildList
+{
+    char m_Unknown00[4];
+    cStandInChildPoiNode* m_pFirst;
+    cStandInChildPoiNode* m_pLast;
+    cStandInChildPoiNode* m_pEnd;
+    int size() const { return m_pFirst == 0 ? 0 : (int)(m_pLast - m_pFirst); }
+};
+
+// the children are saved through vtable slot 2
+struct sStandInSaveVirtual
+{
+    virtual void Unknown00();
+    virtual void Unknown04();
+    virtual void Save(std::ostream& out, int nIndent);
+};
+
+class cStandInParentPoiNode : public cStandInPoiNode
+{
+public:
+    void Save(std::ostream& out, int nIndent);
+    sStandInChildList m_Children; // +0x4C
+};
+
+// retail 821C9CE8
+void cStandInParentPoiNode::Save(std::ostream& out, int nIndent)
+{
+    cStandInPoiNode::Save(out, nIndent);
+    if (m_Children.size() == 0)
+        return;
+    WriteAttribute(out, nIndent, "NumChildNodes", m_Children.size());
+    for (cStandInChildPoiNode* p = m_Children.m_pFirst; p != m_Children.m_pLast; ++p)
+    {
+        out << "ChildNodeBegin" << std::endl;
+        ((sStandInSaveVirtual*)p)->Save(out, nIndent + 1);
+        out << "ChildNodeEnd" << std::endl;
+    }
 }
 
 class cStandInRoadNodeLink : public cStandInGraphNode

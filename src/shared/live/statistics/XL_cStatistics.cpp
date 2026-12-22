@@ -1,3 +1,6 @@
+#include <xtl.h>
+#include <string.h>
+#include "live/XL_cLive.h"
 // XL_cStatistics.h inlines (raw-offset pass)
 #include "fundamental/Memory.h"
 
@@ -107,4 +110,74 @@ char* XL_cStatistics_PoolAlloc_824522D0(XL_sStatPool* pThis)
         pThis->m_pFull = pHead;
     }
     return pNode;
+}
+
+extern char* sub_823C65A0();              // Live::cSingleton<Live::cLocalPlayer>::Instance
+extern int sub_82418938(void* pThis);     // sign-in state
+extern unsigned char g_bUnknown82DE293F;  // retail 82DE293F: blocks statistics updates
+extern void sub_8242B668(void* pStats);
+extern void sub_8242B820(void* pStats);
+extern void sub_8242BB18(void* pStats);
+extern void sub_8242BC08(void* pStats);
+
+// retail 8242B210: PROVISIONAL name; state machine step, pThis is the sub-object at +4.
+void XL_cStatistics_Update_8242B210(char* pThis)
+{
+    if (g_bUnknown82DE293F || sub_82418938(sub_823C65A0()) != 2)
+        return;
+    char* pStats = pThis - 4;
+    switch (*(unsigned int*)(pThis + 4))
+    {
+    case 0:
+        sub_8242B668(pStats);
+        break;
+    case 1:
+        sub_8242B820(pStats);
+        break;
+    case 2:
+        sub_8242BB18(pStats);
+        break;
+    case 3:
+    {
+        XOVERLAPPED* pOverlapped = (XOVERLAPPED*)(pStats + 0x68);
+        memset(pOverlapped, 0, sizeof(XOVERLAPPED));
+        DWORD dwResult = XSessionFlushStats(*(HANDLE*)(pStats + 0x84), pOverlapped);
+        if (dwResult == ERROR_SUCCESS || dwResult == ERROR_IO_PENDING)
+            *(int*)(pStats + 8) = 4;
+        else
+        {
+            Live::Log(L"Error flushing stats - 0x%x", dwResult);
+            *(int*)(pStats + 8) = 0;
+        }
+        break;
+    }
+    case 4:
+        sub_8242BC08(pStats);
+        break;
+    }
+}
+
+extern void sub_82448420(void* pQueue, void* pEntry); // queues the failed request again
+extern void sub_82448928(void* pVector, void* pEntry); // push_back
+
+// retail 8242BB18: PROVISIONAL name; finishes the pending write and records its entry once
+void XL_cStatistics_EndWrite_8242BB18(char* pStats)
+{
+    XOVERLAPPED* pOverlapped = (XOVERLAPPED*)(pStats + 0x68);
+    if (!XHasOverlappedIoCompleted(pOverlapped))
+        return;
+    if (XGetOverlappedExtendedError(pOverlapped) != ERROR_SUCCESS)
+        sub_82448420(pStats + 0xC, pStats + 0x20);
+    else
+    {
+        char* pFirst = *(char**)(pStats + 0x54);
+        char* pLast = *(char**)(pStats + 0x58);
+        while (pFirst != pLast && *(int*)(pFirst + 4) != *(int*)(pStats + 0x2C))
+            pFirst += 8;
+        if (pFirst == pLast)
+            sub_82448928(pStats + 0x50, pStats + 0x28);
+        if (pStats[0x3C])
+            pStats[0x60] = 1;
+    }
+    *(int*)(pStats + 8) = 0;
 }

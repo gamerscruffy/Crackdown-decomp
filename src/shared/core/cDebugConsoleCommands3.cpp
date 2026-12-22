@@ -9,6 +9,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
+#include <xboxmath.h>
+#include "gameobjectmanager/cGameBase.h"
+#include "gameobjectmanager/cNonGameBase.h"
 #include <stdarg.h>
 
 // The two GDb output helpers below belong next to GDb::ConsoleOutput (cConsole.cpp); they live here only
@@ -352,6 +355,76 @@ void ConsoleCmd_ToggleNewHelicamInversion(void* /*pObject*/, wchar_t* /*pArgs*/)
 void ConsoleCmd_scissorwater(void* pObject, wchar_t* pArgs)
 {
     ((bool*)pObject)[0x420] = _wtoi(pArgs) != 0;
+}
+
+// retail 825D48A0: console command "nextwater" (pObject owns the box list).
+void ConsoleCmd_nextwater(void* pObject, wchar_t* /*pArgs*/)
+{
+    char* pThis = (char*)pObject;
+    unsigned int& nIndex = *(unsigned int*)(pThis + 0x418);
+    nIndex = (nIndex + 1) % *(unsigned int*)(pThis + 0x338);
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    char* pEntity = *(char**)(pLocal + 0x124);
+    if (pEntity == 0 || pEntity == (char*)0x20)
+        return;
+    GDb::ConsoleOutput(L"Teleporting to water box %d.", nIndex);
+    XMVECTOR vPosition = XMVectorAdd(*(XMVECTOR*)(*(char**)(pThis + 0x348) + nIndex * 0x70 + 0x30),
+                                     XMVectorSet(0.0f, 5.0f, 0.0f, 0.0f));
+    ((cNonGameBase*)(pEntity - 0x20))->Virtual_A8(*(const sFloat3*)&vPosition);
+}
+
+// retail 825D4A80: console command "nextantiwater" (pObject owns the box list).
+void ConsoleCmd_nextantiwater(void* pObject, wchar_t* /*pArgs*/)
+{
+    char* pThis = (char*)pObject;
+    unsigned int& nIndex = *(unsigned int*)(pThis + 0x41C);
+    nIndex = (nIndex + 1) % *(unsigned int*)(pThis + 0x33C);
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    char* pEntity = *(char**)(pLocal + 0x124);
+    if (pEntity == 0 || pEntity == (char*)0x20)
+        return;
+    GDb::ConsoleOutput(L"Teleporting to anti-water box %d.", nIndex);
+    XMVECTOR vPosition = XMVectorAdd(*(XMVECTOR*)(*(char**)(pThis + 0x34C) + nIndex * 0x110 + 0x30),
+                                     XMVectorSet(0.0f, 5.0f, 0.0f, 0.0f));
+    ((cNonGameBase*)(pEntity - 0x20))->Virtual_A8(*(const sFloat3*)&vPosition);
+}
+
+// retail 825D49A0: console command "gotoantiwater".
+void ConsoleCmd_gotoantiwater(void* pObject, wchar_t* pArgs)
+{
+    char* pThis = (char*)pObject;
+    unsigned int& nIndex = *(unsigned int*)(pThis + 0x41C);
+    nIndex = (unsigned int)_wtoi(pArgs) % *(unsigned int*)(pThis + 0x33C);
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    char* pEntity = *(char**)(pLocal + 0x124);
+    if (pEntity == 0 || pEntity == (char*)0x20)
+        return;
+    XMVECTOR vPosition = XMVectorAdd(*(XMVECTOR*)(*(char**)(pThis + 0x34C) + nIndex * 0x110 + 0x30),
+                                     XMVectorSet(0.0f, 5.0f, 0.0f, 0.0f));
+    ((cNonGameBase*)(pEntity - 0x20))->Virtual_A8(*(const sFloat3*)&vPosition);
+}
+
+// retail 825D47C0: console command "gotowater".
+void ConsoleCmd_gotowater(void* pObject, wchar_t* pArgs)
+{
+    char* pThis = (char*)pObject;
+    unsigned int& nIndex = *(unsigned int*)(pThis + 0x418);
+    nIndex = (unsigned int)_wtoi(pArgs) % *(unsigned int*)(pThis + 0x338);
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    char* pEntity = *(char**)(pLocal + 0x124);
+    if (pEntity == 0 || pEntity == (char*)0x20)
+        return;
+    XMVECTOR vPosition = XMVectorAdd(*(XMVECTOR*)(*(char**)(pThis + 0x348) + nIndex * 0x70 + 0x30),
+                                     XMVectorSet(0.0f, 5.0f, 0.0f, 0.0f));
+    ((cNonGameBase*)(pEntity - 0x20))->Virtual_A8(*(const sFloat3*)&vPosition);
 }
 
 // retail 82213BD8: console command "switchanim".

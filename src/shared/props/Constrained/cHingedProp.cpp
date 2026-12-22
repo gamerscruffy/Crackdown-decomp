@@ -100,6 +100,7 @@ void cHingedPropPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
 }
 
 #include <vectorintrinsics.h>
+#include "ConstrainedPropCommand.h"
 class cProp
 {
 public:
@@ -190,4 +191,69 @@ void cHingedProp::RotFree()
     if (pSlots->IsInMaxState() || pSlots->IsInMinState() || pSlots->IsInRotatingToMaxState() || pSlots->IsInRotatingToMinState())
         pSlots->StartRotatingFree();
     ((unsigned char*)this)[0x8E0] = 0; // PROVISIONAL: cleared after RotFree
+}
+
+// retail 82527AC8: console command "rottomax".
+void ConsoleCmd_rottomax(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cHingedProp* pProp;
+    if (RetCommandTarget(pLocal, 0x20) != 0)
+        pProp = (cHingedProp*)RetCommandTarget(pLocal, 0x20);
+    else if (RetCommandTarget(pLocal, 0x40) != 0)
+        pProp = (cHingedProp*)RetCommandTarget(pLocal, 0x40);
+    else
+        return;
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cHingedProp))
+    {
+        pProp->RotToMax();
+    }
+}
+
+// retail 82527BE0: console command "rottomin".
+void ConsoleCmd_rottomin(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cHingedProp* pProp;
+    if (RetCommandTarget(pLocal, 0x20) != 0)
+        pProp = (cHingedProp*)RetCommandTarget(pLocal, 0x20);
+    else if (RetCommandTarget(pLocal, 0x40) != 0)
+        pProp = (cHingedProp*)RetCommandTarget(pLocal, 0x40);
+    else
+        return;
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cHingedProp))
+    {
+        pProp->RotToMin();
+    }
+}
+
+// retail 82527CF8: console command "killrotmotor".
+void ConsoleCmd_killrotmotor(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cHingedProp* pProp = (cHingedProp*)RetCommandTarget(pLocal, 0x20);
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cHingedProp))
+    {
+        pProp->RotFree();
+    }
+}
+
+// retail 82527DC0: console command "dingdong".
+void ConsoleCmd_dingdong(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cHingedProp* pProp = (cHingedProp*)RetCommandTarget(pLocal, 0x20);
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cHingedProp))
+    {
+        *((unsigned char*)pProp + 0x8E0) = 1;
+        pProp->RotToMax();
+    }
 }

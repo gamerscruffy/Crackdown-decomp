@@ -610,3 +610,5 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 82440518: achievement enumerator start (deque + unresolved cSingleton::Instance); deferred.
 - 825877E0: console cmd 'Showing PoS for %s. %f' (cParser + 825871E8/82587148/825875C8 todo); owner unknown.
 8249CE38 HK_MEMORY%03d dump command: owner unknown, uses CtorVT46820 (8294EF20) + vtable slot on 82D1AEE8; skipped
+821C9B58 cStandInParentPoiNode::Load: custom vector (821D3138/821D2FB8/821D2E98) and stream type unmodeled
+- 82534740 console "playback": 2280 B, wide-string path search loop with unmodelled helpers; 8256F640: registered without a command name.

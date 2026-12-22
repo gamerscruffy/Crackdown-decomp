@@ -5,6 +5,7 @@
 #include "fundamental/Matrix.h"
 #include "ai/cInfo.h"
 #include "cAmbientVFX.h"
+#include "ParticleSystem/cParticleEffectInstance.h"
 #include "cAmbientVFXManager.h"
 #include "gameobjectmanager/GOMManager.h"
 #include <string.h>
@@ -148,3 +149,26 @@ RWS_REGISTERCLASS(cAmbientVFXManager, 0x168);
 
 // retail 82B40A90: cAmbientVFXManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAmbientVFXManager_cNonGameBase(*cAmbientVFXManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// retail 825D64B8: console command "updateambientvfx"; re-places the script-spawned effects on their locations.
+void ConsoleCmd_updateambientvfx(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    for (cAmbientVFX** ppEffect = g_ScriptAmbientVFX.m_Items; ppEffect != g_ScriptAmbientVFX.m_pEnd; ++ppEffect)
+    {
+        char* pEffect = (char*)*ppEffect;
+        if (pEffect == 0)
+            continue;
+        cInfo* pInfo = *reinterpret_cast<cInfo**>(pEffect + 0x204);
+        if (pInfo == 0)
+            continue;
+        Fun_Runtime::Mtx m = pInfo->RetMatrix();
+        const float* vScale = reinterpret_cast<const float*>(pEffect + 0x1F0);
+        m.m_Matrix.r[0] = XMVectorMultiply(m.m_Matrix.r[0], XMVectorReplicate(vScale[0]));
+        m.m_Matrix.r[1] = XMVectorMultiply(m.m_Matrix.r[1], XMVectorReplicate(vScale[1]));
+        m.m_Matrix.r[2] = XMVectorMultiply(m.m_Matrix.r[2], XMVectorReplicate(vScale[2]));
+        ((void (*)(void*, const Fun_Runtime::Mtx*))(*(void***)pEffect)[0xAC / 4])(pEffect, &m);
+        VFX::cParticleEffectInstance* pParticles = *reinterpret_cast<VFX::cParticleEffectInstance**>(pEffect + 0x200);
+        if (pParticles != 0)
+            pParticles->SetMatrix(&m);
+    }
+}

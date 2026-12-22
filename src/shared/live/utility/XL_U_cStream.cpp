@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\live\Utility/XL_U_cStream.cpp (path from retail string at 820AC460)
 #include "fundamental/Memory.h"
+#include "live/utility/XL_U_cStream.h"
 #include <string.h>
 
 namespace Live
@@ -35,15 +36,30 @@ void cStreamBuffer::Append(const void* pSrc, unsigned nLen)
 extern int sub_829296E0(int nSocket, int a, int b);
 extern void sub_829297A8();
 extern void* sub_8243B988(void* pThis, int nSocket, int nFlag);
+extern int sub_829295E0(int nFamily, int nType, int nProtocol);    // socket
+extern int sub_829296A0(int nSocket, const void* pName, int nLen); // bind
+extern int sub_82929618(int nSocket, long nCommand, unsigned long* pArg); // ioctlsocket
+extern int sub_829296D0(int nSocket, int nBacklog);                // listen
 
-// PROVISIONAL name and layout: a listening socket wrapper (handle at +0x8) that hands out connection objects.
-struct cStreamListener
+// retail 8243B868: non-blocking TCP listening socket on nPort
+void cStreamListener::Listen(int nPort)
 {
-    unsigned char m_Unknown00[8];
-    int m_nSocket; // +0x08
-
-    void* Accept(); // retail 8243B900
-};
+    m_nSocket = sub_829295E0(2, 1, 6);
+    struct
+    {
+        short m_nFamily;
+        unsigned short m_nPort;
+        unsigned long m_nAddress;
+        char m_Zero[8]; // ORIGINAL BUG: left uninitialised
+    } address;
+    address.m_nPort = (unsigned short)nPort;
+    address.m_nFamily = 2;
+    address.m_nAddress = 0;
+    sub_829296A0(m_nSocket, &address, sizeof(address));
+    unsigned long nNonBlocking = 1;
+    sub_82929618(m_nSocket, 0x8004667E, &nNonBlocking);
+    sub_829296D0(m_nSocket, 0x7FFFFFFF);
+}
 
 // retail 8243B900 (the 829296E0 call looks like accept(socket, 0, 0); -1 means failure)
 void* cStreamListener::Accept()

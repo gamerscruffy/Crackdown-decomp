@@ -7,6 +7,7 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+#include "ConstrainedPropCommand.h"
 
 class cSpinningProp
 {
@@ -205,4 +206,30 @@ void cSpinningProp::SpinFree()
     cSpinningPropSlots* pSlots = (cSpinningPropSlots*)this;
     if (pSlots->IsInSpinningClockWiseState() || pSlots->IsInSpinningAntiClockWiseState())
         pSlots->StartSpinningFree();
+}
+
+// retail 82527E90: console command "spinclockwise".
+void ConsoleCmd_spinclockwise(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cSpinningProp* pProp = (cSpinningProp*)RetCommandTarget(pLocal, 0x20);
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cSpinningProp))
+    {
+        pProp->SpinClockWise();
+    }
+}
+
+// retail 82527F58: console command "spinAnticlockwise".
+void ConsoleCmd_spinAnticlockwise(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cSpinningProp* pProp = (cSpinningProp*)RetCommandTarget(pLocal, 0x20);
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cSpinningProp))
+    {
+        pProp->SpinAntiClockWise();
+    }
 }

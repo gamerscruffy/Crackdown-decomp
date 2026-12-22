@@ -92,6 +92,7 @@ cPrismaticProp::cPrismaticProp(const RWS::CAttributePacket& attr)
 }
 
 #include <vectorintrinsics.h>
+#include "ConstrainedPropCommand.h"
 class cProp
 {
 public:
@@ -150,4 +151,55 @@ void cPrismaticProp::SlideFree()
     cPrismaticPropSlots* pSlots = (cPrismaticPropSlots*)this;
     if (pSlots->IsInMaxState() || pSlots->IsInMinState() || pSlots->IsInSlidingToMaxState() || pSlots->IsInSlidingToMinState())
         pSlots->StartSlidingFree();
+}
+
+// retail 82527898: console command "slidetomax".
+void ConsoleCmd_slidetomax(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cPrismaticProp* pProp;
+    if (RetCommandTarget(pLocal, 0x20) != 0)
+        pProp = (cPrismaticProp*)RetCommandTarget(pLocal, 0x20);
+    else if (RetCommandTarget(pLocal, 0x40) != 0)
+        pProp = (cPrismaticProp*)RetCommandTarget(pLocal, 0x40);
+    else
+        return;
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cPrismaticProp))
+    {
+        pProp->SlideToMax();
+    }
+}
+
+// retail 825279B0: console command "slidetomin".
+void ConsoleCmd_slidetomin(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cPrismaticProp* pProp;
+    if (RetCommandTarget(pLocal, 0x20) != 0)
+        pProp = (cPrismaticProp*)RetCommandTarget(pLocal, 0x20);
+    else if (RetCommandTarget(pLocal, 0x40) != 0)
+        pProp = (cPrismaticProp*)RetCommandTarget(pLocal, 0x40);
+    else
+        return;
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cPrismaticProp))
+    {
+        pProp->SlideToMin();
+    }
+}
+
+// retail 82528020: console command "slidefree".
+void ConsoleCmd_slidefree(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    char* pLocal = (char*)g_pUnknown82DE3F3C;
+    if (pLocal == 0)
+        return;
+    cPrismaticProp* pProp = (cPrismaticProp*)RetCommandTarget(pLocal, 0x20);
+    if (pProp != 0 && IsKindOf(pProp, g_pClass_cPrismaticProp))
+    {
+        pProp->SlideFree();
+    }
 }
