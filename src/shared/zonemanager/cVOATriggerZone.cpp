@@ -75,6 +75,35 @@ bool cVOATriggerZone::IsInTriggerZone(cNonGameBase* pObject) const
 
 extern void sub_826A1880(void* pThis, const RWS::CAttributePacket& attr); // retail 826A1880 (attribute handler of the trigger-zone base)
 
+extern void Linear_826A38C0(void* pZone);   // retail 826A38C0 (cZone base constructor)
+extern void* sub_824E9FA0(void* pPhantom);  // retail 824E9FA0 (trigger phantom base constructor)
+extern char Vtbl_820E7EC8[];                // retail 820E7EC8
+extern char Vtbl_820E7F18[];                // retail 820E7F18
+extern char Vtbl_820E7F10[];                // retail 820E7F10
+extern float g_aVec_8306F480[4];            // retail 8306F480
+
+// retail 826A1470 - PROVISIONAL name: cVOATriggerZone constructor (phantom at +0x40, identity basis at +0x2C0, default box vector at +0x300).
+void* sub_826A1470(char* pThis)
+{
+    Linear_826A38C0(pThis);
+    char* pPhantom = (char*)sub_824E9FA0(pThis + 0x40);
+    *(char**)pThis = Vtbl_820E7EC8;
+    *(char**)pPhantom = Vtbl_820E7F18;
+    *(char**)(pThis + 0x14) = Vtbl_820E7F10;
+    float* pM = (float*)(pThis + 0x2C0);
+    pM[0] = 1.0f; pM[1] = 0; pM[2] = 0;
+    pM[4] = 0; pM[5] = 1.0f; pM[6] = 0;
+    pM[8] = 0; pM[9] = 0; pM[10] = 1.0f;
+    pM[12] = 0; pM[13] = 0; pM[14] = 0;
+    *(float*)(pThis + 0x300) = g_aVec_8306F480[0];
+    *(float*)(pThis + 0x304) = g_aVec_8306F480[1];
+    *(float*)(pThis + 0x308) = g_aVec_8306F480[2];
+    *(float*)(pThis + 0x30C) = 1.0f;
+    pThis[0x310] = 0;
+    *(int*)(pThis + 0x31C) = 0;
+    return pThis;
+}
+
 // retail 826A1748
 void cVOATriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
 {

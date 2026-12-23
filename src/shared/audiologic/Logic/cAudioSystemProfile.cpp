@@ -116,6 +116,55 @@ void cAudioSystemProfile_ApplyEffect_82256F20(void* pA, void* pB, float f)
     XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 2, 1, &fLevel);
 }
 
+extern float g_f82BAA6C8;
+extern int g_n82BAA6C4;
+extern float g_f82E4A4C8;
+extern float g_f82E4A4CC;
+extern float g_f82E4A4D0;
+extern float g_f82E4A4D4;
+extern float g_f82E4A4D8;
+extern char g_b82BAA634[0x30];
+
+// retail 82262F18 - PROVISIONAL name: copies a 48-byte effect block into 82BAA634, applies it to voice effect 0 with the wet level, then caches the reverb settings.
+void sub_82262F18(void* p, float f1, int n, float f2, float f3, float f4, float f5, float f6, float f7, int m,
+                         float f8, float f9, float f10, float f11)
+{
+    memcpy(g_b82BAA634, p, 0x30);
+    XAudioEffectData data;
+    data.pData = g_b82BAA634;
+    data.nSize = 0x30;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 0, 3, &data);
+    *(float*)&data = f1;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 2, 1, &data);
+    g_f82BAA6C8 = f8;
+    g_n82BAA6C4 = m;
+    g_f82E4A4C8 = f6;
+    g_f82E4A4CC = f7;
+    g_f82E4A4D0 = f9;
+    g_f82E4A4D4 = f10;
+    g_f82E4A4D8 = f11;
+}
+
+// retail 82263028 - PROVISIONAL name: copies a 48-byte effect block into 82BAA664, applies it to voice effect 1 with the wet level, then caches the reverb settings.
+void sub_82263028(void* p, float f1, int n, float f2, float f3, float f4, float f5, float f6, float f7, int m,
+                         float f8, float f9, float f10, float f11)
+{
+    memcpy(g_b82BAA664, p, 0x30);
+    XAudioEffectData data;
+    data.pData = g_b82BAA664;
+    data.nSize = 0x30;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 1, 3, &data);
+    *(float*)&data = f1;
+    XAudioVoice_SetEffectParam(g_pUnknown82D3368C, 0, 2, 1, &data);
+    g_f82BAA6C8 = f8;
+    g_n82BAA6C4 = m;
+    g_f82E4A4C8 = f6;
+    g_f82E4A4CC = f7;
+    g_f82E4A4D0 = f9;
+    g_f82E4A4D4 = f10;
+    g_f82E4A4D8 = f11;
+}
+
 // PROVISIONAL names: the audio system's global settings, curves and curve pointers, named by retail address.
 extern char g_b82D7A510[]; // retail 82D7A510 (0x120 bytes of mixer settings)
 extern float g_f82BAA54C;

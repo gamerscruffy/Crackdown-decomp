@@ -55,4 +55,27 @@ CClassFactory::CRegistrar::~CRegistrar()
     GetClassMap().clear();
 }
 
+// retail 82711220 - PROVISIONAL name: looks the class name up in the factory map and creates an instance with its MakeNew callback; the new
+// handler is then attached (vslot 0x14, 0x4) and, unless the class is "cStaticEnvironment", finalised through vslot 0x1C.
+void* sub_82711220(const char* pName, void* pParam2, void* pParam3)
+{
+    tClassMap::iterator it = GetClassMap().find(pName);
+    if (it == GetClassMap().end() || it->second == 0 || it->second->m_pMakeNew == 0)
+        return 0;
+    typedef void* (*tMakeNew2)(void*, void*);
+    int* pObject = (int*)((tMakeNew2)it->second->m_pMakeNew)(pParam2, pParam3);
+    if (pObject != 0)
+    {
+        char aResult[16];
+        typedef void (*tAttach)(void*, void*, void*);
+        typedef void (*tOnCreate)(void*, void*);
+        typedef void (*tFinish)(void*);
+        ((tAttach)(*(int**)pObject)[0x14 / 4])(aResult, pObject, pParam2);
+        ((tOnCreate)(*(int**)pObject)[0x4 / 4])(pObject, pParam2);
+        if (strcmp(pName, "cStaticEnvironment") != 0)
+            ((tFinish)(*(int**)pObject)[0x1C / 4])(pObject);
+    }
+    return pObject;
+}
+
 } // namespace RWS

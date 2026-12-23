@@ -11,6 +11,8 @@
 #include <set>
 
 // A scripted time-of-day event, kept in cTimeOfDay's set ordered by time (0x2C bytes).
+namespace SaveGame { class cSaveStream; }
+
 class cTODNotification : public cScriptHost
 {
 public:
@@ -20,6 +22,7 @@ public:
     cTODNotification(unsigned int nUnknown1C, float fTime, bool bUnknown28); // retail 82565B00
 
     bool operator<(const cTODNotification& rhs) const { return m_fTime < rhs.m_fTime; }
+    void Save(SaveGame::cSaveStream& stream) const; // retail 82567210 PROVISIONAL name (writes m_fTime + m_nID)
 
     unsigned int m_nUnknown1C;
     float m_fTime; // +0x20 PROVISIONAL name: the set's ordering key

@@ -75,6 +75,7 @@ class cReplayBinInReader
 {
 public:
     void SkipMarker();                                       // retail 82536DE8 (PROVISIONAL name)
+    bool MatchesMarker();                                    // retail 82536E78 (PROVISIONAL name)
     void ReadForClient(void* pDest, unsigned int nSize);     // retail 82536EF0 (PROVISIONAL name; "Client '%d' attempted to read data intended for client '%d'")
 private:
     int m_nUnknown00;
@@ -95,6 +96,17 @@ void cReplayBinInReader::SkipMarker()
             m_pInput->m_nUnknown28 = *(int*)aBuf;
         }
     }
+}
+
+// retail 82536E78 - PROVISIONAL name: false at end of data, else skips a marker record and compares the stream's marker value with ours.
+bool cReplayBinInReader::MatchesMarker()
+{
+    if (cReplayBinIn_IsAtEnd(m_pInput) == 0)
+    {
+        SkipMarker();
+        return m_pInput->m_nUnknown28 == m_nUnknown00;
+    }
+    return false;
 }
 
 void cReplayBinInReader::ReadForClient(void* pDest, unsigned int nSize)

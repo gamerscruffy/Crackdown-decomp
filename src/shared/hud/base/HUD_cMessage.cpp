@@ -8,6 +8,45 @@ extern void* HUD_SingletonInstance_823DD660();
 extern void sub_823DD778(void* pMessage, const Fun_Runtime::cString& sText);
 extern void ListInsert_82563908(char* pList, int nPos, sFunctor3_82405B20** ppVal); // retail 82563908 (list node insert), declared only
 
+extern void sub_8213BFF8(void* pStr, int, int); // retail 8213BFF8 (std::wstring::_Tidy)
+extern void HUDObserver_Add_824074C8(char* pThis, unsigned pOwner, void (*pFunc)()); // HUD_cObserver.cpp
+extern void sub_8213BF98(void* pStr, const wchar_t* pSrc);   // retail 8213BF98 (std::wstring ctor from a wide literal)
+extern void* sub_823D8168(void* pConfig, const void* pFile); // retail 823D8168 (HUD_cConfig::GetFile)
+extern void* HUD_SingletonInstance_823CF528();
+extern void sub_823DDB70();                                  // retail 823DDB70 (observer callback)
+extern char Vtbl_820A7FC8[];                                 // retail 820A7FC8 (message vtable, slot 3 = load-config hook)
+
+// retail 823DD9A8 - PROVISIONAL name: message constructor. Zeroes the +4..+0x34 members (+0xC byte = 1, +0x10 = 1.0f), sets
+// the 820A7FC8 vtable, calls virtual 0xC(config file for an empty name, empty string), then registers the 823DDB70 callback
+// on the message singleton's observer list (+0x1C; inlined HUDObserver_Add_824074C8).
+void* sub_823DD9A8(char* pThis)
+{
+    typedef void (*tLoad)(void*, void*, void*);
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    *(unsigned char*)(pThis + 0xC) = 1;
+    *(int*)(pThis + 4) = 0;
+    *(int*)(pThis + 8) = 0;
+    *(unsigned int*)(pThis + 0x10) = 0x3F800000;
+    *(int*)(pThis + 0x14) = 0;
+    *(char**)pThis = Vtbl_820A7FC8;
+    *(int*)(pThis + 0x2C) = 0;
+    *(int*)(pThis + 0x30) = 0;
+    *(int*)(pThis + 0x34) = 0;
+    char sA[0x20];
+    char sB[0x20];
+    sub_8213BF98(sA, L"");
+    sub_8213BF98(sB, L"");
+    void* pFile = sub_823D8168(HUD_SingletonInstance_823CF528(), sB);
+    (*(tLoad**)pThis)[0xC / 4](pThis, pFile, sA);
+    sub_8213BFF8(sB, 1, 0);
+    sub_8213BFF8(sA, 1, 0);
+    char* pSingleton = (char*)HUD_SingletonInstance_823DD660();
+    HUDObserver_Add_824074C8(pSingleton + 0x1C, (unsigned)pThis, sub_823DDB70);
+    return pThis;
+}
+
 // retail 823DD588: exposes the "Show" method on the element's script method list (std::list at +0x18).
 void HUDMessage_ExposeShow(char* pThis)
 {
@@ -41,7 +80,6 @@ void HUDMessage_ResetMember_823DE178(char* pThis)
     pThis[0xC] = 0;
 }
 
-extern void sub_8213BFF8(void* pStr, int, int); // retail 8213BFF8 (std::wstring::_Tidy)
 
 // retail 82400C88 (PROVISIONAL name role): pops the last string of the message deque (map +4, size +8, start +0xC, count +0x10).
 void sub_82400C88(void* pQueue)

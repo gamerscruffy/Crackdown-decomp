@@ -7,6 +7,7 @@
 #include "rws/attributes.h"
 #include "fundamental/cClass.h"
 #include "sim/cTimeOfDay.h"
+#include "savegame/cSaveStream.h"
 #include <new>
 #include "ai/cAiManager.h"
 #include "ai/aieventmanager/cAIEvent.h"
@@ -256,4 +257,10 @@ void ConsoleCmd_todsetperiod(void* /*pObject*/, wchar_t* pArgs)
             pManager->Post(pEvent);
         }
     }
+}
+
+// retail 82567210 PROVISIONAL name: cSaveStream::Write of the 8 bytes at +0x20 (m_fTime, m_nID), inlined.
+void cTODNotification::Save(SaveGame::cSaveStream& stream) const
+{
+    stream.Write(&m_fTime, 8);
 }

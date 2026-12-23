@@ -256,6 +256,40 @@ cGlobalLight* cGlobalLightManager::SpawnGlobalLight(int nType, const Fun_Runtime
     return pLight;
 }
 
+// retail 825B8F30 - PROVISIONAL name
+void cGlobalLight::SetIntensity(float fScale)
+{
+    char* p = (char*)this;
+    *(float*)(p + 0x78) = fScale;
+    if (!m_pRenderable)
+        return;
+    // The colour table of the +0x7C slot is the pointer vector at manager+0x130 (begin) / +0x134 (end).
+    char* pSlots = (char*)g_pLightSlots;
+    char* pEntry = 0;
+    int nSlot = m_cUnknown7C;
+    if (nSlot >= 0)
+    {
+        int nCount = 0;
+        if (*(int*)(pSlots + 0x130) != 0)
+            nCount = (*(int*)(pSlots + 0x134) - *(int*)(pSlots + 0x130)) >> 2;
+        if (nSlot < nCount)
+            pEntry = *(char**)(*(int*)(pSlots + 0x130) + nSlot * 4);
+    }
+    const float* pA = (const float*)(pEntry + 0xFC);
+    const float* pB = (const float*)(pEntry + 0xEC);
+    sLightColour diffuse;
+    diffuse.r = pA[0] * fScale;
+    diffuse.g = pA[1] * fScale;
+    diffuse.b = pA[2] * fScale;
+    diffuse.a = 1.0f;
+    sLightColour specular;
+    specular.r = pB[0] * fScale;
+    specular.g = pB[1] * fScale;
+    specular.b = pB[2] * fScale;
+    specular.a = 1.0f;
+    m_pRenderable->SetColour(diffuse, specular);
+}
+
 // retail 825B9238
 void cGlobalLight::SetColour(unsigned char r, unsigned char g, unsigned char b)
 {

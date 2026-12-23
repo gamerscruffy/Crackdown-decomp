@@ -2000,3 +2000,113 @@ ParticleNodeFactoryVariants.cpp is a grab-bag (function-family file, no original
 82299DF0 cCharacterManager link-char-into-list (inlined 8236AF60 list node insert with stack node vtbl 8207B734; list type unmodeled)
 82299358 cCharacterManager registration/ctor-like (388B, calls Linear_8239ADE8; manager ctor unmodeled)
 8229B608 cCharacterManager-range 352B: calls 82351AF8/82317E18/822A0350, globals 82DE2638/8306F480 unmodeled
+- 824DEBE8: vector<{cParticleEffectInstance*,u16 id}> erase-by-id at 82C62870 (STL erase + refcounted instance release); STL template instance
+- 824DDB58: vehicle damage-impact helper filling a ~0x80-byte stack param block for 82375558; param struct unmodeled
+- 824D66A0: vehicle death/explode transition; inlines two intrusive weak-ref handle assignments (vtbl 8207B734/820E5958 temporaries at +0xBC4/+0xBD4) — handle template unmodeled
+824D0F90: cVehicle dtor with std::string/CEventId members, members unmodeled
+824DADD0: cVehicle angle-limit test: VMX normalize/dot + unresolved libm call (acos?) at ADDC
+824DD930: cVehicle persistence/health restore; needs cGameBase (no header) + cPersistenceSlot calls
+824DFC58: called from many unrelated modules (8219B460, 822DA9E0..), owner not evidenced
+824D04E8: cVehicle init (allocs, light pool, controller status) - many unmodeled calls/members
+824E1F08 (+824E1E40..824E5C70 range): vehicle subclass using +0x146C; owner class (cLandVehicle vs other subclass) not evidenced
+824E9750: struct-return vslot 0xB8 wrapper on +0x2A0 linked object; owner not evidenced
+82612130: 'Idle %s' formatter (vslot 8 string getter on r4); owner class not evidenced
+82164A50: attribute parser 'UsePOI' (sets +0xD4 byte, 82185C30 ComputeWith); owner class not evidenced
+- 824C6FB8: cLandVehicle-secondary-base (this-0x18) event handler with std::string compare; sret/string types unmodeled
+- 824C93B8, 824C98A0, 824C9608, 824C9A48, 824C81A0: cLandVehicle light-pool (0x340-stride 82DE2708 pool) helpers; callee signatures unknown
+- 824CBAB0, 824CBC20, 824CD388, 824CD500, 824C60A0: cLandVehicle VMX-heavy / truncated decompile, deferred
+- 824CB648: cLandVehicle teardown with 82981920/82981678 broadphase calls, args unevidenced
+- 82480128 (+ small 8248xxxx stubs): vtable slot of a vehicle base class (820B4574); owner class not evidenced
+- 82164A50: attribute "UsePOI" handler; owner class not evidenced
+- 829FF004..829FF34C (40 B each): linker/LTCG far-call thunks (r12-relative), no source owner
+- 82498390 / 82498600 (cTrajectory): runtime-type queries via DAT globals + VMX distance + stack-struct helper 82498E38; needs type modeling.
+- 824E91E8 (cObjectPathPhantom): intrusive-list relink + stack matrix/shape temps; needs list/shape types.
+- 826156C0 (cSaveGame): cString temps + session-manager chain; needs cString/GameSessionManager layout.
+- 82952838 (3x hkArray-style ctor + "Simulate" name at +0x24, 8294EAC8 reserve): owner class not evidenced (only caller is cPhysicsUniverse 8248E8A8).
+- 824C47A8 (BODY lookup via vtbl 0x1EC, 8247F3D8): lives in the unmodeled vehicle base-class range before cLandVehicle; owner not evidenced.
+- 82347388 (collision-event handler: walks parent-chain entities via 8213BD00 handles, vslot 0x320 on both; calls from 820B..?): not a damage-manager member; owner not evidenced.
+- 823474B0 / 823476D0 / 82348BB8 (cVehicleDamageManager collision-impact handlers): stack damage-event structs, 82317E18 9-arg call with unknown stack temps, VMX; needs event struct modeling.
+- 824DDB58 / 824D56D0 / 824DD930: stack event struct for 82375558 (824DDB58); 824D56D0 is 812 B with static RNG init + intrusive-list temps; 824DD930 is a secondary-base thunk (this-0x480) with persistence-set types.
+- 823A0890 (SEH-style 82A01110/82A01210 wrapper, unknown types); 823A1060 ctor / 823A1140 / 823A1218 (vtable 820A4158, class tied only to a "CSystemCommands" string - owner/class unproven, no source file); 823A2D20 = implicit cNodeInfo::operator= (documented in cLOD0Resource.cpp).
+- 823A1B98/823A1DC8/823A2130/823A2410 (clump draw-list family in 823A1B98..823A2500; owner file not evidenced, large, dcbt + unmodelled globals).
+- 822BAF90 (cCharacterMotion.cpp: VMX normalize + atan2 heading, doubleword-swapped copy at +0x140..; needs VMX modelling).
+- 8238DD00 (cCharacterInterface.h/GameManager team-list walk; global 82DE27E4 manager layout unmodelled).
+- 82391530 (Supply Point debug-name formatter; VMX nearest-point search, owner unevidenced).
+- 82395CD0 (CSystemCommands/rwID_CLUMP attribute-cursor scan returning string; CAttributeCursor stack types unmodelled).
+- 82160698, 82182FD8, 82504188, 8250FBB8, 821305A0, 822955F8, 8257F008, 821B6A78: owner class of the first argument not evidenced (callee-side helper of foreign class / VMX / stack structs).
+- 82513DE8: cOctree-derived ctor (vtable 820bcedc, PopulationManager octree); owner class name not evidenced.
+- 825165A8, 82516970: helper on unmodeled container/spawn structs (callers in cPopulationManager); owner of param_1 not evidenced.
+- 821427F8, 82140D80, 82144810, 82513CA8: scalar-deleting dtors / spawn helpers; owner class not evidenced.
+- 82446780, 82457EC0, 8213F1A8, 82141F48, 8214B590, 821472F8, 8214C940: std/vector shrink, stack-struct or lua-push helpers; owner/hidden-return types not evidenced.
+- 82592EF0, 825930A0: countdown-timer tick (vslot 0x14 on expiry, short counter +0x12/+0xE); owner class not evidenced.
+- 82594278 (and VehicleController 8259xxxx family: 82594F88, 82596830, 825988B8 callees): class of this-pointer (vslot 0x134, floats at +0x96C..) not evidenced beyond cVehicleController.cpp having only 823982A8/82398F38/82597790.
+- 8263FE48, 82640FB8, 82641080, 82612130, 8262E378: XUIFE map-item/pause-screen ctors (virtual-base screens, hidden-return strings); owner class files not yet created/evidenced (8262E378 likely XUIFE_S_R_cPause ctor, needs virtual-base modelling).
+- 82200458, 82200198, 82200278 (cBaseMission range): depend on 82200370 (VMX nearest-player distance cache, returns r3+f1); 82201698/82201760 are adjustor thunks of unmodeled derived mission classes.
+- 823030D8, 823087C0 (8230xxxx range): no named owner file; neighbours only in migrate-only files.
+821320E8: size-accumulator (this+0x38 double, +0x4A count) of an unmodeled class (not cActivityManager); owner unevidenced
+82136B10: remove-entry from 0x20-byte table (+0x10/+0x16) + 0x24 table (+8/+0xE) fixup; owner class unevidenced (stand-alone container)
+- 8227ECC8..82283000 cAudioMusicText XML track-list parser (owner audiologic/logic/caudiomusictext.cpp, source_paths.txt:664; no src file yet): needs parser class (UTF-8 buffer +0xE8, wstring name +0xB8, pos +0xE0/size +0xE4) and hidden-return string helpers (Linear_8227F938..FD68 calls into it); 82281320 is the error formatter, 82280630/82280940 the expect/skip helpers.
+- 82341620 (ambient ped spawn-script runner, called by 82340C58 2148 B ambient-ped spawner): no owner class/file evidenced (populationmanager vs ai/ambientcrimemanager)
+- XL_cStatistics.cpp 8242xxxx: 82428C70, 824292C0, 82429090, 824294E8, 82429748, 824298B0, 82428EC0 (inline virtual-base stream build), 8242A2E8..8242BDA0: refptr/map-find/virtual-base tangles; need cStatistics/sLeaderboard class layout.
+- 8243B138..8243C198 socket/connection class (recv into cStream at +0x60, socket at +0x14, state +0x10): owner file unevidenced in live/ (xl_u_cmessage.cpp candidate, no string evidence); 8243AB38 cache-expiry map loop needs map iterator type.
+- 82445440 (date formatter '%d/%m/%y', caller 82445188 <- 82440940 cAchievementReadQueue.cpp region): owner of the formatter pair unevidenced.
+- 82509380/82509508/8250A270/8250CC40: console cheat-command handlers (Stun/Apocalypse/combust/spawn); no owner file evidenced. 82618230/82616728: XUIFE_G_cServer virtual-base ctor/adjusted-this thunks, skipped.
+- 8253DBB8 (RESCATENTRY stream writer), 8253E6B8 (file read thread): no owner file evidenced.
+- 8238DD00 (cCharacterInterface.h inline, touches GameManager +0x2fe/+0x2ff/+0x410 lists; used by 8238E4A8/8238E750): owning class not evidenced.
+- 82391530 (supply-point name lookup, VMX, no owner): skipped.
+- 82164A50/82185C30/82165458 (UsePOI/ComputeWith script-attribute parsers): owner class not evidenced.
+- 82567280: 8-byte save write at idx*8+0x2c of an unmodelled class (not cTODNotification); owner unknown.
+- cTimeOfDay ctor 82565B88 (844 B): inlines unmodelled base chain + multiset sentinel alloc; needs base layouts.
+- 8220B870 (cRooftopRaceMission player-leaving handler, 612 B): no cRooftopRaceMission.cpp/layout modelled; needs the mission class + 8220C070/8220C108/8220CA68 helpers.
+- cRooftopRaceMission::AddPlayer-like 82209780 (1012 B, owner ai/missionmanager/cRooftopRaceMission.cpp evidenced): needs event-pool 82bacf78 (821E69E0), hash-map insert 8220FA18, weak-ref list node layout and the mission class layout; deferred.
+- 8272xxxx SpeedTreeRT parser functions (82722AB0..82726178 etc.): middleware with C++ exceptions and unmodelled BranchInfo/TreeInfo types; no src/middleware/speedtree layout; deferred.
+- 8291xxxx-8294xxxx todos (e.g. 8292F840 lazy-init getter): static XDK/CRT library region, no owner file; skipped.
+- 8220CDF0 (cRooftopRaceMission checkpoint effect spawn): VMX matrix math (vmsum3fp128) - unmodelled.
+- 8220BAD8 (cRooftopRaceMission finish handler, 1048B): float/double args, many unmodelled calls (sub_8220C108, 82211A68).
+- 821E8058 / 82341620: owner event class for ' Toucher: ' RetDebugString not evidenced (header-only events, no vtable match); 82341620 ambient-ped spawn script runner caller 82340C58 unowned.
+- 8260BC58 (frontend automation log, flag at singleton 835AA6C4+0x328) / 82612130 ('Idle %s' string builder) / 8242B600 (inlined std::list erase): no owner file evidenced.
+- 823FC580 (HUD element ctor, 400 x 0x480 slots, EnforcerRatingIcons; 'HUD_cTimer.h' is only the new-site assert): owner class unevidenced.
+- 82373DD8 (cExplosionManager ctor, 608B): multi-base layout with 64x0x20E0-byte pool + 250-entry pool; vtables unmodelled.
+- 8239EE98 (occlusion.txt loader, caller 82322F28 startup): owner unevidenced.
+- 8238B028 (tunnel trigger-zone enable, TZ*Tunnel* names via 826A3D80): no owner file evidenced, unmodelled state at +0x274.
+- 82324DC0 (game-mode load/start flow, 684B): dozens of unmodelled globals (82DE25xx/82DE4xxx), owner file unevidenced.
+- 8224BC18 (cDamageMorphManager section builder, 604B): float/struct-return, unmodelled morph pool.
+- 0x8293E028-0x8296CF38 Havok collide agents (TtrcBox/Cylinder/Triangle/BvShape, LthkBvAgent, LtBvTree, TtListAgent, LtCvxList): no Havok collide source files/classes modelled in src/havok; timer-record macro only. Needs a modelled hkCollide agent family before any can be written.
+- 8263FE48 / 82640FB8 / 82641080 (XUI main-map supply-point/crime icon element ctors, 'Button' child lookup): no XUIFE map-screen owner file in src/shared/xuifrontend; needs XUIFE_S_MM_* owner evidence.
+- 82258F28 (AudioPlatform routing table builder #2, 808B): heavily unrolled nested-pointer loop; 822562B0 (AudioCore impulse loader, 708B): float output + file/stream path; deferred.
+- 82255F60 (AudioCore init: thread + global pool arrays at 82D575B8/82D3B898, 844B): unmodelled global arrays and loop-unrolled init; deferred.
+- 82256C00 (AudioCore reverb/impulse setup): float scale args dropped by decompile (0x3f9eb851 = 1.24f?), depends on 822562B0; deferred.
+- 8225DFF8 (AudioPlatform async wavebank open into 100-slot table 82D33A30, 752B): unrolled slot search + FNV hash table + overlapped IO; deferred.
+- 82202EB8 (cSpawnInfo spawn/ForceSpawn, 1044B; ai/missionmanager/cSpawnInfo.cpp): needs cSpawnInfo layout (+0x18 spawned obj, +0x64 flags), class-typecheck bitset at 8309E218, and 825113B8/82391F58 externs; deferred >600B.
+- 823C45D8 (Massive ad-client init: gamertag->settings struct, caller 8266C7D8): struct for 82A99D58 unmodelled; owner file unevidenced.
+- 822995B8 ('Civilian1' debug spawner over list at this+0x3D1C, count +0x3D1C): owner class unevidenced.
+- 82395CD0 (attribute-packet walker returning a string; finds first non-'rwID_CLUMP' resource name): sibling of 82394600 GenerateName but owner class/file not evidenced beyond address; needs cString hidden-return + resource name lookup.
+- 82334C98 (crowdCacheRTW cache entry add): VMX vor128/vaddfp128 on this object.
+- 8233B2A0 (crowd object shader init): VMX tail (lvlx/stvx constants), skip.
+- 82332600 (crowd car texture load from crowdConcat.ccf): unmodelled stack structs/cMemoryBlock inlines, 664 B; deferred.
+- 82201698: secondary-base adjustor thunk (this-0x1c vtbl+0x40), owner unevidenced.
+- 82201760: small virt-0x40 + 82200520 forwarder, owner unevidenced.
+- 82200458: float return/args dropped by decompile, owner unevidenced.
+- 82202AC8: save-stream loop over 0x1a items, args dropped, owner unevidenced.
+- 8220B870 (cRooftopRaceMission leaving-player; 612 B): std::string temp + localised string + vtbl 0x7c, deferred (needs string/NotifyCustomEvent modelling).
+- 82258800 (VoiceSounds.apk header load): cFile/std::string inlines + unmodelled globals bae45c..bae47c, owner only address-adjacent; deferred.
+- 82280DB8 / 822809F8 (cAudioMusicText ReadUntil / Expect; 936/956 B): heavy std::wstring insert/compare/operator+ inlines, deferred; 822806E0 and 8227FC60 done in cAudioMusicText.cpp.
+- 82297210: std::list<T>::_Insert instantiation, skip.
+- 822BAF90 (cCharacterMotion heading from dir): VMX normalise + atan2 float, skip.
+- 822DE1D8: VMX matrix-vector bounds loop, skip. 822A60E8 (cCharacter ctor) done as raw-offset in cCharacter.cpp.
+- 8231BC58 / 8231CDB8 / 8231D9D8 / 8231F308 (Memory.cpp hints): std allocator/basic_string instantiations, skip.
+- 823DF300 / 823DF3E8 / 823E1600 (HUD box.png / boxglows.png / PercentageBox.png element ctors): owner class unnamed (vtbl 820A8098 family, base ctor 823DEAA8 w/ float pair args), skip.
+- 82391530 (supply point name lookup): VMX distance loop, skip.
+- 823B8638 / 823B8718 / 823B8810 / 823BADA8 (texture/mesh name parsing: .dds/.ddst/.b_pskn, dif/norm/level): owner file unevidenced (caller 823BB630 not in src), skip.
+- 82428EC0 (XL_cStatistics async-op alloc 0x28, virtual-base ctor inline): skip.
+- 82429748 (XL leaderboard stat tick; timers +0x70/+0x78): many unmodelled live singletons, 360 B, deferred.
+- 82420528 (Live 'Denied' dialog result cleanup): owner unevidenced, skip.
+- 82506610 / 82506700 (.hrep log file open for heli-cam record): owner class unevidenced (only caller is ConsoleCmd_recordhelicam), skip.
+- 82667238 (XUIFE_S_MM_cServerSelection ctor): virtual-base screen ctor, skip.
+- 82605D90 (env block fade/release vs registry 82DE4498+0xA30): function itself has no strings; owner cWorldManager vs cStaticEnvironment unevidenced, 332 B.
+- 829B2940 (vehicle-targeting float/VMX search loop): skip. 0x82900000-0x82B00000 remaining todos are Havok (Ttrc/Tthk/TtList/TtRay/ContactMgr) with no owner files.
+- 8227F318 (cAudioMusicText entry reader, 1272 B) / 8227FEF8 (1656 B) / 8227ECC8 (1104 B): large string-struct (7-wstring entry at +0..+0xB0) parsers, deferred; ReadTrackList/Expect/ReadUntil/SkipWS/ParseInfoEntry done.
+- 82166368 (cTraversalCallback init): VMX distance + float arg, skip.
+- 821BF8E0 / 821BFAF0 / 821C57C8 / 821C5A58 (cStandInPatrolRoute text-stream Load/Save): iostream/getline inlines, skip. 821A1B30 cDriveToAgent ctor done.
+- 821C0A40 (cNavigationManager graph file open/read, inline cFile): deferred.
+- 82164A50 (UsePOI/ComputeWith attribute handler): owner class unevidenced.

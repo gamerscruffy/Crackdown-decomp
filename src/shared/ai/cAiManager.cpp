@@ -421,6 +421,54 @@ bool cAiManager::SummonAiVehicleAtNode(int nNode, void* pMission, float fSpeed)
     return true;
 }
 
+// retail 821471C0 - PROVISIONAL name: event-id dispatch (secondary base at this+0x18)
+extern int g_n831A4680;                                           // retail 831A4680 (event id)
+extern int g_n831A4698;                                           // retail 831A4698 (event id)
+extern int g_n830BE940;                                           // retail 830BE940 (event id)
+extern int g_n830BE948;                                           // retail 830BE948 (event id)
+extern int g_n82D1FF2C;                                           // retail 82D1FF2C
+extern int g_n82DE403C;                                           // retail 82DE403C
+extern int** g_pp82DE23B4;                                        // retail 82DE23B4
+extern void sub_821472F8(char* pThis);
+extern void sub_82146428(char* pThis);
+extern void sub_8255D768(char* pThis);
+void AI_cAiManager_DrawCriticalCharacters_821475C0();
+void sub_821471C0(char* pThis, int* pEvent)
+{
+    int nId = *pEvent;
+    if (nId == g_n831A4680)
+    {
+        sub_821472F8(pThis - 0x18);
+        return;
+    }
+    if (nId == g_n831A4698)
+    {
+        if (*(char*)(pThis + 0x13D) == 0 && *(int*)(pThis + 0x128) != 0 && g_n82D1FF2C != 0)
+        {
+            AI_cAiManager_DrawCriticalCharacters_821475C0();
+            return;
+        }
+    }
+    else
+    {
+        if (nId == g_n830BE940)
+        {
+            sub_82146428(pThis - 0x18);
+            return;
+        }
+        if (nId == g_n830BE948)
+        {
+            if (g_n82DE403C != 0 && *(int*)(g_n82DE403C + 0x4AC) != 0)
+                sub_8255D768(pThis + 8);
+            if (g_pp82DE23B4 != 0)
+            {
+                ((void (*)(int**, int))(*g_pp82DE23B4)[0])(g_pp82DE23B4, 1);
+                g_pp82DE23B4 = 0;
+            }
+        }
+    }
+}
+
 // retail 821475C0 - PROVISIONAL name: debug overlay "Critical Characters: %i" (counts characters with +0xE0 == 0, shadow + colored text)
 extern char g_bUnknown82DE2366;                                   // retail 82DE2366 (debug overlay enable)
 extern int g_nTypeId_82E523F0;                                    // retail 82E523F0 (CHARACTER::cCharacter class id)

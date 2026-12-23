@@ -9,7 +9,9 @@
 #include "hud/cHud.h"
 #include "gameobjectmanager/GOMManager.h"
 #include "equipment/cEquipment.h"
+#include "ai/cInfo.h"
 extern unsigned char* g_pHud; // retail 82DE40A8
+void sub_822037F0(cMissionSpawnInfo* pThis); // retail 822037F0 (unmodelled; called when flags & 0x31)
 
 Fun_Runtime::cClass* cMission::StaticCreateClass()
 {
@@ -279,6 +281,54 @@ int cMission::AddSpawnInfoWithEquipment(const char* p1, const char* p2, int n3, 
 {
     m_SpawnInfos.push_back(new((eMemType)38, __FILE__, 453) cMissionSpawnInfo(this, p1, p2, n3, p4, p5, p6));
     return (int)m_SpawnInfos.size() - 1;
+}
+
+// retail 82202B30: p1 = prototype name, p2 = location info name (cInfo), n3 = flags; the location matrix is copied to +0x20..+0x5F.
+cMissionSpawnInfo::cMissionSpawnInfo(cMission* pMission, const char* p1, const char* p2, int n3, const char* p4, const char* p5,
+                                     const char* p6)
+{
+    int* p = (int*)this;
+    p[0] = (int)pMission;
+    p[1] = (int)GOM::g_pGameObjectManager->FindPrototype(p1, Fun_Runtime::cClass::ms_NullClass);
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    cInfo* pInfo = cInfo::RetInfoByName(p2);
+    p[5] = (int)pInfo;
+    // identity matrix, then overwritten by the info's matrix
+    p[8] = 0x3f800000;
+    p[9] = 0;
+    p[10] = 0;
+    p[12] = 0;
+    p[13] = 0x3f800000;
+    p[14] = 0;
+    p[16] = 0;
+    p[17] = 0;
+    p[18] = 0x3f800000;
+    p[20] = 0;
+    p[21] = 0;
+    p[22] = 0;
+    p[24] = 0;
+    p[25] = 0;
+    Fun_Runtime::Mtx mtx = pInfo->RetMatrix();
+    char* pm = (char*)&mtx;
+    for (int i = 0; i < 4; i++)
+    {
+        int* pd = (int*)((char*)this + 0x20 + i * 0x10);
+        int* ps = (int*)(pm + i * 0x10);
+        pd[0] = ps[0];
+        pd[1] = ps[1];
+        pd[2] = ps[2];
+        pd[3] = ps[3];
+    }
+    p[25] |= n3;
+    if ((n3 & 0x31) != 0)
+    {
+        sub_822037F0(this);
+    }
+    SetEquipment1(p4);
+    SetEquipment2(p5);
+    SetEquipment3(p6);
 }
 
 // retail 822036B8 (+0x8), 82203720 (+0xC), 82203788 (+0x10)

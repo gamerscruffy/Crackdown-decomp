@@ -414,6 +414,121 @@ void Activity_RegisterConsoleCommands_82138FC8(char* p)
 
 extern void sub_82130F60(void* pCommandPair); // retail 82130F60 (enable%s/disable%s pair teardown), declared only
 
+// retail 821309C0 - PROVISIONAL name: cActivityManager constructor (raw-offset pass; the class layout is not modelled)
+extern void sub_823989F8(void* pThis);                        // retail 823989F8 (cNonGameBase::cNonGameBase)
+extern void sub_82139D20(void* pThis);                        // retail 82139D20
+extern void sub_82134BB0(void* pThis);                        // retail 82134BB0
+extern void sub_82138B78(void* pThis);                        // retail 82138B78
+extern double sub_82AB5FD0(double dValue);                    // retail 82AB5FD0
+extern char Vtbl_82074DD0[];                                  // retail 82074DD0
+extern char Vtbl_82074ED4[];                                  // retail 82074ED4
+extern char Vtbl_82074EEC[];                                  // retail 82074EEC
+extern char Vtbl_820A15F4[];                                  // retail 820A15F4
+extern char Vtbl_82074F04[];                                  // retail 82074F04
+extern char Vtbl_82074F1C[];                                  // retail 82074F1C
+extern char Vtbl_820A1B44[];                                  // retail 820A1B44
+extern char Vtbl_82074D6C[];                                  // retail 82074D6C
+extern char Vtbl_8207B734[];                                  // retail 8207B734
+extern float g_f82BAAC08;                                     // retail 82BAAC08
+extern char* g_p82DE2340;                                     // retail 82DE2340 (PROVISIONAL name): 0x58-entry table of 0x2C0-byte records
+void* sub_821309C0(void* pThis)
+{
+    char* p = (char*)pThis;
+    sub_823989F8(p);
+    *(char**)(p + 0x100) = Vtbl_820A1B44;
+    *(char**)(p + 0x00) = Vtbl_82074DD0;
+    *(char**)(p + 0x18) = Vtbl_82074ED4;
+    *(char**)(p + 0x20) = Vtbl_82074EEC;
+    *(char**)(p + 0x34) = Vtbl_820A15F4;
+    *(char**)(p + 0x40) = Vtbl_82074F04;
+    *(char**)(p + 0x100) = Vtbl_82074F1C;
+    sub_82139D20(p + 0x104);
+
+    // list sentinel node
+    int* pNode = (int*)sub_8213A2F8(p + 0x111, 1);
+    pNode[0] = 0;
+    pNode[1] = 0;
+    pNode[2] = 0;
+    ((char*)pNode)[0x15] = 0;
+    ((char*)pNode)[0x14] = 1;
+    *(int**)(p + 0x114) = pNode;
+    ((char*)pNode)[0x15] = 1;
+    (*(int**)(p + 0x114))[1] = (int)*(int**)(p + 0x114);
+    (*(int**)(p + 0x114))[0] = (int)*(int**)(p + 0x114);
+    (*(int**)(p + 0x114))[2] = (int)*(int**)(p + 0x114);
+    *(int*)(p + 0x118) = 0;
+
+    // two 0xA0-byte records at +0x120
+    char* pRec = p + 0x120;
+    for (int i = 1; i >= 0; i--)
+    {
+        sub_82134BB0(pRec);
+        *(char**)pRec = Vtbl_82074D6C;
+        pRec += 0xA0;
+    }
+    *(char*)(p + 0x268) = 0;
+    *(char*)(p + 0x269) = 0;
+    for (int i = 0; i < 2; i++)
+        *(int*)(p + 0x134 + i * 0xA0) = i;
+
+    cActivityManager_PersistenceSettingsCtor_82137D60(p + 0x270);
+
+    *(int*)(p + 0x304) = 0;
+    int* pSlot = (int*)(p + 0x308);
+    for (int i = 0x1F; i >= 0; i--)
+    {
+        pSlot[3] = 0;
+        *(char**)pSlot = Vtbl_8207B734;
+        pSlot += 4;
+    }
+    *(char*)(p + 0x508) = 0;
+    *(char*)(p + 0x509) = 0;
+    int* pEntry = (int*)(p + 0x50C);
+    for (int i = 0xFF; i >= 0; i--)
+    {
+        pEntry[3] = 0;
+        *(char**)pEntry = Vtbl_8207B734;
+        pEntry[7] = 0;
+        pEntry[4] = (int)Vtbl_8207B734;
+        pEntry += 8;
+    }
+    *(char*)(p + 0x290E) = 0;
+    *(int*)(p + 0x2910) = 0;
+    sub_82138B78(p + 0x2914);
+    *(int*)(p + 0x304) = *(int*)(p + 0x114);
+
+    char* pTable = new((eMemType)3, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\cActivityManager.cpp", 0x55) char[0xF21C];
+    if (!pTable)
+    {
+        g_p82DE2340 = 0;
+    }
+    else
+    {
+        *(int*)(pTable + 0xF214) = 0x3CA3D70A;
+        *(int*)(pTable + 0xF218) = 0x3CA3D70A;
+        for (unsigned int n = 0; n < 0x58; n++)
+            memset(pTable + n * 0x2C0, 0, 0x2C0);
+        *(int*)(pTable + 0xF200) = 0;
+        *(int*)(pTable + 0xF204) = 0;
+        *(int*)(pTable + 0xF208) = 0;
+        *(int*)(pTable + 0xF20C) = 0;
+        *(short*)(pTable + 0xF210) = 0;
+        double dResult = sub_82AB5FD0((double)(float)((double)g_f82BAAC08 * 0.019999999552965164));
+        g_p82DE2340 = pTable;
+        *(unsigned char*)(pTable + 0xF212) = (unsigned char)(long long)dResult;
+    }
+
+    int* pLink = (int*)(p + 0x250C);
+    int* pRecord = (int*)(p + 0x50C);
+    for (int i = 0; i < 0x100; i++)
+    {
+        *pLink++ = (int)pRecord;
+        pRecord += 8;
+    }
+    *(short*)(p + 0x290C) = 0;
+    return p;
+}
+
 // retail 82130D90 PROVISIONAL name: unregisters the Activity console commands registered by
 // Activity_RegisterConsoleCommands_82138FC8 (reverse order; the pair at +0x204 goes through 82130F60).
 void Activity_UnregisterConsoleCommands_82130D90(char* p)
@@ -430,6 +545,567 @@ void Activity_UnregisterConsoleCommands_82130D90(char* p)
 
 namespace Activity
 {
+// retail 82130FD0 - PROVISIONAL name: cActivityManager destructor body (raw-offset pass)
+extern void sub_82137270(char* pThis);                        // retail 82137270 (defined above)
+extern void Activity_UnregisterConsoleCommands_82130D90(void* pThis);
+extern void sub_82130D18(void* pRecord);                      // retail 82130D18
+extern void Linear_82137EF8(void* pSettings);                 // retail 82137EF8
+extern void sub_82134D80(void* pRecord);                      // retail 82134D80 (defined below)
+extern void ContainerClear_8244A670(void* pContainer);        // retail 8244A670
+extern void sub_821398F8(void* pList);                        // retail 821398F8 (std::list::clear)
+extern void sub_82398E60(void* pThis);                        // retail 82398E60 (cNonGameBase::~cNonGameBase)
+extern char Vtbl_82459DA8Ptr[];                               // retail 82459DA8 vtable (0x820E5958 slot)
+void sub_82130FD0(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pTable = g_p82DE2340;
+    *(char**)(p + 0x00) = Vtbl_82074DD0;
+    *(char**)(p + 0x18) = Vtbl_82074ED4;
+    *(char**)(p + 0x20) = Vtbl_82074EEC;
+    *(char**)(p + 0x34) = Vtbl_820A15F4;
+    *(char**)(p + 0x40) = Vtbl_82074F04;
+    *(char**)(p + 0x100) = Vtbl_82074F1C;
+    if (pTable != 0)
+    {
+        sub_82137270(pTable);
+        ::operator delete(pTable);
+        g_p82DE2340 = 0;
+    }
+    Activity_UnregisterConsoleCommands_82130D90(p + 0x2914);
+    char* pEntry = p + 0x250C;
+    for (int i = 0xFF; i >= 0; i--)
+    {
+        pEntry -= 0x20;
+        sub_82130D18(pEntry);
+    }
+    int* pSlot = (int*)(p + 0x508);
+    for (int i = 0x1F; i >= 0; i--)
+    {
+        int* pPrev = pSlot - 4;
+        *(char**)pPrev = Vtbl_8207B734;
+        if (pSlot[-1] != 0)
+        {
+            *(int*)(pSlot[-2] + 4) = pSlot[-3];
+            *(int*)(pSlot[-3] + 8) = pSlot[-2];
+        }
+        *(char**)pPrev = Vtbl_82459DA8Ptr;
+        pSlot = pPrev;
+    }
+    Linear_82137EF8(p + 0x270);
+    char* pRec = p + 0x260;
+    for (int i = 1; i >= 0; i--)
+    {
+        pRec -= 0xA0;
+        *(char**)pRec = Vtbl_82074D6C;
+        sub_82134D80(pRec);
+    }
+    ContainerClear_8244A670(p + 0x110);
+    sub_821398F8(p + 0x104);
+    if (*(char**)(p + 0x108) != 0)
+        ::operator delete(*(char**)(p + 0x108));
+    *(int*)(p + 0x108) = 0;
+    *(char**)(p + 0x100) = Vtbl_820A1B44;
+    sub_82398E60(p);
+}
+
+// retail 82131698 - PROVISIONAL name: ordering predicate over two list entries; an entry without a linked object (+0x1C / +0xC
+// null, or +0xC == 0x20) sorts last, otherwise the linked objects' vslot 0xD4 floats are compared (a < b)
+bool sub_82131698(char* pA, char* pB)
+{
+    typedef float (*tGetKey)(void*);
+    int nLinkA = *(int*)(pA + 0xC);
+    if (*(int*)(pA + 0x1C) == 0 || nLinkA == 0 || nLinkA == 0x20)
+        return false;
+    int nLinkB = *(int*)(pB + 0xC);
+    if (*(int*)(pB + 0x1C) == 0 || nLinkB == 0 || nLinkB == 0x20)
+        return true;
+    char* pObjA = (char*)nLinkA - 0x20;
+    char* pObjB = (char*)nLinkB - 0x20;
+    float fA = ((tGetKey)(*(int**)pObjA)[0xD4 / 4])(pObjA);
+    float fB = ((tGetKey)(*(int**)pObjB)[0xD4 / 4])(pObjB);
+    return fA < fB;
+}
+
+// retail 82135A48 - PROVISIONAL name: writes the position (a 16-byte vector, zero when unavailable) of the object linked at
+// entry +0x24, going through its +0x104 link when that one's +0x1551 bit 4 is clear, else its +0x15CC object
+extern int g_n830A33AC;                                       // retail 830A33AC (class id)
+int* sub_82135A48(int* pOut, char* pEntry)
+{
+    pOut[0] = 0;
+    pOut[1] = 0;
+    pOut[2] = 0;
+    int nLink = *(int*)(pEntry + 0x24);
+    if (nLink == 0 || nLink == 0x20)
+        return pOut;
+    char* pBase = (char*)nLink - 0x20;
+    typedef char (*tIsA)(void*, int);
+    char* pSub = pBase + 0x34;
+    if (((tIsA)(*(int**)pSub)[4 / 4])(pSub, g_n830A33AC) == 0)
+        return pOut;
+    nLink = *(int*)(pEntry + 0x24);
+    if (nLink == 0 || nLink == 0x20)
+        return pOut;
+    int* pObject = (int*)(nLink - 0x20);
+    int nTarget = *(int*)(nLink + 0x104);
+    char* pTarget = nTarget == 0 ? 0 : (char*)nTarget - 0x20;
+    if ((*(unsigned char*)(pTarget + 0x1551) & 0x10) == 0)
+    {
+        if (nTarget == 0 || nTarget == 0x20)
+            return pOut;
+    }
+    else
+    {
+        char* pHolder = nTarget == 0 ? 0 : (char*)nTarget - 0x20;
+        pObject = *(int**)(pHolder + 0x15CC);
+    }
+    typedef int* (*tGetPos)(void*);
+    int* pPos = (int*)((unsigned int)((tGetPos)(*(int**)pObject)[0xBC / 4])(pObject) & 0xFFFFFFF0);
+    int* pDst = (int*)((unsigned int)pOut & 0xFFFFFFF0);
+    int a = pPos[1], b = pPos[2], c = pPos[3];
+    pDst[0] = pPos[0];
+    pDst[1] = a;
+    pDst[2] = b;
+    pDst[3] = c;
+    return pOut;
+}
+
+// retail 82131B48 - PROVISIONAL name: assigns two weak-ref objects to the next free entry of the manager's 0x100-entry link array
+// (+0x250C, index short at +0x290C); falls back to cResourceHelper_Unknown_82132538 when the busy flag is set or the array is full.
+extern int cResourceHelper_Unknown_82132538(char* pThis, char* pParam);
+void sub_82131B48(char* pThis, char* pObjA, char* pObjB)
+{
+    struct sRecord
+    {
+        void* m_pVtbl;
+        char* m_pNext;
+        char* m_pLink;
+        char* m_pNode;
+    } recB, recA;
+    if (*(char*)(pThis + 0x290E) == 0)
+    {
+        unsigned short nIdx = *(unsigned short*)(pThis + 0x290C);
+        if (nIdx != 0x100)
+        {
+            char* pEntry = *(char**)(pThis + (nIdx + 0x943) * 4);
+            *(unsigned short*)(pThis + 0x290C) = nIdx + 1;
+            if (pObjB != 0)
+            {
+                recB.m_pNode = pObjB + 4;
+                recB.m_pNext = *(char**)(pObjB + 8);
+                *(void**)(pObjB + 8) = &recB;
+                *(void**)(recB.m_pNext + 8) = &recB;
+            }
+            if (*(int*)(pEntry + 0x1C) != 0)
+            {
+                *(int*)(*(int*)(pEntry + 0x18) + 4) = *(int*)(pEntry + 0x14);
+                *(int*)(*(int*)(pEntry + 0x14) + 8) = *(int*)(pEntry + 0x18);
+            }
+            *(char**)(pEntry + 0x1C) = pObjB;
+            if (pObjB != 0)
+            {
+                *(char**)(pEntry + 0x18) = pObjB + 4;
+                *(int*)(pEntry + 0x14) = *(int*)(pObjB + 8);
+                *(char**)(pObjB + 8) = pEntry + 0x10;
+                *(char**)(*(int*)(pEntry + 0x14) + 8) = pEntry + 0x10;
+                *(char**)(recB.m_pNode + 4) = recB.m_pNext;
+                *(char**)(recB.m_pNext + 8) = recB.m_pNode;
+            }
+            char* pNodeA = pObjA ? pObjA + 0x20 : 0;
+            if (pNodeA != 0)
+            {
+                recA.m_pNode = pNodeA + 4;
+                recA.m_pNext = *(char**)(pNodeA + 8);
+                *(void**)(pNodeA + 8) = &recA;
+                *(void**)(recA.m_pNext + 8) = &recA;
+            }
+            if (*(int*)(pEntry + 0xC) != 0)
+            {
+                *(int*)(*(int*)(pEntry + 8) + 4) = *(int*)(pEntry + 4);
+                *(int*)(*(int*)(pEntry + 4) + 8) = *(int*)(pEntry + 8);
+            }
+            *(char**)(pEntry + 0xC) = pNodeA;
+            if (pNodeA == 0)
+                return;
+            *(char**)(pEntry + 8) = pNodeA + 4;
+            *(int*)(pEntry + 4) = *(int*)(pNodeA + 8);
+            *(char**)(pNodeA + 8) = pEntry;
+            *(char**)(*(int*)(pEntry + 4) + 8) = pEntry;
+            *(char**)(recA.m_pNode + 4) = recA.m_pNext;
+            *(char**)(recA.m_pNext + 8) = recA.m_pNode;
+            return;
+        }
+    }
+    cResourceHelper_Unknown_82132538(pObjA, pObjB);
+}
+
+// retail 82131FB8 - PROVISIONAL name: queues an object in the manager's 0x20-entry weak-ref table (+0x308, 0x10 bytes each, count at
+// +0x508); when the flag at +0x290E is set the object is handed straight to the resource helper instead.
+extern void cResourceHelper_Update_821327D8(char* pThis);
+void sub_82131FB8(char* pThis, char* pObject)
+{
+    struct sRecord
+    {
+        void* m_pVtbl;
+        char* m_pNext;
+        char* m_pLink;
+        char* m_pNode;
+    } rec;
+    if (*(char*)(pThis + 0x290E) != 0)
+    {
+        cResourceHelper_Update_821327D8(pObject);
+        return;
+    }
+    if (*(unsigned char*)(pThis + 0x508) < 0x20)
+    {
+        char* pNode = pObject ? pObject + 0x20 : 0;
+        if (pNode != 0)
+        {
+            rec.m_pLink = pNode + 4;
+            rec.m_pNext = *(char**)(pNode + 8);
+            *(void**)(pNode + 8) = &rec;
+            *(void**)(rec.m_pNext + 8) = &rec;
+        }
+        char* pSlot = pThis + (unsigned int)*(unsigned char*)(pThis + 0x508) * 0x10;
+        *(unsigned char*)(pThis + 0x508) = *(unsigned char*)(pThis + 0x508) + 1;
+        if (*(int*)(pSlot + 0x314) != 0)
+        {
+            *(int*)(*(int*)(pSlot + 0x310) + 4) = *(int*)(pSlot + 0x30C);
+            *(int*)(*(int*)(pSlot + 0x30C) + 8) = *(int*)(pSlot + 0x310);
+        }
+        *(char**)(pSlot + 0x314) = pNode;
+        if (pNode != 0)
+        {
+            *(char**)(pSlot + 0x310) = pNode + 4;
+            *(int*)(pSlot + 0x30C) = *(int*)(pNode + 8);
+            *(char**)(pNode + 8) = pSlot + 0x308;
+            *(char**)(*(int*)(pSlot + 0x30C) + 8) = pSlot + 0x308;
+            *(char**)(rec.m_pLink + 4) = rec.m_pNext;
+            *(char**)(rec.m_pNext + 8) = rec.m_pLink;
+        }
+    }
+}
+
+// retail 82132248 - PROVISIONAL name: resets the per-object priority limits of the factory's object list (+0x1C/+0x20 = global default) and
+// clamps the negative render/priority values of every streamed object.
+extern void* g_pUnknown82DE267C;
+extern int g_n82C3E590;
+extern int sub_82393000(void* pManager);
+extern int* sub_8213BD68(void* pManager);
+void sub_82132248()
+{
+    char* pManager = (char*)g_pUnknown82DE267C;
+    int nFactory = sub_82393000(pManager);
+    int nDefault = g_n82C3E590;
+    if (nFactory >= 0)
+    {
+        int* pFactory = *(int**)(*(int*)(pManager + 0x2C094) + nFactory * 4);
+        for (int* pIt = *(int**)((char*)pFactory + 0x28); *(int**)((char*)pFactory + 0x2C) != pIt; pIt++)
+        {
+            *(int*)(*pIt + 0x1C) = nDefault;
+            *(int*)(*pIt + 0x20) = nDefault;
+        }
+    }
+    int* pList = sub_8213BD68(pManager);
+    int* pEnd = *(int**)((char*)pList + 8);
+    float fRenderPriority = 0.0f;
+    float fPriority = 0.0f;
+    for (int* pIt = *(int**)((char*)pList + 4); pEnd != pIt; pIt++)
+    {
+        Activity::Unknown821348D8((::cNonGameBase*)*pIt, &fRenderPriority, &fPriority);
+        char* pAttr = (char*)*(int*)(*pIt + 0x98);
+        *(int*)(*pIt + 0xE4) = 0;
+        if (pAttr != 0)
+        {
+            float f = *(float*)(pAttr + 0x1C);
+            if (f < 0.0f)
+                f = fPriority;
+            *(float*)(pAttr + 0x1C) = f;
+        }
+        pAttr = (char*)*(int*)(*pIt + 0x98);
+        *(int*)(*pIt + 0xE8) = 0;
+        if (pAttr != 0)
+        {
+            float f = *(float*)(pAttr + 0x20);
+            if (f < 0.0f)
+                f = fRenderPriority;
+            *(float*)(pAttr + 0x20) = f;
+        }
+    }
+}
+
+// retail 821314D0 - PROVISIONAL name: flushes the manager (sets the busy flag +0x290E, releases the per-slot records and the
+// objects, drains the +0x304 queue, then re-requests resources of the +0x250C entries and updates the queued helpers)
+extern char g_Object82DE5224[];                               // retail 82DE5224
+extern void sub_8213CB58(void* pObject);                      // retail 8213CB58
+extern void sub_821352A8(int nSlot);                          // retail 821352A8
+extern void sub_82132248(char* pThis, int nArg);              // retail 82132248
+extern void sub_824578F8(void* pIter);                        // retail 824578F8 (list erase)
+extern void cResourceHelper_Unknown_82132DD0();
+extern int cResourceHelper_Unknown_82132538(char* pThis, char* pParam);
+void sub_821314D0(char* pThis)
+{
+    *(char*)(pThis + 0x290E) = 1;
+    sub_8213CB58(g_Object82DE5224);
+    unsigned char nCount = *(unsigned char*)(pThis + 0x268);
+    for (int* pSlot = (int*)(pThis + 0x260); pSlot != (int*)(pThis + 0x260 + nCount * 4); pSlot++)
+        sub_821352A8(*pSlot);
+    ((Activity::cActivityManager*)pThis)->Unknown82131318();
+    cResourceHelper_Unknown_82132DD0();
+    int* pQueue = (int*)(pThis + 0x304);
+    int* pEnd = *(int**)(pThis + 0x114);
+    if (pEnd == (int*)*pQueue)
+        *pQueue = *pEnd;
+    if (pEnd != (int*)*pQueue)
+    {
+        sub_82132248(pThis, ((int*)*pQueue)[4]);
+        sub_824578F8(pQueue);
+    }
+    unsigned short nLinks = *(unsigned short*)(pThis + 0x290C);
+    for (int* pLink = (int*)(pThis + 0x250C); pLink != (int*)(pThis + (nLinks + 0x943) * 4); pLink++)
+    {
+        char* pEntry = (char*)*pLink;
+        int* pHelper = *(int**)(pEntry + 0xC);
+        if (pHelper != 0 && pHelper != (int*)0x20)
+        {
+            int* pObj = *(int**)(pEntry + 0x1C);
+            if (pObj != 0)
+            {
+                typedef int (*tSlot)(void*, void*);
+                char aTemp[16];
+                int nTemp = ((tSlot)(*(int**)pHelper)[0xC / 4])(pHelper, aTemp);
+                if (((char (*)(void*, int))(*(int**)pObj)[0x10 / 4])(pObj, nTemp) != 0)
+                {
+                    int nLink = *(int*)(pEntry + 0xC);
+                    char* pHelperBase = nLink == 0 ? 0 : (char*)nLink - 0x20;
+                    cResourceHelper_Unknown_82132538(pHelperBase, *(char**)(pEntry + 0x1C));
+                }
+            }
+        }
+    }
+    unsigned char nQueued = *(unsigned char*)(pThis + 0x508);
+    *(unsigned short*)(pThis + 0x290C) = 0;
+    for (char* pRef = pThis + 0x308; pRef < pThis + 0x308 + nQueued * 0x10; pRef += 0x10)
+    {
+        if (*(int*)(pRef + 0xC) != 0 && *(int*)(pRef + 0xC) != 0x20)
+            cResourceHelper_Update_821327D8(pRef);
+    }
+    *(unsigned char*)(pThis + 0x508) = 0;
+    *(char*)(pThis + 0x290E) = 0;
+}
+
+// retail 821350F0 - PROVISIONAL name: sets/clears flag bit 1 (+0x88) of an activity record; when it turns on, every object in the
+// record's list (sentinel at +0x74) gets the record's index bit (+0xF0) and is linked into the manager's slot array; when it turns off the
+// bits are cleared and the objects with a pending flag (+0xBB bit 1) are notified (vslot 0x7C).
+void sub_821350F0(char* pThis, int bEnable)
+{
+    bEnable &= 0xFF;
+    unsigned char nFlags = *(unsigned char*)(pThis + 0x88);
+    if (bEnable == 0)
+        *(unsigned char*)(pThis + 0x88) = nFlags & 0xFD;
+    else
+        *(unsigned char*)(pThis + 0x88) = nFlags | 2;
+    if (Activity::cActivityManager::ms_pActivityManager == 0)
+        Activity::cActivityManager::ActivityManagerMissing();
+    char* pManager = (char*)Activity::cActivityManager::ms_pActivityManager;
+    int* pIter;
+    if (((nFlags >> 1) & 1) == 0)
+    {
+        if (bEnable != 0)
+        {
+            int* pSentinel = *(int**)(pThis + 0x74);
+            pIter = (int*)*pSentinel;
+            while (pSentinel != pIter)
+            {
+                char* pObject = (char*)pIter[4];
+                *(unsigned int*)(pObject + 0xF0) |= 1u << (*(unsigned int*)(pThis + 0x14) & 0x3F);
+                sub_82131B48(pManager, (char*)pIter[4], pThis);
+                sub_824578F8(&pIter);
+                pSentinel = *(int**)(pThis + 0x74);
+            }
+        }
+    }
+    else if (bEnable == 0)
+    {
+        int* pSentinel = *(int**)(pThis + 0x74);
+        pIter = (int*)*pSentinel;
+        while (pSentinel != pIter)
+        {
+            unsigned int nBits = *(unsigned int*)((char*)pIter[4] + 0xF0);
+            unsigned int nMask = 1u << (*(unsigned int*)(pThis + 0x14) & 0x3F);
+            if ((nBits & nMask) != 0)
+                *(unsigned int*)((char*)pIter[4] + 0xF0) = nBits & ~nMask;
+            int* pObject = (int*)pIter[4];
+            if (pObject[0x3C] == 0 && (*((unsigned char*)pObject + 0xBB) & 2) != 0)
+            {
+                typedef void (*tNotify)(void*);
+                ((tNotify)(*(int**)pObject)[0x7C / 4])(pObject);
+            }
+            sub_824578F8(&pIter);
+            pSentinel = *(int**)(pThis + 0x74);
+        }
+    }
+}
+
+// retail 82134E10 - PROVISIONAL name: initialises an activity record's weak link to an object (+0x18..+0x24), marks it type 9 and enables it.
+extern char Vtbl_82459DA8[];
+void sub_82134E10(char* pThis, char* pObject, int bEnable, char bFlag)
+{
+    struct sRecord
+    {
+        void* m_pVtbl;
+        char* m_pNext;
+        char* m_pLink;
+        char* m_pNode;
+    } rec;
+    char* pNode = pObject ? pObject + 0x20 : 0;
+    if (pNode != 0)
+    {
+        rec.m_pNode = pNode + 4;
+        rec.m_pNext = *(char**)(pNode + 8);
+        *(void**)(pNode + 8) = &rec;
+        *(void**)(rec.m_pNext + 8) = &rec;
+    }
+    if (*(int*)(pThis + 0x24) != 0)
+    {
+        *(int*)(*(int*)(pThis + 0x20) + 4) = *(int*)(pThis + 0x1C);
+        *(int*)(*(int*)(pThis + 0x1C) + 8) = *(int*)(pThis + 0x20);
+    }
+    *(char**)(pThis + 0x24) = pNode;
+    if (pNode != 0)
+    {
+        *(char**)(pThis + 0x20) = pNode + 4;
+        *(int*)(pThis + 0x1C) = *(int*)(pNode + 8);
+        *(char**)(pNode + 8) = pThis + 0x18;
+        *(char**)(*(int*)(pThis + 0x1C) + 8) = pThis + 0x18;
+        *(char**)(rec.m_pNode + 4) = rec.m_pNext;
+        *(char**)(rec.m_pNext + 8) = rec.m_pNode;
+    }
+    *(unsigned char*)(pThis + 0x88) = 9;
+    rec.m_pVtbl = Vtbl_82459DA8;
+    sub_821350F0(pThis, bEnable);
+    if (bFlag == 0)
+        *(unsigned char*)(pThis + 0x88) &= 0xFB;
+    else
+        *(unsigned char*)(pThis + 0x88) |= 4;
+    if (Activity::cActivityManager::ms_pActivityManager == 0)
+        Activity::cActivityManager::ActivityManagerMissing();
+    *(int*)(pThis + 0x8C) = **(int**)((char*)Activity::cActivityManager::ms_pActivityManager + 0x114);
+}
+
+// retail 82134F80 - PROVISIONAL name: detaches an activity record from its objects: notifies every entry of the set at +0x74, drops the
+// slot references of the set at +0x80 (count byte +0x40, mask +0x3C) and empties both sets.
+extern void sub_82399F18(char* pObject, char* pRecord, int nParam);
+extern void sub_82457488(void* pTree, int pNode);
+void sub_82134F80(char* pThis)
+{
+    int* pSentinel = *(int**)(pThis + 0x74);
+    int* pIter = (int*)*pSentinel;
+    while (pSentinel != pIter)
+    {
+        char* pObject = (char*)pIter[4];
+        if (pObject != 0)
+            sub_82399F18(pObject, pThis, 0);
+        sub_824578F8(&pIter);
+        pSentinel = *(int**)(pThis + 0x74);
+    }
+    pSentinel = *(int**)(pThis + 0x80);
+    pIter = (int*)*pSentinel;
+    while (pSentinel != pIter)
+    {
+        unsigned int nIndex = *(unsigned int*)(pThis + 0x14);
+        char* pObject = (char*)pIter[4];
+        *(char*)(pObject + 0x40) = *(char*)(pObject + 0x40) - 1;
+        *(unsigned int*)(pObject + 0x3C) = *(unsigned int*)(pObject + 0x3C) & ~(1u << (nIndex & 0x3F));
+        sub_824578F8(&pIter);
+        pSentinel = *(int**)(pThis + 0x80);
+    }
+    sub_82457488(pThis + 0x70, *(int*)(*(int*)(pThis + 0x74) + 4));
+    *(int*)(*(int*)(pThis + 0x74) + 4) = *(int*)(pThis + 0x74);
+    *(int*)(pThis + 0x78) = 0;
+    **(int**)(pThis + 0x74) = *(int*)(pThis + 0x74);
+    *(int*)(*(int*)(pThis + 0x74) + 8) = *(int*)(pThis + 0x74);
+    sub_82457488(pThis + 0x7C, *(int*)(*(int*)(pThis + 0x80) + 4));
+    *(int*)(*(int*)(pThis + 0x80) + 4) = *(int*)(pThis + 0x80);
+    *(int*)(pThis + 0x84) = 0;
+    **(int**)(pThis + 0x80) = *(int*)(pThis + 0x80);
+    *(int*)(*(int*)(pThis + 0x80) + 8) = *(int*)(pThis + 0x80);
+    *(unsigned char*)(pThis + 0x88) &= 0xF7;
+}
+
+// retail 82134BB0 - PROVISIONAL name: constructor of the 0xA0-byte per-slot record held at manager +0x120
+extern int sub_8213A6F8(void* pList);                         // retail 8213A6F8: allocates a list sentinel node
+extern char Vtbl_82074D34[];                                  // retail 82074D34
+extern char Vtbl_820E62D4[];                                  // retail 820E62D4
+extern char g_b82BAA3B7;                                      // retail 82BAA3B7
+void sub_82134BB0(void* pThisRaw)
+{
+    int* pThis = (int*)pThisRaw;
+    int* pSub = pThis + 1;
+    pThis[4] = 0;
+    *(char**)pSub = Vtbl_820E62D4;
+    pThis[2] = (int)pSub;
+    pThis[3] = (int)pSub;
+    *(char**)pThis = Vtbl_82074D34;
+    pThis[5] = 0;
+    pThis[9] = 0;
+    *(char**)(pThis + 6) = Vtbl_8207B734;
+    pThis[0xC] = 0x3F800000;
+    pThis[0xD] = 0;
+    pThis[0xE] = 0;
+    pThis[0x10] = 0;
+    pThis[0x11] = 0x3F800000;
+    pThis[0x12] = 0;
+    pThis[0x14] = 0;
+    pThis[0x15] = 0;
+    pThis[0x16] = 0x3F800000;
+    pThis[0x18] = 0;
+    pThis[0x19] = 0;
+    pThis[0x1A] = 0;
+
+    int* pNode = (int*)sub_8213A2F8((char*)pThis + 0x71, 1);
+    pNode[0] = 0;
+    pNode[1] = 0;
+    pNode[2] = 0;
+    ((char*)pNode)[0x15] = 0;
+    ((char*)pNode)[0x14] = 1;
+    pThis[0x1D] = (int)pNode;
+    ((char*)pNode)[0x15] = 1;
+    *(int*)(pThis[0x1D] + 4) = pThis[0x1D];
+    *(int*)pThis[0x1D] = pThis[0x1D];
+    *(int*)(pThis[0x1D] + 8) = pThis[0x1D];
+    pThis[0x1E] = 0;
+
+    int nNode2 = sub_8213A6F8(pThis + 0x1F);
+    pThis[0x20] = nNode2;
+    *(char*)(nNode2 + 0x15) = 1;
+    bool bFlag = g_b82BAA3B7 != 0;
+    *(int*)(pThis[0x20] + 4) = pThis[0x20];
+    *(int*)pThis[0x20] = pThis[0x20];
+    *(int*)(pThis[0x20] + 8) = pThis[0x20];
+    pThis[0x21] = 0;
+    *(unsigned char*)(pThis + 0x22) = (unsigned char)((-(int)bFlag & 2) | 1);
+    pThis[0x23] = 0;
+    *(char*)(pThis + 0x24) = 0;
+}
+
+// retail 82134D80 - PROVISIONAL name: destructor body of the 0xA0-byte per-slot record held at manager +0x120
+extern void sub_82382F38(void* pThis);                        // retail 82382F38 (base destructor body)
+void sub_82134D80(void* pThisRaw)
+{
+    int* pThis = (int*)pThisRaw;
+    *(char**)pThis = Vtbl_82074D34;
+    ContainerClear_8244A670(pThis + 0x1F);
+    ContainerClear_8244A670(pThis + 0x1C);
+    *(char**)(pThis + 6) = Vtbl_8207B734;
+    if (pThis[9] != 0)
+    {
+        *(int*)(pThis[8] + 4) = pThis[7];
+        *(int*)(pThis[7] + 8) = pThis[8];
+    }
+    *(char**)(pThis + 6) = Vtbl_82459DA8Ptr;
+    sub_82382F38(pThis);
+}
+
 // retail 82136180 (PROVISIONAL name): as IsPositionInside, but skips the volume pointer equal to pExclude.
 bool cPersistenceController::IsPositionInsideExcept(const Fun_Runtime::Vec3& vPosition, const void* pExclude)
 {

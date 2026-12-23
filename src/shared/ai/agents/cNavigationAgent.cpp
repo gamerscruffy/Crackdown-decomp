@@ -183,7 +183,40 @@ void AI_cNavigationAgentSub_Reset_82196700(char* pThis)
 
 extern short sub_821FBA20(int a, int b, const char* pName); // retail 821FBA20 (cAIInterestingObjectManager type lookup)
 extern char* g_pUnknown82DE2368;                     // cAiManager instance
-extern void sub_82192520(void* pThis);               // retail 82192520 (base init)
+extern void sub_82190688(void* pThis);               // retail 82190688 (cMoveAgent common init)
+extern unsigned int g_nKey_8306BC3C;                 // key passed to the interest object's vslot 1 test
+extern unsigned int g_nRandSeed_8306BC44;            // LCG seed (x*0x41C64E6D+0x3039, result = (x>>16)&0x7FFF)
+extern unsigned int g_nRandAux_8306BC48;
+
+// retail 82192520 - PROVISIONAL name: cNavigationAgent base init. Runs the cMoveAgent init, then, if the owning
+// character's interest object (character+0x18A0) passes its vslot-1 test, rolls a random int in [+0x2CC,+0x2D0]
+// of its data block into this+0xE8 and a random float in [+0x2C0,+0x2BC range] into this+0xE4.
+void sub_82192520(void* pThis)
+{
+    typedef char (*tTest)(void*, unsigned int);
+    char* p = (char*)pThis;
+    sub_82190688(pThis);
+    int nBrainSub = *(int*)(*(int*)(*(int*)(p + 0x58) + 0xC0) + 0x124);
+    int nChar = nBrainSub - 0x20;
+    if (nBrainSub == 0)
+        nChar = 0;
+    char* pObj = *(char**)(nChar + 0x18A0);
+    if (pObj == 0)
+        return;
+    if ((*(tTest**)(pObj + 0x34))[1](pObj + 0x34, g_nKey_8306BC3C) == 0)
+        return;
+    char* pData = *(char**)(pObj + 0x98);
+    unsigned int nMin = *(unsigned int*)(pData + 0x2CC);
+    unsigned int nRange = *(unsigned int*)(pData + 0x2D0) - nMin + 1;
+    g_nRandSeed_8306BC44 = g_nRandSeed_8306BC44 * 0x41C64E6D + 0x3039;
+    unsigned int nRand = (g_nRandSeed_8306BC44 >> 16) & 0x7FFF;
+    *(unsigned int*)(p + 0xE8) = (nRange != 0 ? nRand % nRange : 0) + nMin;
+    float fMin = *(float*)(pData + 0x2BC);
+    g_nRandSeed_8306BC44 = g_nRandSeed_8306BC44 * 0x41C64E6D + 0x3039;
+    unsigned int nRand2 = (g_nRandSeed_8306BC44 >> 16) & 0x7FFF;
+    g_nRandAux_8306BC48 = 0;
+    *(float*)(p + 0xE4) = (float)nRand2 * (*(float*)(pData + 0x2C0) - fMin) * 3.051851e-05f + fMin;
+}
 
 // retail 82195C28: cNavigationAgent init.
 void sub_82195C28(void* pThis)

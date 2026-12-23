@@ -40,6 +40,80 @@ static __forceinline char* DriveTo_Veh(char* pThis)
     return p ? p - 0x20 : 0;
 }
 
+// retail 821A1B30 - PROVISIONAL name: cDriveToAgent constructor (state fields; 0x1FB0 block is built later by the init at 821A2A80).
+extern void AI_cGenericVehicleAgent_Construct_821AA328(char* pThis);
+extern void sub_82AB6918(void* pDest, const void* pSrc, int nCount); // retail 82AB6918 (memcpy/strncpy)
+extern char Vtbl_8207EA80[];                                          // retail 8207EA80
+extern char Str_8207E754[];                                           // retail 8207E754 (agent name, 0x1D bytes)
+extern int g_n8306F480[3];                                            // retail 8306F480 (vector constant)
+extern float g_f82BAB4FC;                                             // retail 82BAB4FC
+extern unsigned char g_b82DE236D;                                     // retail 82DE236D
+
+void sub_821A1B30(char* pThis)
+{
+    int* p = (int*)pThis;
+    AI_cGenericVehicleAgent_Construct_821AA328(pThis);
+    *(char**)pThis = Vtbl_8207EA80;
+    p[0x30] = 0;
+    p[0x34] = g_n8306F480[0];
+    p[0x35] = g_n8306F480[1];
+    p[0x36] = g_n8306F480[2];
+    p[0x37] = 0x3f800000;
+    p[0x38] = 0;
+    p[0x39] = 0;
+    p[0x3a] = 0;
+    p[0x3c] = 0;
+    p[0x3d] = 0;
+    p[0x3e] = 0;
+    p[0x40] = 0;
+    p[0x41] = 0;
+    p[0x42] = 0;
+    p[0x44] = 0;
+    p[0x45] = 0;
+    p[0x46] = 0;
+    float* pf = (float*)pThis;
+    for (int i = 0x48; i <= 0x53; i++)
+    {
+        pf[i] = g_f82BAB4F8;
+    }
+    *(unsigned char*)(pThis + 0x187) = 1;
+    *(unsigned char*)(p + 0x54) = 0;
+    *(unsigned char*)(pThis + 0x151) = 0;
+    *(unsigned char*)(pThis + 0x152) = 0;
+    *(unsigned char*)(pThis + 0x153) = 0;
+    *(unsigned char*)(p + 0x55) = 0;
+    *(unsigned char*)(pThis + 0x155) = 0;
+    p[0x56] = 0;
+    p[0x57] = 0;
+    p[0x58] = 0;
+    *(unsigned char*)(p + 0x59) = 0;
+    *(unsigned char*)(p + 0x5c) = 0;
+    *(unsigned char*)(pThis + 0x171) = 0;
+    *(unsigned char*)(pThis + 0x172) = 0;
+    *(unsigned char*)(pThis + 0x173) = 0;
+    *(unsigned char*)(p + 0x5d) = 0;
+    p[0x5e] = 0;
+    *(unsigned char*)(p + 0x61) = 0;
+    *(unsigned char*)(pThis + 0x185) = 0;
+    *(unsigned char*)(pThis + 0x186) = 0;
+    p[0x62] = 0;
+    p[100] = g_n8306F480[0];
+    p[0x65] = g_n8306F480[1];
+    p[0x66] = g_n8306F480[2];
+    p[0x67] = 0x3f800000;
+    p[0x68] = 0;
+    p[0x69] = 0;
+    pf[0x6a] = -g_f82BAB4FC;
+    pf[0x6b] = g_f82BAB4F8;
+    p[0x70] = 0;
+    sub_82AB6918(pThis + 8, Str_8207E754, 0x1d);
+    *(unsigned char*)(pThis + 0x25) = 0;
+    p[0x6c] = 0x14;
+    p[0x6e] = 0x14;
+    g_b82DE236D = 0;
+    p[0x6d] = 0x14;
+}
+
 void AI_cDriveToAgent_Init_821A2A80(char* pThis)
 {
     sub_821AA620(pThis);

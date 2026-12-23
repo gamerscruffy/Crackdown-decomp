@@ -205,3 +205,19 @@ void cGamerTile_BeginReadGamerPicture_8243A738(char* pThis)
     else
         *(int*)(pThis + 8) = 4;
 }
+
+extern void* sub_826AEC58(int nWidth, int nHeight, int nLevels, int nUsage, int nFormat, int nPool, int a, int b); // D3DDevice_CreateTexture
+extern void sub_826AE1C0(void* pTexture, int nLevel, int a, int b, void** ppBits, int* pPitch, int* pWidth, int* pHeight); // D3D::LockSurface
+extern void sub_826ACB80(void* pTexture, unsigned int nBase, unsigned int nMip);   // finishes the surface set-up
+
+// retail 8243AC28 (PROVISIONAL name): creates a 64x64 texture and fills it with the 0x4000 bytes of gamer picture held at +0x10.
+void* cGamerTile_CreateTexture_8243AC28(char* pPicture)
+{
+    char* pTexture = (char*)sub_826AEC58(0x40, 0x40, 1, 1, 0, 0x18280086, 0, 3);
+    void* pBits;
+    int nPitch, nWidth, nHeight;
+    sub_826AE1C0(pTexture, 0, 0, 0, &pBits, &nPitch, &nWidth, &nHeight);
+    memcpy(pBits, *(void**)(pPicture + 0x10), 0x4000);
+    sub_826ACB80(pTexture, *(unsigned int*)(pTexture + 0x20) & 0xFFFFF000, *(unsigned int*)(pTexture + 0x30) & 0xFFFFF000);
+    return pTexture;
+}

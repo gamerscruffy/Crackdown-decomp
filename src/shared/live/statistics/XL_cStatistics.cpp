@@ -1889,3 +1889,64 @@ void XL_cStatistics_SortAndRank_82433D08(char* pThis)
     }
     *(int*)(pThis + 0x30) = 0;
 }
+
+// retail 82428450 - PROVISIONAL name: constructor of the Live::cUpdate-derived statistics request (0xE0+ bytes; called by 8242BDA0).
+extern void sub_8243C318(void* pThis);                // Live::cUpdate::cUpdate
+extern char Vtbl_820ACB64[];                          // retail 820ACB64
+extern char Vtbl_820ACB6C[];                          // retail 820ACB6C
+extern char Vtbl_820ACE50[];                          // retail 820ACE50
+extern char Vtbl_820E5958[];                          // retail 820E5958 (shared with 82459DA8)
+extern int g_n82DE2944;                               // retail 82DE2944: staggering counter, +4 per request, wraps after 100
+void sub_82428450(int* pThis, int nParam2, int nParam3, int nParam4, unsigned char bParam5)
+{
+    sub_8243C318(pThis);
+    pThis[2] = 0;
+    pThis[1] = (int)Vtbl_820E5958;
+    pThis[0] = (int)Vtbl_820ACB64;
+    pThis[1] = (int)Vtbl_820ACB6C;
+    pThis[9] = 0;
+    pThis[10] = 0;
+    pThis[11] = 0;
+    *(unsigned char*)(pThis + 6) = 0;
+    pThis[12] = 0;
+    XL_cStatistics_MapConstruct_82447B10(pThis + 13);
+    XL_cStatistics_MapConstruct_82448200(pThis + 16);
+    XL_cStatistics_Construct_82447778(pThis + 19);
+    pThis[0x22] = 0;
+    long long nStagger = (long long)g_n82DE2944;
+    g_n82DE2944 = g_n82DE2944 + 4;
+    pThis[0x21] = (int)Vtbl_820ACE50;
+    pThis[3] = nParam2;
+    bool bWrap = 100 < g_n82DE2944;
+    pThis[4] = nParam3;
+    pThis[5] = nParam4;
+    *(unsigned char*)(pThis + 0x20) = bParam5;
+    pThis[0x1B] = 0;
+    *(long long*)(pThis + 0x1C) = nStagger;
+    *(long long*)(pThis + 0x1E) = nStagger;
+    if (bWrap)
+        g_n82DE2944 = 0;
+}
+
+// retail 824285C0 - PROVISIONAL name: returns the display string of the first type-2 column of the statistics request that has a bound
+// formatter (virtual call through the formatter's virtual base, slot 0xC); an empty string when none.
+std::wstring sub_824285C0(char* pThis, char* pRow)
+{
+    int nColumn = *(int*)(pThis + 0x24);
+    int nBinding = *(int*)(*(int*)(pRow + 4) + 0xC);
+    while (true)
+    {
+        if (*(int*)(pThis + 0x28) == nColumn)
+            return std::wstring(L"");
+        if (*(int*)(nColumn + 8) == 2 && *(int*)(nBinding + 4) != 0)
+            break;
+        nColumn += 0xC;
+        nBinding += 8;
+    }
+    int nFormatter = *(int*)(nBinding + 4);
+    char* pBase = (char*)(*(int*)(*(int*)(nFormatter + 4) + 4) + nFormatter + 4);
+    typedef void (*tFormat)(void* pResult, void* pBase);
+    std::wstring sResult;
+    ((tFormat)(*(int**)pBase)[0xC / 4])(&sResult, pBase);
+    return sResult;
+}

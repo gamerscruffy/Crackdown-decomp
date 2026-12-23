@@ -285,6 +285,79 @@ void sub_822B6BB8(char* p)
 extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
 extern void sub_822A3640(void* pHost, int nArg); // retail 822A3640, declared only (logged in BLOCKED.md)
 
+extern char* g_pUnknown82DE27F4; // retail 82DE27F4: table of gang pointers indexed by the character's team id
+
+// retail 822B6E60 (PROVISIONAL name; callers 8214B7E8/82154610/82503AC8 are the AI character-entity ResetAgent calls).
+// Re-targets the weak link at +0x118 to pNew's node (+0x20), links this character's node (+0x20) into the new target's
+// back-link at +0x1410, then refreshes the cached position and re-applies the team side from the table at 82DE27F4.
+// Each link is first re-seated through a temporary handle record (vtable 82459DA8).
+void sub_822B6E60(char* p, char* pNew)
+{
+    struct sHandle
+    {
+        void* m_pVtbl;
+        char* m_pNode;
+        char* m_pNext;
+    };
+    sHandle hNew;
+    char* pNode = pNew ? pNew + 0x20 : 0;
+    if (pNode != 0)
+    {
+        hNew.m_pNode = pNode + 4;
+        hNew.m_pNext = *(char**)(pNode + 8);
+        *(void**)(pNode + 8) = &hNew;
+        *(void**)(hNew.m_pNext + 8) = &hNew;
+    }
+    if (*(int*)(p + 0x124) != 0)
+    {
+        *(int*)(*(int*)(p + 0x120) + 4) = *(int*)(p + 0x11C);
+        *(int*)(*(int*)(p + 0x11C) + 8) = *(int*)(p + 0x120);
+    }
+    *(char**)(p + 0x124) = pNode;
+    if (pNode != 0)
+    {
+        *(char**)(p + 0x120) = pNode + 4;
+        *(int*)(p + 0x11C) = *(int*)(pNode + 8);
+        *(char**)(pNode + 8) = p + 0x118;
+        *(char**)(*(int*)(p + 0x11C) + 8) = p + 0x118;
+        *(char**)(hNew.m_pNode + 4) = hNew.m_pNext;
+        *(char**)(hNew.m_pNext + 8) = hNew.m_pNode;
+    }
+    extern char Vtbl_82459DA8[];
+    hNew.m_pVtbl = Vtbl_82459DA8;
+
+    char* pTarget = *(int*)(p + 0x124) != 0 ? *(char**)(p + 0x124) - 0x20 : 0;
+    sHandle hThis;
+    char* pSelf = p ? p + 0x20 : 0;
+    if (pSelf != 0)
+    {
+        hThis.m_pNode = pSelf + 4;
+        hThis.m_pNext = *(char**)(pSelf + 8);
+        *(void**)(pSelf + 8) = &hThis;
+        *(void**)(hThis.m_pNext + 8) = &hThis;
+    }
+    if (*(int*)(pTarget + 0x141C) != 0)
+    {
+        *(int*)(*(int*)(pTarget + 0x1418) + 4) = *(int*)(pTarget + 0x1414);
+        *(int*)(*(int*)(pTarget + 0x1414) + 8) = *(int*)(pTarget + 0x1418);
+    }
+    *(char**)(pTarget + 0x141C) = pSelf;
+    if (pSelf != 0)
+    {
+        *(char**)(pTarget + 0x1418) = pSelf + 4;
+        *(int*)(pTarget + 0x1414) = *(int*)(pSelf + 8);
+        *(char**)(pSelf + 8) = pTarget + 0x1410;
+        *(char**)(*(int*)(pTarget + 0x1414) + 8) = pTarget + 0x1410;
+        *(char**)(hThis.m_pNode + 4) = hThis.m_pNext;
+        *(char**)(hThis.m_pNext + 8) = hThis.m_pNode;
+    }
+    hThis.m_pVtbl = Vtbl_82459DA8;
+
+    reinterpret_cast<cCharacterInterface*>(p)->Unknown822B6B30();
+    int nTeam = *(int*)((*(int*)(*(int*)(p + 0x98) + 0x70) + 0x24) * 4 + (int)g_pUnknown82DE27F4);
+    reinterpret_cast<cCharacterInterface*>(p)->SetTeamSide(nTeam);
+}
+
 // retail 822B70D0 (PROVISIONAL name; a cCharacterInterface event handler): with byte +0xBB bit 0 clear, event 0xC enters
 // the vehicle returned by slot 0x20 of the host's +0x1420 object (virtual 0x178), event 0xD calls virtual 0x17C; with the
 // bit set it forwards the host to 822A3640.

@@ -168,6 +168,31 @@ void SpeedTreeRT_GetCamera_82720498(void* pPosition, void* pDirection)
     memcpy(pDirection, aDir, 0xC);
 }
 
+extern void sub_8273C6E0(void* pCamera); // retail 8273C6E0: recomputes the camera-dependent data from the stored position
+extern char** g_ppUnknown82D02030;      // retail 82D02030: begin of the tree-instance pointer vector
+extern char** g_ppUnknown82D02034;      // retail 82D02034: end of the tree-instance pointer vector
+
+// retail 82722088 - PROVISIONAL name: SetCamera (the counterpart of GetCamera). Only acts when the position or
+// direction changed; then stores both, recomputes and clears the +0x30 flag on each tree instance's block.
+void SpeedTreeRT_SetCamera_82722088(const float* pPosition, const float* pDirection)
+{
+    if (pPosition[0] == g_afUnknown82D02070[0] && pPosition[1] == g_afUnknown82D02070[1] && pPosition[2] == g_afUnknown82D02070[2]
+        && pDirection[0] == g_afUnknown82B84670[0] && pDirection[1] == g_afUnknown82B84670[1] && pDirection[2] == g_afUnknown82B84670[2])
+        return;
+
+    g_afUnknown82B84670[0] = pDirection[0]; g_afUnknown82B84670[1] = pDirection[1]; g_afUnknown82B84670[2] = pDirection[2];
+    g_afUnknown82D02070[0] = pPosition[0]; g_afUnknown82D02070[1] = pPosition[1]; g_afUnknown82D02070[2] = pPosition[2];
+
+    float aPos[4] = { pPosition[0], pPosition[1], pPosition[2], 0.0f };
+    sub_8273C6E0(aPos);
+
+    for (char** ppTree = g_ppUnknown82D02030; g_ppUnknown82D02034 != ppTree; ++ppTree)
+    {
+        sub_82730DD0(*(void**)(*ppTree + 8));
+        *(*(char**)(*ppTree + 0x14) + 0x30) = 0;
+    }
+}
+
 extern void sub_827218C0(void* pThis, void* pArg, int nLod);  // retail 827218C0 (branch geometry), declared only
 extern void sub_82721C40(void* pThis, void* pArg, int nLod);  // retail 82721C40 (frond geometry), declared only
 extern void sub_82720A90(void* pThis, void* pArg, int nLod);  // retail 82720A90 (leaf geometry), declared only

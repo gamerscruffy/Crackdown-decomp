@@ -84,7 +84,256 @@ void VehicleDamageManager_BuildEntryChain_82348358(char* pThis, char* pArg)
     }
 }
 
-extern void sub_82348138(char* pThis, char* pEntry, int nFlag);   // retail 82348138, declared only
+extern float sub_823A3620(char* pObj, unsigned int nId);  // retail 823A3620, declared only
+extern void sub_823A0580(char* pBlock, float fValue);     // retail 823A0580, declared only
+extern int sub_823A0430(unsigned int nId);                // retail 823A0430, declared only
+extern int g_n82DE2708;                                   // retail 82DE2708
+
+void sub_82348138(char* pThis, char* pEntry, int nFlag);
+
+extern void sub_82348540(char* pThis);                    // retail 82348540, declared only
+
+// retail 82347A80 - PROVISIONAL name: scalar deleting destructor of the damage manager (vtable 82096EB4).
+extern char g_Vtbl_82096EB4[];
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+char* sub_82347A80(char* pThis, unsigned int nFlags)
+{
+    *(char**)pThis = g_Vtbl_82096EB4;
+    sub_82348540(pThis);
+    if (nFlags & 1)
+    {
+        char block[0x40];
+        sub_82380BC0(block, pThis, 1);
+        sub_82380C78(block);
+    }
+    return pThis;
+}
+
+// retail 82347AE0 - PROVISIONAL name: per-frame update; if the owner's flag (+0xBB & 1) is set, advances each
+// entry's strength (byte +9) by (rate at entry->+4->+4) * fDt, clamped to [0,1], and re-applies it.
+void sub_82347AE0(float fDt, char* pThis)
+{
+    if (!(*(unsigned char*)(*(char**)(pThis + 4) + 0xBB) & 1))
+        return;
+    char** pCur = (char**)(pThis + 8);
+    char** pEnd = (char**)(pThis + ((unsigned char)pThis[0x88] + 2) * 4);
+    for (; pCur != pEnd; ++pCur)
+    {
+        char* pEntry = *pCur;
+        if ((unsigned char)pEntry[9] != 0xFF)
+        {
+            float fNew = *(float*)(*(char**)(pEntry + 4) + 4) * fDt + (float)(unsigned char)pEntry[9] * (1.0f / 255.0f);
+            if (fNew > 1.0f)
+                fNew = 1.0f;
+            else if (fNew < 0.0f)
+                fNew = 0.0f;
+            pEntry[9] = (char)(int)(fNew * 255.0f);
+            sub_82348138(pThis, pEntry, 1);
+        }
+    }
+}
+
+extern char sub_82348790(char* pEntry, float* pPos, void* pXform, void* pScratch);
+
+// retail 82347BF0 - PROVISIONAL name: picks the first unsaturated entry whose shape contains the context's point
+// (+0x10), copies its hit vector into the context (+0x50), then (when bAlways is set or the Y word is 0xE) raises
+// that entry's strength (byte +9) by rate * ctx[+0x60], clamped to [0,1].
+void sub_82347BF0(char* pThis, char* pCtx, unsigned int bAlways)
+{
+    if (!(*(unsigned char*)(*(char**)(pThis + 4) + 0xBB) & 1))
+        return;
+    char** pCur = (char**)(pThis + 8);
+    char** pEnd = (char**)(pThis + ((unsigned char)pThis[0x88] + 2) * 4);
+    char* pBest = 0;
+    float fBest = 10000.0f;
+    if (pCur == pEnd)
+        return;
+    for (; pCur != pEnd; ++pCur)
+    {
+        char* pEntry = *pCur;
+        if ((unsigned char)pEntry[9] == 0xFF)
+            continue;
+        float fDist = 100.0f; // ORIGINAL BUG: constant candidate distance, so only the first hit can win
+        char* pOwner = *(char**)(pThis + 4);
+        void* pXform = ((void*(*)(char*))(*(int**)pOwner)[0x150 / 4])(pOwner);
+        float fScratch[4];
+        if (sub_82348790(pEntry, (float*)(pCtx + 0x10), pXform, fScratch) && fDist < fBest)
+        {
+            char* pSrc = **(char***)(pEntry + 4);
+            *(int*)(pCtx + 0x50) = *(int*)(pSrc + 0xA0);
+            *(int*)(pCtx + 0x54) = *(int*)(pSrc + 0xA4);
+            *(int*)(pCtx + 0x58) = *(int*)(pSrc + 0xA8);
+            fBest = fDist;
+            pBest = pEntry;
+        }
+    }
+    if (pBest != 0 && ((bAlways & 0xFF) == 0 || *(short*)(pCtx + 0x54) == 0xE))
+    {
+        float fNew = *(float*)(*(char**)(pBest + 4) + 4) * *(float*)(pCtx + 0x60) + (float)(unsigned char)pBest[9] * (1.0f / 255.0f);
+        if (fNew > 1.0f)
+            fNew = 1.0f;
+        else if (fNew < 0.0f)
+            fNew = 0.0f;
+        pBest[9] = (char)(int)(fNew * 255.0f);
+        sub_82348138(pThis, pBest, 1);
+    }
+}
+
+// retail 82347DA8 - PROVISIONAL name: for each unsaturated entry whose shape contains the context's point (+0x10),
+// copies the entry's hit vector (+0xA0..+0xA8 of the entry's source) into the context (+0x50) and raises the entry's
+// strength (byte +9) by rate * ctx[+0x60], clamped to [0,1].
+void sub_82347DA8(char* pThis, char* pCtx)
+{
+    if (!(*(unsigned char*)(*(char**)(pThis + 4) + 0xBB) & 1))
+        return;
+    char** pCur = (char**)(pThis + 8);
+    char** pEnd = (char**)(pThis + ((unsigned char)pThis[0x88] + 2) * 4);
+    for (; pCur != pEnd; ++pCur)
+    {
+        char* pEntry = *pCur;
+        if ((unsigned char)pEntry[9] == 0xFF)
+            continue;
+        char* pOwner = *(char**)(pThis + 4);
+        void* pXform = ((void*(*)(char*))(*(int**)pOwner)[0x150 / 4])(pOwner);
+        float fScratch[4];
+        if (!sub_82348790(pEntry, (float*)(pCtx + 0x10), pXform, fScratch))
+            continue;
+        // ORIGINAL BUG: tests the short at +0x54 (the Y word of the vector written below) against 0xE
+        if (*(short*)(pCtx + 0x54) != 0xE)
+        {
+            char* pSrc = **(char***)(pEntry + 4);
+            *(int*)(pCtx + 0x50) = *(int*)(pSrc + 0xA0);
+            *(int*)(pCtx + 0x54) = *(int*)(pSrc + 0xA4);
+            *(int*)(pCtx + 0x58) = *(int*)(pSrc + 0xA8);
+        }
+        float fNew = *(float*)(*(char**)(pEntry + 4) + 4) * *(float*)(pCtx + 0x60) + (float)(unsigned char)pEntry[9] * (1.0f / 255.0f);
+        if (fNew > 1.0f)
+            fNew = 1.0f;
+        else if (fNew < 0.0f)
+            fNew = 0.0f;
+        pEntry[9] = (char)(int)(fNew * 255.0f);
+        sub_82348138(pThis, pEntry, 1);
+    }
+}
+
+// retail 82347F38 - PROVISIONAL name: raises the strength (byte +9) of the entry with id nId to at least fValue
+// and re-applies it.
+void sub_82347F38(float fValue, char* pThis, int nId)
+{
+    char** pCur = (char**)(pThis + 8);
+    char** pEnd = (char**)(pThis + ((unsigned char)pThis[0x88] + 2) * 4);
+    for (; pCur != pEnd; ++pCur)
+    {
+        char* pEntry = *pCur;
+        if (*(int*)pEntry == nId)
+        {
+            float fCur = (float)(unsigned char)pEntry[9] * (1.0f / 255.0f);
+            if (fCur < fValue)
+                fCur = fValue;
+            pEntry[9] = (char)(int)(fCur * 255.0f);
+            sub_82348138(pThis, pEntry, 1);
+            return;
+        }
+    }
+}
+
+// retail 82347FF0 - PROVISIONAL name: finds the first entry whose shape contains pPos, writes its hit vector to pOut
+// and returns 1. When the winning entry is saturated (byte +9 == 0xFF) and pOut's Y word is 0xE, clears that word.
+int sub_82347FF0(char* pThis, float* pPos, int* pOut)
+{
+    int nHit = 0;
+    char* pBest = 0;
+    if (!(*(unsigned char*)(*(char**)(pThis + 4) + 0xBB) & 1))
+        return 0;
+    char** pCur = (char**)(pThis + 8);
+    char** pEnd = (char**)(pThis + ((unsigned char)pThis[0x88] + 2) * 4);
+    float fBest = 10000.0f;
+    if (pCur == pEnd)
+        return 0;
+    for (; pCur != pEnd; ++pCur)
+    {
+        char* pEntry = *pCur;
+        float fDist = 100.0f; // ORIGINAL BUG: constant candidate distance, so only the first hit can win
+        char* pOwner = *(char**)(pThis + 4);
+        void* pXform = ((void*(*)(char*))(*(int**)pOwner)[0x150 / 4])(pOwner);
+        float fScratch[4];
+        if (sub_82348790(pEntry, pPos, pXform, fScratch) && fDist < fBest)
+        {
+            nHit = 1;
+            char* pSrc = **(char***)(pEntry + 4);
+            pOut[0] = *(int*)(pSrc + 0xA0);
+            pOut[1] = *(int*)(pSrc + 0xA4);
+            pOut[2] = *(int*)(pSrc + 0xA8);
+            fBest = fDist;
+            pBest = pEntry;
+        }
+    }
+    if (pBest != 0)
+    {
+        if (pBest[9] != (char)-1)
+            return nHit;
+        if (*(short*)(pOut + 1) == 0xE)
+        {
+            *(short*)(pOut + 1) = 0;
+            *(short*)((char*)pOut + 6) = 0;
+        }
+    }
+    return nHit;
+}
+
+// retail 82348138 - PROVISIONAL name: applies one entry's strength (byte +9) to the owner's morph/damage level,
+// either as a 4-bit nibble of the target slot's word +0x58 or through 823A0580, and flags the owner dirty.
+void sub_82348138(char* pThis, char* pEntry, int nFlag)
+{
+    char* pObj = *(char**)(*(char**)(pThis + 4) + 0x170);
+    unsigned int nId = *(unsigned int*)pEntry;
+    float fLevel = sub_823A3620(pObj, nId);
+    float fStrength = (float)(unsigned char)pEntry[9] * (1.0f / 255.0f);
+    char* pBlock = pObj + g_n82DE2708 * 0x340;
+    if (fLevel < 0.0f)
+    {
+        char* pTarget = **(char***)(pEntry + 4);
+        if (pTarget == 0)
+            goto done;
+        unsigned char nIdx = (unsigned char)pTarget[0x114];
+        if (pBlock[0x331] != 0 && (unsigned char)pBlock[0x330] <= nIdx
+            && (unsigned int)nIdx < (unsigned int)(unsigned char)pBlock[0x330] + (unsigned int)(unsigned char)pBlock[0x331])
+        {
+            int nShift = (sub_823A0430(nId) << 2) & 0x3C;
+            char* pSlot = *(char**)(pBlock + 0x10 + ((unsigned char)(nIdx - (unsigned char)pBlock[0x330]) + 0x38) * 4);
+            unsigned int nOld = *(unsigned int*)(pSlot + 0x58);
+            *(unsigned int*)(pSlot + 0x58) = ((int)(fStrength * 15.0f) << nShift) | (nOld & ~(0xFu << nShift));
+        }
+        *(unsigned int*)(pObj + 0x6B8) |= 8;
+    }
+    else
+    {
+        if (pBlock[0x331] != 0)
+            sub_823A0580(pBlock + 0x10, fStrength);
+        *(unsigned int*)(pObj + 0x6B8) |= 0x10;
+    }
+done:
+    if ((nFlag & 0xFF) != 0)
+        pEntry[10] = 1;
+}
+
+extern void cVehicle_ReleaseEntries(char* pThis);         // retail 823485C0
+
+// retail 823482F0 - PROVISIONAL name: clears the entries, re-adds every record of the source list (count byte +0x88,
+// pointers from +0x08), then releases.
+void sub_823482F0(char* pThis, char* pSrc)
+{
+    sub_82348540(pThis);
+    char** pCur = (char**)(pSrc + 8);
+    char** pEnd = (char**)(pSrc + ((unsigned char)pSrc[0x88] + 2) * 4);
+    while (pCur != pEnd)
+    {
+        char* pRec = *pCur++;
+        VehicleDamageManager_AddEntry_82348458(pThis, (unsigned char)pRec[8], *(int*)pRec, *(int*)(pRec + 4), (unsigned char)pRec[9]);
+    }
+    cVehicle_ReleaseEntries(pThis);
+}
 extern const float g_fScale_820ED464;                          // retail 820ED464
 
 // retail 82348610 - PROVISIONAL name: scales fScale by 820ED464, truncates it to a byte and stores it at +9 of every entry (pointers from +8, count byte at +0x88), re-running 82348138 on each.
@@ -98,6 +347,29 @@ void VehicleDamageManager_SetEntryLevels_82348610(char* pThis, float fScale)
         reinterpret_cast<char*>(*pItem)[9] = nLevel;
         sub_82348138(pThis, reinterpret_cast<char*>(*pItem), 1);
     }
+}
+
+// retail 82348790 - PROVISIONAL name: tests world-space point pPos against the entry's shape block.
+// Builds the transform of pXform (8213C980 + 8224B030), maps the point through it, then runs the sphere test 82348680.
+extern void sub_8213C980(float* pOut, void* pSrc);
+extern void sub_8224B030(float* pMat);
+extern char sub_82348680(float* pPoint, int nUnused, int nBlock, void* pScratch, float fRadius);
+char sub_82348790(char* pEntry, float* pPos, void* pXform, void* pScratch)
+{
+    int nBlock = *(int*)(*(char**)(*(char**)(pEntry + 4)) + ((unsigned char)pEntry[8] + 0x2D) * 4);
+    if (nBlock == 0)
+        return 0;
+    if (*(char*)(*(char**)*(char**)(pEntry + 4) + 0x114) == -1)
+        return 0;
+    float m[16]; // rows 0..3, row 3 = translation
+    sub_8213C980(m, pXform);
+    sub_8224B030(m);
+    float x = pPos[0], y = pPos[1], z = pPos[2];
+    float v[4];
+    v[0] = z * m[8]  + m[12] + y * m[4] + x * m[0];
+    v[1] = z * m[9]  + m[13] + y * m[5] + x * m[1];
+    v[2] = z * m[10] + m[14] + y * m[6] + x * m[2];
+    return sub_82348680(v, 0, nBlock, pScratch, 1.6f);
 }
 
 // retail 82349B30 - PROVISIONAL name: calls virtual slot 2 (+8) on each object of the manager's component list (from +0x94, count byte at +0x314; same object layout as the slot list at +0x214 / +0x31A used by 8234A260).

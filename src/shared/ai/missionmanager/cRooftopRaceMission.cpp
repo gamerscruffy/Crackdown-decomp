@@ -343,6 +343,124 @@ void RooftopRace_ShowNameTimeMessage_8220C7C0(char* pThis, double fTime, char* p
         sub_823FD6A8(g_pHudMessage_82DE28F0, sText.c_str());
 }
 
+extern const wchar_t g_wsUnknown82083AD8[]; // retail 82083AD8: separator appended after the name (content unverified)
+extern wchar_t g_awHudText_82D333D8[0x100];  // retail 82D333D8: scratch buffer for the formatted HUD text
+
+// retail 8220C8A8: PROVISIONAL name; show "<name><separator><localised 0x553>" formatted with one byte value
+// (the object at +8 holds a std::wstring name at +0x138).
+void RooftopRace_ShowNameMessage553_8220C8A8(char* pThis, char cValue)
+{
+    char* pObj = *(char**)(pThis + 8);
+    const wchar_t* pName = (*(unsigned*)(pObj + 0x14C) < 8) ? (const wchar_t*)(pObj + 0x138) : *(const wchar_t**)(pObj + 0x138);
+    std::wstring sText(pName);
+    sText.append(g_wsUnknown82083AD8, wcslen(g_wsUnknown82083AD8));
+    const wchar_t* pFmt = sub_82381F28(0x553);
+    sText.append(pFmt, wcslen(pFmt));
+    sub_82382228(g_awHudText_82D333D8, 0x100, sText.c_str(), cValue);
+    if (g_pHudMessage_82DE28F0 != 0)
+        sub_823FD6A8(g_pHudMessage_82DE28F0, g_awHudText_82D333D8);
+}
+
+extern void sub_8220EDC0(void* pObject, void* pArg);      // retail 8220EDC0 (declared only)
+extern void sub_82208E10(void* pRecord, int nFlag);       // retail 82208E10: destroys a race record
+extern void sub_8255D1F8(void* pObject, int nEvent);      // retail 8255D1F8: NotifyCustomEvent-style notify
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+
+// retail 82209B78: PROVISIONAL name; remove a player's race record. The list of records is the circular list whose
+// sentinel is at +0xE8 (node +8 = record); returns 1 when the player was found.
+int RooftopRace_RemovePlayer_82209B78(char* pThis, char* pPlayer)
+{
+    int* pSentinel = *(int**)(pThis + 0xE8);
+    for (int* pNode = (int*)*pSentinel; pNode != pSentinel; pNode = (int*)*pNode)
+    {
+        char* pRecord = (char*)pNode[2];
+        char* pOwner = *(char**)(pRecord + 0xC) - 0x20;
+        if (*(int*)(pRecord + 0xC) == 0)
+            pOwner = 0;
+        if (pOwner != pPlayer)
+            continue;
+
+        char aEvent[0x10];
+        unsigned nIndex = *(unsigned*)(pRecord + 0x24);
+        if (nIndex > 1 && *(char*)(pRecord + 0x1C) == 0)
+        {
+            char** pEntry = (char**)(*(char**)(pThis + 0xD8) + nIndex * 4);
+            typedef void (*tVcall38)(void*);
+            ((tVcall38)(*(int**)**(int***)pEntry)[0x38 / 4])(aEvent);
+        }
+        sub_8220EDC0(g_pUnknown82DE23CC, aEvent);
+        if (*(char*)(pRecord + 0x1C) == 0)
+        {
+            int nLeft = (*(int*)(pThis + 0x120))--;
+            if (nLeft - 1 == 0)
+            {
+                *(int*)(pThis + 0xD0) = 6;
+                sub_8255D1F8(pThis, 0x3E9);
+                typedef void (*tVcall6C)(void*);
+                ((tVcall6C)(*(int**)pThis)[0x6C / 4])(pThis);
+            }
+        }
+        if (pNode[2] != 0)
+        {
+            sub_82208E10((void*)pNode[2], 1);
+            pNode[2] = 0;
+        }
+        if (pNode != pSentinel)
+        {
+            *(int*)pNode[1] = *pNode;
+            *(int*)(*pNode + 4) = pNode[1];
+            char aBlock[0x40];
+            sub_82380BC0(aBlock, pNode, 0);
+            sub_82380C78(aBlock);
+            *(int*)(pThis + 0xEC) -= 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// retail 8220BF08: PROVISIONAL name; a record reacts to an event: when the event's source matches the record's
+// owner (or its second target) it calls the owner's vtable slot 0x50 / 0x54 with the record. Returns 1 when handled.
+int RooftopRace_RecordHandleEvent_8220BF08(char* pRecord, char* pEvent)
+{
+    typedef void (*tNotify)(void*, void*);
+    if (*(char*)(pRecord + 0x1C) == 0)
+    {
+        bool bMatch = true;
+        if (*(int*)(pRecord + 0x28) == 0
+            || *(int*)(*(char**)(pRecord + 0x28) + 0x34) != *(int*)(*(char**)(pEvent + 0x3C) + 0x34))
+            bMatch = false;
+        if (bMatch)
+        {
+            if (*(int*)(pEvent + 0x4C) == 0 || *(int*)(pEvent + 0x4C) == 0x20)
+                return 0;
+            int nOwner = *(int*)(pRecord + 0xC);
+            if (nOwner == 0 || nOwner == 0x20)
+                return 0;
+            char* pSource = (char*)(*(int*)(pEvent + 0x4C) - 0x20);
+            typedef int (*tGetType)(void*);
+            // NOTE: the decompile shows no argument for the first call (this unverified)
+            int nTypeA = ((tGetType)(*(int**)*(int*)(nOwner - 8))[4 / 4])(0);
+            int nTypeB = ((tGetType)(*(int**)*(int*)(pSource + 0x18))[4 / 4])(pSource + 0x18);
+            if (nTypeB != nTypeA)
+                return 0;
+            if (*(char*)(pEvent + 0x50) == 0)
+                return 0;
+            void* pTarget = *(void**)(pRecord + 0x20);
+            ((tNotify)(*(int**)pTarget)[0x50 / 4])(pTarget, pRecord);
+            return 1;
+        }
+    }
+    if (*(int*)(pRecord + 0x2C) != 0 && *(int*)(*(char**)(pRecord + 0x2C) + 0x34) == *(int*)(*(char**)(pEvent + 0x3C) + 0x34))
+    {
+        void* pTarget = *(void**)(pRecord + 0x20);
+        ((tNotify)(*(int**)pTarget)[0x54 / 4])(pTarget, pRecord);
+        return 1;
+    }
+    return 0;
+}
+
 #include <wchar.h>
 // retail 8220CA68: replace the first occurrence of a %token% in the text with a value (PROVISIONAL name).
 void RooftopRace_ReplaceToken_8220CA68(const wchar_t* pToken, const wchar_t* pValue, std::wstring* pText)
@@ -980,5 +1098,119 @@ cRooftopRaceMission::cRooftopRaceMission(int nUnknown28, const char* pName, int 
     {
         g_aMissionCounts_82D33614[1]++;
         ((int*)g_aMissionTable_82D33620)[n5] = 1;
+    }
+}
+
+// retail 8220AC98: PROVISIONAL name; a player (pPlayer, with its weak-ref sub-object at +0x18) triggers the race.
+// Not racing yet: the mission may count the player in (vtable +0x78) or announce the remaining laps/checkpoints;
+// while racing, a registered racer advances the checkpoint counter at +0x170.
+void RooftopRace_OnPlayerTrigger_8220AC98(char* pThis, char* pPlayer)
+{
+    typedef int (*tGetId)(void*);
+    typedef void (*tVoid)(void*);
+    typedef void (*tVoid1)(void*, void*);
+    char* pSub = pPlayer + 0x18;
+    int nId = ((tGetId)(*(int**)pSub)[4 / 4])(pSub);
+    char* pRacer = sub_821FEEF0(g_pUnknown82DE23CC, nId);
+    if (pRacer == 0)
+    {
+        int nBase = *(int*)(pPlayer + 0x124);
+        if (nBase != 0 && nBase != 0x20)
+        {
+            char* pChar = (char*)(nBase - 0x20);
+            unsigned char nLaps = *(unsigned char*)(pThis + 0x150);
+            typedef unsigned (*tGetProgress)(void*);
+            unsigned nProgress = ((tGetProgress)(*(int**)pChar)[0x4E8 / 4])(pChar);
+            if ((int)(nProgress & 0xFF) < (int)(nLaps - 1) && *(int*)(pThis + 0xD0) != 5)
+            {
+                char* pLocal = g_pUnknown82DE3F3C + 0x18;
+                int nLocalId = ((tGetId)(*(int**)pLocal)[4 / 4])(pLocal);
+                if (nLocalId != ((tGetId)(*(int**)pSub)[4 / 4])(pSub))
+                    return;
+                if (*(int*)(pThis + 0xD0) == 1 || *(int*)(pThis + 0xD0) == 2)
+                    RooftopRace_ShowNameMessage553_8220C8A8((char*)*(int*)(pThis + 0x100), (char)(*(unsigned char*)(pThis + 0x150) - 1));
+                return;
+            }
+        }
+        char* pHudState = *(char**)(*(char**)((char*)g_pHud_82DE40A8 + 0x6C) + 4);
+        bool bBusy = true;
+        if (*(int*)(pHudState + 0x54D0) != 2 || *(int*)(pHudState + 0x54C4) != 0x28)
+            bBusy = false;
+        if (!bBusy && *(int*)(*(char**)(pHudState + 0x4CE8) + 4) != 0)
+        {
+            int nState = *(int*)(pThis + 0xD0);
+            if (nState == 0 || nState == 1 || nState == 2 || nState == 4 || nState == 3)
+            {
+                ((tVoid1)(*(int**)pThis)[0x78 / 4])(pThis, pPlayer);
+                if (*(int*)(pThis + 0xD0) == 4 || *(int*)(pThis + 0xD0) == 3)
+                    ((tVoid)(*(int**)pThis)[0xA0 / 4])(pThis);
+            }
+        }
+    }
+    else if (pRacer == pThis && *(int*)(pThis + 0xD0) == 5)
+    {
+        if (sub_8220A098(pThis, sub_82209D10(pThis, pPlayer)) != 0)
+            *(int*)(pThis + 0x170) += 1;
+    }
+}
+
+extern unsigned sub_82209350(char* pThis); // retail 82209350, declared only (number of checkpoints)
+extern char* sub_821FED60(char* pThis);    // retail 821FED60, declared only (the finish checkpoint)
+
+// retail 8220B018: PROVISIONAL name; the race starts: announce it to the local player, notify the script, drop the
+// local player's old checkpoint icons and mark each racer's next two checkpoints (the finish counts as kind 3).
+void RooftopRace_OnRaceStart_8220B018(char* pThis)
+{
+    if (RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+    {
+        const wchar_t* pText = sub_82381F28(0x544);
+        if (g_pHudMessage_82DE28F0 != 0)
+            sub_823FD6A8(g_pHudMessage_82DE28F0, pText);
+    }
+    *(float*)(pThis + 0x104) = 0.0f; // value unverified (constant at 82BADDD8)
+    sub_8255D1F8(pThis, 1000);
+    char* pLocalPlayer = g_pUnknown82DE3F3C;
+    void* pManager = g_pUnknown82DE23CC;
+    char* pLocalSub = pLocalPlayer + 0x18;
+    int nLocalId = ((int (*)(void*))(*(void***)pLocalSub)[4 / 4])(pLocalSub);
+    if (sub_821FEEF0(pManager, nLocalId) == pThis)
+        RooftopRace_ClearOtherPlayerCheckPoints_8220D950((char*)pManager, pThis, pLocalPlayer);
+    if (**(int**)(pThis + 0xD8) != 0)
+    {
+        if (*(char*)(pThis + 0x174) != 0)
+            *(**(char***)(pThis + 0xD8) + 0x44) = 0;
+        RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(**(char***)(pThis + 0xD8));
+    }
+    int* pSentinel = *(int**)(pThis + 0xE8);
+    for (int* pNode = (int*)*pSentinel; pNode != pSentinel; pNode = (int*)*pNode)
+    {
+        char* pRacer = (char*)pNode[2];
+        if (pRacer == 0 || sub_8220C070(pRacer) == 0)
+            continue;
+        unsigned nIndex = *(unsigned*)(pRacer + 0x24);
+        if (nIndex < sub_82209350(pThis))
+        {
+            char* pCp = *(char**)(*(char**)(pThis + 0xD8) + nIndex * 4);
+            int nKind = (pCp == sub_821FED60(pThis)) ? 3 : 1;
+            sub_82209378(pThis, pCp, nKind);
+            sub_82209408(pThis, pCp, 1);
+        }
+        nIndex = *(unsigned*)(pRacer + 0x24);
+        if (nIndex + 1 < sub_82209350(pThis))
+        {
+            char* pCp = *(char**)(*(char**)(pThis + 0xD8) + (nIndex + 1) * 4);
+            int nKind = (pCp == sub_821FED60(pThis)) ? 3 : 2;
+            sub_82209378(pThis, pCp, nKind);
+            sub_82209408(pThis, pCp, 2);
+        }
+        if (sub_82209D10(pThis, g_pUnknown82DE3F3C) != 0)
+        {
+            sHudMessage msg;
+            msg.nID = 0x18;
+            msg.nParam = 0;
+            g_pHud_82DE40A8->PostMessage(msg);
+            if (HUD_SingletonInstance_823ECE08()[0x98] == 0)
+                HUD_SingletonInstance_823ECE08()[0x14C] = 1;
+        }
     }
 }

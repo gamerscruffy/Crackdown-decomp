@@ -8,6 +8,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "vfx/cGlobalLightManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 
 class cLandVehicle
 {
@@ -229,3 +230,784 @@ bool cLandVehicle_CheckWheelsClear_824CCA98(char* pThis, const float* pPoint)
     }
     return bOk;
 }
+
+// ---- S173 additions: light slot / flag helpers (PROVISIONAL names, free functions keyed by retail address) ----
+extern void sub_8259FE18(void* pSlot); // retail 8259FE18, declared only
+extern void sub_825B90F8(void* pObj, int nArg); // retail 825B90F8, declared only
+void sub_824C6198(void* pThis, void* pLights, void* pData, int nCount, unsigned char nFlag); // retail 824C6198
+
+// ---- declarations hoisted by sortveh ----
+bool sub_824CB2C0(void* pThis); // retail 824CB2C0 (defined below)
+extern Fun_Runtime::RetVal sub_824D04E8(); // retail 824D04E8 (cVehicle.cpp, blocked), declared only
+extern void sub_824DF4E8(void* pThis); // retail 824DF4E8 (cVehicle.cpp)
+extern void sub_824D6B30(void* pThis); // retail 824D6B30 (cVehicle.cpp)
+extern void sub_82987B38(void* pBody); // retail 82987B38 (as in cDynamicBody.cpp)
+extern void sub_82981920(void* pOut, int nWorld, int nHandle); // retail 82981920 (3-arg view; cDynamicBody.cpp passes two)
+extern void sub_8298B348(void* pBody, void* pListener); // retail 8298B348 (as in cDynamicBody.cpp)
+extern int g_n82DE3EEC; // retail 82DE3EEC
+extern void sub_824C93B8(void* pThis, void* pLights, void* pData, int nCount, int nIndex); // retail 824C93B8, declared only
+extern int VehicleDamageManager_HasActiveComponent_8234ACC8(char* pThis); // retail 8234ACC8 (cVehicleDamageManager.cpp)
+extern char sub_82483C88(void* pBody); // retail 82483C88 (cBody::IsUpsideDown)
+extern void sub_824C9608(void* pThis, void* pLights, void* pData, int nCount); // retail 824C9608, declared only
+extern void sub_824DD858(char* p, int nMode); // retail 824DD858 (cVehicle.cpp)
+extern void sub_82485B38(void* pThis, int nArg, int nValue); // retail 82485B38, declared only
+extern void* sub_824AB418(void* pProfile, void* pThis, int nArg); // retail 824AB418, declared only
+extern void sub_829848E8(int nWorld); // retail 829848E8, declared only
+extern float g_af82C626B0[]; // retail 82C626B0
+extern const float g_f82071E88; // retail 82071E88
+extern const float g_f82072D38; // retail 82072D38
+extern void cDynamicBody_Detach_82485C58(void* pThis); // retail 82485C58 (cDynamicBody.cpp)
+extern void sub_82981F68(int nWorld, int nArg); // retail 82981F68, declared only
+extern void sub_82986278(int nWorld, void* pObj); // retail 82986278, declared only
+extern void sub_82257E20(void* pObj, int nType, int nArg, int nZero, float fValue); // retail 82257E20 (5-arg view; cCheckPointMission.cpp uses a 4-arg one)
+extern void sub_825F4BA0(void* pObj, void* pArg); // retail 825F4BA0, declared only
+extern void sub_824E26E0(void* pSub); // retail 824E26E0, declared only
+extern char g_83173250[]; // retail 83173250
+extern float g_af82BADDC8[]; // retail 82BADDC8
+extern void* g_pUnknown82DE4448; // head of an intrusive list of particle effects
+extern void sub_824D6D28(void* pThis); // retail 824D6D28 (cVehicle.cpp)
+extern void sub_824A6898(void* pObj, float fValue); // retail 824A6898, declared only
+extern const float g_f820ED5E0; // retail 820ED5E0
+namespace Fun_Runtime { class cClass; }
+extern Fun_Runtime::cClass* g_pClass_cStaticEnvironment; // retail 8319BB3C
+extern float g_f82C626C0;
+extern bool sub_824A6830(void* pObj); // retail 824A6830
+extern int g_n82DE2708; // retail 82DE2708
+extern char* sub_8234A110(char* pMgr, int slot); // retail 8234A110
+extern void sub_8234A260(char* pMgr);            // retail 8234A260
+extern void sub_82348AD0(char* pObj, int arg, int flag); // retail 82348AD0
+extern void sub_824E2820(void* pSubObj, float fValue); // retail 824E2820
+extern float sub_82317C08(void* pHistory); // retail 82317C08
+extern char* sub_8298B208(char* pOut, void* pObj); // retail 8298B208 (same signature as cDynamicBody.cpp)
+// retail 824C5F48 - PROVISIONAL name (vtable slot 37): when 824D04E8 returns the OK code, runs vslot 0x590, clears
+// +0x17E4/+0x17E5/+0x17E8, calls 824DF4E8 and returns OK; otherwise returns the failure code 82C626DC
+Fun_Runtime::RetVal sub_824C5F48(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (sub_824D04E8().m_nCode == Fun_Runtime::Ret_OK.m_nCode)
+    {
+        typedef void (*tVirtual)(void*);
+        (*(tVirtual**)pThis)[0x590 / 4](pThis);
+        p[0x17E4] = 0;
+        p[0x17E5] = 0;
+        *(int*)(p + 0x17E8) = 0;
+        sub_824DF4E8(pThis);
+        return Fun_Runtime::Ret_OK;
+    }
+    return g_Ret82C626DC;
+}
+
+// retail 824C6380 - PROVISIONAL name: releases the nCount lights in pLights (removed from the light manager, freed
+// through the global light factory) and clears each slot
+void sub_824C6380(void* pUnused, cGlobalLight** ppLights, unsigned char nCount)
+{
+    for (unsigned char i = 0; i < nCount; ++i)
+    {
+        if (ppLights[i] != 0)
+        {
+            reinterpret_cast<cGlobalLightManager*>(g_pLightSlots)->RemoveLight(ppLights[i]);
+            g_GlobalLightFactory.Free(ppLights[i]);
+            ppLights[i] = 0;
+        }
+    }
+}
+
+// retail 824C63F0 - PROVISIONAL name: refreshes the eight light groups (counts 6,4,4,4,4,1,1,1 at +0x16EC.. with their
+// data blocks at +0x1750..) using the enable flags at +0x280..+0x287 of the +0x98 object
+void sub_824C63F0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (g_pLightSlots != 0)
+    {
+        char* pFlags = *(char**)(p + 0x98);
+        sub_824C6198(pThis, p + 0x16EC, p + 0x1750, 6, pFlags[0x280]);
+        sub_824C6198(pThis, p + 0x1704, p + 0x1768, 4, pFlags[0x281]);
+        sub_824C6198(pThis, p + 0x1724, p + 0x1788, 4, pFlags[0x282]);
+        sub_824C6198(pThis, p + 0x1734, p + 0x1798, 4, pFlags[0x284]);
+        sub_824C6198(pThis, p + 0x1714, p + 0x1778, 4, pFlags[0x283]);
+        sub_824C6198(pThis, p + 0x1744, p + 0x17A8, 1, pFlags[0x285]);
+        sub_824C6198(pThis, p + 0x1748, p + 0x17AC, 1, pFlags[0x286]);
+        sub_824C6198(pThis, p + 0x174C, p + 0x17B0, 1, pFlags[0x287]);
+    }
+}
+
+// retail 824C64F0 - PROVISIONAL name: tears down the two handles at +0x17B4/+0x17B8, lets vslot 0x510 react when vslot
+// 0x51C says so, then releases all eight light groups
+void sub_824C64F0(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef bool (*tQuery)(void*);
+    typedef void (*tAction)(void*, int);
+    sub_8259FE18(p + 0x17B4);
+    sub_8259FE18(p + 0x17B8);
+    if ((*(tQuery**)pThis)[0x51C / 4](pThis))
+        (*(tAction**)pThis)[0x510 / 4](pThis, 0);
+    if (g_pLightSlots != 0)
+    {
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x16EC), 6);
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x1704), 4);
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x1724), 4);
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x1734), 4);
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x1714), 4);
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x1744), 1);
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x1748), 1);
+        sub_824C6380(pThis, (cGlobalLight**)(p + 0x174C), 1);
+    }
+}
+
+// retail 824C68A8 - PROVISIONAL name: pushes |v|^2 sums into a ring buffer at +0x140C and flags the vehicle as stationary
+void sub_824C68A8(void* pThis)
+{
+    typedef float* (*tVec)(void*);
+    char* p = (char*)pThis;
+    float* v0 = (*(tVec**)pThis)[0xBC / 4](pThis);
+    float* v1 = (*(tVec**)pThis)[0x184 / 4](pThis);
+    float fSum = (v1[0] * v1[0] + v1[1] * v1[1] + v1[2] * v1[2])
+               + (v0[0] * v0[0] + v0[1] * v0[1] + v0[2] * v0[2]);
+    unsigned char* pHist = (unsigned char*)(p + 0x140C);
+    *(float*)(pHist + (pHist[2] + 3) * 4) = fSum;
+    unsigned char nHead = pHist[2] + 1;
+    pHist[2] = nHead;
+    if (pHist[0] <= nHead)
+        pHist[2] = 0;
+    if (pHist[1] < pHist[0])
+        pHist[1] = pHist[1] + 1;
+    float fAvg = sub_82317C08(pHist);
+    p[0x2C0] = 0;
+    char aBuf[16];
+    if (*(int*)(p + 0x2A4) == 0 || *sub_8298B208(aBuf, *(void**)(p + 0x2A4)) == 0 || fAvg < 0.004f)
+        p[0x2C0] = 1;
+}
+
+// retail 824C6D50 - PROVISIONAL name
+bool sub_824C6D50(void* pThis)
+{
+    typedef bool (*tFn)(void*);
+    if (!(*(tFn**)pThis)[0x55C / 4](pThis))
+        return false;
+    if ((((char*)pThis)[0xBB] & 2) == 0)
+        return false;
+    return (*(tFn**)pThis)[0x3F0 / 4](pThis);
+}
+
+// retail 824C6E68 - PROVISIONAL name
+bool sub_824C6E68(void* pThis)
+{
+    typedef bool (*tFn)(void*);
+    if (!(*(tFn**)pThis)[0x520 / 4](pThis))
+        return false;
+    if ((((char*)pThis)[0xBB] & 2) == 0)
+        return false;
+    return (*(tFn**)pThis)[0x3F0 / 4](pThis);
+}
+
+// retail 824C6F20 - PROVISIONAL name
+bool sub_824C6F20(void* pThis)
+{
+    typedef bool (*tFn)(void*);
+    char* p = (char*)pThis;
+    int n = *(int*)(p + 0xBF8);
+    bool bActive = !(n == 0 || n == 4);
+    if (!bActive || (p[0xBB] & 2) == 0 || !(*(tFn**)pThis)[0x3F0 / 4](pThis)
+        || *(unsigned char*)(p + 0xBF4) > 2)
+        return false;
+    return true;
+}
+
+// retail 824C7130 - PROVISIONAL name: pushes vslot 0x1EC through 82485B38 with the +0x354 object's +0x100; when the
+// +0x2A4 body's byte +0x91 is clear creates the +0x146C object from the profile (+0x11E0) and calls its vslot 2 with a
+// 4-float vector built from 82C626B0 and 82072D38
+void sub_824C7130(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef int (*tGet)(void*);
+    typedef void (*tObject)(void*, float*);
+    sub_82485B38(pThis, *(int*)(p + 0x354) + 0x100, (*(tGet**)pThis)[0x1EC / 4](pThis));
+    if (*(char*)(*(char**)(p + 0x2A4) + 0x91) == 0)
+    {
+        void* pObject = sub_824AB418(*(void**)(p + 0x11E0), pThis, *(int*)(p + 0x2A0));
+        *(void**)(p + 0x146C) = pObject;
+        sub_829848E8(g_n82DE3EEC);
+        float v[4];
+        v[0] = g_af82C626B0[4];
+        v[2] = v[1] = g_f82071E88;
+        v[3] = g_af82C626B0[5] * g_f82072D38;
+        (*(tObject**)pObject)[2](pObject, v);
+    }
+}
+
+// retail 824C7270 - PROVISIONAL name: drops the references on the +0x2A4 body's +0x14 object and the +0x146C object
+// (removing the latter from the world first), clears +0x146C and detaches the dynamic body
+void sub_824C7270(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef void (*tDelete)(void*, int);
+    char* pRef = *(char**)(*(char**)(p + 0x2A4) + 0x14);
+    if (*(unsigned short*)(pRef + 4) != 0 && --*(short*)(pRef + 6) == 0)
+        (**(tDelete**)pRef)(pRef, 1);
+    sub_82981F68(g_n82DE3EEC, *(int*)(*(char**)(*(char**)(p + 0x146C) + 0x3C) + 0x10));
+    sub_82986278(g_n82DE3EEC, *(void**)(p + 0x146C));
+    char sRemove[8];
+    sub_82981920(sRemove, g_n82DE3EEC, *(int*)(p + 0x2A4));
+    pRef = *(char**)(p + 0x146C);
+    if (*(unsigned short*)(pRef + 4) != 0 && --*(short*)(pRef + 6) == 0)
+        (**(tDelete**)pRef)(pRef, 1);
+    *(int*)(p + 0x146C) = 0;
+    cDynamicBody_Detach_82485C58(pThis);
+}
+
+// retail 824C7360 - PROVISIONAL name: on a transition from state 2 to state 3 passes g820722DC to the +0x146C object
+// (824A6898) and calls vslot 0x568 with the +0x2A4 body's +0x50 object (+0x10); then, unless vslot 0x58C holds (in which
+// case vslot 0x580 runs instead), releases the 5 particle effects at +0x16C8 and clears +0x17C0
+void sub_824C7360(void* pThis, unsigned char nFrom, unsigned char nTo)
+{
+    char* p = (char*)pThis;
+    typedef bool (*tQuery)(void*);
+    typedef void (*tAction)(void*);
+    typedef void (*tPos)(void*, void*, float);
+    if (nFrom == 2 && nTo == 3)
+    {
+        sub_824A6898(*(void**)(p + 0x146C), g_f820722DC);
+        (*(tPos**)pThis)[0x568 / 4](pThis, *(char**)(*(char**)(p + 0x2A4) + 0x50) + 0x10, g_f820ED5E0);
+    }
+    if ((*(tQuery**)pThis)[0x58C / 4](pThis))
+    {
+        (*(tAction**)pThis)[0x580 / 4](pThis);
+        return;
+    }
+    p[0x17C0] = 0;
+    for (int i = 0; i < 5; ++i)
+    {
+        char* pEffect = *(char**)(p + 0x16C8 + i * 8);
+        if (pEffect != 0)
+        {
+            *(float*)(pEffect + 0x78) = g_af82BADDC8[4];
+            *(int*)(pEffect + 0x90) |= 0x10;
+            char* pLinked = *(char**)(p + 0x16C8 + i * 8);
+            if (*(int*)(pLinked + 0xA4) != 0)
+            {
+                char* pHead = (char*)g_pUnknown82DE4448;
+                *(char**)(pLinked + 0x144) = pHead;
+                if (pHead)
+                    *(char**)(pHead + 0x140) = pLinked + 0x144;
+                *(void**)(pLinked + 0x140) = &g_pUnknown82DE4448;
+                g_pUnknown82DE4448 = pLinked;
+            }
+            VFX::cParticleEffectInstance* pInstance = *(VFX::cParticleEffectInstance**)(p + 0x16C8 + i * 8);
+            if (--*(int*)((char*)pInstance + 0x8C) == 0)
+                delete pInstance;
+            *(void**)(p + 0x16C8 + i * 8) = 0;
+        }
+    }
+}
+
+// retail 824C8A98 - PROVISIONAL name: true when vslot 0x474, vslot 0x214, 824CB2C0 and IsUpsideDown are all false, the
+// damage manager from vslot 0x4D8 has no active component and the byte at +0x13DD is clear
+bool sub_824C8A98(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef bool (*tQuery)(void*);
+    typedef char* (*tGetManager)(void*);
+    if (!(*(tQuery**)pThis)[0x474 / 4](pThis)
+        && !(*(tQuery**)pThis)[0x214 / 4](pThis)
+        && !sub_824CB2C0(pThis)
+        && !sub_82483C88(pThis))
+    {
+        char* pManager = (*(tGetManager**)pThis)[0x4D8 / 4](pThis);
+        if (!VehicleDamageManager_HasActiveComponent_8234ACC8(pManager) && p[0x13DD] == 0)
+            return true;
+    }
+    return false;
+}
+
+// retail 824C8FC0 - PROVISIONAL name: stores the flag byte at +0x17C4, then calls vslot 0x5C0 or 0x5C4 depending on vslot 0x5C8
+void sub_824C8FC0(void* pThis, unsigned char nFlag)
+{
+    typedef bool (*tQuery)(void*);
+    typedef void (*tAction)(void*);
+    *(unsigned char*)((char*)pThis + 0x17C4) = nFlag;
+    if ((*(tQuery**)pThis)[0x5C8 / 4](pThis))
+        (*(tAction**)pThis)[0x5C0 / 4](pThis);
+    else
+        (*(tAction**)pThis)[0x5C4 / 4](pThis);
+}
+
+// retail 824C92E8 - PROVISIONAL name: when +0x17C2 is set, passes 0 to 825B90F8 for the objects at +0x1744/+0x1748 and clears the flag
+void sub_824C92E8(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (p[0x17C2] != 0)
+    {
+        if (*(void**)(p + 0x1744) != 0)
+            sub_825B90F8(*(void**)(p + 0x1744), 0);
+        if (*(void**)(p + 0x1748) != 0)
+            sub_825B90F8(*(void**)(p + 0x1748), 0);
+        p[0x17C2] = 0;
+    }
+}
+
+// retail 824C9350 - PROVISIONAL name: stores the flag byte at +0x17C3, then calls vslot 0x5A0 or 0x5A4 depending on vslot 0x5B0
+void sub_824C9350(void* pThis, unsigned char nFlag)
+{
+    typedef bool (*tQuery)(void*);
+    typedef void (*tAction)(void*);
+    *(unsigned char*)((char*)pThis + 0x17C3) = nFlag;
+    if ((*(tQuery**)pThis)[0x5B0 / 4](pThis))
+        (*(tAction**)pThis)[0x5A0 / 4](pThis);
+    else
+        (*(tAction**)pThis)[0x5A4 / 4](pThis);
+}
+
+extern unsigned char g_b82C430DC; // retail 82C430DC
+extern char* g_p82C430D8;         // retail 82C430D8
+
+// retail 824C93B8 - PROVISIONAL name: like 824C9608 but only for entries accepted by vslot 0x5B4(handle, nIndex, i); marks the slot (+0x58 |= 0xFF) and releases the light handle through 825B90F8(handle, 1)
+void sub_824C93B8(void* pThis, void* pLights, void* pData, int nCount, int nIndex)
+{
+    char* p = (char*)pThis;
+    typedef char (*tAccept)(void*, void*, int, int);
+    unsigned char* pIdx = (unsigned char*)pData + 2;
+    char* pLight = (char*)pLights;
+    for (int i = 0; i < (nCount & 0xFF); ++i, pIdx += 4, pLight += 4)
+    {
+        if (((tAccept)(*(int**)pThis)[0x5B4 / 4])(pThis, *(void**)pLight, nIndex & 0xFF, i & 0xFF) == 0)
+            continue;
+        int nBlock = g_n82DE2708 * 0x340;
+        unsigned int nKey = (unsigned int)(pIdx[1] + pIdx[0]) & 0xFF;
+        char* pTable = *(char**)(*(char**)(p + 0x170) + nBlock + 0x320);
+        if (nKey < *(unsigned int*)(pTable + 0x2C))
+            nKey = *(unsigned char*)(*(char**)(pTable + 0x34) + nKey);
+        else
+            nKey = 0xFF;
+        char* pPool;
+        if (nKey < 0xFF)
+            pPool = *(char**)(p + 0x170);
+        else
+        {
+            nKey = g_b82C430DC;
+            pPool = g_p82C430D8;
+        }
+        bool bValid = false;
+        if (pPool != 0)
+        {
+            unsigned char nBase = *(unsigned char*)(nBlock + pPool + 0x330);
+            if (nKey >= nBase && (int)(nKey - nBase) < (int)*(unsigned char*)(nBlock + pPool + 0x331))
+                bValid = true;
+        }
+        if (bValid)
+        {
+            char* pBlk = pPool + nBlock;
+            unsigned int n = nKey - *(unsigned char*)(pBlk + 0x330);
+            char* pEnt = 0;
+            if (n < *(unsigned char*)(pBlk + 0x331))
+                pEnt = *(char**)(pBlk + 0x10 + (n + 0x38) * 4);
+            *(unsigned int*)(pEnt + 0x58) |= 0xFF000000;
+            pEnt[0x5D] |= 0x10;
+            *(unsigned int*)(pPool + 0x6B8) |= 0x200000;
+        }
+        if (*(int*)pLight != 0)
+            sub_825B90F8(*(void**)pLight, 1);
+    }
+}
+
+// retail 824C9550 - PROVISIONAL name: one-shot (+0x17C1) setup of the light groups through 824C93B8, then vslot 0x5B8 and +0x16A0 = -1
+void sub_824C9550(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (p[0x17C1] == 0)
+    {
+        sub_824C93B8(pThis, p + 0x16EC, p + 0x1750, 6, 0);
+        sub_824C93B8(pThis, p + 0x1704, p + 0x1768, 4, 1);
+        sub_824C93B8(pThis, p + 0x1724, p + 0x1788, 4, 2);
+        sub_824C93B8(pThis, p + 0x174C, p + 0x17B0, 1, 7);
+        typedef void (*tVirtual)(void*);
+        (*(tVirtual**)pThis)[0x5B8 / 4](pThis);
+        *(int*)(p + 0x16A0) = -1;
+        p[0x17C1] = 1;
+    }
+}
+
+// retail 824C9608 - PROVISIONAL name: for each of nCount light entries (4-byte stride; pData+2 holds two index bytes) resolves the pool slot of the +0x170 block, flags it (+0x58 = 0, +0x5D |= 0x10, block +0x6B8 |= 0x200000) and releases the light handle through 825B90F8(handle, 0)
+void sub_824C9608(void* pThis, void* pLights, void* pData, int nCount)
+{
+    char* p = (char*)pThis;
+    unsigned char* pIdx = (unsigned char*)pData + 2;
+    char* pLight = (char*)pLights;
+    for (unsigned int nLeft = nCount & 0xFF; nLeft != 0; --nLeft, pIdx += 4, pLight += 4)
+    {
+        int nBlock = g_n82DE2708 * 0x340;
+        unsigned int nKey = (unsigned int)(pIdx[1] + pIdx[0]) & 0xFF;
+        char* pTable = *(char**)(*(char**)(p + 0x170) + nBlock + 0x320);
+        if (nKey < *(unsigned int*)(pTable + 0x2C))
+            nKey = *(unsigned char*)(*(char**)(pTable + 0x34) + nKey);
+        else
+            nKey = 0xFF;
+        char* pPool;
+        if (nKey < 0xFF)
+            pPool = *(char**)(p + 0x170);
+        else
+        {
+            nKey = g_b82C430DC;
+            pPool = g_p82C430D8;
+        }
+        bool bValid = false;
+        if (pPool != 0)
+        {
+            unsigned char nBase = *(unsigned char*)(nBlock + pPool + 0x330);
+            if (nKey >= nBase && (int)(nKey - nBase) < (int)*(unsigned char*)(nBlock + pPool + 0x331))
+                bValid = true;
+        }
+        if (bValid)
+        {
+            char* pBlk = pPool + nBlock;
+            unsigned int n = nKey - *(unsigned char*)(pBlk + 0x330);
+            char* pEnt = 0;
+            if (n < *(unsigned char*)(pBlk + 0x331))
+                pEnt = *(char**)(pBlk + 0x10 + (n + 0x38) * 4);
+            pEnt[0x58] = 0;
+            pEnt[0x5D] |= 0x10;
+            *(unsigned int*)(pPool + 0x6B8) |= 0x200000;
+        }
+        if (*(int*)pLight != 0)
+            sub_825B90F8(*(void**)pLight, 0);
+    }
+}
+
+// retail 824C9770 - PROVISIONAL name: calls cGlobalLight::SetIntensity (825B8F30) for every non-null light in the nCount slots
+void sub_824C9770(void* pUnused, void** ppLights, int nUnused, unsigned char nCount, float fValue)
+{
+    for (int i = nCount; i > 0; --i)
+    {
+        if (*ppLights != 0)
+            ((cGlobalLight*)*ppLights)->SetIntensity(fValue);
+        ++ppLights;
+    }
+}
+
+// retail 824C97E0 - PROVISIONAL name: when +0x17C1 is set, tears down the light groups through 824C9608, releases the
+// handles at +0x17B4/+0x17B8 and clears the flag
+void sub_824C97E0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (p[0x17C1] != 0)
+    {
+        sub_824C9608(pThis, p + 0x16EC, p + 0x1750, 6);
+        sub_824C9608(pThis, p + 0x1704, p + 0x1768, 4);
+        sub_824C9608(pThis, p + 0x1724, p + 0x1788, 4);
+        sub_824C9608(pThis, p + 0x1734, p + 0x1798, 4);
+        sub_824C9608(pThis, p + 0x1714, p + 0x1778, 4);
+        sub_824C9608(pThis, p + 0x174C, p + 0x17B0, 1);
+        sub_8259FE18(p + 0x17B4);
+        sub_8259FE18(p + 0x17B8);
+        p[0x17C1] = 0;
+    }
+}
+
+// retail 824C9A48 - PROVISIONAL name: while the mode (+0xBF8) is neither 0 nor 4, rebuilds the two light groups (+0x1714 / +0x1734, through 824C93B8 when the +0x146C object's byte +0x203 / +0xD0 is set, else 824C9608), then ping-pongs the pulse value at +0x17DC between 0 and 1 (step +0x17D8 * 0.264) and applies it to the +0x174C light
+void sub_824C9A48(void* pThis)
+{
+    char* p = (char*)pThis;
+    int nMode = *(int*)(p + 0xBF8);
+    if (nMode != 0 && nMode != 4)
+    {
+        char* pObj = *(char**)(p + 0x146C);
+        if (pObj != 0 && pObj[0x203] != 0)
+            sub_824C93B8(pThis, p + 0x1714, p + 0x1778, 4, 3);
+        else
+            sub_824C9608(pThis, p + 0x1714, p + 0x1778, 4);
+        pObj = *(char**)(p + 0x146C);
+        if (pObj != 0 && pObj[0xD0] != 0)
+            sub_824C93B8(pThis, p + 0x1734, p + 0x1798, 4, 3);
+        else
+            sub_824C9608(pThis, p + 0x1734, p + 0x1798, 4);
+        float fPulse = *(float*)(p + 0x17D8) * 0.264f + *(float*)(p + 0x17DC);
+        *(float*)(p + 0x17DC) = fPulse;
+        if (fPulse > 1.0f)
+        {
+            *(float*)(p + 0x17DC) = 1.0f;
+            *(float*)(p + 0x17D8) = -*(float*)(p + 0x17D8);
+        }
+        else if (fPulse < 0.0f)
+        {
+            *(float*)(p + 0x17DC) = 0.0f;
+            *(float*)(p + 0x17D8) = -*(float*)(p + 0x17D8);
+        }
+        if (*(int*)(p + 0x174C) != 0)
+            sub_825B8D80(*(void**)(p + 0x174C), *(float*)(p + 0x17DC));
+    }
+}
+
+// retail 824CAC08 - PROVISIONAL name: base call 824D6D28, clears +0x17C0, releases the 5 particle effects at +0x16C8
+// (stride 8), calls vslots 0x5A4 and 0x5C4, 825F4BA0 on +0x17BC and 824E26E0 on the sub-object at +0x1244
+void sub_824CAC08(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef void (*tAction)(void*);
+    sub_824D6D28(pThis);
+    p[0x17C0] = 0;
+    for (int i = 0; i < 5; ++i)
+    {
+        char* pEffect = *(char**)(p + 0x16C8 + i * 8);
+        if (pEffect != 0)
+        {
+            *(float*)(pEffect + 0x78) = g_af82BADDC8[4];
+            *(int*)(pEffect + 0x90) |= 0x10;
+            char* pLinked = *(char**)(p + 0x16C8 + i * 8);
+            if (*(int*)(pLinked + 0xA4) != 0)
+            {
+                char* pHead = (char*)g_pUnknown82DE4448;
+                *(char**)(pLinked + 0x144) = pHead;
+                if (pHead)
+                    *(char**)(pHead + 0x140) = pLinked + 0x144;
+                *(void**)(pLinked + 0x140) = &g_pUnknown82DE4448;
+                g_pUnknown82DE4448 = pLinked;
+            }
+            VFX::cParticleEffectInstance* pInstance = *(VFX::cParticleEffectInstance**)(p + 0x16C8 + i * 8);
+            if (--*(int*)((char*)pInstance + 0x8C) == 0)
+                delete pInstance;
+            *(void**)(p + 0x16C8 + i * 8) = 0;
+        }
+    }
+    (*(tAction**)pThis)[0x5A4 / 4](pThis);
+    (*(tAction**)pThis)[0x5C4 / 4](pThis);
+    sub_825F4BA0(g_83173250, p + 0x17BC);
+    sub_824E26E0(p + 0x1244);
+}
+
+// retail 824CAF58 - PROVISIONAL name
+void sub_824CAF58(void* pThis, float fValue)
+{
+    char* p = (char*)pThis;
+    static const int kEffectOffs[6] = { 0xC0C, 0x16C8, 0x16D0, 0x16D8, 0x16E0, 0x16E8 };
+    for (int i = 0; i < 6; ++i)
+    {
+        char* pFx = *(char**)(p + kEffectOffs[i]);
+        if (pFx != 0)
+        {
+            *(float*)(pFx + 0x7C) = fValue;
+            *(float*)(pFx + 0x80) = fValue;
+            *(float*)(pFx + 0x84) = fValue;
+            *(float*)(pFx + 0x88) = fValue;
+        }
+    }
+    sub_824E2820(p + 0x1244, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x16EC), 0, 6, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1704), 0, 4, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1714), 0, 4, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1724), 0, 4, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1734), 0, 4, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1744), 0, 1, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1748), 0, 1, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x174C), 0, 1, fValue);
+}
+
+// retail 824CB0E0 - PROVISIONAL name: unless +0x1374 is 2: when the mode (+0xBF8) is not 2 plays 82257E20 on the +0x184
+// object, switches to mode 1, sets +0x85C to 30.0f and runs vslots 0x58C/0x580; then calls vslot 0x59C(vslot 0x5AC != 0)
+void sub_824CB0E0(void* pThis, int nUnused, int nArg3)
+{
+    char* p = (char*)pThis;
+    typedef bool (*tQuery)(void*);
+    typedef void (*tAction)(void*);
+    typedef void (*tFlag)(void*, int);
+    if (*(int*)(p + 0x1374) != 2)
+    {
+        if (*(int*)(p + 0xBF8) != 2)
+        {
+            sub_82257E20(*(void**)(p + 0x184), 0xD, nArg3, 0, g_af82C626B0[4]);
+            sub_824DD858(p, 1);
+            tQuery pQuery = (*(tQuery**)pThis)[0x58C / 4];
+            *(float*)(p + 0x85C) = 30.0f;
+            if (pQuery(pThis))
+                (*(tAction**)pThis)[0x580 / 4](pThis);
+        }
+        bool bResult = (*(tQuery**)pThis)[0x5AC / 4](pThis);
+        (*(tFlag**)pThis)[0x59C / 4](pThis, bResult != 0);
+    }
+}
+
+// retail 824CB1E8 - PROVISIONAL name: modes 1 and 2 switch to mode 3, sets +0x7ED, calls vslot 0x59C(0) and, when vslot
+// 0x51C holds and the +0xC40 object's +0xBC is neither 0 nor 0x20, vslots 0x510(0) and 0x514(0)
+void sub_824CB1E8(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef void (*tAction)(void*, int);
+    typedef bool (*tQuery)(void*);
+    if (*(int*)(p + 0xBF8) == 1 || *(int*)(p + 0xBF8) == 2)
+        sub_824DD858(p, 3);
+    tAction pAction = (*(tAction**)pThis)[0x59C / 4];
+    p[0x7ED] = 1;
+    pAction(pThis, 0);
+    if ((*(tQuery**)pThis)[0x51C / 4](pThis)
+        && *(int*)(*(char**)(p + 0xC40) + 0xBC) != 0
+        && *(int*)(*(char**)(p + 0xC40) + 0xBC) != 0x20)
+    {
+        (*(tAction**)pThis)[0x510 / 4](pThis, 0);
+        (*(tAction**)pThis)[0x514 / 4](pThis, 0);
+    }
+}
+
+// retail 824CB2C0 - PROVISIONAL name: true when none of the vslot 0x464 (count) 0x40-byte entries from +0x14A0 has its flag byte set
+bool sub_824CB2C0(void* pThis)
+{
+    typedef unsigned char (*tCount)(void*);
+    if ((*(tCount**)pThis)[0x464 / 4](pThis) != 0)
+    {
+        int i = 0;
+        char* pEntry = (char*)pThis + 0x14A0;
+        do
+        {
+            if (*pEntry != 0)
+                return false;
+            ++i;
+            pEntry += 0x40;
+        } while (i < (int)(*(tCount**)pThis)[0x464 / 4](pThis));
+    }
+    return true;
+}
+
+// retail 824CB340 - PROVISIONAL name: number of the vslot 0x464 (count) 0x40-byte entries from +0x14A0 whose flag byte is set
+unsigned char sub_824CB340(void* pThis)
+{
+    typedef unsigned char (*tCount)(void*);
+    unsigned char nSet = 0;
+    if ((*(tCount**)pThis)[0x464 / 4](pThis) != 0)
+    {
+        int i = 0;
+        char* pEntry = (char*)pThis + 0x14A0;
+        do
+        {
+            if (*pEntry != 0)
+                ++nSet;
+            ++i;
+            pEntry += 0x40;
+        } while (i < (int)(*(tCount**)pThis)[0x464 / 4](pThis));
+    }
+    return nSet;
+}
+
+// retail 824CB3C8 - PROVISIONAL name: true when vslot 0x508(i) holds for every index below the vslot 0x464 count
+bool sub_824CB3C8(void* pThis)
+{
+    typedef unsigned char (*tCount)(void*);
+    typedef bool (*tQuery)(void*, int);
+    if ((*(tCount**)pThis)[0x464 / 4](pThis) != 0)
+    {
+        int i = 0;
+        do
+        {
+            if (!(*(tQuery**)pThis)[0x508 / 4](pThis, i & 0xFF))
+                return false;
+            ++i;
+        } while (i < (int)(*(tCount**)pThis)[0x464 / 4](pThis));
+    }
+    return true;
+}
+
+// retail 824CB470 - PROVISIONAL name: arms (+0x146C object byte +0x202) when the +0x16C0 flag falls while +0x7DA exceeds
+// 200; disarms again when +0x7DA drops to 200 or below or vslot 0x358 exceeds 20.0
+void sub_824CB470(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef float (*tGet)(void*);
+    char* pObj = *(char**)(p + 0x146C);
+    if (pObj != 0)
+    {
+        bool bOver = *(unsigned char*)(p + 0x7DA) > 200;
+        bool bFell = true;
+        if (p[0x16C0] == 0 || p[0x7DC] != 0)
+            bFell = false;
+        p[0x16C0] = p[0x7DC] != 0;
+        if (pObj[0x202] == 0)
+        {
+            if (bFell && bOver)
+                pObj[0x202] = 1;
+        }
+        else if (!bOver || (*(tGet**)pThis)[0x358 / 4](pThis) > 20.0f)
+        {
+            (*(char**)(p + 0x146C))[0x202] = 0;
+            return;
+        }
+    }
+}
+
+// retail 824CB850 - PROVISIONAL name
+void sub_824CB850(void* pThis, short nSlot, int bFlag)
+{
+    typedef int (*tFn)(void*);
+    char* p = (char*)pThis;
+    char* pHandle = *(char**)(p + 0x4BC + nSlot * 8);
+    unsigned char nIdx = *(unsigned char*)(p + 0x4C0 + nSlot * 8);
+    bool bValid = false;
+    if (pHandle != 0)
+    {
+        char* pBlk = pHandle + g_n82DE2708 * 0x340;
+        unsigned char nBase = *(unsigned char*)(pBlk + 0x330);
+        if (nIdx >= nBase && (int)(nIdx - nBase) < (int)*(unsigned char*)(pBlk + 0x331))
+            bValid = true;
+    }
+    if (bValid)
+    {
+        if ((*(tFn**)pThis)[0x4D8 / 4](pThis) == 0)
+        {
+            char* pMgr = *(char**)(p + 0x4BC + nSlot * 8);
+            char* pBlk = pMgr + g_n82DE2708 * 0x340;
+            unsigned int n = (unsigned int)*(unsigned char*)(p + 0x4C0 + nSlot * 8) - *(unsigned char*)(pBlk + 0x330);
+            char* pEnt = 0;
+            if (n < *(unsigned char*)(pBlk + 0x331))
+                pEnt = *(char**)(pBlk + 0x10 + (n + 0x38) * 4);
+            pEnt[0x5D] = (pEnt[0x5D] & 0xF7) | (char)(bFlag << 3);
+            *(unsigned int*)(pMgr + 0x6B8) |= 0x40000;
+        }
+        else
+        {
+            char* pMgr = *(char**)(p + 0x4BC + nSlot * 8);
+            if ((bFlag & 0xFF) == 0)
+            {
+                char* pEnt = sub_8234A110(pMgr, nSlot & 0xFF);
+                if (pEnt != 0 && pEnt[0xE] == 0)
+                    sub_8234A260(pMgr);
+            }
+            else
+            {
+                char* pEnt = sub_8234A110(pMgr, nSlot & 0xFF);
+                if (pEnt != 0)
+                {
+                    pEnt[0xE] = 0;
+                    sub_82348AD0(pEnt, *(int*)(*(char**)(pMgr + 4) + 0x170), 1);
+                }
+            }
+        }
+    }
+}
+
+// retail 824CC100 - PROVISIONAL name
+void sub_824CC100(void* pThis, void* pOther, char* pObj, float* pValue)
+{
+    typedef bool (*tQuery)(void*, void*);
+    typedef void (*tNotify)(void*, float);
+    char* p = (char*)pThis;
+    if (*(int*)(p + 0x146C) != 0 && !sub_824A6830(*(void**)(p + 0x146C)) && p[0xBF0] == 0)
+        *pValue = (float)((double)*pValue * 0.1);
+    if (pThis == pOther
+        && !(*(tQuery**)(pObj + 0x34))[1](pObj + 0x34, g_pClass_cStaticEnvironment)
+        && *(int*)(p + 0x850) != 0 && *(int*)(p + 0x850) != 0x20)
+        (*(tNotify**)pThis)[0x228 / 4](pThis, g_f82C626C0);
+}
+
+// retail 824CD0E0 - PROVISIONAL name: detaches the +0x2A4 body's listener at +0x1BB0 (when the profile's +0x438 byte is
+// set), runs 824D6B30, then removes the +0x1BA0 handle from the world through 82987B38/82981920
+void sub_824CD0E0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x2A4) != 0 && *(char*)(*(char**)(p + 0x11E0) + 0x438) != 0)
+        sub_8298B348(*(void**)(p + 0x2A4), p + 0x1BB0);
+    sub_824D6B30(pThis);
+    if (*(void**)(p + 0x1BA0) != 0)
+    {
+        char sRemove[8];
+        sub_82987B38(*(void**)(p + 0x1BA0));
+        sub_82981920(sRemove, g_n82DE3EEC, *(int*)(p + 0x1BA0));
+        *(int*)(p + 0x1BA0) = 0;
+    }
+}
+

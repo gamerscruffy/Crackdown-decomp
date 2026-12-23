@@ -1,4 +1,5 @@
 // cAITriggerZoneContainer (header path from retail assert; raw-offset pass, class not modelled)
+#include <string.h>
 
 struct sPhantomResult
 {
@@ -15,6 +16,35 @@ public:
 };
 
 extern char* g_p82DE44FC;    // retail 82DE44FC, the container instance
+
+extern void sub_8269F8D8(char* pZone);               // retail 8269F8D8 (cAITriggerZone constructor)
+extern void* sub_824E9FA0(void* pPhantom);           // retail 824E9FA0 (trigger phantom base constructor)
+extern char Vtbl_820E7E18[];                         // retail 820E7E18 (trigger phantom vtable)
+
+// retail 8269EFA0: PROVISIONAL name; constructs 0x640 zones (stride 0xB0), 255 phantoms (+0x44E10, stride 0x290) and the phantom free stack (+0x6DB80).
+void* sub_8269EFA0(char* pThis)
+{
+    char* pZone = pThis;
+    for (int i = 0x63F; i >= 0; --i, pZone += 0xB0)
+        sub_8269F8D8(pZone);
+    *(short*)(pThis + 0x44C00) = 0;
+    *(int*)(pThis + 0x44E04) = 0;
+    *(int*)(pThis + 0x44E08) = 0;
+    char* pPhantomBegin = pThis + 0x44E10;
+    char* pPhantom = pPhantomBegin;
+    for (int i = 0xFE; i >= 0; --i)
+    {
+        pPhantom = (char*)sub_824E9FA0(pPhantom);
+        *(char**)pPhantom = Vtbl_820E7E18;
+        pPhantom += 0x290;
+    }
+    memset(pThis + 0x44C04, 0, 0x200);
+    char** ppFree = (char**)(pThis + 0x6DB80);
+    for (char* p = pPhantomBegin; p != pThis + 0x6DB80; p += 0x290)
+        *ppFree++ = p;
+    *(unsigned char*)(pThis + 0x6DF7C) = 0xFF;
+    return pThis;
+}
 
 // retail 8269F3E0: PROVISIONAL name; returns the zone's phantom to the free stack and unlinks the zone
 void cAITriggerZoneContainer_Remove_8269F3E0(char* /*pThis*/, char* pZone)

@@ -79,6 +79,39 @@ bool cAITriggerZone::IsInTriggerZone(cNonGameBase* pObject) const
 
 extern void sub_8269FC40(void* pThis, const RWS::CAttributePacket& attr); // retail 8269FC40 (attribute handler of the trigger-zone base)
 
+extern void Linear_826A38C0(void* pZone);   // retail 826A38C0 (cZone base constructor)
+extern char Vtbl_820E7E60[];                // retail 820E7E60
+extern char Vtbl_820E7EB4[];                // retail 820E7EB4
+extern float g_aVec_8306F480[4];            // retail 8306F480
+extern int g_n82CFE1CC;                     // retail 82CFE1CC
+
+// retail 8269F8D8 - PROVISIONAL name: cAITriggerZone constructor (identity basis at +0x40, default box vector at +0x80).
+void* sub_8269F8D8(char* pThis)
+{
+    Linear_826A38C0(pThis);
+    *(char**)pThis = Vtbl_820E7E60;
+    *(char**)(pThis + 0x14) = Vtbl_820E7EB4;
+    float* pM = (float*)(pThis + 0x40);
+    pM[0] = 1.0f; pM[1] = 0; pM[2] = 0;
+    pM[4] = 0; pM[5] = 1.0f; pM[6] = 0;
+    pM[8] = 0; pM[9] = 0; pM[10] = 1.0f;
+    pM[12] = 0; pM[13] = 0; pM[14] = 0;
+    *(float*)(pThis + 0x80) = g_aVec_8306F480[0];
+    *(float*)(pThis + 0x84) = g_aVec_8306F480[1];
+    *(float*)(pThis + 0x88) = g_aVec_8306F480[2];
+    *(float*)(pThis + 0x8C) = 1.0f;
+    pThis[0x90] = (char)g_n82CFE1CC;
+    pThis[0x92] = 1;
+    pThis[0x93] = 0;
+    *(int*)(pThis + 0x94) = 0;
+    *(int*)(pThis + 0x98) = 0;
+    pThis[0x91] = (char)g_n82CFE1CC;
+    *(int*)(pThis + 0x9C) = 0;
+    *(int*)(pThis + 0xA4) = 0;
+    *(int*)(pThis + 0xA0) = g_n82CFE1CC;
+    return pThis;
+}
+
 // retail 8269FB00
 void cAITriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
 {

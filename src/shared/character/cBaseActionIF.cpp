@@ -488,6 +488,43 @@ void AI_cBaseActionIF_HandleKeyEvent2E_82314870(char* pThis, int* pEvent, int nC
     }
 }
 
+extern void cActionManager_ReleaseHandlersA_822DB7E8(char* pChar);
+extern void sub_822D9730(char* pThis);   // retail 822D9730, declared only
+
+// retail 823148F8 - PROVISIONAL name: enters the 82E52AAB state: releases the owner's handlers (unless bit 30 of +0x20), runs 822D9730 on the owner, and when the state changes installs the 82314C28 handler and runs 82314BA8. Returns 1.
+char AI_cStateMachine2_Enter82E52AAB_823148F8(char* pThis)
+{
+    if ((*(unsigned int*)(pThis + 0x20) >> 30 & 1) == 0)
+        cActionManager_ReleaseHandlersA_822DB7E8(*(char**)(pThis + 0x10));
+    sub_822D9730(*(char**)(pThis + 0x10));
+    if (*(char**)(pThis + 4) != Glob_82E52AAB)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        *(char**)(pThis + 4) = Glob_82E52AAB;
+        *(void**)(pThis + 8) = (void*)AI_cStateMachine2_Update2AB_82314C28;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+        AI_cStateMachine2_Begin2D_82314BA8(pThis);
+    }
+    return 1;
+}
+
+// retail 82314BA8 - PROVISIONAL name: when the owner's flag bit 2 (+0x490) is set, sets the body's 0x448 object's float +0xA30 to 0.4f and bit 6 of +0xA4C; then owner+0x49E = 0x2D, owner+0x114 = +0x18
+void AI_cStateMachine2_Begin2D_82314BA8(char* pThis)
+{
+    char* pOwner = *(char**)(pThis + 0x10);
+    if ((*(unsigned char*)(pOwner + 0x490) & 4) != 0)
+    {
+        char* pBody = *(char**)(pOwner + 0x104);
+        char* pObj = ((char*(*)(void*))VSLOT(pBody, 0x448))(pBody);
+        *(unsigned int*)(pObj + 0xA30) = 0x3ECCCCCD;
+        *(unsigned char*)(pObj + 0xA4C) |= 0x40;
+    }
+    unsigned short nId = *(unsigned short*)(pThis + 0x18);
+    pOwner = *(char**)(pThis + 0x10);
+    *(unsigned char*)(pOwner + 0x49E) = 0x2D;
+    *(unsigned short*)(pOwner + 0x114) = nId;
+}
+
 
 extern cHud* g_pHud_82DE40A8;       // retail 82DE40A8 (PROVISIONAL name)
 extern char* g_pUnknown82DE3F3C;
@@ -1023,7 +1060,286 @@ void AI_cBaseActionIF_EnterState3IfBusy_822FAF28(char* pThis)
     }
 }
 
-extern char sub_82312548(char* pThis);   // retail 82312548, declared only
+extern char Glob_82E52AA9[];
+
+// retail 82312548 - PROVISIONAL name: (re)starts the action: releases the owner's handlers unless bit 30 of +0x20 is set,
+// and when +0x58 is set clears bit 1 of owner+0x120 and dispatches a type-8208B0FC message (b08 1, status 1); then stamps
+// owner+0x49E = 0x7A and owner+0x114 = +0x18, sets +0x59/+0x5A, clears +0x5C, and switches to the 82E52AA9 state. Returns 1.
+char sub_82312548(char* pThis)
+{
+    if ((*(unsigned int*)(pThis + 0x20) >> 30 & 1) == 0)
+        cActionManager_ReleaseHandlersA_822DB7E8(*(char**)(pThis + 0x10));
+    if (*(char*)(pThis + 0x58) != 0)
+    {
+        sActionMsg msg;
+        *(unsigned char*)(*(char**)(pThis + 0x10) + 0x120) &= 0xFD;
+        msg.m_pType = Glob_8208B0FC;
+        msg.m_n04 = 0;
+        msg.m_b09 = 0;
+        msg.m_b0B &= 0x1F;
+        msg.m_b08 = 1;
+        msg.m_bStatus = 1;
+        cActionManager_DispatchMsg_822D68A8(*(char**)(pThis + 0x10), &msg);
+    }
+    char* pOwner = *(char**)(pThis + 0x10);
+    *(unsigned char*)(pOwner + 0x49E) = 0x7A;
+    *(unsigned short*)(pOwner + 0x114) = *(unsigned short*)(pThis + 0x18);
+    *(unsigned char*)(pThis + 0x59) = 1;
+    *(unsigned char*)(pThis + 0x5A) = 1;
+    *(unsigned char*)(pThis + 0x5C) = 0;
+    if (*(char**)(pThis + 4) != Glob_82E52AA9)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        *(char**)(pThis + 4) = Glob_82E52AA9;
+        *(void**)(pThis + 8) = (void*)sub_82299000;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+    }
+    return 1;
+}
+extern char Glob_82E52AAA[];
+
+// retail 82313550 - PROVISIONAL name: sibling of 82312548 using ReleaseHandlersB: releases the owner's handlers unless bit 30
+// of +0x20 is set, stamps owner+0x49F = 0x1B and owner+0x116 = +0x18, switches to the 82E52AAA state, sets +0x58/+0x59,
+// clears +0x5B. Returns 1.
+char sub_82313550(char* pThis)
+{
+    if ((*(unsigned int*)(pThis + 0x20) >> 30 & 1) == 0)
+        cActionManager_ReleaseHandlersB_822DB8B8(*(char**)(pThis + 0x10));
+    char* pOwner = *(char**)(pThis + 0x10);
+    *(unsigned char*)(pOwner + 0x49F) = 0x1B;
+    *(unsigned short*)(pOwner + 0x116) = *(unsigned short*)(pThis + 0x18);
+    if (*(char**)(pThis + 4) != Glob_82E52AAA)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        *(char**)(pThis + 4) = Glob_82E52AAA;
+        *(void**)(pThis + 8) = (void*)sub_82299000;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+    }
+    *(unsigned char*)(pThis + 0x58) = 1;
+    *(unsigned char*)(pThis + 0x59) = 1;
+    *(unsigned char*)(pThis + 0x5B) = 0;
+    return 1;
+}
+
+// retail 82312F30 - PROVISIONAL name: per-frame update in state 1 (runs 82313550) or 2 (runs 82313608(this,1), then 822DF0F8);
+// a non-zero result resets the state (+0x1A) to 0. Then fires and clears the callback at +0x1C.
+void sub_82312F30(char* pThis)
+{
+    short nState = *(short*)(pThis + 0x1A);
+    if (nState == 1)
+    {
+        if (sub_82313550(pThis) != 0)
+            *(short*)(pThis + 0x1A) = 0;
+    }
+    else if (nState == 2 && AI_cBaseActionIF_Release2_82313608(pThis, 1) != 0)
+    {
+        *(short*)(pThis + 0x1A) = 0;
+        AI_cBaseActionIF_EnterState2A21_822DF0F8(pThis);
+    }
+    if (*(void**)(pThis + 0x1C) != 0)
+    {
+        ((void(*)(void))*(void**)(pThis + 0x1C))();
+        *(void**)(pThis + 0x1C) = 0;
+    }
+}
+
+// retail 823134C8 - PROVISIONAL name: runs 82313550, then copies the parameter block fields (+0x1C, +0x20..0x28, +0x2C..0x30, +0x32) from pParams into +0x40..+0x56
+void sub_823134C8(char* pThis, char* pParams)
+{
+    sub_82313550(pThis);
+    *(int*)(pThis + 0x40) = *(int*)(pParams + 0x1C);
+    *(unsigned char*)(pThis + 0x50) = *(unsigned char*)(pParams + 0x2C);
+    *(unsigned char*)(pThis + 0x51) = *(unsigned char*)(pParams + 0x2D);
+    *(unsigned char*)(pThis + 0x52) = *(unsigned char*)(pParams + 0x2E);
+    *(unsigned char*)(pThis + 0x53) = *(unsigned char*)(pParams + 0x2F);
+    *(unsigned char*)(pThis + 0x54) = *(unsigned char*)(pParams + 0x30);
+    *(float*)(pThis + 0x44) = *(float*)(pParams + 0x20);
+    *(float*)(pThis + 0x48) = *(float*)(pParams + 0x24);
+    *(float*)(pThis + 0x4C) = *(float*)(pParams + 0x28);
+    *(unsigned char*)(pThis + 0x56) = *(unsigned char*)(pParams + 0x32);
+}
+
+// retail 823130E8 - PROVISIONAL name: message handler. Kind 4: when virtual 0x54(1) accepts (or bit 30 of +0x20 is set) runs 823134C8 with the
+// message's parameter block (msg+0x10). Kind 5: when bit 30 of +0x20 is set runs 82313608(this, 1). Handled messages get status (msg+0xA) cleared.
+void sub_823130E8(char* pThis, char* pMsg)
+{
+    typedef char (*tAccept)(void*, int);
+    int nKind = *(int*)(pMsg + 0xC);
+    if (nKind == 4)
+    {
+        char bOk = (*(tAccept**)pThis)[0x54 / 4](pThis, 1);
+        if (bOk == 0 && ((*(unsigned int*)(pThis + 0x20) >> 30) & 1) == 0)
+            return;
+        sub_823134C8(pThis, *(char**)(pMsg + 0x10));
+    }
+    else
+    {
+        if (nKind != 5)
+            return;
+        if (((*(unsigned int*)(pThis + 0x20) >> 30) & 1) != 0)
+            AI_cBaseActionIF_Release2_82313608(pThis, 1);
+    }
+    *(unsigned char*)(pMsg + 0xA) = 0;
+}
+
+// True when the action's owner body (+0x10 -> +0x104) is the one linked at 82DE3F3C+0x124-0x20 (the local player's).
+static bool CBaseActionIF_OwnerIsLinked(char* pThis)
+{
+    char* pBody = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+    char* pLinked = 0;
+    if (g_pUnknown82DE3F3C != 0 && *(int*)(g_pUnknown82DE3F3C + 0x124) != 0)
+        pLinked = *(char**)(g_pUnknown82DE3F3C + 0x124) - 0x20;
+    return pBody == pLinked;
+}
+
+extern char Glob_82E52AA7[];
+extern char Glob_82E52AA8[];
+
+// retail 82311730 - PROVISIONAL name: enters the 82E52AA7 state (owner+0x49E = 0x14, owner+0x114 = +0x18, update slot = 823119F8) after releasing the owner's handlers (unless bit 30 of +0x20); posts HUD message 0x2E when the owner is the linked body. Returns 1.
+char sub_82311730(char* pThis)
+{
+    if ((*(unsigned int*)(pThis + 0x20) >> 30 & 1) == 0)
+        cActionManager_ReleaseHandlersA_822DB7E8(*(char**)(pThis + 0x10));
+    if (*(char**)(pThis + 4) != Glob_82E52AA7)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        unsigned short nId = *(unsigned short*)(pThis + 0x18);
+        char* pOwner = *(char**)(pThis + 0x10);
+        *(char**)(pThis + 4) = Glob_82E52AA7;
+        *(void**)(pThis + 8) = (void*)AI_cBaseActionIF_SelectStateByInput_823119F8;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+        *(unsigned char*)(pOwner + 0x49E) = 0x14;
+        *(unsigned short*)(pOwner + 0x114) = nId;
+    }
+    if (CBaseActionIF_OwnerIsLinked(pThis))
+    {
+        sHudMessage hudMsg;
+        hudMsg.nID = 0x2E;
+        hudMsg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(hudMsg);
+    }
+    return 1;
+}
+
+// retail 82311828 - PROVISIONAL name: as 82311730 for the 82E52AA8 state (owner+0x49E = 0x17, update slot = 82311A60, HUD message 0x2F). Returns 1.
+char sub_82311828(char* pThis)
+{
+    if ((*(unsigned int*)(pThis + 0x20) >> 30 & 1) == 0)
+        cActionManager_ReleaseHandlersA_822DB7E8(*(char**)(pThis + 0x10));
+    if (*(char**)(pThis + 4) != Glob_82E52AA8)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        unsigned short nId = *(unsigned short*)(pThis + 0x18);
+        char* pOwner = *(char**)(pThis + 0x10);
+        *(char**)(pThis + 4) = Glob_82E52AA8;
+        *(void**)(pThis + 8) = (void*)AI_cBaseActionIF_SelectRequest_82311A60;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+        *(unsigned char*)(pOwner + 0x49E) = 0x17;
+        *(unsigned short*)(pOwner + 0x114) = nId;
+    }
+    if (CBaseActionIF_OwnerIsLinked(pThis))
+    {
+        sHudMessage hudMsg;
+        hudMsg.nID = 0x2F;
+        hudMsg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(hudMsg);
+    }
+    return 1;
+}
+
+// retail 82311920 - PROVISIONAL name: sends a kind-7 message (status 4) to the owner, posts HUD message 0x2F when the owner is the linked body. Returns 0.
+char sub_82311920(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_8208B0FC;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b0B &= 0x1F;
+    msg.m_b08 = 7;
+    msg.m_bStatus = 4;
+    cActionManager_SendMessage_822D67C0(*(char**)(pThis + 0x10), &msg, 5);
+    if (CBaseActionIF_OwnerIsLinked(pThis))
+    {
+        sHudMessage hudMsg;
+        hudMsg.nID = 0x2F;
+        hudMsg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(hudMsg);
+    }
+    return 0;
+}
+
+extern char Glob_82E52AAD[];
+extern void sub_82314D28();   // retail 82314D28 (82E52AAD state handler, declared only)
+
+// retail 82314998 - PROVISIONAL name: enters the 82E52AAD state (owner+0x49E = 0x2F, owner+0x114 = +0x18, update slot = 82314D28) after releasing the owner's handlers and running 822D9730; posts HUD message 0x3B when the owner is the linked body. Returns 1.
+char sub_82314998(char* pThis)
+{
+    if ((*(unsigned int*)(pThis + 0x20) >> 30 & 1) == 0)
+        cActionManager_ReleaseHandlersA_822DB7E8(*(char**)(pThis + 0x10));
+    sub_822D9730(*(char**)(pThis + 0x10));
+    if (*(char**)(pThis + 4) != Glob_82E52AAD)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        unsigned short nId = *(unsigned short*)(pThis + 0x18);
+        char* pOwner = *(char**)(pThis + 0x10);
+        *(char**)(pThis + 4) = Glob_82E52AAD;
+        *(void**)(pThis + 8) = (void*)sub_82314D28;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+        *(unsigned char*)(pOwner + 0x49E) = 0x2F;
+        *(unsigned short*)(pOwner + 0x114) = nId;
+    }
+    if (CBaseActionIF_OwnerIsLinked(pThis))
+    {
+        sHudMessage hudMsg;
+        hudMsg.nID = 0x3B;
+        hudMsg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(hudMsg);
+    }
+    return 1;
+}
+
+extern char sub_822CB7F0(char* pCtrl);                      // retail 822CB7F0 (declared only)
+extern void sub_822A8FA0(char* pThis, int nArg1, int nArg2); // retail 822A8FA0 (cCharacterController.cpp)
+extern void sub_822CB9A0(char* pCtrl, void* pOut, int nArg); // retail 822CB9A0 (declared only)
+extern unsigned int g_n82D7AF4C;                             // retail 82D7AF4C
+
+// retail 822E1D20 - PROVISIONAL name: when the body's controller (+0x934) is active (+0x524 set, +0x525 clear): sets owner+0x125 to 3 or 4 from 822CB7F0, runs 822A8FA0 on body+0x540, flags the controller (+0x52D = 1), runs 822CB9A0 and copies 82D7AF4C into controller+0x8B8
+void sub_822E1D20(char* pThis)
+{
+    char* pOwner = *(char**)(pThis + 0x10);
+    char* pCtrl = *(char**)(*(char**)(pOwner + 0x104) + 0x934);
+    if (pCtrl == 0)
+        return;
+    if (*(char*)(pCtrl + 0x524) == 0 || *(char*)(pCtrl + 0x525) != 0)
+        return;
+    pOwner[0x125] = sub_822CB7F0(pCtrl) != 0 ? 3 : 4;
+    sub_822A8FA0(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x540, 1, 0);
+    *(char*)(*(char**)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x934) + 0x52D) = 1;
+    float aOut[4]; // ORIGINAL BUG: passed to 822CB9A0 uninitialised (retail stack slot)
+    sub_822CB9A0(*(char**)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x934), aOut, 1);
+    *(unsigned int*)(*(char**)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x934) + 0x8B8) = g_n82D7AF4C;
+}
+
+extern void sub_822E6FE0(char* pThis);   // retail 822E6FE0 (declared only)
+
+// retail 822E7768 - PROVISIONAL name: runs 822E6FE0, calls virtual 0x5C(owner+0x19C, 0x2C, owner+0x12E), pings the linked body (body+0x141C - 0x20) with virtual 0x118(4, 0x11, 3), sets bit 2 of owner+0x121 and marks +0x5E
+void sub_822E7768(char* pThis)
+{
+    typedef void (*tVirt5C)(void*, int, int, int);
+    typedef void (*tVirt118)(void*, int, int, int);
+    sub_822E6FE0(pThis);
+    char* pOwner = *(char**)(pThis + 0x10);
+    (*(tVirt5C**)pThis)[0x5C / 4](pThis, *(int*)(pOwner + 0x19C), 0x2C, *(unsigned char*)(pOwner + 0x12E));
+    int nLink = *(int*)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x141C);
+    if (nLink != 0 && nLink != 0x20)
+    {
+        char* pLinked = (char*)(nLink - 0x20);
+        (*(tVirt118**)pLinked)[0x118 / 4](pLinked, 4, 0x11, 3);
+    }
+    *(unsigned char*)(*(char**)(pThis + 0x10) + 0x121) |= 4;
+    *(unsigned char*)(pThis + 0x5E) = 1;
+}
+
 extern char sub_82312640(char* pThis, int nArg);   // retail 82312640, declared only
 
 // retail 823124D0 - PROVISIONAL name: runs 82312548, then stores bFlag at +0x58 and copies the parameter block fields (+0x1C, +0x20..0x28, +0x2C..0x30, +0x32) from pParams into +0x40..+0x56

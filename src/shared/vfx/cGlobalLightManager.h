@@ -40,6 +40,7 @@ public:
     unsigned char m_Unknown84[0x90 - 0x84];
 
     void SetColour(unsigned char r, unsigned char g, unsigned char b); // retail 825B9238 (script name)
+    void SetIntensity(float fScale); // retail 825B8F30 PROVISIONAL name: stores +0x78 and pushes the +0x7C slot's two colours scaled by it
 };
 
 // PROVISIONAL names: the slot table behind the global pointer 82DE42A8 (512 twelve-byte slots from +0x4369).

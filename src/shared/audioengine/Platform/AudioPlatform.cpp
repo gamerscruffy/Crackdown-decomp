@@ -120,6 +120,60 @@ void* AudioPlatform_ParamsCtor_82258948(void* pMem, int nCount)
     return pMem;
 }
 
+// retail 82258C38 (PROVISIONAL name): builds the routing table of an audio platform object. Sets +0x84 = 1, allocates the
+// 8-byte root {pad, pNode} at +0x88, clears +0xC8 and stores the mode at +0xD0. Mode 2: node {type 6, 6 entries of
+// {0, index 0..5, float 82BAE054}}; modes 3 / 4: node {type 1, one entry {0, index 2 / 3, float 82BAE058}}; other modes leave the node empty.
+void AudioPlatform_InitRouting_82258C38(char* pThis, int nMode)
+{
+    *(unsigned char*)(pThis + 0x84) = 1;
+    char* pRoot = (char*)sub_82381650(8, 0x3B, Glob_820854F8, 0x274);
+    *(char**)(pThis + 0x88) = pRoot;
+    *(int*)pRoot = 0;
+    *(int*)(*(char**)(pThis + 0x88) + 4) = 0;
+    *(int*)(pThis + 0xC8) = 0;
+    *(unsigned char*)(pThis + 0xD0) = (unsigned char)nMode;
+    if (nMode == 2)
+    {
+        char* pNode = (char*)sub_82381650(8, 0x3B, Glob_820854F8, 0x27C);
+        *(char**)(*(char**)(pThis + 0x88) + 4) = pNode;
+        *pNode = 6;
+        char* pEntries = (char*)sub_82381650(0x30, 0x3B, Glob_820854F8, 0x27E);
+        *(char**)(pNode + 4) = pEntries;
+        for (int i = 0; i < 6; i++)
+        {
+            pEntries[i * 8] = 0;
+            pEntries[i * 8 + 1] = (char)i;
+            *(float*)(pEntries + i * 8 + 4) = g_f82BAE054;
+        }
+        return;
+    }
+    char* pNode;
+    char* pEntry;
+    int nIndex;
+    if (nMode == 3)
+    {
+        pNode = (char*)sub_82381650(8, 0x3B, Glob_820854F8, 0x288);
+        *(char**)(*(char**)(pThis + 0x88) + 4) = pNode;
+        *pNode = 1;
+        pEntry = (char*)sub_82381650(8, 0x3B, Glob_820854F8, 0x28A);
+        nIndex = 2;
+    }
+    else
+    {
+        if (nMode != 4)
+            return;
+        pNode = (char*)sub_82381650(8, 0x3B, Glob_820854F8, 0x291);
+        *(char**)(*(char**)(pThis + 0x88) + 4) = pNode;
+        *pNode = 1;
+        pEntry = (char*)sub_82381650(8, 0x3B, Glob_820854F8, 0x293);
+        nIndex = 3;
+    }
+    *(char**)(pNode + 4) = pEntry;
+    pEntry[0] = 0;
+    pEntry[1] = (char)nIndex;
+    *(float*)(pEntry + 4) = g_f82BAE058;
+}
+
 // retail 8225B430 (PROVISIONAL name): stops the source voice of a playing (state 2) voice object, then advances its state byte (2 -> 3, 1 -> 4).
 extern "C" int XAudioSourceVoice_Stop(void* pVoice, int nFlags);
 

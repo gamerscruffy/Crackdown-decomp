@@ -175,6 +175,41 @@ extern char* sub_82198C20(char* pThis);                                  // reta
 extern char* sub_82197F10(char* pThis, char* pNode, int bFlag, int nArg); // retail 82197F10
 extern void sub_82198598(char* pThis, int bFound);                       // retail 82198598
 
+extern float g_aVec_8306F480[4];
+typedef void (*VFuncGetPos)(void* pThis, void* pOut);
+typedef char (*VFuncTestPos)(void* pThis, void* pPos, void* pNodePos);
+
+// retail 82197BD0 - PROVISIONAL name: picks the first wander node; resets the offset at +0x140 to the default vector.
+char* sub_82197BD0(char* pThis)
+{
+    int bFound = 0;
+    char* pResult = 0;
+    if (*(int*)(*(char**)(pThis + 0x68) + 0x68) != *(int*)(pThis + 0xA0))
+    {
+        sub_8215FD00(*(int*)(pThis + 0x58), *(int*)(pThis + 0xA0));
+    }
+    char* pNode = sub_82198C20(pThis);
+    float* pOff = (float*)((unsigned)(pThis + 0x140) & 0xFFFFFFF0);
+    pOff[0] = g_aVec_8306F480[0];
+    pOff[1] = g_aVec_8306F480[1];
+    pOff[2] = g_aVec_8306F480[2];
+    pOff[3] = g_aVec_8306F480[3];
+    if (pNode)
+    {
+        float vPos[8];
+        void* pMover = *(void**)(*(char**)(pThis + 0x58) + 0xC0);
+        ((VFuncGetPos)VSLOT(pMover, 0xB8))(pMover, vPos + 4);
+        void* pBrain = *(void**)(pThis + 0x68);
+        if (((VFuncTestPos)VSLOT(pBrain, 0xA0))(pBrain, vPos, pNode + 4) != 0)
+        {
+            pResult = sub_82197F10(pThis, pNode, 1, AI_cPedestrianWanderAgent_GetFlag155_82199268(pThis));
+            bFound = pResult != 0;
+        }
+    }
+    sub_82198598(pThis, bFound);
+    return pResult;
+}
+
 // retail 82197CD0: picks the next node.
 char* sub_82197CD0(char* pThis)
 {

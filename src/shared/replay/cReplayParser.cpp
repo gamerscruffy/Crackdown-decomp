@@ -100,3 +100,58 @@ char cReplayParser_Refill_82537B10(void* pThis)
         *(bool*)(p + 0x88) = true;
     return ((sReplayParserData*)p)->m_Parser.InitString(pBuffer);
 }
+
+// retail 82537E00 - PROVISIONAL name: skips pending Change_Client records, then tests whether the parsed client id (+0x8C) equals the holder's id (+4); false once the stream is drained.
+bool cReplayParser_IsCurrentClient_82537E00(int** pThis)
+{
+    cReplayParser_SkipToChangeClient(pThis);
+    char* p = (char*)*pThis;
+    bool bDrained = true;
+    if (0 < *(int*)(p + 0x98) - *(int*)(p + 0x9C) || *(int*)(p + 0x78) != 9)
+        bDrained = false;
+    if (bDrained)
+        return false;
+    return pThis[1] == *(int**)(p + 0x8C);
+}
+
+// retail 82537F20 - PROVISIONAL name: reads an int32 token into *pValue, refilling the buffer while the parser sits at the end-of-buffer token (9).
+unsigned int cReplayParser_ReadInt_82537F20(int** pThis, int* pValue)
+{
+    cReplayParser_SkipToChangeClient(pThis);
+    unsigned int nResult = ((sReplayParserData*)*pThis)->m_Parser.HaveInt32(pValue);
+    if (nResult == 0 && 0 < *(int*)((char*)*pThis + 0x94))
+    {
+        do
+        {
+            if (*(int*)((char*)*pThis + 0x78) != 9)
+                return nResult;
+            if (cReplayParser_Refill_82537B10(*pThis) == 0)
+                return nResult;
+            sReplayParserData* p = (sReplayParserData*)*pThis;
+            bool bOk = *(int*)((char*)p + 0x78) == 0;
+            if (bOk)
+            {
+                *pValue = _wtoi(*(const wchar_t**)((char*)p + 0x80));
+                p->m_Parser.NextToken();
+            }
+            nResult = bOk;
+        } while (nResult == 0);
+    }
+    return nResult;
+}
+
+// retail 82537FF8 - PROVISIONAL name: consumes the expected word, refilling the buffer while the parser sits at the end-of-buffer token (9).
+void cReplayParser_ExpectWord_82537FF8(int** pThis, const wchar_t* pText)
+{
+    cReplayParser_SkipToChangeClient(pThis);
+    if (!((sReplayParserData*)*pThis)->m_Parser.Have(pText) && 0 < *(int*)((char*)*pThis + 0x94))
+    {
+        while (*(int*)((char*)*pThis + 0x78) == 9)
+        {
+            if (cReplayParser_Refill_82537B10(*pThis) == 0)
+                break;
+            if (((sReplayParserData*)*pThis)->m_Parser.Have(pText))
+                break;
+        }
+    }
+}
