@@ -130,6 +130,19 @@ cDistributionMission* cBaseMission::NewDistributionMission(const char* pName, in
     return pMission;
 }
 
+// retail 821FFF58 (PROVISIONAL name): deletes every child mission, empties the list and refreshes the bounds.
+void cBaseMission::DeleteAllMissions()
+{
+    for (std::vector<cBaseMission*>::iterator it = m_Children.begin(); it != m_Children.end(); ++it)
+    {
+        cBaseMission* pChild = *it;
+        pChild->IF2Slot1(0);
+        delete pChild;
+    }
+    m_Children.clear();
+    UpdateBounds();
+}
+
 // retail 821FFE68
 void cBaseMission::DeleteMission(cBaseMission* pMission)
 {

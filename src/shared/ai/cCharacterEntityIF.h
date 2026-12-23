@@ -93,6 +93,12 @@ public:
     void OnKilled(const sKillReport* pReport); // retail 82154A00, PROVISIONAL name
     // retail 82154650, PROVISIONAL name: the base of cAiPlayer's damage slot.
     void OnDamageReceived(const sDamageReport* pReport);
+    void OnDied(const sDamageReport* pReport); // retail 821546F8, PROVISIONAL name
+    // retail 82154B10 / 82154C00, PROVISIONAL names: post an interesting-object event (the safe pointer comes by value).
+    void OnInterestingObject(Fun_Runtime::cSafeDeletablePointer<cNonGameBase> pObject);
+    void OnInterestingObjectBasicReaction(Fun_Runtime::cSafeDeletablePointer<cNonGameBase> pObject);
+    bool QueryTargetValue(char* pHost, char* pTarget, char* pCtx, float* pOut); // retail 82155E58, PROVISIONAL name
+    bool QueryHostVisibility(char* pHost, float* pOut); // retail 82155BB8, PROVISIONAL name
     // The prototype MakeNew builds (0x90 bytes; cPlayer's and cAiPlayer's prototypes derive from it). Vtable 8207C058:
     // HandleAttributes 82159C58, Init 82150BF8 (cAiPlayer's prototype table 8207C0E4 has the same slot); secondary
     // table 820BF55C (the streaming client's, shared by every prototype).

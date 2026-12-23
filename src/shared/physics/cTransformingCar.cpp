@@ -183,3 +183,118 @@ bool cTransformingCar::EnterPhysicalState()
     (*reinterpret_cast<tVirtual**>(this))[0x5E0 / 4](this);
     return true;
 }
+
+// retail 824B72A0: cTransformingCar constructor (raw stores; the base chain is unmodelled).
+// Built in place; the cNonGameBase sub-object lives at +0x3630.
+extern void sub_82480A18(void* pThis); // retail 82480A18 (base constructor)
+extern void sub_824C20B0(void* pThis, GOM::cObjectPrototype* pProto); // retail 824C20B0
+extern char Vtbl_820B6968[], Vtbl_820B69C0[], Vtbl_820B6FB8[], Vtbl_820B6FD0[], Vtbl_820B6FE8[];
+extern char Vtbl_820B6FF0[], Vtbl_820B7008[], Vtbl_820B7014[], Vtbl_820B7048[], Vtbl_820B692C[];
+extern char Vtbl_820B57A8[], Vtbl_820B7EDC[];
+extern float g_fOne_820722DC; // retail 820722DC
+extern float g_fUnknown82C626C0; // retail 82C626B0 + 0x10
+extern int g_nObjectCount_82DE40C0; // retail 82DE40C0
+char* cTransformingCar_Ctor_824B72A0(void* pMem, GOM::cObjectPrototype* pProto)
+{
+    char* pThis = (char*)pMem;
+    sub_82480A18(pThis);
+    char* pSub = pThis + 0x3630;
+    sub_824C20B0(pSub, pProto);
+    float fOne = g_fOne_820722DC;
+    *(void**)pSub = Vtbl_820B69C0;
+    *(void**)pThis = Vtbl_820B6968;
+    *(void**)(pThis + 0x3648) = Vtbl_820B6FB8;
+    *(void**)(pThis + 0x3650) = Vtbl_820B6FD0;
+    *(void**)(pThis + 0x3664) = Vtbl_820B6FE8;
+    *(void**)(pThis + 0x3670) = Vtbl_820B6FF0;
+    *(void**)(pThis + 0x37D0) = Vtbl_820B7008;
+    *(void**)(pThis + 0x3900) = Vtbl_820B7014;
+    *(void**)(pThis + 0x3944) = Vtbl_820B7048;
+    *(void**)(pThis + 0x3AB0) = Vtbl_820B692C;
+    *(void**)(pThis + 0x3AB4) = Vtbl_820B57A8;
+    *(void**)(pThis + 0x3ABC) = Vtbl_820B7EDC;
+    *(int*)(pThis + 0x51D4) = 0;
+    *(short*)(pThis + 0x51D8) = 0;
+    *(short*)(pThis + 0x51DA) = 0;
+    *(float*)(pThis + 0x52E4) = fOne;
+    *(float*)(pThis + 0x52E8) = fOne;
+    *(unsigned char*)(pThis + 0x52E0) = 0;
+    *(unsigned char*)(pThis + 0x52E1) = 0;
+    *(int*)(pThis + 0x52EC) = 0;
+    *(int*)(pThis + 0x52F0) = 0;
+    *(int*)(pThis + 0x51D0) = 0;
+    {
+        int* pA = (int*)(pThis + 0x51E0);
+        int* pB = (int*)(pThis + 0x52C4);
+        for (int n = 0; n < 5; n++)
+        {
+            *pA = 0;
+            *pB = 0;
+            pA += 2;
+            pB += 1;
+        }
+    }
+    *(float*)(pThis + 0x52DC) = fOne;
+    *(unsigned char*)(pThis + 0x52D8) = 0;
+    *(unsigned char*)(pThis + 0x51DD) = 0;
+    *(unsigned char*)(pThis + 0x51DC) = 0x26;
+    *(unsigned char*)(pThis + 0x51E4) = 0x26;
+    *(unsigned char*)(pThis + 0x51EC) = 0x26;
+    *(unsigned char*)(pThis + 0x51F4) = 0x26;
+    *(unsigned char*)(pThis + 0x51FC) = 0x26;
+    *(unsigned char*)(pThis + 0x51E5) = 1;
+    *(unsigned char*)(pThis + 0x51ED) = 2;
+    *(unsigned char*)(pThis + 0x51F5) = 3;
+    *(unsigned char*)(pThis + 0x51FD) = 4;
+    *(unsigned char*)(pThis + 0x52B8) = 0;
+    *(float*)(pThis + 0x52B4) = g_fUnknown82C626C0;
+    *(float*)(pThis + 0x52BC) = fOne;
+    for (int i = 0; i < 10; i++)
+    {
+        char* p = pThis + 0x5245 + i * 4;
+        p[-1] = 0x29;
+        p[0] = (char)i;
+        *(int*)(p - 0x41) = 0;
+        p[1] = 0x42;
+        if (i >= 5)
+        {
+            p[1] = 0x48;
+        }
+    }
+    for (int i = 0; i < 6; i++)
+    {
+        char* p = pThis + 0x526D + i * 4;
+        p[-1] = 0x2A;
+        p[0] = (char)i;
+        *(int*)(p - 0x41) = 0;
+        p[1] = 0x42;
+        if (i >= 3)
+        {
+            p[1] = 0x48;
+        }
+    }
+    for (int i = 0; i < 6; i++)
+    {
+        char* p = pThis + 0x529D + i * 4;
+        p[-1] = 0x48;
+        p[0] = (char)i;
+    }
+    for (int i = 0; i < 6; i++)
+    {
+        char* p = pThis + 0x5285 + i * 4;
+        p[-1] = 0x42;
+        p[0] = (char)i;
+    }
+    char* pNew = (char*)operator new(0x18, (eMemType)0x2C,
+        "z:\\rtw\\depts\\prog\\libraries\\shared\\physics\\cTransformingCar.cpp", 0x8A);
+    if (pNew)
+    {
+        *(float*)(pNew + 8) = fOne;
+        *(float*)(pNew + 4) = fOne;
+        *(int*)(pNew + 0) = 0;
+        *(float*)(pNew + 0x10) = fOne;
+        g_nObjectCount_82DE40C0++;
+    }
+    *(char**)(pThis + 0x52C0) = pNew;
+    return pThis;
+}

@@ -35,8 +35,9 @@ public:
     // retail 82205378. Builds the class descriptor on first use: class ID 1030, size 0x1630.
     static Fun_Runtime::cClass* StaticCreateClass();
 
-    cRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5); // retail 82205850 (not decompiled yet)
+    cRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5); // retail 82205850
 
+    void ReleaseRaceEffect(); // retail 822057E8, PROVISIONAL name
     void InitRace();      // retail 82205BD8
     void TerminateRace(); // retail 82205CA8
     Fun_Runtime::Vec3 GetNextCheckpointPosition(cGameBase* pRacer) const; // retail 82207A68

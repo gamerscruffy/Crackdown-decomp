@@ -8,6 +8,12 @@
 #include "script/cExposeObject.h"
 #include "rws/attributes.h"
 #include "rws/message.h"
+#include "fundamental/result.h"
+#include "vfx/cAmbientVFX.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "fundamental/cRandGen.h"
+#include "equipment/cEquipment.h"
+#include "character/cGenCharProfileGlobals.h"
 
 class cCharacter
 {
@@ -329,6 +335,367 @@ void sub_822A2798(void* p)
     ((void (*)(void*, int))pVtbl[0x48 / 4])(pLinked, nValue);
 }
 
+extern void sub_8298B220(void* p); // retail 8298B220
+
+// retail 82298218 (PROVISIONAL name): per-frame update of every element in the list at (*(p+0x934))->+0x18 (skipped when flag 0x40 of +0x929 is set); forwards slot 0x6C to each element's +0x50 object.
+void sub_82298218(char* p, float fTime, int nArg)
+{
+    if ((*(unsigned char*)(p + 0x929) & 0x40) != 0)
+        return;
+    char* pState = *(char**)(p + 0x934);
+    char* pList = *(char**)(*(char**)pState + 0x18);
+    if (pList == 0)
+        return;
+    for (int i = 0; i < *(int*)(*(char**)(pList + 0x20) + 0xC); i++)
+    {
+        char* pElem = *(char**)(*(char**)(pList + 0x8) + i * 4);
+        sub_8298B220(pElem);
+        void* pObj = *(void**)(pElem + 0x50);
+        ((void (*)(void*, float, int))(*(void***)pObj)[0x6C / 4])(pObj, fTime, nArg);
+        pList = *(char**)(*(char**)pState + 0x18);
+    }
+}
+
+extern float g_f8207046C; // retail 8207046C
+extern float g_f820709BC; // retail 820709BC
+
+// retail 822982C8 (PROVISIONAL name): float getter; vslot 0xC4 false -> constant 8207046C, flag 0x80 of +0x92B -> +0x6DC, flag 0x40 -> constant 820709BC, else +0x6D0.
+float sub_822982C8(char* p)
+{
+    if (!((char (*)(void*))(*(void***)p)[0xC4 / 4])(p))
+        return g_f8207046C;
+    unsigned char fl = *(unsigned char*)(p + 0x92B);
+    if ((fl & 0x80) != 0)
+        return *(float*)(p + 0x6DC);
+    if ((fl & 0x40) != 0)
+        return g_f820709BC;
+    return *(float*)(p + 0x6D0);
+}
+
+extern float g_f8207047C; // retail 8207047C
+
+// retail 82298380 (PROVISIONAL name): float getter; vslot 0xC4 false -> constant 8207047C, flag 0x80 of +0x92B -> +0x6D8, flag 0x40 -> +0x6D0, else +0x6CC.
+float sub_82298380(char* p)
+{
+    if (!((char (*)(void*))(*(void***)p)[0xC4 / 4])(p))
+        return g_f8207047C;
+    unsigned char fl = *(unsigned char*)(p + 0x92B);
+    if ((fl & 0x80) != 0)
+        return *(float*)(p + 0x6D8);
+    if ((fl & 0x40) != 0)
+        return *(float*)(p + 0x6D0);
+    return *(float*)(p + 0x6CC);
+}
+
+extern void sub_829571F8(void* pObj, int nIndex, int nValue); // retail 829571F8
+extern void sub_82983FB0(void* pA, void* pB, int nFlag);      // retail 82983FB0
+extern void* g_p_82DE3EEC;                                    // retail 82DE3EEC
+
+// retail 82298498 (PROVISIONAL name): writes nVal into the object at (p+0x540)+0x298 field +0x30 and into every entry of the list at +0x2A4 (vslot 0x1C = count); optionally notifies via 82983FB0. Returns false when the object is absent.
+bool sub_82298498(char* p, int nVal, bool bNotify)
+{
+    char* pSub = p + 0x540;
+    char* pObj = *(char**)(pSub + 0x298);
+    if (pObj != 0 && (int)pObj + 0x14 != 0)
+    {
+        *(int*)(pObj + 0x30) = nVal;
+        int i = 0;
+        void* pList = *(void**)(pSub + 0x2A4);
+        if (((int (*)(void*))(*(void***)pList)[0x1C / 4])(pList) > 0)
+        {
+            do
+            {
+                sub_829571F8(*(void**)(pSub + 0x2A4), i, nVal);
+                i++;
+                pList = *(void**)(pSub + 0x2A4);
+            } while (i < ((int (*)(void*))(*(void***)pList)[0x1C / 4])(pList));
+        }
+        if (bNotify)
+            sub_82983FB0(g_p_82DE3EEC, *(void**)(pSub + 0x298), 1);
+        return true;
+    }
+    return false;
+}
+
+extern float g_fTbl_83198300[]; // retail 83198300 constant table
+
+// retail 822A1C38 (PROVISIONAL name): drops the reference held at +0x1240 and terminates the 10 attached effect slots (+0x1110, stride 0x20)
+// that are flagged (+0x0D) or when bForce is set.
+void sub_822A1C38(char* p, bool bForce)
+{
+    VFX::cParticleEffectInstance* pInst = *(VFX::cParticleEffectInstance**)(p + 0x1240);
+    if (pInst != 0)
+    {
+        int nRef = *(int*)((char*)pInst + 0x8C) - 1;
+        *(int*)((char*)pInst + 0x8C) = nRef;
+        if (nRef == 0)
+            delete pInst;
+        *(int*)(p + 0x1240) = 0;
+    }
+    char* pSlot = p + 0x1110;
+    for (int i = 10; i != 0; --i)
+    {
+        VFX::cParticleEffectInstance* pEffect = *(VFX::cParticleEffectInstance**)pSlot;
+        if (pEffect != 0)
+        {
+            if (*(unsigned char*)(pSlot + 0xD) != 0 || bForce)
+                VFX::cParticleEffectManager::ms_pInstance->TerminateParticleEffect(pEffect);
+        }
+        pSlot += 0x20;
+    }
+}
+
+extern float g_f820722DC; // retail 820722DC
+
+// retail 822A6050 (PROVISIONAL name): builds clump bounds from the floats returned by vslots 0x198 (a) and 0x19C (b) and forwards them to cGameBase::Unknown823976C8.
+void sub_822A6050(char* p, void* pUnknown)
+{
+    float a = ((float (*)(void*))(*(void***)p)[0x198 / 4])(p);
+    float b = ((float (*)(void*))(*(void***)p)[0x19C / 4])(p);
+    sClumpBounds Bounds;
+    Bounds.m_fMin[0] = -b;
+    Bounds.m_fMin[1] = g_f820722DC;
+    Bounds.m_fMin[2] = -b;
+    Bounds.m_fMax[0] = b;
+    Bounds.m_fMax[1] = a;
+    Bounds.m_fMax[2] = b;
+    ((cGameBase*)p)->Unknown823976C8(Bounds, pUnknown);
+}
+
+// retail 8229B328 (PROVISIONAL name): starts the two default particle effects on this character when their slots (+0x1240, +0x24B8) are empty.
+void sub_8229B328(char* p)
+{
+    char* pTable = (char*)&g_nGenChar82D7AE30;
+    if (*(unsigned char*)(p + 0x2E1) != 0)
+    {
+        if (*(int*)(p + 0x1240) == 0)
+            ((VFX::cUnknownEffectTarget*)p)->Unknown822A5190(*(int*)(pTable + 0x70), g_fTbl_83198300[0xF0 / 4], true, (VFX::cParticleEffectInstance**)(p + 0x1240));
+    }
+    if (*(int*)(p + 0x24B8) == 0)
+        ((VFX::cUnknownEffectTarget*)p)->Unknown822A5190(*(int*)(pTable + 0x78), g_fTbl_83198300[0xD0 / 4], true, (VFX::cParticleEffectInstance**)(p + 0x24B8));
+}
+
+// retail 8229FDB0 (PROVISIONAL name): forwards slot 0x40 (argument passed through) to the objects linked at +0x1524 and +0x1528, when present.
+void sub_8229FDB0(char* p, int nArg)
+{
+    void** pA = *(void***)(p + 0x1524);
+    if (pA)
+        ((void (*)(void*, int))(*(void***)pA)[0x40 / 4])(pA, nArg);
+    void** pB = *(void***)(p + 0x1528);
+    if (pB)
+        ((void (*)(void*, int))(*(void***)pB)[0x40 / 4])(pB, nArg);
+}
+
+// retail 8229FE28 (PROVISIONAL name): forwards slot 0x44 (argument passed through) to the objects linked at +0x1524 and +0x1528, when present.
+void sub_8229FE28(char* p, int nArg)
+{
+    void** pA = *(void***)(p + 0x1524);
+    if (pA)
+        ((void (*)(void*, int))(*(void***)pA)[0x44 / 4])(pA, nArg);
+    void** pB = *(void***)(p + 0x1528);
+    if (pB)
+        ((void (*)(void*, int))(*(void***)pB)[0x44 / 4])(pB, nArg);
+}
+
+// retail 8229FEA0 (PROVISIONAL name): forwards slot 0x48 (argument passed through) to the objects linked at +0x1524 and +0x1528, when present.
+void sub_8229FEA0(char* p, int nArg)
+{
+    void** pA = *(void***)(p + 0x1524);
+    if (pA)
+        ((void (*)(void*, int))(*(void***)pA)[0x48 / 4])(pA, nArg);
+    void** pB = *(void***)(p + 0x1528);
+    if (pB)
+        ((void (*)(void*, int))(*(void***)pB)[0x48 / 4])(pB, nArg);
+}
+
+extern void sub_822CDAB8(void* pState, float fTime); // retail 822CDAB8
+extern void sub_822D92D0(void* pMember);                // retail 822D92D0
+extern void sub_822D6458(void* pMember, float fTime);   // retail 822D6458
+
+// retail 822A06B0 (PROVISIONAL name; a cCharacter per-tick step): updates the active state object at +0x934, then the
+// +0x1430 member, then fires virtual 0x450 once when byte +0x107B was set.
+void sub_822A06B0(char* p, float fTime)
+{
+    char* pState = *(char**)(p + 0x934);
+    if (pState) {
+        sub_822CDAB8(pState, fTime);
+        pState = *(char**)(p + 0x934);
+        if (*(unsigned char*)(pState + 0x525) != 0) {
+            bool bDone;
+            if (0.999 < *(float*)(pState + 0x8B4) || *(unsigned char*)(pState + 0x525) == 0)
+                bDone = true;
+            else
+                bDone = false;
+            if (bDone)
+                sub_822D92D0(p + 0x1430);
+        }
+    }
+    sub_822D6458(p + 0x1430, fTime);
+    if (*(unsigned char*)(p + 0x107B) != 0) {
+        *(unsigned char*)(p + 0x107B) = 0;
+        ((void (*)(void*))(*(void***)p)[0x450 / 4])(p);
+    }
+    *(unsigned char*)(p + 0x107A) = 0;
+}
+
+// retail 822A2080 (PROVISIONAL name): picks a float from the table at +0x4D0 by the character's current movement flags.
+float sub_822A2080(char* p)
+{
+    char* pTable = *(char**)(p + 0x4D0);
+    if ((*(unsigned char*)(p + 0x18C1) & 0x40) != 0)
+        return *(float*)(pTable + 0x1E8);
+    char* pLinked = *(char**)(p + 0x141C);
+    if (pLinked != 0 && pLinked != (char*)0x20) {
+        void** pObj = (void**)(pLinked - 0x20);
+        if (pLinked == 0)
+            pObj = 0;
+        if (((char (*)(void*))(*(void***)pObj)[0x16C / 4])(pObj) != 0)
+            return *(float*)(*(char**)(p + 0x4D0) + 0x144);
+    }
+    if ((*(unsigned char*)(p + 0x18C0) & 1) != 0)
+        return *(float*)(*(char**)(p + 0x4D0) + 0x114);
+    if ((*(unsigned char*)(p + 0x1551) & 0x80) == 0)
+        return *(float*)(*(char**)(p + 0x4D0) + 0x120);
+    return *(float*)(*(char**)(p + 0x4D0) + 0x138);
+}
+
+// retail 822A2198 (PROVISIONAL name): sibling of 822A2080 without the 0x18C1 test; different table offsets in the last branch.
+float sub_822A2198(char* p)
+{
+    char* pLinked = *(char**)(p + 0x141C);
+    if (pLinked != 0 && pLinked != (char*)0x20) {
+        void** pObj = (void**)(pLinked - 0x20);
+        if (pLinked == 0)
+            pObj = 0;
+        if (((char (*)(void*))(*(void***)pObj)[0x16C / 4])(pObj) != 0)
+            return *(float*)(*(char**)(p + 0x4D0) + 0x144);
+    }
+    if ((*(unsigned char*)(p + 0x18C0) & 1) != 0)
+        return *(float*)(*(char**)(p + 0x4D0) + 0x114);
+    if ((*(unsigned char*)(p + 0x1551) & 0x80) == 0)
+        return *(float*)(*(char**)(p + 0x4D0) + 0x124);
+    return *(float*)(*(char**)(p + 0x4D0) + 0x134);
+}
+
+// retail 822A27F8 (PROVISIONAL name): picks a float from the table at +0x4D0 by the character's movement flags.
+float sub_822A27F8(char* p)
+{
+    char* pTable = *(char**)(p + 0x4D0);
+    void** pLink = *(void***)(p + 0x1420);
+    char bFlag = ((char (*)(void*))(*(void***)pLink)[0xC / 4])(pLink);
+    if (bFlag == 0 && (*(unsigned char*)(p + 0x18C3) & 4) == 0 && (*(unsigned char*)(p + 0x18C3) & 1) == 0) {
+        if ((*(unsigned char*)(p + 0x53C) & 0x40) == 0) {
+            if (*(char*)(p + 0x370) == 0)
+                return *(float*)(pTable + 0x14C);
+            return *(float*)(pTable + 0x150);
+        }
+        if ((*(unsigned char*)(p + 0x18C1) & 8) == 0) {
+            if ((*(unsigned char*)(p + 0x18C1) & 0x20) == 0)
+                return *(float*)(pTable + 0x154);
+            return *(float*)(pTable + 0x158);
+        }
+        return *(float*)(pTable + 0x15C);
+    }
+    return *(float*)(pTable + 0x148);
+}
+
+extern int g_nTrait_830A33AC; // retail 830A33AC (holds a pointer to the trait id)
+
+// retail 822A30D8 (PROVISIONAL name): the object linked at +0x141C (base adjusted by -0x20) when its +0x34 sub-object
+// reports trait 830A33AC from virtual 0 and answers HasTrait (slot 1); otherwise null.
+void* sub_822A30D8(char* p)
+{
+    char* pLinked = *(char**)(p + 0x141C);
+    if (pLinked != 0 && pLinked != (char*)0x20) {
+        char* pObj = pLinked - 0x20;
+        if (pLinked == 0)
+            pObj = 0;
+        char** pSub = (char**)(pObj + 0x34);
+        int* pTrait = ((int* (*)(void*))(*(void***)pSub)[0])(pSub);
+        if (*(int*)g_nTrait_830A33AC == *pTrait) {
+            pLinked = *(char**)(p + 0x141C);
+            if (pLinked != 0 && pLinked != (char*)0x20) {
+                pObj = pLinked - 0x20;
+                if (pLinked == 0)
+                    pObj = 0;
+                pSub = (char**)(pObj + 0x34);
+                if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, g_nTrait_830A33AC) != 0) {
+                    pLinked = *(char**)(p + 0x141C);
+                    if (pLinked != 0)
+                        return pLinked - 0x20;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+extern int g_nTrait_82DEC6BC; // retail 82DEC6BC
+
+// retail 822A31B8 (PROVISIONAL name): counterpart of 822A30D8: the +0x141C object when its +0x34 sub-object reports a
+// trait other than 830A33AC but answers HasTrait(82DEC6BC); otherwise null.
+void* sub_822A31B8(char* p)
+{
+    char* pLinked = *(char**)(p + 0x141C);
+    if (pLinked != 0 && pLinked != (char*)0x20) {
+        char* pObj = pLinked - 0x20;
+        if (pLinked == 0)
+            pObj = 0;
+        char** pSub = (char**)(pObj + 0x34);
+        int* pTrait = ((int* (*)(void*))(*(void***)pSub)[0])(pSub);
+        if (*pTrait != *(int*)g_nTrait_830A33AC) {
+            pLinked = *(char**)(p + 0x141C);
+            if (pLinked != 0 && pLinked != (char*)0x20) {
+                pObj = pLinked - 0x20;
+                if (pLinked == 0)
+                    pObj = 0;
+                pSub = (char**)(pObj + 0x34);
+                if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, g_nTrait_82DEC6BC) != 0) {
+                    pLinked = *(char**)(p + 0x141C);
+                    if (pLinked != 0)
+                        return pLinked - 0x20;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// retail 822A4868 (PROVISIONAL name): random float from the generated-character profile range
+// (g_fGenChar82D7AFD4 = scale, g_fGenChar82D7AFD8 = offset), using a function-local cRandGen.
+float sub_822A4868()
+{
+    static cRandGen s_RandGen;
+    return s_RandGen.FRand() * g_fGenChar82D7AFD4 + g_fGenChar82D7AFD8;
+}
+
+extern void sub_822D9730(void* pActionMgr);                      // retail 822D9730
+extern void sub_822986A0(void* pActionMgr);                      // retail 822986A0
+extern char sub_823577A0(void* pSub, void* pObj);                // retail 823577A0
+extern void cActionManager_DropItem_822D9088(char* pThis, char* pItem); // retail 822D9088
+
+// retail 822A5CB0 (PROVISIONAL name): reacts to an item leaving/arriving: the +0x15D4 item goes through 822D9730 on the
+// +0x1430 action manager; any other equipment-class item known to the +0x15F0 set is dropped, and the +0x15DC item is
+// cleared first when it is the same object.
+void sub_822A5CB0(char* p, char* pItem)
+{
+    if (*(char**)(p + 0x15D4) == pItem) {
+        sub_822D9730(p + 0x1430);
+    } else {
+        char* pSub = pItem + 0x34;
+        if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cEquipment) != 0) {
+            if (sub_823577A0(p + 0x15F0, pItem) == 0) {
+                if (*(char**)(p + 0x15DC) == pItem)
+                    sub_822986A0(p + 0x1430);
+            } else {
+                if (*(char**)(p + 0x15DC) == pItem)
+                    sub_822986A0(p + 0x1430);
+                cActionManager_DropItem_822D9088(p + 0x1430, pItem);
+            }
+        }
+    }
+}
+
 extern bool cDynamicBody_CheckLimit_82488208(void* pThis, void* pOther); // retail 82488208
 
 // retail 822A5D70 (PROVISIONAL name): the limit check (second argument passed through) holds and virtual 0xC4 is false.
@@ -437,6 +804,50 @@ struct cUnknownSub822A02D0
     virtual void TickUpdate(float fTime);
 };
 extern void sub_822D5EB0(void* pUnknown);
+
+// retail 8229EC68 (PROVISIONAL name): cCharacter base Init; stores the prototype, links the character's message ids
+// and claims an ambient-sound voice.
+extern void sub_8229F7C8(void* pThis);                                          // retail 8229F7C8
+extern int* sub_822B7DE0(void* pBuf, void* pThis, void* pPrototype);           // retail 822B7DE0
+extern void sub_822B8C00(void* pThis, int nFlag);                               // retail 822B8C00
+extern void sub_8270FD48(void* pId, const char* pName, const char* pFilter);   // retail 8270FD48
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority);   // retail 827102D0
+extern void sub_822D36F0(void* pThis);                                          // retail 822D36F0
+extern int g_nRetOk_82E508B8;                                                   // retail 82E508B8
+extern int g_nRetFailed_82BAE760;                                               // retail 82BAE760
+extern int g_nEventSentinel_831A4BD8;                                           // retail 831A4BD8
+extern int g_nEventId_83071034;                                                 // retail 83071034
+extern int g_nEventId_83071014;                                                 // retail 83071014
+Fun_Runtime::RetVal sub_8229EC68(void* pThis, void* pPrototype)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *(void**)(p + 0x1354) = pPrototype;
+    sub_8229F7C8(pThis);
+    typedef void (*tVirtual41C)(void*);
+    (*reinterpret_cast<tVirtual41C**>(pThis))[0x41c / 4](pThis);
+    char aBuf[16];
+    if (*sub_822B7DE0(aBuf, pThis, pPrototype) != g_nRetOk_82E508B8)
+        return Fun_Runtime::RetVal(g_nRetFailed_82BAE760);
+    sub_822B8C00(pThis, *(unsigned char*)(p + 0x234D) >> 7);
+    if (g_nEventId_83071034 != g_nEventSentinel_831A4BD8)
+        sub_827102D0(p + 0x18, &g_nEventId_83071034, 0x8000);
+    if (g_nEventId_83071014 != g_nEventSentinel_831A4BD8)
+        sub_827102D0(p + 0x18, &g_nEventId_83071014, 0x8000);
+    void* pId = p + 0x1070;
+    sub_8270FD48(pId, "DataModified", "Char*");
+    if (*(int*)pId != g_nEventSentinel_831A4BD8)
+        sub_827102D0(p + 0x18, pId, 0x8000);
+    sub_822D36F0(p + 0x1430);
+    char aRet[16];
+    typedef void (*tVirtual9C)(void*, void*);
+    char* pObj = *(char**)(p + 0x1420);
+    (*reinterpret_cast<tVirtual9C**>(pObj))[0x9c / 4](aRet, pObj);
+    int nVoice = PlayAmbientSound(1, pThis);
+    *(int*)(p + 0x184) = nVoice;
+    if (nVoice >= 0 && g_c82DE239E && static_cast<unsigned int>(nVoice) < 800 && g_aVoices82D57968[nVoice].m_bUsed)
+        g_aVoices82D57968[nVoice].m_bUnknown01 = 1;
+    return Fun_Runtime::RetVal(g_nRetOk_82E508B8);
+}
 
 // retail 822A02D0 (vtable +0x58)
 void cCharacter::TickUpdate(float fTime)

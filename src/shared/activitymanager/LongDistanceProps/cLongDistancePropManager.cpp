@@ -185,3 +185,26 @@ void sub_82139D80(void* pList, cSpawnPoint* const& pSpawnPoint)
     else
         sub_8213A428(p, *(cSpawnPoint***)(p + 8), 1, (void*)&pSpawnPoint);
 }
+
+extern void sub_82392140(void* pObject); // retail 82392140 (cNonGameBase::Unknown82392140)
+
+// retail 82139510 - PROVISIONAL name: deletes every object in the manager's vector (+0x108 .. +0x10C), first calling
+// 82392140 on those with a non-zero +0x34 member, then empties the vector.
+void sub_82139510()
+{
+    char* pMgr = (char*)g_pLongDistancePropManager_82D30F80;
+    void** pIt = *(void***)(pMgr + 0x108);
+    if (*(void***)(pMgr + 0x10C) != pIt)
+    {
+        do
+        {
+            void** pObj = (void**)*pIt;
+            if (((int*)pObj)[0xD] != 0)
+                sub_82392140(pObj);
+            ((void (*)(void*, int))(*(void***)pObj)[8 / 4])(pObj, 1);
+            pIt++;
+        } while (*(void***)(pMgr + 0x10C) != pIt);
+    }
+    if (*(int*)(pMgr + 0x10C) != *(int*)(pMgr + 0x108))
+        *(int*)(pMgr + 0x10C) = *(int*)(pMgr + 0x108);
+}

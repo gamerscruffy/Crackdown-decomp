@@ -98,6 +98,8 @@ public:
     // Neither is decompiled. Used by cManagerBase::Spawn when the class has no free slot, and to do the spawn.
     ::cNonGameBase* Unknown821323C0(const Fun_Runtime::cClass& cls); // retail 821323C0
     void Unknown82131198(GOM::cSpawner& spawner);                    // retail 82131198
+    void Unknown82131318();                                          // retail 82131318 (PROVISIONAL name)
+    int Unknown82131278(char* pObject);                              // retail 82131278 (PROVISIONAL name)
 };
 
 } // namespace Activity

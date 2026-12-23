@@ -97,3 +97,36 @@ void cScalerManager_AddDefaultScalers_8247B8C0(char* pThis)
     cPerformanceScaler_AddEntry_8247C270(pList, 0, 70, 2000, 5, std::string("Props LOD2"));
     cPerformanceScaler_AddEntry_8247C270(pList, 0, 100, 2000, 5, std::string("Props LOD3"));
 }
+
+extern void* sub_8270FD48(void* pEvt, const char* pName, int a);
+extern void sub_827102D0(char* pThis, void* pEvt, int flags);
+extern void sub_8247C158(char* pList);
+extern void cScalerManager_AddDefaultScalers_8247B8C0(char* pThis);
+extern void GDb_ConsoleOutput(const wchar_t* p);
+
+// retail 8247B5A0 (PROVISIONAL name): constructor. Registers for iMsgBeginPlay, loads D:\PerformanceScaler.ini and
+// falls back to the default scalers when the file is missing or its version is wrong.
+char* cScalerManager_Ctor_8247B5A0(char* pThis)
+{
+    char* pList = pThis + 8;
+    *(int*)(pThis + 4) = 1;
+    *(int*)(pList + 4) = 0;
+    *(int*)(pList + 8) = 0;
+    *(int*)(pList + 0xC) = 0;
+    pThis[0x1D] = 0;
+    void* pEvt = (void*)0x8307100C;   // iMsgBeginPlay event id
+    sub_8270FD48(pEvt, "iMsgBeginPlay", 0);
+    if (*(int*)pEvt != *(int*)0x831A4BD8)
+        sub_827102D0(pThis, pEvt, -0x8000);
+    sub_8247C158(pList);
+    pThis[0x1C] = 0;
+    GDb_ConsoleOutput(L"Loading Performance Scalers");
+    std::wstring ini(L"D:\\PerformanceScaler.ini");
+    Fun_Runtime::cParser parser;
+    unsigned char ok = 0;
+    if (parser.Init(ini.c_str()))
+        ok = (unsigned char)cScalerManager_ParseScalers(pList, &parser);
+    if (!ok)
+        cScalerManager_AddDefaultScalers_8247B8C0(pThis);
+    return pThis;
+}

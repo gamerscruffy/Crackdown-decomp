@@ -192,7 +192,7 @@ void cCwCharacter::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
-extern Fun_Runtime::RetVal sub_8229EC68(void* pThis, cObjectPrototypeUnknown* pPrototype);
+extern Fun_Runtime::RetVal sub_8229EC68(void* pThis, void* pPrototype);
 extern void sub_8229CC48(void* pThis);
 
 // retail 8229CD40 (vtable +0x44)
@@ -200,7 +200,7 @@ Fun_Runtime::RetVal cCwCharacter::Init(cObjectPrototypeUnknown* pPrototype)
 {
     char* p = reinterpret_cast<char*>(this);
     *reinterpret_cast<int*>(p + 0x2360) = 0;
-    Fun_Runtime::RetVal result = sub_8229EC68(this, pPrototype);
+    Fun_Runtime::RetVal result = sub_8229EC68(this, (void*)pPrototype);
     *reinterpret_cast<int*>(p + 0x2380) = *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x1354) + 0x240);
     typedef void (*tVirtual4A8)(cCwCharacter* pThis, int nValue);
     (*reinterpret_cast<tVirtual4A8**>(this))[0x4a8 / 4](this, *reinterpret_cast<int*>(p + 0x2360));

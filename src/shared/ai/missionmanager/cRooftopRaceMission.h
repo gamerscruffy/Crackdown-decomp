@@ -10,7 +10,7 @@ public:
     // retail 82207FA8. Builds the class descriptor on first use: class ID 1031, size 0x180.
     static Fun_Runtime::cClass* StaticCreateClass();
 
-    cRooftopRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5, int n6); // retail 822084E0 (not decompiled yet)
+    cRooftopRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5, int n6); // retail 822084E0
 
     void InitRace();                                                      // retail 82208908
 

@@ -79,7 +79,7 @@ public:
     void AddParticipant(cGameBase* pObject); // retail 8220E368
     void Update();                    // retail 8220E150 PROVISIONAL name: per-tick time step (no callers, so virtual in retail)
     void UpdateParticipants(float fDeltaTime); // retail 8220E668 PROVISIONAL name
-    void ParticipantReachedCheckPoint(cCheckPointParticipant* pParticipant); // retail 8220E4E8 PROVISIONAL name, declared only
+    void ParticipantReachedCheckPoint(cCheckPointParticipant* pParticipant); // retail 8220E4E8 PROVISIONAL name
 
     // Member names PROVISIONAL.
     typedef std::vector<cCheckPointInfo*> CheckPoints;

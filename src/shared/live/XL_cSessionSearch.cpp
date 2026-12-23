@@ -25,7 +25,7 @@ extern void sub_8245B9B8(void* pRefPtr); // releases the reference held at +4
 extern void sub_8245B710(void* pFirst, void* pLast, int nCount, bool bPred); // sort
 extern char* sub_823C65A0(); // Live::cSingleton<Live::cLocalPlayer>::Instance, user index at +0x10
 extern int sub_82418938(void* pPlayer); // sign-in state
-extern void sub_82421D38(int nUnknown, WORD* pContextCount, void** ppContexts, WORD* pPropertyCount, void** ppProperties); // builds the search filters
+void XL_cSessionSearch_BuildFilters_82421D38(char* pFilters, WORD* pContextCount, void** ppContexts, WORD* pPropertyCount, void** ppProperties, int nMinLevel); // retail 82421D38 builds the search filters
 extern void sub_82420F20(char* pThis);
 
 void XL_cSessionSearch_Start_82420D50(char* pThis);
@@ -60,7 +60,7 @@ void XL_cSessionSearch_Start_82420D50(char* pThis)
     DWORD nUserIndex = *(DWORD*)(sub_823C65A0() + 0x10);
     WORD nContexts;
     WORD nProperties;
-    sub_82421D38(*(int*)(pThis + 0x3c), &nContexts, (void**)(pThis + 0x44), &nProperties, (void**)(pThis + 0x40));
+    XL_cSessionSearch_BuildFilters_82421D38(*(char**)(pThis + 0x3c), &nContexts, (void**)(pThis + 0x44), &nProperties, (void**)(pThis + 0x40), *(int*)(pThis + 0x34));
     Live::Log(L"Begin search for session");
     DWORD* pSize = (DWORD*)(pThis + 0x14);
     XOVERLAPPED* pOverlapped = (XOVERLAPPED*)(pThis + 0x18);
@@ -412,5 +412,184 @@ sSearchQuery* XL_cSearchQuery_Ctor_82426DB8(sSearchQuery* pThis)
     SearchQueryAdd(pThis, 2, 2);
     SearchQueryAdd(pThis, 3, 3);
     sub_82459618(pThis, 3);
+    return pThis;
+}
+
+extern int sub_82744570();                                   // retail 82744570
+extern void sub_82299000(const char* pMsg);                  // retail 82299000 (log/trace of the message string)
+extern void sub_8244AFA8(void* pVec, unsigned nCount);       // retail 8244AFA8 (vector reserve)
+extern void sub_8244AE30(void* pVec, void* pRefPtr);         // retail 8244AE30 (vector push_back of a reference pointer)
+extern char* XL_SingletonInstance_82459910();                // retail 82459910
+extern void* sub_8241E8A0(void* pOut, char* pSingleton, char* pSessionInfo); // retail 8241E8A0 (XL_cSessionInfo.cpp: builds a session reference from an 0x5C-byte entry)
+extern const char g_szEndSearchSpecific_820AB950[];          // retail 820AB950 (L"End search for specific session")
+
+// retail 82421AD8 - PROVISIONAL name: completion of a "search for specific session" (state at +0x2C != 0x3E5): clears the
+// session vector (+0x48) and refills it from the results array (+0x24: {count, entries of 0x5C bytes}), then goes to state 2.
+void XL_cSessionSearch_SpecificEnd_82421AD8(char* pThis)
+{
+    if (*(int*)(pThis + 0x2C) != 0x3E5)
+    {
+        if (sub_82744570() == 0)
+        {
+            sub_82299000(g_szEndSearchSpecific_820AB950);
+            char* pVec = pThis + 0x48;
+            unsigned* pBegin = *(unsigned**)(pVec + 4);
+            unsigned* pEnd = *(unsigned**)(pVec + 8);
+            if (pBegin != pEnd)
+            {
+                // (the original also emits an element-move loop that never runs because first == last)
+                CallVirt0Range((int)pVec, pBegin, *(unsigned**)(pVec + 8));
+                *(unsigned**)(pVec + 8) = pBegin;
+            }
+            sub_8244AFA8(pVec, **(unsigned**)(pThis + 0x24));
+            unsigned nCount = **(unsigned**)(pThis + 0x24);
+            if (nCount != 0)
+            {
+                int nOffset = 0;
+                for (unsigned i = 0; i < nCount; ++i)
+                {
+                    char aTemp[16];
+                    *(int*)(pThis + 0x58) = 0;
+                    char* pEntry = (char*)*(unsigned*)(*(char**)(pThis + 0x24) + 4) + nOffset;
+                    sub_8244AE30(pVec, sub_8241E8A0(aTemp, XL_SingletonInstance_82459910(), pEntry));
+                    *(char**)aTemp = Vtbl_820ACE50;
+                    sub_8245B938(aTemp);
+                    nOffset += 0x5C;
+                    nCount = **(unsigned**)(pThis + 0x24);
+                }
+            }
+        }
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pThis + 0x20) = 2;
+    }
+}
+
+// retail 82421D38 - PROVISIONAL name: pFilters holds a vector (+0xC begin, +0x10 end) of 8-byte entries whose +4 is a filter object
+// (virtual 6 = level, virtual 2 = is-context, virtual 1 = is-property, virtual 8 writes the property value). Counts the entries at
+// or above nMinLevel, allocates the XUSER_CONTEXT (8 bytes) and XUSER_PROPERTY (0x18 bytes) arrays and fills them.
+void XL_cSessionSearch_BuildFilters_82421D38(char* pFilters, WORD* pContextCount, void** ppContexts, WORD* pPropertyCount, void** ppProperties, int nMinLevel)
+{
+    typedef int (*tLevel)(void*);
+    typedef char (*tIs)(void*);
+    typedef void (*tWrite)(void*, void*);
+    char* pEntry = *(char**)(pFilters + 0xC);
+    *pContextCount = 0;
+    *pPropertyCount = 0;
+    if (*(char**)(pFilters + 0x10) != pEntry)
+    {
+        do
+        {
+            void* pObj = *(void**)(pEntry + 4);
+            void** pVtbl = *(void***)pObj;
+            if (((tLevel)pVtbl[6])(pObj) >= nMinLevel)
+            {
+                if (((tIs)(*(void***)pObj)[2])(pObj) != 0)
+                    *pContextCount = *pContextCount + 1;
+                if (((tIs)(*(void***)pObj)[1])(pObj) != 0)
+                    *pPropertyCount = *pPropertyCount + 1;
+            }
+            pEntry += 8;
+        } while (*(char**)(pFilters + 0x10) != pEntry);
+    }
+    if (*pContextCount != 0)
+        *ppContexts = new((eMemType)0x40, __FILE__, 0x237) char[(unsigned)*pContextCount << 3];
+    else
+        *ppContexts = 0;
+    if (*pPropertyCount != 0)
+        *ppProperties = new((eMemType)0x40, __FILE__, 0x23C) char[(unsigned)*pPropertyCount * 0x18];
+    else
+        *ppProperties = 0;
+    pEntry = *(char**)(pFilters + 0xC);
+    int* pCtx = (int*)*ppContexts;
+    int* pProp = (int*)*ppProperties;
+    if (*(char**)(pFilters + 0x10) != pEntry)
+    {
+        do
+        {
+            char* pObj = *(char**)(pEntry + 4);
+            if (((tLevel)(*(void***)pObj)[6])(pObj) >= nMinLevel)
+            {
+                if (((tIs)(*(void***)pObj)[2])(pObj) != 0)
+                {
+                    char* pF = *(char**)(pEntry + 4);
+                    pCtx[0] = *(int*)(pF + 8);
+                    pCtx[1] = *(int*)(pF + 0xC);
+                    pCtx += 2;
+                }
+                if (((tIs)(*(void***)pObj)[1])(pObj) != 0)
+                {
+                    char* pF = *(char**)(pEntry + 4);
+                    pProp[0] = *(int*)(pF + 0xC);
+                    ((tWrite)(*(void***)pF)[8])(pF, pProp + 2);
+                    pProp += 6;
+                }
+            }
+            pEntry += 8;
+        } while (*(char**)(pFilters + 0x10) != pEntry);
+    }
+}
+
+sSearchQuery* XL_cSearchQuery_Ctor_82425AE8(sSearchQuery* pThis)
+{
+    sub_82426700(pThis);
+    pThis->m_pVtbl = Vtbl_820ACD3C;
+    pThis->m_nQueryId = 9;
+    SearchQueryAdd(pThis, 0, 0);
+    SearchQueryAdd(pThis, 1, 1);
+    SearchQueryAdd(pThis, 2, 3);
+    SearchQueryAdd(pThis, 3, 4);
+    SearchQueryAdd(pThis, 4, 5);
+    SearchQueryAdd(pThis, 5, 2);
+    return pThis;
+}
+
+sSearchQuery* XL_cSearchQuery_Ctor_82425C60(sSearchQuery* pThis)
+{
+    sub_82426700(pThis);
+    pThis->m_pVtbl = Vtbl_820ACD3C;
+    pThis->m_nQueryId = 0xD;
+    SearchQueryAdd(pThis, 0, 0);
+    SearchQueryAdd(pThis, 1, 1);
+    SearchQueryAdd(pThis, 2, 3);
+    SearchQueryAdd(pThis, 3, 4);
+    SearchQueryAdd(pThis, 4, 5);
+    SearchQueryAdd(pThis, 5, 2);
+    return pThis;
+}
+
+extern char Vtbl_820AC8F0[];
+
+sSearchQuery* XL_cSearchQuery_Ctor_82426530(sSearchQuery* pThis)
+{
+    sub_82426700(pThis);
+    pThis->m_pVtbl = Vtbl_820AC8F0;
+    pThis->m_nQueryId = 3;
+    SearchQueryAdd(pThis, 0, 0);
+    SearchQueryAdd(pThis, 1, 1);
+    SearchQueryAdd(pThis, 2, 5);
+    SearchQueryAdd(pThis, 3, 9);
+    SearchQueryAdd(pThis, 4, 0xD);
+    sub_82459618(pThis, 0);
+    return pThis;
+}
+
+sSearchQuery* XL_cSearchQuery_Ctor_82426ED0(sSearchQuery* pThis)
+{
+    sub_82426700(pThis);
+    pThis->m_pVtbl = Vtbl_820AC8F0;
+    pThis->m_nQueryId = 0x8001;
+    SearchQueryAdd(pThis, 0, 0);
+    SearchQueryAdd(pThis, 1, 1);
+    SearchQueryAdd(pThis, 2, 2);
+    SearchQueryAdd(pThis, 3, 3);
+    SearchQueryAdd(pThis, 4, 4);
+    SearchQueryAdd(pThis, 0xB, 0xB);
+    SearchQueryAdd(pThis, 6, 6);
+    SearchQueryAdd(pThis, 7, 7);
+    SearchQueryAdd(pThis, 8, 8);
+    SearchQueryAdd(pThis, 0xA, 0xA);
+    SearchQueryAdd(pThis, 5, 5);
+    SearchQueryAdd(pThis, 9, 9);
+    sub_82459618(pThis, 0);
     return pThis;
 }

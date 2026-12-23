@@ -1,5 +1,6 @@
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "fundamental/Memory.h"
+#include "network/cNetRoleObject.h"
 #include "gameobjectmanager/cGameBase.h"
 
 // Crowd physics manager (Crowd/Physics/cCrowdPhysicsManager.cpp). The class is not modeled yet; members are touched through raw offsets.
@@ -80,7 +81,7 @@ void sub_82339ED0()
             pDst[j * 4 + i] = pSrc[i * 4 + j];
 }
 extern void sub_82344F08();                                   // retail 82344F08, declared only
-extern void* sub_82342C80(void* pMem);                        // retail 82342C80, constructor of the manager, declared only
+extern char* CrowdPhysicsManager_Ctor_82342C80(char* pThis);   // retail 82342C80
 extern void sub_82346E28(void* pQueue);                       // retail 82346E28, declared only
 #include "fundamental/cThread.h"
 extern HANDLE g_hCrowdDoneEvent_82BAEFA8;                     // retail 82BAEFA8
@@ -103,7 +104,7 @@ void CrowdPhysicsManager_Reset_8232FA40()
         if (pMem == 0)
             g_pCrowdPhysicsManager_82DE2624 = 0;
         else
-            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
     }
     char* pMgr = g_pCrowdPhysicsManager_82DE2624;
     int* pList = reinterpret_cast<int*>(pMgr + 0x6370);
@@ -162,7 +163,7 @@ void CrowdPhysicsManager_RefreshBlock_82332D78()
         if (pMem == 0)
             g_pCrowdPhysicsManager_82DE2624 = 0;
         else
-            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
     }
     sub_82343ED8();
 }
@@ -176,7 +177,7 @@ int CrowdPhysicsManager_QueueTriple_82333458(unsigned int a, unsigned int b, uns
         if (pMem == 0)
             g_pCrowdPhysicsManager_82DE2624 = 0;
         else
-            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
     }
     char* pMgr = g_pCrowdPhysicsManager_82DE2624;
     if (g_bCrowdQueueDirty_82CFF150 != 0)
@@ -271,7 +272,7 @@ bool CrowdPhysicsManager_IsSlotExpired_82335C80(char* pThis)
             if (pMem == 0)
                 g_pCrowdPhysicsManager_82DE2624 = 0;
             else
-                g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+                g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
         }
         bExpired = false;
         unsigned int nEnd = *reinterpret_cast<unsigned int*>(pThis + 0x18) + *reinterpret_cast<unsigned int*>(pThis + 0x14);
@@ -327,7 +328,7 @@ void CrowdPhysicsManager_AddSample_82336020(char* pThis, __vector4 vPos, int nVa
                 if (pMem == 0)
                     g_pCrowdPhysicsManager_82DE2624 = 0;
                 else
-                    g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+                    g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
             }
             int nEnd = *reinterpret_cast<int*>(*reinterpret_cast<char**>(g_pUnknown82DE2674 + 0x274) + 0x20);
             *reinterpret_cast<float*>(pTarget + 0x10) = fValue;
@@ -354,7 +355,7 @@ char* CrowdHandle_Init_823375E0(char* pThis)
         if (pMem == 0)
             g_pCrowdPhysicsManager_82DE2624 = 0;
         else
-            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
     }
     *(char**)(pThis + 0xC) = g_pCrowdPhysicsManager_82DE2624;
     if (g_pCrowdTransitionManager_82DE261C == 0)
@@ -403,7 +404,7 @@ char* CrowdTransitionManager_Construct_82340640(char* pThis)
         void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
         if (pMem != 0)
         {
-            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
             *reinterpret_cast<char**>(pThis) = g_pCrowdPhysicsManager_82DE2624;
             return pThis;
         }
@@ -483,6 +484,35 @@ void* CrowdPhysicsManager_DeletingDtor_82342DB0(char* pThis, unsigned flags)
     return pThis;
 }
 
+// retail 82342C80 - PROVISIONAL name: constructor of the crowd physics manager (0x6B70 bytes). Builds the cNetRoleObject base, stores the vtables, points the four lists (+0x80, +0x3B0, +0x5A0, +0x6370) at their inline storage, sets the vector at +0x70, then starts the "Crowd Sync Work Thread" on processor 2 (handle kept at +0x6B5C).
+extern float g_f82071E8C, g_f82071FE0, g_f820722CC;           // retail 82071E8C / 82071FE0 / 820722CC
+void CrowdPhysicsManager_SyncWorkThread_82344E50();
+char* CrowdPhysicsManager_Ctor_82342C80(char* pThis)
+{
+    new (pThis) Network::cNetRoleObject();
+    float* pVec = (float*)(pThis + 0x70);
+    pVec[0] = g_f82071FE0;
+    pVec[1] = g_f82071FE0;
+    pVec[2] = g_f820722CC;
+    pVec[3] = g_f82071E8C;
+    *(int*)(pThis + 0x58) = 0x82080E3C;                   // vtable of a secondary base
+    *(int*)(pThis + 0x5C) = 1;
+    *(int*)pThis = 0x82096B98;                            // vtable
+    *(int*)(pThis + 0x58) = 0x82096BB0;                   // secondary vtable
+    *(int*)(pThis + 0x80) = (int)(pThis + 0x90);
+    *(int*)(pThis + 0x3B0) = (int)(pThis + 0x3C0);
+    *(int*)(pThis + 0x5A0) = (int)(pThis + 0x5B0);
+    *(int*)(pThis + 0x6370) = (int)(pThis + 0x6380);
+    pThis[0x60] = 0;
+    FixedVector_ErasePrefix_823BEDD0((int*)(pThis + 0x80), (int)(pThis + 0x90), (*(int*)(pThis + 0x80) - (int)(pThis + 0x90)) >> 2);
+    sub_82346DA8(pThis + 0x3B0);
+    Fun_Runtime::cThread* pThread = Fun_Runtime::cThreadManager::CreateThread(L"Crowd Sync Work Thread", (LPTHREAD_START_ROUTINE)CrowdPhysicsManager_SyncWorkThread_82344E50, 0, true);
+    *(Fun_Runtime::cThread**)(pThis + 0x6B5C) = pThread;
+    XSetThreadProcessor(*(HANDLE*)((char*)pThread + 4), 2);
+    ResumeThread(*(HANDLE*)((char*)*(Fun_Runtime::cThread**)(pThis + 0x6B5C) + 4));
+    return pThis;
+}
+
 // retail 82342F60 - PROVISIONAL name: shuts down the physics manager's per-run state when its active flag (+0x60) is set: resets the lists at +0x3B0, +0x80 and +0x6370, clears the flag and the byte pointed to by +0x6B54 and runs the two cleanup calls when +0x6B58 / +0x6B50 are set. Returns whether it was active.
 int CrowdPhysicsManager_Shutdown_82342F60(char* pThis)
 {
@@ -521,7 +551,7 @@ void CrowdPhysicsManager_SyncWorkThread_82344E50()
             void* pMem = Fun_Runtime::FunMalloc(0x6B70, 0, (eMemType)0x2F, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0xC1);
             if (pMem != 0)
             {
-                g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+                g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
                 sub_82343B50();
                 SetEvent(g_hCrowdDoneEvent_82BAEFA8);
                 continue;
@@ -551,7 +581,7 @@ void CrowdPhysicsManager_Teardown_823457F0()
         if (pMem == 0)
             g_pCrowdPhysicsManager_82DE2624 = 0;
         else
-            g_pCrowdPhysicsManager_82DE2624 = static_cast<char*>(sub_82342C80(pMem));
+            g_pCrowdPhysicsManager_82DE2624 = CrowdPhysicsManager_Ctor_82342C80((char*)pMem);
     }
     CrowdPhysicsManager_Shutdown_82342F60(g_pCrowdPhysicsManager_82DE2624);
 }
@@ -598,7 +628,7 @@ char* CrowdObject_Construct_82335D98(char* pThis)
     if (g_pCrowdPhysicsManager_82DE2624 == 0)
     {
         void* pMem = new((eMemType)0x2F, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Physics/cCrowdPhysicsManager.cpp", 0xC1) char[0x6B70];
-        g_pCrowdPhysicsManager_82DE2624 = pMem ? static_cast<char*>(sub_82342C80(pMem)) : 0;
+        g_pCrowdPhysicsManager_82DE2624 = pMem ? CrowdPhysicsManager_Ctor_82342C80((char*)pMem) : 0;
     }
     *(char**)(pThis + 0x183c0) = g_pCrowdPhysicsManager_82DE2624;
     *(int*)(pThis + 0x183c4) = 0;
@@ -766,7 +796,7 @@ void CrowdPhysicsManager_PlaneCheck_823434E8(char* pThis)
         if (g_pCrowdPhysicsManager_82DE2624 == 0)
         {
             void* pMem = new((eMemType)0x2F, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Physics/cCrowdPhysicsManager.cpp", 0xC1) char[0x6B70];
-            g_pCrowdPhysicsManager_82DE2624 = pMem ? static_cast<char*>(sub_82342C80(pMem)) : 0;
+            g_pCrowdPhysicsManager_82DE2624 = pMem ? CrowdPhysicsManager_Ctor_82342C80((char*)pMem) : 0;
         }
         sub_82343480(g_pCrowdPhysicsManager_82DE2624, pThis);
     }

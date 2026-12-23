@@ -50,7 +50,7 @@ class cBaseMission : public cScriptHost, public cMissionIF2, public cMissionSave
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 821FF2B8
 
-    cBaseMission(int nUnknown28, const char* pInfoName); // retail 821FF868 (not decompiled yet)
+    cBaseMission(int nUnknown28, const char* pInfoName); // retail 821FF868
 
     // Script methods; each creates a child mission of this one and adds it.
     cMission* NewMission(const char* pName, int nUnknownA4, const char* pInfoName); // retail 821FFB68
@@ -68,6 +68,7 @@ public:
     int RetNumMissions() const;                   // retail 821FE490
     bool IsCompressed() const;                    // retail 821FFAE0
     bool IsInside(cScriptHost* pHost);            // retail 821FE4E8
+    void DeleteAllMissions();                     // retail 821FFF58 (PROVISIONAL name)
     void DeleteMission(cBaseMission* pMission);   // retail 821FFE68
     // PROVISIONAL name: appends to m_Children, calls the child's IF2Slot1, then UpdateBounds.
     __declspec(noinline) void AddMission(cBaseMission* pMission); // retail 821FFB00

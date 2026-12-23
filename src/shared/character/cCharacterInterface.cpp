@@ -254,3 +254,64 @@ cGameBase* cEquipmentInventory::Unknown82357DD0(int nEquipmentType)
     }
     return 0;
 }
+
+extern void sub_82398B10(void* pThis); // retail 82398B10 (cNonGameBase persistence cost sum), declared only
+
+// retail 822B6BB8 (PROVISIONAL name): cNonGameBase cost accumulation plus the +0xE4 link's slot-1 value, the +0xD4
+// object's +0x64 field and byte +0xD0. Each add bumps the counter at +0x4A and the double sum at +0x38.
+void sub_822B6BB8(char* p)
+{
+    sub_82398B10(p);
+    char* pLinked = *(char**)(p + 0xE4);
+    if (pLinked != 0 && pLinked != (char*)0x20) {
+        char* pObj = pLinked - 0x20;
+        if (pLinked == 0)
+            pObj = 0;
+        void** pSub = (void**)(pObj + 0x18);
+        int nValue = ((int (*)(void*))(*(void***)pSub)[1])(pSub);
+        *(short*)(p + 0x4A) += 1;
+        *(double*)(p + 0x38) = (double)nValue + *(double*)(p + 0x38);
+    }
+    char* pD4 = *(char**)(p + 0xD4);
+    if (pD4 != 0) {
+        unsigned int nField = *(unsigned int*)(pD4 + 0x64);
+        *(short*)(p + 0x4A) += 1;
+        *(double*)(p + 0x38) = (double)nField + *(double*)(p + 0x38);
+    }
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0xD0) + *(double*)(p + 0x38);
+}
+
+extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
+extern void sub_822A3640(void* pHost, int nArg); // retail 822A3640, declared only (logged in BLOCKED.md)
+
+// retail 822B70D0 (PROVISIONAL name; a cCharacterInterface event handler): with byte +0xBB bit 0 clear, event 0xC enters
+// the vehicle returned by slot 0x20 of the host's +0x1420 object (virtual 0x178), event 0xD calls virtual 0x17C; with the
+// bit set it forwards the host to 822A3640.
+void sub_822B70D0(char* p, char* pEvent)
+{
+    typedef void (*tVirt)(void*, void*, int);
+    if ((*(unsigned char*)(p + 0xBB) & 1) == 0) {
+        if (*(int*)(pEvent + 0x88) == 0xC) {
+            char* pLinked = *(char**)(p + 0x124);
+            char* pHost = pLinked - 0x20;
+            if (pLinked == 0)
+                pHost = 0;
+            void** pCtrl = *(void***)(pHost + 0x1420);
+            char* pVeh = ((char* (*)(void*))(*(void***)pCtrl)[0x20 / 4])(pCtrl);
+            if (pVeh != 0) {
+                void* pSub = pVeh + 0x34;
+                if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cVehicle) != 0)
+                    ((tVirt)(*(void***)p)[0x178 / 4])(p, pVeh, 0);
+            }
+        } else if (*(int*)(pEvent + 0x88) == 0xD) {
+            ((void (*)(void*))(*(void***)p)[0x17C / 4])(p);
+        }
+    } else {
+        char* pLinked = *(char**)(p + 0x124);
+        char* pHost = pLinked - 0x20;
+        if (pLinked == 0)
+            pHost = 0;
+        sub_822A3640(pHost, 0);
+    }
+}

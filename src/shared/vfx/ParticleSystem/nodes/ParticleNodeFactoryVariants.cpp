@@ -1,3 +1,7 @@
+// Migration only file
+
+
+
 // cParticleEffectNodeFactory::Create overrides that also patch the node's vptr after construction (PROVISIONAL names).
 #include "fundamental/Memory.h"
 
@@ -8,6 +12,42 @@ extern char Vtbl_820DAD88[];
 extern char Vtbl_820DAEB8[];
 extern char Vtbl_820DAF28[];
 extern char Vtbl_820DAFAC[];
+
+// retail 825F6440: placement variant of the matching Create (vtable 820DACBC, copies +0x9C->+0x44 into +0xC0)
+void* ParticleNodeFactoryPlace_825F6440(void* pThis, void* pArg, char* pMem)
+{
+    if (pMem) {
+        sub_825E94E0(pMem, pArg, 0x4c);
+        *(char**)pMem = Vtbl_820DACBC;
+        *(unsigned*)(pMem + 0xc0) = *(unsigned*)(*(char**)(pMem + 0x9c) + 0x44);
+        return pMem;
+    }
+    return 0;
+}
+
+// retail 825F66D0: placement variant of the matching Create (vtable 820DAD34, copies +0x9C->+0x44 into +0xC0)
+void* ParticleNodeFactoryPlace_825F66D0(void* pThis, void* pArg, char* pMem)
+{
+    if (pMem) {
+        sub_825E94E0(pMem, pArg, 0x4c);
+        *(char**)pMem = Vtbl_820DAD34;
+        *(unsigned*)(pMem + 0xc0) = *(unsigned*)(*(char**)(pMem + 0x9c) + 0x44);
+        return pMem;
+    }
+    return 0;
+}
+
+// retail 825F6948: placement variant of the matching Create (vtable 820DAD88, copies +0x9C->+0x44 into +0xC0)
+void* ParticleNodeFactoryPlace_825F6948(void* pThis, void* pArg, char* pMem)
+{
+    if (pMem) {
+        sub_825E94E0(pMem, pArg, 0x4c);
+        *(char**)pMem = Vtbl_820DAD88;
+        *(unsigned*)(pMem + 0xc0) = *(unsigned*)(*(char**)(pMem + 0x9c) + 0x44);
+        return pMem;
+    }
+    return 0;
+}
 
 // retail 825F63B8
 void* ParticleNodeFactoryCreate_825F63B8(void* pThis, void* pArg)
@@ -43,6 +83,39 @@ void* ParticleNodeFactoryCreate_825F68C0(void* pThis, void* pArg)
         sub_825E94E0(pMem, pArg, 0x4c);
         *(char**)pMem = Vtbl_820DAD88;
         *(unsigned*)(pMem + 0xc0) = *(unsigned*)(*(char**)(pMem + 0x9c) + 0x44);
+        return pMem;
+    }
+    return 0;
+}
+
+// retail 825F7180: placement variant of 825F7108 (constructs into the caller-supplied memory)
+void* ParticleNodeFactoryPlace_825F7180(void* pThis, void* pArg, char* pMem)
+{
+    if (pMem) {
+        sub_825E94E0(pMem, pArg, 0x48);
+        *(char**)pMem = Vtbl_820DAEB8;
+        return pMem;
+    }
+    return 0;
+}
+
+// retail 825F7408: placement variant (0x4C-byte base data, vtable 820DAF28)
+void* ParticleNodeFactoryPlace_825F7408(void* pThis, void* pArg, char* pMem)
+{
+    if (pMem) {
+        sub_825E94E0(pMem, pArg, 0x4c);
+        *(char**)pMem = Vtbl_820DAF28;
+        return pMem;
+    }
+    return 0;
+}
+
+// retail 825F7788: placement variant (0x44-byte base data, vtable 820DAFAC)
+void* ParticleNodeFactoryPlace_825F7788(void* pThis, void* pArg, char* pMem)
+{
+    if (pMem) {
+        sub_825E94E0(pMem, pArg, 0x44);
+        *(char**)pMem = Vtbl_820DAFAC;
         return pMem;
     }
     return 0;
@@ -221,6 +294,33 @@ void ParticleNodeFixup_825F82E8(void* pThis, unsigned* pCursor)
     *pCursor = nBlock + 0x24;
     sub_825F4E28(nBlock + 0x14, pCursor);
     sub_825F4E88(nBlock + 0x1C, pCursor);
+}
+
+// retail 825F6358: fixes up a 0x4C-byte node data block (sub-block at +0x44, variant 825F4E28)
+void ParticleNodeFixup_825F6358(void* pThis, unsigned* pCursor)
+{
+    unsigned nBlock = (*pCursor + 3) & 0xFFFFFFFC;
+    *pCursor = nBlock + 0x4C;
+    sub_825E9880(pCursor, nBlock);
+    sub_825F4E28(nBlock + 0x44, pCursor);
+}
+
+// retail 825F6E70: fixes up a 0x10-byte node data block (sub-blocks at +0x0 and +0x8)
+void ParticleNodeFixup_825F6E70(void* pThis, unsigned* pCursor)
+{
+    unsigned nBlock = (*pCursor + 3) & 0xFFFFFFFC;
+    *pCursor = nBlock + 0x10;
+    sub_825F4E88(nBlock, pCursor);
+    sub_825F4E28(nBlock + 0x8, pCursor);
+}
+
+// retail 825F6860: fixes up a 0x4C-byte node data block (sub-block at +0x44)
+void ParticleNodeFixup_825F6860(void* pThis, unsigned* pCursor)
+{
+    unsigned nBlock = (*pCursor + 3) & 0xFFFFFFFC;
+    *pCursor = nBlock + 0x4C;
+    sub_825E9880(pCursor, nBlock);
+    sub_825F4E88(nBlock + 0x44, pCursor);
 }
 
 extern char Vtbl_820D9E08[];

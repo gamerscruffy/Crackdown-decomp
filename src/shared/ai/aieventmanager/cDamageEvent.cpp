@@ -64,6 +64,30 @@ void cExposedEnum_eDamageSpecialEffect::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nVehicleFirearm", 15, 7.0f);
 }
 
+extern float g_f820722CC; // retail 820722CC (1.0f)
+
+// retail 82148D58 (PROVISIONAL signature, see the header)
+cDamageEvent::cDamageEvent(cScriptHost* pSource, int nAttacker, float fDamage, const void* pPosition, const void* pDirection,
+                           int nUnknown80, int nUnknown78, int nUnknown70)
+    : cAIEvent(8, pSource),
+      m_pAttacker(nAttacker ? reinterpret_cast<cScriptHost*>(nAttacker + 0x20) : 0)
+{
+    m_nUnknown50 = nUnknown80;
+    m_nUnknown54 = nUnknown78;
+    m_fDamage = fDamage;
+    m_nUnknown58 = nUnknown70;
+    const float* pPos = static_cast<const float*>(pPosition);
+    m_vPosition[0] = pPos[0];
+    m_vPosition[1] = pPos[1];
+    m_vPosition[2] = pPos[2];
+    m_vPosition[3] = g_f820722CC;
+    const float* pDir = static_cast<const float*>(pDirection);
+    m_vDirection[0] = pDir[0];
+    m_vDirection[1] = pDir[1];
+    m_vDirection[2] = pDir[2];
+    m_vDirection[3] = g_f820722CC;
+}
+
 extern void sub_821E8A98(Fun_Runtime::cString* pOut, const wchar_t* pFormat, int nValue); // cString::Printf
 
 // retail 821E7D50: cAIEvent's string plus the amount (+0x5C) and type (+0x50)

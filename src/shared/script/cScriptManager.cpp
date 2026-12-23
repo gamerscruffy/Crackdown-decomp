@@ -3,6 +3,7 @@
 #include "script/cSmallBlockAllocator.h"
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
+#include "rws/message.h"
 #include "fundamental/cClass.h"
 #include "script/cScriptManager.h"
 #include "script/cScriptProfiler.h"
@@ -13,6 +14,7 @@
 extern "C"
 {
 #include "../../middleware/lua/lua.h"
+#include "../../middleware/lua/lauxlib.h"
 }
 
 cScriptManager* cScriptManager::ms_pInstance; // retail 82DE403C
@@ -244,4 +246,64 @@ void cScriptManager_DumpStack_8255FD28(int pMgr, lua_State* L)
         p += sprintf(p, " ");
     }
     sprintf(p, "\n");
+}
+
+extern char* sub_825608A8();           // retail 825608A8 = cExposeManager::Instance
+extern void sub_82561F40(void* pItem); // retail 82561F40
+extern RWS::CEventId g_EventId_830BE948; // retail 830BE948 (PROVISIONAL name)
+
+// retail 8255FBF0 (PROVISIONAL name): shutdown. Sends the end-of-play event, calls the Lua global OnEndPlay, releases every
+// registered expose entry (list at the cExposeManager +0x30..+0x20) and closes the Lua state.
+void cScriptManager_Shutdown_8255FBF0(char* pThis)
+{
+    RWS::CMsg msg(g_EventId_830BE948, 0);
+    RWS::SendMsg(msg);
+    lua_State* L = *(lua_State**)(pThis + 0x4AC);
+    if (L != 0)
+    {
+        lua_pushliteral(L, "OnEndPlay");
+        lua_rawget(L, LUA_GLOBALSINDEX);
+        if (!lua_isnil(L, -1))
+        {
+            if (cScriptManager::ms_pInstance->CallFunction(0, 0) != 0)
+                lua_pop(L, 1);
+        }
+        else
+            lua_pop(L, 1);
+    }
+    char* pExpose = sub_825608A8();
+    void** pItem = (void**)(pExpose + 0x30);
+    while (pItem != *(void***)(pExpose + 0x20))
+    {
+        sub_82561F40(*pItem);
+        pItem++;
+    }
+    *(int*)(pExpose + 0x10) = 0;
+    if (*(lua_State**)(pThis + 0x4AC) != 0)
+    {
+        lua_close(*(lua_State**)(pThis + 0x4AC));
+        *(lua_State**)(pThis + 0x4AC) = 0;
+    }
+}
+
+extern void sub_82560008(cScriptManager* pMgr, lua_State* L); // retail 82560008 (formats the Lua traceback onto the stack)
+
+// retail 8255FF30 (PROVISIONAL name): writes the Lua traceback text to a new log file.
+void cScriptManager_DumpCallStack_8255FF30(cScriptManager* pMgr, const wchar_t* pFileName)
+{
+    Fun_Runtime::cFile file;
+    if (file.OpenForWrite(pFileName, 0x40000000))
+    {
+        lua_State* L = *(lua_State**)((char*)pMgr + 0x4AC);
+        if (L != 0)
+        {
+            sub_82560008(pMgr, L);
+            const char* pText = lua_tostring(L, -1);
+            if (pText == 0)
+                luaL_typerror(L, -1, "string");
+            file.Print(pText);
+            lua_pop(L, 1);
+        }
+    }
+    file.Close();
 }

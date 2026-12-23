@@ -205,3 +205,27 @@ void cLandVehicle_Update(char* pThis, float fDt)
     if (pTarget)
         sub_825B8D80(pTarget, *(float*)(pThis + 0x17D0));
 }
+
+// PROVISIONAL name: true when every wheel's offset from pPoint exceeds its limit radius
+// (|pos - pPoint|^2 > x^2 + (z*scale)^2 for each wheel). retail 824CCA98
+extern const float g_fWheelZScale_8207047C;
+bool cLandVehicle_CheckWheelsClear_824CCA98(char* pThis, const float* pPoint)
+{
+    char* pProfile = *(char**)(pThis + 0xD54);
+    unsigned char nWheels = *(unsigned char*)(pProfile + 0x210);
+    bool bOk = true;
+    unsigned char i = 0;
+    while (i < nWheels && bOk) {
+        const float* pLimit = (const float*)(*(char**)(pProfile + 0x278) + i * 0x24);
+        const float* pPos = (const float*)(*(char**)(*(char**)(pThis + 0xFE0) + 0x4C) + i * 0xC0 + 0x30);
+        float dx = pPos[0] - pPoint[0];
+        float dy = pPos[1] - pPoint[1];
+        float dz = pPos[2] - pPoint[2];
+        float fDist = dx * dx + dy * dy + dz * dz;
+        float fZ = pLimit[2] * g_fWheelZScale_8207047C;
+        float fLimit = fZ * fZ + pLimit[0] * pLimit[0];
+        bOk = fDist > fLimit;
+        i++;
+    }
+    return bOk;
+}

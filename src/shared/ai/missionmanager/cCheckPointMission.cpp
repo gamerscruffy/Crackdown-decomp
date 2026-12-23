@@ -8,7 +8,11 @@
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "vfx/cVFXPriorityTable.h"
 #include "fundamental/Matrix.h"
+#include "hud/cHud.h"
 
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
+extern float g_f820722DC;     // retail 820722DC
+extern cHud* g_pHud_82DE40A8; // retail 82DE40A8
 extern int g_nUnknown82D333A4;                        // retail 82D333A4
 extern unsigned char* g_pUnknown82DE2674;             // retail 82DE2674
 extern const float g_fUnknown820722D0;                // retail 820722D0
@@ -105,6 +109,50 @@ void sub_8220E740(char* p)
     if (*(unsigned char*)(p + 0xD0))
         ((cScriptHost*)(p - 0x1C))->NotifyCustomEvent(0x3F0);
     sub_82201968(p);
+}
+
+// retail 8220E4E8 (PROVISIONAL name): a participant reached its current check point; advances it to the next one or ends the mission.
+void cCheckPointMission::ParticipantReachedCheckPoint(cCheckPointParticipant* pParticipant)
+{
+    if (pParticipant)
+    {
+        unsigned nNext = pParticipant->m_nUnknown18 + 1;
+        if (pParticipant->IsLocalPlayer())
+        {
+            m_UnknownD0[pParticipant->m_nUnknown18]->~cCheckPointInfo();
+            char* pObject = (char*)pParticipant->m_Object.m_pPtr;
+            char* pEntity = pObject ? pObject - 0x20 : 0;
+            char* pPair = *(char**)(pEntity + 0x124);
+            char* pBody = pPair ? pPair - 0x20 : 0;
+            sub_82257E20(*(int*)(pBody + 0x184), 0x3A, g_f820722DC, 0);
+            if (!m_UnknownD0.empty() && nNext < m_UnknownD0.size())
+                m_UnknownD0[nNext]->Show(((int*)&g_nUnknown82D333A4)[1]);
+        }
+        if (!m_UnknownD0.empty() && nNext < m_UnknownD0.size())
+        {
+            pParticipant->m_nUnknown18 = nNext;
+            pParticipant->m_pFirstSubscription = m_UnknownD0[nNext]->m_pSubscription;
+        }
+        else
+        {
+            NotifyCustomEvent(0x3EF);
+            TermCheckPointMission();
+            if (pParticipant->IsLocalPlayer())
+            {
+                sHudMessage msg;
+                msg.nID = 0xE;
+                msg.nParam = 0;
+                g_pHud_82DE40A8->PostMessage(msg);
+            }
+        }
+    }
+    if (pParticipant->IsLocalPlayer())
+    {
+        sHudMessage msg;
+        msg.nID = 0xD;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+    }
 }
 
 // retail 8220E668: tracks the local player's current check point

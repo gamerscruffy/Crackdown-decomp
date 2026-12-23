@@ -754,7 +754,25 @@ extern int sub_829297C0(int nCount, int* pHandles, int bWaitAll, int nTimeout, i
 extern int sub_82929730(int nSocket, char* pBuf, int nLen, int nFlags, void* pFrom, int* pFromLen);
 extern int* sub_824605E0(int* pOut, char* pObj);
 extern int* sub_82462CF0(int* pOut, char* pManager, int nError);
-extern void sub_82460A90(char* pObj);
+extern "C" unsigned long __stdcall GetTickCount();
+extern char g_b82DE450A; // retail 82DE450A (PROVISIONAL name)
+// retail 82460A90 - PROVISIONAL name: keep-alive watchdog of the CWNet connection object. With the 82DE450A flag set it just stamps the
+// current tick at +0x50024; otherwise, once more than 30000 ms have passed since a non-zero stamp, it clears the stamp and sets the
+// object's disconnected flag at +3.
+void CWNet_KeepAlive_82460A90(char* pObj)
+{
+    if (g_b82DE450A)
+    {
+        *(unsigned long*)(pObj + 0x50024) = GetTickCount();
+        return;
+    }
+    unsigned long nStamp = *(unsigned long*)(pObj + 0x50024);
+    if (GetTickCount() - nStamp > 30000 && nStamp != 0)
+    {
+        *(unsigned long*)(pObj + 0x50024) = 0;
+        *(char*)(pObj + 3) = 1;
+    }
+}
 extern char g_bCWNetFastPoll_82BAA3A1; // PROVISIONAL name
 int* CWNet_OnReceive_824609A8(int* pResult, char* pCtx, char* pData, int nLength);
 
@@ -809,7 +827,7 @@ int* CWNet_PollConnected_82461B30(int* pResult, char* pManager)
                     CWNet_OnReceive_824609A8(tmp, *(char**)(pManager + 0x88), buf, n);
                 }
             }
-            sub_82460A90(*(char**)(pManager + 0x88));
+            CWNet_KeepAlive_82460A90(*(char**)(pManager + 0x88));
             nValue = g_nCWNetDefault_8308DE8C;
         }
     }

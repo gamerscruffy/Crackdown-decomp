@@ -65,6 +65,41 @@ char sub_822073F8(char* p)
     return 1;
 }
 
+void RaceMission_InitTextSlots_821FE830(char* pThis);
+extern float g_f82BAB4F8;
+extern float g_f82BAB4FC;
+extern char g_aMissionTable_82D33620[0x68];
+extern int g_aMissionCounts_82D33614[3];
+
+// retail 82205850
+cRaceMission::cRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5)
+    : cMission(nUnknown28, pName, nUnknownA4, pInfoName)
+{
+    char* pThis = (char*)this;
+    m_pStart = 0;
+    m_UnknownEC = 0;
+    m_pStartSubscription = 0;
+    m_UnknownF4 = (unsigned int)-1;
+    m_Unknown104 = (unsigned int)-1;
+    m_pFinish = 0;
+    m_pSubscriptionFC = 0;
+    m_pSubscription100 = 0;
+    m_pStartEffect = 0;
+    m_bActive = false;
+    *(float*)(pThis + 0x110) = -g_f82BAB4FC;
+    *(float*)(pThis + 0x114) = g_f82BAB4F8;
+    m_nUnknown11C = 0;
+    m_fUnknown118 = g_af82BADDC8[4];
+    *(float*)(pThis + 0x120) = g_af82BADDC8[4];
+    RaceMission_InitTextSlots_821FE830(pThis + 0x124);
+    RaceMission_InitTextSlots_821FE830(pThis + 0xB3C);
+    *(char**)(pThis + 0x1560) = pThis + 0x1570;
+    m_pRaceEffect = 0;
+    *(int*)(pThis + 0x1620) = n5;
+    ((int*)g_aMissionTable_82D33620)[n5] = 2;
+    g_aMissionCounts_82D33614[2]++;
+}
+
 // retail 82207448
 void sub_82207448(char* p)
 {
@@ -84,6 +119,17 @@ void cRaceMission::InitRace()
     ((void (*)(int*, cScriptHost*))(*(void***)m_pStart)[0x34 / 4])(&nResult, m_pStart);
     m_bActive = true;
     SpawnMarkerEffect(&m_pStart, VFX::cParticleEffectManager::ms_pInstance->RetEffectId("SFXRC002_RaceStart"));
+}
+
+// retail 822057E8, PROVISIONAL name: terminates and releases the race particle effect.
+void cRaceMission::ReleaseRaceEffect()
+{
+    if (m_pRaceEffect)
+    {
+        VFX::cParticleEffectManager::ms_pInstance->TerminateParticleEffect(m_pRaceEffect);
+        m_pRaceEffect->Release();
+        m_pRaceEffect = 0;
+    }
 }
 
 // retail 82205CA8: script "TerminateRace".
@@ -171,4 +217,14 @@ void RaceMission_InitTextSlots_821FE830(char* pThis)
         wsprintfW((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100), L"...");
         --n;
     } while (n != 0);
+}
+
+// retail 821FE8A0 (PROVISIONAL name): formats pText into the next of the ten text slots and advances the ring counter (+0xA00).
+void RaceMission_AddTextLine_821FE8A0(char* pThis, const wchar_t* pText)
+{
+    wsprintfW((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100), L"%s", pText);
+    int nNext = *(int*)(pThis + 0xA00) + 1;
+    *(int*)(pThis + 0xA00) = nNext;
+    if (nNext >= 10)
+        *(int*)(pThis + 0xA00) = 0;
 }

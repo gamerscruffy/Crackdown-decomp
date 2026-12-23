@@ -7,14 +7,20 @@
 class cDamageEvent : public cAIEvent
 {
 public:
-    // retail 82148D58, PROVISIONAL signature, declared only. The vectors are the report's +0x10 and +0x20, the ints
-    // its +0x80, +0x78 and +0x70.
+    // retail 82148D58, PROVISIONAL signature. The vectors are the report's +0x10 and +0x20, the ints
+    // its +0x80, +0x78 and +0x70. nAttacker is really a pointer to the attacker (its cScriptHost lives at +0x20).
     cDamageEvent(cScriptHost* pSource, int nAttacker, float fDamage, const void* pPosition, const void* pDirection,
                  int nUnknown80, int nUnknown78, int nUnknown70);
 
     virtual Fun_Runtime::cString RetDebugString(); // retail 821E7D50 (vtable 8207C8CC +0x14)
 
-    unsigned char m_Unknown40[0x80 - 0x40];
+    Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pAttacker; // +0x40 (pointer at +0x4C)
+    int m_nUnknown50;                                            // +0x50
+    int m_nUnknown54;                                            // +0x54
+    int m_nUnknown58;                                            // +0x58
+    float m_fDamage;                                             // +0x5C
+    float m_vPosition[4];                                        // +0x60 (w = 1.0f)
+    float m_vDirection[4];                                       // +0x70 (w = 1.0f)
 };
 
 #endif // CDAMAGEEVENT_H

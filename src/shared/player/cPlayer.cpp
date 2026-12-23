@@ -84,6 +84,82 @@ void cPlayer::PostTickUpdate(float fTime)
     }
 }
 
+extern void sub_8213E580(void* p);                    // retail 8213E580, declared only
+extern void sub_822A3640(char* pObject, char* pArg);  // retail 822A3640, declared only
+extern void sub_824D22A0(void* pArg);                 // retail 824D22A0, declared only
+extern float g_af82BAB4E8[];                          // retail 82BAB4E8 (float constants, [4] = 0.0f)
+
+// retail 82500BA8 - PROVISIONAL name: sets both mode fields at +0x1480/+0x1484 to 2, resets the sub-object at +0x13D0
+// and hands it to the object at +0x124
+void cPlayer_Unknown_82500BA8(char* pThis)
+{
+    char* pSub = pThis + 0x13D0;
+    *(int*)(pThis + 0x1480) = 2;
+    *(int*)(pThis + 0x1484) = 2;
+    sub_8213E580(pSub);
+    char* pBase = *(char**)(pThis + 0x124);
+    char* pObject = (pBase != 0) ? pBase - 0x20 : (char*)0;
+    sub_822A3640(pObject, pSub);
+}
+
+// retail 82500C10 - PROVISIONAL name: runs 82500BA8, clears the debug position block at +0x13AC and notifies pArg
+void cPlayer_Unknown_82500C10(char* pThis, void* pArg)
+{
+    cPlayer_Unknown_82500BA8(pThis);
+    char* p = pThis + 0x13AC;
+    *(float*)(p + 0x0) = g_af82BAB4E8[4];
+    *(float*)(p + 0x4) = g_af82BAB4E8[4];
+    p[0xC] = 0;
+    *(float*)(p + 0x8) = g_af82BAB4E8[4];
+    p[0xE] = 0;
+    p[0xF] = 0;
+    p[0x10] = 0;
+    p[0xD] = 0;
+    p[0x11] = 0;
+    p[0x14] = 0;
+    p[0x15] = 0;
+    p[0x16] = 0;
+    p[0x17] = 0;
+    p[0x18] = 0;
+    p[0x19] = 0;
+    p[0x1A] = 0;
+    sub_824D22A0(pArg);
+}
+
+extern char* sub_82284B00(void* pCameras); // retail 82284B00 (the fly camera), declared only
+extern void* g_pCameraManager;    // retail 82DE2574 (PROVISIONAL name)
+
+// retail 82500CB0 - PROVISIONAL name: tracks the camera mode (+0x14EC) from the camera object linked at +0x163C (or the
+// fly camera when it is in mode 3); on a change into most modes (12..20 except 13 and 19) runs virtual slot 0x450
+void cPlayer_UpdateCameraMode_82500CB0(char* pThis)
+{
+    char* pCam = *(char**)(pThis + 0x163C);
+    if (pCam == 0)
+        return;
+    int nOld = *(int*)(pThis + 0x14EC);
+    int nNew = nOld;
+    if (*(int*)(pCam + 0x1964) == 3)
+    {
+        nNew = *(int*)(pCam + 0x196C);
+    }
+    else
+    {
+        char* pFly = sub_82284B00(g_pCameraManager);
+        if (pFly != 0 && *(int*)(pFly + 0x1964) == 3)
+            nNew = *(int*)(pFly + 0x196C);
+    }
+    if (nOld == nNew)
+        return;
+    unsigned nIdx = (unsigned)(nNew - 12);
+    if (nIdx <= 8 && nIdx != 1 && nIdx != 7)
+    {
+        char* pBase = *(char**)(pThis + 0x124);
+        char* pObject = (pBase != 0) ? pBase - 0x20 : (char*)0;
+        (*(void (***)(void*))pObject)[0x450 / 4](pObject);
+    }
+    *(int*)(pThis + 0x14EC) = nNew;
+}
+
 struct cUnknown82500DA8
 {
     typedef void (*tVirtual450)(cUnknown82500DA8* pThis);

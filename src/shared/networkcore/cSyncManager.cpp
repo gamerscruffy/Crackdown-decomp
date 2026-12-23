@@ -46,7 +46,7 @@ public:
     static void ParseRecord(void* pThis, const BYTE** ppCursor, void* pRecord); // retail 8246B318 (PROVISIONAL name)
     static void ReceiveType25(DWORD bMaster, const BYTE* pData); // retail 8246B5C0
     static void ReceiveType26(DWORD bMaster, const BYTE* pData); // retail 8246B738
-    static void ReceiveType27(DWORD bMaster, const BYTE* pData); // retail 8246B890
+    static BOOL ReceiveType27(DWORD bMaster, const BYTE* pData); // retail 8246B890
     static void ReceiveType28(DWORD bMaster, const BYTE* pData); // retail 8246BB50
 };
 
@@ -82,7 +82,38 @@ void* cSyncManager::AllocRecord(unsigned char bSecondPool)
 
 extern int cNetCommManager_GetTime_824671A0(void* pComm);                     // cNetCommManager.cpp
 extern unsigned char sub_82469D18(void* pThis, unsigned int nId);          // retail 82469D18, declared only
-extern void sub_82469BF8(void* pThis);                                     // retail 82469BF8, declared only
+extern void sub_8246DD68(void* pPool, void* pNode);                        // retail 8246DD68, declared only
+// retail 82469BF8 - PROVISIONAL name: links pNode into the manager's list (head +0x34, or +0x48 when the flag is clear) ordered by the record id at node +8. An empty list, or a node that sorts before the head, goes through the pool call (8246DD68); a node sorting after the last one goes through 8246DDC8.
+int sub_82469BF8(char* pThis, char* pNode)
+{
+    char bFlag = (*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50];
+    int* pCur = bFlag != 0 ? *reinterpret_cast<int**>(pThis + 0x34) : *reinterpret_cast<int**>(pThis + 0x48);
+    int* pPrev = 0;
+    int* pNew = reinterpret_cast<int*>(pNode);
+    while (pCur != 0)
+    {
+        if ((unsigned)pNew[2] < (unsigned)pCur[2])
+        {
+            if (pPrev == 0)
+                break;
+            pPrev[1] = (int)pNew;
+            pNew[1] = (int)pCur;
+            pNew[0] = (int)pPrev;
+            pCur[0] = (int)pNew;
+            ++*reinterpret_cast<int*>(pThis + 0x3C);
+            return 1;
+        }
+        if (pCur[1] == 0)
+        {
+            sub_8246DDC8(bFlag != 0 ? pThis + 0x2C : pThis + 0x40, pNode);
+            return 1;
+        }
+        pPrev = pCur;
+        pCur = reinterpret_cast<int*>(pCur[1]);
+    }
+    sub_8246DD68(bFlag != 0 ? pThis + 0x2C : pThis + 0x40, pNode);
+    return 1;
+}
 // retail 8246E6D0 - PROVISIONAL name: free the node's +0x1C buffer and put the node back on the pool's ring
 void sub_8246E6D0(void* pPool, void* pNode)
 {
@@ -276,7 +307,7 @@ void cSyncManager::ReceiveType25(DWORD bMaster, const BYTE* pData)
     memcpy(*reinterpret_cast<void**>(pRecord + 0x14), pCursor + 2, *reinterpret_cast<unsigned short*>(pRecord + 0x20) << 3);
     if (sub_82469D18(pThis, nId) == 0)
     {
-        sub_82469BF8(pThis);
+        sub_82469BF8(pThis, pNode);
         return;
     }
     if ((*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50] != 0)
@@ -317,13 +348,88 @@ void cSyncManager::ReceiveType26(DWORD bMaster, const BYTE* pData)
     memcpy(pRecord + 0x31, pCursor + 1, nNameLen);
     if (sub_82469D18(pThis, nId) == 0)
     {
-        sub_82469BF8(pThis);
+        sub_82469BF8(pThis, pNode);
         return;
     }
     if ((*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50] != 0)
         sub_8246E6D0(*reinterpret_cast<void**>(pThis + 0x30), pNode);
     else
         sub_8246E6D0(*reinterpret_cast<void**>(pThis + 0x44), pNode);
+}
+
+extern void sub_8246C3C0(void* pThis); // retail 8246C3C0, declared only
+
+// retail 8246B890 - PROVISIONAL name: receive handler for type 27 (two consecutive records: id at +2, a value, then record + name for the id and for id+1). Also keeps a 100-entry ring of id deltas against the current value at 82DE25C0+0x10 (counters at +0x8B/+0x8E), flushed to +0x2C9 when full. First argument is the sync object, see ReceiveType25.
+BOOL cSyncManager::ReceiveType27(DWORD bMaster, const BYTE* pData)
+{
+    char* pThis = reinterpret_cast<char*>(bMaster);
+    unsigned int nId = *reinterpret_cast<const unsigned int*>(pData + 2);
+    const BYTE* pCursor;
+    unsigned int nCur = *reinterpret_cast<unsigned int*>(g_pUnknown82DE25C0 + 0x10);
+    int nDelta = *reinterpret_cast<int*>(pThis + 0x25C);
+    if (nId < nCur)
+    {
+        if (nDelta == 0)
+        {
+            nDelta = nId - nCur;
+            if (nDelta < -1)
+                pThis[0x8E]++;
+        }
+        else if (nDelta > 0)
+            pThis[0x8B]++;
+    }
+    else if (nDelta > 0)
+        pThis[0x8B]++;
+    else if (nId > nCur)
+    {
+        nDelta = nCur - nId;
+        pThis[0x8E]++;
+    }
+    pThis[0x265 + static_cast<unsigned char>(pThis[0x264])] = static_cast<char>(nDelta);
+    pThis[0x264] = static_cast<char>(pThis[0x264] + 1);
+    if (static_cast<unsigned char>(pThis[0x264]) == 100)
+    {
+        char cFlag = pThis[0x1D];
+        pThis[0x8D] = pThis[0x8E];
+        pThis[0x8C] = pThis[0x8B];
+        if (cFlag == 0)
+            sub_8246C3C0(pThis);
+        pThis[0x8B] = 0;
+        pThis[0x8E] = 0;
+        pThis[0x264] = 0;
+        memcpy(pThis + 0x2C9, pThis + 0x265, 100);
+    }
+    unsigned int nValue = *reinterpret_cast<const unsigned int*>(pData + 6);
+    pCursor = pData + 10;
+    if (nValue > *reinterpret_cast<unsigned int*>(pThis + 0x20))
+        *reinterpret_cast<unsigned int*>(pThis + 0x20) = nValue;
+
+    for (int i = 0; i < 2; i++)
+    {
+        void* pPool = (*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50] != 0
+                          ? *reinterpret_cast<void**>(pThis + 0x30)
+                          : *reinterpret_cast<void**>(pThis + 0x44);
+        char* pNode = static_cast<char*>(sub_8246E648(pPool));
+        char* pRecord = pNode + 8;
+        *reinterpret_cast<unsigned int*>(pRecord) = nId + i;
+        cSyncManager::ParseRecord(pThis, &pCursor, pRecord);
+        unsigned char nNameLen = *pCursor;
+        pCursor++;
+        pRecord[0x81] = nNameLen;
+        if (nNameLen != 0)
+        {
+            memcpy(pRecord + 0x31, pCursor, nNameLen);
+            if (i == 0)
+                pCursor += static_cast<unsigned char>(pRecord[0x81]);
+        }
+        if (sub_82469D18(pThis, *reinterpret_cast<unsigned int*>(pRecord)) == 0)
+            sub_82469BF8(pThis, pNode);
+        else if ((*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50] != 0)
+            sub_8246E6D0(*reinterpret_cast<void**>(pThis + 0x30), pNode);
+        else
+            sub_8246E6D0(*reinterpret_cast<void**>(pThis + 0x44), pNode);
+    }
+    return TRUE;
 }
 
 // retail 8246BB50 - PROVISIONAL name: receive handler for type 28 (a count byte, a base id, then per entry a record parsed by 8246B318 and a name). Entries whose id is already in the list at +0x48/+0x34 are returned to the pool, otherwise 82469BF8 is called. First argument is the sync object, see ReceiveType25.
@@ -377,7 +483,7 @@ void cSyncManager::ReceiveType28(DWORD bMaster, const BYTE* pData)
                 sub_8246E6D0(*reinterpret_cast<void**>(pThis + 0x30), pNode);
         }
         else
-            sub_82469BF8(pThis);
+            sub_82469BF8(pThis, pNode);
     }
 }
 
@@ -456,6 +562,171 @@ extern char* g_pSyncManager_82DE3EA8;      // retail 82DE3EA8 (PROVISIONAL name:
 extern char g_bFlag_82DE25EB;              // PROVISIONAL name: set while a session is live
 extern int g_nValue_82C631F0;              // PROVISIONAL name: set while a session is live
 extern char* XL_SingletonInstance_821FA3D8();
+
+// Writes the 9-byte message header used by the two senders below: type byte, then the record id and the manager's +0x24 value, both big-endian.
+static void SyncMsg_WriteHeader(unsigned char* pBuf, unsigned char nMsg, unsigned int nId, unsigned int nValue)
+{
+    pBuf[0] = nMsg;
+    pBuf[1] = (unsigned char)(nId >> 24);
+    *(unsigned short*)(pBuf + 2) = (unsigned short)(nId >> 8);
+    pBuf[4] = (unsigned char)nId;
+    pBuf[5] = (unsigned char)(nValue >> 24);
+    *(unsigned short*)(pBuf + 6) = (unsigned short)(nValue >> 8);
+    pBuf[8] = (unsigned char)nValue;
+}
+
+// retail 8246BDC8 - PROVISIONAL name: sends message 0x1B (type 4) carrying every record of the list (+0x38, or +0x4C when the comm byte +8 is clear) from the one whose id equals the manager's +0x20 up to the end of the list. The start is stored at +0x84; the header holds the record count; each record is written through WriteRecord followed by a name length and name (length 0 when the name equals the previous node's). Returns 0 when the list is empty, the start id is past the head or is not found, else whether the send succeeded.
+int sub_8246BDC8(char* pThis)
+{
+    unsigned char aBuf[40000];
+    char* pComm = reinterpret_cast<char*>(g_pUnknown82DE3EA0);
+    char* pNode = *reinterpret_cast<char**>(pThis + (pComm[8] != 0 ? 0x38 : 0x4C));
+    if (pNode == 0)
+        return 0;
+    unsigned int nStart = *reinterpret_cast<unsigned int*>(pThis + 0x20);
+    if (*reinterpret_cast<unsigned int*>(pNode + 8) < nStart)
+        return 0;
+    *reinterpret_cast<unsigned int*>(pThis + 0x84) = nStart;
+    unsigned char nCount = (unsigned char)(*reinterpret_cast<unsigned int*>(pNode + 8) - nStart + 1);
+    for (;;)
+    {
+        if (*reinterpret_cast<unsigned int*>(pNode + 8) == nStart)
+            break;
+        pNode = *reinterpret_cast<char**>(pNode);
+        if (pNode == 0)
+            return 0;
+    }
+    char* pRecord = pNode + 8;
+    aBuf[0] = 0x1B;
+    aBuf[1] = nCount;
+    *reinterpret_cast<unsigned short*>(aBuf + 2) = (unsigned short)(*reinterpret_cast<unsigned int*>(pRecord) >> 16);
+    *reinterpret_cast<unsigned short*>(aBuf + 4) = (unsigned short)*reinterpret_cast<unsigned int*>(pRecord);
+    unsigned int nValue = *reinterpret_cast<unsigned int*>(pThis + 0x24);
+    *reinterpret_cast<unsigned short*>(aBuf + 6) = (unsigned short)(nValue >> 16);
+    *reinterpret_cast<unsigned short*>(aBuf + 8) = (unsigned short)nValue;
+    BYTE* pCursor = aBuf + 10;
+    int nSize = 10;
+    bool bDone = false;
+    while (!bDone)
+    {
+        cSyncManager::WriteRecord(pThis, &pCursor, pRecord, &nSize);
+        char* pPrev = *reinterpret_cast<char**>(pNode);
+        unsigned char nNameLen = 0;
+        bool bSame = false;
+        if (pPrev != 0)
+        {
+            int nLen = (unsigned char)pNode[0x89];
+            if (nLen > 0)
+            {
+                bSame = true;
+                for (int i = 0; i < nLen; i++)
+                {
+                    if ((unsigned char)pNode[0x39 + i] != (unsigned char)pPrev[0x39 + i])
+                    {
+                        bSame = false;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!bSame)
+            nNameLen = (unsigned char)pRecord[0x81];
+        *pCursor = nNameLen;
+        memcpy(pCursor + 1, pRecord + 0x31, nNameLen);
+        pCursor = pCursor + 1 + nNameLen;
+        nSize += nNameLen + 1;
+        pNode = *reinterpret_cast<char**>(pNode + 4);
+        pRecord = pNode + 8;
+        if (pNode == 0)
+            bDone = true;
+    }
+    Fun_Runtime::RetVal sent = reinterpret_cast<cNetCommManager*>(g_pUnknown82DE3EA0)->SendMsgTo(0x1B, 4, 0, aBuf, nSize);
+    return sent.IsOK();
+}
+
+// Name length that follows a record in the 0x1A / 0x1B messages: 0 when the node's name equals its predecessor's (first node[0x89] bytes at +0x39), else the record's own length byte.
+static unsigned char SyncNode_NameLen(char* pNode)
+{
+    char* pPrev = *reinterpret_cast<char**>(pNode);
+    if (pPrev != 0)
+    {
+        int nLen = (unsigned char)pNode[0x89];
+        if (nLen <= 0)
+            return 0;
+        int i = 0;
+        for (; i < nLen; i++)
+        {
+            if ((unsigned char)pNode[0x39 + i] != (unsigned char)pPrev[0x39 + i])
+                return (unsigned char)pNode[0x89];
+        }
+        return 0;
+    }
+    return (unsigned char)pNode[0x89];
+}
+
+// retail 8246C1D0 - PROVISIONAL name: sends message 0x1A (type 4, or 3 when the byte at +0x1E is clear) with the last two records of the list at +0x38 (or +0x4C when bSecond): the node before the tail (node[0]) and the tail node, each followed by a name length (0 when equal to the predecessor's) and name. No empty-list check.
+int sub_8246C1D0(char* pThis, unsigned char bSecond)
+{
+    unsigned char aBuf[40000];
+    char* pTail = *reinterpret_cast<char**>(pThis + (bSecond != 0 ? 0x4C : 0x38));
+    char* pFirst = *reinterpret_cast<char**>(pTail);
+    char* pRecord = pFirst + 8;
+    BYTE* pCursor = aBuf + 9;
+    int nSize = 9;
+    SyncMsg_WriteHeader(aBuf, 0x1A, *reinterpret_cast<unsigned int*>(pRecord), *reinterpret_cast<unsigned int*>(pThis + 0x24));
+    cSyncManager::WriteRecord(pThis, &pCursor, pRecord, &nSize);
+    unsigned char nNameLen = SyncNode_NameLen(pFirst);
+    *pCursor = nNameLen;
+    memcpy(pCursor + 1, pRecord + 0x31, nNameLen);
+    nSize += nNameLen + 1;
+    pCursor = pCursor + 1 + nNameLen;
+    char* pRecord2 = pTail + 8;
+    cSyncManager::WriteRecord(pThis, &pCursor, pRecord2, &nSize);
+    nNameLen = SyncNode_NameLen(pTail);
+    *pCursor = nNameLen;
+    memcpy(pCursor + 1, pRecord2 + 0x31, nNameLen);
+    reinterpret_cast<cNetCommManager*>(g_pUnknown82DE3EA0)->SendMsgTo(0x1A, pThis[0x1E] != 0 ? 4 : 3, 0, aBuf, nSize + nNameLen + 1);
+    return 1;
+}
+
+// retail 8246BFA0 - PROVISIONAL name: sends the first record of the list at +0x38 (or +0x4C when bSecond) as message 0x1C (type 4): header, the record through WriteRecord, name length + name, the two bytes at +0x20/+0x21 and the (+0x20)*8 payload bytes from +0x14. Returns 0 when the list is empty.
+int sub_8246BFA0(char* pThis, unsigned char bSecond)
+{
+    unsigned char aBuf[40000];
+    char* pNode = *reinterpret_cast<char**>(pThis + (bSecond != 0 ? 0x4C : 0x38));
+    if (pNode == 0)
+        return 0;
+    char* pRecord = pNode + 8;
+    BYTE* pCursor = aBuf + 9;
+    int nSize = 9;
+    SyncMsg_WriteHeader(aBuf, 0x1C, *reinterpret_cast<unsigned int*>(pRecord), *reinterpret_cast<unsigned int*>(pThis + 0x24));
+    cSyncManager::WriteRecord(pThis, &pCursor, pRecord, &nSize);
+    unsigned char nNameLen = (unsigned char)pRecord[0x81];
+    *pCursor = nNameLen;
+    memcpy(pCursor + 1, pRecord + 0x31, nNameLen);
+    pCursor[1 + nNameLen] = (unsigned char)pRecord[0x20];
+    pCursor[2 + nNameLen] = (unsigned char)pRecord[0x21];
+    int nCount = (*reinterpret_cast<unsigned short*>(pRecord + 0x20) & 0x1FFF) << 3;
+    memcpy(pCursor + 3 + nNameLen, *reinterpret_cast<void**>(pRecord + 0x14), nCount);
+    reinterpret_cast<cNetCommManager*>(g_pUnknown82DE3EA0)->SendMsgTo(0x1C, 4, 0, aBuf, nSize + nNameLen + nCount + 3);
+    return 1;
+}
+
+// retail 8246C0D0 - PROVISIONAL name: like sub_8246BFA0 (message 0x19) but without the payload: header, record and name only; the message type is 4 when the byte at +0x1E is set, else 3. No empty-list check.
+int sub_8246C0D0(char* pThis, unsigned char bSecond)
+{
+    unsigned char aBuf[40000];
+    char* pRecord = *reinterpret_cast<char**>(pThis + (bSecond != 0 ? 0x4C : 0x38)) + 8;
+    BYTE* pCursor = aBuf + 9;
+    int nSize = 9;
+    SyncMsg_WriteHeader(aBuf, 0x19, *reinterpret_cast<unsigned int*>(pRecord), *reinterpret_cast<unsigned int*>(pThis + 0x24));
+    cSyncManager::WriteRecord(pThis, &pCursor, pRecord, &nSize);
+    unsigned char nNameLen = (unsigned char)pRecord[0x81];
+    *pCursor = nNameLen;
+    memcpy(pCursor + 1, pRecord + 0x31, nNameLen);
+    reinterpret_cast<cNetCommManager*>(g_pUnknown82DE3EA0)->SendMsgTo(0x19, pThis[0x1E] != 0 ? 4 : 3, 0, aBuf, nSize + nNameLen + 1);
+    return 1;
+}
 
 // retail 824699A0 - PROVISIONAL name: resets the sync manager's per-session state (flags, counters, 100-byte tables at +0x265/+0x2C9).
 void SyncManager_ResetSession_824699A0()

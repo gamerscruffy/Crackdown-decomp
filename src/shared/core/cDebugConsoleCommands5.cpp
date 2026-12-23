@@ -80,11 +80,9 @@ void sub_8255F200(void* pScriptManager, const char* pFileName); // runs a .lua f
 extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
 void sub_8234BDC0(void* pPane);
 void sub_8234D000(void* pPanel);
-int sub_82411568(const wchar_t* pName);   // message type from its name
-int sub_82414848(const wchar_t* pName);   // target from its name
-int sub_82411B18(const wchar_t* pName);   // condition from its name
 void sub_8240C368(void* pQueue, int nSound, int nFrom, int nTo, int nCondition, int nType, float fValue, int a, int b);
 void sub_82415ED8(void** ppNode, void* pMap, const std::wstring* pKey); // map find
+extern char* g_pUnknown83085658[2];       // retail 83085658: key name map, +4 is its end node
 extern char* g_pUnknown83083AA0[2];       // retail 83083AA0: name map, +4 is its end node
 extern char* g_pUnknown82D94DD8;          // retail 82D94DD8: per-player message queues, 0x780 apart
 extern unsigned char g_nUnknown82DE284B;  // retail 82DE284B: current player index
@@ -1294,6 +1292,48 @@ void ConsoleCmd_lua(void* /*pObject*/, wchar_t* pArgs)
     }
 }
 
+extern char* sub_82284BE0(void* pCameras); // retail 82284BE0 (camera lookup for a player), declared only
+
+// retail 82294148: console command "flycam"; toggles the fly camera on the local player's camera.
+void ConsoleCmd_flycam_82294148(void* /*pObject*/, wchar_t* /*pArgs*/)
+{
+    if (g_pHelicamBlocker != 0)
+        return;
+    char* pPlayerHost = *(char**)((unsigned char*)g_pUnknown82DE27E4 + 0x418);
+    char* pPlayer = (pPlayerHost != 0) ? *(char**)(pPlayerHost + 0x1DC) : (char*)0;
+    void* pCameras = g_pCameraManager;
+    char* pGame = sub_82284BE0(pCameras);
+    if (pPlayer == 0)
+        return;
+    char* pFly = sub_82284B00(pCameras);
+    if (pGame == 0 || pFly == 0)
+        return;
+    char* pPlayer2 = (pPlayerHost != 0) ? *(char**)(pPlayerHost + 0x1DC) : (char*)0;
+    if (pPlayer == pPlayer2)
+        pFly[0x1A4] = 0;
+    else
+        pFly[0x1A4] = 0; // ORIGINAL BUG: retail stores an uninitialised register here (unreachable branch)
+    if (!g_bFlyCamera)
+    {
+        sub_82284D60(pCameras);
+        sub_8228DFE0(pFly, pGame + 0x110, 0);
+        char* pNext = *(char**)(pGame + 0x1640);
+        *(char**)(pFly + 0x1640) = pNext;
+        *(char**)(pNext + 0x163C) = pFly;
+        g_bFlyCamera = true;
+        GDb::ConsoleOutputChannel(0, L"Fly camera activated.");
+    }
+    else
+    {
+        sub_82284CB8(pCameras);
+        sub_8228B440(pFly, *(int*)(pFly + 0x1AEC));
+        sub_823C54D0(g_pUnknown82DE27E4, 1);
+        *(char**)(*(char**)(pGame + 0x1640) + 0x163C) = pGame;
+        g_bFlyCamera = false;
+        GDb::ConsoleOutputChannel(0, L"Fly camera deactivated.");
+    }
+}
+
 // retail 82294280: console command "flycamonsecondcontrol"; toggles a fly camera on the second controller.
 void ConsoleCmd_flycamonsecondcontrol(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
@@ -1537,6 +1577,67 @@ void ConsoleCmd_dan(void* /*pObject*/, wchar_t* /*pArgs*/)
     GDb::ConsoleOutput(L"!!! Dan Mode Activated !!!");
 }
 
+// retail 82414848: PROVISIONAL name; key/target code from its name used by "minp" (-1 when unknown)
+int MinpTargetFromName_82414848(const wchar_t* pName)
+{
+    std::wstring sName(pName);
+    void* pNode;
+    sub_82415ED8(&pNode, g_pUnknown83085658, &sName);
+    if (pNode != g_pUnknown83085658[1])
+        return *(int*)((char*)pNode + 0x28);
+    return -1;
+}
+
+// retail 82411568: PROVISIONAL name; message type from its name used by "minp" (0 when unknown)
+int MinpTypeFromName_82411568(const wchar_t* pName)
+{
+    std::wstring sName(pName);
+    if (sName.compare(std::wstring(L"press")) == 0)
+        return 1;
+    if (sName.compare(std::wstring(L"state")) == 0)
+        return 2;
+    if (sName.compare(std::wstring(L"doubletap")) == 0)
+        return 3;
+    if (sName.compare(std::wstring(L"heldpress")) == 0)
+        return 4;
+    if (sName.compare(std::wstring(L"heldstate")) == 0)
+        return 5;
+    if (sName.compare(std::wstring(L"heldless")) == 0)
+        return 6;
+    if (sName.compare(std::wstring(L"threshgreater")) == 0)
+        return 9;
+    if (sName.compare(std::wstring(L"threshless")) == 0)
+        return 10;
+    if (sName.compare(std::wstring(L"pressgreater")) == 0)
+        return 11;
+    if (sName.compare(std::wstring(L"pressless")) == 0)
+        return 12;
+    if (sName.compare(std::wstring(L"timedelay")) == 0)
+        return 7;
+    if (sName.compare(std::wstring(L"timedelayonce")) == 0)
+        return 8;
+    if (sName.compare(std::wstring(L"analoggreater")) == 0)
+        return 13;
+    if (sName.compare(std::wstring(L"analogless")) == 0)
+        return 14;
+    return 0;
+}
+
+// retail 82411B18: PROVISIONAL name; condition code from its name used by "minp" (not/and/or/analog, 0 when unknown)
+int MinpConditionFromName_82411B18(const wchar_t* pName)
+{
+    std::wstring sName(pName);
+    if (sName.compare(std::wstring(L"not")) == 0)
+        return 3;
+    if (sName.compare(std::wstring(L"and")) == 0)
+        return 2;
+    if (sName.compare(std::wstring(L"or")) == 0)
+        return 1;
+    if (sName.compare(std::wstring(L"analog")) == 0)
+        return 4;
+    return 0;
+}
+
 // retail 82411D88: console command "minp" (<type> [<value>] <from> [<condition> <to>] "<name>"); queues a test message.
 void ConsoleCmd_minp(void* /*pObject*/, wchar_t* pArgs)
 {
@@ -1556,7 +1657,7 @@ void ConsoleCmd_minp(void* /*pObject*/, wchar_t* pArgs)
         GDb::ConsoleOutput(L"ERROR - command must be of form  mapinput <activationtype> <key 0> <operand 0> <key 1>... <openand n> <key n>\"<command>\"");
         return;
     }
-    int nType = sub_82411568(szType);
+    int nType = MinpTypeFromName_82411568(szType);
     if (nType >= 3 && nType <= 14)
         parser.HaveFlint(&fValue);
     if (!parser.MustBeIdent(szFrom, 0x20))
@@ -1564,16 +1665,16 @@ void ConsoleCmd_minp(void* /*pObject*/, wchar_t* pArgs)
         GDb::ConsoleOutput(L"ERROR - command must be of form  mapinput <activationtype> <key 0> <operand 0> <key 1>... <openand n> <key n>\"<command>\"");
         return;
     }
-    int nFrom = sub_82414848(szFrom);
+    int nFrom = MinpTargetFromName_82414848(szFrom);
     if (parser.MustBeIdent(szCondition, 0x10))
     {
-        nCondition = sub_82411B18(szCondition);
+        nCondition = MinpConditionFromName_82411B18(szCondition);
         if (!parser.MustBeIdent(szTo, 0x20))
         {
             GDb::ConsoleOutput(L"ERROR - command must be of form  mapinput <activationtype> <joypadkey> <operand> <joypadkey2> \"<command>\"");
             return;
         }
-        nTo = sub_82414848(szTo);
+        nTo = MinpTargetFromName_82414848(szTo);
     }
     if (!parser.HaveString(szName, 0x40))
     {

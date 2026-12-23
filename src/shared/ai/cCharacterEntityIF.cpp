@@ -17,6 +17,9 @@
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTargetedEvent.h"
 #include "ai/aieventmanager/cDamageEvent.h"
+#include "ai/aieventmanager/cInterestingObjectEvent.h"
+#include "ai/aieventmanager/cActionFinishedEvents.h"
+#include "ai/InterestingObjectManager/cAIInterestingObjectManager.h"
 #include "ai/aieventmanager/cFireEvents.h"
 #include "ai/aieventmanager/cEjectedFromVehicleEvent.h"
 #include "ai/cSpatialQuery.h"
@@ -316,6 +319,146 @@ void cCharacterEntityIF::OnDamageReceived(const sDamageReport* pReport)
             pManager->Post(pEvent);
         }
     }
+}
+
+extern short sub_821FBA20(int a, int b, const char* pName); // retail 821FBA20 (cAIInterestingObjectManager type lookup)
+
+// retail 821546F8, PROVISIONAL name: the death slot. Remembers the killer (the report's +0x68, its cScriptHost at +0x20) in the safe pointer at +0xA08, posts a cDiedEvent, and looks up the corpse interesting-object type once (+0xA82). A null report skips the first part; retail still passes the report on to Unknown822B7070 (declared without parameters here).
+void cCharacterEntityIF::OnDied(const sDamageReport* pReport)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (pReport)
+    {
+        Fun_Runtime::cSafeDeletablePointer<cScriptHost> killer(
+            pReport->m_nAttacker ? reinterpret_cast<cScriptHost*>(pReport->m_nAttacker + 0x20) : 0);
+        *reinterpret_cast<Fun_Runtime::cSafeDeletablePointer<cScriptHost>*>(pThis + 0xA08) = killer;
+
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cDiedEvent* pEvent = (cDiedEvent*)cAIEvent::operator new(sizeof(cDiedEvent));
+            if (pEvent)
+                ::new((void*)pEvent) cDiedEvent(this ? reinterpret_cast<cScriptHost*>(pThis + 0x20) : 0,
+                                                reinterpret_cast<cGameBase*>(pReport->m_nAttacker), pReport->m_nUnknown70);
+            pManager->Post(pEvent);
+        }
+    }
+    if (*reinterpret_cast<unsigned short*>(pThis + 0xA82) == 0)
+        *reinterpret_cast<short*>(pThis + 0xA82) = sub_821FBA20((int)cAIInterestingObjectManager::ms_pInstance, (int)this,
+                                                              "Config\\InterestingObjects\\Types\\Corpse");
+    reinterpret_cast<cCharacterInterface*>(this)->Unknown822B7070();
+}
+
+// retail 82154B10 (PROVISIONAL name): posts AIE_INTERESTING_OBJECT for the object.
+void cCharacterEntityIF::OnInterestingObject(Fun_Runtime::cSafeDeletablePointer<cNonGameBase> pObject)
+{
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        cInterestingObjectEvent* pEvent = (cInterestingObjectEvent*)cAIEvent::operator new(sizeof(cInterestingObjectEvent));
+        if (pEvent)
+            ::new((void*)pEvent) cInterestingObjectEvent(AIE_INTERESTING_OBJECT,
+                                                         this ? reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20) : 0, pObject);
+        pManager->Post(pEvent);
+    }
+}
+
+// retail 82154C00 (PROVISIONAL name): same with AIE_INTERESTING_OBJECT_BASIC_REACTION and the subclass.
+void cCharacterEntityIF::OnInterestingObjectBasicReaction(Fun_Runtime::cSafeDeletablePointer<cNonGameBase> pObject)
+{
+    cAIEventManager* pManager = g_pAIEventManager;
+    if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+    {
+        cInterestingObjectBasicReactionEvent* pEvent =
+            (cInterestingObjectBasicReactionEvent*)cAIEvent::operator new(sizeof(cInterestingObjectBasicReactionEvent));
+        if (pEvent)
+            ::new((void*)pEvent) cInterestingObjectBasicReactionEvent(
+                AIE_INTERESTING_OBJECT_BASIC_REACTION, this ? reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(this) + 0x20) : 0, pObject);
+        pManager->Post(pEvent);
+    }
+}
+
+// retail 82155E58 (PROVISIONAL name): query a value for pTarget against the AI entity at +0x9D4; writes *pOut and
+// returns whether the lookup (821797B8) succeeded.
+extern int sub_821797B8(void* pCtx, int n0, int n2, char* pFlag, int n8);
+extern int sub_82182FD8(void* pCtx, void* pEntity, void* pTarget);
+extern int sub_82A1D8C0(int a, int b);
+extern float sub_82A165E0(int a, int b);
+extern bool sub_82160698(void* pEntity, void* pHost);
+extern float g_f83071084;
+bool cCharacterEntityIF::QueryTargetValue(char* pHost, char* pTarget, char* pCtx, float* pOut)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pEntity = *(char**)(pThis + 0x9D4);
+    if (!*(int*)(pEntity + 0x28) || !*(int*)(pTarget + 0x28))
+        return false;
+    char bFlag = 0;
+    if (sub_821797B8(pCtx, 0, 2, &bFlag, 0))
+    {
+        int nRes = sub_82182FD8(pCtx, *(void**)(pThis + 0x9D4), pTarget);
+        nRes = sub_82A1D8C0(*(int*)(pCtx + 0x6C), nRes);
+        *pOut = sub_82A165E0(*(int*)(pCtx + 4), nRes);
+        return bFlag != 0;
+    }
+    sub_82160698(*(void**)(pThis + 0x9D4), pHost ? pHost + 0x20 : 0);
+    *pOut = g_f83071084;
+    return false;
+}
+
+extern int g_nTrait_82DEC6BC;  // retail 82DEC6BC
+extern int g_nTrait_830A33AC;  // retail 830A33AC
+extern int g_nTrait_8306BC2C;  // retail 8306BC2C
+extern int g_nTrait_830747B4;  // retail 830747B4
+extern char g_QueryKey_82DED840[]; // retail 82DED840
+extern char g_QueryKey_82DED954[]; // retail 82DED954
+extern char g_QueryKey_82DEDA68[]; // retail 82DEDA68
+extern int sub_82A16CE8(int pViewPointData, const void* pKey);
+typedef bool (*tHasTraitFn)(char* pSub, int nTrait);
+typedef void (*tGetPosFn)(Fun_Runtime::Vec3* pOut, char* pSelf);
+
+// retail 82155BB8 (PROVISIONAL name): dispatches on the trait of the other host (+0x14 sub-object) to a
+// QueryTargetValue lookup, or (last trait) a visibility test plus line-of-sight check. Writes *pOut.
+bool cCharacterEntityIF::QueryHostVisibility(char* pHost, float* pOut)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    bool bResult = false;
+    if (!pHost)
+    {
+        *pOut = g_f83071084;
+        return false;
+    }
+    if (pHost == (this ? pThis + 0x20 : 0))
+    {
+        *pOut = g_f83071084;
+        return true;
+    }
+    char* pSub = pHost + 0x14;
+    char* pBase = pHost - 0x20;
+    tHasTraitFn pHasTrait = (tHasTraitFn)(*(char***)pSub)[1];
+    if (pHasTrait(pSub, g_nTrait_82DEC6BC))
+        return QueryTargetValue(pBase, *(char**)(pBase + 0x9D4),
+                                (char*)sub_82A16CE8(*(int*)(*(char**)(pThis + 0x9D4) + 0x60), g_QueryKey_82DED840), pOut);
+    if (pHasTrait(pSub, g_nTrait_830A33AC))
+        return QueryTargetValue(pBase, *(char**)(pBase + 0x9D4),
+                                (char*)sub_82A16CE8(*(int*)(*(char**)(pThis + 0x9D4) + 0x60), g_QueryKey_82DED954), pOut);
+    if (pHasTrait(pSub, g_nTrait_8306BC2C))
+        return QueryTargetValue(pBase, *(char**)(pBase + 0x594),
+                                (char*)sub_82A16CE8(*(int*)(*(char**)(pThis + 0x9D4) + 0x60), g_QueryKey_82DEDA68), pOut);
+    if (!pHasTrait(pSub, g_nTrait_830747B4))
+        return false;
+    if (sub_82160698(*(void**)(pThis + 0x9D4), pBase ? pBase + 0x20 : 0))
+    {
+        char* pEye = *(char**)(pThis + 0x9D4);
+        Fun_Runtime::Vec3 vFrom(*(float*)(pEye + 0x110), *(float*)(pEye + 0x114), *(float*)(pEye + 0x118));
+        Fun_Runtime::Vec3 vTo;
+        ((tGetPosFn)(*(char***)pBase)[0xB8 / 4])(&vTo, pBase);
+        AddEstimatedAiTime(9);
+        char* pHit = 0;
+        if (!IsLineBlocked(vFrom, vTo, 0x2106C951, (int)&pHit, 0, 0, 0) || pHit == pBase)
+            bResult = true;
+    }
+    *pOut = g_f83071084;
+    return bResult;
 }
 
 // retail 82154A00 (PROVISIONAL name)
@@ -1405,4 +1548,34 @@ void AI_cCharacterEntityIF_ResetAgentSetFlag_82503AC8(char* pThis)
     ((void(*)(void*))(*(void***)pAgent)[0x14 / 4])(pAgent);
     char* pBody = *(char**)(pThis + 0x124) != 0 ? *(char**)(pThis + 0x124) - 0x20 : 0;
     *(unsigned char*)(pBody + 0x234E) |= 0x80;
+}
+
+// retail 82154350 (PROVISIONAL name): destructor body; resets the vtables, stops graph tracking, destroys the two
+// embedded cScriptHost members and unlinks the list node at +0xA08.
+extern void sub_821F2838(void* pList);  // retail 821F2838
+extern void sub_822B6990(void* pThis);  // retail 822B6990
+void cCharacterEntityIF_DtorBody_82154350(char* pThis)
+{
+    *(int*)(pThis + 0x00) = 0x8207B900;
+    *(int*)(pThis + 0x18) = 0x8207BAD0;
+    *(int*)(pThis + 0x20) = 0x8207BAE8;
+    *(int*)(pThis + 0x34) = 0x8207BB00;
+    *(int*)(pThis + 0x40) = 0x8207BB08;
+    reinterpret_cast<cCharacterEntityIF*>(pThis)->StopGlobalGraphTracking();
+    *(int*)(pThis + 0xA4C) = 0x8207BE64;
+    *(int*)(pThis + 0xA4C + 0x14) = 0x8207BE7C;
+    reinterpret_cast<cScriptHost*>(pThis + 0xA4C)->~cScriptHost();
+    *(int*)(pThis + 0xA18) = 0x8207BE64;
+    *(int*)(pThis + 0xA18 + 0x14) = 0x8207BE7C;
+    reinterpret_cast<cScriptHost*>(pThis + 0xA18)->~cScriptHost();
+    char* pNode = pThis + 0xA08;
+    *(int*)pNode = 0x8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    sub_821F2838(pThis + 0x994);
+    sub_822B6990(pThis);
 }

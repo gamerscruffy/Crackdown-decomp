@@ -72,16 +72,6 @@ void ConditionalNotify04(int p, bool c) // retail 82175058
     *(int*)(p + 4) = 0;
 }
 
-extern int Fn_82744570();
-int FetchUnless3E5(char* p, int* out) // retail 8242A8B0
-{
-    if (*(int*)(p + 0x4c) == 0x3e5) {
-        return 0;
-    }
-    *out = Fn_82744570();
-    return 1;
-}
-
 extern void Fn_825B90F8(int a, int b);
 void ReleaseTwoAt6D4(char* p) // retail 82519020
 {

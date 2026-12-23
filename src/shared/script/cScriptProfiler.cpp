@@ -142,7 +142,7 @@ unsigned int cScriptProfiler::Hash(const lua_Debug* ar)
 }
 
 extern char Glob_8306F3E0[];                      // retail 8306F3E0: std::wstring (log directory); ptr/inline buffer at +4, capacity at +0x18
-extern void sub_8255FF30(cScriptManager* pMgr, const wchar_t* pFileName);
+extern void cScriptManager_DumpCallStack_8255FF30(cScriptManager* pMgr, const wchar_t* pFileName);
 
 // retail 825604B0 - PROVISIONAL name: dumps the Lua call stack to "<LogDir>LogFiles\LuaCallStack.txt"; stops a still-running profile as "NonTerminatedProfile" first.
 void ScriptProfiler_DumpCallStack_825604B0()
@@ -155,6 +155,6 @@ void ScriptProfiler_DumpCallStack_825604B0()
                                                                             : *(const wchar_t**)(Glob_8306F3E0 + 4);
         wchar_t szPath[0x200];
         Fun_snwprintf(szPath, 0x400, L"%s%SLuaCallStack.txt", pDir, "LogFiles\\");
-        sub_8255FF30(cScriptManager::ms_pInstance, szPath);
+        cScriptManager_DumpCallStack_8255FF30(cScriptManager::ms_pInstance, szPath);
     }
 }

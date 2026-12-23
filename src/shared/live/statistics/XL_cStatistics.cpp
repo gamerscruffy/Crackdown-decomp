@@ -1036,6 +1036,174 @@ void XL_cStatistics_CheckWait_8242A7C8(char* pThis)
         *(int*)(pThis + 8) = 0;
 }
 
+extern int sub_82744570(); // retail 82744570: result of the pending enumeration (library wrapper)
+extern void sub_82299000(const wchar_t* pFormat, ...); // debug log
+extern void sub_8242A2E8(char* pThis);
+extern void sub_8242A580(char* pThis);
+extern void sub_8242A910(char* pThis, char* pRequest);
+void XL_cStatistics_DequePushFront_82448AA0(int* pThis, int* pValue);
+
+struct sRefPtr;
+struct sStatDequeIter { void* m_pDeque; unsigned m_nPos; };
+extern sRefPtr* RefPtr_AssignWeak_82459A38(sRefPtr* pThis, const sRefPtr* pOther);
+extern void RefPtr_ReleaseWeak_8245B938(sRefPtr* pThis);
+extern char Vtbl_820ACE50[];
+void XL_cStatistics_DequePopFront_82448B88(int* pThis);
+void XL_cStatistics_DequePushBack_82448C20(int* pThis, int* pValue);
+extern void sub_8244E808(sStatDequeIter* pResult, void* pDeque, sStatDequeIter* pFirst, sStatDequeIter* pLast); // deque::erase(first, last)
+
+// retail 82429CF0: PROVISIONAL name; queues a refresh request {type 0, key, weak ref}, trimming the queue to 32 entries
+// and dropping any identical request already queued
+void XL_cStatistics_QueueRefresh_82429CF0(char* pThis, unsigned __int64 nKey, sRefPtr* pRef)
+{
+    if (sub_82418938(sub_823C65A0()) != 2)
+        return;
+    while (*(unsigned*)(pThis + 0x1c) > 0x20)
+        XL_cStatistics_DequePopFront_82448B88((int*)(pThis + 0xc));
+    struct { int m_nType; int m_Unknown04; unsigned __int64 m_nKey; void* m_pVtbl; int m_pTarget; } request;
+    request.m_nKey = nKey;
+    request.m_pVtbl = Vtbl_820ACE50;
+    request.m_pTarget = 0;
+    request.m_nType = 0;
+    RefPtr_AssignWeak_82459A38((sRefPtr*)&request.m_pVtbl, pRef);
+    char* pQueue = pThis + 0xc;
+    unsigned nPos = *(unsigned*)(pQueue + 0xc);
+    unsigned nEnd = *(unsigned*)(pQueue + 0x10) + nPos;
+    unsigned nMapSize = *(unsigned*)(pQueue + 8);
+    char** pMap = *(char***)(pQueue + 4);
+    while (nPos != nEnd)
+    {
+        unsigned nIndex = nPos;
+        if (nMapSize <= nIndex)
+            nIndex -= nMapSize;
+        char* pElem = pMap[nIndex];
+        if (*(int*)pElem == request.m_nType && *(unsigned __int64*)(pElem + 8) == nKey && *(int*)(pElem + 0x14) == request.m_pTarget)
+        {
+            sStatDequeIter first = { pQueue, nPos };
+            sStatDequeIter last = { pQueue, nPos + 1 };
+            sStatDequeIter result;
+            sub_8244E808(&result, pQueue, &first, &last);
+            break;
+        }
+        ++nPos;
+    }
+    XL_cStatistics_DequePushBack_82448C20((int*)pQueue, (int*)&request);
+    request.m_pVtbl = Vtbl_820ACE50;
+    RefPtr_ReleaseWeak_8245B938((sRefPtr*)&request.m_pVtbl);
+}
+
+// retail 82429E80: PROVISIONAL name; as XL_cStatistics_QueueRefresh_82429CF0 but for a type 1 request keyed by an int
+void XL_cStatistics_QueueRefreshByPosition_82429E80(char* pThis, unsigned nKey, sRefPtr* pRef)
+{
+    if (sub_82418938(sub_823C65A0()) != 2)
+        return;
+    while (*(unsigned*)(pThis + 0x1c) > 0x20)
+        XL_cStatistics_DequePopFront_82448B88((int*)(pThis + 0xc));
+    struct { int m_nType; unsigned m_nKey; unsigned __int64 m_Unknown08; void* m_pVtbl; int m_pTarget; } request;
+    request.m_nKey = nKey;
+    request.m_pVtbl = Vtbl_820ACE50;
+    request.m_pTarget = 0;
+    request.m_nType = 1;
+    RefPtr_AssignWeak_82459A38((sRefPtr*)&request.m_pVtbl, pRef);
+    char* pQueue = pThis + 0xc;
+    unsigned nPos = *(unsigned*)(pQueue + 0xc);
+    unsigned nEnd = *(unsigned*)(pQueue + 0x10) + nPos;
+    unsigned nMapSize = *(unsigned*)(pQueue + 8);
+    char** pMap = *(char***)(pQueue + 4);
+    while (nPos != nEnd)
+    {
+        unsigned nIndex = nPos;
+        if (nMapSize <= nIndex)
+            nIndex -= nMapSize;
+        char* pElem = pMap[nIndex];
+        if (*(int*)pElem == request.m_nType && *(unsigned*)(pElem + 4) == nKey && *(int*)(pElem + 0x14) == request.m_pTarget)
+        {
+            sStatDequeIter first = { pQueue, nPos };
+            sStatDequeIter last = { pQueue, nPos + 1 };
+            sStatDequeIter result;
+            sub_8244E808(&result, pQueue, &first, &last);
+            break;
+        }
+        ++nPos;
+    }
+    XL_cStatistics_DequePushBack_82448C20((int*)pQueue, (int*)&request);
+    request.m_pVtbl = Vtbl_820ACE50;
+    RefPtr_ReleaseWeak_8245B938((sRefPtr*)&request.m_pVtbl);
+}
+
+// retail 8242A8B0 (migrated from HandSmall18.cpp): PROVISIONAL name; fetches the pending result unless the task still
+// reports 0x3E5 (overlapped I/O incomplete)
+int XL_cStatistics_FetchResult_8242A8B0(char* pThis, int* pResult)
+{
+    if (*(int*)(pThis + 0x4c) == 0x3e5)
+        return 0;
+    *pResult = sub_82744570();
+    return 1;
+}
+
+// retail 8242A018: PROVISIONAL name; state machine for the leaderboard read requests (state at +8)
+void XL_cStatistics_ProcessRead_8242A018(char* pThis)
+{
+    if (g_bUnknown82DE293F)
+        return;
+    if (sub_82418938(sub_823C65A0()) != 2)
+        return;
+    int nResult;
+    switch (*(unsigned*)(pThis + 8))
+    {
+    case 0:
+        XL_cStatistics_NextRequest_8242A210(pThis);
+        break;
+    case 1:
+        sub_8242A2E8(pThis);
+        break;
+    case 2:
+        if (!XL_cStatistics_FetchResult_8242A8B0(pThis, &nResult))
+            break;
+        if (nResult != 0)
+        {
+            std::wstring name(cLocalisedString::GetString(*(unsigned int*)(*(char**)(pThis + 0x34) + 0x10)));
+            sub_82299000(L"Unable to read stat for player %d in leaderboard \"%s\" - 0x%x",
+                         *(unsigned __int64*)(pThis + 0x28), name.c_str(), nResult);
+            XL_cStatistics_DequePushFront_82448AA0((int*)(pThis + 0xc), (int*)(pThis + 0x20));
+        }
+        else
+            sub_8242A910(pThis, pThis + 0x30);
+        *(int*)(pThis + 8) = 5;
+        break;
+    case 3:
+        sub_8242A580(pThis);
+        break;
+    case 4:
+        if (!XL_cStatistics_FetchResult_8242A8B0(pThis, &nResult))
+            break;
+        if (nResult != 0)
+        {
+            sub_82299000(L"Unable to read top stats - error 0x%x", nResult);
+            XL_cStatistics_DequePushFront_82448AA0((int*)(pThis + 0xc), (int*)(pThis + 0x20));
+        }
+        else
+        {
+            sub_8242A910(pThis, pThis + 0x30);
+            if (!CloseHandle(*(HANDLE*)(pThis + 0x48)))
+                sub_82299000(L"Unable to close handle on stats enumerator");
+        }
+        *(int*)(pThis + 8) = 5;
+        break;
+    case 5:
+    {
+        LARGE_INTEGER nNow;
+        QueryPerformanceCounter(&nNow);
+        *(unsigned __int64*)(pThis + 0x68) = nNow.QuadPart;
+        *(int*)(pThis + 8) = 6;
+        break;
+    }
+    case 6:
+        XL_cStatistics_CheckWait_8242A7C8(pThis);
+        break;
+    }
+}
+
 // retail 8242BC08: PROVISIONAL name; once the flush completes, logs and refreshes the flushed leaderboards
 void XL_cStatistics_FinishFlush_8242BC08(char* pStats)
 {
@@ -1235,13 +1403,59 @@ struct sStatText
     sStatText(const sStatText&);
     int m_Data[7];
 };
-extern sStatText sub_82428770(__int64 value);
+extern Fun_Runtime::cString sub_823CC520(int value, int nStringId);
+extern float g_StatTimeScale_820722D0;
+
+// retail 82428770 - PROVISIONAL name: formats a statistic value as text by display type (-1..7).
+// bFlag selects between the two display tables (decorated vs plain).
+Fun_Runtime::cString XL_cStatistics_FormatByType_82428770(unsigned __int64 value, int nType, bool bFlag)
+{
+    using Fun_Runtime::cString;
+    int nId;
+    if (bFlag)
+    {
+        switch (nType)
+        {
+        case 0: return sub_823CC520((int)value * 1000, 0x415);
+        case 1:
+        case 2: return sub_823CC520((int)value, 0x415);
+        case 3: nId = 0x416; break;
+        case 4:
+        {
+            float f = (float)(double)value * g_StatTimeScale_820722D0;
+            return cString::Format(cLocalisedString::GetString(0x41B), (double)f);
+        }
+        case 5: nId = 0x417; break;
+        case 6: nId = 0x418; break;
+        default: nId = 0x412; break;
+        }
+    }
+    else
+    {
+        switch (nType)
+        {
+        case 0: return sub_823CC520((int)value * 1000, 0x415);
+        case 1:
+        case 2: return sub_823CC520((int)value, 0x415);
+        case 3: nId = 0x41F; break;
+        case 4:
+        {
+            float f = (float)(double)value * g_StatTimeScale_820722D0;
+            return cString::Format(cLocalisedString::GetString(0x424), (double)f);
+        }
+        case 5: nId = 0x420; break;
+        case 6: nId = 0x421; break;
+        default: nId = 0x412; break;
+        }
+    }
+    return cString::Format(cLocalisedString::GetString(nId), (int)value);
+}
 extern sStatText sub_82435770(unsigned value);
 
 // PROVISIONAL names: attribute accessors entered through a secondary base; the value sits just before it
-sStatText XL_cStatistics_FormatValue_82434A88(char* pBase)
+Fun_Runtime::cString XL_cStatistics_FormatValue_82434A88(char* pBase, int nType, bool bFlag)
 {
-    return sub_82428770(*(int*)(pBase - 4));
+    return XL_cStatistics_FormatByType_82428770((__int64)*(int*)(pBase - 4), nType, bFlag);
 }
 
 sStatText XL_cStatistics_FormatDate_82434D10(char* pBase)

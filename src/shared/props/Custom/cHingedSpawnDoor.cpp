@@ -6,6 +6,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "fundamental/Vector.h"
+#include "ai/cAiObstacleHolder.h"
 
 class cHingedSpawnDoor
 {
@@ -82,6 +83,46 @@ void sub_82521078(int* p)
 {
     ((void (*)(int*))(*(void***)(p))[0x4B8 / 4])(p);
     ToggleMode518950(p);
+}
+
+// Releases one intrusive reference held in a slot: a non-null object with a non-zero +4 flag has its count (+6) decremented and is
+// destroyed through virtual 0 (arg 1) when the count reaches zero; the slot is then cleared.
+static void ReleaseRefSlot(char* pThis, int nOffset)
+{
+    char* pObj = *(char**)(pThis + nOffset);
+    if (pObj)
+    {
+        if (*(unsigned short*)(pObj + 4) != 0)
+        {
+            short nCount = (short)(*(unsigned short*)(pObj + 6) - 1);
+            *(short*)(pObj + 6) = nCount;
+            if (nCount == 0)
+                ((void (*)(void*, int))(*(void***)pObj)[0])(pObj, 1);
+        }
+        *(int*)(pThis + nOffset) = 0;
+    }
+}
+
+// retail 82521598 - PROVISIONAL name: releases the two reference-counted objects held at +0x8D4 and +0x8D8.
+void cHingedSpawnDoor_ReleaseRefs_82521598(char* pThis)
+{
+    ReleaseRefSlot(pThis, 0x8D4);
+    ReleaseRefSlot(pThis, 0x8D8);
+}
+
+// retail 8252A920 - PROVISIONAL name: the cAiObstacleHolder base (at +0x8F0) registers its AI object; on success the door's virtual 3
+// result (a 16-byte value, returned through a hidden pointer) is handed to holder virtual 7.
+bool cHingedSpawnDoor_RegisterObstacle_8252A920(cAiObstacleHolder* pHolder)
+{
+    if (!pHolder->Register())
+        return false;
+    char* pDoor = (char*)pHolder - 0x8F0;
+    char aValue[16];
+    typedef void* (*tGet)(void*, void*);
+    void* pResult = (*(tGet**)pDoor)[0xC / 4](aValue, pDoor);
+    typedef void (*tSet)(void*, void*);
+    (*(tSet**)pHolder)[0x1C / 4](pHolder, pResult);
+    return true;
 }
 
 // PROVISIONAL name: the cHingedSpawnDoor prototype (members at 0x2C0.. only partly known; base cHingedProp prototype is local to cHingedProp.cpp).

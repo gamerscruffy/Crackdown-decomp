@@ -14,11 +14,13 @@
 #include "ai/cSpatialQuery.h"
 #include "ai/cKindQuery.h"
 #include "ai/Team/cEnemyInfo.h"
+#include "ai/targeting/cAiTargetStack.h"
 #include <ppcintrinsics.h>
 #include "gameobjectmanager/cGameBase.h"
 #include "ai/aieventmanager/cAIEvent.h"
 #include "ai/aieventmanager/cNPCEvent.h"
-#include "ai/Team/cTeam.h"
+#include "ai/Team/cTeam.h"
+
 #include "ai/Team/cTeamManager.h"
 #include "script/cExposeManager.h"
 #include "fundamental/tGlobalConstants.h"
@@ -306,6 +308,30 @@ void cAiPlayer::SetThreatObjectMemoryParams(int nMaxEntries, float fMaxAge)
 void cAiPlayer::SetInoperableVehicleMemoryParams(int nMaxEntries, float fMaxAge)
 {
     m_InoperableVehicles.SetParams(nMaxEntries, fMaxAge);
+}
+
+// retail 8214C288 - PROVISIONAL name: the vehicle must be usable by this character and have room for every member of the team at +0xAE8 (its member array starts at team+0x50, the end pointer is at team+0x40; the vehicle's seat list is at +0xC30), and none of the members may remember it as inoperable. Without a team only this character's own memory is checked.
+bool cAiPlayer::IsVehicleUsableByTeam(cGameBase* pVehicle)
+{
+    if (!IsVehicleUsable(pVehicle))
+        return false;
+    char* pTeam = reinterpret_cast<char*>(m_pTeam);
+    if (pTeam == 0)
+        return !RecallInoperableVehicle(pVehicle);
+    char* pVeh = reinterpret_cast<char*>(pVehicle);
+    int nMembers = (*reinterpret_cast<int*>(pTeam + 0x40) - (int)(pTeam + 0x40) - 0x10) >> 2;
+    int nSeats = (*reinterpret_cast<int*>(pVeh + 0xC30) - (int)(pVeh + 0xC30) - 0x10) >> 2;
+    if (nSeats < nMembers)
+        return false;
+    char** ppMember = reinterpret_cast<char**>(pTeam + 0x50);
+    for (unsigned int i = 0; i != static_cast<unsigned int>(nMembers); i++)
+    {
+        char* pHost = *reinterpret_cast<char**>(ppMember[i] + 0x28);
+        cAiPlayer* pPlayer = pHost ? reinterpret_cast<cAiPlayer*>(pHost - 0x20) : 0;
+        if (pPlayer->RecallInoperableVehicle(pVehicle))
+            return false;
+    }
+    return true;
 }
 
 // retail 8214BE50 (after cTeam::RecallDamageCaused which sums it over the members): the damage
@@ -1099,4 +1125,95 @@ Fun_Runtime::RetVal sub_821544E8(void* pThis)
     typedef void (*tVirtual1A0)(void*);
     (*(tVirtual1A0**)p)[0x1A0 / 4](p);
     return result;
+}
+
+// retail 82150248 - PROVISIONAL name: relation test between two entities; called only from 8214E770.
+extern int g_nTrait_830A33AC;  // retail 830A33AC
+typedef bool (*tHasTraitFn82150248)(char* pSub, int nTrait);
+bool cAiPlayer::Unknown82150248(cCharacterInterface* pEntity, cCharacterInterface* pOther)
+{
+    char* pA = reinterpret_cast<char*>(pEntity);
+    char* pB = reinterpret_cast<char*>(pOther);
+    int* pTable = *reinterpret_cast<int**>(reinterpret_cast<char*>(this) + 0x114);
+    int nRelation = 0;
+    if (*reinterpret_cast<int*>(pA + 0x114))
+        nRelation = pTable[*reinterpret_cast<int*>(*reinterpret_cast<int*>(pA + 0x114) + 0x64) + 0x44];
+    if (nRelation == 1)
+    {
+        nRelation = 0;
+        if (*reinterpret_cast<int*>(pB + 0x114))
+            nRelation = pTable[*reinterpret_cast<int*>(*reinterpret_cast<int*>(pB + 0x114) + 0x64) + 0x44];
+        if (nRelation == -1)
+            return true;
+        char* pSubB = pB + 0x34;
+        char* pSubA = pA + 0x34;
+        if (((tHasTraitFn82150248)(*(char***)pSubB)[1])(pSubB, g_nTrait_830A33AC) &&
+            !((tHasTraitFn82150248)(*(char***)pSubA)[1])(pSubA, g_nTrait_830A33AC))
+            return true;
+    }
+    return false;
+}
+
+// retail 82150350 - PROVISIONAL name: whether pOther may act against pEntity; called only from 8214E770.
+extern bool sub_822B75C0(cAiPlayer* pFirst, void* pSecond);
+bool cAiPlayer::Unknown82150350(cCharacterInterface* pEntity, cAiPlayer* pOther)
+{
+    char* pEntityRaw = reinterpret_cast<char*>(pEntity);
+    int nRelation = 0;
+    if (*reinterpret_cast<int*>(pEntityRaw + 0x114))
+        nRelation = (*reinterpret_cast<int**>(reinterpret_cast<char*>(this) + 0x114))
+            [*reinterpret_cast<int*>(*reinterpret_cast<int*>(pEntityRaw + 0x114) + 0x64) + 0x44];
+    if (nRelation != 1)
+    {
+        if (pOther && !sub_822B75C0(this, pOther))
+            return false;
+        return true;
+    }
+    if (!pOther || !sub_822B75C0(this, pOther))
+        return false;
+    if (!reinterpret_cast<cKindQuery*>(pEntityRaw + 0x34)->IsA(*g_pClass_cPlayer))
+        return false;
+    bool bResult;
+    if (reinterpret_cast<cKindQuery*>(reinterpret_cast<char*>(pOther) + 0x34)->IsA(*g_pClass_cAiPlayer))
+        bResult = pOther->IsDamageTolerated(pEntity, RetDamageTolerance(pEntity));
+    else
+        bResult = sub_822B75C0(pOther, pEntity);
+    return bResult;
+}
+
+// retail 821557E0 - PROVISIONAL name: whether pEntity matches the target-selection flags at +0x9E4 (0x7F = anything,
+// 0x40 = already on the target stack at +0x994, low six bits = per-relation masks).
+extern int g_n82BAAE84; // retail 82BAAE84
+bool cAiPlayer::Unknown821557E0(cCharacterInterface* pEntity)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pEntityRaw = reinterpret_cast<char*>(pEntity);
+    if (static_cast<void*>(this) == static_cast<void*>(pEntity) || !pEntity || !*reinterpret_cast<unsigned int*>(pThis + 0x9E4))
+        return false;
+    if (Unknown82155980(pEntity))
+        return false;
+    unsigned int nFlags = *reinterpret_cast<unsigned int*>(pThis + 0x9E4);
+    if (nFlags == 0x7F)
+        return true;
+    if (nFlags & 0x40)
+    {
+        if (reinterpret_cast<cAiTargetStack*>(pThis + 0x994)->FindTargetInfo(pEntity ? reinterpret_cast<cScriptHost*>(pEntityRaw + 0x20) : 0))
+            return true;
+    }
+    if (!(*reinterpret_cast<unsigned int*>(pThis + 0x9E4) & 0x3F))
+        return false;
+    typedef bool (*Query_t)(void* pThis);
+    bool bFlag = (*reinterpret_cast<Query_t**>(pEntity))[0xC4 / 4](pEntity);
+    int nRelation = 0;
+    if (*reinterpret_cast<int*>(pEntityRaw + 0x114))
+        nRelation = (*reinterpret_cast<int**>(pThis + 0x114))
+            [*reinterpret_cast<int*>(*reinterpret_cast<int*>(pEntityRaw + 0x114) + 0x64) + 0x44];
+    unsigned int nMask = 0;
+    if (nRelation == -1)
+        nMask = bFlag ? 1 : 8;
+    else if (nRelation == 0)
+        nMask = bFlag ? 3 : 0x10;
+    else if (nRelation == 1)
+        nMask = bFlag ? 4 : 0x20;
+    return (nMask & *reinterpret_cast<unsigned int*>(pThis + 0x9E4)) != (unsigned int)g_n82BAAE84;
 }

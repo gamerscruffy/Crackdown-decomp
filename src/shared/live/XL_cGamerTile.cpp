@@ -124,3 +124,84 @@ void cGamerTile_EndGetGameTileId(char* pThis)
     ref1.m_pVTable = Vtbl_820ACE24;
     RefPtr_Release_8245B9B8(&ref1);
 }
+
+extern int sub_82418938(void* pThis);     // sign-in state
+extern unsigned char g_bUnknown82DE294E;
+extern void sub_8243A470(char* pThis);
+extern void sub_8243A738(char* pThis);
+
+// retail 8243A2D8 (PROVISIONAL name): per-frame tick of the game-tile-id request, secondary-base this (+4).
+void cGamerTile_Tick_8243A2D8(char* pSecondary)
+{
+    if (g_bUnknown82DE294E)
+        return;
+    if (sub_82418938(sub_823C65A0()) != 2)
+        return;
+    char* pThis = pSecondary - 4;
+    unsigned int nState = *(unsigned int*)(pThis + 8);
+    if (nState > 4)
+        return;
+    switch (nState)
+    {
+    case 0:
+        sub_8243A470(pThis);
+        return;
+    case 1:
+        cGamerTile_BeginGetGameTileId(pThis);
+        return;
+    case 2:
+    {
+        if (*(int*)(pThis + 0x3C) == 0x3E5)
+            return;
+        int nErr = sub_82744570();
+        if (nErr == 0 || nErr == 0x7A)
+        {
+            if (nErr == 0x7A)
+            {
+                *(int*)(pThis + 8) = 1;
+                *(int*)(pThis + 0x34) <<= 1;
+            }
+            sub_82299000(L"End get game tile id");
+            int* pReq = *(int**)(pThis + 0x30);
+            if (pReq[0] == 1 && (unsigned int)(**(int**)(pReq + 1) - 1) <= 1)
+            {
+                *(int*)(pThis + 8) = 3;
+                return;
+            }
+        }
+        char tmp[0x10];
+        RefList_Erase_82447568(tmp, pThis + 0x20, *(int*)(*(char**)(pThis + 0x24) + 4));
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pThis + 8) = 0;
+        return;
+    }
+    case 3:
+        sub_8243A738(pThis);
+        return;
+    case 4:
+        cGamerTile_EndGetGameTileId(pThis);
+        return;
+    }
+}
+
+extern unsigned long XUserReadGamerPictureByKey(const void* pKey, int bSmall, void* pBuf, unsigned long nPitch, unsigned long nHeight, void* pOverlapped);
+
+// retail 8243A738 (PROVISIONAL name): allocates the 0x4000-byte picture buffer (+0x38) and starts reading the
+// gamer picture for the request's player key (+0x18 into the player record).
+void cGamerTile_BeginReadGamerPicture_8243A738(char* pThis)
+{
+    *(void**)(pThis + 0x38) = Fun_Runtime::AllocateNormal(0x4000, 0x10, (eMemType)0x40);
+    for (int i = 0; i < 7; ++i)
+        *(int*)(pThis + 0x3C + i * 4) = 0;
+    char* pPlayer = *(char**)(*(char**)(pThis + 0x30) + 4);
+    unsigned long nRet = XUserReadGamerPictureByKey(pPlayer + 0x18, 0, *(void**)(pThis + 0x38), 0x100, 0x40, pThis + 0x3C);
+    if (nRet != 0 && nRet != 0x3E5)
+    {
+        char tmp[0x10];
+        RefList_Erase_82447568(tmp, pThis + 0x20, *(int*)(*(char**)(pThis + 0x24) + 4));
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pThis + 8) = 0;
+    }
+    else
+        *(int*)(pThis + 8) = 4;
+}

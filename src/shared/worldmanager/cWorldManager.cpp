@@ -275,3 +275,40 @@ void sub_82604320(void* pOut, int* pCount, int nMax)
         } while (*(int***)(pList + 8) != pCur);
     }
 }
+
+extern const float g_fWorldMgrResetScale_82C3E590;  // retail 82C3E590
+extern const float g_fTwo_82072F40;                 // retail 82072F40
+extern char g_bUnknown82DE4483;                     // retail 82DE4483
+extern void sub_82136C90(float fScale, void* pA, int nB, void* pEntry, int nZero, void* pCb, void* pCtx);  // retail 82136C90
+extern void sub_82605AD8(char* pMgr, int n, void* pList, int nCount);                                     // retail 82605AD8
+
+// retail 82604438 (PROVISIONAL name): clears the tracked-object vector at +0x110 (begin +0x120), then
+// re-inserts each 0x20-byte list entry through a callback context and finishes via 82605AD8.
+void sub_82604438(void* pMgr, int n, void* pList, int nCount)
+{
+    char* pThis = (char*)pMgr;
+    int** pEnd = *(int***)(pThis + 0x110);
+    for (int** p = (int**)(pThis + 0x120); p != pEnd; ++p)
+    {
+        *(float*)((char*)*p + 0x2E4) = g_fWorldMgrResetScale_82C3E590;
+        *(float*)((char*)*p + 0x2E8) = g_fWorldMgrResetScale_82C3E590;
+    }
+    *(int***)(pThis + 0x110) = (int**)(pThis + 0x120);
+    if (nCount != 0)
+    {
+        char* pEntry = (char*)pList;
+        unsigned n2 = (unsigned)nCount;
+        do
+        {
+            void* ctx[3];
+            ctx[0] = (void*)0x82605C10;
+            ctx[1] = pThis + 0x110;
+            ctx[2] = pThis + 0xA00;
+            g_bUnknown82DE4483 = *(char*)(pEntry + 0x18);
+            sub_82136C90(*(float*)(pEntry + 0x10) * g_fTwo_82072F40, pThis + 0xA00, *(int*)(pThis + 0xA08),
+                         pEntry, 0, (void*)0x82603518, ctx);
+            pEntry += 0x20;
+        } while (--n2 != 0);
+    }
+    sub_82605AD8(pThis, n, pList, nCount);
+}

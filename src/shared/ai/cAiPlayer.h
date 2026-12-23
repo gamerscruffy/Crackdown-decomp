@@ -69,6 +69,7 @@ public:
     void SetDamageMemoryParams(int nMaxEntries, float fMaxAge);            // retail 8214C258 (no .pdata)
     void SetThreatObjectMemoryParams(int nMaxEntries, float fMaxAge);      // retail 8214C268 (no .pdata)
     void SetInoperableVehicleMemoryParams(int nMaxEntries, float fMaxAge); // retail 8214C278 (no .pdata)
+    bool IsVehicleUsableByTeam(cGameBase* pVehicle);                       // retail 8214C288 PROVISIONAL name
     // The cScriptHost base at +0x20 (cCharacterEntityIF's cGameBase chain is not modelled).
     cScriptHost* RetScriptHost() { return (cScriptHost*)((char*)this + 0x20); }
     void SubscribeToEvents();                      // retail 8214DD68 PROVISIONAL name: 10 event types on itself, once
@@ -100,6 +101,9 @@ public:
     float RetDamageTolerance(cCharacterInterface* pEntity);
     bool IsDamageTolerated(cCharacterInterface* pEntity, float fTolerance);
     bool Unknown82155980(cCharacterInterface* pEntity); // retail 82155980
+    bool Unknown82150248(cCharacterInterface* pEntity, cCharacterInterface* pOther); // retail 82150248, PROVISIONAL name
+    bool Unknown82150350(cCharacterInterface* pEntity, cAiPlayer* pOther); // retail 82150350, PROVISIONAL name
+    bool Unknown821557E0(cCharacterInterface* pEntity); // retail 821557E0, PROVISIONAL name
     // retail 8214C828: the override of cNonGameBase's +0x1C slot (that base chain is not modelled, so not virtual here).
     bool EnterPhysicalState();
     void ExitPhysicalState(); // retail 8214C8C8: the +0x20 slot's override

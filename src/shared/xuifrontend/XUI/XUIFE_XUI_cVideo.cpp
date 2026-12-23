@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\xuifrontend\XUI/XUIFE_XUI_cVideo.cpp (part)
 #include "fundamental/Memory.h"
+#include <string>
 
 // 0x10-byte lazily created object (PROVISIONAL: owner class unidentified; only the first word stays unset by this constructor).
 struct XUIFE_VideoList
@@ -238,4 +239,124 @@ void* XUIFE_Video_Alloc_82625C08(unsigned nSize, unsigned nAlign, unsigned char 
     pLock = (void**)XUIFE_Video_GetLock_82624C10();
     ((void (*)(void*))(*(void***)pLock)[3])(pLock);
     return pResult;
+}
+
+extern char* g_p82DE25C0;      // retail 82DE25C0 (object; byte +0xE tested)
+extern char g_b82DE44F3;       // retail 82DE44F3
+extern char g_b82DE25B5;       // retail 82DE25B5
+extern int g_n82DE44E0;        // retail 82DE44E0
+extern void* g_a82DE44BC[3];   // retail 82DE44BC (three lazily created resources)
+extern char* g_p82DE4498;      // retail 82DE4498 (device-side object; counter at +0x1210)
+extern int g_n82DE3F90;        // retail 82DE3F90 (state, 1..4)
+extern char g_aLoadCrit_82C63228[]; // retail 82C63228 (+4: import-initialised lock)
+extern char g_aCat_82C63190[];      // retail 82C63190
+extern char g_aCat_830B6F58[];      // retail 830B6F58
+extern wchar_t g_szRenLOD1_820DB3F0[]; // retail 820DB3F0 (L"Ren_LOD1_cStaticEnvironment")
+extern char* sub_8253AF18(void* pCat, void* pName); // retail 8253AF18
+extern void* sub_8253C368(void* pCat, int nKey);    // retail 8253C368
+extern void sub_8253D490(void* p);                  // retail 8253D490
+extern void sub_82B672C4(void* pLock);              // retail 82B672C4 (import thunk, enter)
+extern void sub_82B672D4(void* pLock);              // retail 82B672D4 (import thunk, leave)
+
+// retail 82624D78 - PROVISIONAL name: creates up to three "Ren_LOD1_cStaticEnvironment" resources while the video lock is held.
+// Returns false when nothing is to be done, or when creation failed in a non-playing state.
+// The count (+4) is only tested once; the loop always runs three slots.
+bool XUIFE_Video_CreateStaticEnvironment_82624D78(int* pArg)
+{
+    if (g_p82DE25C0[0xE] != 0 && g_b82DE44F3 == 0 && g_b82DE25B5 == 0)
+        return false;
+    void** pLock = (void**)XUIFE_Video_GetLock_82624C10();
+    typedef void (*tFn)(void*);
+    (*(tFn**)pLock)[0](pLock);
+    D3DDevice_BlockUntilIdle(*(void**)(XUIFE_SingletonInstance_82282BA0() + 0x78));
+    g_n82DE44E0 = pArg[2];
+    bool bFailed = false;
+    if (pArg[1] > 0)
+    {
+        for (int i = 0; i < 3; ++i)
+        {
+            if (g_a82DE44BC[i] != 0)
+                continue;
+            int* pCounter = (int*)(g_p82DE4498 + 0x1210);
+            if (*pCounter >= 1)
+                *pCounter = *pCounter - 1;
+            char* pRes = sub_8253AF18(g_aCat_830B6F58, g_szRenLOD1_820DB3F0);
+            g_a82DE44BC[i] = pRes;
+            if (pRes == 0)
+            {
+                bFailed = true;
+                *(int*)(g_p82DE4498 + 0x1210) += 1;
+                break;
+            }
+            void* pFound = sub_8253C368(g_aCat_82C63190, *(int*)(pRes + 4));
+            sub_82B672C4(g_aLoadCrit_82C63228 + 4);
+            if (pFound != 0)
+                sub_8253D490(pFound);
+            *(unsigned*)(pRes + 4) = 0xEEEEEEEE;
+            sub_82B672D4(g_aLoadCrit_82C63228 + 4);
+        }
+        int nState = g_n82DE3F90;
+        bool bPlaying = (nState == 1 || nState == 3) || (nState == 2 || nState == 4);
+        if (!bPlaying && bFailed)
+        {
+            pLock = (void**)XUIFE_Video_GetLock_82624C10();
+            (*(tFn**)pLock)[3](pLock);
+            return false;
+        }
+        pLock = (void**)XUIFE_Video_GetLock_82624C10();
+        (*(tFn**)pLock)[3](pLock);
+        return true;
+    }
+    pLock = (void**)XUIFE_Video_GetLock_82624C10();
+    (*(tFn**)pLock)[3](pLock);
+    return false;
+}
+
+extern const wchar_t* sub_82186EA0(const void* pWString); // retail 82186EA0 (basic_string<wchar_t>::_Myptr, out of line)
+extern "C" int __cdecl _wcsnicmp(const wchar_t*, const wchar_t*, size_t);
+
+// retail 82624B80 - PROVISIONAL name: case-insensitive "contains" test of wstring pNeedle inside wstring pHay (length at +0x14).
+bool XUIFE_Video_ContainsNoCase_82624B80(char* pHay, char* pNeedle)
+{
+    unsigned nHayLen = *(unsigned*)(pHay + 0x14);
+    if (nHayLen == 0)
+        return false;
+    unsigned i = 0;
+    do
+    {
+        unsigned nLen = *(unsigned*)(pNeedle + 0x14);
+        if (nHayLen - i < nLen)
+            return false;
+        const wchar_t* pN = sub_82186EA0(pNeedle);
+        const wchar_t* pH = sub_82186EA0(pHay);
+        if (_wcsnicmp(pH + i, pN, nLen) == 0)
+            return true;
+        nHayLen = *(unsigned*)(pHay + 0x14);
+        ++i;
+    } while (i < nHayLen);
+    return false;
+}
+
+extern void* XUIFE_SingletonInstance_8232EA18();
+extern float g_f820722DC; // retail 820722DC (0.0f)
+
+// retail 82624A30 - PROVISIONAL name: begin playing a video file on the cVideo object: stops any current video, stores the flags
+// (+0x4C, +0x4D) and the option word (+0x50), then either starts it (state 1, path copied to +0x120) or flags failure (state 3).
+void XUIFE_XUI_cVideo_Play_82624A30(char* pThis, const std::wstring& path, int nOption, char bFlagA, char bFlagB)
+{
+    int nState = *(int*)(pThis + 0x11C);
+    pThis[0x4C] = bFlagA;
+    pThis[0x4D] = bFlagB;
+    if (nState != 0)
+        XUIFE_XUI_cVideo_Stop_82625B18(pThis);
+    *(int*)(pThis + 0x50) = nOption;
+    if (*((char*)XUIFE_SingletonInstance_8232EA18() + 0x98) != 0)
+    {
+        ((std::wstring*)(pThis + 0x120))->assign(path, 0, std::wstring::npos);
+        *(float*)(pThis + 0x114) = g_f820722DC;
+        *(int*)(pThis + 0x11C) = 1;
+        *(int*)(pThis + 0x118) = 0;
+        return;
+    }
+    *(int*)(pThis + 0x11C) = 3;
 }

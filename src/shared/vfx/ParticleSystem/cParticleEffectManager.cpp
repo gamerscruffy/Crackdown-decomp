@@ -782,4 +782,17 @@ void cUnknownEffectTarget::Unknown822A5190(int nEffectId, float fPriority, bool 
     }
 }
 
+extern int g_aDeviceHolder_82D07F98[]; // retail 82D07F98, [1] = device
+
+// retail 825FEEE0 (PROVISIONAL name; PendingMask3 = 1): binds the vertex buffer segment holding pParticle as stream 0 (stride 0x30), reading ms_pInstance instead of this.
+void cParticleEffectManager::SetParticleStreamSource(void* pUnused, Particle* pParticle)
+{
+    cParticleEffectManager* pMgr = cParticleEffectManager::ms_pInstance;
+    unsigned nSegmentBytes = pMgr->m_nParticlesPerSegment * 0x30;
+    unsigned nOffset = (unsigned)pParticle - (unsigned)pMgr->m_pParticleBuffer;
+    unsigned nSegment = nOffset / nSegmentBytes;
+    unsigned nRemainder = nOffset - nSegment * nSegmentBytes;
+    D3DDevice_SetStreamSource((D3DDevice*)g_aDeviceHolder_82D07F98[1], 0, pMgr->m_pParticleVertexBuffers + nSegment, nRemainder, 0x30, 1);
+}
+
 } // namespace VFX

@@ -693,6 +693,152 @@ void ControlPadState_ReadReplay_8240D6E0(char* pThis, cReplayBinInReader* pReade
     }
 }
 
+extern void sub_82537280(void* pWriter, const void* pData, unsigned int nSize);   // replay writer: raw bytes
+
+// retail 8240D1B8 (PROVISIONAL name): writes the pad's key list (virtual slots 9 and 10: entries, count) to a replay stream.
+void ControlPadState_WriteReplay_8240D1B8(char* pThis, void* pWriter)
+{
+    char* pEntries = (*(char* (**)(char*))(*(char**)pThis + 0x24))(pThis);
+    unsigned int nCount = (*(unsigned int (**)(char*))(*(char**)pThis + 0x28))(pThis);
+    sub_82537280(pWriter, &nCount, 4);
+    if (pEntries != 0 && nCount != 0)
+    {
+        char* pEntry = pEntries + 8;
+        unsigned int i = 0;
+        do
+        {
+            sub_82537280(pWriter, pEntry - 8, 4);
+            sub_82537280(pWriter, pEntry - 4, 2);
+            sub_82537280(pWriter, pEntry, 4);
+            ++i;
+            pEntry += 0xC;
+        } while (i < nCount);
+    }
+}
+
+extern int g_nControlSlotCount_82DE2920;   // PROVISIONAL name
+
+typedef char (*ControlTestFn)(char* pDev);
+typedef char* (*ControlObjAtFn)(char* pThis, int nIndex);
+typedef int (*ControlIntFn)(char* pThis);
+
+// retail 8240CD38 (PROVISIONAL name): writes the device slot table to a replay stream: magic 0xB669FD2E, a flag byte
+// (virtual slot 9), then {index, 3 values} for each live slot, terminated by -1.
+void ControlDeviceSlots_WriteReplay_8240CD38(char* pThis, void* pWriter)
+{
+    int nCount = g_nControlSlotCount_82DE2920;
+    int nMagic = 0xB669FD2E;
+    sub_82537280(pWriter, &nMagic, 4);
+    unsigned char bFlag = (unsigned char)(*(ControlIntFn*)(*(char**)pThis + 0x24))(pThis);
+    sub_82537280(pWriter, &bFlag, 1);
+    int i = 0;
+    if (nCount > 0)
+    {
+        do
+        {
+            char* pSlot = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+            if ((*(ControlTestFn*)(*(char**)pSlot + 0x10))(pSlot) != 0)
+            {
+                int nVal;
+                sub_82537280(pWriter, &i, 4);
+                pSlot = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+                nVal = (*(ControlIntFn*)(*(char**)pSlot + 8))(pSlot);
+                sub_82537280(pWriter, &nVal, 4);
+                pSlot = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+                nVal = (*(ControlIntFn*)(*(char**)pSlot + 0x20))(pSlot);
+                sub_82537280(pWriter, &nVal, 4);
+                pSlot = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+                nVal = (*(ControlIntFn*)(*(char**)pSlot + 0x24))(pSlot);
+                sub_82537280(pWriter, &nVal, 4);
+            }
+            ++i;
+        } while (i < nCount);
+    }
+    int nEnd = -1;
+    sub_82537280(pWriter, &nEnd, 4);
+}
+
+extern void sub_825379E0(void* pWriter, const wchar_t* pFmt, ...);   // text replay writer: printf-style
+
+// retail 8240CED0 (PROVISIONAL name): text-mode counterpart of ControlDeviceSlots_WriteReplay_8240CD38.
+void ControlDeviceSlots_WriteReplayText_8240CED0(char* pThis, void* pWriter)
+{
+    int nCount = g_nControlSlotCount_82DE2920;
+    sub_825379E0(pWriter, L"%d\n", 0xB669FD2E);
+    sub_825379E0(pWriter, L"%d\n", (unsigned char)(*(ControlIntFn*)(*(char**)pThis + 0x24))(pThis));
+    unsigned int i = 0;
+    if (nCount != 0)
+    {
+        do
+        {
+            char* pSlot = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+            if ((*(ControlTestFn*)(*(char**)pSlot + 0x10))(pSlot) != 0)
+            {
+                char* pA = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+                char* pB = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+                char* pC = (*(ControlObjAtFn*)(*(char**)pThis + 4))(pThis, i);
+                int nA = (*(ControlIntFn*)(*(char**)pA + 0x24))(pA);
+                int nB = (*(ControlIntFn*)(*(char**)pB + 0x20))(pB);
+                int nC = (*(ControlIntFn*)(*(char**)pC + 8))(pC);
+                sub_825379E0(pWriter, L"%d %d %d %d\r\n", i, nC, nB, nA);
+            }
+            ++i;
+        } while (i < (unsigned int)nCount);
+    }
+    sub_825379E0(pWriter, L"%d ", -1);
+}
+
+// retail 8240D270 (PROVISIONAL name): text-mode counterpart of ControlPadState_WriteReplay_8240D1B8.
+void ControlPadState_WriteReplayText_8240D270(char* pThis, void* pWriter)
+{
+    char* pEntries = (*(char* (**)(char*))(*(char**)pThis + 0x24))(pThis);
+    int nCount = (*(int (**)(char*))(*(char**)pThis + 0x28))(pThis);
+    sub_825379E0(pWriter, L"%d\r\n", nCount);
+    if (pEntries != 0 && nCount != 0)
+    {
+        char* pEntry = pEntries + 4;
+        do
+        {
+            sub_825379E0(pWriter, L"%d %d %d\r\n", *(int*)(pEntry - 4), *(unsigned short*)pEntry, *(int*)(pEntry + 4));
+            --nCount;
+            pEntry += 0xC;
+        } while (nCount != 0);
+    }
+}
+
+extern void sub_82537F20(void* pReader, int* pOut);   // text replay reader: next integer field
+
+// retail 8240D7A0 (PROVISIONAL name): text-mode counterpart of ControlPadState_ReadReplay_8240D6E0.
+void ControlPadState_ReadReplayText_8240D7A0(char* pThis, void* pReader)
+{
+    char* pEntry = pThis + 8;
+    memcpy(pThis + 0x80, pEntry, 0x78);
+    unsigned int i = 0;
+    *(unsigned int*)(pThis + 0xFC) = *(unsigned int*)(pThis + 0xF8);
+    pThis[4] = 0;
+    memset(pEntry, 0, 0x78);
+    *(unsigned int*)(pThis + 0xF8) = 0;
+    int nVal;
+    sub_82537F20(pReader, &nVal);
+    *(int*)(pThis + 0xF8) = nVal;
+    if (nVal != 0)
+    {
+        char* pOut = pThis + 0xC;
+        do
+        {
+            int nB, nC;
+            sub_82537F20(pReader, &nVal);
+            sub_82537F20(pReader, &nC);
+            sub_82537F20(pReader, &nB);
+            ++i;
+            *(int*)(pOut - 4) = nVal & 0xFF;
+            *(unsigned short*)pOut = (unsigned short)nC;
+            *(int*)(pOut + 4) = nB & 0xFF;
+            pOut += 0xC;
+        } while (i < *(unsigned int*)(pThis + 0xF8));
+    }
+}
+
 typedef void (*ControlVoidCall)(char* pObject);
 
 // retail 82412520 (PROVISIONAL name): calls slot 0x14 on all 80 0x18-byte entries at +0xC, then slot 0x1C on each live device's object.
@@ -1105,4 +1251,105 @@ void KeyNameMap_LowerBound_82416878(char** pOut, void* /*pThis*/, void* pKey)
         }
     }
     *pOut = pBest;
+}
+
+// Reader cursor shared by the text-mode (4) and binary-mode (2) replay readers: {stream, owner-specific word}.
+struct sReplayCursor { void* m_pA; void* m_pB; };
+extern int g_nNetState82DE3F90;            // retail 82DE3F90: 2 = replay play (binary), 4 = replay play (text)
+extern char* g_pReplayState_82DE3F94;      // PROVISIONAL name
+extern unsigned char sub_82537E00(sReplayCursor* p);
+extern void sub_82537FF8(sReplayCursor* p, const wchar_t* pKey);
+extern unsigned char sub_82536E78(sReplayCursor* p);
+extern void sub_824123E0(char* pSlot, sReplayCursor* p);
+extern void sub_824120C8(char* pSlot, sReplayCursor* p);
+
+// retail 8240E280 (PROVISIONAL name): reads the four control slots (HasP/HasDC/HasKB/HasDKB) back from a replay
+// stream. Mode 4 reads named fields, mode 2 reads flag bytes; a cleared flag resets the slot.
+void ControlManager_ReadReplaySlots_8240E280(char* pThis)
+{
+    if (g_nNetState82DE3F90 == 2)
+    {
+        sReplayCursor cur;
+        cur.m_pB = *(void**)(g_pReplayState_82DE3F94 + 0x1C);
+        cur.m_pA = *(void**)(pThis + 0x10);
+        if (!sub_82536E78(&cur))
+            return;
+        unsigned char bFlag = 0;
+        ((cReplayBinInReader*)&cur)->ReadForClient(&bFlag, 1);
+        if (bFlag) sub_824120C8(pThis + 0x4B40, &cur);
+        else ((cGameControlManager*)(pThis + 0x4B40))->ResetDeviceSlots();
+        bFlag = 0;
+        ((cReplayBinInReader*)&cur)->ReadForClient(&bFlag, 1);
+        if (bFlag) sub_824120C8(pThis + 0x52D0, &cur);
+        else ((cGameControlManager*)(pThis + 0x52D0))->ResetDeviceSlots();
+        bFlag = 0;
+        ((cReplayBinInReader*)&cur)->ReadForClient(&bFlag, 1);
+        if (bFlag) ControlPadState_ReadReplay_8240D6E0(pThis + 0x5A60, (cReplayBinInReader*)&cur);
+        else (*(void (**)(char*))(*(char**)(pThis + 0x5A60) + 0x10))(pThis + 0x5A60);
+        bFlag = 0;
+        ((cReplayBinInReader*)&cur)->ReadForClient(&bFlag, 1);
+        if (bFlag) ControlPadState_ReadReplay_8240D6E0(pThis + 0x5B60, (cReplayBinInReader*)&cur);
+        else (*(void (**)(char*))(*(char**)(pThis + 0x5B60) + 0x10))(pThis + 0x5B60);
+    }
+    else if (g_nNetState82DE3F90 == 4)
+    {
+        sReplayCursor cur;
+        cur.m_pA = *(void**)(g_pReplayState_82DE3F94 + 0x14);
+        cur.m_pB = *(void**)(pThis + 0x10);
+        if (!sub_82537E00(&cur))
+            return;
+        int nVal;
+        sub_82537FF8(&cur, L"HasP");
+        nVal = 0; sub_82537F20(&cur, &nVal);
+        if (nVal) sub_824123E0(pThis + 0x4B40, &cur);
+        else ((cGameControlManager*)(pThis + 0x4B40))->ResetDeviceSlots();
+        sub_82537FF8(&cur, L"HasDC");
+        nVal = 0; sub_82537F20(&cur, &nVal);
+        if (nVal) sub_824123E0(pThis + 0x52D0, &cur);
+        else ((cGameControlManager*)(pThis + 0x52D0))->ResetDeviceSlots();
+        sub_82537FF8(&cur, L"HasKB");
+        nVal = 0; sub_82537F20(&cur, &nVal);
+        if (nVal) ControlPadState_ReadReplayText_8240D7A0(pThis + 0x5A60, &cur);
+        else (*(void (**)(char*))(*(char**)(pThis + 0x5A60) + 0x10))(pThis + 0x5A60);
+        sub_82537FF8(&cur, L"HasDKB");
+        nVal = 0; sub_82537F20(&cur, &nVal);
+        if (nVal) ControlPadState_ReadReplayText_8240D7A0(pThis + 0x5B60, &cur);
+        else (*(void (**)(char*))(*(char**)(pThis + 0x5B60) + 0x10))(pThis + 0x5B60);
+    }
+}
+
+typedef unsigned int (*ControlCountFn)(char* pList);
+typedef char* (*ControlGetFn)(char* pList, unsigned int nIndex);
+typedef void (*ControlReadFn)(char* pDev, char* pDst, int nFlag);
+
+// retail 8240E970 (PROVISIONAL name): finds the first device (other than the active one, +0x18) whose slot 9 test
+// passes, reads its state into +0x2D20 and makes it active (+0x3C20/+0x3C24). Returns 1 if one was found.
+char ControlManager_FindActiveDevice_8240E970(char* pThis)
+{
+    unsigned int i = 0;
+    if (pThis[0x1C] != 0)
+    {
+        char* pList = *(char**)(pThis + 0x14);
+        if ((*(ControlCountFn*)(*(char**)pList + 8))(pList) != 0)
+        {
+            do
+            {
+                if (*(unsigned int*)(pThis + 0x18) != i)
+                {
+                    pList = *(char**)(pThis + 0x14);
+                    char* pDev = (*(ControlGetFn*)(*(char**)pList + 0xC))(pList, i);
+                    if ((*(ControlTestFn*)(*(char**)pDev + 0x24))(pDev) != 0)
+                    {
+                        (*(ControlReadFn*)(*(char**)pDev + 0x1C))(pDev, pThis + 0x2D20, 0);
+                        *(unsigned int*)(pThis + 0x3C20) = i;
+                        pThis[0x3C24] = 1;
+                        return 1;
+                    }
+                }
+                pList = *(char**)(pThis + 0x14);
+                ++i;
+            } while (i < (*(ControlCountFn*)(*(char**)pList + 8))(pList));
+        }
+    }
+    return 0;
 }

@@ -10,6 +10,7 @@
 #include "../fundamental/Timers.h"
 #include "../savegame/xenon/SG_X_cDLC.h"
 #include "../core/NetVersion.h"
+#include "../savegame/cLoadStream.h"
 
 extern void* XL_SingletonInstance_82459BD8();
 extern void* XL_SingletonInstance_82459848();
@@ -605,6 +606,71 @@ void XL_cSession_QosLookupStart_8241E1A0(char* pThis)
         *(int*)(pThis + 0xc) = 1;
 }
 
+extern void sub_82299000(const wchar_t* pFormat, ...); // debug log
+extern float g_fQosZero_820722DC;    // retail 820722DC
+extern float g_fQosOne_820722CC;     // retail 820722CC
+extern float g_fQosThreshold_82070428; // retail 82070428
+extern float g_fQosWeight_8206F394;  // retail 8206F394
+extern float g_fQosRttScale_820EE19C; // retail 820EE19C
+extern float g_fQosBpsScale_820EE198; // retail 820EE198
+extern float g_fQosFinalScale_820EE194; // retail 820EE194
+
+static __forceinline float QosClamp01(float f)
+{
+    if (f < g_fQosZero_820722DC)
+        return g_fQosZero_820722DC;
+    if (f > g_fQosOne_820722CC)
+        return g_fQosOne_820722CC;
+    return f;
+}
+
+// retail 8241E378: PROVISIONAL name; once the XNQOS lookup (this+0x94) has completed, reads the host's advertised data
+// and scores the connection (packet loss, round trip time, up/down bandwidth)
+void XL_cSession_QosLookupFinish_8241E378(char* pThis)
+{
+    XNQOS* pQos = *(XNQOS**)(pThis + 0x94);
+    if (pQos->cxnqosPending > 0)
+        return;
+    const XNQOSINFO& info = pQos->axnqosinfo[0];
+    if ((info.bFlags & XNET_XNQOSINFO_TARGET_DISABLED) || info.pbData == NULL || info.cbData == 0)
+    {
+        XL_cSession_QosLookupReset_8241E618(pThis);
+        return;
+    }
+    SaveGame::cLoadStream stream(info.pbData, info.cbData);
+    if (stream.StartChunk(NULL) != 0x17)
+    {
+        XL_cSession_QosLookupReset_8241E618(pThis);
+        return;
+    }
+    stream.Read(pThis + 0x48, 4);
+    stream.Read(pThis + 0x38, 4);
+    stream.ReadString(*(Fun_Runtime::cString*)(pThis + 0x1c), 0);
+    stream.Read(pThis + 0x40, 8);
+    stream.EndChunk();
+    sub_82299000(L"End getting QoS data");
+    pQos = *(XNQOS**)(pThis + 0x94);
+    const XNQOSINFO& result = pQos->axnqosinfo[0];
+    float fLoss = g_fQosZero_820722DC;
+    if (result.cProbesXmit != 0)
+        fLoss = (float)result.cProbesRecv / (float)result.cProbesXmit;
+    float fRtt = QosClamp01((float)((int)result.wRttMedInMsecs - 0x1e) * g_fQosRttScale_820EE19C);
+    float fRttScore = g_fQosOne_820722CC - fRtt;
+    float fUp = QosClamp01((float)(unsigned)(result.dwUpBitsPerSec - 0x3000) * g_fQosBpsScale_820EE198);
+    float fDown = QosClamp01((float)(unsigned)(result.dwDnBitsPerSec - 0x3000) * g_fQosBpsScale_820EE198);
+    float fScore = (fDown * g_fQosWeight_8206F394 + fUp * g_fQosWeight_8206F394 + fRttScore + fLoss) * g_fQosFinalScale_820EE194;
+    *(float*)(pThis + 0x14) = fScore;
+    if (!(fRttScore > g_fQosThreshold_82070428))
+        *(float*)(pThis + 0x14) = g_fQosZero_820722DC;
+    *(int*)(pThis + 0x18) = result.wRttMedInMsecs;
+    XL_SingletonInstance_82458CB8();
+    pThis[0x98] = 0;
+    g_nQosBitsInFlight -= 0x1000;
+    pThis[0x10] = 1;
+    pThis[0x11] = 0;
+    *(int*)(pThis + 0xc) = 2;
+}
+
 // retail 8241E2A8: PROVISIONAL name; destructor of the QoS lookup object (cUpdate at +0, ref-counted base at +4)
 void XL_cSession_QosLookupDtor_8241E2A8(char* pThis)
 {
@@ -969,4 +1035,50 @@ void XL_cSession_Refresh_8241D068(char* pThis)
         }
         sub_8241DC90(pThis);
     }
+}
+
+#include "../savegame/cSaveStream.h"
+extern Fun_Runtime::cString* sub_82424FF8(Fun_Runtime::cString* pOut, void* pSrc);   // copy-construct string
+extern unsigned MapErrorCode(int a, int c);                                         // retail 82744B50
+extern void sub_8254D558(SaveGame::cSaveStream* pStream);                           // finalise chunk (checksum/sizes)
+extern int sub_82929480(void* pDst, void* pBuf, unsigned int nSize, int a, int nType);
+extern unsigned char g_QosVersionLo_82DE25DC[4];                                    // +2 = net version halfword
+extern char Vtbl_820ACE34[];
+
+// retail 8241E6F0 (PROVISIONAL name): writes the QoS payload (version, session id, name, XUID) into a chunk 0x17 stream.
+void XL_cSession_WriteQosPayload_8241E6F0(void* pDummy, SaveGame::cSaveStream* pStream)
+{
+    unsigned int nCaps = SaveGame::cDLC::RetInstance()->RetCapabilities();
+    unsigned int nVersion = (nCaps << 16) | 0x8000000 | *(unsigned short*)(g_QosVersionLo_82DE25DC + 2);
+    pStream->WriteValue<unsigned int>(nVersion);
+    unsigned int nId = sub_82459798(*(void**)((char*)XL_SingletonInstance_82459848() + 0x44));
+    pStream->WriteValue<unsigned int>(nId);
+    {
+        Fun_Runtime::cString sName;
+        sub_82424FF8(&sName, (char*)XL_SingletonInstance_82459848() + 4 + 0xE4);
+        pStream->WriteString(sName);
+    }
+    unsigned __int64 nXuid = 0;
+    if (MapErrorCode(*(int*)(sub_823C65A0() + 0x10), (int)&nXuid) != 0)
+        nXuid = 0;
+    pStream->WriteUInt64(nXuid);
+}
+
+// retail 8241DF40 (PROVISIONAL name): QoS listen object ctor; serialises the payload and registers it (type 0xD).
+char* XL_cSession_BeginListenQos_8241DF40(char* pThis, unsigned __int64 nKey)
+{
+    *(unsigned __int64*)(pThis + 8) = nKey;
+    *(char**)pThis = Vtbl_820ACE34;
+    *(int*)(pThis + 4) = 0;
+    sub_82299000(L"Begin listening for QoS requests");
+    SaveGame::cSaveStream stream;
+    stream.StartChunk(0x17);
+    XL_cSession_WriteQosPayload_8241E6F0(pThis, &stream);
+    sub_8254D558(&stream);
+    unsigned int nSize = stream.m_pBuffer ? stream.m_nTotalSize : 0;
+    char* pDst = (char*)Fun_Runtime::AllocateNormal(nSize, 0x10, (eMemType)0);
+    *(char**)(pThis + 0x10) = pDst;
+    memcpy(pDst, stream.m_pBuffer, stream.m_pBuffer ? stream.m_nTotalSize : 0);
+    sub_82929480(pThis + 8, *(void**)(pThis + 0x10), stream.m_pBuffer ? stream.m_nTotalSize : 0, 0, 0xD);
+    return pThis;
 }

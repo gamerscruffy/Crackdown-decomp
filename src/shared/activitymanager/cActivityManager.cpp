@@ -6,10 +6,159 @@
 #include "gameobjectmanager/cSpawner.h"
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "fundamental/Matrix.h"
+#include "fundamental/cRandGen.h"
 #include "commandprocessor/cCommandProcessor.h"
 #include "commandprocessor/cConsoleCommand.h"
 
-extern void sub_821CFDC0(void* pResult, void* pList, void* pNode); // retail 821CFDC0 (std::list erase), declared only
+extern void** sub_821CFDC0(void* pResult, void* pList, void* pNode); // retail 821CFDC0 (std::list erase), declared only
+
+// retail 821313B0 - PROVISIONAL name: true when any entry of the manager's +0x108 list has a +0x14 link whose object
+// (link - 8) answers slot 1 with the same value as the argument's +0x18 sub-object.
+int sub_821313B0(void* pUnused, char* pObject)
+{
+    using Activity::cActivityManager;
+    char* pMgr = (char*)&cActivityManager::RetActivityManager();
+    int* pNode = **(int***)(pMgr + 0x108);
+    for (;;)
+    {
+        pMgr = (char*)&cActivityManager::RetActivityManager();
+        if (*(int**)(pMgr + 0x108) == pNode)
+            break;
+        int nLink = pNode[5];
+        if (nLink != 0 && nLink != 0x20)
+        {
+            void* pSubA = pObject + 0x18;
+            int nA = ((int (*)(void*))(*(void***)pSubA)[1])(pSubA);
+            void* pSubB = (void*)(nLink - 8);
+            int nB = ((int (*)(void*))(*(void***)pSubB)[1])(pSubB);
+            if (nB == nA)
+                return 1;
+        }
+        pNode = (int*)*pNode;
+    }
+    return 0;
+}
+
+extern cRandGen g_RandGen_82DE6D34;             // retail 82DE6D34
+extern void* sub_82133268(void* pObj, int nArg); // retail 82133268, declared only
+
+// retail 82133510 - PROVISIONAL name: gated by flags at +0x41 (bits 6 and 7 both set => nothing), then a 1-in-N random
+// roll (N = ((flags >> 1) & 7) + 1); on success, when flag bit 0 is set, creates the object from +0x38 and notifies it
+// through virtual 0x4C.
+void* sub_82133510(char* p)
+{
+    unsigned char nFlags = *(unsigned char*)(p + 0x41);
+    if ((nFlags & 0x40) == 0 || (nFlags & 0x80) == 0)
+    {
+        unsigned int nOdds = ((nFlags >> 1) & 7) + 1;
+        if (nOdds != 1 && g_RandGen_82DE6D34.Rand(nOdds) != 0)
+            return 0;
+        if ((*(unsigned char*)(p + 0x41) & 1) == 0)
+            return 0;
+        void** pResult = (void**)sub_82133268(p, *(int*)(p + 0x38));
+        if (pResult)
+            ((void (*)(void*, void*))(*(void***)pResult)[0x4C / 4])(pResult, p);
+        return pResult;
+    }
+    return 0;
+}
+
+extern void sub_825B9078(void* pObj, int nArg); // retail 825B9078, declared only
+extern void sub_825B90F8(void* pObj, int nArg); // retail 825B90F8, declared only
+extern Fun_Runtime::cClass* g_pClass_cProp;      // retail 830A771C (cProp.cpp)
+
+// retail 82134620 - PROVISIONAL name: spawns via 82133510 and, when the result is a cProp, installs the two objects held
+// at +0x50/+0x54 into its slots (+0x6D4 + 4*i), activating each (and re-activating when the prop's +0x190 equals
+// +0x198 * +0x194).
+void* sub_82134620(char* p)
+{
+    char* pProp = (char*)sub_82133510(p);
+    if (pProp != 0)
+    {
+        void* pSub = pProp + 0x34;
+        if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cProp) != 0)
+        {
+            for (unsigned int i = 0; (int)i < 2; i++)
+            {
+                void* pItem = *(void**)(p + 0x50 + i * 4);
+                if (pItem != 0)
+                {
+                    int nOff = ((i & 0xFF) + 0x1B5) * 4;
+                    *(void**)(pProp + nOff) = pItem;
+                    sub_825B9078(pItem, 1);
+                    if (*(float*)(pProp + 400) == *(float*)(pProp + 0x198) * *(float*)(pProp + 0x194))
+                        sub_825B90F8(*(void**)(pProp + nOff), 1);
+                }
+            }
+        }
+    }
+    return pProp;
+}
+
+extern Fun_Runtime::cClass* g_pClass_cTrafficLight; // retail 830A7A7C (cTrafficLight.cpp)
+extern void** g_ppUnknownBegin_82DF3D7C;                // retail 82DF3D7C (begin of an array of listener pointers)
+extern void** g_ppUnknownEnd_82DF3D80;                  // retail 82DF3D80 (end of the same array)
+extern void sub_821CE150(void* pListener, long long nValue); // retail 821CE150, declared only
+
+// retail 821341D0 - PROVISIONAL name: spawns via 82134620 and, when the result is a cTrafficLight, copies the 8 bytes at
+// +0x60 into its +0x840, mirrors +0x848 into +0x84C, and notifies every registered listener with the same value.
+void sub_821341D0(char* p)
+{
+    char* pLight = (char*)sub_82134620(p);
+    if (pLight != 0)
+    {
+        void* pSub = pLight + 0x34;
+        if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cTrafficLight) != 0)
+        {
+            *(long long*)(pLight + 0x840) = *(long long*)(p + 0x60);
+            *(int*)(pLight + 0x84C) = *(int*)(pLight + 0x848);
+            void** pEnd = g_ppUnknownEnd_82DF3D80;
+            long long nValue = *(long long*)(p + 0x60);
+            for (void** pIt = g_ppUnknownBegin_82DF3D7C; pEnd != pIt; pIt++)
+                sub_821CE150(*pIt, nValue);
+        }
+    }
+}
+
+// retail 82137270 - PROVISIONAL name: releases a 0x58 x 0x58 table of 8-byte entries (pointer array at +0, count byte at
+// +4): every non-null element is deleted through virtual 8 (arg 1), then the array itself is freed; finally the
+// trailing fields at +0xF200..+0xF210 are cleared.
+void sub_82137270(char* pThis)
+{
+    for (unsigned int i = 0; i < 0x58; i = (i + 1) & 0xFF)
+    {
+        for (unsigned int j = 0; j < 0x58; j = (j + 1) & 0xFF)
+        {
+            char* pEntry = pThis + (i * 0x58 + j) * 8;
+            if (*(unsigned char*)(pEntry + 4) != 0)
+            {
+                void** pIt = *(void***)pEntry;
+                void** pEnd = pIt + *(unsigned char*)(pEntry + 4);
+                for (; pIt != pEnd; pIt++)
+                {
+                    void** pObj = (void**)*pIt;
+                    if (pObj)
+                    {
+                        ((void (*)(void*, int))(*(void***)pObj)[8 / 4])(pObj, 1);
+                        *pIt = 0;
+                    }
+                }
+                if (*(void**)pEntry)
+                {
+                    Fun_Runtime::cMemoryBlock block(*(void**)pEntry, Fun_Runtime::eMemCtorType_None);
+                    block.Deallocate();
+                }
+                *(void**)pEntry = 0;
+                *(unsigned char*)(pEntry + 4) = 0;
+            }
+        }
+    }
+    *(int*)(pThis + 0xF200) = 0;
+    *(int*)(pThis + 0xF204) = 0;
+    *(int*)(pThis + 0xF208) = 0;
+    *(int*)(pThis + 0xF20C) = 0;
+    *(short*)(pThis + 0xF210) = 0;
+}
 
 // retail 82137B68 - PROVISIONAL name: erase from the +4 list every node whose +0x14 is zero
 void sub_82137B68(void* pSlot)
@@ -133,12 +282,71 @@ void Activity::cActivityManager::ActivityManagerMissing()
     ((tSlot40)(*(void***)pManager)[0x40 / 4])(aBuffer, pManager);
 }
 
-extern void sub_821381E8(void* pSet, const wchar_t* pName);   // retail 821381E8: persistence set constructor (named)
 extern int sub_8213A2F8(void* pList, int nCount);             // retail 8213A2F8: allocates a list sentinel node
 extern void sub_82138170(void* pSet, unsigned int nMaximum, int nSlot); // retail 82138170 (cPersistenceSlots::SetMaximum)
 extern char Vtbl_82074DB4[];                                  // retail 82074DB4
 extern char Vtbl_82074DA8[];                                  // retail 82074DA8
 extern char Vtbl_82074DA4[];                                  // retail 82074DA4
+
+extern float g_f820709BC; // retail 820709BC
+// retail 821381E8 - PROVISIONAL name: constructs one persistence set (vtable 82074DA8): two list slots of 0x14 bytes each
+// (vtable 82074DA4, a sentinel node from 8213A2F8) and a default float at +0x2C. The name the caller passes is ignored.
+void cActivityManager_PersistenceSetCtor_821381E8(void* pSetRaw, const wchar_t* pName)
+{
+    char* pSet = (char*)pSetRaw;
+    *(char**)pSet = Vtbl_82074DA8;
+    char* pSlot = pSet + 4;
+    int* pNodeField = (int*)(pSet + 0x10);
+    for (int i = 1; i >= 0; i--)
+    {
+        *(char**)pSlot = Vtbl_82074DA4;
+        int pNode = sub_8213A2F8(pNodeField - 2, 1);
+        if (pNode != 0)
+            *(int*)pNode = pNode;
+        if ((int*)(pNode + 4) != 0)
+            *(int*)(pNode + 4) = pNode;
+        pNodeField[-1] = pNode;
+        pNodeField[0] = 0;
+        pSlot += 0x14;
+        pNodeField[1] = 0;
+        pNodeField += 5;
+    }
+    *(float*)(pSet + 0x2C) = g_f820709BC;
+}
+
+extern void sub_821379C0(void* pSlot);
+extern void sub_8253EFC8(void* pList); // retail 8253EFC8 (std::list<...>::clear)
+extern char Vtbl_820A1B44[];            // retail 820A1B44
+// retail 821380C0 - PROVISIONAL name: persistence set destructor body: runs the slot clean-up over the three slots, then
+// clears and frees both list slots (reverse order) and resets the vtable to the base 820A1B44.
+void cActivityManager_PersistenceSetDtor_821380C0(char* pThis)
+{
+    char* pSlot = pThis + 4;
+    char* pEnd = pSlot + 0x28;
+    *(char**)pThis = Vtbl_82074DA8;
+    while (pSlot != pEnd)
+    {
+        sub_821379C0(pSlot);
+        pSlot += 0x14;
+    }
+    char* pField = pThis + 0x2C + 8;
+    char* pObj = pThis + 0x2C - 0x14;
+    for (int i = 1; i >= 0; i--)
+    {
+        pField -= 0x14;
+        *(char**)pObj = Vtbl_82074DA4;
+        sub_8253EFC8(pField - 4);
+        void* pNode = *(void**)pField;
+        if (pNode)
+        {
+            Fun_Runtime::cMemoryBlock block(pNode, Fun_Runtime::eMemCtorType_ArrayNew);
+            block.Deallocate();
+        }
+        *(void**)pField = 0;
+        pObj -= 0x14;
+    }
+    *(char**)pThis = Vtbl_820A1B44;
+}
 
 // retail 82137D60 - PROVISIONAL name: constructs the persistence settings block (sPersistenceSettings): the "Vehicle" and
 // "SpecialVehicle" sets plus a third set built in place from two list slots, then sets the default maxima
@@ -146,9 +354,9 @@ char* cActivityManager_PersistenceSettingsCtor_82137D60(char* pThis)
 {
     *(char**)pThis = Vtbl_82074DB4;
     char* pSet0 = pThis + 4;
-    sub_821381E8(pSet0, L"Vehicle");
+    cActivityManager_PersistenceSetCtor_821381E8(pSet0, L"Vehicle");
     char* pSet1 = pThis + 0x34;
-    sub_821381E8(pSet1, L"SpecialVehicle");
+    cActivityManager_PersistenceSetCtor_821381E8(pSet1, L"SpecialVehicle");
     char* pSet2 = pThis + 0x64;
     *(char**)pSet2 = Vtbl_82074DA8;
     char* pSlot = pThis + 0x68;
@@ -256,7 +464,6 @@ bool cPersistenceController::IsPositionInside(const Fun_Runtime::Vec3& vPosition
     return false;
 }
 
-extern void sub_821379C0(void* pSlot);
 
 // retail 82137F58 (PROVISIONAL name): runs the slot clean-up 821379C0 over the slot arrays of the three sets (order 0, 2, 1 as retail).
 void sPersistenceSettings::DestroySlots()
@@ -286,5 +493,209 @@ void cActivityManager::Unknown82131A88(::cNonGameBase* pObject, unsigned int nFl
         if ((nFlags & 1) != 0 && (pObject->m_nNGBFlags & 1) != 0)
             pObject->Virtual_68();
     }
+}
+}
+
+extern char g_Vtbl_8207B734[]; // retail 8207B734: vtable of the stack link record built by Unknown82131278
+extern void sub_8252D768(void* pList, void* pWhere, void* pRecord); // retail 8252D768 (list insert)
+
+// retail 821378F0 - PROVISIONAL name: adds an object to a persistence slot. Prunes dead nodes, evicts one entry when the slot is
+// already at its maximum (+0xC count vs +0x10), marks the object (+0xAC = 1) and inserts a stack link record on the object's ring (+0x20)
+// at the front of the slot's list (+4) for the duration of the insert.
+void cPersistenceSlot_AddObject_821378F0(char* pSlot, char* pObject)
+{
+    struct sRecord
+    {
+        void* m_pVtbl;
+        char* m_pNext;
+        char* m_pLink;
+        char* m_pNode;
+    } rec;
+    sub_82137B68(pSlot);
+    if (*(int*)(pSlot + 0xC) == *(int*)(pSlot + 0x10))
+        ClearFlag8C((int)pSlot);
+    char* pNode = pObject + 0x20;
+    *(char*)(pObject + 0xAC) = 1;
+    rec.m_pVtbl = g_Vtbl_8207B734;
+    rec.m_pNode = pNode;
+    if (pNode != 0)
+    {
+        char* pLink = pNode + 4;
+        rec.m_pLink = pLink;
+        rec.m_pNext = *(char**)(pLink + 4);
+        *(void**)(pLink + 4) = &rec;
+        *(void**)(rec.m_pNext + 8) = &rec;
+    }
+    sub_8252D768(pSlot + 4, **(void***)(pSlot + 8), &rec);
+    if (rec.m_pNode != 0)
+    {
+        *(char**)(rec.m_pLink + 4) = rec.m_pNext;
+        *(char**)(rec.m_pNext + 8) = rec.m_pLink;
+    }
+}
+
+extern bool sub_824DDD18(char* pObject);                  // retail 824DDD18
+// retail 82137A40 - PROVISIONAL name: erases from the slot's list (+4, head sentinel at +8) the first node that refers to the object's
+// ring node (object + 0x20, or null for a null object).
+void cPersistenceSlot_Remove_82137A40(char* pSlot, char* pObject)
+{
+    char* pHead = *(char**)(pSlot + 8);
+    char* pNode = *(char**)pHead;
+    while (pNode != pHead)
+    {
+        char* pKey = pObject ? pObject + 0x20 : 0;
+        if (*(char**)(pNode + 0x14) == pKey)
+        {
+            void* aResult[1];
+            sub_821CFDC0(aResult, pSlot + 4, pNode);
+            return;
+        }
+        pNode = *(char**)pNode;
+    }
+}
+
+// retail 82137AE8 - PROVISIONAL name: true when the slot's list (head sentinel at +8) holds a node referring to the object's ring node.
+bool cPersistenceSlot_Contains_82137AE8(char* pSlot, char* pObject)
+{
+    char* pHead = *(char**)(pSlot + 8);
+    char* pNode = *(char**)pHead;
+    while (pNode != pHead)
+    {
+        char* pKey = pObject ? pObject + 0x20 : 0;
+        if (*(char**)(pNode + 0x14) == pKey)
+            return true;
+        pNode = *(char**)pNode;
+    }
+    return false;
+}
+
+// retail 82138280 - PROVISIONAL name: offers an object to a persistence set (vtable 82074DA8; slots at +4 and +0x18, default float +0x2C).
+// Objects whose +0xC40 sub-object has a link at +0xBC are skipped when 824DDD18 is false and virtual 0xC4 is true. Mode 0 stores into slot 0;
+// mode 1 stores into slot 1 only when the object's float +0x180 reaches the set's +0x2C and slot 0 does not accept it; others do nothing.
+void cPersistenceSet_Offer_82138280(char* pSet, char* pObject, unsigned int nMode)
+{
+    char* pLink = *(char**)(*(char**)(pObject + 0xC40) + 0xBC);
+    if (pLink != 0 && pLink - 0x20 != 0)
+    {
+        typedef bool (*tVirt)(void*);
+        if (!sub_824DDD18(pObject) && (*(tVirt**)pObject)[0xC4 / 4](pObject))
+            return;
+    }
+    char* pSlot1 = pSet + 0x18;
+    cPersistenceSlot_Remove_82137A40(pSlot1, pObject);
+    if (nMode >= 1)
+    {
+        if (nMode != 1)
+            return;
+        if (*(float*)(pObject + 0x180) < *(float*)(pSet + 0x2C))
+            return;
+        if (cPersistenceSlot_Contains_82137AE8(pSet + 4, pObject))
+            return;
+        cPersistenceSlot_AddObject_821378F0(pSlot1, pObject);
+        return;
+    }
+    char* pSlot0 = pSet + 4;
+    cPersistenceSlot_Remove_82137A40(pSlot0, pObject);
+    cPersistenceSlot_AddObject_821378F0(pSlot0, pObject);
+}
+
+// retail 82137C80 - PROVISIONAL name: total cost of a persistence slot: its count (+0xC) plus virtual 1 of the sub-object (+0x18) of
+// every object (node +0x14 minus 0x20) in its list (head sentinel at +8).
+float cPersistenceSlot_GetTotalCost_82137C80(char* pSlot)
+{
+    float fTotal = (float)*(unsigned int*)(pSlot + 0xC);
+    char* pHead = *(char**)(pSlot + 8);
+    char* pNode = *(char**)pHead;
+    while (pNode != pHead)
+    {
+        char* pRef = *(char**)(pNode + 0x14);
+        if (pRef != 0 && pRef - 0x20 != 0)
+        {
+            char* pSub = pRef - 0x20 + 0x18;
+            typedef int (*tVirt)(void*);
+            fTotal += (float)(*(tVirt**)pSub)[1](pSub);
+        }
+        pNode = *(char**)pNode;
+    }
+    return fTotal;
+}
+
+extern double SumEntries14(int p); // retail 82138360
+extern const float g_fOne_820722DC;
+
+// retail 82137FE0 (PROVISIONAL name): total cost of all persistence slots: the three slots at +0x68 (stride 0x14, via
+// GetTotalCost) plus the two 0x28-byte entry groups at +0x34 and +0x4.
+float cActivityManager_GetTotalPersistenceCost_82137FE0(char* pThis)
+{
+    char* pSlot = pThis + 0x68;
+    char* pEnd = pSlot + 0x28;
+    float fTotal = g_fOne_820722DC;
+    while (pSlot != pEnd)
+    {
+        fTotal = cPersistenceSlot_GetTotalCost_82137C80(pSlot) + fTotal;
+        pSlot += 0x14;
+    }
+    float fA = (float)SumEntries14((int)(pThis + 0x34));
+    float fB = (float)SumEntries14((int)(pThis + 0x4));
+    return (fA + fB) + fTotal;
+}
+
+namespace Activity
+{
+// retail 82131278 (PROVISIONAL name): inserts the object into the list at +0x104. Builds a stack record that links itself
+// into the object's ring at +0x24 for the duration of the call, then unlinks. Returns 1.
+int cActivityManager::Unknown82131278(char* pObject)
+{
+    struct sRecord
+    {
+        void* m_pVtbl;     // +0x00
+        char* m_pNext;     // +0x04
+        char* m_pLink;     // +0x08
+        char* m_pNode;     // +0x0C
+    } rec;
+    char* pNode = pObject ? pObject + 0x20 : 0;
+    rec.m_pVtbl = g_Vtbl_8207B734;
+    rec.m_pNode = pNode;
+    if (pNode != 0)
+    {
+        char* pLink = pNode + 4;
+        rec.m_pLink = pLink;
+        rec.m_pNext = *(char**)(pLink + 4);
+        *(void**)(pLink + 4) = &rec;
+        *(void**)(rec.m_pNext + 8) = &rec;
+    }
+    char* pThis = (char*)this;
+    sub_8252D768(pThis + 0x104, *(void**)(pThis + 0x108), &rec);
+    if (rec.m_pNode != 0)
+    {
+        *(char**)(rec.m_pLink + 4) = rec.m_pNext;
+        *(char**)(rec.m_pNext + 8) = rec.m_pLink;
+    }
+    return 1;
+}
+}
+
+extern void sub_821398F8(void* pList); // retail 821398F8 (std::list::clear)
+
+namespace Activity
+{
+// retail 82131318 (PROVISIONAL name): deletes every game object still held by the list at +0x104, then clears the list.
+void cActivityManager::Unknown82131318()
+{
+    char* pThis = (char*)this;
+    char* pEnd = *(char**)(pThis + 0x108);
+    for (char** pNode = *(char***)pEnd; pNode != (char**)pEnd; pNode = (char**)*pNode)
+    {
+        char* pMember = pNode[5];
+        if (pMember != 0)
+        {
+            ::cNonGameBase* pObject = (::cNonGameBase*)(pMember - 0x20);
+            if (pObject != 0 && *(int*)((char*)pObject + 0xE0) != 0)
+            {
+                GOM::g_pGameObjectManager->DeleteGameObject(pObject);
+            }
+        }
+    }
+    sub_821398F8(pThis + 0x104);
 }
 }

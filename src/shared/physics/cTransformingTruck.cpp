@@ -95,7 +95,7 @@ void cTransformingTruck::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
-extern char* sub_824BDBA0(void* pMem, GOM::cObjectPrototype* pProto); // retail 824BDBA0 (constructor)
+extern char* cTransformingTruck_Ctor_824BDBA0(void* pMem, GOM::cObjectPrototype* pProto); // retail 824BDBA0 (constructor, defined below)
 
 // retail 82480FE0 (no .pdata): constructs in place and returns the cNonGameBase sub-object at +0x3630.
 cNonGameBase* cTransformingTruck::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
@@ -103,7 +103,7 @@ cNonGameBase* cTransformingTruck::SpawnFromPrototype(GOM::cObjectPrototype* pPro
     char* p = (char*)pMem;
     if (p)
     {
-        p = sub_824BDBA0(p, pProto);
+        p = cTransformingTruck_Ctor_824BDBA0(p, pProto);
         if (p)
         {
             return (cNonGameBase*)(p + 0x3630);
@@ -149,4 +149,113 @@ bool cTransformingTruck::HandleRenderableResources()
     reinterpret_cast<Damage::cDamageMorphManager*>(pSlots[i].m_Morph)->SetMorphAnimTime(fTime);
     *reinterpret_cast<unsigned int*>(pClump + 0x6B8) |= 0x200;
     return true;
+}
+
+// retail 824BDBA0: cTransformingTruck constructor (raw stores; the base chain is unmodelled).
+// The object is built in place; the cNonGameBase sub-object lives at +0x3630.
+extern void sub_82480A18(void* pThis); // retail 82480A18 (base constructor)
+extern void Linear_824CCEB0(void* pThis, GOM::cObjectPrototype* pProto); // retail 824CCEB0
+extern char Vtbl_820B77E8[], Vtbl_820B7838[], Vtbl_820B7E40[], Vtbl_820B7E58[], Vtbl_820B7E70[];
+extern char Vtbl_820B7E78[], Vtbl_820B7E90[], Vtbl_820B7E9C[], Vtbl_820B7ED0[], Vtbl_820B692C[];
+extern char Vtbl_820B57A8[], Vtbl_820B7EDC[];
+extern float g_fOne_820722DC; // retail 820722DC
+extern float g_fUnknown82C626C0; // retail 82C626B0 + 0x10
+extern int g_nObjectCount_82DE40C0; // retail 82DE40C0
+char* cTransformingTruck_Ctor_824BDBA0(void* pMem, GOM::cObjectPrototype* pProto)
+{
+    char* pThis = (char*)pMem;
+    sub_82480A18(pThis);
+    char* pSub = pThis + 0x3630;
+    Linear_824CCEB0(pSub, pProto);
+    float fOne = g_fOne_820722DC;
+    *(void**)pSub = Vtbl_820B7838;
+    *(void**)pThis = Vtbl_820B77E8;
+    *(void**)(pThis + 0x3648) = Vtbl_820B7E40;
+    *(void**)(pThis + 0x3650) = Vtbl_820B7E58;
+    *(void**)(pThis + 0x3664) = Vtbl_820B7E70;
+    *(void**)(pThis + 0x3670) = Vtbl_820B7E78;
+    *(void**)(pThis + 0x37D0) = Vtbl_820B7E90;
+    *(void**)(pThis + 0x3900) = Vtbl_820B7E9C;
+    *(void**)(pThis + 0x3944) = Vtbl_820B7ED0;
+    *(void**)(pThis + 0x3AB0) = Vtbl_820B692C;
+    *(void**)(pThis + 0x3AB4) = Vtbl_820B57A8;
+    *(void**)(pThis + 0x3ABC) = Vtbl_820B7EDC;
+    *(int*)(pThis + 0x53F0) = 0;
+    *(short*)(pThis + 0x53F4) = 0;
+    *(short*)(pThis + 0x53F6) = 0;
+    *(float*)(pThis + 0x54FC) = fOne;
+    *(unsigned char*)(pThis + 0x5500) = 0;
+    {
+        int* pA = (int*)(pThis + 0x53FC);
+        int* pB = (int*)(pThis + 0x54E0);
+        for (int n = 0; n < 5; n++)
+        {
+            *pA = 0;
+            *pB = 0;
+            pA += 2;
+            pB += 1;
+        }
+    }
+    *(float*)(pThis + 0x54F8) = fOne;
+    *(unsigned char*)(pThis + 0x54F4) = 0;
+    *(unsigned char*)(pThis + 0x53F9) = 0;
+    *(unsigned char*)(pThis + 0x53F8) = 0x26;
+    *(unsigned char*)(pThis + 0x5400) = 0x26;
+    *(unsigned char*)(pThis + 0x5408) = 0x26;
+    *(unsigned char*)(pThis + 0x5410) = 0x26;
+    *(unsigned char*)(pThis + 0x5418) = 0x26;
+    *(unsigned char*)(pThis + 0x5401) = 1;
+    *(unsigned char*)(pThis + 0x5409) = 2;
+    *(unsigned char*)(pThis + 0x5411) = 3;
+    *(unsigned char*)(pThis + 0x5419) = 4;
+    *(unsigned char*)(pThis + 0x54D4) = 0;
+    *(float*)(pThis + 0x54D0) = g_fUnknown82C626C0;
+    for (int i = 0; i < 10; i++)
+    {
+        char* p = pThis + 0x5461 + i * 4;
+        p[-1] = 0x29;
+        p[0] = (char)i;
+        *(int*)(p - 0x41) = 0;
+        p[1] = 0x42;
+        if (i >= 5)
+        {
+            p[1] = 0x48;
+        }
+    }
+    for (int i = 0; i < 6; i++)
+    {
+        char* p = pThis + 0x5489 + i * 4;
+        p[-1] = 0x2A;
+        p[0] = (char)i;
+        *(int*)(p - 0x41) = 0;
+        p[1] = 0x42;
+        if (i >= 3)
+        {
+            p[1] = 0x48;
+        }
+    }
+    for (int i = 0; i < 6; i++)
+    {
+        char* p = pThis + 0x54B9 + i * 4;
+        p[-1] = 0x48;
+        p[0] = (char)i;
+    }
+    for (int i = 0; i < 6; i++)
+    {
+        char* p = pThis + 0x54A1 + i * 4;
+        p[-1] = 0x42;
+        p[0] = (char)i;
+    }
+    char* pNew = (char*)operator new(0x18, (eMemType)0x2C,
+        "z:\\rtw\\depts\\prog\\libraries\\shared\\physics\\cTransformingTruck.cpp", 0x7D);
+    if (pNew)
+    {
+        *(float*)(pNew + 8) = fOne;
+        *(float*)(pNew + 4) = fOne;
+        *(int*)(pNew + 0) = 0;
+        *(float*)(pNew + 0x10) = fOne;
+        g_nObjectCount_82DE40C0++;
+    }
+    *(char**)(pThis + 0x54DC) = pNew;
+    return pThis;
 }

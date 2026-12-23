@@ -25,3 +25,29 @@ void objectRender_FixupBuffers_82332930(char* pThis)
     XGOffsetResourceAddress(pIB, pIData);
     *(void**)(*(char**)(pThis + 0xC)) = pIB;
 }
+
+struct sShaderMacro { const char* pName; const char* pDef; };
+extern int sub_825F4518(void* pDevice, const char* pFile, sShaderMacro* pMacros, const char* pEntry, int b, int* pOut);
+extern int sub_825F4708(void* pDevice, const char* pFile, sShaderMacro* pMacros, const char* pEntry, int b, int* pOut);
+
+// retail 8233B428 (PROVISIONAL name): compiles the NGD object vertex and pixel shaders from ObjectShader_NGD.fx. The
+// caller's null-terminated macro list is copied and COMPILE_VS / COMPILE_PS appended as the last real entry.
+int objectRender_CompileNGDShaders_8233B428(int, const sShaderMacro* pMacros, int, int, int* pOutVS, int* pOutPS)
+{
+    sShaderMacro list[8];
+    int n = 0;
+    while (pMacros && (pMacros->pDef || pMacros->pName))
+    {
+        list[n++] = *pMacros;
+        ++pMacros;
+    }
+    void* pDevice = *(void**)(0x83058B00 + 0xB0);
+    list[n].pName = "COMPILE_VS";
+    list[n].pDef = 0;
+    list[n + 1].pName = 0;
+    list[n + 1].pDef = 0;
+    sub_825F4518(pDevice, "game:\\crowd\\shaders\\ObjectShader_NGD.fx", list, "vsMain", 0, pOutVS);
+    list[n].pName = "COMPILE_PS";
+    sub_825F4708(pDevice, "game:\\crowd\\shaders\\ObjectShader_NGD.fx", list, "psMain", 0, pOutPS);
+    return 1;
+}

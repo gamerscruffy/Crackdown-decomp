@@ -550,6 +550,24 @@ void RooftopRace_ResetCountdown_8220B2B0(char* pThis)
     *(float*)(pThis + 0xF8) = g_af82BADDC8[4];
 }
 
+// retail 8220B320 - PROVISIONAL name: shows the localised string 0x54A to the local player, hides the countdown and resets +0xF8
+void RooftopRace_ShowMessage54A_8220B320(char* pThis)
+{
+    if (RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+    {
+        const wchar_t* pText = sub_82381F28(0x54A);
+        if (g_i_82DE28F0 != 0)
+            sub_823FD6A8((void*)g_i_82DE28F0, pText);
+    }
+    char* pHud = (char*)g_i_82DE28F4;
+    if (pHud != 0)
+    {
+        ((void (*)(void*))(*(void***)(pHud + 0x28))[2])(pHud + 0x28);
+        pHud[0xC] = 0;
+    }
+    *(float*)(pThis + 0xF8) = g_af82BADDC8[4];
+}
+
 // retail 8220B3C0 - PROVISIONAL name: shows the localised string 0x555 on the HUD and hides the countdown
 void RooftopRace_ShowGoMessage_8220B3C0(char* pThis)
 {
@@ -561,6 +579,47 @@ void RooftopRace_ShowGoMessage_8220B3C0(char* pThis)
         RooftopRace_HideCountdown_8220B260(*(char**)(pThis + 0x100));
     }
     *(float*)(pThis + 0xF8) = g_f8207092C;
+}
+
+extern char sub_8220C070(char* pRacer); // retail 8220C070, declared only
+
+// retail 8220B758 - PROVISIONAL name: when a racer is removed during the countdown/race, clears the checkpoint icons
+// (the racer's current one, then the first), then runs virtual slot 0x7C with the racer's script host.
+void RooftopRace_OnRacerRemoved_8220B758(char* pThis, char* pRacer)
+{
+    int nZero = 0;
+    if (pRacer[0x1C] == 0 && sub_8220C070(pRacer) != 0 && *(unsigned*)(pThis + 0xEC) > 1)
+    {
+        int nState = *(int*)(pThis + 0xD0);
+        if (nState == 4 || nState == 5)
+        {
+            if (nState == 5)
+            {
+                int nCount = (*(int*)(pThis + 0xD8) == 0) ? nZero : ((*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2);
+                unsigned nIdx = *(unsigned*)(pRacer + 0x24);
+                if ((unsigned)nCount > nIdx)
+                {
+                    char* pCp = (*(char***)(pThis + 0xD8))[nIdx];
+                    if (pCp != 0)
+                    {
+                        pCp[0x44] = (char)nZero;
+                        RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pCp);
+                    }
+                }
+            }
+        }
+        if (*(int*)(pThis + 0xD8) != 0 && ((*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2) != 0)
+        {
+            char* pFirst = **(char***)(pThis + 0xD8);
+            if (pFirst != 0)
+                pFirst[0x44] = (char)nZero;
+            pFirst = **(char***)(pThis + 0xD8);
+            if (pFirst != 0)
+                RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pFirst);
+        }
+    }
+    int pArg = (*(int*)(pRacer + 0xC) != 0) ? *(int*)(pRacer + 0xC) - 0x20 : nZero;
+    ((void (*)(void*, int))(*(void***)pThis)[0x7C / 4])(pThis, pArg);
 }
 
 // retail 8220A018 - PROVISIONAL name: true when pThis is the local player's object
@@ -643,5 +702,283 @@ void RooftopRace_AdvanceRacerTimes_82209D88(char* pThis, float fDelta)
             *(float*)(pThis + 0x12C) = g_af82BADDC8[4];
             sub_82209F20(pThis, pRacer);
         }
+    }
+}
+
+#include "hud/cHud.h"
+extern char* HUD_SingletonInstance_823ECE08();
+extern char* sub_82209D10(char* pThis, char* pArg); // retail 82209D10, declared only
+extern cHud* g_pHud_82DE40A8;                       // retail 82DE40A8 (PROVISIONAL name)
+
+// retail 8220AAA0 - PROVISIONAL name: per-frame race tick; ends the race when the timer passes its limit,
+// otherwise counts the local player's remaining time down and shows it on the HUD
+void RooftopRace_Tick_8220AAA0(char* pThis, float fDelta)
+{
+    RooftopRace_AdvanceRacerTimes_82209D88(pThis, fDelta);
+    float fTotal = fDelta + *(float*)(pThis + 0x108);
+    *(float*)(pThis + 0x104) = fDelta + *(float*)(pThis + 0x104);
+    *(float*)(pThis + 0x108) = fTotal;
+    if (!(fTotal < *(float*)(pThis + 0x114)))
+    {
+        *(int*)(pThis + 0xD0) = 6;
+        ((cScriptHost*)pThis)->NotifyCustomEvent(0x3E9);
+        if (sub_82209D10(pThis, g_pUnknown82DE3F3C) != 0)
+        {
+            sHudMessage msg;
+            msg.nID = 0x1C;
+            msg.nParam = 0;
+            g_pHud_82DE40A8->PostMessage(msg);
+            if (HUD_SingletonInstance_823ECE08()[0x98] == 0)
+                HUD_SingletonInstance_823ECE08()[0x14C] = 0;
+        }
+        ((void (*)(void*))(*(void***)pThis)[0x64 / 4])(pThis);
+    }
+    if (((*(unsigned*)(pThis + 0xEC)) >> 1) < *(unsigned*)(pThis + 0x170))
+    {
+        float fLeft = *(float*)(pThis + 0xF4) - fDelta;
+        *(float*)(pThis + 0xF4) = fLeft;
+        if (!(fLeft > g_af82BADDC8[4]))
+        {
+            *(int*)(pThis + 0xD0) = 6;
+            ((cScriptHost*)pThis)->NotifyCustomEvent(0x3E9);
+            ((void (*)(void*))(*(void***)pThis)[0x70 / 4])(pThis);
+            return;
+        }
+        if (RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+        {
+            int nSeconds = (int)(fLeft + g_af82BADDC8[5]);
+            std::wstring* pText = (std::wstring*)(*(char**)(pThis + 0x100) + 0xC);
+            std::wstring sTemp(sub_82381F28(0x554));
+            pText->assign(sTemp, 0, std::wstring::npos);
+            RooftopRace_ReplaceTokenInt_8220CB48(L"%time%", nSeconds, pText);
+            if (g_i_82DE28F0 != 0)
+                sub_823FD6A8((void*)g_i_82DE28F0, pText->c_str());
+        }
+    }
+    else
+    {
+        *(float*)(pThis + 0xF4) = g_f8207092C;
+    }
+}
+
+// retail 8220A3E0 - PROVISIONAL name: pre-race wait tick; counts the timer at +0xF4 down, shows it to the local player,
+// then moves to state 3 (single racer) or 4 once the timer runs out / enough racers have joined
+void RooftopRace_TickWait_8220A3E0(char* pThis, float fDelta)
+{
+    *(float*)(pThis + 0xF4) = *(float*)(pThis + 0xF4) - fDelta;
+    char* pLocal = RooftopRace_GetLocalPlayer();
+    if (pLocal == 0 || pLocal == pThis)
+    {
+        char* pCfg = *(char**)(pThis + 0x100) + 0xC;
+        const wchar_t* pFmt = (*(unsigned*)(pCfg + 0x18) < 8) ? (const wchar_t*)(pCfg + 4) : *(const wchar_t**)(pCfg + 4);
+        sub_82382228(g_wsz82D333D8, 0x100, pFmt, (int)(g_af82BADDC8[5] + *(float*)(pThis + 0xF4)));
+        if (g_i_82DE28F0 != 0)
+            sub_823FD6A8((void*)g_i_82DE28F0, g_wsz82D333D8);
+    }
+    unsigned nRacers = *(unsigned*)(pThis + 0xEC);
+    if (*(float*)(pThis + 0xF4) > g_af82BADDC8[4])
+    {
+        if (nRacers >= 2)
+        {
+            *(int*)(pThis + 0xD0) = 4;
+            sub_8220A100((cRooftopRaceMission*)pThis, 4);
+        }
+    }
+    else if (nRacers == 1)
+    {
+        *(int*)(pThis + 0xD0) = 3;
+        sub_8220A100((cRooftopRaceMission*)pThis, 3);
+    }
+    else
+    {
+        *(int*)(pThis + 0xD0) = 4;
+        sub_8220A100((cRooftopRaceMission*)pThis, 4);
+    }
+}
+
+extern char* g_pUnknown82DE27E4;                          // retail 82DE27E4 (unmodeled global object)
+extern int Linear_8220C178(int p0, int p1, int p2, int p3); // retail 8220C178 (LinearFuncs3.cpp)
+
+// retail 8220A250 - PROVISIONAL name: enters state 2 (race intro); finds the other player's object and announces
+// the pairing, or falls through to state 4 when there is none / it is already in the local list
+void RooftopRace_EnterIntro_8220A250(char* pThis)
+{
+    typedef int (*tGetId)(void*);
+    void* pLocalList = g_pUnknown82DE23CC;
+    *(float*)(pThis + 0xF4) = *(float*)(pThis + 0x10C);
+    *(int*)(pThis + 0xD0) = 2;
+    int nNode = *(int*)(*(int*)(*(int*)*(int*)(pThis + 0xE8) + 8) + 0xC);
+    char* pFirst = (nNode != 0) ? (char*)(nNode - 0x20) : (char*)0;
+
+    int nSlot = *(int*)(g_pUnknown82DE27E4 + 0x418);
+    char* pSlotA = (nSlot != 0) ? (char*)*(int*)(nSlot + 0x1DC) : (char*)0;
+    char* pIdA = pSlotA + 0x18;
+    int nIdFirst = (*(tGetId**)(pFirst + 0x18))[1](pFirst + 0x18);
+    int nIdA = (*(tGetId**)pIdA)[1](pIdA);
+
+    char* pOther;
+    int nSlot2 = (nIdA == nIdFirst) ? *(int*)(g_pUnknown82DE27E4 + 0x41C) : *(int*)(g_pUnknown82DE27E4 + 0x418);
+    pOther = (nSlot2 != 0) ? (char*)*(int*)(nSlot2 + 0x1DC) : (char*)0;
+
+    if (pOther != 0)
+    {
+        int nIdOther = (*(tGetId**)(pOther + 0x18))[1](pOther + 0x18);
+        if (sub_821FEEF0(pLocalList, nIdOther) == 0)
+        {
+            const char* pNameA = *(char**)(pFirst + 0x1320) ? *(char**)(pFirst + 0x1320) + 0x1A0 : g_RaceMsgSound_82065E90;
+            const char* pNameB = *(char**)(pOther + 0x1320) ? *(char**)(pOther + 0x1320) + 0x1A0 : g_RaceMsgSound_82065E90;
+            char* pStr = pThis + 0x134;
+            int pText = (*(unsigned*)(pStr + 0x18) < 8) ? (int)(pStr + 4) : *(int*)(pStr + 4);
+            Linear_8220C178(*(int*)(pThis + 0x100), pText, (int)pNameA, (int)pNameB);
+            return;
+        }
+    }
+    *(int*)(pThis + 0xD0) = 4;
+    sub_8220A100((cRooftopRaceMission*)pThis, 4);
+}
+
+// retail 82208FD0 - PROVISIONAL name: cScriptHost::OnEvent override. When the event's checkpoint matches the first
+// checkpoint of this race it forwards to virtual slot 0x48/0x4C (chosen by the event flag at +0x50);
+// otherwise, in state 5, virtual slot 0x44 may consume it before the base handler runs.
+bool RooftopRace_OnEvent_82208FD0(char* pThis, char* pEvent)
+{
+    if (*(int*)(pThis + 0xD8) != 0 && ((*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2) != 0)
+    {
+        int nFirst = **(int**)(pThis + 0xD8);
+        int bMatch = 0;
+        int nCp = (nFirst != 0) ? *(int*)(nFirst + 4) : 0;
+        if (nCp != 0 && *(int*)(nCp + 0x34) == *(int*)(*(int*)(pEvent + 0x3C) + 0x34))
+            bMatch = 1;
+        if (bMatch != 0)
+        {
+            int nArgSrc = *(int*)(pEvent + 0x4C);
+            int pArg = (nArgSrc != 0) ? nArgSrc - 0x20 : 0;
+            void** vtbl = *(void***)pThis;
+            if (pEvent[0x50] != 0)
+                return ((bool (*)(void*, int))vtbl[0x48 / 4])(pThis, pArg);
+            return ((bool (*)(void*, int))vtbl[0x4C / 4])(pThis, pArg);
+        }
+    }
+    if (*(int*)(pThis + 0xD0) == 5)
+    {
+        if (((bool (*)(void*, void*))(*(void***)pThis)[0x44 / 4])(pThis, pEvent))
+            return true;
+    }
+    return ((cScriptHost*)pThis)->cScriptHost::OnEvent((cScriptHost*)pEvent);
+}
+
+extern char sub_8220A098(char* pThis, char* pArg); // retail 8220A098, declared only
+
+// retail 8220AEC8 - PROVISIONAL name: racer-event handler; in the idle/countdown states runs virtual slot 0x58 with
+// the racer's host, and when the local player finishes in state 5 decrements the remaining-racer counter at +0x170
+void RooftopRace_OnRacerEvent_8220AEC8(char* pThis, char* pRacer)
+{
+    typedef int (*tGetId)(void*);
+    int nState = *(int*)(pThis + 0xD0);
+    if (nState == 4 || nState == 2 || nState == 3 || nState == 1 || nState == 0)
+    {
+        void** vtbl = *(void***)pThis;
+        char* pArg = sub_82209D10(pThis, pRacer);
+        ((void (*)(void*, char*))vtbl[0x58 / 4])(pThis, pArg);
+    }
+    int nId = (*(tGetId**)(pRacer + 0x18))[1](pRacer + 0x18);
+    char* pLocal = sub_821FEEF0(g_pUnknown82DE23CC, nId);
+    if (pLocal != 0 && pLocal == pThis && *(int*)(pThis + 0xD0) == 5)
+    {
+        if (sub_8220A098(pThis, sub_82209D10(pThis, pRacer)) != 0)
+        {
+            unsigned nLeft = *(unsigned*)(pThis + 0x170);
+            if (nLeft != 0)
+            {
+                unsigned nHalf = *(unsigned*)(pThis + 0xEC) >> 1;
+                *(unsigned*)(pThis + 0x170) = nLeft - 1;
+                if (nHalf < nLeft && !(nHalf < nLeft - 1) && RooftopRace_IsLocalPlayer_8220A018(pThis) != 0)
+                {
+                    const wchar_t* pText = sub_82381F28(0x556);
+                    if (g_i_82DE28F0 != 0)
+                        sub_823FD6A8((void*)g_i_82DE28F0, pText);
+                }
+            }
+        }
+    }
+}
+
+extern void* cAllocator_Allocate_821FA238(void* pThis, unsigned n); // cAllocatorInstances.cpp
+extern float g_af82BADDC8[];                   // retail 82BADDC8
+extern float g_f8207092C, g_f8207094C, g_f82071A84, g_f820722D0, g_f82072204, g_f820722DC; // retail 8207092C / 8207094C / 82071A84 / 820722D0 / 82072204 / 820722DC
+extern char* g_pUnknown82DE2674;               // retail 82DE2674 (unmodeled global object)
+extern char g_aMissionTable_82D33620[0x68];    // cMissionManager.cpp
+extern int g_aMissionCounts_82D33614[3];       // cMissionManager.cpp
+
+// retail 822084E0: raw offsets (the class is only partly modeled). Fields: +0xD0 = 1, list at +0xE4 (sentinel node from the allocator), floats at +0xF8..+0x12C, race id at +0x124, flags at +0x130 (bit 0 = the 'unlocked' variant), name string at +0x134 looked up from the 82DE23CC object by race id (default text 82065E90 when absent).
+cRooftopRaceMission::cRooftopRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5, int n6)
+    : cMission(nUnknown28, pName, nUnknownA4, pInfoName)
+{
+    char* pThis = (char*)this;
+    *(int*)(pThis + 0xD0) = 1;
+    *(int*)(pThis + 0xD8) = 0;
+    *(int*)(pThis + 0xDC) = 0;
+    *(int*)(pThis + 0xE0) = 0;
+    int* pNode = (int*)cAllocator_Allocate_821FA238(pThis + 0xE4, 1);
+    if (pNode)
+    {
+        *pNode = (int)pNode;
+        pNode[1] = (int)pNode;
+    }
+    *(int**)(pThis + 0xE8) = pNode;
+    *(int*)(pThis + 0xEC) = 0;
+    pThis[0xF0] = 0;
+    *(int*)(pThis + 0x100) = 0;
+    *(float*)(pThis + 0xF8) = g_af82BADDC8[4];
+    *(float*)(pThis + 0x104) = g_af82BADDC8[4];
+    pThis[0x118] = 0;
+    *(float*)(pThis + 0x108) = g_af82BADDC8[4];
+    *(float*)(pThis + 0x10C) = g_f8207092C;
+    *(float*)(pThis + 0x110) = g_f8207094C;
+    *(float*)(pThis + 0x114) = g_f82071A84;
+    *(int*)(pThis + 0x130) = n6;
+    *(float*)(pThis + 0x11C) = g_af82BADDC8[4];
+    *(float*)(pThis + 0x12C) = g_f82072204;
+    new (pThis + 0x134) std::string();
+    *(float*)(pThis + 0x168) = g_f820722DC;
+    pThis[0x150] = 1;
+    *(long long*)(pThis + 0x158) = 0;
+    *(long long*)(pThis + 0x160) = 0;
+    pThis[0x16C] = 0;
+    char* pManager = *(char**)&g_pUnknown82DE23CC;
+    *(int*)(pThis + 0x170) = 0;
+    *(int*)(pThis + 0x124) = n5;
+    *(float*)(pThis + 0x128) = (float)*(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20) * g_f820722D0;
+
+    // look up the race's name in the hash bucket of the manager object
+    const char* pText = "";
+    for (int* pEntry = *(int**)(pManager + 0xC0 + (*(unsigned*)(pManager + 0xC0 + 0x2524) & n5) * 20 + 0x1128); pEntry; pEntry = (int*)pEntry[1])
+    {
+        if (pEntry[2] == n5)
+        {
+            char* pStr = (char*)pEntry + 0x18 + 8;
+            pText = *(unsigned*)(pStr + 0x18) < 8 ? pStr + 4 : *(const char**)(pStr + 4);
+            break;
+        }
+    }
+    ((std::string*)(pThis + 0x134))->assign(std::string(pText), 0, std::string::npos);
+    if (n6 & 1)
+    {
+        *(int*)(pManager + (n5 + 0x12CC) * 4) = 2;
+    }
+    else
+    {
+        *(int*)(pManager + (n5 + 0x12CC) * 4) = 1;
+    }
+    pManager[0x4C00] = 0;
+    if (n6 & 1)
+    {
+        g_aMissionCounts_82D33614[2]++;
+        ((int*)g_aMissionTable_82D33620)[n5] = 2;
+    }
+    else
+    {
+        g_aMissionCounts_82D33614[1]++;
+        ((int*)g_aMissionTable_82D33620)[n5] = 1;
     }
 }

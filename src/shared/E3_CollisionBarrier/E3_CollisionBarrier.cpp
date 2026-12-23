@@ -115,3 +115,63 @@ cGlassWall::cGlassWall(const RWS::CAttributePacket& attr)
     *(int*)(p + 0x7c) = 0;
     *(int*)(p + 0x80) = 0;
 }
+
+extern char* g_p82DE2674;                          // retail 82DE2674 (global object, vslot 0x170 returns a byte compared against +0x86)
+extern void sub_82351470(void* pWall);             // retail 82351470
+extern void sub_82351B48(void* pWall);             // retail 82351B48
+
+// retail 823510D8 (PROVISIONAL name): event-handler callback on the CEventHandler sub-object at +0x18 of cGlassWall.
+// Runs only for the message id g_8307100C while the global's virtual 0x170 result equals the byte at handler+0x86.
+void cGlassWall_OnEvent_823510D8(char* pHandler, int* pMsg)
+{
+    if (*pMsg != g_8307100C)
+        return;
+    if (g_p82DE2674 == 0)
+        return;
+    typedef int (*tFn)(void*);
+    int nVal = (*(tFn**)g_p82DE2674)[0x170 / 4](g_p82DE2674);
+    if (nVal != *(unsigned char*)(pHandler + 0x86))
+        return;
+    char* pWall = pHandler - 0x18;
+    sub_82351470(pWall);
+    sub_82351B48(pWall);
+}
+
+extern char* g_p82DE2638;                           // retail 82DE2638 (current cGlassWall instance)
+extern char Vtbl_82075144[];                        // retail 82075144
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (CEventHandler::UnlinkMsg)
+extern void sub_8270E458(void* pBase);              // retail 8270E458
+extern void D3DResource_Release(void* pRes);        // retail D3D resource release
+
+// retail 82350E20 (PROVISIONAL name): destructor body. Releases the four D3D resources (+0x68,+0x6C,+0x74,+0x78) and frees the
+// two buffers (+0x7C,+0x80), unlinks the event handler (+0x18) and clears the global instance pointer.
+void cGlassWall_DtorBody_82350E20(char* pThis)
+{
+    char* pHandler = pThis + 0x18;
+    *(char**)pThis = Vtbl_82097828;
+    *(char**)pHandler = Vtbl_82097864;
+    pThis[0x72] = 0;
+    if (g_p82DE2638 == pThis)
+        g_p82DE2638 = 0;
+    pThis[0x70] = 0;
+    sub_827101E0(pHandler, &g_8307100C);
+    if (*(void**)(pThis + 0x68)) { D3DResource_Release(*(void**)(pThis + 0x68)); *(int*)(pThis + 0x68) = 0; }
+    if (*(void**)(pThis + 0x6C)) { D3DResource_Release(*(void**)(pThis + 0x6C)); *(int*)(pThis + 0x6C) = 0; }
+    if (*(void**)(pThis + 0x74)) { D3DResource_Release(*(void**)(pThis + 0x74)); *(int*)(pThis + 0x74) = 0; }
+    if (*(void**)(pThis + 0x78)) { D3DResource_Release(*(void**)(pThis + 0x78)); *(int*)(pThis + 0x78) = 0; }
+    if (*(void**)(pThis + 0x7C))
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pThis + 0x7C), Fun_Runtime::eMemCtorType_ArrayNew);
+        block.Deallocate();
+        *(int*)(pThis + 0x7C) = 0;
+    }
+    if (*(void**)(pThis + 0x80))
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pThis + 0x80), Fun_Runtime::eMemCtorType_ArrayNew);
+        block.Deallocate();
+        *(int*)(pThis + 0x80) = 0;
+    }
+    *(char**)pHandler = Vtbl_82080E3C;
+    *(char**)pThis = Vtbl_82075144;
+    sub_8270E458(pThis + 8);
+}

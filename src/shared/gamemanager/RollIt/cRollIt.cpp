@@ -50,3 +50,25 @@ void cRollIt::InitGameTimer() // retail 8238E9F0
     m_pGameTimer->m_nState = 0;
     m_bFlag1DB = true;
 }
+
+extern int g_nStrcmpMatch_8306F504;   // retail 8306F504 (compared against the inline strcmp difference)
+extern unsigned int g_nTraitType_830A771C; // retail 830A771C
+
+// retail 8238EB08 (PROVISIONAL name): when an entity with the slammer trait is added, remembers it as the red (+0x2C4)
+// or blue (+0x2C8) slammer by its prototype name.
+void cRollIt_RegisterSlammer_8238EB08(cRollIt* pThis, char* pEntity)
+{
+    char* pTrait = pEntity + 0x34;
+    typedef unsigned char (*tHasTrait)(void*, unsigned int);
+    if (!(*(tHasTrait**)pTrait)[1](pTrait, g_nTraitType_830A771C))
+        return;
+    typedef const char* (*tGetName)(void*);
+    char* pProto = *(char**)(pEntity + 0x98);
+    const char* pName = pProto ? *(const char**)(pProto + 0x34) : (*(tGetName**)pEntity)[0x2C / 4](pEntity);
+    if (strcmp(pName, "PROP_RedSlammer") == g_nStrcmpMatch_8306F504)
+        pThis->m_nUnknown2C4 = (int)pEntity;
+    pProto = *(char**)(pEntity + 0x98);
+    pName = pProto ? *(const char**)(pProto + 0x34) : (*(tGetName**)pEntity)[0x2C / 4](pEntity);
+    if (strcmp(pName, "PROP_BlueSlammer") == g_nStrcmpMatch_8306F504)
+        pThis->m_nUnknown2C8 = (int)pEntity;
+}

@@ -598,3 +598,36 @@ void cProp::GetBounds2(float* pOut)
     pOut[5] = box[5];
     pOut[6] = box[6];
 }
+
+extern void sub_8234D578(char* pThis);
+extern void sub_82348540(char* pThis);
+extern void sub_8236ABF8(char* pThis);
+extern void sub_82485308(char* pThis);
+
+// retail 825171E0 (PROVISIONAL name): cProp destructor body. Resets every vtable slot of the multiple-inheritance
+// layout to cProp's tables, tears down the members at +0x4A4/+0x498/+0x48C, then chains to the base destructor.
+void cProp_DtorBody_825171E0(char* pThis)
+{
+    *(void**)(pThis + 0x00) = (void*)0x820BE4D0;
+    *(void**)(pThis + 0x20) = (void*)0x820BE958;
+    *(void**)(pThis + 0x18) = (void*)0x820BE940;
+    *(void**)(pThis + 0x2D0) = (void*)0x820BE99C;
+    *(void**)(pThis + 0x34) = (void*)0x820BE970;
+    *(void**)(pThis + 0x40) = (void*)0x820BE978;
+    *(void**)(pThis + 0x1A0) = (void*)0x820BE990;
+    *(void**)(pThis + 0x314) = (void*)0x820BE9D0;
+    *(void**)(pThis + 0x480) = (void*)0x820C35FC;
+    *(void**)(pThis + 0x484) = (void*)0x820C5FFC;
+    *(void**)(pThis + 0x48C) = (void*)0x820BE9DC;
+    *(int*)(pThis + 0x6D4) = 0;
+    *(int*)(pThis + 0x6D8) = 0;
+    *(void**)(pThis + 0x638) = (void*)0x82096E80;
+    *(void**)(pThis + 0x524) = (void*)0x82096FA4;
+    sub_8234D578(pThis + 0x524);
+    *(void**)(pThis + 0x498) = (void*)0x82096EB4;
+    sub_82348540(pThis + 0x498);
+    *(void**)(pThis + 0x48C) = (void*)0x8209AA00;
+    sub_8236ABF8(pThis + 0x48C);
+    *(void**)(pThis + 0x484) = (void*)0x8207BEA8;
+    sub_82485308(pThis);
+}
