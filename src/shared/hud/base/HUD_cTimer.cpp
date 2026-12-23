@@ -34,6 +34,59 @@ static __forceinline void InitTimer(char* pThis, unsigned pOwner, void (*pFunc)(
     *(char*)(pThis + 4) = 1;
 }
 
+extern char Vtbl_820A7AE8[];
+extern char Vtbl_820A7AF0[];
+extern void HUDTimerCallback_823F0CA8();
+extern void HUDTimerCallback_823F0CB0();
+extern void HUDTimerInit_823F0CB8(char* pOwner);
+
+static __forceinline void InitTimerSlot3(char* pThis, unsigned pOwner, char* pVtbl, void (*pFunc)(), int nLine, int nOffset)
+{
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + nOffset), 0);
+    sHUDTimerCallback* pRaw = (sHUDTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", nLine) char[0xC];
+    sHUDTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = pOwner;
+        pRaw->m_pFunc = pFunc;
+        pRaw->m_pVtbl = pVtbl;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + nOffset), (char*)pCallback);
+}
+
+static __forceinline void InitTimer3(char* pThis, unsigned pOwner, void (*pFunc0)(), void (*pFunc1)(), void (*pFunc2)())
+{
+    InitTimerSlot3(pThis, pOwner, Vtbl_820A7AE8, pFunc0, 0x288, 8);
+    InitTimerSlot3(pThis, pOwner, Vtbl_820A7AF0, pFunc1, 0x28C, 0x10);
+    InitTimerSlot3(pThis, pOwner, Vtbl_820A7AFC, pFunc2, 0x290, 0x18);
+    *(float*)(pThis + 0x20) = 1.0f;
+    *(float*)(pThis + 0x24) = 2.0f;
+    *(int*)(pThis + 0x28) = 0;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 0x30) = now.QuadPart;
+    *(char*)(pThis + 4) = 1;
+}
+
+extern void HUDTimerCallback_823E9B58();
+extern void HUDTimerCallback_823E9B60();
+extern void sub_821E03D0();
+
+// retail 82403E60 (PROVISIONAL name): three-slot timer init (+8 vtbl 820A7AE8, +0x10 vtbl 820A7AF0, +0x18 vtbl 820A7AFC; lines 0x288/0x28C/0x290), parameters 1.0/2.0/0 at +0x20..+0x28.
+void HUDTimerInit_82403E60(char* pThis, unsigned pOwner)
+{
+    InitTimer3(pThis, pOwner, HUDTimerCallback_823F0CA8, HUDTimerCallback_823F0CB0, (void (*)())(unsigned)HUDTimerInit_823F0CB8);
+}
+
+// retail 82403FF8 (PROVISIONAL name): same three-slot timer init used by HUDMapTimer_Init (the existing call there passes the callbacks, which retail has baked in).
+void HUDTimerInit_82403FF8(char* pThis, unsigned pOwner)
+{
+    InitTimer3(pThis, pOwner, HUDTimerCallback_823E9B58, HUDTimerCallback_823E9B60, sub_821E03D0);
+}
+
 // retail 82404440
 void HUDTimerInit_82404440(char* pThis, unsigned pOwner) { InitTimer(pThis, pOwner, HUDTimerCallback_823FB248, 20.0f); }
 
@@ -188,6 +241,7 @@ extern void HUDTimerCallback_823E3688();
 void HUDTimerInit_824060A8(char* pThis, unsigned pOwner, int, int) { InitTimer2<true>(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823E3680, (void (*)())(unsigned)HUDTimerCallback_823E3688, 0.3f); }
 
 extern char Vtbl_820A7AE8[];
+extern char Vtbl_820A7AF0[];
 extern void HUDTimerCallback_823E8888();
 extern void HUDTimerCallback_823E88E0();
 extern void HUDTimerCallback_823E7480();
@@ -272,11 +326,58 @@ static __forceinline void InitTimer4(char* pThis, unsigned pOwner, void (*pFunc0
     *(char*)(pThis + 4) = 1;
 }
 
+extern void HUDTimerCallback_823F7CC8();
+extern void HUDTimerCallback_823F7CD0();
+
+// retail 82404668 (r5/r6 unused)
+void HUDTimerInit_82404668(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0, float f1) { InitTimer4(pThis, pOwner, HUDTimerCallback_823F7CC8, HUDTimerCallback_823F7CD0, pFunc2, f0, f1); }
+
 // retail 82405920 (r5/r6 unused)
 void HUDTimerInit_82405920(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823DA560, (void (*)())(unsigned)HUDTimerCallback_823DA298, pFunc2, f0, 2.0f); }
 
 // retail 82405C10 (r5/r6 unused)
 void HUDTimerInit_82405C10(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823F1C60, (void (*)())(unsigned)HUDTimerCallback_823F1C68, pFunc2, f0, 3.3333333f); }
+
+extern void HUDTimerCallback_823E3548();
+
+// retail 82405F18
+void HUDTimerInit_82405F18(char* pThis, unsigned pOwner, void (*pFunc1)(), void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, HUDTimerCallback_823E3548, pFunc1, pFunc2, f0, 2.0f); }
+
+// retail 824065A8
+void HUDTimerInit_824065A8(char* pThis, unsigned pOwner, void (*pFunc0)(), void (*pFunc1)(), void (*pFunc2)(), float f0, float f1) { InitTimer4(pThis, pOwner, pFunc0, pFunc1, pFunc2, f0, f1); }
+
+// two callbacks (slots +0x8/+0x10, lines 0x2CE/0x2CF), floats at +0x38/+0x3C, start time at +0x40; then the clock object (+0xC) is queried (vslot 1), the optional object at +0x2C is notified and the object at +0x14 receives the value (vslot 1)
+static __forceinline void InitTimer2(char* pThis, unsigned pOwner0, unsigned pOwner1, void (*pFunc0)(), void (*pFunc1)(), float f0, float f1)
+{
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x8), (char*)MakeTimerCallback(pOwner0, pFunc0, Vtbl_820A7AE8, 0x2CE));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x10), (char*)MakeTimerCallback(pOwner1, pFunc1, Vtbl_820A7AF0, 0x2CF));
+    *(float*)(pThis + 0x38) = f0;
+    *(float*)(pThis + 0x3C) = f1;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    *(long long*)(pThis + 0x40) = now.QuadPart;
+    char* pClock = *(char**)(pThis + 0xC);
+    *(float*)(pThis + 0x48) = (*(float (**)(char*))(*(char**)pClock + 4))(pClock);
+    char* pNotify = *(char**)(pThis + 0x2C);
+    if (pNotify != 0)
+        (*(void (**)(char*))(*(char**)pNotify + 4))(pNotify);
+    char* pSink = *(char**)(pThis + 0x14);
+    (*(void (**)(char*, float))(*(char**)pSink + 4))(pSink, *(float*)(pThis + 0x48));
+    *(int*)(pThis + 0x4C) = 1;
+    *(char*)(pThis + 0x50) = 1;
+    *(char*)(pThis + 4) = 1;
+}
+
+extern void HUDTimerCallback_823F0640();
+extern void HUDTimerCallback_823EF950();
+extern void HUDTimerCallback_823F0660();
+extern void HUDTimerCallback_823EFA80();
+
+// retail 824087F8 (r5/r7 unused)
+void HUDTimerInit_824087F8(char* pThis, unsigned pOwner0, int, unsigned pOwner1, int, float f0, float f1) { InitTimer2(pThis, pOwner0, pOwner1, HUDTimerCallback_823F0640, HUDTimerCallback_823EF950, f0, f1); }
+
+// retail 82408950 (r5/r7 unused)
+void HUDTimerInit_82408950(char* pThis, unsigned pOwner0, int, unsigned pOwner1, int, float f0, float f1) { InitTimer2(pThis, pOwner0, pOwner1, HUDTimerCallback_823F0660, HUDTimerCallback_823EFA80, f0, f1); }
 
 extern void HUDTimerCallback_823F0E70();
 
@@ -999,4 +1100,111 @@ char* HUDElementGetSlot_823DD510(int nIndex)
         g_pHUDElementSlots_835AA7E8[nIndex] = 0;
     }
     return g_pHUDElementSlots_835AA7E8[nIndex];
+}
+
+extern void HUDTimerCallback_823E5568();
+extern void HUDTimerCallback_823E4260();
+extern void HUDTimerCallback_82299000();
+extern void HUDTimerCallback_823E42D8();
+extern void HUDTimerCallback_823E4338();
+
+// retail 824061B0 (r5 unused): six callback slots (+8..+0x30), two floats, start time and one-shot priming of the slot objects
+void HUDTimerInit_824061B0(char* pThis, unsigned pOwner, int, unsigned pOwner2)
+{
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x8), (char*)MakeTimerCallback(pOwner, HUDTimerCallback_823E5568, Vtbl_820A7AE8, 0x2CE));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x10), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823E4260, Vtbl_820A7AF0, 0x2CF));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x18), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_82299000, Vtbl_820A7AFC, 0x2D1));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x20), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_82299000, Vtbl_820A7AFC, 0x2D3));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x28), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823E42D8, Vtbl_820A7AFC, 0x2D5));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x30), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823E4338, Vtbl_820A7AFC, 0x2D7));
+    *(float*)(pThis + 0x38) = 10.0f;
+    *(float*)(pThis + 0x3C) = 0.5f;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now); // retail 827438A0
+    *(long long*)(pThis + 0x40) = now.QuadPart;
+    char* pSlotC = *(char**)(pThis + 0xC);
+    *(float*)(pThis + 0x48) = ((float (*)(char*))(*(void***)pSlotC)[1])(pSlotC);
+    char* pSlot2C = *(char**)(pThis + 0x2C);
+    if (pSlot2C)
+        ((void (*)(char*))(*(void***)pSlot2C)[1])(pSlot2C);
+    char* pSlot14 = *(char**)(pThis + 0x14);
+    ((void (*)(char*, float))(*(void***)pSlot14)[1])(pSlot14, *(float*)(pThis + 0x48));
+    *(int*)(pThis + 0x4C) = 1;
+    *(char*)(pThis + 0x50) = 1;
+    *(char*)(pThis + 4) = 1;
+}
+
+extern void HUDTimerCallback_823DBF08();
+extern void HUDTimerCallback_823DBAB0();
+extern void HUDTimerCallback_823DB880();
+extern void HUDTimerCallback_823DB908();
+
+// retail 82407650 (r5 unused): same layout as 824061B0 with the skills-bar callbacks, floats 50.0 / 0.0
+void HUDTimerInit_82407650(char* pThis, unsigned pOwner, int, unsigned pOwner2)
+{
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x8), (char*)MakeTimerCallback(pOwner, HUDTimerCallback_823DBF08, Vtbl_820A7AE8, 0x2CE));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x10), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DBAB0, Vtbl_820A7AF0, 0x2CF));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x18), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DB880, Vtbl_820A7AFC, 0x2D1));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x20), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DB908, Vtbl_820A7AFC, 0x2D3));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x28), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DB880, Vtbl_820A7AFC, 0x2D5));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x30), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DB908, Vtbl_820A7AFC, 0x2D7));
+    *(float*)(pThis + 0x38) = 50.0f;
+    *(float*)(pThis + 0x3C) = 0.0f;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now); // retail 827438A0
+    *(long long*)(pThis + 0x40) = now.QuadPart;
+    char* pSlotC = *(char**)(pThis + 0xC);
+    *(float*)(pThis + 0x48) = ((float (*)(char*))(*(void***)pSlotC)[1])(pSlotC);
+    char* pSlot2C = *(char**)(pThis + 0x2C);
+    if (pSlot2C)
+        ((void (*)(char*))(*(void***)pSlot2C)[1])(pSlot2C);
+    char* pSlot14 = *(char**)(pThis + 0x14);
+    ((void (*)(char*, float))(*(void***)pSlot14)[1])(pSlot14, *(float*)(pThis + 0x48));
+    *(int*)(pThis + 0x4C) = 1;
+    *(char*)(pThis + 0x50) = 1;
+    *(char*)(pThis + 4) = 1;
+}
+
+extern float g_f82DE2670;      // QueryPerformanceCounter tick -> seconds
+extern float g_f82070528;      // minimum elapsed time before an update
+extern float g_f820722DC;      // 0.0f
+
+// retail 823D6AB8 (PROVISIONAL name): eases the value of the object at +0x14 towards the value read from the object at +0xC.
+void HUDTimer_Update_823D6AB8(char* pThis)
+{
+    if (pThis[4] == 0)
+        return;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    long long nNow = now.QuadPart;
+    float fElapsed = (float)(unsigned long long)(nNow - *(long long*)(pThis + 0x30)) * g_f82DE2670;
+    if (!(fElapsed > g_f82070528))
+        return;
+    *(long long*)(pThis + 0x30) = nNow;
+    void* pSource = *(void**)(pThis + 0xC);
+    float fCur = ((float (*)(void*))(*(void***)pSource)[4 / 4])(pSource);
+    float fSpeed = *(float*)(pThis + 0x24);
+    float fLimit = *(float*)(pThis + 0x28);
+    float fStep = fSpeed * fElapsed;
+    if (fLimit != g_f820722DC)
+    {
+        float fRatio = fabsf(fCur - *(float*)(pThis + 0x20)) / fabsf(fLimit - fElapsed);
+        if (!(fSpeed >= fRatio))
+            fStep = fRatio * fElapsed;
+    }
+    float fStart = *(float*)(pThis + 0x20);
+    void* pTarget = *(void**)(pThis + 0x14);
+    if (fabsf(fCur - fStart) > fStep)
+    {
+        float fNew = fStart >= fCur ? fStep + fCur : fCur - fStep;
+        ((void (*)(void*, float))(*(void***)pTarget)[4 / 4])(pTarget, fNew);
+    }
+    else
+    {
+        ((void (*)(void*, float))(*(void***)pTarget)[4 / 4])(pTarget, fStart);
+        ((void (*)(void*))(*(void***)pThis)[8 / 4])(pThis);
+        void* pDone = *(void**)(pThis + 0x1C);
+        if (pDone != 0)
+            ((void (*)(void*))(*(void***)pDone)[4 / 4])(pDone);
+    }
 }

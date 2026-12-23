@@ -109,7 +109,7 @@ struct sEngineMtx
 };
 
 extern sEngineMtx sub_8213BB60(const RWS::CAttributePacket& entry);       // retail 8213BB60 (the entry's payload as a matrix)
-extern void sub_8224EF40(const void* pName, void* pOut);                  // retail 8224EF40
+extern char sub_8224EF40(const void* pName, void* pOut);                  // retail 8224EF40
 extern void sub_82259490(sEngineData* pData, int nIndex, const sEngineMtx& mtx); // retail 82259490
 extern void sub_822732E8(cAudioEngineProfile* pProfile);                  // retail 822732E8
 extern bool Glob_82BAA55F;                                                // retail 82BAA55F

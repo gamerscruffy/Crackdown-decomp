@@ -138,3 +138,15 @@ void* HUDImage_Ctor_823D15D8(void* pThis)
     p[0x58 / 4] = (int)D3DDevice_CreateVertexDeclaration(elems);
     return pThis;
 }
+
+extern int sub_823D0FD0(void* pThis, int nA, int nB); // retail 823D0FD0
+
+// retail 823FC500 - PROVISIONAL name: sums the counts of the three sub-batches (+0x2F0, +0x18C, +0x28) while the object is enabled; each later batch starts after the earlier count (24 bytes per entry).
+int HUDImage_CountBatches_823FC500(char* pThis, int nA, int nB)
+{
+    if (pThis[0xC] == 0)
+        return 0;
+    int nCount = sub_823D0FD0(pThis + 0x2F0, nA, nB);
+    int nTotal = sub_823D0FD0(pThis + 0x18C, nA, nB + nCount * 24) + nCount;
+    return sub_823D0FD0(pThis + 0x28, nA, nB + nTotal * 24) + nTotal;
+}

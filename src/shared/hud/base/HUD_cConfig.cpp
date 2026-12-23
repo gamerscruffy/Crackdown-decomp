@@ -44,10 +44,10 @@ public:
         char m_Data[Size - 4];                                                                              \
     };
 
-CONFIG_VALUE(cConfigInt, 1, sub_823D7AB8, 0x8, *(int*)&m_Data[0] = 0;)
-CONFIG_VALUE(cConfigFloat, 2, sub_823D7BE0, 0x8, *(float*)&m_Data[0] = 0.0f;)
-CONFIG_VALUE(cConfigVector2, 3, sub_823D7D00, 0xc, *(float*)&m_Data[0] = 0.0f; *(float*)&m_Data[4] = 0.0f;)
-CONFIG_VALUE(cConfigVector3, 4, sub_823D7EC8, 0x10, *(float*)&m_Data[0] = 0.0f; *(float*)&m_Data[4] = 0.0f; *(float*)&m_Data[8] = 0.0f;)
+CONFIG_VALUE(cConfigInt, 1, HUDConfigInt_Construct_823D7AB8, 0x8, *(int*)&m_Data[0] = 0;)
+CONFIG_VALUE(cConfigFloat, 2, HUDConfigFloat_Construct_823D7BE0, 0x8, *(float*)&m_Data[0] = 0.0f;)
+CONFIG_VALUE(cConfigVector2, 3, HUDConfigVector2_Construct_823D7D00, 0xc, *(float*)&m_Data[0] = 0.0f; *(float*)&m_Data[4] = 0.0f;)
+CONFIG_VALUE(cConfigVector3, 4, HUDConfigVector3_Construct_823D7EC8, 0x10, *(float*)&m_Data[0] = 0.0f; *(float*)&m_Data[4] = 0.0f; *(float*)&m_Data[8] = 0.0f;)
 
 class HUD_cConfigFile // PROVISIONAL name: one loaded config file
 {
@@ -83,10 +83,10 @@ cConfigValue* HUD_cConfigFile::Method(const std::wstring& name)                 
 #define HUD_CONFIG_FILE "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\Base/HUD_cConfig.cpp"
 
 // retail 82405058, 82405268, 82405478, 82405690
-CONFIG_GETTER(GetInt_82405058, cConfigInt, 1, sub_823D7AB8, 0x8)
-CONFIG_GETTER(GetFloat_82405268, cConfigFloat, 2, sub_823D7BE0, 0x8)
-CONFIG_GETTER(GetVector2_82405478, cConfigVector2, 3, sub_823D7D00, 0xc)
-CONFIG_GETTER(GetVector3_82405690, cConfigVector3, 4, sub_823D7EC8, 0x10)
+CONFIG_GETTER(GetInt_82405058, cConfigInt, 1, HUDConfigInt_Construct_823D7AB8, 0x8)
+CONFIG_GETTER(GetFloat_82405268, cConfigFloat, 2, HUDConfigFloat_Construct_823D7BE0, 0x8)
+CONFIG_GETTER(GetVector2_82405478, cConfigVector2, 3, HUDConfigVector2_Construct_823D7D00, 0xc)
+CONFIG_GETTER(GetVector3_82405690, cConfigVector3, 4, HUDConfigVector3_Construct_823D7EC8, 0x10)
 
 extern signed char sub_8237A630(void* pFile); // cFile::ReadChar, retail 8237A630
 
@@ -115,4 +115,99 @@ short HUDConfigFile_NextChar_823D7870(char* pThis)
     else
         pThis[0x24] = 0;
     return *(short*)(pThis + 0x26);
+}
+
+#include <wchar.h>
+extern void sub_821E2BB0(void* pString); // trims a std::wstring in place
+extern const wchar_t* sub_82186EA0(std::wstring& s); // begin pointer of a wstring
+
+extern int g_vtbl_820A7B2C[];
+
+// retail 823D7AB8 (PROVISIONAL name): config integer constructor, parses the entry text (base 0) into +4.
+void* HUDConfigInt_Construct_823D7AB8(void* pMem, const void* pSrc)
+{
+    char* pThis = (char*)pMem;
+    const std::wstring* pSource = (const std::wstring*)pSrc;
+    *(int**)pThis = g_vtbl_820A7B2C;
+    std::wstring sText;
+    sText.assign(*pSource, 0, std::wstring::npos);
+    sub_821E2BB0(&sText);
+    wchar_t* pEnd;
+    *(int*)(pThis + 4) = wcstol(sText.c_str(), &pEnd, 0);
+    const wchar_t* pBegin = sub_82186EA0(sText);
+    while ((unsigned)(pEnd - pBegin) < sText.size() && *pEnd != 0 &&
+           (*pEnd == L' ' || *pEnd == L'\t' || *pEnd == L'\n' || *pEnd == L'\r'))
+        pEnd++;
+    return pThis;
+}
+
+extern int g_vtbl_820A7B34[];
+
+// retail 823D7BE0 (PROVISIONAL name): config float constructor, parses the entry text into +4.
+void* HUDConfigFloat_Construct_823D7BE0(void* pMem, const void* pSrc)
+{
+    char* pThis = (char*)pMem;
+    const std::wstring* pSource = (const std::wstring*)pSrc;
+    *(int**)pThis = g_vtbl_820A7B34;
+    std::wstring sText;
+    sText.assign(*pSource, 0, std::wstring::npos);
+    sub_821E2BB0(&sText);
+    wchar_t* pEnd;
+    *(float*)(pThis + 4) = (float)wcstod(sText.c_str(), &pEnd);
+    const wchar_t* pBegin = sub_82186EA0(sText);
+    while ((unsigned)(pEnd - pBegin) < sText.size() && *pEnd != 0 &&
+           (*pEnd == L' ' || *pEnd == L'\t' || *pEnd == L'\n' || *pEnd == L'\r'))
+        pEnd++;
+    return pThis;
+}
+
+extern int g_vtbl_820A7B3C[];
+extern float g_f820722DC;
+
+// retail 823D7D00 (PROVISIONAL name): config vector2 constructor, "x,y" -> floats at +4/+8 (0 when there is no comma).
+void* HUDConfigVector2_Construct_823D7D00(void* pMem, const void* pSrc)
+{
+    char* pThis = (char*)pMem;
+    const std::wstring* pSource = (const std::wstring*)pSrc;
+    *(int**)pThis = g_vtbl_820A7B3C;
+    std::wstring::size_type nComma = pSource->find(L',');
+    if (nComma == std::wstring::npos)
+    {
+        *(float*)(pThis + 4) = g_f820722DC;
+        *(float*)(pThis + 8) = g_f820722DC;
+        return pThis;
+    }
+    std::wstring sX(*pSource, 0, nComma);
+    std::wstring sY(*pSource, nComma + 1, std::wstring::npos);
+    char aTmp[8];
+    *(float*)(pThis + 4) = *(float*)((char*)HUDConfigFloat_Construct_823D7BE0(aTmp, &sX) + 4);
+    *(float*)(pThis + 8) = *(float*)((char*)HUDConfigFloat_Construct_823D7BE0(aTmp, &sY) + 4);
+    return pThis;
+}
+
+extern int g_vtbl_820A7B44[];
+
+// retail 823D7EC8 (PROVISIONAL name): config vector3 constructor, "x,y,z" -> floats at +4/+8/+0xC (0 when two commas are missing).
+void* HUDConfigVector3_Construct_823D7EC8(void* pMem, const void* pSrc)
+{
+    char* pThis = (char*)pMem;
+    const std::wstring* pSource = (const std::wstring*)pSrc;
+    *(int**)pThis = g_vtbl_820A7B44;
+    std::wstring::size_type nFirst = pSource->find(L',');
+    std::wstring::size_type nSecond = nFirst == std::wstring::npos ? nFirst : pSource->find(L',', nFirst + 1);
+    if (nFirst == std::wstring::npos || nSecond == std::wstring::npos)
+    {
+        *(float*)(pThis + 4) = g_f820722DC;
+        *(float*)(pThis + 8) = g_f820722DC;
+        *(float*)(pThis + 0xC) = g_f820722DC;
+        return pThis;
+    }
+    std::wstring sX(*pSource, 0, nFirst);
+    std::wstring sY(*pSource, nFirst + 1, nSecond - nFirst - 1);
+    std::wstring sZ(*pSource, nSecond + 1, std::wstring::npos);
+    char aTmp[8];
+    *(float*)(pThis + 4) = *(float*)((char*)HUDConfigFloat_Construct_823D7BE0(aTmp, &sX) + 4);
+    *(float*)(pThis + 8) = *(float*)((char*)HUDConfigFloat_Construct_823D7BE0(aTmp, &sY) + 4);
+    *(float*)(pThis + 0xC) = *(float*)((char*)HUDConfigFloat_Construct_823D7BE0(aTmp, &sZ) + 4);
+    return pThis;
 }

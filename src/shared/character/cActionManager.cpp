@@ -1,22 +1,81 @@
 // cActionManager (character/cActionManager.cpp). Class not modeled; raw offsets.
 #include "character/cActionMsg.h"
+#include "character/cCharacterInterface.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include "gameobjectmanager/cGameBase.h"
+#include "fundamental/cRegisteredClass.h"
 
+extern sActionMsg Glob_82BAE87C;
+extern Fun_Runtime::cClass* g_pClass_cDynamicBody; // retail 83098230 (cDynamicBody.cpp)
 extern char Glob_82089DA8[];
+extern int g_n82DE2708;   // retail 82DE2708
+extern void sub_822DB8B8(void* pChar);   // retail 822DB8B8 (cBaseActionIF_ActivateStates)
+extern int Glob_8306BC78;   // retail 8306BC78
+extern float g_afUnknown82BAE734[];
+extern const float Glob_8306F480[];
+extern void sub_822D9D30(char* pThis, const float* pA, const float* pB, float fValue);   // retail 822D9D30, declared only
+extern void sub_822D9730(char* pThis);   // retail 822D9730, declared only
+extern void sub_822D9980(char* pThis);   // retail 822D9980, declared only
+extern const float Glob_820722DC;
+extern const char Glob_82089DB4[];
+extern const float Glob_820722CC;
+extern void sub_8298B220(void* pElem);   // retail 8298B220, declared only
 
 struct sActionHandlerSlot
 {
     virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
     virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09();
     virtual void v10(); virtual void v11(); virtual void v12();
-    virtual void OnMessage(); // +0x34
+    virtual void OnMessage(sActionMsg* pMsg); // +0x34
 };
+
+// retail 822D11C0 - PROVISIONAL name: for each element of (*this)->+0x18's list, runs 8298B220 then its +0x50 object's virtual 0x5C with nArg.
+void cActionManager_VisitElements_822D11C0(char** pThis, int nArg)
+{
+    char* pList = *(char**)((char*)*pThis + 0x18);
+    if (pList) {
+        int n = *(int*)(*(char**)(pList + 0x20) + 0xC);
+        if (n > 0) {
+            int i = 0;
+            int nOff = 0;
+            do {
+                char* pElem = *(char**)(*(char**)(pList + 0x8) + nOff);
+                sub_8298B220(pElem);
+                char* pSub = *(char**)(pElem + 0x50);
+                ((void(*)(void*, int))(*(void***)pSub)[0x5C / 4])(pSub, nArg);
+                pList = *(char**)((char*)*pThis + 0x18);
+                i++;
+                nOff += 4;
+            } while (i < *(int*)(*(char**)(pList + 0x20) + 0xC));
+        }
+    }
+}
+
+// retail 822D40B0 - PROVISIONAL name: pass nArg to virtual 0x438 of each held item (+0x470 flag 0x80, +0x474 flag 0x40) and, when the +0x1A4 object is active (+0x121 bit 5),
+// store it in the byte table of its +0x170 block and set bit 1 of that block's +0x6B8.
+void cActionManager_SetHeldItemsState_822D40B0(char* pThis, int nArg)
+{
+    char* pLinked = ((*(unsigned char*)(pThis + 0x121) & 0x20) != 0) ? *(char**)(pThis + 0x1A4) : 0;
+    char* pItemA = *(char**)(pThis + 0x470);
+    char* pItemB = *(char**)(pThis + 0x474);
+    if (pItemA != 0 && (*(unsigned char*)(pThis + 0x120) & 0x80) != 0)
+        ((void(*)(void*, int))(*(void***)pItemA)[0x438 / 4])(pItemA, nArg);
+    if (pItemB != 0 && (*(unsigned char*)(pThis + 0x120) & 0x40) != 0)
+        ((void(*)(void*, int))(*(void***)pItemB)[0x438 / 4])(pItemB, nArg);
+    if (pLinked != 0)
+    {
+        char* pBlock = *(char**)(pLinked + 0x170);
+        pBlock[(g_n82DE2708 + 1) * 0x340] = (char)nArg;
+        *(unsigned int*)(pBlock + 0x6B8) |= 2;
+    }
+}
 
 // retail 822D67C0 - PROVISIONAL name: notify the handler in slot (nKind + 7); a flagged message is then repeated as kind 2.
 void cActionManager_SendMessage_822D67C0(char* pThis, sActionMsg* pMsg, int nKind)
 {
     sActionHandlerSlot* pHandler = ((sActionHandlerSlot**)pThis)[nKind + 7];
     if (pHandler)
-        pHandler->OnMessage();
+        pHandler->OnMessage(pMsg);
     if (pMsg->m_bStatus == 0 || (pMsg->m_b0B & 0x80) || pMsg->m_b08 == 2)
         return;
     sActionMsg msg;
@@ -30,4 +89,382 @@ void cActionManager_SendMessage_822D67C0(char* pThis, sActionMsg* pMsg, int nKin
     msg.m_n0C = 1;
     msg.m_b10 = 1;
     cActionManager_SendMessage_822D67C0(pThis, &msg, 2);
+}
+
+// retail 822D68A8 - PROVISIONAL name: offers the message to each handler (count at +0xA6, handlers at +0x70, kinds at +0xBC) whose kind matches the message's
+// byte +8, stopping once the status is cleared; an unhandled status-1 kind-1 message re-activates the states.
+void cActionManager_DispatchMsg_822D68A8(char* pThis, sActionMsg* pMsg)
+{
+    unsigned int i = 0;
+    if (*(unsigned char*)(pThis + 0xA6) != 0)
+    {
+        int* pEntry = (int*)(pThis + 0x70);
+        do
+        {
+            if (pEntry[0x13] == (int)pMsg->m_b08)
+            {
+                sActionHandlerSlot* pHandler = (sActionHandlerSlot*)pEntry[0];
+                pHandler->OnMessage(pMsg);
+                if (pMsg->m_bStatus == 0)
+                    break;
+            }
+            ++i;
+            ++pEntry;
+        } while (i < *(unsigned char*)(pThis + 0xA6));
+    }
+    if (pMsg->m_bStatus != 0 && pMsg->m_b08 == 1 && pMsg->m_bStatus == 1)
+    {
+        sub_822DB8B8(pThis);
+        *(unsigned char*)(pThis + 0x49F) = 1;
+        *(unsigned short*)(pThis + 0x116) = 0xFFFF;
+        pMsg->m_bStatus = 0;
+    }
+}
+
+// retail 822D6C98 - PROVISIONAL name: clamps fT to [0,1], reads a value from virtual 0x16C of pObj and looks it up in the six-entry threshold table at
+// (body+0x4D4)+0x348; returns the interpolation between the table's +0x318 and +0x330 entries (or g_afUnknown82BAE734[4] twice when above all thresholds).
+float cActionManager_LerpByTable_822D6C98(char* pThis, int nUnused, char* pObj, float fT)
+{
+    float fOne = Glob_820722CC;
+    float fZero = Glob_820722DC;
+    float fClamp = fT;
+    if (fT > fOne)
+        fClamp = fOne;
+    else if (fT < fZero)
+        fClamp = fZero;
+    float fVal = ((float(*)(void*))(*(void***)pObj)[0x16C / 4])(pObj);
+    char* pTable = *(char**)(*(char**)(pThis + 0x104) + 0x4D4);
+    float fLo = g_afUnknown82BAE734[4];
+    float fHi = fLo;
+    for (int i = 0; i < 6; ++i) {
+        if (fVal <= *(float*)(pTable + 0x348 + i * 4)) {
+            fLo = *(float*)(pTable + (i + 0xC6) * 4);
+            fHi = *(float*)(pTable + (i + 0xCC) * 4);
+            break;
+        }
+    }
+    return (fHi - fLo) * fClamp + fLo;
+}
+
+// retail 822D7600 - PROVISIONAL name: fraction remaining of the carried cDynamicBody's capacity (820722CC when not carrying).
+float cActionManager_GetCarryFraction_822D7600(char* pThis)
+{
+    float fFull = Glob_820722CC;
+    if (*(unsigned char*)(pThis + 0x121) & 0x20) {
+        char* pCarried = *(char**)(pThis + 0x1A4);
+        if (pCarried && ((Fun_Runtime::cRegisteredClass*)(pCarried + 0x34))->IsA(*g_pClass_cDynamicBody)
+            && ((int(*)(void*))(*(void***)pCarried)[0x36C / 4])(pCarried) != 2) {
+            char* pBody = *(char**)(pThis + 0x104);
+            char* pInfo = *(char**)(pBody + 0x4D4);
+            float fMax = *(float*)(pInfo + 0x134) * *(float*)(pInfo + 0x124);
+            float fCur = ((float(*)(void*))(*(void***)pCarried)[0x16C / 4])(pCarried);
+            return (fMax - fCur) / fMax;
+        }
+    }
+    return fFull;
+}
+
+// retail 822D8D28 - PROVISIONAL name: equips pItem when it passes the 8306BC78 class test.
+void cActionManager_EquipItem_822D8D28(char* pThis, char* pItem)
+{
+    if (((char(*)(void*, int))(*(void***)(pItem + 0x34))[1])(pItem + 0x34, Glob_8306BC78)) {
+        sub_822D9730(pThis);
+        unsigned char b = *(unsigned char*)(pThis + 0x120);
+        if ((b & 0x80) || (b & 0x40)) {
+            char* pA = *(char**)(pThis + 0x470);
+            char* pB = *(char**)(pThis + 0x474);
+            *(unsigned char*)(pThis + 0x120) = b & 0x3F;
+            if (pA)
+                ((void(*)(void*, int))(*(void***)pA)[0x424 / 4])(pA, 2);
+            if (pB)
+                ((void(*)(void*, int))(*(void***)pB)[0x424 / 4])(pB, 2);
+        }
+        sub_822DB8B8(pThis);
+        ((cEquipmentInventory*)(pThis + 0x1C0))->Unknown82357D38(pItem);
+        *(unsigned char*)(pThis + 0x120) |= 0x10;
+    }
+}
+
+// retail 822D8E00 - PROVISIONAL name: adds pItem to the inventory; on success retires the held-item objects and re-activates states.
+bool cActionManager_AddItem_822D8E00(char* pThis, char* pItem, bool bFlag)
+{
+    char* pA = *(char**)(pThis + 0x470);
+    char* pB = *(char**)(pThis + 0x474);
+    if (!((cEquipmentInventory*)(pThis + 0x1C0))->Unknown823568B0(pItem))
+        return false;
+    ((void(*)(void*, int))(*(void***)pItem)[0x424 / 4])(pItem, 2);
+    if (bFlag)
+        *(unsigned char*)(pThis + 0x120) |= 0x10;
+    sub_822D9730(pThis);
+    unsigned char b = *(unsigned char*)(pThis + 0x120);
+    if ((b & 0x80) || (b & 0x40)) {
+        *(unsigned char*)(pThis + 0x120) = b & 0x3F;
+        if (pA)
+            ((void(*)(void*, int))(*(void***)pA)[0x424 / 4])(pA, 2);
+        if (pB)
+            ((void(*)(void*, int))(*(void***)pB)[0x424 / 4])(pB, 2);
+        *(unsigned char*)(pThis + 0x120) |= 0x10;
+    }
+    sub_822DB8B8(pThis);
+    return true;
+}
+
+// retail 822D8F00 - PROVISIONAL name: true when the body flag (+0x234E bit 6) is set and the object at +0x470 passes its sub-object query (+0x34, slot 1) and virtuals 0x4F8 and 0x4F0
+bool cActionManager_IsHeldItemUsable_822D8F00(char* pThis)
+{
+    if ((*(unsigned char*)(*(char**)(pThis + 0x104) + 0x234E) & 0x40) == 0)
+        return false;
+    char* pObj = *(char**)(pThis + 0x470);
+    if (pObj == 0)
+        return false;
+    char* pSub = pObj + 0x34;
+    if (((char(*)(void*, int))(*(void***)pSub)[1])(pSub, Glob_8306BC78) == 0)
+        return false;
+    if (((char(*)(void*))(*(void***)pObj)[0x4F8 / 4])(pObj) == 0)
+        return false;
+    if (((char(*)(void*))(*(void***)pObj)[0x4F0 / 4])(pObj) == 0)
+        return false;
+    return true;
+}
+
+// retail 822D9088 - PROVISIONAL name: when pItem is the item held in slot +0x470 (flag 0x80) or +0x474 (flag 0x40) of +0x120, hand off to 822D9D30; otherwise detach it
+// (virtual 0x424), clear its owner and tell the equipment inventory at +0x1C0.
+void cActionManager_DropItem_822D9088(char* pThis, char* pItem)
+{
+    unsigned char bFlags = *(unsigned char*)(pThis + 0x120);
+    if (((bFlags & 0x80) == 0 || pItem != *(char**)(pThis + 0x470)) &&
+        ((bFlags & 0x40) == 0 || pItem != *(char**)(pThis + 0x474)))
+    {
+        ((void(*)(void*, int))(*(void***)pItem)[0x424 / 4])(pItem, 1);
+        ((cNonGameBase*)pItem)->SetOwner(0);
+        ((cEquipmentInventory*)(pThis + 0x1C0))->Unknown82356F38(pItem);
+    }
+    else
+    {
+        sub_822D9D30(pThis, Glob_8306F480, Glob_8306F480, g_afUnknown82BAE734[4]);
+    }
+}
+
+// retail 822D9250 - PROVISIONAL name: sets the body's health to its +0x194 * +0x198 product (82BAE734+0x10 when zero), then runs its virtual 0x450 and 822D9730 / 822D9980.
+// ORIGINAL BUG: the non-zero branch multiplies the product by 820722DC instead of using it directly.
+void cActionManager_ResetBodyHealth_822D9250(char* pThis)
+{
+    cGameBase* pBody = *(cGameBase**)(pThis + 0x104);
+    float fValue = *(float*)((char*)pBody + 0x198) * *(float*)((char*)pBody + 0x194);
+    float fHealth = (fValue == Glob_820722DC) ? g_afUnknown82BAE734[4] : fValue * Glob_820722DC;
+    pBody->SetHealth(fHealth);
+    ((void(*)(void*))(*(void***)pBody)[0x450 / 4])(pBody);
+    sub_822D9730(pThis);
+    sub_822D9980(pThis);
+}
+
+// retail 822D9530 - PROVISIONAL name: send a kind-0xF message (type 82089DB4, status 8, flag bit 0x80) carrying the vector at 8306F480; true when it reports status 0.
+bool cActionManager_SendKind15Msg_822D9530(char* pThis)
+{
+    struct sMsgF
+    {
+        const void* m_pType;
+        unsigned m_n04;
+        unsigned char m_b08, m_b09, m_bStatus, m_b0B;
+        unsigned m_n0C;
+        float m_f10, m_f14, m_f18, m_f1C;
+        int m_n20;
+        unsigned m_n24;
+    } msg;
+    msg.m_f10 = Glob_8306F480[0];
+    msg.m_f14 = Glob_8306F480[1];
+    msg.m_f18 = Glob_8306F480[2];
+    msg.m_f1C = Glob_820722CC;
+    msg.m_pType = Glob_82089DB4;
+    msg.m_n20 = -1;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_n24 = 0;
+    msg.m_b08 = 5;
+    msg.m_bStatus = 8;
+    msg.m_b0B = (msg.m_b0B & 0x1F) | 0x80;
+    cActionManager_SendMessage_822D67C0(pThis, (sActionMsg*)&msg, 0xF);
+    return msg.m_bStatus == 0;
+}
+
+extern float g_f82071E28; // retail 82071E28
+extern const char Glob_8208B0FC[];
+
+// retail 822D95D8 - PROVISIONAL name: when the float at +0x534 of the body (+0x104) exceeds g_f82071E28 sends a kind-5 message (id 7, status 4, flag 0x40),
+// otherwise a kind-2 message (id 2, status 1, value 4).
+void cActionManager_SendBodyStateMsg_822D95D8(char* pThis)
+{
+    if (*(float*)(*(char**)(pThis + 0x104) + 0x534) > g_f82071E28) {
+        sActionMsg msg;
+        msg.m_pType = Glob_8208B0FC;
+        msg.m_n04 = 0;
+        msg.m_b09 = 0;
+        msg.m_b08 = 7;
+        msg.m_bStatus = 4;
+        msg.m_b0B = (msg.m_b0B & 0x1F) | 0x40;
+        cActionManager_SendMessage_822D67C0(pThis, &msg, 5);
+    } else {
+        sActionMsg msg;
+        msg.m_pType = Glob_82089DA8;
+        msg.m_f14 = Glob_820722DC;
+        msg.m_b0B &= 0x1f;
+        msg.m_b08 = 2;
+        msg.m_n04 = 0;
+        msg.m_b09 = 0;
+        msg.m_bStatus = 1;
+        msg.m_n0C = 4;
+        msg.m_b10 = 1;
+        cActionManager_SendMessage_822D67C0(pThis, &msg, 2);
+    }
+}
+
+// retail 822D96B8 - PROVISIONAL name: send a kind-2 message (status 1, value 4) built on the stack.
+void cActionManager_SendKind2Msg_822D96B8(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DA8;
+    msg.m_f14 = Glob_820722DC;
+    msg.m_b0B &= 0x1f;
+    msg.m_b08 = 2;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_bStatus = 1;
+    msg.m_n0C = 4;
+    msg.m_b10 = 1;
+    cActionManager_SendMessage_822D67C0(pThis, &msg, 2);
+}
+
+// retail 822DB220 - PROVISIONAL name: calls 8298B220 on every pointer in the array at (this+0x54)+0x34.
+void cActionManager_ForEachSubItem_822DB220(char* pThis)
+{
+    char* pData = *(char**)(pThis + 0x54);
+    if (pData) {
+        char* pArr = pData + 0x34;
+        void** it = *(void***)pArr;
+        while (it < *(void***)pArr + *(unsigned int*)(pArr + 4)) {
+            sub_8298B220(*it);
+            it++;
+        }
+    }
+}
+
+// retail 822DB5C8 - PROVISIONAL name: if pObj is a cDynamicBody, passes its virtual 0x2C0 result and body +0x744 to the body's virtual 0x434.
+void cActionManager_NotifyDynamicBody_822DB5C8(char* pThis, char* pObj)
+{
+    if (pObj && ((Fun_Runtime::cRegisteredClass*)(pObj + 0x34))->IsA(*g_pClass_cDynamicBody)) {
+        int nLow = *(int*)(*(char**)(pThis + 0x104) + 0x744);
+        int nHigh = ((int(*)(void*))(*(void***)pObj)[0x2C0 / 4])(pObj);
+        char* pBody = *(char**)(pThis + 0x104);
+        ((void(*)(void*, int, int))(*(void***)pBody)[0x434 / 4])(pBody, (nHigh << 16) | nLow, 1);
+        *(unsigned char*)(pThis + 0x122) |= 0x40;
+    }
+}
+
+// retail 822DB978 - PROVISIONAL name: offers a shared message to each handler at +0 until one reports status 0.
+void cActionManager_OfferToHandlers_822DB978(char* pThis)
+{
+    unsigned int i = 0;
+    if (*(unsigned char*)(pThis + 0xA4) != 0) {
+        sActionHandlerSlot** pp = (sActionHandlerSlot**)pThis;
+        do {
+            (*pp)->OnMessage(&Glob_82BAE87C);
+            if (Glob_82BAE87C.m_bStatus == 0)
+                break;
+            i++;
+            pp++;
+        } while (i < *(unsigned char*)(pThis + 0xA4));
+    }
+}
+
+// Request record built on the stack by 822DBD88 / 822DBE70.
+struct sBodyRequest822DBE70
+{
+    void* m_p00;
+    int m_n04;
+    int m_n08;
+    int m_n0C;
+    float m_f10;
+    float m_f14;
+    float m_f18;
+    int m_n1C;
+    unsigned char m_b20;
+};
+
+// retail 822DBD88 - PROVISIONAL name: asks pTarget (virtuals 0x380/0x384) whether it accepts the request, then runs the body's virtual 0x374 or 0x378.
+void cActionManager_TrySendBodyRequest_822DBD88(char* pThis, char* pTarget, int nArg1, int nArg2)
+{
+    sBodyRequest822DBE70 req;
+    req.m_n04 = nArg1;
+    req.m_n08 = nArg2;
+    req.m_f10 = Glob_820722DC;
+    req.m_f14 = Glob_820722DC;
+    req.m_f18 = Glob_820722DC;
+    req.m_p00 = 0;
+    req.m_b20 = 0;
+    char* pSub = *(char**)(pThis + 0x104) + 0x18;
+    req.m_p00 = ((void*(*)(void*))(*(void***)pSub)[4 / 4])(pSub);
+    char* pBody = *(char**)(pThis + 0x104);
+    if (((char(*)(void*, void*, void*))(*(void***)pTarget)[0x380 / 4])(pTarget, pBody, &req)) {
+        ((void(*)(void*, void*, void*))(*(void***)pTarget)[0x384 / 4])(pTarget, pBody, &req);
+        ((void(*)(void*, void*))(*(void***)pBody)[0x374 / 4])(pBody, &req);
+    } else {
+        ((void(*)(void*, void*))(*(void***)pBody)[0x378 / 4])(pBody, &req);
+    }
+}
+
+// retail 822DBE70 - PROVISIONAL name: builds a small request record from the body and sends it to pTarget's virtual 0x388.
+void cActionManager_SendBodyRequest_822DBE70(char* pThis, char* pTarget, int nArg1, int nArg2)
+{
+    sBodyRequest822DBE70 req;
+    req.m_n04 = nArg1;
+    req.m_n08 = nArg2;
+    req.m_f10 = Glob_820722DC;
+    req.m_f14 = Glob_820722DC;
+    req.m_f18 = Glob_820722DC;
+    req.m_p00 = 0;
+    req.m_b20 = 0;
+    char* pSub = *(char**)(pThis + 0x104) + 0x18;
+    req.m_p00 = ((void*(*)(void*))(*(void***)pSub)[4 / 4])(pSub);
+    ((void(*)(void*, void*, void*))(*(void***)pTarget)[0x388 / 4])(pTarget, *(char**)(pThis + 0x104), &req);
+}
+
+extern char sub_823577A0(void* pSub, void* pObj); // retail 823577A0, declared only
+
+// retail 822DCC50 - PROVISIONAL name: replaces the object at +0x8C: when 823577A0(+0xA0, old) rejects the old object it is detached (virtual 0x21C and
+// SetOwner with null); the new object is stored, given virtual 0x21C with the owner and SetOwner.
+void cActionManager_ReplaceAttachedObject_822DCC50(char* pThis, cNonGameBase* pObj, cNonGameBase* pOwner)
+{
+    cNonGameBase* pOld = *(cNonGameBase**)(pThis + 0x8C);
+    if (pOld) {
+        if (sub_823577A0(pThis + 0xA0, pOld) == 0) {
+            cNonGameBase* pCur = *(cNonGameBase**)(pThis + 0x8C);
+            ((void(*)(void*, void*))(*(void***)pCur)[0x21C / 4])(pCur, 0);
+            (*(cNonGameBase**)(pThis + 0x8C))->SetOwner(0);
+        }
+        *(cNonGameBase**)(pThis + 0x8C) = 0;
+    }
+    if (pObj) {
+        *(cNonGameBase**)(pThis + 0x8C) = pObj;
+        ((void(*)(void*, void*))(*(void***)pObj)[0x21C / 4])(pObj, pOwner);
+        (*(cNonGameBase**)(pThis + 0x8C))->SetOwner(pOwner);
+    }
+}
+
+// retail 822DCCF0 - PROVISIONAL name: stores an object at +0x84, runs its virtual 0x21C with the owner, then sets the owner.
+void cActionManager_SetAttachedObject_822DCCF0(char* pThis, cNonGameBase* pObj, cNonGameBase* pOwner)
+{
+    *(cNonGameBase**)(pThis + 0x84) = pObj;
+    ((void(*)(void*, void*))(*(void***)pObj)[0x21C / 4])(pObj, pOwner);
+    (*(cNonGameBase**)(pThis + 0x84))->SetOwner(pOwner);
+}
+
+// retail 822DCD50 - PROVISIONAL name: detaches the object at +0x84 (virtual 0x21C and SetOwner with null) and clears it.
+void cActionManager_ClearAttachedObject_822DCD50(char* pThis)
+{
+    cNonGameBase* pObj = *(cNonGameBase**)(pThis + 0x84);
+    if (pObj) {
+        ((void(*)(void*, void*))(*(void***)pObj)[0x21C / 4])(pObj, 0);
+        (*(cNonGameBase**)(pThis + 0x84))->SetOwner(0);
+        *(cNonGameBase**)(pThis + 0x84) = 0;
+    }
 }

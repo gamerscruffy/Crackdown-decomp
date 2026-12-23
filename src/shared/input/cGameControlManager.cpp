@@ -77,10 +77,10 @@ void cGameControlManager::ResetDeviceSlots()
     }
 }
 
-extern void sub_8240C300(void* p);
-extern void sub_8240D128(void* p);
-extern void sub_8240D0B8(void* p);
-extern void sub_8240D310(void* p);
+extern void* ControlSlotTable_Init_8240C300(void* p);
+extern void ControlDeviceStateB_Init_8240D128(char* p);
+extern void ControlDeviceState_Init_8240D0B8(char* p);
+extern void ControlPadState_Init_8240D310(char* p);
 extern void sub_8240DCC0(char* p);
 extern char Vtbl_820A1B44[], Vtbl_820E62D4[], Vtbl_820AB04C[], Vtbl_820AB064[], Vtbl_820AB070[];
 extern void sub_8240B5B8(void* pSlot);
@@ -101,16 +101,16 @@ int sub_8240D9F8(void* pMem)
     *(char**)(p + 8) = Vtbl_820AB064;
     *(char**)(p + 0xC) = Vtbl_820AB070;
     int i;
-    for (i = 0; i < 2; ++i) sub_8240C300(p + 0x20 + i * 0x780);
-    for (i = 0; i < 2; ++i) sub_8240C300(p + 0xF20 + i * 0x780);
-    for (i = 0; i < 2; ++i) sub_8240C300(p + 0x1E20 + i * 0x780);
-    for (i = 0; i < 2; ++i) sub_8240C300(p + 0x2D20 + i * 0x780);
-    sub_8240D128(p + 0x3C28);
-    sub_8240D128(p + 0x43B4);
-    sub_8240D0B8(p + 0x4B40);
-    sub_8240D0B8(p + 0x52D0);
-    sub_8240D310(p + 0x5A60);
-    sub_8240D310(p + 0x5B60);
+    for (i = 0; i < 2; ++i) ControlSlotTable_Init_8240C300(p + 0x20 + i * 0x780);
+    for (i = 0; i < 2; ++i) ControlSlotTable_Init_8240C300(p + 0xF20 + i * 0x780);
+    for (i = 0; i < 2; ++i) ControlSlotTable_Init_8240C300(p + 0x1E20 + i * 0x780);
+    for (i = 0; i < 2; ++i) ControlSlotTable_Init_8240C300(p + 0x2D20 + i * 0x780);
+    ControlDeviceStateB_Init_8240D128(p + 0x3C28);
+    ControlDeviceStateB_Init_8240D128(p + 0x43B4);
+    ControlDeviceState_Init_8240D0B8(p + 0x4B40);
+    ControlDeviceState_Init_8240D0B8(p + 0x52D0);
+    ControlPadState_Init_8240D310(p + 0x5A60);
+    ControlPadState_Init_8240D310(p + 0x5B60);
     *(int*)(p + 0x14) = 0;
     sub_8240DCC0(p);
     return (int)p;
@@ -168,4 +168,893 @@ void sub_8240DCC0(char* pThis)
     *(int*)(pThis + 0x18) = 0;
     pThis[0x3C24] = 0;
     *(int*)(pThis + 0x3C20) = 0;
+}
+
+extern char Vtbl_820AACD4[];
+
+// retail 8240C240 (PROVISIONAL name): destroys the 80 0x18-byte binding entries of a 0x780-byte slot table,
+// deleting the object held at +0xC of each entry (back to front).
+void ControlSlotTable_Destroy_8240C240(char* pTable)
+{
+    int i;
+    for (i = 0x4F; i >= 0; --i)
+    {
+        char* pEntry = pTable + i * 0x18;
+        char* pObj = *(char**)(pEntry + 0xC);
+        *(char**)pEntry = Vtbl_820AACD4;
+        if (pObj != 0)
+        {
+            (**(void (**)(char*, int))pObj)(pObj, 1);
+            *(int*)(pEntry + 0xC) = 0;
+        }
+    }
+}
+
+// retail 8240C300 (PROVISIONAL name): constructs the 80 0x18-byte binding entries of a 0x780-byte slot table.
+void* ControlSlotTable_Init_8240C300(void* pMem)
+{
+    char* pEntry = (char*)pMem;
+    int i;
+    for (i = 0x4F; i >= 0; --i)
+    {
+        *(int*)(pEntry + 0xC) = 0;
+        *(char**)pEntry = Vtbl_820AACD4;
+        pEntry += 0x18;
+    }
+    memset(pMem, 0, 0x780); // ORIGINAL BUG: wipes the vtable pointers just stored (as decompiled)
+    return pMem;
+}
+
+extern char Vtbl_820AAF18[], Vtbl_820AAEC0[], Vtbl_820E5958[], Vtbl_82080E3C[];
+
+// retail 8240DB88 (PROVISIONAL name): cGameControlManager destructor body (called from DeletingDtor_8240DB20).
+void cGameControlManager_DtorBody_8240DB88(char* pThis)
+{
+    char* pDevice = *(char**)(pThis + 0x14);
+    int i;
+    *(char**)pThis = Vtbl_820AB04C;
+    *(char**)(pThis + 8) = Vtbl_820AB064;
+    *(char**)(pThis + 0xC) = Vtbl_820AB070;
+    if (pDevice != 0)
+    {
+        (**(void (**)(char*, int))pDevice)(pDevice, 1);
+        *(int*)(pThis + 0x14) = 0;
+    }
+    *(char**)(pThis + 0x5B60) = Vtbl_820AAF18;
+    *(char**)(pThis + 0x5A60) = Vtbl_820AAF18;
+    *(char**)(pThis + 0x52D0) = Vtbl_820AAEC0;
+    *(char**)(pThis + 0x4B40) = Vtbl_820AAEC0;
+    *(char**)(pThis + 0x43B4) = Vtbl_820AAEC0;
+    *(char**)(pThis + 0x3C28) = Vtbl_820AAEC0;
+    for (i = 1; i >= 0; --i) ControlSlotTable_Destroy_8240C240(pThis + 0x2D20 + i * 0x780);
+    for (i = 1; i >= 0; --i) ControlSlotTable_Destroy_8240C240(pThis + 0x1E20 + i * 0x780);
+    for (i = 1; i >= 0; --i) ControlSlotTable_Destroy_8240C240(pThis + 0xF20 + i * 0x780);
+    for (i = 1; i >= 0; --i) ControlSlotTable_Destroy_8240C240(pThis + 0x20 + i * 0x780);
+    *(char**)(pThis + 0xC) = Vtbl_820E5958;
+    *(char**)(pThis + 8) = Vtbl_820A1B44;
+    *(char**)pThis = Vtbl_82080E3C;
+}
+
+extern char Vtbl_820AAF68[], Vtbl_820AAE98[];
+
+// retail 8240D0B8 (PROVISIONAL name): constructs a 0x790-byte device-state block (header + 80 0x18-byte entries).
+void ControlDeviceState_Init_8240D0B8(char* pThis)
+{
+    char* pEntry = pThis + 0xC;
+    int i;
+    pThis[4] = 0;
+    *(char**)pThis = Vtbl_820AAF68;
+    *(int*)(pThis + 8) = 0;
+    pThis[5] = 0;
+    for (i = 0x4F; i >= 0; --i)
+    {
+        pEntry[4] = 0;
+        pEntry[5] = 0;
+        pEntry[6] = 0;
+        *(int*)(pEntry + 8) = 0;
+        *(int*)(pEntry + 0xC) = 0;
+        *(int*)(pEntry + 0x10) = 0;
+        *(char**)pEntry = Vtbl_820AAE98;
+        *(int*)(pEntry + 0x14) = 0;
+        pEntry += 0x18;
+    }
+    pThis[0x78C] = 0;
+}
+
+extern char Vtbl_820AAFC0[];
+
+// retail 8240D128 (PROVISIONAL name): constructs a keyboard-style device-state block (same layout as 8240D0B8, byte at +0x14).
+void ControlDeviceStateB_Init_8240D128(char* pThis)
+{
+    char* pEntry = pThis + 0xC;
+    int i;
+    pThis[4] = 0;
+    *(char**)pThis = Vtbl_820AAFC0;
+    *(int*)(pThis + 8) = 0;
+    pThis[5] = 0;
+    for (i = 0x4F; i >= 0; --i)
+    {
+        pEntry[4] = 0;
+        pEntry[5] = 0;
+        pEntry[6] = 0;
+        *(int*)(pEntry + 8) = 0;
+        *(int*)(pEntry + 0xC) = 0;
+        *(int*)(pEntry + 0x10) = 0;
+        *(char**)pEntry = Vtbl_820AAE98;
+        pEntry[0x14] = 0;
+        pEntry += 0x18;
+    }
+}
+
+extern char Vtbl_820AB018[];
+
+// retail 8240D310 (PROVISIONAL name): constructs a 0x100-byte pad-state block (zero-fills the fields).
+void ControlPadState_Init_8240D310(char* p)
+{
+    *(char**)p = Vtbl_820AB018;
+    *(int*)(p + 0x8) = 0;
+    *(int*)(p + 0x38) = 0;
+    *(short*)(p + 0x3C) = 0;
+    *(int*)(p + 0x40) = 0;
+    *(int*)(p + 0x44) = 0;
+    *(short*)(p + 0xC) = 0;
+    *(short*)(p + 0x48) = 0;
+    *(int*)(p + 0x4C) = 0;
+    *(int*)(p + 0x50) = 0;
+    *(short*)(p + 0x54) = 0;
+    *(int*)(p + 0x58) = 0;
+    *(int*)(p + 0x5C) = 0;
+    *(short*)(p + 0x60) = 0;
+    *(int*)(p + 0x64) = 0;
+    *(int*)(p + 0x68) = 0;
+    *(short*)(p + 0x6C) = 0;
+    *(int*)(p + 0x70) = 0;
+    *(int*)(p + 0x74) = 0;
+    *(short*)(p + 0x78) = 0;
+    *(int*)(p + 0x7C) = 0;
+    *(int*)(p + 0x10) = 0;
+    *(int*)(p + 0x14) = 0;
+    *(short*)(p + 0x18) = 0;
+    *(int*)(p + 0x1C) = 0;
+    *(int*)(p + 0x20) = 0;
+    *(short*)(p + 0x24) = 0;
+    *(int*)(p + 0x28) = 0;
+    *(int*)(p + 0x2C) = 0;
+    *(short*)(p + 0x30) = 0;
+    *(int*)(p + 0x34) = 0;
+    *(int*)(p + 0x80) = 0;
+    *(short*)(p + 0x84) = 0;
+    *(int*)(p + 0x88) = 0;
+    *(int*)(p + 0x8C) = 0;
+    *(short*)(p + 0x90) = 0;
+    *(int*)(p + 0x94) = 0;
+    *(int*)(p + 0x98) = 0;
+    *(short*)(p + 0x9C) = 0;
+    *(int*)(p + 0xA0) = 0;
+    *(int*)(p + 0xA4) = 0;
+    *(short*)(p + 0xA8) = 0;
+    *(int*)(p + 0xAC) = 0;
+    *(int*)(p + 0xB0) = 0;
+    *(short*)(p + 0xB4) = 0;
+    *(int*)(p + 0xB8) = 0;
+    *(int*)(p + 0xBC) = 0;
+    *(short*)(p + 0xC0) = 0;
+    *(int*)(p + 0xC4) = 0;
+    *(int*)(p + 0xC8) = 0;
+    *(short*)(p + 0xCC) = 0;
+    *(int*)(p + 0xD0) = 0;
+    *(int*)(p + 0xD4) = 0;
+    *(short*)(p + 0xD8) = 0;
+    *(int*)(p + 0xDC) = 0;
+    *(int*)(p + 0xE0) = 0;
+    *(short*)(p + 0xE4) = 0;
+    *(int*)(p + 0xE8) = 0;
+    *(int*)(p + 0xEC) = 0;
+    *(short*)(p + 0xF0) = 0;
+    *(int*)(p + 0xF4) = 0;
+    p[4] = 0;
+    memset(p + 8, 0, 0x78);
+    memset(p + 0x80, 0, 0x78);
+    *(int*)(p + 0xF8) = 0;
+    *(int*)(p + 0xFC) = 0;
+}
+
+typedef char (*ControlDeviceCall)(char* pDevice);
+
+static inline char ControlDevCall(char* pDevice, int nSlot)
+{
+    return (*(ControlDeviceCall*)(*(char**)pDevice + nSlot))(pDevice);
+}
+
+// retail 8240B688 (PROVISIONAL name): binding state update, tests device slots 0x18 (pressed) then 0x1C (released).
+void ControlBinding_UpdateEdge_8240B688(char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (ControlDevCall(pDevice, 0x18) == 0)
+    {
+        if (ControlDevCall(pDevice, 0x1C) != 0) pThis[0x59] = 1;
+    }
+    else
+    {
+        pThis[0x58] = 1;
+    }
+}
+
+// retail 8240B720 (PROVISIONAL name): same as 8240B688 but tests device slot 0x10 first.
+void ControlBinding_UpdateEdgeB_8240B720(char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (ControlDevCall(pDevice, 0x10) == 0)
+    {
+        if (ControlDevCall(pDevice, 0x1C) != 0) pThis[0x59] = 1;
+    }
+    else
+    {
+        pThis[0x58] = 1;
+    }
+}
+
+// retail 8240BE08 (PROVISIONAL name): active when device slot 0x18 is set and the value from slot 0x8 exceeds the threshold at +0x60.
+void ControlBinding_UpdateAbove_8240BE08(char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (ControlDevCall(pDevice, 0x18) != 0)
+    {
+        short nValue = (*(short (**)(char*))(*(char**)pDevice + 8))(pDevice);
+        if (*(short*)(pThis + 0x60) < nValue) pThis[0x58] = 1;
+    }
+}
+
+// retail 8240BE98 (PROVISIONAL name): like 8240BE08 but active when the value is below the threshold.
+void ControlBinding_UpdateBelow_8240BE98(char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (ControlDevCall(pDevice, 0x18) != 0)
+    {
+        short nValue = (*(short (**)(char*))(*(char**)pDevice + 8))(pDevice);
+        if (nValue < *(short*)(pThis + 0x60)) pThis[0x58] = 1;
+    }
+}
+
+extern float g_f82C43450; // retail 82C43450: float constant (hold-timer reset value)
+
+// retail 8240B808 (PROVISIONAL name): hold-timer binding update; accumulates fDelta at +0x64 while held, fires at the +0x60 threshold.
+void ControlBinding_UpdateHold_8240B808(float fDelta, char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (ControlDevCall(pDevice, 0x10) == 0)
+    {
+        if (ControlDevCall(pDevice, 0x1C) != 0)
+        {
+            pThis[0x59] = 1;
+            *(float*)(pThis + 0x64) = g_f82C43450;
+        }
+    }
+    else
+    {
+        float fHeld = *(float*)(pThis + 0x64) + fDelta;
+        *(float*)(pThis + 0x64) = fHeld;
+        if (!(fHeld < *(float*)(pThis + 0x60))) pThis[0x58] = 1;
+    }
+}
+
+// retail 8240BA08 (PROVISIONAL name): tap binding update; fires on release if the hold time stayed below the +0x60 threshold.
+void ControlBinding_UpdateTap_8240BA08(float fDelta, char* pThis, char* pDevice)
+{
+    float fHeld;
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (ControlDevCall(pDevice, 0x10) == 0)
+    {
+        if (ControlDevCall(pDevice, 0x1C) == 0) return;
+        if (*(float*)(pThis + 0x64) < *(float*)(pThis + 0x60)) pThis[0x58] = 1;
+        fHeld = g_f82C43450;
+    }
+    else
+    {
+        fHeld = *(float*)(pThis + 0x64) + fDelta;
+    }
+    *(float*)(pThis + 0x64) = fHeld;
+}
+
+// retail 8240BCB8 (PROVISIONAL name): analog threshold binding with edge detect (latch at +0x62).
+void ControlBinding_UpdateThresholdAbove_8240BCB8(char* pThis, char* pDevice)
+{
+    short nValue;
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    nValue = (*(short (**)(char*))(*(char**)pDevice + 8))(pDevice);
+    if (*(short*)(pThis + 0x60) < nValue && pThis[0x62] == 0)
+    {
+        pThis[0x58] = 1;
+        pThis[0x62] = 1;
+        return;
+    }
+    nValue = (*(short (**)(char*))(*(char**)pDevice + 8))(pDevice);
+    if (nValue <= *(short*)(pThis + 0x60) && pThis[0x62] != 0)
+    {
+        pThis[0x62] = 0;
+        pThis[0x59] = 1;
+    }
+}
+
+// retail 8240BD60 (PROVISIONAL name): mirror of 8240BCB8 for values below the threshold.
+void ControlBinding_UpdateThresholdBelow_8240BD60(char* pThis, char* pDevice)
+{
+    short nValue;
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    nValue = (*(short (**)(char*))(*(char**)pDevice + 8))(pDevice);
+    if (nValue < *(short*)(pThis + 0x60) && pThis[0x62] == 0)
+    {
+        pThis[0x58] = 1;
+        pThis[0x62] = 1;
+        return;
+    }
+    nValue = (*(short (**)(char*))(*(char**)pDevice + 8))(pDevice);
+    if (*(short*)(pThis + 0x60) <= nValue && pThis[0x62] != 0)
+    {
+        pThis[0x62] = 0;
+        pThis[0x59] = 1;
+    }
+}
+
+// retail 8240BB40 (PROVISIONAL name): double-tap binding update (timer at +0x68, window at +0x64).
+void ControlBinding_UpdateDoubleTap_8240BB40(float fDelta, char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (pThis[0x60] != 0) *(float*)(pThis + 0x68) = *(float*)(pThis + 0x68) + fDelta;
+    if (ControlDevCall(pDevice, 0x18) == 0)
+    {
+        if (ControlDevCall(pDevice, 0x1C) != 0 && pThis[0x61] != 0)
+        {
+            pThis[0x61] = 0;
+            pThis[0x59] = 1;
+        }
+    }
+    else
+    {
+        pThis[0x60] = 1;
+        if (g_f82C43450 < *(float*)(pThis + 0x68) && *(float*)(pThis + 0x68) < *(float*)(pThis + 0x64))
+        {
+            pThis[0x58] = 1;
+            pThis[0x60] = 0;
+            *(float*)(pThis + 0x68) = g_f82C43450;
+            pThis[0x61] = 1;
+        }
+    }
+    if (pThis[0x60] != 0 && !(*(float*)(pThis + 0x64) > *(float*)(pThis + 0x68)))
+    {
+        pThis[0x60] = 0;
+        *(float*)(pThis + 0x68) = g_f82C43450;
+        pThis[0x61] = 0;
+    }
+}
+
+// retail 8240BF28 (PROVISIONAL name): charge/hold binding update (timer at +0x64, threshold at +0x60, armed flag +0x68).
+void ControlBinding_UpdateCharge_8240BF28(float fDelta, char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (pThis[0x69] != 0)
+    {
+        pThis[0x69] = 0;
+        pThis[0x59] = 1;
+        *(float*)(pThis + 0x64) = g_f82C43450;
+    }
+    if (ControlDevCall(pDevice, 0x18) == 0)
+    {
+        if (ControlDevCall(pDevice, 0x1C) != 0 && *(float*)(pThis + 0x60) <= *(float*)(pThis + 0x64))
+        {
+            pThis[0x59] = 1;
+            *(float*)(pThis + 0x64) = g_f82C43450;
+        }
+    }
+    else
+    {
+        pThis[0x68] = 1;
+    }
+    if (pThis[0x68] != 0)
+    {
+        float fHeld = *(float*)(pThis + 0x64) + fDelta;
+        *(float*)(pThis + 0x64) = fHeld;
+        if (*(float*)(pThis + 0x60) < fHeld)
+        {
+            pThis[0x58] = 1;
+            pThis[0x68] = 0;
+            if (ControlDevCall(pDevice, 0x10) == 0) pThis[0x69] = 1;
+        }
+    }
+}
+
+// retail 8240C0B0 (PROVISIONAL name): toggle-charge binding update (variant of 8240BF28 where a press toggles the armed flag).
+void ControlBinding_UpdateToggleCharge_8240C0B0(float fDelta, char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (pThis[0x69] != 0)
+    {
+        pThis[0x69] = 0;
+        pThis[0x59] = 1;
+        *(float*)(pThis + 0x64) = g_f82C43450;
+    }
+    if (ControlDevCall(pDevice, 0x18) != 0)
+    {
+        if (pThis[0x68] == 0)
+        {
+            pThis[0x68] = 1;
+        }
+        else
+        {
+            pThis[0x68] = 0;
+            *(float*)(pThis + 0x64) = g_f82C43450;
+        }
+    }
+    if (ControlDevCall(pDevice, 0x1C) != 0 && *(float*)(pThis + 0x60) <= *(float*)(pThis + 0x64))
+    {
+        pThis[0x59] = 1;
+        *(float*)(pThis + 0x64) = g_f82C43450;
+    }
+    if (pThis[0x68] != 0)
+    {
+        float fHeld = *(float*)(pThis + 0x64) + fDelta;
+        *(float*)(pThis + 0x64) = fHeld;
+        if (*(float*)(pThis + 0x60) <= fHeld)
+        {
+            pThis[0x58] = 1;
+            pThis[0x68] = 0;
+            if (ControlDevCall(pDevice, 0x10) == 0) pThis[0x69] = 1;
+        }
+    }
+}
+
+// retail 8240B938 (PROVISIONAL name): hold-once binding update (fires once when held past +0x60; latch at +0x68).
+void ControlBinding_UpdateHoldOnce_8240B938(float fDelta, char* pThis, char* pDevice)
+{
+    pThis[0x59] = 0;
+    pThis[0x58] = 0;
+    if (ControlDevCall(pDevice, 0x10) == 0)
+    {
+        if (ControlDevCall(pDevice, 0x1C) != 0)
+        {
+            pThis[0x59] = 1;
+            *(float*)(pThis + 0x64) = g_f82C43450;
+            pThis[0x68] = 0;
+        }
+    }
+    else
+    {
+        float fHeld = *(float*)(pThis + 0x64) + fDelta;
+        *(float*)(pThis + 0x64) = fHeld;
+        if (*(float*)(pThis + 0x60) <= fHeld && pThis[0x68] == 0)
+        {
+            pThis[0x58] = 1;
+            pThis[0x68] = 1;
+        }
+    }
+}
+
+class cReplayBinInReader
+{
+public:
+    void ReadForClient(void* pDest, unsigned int nSize); // retail 82536EF0 (defined in cReplayBin.cpp family)
+};
+
+// retail 8240D528 (PROVISIONAL name): true if the pad is live and the given key code is not already in its pressed list at +0x80.
+char ControlPadState_IsNewKey_8240D528(char* pThis, int nKey)
+{
+    if (pThis[4] == 0 && (*(char (**)(char*))(*(char**)pThis + 0x1C))(pThis) != 0)
+    {
+        unsigned int i = 0;
+        if (*(int*)(pThis + 0xFC) != 0)
+        {
+            int* pEntry = (int*)(pThis + 0x80);
+            do
+            {
+                if (*pEntry == nKey) return 0;
+                ++i;
+                pEntry += 3;
+            } while (i < *(unsigned int*)(pThis + 0xFC));
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// retail 8240D6E0 (PROVISIONAL name): reads the pad's key list from a replay stream (previous list is kept at +0x80).
+void ControlPadState_ReadReplay_8240D6E0(char* pThis, cReplayBinInReader* pReader)
+{
+    unsigned int* pCount = (unsigned int*)(pThis + 0xF8);
+    unsigned int i = 0;
+    char* pEntry = pThis;
+    memcpy(pThis + 0x80, pThis + 8, 0x78);
+    pThis[4] = 0;
+    *(unsigned int*)(pThis + 0xFC) = *pCount;
+    memset(pThis + 8, 0, 0x78);
+    *pCount = 0;
+    pReader->ReadForClient(pCount, 4);
+    if (*pCount != 0)
+    {
+        do
+        {
+            pReader->ReadForClient(pEntry + 8, 4);
+            pReader->ReadForClient(pEntry + 0xC, 2);
+            pReader->ReadForClient(pEntry + 0x10, 4);
+            ++i;
+            pEntry += 0xC;
+        } while (i < *pCount);
+    }
+}
+
+typedef void (*ControlVoidCall)(char* pObject);
+
+// retail 82412520 (PROVISIONAL name): calls slot 0x14 on all 80 0x18-byte entries at +0xC, then slot 0x1C on each live device's object.
+void ControlDeviceList_Refresh_82412520(char* pThis)
+{
+    int i;
+    char* pEntry = pThis + 0xC;
+    unsigned int nDone = 0;
+    int nOffset = 0;
+    unsigned int nCount;
+    for (i = 0x50; i != 0; --i)
+    {
+        (*(ControlVoidCall*)(*(char**)pEntry + 0x14))(pEntry);
+        pEntry += 0x18;
+    }
+    if (g_n82DE2920 != 0)
+    {
+        nCount = g_n82DE2920;
+        do
+        {
+            char* pObj = *(char**)(*(char**)(pThis + 8) + nOffset + 0xC);
+            if (pObj != 0)
+            {
+                (*(ControlVoidCall*)(*(char**)pObj + 0x1C))(pObj);
+                nCount = g_n82DE2920;
+            }
+            ++nDone;
+            nOffset += 0x18;
+        } while (nDone < nCount);
+    }
+}
+
+// retail 824125B8 (PROVISIONAL name): refreshes one entry (slot 0x14 on the entry, then slot 0x1C on its device object).
+void ControlDeviceList_RefreshEntry_824125B8(char* pThis, int nIndex)
+{
+    char* pEntry = pThis + nIndex * 0x18 + 0xC;
+    char* pObj;
+    (*(ControlVoidCall*)(*(char**)pEntry + 0x14))(pEntry);
+    pObj = *(char**)(*(char**)(pThis + 8) + nIndex * 0x18 + 0xC);
+    if (pObj != 0) (*(ControlVoidCall*)(*(char**)pObj + 0x1C))(pObj);
+}
+
+// retail 82412EA8 (PROVISIONAL name): calls slot 0x14 on each 0x14-byte entry at +0x1EC, then slot 0x1C on each device object.
+void ControlDeviceList_RefreshB_82412EA8(char* pThis)
+{
+    unsigned int i = 0;
+    unsigned int nCount;
+    int nOffset;
+    if (g_n82DE2920 != 0)
+    {
+        char* pEntry = pThis + 0x1EC;
+        do
+        {
+            (*(ControlVoidCall*)(*(char**)pEntry + 0x14))(pEntry);
+            ++i;
+            pEntry += 0x14;
+        } while (i < (unsigned int)g_n82DE2920);
+    }
+    i = 0;
+    if (g_n82DE2920 != 0)
+    {
+        nOffset = 0;
+        nCount = g_n82DE2920;
+        do
+        {
+            char* pObj = *(char**)(*(char**)(pThis + 8) + nOffset + 0xC);
+            if (pObj != 0)
+            {
+                (*(ControlVoidCall*)(*(char**)pObj + 0x1C))(pObj);
+                nCount = g_n82DE2920;
+            }
+            ++i;
+            nOffset += 0x18;
+        } while (i < nCount);
+    }
+}
+
+// retail 82412F50 (PROVISIONAL name): single-entry form of 82412EA8.
+void ControlDeviceList_RefreshEntryB_82412F50(char* pThis, int nIndex)
+{
+    char* pEntry = pThis + nIndex * 0x14 + 0x1EC;
+    char* pObj;
+    (*(ControlVoidCall*)(*(char**)pEntry + 0x14))(pEntry);
+    pObj = *(char**)(*(char**)(pThis + 8) + nIndex * 0x18 + 0xC);
+    if (pObj != 0) (*(ControlVoidCall*)(*(char**)pObj + 0x1C))(pObj);
+}
+
+// retail 82413078 (PROVISIONAL name): returns the pressed flag (+0x58) of the device object in entry nIndex, if the list is active (slot 0x24).
+char ControlDeviceList_IsPressed_82413078(char* pThis, int nIndex)
+{
+    char* pObj;
+    if ((*(char (**)(char*))(*(char**)pThis + 0x24))(pThis) == 0) return 0;
+    pObj = *(char**)(nIndex * 0x18 + *(int*)(pThis + 8) + 0xC);
+    if (pObj == 0) return 0;
+    return pObj[0x58];
+}
+
+extern void sub_8231BB08(void* pThis);
+extern char Vtbl_820AACF8[];
+
+// retail 8240B128 (PROVISIONAL name): control binding constructor (cNetRoleObject base); +0x60 threshold, +0x64 timer, +0x58/+0x59 edge flags.
+char* ControlBinding_Init_8240B128(float fThreshold, char* p)
+{
+    sub_8231BB08(p);
+    *(float*)(p + 0x60) = fThreshold;
+    *(int*)(p + 0x64) = 0;
+    p[0x58] = 0;
+    p[0x59] = 0;
+    *(char**)p = Vtbl_820AACF8;
+    return p;
+}
+
+extern unsigned sub_82743798(unsigned nUserIndex, void* pState); // retail 82743798 (XInputGetState; 0x48F = ERROR_DEVICE_NOT_CONNECTED)
+extern void sub_82413178(char* pPad);
+typedef char (*tPadVCall0)(char*);
+typedef void (*tPadVCall1)(char*, int);
+
+// retail 82412880 (PROVISIONAL name): per-frame poll of the four pad objects (stride 0x8A8, first at +4, cached XInput state at +0x888).
+void ControlPads_Poll_82412880(char* pThis, unsigned nMask)
+{
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        char* pPad = pThis + 4 + i * 0x8A8;
+        unsigned nResult = sub_82743798(i, pThis + i * 0x8A8 + 0x888);
+        if (nResult == 0)
+        {
+            if (((tPadVCall0)(*(char***)pPad)[0x24 / 4])(pPad) == 0)
+                ((tPadVCall1)(*(char***)pPad)[0x5C / 4])(pPad, 1);
+            if (((tPadVCall0)(*(char***)pPad)[0x30 / 4])(pPad) != 0)
+            {
+                int* pState = (int*)(pThis + i * 0x8A8 + 0x888);
+                pState[0] = 0;
+                pState[1] = 0;
+                pState[2] = 0;
+                pState[3] = 0;
+            }
+        }
+        else if (nResult == 0x48F && ((tPadVCall0)(*(char***)pPad)[0x24 / 4])(pPad) != 0)
+            ((tPadVCall1)(*(char***)pPad)[0x5C / 4])(pPad, 0);
+        if ((1 << i) & nMask)
+            sub_82413178(pPad);
+    }
+}
+
+extern int g_n82D94DD8;                       // retail 82D94DD8
+extern char* sub_8240E880(int n);             // retail 8240E880
+extern float g_f82C434C0;                     // retail 82C434C0
+extern void sub_82414948(float* pValue, int n);
+
+// retail 82412AC0 (PROVISIONAL name): optional pad-object vcall (+0xC on the object at +0x22A4), then the poll, then a rumble update
+// from the active session object's vslot 0x40.
+void ControlPads_Update_82412AC0(char* pThis, unsigned nMask, char bFlag)
+{
+    if (bFlag != 0)
+        ((void (*)(char*))(*(char***)(pThis + 0x22A4))[0xC / 4])(pThis + 0x22A4);
+    ControlPads_Poll_82412880(pThis, nMask);
+    if (g_n82D94DD8 != 0 && sub_8240E880(g_n82D94DD8) != 0)
+    {
+        char* pObj = sub_8240E880(g_n82D94DD8);
+        int n = ((int (*)(char*))(*(char***)pObj)[0x40 / 4])(pObj);
+        sub_82414948(&g_f82C434C0, n);
+    }
+}
+
+extern void sub_8240B5B8(char* pEntry);
+extern float sub_8254C568();
+typedef void (*tSlotVCallSet)(char*, int, int);
+typedef void (*tSlotVCallTick)(char*, float, char*);
+
+// retail 82412638 (PROVISIONAL name): applies a per-slot value list to a slot table (entries of 0x18 bytes from +0xC; +8 cleared,
+// +0x14 = value) and ticks each entry's linked object (pointer table based at +8, same entry offset).
+void ControlSlotTable_Apply_82412638(char* pThis, char* pValues, unsigned char bMode, int nArg)
+{
+    if (*(unsigned char*)(pThis + 5) != bMode)
+    {
+        char* pEntry = pThis + 0xC;
+        for (int n = g_n82DE2920; n > 0; --n)
+        {
+            *(int*)(pEntry + 8) = 0;
+            sub_8240B5B8(pEntry);
+            pEntry += 0x18;
+        }
+        ((tSlotVCallSet)(*(char***)pThis)[0x1C / 4])(pThis, nArg, bMode);
+    }
+    int nCount = g_n82DE2920;
+    if (nCount > 0)
+    {
+        char* pEntry = pThis + 0x14;
+        for (int n = nCount; n != 0; --n)
+        {
+            *(int*)pEntry = 0;
+            pEntry += 0x18;
+        }
+        pEntry = pThis + 0x14;
+        for (int n = nCount; n != 0; --n)
+        {
+            *(int*)pEntry = (int)*pValues++;
+            pEntry += 0x18;
+        }
+    }
+    float fDelta = sub_8254C568();
+    if (nCount > 0)
+    {
+        char* pEntry = pThis + 0xC;
+        for (int n = nCount; n != 0; --n)
+        {
+            sub_8240B5B8(pEntry);
+            char* pObj = *(char**)(*(char**)(pThis + 8) - pThis + (int)pEntry);
+            if (pObj != 0)
+                ((tSlotVCallTick)(*(char***)pObj)[0x18 / 4])(pObj, fDelta, pEntry);
+            pEntry += 0x18;
+        }
+    }
+}
+
+extern char Vtbl_820AAE98[], Vtbl_820AB090[];
+
+// retail 82412B78 (PROVISIONAL name): pad-state/binding-set constructor: 5 inline binding headers (stride 0x14 from +0xC), two
+// tables of 14 and 80 entries (stride 0x14 from +0x84 / +0x1EC), a pointer table at +0x19C and a 0x50-byte flag array at +0x82C.
+void ControlBindingSet_Init_82412B78(char* p)
+{
+    *(char**)p = Vtbl_820AB090;
+    p[0x4] = 0;
+    *(int*)(p + 0x8) = 0;
+    p[0x5] = 0;
+    *(char**)(p + 0xc) = Vtbl_820AAE98;
+    p[0x10] = 0;
+    p[0x11] = 0;
+    p[0x12] = 0;
+    *(int*)(p + 0x14) = 0;
+    *(int*)(p + 0x18) = 0;
+    *(int*)(p + 0x1c) = 0;
+    *(char**)(p + 0x20) = Vtbl_820AAE98;
+    p[0x24] = 0;
+    p[0x25] = 0;
+    p[0x26] = 0;
+    *(int*)(p + 0x28) = 0;
+    *(int*)(p + 0x2c) = 0;
+    *(int*)(p + 0x30) = 0;
+    *(char**)(p + 0x34) = Vtbl_820AAE98;
+    p[0x38] = 0;
+    p[0x39] = 0;
+    p[0x3a] = 0;
+    *(int*)(p + 0x3c) = 0;
+    *(int*)(p + 0x40) = 0;
+    *(int*)(p + 0x44) = 0;
+    *(char**)(p + 0x48) = Vtbl_820AAE98;
+    p[0x4c] = 0;
+    p[0x4d] = 0;
+    p[0x4e] = 0;
+    *(int*)(p + 0x50) = 0;
+    *(int*)(p + 0x54) = 0;
+    *(int*)(p + 0x58) = 0;
+    *(char**)(p + 0x5c) = Vtbl_820AAE98;
+    p[0x60] = 0;
+    p[0x61] = 0;
+    p[0x62] = 0;
+    *(int*)(p + 0x64) = 0;
+    *(int*)(p + 0x68) = 0;
+    *(int*)(p + 0x6c) = 0;
+    *(char**)(p + 0x70) = Vtbl_820AAE98;
+    p[0x74] = 0;
+    p[0x75] = 0;
+    p[0x76] = 0;
+    *(int*)(p + 0x78) = 0;
+    *(int*)(p + 0x7c) = 0;
+    *(int*)(p + 0x80) = 0;
+    int n = 0xD;
+    char* pE = p + 0x84;
+    do
+    {
+        --n;
+        pE[4] = 0;
+        pE[5] = 0;
+        pE[6] = 0;
+        *(int*)(pE + 8) = 0;
+        *(int*)(pE + 0xC) = 0;
+        *(int*)(pE + 0x10) = 0;
+        pE += 0x14;
+    } while (-1 < n);
+    pE = p + 0x1EC;
+    n = 0x4F;
+    do
+    {
+        --n;
+        pE[4] = 0;
+        pE[5] = 0;
+        pE[6] = 0;
+        *(int*)(pE + 8) = 0;
+        *(int*)(pE + 0xC) = 0;
+        *(int*)(pE + 0x10) = 0;
+        pE += 0x14;
+    } while (-1 < n);
+    n = 0xE;
+    int* pTab = (int*)(p + 0x19C);
+    char* pSrc = p + 0x84;
+    int* pLast;
+    do
+    {
+        pLast = pTab;
+        --n;
+        *pLast = (int)pSrc;
+        pTab = pLast + 1;
+        pSrc += 0x14;
+    } while (n != 0);
+    pLast[1] = (int)(p + 0x5C);
+    pLast[2] = (int)(p + 0x70);
+    pLast[3] = (int)(p + 0xC);
+    pLast[4] = (int)(p + 0x20);
+    pLast[5] = (int)(p + 0x34);
+    pLast[6] = (int)(p + 0x48);
+    char* pFlags = p + 0x82C;
+    for (int k = 0x50; k != 0; --k)
+        *pFlags++ = 0;
+}
+
+extern char Vtbl_820AB0F0[];
+
+// retail 824138D0 (PROVISIONAL name): pad-state constructor (vtable 820AB0F0): clears the 0x78-byte state at +8 and the per-slot shorts.
+char* ControlPadStateB_Init_824138D0(char* p)
+{
+    *(char**)p = Vtbl_820AB0F0;
+    *(int*)(p + 0x8) = 0;
+    *(int*)(p + 0x38) = 0;
+    *(short*)(p + 0x3c) = 0;
+    *(int*)(p + 0x40) = 0;
+    *(int*)(p + 0x44) = 0;
+    *(short*)(p + 0xc) = 0;
+    *(short*)(p + 0x48) = 0;
+    *(int*)(p + 0x4c) = 0;
+    *(int*)(p + 0x50) = 0;
+    *(short*)(p + 0x54) = 0;
+    *(int*)(p + 0x58) = 0;
+    *(int*)(p + 0x5c) = 0;
+    *(short*)(p + 0x60) = 0;
+    *(int*)(p + 0x64) = 0;
+    *(int*)(p + 0x68) = 0;
+    *(short*)(p + 0x6c) = 0;
+    *(int*)(p + 0x70) = 0;
+    *(int*)(p + 0x74) = 0;
+    *(short*)(p + 0x78) = 0;
+    *(int*)(p + 0x7c) = 0;
+    *(int*)(p + 0x10) = 0;
+    *(int*)(p + 0x14) = 0;
+    *(short*)(p + 0x18) = 0;
+    *(int*)(p + 0x1c) = 0;
+    *(int*)(p + 0x20) = 0;
+    *(short*)(p + 0x24) = 0;
+    *(int*)(p + 0x28) = 0;
+    *(int*)(p + 0x2c) = 0;
+    *(short*)(p + 0x30) = 0;
+    *(int*)(p + 0x34) = 0;
+    *(short*)(p + 0x82) = 0;
+    *(short*)(p + 0x84) = 0;
+    *(short*)(p + 0x86) = 0;
+    *(short*)(p + 0x88) = 0;
+    *(short*)(p + 0x8a) = 0;
+    *(short*)(p + 0x8c) = 0;
+    *(short*)(p + 0x8e) = 0;
+    *(short*)(p + 0x90) = 0;
+    memset(p + 8, 0, 0x78);
+    *(char*)(p + 0x92) = 0;
+    *(char*)(p + 0x80) = 0;
+    *(int*)(p + 0x4) = 0;
+    return p;
 }

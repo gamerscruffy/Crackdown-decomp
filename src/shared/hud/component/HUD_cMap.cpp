@@ -6,6 +6,17 @@ extern char** sub_823EE0B8();                 // retail 823EE0B8: returns the bo
 extern void sub_823EDB58(void* pThis, void* pBossInfo); // retail 823EDB58
 
 
+extern unsigned sub_823EE288(void* pThis, unsigned nKey); // retail 823EE288
+
+// retail 823ED858 - PROVISIONAL name: clears each of the three 12-byte tracked slots (+0x70/+0x7C/+0x88) whose first word equals the resolved key
+void HUD_cMap_ClearSlotsFor_823ED858(char* pThis, unsigned nKey)
+{
+    unsigned nRes = sub_823EE288(pThis, nKey);
+    if (nRes == *(unsigned*)(pThis + 0x70)) { *(unsigned*)(pThis + 0x70) = 0; *(int*)(pThis + 0x74) = -1; *(unsigned*)(pThis + 0x78) = 0; }
+    if (nRes == *(unsigned*)(pThis + 0x7C)) { *(unsigned*)(pThis + 0x7C) = 0; *(int*)(pThis + 0x80) = -1; *(unsigned*)(pThis + 0x84) = 0; }
+    if (nRes == *(unsigned*)(pThis + 0x88)) { *(unsigned*)(pThis + 0x88) = 0; *(int*)(pThis + 0x8C) = -1; *(unsigned*)(pThis + 0x90) = 0; }
+}
+
 // retail 823EDD10: shows the boss marker when the boss's rank is within the player's tier.
 void HUD_cMap_UpdateBoss_823EDD10(void* pThis)
 {
@@ -147,6 +158,26 @@ char* HUD_cMapIconRegistered_Ctor_823EBC38(char* pThis, int nParam)
         }
     }
     return pThis;
+}
+
+extern char* Linear_823E8C90(char* pThis);
+void HUD_cMap_RemoveListEntry_823CF9A8(char* pObj, void* pItem);
+
+// retail 823EBE00: destructor body of the registered map icon; unregisters itself from the map's icon table (PROVISIONAL name).
+char* HUD_cMapIconRegistered_Dtor_823EBE00(char* pThis)
+{
+    *(char**)pThis = Vtbl_820A8360;
+    char* pMap = (char*)HUD_SingletonInstance_823ECE08();
+    for (int i = 0; i < 200; i++)
+    {
+        if (*(char**)(pMap + 0x1D4 + i * 4) == pThis)
+        {
+            HUD_cMap_RemoveListEntry_823CF9A8(pMap + 0x168, pThis);
+            *(int*)(pMap + (i + 0x75) * 4) = 0;
+            break;
+        }
+    }
+    return Linear_823E8C90(pThis);
 }
 
 extern char Vtbl_820A8470[];

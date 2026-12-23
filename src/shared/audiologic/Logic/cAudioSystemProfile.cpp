@@ -59,7 +59,7 @@ RWS::CAttributeHandler* cAudioSystemProfile::MakeNew(const RWS::CAttributePacket
     return 0;
 }
 
-extern void sub_8224EF40(const void* pData, void* pCurve);                // retail 8224EF40 (reads a curve from text)
+extern char sub_8224EF40(const void* pData, void* pCurve);                // retail 8224EF40 (reads a curve from text)
 extern void sub_8224F040(void* pCurve, int i, float x, float y);          // retail 8224F040
 extern void sub_8224F0B0(void* pCurve, float x, float y);                 // retail 8224F0B0
 extern float sub_8224F110(void* pCurve, float x);                         // retail 8224F110

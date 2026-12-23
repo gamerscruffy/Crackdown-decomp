@@ -82,7 +82,7 @@ extern int g_n82D7508C; // retail 82D7508C
 extern int g_n82D75090; // retail 82D75090
 
 extern int sub_8226F7A0(void* pThis, const char* szName);                 // retail 8226F7A0
-extern void sub_8224EF40(const void* pData, void* pCurve);                // retail 8224EF40
+extern char sub_8224EF40(const void* pData, void* pCurve);                // retail 8224EF40
 extern void sub_8224DE40(const void* pData, float* pfA, float* pfB, float* pfC); // retail 8224DE40
 
 union FloatWord

@@ -122,6 +122,120 @@ static __forceinline char* RooftopRace_GetLocalPlayer()
     return sub_821FEEF0(g_pUnknown82DE23CC, nId);
 }
 
+extern void* sub_826A3D00(void* p);                                              // retail 826A3D00 (zone lookup), declared only
+extern void* g_pUnknown82DE44F4;                                                 // retail 82DE44F4
+extern int sub_821E5EB0(void* pManager, void* pOwner, int nEvent, void* pTarget, int nFlags); // retail 821E5EB0 (AI event subscribe), declared only
+extern void* g_pAIEventManager_82DE23A4;                                         // retail 82DE23A4
+
+// retail 82209180 - PROVISIONAL name: appends a new 0x50-byte racer record to the list at +0xD4, subscribes it to the
+// mission and copies the first slot's position (virtual +0xC) into the record at +0x20.
+char RooftopRace_AddRacerRecord_82209180(char* pThis)
+{
+    void* pZone = sub_826A3D00(g_pUnknown82DE44F4);
+    unsigned* pRec = (unsigned*)new((eMemType)0x26, __FILE__, 755) char[0x50];
+    if (pRec)
+    {
+        int nCount = (*(int*)(pThis + 0xD8) == 0) ? 0 : (*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2;
+        pRec[0] = (unsigned)pZone;
+        pRec[2] = nCount;
+        pRec[3] = (unsigned)pThis;
+        pRec[4] = 0;
+        pRec[8] = 0;
+        pRec[9] = 0;
+        pRec[10] = 0;
+        pRec[0x10] = 0;
+        pRec[0xC] = 0;
+        *(unsigned char*)(pRec + 0xD) = 1;
+        pRec[0xE] = 0;
+        *(unsigned char*)(pRec + 0x11) = 0;
+        pRec[0xF] = pRec[0];
+        pRec[5] = 0xFFFFFFF8;
+    }
+    unsigned* aBuf40[4];
+    aBuf40[0] = pRec;
+    sub_821EB298(pThis + 0xD4, (cRooftopRaceMission**)aBuf40);
+    unsigned* pLast;
+    if (*(int*)(pThis + 0xD8) == 0 || (unsigned)((*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2) < 3)
+    {
+        pLast = *(unsigned**)(*(int*)(pThis + 0xDC) - 4);
+        pLast[1] = sub_821E5EB0(g_pAIEventManager_82DE23A4, (void*)pLast[3], 0x5C,
+                                **(void***)(pLast[2] * 4 + *(int*)(pLast[3] + 0xD8)), 2);
+        ((void (*)(void*))(*(void***)pLast[0])[0x34 / 4])(aBuf40);
+    }
+    else
+    {
+        pLast = *(unsigned**)(*(int*)(pThis + 0xDC) - 4);
+        pLast[1] = sub_821E5EB0(g_pAIEventManager_82DE23A4, (void*)pLast[3], 0x5C,
+                                **(void***)(pLast[2] * 4 + *(int*)(pLast[3] + 0xD8)), 2);
+    }
+    unsigned char aBuf30[16];
+    unsigned* pPos = (unsigned*)((unsigned)((void* (*)(void*))(*(void***)pLast[0])[0xC / 4])(aBuf30) & 0xFFFFFFF0);
+    unsigned* pDst = (unsigned*)((unsigned)(pLast + 8) & 0xFFFFFFF0);
+    pDst[0] = pPos[0];
+    pDst[1] = pPos[1];
+    pDst[2] = pPos[2];
+    pDst[3] = pPos[3];
+    return 1;
+}
+
+extern void sub_82201968(char* p); // retail 82201968 (cCheckPointMission compress step), declared only
+
+// retail 82209E68 - PROVISIONAL name: when the racer is in state 2..5, ends it (state 6), notifies custom event 0x3E9
+// on the cScriptHost base at -0x1C and runs virtual slot 0x68 on it.
+void RooftopRace_EndRacer_82209E68(char* pThis)
+{
+    int nState = *(int*)(pThis + 0xB4);
+    if (nState == 5 || nState == 2 || nState == 3 || nState == 4)
+    {
+        cScriptHost* pHost = (cScriptHost*)(pThis - 0x1C);
+        *(int*)(pThis + 0xB4) = 6;
+        pHost->NotifyCustomEvent(0x3E9);
+        ((void (*)(void*))(*(void***)pHost)[0x68 / 4])(pHost);
+    }
+    sub_82201968(pThis);
+}
+
+extern int g_i_82DE28F4; // retail 82DE28F4 (HUD race countdown object)
+extern void sub_823FDC48(void* pHud, const wchar_t* pText); // retail 823FDC48 (HUD timer text), declared only
+const wchar_t* RooftopRace_FormatTime_8220C998(double fTime);
+void RooftopRace_HudSetTimes_8220C470(void* pUnused, double fA, double fB, int n4, int n5, unsigned char bFlag, long long n7);
+
+// retail 82209F20 - PROVISIONAL name: pushes the racer's current/best times to the HUD and shows the remaining time when under 30s
+void sub_82209F20(char* pThis, char* pRacer, int nArg = 0) // nArg: stray r5 passthrough in retail
+{
+    float fBest = *(float*)(pRacer + 0x14);
+    long long nValue = *(long long*)(pThis + 0x158);
+    unsigned char bNoTime = (fBest == 3.4028234663852886e+38f);
+    if (bNoTime)
+    {
+        nValue = *(long long*)(pThis + 0x160);
+        fBest = (float)*(unsigned*)((*(int*)(pThis + 0x124) + 0x15) * 4 + *(int*)(g_pUnknown82DE3F3C + 0x1318)) * 0.001f;
+    }
+    float fCurrent = (pThis[0x118] == 0) ? *(float*)(pThis + 0x104) : *(float*)(pThis + 0x11C);
+    RooftopRace_HudSetTimes_8220C470(*(void**)(pThis + 0x100), fCurrent, fBest, (int)pRacer, nArg, bNoTime, nValue);
+    float fRemaining = *(float*)(pThis + 0x114) - *(float*)(pThis + 0x108);
+    if (fRemaining < 30.0f)
+    {
+        const wchar_t* pText = RooftopRace_FormatTime_8220C998(fRemaining);
+        if (g_i_82DE28F4 != 0)
+            sub_823FDC48((void*)g_i_82DE28F4, pText);
+    }
+}
+
+extern char sub_8220BF08(char* pRacer, char* pOther); // retail 8220BF08, declared only
+
+// retail 822090E8 - PROVISIONAL name: true when 8220BF08 accepts any racer in the list at +0xE8
+char RooftopRace_AnyRacerMatches_822090E8(char* pThis, char* pOther)
+{
+    char* pSentinel = *(char**)(pThis + 0xE8);
+    for (char* pNode = *(char**)pSentinel; pNode != pSentinel; pNode = *(char**)pNode)
+    {
+        if (sub_8220BF08(*(char**)(pNode + 8), pOther))
+            return 1;
+    }
+    return 0;
+}
+
 // retail 82209378 - PROVISIONAL name: update a checkpoint's icon for a racer, unless it is the local player
 void sub_82209378(char* pPlayer, char* pCheckPoint, int nArg)
 {
@@ -136,6 +250,38 @@ void sub_82209408(char* pPlayer, char* pCheckPoint, int nArg)
     char* p = RooftopRace_GetLocalPlayer();
     if (pCheckPoint != 0 && (p == pPlayer || p == 0 || *(int*)(p + 0xD0) == 6))
         RooftopRaceCheckPoint_CreateMapIcon_8220D0C0(pCheckPoint, (unsigned char)nArg);
+}
+
+// retail 8220C070 - PROVISIONAL name: true when the racer's +0xC object has the same id as the local player's sub-object
+char sub_8220C070(char* pRacer)
+{
+    typedef int (*tGetId)(void*);
+    char* p = *(char**)(pRacer + 0xC);
+    if (p != 0 && p != (char*)0x20 && g_pUnknown82DE3F3C != 0)
+    {
+        char* q = g_pUnknown82DE3F3C + 0x18;
+        int nLocal = (*(tGetId**)q)[1](q);
+        char* pObj = p - 8;
+        int nId = (*(tGetId**)pObj)[1](pObj);
+        if (nId == nLocal)
+            return 1;
+    }
+    return 0;
+}
+
+extern void* HUD_SingletonInstance_823FAE40();                                                    // retail 823FAE40
+extern void sub_823FAC28(void* pHud, double fA, double fB, int n4, int n5, long long n6);              // retail 823FAC28, declared only (PROVISIONAL arity)
+extern void sub_823FAAE0(void* pHud, double fA, double fB, int n4, int n5, long long n6, int n7);      // retail 823FAAE0, declared only (PROVISIONAL arity)
+
+// retail 8220C470 - PROVISIONAL name: forwards two second values, scaled to milliseconds, to one of two HUD calls
+void RooftopRace_HudSetTimes_8220C470(void* pUnused, double fA, double fB, int n4, int n5, unsigned char bFlag, long long n7)
+{
+    float fScaledB = (float)(fB * 1000.0);
+    float fScaledA = (float)(fA * 1000.0);
+    if (bFlag == 0)
+        sub_823FAAE0(HUD_SingletonInstance_823FAE40(), fScaledA, fScaledB, n4, n5, n7, 0);
+    else
+        sub_823FAC28(HUD_SingletonInstance_823FAE40(), fScaledA, fScaledB, n4, n5, n7);
 }
 
 // retail 8220C108 - PROVISIONAL name: player base (-0x20) of an object's +0xC entry, if it is of the wanted class
@@ -375,7 +521,6 @@ void RooftopRace_SetHashEntry_8220EF90(char* pThis, unsigned* pKey, char* pValue
     ((std::wstring*)(pDst + 8))->assign(*(std::wstring*)(pValue + 8));
 }
 
-extern int g_i_82DE28F4;          // retail 82DE28F4 (HUD race countdown object)
 extern int g_i_82DE28F0;          // retail 82DE28F0 (HUD message target)
 extern float g_af82BADDC8[];      // retail 82BADDC8
 extern char RooftopRace_IsLocalPlayer_8220A018(char* pThis); // retail 8220A018, declared only
@@ -482,7 +627,6 @@ void RooftopRace_TickCountdown_8220A6D8(char* pThis, float fDelta)
 }
 
 extern char sub_8220C070(char* pRacer);              // retail 8220C070, declared only
-extern void sub_82209F20(char* pThis, char* pRacer); // retail 82209F20, declared only
 
 // retail 82209D88 - PROVISIONAL name: advances every racer's time and the race clock by fDelta
 void RooftopRace_AdvanceRacerTimes_82209D88(char* pThis, float fDelta)

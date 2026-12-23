@@ -25,6 +25,46 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cRaceMission_cMission(*cRace
 // S151 batch3 functions without a modelled class yet: free functions named by retail address.
 void* sub_826A3D00(void* p);
 extern void* g_pUnknown82DE44F4; // retail 82DE44F4
+extern float g_af82BADDC8[];  // retail 82BADDC8 (shared float constants: [4] = 0.0f, [5] = 0.5f)
+extern void sub_821FE6E0(double fScale, void* pPos, void* pPos2, int nArg, int nR, int nG, int nB); // retail 821FE6E0, declared only (PROVISIONAL arity)
+
+// retail 82207908 (PROVISIONAL name): called each frame with a position; pulses it using the float at +0x120,
+// which ramps by 0.01 per call and resets to 0 past 10.
+void sub_82207908(char* p, char* pPos, int nArg)
+{
+    float fPulse = *(float*)(p + 0x120);
+    *(float*)(pPos + 4) = -(fPulse * 0.2f - g_af82BADDC8[5]) + *(float*)(pPos + 4);
+    sub_821FE6E0(*(float*)(p + 0x120) * 0.8f + g_af82BADDC8[5], pPos, pPos, nArg, 0xFF, 0xFF, 0xFF);
+    if (*(float*)(p + 0x120) > 10.0f)
+    {
+        *(float*)(p + 0x120) = g_af82BADDC8[4];
+        return;
+    }
+    *(float*)(p + 0x120) = *(float*)(p + 0x120) + 0.01f;
+}
+
+// retail 82207398 (PROVISIONAL name): appends a check point record {zone object, 0, 0, -1} to the list at +0xD0.
+bool cRaceMission::AddCheckPoint()
+{
+    sRaceCheckPoint checkPoint;
+    checkPoint.m_pSubscriptionA = 0;
+    checkPoint.m_pSubscriptionB = 0;
+    checkPoint.m_nUnknownC = -1;
+    checkPoint.m_pObject = (cScriptHost*)sub_826A3D00(g_pUnknown82DE44F4);
+    m_CheckPoints.push_back(checkPoint);
+    return true;
+}
+
+// retail 822073F8 (PROVISIONAL name): caches the zone object in +0xE8 and runs its virtual slot 0x34.
+char sub_822073F8(char* p)
+{
+    void** pZone = (void**)sub_826A3D00(g_pUnknown82DE44F4);
+    *(void***)(p + 0xE8) = pZone;
+    int nResult;
+    ((void (*)(int*, void*))(*(void***)pZone)[0x34 / 4])(&nResult, pZone);
+    return 1;
+}
+
 // retail 82207448
 void sub_82207448(char* p)
 {

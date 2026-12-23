@@ -24,6 +24,7 @@ public: // script methods
     void SpinClockWise(); // retail 82526CB0
     void SpinAntiClockWise(); // retail 82526D28
     void SpinFree(); // retail 82526DA0
+    void ReleaseConstraintInstance(); // retail 82527560 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cSpinningProp::StaticCreateClass()
@@ -71,6 +72,33 @@ RWS::CAttributeHandler* cSpinningProp::MakeNew(const RWS::CAttributePacket& attr
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82986278(void* pHandle, void* pObj);
+
+// retail 82527560 PROVISIONAL name: unregisters and releases the ref-counted object at +0x884 (same pattern as cPrismaticProp 82524F20)
+void cSpinningProp::ReleaseConstraintInstance()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pObj = *reinterpret_cast<char**>(pThis + 0x884);
+    if (pObj != 0)
+    {
+        void* pHandle = *reinterpret_cast<void**>(pObj + 8);
+        if (pHandle != 0)
+            sub_82986278(pHandle, pObj);
+        pObj = *reinterpret_cast<char**>(pThis + 0x884);
+        if (*reinterpret_cast<unsigned short*>(pObj + 4) != 0)
+        {
+            short nRef = static_cast<short>(*reinterpret_cast<short*>(pObj + 6) - 1);
+            *reinterpret_cast<short*>(pObj + 6) = nRef;
+            if (nRef == 0)
+            {
+                typedef void (*tDtor)(void*, int);
+                (*reinterpret_cast<tDtor**>(pObj))[0](pObj, 1);
+            }
+        }
+        *reinterpret_cast<void**>(pThis + 0x884) = 0;
+    }
 }
 
 // PROVISIONAL name: the cSpinningProp prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).

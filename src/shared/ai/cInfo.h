@@ -27,6 +27,7 @@ public:
     void HandleAttributes(const RWS::CAttributePacket& attr);
     static cInfo* RetInfoByName(const char* pName);                            // retail 8215AD88 PROVISIONAL name
     void Unregister();                                                          // retail 8215A590 PROVISIONAL name
+    void Destroy();                                                             // retail 8215A638 PROVISIONAL name
     float RetHeading() const;                                                  // retail 8215B638
     bool IsInsideAnyActivityVolume() const;                                    // retail 8215B6A8
     static cInfo* FindInfoNearest(Fun_Runtime::Vec3 vecPosition);            // retail 8215B520

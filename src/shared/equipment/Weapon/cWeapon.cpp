@@ -28,6 +28,12 @@ public:
     unsigned Unknown82369490(unsigned nAmount); // retail 82369490
     unsigned Unknown82369500(unsigned nAmount); // retail 82369500
     unsigned Unknown823695F0(); // retail 823695F0
+    void Unknown82369A80(); // retail 82369A80
+    void Unknown82362968(); // retail 82362968
+    float Unknown823615B8(); // retail 823615B8
+    char Unknown823630E8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 823630E8
+    void Unknown823637A8(char* pOther); // retail 823637A8
+    int Unknown823658F8(); // retail 823658F8
     float Unknown82367B50(void* pArg); // retail 82367B50
     cWeapon* Unknown82368B20(); // retail 82368B20 (default constructor: raw stores, base chain unmodelled)
     unsigned Unknown82369678(char* pOther); // retail 82369678
@@ -329,6 +335,53 @@ unsigned cWeapon::Unknown823695F0()
 extern float sub_82488B30(void* pThis, void* pArg); // retail 82488B30
 extern char g_Unknown82C3E430[]; // retail 82C3E430
 
+// retail 82362968 - PROVISIONAL name: subtracts the low 16 bits of virtual 0x4A4's result from the counter at +0x520.
+void cWeapon::Unknown82362968()
+{
+    typedef unsigned (*tAmountVirtual)(cWeapon* pThis);
+    unsigned nAmount = ((tAmountVirtual)(*(void***)this)[0x4A4 / 4])(this);
+    *(unsigned*)((char*)this + 0x520) -= (nAmount & 0xFFFF);
+}
+
+// retail 823615B8: float from the table at +0x98 indexed by Unknown823695F0()'s low byte (+0xBA).
+float cWeapon::Unknown823615B8()
+{
+    unsigned nIndex = Unknown823695F0() & 0xFF;
+    return *(float*)((nIndex + 0xBA) * 4 + *(int*)((char*)this + 0x98));
+}
+
+extern char sub_824879E0(cWeapon* pThis, void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 824879E0, declared only
+
+// retail 823630E8 - PROVISIONAL name: 0 when the target is out of range (82369930), otherwise the result of 824879E0 on the same arguments.
+char cWeapon::Unknown823630E8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo)
+{
+    if (!Unknown82369930(pA, pB, vFrom, vTo))
+        return 0;
+    return sub_824879E0(this, pA, pB, vFrom, vTo);
+}
+
+// retail 823637A8 - PROVISIONAL name: copies the byte at 0x2BF + Unknown82369678(pOther) of the table at +0x98 into the
+// object at +0x550 (+0xC4) and flags it (+0xD4). pOther is passed through unchanged in r4.
+void cWeapon::Unknown823637A8(char* pOther)
+{
+    char* p = (char*)this;
+    if (*(int*)(p + 0x550) != 0)
+    {
+        unsigned nIndex = Unknown82369678(pOther) & 0xFF;
+        *(unsigned*)(*(int*)(p + 0x550) + 0xC4) = *(unsigned char*)(*(int*)(p + 0x98) + nIndex + 0x2BF);
+        *(char*)(*(int*)(p + 0x550) + 0xD4) = 1;
+    }
+}
+
+// retail 823658F8: marks the record returned by virtual 0x260 with state 5 (+0x2E) and returns 0xB.
+int cWeapon::Unknown823658F8()
+{
+    typedef char* (*tRecordVirtual)(cWeapon* pThis);
+    char* pRecord = ((tRecordVirtual)(*(void***)this)[0x260 / 4])(this);
+    *(short*)(pRecord + 0x2E) = 5;
+    return 0xB;
+}
+
 // retail 82367B50
 float cWeapon::Unknown82367B50(void* pArg)
 {
@@ -378,6 +431,15 @@ cWeapon* cWeapon::Unknown82368B20()
     *(int*)(p + 0x524) = 0;
     *(char*)(p + 0x528) = 0;
     return this;
+}
+
+// retail 82369A80 - PROVISIONAL name: runs virtual 0x50C, then sets the cached value at +0x4B4 to 3.0f and flags +0x528.
+void cWeapon::Unknown82369A80()
+{
+    typedef void (*tVirtual)(cWeapon* pThis);
+    ((tVirtual)(*(void***)this)[0x50C / 4])(this);
+    *(float*)((char*)this + 0x4B4) = 3.0f;
+    *((char*)this + 0x528) = 1;
 }
 
 // retail 82369BA8 - PROVISIONAL name: refreshes the cached value at +0x4B4 from virtual +0x4D0; if the sub-object at +0x18 reports ready (virtual +8), notifies the game base owner (virtual +0x148 with the data at +0x4E0) and returns 1.

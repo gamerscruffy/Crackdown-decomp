@@ -228,6 +228,28 @@ extern char Vtbl_8207C1D0[];
 extern char Vtbl_8207C2F0[];
 extern char Vtbl_820C49A0[];
 
+extern float g_f82BAAC2C;   // retail 82BAAC2C (float at 82BAAC1C+0x10)
+
+// retail 82146360 - PROVISIONAL name: cAiManager::ResetSubsystems. Calls virtual 0x10 on the +0x178 object and on the sub-objects at +0x18C+8, +0x190+0x20,
+// +0x194+0x20, +0x19C+0x20 and +0x1A0+0x20, then stores a default double at +0x38.
+void AI_cAiManager_ResetSubsystems_82146360(char* pThis)
+{
+    typedef void (*tVirtual)(void*);
+    void* p = *(void**)(pThis + 0x178);
+    ((tVirtual)(*(void***)p)[0x10 / 4])(p);
+    p = *(char**)(pThis + 0x18C) + 8;
+    ((tVirtual)(*(void***)p)[0x10 / 4])(p);
+    p = *(char**)(pThis + 0x190) + 0x20;
+    ((tVirtual)(*(void***)p)[0x10 / 4])(p);
+    p = *(char**)(pThis + 0x194) + 0x20;
+    ((tVirtual)(*(void***)p)[0x10 / 4])(p);
+    p = *(char**)(pThis + 0x19C) + 0x20;
+    ((tVirtual)(*(void***)p)[0x10 / 4])(p);
+    p = *(char**)(pThis + 0x1A0) + 0x20;
+    ((tVirtual)(*(void***)p)[0x10 / 4])(p);
+    *(double*)(pThis + 0x38) = (double)g_f82BAAC2C;
+}
+
 // retail 82148C80 - PROVISIONAL name: cAiManager::UpdateThresholdEvent. Posts event type 0x79 once when the count at +0x12C has reached
 // the limit at +0x130 and the timer (+0x138, period +0x134) has elapsed; +0x13C latches the condition.
 void AI_cAiManager_UpdateThresholdEvent_82148C80(char* pThis)
@@ -397,4 +419,36 @@ bool cAiManager::SummonAiVehicleAtNode(int nNode, void* pMission, float fSpeed)
         return false;
     sub_82597E98(pTarget - 0x20, 0);
     return true;
+}
+
+// retail 821475C0 - PROVISIONAL name: debug overlay "Critical Characters: %i" (counts characters with +0xE0 == 0, shadow + colored text)
+extern char g_bUnknown82DE2366;                                   // retail 82DE2366 (debug overlay enable)
+extern int g_nTypeId_82E523F0;                                    // retail 82E523F0 (CHARACTER::cCharacter class id)
+extern int g_nUnknown82D07F8C;                                    // retail 82D07F8C
+extern char* sub_8213BD68(void* pMgr, int nType);                 // returns object with vector begin at +4, end at +8
+extern unsigned int sub_82930B48(int nArg);                       // retail 82930B48
+extern void sub_82299000(void* pPrinter, void* pLine, const char* pFmt, ...); // retail 82299000 (debug text printf)
+void AI_cAiManager_DrawCriticalCharacters_821475C0()
+{
+    typedef void (*tPrintFn)(int, int, int, int, int, int, const char*, int);
+    if (g_bUnknown82DE2366 != 0)
+    {
+        char* pList = sub_8213BD68(g_pUnknown82DE267C, g_nTypeId_82E523F0);
+        int nCount = 0;
+        for (char** p = *(char***)(pList + 4); *(char***)(pList + 8) != p; ++p)
+        {
+            if (*(int*)(*p + 0xE0) == 0)
+                ++nCount;
+        }
+        unsigned int nY = sub_82930B48(g_nUnknown82D07F8C);
+        int nG = 0xFF;
+        int nB = 0xFF;
+        if (nCount > 0x32)
+        {
+            nG = 0;
+            nB = 0;
+        }
+        ((tPrintFn)sub_82299000)((nY & 0xFFFF) - 0xC9, 0x7F, 0, 0, 0, 0xFF, "Critical Characters: %i", nCount);
+        ((tPrintFn)sub_82299000)((nY & 0xFFFF) - 200, 0x80, 0xFF, nG, nB, 0xFF, "Critical Characters: %i", nCount);
+    }
 }

@@ -59,6 +59,60 @@ extern void* g_p82DE2368;                                               // retai
 extern void sub_82A44130(void* pWorld, void* pOwner, float* pPos);             // retail 82A44130
 extern void sub_82A44E30(void* pWorld, void* pOwner, float* pPos, float fArg); // retail 82A44E30
 
+void sub_82160940(void* pObj);
+
+// retail 821602C0 (PROVISIONAL name): clears the agent's current path/target state.
+void sub_821602C0(char* pThis)
+{
+    void** pObj = *reinterpret_cast<void***>(pThis + 0x18);
+    if (pObj != 0)
+    {
+        (*reinterpret_cast<void(**)(void*)>(reinterpret_cast<char*>(*pObj) + 0x24))(pObj);
+    }
+    if (pThis[0x140] != 0)
+    {
+        pThis[0x140] = 0;
+        if (*reinterpret_cast<int*>(pThis + 0x12C) == 0)
+        {
+            sub_82160940(pThis);
+        }
+    }
+    *reinterpret_cast<int*>(pThis + 0x20) = 0;
+    *reinterpret_cast<int*>(pThis + 0x128) = 0;
+    *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x18) + 0xC0) = 0;
+}
+
+void AI_cMoveAgent_SetPosition_82160878(char* pThis, const void* pPos, int n);
+
+// retail 821605A0 (PROVISIONAL name): starts or stops following the owner depending on the character's state bits.
+void sub_821605A0(char* pThis)
+{
+    char* pOwner = *reinterpret_cast<char**>(pThis + 0x128);
+    int nLink = *reinterpret_cast<int*>(pOwner + 0x124);
+    char* pChar = nLink ? reinterpret_cast<char*>(nLink - 0x20) : 0;
+    unsigned char c1 = (unsigned char)pChar[0x53C];
+    unsigned char c2 = (unsigned char)pChar[0x1551];
+    unsigned char c3 = (unsigned char)pChar[0xBB];
+    unsigned char bQuery = reinterpret_cast<unsigned char(**)(void*)>(*reinterpret_cast<char**>(pOwner))[0xC4 / 4](pOwner);
+    unsigned char bCond = bQuery & (((c2 >> 4) & 1) == 0) & ((c1 >> 3) & 1) & (c3 & 1);
+    unsigned char bFlag = (unsigned char)pThis[0x140];
+    if ((bFlag == 0) & bCond)
+    {
+        char aBuf[16];
+        void* pPos = reinterpret_cast<void*(**)(void*, void*)>(*reinterpret_cast<char**>(pOwner))[0xB8 / 4](aBuf, pOwner);
+        AI_cMoveAgent_SetPosition_82160878(pThis, pPos, 0);
+        return;
+    }
+    if ((bCond == 0) & bFlag)
+    {
+        pThis[0x140] = 0;
+        if (*reinterpret_cast<int*>(pThis + 0x12C) == 0)
+        {
+            sub_82160940(pThis);
+        }
+    }
+}
+
 // retail 82160940: pops inactive entries off the stack at +0x130 and reports the old and new tops.
 void sub_82160940(void* pObj)
 {
@@ -199,6 +253,17 @@ void AI_cMoveAgent_Reset_82190820(char* pThis)
 extern void* g_p82DE2368; // retail 82DE2368
 extern void sub_8215BDB8(); // retail 8215BDB8
 extern void sub_8215C290(); // retail 8215C290
+
+extern char* sub_821E92A0(int nA, int nB); // retail 821E92A0, declared only
+
+// retail 8215FCB0 - PROVISIONAL name: looks up the object for the id at graph-tracker +0x54 and returns its field +0x10 (0 when none)
+int AI_cMoveAgent_RetTrackedObjectField_8215FCB0()
+{
+    char* pObj = sub_821E92A0(*(int*)(*(char**)((char*)g_p82DE2368 + 0x158) + 0x54), 0);
+    if (pObj == 0)
+        return 0;
+    return *(int*)(pObj + 0x10);
+}
 
 // retail 8215FD00: switches the agent to a new target node and picks its update callback.
 void sub_8215FD00(int nObj, int nArg)
@@ -637,4 +702,26 @@ bool sub_821905C8(void* pAgent, void* pArg)
             return false;
     }
     return sub_821904D8(pAgent, pArg);
+}
+
+extern bool sub_821A0AC0(void* pBuf, const void* pPos, float fTolerance);
+extern void sub_82191230(char* pThis);
+extern float g_f82070428;
+
+// retail 82190FB0 - PROVISIONAL name: when the target position (+0x70) is non-zero and the brain's position is not within tolerance of it, clears +0x9A and re-issues the move if +0xA8 is set.
+void AI_cMoveAgent_CheckPositionReached_82190FB0(char* pThis)
+{
+    const float* pPos = reinterpret_cast<const float*>(pThis + 0x70);
+    if (pPos[0] == g_vZero8306F480.X() && pPos[1] == g_vZero8306F480.Y() && pPos[2] == g_vZero8306F480.Z())
+        return;
+    void* pBrain = *reinterpret_cast<void**>(*reinterpret_cast<char**>(pThis + 0x58) + 0xC0);
+    float buf[4];
+    ((void(*)(void*, void*))(*reinterpret_cast<void***>(pBrain))[0xB8 / 4])(buf, pBrain);
+    if (!sub_821A0AC0(buf, pPos, g_f82070428))
+    {
+        unsigned char bFlag = *reinterpret_cast<unsigned char*>(pThis + 0xA8);
+        *reinterpret_cast<unsigned char*>(pThis + 0x9A) = 0;
+        if (bFlag)
+            sub_82191230(pThis);
+    }
 }

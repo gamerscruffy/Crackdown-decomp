@@ -18,6 +18,7 @@ struct sRaceCheckPoint
     cScriptHost* m_pObject;
     cAIEventSubscription* m_pSubscriptionA;
     cAIEventSubscription* m_pSubscriptionB;
+    int m_nUnknownC; // PROVISIONAL: initialised to -1 by 82207398
 };
 
 // What FindRacer 822076D8 returns: one racer's progress (only these fields are known).
@@ -41,6 +42,7 @@ public:
     Fun_Runtime::Vec3 GetNextCheckpointPosition(cGameBase* pRacer) const; // retail 82207A68
     // retail 822056B8, PROVISIONAL name, declared only.
     void SpawnMarkerEffect(cScriptHost** ppObject, int nEffectId);
+    bool AddCheckPoint(); // retail 82207398, PROVISIONAL name: appends a check point for the zone object
 
     // Member names PROVISIONAL.
     typedef std::list<sRaceCheckPoint, Fun_Runtime::cAllocator<sRaceCheckPoint, eMem_AI> > CheckPoints;

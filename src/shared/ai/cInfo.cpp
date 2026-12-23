@@ -131,6 +131,20 @@ void cInfo::Unregister()
     }
 }
 
+// retail 8215A638 PROVISIONAL name: unregisters the info, frees its name buffer (memory type 2) and then the info itself (memory type 1).
+void cInfo::Destroy()
+{
+    Unregister();
+    if (m_pName != 0)
+    {
+        Fun_Runtime::cMemoryBlock nameBlock(const_cast<char*>(m_pName), (Fun_Runtime::eMemCtorType)2);
+        nameBlock.Deallocate();
+        m_pName = 0;
+    }
+    Fun_Runtime::cMemoryBlock block(this, (Fun_Runtime::eMemCtorType)1);
+    block.Deallocate();
+}
+
 // retail 8215AD88: the info registered under the case-insensitive name, or null.
 cInfo* cInfo::RetInfoByName(const char* pName)
 {

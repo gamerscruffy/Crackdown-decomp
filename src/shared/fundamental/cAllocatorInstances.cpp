@@ -499,6 +499,11 @@ void* cAllocator_Allocate_825FC578(void* pThis, unsigned n) // retail 825FC578
     return AllocateNormalForced(48, 4, (eMemType)44);
 }
 
+void* cAllocator_Allocate_825FD510(void* pThis, unsigned n) // retail 825FD510
+{
+    return AllocateNormalForced(n * 80, 16, (eMemType)3);
+}
+
 void* cAllocator_Allocate_82609098(void* pThis, unsigned n) // retail 82609098
 {
     return AllocateNormalForced(32, 4, (eMemType)69);

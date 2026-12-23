@@ -1621,6 +1621,35 @@ void sub_822BA7A0(void* pObj, const float* pMatrix)
     q[0xC0 + 0x98C] |= 2;
 }
 
+// retail 822BAD10 - PROVISIONAL name: sets the heading angle (+0x1040), rebuilds the matrix at +0x110 from it and keeps the translation row (+0x140).
+extern void sub_821858C0(void* pMatrix, const Fun_Runtime::Vec3* pDirection);
+void sub_822BAD10(void* pObj, float fAngle)
+{
+    char* p = (char*)pObj;
+    *(float*)(p + 0x1040) = fAngle;
+    Fun_Runtime::Vec3 vDir = Fun_Runtime::HeadingFromAngle(fAngle);
+    __declspec(align(16)) float aPos[4];
+    memcpy(aPos, p + 0x140, 16);
+    sub_821858C0(p + 0x110, &vDir);
+    memcpy(p + 0x140, aPos, 12);
+}
+
+// retail 822BB0D8 - PROVISIONAL name: as 822BAD10 but also sets +0x104C and flags the body (+0xC0+0x98C bit 2).
+void sub_822BB0D8(void* pObj, float fAngle)
+{
+    char* p = (char*)pObj;
+    *(float*)(p + 0x1040) = fAngle;
+    *(float*)(p + 0x104C) = fAngle;
+    Fun_Runtime::Vec3 vDir = Fun_Runtime::HeadingFromAngle(fAngle);
+    __declspec(align(16)) float aPos[4];
+    memcpy(aPos, p + 0x140, 16);
+    sub_821858C0(p + 0x110, &vDir);
+    memcpy(p + 0x140, aPos, 12);
+    typedef char* (*tGet)(void*);
+    char* q = (*(tGet**)p)[0x448 / 4](p);
+    q[0xC0 + 0x98C] |= 2;
+}
+
 // 82476518: send the type-0xB "BasePlayer" info message (0x71 bytes) to a comm (PROVISIONAL name)
 extern char g_BasePlayerName_8209F4E0[];
 extern int g_nDefaultPlayerId_82C3E470;

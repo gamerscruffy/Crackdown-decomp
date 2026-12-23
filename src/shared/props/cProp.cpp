@@ -10,11 +10,14 @@
 #include <string.h>
 #include "rws/attributes.h"
 #include "rws/eventhandler.h"
+#include "activitymanager/cActivityManager.h"
+#include "gameobjectmanager/cGameBase.h"
 #include "rws/message.h"
 #include "vfx/cGlobalLightManager.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "fundamental/Matrix.h"
 #include "fundamental/cString.h"
+#include "ai/DangerousObjectManager/cDangerousObjectManager.h"
 
 class cProp
 {
@@ -31,7 +34,18 @@ public:
     void InitFromPrototype(const struct cPropPrototypeUnknown* pPrototype); // retail 82517D48
 public:
     Fun_Runtime::RetVal Term(); // retail 82517C58
+    void OnDestroyed(); // retail 82519A00 PROVISIONAL name
+    int QueryAttachedObject(int nArg); // retail 8251A218 PROVISIONAL name
+    int QueryAttachedObjectTable(int nArg); // retail 8251A288 PROVISIONAL name
+    void GetBounds(float* pOut); // retail 8251AC48 PROVISIONAL name
+    void GetBounds2(float* pOut); // retail 8251B1B8 PROVISIONAL name
 public:
+    void RegisterDangerousObject();   // retail 82518420 PROVISIONAL name
+    void ForwardVec3ToVirtual174(Fun_Runtime::Vec3 vValue); // retail 82517CF8 PROVISIONAL name
+    bool CanAcceptEntity(void* pOther);   // retail 825189D0 PROVISIONAL name
+    bool IsReachWithinLimit(const char* pTarget); // retail 82518A70 PROVISIONAL name
+    void DetachFromWorld();               // retail 82518B18 PROVISIONAL name
+    void ActivateMotion(unsigned char bForce); // retail 82518F88 PROVISIONAL name
     void SetMotionType(int nMotionType); // retail 82518F10 (PROVISIONAL name from the "m_nMotionType < eMT_MAX" assert string)
 };
 
@@ -371,6 +385,81 @@ Fun_Runtime::RetVal cProp::Term()
     return result;
 }
 
+// retail 82518420 PROVISIONAL name: when a danger value is set at +0x644 and virtual 0xC4 agrees, registers this prop with the
+// dangerous-object manager, keeps the node at +0x670 and bumps its reference count.
+void cProp::RegisterDangerousObject()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<int*>(pThis + 0x644) != 0)
+    {
+        typedef bool (*tFn)(void*);
+        if ((*reinterpret_cast<tFn**>(this))[0xC4 / 4](this))
+        {
+            cDangerousObject* pNode = cDangerousObjectManager::ms_pInstance->AddDangerousObject(reinterpret_cast<cNonGameBase*>(this));
+            *reinterpret_cast<cDangerousObject**>(pThis + 0x670) = pNode;
+            ++pNode->m_nRefCount;
+        }
+    }
+}
+
+// retail 82517CF8 PROVISIONAL name: passes the vector (by value) on to virtual 0x174 by address.
+void cProp::ForwardVec3ToVirtual174(Fun_Runtime::Vec3 vValue)
+{
+    typedef void (*tFn)(void*, const Fun_Runtime::Vec3*);
+    (*reinterpret_cast<tFn**>(this))[0x174 / 4](this, &vValue);
+}
+
+extern bool cDynamicBody_CheckLimit_82488208(void* pThis, void* pOther); // retail 82488208
+extern void sub_8298B348(void* pBody, void* pListener);
+extern void cDynamicBody_Detach_82485C58(void* pThis);
+
+// retail 825189D0 PROVISIONAL name: after the body limit check, motion type 1 defers to virtual 0x434; type 2 always accepts.
+bool cProp::CanAcceptEntity(void* pOther)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (cDynamicBody_CheckLimit_82488208(this, pOther))
+    {
+        int nMotion = *reinterpret_cast<int*>(pThis + 0x640);
+        if (nMotion == 1)
+        {
+            typedef bool (*tFn)(void*, void*);
+            return (*reinterpret_cast<tFn**>(this))[0x434 / 4](this, pOther);
+        }
+        if (nMotion == 2)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// retail 82518A70 PROVISIONAL name: true when the target's reach limit (+0x124) is not exceeded by this prop's +0x214 plus virtual 0x16C.
+bool cProp::IsReachWithinLimit(const char* pTarget)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    const char* pLimit = *reinterpret_cast<const char* const*>(pTarget + 0x4D4);
+    if (pLimit == 0)
+    {
+        return false;
+    }
+    typedef float (*tFn)(void*);
+    float fExtra = (*reinterpret_cast<tFn**>(this))[0x16C / 4](this);
+    float fBase = *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x98) + 0x214);
+    return !(fBase + fExtra > *reinterpret_cast<const float*>(pLimit + 0x124));
+}
+
+// retail 82518B18 PROVISIONAL name: when the physics object (+0x2A4) exists, unregisters the listener at +0x638 and detaches the body.
+void cProp::DetachFromWorld()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    void* pPhys = *reinterpret_cast<void**>(pThis + 0x2A4);
+    if (pPhys != 0)
+    {
+        sub_8298B348(pPhys, pThis + 0x638);
+        cDynamicBody_Detach_82485C58(this);
+    }
+}
+
 // retail 82BA8440: 8 bytes per motion type, first word is the physics motion value. PROVISIONAL: entry count unknown (eMT_MAX not
 // recovered); the words below are the raw image bytes at that address.
 int g_anMotionTypeTable_82BA8440[][2] = {
@@ -396,4 +485,113 @@ void cProp::SetMotionType(int nMotionType)
             sub_8298B220(pPhys);
         }
     }
+}
+
+// retail 82518F88 PROVISIONAL name: when forced (or the motion type is 1) switches to motion type 2, runs virtual 0x258, marks the
+// object at +0xC4 active (+0x48 from 0 to 1) and runs virtual 0x46C.
+void cProp::ActivateMotion(unsigned char bForce)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (bForce || *reinterpret_cast<int*>(pThis + 0x640) == 1)
+    {
+        typedef void (*tFn)(void*);
+        SetMotionType(2);
+        (*reinterpret_cast<tFn**>(this))[0x258 / 4](this);
+        char* pObj = *reinterpret_cast<char**>(pThis + 0xC4);
+        if (pObj != 0 && *reinterpret_cast<int*>(pObj + 0x48) == 0)
+        {
+            *reinterpret_cast<int*>(pObj + 0x48) = 1;
+        }
+        (*reinterpret_cast<tFn**>(this))[0x46C / 4](this);
+    }
+}
+
+extern float g_f820722DC;
+extern void sub_82131278(void* pMgr, void* pEntity);
+
+// retail 82519A00 PROVISIONAL name: zeroes health; if not attached (+0xE0 == 0) runs virtual teardown and clears the light, else notifies the activity manager
+void cProp::OnDestroyed()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    reinterpret_cast<cGameBase*>(this)->SetHealth(g_f820722DC);
+    if (*reinterpret_cast<int*>(pThis + 0xE0) == 0)
+    {
+        typedef void (*tThisFn)(void*);
+        (*reinterpret_cast<tThisFn**>(this))[0x68 / 4](this);
+        (*reinterpret_cast<tThisFn**>(this))[0x7C / 4](this);
+        cProp_SetAttachedLight_8251A020(this, 0);
+        *reinterpret_cast<unsigned char*>(pThis + 0x6E2) = 0;
+    }
+    else
+    {
+        sub_82131278(&Activity::cActivityManager::RetActivityManager(), this);
+    }
+}
+
+extern int sub_82375CD8(void* pObj, void* pVec, int nArg);
+
+// retail 8251A218 PROVISIONAL name: forwards virtual 0xB8 result (struct) and nArg to the object at +0x644, 0 if none
+int cProp::QueryAttachedObject(int nArg)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    void* pObj = *reinterpret_cast<void**>(pThis + 0x644);
+    if (pObj == 0)
+        return 0;
+    typedef Fun_Runtime::Vec3 (*tVecFn)(void*);
+    Fun_Runtime::Vec3 v = (*reinterpret_cast<tVecFn**>(this))[0xB8 / 4](this);
+    return sub_82375CD8(pObj, &v, nArg);
+}
+
+extern void** Glob_82DE2644;
+extern int sub_82373A20(void* pEntry, void* pVec, int nArg);
+
+// retail 8251A288 PROVISIONAL name: like QueryAttachedObject but dispatches through the global table at 82DE2644 indexed by attached object's +0xC4 value + 0x48
+int cProp::QueryAttachedObjectTable(int nArg)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pObj = *reinterpret_cast<char**>(pThis + 0x644);
+    if (pObj == 0)
+        return 0;
+    typedef Fun_Runtime::Vec3 (*tVecFn)(void*);
+    Fun_Runtime::Vec3 v = (*reinterpret_cast<tVecFn**>(this))[0xB8 / 4](this);
+    if (Glob_82DE2644 == 0)
+        return 0;
+    void* pEntry = Glob_82DE2644[*reinterpret_cast<int*>(pObj + 0xC4) + 0x48];
+    if (pEntry == 0)
+        return 0;
+    return sub_82373A20(pEntry, &v, nArg);
+}
+
+extern float g_f820ED650;
+
+// retail 8251AC48 PROVISIONAL name: fetches the bounding box via virtual 0x268 and copies min (xyz) / max (xyz) to pOut[0..2] / pOut[4..6]
+void cProp::GetBounds(float* pOut)
+{
+    float box[8];
+    for (int i = 0; i < 8; ++i)
+        box[i] = g_f820ED650;
+    typedef void (*tFn)(void*, float*);
+    (*reinterpret_cast<tFn**>(this))[0x268 / 4](this, box);
+    pOut[0] = box[0];
+    pOut[1] = box[1];
+    pOut[2] = box[2];
+    pOut[4] = box[4];
+    pOut[5] = box[5];
+    pOut[6] = box[6];
+}
+
+// retail 8251B1B8 PROVISIONAL name: as GetBounds but through virtual 0x26C
+void cProp::GetBounds2(float* pOut)
+{
+    float box[8];
+    for (int i = 0; i < 8; ++i)
+        box[i] = g_f820ED650;
+    typedef void (*tFn)(void*, float*);
+    (*reinterpret_cast<tFn**>(this))[0x26C / 4](this, box);
+    pOut[0] = box[0];
+    pOut[1] = box[1];
+    pOut[2] = box[2];
+    pOut[4] = box[4];
+    pOut[5] = box[5];
+    pOut[6] = box[6];
 }

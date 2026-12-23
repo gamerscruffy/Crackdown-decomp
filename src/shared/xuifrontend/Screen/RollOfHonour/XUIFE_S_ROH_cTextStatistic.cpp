@@ -9,6 +9,18 @@ extern char Glob_820E6530[];
 extern int Linear_8264F3F0(int p0, int p1);
 extern void sub_8264F060(void* pThis, void* pRef);
 
+extern void sub_8269B320(int pElement, float* pA, float* pB);
+
+// retail 8264F398 PROVISIONAL name: queries the two floats of the widget's element (this+0xC -> +8 -> +4) and returns the second one truncated to int
+int XUIFE_S_ROH_cTextStatistic_GetExtent_8264F398(char* pThis)
+{
+    float fA, fB;
+    char* p = *(char**)(pThis + 0xC);
+    p = *(char**)(p + 8);
+    sub_8269B320(*(int*)(p + 4), &fA, &fB);
+    return (int)fB;
+}
+
 // retail 8264F568: PROVISIONAL name; constructor, hands a 0x2C-byte widget built from the .xur scene to the base
 void* XUIFE_S_ROH_cTextStatistic_Ctor_8264F568(char* pThis)
 {

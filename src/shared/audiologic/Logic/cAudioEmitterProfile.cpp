@@ -96,7 +96,7 @@ cAudioEmitterProfile::cAudioEmitterProfile(const RWS::CAttributePacket& attr)
 extern char* sub_8226F7A0(void* pThis, const void* pName);               // retail 8226F7A0 (profile lookup by name)
 extern void sub_8224DE40(const void* pData, void* pA, void* pB, void* pC); // retail 8224DE40 (AudioInterface.cpp)
 extern void sub_82258F28(void* pObj, int a, int b);                       // retail 82258F28
-extern void sub_8224EF40(const void* pData, void* pCurve);                 // retail 8224EF40 (parses a curve)
+extern char sub_8224EF40(const void* pData, void* pCurve);                 // retail 8224EF40 (parses a curve)
 extern void sub_8224F040(void* pCurve, int i, float x, float y);           // retail 8224F040 (sets curve point i)
 extern void sub_8224F0B0(void* pCurve, float x, float y);                  // retail 8224F0B0 (adds a curve point)
 extern void sub_82259250(void* pObj, int n, float* pValues);               // retail 82259250

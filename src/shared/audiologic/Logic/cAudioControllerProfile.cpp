@@ -60,7 +60,7 @@ RWS::CAttributeHandler* cAudioControllerProfile::MakeNew(const RWS::CAttributePa
 }
 
 extern int sub_8226F7A0(void* pThis, const void* pData); // retail 8226F7A0 (returns cAudioBaseProfile*)
-extern void sub_8224EF40(const void* pData, void* pOut); // retail 8224EF40 (parses a "%f,%f" pair)
+extern char sub_8224EF40(const void* pData, void* pOut); // retail 8224EF40 (parses a "%f,%f" pair)
 extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
 
 // retail 822700E0

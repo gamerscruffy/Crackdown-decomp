@@ -64,7 +64,7 @@ RWS::CAttributeHandler* cAudioLandVehicleExtrasProfile::MakeNew(const RWS::CAttr
     return 0;
 }
 
-extern void sub_8224EF40(const void* pData, void* pOut); // retail 8224EF40 (parses a "%f,%f" pair)
+extern char sub_8224EF40(const void* pData, void* pOut); // retail 8224EF40 (parses a "%f,%f" pair)
 extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
 
 // retail 82274378

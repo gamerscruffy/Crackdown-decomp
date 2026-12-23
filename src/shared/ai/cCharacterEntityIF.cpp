@@ -1333,3 +1333,76 @@ cGameBase* cCharacterEntityIF::RetNearestObjectOfType(float fRadius, const char*
     }
     return pNearest;
 }
+
+extern void sub_822B6E60(char* pThis);   // retail 822B6E60 (declared only)
+
+// retail 8214B7E8 - PROVISIONAL name: run 822B6E60, call virtual 0x14 on the +0x9D4 AI object, then set bit 0x10 and clear bit 0x40 of the linked body's byte +0x234E
+void AI_cCharacterEntityIF_ResetAgent_8214B7E8(char* pThis)
+{
+    sub_822B6E60(pThis);
+    char* pAgent = *(char**)(pThis + 0x9D4);
+    ((void(*)(void*))(*(void***)pAgent)[0x14 / 4])(pAgent);
+    char* pBody = *(char**)(pThis + 0x124) != 0 ? *(char**)(pThis + 0x124) - 0x20 : 0;
+    *(unsigned char*)(pBody + 0x234E) |= 0x10;
+    pBody = *(char**)(pThis + 0x124) != 0 ? *(char**)(pThis + 0x124) - 0x20 : 0;
+    *(unsigned char*)(pBody + 0x234E) &= 0xBF;
+}
+
+// retail 8214B8E8 - PROVISIONAL name: create the +0x9D4 AI object from the pool, register it with Kynapse and link the +0xABC list node into the manager's list
+char AI_cCharacterEntityIF_AttachAgent_8214B8E8(char* pThis)
+{
+    void* pAgent;
+    if (*(char*)(g_pUnknown82DE2368 + 0x155) == 0 && *(int*)(g_pUnknown82DE2368 + 0x140) != 0)
+        pAgent = (*(cAiObjectPool**)(g_pUnknown82DE2368 + 0x1B8))->Create(0, pThis);
+    else
+        pAgent = 0;
+    *(void**)(pThis + 0x9D4) = pAgent;
+    if (pAgent == 0 || !((cAiManager*)g_pUnknown82DE2368)->AddToKynapse())
+        return 0;
+    char* pMgr = (char*)g_pUnknown82DE2368;
+    *(char**)(pThis + 0xAC8) = pThis;
+    *(char**)(pThis + 0xAC4) = pMgr + 0x114;
+    *(int*)(pThis + 0xAC0) = *(int*)(pMgr + 0x118);
+    *(char**)(pMgr + 0x118) = pThis + 0xABC;
+    *(char**)(*(char**)(pThis + 0xAC0) + 8) = pThis + 0xABC;
+    *(int*)(pThis + 0x9D8) = *(int*)(*(char**)(pThis + 0x9D4) + 0x18);
+    return 1;
+}
+
+// retail 8214B9B8 - PROVISIONAL name: detach the +0x9D4 AI object (RemoveFromKynapse, then release it back to the AI object pool when virtual 0x20 applies) and unlink the +0xAC0/+0xAC4 list node
+void AI_cCharacterEntityIF_DetachAgent_8214B9B8(char* pThis)
+{
+    if (*(char**)(pThis + 0x9D4) != 0)
+    {
+        cAiManager* pMgr = (cAiManager*)g_pUnknown82DE2368;
+        pMgr->RemoveFromKynapse();
+        char* pAgent = *(char**)(pThis + 0x9D4);
+        if (*(char*)(g_pUnknown82DE2368 + 0x155) == 0 && *(int*)(g_pUnknown82DE2368 + 0x140) != 0)
+        {
+            ((void(*)(void*))(*(void***)pAgent)[0x20 / 4])(pAgent);
+            (*(cAiObjectPool**)(g_pUnknown82DE2368 + 0x1B8))->Release(0, pAgent);
+        }
+        *(void**)(pThis + 0x9D4) = 0;
+        *(void**)(pThis + 0x9D8) = 0;
+        *(int*)(*(char**)(pThis + 0xAC4) + 4) = *(int*)(pThis + 0xAC0);
+        *(int*)(*(char**)(pThis + 0xAC0) + 8) = *(int*)(pThis + 0xAC4);
+    }
+}
+
+// retail 82154610 - PROVISIONAL name: run 822B6E60, then call virtual 0x14 on the +0x9D4 AI object
+void AI_cCharacterEntityIF_ResetAgentCall_82154610(char* pThis)
+{
+    sub_822B6E60(pThis);
+    char* pAgent = *(char**)(pThis + 0x9D4);
+    ((void(*)(void*))(*(void***)pAgent)[0x14 / 4])(pAgent);
+}
+
+// retail 82503AC8 - PROVISIONAL name (sibling of 82154610 on a related AI-driven character): run 822B6E60, call virtual 0x14 on the +0x9D4 AI object, then set bit 0x80 of the linked body's byte +0x234E
+void AI_cCharacterEntityIF_ResetAgentSetFlag_82503AC8(char* pThis)
+{
+    sub_822B6E60(pThis);
+    char* pAgent = *(char**)(pThis + 0x9D4);
+    ((void(*)(void*))(*(void***)pAgent)[0x14 / 4])(pAgent);
+    char* pBody = *(char**)(pThis + 0x124) != 0 ? *(char**)(pThis + 0x124) - 0x20 : 0;
+    *(unsigned char*)(pBody + 0x234E) |= 0x80;
+}

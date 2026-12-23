@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\hud\Component/HUD_cEnforcerRating.cpp (part; PROVISIONAL layout)
 #include <string>
+#include "fundamental/cLocalisedString.h"
 
 extern char* g_pEnforcerRatingGlobal_82DE27F4; // PROVISIONAL: object with an index at +0x94
 extern char* g_pEnforcerRatingGlobal_82DE3F3C; // PROVISIONAL: object with a table at +0x1710 (flag byte at +0x58)
@@ -90,6 +91,28 @@ void HUD_cEnforcerRating_UpdateIcon_823EF820(char* pThis)
 
 extern char* sub_823CD7B8(char* pObj, unsigned long long a, unsigned long long b); // retail 823CD7B8 (zone lookup by position), declared only
 
+extern void* HUD_SingletonInstance_823CF528();
+extern void* sub_823D8168(void* pConfig, const void* pFile);
+extern void* sub_82405268(void* pFile, const std::wstring& key);
+
+// retail 823F0118 (PROVISIONAL name): interpolates the "at_maximum" min..max config values by fT into the float at +0x5CC.
+void HUD_cEnforcerRating_SetAtMaximumBlend_823F0118(char* pThis, float fT)
+{
+    float fMin;
+    {
+        std::wstring sKey(L"enforcer_rating.at_maximum.min");
+        std::wstring sFile(L"enforcerrating");
+        fMin = *(float*)((char*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey) + 4);
+    }
+    float fMax;
+    {
+        std::wstring sKey(L"enforcer_rating.at_maximum.max");
+        std::wstring sFile(L"enforcerrating");
+        fMax = *(float*)((char*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey) + 4);
+    }
+    *(float*)(pThis + 0x5CC) = (fMax - fMin) * fT + fMin;
+}
+
 // retail 823F0568: refresh the cached zone faction type at +0x28 and notify the observer at +0x2C (PROVISIONAL name).
 void HUD_cEnforcerRating_RefreshZoneType_823F0568(char* pThis)
 {
@@ -131,4 +154,116 @@ void HUD_cEnforcerRating_ResetText_823F0D78(char* pThis)
     std::wstring sNum(aBuf);
     std::wstring sLabel(sub_82381F28(0xAE));
     *(std::wstring*)(pThis + 0x2480) = sLabel + sNum;
+}
+
+extern float* sub_823D5990(void* pOut, void* pThis, int nWidth);   // text measure, retail 823D5990
+extern void sub_823E0F70(void* pThis, const float* pSize);          // retail 823E0F70: set size/position of a sub-element
+extern float g_f8207047C;
+extern float g_f8207092C;
+extern float g_f82072D88;
+extern float g_f820722DC;
+extern float g_f82072D7C;
+extern float g_f820ED59C;
+extern float g_f820EE3F4;
+extern unsigned short g_u16_82DE4094;
+
+// retail 823F17C0 (PROVISIONAL name): measures the four text rows at +0x2F50/+0x2FFC/+0x30A8/+0x3154 and lays out the panel.
+void HUD_cEnforcerRating_LayoutRows_823F17C0(char* pThis)
+{
+    float aSize[2];
+    char* aRow[4] = { pThis + 0x2F50, pThis + 0x2FFC, pThis + 0x30A8, pThis + 0x3154 };
+    for (int i = 0; i < 4; i++)
+    {
+        sub_823D5990(aSize, aRow[i], 0x500);
+        aRow[i][0x28] = 1;
+        *(float*)(aRow[i] + 0x2C) = aSize[0];
+        *(float*)(aRow[i] + 0x30) = aSize[1];
+    }
+    float aSize0[2];
+    float aSize1[2];
+    float aSize2[2];
+    float aSize3[2];
+    sub_823D5990(aSize0, aRow[0], 0x500);
+    sub_823D5990(aSize1, aRow[1], 0x500);
+    sub_823D5990(aSize2, aRow[2], 0x500);
+    sub_823D5990(aSize3, aRow[3], 0x500);
+    float fW0 = aSize0[0];
+    float fSumB = aSize1[0] + fW0;
+    float fSumC = aSize2[0] + fSumB;
+    float fY = aSize0[1];
+    aSize0[1] = fY;
+    aSize0[0] = fSumC;
+    sub_823E0F70(pThis + 0xBC0, aSize0);
+    float fZero = g_f820722DC;
+    float fW = fSumC - g_f8207092C - g_f820ED59C;
+    float fH = fY - g_f82072D88 - g_f82072D7C;
+    if (fW < fZero)
+        fW = fZero;
+    if (fH < fZero)
+        fH = fZero;
+    char* pBox = pThis + 0x1720;
+    pBox[0x28] = 1;
+    *(float*)(pBox + 0x2C) = fW;
+    *(float*)(pBox + 0x30) = fH;
+    sub_823E0F70(pThis + 0x60, aSize0);
+    sub_823E0F70(pThis + 0x1890, aSize0);
+    sub_823E0F70(pThis + 0x23F0, aSize0);
+    *(float*)(pThis + 0x2F54) = fZero;
+    *(float*)(pThis + 0x2F58) = fZero;
+    *(float*)(pThis + 0x3000) = fW0;
+    *(float*)(pThis + 0x3004) = fZero;
+    *(float*)(pThis + 0x30AC) = fSumB;
+    *(float*)(pThis + 0x30B0) = fZero;
+    *(float*)(pThis + 0x8) = g_f820EE3F4;
+    *(float*)(pThis + 0x4) = (float)(unsigned)g_u16_82DE4094 - fSumC * g_f8207047C;
+}
+
+extern char** g_pp82DE40A8;
+extern unsigned char g_b82DE2848;
+extern float g_f82072200_0;
+extern float g_f82072200_CC;
+extern float g_f82072200_DC;
+extern void HUDTimerCallback_823F1C60();
+extern void HUDTimerCallback_823F1C68();
+extern void HUDTimerCallback_823F1C70();
+extern void HUDTimerCallback_823F1CA8();
+extern void HUDTimerInit_824065A8(char* pThis, unsigned pOwner, void (*pFunc0)(), void (*pFunc1)(), void (*pFunc2)(), float f0, float f1);
+
+// retail 823F19B0 (PROVISIONAL name): fills the panel strings from the active zone and starts the 3298 timer.
+void HUD_cEnforcerRating_ShowPanel_823F19B0(char* pThis)
+{
+    float f1;
+    float f2;
+    void (*pFunc2)();
+    if (pThis[0x5C] != 0)
+    {
+        char* pZone = *(char**)(*(char**)((char*)*g_pp82DE40A8 + 0x6C) + 8);
+        ((std::wstring*)(pThis + 0x3200))->assign(*(std::wstring*)(pZone + 0x24), 0, std::wstring::npos);
+        {
+            std::wstring sTmp(L"0.00%");
+            ((std::wstring*)(pThis + 0x3238))->assign(sTmp, 0, std::wstring::npos);
+        }
+        {
+            std::wstring sTmp(cLocalisedString::GetString(0x57E));
+            ((std::wstring*)(pThis + 0x3254))->assign(sTmp, 0, std::wstring::npos);
+        }
+        ((std::wstring*)(pThis + 0x2FE0))->assign(*(std::wstring*)(pThis + 0x3200), 0, std::wstring::npos);
+        ((std::wstring*)(pThis + 0x3138))->assign(*(std::wstring*)(pThis + 0x3238), 0, std::wstring::npos);
+        *(float*)(pThis + 0x3274) = *(float*)(pZone + 0x40);
+        *(float*)(pThis + 0x3270) = g_f82072200_DC;
+        g_b82DE2848 = 0;
+        HUD_cEnforcerRating_LayoutRows_823F17C0(pThis);
+        pThis[0xC] = 1;
+        pThis[0x189C] = 1;
+        f1 = g_f82072200_DC;
+        f2 = g_f82072200_0;
+        pFunc2 = HUDTimerCallback_823F1C70;
+    }
+    else
+    {
+        f1 = g_f82072200_DC;
+        f2 = g_f82072200_CC;
+        pFunc2 = HUDTimerCallback_823F1CA8;
+    }
+    HUDTimerInit_824065A8(pThis + 0x3298, (unsigned)pThis, HUDTimerCallback_823F1C60, HUDTimerCallback_823F1C68, pFunc2, f1, f2);
 }

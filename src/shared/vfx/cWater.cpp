@@ -64,3 +64,79 @@ void cWater::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern int g_831A4680; // retail 831A4680 (message id)
+extern char* g_pFrameState_82DE25C0; // retail 82DE25C0 (+0xE: paused flag)
+extern float g_fWaterScale_82BA7278;
+float RetFrameTime8254C568();
+extern void sub_825CDD08(void* pThis);
+
+// retail 825CD930 PROVISIONAL name: message handler on the +0x18 sub-object; on the frame message advances the water phase
+void cWater_OnFrameMessage_825CD930(char* pSub, int* pMsg)
+{
+    if (*pMsg == g_831A4680 && g_pFrameState_82DE25C0[0xE] == 0)
+    {
+        char* pThis = pSub - 0x18;
+        float fDt = RetFrameTime8254C568();
+        *(float*)(pThis + 0x118) = fDt * g_fWaterScale_82BA7278 + *(float*)(pThis + 0x11C);
+        *(int*)(pThis + 0x334) = 0;
+        *(int*)(pThis + 0x330) = 0;
+        sub_825CDD08(pThis);
+    }
+}
+
+extern void D3DResource_Release(void* pResource);
+extern void sub_825CF8F0(void* pThis);
+
+// retail 825D3FD0 PROVISIONAL name: releases the FFT textures (+0x1FC..+0x208) then calls the cWater re-create routine
+void cWater_ReleaseFFTTextures_825D3FD0(char* pThis)
+{
+    int* p = (int*)(pThis + 0x1FC);
+    int n = 2;
+    do
+    {
+        D3DResource_Release((void*)p[2]);
+        D3DResource_Release((void*)p[0]);
+        --n;
+        ++p;
+    } while (n != 0);
+    sub_825CF8F0(pThis);
+}
+
+#include "physics/WaterZoneManager.h"
+extern float g_fWaterNoZoneHeight_820ED6E8; // retail 820ED6E8
+
+extern int g_aDeviceHolder_82D07F98[];   // retail 82D07F98
+extern void* sub_826AED90(unsigned nW, unsigned nH, unsigned nFmt, int nLevels, unsigned* pExtra);
+
+// retail 825D3848 - PROVISIONAL name: creates the two quarter-resolution render textures stored at +0x2E8 / +0x2EC
+void cWater_CreateTargets_825D3848(char* pThis)
+{
+    unsigned nW = (unsigned)g_aDeviceHolder_82D07F98[0xB8 / 4] >> 2;
+    unsigned nH = (unsigned)g_aDeviceHolder_82D07F98[0xBC / 4] >> 2;
+    unsigned aExtra[3];
+    aExtra[0] = 0; aExtra[1] = 0; aExtra[2] = 0;
+    *(void**)(pThis + 0x2E8) = sub_826AED90(nW, nH, 0x18280186, 2, aExtra);
+    aExtra[0] = ((((nW * 2 + 0x4F) / 80) * 80) * ((nH * 2 + 0xF) & ~0xFu) * 4) / 5120;
+    *(void**)(pThis + 0x2EC) = sub_826AED90(nW, nH, 0x1A220197, 2, aExtra);
+}
+
+// retail 825D4440 - PROVISIONAL name: water height for zone nZone (-2/-3 = none); slot 0x10C of the zone yields an object whose +4 and +0x48 floats are summed
+float cWater_GetZoneHeight_825D4440(int nZone)
+{
+    if (nZone == -2 || nZone == -3)
+        return g_fWaterNoZoneHeight_820ED6E8;
+    char* pZone = (char*)g_pWaterZoneManager_82DE3F28->m_apZones[nZone];
+    char* pObj = ((char* (*)(void*))(*(void***)pZone)[0x10C / 4])(pZone);
+    float aVec[4];
+    memcpy(aVec, pObj + 0x40, 16);
+    return *(float*)(pObj + 4) + aVec[1];
+}
+
+// retail 825D4D40 - PROVISIONAL name: secondary-base thunk; calls vtable slot 3 of the object at (pOther - 0x180) and returns pThis
+char* cWater_SecondaryThunk_825D4D40(char* pThis, char* pOther)
+{
+    char* pPrimary = pOther - 0x180;
+    ((void (*)(void*))(*(void***)pPrimary)[0xC / 4])(pPrimary);
+    return pThis;
+}

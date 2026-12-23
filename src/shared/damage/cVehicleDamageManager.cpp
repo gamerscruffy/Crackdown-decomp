@@ -114,3 +114,35 @@ int VehicleDamageManager_HasActiveComponent_8234ACC8(char* pThis)
     }
     return 0;
 }
+
+// retail 8234B298 - PROVISIONAL name: fTime (f1) is compared against the float at +0x1C; when the entry is unflagged (+0x12 == 0) and the time has been reached, builds the damage object on the owner (+0x18) manager from virtual slot 0x4D8, using the kind byte at +0x14 and parameter 3.
+void VehicleDamageManager_EntryTimeout_8234B298(float fTime, char* pEntry)
+{
+    if (pEntry[0x12] == 0 && !(fTime < *reinterpret_cast<float*>(pEntry + 0x1C)))
+    {
+        unsigned char nKind = static_cast<unsigned char>(pEntry[0x14]);
+        char* pOwner = *reinterpret_cast<char**>(pEntry + 0x18);
+        char* pMgr = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pOwner) + 0x4D8))(pOwner);
+        VehicleDamageManager_Build_8234A188(pMgr, nKind, 3);
+    }
+}
+
+// retail 8234B300 - PROVISIONAL name: same as 8234B298 without the flag/time test; builds only when the kind byte (+0x14) is below 0x62.
+void VehicleDamageManager_EntryBuild_8234B300(char* pEntry)
+{
+    unsigned char nKind = static_cast<unsigned char>(pEntry[0x14]);
+    if (nKind < 0x62)
+    {
+        char* pOwner = *reinterpret_cast<char**>(pEntry + 0x18);
+        char* pMgr = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pOwner) + 0x4D8))(pOwner);
+        VehicleDamageManager_Build_8234A188(pMgr, nKind, 3);
+    }
+}
+
+// retail 8234D2B0 - PROVISIONAL name: builds the damage object on the owner (+0x18) manager (virtual slot 0x4D8) with the entry's kind byte (+0x14) and parameter 3.
+void VehicleDamageManager_EntryBuildAlways_8234D2B0(char* pEntry)
+{
+    char* pOwner = *reinterpret_cast<char**>(pEntry + 0x18);
+    char* pMgr = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pOwner) + 0x4D8))(pOwner);
+    VehicleDamageManager_Build_8234A188(pMgr, static_cast<unsigned char>(pEntry[0x14]), 3);
+}

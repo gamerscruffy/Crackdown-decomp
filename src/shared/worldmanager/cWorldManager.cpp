@@ -233,3 +233,45 @@ void cWorldManager_RebuildLod1_82604240(void* pUnused)
     sub_82604560(pMgr, 1);
     pMgr[0x122C] = 0;
 }
+
+extern void* g_pUnknown82DE267C;   // retail 82DE267C
+extern int g_nHandlerId_830A33AC;  // retail 830A33AC
+extern char* sub_8213BD68(void* pMgr, int nType);  // returns object with vector begin at +4, end at +8
+typedef float (*tVCallF0)(char*);
+
+// retail 82604320 (PROVISIONAL name): fills up to 16 entries (stride 0x20: pos vec4 +0, value +0x10, flags +0x18/+0x19, id +0x14).
+// The third argument (0x10) is passed by callers but unused; retail hard-codes the 16 limit.
+void sub_82604320(void* pOut, int* pCount, int nMax)
+{
+    char* pBase = (char*)pOut;
+    *pCount = 0;
+    char* pList = sub_8213BD68(g_pUnknown82DE267C, g_nHandlerId_830A33AC);
+    int** pCur = *(int***)(pList + 4);
+    if (*(int***)(pList + 8) != pCur)
+    {
+        do
+        {
+            if (*pCount > 0xF)
+                break;
+            char* pObj = (char*)*pCur;
+            char* pEnt = *(char**)(pObj + 0x150C);
+            if (pEnt != 0)
+            {
+                unsigned n = *pCount;
+                char* pDst = pBase + n * 0x20;
+                int* pSrc = (int*)(pEnt + 0x60);
+                int* pV = (int*)pDst;
+                pV[0] = pSrc[0];
+                pV[1] = pSrc[1];
+                pV[2] = pSrc[2];
+                pV[3] = pSrc[3];
+                *(float*)(pDst + 0x10) = ((tVCallF0)(*(char***)pEnt)[0x14 / 4])(pEnt);
+                *pCount = n + 1;
+                pDst[0x18] = (*(unsigned char*)(pEnt + 0x88) >> 1) & 1;
+                pDst[0x19] = (*(unsigned char*)(pEnt + 0x88) >> 2) & 1;
+                *(int*)(pDst + 0x14) = *(int*)(pObj + 0x163C);
+            }
+            ++pCur;
+        } while (*(int***)(pList + 8) != pCur);
+    }
+}

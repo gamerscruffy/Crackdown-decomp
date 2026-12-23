@@ -1125,3 +1125,202 @@ bool HUD_GetVehicleSubFlag_823E89D0()
         return false;
     return *(char*)(*(char**)(pVehicle + 0x146C) + 0xD0) != 0;
 }
+
+// ---- HUD timed-element copy constructors (PROVISIONAL names; vtable chain 820A7B4C -> 820A7B70 -> 820A7CD4 -> 820A7D04 / 820A7E54) ----
+extern char Vtbl_820A7B4C[];
+extern char Vtbl_820A7B70[];
+extern char Vtbl_820A7CD4[];
+extern char Vtbl_820A7D04[];
+extern char Vtbl_820A7E54[];
+extern char sub_82402950(char* pVec, int nCount); // retail 82402950 (std::vector _Buy), declared only
+
+// retail 82403C40 (PROVISIONAL name): copy constructor of the base timed element (two vtable stages, 82403D18 copies the vector at +0x18).
+char* HUDTimedElementBase_Copy_82403C40(char* pThis, char* pOther);
+
+// retail 82403D18 (PROVISIONAL name): copy constructor of a vector of 4-byte entries (begin +4, end +8, capacity +0xC).
+char* HUDIntVector_Copy_82403D18(char* pThis, char* pOther)
+{
+    char cOk = 0;
+    int nCount;
+    if (*(int*)(pOther + 4) == 0)
+        nCount = 0;
+    else
+        nCount = (*(int*)(pOther + 8) - *(int*)(pOther + 4)) >> 2;
+    *(int*)(pThis + 0xC) = 0;
+    *(int*)(pThis + 4) = 0;
+    *(int*)(pThis + 8) = 0;
+    if (nCount != 0)
+        cOk = sub_82402950(pThis, nCount);
+    if (cOk != 0)
+    {
+        int* pEnd = *(int**)(pOther + 8);
+        int* pDst = *(int**)(pThis + 4);
+        for (int* pSrc = *(int**)(pOther + 4); pEnd != pSrc; pSrc++)
+        {
+            if (pDst != 0)
+                *pDst = *pSrc;
+            pDst++;
+        }
+        *(int**)(pThis + 8) = pDst;
+    }
+    return pThis;
+}
+
+char* HUDTimedElementBase_Copy_82403C40(char* pThis, char* pOther)
+{
+    *(char**)pThis = Vtbl_820A7B4C;
+    *(int*)(pThis + 4) = *(int*)(pOther + 4);
+    *(int*)(pThis + 8) = *(int*)(pOther + 8);
+    *(char*)(pThis + 0xC) = *(char*)(pOther + 0xC);
+    *(int*)(pThis + 0x10) = *(int*)(pOther + 0x10);
+    *(int*)(pThis + 0x14) = *(int*)(pOther + 0x14);
+    HUDIntVector_Copy_82403D18(pThis + 0x18, pOther + 0x18);
+    *(char**)pThis = Vtbl_820A7B70;
+    *(char*)(pThis + 0x28) = *(char*)(pOther + 0x28);
+    *(int*)(pThis + 0x2C) = *(int*)(pOther + 0x2C);
+    *(int*)(pThis + 0x30) = *(int*)(pOther + 0x30);
+    *(int*)(pThis + 0x34) = *(int*)(pOther + 0x34);
+    *(char*)(pThis + 0x38) = *(char*)(pOther + 0x38);
+    *(int*)(pThis + 0x3C) = *(int*)(pOther + 0x3C);
+    *(int*)(pThis + 0x40) = *(int*)(pOther + 0x40);
+    return pThis;
+}
+
+// retail 82403B58 (PROVISIONAL name)
+char* HUDTimedElement_Copy_82403B58(char* pThis, char* pOther)
+{
+    HUDTimedElementBase_Copy_82403C40(pThis, pOther);
+    *(char**)pThis = Vtbl_820A7CD4;
+    for (int i = 0; i < 8; i++)
+        *(int*)(pThis + 0x44 + i * 4) = *(int*)(pOther + 0x44 + i * 4);
+    *(int*)(pThis + 0x64) = *(int*)(pOther + 0x64);
+    *(char*)(pThis + 0x68) = *(char*)(pOther + 0x68);
+    *(char*)(pThis + 0x69) = *(char*)(pOther + 0x69);
+    *(int*)(pThis + 0x6C) = *(int*)(pOther + 0x6C);
+    *(int*)(pThis + 0x70) = *(int*)(pOther + 0x70);
+    *(int*)(pThis + 0x74) = *(int*)(pOther + 0x74);
+    *(int*)(pThis + 0x78) = *(int*)(pOther + 0x78);
+    *(int*)(pThis + 0x7C) = *(int*)(pOther + 0x7C);
+    *(int*)(pThis + 0x80) = *(int*)(pOther + 0x80);
+    *(int*)(pThis + 0x84) = *(int*)(pOther + 0x84);
+    *(int*)(pThis + 0x88) = *(int*)(pOther + 0x88);
+    memcpy(pThis + 0x8C, pOther + 0x8C, 0x60);
+    return pThis;
+}
+
+// retail 82408D88 (PROVISIONAL name): placement copy (null this is skipped)
+void HUDTimedElementA_Copy_82408D88(char* pThis, char* pOther)
+{
+    if (pThis != 0)
+    {
+        HUDTimedElement_Copy_82403B58(pThis, pOther);
+        *(char**)pThis = Vtbl_820A7D04;
+        *(char*)(pThis + 0xEC) = *(char*)(pOther + 0xEC);
+        *(int*)(pThis + 0xF0) = *(int*)(pOther + 0xF0);
+        *(int*)(pThis + 0xF4) = *(int*)(pOther + 0xF4);
+        *(int*)(pThis + 0xF8) = *(int*)(pOther + 0xF8);
+        *(char*)(pThis + 0xFC) = *(char*)(pOther + 0xFC);
+        for (int i = 0; i < 8; i++)
+            *(int*)(pThis + 0x100 + i * 4) = *(int*)(pOther + 0x100 + i * 4);
+        memcpy(pThis + 0x120, pOther + 0x120, 0x40);
+        *(char*)(pThis + 0x160) = *(char*)(pOther + 0x160);
+    }
+}
+
+// retail 82408E48 (PROVISIONAL name): placement copy (null this is skipped)
+void HUDTimedElementB_Copy_82408E48(char* pThis, char* pOther)
+{
+    if (pThis != 0)
+    {
+        HUDTimedElement_Copy_82403B58(pThis, pOther);
+        *(char**)pThis = Vtbl_820A7E54;
+        for (int i = 0; i < 8; i++)
+            *(int*)(pThis + 0xEC + i * 4) = *(int*)(pOther + 0xEC + i * 4);
+    }
+}
+
+extern char* sub_82408438(char* pThis, char* pOther); // retail 82408438 (vector assign), declared only
+
+// retail 82408218 (PROVISIONAL name): assignment of the timed-element fields (no vtable change); the vector at +0x18 goes through 82408438.
+char* HUDTimedElement_Assign_82408218(char* pThis, char* pOther)
+{
+    *(int*)(pThis + 4) = *(int*)(pOther + 4);
+    *(int*)(pThis + 8) = *(int*)(pOther + 8);
+    *(char*)(pThis + 0xC) = *(char*)(pOther + 0xC);
+    *(int*)(pThis + 0x10) = *(int*)(pOther + 0x10);
+    *(int*)(pThis + 0x14) = *(int*)(pOther + 0x14);
+    sub_82408438(pThis + 0x18, pOther + 0x18);
+    *(char*)(pThis + 0x28) = *(char*)(pOther + 0x28);
+    *(int*)(pThis + 0x2C) = *(int*)(pOther + 0x2C);
+    *(int*)(pThis + 0x30) = *(int*)(pOther + 0x30);
+    *(int*)(pThis + 0x34) = *(int*)(pOther + 0x34);
+    *(char*)(pThis + 0x38) = *(char*)(pOther + 0x38);
+    *(int*)(pThis + 0x3C) = *(int*)(pOther + 0x3C);
+    *(int*)(pThis + 0x40) = *(int*)(pOther + 0x40);
+    for (int i = 0; i < 8; i++)
+        *(int*)(pThis + 0x44 + i * 4) = *(int*)(pOther + 0x44 + i * 4);
+    *(int*)(pThis + 0x64) = *(int*)(pOther + 0x64);
+    *(char*)(pThis + 0x68) = *(char*)(pOther + 0x68);
+    *(char*)(pThis + 0x69) = *(char*)(pOther + 0x69);
+    *(int*)(pThis + 0x6C) = *(int*)(pOther + 0x6C);
+    *(int*)(pThis + 0x70) = *(int*)(pOther + 0x70);
+    *(int*)(pThis + 0x74) = *(int*)(pOther + 0x74);
+    *(int*)(pThis + 0x78) = *(int*)(pOther + 0x78);
+    *(int*)(pThis + 0x7C) = *(int*)(pOther + 0x7C);
+    *(int*)(pThis + 0x80) = *(int*)(pOther + 0x80);
+    *(int*)(pThis + 0x84) = *(int*)(pOther + 0x84);
+    *(int*)(pThis + 0x88) = *(int*)(pOther + 0x88);
+    *(int*)(pThis + 0x8C) = *(int*)(pOther + 0x8C);
+    *(int*)(pThis + 0x90) = *(int*)(pOther + 0x90);
+    *(int*)(pThis + 0x94) = *(int*)(pOther + 0x94);
+    *(int*)(pThis + 0x98) = *(int*)(pOther + 0x98);
+    *(int*)(pThis + 0x9C) = *(int*)(pOther + 0x9C);
+    *(int*)(pThis + 0xA0) = *(int*)(pOther + 0xA0);
+    *(int*)(pThis + 0xA4) = *(int*)(pOther + 0xA4);
+    *(int*)(pThis + 0xA8) = *(int*)(pOther + 0xA8);
+    *(int*)(pThis + 0xAC) = *(int*)(pOther + 0xAC);
+    *(int*)(pThis + 0xB0) = *(int*)(pOther + 0xB0);
+    *(int*)(pThis + 0xB4) = *(int*)(pOther + 0xB4);
+    *(int*)(pThis + 0xB8) = *(int*)(pOther + 0xB8);
+    *(int*)(pThis + 0xBC) = *(int*)(pOther + 0xBC);
+    *(int*)(pThis + 0xC0) = *(int*)(pOther + 0xC0);
+    *(int*)(pThis + 0xC4) = *(int*)(pOther + 0xC4);
+    *(int*)(pThis + 0xC8) = *(int*)(pOther + 0xC8);
+    *(int*)(pThis + 0xCC) = *(int*)(pOther + 0xCC);
+    *(int*)(pThis + 0xD0) = *(int*)(pOther + 0xD0);
+    *(int*)(pThis + 0xD4) = *(int*)(pOther + 0xD4);
+    *(int*)(pThis + 0xD8) = *(int*)(pOther + 0xD8);
+    *(int*)(pThis + 0xDC) = *(int*)(pOther + 0xDC);
+    *(int*)(pThis + 0xE0) = *(int*)(pOther + 0xE0);
+    *(int*)(pThis + 0xE4) = *(int*)(pOther + 0xE4);
+    *(int*)(pThis + 0xE8) = *(int*)(pOther + 0xE8);
+    return pThis;
+}
+
+// retail 82408198 (PROVISIONAL name): assignment of the extended element (adds 0xEC..0x108).
+char* HUDTimedElementB_Assign_82408198(char* pThis, char* pOther)
+{
+    HUDTimedElement_Assign_82408218(pThis, pOther);
+    for (int i = 0; i < 8; i++)
+        *(int*)(pThis + 0xEC + i * 4) = *(int*)(pOther + 0xEC + i * 4);
+    return pThis;
+}
+
+// retail 824080C0 (PROVISIONAL name): assignment of the extended element A (adds the 0xEC..0x160 block, three 8-word runs at 0x100/0x120/0x140).
+char* HUDTimedElementA_Assign_824080C0(char* pThis, char* pOther)
+{
+    HUDTimedElement_Assign_82408218(pThis, pOther);
+    *(char*)(pThis + 0xEC) = *(char*)(pOther + 0xEC);
+    *(int*)(pThis + 0xF0) = *(int*)(pOther + 0xF0);
+    *(int*)(pThis + 0xF4) = *(int*)(pOther + 0xF4);
+    *(int*)(pThis + 0xF8) = *(int*)(pOther + 0xF8);
+    *(char*)(pThis + 0xFC) = *(char*)(pOther + 0xFC);
+    for (int i = 0; i < 8; i++)
+        *(int*)(pThis + 0x100 + i * 4) = *(int*)(pOther + 0x100 + i * 4);
+    for (int i = 0; i < 8; i++)
+        *(int*)(pThis + 0x120 + i * 4) = *(int*)(pOther + 0x120 + i * 4);
+    for (int i = 0; i < 8; i++)
+        *(int*)(pThis + 0x140 + i * 4) = *(int*)(pOther + 0x140 + i * 4);
+    *(char*)(pThis + 0x160) = *(char*)(pOther + 0x160);
+    return pThis;
+}

@@ -177,3 +177,39 @@ int* cNetBaseManager_SendId_82464558(int* pResult, char* pSrc)
     *pResult = ret[0];
     return pResult;
 }
+
+extern void* GetHandlerRegistry(); // retail 82463C30
+extern int g_nNetFailed_82C624B8; // PROVISIONAL name
+
+// retail 82464398 - PROVISIONAL name: looks the message's class id up in the handler map (inlined std::map lower_bound/find, header at +4,
+// node key +0xC, value +0x10, isnil +0x15) and calls the handler's vtable slot 4 to create the proxy; logs and returns the default result if none.
+int* cNetBaseManager_CreateNewProxy_82464398(int* pResult, void* pThis, char* pMsg)
+{
+    unsigned int nKey = (unsigned int)&Fun_Runtime::cClass::RetClass(*(unsigned int*)(pMsg + 5));
+    char* pHdr = *(char**)((char*)GetHandlerRegistry() + 4);
+    char* pNode = *(char**)(pHdr + 4);
+    char* pBound = pHdr;
+    while (!pNode[0x15])
+    {
+        if (*(unsigned int*)(pNode + 0xC) < nKey)
+            pNode = *(char**)(pNode + 8);
+        else
+        {
+            pBound = pNode;
+            pNode = *(char**)pNode;
+        }
+    }
+    char* pFound = pHdr;
+    if (pBound != pHdr && !(nKey < *(unsigned int*)(pBound + 0xC)))
+        pFound = pBound;
+    if (pFound == *(char**)((char*)GetHandlerRegistry() + 4))
+    {
+        NetworkCoreLog(g_pNetworkLog, L"Failed to Find Function to CreateProxy in cNetBaseManager::CreateNewProxy");
+        *pResult = g_nNetFailed_82C624B8;
+        return pResult;
+    }
+    int aRet[4];
+    ((void(*)(int*, char*))(*(void***)(pFound + 0x10))[0])(aRet, pMsg);
+    *pResult = aRet[0];
+    return pResult;
+}

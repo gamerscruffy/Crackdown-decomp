@@ -97,6 +97,61 @@ int AI_cDriveToAgent_IsVehicleFree_821A1890(char* pThis)
     return 1;
 }
 
+extern char* sub_82504188(void* pId);
+extern float g_f8206FF7C;
+extern float g_f82071F00;
+extern void* g_p82DE3F50;
+extern void sub_821A28D8(char* pThis);
+
+// retail 821A1F98 - PROVISIONAL name: agent speed limit scaled by a per-class table entry (sum of two u16 fields * constant, clamped).
+float cDriveToAgent_GetScaledLimit_821A1F98(char* pThis)
+{
+    char* pTable = reinterpret_cast<char*>(g_p82DE3F50);
+    if (pTable)
+    {
+        void* pObj = *reinterpret_cast<void**>(pThis + 0x80);
+        char idBuf[8];
+        void* pId = ((void*(*)(void*, void*))(*reinterpret_cast<void***>(pObj))[0xC / 4])(idBuf, pObj);
+        char* pEnt = sub_82504188(pId);
+        if (pEnt)
+        {
+            int nIdx = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pEnt + 0x150C) + 0x14);
+            char* pBase = *reinterpret_cast<char**>(pTable + 0x104);
+            int nSum = *reinterpret_cast<unsigned short*>(pBase + (nIdx + 0x3D) * 8) + *reinterpret_cast<unsigned short*>(pBase + nIdx * 8 + 0x1EA);
+            float fScale = (float)nSum * g_f8206FF7C;
+            if (fScale > g_f82071F00)
+                fScale = g_f82071F00;
+            return *reinterpret_cast<float*>(pThis + 0x180) * fScale;
+        }
+    }
+    return *reinterpret_cast<float*>(pThis + 0x180);
+}
+
+// retail 821A2080 - PROVISIONAL name: when the vehicle's current entry has flag 0x100 and the target's +0x114 state is not 1, runs 821A28D8.
+void cDriveToAgent_CheckEntryFlag_821A2080(char* pThis)
+{
+    char* pVeh = *reinterpret_cast<char**>(pThis + 0x80);
+    char* pObj = pVeh ? pVeh - 0x20 : 0;
+    char* pRes = ((char*(*)(void*))(*reinterpret_cast<void***>(pObj))[0x458 / 4])(pObj);
+    char* pEnt = *reinterpret_cast<char**>(pRes + 4);
+    if (!pEnt)
+        return;
+    char* pDef = *reinterpret_cast<char**>(pEnt + 8);
+    unsigned int nIdx = *reinterpret_cast<unsigned short*>(pEnt + 4);
+    int* pBegin = *reinterpret_cast<int**>(pDef + 0x1C);
+    if (!pBegin)
+        return;
+    int* pEnd = *reinterpret_cast<int**>(pDef + 0x20);
+    if (nIdx >= (unsigned int)(pEnd - pBegin))
+        return;
+    char* pItem = reinterpret_cast<char*>(pBegin[nIdx]);
+    if (!pItem || !(*reinterpret_cast<unsigned int*>(pItem + 4) & 0x100))
+        return;
+    char* pState = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x98) + 0x114);
+    if (pState && *reinterpret_cast<unsigned int*>(pState + 0x64) != 1)
+        sub_821A28D8(pThis);
+}
+
 extern void sub_821B6D28(void* pObj); // retail 821B6D28, declared only
 extern void sub_821B6A78(void* pObj); // retail 821B6A78 (destructor), declared only
 

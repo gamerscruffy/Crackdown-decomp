@@ -83,7 +83,7 @@ extern sSurfaceRef g_82D00634;         // retail 82D00634
 extern sSurfaceRef g_82D00640;         // retail 82D00640
 extern sSurfaceRef g_82D0064C;         // retail 82D0064C
 extern int sub_8226F7A0(void* pThis, const char* szName);                          // retail 8226F7A0
-extern void sub_8224EF40(const void* pData, void* pCurve);                         // retail 8224EF40
+extern char sub_8224EF40(const void* pData, void* pCurve);                         // retail 8224EF40
 extern void sub_8224DE40(const void* pData, float* pfA, float* pfB, float* pfC);   // retail 8224DE40
 extern unsigned int SwapU32(unsigned int nValue);
 // The record for this profile's surface type, or the first one while nothing owns it.
@@ -360,4 +360,30 @@ void cAudioSurfaceProfile::HandleAttributes(const RWS::CAttributePacket& attr) /
         case 8: g_82D0064C.m_nSurfaceType = static_cast<short>(m_nSurfaceType); break;
         }
     }
+}
+
+// retail 8224EF40 (PROVISIONAL name; shared by the audio profile loaders): parses a whitespace-separated list of
+// "x=y" / "x,y" pairs into a curve of up to 7 points: x[7] at +0, y[7] at +0x1C, count at +0x38. x must not decrease.
+char sub_8224EF40(const void* pData, void* pCurve)
+{
+    float* pFloats = reinterpret_cast<float*>(pCurve);
+    unsigned int* pCount = reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(pCurve) + 0x38);
+    float fX;
+    float fY;
+    *pCount = 0;
+    char* pToken = strtok(const_cast<char*>(static_cast<const char*>(pData)), " \t");
+    while (pToken)
+    {
+        if (sscanf(pToken, "%f=%f", &fX, &fY) != 2 && sscanf(pToken, "%f,%f", &fX, &fY) != 2)
+            return 0;
+        unsigned int nCount = *pCount;
+        if (nCount < 7 && (nCount == 0 || pFloats[nCount - 1] <= fX))
+        {
+            pFloats[nCount] = fX;
+            pFloats[*pCount + 7] = fY;
+            *pCount = *pCount + 1;
+        }
+        pToken = strtok(0, " \t");
+    }
+    return 1;
 }

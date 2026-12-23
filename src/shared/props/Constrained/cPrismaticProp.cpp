@@ -10,6 +10,10 @@
 class cPrismaticProp
 {
 public:
+    void Shutdown(); // retail 825231B0 PROVISIONAL name
+    void ReleaseConstraint(); // retail 82524B30 PROVISIONAL name
+    void ReleaseConstraintInstance(); // retail 82524F20 PROVISIONAL name
+public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82523310
     cPrismaticProp(const RWS::CAttributePacket& attr); // retail 825251D0
     // retail 82523610. Builds the class descriptor on first use: class ID 4126, size 0x910.
@@ -22,6 +26,20 @@ public: // script methods
     void SlideToMin(); // retail 82524528
     void SlideFree(); // retail 825245C0
 };
+
+extern void ShutdownObject(unsigned* p); // retail 825183A8
+
+// retail 825231B0 PROVISIONAL name: releases the member at +0x840 (virtual 0x10), runs virtual 0x474, then ShutdownObject
+void cPrismaticProp::Shutdown()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    void* pMember = *reinterpret_cast<void**>(pThis + 0x840);
+    typedef void (*tThisFn)(void*);
+    if (pMember != 0)
+        (*reinterpret_cast<tThisFn**>(pMember))[0x10 / 4](pMember);
+    (*reinterpret_cast<tThisFn**>(this))[0x474 / 4](this);
+    ShutdownObject(reinterpret_cast<unsigned*>(this));
+}
 
 Fun_Runtime::cClass* cPrismaticProp::StaticCreateClass()
 {
@@ -151,6 +169,54 @@ void cPrismaticProp::SlideFree()
     cPrismaticPropSlots* pSlots = (cPrismaticPropSlots*)this;
     if (pSlots->IsInMaxState() || pSlots->IsInMinState() || pSlots->IsInSlidingToMaxState() || pSlots->IsInSlidingToMinState())
         pSlots->StartSlidingFree();
+}
+
+// retail 82524B30 PROVISIONAL name: drops one reference on the ref-counted object at +0x900 (16-bit count at +6, only when +4 is set), destroying it at zero, then clears the pointer
+void cPrismaticProp::ReleaseConstraint()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pObj = *reinterpret_cast<char**>(pThis + 0x900);
+    if (pObj != 0)
+    {
+        if (*reinterpret_cast<unsigned short*>(pObj + 4) != 0)
+        {
+            short nRef = static_cast<short>(*reinterpret_cast<short*>(pObj + 6) - 1);
+            *reinterpret_cast<short*>(pObj + 6) = nRef;
+            if (nRef == 0)
+            {
+                typedef void (*tDtor)(void*, int);
+                (*reinterpret_cast<tDtor**>(pObj))[0](pObj, 1);
+            }
+        }
+        *reinterpret_cast<void**>(pThis + 0x900) = 0;
+    }
+}
+
+extern void sub_82986278(void* pHandle, void* pObj);
+
+// retail 82524F20 PROVISIONAL name: like ReleaseConstraint for the object at +0x908, first unregistering its +8 handle via 82986278
+void cPrismaticProp::ReleaseConstraintInstance()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pObj = *reinterpret_cast<char**>(pThis + 0x908);
+    if (pObj != 0)
+    {
+        void* pHandle = *reinterpret_cast<void**>(pObj + 8);
+        if (pHandle != 0)
+            sub_82986278(pHandle, pObj);
+        pObj = *reinterpret_cast<char**>(pThis + 0x908);
+        if (*reinterpret_cast<unsigned short*>(pObj + 4) != 0)
+        {
+            short nRef = static_cast<short>(*reinterpret_cast<short*>(pObj + 6) - 1);
+            *reinterpret_cast<short*>(pObj + 6) = nRef;
+            if (nRef == 0)
+            {
+                typedef void (*tDtor)(void*, int);
+                (*reinterpret_cast<tDtor**>(pObj))[0](pObj, 1);
+            }
+        }
+        *reinterpret_cast<void**>(pThis + 0x908) = 0;
+    }
 }
 
 // retail 82527898: console command "slidetomax".

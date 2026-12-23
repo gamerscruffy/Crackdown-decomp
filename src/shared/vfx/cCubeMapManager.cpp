@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\vfx\cCubeMapManager.cpp (part: only the "cm" debug console command callbacks so far)
 // Registered by retail 825DB500 (not yet decompiled; called from core init 82322F28) with the manager as pObject.
+#include <xtl.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -34,6 +35,28 @@ public:
     float m_fDynFarClip;         // 0xF0 "cmfarclip 0 <distance>"
     float m_fEnvFarClip;         // 0xF4 "cmfarclip 1 <distance>"
 };
+
+// retail 825DBD10 PROVISIONAL name: creates the nine 256x256 cube textures on first use
+void cCubeMapManager_CreateTextures_825DBD10(char* pThis)
+{
+    int* pSlot = (int*)(pThis + 0x24);
+    if (*pSlot == 0)
+    {
+        int* pIndex = (int*)(pThis + 0xB4);
+        int i = 0;
+        do
+        {
+            pSlot[-1] = 0;
+            *pSlot = (int)D3DDevice_CreateTexture(0x100, 0x100, 6, 1, 0, (D3DFORMAT)0x18280186, 0, (D3DRESOURCETYPE)0x12);
+            int n = i;
+            ++i;
+            pSlot += 4;
+            *pIndex = n;
+            ++pIndex;
+        } while (i < 9);
+        *(int*)(pThis + 0xD8) = 9;
+    }
+}
 
 // retail 825DCB30: console command "cmenable".
 void ConsoleCmd_cmenable(void* pObject, wchar_t* pArgs)

@@ -98,3 +98,18 @@ void XUIFE_S_ROH_cScreen_CreateScrollBox_8264DEB8(char* pThis)
         ++*(int*)pCounter;
     }
 }
+
+extern char* g_pUnknown835AA884;
+extern void cScroller_Update_8264EA78(char* pThis);
+extern void sub_8264E798(void* pThis);
+
+// retail 8264E750 PROVISIONAL name: per-frame update thunk entered through the secondary base at +0x228; runs the scroller while the Roll of Honour config instance exists
+void XUIFE_S_ROH_cScreen_Update_8264E750(char* pThis)
+{
+    if (g_pUnknown835AA884 != 0)
+    {
+        char* pScreen = pThis - 0x228;
+        cScroller_Update_8264EA78(pScreen);
+        sub_8264E798(pScreen);
+    }
+}

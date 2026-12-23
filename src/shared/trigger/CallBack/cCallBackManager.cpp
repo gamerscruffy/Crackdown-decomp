@@ -7,7 +7,7 @@
 extern char Vtbl_820D31FC[];
 extern char Vtbl_820D3214[];
 extern char Vtbl_820E69E0[];
-extern void* sub_82582518(void* pThis); // retail 82582518 (callback list constructor)
+extern char Vtbl_820D3178[];
 extern void* g_pUnknown82DE40A8;        // 82DE40A8
 
 typedef std::list<void*, Fun_Runtime::cAllocator<void*, (eMemType)0x22> > tCallBackList;
@@ -18,6 +18,14 @@ struct sCallBackList
     int m_Unknown00;
     tCallBackList m_List;
 };
+// retail 82582518 - PROVISIONAL name: callback list constructor (vtable, then the empty std::list with its sentinel node).
+void* sCallBackList_Construct_82582518(void* pThis)
+{
+    *(void**)pThis = Vtbl_820D3178;
+    new((char*)pThis + 4) tCallBackList();
+    return pThis;
+}
+
 struct sCallBackEntry64
 {
     void* m_pVTable;
@@ -86,7 +94,7 @@ Fun_Runtime::cClass* g_pClass_cCallBackManager = cCallBackManager::StaticCreateC
     if (m_apList[nType] == 0)                                                                   \
     {                                                                                           \
         void* pMem = new((eMemType)0x22, CALLBACK_FILE, 0xDE) char[0x10];                        \
-        m_apList[nType] = (sCallBackList*)(pMem != 0 ? sub_82582518(pMem) : 0);                  \
+        m_apList[nType] = (sCallBackList*)(pMem != 0 ? sCallBackList_Construct_82582518(pMem) : 0);                  \
     }                                                                                           \
     sCallBackList* pList = m_apList[nType];                                                     \
     ENTRY* pEntry = (ENTRY*)new((eMemType)0x22, CALLBACK_FILE, 0xA6) char[sizeof(ENTRY)];       \
@@ -131,7 +139,7 @@ void cCallBackManager::AddCallBack_82691580(void* pTarget, sCallBackArg96 arg, i
     if (m_apList[nType] == 0)
     {
         void* pMem = new((eMemType)0x22, CALLBACK_FILE, 0xDE) char[0x10];
-        m_apList[nType] = (sCallBackList*)(pMem != 0 ? sub_82582518(pMem) : 0);
+        m_apList[nType] = (sCallBackList*)(pMem != 0 ? sCallBackList_Construct_82582518(pMem) : 0);
     }
     sCallBackList* pList = m_apList[nType];
     sCallBackEntry96* pEntry = (sCallBackEntry96*)new((eMemType)0x22, CALLBACK_FILE, 0xA6) char[sizeof(sCallBackEntry96)];

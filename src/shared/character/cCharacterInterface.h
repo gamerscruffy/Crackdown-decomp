@@ -130,6 +130,8 @@ public:
     Fun_Runtime::RetVal Term(); // retail 822B6A70
     void Unknown822B6B30();     // retail 822B6B30
     void Unknown822B6CA8(void* pArg); // retail 822B6CA8
+    void Unknown822B7070(); // retail 822B7070 (PROVISIONAL name)
+    void Unknown822B89A8(); // retail 822B89A8 (PROVISIONAL name)
 };
 
 #endif // CCHARACTERINTERFACE_H

@@ -3,6 +3,7 @@
 #include <xtl.h>
 #include <string>
 #include "fundamental/Memory.h"
+#include "hud/base/HUD_cTimer.h"
 
 extern char Vtbl_820A7FA0[];
 
@@ -77,6 +78,67 @@ int sub_823DBC80(void* pThis)
         }
     }
     return 0;
+}
+
+struct sHUDElementBase;
+extern sHUDElementBase* HUDElementBase_Init_823D5F98(sHUDElementBase* pThis);
+extern char Vtbl_820A7BC8[];
+extern char Vtbl_820A7BD8[];
+extern char Vtbl_820A7AF0[];
+extern void HUDTimerCallback_823DC188();
+struct sHUDSkillTimerCallback { char* m_pVtbl; unsigned m_pOwner; void (*m_pFunc)(); };
+
+// retail 823DBB28 (PROVISIONAL name): HUD_cSkill constructor (skill index at +0, element base at +8, four vtable-820A7FA0 lists, stat floats at +0x40/+0x58, timer callback at +0x20).
+char* HUD_cSkill_Init_823DBB28(char* pThis, int nSkill)
+{
+    HUDElementBase_Init_823D5F98((sHUDElementBase*)(pThis + 8));
+    pThis[0xC] = 0;
+    *(char**)(pThis + 0x8) = Vtbl_820A7BC8;
+    *(int*)(pThis + 0x24) = 0;
+    *(char**)(pThis + 0x20) = Vtbl_820A7BD8;
+    *(char**)(pThis + 0x2C) = Vtbl_820A7FA0;
+    *(int*)(pThis + 0x34) = 0;
+    *(int*)(pThis + 0x38) = 0;
+    *(int*)(pThis + 0x3C) = 0;
+    *(char**)(pThis + 0x44) = Vtbl_820A7FA0;
+    *(int*)(pThis + 0x4C) = 0;
+    *(int*)(pThis + 0x50) = 0;
+    *(int*)(pThis + 0x54) = 0;
+    *(char**)(pThis + 0x64) = Vtbl_820A7FA0;
+    *(int*)(pThis + 0x6C) = 0;
+    *(int*)(pThis + 0x70) = 0;
+    *(int*)(pThis + 0x74) = 0;
+    *(char**)(pThis + 0x78) = Vtbl_820A7FA0;
+    *(int*)(pThis + 0x80) = 0;
+    *(int*)(pThis + 0x84) = 0;
+    *(int*)(pThis + 0x88) = 0;
+    *(int*)pThis = nSkill;
+    *(int*)(pThis + 0x28) = sub_823DBC80(pThis);
+    *(float*)(pThis + 0x40) = HUD_cSkill_GetStatA_823DBF08(pThis);
+    *(float*)(pThis + 0x58) = HUD_cSkill_GetStatB_823DBFB8(pThis);
+    pThis[0x5E] = 0;
+    *(int*)(pThis + 0x60) = 0;
+    pThis[0x5C] = 0;
+    pThis[0x5D] = 0;
+    pThis[0x5F] = 0;
+    sHUDSkillTimerCallback* pRaw = (sHUDSkillTimerCallback*)new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\base\\HUD_cTimer.h", 0x1E7) char[0xC];
+    sHUDSkillTimerCallback* pCallback;
+    if (pRaw)
+    {
+        pRaw->m_pOwner = (unsigned)pThis;
+        pRaw->m_pVtbl = Vtbl_820A7AF0;
+        pRaw->m_pFunc = HUDTimerCallback_823DC188;
+        pCallback = pRaw;
+    }
+    else
+        pCallback = 0;
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x20), (char*)pCallback);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now); // retail 827438A0
+    *(long long*)(pThis + 0x10) = now.QuadPart;
+    *(long long*)(pThis + 0x18) = now.QuadPart;
+    pThis[0xC] = 1;
+    return pThis;
 }
 
 // retail 823DBD30 (PROVISIONAL name): true if the player's skill object has a valid pending entry (index byte +0x148 < count +0x14C, entry flag set) and byte +0x16 is positive.

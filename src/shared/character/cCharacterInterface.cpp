@@ -184,6 +184,50 @@ void cCharacterInterface::Unknown822B6CA8(void* pArg)
     (*(tAttach**)this)[0x108 / 4](this, pArg);
 }
 
+extern void sub_82203428(void* pSquad); // retail 82203428, declared only (squad member refresh, PROVISIONAL)
+
+// retail 822B7070 PROVISIONAL name: refreshes the cached position, runs virtual slot 8 of the +0x18 sub-object,
+// re-applies the team side and refreshes the squad (+0xB4).
+void cCharacterInterface::Unknown822B7070()
+{
+    typedef void (*tSlot)(void*);
+    char* p = reinterpret_cast<char*>(this);
+    Unknown822B6B30();
+    void* pSub = p + 0x18;
+    (*(tSlot**)pSub)[8 / 4](pSub);
+    SetTeamSide(*reinterpret_cast<int*>(p + 0x114));
+    if (*reinterpret_cast<void**>(p + 0xB4))
+        sub_82203428(*reinterpret_cast<void**>(p + 0xB4));
+}
+
+extern char sub_822BA748(void* pThis); // retail 822BA748, declared only
+extern float* sub_822D1458(float* pOut); // retail 822D1458, declared only (writes a 3-float vector)
+
+// retail 822B89A8 (PROVISIONAL name)
+void cCharacterInterface::Unknown822B89A8()
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pState = *reinterpret_cast<char**>(p + 0x934);
+    char cFlag = pState ? pState[0x524] : 0;
+    if (cFlag)
+    {
+        if (sub_822BA748(this))
+        {
+            float aVec[4];
+            float* pVec = sub_822D1458(aVec);
+            *reinterpret_cast<float*>(p + 0x140) = pVec[0];
+            *reinterpret_cast<float*>(p + 0x148) = pVec[2];
+            *reinterpret_cast<float*>(p + 0x144) = pVec[1];
+            (*reinterpret_cast<void(***)(void*)>(this))[0x64 / 4](this);
+            return;
+        }
+        if (pState && pState[0x525] && pState[0x52D])
+        {
+            p[0x107E] = 1;
+        }
+    }
+}
+
 bool cCharacterInterface::IsEquipmentTypeInInventory(int nEquipmentType) const
 {
     cCharacterInterface* pBehind = RetCharacterInterface();

@@ -5,6 +5,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "script/cScriptManager.h"
+#include "script/cScriptProfiler.h"
 #include "fundamental/cFile.h"
 #include "fundamental/cString.h"
 #include "../../middleware/massive/MassiveAdClient.h"
@@ -157,4 +158,90 @@ void* cScriptManager_LuaRealloc_825603A0(void* pBlock, unsigned int nOldSize, un
         cScriptManager_LuaFree_82560320(pBlock, nOldSize);
     }
     return pNew;
+}
+
+extern int g_n831A4680;                 // retail 831A4680 (per-frame event id)
+extern int g_n8307106C;                 // retail 8307106C (event id)
+extern void sub_8255F7E0(char* pMgr);   // retail 8255F7E0 (Lua file cache handler)
+
+// retail 8255F660 (PROVISIONAL name): event handler (this = secondary base; manager = this - 0x18). On the per-frame event it
+// steps the Lua GC threshold up to the current usage (+0x47C threshold in KB, +0x480 step) and drives the LuaFrameProfile
+// start/stop (+0x470 countdown, +0x474 started flag); on the other event it calls 8255F7E0 on the manager.
+void cScriptManager_HandleMessage_8255F660(char* pThis, int* pMsg)
+{
+    if (*pMsg == g_n831A4680)
+    {
+        lua_State* L = *(lua_State**)(pThis + 0x494);
+        if (L != 0 && *(int*)(pThis + 0x47C) < lua_getgccount(L))
+        {
+            lua_setgcthreshold(L, 0);
+            L = *(lua_State**)(pThis + 0x494);
+            while (lua_getgccount(L) > *(int*)(pThis + 0x47C) && *(int*)(pThis + 0x47C) < 0x80000)
+                *(int*)(pThis + 0x47C) += *(int*)(pThis + 0x480);
+            lua_setgcthreshold(L, *(int*)(pThis + 0x47C));
+        }
+        if (*(char*)(pThis + 0x474) == 0)
+        {
+            if (*(unsigned*)(pThis + 0x470) != 0)
+            {
+                g_ScriptProfiler.Start();
+                *(char*)(pThis + 0x474) = 1;
+            }
+        }
+        else
+        {
+            unsigned n = *(unsigned*)(pThis + 0x470) - 1;
+            *(unsigned*)(pThis + 0x470) = n;
+            if (n == 0)
+            {
+                g_ScriptProfiler.Stop("LuaFrameProfile");
+                *(char*)(pThis + 0x474) = 0;
+            }
+        }
+    }
+    else if (*pMsg == g_n8307106C)
+        sub_8255F7E0(pThis - 0x18);
+}
+
+// retail 8255FA70 (PROVISIONAL name): requires every module in a counted list (count at +0, 0x110-byte name entries from +4).
+void cScriptManager_RequireList_8255FA70(void* pUnused, char* pList)
+{
+    lua_State* L = cScriptManager::ms_pInstance->RetLuaState();
+    char* pName = pList + 4;
+    char* pEnd = pName + *(unsigned*)pList * 0x110;
+    while (pName != pEnd)
+    {
+        lua_pushliteral(L, "require");
+        lua_rawget(L, LUA_GLOBALSINDEX);
+        lua_pushstring(L, pName);
+        if (cScriptManager::ms_pInstance->CallFunction(1, 0) != 0)
+            lua_pop(L, 1);
+        pName += 0x110;
+    }
+}
+
+// retail 8255FD28 (PROVISIONAL name): formats every Lua stack value into a local text buffer ("no value", true/false, number,
+// '%s' string, else the type name). The buffer is never used afterwards (output call stripped from retail).
+// Format strings for number/separator/terminator are inferred (%.14g, space, newline), not read from the retail data.
+void cScriptManager_DumpStack_8255FD28(int pMgr, lua_State* L)
+{
+    char aBuf[0x400];
+    char* p = aBuf;
+    int nTop = lua_gettop(L);
+    for (int i = 1; i <= nTop; ++i)
+    {
+        int nType = lua_type(L, i);
+        if (nType == LUA_TBOOLEAN)
+            p += sprintf(p, lua_toboolean(L, i) ? "true" : "false");
+        else if (nType == LUA_TNUMBER)
+            p += sprintf(p, "%.14g", lua_tonumber(L, i));
+        else if (nType == LUA_TSTRING)
+            p += sprintf(p, "'%s'", lua_tostring(L, i));
+        else if (nType == LUA_TNONE)
+            p += sprintf(p, "%s", "no value");
+        else
+            p += sprintf(p, "%s", lua_typename(L, nType));
+        p += sprintf(p, " ");
+    }
+    sprintf(p, "\n");
 }

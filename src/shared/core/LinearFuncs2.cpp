@@ -321,7 +321,8 @@ extern int LinearHelper_8253F360(int); // retail 8253F360
 extern int LinearHelper_8254E8D8(int, int); // retail 8254E8D8
 extern int LinearHelper_8255CF80(int); // retail 8255CF80
 extern int LinearHelper_8255E998(int); // retail 8255E998
-extern int LinearHelper_8255FD28(int, int); // retail 8255FD28
+struct lua_State;
+extern void cScriptManager_DumpStack_8255FD28(int, lua_State*); // retail 8255FD28
 extern int LinearHelper_825634E8(int); // retail 825634E8
 extern int LinearHelper_825F3E40(int, int, int); // retail 825F3E40
 extern int LinearHelper_826086F8(int, int); // retail 826086F8
@@ -1262,7 +1263,7 @@ int Linear_825625A0(int p0, int p1) // retail 825625A0
 {
     int t1 = g_i_82DE403C;
     int t2 = *(int*)(t1 + 1196);
-    LinearHelper_8255FD28(t1, t2);
+    cScriptManager_DumpStack_8255FD28(t1, (lua_State*)t2);
     int v2 = LinearHelper_82AB6F80(p0, p1);
     return v2;
 }

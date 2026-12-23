@@ -1,60 +1,503 @@
-// z:\rtw\depts\prog\libraries\shared\ai\agents\vehicleagents\cGenericVehicleAgent.cpp (part: exposed enum only so far)
-#include "script/cExposeObject.h"
+// cGenericVehicleAgent.cpp - retail source path cGenericVehicleAgent.cpp (AI vehicle agents).
+// The class is not modelled yet; functions are raw-offset free functions with PROVISIONAL names.
 
-// PROVISIONAL class name: the exposed enum "eVehicleInoperableContexts" (one cExposeObject subclass per enum).
-class cExposedEnum_eVehicleInoperableContexts : public cExposeObject
+#include "ai/aieventmanager/cActionFinishedEvents.h"
+#include "network/cNetRoleObject.h"
+#include <new>
+
+extern float g_f8207047C;
+extern bool sub_821AA980(char* pThis);
+extern void sub_821AB710(char* pThis, int nArg);
+extern void sub_821BBC88(void* pObj, int nArg);
+extern bool sub_821A0C90(float fA, float fB, int nA, int nB);
+extern void sub_821B0050(char* pThis);
+extern void sub_821AB5A0(char* pThis);
+extern void sub_821B34F0(void* pObj);
+extern void sub_821B2F80(void* pObj, int nArg);
+extern void sub_821B5FB8(void* pObj, float fArg);
+extern float g_f82072038;
+extern float g_f8206F5A4;
+extern float g_f82072F40;
+extern bool sub_821AC558(char* pThis, int nState);
+extern void sub_821AC810(char* pThis, int nState);
+extern bool sub_821AE410(char* pThis, int nState);
+extern void sub_821AFB38(char* pThis, int nState);
+extern void* Vtbl_8207EA08[];
+extern void* Vtbl_8207B734[];
+extern float g_f82BAB4F8;
+extern float g_f82BAB4FC;
+bool cGenericVehicleAgent_CheckVehicleLow_821AB360(char* pThis);
+extern bool sub_821A93A0(void* pThis, void* pBuf, int bFlag, int nArg);
+extern float Glob_820722CC;
+extern void sub_821CBB90(void* pObj, int nFlag);
+extern void sub_821AA8C0(char* pThis);
+extern float Glob_820722DC;
+extern void* Vtbl_8207EC00[];
+extern float g_f82C626C0;
+extern void* g_p82DE2368;
+extern void* sub_821AAAD0(char* pThis);
+extern float g_f82BAB4F8;
+extern int sub_822B7640(void* pObj, void* pArg);
+extern void* sub_82140960(void* pPool, int nSize);
+extern void sub_82140A40(void* pMgr, void* pEvent);
+extern void sub_8213FE38(void* pEvent, int nType, void* pSource);
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern void* Vtbl_8207EC6C[];
+extern void* Vtbl_8207C2F0[];
+extern void* Vtbl_820C49A0[];
+extern void sub_824D22A0(void* pVehicle, void* pParams);
+
+extern float g_f820ED650;
+
+// retail 821A0B78 PROVISIONAL name: extent (max - min on one axis) of the vehicle's bounds, from vslot 0x268 filling an 8-float box
+float cGenericVehicleAgent_GetBoundsExtent_821A0B78(void* pVehicle)
 {
-public:
-    virtual const char* RetName() const; // retail 821A1870 (no .pdata)
-    virtual void Expose(lua_State* L);   // retail 821AA1F0
-};
-
-const char* cExposedEnum_eVehicleInoperableContexts::RetName() const { return "eVehicleInoperableContexts"; }
-
-void cExposedEnum_eVehicleInoperableContexts::Expose(lua_State* L)
-{
-    ExposeSetTableNumber(this, L, "nTyreBurst", 10, 3.0f);
-    ExposeSetTableNumber(this, L, "nTargetUnreachable", 18, 4.0f);
-    ExposeSetTableNumber(this, L, "nStuckOffRoad", 13, 1.0f);
-    ExposeSetTableNumber(this, L, "nStuckOnRoad", 12, 2.0f);
-    ExposeSetTableNumber(this, L, "nStuckLost", 10, 6.0f);
-    ExposeSetTableNumber(this, L, "nReachedTarget", 14, 5.0f);
-    ExposeSetTableNumber(this, L, "nWillExplode", 12, 7.0f);
-    ExposeSetTableNumber(this, L, "nFallenBelowRoute", 17, 8.0f);
-    ExposeSetTableNumber(this, L, "nDriverDead", 11, 9.0f);
-    ExposeSetTableNumber(this, L, "nCantMove", 9, 10.0f);
+    float box[8];
+    for (int i = 0; i < 8; ++i)
+        box[i] = g_f820ED650;
+    ((void(*)(void*, float*))(*reinterpret_cast<void***>(pVehicle))[0x268 / 4])(pVehicle, box);
+    return box[6] - box[2];
 }
 
-#include "fundamental/Vector.h"
-using namespace Fun_Runtime;
-
-extern void* Linear_8215FF50(void* pThis, int nOwner); // cAgent base constructor
-extern void sub_82AB6918(char* pDst, const char* pSrc, int nLen); // bounded string copy
-extern char Vtbl_8207EBA0[];
-extern char g_Unknown8207B734[];
-
-// retail 821AA328 - PROVISIONAL name: cGenericVehicleAgent constructor (name string "cGenericVehicleAgent" copied into +8).
-char* AI_cGenericVehicleAgent_Construct_821AA328(char* pThis, int nOwner)
+// retail 821A9418 PROVISIONAL name: true while the agent has any reason to keep going (query, low vehicle, no target, fast vehicle)
+bool cGenericVehicleAgent_ShouldContinue_821A9418(char* pThis)
 {
-    Linear_8215FF50(pThis, nOwner);
-    *(int*)(pThis + 0x6C) = 0;
-    *(int*)(pThis + 0x70) = 0;
-    *(void**)pThis = Vtbl_8207EBA0;
-    *(int*)(pThis + 0x80) = 0;
-    *(void**)(pThis + 0x74) = g_Unknown8207B734;
-    *(int*)(pThis + 0x84) = 0;
-    *(int*)(pThis + 0x88) = 0;
-    *(int*)(pThis + 0x8C) = 0;
-    *(int*)(pThis + 0x94) = 0;
-    *(int*)(pThis + 0x98) = 0;
-    pThis[0x9C] = 0;
-    pThis[0x9D] = 0;
-    *(float*)(pThis + 0xA0) = g_vZero8306F480.m_Vector.x;
-    *(float*)(pThis + 0xA4) = g_vZero8306F480.m_Vector.y;
-    *(float*)(pThis + 0xA8) = g_vZero8306F480.m_Vector.z;
-    *(float*)(pThis + 0xAC) = 1.0f;
-    *(int*)(pThis + 0xB0) = 0;
-    sub_82AB6918(pThis + 8, "cGenericVehicleAgent", 0x1D);
-    pThis[0x25] = 0;
+    bool bA = *reinterpret_cast<unsigned char*>(pThis + 0x155) && *reinterpret_cast<int*>(pThis + 0x160);
+    char* pVeh = *reinterpret_cast<char**>(pThis + 0x80);
+    pVeh = pVeh ? pVeh - 0x20 : 0;
+    char* pSub = pVeh + 0x20;
+    char buf[0x10];
+    ((void (*)(void*, void*))(*reinterpret_cast<void***>(pSub))[0xC / 4])(buf, pSub);
+    bool bQuery = sub_821A93A0(pThis + 0x100, buf, bA, 0);
+    bool bLow = cGenericVehicleAgent_CheckVehicleLow_821AB360(pThis);
+    void* pTarget = *reinterpret_cast<void**>(pThis + 0x98);
+    bool bNoTarget = !((bool (*)(void*))(*reinterpret_cast<void***>(pTarget))[0xC4 / 4])(pTarget);
+    pVeh = *reinterpret_cast<char**>(pThis + 0x80);
+    pVeh = pVeh ? pVeh - 0x20 : 0;
+    bool bFast;
+    if (*reinterpret_cast<unsigned char*>(pVeh + 0xBF0))
+        bFast = false;
+    else
+        bFast = *reinterpret_cast<float*>(pVeh + 0xC10) > g_f82C626C0;
+    return bQuery || bLow || bNoTarget || bFast;
+}
+
+// retail 821A98B0 PROVISIONAL name: clears flag +0x68, marks the brain, and posts a type-0x2A event for the vehicle's target
+void cGenericVehicleAgent_PostTargetEvent_821A98B0(char* pThis)
+{
+    *reinterpret_cast<unsigned char*>(pThis + 0x68) = 0;
+    *reinterpret_cast<unsigned char*>(*reinterpret_cast<char**>(pThis + 0x58) + 0x7F) = 1;
+    char* pBrain = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x58) + 0xC0);
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x78);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    void* pTarget = ((void* (*)(void*))(*reinterpret_cast<void***>(pVehicle))[0x4F4 / 4])(pVehicle);
+    if (pTarget && !(sub_822B7640(pBrain, pTarget) & 0xFF))
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*reinterpret_cast<unsigned*>(pMgr + 0xA8) < 0x5DC)
+        {
+            char* pEvt = static_cast<char*>(sub_82140960(g_AIEventPool_82BACF90, 0x40));
+            if (pEvt)
+            {
+                sub_8213FE38(pEvt, 0x2A, pBrain ? pBrain + 0x20 : 0);
+                *reinterpret_cast<void***>(pEvt) = Vtbl_8207EC6C;
+                *reinterpret_cast<void***>(pEvt + 0x14) = Vtbl_8207C2F0;
+                *reinterpret_cast<void***>(pEvt + 0x1C) = Vtbl_820C49A0;
+            }
+            sub_82140A40(pMgr, pEvt);
+        }
+    }
+}
+
+// retail 821A9A18 PROVISIONAL name: on state change (4, 0xF/0x11, ...) posts an enter-vehicle-finished event, then sets +0x68
+void cGenericVehicleAgent_OnStateChange_821A9A18(char* pThis, int nA, int nB, int nC)
+{
+    if (nA != 4)
+        return;
+    bool bFlag;
+    if (nB == 0xF)
+    {
+        if (nC == 3)
+            bFlag = true;
+        else if (nC == 2)
+            bFlag = false;
+        else
+            return;
+    }
+    else if (nB == 0x11 && nC == 3)
+        bFlag = false;
+    else
+        return;
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    char* pBrain = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x58) + 0xC0);
+    if (*reinterpret_cast<unsigned*>(pMgr + 0xA8) < 0x5DC)
+    {
+        cEnterVehicleFinishedEvent* pEvt = new cEnterVehicleFinishedEvent(pBrain ? reinterpret_cast<cScriptHost*>(pBrain + 0x20) : 0, bFlag);
+        sub_82140A40(pMgr, pEvt);
+    }
+    *reinterpret_cast<unsigned char*>(pThis + 0x68) = 1;
+}
+
+// retail 821AA0A8 PROVISIONAL name: once, when the brain's target is within +0x6C, posts a type-0x6A event carrying a value from the owner
+void cGenericVehicleAgent_CheckTargetInRange_821AA0A8(char* pThis)
+{
+    if (*reinterpret_cast<unsigned char*>(pThis + 0x69))
+        return;
+    char* pBrain = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x58) + 0xC0);
+    char* pOwner = *reinterpret_cast<char**>(pBrain + 0x124);
+    pOwner = pOwner ? pOwner - 0x20 : 0;
+    char* pTarget = *reinterpret_cast<char**>(pOwner + 0x15CC);
+    if (!pTarget)
+        return;
+    char* pListener = *reinterpret_cast<char**>(pTarget + 0x850);
+    if (pListener && pListener - 0x20)
+    {
+        char* pSub = pListener - 0x20;
+        ((void (*)(void*, float))(*reinterpret_cast<void***>(pSub))[0x120 / 4])(pSub, Glob_820722DC);
+    }
+    float fDist = ((float (*)(void*))(*reinterpret_cast<void***>(pTarget))[0xC0 / 4])(pTarget);
+    float fRange = *reinterpret_cast<float*>(pThis + 0x6C);
+    if (fDist > fRange * fRange)
+        return;
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*reinterpret_cast<unsigned*>(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = static_cast<char*>(sub_82140960(g_AIEventPool_82BACF90, 0x44));
+        if (pEvt)
+        {
+            char* pSrc = pBrain ? pBrain + 0x20 : 0;
+            sub_8213FE38(pEvt, 0x6A, pSrc);
+            *reinterpret_cast<void***>(pEvt) = Vtbl_8207EC00;
+            *reinterpret_cast<void***>(pEvt + 0x14) = Vtbl_8207C2F0;
+            *reinterpret_cast<void***>(pEvt + 0x1C) = Vtbl_820C49A0;
+            char* pObj = pSrc ? pSrc - 0x20 : 0;
+            *reinterpret_cast<int*>(pEvt + 0x40) = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pObj + 0x9D8) + 0x94);
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
+    *reinterpret_cast<unsigned char*>(pThis + 0x69) = 1;
+}
+
+// retail 821AA4A0 PROVISIONAL name: folds the vehicle and target ids plus two fields into the (+0x38 sum, +0x4A count) accumulator
+void cGenericVehicleAgent_Accumulate_821AA4A0(char* pThis)
+{
+    double* pAcc = reinterpret_cast<double*>(pThis + 0x38);
+    unsigned short* pCount = reinterpret_cast<unsigned short*>(pThis + 0x4A);
+    short* pDec = reinterpret_cast<short*>(pThis + 0x48);
+    char* pVeh = *reinterpret_cast<char**>(pThis + 0x80);
+    double v1;
+    if (pVeh && pVeh - 0x20)
+    {
+        char* pSub = pVeh - 0x20 + 0x18;
+        v1 = (double)((int (*)(void*))(*reinterpret_cast<void***>(pSub))[1])(pSub);
+    }
+    else
+    {
+        *pDec = (short)(*pDec - 1);
+        v1 = (double)*pDec;
+    }
+    *pCount += 1;
+    *pAcc = v1 + *pAcc;
+    *pCount += 1;
+    *pAcc = (double)*reinterpret_cast<int*>(pThis + 0x94) + *pAcc;
+    char* pTarget = *reinterpret_cast<char**>(pThis + 0x98);
+    double v2;
+    if (pTarget)
+    {
+        char* pSub = pTarget + 0x18;
+        *pCount += 1;
+        v2 = (double)((int (*)(void*))(*reinterpret_cast<void***>(pSub))[1])(pSub);
+    }
+    else
+    {
+        *pCount += 1;
+        *pDec = (short)(*pDec - 1);
+        v2 = (double)*pDec;
+    }
+    *pCount += 1;
+    *pAcc = v2 + *pAcc;
+    *pAcc = (double)*reinterpret_cast<unsigned char*>(pThis + 0x9C) + *pAcc;
+}
+
+// retail 821AB360 PROVISIONAL name: true when the vehicle's vector (vcall +0x150, +0x10) has y below
+// the threshold and vcall +0x218 reports nothing.
+bool cGenericVehicleAgent_CheckVehicleLow_821AB360(char* pThis)
+{
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    char* pVec = ((char* (*)(void*))(*reinterpret_cast<void***>(pVehicle))[0x150 / 4])(pVehicle) + 0x10;
+    float v[4];
+    *reinterpret_cast<long long*>(&v[0]) = *reinterpret_cast<long long*>(pVec);
+    *reinterpret_cast<long long*>(&v[2]) = *reinterpret_cast<long long*>(pVec + 8);
+    bool bLow = !(v[1] >= g_f8207047C);
+    pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    void* pRes = ((void* (*)(void*))(*reinterpret_cast<void***>(pVehicle))[0x218 / 4])(pVehicle);
+    return pRes ? false : bLow;
+}
+
+// retail 821AB420 PROVISIONAL name: picks a status code (0xA low vehicle, 9 no target, 7 fast, 0 otherwise)
+int cGenericVehicleAgent_GetStatusCode_821AB420(char* pThis)
+{
+    if (cGenericVehicleAgent_CheckVehicleLow_821AB360(pThis))
+        return 0xA;
+    void* pTarget = *reinterpret_cast<void**>(pThis + 0x98);
+    if (!((bool (*)(void*))(*reinterpret_cast<void***>(pTarget))[0xC4 / 4])(pTarget))
+        return 9;
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    bool bFast;
+    if (*reinterpret_cast<unsigned char*>(pVehicle + 0xBF0))
+        bFast = false;
+    else
+        bFast = *reinterpret_cast<float*>(pVehicle + 0xC10) > g_f82C626C0;
+    return bFast ? 7 : 0;
+}
+
+// retail 821ABC30 PROVISIONAL name: true when the vehicle's current table entry is missing or has flag 0x1000
+bool cGenericVehicleAgent_IsEntryFlagged_821ABC30(char* pThis)
+{
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    char* pRet = ((char* (*)(void*))(*reinterpret_cast<void***>(pVehicle))[0x458 / 4])(pVehicle);
+    char* pInfo = *reinterpret_cast<char**>(pRet + 4);
+    if (pInfo)
+    {
+        char* pTable = *reinterpret_cast<char**>(pInfo + 8);
+        unsigned int nIndex = *reinterpret_cast<unsigned short*>(pInfo + 4);
+        int* pFirst = *reinterpret_cast<int**>(pTable + 0x1C);
+        if (pFirst && nIndex < (unsigned int)((*reinterpret_cast<int**>(pTable + 0x20) - pFirst)))
+        {
+            char* pEntry = reinterpret_cast<char**>(*reinterpret_cast<char**>(pTable + 0x1C))[nIndex];
+            if (pEntry)
+                return (*reinterpret_cast<unsigned int*>(pEntry + 4) & 0x1000) != 0;
+        }
+    }
+    return true;
+}
+
+// retail 821ABD48 PROVISIONAL name: submits a default parameter block (zeros, three floats, +0x10 = 0xFF) to the vehicle
+void cGenericVehicleAgent_SubmitDefaults_821ABD48(char* pThis)
+{
+    float f[3];
+    unsigned char b[0x14];
+    f[0] = g_f82BAB4F8;
+    f[1] = g_f82BAB4F8;
+    f[2] = g_f82BAB4F8;
+    for (int i = 0; i < 0x14; ++i)
+        b[i] = 0;
+    b[4] = 0xFF;
+    char blk[0x1C];
+    for (int i = 0; i < 3; ++i)
+        reinterpret_cast<float*>(blk)[i] = f[i];
+    for (int i = 0; i < 0x10; ++i)
+        blk[0xC + i] = b[i];
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    sub_824D22A0(pVehicle, blk);
+}
+
+// retail 821AC0A8 PROVISIONAL name: accumulates three counters into the double at +0x38
+void cGenericVehicleAgent_AccumulateCounters_821AC0A8(char* pThis)
+{
+    cGenericVehicleAgent_Accumulate_821AA4A0(pThis);
+    double d = (double)*reinterpret_cast<int*>(pThis + 0xCC) + (double)*reinterpret_cast<int*>(pThis + 0xC8)
+        + (double)*reinterpret_cast<int*>(pThis + 0xC4);
+    *reinterpret_cast<unsigned short*>(pThis + 0x4A) += 3;
+    *reinterpret_cast<double*>(pThis + 0x38) = d + *reinterpret_cast<double*>(pThis + 0x38);
+}
+
+// retail 821AC130 PROVISIONAL name: caches the helper result and the first entry of the world's list
+void cGenericVehicleAgent_CacheWorldEntry_821AC130(char* pThis)
+{
+    *reinterpret_cast<void**>(pThis + 0x98) = sub_821AAAD0(pThis);
+    int* pEntry = *reinterpret_cast<int**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(g_p82DE2368) + 0x158) + 0x50);
+    *reinterpret_cast<int**>(pThis + 0x6C) = pEntry;
+    if (pEntry)
+        *reinterpret_cast<int*>(pThis + 0x70) = *pEntry;
+}
+
+// retail 821AC2F8 PROVISIONAL name: tears down the agent's helper objects and resets the vehicle's control state
+void cGenericVehicleAgent_Shutdown_821AC2F8(char* pThis)
+{
+    char* pBrain = *reinterpret_cast<char**>(pThis + 0x84);
+    void* pHandler = *reinterpret_cast<void**>(pBrain + 0xDC);
+    if (pHandler)
+    {
+        ((void (*)(void*, int))(**reinterpret_cast<void****>(pHandler)))(pHandler, 1);
+        *reinterpret_cast<void**>(pBrain + 0xDC) = 0;
+    }
+    if (*reinterpret_cast<int*>(pThis + 0xF4))
+    {
+        void* pA = *reinterpret_cast<void**>(pThis + 0xEC);
+        if (pA)
+            sub_821CBB90(pA, 1);
+        void* pB = *reinterpret_cast<void**>(pThis + 0xF0);
+        if (pB)
+            sub_821CBB90(pB, 1);
+    }
+    sub_821AA8C0(pThis);
+    char* pOwner = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x98) + 0x124);
+    pOwner = pOwner ? pOwner - 0x20 : 0;
+    bool bRes = ((bool (*)(void*))(*reinterpret_cast<void***>(pOwner))[0xC4 / 4])(pOwner) != 0;
+    char* pVeh = *reinterpret_cast<char**>(pThis + 0x80);
+    if (!bRes && pVeh && pVeh - 0x20)
+    {
+        char* pV = pVeh - 0x20;
+        char* pListener = *reinterpret_cast<char**>(pV + 0x850);
+        if (pListener && pListener - 0x20)
+        {
+            char* pL = pListener - 0x20;
+            ((void (*)(void*, float))(*reinterpret_cast<void***>(pL))[0x120 / 4])(pL, Glob_820722CC);
+            pV = *reinterpret_cast<char**>(pThis + 0x80);
+            pV = pV ? pV - 0x20 : 0;
+            pL = *reinterpret_cast<char**>(pV + 0x850);
+            pL = pL ? pL - 0x20 : 0;
+            if (*reinterpret_cast<int*>(pL + 0x8DC) != 2)
+                *reinterpret_cast<int*>(pL + 0x8E0) = 2;
+            *reinterpret_cast<int*>(pL + 0x8DC) = 2;
+            cGenericVehicleAgent_SubmitDefaults_821ABD48(pThis);
+            pV = *reinterpret_cast<char**>(pThis + 0x80);
+            pV = pV ? pV - 0x20 : 0;
+            *reinterpret_cast<unsigned char*>(pV + 0x7DD) = 1;
+            pV = *reinterpret_cast<char**>(pThis + 0x80);
+            pV = pV ? pV - 0x20 : 0;
+            pL = *reinterpret_cast<char**>(pV + 0x850);
+            pL = pL ? pL - 0x20 : 0;
+            char buf[0x10];
+            ((void (*)(void*, void*))(*reinterpret_cast<void***>(pL))[0x104 / 4])(buf, pL);
+        }
+    }
+}
+
+// retail 821B0F28 PROVISIONAL name: constructor of the net-role helper object the agent creates (vtbl 8207EA08)
+char* cGenericVehicleAgent_ConstructNetHelper_821B0F28(char* pThis)
+{
+    new (pThis) Network::cNetRoleObject();
+    *reinterpret_cast<int*>(pThis + 0x58) = 0;
+    *reinterpret_cast<int*>(pThis + 0x5C) = 0;
+    *reinterpret_cast<void***>(pThis) = Vtbl_8207EA08;
+    float* f = reinterpret_cast<float*>(pThis);
+    f[0x60 / 4] = g_f82BAB4F8;
+    f[0x64 / 4] = g_f82BAB4F8;
+    f[0x68 / 4] = g_f82BAB4F8;
+    f[0x6C / 4] = g_f82BAB4F8;
+    f[0x70 / 4] = g_f82BAB4F8;
+    f[0x80 / 4] = Glob_820722DC;
+    f[0x84 / 4] = Glob_820722DC;
+    f[0x88 / 4] = Glob_820722DC;
+    f[0x90 / 4] = Glob_820722DC;
+    f[0x94 / 4] = Glob_820722DC;
+    f[0x98 / 4] = Glob_820722DC;
+    f[0xA0 / 4] = Glob_820722DC;
+    f[0xA4 / 4] = Glob_820722DC;
+    f[0xA8 / 4] = Glob_820722DC;
+    f[0xB0 / 4] = Glob_820722DC;
+    f[0xB4 / 4] = Glob_820722DC;
+    f[0xB8 / 4] = Glob_820722DC;
+    f[0xC0 / 4] = Glob_820722DC;
+    f[0xC4 / 4] = Glob_820722DC;
+    f[0xC8 / 4] = Glob_820722DC;
+    *reinterpret_cast<int*>(pThis + 0xDC) = 0;
+    *reinterpret_cast<void***>(pThis + 0xD0) = Vtbl_8207B734;
+    *reinterpret_cast<int*>(pThis + 0xE0) = 0;
+    f[0xE4 / 4] = g_f82BAB4F8;
+    f[0xE8 / 4] = g_f82BAB4F8;
+    *reinterpret_cast<unsigned char*>(pThis + 0xEC) = 0;
+    f[0xF0 / 4] = -g_f82BAB4FC;
+    f[0xF4 / 4] = g_f82BAB4F8;
     return pThis;
+}
+
+// retail 821AFE40 PROVISIONAL name: per-tick state update; when the current state is 0x16 picks the first valid state, then advances
+void cGenericVehicleAgent_UpdateState_821AFE40(char* pThis)
+{
+    int* pState = reinterpret_cast<int*>(pThis + 0xC4);
+    if (*pState == 0x16)
+    {
+        int nState = 0;
+        if (!sub_821AC558(pThis, 0))
+        {
+            while (nState != 0x16)
+            {
+                ++nState;
+                if (sub_821AC558(pThis, nState))
+                    break;
+            }
+        }
+        *pState = nState;
+        sub_821AC810(pThis, nState);
+        *reinterpret_cast<unsigned char*>(pThis + 0xC0) = 1;
+    }
+    if (sub_821AE410(pThis, *pState))
+    {
+        sub_821AFB38(pThis, *pState);
+        int nCur = *pState;
+        bool bKeep = nCur == 0xC || nCur == 0x15;
+        if (!bKeep)
+            *reinterpret_cast<int*>(pThis + 0xCC) = nCur;
+        int nNext = *reinterpret_cast<int*>(pThis + 0xC8);
+        *pState = nNext;
+        if (nNext != 0x16)
+        {
+            *reinterpret_cast<int*>(pThis + 0xC8) = 0x16;
+            sub_821AC810(pThis, *pState);
+            *reinterpret_cast<unsigned char*>(pThis + 0xC0) = 1;
+            return;
+        }
+    }
+    *reinterpret_cast<unsigned char*>(pThis + 0xC0) = 0;
+}
+
+// retail 821B2698 PROVISIONAL name: classifies the vehicle's scaled speed into a 0/1/2 state
+void cGenericVehicleAgent_UpdateSpeedState_821B2698(char* pThis, char* pVeh)
+{
+    float fScaled = ((float(*)(void*))(*reinterpret_cast<void***>(pVeh))[0x358 / 4])(pVeh) * g_f8206F5A4;
+    int nState;
+    if (fScaled < g_f8207047C)
+    {
+        *reinterpret_cast<int*>(pThis + 0x5C) = 0;
+        nState = 2;
+    }
+    else if (*reinterpret_cast<float*>(pThis + 0x64) < g_f82BAB4F8)
+    {
+        *reinterpret_cast<float*>(pThis + 0x60) = *reinterpret_cast<float*>(pThis + 0x64);
+        *reinterpret_cast<float*>(pThis + 0x64) = g_f82BAB4F8;
+        float fLimit = g_f82BAB4F8 * g_f82BAB4FC + fScaled;
+        float fCur = *reinterpret_cast<float*>(pThis + 0x68);
+        *reinterpret_cast<float*>(pThis + 0x68) = (fCur < fLimit) ? fCur : fLimit;
+        *reinterpret_cast<int*>(pThis + 0x5C) = 0;
+        nState = 1;
+    }
+    else
+    {
+        nState = 0;
+        *reinterpret_cast<int*>(pThis + 0x5C) = 0;
+    }
+    *reinterpret_cast<int*>(pThis + 0x58) = nState;
+}
+
+// retail 821AFF40 PROVISIONAL name: per-tick update of the vehicle agent's controller
+void cGenericVehicleAgent_Tick_821AFF40(char* pThis)
+{
+    if (!sub_821AA980(pThis))
+        return;
+    char* pCtl = *reinterpret_cast<char**>(pThis + 0x8C);
+    if (*reinterpret_cast<unsigned int*>(*reinterpret_cast<char**>(pThis + 0x90) + 8) < 2)
+    {
+        sub_821AB710(pThis, 1);
+        return;
+    }
+    sub_821BBC88(*reinterpret_cast<void**>(pThis + 0x84), 0);
+    if (sub_821A0C90(g_f82072038, *reinterpret_cast<float*>(pCtl + 0xCC), 10, 100))
+        sub_821B0050(pThis);
+    sub_821AB5A0(pThis);
+    *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x8C) + 0xD4) = g_f82072F40;
+    sub_821B34F0(*reinterpret_cast<void**>(pThis + 0x8C));
+    char* pVeh = *reinterpret_cast<char**>(pThis + 0x80);
+    cGenericVehicleAgent_UpdateSpeedState_821B2698(*reinterpret_cast<char**>(pThis + 0x88), pVeh ? pVeh - 0x20 : 0);
+    cGenericVehicleAgent_UpdateState_821AFE40(pThis);
+    sub_821B2F80(*reinterpret_cast<void**>(pThis + 0x8C), 1);
+    sub_821B5FB8(*reinterpret_cast<void**>(pThis + 0x8C), *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x88) + 0x68));
 }

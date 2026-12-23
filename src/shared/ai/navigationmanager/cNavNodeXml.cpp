@@ -535,6 +535,14 @@ void LoadBinarySpeedLimitNode(cStandInSpeedLimitNode* pNode, cAIFileIO* pFile)
     pNode->m_nSpeedLimit = (unsigned char)(__int64)fLimit;
 }
 
+// retail 821C9118 (declared before use; SaveBinaryGraphNode is defined below)
+void SaveBinaryGraphNode(cStandInGraphNode* pNode, cAIFileIO* pFile);
+void SaveBinarySpeedLimitNode(cStandInSpeedLimitNode* pNode, cAIFileIO* pFile)
+{
+    SaveBinaryGraphNode(pNode, pFile);
+    pFile->WriteFloat((float)pNode->m_nSpeedLimit);
+}
+
 // retail 821C96B8
 void LoadBinaryTrafficControlNode(cStandInTrafficControlNode* pNode, cAIFileIO* pFile)
 {
@@ -614,6 +622,15 @@ void SaveBinaryTrafficControlNode(cStandInTrafficControlNode* pNode, cAIFileIO* 
     SaveBinaryGraphNode(pNode, pFile);
     pFile->WriteU16((unsigned short)pNode->m_nTrafficControlType);
     pFile->WriteU32(pNode->m_nLocalID);
+}
+
+// retail 821C98F8
+void LoadBinaryAgilityNode(cStandInAgilityNode* pNode, cAIFileIO* pFile)
+{
+    LoadBinaryGraphNode(pNode, pFile);
+    unsigned int* pValue = (unsigned int*)&pNode->m_fAgilityRequirement;
+    pFile->Read(pValue, 4);
+    *pValue = Swap32(*pValue);
 }
 
 class cStandInPedestrianNode : public cStandInGraphNode
@@ -771,6 +788,18 @@ void SaveBinaryPatrolRoute(cStandInPatrolRoute* pRoute, cAIFileIO* pFile)
     WriteFile(pFile->m_hFile, pRoute->m_Name.c_str(), pRoute->m_Name.size(), &nWritten, 0);
     WriteFile(pFile->m_hFile, &pRoute->m_bLooping, 1, &nWritten, 0);
     WriteFile(pFile->m_hFile, &pRoute->m_bForwardDirection, 1, &nWritten, 0);
+}
+
+// retail 821C5B68 PROVISIONAL name: route header, then the 0x5C-byte point records in [+0x54,+0x58)
+void SaveBinaryPatrolRouteFull_821C5B68(cStandInPatrolRoute* pRoute, cAIFileIO* pFile)
+{
+    char* pThis = reinterpret_cast<char*>(pRoute);
+    SaveBinaryPatrolRoute(pRoute, pFile);
+    char* pBegin = *reinterpret_cast<char**>(pThis + 0x54);
+    char* pEnd = *reinterpret_cast<char**>(pThis + 0x58);
+    pFile->WriteU32(pBegin ? (unsigned int)((pEnd - pBegin) / 0x5C) : 0);
+    for (char* pPoint = *reinterpret_cast<char**>(pThis + 0x54); pPoint != *reinterpret_cast<char**>(pThis + 0x58); pPoint += 0x5C)
+        ((void (*)(void*, cAIFileIO*))(*reinterpret_cast<void***>(pPoint))[3])(pPoint, pFile);
 }
 
 struct sStandInVector4 { float x, y, z, w; };
