@@ -36,6 +36,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82504BA0
     // retail 82504CC8. Builds the class descriptor on first use: class ID 1597, size 0x200.
     static Fun_Runtime::cClass* StaticCreateClass();
+    virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // +0x14, retail 825053A8
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82505728
 
     unsigned char m_Unknown100[0x1B0 - 0x100];
@@ -179,5 +180,120 @@ void ConsoleCmd_resetme_82504D70(void* pObject, wchar_t* pArgs) // PROVISIONAL n
     {
         const __int64* pMatrix = (*(ResetMeVfn_t**)g_pUnknown82DE2674)[0x168 / 4](g_pUnknown82DE2674, 0, 0);
         memcpy((char*)pObject + 0x160, pMatrix, 0x40);
+    }
+}
+
+extern int g_n831A4680;              // retail 831A4680 (event id)
+extern int g_n831A46A8;              // retail 831A46A8 (event id)
+extern float g_aUnknown8306F480[4];  // retail 8306F480 (16-byte constant, PROVISIONAL name)
+extern int g_n831A4BD8;
+
+// retail 825053A8 - resets the fly-camera state (the constructor's inlined init, minus the console commands) and links
+// the two 831A46xx events.
+Fun_Runtime::RetVal cDebugPlayer::Init(const RWS::CAttributePacket& attr)
+{
+    cNonGameBase::Init(attr);
+    char* p = (char*)this;
+    if (g_n831A4680 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n831A4680, 0x8000);
+    if (g_n831A46A8 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n831A46A8, 0x8000);
+    memcpy(p + 0x1A0, g_aUnknown8306F480, 16);
+    memcpy(p + 0x120, p + 0x1A0, 16);
+    memcpy(p + 0x130, p + 0x1A0, 16);
+    memcpy(p + 0x140, p + 0x1A0, 16);
+    memcpy(p + 0x150, p + 0x1A0, 16);
+    *(float*)(p + 0x160) = 1.0f;
+    *(float*)(p + 0x164) = 0.0f;
+    *(float*)(p + 0x168) = 0.0f;
+    *(float*)(p + 0x170) = 0.0f;
+    *(float*)(p + 0x174) = 1.0f;
+    *(float*)(p + 0x178) = 0.0f;
+    *(float*)(p + 0x180) = 0.0f;
+    *(float*)(p + 0x184) = 0.0f;
+    *(float*)(p + 0x188) = 1.0f;
+    *(float*)(p + 0x190) = 0.0f;
+    *(float*)(p + 0x194) = 0.0f;
+    *(float*)(p + 0x198) = 0.0f;
+    p[0x1D9] = 0;
+    p[0x1DA] = 0;
+    p[0x110] = 0;
+    p[0x10F] = 0;
+    p[0x111] = 0;
+    p[0x100] = 0;
+    return Fun_Runtime::Ret_OK;
+}
+
+extern char g_bUnknown82DE25B3;      // retail 82DE25B3
+extern char g_bUnknown82DE25B4;      // retail 82DE25B4
+extern char g_bFlyCameraActive;      // retail 82DE2580, PROVISIONAL name
+extern int g_nUnknown82DE2574;       // retail 82DE2574
+extern int g_nUnknown82DE3F90;       // retail 82DE3F90
+extern char* g_pUnknown82DE27E4;     // retail 82DE27E4
+extern int sub_82284B00(int nArg);   // retail 82284B00
+extern int sub_82284A90(int nArg);   // retail 82284A90
+extern void sub_82284CB8(int nArg);  // retail 82284CB8
+extern void sub_8228B440(int pObj, int nArg);        // retail 8228B440
+extern void sub_823C54D0(char* pObj, int nArg);      // retail 823C54D0
+extern void sub_8228DFE0(int pObj, char* pMatrix, int nArg); // retail 8228DFE0
+extern void sub_82505CB8(char* pObject);             // retail 82505CB8
+extern void sub_82294148(int a, int b, int c, unsigned char nFlag, int d, int e); // retail 82294148 (fly camera toggle)
+
+// retail 82505530 - PROVISIONAL name: event handler on cDebugPlayer's secondary base (pThis = this + 0x18). Resets the
+// fly-camera matrix on 8307100C, latches +0x1C3 on 8307106C, and on the two 831A46xx events either leaves fly-camera
+// mode (restoring the camera link) or keeps it running.
+void cDebugPlayer_HandleEvent_82505530(char* pThis, int* pEvent)
+{
+    int nEvent = *pEvent;
+    if (nEvent == g_n8307100C)
+    {
+        ConsoleCmd_resetme_82504D70(pThis - 0x18, (wchar_t*)0x82065E90);
+    }
+    else if (nEvent == g_n8307106C)
+    {
+        pThis[0x1C3] = 1;
+    }
+    else if (nEvent == g_n831A4680 || nEvent == g_n831A46A8)
+    {
+        if (pThis[0x1C3] == 0 || g_bUnknown82DE25B3 == 0)
+        {
+            if (*(int*)(pThis + 0x1E4) != 0)
+            {
+                int nCam = g_nUnknown82DE2574;
+                *(int*)(pThis + 0x1E4) = 0;
+                int pA = sub_82284B00(nCam);
+                int pB = sub_82284A90(nCam);
+                if (pB != 0 && pA != 0)
+                {
+                    sub_82284CB8(nCam);
+                    sub_8228B440(pA, *(int*)(pA + 0x1AEC));
+                    sub_823C54D0(g_pUnknown82DE27E4, 1);
+                    *(int*)(*(int*)(pB + 0x1640) + 0x163C) = pB;
+                    g_bFlyCameraActive = 0;
+                }
+            }
+        }
+        else
+        {
+            sub_82505CB8(pThis - 0x18);
+            bool bNet = true;
+            if (g_nUnknown82DE3F90 != 2 && g_nUnknown82DE3F90 != 4)
+                bNet = false;
+            if (!bNet || g_bUnknown82DE25B4 == 0)
+            {
+                int pCam = sub_82284B00(g_nUnknown82DE2574);
+                if (pCam != 0)
+                {
+                    if (g_bFlyCameraActive == 0)
+                        sub_82294148(0, 0, 0, (unsigned char)pThis[0xE8], 0, 0);
+                    sub_8228DFE0(pCam, pThis + 0x148, 0);
+                }
+                int pLocal = *(int*)(g_pUnknown82DE27E4 + 0x418);
+                if (pLocal == 0)
+                    *(int*)(pThis + 0x1E4) = *(int*)0x150C; // ORIGINAL BUG: reads through a null player pointer
+                else
+                    *(int*)(pThis + 0x1E4) = *(int*)(*(int*)(pLocal + 0x1DC) + 0x150C);
+            }
+        }
     }
 }

@@ -9,7 +9,7 @@ extern sActionMsg Glob_82BAE87C;
 extern Fun_Runtime::cClass* g_pClass_cDynamicBody; // retail 83098230 (cDynamicBody.cpp)
 extern char Glob_82089DA8[];
 extern int g_n82DE2708;   // retail 82DE2708
-extern void sub_822DB8B8(void* pChar);   // retail 822DB8B8 (cBaseActionIF_ActivateStates)
+extern void cActionManager_ReleaseHandlersB_822DB8B8(char* pThis);   // retail 822DB8B8, defined below
 extern int Glob_8306BC78;   // retail 8306BC78
 extern float g_afUnknown82BAE734[];
 extern const float Glob_8306F480[];
@@ -114,7 +114,7 @@ void cActionManager_DispatchMsg_822D68A8(char* pThis, sActionMsg* pMsg)
     }
     if (pMsg->m_bStatus != 0 && pMsg->m_b08 == 1 && pMsg->m_bStatus == 1)
     {
-        sub_822DB8B8(pThis);
+        cActionManager_ReleaseHandlersB_822DB8B8(pThis);
         *(unsigned char*)(pThis + 0x49F) = 1;
         *(unsigned short*)(pThis + 0x116) = 0xFFFF;
         pMsg->m_bStatus = 0;
@@ -179,7 +179,7 @@ void cActionManager_EquipItem_822D8D28(char* pThis, char* pItem)
             if (pB)
                 ((void(*)(void*, int))(*(void***)pB)[0x424 / 4])(pB, 2);
         }
-        sub_822DB8B8(pThis);
+        cActionManager_ReleaseHandlersB_822DB8B8(pThis);
         ((cEquipmentInventory*)(pThis + 0x1C0))->Unknown82357D38(pItem);
         *(unsigned char*)(pThis + 0x120) |= 0x10;
     }
@@ -205,7 +205,7 @@ bool cActionManager_AddItem_822D8E00(char* pThis, char* pItem, bool bFlag)
             ((void(*)(void*, int))(*(void***)pB)[0x424 / 4])(pB, 2);
         *(unsigned char*)(pThis + 0x120) |= 0x10;
     }
-    sub_822DB8B8(pThis);
+    cActionManager_ReleaseHandlersB_822DB8B8(pThis);
     return true;
 }
 
@@ -360,6 +360,49 @@ void cActionManager_NotifyDynamicBody_822DB5C8(char* pThis, char* pObj)
     }
 }
 
+// retail 822DB7E8 - PROVISIONAL name: releases the object at +0xF4 (vtbl+0x10), then calls vtbl+0x10 on each of the 0x15 handlers at +0x1C
+// that is active (+0x1A > 0 or +0x1C set) or has flag 0x40000000 set in +0x20.
+void cActionManager_ReleaseHandlersA_822DB7E8(char* pThis)
+{
+    void* pHeld = *(void**)(pThis + 0xF4);
+    if (pHeld) {
+        ((void(*)(void*))(*(void***)pHeld)[0x10 / 4])(pHeld);
+        *(void**)(pThis + 0xF4) = 0;
+    }
+    char** pp = (char**)(pThis + 0x1C);
+    for (unsigned int n = 0x15; n != 0; n--, pp++) {
+        char* p = *pp;
+        if (p) {
+            bool bActive = *(short*)(p + 0x1A) > 0 || *(void**)(p + 0x1C) != 0;
+            if (bActive || (*(unsigned int*)(p + 0x20) & 0x40000000) != 0)
+                ((void(*)(void*))(*(void***)p)[0x10 / 4])(p);
+        }
+    }
+}
+
+// retail 822DB8B8 - PROVISIONAL name: releases the object at +0xF8 (vtbl+0x10), then calls vtbl+0x10 on each of the (+0xA6) handlers at +0x70
+// that is active or has flag 0x40000000 set.
+void cActionManager_ReleaseHandlersB_822DB8B8(char* pThis)
+{
+    void* pHeld = *(void**)(pThis + 0xF8);
+    if (pHeld) {
+        ((void(*)(void*))(*(void***)pHeld)[0x10 / 4])(pHeld);
+        *(void**)(pThis + 0xF8) = 0;
+    }
+    unsigned int i = 0;
+    if (*(unsigned char*)(pThis + 0xA6) != 0) {
+        char** pp = (char**)(pThis + 0x70);
+        do {
+            char* p = *pp;
+            bool bActive = *(short*)(p + 0x1A) > 0 || *(void**)(p + 0x1C) != 0;
+            if (bActive || (*(unsigned int*)(p + 0x20) & 0x40000000) != 0)
+                ((void(*)(void*))(*(void***)p)[0x10 / 4])(p);
+            i++;
+            pp++;
+        } while (i < *(unsigned char*)(pThis + 0xA6));
+    }
+}
+
 // retail 822DB978 - PROVISIONAL name: offers a shared message to each handler at +0 until one reports status 0.
 void cActionManager_OfferToHandlers_822DB978(char* pThis)
 {
@@ -467,4 +510,35 @@ void cActionManager_ClearAttachedObject_822DCD50(char* pThis)
         (*(cNonGameBase**)(pThis + 0x84))->SetOwner(0);
         *(cNonGameBase**)(pThis + 0x84) = 0;
     }
+}
+
+extern char cActionLink_Clear_822D9488(void* pBlock);   // retail 822D9488 (cNetPlayerSession.cpp)
+extern void sub_822DB680(char* pThis);   // retail 822DB680, declared only
+
+// retail 822D9148 - PROVISIONAL name: resets the owner's action state. When the owner's +0x18 sub-object reports (vtbl+8), clears links
+// (and body flags 0x10/0x20 at +0x234E unless the owner vtbl+0xC4 reports); then resets +0x1050/+0x107F/+0x1060 and notifies the owner (vtbl+0xAC) around 822DB680.
+void cActionManager_ResetActionState_822D9148(char* pThis, int nArg)
+{
+    char bFlag = ((char(*)(void*))(*(void***)*(char**)(pThis + 0x104))[0xC4 / 4])(*(char**)(pThis + 0x104));
+    void* pSub = *(char**)(pThis + 0x104) + 0x18;
+    if (((char(*)(void*))(*(void***)pSub)[8 / 4])(pSub) != 0) {
+        sub_822D9730(pThis);
+        if (bFlag == 0)
+            sub_822D9980(pThis);
+        cActionLink_Clear_822D9488(pThis);
+        if (bFlag == 0) {
+            *(unsigned char*)(*(char**)(pThis + 0x104) + 0x234E) &= 0xEF;
+            *(unsigned char*)(*(char**)(pThis + 0x104) + 0x234E) &= 0xDF;
+        }
+    }
+    char* pOwner = *(char**)(pThis + 0x104);
+    *(float*)(pOwner + 0x1050) = Glob_820722DC;
+    *(unsigned char*)(pOwner + 0x107F) = 1;
+    *(float*)(pOwner + 0x1060) = Glob_8306F480[0];
+    *(float*)(pOwner + 0x1064) = Glob_8306F480[1];
+    *(float*)(pOwner + 0x1068) = Glob_8306F480[2];
+    *(float*)(pOwner + 0x106C) = Glob_8306F480[3];
+    ((void(*)(void*, int))(*(void***)*(char**)(pThis + 0x104))[0xAC / 4])(*(char**)(pThis + 0x104), nArg);
+    sub_822DB680(pThis);
+    ((void(*)(void*, int))(*(void***)*(char**)(pThis + 0x104))[0xAC / 4])(*(char**)(pThis + 0x104), nArg);
 }

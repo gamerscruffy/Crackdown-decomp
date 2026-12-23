@@ -746,3 +746,409 @@ char AI_cBaseActionIF_Release2_82313608(char* pThis, unsigned char bArg)
     return 1;
 }
 
+
+extern const char Glob_82089DC0[];
+
+// retail 82304D60 - PROVISIONAL name: send kind-0x12 message (status 1, b08 6, n0C 5)
+void AI_cBaseActionIF_SendKind12A_82304D60(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DC0;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_bStatus = 1;
+    msg.m_b0B &= 0x1F;
+    msg.m_b08 = 6;
+    msg.m_n0C = 5;
+    cActionManager_SendMessage_822D67C0(*(char**)(pThis + 0x10), &msg, 0x12);
+}
+
+// retail 82304DC8 - PROVISIONAL name: send kind-0x12 message (status 1, b08 6, n0C 6)
+void AI_cBaseActionIF_SendKind12B_82304DC8(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DC0;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_bStatus = 1;
+    msg.m_b0B &= 0x1F;
+    msg.m_b08 = 6;
+    msg.m_n0C = 6;
+    cActionManager_SendMessage_822D67C0(*(char**)(pThis + 0x10), &msg, 0x12);
+}
+
+extern int sub_822C8BC8(int n);
+extern int g_n8307107C;
+
+// retail 823051C8 - PROVISIONAL name: when the owner's +0x234D bit 7 is set, stores global + sub_822C8BC8(owner+0x4D4) into character+0x128
+void AI_cBaseActionIF_UpdateTimestamp_823051C8(char* pThis)
+{
+    char* pOwner = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+    if ((*(unsigned char*)(pOwner + 0x234D) & 0x80) != 0)
+    {
+        int n = sub_822C8BC8(*(int*)(pOwner + 0x4D4));
+        *(int*)(*(char**)(pThis + 0x10) + 0x128) = g_n8307107C + n;
+    }
+}
+
+// retail 82304CE0 - PROVISIONAL name: send kind-0x11 message (n0C = 10 + (bFlag != 0), b0B bit 7 set)
+void AI_cBaseActionIF_SendKind11_82304CE0(char* pThis, unsigned char bFlag)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DC0;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_bStatus = 1;
+    msg.m_b08 = 6;
+    msg.m_b0B = (msg.m_b0B & 0x1F) | 0x80;
+    msg.m_n0C = (bFlag != 0) + 10;
+    cActionManager_SendMessage_822D67C0(*(char**)(pThis + 0x10), &msg, 0x11);
+}
+
+extern const float g_fMax_82072F70;
+extern const float g_fMin_820709BC;
+
+// retail 82304E30 - PROVISIONAL name: stores clamp(this+0x44 / -owner->vtbl[0x350](), min, max) into this+0x70,
+// then character+0x49E = 0x5C and character+0x114 = this+0x18
+void AI_cBaseActionIF_ApplyClampedRatio_82304E30(char* pThis)
+{
+    float fNum = *(float*)(pThis + 0x44);
+    void* pOwner = *(void**)(*(char**)(pThis + 0x10) + 0x104);
+    float fDen = ((float (*)(void*))(*(void***)pOwner)[0x350 / 4])(pOwner);
+    float fRatio = fNum / -fDen;
+    const float* pMax = &g_fMax_82072F70;
+    const float* pMin = &g_fMin_820709BC;
+    const float* pRes;
+    if (fRatio > *pMax)
+        pRes = pMax;
+    else if (fRatio < *pMin)
+        pRes = pMin;
+    else
+        pRes = &fRatio;
+    *(float*)(pThis + 0x70) = *pRes;
+    char* pChar = *(char**)(pThis + 0x10);
+    *(unsigned char*)(pChar + 0x49E) = 0x5C;
+    *(unsigned short*)(pChar + 0x114) = *(unsigned short*)(pThis + 0x18);
+}
+
+extern void sub_82305920(char* pThis);
+
+// retail 82305BB0 - PROVISIONAL name: picks animation code 0x78/0x79 from owner state, stores it at character+0x49E, then calls 82305920
+void AI_cBaseActionIF_SelectAnim_82305BB0(char* pThis)
+{
+    void* pOwner = *(void**)(*(char**)(pThis + 0x10) + 0x104);
+    float fLimit = ((float (*)(void*))(*(void***)pOwner)[0x48C / 4])(pOwner);
+    bool bOver = *(float*)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x530) > fLimit;
+    unsigned char nCode = 0x78;
+    if (bOver || AI_cBaseActionIF_IsMovingOrNotFlagged_822DF360(pThis))
+    {
+        void* pOwner2 = *(void**)(*(char**)(pThis + 0x10) + 0x104);
+        if (((char (*)(void*))(*(void***)pOwner2)[0x430 / 4])(pOwner2) == 0)
+            nCode = 0x79;
+    }
+    char* pChar = *(char**)(pThis + 0x10);
+    *(unsigned short*)(pChar + 0x114) = *(unsigned short*)(pThis + 0x18);
+    *(unsigned char*)(pChar + 0x49E) = nCode;
+    sub_82305920(pThis);
+}
+
+struct sBlob16_82305A98 { long long a, b; };
+extern void sub_822BAF90(void* pOwner, sBlob16_82305A98* pVal);
+
+// retail 82305A98 - PROVISIONAL name: when this+0x24 is set and character+0x125 is 1 or 2, forwards the owner's vtbl+0x150 16-byte value to 822BAF90; always clears this+0x24
+void AI_cBaseActionIF_ApplyOwnerVec_82305A98(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x24) != 0)
+    {
+        char* pChar = *(char**)(pThis + 0x10);
+        unsigned char nMode = *(unsigned char*)(pChar + 0x125);
+        if (nMode == 1)
+        {
+            void* pOwner = *(void**)(pChar + 0x104);
+            sBlob16_82305A98* p = ((sBlob16_82305A98* (*)(void*))(*(void***)pOwner)[0x150 / 4])(pOwner);
+            sBlob16_82305A98 v = *p;
+            sub_822BAF90(*(void**)(*(char**)(pThis + 0x10) + 0x104), &v);
+        }
+        else if (nMode == 2)
+        {
+            void* pOwner = *(void**)(pChar + 0x104);
+            sBlob16_82305A98* p = ((sBlob16_82305A98* (*)(void*))(*(void***)pOwner)[0x150 / 4])(pOwner);
+            sBlob16_82305A98 v = *p;
+            sub_822BAF90(*(void**)(*(char**)(pThis + 0x10) + 0x104), &v);
+        }
+        *(unsigned char*)(pThis + 0x24) = 0;
+    }
+}
+
+// retail 82305818 - PROVISIONAL name: handles event kinds 0x75..0x79 (when pMsg[0] == 1 and nArg == -1) by setting this+0x1A to a state
+// (0x75/0x76 -> 4, 0x77/0x79 -> 2 or 6, 0x78 -> 5 or 6 by character-owner +0x53C bit 6), calling vtbl+0x1C and clearing pMsg[0]
+void AI_cBaseActionIF_HandleEvent_82305818(char* pThis, int* pMsg, int nKind, short nArg)
+{
+    if (pMsg[0] != 1)
+        return;
+    unsigned nIdx = nKind - 0x75;
+    if (nIdx > 4)
+        return;
+    short nState;
+    switch (nIdx)
+    {
+    case 0:
+    case 1:
+        if (nArg != -1)
+            return;
+        nState = 4;
+        break;
+    case 3:
+        if (nArg != -1)
+            return;
+        nState = 5;
+        if ((*(unsigned char*)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x53C) & 0x40) == 0)
+            nState = 6;
+        break;
+    default:
+        if (nArg != -1)
+            return;
+        nState = 2;
+        if ((*(unsigned char*)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x53C) & 0x40) == 0)
+            nState = 6;
+        break;
+    }
+    *(short*)(pThis + 0x1A) = nState;
+    ((void (*)(char*))(*(void***)pThis)[0x1C / 4])(pThis);
+    pMsg[0] = 0;
+}
+
+extern char Glob_82E52A22[];
+extern void cActionManager_TrySendBodyRequest_822DBD88(char* pThis, char* pTarget, int nArg1, int nArg2);
+
+// retail 822DF2D8 - PROVISIONAL name: optionally switches to the 82E52A22 state (slots +8/+0xC = 82299000), then forwards to cActionManager_TrySendBodyRequest
+void AI_cBaseActionIF_TrySendBodyRequest_822DF2D8(char* pThis, char* pTarget, int nArg1, int nArg2, bool bSwitchState)
+{
+    if (bSwitchState && *(char**)(pThis + 4) != Glob_82E52A22)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        *(char**)(pThis + 4) = Glob_82E52A22;
+        *(void**)(pThis + 8) = (void*)sub_82299000;
+        *(void**)(pThis + 0xC) = (void*)sub_82299000;
+    }
+    cActionManager_TrySendBodyRequest_822DBD88(*(char**)(pThis + 0x10), pTarget, nArg1, nArg2);
+}
+
+extern char Glob_82E52A21[];
+extern void cActionManager_ReleaseHandlersA_822DB7E8(char* pChar);
+extern void cActionManager_ReleaseHandlersB_822DB8B8(char* pChar);
+
+// retail 822DFD78 - PROVISIONAL name: exit handler of the 82E52A21 state; registers this at character+0xF4 (mode 3) or +0xF8 (mode 4), then sets flag 0x40000000
+void AI_cBaseActionIF_StateExit2A21_822DFD78(char* pThis)
+{
+    int nMode = *(int*)(pThis + 0x14);
+    if (nMode == 3)
+    {
+        char* pChar = *(char**)(pThis + 0x10);
+        cActionManager_ReleaseHandlersA_822DB7E8(pChar);
+        *(char**)(pChar + 0xF4) = pThis;
+    }
+    else if (nMode == 4)
+    {
+        char* pChar = *(char**)(pThis + 0x10);
+        cActionManager_ReleaseHandlersB_822DB8B8(pChar);
+        *(char**)(pChar + 0xF8) = pThis;
+    }
+    *(unsigned*)(pThis + 0x20) |= 0x40000000;
+}
+
+// retail 822DF0F8 - PROVISIONAL name: when flag 0x40000000 is set, switches to the 82E52A21 state (exit handler 822DFD78), clears the flag and calls vtbl+0x4C; otherwise clears +0x1A
+void AI_cBaseActionIF_EnterState2A21_822DF0F8(char* pThis)
+{
+    if ((*(unsigned*)(pThis + 0x20) & 0x40000000) != 0)
+    {
+        if (*(char**)(pThis + 4) != Glob_82E52A21)
+        {
+            ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+            *(char**)(pThis + 4) = Glob_82E52A21;
+            *(void**)(pThis + 8) = (void*)sub_82299000;
+            *(void**)(pThis + 0xC) = (void*)AI_cBaseActionIF_StateExit2A21_822DFD78;
+            *(unsigned*)(pThis + 0x20) &= ~0x40000000u;
+        }
+        ((void(*)(char*))(*(void***)pThis)[0x4C / 4])(pThis);
+    }
+    else
+    {
+        *(short*)(pThis + 0x1A) = 0;
+    }
+}
+
+// retail 822DEF40 - PROVISIONAL name: switches to the 82E52A21 state (exit handler 822DFD78), clears flag 0x40000000 and calls vtbl+0x4C
+void AI_cBaseActionIF_EnterState2A21B_822DEF40(char* pThis)
+{
+    if (*(char**)(pThis + 4) != Glob_82E52A21)
+    {
+        ((void(*)(void*))*(void**)(pThis + 0xC))(pThis);
+        *(char**)(pThis + 4) = Glob_82E52A21;
+        *(void**)(pThis + 0xC) = (void*)AI_cBaseActionIF_StateExit2A21_822DFD78;
+        *(void**)(pThis + 8) = (void*)sub_82299000;
+        *(unsigned*)(pThis + 0x20) &= ~0x40000000u;
+    }
+    ((void(*)(char*))(*(void***)pThis)[0x4C / 4])(pThis);
+}
+
+extern const float Glob_82071FE0;
+
+// retail 823119F8 - PROVISIONAL name: sets state (+0x1A) to 2 when there is no input, or to 3 when the owner's +0x530 is below (owner+0x4D0)->+0x128
+void AI_cBaseActionIF_SelectStateByInput_823119F8(char* pThis)
+{
+    short nState;
+    if (!AI_cBaseActionIF_HasInput_822DF3F0(pThis))
+    {
+        nState = 2;
+    }
+    else
+    {
+        char* pOwner = *(char**)(*(char**)(pThis + 0x10) + 0x104);
+        if (!(*(float*)(pOwner + 0x530) < *(float*)(*(char**)(pOwner + 0x4D0) + 0x128)))
+            return;
+        nState = 3;
+    }
+    *(short*)(pThis + 0x1A) = nState;
+}
+
+// retail 822FAF28 - PROVISIONAL name: when moving/unflagged or the body query reports, stores 82071FE0 at +0x28, clears +0x34 and sets state (+0x1A) to 3
+void AI_cBaseActionIF_EnterState3IfBusy_822FAF28(char* pThis)
+{
+    if (AI_cBaseActionIF_IsMovingOrNotFlagged_822DF360(pThis) || AI_cBaseActionIF_QueryBody_822FA7C8(pThis))
+    {
+        *(float*)(pThis + 0x28) = Glob_82071FE0;
+        *(int*)(pThis + 0x34) = 0;
+        *(short*)(pThis + 0x1A) = 3;
+    }
+}
+
+extern char sub_82312548(char* pThis);   // retail 82312548, declared only
+extern char sub_82312640(char* pThis, int nArg);   // retail 82312640, declared only
+
+// retail 823124D0 - PROVISIONAL name: runs 82312548, then stores bFlag at +0x58 and copies the parameter block fields (+0x1C, +0x20..0x28, +0x2C..0x30, +0x32) from pParams into +0x40..+0x56
+void AI_cBaseActionIF_SetupFromParams_823124D0(char* pThis, char* pParams, unsigned char bFlag)
+{
+    sub_82312548(pThis);
+    *(unsigned char*)(pThis + 0x58) = bFlag;
+    *(int*)(pThis + 0x40) = *(int*)(pParams + 0x1C);
+    *(unsigned char*)(pThis + 0x50) = *(unsigned char*)(pParams + 0x2C);
+    *(unsigned char*)(pThis + 0x51) = *(unsigned char*)(pParams + 0x2D);
+    *(unsigned char*)(pThis + 0x52) = *(unsigned char*)(pParams + 0x2E);
+    *(unsigned char*)(pThis + 0x53) = *(unsigned char*)(pParams + 0x2F);
+    *(unsigned char*)(pThis + 0x54) = *(unsigned char*)(pParams + 0x30);
+    *(float*)(pThis + 0x44) = *(float*)(pParams + 0x20);
+    *(float*)(pThis + 0x48) = *(float*)(pParams + 0x24);
+    *(float*)(pThis + 0x4C) = *(float*)(pParams + 0x28);
+    *(unsigned char*)(pThis + 0x56) = *(unsigned char*)(pParams + 0x32);
+}
+
+// retail 82311EF0 - PROVISIONAL name: in state 1 runs 82312548, in state 2 runs 82312640(this, 1); when it reports non-zero resets the state (+0x1A) to 0
+void AI_cBaseActionIF_UpdateState12_82311EF0(char* pThis)
+{
+    short nState = *(short*)(pThis + 0x1A);
+    char bDone;
+    if (nState == 1)
+        bDone = sub_82312548(pThis);
+    else if (nState == 2)
+        bDone = sub_82312640(pThis, 1);
+    else
+        return;
+    if (bDone != 0)
+        *(short*)(pThis + 0x1A) = 0;
+}
+
+extern const float Glob_820722DC;
+
+// retail 822FADB8 - PROVISIONAL name: dispatches a type-82089DCC message (b08 9, status 5, b0B bit 7 set, float 820722DC at +0xC); always returns true
+bool AI_cBaseActionIF_DispatchMsg9_822FADB8(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DCC;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b08 = 9;
+    msg.m_bStatus = 5;
+    msg.m_b0B = (msg.m_b0B & 0x1F) | 0x80;
+    *(float*)&msg.m_n0C = Glob_820722DC;
+    cActionManager_DispatchMsg_822D68A8(*(char**)(pThis + 0x10), &msg);
+    return true;
+}
+
+// retail 822FE988 - PROVISIONAL name: dispatches a type-8208B0FC message (b08 1, status 1); true when it reports status 0
+bool AI_cBaseActionIF_DispatchMsg1_822FE988(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_8208B0FC;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b0B &= 0x1F;
+    msg.m_b08 = 1;
+    msg.m_bStatus = 1;
+    cActionManager_DispatchMsg_822D68A8(*(char**)(pThis + 0x10), &msg);
+    return msg.m_bStatus == 0;
+}
+
+extern const char Glob_82089DF0[];
+
+// retail 8230B670 - PROVISIONAL name: dispatches a type-82089DF0 message (b08 8, b09 5, status 0xB, b0B bit 6 set, float 820722DC at +0xC); always returns true
+bool AI_cBaseActionIF_DispatchMsg8_8230B670(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DF0;
+    msg.m_n04 = 0;
+    msg.m_b10 = 0;
+    msg.m_b0B = (msg.m_b0B & 0x1F) | 0x40;
+    *(float*)&msg.m_n0C = Glob_820722DC;
+    msg.m_b08 = 8;
+    msg.m_b09 = 5;
+    msg.m_bStatus = 0xB;
+    cActionManager_DispatchMsg_822D68A8(*(char**)(pThis + 0x10), &msg);
+    return true;
+}
+
+extern const char Glob_82089DA8[];
+
+// retail 822FCD20 - PROVISIONAL name: sends a kind-2 type-82089DA8 message (b08 2, status 1, n0C 1, f14 820722DC); always returns true
+bool AI_cBaseActionIF_SendKind2Msg_822FCD20(char* pThis)
+{
+    sActionMsg msg;
+    msg.m_pType = Glob_82089DA8;
+    msg.m_n04 = 0;
+    msg.m_b09 = 0;
+    msg.m_b10 = 0;
+    msg.m_b0B &= 0x1F;
+    msg.m_bStatus = 1;
+    msg.m_n0C = 1;
+    msg.m_f14 = Glob_820722DC;
+    msg.m_b08 = 2;
+    cActionManager_SendMessage_822D67C0(*(char**)(pThis + 0x10), &msg, 2);
+    return true;
+}
+
+extern void sub_822E75D0(char* pThis);   // retail 822E75D0, declared only
+extern void sub_822E7768(char* pThis);   // retail 822E7768, declared only
+
+// retail 8230BE10 - PROVISIONAL name: when flag 0x40000000 is set and character+0x120 has bit 4 set, calls vtbl+0x70; then EnterState2A21
+void AI_cBaseActionIF_UpdateWithEnter2A21_8230BE10(char* pThis)
+{
+    if ((*(unsigned*)(pThis + 0x20) & 0x40000000) != 0
+        && (*(unsigned char*)(*(char**)(pThis + 0x10) + 0x120) & 0x10) == 0x10)
+    {
+        ((void(*)(char*))(*(void***)pThis)[0x70 / 4])(pThis);
+    }
+    AI_cBaseActionIF_EnterState2A21_822DF0F8(pThis);
+}
+
+// retail 822E3320 - PROVISIONAL name: when flag 0x40000000 is set, runs 822E75D0 (if +0x5D is clear) and 822E7768 (if +0x5E is clear); then EnterState2A21
+void AI_cBaseActionIF_UpdateWithEnter2A21B_822E3320(char* pThis)
+{
+    if ((*(unsigned*)(pThis + 0x20) & 0x40000000) != 0)
+    {
+        if (*(unsigned char*)(pThis + 0x5D) == 0)
+            sub_822E75D0(pThis);
+        if (*(unsigned char*)(pThis + 0x5E) == 0)
+            sub_822E7768(pThis);
+    }
+    AI_cBaseActionIF_EnterState2A21_822DF0F8(pThis);
+}

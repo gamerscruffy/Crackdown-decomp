@@ -492,3 +492,134 @@ cGameBasePrototype::cGameBasePrototype(const RWS::CAttributePacket& attr) : GOM:
     for (unsigned int i = 0; i < 10; i++)
         m_afScaledAttrs[i] = g_fUnknown82C3E5A8;
 }
+
+// retail 82396F38 (PROVISIONAL name). Finds the model slot whose name matches pName: narrows the wide name into a
+// 0xFF-byte buffer, walks the active slot range of the current slot block (0x340 bytes per block at +0x170 of the
+// object, selected by 82DE2708) and compares each slot's name through 82AB93C0. Returns {pBlockData, slot index}, or
+// the default 5-byte value at 82C430D8 when nothing matches.
+extern int g_nUnknown82DE2708; // retail 82DE2708
+extern int sub_82AB93C0(const char* pA, const char* pB); // retail 82AB93C0 (string compare, 0 = equal)
+extern char Glob_82C430D8[8]; // retail 82C430D8 (default result)
+
+struct sSlotLookupResult
+{
+    char* m_pData;
+    unsigned char m_nIndex;
+};
+
+sSlotLookupResult cGameBase_FindSlotByName_82396F38(char* pObject, const wchar_t* pName, char* pData)
+{
+    if (pData == 0)
+        pData = *(char**)(pObject + 0x170);
+    char* pBlock = pData + g_nUnknown82DE2708 * 0x340;
+    if (*(int*)(pBlock + 0x320) != 0)
+    {
+        char szName[0xFF];
+        int n = 0;
+        while (*pName != 0 && n < 0xFE)
+            szName[n++] = (char)*pName++;
+        szName[n] = 0;
+
+        int nIndex = (unsigned char)pBlock[0x330];
+        int nEnd = nIndex + (unsigned char)pBlock[0x331];
+        for (; nIndex < nEnd;)
+        {
+            char* pSlots = pBlock + 0x10;
+            unsigned int nRel = nIndex - (unsigned char)pBlock[0x330];
+            char* pEntry = nRel < (unsigned char)pSlots[0x321] ? *(char**)(pSlots + (nRel + 0x38) * 4) : 0;
+            char* pTable = *(char**)(pBlock + 0x320);
+            char* pRows = *(char**)(*(char**)(*(char**)(pEntry + 0x54) + 0x310) + 0x24) + (unsigned char)pEntry[0x5C] * 0x70;
+            unsigned int nKey = *(unsigned int*)(pRows + 0x64);
+            unsigned int nCount = *(unsigned int*)(pTable + 0x20);
+            if (nCount != 0)
+            {
+                char* pList = *(char**)(pTable + 0x24);
+                unsigned short j = 0;
+                do
+                {
+                    if (*(unsigned int*)(pList + j * 0x70 + 0x64) == nKey)
+                    {
+                        const char* pRowName = *(const char**)(pList + j * 0x70 + 0x60);
+                        if (pRowName != 0 && sub_82AB93C0(pRowName, szName) == 0)
+                        {
+                            sSlotLookupResult r;
+                            r.m_pData = pData;
+                            r.m_nIndex = (unsigned char)nIndex;
+                            return r;
+                        }
+                        break;
+                    }
+                    j = (unsigned short)(j + 1);
+                } while (j < nCount);
+            }
+            pBlock = pData + g_nUnknown82DE2708 * 0x340;
+            nIndex = (unsigned char)(nIndex + 1);
+            nEnd = (unsigned char)pBlock[0x330] + (unsigned char)pBlock[0x331];
+        }
+    }
+    sSlotLookupResult r;
+    r.m_pData = *(char**)Glob_82C430D8;
+    r.m_nIndex = (unsigned char)Glob_82C430D8[4];
+    return r;
+}
+
+// retail 823970F8 (PROVISIONAL name). Resolves nCount slot names (0x1C-byte wstring entries starting at pNames+4) into
+// pOut[i]; returns false if any of them is not a valid slot of the current block.
+bool cGameBase_FindSlotsByName_823970F8(char* pObject, char* pNames, sSlotLookupResult* pOut, unsigned short nCount)
+{
+    bool bAllFound = true;
+    char* pStr = pNames + 4;
+    for (int i = (int)nCount; i > 0; --i)
+    {
+        const wchar_t* pText = *(unsigned int*)(pStr + 0x14) >= 8 ? *(const wchar_t**)pStr : (const wchar_t*)pStr;
+        pOut[0] = cGameBase_FindSlotByName_82396F38(pObject, pText, 0);
+        bool bValid;
+        if (pOut->m_pData == 0)
+            bValid = false;
+        else
+        {
+            char* pBlock = pOut->m_pData + g_nUnknown82DE2708 * 0x340;
+            unsigned int nIdx = pOut->m_nIndex;
+            unsigned int nBase = (unsigned char)pBlock[0x330];
+            if (nIdx < nBase)
+                bValid = false;
+            else
+                bValid = (int)(nIdx - nBase) < (int)(unsigned char)pBlock[0x331];
+        }
+        if (!bValid)
+            bAllFound = false;
+        pStr += 0x1C;
+        ++pOut;
+    }
+    return bAllFound;
+}
+
+// retail 823971E0 (PROVISIONAL name). Same as 823970F8 but looks the names up in an explicit slot-block data pointer.
+bool cGameBase_FindSlotsByNameIn_823971E0(char* pObject, char* pData, char* pNames, sSlotLookupResult* pOut, unsigned short nCount)
+{
+    bool bAllFound = true;
+    char* pStr = pNames + 4;
+    for (int i = (int)nCount; i > 0; --i)
+    {
+        const wchar_t* pText = *(unsigned int*)(pStr + 0x14) >= 8 ? *(const wchar_t**)pStr : (const wchar_t*)pStr;
+        pOut[0] = cGameBase_FindSlotByName_82396F38(pObject, pText, pData);
+        bool bValid;
+        if (pOut->m_pData == 0)
+            bValid = false;
+        else
+        {
+            char* pBlock = pOut->m_pData + g_nUnknown82DE2708 * 0x340;
+            unsigned int nIdx = pOut->m_nIndex;
+            unsigned int nBase = (unsigned char)pBlock[0x330];
+            if (nIdx < nBase)
+                bValid = false;
+            else
+                bValid = (int)(nIdx - nBase) < (int)(unsigned char)pBlock[0x331];
+        }
+        if (!bValid)
+            bAllFound = false;
+        pStr += 0x1C;
+        ++pOut;
+    }
+    return bAllFound;
+}

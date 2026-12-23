@@ -1,5 +1,6 @@
-# Handoff (2026-12-22)
-- Build: 14640 match / 4570 diff, 0 LNK; 13319 marked matched. Uncommitted cBaseActionIF.cpp migration explains match-count drift vs older notes.
-- This session (functional): sub_8215AF78 (cInfo), XL_cSession_Refresh_8241D068, AudioPlatform_SetTransform_8225A828 + ~12 AudioPlatform fns, Activity IsPositionInsideExcept/DestroySlots, CrowdPhysicsManager_PlaneCheck_823434E8 + DeletingDtor_82342DB0, plus HUD/Audio/Activity/Nav items. ~60 functions logged in docs/BLOCKED.md (owner class unnamed).
-- Next family: name classes first via vtables (work/findptr.py ADDR): GameManager subclass (8238xxxx), GOM manager 823921D8, XL virtual-base objects (8241xxxx), vehicle damage block (82348xxx); then STL templates (wstring _Copy, std::_Tree).
-- Recipe: tools/dis.py 0xADDR N > work/d_x.txt -> write in owner .cpp -> python -I tools/compile_one.py <file> -> python work/reg.py ADDR=Name (no 0x) -> one work/runbuild.py --all --update per batch (check free RAM first).
+# Handoff
+Status: green build (14646 match / 4617 diff / 0 LNK). Session added cDebugPlayer Init/HandleEvent, 4 cPlayer funcs (82504098/825043E0/82504940/82504A18), startup.cpp (826A97C8), cScriptManager/cSockets/cSendMessageManager bits.
+Triage of 82200000-82700000 is nearly exhausted: remaining todos are logged in docs/BLOCKED.md (unmodeled std::wstring/stream/cParser helpers, unnamed owners, >600 B).
+Next family: model std::wstring/cString helpers (sub_8213C638/8213BFF8/82382308 family) - unblocks ST_cFile parser, cTrainingRouteData, XUIFE strings, startup.cpp 826A8940/826A8B68.
+Tidy: address order in cVehicleDamageManager.cpp (4 funcs before 82349B30) and cActionManager.cpp (ResetActionState_822D9148); StraightLineThunks.cpp is on MIGRATE_ONLY.
+Rules: only add to cBaseActionIF.cpp functions tied to cBaseActionIF; reg.py addresses without 0x; renaming/resigning a function needs all externs updated.

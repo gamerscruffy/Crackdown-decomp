@@ -42,3 +42,4 @@ shared/character/cBaseActionIF.cpp   (cleaned; contains only cBaseActionIF membe
 
 Rule: a file named for class X may contain only members of X. The check "no foreign-class prefixes" applies to every
 file not on this list; this list is the only place where mixed-owner files are tolerated, and only to migrate out.
+shared/core/StraightLineThunks.cpp

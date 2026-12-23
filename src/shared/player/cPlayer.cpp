@@ -10,6 +10,7 @@
 #include "script/cExposeObject.h"
 
 #include "player/cPlayer.h"
+#include "script/cScriptHost.h"
 
 Fun_Runtime::cClass* cPlayer::StaticCreateClass()
 {
@@ -102,4 +103,102 @@ void cPlayer::PreTickUpdate(float fTime)
         (*reinterpret_cast<cUnknown82500DA8::tVirtual450**>(pObject))[0x450 / 4](pObject);
     }
     sub_82500E20(this, fTime);
+}
+
+extern void sub_82504358(char* pPlayer, unsigned char nFlag); // retail 82504358, declared only
+
+extern void sub_82543700(void* pObj, void* pArg); // retail 82543700, declared only
+
+// retail 82504098 - PROVISIONAL name: handler on a cPlayer secondary subobject (the player pointer sits 0x990 bytes before pSub, the
+// character is that pointer - 0x20): passes the character's virtual +0x4C4 result and pArg to 82543700, then calls virtual +0x4C0(0, 1).
+void cPlayer_Unknown_82504098(char* pSub, void* pArg)
+{
+    typedef void* (*tGetObj)(void* pObj);
+    typedef void (*tNotify)(void* pObj, int a, int b);
+    char* pBase = *reinterpret_cast<char**>(pSub - 0x990);
+    char* pChar = pBase ? pBase - 0x20 : 0;
+    sub_82543700((*reinterpret_cast<tGetObj**>(pChar))[0x4C4 / 4](pChar), pArg);
+    pBase = *reinterpret_cast<char**>(pSub - 0x990);
+    pChar = pBase ? pBase - 0x20 : 0;
+    (*reinterpret_cast<tNotify**>(pChar))[0x4C0 / 4](pChar, 0, 1);
+}
+
+// retail 825043E0 - PROVISIONAL name: cScriptHost::OnEvent override (vtable +0x08) on the cScriptHost subobject (pHost = player + 0x20).
+// When the event's owner matches one of the three tracked owners (+0x1624/+0x1628/+0x162C) and the state at +0x1630 is 1 or 2, resets it
+// and notifies the player; then forwards to cScriptHost::OnEvent.
+bool cPlayer_OnEvent_825043E0(char* pHost, char* pEvent)
+{
+    int nKey = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pEvent + 0x3C) + 0x34);
+    bool bMatch = false;
+    char* pA = *reinterpret_cast<char**>(pHost + 0x1624);
+    if (pA && *reinterpret_cast<int*>(pA + 0x34) == nKey)
+        bMatch = true;
+    if (!bMatch)
+    {
+        char* pB = *reinterpret_cast<char**>(pHost + 0x1628);
+        if (pB && *reinterpret_cast<int*>(pB + 0x34) == nKey)
+            bMatch = true;
+        if (!bMatch)
+        {
+            char* pC = *reinterpret_cast<char**>(pHost + 0x162C);
+            if (pC && *reinterpret_cast<int*>(pC + 0x34) == nKey)
+                bMatch = true;
+        }
+    }
+    if (bMatch)
+    {
+        if (*reinterpret_cast<unsigned int*>(pHost + 0x1630) - 1U < 2)
+        {
+            *reinterpret_cast<int*>(pHost + 0x1630) = 0;
+            pHost[0x14D8] = 0;
+            sub_82504358(pHost - 0x20, (unsigned char)pHost[0x14D9]);
+        }
+    }
+    return reinterpret_cast<cScriptHost*>(pHost)->cScriptHost::OnEvent(reinterpret_cast<cScriptHost*>(pEvent));
+}
+
+extern void cActionManager_ResetActionState_822D9148(char* pThis, int nArg); // cActionManager.cpp
+extern void sub_82287130(char* pCamera);          // retail 82287130 (PlayerCam)
+extern void sub_82606058(int pManager, char* pPlayer); // retail 82606058
+extern int g_n82DE4498;                           // retail 82DE4498
+extern void sub_8213C980(void* pTmp, void* pArg); // retail 8213C980
+
+// retail 82504940 - PROVISIONAL name: resets the character's action state (pMatrix is forwarded) and the player camera, then pokes
+// the character's virtuals +0x68 and +0x7C.
+void cPlayer_ResetCamera_82504940(char* pThis, void* pMatrix)
+{
+    typedef void (*tVfn)(void* pObj);
+    char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    char* pChar = pBase ? pBase - 0x20 : 0;
+    cActionManager_ResetActionState_822D9148(pChar + 0x1430, (int)pMatrix);
+    char* pCam = *reinterpret_cast<char**>(pThis + 0x163C);
+    if (pCam)
+    {
+        (*reinterpret_cast<tVfn**>(pCam))[0x1D4 / 4](pCam);
+        sub_82287130(pCam);
+    }
+    // ORIGINAL BUG: the camera pointer is dereferenced again without the null check above
+    *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x163C) + 0x1B7C) = 1.0f;
+    *reinterpret_cast<int*>(pThis + 0x1718) = 1;
+    sub_82606058(g_n82DE4498, pThis);
+    pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    pChar = pBase ? pBase - 0x20 : 0;
+    (*reinterpret_cast<tVfn**>(pChar))[0x68 / 4](pChar);
+    pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    pChar = pBase ? pBase - 0x20 : 0;
+    (*reinterpret_cast<tVfn**>(pChar))[0x7C / 4](pChar);
+}
+
+// retail 82504A18 - PROVISIONAL name: builds the character's transform (vtable +0x150), replaces its translation with pPos and resets.
+void cPlayer_ResetAtPosition_82504A18(char* pThis, float* pPos)
+{
+    typedef void* (*tGetTransform)(void* pObj);
+    char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    char* pChar = pBase ? pBase - 0x20 : 0;
+    float aMatrix[16];
+    sub_8213C980(aMatrix, (*reinterpret_cast<tGetTransform**>(pChar))[0x150 / 4](pChar));
+    aMatrix[12] = pPos[0];
+    aMatrix[13] = pPos[1];
+    aMatrix[14] = pPos[2];
+    cPlayer_ResetCamera_82504940(pThis, aMatrix);
 }

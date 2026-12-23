@@ -138,6 +138,174 @@ Fun_Runtime::RetVal cSendMessageManager::SendMessage(BYTE nType, BYTE nMsgId, in
     return g_NetCommOk;
 }
 
+extern void sub_82549F80(cSendList* pList, void* pNode); // retail 82549F80 (list node removal, not inlined here)
+extern char* g_pUnknown82DE3E98;                          // retail 82DE3E98
+extern void sub_82B672C4(CRITICAL_SECTION* p);            // retail 82B672C4 (enter)
+extern void sub_82B672D4(CRITICAL_SECTION* p);            // retail 82B672D4 (leave)
+
+// retail 8246D2E0 (PROVISIONAL name): packs the queued items of m_ListA into 0x400-byte datagrams (0x10, a 16-bit sequence
+// number, then length-prefixed payloads) and sends them, removing each packed item.
+Fun_Runtime::RetVal cSendMessageManager::ProcessSendListA()
+{
+    char* p = reinterpret_cast<char*>(this);
+    Fun_Runtime::RetVal result = g_NetCommOk;
+    bool bSkip = (g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4);
+    if (!bSkip && *(reinterpret_cast<BYTE*>(g_pNetCommManager) + 0xC) != 0)
+    {
+        char* pOther = *reinterpret_cast<char**>(g_pUnknown82DE3E98 + 0x88);
+        if (pOther != 0 && *reinterpret_cast<unsigned int*>(pOther + 0x50014) > 0xA000)
+            return result;
+    }
+    // ORIGINAL BUG?: retail takes lock [2] (+0x84), the one AllocateSendItem uses for m_ListB, while walking m_ListA.
+    CRITICAL_SECTION* pLock = &m_aQueueLocks[2];
+    sub_82B672C4(pLock);
+    unsigned int nCount = *reinterpret_cast<unsigned int*>(p + 0x34) & 0xFFFF;
+    if (nCount > *reinterpret_cast<unsigned short*>(p + 0xAC))
+        *reinterpret_cast<unsigned short*>(p + 0xAC) = static_cast<unsigned short>(nCount);
+    if (nCount > *reinterpret_cast<unsigned short*>(p + 0xAE))
+        *reinterpret_cast<unsigned short*>(p + 0xAE) = static_cast<unsigned short>(nCount);
+    if (GetTickCount() - *reinterpret_cast<DWORD*>(p + 0xA8) > 1000)
+    {
+        *reinterpret_cast<unsigned short*>(p + 0xD4) = *reinterpret_cast<unsigned short*>(p + 0xD0);
+        *reinterpret_cast<unsigned short*>(p + 0xD0) = 0;
+        *reinterpret_cast<DWORD*>(p + 0xA8) = GetTickCount();
+    }
+    BYTE aBuffer[0x400];
+    BYTE* pWrite = aBuffer;
+    int nUsed = 0;
+    char* pNode = *reinterpret_cast<char**>(p + 0x2C);
+    while (pNode != 0)
+    {
+        char* pNext = *reinterpret_cast<char**>(pNode + 4);
+        if (nUsed == 0)
+        {
+            aBuffer[0] = 0x10;
+            unsigned short nSeq = static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(p + 0xE8) + 1);
+            *reinterpret_cast<unsigned short*>(p + 0xE8) = nSeq;
+            *reinterpret_cast<unsigned short*>(aBuffer + 1) = nSeq;
+            pWrite = aBuffer + 3;
+            nUsed = 3;
+        }
+        unsigned int nLen = *reinterpret_cast<unsigned int*>(pNode + 0x414) & 0xFFFF;
+        int nTotal = static_cast<int>(nLen) + nUsed + 2;
+        if (nTotal < 0x400)
+        {
+            *reinterpret_cast<unsigned short*>(pWrite) = static_cast<unsigned short>(nLen);
+            pWrite += 2;
+            memcpy(pWrite, pNode + 0x14, nLen);
+            nUsed = nTotal;
+            pWrite += nLen;
+            sub_82549F80(&m_ListA, pNode);
+        }
+        else
+        {
+            Fun_Runtime::RetVal sent = g_pNetCommManager->SendMsgTo(0x10, 1, m_nLastNetID, aBuffer, nUsed);
+            result = sent;
+            pWrite = aBuffer;
+            pNext = pNode;
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(m_pNetComm) + 8) += nUsed;
+            nUsed = 0;
+        }
+        pNode = pNext;
+    }
+    if (nUsed != 0)
+    {
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(m_pNetComm) + 8) += nUsed;
+        Fun_Runtime::RetVal sent = g_pNetCommManager->SendMsgTo(0x10, 1, m_nLastNetID, aBuffer, nUsed);
+        result = sent;
+        *reinterpret_cast<unsigned short*>(p + 0xDC) += 1;
+        if (GetTickCount() - *reinterpret_cast<DWORD*>(p + 0xD8) > 1000)
+        {
+            *reinterpret_cast<unsigned short*>(p + 0xDE) = *reinterpret_cast<unsigned short*>(p + 0xDC);
+            *reinterpret_cast<unsigned short*>(p + 0xDC) = 0;
+            *reinterpret_cast<DWORD*>(p + 0xD8) = GetTickCount();
+        }
+    }
+    sub_82B672D4(pLock);
+    return result;
+}
+
+extern unsigned char sub_825344D0(); // retail 825344D0 (returns nonzero when sending is to be skipped; PROVISIONAL)
+
+// retail 8246D530 (PROVISIONAL name): same datagram packing as ProcessSendListA for m_ListB, with message type 0x11 and flag 0.
+Fun_Runtime::RetVal cSendMessageManager::ProcessSendListB()
+{
+    char* p = reinterpret_cast<char*>(this);
+    Fun_Runtime::RetVal result = g_NetCommOk;
+    CRITICAL_SECTION* pLock = &m_aQueueLocks[2];
+    sub_82B672C4(pLock);
+    unsigned int nCount = *reinterpret_cast<unsigned int*>(p + 0x48) & 0xFFFF;
+    if (nCount > *reinterpret_cast<unsigned short*>(p + 0xAC))
+        *reinterpret_cast<unsigned short*>(p + 0xAC) = static_cast<unsigned short>(nCount);
+    if (nCount > *reinterpret_cast<unsigned short*>(p + 0xAE))
+        *reinterpret_cast<unsigned short*>(p + 0xAE) = static_cast<unsigned short>(nCount);
+    if (GetTickCount() - *reinterpret_cast<DWORD*>(p + 0xA8) > 1000)
+    {
+        *reinterpret_cast<unsigned short*>(p + 0xB0) = *reinterpret_cast<unsigned short*>(p + 0xAC);
+        *reinterpret_cast<unsigned short*>(p + 0xAC) = 0;
+        *reinterpret_cast<DWORD*>(p + 0xA8) = GetTickCount();
+    }
+    BYTE aBuffer[0x400];
+    BYTE* pWrite = aBuffer;
+    int nUsed = 0;
+    char* pNode = *reinterpret_cast<char**>(p + 0x40);
+    while (pNode != 0)
+    {
+        char* pNext = *reinterpret_cast<char**>(pNode + 4);
+        if (nUsed == 0)
+        {
+            aBuffer[0] = 0x11;
+            unsigned short nSeq = static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(p + 0xE8) + 1);
+            *reinterpret_cast<unsigned short*>(p + 0xE8) = nSeq;
+            *reinterpret_cast<unsigned short*>(aBuffer + 1) = nSeq;
+            pWrite = aBuffer + 3;
+            nUsed = 3;
+        }
+        unsigned int nLen = *reinterpret_cast<unsigned int*>(pNode + 0x414) & 0xFFFF;
+        int nTotal = static_cast<int>(nLen) + nUsed + 2;
+        if (nTotal < 0x400)
+        {
+            *reinterpret_cast<unsigned short*>(pWrite) = static_cast<unsigned short>(nLen);
+            pWrite += 2;
+            memcpy(pWrite, pNode + 0x14, nLen);
+            nUsed = nTotal;
+            pWrite += nLen;
+            sub_82549F80(&m_ListB, pNode);
+        }
+        else
+        {
+            if (sub_825344D0() == 0)
+            {
+                Fun_Runtime::RetVal sent = g_pNetCommManager->SendMsgTo(0x11, 0, m_nLastNetID, aBuffer, nUsed);
+                result = sent;
+            }
+            pWrite = aBuffer;
+            pNext = pNode;
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(m_pNetComm) + 8) += nUsed;
+            nUsed = 0;
+        }
+        pNode = pNext;
+    }
+    if (nUsed != 0)
+    {
+        *reinterpret_cast<int*>(reinterpret_cast<char*>(m_pNetComm) + 8) += nUsed;
+        if (!(g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4))
+        {
+            Fun_Runtime::RetVal sent = g_pNetCommManager->SendMsgTo(0x11, 0, m_nLastNetID, aBuffer, nUsed);
+            result = sent;
+        }
+        *reinterpret_cast<unsigned short*>(p + 0xB8) += 1;
+        if (GetTickCount() - *reinterpret_cast<DWORD*>(p + 0xB4) > 1000)
+        {
+            *reinterpret_cast<unsigned short*>(p + 0xBA) = *reinterpret_cast<unsigned short*>(p + 0xB8);
+            *reinterpret_cast<unsigned short*>(p + 0xB8) = 0;
+            *reinterpret_cast<DWORD*>(p + 0xB4) = GetTickCount();
+        }
+    }
+    sub_82B672D4(pLock);
+    return result;
+}
+
 // retail 8246D760: runs the three send steps at most once every 50ms.
 Fun_Runtime::RetVal cSendMessageManager::ProcessSendMessages()
 {

@@ -299,7 +299,8 @@ void cProp_SetAttachedLight_8251A020(void* pThis, unsigned char bOn)
 extern void sub_82517498(void* pThis);
 
 struct sPropLightHandle { int nObject; unsigned short nIndex; };
-extern void sub_82396F38(sPropLightHandle* pOut, void* pThis, const wchar_t* pName, int nArg);
+struct sSlotLookupResult { char* m_pData; unsigned char m_nIndex; };
+extern sSlotLookupResult cGameBase_FindSlotByName_82396F38(char* pObject, const wchar_t* pName, char* pData); // retail 82396F38
 extern void sub_825B8BF8(int nLight, sPropLightHandle* pHandle, int nValue);
 extern int g_nUnknown82DE2708;
 extern void cDynamicBody_FindEntryType_82488670(void* pThis, int nArg);
@@ -316,7 +317,9 @@ int cProp_ApplyPropLights_8251A0D0(void* pThis)
             wchar_t szName[10];
             Fun_Runtime::Fun_snwprintf(szName, 0x14, L"_PROPLIGHT_%d", i);
             sPropLightHandle handle;
-            sub_82396F38(&handle, pThis, szName, 0);
+            sSlotLookupResult found = cGameBase_FindSlotByName_82396F38((char*)pThis, szName, 0);
+            handle.nObject = (int)found.m_pData;
+            handle.nIndex = found.m_nIndex;
             char* pEntry = (char*)(g_nUnknown82DE2708 * 0x340 + handle.nObject);
             unsigned int nRel = (unsigned int)handle.nIndex - *(unsigned char*)(pEntry + 0x330);
             int nValue = 0;

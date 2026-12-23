@@ -5,6 +5,9 @@
 #include <string.h>
 #include "fundamental/Memory.h"
 #include <new>
+#include <string>
+#include "fundamental/Fundamental.h"
+#include "fundamental/cLog.h"
 
 extern "C" unsigned long __stdcall GetTickCount();
 extern void sub_82B672E4(void* pLock); // retail 82B672E4
@@ -274,7 +277,7 @@ char* CWNet_ResolveDefault_82460E98(char* pOut, char* pIn)
 
 extern int LinearHelper_82AB9DE0(int, int, int); // retail 82AB9DE0 (string copy)
 extern void sub_82460F98(char* pThis);
-extern void sub_82461260(char* pThis);
+extern void CWNet_OpenNetworkLog_82461260(char* pThis);
 
 // retail 82460BA8 - PROVISIONAL name: resets the session flags at +4..+0x10, copies a 15-character name into +0x58 (terminating +0x76),
 // calls virtual slot 3, runs the 82460F98/82461260 refreshers and stores the 8308DE8C default into the result.
@@ -297,7 +300,7 @@ char* CWNet_ResetSession_82460BA8(char* pResult, char* pThis, char* pName)
     *(short*)(pThis + 0x76) = 0;
     (*(void (**)(char*))(*(char**)pThis + 0xC))(pThis);
     sub_82460F98(pThis);
-    sub_82461260(pThis);
+    CWNet_OpenNetworkLog_82461260(pThis);
     *(int*)pResult = g_nCWNetDefault_8308DE8C;
     return pResult;
 }
@@ -2256,5 +2259,82 @@ int* CWNet_AttachComm_82468C80(int* pResult, char* pThis, int* pRec)
         pThis[8] = 1;
     }
     *pResult = g_nCWNetDefault_8308DEBC;
+    return pResult;
+}
+
+// retail 82461260 - PROVISIONAL name: opens the "NetworkLog" .txt log (buffer 0x7FFF) and stores it at +0x78.
+void CWNet_OpenNetworkLog_82461260(char* pThis)
+{
+    std::wstring sFileName;
+    sFileName.assign(Fun_Runtime::BuildLogfileName(Fun_Runtime::cString(L"NetworkLog"), Fun_Runtime::cString(L".txt")).c_str());
+    *reinterpret_cast<Fun_Runtime::cLog**>(pThis + 0x78) = &Fun_Runtime::cLog::AddNewLog(sFileName.c_str(), 0x7fff);
+}
+
+extern void sub_82461F78(int* pRead, int* pWrite, int* pExcept); // retail 82461F78 (builds the three fd sets)
+extern int sub_829296E0(int nSocket, void* pAddr, int* pAddrLen); // retail 829296E0 (accept)
+
+// retail 824617A8 - PROVISIONAL name: one poll step of the listening/discovery sockets. Selects (3 s) on the sets built by 82461F78; a
+// pending connection on the listen socket (+0x7C of the global) is accepted and its two sockets subscribed to the global events (a
+// negative result is returned), then a pending broadcast datagram (+0x78) with id 0x3E9 and the matching key is answered through
+// CWNet_BroadcastAdvert_82462BD0. A select/accept/receive failure clears the global's +9 flag and returns the failure default.
+int* sub_824617A8(int* pResult, char* pThis)
+{
+    int aTimeout[2];
+    int aRead[0x44];
+    int aWrite[0x44];
+    int aExcept[0x44];
+    int aAddr[4];
+    int aTemp[2];
+    int nAddrLen;
+    char aBuffer[0x400];
+    unsigned int aHeader[4];
+    int nValue;
+    aTimeout[0] = 3;
+    aTimeout[1] = 0;
+    char* pGlobal = g_pCWNetSocketOwner_82DE3E98;
+    if (*(int*)(pGlobal + 0x7c) != -1)
+    {
+        sub_82461F78(aRead, aWrite, aExcept);
+        if (sub_829296F8(0, aRead, aWrite, aExcept, aTimeout) == -1)
+            goto Failed;
+        if (sub_829297C8(*(int*)(g_pCWNetSocketOwner_82DE3E98 + 0x7c), aRead) != 0)
+        {
+            nAddrLen = 0x10;
+            int nSocket = sub_829296E0(*(int*)(g_pCWNetSocketOwner_82DE3E98 + 0x7c), aAddr, &nAddrLen);
+            if (nSocket == -1)
+                goto Failed;
+            nValue = *cSockets_AcceptConnection_82461E60((unsigned int*)aTemp, g_pCWNetSocketOwner_82DE3E98, nSocket, aAddr);
+            if (nValue < 0)
+                goto Done;
+            nValue = sub_82929788(*(int*)(*(char**)(pThis + 0x88) + 8), g_CWNetSockets_82D98EE8[0], 1);
+            if (nValue < 0)
+                goto Done;
+            nValue = sub_82929788(*(int*)(*(char**)(pThis + 0x88) + 0xc), g_CWNetSockets_82D98EE8[1], 1);
+            if (nValue < 0)
+                goto Done;
+        }
+        if (pThis[0x10] != 0 && pThis[5] == 0
+            && sub_829297C8(*(int*)(g_pCWNetSocketOwner_82DE3E98 + 0x78), aRead) != 0)
+        {
+            nAddrLen = 0x10;
+            if (sub_82929730(*(int*)(pThis + 0x78), aBuffer, 0x400, 0, aAddr, &nAddrLen) == -1)
+                goto Failed;
+            memcpy(aHeader, aBuffer, 0x10);
+            if (aHeader[0] == 0x3e9 && aHeader[3] == *(unsigned int*)pThis)
+            {
+                unsigned long long nQuad = ((unsigned long long)aHeader[1] << 32) | aHeader[2];
+                CWNet_BroadcastAdvert_82462BD0(aTemp, (int)g_pCWNetSocketOwner_82DE3E98, (int)aAddr, &nQuad);
+            }
+        }
+    }
+    nValue = g_nCWNetDefault_8308DE8C;
+    goto Done;
+Failed:
+    sub_829297A8();
+    if (g_pCWNetSocketOwner_82DE3E98 != 0)
+        g_pCWNetSocketOwner_82DE3E98[9] = 0;
+    nValue = g_nCWNetSendFailed_82C62484;
+Done:
+    *pResult = nValue;
     return pResult;
 }

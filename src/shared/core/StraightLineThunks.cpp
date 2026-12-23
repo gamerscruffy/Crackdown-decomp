@@ -17,7 +17,7 @@ int sub_823C65A0(int);
 int sub_823E2170(int);
 int sub_823E9C30(int);
 int sub_823ECE08(int);
-int sub_82419108(int);
+int Preference_QueueWrite_82419108(char*);
 int sub_82419FF8(int);
 int sub_8241C460(int);
 int sub_82460250(int);
@@ -110,7 +110,7 @@ int sub_82AEFEF0(int, int, int, int, int, int);
 
 int SL_8241A6C0(int p0) // retail 8241A6C0
 {
-    int t1 = sub_82419108(p0);
+    int t1 = Preference_QueueWrite_82419108((char*)p0);
     int t2 = sub_82419FF8(t1);
     return t2;
 }

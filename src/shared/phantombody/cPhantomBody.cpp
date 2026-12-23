@@ -66,3 +66,67 @@ Fun_Runtime::RetVal cPhantomBody::Term()
     sub_82395E20(this);
     return g_Ret83094BC8;
 }
+
+// retail 8247D8E0 (called from cAITrigger 8247CD80 and others; PROVISIONAL, name unevidenced). Pushes a transform/AABB to the
+// phantom at +0x1A4 (sub_82987F90): from the object at +0x1A0 when set, otherwise from the vector at the +0x20 sub-object plus
+// two constant offsets. Memory-fill order of the local matrix is not reproduced (functional only).
+extern void* sub_8294E030(void* pDst, int nVal, int nSize); // memset
+extern void sub_82317F80(void* pSrc, void* pDstMatrix);
+extern void sub_82987F90(void* pPhantom, void* pBounds);
+extern float g_Const820ED650;
+extern float g_Const82BA9090;
+extern float g_Const820722CC[8];
+extern float g_Const82C62628[8];
+void sub_8247D8E0(char* p)
+{
+    char* pPhantom = *reinterpret_cast<char**>(p + 0x1a4);
+    if (pPhantom == 0)
+        return;
+    char* pObj = *reinterpret_cast<char**>(p + 0x1a0);
+    if (pObj != 0)
+    {
+        float aMatrix[16];
+        float aOut[8];
+        for (int i = 0; i < 16; i++)
+            aMatrix[i] = g_Const820ED650;
+        sub_8294E030(aMatrix, 0xff, 0x30);
+        sub_8294E030(aMatrix + 12, 0xff, 0x10);
+        void* pSrc = (*reinterpret_cast<void* (**)(void*)>(*reinterpret_cast<char**>(p) + 0x150))(p);
+        sub_82317F80(pSrc, aMatrix);
+        char* pInner = *reinterpret_cast<char**>(pObj + 8);
+        if (pInner != 0)
+            pInner = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pInner + 0x108));
+        for (int i = 0; i < 8; i++)
+            aOut[i] = g_Const820ED650;
+        char* pTarget = *reinterpret_cast<char**>(pInner + 0xb0);
+        (*reinterpret_cast<void (**)(char*, void*, void*, void*, float)>(*reinterpret_cast<char**>(pTarget) + 0xc))(pTarget, aMatrix, aOut, pInner, g_Const82C62628[4]);
+        sub_82987F90(pPhantom, aOut);
+    }
+    else
+    {
+        float aPos[4];
+        float aLo[4];
+        float aHi[4];
+        float aBounds[8];
+        aPos[0] = g_Const82BA9090;
+        aPos[1] = g_Const82BA9090;
+        aPos[2] = g_Const82BA9090;
+        aPos[3] = g_Const820722CC[4];
+        aLo[0] = g_Const820722CC[0];
+        aLo[1] = g_Const820722CC[0];
+        aLo[2] = g_Const820722CC[0];
+        aLo[3] = g_Const820722CC[4];
+        char* pSub = p + 0x20;
+        float* pV = (*reinterpret_cast<float* (**)(char*)>(*reinterpret_cast<char**>(pSub) + 0xc))(pSub);
+        aHi[0] = pV[0];
+        aHi[1] = pV[1];
+        aHi[2] = pV[2];
+        aHi[3] = g_Const820722CC[4];
+        for (int i = 0; i < 4; i++)
+        {
+            aBounds[i] = aPos[i] + aHi[i];
+            aBounds[4 + i] = aLo[i] + aHi[i];
+        }
+        sub_82987F90(pPhantom, aBounds);
+    }
+}

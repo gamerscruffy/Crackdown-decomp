@@ -1084,3 +1084,25 @@ void* ControlDeviceBlock_DeletingDtor_824127E8(char* pThis, unsigned flags)
     }
     return pThis;
 }
+
+// Key-name map (std::map keyed by name, head object at 83083ADC next to the console command statics above, so the same translation unit).
+extern int sub_821E2AE8(void* pNodeKey, void* pKey);          // retail 821E2AE8 (key comparison, non-zero when node key sorts before pKey)
+extern char g_aKeyNameMap_83083ADC[];                         // retail 83083ADC (tree head; +4 = head node whose +4 is the root)
+
+// retail 82416878 - PROVISIONAL name: std::map lower_bound on the key-name map. Writes the found node (or the head when none) to *pOut; nodes: +0 left, +4 parent, +8 right, +0xC key, +0x2D isnil. pThis is unused (the map is a global).
+void KeyNameMap_LowerBound_82416878(char** pOut, void* /*pThis*/, void* pKey)
+{
+    char* pBest = *reinterpret_cast<char**>(g_aKeyNameMap_83083ADC + 4);
+    char* pNode = *reinterpret_cast<char**>(pBest + 4);
+    while (pNode[0x2D] == 0)
+    {
+        if (sub_821E2AE8(pNode + 0xC, pKey) != 0)
+            pNode = *reinterpret_cast<char**>(pNode + 8);
+        else
+        {
+            pBest = pNode;
+            pNode = *reinterpret_cast<char**>(pNode);
+        }
+    }
+    *pOut = pBest;
+}

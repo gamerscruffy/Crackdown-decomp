@@ -18,17 +18,17 @@ data), about **10.07 MB** of code. That count includes statically linked XDK, D3
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 13373 | 46.99 % | 3,490,116 | 34.65 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 4669 | 16.41 % | 1,393,712 | 13.84 % |
+| `matched`: byte-identical when built with the XDK | 13379 | 47.01 % | 3,490,116 | 34.65 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 4716 | 16.57 % | 1,393,712 | 13.84 % |
 | `todo` | 10417 | 36.60 % | 5,189,620 | 51.52 % |
 
-**Rough estimate: about 63.4 % of functions and 48.5 % of code bytes decompiled or verified** (47.0 % of functions and 34.7 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands, the statically linked Lua 5.0.2 library and the statically linked zlib 1.2.3 inflate path.
+**Rough estimate: about 63.6 % of functions and 48.5 % of code bytes decompiled or verified** (47.0 % of functions and 34.7 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands, the statically linked Lua 5.0.2 library and the statically linked zlib 1.2.3 inflate path.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 About 4,000 of the matched functions are unmodified XDK library code: there is no source for them, the
 files under `src/xdk/` only make the build link the shipped library object, which is then compared with retail.
 
-These numbers come from `functions.csv` (as of 2026-12-22). About 50 rows marked `matched` no longer match in the current build.
+These numbers come from `functions.csv` (as of 2026-12-23). About 50 rows marked `matched` no longer match in the current build.
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`

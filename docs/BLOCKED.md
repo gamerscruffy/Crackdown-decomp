@@ -1362,7 +1362,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 824E4D10 (848B), 824E5180: cEnvColLoader.cpp has no model (RW stream reads, 8254A6F8/8247EE90/824F0B18 unnamed); deferred
 - 825031E8/82680648: wrapper over unnamed 82680648 (cStaticEnvironment attr helper); owner unevidenced
 - 82504098: secondary-base thunk-style method (this-0x990 body vslots 0x4C4/0x4C0) calling 82543700; class unevidenced
-- 82504A18/82504940: unevidenced owner (8213C980 helper)
 - 82504C18: cNonGameBase-derived deleting dtor w/ cMemoryBlock; owner unevidenced
 - 825053A8: cNonGameBase Init override with VMX lvx128/stvx matrix init; blocked
 - 82500BA8/82500C10: debug position HUD helpers (82500E20 4488B); owner unevidenced
@@ -1627,3 +1626,82 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 82340338/823401D0: crowd helper structs (iterator over DAT_82D7B630 table / 0x37-byte zero-init); struct types unnamed
 82340268: crowd cache query (buffer from 82A24880 with unclear out param, tables DAT_82D7B634/638); unclear signature
 82347A80: deleting dtor (vtbl 82096EB4, body 82348540) in vehicle damage block region; class unnamed (not Damage::cDamageMorphManager, which is 8224xxxx)
+- 823921D8 (516 B): cGameObjectManager ctor; members at +0x10 (8239B550), +0x20040 (8239B950), 830747A8 static, console cmds listpt/sizeof/classhierarchy; sub-member types unmodeled.
+- 8239BF58 (std::ios deleting-dtor thunk), 8239D240/8239D358 (Lua glue, ExposeGetVector3; registered via table at file 0xfa9f0): owner class unnamed.
+- 82397C80 (540 B, cGameBase.cpp hint; CAttributeCursor asset-list parse): uses unmodeled 821EBAB8/82712858/82AB6918/82AB93C0.
+- 82348138 (408 B, vehicle damage-section update; cDamageMorphManager.cpp hint is only an assert path; class at 8224xxxx range): owner is a vehicle damage class (this+4 -> +0x170 array stride 0x340), unnamed.
+- 82348790 (260 B, vehicle damage entry transform via VMX matrix mult; needs 8213C980/8224B030/82348680 + matrix types). 823482F0 (104 B) needs 82348540 returning data in r4 (custom LTCG convention).
+- 8242B600 (104 B, XL_cStatistics.cpp neighbour; builds two deque iterators and calls 824487A8): std::deque iterator template unmodeled.
+- 82415ED8/82415C30/82414848 (key-name std::map find/insert, cGameControlManager.cpp TU via 83083ADC): need address of std::less<>::operator() (unnamed in tools).
+- 82599370 (360 B, cRouteData.cpp neighbour: curvature from 3 route points, long scalar FP chain; defer). 82598E80 (104 B): Vec3 accessor via vtable +0xBC of (*r4); owner unevidenced.
+- 82481028 (120 B): this-0x3abc secondary-base thunk-like wrapper calling 824CCA98; owner (cLandVehicle subclass?) unevidenced.
+- 8247EE90 (120 B): ctor of hkMeshShape subclass (vtable 820B4A1C, dtor 8247F0A8; used by cEnvColLoader/cStrEnvColHandler): class name unevidenced.
+823030D8: msg handler (this+0x2c, calls 82303D28); owner class of 8230xxxx cluster not evidenced
+82304A98: state-switch fn (this+4/8/0xC state slots, calls 82304B68, 823038D8); owner class of 82302CF0..82305FE0 cluster not evidenced, and callees todo
+82305920: calls only 822BAF90, no cBaseActionIF member; owner not evidenced
+822DE870: vector normalize + call 8221A918 on this+0xC0; tie to cBaseActionIF not evidenced
+822DDD68: ctor (vtbl 8208AA8C, two identity matrices +0x20/+0x60, calls 822156C0/822DDE48); class not evidenced
+822D92D0: builds two stack vec temps via 822D1378/822CB568, status-0xB msg, calls 822BAD88; helper signatures unmodeled
+822DA100: builds 0xB0-byte request struct via 82317E18 and dispatches via vtbl+0x114; struct unmodeled
+825AD578: box-overlap wrapper around 823A1AF8; owner (DebugClutterData?) not evidenced
+823087C0/82309D30/82310B20: call 822DEFD0 (no csv row, ~160B stat-accumulate helper on owner+0x40: double +0x38, count +0x4A); extent of 822DEFD0 unknown
+8230C890/8230CAC8/8230CFF0: vtbl+0x60 call + clears character+0x120 bits; no cBaseActionIF member evidenced
+8234D440: allocs 0x50 event (vtbl 82096EF0, allocator 82D1AEE8) + 8234B350; class not evidenced
+823970F8/823971E0: loop over wstring array (0x1C stride) calling 82396F38 (cGameBase.cpp bone-name lookup, 444B multi-block, returns 8-byte handle via hidden ptr); write 82396F38 first
+82396F38 (cGameBase.cpp, 'Object has no model!'): bone/slot-by-name lookup, 8-byte hidden-ptr return, needs slot struct (0x340 stride) modeled; 823970F8/823971E0 wait on it
+82396D50 (cString from wstring + inner helper 82396DE0), 82396910 (vtable 0xB8/0x114 call + 82317E18 big stack struct): owner class not evidenced, unmodeled stack structs
+8239BF58 (stringstream-like dtor, vbase thunk), 8239D240 (Lua glue ExposeGetVector3 + member fn ptr call): owner not evidenced
+8241B828 (XL_cPreference.cpp, 576B): needs cMemoryBlock stack allocator struct + XUserReadProfileSettings overlapped model; deferred
+8241BE48 (deleting dtor thunk, this-0x9c, Live::cUpdateManager::Remove): owner class unnamed
+8241BF68 (same unnamed Live update-manager-registered class as 8241BE48, secondary-base thunk)
+8241C150 (same Live update-registered class, thunk this-0xb4); sibling file LiveUpdateDtors.cpp is migrate-only
+82428EC0 (XL_cStatistics.cpp): inline virtual-base object construction (iostream-like, 0x28 bytes) + refptr; needs class model
+82188E40 (hint Memory.cpp is unreliable): ios_base::_Init-style header-inline (fmtfl 0x201, prec 6, new locale); STL template family, no evidenced owner file
+822BAF90 (hint cCharacterMotion.cpp but no assert use seen in body): this+0x1040/0x110 heading setter, vtable 0x448; this class unmodeled (cCharacterMotion.cpp has only StaticCreateClass)
+822A60E8 (prototype base ctor of cCwTransCharacter chain: cGameBasePrototype-derived via 82484068, vtbl 8208B1D0, 'body'/'head' LODs at +0x70/+0x1F0): prototype class name not evidenced; cCwTransCharacter.cpp/ClassFactoryMakers.cpp reference it as sub_822A60E8
+82348138: this+4->+0x170 slot-table (0x340 stride, same as 82396F38) damage-morph nibble setter; hint cDamageMorphManager.cpp is wrong (that class is clump-embedded at 8224Bxxx). Owner = vehicle damage/GOM slot class, unnamed
+823BD900: far-headlight loader (d:\headlights.hdl, fscanf-style); owner class unnamed (only evidence is ConsoleCmd_reloadfarheadlights)
+8231D9D8: std::allocator<wchar_t>::allocate (overflow check + _Raise + operator new(n*2)); STL template family, hint Memory.cpp unreliable; not a cAllocator instance
+823A0890: serializer (82A01110/82A01210/82A00FB0/82A01228 stream writes, header bytes 1,3,0,0), owner class unnamed
+823A1060: ctor of class made by MakeNew_823A0F60 (named CEntity.h in csv, no CEntity source/class modeled; vtbls 820A4158/820A4190, 3x4 float matrix at +0x40)
+823A2D20: compiler-generated cNodeInfo::operator= (0x70-byte copy); implicit in cClump.h, no source to write
+823A2410: prefetch+frame-update helper (statics 82BA8EC0/82D852B0, 823A2130/823A1DC8), owner unnamed
+824CCA98: all-wheels-within-radius check (this+0xD54 wheel table, +0xFE0 transform array stride 0xC0); no string use in body, caller 82481028 is in 8248xxxx not cLandVehicle; owner unevidenced
+8241A6E8: serializes this+8 object through a stack SaveGame::cSaveStream (chunk 0x15, 8254D558 = unmodeled EndChunk, no csv row) into this+0x200 (max 0x3E8 bytes); this-class has +0x200 buffer, overlaps XL_cPreference name list (+0x120..0x260) so a different class; owner unevidenced
+8241A7B8: load counterpart of 8241A6E8 (cLoadStream chunk read), same unevidenced owner
+82471518 (cNetCharacter.cpp hint, 624 B): builds net-sync struct (6+ operator_new blocks, line numbers 0xC1..); cNetCharacter class/file and sync-struct types not modeled.
+82496830/82496AA8 (cShapeCast.cpp, ~630 B): shape-cast bodies use hkVector4 stack setup (vxor/lvx128), 0x130 alloc, a global query context at 82DE3EE8 (+0x9C/+0xA0/+0xA4/+0xB9) and Linear_829875A8/8248C0B0; context struct and shape types not modeled.
+8247E198: deleting dtor of a cCharacterPickup subclass (vtbl 820AFCB0, base dtor Dtor_8247D5A8); subclass unnamed, DeletingDestructors.cpp is migrate-only.
+8247B858, 8247DD38: no strings/hints; message handlers (event-id compare vs 8307100C looping 6 slots / vcall +0x1D4 on object at this+0x10-0x20); owner class unevidenced.
+82440940 (cAchievementReadQueue.cpp, 860 B): deferred; many helper callees (82445188, Dtor_824450F0, LiveReadQueue_Clear_82440CA0) and +queue layout unmodeled.
+82460F98 (CWNet, 708 B): FindFirstFile/DelTree LogFiles cleanup using basic_cStringStream1024 + std::wstring operators; stream/STL family not modeled.
+82466AC0, 82466BC8 (264/232 B): pack a net text message (type 0x16/0x17?, two ints split into bytes + wstring <200 chars) and SendMsgTo; no strings, owner class unevidenced.
+82435620 (208 B): basic_stringstream ctor (std::basic_string _Tidy + ios vtables), STL stream family; called from XL_cUserData 82434FB0 (1648 B, deferred).
+82295598 (96 B): looks up animcam clip 'BoxSpin_anim.anm' in map at +0x191C (82296D88) and returns node+0x28; animcam owner class (g_pAnimcamObject, 82284A90) not named.
+825171E0 (268 B): destructor body of an unnamed cProp subclass (object >=0x6D8, many vtable resets, base 82485308); csv cProp.cpp hint wrong.
+82506610 (240 B): builds LogFiles\<name>_%04d.hrep path and opens it for write (helper of ConsoleCmd_recordhelicam); owner (helicam recorder) unnamed.
+8234AC18/8234A9C8/8234B350: pool-node append helpers near cVehicleDamageManager; owner not evidenced (sole caller 824C2250)
+8236F420/8236F4B8: dtor/event handler on unnamed class (event ids 8307100C/831A4688); owner not evidenced
+8235EDE8: cCWSatchelCharge arm/light setup (owner cCWSatchelCharge.cpp) but needs unmodeled cGlobalLightManager light node + intrusive list; deferred
+823909B0: vector<0x40-byte> uninitialized-copy template helper; no owner
+8238D1C8: event handler (id 830710DC) calling 82388D90/82391680; cGameManager string only via callee, owner not evidenced
+8238F4A8/8238F510: stream write/read of byte at cGameManager+0x2C0 obj +0xA4 (callees 8238B9F0/8238BAF8); serializer owner class not evidenced
+8238ED78/8238FD70: cGameManager-derived handlers (this+0x2AC/0x2B0/0x2C0, calls Virtual_134) but not in cGameManager vtable; derived-class owner not evidenced
+8241A338: clears 10x wstring@+0xA4(0x20) and 4x@+0x2C(0x1C); overlaps XL_cPreference recent-name array (+0x120), so different class; owner not evidenced (caller Linear_8241A400 migrate-only)
+8241EFD8/8241F0F8: LiveUpdate stream/deque dtor + pair-iterator erase helpers; unmodeled STL family, no owner
+82400AB0/82400D10: std::list/hash-table clear+erase template helpers (HUD message list); no owner
+82480128/82480268: no strings/owner evidence (vslot 0x51C check; allocator-pool container dtor)
+82484300: attribute parser (CSystemCommands/COL/strupr) on sub-object at +0x290 of cTransformingCar/Truck and +0xD0 elsewhere; sub-object class unnamed, 640B
+824818D0/82481BB8: 82481BB8 is operator= of an unnamed 0xE4-byte params struct (used by InitFromPrototype of cAmmoBox/cCWWeapon/cGrenade...); 824818D0 is unnamed-class hash accumulator; no owner
+82539268/8253E3D0: asset-registry RX2 lookup (list head 82DE4FA0, sibling 82539308 not written) and MediaAccessCtrl/thread-sync queue ctor; owner files not evidenced
+8236C868: weapon hit effect (SFXWP047_Hit_UnderWater), sole caller 8236CD38 (5844B, unowned); 772B, deferred
+8245F520/8245F998: replay-stream readers for HOSTING/CONNECTING session states (cReplayBinInReader); owning net-state class not evidenced (callers 8245F670/8245F7C8 unwritten)
+82445440: generic FILETIME->wstring '%d/%m/%y' formatter; 82467AA0: replay reader for 'CNC' net state; no owner for either
+8245E1E8: loads d:\exporterout3b.bin (magic 0C0DF00D, 0x130-byte records, globals 82C623B0..B5); standalone debug loader, owner file not evidenced
+82504188: nearest local-player session to a position (GSM 82DE27E4 +0x418/+0x41C); free helper in the 8250xxxx region, owner file not evidenced, VMX dot
+825068E8: sends one of two messages (830A3478/830A3480) by flag bits at +8; owner not evidenced (near .hrep replay-log functions)
+- 8255FBF0: cScriptManager OnEndPlay (owner cScriptManager.cpp) but needs iMsgScriptManagerEndPlay _SendMsg layout + inlined lua pcall/lua_close; deferred
+- 8256EE28/8256BE60: owner ST_cFile.cpp (subtitle) but need unmodeled stream/std::wstring wrappers (sub_8261F090/826211C0/82382308; sub_8213C638 string ctor); deferred
+- 82599A58: owner cTrainingRouteData.cpp but Fun_Runtime::cParser body decompiles with unmodeled helpers (82599610/8237CC00 family); deferred
+- 825B8F30: cGlobalLight-family (cGlobalLightManager.cpp) light-colour scale; vector arg passing + fStack locals unclear; deferred
+- 826A8940 (startup.cpp): MSGS.bik loader via cFile::Open/ReadFile/AllocatePhysical, arg is index into path table 82BA6E60; helper arities (sub_8237A240/82743DF0/82742D18) unmodeled; deferred. 826A8B68 (1080 B) deferred
