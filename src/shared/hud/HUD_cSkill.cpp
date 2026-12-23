@@ -193,6 +193,22 @@ float HUD_cSkill_GetNextStepValue_823DC068(char* pThis)
     return (float)(unsigned)g_pSkillTable_82D990AC[nSkill * 5 + nStep + 0xA1];
 }
 
+// retail 823D2538 (unnamed, declared only): called with (this+0x3C, 0, 0.0f, ratio, -, -, this+0x28)
+extern void sub_823D2538(char* pObj, int n, float fA, float fRatio, int, int, char* pTimer);
+
+// retail 823DBAB8 (PROVISIONAL name): if the progress value (+0x38) has not passed the next step value and that
+// value is non-negligible (> epsilon at 820722D0), start the fill with ratio progress/step.
+void HUD_cSkill_StartStepFill_823DBAB8(char* pThis)
+{
+    float fStep = HUD_cSkill_GetNextStepValue_823DC068(*(char**)(pThis + 0x34));
+    float fProgress = *(float*)(pThis + 0x38);
+    if (fProgress <= fStep)
+    {
+        if (fabsf(fStep) > (&g_f820722DC)[-3])
+            sub_823D2538(pThis + 0x3C, 0, g_f820722DC, fProgress / fStep, 0, 0, pThis + 0x28);
+    }
+}
+
 // retail 823DC0F8 (PROVISIONAL name): float value of the table entry for this skill's current step (step + 1, wrapped to a byte).
 float HUD_cSkill_GetTableValue_823DC0F8(char* pThis)
 {

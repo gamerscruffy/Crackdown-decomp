@@ -92,7 +92,7 @@ void cAudioWheelsProfile::HandleAttributes(const RWS::CAttributePacket& attr)
 }
 
 extern void* sub_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450 (cAudioBaseProfile ctor)
-extern void* sub_82258948(void* pMem, int n); // retail 82258948 (ctor of an unnamed 0xD4-byte object)
+extern void* AudioPlatform_ParamsCtor_82258948(void* pMem, int n); // retail 82258948 (ctor of an unnamed 0xD4-byte object)
 extern void sub_82258F28(void* pObj, int a, int b); // retail 82258F28
 extern char Vtbl_82087EAC[]; // retail 82087EAC
 extern char Vtbl_82087EE4[]; // retail 82087EE4
@@ -121,7 +121,7 @@ cAudioWheelsProfile::cAudioWheelsProfile(const RWS::CAttributePacket& attr)
     for (int n = 0; n < 4; n++)
     {
         void* pMem = new((eMemType)59, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\Logic/cAudioWheelsProfile.cpp", 51) sRaw_82278EC8;
-        ((void**)(p + 0x9c))[n] = pMem ? sub_82258948(pMem, 1) : 0;
+        ((void**)(p + 0x9c))[n] = pMem ? AudioPlatform_ParamsCtor_82258948(pMem, 1) : 0;
         sub_82258F28(((void**)(p + 0x9c))[n], 1, 1);
         char* pObj = ((char**)(p + 0x9c))[n];
         *(char**)pObj = pObj + 0x5c;

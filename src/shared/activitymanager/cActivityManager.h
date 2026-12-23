@@ -27,6 +27,7 @@ public:
     // byte at +0x28) answers its vtable slot +0x0C with true for vPosition. cTeam::IsAnyoneWithinActivityVolume
     // calls it on element 0, so this element may be CD1's activity volume list rather than a persistence controller.
     bool IsPositionInside(const Fun_Runtime::Vec3& vPosition);
+    bool IsPositionInsideExcept(const Fun_Runtime::Vec3& vPosition, const void* pExclude); // retail 82136180, PROVISIONAL name
     unsigned char m_Unknown00[0x70];
     std::map<int, cNonGameBase*> m_Objects; // +0x70 PROVISIONAL name and value type: keyed by RetUniqueID
     unsigned char m_Unknown7C[0xA0 - 0x7C];
@@ -58,6 +59,7 @@ struct sPersistenceSettings
 {
     unsigned char m_Unknown00[4];
     sPersistenceSet m_aSets[3]; // +0x04, 0x30 apart
+    void DestroySlots(); // retail 82137F58, PROVISIONAL name
 };
 
 // retail 821348D8 (not decompiled): the streaming priorities for an object.
@@ -82,6 +84,8 @@ public:
 
     // retail 821319D0, PROVISIONAL name, declared only.
     bool Unknown821319D0(const Fun_Runtime::cClass& rClass);
+    // retail 82131A88 (PROVISIONAL name): when the object's class passes Unknown821319D0, runs the object's leave-renderable (flags & 0x1E) and Virtual_68 (flags & 1) hooks for the states it has entered.
+    void Unknown82131A88(::cNonGameBase* pObject, unsigned int nFlags);
 
     unsigned char m_Unknown00[0x120];
     cPersistenceController m_aPersistenceControllers[2]; // +0x120 PROVISIONAL

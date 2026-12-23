@@ -460,6 +460,29 @@ int CrowdPhysicsManager_Start_82342E58(char* pThis)
     return 1;
 }
 
+extern char Vtbl_CrowdPhysicsManager_82096B98[];  // retail 82096B98
+extern char Vtbl_CrowdPhysicsManagerBase_82096BB0[]; // retail 82096BB0 (secondary base at +0x58)
+extern char Vtbl_CrowdPhysicsBase_82080E3C[];     // retail 82080E3C
+extern char Vtbl_CrowdPhysicsBase_8208E040[];     // retail 8208E040
+extern HANDLE g_hCrowdEvent_82BAEFAC;             // retail 82BAEFAC
+
+// retail 82342DB0 - PROVISIONAL name: scalar deleting destructor of the crowd physics manager (vtable 82096B98): shuts the manager down, stops the sync thread at +0x6B5C, restores the base vtables and frees on bit 0.
+void* CrowdPhysicsManager_DeletingDtor_82342DB0(char* pThis, unsigned flags)
+{
+    *(char**)pThis = Vtbl_CrowdPhysicsManager_82096B98;
+    *(char**)(pThis + 0x58) = Vtbl_CrowdPhysicsManagerBase_82096BB0;
+    CrowdPhysicsManager_Shutdown_82342F60(pThis);
+    Fun_Runtime::cThreadManager::ShutDownThread((Fun_Runtime::cThread**)(pThis + 0x6B5C), (Fun_Runtime::cThreadSyncEvent*)&g_hCrowdEvent_82BAEFAC, true);
+    *(char**)(pThis + 0x58) = Vtbl_CrowdPhysicsBase_82080E3C;
+    *(char**)pThis = Vtbl_CrowdPhysicsBase_8208E040;
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
 // retail 82342F60 - PROVISIONAL name: shuts down the physics manager's per-run state when its active flag (+0x60) is set: resets the lists at +0x3B0, +0x80 and +0x6370, clears the flag and the byte pointed to by +0x6B54 and runs the two cleanup calls when +0x6B58 / +0x6B50 are set. Returns whether it was active.
 int CrowdPhysicsManager_Shutdown_82342F60(char* pThis)
 {
@@ -722,6 +745,32 @@ extern int g_nCrowdSlotState_82E61D34;                         // retail 82E61D3
 extern HANDLE g_hCrowdEvent_82BAEFAC;                          // retail 82BAEFAC
 extern int g_aCrowdCacheSlots_82D7C660[];                      // retail 82D7C660 (stride 0x30)
 extern void sub_82333E80(int);                                 // retail 82333E80, declared only
+
+extern float g_fCrowdPlaneLimit_82072204;                     // retail 82072204
+extern void sub_82343480(char* pManager, char* pOwner);       // retail 82343480, declared only
+
+// retail 823434E8 - PROVISIONAL name: when the point stored at (+0xA4)+4 lies in front of the plane through the three vectors at +0x130/+0x140/+0x150 (offset by +0x80) by less than the limit, clears +0x120 and queues the owner with the lazily created manager.
+void CrowdPhysicsManager_PlaneCheck_823434E8(char* pThis)
+{
+    XMVECTOR vBase = *(XMVECTOR*)(pThis + 0x130);
+    XMVECTOR vEdgeB = XMVectorSubtract(*(XMVECTOR*)(pThis + 0x140), vBase);
+    XMVECTOR vEdgeC = XMVectorSubtract(*(XMVECTOR*)(pThis + 0x150), vBase);
+    const float* pPoint = (const float*)(*(char**)(pThis + 0xA4) + 4);
+    XMVECTOR vPoint = XMVectorSet(pPoint[0], pPoint[1], pPoint[2], pPoint[3]);
+    XMVECTOR vDelta = XMVectorSubtract(vPoint, *(XMVECTOR*)(pThis + 0x80));
+    XMVECTOR vNormal = XMVector3Cross(vEdgeC, vEdgeB);
+    XMVECTOR vDot = XMVector3Dot(vDelta, vNormal);
+    if (XMVector4Greater(XMVectorReplicate(g_fCrowdPlaneLimit_82072204), vDot))
+    {
+        pThis[0x120] = 0;
+        if (g_pCrowdPhysicsManager_82DE2624 == 0)
+        {
+            void* pMem = new((eMemType)0x2F, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\Crowd/Physics/cCrowdPhysicsManager.cpp", 0xC1) char[0x6B70];
+            g_pCrowdPhysicsManager_82DE2624 = pMem ? static_cast<char*>(sub_82342C80(pMem)) : 0;
+        }
+        sub_82343480(g_pCrowdPhysicsManager_82DE2624, pThis);
+    }
+}
 
 // retail 82343600 - PROVISIONAL name: signals the crowd cache sync thread when the pool is valid and caching is active.
 void CrowdPhysicsManager_SignalSync_82343600()

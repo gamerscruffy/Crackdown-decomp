@@ -267,3 +267,58 @@ void HUD_cEnforcerRating_ShowPanel_823F19B0(char* pThis)
     }
     HUDTimerInit_824065A8(pThis + 0x3298, (unsigned)pThis, HUDTimerCallback_823F1C60, HUDTimerCallback_823F1C68, pFunc2, f1, f2);
 }
+
+// ---- constructor (retail 823EEE40) ----
+extern char Glob_820A6620[]; // retail 820A6620, source path used for the allocations
+extern void* Vtbl_820A7974[];
+extern void* Vtbl_820A7950[];
+extern char* HUDTimedElementInit_823F0478(char* pThis);
+extern void* sub_823EF680(void* pMem, char* pTimer);   // retail 823EF680 (400-ish byte rating object ctor), declared only
+extern void sub_823EF0C8(void* pMem, char* pTimer);    // retail 823EF0C8 (icon sprite ctor), declared only
+extern void sub_823F0660(); // retail 823F0660, callback
+extern void sub_824042E8(char* pTarget, int nOwner, void* pCallbackA, void* pContext, void* pCallbackB, int nA, int nB,
+                         const std::wstring* pFile, const std::wstring* pKey); // retail 824042E8, declared only
+extern void sub_82400520(char* pObj, void* pBuffer);   // retail 82400520, declared only
+extern void* sub_82381650(int nSize, int nTag, const char* pFile, int nLine);
+
+// PROVISIONAL name: constructs the enforcer rating HUD component; allocates the rating and the icon sub-objects.
+char* HUD_cEnforcerRating_Construct_823EEE40(char* pThis)
+{
+    char* pTimer = pThis + 0x28;
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    pThis[0x0C] = 1;
+    *(int*)(pThis + 0x04) = 0;
+    *(int*)(pThis + 0x08) = 0;
+    *(void***)pThis = Vtbl_820A7974;
+    *(int*)(pThis + 0x10) = 0x3f800000;
+    *(int*)(pThis + 0x14) = 0;
+    HUDTimedElementInit_823F0478(pTimer);
+    {
+        std::wstring sKey(L"enforcer_rating");
+        std::wstring sFile(L"enforcerrating");
+        typedef void (*tLoad)(char*, void*, const std::wstring*);
+        tLoad pLoad = *(tLoad*)(*(char**)pThis + 0xC);
+        pLoad(pThis, sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), &sKey);
+    }
+    void* pMem = sub_82381650(0x990, 0x33, Glob_820A6620, 0x21);
+    *(void**)(pThis + 0x68) = pMem ? sub_823EF680(pMem, pTimer) : 0;
+    char* pIcon = (char*)sub_82381650(0x990, 0x33, Glob_820A6620, 0x22);
+    if (pIcon)
+    {
+        sub_823EF0C8(pIcon, pTimer);
+        *(void***)pIcon = Vtbl_820A7950;
+        *(float*)(pIcon + 4) = 1130.0f;
+        *(float*)(pIcon + 8) = 40.0f;
+        std::wstring sKey(L"enforcer_rating.update");
+        std::wstring sFile(L"enforcerrating");
+        sub_824042E8(pIcon + 0x870, *(int*)(pIcon + 0x28), (void*)sub_823F0660, pIcon,
+                     (void*)HUD_cEnforcerRating_SetCivilianFlash_823EFA80, 0, 0, &sFile, &sKey);
+    }
+    *(char**)(pThis + 0x6C) = pIcon;
+    char aBuffer[16];
+    sub_82400520(pThis + 0x18, aBuffer);
+    sub_82400520(pThis + 0x18, aBuffer);
+    return pThis;
+}

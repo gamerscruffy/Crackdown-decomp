@@ -200,8 +200,47 @@ bool cInfo::IsInsideAnyActivityVolume() const
         Fun_Runtime::Vec3(m_vPosition[0], m_vPosition[1], m_vPosition[2]));
 }
 
-extern cInfo* sub_8215AE70(const Fun_Runtime::Vec3* pPosition);
-extern cInfo* sub_8215AF78(const Fun_Runtime::Vec3* pPosition);
+// retail 8215AE70 (PROVISIONAL name): the info whose position is nearest to *pPosition (squared distance, vsubfp + vmsum3fp)
+__declspec(noinline) cInfo* sub_8215AE70(const Fun_Runtime::Vec3* pPosition)
+{
+    cInfo* pNearest = 0;
+    double dBest = 3.4028234663852886e+38;
+    for (cInfo::cInfoMap::iterator it = cInfo::ms_Infos.begin(); it != cInfo::ms_Infos.end(); ++it)
+    {
+        cInfo* pInfo = it->second;
+        Fun_Runtime::Vec3 vInfo(pInfo->m_vPosition[0], pInfo->m_vPosition[1], pInfo->m_vPosition[2]);
+        __vector4 vDelta = __vsubfp(pPosition->m_Vector, vInfo.m_Vector);
+        float fDistSq = __vmsum3fp(vDelta, vDelta).x;
+        if ((double)fDistSq < dBest)
+        {
+            dBest = fDistSq;
+            pNearest = pInfo;
+        }
+    }
+    return pNearest;
+}
+// retail 8215AF78 (PROVISIONAL name): nearest info with non-zero size whose height is within range, by horizontal distance
+__declspec(noinline) cInfo* sub_8215AF78(const Fun_Runtime::Vec3* pPosition)
+{
+    cInfo* pNearest = 0;
+    double dBest = 3.4028234663852886e+38;
+    for (cInfo::cInfoMap::iterator it = cInfo::ms_Infos.begin(); it != cInfo::ms_Infos.end(); ++it)
+    {
+        cInfo* pInfo = it->second;
+        float fDX = pPosition->X() - pInfo->m_vPosition[0];
+        float fDZ = pPosition->Z() - pInfo->m_vPosition[2];
+        if (0.0 < (double)pInfo->m_fUnknown28 && fabsf(pPosition->Y() - pInfo->m_vPosition[1]) < pInfo->m_fUnknown2C)
+        {
+            double dDist = (double)(fDZ * fDZ + fDX * fDX);
+            if (dDist < dBest)
+            {
+                dBest = dDist;
+                pNearest = pInfo;
+            }
+        }
+    }
+    return pNearest;
+}
 
 // retail 8215B520 ("FindInfoNearest")
 cInfo* cInfo::FindInfoNearest(Fun_Runtime::Vec3 vecPosition)

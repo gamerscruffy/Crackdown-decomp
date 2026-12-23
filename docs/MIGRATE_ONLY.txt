@@ -1,0 +1,44 @@
+MIGRATE-ONLY FILES (invented names, not retail source files)
+============================================================
+Never add, polish or near-miss-fix functions in these files. When you touch a function's owner class,
+MOVE any functions that belong to it out of these files into the real owner file (delete the function and any
+now-unused externs/types from the source file in the same change). Owner evidence: source_paths.txt,
+tools/pdb_modules.py, Class::Method strings. No evidence -> leave it where it is and log docs/BLOCKED.md.
+
+Patterns (relative to src/)
+---------------------------
+shared/core/*.cpp            EVERY .cpp in this folder, except the "real owner" list below
+shared/core/HandSmall*.cpp
+shared/core/LinearFuncs*.cpp
+shared/core/*DeletingDtors*.cpp, *DeletingDestructors*.cpp, DtorBodies.cpp
+shared/script/ScriptGlue.cpp
+shared/script/ExposeTables.cpp
+shared/script/ScriptMethodExposures.cpp
+shared/script/ExposedFunctionRegistrations.cpp
+shared/fundamental/FunctorFactories.cpp
+shared/xuifrontend/XUIFE_SingletonInstances*.cpp
+shared/live/utility/LiveUpdateDtors.cpp
+Any file named Misc*.cpp
+
+shared/core/ files that are NOT migrate-only (real or probable owner files)
+---------------------------------------------------------------------------
+shared/core/Device.cpp
+shared/core/cScheduler.cpp
+shared/core/StdFileBuf.cpp
+(shared/core/cDebugConsoleCommands*.cpp: console commands are real functions but the numbered split is invented;
+ add new commands only to the existing highest-numbered file, never create new numbered files, and
+ move them into per-command owner files when the owner is evidenced.)
+
+Needs a hand check for stray foreign-class functions (not migrate-only yet)
+---------------------------------------------------------------------------
+shared/hud/base/HUD_cTimer.cpp
+shared/hud/base/HUD_cElement.cpp
+shared/input/cGameControlManager.cpp
+shared/networkgamemechanics/cNetPlayerSession.cpp
+shared/crowd/physics/cCrowdPhysicsManager.cpp
+shared/live/utility/XL_U_cRefPtr.cpp
+shared/live/statistics/XL_cStatistics.cpp
+shared/character/cBaseActionIF.cpp   (cleaned; contains only cBaseActionIF members)
+
+Rule: a file named for class X may contain only members of X. The check "no foreign-class prefixes" applies to every
+file not on this list; this list is the only place where mixed-owner files are tolerated, and only to migrate out.

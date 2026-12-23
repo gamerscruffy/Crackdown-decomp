@@ -7,6 +7,7 @@
 #include "fundamental/cString.h"
 #include "fundamental/Matrix.h"
 #include "fundamental/cClass.h"
+#include "fundamental/Memory.h"
 
 class cAudioEngineProfile
 {
@@ -41,7 +42,7 @@ public:
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioEngineProfile_cNonGameBase(*cAudioEngineProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
 extern void* sub_8226F450(void* pMem, const RWS::CAttributePacket& attr); // retail 8226F450 (cAudioBaseProfile ctor)
-extern void* sub_82258948(void* pMem, int n); // retail 82258948 (ctor of an unnamed 0xD4-byte object)
+extern void* AudioPlatform_ParamsCtor_82258948(void* pMem, int n); // retail 82258948 (ctor of an unnamed 0xD4-byte object)
 extern void sub_82258F28(void* pObj, int a, int b); // retail 82258F28
 extern char Vtbl_82087CD8[]; // retail 82087CD8
 extern char Vtbl_82087D10[]; // retail 82087D10
@@ -82,7 +83,7 @@ cAudioEngineProfile::cAudioEngineProfile(const RWS::CAttributePacket& attr)
     *(int*)(p + 0xb0) = 0;
     *(int*)(p + 0x104) = 0;
     void* pMem = new((eMemType)59, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\Logic/cAudioEngineProfile.cpp", 58) sRaw_82272AD0;
-    *(void**)(p + 0x1dc) = pMem ? sub_82258948(pMem, 2) : 0;
+    *(void**)(p + 0x1dc) = pMem ? AudioPlatform_ParamsCtor_82258948(pMem, 2) : 0;
     sub_82258F28(*(void**)(p + 0x1dc), 2, 1);
     char* pObj = *(char**)(p + 0x1dc);
     int n = g_nAudioEngineProfiles++;
@@ -149,4 +150,40 @@ void cAudioEngineProfile::HandleAttributes(const RWS::CAttributePacket& attr)
     }
     if (!Glob_82DE4FA4)
         sub_822732E8(this);
+}
+
+extern void sub_82257480(void* pObj, int n);  // retail 82257480, declared only (0xD4-byte parameter object deleting dtor)
+extern void sub_8226F5A8(void* pThis);        // retail 8226F5A8, declared only (cAudioBaseProfile dtor body)
+
+// retail 82272C80 (PROVISIONAL name): cAudioEngineProfile destructor body (base chain unmodelled: raw offsets). Resets the four vtables, destroys the parameter object (+0x1DC), frees the per-gear entries (+0x108, count at +0x180), releases the heap name string (+0x188 / len +0x198 / cap +0x19C) and runs the base destructor.
+void cAudioEngineProfile_DtorBody_82272C80(char* p)
+{
+    *(char**)(p + 0x00) = Vtbl_82087CD8;
+    *(char**)(p + 0x18) = Vtbl_82087D10;
+    *(char**)(p + 0x20) = Vtbl_82087D28;
+    *(char**)(p + 0x34) = Vtbl_82087D40;
+    if (*(void**)(p + 0x1DC) != 0)
+    {
+        sub_82257480(*(void**)(p + 0x1DC), 1);
+        *(void**)(p + 0x1DC) = 0;
+    }
+    for (int i = 0; i < *(int*)(p + 0x180); i++)
+    {
+        void*& pEntry = *(void**)(p + 0x108 + i * 4);
+        if (pEntry != 0)
+        {
+            Fun_Runtime::cMemoryBlock block(pEntry, Fun_Runtime::eMemCtorType_New);
+            block.Deallocate();
+            pEntry = 0;
+        }
+    }
+    if (*(unsigned*)(p + 0x19C) > 7 && *(void**)(p + 0x188) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0x188), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(p + 0x198) = 0;
+    *(int*)(p + 0x19C) = 7;
+    *(short*)(p + 0x188) = 0;
+    sub_8226F5A8(p);
 }

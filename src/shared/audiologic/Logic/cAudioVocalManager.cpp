@@ -139,3 +139,125 @@ void cExposedEnum_AudioEvent_Expose_82264830(cExposeObject* pThis, lua_State* L)
     ExposeSetTableNumber(pThis, L, "AUDIO_EVENT_VEHICLE_AI_HORN", 27, 18.0f);
     ExposeSetTableNumber(pThis, L, "AUDIO_EVENT_VOA_VOCAL", 21, 85.0f);
 }
+
+extern void sub_82299000(void* pPrinter, void* pLine, const char* pFmt, ...); // retail 82299000 (debug text printf)
+extern void sub_82257E20(int nSlot, unsigned nVoice, unsigned nIndex);          // retail 82257E20, declared only
+extern char Glob_82087258[];     // retail 82087258, "Vocal volume %f"
+extern char Glob_82DE239D;       // retail 82DE239D, debug display flag
+extern int Glob_82BAA58C;        // retail 82BAA58C, number of vocal slots
+extern unsigned Glob_82BAA598;   // retail 82BAA598, voice age limit
+extern int Glob_82DE2554;        // retail 82DE2554, frame counter
+extern char* Glob_82DE255C;      // retail 82DE255C, vocal slot array (0x70 bytes each)
+extern char Glob_82D75140[];     // retail 82D75140, per-index in-use flags
+extern char Glob_82D750B4[];     // retail 82D750B4, per-index voice state (2 = finished)
+extern unsigned Glob_82D75098[]; // retail 82D75098, 4 {voice, age} pairs
+
+// retail 8227CAF0 (PROVISIONAL name): per-frame vocal slot update. Frees slots whose voice finished (state 2) or that went idle, prints the volume when the debug flag is set, forwards live slots to 82257E20, then ages the four vocal voices and invalidates those older than 82BAA598.
+void cAudioVocalManager_Update_8227CAF0()
+{
+    char cDebug = Glob_82DE239D;
+    int nSlots = Glob_82BAA58C;
+    Glob_82DE2554++;
+    for (int i = 0; i < nSlots; i++)
+    {
+        unsigned* p = (unsigned*)(Glob_82DE255C + 0x10 + i * 0x70);
+        unsigned* pVoice = p - 3;
+        if (((char*)p)[9] == 0)
+        {
+            if (((char*)p)[8] == 0 && *pVoice != 0xFFFFFFF8)
+            {
+                *pVoice = 0xFFFFFFF8;
+                Glob_82D75140[*p] = 0;
+                *p = 0xFFFFFFFF;
+            }
+        }
+        else if (Glob_82D750B4[*p] == 2)
+        {
+            Glob_82D75140[*p] = 0;
+            *pVoice = 0xFFFFFFF8;
+            ((char*)p)[9] = 0;
+            *p = 0xFFFFFFFF;
+        }
+        else
+        {
+            if (cDebug != 0)
+                sub_82299000((void*)300, (void*)100, Glob_82087258, (double)((float*)p)[8]);
+            sub_82257E20(i, *pVoice, *p + 0x4A);
+        }
+        ((char*)p)[8] = 0;
+    }
+    unsigned nLimit = Glob_82BAA598;
+    for (int k = 0; k < 4; k++)
+    {
+        unsigned nAge = Glob_82D75098[k * 2] + 1;
+        Glob_82D75098[k * 2] = nAge;
+        if (nLimit < nAge)
+            Glob_82D75098[k * 2 - 1] = 0xFFFFFFF8;
+    }
+}
+
+extern void AudioPlatform_FreeBuffers_8225B800(char* pThis);  // retail 8225B800
+extern void sub_8237B1F0(void* pFileAsync);                  // retail 8237B1F0 (cFileASync dtor body), declared only
+extern char* Glob_82DE2540;      // retail 82DE2540, vocal bank object A (+0x88 entry array, +0x98 file)
+extern char* Glob_82DE2544;      // retail 82DE2544, vocal bank object B
+extern char* Glob_82DE2558;      // retail 82DE2558
+
+static __forceinline void VocalFree(void* p, Fun_Runtime::eMemCtorType t)
+{
+    Fun_Runtime::cMemoryBlock block(p, t);
+    block.Deallocate();
+}
+
+// retail 8227C208 (PROVISIONAL name): shuts the vocal manager down. Frees bank A's buffers, per-slot entries (0x30 stride) and file, then both banks, and the slot arrays (82DE255C, 82DE2558).
+void cAudioVocalManager_Shutdown_8227C208()
+{
+    AudioPlatform_FreeBuffers_8225B800(*(char**)(Glob_82DE2540 + 0x98));
+    for (int i = 0, nOff = 0; i < Glob_82BAA58C; i++, nOff += 0x30)
+    {
+        void* pEntry = *(void**)(*(char**)(Glob_82DE2540 + 0x88) + nOff);
+        if (pEntry != 0)
+        {
+            VocalFree(pEntry, Fun_Runtime::eMemCtorType_ArrayNew);
+            *(void**)(*(char**)(Glob_82DE2540 + 0x88) + nOff) = 0;
+        }
+    }
+    if (*(void**)(Glob_82DE2540 + 0x88) != 0)
+    {
+        VocalFree(*(void**)(Glob_82DE2540 + 0x88), Fun_Runtime::eMemCtorType_New);
+        *(void**)(Glob_82DE2540 + 0x88) = 0;
+    }
+    char* pFile = *(char**)(Glob_82DE2540 + 0x98);
+    if (pFile != 0)
+    {
+        sub_8237B1F0(pFile + 0x18);
+        VocalFree(pFile, Fun_Runtime::eMemCtorType_New);
+        *(char**)(Glob_82DE2540 + 0x98) = 0;
+    }
+    VocalFree(Glob_82DE2540, Fun_Runtime::eMemCtorType_New);
+    Glob_82DE2540 = 0;
+    if (Glob_82DE255C != 0)
+    {
+        VocalFree(Glob_82DE255C, Fun_Runtime::eMemCtorType_ArrayNew);
+        Glob_82DE255C = 0;
+    }
+    if (Glob_82DE2558 != 0)
+    {
+        VocalFree(Glob_82DE2558, Fun_Runtime::eMemCtorType_ArrayNew);
+        Glob_82DE2558 = 0;
+    }
+    pFile = *(char**)(Glob_82DE2544 + 0x98);
+    if (pFile != 0)
+    {
+        sub_8237B1F0(pFile + 0x18);
+        VocalFree(pFile, Fun_Runtime::eMemCtorType_New);
+        *(char**)(Glob_82DE2544 + 0x98) = 0;
+    }
+    if (*(void**)(Glob_82DE2544 + 0x88) != 0)
+    {
+        VocalFree(*(void**)(Glob_82DE2544 + 0x88), Fun_Runtime::eMemCtorType_ArrayNew);
+        *(void**)(Glob_82DE2544 + 0x88) = 0;
+    }
+    VocalFree(Glob_82DE2544, Fun_Runtime::eMemCtorType_New);
+    Glob_82DE2544 = 0;
+    Glob_82DE2540 = 0;
+}

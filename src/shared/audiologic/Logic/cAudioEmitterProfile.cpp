@@ -115,7 +115,7 @@ struct sGroup_82D722F0
 extern sGroup_82D722F0 g_a82D722F0[]; // retail 82D722F0 PROVISIONAL name
 
 struct sRaw_Obj74 { char b[0xd4]; };
-extern void* sub_82258948(void* pMem, int n); // retail 82258948 (ctor of an unnamed 0xD4-byte object)
+extern void* AudioPlatform_ParamsCtor_82258948(void* pMem, int n); // retail 82258948 (ctor of an unnamed 0xD4-byte object)
 
 // retail 82271E60
 void cAudioEmitterProfile::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -203,7 +203,7 @@ void cAudioEmitterProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             {
                 *(int*)(p + 0xec) = SwapU32(d);
                 void* pMem = new((eMemType)59, "z:\\rtw\\depts\\prog\\libraries\\shared\\audiologic\\Logic/cAudioEmitterProfile.cpp", 235) sRaw_Obj74;
-                *(void**)(p + 0x74) = pMem ? sub_82258948(pMem, *(int*)(p + 0xec)) : 0;
+                *(void**)(p + 0x74) = pMem ? AudioPlatform_ParamsCtor_82258948(pMem, *(int*)(p + 0xec)) : 0;
             }
             break;
         case 15:

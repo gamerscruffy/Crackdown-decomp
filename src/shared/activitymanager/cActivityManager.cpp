@@ -6,6 +6,8 @@
 #include "gameobjectmanager/cSpawner.h"
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "fundamental/Matrix.h"
+#include "commandprocessor/cCommandProcessor.h"
+#include "commandprocessor/cConsoleCommand.h"
 
 extern void sub_821CFDC0(void* pResult, void* pList, void* pNode); // retail 821CFDC0 (std::list erase), declared only
 
@@ -113,7 +115,7 @@ void Activity::cPersistenceController::RemovePersistingObject(cNonGameBase* pObj
 }
 
 extern void* sub_821309C0(void* pThis);  // retail 821309C0: cActivityManager constructor (declared only)
-extern void sub_82138FC8(void* pThis);   // retail 82138FC8 (declared only), run on the member at +0x2914
+extern void Activity_RegisterConsoleCommands_82138FC8(char* p);   // retail 82138FC8, defined below; run on the member at +0x2914
 
 Activity::cActivityManager* Activity::cActivityManager::ms_pActivityManager; // retail 82DE2338
 
@@ -125,7 +127,7 @@ void Activity::cActivityManager::ActivityManagerMissing()
     if (pMem)
         pManager = (cActivityManager*)sub_821309C0(pMem);
     ms_pActivityManager = pManager;
-    sub_82138FC8((char*)pManager + 0x2914);
+    Activity_RegisterConsoleCommands_82138FC8((char*)pManager + 0x2914);
     char aBuffer[16];
     typedef void (*tSlot40)(void*, cActivityManager*);
     ((tSlot40)(*(void***)pManager)[0x40 / 4])(aBuffer, pManager);
@@ -173,4 +175,116 @@ char* cActivityManager_PersistenceSettingsCtor_82137D60(char* pThis)
     sub_82138170(pSet2, 0xF, 0);
     sub_82138170(pSet2, 0xF, 1);
     return pThis;
+}
+
+// ---- debug console command registration (retail 82138FC8; run on the member at cActivityManager+0x2914 by the manager constructor path) ----
+extern void sub_82321728(void* pMgr, const void* pName, void* pCallback, int a, const void* pHelp, const void* pArgs, int b, int c); // Cmd::cConsoleCommand::Add
+extern void sub_821303E8(void* pMgr, const void* pName, const void* pHelp, const void* pArgs, int a); // retail 821303E8, declared only (registers the enable%s/disable%s command pair)
+extern char Glob_82074AA8[], Glob_82074A74[], Glob_82074420[], Glob_82074AF4[], Glob_82074AC4[];
+extern char Glob_82074B40[], Glob_82074B0C[], Glob_82074B58[], Glob_82065E90[], Glob_82074B70[];
+extern char Glob_82074B94[], Glob_82074BA8[], Glob_82074BBC[], Glob_82074BCC[];
+extern void sub_82138728();
+extern void sub_821388E8();
+extern void sub_82138828();
+extern void sub_82138A30();
+extern void sub_82138AA0();
+extern void sub_82299000();
+
+// PROVISIONAL name: registers the Activity debug console commands (nonphy_target, nonphy_type, nonphy_uid, stresstest, activity_testtype, avoffset, avsetrad, avtest, spawnpoints) on the object p
+void Activity_RegisterConsoleCommands_82138FC8(char* p)
+{
+    sub_82321728(p + 0x04, Glob_82074AA8, (void*)sub_82138728, (int)p, Glob_82074A74, Glob_82074420, 0, 0);
+    sub_82321728(p + 0x24, Glob_82074AF4, (void*)sub_821388E8, (int)p, Glob_82074AC4, Glob_82074420, 0, 0);
+    sub_82321728(p + 0x44, Glob_82074B40, (void*)sub_82138828, (int)p, Glob_82074B0C, Glob_82074420, 0, 0);
+    sub_82321728(p + 0x64, Glob_82074B58, (void*)sub_82299000, (int)p, Glob_82065E90, Glob_82074420, 0, 0);
+    sub_82321728(p + 0x84, Glob_82074B70, (void*)sub_82299000, (int)p, Glob_82065E90, Glob_82074420, 0, 0);
+    sub_82321728(p + 0x164, Glob_82074B94, (void*)sub_82138A30, (int)p, Glob_82065E90, Glob_82074420, 0, 0);
+    sub_82321728(p + 0x144, Glob_82074BA8, (void*)sub_82138AA0, (int)p, Glob_82065E90, Glob_82074420, 0, 0);
+    sub_82321728(p + 0x184, Glob_82074BBC, (void*)sub_82299000, (int)p, Glob_82065E90, Glob_82074420, 0, 0);
+    sub_821303E8(p + 0x204, Glob_82074BCC, Glob_82065E90, Glob_82074420, 0);
+}
+
+extern void sub_82130F60(void* pCommandPair); // retail 82130F60 (enable%s/disable%s pair teardown), declared only
+
+// retail 82130D90 PROVISIONAL name: unregisters the Activity console commands registered by
+// Activity_RegisterConsoleCommands_82138FC8 (reverse order; the pair at +0x204 goes through 82130F60).
+void Activity_UnregisterConsoleCommands_82130D90(char* p)
+{
+    static const int s_aBefore[] = { 0x388, 0x368, 0x348, 0x328 };
+    static const int s_aAfter[] = { 0x1E4, 0x1C4, 0x1A4, 0x184, 0x164, 0x144, 0x124, 0x104, 0xE4, 0xC4, 0xA4, 0x84, 0x64, 0x44, 0x24, 0x04 };
+    int i;
+    for (i = 0; i < 4 && Cmd::g_pCommandProcessor; ++i)
+        Cmd::g_pCommandProcessor->RemoveCommand((Cmd::cConsoleCommand*)(p + s_aBefore[i]));
+    sub_82130F60(p + 0x204);
+    for (i = 0; i < 16 && Cmd::g_pCommandProcessor; ++i)
+        Cmd::g_pCommandProcessor->RemoveCommand((Cmd::cConsoleCommand*)(p + s_aAfter[i]));
+}
+
+namespace Activity
+{
+// retail 82136180 (PROVISIONAL name): as IsPositionInside, but skips the volume pointer equal to pExclude.
+bool cPersistenceController::IsPositionInsideExcept(const Fun_Runtime::Vec3& vPosition, const void* pExclude)
+{
+    typedef bool (*tContains)(void* pVolume, const Fun_Runtime::Vec3* pPosition);
+    char* pThis = (char*)this;
+    void** pEntry = (void**)(pThis + 0x140);
+    void** pEnd = (void**)(pThis + (pThis[0x148] + 0x50) * 4);
+    while (pEntry != pEnd)
+    {
+        void* pVolume = *pEntry;
+        if (pVolume != pExclude && (*(tContains*)(*(char**)pVolume + 0xC))(pVolume, &vPosition))
+            return true;
+        pEntry++;
+    }
+    return false;
+}
+
+// retail 82136200 (PROVISIONAL name): true when any of the volume pointers at +0x140 (count byte at +0x148) answers its vtable slot +0x0C with true.
+bool cPersistenceController::IsPositionInside(const Fun_Runtime::Vec3& vPosition)
+{
+    typedef bool (*tContains)(void* pVolume, const Fun_Runtime::Vec3* pPosition);
+    char* pThis = (char*)this;
+    void** pEntry = (void**)(pThis + 0x140);
+    void** pEnd = (void**)(pThis + (pThis[0x148] + 0x50) * 4);
+    while (pEntry != pEnd)
+    {
+        void* pVolume = *pEntry;
+        if ((*(tContains*)(*(char**)pVolume + 0xC))(pVolume, &vPosition))
+            return true;
+        pEntry++;
+    }
+    return false;
+}
+
+extern void sub_821379C0(void* pSlot);
+
+// retail 82137F58 (PROVISIONAL name): runs the slot clean-up 821379C0 over the slot arrays of the three sets (order 0, 2, 1 as retail).
+void sPersistenceSettings::DestroySlots()
+{
+    char* pThis = (char*)this;
+    char* pSlot;
+    for (pSlot = pThis + 0x08; pSlot != pThis + 0x30; pSlot += 0x14)
+        sub_821379C0(pSlot);
+    for (pSlot = pThis + 0x68; pSlot != pThis + 0x90; pSlot += 0x14)
+        sub_821379C0(pSlot);
+    for (pSlot = pThis + 0x38; pSlot != pThis + 0x60; pSlot += 0x14)
+        sub_821379C0(pSlot);
+}
+}
+
+namespace Activity
+{
+void cActivityManager::Unknown82131A88(::cNonGameBase* pObject, unsigned int nFlags)
+{
+    const Fun_Runtime::cClass* pClass = pObject->m_pSpawnableClass;
+    if (pClass == 0)
+        pClass = &Fun_Runtime::cClass::ms_NullClass;
+    if (Unknown821319D0(*pClass))
+    {
+        if ((nFlags & 0x1E) != 0 && (pObject->m_nNGBFlags & 2) != 0)
+            pObject->LeaveRenderableState();
+        if ((nFlags & 1) != 0 && (pObject->m_nNGBFlags & 1) != 0)
+            pObject->Virtual_68();
+    }
+}
 }

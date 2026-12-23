@@ -826,7 +826,7 @@ extern void* StaticCall_8217A078(void*, void*, void*); // retail 8217A078
 extern void* StaticCall_8217A1D0(void*, void*, void*); // retail 8217A1D0
 extern void* StaticCall_8217A3F0(void*, void*, void*); // retail 8217A3F0
 extern void* StaticCall_821D36A0(void*, void*, int, int); // retail 821D36A0
-extern void* StaticCall_82258948(void*, int); // retail 82258948
+extern void* AudioPlatform_ParamsCtor_82258948(void*, int); // retail 82258948
 extern void* StaticCall_82711348(void*, void*, void*, int, int); // retail 82711348
 extern void* StaticCall_82A120D8(void*, void*, void*); // retail 82A120D8
 extern void* StaticCall_82A12168(void*, void*, void*); // retail 82A12168
@@ -1100,79 +1100,79 @@ void StaticInit_Call_82B0F620() // retail 82B0F620
 
 void StaticInit_Call_82B107A8() // retail 82B107A8
 {
-    StaticCall_82258948((void*)g_Data_82E4C0D8, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C0D8, 1);
     atexit(StaticDtorThunk_82B561D0);
 }
 
 void StaticInit_Call_82B107E0() // retail 82B107E0
 {
-    StaticCall_82258948((void*)g_Data_82E4C1B0, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C1B0, 1);
     atexit(StaticDtorThunk_82B56230);
 }
 
 void StaticInit_Call_82B10818() // retail 82B10818
 {
-    StaticCall_82258948((void*)g_Data_82E4C288, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C288, 1);
     atexit(StaticDtorThunk_82B56290);
 }
 
 void StaticInit_Call_82B10850() // retail 82B10850
 {
-    StaticCall_82258948((void*)g_Data_82E4C360, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C360, 1);
     atexit(StaticDtorThunk_82B562F0);
 }
 
 void StaticInit_Call_82B10888() // retail 82B10888
 {
-    StaticCall_82258948((void*)g_Data_82E4C438, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C438, 1);
     atexit(StaticDtorThunk_82B56350);
 }
 
 void StaticInit_Call_82B108C0() // retail 82B108C0
 {
-    StaticCall_82258948((void*)g_Data_82E4C510, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C510, 1);
     atexit(StaticDtorThunk_82B563B0);
 }
 
 void StaticInit_Call_82B108F8() // retail 82B108F8
 {
-    StaticCall_82258948((void*)g_Data_82E4C5E8, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C5E8, 1);
     atexit(StaticDtorThunk_82B56410);
 }
 
 void StaticInit_Call_82B10930() // retail 82B10930
 {
-    StaticCall_82258948((void*)g_Data_82E4C6C0, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C6C0, 1);
     atexit(StaticDtorThunk_82B56470);
 }
 
 void StaticInit_Call_82B10968() // retail 82B10968
 {
-    StaticCall_82258948((void*)g_Data_82E4C798, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C798, 1);
     atexit(StaticDtorThunk_82B564D0);
 }
 
 void StaticInit_Call_82B109A0() // retail 82B109A0
 {
-    StaticCall_82258948((void*)g_Data_82E4C870, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C870, 1);
     atexit(StaticDtorThunk_82B56530);
 }
 
 void StaticInit_Call_82B109D8() // retail 82B109D8
 {
-    StaticCall_82258948((void*)g_Data_82E4C948, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4C948, 1);
     atexit(StaticDtorThunk_82B56590);
 }
 
 void StaticInit_Call_82B10A10() // retail 82B10A10
 {
-    StaticCall_82258948((void*)g_Data_82E4CA20, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4CA20, 1);
     atexit(StaticDtorThunk_82B565F0);
 }
 
 void StaticInit_Call_82B11E70() // retail 82B11E70
 {
-    StaticCall_82258948((void*)g_Data_82E4E820, 1);
+    AudioPlatform_ParamsCtor_82258948((void*)g_Data_82E4E820, 1);
     atexit(StaticDtorThunk_82B567F0);
 }
 

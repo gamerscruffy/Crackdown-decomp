@@ -355,3 +355,63 @@ int* sub_82186C88(void* pNode, unsigned nIndex)
     }
     return (int*)(*(char**)(pBlock + 0x34) + nLink * 8);
 }
+
+// ---- constructor (retail 821C2608) ----
+extern void* Vtbl_820E62D4[];
+extern void* Vtbl_82083EB0[];
+extern void* Vtbl_8207FB2C[];
+extern void* Vtbl_8207FB44[];
+extern void* Vtbl_820EC59C[];
+extern void* Vtbl_82080FE0[];
+extern void* Vtbl_8207FB4C[];
+extern char Glob_8207EE70[];   // retail 8207EE70, source path
+extern int g_n82D33368;        // retail 82D33368
+extern char* sub_827133F8();   // retail 827133F8, list owner (declared only)
+extern void sub_82552BC0(char* pList, void* pWhere, void* pValue); // retail 82552BC0, std::list<>::_Insert
+extern char* sub_821E9040(void* pMem); // retail 821E9040, graph grid ctor
+extern char* sub_821EAA70(void* pMem); // retail 821EAA70
+
+// retail 821C2608 (PROVISIONAL name): cNavigationManager constructor.
+char* AI_cNavigationManager_Construct_821C2608(char* pThis)
+{
+    void* pNull = 0;
+    char* pNode = pThis + 4;
+    *(int*)(pThis + 0x10) = 0;
+    *(void***)pNode = Vtbl_820E62D4;
+    *(char**)(pThis + 8) = pNode;
+    *(char**)(pThis + 0xC) = pNode;
+    *(void***)(pThis + 0x14) = Vtbl_82083EB0;
+    pThis[0x18] = 0;
+    *(void***)pThis = Vtbl_8207FB2C;
+    *(void***)(pThis + 0x14) = Vtbl_8207FB44;
+    *(char**)(pThis + 0x20) = pThis + 0x30;
+    *(int*)(pThis + 0x44) = 0;
+    *(int*)(pThis + 0x48) = 0;
+    *(int*)(pThis + 0x4C) = 0;
+    *(int*)(pThis + 0x50) = 0;
+    *(int*)(pThis + 0x54) = 0;
+    *(char**)(pThis + 0x60) = pThis + 0x70;
+    *(int*)(pThis + 0x140) = 0;
+    char* pMemberA = pThis + 0x144;
+    *(void***)pMemberA = Vtbl_820EC59C;
+    {
+        char* pList = sub_827133F8();
+        char* pTmp = pMemberA;
+        sub_82552BC0(pList, **(void***)(pList + 4), &pTmp);
+    }
+    char* pMemberB = pThis + 0x148;
+    *(void***)pMemberA = Vtbl_82080FE0;
+    *(void***)pMemberB = Vtbl_820EC59C;
+    {
+        char* pList = sub_827133F8();
+        char* pTmp = pMemberB;
+        sub_82552BC0(pList, **(void***)(pList + 4), &pTmp);
+    }
+    *(void***)pMemberB = Vtbl_8207FB4C;
+    void* pGrid = sub_82381650(0x6EC, 0x26, Glob_8207EE70, 0x58);
+    *(char**)(pThis + 0x54) = pGrid ? sub_821E9040(pGrid) : 0;
+    void* pOther = sub_82381650(0x34, 0x26, Glob_8207EE70, 0x59);
+    *(char**)(pThis + 0x140) = pOther ? sub_821EAA70(pOther) : (char*)pNull;
+    g_n82D33368 = 100;
+    return pThis;
+}

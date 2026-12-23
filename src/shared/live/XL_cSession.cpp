@@ -951,3 +951,22 @@ char* XL_cSession_FindObject_82442658(void* pUnused, int nType)
     }
     return 0;
 }
+
+// retail 8241D068 - PROVISIONAL name: if the object at +0x1C reports ready (vtbl+8), run its vtbl+0x14 when the singleton list at +0x54 is empty, then refresh.
+void XL_cSession_Refresh_8241D068(char* pThis)
+{
+    typedef char (*tReadyVirtual)(void* pObj);
+    typedef void (*tRunVirtual)(void* pObj, void* pOut);
+    char* pObj = *(char**)(pThis + 0x1C);
+    if (((tReadyVirtual)(*(void***)pObj)[8 / 4])(pObj) != 0)
+    {
+        char* pList = *(char**)((char*)XL_SingletonInstance_82459848() + 0x54);
+        if (*(int*)(pList + 0xC) == *(int*)(pList + 0x14))
+        {
+            char aOut[16];
+            pObj = *(char**)(pThis + 0x1C);
+            ((tRunVirtual)(*(void***)pObj)[0x14 / 4])(pObj, aOut);
+        }
+        sub_8241DC90(pThis);
+    }
+}

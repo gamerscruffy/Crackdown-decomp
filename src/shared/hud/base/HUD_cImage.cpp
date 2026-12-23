@@ -139,6 +139,58 @@ void* HUDImage_Ctor_823D15D8(void* pThis)
     return pThis;
 }
 
+extern char g_Device_82D07F98[];
+extern void D3DResource_Release(void* pResource);
+extern void D3DDevice_SetVertexShader(void* pDevice, void* pShader);
+extern void D3DDevice_SetPixelShader(void* pDevice, void* pShader);
+
+// retail 823D1838 - PROVISIONAL name: releases the three D3D resources held at +0x5C (vertex buffer; also clears the device's
+// bound-VB state), +0x60 (vertex shader) and +0x64 (pixel shader); the shaders are unbound from the device first.
+__declspec(noinline) void HUDImage_ReleaseResources_823D1838(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x5C) != 0)
+    {
+        char* pDev = *(char**)(g_Device_82D07F98 + 4);
+        *(void**)(pDev + 0x2D14) = *(void**)(p + 0x5C);
+        *(unsigned long long*)(pDev + 0x10) |= 0x80000ULL << 0;
+        D3DResource_Release(*(void**)(p + 0x5C));
+        *(void**)(p + 0x5C) = 0;
+    }
+    if (*(void**)(p + 0x60) != 0)
+    {
+        D3DDevice_SetVertexShader(*(void**)(g_Device_82D07F98 + 4), *(void**)(p + 0x60));
+        D3DResource_Release(*(void**)(p + 0x60));
+        *(void**)(p + 0x60) = 0;
+    }
+    if (*(void**)(p + 0x64) != 0)
+    {
+        D3DDevice_SetPixelShader(*(void**)(g_Device_82D07F98 + 4), *(void**)(p + 0x64));
+        D3DResource_Release(*(void**)(p + 0x64));
+        *(void**)(p + 0x64) = 0;
+    }
+}
+
+// retail 823D2728 - PROVISIONAL name: uploads the object's two pixel shader constant blocks (+0x88: 4 registers from c0, +0x68: 2 registers from c16).
+void HUDImage_SetPixelConstants_823D2728(void* pThis)
+{
+    char* p = (char*)pThis;
+    D3DDevice* pDevice = *(D3DDevice**)(g_Device_82D07F98 + 4);
+    pDevice->SetPixelShaderConstantF(0, (const float*)(p + 0x88), 4);
+    pDevice->SetPixelShaderConstantF(0x10, (const float*)(p + 0x68), 2);
+}
+
+// retail 823D3650 - PROVISIONAL name: uploads vertex constants (+0x70 -> c0..c3, +0xB0 -> c4..c7), one pixel constant (+0xF0 -> c0) and a pixel shader bool (+0x100).
+void HUDImage_SetConstants_823D3650(void* pThis)
+{
+    char* p = (char*)pThis;
+    D3DDevice* pDevice = *(D3DDevice**)(g_Device_82D07F98 + 4);
+    pDevice->SetVertexShaderConstantF(0, (const float*)(p + 0x70), 4);
+    pDevice->SetVertexShaderConstantF(4, (const float*)(p + 0xB0), 4);
+    pDevice->SetPixelShaderConstantF(0, (const float*)(p + 0xF0), 1);
+    pDevice->SetPixelShaderConstantB(0, (const BOOL*)(p + 0x100), 1);
+}
+
 extern int sub_823D0FD0(void* pThis, int nA, int nB); // retail 823D0FD0
 
 // retail 823FC500 - PROVISIONAL name: sums the counts of the three sub-batches (+0x2F0, +0x18C, +0x28) while the object is enabled; each later batch starts after the earlier count (24 bytes per entry).

@@ -47,3 +47,29 @@ void cResourceHelper_Update_821327D8(char* pThis)
         }
     }
 }
+
+extern void sub_821326B0(char* pThis);
+
+// retail 821328A8: PROVISIONAL name; same as _Update_821327D8 but polls resource key 1 and requests via 821326B0
+void cResourceHelper_Update_821328A8(char* pThis)
+{
+    if (*(char**)(pThis + 0x98) != 0)
+    {
+        void** pSub = (void**)(*(char**)(pThis + 0x98) + 0x18);
+        void** pVtbl = (void**)*pSub;
+        unsigned int nState = ((unsigned int (*)(void*, int))pVtbl[1])(pSub, 1);
+        switch (nState)
+        {
+        case 0:
+            sub_821326B0(pThis);
+            return;
+        case 6:
+        case 7:
+        case 8:
+            ((void (*)(void*, int, int))pVtbl[0])(pSub, 1, 0);
+            return;
+        default:
+            break;
+        }
+    }
+}
