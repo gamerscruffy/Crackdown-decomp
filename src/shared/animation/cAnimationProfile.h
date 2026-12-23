@@ -71,4 +71,14 @@ public:
     std::map<int, sAnimResource> m_aAnims[2];      // 0x40
 };
 
+// PROVISIONAL name: base of the cProfileData* attribute parsers (vtable retail 820E69FC; both slots pure). Its constructor
+// (retail 82213AC8) seeds entry 0 of both entry maps with 0x3E9.
+class cProfileData
+{
+public:
+    cProfileData(cAnimationProfile& profile); // retail 82213AC8
+    virtual void Unknown00() = 0;
+    virtual void HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) = 0;
+};
+
 #endif // CANIMATIONPROFILE_H

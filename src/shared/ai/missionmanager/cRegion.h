@@ -20,7 +20,8 @@ public:
     int m_nUnknown1C;
     int m_nUnknown20;
     int m_nUnknown24;
-    std::vector<Fun_Runtime::cStringc> m_Data[4]; // +0x28
+    typedef std::vector<Fun_Runtime::cStringc, Fun_Runtime::cAllocator<Fun_Runtime::cStringc, (eMemType)38> > tDataList; // retail allocator type 0x26
+    tDataList m_Data[4]; // +0x28
 };
 
 #endif // CREGION_H

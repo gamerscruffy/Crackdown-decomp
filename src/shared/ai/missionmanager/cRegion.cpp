@@ -24,7 +24,7 @@ void cRegion::AddDataToRegion(int nType, const char* pName)
 
 void cRegion::RemoveDataFromRegion(int nType, const char* pName)
 {
-    for (std::vector<Fun_Runtime::cStringc>::iterator it = m_Data[nType].begin(); it != m_Data[nType].end(); ++it)
+    for (tDataList::iterator it = m_Data[nType].begin(); it != m_Data[nType].end(); ++it)
     {
         if (strcmp(it->c_str(), pName) == 0)
         {

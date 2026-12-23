@@ -13,6 +13,7 @@ public:
     cRooftopRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5, int n6); // retail 822084E0
 
     void InitRace();                                                      // retail 82208908
+    void UpdateRace();                                                    // retail 82208E90 PROVISIONAL name (no direct callers: virtual in retail)
 
     unsigned char m_Unknown0D0[0xDC - 0xD0];
     unsigned char m_Unknown0DC[0x180 - 0xDC];

@@ -96,7 +96,38 @@ void cClump::ShutdownGraphics(unsigned char nLOD)
 
 // retail 8239FFB8, PROVISIONAL name, declared only: walks a mesh's command buffer, counting the draw
 // packets that need alpha blending and those that do not.
-void CountAlphaPackets(void* pMesh, int* pnAlpha, int* pnOpaque);
+extern int sub_82939BF0(unsigned int* pPacket);              // retail 82939BF0 (packet type query)
+extern int sub_829399F0(unsigned int* pPacket, int nQuery);  // retail 829399F0 (packet value query)
+void CountAlphaPackets(void* pMesh, int* pnAlpha, int* pnOpaque)
+{
+    unsigned int nCursor = (unsigned int)pMesh + 0x7F;
+    unsigned short* pEnd = *(unsigned short**)((char*)pMesh + 8);
+    for (;;)
+    {
+        unsigned int* pPacket = (unsigned int*)(nCursor & 0xFFFFFFF0);
+        if (pPacket != 0)
+        {
+            bool bAlpha = false;
+            if ((*pPacket & 0x400000) != 0)
+            {
+                int nType = sub_82939BF0(pPacket);
+                int nValue = sub_829399F0(pPacket, 0x68);
+                if (nType == 0x10001 || nType == 0x70006 || nValue > 0)
+                    bAlpha = true;
+            }
+            if (bAlpha)
+                *pnAlpha = *pnAlpha + 1;
+            else
+                *pnOpaque = *pnOpaque + 1;
+        }
+        unsigned short* pNext = (unsigned short*)(pPacket[7] + (unsigned int)pPacket);
+        if ((*pPacket & 0x200000) != 0)
+            pNext = (unsigned short*)((unsigned int)*pNext + (unsigned int)pNext);
+        if (pEnd <= pNext)
+            return;
+        nCursor = (unsigned int)pNext + 0xF;
+    }
+}
 
 // retail 823A00A8 (PROVISIONAL name): caches in each frame's flags which of its meshes have alpha or
 // opaque packets (meshes 0, 2 and 3; mesh 1 is not looked at).

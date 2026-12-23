@@ -1214,3 +1214,55 @@ void RooftopRace_OnRaceStart_8220B018(char* pThis)
         }
     }
 }
+
+extern unsigned int sub_82209350(cRooftopRaceMission* pMission); // retail 82209350 (PROVISIONAL: number of checkpoints in the vector at +0xD8)
+extern void RooftopRaceCheckPoint_UpdateFade_8220CC48(char* pThis, float fSoundArg);
+
+typedef void (*tRaceStateFn)(cRooftopRaceMission* pThis, float fDelta);
+
+// retail 82208E90 - PROVISIONAL name: per-tick update. Steps the race clock (+0x128), runs the state handler selected by +0xD0
+// through vtable slots 0x84/0x8C/0x94/0x9C/0xA4/0xAC, then fades every checkpoint in the vector at +0xD8.
+void cRooftopRaceMission::UpdateRace()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    float fOld = *reinterpret_cast<float*>(pThis + 0x128);
+    int nValue = *reinterpret_cast<int*>(*reinterpret_cast<char**>(g_pUnknown82DE2674 + 0x274) + 0x20);
+    float fNow = static_cast<float>(nValue) * 0.001f;
+    *reinterpret_cast<float*>(pThis + 0x128) = fNow;
+    float fDelta = fNow - fOld;
+    char* pVtable = *reinterpret_cast<char**>(this);
+    int nState = *reinterpret_cast<int*>(pThis + 0xD0);
+    if (nState == 0)
+    {
+        (*reinterpret_cast<tRaceStateFn*>(pVtable + 0x84))(this, fDelta);
+    }
+    else if (nState == 1)
+    {
+        (*reinterpret_cast<tRaceStateFn*>(pVtable + 0x8C))(this, fDelta);
+    }
+    nState = *reinterpret_cast<int*>(pThis + 0xD0);
+    if (nState == 2)
+    {
+        (*reinterpret_cast<tRaceStateFn*>(pVtable + 0x94))(this, fDelta);
+    }
+    else if (nState == 3)
+    {
+        (*reinterpret_cast<tRaceStateFn*>(pVtable + 0x9C))(this, fDelta);
+    }
+    else if (nState == 4)
+    {
+        (*reinterpret_cast<tRaceStateFn*>(pVtable + 0xA4))(this, fDelta);
+    }
+    else if (nState == 5)
+    {
+        (*reinterpret_cast<tRaceStateFn*>(pVtable + 0xAC))(this, fDelta);
+    }
+    for (unsigned int i = 0; i < sub_82209350(this); ++i)
+    {
+        char* pCheckPoint = (*reinterpret_cast<char***>(pThis + 0xD8))[i];
+        if (pCheckPoint)
+        {
+            RooftopRaceCheckPoint_UpdateFade_8220CC48(pCheckPoint, fDelta);
+        }
+    }
+}

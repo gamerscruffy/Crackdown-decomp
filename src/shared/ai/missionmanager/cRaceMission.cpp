@@ -228,3 +228,101 @@ void RaceMission_AddTextLine_821FE8A0(char* pThis, const wchar_t* pText)
     if (nNext >= 10)
         *(int*)(pThis + 0xA00) = 0;
 }
+
+extern const wchar_t* sub_82381F28(int nStringId);        // retail 82381F28 (localised string lookup)
+extern void sub_823DE0B0(const std::wstring& rText);      // retail 823DE0B0 (HUD set-text-and-start-timer; HUD_cTimer.cpp models it with std::string)
+extern unsigned char* g_pUnknown82DE2674;                 // retail 82DE2674
+
+// retail 821FE900 (PROVISIONAL name): formats localised string 0x60F with the four arguments into the current text slot,
+// shows it on the HUD and advances the ring counter (+0xA00). Also stores the current time at +0xA10 and 4.0f at +0xA14.
+// The retail float argument (f1) is passed through the varargs as an int.
+void RaceMission_ShowTextLine_821FE900(char* pThis, int nArg2, int nArg3, int nArg4, double fArg, int nArg5)
+{
+    int nTime = *reinterpret_cast<int*>(*reinterpret_cast<unsigned char**>(g_pUnknown82DE2674 + 0x274) + 0x20);
+    *(float*)(pThis + 0xA14) = 4.0f;
+    *(float*)(pThis + 0xA10) = (float)nTime;
+    wchar_t* pSlot = (wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100);
+    wsprintfW(pSlot, sub_82381F28(0x60F), nArg2, nArg3, (int)fArg, nArg5, 0);
+    {
+        std::wstring sText(pSlot);
+        sub_823DE0B0(sText);
+    }
+    int nNext = *(int*)(pThis + 0xA00) + 1;
+    *(int*)(pThis + 0xA00) = nNext;
+    if (nNext > 9)
+        *(int*)(pThis + 0xA00) = 0;
+}
+
+extern float g_f820722D0;   // retail 820722D0 (0.001f)
+extern float g_f820722DC;   // retail 820722DC (0.0f)
+extern void sub_82257E20(int nA, int nB, float fA, int nC);
+
+// retail 821BC2B8 (PROVISIONAL name): time left on the {start tick, duration} float pair at +0xA10 (clamped at zero elapsed).
+float RaceMission_GetTextTimeLeft_821BC2B8(float* p)
+{
+    float fElapsed = ((float)*reinterpret_cast<int*>(*reinterpret_cast<unsigned char**>(g_pUnknown82DE2674 + 0x274) + 0x20) - p[0]) * g_f820722D0;
+    float fLimit = g_f82BAB4F8;
+    if (fLimit > fElapsed)
+        return p[1] - fLimit;
+    return p[1] - fElapsed;
+}
+
+// retail 821FEB38 (PROVISIONAL name): shows the seconds-left text (strings 0x612 / 0x613) in slot 0; false once the time has run out.
+bool RaceMission_ShowCountdownText_821FEB38(char* pThis)
+{
+    *(int*)(pThis + 0xA00) = 0;
+    int n = (int)RaceMission_GetTextTimeLeft_821BC2B8((float*)(pThis + 0xA10));
+    if (n >= 1)
+    {
+        wsprintfW((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100), sub_82381F28(0x612), n);
+        {
+            std::wstring sText((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100));
+            sub_823DE0B0(sText);
+        }
+        *(int*)(pThis + 0xA00) = 1;
+        return true;
+    }
+    if (n >= 0)
+    {
+        wsprintfW((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100), sub_82381F28(0x613));
+        {
+            std::wstring sText((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100));
+            sub_823DE0B0(sText);
+        }
+        *(int*)(pThis + 0xA00) = 1;
+        return true;
+    }
+    return false;
+}
+
+// retail 821FE9E8 (PROVISIONAL name): as 821FEB38 with strings 0x610 / 0x611, plus a tick sound (0x37 on each new second, 0x38 at zero).
+bool RaceMission_ShowCountdownSound_821FE9E8(char* pThis)
+{
+    *(int*)(pThis + 0xA00) = 0;
+    int n = (int)RaceMission_GetTextTimeLeft_821BC2B8((float*)(pThis + 0xA10));
+    if (n >= 1)
+    {
+        wsprintfW((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100), sub_82381F28(0x610), n);
+        {
+            std::wstring sText((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100));
+            sub_823DE0B0(sText);
+        }
+        if (*(int*)(pThis + 0xA04) != n)
+            sub_82257E20(-1, 0x37, g_f820722DC, 0);
+        *(int*)(pThis + 0xA04) = n;
+        *(int*)(pThis + 0xA00) = 1;
+        return true;
+    }
+    if (n >= 0)
+    {
+        wsprintfW((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100), sub_82381F28(0x611));
+        {
+            std::wstring sText((wchar_t*)(pThis + *(int*)(pThis + 0xA00) * 0x100));
+            sub_823DE0B0(sText);
+        }
+        sub_82257E20(-1, 0x38, g_f820722DC, 0);
+        *(int*)(pThis + 0xA00) = 1;
+        return true;
+    }
+    return false;
+}

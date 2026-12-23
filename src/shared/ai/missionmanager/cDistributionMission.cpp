@@ -113,3 +113,38 @@ void AI_cDistributionMission_TryFillOnce_822043A8(char* pThis)
     if (pThis[0xF8] == 0 && AI_cDistributionMission_TryAddEntry_82204550(pThis) == 0)
         pThis[0xF8] = 1;
 }
+
+// ---- destructor body ----
+#include "script/cScriptHost.h"
+#include "ai/aieventmanager/cAIEventManager.h"
+extern int g_i_82DE403C;                  // retail 82DE403C (cScriptManager instance)
+extern void sub_822041D8(void* pThis);
+extern void sub_8220F338(void* pContainer);   // retail 8220F338 (container clear)
+extern void sub_82201348(void* pThis);        // retail 82201348 (cMission destructor body)
+
+// retail 82204008 - PROVISIONAL name: cDistributionMission destructor body (vtable stores at +0x00/+0x14/+0x1C/+0x24/+0xD0 not modelled).
+// Terminates the script instance table, releases the event subscription (+0xFC) and the +0xE4 buffer, clears the +0xD4 container,
+// then runs the cMission destructor.
+void Dtor_82204008(void* pObject)   // name kept to match the extern in DeletingDestructors.cpp
+{
+    char* pThis = static_cast<char*>(pObject);
+    int nScriptMgr = g_i_82DE403C;
+    if (nScriptMgr != 0 && *(int*)(nScriptMgr + 0x4AC) != 0)
+        reinterpret_cast<cScriptHost*>(pThis)->TerminateInstanceTable(*(lua_State**)(nScriptMgr + 0x4AC));
+    if (pThis[0xF9] != 0)
+    {
+        sub_822041D8(pThis);
+        *(cAIEventSubscription**)(pThis + 0xFC) = g_pAIEventManager->Unsubscribe(*(cAIEventSubscription**)(pThis + 0xFC));
+        pThis[0xF9] = 0;
+    }
+    if (*(void**)(pThis + 0xE4) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pThis + 0xE4), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(pThis + 0xE4) = 0;
+    *(int*)(pThis + 0xE8) = 0;
+    *(int*)(pThis + 0xEC) = 0;
+    sub_8220F338(pThis + 0xD4);
+    sub_82201348(pThis);
+}

@@ -1,7 +1,8 @@
-# HANDOFF (S174)
-Status: 5007 functional / 13414 matched / 10038 todo. Last full build green (14684 match, 4907 diff).
+# HANDOFF (S175)
+Status: 5036 functional / 13423 matched / 10000 todo. Last full build green (14692 match, 4936 diff; work/build_b3.txt).
 Registered names must equal the C++ symbol (`sub_ADDR` for free fns, `Class::Method` for members) or runbuild shows 0/0.
-Next family: deferred >600 B parsers in `cAudioMusicText.cpp` (8227F318 entry reader, 8227FEF8, 8227ECC8); style = raw-offset like sub_8227F118. FindSoundByName = AudioPlatform_FindSoundByName_82258440.
-Then: unblock docs/BLOCKED.md entries with evidenced owners (cFile inline 821C0A40, std::string 8220B870).
-Remaining todos are mostly VMX/float, Havok (no owner files), std/CRT, virtual-base ctors, unevidenced owners.
-Recipe: tools/todo.py LO HI -> fn.py -> write in owner file -> compile_one.py -> work/reg.py -> work/runbuild.py --all --update > work/build_X.txt (bg, sleep, tail -3).
+Done S175: cCommonAnimProfile ctors (+82224708), cProfileData base, camera funcs, UpdateRace, cRaceMission text helpers, Dtor_82204008, CountAlphaPackets, cAudioMusicText helpers.
+Next family: ready candidates in work/unblock2.txt: 82369578/823691A0 (cWeapon.cpp, make extern sub_8237DAB8 int), 82553D10 (SG_X_cDevice.h iterator +4 offset).
+Then: rooftop 82209780 using work/rooftop_helpers.txt (needs 82DE23CC hash-map class modelled); 821638E8/82163748 (kaimskel/rsaibigfiledatareader.cpp, blocked on callees).
+Remaining todos are mostly VMX/float, Havok (no owner files), std/CRT, virtual-base ctors, unevidenced owners; owner scans (work/next_candidates*.txt) found few clean ones.
+Recipe: tools/todo.py LO HI -> fn.py -> write in owner file -> compile_one.py -> work/reg.py -> work/runbuild.py --all --update > work/build_X.txt (bg, tail -3).

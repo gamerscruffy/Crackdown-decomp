@@ -134,7 +134,6 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 82397BB0 (cGameBasePrototype ctor, size 0xC8: +0xA0 array of 10 floats from DAT_82c3e5a8): needs 82397C80 (todo, LOD loader on the +0x70 sub-struct) and the +0x80 attribute name string; not written.
 - 82488CD8 cDynamicBody prototype HandleAttributes (1468 B): ~12 cases over unmodeled prototype fields +0x180..+0x1B8 (cDynamicBodyPrototype layout unknown); needs a dedicated session.
 - 82397C80 (called by cGameBasePrototype ctor 82397BB0): 540 B, std::string/cStringc temporaries, RX2/proptd lookups, several unmodeled callees (821EBAB8, 82712858, 82AB*, 8213B*); blocks 82397BB0.
-- 8247D290 (cCharacterPickup init-from-prototype, 48 B): needs cCharacterPickup to derive cPhantomBody->cGameBase; cPhantomBody is only a local stub in 4 cpps (no header). Model cPhantomBody.h first (size/base), then this and 8247D5A8..8247D698.
 - 8247D698 (cCharacterPickup init, 580 B): physics callees 8294E030/82317F80/829887F8/8298CFB8/82981E40, unmodelled vtable slot 0x1BC and a physics-body vtable call; blocked until the physics body type is modelled.
 - 82532788 (cTeleporterDoor? method, this+0x8f4 test): callees 82521990/82520EE0/82520E48 unmodeled
 - 82533368 (cTeleporterDoor method, singleton 82DE2678 + callees 82390EF0/823913D0): callees unmodeled
@@ -151,8 +150,6 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 8226F648 cAudioBaseProfile handler: cString/std::string assign + cMemoryBlock helpers unmodelled; skipped (S170)
 - cProfileData*/cAnimationProfile handlers (8223B6B0, 82213E88, ...): need std::map<int,...>::operator[] 82248B30 + setters 82214A80/82214AE8 (animation profile module unmodelled); skipped (S170)
 - 8238E390 zone base attribute handler (shared by cJammerZone/cRollItGoalZone): base class unnamed + 8213BB60 matrix reader unmodelled; skipped (S170)
-8235E0B0 cCWHeavyWeapon handler: needs cString/assign helpers (8213C638/8213C1C0/8213BFF8)
-82355850 cEquipment handler: case 3 needs cString/assign helpers (8213C638/8213C1C0/8213BFF8) + 82355488
 825B6F48 cTracers handler: std::vector<0x50> helpers 825FA438/8239D8F8/825F5CD0 unmodelled
 824B14C0 cSixWheelerProfile handler: trailing RWS::_SendMsg 82710498 unmodelled
 8229C500 cCwTransCharacter handler: virtual-slot dispatch switch (slots 0x38-0x44), skipped
@@ -313,7 +310,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 823C8C78 cGangInfo::cGangInfo(int) (1016 B, 255 insns): initialises ~8 unmodelled sub-objects (embedded list +4, 2 vtable'd members +0x14/+0x1c, 3 cStrings, 7-entry and 24-entry struct arrays, civilian/enforcer tables to 0x2FB0); needs the cGangInfo.h member structs modelled first, then a dedicated session.
 - 823CD098 cGangManager ctor (356 B): bases cScriptHost+cNetRoleObject(+0x20) plus a debug-page-handler-like base at +0x78 (vtables 82083EB0/820A519C) registered via 821399A0 (std::map<int,..>::insert on global 82DE3FB4, key 5); that map type and base are unmodelled (same gap as cAiTimerManager). Rest is CreateGangs + 21 cBossInfo (0xB0, cGangManager.cpp:254) + g_82DE27F4=this.
 - 823CD820/823CD8B8: vtable 820A519C slots 2/3 of the base at cGangManager+0x78 (owns m_Gangs/m_BossInfos at its +0x08/+0x48); each calls vslot 0/1 of (element+0x1C) with one arg for every boss info then every gang. Base class and the +0x1C sub-object (cGangInfo/cBossInfo vtables at +0x14/+0x1C) unmodelled; model that base with the cGangManager ctor 823CD098.
-- 82396F38 (cGameBase.cpp, 444 B): wide-string name search over per-model-index (0x340 stride) part tables at obj+0x170 returning (obj,index) pair; needs the model/part-table structs (+0x320/+0x330/+0x331, 0x70-stride entries) modelled first.
 - 82397C80 (cGameBase.cpp, 540 B): RWS attribute-cursor + .anm/_lod/shad name building; needs cGameBase model-load structs and sub-calls 821EBAB8/823A3FF8 modelled first.
 - 823EDD10 (HUD_cMap.cpp, 140 B): needs 823EE0B8 (boss lookup) and 823EDB58 plus the virtual at +0x44 modelled; HUD map class layout (0x4F8) unmodelled.
 - 82476490 (cNetPlayer.cpp, 132 B) and 8243F5C0 (cAchievementSetCache.cpp, 128 B): operate on unmodelled net-message/achievement structs; need those types before writing.
@@ -461,7 +457,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 82507368-8250A998 (skill/pos/tyre debug console commands, 8250xxxx): need cPlayer secondary-base (this-0xAB8, +0x994 link) and its virtuals (+0xC4,+0xE4,+0x4C4) modeled; 82480128-82480208: unnamed 8248xxxx container/vtable dtors with no owner evidence.
 - 8250A870/8250A998 (tyre blow/inflate): inline wstring (cString::Format temp) + vehicle part virtuals.
 - 8250F798 (gang boss alive multiplier cmd): clamp constants 820ED4C0/820ED510/820722CC table and gang array 830A5B98 not modeled.
-- 82516690 (cVehicleSlotManager.cpp resize w/ FunMalloc/FunRealloc + float clamp): class cVehicleSlotManager not modeled; 82516790/825168A0 slot-list helpers undone.
 - 8251A0D0 (prop light attach, inline per-frame slot array 0x340 stride + 82396F38 out-struct): cProp light layout unmodeled.
 - 82536EF0 (replay per-client read wrapper over cReplayBinIn at +4, inline assert 'Client %d attempted to read data intended for client %d'): wrapper class unmodeled; needs 82536DE8 first.
 8253A808: cResourceCache slot-array alloc; sub_82381650/82380E50 arities conflict with existing externs (cNetProp/cPlayerSession), 8253A0D8 unmodeled
@@ -641,7 +636,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 82469050 (456 B): sync entry per-frame update with several vtable calls whose args are lost in the decompile (needs asm pass)
 82468310 (380 B): clock-offset sampler copying a ring buffer (+0x300 vector) into a stack array, sorting via 82470180; inlined modulo/trap logic
 82469218 (572 B): per-slot sync send with tick-as-float timing and vtable slots 0x30/0x3C; deferred (>500 B, typing unclear)
-82469BF8 (288 B): cSyncManager sorted-list insert (this, pNode); cSyncManager.cpp declares it as 1-arg extern and 3 callers (ReceiveType25/26/28) would need the 2nd arg (r4 passthrough) before it can be defined
 824694D8 (456 B): sync entry list sweep with inlined intrusive-list unlink + pool return; msg buffer (5 B, type 0xD) layout unclear
 82468010 (464 B): comm message dispatcher switch on type (9/10/0x18-0x1C), calls blocked 82468310 and 8246C5A8 with unclear args
 8246BFA0 (300 B): builds a 0xA000-byte stack buffer message (type 0x1C) via cSyncManager::WriteRecord; large frame, deferred
@@ -957,7 +951,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 8231D9D8, 8231BC58 (std::string/locale internals), 823030D8, 82317868: no owner; skipped.
 - 822A1C38: loop over 10 effect slots calling unmodeled 825E3F38 and refcount release 822052C8; skipped.
 - 822A4868: function-local static cRandGen (atexit guard) float rand; skipped.
-- 822A5CB0: 823577A0 arity conflicts with cMoveAgent.cpp decl (1 vs 2 args); needs reconciliation before writing.
 - 822A8ED8 (alloc via 82d1aee8 vtable + unmodeled stack structs), 822B08C0 (needs class-descriptor global 83098230 + owner class): skipped.
 - 822BB838, 822BE060, 822BE368, 822C34C0: stack structs / multi-base dtors unmodeled; skipped.
 - 823909B0: std::uninitialized_copy instantiation for 0x40-byte element; skipped.
@@ -978,7 +971,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 821C2608: cNavigationManager multi-base ctor
 - 823434E8: VMX plane test (cCrowdPhysicsManager)
 - 82348138: damage-morph apply on char (+0x170 of this+4; callees 823A3620/823A0580/823A0430 undeclared, owner class not cDamageMorphManager)
-- 82396F38: cGameBase wide-string lookup over wheel/morph slots with 0x100 stack buffer; deferred
 - 824CCA98: cLandVehicle VMX wheel-distance test
 - 82599120: cRouteData VMX normalize
 - 0x8270-0x8273 small fns: D3D/XDK lib glue and STL fill/copy templates, ownerless
@@ -1037,7 +1029,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 82618FC0: std::wstring members (XUIFE ctor) - blocked on STL.
 - XUI frontend 8262xxxx-826Axxxx: all use stack cString/cMemoryBlock temporaries + XUI observer thunks (e.g. 82679D28) - blocked as a family.
 - 825758F8: TargetMarker-related ctor, unmodeled class (8257B2C0 base) - deferred.
-- 8255FBF0: inlined Lua stack ops + RWS msg stack temp - deferred.
 - 82564E10: Lua binding helper with inlined stack ops/settable and unnamed vcalls (slots 4/8 on unmodeled class) - deferred.
 - 8256BE60: std::map head alloc + wstring paths (subtitle load) - blocked on STL.
 - 82554D48 (ReflectionBHF.dds loader): no evidenced owner file (shared globals 82DE4018/401C, D3D glue) - left todo.
@@ -1088,7 +1079,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 82148D58 (cDamageEvent ctor): member link at +0x40 (vtbl 8207B734 into source+0x20 list) and 3 vec/stack params need modeling; deferred
 - 821448E8: 'Debug Spawn' console-style status message; no owner class evidenced
 822D34B8 (stride-0x30 loop calling 829A35D0, unknown callee/owner), 822D9980 (unmodeled)
-822DCC50 (needs sub_823577A0(this,obj) 2-arg; cMoveAgent declares 1-arg, one arity per address)
 822D0C18 (5x6 grid teardown with inlined cMemoryBlock free + 8294E7F0, deferred)
 822D33E8 (scalar-deleting dtor of unmodeled multi-base cNonGameBase subclass w/ CEventId at +0x41C/+0x424)
 822DE870 (VMX vmsum3fp128 length check + 8221A918 call, deferred)
@@ -1131,7 +1121,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 822F4CD8: VMX vector math, skipped
 - 822F8750: VMX, skipped
 - 822F8A40: VMX, skipped
-- 822DCC50: unmodeled owner class (+0x8C holder, +0xA0 sub), 822D0C18 / 822D34B8: no owner evidence
 - 822DE870: VMX, skipped
 - 822E5D70: VMX (v127 save), 822E7B48: >500 B w/ VMX callees, deferred
 - 822E7138: VMX (vsubfp/vmsum3fp128) nearest-link search, skipped
@@ -1400,7 +1389,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 8215CFC0/8215D008: factory + ctor of an unnamed cNetRoleObject-derived class (size 0x180), name unevidenced
 - 823434E8: VMX plane test (cCrowdPhysicsManager)
 - 82348138: vehicle damage morph apply (callees 823A3620/823A0580/823A0430 unnamed, 3 float consts, owner class unevidenced); 82166368/821C2608 cMemoryBlock/list
-- 82396F38: sret body-part name lookup (wchar->char name, loop over 0x340-stride damage slots), body types unmodeled; hint cGameBase.cpp only
 - 82334C98: crowdCacheRTW init, 3 unnamed callees, class unmodeled
 - 8229EC68: cCharacter init step (sret result, 5 unnamed callees, AddListener x3 pattern); deferred >3 unknown callees
 - 823BD270: RWCommandBuffer load (uncompress + cMemoryBlock), 736 B
@@ -1473,7 +1461,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 822B6E60 (524B cCharacterInterface SetCharacter): inlined intrusive weak-ref list idiom (vtbl 820E5958) with unmodelled layout
 823434E8 (280B cCrowdPhysicsManager): VMX plane test + singleton create; not representable
 8231D9D8/8231BC58/8231CDB8/8231F308 (Memory.cpp hits): STL basic_string/vector allocate instantiations, no owner file
-82396F38 (444B cGameBase bone/model-part lookup by name): unmodelled GOM/model layout (0x340 stride, +0x330 counts)
 82419108 (328B XL_cPreference): std::list<> _Insert + inlined wstring/string temporaries, unmodelled
 824CCA98 (272B cLandVehicle wheel-proximity test): VMX vmsum3fp128 + unmodelled layout
 82428EC0 (340B XL_cStatistics): virtual-inheritance callback object ctor (vtbls 820ACAC8/820ACECC), class unmodelled
@@ -1647,8 +1634,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 823087C0/82309D30/82310B20: call 822DEFD0 (no csv row, ~160B stat-accumulate helper on owner+0x40: double +0x38, count +0x4A); extent of 822DEFD0 unknown
 8230C890/8230CAC8/8230CFF0: vtbl+0x60 call + clears character+0x120 bits; no cBaseActionIF member evidenced
 8234D440: allocs 0x50 event (vtbl 82096EF0, allocator 82D1AEE8) + 8234B350; class not evidenced
-823970F8/823971E0: loop over wstring array (0x1C stride) calling 82396F38 (cGameBase.cpp bone-name lookup, 444B multi-block, returns 8-byte handle via hidden ptr); write 82396F38 first
-82396F38 (cGameBase.cpp, 'Object has no model!'): bone/slot-by-name lookup, 8-byte hidden-ptr return, needs slot struct (0x340 stride) modeled; 823970F8/823971E0 wait on it
 82396D50 (cString from wstring + inner helper 82396DE0), 82396910 (vtable 0xB8/0x114 call + 82317E18 big stack struct): owner class not evidenced, unmodeled stack structs
 8239BF58 (stringstream-like dtor, vbase thunk), 8239D240 (Lua glue ExposeGetVector3 + member fn ptr call): owner not evidenced
 8241B828 (XL_cPreference.cpp, 576B): needs cMemoryBlock stack allocator struct + XUserReadProfileSettings overlapped model; deferred
@@ -1700,7 +1685,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 8245E1E8: loads d:\exporterout3b.bin (magic 0C0DF00D, 0x130-byte records, globals 82C623B0..B5); standalone debug loader, owner file not evidenced
 82504188: nearest local-player session to a position (GSM 82DE27E4 +0x418/+0x41C); free helper in the 8250xxxx region, owner file not evidenced, VMX dot
 825068E8: sends one of two messages (830A3478/830A3480) by flag bits at +8; owner not evidenced (near .hrep replay-log functions)
-- 8255FBF0: cScriptManager OnEndPlay (owner cScriptManager.cpp) but needs iMsgScriptManagerEndPlay _SendMsg layout + inlined lua pcall/lua_close; deferred
 - 8256EE28/8256BE60: owner ST_cFile.cpp (subtitle) but need unmodeled stream/std::wstring wrappers (sub_8261F090/826211C0/82382308; sub_8213C638 string ctor); deferred
 - 82599A58: owner cTrainingRouteData.cpp but Fun_Runtime::cParser body decompiles with unmodeled helpers (82599610/8237CC00 family); deferred
 - 825B8F30: cGlobalLight-family (cGlobalLightManager.cpp) light-colour scale; vector arg passing + fStack locals unclear; deferred
@@ -2110,3 +2094,10 @@ ParticleNodeFactoryVariants.cpp is a grab-bag (function-family file, no original
 - 821BF8E0 / 821BFAF0 / 821C57C8 / 821C5A58 (cStandInPatrolRoute text-stream Load/Save): iostream/getline inlines, skip. 821A1B30 cDriveToAgent ctor done.
 - 821C0A40 (cNavigationManager graph file open/read, inline cFile): deferred.
 - 82164A50 (UsePOI/ComputeWith attribute handler): owner class unevidenced.
+8227FEF8 (1656 B, cAudioMusicText tag/attribute reader): needs std::map<wstring,wstring> insert helpers 82282FA8/82186880/82281868 + erase-whitespace string helper unmodelled; defer.
+822815C0/82281868/82281B90/82281F20/82282468 (cAudioMusicText std::map<wstring,..> insert/tree internals): unmodelled template internals; skip unless map value type evidenced.
+8220F0D0/8220FD28/8220FEB8/8220FFA8 (cRegion vector<cStringc, cAllocator<..,38>> push_back/reserve/construct/destroy): cRegion.h now uses the 38 allocator; template instances not yet mapped/anchored at retail addresses (comdat_map shows only other-allocator cStringc vectors). Needs map anchors before registering.
+- 8220DDD0 cCheckPointMission deleting dtor: owner cCheckPointMission.cpp, but cMission base dtor 82201348 (and list::clear 8253EFC8) are unmodelled; needs cMission dtor first.
+- 82243978/82243AA8/82243BD0/82243DD0 (cAnimActions, 'Main Animation being set is Invalid' asserts): owner file cAnimActions.cpp but exact method names unevidenced (caller 822435C0); needs sAnimActionArgs + cCharacterAnimation(82219370) modelling.
+- 82209508/82209618 (cRooftopRaceMission progress/distance, VMX vmsum3fp + 826A0550/82209D10 helpers) and 8220CDF0: deferred, VMX dot-product code needs a vector-intrinsic recipe.
+- 82164A50 (UsePOI/ComputeWith 82185C30 attribute parser): no owner evidenced (not cNavNodeXml; address range 82164xxx).

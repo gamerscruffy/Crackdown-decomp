@@ -5,6 +5,17 @@
 #include "fundamental/cClass.h"
 #include "cCommonAnimProfile.h"
 
+extern const float g_f820722CC;
+extern const float g_f82070478;
+extern const float g_f8207094C;
+extern const float g_f82BADF5C;
+extern const float g_f82BADF60;
+extern const float g_f820722DC;
+extern const float g_f820709BC;
+extern const float g_f8206F394;
+extern const float g_f8207092C;
+
+
 class cCommonAnimProfile : public cAnimationProfile
 {
 public:
@@ -40,6 +51,109 @@ static float ReadLittleEndianFloat(float fRaw)
 }
 
 // The attribute parsers are members at +0x5C onwards (the members themselves are not modelled here yet).
+extern void* AI_cAnimationProfile_Construct_82213C20(int* p); // retail 82213C20
+extern const float g_f82070428;
+
+// Sub-profile ctors that retail inlines into the cCommonAnimProfile ctor (82224708); forced inline here to match.
+__forceinline cDeathProfileData::cDeathProfileData(cAnimationProfile& profile) : cProfileData(profile) {}
+__forceinline cDamageProfileData::cDamageProfileData(cAnimationProfile& profile) : cProfileData(profile) {}
+__forceinline cStunnedProfileData::cStunnedProfileData(cAnimationProfile& profile) : cProfileData(profile) {}
+__forceinline cProfileDataSprint::cProfileDataSprint(cAnimationProfile& profile) : cProfileData(profile) {}
+__forceinline cProfileDataEquipmentAimAndFire::cProfileDataEquipmentAimAndFire(cAnimationProfile& profile) : cProfileData(profile) {}
+
+__forceinline cProfileDataCrouch::cProfileDataCrouch(cAnimationProfile& profile) : cProfileData(profile)
+{
+    m_fUnknown04 = g_f82BADF5C;
+    m_fUnknown08 = g_f82BADF5C;
+    m_fUnknown0C = g_f82BADF5C;
+}
+
+__forceinline cProfileDataRunWalk::cProfileDataRunWalk(cAnimationProfile& profile) : cProfileData(profile)
+{
+    m_fUnknown08 = g_f82BADF60;
+    m_fUnknown14 = g_f82070428;
+    m_fUnknown18 = g_f82BADF60;
+    m_fUnknown1C = g_f82BADF60;
+}
+
+__forceinline cProfileDataSwimLaunch::cProfileDataSwimLaunch(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
+    m[0xED9].m_nUnknown00 = 0x61AC;
+    m[0xEDA].m_nUnknown00 = 0x61AC;
+    m[0xED9].m_nFlag = 1;
+    m[0xEDA].m_nFlag = 1;
+}
+
+__forceinline cProfileDataEquipmentPickUp::cProfileDataEquipmentPickUp(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x899].m_nUnknown00 = 0x3072;
+    m[0x89A].m_nUnknown00 = 0x3072;
+    m[0x899].m_nFlag = 1;
+    m[0x89A].m_nFlag = 1;
+}
+
+__forceinline cProfileDataTransformation::cProfileDataTransformation(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[0];
+    m[0x1005].m_nUnknown00 = 0x186A3;
+    m[0x1005].m_nFlag = 1;
+}
+
+// PROVISIONAL: bare cProfileData-derived object stored at +0x108/+0x128/+0x12C (retail vtable 820E6234, 3 slots; class unidentified).
+class cProfileDataUnknown820E6234 : public cProfileData
+{
+public:
+    cProfileDataUnknown820E6234(cAnimationProfile& profile) : cProfileData(profile) {}
+    virtual void Unknown00() {}
+    virtual void HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) {}
+};
+
+// retail 82224708 - PROVISIONAL name (base is the raw AI_cAnimationProfile_Construct_82213C20, so this is a raw-offset ctor).
+// Builds the 34 sub-profiles at +0x5C..+0x138 in HandleAttributes order, each as cProfileData(*this).
+void* AI_cCommonAnimProfile_Construct_82224708(int* p)
+{
+    AI_cAnimationProfile_Construct_82213C20(p);
+    cAnimationProfile& profile = *reinterpret_cast<cAnimationProfile*>(p);
+    char* b = reinterpret_cast<char*>(p);
+    new (b + 0x5C) cDeathProfileData(profile);
+    new (b + 0x60) cDamageProfileData(profile);
+    new (b + 0x64) cStunnedProfileData(profile);
+    new (b + 0x68) cLandVehicleProfileData(profile);
+    new (b + 0x6C) cProfileDataStand(profile);
+    new (b + 0x7C) cProfileDataStandTurn(profile);
+    new (b + 0x80) cProfileDataCrouch(profile);
+    new (b + 0x90) cProfileDataRunWalk(profile);
+    new (b + 0xB0) cProfileDataSprint(profile);
+    new (b + 0xBC) cProfileDataJumpLaunch(profile);
+    new (b + 0xC0) cProfileDataJump(profile);
+    new (b + 0xC4) cProfileDataJumpLand(profile);
+    new (b + 0xC8) cProfileDataJumpLandFast(profile);
+    new (b + 0xDC) cProfileDataSwim(profile);
+    new (b + 0xEC) cProfileDataSwimLaunch(profile);
+    new (b + 0xF0) cProfileDataEquipmentPickUp(profile);
+    new (b + 0xF4) cProfileDataEquipmentCarry(profile);
+    new (b + 0xF8) cProfileDataEquipmentAimAndFire(profile);
+    new (b + 0xFC) cProfileDataEquipmentReload(profile);
+    new (b + 0x100) cProfileDataEquipmentSwap(profile);
+    new (b + 0x104) cProfileDataEquipmentThrow(profile);
+    new (b + 0x108) cProfileDataUnknown820E6234(profile);
+    new (b + 0x10C) cProfileDataPropPickUpFull(profile);
+    new (b + 0x110) cProfileDataPropPickUp(profile);
+    new (b + 0x114) cProfileDataPropCarry(profile);
+    new (b + 0x118) cProfileDataPropDrop(profile);
+    new (b + 0x11C) cProfileDataPropThrow(profile);
+    new (b + 0x120) cProfileDataHand2HandUpper(profile);
+    new (b + 0x124) cProfileDataHand2HandFull(profile);
+    new (b + 0x128) cProfileDataUnknown820E6234(profile);
+    new (b + 0x12C) cProfileDataUnknown820E6234(profile);
+    new (b + 0x130) cProfileDataTransformation(profile);
+    new (b + 0x134) cProfileDataLedgeLaunch(profile);
+    new (b + 0x138) cLedgeProfileData(profile);
+    return p;
+}
+
 void cCommonAnimProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 82224FB8
 {
     cAnimationProfile::HandleAttributes(attr);
@@ -75,6 +189,42 @@ void cCommonAnimProfile::HandleAttributes(const RWS::CAttributePacket& attr) // 
     reinterpret_cast<cProfileDataTransformation*>(p + 0x130)->cProfileDataTransformation::HandleAttributes(*this, attr);
     reinterpret_cast<cProfileDataLedgeLaunch*>(p + 0x134)->cProfileDataLedgeLaunch::HandleAttributes(*this, attr);
     reinterpret_cast<cLedgeProfileData*>(p + 0x138)->cLedgeProfileData::HandleAttributes(*this, attr);
+}
+
+// retail 82225738
+cProfileDataJump::cProfileDataJump(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x5DD].m_nUnknown00 = 0x4e26;
+    m[0x5DE].m_nUnknown00 = 0x4e22;
+    m[0x5DF].m_nUnknown00 = 0x4e26;
+    m[0x5E0].m_nUnknown00 = 0x4e2a;
+    m[0x5E1].m_nUnknown00 = 0x4e2e;
+    m[0x5E2].m_nUnknown00 = 0x4e27;
+    m[0x5E3].m_nUnknown00 = 0x4e23;
+    m[0x5E4].m_nUnknown00 = 0x4e27;
+    m[0x5E5].m_nUnknown00 = 0x4e2b;
+    m[0x5E6].m_nUnknown00 = 0x4e2f;
+    m[0x5E7].m_nUnknown00 = 0x4e28;
+    m[0x5E8].m_nUnknown00 = 0x4e24;
+    m[0x5E9].m_nUnknown00 = 0x4e28;
+    m[0x5EA].m_nUnknown00 = 0x4e2c;
+    m[0x5EB].m_nUnknown00 = 0x4e30;
+    m[0x5DD].m_nFlag = 0x1;
+    m[0x5DE].m_nFlag = 0x1;
+    m[0x5DF].m_nFlag = 0x1;
+    m[0x5E0].m_nFlag = 0x1;
+    m[0x5E1].m_nFlag = 0x1;
+    m[0x5E2].m_nFlag = 0x1;
+    m[0x5E3].m_nFlag = 0x1;
+    m[0x5E4].m_nFlag = 0x1;
+    m[0x5E5].m_nFlag = 0x1;
+    m[0x5E6].m_nFlag = 0x1;
+    m[0x5E7].m_nFlag = 0x0;
+    m[0x5E8].m_nFlag = 0x0;
+    m[0x5E9].m_nFlag = 0x0;
+    m[0x5EA].m_nFlag = 0x0;
+    m[0x5EB].m_nFlag = 0x0;
 }
 
 void cProfileDataJump::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82225AB0
@@ -134,6 +284,58 @@ void cProfileDataJump::HandleAttributes(cAnimationProfile& profile, const RWS::C
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82226570
+cProfileDataJumpLand::cProfileDataJumpLand(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x641].m_nUnknown00 = 0x1b5f;
+    m[0x642].m_nUnknown00 = 0x4e3a;
+    m[0x643].m_nUnknown00 = 0x4e3b;
+    m[0x644].m_nUnknown00 = 0x4e31;
+    m[0x645].m_nUnknown00 = 0x4e33;
+    m[0x646].m_nUnknown00 = 0x4e36;
+    m[0x647].m_nUnknown00 = 0x4e34;
+    m[0x648].m_nUnknown00 = 0x4e35;
+    m[0x649].m_nUnknown00 = 0x4e32;
+    m[0x64A].m_nUnknown00 = 0x4e31;
+    m[0x64B].m_nUnknown00 = 0x4e33;
+    m[0x64C].m_nUnknown00 = 0x4e36;
+    m[0x64D].m_nUnknown00 = 0x4e34;
+    m[0x64E].m_nUnknown00 = 0x4e35;
+    m[0x64F].m_nUnknown00 = 0x4e32;
+    m[0x650].m_nUnknown00 = 0x4e31;
+    m[0x651].m_nUnknown00 = 0x4e33;
+    m[0x652].m_nUnknown00 = 0x4e36;
+    m[0x653].m_nUnknown00 = 0x4e34;
+    m[0x654].m_nUnknown00 = 0x4e35;
+    m[0x655].m_nUnknown00 = 0x4e32;
+    m[0x656].m_nUnknown00 = 0x4e3c;
+    m[0x657].m_nUnknown00 = 0x4e3d;
+    m[0x641].m_nFlag = 0x1;
+    m[0x642].m_nFlag = 0x1;
+    m[0x643].m_nFlag = 0x1;
+    m[0x644].m_nFlag = 0x1;
+    m[0x645].m_nFlag = 0x1;
+    m[0x646].m_nFlag = 0x1;
+    m[0x647].m_nFlag = 0x1;
+    m[0x648].m_nFlag = 0x1;
+    m[0x649].m_nFlag = 0x1;
+    m[0x64A].m_nFlag = 0x1;
+    m[0x64B].m_nFlag = 0x1;
+    m[0x64C].m_nFlag = 0x1;
+    m[0x64D].m_nFlag = 0x1;
+    m[0x64E].m_nFlag = 0x1;
+    m[0x64F].m_nFlag = 0x1;
+    m[0x650].m_nFlag = 0x1;
+    m[0x651].m_nFlag = 0x1;
+    m[0x652].m_nFlag = 0x1;
+    m[0x653].m_nFlag = 0x1;
+    m[0x654].m_nFlag = 0x1;
+    m[0x655].m_nFlag = 0x1;
+    m[0x656].m_nFlag = 0x1;
+    m[0x657].m_nFlag = 0x1;
 }
 
 void cProfileDataJumpLand::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82226A98
@@ -199,6 +401,26 @@ void cProfileDataJumpLand::HandleAttributes(cAnimationProfile& profile, const RW
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82227230
+cProfileDataJumpLandFast::cProfileDataJumpLandFast(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m_fUnknown04 = g_f82BADF5C; // lfs const 82BADF5C (this=r30)
+    m_fUnknown08 = g_f82BADF5C; // lfs const 82BADF5C (this=r30)
+    m_fUnknown0C = g_f82BADF5C; // lfs const 82BADF5C (this=r30)
+    m_fUnknown10 = g_f82BADF5C; // lfs const 82BADF5C (this=r30)
+    m[0x6A5].m_nUnknown00 = 0x4276;
+    m[0x6A6].m_nUnknown00 = 0x4278;
+    m[0x6A7].m_nUnknown00 = 0x4277;
+    m[0x6A8].m_nUnknown00 = 0x4279;
+    m[0x6A9].m_nUnknown00 = 0x4279;
+    m[0x6A5].m_nFlag = 0x1;
+    m[0x6A6].m_nFlag = 0x1;
+    m[0x6A7].m_nFlag = 0x0;
+    m[0x6A8].m_nFlag = 0x1;
+    m[0x6A9].m_nFlag = 0x0;
 }
 
 void cProfileDataJumpLandFast::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 822273A8
@@ -272,6 +494,22 @@ void cProfileDataJumpLandFast::HandleAttributes(cAnimationProfile& profile, cons
     }
 }
 
+// retail 82227868
+cProfileDataJumpLaunch::cProfileDataJumpLaunch(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x579].m_nUnknown00 = 0x4e25;
+    m[0x57A].m_nUnknown00 = 0x4e21;
+    m[0x57B].m_nUnknown00 = 0x4e25;
+    m[0x57C].m_nUnknown00 = 0x4e29;
+    m[0x57D].m_nUnknown00 = 0x4e2d;
+    m[0x579].m_nFlag = 0x1;
+    m[0x57A].m_nFlag = 0x1;
+    m[0x57B].m_nFlag = 0x1;
+    m[0x57C].m_nFlag = 0x1;
+    m[0x57D].m_nFlag = 0x1;
+}
+
 void cProfileDataJumpLaunch::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 822279B8
 {
     RWS::CAttributeCursor cursor;
@@ -307,6 +545,20 @@ void cProfileDataJumpLaunch::HandleAttributes(cAnimationProfile& profile, const 
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82232190
+cProfileDataLedgeLaunch::cProfileDataLedgeLaunch(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x515].m_nUnknown00 = 0x6591;
+    m[0x516].m_nUnknown00 = 0x6592;
+    m[0x517].m_nUnknown00 = 0x6593;
+    m[0x518].m_nUnknown00 = 0x6594;
+    m[0x515].m_nFlag = 0x1;
+    m[0x516].m_nFlag = 0x1;
+    m[0x517].m_nFlag = 0x1;
+    m[0x518].m_nFlag = 0x1;
 }
 
 void cProfileDataLedgeLaunch::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 822322A8
@@ -348,6 +600,93 @@ void cProfileDataLedgeLaunch::HandleAttributes(cAnimationProfile& profile, const
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 8223A278
+cProfileDataPropCarry::cProfileDataPropCarry(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x76D].m_nUnknown00 = -0x1;
+    m[0x76E].m_nUnknown00 = 0x9c5;
+    m[0x76F].m_nUnknown00 = 0x9d1;
+    m[0x770].m_nUnknown00 = 0x9d1;
+    m[0x771].m_nUnknown00 = 0x1195;
+    m[0x772].m_nUnknown00 = 0x1198;
+    m[0x773].m_nUnknown00 = 0x2908;
+    m[0x774].m_nUnknown00 = 0x157d;
+    m[0x775].m_nUnknown00 = 0x1580;
+    m[0x776].m_nUnknown00 = 0x2907;
+    m[0x777].m_nUnknown00 = 0x1195;
+    m[0x778].m_nUnknown00 = 0x1198;
+    m[0x779].m_nUnknown00 = 0x1195;
+    m[0x77A].m_nUnknown00 = 0x1195;
+    m[0x77B].m_nUnknown00 = 0x1195;
+    m[0x77C].m_nUnknown00 = 0x1195;
+    m[0x77D].m_nUnknown00 = 0x1195;
+    m[0x77E].m_nUnknown00 = 0x1195;
+    m[0x77F].m_nUnknown00 = 0x1198;
+    m[0x780].m_nUnknown00 = 0x5015;
+    m[0x781].m_nUnknown00 = 0x5016;
+    m[0x782].m_nUnknown00 = 0x5017;
+    m[0x783].m_nUnknown00 = 0x5018;
+    m[0x784].m_nUnknown00 = 0x1d53;
+    m[0x785].m_nUnknown00 = 0x502e;
+    m[0x786].m_nUnknown00 = -0x1;
+    m[0x787].m_nUnknown00 = 0x5025;
+    m[0x788].m_nUnknown00 = 0x5025;
+    m[0x789].m_nUnknown00 = 0x5025;
+    m[0x78A].m_nUnknown00 = 0x5025;
+    m[0x78B].m_nUnknown00 = 0x5025;
+    m[0x78C].m_nUnknown00 = 0x5025;
+    m[0x78D].m_nUnknown00 = 0x5025;
+    m[0x78E].m_nUnknown00 = 0x5025;
+    m[0x78F].m_nUnknown00 = -0x1;
+    m[0x790].m_nUnknown00 = 0x2908;
+    m[0x791].m_nUnknown00 = -0x1;
+    m[0x792].m_nUnknown00 = 0x2908;
+    m[0x793].m_nUnknown00 = 0x1bf45;
+    m[0x794].m_nUnknown00 = 0x1bf46;
+    m[0x795].m_nUnknown00 = 0x1bf47;
+    m[0x796].m_nUnknown00 = 0xa29;
+    m[0x797].m_nUnknown00 = 0xa35;
+    m[0x798].m_nUnknown00 = 0xa35;
+    m[0x799].m_nUnknown00 = 0x11f9;
+    m[0x79A].m_nUnknown00 = 0x11fc;
+    m[0x79B].m_nUnknown00 = 0x296c;
+    m[0x79C].m_nUnknown00 = 0x15e1;
+    m[0x79D].m_nUnknown00 = 0x15e4;
+    m[0x79E].m_nUnknown00 = 0x296b;
+    m[0x79F].m_nUnknown00 = 0x11f9;
+    m[0x7A0].m_nUnknown00 = 0x15e4;
+    m[0x7A1].m_nUnknown00 = 0x11f9;
+    m[0x7A2].m_nUnknown00 = 0x11f9;
+    m[0x7A3].m_nUnknown00 = 0x11f9;
+    m[0x7A4].m_nUnknown00 = 0x11f9;
+    m[0x7A5].m_nUnknown00 = 0x11f9;
+    m[0x7A6].m_nUnknown00 = 0x11f9;
+    m[0x7A7].m_nUnknown00 = 0x11fc;
+    m[0x7A8].m_nUnknown00 = 0x5079;
+    m[0x7A9].m_nUnknown00 = 0x507a;
+    m[0x7AA].m_nUnknown00 = 0x507b;
+    m[0x7AB].m_nUnknown00 = 0x507c;
+    m[0x7AC].m_nUnknown00 = 0x1db7;
+    m[0x7AD].m_nUnknown00 = 0x5092;
+    m[0x7AE].m_nUnknown00 = -0x1;
+    m[0x7AF].m_nUnknown00 = 0x5089;
+    m[0x7B0].m_nUnknown00 = 0x5089;
+    m[0x7B1].m_nUnknown00 = 0x5089;
+    m[0x7B2].m_nUnknown00 = 0x5089;
+    m[0x7B3].m_nUnknown00 = 0x5089;
+    m[0x7B4].m_nUnknown00 = 0x5089;
+    m[0x7B5].m_nUnknown00 = 0x5089;
+    m[0x7B6].m_nUnknown00 = 0x5089;
+    m[0x7B7].m_nUnknown00 = -0x1;
+    m[0x7B8].m_nUnknown00 = 0x296c;
+    m[0x7B9].m_nUnknown00 = -0x1;
+    m[0x7BA].m_nUnknown00 = 0x296c;
+    m[0x793].m_nFlag = 0x1;
+    m[0x794].m_nFlag = 0x0;
+    m[0x795].m_nFlag = 0x1;
 }
 
 void cProfileDataPropCarry::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 8223AC08
@@ -503,6 +842,18 @@ void cProfileDataPropCarry::HandleAttributes(cAnimationProfile& profile, const R
     }
 }
 
+// retail 8223B5D0
+cProfileDataPropDrop::cProfileDataPropDrop(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x7D1].m_nUnknown00 = 0x307a;
+    m[0x7D2].m_nUnknown00 = 0x30de;
+    m[0x7D3].m_nUnknown00 = 0x3142;
+    m[0x7D1].m_nFlag = 0x1;
+    m[0x7D2].m_nFlag = 0x1;
+    m[0x7D3].m_nFlag = 0x1;
+}
+
 void cProfileDataPropDrop::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 8223B6B0
 {
     RWS::CAttributeCursor cursor;
@@ -538,6 +889,18 @@ void cProfileDataPropDrop::HandleAttributes(cAnimationProfile& profile, const RW
     }
 }
 
+// retail 8223B920
+cProfileDataPropPickUp::cProfileDataPropPickUp(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x709].m_nUnknown00 = 0x3072;
+    m[0x70A].m_nUnknown00 = 0x3072;
+    m[0x70B].m_nUnknown00 = 0x3072;
+    m[0x709].m_nFlag = 0x1;
+    m[0x70A].m_nFlag = 0x1;
+    m[0x70B].m_nFlag = 0x1;
+}
+
 void cProfileDataPropPickUp::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 8223B9F8
 {
     RWS::CAttributeCursor cursor;
@@ -571,6 +934,25 @@ void cProfileDataPropPickUp::HandleAttributes(cAnimationProfile& profile, const 
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 8223BD38
+cProfileDataPropPickUpFull::cProfileDataPropPickUpFull(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x709].m_nUnknown00 = 0x7d8;
+    m[0x70A].m_nUnknown00 = -0x1;
+    m[0x70B].m_nUnknown00 = 0x30d5;
+    m[0x70C].m_nUnknown00 = 0x3139;
+    m[0x70D].m_nUnknown00 = -0x1;
+    m[0x70E].m_nUnknown00 = 0x30d7;
+    m[0x70F].m_nUnknown00 = 0x313b;
+    m[0x70A].m_nFlag = 0x1;
+    m[0x70B].m_nFlag = 0x1;
+    m[0x70C].m_nFlag = 0x1;
+    m[0x70D].m_nFlag = 0x1;
+    m[0x70E].m_nFlag = 0x1;
+    m[0x70F].m_nFlag = 0x1;
 }
 
 void cProfileDataPropPickUpFull::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 8223BEE0
@@ -630,6 +1012,32 @@ void cProfileDataPropPickUpFull::HandleAttributes(cAnimationProfile& profile, co
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 8223C358
+cProfileDataPropThrow::cProfileDataPropThrow(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x835].m_nUnknown00 = 0x3077;
+    m[0x836].m_nUnknown00 = 0x30db;
+    m[0x837].m_nUnknown00 = 0x30df;
+    m[0x838].m_nUnknown00 = 0x313f;
+    m[0x839].m_nUnknown00 = 0x3078;
+    m[0x83A].m_nUnknown00 = 0x30dc;
+    m[0x83B].m_nUnknown00 = 0x3140;
+    m[0x83C].m_nUnknown00 = 0x3079;
+    m[0x83D].m_nUnknown00 = 0x30dd;
+    m[0x83E].m_nUnknown00 = 0x3141;
+    m[0x835].m_nFlag = 0x1;
+    m[0x836].m_nFlag = 0x1;
+    m[0x837].m_nFlag = 0x1;
+    m[0x838].m_nFlag = 0x1;
+    m[0x839].m_nFlag = 0x0;
+    m[0x83A].m_nFlag = 0x0;
+    m[0x83B].m_nFlag = 0x0;
+    m[0x83C].m_nFlag = 0x1;
+    m[0x83D].m_nFlag = 0x1;
+    m[0x83E].m_nFlag = 0x1;
 }
 
 void cProfileDataPropThrow::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 8223C5C8
@@ -707,6 +1115,115 @@ void cProfileDataPropThrow::HandleAttributes(cAnimationProfile& profile, const R
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82240500
+cProfileDataEquipmentCarry::cProfileDataEquipmentCarry(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x8FD].m_nUnknown00 = -0x1;
+    m[0x8FE].m_nUnknown00 = 0xf67d;
+    m[0x8FF].m_nUnknown00 = 0xf6e1;
+    m[0x900].m_nUnknown00 = 0x835;
+    m[0x901].m_nUnknown00 = 0x841;
+    m[0x902].m_nUnknown00 = 0x841;
+    m[0x903].m_nUnknown00 = 0x1b9cd;
+    m[0x904].m_nUnknown00 = 0x1b9d0;
+    m[0x905].m_nUnknown00 = 0x1b9d2;
+    m[0x906].m_nUnknown00 = 0x1005;
+    m[0x907].m_nUnknown00 = 0x1008;
+    m[0x908].m_nUnknown00 = 0x2778;
+    m[0x909].m_nUnknown00 = 0x13ed;
+    m[0x90A].m_nUnknown00 = 0x13f0;
+    m[0x90B].m_nUnknown00 = 0x2777;
+    m[0x90C].m_nUnknown00 = 0x17d5;
+    m[0x90D].m_nUnknown00 = 0x17d5;
+    m[0x90E].m_nUnknown00 = 0x17d6;
+    m[0x90F].m_nUnknown00 = 0x2776;
+    m[0x910].m_nUnknown00 = 0x5a3d;
+    m[0x911].m_nUnknown00 = 0x5a4a;
+    m[0x912].m_nUnknown00 = 0x5a4b;
+    m[0x913].m_nUnknown00 = 0x5a41;
+    m[0x914].m_nUnknown00 = 0x5a44;
+    m[0x915].m_nUnknown00 = -0x1;
+    m[0x916].m_nUnknown00 = -0x1;
+    m[0x917].m_nUnknown00 = -0x1;
+    m[0x918].m_nUnknown00 = -0x1;
+    m[0x919].m_nUnknown00 = 0x1bc3;
+    m[0x91A].m_nUnknown00 = 0x4e9e;
+    m[0x91B].m_nUnknown00 = 0x4e9f;
+    m[0x91C].m_nUnknown00 = 0x4e95;
+    m[0x91D].m_nUnknown00 = 0x4e98;
+    m[0x91E].m_nUnknown00 = 0x4e95;
+    m[0x91F].m_nUnknown00 = 0x4e98;
+    m[0x920].m_nUnknown00 = 0x4e95;
+    m[0x921].m_nUnknown00 = 0x4e98;
+    m[0x922].m_nUnknown00 = 0x4ea0;
+    m[0x923].m_nUnknown00 = 0x4ea1;
+    m[0x924].m_nUnknown00 = 0x111d5;
+    m[0x925].m_nUnknown00 = 0x111d6;
+    m[0x926].m_nUnknown00 = 0x111d7;
+    m[0x927].m_nUnknown00 = 0x111d8;
+    m[0x928].m_nUnknown00 = 0x111d9;
+    m[0x929].m_nUnknown00 = 0x111da;
+    m[0x92A].m_nUnknown00 = 0x111db;
+    m[0x92B].m_nUnknown00 = -0x1;
+    m[0x92C].m_nUnknown00 = -0x1;
+    m[0x92D].m_nUnknown00 = -0x1;
+    m[0x92E].m_nUnknown00 = -0x1;
+    m[0x92F].m_nUnknown00 = 0x899;
+    m[0x930].m_nUnknown00 = 0x8a5;
+    m[0x931].m_nUnknown00 = 0x8a5;
+    m[0x932].m_nUnknown00 = 0x1ba31;
+    m[0x933].m_nUnknown00 = 0x1ba34;
+    m[0x934].m_nUnknown00 = 0x1ba36;
+    m[0x935].m_nUnknown00 = 0x1069;
+    m[0x936].m_nUnknown00 = 0x106c;
+    m[0x937].m_nUnknown00 = 0x27dc;
+    m[0x938].m_nUnknown00 = 0x1451;
+    m[0x939].m_nUnknown00 = 0x1454;
+    m[0x93A].m_nUnknown00 = 0x27db;
+    m[0x93B].m_nUnknown00 = 0x1839;
+    m[0x93C].m_nUnknown00 = 0x1839;
+    m[0x93D].m_nUnknown00 = 0x183a;
+    m[0x93E].m_nUnknown00 = 0x27da;
+    m[0x93F].m_nUnknown00 = 0x5aa1;
+    m[0x940].m_nUnknown00 = 0x5aae;
+    m[0x941].m_nUnknown00 = 0x5aaf;
+    m[0x942].m_nUnknown00 = 0x5aa5;
+    m[0x943].m_nUnknown00 = 0x5aa8;
+    m[0x944].m_nUnknown00 = 0x4ee9;
+    m[0x945].m_nUnknown00 = 0x4eea;
+    m[0x946].m_nUnknown00 = 0x4eeb;
+    m[0x947].m_nUnknown00 = 0x4eec;
+    m[0x948].m_nUnknown00 = 0x1c27;
+    m[0x949].m_nUnknown00 = 0x4f02;
+    m[0x94A].m_nUnknown00 = 0x4f03;
+    m[0x94B].m_nUnknown00 = 0x4ef9;
+    m[0x94C].m_nUnknown00 = 0x4efc;
+    m[0x94D].m_nUnknown00 = 0x4ef9;
+    m[0x94E].m_nUnknown00 = 0x4efc;
+    m[0x94F].m_nUnknown00 = 0x4ef9;
+    m[0x950].m_nUnknown00 = 0x4efc;
+    m[0x951].m_nUnknown00 = 0x4f04;
+    m[0x952].m_nUnknown00 = 0x4f05;
+    m[0x953].m_nUnknown00 = 0x11239;
+    m[0x954].m_nUnknown00 = 0x1123a;
+    m[0x955].m_nUnknown00 = 0x1123b;
+    m[0x956].m_nUnknown00 = 0x1123c;
+    m[0x957].m_nUnknown00 = 0x1123d;
+    m[0x958].m_nUnknown00 = 0x1123e;
+    m[0x959].m_nUnknown00 = 0x1123f;
+    m[0x95C].m_nUnknown00 = -0x1;
+    m[0x95D].m_nUnknown00 = -0x1;
+    m[0x95A].m_nUnknown00 = -0x1;
+    m[0x95B].m_nUnknown00 = -0x1;
+    profile.SetScale(1, 2306, g_f820722DC);
+    profile.SetScale(1, 2353, g_f820722DC);
+    m[0x8FE].m_nFlag = 0x0;
+    m[0x8FF].m_nFlag = 0x0;
+    profile.SetType(1, 2302, g_f820709BC);
+    profile.SetType(1, 2303, g_f820709BC);
 }
 
 void cProfileDataEquipmentCarry::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 822411D8
@@ -908,6 +1425,36 @@ void cProfileDataEquipmentPickUp::HandleAttributes(cAnimationProfile& profile, c
     }
 }
 
+// retail 82242C30
+cProfileDataEquipmentSwap::cProfileDataEquipmentSwap(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x961].m_nUnknown00 = 0xc3b9;
+    m[0x962].m_nUnknown00 = 0xd3bd;
+    m[0x963].m_nUnknown00 = 0x115c1;
+    m[0x964].m_nUnknown00 = 0x125c5;
+    m[0x965].m_nUnknown00 = 0xc3b9;
+    m[0x966].m_nUnknown00 = 0xd3bd;
+    m[0x967].m_nUnknown00 = 0x115c1;
+    m[0x968].m_nUnknown00 = 0x125c5;
+    m[0x969].m_nUnknown00 = 0xc3b9;
+    m[0x96A].m_nUnknown00 = 0xd3bd;
+    m[0x96B].m_nUnknown00 = 0x115c1;
+    m[0x96C].m_nUnknown00 = 0x125c5;
+    m[0x961].m_nFlag = 0x1;
+    m[0x962].m_nFlag = 0x1;
+    m[0x963].m_nFlag = 0x1;
+    m[0x964].m_nFlag = 0x1;
+    m[0x965].m_nFlag = 0x1;
+    m[0x966].m_nFlag = 0x1;
+    m[0x967].m_nFlag = 0x1;
+    m[0x968].m_nFlag = 0x1;
+    m[0x969].m_nFlag = 0x1;
+    m[0x96A].m_nFlag = 0x1;
+    m[0x96B].m_nFlag = 0x1;
+    m[0x96C].m_nFlag = 0x1;
+}
+
 void cProfileDataEquipmentSwap::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82242F00
 {
     RWS::CAttributeCursor cursor;
@@ -952,6 +1499,19 @@ void cProfileDataEquipmentSwap::HandleAttributes(cAnimationProfile& profile, con
     }
 }
 
+// retail 822432F8
+cProfileDataEquipmentThrow::cProfileDataEquipmentThrow(cAnimationProfile& profile)
+    : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0xA8D].m_nUnknown00 = 0x3077;
+    m[0xA8E].m_nUnknown00 = 0x3078;
+    m[0xA8F].m_nUnknown00 = 0x3079;
+    m[0xA8D].m_nFlag = 1;
+    m[0xA8E].m_nFlag = 0;
+    m[0xA8F].m_nFlag = 1;
+}
+
 void cProfileDataEquipmentThrow::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 822433E0
 {
     RWS::CAttributeCursor cursor;
@@ -985,6 +1545,108 @@ void cProfileDataEquipmentThrow::HandleAttributes(cAnimationProfile& profile, co
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82243F00
+cProfileDataStand::cProfileDataStand(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m_fUnknown04 = g_f82BADF60; // lfs const 82BADF60 (this=r28)
+    m_fUnknown08 = g_f82BADF60; // lfs const 82BADF60 (this=r28)
+    m_fUnknown0C = g_f82BADF60; // lfs const 82BADF60 (this=r28)
+    m[0xBB9].m_nUnknown00 = 0x7d1;
+    m[0xBBA].m_nUnknown00 = 0x7dd;
+    m[0xBBB].m_nUnknown00 = 0x7d8;
+    m[0xBBC].m_nUnknown00 = 0xc351;
+    m[0xBBD].m_nUnknown00 = 0xd2f1;
+    m[0xBBE].m_nUnknown00 = 0xc352;
+    m[0xBBF].m_nUnknown00 = 0xc73a;
+    m[0xBC0].m_nUnknown00 = 0xcb22;
+    m[0xBC1].m_nUnknown00 = 0xd2f2;
+    m[0xBC2].m_nUnknown00 = 0xdac2;
+    m[0xBC3].m_nUnknown00 = 0xe292;
+    m[0xBC4].m_nUnknown00 = 0xe67a;
+    m[0xBC5].m_nUnknown00 = 0xea62;
+    m[0xBC6].m_nUnknown00 = 0xee4a;
+    m[0xBC7].m_nUnknown00 = 0xf232;
+    m[0xBC8].m_nUnknown00 = 0xc353;
+    m[0xBC9].m_nUnknown00 = 0xc73b;
+    m[0xBCA].m_nUnknown00 = 0xcb23;
+    m[0xBCB].m_nUnknown00 = 0xd2f3;
+    m[0xBCC].m_nUnknown00 = 0xdac3;
+    m[0xBCD].m_nUnknown00 = 0xe293;
+    m[0xBCE].m_nUnknown00 = 0xe67b;
+    m[0xBCF].m_nUnknown00 = 0xea63;
+    m[0xBD0].m_nUnknown00 = 0xee4b;
+    m[0xBD1].m_nUnknown00 = 0xf233;
+    m[0xBD2].m_nUnknown00 = 0xc354;
+    m[0xBD3].m_nUnknown00 = 0xc73c;
+    m[0xBD4].m_nUnknown00 = 0xcb24;
+    m[0xBD5].m_nUnknown00 = 0xd2f4;
+    m[0xBD6].m_nUnknown00 = 0xdac4;
+    m[0xBD7].m_nUnknown00 = 0xe294;
+    m[0xBD8].m_nUnknown00 = 0xea64;
+    m[0xBD9].m_nUnknown00 = 0xee4c;
+    m[0xBDA].m_nUnknown00 = 0xf234;
+    m[0xBDB].m_nUnknown00 = 0x3074;
+    m[0xBDC].m_nUnknown00 = 0x3074;
+    m[0xBDD].m_nUnknown00 = 0x30d8;
+    m[0xBDE].m_nUnknown00 = 0x313c;
+    m[0xBDF].m_nUnknown00 = 0xbba;
+    m[0xBE0].m_nUnknown00 = 0xbb9;
+    m[0xBE1].m_nUnknown00 = 0xbbb;
+    m[0xBE2].m_nUnknown00 = 0x1b969;
+    m[0xBE3].m_nUnknown00 = 0x1b96c;
+    m[0xBE4].m_nUnknown00 = 0x1b96e;
+    m[0xBB9].m_nFlag = 0x0;
+    m[0xBBA].m_nFlag = 0x1;
+    m[0xBBB].m_nFlag = 0x0;
+    m[0xBBC].m_nFlag = 0x1;
+    m[0xBBD].m_nFlag = 0x1;
+    m[0xBBE].m_nFlag = 0x1;
+    m[0xBBF].m_nFlag = 0x1;
+    m[0xBC1].m_nFlag = 0x1;
+    m[0xBC2].m_nFlag = 0x1;
+    m[0xBC3].m_nFlag = 0x1;
+    m[0xBC4].m_nFlag = 0x1;
+    m[0xBC5].m_nFlag = 0x1;
+    m[0xBC6].m_nFlag = 0x1;
+    m[0xBC7].m_nFlag = 0x1;
+    m[0xBC8].m_nFlag = 0x1;
+    m[0xBC9].m_nFlag = 0x1;
+    m[0xBCA].m_nFlag = 0x1;
+    m[0xBCB].m_nFlag = 0x1;
+    m[0xBCC].m_nFlag = 0x1;
+    m[0xBCD].m_nFlag = 0x1;
+    m[0xBCE].m_nFlag = 0x1;
+    m[0xBCF].m_nFlag = 0x1;
+    m[0xBD0].m_nFlag = 0x1;
+    m[0xBD1].m_nFlag = 0x1;
+    m[0xBD2].m_nFlag = 0x1;
+    m[0xBD3].m_nFlag = 0x1;
+    m[0xBD4].m_nFlag = 0x1;
+    m[0xBD5].m_nFlag = 0x1;
+    m[0xBD6].m_nFlag = 0x1;
+    m[0xBD7].m_nFlag = 0x1;
+    m[0xBD8].m_nFlag = 0x1;
+    m[0xBD9].m_nFlag = 0x1;
+    m[0xBDA].m_nFlag = 0x1;
+    m[0xBDB].m_nFlag = 0x1;
+    m[0xBDC].m_nFlag = 0x1;
+    m[0xBDD].m_nFlag = 0x1;
+    m[0xBDE].m_nFlag = 0x1;
+    m[0xBDF].m_nFlag = 0x0;
+    m[0xBE0].m_nFlag = 0x0;
+    m[0xBE1].m_nFlag = 0x0;
+    m[0xBE2].m_nFlag = 0x1;
+    m[0xBE3].m_nFlag = 0x1;
+    m[0xBE4].m_nFlag = 0x1;
+    profile.SetScale(0, 3042, g_f820722CC);
+    profile.SetScale(0, 3043, g_f820722CC);
+    profile.SetScale(0, 3044, g_f820722CC);
+    profile.SetType(0, 3042, g_f8206F394);
+    profile.SetType(0, 3043, g_f8206F394);
+    profile.SetType(0, 3044, g_f8206F394);
 }
 
 void cProfileDataStand::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82244A50
@@ -1147,6 +1809,28 @@ void cProfileDataStand::HandleAttributes(cAnimationProfile& profile, const RWS::
     }
 }
 
+// retail 822457D8
+cProfileDataStandTurn::cProfileDataStandTurn(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0xC1D].m_nUnknown00 = 0x7de;
+    m[0xC1E].m_nUnknown00 = 0x7e0;
+    m[0xC1F].m_nUnknown00 = 0x7df;
+    m[0xC20].m_nUnknown00 = 0x7e1;
+    m[0xC21].m_nUnknown00 = 0x7e2;
+    m[0xC22].m_nUnknown00 = 0x7e4;
+    m[0xC23].m_nUnknown00 = 0x7e3;
+    m[0xC24].m_nUnknown00 = 0x7e5;
+    m[0xC1D].m_nFlag = 0x1;
+    m[0xC1E].m_nFlag = 0x1;
+    m[0xC1F].m_nFlag = 0x1;
+    m[0xC20].m_nFlag = 0x1;
+    m[0xC21].m_nFlag = 0x1;
+    m[0xC22].m_nFlag = 0x1;
+    m[0xC23].m_nFlag = 0x1;
+    m[0xC24].m_nFlag = 0x1;
+}
+
 void cProfileDataStandTurn::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 822459D0
 {
     RWS::CAttributeCursor cursor;
@@ -1194,6 +1878,19 @@ void cProfileDataStandTurn::HandleAttributes(cAnimationProfile& profile, const R
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82245E28
+cProfileDataHand2HandUpper::cProfileDataHand2HandUpper(cAnimationProfile& profile)
+    : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0xB55].m_nUnknown00 = 0x32C9;
+    m[0xB56].m_nUnknown00 = 0x36BF;
+    m[0xB57].m_nUnknown00 = 0x36C0;
+    m[0xB55].m_nFlag = 1;
+    m[0xB56].m_nFlag = 1;
+    m[0xB57].m_nFlag = 1;
 }
 
 void cProfileDataHand2HandUpper::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82245F08
@@ -1429,6 +2126,22 @@ void cProfileDataSprint::HandleAttributes(cAnimationProfile& profile, const RWS:
     }
 }
 
+// retail 82247D78
+cProfileDataSwim::cProfileDataSwim(cAnimationProfile& profile)
+    : cProfileData(profile)
+{
+    m_fUnknown04 = g_f820722CC;
+    m_fUnknown08 = g_f82070478;
+    m_fUnknown0C = g_f8207094C;
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0xE75].m_nUnknown00 = 0x61A9;
+    m[0xE76].m_nUnknown00 = 0x61AB;
+    m[0xE77].m_nUnknown00 = 0x61AA;
+    m[0xE75].m_nFlag = 0;
+    m[0xE76].m_nFlag = 1;
+    m[0xE77].m_nFlag = 0;
+}
+
 void cProfileDataSwim::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82247E80
 {
     RWS::CAttributeCursor cursor;
@@ -1538,6 +2251,52 @@ void cProfileDataTransformation::HandleAttributes(cAnimationProfile& profile, co
 }
 
 // retail 822426E8
+// retail 822421F0
+cProfileDataEquipmentReload::cProfileDataEquipmentReload(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0xA29].m_nUnknown00 = 0xc3b8;
+    m[0xA2A].m_nUnknown00 = 0xc7a0;
+    m[0xA2B].m_nUnknown00 = 0xcbec;
+    m[0xA2C].m_nUnknown00 = 0xd3bc;
+    m[0xA2D].m_nUnknown00 = 0xdb8c;
+    m[0xA2E].m_nUnknown00 = 0xe35c;
+    m[0xA2F].m_nUnknown00 = 0xeb2c;
+    m[0xA30].m_nUnknown00 = 0xef14;
+    m[0xA31].m_nUnknown00 = 0xf2fc;
+    m[0xA32].m_nUnknown00 = 0x115c0;
+    m[0xA33].m_nUnknown00 = 0x119a8;
+    m[0xA34].m_nUnknown00 = 0x11df4;
+    m[0xA35].m_nUnknown00 = 0x125c4;
+    m[0xA36].m_nUnknown00 = 0x12d94;
+    m[0xA37].m_nUnknown00 = 0x13564;
+    m[0xA38].m_nUnknown00 = 0x13d34;
+    m[0xA39].m_nUnknown00 = 0x1411c;
+    m[0xA3A].m_nUnknown00 = 0x14504;
+    m[0xA3B].m_nUnknown00 = 0xf67e;
+    m[0xA3C].m_nUnknown00 = 0xf6e2;
+    m[0xA29].m_nFlag = 0x1;
+    m[0xA2A].m_nFlag = 0x1;
+    m[0xA2B].m_nFlag = 0x1;
+    m[0xA2C].m_nFlag = 0x1;
+    m[0xA2D].m_nFlag = 0x1;
+    m[0xA2E].m_nFlag = 0x1;
+    m[0xA2F].m_nFlag = 0x1;
+    m[0xA30].m_nFlag = 0x1;
+    m[0xA31].m_nFlag = 0x1;
+    m[0xA32].m_nFlag = 0x1;
+    m[0xA33].m_nFlag = 0x1;
+    m[0xA34].m_nFlag = 0x1;
+    m[0xA35].m_nFlag = 0x1;
+    m[0xA36].m_nFlag = 0x1;
+    m[0xA37].m_nFlag = 0x1;
+    m[0xA38].m_nFlag = 0x1;
+    m[0xA39].m_nFlag = 0x1;
+    m[0xA3A].m_nFlag = 0x1;
+    m[0xA3B].m_nFlag = 0x1;
+    m[0xA3C].m_nFlag = 0x1;
+}
+
 void cProfileDataEquipmentReload::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr)
 {
     RWS::CAttributeCursor cursor;
@@ -1580,6 +2339,26 @@ void cProfileDataEquipmentReload::HandleAttributes(cAnimationProfile& profile, c
 }
 
 // retail 822464B0
+// retail 822462D0
+cProfileDataHand2HandFull::cProfileDataHand2HandFull(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0xB55].m_nUnknown00 = 0x11171;
+    m[0xB56].m_nUnknown00 = 0x11172;
+    m[0xB57].m_nUnknown00 = 0x11173;
+    m[0xB58].m_nUnknown00 = 0x11174;
+    m[0xB59].m_nUnknown00 = 0x11175;
+    m[0xB5A].m_nUnknown00 = 0x11176;
+    m[0xB5B].m_nUnknown00 = 0x11177;
+    m[0xB55].m_nFlag = 0x1;
+    m[0xB56].m_nFlag = 0x1;
+    m[0xB57].m_nFlag = 0x1;
+    m[0xB58].m_nFlag = 0x1;
+    m[0xB59].m_nFlag = 0x1;
+    m[0xB5A].m_nFlag = 0x0;
+    m[0xB5B].m_nFlag = 0x1;
+}
+
 void cProfileDataHand2HandFull::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr)
 {
     RWS::CAttributeCursor cursor;
@@ -2455,6 +3234,134 @@ void cProfileDataEquipmentAimAndFire::HandleAttributes(cAnimationProfile& profil
     }
 }
 
+// retail 822372C8
+cLandVehicleProfileData::cLandVehicleProfileData(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x4D9].m_nUnknown00 = 0x426e;
+    m[0x4DA].m_nUnknown00 = 0x427a;
+    m[0x4DB].m_nUnknown00 = 0x427b;
+    m[0x4DC].m_nUnknown00 = 0x426d;
+    m[0x4DD].m_nUnknown00 = 0x427c;
+    m[0x4DE].m_nUnknown00 = 0x427d;
+    m[0x4DF].m_nUnknown00 = 0x427e;
+    m[0x4E0].m_nUnknown00 = 0x427f;
+    m[0x4E1].m_nUnknown00 = 0x7d01;
+    m[0x4E2].m_nUnknown00 = 0x7d01;
+    m[0x4E3].m_nUnknown00 = 0x7d02;
+    m[0x4E4].m_nUnknown00 = 0x4287;
+    m[0x4E5].m_nUnknown00 = 0x4272;
+    m[0x4E6].m_nUnknown00 = 0x7d01;
+    m[0x4E7].m_nUnknown00 = 0x428b;
+    m[0x4E8].m_nUnknown00 = 0x428c;
+    m[0x4E9].m_nUnknown00 = 0x428d;
+    m[0x4EA].m_nUnknown00 = 0x428e;
+    m[0x4B1].m_nUnknown00 = 0x4269;
+    m[0x4B2].m_nUnknown00 = 0x426a;
+    m[0x4B3].m_nUnknown00 = 0x426a;
+    m[0x4B4].m_nUnknown00 = 0x4270;
+    m[0x4B5].m_nUnknown00 = -0x1;
+    m[0x4B6].m_nUnknown00 = 0x426b;
+    m[0x4B7].m_nUnknown00 = 0x4299;
+    m[0x4B8].m_nUnknown00 = 0x4271;
+    m[0x4B9].m_nUnknown00 = 0x4293;
+    m[0x4BA].m_nUnknown00 = 0x4273;
+    m[0x4BB].m_nUnknown00 = 0x4294;
+    m[0x4BC].m_nUnknown00 = 0x4280;
+    m[0x4BD].m_nUnknown00 = 0x4281;
+    m[0x4BE].m_nUnknown00 = 0x4281;
+    m[0x4BF].m_nUnknown00 = 0x4285;
+    m[0x4C0].m_nUnknown00 = -0x1;
+    m[0x4C1].m_nUnknown00 = 0x4282;
+    m[0x4C2].m_nUnknown00 = 0x429a;
+    m[0x4C3].m_nUnknown00 = 0x4286;
+    m[0x4C4].m_nUnknown00 = 0x4295;
+    m[0x4C5].m_nUnknown00 = 0x4288;
+    m[0x4C6].m_nUnknown00 = 0x4296;
+    m[0x4C7].m_nUnknown00 = 0x426c;
+    m[0x4C8].m_nUnknown00 = 0x4283;
+    m[0x4C9].m_nUnknown00 = 0x426f;
+    m[0x4CA].m_nUnknown00 = 0x4275;
+    m[0x4CB].m_nUnknown00 = 0x4291;
+    m[0x4CC].m_nUnknown00 = 0x429b;
+    m[0x4CD].m_nUnknown00 = 0x4272;
+    m[0x4CE].m_nUnknown00 = 0x4274;
+    m[0x4CF].m_nUnknown00 = 0x4297;
+    m[0x4D0].m_nUnknown00 = 0x4283;
+    m[0x4D1].m_nUnknown00 = 0x426c;
+    m[0x4D2].m_nUnknown00 = 0x4284;
+    m[0x4D3].m_nUnknown00 = 0x428a;
+    m[0x4D4].m_nUnknown00 = 0x4292;
+    m[0x4D5].m_nUnknown00 = 0x429c;
+    m[0x4D6].m_nUnknown00 = 0x4287;
+    m[0x4D7].m_nUnknown00 = 0x4289;
+    m[0x4D8].m_nUnknown00 = 0x4298;
+    m[0x4D9].m_nFlag = 0x1;
+    m[0x4DA].m_nFlag = 0x1;
+    m[0x4DB].m_nFlag = 0x1;
+    m[0x4DC].m_nFlag = 0x1;
+    m[0x4DD].m_nFlag = 0x1;
+    m[0x4DE].m_nFlag = 0x1;
+    m[0x4DF].m_nFlag = 0x1;
+    m[0x4E0].m_nFlag = 0x1;
+    m[0x4E1].m_nFlag = 0x0;
+    m[0x4E2].m_nFlag = 0x0;
+    m[0x4E3].m_nFlag = 0x1;
+    m[0x4E4].m_nFlag = 0x1;
+    m[0x4E5].m_nFlag = 0x1;
+    m[0x4E6].m_nFlag = 0x1;
+    m[0x4E7].m_nFlag = 0x1;
+    m[0x4E8].m_nFlag = 0x1;
+    m[0x4E9].m_nFlag = 0x1;
+    m[0x4EA].m_nFlag = 0x1;
+    m[0x4B1].m_nFlag = 0x1;
+    m[0x4B2].m_nFlag = 0x1;
+    m[0x4B3].m_nFlag = 0x1;
+    m[0x4B4].m_nFlag = 0x1;
+    m[0x4B5].m_nFlag = 0x1;
+    m[0x4B6].m_nFlag = 0x1;
+    m[0x4B7].m_nFlag = 0x1;
+    m[0x4B8].m_nFlag = 0x1;
+    m[0x4B9].m_nFlag = 0x1;
+    m[0x4BA].m_nFlag = 0x1;
+    m[0x4BB].m_nFlag = 0x1;
+    m[0x4BC].m_nFlag = 0x1;
+    m[0x4BD].m_nFlag = 0x1;
+    m[0x4BE].m_nFlag = 0x1;
+    m[0x4BF].m_nFlag = 0x1;
+    m[0x4C0].m_nFlag = 0x1;
+    m[0x4C1].m_nFlag = 0x1;
+    m[0x4C2].m_nFlag = 0x1;
+    m[0x4C3].m_nFlag = 0x1;
+    m[0x4C4].m_nFlag = 0x1;
+    m[0x4C5].m_nFlag = 0x1;
+    m[0x4C6].m_nFlag = 0x1;
+    m[0x4C7].m_nFlag = 0x1;
+    m[0x4C8].m_nFlag = 0x1;
+    m[0x4C9].m_nFlag = 0x1;
+    m[0x4CA].m_nFlag = 0x1;
+    m[0x4CB].m_nFlag = 0x1;
+    m[0x4CC].m_nFlag = 0x1;
+    m[0x4CD].m_nFlag = 0x1;
+    m[0x4CE].m_nFlag = 0x1;
+    m[0x4CF].m_nFlag = 0x1;
+    m[0x4D0].m_nFlag = 0x1;
+    m[0x4D1].m_nFlag = 0x1;
+    m[0x4D2].m_nFlag = 0x1;
+    m[0x4D3].m_nFlag = 0x1;
+    m[0x4D4].m_nFlag = 0x1;
+    m[0x4D5].m_nFlag = 0x1;
+    m[0x4D6].m_nFlag = 0x1;
+    m[0x4D7].m_nFlag = 0x1;
+    m[0x4D8].m_nFlag = 0x1;
+    profile.SetScale(0, 1252, g_f8207092C);
+    profile.SetScale(0, 1253, g_f8207092C);
+    profile.SetType(0, 1252, g_f820722DC);
+    profile.SetType(0, 1253, g_f820722DC);
+    profile.SetScale(0, 1254, g_f8207092C);
+    profile.SetType(0, 1254, g_f820709BC);
+}
+
 void cLandVehicleProfileData::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 822380C8
 {
     RWS::CAttributeCursor cursor;
@@ -2800,6 +3707,134 @@ void cLandVehicleProfileData::HandleAttributes(cAnimationProfile& profile, const
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82233B90
+cLedgeProfileData::cLedgeProfileData(cAnimationProfile& profile) : cProfileData(profile)
+{
+    std::map<int, sProfileDataEntry>& m = profile.m_aEntries[1];
+    m[0x385].m_nUnknown00 = 0x4a41;
+    m[0x386].m_nUnknown00 = 0x4a5d;
+    m[0x387].m_nUnknown00 = 0x4a40;
+    m[0x388].m_nUnknown00 = 0x4a3e;
+    m[0x389].m_nUnknown00 = 0x4a3f;
+    m[0x38A].m_nUnknown00 = 0x4a39;
+    m[0x38B].m_nUnknown00 = 0x4a3a;
+    m[0x38C].m_nUnknown00 = 0x4a3b;
+    m[0x38D].m_nUnknown00 = 0x4a3d;
+    m[0x38E].m_nUnknown00 = 0x4a3c;
+    m[0x38F].m_nUnknown00 = 0x4a4a;
+    m[0x390].m_nUnknown00 = 0x4a5c;
+    m[0x391].m_nUnknown00 = 0x4a49;
+    m[0x392].m_nUnknown00 = 0x4a42;
+    m[0x393].m_nUnknown00 = 0x4a48;
+    m[0x394].m_nUnknown00 = 0x4a45;
+    m[0x395].m_nUnknown00 = 0x4a44;
+    m[0x396].m_nUnknown00 = 0x4a43;
+    m[0x397].m_nUnknown00 = 0x4a47;
+    m[0x398].m_nUnknown00 = 0x4a46;
+    m[0x399].m_nUnknown00 = 0x4a4d;
+    m[0x39A].m_nUnknown00 = 0x4a52;
+    m[0x39B].m_nUnknown00 = 0x4a4b;
+    m[0x39C].m_nUnknown00 = 0x4a50;
+    m[0x39D].m_nUnknown00 = 0x4a4c;
+    m[0x39E].m_nUnknown00 = 0x4a51;
+    m[0x39F].m_nUnknown00 = 0x4a53;
+    m[0x3A0].m_nUnknown00 = 0x4a4f;
+    m[0x3A1].m_nUnknown00 = 0x4a4e;
+    m[0x3A2].m_nUnknown00 = 0xf3e5b;
+    m[0x3A3].m_nUnknown00 = 0xf3e59;
+    m[0x3A4].m_nUnknown00 = 0xf3e5a;
+    m[0x3A5].m_nUnknown00 = 0xf3e61;
+    m[0x3A6].m_nUnknown00 = 0xf3e5f;
+    m[0x3A7].m_nUnknown00 = 0xf3e60;
+    m[0x3A8].m_nUnknown00 = 0xf3e5e;
+    m[0x3A9].m_nUnknown00 = 0xf3e5c;
+    m[0x3AA].m_nUnknown00 = 0xf3e5d;
+    m[0x3AB].m_nUnknown00 = 0xf3e64;
+    m[0x3AC].m_nUnknown00 = 0xf3e62;
+    m[0x3AD].m_nUnknown00 = 0xf3e63;
+    m[0x3AE].m_nUnknown00 = 0xf3e67;
+    m[0x3AF].m_nUnknown00 = 0xf3e65;
+    m[0x3B0].m_nUnknown00 = 0xf3e66;
+    m[0x3B1].m_nUnknown00 = 0xf3e6d;
+    m[0x3B2].m_nUnknown00 = 0xf3e6b;
+    m[0x3B3].m_nUnknown00 = 0xf3e6c;
+    m[0x3B4].m_nUnknown00 = 0xf3e6a;
+    m[0x3B5].m_nUnknown00 = 0xf3e68;
+    m[0x3B6].m_nUnknown00 = 0xf3e69;
+    m[0x3B7].m_nUnknown00 = 0xf3e70;
+    m[0x3B8].m_nUnknown00 = 0xf3e6f;
+    m[0x3B9].m_nUnknown00 = 0xf3e6e;
+    m[0x3BA].m_nUnknown00 = 0xf3e71;
+    m[0x3BB].m_nUnknown00 = 0xf3e72;
+    m[0x3BC].m_nUnknown00 = 0xf3e73;
+    m[0x3BD].m_nUnknown00 = 0xf3e74;
+    m[0x3BE].m_nUnknown00 = 0xf3e75;
+    m[0x3BF].m_nUnknown00 = 0xf3e76;
+    m[0x3C0].m_nUnknown00 = 0xf3e77;
+    m[0x3C1].m_nUnknown00 = 0xf3e78;
+    m[0x385].m_nFlag = 0x1;
+    m[0x386].m_nFlag = 0x1;
+    m[0x387].m_nFlag = 0x1;
+    m[0x388].m_nFlag = 0x0;
+    m[0x389].m_nFlag = 0x1;
+    m[0x38A].m_nFlag = 0x1;
+    m[0x38B].m_nFlag = 0x1;
+    m[0x38C].m_nFlag = 0x1;
+    m[0x38D].m_nFlag = 0x1;
+    m[0x38E].m_nFlag = 0x1;
+    m[0x38F].m_nFlag = 0x1;
+    m[0x390].m_nFlag = 0x1;
+    m[0x391].m_nFlag = 0x1;
+    m[0x392].m_nFlag = 0x0;
+    m[0x393].m_nFlag = 0x1;
+    m[0x394].m_nFlag = 0x1;
+    m[0x395].m_nFlag = 0x1;
+    m[0x396].m_nFlag = 0x1;
+    m[0x397].m_nFlag = 0x1;
+    m[0x398].m_nFlag = 0x1;
+    m[0x399].m_nFlag = 0x1;
+    m[0x39A].m_nFlag = 0x1;
+    m[0x39B].m_nFlag = 0x1;
+    m[0x39C].m_nFlag = 0x1;
+    m[0x39D].m_nFlag = 0x1;
+    m[0x39E].m_nFlag = 0x1;
+    m[0x39F].m_nFlag = 0x1;
+    m[0x3A0].m_nFlag = 0x1;
+    m[0x3A1].m_nFlag = 0x1;
+    m[0x3A2].m_nFlag = 0x1;
+    m[0x3A3].m_nFlag = 0x1;
+    m[0x3A4].m_nFlag = 0x1;
+    m[0x3A5].m_nFlag = 0x1;
+    m[0x3A6].m_nFlag = 0x1;
+    m[0x3A7].m_nFlag = 0x1;
+    m[0x3A8].m_nFlag = 0x1;
+    m[0x3A9].m_nFlag = 0x1;
+    m[0x3AA].m_nFlag = 0x1;
+    m[0x3AB].m_nFlag = 0x1;
+    m[0x3AC].m_nFlag = 0x1;
+    m[0x3AD].m_nFlag = 0x1;
+    m[0x3AE].m_nFlag = 0x1;
+    m[0x3AF].m_nFlag = 0x1;
+    m[0x3B0].m_nFlag = 0x1;
+    m[0x3B1].m_nFlag = 0x1;
+    m[0x3B2].m_nFlag = 0x1;
+    m[0x3B3].m_nFlag = 0x1;
+    m[0x3B4].m_nFlag = 0x1;
+    m[0x3B5].m_nFlag = 0x1;
+    m[0x3B6].m_nFlag = 0x1;
+    m[0x3B7].m_nFlag = 0x1;
+    m[0x3B8].m_nFlag = 0x1;
+    m[0x3B9].m_nFlag = 0x1;
+    m[0x3BA].m_nFlag = 0x1;
+    m[0x3BB].m_nFlag = 0x1;
+    m[0x3BC].m_nFlag = 0x1;
+    m[0x3BD].m_nFlag = 0x1;
+    m[0x3BE].m_nFlag = 0x1;
+    m[0x3BF].m_nFlag = 0x1;
+    m[0x3C0].m_nFlag = 0x1;
+    m[0x3C1].m_nFlag = 0x1;
 }
 
 void cLedgeProfileData::HandleAttributes(cAnimationProfile& profile, const RWS::CAttributePacket& attr) // retail 82234A48

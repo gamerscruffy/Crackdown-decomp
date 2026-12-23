@@ -1,10 +1,90 @@
 // z:\rtw\depts\prog\libraries\shared\ai\missionmanager\cRooftopRaceCheckPoint.cpp (part: map icon creation only)
 #include "fundamental/cClass.h"
+#include "vfx/cAmbientVFX.h"
 
 extern char Vtbl_820A83D0[]; // retail 820A83D0: rooftop-race map icon parameter block
 extern char* HUD_SingletonInstance_823ECE08();
 extern char* HUD_cMapRaceIcon_Ctor_823EB6A8(void* pMem, void* pParams); // retail 823EB6A8 (blocked: smart-ptr tail), declared only
 extern void sub_82400520(void* pList, void* pItem);                     // retail 82400520 (vector push_back)
+
+extern float sub_8254C568();                                        // retail 8254C568 (frame time)
+extern void sub_825E3F38(void* pA, void* pB);                       // retail 825E3F38
+extern void sub_822052C8(void* pEffect, int nFlags);                // retail 822052C8 (effect instance deleting dtor)
+extern void sub_82257E20(int nA, int nB, float fA, int nC);         // retail 82257E20 (plays a UI sound/effect)
+extern void* g_pUnknown82D9D8F0;                                    // retail 82D9D8F0: the particle effect manager
+extern const float g_f820722CC;                                     // retail 820722CC (fade ceiling)
+
+// retail 8220CC48 - PROVISIONAL name: per-frame fade of the checkpoint's particle effect (+0x10). Flag +0x44 set = fade in toward the
+// ceiling (then plays the checkpoint sound), clear = fade out and release the effect. Fade value kept at +0x40; sound voice at +0x14.
+void RooftopRaceCheckPoint_UpdateFade_8220CC48(char* pThis, float fSoundArg)
+{
+    bool bReached = false;
+    if (*(unsigned char*)(pThis + 0x44) == 0)
+    {
+        char* pEffect = *(char**)(pThis + 0x10);
+        if (pEffect != 0)
+        {
+            float fFade = *(float*)(pThis + 0x40) - sub_8254C568();
+            *(float*)(pThis + 0x40) = fFade;
+            if (fFade < 0.0f)
+            {
+                sub_825E3F38(g_pUnknown82D9D8F0, pEffect);
+                pEffect = *(char**)(pThis + 0x10);
+                int nRefs = *(int*)(pEffect + 0x8C) - 1;
+                *(int*)(pEffect + 0x8C) = nRefs;
+                if (nRefs == 0)
+                    sub_822052C8(pEffect, 1);
+                *(float*)(pThis + 0x40) = 0.0f;
+                *(int*)(pThis + 0x10) = 0;
+            }
+            else
+            {
+                if (fFade < 0.0f)
+                    fFade = 0.0f;
+                *(float*)(pEffect + 0x7C) = fFade;
+                *(float*)(pEffect + 0x80) = fFade;
+                *(float*)(pEffect + 0x84) = fFade;
+                *(float*)(pEffect + 0x88) = fFade;
+            }
+        }
+    }
+    else
+    {
+        char* pEffect = *(char**)(pThis + 0x10);
+        if (pEffect != 0)
+        {
+            float fFade = sub_8254C568() + *(float*)(pThis + 0x40);
+            float fMax = g_f820722CC;
+            *(float*)(pThis + 0x40) = fFade;
+            if (fMax < fFade)
+            {
+                *(float*)(pThis + 0x40) = fMax;
+                bReached = true;
+            }
+            else
+            {
+                if (fMax <= fFade)
+                    fFade = fMax;
+                *(float*)(pEffect + 0x7C) = fFade;
+                bReached = true;
+                *(float*)(pEffect + 0x80) = fFade;
+                *(float*)(pEffect + 0x84) = fFade;
+                *(float*)(pEffect + 0x88) = fFade;
+            }
+        }
+    }
+    if (bReached)
+    {
+        if (*(int*)(pThis + 0x14) == -8)
+        {
+            int nVoice = PlayAmbientSound(6, pThis + 0x20);
+            *(int*)(pThis + 0x14) = nVoice;
+            if (nVoice >= 0 && g_c82DE239E && (unsigned int)nVoice < 800 && g_aVoices82D57968[nVoice].m_bUsed)
+                g_aVoices82D57968[nVoice].m_bUnknown01 = 1;
+        }
+        sub_82257E20(*(int*)(pThis + 0x14), 0x3B, fSoundArg, 0);
+    }
+}
 
 // Constructor parameter block for 823EB6A8 (built on the stack by the caller).
 struct sRooftopRaceIconParams

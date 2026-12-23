@@ -29,6 +29,13 @@ extern const unsigned int* sub_82712760(const RWS::RWSGUID& guid, const char** p
 extern void sub_82214090(int* pSlot, int* pAnim, const char* pName); // retail 82214090 (map and id from a name)
 extern void sub_82710028(void* pId);                                       // retail 82710028: releases an event id
 
+// retail 82213AC8
+cProfileData::cProfileData(cAnimationProfile& profile)
+{
+    profile.m_aEntries[0][0].m_nUnknown00 = 0x3E9;
+    profile.m_aEntries[1][0].m_nUnknown00 = 0x3E9;
+}
+
 // retail 82214238: every resource entry of the packet is filed by the set and id its name encodes.
 void cAnimationProfile::LoadAnimations(const RWS::CAttributePacket& attr)
 {

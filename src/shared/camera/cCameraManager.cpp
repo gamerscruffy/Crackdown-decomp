@@ -14,6 +14,9 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822842A0
     // retail 82284338. Builds the class descriptor on first use: class ID 1570, size 0x2C0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    static void EnableFlyCamera();                   // retail 82284D60 (PROVISIONAL name)
+    static void UnregisterCamera(void* pCamera);     // retail 82284E70 (PROVISIONAL name)
+    static void OnMessage(char* pHandler, int* pMessage); // retail 82284890 (PROVISIONAL name; pHandler = manager + 0x18)
 };
 
 Fun_Runtime::cClass* cCameraManager::StaticCreateClass()
@@ -137,4 +140,97 @@ void* cCameraManager_Destroy(char* pThis, unsigned int flags)
         block.Deallocate();
     }
     return pThis;
+}
+
+extern void sub_82289C18(void* pCamera, int nFlag);              // retail 82289C18
+extern void* sub_82284B00(void* pManager);                       // retail 82284B00 (finds the camera to fly with)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag);   // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                          // cMemoryBlock::Deallocate
+
+// retail 82284D60 - PROVISIONAL name: switches every registered camera out of its fly mode, then puts the manager's current camera
+// (+0x110) into mode 3. The camera list is the circular list with its sentinel at +0x104 (node +8 = camera).
+void cCameraManager::EnableFlyCamera()
+{
+    char* p = (char*)g_p82DE2574;
+    int* pSentinel = *(int**)(p + 0x104);
+    int* pNode = (int*)*pSentinel;
+    if (pSentinel != pNode)
+    {
+        do
+        {
+            char* pCamera = (char*)pNode[2];
+            if (*(int*)(pCamera + 0x1964) != 0)
+            {
+                *(int*)(pCamera + 0x1964) = 0;
+                sub_82289C18(pCamera, 0);
+            }
+            pNode = (int*)*pNode;
+        } while (*(int**)(p + 0x104) != pNode);
+    }
+    char* pFly = (char*)sub_82284B00(p);
+    *(int*)(pFly + 0x1964) = 3;
+    sub_82289C18(pFly, 1);
+    *(char**)(p + 0x110) = pFly;
+}
+
+// retail 82284E70 - PROVISIONAL name: drops a camera from the manager's current/previous slots (+0x110, +0x1E0) and from the camera list.
+void cCameraManager::UnregisterCamera(void* pCamera)
+{
+    char* p = (char*)g_p82DE2574;
+    if (*(void**)(p + 0x110) == pCamera)
+        *(int*)(p + 0x110) = 0;
+    if (*(void**)(p + 0x1E0) == pCamera)
+        *(int*)(p + 0x1E0) = 0;
+    int* pSentinel = *(int**)(p + 0x104);
+    int* pNext = (int*)*pSentinel;
+    int* pNode;
+    while (pSentinel != (pNode = pNext))
+    {
+        if ((void*)pNode[2] == pCamera)
+        {
+            pNext = (int*)*pNode;
+            if (pNode != *(int**)(p + 0x104))
+            {
+                *(int**)pNode[1] = pNext;
+                *(int*)(*pNode + 4) = pNode[1];
+                char aBlock[0x40];
+                sub_82380BC0(aBlock, pNode, 1);
+                sub_82380C78(aBlock);
+                *(int*)(p + 0x108) -= 1;
+            }
+        }
+        else
+        {
+            pNext = (int*)*pNode;
+        }
+    }
+}
+
+extern void sub_82287130(void* pCamera);   // retail 82287130 (PlayerCam)
+extern void sub_82284FA0(void* pSlot);     // retail 82284FA0 (resets a camera slot)
+
+// retail 82284890 - PROVISIONAL name: message handler of the manager's event-handler base (this = manager + 0x18). On the two registered
+// message ids it resets the current-camera slots (+0x110, +0x1E0); the first id also notifies every camera in the list (+0x104).
+void cCameraManager::OnMessage(char* pHandler, int* pMessage)
+{
+    if (g_831A4688 == *pMessage)
+    {
+        int* pSentinel = *(int**)(pHandler + 0xEC);
+        int* pNode = (int*)*pSentinel;
+        if (pSentinel != pNode)
+        {
+            do
+            {
+                sub_82287130((void*)pNode[2]);
+                pNode = (int*)*pNode;
+            } while (*(int**)(pHandler + 0xEC) != pNode);
+        }
+        sub_82284FA0(pHandler + 0xF8);
+        sub_82284FA0(pHandler + 0x1C8);
+    }
+    if (g_831A46B0 == *pMessage)
+    {
+        sub_82284FA0(pHandler + 0xF8);
+        sub_82284FA0(pHandler + 0x1C8);
+    }
 }
