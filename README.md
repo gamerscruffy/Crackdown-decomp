@@ -13,22 +13,22 @@ structure. Bugs in the original are kept on purpose and marked `// ORIGINAL BUG:
 
 ## Progress
 
-The retail executable has **28,459 functions** (from its `.pdata` table plus leaf functions without unwind
-data), about **10.07 MB** of code. That count includes statically linked XDK, D3D and C runtime code.
+The retail executable has **40,500 functions** (from its `.pdata` table plus leaf functions without unwind
+data), about **10.69 MB** of code. That count includes statically linked XDK, D3D and C runtime code.
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 13460 | 47.30 % | 3,506,992 | 34.81 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 5463 | 19.20 % | 1,650,032 | 16.38 % |
-| `todo` | 9536 | 33.51 % | 4,916,424 | 48.81 % |
+| `matched`: byte-identical when built with the XDK | 13460 | 33.23 % | 3,506,992 | 32.80 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 5463 | 13.49 % | 1,650,032 | 15.43 % |
+| `todo` | 21577 | 53.28 % | 5,536,544 | 51.77 % |
 
-**Rough estimate: about 66.5 % of functions and 51.2 % of code bytes decompiled or verified** (47.3 % of functions and 34.8 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands, the statically linked Lua 5.0.2 library and the statically linked zlib 1.2.3 inflate path.
+**Rough estimate: about 46.7 % of functions and 48.2 % of code bytes decompiled or verified** (33.2 % of functions and 32.8 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands, the statically linked Lua 5.0.2 library and the statically linked zlib 1.2.3 inflate path.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 About 4,000 of the matched functions are unmodified XDK library code: there is no source for them, the
 files under `src/xdk/` only make the build link the shipped library object, which is then compared with retail.
 
-These numbers come from `functions.csv` (as of 2026-12-24). About 50 rows marked `matched` no longer match in the current build.
+These numbers come from `functions.csv` (as of 2026-12-24). That day 12,041 leaf functions found with [Jeff](https://github.com/rjkiv/jeff) were added as `todo`, which lowered the percentages; no work was lost. About 50 rows marked `matched` no longer match in the current build.
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`

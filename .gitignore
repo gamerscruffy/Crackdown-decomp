@@ -14,6 +14,7 @@ orig/
 # Third-party tools
 tools/ghidra_12.2_PUBLIC/
 tools/bin/
+tools/jeff/
 /xdk/
 
 # Ghidra project databases and logs
