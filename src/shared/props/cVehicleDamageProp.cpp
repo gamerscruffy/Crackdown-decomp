@@ -14,9 +14,11 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8251CBD0 (no .pdata)
 public:
+    void ResetDamageState(); // retail 8251E7C0 (vtable slot +0x50 of the class table at 82101AC0)
     void TickUpdate(float fDeltaTime); // retail 8251E850
 public:
     bool EnterPhysicalState(); // retail 8251EE48
+    int QueryNotBlockedByTarget(); // retail 8251EEE0 PROVISIONAL name (vtable slot +0x78)
 };
 
 Fun_Runtime::cClass* cVehicleDamageProp::StaticCreateClass()
@@ -59,6 +61,23 @@ RWS::CAttributeHandler* cVehicleDamageProp::MakeNew(const RWS::CAttributePacket&
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 8251E7C0 (vtable +0x50) PROVISIONAL name
+void cVehicleDamageProp::ResetDamageState()
+{
+    unsigned char* pThis = reinterpret_cast<unsigned char*>(this);
+    pThis[0x37A] = 0;
+    typedef char* (*tGet)(void* pThis);
+    if ((*reinterpret_cast<tGet**>(this))[0x260 / 4](this) != 0)
+    {
+        if ((int)(*reinterpret_cast<tGet**>(this))[0x260 / 4](this) != -0x14)
+        {
+            char* p = (*reinterpret_cast<tGet**>(this))[0x260 / 4](this);
+            *reinterpret_cast<short*>(p + 0x2E) = 4;
+        }
+    }
+    pThis[0x8C0] = 0;
 }
 
 extern void sub_825184E8(void* pThis, float fDeltaTime);
@@ -115,4 +134,17 @@ bool cVehicleDamageProp::EnterPhysicalState()
         sub_8251ED68(this);
     }
     return bResult;
+}
+
+extern int sub_82486A00(void* pThis); // retail 82486A00
+// retail 8251EEE0 (vtable +0x78) PROVISIONAL name
+int cVehicleDamageProp::QueryNotBlockedByTarget()
+{
+    int* pThis = reinterpret_cast<int*>(this);
+    int nTarget = pThis[0x28];
+    typedef int (*tGet)(void* pThis);
+    if ((nTarget == 0 || nTarget != (*reinterpret_cast<tGet**>(this))[0x470 / 4](this)) &&
+        *reinterpret_cast<char*>(pThis[0x26] + 0x292) != 0)
+        return sub_82486A00(this);
+    return 0;
 }

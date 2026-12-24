@@ -92,3 +92,31 @@ cAudioBaseProfile* cAudioBaseProfile::RequestProfile(const char* pName)
     RWS::SendMsg(msg);
     return (cAudioBaseProfile*)msg.pData;
 }
+
+// ---- destructor body (retail 8226F5A8; called by the derived profiles' deleting destructors) ----
+// Symbol name kept so that the existing callers link against it.
+extern void sub_8213BFF8(void* pStr, int bFree, int nSize); // retail 8213BFF8 (std::string::_Tidy)
+extern void sub_8255CF80(void* pThis);                      // retail 8255CF80 (cScriptHost::~cScriptHost)
+extern void sub_8270E458(void* pThis);                      // retail 8270E458
+extern char Vtbl_82087DCC[]; // retail 82087DCC
+extern char Vtbl_82087E04[]; // retail 82087E04
+extern char Vtbl_82087E1C[]; // retail 82087E1C
+extern char Vtbl_82087E34[]; // retail 82087E34
+extern char Vtbl_82080E3C[]; // retail 82080E3C
+extern char Vtbl_82075144[]; // retail 82075144
+
+void sub_8226F5A8(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_82087DCC;
+    *(char**)(p + 0x18) = Vtbl_82087E04;
+    *(char**)(p + 0x34) = Vtbl_82087E34;
+    *(char**)(p + 0x20) = Vtbl_82087E1C;
+    sub_827101E0(p + 0x18, p + 0x58);
+    sub_82710028(p + 0x58);
+    sub_8213BFF8(p + 0x3c, 1, 0);
+    sub_8255CF80(p + 0x20);
+    *(char**)(p + 0x18) = Vtbl_82080E3C;
+    *(char**)p = Vtbl_82075144;
+    sub_8270E458(p + 8);
+}

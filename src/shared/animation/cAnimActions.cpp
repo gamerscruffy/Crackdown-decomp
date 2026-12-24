@@ -43,6 +43,58 @@ static inline bool GetStateAnimId(unsigned char nState, int& nId)
     return false;
 }
 
+// retail 822144A0 (PROVISIONAL name): whether the animation's clip is loaded in this table or a fallback
+bool sAnimEntryTable::HasLoadedClip(int nUnknownA, int nId)
+{
+    typedef std::map<int, void*>::iterator tClip;
+    sAnimEntryTable* pTable = this;
+    if (nId >= 0)
+    {
+        do
+        {
+            sAnimRateEntry entry = pTable->m_aEntries[nUnknownA][nId];
+            if (entry.m_nClip < 0)
+                break;
+            std::map<int, void*>& clips = pTable->m_aClips[nUnknownA];
+            tClip clip = clips.find(entry.m_nClip);
+            if (clip != clips.end() && clip->second)
+                return true;
+            pTable = pTable->m_pFallback;
+        } while (pTable);
+    }
+    return false;
+}
+
+// retail 82214568 (PROVISIONAL name): FindScale for a clip id, searching the fallback tables
+float** sAnimEntryTable::FindClip(int nUnknownA, int nClip)
+{
+    typedef std::map<int, void*>::iterator tClip;
+    sAnimEntryTable* pTable = this;
+    std::map<int, void*>* pClips;
+    float** pScale;
+    for (;;)
+    {
+        pClips = &pTable->m_aClips[nUnknownA];
+        pScale = NULL;
+        tClip clip = pClips->find(nClip);
+        if (clip != pClips->end())
+        {
+            pScale = (float**)&clip->second;
+            if (pScale && *pScale)
+                return pScale;
+        }
+        pTable = pTable->m_pFallback;
+        if (!pTable)
+            break;
+    }
+    for (tClip clip = pClips->begin(); clip != pClips->end(); ++clip)
+    {
+        if (clip->second)
+            return (float**)&clip->second;
+    }
+    return pScale;
+}
+
 // retail 82214778: the entry for an animation id whose clip is loaded, searching the fallback tables. With no
 // fallback left, the first entry with a loaded clip is used instead.
 // ORIGINAL BUG: an empty table returns a pointer into its map's head node.
@@ -121,6 +173,15 @@ float sAnimEntryTable::Rate(int nUnknownA, int nId)
     if (fRate < g_fAnimMinRate)
         return g_fAnimMinRate;
     return fRate;
+}
+
+// retail 822154E8 (PROVISIONAL name): applies an animation id's clip length over fDuration as its rate
+void cAnimRequestTrackActions::ApplyRate(cCharacterAnimation* pAnim, int nId, float fDuration)
+{
+    float fRate = 0.0f;
+    if (fDuration > 0.0001f)
+        fRate = **((sAnimEntryTable*)pAnim->m_pRates)->FindScale(0, nId) / fDuration;
+    pAnim->Apply8221AE18(nId, fRate);
 }
 
 // retail 82215568
@@ -482,6 +543,226 @@ void cRequestAnimActions::PlayAnim0(cCharacterAnimation* pAnim, sAnimActionArgs&
             pAnim->Play82219C80(-1, 0, 0, g_ProfileDefaults.m_fBlend, 0);
         args.m_nUnknown04 = -1;
     }
+}
+
+// retail 82228EC8
+void cAnimRequest5CActions::PlayRequest5C(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = true;
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = 0x12F;
+        break;
+    case 2:
+        nId = 0x130;
+        break;
+    case 3:
+        nId = 0x12E;
+        break;
+    case 4:
+        nId = 0x12D;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+        ApplyRate(pAnim, nId, pAnim->m_fUnknown30);
+        return;
+    }
+    pAnim->Play(0, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+}
+
+// retail 82228FC0
+void cAnimRequest5CActions::PlayRequest5D(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = true;
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = 0x133;
+        break;
+    case 2:
+        nId = 0x134;
+        break;
+    case 3:
+        nId = 0x132;
+        break;
+    case 4:
+        nId = 0x131;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+        return;
+    }
+    pAnim->Play(0, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+}
+
+// retail 822290B8
+void cAnimRequest5CActions::PlayRequest5E(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = true;
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = 0x137;
+        break;
+    case 2:
+        nId = 0x138;
+        break;
+    case 3:
+        nId = 0x136;
+        break;
+    case 4:
+        nId = 0x135;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+        ApplyRate(pAnim, nId, pAnim->m_fUnknown30);
+        return;
+    }
+    pAnim->Play(0, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+}
+
+// retail 822291B0
+void cAnimRequest5CActions::PlayRequest5F(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = true;
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = 0x13B;
+        break;
+    case 2:
+        nId = 0x13C;
+        break;
+    case 3:
+        nId = 0x13A;
+        break;
+    case 4:
+        nId = 0x139;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+        return;
+    }
+    pAnim->Play(0, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+}
+
+// retail 822292A8
+void cAnimRequest5CActions::PlayRequest60(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = true;
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = 0x13F;
+        break;
+    case 2:
+        nId = 0x140;
+        break;
+    case 3:
+        nId = 0x13E;
+        break;
+    case 4:
+        nId = 0x13D;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+        ApplyRate(pAnim, nId, pAnim->m_fUnknown30);
+        return;
+    }
+    pAnim->Play(0, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+}
+
+// retail 822293A0
+void cAnimRequest5CActions::PlayRequest61(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = true;
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = 0x143;
+        break;
+    case 2:
+        nId = 0x144;
+        break;
+    case 3:
+        nId = 0x142;
+        break;
+    case 4:
+        nId = 0x141;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+        return;
+    }
+    pAnim->Play(0, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+}
+
+// retail 82229498
+void cAnimRequest5CActions::PlayRequest62(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = true;
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = 0x148;
+        break;
+    case 2:
+        nId = 0x147;
+        break;
+    case 3:
+        nId = 0x146;
+        break;
+    case 4:
+        nId = 0x145;
+        break;
+    default:
+        bPlay = false;
+        break;
+    }
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
+        return;
+    }
+    pAnim->Play(0, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, false, true);
 }
 
 // retail 8222B230

@@ -13,6 +13,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82364B78
     void Unknown823650C0(); // retail 823650C0 (smoke timer tick)
     void Unknown82365190(); // retail 82365190
+    void Unknown82364DF0(); // retail 82364DF0 (dtor body)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82365258 (non-virtual here: the base chain is unmodelled)
     // retail 82364CE0. Builds the class descriptor on first use: class ID 16013, size 0x560.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -80,7 +81,7 @@ extern float RetFrameTime8254C568(); // retail 8254C568 (gameobjectmanager/cGame
 extern float g_fUnknown82BADDD8; // retail 82BADDD8
 extern void sub_82205280(void* pEffect); // retail 82205280, declared only
 extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
-extern void sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
+extern int sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
 
 // retail 823650C0
 void cSmokeGrenade::Unknown823650C0()
@@ -165,4 +166,41 @@ cNonGameBase* cSmokeGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, v
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+extern void sub_82362278(void* pThis); // retail 82362278 (cGrenade-family dtor body), declared only
+extern int g_pUnknown82DE4448; // retail 82DE4448 (effect list head)
+
+// retail 82364DF0: dtor body called from DeletingDtor_82364D88; resets the vtables, releases the smoke effect, then runs the base dtor.
+void cSmokeGrenade::Unknown82364DF0()
+{
+    char* p = (char*)this;
+    *(int*)p = (int)Vtbl_8209D0D8;
+    char* pEffect = *(char**)(p + 0x550);
+    *(int*)(p + 0x18) = (int)Vtbl_8209D624;
+    *(int*)(p + 0x20) = (int)Vtbl_8209D63C;
+    *(int*)(p + 0x34) = (int)Vtbl_8209D654;
+    *(int*)(p + 0x40) = (int)Vtbl_8209D65C;
+    *(int*)(p + 0x1a0) = (int)Vtbl_8209D674;
+    *(int*)(p + 0x2d0) = (int)Vtbl_8209D680;
+    *(int*)(p + 0x314) = (int)Vtbl_8209D6B4;
+    if (pEffect != 0)
+    {
+        *(float*)(pEffect + 0x78) = g_fUnknown82BADDD8;
+        *(unsigned*)(pEffect + 0x90) |= 0x10;
+        pEffect = *(char**)(p + 0x550);
+        if (*(int*)(pEffect + 0xA4) != 0)
+        {
+            *(int*)(pEffect + 0x144) = g_pUnknown82DE4448;
+            if (g_pUnknown82DE4448 != 0)
+                *(int*)(g_pUnknown82DE4448 + 0x140) = (int)(pEffect + 0x144);
+            *(int*)(pEffect + 0x140) = (int)&g_pUnknown82DE4448;
+            g_pUnknown82DE4448 = (int)pEffect;
+        }
+        pEffect = *(char**)(p + 0x550);
+        if (--*(int*)(pEffect + 0x8C) == 0)
+            sub_822052C8(pEffect, 1);
+        *(void**)(p + 0x550) = 0;
+    }
+    sub_82362278(this);
 }

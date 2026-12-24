@@ -56,3 +56,66 @@ Fun_Runtime::RetVal cVehicleController::Init(GOM::cObjectPrototype* pPrototype)
     *reinterpret_cast<int*>(pThis + 0x8F0) = 0;
     return g_Ret830D218C;
 }
+
+extern void sub_823989F8(void* pThis);   // retail 823989F8 (cNonGameBase::cNonGameBase())
+extern void sub_82398E60(void* pThis);   // retail 82398E60 (cNonGameBase::~cNonGameBase)
+extern void sub_825961C8(void* pThis);   // retail 825961C8 (constructor of the 0x730 member)
+extern char Vtbl_820D3A20[], Vtbl_820D3BA0[], Vtbl_820D3BB8[], Vtbl_820D3BD0[], Vtbl_820D3BD8[], Vtbl_8208E040[];
+extern float g_f820722DC;                // retail 820722DC (0.0f)
+
+// retail 825975F0 - PROVISIONAL name: constructor (called by SpawnFromPrototype, 82593988). Raw offsets: bases not modelled.
+void* cVehicleController_Construct(void* pObject)
+{
+    char* p = (char*)pObject;
+    sub_823989F8(p);
+    *(void**)(p + 0x00) = Vtbl_820D3A20;
+    *(void**)(p + 0x20) = Vtbl_820D3BB8;
+    *(void**)(p + 0x18) = Vtbl_820D3BA0;
+    *(void**)(p + 0x34) = Vtbl_820D3BD0;
+    *(void**)(p + 0x40) = Vtbl_820D3BD8;
+    *(int*)(p + 0x10C) = -1;
+    *(float*)(p + 0x110) = g_afUnknown82C63D4C[4];
+    float* pVec = (float*)(p + 0x120);
+    for (int i = 0x5F; i >= 0; --i)
+    {
+        pVec[0] = g_f820722DC;
+        pVec[1] = g_f820722DC;
+        pVec[2] = g_f820722DC;
+        pVec += 4;
+    }
+    *(int*)(p + 0x728) = 0;
+    *(short*)(p + 0x720) = 0;
+    *(short*)(p + 0x722) = 0;
+    *(short*)(p + 0x72C) = 1;
+    *(int*)(p + 0x724) = 0;
+    sub_825961C8(p + 0x730);
+    *(float*)(p + 0x8C4) = g_f820722DC;
+    p[0x8EA] = 0;
+    *(float*)(p + 0x8C8) = g_f820722DC;
+    *(void**)(p + 0x788) = p;
+    *(void**)(p + 0x728) = p;
+    *(float*)(p + 0x8CC) = g_afUnknown82C63D4C[4];
+    p[0x100] = 0;
+    p[0x101] = 0;
+    *(int*)(p + 0x8C0) = 0;
+    return p;
+}
+
+// retail 825976E8 - PROVISIONAL name: deleting destructor (vtable 820D3A20 slot 0)
+void* cVehicleController_DeletingDtor(void* pObject, unsigned nFlags)
+{
+    char* p = (char*)pObject;
+    *(void**)(p + 0x00) = Vtbl_820D3A20;
+    *(void**)(p + 0x18) = Vtbl_820D3BA0;
+    *(void**)(p + 0x20) = Vtbl_820D3BB8;
+    *(void**)(p + 0x34) = Vtbl_820D3BD0;
+    *(void**)(p + 0x40) = Vtbl_820D3BD8;
+    *(void**)(p + 0x730) = Vtbl_8208E040;
+    sub_82398E60(p);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(p, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return p;
+}

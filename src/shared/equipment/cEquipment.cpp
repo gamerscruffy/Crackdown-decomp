@@ -13,6 +13,7 @@
 #include "fundamental/cString.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "vfx/cAmbientVFX.h"
+#include "gameobjectmanager/cGameBase.h"
 #include <wchar.h>
 
 Fun_Runtime::cClass* cEquipment::StaticCreateClass()
@@ -92,6 +93,18 @@ extern void sub_82257BE0(int nHandle);
 extern void* g_pUnknown82D9D8F0;
 extern void sub_825E3F38(void* pA, void* pB);
 extern void sub_822052C8(void* pThis, int nFlag);
+
+// retail 82354768 - PROVISIONAL name: if the object has an owner, calls the owner's virtual +0x148 with pArg; returns pArg
+void* cEquipment::Unknown82354768(void* pArg)
+{
+    typedef void (*tNotify)(void* pOwner, void* pData);
+    if (((cGameBase*)this)->RetGameBaseOwner() != 0)
+    {
+        void* pOwner = ((cGameBase*)this)->RetGameBaseOwner();
+        ((tNotify)(*(void***)pOwner)[0x148 / 4])(pOwner, pArg);
+    }
+    return pArg;
+}
 
 // retail 82354810 (vtable +0x1C)
 bool cEquipment::EnterPhysicalState()

@@ -42,6 +42,7 @@ public:
     virtual void OnUncompress(void* pStream);
     virtual void IF2Slot4() = 0;
     virtual void IF2Slot5() = 0;
+    void Unknown82200680(); // retail 82200680 PROVISIONAL name (slot 3 default, called by the cMission thunk 82201698): leaves the current state
     int m_nCompressState; // +0x20 (cBaseMission +0x20) PROVISIONAL name: IsCompressed tests it against 2
 };
 
@@ -66,6 +67,7 @@ public:
     float RetRadius();                            // retail 821FAFD0
     float RetHeight();                            // retail 821FE4D0
     int RetNumMissions() const;                   // retail 821FE490
+    void Unknown821FFA38();                       // retail 821FFA38 (dtor body)
     bool IsCompressed() const;                    // retail 821FFAE0
     bool IsInside(cScriptHost* pHost);            // retail 821FE4E8
     void DeleteAllMissions();                     // retail 821FFF58 (PROVISIONAL name)

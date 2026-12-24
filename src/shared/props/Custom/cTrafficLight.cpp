@@ -12,6 +12,7 @@
 class cTrafficLight
 {
 public:
+    cTrafficLight(); // retail 8252ACF8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8252AB88
     // retail 8252AC48. Builds the class descriptor on first use: class ID 54321, size 0x870.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -19,6 +20,8 @@ public:
 public:
     Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 8252AF40
     Fun_Runtime::RetVal Term(); // retail 8252AFB8
+    void CreateLights(); // retail 8252B018 PROVISIONAL name
+    void DestroyLights(); // retail 8252B098 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cTrafficLight::StaticCreateClass()
@@ -63,6 +66,42 @@ RWS::CAttributeHandler* cTrafficLight::MakeNew(const RWS::CAttributePacket& attr
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern char Vtbl_820C2BA0[], Vtbl_820C3018[], Vtbl_820C3030[], Vtbl_820C3048[], Vtbl_820C3050[], Vtbl_820C3068[], Vtbl_820C3074[], Vtbl_820C30A8[], Vtbl_820C35FC[], Vtbl_820C5FFC[], Vtbl_820BE9DC[];
+extern void sub_82516EB0(void* pThis); // cProp ctor
+extern char* g_pUnknown82DE3F84; // head of the cTrafficLight list (singly linked via +0x860, back pointer +0x85C)
+
+// retail 8252ACF8: instance ctor; links itself at the head of the global list.
+cTrafficLight::cTrafficLight()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_82516EB0(this);
+    *(int*)(p + 0x18) = (int)Vtbl_820C3018;
+    *(int*)(p + 0x20) = (int)Vtbl_820C3030;
+    *(int*)(p + 0x00) = (int)Vtbl_820C2BA0;
+    *(int*)(p + 0x34) = (int)Vtbl_820C3048;
+    *(long long*)(p + 0x840) = -1LL;
+    char* pHead = g_pUnknown82DE3F84;
+    *(char**)(p + 0x85C) = pHead;
+    *(char*)(p + 0x850) = 0;
+    *(int*)(p + 0x848) = 1;
+    *(int*)(p + 0x40) = (int)Vtbl_820C3050;
+    *(int*)(p + 0x1A0) = (int)Vtbl_820C3068;
+    *(int*)(p + 0x2D0) = (int)Vtbl_820C3074;
+    *(int*)(p + 0x314) = (int)Vtbl_820C30A8;
+    *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+    *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+    *(int*)(p + 0x48C) = (int)Vtbl_820BE9DC;
+    *(int*)(p + 0x84C) = 1;
+    *(char*)(p + 0x851) = 0;
+    *(char*)(p + 0x852) = 0;
+    *(int*)(p + 0x860) = 0;
+    if (pHead != 0)
+        *(char**)(pHead + 0x860) = p;
+    *(int*)(p + 0x854) = 0;
+    g_pUnknown82DE3F84 = p;
+    *(int*)(p + 0x858) = 0;
 }
 
 // PROVISIONAL name: the cTrafficLight prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).
@@ -135,6 +174,55 @@ Fun_Runtime::RetVal cTrafficLight::Term()
     typedef void (*tVirtual)(void* pThis);
     (*reinterpret_cast<tVirtual**>(this))[0x474 / 4](this);
     return g_Ret830A5C0C;
+}
+
+// retail 8252B018 PROVISIONAL name: creates one global light per prototype light count (+0x2B0 of the prototype at +0x98) into the pointer array at +0x854 and stamps each with the prototype flag byte at +0x2C0
+void cTrafficLight::CreateLights()
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pProto = *reinterpret_cast<char**>(p + 0x98);
+    if (g_pLightSlots != 0)
+    {
+        unsigned int i = 0;
+        if (*reinterpret_cast<unsigned int*>(pProto + 0x2B0) != 0)
+        {
+            cGlobalLight** pp = reinterpret_cast<cGlobalLight**>(p + 0x854);
+            do
+            {
+                reinterpret_cast<cGlobalLightManager*>(g_pLightSlots)->CreateLight(pp);
+                if (*pp != 0)
+                    *(reinterpret_cast<char*>(*pp) + 0x7C) = *(*reinterpret_cast<char**>(p + 0x98) + 0x2C0);
+                i++;
+                pp++;
+            } while (i < *reinterpret_cast<unsigned int*>(pProto + 0x2B0));
+        }
+    }
+}
+
+// retail 8252B098 PROVISIONAL name: removes and frees the lights created by CreateLights, clearing each pointer
+void cTrafficLight::DestroyLights()
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pProto = *reinterpret_cast<char**>(p + 0x98);
+    if (g_pLightSlots != 0)
+    {
+        unsigned int i = 0;
+        if (*reinterpret_cast<unsigned int*>(pProto + 0x2B0) != 0)
+        {
+            cGlobalLight** pp = reinterpret_cast<cGlobalLight**>(p + 0x854);
+            do
+            {
+                if (*pp != 0)
+                {
+                    reinterpret_cast<cGlobalLightManager*>(g_pLightSlots)->RemoveLight(*pp);
+                    g_GlobalLightFactory.Free(*pp);
+                    *pp = 0;
+                }
+                i++;
+                pp++;
+            } while (i < *reinterpret_cast<unsigned int*>(pProto + 0x2B0));
+        }
+    }
 }
 
 #include "fundamental/cString.h"

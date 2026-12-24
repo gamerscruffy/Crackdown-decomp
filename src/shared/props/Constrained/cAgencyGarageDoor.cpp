@@ -18,6 +18,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252E168 (no .pdata)
 public:
+    cAgencyGarageDoor(); // retail 8252E230
     bool EnterPhysicalState(); // retail 8252E480
 };
 
@@ -105,4 +106,38 @@ bool cAgencyGarageDoor::EnterPhysicalState()
     *reinterpret_cast<float*>(*reinterpret_cast<char**>(pPart + 0x50) + 0xB4) = 4.0f;
     *reinterpret_cast<__vector4*>(reinterpret_cast<char*>(this) + 0x950) = g_avUnknown82C62E50[3];
     return bResult;
+}
+
+extern void sub_8252A6C8(void* pThis); // base ctor
+extern char Vtbl_820C36F0[], Vtbl_820C3BD0[], Vtbl_820C3BE8[], Vtbl_820C3C00[], Vtbl_820C3C08[], Vtbl_820C3C20[], Vtbl_820C3C2C[], Vtbl_820C3C60[];
+extern char Vtbl_820C35FC[], Vtbl_820C5FFC[], Vtbl_820BE9DC[], Vtbl_820C2B14[];
+extern float g_820722CC[]; // retail 820722CC (float constant table; [4] is 820722DC)
+extern unsigned char g_b_82DE3F57; // retail 82DE3F57
+
+// retail 8252E230: instance ctor
+cAgencyGarageDoor::cAgencyGarageDoor()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_8252A6C8(this);
+    float f0 = g_820722CC[4];
+    *(int*)(p + 0x00) = (int)Vtbl_820C36F0;
+    *(int*)(p + 0x18) = (int)Vtbl_820C3BD0;
+    *(int*)(p + 0x944) = 0;
+    *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+    *(int*)(p + 0x20) = (int)Vtbl_820C3BE8;
+    *(int*)(p + 0x34) = (int)Vtbl_820C3C00;
+    *(int*)(p + 0x40) = (int)Vtbl_820C3C08;
+    *(int*)(p + 0x1A0) = (int)Vtbl_820C3C20;
+    *(int*)(p + 0x2D0) = (int)Vtbl_820C3C2C;
+    *(int*)(p + 0x314) = (int)Vtbl_820C3C60;
+    *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+    *(int*)(p + 0x48C) = (int)Vtbl_820BE9DC;
+    *(int*)(p + 0x910) = (int)Vtbl_820C2B14;
+    *(float*)(p + 0x950) = f0;
+    *(float*)(p + 0x954) = f0;
+    g_b_82DE3F57 = 0;
+    *(float*)(p + 0x958) = f0;
+    *(int*)(p + 0x940) = 0;
+    *(float*)(p + 0x964) = f0;
+    *(char*)(p + 0x961) = 0;
 }

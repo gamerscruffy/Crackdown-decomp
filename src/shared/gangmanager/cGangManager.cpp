@@ -218,3 +218,81 @@ int cGangManager::RetZoneUnknown54At(sFloat3 vPosition) const
     }
     return 0;
 }
+
+// Free functions on the secondary base objects of cGangManager (class not modelled; raw offsets, see BLOCKED history).
+// The +0x1C sub-object of every cGangInfo/cBossInfo element has vtable slots 0 and 1 taking one argument.
+struct sGangElementSub
+{
+    virtual void Slot0(int nArg);
+    virtual void Slot1(int nArg);
+};
+
+// retail 823CD820: vtable 820A519C slot 2 of the base at cGangManager+0x78; calls slot 0 on every boss info, then every gang.
+void sub_823CD820(char* pThis, int nArg)
+{
+    int* pIt = (int*)(pThis + 0x58);
+    if (pIt != *(int**)(pThis + 0x48))
+    {
+        do
+        {
+            ((sGangElementSub*)(*pIt + 0x1C))->Slot0(nArg);
+            ++pIt;
+        } while (pIt != *(int**)(pThis + 0x48));
+    }
+    pIt = (int*)(pThis + 0x18);
+    if (pIt != *(int**)(pThis + 8))
+    {
+        do
+        {
+            ((sGangElementSub*)(*pIt + 0x1C))->Slot0(nArg);
+            ++pIt;
+        } while (pIt != *(int**)(pThis + 8));
+    }
+}
+
+// retail 823CD8B8: vtable 820A519C slot 3; same walk as 823CD820 but calls slot 1.
+void sub_823CD8B8(char* pThis, int nArg)
+{
+    int* pIt = (int*)(pThis + 0x58);
+    if (pIt != *(int**)(pThis + 0x48))
+    {
+        do
+        {
+            ((sGangElementSub*)(*pIt + 0x1C))->Slot1(nArg);
+            ++pIt;
+        } while (pIt != *(int**)(pThis + 0x48));
+    }
+    pIt = (int*)(pThis + 0x18);
+    if (pIt != *(int**)(pThis + 8))
+    {
+        do
+        {
+            ((sGangElementSub*)(*pIt + 0x1C))->Slot1(nArg);
+            ++pIt;
+        } while (pIt != *(int**)(pThis + 8));
+    }
+}
+
+extern unsigned char g_bUnknown835AA7A5;                    // retail 835AA7A5
+extern void sub_823C9300(int nGang, char* pManager, unsigned char bFlag);
+extern void sub_823CB500(int nBoss, char* pManager, unsigned char bFlag);
+
+// retail 823CD990: pThis is the object at cGangManager+0x20 (lists at +0x60/+0xA0, inline storage +0x70/+0xB0). Adds both list
+// lengths to a double counter at +0x38 (bumping a short at +0x4A each time) and then calls a helper for every gang and boss.
+void sub_823CD990(char* pThis)
+{
+    int* pGangs = (int*)(pThis + 0x60);
+    int* pBosses = (int*)(pThis + 0xA0);
+    *(short*)(pThis + 0x4A) = *(short*)(pThis + 0x4A) + 1;
+    double dCount = (double)(unsigned int)((*pGangs - (int)pGangs - 0x10) >> 2) + *(double*)(pThis + 0x38);
+    *(double*)(pThis + 0x38) = dCount;
+    *(short*)(pThis + 0x4A) = *(short*)(pThis + 0x4A) + 1;
+    *(double*)(pThis + 0x38) = (double)(unsigned int)((*pBosses - (int)pBosses - 0x10) >> 2) + dCount;
+    int* pEnd = (int*)*pGangs;
+    unsigned char bFlag = g_bUnknown835AA7A5;
+    for (int* p = (int*)(pThis + 0x70); p != pEnd; ++p)
+        sub_823C9300(*p, pThis - 0x20, bFlag);
+    pEnd = (int*)*pBosses;
+    for (int* p = (int*)(pThis + 0xB0); p != pEnd; ++p)
+        sub_823CB500(*p, pThis - 0x20, bFlag);
+}

@@ -3,6 +3,9 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "fundamental/Memory.h"
+#include <xtl.h>
+#include <xgraphics.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -14,6 +17,7 @@ public:
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D7FD8 (non-virtual here: the base chain is unmodelled)
     // retail 825D6DF8. Builds the class descriptor on first use: class ID 518516749, size 0x258.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void AllocateVertexStorage(); // retail 825D7EC8
 
     // Partial layout: only the members the debug console commands touch (total size 0x258, see RetClass).
     unsigned char m_Unknown000[0x10C];
@@ -85,7 +89,6 @@ RWS::CAttributeHandler* cProjectedDecal::MakeNew(const RWS::CAttributePacket& at
     return 0;
 }
 
-extern void sub_825D7EC8(void* pThis); // retail 825D7EC8
 
 // retail 825D7FD8
 void cProjectedDecal::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -101,7 +104,7 @@ void cProjectedDecal::HandleAttributes(const RWS::CAttributePacket& attr)
         {
         case 0:
             *(unsigned int*)(p + 0x104) = SwapU32(&cursor.m_pEntry->m_Data);
-            sub_825D7EC8(this);
+            AllocateVertexStorage();
             break;
         case 1: *(unsigned int*)(p + 0x10C) = SwapU32(&cursor.m_pEntry->m_Data); break;
         case 2: *(unsigned int*)(p + 0x110) = SwapU32(&cursor.m_pEntry->m_Data); break;
@@ -111,4 +114,28 @@ void cProjectedDecal::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 825D7EC8 (PROVISIONAL name): (re)allocates the decal vertex storage after the decal count (+0x104) changes. Capacity is 1.25x the
+// count, 0x30 bytes per entry, allocated as page-aligned contiguous effects memory and wrapped in a vertex buffer header.
+void cProjectedDecal::AllocateVertexStorage()
+{
+    char* p = (char*)this;
+    unsigned int nCount = *(unsigned int*)(p + 0x104);
+    unsigned int nCapacity = (nCount >> 2) + nCount;
+    *(unsigned int*)(p + 0x108) = nCapacity;
+    unsigned int nBytes = nCapacity * 0x30;
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(nBytes, 0x1000, eMem_Effects, 0x404));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    unsigned char* pData = block.MemoryUser();
+    *(unsigned char**)(p + 0x15C) = pData;
+    XGSetVertexBufferHeader(nBytes, 0, 0, 0, (D3DVertexBuffer*)(p + 0x13C));
+    XGOffsetResourceAddress((D3DVertexBuffer*)(p + 0x13C), pData);
+    *(unsigned int**)(p + 0x160) = new unsigned int[*(unsigned int*)(p + 0x108)];
+    *(unsigned int*)(p + 0x16C) = 0;
+    *(unsigned int*)(p + 0x168) = 0;
+    *(unsigned int*)(p + 0x164) = 0;
 }

@@ -9,6 +9,7 @@
 class cSearchLight
 {
 public:
+    cSearchLight(); // retail 8252B958
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8252B7E8
     // retail 8252B8B0. Builds the class descriptor on first use: class ID 9988, size 0x880.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -91,4 +92,49 @@ void cSearchLightPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern void sub_82516EB0(void* pThis); // cProp ctor
+extern char Vtbl_820C30F0[], Vtbl_820C3560[], Vtbl_820C3578[], Vtbl_820C3590[], Vtbl_820C3598[], Vtbl_820C35B0[], Vtbl_820C35BC[], Vtbl_820C35F0[];
+extern char Vtbl_820C35FC[], Vtbl_820C5FFC[], Vtbl_820BE9DC[];
+extern float g_820722CC[]; // retail 820722CC (float constant table; [4] is 820722DC)
+extern long long g_82C430D8; // retail 82C430D8 (8-byte constant)
+
+// retail 8252B958: instance ctor
+cSearchLight::cSearchLight()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_82516EB0(this);
+    float f0 = g_820722CC[0];
+    float f13 = g_820722CC[4];
+    *(int*)(p + 0x18) = (int)Vtbl_820C3560;
+    *(int*)(p + 0x00) = (int)Vtbl_820C30F0;
+    *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+    *(int*)(p + 0x20) = (int)Vtbl_820C3578;
+    *(int*)(p + 0x34) = (int)Vtbl_820C3590;
+    *(int*)(p + 0x40) = (int)Vtbl_820C3598;
+    *(int*)(p + 0x1A0) = (int)Vtbl_820C35B0;
+    *(int*)(p + 0x2D0) = (int)Vtbl_820C35BC;
+    *(int*)(p + 0x314) = (int)Vtbl_820C35F0;
+    *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+    *(int*)(p + 0x48C) = (int)Vtbl_820BE9DC;
+    *(int*)(p + 0x840) = 0;
+    *(char*)(p + 0x844) = (char)0xFF;
+    *(char*)(p + 0x84C) = (char)0xFF;
+    *(int*)(p + 0x848) = 0;
+    *(char*)(p + 0x854) = (char)0xFF;
+    *(int*)(p + 0x850) = 0;
+    *(char*)(p + 0x85C) = (char)0xFF;
+    *(int*)(p + 0x858) = 0;
+    *(char*)(p + 0x864) = (char)0xFF;
+    *(int*)(p + 0x860) = 0;
+    *(float*)(p + 0x868) = f0;
+    *(float*)(p + 0x86C) = f0;
+    *(float*)(p + 0x870) = f13;
+    *(float*)(p + 0x874) = f13;
+    *(long long*)(p + 0x840) = g_82C430D8;
+    *(long long*)(p + 0x860) = g_82C430D8;
+    *(long long*)(p + 0x848) = g_82C430D8;
+    *(long long*)(p + 0x858) = g_82C430D8;
+    *(long long*)(p + 0x850) = g_82C430D8;
 }

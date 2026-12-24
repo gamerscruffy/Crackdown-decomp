@@ -90,3 +90,21 @@ bool cBody::EnterPhysicalState()
     }
     return true;
 }
+
+// retail 82481E28 (vtable +0x68)
+void cBody::ExitPhysicalState()
+{
+    unsigned char* pThis = reinterpret_cast<unsigned char*>(this);
+    if ((pThis[0xBB] & 1) != 0)
+    {
+        typedef void (*tVirtual)(void* pThis);
+        (*reinterpret_cast<tVirtual**>(this))[0x208 / 4](this);
+        void* pOwner = *reinterpret_cast<void**>(pThis + 0xA0);
+        pThis[0xBB] &= 0xFE;
+        if (pOwner != 0)
+        {
+            typedef void (*tNotify)(void* pOwner, void* pBody);
+            (*reinterpret_cast<tNotify**>(pOwner))[0x6C / 4](pOwner, this);
+        }
+    }
+}

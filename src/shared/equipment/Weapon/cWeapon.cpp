@@ -20,7 +20,11 @@ public:
     // retail 82368778. Builds the class descriptor on first use: class ID 128, size 0x530.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352EC0 (no .pdata)
-    bool Unknown823690F0(); // retail 823690F0
+    bool Unknown823690F0();
+
+// retail 823690F0
+    int Unknown823691A0(); // retail 823691A0
+    int Unknown82369578(); // retail 82369578
     bool Unknown82369270(); // retail 82369270
     bool Unknown823692C8(); // retail 823692C8
     unsigned char Unknown82369390(); // retail 82369390
@@ -221,6 +225,20 @@ void* cWeapon_DeletingDtor(void* pThis, unsigned int nFlags)
 
 extern int g_nUnknown_82E523F0; // retail 82E523F0 (cCharacter class id)
 
+extern int sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
+
+// retail 82369578
+int cWeapon::Unknown82369578()
+{
+    typedef int (*tIntVirtual)(cWeapon* pThis);
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    void** vt = *(void***)this;
+    int nResult = 0;
+    if (((tBoolVirtual)vt[0x4C8 / 4])(this))
+        nResult = sub_8237DAB8((char*)this + 0x480, ((tIntVirtual)vt[0x470 / 4])(this));
+    return nResult;
+}
+
 // retail 82369678
 unsigned cWeapon::Unknown82369678(char* pOther)
 {
@@ -234,14 +252,24 @@ unsigned cWeapon::Unknown82369678(char* pOther)
     return ((tArgVirtual)(*(void***)pOther)[0x4CC / 4])(pOther, 2);
 }
 
-extern void sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
-
 // retail 823690F0
 bool cWeapon::Unknown823690F0()
 {
     typedef int (*tIntVirtual)(cWeapon* pThis);
     sub_8237DAB8((char*)this + 0x480, ((tIntVirtual)(*(void***)this)[0x46C / 4])(this));
     return true;
+}
+
+// retail 823691A0
+int cWeapon::Unknown823691A0()
+{
+    typedef int (*tIntVirtual)(cWeapon* pThis);
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    void** vt = *(void***)this;
+    int nResult = 0;
+    if (((tBoolVirtual)vt[0x49C / 4])(this))
+        nResult = sub_8237DAB8((char*)this + 0x480, ((tIntVirtual)vt[0x4D4 / 4])(this));
+    return nResult;
 }
 
 // retail 82369270

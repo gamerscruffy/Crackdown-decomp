@@ -18,6 +18,8 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
     void Unknown823629B0(); // retail 823629B0
     void Unknown823623A0(); // retail 823623A0 (adds state fields into the +0x38 accumulator)
+    int Unknown82362A40(void* pArg); // retail 82362A40
+    void Unknown82362AE8(int nState); // retail 82362AE8
     float Unknown82362B68(char* pOther); // retail 82362B68
     void TickUpdate(float fTime); // retail 82362C80 PROVISIONAL name (same slot role as cCWSatchelCharge::TickUpdate)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363238 (non-virtual here: the base chain is unmodelled)
@@ -131,7 +133,7 @@ void cGrenade::InitFromPrototype(const cGameBasePrototype* pPrototype)
 }
 
 extern void sub_82353E70(void* pThis, float fTime); // retail 82353E70 (cWeapon base update)
-extern void sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
+extern int sub_8237DAB8(void* pObj, int nArg); // retail 8237DAB8, declared only
 extern void Draw_82257E20(float d, unsigned a, int b, int c, int e); // retail 82257E20 (HandSmall12.cpp)
 
 // retail 823629B0
@@ -170,6 +172,31 @@ void cGrenade::Unknown823623A0()
     *pAcc = (double)(long long)*(int*)(*(char**)(p + 0x58) + 0x2A0) + *pAcc;
     *pCount = *pCount + 1;
     *pAcc = (double)*(unsigned char*)(p + 0x50C) + *pAcc;
+}
+
+extern int sub_82354A18(void* pThis, void* pArg); // retail 82354A18, declared only
+extern void sub_82354130(void* pThis, int nArg); // retail 82354130, declared only
+
+// retail 82362A40 - PROVISIONAL name: base handler gated on three virtual state checks
+int cGrenade::Unknown82362A40(void* pArg)
+{
+    typedef char (*tBoolVirtual)(cGrenade* pThis);
+    typedef float (*tFloatVirtual)(cGrenade* pThis);
+    void** vt = *(void***)this;
+    if (((tBoolVirtual)vt[0x450 / 4])(this) != 0 || ((tBoolVirtual)vt[0x454 / 4])(this) != 0 || 1.0f < ((tFloatVirtual)vt[0x2A4 / 4])(this))
+        return 0;
+    return sub_82354A18(this, pArg);
+}
+
+// retail 82362AE8 - PROVISIONAL name: base handler, then relinks the state link unless nState == 3 or virtual 0x454 is set
+void cGrenade::Unknown82362AE8(int nState)
+{
+    typedef char (*tBoolVirtual)(cGrenade* pThis);
+    typedef int (*tIntVirtual)(cGrenade* pThis);
+    void** vt = *(void***)this;
+    sub_82354130(this, nState);
+    if (nState != 3 && ((tBoolVirtual)vt[0x454 / 4])(this) == 0)
+        sub_8237DAB8((char*)this + 0x480, ((tIntVirtual)vt[0x46C / 4])(this));
 }
 
 // retail 82362B68

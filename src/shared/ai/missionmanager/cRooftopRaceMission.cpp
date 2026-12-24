@@ -362,10 +362,28 @@ void RooftopRace_ShowNameMessage553_8220C8A8(char* pThis, char cValue)
 }
 
 extern void sub_8220EDC0(void* pObject, void* pArg);      // retail 8220EDC0 (declared only)
-extern void sub_82208E10(void* pRecord, int nFlag);       // retail 82208E10: destroys a race record
 extern void sub_8255D1F8(void* pObject, int nEvent);      // retail 8255D1F8: NotifyCustomEvent-style notify
 extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
 extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+extern char Vtbl_8207B734[], Vtbl_820E5958[];
+
+// retail 82208E10: destroys a race record (a cSafeDeletablePointer-style list node: links at +4/+8, target at +0xC) and
+// frees its memory. The second argument the caller passes is not read.
+void* sub_82208E10(void* pRecord, int /*nUnused*/)
+{
+    int* p = (int*)pRecord;
+    *(void**)p = Vtbl_8207B734;
+    if (p[3] != 0)
+    {
+        *(int*)(p[2] + 4) = p[1];
+        *(int*)(p[1] + 8) = p[2];
+    }
+    *(void**)p = Vtbl_820E5958;
+    char aBlock[0x40];
+    sub_82380BC0(aBlock, p, 1);
+    sub_82380C78(aBlock);
+    return p;
+}
 
 // retail 82209B78: PROVISIONAL name; remove a player's race record. The list of records is the circular list whose
 // sentinel is at +0xE8 (node +8 = record); returns 1 when the player was found.
@@ -1265,4 +1283,41 @@ void cRooftopRaceMission::UpdateRace()
             RooftopRaceCheckPoint_UpdateFade_8220CC48(pCheckPoint, fDelta);
         }
     }
+}
+
+// retail 822087F8 - PROVISIONAL name: cRooftopRaceMission destructor body (vtable stores not modelled).
+extern void sub_82208A50(void* pThis);                     // retail 82208A50 (declared only)
+extern void sub_8213BFF8(void* pStr, int bFree, int nSize);   // retail 8213BFF8 (std::wstring::_Tidy)
+extern void sub_8253EFC8(void* pList);                     // retail 8253EFC8 (std::list::clear)
+extern char g_aMissionTable_82D33620[0x68];
+extern int g_aMissionCounts_82D33614[3];
+void Dtor_822087F8(void* pObject)   // name kept to match the extern in DeletingDestructors.cpp
+{
+    char* pThis = static_cast<char*>(pObject);
+    sub_82208A50(pThis);
+    unsigned nFlags = *(unsigned*)(pThis + 0x130);
+    ((int*)g_aMissionTable_82D33620)[*(int*)(pThis + 0x124)] = 0;
+    if ((nFlags & 1) == 0)
+        g_aMissionCounts_82D33614[1]--;
+    else
+        g_aMissionCounts_82D33614[2]--;
+    sub_8213BFF8(pThis + 0x134, 1, 0);
+    sub_8253EFC8(pThis + 0xE4);
+    if (*(void**)(pThis + 0xE8) != 0)
+    {
+        char aBlock[0x10];
+        sub_82380BC0(aBlock, *(void**)(pThis + 0xE8), 0);
+        sub_82380C78(aBlock);
+    }
+    *(int*)(pThis + 0xE8) = 0;
+    if (*(void**)(pThis + 0xD8) != 0)
+    {
+        char aBlock[0x10];
+        sub_82380BC0(aBlock, *(void**)(pThis + 0xD8), 0);
+        sub_82380C78(aBlock);
+    }
+    *(int*)(pThis + 0xD8) = 0;
+    *(int*)(pThis + 0xDC) = 0;
+    *(int*)(pThis + 0xE0) = 0;
+    static_cast<cMission*>(reinterpret_cast<cBaseMission*>(pThis))->Unknown82201348();
 }

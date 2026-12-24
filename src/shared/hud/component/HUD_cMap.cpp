@@ -1,9 +1,9 @@
 // z:\rtw\depts\prog\libraries\shared\hud\Component/HUD_cMap.cpp (part; PROVISIONAL layout)
+#include "hud/cHud.h"
 extern char* g_pHUDMapGlobal_82DE3F3C; // PROVISIONAL: object with a pointer at +0x1720
 
 // declared only
 extern char** sub_823EE0B8();                 // retail 823EE0B8: returns the boss-info object (object with a vtable)
-extern void sub_823EDB58(void* pThis, void* pBossInfo); // retail 823EDB58
 
 
 extern unsigned sub_823EE288(void* pThis, unsigned nKey); // retail 823EE288
@@ -15,6 +15,71 @@ void HUD_cMap_ClearSlotsFor_823ED858(char* pThis, unsigned nKey)
     if (nRes == *(unsigned*)(pThis + 0x70)) { *(unsigned*)(pThis + 0x70) = 0; *(int*)(pThis + 0x74) = -1; *(unsigned*)(pThis + 0x78) = 0; }
     if (nRes == *(unsigned*)(pThis + 0x7C)) { *(unsigned*)(pThis + 0x7C) = 0; *(int*)(pThis + 0x80) = -1; *(unsigned*)(pThis + 0x84) = 0; }
     if (nRes == *(unsigned*)(pThis + 0x88)) { *(unsigned*)(pThis + 0x88) = 0; *(int*)(pThis + 0x8C) = -1; *(unsigned*)(pThis + 0x90) = 0; }
+}
+
+extern unsigned HUD_cMap_FindIconByOwnerId_823EE000(char* pThis);
+extern cHud* g_pHud_82DE40A8; // retail 82DE40A8
+
+typedef void (*tHudVoidSlot)(void* pThis);
+typedef int (*tHudIntSlot)(void* pThis);
+typedef char* (*tHudPtrSlot)(void* pThis);
+#define HUD_VSLOT(obj, off) ((*(void***)(obj))[(off) / 4])
+
+// retail 823EDB58 - PROVISIONAL name: assigns the boss object pBoss to the tracked slot of gang nGang (4/5/6 -> 0/1/2; slots are
+// 12 bytes at +0x70: object, kind, unknown), unhighlights the previous object and caches the new object's id at +0x78+slot*12.
+void HUD_cMap_SetBossSlot_823EDB58(char* pThis, char* pBoss, unsigned nGang)
+{
+    if (nGang == 4)
+        nGang = 0;
+    else if (nGang == 5)
+        nGang = 1;
+    else if (nGang == 6)
+        nGang = 2;
+    char* pSlot = pThis + nGang * 12;
+    char* pOld = *(char**)(pSlot + 0x70);
+    if (pOld == pBoss)
+        return;
+    if (pOld != 0)
+    {
+        ((tHudVoidSlot)HUD_VSLOT(pOld, 0x38))(pOld);
+        if (*(int*)(pSlot + 0x74) == 1)
+        {
+            char* pPrev = *(char**)(pSlot + 0x70);
+            if (pPrev == (char*)HUD_cMap_FindIconByOwnerId_823EE000(pThis)
+                && *(unsigned*)(*(char**)(*(char**)((char*)g_pHud_82DE40A8 + 0x6C) + 0x10) + 0xC) < 3)
+            {
+                char* pIcon = ((tHudPtrSlot)HUD_VSLOT(pPrev, 0x2C))(pPrev);
+                pIcon[4] = 1;
+            }
+            else
+            {
+                char* pIcon = ((tHudPtrSlot)HUD_VSLOT(pPrev, 0x2C))(pPrev);
+                pIcon[4] = 0;
+            }
+        }
+    }
+    *(char**)(pSlot + 0x70) = pBoss;
+    int nKind = ((tHudIntSlot)HUD_VSLOT(pBoss, 0x30))(pBoss);
+    *(int*)(pSlot + 0x74) = nKind;
+    if (nKind == 0)
+    {
+        *(int*)(pSlot + 0x78) = *(int*)(*(char**)(pBoss + 0x374) + 0x20);
+        pThis[0xFC] = 1;
+    }
+    else if (nKind == 1)
+    {
+        char* pIcon = ((tHudPtrSlot)HUD_VSLOT(pBoss, 0x44))(pBoss);
+        pIcon[4] = 1;
+        *(int*)(pSlot + 0x78) = *(int*)(pIcon + 8);
+        pThis[0x124] = 1;
+    }
+    else if (nKind == 3)
+    {
+        *(int*)(pSlot + 0x78) = *(int*)(*(char**)(pBoss + 0x378) + 0x64);
+        pThis[0xD4] = 1;
+    }
+    char* pNew = *(char**)(pSlot + 0x70);
+    ((tHudVoidSlot)HUD_VSLOT(pNew, 0x34))(pNew);
 }
 
 // retail 823EDD10: shows the boss marker when the boss's rank is within the player's tier.
@@ -30,7 +95,7 @@ void HUD_cMap_UpdateBoss_823EDD10(void* pThis)
         unsigned nTier = *(unsigned*)(*(char**)(pPlayer + 0x40) + 0x64);
         if ((nRank <= 5 && nTier == 4) || (nRank <= 10 && nTier == 5) || (nRank <= 14 && nTier == 6))
         {
-            sub_823EDB58(pThis, pBoss);
+            HUD_cMap_SetBossSlot_823EDB58((char*)pThis, (char*)pBoss, nTier);
         }
     }
 }

@@ -8,6 +8,7 @@
 class cPrismaticTrigger
 {
 public:
+    cPrismaticTrigger(); // retail 82525B30
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825259C8
     // retail 82525A80. Builds the class descriptor on first use: class ID 52055, size 0x1E0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -55,4 +56,37 @@ RWS::CAttributeHandler* cPrismaticTrigger::MakeNew(const RWS::CAttributePacket& 
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_8247D4A0(void* pThis); // retail 8247D4A0 (cPhantomBody ctor)
+extern int sub_8213A2F8(void* pList, int nCount); // retail 8213A2F8: allocates a list sentinel node
+extern char Vtbl_820C1128[], Vtbl_820C1304[], Vtbl_820C131C[], Vtbl_820C1334[], Vtbl_820C133C[];
+
+// retail 82525B30: instance ctor; two empty std::list members (sentinel nodes) at +0x1C4 and +0x1D0
+cPrismaticTrigger::cPrismaticTrigger()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_8247D4A0(this);
+    *(int*)(p + 0x00) = (int)Vtbl_820C1128;
+    char* pList1 = p + 0x1C4;
+    *(int*)(p + 0x18) = (int)Vtbl_820C1304;
+    *(int*)(p + 0x20) = (int)Vtbl_820C131C;
+    *(int*)(p + 0x34) = (int)Vtbl_820C1334;
+    *(int*)(p + 0x40) = (int)Vtbl_820C133C;
+    *(int*)(p + 0x1C0) = 0;
+    int pNode = sub_8213A2F8(pList1, 1);
+    if (pNode != 0)
+        *(int*)pNode = pNode;
+    if ((int*)(pNode + 4) != 0)
+        *(int*)(pNode + 4) = pNode;
+    char* pList2 = p + 0x1D0;
+    *(int*)(pList1 + 4) = pNode;
+    *(int*)(pList1 + 8) = 0;
+    int pNode2 = sub_8213A2F8(pList2, 1);
+    if (pNode2 != 0)
+        *(int*)pNode2 = pNode2;
+    if ((int*)(pNode2 + 4) != 0)
+        *(int*)(pNode2 + 4) = pNode2;
+    *(int*)(pList2 + 4) = pNode2;
+    *(int*)(pList2 + 8) = 0;
 }

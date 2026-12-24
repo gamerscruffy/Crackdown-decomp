@@ -51,6 +51,34 @@ void cDangerousObjectManager::Update()
     }
 }
 
+extern char* g_pUnknown82DE2674; // retail 82DE2674 (cGameManager instance; +0x274 -> +0x20 is the game time in ms)
+
+bool cDangerousObject::CanBeUsedBy(cNonGameBase* pAsker)
+{
+    if (m_pObject != 0)
+    {
+        char* pSide = *(char**)((char*)pAsker + 0x114);
+        if (pSide != 0)
+        {
+            unsigned int nSide = *(unsigned int*)(pSide + 0x64);
+            if (nSide < 9)
+            {
+                int nNow = *(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
+                if (nNow - m_nLastCheckTime[nSide] >= 1000)
+                {
+                    // vslot 0x3C8 = index 242 of the object's vtable
+                    typedef bool (__thiscall *pfnUsable)(cNonGameBase*);
+                    pfnUsable pfn = (pfnUsable)(*(void***)m_pObject)[0x3C8 / 4];
+                    m_bCanBeUsed[nSide] = pfn(m_pObject);
+                    m_nLastCheckTime[nSide] = nNow;
+                }
+                return m_bCanBeUsed[nSide];
+            }
+        }
+    }
+    return true;
+}
+
 bool cDangerousObject::IsCloserThan(cNonGameBase* pOther, const Fun_Runtime::Vec3& vPosition)
 {
     if (m_pObject == 0 || !m_pObject->IsAlive())

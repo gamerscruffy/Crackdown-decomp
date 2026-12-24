@@ -10,6 +10,10 @@
 #include "gameobjectmanager/GOMManager.h"
 #include "equipment/cEquipment.h"
 #include "ai/cInfo.h"
+#include "ai/cSquad.h"
+#include "fundamental/Memory.h"
+#include "script/cScriptHost.h"
+#include "gameobjectmanager/cNonGameBase.h"
 extern unsigned char* g_pHud; // retail 82DE40A8
 void sub_822037F0(cMissionSpawnInfo* pThis); // retail 822037F0 (unmodelled; called when flags & 0x31)
 
@@ -345,3 +349,60 @@ static void SetSpawnEquipment(char* pDest, const char* pName)
 void cMissionSpawnInfo::SetEquipment1(const char* pName) { SetSpawnEquipment((char*)this + 0x8, pName); }
 void cMissionSpawnInfo::SetEquipment2(const char* pName) { SetSpawnEquipment((char*)this + 0xC, pName); }
 void cMissionSpawnInfo::SetEquipment3(const char* pName) { SetSpawnEquipment((char*)this + 0x10, pName); }
+
+extern char Vtbl_82083E28[]; // retail 82083E28 (cMission primary vtable)
+extern char Vtbl_82083E6C[]; // retail 82083E6C
+extern char Vtbl_82083E74[]; // retail 82083E74
+extern char Vtbl_82083F20[]; // retail 82083F20
+extern int g_i_82DE403C;     // retail 82DE403C (cScriptManager instance)
+
+// retail 82201348 PROVISIONAL name: cMission destructor body. Restores the cMission vtables, terminates the script instance
+// table, releases every spawn entry (+0xB8 vector; the entry's object is detached or released), frees the vector and the
+// name string buffer (+0x80), then runs the cBaseMission destructor body.
+void cMission::Unknown82201348()
+{
+    char* p = reinterpret_cast<char*>(this);
+    *(char**)p = Vtbl_82083E28;
+    *(char**)(p + 0x14) = Vtbl_82083E6C;
+    *(char**)(p + 0x1C) = Vtbl_82083E74;
+    *(char**)(p + 0x24) = Vtbl_82083F20;
+    int nScriptMgr = g_i_82DE403C;
+    if (nScriptMgr != 0 && *(int*)(nScriptMgr + 0x4AC) != 0)
+        reinterpret_cast<cScriptHost*>(p)->TerminateInstanceTable(*(lua_State**)(nScriptMgr + 0x4AC));
+    int* pEnd = *(int**)(p + 0xC0);
+    for (int* pIt = *(int**)(p + 0xBC); pEnd != pIt; ++pIt)
+    {
+        AI::Squad* pInfo = reinterpret_cast<AI::Squad*>(*pIt);
+        if (pInfo != 0)
+        {
+            if (pInfo->m_pObject != 0)
+            {
+                if (pInfo->Unknown82202C88(pInfo->m_pObject))
+                    pInfo->m_pObject->Unknown82392140();
+                else
+                    pInfo->DetachObject();
+            }
+            Fun_Runtime::cMemoryBlock block(pInfo, Fun_Runtime::eMemCtorType_New);
+            block.Deallocate();
+        }
+    }
+    if (*(int*)(p + 0xC0) != *(int*)(p + 0xBC))
+        *(int*)(p + 0xC0) = *(int*)(p + 0xBC);
+    if (*(int*)(p + 0xBC) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0xBC), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(p + 0xBC) = 0;
+    *(int*)(p + 0xC0) = 0;
+    *(int*)(p + 0xC4) = 0;
+    if (*(unsigned int*)(p + 0x98) > 0xF && *(int*)(p + 0x84) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0x84), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(p + 0x94) = 0;
+    *(int*)(p + 0x98) = 0xF;
+    *(char*)(p + 0x84) = 0;
+    Unknown821FFA38();
+}

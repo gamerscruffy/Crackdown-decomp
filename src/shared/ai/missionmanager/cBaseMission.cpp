@@ -209,3 +209,50 @@ void cMissionSaveIF::OnSave(void* pStream)
     for (std::vector<cBaseMission*>::iterator it = m_Children.begin(); it != m_Children.end(); ++it)
         (*it)->OnSave(pStream);
 }
+
+extern char Vtbl_82083DC8[]; // retail 82083DC8 (cBaseMission primary vtable)
+extern char Vtbl_82083DFC[]; // retail 82083DFC
+extern char Vtbl_82083E04[]; // retail 82083E04
+extern char Vtbl_82083E20[]; // retail 82083E20
+extern char Vtbl_82082440[]; // retail 82082440 (base interface at +0x1C once the IF2 part is destroyed)
+
+// retail 821FFA38: dtor body. Resets the vtables to cBaseMission's, deletes every child mission, frees the child
+// vector, resets the +0x1C interface to its base vtable (calling its slot 3 when it was ever initialised), then runs
+// ~cScriptHost.
+void cBaseMission::Unknown821FFA38()
+{
+    char* p = (char*)this;
+    *(char**)p = Vtbl_82083DC8;
+    *(char**)(p + 0x14) = Vtbl_82083DFC;
+    *(char**)(p + 0x24) = Vtbl_82083E20;
+    *(char**)(p + 0x1C) = Vtbl_82083E04;
+    DeleteAllMissions();
+    typedef std::vector<cBaseMission*> tChildren;
+    m_Children.~tChildren();
+    *(char**)(p + 0x1C) = Vtbl_82082440;
+    if (*(int*)(p + 0x20) != 0)
+    {
+        ((void (*)(char*))(*(void***)(p + 0x1C))[3])(p + 0x1C);
+        *(int*)(p + 0x20) = 0;
+    }
+    reinterpret_cast<cScriptHost*>(p)->~cScriptHost();
+}
+
+extern int g_aMissionState_82D33600[5];                         // retail 82D33600 (cMissionManager.cpp)
+extern void AI_cMissionManager_Unknown822029B0(cBaseMission*); // retail 822029B0 (cMissionManager.cpp)
+
+// retail 82200680 PROVISIONAL name: states 2/3 are tracked in the mission manager's list, so drop this mission from it;
+// then tell the parent (vtbl slot 0xC: this mission, old state) and decrement the per-state counter.
+void cMissionIF2::Unknown82200680()
+{
+    cBaseMission* pBase = static_cast<cBaseMission*>(this);
+    if (m_nCompressState == 3 || m_nCompressState == 2)
+        AI_cMissionManager_Unknown822029B0(pBase);
+    cBaseMission* pParent = pBase->m_pParent;
+    if (pParent != 0)
+    {
+        typedef void (*tParentSlot)(cBaseMission*, cBaseMission*, int);
+        (*reinterpret_cast<tParentSlot**>(pParent))[0x30 / 4](pParent, pBase, m_nCompressState);
+    }
+    g_aMissionState_82D33600[m_nCompressState] = g_aMissionState_82D33600[m_nCompressState] - 1;
+}

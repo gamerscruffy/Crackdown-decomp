@@ -2,6 +2,7 @@
 #include "fundamental/Memory.h"
 #include <map>
 #include <wchar.h>
+#include <string.h>
 
 #define RC_FILE "z:\\rtw\\depts\\prog\\libraries\\shared\\resourcemanager\\cResourceCache.cpp"
 
@@ -31,6 +32,8 @@ class cResourceCache
 public:
     cResourceCache() : m_pBuffers(0), m_nCount(0), m_nBufferSize(0) { m_aName[0] = 0; }
     void AllocateBuffers_8253A808(unsigned int nCount); // PROVISIONAL name
+    struct sEntry { wchar_t m_aName[0x20]; int m_nValue; }; // 0x44 bytes
+    sEntry* FindEntry_8253AA80(const wchar_t* pName);      // PROVISIONAL name
 
     sCacheBuffer* m_pBuffers;
     unsigned int m_nCount;
@@ -76,6 +79,43 @@ void cResourceCache::AllocateBuffers_8253A808(unsigned int nCount)
         }
         m_nCount = nCount;
     }
+}
+
+// retail 8253AA80: linear search of the 0x44-byte entries (m_List.m_pData is the end pointer)
+cResourceCache::sEntry* cResourceCache::FindEntry_8253AA80(const wchar_t* pName)
+{
+    sEntry key;
+    wcsncpy(key.m_aName, pName, 0x1f);
+    key.m_aName[0x1f] = 0;
+    sEntry* pEnd = (sEntry*)m_List.m_pData;
+    sEntry* p = (sEntry*)m_List.m_aInline;
+    while (p != pEnd)
+    {
+        if (wcscmp(p->m_aName, key.m_aName) == 0)
+            break;
+        ++p;
+    }
+    if (p == (sEntry*)m_List.m_pData)
+        return 0;
+    return p;
+}
+
+// retail 8253AAF8: sets the value of a named entry, adding it if absent
+void cResourceCacheManager::Register_8253AAF8(cResourceCache* pCache, const wchar_t* pGroup, int n)
+{
+    cResourceCache::sEntry* pEntry = pCache->FindEntry_8253AA80(pGroup);
+    if (pEntry != 0)
+    {
+        pEntry->m_nValue = n;
+        return;
+    }
+    cResourceCache::sEntry key;
+    wcsncpy(key.m_aName, pGroup, 0x1f);
+    key.m_aName[0x1f] = 0;
+    key.m_nValue = n;
+    if (pCache->m_List.m_pData != 0)
+        memcpy(pCache->m_List.m_pData, &key, sizeof(key));
+    pCache->m_List.m_pData += sizeof(key);
 }
 
 // retail 8253A948

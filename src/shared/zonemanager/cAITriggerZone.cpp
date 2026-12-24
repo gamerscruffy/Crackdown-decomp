@@ -112,6 +112,26 @@ void* sub_8269F8D8(char* pThis)
     return pThis;
 }
 
+extern void cAITriggerZoneContainer_Remove_8269F3E0(char* pThis, char* pZone); // retail 8269F3E0 (defined in cAITriggerZoneContainer.cpp)
+extern char* g_p82DE44FC; // retail 82DE44FC, the container instance
+
+// retail 8269FAA8 - PROVISIONAL name: drops one reference on the zone (+0x90); the last release returns the phantom to the container.
+// Clears *pOut and returns it.
+int* sub_8269FAA8(int* pOut, char* pZone)
+{
+    if (pZone[0x90] != 0)
+    {
+        pZone[0x90] = (char)(pZone[0x90] - 1);
+        if (pZone[0x90] == 0)
+        {
+            cAITriggerZoneContainer_Remove_8269F3E0(g_p82DE44FC, pZone);
+            *(int*)(pZone + 0xA4) = 0;
+        }
+    }
+    *pOut = 0;
+    return pOut;
+}
+
 // retail 8269FB00
 void cAITriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
 {

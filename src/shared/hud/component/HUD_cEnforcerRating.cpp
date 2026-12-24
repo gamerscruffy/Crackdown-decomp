@@ -322,3 +322,27 @@ char* HUD_cEnforcerRating_Construct_823EEE40(char* pThis)
     sub_82400520(pThis + 0x18, aBuffer);
     return pThis;
 }
+
+// ---- scalar deleting destructor (retail 823EF050) ----
+// Evidence: vtable 820A7974 (slot 0) is the one HUD_cEnforcerRating_Construct_823EEE40 installs; members at +0x28 (timed
+// element base) and +0x18 (vector) match the ctor.
+struct sHUDElementBase;
+extern void Dtor_823D8240(void* pObj);                              // retail 823D8240
+extern void DtorBodyVT7BD8(unsigned* p);                            // retail 82404800
+extern void HUDElementBase_Term_823D6078(sHUDElementBase* pThis);   // retail 823D6078
+extern void sub_821FF1D0(void* pVector);                            // retail 821FF1D0 (vector dtor)
+extern char Vtbl_820A7B4C[];                                        // retail 820A7B4C (HUD element base vtable)
+
+// PROVISIONAL name
+char* HUD_cEnforcerRating_DeletingDtor_823EF050(char* pThis, unsigned nFlags)
+{
+    char* pTimer = pThis + 0x28;
+    Dtor_823D8240(pTimer + 0x2C);
+    DtorBodyVT7BD8((unsigned*)(pTimer + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pTimer);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}

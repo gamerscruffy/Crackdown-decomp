@@ -22,7 +22,12 @@ CFleeingTraversal* CFleeingTraversal::Create()
     return new CFleeingTraversal();
 }
 
-// Constructor 82A04E58 (not decompiled yet).
+extern "C" void sub_82A27E68(void* pThis); // todo callee: traversal base constructor (retail 82A27E68)
+extern "C" void sub_82A04C18(); // todo callee: stored callback at +0x40 (retail 82A04C18)
+extern "C" void sub_82A04D38(); // todo callee: stored callback at +0x44 (retail 82A04D38)
+extern "C" void* g_CHidingTraversalVtbl[]; // retail vtable 820531C8 (slot 0 = 82A04BB0)
+
+// Constructor 82A04E58.
 class CHidingTraversal
 {
 public:
@@ -32,6 +37,21 @@ public:
 
     unsigned char m_Unknown00[0x5C];
 };
+
+// retail 82A04E58 (PROVISIONAL layout: offsets from the constructor only)
+CHidingTraversal::CHidingTraversal()
+{
+    sub_82A27E68(this);
+    *(void***)this = g_CHidingTraversalVtbl;
+    *(float*)((char*)this + 0x54) = 10.0f;
+    *(int*)((char*)this + 0x38) = -1;
+    *(void**)((char*)this + 0x40) = (void*)sub_82A04C18;
+    *(void**)((char*)this + 0x44) = (void*)sub_82A04D38;
+    *(int*)((char*)this + 0x3C) = 0;
+    *(int*)((char*)this + 0x48) = 0;
+    *(int*)((char*)this + 0x4C) = 0;
+    *(unsigned char*)((char*)this + 0x50) = 1;
+}
 
 // retail 82A04ED8
 CHidingTraversal* CHidingTraversal::Create()

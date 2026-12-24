@@ -105,3 +105,66 @@ void sub_82533D60(char* p)
     sub_82525248(p);
     *(float*)(p + 0x2B8) = 2.5f;
 }
+
+struct sPlayerSpawnTable; // PROVISIONAL stand-in, defined in cSpawnPoint.cpp
+extern sPlayerSpawnTable* g_pUnknown82DE2678; // retail 82DE2678 (player/spawn table singleton; +0xA38 + idx*0x28 flag bytes)
+extern char g_bUnknown82DE262F;                // retail 82DE262F (treats every flag as set)
+extern int sub_82390EF0(char* pTable, void* pKey, int nArg);       // retail 82390EF0, declared only
+extern int sub_823913D0(char* pTable, int nPlayer, int nIndex);    // retail 823913D0, declared only
+
+// retail 82533368 (PROVISIONAL name): true when at least two players pass the door's check (the player's own count, plus one
+// when its +0xA38 flag byte is clear and the debug override byte is off).
+bool sub_82533368(char* pThis, char* pPlayer)
+{
+    typedef void* (*tGetKey)(char* pOut, void* pSub);
+    int nPlayer = *(int*)(pPlayer + 0x1710);
+    char aTemp[16];
+    void* pSub = pThis + 0x20;
+    void* pKey = (*(tGetKey**)pSub)[0xC / 4](aTemp, pSub);
+    char* pTable = (char*)g_pUnknown82DE2678;
+    int nIndex = sub_82390EF0(pTable, pKey, 0);
+    int nCount = sub_823913D0(pTable, nPlayer, nIndex);
+    char cFlag;
+    if (g_bUnknown82DE262F == 0)
+        cFlag = pTable[nPlayer * 0x28 + nIndex + 0xA38];
+    else
+        cFlag = 1;
+    if (cFlag == 0)
+        nCount = nCount + 1;
+    return nCount >= 2;
+}
+
+#include "hud/cHud.h"
+
+extern int sub_82391118(char* pTable, int nIndex, int nPlayer);   // retail 82391118, declared only
+extern bool MarkSlot(int a, int i, int base);                     // retail 823911A0 (HandSmall34.cpp)
+extern void sub_82642950(char* pPlayer);                          // retail 82642950, declared only
+extern char* g_pUnknown82DE3F3C;                                  // retail 82DE3F3C (local player)
+extern cHud* g_pUnknown82DE40A8;                                  // retail 82DE40A8 (HUD)
+
+// retail 82533430 (PROVISIONAL name): door check for a player; when two or more players pass and the player is the local
+// player, posts HUD message 0xF (and 0x23 if the slot was marked).
+void sub_82533430(char* pThis, char* pPlayer)
+{
+    int nPlayer = *(int*)(pPlayer + 0x1710);
+    char aKey[0x20];
+    void* pKey = (*(void* (**)(void*, void*))(*(int*)(pThis + 0x20) + 0xC))(aKey, pThis + 0x20);
+    char* pTable = (char*)g_pUnknown82DE2678;
+    int nIndex = sub_82390EF0(pTable, pKey, 0);
+    int nSlot = sub_82391118(pTable, nIndex, nPlayer);
+    bool bMarked = MarkSlot(nSlot, nPlayer, nIndex);
+    if (sub_823913D0((char*)g_pUnknown82DE2678, nPlayer, 0) >= 2)
+    {
+        sub_82642950(pPlayer);
+        if (pPlayer == g_pUnknown82DE3F3C)
+        {
+            sHudMessage m1 = { 0xF, 0 };
+            g_pUnknown82DE40A8->PostMessage(m1);
+            if (bMarked)
+            {
+                sHudMessage m2 = { 0x23, 0 };
+                g_pUnknown82DE40A8->PostMessage(m2);
+            }
+        }
+    }
+}

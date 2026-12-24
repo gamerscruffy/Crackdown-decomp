@@ -24,6 +24,8 @@ public:
     explicit cBossInfo(int nIndex); // retail 823CB2A8 (PROVISIONAL arg name)
     virtual ~cBossInfo(); // retail deleting dtor 823CB420
     void OnGuardAlerted(class cGameBase* pAttacker, class cAiPlayer* pGuard); // retail 823CB908, declared only
+    void StartDeathCeremony(); // retail 823CBDC0 PROVISIONAL name (posts AIE_BOSS_DEATH_CEREMONY events and HUD messages)
+    void MarkAlerted(); // retail 823CB840 PROVISIONAL name: first call sets m_bUnknown90, flags this boss in both players' +0x1DC objects and calls 82672DD8(singleton 82691308, 2)
     unsigned char m_Unknown1C[0x20 - 0x1C];
     int m_nIndex;                   // +0x20 PROVISIONAL name: the constructor argument
     Fun_Runtime::cString m_strName; // +0x24

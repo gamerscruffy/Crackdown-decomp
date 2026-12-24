@@ -17,6 +17,7 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235D208 (no .pdata)
 public:
     bool EnterRenderableState(); // retail 82366B68
+    void Unknown82366BB8(); // retail 82366BB8 - PROVISIONAL name: folds projectile fields into the running checksum (+0x38 double, +0x4A count)
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82366C80
 public:
     Fun_Runtime::RetVal Term(); // retail 82366CE0
@@ -99,6 +100,21 @@ bool cHWProjectile::EnterRenderableState()
     return bResult;
 }
 
+extern void sub_82353CC0(void* pThis);
+
+// retail 82366BB8 - PROVISIONAL name: checksum accumulate (double at +0x38, counter at +0x4A)
+void cHWProjectile::Unknown82366BB8()
+{
+    char* p = (char*)this;
+    #define ACCUM(expr) { *(short*)(p + 0x4A) = *(short*)(p + 0x4A) + 1; *(double*)(p + 0x38) = (double)(expr) + *(double*)(p + 0x38); }
+    sub_82353CC0(this);
+    ACCUM(*(float*)(p + 0x4AC));
+    ACCUM(*(unsigned char*)(*(char**)(p + 0x58) + 0x251));
+    ACCUM(*(int*)(*(char**)(p + 0x58) + 0x24C));
+    ACCUM(*(unsigned char*)(*(char**)(p + 0x58) + 0x250));
+    #undef ACCUM
+}
+
 // retail 82366C80 (vtable +0x44)
 Fun_Runtime::RetVal cHWProjectile::Init(GOM::cObjectPrototype* pPrototype)
 {
@@ -141,7 +157,7 @@ Fun_Runtime::RetVal cHWProjectile::Term()
     return sub_82353B60(this);
 }
 
-#include "fundamental/Matrix.h"
+#include "fundamental/Matrix.h"
 extern void* g_pUnknown82D9D8F0;
 extern float g_f83198440;
 extern void Linear_823531B8(void* pMem);

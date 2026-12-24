@@ -96,11 +96,9 @@ One line per blocker: what it needs. Delete a line once it is resolved. `HANDOFF
 - cMission OnLoad/OnSave 822018A8/82201908 (script wrappers, this-0x24 host) and ctor 82202B30: cBaseMission chain unmodeled (cMission is filler).
 - cMission/cBaseMission MAP (S131, from retail ctors): cMission ctor=82201230 (calls cBaseMission ctor 821FF868; vtables 0:82083E28, +0x14:82083E6C(cRegisteredClass), +0x1C:82083E74, +0x24:82083F20 [slot0..: 82201650,82201698,..OnLoad 822018A8,OnSave 82201908,..]; cString@0x80 (from const char*), byte@0x9C, +0xA0=0, +0xA4=arg, +0xA8=0, floats 0xAC/0xB0, +0xB4, vector@0xB8 (begin 0xBC), +0xC8=0). cBaseMission vtable 82083DC8 ctor 821FF868, size 0x80, vtables +0:82083DC8 +0x14:82083DFC +0x1C:82083E04 +0x24:82083E20. cBaseMission(821FEFF0)=other ctor w/ vtable 82083E90 (hmm: separate class). 0x70-byte object built by 82202B30 is a spawn-info (cInfo@0x14, matrix@0x20, flags@0x64), added via vector at cMission+0xB8 by AddSpawnInfo 82201E78. CD2 layout (0x3C0) is NOT applicable.
 - cCharacterEntityIF RetNearest*: all written (see ai/cSpatialQuery.h) except 82156CE0 RetNearestValuableProp, which needs the +0x34 member (slot +4, id 830A771C) modelled and vtable slot +0x420 (float).
-- 823C9F80 cGangInfo::OnFinaleMissionCompleted: unmodelled game state (82DE27E4, 82DE23A4), achievement/save calls (823ECE08, 823ED858, 82672DD8).
 - 82264340/822643B0/82264478/82264568 (script PlayVocal/TestSound/TestSoundByName/PlaySoundFromPosition): callees 8227C3F0/8224F580/82258440/822580A0 and their audio tables unmodeled.
 - 82147E00/82147EB8/82148040/821485F8 (script SpawnAiVehicle*): need 821478E0/82147A00/82148770 and cAiManager vehicle tables; deferred.
 82208908/82208A50 cRooftopRaceMission InitRace/TermRace: unmodeled 0x44-byte tracker object (two strings), registry at 82DE23CC+0x4B20 (821EB298)
-823CB908/823CBA98 OnGuardAlerted/OnKilled: owner class and its callees (823CB840, 823ECE08, 823EDB58) unmodeled
 826A2110/826A0550 IsInTriggerZone: owner zone classes and the entity/vehicle accessor they inline are unmodeled
 - 821698C8/821699F0/82169D28 (script Traverse/Cancel/EvaluatePosition): cTraversalService request class (ctor 82168888, 0x440) and its deque (82174730/82175848) unmodeled.
 825044F8 GatherNearestObjects / 824D9660 RetGetClearPosition: owner classes unmodeled (members at +0x1658; helpers 821F3AF0/8213F1A8)
@@ -123,16 +121,12 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 2026-12-11 cVoAProfile 82585560 (helpers 82585D08/82586170/8258D748/8258D7D0 unnamed, entry struct unmodelled) and cStaticInterestingObject 821FCE88 (8213BB60 unnamed, nested blocks + manager globals): handlers deferred.
 - Script AddTargetPosition 82168E50 (table 821682E0): owner class unmodelled; inline push of {vec4, cSafeDeletablePointer} into a 1-element fixed vector at this+0x3A0.
 - Script GetNextCheckpointPosition 82207A68: calls unsplit 822076D8 and walks an unmodelled checkpoint list at this+0xD4.
-8248A208 cStaticBody::HandleAttributes: cBody/cGameBase chain unmodelled (writes +0x250..+0x290).
 8227D0E0/822703B8 cAudio{EmitterGroup,ControlValue}Profile::HandleAttributes: base cAudioBaseProfile (8226F648 handler, 0x60 bytes) has unmodelled subobjects at +0x18/+0x20/+0x3C.
-- 82397EA0 cGameBase::HandleAttributes (floats +0x84..+0xC4, calls CollectResources first): not yet written; needs cGameBase members modelled.
-- 823B5B50 cTestRenderer::HandleAttributes (1696 bytes): cTestRenderer only partially modelled (base chain unknown); needs the class first.
 - 8238E230 cJammerZone / 8238F100 cRollItGoalZone HandleAttributes: chain to 8238E390 ("CSystemCommands" base handler); zone base between cZone (0x38) and +0x70 unmodelled.
 - Other remaining attribute handlers (work/hinfo.txt: props, grenades, audio, cCar, weapons) chain to unmodelled base handlers (82525248, 82363238, 82139EC0, 8251B480, 82271E60).
 - 8247D2C0 (cCharacterPickup proto handler, +0xD0/+0xE0/+0xE1), 82488CD8 (cDynamicBody), 82533540, 825D56D0, 8247DE28: chain to cGameBasePrototype::HandleAttributes (82397EA0, now functional) but their prototype subclasses start at an unmodelled size (>0xC8, phantom-body prototype layer unknown); not written.
 - 82395F48 (cGameBase dtor body: releases audio handle +0x184 via unnamed 82257BE0, then ~cNonGameBase): cGameBase has no declared virtual dtor and 82257BE0 is unnamed; not written.
 - 82397BB0 (cGameBasePrototype ctor, size 0xC8: +0xA0 array of 10 floats from DAT_82c3e5a8): needs 82397C80 (todo, LOD loader on the +0x70 sub-struct) and the +0x80 attribute name string; not written.
-- 82488CD8 cDynamicBody prototype HandleAttributes (1468 B): ~12 cases over unmodeled prototype fields +0x180..+0x1B8 (cDynamicBodyPrototype layout unknown); needs a dedicated session.
 - 82397C80 (called by cGameBasePrototype ctor 82397BB0): 540 B, std::string/cStringc temporaries, RX2/proptd lookups, several unmodeled callees (821EBAB8, 82712858, 82AB*, 8213B*); blocks 82397BB0.
 - 8247D698 (cCharacterPickup init, 580 B): physics callees 8294E030/82317F80/829887F8/8298CFB8/82981E40, unmodelled vtable slot 0x1BC and a physics-body vtable call; blocked until the physics body type is modelled.
 - 82532788 (cTeleporterDoor? method, this+0x8f4 test): callees 82521990/82520EE0/82520E48 unmodeled
@@ -143,16 +137,13 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 825361D0-82537xxx replay family (cReplayBinIn/BinOut/IndentedOutput): no member-name evidence in CD2/pdb_refs, cFile/ReadFile callees unmodeled; revisit if names found
 - 8252B548 (cTrafficLight HandleAttributes): needs colour-unpack helper 822834D0 + cGlobalLightManager::RetTypeFlag signature; skipped S170.
 - 82529EE8 (cHingedSpawnDoor HandleAttributes): needs 822834D0 vector-attribute reader signature (same as 8252B548).
-- 82528598 (PROP_Duck spawn loop): deep unmodelled player/vtable chain (DAT_82de27e4+0x418), skipped S170.
 - 825478C0 (cSkillPickupManager pool-resize, 0x1C-byte slots/64-byte items): class entirely unmodelled; needs 82547610 owner first.
 - S170 probes, all unmodelled owners/helpers: 825821E8 (cTriggerComponent factory), 82585D08 (cVoAProfile factory), 8257F450 (cTargeting init), 825603A0 (cScriptManager realloc), 825F65C0+ (cParticleEffectNode.h factories, ctors unnamed), 821698C8 (cTraversalService deque insert), 821504C8 (cAiPlayer attack test; 82155980/822B75C0/8214BE50 unmodelled).
 - 82272AD0 cAudioEngineProfile ctor: needs unmodelled sub_8213BFF8 string init, AudioPlatform helpers 82258948/82258F28; skipped (S170)
-- 8226F648 cAudioBaseProfile handler: cString/std::string assign + cMemoryBlock helpers unmodelled; skipped (S170)
 - cProfileData*/cAnimationProfile handlers (8223B6B0, 82213E88, ...): need std::map<int,...>::operator[] 82248B30 + setters 82214A80/82214AE8 (animation profile module unmodelled); skipped (S170)
 - 8238E390 zone base attribute handler (shared by cJammerZone/cRollItGoalZone): base class unnamed + 8213BB60 matrix reader unmodelled; skipped (S170)
 825B6F48 cTracers handler: std::vector<0x50> helpers 825FA438/8239D8F8/825F5CD0 unmodelled
 824B14C0 cSixWheelerProfile handler: trailing RWS::_SendMsg 82710498 unmodelled
-8229C500 cCwTransCharacter handler: virtual-slot dispatch switch (slots 0x38-0x44), skipped
 - 825D9E58 cVFXSurfaceProfile::HandleAttributes: cString helpers 8213C638/8213BFF8 + 825F55A8, global 0x68-byte record table.
 - 82271E60 cAudioEmitterProfile::HandleAttributes (1864 B): sscanf/alloc sub-modules 82381650/82258948/82258F28/82259250/8224EF40 unmodelled; skipped.
 - 8251B480 cProp::HandleAttributes (3280 B): ~40 cases fine, but tail is VMX matrix build (RotateSet + sub_82378A70 x3, 822834D0 vec reader, 825E3E60/825B9ED0 lookups) unmodelled; skipped.
@@ -173,7 +164,6 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 824EBA10 cWaterZone init (not an attribute parser): needs the water phantom shape class (vtable 820B3920), 8213C980, 82185FF0 and the manager at 82DE3F28.
 - Audio profile virtuals 8226F000-8227A000 (e.g. 82271D78, 822725A8, 82272620): cAudioBaseProfile chain unmodelled, no name evidence.
 - cWaterZone/cStuntZone/cPickup/cStaticInterestingObject ctors (824EB7A8, 824EC490, 824EFD98, 821FCB08): classes derive from cNonGameBase etc. whose intermediate base ctors are unmodelled; a derived ctor would auto-call the wrong base.
-82213C20 cAnimationProfile ctor blocked: class derives RWS::CAttributeHandler plus an unmodelled CEventHandler at 0x18 and std::map members at 0x28/0x40.
 82565B88 cTimeOfDay ctor blocked: seven-class base chain and script-host members unmodelled.
 82373DD8 cExplosionManager ctor blocked: second base at 0x100 plus fixed-pool containers unmodelled.
 - 82510690 cPopulationManager ctor: allocates unmodeled cNetRoleObject-derived (0x1a0, sub-objects 82513DE8) and 0x600 object (82511460).
@@ -190,7 +180,6 @@ MakeNew todo: cTransformingTruck 82480F28, cLOD4Environment 826035C8, cBillboard
 - 821C4058 SetStreetEnabled: callees 8215CAD8/821C2CF0/821C2E38 unmodeled (street manager lookup + enable); stand-in signature (int,int) is wrong (r3/r4 carry vec3 floats).
 - 82605F08 cWorldManager::IsCollisionLoadedAt(Vec3): stack functor (vtbl 82605EE0/82603518) into unmodeled 82136C90.
 - 821324A8 cActivityManager factory: needs ctor 821309C0 (752 B, size 0x2cc0) first; 82A13D68 cAiTimeEstimate singleton needs ctor 82A13778 (>60 insns, calls 82185520).
-- 82133048 lazy singleton (0x20 B, six zero words, assert path cAgencyGaragePlatform.h:0x65): owner class unknown.
 - 82392140 cNonGameBase::Unknown82392140: needs 821319D0 (cActivityManager: std::map find on +0x110 keyed by first word of r4, returns bool) - map instantiation not modeled.
 - 825D5528 cAmbientVFX::SpawnEffect: cAmbientVFX members unmodeled (+0x98 proto, +0x184, +0x200 pos, vslot 0x150), SpawnParticleEffect args, 82257AD0, globals 82DE239E/82D57968 (0x88-byte table).
 - 82710828 cRegisteredMsgTable::Remove: draft in work/remove_82710828.txt (hash table + ring pool; ignores this, uses global 831A4BE0) is 24 B short; defining it breaks ~CEventId 82710028 match (LTCG interprocedural regs), so left undefined until it matches.
@@ -218,7 +207,6 @@ HUD_cConfig getters 82404E18-82405690: need std::map<wstring,cValue*> model + un
 - 821388E8 (non-physical by class cmd): needs 8213BD68 (class -> object vector lookup in GOM, vector at +4/+8) and a cRegisteredClass IsA vslot (+0x34 sub-object vtable +4) unmodeled.
 - 8226F7A0 cAudioBaseProfile::RequestProfile: retail loads msg.pData into r3 AFTER ~CEventId (return value read after dtor); ours saves it in r31 first (8 words). volatile read and explicit dtor call did not help. 8229A2D0 needs the state-profile list walk (82DE2584+0x3D08/0x3D10) unmodeled. 824C3828 (cRigidBodyProfile) has trailing virtual call +0x108 on +0x850 sub-object, unmodeled.
 - 824B2C60 (cRigidBodyProfile loop, 5 entries stride 0x1C with wstring->cString temporaries) needs cString/std::wstring temp modelling; skipped.
-- 82328B00 ConsoleCmd_deathcam: functional, 28 words differ (220/224); retail loads 1.0f via addi r11,0x22dc + lfs -0x10 and 0.0f via lfs 0x22dc(r11) in separate branches; not reproduced.
 - 8232B468 (Vsync toggle): needs 8232EF40/82930868 D3D present-params helpers + memcpy of 0x60 from 82D08050; 8232C328 (RunFast): needs 8213BF98/8213BFF8 (ini script exec) - unmodeled.
 - 82248EC0/82249090 (bitset<N>::reference ops w/ _Xran check at 8224A340; callers unnamed, no bitset include found in xdk/include).
 - 82331B48 ReleaseCrowdCharacterSlot (src/shared/crowd/crowdRTW.cpp): 236/240, 24w differ (reg alloc/scheduling); pool is one block at 82E61D30 (slots +0x18, counters +0x2340/44/48, flagged +0x17C730); 82335508 takes (ushort* flags, vec @+0x80, vec @+0x90).
@@ -269,7 +257,7 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - Dtor_8242B120 (cUpdate-derived, two-level memblock): 228/240, retail has 3 extra words and r29/r30 swapped (this+4 local vs zero const); registered as functional, not matched.
 - Dtor_82607990 (manager pointer-array erase, +0x900/+0x8F0): 228/244, frame 0x70 vs retail 0x80 (retail uses r29-r31); registered functional, not matched.
 - Dtor_821B9EE8 (child delete + 6 intrusive-list nodes loop): 236/244, node pointer hoisting differs (retail uses this+0xCC as base reg); registered functional, not matched.
-- 8215CFC0/821642A8/82164768/82164840 (cCharacterAction, cCharacterControlsAttribute, cHeadDirection, cUpperBodyDirection factories): need unmodeled classes (ctor 8215D008 408B, bases 82A11E98/8231BB08); names in docs/StaticCallPairNames.txt
+- 8215CFC0/8215D008 cCharacterAction: done (raw layout, src/shared/ai/action/cCharacterAction.cpp). 821642A8/82164768/82164840 (cCharacterControlsAttribute, cHeadDirection, cUpperBodyDirection factories) already functional as CreateAiNode_*, but their owner classes/files are not written (base 82A12168 unmodeled)
 - Enum Expose functions (work/enums.txt, work/genenum.py): adding them costs 7 matched Lua functions (float-constant layout) and they differ too.
 - 8238E390: "CSystemCommands" reader shared by cJammerZone/cRollItGoalZone; owning base class unknown.
 - 82613CC8, 8227A810: large handlers over unmodelled types (XUIFE_cGameDynamicEntity, cAudioVocalManager).
@@ -280,7 +268,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 823A0DC0 cNodeInfo::SetAnimTime: unmodeled animation player at cClump+0x308 and unnamed 82A02150/823A0E60.
 - 825D5528 cAmbientVFX::SpawnEffect: unnamed audio call 82257AD0 and unmodeled cAmbientVFX base chain (vslot 0x150).
 - 8246B5C0/8246B738/8246B890/8246BB50 cSyncManager::ReceiveType25-28: unnamed queue helpers (8246E648, 8246B318, 82469D18, 82469BF8, 8246E6D0).
-- 823CB908 cGangManager OnGuardAlerted: two unnamed callees (823CB840, 82650428) and unmodelled fields.
 - 823893E8 cGameManager Virtual_110: hidden return type and unmodelled virtual signatures.
 - 821EE4A8 cAiTargetInfo::UpdateTargetVisibilityInfo: unmodelled cAIEvent subclasses (types 0x32/0x33) and unnamed helpers.
 - 821485F8 SummonAIVehicleAtPos: unmodelled spawn script tables.
@@ -309,9 +296,8 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 821324A8 (cActivityManager factory: new 0x2cc0, ctor 821309C0, init 82138FC8 on +0x2914, vslot 0x40 call): ctor 821309C0 and 82138FC8 are todo and unmodelled; do ctor (752 B) first.
 - 823C8C78 cGangInfo::cGangInfo(int) (1016 B, 255 insns): initialises ~8 unmodelled sub-objects (embedded list +4, 2 vtable'd members +0x14/+0x1c, 3 cStrings, 7-entry and 24-entry struct arrays, civilian/enforcer tables to 0x2FB0); needs the cGangInfo.h member structs modelled first, then a dedicated session.
 - 823CD098 cGangManager ctor (356 B): bases cScriptHost+cNetRoleObject(+0x20) plus a debug-page-handler-like base at +0x78 (vtables 82083EB0/820A519C) registered via 821399A0 (std::map<int,..>::insert on global 82DE3FB4, key 5); that map type and base are unmodelled (same gap as cAiTimerManager). Rest is CreateGangs + 21 cBossInfo (0xB0, cGangManager.cpp:254) + g_82DE27F4=this.
-- 823CD820/823CD8B8: vtable 820A519C slots 2/3 of the base at cGangManager+0x78 (owns m_Gangs/m_BossInfos at its +0x08/+0x48); each calls vslot 0/1 of (element+0x1C) with one arg for every boss info then every gang. Base class and the +0x1C sub-object (cGangInfo/cBossInfo vtables at +0x14/+0x1C) unmodelled; model that base with the cGangManager ctor 823CD098.
 - 82397C80 (cGameBase.cpp, 540 B): RWS attribute-cursor + .anm/_lod/shad name building; needs cGameBase model-load structs and sub-calls 821EBAB8/823A3FF8 modelled first.
-- 823EDD10 (HUD_cMap.cpp, 140 B): needs 823EE0B8 (boss lookup) and 823EDB58 plus the virtual at +0x44 modelled; HUD map class layout (0x4F8) unmodelled.
+- 823EDD10 (HUD_cMap.cpp, 140 B): needs 823EE0B8 (boss lookup) plus the virtual at +0x44 modelled; HUD map class layout (0x4F8) unmodelled.
 - 82476490 (cNetPlayer.cpp, 132 B) and 8243F5C0 (cAchievementSetCache.cpp, 128 B): operate on unmodelled net-message/achievement structs; need those types before writing.
 - networkgamemechanics module (cNetGrenade 82475E40, cNetEquipment, cNetExplosion, cNetProp, ...): no source/types modelled; needs net message structs first.
 - 8247C270 (cScalerManager.cpp, 180 B): scaler-entry ctor Linear_8247BE18 and manager class (performancescaler) unmodelled; name unevidenced.
@@ -352,7 +338,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 823EE0B8: VMX128 nearest-boss search over globals 82DE2678/82DE3F3C; deferred.
 823EB078: map icon ctor ends with sub_82381650 alloc + ReplaceBuffer_82407DD0 smart-ptr members and gap_827438A0 (unmodeled)
 823EB6A8: map icon ctor tail uses sub_82381650 alloc + ReplaceBuffer_82407DD0 smart-ptr members (unmodeled), same as 823EB078
-823EF050: deleting dtor of unmodeled class (vtbl 820A7B4C, sub_823D8240/82404800/823D6078/821FF1D0 members)
 823F0A00: deleting dtor of large unmodeled HUD element (vtbl 820A7B4C/7BEC members)
 823F0AF0: timer setup via sub_82403E60 with 3 member-fn callbacks (823F0CA8/0CB0/0CB8) + DAT_82DE40A8 unmodeled
 823F2160: deleting dtor of unmodeled class (5x sub_82403E00 members, vtbl 820A7B4C)
@@ -1516,7 +1501,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 821C7448: serializes two u16 + fixed-point u16 via cAIFileIO; struct owner unevidenced (no direct callers)
 821C9A18: patrol-route POI LoadBinary wrapper; reads field at +0x50 beyond modelled cStandInPoiNode (0x40) - derived class unmodelled
 821CA800: nav-graph edge cost select helper (called by 821CD498); raw graph structs unmodelled, no owner evidence
-823EF050: deleting dtor of vtbl 820A7B4C HUD object; class not evidenced (not provably cEnforcerRating)
 823F51C0: VMX lvlx/lvrx vec3 helper, no owner
 82131318: activity-region list sweep calling GOM DeleteGameObject on list at +0x104/+0x108; owner class of +0x104 list unmodelled
 82201698: secondary-base thunk (this-0x1C, vtbl+0x40 then 82200680); class unevidenced
@@ -1769,7 +1753,7 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 821C21D0/821CAB40: deleting dtor (vtable 8207F670, shared with LinearFuncs 821C2090) and std::list push_back at +0xC; class unevidenced.
 - 821C6330: std::ostream-based writer (821D2C58 sentry + vtable slot 0x30 call), library code, unmodeled.
 - 82202A80/82202AC8: save-stream loader for a 26-entry stride-8 table at obj+(idx+5)*4 (SaveGame::cLoadStream::Read x26); sits beside cMission code (82202B30) but owner unevidenced.
-- 822016E0: counter increment at this+(idx+0x1A)*4 then notifies +0x28 owner (vtbl+0x2C) and virtual slot 0x3C; cBaseMission-family but +0x68 layout (m_n64Unknown68) conflicts, unevidenced.
+- 822016E0: counter ++ at this+(idx+0x1A)*4 (+0x68 array of unknown length, overlaps m_n64Unknown68/70/m_nUnknown78), then vcall 0x2C on +0x28 parent and own vslot 0x3C(idx); cBaseMission virtual slots 11/15 unmodelled, array extent unevidenced; left todo.
 - 82203428: flag sync on the 0x70-byte spawn object (flags +0x64 vs 82BADDC8, calls 822037F0); object class unnamed (cMission.h comment only).
 - 82215360: two-call helper on sub-struct at +0x984 via 82249090 (iterator-like {obj,idx} pair); class unevidenced.
 - 82215F28: reset (release handle at +4 via 822213D0 on 82DE23D4, clear 6 sub-objects of 0xB0 at +0xB0); class unevidenced.
@@ -2097,7 +2081,26 @@ ParticleNodeFactoryVariants.cpp is a grab-bag (function-family file, no original
 8227FEF8 (1656 B, cAudioMusicText tag/attribute reader): needs std::map<wstring,wstring> insert helpers 82282FA8/82186880/82281868 + erase-whitespace string helper unmodelled; defer.
 822815C0/82281868/82281B90/82281F20/82282468 (cAudioMusicText std::map<wstring,..> insert/tree internals): unmodelled template internals; skip unless map value type evidenced.
 8220F0D0/8220FD28/8220FEB8/8220FFA8 (cRegion vector<cStringc, cAllocator<..,38>> push_back/reserve/construct/destroy): cRegion.h now uses the 38 allocator; template instances not yet mapped/anchored at retail addresses (comdat_map shows only other-allocator cStringc vectors). Needs map anchors before registering.
-- 8220DDD0 cCheckPointMission deleting dtor: owner cCheckPointMission.cpp, but cMission base dtor 82201348 (and list::clear 8253EFC8) are unmodelled; needs cMission dtor first.
 - 82243978/82243AA8/82243BD0/82243DD0 (cAnimActions, 'Main Animation being set is Invalid' asserts): owner file cAnimActions.cpp but exact method names unevidenced (caller 822435C0); needs sAnimActionArgs + cCharacterAnimation(82219370) modelling.
 - 82209508/82209618 (cRooftopRaceMission progress/distance, VMX vmsum3fp + 826A0550/82209D10 helpers) and 8220CDF0: deferred, VMX dot-product code needs a vector-intrinsic recipe.
 - 82164A50 (UsePOI/ComputeWith 82185C30 attribute parser): no owner evidenced (not cNavNodeXml; address range 82164xxx).
+- 82163AE8 (VMX line-clearance test calling 82494600/AddEstimatedAiTimeForJob): VMX cross-product, owner unevidenced, skip.
+- 821448E8 (debug spawn menu 'luafile %s%S' command echo): owner class unevidenced.
+- 82341620 (ambient ped spawn script runner, weak link pair; caller 82340C58 todo 2148 B): ambient spawner class unmodelled.
+- 82245DA8 (cStateAnimActions-like, picks 0xB55-57 from anim+0x3C, Play82219C80): owner class not evidenced (neighbours are cProfileData*).
+- 8221BE08 (cCharacterAnimation track-set helper using 82215278 on 0xB0-stride tracks): track struct unmodeled.
+- 822226E0/82221FF8/82221718..: owner unevidenced (DAT_82de23d4 globals block / unmodeled); 82248EC0,82249090,82249100,82249728,82249BD8: STL instantiations, no owner.
+82530198 owner unproven (address-adjacent to cAgencyGaragePlatform only; +0x8D0 tick increment, calls 82524028)
+- 8256EE28 (subtitle parser error reporter, ST_cFile.cpp owner): needs the parser class layout (reader at +0x20/+0x24, filename ptr at +0) and wide cString::Format; not modeled yet. Range 82540000-82600000 small todo functions are otherwise unnamed STL/ctor/savegame helpers with no evidenced owner.
+82640FB8 and 82641080 (XUI MainMap SupplyPoint screen helpers): owner class not evidenced, whole 8263xxxx-8264xxxx frontend screen unmodelled
+- 8238B028 (cGameManager::Virtual_118, owner cGameManager.cpp by vtable +0x118 slot): needs the 82DE44F4 zone-registry object type (826A3D80 FNV lookup by name -> object with sret vslot +0x34) for the TZ*Tunnel* calls; not modeled.
+- 823893E8 (cGameManager::Virtual_110 slot), 8238DD00/8238E750/8238DE98/8238F4A8 (cJammerGame/cRollIt team-score helpers on 82DE2674+0x2c0/0x2c4/0x274): team/score sub-objects unmodeled, owner class per function unproven.
+- 82394FE8: byte-identical twin of cGameBase::cGameBase (82395168) in another TU; no distinct owner/name evidenced.
+- 82391210/823912D8 (save/load of a 0xa38-array object): owner is the TeleporterDoor slot-table class (MarkSlot neighbours), file off-limits this pass; 82391530 ("Supply Point %d") owner is the 8263xxxx frontend screen, unmodelled.
+- 82386740/82386828/82386BE8: std::vector<cLexer::LexState> instantiations, skipped.
+- cGameManager 8238AC10 (Virtual_164, 532 B): two stack temporaries via 8213C980/82710498 (list iterator types) + unmodelled sub_822A30D8/82510C60/82629C48 types unknown; left todo.
+- cGameManager 8238BF88/8238A690/8238A3C8/8238A1E0/82389AE0: owner not evidenced as cGameManager (8238A3C8 called from 8266D000 packageinfo/Agents.txt loader; 82389AE0 agent/character-model table; 8238A690 cFile text-line reader); left todo until owner class file found.
+- nbr sweep (0x82400000-0x82540000, 0x822A0000-0x82320000): neighbour-class todo fns (cPickup ctor 824EFD98, cRagdollManager dtor 822D0C18, cCarDamageProfile dtor 824B1A38, cStaticBody 824818D0, 82480128, 824EB550, 8252B018, 82530290, 8251B0F8) need unmodelled bases/members or have no evidenced owner; left todo.
+- 8218A6E8 (172 B, +0xD4 list/dtor): object has +0xD4 so it is not cAnimationFinishedEvent (0x48 B); owner unevidenced; 821870C8/82168028/82150F50/82140D80 likewise unowned deleting-dtors; 8213EEA8, 826A4198 (profiling loop), 821366D0 (cOctree, VMX), 82173648 unresolved.
+82A04F30: owner not evidenced (ShareBrainAction property string only; class unknown)
+- nbr2 sweep (82000000-82100000: no todo hits; 82A50000-82C00000): 82A6F250/82A6F308 are Kynapse middleware callback thunks (DAT_82d2b034/82d2b03c), not cAiKynapseHandle members; 82B1C078 is a dynamic initializer of a multi-base global (cGlassWall-like, 83069df0 block) needing unmodeled vtables; 82A592B0/82A68478/82AB4xxx/82B411C0/82B653B0 neighbours are library/STL/initializer, no evidenced owner; left todo.

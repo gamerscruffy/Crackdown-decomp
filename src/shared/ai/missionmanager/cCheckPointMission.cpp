@@ -9,6 +9,7 @@
 #include "vfx/cVFXPriorityTable.h"
 #include "fundamental/Matrix.h"
 #include "hud/cHud.h"
+#include "fundamental/Memory.h"
 
 extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
 extern float g_f820722DC;     // retail 820722DC
@@ -267,6 +268,35 @@ void cCheckPointMission::TermCheckPointMission()
     m_nUnknownF4 = 0;
     NotifyCustomEvent(0x3EB);
     g_pCurrentCheckPointMission = 0;
+}
+
+// retail 8220DDD0: deleting destructor (vtable stores at +0x00/+0x14/+0x1C/+0x24 not modelled: the cMission base chain is raw).
+// Runs TermCheckPointMission, destroys the participant list (+0xE0) and the check point vector (+0xD0), then the cMission destructor.
+void sub_8220DDD0(cCheckPointMission* pThis, unsigned nFlags)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    pThis->TermCheckPointMission();
+    pThis->m_UnknownE0.clear();
+    if (*(void**)(p + 0xE4) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0xE4), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(void**)(p + 0xE4) = 0;
+    if (*(void**)(p + 0xD4) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0xD4), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(void**)(p + 0xD4) = 0;
+    *(void**)(p + 0xD8) = 0;
+    *(void**)(p + 0xDC) = 0;
+    pThis->Unknown82201348();
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(p, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
 }
 
 // retail 8220E150

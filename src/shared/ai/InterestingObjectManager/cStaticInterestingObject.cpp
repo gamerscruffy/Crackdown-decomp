@@ -21,6 +21,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
 
     virtual bool IsInRange(cNonGameBase* pObject, float fRangeSq); // +0x18 retail 821FD1C0 (PROVISIONAL name)
+    void Unknown821FCC80(); // retail 821FCC80 (dtor body)
 };
 
 Fun_Runtime::cClass* cStaticInterestingObject::StaticCreateClass()
@@ -112,4 +113,42 @@ void cStaticInterestingObject::HandleAttributes(const RWS::CAttributePacket& att
     cAIInterestingObjectManager* pManager = cAIInterestingObjectManager::ms_pInstance;
     pManager->m_StaticObjects.PushBack(reinterpret_cast<cInterestingObject*>(p - 0x40));
     *(unsigned short*)(p - 8) = ++pManager->m_nUnknown23C;
+}
+
+extern char Vtbl_82082F38[]; // retail 82082F38
+extern char Vtbl_82082F5C[]; // retail 82082F5C
+extern char Vtbl_82082F64[]; // retail 82082F64
+extern char Vtbl_82082F90[]; // retail 82082F90
+extern char Vtbl_82082E8C[]; // retail 82082E8C
+extern char Vtbl_82082EA8[]; // retail 82082EA8
+extern char Vtbl_82080E3C[]; // retail 82080E3C
+extern char Vtbl_82075144[]; // retail 82075144
+extern char g_Unknown830BE940[]; // retail 830BE940
+extern void sub_821FCD68(void* pObject, int nFlag); // retail 821FCD68
+extern void sub_827101E0(void* pHandler, void* pMsgId); // retail 827101E0 (message handler cleanup)
+extern void sub_8270E458(void* pBase); // retail 8270E458
+extern void sub_8213BFF8(void* pStr, int bFree, int nSize); // retail 8213BFF8 (std::string::_Tidy)
+
+// retail 821FCC80: dtor body. Takes this object's slot out of the manager's static list (slot id-1 at manager+0x30),
+// tears down the +0x58 event handler and +0x40 attribute handler bases and the name string, then runs ~cScriptHost.
+void cStaticInterestingObject::Unknown821FCC80()
+{
+    char* p = (char*)this;
+    unsigned short nId = *(unsigned short*)(p + 0x38);
+    *(int*)(p + 0x14) = (int)Vtbl_82082F5C;
+    char* pManager = (char*)cAIInterestingObjectManager::ms_pInstance;
+    *(int*)p = (int)Vtbl_82082F38;
+    *(int*)(p + 0x40) = (int)Vtbl_82082F64;
+    *(int*)(p + 0x58) = (int)Vtbl_82082F90;
+    unsigned nSlot = ((unsigned short)(nId - 1) + 0xC) * 4;
+    sub_821FCD68(*(void**)(pManager + nSlot), 0);
+    *(void**)(pManager + nSlot) = 0;
+    sub_827101E0(p + 0x58, g_Unknown830BE940);
+    sub_8213BFF8(p + 0xB0, 1, 0);
+    *(int*)(p + 0x58) = (int)Vtbl_82080E3C;
+    *(int*)(p + 0x40) = (int)Vtbl_82075144;
+    sub_8270E458(p + 0x48);
+    *(int*)p = (int)Vtbl_82082E8C;
+    *(int*)(p + 0x14) = (int)Vtbl_82082EA8;
+    reinterpret_cast<cScriptHost*>(p)->~cScriptHost();
 }

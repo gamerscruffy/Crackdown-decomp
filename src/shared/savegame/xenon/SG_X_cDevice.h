@@ -63,7 +63,7 @@ class cContentFileIterator
 public:
     typedef std::vector<cPtr<cFile>, Fun_Runtime::cAllocator<cPtr<cFile>, eMem_System> >::iterator tFileIterator;
 
-    explicit cContentFileIterator(tFileIterator it) : m_it(it) { Skip(); }
+    explicit cContentFileIterator(tFileIterator it) : m_nUnknown00(0), m_it(it) { Skip(); }
 
     // PROVISIONAL name: moves on to the next file of this content type, or to the end.
     void Skip()
@@ -85,6 +85,7 @@ public:
     bool operator!=(const cContentFileIterator& other) const { return m_it != other.m_it; }
     cFile* operator->() const { return (*m_it).operator->(); }
 
+    int m_nUnknown00; // +0x00 iterator-debug container pointer slot (retail reads the iterator at +0x4)
     tFileIterator m_it;
 };
 

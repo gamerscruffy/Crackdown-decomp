@@ -26,6 +26,30 @@ void* sCallBackList_Construct_82582518(void* pThis)
     return pThis;
 }
 
+extern void sub_8267EB38(void* pList); // retail 8267EB38 (std::list<void*>::~list body)
+
+// retail 82582598 - PROVISIONAL name: callback list destructor body. Deletes every queued entry through its
+// deleting-destructor virtual (slot 0), nulls the node's pointer, then tears down the std::list at +4.
+void sCallBackList_Destruct_82582598(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_820D3178;
+    int* pHead = *(int**)(p + 8);
+    int* pNode = (int*)*pHead;
+    while (pNode != pHead)
+    {
+        void* pEntry = (void*)pNode[2];
+        if (pEntry != 0)
+        {
+            ((void (*)(void*, int))(*(void***)pEntry)[0])(pEntry, 1);
+            pNode[2] = 0;
+        }
+        pNode = (int*)*pNode;
+        pHead = *(int**)(p + 8);
+    }
+    sub_8267EB38(p + 4);
+}
+
 struct sCallBackEntry64
 {
     void* m_pVTable;

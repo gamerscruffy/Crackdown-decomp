@@ -87,6 +87,36 @@ cNonGameBase* cSupplyEntryPoint::SpawnFromPrototype(GOM::cObjectPrototype* pProt
     return 0;
 }
 
+extern void sub_825E3F38(void* pManager, void* pEffect); // retail 825E3F38 (cParticleEffectManager::TerminateParticleEffect)
+extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
+extern void* g_pUnknown82D9D8F0; // retail 82D9D8F0 (particle effect manager)
+extern void sub_827101E0(void* pHandler, void* pMsgId); // retail 827101E0 (message handler cleanup)
+
+// retail 82532C90: dtor body. Resets the vtables, unlinks the message handler at +0x18, terminates and releases the
+// supply effect at +0x1B0, then runs the cGameBase dtor.
+void cSupplyEntryPoint::Unknown82532C90()
+{
+    char* p = (char*)this;
+    *(int*)p = (int)Vtbl_820C5110;
+    *(int*)(p + 0x18) = (int)Vtbl_820C52F8;
+    *(int*)(p + 0x20) = (int)Vtbl_820C5310;
+    *(int*)(p + 0x34) = (int)Vtbl_820C5328;
+    *(int*)(p + 0x40) = (int)Vtbl_820C5330;
+    sub_827101E0(p + 0x18, &g_831A4680);
+    char* pEffect = *(char**)(p + 0x1b0);
+    if (pEffect != 0)
+    {
+        sub_825E3F38(g_pUnknown82D9D8F0, pEffect);
+        pEffect = *(char**)(p + 0x1b0);
+        int nRef = *(int*)(pEffect + 0x8c) - 1;
+        *(int*)(pEffect + 0x8c) = nRef;
+        if (nRef == 0)
+            sub_822052C8(pEffect, 1);
+        *(int*)(p + 0x1b0) = 0;
+    }
+    reinterpret_cast<cGameBase*>(p)->cGameBase::~cGameBase();
+}
+
 // retail 82533540
 void cSupplyEntryPointPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
 {

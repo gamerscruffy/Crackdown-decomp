@@ -576,3 +576,30 @@ void cRagdollProfile::HandleAttributes(const RWS::CAttributePacket& attr)
     msg.nNetCommID = 0;
     RWS::SendMsg(msg);
 }
+
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_82710028(void* pId); // retail 82710028 (RWS::CEventId::~CEventId)
+extern void sub_8213BFF8(void* pStr, int bFree, int nSize); // retail 8213BFF8 (std::string::_Tidy)
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+
+// retail 822D33E8: deleting destructor of cRagdollProfile (event ids at +0x41C/+0x424, name string at +0x400).
+char* cRagdollProfile_DeletingDtor_822D33E8(char* pThis, unsigned flags)
+{
+    char* pHandler = pThis + 0x18;
+    *(char**)pThis = Vtbl_8208A7E8;
+    *(char**)pHandler = Vtbl_8208A8EC;
+    *(char**)(pThis + 0x20) = Vtbl_8208A904;
+    *(char**)(pThis + 0x34) = Vtbl_8208A91C;
+    *(char**)(pThis + 0x40) = Vtbl_8208A924;
+    sub_827101E0(pHandler, pThis + 0x41C);
+    sub_82710028(pThis + 0x41C);
+    sub_82710028(pThis + 0x424);
+    sub_8213BFF8(pThis + 0x400, 1, 0);
+    sub_82398E60(pThis);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
+}

@@ -24,6 +24,7 @@ public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82363668 (shared with the grenade subclasses)
 public:
     Fun_Runtime::RetVal Term(); // retail 8235F138
+    void Unknown8235E880(); // retail 8235E880 - PROVISIONAL name: checksum accumulate
 };
 
 Fun_Runtime::cClass* cCWSatchelCharge::StaticCreateClass()
@@ -94,6 +95,19 @@ void cCWSatchelCharge::HandleAttributes(const RWS::CAttributePacket& attr)
 
 extern void sub_82353E70(void* pThis, float fTime);
 extern void sub_824887B0(void* pThis);
+
+extern void sub_823623A0(void* pThis); // cGrenade::Unknown823623A0
+
+// retail 8235E880 - PROVISIONAL name: checksum accumulate (double at +0x38, counter at +0x4A)
+void cCWSatchelCharge::Unknown8235E880()
+{
+    char* p = (char*)this;
+    sub_823623A0(this);
+    *(short*)(p + 0x4A) = *(short*)(p + 0x4A) + 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x578) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) = *(short*)(p + 0x4A) + 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x579) + *(double*)(p + 0x38);
+}
 
 // retail 8235E900 (vtable +0x58)
 void cCWSatchelCharge::TickUpdate(float fTime)

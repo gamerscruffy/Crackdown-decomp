@@ -11,6 +11,7 @@ class cSkillPickupManager
 public:
     cSkillPickupManager();
     void ResetEntries(); // PROVISIONAL name, retail 82548A20
+    void Unknown82547768(); // retail 82547768 (dtor body)
     virtual ~cSkillPickupManager() {}
     char m_Entries[0x8C];   // +0x04
     cRandGen m_Rand;        // +0x90
@@ -106,4 +107,56 @@ void cSkillPickupManager::ResetEntries()
         pEntry[3] = *pEntry;
         pEntry[5] = *pEntry;
     }
+}
+
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+extern void sub_823781C0(void* pMgr, void* pRandGen);          // cRandManager::Unregister
+extern void* g_pRandManager_82DE2648;                          // PROVISIONAL name
+extern char Vtbl_820A1B44[];                                   // retail 820A1B44 (base vtable)
+extern char Vtbl_820C7770[];                                   // retail 820C7770
+
+// retail 82547768: dtor body (called from DeletingDtor_82547700): releases every entry's effect, frees the five entry blocks,
+// unregisters the cRandGen at +0x90 and resets the vtable to the base.
+void cSkillPickupManager::Unknown82547768()
+{
+    char* p = (char*)this;
+    *(int*)p = (int)Vtbl_820C7770;
+    unsigned uIdx = 0;
+    do
+    {
+        unsigned* pEntry = (unsigned*)(p + 4 + uIdx * 0x1C);
+        unsigned uItem = pEntry[0];
+        unsigned uEnd = *(unsigned short*)((char*)pEntry + 6) * 0x40 + uItem;
+        for (; uItem != uEnd; uItem += 0x40)
+        {
+            char* pEffect = *(char**)(uItem + 0x18);
+            if (pEffect != 0)
+            {
+                *(float*)(pEffect + 0x78) = g_fUnknown82BADDD8;
+                *(unsigned*)(pEffect + 0x90) |= 0x10;
+                sub_82205280(*(void**)(uItem + 0x18));
+                pEffect = *(char**)(uItem + 0x18);
+                if (--*(int*)(pEffect + 0x8C) == 0)
+                    sub_822052C8(pEffect, 1);
+                *(void**)(uItem + 0x18) = 0;
+            }
+        }
+        if (pEntry[0] != 0)
+        {
+            char aBlock[0x40];
+            sub_82380BC0(aBlock, (void*)pEntry[0], 0);
+            sub_82380C78(aBlock);
+            pEntry[0] = 0;
+        }
+        *(unsigned short*)((char*)pEntry + 4) = 0;
+        *(unsigned short*)((char*)pEntry + 0x18) = 0;
+        uIdx = (uIdx + 1) & 0xFF;
+        *(unsigned short*)((char*)pEntry + 0x10) = 0;
+        *(unsigned short*)((char*)pEntry + 6) = 0;
+        *(unsigned*)((char*)pEntry + 0x14) = 0;
+        *(unsigned*)((char*)pEntry + 0xC) = 0;
+    } while (uIdx < 5);
+    sub_823781C0(g_pRandManager_82DE2648, p + 0x90);
+    *(int*)p = (int)Vtbl_820A1B44;
 }

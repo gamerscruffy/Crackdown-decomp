@@ -14,6 +14,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235CEE8 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8235E0B0 (non-virtual here: the base chain is unmodelled)
+    void Unknown8235D480(); // retail 8235D480 - PROVISIONAL name: checksum accumulate
 };
 
 Fun_Runtime::cClass* cCWHeavyWeapon::StaticCreateClass()
@@ -134,4 +135,15 @@ cNonGameBase* cCWHeavyWeapon::SpawnFromPrototype(GOM::cObjectPrototype* pProto, 
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+extern void sub_82360148(void* pThis);
+
+// retail 8235D480 - PROVISIONAL name: checksum accumulate (double at +0x38, counter at +0x4A)
+void cCWHeavyWeapon::Unknown8235D480()
+{
+    char* p = (char*)this;
+    sub_82360148(this);
+    *(double*)(p + 0x38) = (double)*(float*)(*(char**)(p + 0x58) + 0x310) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) = *(short*)(p + 0x4A) + 1;
 }

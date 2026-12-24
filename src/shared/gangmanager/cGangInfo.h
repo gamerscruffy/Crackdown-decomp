@@ -59,7 +59,9 @@ public:
     // retail 823C7FA8. Builds the class descriptor on first use: class ID 1035, size 0x2FB0.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    void OnFinaleMissionCompleted();                        // retail 823C9F80 PROVISIONAL name: one-shot flag at +0xC5
     bool IsInControl(sFloat3 vPosition) const; // retail 823CA158 (script name)
+    void SetEnforcerLevel(int nPlayer, unsigned char bValue); // retail 823CA1B8 PROVISIONAL name: byte at +0x58+nPlayer, posts event 0x82
 
     unsigned char AddCivCharacterType(const char* pModelName, const char* pName); // retail 823CA810 (script name)
     unsigned char AddCivVehicleType(const char* pModelName);                      // retail 823CA898 (script name)

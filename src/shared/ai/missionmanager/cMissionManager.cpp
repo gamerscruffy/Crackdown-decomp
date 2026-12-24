@@ -79,3 +79,19 @@ char* AI_cMissionManager_Ctor_822024E8(char* pThis)
     }
     return pThis;
 }
+
+// retail 822029B0 (PROVISIONAL name): removes pMission from the manager's mission list (+0x88 begin / +0x8C end) if present.
+void AI_cMissionManager_Unknown822029B0(cBaseMission* pMission)
+{
+    char* pMgr = g_pMissionManager_82DE23C8;
+    cBaseMission** pIt = *(cBaseMission***)(pMgr + 0x88);
+    while (*(cBaseMission***)(pMgr + 0x8C) != pIt && *pIt != pMission)
+        ++pIt;
+    if (*(cBaseMission***)(pMgr + 0x8C) != pIt)
+    {
+        int nCount = (*(int*)(pMgr + 0x8C) - (int)(pIt + 1)) >> 2;
+        if (nCount > 0)
+            memmove_s(pIt, nCount * 4, pIt + 1, nCount * 4);
+        *(int*)(pMgr + 0x8C) -= 4;
+    }
+}

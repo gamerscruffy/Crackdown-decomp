@@ -3,6 +3,12 @@
 #include "fundamental/cClass.h"
 #include "gangmanager/cGangManager.h"
 #include "ai/cAiPlayer.h"
+#include "gamemanager/cGameManager.h"
+#include "gangmanager/cGangInfo.h"
+#include "hud/cHud.h"
+
+extern void* XUIFE_SingletonInstance_82691308(); // retail 82691308
+extern void sub_82672DD8(void* pThis, int nState);
 
 // retail 823CADC8. Builds the class descriptor on first use: class ID 1036, size 0xB0.
 Fun_Runtime::cClass* cBossInfo::StaticCreateClass()
@@ -37,6 +43,159 @@ cBossInfo::cBossInfo(int nIndex)
     g_nUnknown82DE27E8 = 0;
     g_pLastBossInfo = 0;
     g_nUnknown82DE27F0 = 0;
+}
+
+// retail 823CB840 (PROVISIONAL name)
+void cBossInfo::MarkAlerted()
+{
+    cUnknown82DE27E4* pGame = g_pUnknown82DE27E4;
+    if (m_bUnknown90 == 0)
+    {
+        m_bUnknown90 = 1;
+        cUnknownPlayerRef* pPlayer1 = (cUnknownPlayerRef*)pGame->m_nUnknown418;
+        if (pPlayer1 && pPlayer1->m_pUnknown1DC)
+            *(unsigned int*)((char*)pPlayer1->m_pUnknown1DC + 0x1174) |= 1u << (m_nIndex & 0x3F);
+        cUnknownPlayerRef* pPlayer2 = (cUnknownPlayerRef*)pGame->m_nUnknown41C;
+        if (pPlayer2 && pPlayer2->m_pUnknown1DC)
+        {
+            void* pObject = pPlayer1 ? pPlayer1->m_pUnknown1DC : 0;
+            *(unsigned int*)((char*)pObject + 0x1174) |= 1u << (m_nIndex & 0x3F);
+        }
+        sub_82672DD8(XUIFE_SingletonInstance_82691308(), 2);
+    }
+}
+
+extern int g_n830A33AC;                  // retail 830A33AC (class id)
+extern char* g_pUnknown82DE2674;         // retail 82DE2674
+extern cHud* g_pHud_82DE40A8;            // retail 82DE40A8
+extern int g_nUnknown82BA8E90;
+extern char sub_824F2E38(void* pThis);   // retail 824F2E38
+extern void sub_82650428(void* pThis);   // retail 82650428, declared only
+extern char* HUD_SingletonInstance_823ECE08();
+extern void HUD_cMap_SetBossSlot_823EDB58(char* pThis, char* pBoss, unsigned nGang); // retail 823EDB58
+
+// retail 823CB908 (declared as OnGuardAlerted; retail reads only the attacker argument). If the attacker is a character
+// and the game state is outside 3..4: the first alert records the gang and the time, otherwise it refreshes the HUD map.
+void cBossInfo::OnGuardAlerted(cGameBase* pAttacker, cAiPlayer* pGuard)
+{
+    if (pAttacker == 0)
+        return;
+    typedef char (*tIsA)(void*, int);
+    char* pSub = (char*)pAttacker + 0x34;
+    if (((tIsA)(*(int**)pSub)[4 / 4])(pSub, g_n830A33AC) == 0)
+        return;
+    int nState = *(int*)((char*)g_pUnknown82DE27E4 + 0x304);
+    if (nState >= 3 && nState <= 4)
+        return;
+    if (m_bUnknown90 == 0)
+    {
+        g_nUnknown82DE27F0 = m_pGang->m_eGang;
+        g_nUnknown82BA8E90 = *(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20) / 1000;
+        MarkAlerted();
+        sub_82650428(this);
+        return;
+    }
+    if (pAttacker == g_pUnknown82DE3F3C && sub_824F2E38(this) == 0)
+    {
+        sHudMessage msg = { 0xC4, m_nIndex };
+        g_pHud_82DE40A8->PostMessage(msg);
+        unsigned nGang = m_pGang->m_eGang;
+        char* pHud = HUD_SingletonInstance_823ECE08();
+        unsigned nSlot = nGang;
+        if (nGang == 4)
+            nSlot = 0;
+        else if (nGang == 5)
+            nSlot = 1;
+        else if (nGang == 6)
+            nSlot = 2;
+        if (m_bUnknown93 != 0)
+        {
+            unsigned nMarker = (unsigned)m_pMarker;
+            if (*(unsigned*)(pHud + 0x70 + nSlot * 12) != nMarker)
+                HUD_cMap_SetBossSlot_823EDB58(HUD_SingletonInstance_823ECE08(), (char*)nMarker, m_pGang->m_eGang);
+        }
+    }
+}
+
+extern void* sub_82140960(void* pPool, int nSize);                  // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);                 // cAIEventManager::Post
+extern void sub_8213FE38(void* pEvent, int nType, void* pSubject);  // cAIEvent ctor
+extern int sub_823CBFF8(cBossInfo* pThis);                          // retail 823CBFF8, declared only
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern char Vtbl_820A51D4[];
+extern char Vtbl_820A51F8[];
+extern char Vtbl_8207C2F0[];
+extern char Vtbl_820C49A0[];
+
+// retail 823CBDC0 - PROVISIONAL name: posts events 0x73 (AIE_BOSS_DEATH_CEREMONY, subject this) and 0x74
+// (AIE_BOSS_DEATH_CEREMONY_GANG, subject the gang), then HUD messages; for gangs 4..6 the per-gang message and, when
+// 823CBFF8 returns 1, the follow-up message.
+void cBossInfo::StartDeathCeremony()
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+        if (p)
+        {
+            sub_8213FE38(p, 0x73, this);
+            p[0] = (int)Vtbl_820A51D4;
+            p[5] = (int)Vtbl_8207C2F0;
+            p[7] = (int)Vtbl_820C49A0;
+        }
+        sub_82140A40(pMgr, p);
+    }
+    pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+        if (p)
+        {
+            sub_8213FE38(p, 0x74, m_pGang);
+            p[0] = (int)Vtbl_820A51F8;
+            p[5] = (int)Vtbl_8207C2F0;
+            p[7] = (int)Vtbl_820C49A0;
+        }
+        sub_82140A40(pMgr, p);
+    }
+    sHudMessage m1 = { 0xC8, m_nIndex };
+    g_pHud_82DE40A8->PostMessage(m1);
+    sHudMessage m2 = { m_nIndex + 0xDF, 0 };
+    g_pHud_82DE40A8->PostMessage(m2);
+    if (m_pGang == 0)
+        return;
+    unsigned nGang = m_pGang->m_eGang;
+    if (nGang == 4)
+    {
+        sHudMessage m = { 0xCC, m_nIndex };
+        g_pHud_82DE40A8->PostMessage(m);
+        if (sub_823CBFF8(this) == 1)
+        {
+            sHudMessage mf = { 0xD2, 0 };
+            g_pHud_82DE40A8->PostMessage(mf);
+        }
+    }
+    else if (nGang == 5)
+    {
+        sHudMessage m = { 0xCD, m_nIndex - 7 };
+        g_pHud_82DE40A8->PostMessage(m);
+        if (sub_823CBFF8(this) == 1)
+        {
+            sHudMessage mf = { 0xD3, 0 };
+            g_pHud_82DE40A8->PostMessage(mf);
+        }
+    }
+    else if (nGang == 6)
+    {
+        sHudMessage m = { 0xCE, m_nIndex - 0xE };
+        g_pHud_82DE40A8->PostMessage(m);
+        if (sub_823CBFF8(this) == 1)
+        {
+            sHudMessage mf = { 0xD4, 0 };
+            g_pHud_82DE40A8->PostMessage(mf);
+        }
+    }
 }
 
 // retail 823CB420 (deleting destructor; the three vptrs are rewritten, the marker is deleted, then the strings and base unwind)

@@ -25,6 +25,7 @@ public: // script methods
     void SpinAntiClockWise(); // retail 82526D28
     void SpinFree(); // retail 82526DA0
     void ReleaseConstraintInstance(); // retail 82527560 PROVISIONAL name
+    void SetupConstraintInstance(float fArg); // retail 82527478 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cSpinningProp::StaticCreateClass()
@@ -99,6 +100,39 @@ void cSpinningProp::ReleaseConstraintInstance()
         }
         *reinterpret_cast<void**>(pThis + 0x884) = 0;
     }
+}
+
+extern void* sub_8234B350(float fArg, float fLimit, void* pHandle, void* pBody, float* pVec);
+extern void sub_829848E8(void* pCtx);
+extern void** g_pUnknown82D1AEE8;
+extern char* g_pUnknown82DE3EEC;
+extern float g_Unknown82C62BB8[8];
+extern float g_Unknown820722DC;
+extern float g_Unknown820ED650;
+
+// retail 82527478 PROVISIONAL name: clears the limit floats of the physics body (+0x2A4 -> +0x50), builds the instance at +0x884 from a 0x40-typed pool handle, the prototype (+0x98) value at +0x2B4 and the vec3 at +0x860 (w from 820722DC)
+void cSpinningProp::SetupConstraintInstance(float fArg)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pProto = *reinterpret_cast<char**>(pThis + 0x98);
+    float vec[4];
+    float zero[4];
+    vec[3] = g_Unknown820722DC;
+    zero[0] = zero[1] = zero[2] = zero[3] = g_Unknown820ED650;
+    void* pCtx = g_pUnknown82DE3EEC;
+    char* pBody = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x2A4) + 0x50);
+    *reinterpret_cast<float*>(pBody + 0xCC) = g_Unknown82C62BB8[4];
+    *reinterpret_cast<float*>(pBody + 0xC8) = g_Unknown82C62BB8[4];
+    vec[0] = *reinterpret_cast<float*>(pThis + 0x860);
+    vec[1] = *reinterpret_cast<float*>(pThis + 0x864);
+    vec[2] = *reinterpret_cast<float*>(pThis + 0x868);
+    typedef char* (*tAlloc)(void*, int, int);
+    char* pHandle = (*reinterpret_cast<tAlloc**>(g_pUnknown82D1AEE8))[4](g_pUnknown82D1AEE8, 0x40, 0x26);
+    zero[0] = vec[0]; zero[1] = vec[1]; zero[2] = vec[2]; zero[3] = vec[3];
+    *reinterpret_cast<short*>(pHandle + 4) = 0x40;
+    void* pInst = sub_8234B350(fArg, *reinterpret_cast<float*>(pProto + 0x2B4), pHandle, *reinterpret_cast<void**>(pThis + 0x2A4), zero);
+    *reinterpret_cast<void**>(pThis + 0x884) = pInst;
+    sub_829848E8(pCtx);
 }
 
 // PROVISIONAL name: the cSpinningProp prototype (members at 0x2B0.. only partly known; base cProp prototype unmodelled).

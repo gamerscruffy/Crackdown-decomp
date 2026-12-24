@@ -327,3 +327,18 @@ void sub_82258B50(void* pEmitter)
     }
     *(void**)(p + 0x88) = 0;
 }
+
+extern void sub_82259490(void* pEmitter, int nIndex, void* pMtx); // retail 82259490
+
+// retail 822725A8 - PROVISIONAL name: records the first value given at +0xF8, then hands the emitter (+0x74) one 0x40-byte matrix per entry (count at +0xEC).
+void cAudioEmitterProfile_SetEntryMatrices_822725A8(void* pThis, int nUnused, char* pMtx, int nValue)
+{
+    char* p = (char*)pThis;
+    if (*(int*)(p + 0xf8) == -1)
+        *(int*)(p + 0xf8) = nValue;
+    for (int i = 0; i < *(int*)(p + 0xec); i++)
+    {
+        sub_82259490(*(void**)(p + 0x74), i, pMtx);
+        pMtx += 0x40;
+    }
+}

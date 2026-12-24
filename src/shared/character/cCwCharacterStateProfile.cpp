@@ -175,3 +175,29 @@ void cCwCharacterStateProfile::HandleAttributes(const RWS::CAttributePacket& att
         cursor.Step(1);
     }
 }
+
+// ---- destructor body (retail 8229D9D8; called by DeletingDtor_8229D970) ----
+// Symbol name kept so that the existing deleting destructor links against it.
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_82710028(void* pId);                 // retail 82710028 (RWS::CEventId::~CEventId)
+extern void sub_8213BFF8(void* pStr, int bFree, int nSize); // retail 8213BFF8 (std::string::_Tidy)
+extern void sub_82398E60(void* pThis);               // retail 82398E60 (cNonGameBase::~cNonGameBase)
+extern char Vtbl_8208A588[]; // retail 8208A588
+extern char Vtbl_8208A68C[]; // retail 8208A68C
+extern char Vtbl_8208A6A4[]; // retail 8208A6A4
+extern char Vtbl_820A15F4[]; // retail 820A15F4
+extern char Vtbl_8208A6BC[]; // retail 8208A6BC
+
+void Dtor_8229D9D8(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_8208A588;
+    *(char**)(p + 0x18) = Vtbl_8208A68C;
+    *(char**)(p + 0x20) = Vtbl_8208A6A4;
+    *(char**)(p + 0x34) = Vtbl_820A15F4;
+    *(char**)(p + 0x40) = Vtbl_8208A6BC;
+    sub_827101E0(p + 0x18, p + 0x1d0);
+    sub_82710028(p + 0x1d0);
+    sub_8213BFF8(p + 0x1b4, 1, 0);
+    sub_82398E60(pThis);
+}

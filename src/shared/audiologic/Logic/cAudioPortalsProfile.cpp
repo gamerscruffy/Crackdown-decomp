@@ -6,6 +6,8 @@
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
 #include "rws/message.h"
+#include "fundamental/result.h"
+#include "vfx/cAmbientVFX.h"
 
 class cAudioPortalsProfile
 {
@@ -28,12 +30,6 @@ Fun_Runtime::cClass* g_pClass_cAudioPortalsProfile = cAudioPortalsProfile::Stati
 
 // retail 82B12358: static initialiser registering the class with the RWS class factory (object 82E4E90E).
 RWS_REGISTERCLASS(cAudioPortalsProfile, 0xDC);
-
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B122F0: cAudioPortalsProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioPortalsProfile_cNonGameBase(*cAudioPortalsProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
@@ -128,4 +124,19 @@ void* cAudioPortalsProfile_DeletingDtor(void* pThis, unsigned int nFlags)
     if (nFlags & 1)
         operator delete(pThis);
     return pThis;
+}
+
+extern Fun_Runtime::RetVal g_Ret82E4C0B4;
+
+// retail 8227D8D0 (vtable slot; claims an ambient voice of type 0xB and flags it as used by this profile)
+Fun_Runtime::RetVal cAudioPortalsProfile_Init_8227D8D0(void* pThis)
+{
+    if (g_c82BAA55F != 0)
+    {
+        int nVoice = PlayAmbientSound(0xb, pThis);
+        *(int*)((char*)pThis + 0xd4) = nVoice;
+        if (nVoice >= 0 && g_c82DE239E && static_cast<unsigned int>(nVoice) < 800 && g_aVoices82D57968[nVoice].m_bUsed)
+            g_aVoices82D57968[nVoice].m_bUnknown01 = 1;
+    }
+    return g_Ret82E4C0B4;
 }

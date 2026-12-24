@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\activitymanager\WorldMap/cOctree.cpp (part)
 #include "fundamental/Memory.h"
+#include <string.h>
 
 extern void* sub_82380F80(void* p, unsigned nSize, int a, int b, const char* pFile, int nLine); // FunRealloc
 extern void sub_821366D0(void* pOctree, int nIndex, const void* pItem);                         // retail 821366D0
@@ -16,6 +17,7 @@ struct cOctree
 
     void AddNode(const float* pPos, char cFlag);
     void AddItem(int nId, const int* pSrc);
+    void RemoveItem(unsigned nId, bool bRenumber);
 };
 
 extern char Glob_82074F28[]; // retail 82074F28: cOctree vtable
@@ -92,4 +94,62 @@ void cOctree::AddNode(const float* pPos, char cFlag)
     ((int*)pNode)[2] = -1;
     ((int*)pNode)[3] = -1;
     m_nNodeCount = m_nNodeCount + 1;
+}
+
+// retail 82136B10 - PROVISIONAL name: removes the item whose id (+0x00) equals nId, closes the gap, then repairs the
+// per-item (+0x1C) and per-node (+0x20) chain links; with bRenumber set, ids above nId are decremented.
+void cOctree::RemoveItem(unsigned nId, bool bRenumber)
+{
+    unsigned nFound = 0xFFFF;
+    unsigned* pItems = (unsigned*)m_pItems;
+    unsigned* pIt = pItems;
+    for (; pIt != pItems + (unsigned)m_nCount * 8; pIt += 8)
+    {
+        if (*pIt == nId)
+        {
+            nFound = (unsigned)(((char*)pIt - (char*)pItems) >> 5) & 0xFFFF;
+            break;
+        }
+    }
+    if (nFound == 0xFFFF)
+    {
+        return;
+    }
+    unsigned* pRemoved = pItems + nFound * 8;
+    unsigned short nLink = *(unsigned short*)(pRemoved + 7);
+    memmove(pRemoved, pRemoved + 8, ((((char*)(pItems + (unsigned)m_nCount * 8) - 0x20 - (char*)pRemoved) >> 5)) << 5);
+    pItems = (unsigned*)m_pItems;
+    unsigned short nNewCount = m_nCount - 1;
+    unsigned* pEnd = pItems + (unsigned)nNewCount * 8;
+    m_nCount = nNewCount;
+    for (unsigned* p = pItems; p != pEnd; p += 8)
+    {
+        unsigned nCur = *(unsigned short*)(p + 7);
+        if (nCur == nFound)
+        {
+            *(unsigned short*)(p + 7) = nLink;
+        }
+        else if (nCur != 0xFFFF && nFound < nCur)
+        {
+            *(unsigned short*)(p + 7) = *(unsigned short*)(p + 7) - 1;
+        }
+        if (bRenumber && *p != 0xFFFF && nId < *p)
+        {
+            *p = *p - 1;
+        }
+    }
+    char* pNode = m_pNodes;
+    char* pNodeEnd = pNode + (unsigned)m_nNodeCount * 0x24;
+    for (; pNode != pNodeEnd; pNode += 0x24)
+    {
+        unsigned nCur = *(unsigned short*)(pNode + 0x20);
+        if (nCur == nFound)
+        {
+            *(unsigned short*)(pNode + 0x20) = nLink;
+        }
+        else if (nCur != 0xFFFF && nFound < nCur)
+        {
+            *(unsigned short*)(pNode + 0x20) = *(unsigned short*)(pNode + 0x20) - 1;
+        }
+    }
 }

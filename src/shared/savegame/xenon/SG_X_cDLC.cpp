@@ -7,7 +7,10 @@
 namespace SaveGame
 {
 
+template void cContentFileIterator<XCONTENTTYPE_SAVEDGAME>::Skip(); // retail 82553D10
+
 typedef cContentFileIterator<XCONTENTTYPE_MARKETPLACE> cPackageIterator;
+template void cContentFileIterator<XCONTENTTYPE_MARKETPLACE>::Skip(); // retail 82554370
 
 cDLC* cDLC::ms_pInstance = 0;
 

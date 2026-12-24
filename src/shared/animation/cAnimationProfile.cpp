@@ -213,3 +213,49 @@ void* AI_cAnimationProfile_Construct_82213C20(int* p)
     sub_82321728(Glob_82E0736C, Glob_82084770, (void*)sub_82213BD8, 0, Glob_8208474C, Glob_82084740, 0, 0);
     return p;
 }
+
+// ---- destructor body (retail 82213D70; called by DeletingDtor_82213D08) ----
+// Symbol name kept so that the existing deleting destructor links against it.
+#include "fundamental/Memory.h"
+extern void sub_827101E0(void* pHandler, void* pId);                  // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_82590220(void* pOut, void* pSlot, int nFirst);        // retail 82590220 (slot B teardown)
+extern void sub_82249BD8(void* pOut, void* pSlot, int nFirst);        // retail 82249BD8 (slot A teardown)
+extern void sub_8270E458(void* pThis);                                // retail 8270E458
+extern char Vtbl_82075144[];                                          // retail 82075144
+
+void Dtor_82213D70(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_82084A58;
+    *(char**)(p + 0x18) = Vtbl_82084A94;
+    sub_827101E0(p + 0x18, p + 0x20);
+    sub_82710028(p + 0x20);
+    // Slot B: 2 entries (stride 0xC at +0x40); slot A: 2 entries (stride 0xC at +0x28). Walked last to first.
+    for (int i = 1; i >= 0; i--)
+    {
+        char* pSlot = p + 0x40 + i * 0xC;
+        sub_82590220(0, pSlot, **(int**)(pSlot + 4));
+        if (*(void**)(pSlot + 4) != 0)
+        {
+            Fun_Runtime::cMemoryBlock block(*(void**)(pSlot + 4), (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+        }
+        *(int*)(pSlot + 4) = 0;
+        *(int*)(pSlot + 8) = 0;
+    }
+    for (int i = 1; i >= 0; i--)
+    {
+        char* pSlot = p + 0x28 + i * 0xC;
+        sub_82249BD8(0, pSlot, **(int**)(pSlot + 4));
+        if (*(void**)(pSlot + 4) != 0)
+        {
+            Fun_Runtime::cMemoryBlock block(*(void**)(pSlot + 4), (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+        }
+        *(int*)(pSlot + 4) = 0;
+        *(int*)(pSlot + 8) = 0;
+    }
+    *(char**)(p + 0x18) = Vtbl_82080E3C;
+    *(char**)p = Vtbl_82075144;
+    sub_8270E458(p + 8);
+}

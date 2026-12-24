@@ -68,6 +68,39 @@ RWS::CAttributeHandler* cStarPickup::MakeNew(const RWS::CAttributePacket& attr) 
     return 0;
 }
 
+extern char Vtbl_820AFF10[]; // retail 820AFF10 (cStarPickup)
+extern char Vtbl_820AFE90[]; // retail 820AFE90 (secondary at +0x18)
+extern char Vtbl_820AFEA8[]; // retail 820AFEA8 (secondary at +0x20)
+extern char Vtbl_820B00F0[]; // retail 820B00F0 (secondary at +0x34)
+extern char Vtbl_820AFEC8[]; // retail 820AFEC8 (secondary at +0x40)
+extern int Linear_8247D048(int p0); // retail 8247D048 (base constructor)
+// retail 8247E0B8: cStarPickup instance constructor (PROVISIONAL name; the spawn function is not decompiled yet).
+void* cStarPickup_Ctor_8247E0B8(void* pThis)
+{
+    char* p = (char*)pThis;
+    Linear_8247D048((int)pThis);
+    *(int*)p = (int)Vtbl_820AFF10;
+    *(int*)(p + 0x18) = (int)Vtbl_820AFE90;
+    *(int*)(p + 0x20) = (int)Vtbl_820AFEA8;
+    *(int*)(p + 0x34) = (int)Vtbl_820B00F0;
+    *(int*)(p + 0x40) = (int)Vtbl_820AFEC8;
+    *(float*)(p + 0x1d8) = *(float*)Glob_82C62638;
+    *(float*)(p + 0x1dc) = *(float*)Glob_82C62638;
+    *(float*)(p + 0x1e4) = *(float*)Glob_82C62638;
+    *(float*)(p + 0x1f0) = *(float*)Glob_820722DC;
+    *(float*)(p + 0x1f4) = *(float*)Glob_820722DC;
+    *(float*)(p + 0x1f8) = *(float*)Glob_820722DC;
+    *(float*)(p + 0x200) = *(float*)Glob_82C62638;
+    *(float*)(p + 0x204) = *(float*)Glob_82C62638;
+    *(float*)(p + 0x1f0) = *(float*)Glob_82C62638;
+    *(float*)(p + 0x1f4) = *(float*)Glob_82C62638;
+    *(float*)(p + 0x1f8) = *(float*)Glob_82C6263C;
+    *(char*)(p + 0x1d5) = 0;
+    *(int*)(p + 0x1d0) = 0;
+    *(char*)(p + 0x1d4) = (char)0xff;
+    return pThis;
+}
+
 // PROVISIONAL name: the cStarPickup prototype (vtable 820B00F8, slot 1).
 class cStarPickupPrototype : public cCharacterPickupPrototype
 {

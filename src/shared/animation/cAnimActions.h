@@ -258,6 +258,8 @@ struct sAnimSpeedLimits
 class sAnimEntryTable
 {
 public:
+    bool HasLoadedClip(int nUnknownA, int nId);   // retail 822144A0 (PROVISIONAL)
+    float** FindClip(int nUnknownA, int nClip);   // retail 82214568 (PROVISIONAL)
     sAnimRateEntry* Find(int nUnknownA, int nId); // retail 82214778 (PROVISIONAL)
     float Rate(int nUnknownA, int nId);           // retail 82214990 (PROVISIONAL)
     float** FindScale(int nUnknownA, int nId);    // retail 82214660 (PROVISIONAL)
@@ -330,7 +332,7 @@ public:
     unsigned char m_nUnknown2A; // 0x2A
     unsigned char m_nUnknown2B; // 0x2B
     int m_nUnknown2C;          // 0x2C
-    char m_Unknown30[0x34 - 0x30];
+    float m_fUnknown30;        // 0x30
     unsigned short m_nUnknown34; // 0x34
     char m_Unknown36[0x38 - 0x36];
     int m_nUnknown38;          // 0x38
@@ -610,6 +612,7 @@ public:
     virtual void Unknown00();
     virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args);
 
+    void ApplyRate(cCharacterAnimation* pAnim, int nId, float fDuration); // retail 822154E8 (PROVISIONAL)
     void SetTrackRate(cCharacterAnimation* pAnim, int nId, float fDuration); // retail 82215568 (PROVISIONAL)
 
     char m_Unknown04[0x08 - 0x04];
@@ -637,6 +640,19 @@ public:
     virtual void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82241EE0
 
     bool PlayRequestC(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82241FA8
+};
+
+// PROVISIONAL name: request 0x5C-0x62 family (dispatcher retail 82228CB8); state byte 2A picks the id
+class cAnimRequest5CActions : public cAnimRequestTrackActions
+{
+public:
+    void PlayRequest5C(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82228EC8
+    void PlayRequest5D(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82228FC0
+    void PlayRequest5E(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822290B8
+    void PlayRequest5F(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822291B0
+    void PlayRequest60(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822292A8
+    void PlayRequest61(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822293A0
+    void PlayRequest62(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82229498
 };
 
 class cSequenceAnimActions // PROVISIONAL name

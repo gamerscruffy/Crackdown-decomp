@@ -6,6 +6,7 @@
 #include "ai/aiconstants.h" // header statics: this TU's initialiser run opens with them
 #include "fundamental/cClass.h"
 #include "gangmanager/cGangInfo.h"
+#include "hud/cHud.h"
 
 Fun_Runtime::cClass* cGangInfo::StaticCreateClass()
 {
@@ -20,11 +21,172 @@ Fun_Runtime::cClass* g_pClass_cGangInfo = cGangInfo::StaticCreateClass();
 // retail 82B240A0: cGangInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGangInfo_cScriptHost(*cGangInfo::StaticCreateClass(), *cScriptHost::StaticCreateClass());
 
+// retail 823C90D8: member-array destructor called from the cGangInfo destructor (823C9238) with &m_Civilians; destroys the
+// eight civilian character names, last to first.
+void sub_823C90D8(sGangCivilianTypes* pCivilians)
+{
+    for (int i = 7; i >= 0; --i)
+        pCivilians->m_aCharacters[i].m_Name.~cStringc();
+}
+
+extern void sub_826A2F38(sGangEnforcerSetup* pSetup); // retail 826A2F38: destroys the names of one enforcer setup, declared only
+
+// retail 823C9148: member-array destructor called from the cGangInfo destructor (823C9238) with &m_aEnfCharacterTypes; destroys
+// the six enforcer setups (+0x18D8 of the object) and then the 24 enforcer character names, last to first.
+void sub_823C9148(sGangCharacterType* pEnfCharacterTypes)
+{
+    sGangEnforcerSetup* pSetups = (sGangEnforcerSetup*)((char*)pEnfCharacterTypes + 0x988);
+    for (int i = 5; i >= 0; --i)
+        sub_826A2F38(&pSetups[i]);
+    for (int i = 23; i >= 0; --i)
+        pEnfCharacterTypes[i].m_Name.~cStringc();
+}
+
+extern void* sub_82140960(void* pPool, int nSize);                  // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);                 // cAIEventManager::Post
+extern void sub_8213FE38(void* pEvent, int nType, void* pSubject);  // cAIEvent ctor
+extern void sub_8264FE98(void* pFrontEnd, int nA, int nB);          // retail 8264FE98, declared only
+extern int sub_82691308(int);                                       // retail 82691308 singleton getter (thunk arity)
+extern int sub_82672DD8(int, int);                                  // retail 82672DD8
+extern void* XUIFE_SingletonInstance_8232ECB0();
+extern char* HUD_SingletonInstance_823ECE08();
+extern void HUD_cMap_ClearSlotsFor_823ED858(char* pThis, unsigned nKey);
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern char* g_pUnknown82DE27E4;
+extern char* g_pUnknown82DE27F4;
+extern char* g_pUnknown82DE3F3C;
+extern cHud* g_pHud_82DE40A8;
+extern char Vtbl_820A5240[];
+extern char Vtbl_820A521C[];
+extern char Vtbl_8207C2F0[];
+extern char Vtbl_820C49A0[];
+
+// retail 823C9F80 - PROVISIONAL name: first call (flag +0xC5) while the game state at 82DE27E4+0x304 is 1 or 2: posts
+// event 0x8B, tells the front end / HUD, and sets this gang's bit in both players' +0x1178 masks.
+void cGangInfo::OnFinaleMissionCompleted()
+{
+    char* pGame = g_pUnknown82DE27E4;
+    if ((unsigned)(*(int*)(pGame + 0x304) - 1) > 1)
+        return;
+    if (*((char*)this + 0xC5) != 0)
+        return;
+    *((char*)this + 0xC5) = 1;
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+        if (p)
+        {
+            sub_8213FE38(p, 0x8B, this);
+            p[0] = (int)Vtbl_820A5240;
+            p[5] = (int)Vtbl_8207C2F0;
+            p[7] = (int)Vtbl_820C49A0;
+        }
+        sub_82140A40(pMgr, p);
+    }
+    unsigned eGang = m_eGang;
+    sub_8264FE98(XUIFE_SingletonInstance_8232ECB0(), 1, eGang);
+    sHudMessage msg = { 0xC, 0 };
+    g_pHud_82DE40A8->PostMessage(msg);
+    if (m_eGang == 4)
+    {
+        sHudMessage m = { 0x109, 0 };
+        g_pHud_82DE40A8->PostMessage(m);
+        HUD_cMap_ClearSlotsFor_823ED858(HUD_SingletonInstance_823ECE08(), m_eGang);
+    }
+    else if (m_eGang == 5)
+    {
+        sHudMessage m = { 0x10A, 0 };
+        g_pHud_82DE40A8->PostMessage(m);
+        HUD_cMap_ClearSlotsFor_823ED858(HUD_SingletonInstance_823ECE08(), m_eGang);
+    }
+    else if (m_eGang == 6)
+    {
+        sHudMessage m = { 0x10B, 0 };
+        g_pHud_82DE40A8->PostMessage(m);
+        HUD_cMap_ClearSlotsFor_823ED858(HUD_SingletonInstance_823ECE08(), m_eGang);
+    }
+    pGame = g_pUnknown82DE27E4;
+    int nPlayer0 = *(int*)(pGame + 0x418);
+    if (nPlayer0 != 0 && *(int*)(nPlayer0 + 0x1DC) != 0)
+    {
+        char* pObj = (char*)*(int*)(nPlayer0 + 0x1DC) + 0xB20;
+        *(unsigned short*)(pObj + 0x658) = (unsigned short)((1 << m_eGang) | *(unsigned short*)(pObj + 0x658));
+    }
+    int nPlayer1 = *(int*)(pGame + 0x41C);
+    if (nPlayer1 != 0 && *(int*)(nPlayer1 + 0x1DC) != 0)
+    {
+        int nObj = *(int*)(pGame + 0x418);
+        char* pObj = (char*)(nObj != 0 ? *(int*)(nObj + 0x1DC) : 0) + 0xB20;
+        *(unsigned short*)(pObj + 0x658) = (unsigned short)((1 << m_eGang) | *(unsigned short*)(pObj + 0x658));
+    }
+    sub_82672DD8(sub_82691308(0), 2);
+}
+
 // retail 823CA158
 bool cGangInfo::IsInControl(sFloat3 vPosition) const
 {
     sGangZone* pZone = g_pGangZoneOwner->m_pZoneMap->RetZoneAt(vPosition.x, vPosition.z);
     return pZone && pZone->m_pGang == this;
+}
+
+// retail 823CA1B8 - PROVISIONAL name (event 0x82 = AIE_GANG_ENFORCER_LEVEL_CHANGED): sets the per-player byte at +0x58 (player 0/1); on a change posts event 0x82 (with the
+// player object from 82DE27F4+0x98/+0x9C) and, for the local player (82DE3F3C+0x1710), a HUD message chosen by m_eGang.
+void cGangInfo::SetEnforcerLevel(int nPlayer, unsigned char bValue)
+{
+    unsigned char* pFlag = (unsigned char*)this + 0x58 + nPlayer;
+    if (*pFlag != bValue)
+    {
+        int nObject;
+        if (nPlayer == 0)
+            nObject = *(int*)(g_pUnknown82DE27F4 + 0x98);
+        else if (nPlayer == 1)
+            nObject = *(int*)(g_pUnknown82DE27F4 + 0x9C);
+        else
+            nObject = 0;
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x4C);
+            if (p)
+            {
+                unsigned char bOld = *pFlag;
+                sub_8213FE38(p, 0x82, this);
+                p[0x10] = nObject;
+                p[0x11] = bOld;
+                p[0x12] = bValue;
+                p[0] = (int)Vtbl_820A521C;
+                p[5] = (int)Vtbl_8207C2F0;
+                p[7] = (int)Vtbl_820C49A0;
+            }
+            sub_82140A40(pMgr, p);
+        }
+        if (bValue != 0 && nPlayer == *(int*)(g_pUnknown82DE3F3C + 0x1710))
+        {
+            if (m_eGang == 1)
+            {
+                sHudMessage m = { 0x12, 0 };
+                g_pHud_82DE40A8->PostMessage(m);
+            }
+            else if (m_eGang == 4)
+            {
+                sHudMessage m = { 0x11, 0 };
+                g_pHud_82DE40A8->PostMessage(m);
+            }
+            else if (m_eGang == 5)
+            {
+                sHudMessage m = { 0x11, 1 };
+                g_pHud_82DE40A8->PostMessage(m);
+            }
+            else if (m_eGang == 6)
+            {
+                sHudMessage m = { 0x11, 2 };
+                g_pHud_82DE40A8->PostMessage(m);
+            }
+        }
+    }
+    *pFlag = bValue;
 }
 
 // Maps a model name to its index; declared only (PROVISIONAL name).

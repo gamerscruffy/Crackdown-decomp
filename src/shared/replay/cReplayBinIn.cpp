@@ -165,3 +165,21 @@ void cReplayBinIn_Refill(void* pThis)
         *(bool*)(p + 0x24) = true;
     pEnd += nRead;
 }
+
+// retail 82536D60 - PROVISIONAL name: when the buffer is empty, refills until data arrives; returns 1 if the input is exhausted.
+char cReplayBinIn_IsAtEnd(void* pThis)
+{
+    char* p = (char*)pThis;
+    char*& pEnd = *(char**)(p + 0x8);
+    char*& pCur = *(char**)(p + 0xC);
+    if (pCur == pEnd)
+    {
+        do
+        {
+            cReplayBinIn_Refill(pThis);
+            if (*(char*)(p + 0x24) != 0 && pCur == pEnd)
+                return 1;
+        } while (pCur == pEnd);
+    }
+    return 0;
+}

@@ -576,3 +576,20 @@ unsigned int VehicleDamageManager_NextLocalID_8234E288()
     }
     return g_nNextLocalUniqueID--;
 }
+
+// retail 8234D518 - PROVISIONAL name: scalar deleting destructor of a damage-manager sub-object (vtable 82096FA4); same
+// shape as sub_82347A80 (vtable store, teardown call, optional free).
+extern char g_Vtbl_82096FA4[];
+extern void sub_8234D578(char* pThis); // retail 8234D578, declared only
+char* sub_8234D518(char* pThis, unsigned int nFlags)
+{
+    *(char**)pThis = g_Vtbl_82096FA4;
+    sub_8234D578(pThis);
+    if (nFlags & 1)
+    {
+        char block[0x40];
+        sub_82380BC0(block, pThis, 1);
+        sub_82380C78(block);
+    }
+    return pThis;
+}

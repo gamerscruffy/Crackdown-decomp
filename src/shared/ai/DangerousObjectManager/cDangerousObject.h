@@ -31,6 +31,10 @@ public:
     // true when pOther is; else whether this object's centre (vslot +0xB8) is nearer vPosition than pOther's.
     bool IsCloserThan(cNonGameBase* pOther, const Fun_Runtime::Vec3& vPosition);
 
+    // retail 82173CC8 PROVISIONAL name (cAiTargetInfo's 821F1388 / 821F22C0 call it): the per-side cached result of the
+    // object's vslot +0x3C8, refreshed when older than 1000 ms; true when there is no object or the asker has no valid side.
+    bool CanBeUsedBy(cNonGameBase* pAsker);
+
     cNonGameBase* m_pObject;       // +0x04 the adding object (its callers gate on IsAlive, vslot +0xC4)
     cDangerousObject* m_pNext;     // +0x08
     unsigned char m_nRefCount;     // +0x0C the adders increment it; the manager's update frees nodes at 0

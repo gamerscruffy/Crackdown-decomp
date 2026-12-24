@@ -104,6 +104,29 @@ void* sub_826A1470(char* pThis)
     return pThis;
 }
 
+// the embedded trigger phantom (+0x40): only virtual slot 7 (no arguments) is used here
+class cVOAPhantomSlot7
+{
+public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5();
+    virtual void Slot6();
+    virtual bool Slot7();
+};
+extern void sub_824EA5B8(void* pThis); // retail 824EA5B8 (cShapePhantomBody.cpp retention check)
+
+// retail 826A16F8 - PROVISIONAL name: if the embedded phantom's virtual 7 reports true, runs the retention check on it.
+void sub_826A16F8(char* pThis)
+{
+    cVOAPhantomSlot7* pPhantom = (cVOAPhantomSlot7*)(pThis + 0x40);
+    if (pPhantom->Slot7())
+        sub_824EA5B8(pPhantom);
+}
+
 // retail 826A1748
 void cVOATriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
 {

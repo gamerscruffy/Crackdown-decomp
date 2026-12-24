@@ -14,6 +14,8 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822840E8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82294710
     void StopCamAnim(); // retail 82295858, PROVISIONAL name
+    unsigned GetBoxSpinAnim(); // retail 82295598, PROVISIONAL name (map lookup at +0x191C by "BoxSpin_anim.anm")
+    void RegisterCamAnimFromGuid(const RWS::RWSGUID& guid); // retail 822955F8, PROVISIONAL name
     // retail 82292770, script "WarpToLookAt".
     void WarpToLookAt(Fun_Runtime::Vec3 vecPosition, Fun_Runtime::Vec3 vecTarget);
     // retail 82285180. Builds the class descriptor on first use: class ID 1591, size 0x1DA0.
@@ -51,7 +53,13 @@ public:
 // retail 82B130B0: cVirtualCamera inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVirtualCamera_cDebugPageHandler(*cVirtualCamera::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
 
-extern void sub_822955F8(cVirtualCamera* pThis, const RWS::RWSGUID& guid);              // retail 822955F8
+extern void sub_8213C638(void* pStr, const char* pSrc);                           // retail 8213C638 (cString::cString(const char*))
+extern void sub_8213BFF8(void* pStr, int bFree, int nSize);                       // retail 8213BFF8 (std::string::_Tidy)
+extern void sub_8213C1C0(void* pStr, const void* pSrc, int nOff, int nLen);       // retail 8213C1C0 (std::string::assign)
+extern unsigned sub_82712760(const RWS::RWSGUID& guid, const char** ppExt, int, char** ppName); // retail 82712760
+extern void sub_8294D538(unsigned hFile, const char** ppBuf, int nSize, int nFlags, int); // retail 8294D538
+extern unsigned* sub_82296D88(unsigned* pOut, void* pMap, const void* pKey);      // retail 82296D88 (map find)
+extern void sub_82296B90(void* pOut, void* pMap, const void* pPair);              // retail 82296B90 (map insert)
 extern void sub_8228BAB8(cVirtualCamera* pThis, unsigned int nType);              // retail 8228BAB8
 extern void sub_82987B38(void* pMem);                                             // retail 82987B38
 extern void sub_82496500(void* pThis, float fValue);                              // retail 82496500
@@ -73,7 +81,7 @@ void cVirtualCamera::HandleAttributes(const RWS::CAttributePacket& attr)
     while (!commands.IsFinished())
     {
         if (commands.m_pEntry->m_nType == 0)
-            sub_822955F8(this, RWS::ReadEntryGuid(*commands.m_pEntry));
+            this->RegisterCamAnimFromGuid(RWS::ReadEntryGuid(*commands.m_pEntry));
         commands.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(
             reinterpret_cast<const char*>(commands.m_pEntry) + commands.m_pEntry->m_nNextOffset);
         commands.Step(1);
@@ -246,4 +254,53 @@ void cVirtualCamera::WarpToLookAt(Fun_Runtime::Vec3 vecPosition, Fun_Runtime::Ve
     char* pThis = reinterpret_cast<char*>(this);
     *reinterpret_cast<XMMATRIX*>(pThis + 0x1a80) = aMatrix;
     *reinterpret_cast<XMVECTOR*>(pThis + 0x1ad0) = aMatrix.r[3];
+}
+
+// retail 82295598
+unsigned cVirtualCamera::GetBoxSpinAnim()
+{
+    char key[0x20];
+    unsigned pIter[1];
+    sub_8213C638(key, "BoxSpin_anim.anm");
+    sub_82296D88(pIter, (char*)this + 0x191C, key);
+    sub_8213BFF8(key, 1, 0);
+    return *(unsigned*)(pIter[0] + 0x28);
+}
+
+// retail 822955F8: for a ".RX2" resource guid, reads a 4-byte value and inserts (name -> value) into the map at +0x191C.
+void cVirtualCamera::RegisterCamAnimFromGuid(const RWS::RWSGUID& guid)
+{
+    const char* pExt;
+    char* pName;
+    unsigned h = sub_82712760(guid, &pExt, 0, &pName);
+    if (h != 0)
+    {
+        const char* pRx = "RX2";
+        const char* pE = pExt;
+        int d;
+        do
+        {
+            d = *pRx - *pE;
+            if (*pRx == 0)
+                break;
+            pRx++;
+            pE++;
+        } while (d == 0);
+        if (d == 0)
+        {
+            int nValue = 0;
+            const char* pBuf = (const char*)&nValue;
+            sub_8294D538(h, &pBuf, 4, 0x70001, 0);
+            char tmp[0x20];
+            char key[0x20];
+            sub_8213C638(tmp, pName);
+            sub_8213BFF8(key, 0, 0);
+            sub_8213C1C0(key, tmp, 0, -1);
+            *(int*)(key + 0x1C) = *(const int*)pBuf; // pair<cString,int>: value follows the 0x1C-byte string
+            char out[8];
+            sub_82296B90(out, (char*)this + 0x191C, key);
+            sub_8213BFF8(key, 1, 0);
+            sub_8213BFF8(tmp, 1, 0);
+        }
+    }
 }

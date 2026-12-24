@@ -326,3 +326,47 @@ bool RaceMission_ShowCountdownSound_821FE9E8(char* pThis)
     }
     return false;
 }
+
+// retail 82205A00 - PROVISIONAL name: cRaceMission destructor body (vtable stores not modelled).
+#include "script/cScriptHost.h"
+#include "fundamental/Memory.h"
+extern int g_i_82DE403C;                      // retail 82DE403C (cScriptManager instance)
+extern void sub_82A2B378(void* pElement);     // retail 82A2B378 (0x38-byte element destructor)
+extern void sub_821398F8(void* pList);        // retail 821398F8 (std::list::clear)
+extern void sub_8253EFC8(void* pList);        // retail 8253EFC8 (std::list::clear)
+void Dtor_82205A00(void* pObject)   // name kept to match the extern in DeletingDestructors.cpp
+{
+    char* pThis = static_cast<char*>(pObject);
+    cRaceMission* pMission = static_cast<cRaceMission*>(reinterpret_cast<cBaseMission*>(pThis));
+    int nScriptMgr = g_i_82DE403C;
+    if (nScriptMgr != 0 && *(int*)(nScriptMgr + 0x4AC) != 0)
+        reinterpret_cast<cScriptHost*>(pThis)->TerminateInstanceTable(*(lua_State**)(nScriptMgr + 0x4AC));
+    pMission->TerminateRace();
+    if (pMission->m_pStartSubscription != 0)
+        pMission->m_pStartSubscription = g_pAIEventManager->Unsubscribe(pMission->m_pStartSubscription);
+    if (pMission->m_pRaceEffect)
+    {
+        VFX::cParticleEffectManager::ms_pInstance->TerminateParticleEffect(pMission->m_pRaceEffect);
+        pMission->m_pRaceEffect->Release();
+        pMission->m_pRaceEffect = 0;
+    }
+    ((int*)g_aMissionTable_82D33620)[*(int*)(pThis + 0x1620)] = 0;
+    g_aMissionCounts_82D33614[2]--;
+    for (char* pElem = pThis + 0x1570; pElem != *(char**)(pThis + 0x1560); pElem += 0x38)
+        sub_82A2B378(pElem);
+    sub_821398F8(pThis + 0xDC);
+    if (*(void**)(pThis + 0xE0) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pThis + 0xE0), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(pThis + 0xE0) = 0;
+    sub_8253EFC8(pThis + 0xD0);
+    if (*(void**)(pThis + 0xD4) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pThis + 0xD4), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(pThis + 0xD4) = 0;
+    static_cast<cMission*>(reinterpret_cast<cBaseMission*>(pThis))->Unknown82201348();
+}

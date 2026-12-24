@@ -28,6 +28,7 @@ public:
     // retail 82532B80. Builds the class descriptor on first use: class ID 4127, size 0x1C0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82532A90 (no .pdata)
+    void Unknown82532C90(); // retail 82532C90 (dtor body)
 };
 
 #endif // CSUPPLYENTRYPOINT_H

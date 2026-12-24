@@ -9,6 +9,8 @@
 class cPivotBasedProp
 {
 public:
+    cPivotBasedProp(); // retail 82522C40
+public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825200E0
     // retail 82522B40. Builds the class descriptor on first use: class ID 9000000, size 0x880.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -76,4 +78,40 @@ Fun_Runtime::RetVal cPivotBasedProp::Term()
         *ppHandle = 0;
     }
     return sub_82517C58(this);
+}
+
+extern void sub_82516EB0(void* pThis); // cProp ctor
+extern char Vtbl_820BFA88[], Vtbl_820BFF08[], Vtbl_820BFF20[], Vtbl_820BFF38[], Vtbl_820BFF40[], Vtbl_820BFF58[], Vtbl_820BFF64[], Vtbl_820BFF98[];
+extern char Vtbl_820C35FC[], Vtbl_820C5FFC[], Vtbl_820BE9DC[];
+extern float g_820722CC[]; // retail 820722CC (float constant table)
+extern float g_82C62BB8[]; // retail 82C62BB8 (float constant table)
+
+// retail 82522C40: instance ctor
+cPivotBasedProp::cPivotBasedProp()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_82516EB0(this);
+    *(int*)(p + 0x840) = 0;
+    *(int*)(p + 0x00) = (int)Vtbl_820BFA88;
+    *(int*)(p + 0x18) = (int)Vtbl_820BFF08;
+    float f0 = g_820722CC[4];
+    float f13 = g_820722CC[0];
+    *(int*)(p + 0x34) = (int)Vtbl_820BFF38;
+    *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+    *(int*)(p + 0x20) = (int)Vtbl_820BFF20;
+    *(int*)(p + 0x40) = (int)Vtbl_820BFF40;
+    *(int*)(p + 0x1A0) = (int)Vtbl_820BFF58;
+    *(int*)(p + 0x2D0) = (int)Vtbl_820BFF64;
+    *(int*)(p + 0x314) = (int)Vtbl_820BFF98;
+    *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+    *(int*)(p + 0x48C) = (int)Vtbl_820BE9DC;
+    *(float*)(p + 0x850) = g_82C62BB8[5];
+    *(float*)(p + 0x858) = g_82C62BB8[4];
+    *(float*)(p + 0x854) = g_82C62BB8[4];
+    *(float*)(p + 0x860) = f0;
+    *(float*)(p + 0x864) = f13;
+    *(float*)(p + 0x868) = f0;
+    *(float*)(p + 0x870) = f13;
+    *(float*)(p + 0x874) = f0;
+    *(float*)(p + 0x878) = f0;
 }

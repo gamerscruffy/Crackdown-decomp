@@ -17,6 +17,7 @@ public:
 public:
     Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 824817B8
     bool EnterPhysicalState(); // retail 82481D80
+    void ExitPhysicalState(); // retail 82481E28 (vtable +0x68)
 };
 
 #endif // CBODY_H

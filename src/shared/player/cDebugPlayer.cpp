@@ -32,6 +32,7 @@ class cDebugPlayer : public cNonGameBase
 {
 public:
     cDebugPlayer(const RWS::CAttributePacket& attr); // retail 825050E8
+    virtual ~cDebugPlayer(); // retail 82504C18 (deleting)
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82504BA0
     // retail 82504CC8. Builds the class descriptor on first use: class ID 1597, size 0x200.
@@ -51,6 +52,14 @@ public:
     float m_fUnknown1D0;
     float m_fUnknown1D4;
 };
+
+extern Fun_Runtime::RetVal sub_825054C0(cDebugPlayer* pThis); // retail 825054C0 (unlinks the msg handlers; the dtor's inlined Term)
+
+// retail 82504C18 (deleting)
+cDebugPlayer::~cDebugPlayer()
+{
+    sub_825054C0(this);
+}
 
 // retail 825050E8
 cDebugPlayer::cDebugPlayer(const RWS::CAttributePacket& attr) : cNonGameBase(attr)

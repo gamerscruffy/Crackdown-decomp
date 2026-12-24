@@ -7,6 +7,8 @@
 #include "fundamental/Matrix.h"
 #include "fundamental/cString.h"
 #include "gamerenderer/cLODClump.h"
+#include "gamerenderer/cLODClumpManager.h"
+#include "fundamental/result.h"
 #include <string.h>
 #include <vector>
 
@@ -22,6 +24,7 @@ class cStaticEnvironment
 public:
     cStaticEnvironment(const RWS::CAttributePacket& attr); // retail 82606690 (raw stores)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82606A28 (vtable slot; raw stores)
+    Fun_Runtime::RetVal InitClump(); // retail 82606980 PROVISIONAL name (cGameBase::InitClump's sibling: clump info comes from +0x320)
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82603420
     // retail 826064E8. Builds the class descriptor on first use: class ID 3, size 0x330.
@@ -65,6 +68,26 @@ cStaticEnvironment::cStaticEnvironment(const RWS::CAttributePacket& attr)
     *(int*)(p + 0x320) = sub_82711D98(attr, "INFO");
     sub_82607088(this);
     *(int*)(p + 0x304) = 0;
+}
+
+extern Fun_Runtime::RetVal g_Ret8319A000; // retail 8319A000 (success word of this path)
+extern Fun_Runtime::RetVal g_Ret82CFDFE8; // retail 82CFDFE8 (failure word)
+
+// retail 82606980: takes a LOD clump from the pool into +0x170 and initialises it from the clump info at +0x320 (the INFO
+// attribute); on failure gives the clump back.
+Fun_Runtime::RetVal cStaticEnvironment::InitClump()
+{
+    char* p = (char*)this;
+    GameRenderer::cLODClump* pClump = GameRenderer::g_pLODClumpManager->RetLODClumpToUse();
+    *(GameRenderer::cLODClump**)(p + 0x170) = pClump;
+    if (pClump->InitLOD((cGameBase*)this, *(GameRenderer::cClumpInfo**)(p + 0x320), 0, true).m_nCode == g_Ret8319A000.m_nCode)
+    {
+        (*(GameRenderer::cLODClump**)(p + 0x170))->m_LODType = GameRenderer::cLODClump::LODTYPE_ENVIRONMENT;
+        return g_Ret8319A000;
+    }
+    GameRenderer::g_pLODClumpManager->StopUsingLODClump(*(GameRenderer::cLODClump**)(p + 0x170));
+    *(GameRenderer::cLODClump**)(p + 0x170) = 0;
+    return g_Ret82CFDFE8;
 }
 
 Fun_Runtime::cClass* cStaticEnvironment::StaticCreateClass()

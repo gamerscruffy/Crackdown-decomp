@@ -133,6 +133,41 @@ void cAmbientVFX::SpawnEffect()
     }
 }
 
+extern float g_af82BADDC8[];          // retail 82BADDC8
+extern void* g_pUnknown82DE4448;      // retail 82DE4448: head of an intrusive list of particle effects
+extern void AudioPlatform_ReleaseCommandSlot_82257BE0(unsigned nSlot);
+
+// retail 825D55F8 (same orphan-list hand-off as ReleaseEffectSlot in cVehicle.cpp)
+void cAmbientVFX::ReleaseEffect()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (*(char**)(pThis + 0x200) != 0)
+    {
+        char* pEffect = *(char**)(pThis + 0x200);
+        *(float*)(pEffect + 0x78) = g_af82BADDC8[4];
+        *(int*)(pEffect + 0x90) |= 0x10;
+        char* pLinked = *(char**)(pThis + 0x200);
+        if (*(int*)(pLinked + 0xA4) != 0)
+        {
+            char* pHead = (char*)g_pUnknown82DE4448;
+            *(char**)(pLinked + 0x144) = pHead;
+            if (pHead)
+                *(char**)(pHead + 0x140) = pLinked + 0x144;
+            *(void**)(pLinked + 0x140) = &g_pUnknown82DE4448;
+            g_pUnknown82DE4448 = pLinked;
+        }
+        VFX::cParticleEffectInstance* pInstance = *(VFX::cParticleEffectInstance**)(pThis + 0x200);
+        if (--*(int*)((char*)pInstance + 0x8C) == 0)
+            delete pInstance;
+        *(void**)(pThis + 0x200) = 0;
+    }
+    if (*(int*)(pThis + 0x184) != -8)
+    {
+        AudioPlatform_ReleaseCommandSlot_82257BE0(*(unsigned*)(pThis + 0x184));
+        *(int*)(pThis + 0x184) = -8;
+    }
+}
+
 // retail 82257AD0 (address-wise part of the audio code, whose file is not identified). A record is free when it is not
 // marked used and none of its sounds is still playing.
 int PlayAmbientSound(int nType, void* pOwner)

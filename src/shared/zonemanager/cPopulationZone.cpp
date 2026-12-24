@@ -57,6 +57,28 @@ void sub_826A2E08(char* pThis)
     memset(pThis + 0x5C, 0, 0x794);
 }
 
+extern void sub_8270E458(void* pBase);      // retail 8270E458
+extern void sub_826A2F38(void* pSlot);      // retail 826A2F38 (per-slot destructor)
+extern void Linear_8269EB48(void* pBase);   // retail 8269EB48 (cZone base destructor)
+
+// retail 826A3000 - PROVISIONAL name: cPopulationZone destructor body (called by the deleting destructor 826A2ED0): resets the
+// vtables, destroys the two 0x3C8-byte slots (last first), then the zone base at +0x18 and the attribute-handler base.
+void sub_826A3000(char* pThis)
+{
+    char* pBase = pThis + 0x18;
+    *(int*)(pThis + 0x58) = 0;
+    *(int*)(pThis + 0x54) = 0;
+    *(char**)pThis = Vtbl_820E7C24;
+    *(char**)pBase = Vtbl_820E7C58;
+    *(char**)(pThis + 0x2C) = Vtbl_820E7C80;
+    char* pSlot = pThis + 0x7F0 - 0x3C8;
+    for (int i = 1; i >= 0; --i, pSlot -= 0x3C8)
+        sub_826A2F38(pSlot);
+    Linear_8269EB48(pBase);
+    *(char**)pThis = Vtbl_82075144;
+    sub_8270E458(pThis + 8);
+}
+
 // retail 826A3088: entry 0 of the "cPopulationZone" block is the zone's name.
 void cPopulationZone::HandleAttributes(const RWS::CAttributePacket& attr)
 {
@@ -103,6 +125,30 @@ RWS::CAttributeHandler* cPopulationZone::MakeNew(const RWS::CAttributePacket& at
         cursor.Step(1);
     }
     return g_pPopulationZoneContainer->NewZone(vMin, vMax);
+}
+
+class cPopulationZoneReleasable
+{
+public:
+    virtual void Destroy(int nFlags); // slot 0 (destructor)
+};
+extern void sub_826A4B58(cPopulationZoneContainer* pContainer, void* pZone); // retail 826A4B58 (cPopulationZoneContainer.cpp, todo)
+
+// retail 826A3388 - PROVISIONAL name: clears the zone's slot flags (+0x1A0 / +0x424 in each 0x3C8 slot), resets the container's
+// zone count and unlinks the zone from it, then runs the zone's slot-0 destructor without delete.
+void sub_826A3388(char* pThis)
+{
+    *(int*)(pThis + 0x5C) = 0;
+    char* pSlot = pThis + 0x60;
+    while (pSlot != pThis + 0x60 + 0x790)
+    {
+        *(unsigned char*)(pSlot + 0x140) = 0;
+        *(unsigned char*)(pSlot + 0x3C4) = 0;
+        pSlot += 0x3C8;
+    }
+    g_pPopulationZoneContainer->m_nZones = 0;
+    sub_826A4B58(g_pPopulationZoneContainer, pThis);
+    ((cPopulationZoneReleasable*)pThis)->Destroy(0);
 }
 
 // retail 826A3450: script "SetupCivPedestrian".

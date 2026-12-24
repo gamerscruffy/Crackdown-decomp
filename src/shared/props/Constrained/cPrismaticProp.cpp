@@ -13,6 +13,8 @@ public:
     void Shutdown(); // retail 825231B0 PROVISIONAL name
     void ReleaseConstraint(); // retail 82524B30 PROVISIONAL name
     void ReleaseConstraintInstance(); // retail 82524F20 PROVISIONAL name
+    void CreateConstraintInstance(); // retail 82524BA8 PROVISIONAL name
+    void SetupConstraintInstance(const float* pVec); // retail 82524E20 PROVISIONAL name
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82523310
     cPrismaticProp(const RWS::CAttributePacket& attr); // retail 825251D0
@@ -190,6 +192,66 @@ void cPrismaticProp::ReleaseConstraint()
         }
         *reinterpret_cast<void**>(pThis + 0x900) = 0;
     }
+}
+
+extern void* sub_8298AB28(void* pObj, void* pArg1, unsigned nArg2, void* pArg3, int nA, int nB);
+extern void sub_82980818(void* pObj);
+extern void sub_82989808(void* pObj, int nState, int nA, int nB);
+extern void** g_pUnknown82D1AEE8;
+extern char* g_pUnknown82DE3EEC;
+extern float g_Unknown82C62BB8[8];
+
+// retail 82524BA8 PROVISIONAL name: allocates a 0x28-typed handle from the global pool (virtual 0x10), builds the constraint instance at +0x904 from +0x900/+0x2A4, then clears the limit floats of the physics body and starts virtual 0x28C(0xE,1,1)
+void cPrismaticProp::CreateConstraintInstance()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pCtx = g_pUnknown82DE3EEC;
+    typedef char* (*tAlloc)(void*, int, int);
+    char* pHandle = (*reinterpret_cast<tAlloc**>(g_pUnknown82D1AEE8))[4](g_pUnknown82D1AEE8, 0x28, 0x29);
+    *reinterpret_cast<short*>(pHandle + 4) = 0x28;
+    void* pInst = sub_8298AB28(pHandle, *reinterpret_cast<void**>(pThis + 0x2A4), *reinterpret_cast<unsigned*>(pCtx + 0x34), *reinterpret_cast<void**>(pThis + 0x900), 1, 1);
+    *reinterpret_cast<void**>(pThis + 0x904) = pInst;
+    sub_82980818(pCtx);
+    char* pBody = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x2A4) + 0x50);
+    *reinterpret_cast<float*>(pBody + 0xCC) = g_Unknown82C62BB8[4];
+    *reinterpret_cast<float*>(pBody + 0xC8) = g_Unknown82C62BB8[4];
+    typedef void (*tSetMode)(void*, int, int, int);
+    (*reinterpret_cast<tSetMode**>(pThis))[0x28C / 4](pThis, 0xE, 1, 1);
+    typedef char (*tQuery)(void*);
+    char bFlag = (*reinterpret_cast<tQuery**>(pThis))[0x490 / 4](pThis);
+    sub_82989808(*reinterpret_cast<void**>(pThis + 0x2A4), bFlag != 0 ? 6 : 1, 1, 0);
+}
+
+extern void sub_82989568(float fArg);
+extern void* sub_82523AA8(float fMin, float fMax, void* pHandle, void* pBody, float* pVec);
+extern void sub_829848E8(void* pCtx);
+extern float g_Unknown820722DC;
+extern float g_Unknown820ED650;
+
+// retail 82524E20 PROVISIONAL name: virtual 0x258(), optionally 82989568(limit) when the body flag +0x92 is clear, then builds the instance at +0x908 from a 0x40-typed pool handle, the min/max at +0x2B8/+0x2BC of the prototype (+0x98) and the caller's vec3 (w from 820722DC)
+void cPrismaticProp::SetupConstraintInstance(const float* pVec)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    void* pCtx = g_pUnknown82DE3EEC;
+    typedef void (*tVirt)(void*);
+    (*reinterpret_cast<tVirt**>(pThis))[0x258 / 4](pThis);
+    if (*(*reinterpret_cast<char**>(pThis + 0x2A4) + 0x92) == 0)
+        sub_82989568(g_Unknown82C62BB8[7]);
+    float vec[4];
+    float zero[4];
+    vec[0] = pVec[0];
+    vec[1] = pVec[1];
+    vec[3] = g_Unknown820722DC;
+    vec[2] = pVec[2];
+    char* pProto = *reinterpret_cast<char**>(pThis + 0x98);
+    zero[0] = zero[1] = zero[2] = zero[3] = g_Unknown820ED650;
+    typedef char* (*tAlloc)(void*, int, int);
+    char* pHandle = (*reinterpret_cast<tAlloc**>(g_pUnknown82D1AEE8))[4](g_pUnknown82D1AEE8, 0x40, 0x26);
+    *reinterpret_cast<short*>(pHandle + 4) = 0x40;
+    zero[0] = vec[0]; zero[1] = vec[1]; zero[2] = vec[2]; zero[3] = vec[3];
+    void* pInst = sub_82523AA8(*reinterpret_cast<float*>(pProto + 0x2B8), *reinterpret_cast<float*>(pProto + 0x2BC), pHandle, *reinterpret_cast<void**>(pThis + 0x2A4), zero);
+    *reinterpret_cast<void**>(pThis + 0x908) = pInst;
+    sub_829848E8(pCtx);
 }
 
 extern void sub_82986278(void* pHandle, void* pObj);

@@ -114,13 +114,38 @@ void AI_cDistributionMission_TryFillOnce_822043A8(char* pThis)
         pThis[0xF8] = 1;
 }
 
+extern void sub_82201B20(void* pThis);   // retail 82201B20 (cMission update step), declared only
+extern float g_f83071084;                // retail 83071084
+
+// retail 82204338 - PROVISIONAL name: runs the cMission update, then advances the slot counter at +0xD8 (while below the
+// limit at +0xD4) once for every interval (+0x90) that fits into the remaining time (g_f83071084 - +0x94)
+void AI_cDistributionMission_AdvanceSlot_82204338(char* pThis)
+{
+    sub_82201B20(pThis);
+    unsigned nSlot = *(unsigned*)(pThis + 0xD8);
+    if (nSlot < *(unsigned*)(pThis + 0xD4))
+    {
+        float fInterval = *(float*)(pThis + 0x90);
+        float fRemain = g_f83071084 - *(float*)(pThis + 0x94);
+        float fAccum = fInterval;
+        if (fAccum <= fRemain)
+        {
+            do
+            {
+                fAccum = fInterval + fAccum;
+                ++nSlot;
+            } while (fAccum <= fRemain);
+            *(unsigned*)(pThis + 0xD8) = nSlot;
+        }
+    }
+}
+
 // ---- destructor body ----
 #include "script/cScriptHost.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 extern int g_i_82DE403C;                  // retail 82DE403C (cScriptManager instance)
 extern void sub_822041D8(void* pThis);
 extern void sub_8220F338(void* pContainer);   // retail 8220F338 (container clear)
-extern void sub_82201348(void* pThis);        // retail 82201348 (cMission destructor body)
 
 // retail 82204008 - PROVISIONAL name: cDistributionMission destructor body (vtable stores at +0x00/+0x14/+0x1C/+0x24/+0xD0 not modelled).
 // Terminates the script instance table, releases the event subscription (+0xFC) and the +0xE4 buffer, clears the +0xD4 container,
@@ -146,5 +171,5 @@ void Dtor_82204008(void* pObject)   // name kept to match the extern in Deleting
     *(int*)(pThis + 0xE8) = 0;
     *(int*)(pThis + 0xEC) = 0;
     sub_8220F338(pThis + 0xD4);
-    sub_82201348(pThis);
+    static_cast<cMission*>(reinterpret_cast<cBaseMission*>(pThis))->Unknown82201348();
 }
