@@ -302,3 +302,20 @@ int* cVehicleTrainer_LoadTrainingIni_8259A5C8(int* pOut, void* pThis)
     *pOut = nResult;
     return pOut;
 }
+
+extern void sub_824EABA8(void* pThis, void* pSub, const float* pM, float* pOut); // retail 824EABA8
+extern void sub_82987F90(void* pPhantom, void* pBounds);                           // retail 82987F90 (declared identically in cPhantomBody.cpp)
+// retail 824EA320 - PROVISIONAL name: set-transform on the +0x180 member object (phantom at +0x10): computes bounds for the
+// matrix, updates the phantom through 82987F90, then stores the 4x4 matrix at +0x30.
+void sub_824EA320(void* pThis, const float* pM)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x10) != 0)
+    {
+        float aBounds[8];
+        sub_824EABA8(pThis, p + 0x20, pM, aBounds);
+        sub_82987F90(*(void**)(p + 0x10), aBounds);
+        for (int i = 0; i < 16; i++)
+            ((float*)(p + 0x30))[i] = pM[i];
+    }
+}

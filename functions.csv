@@ -9140,7 +9140,7 @@ address,size,prolog_insns,has_eh,status,name
 0x824EA0C0,148,4,0,todo,sub_824EA0C0
 0x824EA158,328,3,0,todo,sub_824EA158
 0x824EA2A0,124,3,0,todo,sub_824EA2A0
-0x824EA320,192,5,0,todo,sub_824EA320
+0x824EA320,192,5,0,functional,sub_824EA320
 0x824EA428,224,3,0,todo,sub_824EA428
 0x824EA508,172,6,0,todo,sub_824EA508
 0x824EA5B8,1092,3,0,todo,sub_824EA5B8

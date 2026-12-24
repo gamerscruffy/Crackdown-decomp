@@ -1777,3 +1777,5 @@ ParticleNodeFactoryVariants.cpp is a grab-bag (function-family file, no original
 - 82485990 (424 B): same unmodeled 8248AE10 / 829848E8 as 82485B38. Left todo.
 - 82481100, 824811F8: contact/collision callbacks (this = contact record, caller in HK timer code 82492118); owner class not evidenced. Left todo.
 - 8248B088 (deleting dtor, vtable 820B4EC0, unnamed), 8248BA70 (Havok collision filter): span 8248A708-8248F000 is Havok glue with no evidenced owner. Left todo.
+- 823592C0 (216 B): slot-flag clear on object from 82360EE0; vtable 8209B0DC slot 0x434 has no evidenced owner class. Left todo.
+- 82537280/82537398/825374F8 (replay record writer helpers, base64 NETMSGS dump): record-object class not evidenced. Left todo.
