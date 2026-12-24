@@ -200,3 +200,58 @@ char* ccWWeapon_Construct_8235FD90(char* pThis)
     *(int*)(pThis + 0x54c) = 0;
     return pThis;
 }
+
+extern void sub_82353AC0(void* pThis); // retail 82353AC0 (shared base destructor of the spawn-variant vtable)
+extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
+extern char Vtbl_820997C0[], Vtbl_82099CD8[], Vtbl_82099CF0[], Vtbl_82099D08[];
+extern char Vtbl_82099D10[], Vtbl_82099D28[], Vtbl_82099D34[], Vtbl_82099D68[];
+extern float g_af82BADDC8[];     // retail 82BADDC8
+extern void* g_pUnknown82DE4448; // retail 82DE4448: head of an intrusive list of particle effects
+
+// retail 8235FF20 (called by DeletingDtor_8235FEB8): ccWWeapon destructor body. Hands the two effect instances at +0x548
+// to the orphan list, then restores the cWeapon vtables and runs the shared base destructor.
+void Dtor_8235FF20(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)pThis = Glob_8209AA68;
+    *(void**)(pThis + 0x18) = Glob_8209AF94;
+    *(void**)(pThis + 0x20) = Glob_8209AFAC;
+    *(void**)(pThis + 0x34) = Glob_8209AFC4;
+    *(void**)(pThis + 0x40) = Glob_8209AFCC;
+    *(void**)(pThis + 0x1A0) = Glob_8209AFE4;
+    *(void**)(pThis + 0x2D0) = Glob_8209AFF0;
+    *(void**)(pThis + 0x314) = Glob_8209B024;
+    char** ppEffect = (char**)(pThis + 0x548);
+    for (int i = 2; i != 0; --i, ++ppEffect)
+    {
+        char* pEffect = *ppEffect;
+        if (pEffect != 0)
+        {
+            *(float*)(pEffect + 0x78) = g_af82BADDC8[4];
+            *(unsigned int*)(pEffect + 0x90) |= 0x10;
+            char* pLinked = *ppEffect;
+            if (*(int*)(pLinked + 0xA4) != 0)
+            {
+                char* pHead = (char*)g_pUnknown82DE4448;
+                *(char**)(pLinked + 0x144) = pHead;
+                if (pHead)
+                    *(char**)(pHead + 0x140) = pLinked + 0x144;
+                *(void**)(pLinked + 0x140) = &g_pUnknown82DE4448;
+                g_pUnknown82DE4448 = pLinked;
+            }
+            char* pInstance = *ppEffect;
+            if (--*(int*)(pInstance + 0x8C) == 0)
+                sub_822052C8(pInstance, 1);
+            *ppEffect = 0;
+        }
+    }
+    *(void**)pThis = Vtbl_820997C0;
+    *(void**)(pThis + 0x18) = Vtbl_82099CD8;
+    *(void**)(pThis + 0x20) = Vtbl_82099CF0;
+    *(void**)(pThis + 0x34) = Vtbl_82099D08;
+    *(void**)(pThis + 0x40) = Vtbl_82099D10;
+    *(void**)(pThis + 0x1A0) = Vtbl_82099D28;
+    *(void**)(pThis + 0x2D0) = Vtbl_82099D34;
+    *(void**)(pThis + 0x314) = Vtbl_82099D68;
+    sub_82353AC0(pThis);
+}

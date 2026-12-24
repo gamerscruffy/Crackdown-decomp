@@ -9,6 +9,9 @@ class cReplay
 public:
     // retail 82534520. Builds the class descriptor on first use: class ID 1305, size 0x58C.
     static Fun_Runtime::cClass* StaticCreateClass();
+    bool Unknown825368C0(); // retail 825368C0 PROVISIONAL name: writes g_n82BA8378 (binary when mode 1, indented text when mode 3); returns success
+    bool Unknown825367C0(); // retail 825367C0 PROVISIONAL name: reads one int (binary stream when mode 2, text parser when mode 4); returns whether it equals g_n82BA8378
+    void Unknown825366C8(); // retail 825366C8 PROVISIONAL name: stops recording/playback and releases the stream objects (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cReplay::StaticCreateClass()
@@ -29,3 +32,119 @@ public:
 
 // retail 82B347C0: cReplay inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cReplay_cDebugPageHandler(*cReplay::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+extern int g_n82DE3F90;      // retail 82DE3F90 (replay active flag)
+extern int g_n8306F470;      // retail 8306F470
+extern char g_b82C631F0;     // retail 82C631F0
+extern void sub_82535BC0(void* pObj, int nFlags); // retail 82535BC0
+extern void sub_82535C70(void* pObj, int nFlags); // retail 82535C70
+
+// retail 825366C8
+void cReplay::Unknown825366C8()
+{
+    char* p = (char*)this;
+    if (g_n82DE3F90 != 0)
+    {
+        g_n8306F470 = 0;
+        p[0x580] = 0;
+        g_n82DE3F90 = 0;
+        if (*(void**)(p + 0x14) != 0)
+        {
+            sub_82535BC0(*(void**)(p + 0x14), 1);
+            *(void**)(p + 0x14) = 0;
+        }
+        typedef void (*tDelete)(void* pThis, int nFlags);
+        void* pObj = *(void**)(p + 0x1C);
+        if (pObj != 0)
+        {
+            (**reinterpret_cast<tDelete**>(pObj))(pObj, 1);
+            *(void**)(p + 0x1C) = 0;
+        }
+        if (*(void**)(p + 0x18) != 0)
+        {
+            sub_82535C70(*(void**)(p + 0x18), 1);
+            *(void**)(p + 0x18) = 0;
+        }
+        pObj = *(void**)(p + 0x20);
+        if (pObj != 0)
+        {
+            (**reinterpret_cast<tDelete**>(pObj))(pObj, 1);
+            *(void**)(p + 0x20) = 0;
+        }
+        g_b82C631F0 = 0;
+    }
+    else
+        g_b82C631F0 = 0;
+}
+
+extern int g_n82BA8378;      // retail 82BA8378
+extern void* g_p82DE3F94;    // retail 82DE3F94
+extern wchar_t g_w82075180[]; // retail 82075180
+extern wchar_t g_w820C64C8[]; // retail 820C64C8
+extern bool cReplayParser_ExpectWord_82537FF8(int** pThis, const wchar_t* pText); // retail 82537FF8 (cReplayParser.cpp defines it void; retail returns the match flag)
+extern unsigned int cReplayParser_ReadInt_82537F20(int** pThis, int* pValue); // retail 82537F20
+extern void sub_82536B40(void* pReader, void* pDest, unsigned int nSize); // retail 82536B40 (cReplayBinIn::Read)
+
+// retail 825367C0
+bool cReplay::Unknown825367C0()
+{
+    char* p = (char*)this;
+    int nValue = -1;
+    int nMode = *(int*)(p + 0x24C);
+    if (nMode == 2)
+        sub_82536B40(*(void**)(p + 0x1C), &nValue, 4);
+    else if (nMode == 4)
+    {
+        int* parser[2];
+        parser[0] = *(int**)((char*)g_p82DE3F94 + 0x14);
+        parser[1] = *(int**)(p + 0xC);
+        if (cReplayParser_ExpectWord_82537FF8((int**)parser, g_w82075180))
+        {
+            parser[1] = *(int**)(p + 0xC);
+            parser[0] = *(int**)((char*)g_p82DE3F94 + 0x14);
+            cReplayParser_ReadInt_82537F20((int**)parser, &nValue);
+        }
+        parser[1] = *(int**)(p + 0xC);
+        parser[0] = *(int**)((char*)g_p82DE3F94 + 0x14);
+        cReplayParser_ExpectWord_82537FF8((int**)parser, g_w820C64C8);
+    }
+    return g_n82BA8378 == nValue;
+}
+
+extern char Vtbl_820E5958[]; // retail 820E5958 (cReplayIndentedOuptut vtable)
+extern wchar_t g_w820C64D8[]; // retail 820C64D8
+extern wchar_t g_w820C64E8[]; // retail 820C64E8
+extern void sub_825370E0(void* pWriter, void* pSrc, unsigned int nSize); // retail 825370E0 (cReplayBinOut::Write)
+extern bool sub_825379E0(void* pOut, const wchar_t* pFmt, ...); // retail 825379E0
+
+// retail 825368C0
+bool cReplay::Unknown825368C0()
+{
+    char* p = (char*)this;
+    int nMode = *(int*)(p + 0x24C);
+    if (nMode == 1)
+    {
+        sub_825370E0(*(void**)(p + 0x20), &g_n82BA8378, 4);
+        return true;
+    }
+    if (nMode != 3)
+        return true;
+    bool bOk = false;
+    int out[4];
+    out[0] = (int)Vtbl_820E5958;
+    out[1] = 0;
+    out[2] = *(int*)((char*)g_p82DE3F94 + 0x18);
+    out[3] = *(int*)(p + 0xC);
+    bool b = sub_825379E0(out, g_w820C64D8, g_n82BA8378);
+    out[0] = (int)Vtbl_820E5958;
+    if (b)
+    {
+        out[0] = (int)Vtbl_820E5958;
+        out[1] = 0;
+        out[2] = *(int*)((char*)g_p82DE3F94 + 0x18);
+        out[3] = *(int*)(p + 0xC);
+        if (sub_825379E0(out, g_w820C64E8))
+            bOk = true;
+    }
+    return bOk;
+}

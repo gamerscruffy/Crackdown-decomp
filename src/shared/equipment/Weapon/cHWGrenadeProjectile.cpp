@@ -9,6 +9,7 @@
 class cHWGrenadeProjectile
 {
 public:
+    void Unknown823657C8(); // retail 823657C8
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82365880 PROVISIONAL name
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823653E0
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82366478 (non-virtual here: the base chain is unmodelled)
@@ -135,6 +136,23 @@ cNonGameBase* cHWGrenadeProjectile::SpawnFromPrototype(GOM::cObjectPrototype* pP
 }
 
 extern void sub_82481BB8(void* pThis, const void* pData); // retail 82481BB8
+
+extern void sub_82366BB8(void* pThis); // retail 82366BB8 (cHWProjectile::Unknown82366BB8)
+
+// retail 823657C8: checksum accumulate (double at +0x38, counter at +0x4A)
+void cHWGrenadeProjectile::Unknown823657C8()
+{
+    char* p = (char*)this;
+    sub_82366BB8(this);
+    *(double*)(p + 0x38) = (double)*(float*)(*(char**)(p + 0x58) + 0x260) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(int*)(*(char**)(p + 0x58) + 0x270) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x4E4) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x4D4) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+}
 
 // retail 82365880
 void cHWGrenadeProjectile::InitFromPrototype(const cGameBasePrototype* pPrototype)

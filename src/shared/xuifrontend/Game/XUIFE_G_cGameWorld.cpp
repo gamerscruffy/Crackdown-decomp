@@ -14,6 +14,8 @@ public:
     virtual ~XUIFE_cGameStaticEntity(); // retail 826138B0 (deleting)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // +0x04 retail 82613950
     virtual Fun_Runtime::RetVal Term();                               // +0x18 retail 82613B60
+    virtual bool EnterPhysicalState(); // +0x1C retail 826139E8
+    virtual void Virtual_68(); // +0x68 retail 82613B00
     virtual const char* RetName() { return "XUIFE_cGameStaticEntity"; } // +0x2C retail 8260FF00 (no .pdata)
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8260FE58
@@ -48,6 +50,62 @@ void XUIFE_cGameStaticEntity::HandleAttributes(const RWS::CAttributePacket& attr
     }
 }
 
+extern void* XUIFE_SingletonInstance_8268CD00(); // retail 8268CD00
+extern void sub_82682EF0(void* pList, int nHint, void* pRef); // std::list insert
+extern int g_n82DE2708;
+extern void sub_82613380(void* pSingleton, void* pEntity);
+
+// retail 826139E8 (vtable +0x1C): enters the physical state, resets the 4x3 transform at +0x110 to identity, copies its four rows into the
+// instance slot (index 82DE2708, stride 0x340) of the table at +0x170, flags it dirty and registers this entity in the singleton's list at +0x4.
+bool XUIFE_cGameStaticEntity::EnterPhysicalState()
+{
+    if (!cNonGameBase::EnterPhysicalState())
+        return false;
+    char* p = (char*)this;
+    int nOffset = g_n82DE2708 * 0x340;
+    char* pTable = *(char**)(p + 0x170);
+    *(int*)(pTable + 0x690) = 1;
+    *(float*)(p + 0x110) = 1.0f;
+    *(int*)(p + 0x114) = 0;
+    *(int*)(p + 0x118) = 0;
+    *(int*)(p + 0x120) = 0;
+    *(float*)(p + 0x124) = 1.0f;
+    *(int*)(p + 0x128) = 0;
+    *(int*)(p + 0x130) = 0;
+    *(int*)(p + 0x134) = 0;
+    *(float*)(p + 0x138) = 1.0f;
+    *(int*)(p + 0x140) = 0;
+    *(int*)(p + 0x144) = 0;
+    *(int*)(p + 0x148) = 0;
+    char* pDst = pTable + nOffset;
+    for (int i = 0; i < 4; ++i)
+    {
+        unsigned int* pS = (unsigned int*)((unsigned int)(p + 0x110 + i * 0x10) & 0xFFFFFFF0);
+        unsigned int* pD = (unsigned int*)((unsigned int)(pDst + 0x10 + i * 0x10) & 0xFFFFFFF0);
+        unsigned int w1 = pS[1], w2 = pS[2], w3 = pS[3];
+        pD[0] = pS[0];
+        pD[1] = w1;
+        pD[2] = w2;
+        pD[3] = w3;
+    }
+    *(unsigned int*)(pTable + 0x6B8) |= 0x10000;
+    void* pSelf = this;
+    char* pSingleton = (char*)XUIFE_SingletonInstance_8268CD00();
+    sub_82682EF0(pSingleton + 4, *(int*)(pSingleton + 8), &pSelf);
+    return true;
+}
+
+// retail 82613B00 (vtable +0x68): unregisters this entity from the singleton and clears bit 0 of the flag byte at +0xBB, then notifies the owner at +0xA0.
+void XUIFE_cGameStaticEntity::Virtual_68()
+{
+    sub_82613380(XUIFE_SingletonInstance_8268CD00(), this);
+    char* p = (char*)this;
+    void* pOwner = *(void**)(p + 0xA0);
+    p[0xBB] &= 0xFE;
+    if (pOwner)
+        ((void (*)(void*, void*))(*(void***)pOwner)[0x6C / 4])(pOwner, this);
+}
+
 // retail 82613B60
 Fun_Runtime::RetVal XUIFE_cGameStaticEntity::Term()
 {
@@ -59,6 +117,7 @@ Fun_Runtime::RetVal XUIFE_cGameStaticEntity::Term()
 class XUIFE_cGameDynamicEntity : public cGameBase
 {
 public:
+    virtual bool EnterPhysicalState(); // +0x1C retail 82614228
     virtual void TermClump(); // +0x108 retail 826141A0
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8260FF90
@@ -75,6 +134,20 @@ Fun_Runtime::cClass* XUIFE_cGameDynamicEntity::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 278) Fun_Runtime::cClass(4060, "XUIFE_cGameDynamicEntity", 0x1E0);
     return s_pClass;
+}
+
+extern void* XUIFE_SingletonInstance_8268CD00();                       // retail 8268CD00
+extern void sub_82682EF0(void* pList, int nHint, void* pRef);          // std::list insert
+
+// retail 82614228 (vtable +0x1C): enters the physical state, then registers this object in the singleton's list at +0x1C.
+bool XUIFE_cGameDynamicEntity::EnterPhysicalState()
+{
+    if (!cNonGameBase::EnterPhysicalState())
+        return false;
+    void* pSelf = this;
+    char* pSingleton = (char*)XUIFE_SingletonInstance_8268CD00();
+    sub_82682EF0(pSingleton + 0x1C, *(int*)(pSingleton + 0x20), &pSelf);
+    return true;
 }
 
 // retail 826141A0 (vtable +0x108): terminates both clumps; cGameBase's version without the renderer removal call.

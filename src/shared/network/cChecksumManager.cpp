@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\network\cChecksumManager.cpp (path from retail string at 8208DF48)
 // PROVISIONAL: layout is raw-offset; manager at 82BAEB78: vector at +0x0C (begin +0x10, end +0x14), lock at +0x1C.
 #include "network/cChecksumManager.h"
+#include "network/cNetRoleObject.h"
 
 extern void sub_82B672C4(void* pLock);
 extern void sub_82B672D4(void* pLock);
@@ -44,6 +45,40 @@ bool cChecksumManager::RegisterObject(cNetRoleObject* pObject)
     sub_825F52B8(pThis + 0xC, aStack);
     sub_82B672D4(pThis + 0x1C);
     return true;
+}
+
+// retail 8231B8E8 (PROVISIONAL name): under the lock, when checksums are enabled, walks the registered records and
+// sums the per-object checksum doubles (+0x38); counts objects with flag +0x4D set at +0x40 and the others at +0x44.
+void cChecksumManager::AccumulateChecksums()
+{
+    char* pThis = (char*)this;
+    sub_82B672C4(pThis + 0x1C);
+    if (g_f82DE25C7 != 0)
+    {
+        int** pIt = *(int***)(pThis + 0x10);
+        *(double*)(pThis + 0x38) = 0.0;
+        *(int*)(pThis + 0x40) = 0;
+        *(int*)(pThis + 0x44) = 0;
+        if (*(int***)(pThis + 0x14) != pIt)
+        {
+            do
+            {
+                char* pObj = (char*)**pIt;
+                if (*(char*)(pObj + 0x4D) == 0)
+                {
+                    *(int*)(pThis + 0x44) = *(int*)(pThis + 0x44) + 1;
+                }
+                else
+                {
+                    ((cNetRoleObject*)pObj)->Unknown8231BBD8(1, 1, 0);
+                    *(double*)(pThis + 0x38) = *(double*)(pObj + 0x38) + *(double*)(pThis + 0x38);
+                    *(int*)(pThis + 0x40) = *(int*)(pThis + 0x40) + 1;
+                }
+                pIt = pIt + 1;
+            } while (*(int***)(pThis + 0x14) != pIt);
+        }
+    }
+    sub_82B672D4(pThis + 0x1C);
 }
 
 // retail 8231BA58

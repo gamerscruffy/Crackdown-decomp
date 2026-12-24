@@ -22,6 +22,9 @@ public:
     Fun_Runtime::RetVal Term(); // retail 8252AFB8
     void CreateLights(); // retail 8252B018 PROVISIONAL name
     void DestroyLights(); // retail 8252B098 PROVISIONAL name
+    void Virtual_078(); // retail 8252B130 (vtable +0x78; non-virtual here: the base chain is unmodelled)
+    void Virtual_060(); // retail 8252B180 (vtable +0x60; non-virtual here: the base chain is unmodelled)
+    void Unknown8252B450(); // retail 8252B450
 };
 
 Fun_Runtime::cClass* cTrafficLight::StaticCreateClass()
@@ -229,6 +232,45 @@ void cTrafficLight::DestroyLights()
 
 extern int sub_82396DE0(int pOut, int pThis, int pName); // retail 82396DE0: looks up a named light (legacy name LinearHelper_82396DE0)
 
+extern void sub_823963D8(void* pThis); // retail 823963D8 (cGameBase::LeaveRenderableState)
+
+// retail 8252B130 (vtable +0x78): refreshes the lights, leaves the renderable state and calls virtual +0x400 with 0.
+void cTrafficLight::Virtual_078()
+{
+    typedef void (*tVirtual)(cTrafficLight* pThis, int nArg);
+    Unknown8252B450();
+    sub_823963D8(this);
+    ((tVirtual)(*(void***)this)[0x400 / 4])(this, 0);
+}
+
+extern void sub_824DECF0(void* pThis); // retail 824DECF0
+extern void sub_8252B220(void* pThis, unsigned int nIndex, int nState); // retail 8252B220
+
+// retail 8252B180 (vtable +0x60): after the base update, when the state at +0x84C differs from +0x848 (or +0x851 is set), applies it to every
+// light (when +0x850 is set and +0x852 is clear) and latches the new state.
+void cTrafficLight::Virtual_060()
+{
+    char* p = (char*)this;
+    sub_824DECF0(this);
+    if (*(int*)(p + 0x848) != *(int*)(p + 0x84C) || *(char*)(p + 0x851) != 0)
+    {
+        char* pInfo = *(char**)(p + 0x98);
+        unsigned int nIndex = 0;
+        if (*(unsigned int*)(pInfo + 0x2B0) != 0)
+        {
+            do
+            {
+                if (*(char*)(p + 0x850) != 0 && *(char*)(p + 0x852) == 0)
+                    sub_8252B220(this, nIndex, *(int*)(p + 0x84C));
+                ++nIndex;
+            } while (nIndex < *(unsigned int*)(pInfo + 0x2B0));
+        }
+        *(int*)(p + 0x848) = *(int*)(p + 0x84C);
+        *(char*)(p + 0x850) = 1;
+        *(char*)(p + 0x851) = 0;
+    }
+}
+
 // retail 8252B3B0 (PROVISIONAL name): finds the prop light "_PROPLIGHT_TL<colour>_<index>" and copies its 8-byte result to *pOut.
 // State 0 = green, 1 = amber, 2 = red.
 // ORIGINAL BUG: a state of 3 or more leaves the format string null.
@@ -247,6 +289,33 @@ void cTrafficLight_FindLight(void* pThis, int nIndex, unsigned int nState, int* 
     int* pResult = (int*)sub_82396DE0((int)aResult, (int)pThis, (int)szName);
     pOut[0] = pResult[0];
     pOut[1] = pResult[1];
+}
+
+extern void sub_825B90F8(int nLight, int nArg); // retail 825B90F8
+
+// retail 8252B450: when the dirty flag at +0x850 is set, re-looks-up every light and refreshes the ones that exist.
+void cTrafficLight::Unknown8252B450()
+{
+    char* p = (char*)this;
+    if (p[0x850] != 0)
+    {
+        char* pInfo = *(char**)(p + 0x98);
+        unsigned int i = 0;
+        if (*(int*)(pInfo + 0x2b0) != 0)
+        {
+            int* pLight = (int*)(p + 0x854);
+            do
+            {
+                int aOut[2];
+                cTrafficLight_FindLight(this, i, *(unsigned int*)(p + 0x848), aOut);
+                if (*pLight != 0)
+                    sub_825B90F8(*pLight, 0);
+                ++i;
+                ++pLight;
+            } while (i < *(unsigned int*)(pInfo + 0x2b0));
+        }
+        p[0x850] = 0;
+    }
 }
 
 #include <string>

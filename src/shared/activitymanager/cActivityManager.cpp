@@ -40,7 +40,54 @@ int sub_821313B0(void* pUnused, char* pObject)
 }
 
 extern cRandGen g_RandGen_82DE6D34;             // retail 82DE6D34
-extern void* sub_82133268(void* pObj, int nArg); // retail 82133268, declared only
+extern void* sub_82391F58(void* pGOM, void* pSpawner); // retail 82391F58 (GOM::cGameObjectManager::Spawn)
+extern void* g_pUnknown82DE267C;                 // retail 82DE267C (game object manager)
+extern float g_f8206F3D4;                        // retail 8206F3D4
+
+// retail 82133268 - PROVISIONAL name: if nothing is spawned yet (+0x34) and a prototype is set (+0x30), builds a 4x4
+// matrix from the quaternion at +0x20 and the position at +0x10 (VMX in retail), fills a spawn request and spawns it,
+// storing the result at +0x34. Returns the spawned object.
+void* sub_82133268(void* pObj, int nArg)
+{
+    char* p = (char*)pObj;
+    if (*(void**)(p + 0x34) == 0 && *(void**)(p + 0x30) != 0)
+    {
+        float* q = (float*)(p + 0x20);
+        float x = q[0], y = q[1], z = q[2], w = q[3];
+        float m[16];
+        m[0] = 1.0f - 2.0f * (y * y + z * z);
+        m[1] = 2.0f * (x * y + z * w);
+        m[2] = 2.0f * (x * z - y * w);
+        m[3] = 0.0f;
+        m[4] = 2.0f * (x * y - z * w);
+        m[5] = 1.0f - 2.0f * (x * x + z * z);
+        m[6] = 2.0f * (y * z + x * w);
+        m[7] = 0.0f;
+        m[8] = 2.0f * (x * z + y * w);
+        m[9] = 2.0f * (y * z - x * w);
+        m[10] = 1.0f - 2.0f * (x * x + y * y);
+        m[11] = 0.0f;
+        float* pos = (float*)(p + 0x10);
+        m[12] = pos[0];
+        m[13] = pos[1];
+        m[14] = pos[2];
+        m[15] = pos[3];
+        struct { int a; void* proto; float* mtx; int b; int c; int d; float f; char e0; char e1; } req;
+        req.a = 0;
+        req.proto = *(void**)(p + 0x30);
+        req.mtx = m;
+        req.b = 0;
+        req.c = *(unsigned char*)(p + 0x42);
+        req.d = nArg;
+        req.f = (float)*(unsigned char*)(p + 0x43) * g_f8206F3D4;
+        req.e0 = 0;
+        req.e1 = 0;
+        void* pNew = sub_82391F58(g_pUnknown82DE267C, &req);
+        if (pNew)
+            *(void**)(p + 0x34) = pNew;
+    }
+    return *(void**)(p + 0x34);
+}
 
 // retail 82133510 - PROVISIONAL name: gated by flags at +0x41 (bits 6 and 7 both set => nothing), then a 1-in-N random
 // roll (N = ((flags >> 1) & 7) + 1); on success, when flag bit 0 is set, creates the object from +0x38 and notifies it

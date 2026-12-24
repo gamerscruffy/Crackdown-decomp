@@ -20,6 +20,7 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82530BD0 (no .pdata)
 public:
     void InitFromPrototype(const void* pPrototype); // retail 82532108
+    void Virtual_1CC(float fValue); // retail 82531690 (vtable +0x1CC; non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cLift::StaticCreateClass()
@@ -139,6 +140,25 @@ void cLiftPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
 
 extern void sub_82524270(void* pThis, const void* pPrototype);
 extern void sub_82525130(void* pThis);
+
+extern char* sub_82517FF0(void* pThis); // retail 82517FF0
+
+// retail 82531690 (vtable +0x1CC): sets the four floats at +0x7C..+0x88 of each of the three child objects at +0x964/+0x968/+0x96C to fValue.
+void cLift::Virtual_1CC(float fValue)
+{
+    char* p = sub_82517FF0(this);
+    for (int nOff = 0x964; nOff <= 0x96C; nOff += 4)
+    {
+        char* pChild = *reinterpret_cast<char**>(p + nOff);
+        if (pChild)
+        {
+            *reinterpret_cast<float*>(pChild + 0x7C) = fValue;
+            *reinterpret_cast<float*>(pChild + 0x80) = fValue;
+            *reinterpret_cast<float*>(pChild + 0x84) = fValue;
+            *reinterpret_cast<float*>(pChild + 0x88) = fValue;
+        }
+    }
+}
 
 // retail 82532108 (vtable +0x34)
 void cLift::InitFromPrototype(const void* pPrototype)

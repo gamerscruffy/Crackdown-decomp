@@ -28,6 +28,10 @@ public:
     virtual void ResetNetTickTime(); // +0x10 PROVISIONAL name: retail 8213AE38 stores a global float as a double at +0x38; cManagerBase::PreTickUpdate calls it before every tick (Burn had OnEnterNetRoleDumb here)
     virtual void OnEnterNetRoleNone(etNetRole ePrevNetRole);
 
+    // PROVISIONAL name. Retail 8231BBD8: clears the replication counters (+0x38/+0x48/+0x4A), runs virtual +0x0C once
+    // (optionally with the +0x50 flag forced on), then restores +0x50/+0x51 and clears +0x52/+0x53.
+    void Unknown8231BBD8(int nUnused, unsigned char bForceFlag, int nUnused2);
+
     unsigned char m_Unknown08[0x28 - 0x08]; // +0x08 (the compiler lays the first member at +8 behind the vptr)
     int m_Unknown28;                        // +0x28 constructor stores a running count here (global 82CFF13C)
     unsigned char m_Unknown2C[4];           // +0x2C

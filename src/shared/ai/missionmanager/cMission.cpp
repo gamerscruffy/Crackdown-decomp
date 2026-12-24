@@ -432,3 +432,13 @@ void cMission::Unknown82201348()
     *(char*)(p + 0x84) = 0;
     Unknown821FFA38();
 }
+
+extern void sub_82200520(void* pThis, int nA, int nB); // retail 82200520 (cBaseMission side; DecrementCounterAndVirt30)
+
+// retail 82201760 PROVISIONAL name (vtable slot 63, +0xFC; non-virtual here): calls virtual +0x40 with nB, then 82200520.
+void cMission::Unknown82201760(int nA, int nB)
+{
+    typedef void (*tVirtual40)(cMission* pThis, int nArg);
+    (*reinterpret_cast<tVirtual40**>(this))[0x40 / 4](this, nB);
+    sub_82200520(this, nA, nB);
+}

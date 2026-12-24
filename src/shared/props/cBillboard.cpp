@@ -126,7 +126,86 @@ void sub_8251F5C0(void* pThisV, const unsigned int* pMsg)
     }
 }
 
-extern void sub_8251F7D8(void* pThis);
+// retail 8251F7D8 PROVISIONAL name: label fade state machine (state 82DE3F70, timer 82DE3F74 in ms, +33.333332 per call):
+// 0 idle, 1 fade in, 2 wait for the label to change, 3 fade out, 4 cross-fade (swaps the 82DE3F68/82DE3F6C label objects).
+void sub_8251F7D8(void* pThis)
+{
+    float fZero = *(float*)0x820722DC;
+    float fOne = *(float*)0x820722CC;
+    float fMilli = *(float*)0x820722D0;
+    float fLimit = *(float*)0x82072F24;
+    int& nState = *(int*)0x82DE3F70;
+    float& fTimer = *(float*)0x82DE3F74;
+    float& fFade = *(float*)0x82DE3F78;
+    char*& pCur = *(char**)0x82DE3F68;
+    char*& pPrev = *(char**)0x82DE3F6C;
+
+    fTimer = fTimer + *(float*)0x820712F8;
+    switch (nState)
+    {
+    case 0:
+        if (g_b82DE3F56)
+        {
+            g_b82DE3F56 = false;
+            g_f82BA8468 = fZero;
+            g_pUnknown82DE3F5C = 0;
+            g_f82DE3F64 = fZero;
+        }
+        break;
+    case 1:
+    {
+        float f = fTimer * fMilli;
+        g_f82DE3F64 = (f > fOne) ? fOne : f;
+        g_f82BA8468 = (f > fOne) ? fOne : f;
+        if (fTimer < fLimit)
+            return;
+        fTimer = fZero;
+        nState = 2;
+        break;
+    }
+    case 2:
+        if (*(float*)(pCur + 0x24) + *(float*)(pCur + 0x1C) < fZero)
+        {
+            std::string sText = sub_8251F198();
+            if (sText.size() == 0)
+            {
+                nState = 3;
+            }
+            else
+            {
+                fFade = fZero;
+                sub_8251FBD8(pPrev, sText);
+                nState = 4;
+            }
+            fTimer = fZero;
+        }
+        break;
+    case 3:
+    {
+        float f = fOne - fTimer * fMilli;
+        g_f82DE3F64 = (f < fZero) ? fZero : f;
+        g_f82BA8468 = (f < fZero) ? fZero : f;
+        if (fTimer < fLimit)
+            return;
+        fTimer = fZero;
+        nState = 0;
+        break;
+    }
+    case 4:
+    {
+        float f = fTimer * fMilli;
+        fFade = (f > fOne) ? fOne : f;
+        if (fTimer < fLimit)
+            return;
+        char* pTemp = pCur;
+        pCur = pPrev;
+        pPrev = pTemp;
+        fTimer = fZero;
+        nState = 2;
+        break;
+    }
+    }
+}
 extern void sub_825184E8(void* pThis, float fTime);
 
 // retail 8251F708 (vtable +0x58)

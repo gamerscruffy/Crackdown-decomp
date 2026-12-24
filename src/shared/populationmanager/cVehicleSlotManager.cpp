@@ -33,3 +33,51 @@ void cVehicleSlotManager_SetCapacity_82516690(char* pThis, unsigned char nCapaci
     pThis[7] = n;
     pThis[6] = (unsigned char)(n >= 1.0f ? (double)(unsigned __int64)(n >> 1) : 1.0);
 }
+
+// 82516970 - PROVISIONAL name: moves slots whose id matches an entry of pSrc (nCount entries, stride 0x28, entry[0] -> object with id at +0) to the front of the
+// slot array, then updates the limit byte (+7) from the matched count and the half capacity (+6).
+void cVehicleSlotManager_Unknown82516970(int* pThis, unsigned int* pSrc, unsigned int nCount)
+{
+    unsigned int nMatched = 0;
+    int* pCur = (int*)*pThis;
+    int* pEnd = pCur + *(unsigned char*)((char*)pThis + 5);
+    if (pCur != pEnd)
+    {
+        do
+        {
+            unsigned int* pEntry = pSrc;
+            if (pSrc != pSrc + ((nCount & 0xff) + (nCount & 0xff) * 4) * 2)
+            {
+                do
+                {
+                    if (*(int*)*pEntry == *pCur)
+                    {
+                        int nOff = nMatched * 4;
+                        nMatched = (nMatched + 1) & 0xff;
+                        int nOld = *(int*)(nOff + *pThis);
+                        *(int*)(nOff + *pThis) = *pCur;
+                        *pCur = nOld;
+                        break;
+                    }
+                    pEntry += 10;
+                } while (pEntry != pSrc + ((nCount & 0xff) + (nCount & 0xff) * 4) * 2);
+            }
+            pCur++;
+        } while (pCur != pEnd);
+    }
+    unsigned int nHalf = *(unsigned char*)((char*)pThis + 6);
+    unsigned int nMax = nMatched;
+    if (nMatched <= nHalf)
+        nMax = nHalf;
+    if (*(unsigned char*)((char*)pThis + 5) <= nMax)
+    {
+        *((char*)pThis + 7) = *((char*)pThis + 5);
+        return;
+    }
+    if (nHalf < nMatched)
+    {
+        *((char*)pThis + 7) = (char)nMatched;
+        return;
+    }
+    *((char*)pThis + 7) = *((char*)pThis + 6);
+}

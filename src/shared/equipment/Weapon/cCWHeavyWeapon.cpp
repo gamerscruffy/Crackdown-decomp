@@ -5,6 +5,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "fundamental/cString.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/GOMManager.h"
 
 class cCWHeavyWeapon
 {
@@ -15,6 +16,7 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235CEE8 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8235E0B0 (non-virtual here: the base chain is unmodelled)
     void Unknown8235D480(); // retail 8235D480 - PROVISIONAL name: checksum accumulate
+    cNonGameBase* Unknown8235D4D0(const Fun_Runtime::Mtx& m, int nArg); // retail 8235D4D0 - PROVISIONAL name: spawns the cHWProjectile named by the prototype string at +0x318
 };
 
 Fun_Runtime::cClass* cCWHeavyWeapon::StaticCreateClass()
@@ -146,4 +148,15 @@ void cCWHeavyWeapon::Unknown8235D480()
     sub_82360148(this);
     *(double*)(p + 0x38) = (double)*(float*)(*(char**)(p + 0x58) + 0x310) + *(double*)(p + 0x38);
     *(short*)(p + 0x4A) = *(short*)(p + 0x4A) + 1;
+}
+
+extern Fun_Runtime::cClass* g_pClass_cHWProjectile; // retail 8306BC70
+extern float g_fOne_820722DC;                       // retail 820722DC
+
+// retail 8235D4D0 - PROVISIONAL name: spawns an instance of the prototype's named projectile class (cString at proto+0x318) at the matrix.
+cNonGameBase* cCWHeavyWeapon::Unknown8235D4D0(const Fun_Runtime::Mtx& m, int nArg)
+{
+    char* p = (char*)this;
+    Fun_Runtime::cString* pName = (Fun_Runtime::cString*)(*(char**)(p + 0x98) + 0x318);
+    return SpawnClassAtMatrix(g_pClass_cHWProjectile, pName->c_strc().c_str(), m, nArg, true, 0, 0, 0, g_fOne_820722DC);
 }

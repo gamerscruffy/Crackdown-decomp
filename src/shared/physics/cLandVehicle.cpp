@@ -295,6 +295,257 @@ extern void sub_82348AD0(char* pObj, int arg, int flag); // retail 82348AD0
 extern void sub_824E2820(void* pSubObj, float fValue); // retail 824E2820
 extern float sub_82317C08(void* pHistory); // retail 82317C08
 extern char* sub_8298B208(char* pOut, void* pObj); // retail 8298B208 (same signature as cDynamicBody.cpp)
+void sub_824C7130(void* pThis); // retail 824C7130 (defined below)
+// retail 824C2C20 - PROVISIONAL name: if byte +0x331 of this vehicle's slot in the table at +0x170 is clear, clears bit 0 of
+// +0xBB; otherwise calls virtual 0x480(this, 835D8978, 0x62) and then 824C7130.
+void sub_824C2C20(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (*(char*)(g_n82DE2708 * 0x340 + *(int*)(p + 0x170) + 0x331) == 0)
+    {
+        p[0xBB] = p[0xBB] & 0xFE;
+        return;
+    }
+    (*(void (**)(void*, int, int))(*(char**)pThis + 0x480))(pThis, 0x835D8978, 0x62);
+    sub_824C7130(pThis);
+}
+
+// retail 824C4470 - PROVISIONAL name: address of the 0x20-byte entry nIndex at +0x19A0 (0xCD * 0x20), or null when nIndex is
+// outside [0, virtual 0x1AC()).
+char* sub_824C4470(void* pThis, int nIndex)
+{
+    if (nIndex >= 0 && nIndex < (*(unsigned char (**)(void*))(*(char**)pThis + 0x1AC))(pThis))
+        return (char*)pThis + (nIndex + 0xCD) * 0x20;
+    return 0;
+}
+
+extern void sub_824AAC98(void* pObj, float* pA, float* pB); // retail 824AAC98
+// retail 824C2A90 - PROVISIONAL name: when virtual 0x484 is true, resolves two (table, index) pairs (+0x5F4/+0x5F8 and
+// +0x5E4/+0x5E8) through the 0x340-stride tables to their 16-byte vectors (+0x30, w forced to 0.0f) and passes both to
+// 824AAC98 together with the object at +0x11E0.
+void sub_824C2A90(char* pThis)
+{
+    if (!(*(char (**)(void*))(*(char**)pThis + 0x484))(pThis))
+        return;
+    float vA[4], vB[4];
+    char* tA = (char*)(g_n82DE2708 * 0x340 + *(int*)(pThis + 0x5F4));
+    char* tB = (char*)(g_n82DE2708 * 0x340 + *(int*)(pThis + 0x5E4));
+    unsigned iA = (unsigned)(unsigned char)pThis[0x5F8] - (unsigned char)tA[0x330];
+    unsigned iB = (unsigned)(unsigned char)pThis[0x5E8] - (unsigned char)tB[0x330];
+    char* eA = (iA < (unsigned char)tA[0x331]) ? *(char**)(tA + 0x10 + (iA + 0x38) * 4) : 0;
+    float* fA = (float*)(eA + 0x30);
+    vA[0] = fA[0]; vA[1] = fA[1]; vA[2] = fA[2]; vA[3] = 0.0f;
+    char* eB = (iB < (unsigned char)tB[0x331]) ? *(char**)(tB + 0x10 + (iB + 0x38) * 4) : 0;
+    float* fB = (float*)(eB + 0x30);
+    vB[0] = fB[0]; vB[1] = fB[1]; vB[2] = fB[2]; vB[3] = 0.0f;
+    sub_824AAC98(*(void**)(pThis + 0x11E0), vA, vB);
+}
+
+// Resolves the (table, index) handle at pThis+nOff/nOff+4 through the 0x340-stride tables; null when the index is out of range.
+static char* LV_ResolveSlot(char* pTable, unsigned char nIdx)
+{
+    unsigned i = (unsigned)nIdx - (unsigned char)pTable[0x330];
+    if (i < (unsigned char)pTable[0x331])
+        return *(char**)(pTable + 0x10 + (i + 0x38) * 4);
+    return 0;
+}
+static void LV_Copy64(char* pDst, const char* pSrc)
+{
+    for (int i = 0; i < 4; i++)
+        ((float*)pDst)[i * 4 + 0] = ((const float*)pSrc)[i * 4 + 0],
+        ((float*)pDst)[i * 4 + 1] = ((const float*)pSrc)[i * 4 + 1],
+        ((float*)pDst)[i * 4 + 2] = ((const float*)pSrc)[i * 4 + 2],
+        ((float*)pDst)[i * 4 + 3] = ((const float*)pSrc)[i * 4 + 3];
+}
+// retail 824C2D28 - PROVISIONAL name: writes the 4x16-byte matrix pM1 into the slots referenced by the handles at +0x5F4/+0x5F8
+// (unconditionally), +0x614/+0x618 and +0x674/+0x678, and the matrix pM2 into the slot at +0x4CC/+0x4D0, each only when its
+// handle is non-null and its index is inside the table's range.
+void sub_824C2D28(char* pThis, const char* pM1, const char* pM2)
+{
+    int nOff = g_n82DE2708 * 0x340;
+    // ORIGINAL BUG: first handle (+0x5F4) is not null/range checked; a null result is dereferenced.
+    LV_Copy64(LV_ResolveSlot((char*)(nOff + *(int*)(pThis + 0x5F4)), (unsigned char)pThis[0x5F8]), pM1);
+    static const int aM1[2] = { 0x614, 0x674 };
+    for (int k = 0; k < 2; k++) {
+        int hTab = *(int*)(pThis + aM1[k]);
+        unsigned char idx = (unsigned char)pThis[aM1[k] + 4];
+        if (hTab != 0) {
+            char* t = (char*)(nOff + hTab);
+            unsigned d = (unsigned)idx - (unsigned char)t[0x330];
+            if ((int)d >= 0 && (int)d < (int)(unsigned char)t[0x331])
+                LV_Copy64(LV_ResolveSlot(t, idx), pM1);
+        }
+    }
+    {
+        int hTab = *(int*)(pThis + 0x4CC);
+        unsigned char idx = (unsigned char)pThis[0x4D0];
+        if (hTab != 0) {
+            char* t = (char*)(nOff + hTab);
+            unsigned d = (unsigned)idx - (unsigned char)t[0x330];
+            if ((int)d >= 0 && (int)d < (int)(unsigned char)t[0x331])
+                LV_Copy64(LV_ResolveSlot(t, idx), pM2);
+        }
+    }
+}
+
+// retail 824C2FE8 - PROVISIONAL name: sibling of 824C2D28 using the handles at +0x5FC (unchecked), +0x61C, +0x67C (pM1) and +0x4D4 (pM2).
+void sub_824C2FE8(char* pThis, const char* pM1, const char* pM2)
+{
+    int nOff = g_n82DE2708 * 0x340;
+    // ORIGINAL BUG: first handle (+0x5FC) is not null/range checked; a null result is dereferenced.
+    LV_Copy64(LV_ResolveSlot((char*)(nOff + *(int*)(pThis + 0x5FC)), (unsigned char)pThis[0x600]), pM1);
+    static const int aOff[3] = { 0x61C, 0x67C, 0x4D4 };
+    for (int k = 0; k < 3; k++) {
+        int hTab = *(int*)(pThis + aOff[k]);
+        unsigned char idx = (unsigned char)pThis[aOff[k] + 4];
+        if (hTab != 0) {
+            char* t = (char*)(nOff + hTab);
+            int d = (int)idx - (unsigned char)t[0x330];
+            if (d >= 0 && d < (int)(unsigned char)t[0x331])
+                LV_Copy64(LV_ResolveSlot(t, idx), k == 2 ? pM2 : pM1);
+        }
+    }
+}
+
+// retail 824C32A8 - PROVISIONAL name: sibling of 824C2D28 using the handles at +0x5E4 (unchecked), +0x604, +0x664 (pM1) and +0x6BC (pM2).
+void sub_824C32A8(char* pThis, const char* pM1, const char* pM2)
+{
+    int nOff = g_n82DE2708 * 0x340;
+    // ORIGINAL BUG: first handle (+0x5E4) is not null/range checked; a null result is dereferenced.
+    LV_Copy64(LV_ResolveSlot((char*)(nOff + *(int*)(pThis + 0x5E4)), (unsigned char)pThis[0x5E8]), pM1);
+    static const int aOff[3] = { 0x604, 0x664, 0x6BC };
+    for (int k = 0; k < 3; k++) {
+        int hTab = *(int*)(pThis + aOff[k]);
+        unsigned char idx = (unsigned char)pThis[aOff[k] + 4];
+        if (hTab != 0) {
+            char* t = (char*)(nOff + hTab);
+            int d = (int)idx - (unsigned char)t[0x330];
+            if (d >= 0 && d < (int)(unsigned char)t[0x331])
+                LV_Copy64(LV_ResolveSlot(t, idx), k == 2 ? pM2 : pM1);
+        }
+    }
+}
+
+// retail 824C3568 - PROVISIONAL name: sibling of 824C2D28 using the handles at +0x5EC (unchecked), +0x60C, +0x66C (pM1) and +0x6C4 (pM2).
+void sub_824C3568(char* pThis, const char* pM1, const char* pM2)
+{
+    int nOff = g_n82DE2708 * 0x340;
+    // ORIGINAL BUG: first handle (+0x5EC) is not null/range checked; a null result is dereferenced.
+    LV_Copy64(LV_ResolveSlot((char*)(nOff + *(int*)(pThis + 0x5EC)), (unsigned char)pThis[0x5F0]), pM1);
+    static const int aOff[3] = { 0x60C, 0x66C, 0x6C4 };
+    for (int k = 0; k < 3; k++) {
+        int hTab = *(int*)(pThis + aOff[k]);
+        unsigned char idx = (unsigned char)pThis[aOff[k] + 4];
+        if (hTab != 0) {
+            char* t = (char*)(nOff + hTab);
+            int d = (int)idx - (unsigned char)t[0x330];
+            if (d >= 0 && d < (int)(unsigned char)t[0x331])
+                LV_Copy64(LV_ResolveSlot(t, idx), k == 2 ? pM2 : pM1);
+        }
+    }
+}
+
+// retail 824C4728 - PROVISIONAL name: maps the type byte (+0x14) of the object returned by virtual 0x1A8 to a code:
+// no object -> 1, type 4 -> 0, type 6 -> 2, anything else -> 1.
+char sub_824C4728(void* pThis)
+{
+    char* p = (*(char* (**)(void*))(*(char**)pThis + 0x1A8))(pThis);
+    if (p == 0)
+        return 1;
+    if (p[0x14] == 4)
+        return 0;
+    return (char)((p[0x14] == 6) + 1);
+}
+
+extern Fun_Runtime::RetVal sub_824D01B8(); // retail 824D01B8 (cVehicle.cpp), declared only
+extern void* sub_8213B9D8(char* pFactory, char* pName, float* pMatrix, int a, int b, unsigned nId, int c, int d, float f); // retail 8213B9D8
+// retail 824C5CE0 - PROVISIONAL name: when 824D01B8 returns the OK code, resets the controller state (+0x140C..+0x17E8:
+// mode 6, cleared flags/timers, 1.0f/0.0f defaults, eight 0x40-byte slots at +0x14D0 initialised to 82C626C0 / 0xFFFF), spawns
+// the "CarController" object and links its handle node (obj+0x20) into the list at +0x844 through a stack-built notifier
+// node, then runs 824DF4E8 and virtual 0x590. Otherwise returns the failure code 82C626DC.
+Fun_Runtime::RetVal sub_824C5CE0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (sub_824D01B8().m_nCode != Fun_Runtime::Ret_OK.m_nCode)
+        return g_Ret82C626DC;
+    float fZero = *(float*)0x820722DC;
+    float fOne = *(float*)0x820722CC;
+    p[0x140E] = 0;
+    p[0x140D] = 0;
+    p[0x140C] = 6;
+    *(float*)(p + 0x1410) = *(float*)0x82BAE744;
+    *(float*)(p + 0x1414) = *(float*)0x82BAE744;
+    *(int*)(p + 0x146C) = 0;
+    *(float*)(p + 0x1490) = fZero;
+    p[0x16C0] = 0;
+    *(float*)(p + 0x16B4) = *(float*)0x82C626C0;
+    p[0x7DC] = (char)0xFF;
+    *(float*)(p + 0x16B8) = *(float*)0x82C626C0;
+    *(int*)(p + 0x16A0) = -1;
+    *(float*)(p + 0x1494) = fZero;
+    *(int*)(p + 0x16BC) = 1;
+    *(float*)(p + 0x17CC) = fOne;
+    *(int*)(p + 0x17C8) = 0;
+    *(float*)(p + 0x17D0) = fZero;
+    p[0x17E4] = 0;
+    *(float*)(p + 0x17D4) = fZero;
+    *(float*)(p + 0x17D8) = fOne;
+    *(float*)(p + 0x17DC) = fZero;
+    *(float*)(p + 0x17E0) = fZero;
+    char* pObj = (char*)sub_8213B9D8(*(char**)0x830D21AC, (char*)0x820B2CD4, 0, 0, 0, 0, 0, 0, fZero);
+    int* pTemp[4];
+    int* pNode = pObj ? (int*)(pObj + 0x20) : 0;
+    pTemp[0] = (int*)0x8207B734;
+    pTemp[3] = pNode;
+    if (pNode != 0)
+    {
+        int* pLink = pNode + 1;
+        pTemp[2] = pLink;
+        pTemp[1] = (int*)pLink[1];
+        pLink[1] = (int)pTemp;
+        pTemp[1][2] = (int)pTemp;
+    }
+    int* pHandle = (int*)(p + 0x844);
+    if (pHandle[3] != 0)
+    {
+        ((int*)pHandle[2])[1] = pHandle[1];
+        ((int*)pHandle[1])[2] = pHandle[2];
+    }
+    pHandle[3] = (int)pTemp[3];
+    if (pTemp[3] != 0)
+    {
+        int* pLink = pTemp[3] + 1;
+        pHandle[2] = (int)pLink;
+        pHandle[1] = pLink[1];
+        pLink[1] = (int)pHandle;
+        ((int*)pHandle[1])[2] = (int)pHandle;
+        if (pTemp[3] != 0)
+        {
+            pTemp[2][1] = (int)pTemp[1];
+            pTemp[1][2] = (int)pTemp[2];
+        }
+    }
+    pTemp[0] = (int*)0x820E5958;
+    char* pSlot = p + 0x14D4;
+    for (int i = 8; i != 0; --i)
+    {
+        *(float*)(pSlot - 4) = *(float*)0x82C626C0;
+        *(float*)pSlot = *(float*)0x82C626C0;
+        pSlot[-0x34] = 0;
+        *(float*)(pSlot + 4) = *(float*)0x82C626C0;
+        *(short*)(pSlot + 8) = (short)0xFFFF;
+        *(short*)(pSlot + 10) = (short)0xFFFF;
+        pSlot += 0x40;
+    }
+    p[0x17E4] = 0;
+    p[0x17E5] = 0;
+    *(int*)(p + 0x17E8) = 0;
+    sub_824DF4E8(pThis);
+    typedef void (*tVirtual)(void*);
+    (*(tVirtual**)pThis)[0x590 / 4](pThis);
+    return Fun_Runtime::Ret_OK;
+}
+
 // retail 824C5F48 - PROVISIONAL name (vtable slot 37): when 824D04E8 returns the OK code, runs vslot 0x590, clears
 // +0x17E4/+0x17E5/+0x17E8, calls 824DF4E8 and returns OK; otherwise returns the failure code 82C626DC
 Fun_Runtime::RetVal sub_824C5F48(void* pThis)
@@ -546,6 +797,48 @@ void sub_824C8FC0(void* pThis, unsigned char nFlag)
         (*(tAction**)pThis)[0x5C0 / 4](pThis);
     else
         (*(tAction**)pThis)[0x5C4 / 4](pThis);
+}
+
+struct sBodyLookupResult_82483FF8
+{
+    int nValue;
+    unsigned char nKey;
+};
+extern sBodyLookupResult_82483FF8* cDynamicBody_Lookup_82483FF8(sBodyLookupResult_82483FF8* pOut, void* pThis, int a, int b);
+
+// Resolves (a,b) through the body lookup, binds the result handle into pObj+0x1C/+0x20, copies the 0x40-byte slot matrix to
+// pObj+0x30 and calls 825B90F8(pObj, 1). Retail inlines the lookup for the second object.
+static void LV_BindLight(char* pThis, char* pObj, int a, int b)
+{
+    sBodyLookupResult_82483FF8 r;
+    cDynamicBody_Lookup_82483FF8(&r, pThis, a, b);
+    char* pTab = (char*)r.nValue;
+    int nOff = g_n82DE2708 * 0x340;
+    if (pTab != 0)
+    {
+        char* pBlk = pTab + nOff;
+        unsigned nIdx = (unsigned)r.nKey - (unsigned char)pBlk[0x330];
+        if ((unsigned)r.nKey >= (unsigned char)pBlk[0x330] && (int)nIdx < (int)(unsigned char)pBlk[0x331])
+        {
+            *(char**)(pObj + 0x1C) = pTab;
+            *(unsigned*)(pObj + 0x20) = (unsigned)r.nKey << 24; // ORIGINAL BUG: low 3 bytes come from uninitialised stack
+            LV_Copy64(pObj + 0x30, LV_ResolveSlot(pBlk, r.nKey));
+        }
+    }
+    sub_825B90F8(pObj, 1);
+}
+
+// retail 824C9030 - PROVISIONAL name: once (+0x17C2 clear), binds the lights at +0x1744 (key +0x17A8/+0x17A9) and +0x1748
+// (key +0x17AC/+0x17AD) to their body-lookup slots, then sets +0x17C2.
+void sub_824C9030(char* pThis)
+{
+    if (pThis[0x17C2] != 0)
+        return;
+    if (*(char**)(pThis + 0x1744) != 0)
+        LV_BindLight(pThis, *(char**)(pThis + 0x1744), (unsigned char)pThis[0x17A8], (unsigned char)pThis[0x17A9]);
+    if (*(char**)(pThis + 0x1748) != 0)
+        LV_BindLight(pThis, *(char**)(pThis + 0x1748), (unsigned char)pThis[0x17AC], (unsigned char)pThis[0x17AD]);
+    pThis[0x17C2] = 1;
 }
 
 // retail 824C92E8 - PROVISIONAL name: when +0x17C2 is set, passes 0 to 825B90F8 for the objects at +0x1744/+0x1748 and clears the flag
@@ -996,6 +1289,88 @@ void sub_824CB850(void* pThis, short nSlot, int bFlag)
     }
 }
 
+// retail 824CBAB0 - PROVISIONAL name: averages the first 3 floats of the 0xC0-byte wheel entries (from the array at +0x4C of the object at
+// +0x146C, count at +0x50) whose pointer at +0x24 is set, using no wheel when the mode byte (+0x210 of the object at +0x11E0) is 2 and only
+// even-indexed wheels otherwise (the complement of 824CBC20); false when no wheel contributed or an included wheel has no pointer.
+bool cLandVehicle_GetWheelCentreB_824CBAB0(void* pThis, float* pOut)
+{
+    char* p = (char*)pThis;
+    char* pWheels = *(char**)(p + 0x146C);
+    if (!pWheels || !pOut)
+        return false;
+    int nCount = *(int*)(pWheels + 0x50);
+    float sum[4] = { g_f820722DC, g_f820722DC, g_f820722DC, g_f820722DC };
+    int nUsed = 0;
+    bool bAll = true;
+    if (nCount <= 0)
+        return false;
+    for (int i = 0; i < nCount; ++i)
+    {
+        signed char nMode = *(signed char*)(*(char**)(p + 0x11E0) + 0x210);
+        bool bInclude = (nMode == 2) ? false : ((i & 1) == 0);
+        if (bInclude)
+        {
+            char* pEntry = *(char**)(pWheels + 0x4C) + i * 0xC0;
+            if (*(void**)(pEntry + 0x24))
+            {
+                for (int k = 0; k < 4; ++k)
+                    sum[k] += ((float*)pEntry)[k];
+                ++nUsed;
+            }
+            else
+                bAll = false;
+        }
+    }
+    if (nUsed <= 0 || !bAll)
+        return false;
+    float fInv = g_f820722CC / (float)nUsed;
+    pOut[0] = sum[0] * fInv;
+    pOut[1] = sum[1] * fInv;
+    pOut[2] = sum[2] * fInv;
+    return true;
+}
+
+// retail 824CBC20 - PROVISIONAL name: averages the first 3 floats of the 0xC0-byte wheel entries (from the array at +0x4C of the object at
+// +0x146C, count at +0x50) whose pointer at +0x24 is set, using every wheel when the mode byte (+0x210 of the object at +0x11E0) is 2 and only
+// odd-indexed wheels otherwise; false when no wheel contributed or an included wheel has no pointer.
+bool cLandVehicle_GetWheelCentre_824CBC20(void* pThis, float* pOut)
+{
+    char* p = (char*)pThis;
+    char* pWheels = *(char**)(p + 0x146C);
+    if (!pWheels || !pOut)
+        return false;
+    int nCount = *(int*)(pWheels + 0x50);
+    float sum[4] = { g_f820722DC, g_f820722DC, g_f820722DC, g_f820722DC };
+    int nUsed = 0;
+    bool bAll = true;
+    if (nCount <= 0)
+        return false;
+    for (int i = 0; i < nCount; ++i)
+    {
+        signed char nMode = *(signed char*)(*(char**)(p + 0x11E0) + 0x210);
+        bool bInclude = (nMode == 2) ? true : ((i & 1) != 0);
+        if (bInclude)
+        {
+            char* pEntry = *(char**)(pWheels + 0x4C) + i * 0xC0;
+            if (*(void**)(pEntry + 0x24))
+            {
+                for (int k = 0; k < 4; ++k)
+                    sum[k] += ((float*)pEntry)[k];
+                ++nUsed;
+            }
+            else
+                bAll = false;
+        }
+    }
+    if (nUsed <= 0 || !bAll)
+        return false;
+    float fInv = g_f820722CC / (float)nUsed;
+    pOut[0] = sum[0] * fInv;
+    pOut[1] = sum[1] * fInv;
+    pOut[2] = sum[2] * fInv;
+    return true;
+}
+
 // retail 824CC100 - PROVISIONAL name
 void sub_824CC100(void* pThis, void* pOther, char* pObj, float* pValue)
 {
@@ -1027,3 +1402,159 @@ void sub_824CD0E0(void* pThis)
     }
 }
 
+
+extern float g_f820ED650; // retail 820ED650
+extern unsigned* CtorFill4F800000AndMemset(unsigned* p); // retail 8213E250
+extern void sub_829D9AE8(float* pOrigin, void* pShape, int nUnknown, void* pHandle, float fInvTime); // retail 829D9AE8
+extern void sub_824F2808(void* pThis); // retail 824F2808
+
+// retail 824CD388 - PROVISIONAL name: advances the +0x1BA0 handle by fTime. When the handle is set, builds the origin (vslot 0x29C vector
+// plus the vslot 0xBC vector times fTime) and a request block from the vslot 0x288 vector, and submits it with 1/fTime; then, when the
+// profile's +0x438 byte is set, runs 824F2808 on the +0x1BB0 listener.
+void cLandVehicle_Unknown824CD388(void* pThis, float fTime)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x1BA0))
+    {
+        typedef float* (*VecFn)(void*);
+        VecFn* vt = *(VecFn**)p;
+        float vOrg[4];
+        float vVel[4];
+        float vReq[4];
+        unsigned buf[12];
+        float* pPos = vt[0x29C / 4](pThis);
+        for (int i = 0; i < 4; ++i)
+            vOrg[i] = pPos[i];
+        float* pVel = vt[0xBC / 4](pThis);
+        vVel[0] = pVel[0];
+        vVel[1] = pVel[1];
+        vVel[2] = pVel[2];
+        vVel[3] = g_f820722DC;
+        for (int i = 0; i < 4; ++i)
+            vOrg[i] = vOrg[i] + vVel[i] * fTime;
+        CtorFill4F800000AndMemset(buf);
+        float* pReq = vt[0x288 / 4](pThis);
+        for (int i = 0; i < 4; ++i)
+            vReq[i] = pReq[i];
+        memcpy(buf, vReq, 16);
+        sub_829D9AE8(vOrg, buf, 0, *(void**)(p + 0x1BA0), g_af82C626B0[5] / fTime);
+    }
+    if (*(char*)(*(char**)(p + 0x11E0) + 0x438))
+        sub_824F2808(p + 0x1BB0);
+}
+
+// Shared by 824C9BA0 / 824CA8A8: polls the six handles at +0x16EC (kind 0) and four at +0x1704 (kind 1) through virtual 0x5B4;
+// for each accepted, non-null handle the slot float at +0x30 selects bPos (> 0.0) or bNeg.
+static void LV_PollLights(char* pThis, bool* pPos, bool* pNeg)
+{
+    typedef char (*tAccept)(void*, int, int, int);
+    bool bPos = false, bNeg = false;
+    for (int k = 0; k < 2; ++k)
+    {
+        int nCount = k == 0 ? 6 : 4;
+        int* pH = (int*)(pThis + (k == 0 ? 0x16EC : 0x1704));
+        for (int i = 0; i < nCount; ++i, ++pH)
+        {
+            if (((tAccept)(*(int**)pThis)[0x5B4 / 4])(pThis, *pH, k, i & 0xFF) == 0 || *pH == 0)
+                continue;
+            char* pBlk = (char*)(g_n82DE2708 * 0x340 + *(int*)(*pH + 0x1C));
+            unsigned n = (unsigned)*(unsigned char*)(*pH + 0x20) - (unsigned char)pBlk[0x330];
+            char* pEnt = (n < (unsigned char)pBlk[0x331]) ? *(char**)(pBlk + 0x10 + (n + 0x38) * 4) : 0;
+            if (*(float*)(pEnt + 0x30) <= 0.0f)
+                bNeg = true;
+            else
+                bPos = true;
+        }
+    }
+    *pPos = bPos;
+    *pNeg = bNeg;
+}
+
+// retail 824C9BA0 - PROVISIONAL name: after polling the lights, each flag claims an entry of the 0x400-entry pool at 830D3D30
+// (stride 0xE0, count at 830D3D20, back-pointer table at 830D3D90) for the field at +0x17B8 (positive) / +0x17B4
+// (non-positive) unless already set.
+void sub_824C9BA0(char* pThis)
+{
+    bool bPos, bNeg;
+    LV_PollLights(pThis, &bPos, &bNeg);
+    int* pCount = (int*)0x830D3D20;
+    if (bPos && *(int*)(pThis + 0x17B8) == 0 && *pCount != 0x400)
+    {
+        *(int*)(pThis + 0x17B8) = 0x830D3D30 + *pCount * 0xE0;
+        *(char**)(0x830D3D90 + *pCount * 0xE0) = pThis + 0x17B8;
+        *pCount = *pCount + 1;
+    }
+    if (bNeg && *(int*)(pThis + 0x17B4) == 0 && *pCount != 0x400)
+    {
+        *(int*)(pThis + 0x17B4) = 0x830D3D30 + *pCount * 0xE0;
+        *(char**)(0x830D3D90 + *pCount * 0xE0) = pThis + 0x17B4;
+        *pCount = *pCount + 1;
+    }
+}
+
+// retail 824CA8A8 - PROVISIONAL name: counterpart of 824C9BA0; releases the pool claim at +0x17B8 / +0x17B4 through 8259FE18
+// when it is held but its flag is no longer set.
+void sub_824CA8A8(char* pThis)
+{
+    bool bPos, bNeg;
+    LV_PollLights(pThis, &bPos, &bNeg);
+    if (*(int*)(pThis + 0x17B8) != 0 && !bPos)
+        sub_8259FE18(pThis + 0x17B8);
+    if (*(int*)(pThis + 0x17B4) != 0 && !bNeg)
+        sub_8259FE18(pThis + 0x17B4);
+}
+
+extern void sub_824D5FE8(void* pThis, int nArg); // retail 824D5FE8
+// retail 824CAD18 - PROVISIONAL name: runs virtual 0x4B0 (or 824D5FE8 with the 82D98FE0 value when +0x2E1 is set), then the
+// 0x5B0/0x5A0, 0x5C8/0x5C0 and 0x58C/0x580 query/action pairs; when no entry is held at +0x17BC it claims one from the
+// 0x400-entry pool at 83173260 (stride 0x80, count at 83173250, back-pointer table at 831732C0) and fills it with an identity
+// basis scaled by the +0x11E0 object's 0x590/0x594/0x598, translation +0x5A0..0x5A8, a scale from int +0x5B0 * 0.0625 at +0x70,
+// and this+0x170 at +0x10.
+void sub_824CAD18(char* pThis)
+{
+    typedef char (*tQuery)(void*);
+    typedef void (*tAction)(void*);
+    int** vt = *(int***)pThis;
+    if (pThis[0x2E1] == 0)
+        ((tAction)vt[0x4B0 / 4])(pThis);
+    else
+        sub_824D5FE8(pThis, *(int*)0x82D98FE0);
+    if (((tQuery)vt[0x5B0 / 4])(pThis))
+        ((tAction)vt[0x5A0 / 4])(pThis);
+    if (((tQuery)vt[0x5C8 / 4])(pThis))
+        ((tAction)vt[0x5C0 / 4])(pThis);
+    if (((tQuery)vt[0x58C / 4])(pThis))
+        ((tAction)vt[0x580 / 4])(pThis);
+    int* pField = (int*)(pThis + 0x17BC);
+    if (*pField != 0)
+        return;
+    int* pCount = (int*)0x83173250;
+    if (*pCount != 0x400)
+    {
+        *pField = 0x83173260 + *pCount * 0x80;
+        *(int**)(0x831732C0 + *pCount * 0x80) = pField;
+        *pCount = *pCount + 1;
+    }
+    char* pEnt = (char*)*pField;
+    if (pEnt == 0)
+        return;
+    float* m = (float*)(pEnt + 0x20);
+    float fOne = *(float*)0x820722CC, fZero = *(float*)0x820722DC;
+    char* pSrc = *(char**)(pThis + 0x11E0);
+    m[1] = fZero; m[2] = fZero; m[0] = fOne;
+    m[5] = fZero; m[6] = fZero; m[4] = fOne;
+    m[9] = fZero; m[10] = fZero; m[8] = fOne;
+    m[13] = fZero; m[14] = fZero; m[12] = fZero;
+    m[0] = *(float*)(pSrc + 0x590);
+    m[5] = *(float*)(pSrc + 0x594);
+    m[10] = *(float*)(pSrc + 0x598);
+    pEnt = (char*)*pField;
+    pSrc = *(char**)(pThis + 0x11E0);
+    m = (float*)(pEnt + 0x20);
+    m[12] = *(float*)(pSrc + 0x5A0) + m[12];
+    m[13] = *(float*)(pSrc + 0x5A4) + m[13];
+    m[14] = *(float*)(pSrc + 0x5A8) + m[14];
+    *(float*)(*(char**)pField + 0x70) = (float)*(int*)(*(char**)(pThis + 0x11E0) + 0x5B0) * *(float*)0x820ED888;
+    *(int*)(*(char**)pField + 0x10) = *(int*)(pThis + 0x170);
+    *(int*)(*(char**)pField + 0x14) = 0;
+}

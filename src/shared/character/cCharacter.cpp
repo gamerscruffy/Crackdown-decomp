@@ -91,6 +91,70 @@ void cExposedEnum_eBones::Expose(lua_State* L)
 extern float g_Table_82D7AEAC[]; // retail 82D7AEAC
 extern void sub_82487088(void* pThis, void* pA, void* pB); // retail 82487088 (cDynamicBody base step), declared only
 
+extern void sub_822D6970(unsigned int nDest, unsigned char a, short b, unsigned char c); // retail 822D6970
+extern void sub_8236AE88(void* pList); // retail 8236AE88
+extern void sub_822D4178(float f, void* p); // retail 822D4178
+extern void* sub_82218EE8(float a, float b, float c, float d, void* pPrev, int nFlag, unsigned char nMode, void* pOut); // retail 82218EE8
+extern void sub_822D5C38(float f, void* p); // retail 822D5C38
+extern void sub_822B0A58(void* p); // retail 822B0A58
+
+extern char Vtbl_8208B280[]; extern char Vtbl_8208B79C[]; extern char Vtbl_8208B7B4[]; extern char Vtbl_8208B7CC[];
+extern char Vtbl_8208B7D4[]; extern char Vtbl_8208B7EC[]; extern char Vtbl_8208B7F8[]; extern char Vtbl_8208B82C[];
+extern void sub_822052C8(void* pObj, int nFlag); // retail 822052C8
+extern void sub_82543638(void* p);               // retail 82543638
+extern void sub_8229EB40(void* p);               // retail 8229EB40
+
+// retail 8229B1E0 (PROVISIONAL name; cCharacter dtor body called by DeletingDtor_8229B178): resets the eight vtable
+// pointers, drops the reference held at +0x24B8, then runs the member/base teardown.
+void sub_8229B1E0(char* p)
+{
+    char* pRef = *(char**)(p + 0x24B8);
+    *(char**)(p + 0x00) = Vtbl_8208B280;
+    *(char**)(p + 0x18) = Vtbl_8208B79C;
+    *(char**)(p + 0x20) = Vtbl_8208B7B4;
+    *(char**)(p + 0x34) = Vtbl_8208B7CC;
+    *(char**)(p + 0x40) = Vtbl_8208B7D4;
+    *(char**)(p + 0x1A0) = Vtbl_8208B7EC;
+    *(char**)(p + 0x2D0) = Vtbl_8208B7F8;
+    *(char**)(p + 0x314) = Vtbl_8208B82C;
+    if (pRef != 0)
+    {
+        int n = *(int*)(pRef + 0x8C) - 1;
+        *(int*)(pRef + 0x8C) = n;
+        if (n == 0)
+            sub_822052C8(pRef, 1);
+    }
+    sub_82543638(p + 0x2360);
+    sub_8229EB40(p);
+}
+
+// retail 822A0170 (PROVISIONAL name; cCharacter virtual slot 20, +0x50): replays both pending lists of the
+// object returned by virtual +0x448, clears them, then updates the two shape casts and the +0x1044 delta.
+void sub_822A0170(char* p, float fTime)
+{
+    *(unsigned char*)(p + 0x107A) = 1;
+    char* pObj = ((char* (*)(void*))(*(void***)p)[0x448 / 4])(p) + 0xC0;
+    for (char* n = *(char**)(pObj + 0x770); n != 0; n = *(char**)(n + 4))
+        sub_822D6970(*(unsigned int*)(pObj + 0x14) + 0x1430, *(unsigned char*)(n + 8), *(short*)(n + 10), *(unsigned char*)(n + 9));
+    for (char* n = *(char**)(pObj + 0x784); n != 0; n = *(char**)(n + 4))
+        sub_822D6970(*(unsigned int*)(pObj + 0x14) + 0x1430, *(unsigned char*)(n + 8), *(short*)(n + 10), *(unsigned char*)(n + 9));
+    sub_8236AE88(pObj + 0x768);
+    sub_8236AE88(pObj + 0x77C);
+    sub_822D4178(fTime, p + 0x1430);
+    void* pPrev = sub_82218EE8(*(float*)(p + 0x1394), *(float*)(p + 0x1398), *(float*)(p + 0x139C), *(float*)(p + 0x13A0),
+                               p + 0x19A0, 1, *(unsigned char*)(p + 0x1390), p + 0x1380);
+    int nMode = (*(char*)(p + 0x13C0) == 0 || *(char*)(p + 0x13C1) != 0) ? 0 : 1;
+    sub_82218EE8(*(float*)(p + 0x13C4), *(float*)(p + 0x13C8), *(float*)(p + 0x13CC), *(float*)(p + 0x13D0),
+                 pPrev, 0, (unsigned char)nMode, p + 0x13B0);
+    sub_822D5C38(fTime, p + 0x1430);
+    *(unsigned char*)(p + 0x107A) = 1;
+    float f = *(float*)(p + 0x1044);
+    *(float*)(p + 0x1044) = *(float*)(p + 0x1040);
+    *(float*)(p + 0x1048) = f - *(float*)(p + 0x1040);
+    if ((*(unsigned char*)(p + 0x929) & 0x40) != 0)
+        sub_822B0A58(p + 0x540);
+}
+
 // retail 822A22E8 (PROVISIONAL name; an unidentified cCharacter virtual): runs the base step, then forwards the two
 // arguments to slot 0x124 of the object linked at +0x141C (its base is -0x20 from the stored pointer).
 void sub_822A22E8(char* p, void* pA, void* pB)

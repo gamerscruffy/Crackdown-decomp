@@ -4,6 +4,32 @@
 #include "cAiTargetPositionInfo.h"
 #include <string.h>
 
+// retail 821F2AD8 (PROVISIONAL name).
+void cAiTargetStack::PopTargetInfo()
+{
+    if (!m_TargetInfoStack.empty())
+    {
+        cAiTargetInfo* pCurrent = m_TargetInfoStack.back();
+        if (pCurrent != 0)
+        {
+            pCurrent->OnInactive();
+            pCurrent->RemoveReference();
+            if (!m_TargetInfoStack.empty())
+            {
+                m_TargetInfoStack.pop_back();
+            }
+            if (!m_TargetInfoStack.empty())
+            {
+                cAiTargetInfo* pPrevious = m_TargetInfoStack.back();
+                if (pPrevious != 0)
+                {
+                    pPrevious->OnActive();
+                }
+            }
+        }
+    }
+}
+
 // retail 821F2BB8: linear search of the target info list by target.
 cAiTargetInfo* cAiTargetStack::FindTargetInfo(cScriptHost* pTarget)
 {

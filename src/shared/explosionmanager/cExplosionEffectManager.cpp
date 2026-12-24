@@ -127,3 +127,36 @@ float cExplosionEffectManager::RetChecksum()
 }
 
 } // namespace ExplosionManager
+
+// retail 82414E50 (cExplosionEventSink is the object at 82C434C0; PROVISIONAL name). Picks a slot by radius
+// (<=7: 0x1E, <=10: 0x1F, else 0x20) from the table at this+0x10, and if the explosion is within that slot's
+// radius (+0x144) of the listener, arms the slot with the falloff (+0x148), zeroes +0x14E and sets +0x14C.
+void cExplosionEventSink::AddExplosion(const Fun_Runtime::Vec3& vPosition, const float& fRadius)
+{
+    int nSlot = 0x1E;
+    if (fRadius > *(float*)0x8200505C)
+    {
+        nSlot = 0x1F;
+        if (fRadius > *(float*)0x82072890)
+            nSlot = 0x20;
+    }
+    __declspec(align(16)) float vListener[4];
+    void* pListenerOwner = (char*)(*(void**)0x82DE3F3C) + 0x20;
+    (*(void (**)(float*, void*))(*(char**)pListenerOwner + 0xC))(vListener, pListenerOwner);
+    float dx = vListener[0] - vPosition.X();
+    float dy = vListener[1] - vPosition.Y();
+    float dz = vListener[2] - vPosition.Z();
+    char* pSlot = ((char**)((char*)this + 0x10))[nSlot];
+    float fRange = *(float*)(pSlot + 0x144);
+    float fFalloff = (dx * dx + dy * dy + dz * dz) / (fRange * fRange);
+    if (fFalloff <= *(float*)0x820722CC)
+    {
+        fFalloff = *(float*)0x820722CC - fFalloff;
+        if (fFalloff > *(float*)0x820722D0)
+        {
+            *(float*)(pSlot + 0x148) = fFalloff;
+            *(short*)(pSlot + 0x14E) = 0;
+            *(char*)(pSlot + 0x14C) = 1;
+        }
+    }
+}

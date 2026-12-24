@@ -95,6 +95,41 @@ void cExplosionManager::HandleAttributes(const RWS::CAttributePacket& attr) // r
 
 extern void sub_82398B10(void* pThis); // retail 82398B10 (cNonGameBase persistence cost sum), declared only
 
+extern char Vtbl_8209DEB8[]; extern char Vtbl_8209DFD4[]; extern char Vtbl_8209DFBC[]; extern char Vtbl_8209DFEC[];
+extern char Vtbl_8209DFF4[]; extern char Vtbl_8209E00C[]; extern char Vtbl_8209E018[]; extern char Vtbl_820A1B44[];
+extern char Glob_831A4680[]; extern char Glob_831A46A8[];
+extern int g_n82DE2644; // retail 82DE2644 PROVISIONAL name
+extern void* sub_827101E0(void* p, const void* pArg); // retail 827101E0
+extern void sub_82376350(void* p);                    // retail 82376350
+extern void sub_8234E560(void* p);                    // retail 8234E560
+extern void sub_82372FC0(void* p);                    // retail 82372FC0
+extern void sub_8267EB38(void* p);                    // retail 8267EB38
+extern void sub_82398E60(void* p);                    // retail 82398E60 (cNonGameBase::~cNonGameBase)
+
+// retail 823740A0 (PROVISIONAL name; destructor body called by DeletingDtor_82374038): resets the vtable pointers,
+// tears down the effect manager embedded at +0x83AB0 and the members at +0x170 / +0x104, then runs the base dtor.
+void sub_823740A0(cExplosionManager* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_8209DEB8;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_8209DFD4;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_8209DFBC;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_8209DFEC;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_8209DFF4;
+    g_n82DE2644 = 0;
+    *reinterpret_cast<char**>(p + 0x100) = Vtbl_8209E00C;
+    void* pRet = sub_827101E0(p + 0x18, Glob_831A4680);
+    sub_827101E0(pRet, Glob_831A46A8);
+    char* pEffects = p + 0x83AB0;
+    *reinterpret_cast<char**>(pEffects) = Vtbl_8209E018;
+    sub_82376350(pEffects);
+    sub_8234E560(pEffects);
+    sub_82372FC0(p + 0x170);
+    sub_8267EB38(p + 0x104);
+    *reinterpret_cast<char**>(p + 0x100) = Vtbl_820A1B44;
+    sub_82398E60(p);
+}
+
 // retail 82374298 - PROVISIONAL name: cExplosionManager's contribution to the persistence cost sum. Runs the cNonGameBase part (82398B10), then adds to the double at +0x38 (bumping the ushort counter at +0x4A once per term) the words at +0x120 / +0x124, the effect manager checksum (82373288 on +0x130), the word at +0xCC, a per-node sum of the fields of every item in the circular list whose sentinel is at +0xC8 (next at +0, item at +8), the element count of the pointer array at +0xD0 (end pointer at +0xD0, elements from +0xE0), and a per-element float sum of each non-null element.
 void sub_82374298(cExplosionManager* pThis)
 {

@@ -241,6 +241,39 @@ void cBaseMission::Unknown821FFA38()
 extern int g_aMissionState_82D33600[5];                         // retail 82D33600 (cMissionManager.cpp)
 extern void AI_cMissionManager_Unknown822029B0(cBaseMission*); // retail 822029B0 (cMissionManager.cpp)
 
+extern char* g_pMissionManager_82DE23C8; // retail 82DE23C8
+extern void sub_821EB298(void* pList, void* pMission); // retail 821EB298 (list add)
+
+// retail 82200588 (PROVISIONAL name): counts the entered state, tells the parent (virtual +0x2C), registers a mission
+// entering state 2/3 with the manager (+0x84), then dispatches the per-state virtual (+0x10/+0x14/+0x18).
+void cMissionIF2::Unknown82200588()
+{
+    cBaseMission* pBase = static_cast<cBaseMission*>(this);
+    g_aMissionState_82D33600[m_nCompressState] = g_aMissionState_82D33600[m_nCompressState] + 1;
+    cBaseMission* pParent = pBase->m_pParent;
+    if (pParent != 0)
+    {
+        typedef void (*tParentSlot)(cBaseMission*, cBaseMission*, int);
+        (*reinterpret_cast<tParentSlot**>(pParent))[0x2C / 4](pParent, pBase, m_nCompressState);
+    }
+    if (m_nCompressState == 3 || m_nCompressState == 2)
+    {
+        void* pArg = pBase;
+        sub_821EB298(g_pMissionManager_82DE23C8 + 0x84, &pArg);
+    }
+    int nState = m_nCompressState;
+    int nSlot;
+    if (nState == 1)
+        nSlot = 0x10;
+    else if (nState == 2)
+        nSlot = 0x14;
+    else if (nState == 3)
+        nSlot = 0x18;
+    else
+        return;
+    reinterpret_cast<void (*)(cMissionIF2*)>((*reinterpret_cast<void***>(this))[nSlot / 4])(this);
+}
+
 // retail 82200680 PROVISIONAL name: states 2/3 are tracked in the mission manager's list, so drop this mission from it;
 // then tell the parent (vtbl slot 0xC: this mission, old state) and decrement the per-state counter.
 void cMissionIF2::Unknown82200680()
@@ -255,4 +288,73 @@ void cMissionIF2::Unknown82200680()
         (*reinterpret_cast<tParentSlot**>(pParent))[0x30 / 4](pParent, pBase, m_nCompressState);
     }
     g_aMissionState_82D33600[m_nCompressState] = g_aMissionState_82D33600[m_nCompressState] - 1;
+}
+
+extern const float g_f820722DC;   // retail 820722DC PROVISIONAL name
+extern int sub_82200370(void* p);  // retail 82200370
+extern int g_n82D3360C;            // retail 82D3360C PROVISIONAL name
+
+// retail 82200198 (PROVISIONAL name): when not in compress state 1 and the 10.0-margin test fails, sets IF2 state 1;
+// if any of the +0x70/+0x74/+0x78 words is set, calls virtual +0x18 on every child mission.
+void cBaseMission::Unknown82200198()
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (m_nCompressState != 1 && !Unknown82200458(10.0f))
+    {
+        IF2Slot1(1);
+    }
+    if (*reinterpret_cast<int*>(p + 0x78) != 0 || *reinterpret_cast<int*>(p + 0x74) != 0 || *reinterpret_cast<int*>(p + 0x70) != 0)
+    {
+        void*** pEnd = *reinterpret_cast<void****>(p + 0x34);
+        for (void*** pIt = *reinterpret_cast<void****>(p + 0x30); pEnd != pIt; pIt = pIt + 1)
+        {
+            void** pChild = *pIt;
+            reinterpret_cast<void (*)(void*)>((*reinterpret_cast<void***>(pChild))[0x18 / 4])(pChild);
+        }
+    }
+}
+
+// retail 82200458 (PROVISIONAL name)
+bool cBaseMission::Unknown82200458(float fMargin)
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pOther = reinterpret_cast<char*>(sub_82200370(this));
+    if (pOther != 0)
+    {
+        float fReach = *reinterpret_cast<float*>(p + 0x50) + fMargin;
+        if (*reinterpret_cast<float*>(p + 0x64) <= fReach * fReach)
+        {
+            float fY = static_cast<float>(*reinterpret_cast<double*>(pOther + 0x60));
+            if ((*reinterpret_cast<float*>(p + 0x44) - *reinterpret_cast<float*>(p + 0x54)) - fMargin <= fY &&
+                fY <= (*reinterpret_cast<float*>(p + 0x54) + *reinterpret_cast<float*>(p + 0x44)) + fMargin)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// retail 82200278 (PROVISIONAL name): when the compress state is 1 and 82200458 allows it, forwards to IF2 slot 1; then,
+// if a mission list is held (+0x6C) and 82200370 passes and +0x64 is below +0x58 squared, calls virtual +0x1C on every
+// child mission (+0x30..+0x34) while the global counter stays below 1.
+void cBaseMission::Unknown82200278(int nArg)
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (m_nCompressState == 1 && Unknown82200458(g_f820722DC))
+    {
+        IF2Slot1(nArg);
+    }
+    if (*reinterpret_cast<int*>(p + 0x6C) != 0 && sub_82200370(this) != 0 &&
+        *reinterpret_cast<float*>(p + 0x64) < *reinterpret_cast<float*>(p + 0x58) * *reinterpret_cast<float*>(p + 0x58))
+    {
+        void*** pIt = *reinterpret_cast<void****>(p + 0x30);
+        void*** pEnd = *reinterpret_cast<void****>(p + 0x34);
+        while (pEnd != pIt && g_n82D3360C < 1)
+        {
+            void** pChild = *pIt;
+            reinterpret_cast<void (*)(void*, int)>((*reinterpret_cast<void***>(pChild))[0x1C / 4])(pChild, nArg);
+            pIt = pIt + 1;
+        }
+    }
 }

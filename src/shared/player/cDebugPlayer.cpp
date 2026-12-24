@@ -27,6 +27,8 @@ extern Cmd::cConsoleCommand g_830A3430; // retail 830A3430
 extern void sub_82504F28(void* pObject, wchar_t* pArgs); // retail 82504F28
 extern Cmd::cConsoleCommand g_830A3450; // retail 830A3450
 extern void sub_82504F80(void* pObject, wchar_t* pArgs); // retail 82504F80
+extern void sub_8250CFB8(void* pArg0, int nArg1, void* pArg2); // retail 8250CFB8
+extern void* g_p82DE267C; // retail 82DE267C
 
 class cDebugPlayer : public cNonGameBase
 {
@@ -39,6 +41,8 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // +0x14, retail 825053A8
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82505728
+    // retail 8250D1C8 (vtable slot 95; non-virtual here: the base vtable chain is unmodelled). PROVISIONAL name
+    void Unknown8250D1C8();
 
     unsigned char m_Unknown100[0x1B0 - 0x100];
     float m_fUnknown1B0; // +0x1B0 (member names PROVISIONAL)
@@ -304,5 +308,19 @@ void cDebugPlayer_HandleEvent_82505530(char* pThis, int* pEvent)
                     *(int*)(pThis + 0x1E4) = *(int*)(*(int*)(pLocal + 0x1DC) + 0x150C);
             }
         }
+    }
+}
+
+// retail 8250D1C8
+void cDebugPlayer::Unknown8250D1C8()
+{
+    char* p = (char*)this;
+    int* pIds = (int*)(p + 0x14);
+    char* pOut = p + 0x2C;
+    for (int i = 6; i != 0; --i)
+    {
+        sub_8250CFB8(g_p82DE267C, *pIds, pOut);
+        ++pIds;
+        pOut += 0x10;
     }
 }

@@ -8,6 +8,75 @@ extern char* sub_823578E8(cEquipmentInventory* pThis);        // retail 823578E8
 extern void sub_8236AE88(char* pBlock);                       // retail 8236AE88, declared only
 extern void sub_823C7310(void* pPool, void* pNode); // retail 823C7310, declared only
 
+extern char Glob_82099D80[]; // retail 82099D80 (vtable)
+extern char Glob_820A1900[]; // retail 820A1900
+extern char Glob_82099D88[]; // retail 82099D88
+extern char Glob_82099D8C[]; // retail 82099D8C
+extern char Glob_82099D74[]; // retail 82099D74
+
+// retail 82356080 (cEquipmentInventory constructor, raw): sets the vtables, two empty lists (+0x10 / +0x150 areas), the 15-entry free list at +0x50 and the 10-entry table at +0x190, then clears the current/extra/owner slots at +0x2B0..+0x2B8.
+unsigned* sub_82356080(unsigned* p)
+{
+    p[0] = (unsigned)Glob_82099D80;
+    int n = 0xF;
+    p[5] = (unsigned)(p + 0xC);
+    p[4] = (unsigned)Glob_820A1900;
+    p[7] = 0;
+    p[6] = 0;
+    p[8] = 0;
+    p[0x13] = (unsigned)(p + 4);
+    unsigned* pEntry = p + 0x14;
+    p[0xE] = 0;
+    p[0xF] = 0;
+    p[0x10] = 0;
+    p[0xD] = 0xF;
+    p[0x13] = 0;
+    p[0xC] = (unsigned)Glob_82099D88;
+    p[0x11] = (unsigned)pEntry;
+    p[0x12] = (unsigned)(p + 0x24);
+    unsigned* pSlot = p + 0x24;
+    do
+    {
+        --n;
+        *pEntry = (unsigned)pSlot;
+        ++pEntry;
+        pSlot += 3;
+    } while (n != 0);
+    p[0x57] = 0;
+    p[0x54] = (unsigned)Glob_820A1900;
+    p[0x56] = 0;
+    p[0x58] = 0;
+    p[0x55] = (unsigned)(p + 0x5C);
+    p[99] = (unsigned)(p + 0x54);
+    p[0x5D] = 10;
+    p[0x5C] = (unsigned)Glob_82099D8C;
+    p[0x5E] = 0;
+    p[0x5F] = 0;
+    p[0x60] = 0;
+    p[99] = 0;
+    p[0x61] = (unsigned)(p + 100);
+    p[0x62] = (unsigned)(p + 0x70);
+    p[100] = (unsigned)(p + 0x70);
+    p[0x65] = (unsigned)(p + 0x76);
+    p[0x66] = (unsigned)(p + 0x7C);
+    p[0x67] = (unsigned)(p + 0x82);
+    p[0x68] = (unsigned)(p + 0x88);
+    p[0x69] = (unsigned)(p + 0x8E);
+    p[0x6A] = (unsigned)(p + 0x94);
+    p[0x6B] = (unsigned)(p + 0x9A);
+    p[0x6C] = (unsigned)(p + 0xA0);
+    p[0x6D] = (unsigned)(p + 0xA6);
+    p[0xAC] = 0;
+    p[0xAD] = 0;
+    p[0xAE] = 0;
+    *(unsigned short*)(p + 0xAF) = 2;
+    *((char*)p + 0x2BE) = 0;
+    *((char*)p + 0x2BF) = 0;
+    p[0xB0] = (unsigned)Glob_82099D74;
+    p[0xB1] = 0xFFFFFFFF;
+    return p;
+}
+
 // retail 8236AEF8 - PROVISIONAL name: return every list node to the pool at +4 and empty the list
 void sub_8236AEF8(char* pBlock)
 {
@@ -331,4 +400,52 @@ int cEquipmentInventory::Unknown82357D38(char* pItem)
             (*reinterpret_cast<void (**)(char*, int)>(*reinterpret_cast<char**>(m_pCurrentItem) + 0x438))(m_pCurrentItem, 0);
     }
     return 1;
+}
+
+extern float g_f82C3E12C; // retail 82C3E12C
+
+// retail 823563F8 (cEquipmentInventory): float total of the secondary-base virtual (slot 1 at obj+0x18) over the held items (+0x2B8/+0x2B4/+0x2B0, item list at +0x18, node list at +0x158 with the item at node+0x14-0x20), plus the counters at +0x2C4/+0x2BF/+0x2BC/+0x2BE.
+float sub_823563F8(char* pThis)
+{
+    typedef int (*tVal)(void*);
+    float fSum = g_f82C3E12C;
+    char* pItem = *(char**)(pThis + 0x2B8);
+    if (pItem != 0)
+    {
+        void* pSub = pItem + 0x18;
+        fSum = (float)(*(tVal**)pSub)[1](pSub) + fSum;
+    }
+    pItem = *(char**)(pThis + 0x2B4);
+    if (pItem != 0)
+    {
+        void* pSub = pItem + 0x18;
+        fSum = (float)(*(tVal**)pSub)[1](pSub) + fSum;
+    }
+    pItem = *(char**)(pThis + 0x2B0);
+    if (pItem != 0)
+    {
+        void* pSub = pItem + 0x18;
+        fSum = (float)(*(tVal**)pSub)[1](pSub) + fSum;
+    }
+    fSum = (float)*(int*)(pThis + 0x2C4) + fSum + (float)*(unsigned char*)(pThis + 0x2BF) + (float)*(unsigned short*)(pThis + 0x2BC) + (float)*(unsigned char*)(pThis + 0x2BE);
+    for (char** pNode = *(char***)(pThis + 0x18); pNode != 0; pNode = (char**)pNode[1])
+    {
+        char* pObj = pNode[2];
+        if (pObj != 0)
+        {
+            void* pSub = pObj + 0x18;
+            fSum = (float)(*(tVal**)pSub)[1](pSub) + fSum;
+        }
+    }
+    for (char** pNode = *(char***)(pThis + 0x158); pNode != 0; pNode = (char**)pNode[1])
+    {
+        char* pObj = pNode[5];
+        if (pObj != 0)
+        {
+            pObj -= 0x20;
+            void* pSub = pObj + 0x18;
+            fSum = (float)(*(tVal**)pSub)[1](pSub) + fSum;
+        }
+    }
+    return fSum;
 }

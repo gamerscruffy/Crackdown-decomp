@@ -632,6 +632,8 @@ public:
     // plays nIdB (0x58 set) or nIdA, blending if the other one is running
     void PlayPair(cCharacterAnimation* pAnim, int nIdA, int nIdB, int nUnused); // retail 82242B18 (PROVISIONAL)
     bool PlayRequestB(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 8223CFF0
+    // retail 822429F0 PROVISIONAL name: requests 6/7/8 -> PlayPair by pAnim->m_nUnknown3C (1/2); non-virtual here (vtable slot 151 of 84AB4)
+    void Unknown822429F0(cCharacterAnimation* pAnim, sAnimActionArgs& args);
 };
 
 class cAnimRequestCActions : public cAnimRequestTrackActions // PROVISIONAL name: vtable 82084D04

@@ -296,3 +296,44 @@ void sub_823CD990(char* pThis)
     for (int* p = (int*)(pThis + 0xB0); p != pEnd; ++p)
         sub_823CB500(*p, pThis - 0x20, bFlag);
 }
+
+// retail 823CD268: PROVISIONAL name; destructor body: unregisters the save chunk, destroys the boss list (+0x80) and the gang list (+0xC0),
+// restores the cScriptHost vtable, clears the 82DE27F4 singleton and runs ~cScriptHost
+extern void sub_8254E8D8(int nSaveGame, int nChunk, void* pObject);
+extern void sub_82AB62C8(void* pDst, int nDstSize, void* pSrc, int nCount);
+extern void sub_8255CF80(void* pThis); // cScriptHost::~cScriptHost
+extern char Glob_8208E040[];
+
+static void cGangManager_ClearPtrList_823CD268(int* pList)
+{
+    int** pIt = (int**)pList + 4;
+    while (pIt != *(int***)pList)
+    {
+        int* pObj = *pIt;
+        if (pObj != 0)
+        {
+            (*(void (**)(int*, int))*(int*)pObj)(pObj, 1);
+            *pIt = 0;
+        }
+        ++pIt;
+    }
+    int* pBegin = pList + 4;
+    int nCount = (*(int*)pList - (int)(pBegin + ((*(int*)pList - (int)pBegin) >> 2))) >> 2;
+    if (0 < nCount)
+        sub_82AB62C8(pBegin, nCount * 4, pBegin + ((*(int*)pList - (int)pBegin) >> 2), nCount * 4);
+    *pList = (int)(pBegin + nCount);
+}
+
+void cGangManager_DtorBody_823CD268(int* pThis)
+{
+    pThis[0] = (int)Glob_820A5164;
+    pThis[5] = (int)Glob_820A517C;
+    pThis[8] = (int)Glob_820A5184;
+    pThis[0x1E] = (int)Glob_820A519C;
+    sub_8254E8D8(g_nUnknown82DE3FB4, 5, pThis + 0x1E);
+    cGangManager_ClearPtrList_823CD268(pThis + 0x30);
+    cGangManager_ClearPtrList_823CD268(pThis + 0x20);
+    pThis[8] = (int)Glob_8208E040;
+    g_pUnknown82DE27F4 = 0;
+    sub_8255CF80(pThis);
+}

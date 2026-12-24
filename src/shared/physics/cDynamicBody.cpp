@@ -8,6 +8,8 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "physics/cDynamicBody.h"
 #include "rws/attributes.h"
+#include <new>
+#include "ai/aieventmanager/cDamageEvent.h"
 
 
 Fun_Runtime::cClass* cDynamicBody::StaticCreateClass()
@@ -471,6 +473,109 @@ void cDynamicBody_RemoveFromWorld_82482610(void* pThis)
 
 extern int g_nUnknown82DE2708;
 
+extern float g_af83096700[4]; // retail 83096700 (zero vector constant)
+extern float g_f8207047C;     // retail 8207047C (0.5f)
+
+extern float sub_82499A60(void* pValue, void* pSub); // retail 82499A60
+
+// retail 82489298 (PROVISIONAL name): per-frame range-flag update. Caches a wrapped phase value in two raw globals, evaluates a height
+// (82499A60 of the virtual 0x29C result and the sub-object at +0x100) into +0x36C (plus a double bias while the active flag +0x370
+// is set), then compares it with the object's position (+0x2A4 present: also queries virtual 0x26C and releases the body via 8298B220)
+// to set +0x371. Finally toggles +0x370 through virtuals 0x3D4 / 0x3D8 when the object at +0x358 allows it.
+void cDynamicBody_UpdateRangeFlag_82489298(void* pThis)
+{
+    char* p = (char*)pThis;
+    typedef float* (*tVirtual29C)(void* pThis);
+    typedef float* (*tVirtualVec)(float* pOut, void* pThis);
+    typedef void (*tVirtualFlag)(void* pThis, float fValue);
+    typedef void (*tVirtual26C)(void* pThis, float* pOut);
+    void* pSub = *(void**)(p + 0x100);
+    unsigned char bWasOn = p[0x370];
+    p[0x371] = 0;
+    float fPhase = (*(tVirtual29C**)pThis)[0x29C / 4](pThis)[2] / *(float*)0x8309D6CC;
+    short nWhole = (short)(int)fPhase;
+    *(float*)0x82DE3F04 = (fPhase - (float)nWhole) * *(float*)0x82C626E0 + *(float*)0x82DE3F00;
+    float fHeight = sub_82499A60((*(tVirtual29C**)pThis)[0x29C / 4](pThis), pSub);
+    *(float*)(p + 0x36C) = fHeight;
+    if (bWasOn)
+        fHeight = (float)((double)fHeight + *(double*)0x820ED510);
+    float aBuf[4];
+    void* pBody = *(void**)(p + 0x2A4);
+    char* pPos = p + 0x20;
+    if (pBody == 0)
+    {
+        float* pV = (*(tVirtualVec**)pPos)[0xC / 4](aBuf, pPos);
+        if (pV[1] < *(float*)(p + 0x36C))
+            p[0x371] = 1;
+    }
+    else
+    {
+        float* pV = (*(tVirtualVec**)pPos)[0xC / 4](aBuf, pPos);
+        if (pV[1] < fHeight + *(float*)0x8207092C)
+        {
+            float aOut[4];
+            aOut[0] = ((float*)0x83096700)[0];
+            aOut[1] = ((float*)0x83096700)[1];
+            aOut[2] = ((float*)0x83096700)[2];
+            aOut[3] = ((float*)0x83096700)[3];
+            (*(tVirtual26C**)pThis)[0x26C / 4](pThis, aOut);
+            if (aOut[1] < fHeight)
+            {
+                sub_8298B220(pBody);
+                p[0x371] = 1;
+            }
+        }
+    }
+    bool bOk = true;
+    char* pRef = *(char**)(p + 0x358);
+    if (p[0x371] == 0)
+    {
+        if (pRef != 0 && pRef[0x6B] != 0)
+            bOk = false;
+        if (p[0x370] != 0 && bOk)
+        {
+            (*(tVirtualFlag**)pThis)[0x3D8 / 4](pThis, *(float*)(p + 0x36C));
+            p[0x370] = 0;
+        }
+    }
+    else
+    {
+        if (pRef != 0 && pRef[0x6B] == 0)
+            bOk = false;
+        if (p[0x370] == 0 && bOk)
+        {
+            (*(tVirtualFlag**)pThis)[0x3D4 / 4](pThis, *(float*)(p + 0x36C));
+            p[0x370] = 1;
+        }
+    }
+}
+
+// retail 824887B0 - PROVISIONAL name: caches the body centre at +0x320. When the flag bit at +0xBB is set and a body is attached (+0x2A4) it
+// takes the midpoint of the bounds filled in by virtual +0x26C; otherwise the translation row (+0x30) of the matrix from virtual +0x150.
+void cDynamicBody_CacheCentre_824887B0(void* pThis)
+{
+    char* p = (char*)pThis;
+    float vOut[4];
+    if ((p[0xBB] & 1) && *(void**)(p + 0x2A4))
+    {
+        float vBounds[8];
+        for (int i = 0; i < 8; ++i)
+            vBounds[i] = g_af83096700[i & 3];
+        typedef void (*tVirtual26C)(void* pThis, float* pBounds);
+        (*(tVirtual26C**)pThis)[0x26C / 4](pThis, vBounds);
+        for (int i = 0; i < 4; ++i)
+            vOut[i] = vBounds[i] + (vBounds[4 + i] - vBounds[i]) * g_f8207047C;
+    }
+    else
+    {
+        typedef char* (*tVirtual150)(void* pThis);
+        char* pMtx = (*(tVirtual150**)pThis)[0x150 / 4](pThis);
+        memcpy(vOut, pMtx + 0x30, 16);
+    }
+    memcpy(p + 0x320, vOut, 16);
+}
+
+
 // retail 82488670 - PROVISIONAL name: walks the +0x24 entry chain (0x70-byte entries) of the per-slot object at +0x170 for the first entry whose type (+0x6C) is 2..4; stores it at +0x344/+0x348.
 void cDynamicBody_FindEntryType_82488670(void* pThis, int nArg)
 {
@@ -585,6 +690,27 @@ void cDynamicBody_SetMatrix_82483518(void* pThis, const float* pMatrix)
     d[0x0C] = pMatrix[0x0C];
     d[0x0D] = pMatrix[0x0D];
     d[0x0E] = pMatrix[0x0E];
+}
+
+extern void sub_82317F80(void* pSrc, void* pDstMatrix); // retail 82317F80 (declared identically in cPhantomBody.cpp)
+// retail 824835C0 - PROVISIONAL name: converts the 4x4 matrix to the physics body's form (82317F80) and pushes it through the
+// body at this+0x2A4, then stores all four rows into this+0x110.. and sets the dirty flag +0x18C.
+// The second argument of 82989DA0 (&aM) is passed in r4 by retail; the shared one-arg declaration cannot express it.
+void sub_824835C0(void* pThis, const float* pMatrix)
+{
+    char* p = (char*)pThis;
+    if (*(void**)(p + 0x2A4))
+    {
+        float aM[12];
+        char aTail[16];
+        memset(aM, 0xFF, 0x30);
+        memset(aTail, 0xFF, 0x10);
+        sub_82317F80((void*)pMatrix, aM);
+        CallVirt50ThenSub(*(char**)(p + 0x2A4));
+    }
+    *(unsigned char*)(p + 0x18C) = 1;
+    for (int i = 0; i < 16; i++)
+        ((float*)(p + 0x110))[i] = pMatrix[i];
 }
 
 extern const float g_fOne_820722DC;
@@ -819,5 +945,465 @@ void cDynamicBody_StepTimer_8248F210(char* pThis, unsigned int* pState)
             nStepMs = 0x10;
         g_nFrameCounter_82DE3EE4++;
         sub_82492118(pThis - 0x18, (float)nStepMs * g_fMsToSec_820722D0);
+    }
+}
+
+extern void sub_823178D0(void* pBody, const void* pArg); // retail 823178D0
+extern void sub_823179E8(void* pBody, const void* pArg); // retail 823179E8
+extern float g_f820722DC; // retail 820722DC (0.0f)
+
+// retail 82489828 - PROVISIONAL name (shared vtable slot 94): caches the vector at +0x160 and forwards it (w = 0) to the attached body
+// (+0x2A4) through 823178D0; the flag +0x46E records whether it was only cached (no attached body).
+void cDynamicBody_SetVector160_82489828(void* pThis, const float* pVec)
+{
+    char* p = (char*)pThis;
+    memcpy(p + 0x160, pVec, 16);
+    char bCached;
+    if (*(void**)(p + 0x2A4))
+    {
+        float v[4] = { pVec[0], pVec[1], pVec[2], g_f820722DC };
+        sub_823178D0(*(void**)(p + 0x2A4), v);
+        bCached = 0;
+    }
+    else
+    {
+        memcpy(p + 0x160, pVec, 16);
+        bCached = 1;
+    }
+    p[0x46E] = bCached;
+}
+
+// retail 824898D8 - PROVISIONAL name: as 82489828 for the vector at +0x150 (calls virtual +0x258 first; flag +0x46D; callee 823179E8).
+void cDynamicBody_SetVector150_824898D8(void* pThis, const float* pVec)
+{
+    char* p = (char*)pThis;
+    typedef void (*tVirtual258)(void* pThis);
+    (*(tVirtual258**)pThis)[0x258 / 4](pThis);
+    memcpy(p + 0x150, pVec, 16);
+    char bCached;
+    if (*(void**)(p + 0x2A4))
+    {
+        float v[4] = { pVec[0], pVec[1], pVec[2], g_f820722DC };
+        sub_823179E8(*(void**)(p + 0x2A4), v);
+        bCached = 0;
+    }
+    else
+    {
+        memcpy(p + 0x150, pVec, 16);
+        bCached = 1;
+    }
+    p[0x46D] = bCached;
+}
+
+// retail 824899A8 - PROVISIONAL name: forwards (arg, vec3 widened to w = 0) to virtual +0x33C.
+void cDynamicBody_Unknown824899A8(void* pThis, int nArg, const float* pVec)
+{
+    float v[4] = { pVec[0], pVec[1], pVec[2], g_f820722DC };
+    typedef void (*tVirtual33C)(void* pThis, int nArg, const float* pVec);
+    (*(tVirtual33C**)pThis)[0x33C / 4](pThis, nArg, v);
+}
+
+// retail 82489A28 - PROVISIONAL name: calls virtual +0x258, then virtual +0x340 with two vec3s widened to w = 0.
+void cDynamicBody_Unknown82489A28(void* pThis, const float* pA, const float* pB)
+{
+    typedef void (*tVirtual258)(void* pThis);
+    (*(tVirtual258**)pThis)[0x258 / 4](pThis);
+    float a[4] = { pA[0], pA[1], pA[2], g_f820722DC };
+    float b[4] = { pB[0], pB[1], pB[2], g_f820722DC };
+    typedef void (*tVirtual340)(void* pThis, const float* pA, const float* pB);
+    (*(tVirtual340**)pThis)[0x340 / 4](pThis, a, b);
+}
+
+// retail 82489B00 - PROVISIONAL name: forwards a vec3 widened to w = 0 to virtual +0x334.
+void cDynamicBody_Unknown82489B00(void* pThis, const float* pVec)
+{
+    float v[4] = { pVec[0], pVec[1], pVec[2], g_f820722DC };
+    typedef void (*tVirtual334)(void* pThis, const float* pVec);
+    (*(tVirtual334**)pThis)[0x334 / 4](pThis, v);
+}
+
+// retail 82489B80 - PROVISIONAL name: when a body is attached (+0x2A4), applies pVec + the vector at +0xE0 of its +0x50 sub-object through 823178D0.
+void cDynamicBody_Unknown82489B80(void* pThis, const float* pVec)
+{
+    char* pAttached = *(char**)((char*)pThis + 0x2A4);
+    if (pAttached)
+    {
+        float v[4];
+        memcpy(v, *(char**)(pAttached + 0x50) + 0xE0, 16);
+        v[0] = pVec[0] + v[0];
+        v[1] = pVec[1] + v[1];
+        v[2] = pVec[2] + v[2];
+        sub_823178D0(pAttached, v);
+    }
+}
+
+extern float g_af8306F480[4]; // retail 8306F480 (vector constant)
+
+// retail 82489CF8 - PROVISIONAL name: resets the cached vectors at +0x160 and +0x150 to 8306F480 and, when a body is attached (+0x2A4),
+// clears both its inputs (823179E8 / 823178D0) with the zero vector 83096700.
+void cDynamicBody_Unknown82489CF8(void* pThis)
+{
+    char* p = (char*)pThis;
+    memcpy(p + 0x160, g_af8306F480, 16);
+    memcpy(p + 0x150, p + 0x160, 16);
+    if (*(void**)(p + 0x2A4))
+    {
+        sub_823179E8(*(void**)(p + 0x2A4), g_af83096700);
+        sub_823178D0(*(void**)(p + 0x2A4), g_af83096700);
+    }
+}
+
+extern float g_af82C626B0[]; // retail 82C626B0 (float array; +0x10 = fill value)
+extern char sub_82296698(void* pHandle, void* pQuery);
+
+// retail 82486BF8 - PROVISIONAL name: when the world object (82DE3F3C) exists, builds a query {position from virtual 0x154 filled with
+// g_af82C626B0[4], radius = max component of (virtual 0x26C bounds[1] - bounds[0])} and stores the 82296698 result byte at +0x378.
+void cDynamicBody_UpdateQueryFlag_82486BF8(void* pThis)
+{
+    char* p = (char*)pThis;
+    void* pWorld = *(void**)0x82DE3F3C;
+    if (!pWorld)
+        return;
+    float fFill = g_af82C626B0[4];
+    float vPos[4];
+    vPos[0] = fFill; vPos[1] = fFill; vPos[2] = fFill;
+    (*(void (**)(void*, float*))(*(char**)p + 0x154))(pThis, vPos);
+    float __declspec(align(16)) vBounds[8];
+    memcpy(vBounds, g_af83096700, 16);
+    memcpy(vBounds + 4, g_af83096700, 16);
+    (*(void (**)(void*, float*))(*(char**)p + 0x26C))(pThis, vBounds);
+    float dx = vBounds[4] - vBounds[0];
+    float dy = vBounds[5] - vBounds[1];
+    float dz = vBounds[6] - vBounds[2];
+    float fMax = (dx - dy >= 0.0f) ? dx : dy;
+    fMax = (fMax - dz >= 0.0f) ? fMax : dz;
+    float q[8];
+    q[0] = vPos[0]; q[1] = vPos[1]; q[2] = vPos[2];
+    q[4] = fMax;
+    *(char*)(p + 0x378) = sub_82296698(*(void**)((char*)pWorld + 0x163C), q);
+}
+
+// retail 824889C0 - PROVISIONAL name: when flag +0xBB bit0 is set and a body is attached (+0x2A4), queries the bounds via virtual 0x268
+// and stores half the distance between the two corners (sqrt(dot) * 0.5) at +0x318.
+void cDynamicBody_UpdateHalfExtent_824889C0(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (!(*(unsigned char*)(p + 0xBB) & 1) || !*(void**)(p + 0x2A4))
+        return;
+    float __declspec(align(16)) vBounds[8];
+    memcpy(vBounds, g_af83096700, 16);
+    memcpy(vBounds + 4, g_af83096700, 16);
+    (*(void (**)(void*, float*))(*(char**)p + 0x268))(pThis, vBounds);
+    float dx = vBounds[4] - vBounds[0];
+    float dy = vBounds[5] - vBounds[1];
+    float dz = vBounds[6] - vBounds[2];
+    *(float*)(p + 0x318) = sqrtf(dx * dx + dy * dy + dz * dz) * g_f8207047C;
+}
+
+// retail 82487F30 - PROVISIONAL name: true when pOther (second argument) is within range of this body (squared distance between the two
+// virtual-0x154 positions < (82D7AFA4 + 820704A8)^2, other's position falling back to its +0x20 sub-object position), this body's
+// virtual-0xBC vector has squared length < 4.0 (820704AC), virtual 0x368 reports true and +0xC8 is zero.
+bool cDynamicBody_IsInRange_82487F30(void* pThis, void* pOther)
+{
+    char* pO = (char*)pOther;
+    float __declspec(align(16)) vThis[4];
+    float __declspec(align(16)) vOther[4];
+    vThis[0] = vThis[1] = vThis[2] = g_f820722DC;
+    void* pSub = pO + 0x20;
+    (*(void (**)(float*, void*))(*(char**)pSub + 0xC))(vOther, pSub); // fills vOther (hidden return buffer first)
+    (*(void (**)(void*, float*))(*(char**)pThis + 0x154))(pThis, vThis);
+    void* pTypeObj = pO + 0x34;
+    if ((*(char (**)(void*, int))(*(char**)pTypeObj + 4))(pTypeObj, *(int*)0x830747B4))
+        (*(void (**)(void*, float*))(*(char**)pOther + 0x154))(pOther, vOther);
+    float dx = vThis[0] - vOther[0];
+    float dy = vThis[1] - vOther[1];
+    float dz = vThis[2] - vOther[2];
+    float fDist = dx * dx + dy * dy + dz * dz;
+    float* pV = (*(float* (**)(void*))(*(char**)pThis + 0xBC))(pThis);
+    float fLimit = *(float*)0x82D7AFA4 + *(float*)0x820704A8;
+    fLimit = fLimit * fLimit;
+    float fLen = pV[0] * pV[0] + pV[1] * pV[1] + pV[2] * pV[2];
+    if (fDist < fLimit && fLen < *(float*)0x820704AC)
+    {
+        if ((*(char (**)(void*))(*(char**)pThis + 0x368))(pThis))
+            return *(int*)((char*)pThis + 0xC8) == 0;
+    }
+    return false;
+}
+
+// retail 82486800 (virtual slot 258 / +0x408 of the dynamic-body vtables): if virtual 0x410 reports true, runs virtual 0x238.
+void sub_82486800(void* pThis)
+{
+    if ((*(char (**)(void*))(*(char**)pThis + 0x410))(pThis))
+        (*(void (**)(void*))(*(char**)pThis + 0x238))(pThis);
+}
+
+// retail 82486A00: true when virtuals 0x2F4 and 0xF0 are false, flag +0xBB bit 0 is set, virtual 0x260 returns
+// non-null, the float at +0x33C is positive and virtual 0x2A4 (float) is at least 0.5f.
+bool sub_82486A00(void* pThis)
+{
+    char* p = (char*)pThis;
+    if ((*(char (**)(void*))(*(char**)p + 0x2F4))(pThis) == 0 && (*(char (**)(void*))(*(char**)p + 0xF0))(pThis) == 0 &&
+        (*(unsigned char*)(p + 0xBB) & 1) != 0 && (*(int (**)(void*))(*(char**)p + 0x260))(pThis) != 0 &&
+        *(float*)(p + 0x33C) > *(float*)0x820722DC &&
+        (*(float (**)(void*))(*(char**)p + 0x2A4))(pThis) >= *(float*)0x8207047C)
+        return true;
+    return false;
+}
+
+extern void sub_82140A40(void* pMgr, void* pEvent); // cAIEventManager::Post
+extern char* g_pAIEventMgr_82DE23A4;
+
+// retail 82486F30 - PROVISIONAL name: posts a cDamageEvent for the pending hit (handle +0x428, damage +0x464, position +0x440,
+// direction +0x450, ints +0x42C/+0x430/+0x460) when the event manager has room, then clears the pending-hit state.
+void sub_82486F30(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        cScriptHost* pSource = p ? (cScriptHost*)(p + 0x20) : 0;
+        int nAttacker = *(int*)(p + 0x428) ? *(int*)(p + 0x428) - 0x20 : 0;
+        cDamageEvent* pEvt = new cDamageEvent(pSource, nAttacker, *(float*)(p + 0x464), p + 0x440, p + 0x450,
+                                              *(int*)(p + 0x42C), *(int*)(p + 0x430), *(int*)(p + 0x460));
+        sub_82140A40(pMgr, pEvt);
+    }
+    *(float*)(p + 0x464) = *(float*)0x82C626C0;
+    *(int*)(p + 0x42C) = 0;
+    *(int*)(p + 0x430) = 0;
+    if (*(int*)(p + 0x428) != 0)
+    {
+        *(int*)(*(int*)(p + 0x424) + 4) = *(int*)(p + 0x420);
+        *(int*)(*(int*)(p + 0x420) + 8) = *(int*)(p + 0x424);
+    }
+    *(int*)(p + 0x428) = 0;
+    *(int*)(p + 0x46C) = 0;
+    *(float*)(p + 0x468) = *(float*)0x83071084;
+}
+
+// retail 82486DA8 - PROVISIONAL name: re-targets the handle at this+0x41C/+0x428 to the object (+0x20 node) at pSrc+0x68
+// (releasing the previous one through 82486F30 when it differs), then takes over pSrc's +0x80 (max into +0x42C), +0x78 (+0x430),
+// +0x70 (+0x460), the vectors at +0x10/+0x20 (to +0x440/+0x450), flags +0x46C and accumulates pSrc+0x60 into +0x464.
+void sub_82486DA8(void* pThis, void* pSrc)
+{
+    char* p = (char*)pThis;
+    char* s = (char*)pSrc;
+    if (*(int*)(p + 0x428) != 0 && *(int*)(p + 0x428) != 0x20 && *(int*)(s + 0x68) != 0 &&
+        *(int*)(s + 0x68) + 0x20 != *(int*)(p + 0x428))
+        sub_82486F30(pThis);
+    int nObj = *(int*)(s + 0x68);
+    if (nObj != 0)
+    {
+        int aTemp[4]; // stack notifier node (vtable 8207B734)
+        aTemp[0] = 0x8207B734;
+        int nNew = nObj + 0x20;
+        aTemp[3] = nNew;
+        if (nObj != -0x20)
+        {
+            aTemp[2] = nObj + 0x24;
+            aTemp[1] = *(int*)(nObj + 0x28);
+            *(int**)(nObj + 0x28) = aTemp;
+            *(int**)(aTemp[1] + 8) = aTemp;
+        }
+        if (*(int*)(p + 0x428) != 0)
+        {
+            *(int*)(*(int*)(p + 0x424) + 4) = *(int*)(p + 0x420);
+            *(int*)(*(int*)(p + 0x420) + 8) = *(int*)(p + 0x424);
+        }
+        *(int*)(p + 0x428) = aTemp[3];
+        if (aTemp[3] != 0)
+        {
+            *(int*)(p + 0x424) = nObj + 0x24;
+            *(int*)(p + 0x420) = *(int*)(nObj + 0x28);
+            *(int*)(nObj + 0x28) = (int)(p + 0x41C);
+            *(int*)(*(int*)(p + 0x420) + 8) = (int)(p + 0x41C);
+            if (aTemp[3] != 0)
+            {
+                *(int*)(aTemp[2] + 4) = aTemp[1];
+                *(int*)(aTemp[1] + 8) = aTemp[2];
+            }
+        }
+    }
+    if (*(int*)(p + 0x42C) < *(int*)(s + 0x80))
+        *(int*)(p + 0x42C) = *(int*)(s + 0x80);
+    *(int*)(p + 0x430) = *(int*)(s + 0x78);
+    *(int*)(p + 0x460) = *(int*)(s + 0x70);
+    for (int i = 0; i < 4; i++)
+    {
+        ((int*)(p + 0x440))[i] = ((int*)(s + 0x10))[i];
+        ((int*)(p + 0x450))[i] = ((int*)(s + 0x20))[i];
+    }
+    float f = *(float*)(s + 0x60);
+    p[0x46C] = 1;
+    *(float*)(p + 0x464) = f + *(float*)(p + 0x464);
+}
+
+extern char sub_82492B90(void* pM, void* pObj, float* pOut, int nFlag); // retail 82492B90
+// retail 824865E0 - PROVISIONAL name: when virtual 0x1A0 yields an object, queries 82492B90 for a vertical offset; on success
+// copies the 4x4 matrix pM to the stack, adds the offset to its translation Y and applies it through virtual 0x290 (returns true).
+// On failure applies the unmodified matrix through 0x290 and returns false.
+bool sub_824865E0(void* pThis, float* pM)
+{
+    char* p = (char*)pThis;
+    if ((*(void* (**)(void*))(*(char**)p + 0x1A0))(pThis) != 0)
+    {
+        float fOffset = *(float*)0x820722DC;
+        void* pObj = (*(void* (**)(void*))(*(char**)p + 0x1A0))(pThis);
+        if (sub_82492B90(pM, pObj, &fOffset, 0) == 0)
+        {
+            (*(void (**)(void*, float*))(*(char**)p + 0x290))(pThis, pM);
+        }
+        else
+        {
+            float m[16];
+            for (int i = 0; i < 16; i++)
+                m[i] = pM[i];
+            m[13] = m[13] + fOffset;
+            (*(void (**)(void*, float*))(*(char**)p + 0x290))(pThis, m);
+            return true;
+        }
+    }
+    return false;
+}
+
+// retail 82487820 - PROVISIONAL name: chain of virtual checks 0x3B0..0x3C0 over a query built by virtual 0x3AC; true only when
+// 0x3B0/0x3B8/0x3BC pass, 0x3B4 and 0x3C0 fail.
+bool sub_82487820(void* pThis, int a, int b, int c, int d, int e, int f)
+{
+    char* p = (char*)pThis;
+    char cFlag = (char)*(int*)0x82C626B0;
+    int nZero = 0;
+    float aVec[4];
+    aVec[0] = ((float*)0x8306F480)[0];
+    aVec[1] = ((float*)0x8306F480)[1];
+    aVec[2] = ((float*)0x8306F480)[2];
+    aVec[3] = *(float*)0x820722CC;
+    __declspec(align(16)) char aQuery[16];
+    (*(void (**)(void*, void*, int, int, int, int))(*(char**)p + 0x3AC))(aQuery, pThis, c, d, e, f);
+    if ((*(char (**)(void*, int, int, void*, int))(*(char**)p + 0x3B0))(pThis, a, b, aQuery, d) != 0 &&
+        (*(char (**)(void*, int, int, void*, int))(*(char**)p + 0x3B4))(pThis, a, b, aQuery, d) == 0 &&
+        (*(char (**)(void*, int, int, void*, int))(*(char**)p + 0x3B8))(pThis, a, b, aQuery, d) != 0 &&
+        (*(char (**)(void*, int, int, void*, int))(*(char**)p + 0x3BC))(pThis, a, b, aQuery, d) != 0)
+    {
+        if ((*(char (**)(void*, int, int, void*, int, float*, int*, char*))(*(char**)p + 0x3C0))(
+                pThis, a, b, aQuery, d, aVec, &nZero, &cFlag) == 0)
+            return true;
+    }
+    return false;
+}
+
+extern void SwitchOnToggle486D38(int* p); // retail 82486D38 (HandSmall32.cpp; migrate-only, declared here only)
+extern void sub_82395678(void* pThis);    // retail 82395678
+// retail 824862A8 - PROVISIONAL name: per-frame update of a dynamic body (called by cProp::TickUpdate and 824D16C0).
+void sub_824862A8(void* pThis, float fDt)
+{
+    char* p = (char*)pThis;
+    *(unsigned char*)(p + 0x3FB) = 0;
+    if ((*(char (**)(void*))(*(char**)p + 0x254))(pThis) == 0)
+        cDynamicBody_CacheCentre_824887B0(pThis);
+    if ((*(char (**)(void*))(*(char**)p + 0x408))(pThis) != 0)
+    {
+        cDynamicBody_UpdateQueryFlag_82486BF8(pThis);
+        SwitchOnToggle486D38((int*)pThis);
+    }
+    void* pSub = p + 0x2D0;
+    (*(void (**)(void*, float))(*(char**)pSub + 4))(pSub, fDt);
+    *(int*)(p + 0x330) = 0;
+    *(int*)(p + 0x334) = 0;
+    if ((*(unsigned char*)(p + 0xBB) & 1) != 0)
+        *(int*)(p + 0x188) = *(int*)(p + 0x188) + 1;
+    if (*(int*)(p + 0x170) != 0)
+        sub_82395678(pThis);
+    if ((*(unsigned char*)(p + 0xBB) & 1) != 0)
+    {
+        if ((*(char (**)(void*))(*(char**)p + 0x254))(pThis) == 0)
+        {
+            cDynamicBody_UpdateRangeFlag_82489298(pThis);
+            if (*(int*)(p + 0x358) != 0 && *(unsigned char*)(p + 0x370) != 0)
+                (*(void (**)(void*))(*(char**)p + 0x258))(pThis);
+        }
+        (*(void (**)(void*))(*(char**)p + 0x40C))(pThis);
+        (*(void (**)(void*))(*(char**)p + 0x3E0))(pThis);
+    }
+}
+
+// retail 82485520 - PROVISIONAL name: cDynamicBody's EnterPhysicalState override (vtable slot 6, +0x18; called by
+// cEquipment::EnterPhysicalState and cProp). Returns false (and sets the +0xBB bit 0 flag) when the base class cannot enter.
+bool sub_82485520(void* pThis)
+{
+    char* p = (char*)pThis;
+    cDynamicBody_FindEntryType_82488670(pThis, *(int*)(p + 0x170));
+    if ((*(unsigned char*)(p + 0xBB) & 1) == 0)
+    {
+        if (!((cNonGameBase*)pThis)->cNonGameBase::EnterPhysicalState())
+        {
+            *(unsigned char*)(p + 0xBB) |= 1;
+            return false;
+        }
+        (*(void (**)(void*))(*(char**)p + 0x204))(pThis);
+        cDynamicBody_UpdateHalfExtent_824889C0(pThis);
+        if (*(unsigned char*)(p + 0x46E) != 0)
+            (*(void (**)(void*, void*))(*(char**)p + 0x17C))(pThis, p + 0x160);
+        if (*(unsigned char*)(p + 0x46D) != 0)
+            (*(void (**)(void*, void*))(*(char**)p + 0x174))(pThis, p + 0x150);
+        cDynamicBody_CacheCentre_824887B0(pThis);
+        cDynamicBody_UpdateRangeFlag_82489298(pThis);
+        if (*(unsigned char*)(p + 0x46F) == 0)
+        {
+            float* pA = (float*)(p + 0x150);
+            float* pB = (float*)(p + 0x160);
+            float fLenA = pA[0] * pA[0] + pA[1] * pA[1] + pA[2] * pA[2];
+            if (fLenA <= *(float*)0x82070478)
+            {
+                float fLenB = pB[0] * pB[0] + pB[1] * pB[1] + pB[2] * pB[2];
+                if (fLenB <= *(float*)0x82070478)
+                    return true;
+            }
+        }
+        (*(void (**)(void*))(*(char**)p + 0x258))(pThis);
+    }
+    return true;
+}
+
+extern void sub_8298B5C8(void* pOwner, void* pEntry); // retail 8298B5C8 (middleware: adds the entry to the owner's list)
+extern void sub_8298B300(void* pOwner, void* pEntry); // retail 8298B300 (middleware: removes the entry)
+// retail 82485770 - PROVISIONAL name: registers (bEnable) or unregisters the listener entry at this+0x314 with the object returned
+// by virtual 0x260, tracking the state in +0x408.
+void sub_82485770(void* pThis, bool bEnable)
+{
+    char* p = (char*)pThis;
+    typedef void* (*tGetOwner)(void*);
+    tGetOwner fGetOwner = (tGetOwner)(*(void***)p)[0x260 / 4];
+    if (bEnable)
+    {
+        if (*(unsigned char*)(p + 0x408) == 0)
+        {
+            if (fGetOwner(pThis) != 0)
+            {
+                sub_8298B5C8(fGetOwner(pThis), p + 0x314);
+                *(unsigned char*)(p + 0x408) = bEnable;
+            }
+        }
+        return;
+    }
+    if (*(unsigned char*)(p + 0x408) != 0)
+    {
+        if (fGetOwner(pThis) != 0)
+        {
+            char* pOwner = (char*)fGetOwner(pThis);
+            int nCount = *(int*)(pOwner + 0xA4);
+            if (nCount > 0)
+            {
+                int nOff = 0;
+                do
+                {
+                    if (*(char**)(*(char**)(pOwner + 0xA0) + nOff) == p + 0x314)
+                        sub_8298B300(fGetOwner(pThis), p + 0x314);
+                    nCount--;
+                    nOff += 4;
+                } while (nCount != 0);
+            }
+        }
+        *(unsigned char*)(p + 0x408) = bEnable;
     }
 }

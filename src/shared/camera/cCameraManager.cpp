@@ -6,6 +6,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "fundamental/inplace.h"
+#include <math.h>
+#include <string.h>
 
 class cCameraManager
 {
@@ -234,3 +236,42 @@ void cCameraManager::OnMessage(char* pHandler, int* pMessage)
         sub_82284FA0(pHandler + 0x1C8);
     }
 }
+
+extern unsigned int g_nRenderIndex; // retail 82BA9060
+extern float g_f8207047C;           // retail 8207047C (0.5f)
+extern float g_f8206F070;           // retail 8206F070
+extern float g_f820708BC;           // retail 820708BC
+extern float g_f820722CC;           // retail 820722CC (1.0f)
+
+// retail 82285058 - PROVISIONAL name (sCameraSlot at manager+0x110, entries of 0x60 bytes at +0x10 indexed by the render index):
+// when the slot is in use and the render entry's state (+0x5C) is 3, copies its 4x4 view matrix (+0x10..+0x4F) to pOut, stores
+// its two extras (+0x54/+0x58 of the entry) at +0x70/+0x74, writes the entry's vertical FOV (+0x50) to *pFov and builds the
+// projection scales from tan(fov * 0.5 * k): out+0x54/+0x58 = entry +0x60/+0x64, then x scale, y scale, 1/x, 1/y scale.
+void sCameraSlot_GetRenderView_82285058(void* pSlot, void* pOut, float* pFov)
+{
+    char* pS = (char*)pSlot;
+    char* pO = (char*)pOut;
+    if (*(int*)pS == 0)
+        return;
+    char* pEntry = pS + g_nRenderIndex * 0x60;
+    if (*(int*)(pEntry + 0x5c) != 3)
+        return;
+    memcpy(pO, pEntry + 0x10, 0x40);
+    *(float*)(pO + 0x70) = *(float*)(pEntry + 0x54);
+    *(float*)(pO + 0x74) = *(float*)(pEntry + 0x58);
+    float fFov = *(float*)(pEntry + 0x50);
+    *pFov = fFov;
+    float fTan = (float)tan((double)(fFov * g_f8207047C * g_f8206F070));
+    float fY = fTan * g_f820708BC;
+    float fX = g_f82BAA498 * fY;
+    float fInvY = g_f820722CC / fY;
+    float fInvX = g_f820722CC / fX;
+    char* pEntry2 = pS + g_nRenderIndex * 0x60;
+    *(float*)(pO + 0x54) = *(float*)(pEntry2 + 0x60);
+    *(float*)(pO + 0x58) = *(float*)(pEntry2 + 0x64);
+    *(float*)(pO + 0x5c) = fX;
+    *(float*)(pO + 0x60) = fY;
+    *(float*)(pO + 0x64) = fInvX;
+    *(float*)(pO + 0x68) = fInvY;
+}
+

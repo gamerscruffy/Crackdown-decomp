@@ -5,6 +5,7 @@
 #include "rws/attributes.h"
 #include "fundamental/Vector.h"
 #include <ppcintrinsics.h>
+#include <math.h>
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cCamAnimEvent.h"
 
@@ -334,4 +335,338 @@ void cVirtualCamera::PlayBoxSpinAnim()
     SignedDelta(pAnim, *reinterpret_cast<float*>(p + 0x192C));
     typedef void (*tApply)(void*);
     (*reinterpret_cast<tApply*>(*reinterpret_cast<char**>(pAnim + 8) + 4))(pAnim);
+}
+
+extern float g_f820722DC;  // retail 820722DC (0.0f)
+extern float g_f820722CC;  // retail 820722CC (1.0f)
+extern float g_f82072738;  // retail 82072738 (radians-to-degrees factor)
+extern double g_d820EDB30; // retail 820EDB30 (wrap modulus)
+extern void sub_822973F8(float* pVec, void* pMtx); // retail 822973F8 (transforms the vector in place)
+
+extern double g_d820ED640; // retail 820ED640 (wrap modulus)
+
+// retail 8228D5D0 (PROVISIONAL name; free helper, 'this' unused): direction from pFrom-like vector pB to pA (a - b, VMX subtract) as yaw
+// (atan2 of x,z) in *pYaw and pitch (atan2 of y over the horizontal length) in *pPitch, scaled by 82072738 and wrapped with fmod by 820ED640.
+void cVirtualCamera_GetYawPitchBetween_8228D5D0(void* pUnused, const float* pA, const float* pB, float* pPitch, float* pYaw)
+{
+    float d[4];
+    for (int i = 0; i < 4; ++i)
+        d[i] = pA[i] - pB[i];
+    float x = d[0], z = d[2];
+    *pYaw = (float)atan2((double)x, (double)z);
+    *pPitch = (float)atan2((double)d[1], (double)sqrtf(z * z + x * x));
+    *pYaw = *pYaw * g_f82072738;
+    *pYaw = (float)fmod((double)*pYaw, g_d820ED640);
+    *pPitch = *pPitch * g_f82072738;
+    *pPitch = (float)fmod((double)*pPitch, g_d820ED640);
+}
+
+// retail 8228DC38 (PROVISIONAL name; free helper, 'this' unused): transforms the unit forward vector (0,0,1) by pMtx and returns its
+// heading (atan2 of x,z) in *pYaw and elevation (atan2 of y over the horizontal length) in *pPitch, both scaled by 82072738 and wrapped
+// with fmod by 820EDB30.
+void cVirtualCamera_GetYawPitch_8228DC38(void* pUnused, void* pMtx, float* pPitch, float* pYaw)
+{
+    float v[3];
+    v[0] = g_f820722DC;
+    v[1] = g_f820722DC;
+    v[2] = g_f820722CC;
+    sub_822973F8(v, pMtx);
+    float x = v[0], z = v[2];
+    *pYaw = (float)atan2((double)x, (double)z) * g_f82072738;
+    *pYaw = (float)fmod((double)*pYaw, g_d820EDB30);
+    *pPitch = (float)atan2((double)v[1], (double)sqrtf(z * z + x * x)) * g_f82072738;
+    *pPitch = (float)fmod((double)*pPitch, g_d820EDB30);
+}
+
+
+extern float g_f820EDB38;  // retail 820EDB38 (pitch scale)
+extern float g_f82BAE5D8;  // retail 82BAE5D8
+extern void sub_823C54D0(void* pGameManager, int nUnknown);
+
+// retail 8228DFE0 (PROVISIONAL name; flycam attach): if pObj is given, copies its 16 bytes at +0x30 to this+0x1AD0 and derives the
+// camera yaw (+0x1AC4) / pitch (+0x1AC0) from the vector at pObj+0x20; then switches to camera mode 0x12, remembering the previous mode.
+void cVirtualCamera_AttachFlycam_8228DFE0(cVirtualCamera* pThis, void* pObj, int nArg)
+{
+    char* p = (char*)pThis;
+    if (pObj)
+    {
+        char* o = (char*)pObj;
+        memcpy(p + 0x1AD0, o + 0x30, 16);
+        float v[4];
+        memcpy(v, o + 0x20, 16);
+        float x = v[0], z = v[2];
+        *(float*)(p + 0x1AC4) = (float)atan2((double)x, (double)z) * g_f82072738;
+        *(float*)(p + 0x1AC0) = (float)atan2((double)v[1], (double)sqrtf(z * z + x * x)) * g_f820EDB38;
+        *(float*)(p + 0x1AC8) = g_f82BAE5D8;
+    }
+    sub_823C54D0(*(void**)0x82DE27E4, nArg);
+    int nMode = *(int*)(p + 0x196C);
+    if (nMode != 0x12)
+        *(int*)(p + 0x1AEC) = nMode;
+    p[0x1AE8] = 1;
+    p[0x1AF0] = p[0x1A4];
+    sub_8228B440(pThis, 0x12);
+}
+
+extern char* sub_8240E880(int n);  // retail 8240E880
+extern void sub_8228E130(void* pFlyState); // retail 8228E130
+
+// retail 8228EAD8 (PROVISIONAL name; flycam update): leaves flycam mode when the controller object's virtual 3 reports true, otherwise
+// updates the flycam state at +0x1A80, optionally re-seeds its position from the debug object, then copies the 4x4 matrix to +0x110.
+void cVirtualCamera_UpdateFlycam_8228EAD8(cVirtualCamera* pThis)
+{
+    char* p = (char*)pThis;
+    char* pCtl = sub_8240E880(*(int*)0x82D94DD8);
+    if (p[0x1AE8] && pCtl)
+    {
+        typedef char (*Fn)(void*, int);
+        if ((*(Fn**)pCtl)[3](pCtl, *(int*)0x82D94DC0))
+        {
+            sub_8228B440(pThis, *(int*)(p + 0x1AEC));
+            sub_823C54D0(*(void**)0x82DE27E4, 1);
+            return;
+        }
+    }
+    char* pState = p + 0x1A80;
+    sub_8228E130(pState);
+    if (*(unsigned char*)0x82DE2686)
+    {
+        char* pObj = *(char**)0x82DE2680;
+        float v[4];
+        v[0] = v[1] = v[2] = g_f820722DC;
+        memcpy(v, pObj + 0x10, 16);
+        if (pObj[0x21])
+            pObj[0x21] = 0;
+        *(float*)(pState + 0x30) = v[0];
+        *(float*)(pState + 0x34) = v[1];
+        *(float*)(pState + 0x38) = v[2];
+    }
+    memcpy(p + 0x110, pState, 0x40);
+}
+
+extern float g_f820ED650;     // retail 820ED650 (fill constant)
+extern char g_a82BAE600[];    // retail 82BAE600 (constant block passed to the 0xC query)
+
+// retail 8228FE58 - PROVISIONAL name: queries the helper object (pObj virtual 0x260 -> +0x14, virtual slot 3 with 0.0f / 82BAE600 / out[8]),
+// returns the largest |component| of (out[4..7] - out[0..3]) when pObj virtual 0x36C == 4, else 0.0f; 0.0f when there is no helper.
+float cVirtualCamera_GetMaxExtent_8228FE58(void* pThis, void* pObj)
+{
+    void* pHelper = (*(void* (**)(void*))(*(char**)pObj + 0x260))(pObj);
+    if (!pHelper)
+        return g_f820722DC;
+    float __declspec(align(16)) v[8];
+    for (int i = 0; i < 8; i++)
+        v[i] = g_f820ED650;
+    void* pInner = *(void**)((char*)pHelper + 0x14);
+    (*(void (**)(void*, float, void*, void*))(*(char**)pInner + 0xC))(pInner, g_f820722DC, g_a82BAE600, v);
+    float dx = v[4] - v[0];
+    float dy = v[5] - v[1];
+    float dz = v[6] - v[2];
+    float fMax = fabsf(dy) < fabsf(dx) ? fabsf(dx) : fabsf(dy);
+    if (fabsf(dz) <= fMax)
+        ;
+    else
+        fMax = fabsf(dz);
+    float fRet = fMax;
+    if ((*(int (**)(void*))(*(char**)pObj + 0x36C))(pObj) != 4)
+        fRet = g_f820722DC;
+    return fRet;
+}
+
+extern float g_f820722CC;    // retail 820722CC (1.0f)
+extern void sub_82378C60(float* pVec, float* pOut, int nFlag, void* pMtx);
+
+// retail 82292C00 - PROVISIONAL name: when the attached target (+0x1D50) exists, copies its matrix (virtual 0x150) to +0x19F0,
+// transforms the offset (+0x1D30..0x1D38, w=1) by it via 82378C60, then publishes the matrix to +0x110 with the translation at +0x140.
+void cVirtualCamera_UpdateTargetMatrix_82292C00(void* pThis)
+{
+    char* p = (char*)pThis;
+    void* pTarget = *(void**)(p + 0x1D50);
+    if (!pTarget)
+        return;
+    float __declspec(align(16)) v[4];
+    v[3] = g_f820722CC;
+    v[0] = *(float*)(p + 0x1D30);
+    v[1] = *(float*)(p + 0x1D34);
+    v[2] = *(float*)(p + 0x1D38);
+    void* pMtx = (*(void* (**)(void*))(*(char**)pTarget + 0x150))(pTarget);
+    memcpy(p + 0x19F0, pMtx, 0x40);
+    sub_82378C60(v, v, 1, p + 0x19F0);
+    memcpy(p + 0x110, p + 0x19F0, 0x40);
+    *(float*)(p + 0x140) = v[0];
+    *(float*)(p + 0x144) = v[1];
+    *(float*)(p + 0x148) = v[2];
+}
+
+// retail 82284170 - PROVISIONAL name: pOut = pos(+0x140) + row(+0x110) * f(+0x19B4) + row(+0x120) * f(+0x19B8), all 4 lanes.
+void cVirtualCamera_GetOffsetPoint_82284170(float* pOut, void* pThis)
+{
+    char* p = (char*)pThis;
+    float fA = *(float*)(p + 0x19B4);
+    float fB = *(float*)(p + 0x19B8);
+    const float* pPos = (const float*)(p + 0x140);
+    const float* pRowA = (const float*)(p + 0x110);
+    const float* pRowB = (const float*)(p + 0x120);
+    for (int i = 0; i < 4; i++)
+        pOut[i] = pPos[i] + pRowA[i] * fA + pRowB[i] * fB;
+}
+
+// retail 82292D10 PROVISIONAL name: builds the look-at frame at this+0x110 (rows X, Z', D, P) from the target object's
+// virtual 0x150 transform (+0x30) plus the offsets at this+0x1D40/0x1D30; a degenerate (near-zero) vector is left unnormalized.
+void cVirtualCamera_BuildLookAtMatrix_82292D10(void* pThis)
+{
+    char* p = (char*)pThis;
+    void* pTarget = *(void**)(p + 0x1D50);
+    if (pTarget == 0)
+        return;
+    float fThreshold = *(float*)0x82070428;
+    float fOne = *(float*)0x820722CC;
+    float fZero = *(float*)0x820722DC;
+
+    char* pXf = (*(char* (**)(void*))(*(char**)pTarget + 0x150))(pTarget);
+    float* pOff1 = (float*)(p + 0x1D40);
+    float* pOff2 = (float*)(p + 0x1D30);
+    float vP[3], vD[3], vR[3], vC[3], vX[3], vY[3];
+    float vA[3];
+    for (int i = 0; i < 3; i++)
+    {
+        vA[i] = ((float*)(pXf + 0x30))[i] + pOff1[i];
+        vP[i] = vA[i] + pOff2[i];
+        vD[i] = vA[i] - vP[i];
+    }
+    float fDot = vD[0] * vD[0] + vD[1] * vD[1] + vD[2] * vD[2];
+    if (fabsf(fDot) > fThreshold)
+    {
+        float fInv = fOne / sqrtf(fDot);
+        vD[0] *= fInv; vD[1] *= fInv; vD[2] *= fInv;
+    }
+
+    vR[0] = *(float*)0x82BAE5D8;
+    vR[1] = *(float*)0x82BAE5DC;
+    vR[2] = *(float*)0x82BAE5D8;
+    vC[0] = vD[1] * vR[2] - vD[2] * vR[1];
+    vC[1] = vD[2] * vR[0] - vD[0] * vR[2];
+    vC[2] = vD[0] * vR[1] - vD[1] * vR[0];
+    vX[0] = -vC[0]; vX[1] = -vC[1]; vX[2] = -vC[2];
+    fDot = vX[0] * vX[0] + vX[1] * vX[1] + vX[2] * vX[2];
+    if (fabsf(fDot) > fThreshold)
+    {
+        float fInv = fOne / sqrtf(fDot);
+        vX[0] *= fInv; vX[1] *= fInv; vX[2] *= fInv;
+    }
+
+    vY[0] = vX[1] * vD[2] - vX[2] * vD[1];
+    vY[1] = vX[2] * vD[0] - vX[0] * vD[2];
+    vY[2] = vX[0] * vD[1] - vX[1] * vD[0];
+    vY[0] = -vY[0]; vY[1] = -vY[1]; vY[2] = -vY[2];
+    fDot = vY[0] * vY[0] + vY[1] * vY[1] + vY[2] * vY[2];
+    if (fabsf(fDot) > fThreshold)
+    {
+        float fInv = fOne / sqrtf(fDot);
+        vY[0] *= fInv; vY[1] *= fInv; vY[2] *= fInv;
+    }
+
+    float* pM = (float*)(p + 0x110);
+    pM[0] = fOne;  pM[1] = fZero; pM[2] = fZero;
+    pM[4] = fZero; pM[5] = fOne;  pM[6] = fZero;
+    pM[8] = fZero; pM[9] = fZero; pM[10] = fOne;
+    pM[12] = fZero; pM[13] = fZero; pM[14] = fZero;
+    pM[12] = vP[0]; pM[13] = vP[1]; pM[14] = vP[2];
+    pM[8] = vD[0];  pM[9] = vD[1];  pM[10] = vD[2];
+    pM[0] = vX[0];  pM[1] = vX[1];  pM[2] = vX[2];
+    pM[4] = vY[0];  pM[5] = vY[1];  pM[6] = vY[2];
+}
+
+// retail 822928F0 PROVISIONAL name: same look-at frame as 82292D10 but from an explicit position and target (rows X, Y', D, pos),
+// then sub_8228B440(pThis, 0xE).
+void cVirtualCamera_SetLookAt_822928F0(cVirtualCamera* pThis, const float* pPos, const float* pTarget)
+{
+    char* p = (char*)pThis;
+    float fThreshold = *(float*)0x82070428;
+    float fOne = *(float*)0x820722CC;
+    float fZero = *(float*)0x820722DC;
+    float vD[3], vR[3], vC[3], vX[3], vY[3];
+    vD[0] = pTarget[0] - pPos[0];
+    vD[1] = pTarget[1] - pPos[1];
+    vD[2] = pTarget[2] - pPos[2];
+    float fDot = vD[0] * vD[0] + vD[1] * vD[1] + vD[2] * vD[2];
+    if (fabsf(fDot) > fThreshold)
+    {
+        float fInv = fOne / sqrtf(fDot);
+        vD[0] *= fInv; vD[1] *= fInv; vD[2] *= fInv;
+    }
+    vR[0] = *(float*)0x82BAE5D8;
+    vR[1] = *(float*)0x82BAE5DC;
+    vR[2] = *(float*)0x82BAE5D8;
+    vC[0] = vD[1] * vR[2] - vD[2] * vR[1];
+    vC[1] = vD[2] * vR[0] - vD[0] * vR[2];
+    vC[2] = vD[0] * vR[1] - vD[1] * vR[0];
+    vX[0] = -vC[0]; vX[1] = -vC[1]; vX[2] = -vC[2];
+    fDot = vX[0] * vX[0] + vX[1] * vX[1] + vX[2] * vX[2];
+    if (fabsf(fDot) > fThreshold)
+    {
+        float fInv = fOne / sqrtf(fDot);
+        vX[0] *= fInv; vX[1] *= fInv; vX[2] *= fInv;
+    }
+    vY[0] = vX[1] * vD[2] - vX[2] * vD[1];
+    vY[1] = vX[2] * vD[0] - vX[0] * vD[2];
+    vY[2] = vX[0] * vD[1] - vX[1] * vD[0];
+    vY[0] = -vY[0]; vY[1] = -vY[1]; vY[2] = -vY[2];
+    fDot = vY[0] * vY[0] + vY[1] * vY[1] + vY[2] * vY[2];
+    if (fabsf(fDot) > fThreshold)
+    {
+        float fInv = fOne / sqrtf(fDot);
+        vY[0] *= fInv; vY[1] *= fInv; vY[2] *= fInv;
+    }
+
+    float* pM = (float*)(p + 0x110);
+    pM[0] = fOne;  pM[1] = fZero; pM[2] = fZero;
+    pM[4] = fZero; pM[5] = fOne;  pM[6] = fZero;
+    pM[8] = fZero; pM[9] = fZero; pM[10] = fOne;
+    pM[12] = pPos[0]; pM[13] = pPos[1]; pM[14] = pPos[2];
+    pM[8] = vD[0]; pM[9] = vD[1]; pM[10] = vD[2];
+    pM[0] = vX[0]; pM[1] = vX[1]; pM[2] = vX[2];
+    pM[4] = vY[0]; pM[5] = vY[1]; pM[6] = vY[2];
+    sub_8228B440(pThis, 0xE);
+}
+
+// retail 8228B598 (cVirtualCamera). Re-targets the camera's linked handle at this+0x1D64: unlinks the new
+// target's own node (pTarget+0x20, null when pTarget is null), unlinks the previous one, links the new one into
+// the camera's list, then raises change flag 0x16 with a stack-built notifier node (vtable 820E5958).
+void sub_8228B598(void* pThis, void* pTarget)
+{
+    int* p = (int*)pThis;
+    int nNew = (int)pTarget + 0x20;
+    int nLinkA = 0;
+    int nLinkB = 0;
+    void* pTemp[3];
+    if (pTarget == 0)
+        nNew = 0;
+    if (nNew != 0)
+    {
+        nLinkA = nNew + 4;
+        nLinkB = *(int*)(nNew + 8);
+        *(void***)(nNew + 8) = pTemp;
+        *(void***)(nLinkB + 8) = pTemp;
+    }
+    if (p[0x1D70 / 4] != 0)
+    {
+        *(int*)(p[0x1D6C / 4] + 4) = p[0x1D68 / 4];
+        *(int*)(p[0x1D68 / 4] + 8) = p[0x1D6C / 4];
+    }
+    p[0x1D70 / 4] = nNew;
+    if (nNew != 0)
+    {
+        p[0x1D6C / 4] = nNew + 4;
+        p[0x1D68 / 4] = *(int*)(nNew + 8);
+        *(int*)(nNew + 8) = (int)pThis + 0x1D64;
+        *(int*)(p[0x1D68 / 4] + 8) = (int)pThis + 0x1D64;
+        if (nNew != 0)
+        {
+            *(int*)(nLinkA + 4) = nLinkB;
+            *(int*)(nLinkB + 8) = nLinkA;
+        }
+    }
+    pTemp[0] = (void*)0x820E5958;
+    sub_8228BAB8((cVirtualCamera*)pThis, 0x16);
 }

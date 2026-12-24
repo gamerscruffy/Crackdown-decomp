@@ -2172,6 +2172,35 @@ bool cAnimRequest5Actions::PlayRequestA(cCharacterAnimation* pAnim, sAnimActionA
     return false;
 }
 
+// retail 822429F0 PROVISIONAL name
+void cAnimRequest5Actions::Unknown822429F0(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    bool bHandled;
+    int nBase;
+    if (args.m_nUnknown04 == 6)
+        nBase = 0x961;
+    else if (args.m_nUnknown04 == 7)
+        nBase = 0x965;
+    else if (args.m_nUnknown04 == 8)
+        nBase = 0x969;
+    else
+        return;
+    if (pAnim->m_nUnknown3C == 1)
+    {
+        PlayPair(pAnim, nBase, nBase + 2, 0);
+        bHandled = true;
+    }
+    else if (pAnim->m_nUnknown3C == 2)
+    {
+        PlayPair(pAnim, nBase + 1, nBase + 3, 0);
+        bHandled = true;
+    }
+    else
+        bHandled = false;
+    if (bHandled)
+        args.m_nUnknown04 = -1;
+}
+
 // retail 8223F6B0
 void cAnimRequest3Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
 {

@@ -5,6 +5,8 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "cCharacterPickup.h"
+#include "fundamental/Matrix.h"
+#include <math.h>
 
 class cStarPickup
 {
@@ -99,6 +101,37 @@ void* cStarPickup_Ctor_8247E0B8(void* pThis)
     *(int*)(p + 0x1d0) = 0;
     *(char*)(p + 0x1d4) = (char)0xff;
     return pThis;
+}
+
+extern float sub_8254C568();             // retail 8254C568 (frame time)
+extern void sub_8247D8E0(char* p);       // retail 8247D8E0 (cPhantomBody.cpp)
+extern void sub_82392140(void* pThis);   // retail 82392140 (cNonGameBase::Unknown82392140)
+extern float g_f820ED5EC;                // retail 820ED5EC
+extern double g_d820ED488;               // retail 820ED488
+extern float g_f820704F4;                // retail 820704F4
+extern float g_f820ED468;                // retail 820ED468
+
+// retail 8247E350 - cStarPickup update (vtable 820AFF10 slot 21; PROVISIONAL name): spins the model matrix at +0x110 about the axis at +0x1F0,
+// advances the bob phase at +0x1E0 (wrapped with fmod), moves the position along Y by the change in bob offset (+0x1DC) through virtual 0xA4,
+// then refreshes the phantom body (8247D8E0) and, when +0x1C0 is set, runs 82392140.
+void cStarPickup_Update_8247E350(void* pThis, float fTime)
+{
+    char* p = (char*)pThis;
+    float fRate = *(float*)(p + 0x1e4) * g_f820ED5EC;
+    ((Fun_Runtime::Mtx*)(p + 0x110))->RotatePre(*(Fun_Runtime::Vec3*)(p + 0x1f0), sub_8254C568() * fRate);
+    float fPhase = (float)fmod((double)(sub_8254C568() * *(float*)(p + 0x200) * g_f820704F4 + *(float*)(p + 0x1e0)), g_d820ED488);
+    *(float*)(p + 0x1e0) = fPhase;
+    float fBob = *(float*)(p + 0x204) * (float)cos((double)fPhase) * g_f820ED468;
+    float fDelta = fBob - *(float*)(p + 0x1dc);
+    float vPos[4];
+    void* pSub = p + 0x20;
+    ((void (*)(void*, void*))(*(void***)pSub)[0xC / 4])(vPos, pSub);
+    vPos[1] += fDelta;
+    ((void (*)(void*, void*))(*(void***)p)[0xA4 / 4])(p, vPos);
+    *(float*)(p + 0x1dc) = fBob;
+    sub_8247D8E0(p);
+    if (*(unsigned char*)(p + 0x1c0) != 0)
+        sub_82392140(p);
 }
 
 // PROVISIONAL name: the cStarPickup prototype (vtable 820B00F8, slot 1).

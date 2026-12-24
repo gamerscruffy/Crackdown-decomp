@@ -42,6 +42,7 @@ public:
     virtual void OnUncompress(void* pStream);
     virtual void IF2Slot4() = 0;
     virtual void IF2Slot5() = 0;
+    void Unknown82200588(); // retail 82200588 PROVISIONAL name (slot 2 default OnCompress body, called by the cMission thunk 82201650): enters the current state
     void Unknown82200680(); // retail 82200680 PROVISIONAL name (slot 3 default, called by the cMission thunk 82201698): leaves the current state
     int m_nCompressState; // +0x20 (cBaseMission +0x20) PROVISIONAL name: IsCompressed tests it against 2
 };
@@ -50,6 +51,9 @@ class cBaseMission : public cScriptHost, public cMissionIF2, public cMissionSave
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 821FF2B8
+    bool Unknown82200458(float fMargin); // retail 82200458 PROVISIONAL name: tests the player-side object returned by 82200370 against this mission's radius (+0x50) and height band (+0x44/+0x54)
+    void Unknown82200198(); // retail 82200198 PROVISIONAL name (non-virtual here: the vtable slot is not modelled)
+    void Unknown82200278(int nArg); // retail 82200278 PROVISIONAL name (primary vtable slot 34, +0x88; the slot is not modelled, so this is non-virtual here)
 
     cBaseMission(int nUnknown28, const char* pInfoName); // retail 821FF868
 

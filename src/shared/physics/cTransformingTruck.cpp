@@ -259,3 +259,40 @@ char* cTransformingTruck_Ctor_824BDBA0(void* pMem, GOM::cObjectPrototype* pProto
     *(char**)(pThis + 0x54DC) = pNew;
     return pThis;
 }
+
+extern void sub_824E1910(void* pThis, float fValue); // retail 824E1910 (cWheelGroup.cpp)
+extern void sub_824C9770(void* pUnused, void** ppLights, int nUnused, unsigned char nCount, float fValue); // retail 824C9770 (cLandVehicle.cpp)
+
+static inline void cTransformingTruck_SetEffectFloats(char* pEffect, float fValue)
+{
+    if (pEffect != 0)
+    {
+        *(float*)(pEffect + 0x7C) = fValue;
+        *(float*)(pEffect + 0x80) = fValue;
+        *(float*)(pEffect + 0x84) = fValue;
+        *(float*)(pEffect + 0x88) = fValue;
+    }
+}
+
+// retail 824C09D0 (vtable slot 115 of the 820B7838 table, PROVISIONAL name): same as the cTransformingCar 824BB778 with the truck's
+// offsets: base call (824E1910), the four floats at +0x7C..+0x88 of each non-null effect, then 10 lights at +0x1DF0 and 6 at +0x1E18.
+void cTransformingTruck_SetIntensity_824C09D0(void* pThis, float fValue)
+{
+    char* p = (char*)pThis;
+    sub_824E1910(pThis, fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1EB0), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1DCC), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1EB4), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1DD4), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1EB8), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1DDC), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1EBC), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1DE4), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1EC0), fValue);
+    cTransformingTruck_SetEffectFloats(*(char**)(p + 0x1DEC), fValue);
+    char** ppEffect = *(char***)(p + 0x1EAC);
+    if (ppEffect != 0)
+        cTransformingTruck_SetEffectFloats(*ppEffect, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1DF0), 0, 10, fValue);
+    sub_824C9770(pThis, (void**)(p + 0x1E18), 0, 6, fValue);
+}

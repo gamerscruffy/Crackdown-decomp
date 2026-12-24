@@ -18,6 +18,9 @@ class cScriptHost;
 class cAiTargetStack
 {
 public:
+    // retail 821F2AD8, PROVISIONAL name: deactivates the current target info, drops its reference, pops it and
+    // re-activates the one below.
+    void PopTargetInfo();
     // retail 821F2BB8, PROVISIONAL name: the info whose RetTarget (slot +0x4C) is pTarget, or 0.
     cAiTargetInfo* FindTargetInfo(cScriptHost* pTarget);
     // retail 821F2C40, PROVISIONAL name (RuffKing's CreateObjectTargetInfo counterpart): a new cAiTargetPositionInfo at

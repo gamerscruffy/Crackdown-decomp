@@ -41,6 +41,7 @@ public:
     virtual void IF2Slot5(); // pure in cBaseMission (not decompiled)
 
     void Unknown82201348(); // retail 82201348 PROVISIONAL name (destructor body, called by derived mission dtors)
+    void Unknown82201760(int nA, int nB); // retail 82201760 PROVISIONAL name (vtable slot 63; non-virtual here)
     void UpdateSpawning(); // retail 82201CC0 PROVISIONAL name: spawns one entry per call, then sets compress state 2
     void SetGraphName(const char* pName); // retail 82201510 (script name)
     // Script "AddSpawnInfo" / "AddSpawnInfoWithEquipment": both return the new entry's index.

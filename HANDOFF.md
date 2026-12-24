@@ -1,9 +1,6 @@
-# HANDOFF (S177)
-Status: 5273 functional / 13448 matched / 9738 todo (final build work/build_final.txt: 14716 match, 5170 diff, links clean).
-Registered names must equal the C++ symbol (`sub_ADDR` free fns, `Class::Method` members). `reg.py` and `work/nbr2.py` take bare hex addresses without the 0x prefix.
-Key lesson: unmodelled callees/bases/globals are NOT blockers (extern sub_ADDR + raw offsets); only an unevidenced OWNER file blocks. String hits in work/nbr5ev.txt are unreliable (may lie past the function).
-Done S177: 300-1500 B tiers (work/nbr3.py/nbr4.py/nbr5.py), hash-tail family, script ExposeMethods_ADDR (hinged/prismatic/spinning), inventory/prop/explosion/cGameManager::HandleEvents, many ctors/dtors; BLOCKED.md pruned.
-Check at link: sub_82219C80 arity (7 vs 5), sub_82481BB8, 8245B4A0 sig, Add_82690470/Remove_82690538 sig, sub_82551D30 args, sub_8247D4A0 1-arg vs 2-arg, in-function extern g_Idx_82DE2708.
-Out-of-address-order defs to tidy: cNavNodeXml, cPopulationManager 82513CA8, XL_cSessionSearch 82426700, ST_cFile 8256EE28.
-Next family: work/nbr5.txt (276 candidates, 100-900 B) triage via vtable membership (work/vs.py + tools/xref.py); skip owner-unevidenced std/D3D/Xui.
-Recipe: nbr2/nbr5 -> fn.py -> write in owner file -> compile_one.py -> reg.py -> runbuild.py --all --update > work/build_X.txt (bg, tail -3).
+# HANDOFF (S200 wrap-up)
+Status: green build (build_s200: 14726 match / 5304 diff); functions.csv 13458 matched / 5408 functional / 9593 todo. VMX/float scans (fpscan3/fpscan1 over 82100000-82900000) are exhausted; remaining hits are middleware/unowned (see docs/BLOCKED.md).
+Done this stretch: cLandVehicle.cpp (824C2xxx-824D0xxx, matrix-slot copy family 824C2D28/2FE8/32A8/3568, light-bind/poll), cDynamicBody.cpp (82485xxx-82488xxx tick/EnterPhysicalState/damage-event 82486F30), cBody.cpp classifiers, cVirtualCamera/cCameraManager/cTransformingCar/cStarPickup/cWeapon/cPopulationManager/cBillboard/cExplosionEffectManager float fns.
+Recipe: tools/todo.py LO HI | awk '$2+0<=450' -> fn.py -> dis.py -> write in owner file (work/ownmap.py LO HI shows which src file owns an address range) -> compile_one.py -> work/reg.py ADDR=Name -> runbuild.py --all --update > work/build_X.txt.
+Next family: non-float small todo with evidenced owner: replay-parser family, weapon classes (cCWFirearm 823580B8-823616B8, 823592C0 slot-lookup fn), cHWProjectile; skip Havok glue 8248A708-8248F000 and 8248AE10 callers (BLOCKED).
+Unowned/migrate-only files must not receive new functions (docs/MIGRATE_ONLY.txt).

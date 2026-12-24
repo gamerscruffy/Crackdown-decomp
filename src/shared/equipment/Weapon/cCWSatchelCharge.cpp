@@ -25,6 +25,7 @@ public:
 public:
     Fun_Runtime::RetVal Term(); // retail 8235F138
     void Unknown8235E880(); // retail 8235E880 - PROVISIONAL name: checksum accumulate
+    void Unknown8235E958(float fTime); // retail 8235E958 - PROVISIONAL name: tick + light blink (vtable slot 22; non-virtual here)
 };
 
 Fun_Runtime::cClass* cCWSatchelCharge::StaticCreateClass()
@@ -93,6 +94,50 @@ void cCWSatchelCharge::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
+// retail 8235E5E0: constructor body (raw-offset form: the base chain is unmodelled). Runs the cGrenade base ctor, stores the
+// vtables of the primary and secondary bases, then initialises the +0x5C0..0x5FF matrix block and the trailing fields.
+extern void sub_82363460(void* pThis); // retail 82363460 (cGrenade base ctor)
+extern char Vtbl_8209A3F8[], Vtbl_8209A94C[], Vtbl_8209A964[], Vtbl_8209A97C[], Vtbl_8209A984[];
+extern char Vtbl_8209A99C[], Vtbl_8209A9A8[], Vtbl_8209A9DC[], Vtbl_8209A9E8[];
+extern char Vtbl_8207C66C[];
+extern char g_Const_82C3E430[16], g_Const_82C3E440[16], g_Const_82C3E450[16], g_Const_82C3E460[16];
+
+void sub_8235E5E0(void* pThis)
+{
+    int* q = (int*)pThis;
+    char* p = (char*)pThis;
+    sub_82363460(pThis);
+    q[0x16D] = 0;
+    q[0x16C] = (int)Vtbl_8207C66C;
+    p[0x5B8] = 0;
+    p[0x5B9] = 0;
+    q[0] = (int)Vtbl_8209A3F8;
+    *(short*)(p + 0x5BA) = 0;
+    q[6] = (int)Vtbl_8209A94C;
+    q[8] = (int)Vtbl_8209A964;
+    q[0xD] = (int)Vtbl_8209A97C;
+    q[0x10] = (int)Vtbl_8209A984;
+    q[0x68] = (int)Vtbl_8209A99C;
+    q[0xB4] = (int)Vtbl_8209A9A8;
+    q[0xC5] = (int)Vtbl_8209A9DC;
+    q[0x16C] = (int)Vtbl_8209A9E8;
+    q[0x170] = 0x3F800000; q[0x171] = 0; q[0x172] = 0;
+    q[0x174] = 0; q[0x175] = 0x3F800000; q[0x176] = 0;
+    q[0x178] = 0; q[0x179] = 0; q[0x17A] = 0x3F800000;
+    q[0x17C] = 0; q[0x17D] = 0; q[0x17E] = 0;
+    q[0x180] = 0; q[0x181] = 0; q[0x182] = 0; q[0x183] = 0;
+    q[0x184] = 0x3F800000; q[0x185] = 0; q[0x186] = 0;
+    q[0x188] = 0; q[0x189] = 0x3F800000; q[0x18A] = 0;
+    q[0x18C] = 0; q[0x18D] = 0; q[0x18E] = 0x3F800000;
+    q[0x190] = 0; q[0x191] = 0; q[0x192] = 0;
+    q[0x194] = -1; q[0x195] = 0x3F000000; q[0x196] = 0;
+    memcpy((void*)((unsigned)(q + 0x170) & ~15u), g_Const_82C3E430, 16);
+    memcpy((void*)((unsigned)(q + 0x174) & ~15u), g_Const_82C3E440, 16);
+    memcpy((void*)((unsigned)(q + 0x178) & ~15u), g_Const_82C3E450, 16);
+    memcpy((void*)((unsigned)(q + 0x17C) & ~15u), g_Const_82C3E460, 16);
+    p[0x5A0] = 4;
+}
+
 extern void sub_82353E70(void* pThis, float fTime);
 extern void sub_824887B0(void* pThis);
 
@@ -118,6 +163,36 @@ void cCWSatchelCharge::TickUpdate(float fTime)
         typedef void (*tVirtual170)(cCWSatchelCharge* pThis);
         (*reinterpret_cast<tVirtual170**>(this))[0x170 / 4](this);
         sub_824887B0(this);
+    }
+}
+
+extern float Glob_83071084; // retail 83071084
+extern float g_f820722DC;   // retail 820722DC
+extern double sub_82AB8200(float fA, float fB); // retail 82AB8200 (fmod-style)
+extern void sub_82362630(void* pThis); // retail 82362630 (cGrenade)
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
+extern void sub_825B90F8(void* pObj, int nArg); // retail 825B90F8
+
+// retail 8235E958 - PROVISIONAL name: base tick, then blinks the light (+0x600) with period +0x654.
+void cCWSatchelCharge::Unknown8235E958(float fTime)
+{
+    char* p = (char*)this;
+    sub_82353E70(this, fTime);
+    sub_82362630(this);
+    void* pLight = *(void**)(p + 0x600);
+    if (pLight)
+    {
+        float fPeriod = *(float*)(p + 0x654);
+        int nOn;
+        if ((float)sub_82AB8200(Glob_83071084, fPeriod) < fPeriod * 0.5)
+        {
+            if (*(char*)((char*)pLight + 0x7D) == 0)
+                sub_82257E20(*(int*)(p + 0x184), 0xC, g_f820722DC, 0);
+            nOn = 1;
+        }
+        else
+            nOn = 0;
+        sub_825B90F8(pLight, nOn);
     }
 }
 

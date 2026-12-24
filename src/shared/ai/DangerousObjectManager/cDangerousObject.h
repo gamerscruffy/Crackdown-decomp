@@ -35,6 +35,10 @@ public:
     // object's vslot +0x3C8, refreshed when older than 1000 ms; true when there is no object or the asker has no valid side.
     bool CanBeUsedBy(cNonGameBase* pAsker);
 
+    // retail 82173BF0 PROVISIONAL name (cAiTargetInfo's 821F22C0 and 82173998 call it): true when pWeapon is a cCWHeavyWeapon, or a
+    // cCWFirearm whose ammo-derived value (+0x240 * +0x310->+0x2C * owner profile +0xC4) reaches this object's threshold (+0x190).
+    bool Unknown82173BF0(void* pWeapon);
+
     cNonGameBase* m_pObject;       // +0x04 the adding object (its callers gate on IsAlive, vslot +0xC4)
     cDangerousObject* m_pNext;     // +0x08
     unsigned char m_nRefCount;     // +0x0C the adders increment it; the manager's update frees nodes at 0

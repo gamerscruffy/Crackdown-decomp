@@ -45,6 +45,7 @@ public:
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825665D8 (non-virtual here: the base chain is unmodelled)
     void OnDawn(); // retail 82566E28 PROVISIONAL name, declared only
     void OnDusk(); // retail 82566F20 PROVISIONAL name, declared only
+    void Virtual_080(SaveGame::cSaveStream* pStream, unsigned int nIndex); // retail 82567280 (vtable +0x80; non-virtual here: the base chain is unmodelled) PROVISIONAL name
     bool IsDaylight(float fPhase) const { return fPhase > m_fDawn && fPhase < m_fDusk; } // PROVISIONAL name
 
     unsigned char m_Unknown00[0x48];

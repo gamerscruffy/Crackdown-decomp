@@ -274,3 +274,9 @@ void cTODNotification::Save(SaveGame::cSaveStream& stream) const
 {
     stream.Write(&m_fTime, 8);
 }
+
+// retail 82567280 PROVISIONAL name: writes the 8-byte entry nIndex of the array at +0x2C to the save stream.
+void cTimeOfDay::Virtual_080(SaveGame::cSaveStream* pStream, unsigned int nIndex)
+{
+    pStream->Write(reinterpret_cast<char*>(this) + 0x2C + nIndex * 8, 8);
+}

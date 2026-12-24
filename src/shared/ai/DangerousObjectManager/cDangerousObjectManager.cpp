@@ -94,3 +94,28 @@ bool cDangerousObject::IsCloserThan(cNonGameBase* pOther, const Fun_Runtime::Vec
     __vector4 vOtherDelta = __vsubfp(pOther->Virtual_B8().m_Vector, vPosition.m_Vector);
     return fDistSq < __vmsum3fp(vOtherDelta, vOtherDelta).x;
 }
+
+extern Fun_Runtime::cClass* g_pClass_cCWHeavyWeapon; // retail 8306BC28
+extern Fun_Runtime::cClass* g_pClass_cCWFirearm;     // retail 8306BC18
+
+typedef char (*VFuncIsKindOf82173BF0)(void* pThis, void* pClass);
+
+bool cDangerousObject::Unknown82173BF0(void* pWeapon)
+{
+    char* pSub = (char*)pWeapon + 0x34;
+    void** pVtbl = *(void***)pSub;
+    if (((VFuncIsKindOf82173BF0)pVtbl[1])(pSub, g_pClass_cCWHeavyWeapon) != 0)
+    {
+        return true;
+    }
+    pVtbl = *(void***)pSub;
+    if (((VFuncIsKindOf82173BF0)pVtbl[1])(pSub, g_pClass_cCWFirearm) == 0)
+    {
+        return false;
+    }
+    char* pInfo = *(char**)((char*)pWeapon + 0x98);
+    char* pObj = (char*)m_pObject;
+    return *(float*)(pObj + 0x190) <=
+        (float)*(unsigned int*)(pInfo + 0x240) * *(float*)(*(char**)(pInfo + 0x310) + 0x2C) *
+        *(float*)(*(char**)(pObj + 0x98) + 0xC4);
+}

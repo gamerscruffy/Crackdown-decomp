@@ -5,6 +5,8 @@
 #include "gameobjectmanager/cNonGameBase.h"
 #include "rws/attributes.h"
 #include <string.h>
+#include "savegame/cSaveStream.h"
+#include "savegame/cLoadStream.h"
 
 class cSkillProfile : public cNonGameBase
 {
@@ -15,6 +17,8 @@ public:
     // retail 82541910. Builds the class descriptor on first use: class ID 1545, size 0x340.
     static Fun_Runtime::cClass* StaticCreateClass();
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82541C90
+    void Virtual_154(SaveGame::cLoadStream* pStream); // retail 825433A0 (vtable +0x154, load; non-virtual here: the base chain is unmodelled). PROVISIONAL name
+    void Virtual_164(SaveGame::cSaveStream* pStream); // retail 82543460 (vtable +0x164, save; non-virtual here: the base chain is unmodelled). PROVISIONAL name
 
     float m_fUnknown100; // +0x100
     float m_fUnknown104; // +0x104
@@ -504,5 +508,48 @@ cSkillProfile::cSkillProfile(const RWS::CAttributePacket& attr) : cNonGameBase(a
     {
         *(float*)((char*)this + 0x12C + i * 8) = 15.0f;
         *((unsigned char*)this + 0x130 + i * 8) = 15;
+    }
+}
+
+// retail 82543460: writes the five bytes at +0x08..+0x0C to the save stream, one at a time.
+void cSkillProfile::Virtual_164(SaveGame::cSaveStream* pStream)
+{
+    for (unsigned int i = 0; i < 5; ++i)
+        pStream->WriteValue<unsigned char>(reinterpret_cast<unsigned char*>(this)[8 + i]);
+}
+
+extern char* g_p82DE3EA8;  // retail 82DE3EA8
+extern char* g_p82DE27E4;  // retail 82DE27E4
+extern bool sub_8254CD98(SaveGame::cLoadStream* pStream, void* pDest, int nA, int nB); // retail 8254CD98
+
+// retail 825433A0
+void cSkillProfile::Virtual_154(SaveGame::cLoadStream* pStream)
+{
+    char* p = reinterpret_cast<char*>(this);
+    p[5] = 1;
+    char* pMgr = g_p82DE3EA8;
+    for (unsigned int i = 0; i < 5; ++i)
+    {
+        if (pMgr != 0)
+        {
+            bool bOk = sub_8254CD98(pStream, pMgr + 0x10 + i, 0, 5);
+            pMgr = g_p82DE3EA8;
+            if (bOk)
+            {
+                char cFlag = *(char*)(*(int*)(g_p82DE27E4 + 0x4D8) + 0x138);
+                pMgr[0x258] = 1;
+                pMgr[0x1C] = 1;
+                pMgr[0x25A] = p[4];
+                pMgr[0x259] = (cFlag == 0);
+            }
+        }
+        else
+        {
+            bool bOk = sub_8254CD98(pStream, p + 0x2C + i, 0, 5);
+            pMgr = g_p82DE3EA8;
+            if (bOk)
+                continue;
+        }
+        p[5] = 0;
     }
 }

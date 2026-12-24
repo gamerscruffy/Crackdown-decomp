@@ -155,3 +155,76 @@ void cReplayParser_ExpectWord_82537FF8(int** pThis, const wchar_t* pText)
         }
     }
 }
+
+// retail 82538098 - PROVISIONAL name: consumes the expected string token (buffer, 16 chars), refilling while the parser sits at the end-of-buffer token (9).
+bool cReplayParser_HaveString_82538098(int** pThis, wchar_t* pBuffer)
+{
+    cReplayParser_SkipToChangeClient(pThis);
+    if (((sReplayParserData*)*pThis)->m_Parser.IsString(pBuffer, 0x10))
+    {
+        ((sReplayParserData*)*pThis)->m_Parser.NextToken();
+        return true;
+    }
+    if (0 < *(int*)((char*)*pThis + 0x94))
+    {
+        while (*(int*)((char*)*pThis + 0x78) == 9)
+        {
+            if (cReplayParser_Refill_82537B10(*pThis) == 0)
+                break;
+            if (((sReplayParserData*)*pThis)->m_Parser.IsString(pBuffer, 0x10))
+            {
+                ((sReplayParserData*)*pThis)->m_Parser.NextToken();
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// retail 82538180 - PROVISIONAL name: tests for an int32 token after refilling while the parser sits at the end-of-buffer token (9).
+bool cReplayParser_HaveInt_82538180(int** pThis, int* pValue)
+{
+    cReplayParser_SkipToChangeClient(pThis);
+    if (0 < *(int*)((char*)*pThis + 0x94))
+    {
+        do
+        {
+            if (*(int*)((char*)*pThis + 0x78) != 9)
+                break;
+        } while (cReplayParser_Refill_82537B10(*pThis));
+    }
+    return ((sReplayParserData*)*pThis)->m_Parser.HaveInt32(pValue) != 0;
+}
+
+// retail 82538218 - PROVISIONAL name: after refilling while at the end-of-buffer token (9), consumes a token of type 5 and reports whether one was present.
+bool cReplayParser_HaveToken5_82538218(int** pThis)
+{
+    cReplayParser_SkipToChangeClient(pThis);
+    if (0 < *(int*)((char*)*pThis + 0x94))
+    {
+        do
+        {
+            if (*(int*)((char*)*pThis + 0x78) != 9)
+                break;
+        } while (cReplayParser_Refill_82537B10(*pThis));
+    }
+    bool bMatch = *(int*)((char*)*pThis + 0x78) == 5;
+    if (bMatch)
+        ((sReplayParserData*)*pThis)->m_Parser.NextToken();
+    return bMatch;
+}
+
+// retail 825382B8 - PROVISIONAL name: refills while at the end-of-buffer token (9), then tests for (and consumes) the given word.
+bool cReplayParser_HaveWord_825382B8(int** pThis, const wchar_t* pText)
+{
+    cReplayParser_SkipToChangeClient(pThis);
+    if (0 < *(int*)((char*)*pThis + 0x94))
+    {
+        do
+        {
+            if (*(int*)((char*)*pThis + 0x78) != 9)
+                break;
+        } while (cReplayParser_Refill_82537B10(*pThis));
+    }
+    return ((sReplayParserData*)*pThis)->m_Parser.Have(pText) != 0;
+}

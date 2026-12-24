@@ -8,6 +8,7 @@
 struct sDefaults_82C3E11C { int n; int m_Unknown4[3]; float f; };
 extern sDefaults_82C3E11C g_Defaults82C3E11C;
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "gameobjectmanager/cGameBase.h"
 
 class cGrenade
@@ -276,5 +277,126 @@ void cGrenade::TickUpdate(float fTime)
         float fRatio = fLeft / *(float*)(p + 0x544);
         *(float*)(*(char**)(p + 0x53C) + 0x7C) = fRatio;
         *(float*)(*(char**)(p + 0x53C) + 0x80) = fRatio;
+    }
+}
+
+extern char Glob_820991D8[];
+extern char Glob_82099724[];
+extern char Glob_8209973C[];
+extern char Glob_82099754[];
+extern char Glob_8209975C[];
+extern char Glob_82099774[];
+extern char Glob_82099780[];
+extern char Glob_820997B4[];
+extern float g_af82BADDC8[];
+extern void* g_pUnknown82DE4448;     // head of an intrusive list of particle effects
+extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
+extern void sub_82368C78(void* pThis);               // cWeapon dtor body
+
+// retail 82362278 - PROVISIONAL name: cGrenade dtor body (the deleting dtor 823620E0 and cSmokeGrenade chain to it): restores the vtables,
+// releases the particle effect at +0x53C back to the effect list, then runs the cWeapon dtor body.
+void cGrenade_DtorBody_82362278(int* pThis)
+{
+    char* p = (char*)pThis;
+    pThis[0] = (int)Glob_820991D8;
+    char* pEffect = *(char**)(p + 0x53C);
+    pThis[6] = (int)Glob_82099724;
+    pThis[8] = (int)Glob_8209973C;
+    pThis[0xD] = (int)Glob_82099754;
+    pThis[0x10] = (int)Glob_8209975C;
+    pThis[0x68] = (int)Glob_82099774;
+    pThis[0xB4] = (int)Glob_82099780;
+    pThis[0xC5] = (int)Glob_820997B4;
+    if (pEffect)
+    {
+        *(float*)(pEffect + 0x78) = g_af82BADDC8[4];
+        *(int*)(pEffect + 0x90) |= 0x10;
+        char* pLinked = *(char**)(p + 0x53C);
+        if (*(int*)(pLinked + 0xA4) != 0)
+        {
+            char* pHead = (char*)g_pUnknown82DE4448;
+            *(char**)(pLinked + 0x144) = pHead;
+            if (pHead)
+                *(char**)(pHead + 0x140) = pLinked + 0x144;
+            *(void**)(pLinked + 0x140) = &g_pUnknown82DE4448;
+            g_pUnknown82DE4448 = pLinked;
+        }
+        char* pInstance = *(char**)(p + 0x53C);
+        if (--*(int*)(pInstance + 0x8C) == 0)
+            sub_822052C8(pInstance, 1);
+        *(void**)(p + 0x53C) = 0;
+    }
+    sub_82368C78(pThis);
+}
+
+// retail 82362630 - PROVISIONAL name: refreshes the held particle effect (+0x53C): if the effect is still live (flags +0x90 & 0xB) its
+// matrix is reset to the object's matrix with the third row negated, otherwise the reference is released.
+void cGrenade_UpdateEffectMatrix_82362630(void* pThis)
+{
+    char* p = (char*)pThis;
+    VFX::cParticleEffectInstance* pInstance = *(VFX::cParticleEffectInstance**)(p + 0x53C);
+    if (!pInstance)
+        return;
+    if ((*(unsigned*)((char*)pInstance + 0x90) & 0xB) != 0)
+    {
+        typedef const Fun_Runtime::Mtx* (*tGetMtx)(void*);
+        Fun_Runtime::Mtx mtx = *(*(tGetMtx**)p)[0x150 / 4](p);
+        float* pRow = (float*)&mtx + 8;
+        pRow[0] = -pRow[0];
+        pRow[1] = -pRow[1];
+        pRow[2] = -pRow[2];
+        pInstance->SetMatrix(&mtx);
+    }
+    else
+    {
+        if (--*(int*)((char*)pInstance + 0x8C) == 0)
+            sub_822052C8(pInstance, 1);
+        *(void**)(p + 0x53C) = 0;
+    }
+}
+
+extern void sub_82487088(void* pThis, void* pA, void* pB);       // retail 82487088, declared only
+extern void* sub_82140960(void* pPool, int nSize);                     // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);                    // cAIEventManager::Post
+extern void sub_823581C8(void* pEvent, float fValue, void* pSubject, int nArg); // retail 823581C8 (grenade cAIEvent ctor), declared only
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern float Glob_83071084;                                            // retail 83071084
+
+// retail 82362FA8 - PROVISIONAL name: cGrenade event slot 0x228 (shared by the derived grenades): after the base update, once armed
+// (+0x534) and not yet flagged (+0x535), posts a danger cAIEvent every Glob_83071084 seconds-ish; then, once the arg's +0x14 exceeds 0.75, flags +0x540
+// and sets 1.0 in two fields of the sub-object returned by virtual 0x260.
+void cGrenade_Unknown82362FA8(void* pThis, void* nUnused, char* pArg)
+{
+    char* p = (char*)pThis;
+    sub_82487088(pThis, nUnused, pArg);
+    if (p[0x534] != 0 && p[0x535] == 0)
+    {
+        p[0x54C] = 1;
+        float fStamp = Glob_83071084;
+        if (*(float*)(p + 0x530) < fStamp - 1.0f)
+        {
+            char* pMgr = g_pAIEventMgr_82DE23A4;
+            if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+            {
+                void* pEvent = sub_82140960(g_AIEventPool_82BACF90, 0x54);
+                if (pEvent)
+                {
+                    float fRadius = *(float*)(*(char**)(p + 0x98) + 0x2A4);
+                    typedef int (*tGetSubject)(void*);
+                    int nArg = (*(tGetSubject**)p)[0x23C / 4](p);
+                    sub_823581C8(pEvent, fRadius, p + 0x20, nArg);
+                }
+                sub_82140A40(pMgr, pEvent);
+            }
+            *(float*)(p + 0x530) = fStamp;
+        }
+    }
+    if (0.75f < *(float*)(pArg + 0x14))
+    {
+        typedef char* (*tGetObj)(void*);
+        p[0x540] = 1;
+        *(float*)(*(char**)((*(tGetObj**)p)[0x260 / 4](p) + 0x50) + 0xB4) = 1.0f;
+        *(float*)(*(char**)((*(tGetObj**)p)[0x260 / 4](p) + 0x50) + 0xB8) = 1.0f;
     }
 }

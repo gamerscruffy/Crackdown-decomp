@@ -5,6 +5,7 @@
 #include "ai/cInfo.h"
 #include "script/cScriptManager.h"
 #include <string.h>
+#include <math.h>
 
 cAmbientCrimeManager::cTypeList cAmbientCrimeManager::ms_Types;
 cAmbientCrimeManager::cInstanceInfoVector cAmbientCrimeManager::ms_InstanceInfos;
@@ -226,6 +227,84 @@ void sub_821F8848(char* pThis)
 
 extern void* g_p82DE3EA8;          // retail 82DE3EA8
 extern char* g_p82DE27E4;          // retail 82DE27E4
+extern char* sub_8213BD68(void* pMgr, int nType);
+extern char* sub_822A30D8(void* pController);
+extern void sub_821F75F0(char* pInfo, int nValue);
+
+// retail 821F89A0 PROVISIONAL name: tries to spawn one instance for the record (pInfo); bails when the player is near the
+// spawn point, a live record overlaps it, or the type's script refuses.
+void sub_821F89A0(char* pThis, char* pInfo, int nIndex)
+{
+    int nCursor = cAmbientCrimeManager::ms_nUnknown82D333A0;
+    const char* pName = (*(unsigned int*)(pInfo + 0x18) < 0x10) ? pInfo + 4 : *(char**)(pInfo + 4);
+    cAmbientCrimeType* pType = cAmbientCrimeManager::RetType(pName);
+    float* pfPos = *(float**)(pInfo + 0x38);
+
+    if (g_p82DE27E4 != 0 && (unsigned int)(*(int*)(g_p82DE27E4 + 0x304) - 3) <= 1)
+        return;
+    if (pInfo[0x4C] == 1)
+        return;
+    if (*(float*)(pInfo + 0x48) >
+        (float)*(int*)(*(int*)(*(int*)0x82DE2674 + 0x274) + 0x20) * *(float*)0x820722D0)
+        return;
+
+    char* pContainer = sub_8213BD68(*(void**)0x82DE267C, *(int*)0x82E523F0);
+    void** pIt = *(void***)(pContainer + 4);
+    void** pEnd = *(void***)(pContainer + 8);
+    for (; pIt != pEnd; pIt++)
+    {
+        char* pObj = (char*)*pIt;
+        if (pObj != 0 && sub_822A30D8(pObj) != 0)
+        {
+            float vPos[4];
+            vPos[0] = *(float*)0x820722DC;
+            vPos[1] = *(float*)0x820722DC;
+            vPos[2] = *(float*)0x820722DC;
+            (*(void (**)(void*, float*))(*(char**)pObj + 0xB4))(pObj, vPos);
+            vPos[1] = pfPos[1];
+            float dy = vPos[1] - pfPos[1];
+            if (dy < 0) dy = -dy;
+            if (dy <= pfPos[0xB])
+            {
+                float dx = vPos[0] - pfPos[0];
+                float dz = vPos[2] - pfPos[2];
+                if (sqrtf(dx * dx + dz * dz) <= pfPos[0xA])
+                    return;
+            }
+        }
+    }
+
+    int nIdx = (unsigned char)pInfo[0x50];
+    int nRoom = ((int*)0x82D33370)[nIdx] - cAmbientCrimeManager::ms_anUnknown82D30F84[nIdx];
+    int nTotal = *(int*)0x82D3339C - cAmbientCrimeManager::ms_nUnknown82D33398;
+    int n = nRoom < nTotal ? nRoom : nTotal;
+    if (n <= 0)
+        return;
+    if (!pType->CanSpawnInstance(nCursor, n))
+        return;
+
+    int nCount = *(int*)0x82DE23B8;
+    int** pEntries = *(int***)(0x82E03CA0 + 4);
+    for (int i = 0; i < nCount; i++)
+    {
+        char* pOther = (char*)pEntries[i];
+        if (pOther[0x4C] == 0)
+            continue;
+        float* p2 = *(float**)(pOther + 0x38);
+        float dx = pfPos[0] - p2[0];
+        float dy = pfPos[1] - p2[1];
+        float dz = pfPos[2] - p2[2];
+        float fSum = p2[0xA] * p2[0xA] + pfPos[0xA] * pfPos[0xA];
+        if (dx * dx + dy * dy + dz * dz <= fSum)
+            return;
+    }
+
+    sub_821F75F0(pInfo, 1);
+    int r = pType->CreateInstance(nCursor);
+    *(int*)(pInfo + 0x40) = r;
+    cAmbientCrimeManager::ms_nUnknown82D33398 += r;
+    cAmbientCrimeManager::ms_anUnknown82D30F84[nIdx] += r;
+}
 extern char* XUIFE_SingletonInstance_821FA2D0();
 extern char* XL_SingletonInstance_821FA3D8();
 

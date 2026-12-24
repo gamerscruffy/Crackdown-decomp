@@ -6,6 +6,8 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
+#include "gameobjectmanager/cGameBase.h"
 
 class cSmokeGrenade
 {
@@ -14,6 +16,8 @@ public:
     void Unknown823650C0(); // retail 823650C0 (smoke timer tick)
     void Unknown82365190(); // retail 82365190
     void Unknown82364DF0(); // retail 82364DF0 (dtor body)
+    void Unknown82364FC0(); // retail 82364FC0 (virtual 0x538)
+    void Unknown82364F18(); // retail 82364F18 (state accumulator: base pass, then +0x514, +0x518 and the prototype's +0x2C0)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82365258 (non-virtual here: the base chain is unmodelled)
     // retail 82364CE0. Builds the class descriptor on first use: class ID 16013, size 0x560.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -168,7 +172,7 @@ cNonGameBase* cSmokeGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, v
     return 0;
 }
 
-extern void sub_82362278(void* pThis); // retail 82362278 (cGrenade-family dtor body), declared only
+extern void cGrenade_DtorBody_82362278(int* pThis); // retail 82362278 (cGrenade dtor body, cGrenade.cpp)
 extern int g_pUnknown82DE4448; // retail 82DE4448 (effect list head)
 
 // retail 82364DF0: dtor body called from DeletingDtor_82364D88; resets the vtables, releases the smoke effect, then runs the base dtor.
@@ -202,5 +206,40 @@ void cSmokeGrenade::Unknown82364DF0()
             sub_822052C8(pEffect, 1);
         *(void**)(p + 0x550) = 0;
     }
-    sub_82362278(this);
+    cGrenade_DtorBody_82362278((int*)this);
+}
+
+extern void sub_823623A0(void* pThis); // retail 823623A0 (cGrenade::Unknown823623A0, base accumulator pass)
+
+// retail 82364F18: adds the smoke timer (+0x514), the flag byte (+0x518) and the prototype value (+0x58 -> +0x2C0) to the double at +0x38, bumping the short counter at +0x4A per term.
+void cSmokeGrenade::Unknown82364F18()
+{
+    char* p = (char*)this;
+    sub_823623A0(this);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(int*)(p + 0x514) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x518) + *(double*)(p + 0x38);
+    int nValue = *(int*)(*(char**)(p + 0x58) + 0x2c0);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)nValue + *(double*)(p + 0x38);
+}
+
+extern void* g_pUnknown82D9D8F0;
+extern float g_f83198438; // retail 83198438
+
+// retail 82364FC0: virtual 0x538; flags +0x535, spawns the smoke effect (prototype's +0x2C4) at the object's matrix with its first three rows
+// scaled by 7.0, then stores the prototype's +0x2C0 as the +0x554 smoke timer.
+void cSmokeGrenade::Unknown82364FC0()
+{
+    typedef const Fun_Runtime::Mtx* (*tGetMtx)(void*);
+    char* p = (char*)this;
+    p[0x535] = 1;
+    Fun_Runtime::Mtx mtx = *(*(tGetMtx**)p)[0x150 / 4](p);
+    float* pF = (float*)&mtx;
+    for (int i = 0; i < 12; ++i)
+        pF[i] *= 7.0f;
+    ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(*(char**)(p + 0x98) + 0x2C4), &mtx, 0,
+        (VFX::cParticleEffectInstance**)(p + 0x550), g_f83198438, true);
+    *(int*)(p + 0x554) = *(int*)(*(char**)(p + 0x98) + 0x2C0);
 }

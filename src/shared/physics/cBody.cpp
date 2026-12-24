@@ -131,6 +131,85 @@ unsigned char sub_82481EA0(void* pThis, unsigned int nIndex)
     return *(unsigned char*)(*(char**)(pSlot + 0x24) + nPart * 0x70 + 0x6F);
 }
 
+extern float g_f820722DC; // retail 820722DC (0.0f)
+
+// retail 824829F0 (PROVISIONAL free-function form; shared vtable slot 24): when the attached body's (+0x2A4) sub-object (+0x54) has a zero
+// byte at +0x28 it clears the two velocity vectors (+0x150, +0x160); otherwise it calls virtual +0x188 and copies the 4x4 matrix at +0x110 into
+// the current slot's (this+0x170, stride 0x340) transform at +0x10.
+void sub_824829F0(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pAttached = *(char**)(p + 0x2A4);
+    if (pAttached)
+    {
+        char* pSub = *(char**)(pAttached + 0x54);
+        if (pSub && *(signed char*)(pSub + 0x28) == 0)
+        {
+            *(float*)(p + 0x160) = g_f820722DC;
+            *(float*)(p + 0x164) = g_f820722DC;
+            *(float*)(p + 0x168) = g_f820722DC;
+            *(float*)(p + 0x150) = g_f820722DC;
+            *(float*)(p + 0x154) = g_f820722DC;
+            *(float*)(p + 0x158) = g_f820722DC;
+            return;
+        }
+    }
+    typedef void (*tVirtual188)(void* pThis);
+    (*(tVirtual188**)pThis)[0x188 / 4](pThis);
+    memcpy(*(char**)(p + 0x170) + g_nUnknown82DE2708 * 0x340 + 0x10, p + 0x110, 0x40);
+}
+
+extern float g_f820ED650; // retail 820ED650
+extern float g_f820722CC; // retail 820722CC (1.0f)
+
+// retail 82482B50 (PROVISIONAL free-function form): fills pOut (32 bytes) through virtuals +0x268 and +0x278. The 4x4 transform handed to
+// +0x278 comes from the 3x4 float block at +0x10 of the attached body's (+0x2A4) +0x50 sub-object (identity base), or from virtual +0x150.
+void sub_82482B50(void* pThis, void* pOut)
+{
+    char* p = (char*)pThis;
+    float vBox[8];
+    float m[16];
+    for (int i = 0; i < 8; ++i)
+        vBox[i] = g_f820ED650;
+    typedef void (*tVirtual1)(void* pThis, float* pBox);
+    typedef void (*tVirtual2)(void* pThis, float* pBox, float* pMtx);
+    typedef float* (*tVirtual3)(void* pThis);
+    void** vt = *(void***)pThis;
+    ((tVirtual1)vt[0x268 / 4])(pThis, vBox);
+    for (int i = 0; i < 16; ++i)
+        m[i] = g_f820722DC;
+    m[0] = g_f820722CC;
+    m[5] = g_f820722CC;
+    m[10] = g_f820722CC;
+    char* pAttached = *(char**)(p + 0x2A4);
+    if (pAttached)
+    {
+        float* pSrc = (float*)(*(char**)(pAttached + 0x50) + 0x10);
+        for (int r = 0; r < 4; ++r)
+            for (int c = 0; c < 3; ++c)
+                m[r * 4 + c] = pSrc[r * 4 + c];
+    }
+    else
+        memcpy(m, ((tVirtual3)vt[0x150 / 4])(pThis), 0x40);
+    ((tVirtual2)(*(void***)pThis)[0x278 / 4])(pThis, vBox, m);
+    memcpy(pOut, vBox, 0x20);
+}
+
+extern void sub_8224AE08(void* pDst, void* pSrc); // retail 8224AE08
+
+// retail 82483838 (PROVISIONAL free-function form): returns the body's physics matrix: the attached body's (+0x2A4) +0x50 sub-object
+// +0x80 block, or else a function-local copy (retail 835CFEC0, guarded by the bit at 835CFED0) converted from the matrix at +0x110.
+void* sub_82483838(void* pThis)
+{
+    static char s_aMatrix[0x10];
+    char* p = (char*)pThis;
+    char* pAttached = *(char**)(p + 0x2A4);
+    if (pAttached)
+        return *(char**)(pAttached + 0x50) + 0x80;
+    sub_8224AE08(s_aMatrix, p + 0x110);
+    return s_aMatrix;
+}
+
 extern char* sub_8298B208(char* pOut, void* pObj); // retail 8298B208 (same signature as cDynamicBody.cpp)
 
 // retail 82483CE8 (PROVISIONAL free-function form): true unless the attached object's flag byte is set and any of its
@@ -155,4 +234,124 @@ bool sub_82483CE8(void* pThis)
         }
     }
     return true;
+}
+
+extern void sub_82297678(void* pObj); // retail 82297678 (matrix init, same signature as cObjColLoader1.cpp)
+
+// retail 82483AA0 - PROVISIONAL name: unpacks the 0x50-byte matrix block at pSrc+0x50 into a local, then writes the output block:
+// out+0x14 = src+0xB0, out+0x90 = local row1 + out[0..3], and out+0x60/0x70/0x80 = the local 3x3 block (rows 2..4) scaled by out[0xA0]
+// and transposed. The first parameter is ignored.
+int sub_82483AA0(void* pIgnored, void* pSrc, void* pOut)
+{
+    char* src = (char*)pSrc;
+    float* out = (float*)pOut;
+    float L[20];
+    *(int*)((char*)pOut + 0x14) = *(int*)(src + 0xB0);
+    sub_82297678(L);
+    memcpy(L, src + 0x50, 0x50);
+    for (int i = 0; i < 4; i++)
+        out[0x90 / 4 + i] = L[4 + i] + out[i];
+    float fScale = out[0xA0 / 4];
+    float a[3], b[3], c[3];
+    for (int i = 0; i < 3; i++)
+    {
+        a[i] = L[8 + i * 4] * fScale;     // column 0
+        b[i] = L[9 + i * 4] * fScale;     // column 1
+        c[i] = L[10 + i * 4] * fScale;    // column 2
+    }
+    float* pRow0 = out + 0x60 / 4;
+    float* pRow1 = out + 0x70 / 4;
+    float* pRow2 = out + 0x80 / 4;
+    pRow0[0] = a[0]; pRow0[1] = b[0]; pRow0[2] = c[0]; pRow0[3] = g_f820722DC;
+    pRow1[0] = a[1]; pRow1[1] = b[1]; pRow1[2] = c[1]; pRow1[3] = g_f820722DC;
+    pRow2[0] = a[2]; pRow2[1] = b[2]; pRow2[2] = c[2]; pRow2[3] = g_f820722DC;
+    return 1;
+}
+
+// retail 82482690 - PROVISIONAL name: classifies the body by tags queried on the sub-object at this+0x34 (virtual +4), returning
+// 0x13, 4, 0xE (virtual 0x260 object's +0x50 type == 6), 0xB, 0xF or 0.
+int sub_82482690(void* pThis)
+{
+    char* p = (char*)pThis;
+    void* pTags = p + 0x34;
+    typedef char (*tHas)(void*, int);
+    tHas fHas = (tHas)(*(void***)pTags)[1];
+    if (fHas(pTags, *(int*)0x8306BBFC) != 0)
+        return 0x13;
+    if (fHas(pTags, *(int*)0x8309E218) == 0)
+    {
+        if ((*(int (**)(void*))(*(char**)p + 0x260))(pThis) != 0)
+        {
+            char* pObj = (char*)(*(int (**)(void*))(*(char**)p + 0x260))(pThis);
+            void* pInner = *(void**)(pObj + 0x50);
+            if ((*(int (**)(void*))(*(char**)pInner + 8))(pInner) == 6)
+                return 0xE;
+        }
+        if (fHas(pTags, *(int*)0x830A771C) == 0)
+        {
+            if (fHas(pTags, *(int*)0x8319BB3C) == 0)
+                return 0;
+            return 0xF;
+        }
+        return 0xB;
+    }
+    return 4;
+}
+
+// retail 824827F0 - PROVISIONAL name: like sub_82482690 but classifies against an object pSrc (virtual +8 = type id, +8 = owner).
+unsigned char sub_824827F0(void* pThis, void* pSrc)
+{
+    char* p = (char*)pThis;
+    char* s = (char*)pSrc;
+    if (s == 0)
+        return 0;
+    if ((*(int (**)(void*))(*(char**)s + 8))(pSrc) == 0x18)
+        return 0xF;
+    void* pTags = p + 0x34;
+    typedef char (*tHas)(void*, int);
+    tHas fHas = (tHas)(*(void***)pTags)[1];
+    if (fHas(pTags, *(int*)0x8306BBFC) != 0)
+        return 0x13;
+    if (fHas(pTags, *(int*)0x8309E218) != 0)
+        return 4;
+    if ((*(int (**)(void*))(*(char**)s + 8))(pSrc) == 0xC)
+    {
+        char* pRes = (char*)(*(int (**)(void*))(*(char**)p + 0x1EC))(pThis);
+        char* pOwner = *(char**)(pRes + 8);
+        if (pOwner == 0)
+            return *(unsigned char*)0xA8; // ORIGINAL BUG: reads absolute address 0xA8 when the owner is null
+        return *(unsigned char*)(**(char***)(pOwner + 0x108) + 0xA8);
+    }
+    char* pInnerOwner = *(char**)(*(char**)(p + 0x2A4) + 0x50);
+    if ((*(int (**)(void*))(*(char**)pInnerOwner + 8))(pInnerOwner) == 6)
+        return 0xE;
+    if (*(char**)(s + 8) != 0)
+        return *(unsigned char*)(*(char**)(s + 8) + 8);
+    return 0xB;
+}
+
+// retail 82484228 - PROVISIONAL name: resolves the value at +8 of the node reached through *ppNode (type 0xC: indexed child, clamped
+// to the last; type 0x19: its +0xC child); falls back to the global default at 835D9430 when that value is null.
+void* sub_82484228(void* pThis, void** ppNode, unsigned nIndex)
+{
+    (*(void (**)(void*))(*(char**)pThis + 0x1EC))(pThis);
+    char* pNode = (char*)*ppNode;
+    int nType = (*(int (**)(void*))(*(char**)pNode + 8))(pNode);
+    if (nType == 0xC)
+    {
+        unsigned nCount = (*(unsigned (**)(void*))(*(char**)pNode + 0x1C))(pNode);
+        if (!(nIndex < nCount))
+            nIndex = nCount - 1;
+        pNode = *(char**)(*(char**)(pNode + 0x10) + nIndex * 8);
+        nType = (*(int (**)(void*))(*(char**)pNode + 8))(pNode);
+    }
+    if (nType == 0x19)
+    {
+        pNode = *(char**)(pNode + 0xC);
+        (*(int (**)(void*))(*(char**)pNode + 8))(pNode);
+    }
+    void* pRes = *(void**)(pNode + 8);
+    if (pRes == 0)
+        pRes = (void*)0x835D9430;
+    return pRes;
 }

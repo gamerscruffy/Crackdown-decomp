@@ -16,6 +16,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252FE80 (no .pdata)
 public:
+    void Virtual_520(); // retail 82530198 (vtable +0x520; non-virtual here: the base chain is unmodelled)
     bool EnterPhysicalState(); // retail 82530220
 };
 
@@ -96,6 +97,17 @@ cNonGameBase* cAgencyGaragePlatform::SpawnFromPrototype(GOM::cObjectPrototype* p
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+extern void sub_82524028(void* pThis); // retail 82524028
+
+// retail 82530198 (vtable +0x520): bumps the 16-bit counter at +0x4A, adds the int at +0x8D0 to the double at +0x38, then calls 82524028.
+void cAgencyGaragePlatform::Virtual_520()
+{
+    char* p = reinterpret_cast<char*>(this);
+    *reinterpret_cast<short*>(p + 0x4A) = *reinterpret_cast<short*>(p + 0x4A) + 1;
+    *reinterpret_cast<double*>(p + 0x38) = (double)*reinterpret_cast<int*>(p + 0x8D0) + *reinterpret_cast<double*>(p + 0x38);
+    sub_82524028(this);
 }
 
 extern bool cMovingPlatform_ResetWithChild_82523120(void* pThis);

@@ -8,6 +8,7 @@
 #include "weapondefaults.h"
 #include "fundamental/Vector.h"
 #include <string>
+#include <math.h>
 #include "fundamental/inplace.h"
 #include "gameobjectmanager/cGameBase.h"
 
@@ -20,7 +21,11 @@ public:
     // retail 82368778. Builds the class descriptor on first use: class ID 128, size 0x530.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352EC0 (no .pdata)
+    bool Unknown82369040(); // retail 82369040
     bool Unknown823690F0();
+    bool Unknown82352F18(); // retail 82352F18
+    bool Unknown82352FB8(); // retail 82352FB8
+    bool Unknown82353028(); // retail 82353028
 
 // retail 823690F0
     int Unknown823691A0(); // retail 823691A0
@@ -253,12 +258,59 @@ unsigned cWeapon::Unknown82369678(char* pOther)
     return ((tArgVirtual)(*(void***)pOther)[0x4CC / 4])(pOther, 2);
 }
 
+extern void* g_p82DE3EA8; // retail 82DE3EA8
+
+// retail 82369040: secondary-base virtual +8 gate; otherwise releases the handler at +0xC4 and forwards to virtual +0x4CC.
+bool cWeapon::Unknown82369040()
+{
+    typedef char (*tBoolVirtual)(void* pThis);
+    typedef bool (*tThisVirtual)(cWeapon* pThis);
+    typedef void (*tVoidVirtual)(void* pThis);
+    void* pSub = (char*)this + 0x18;
+    if (((tBoolVirtual)(*(void***)pSub)[8 / 4])(pSub) == 0)
+        return true;
+    void* pHandler = *(void**)((char*)this + 0xC4);
+    if (pHandler != 0 && g_p82DE3EA8 == 0)
+        ((tVoidVirtual)(*(void***)pHandler)[0x78 / 4])(pHandler);
+    return ((tThisVirtual)(*(void***)this)[0x4CC / 4])(this);
+}
+
 // retail 823690F0
 bool cWeapon::Unknown823690F0()
 {
     typedef int (*tIntVirtual)(cWeapon* pThis);
     sub_8237DAB8((char*)this + 0x480, ((tIntVirtual)(*(void***)this)[0x46C / 4])(this));
     return true;
+}
+
+// retail 82352F18: true when virtual +0x46C still equals the stored value at +0x480 and virtual +0x4F8 is false.
+bool cWeapon::Unknown82352F18()
+{
+    typedef int (*tIntVirtual)(cWeapon* pThis);
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    void** vt = *(void***)this;
+    if (((tIntVirtual)vt[0x46C / 4])(this) == *(int*)((char*)this + 0x480) && ((tBoolVirtual)vt[0x4F8 / 4])(this) == 0)
+        return true;
+    return false;
+}
+
+// retail 82352FB8: true when virtual +0x4F4 is set, the counter at +0x520 is zero and the weapon info has a non-zero +0x240.
+bool cWeapon::Unknown82352FB8()
+{
+    typedef char (*tBoolVirtual)(cWeapon* pThis);
+    void** vt = *(void***)this;
+    if (((tBoolVirtual)vt[0x4F4 / 4])(this) == 0 || *(int*)((char*)this + 0x520) != 0 ||
+        *(int*)(*(char**)((char*)this + 0x98) + 0x240) == 0)
+        return false;
+    return true;
+}
+
+// retail 82353028: true when the counter at +0x520 is <= virtual +0x500 result.
+bool cWeapon::Unknown82353028()
+{
+    typedef float (*tFloatVirtual)(cWeapon* pThis);
+    void** vt = *(void***)this;
+    return (double)*(unsigned*)((char*)this + 0x520) <= (double)((tFloatVirtual)vt[0x500 / 4])(this);
 }
 
 // retail 823691A0
@@ -534,4 +586,428 @@ void cWeapon::Unknown82369AD0()
         int n = ((int (*)(void*))(*(void***)p)[0x46c / 4])(p);
         sub_8237DAB8(p + 0x480, n);
     }
+}
+
+extern void sub_824862A8(float fDeltaTime, void* pThis);  // retail 824862A8 (cDynamicBody update)
+extern void sub_8213C980(void* pOut, void* pIn);           // retail 8213C980 (64-byte matrix copy)
+extern void sub_822DE350(void* pArg, void* pMtx);          // retail 822DE350
+extern void sub_82185FF0(Fun_Runtime::Mtx& m);             // retail 82185FF0
+extern void sub_82392140(void* pObj);                      // retail 82392140 (cNonGameBase::Unknown82392140)
+
+// retail 82353E70 (cWeapon base update; slot 0x54 of grenade/satchel vtables): ticks the body, re-announces a held character owner (virtual 0xAC), and fades the effect scale at +0x178 over the timer at +0x4C4.
+void sub_82353E70(void* pThis, float fTime)
+{
+    int* p = (int*)pThis;
+    sub_824862A8(fTime, pThis);
+    if (p[0x120] != 0)
+        (*(void (**)(int))(*(int*)p[0x120] + 8))(p[0x120]);
+    int* pOwner = (int*)p[0x28];
+    if (pOwner != 0 && p[300] != 1)
+    {
+        int* pSub = pOwner + 0xD;
+        if (((char (*)(void*, int))(*(void***)pSub)[4 / 4])(pSub, g_nUnknown_82E523F0) != 0)
+        {
+            Fun_Runtime::Mtx mtx;
+            sub_8213C980(&mtx, g_Unknown82C3E430);
+            void* pArg = ((void* (*)(void*))(*(void***)pOwner)[0x448 / 4])(pOwner);
+            sub_822DE350(pArg, &mtx);
+            sub_82185FF0(mtx);
+            ((void (*)(void*, void*))(*(void***)p)[0xAC / 4])(p, &mtx);
+        }
+    }
+    if (*(char*)(p + 0x130) != 0)
+    {
+        float fRemain = (float)((double)*(float*)(p + 0x131) - (double)sub_8254C568());
+        *(float*)(p + 0x131) = fRemain;
+        if (fRemain <= 0.0f)
+        {
+            int pFx = p[0x12E];
+            p[0x5E] = 0;
+            if (pFx != 0)
+            {
+                *(int*)(pFx + 0x7C) = 0;
+                *(int*)(pFx + 0x80) = 0;
+                *(int*)(pFx + 0x84) = 0;
+                *(int*)(pFx + 0x88) = 0;
+            }
+            sub_82392140(pThis);
+            return;
+        }
+        float fScale = fRemain / *(float*)(p + 0x132);
+        if (*(float*)(p + 0x5E) < fScale)
+            fScale = *(float*)(p + 0x5E);
+        int pFx = p[0x12E];
+        *(float*)(p + 0x5E) = fScale;
+        if (pFx != 0)
+        {
+            float fCap = *(float*)(p + 0x133) * 0.5714286f;
+            if (fCap <= fScale)
+                fScale = fCap;
+            *(float*)(pFx + 0x7C) = fScale;
+            *(float*)(pFx + 0x80) = fScale;
+            *(float*)(pFx + 0x84) = fScale;
+            *(float*)(pFx + 0x88) = fScale;
+        }
+    }
+}
+
+// retail 82354A18 (cWeapon base): true when the weapon is not held (virtual 0x478 false), state +0x4B0 == 1, virtual 0x450 false, and the owner at +0xA0 is null or equals pArg.
+int sub_82354A18(void* pThis, void* pArg)
+{
+    int* p = (int*)pThis;
+    void** vt = *(void***)pThis;
+    if (((char (*)(void*))vt[0x478 / 4])(pThis) == 0 && p[300] == 1 &&
+        ((char (*)(void*))vt[0x450 / 4])(pThis) == 0 &&
+        (p[0x28] == (int)pArg || p[0x28] == 0))
+        return 1;
+    return 0;
+}
+
+extern int g_nUnknown_82DE2708; // retail 82DE2708
+
+// Shared by 82354130: true unless the character owner's per-slot byte is clear or its +0x107B flag is set.
+static inline bool cWeapon_OwnerAllowsHold(char* pChar)
+{
+    if (*(char*)((g_nUnknown_82DE2708 + 1) * 0x340 + *(int*)(pChar + 0x170)) == 0 || pChar[0x107B] != 0)
+        return false;
+    return true;
+}
+
+// retail 82354130 (cWeapon base): switches the weapon state at +0x4B0 (1 = held, 2/3 = other transitions), running the per-state virtual calls and (re)starting the timer / owner.
+void sub_82354130(void* pThis, int nState)
+{
+    int* p = (int*)pThis;
+    void** vt = *(void***)pThis;
+    if (p[300] == nState)
+        return;
+    int nOldOwner = p[0x28];
+    p[300] = nState;
+    if (nState != 1)
+    {
+        if (nState == 2)
+        {
+            if (((char (*)(void*))vt[0xF0 / 4])(pThis) == 0)
+                ((void (*)(void*))vt[0x3A0 / 4])(pThis);
+            ((void (*)(void*, int))vt[0x438 / 4])(pThis, 0);
+            p[0x38] = 0;
+            ((void (*)(void*, int))vt[0x21C / 4])(pThis, nOldOwner);
+            p[0x134] = 0;
+            int n = ((int (*)(void*))vt[0x468 / 4])(pThis);
+            sub_8237DAB8(p + 0x120, n);
+            return;
+        }
+        if (nState != 3)
+            return;
+        if (((char (*)(void*))vt[0xF0 / 4])(pThis) == 0)
+            ((void (*)(void*))vt[0x3A0 / 4])(pThis);
+        char* pChar = (char*)((cGameBase*)pThis)->RetCharacterOwner();
+        if (pChar == 0 || !cWeapon_OwnerAllowsHold(pChar))
+            ((void (*)(void*, int))vt[0x438 / 4])(pThis, 1);
+        ((void (*)(void*, int))vt[0x21C / 4])(pThis, nOldOwner);
+        p[0x134] = 0;
+        p[0x38] = 0;
+        int n = ((int (*)(void*))vt[0x46C / 4])(pThis);
+        sub_8237DAB8(p + 0x120, n);
+        return;
+    }
+    if (((char (*)(void*))vt[0xF0 / 4])(pThis) != 0)
+        ((void (*)(void*))vt[0x3A4 / 4])(pThis);
+    char* pChar = (char*)((cGameBase*)pThis)->RetCharacterOwner();
+    if (pChar == 0 || !cWeapon_OwnerAllowsHold(pChar))
+        ((void (*)(void*, int))vt[0x438 / 4])(pThis, 1);
+    int n = ((int (*)(void*))vt[0x468 / 4])(pThis);
+    sub_8237DAB8(p + 0x120, n);
+    p[0x38] = 2;
+    char* pb = (char*)pThis;
+    if (pb[0xBA] != 0)
+    {
+        pb[0xBA] = pb[0xBA] - 1;
+        pb[0xB9] = pb[0xB9]; // ORIGINAL BUG: self-assignment
+        pb[0xB8] = pb[0xB8]; // ORIGINAL BUG: self-assignment
+    }
+    ((cNonGameBase*)pThis)->SetOwner(0);
+    ((void (*)(void*, int))vt[0x21C / 4])(pThis, 0);
+    if (((int (*)(void*))vt[0x458 / 4])(pThis) == 0)
+    {
+        float f = (float)((double (*)(void*))(*(void***)p[0x26])[0x38 / 4])((void*)p[0x26]);
+        *(float*)(p + 0x131) = f;
+        *(float*)(p + 0x132) = f;
+        *(char*)(p + 0x130) = 1;
+        *(char*)(p + 0x5F) = 1;
+        ((cNonGameBase*)pThis)->SetOwner((cNonGameBase*)nOldOwner);
+    }
+}
+
+// retail 82354CD0 (cWeapon base): true when the weapon is held-state 1, not flagged by virtuals 0x478/0x450/0x454 and within 20 units (squared distance <= 400, height ignored) of the object at 82DE3F3C.
+int sub_82354CD0(void* pThis)
+{
+    void** vt = *(void***)pThis;
+    if (((char (*)(void*))vt[0x478 / 4])(pThis) != 0) return 0;
+    if (((char (*)(void*))vt[0x450 / 4])(pThis) != 0) return 0;
+    if (((char (*)(void*))vt[0x454 / 4])(pThis) != 0) return 0;
+    if (*(int*)((char*)pThis + 0x4B0) != 1) return 0;
+    if (g_pUnknown82DE3F3C == 0) return 0;
+    char* pPlayer = (char*)g_pUnknown82DE3F3C;
+    __declspec(align(16)) float a[4];
+    __declspec(align(16)) float b[4];
+    typedef void (*tGetPos)(float* pOut, void* pSelf);
+    void* pPlayerSub = pPlayer + 0x20;
+    (*(tGetPos*)(*(char**)pPlayerSub + 0xC))(a, pPlayerSub);
+    a[1] = 0.0f;
+    void* pSub = (char*)pThis + 0x20;
+    (*(tGetPos*)(*(char**)pSub + 0xC))(b, pSub);
+    b[1] = 0.0f;
+    float dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+    return (dx * dx + dy * dy + dz * dz) <= 400.0f ? 1 : 0;
+}
+
+extern float g_f82070470; // retail 82070470
+extern float g_f820ED634; // retail 820ED634
+
+// retail 82354010 (cWeapon virtual 0x418): runs virtual 0x208 then 0x204.
+void sub_82354010(void* pThis)
+{
+    void** vt = *(void***)pThis;
+    ((void (*)(void*))vt[0x208 / 4])(pThis);
+    ((void (*)(void*))vt[0x204 / 4])(pThis);
+}
+
+// retail 82354470 (cWeapon virtual 0x124): when virtual 0x260 is non-null, flag +0xBB bit0 is set and state is 1, applies an impulse: pEvent+0x20 vector scaled by virtual 0x16C * pEvent[0x5C] * g_f82070470, via virtual 0x194(this, &vec, pEvent+0x10).
+void sub_82354470(void* pThis, void* pEvent)
+{
+    void** vt = *(void***)pThis;
+    char* pe = (char*)pEvent;
+    if (((int (*)(void*))vt[0x260 / 4])(pThis) != 0 && (((char*)pThis)[0xBB] & 1) != 0 && *(int*)((char*)pThis + 0x4B0) == 1)
+    {
+        float fMul = *(float*)(pe + 0x5C);
+        float f = ((float (*)(void*))vt[0x16C / 4])(pThis) * fMul * g_f82070470;
+        __declspec(align(16)) float v[4];
+        const float* pSrc = (const float*)(pe + 0x20);
+        v[0] = pSrc[0] * f; v[1] = pSrc[1] * f; v[2] = pSrc[2] * f; v[3] = pSrc[3] * f;
+        ((void (*)(void*, float*, void*))vt[0x194 / 4])(pThis, v, pe + 0x10);
+    }
+}
+
+// retail 82354560 (cWeapon virtual 0x11C): same as 82354470 with scale constant 820ED634.
+void sub_82354560(void* pThis, void* pEvent)
+{
+    void** vt = *(void***)pThis;
+    char* pe = (char*)pEvent;
+    if (((int (*)(void*))vt[0x260 / 4])(pThis) != 0 && (((char*)pThis)[0xBB] & 1) != 0 && *(int*)((char*)pThis + 0x4B0) == 1)
+    {
+        float fMul = *(float*)(pe + 0x5C);
+        float f = ((float (*)(void*))vt[0x16C / 4])(pThis) * fMul * g_f820ED634;
+        __declspec(align(16)) float v[4];
+        const float* pSrc = (const float*)(pe + 0x20);
+        v[0] = pSrc[0] * f; v[1] = pSrc[1] * f; v[2] = pSrc[2] * f; v[3] = pSrc[3] * f;
+        ((void (*)(void*, float*, void*))vt[0x194 / 4])(pThis, v, pe + 0x10);
+    }
+}
+
+extern float g_f8207047C; // retail 8207047C (0.5f)
+
+// retail 82354650 (cWeapon virtual 0x120): when pEvent+0x68 is non-zero applies pEvent+0x20 scaled by pEvent[0x5C] and 0.5 via virtual 0x194(this, &vec, pEvent+0x10).
+void sub_82354650(void* pThis, void* pEvent)
+{
+    char* pe = (char*)pEvent;
+    if (*(int*)(pe + 0x68) != 0)
+    {
+        float fMul = *(float*)(pe + 0x5C);
+        const float* pSrc = (const float*)(pe + 0x20);
+        __declspec(align(16)) float v[4];
+        v[0] = pSrc[0] * fMul; v[1] = pSrc[1] * fMul; v[2] = pSrc[2] * fMul; v[3] = pSrc[3] * fMul;
+        float fHalf = g_f8207047C;
+        v[0] *= fHalf; v[1] *= fHalf; v[2] *= fHalf; v[3] *= fHalf;
+        ((void (*)(void*, float*, void*))(*(void***)pThis)[0x194 / 4])(pThis, v, pe + 0x10);
+    }
+}
+
+extern void sub_82987B18(void* pBody);        // retail 82987B18
+extern void sub_82981920(void* pOut, int nArg); // retail 82981920 (remove from world; 2-arg view as in cDynamicBody.cpp)
+
+// retail 823546F0 (timer callback on the sub-object at +0x480): counts the timer at +0x4B4 down by the frame time and re-posts virtual 0x46C's result once it drops under g_f82070428.
+extern float g_f82070428; // retail 82070428
+void sub_823546F0(void* nUnused, void* pSub)
+{
+    char* pThis = pSub ? (char*)pSub - 0x480 : 0;
+    float fNew = *(float*)(pThis + 0x4B4) - sub_8254C568();
+    *(float*)(pThis + 0x4B4) = fNew;
+    if (fNew < g_f82070428)
+    {
+        int n = ((int (*)(void*))(*(void***)pThis)[0x46C / 4])(pThis);
+        sub_8237DAB8(pThis + 0x480, n);
+    }
+}
+
+// retail 82354900 (cWeapon virtual 0x39C): once-only (+0x37A) disable: calls virtual 0x2F8(0) then, if a body at +0x2A4 exists, removes it from the world.
+void sub_82354900(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (p[0x37A] == 0)
+    {
+        p[0x37A] = 1;
+        ((void (*)(void*, int))(*(void***)pThis)[0x2F8 / 4])(pThis, 0);
+        if (*(int*)(p + 0x2A4) != 0)
+        {
+            sub_82987B18(*(void**)(p + 0x2A4));
+            if (*(int*)(*(int*)(p + 0x2A4) + 8) != 0)
+            {
+                char aRemove[16];
+                sub_82981920(aRemove, *(int*)(p + 0x2A0));
+            }
+        }
+    }
+}
+
+extern void sub_82981678(int nWorld, int nBody, int nFlag); // retail 82981678 (add to world)
+extern void sub_82987B38(void* pBody);                      // retail 82987B38
+
+// retail 82354988 (cWeapon, counterpart of 82354900): clears the +0x37A flag and, when flag +0xBB bit0 is set and the body at +0x2A4 is not in the world yet, adds it back.
+void sub_82354988(void* pThis)
+{
+    char* p = (char*)pThis;
+    if (p[0x37A] != 0)
+    {
+        if ((p[0xBB] & 1) != 0)
+        {
+            int nBody = *(int*)(p + 0x2A4);
+            if (nBody != 0 && *(int*)(p + 0x2A0) != 0 && *(int*)(nBody + 8) == 0)
+            {
+                sub_82981678(*(int*)(p + 0x2A0), nBody, 1);
+                sub_82987B38(*(void**)(p + 0x2A4));
+            }
+        }
+        p[0x37A] = 0;
+    }
+}
+
+extern float* g_pUnknown82DE23D4; // retail 82DE23D4 (per-class float table)
+
+// retail 82354B28 (cWeapon): when the body at +0x2A4 has no active (+0x54, byte +0x28 == 0) controller zeroes the velocity vectors at +0x150/+0x160; otherwise copies the transform (+0x110), scales its three basis rows by the owner's table scale and stores the 4 rows into the physics slot at +0x170 (+g_82DE2708*0x340).
+void sub_82354B28(void* pThis)
+{
+    char* p = (char*)pThis;
+    int nBody = *(int*)(p + 0x2A4);
+    int nCtl = nBody ? *(int*)(nBody + 0x54) : 0;
+    if (nBody == 0 || nCtl == 0 || *(char*)(nCtl + 0x28) == 0)
+    {
+        ((void (*)(void*))(*(void***)pThis)[0x188 / 4])(pThis);
+        __declspec(align(16)) float m[16];
+        sub_8213C980(m, p + 0x110);
+        char* pChar = (char*)((cGameBase*)pThis)->RetCharacterOwner();
+        if (pChar != 0)
+        {
+            char* pChar2 = (char*)((cGameBase*)pThis)->RetCharacterOwner();
+            int n = ((int (*)(void*))(*(void***)pChar2)[0x438 / 4])(pChar2);
+            float f = g_pUnknown82DE23D4[n + 0x75];
+            for (int i = 0; i < 12; ++i)
+                m[i] *= f;
+        }
+        char* pDst = (char*)(g_nUnknown_82DE2708 * 0x340 + *(int*)(p + 0x170));
+        float* pD;
+        pD = (float*)((unsigned)(pDst + 0x10) & 0xFFFFFFF0); pD[0] = m[0];  pD[1] = m[1];  pD[2] = m[2];  pD[3] = m[3];
+        pD = (float*)((unsigned)(pDst + 0x20) & 0xFFFFFFF0); pD[0] = m[4];  pD[1] = m[5];  pD[2] = m[6];  pD[3] = m[7];
+        pD = (float*)((unsigned)(pDst + 0x30) & 0xFFFFFFF0); pD[0] = m[8];  pD[1] = m[9];  pD[2] = m[10]; pD[3] = m[11];
+        pD = (float*)((unsigned)(pDst + 0x40) & 0xFFFFFFF0); pD[0] = m[12]; pD[1] = m[13]; pD[2] = m[14]; pD[3] = m[15];
+    }
+    else
+    {
+        *(float*)(p + 0x160) = 0.0f;
+        *(float*)(p + 0x164) = 0.0f;
+        *(float*)(p + 0x168) = 0.0f;
+        *(float*)(p + 0x150) = 0.0f;
+        *(float*)(p + 0x154) = 0.0f;
+        *(float*)(p + 0x158) = 0.0f;
+    }
+}
+
+extern void sub_82484E10(char* p); // retail 82484E10 (cDynamicBody network-sync checksum step)
+
+// retail 82353CC0 (cWeapon base checksum accumulate: double at +0x38, counter at +0x4A).
+void sub_82353CC0(void* pThis)
+{
+    char* p = (char*)pThis;
+    sub_82484E10(p);
+    if (*(int*)(p + 0x60) != 0)
+    {
+        void* pSub = *(char**)(p + 0x60) + 0x18;
+        int n = (*(int (***)(void*))pSub)[1](pSub);
+        *(short*)(p + 0x4A) += 1;
+        *(double*)(p + 0x38) = (double)n + *(double*)(p + 0x38);
+    }
+    short s = *(short*)(p + 0x4A);
+    *(short*)(p + 0x4A) = s + 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x480) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) = s + 2;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x484) + *(double*)(p + 0x38);
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x488) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) = s + 3;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x474) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) = s + 4;
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(int*)(p + 0x470) + *(double*)(p + 0x38);
+    void** vt = **(void****)(p + 0x58);
+    unsigned char b = ((unsigned char (*)(void*))vt[0x40 / 4])(*(void**)(p + 0x58));
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)b + *(double*)(p + 0x38);
+    float f = ((float (*)(void*))vt[0x44 / 4])(*(void**)(p + 0x58));
+    *(double*)(p + 0x38) = (double)f + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    f = ((float (*)(void*))vt[0x48 / 4])(*(void**)(p + 0x58));
+    *(double*)(p + 0x38) = (double)f + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+}
+
+extern void sub_82484A48(void* pThis); // retail 82484A48 (cDynamicBody-side base constructor)
+extern char Vtbl_82098708[]; // retail 82098708
+extern char Vtbl_82098B8C[]; // retail 82098B8C
+extern char Vtbl_82098C1C[]; // retail 82098C1C
+extern char Vtbl_82098BA4[]; // retail 82098BA4
+extern char Vtbl_82098BBC[]; // retail 82098BBC
+extern char Vtbl_82098BC4[]; // retail 82098BC4
+extern char Vtbl_82098BDC[]; // retail 82098BDC
+extern char Vtbl_82098BE8[]; // retail 82098BE8
+
+// retail 82353978 (cWeapon base constructor, raw): base-constructs, installs the 8 vtables and zeroes/initialises the weapon state (+0x480..+0x4D0); state +0x4B0 starts at 1.
+void sub_82353978(void* pThis)
+{
+    unsigned* p = (unsigned*)pThis;
+    sub_82484A48(pThis);
+    p[0x120] = 0;
+    p[0] = (unsigned)Vtbl_82098708;
+    p[6] = (unsigned)Vtbl_82098B8C;
+    p[0xC5] = (unsigned)Vtbl_82098C1C;
+    p[8] = (unsigned)Vtbl_82098BA4;
+    p[0xD] = (unsigned)Vtbl_82098BBC;
+    p[0x10] = (unsigned)Vtbl_82098BC4;
+    p[0x68] = (unsigned)Vtbl_82098BDC;
+    p[0xB4] = (unsigned)Vtbl_82098BE8;
+    p[0x124] = 0;
+    p[0x125] = 0;
+    p[0x128] = 0;
+    p[0x126] = 0;
+    *(unsigned char*)(p + 0x129) = 0xFF;
+    p[0x12D] = 0;
+    p[300] = 1;
+    p[0x131] = 0;
+    p[0x12E] = 0;
+    p[0x132] = 0;
+    p[0x12F] = 0xFFFFFFFF;
+    p[0x133] = 0;
+    *(unsigned char*)(p + 0x130) = 0;
+    p[0x134] = 0;
+}
+
+extern float g_f82BAE744; // retail 82BAE744 (0.0f)
+extern float g_f82BAE764; // retail 82BAE764 (2*pi)
+
+// retail 82350A10 - cWeapon virtual slot 167 (PROVISIONAL name): heading angle of the direction vector returned by virtual 0x2C4
+// (atan2 of its X and Z), wrapped into [0, 2*pi).
+float sub_82350A10(void* pThis)
+{
+    float* pDir = ((float* (*)(void*))(*(void***)pThis)[0x2C4 / 4])(pThis);
+    float fAngle = (float)atan2((double)pDir[0], (double)pDir[2]);
+    if (fAngle < g_f82BAE744)
+        fAngle = g_f82BAE764 + fAngle;
+    return fAngle;
 }

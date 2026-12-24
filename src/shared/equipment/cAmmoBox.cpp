@@ -121,7 +121,7 @@ extern char Vtbl_82099170[]; // retail 82099170
 extern char Vtbl_82099188[]; // retail 82099188
 extern char Vtbl_82099194[]; // retail 82099194
 extern char Vtbl_820991C8[]; // retail 820991C8
-extern void sub_82353978(void* pMem, GOM::cObjectPrototype* pProto); // retail 82353978 (base constructor)
+extern void sub_82353978(void* pThis); // retail 82353978 (base constructor; defined in cWeapon.cpp, takes this only)
 
 // retail 82355C48 (no .pdata): constructs the object in place.
 cNonGameBase* cAmmoBox::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
@@ -129,7 +129,7 @@ cNonGameBase* cAmmoBox::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* 
     char* p = (char*)pMem;
     if (p)
     {
-        sub_82353978(p, pProto);
+        sub_82353978(p);
         *(int*)p = (int)Vtbl_82098CB0;
         *(int*)(p + 0x18) = (int)Vtbl_82099138;
         *(short*)(p + 0x4e0) = 10;
