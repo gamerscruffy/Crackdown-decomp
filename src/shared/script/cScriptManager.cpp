@@ -162,9 +162,267 @@ void* cScriptManager_LuaRealloc_825603A0(void* pBlock, unsigned int nOldSize, un
     return pNew;
 }
 
+extern void sub_823988F0(void* pThis);                          // retail 823988F0: cNonGameBase::cNonGameBase
+extern void sub_8270FD48(void* pId, const char* pName, int n);  // retail 8270FD48: registers an event name
+extern void sub_827102D0(void* pThis, int* pEvent, int nValue); // retail 827102D0: subscribes the handler to an event
+extern void sub_825633C0(void* pVec, void* pString);            // retail 825633C0: push_back(std::string) on the +0x49C vector
+extern void sub_8213BE70(void* pStr, const char* pText, int nLen);                  // retail 8213BE70: std::string::assign(const char*, n)
+extern void sub_8213B318(void* pStr, void* pSrc, int nPos, int nCount);             // retail 8213B318: std::string::assign(const string&, pos, n)
+extern RWS::CEventId g_Unknown830BE940;
+extern RWS::CEventId g_Unknown830BE948;
+extern char g_Unknown8206F81C[];
+extern int g_n8307106C;
+extern int g_n831A4680;
+extern int g_n831A4BD8;
+extern unsigned char g_Unknown82BA740F;
+extern char g_Unknown82C6378C[], g_Unknown82C637A8[], g_Unknown82C637C4[], g_Unknown82C637E0[], g_Unknown82C637FC[];
+extern char g_Unknown82C63818[], g_Unknown82C63834[], g_Unknown82C63850[], g_Unknown82C6386C[], g_Unknown82C63888[];
+extern void* g_Unknown820C9100[]; extern void* g_Unknown820C9204[]; extern void* g_Unknown820C921C[];
+extern void* g_Unknown820C9234[]; extern void* g_Unknown820C923C[]; extern void* g_Unknown820C9254[];
+extern void* g_Unknown820A1B44[];
+
+// Frees a temporary std::string's heap buffer (cap >= 0x10) and resets it to empty, as the inlined destructor does.
+static void FreeTempString(char* pStr)
+{
+    if (*(unsigned*)(pStr + 0x18) >= 0x10 && *(unsigned*)(pStr + 4) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pStr + 4), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(unsigned*)(pStr + 0x18) = 0xF;
+    *(unsigned*)(pStr + 0x14) = 0;
+    pStr[4] = 0;
+}
+
+// Appends one search-directory name to the manager's string table (+0x104, 0x1C-byte std::strings, count byte at +0x484).
+static void AddScriptDirectory(char* pThis, const char* pText, int nLen)
+{
+    char tmp[0x1C];
+    *(unsigned*)(tmp + 0x18) = 0xF;
+    *(unsigned*)(tmp + 0x14) = 0;
+    tmp[4] = 0;
+    sub_8213BE70(tmp, pText, nLen);
+    unsigned char n = (unsigned char)pThis[0x484];
+    pThis[0x484] = (char)(n + 1);
+    sub_8213B318(pThis + 0x104 + n * 0x1C, tmp, 0, -1);
+    FreeTempString(tmp);
+}
+
+// retail 8255E348 (PROVISIONAL name): cScriptManager constructor (this = 0x4B8-byte object; MakeNew 8255CB18 calls it).
+void cScriptManager_Construct_8255E348(char* pThis)
+{
+    char* pAltBase = pThis + 0x18;
+    sub_823988F0(pThis);
+    *(void***)(pThis + 0x100) = g_Unknown820A1B44;
+    *(void***)(pThis + 0x00) = g_Unknown820C9100;
+    *(void***)(pAltBase)     = g_Unknown820C9204;
+    *(void***)(pThis + 0x20) = g_Unknown820C921C;
+    *(void***)(pThis + 0x34) = g_Unknown820C9234;
+    *(void***)(pThis + 0x40) = g_Unknown820C923C;
+    *(void***)(pThis + 0x100) = g_Unknown820C9254;
+    for (int i = 0x1F; i >= 0; --i)
+    {
+        char* p = pThis + 0x104 + (0x1F - i) * 0x1C;
+        *(unsigned*)(p + 0x18) = 0xF;
+        *(unsigned*)(p + 0x14) = 0;
+        p[4] = 0;
+    }
+    pThis[0x484] = 0;
+    *(int*)(pThis + 0x488) = 0;
+    pThis[0x48C] = 0;
+    *(int*)(pThis + 0x490) = 0;
+    *(int*)(pThis + 0x494) = 0x1C00;
+    *(int*)(pThis + 0x498) = 0x200;
+    char* pVec = pThis + 0x49C;
+    *(int*)(pVec + 4) = 0;
+    *(int*)(pVec + 8) = 0;
+    *(int*)(pVec + 0xC) = 0;
+    *(int*)(pThis + 0x4AC) = 0;
+    *(int*)(pThis + 0x4B0) = 0;
+
+    // Per-size-class Lua pool descriptors (g_apLuaPools_82D9D0D0).
+    void** pPools = g_apLuaPools_82D9D0D0;
+    pPools[0] = g_Unknown82C6378C;
+    pPools[1] = g_Unknown82C637A8;
+    pPools[2] = g_Unknown82C637C4;
+    pPools[3] = g_Unknown82C637E0;
+    pPools[4] = g_Unknown82C637FC;
+    pPools[5] = g_Unknown82C63818;
+    pPools[6] = g_Unknown82C63818;
+    pPools[7] = g_Unknown82C63818;
+    pPools[8] = g_Unknown82C63834;
+    pPools[9] = g_Unknown82C63834;
+    cScriptManager::ms_pInstance = (cScriptManager*)pThis;
+    for (int i = 0; i < 10; ++i)
+        pPools[10 + i] = g_Unknown82C63850;
+    for (int i = 0; i < 20; ++i)
+        pPools[20 + i] = g_Unknown82C6386C;
+    for (int i = 0; i < 40; ++i)
+        pPools[40 + i] = g_Unknown82C63888;
+
+    sub_8270FD48(&g_Unknown830BE940, g_Unknown8206F81C, 0);
+    sub_8270FD48(&g_Unknown830BE948, "iMsgScriptManagerEndPlay", 0);
+    if (g_n8307106C != g_n831A4BD8)
+        sub_827102D0(pAltBase, &g_n8307106C, -0x8000);
+    if (g_n831A4680 != g_n831A4BD8)
+        sub_827102D0(pAltBase, &g_n831A4680, 10000);
+
+    char tmp[0x1C];
+    *(unsigned*)(tmp + 0x18) = 0xF;
+    *(unsigned*)(tmp + 0x14) = 0;
+    tmp[4] = 0;
+    sub_8213BE70(tmp, "", 0);
+    sub_825633C0(pVec, tmp);
+    FreeTempString(tmp);
+    sub_8213BE70(tmp, "d:\\scripts\\", 0xB);
+    sub_825633C0(pVec, tmp);
+    FreeTempString(tmp);
+
+    if (g_Unknown82BA740F != 0)
+    {
+        AddScriptDirectory(pThis, "Config\\", 7);
+        AddScriptDirectory(pThis, "Fundamental\\", 0xC);
+        AddScriptDirectory(pThis, "Host\\", 5);
+        AddScriptDirectory(pThis, "Level\\", 6);
+        AddScriptDirectory(pThis, "State\\", 6);
+        AddScriptDirectory(pThis, "System\\", 7);
+    }
+}
+
+extern void* sub_82AED948();                                   // retail 82AED948: lua_open
+extern void sub_82AF4F00(void* L);                             // retail 82AF4F00: luaopen_base
+extern void sub_82AF6908(void* L);                             // retail 82AF6908: luaopen_table
+extern void sub_82AEB098(void* L);                             // retail 82AEB098: luaopen_io
+extern void sub_82AE86F0(void* L);                             // retail 82AE86F0: luaopen_string
+extern void sub_82AF8680(void* L);                             // retail 82AF8680: luaopen_math
+extern void sub_82AE75B8(void* L);                             // retail 82AE75B8: luaopen_debug
+extern void sub_82AF67D8(void* L);                             // retail 82AF67D8: luaopen_loadlib
+extern void sub_82ADF8F0();                                    // retail 82ADF8F0: GC step
+extern void sub_8255ED68(cScriptManager* pMgr);                // retail 8255ED68: sets Lua package path
+extern char* sub_825608A8();                                   // retail 825608A8: cExposeManager::Instance
+extern void sub_825606A0(char* pExpose, void* L, void* pEntry, int n);
+extern void sub_82561788(char* pExpose, void* pGlobals);
+extern void sub_82564E10(void* pEntry, void* L);
+extern void sub_82299808(void* pArg);
+extern void* g_Unknown82DE2584;
+extern void sub_82560308(void* L);                             // retail 82560308: Lua panic/alloc hook
+
+// retail 8255EAE0 (PROVISIONAL name): opens the Lua state (+0x4AC), loads the standard libs, exposes the game's C++ classes
+// and requires "system\host" and "system\core\main". lua_State offsets used: +8 top, +0xC limit, +0x10 global state.
+void cScriptManager_OpenLua_8255EAE0(cScriptManager* pMgr)
+{
+    char* pThis = (char*)pMgr;
+    *(void**)(pThis + 0x4AC) = sub_82AED948();
+    *(int*)(pThis + 0x498) = 0x200;
+    struct LuaLib { const char* pName; void (*pFunc)(void*); };
+    LuaLib libs[] = {
+        { "base", sub_82AF4F00 },
+        { "table", sub_82AF6908 },
+        { "io", sub_82AEB098 },
+        { "string", sub_82AE86F0 },
+        { "math", sub_82AF8680 },
+        { "debug", sub_82AE75B8 },
+        { "loadlib", sub_82AF67D8 },
+        { 0, 0 }
+    };
+    *(int*)(pThis + 0x494) = 0x1C00;
+    for (const LuaLib* pLib = libs; pLib->pFunc; ++pLib)
+    {
+        pLib->pFunc(*(void**)(pThis + 0x4AC));
+        char* L = *(char**)(pThis + 0x4AC);
+        while (*(unsigned*)(L + 8) < *(unsigned*)(L + 0xC))
+        {
+            **(int**)(L + 8) = 0;
+            *(unsigned*)(L + 8) += 8;
+        }
+        *(unsigned*)(L + 8) = *(unsigned*)(L + 0xC);
+    }
+    sub_8255ED68(pMgr);
+    pMgr->Require("system\\host", 0xB, 0);
+    void* L = *(void**)(pThis + 0x4AC);
+    char* pExpose = sub_825608A8();
+    *(void**)(pExpose + 0x10) = L;
+    for (int** p = (int**)(pExpose + 0x30); p != *(int***)(pExpose + 0x20); ++p)
+        sub_825606A0(pExpose, L, *p, 0);
+    sub_82561788(pExpose + 0x430, *(void**)(pExpose + 0x10));
+    for (int** p = (int**)(pExpose + 0x860); p != *(int***)(pExpose + 0x850); ++p)
+        sub_82564E10(*p, L);
+    sub_82299808(g_Unknown82DE2584);
+    pMgr->Require("system\\core\\main", 0x10, 0);
+    char* pL = *(char**)(pThis + 0x4AC);
+    unsigned nLimit = *(unsigned*)(pThis + 0x494);
+    char* pGlobal = *(char**)(pL + 0x10);
+    *(unsigned*)(pGlobal + 0x20) = nLimit < 0x400000 ? nLimit << 10 : 0xFFFFFFFF;
+    if (*(unsigned*)(pGlobal + 0x20) <= *(unsigned*)(pGlobal + 0x24))
+        sub_82ADF8F0();
+    pL = *(char**)(pThis + 0x4AC);
+    *(void**)(pL + 0x3C) = (void*)sub_82560308;
+    pL[0x30] = 8;
+    pL[0x32] = 0;
+    *(int*)(pL + 0x34) = 100;
+    *(int*)(pL + 0x38) = 100;
+}
+
 extern int g_n831A4680;                 // retail 831A4680 (per-frame event id)
 extern int g_n8307106C;                 // retail 8307106C (event id)
-extern void sub_8255F7E0(char* pMgr);   // retail 8255F7E0 (Lua file cache handler)
+
+extern int* g_pUnknown82DE4FA0;                        // retail 82DE4FA0: head of the named-file list (+4 next, +0xC name; vtable slot 0x28 returns the data)
+extern unsigned char g_Unknown82DE4007;                // retail 82DE4007: flag (set: cache file ignored)
+extern void* g_pUnknown82DE4F40;                       // retail 82DE4F40
+extern void sub_827126C0(void* pData);                 // retail 827126C0
+extern void cScriptManager_RequireList_8255FA70(void* pUnused, char* pList);
+
+static void* FindNamedFileData(const char* pName)
+{
+    for (int* p = g_pUnknown82DE4FA0; p != 0; p = (int*)p[1])
+    {
+        const char* pEntry = (const char*)p[3];
+        if (pEntry != 0 && strcmp(pEntry, pName) == 0)
+            return ((void* (*)(int*))(*(int**)p)[0x28 / 4])(p);
+    }
+    return 0;
+}
+
+// retail 8255F7E0 (PROVISIONAL name): initialises the script manager's Lua state. Looks up the cached Lua bundle
+// ("FinalLuaFileCache.bin", stored at +0x4B0), opens Lua, sends the EndPlay-registration message, then either requires
+// the cached list or every script directory, and finally releases the cache files.
+void cScriptManager_Init_8255F7E0(cScriptManager* pMgr)
+{
+    char* pThis = (char*)pMgr;
+    void* pCache = FindNamedFileData("FinalLuaFileCache.bin");
+    *(void**)(pThis + 0x4B0) = pCache;
+    if (pCache != 0 && g_Unknown82DE4007 == 0)
+        g_pUnknown82DE4F40 = pCache;
+    cScriptManager_OpenLua_8255EAE0(pMgr);
+    RWS::CMsg msg(g_Unknown830BE940, 0);
+    RWS::SendMsg(msg);
+    if (*(void**)(pThis + 0x4AC) != 0)
+    {
+        if (*(void**)(pThis + 0x4B0) != 0 && g_Unknown82DE4007 == 0)
+        {
+            cScriptManager_RequireList_8255FA70(pThis, *(char**)(pThis + 0x4B0));
+        }
+        else
+        {
+            // ORIGINAL BUG: RequireLuaDirectory is invoked with this = manager + 0x104 (the directory table), not the manager.
+            char* pDirs = pThis + 0x104;
+            unsigned char nDirs = (unsigned char)pDirs[0x380];
+            for (char* pStr = pDirs + 4; pStr - 4 != pDirs + nDirs * 0x1C; pStr += 0x1C)
+            {
+                const char* pName = *(unsigned*)(pStr + 0x14) < 0x10 ? pStr : *(const char**)pStr;
+                ((cScriptManager*)pDirs)->RequireLuaDirectory(pName);
+            }
+        }
+    }
+    if (*(void**)(pThis + 0x4B0) != 0)
+    {
+        sub_827126C0(FindNamedFileData("luaFileCache.bin"));
+        sub_827126C0(FindNamedFileData("FinalLuaFileCache.bin"));
+        *(void**)(pThis + 0x4B0) = 0;
+        g_pUnknown82DE4F40 = 0;
+    }
+}
+
 
 // retail 8255F660 (PROVISIONAL name): event handler (this = secondary base; manager = this - 0x18). On the per-frame event it
 // steps the Lua GC threshold up to the current usage (+0x47C threshold in KB, +0x480 step) and drives the LuaFrameProfile
@@ -202,7 +460,7 @@ void cScriptManager_HandleMessage_8255F660(char* pThis, int* pMsg)
         }
     }
     else if (*pMsg == g_n8307106C)
-        sub_8255F7E0(pThis - 0x18);
+        cScriptManager_Init_8255F7E0((cScriptManager*)(pThis - 0x18));
 }
 
 // retail 8255FA70 (PROVISIONAL name): requires every module in a counted list (count at +0, 0x110-byte name entries from +4).

@@ -887,3 +887,91 @@ int* cGameSessionManager_AddJoinPlayer_823C4BD0(int* pOut, void* pUnused, char* 
     *pOut = g_n8307C00C;
     return pOut;
 }
+
+// ---- retail 823C5068 (PROVISIONAL name): resets the manager and re-registers the pending session objects ----
+extern char g_bUnknown82DE25D8;      // retail 82DE25D8
+extern char g_bUnknown82BA9C64;      // retail 82BA9C64
+extern void* g_pUnknown82DE3ED0;     // retail 82DE3ED0
+extern char g_bUnknown82DE3EE2;      // retail 82DE3EE2
+extern void* g_pUnknown82DE3EEC;     // retail 82DE3EEC
+extern char* g_pUnknown82DE2338;     // retail 82DE2338 (object with a vtable at +0x40)
+extern void* g_pUnknown82DE3F94;     // retail 82DE3F94
+extern char Glob_82BAEB78[];         // retail 82BAEB78
+extern void sub_826A5BE8(void* pThis);   // retail 826A5BE8
+extern void sub_8248EF70(void* pObj);    // retail 8248EF70
+extern void sub_8248E8A8(void* pObj);    // retail 8248E8A8
+extern void sub_82535D88(void* pObj);    // retail 82535D88
+extern void sub_8231B9D8(void* pObj);    // retail 8231B9D8
+
+// Puts a session into the first free of the 16 slots at +0x418 (index kept in the session's byte at +0x138).
+static void cGameSessionManager_AddSessionSlot(char* pThis, char* pSession)
+{
+    char** pSlots = (char**)(pThis + 0x418);
+    int n = 0;
+    while (n < 0x10)
+    {
+        if (pSlots[n] == 0)
+        {
+            pSlots[n] = pSession;
+            pSession[0x138] = (char)n;
+            pThis[0x2FB] = (char)(pThis[0x2FB] + 1);
+            if (n == 0)
+                *(char**)(pThis + 0x4DC) = pSession;
+            return;
+        }
+        ++n;
+    }
+}
+
+int cGameSessionManager_Reset_823C5068(char* pThis)
+{
+    if (g_bUnknown82DE25D8 != 0)
+        g_bUnknown82BA9C64 = 0;
+    int* pHead = *(int**)(pThis + 0x508);
+    int* pNode = (int*)*pHead;
+    while (pNode != pHead)
+    {
+        ((void (*)())pNode[2])();
+        pHead = *(int**)(pThis + 0x508);
+        pNode = (int*)*pNode;
+    }
+    char* pSession = *(char**)(pThis + 0x4D8);
+    pSession[0x13F] = 0;
+    cGameSessionManager_RunCallbacks();
+    cGameSessionManager_AddSessionSlot(pThis, pSession);
+    sub_823C5888(pThis, pSession);
+    if (pThis[0x2F6] != 0)
+    {
+        char* pNew = (char*)new((eMemType)0x23, "z:\\rtw\\depts\\prog\\libraries\\shared\\gamesessionmanager\\cGameSessionManager.cpp", 0x6C4) char[0x1E0];
+        if (pNew != 0)
+            pNew = (char*)cPlayerSession_Construct(pNew);
+        cPlayerSession_InitMembers(pNew);
+        pNew[0x13F] = 0;
+        cGameSessionManager_RunCallbacks();
+        cGameSessionManager_AddSessionSlot(pThis, pNew);
+        sub_823C5888(pThis, pNew);
+    }
+    sub_826A5BE8(pThis + 0x308);
+    if (g_pUnknown82DE3ED0 != 0)
+    {
+        sub_8248EF70(g_pUnknown82DE3ED0);
+        g_bUnknown82DE3EE2 = 0;
+        if (g_pUnknown82DE3EEC == 0)
+            sub_8248E8A8(g_pUnknown82DE3ED0);
+    }
+    if (g_pUnknown82DE2338 != 0)
+        ((void (*)(char*))(*(int**)(g_pUnknown82DE2338 + 0x40))[4])(g_pUnknown82DE2338 + 0x40);
+    sub_82535D88(g_pUnknown82DE3F94);
+    sub_8231B9D8(Glob_82BAEB78);
+    int* pEnd = *(int**)(pThis + 0x4FC);
+    int* pIt = (int*)*pEnd;
+    while (pIt != pEnd)
+    {
+        int* pNext = (int*)*pIt;
+        ((void (*)())pIt[2])();
+        pEnd = *(int**)(pThis + 0x4FC);
+        pIt = pNext;
+    }
+    pThis[0x300] = 1;
+    return 1;
+}

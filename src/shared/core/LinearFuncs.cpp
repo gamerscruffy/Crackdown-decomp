@@ -1377,7 +1377,7 @@ extern int LinearHelper_82488670(int, int); // retail 82488670
 extern int LinearHelper_8248D3B8(); // retail 8248D3B8
 extern int LinearHelper_8249ED80(int); // retail 8249ED80
 extern int LinearHelper_824AAC28(int); // retail 824AAC28
-extern int LinearHelper_824B07A8(int); // retail 824B07A8
+extern char* cRigidBodyProfile_InitLimits_824B07A8(char*); // retail 824B07A8
 extern int LinearHelper_824B09C0(); // retail 824B09C0
 extern int LinearHelper_824B2968(int); // retail 824B2968
 extern int LinearHelper_824B2A30(int); // retail 824B2A30
@@ -4629,7 +4629,7 @@ int Linear_824AC348(int p0, int p1) // retail 824AC348
 
 int Linear_824B08B0(int p0, int p1) // retail 824B08B0
 {
-    LinearHelper_824B07A8((p0 + 256));
+    cRigidBodyProfile_InitLimits_824B07A8((char*)(p0 + 256));
     LinearHelper_823988F0(p0, p1);
     *(int*)(p0 + 0) = (int)Const_820B4EE0;
     *(int*)(p0 + 24) = (int)Const_820B4FE8;

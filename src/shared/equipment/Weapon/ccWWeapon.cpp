@@ -255,3 +255,21 @@ void Dtor_8235FF20(void* pThisV)
     *(void**)(pThis + 0x314) = Vtbl_82099D68;
     sub_82353AC0(pThis);
 }
+
+extern void sub_82368CE0(void* pThis); // retail 82368CE0 (cWeapon base checksum accumulate)
+
+// retail 82360148 - PROVISIONAL name: cCWWeapon checksum accumulate. pThis is the secondary base at +0x40 (the
+// object's main vtable is read from pThis-0x40); double at +0x38, counter at +0x4A (both relative to pThis).
+void cCWWeapon_ChecksumAccumulate_82360148(char* pThis)
+{
+    sub_82368CE0(pThis);
+    char* pMain = pThis - 0x40;
+    int n = ((int (*)(void*))(*(void***)pMain)[0x420 / 4])(pMain);
+    *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
+    *(double*)(pThis + 0x38) = (double)n + *(double*)(pThis + 0x38);
+    *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
+    *(double*)(pThis + 0x38) = (double)*(float*)(pThis + 0x4F0) + *(double*)(pThis + 0x38);
+    float d = ((float (*)(void*))(*(void***)pMain)[0x4D0 / 4])(pMain);
+    *(double*)(pThis + 0x38) = d + *(double*)(pThis + 0x38);
+    *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
+}

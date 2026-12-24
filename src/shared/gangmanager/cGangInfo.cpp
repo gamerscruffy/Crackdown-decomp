@@ -286,3 +286,140 @@ void cGangInfo::SetupEnforcerVehicle(unsigned char nSetup, unsigned char nType, 
     }
     ++rSetup.m_nVehicles;
 }
+
+// ---- raw-offset constructor (retail 823C8C78); the member layout is only partly modeled in cGangInfo.h ----
+extern char Glob_820E62D4[]; // vtables / shared data (retail addresses)
+extern char Glob_82083EB0[];
+extern char Glob_820A5114[];
+extern char Glob_820A512C[];
+extern char Glob_820A5134[];
+extern void std_basic_string_Tidy(void* pString, int bBuilt, unsigned int nNewSize); // std::basic_string<...>::_Tidy
+extern void sub_823C91E0(void* pEntry); // per-slot constructor of one sGangEnforcerSetup
+extern float g_fZero82C431C0;           // retail 82C431C0 (0.0f)
+struct HUD_Vec2 { float x, y; };
+struct HUD_Vec3 { float x, y, z; };
+extern char* HUD_cMapGangIcon_Ctor_823EA270(char* pThis, int nId, HUD_Vec2 vPos, HUD_Vec3 vExtra);
+
+// retail 823C8C78: PROVISIONAL free-function form of cGangInfo::cGangInfo(int nIndex). Inlined cScriptHost base,
+// then the relationship list, the zeroed type tables and (gangs 4..6 only) the map icon at +0xE8.
+void cGangInfo_Construct_823C8C78(char* pThis, int nIndex)
+{
+    int* pNode = (int*)(pThis + 4);
+    pNode[3] = 0;
+    pNode[0] = (int)Glob_820E62D4;
+    pNode[1] = (int)pNode;
+    pNode[2] = (int)pNode;
+    *(int*)(pThis + 0x14) = (int)Glob_82083EB0;
+    pThis[0x18] = 0;
+    *(int*)(pThis + 0x1C) = (int)Glob_82083EB0;
+    *(int*)(pThis + 0x14) = (int)Glob_820A512C;
+    *(int*)(pThis + 0x00) = (int)Glob_820A5114;
+    *(int*)(pThis + 0x1C) = (int)Glob_820A5134;
+    float fZero = g_fZero82C431C0;
+    *(float*)(pThis + 0x20) = fZero;
+    *(float*)(pThis + 0x24) = fZero;
+    *(float*)(pThis + 0x28) = fZero;
+    *(float*)(pThis + 0x2C) = fZero;
+    *(float*)(pThis + 0x30) = fZero;
+    *(float*)(pThis + 0x34) = fZero;
+    *(int*)(pThis + 0x38) = 30;
+    *(int*)(pThis + 0x3C) = 0;
+    *(int*)(pThis + 0x40) = 10;
+    *(int*)(pThis + 0x44) = 2;
+    *(int*)(pThis + 0x48) = 5;
+    *(int*)(pThis + 0x4C) = 5;
+    *(int*)(pThis + 0x64) = nIndex;
+    std_basic_string_Tidy(pThis + 0x68, 0, 0);
+    std_basic_string_Tidy(pThis + 0x8C, 0, 0);
+    std_basic_string_Tidy(pThis + 0xA8, 0, 0);
+
+    int* pRelList = (int*)(pThis + 0xF0);
+    pThis[0xC4] = 0;
+    pThis[0xC5] = 0;
+    pThis[0xC6] = 0;
+    pThis[0xEC] = 0;
+    pRelList[3] = 0;
+    pRelList[0] = (int)Glob_820E62D4;
+    *(int**)(pThis + 0x100) = (int*)(pThis + 0x110); // vector end pointer = in-place storage
+    *(int*)(pThis + 0x140) = 0;
+    for (int n = 7; n >= 0; --n) // 8 civilian character names (cStringc at +0x148 + n * 0x20)
+    {
+        char* p = pThis + 0x148 + 8 + (7 - n) * 0x20;
+        *(int*)(p + 0x14) = 0xF;
+        *(int*)(p + 0x10) = 0;
+        p[0] = 0;
+    }
+    for (int n = 23; n >= 0; --n) // 24 enforcer character names (+0xF50)
+    {
+        char* p = pThis + 0xF50 + 8 + (23 - n) * 0x20;
+        *(int*)(p + 0x14) = 0xF;
+        *(int*)(p + 0x10) = 0;
+        p[0] = 0;
+    }
+    char* pSetup = pThis + 0xF50 + 0x988; // 6 enforcer setups (0x3C8 each)
+    for (int n = 5; n >= 0; --n)
+    {
+        sub_823C91E0(pSetup);
+        pSetup += 0x3C8;
+    }
+    pThis[0x2FA0] = 0;
+    pThis[0x2FA1] = 0;
+    pRelList[1] = (int)pRelList;
+    pRelList[2] = (int)pRelList;
+    pThis[0xC7] = 0;
+    *(int*)(pThis + 0xC8) = 0;
+    for (int n = 0; n < 7; ++n)
+        *(int*)(pThis + 0xCC + n * 4) = 0;
+    *(short*)(pThis + 0x58) = 0;
+    *(long long*)(pThis + 0x50) = 0;
+    *(int*)(pThis + 0x5C) = 0;
+    *(int*)(pThis + 0x60) = 0;
+    *(int*)(pThis + 0x84) = 0;
+    *(int*)(pThis + 0x88) = 0;
+    *(short*)(pThis + 0x144) = 0;
+    for (unsigned int n = 0; n < *(unsigned int*)(pThis + 0x64); ++n) // relationship list: nIndex zeroed entries
+    {
+        int** ppEnd = (int**)(pThis + 0x100);
+        if (*ppEnd != 0)
+            **ppEnd = 0;
+        *ppEnd = *ppEnd + 1;
+    }
+    memset(pThis + 0x148, 0, 0xE08);
+    memset(pThis + 0xF50, 0, 0x2038);
+    unsigned char i = 0;
+    do
+    {
+        *(int*)(pThis + (0xBE2 + i) * 4) = (*(int*)(pThis + 0x38) / 6) * i;
+        ++i;
+    } while (i < 6);
+
+    char* pIcon = 0;
+    unsigned int eGang = *(unsigned int*)(pThis + 0x64);
+    if (eGang >= 4 && eGang <= 6)
+    {
+        HUD_Vec2 vPos;
+        HUD_Vec3 vExtra;
+        int nLine = 0xAC;
+        if (eGang == 4)
+        {
+            vExtra.x = 255.0f; vExtra.y = 226.0f; vExtra.z = 0.0f;
+            vPos.x = 1023.8499755859375f; vPos.y = -799.3228149414062f;
+        }
+        else if (eGang == 5)
+        {
+            nLine = 0xAD;
+            vExtra.x = 255.0f; vExtra.y = 0.0f; vExtra.z = 0.0f;
+            vPos.x = 2275.85205078125f; vPos.y = -687.4728393554688f;
+        }
+        else
+        {
+            nLine = 0xAE;
+            vExtra.x = 206.0f; vExtra.y = 248.0f; vExtra.z = 255.0f;
+            vPos.x = 2105.078857421875f; vPos.y = -3265.497802734375f;
+        }
+        char* pMem = new ((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\gangmanager\\cGangInfo.cpp", nLine) char[0x4E0];
+        if (pMem != 0)
+            pIcon = HUD_cMapGangIcon_Ctor_823EA270(pMem, (int)pThis, vPos, vExtra);
+    }
+    *(char**)(pThis + 0xE8) = pIcon;
+}

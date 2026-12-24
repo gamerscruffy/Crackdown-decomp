@@ -541,6 +541,52 @@ void AI_cMoveAgentSub3_OnStateChange_8219A530(char* pThis, int nA, int nB, int n
 
 extern int sub_823577A0(void* pObj);
 extern void sub_8218A400(void* pEvt, void* pSubject, int nItem); // cPickupItemFinishedEvent ctor
+extern void sub_8218DCD8(char* pThis);                      // base agent update (retail 8218DCD8)
+extern void sub_821644A8(void* pObj, int nItem);            // retail 821644A8
+
+// retail 82199828 - PROVISIONAL name (sibling of 821999A8, no state-change arguments): runs the base update, then, while
+// the done flag +0x78 is clear, queries the vehicle slot +0x1420 for an item; when 823577A0 accepts it posts
+// PickupItemFinished (flag 1) and sets +0x78, when there is none posts PickupItemFinished (flag 0) and clears +0x78,
+// otherwise forwards the item to 821644A8 through the +0x18 component lookup.
+void AI_cMoveAgentSub4_Update_82199828(char* pThis)
+{
+    sub_8218DCD8(pThis);
+    if (pThis[0x78] != 0)
+        return;
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pVeh = *(char**)(pBrain + 0x124);
+    pVeh = pVeh ? pVeh - 0x20 : 0;
+    int nItem = ((int(*)(void*))VSLOT(*(void**)(pVeh + 0x1420), 0x40))(*(void**)(pVeh + 0x1420));
+    if (nItem == 0)
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A400(pEvt, pBrain ? pBrain + 0x20 : 0, 0);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0x78] = 0;
+        return;
+    }
+    char* pVeh2 = *(char**)(pBrain + 0x124);
+    pVeh2 = pVeh2 ? pVeh2 - 0x20 : 0;
+    if (sub_823577A0(pVeh2 + 0x15F0) != 0)
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A400(pEvt, pBrain ? pBrain + 0x20 : 0, 1);
+            sub_82140A40(pMgr, pEvt);
+        }
+        pThis[0x78] = 1;
+        return;
+    }
+    sub_821644A8(sub_82A11B20(*(void**)(*(char**)(pThis + 0x58) + 0x18), g_AIComponentKey_82DED2DC), nItem);
+}
 
 // retail 821999A8 - PROVISIONAL name: on (2,4,3) posts PickupItemFinished (item id from vehicle slot +0x15F0), sets done flag +0x78
 void AI_cMoveAgentSub4_OnStateChange_821999A8(char* pThis, int nA, int nB, int nC)
@@ -566,6 +612,65 @@ void AI_cMoveAgentSub4_OnStateChange_821999A8(char* pThis, int nA, int nB, int n
             sub_82140A40(pMgr, pEvt);
         }
         pThis[0x78] = 1;
+    }
+}
+
+extern void sub_8218DCD8(char* pThis);                      // base agent update (retail 8218DCD8)
+extern char sub_824F4B80(void* pObj);                         // retail 824F4B80
+extern void* g_pClass_8306BC28;                               // retail 8306BC28
+extern void* g_pClass_82E523F0;                               // retail 82E523F0
+extern void* g_pClass_830A33AC;                               // retail 830A33AC
+extern float g_f82BAAE94;                                     // retail 82BAAE94
+
+// retail 82199AF8 - PROVISIONAL name (sibling of 821999A8; no state-change arguments): runs the base update, then, while the
+// done flag +0x78 is clear, picks the next component state: 9 when the brain's character holds a weapon of the 8306BC28
+// class and its last queued target (+0x9AC vector) is a 82E523F0 object whose +0x141C holder is a 830A33AC object that
+// 824F4B80 accepts, else 10 (which also starts the +0x74 timer).
+void AI_cMoveAgentSub4_Unknown_82199AF8(char* pThis)
+{
+    typedef char (__fastcall* QueryFn)(void* pThis, void* pClass);
+    sub_8218DCD8(pThis);
+    if (pThis[0x78] == 0)
+    {
+        bool bFlag = true;
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pChar = *(char**)(pBrain + 0x124);
+        pChar = pChar ? pChar - 0x20 : 0;
+        char* pWeapon = *(char**)(pChar + 0x18A0);
+        if (pWeapon != 0 && (*(QueryFn*)(*(char**)(pWeapon + 0x34) + 4))(pWeapon + 0x34, g_pClass_8306BC28) != 0
+            && *(int*)(pBrain + 0x9AC) != 0)
+        {
+            if (((*(int*)(pBrain + 0x9B0) - *(int*)(pBrain + 0x9AC)) >> 2) != 0)
+            {
+                void* pLast = *(void**)(*(char**)(pBrain + 0x9B0) - 4);
+                if (pLast != 0)
+                {
+                    char* pTarget = ((char* (__fastcall*)(void*))VSLOT(pLast, 0x50))(pLast);
+                    if (pTarget != 0 && (*(QueryFn*)(*(char**)(pTarget + 0x34) + 4))(pTarget + 0x34, g_pClass_82E523F0) != 0)
+                    {
+                        char* pHolder = *(char**)(pTarget + 0x141C);
+                        if (pHolder != 0 && pHolder != (char*)0x20
+                            && (*(QueryFn*)(*(char**)(pHolder + 0x14) + 4))(pHolder + 0x14, g_pClass_830A33AC) != 0
+                            && sub_824F4B80(pHolder - 0x20) != 0)
+                        {
+                            bFlag = false;
+                        }
+                    }
+                }
+            }
+        }
+        char* pComp = sub_82A11B20(*(void**)(*(char**)(pThis + 0x58) + 0x18), g_AIComponentKey_82DED2DC);
+        if (bFlag)
+        {
+            sub_8213E580(pComp + 0x10);
+            *(int*)(pComp + 0x9C) = 10;
+            *(float*)(pComp + 0x74) = g_f82BAAE94;
+            pComp[4] = 1;
+            return;
+        }
+        sub_8213E580(pComp + 0x10);
+        pComp[4] = 1;
+        *(int*)(pComp + 0x9C) = 9;
     }
 }
 
@@ -631,6 +736,113 @@ void AI_cMoveAgentSub5_OnStateChange_8218D3C8(char* pThis, int nA, int nB, int n
 }
 
 extern void sub_8218A318(void* pEvt, void* pSubject, int bFlag); // cEquipItemFinishedEvent ctor
+extern void cActionManager_EquipItem_822D8D28(char* pThis, char* pItem);
+
+static void Post8218D738_EquipFinished(char* pBrain, int bFlag)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+        if (pEvt)
+            sub_8218A318(pEvt, pBrain ? pBrain + 0x20 : 0, bFlag);
+        sub_82140A40(pMgr, pEvt);
+    }
+}
+
+// retail 8218D738 - PROVISIONAL name (sibling of 8218DB40, no state-change arguments): runs the base update, then, while
+// the done flag +0x78 is clear, drives the equip of the target item at +0x88: posts EquipItemFinished(0) at once when
+// there is no target or it is not the brain's own (+0xA0 owner), otherwise (re)issues the equip through the +0x18
+// component lookup / cActionManager::EquipItem until the equipped weapon (+0x18A0) is the target.
+void AI_cMoveAgentSub5_Update_8218D738(char* pThis)
+{
+    sub_8218DCD8(pThis);
+    if (pThis[0x78] != 0)
+        return;
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pTgt = *(char**)(pThis + 0x88);
+    if (pTgt == 0)
+    {
+        Post8218D738_EquipFinished(pBrain, 0);
+        pThis[0x78] = 1;
+        return;
+    }
+    char* pTgtObj = pTgt - 0x20;
+    char* pVeh = *(char**)(pBrain + 0x124);
+    pVeh = pVeh ? pVeh - 0x20 : 0;
+    if (*(char**)(pTgtObj + 0xA0) != pVeh)
+    {
+        Post8218D738_EquipFinished(pBrain, 0);
+        pThis[0x78] = 1;
+        return;
+    }
+    char* pComp = sub_82A11B20(*(void**)(*(char**)(pThis + 0x58) + 0x18), g_AIComponentKey_82DED2DC);
+    char* pVeh2 = *(char**)(pBrain + 0x124);
+    pVeh2 = pVeh2 ? pVeh2 - 0x20 : 0;
+    if ((*(unsigned char*)(pVeh2 + 0x1550) & 0x80) == 0)
+    {
+        if ((*(unsigned char*)(pBrain + 0xBB) & 1) != 0)
+        {
+            sub_8213E580(pComp + 0x10);
+            *(int*)(pComp + 0x9C) = 0xF;
+            pComp[4] = 1;
+            return;
+        }
+        char* pTgtB = *(char**)(pThis + 0x88);
+        pTgtB = pTgtB ? pTgtB - 0x20 : 0;
+        char* pVeh3 = *(char**)(pBrain + 0x124);
+        pVeh3 = pVeh3 ? pVeh3 - 0x20 : 0;
+        cActionManager_EquipItem_822D8D28(pVeh3 + 0x1430, pTgtB);
+        char* pVeh4 = *(char**)(pBrain + 0x124);
+        pVeh4 = pVeh4 ? pVeh4 - 0x20 : 0;
+        char* pTgtC = *(char**)(pThis + 0x88);
+        pTgtC = pTgtC ? pTgtC - 0x20 : 0;
+        if (*(char**)(pVeh4 + 0x18A0) == pTgtC)
+        {
+            pThis[0x78] = 1;
+            Post8218D738_EquipFinished(pBrain, 1);
+            return;
+        }
+        pThis[0x78] = 0;
+        Post8218D738_EquipFinished(pBrain, 0);
+        return;
+    }
+    char* pVeh5 = *(char**)(pBrain + 0x124);
+    pVeh5 = pVeh5 ? pVeh5 - 0x20 : 0;
+    char* pTgtD = *(char**)(pThis + 0x88);
+    pTgtD = pTgtD ? pTgtD - 0x20 : 0;
+    if (*(char**)(pVeh5 + 0x18A0) != pTgtD)
+    {
+        if ((*(unsigned char*)(pBrain + 0xBB) & 1) != 0)
+        {
+            sub_8213E580(pComp + 0x10);
+            *(int*)(pComp + 0x9C) = 0xC;
+            pComp[4] = 1;
+            return;
+        }
+        char* pTgtE = *(char**)(pThis + 0x88);
+        pTgtE = pTgtE ? pTgtE - 0x20 : 0;
+        char* pVeh6 = *(char**)(pBrain + 0x124);
+        pVeh6 = pVeh6 ? pVeh6 - 0x20 : 0;
+        cActionManager_EquipItem_822D8D28(pVeh6 + 0x1430, pTgtE);
+        pThis[0x78] = 1;
+        char* pVeh7 = *(char**)(pBrain + 0x124);
+        pVeh7 = pVeh7 ? pVeh7 - 0x20 : 0;
+        char* pTgtF = *(char**)(pThis + 0x88);
+        pTgtF = pTgtF ? pTgtF - 0x20 : 0;
+        if (*(char**)(pVeh7 + 0x18A0) == pTgtF)
+        {
+            pThis[0x78] = 1;
+            Post8218D738_EquipFinished(pBrain, 1);
+            return;
+        }
+        pThis[0x78] = 0;
+        Post8218D738_EquipFinished(pBrain, 0);
+        return;
+    }
+    Post8218D738_EquipFinished(pBrain, 1);
+    pThis[0x78] = 1;
+}
 
 // retail 8218DB40 - PROVISIONAL name: on (2,8|9|10,3) posts EquipItemFinished once the equipped weapon matches the target at +0x88
 void AI_cMoveAgentSub5_OnStateChange_8218DB40(char* pThis, int nA, int nB, int nC)

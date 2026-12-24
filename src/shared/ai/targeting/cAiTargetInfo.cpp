@@ -1251,6 +1251,41 @@ bool cAiTargetInfo::CanLeanOverWall(void* pRooftopInfo)
     return pOwner->CanLeanOverWall(pRooftopInfo, vTarget);
 }
 
+// retail 821F1900 (name PROVISIONAL: no string or caller evidence for the method name; callers 8218E100 and 82192660).
+// Whether the owner may fire its primary weapon at the target: the fire area and path are clear and the target is not too
+// close, the owner's weapon (+0x18A0 on the character) is of the 8306BC78 class and not busy, and the target is visible
+// and unblocked or was visible within fWindow seconds.
+extern float g_f83071084;      // retail 83071084 (the game time)
+extern void* g_pClass_8306BC78; // retail 8306BC78
+bool cAiTargetInfo_Unknown_821F1900(cAiTargetInfo* pThis, float fWindow)
+{
+    if (!pThis->m_bPrimaryFireAreaClear || !pThis->m_bPrimaryFirePathClear || pThis->m_bPrimaryFireTooClose)
+        return false;
+    char* pOwner = (char*)pThis->m_pTargetStack->m_pOwner;
+    char* pCharacter = *(char**)(pOwner + 0x124);
+    pCharacter = pCharacter ? pCharacter - 0x20 : 0;
+    char* pWeapon = *(char**)(pCharacter + 0x18A0);
+    if (pWeapon == 0)
+        return false;
+    typedef char (__fastcall* QueryFn)(void* pThis, void* pClass);
+    if ((*(QueryFn*)(*(char**)(pWeapon + 0x34) + 4))(pWeapon + 0x34, g_pClass_8306BC78) == 0)
+        return false;
+    if (((char (__fastcall*)(void*))(*(void***)pWeapon)[0x4F8 / 4])(pWeapon) != 0)
+        return false;
+    if (pThis->m_bVisible)
+    {
+        if (!pThis->m_bPrimaryFireBlocked)
+            return true;
+    }
+    else if (!pThis->m_bUseSuppressingFirePosition)
+    {
+        return false;
+    }
+    if (!pThis->m_bPrimaryFireSuppressingBlocked && g_f83071084 - fWindow < pThis->m_fLastVisibleTime)
+        return true;
+    return false;
+}
+
 // PROVISIONAL callee names: 822B75C0 (on the owner, given the driver), 821A93A0 (compares two positions).
 extern void* g_p82E5252C; // class tested for on the driver
 extern "C" unsigned char sub_822B75C0(void* pOwner, void* pDriver);

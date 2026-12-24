@@ -199,3 +199,70 @@ void sub_82374298(cExplosionManager* pThis)
         } while (pElem != reinterpret_cast<int*>(*pEnd));
     }
 }
+
+// ---- retail 82374A50 (PROVISIONAL name): applies one explosion to every unblocked object in the list at +0x108 ----
+extern char* sub_82375AE0(void* pOut, char* pObj);            // retail 82375AE0 (returns a record whose +0x30 is the object position)
+extern char sub_82494600(float* pFrom, float* pTo, int nFilter, int nArg4, int nArg5, int nArg6, void* pIgnore); // retail 82494600 (IsLineBlocked)
+extern char* sub_82375C08(char* pObj, int nArg);              // retail 82375C08
+extern void sub_824DFB30(char* pObj, int nArg);               // retail 824DFB30
+extern char* g_pUnknown82DE2674;                              // retail 82DE2674
+
+void cExplosionManager_ApplyToObjects_82374A50(char* pThis, char* pExplosion, int nArg5, int nArg6, unsigned char nByteD7, int nIntD8, int nType)
+{
+    float* pType = *(float**)(pThis + (nType + 0x48) * 4);
+    float vPos[4];
+    memcpy(vPos, pExplosion + 0x2050, 16);
+    int* pHead = *(int**)(pThis + 0x108);
+    int* pNode = (int*)*pHead;
+    while (pNode != *(int**)(pThis + 0x108))
+    {
+        char* pObj = (char*)pNode[2];
+        if (pObj != 0)
+        {
+            bool bValid = false;
+            if (pObj[0xD4] != 0 && *(int*)(pObj + 0x9C) != 0)
+                bValid = true;
+            if (bValid)
+            {
+                char aScratch[0x40];
+                char* pRec = sub_82375AE0(aScratch, pObj);
+                float vObj[4];
+                memcpy(vObj, pRec + 0x30, 16);
+                float fDx = vObj[0] - vPos[0];
+                float fDy = vObj[1] - vPos[1];
+                float fDz = vObj[2] - vPos[2];
+                float fDist = sqrtf(fDx * fDx + fDy * fDy + fDz * fDz);
+                if (!(fDist > *(float*)(pExplosion + 0x20A8)))
+                {
+                    fDist = fDist / pType[0x34 / 4];
+                    float fMin = pType[0x28 / 4];
+                    float fRamp = (pType[0x2C / 4] - fMin) * fDist;
+                    float fScale = fRamp * fDist + fMin; // ramp * ratio + min (retail multiplies the ratio in twice: (max - min) * ratio * ratio + min)
+                    char* pPart = (char*)(*(int*)(pObj + 0x9C) - 0x20);
+                    if (!(fScale < *(float*)(pPart + 0x190)))
+                    {
+                        float vTarget[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+                        ((void (*)(char*, float*))(*(int**)pPart)[0x154 / 4])(pPart, vTarget);
+                        float vFrom[4];
+                        memcpy(vFrom, pExplosion + 0x2050, 16);
+                        float aHit[16];
+                        if (sub_82494600(vFrom, vTarget, 0x68701, (int)aHit, 0, (int)pPart, 0) == 0)
+                        {
+                            char* pRes = sub_82375C08(pObj, nArg5);
+                            sub_824DFB30(pRes, nArg6);
+                            int nTime = *(int*)(*(int*)(g_pUnknown82DE2674 + 0x274) + 0x20) + *(int*)(pThis + 0x164);
+                            int nCur = *(int*)(pObj + 0xC8);
+                            if (nCur == 0 || (unsigned int)nTime < (unsigned int)nCur)
+                                *(int*)(pObj + 0xC8) = nTime;
+                            *(int*)(pObj + 0xD8) = nIntD8;
+                            *(short*)(pObj + 0xD0) = 0;
+                            pObj[0xD5] = 1;
+                            pObj[0xD7] = (char)nByteD7;
+                        }
+                    }
+                }
+            }
+        }
+        pNode = (int*)*pNode;
+    }
+}

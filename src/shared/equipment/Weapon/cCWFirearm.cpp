@@ -691,3 +691,56 @@ void cCWFirearm::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
 }
+
+extern void sub_8235FD90(void* pMem, GOM::cObjectPrototype* pProto); // retail 8235FD90 (cCWWeapon spawn-variant base constructor)
+extern char Vtbl_8209B0D8[]; // retail 8209B0D8
+extern char Vtbl_8209B608[]; // retail 8209B608
+extern char Vtbl_8209B620[]; // retail 8209B620
+extern char Vtbl_8209B638[]; // retail 8209B638
+extern char Vtbl_8209B640[]; // retail 8209B640
+extern char Vtbl_8209B658[]; // retail 8209B658
+extern char Vtbl_8209B664[]; // retail 8209B664
+extern char Vtbl_8209B698[]; // retail 8209B698
+extern float g_fOne_820722DC;      // retail 820722DC
+extern char g_Unknown82C430D8[];   // retail 82C430D8 (8 bytes copied into +0x5A0)
+
+// retail 823583C0: spawn-variant constructor, the body SpawnFromPrototype (82358130) tail-calls with (pMem, pProto).
+// Same layout as the cCWFirearm(attr) constructor 8235A8F8 (state at +0x5A0..+0x5BC).
+void* cCWFirearm_ConstructSpawn_823583C0(char* p, GOM::cObjectPrototype* pProto)
+{
+    sub_8235FD90(p, pProto);
+    *(char**)p = Vtbl_8209B0D8;
+    *(char**)(p + 0x18) = Vtbl_8209B608;
+    *(char**)(p + 0x20) = Vtbl_8209B620;
+    *(char**)(p + 0x34) = Vtbl_8209B638;
+    *(char**)(p + 0x40) = Vtbl_8209B640;
+    *(char**)(p + 0x1A0) = Vtbl_8209B658;
+    *(char**)(p + 0x2D0) = Vtbl_8209B664;
+    *(char**)(p + 0x314) = Vtbl_8209B698;
+    *(int*)(p + 0x5A0) = 0;
+    *(unsigned char*)(p + 0x5A4) = 0xFF;
+    *(float*)(p + 0x5A8) = g_fOne_820722DC;
+    *(int*)(p + 0x5B4) = 0;
+    *(float*)(p + 0x5AC) = g_fOne_820722DC;
+    *(char*)(p + 0x5BC) = 0;
+    *(float*)(p + 0x5B0) = g_fOne_820722DC;
+    *(float*)(p + 0x5B8) = g_fOne_820722DC;
+    *(long long*)(p + 0x5A0) = *(long long*)g_Unknown82C430D8;
+    return p;
+}
+
+extern void sub_82360148(void* pThis); // retail 82360148 (cCWWeapon base)
+
+// retail 82358560 - PROVISIONAL name: checksum accumulate (double at +0x38, counter at +0x4A), as cCWHeavyWeapon's 8235D480.
+void cCWFirearm_ChecksumAccumulate_82358560(char* p)
+{
+    sub_82360148(p);
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x568) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4A) = *(unsigned short*)(p + 0x4A) + 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x56C) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4A) = *(unsigned short*)(p + 0x4A) + 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x570) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4A) = *(unsigned short*)(p + 0x4A) + 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x578) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4A) = *(unsigned short*)(p + 0x4A) + 1;
+}

@@ -220,6 +220,37 @@ extern void sub_82370488(void* pVector, void* pValue);            // vector push
 extern char g_BulletMap_8306BCD4[];
 extern char g_BulletVector_8306D7C8[];
 
+extern void sub_82370860(void* pResult, void* pMap, void* pKey); // retail 82370860: map<cString,int>::find(result, map, key)
+
+// retail 8236A290 - PROVISIONAL name
+void cBulletData::ResolveSlotIndex()
+{
+    char* p = (char*)this;
+    const unsigned short* pWide;
+    if (*(unsigned int*)(p + 0x98) < 8)
+        pWide = (const unsigned short*)(p + 0x84);
+    else
+        pWide = *(const unsigned short**)(p + 0x84);
+    char szName[100];
+    unsigned int n = 0;
+    while (*pWide != 0 && n < 99)
+    {
+        szName[n] = (char)*pWide;
+        ++pWide;
+        ++n;
+    }
+    szName[n] = 0;
+    char* pFound;
+    {
+        Fun_Runtime::cString key(szName);
+        sub_82370860(&pFound, g_BulletMap_8306BCD4, &key);
+    }
+    if (pFound != *(char**)(g_BulletMap_8306BCD4 + 4))
+        *(int*)(p + 0x9C) = *(int*)(pFound + 0x28);
+    else
+        *(int*)(p + 0x9C) = -1;
+}
+
 // retail 8236F798 - PROVISIONAL name: register bullet data by name in the first free slot (or the name's old slot).
 void sub_8236F798(const char* szName, cBulletData* pData)
 {

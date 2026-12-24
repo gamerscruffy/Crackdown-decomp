@@ -156,6 +156,60 @@ void cPlayer_Unknown_82500C10(char* pThis, void* pArg)
     sub_824D22A0(pArg);
 }
 
+class cGameMessagePayload; // body in cGameMessage.cpp (vtable 820BC688); slot 1 takes the receiving object
+extern cGameMessagePayload* sub_825069C8(void* pSource); // retail 825069C8 (cGameMessagePayload::Clone)
+extern int g_n830A3470;           // retail 830A3470 (message id: forward payload)
+extern int g_n830BE940;           // retail 830BE940 (message id: start tracking)
+extern int g_n830BE948;           // retail 830BE948 (message id: stop tracking)
+extern int g_n82E506AC;           // retail 82E506AC (message id: camera mode changed)
+extern char* g_pInterestingObjectManager82DE23BC; // retail 82DE23BC (cAIInterestingObjectManager::ms_pInstance)
+extern short sub_821FBA20(void* pManager, void* pObject, const char* pName); // retail 821FBA20
+extern void sub_821FBD60(void* pManager, int nId);                           // retail 821FBD60
+extern void cPlayer_UpdateCameraMode_82500CB0(char* pThis);
+
+struct cPlayerMessagePayloadStub
+{
+    virtual void Slot0();
+    virtual void Deliver(void* pPlayer);
+};
+
+// retail 824F7530 - PROVISIONAL name (evidence: message handler on the cPlayer sub-object at +0x18, calls
+// cPlayer_UpdateCameraMode_82500CB0 with pThis-0x18 and uses the AgencyCharacter interesting-object type at +0x1654)
+void cPlayer_HandleMessage_824F7530(char* pThis, int* pMsg)
+{
+    int nId = pMsg[0];
+    if (nId == g_n830A3470)
+    {
+        cPlayerMessagePayloadStub* pPayload = (cPlayerMessagePayloadStub*)sub_825069C8((void*)pMsg[1]);
+        pPayload->Deliver(pThis - 0x18);
+        delete pPayload;
+        return;
+    }
+    if (nId == g_n830BE940)
+    {
+        if (*(unsigned short*)(pThis + 0x1654) == 0)
+            *(short*)(pThis + 0x1654) = sub_821FBA20(g_pInterestingObjectManager82DE23BC, pThis - 0x18,
+                                                     "Config\\InterestingObjects\\Types\\AgencyCharacter");
+    }
+    else if (nId == g_n830BE948)
+    {
+        if (*(unsigned short*)(pThis + 0x1654) != 0)
+        {
+            sub_821FBD60(g_pInterestingObjectManager82DE23BC, *(unsigned short*)(pThis + 0x1654));
+            *(short*)(pThis + 0x1654) = 0;
+        }
+        if (*(unsigned short*)(pThis + 0x1652) != 0)
+        {
+            sub_821FBD60(g_pInterestingObjectManager82DE23BC, *(unsigned short*)(pThis + 0x1652));
+            *(short*)(pThis + 0x1652) = 0;
+        }
+    }
+    else if (nId == g_n82E506AC)
+    {
+        cPlayer_UpdateCameraMode_82500CB0(pThis - 0x18);
+    }
+}
+
 extern char* sub_82284B00(void* pCameras); // retail 82284B00 (the fly camera), declared only
 extern void* g_pCameraManager;    // retail 82DE2574 (PROVISIONAL name)
 

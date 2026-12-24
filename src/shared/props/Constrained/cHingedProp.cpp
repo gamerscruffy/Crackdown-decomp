@@ -125,6 +125,68 @@ extern void sub_82981678(void* pWorld, void* pEntity, int nFlag);     // retail 
 extern void* g_pUnknown82DE3EEC;                                      // retail 82DE3EEC (physics world)
 extern char g_Unknown830A5BE0[];                                      // retail 830A5BE0
 extern char g_Unknown8306F480[];                                      // retail 8306F480 (zero vector constant)
+extern void** g_pUnknown82D1AEE8;                                     // retail 82D1AEE8 (allocator; vtable +0x10 = Alloc(size, tag))
+extern float g_Unknown820722CC[];                                     // retail 820722CC (float constant table; [0] = point w, [4] = 820722DC)
+extern void* sub_82992E18(void* pHandle);                             // retail 82992E18
+extern void* sub_8298A828(void* pHandle, float fArg);                 // retail 8298A828
+extern void sub_8298C040(void* pInst, const float* pA, const float* pB, const float* pC, const float* pD, const float* pE, const float* pF); // retail 8298C040
+extern void sub_82992EF8(void* pInst, void* pOther);                  // retail 82992EF8
+
+// rotation-only transform (rows 0..2 of the 4x4 at pM): v.x*row0 + v.y*row1 + v.z*row2
+static void HingedRotate(float* pOut, const float* pM, const float* pV)
+{
+    pOut[0] = pV[0] * pM[0] + pV[1] * pM[4] + pV[2] * pM[8];
+    pOut[1] = pV[0] * pM[1] + pV[1] * pM[5] + pV[2] * pM[9];
+    pOut[2] = pV[0] * pM[2] + pV[1] * pM[6] + pV[2] * pM[10];
+}
+
+// retail 825211A0 (PROVISIONAL free-function form, hinged-prop constraint setup): allocates the 0xA0-byte instance (+0x8D8) and the 0x1C-byte
+// helper (+0x8D4), transforms the local axis/anchor vectors at +0x850/+0x860/+0x870 by the 4x4 at +0x880 (rotation for the axes, with translation
+// for +0x850, stored at +0x8C0) and hands them to 8298C040, then copies the prototype limits (+0x2B0/+0x2B4) into the instance.
+void cHingedProp_SetupConstraintInstance_825211A0(void* pThisV)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    typedef char* (*tAlloc)(void*, int, int);
+    float fW = g_Unknown820722CC[4];
+
+    char* pHandle = (*reinterpret_cast<tAlloc**>(g_pUnknown82D1AEE8))[0x10 / 4](g_pUnknown82D1AEE8, 0xa0, 0x29);
+    *reinterpret_cast<short*>(pHandle + 4) = 0xa0;
+    *reinterpret_cast<void**>(p + 0x8d8) = sub_82992E18(pHandle);
+    pHandle = (*reinterpret_cast<tAlloc**>(g_pUnknown82D1AEE8))[0x10 / 4](g_pUnknown82D1AEE8, 0x1c, 0x29);
+    *reinterpret_cast<short*>(pHandle + 4) = 0x1c;
+    *reinterpret_cast<void**>(p + 0x8d4) = sub_8298A828(pHandle, fW);
+
+    const float* pM = reinterpret_cast<const float*>(p + 0x880);
+    const float* pV850 = reinterpret_cast<const float*>(p + 0x850);
+    const float* pV860 = reinterpret_cast<const float*>(p + 0x860);
+    const float* pV870 = reinterpret_cast<const float*>(p + 0x870);
+
+    float rotA[4], rotB[4], pos[4];
+    float v850[4] = { pV850[0], pV850[1], pV850[2], fW };
+    float v860[4] = { pV860[0], pV860[1], pV860[2], fW };
+    float v870[4] = { pV870[0], pV870[1], pV870[2], fW };
+    HingedRotate(rotA, pM, v860);
+    HingedRotate(rotB, pM, v870);
+    rotA[3] = fW;
+    rotB[3] = fW;
+    pos[0] = v850[0] * pM[0] + v850[1] * pM[4] + v850[2] * pM[8] + pM[12];
+    pos[1] = v850[0] * pM[1] + v850[1] * pM[5] + v850[2] * pM[9] + pM[13];
+    pos[2] = v850[0] * pM[2] + v850[1] * pM[6] + v850[2] * pM[10] + pM[14];
+    pos[3] = pM[15];
+    float* pStored = reinterpret_cast<float*>(reinterpret_cast<unsigned>(p + 0x8c0) & 0xfffffff0);
+    pStored[0] = pos[0]; pStored[1] = pos[1]; pStored[2] = pos[2]; pStored[3] = pos[3];
+    pos[3] = fW;
+    v850[3] = v860[3] = v870[3] = fW;
+
+    sub_8298C040(*reinterpret_cast<void**>(p + 0x8d8), v850, pos, v860, rotA, v870, rotB);
+
+    char* pProto = *reinterpret_cast<char**>(p + 0x98);
+    char* pInst = *reinterpret_cast<char**>(p + 0x8d8);
+    *reinterpret_cast<float*>(pInst + 0xc) = *reinterpret_cast<float*>(pProto + 0x2b0);
+    *reinterpret_cast<float*>(pInst + 0x10) = *reinterpret_cast<float*>(pProto + 0x2b4);
+    *reinterpret_cast<char*>(pInst + 0x91) = 0;
+    sub_82992EF8(*reinterpret_cast<void**>(p + 0x8d8), *reinterpret_cast<void**>(p + 0x8d4));
+}
 
 // retail 82521758 (PROVISIONAL free-function form): releases the ref-counted object at +0x8DC (detaching it from the body at +0x2A4),
 // then removes the body from the physics world, re-adds it, and calls virtuals +0x174 and +0x17C with the zero vector.

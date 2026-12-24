@@ -134,6 +134,54 @@ void cResourceCacheManager::CreateCache_8253A948(const wchar_t* pName, unsigned 
 extern cResourceCacheManager g_ResourceCacheManager_830B6F58; // retail 830B6F58 (PROVISIONAL name)
 extern void sub_8253A948_Create(cResourceCacheManager* pMgr, const wchar_t* pName, int n4, int n0, int nAlign, int nType); // retail 8253A948 (6-arg view)
 
+extern int* sub_8253B4A0(cResourceCacheManager* pMgr, const wchar_t* pName);   // retail 8253B4A0 (looks the name up in the manager's map)
+extern int* sub_8237D730(const char* pClassName);                              // retail 8237D730 (Fun_Runtime::cClass::RetClass(const char*) view)
+extern const wchar_t* sub_82ABCFB8(const wchar_t* pStr, const wchar_t* pSub);  // retail 82ABCFB8 (wcsstr)
+
+// retail 8253A0D8 (declared above as the cache's memory type): maps a cache name to a memory type by its prefix ("Ren" caches with a LOD1..3
+// suffix, "AI_" caches by their 4th letter) and by the class id the name resolves to.
+// ORIGINAL BUG: the "Ren" LOD checks only run when the looked-up id equals cStaticEnvironment's.
+int sub_8253A0D8(const wchar_t* pName)
+{
+    int* pId = sub_8253B4A0(&g_ResourceCacheManager_830B6F58, pName);
+    if (pName[0] == L'R' && pName[1] == L'e' && pName[2] == L'n')
+    {
+        if (*pId == *sub_8237D730("cStaticEnvironment"))
+        {
+            if (sub_82ABCFB8(pName, L"LOD1") != 0 || sub_82ABCFB8(pName, L"LOD2") != 0)
+                return 0x15;
+            if (sub_82ABCFB8(pName, L"LOD3") != 0)
+                return 0x16;
+        }
+        if (*pId == *sub_8237D730("cCharacter"))
+            return 0x1e;
+        if (*pId == *sub_8237D730("cCwTransCharacter"))
+            return 0x1d;
+        if (*pId == *sub_8237D730("cVehicle"))
+            return 0x1b;
+        if (*pId == *sub_8237D730("cTransforming"))
+            return 0x19;
+        return (*pId == *sub_8237D730("cProp")) ? 0x20 : 0x38;
+    }
+    if (pName[0] == L'A' && pName[1] == L'I' && pName[2] == L'_')
+    {
+        if (pName[3] == L'C')
+            return 0x27;
+        if (pName[3] == L'M')
+            return 0x29;
+        if (pName[3] == L'V')
+            return 0x28;
+        return 0x26;
+    }
+    if (*pId == *sub_8237D730("cStaticEnvironment"))
+        return 0x18;
+    if (*pId == *sub_8237D730("cVehicle"))
+        return 0x1c;
+    if (*pId == *sub_8237D730("cTransforming"))
+        return 0x1a;
+    return (*pId == *sub_8237D730("cProp")) ? 0x21 : 3;
+}
+
 // retail 8253AB78: finds (or creates) the named cache on the global manager, then registers a group entry on it.
 // The first argument (r3) is ignored. Caches named "Ren..." get 0x1000 alignment, others 0x10.
 void sub_8253AB78(void* pUnused, const wchar_t* pName, const wchar_t* pGroup, int n)

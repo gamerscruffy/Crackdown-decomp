@@ -76,7 +76,12 @@ public:
 class cBanQueryHelper
 {
 public:
+    cBanQueryHelper();  // retail 82718338 (declared only; no csv entry)
     ~cBanQueryHelper(); // retail 82718388
+    int Poll();                // retail 827184D8 (declared only)
+    bool IsComplete();         // retail 82718788 (declared only)
+    bool GetResult(XUID xuid, bool* pbValid); // retail 827187A0 (declared only)
+    int Query(DWORD dwUser, const XUID* pXuids, unsigned int nCount); // retail 827183E8 (declared only)
     unsigned char m_Unknown00[0x6C];
 };
 
@@ -92,12 +97,14 @@ public:
                      Fun_Runtime::cAllocator<std::pair<const XUID, unsigned int>, eMem_XboxLive> > tBanCounts;
     typedef std::vector<XUID, Fun_Runtime::cAllocator<XUID, eMem_XboxLive> > tXuids;
 
-    cFriendBanList();           // retail 82436818 todo: needs the +0x38 helper
+    cFriendBanList();           // retail 82436818
     virtual ~cFriendBanList();  // retail 82436968 (deleting, body inlined)
     virtual void Update();      // retail 82436BA8 (leaf, no .pdata) todo
 
     // Reports the cached ban state of xuid; an unknown one is queued (at most 4 at a time) and false returned.
     bool Lookup(bool* pbBanned, XUID xuid); // retail 82436A10 PROVISIONAL name
+    void ProcessBanQuery();                 // retail 82436D00 PROVISIONAL name
+    void BeginBanQuery();                   // retail 82436C08 PROVISIONAL name
 
     int m_State;            // +0x08 TODO name
     tBans m_Bans;           // +0x0C PROVISIONAL name

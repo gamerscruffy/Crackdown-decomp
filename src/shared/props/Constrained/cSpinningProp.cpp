@@ -122,6 +122,38 @@ extern void sub_8298B688(void* pBody, void* pListener);
 extern void sub_82981920(void* pResult, void* pWorld, void* pEntity); // retail 82981920 (remove from world)
 extern void sub_82981678(void* pWorld, void* pEntity, int nFlag);     // retail 82981678 (add to world)
 
+extern float g_Unknown820722CC[]; // retail 820722CC (float constant table; [0] = w lane)
+extern void* sub_82990D38(void* pHandle);                                                          // retail 82990D38
+extern void sub_82990DA0(void* pInst, const float* pAnchor, const float* pAnchorWorld, const float* pAxis, const float* pAxisWorld); // retail 82990DA0
+
+// retail 82526FE0 (PROVISIONAL free-function form, spinning-prop constraint setup): allocates the 0x60-byte constraint (+0x880), transforms the
+// local axis (+0x860, rotation only) and anchor (+0x850, with translation) by the 4x4 body matrix at +0x110 and passes raw + world copies to 82990DA0.
+void cSpinningProp_SetupConstraint_82526FE0(void* pThisV)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    typedef char* (*tAlloc)(void*, int, int);
+    float fW = g_Unknown820722CC[0];
+    char* pHandle = (*reinterpret_cast<tAlloc**>(g_pUnknown82D1AEE8))[0x10 / 4](g_pUnknown82D1AEE8, 0x60, 0x29);
+    *reinterpret_cast<short*>(pHandle + 4) = 0x60;
+    void* pInst = sub_82990D38(pHandle);
+    *reinterpret_cast<void**>(p + 0x880) = pInst;
+
+    const float* pM = reinterpret_cast<const float*>(p + 0x110);
+    const float* pAxis = reinterpret_cast<const float*>(p + 0x860);
+    const float* pAnchor = reinterpret_cast<const float*>(p + 0x850);
+    float axisWorld[4], anchorWorld[4];
+    for (int i = 0; i < 3; ++i)
+    {
+        axisWorld[i] = pAxis[0] * pM[i] + pAxis[1] * pM[4 + i] + pAxis[2] * pM[8 + i];
+        anchorWorld[i] = pM[12 + i] + pAnchor[2] * pM[8 + i] + pAnchor[1] * pM[4 + i] + pAnchor[0] * pM[i];
+    }
+    axisWorld[3] = fW;
+    anchorWorld[3] = fW;
+    float rawAnchor[4] = { pAnchor[0], pAnchor[1], pAnchor[2], fW };
+    float rawAxis[4] = { pAxis[0], pAxis[1], pAxis[2], fW };
+    sub_82990DA0(pInst, rawAnchor, anchorWorld, rawAxis, axisWorld);
+}
+
 // retail 82527380 (PROVISIONAL free-function form): releases the ref-counted object at +0x888 (virtual +0x28C afterwards),
 // then removes the body at +0x2A4 from the physics world and re-adds it.
 void sub_82527380(void* pThisV)

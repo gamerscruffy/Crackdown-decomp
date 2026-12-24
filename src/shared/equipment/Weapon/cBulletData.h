@@ -10,6 +10,9 @@ public:
     cBulletData(const RWS::CAttributePacket& attr); // retail 8236A0C0 (base chain unmodelled: raw stores)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8236A388 (base chain unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823582A0
+    // retail 8236A290 - PROVISIONAL name: narrows the wide name at +0x80 (max 99 chars) and looks it up in the bullet-name
+    // map 8306BCD4; stores the slot index (or -1) at +0x9C.
+    void ResolveSlotIndex();
 };
 
 #endif // CBULLETDATA_H

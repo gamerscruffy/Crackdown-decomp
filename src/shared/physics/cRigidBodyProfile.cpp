@@ -3,6 +3,7 @@
 #include "rws/attributes.h"
 #include "fundamental/cString.h"
 #include "fundamental/Vector.h"
+#include "rws/message.h"
 
 extern void RegisterAndLinkMsg(void* pHandler, void* pId, const char* szName, const char* szType); // retail 82710430
 extern float g_fUnknown82C626C4; // retail 82C626C4
@@ -177,4 +178,89 @@ void cRigidBodyProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 824B07A8 - PROVISIONAL name: initialises the limits sub-block at +0x100 of cRigidBodyProfile (called by its base ctor Linear_824B08B0).
+extern unsigned* CtorInitFloat4F800000(unsigned* p); // retail 8247F628
+extern float g_f820722DC; // retail 820722DC
+char* cRigidBodyProfile_InitLimits_824B07A8(char* pThis)
+{
+    CtorInitFloat4F800000((unsigned*)pThis);
+    float fInit = g_f820722DC;
+    *(float*)(pThis + 0x100) = fInit;
+    *(float*)(pThis + 0x104) = fInit;
+    *(float*)(pThis + 0x108) = fInit;
+    *(float*)(pThis + 0x130) = fInit;
+    *(float*)(pThis + 0x134) = fInit;
+    *(float*)(pThis + 0x138) = fInit;
+    *(float*)(pThis + 0x140) = fInit;
+    *(float*)(pThis + 0x144) = fInit;
+    *(float*)(pThis + 0x148) = fInit;
+    *(float*)(pThis + 0x150) = fInit;
+    *(float*)(pThis + 0x154) = fInit;
+    *(float*)(pThis + 0x158) = fInit;
+    *(float*)(pThis + 0x160) = fInit;
+    *(float*)(pThis + 0x164) = fInit;
+    *(float*)(pThis + 0x168) = fInit;
+    *(float*)(pThis + 0x170) = fInit;
+    *(float*)(pThis + 0x174) = fInit;
+    *(float*)(pThis + 0x178) = fInit;
+    *(float*)(pThis + 0x180) = fInit;
+    *(float*)(pThis + 0x184) = fInit;
+    *(float*)(pThis + 0x188) = fInit;
+    *(float*)(pThis + 0x190) = fInit;
+    *(float*)(pThis + 0x194) = fInit;
+    *(float*)(pThis + 0x198) = fInit;
+    *(float*)(pThis + 0x1A0) = fInit;
+    *(float*)(pThis + 0x1A4) = fInit;
+    *(float*)(pThis + 0x1A8) = fInit;
+    *(float*)(pThis + 0x1B0) = fInit;
+    *(float*)(pThis + 0x1B4) = fInit;
+    *(float*)(pThis + 0x1B8) = fInit;
+    *(float*)(pThis + 0x1C0) = fInit;
+    *(float*)(pThis + 0x1C4) = fInit;
+    *(float*)(pThis + 0x1C8) = fInit;
+    *(float*)(pThis + 0x1D0) = fInit;
+    *(float*)(pThis + 0x1D4) = fInit;
+    *(float*)(pThis + 0x1D8) = fInit;
+    *(float*)(pThis + 0x1E0) = fInit;
+    *(float*)(pThis + 0x1E4) = fInit;
+    *(float*)(pThis + 0x1E8) = fInit;
+    *(float*)(pThis + 0x1F0) = fInit;
+    *(float*)(pThis + 0x1F4) = fInit;
+    *(float*)(pThis + 0x1F8) = fInit;
+    *(float*)(pThis + 0x200) = fInit;
+    *(float*)(pThis + 0x204) = fInit;
+    *(float*)(pThis + 0x208) = fInit;
+    *(float*)(pThis + 0x210) = fInit;
+    *(float*)(pThis + 0x214) = fInit;
+    *(float*)(pThis + 0x218) = fInit;
+    *(float*)(pThis + 0x220) = fInit;
+    *(float*)(pThis + 0x224) = fInit;
+    *(float*)(pThis + 0x228) = fInit;
+    return pThis;
+}
+
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8213BFF8(void* pStr, int nA, int nB); // retail 8213BFF8 (string _Tidy)
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+extern char Vtbl_820B4EE0[]; // retail 820B4EE0
+extern char Vtbl_820B4FE8[]; // retail 820B4FE8
+extern char Vtbl_820B5000[]; // retail 820B5000
+extern char Vtbl_820A15F4[]; // retail 820A15F4
+extern char Vtbl_820B5018[]; // retail 820B5018
+
+// retail 824B09C0: cRigidBodyProfile destructor body (called by DeletingDtor_824B0958); +0x330 name string, +0x34C event id.
+void Dtor_824B09C0(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(char**)pThis = Vtbl_820B4EE0;
+    *(char**)(pThis + 0x18) = Vtbl_820B4FE8;
+    *(char**)(pThis + 0x20) = Vtbl_820B5000;
+    *(char**)(pThis + 0x34) = Vtbl_820A15F4;
+    *(char**)(pThis + 0x40) = Vtbl_820B5018;
+    sub_827101E0(pThis + 0x18, pThis + 0x34C);
+    ((RWS::CEventId*)(pThis + 0x34C))->~CEventId();
+    sub_8213BFF8(pThis + 0x330, 1, 0);
+    sub_82398E60(pThis);
 }

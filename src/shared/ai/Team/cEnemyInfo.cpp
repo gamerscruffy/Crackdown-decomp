@@ -7,9 +7,14 @@
 #include "ai/cAiPlayer.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTeamEnemyStatusChangedEvent.h"
+#include "ai/aieventmanager/cTeamEnemyAppearedEvent.h"
+#include "ai/aieventmanager/cTeamEnemyDisappearedEvent.h"
+#include "ai/aieventmanager/cTeamEnemyDiedEvent.h"
+#include "ai/cCharacterEntityIF.h"
 #include "character/cCharacterInterface.h"
 #include "gamemanager/cGameManager.h"
 #include "hud/cHud.h"
+#include "fundamental/cNumbers.h"
 
 Fun_Runtime::cClass* cEnemyInfo::StaticCreateClass()
 {
@@ -23,6 +28,66 @@ Fun_Runtime::cClass* g_pClass_cEnemyInfo = cEnemyInfo::StaticCreateClass();
 
 // retail 82AFE190: cEnemyInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cEnemyInfo_cScriptHost(*cEnemyInfo::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 8216AD88: the base cScriptHost construction is inlined. Seeds the visibility/alive flags from the live entity,
+// the last known velocity from it, the last known position from vPosition (or from the entity when it is visible), and
+// folds in the damage every current team member remembers having received from this enemy.
+cEnemyInfo::cEnemyInfo(cTeam* pTeam, cGameBase* pEntity, const Fun_Runtime::Vec3& vPosition, int nStatus, unsigned int nOrder)
+    : m_pEntity(pEntity)
+    , m_pTeam(pTeam)
+    , m_nStatus(nStatus)
+    , m_bRemoved(false)
+    , m_fDamageToTeam(Fun_Runtime::g_Numbers.m_f0)
+    , m_fLastHitTime(Fun_Runtime::g_Numbers.m_f0)
+    , m_fPriority(Fun_Runtime::g_Numbers.m_f0)
+    , m_nUnknown7C(nOrder)
+    , m_nMembersPerEnemy(Fun_Runtime::g_Numbers.m_n0)
+    , m_fLastSeenTime(0.0f)
+{
+    unsigned int* pPos = (unsigned int*)&m_LastKnownPosition[0];
+    unsigned int* pVel = (unsigned int*)&m_LastKnownVelocity[0];
+    pPos[0] = pPos[1] = pPos[2] = 0;
+    pVel[0] = pVel[1] = pVel[2] = 0;
+
+    cGameBase* pEnemy = m_pEntity;
+    m_bVisible = m_pTeam->IsVisible(pEnemy ? (cCharacterEntityIF*)((char*)pEnemy - 0x20) : 0);
+    char* pPrimary = pEnemy ? (char*)pEnemy - 0x20 : 0;
+    m_bAlive = ((char (__fastcall*)(void*))(*(void***)pPrimary)[0xC4 / 4])(pPrimary) != 0;
+    pEnemy = m_pEntity;
+    pPrimary = pEnemy ? (char*)pEnemy - 0x20 : 0;
+    const unsigned int* pVelSrc = ((const unsigned int* (__fastcall*)(void*))(*(void***)pPrimary)[0xBC / 4])(pPrimary);
+    pVel[0] = pVelSrc[0]; pVel[1] = pVelSrc[1]; pVel[2] = pVelSrc[2]; pVel[3] = pVelSrc[3];
+
+    const unsigned int* pPosSrc;
+    char buf[16];
+    if (!m_bVisible)
+    {
+        pPosSrc = (const unsigned int*)&vPosition;
+    }
+    else
+    {
+        pEnemy = m_pEntity;
+        pPrimary = pEnemy ? (char*)pEnemy - 0x20 : 0;
+        char* pSecondary = pPrimary + 0x20;
+        pPosSrc = ((const unsigned int* (__fastcall*)(void*, void*))(*(void***)pSecondary)[0xC / 4])(pSecondary, buf);
+    }
+    pPos[0] = pPosSrc[0]; pPos[1] = pPosSrc[1]; pPos[2] = pPosSrc[2]; pPos[3] = pPosSrc[3];
+
+    for (unsigned int i = 0; i < m_pTeam->m_Members.size(); ++i)
+        AddDamageFromMemberMemory(m_pTeam->m_Members.begin()[i]);
+
+    // PROVISIONAL reading of +0x64 on what the team's +0x1C points at (same test as SetStatus).
+    if (*reinterpret_cast<const int*>(m_pTeam->m_nTeamSide + 0x64) == 1 && m_nStatus == 4)
+    {
+        const char* pCharacter = reinterpret_cast<const char*>(
+            reinterpret_cast<cCharacterInterface*>(static_cast<cGameBase*>(m_pEntity))->RetCharacterInterface());
+        if (pCharacter[0x234D] & 0x80)
+        {
+            sHudMessage message = { 0x6C, 0 };
+            reinterpret_cast<cHud*>(g_pHud)->PostMessage(message);
+        }
+    }
+}
 
 // retail 8216B0A0. The loop over the team's members has an empty body in retail too (a compiled-out check).
 cEnemyInfo::~cEnemyInfo()
@@ -78,6 +143,77 @@ void cEnemyInfo::SetStatus(int nStatus)
                 sHudMessage message = { 0x6C, 0 };
                 reinterpret_cast<cHud*>(g_pHud)->PostMessage(message);
             }
+        }
+    }
+}
+
+// retail 8216B518 (PROVISIONAL name; cTeamManager::Update 82171570 calls it per enemy): re-tests whether the team can see
+// the enemy, refreshes the last known position/velocity while it is visible, and posts appeared / disappeared / died events.
+void cEnemyInfo::Update()
+{
+    bool bWasVisible = m_bVisible;
+    bool bWasAlive = m_bAlive;
+
+    cGameBase* pEnemy = m_pEntity;
+    m_bVisible = m_pTeam->IsVisible(pEnemy ? (cCharacterEntityIF*)((char*)pEnemy - 0x20) : 0);
+    if (m_bVisible)
+    {
+        // vtable slots of the entity object (cGameBase pointer - 0x20); raw because the slots are not modelled.
+        pEnemy = m_pEntity;
+        char* pPrimary = pEnemy ? (char*)pEnemy - 0x20 : 0;
+        m_bAlive = ((char (__fastcall*)(void*))(*(void***)pPrimary)[0xC4 / 4])(pPrimary) != 0;
+        pEnemy = m_pEntity;
+        pPrimary = pEnemy ? (char*)pEnemy - 0x20 : 0;
+        char* pSecondary = pPrimary + 0x20;
+        char buf[16];
+        const unsigned int* pPos = ((const unsigned int* (__fastcall*)(void*, void*))(*(void***)pSecondary)[0xC / 4])(pSecondary, buf);
+        unsigned int* pDst = (unsigned int*)&m_LastKnownPosition[0];
+        pDst[0] = pPos[0]; pDst[1] = pPos[1]; pDst[2] = pPos[2]; pDst[3] = pPos[3];
+        pEnemy = m_pEntity;
+        pPrimary = pEnemy ? (char*)pEnemy - 0x20 : 0;
+        const unsigned int* pVel = ((const unsigned int* (__fastcall*)(void*))(*(void***)pPrimary)[0xBC / 4])(pPrimary);
+        pDst = (unsigned int*)&m_LastKnownVelocity[0];
+        pDst[0] = pVel[0]; pDst[1] = pVel[1]; pDst[2] = pVel[2]; pDst[3] = pVel[3];
+    }
+
+    if (m_bVisible && !bWasVisible)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTeamEnemyAppearedEvent* pEvent = (cTeamEnemyAppearedEvent*)g_AIEventPool.AllocateInline(sizeof(cTeamEnemyAppearedEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTeamEnemyAppearedEvent(m_pTeam, m_pEntity);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+    else if (bWasVisible && !m_bVisible)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTeamEnemyDisappearedEvent* pEvent = (cTeamEnemyDisappearedEvent*)g_AIEventPool.AllocateInline(sizeof(cTeamEnemyDisappearedEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTeamEnemyDisappearedEvent(m_pTeam, m_pEntity);
+            }
+            pManager->Post(pEvent);
+        }
+    }
+
+    if (bWasAlive && !m_bAlive)
+    {
+        cAIEventManager* pManager = g_pAIEventManager;
+        if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+        {
+            cTeamEnemyDiedEvent* pEvent = (cTeamEnemyDiedEvent*)g_AIEventPool.AllocateInline(sizeof(cTeamEnemyDiedEvent));
+            if (pEvent != 0)
+            {
+                ::new (pEvent) cTeamEnemyDiedEvent(m_pTeam, m_pEntity);
+            }
+            pManager->Post(pEvent);
         }
     }
 }

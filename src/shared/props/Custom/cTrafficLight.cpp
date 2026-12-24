@@ -8,6 +8,7 @@
 #include "rws/attributes.h"
 #include "fundamental/Vector.h"
 #include "vfx/cGlobalLightManager.h"
+#include <vectorintrinsics.h>
 
 class cTrafficLight
 {
@@ -244,7 +245,10 @@ void cTrafficLight::Virtual_078()
 }
 
 extern void sub_824DECF0(void* pThis); // retail 824DECF0
-extern void sub_8252B220(void* pThis, unsigned int nIndex, int nState); // retail 8252B220
+extern void cTrafficLight_FindLight(void* pThis, int nIndex, unsigned int nState, int* pOut);
+extern int cTrafficLight_ApplyLightState(void* pThis, unsigned int nIndex, unsigned int nState); // retail 8252B220
+extern void sub_825B90F8(int nLight, int nArg); // retail 825B90F8
+extern int g_i_82DE2708; // retail 82DE2708 (current light table)
 
 // retail 8252B180 (vtable +0x60): after the base update, when the state at +0x84C differs from +0x848 (or +0x851 is set), applies it to every
 // light (when +0x850 is set and +0x852 is clear) and latches the new state.
@@ -261,7 +265,7 @@ void cTrafficLight::Virtual_060()
             do
             {
                 if (*(char*)(p + 0x850) != 0 && *(char*)(p + 0x852) == 0)
-                    sub_8252B220(this, nIndex, *(int*)(p + 0x84C));
+                    cTrafficLight_ApplyLightState(this, nIndex, *(int*)(p + 0x84C));
                 ++nIndex;
             } while (nIndex < *(unsigned int*)(pInfo + 0x2B0));
         }
@@ -269,6 +273,61 @@ void cTrafficLight::Virtual_060()
         *(char*)(p + 0x850) = 1;
         *(char*)(p + 0x851) = 0;
     }
+}
+
+// retail 8252B220 (PROVISIONAL name): for light slot nIndex, looks up the prop light for nState, and when its table entry is live, flags it, copies the
+// lookup result and the 64-byte matrix from the table, then applies the state colour from the prototype (+0x2B4/+0x2B8/+0x2BC).
+// ORIGINAL BUG: a state of 3 or more leaves the colour uninitialised.
+int cTrafficLight_ApplyLightState(void* pThis, unsigned int nIndex, unsigned int nState)
+{
+    char* p = (char*)pThis;
+    unsigned int nColour;
+    if (nState < 1)
+        nColour = *(unsigned int*)(*(char**)(p + 0x98) + 0x2bc);
+    else if (nState == 1)
+        nColour = *(unsigned int*)(*(char**)(p + 0x98) + 0x2b8);
+    else if (nState < 3)
+        nColour = *(unsigned int*)(*(char**)(p + 0x98) + 0x2b4);
+    int aOut[2];
+    aOut[0] = 0;
+    ((unsigned char*)aOut)[4] = 0xff;
+    cTrafficLight_FindLight(pThis, nIndex, nState, aOut);
+    int* pSlot = (int*)(p + 0x854) + nIndex;
+    if (*pSlot != 0)
+    {
+        char* pTable = (char*)aOut[0];
+        unsigned char nIdx = ((unsigned char*)aOut)[4];
+        bool bLive;
+        if (pTable == 0)
+            bLive = false;
+        else
+        {
+            char* e = pTable + g_i_82DE2708 * 0x340;
+            unsigned char nBase = (unsigned char)e[0x330];
+            if (nIdx < nBase)
+                bLive = false;
+            else
+                bLive = (int)(nIdx - nBase) < (int)(unsigned char)e[0x331];
+        }
+        if (bLive)
+        {
+            sub_825B90F8(*pSlot, 1);
+            char* e = pTable + g_i_82DE2708 * 0x340;
+            *(long long*)(*(char**)pSlot + 0x1c) = *(long long*)aOut;
+            unsigned int k = nIdx - (unsigned char)e[0x330];
+            char* pMat = 0;
+            if (k < (unsigned char)e[0x331])
+                pMat = *(char**)(e + 0xf0 + k * 4);
+            __vector4* pDst = (__vector4*)(*(char**)pSlot + 0x30);
+            const __vector4* pSrc = (const __vector4*)pMat;
+            pDst[0] = pSrc[0];
+            pDst[1] = pSrc[1];
+            pDst[2] = pSrc[2];
+            pDst[3] = pSrc[3];
+            ((cGlobalLight*)*pSlot)->SetColour((unsigned char)(nColour >> 24), (unsigned char)(nColour >> 16), (unsigned char)(nColour >> 8));
+        }
+    }
+    return 1;
 }
 
 // retail 8252B3B0 (PROVISIONAL name): finds the prop light "_PROPLIGHT_TL<colour>_<index>" and copies its 8-byte result to *pOut.
@@ -291,7 +350,6 @@ void cTrafficLight_FindLight(void* pThis, int nIndex, unsigned int nState, int* 
     pOut[1] = pResult[1];
 }
 
-extern void sub_825B90F8(int nLight, int nArg); // retail 825B90F8
 
 // retail 8252B450: when the dirty flag at +0x850 is set, re-looks-up every light and refreshes the ones that exist.
 void cTrafficLight::Unknown8252B450()
@@ -320,7 +378,6 @@ void cTrafficLight::Unknown8252B450()
 
 #include <string>
 extern unsigned int sub_8292D500(const char* pStr, unsigned int seed); // FNV-1a
-extern int g_i_82DE2708;          // retail 82DE2708 (current light table)
 extern int g_aDefault82C430D8[2]; // retail 82C430D8
 
 // retail 82396DE0: finds the named light in this prop's table; *pOut = {table, index}.

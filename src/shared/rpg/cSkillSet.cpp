@@ -3,13 +3,52 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "savegame/cLoadStream.h"
+#include "hud/cHud.h"
+#include "fundamental/Memory.h"
 
 class cSkillSet
 {
 public:
     // retail 825430D0. Builds the class descriptor on first use: class ID 1304, size 0x158.
     static Fun_Runtime::cClass* StaticCreateClass();
+
+    bool IsMaxLevel(int nSkill);                                                  // retail 825439D8 (PROVISIONAL name)
+    void SetLevel(int nSkill, unsigned char nLevel, int nArg);                    // retail 82543DB0 (PROVISIONAL name)
+    bool MeetsLevelThreshold(int nSkill);                                         // retail 82543910 (PROVISIONAL name)
+    void Load(SaveGame::cLoadStream* pStream);                                    // retail 82543700 (PROVISIONAL name)
+    void AddProgress(int nSkill, float fAmount);                                  // retail 82543BB0 (PROVISIONAL name)
+    void AddBonusProgress(int nSkill, float fAmount);                             // retail 82543A28 (PROVISIONAL name)
+    void ResetPending();                                                          // retail 82544830 (PROVISIONAL name)
+
+    char m_Unknown00[8];
+    char* m_pOwner;           // +0x08, owning character (vtable slot 0x31 = bool query; +0x184 = sound/effect handle)
+    char m_Unknown0C[5];      // +0x0C, one byte per skill (1..5, loaded from save)
+    char m_Level[5];          // +0x11, one byte per skill (clamped 1..5 by SetLevel)
+    char m_Unknown16[5];      // +0x16, one byte per skill (reset by 82544830)
+    char m_Unknown1B[1];
+    float m_Progress[5];      // +0x1C
+    float m_Unknown30[5];     // +0x30
+    char m_Unknown44[0x148 - 0x44];
+    char m_nCurrent148;       // +0x148
+    char m_Unknown149[3];
+    int m_nCount14C;          // +0x14C
+    float m_f150;             // +0x150
+    char m_bDirty;            // +0x154
+    char m_bFlag155;          // +0x155
+    char m_Unknown156[2];
 };
+
+extern unsigned int* g_pSkillThresholds;                                          // retail 82D990AC (pointer to table, indexed skill*5+level+0x88 / +0xA1)
+extern char sub_82544950(cSkillSet* pThis, int nSkill);                          // retail 82544950
+extern void sub_82543E70(cSkillSet* pThis, int nSkill, int nDelta, int nArg, int nFlag); // retail 82543E70
+extern void sub_82257E20(int nA, int nB, float fA, int nC);                      // retail 82257E20 (plays a UI sound/effect)
+extern float g_f820722DC;                                                         // retail 820722DC
+extern char* g_pUnknown82DE3F3C;                                                  // retail 82DE3F3C (unmodeled global object; +0x124 = local player link)
+extern cHud* g_pHud_82DE40A8;                                                     // retail 82DE40A8
+extern void* XUIFE_SingletonInstance_82691308();                                  // retail 82691308
+extern int sub_82672DD8(int, int);                                                // retail 82672DD8
+extern void* HUD_cSkill_GetInstance();                                           // retail 823D8420
 
 Fun_Runtime::cClass* cSkillSet::StaticCreateClass()
 {
@@ -29,3 +68,248 @@ public:
 
 // retail 82B35E30: cSkillSet inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSkillSet_cDebugPageHandler(*cSkillSet::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// retail 825439D8 (PROVISIONAL name): true when the skill's level has reached 5.
+bool cSkillSet::IsMaxLevel(int nSkill)
+{
+    char nLevel = sub_82544950(this, nSkill);
+    if (m_bFlag155)
+        nLevel = m_Level[nSkill];
+    return nLevel >= 5;
+}
+
+// retail 82543DB0 (PROVISIONAL name): stores a clamped level, zeroes the skill's two float slots, notifies the HUD and forwards the level delta to 82543E70.
+void cSkillSet::SetLevel(int nSkill, unsigned char nLevel, int nArg)
+{
+    char nOld = m_Level[nSkill];
+    unsigned char nNew;
+    if (nLevel > 5)
+        nNew = 5;
+    else if (nLevel < 1)
+        nNew = 1; // ORIGINAL BUG: level 0 is promoted to 1
+    else
+        nNew = nLevel;
+    m_Level[nSkill] = nNew;
+    m_Progress[nSkill] = 0.0f;
+    m_Unknown30[nSkill] = 0.0f;
+    m_bDirty = 1;
+    void** pHud = (void**)HUD_cSkill_GetInstance();
+    ((void (*)(void*))(*(void***)pHud)[1])(pHud);
+    sub_82543E70(this, nSkill, (char)(m_Level[nSkill] - nOld), nArg, 0);
+}
+
+// retail 82543910 (PROVISIONAL name): true when the effective level is >= 5 and both float progress slots have reached their thresholds.
+bool cSkillSet::MeetsLevelThreshold(int nSkill)
+{
+    int nIdx = nSkill * 5 + (unsigned char)m_Level[nSkill];
+    float fMax1 = (float)g_pSkillThresholds[nIdx + 0x88];
+    float fMax0 = (float)g_pSkillThresholds[nIdx + 0xA1];
+    char nLevel = sub_82544950(this, nSkill);
+    if (m_bFlag155)
+        nLevel = m_Level[nSkill];
+    if (nLevel >= 5 && m_Progress[nSkill] >= fMax0 && m_Unknown30[nSkill] >= fMax1)
+        return true;
+    return false;
+}
+
+// retail 82543700 (PROVISIONAL name): reads the skill set from a save stream; byte arrays at +0x0C and +0x11 are only taken when 1..5.
+void cSkillSet::Load(SaveGame::cLoadStream* pStream)
+{
+    pStream->Read(&m_bFlag155, 1);
+    for (int i = 0; i < 5; i++)
+    {
+        signed char c;
+        if (pStream->Read(&c, 1) && c > 0 && c < 6)
+            m_Unknown0C[i] = c;
+        signed char d;
+        if (pStream->Read(&d, 1) && d > 0 && d < 6)
+            m_Level[i] = d;
+        pStream->Read(&m_Progress[i], 4);
+        pStream->Read(&m_Unknown30[i], 4);
+    }
+}
+
+// true when the owner is the local player's character (82DE3F3C+0x124, minus the 0x20 link adjust).
+static inline bool cSkillSet_OwnerIsLocal(char* pOwner)
+{
+    char* pLocal;
+    if (g_pUnknown82DE3F3C == 0 || *(int*)(g_pUnknown82DE3F3C + 0x124) == 0)
+        pLocal = 0;
+    else
+        pLocal = *(char**)(g_pUnknown82DE3F3C + 0x124) - 0x20;
+    return pOwner == pLocal;
+}
+
+#define SKILL_THRESH(off) ((float)g_pSkillThresholds[(unsigned char)m_Level[nSkill] + nSkill * 5 + (off)])
+
+// retail 82543BB0 (PROVISIONAL name): adds to the skill's progress, levelling up while it exceeds the level threshold; surplus at max level spills into the second slot.
+void cSkillSet::AddProgress(int nSkill, float fAmount)
+{
+    if (MeetsLevelThreshold(nSkill))
+        return;
+    m_Progress[nSkill] += fAmount;
+    sub_82257E20(*(int*)(m_pOwner + 0x184), 0x32, g_f820722DC, 0);
+    char nLevelUps = 0;
+    bool bLeveled = false;
+    if (m_Progress[nSkill] >= SKILL_THRESH(0xA1))
+    {
+        do
+        {
+            if (IsMaxLevel(nSkill))
+            {
+                m_Unknown30[nSkill] = (m_Progress[nSkill] - SKILL_THRESH(0xA1)) + m_Unknown30[nSkill];
+                m_Progress[nSkill] = SKILL_THRESH(0xA1);
+                break;
+            }
+            nLevelUps++;
+            bLeveled = true;
+            m_Progress[nSkill] -= SKILL_THRESH(0xA1);
+            m_bDirty = 1;
+            m_Level[nSkill]++;
+        } while (m_Progress[nSkill] >= SKILL_THRESH(0xA1));
+    }
+    if (bLeveled && cSkillSet_OwnerIsLocal(m_pOwner))
+        m_Unknown156[0] = 1;
+    sub_82543E70(this, nSkill, nLevelUps, 0, 0);
+}
+
+// retail 82543A28 (PROVISIONAL name): adds to the skill's second slot and cascades full thresholds into AddProgress.
+void cSkillSet::AddBonusProgress(int nSkill, float fAmount)
+{
+    sub_82257E20(*(int*)(m_pOwner + 0x184), 0x2D, g_f820722DC, 0);
+    if (MeetsLevelThreshold(nSkill))
+        return;
+    if (!((bool (*)(void*))(*(void***)m_pOwner)[0x31])(m_pOwner))
+        return;
+    m_Unknown30[nSkill] += fAmount;
+    if (m_Unknown30[nSkill] < SKILL_THRESH(0x88))
+        return;
+    for (;;)
+    {
+        if (MeetsLevelThreshold(nSkill))
+        {
+            m_Unknown30[nSkill] = SKILL_THRESH(0x88);
+            if (cSkillSet_OwnerIsLocal(m_pOwner))
+                sub_82672DD8((int)XUIFE_SingletonInstance_82691308(), 2);
+            return;
+        }
+        m_Unknown30[nSkill] -= SKILL_THRESH(0x88);
+        AddProgress(nSkill, SKILL_THRESH(0x88));
+        if (m_Unknown30[nSkill] < SKILL_THRESH(0x88))
+            return;
+    }
+}
+
+// retail 82544830 (PROVISIONAL name): for each skill, recomputes the clamped level from bytes +0x0C/+0x16, clears +0x16 and forwards the delta to 82543E70; then notifies the HUD.
+void cSkillSet::ResetPending()
+{
+    signed char aClamp[3];
+    aClamp[0] = 5;
+    aClamp[1] = 1;
+    for (int i = 0; i < 5; i++)
+    {
+        int nPending = m_Unknown16[i] - 1;
+        if (nPending <= 0)
+            nPending = 0;
+        signed char nSum = (signed char)(m_Unknown0C[i] + nPending);
+        aClamp[2] = nSum;
+        signed char* pClamped;
+        if (nSum > 5)
+            pClamped = &aClamp[0];
+        else if (nSum < 1)
+            pClamped = &aClamp[1];
+        else
+            pClamped = &aClamp[2];
+        signed char nClamped = *pClamped;
+        m_Unknown16[i] = 0;
+        sub_82543E70(this, i, (signed char)(m_Level[i] - nClamped), 0, 1);
+    }
+    void** pHud = (void**)HUD_cSkill_GetInstance();
+    ((void (*)(void*))(*(void***)pHud)[1])(pHud);
+    if (cSkillSet_OwnerIsLocal(m_pOwner))
+    {
+        sHudMessage msg;
+        msg.nID = 0x39;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+    }
+    m_nCurrent148 = (char)m_nCount14C;
+}
+
+extern void* g_Unknown820E69FC[];                  // retail 820E69FC (secondary vtable, overwritten below)
+extern void* g_Unknown820C76FC[];                  // retail 820C76FC (cSkillSet primary vtable; unmodelled)
+extern void* g_Unknown820C7708[];                  // retail 820C7708 (cSkillSet secondary vtable; unmodelled)
+extern void* g_Unknown820C76F4[];                  // retail 820C76F4 (sub-object vtable; unmodelled)
+extern void* g_Unknown820ACE24[];                  // retail 820ACE24 (ref-pointer vtable inside sub-object)
+extern void* g_Unknown820A1B44[];                  // retail 820A1B44 (base vtable restored at the end of the dtor)
+extern char* g_pUnknown82DE27E4;                   // retail 82DE27E4 (unmodeled global object; +0x104 = value cached at +0x44)
+extern void sub_82542E38(char* pSub);              // retail 82542E38 (sub-object ctor, 4 x 0x40 at +0x48)
+extern void sub_8243A028(char* pObj);              // retail 8243A028
+extern void RefPtr_Release_8245B9B8(void* pRef);   // retail 8245B9B8
+
+// retail 825434C0 (PROVISIONAL name): cSkillSet constructor (raw-offset form; vtables unmodelled).
+char* cSkillSet_Construct_825434C0(char* pThis, char* pOwner)
+{
+    *(void***)(pThis + 4) = g_Unknown820E69FC;
+    *(void***)(pThis + 0) = g_Unknown820C76FC;
+    *(void***)(pThis + 4) = g_Unknown820C7708;
+    char* pSub = pThis + 0x48;
+    for (int i = 3; i >= 0; i--)
+    {
+        sub_82542E38(pSub);
+        pSub += 0x40;
+    }
+    *(char**)(pThis + 8) = pOwner;
+    char* pByte = pThis + 0x11;
+    float* pF = (float*)(pThis + 0x30);
+    for (int n = 5; n != 0; n--)
+    {
+        pF[-5] = g_f820722DC;
+        pF[0] = g_f820722DC;
+        pByte[-5] = 1;
+        pByte[0] = 1;
+        pByte[5] = 0;
+        pF++;
+        pByte++;
+    }
+    *(char*)(pThis + 0x4C) = 0;
+    *(char*)(pThis + 0x8C) = 1;
+    *(char*)(pThis + 0x10C) = 3;
+    *(char*)(pThis + 0xCC) = 2;
+    *(int*)(pThis + 0x14C) = 4;
+    *(char*)(pThis + 0x148) = 3;
+    *(int*)(pThis + 0x44) = 0;
+    int nVal = g_pUnknown82DE27E4 ? *(int*)(g_pUnknown82DE27E4 + 0x104) : 0x24310;
+    *(float*)(pThis + 0x150) = g_f820722DC;
+    *(int*)(pThis + 0x44) = nVal;
+    *(char*)(pThis + 0x155) = 0;
+    *(char*)(pThis + 0x154) = 1;
+    *(char*)(pThis + 0x156) = 0;
+    *(char*)(pThis + 0x157) = 0;
+    return pThis;
+}
+
+// retail 82543638 (PROVISIONAL name): cSkillSet destructor body (raw-offset form); tears down the four 0x40 sub-objects back to front.
+void cSkillSet_Destruct_82543638(char* pThis)
+{
+    *(void***)(pThis + 0) = g_Unknown820C76FC;
+    *(void***)(pThis + 4) = g_Unknown820C7708;
+    char* pSub = pThis + 0x148;
+    for (int n = 3; n >= 0; n--)
+    {
+        pSub -= 0x40;
+        *(void***)pSub = g_Unknown820C76F4;
+        sub_8243A028(pSub + 0x38);
+        *(void***)(pSub + 0x24) = g_Unknown820ACE24;
+        RefPtr_Release_8245B9B8(pSub + 0x24);
+        if (*(unsigned int*)(pSub + 0x20) >= 8 && *(void**)(pSub + 0xC) != 0)
+        {
+            Fun_Runtime::cMemoryBlock blk(*(void**)(pSub + 0xC), (Fun_Runtime::eMemCtorType)0);
+            blk.Deallocate();
+        }
+        *(unsigned int*)(pSub + 0x20) = 7;
+        *(unsigned int*)(pSub + 0x1C) = 0;
+        *(unsigned short*)(pSub + 0xC) = 0;
+    }
+    *(void***)pThis = g_Unknown820A1B44;
+}

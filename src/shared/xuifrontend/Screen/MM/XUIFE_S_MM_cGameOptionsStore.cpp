@@ -25,6 +25,34 @@ public:
     bool m_bUnknownFC; // +0xFC
 };
 
+extern char Vtbl_820E6234[]; // retail 820E6234
+extern char Vtbl_820ACA58[]; // retail 820ACA58
+extern char Vtbl_820ACA54[]; // retail 820ACA54
+extern char Vtbl_820E5958[]; // retail 820E5958
+extern int sub_82418938(); // retail 82418938
+extern int g_n82DE44E4; // retail 82DE44E4
+
+// retail 8265DC68 (PROVISIONAL name): constructor. The +0x10 sub-object has a virtual base whose vtable pointer is fixed up through its vbtable.
+char* cGameOptionsStore_Construct_8265DC68(char* pThis)
+{
+    char* pSub = pThis + 0x10;
+    *(char**)pThis = Vtbl_820E6234;
+    *(char**)pSub = Vtbl_820ACA58;
+    *(int*)(pSub + 0xD0) = 0;
+    *(char**)(pSub + 0xCC) = Vtbl_820E5958;
+    *(char**)(pSub + *(int*)(*(int*)pSub + 4)) = Vtbl_820ACA54;
+    *(unsigned char*)(pThis + 0x8) = 0;
+    sub_823C65A0();
+    if (sub_82418938() == 2)
+        *(int*)(pThis + 0xF8) = 1;
+    else
+        *(int*)(pThis + 0xF8) = 0;
+    *(int*)(pThis + 0xE4) = 0;
+    *(int*)(pThis + 0xF0) = g_n82DE44E4;
+    ((cGameOptionsStore*)pThis)->Reset();
+    return pThis;
+}
+
 // retail 8265DD20
 void cGameOptionsStore::Reset()
 {

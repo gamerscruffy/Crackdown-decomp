@@ -38,11 +38,25 @@ struct sSpatialEntry
     int m_nCellX;              // +0x04
     int m_nCellZ;              // +0x08
 };
+struct sSpatialNode
+{
+    unsigned char m_Unknown00[0x04];
+    cSpatialObject* m_pObject; // +0x04
+    unsigned char m_Unknown08[0x0C - 0x08];
+    sSpatialNode* m_pNext;     // +0x0C
+};
+struct sSpatialObjectList
+{
+    unsigned char m_Unknown00[0x08];
+    sSpatialNode* m_pFirst;    // +0x08
+};
 struct sSpatialGrid
 {
     unsigned char m_Unknown00[0x10];
     unsigned int m_nCount; // +0x10
+    sSpatialObjectList* m_pObjects; // +0x14 PROVISIONAL name
 };
+extern float g_fSpatialTime; // retail 82D1FF14 PROVISIONAL name: the clock the entry table's refresh is timed against
 extern sSpatialGrid* g_pSpatialGrid; // retail 82D1FF2C
 
 class cSpatialQuery
@@ -62,12 +76,14 @@ public:
         return z * z + y * y + x * x < m_fRadiusSquared;
     }
     cSpatialObject* Next();                                                  // retail 82A16D00
+    void Refresh();                                                          // retail 82A17098 PROVISIONAL name
 
     unsigned char m_Unknown00[0x04];
     float m_fCellSize;                       // +0x04 PROVISIONAL names from here on
-    unsigned char m_Unknown08[0x0C - 0x08];
+    float m_fRefreshInterval;                // +0x08 PROVISIONAL name
     sSpatialEntry* m_pEntries;               // +0x0C
-    unsigned char m_Unknown10[0x18 - 0x10];
+    float m_fNextRefreshTime;                // +0x10 PROVISIONAL name
+    unsigned char m_Unknown14[0x18 - 0x14];
     int m_nMinX, m_nMaxX;                    // +0x18 cell range, max is exclusive
     int m_nMinZ, m_nMaxZ;                    // +0x20
     int m_nCurrentX, m_nCurrentZ;            // +0x28

@@ -324,6 +324,13 @@ unsigned int cFriendList::NumJoinable() const
     return nJoinable;
 }
 
+// retail 82436818
+cFriendBanList::cFriendBanList()
+{
+    m_State = 0;
+    m_Queue.reserve(4);
+}
+
 // retail 82436968 (deleting destructor, body inlined)
 cFriendBanList::~cFriendBanList()
 {
@@ -348,6 +355,77 @@ bool cFriendBanList::Lookup(bool* pbBanned, XUID xuid)
         }
     }
     return false;
+}
+
+// retail 82436C08 (PROVISIONAL name; no direct callers, probably a vtable slot): when signed in, sends the first (up to) four queued
+// XUIDs to the ban query helper; on success the queue is emptied and re-reserved, on failure m_State becomes 2.
+void cFriendBanList::BeginBanQuery()
+{
+    int nState = 0;
+    if (cLocalPlayer::Instance().SignIn() != cLocalPlayer::eSignIn_None)
+    {
+        XUID aXuids[4];
+        unsigned int nCount = 0;
+        for (tXuids::iterator it = m_Queue.begin(); it != m_Queue.end() && nCount < 4; ++it)
+        {
+            aXuids[nCount++] = *it;
+        }
+        if (!m_Helper.Query(cLocalPlayer::Instance().LocalConsoleID(), aXuids, nCount))
+        {
+            nState = 2;
+        }
+        else
+        {
+            m_Queue.clear();
+            m_Queue.reserve(4);
+        }
+    }
+    m_State = nState;
+}
+
+// retail 82436D00 (PROVISIONAL name; no direct callers, probably a vtable slot): collects the answer of the ban query started by
+// BeginBanQuery. Unbanned XUIDs go straight to m_Bans; a banned one is counted in m_BanCounts and only becomes banned in m_Bans
+// once it has been reported five times.
+void cFriendBanList::ProcessBanQuery()
+{
+    if (m_Helper.Poll() < 0)
+    {
+        m_Queue.clear();
+        m_Queue.reserve(4);
+        m_State = 0;
+        return;
+    }
+    if (m_Helper.IsComplete())
+    {
+        for (tXuids::iterator it = m_Queue.begin(); it != m_Queue.end(); ++it)
+        {
+            bool bValid;
+            bool bBanned = m_Helper.GetResult(*it, &bValid);
+            if (bValid)
+            {
+                if (!bBanned)
+                {
+                    m_Bans[*it] = false;
+                }
+                else
+                {
+                    tBanCounts::iterator itCount = m_BanCounts.find(*it);
+                    if (itCount == m_BanCounts.end())
+                    {
+                        m_BanCounts.insert(std::make_pair(*it, 1u));
+                    }
+                    else if (++itCount->second > 4)
+                    {
+                        m_BanCounts.erase(itCount);
+                        m_Bans[*it] = true;
+                    }
+                }
+            }
+        }
+        m_Queue.clear();
+        m_Queue.reserve(4);
+        m_State = 0;
+    }
 }
 
 template class cSingleton<cFriendBanList>; // retail 82458C20

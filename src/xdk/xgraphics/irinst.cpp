@@ -53,3 +53,4 @@
 #pragma comment(linker, "/INCLUDE:?MakeIRZeroary@IRZeroary@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A4A8
 #pragma comment(linker, "/INCLUDE:?MakeIRUnary@IRUnary@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A518
 #pragma comment(linker, "/INCLUDE:?MakeIRBinary@IRBinary@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A5D0
+#pragma comment(linker, "/INCLUDE:?NewInst@IRTextureFetch@XGRAPHICS@@SAPAVIRInst@2@W4Op@R400Tables@@PAVCompiler@2@@Z") // retail 8291A0E8

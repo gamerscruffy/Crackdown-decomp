@@ -121,6 +121,108 @@ unsigned int cTimeOfDay::AddTimeOfDayEvent(unsigned int nUnknown1C, float fTime,
 
 extern float g_f82BA7AD0; // retail 82BA7AD0 PROVISIONAL name
 
+extern void* g_Unknown82080E3C[]; extern void* g_Unknown820E62D4[]; extern void* g_Unknown82083EB0[];
+extern void* g_Unknown820C90B4[]; extern void* g_Unknown8207C2F0[]; extern void* g_Unknown820A1B44[];
+extern void* g_Unknown820C982C[]; extern void* g_Unknown820C9860[]; extern void* g_Unknown820C9878[];
+extern void* g_Unknown820C9890[]; extern void* g_Unknown820C9898[]; extern void* g_Unknown820C98A4[];
+extern void* g_Unknown820C98AC[];
+extern void* g_pUnknown82DE3FB4;                                   // retail 82DE3FB4: map the time-of-day messages register in
+extern unsigned char g_Unknown82BA740D;                            // retail 82BA740D
+extern void* cAllocator_Allocate_82567D08(void* pAllocator, int n); // retail 82567D08: node allocator
+extern void sub_821399A0(void* pResult, void* pMap, const void* pPair); // retail 821399A0: map insert
+extern void sub_827102D0(void* pThis, int* pEvent, int nValue);     // retail 827102D0: subscribes a handler to an event
+extern void sub_8270FD48(void* pId, const char* pName, int n);      // retail 8270FD48: registers an event name
+extern RWS::CEventId g_Unknown830C0590;
+extern RWS::CEventId g_Unknown830C0598;
+extern int g_n831A4680;                                            // retail 831A4680 (per-frame event id)
+extern int g_n831A4BD8;                                            // retail 831A4BD8 (not-a-valid-message id)
+extern char g_Unknown8206F7B4[];
+extern char g_Unknown8206F7C0[];
+extern double sub_82AB8200(float fA, float fB);                    // retail 82AB8200 (fmod-style)
+
+// retail 82565B88 (PROVISIONAL name): cTimeOfDay constructor (called by MakeNew 82565148). Class base chain unmodelled: raw offsets.
+void* cTimeOfDay_Construct_82565B88(char* pThis)
+{
+    unsigned* w = (unsigned*)pThis;
+    bool bDawn = false;
+    w[1] = 0; w[2] = 0; w[3] = 0; w[4] = 0; w[5] = 0;
+    w[6] = (unsigned)g_Unknown82080E3C;
+    w[7] = 1;
+    w[9] = (unsigned)g_Unknown820E62D4;
+    w[0xC] = 0;
+    w[10] = (unsigned)(pThis + 0x24);
+    w[0xB] = (unsigned)(pThis + 0x24);
+    w[0xD] = (unsigned)g_Unknown82083EB0;
+    w[8] = (unsigned)g_Unknown820C90B4;
+    w[0xD] = (unsigned)g_Unknown8207C2F0;
+    pThis[0x38] = 0;
+    w[0xF] = (unsigned)g_Unknown820A1B44;
+    w[0x10] = (unsigned)g_Unknown82083EB0;
+    w[0x11] = (unsigned)g_Unknown82083EB0;
+    *(float*)(pThis + 0x48) = 0.63f;
+    w[8] = (unsigned)g_Unknown820C9878;
+    w[0] = (unsigned)g_Unknown820C982C;
+    w[6] = (unsigned)g_Unknown820C9860;
+    w[0xD] = (unsigned)g_Unknown820C9890;
+    w[0xF] = (unsigned)g_Unknown820C9898;
+    *(float*)(pThis + 0x4C) = 6.0f;
+    w[0x10] = (unsigned)g_Unknown820C98A4;
+    w[0x11] = (unsigned)g_Unknown820C98AC;
+    w[0x18] = 0; w[0x19] = 0;
+    pThis[0x50] = 1;
+    w[0x17] = 0;
+    *(float*)(pThis + 0x54) = 0.25f;
+    *(float*)(pThis + 0x58) = 0.75f;
+    char* pNode = (char*)cAllocator_Allocate_82567D08(pThis + 0x81, 1);
+    if (pNode) *(unsigned*)pNode = 0;
+    if (pNode + 4) *(unsigned*)(pNode + 4) = 0;
+    if (pNode + 8) *(unsigned*)(pNode + 8) = 0;
+    pNode[0x38] = 1;
+    pNode[0x39] = 0;
+    w[0x21] = (unsigned)pNode;
+    pNode[0x39] = 1;
+    g_pTimeOfDay = pThis;
+    *(unsigned*)(w[0x21] + 4) = w[0x21];
+    *(unsigned*)(w[0x21]) = w[0x21];
+    *(unsigned*)(w[0x21] + 8) = w[0x21];
+    w[0x22] = 0;
+    *(unsigned long long*)(pThis + 0x70) = 0;
+    *(unsigned long long*)(pThis + 0x78) = 0;
+    *(unsigned long long*)(pThis + 0x68) = 0;
+
+    struct { int nKey; void* pValue; } pair;
+    char result[8];
+    pair.nKey = 6; pair.pValue = pThis + 0x40;
+    sub_821399A0(result, g_pUnknown82DE3FB4, &pair);
+    pair.nKey = 7; pair.pValue = pThis + 0x44;
+    sub_821399A0(result, (char*)g_pUnknown82DE3FB4 + 0x18, &pair);
+    pair.nKey = 7; pair.pValue = pThis + 0x44;
+    sub_821399A0(result, (char*)g_pUnknown82DE3FB4 + 0x24, &pair);
+    if (g_n831A4680 != g_n831A4BD8)
+        sub_827102D0(pThis + 0x18, &g_n831A4680, -0x8000);
+    sub_8270FD48(&g_Unknown830C0590, g_Unknown8206F7B4, 0);
+    sub_8270FD48(&g_Unknown830C0598, g_Unknown8206F7C0, 0);
+    pThis[0x50] = (g_Unknown82BA740D != 0);
+    if (g_fTodPeriod > 0.0f)
+        sub_82566CB0(pThis);
+    float fPhase = (float)sub_82AB8200(g_fTimeOfDay, g_fTimeOfDayMax);
+    *(float*)(pThis + 0x48) = fPhase;
+    float fDawn = *(float*)(pThis + 0x54);
+    if (fPhase > fDawn && fPhase < *(float*)(pThis + 0x58))
+        bDawn = true;
+    if (bDawn)
+    {
+        ((cTimeOfDay*)pThis)->OnDawn();
+        return pThis;
+    }
+    bool bDusk = false;
+    if (fPhase > fDawn && fPhase < *(float*)(pThis + 0x58))
+        bDusk = true;
+    if (!bDusk)
+        ((cTimeOfDay*)pThis)->OnDusk();
+    return pThis;
+}
+
 // retail 825665D8. Attribute 0: length setting (scaled by 0.1, clamped to 0.05..1440) stored at +0x4C; 1: dawn; 2: dusk.
 void cTimeOfDay::HandleAttributes(const RWS::CAttributePacket& attr)
 {

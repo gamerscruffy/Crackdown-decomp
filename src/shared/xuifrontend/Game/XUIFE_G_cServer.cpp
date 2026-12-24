@@ -58,6 +58,57 @@ void XUIFE_G_cServer_StartSessionIfLive_826168B8(char* pThis)
     XUIFE_G_cServer_EnterState3(pTop + *(int*)(*(int*)pTop + 8));
 }
 
+extern void* sub_8260F2C8(void* pMem, const char* pName, int a);
+extern int sub_82693878(void* pThis, int v);
+extern void* sub_82459910();
+extern void* sub_8241E8A0(void* pOut, void* pSingleton, const char* pName);
+extern void sub_82459A38(void* pDst, void* pSrc);
+extern void sub_8245B938(void* pObj);
+extern char Glob_835AC994[]; // default name string used when neither name slot is set
+
+// retail 82616728: PROVISIONAL name; as StartSessionCopy but builds a 0xC0-byte object from the name held at top+0x13C/0x144
+// and stores a weak reference to the named entry at top+0x150
+void XUIFE_G_cServer_StartSessionNamed_82616728(char* pThis)
+{
+    char aArg[0x108];
+    char aRef[0x10];
+    char* pTop = pThis - 0x164;
+    sub_8260F658(aArg, pTop + 0x10);
+    sub_826151F8(pTop + *(int*)(*(int*)pTop + 8), aArg);
+    char* pMem = new ((eMemType)35, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x143) char[0xC0];
+    int nObj = 0;
+    if (pMem != 0)
+    {
+        const char* pName;
+        char* pA = *(char**)(pTop + 0x13C);
+        if (pA != 0)
+            pName = pA + 8;
+        else
+        {
+            char* pB = *(char**)(pTop + 0x144);
+            pName = pB != 0 ? pB + 8 : Glob_835AC994;
+        }
+        char* pObj = (char*)sub_8260F2C8(pMem, pName, 1);
+        if (pObj != 0)
+            nObj = (int)pObj + *(int*)(*(int*)pObj + 0xC);
+    }
+    sub_82693878(pTop + *(int*)(*(int*)pTop + 8) + 0x34, nObj);
+    XUIFE_G_cServer_EnterState3(pTop + *(int*)(*(int*)pTop + 8));
+    const char* pName2 = Glob_835AC994;
+    char* pA2 = *(char**)(pTop + 0x13C);
+    if (pA2 != 0)
+        pName2 = pA2 + 8;
+    else
+    {
+        char* pB2 = *(char**)(pTop + 0x144);
+        if (pB2 != 0)
+            pName2 = pB2 + 8;
+    }
+    void* pR = sub_8241E8A0(aRef, sub_82459910(), pName2);
+    sub_82459A38(pTop + 0x150, pR);
+    sub_8245B938(aRef);
+}
+
 // retail 826169B0: PROVISIONAL name; as above, building the argument block from the object at top+0x10 first
 void XUIFE_G_cServer_StartSessionCopy_826169B0(char* pThis)
 {
@@ -135,6 +186,52 @@ char* XUIFE_G_cServer_Construct_82618878(char* pThis, void* pArg, const char* pR
     if (pMem != 0)
         pSearch = XUIFE_G_cServerSearch_ConstructFromResult_8269D758(pMem, pResult);
     *(char**)(pThis + 0x264) = pSearch;
+    return pThis;
+}
+
+extern char Glob_820E73E8[];
+extern char Glob_820E71B8[];
+extern char Glob_820E71C0[];
+extern char Glob_820E7380[];
+extern char Glob_820E7388[];
+extern void sub_8260F9D8(void* pThis, int a);
+extern void sub_8260F518(void* pThis, int a);
+extern void sub_82615170(void* pThis, void* pArg);
+extern char* sub_8269C3D8(char* pMem, void* pArg, int a);
+
+// retail 82618230: PROVISIONAL name; inlined constructor with virtual bases (variant of 82618878), then creates the
+// 0x198-byte object from a copy of the argument block at pArg+8
+char* XUIFE_G_cServer_ConstructFromRequest_82618230(char* pThis, char* pArg)
+{
+    char aCopy1[0x108];
+    char aCopy2[0x108];
+    char* pObj = 0;
+    *(void**)pThis = Glob_820E73E8;
+    *(void**)(pThis + 0x2B0) = Glob_820ACECC;
+    *(void**)(pThis + 0x2A0) = Glob_820E61E8;
+    ++g_n82DE44A8;
+    *(int*)(pThis + 0x2A4) = 0;
+    sub_8260F790(pThis + 0x2AC, 0);
+    sub_8260F9D8(pThis, 0);
+    *(void**)(pThis + *(int*)(*(int*)pThis + 4)) = Glob_820E71B8;
+    *(void**)(pThis + *(int*)(*(int*)pThis + 8)) = Glob_820E71C0;
+    int nOffset = *(int*)(*(int*)pThis + 8);
+    *(int*)(pThis + nOffset - 4) = nOffset - 0x15C;
+    *(void**)(pThis + *(int*)(*(int*)pThis + 4)) = Glob_820E7380;
+    *(void**)(pThis + *(int*)(*(int*)pThis + 8)) = Glob_820E7388;
+    nOffset = *(int*)(*(int*)pThis + 8);
+    *(int*)(pThis + nOffset - 4) = nOffset - 0x2AC;
+    sub_8260F518(pThis + 0x158, 1);
+    pThis[0x150] = 0;
+    sub_82615170(pThis + 0x158, pArg);
+    char* pMem = new ((eMemType)52, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x366) char[0x198];
+    if (pMem != 0)
+    {
+        sub_8260F658(aCopy1, pArg + 8);
+        sub_8260F658(aCopy2, aCopy1);
+        pObj = sub_8269C3D8(pMem, aCopy2, 1);
+    }
+    *(char**)(pThis + 0x154) = pObj;
     return pThis;
 }
 

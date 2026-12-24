@@ -113,6 +113,50 @@ void HUD_cEnforcerRating_SetAtMaximumBlend_823F0118(char* pThis, float fT)
     *(float*)(pThis + 0x5CC) = (fMax - fMin) * fT + fMin;
 }
 
+// retail 823F0218 (PROVISIONAL name): blends the "colour_flash" min..max config scale by fT (0.2 when the flag at +0x95C is clear),
+// then lerps two colour pairs (+0x960/+0x96C and +0x978/+0x984) by it into the flash colours.
+void HUD_cEnforcerRating_SetColourFlashBlend_823F0218(char* pThis, float fT)
+{
+    float fMin;
+    {
+        std::wstring sKey(L"enforcer_rating.colour_flash.min");
+        std::wstring sFile(L"enforcerrating");
+        fMin = *(float*)((char*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey) + 4);
+    }
+    float fMax;
+    {
+        std::wstring sKey(L"enforcer_rating.colour_flash.max");
+        std::wstring sFile(L"enforcerrating");
+        fMax = *(float*)((char*)sub_82405268(sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), sKey) + 4);
+    }
+    if (pThis[0x95C] == 0)
+        fT = 0.2f;
+    float fScale = (fMax - fMin) * fT + fMin;
+    float* pA = (float*)(pThis + 0x960);
+    float* pB = (float*)(pThis + 0x96C);
+    float fX = pA[0] + (pB[0] - pA[0]) * fScale;
+    float fY = pA[1] + (pB[1] - pA[1]) * fScale;
+    float fZ = pA[2] + (pB[2] - pA[2]) * fScale;
+    *(float*)(pThis + 0x280) = fX;
+    *(float*)(pThis + 0x284) = fY;
+    *(float*)(pThis + 0x288) = fZ;
+    char* pFlash = pThis + 0x720;
+    pFlash[0xEC] = 1;
+    *(float*)(pFlash + 0xF0) = 0.001f;
+    *(float*)(pFlash + 0xF4) = *(float*)(pThis + 0x958);
+    *(float*)(pFlash + 0xF8) = fX;
+    *(float*)(pFlash + 0xFC) = fY;
+    *(float*)(pFlash + 0x100) = fZ;
+    *(float*)(pThis + 0x548) = fX;
+    *(float*)(pThis + 0x54C) = fY;
+    *(float*)(pThis + 0x550) = fZ;
+    float* pC = (float*)(pThis + 0x978);
+    float* pD = (float*)(pThis + 0x984);
+    *(float*)(pThis + 0x3E4) = pC[0] + (pD[0] - pC[0]) * fScale;
+    *(float*)(pThis + 0x3E8) = pC[1] + (pD[1] - pC[1]) * fScale;
+    *(float*)(pThis + 0x3EC) = pC[2] + (pD[2] - pC[2]) * fScale;
+}
+
 // retail 823F0568: refresh the cached zone faction type at +0x28 and notify the observer at +0x2C (PROVISIONAL name).
 void HUD_cEnforcerRating_RefreshZoneType_823F0568(char* pThis)
 {

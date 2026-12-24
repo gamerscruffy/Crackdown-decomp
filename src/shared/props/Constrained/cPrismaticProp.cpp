@@ -125,6 +125,7 @@ class cProp
 {
 public:
     void InitFromPrototype(const cPropPrototypeUnknown* pPrototype); // retail 82517D48
+    void SetMotionType(int nMotionType); // retail 82518F10
 };
 extern void sub_8237DAB8(void** pp, void* pOld);
 
@@ -179,6 +180,67 @@ void cPrismaticProp::SlideFree()
     cPrismaticPropSlots* pSlots = (cPrismaticPropSlots*)this;
     if (pSlots->IsInMaxState() || pSlots->IsInMinState() || pSlots->IsInSlidingToMaxState() || pSlots->IsInSlidingToMinState())
         pSlots->StartSlidingFree();
+}
+
+extern void** g_pUnknown82D1AEE8;
+extern float g_Unknown820722CC[]; // retail 820722CC (float constant table; [0] = w lane, [4] = 820722DC)
+extern char g_Unknown8306F480[];
+extern void* sub_82993508(void* pHandle);                                                   // retail 82993508
+extern void sub_829935E0(void* pInst, const float* pA, const float* pB, const float* pC, const float* pD, const float* pE, const float* pF); // retail 829935E0
+
+// retail 82524678 PROVISIONAL name (free-function form, prismatic-prop constraint setup): allocates the 0xA0-byte instance (+0x900), transforms the
+// local vectors at +0x850/+0x860/+0x870 by the 4x4 at +0x880 (+0x860/+0x870 rotation only into +0x8E0/+0x8F0, +0x850 with translation into +0x8C0/+0x8D0),
+// passes raw and transformed copies to 829935E0, stores the prototype limits (+0x2B0/+0x2B4) at instance +0x90/+0x94, then re-points +0x8C0 at the
+// transformed zero-vector constant 8306F480.
+void cPrismaticProp_SetupConstraintInstance_82524678(void* pThisV)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    typedef char* (*tAlloc)(void*, int, int);
+    float fW0 = g_Unknown820722CC[0];
+    float fW1 = g_Unknown820722CC[4];
+
+    char* pHandle = (*reinterpret_cast<tAlloc**>(g_pUnknown82D1AEE8))[0x10 / 4](g_pUnknown82D1AEE8, 0xa0, 0x29);
+    *reinterpret_cast<short*>(pHandle + 4) = 0xa0;
+    *reinterpret_cast<void**>(p + 0x900) = sub_82993508(pHandle);
+
+    const float* pM = reinterpret_cast<const float*>(p + 0x880);
+    float* pRot860 = reinterpret_cast<float*>(p + 0x8e0);
+    float* pRot870 = reinterpret_cast<float*>(p + 0x8f0);
+    float* pPos = reinterpret_cast<float*>(p + 0x8c0);
+    float* pPosCopy = reinterpret_cast<float*>(p + 0x8d0);
+    const float* pV850 = reinterpret_cast<const float*>(p + 0x850);
+    const float* pV860 = reinterpret_cast<const float*>(p + 0x860);
+    const float* pV870 = reinterpret_cast<const float*>(p + 0x870);
+
+    // rows 0..2 (no translation) applied to a vector
+#define PRISM_ROT(i, v) ((v)[0] * pM[(i)] + (v)[1] * pM[4 + (i)] + (v)[2] * pM[8 + (i)])
+    float v[4];
+    v[0] = pV860[0]; v[1] = pV860[1]; v[2] = pV860[2];
+    for (int i = 0; i < 4; ++i) pRot860[i] = PRISM_ROT(i, v);
+    v[0] = pV870[0]; v[1] = pV870[1]; v[2] = pV870[2];
+    for (int i = 0; i < 4; ++i) pRot870[i] = PRISM_ROT(i, v);
+    v[0] = pV850[0]; v[1] = pV850[1]; v[2] = pV850[2];
+    for (int i = 0; i < 4; ++i) pPos[i] = pM[12 + i] + PRISM_ROT(i, v);
+    for (int i = 0; i < 4; ++i) pPosCopy[i] = pPos[i];
+
+    float raw850[4] = { pV850[0], pV850[1], pV850[2], fW1 };
+    float raw860[4] = { pV860[0], pV860[1], pV860[2], fW1 };
+    float raw870[4] = { pV870[0], pV870[1], pV870[2], fW1 };
+    float rot860[4] = { pRot860[0], pRot860[1], pRot860[2], fW1 };
+    float rot870[4] = { pRot870[0], pRot870[1], pRot870[2], fW1 };
+    float pos[4] = { pPos[0], pPos[1], pPos[2], fW1 };
+    sub_829935E0(*reinterpret_cast<void**>(p + 0x900), raw850, pos, raw860, rot860, raw870, rot870);
+
+    char* pProto = *reinterpret_cast<char**>(p + 0x98);
+    char* pInst = *reinterpret_cast<char**>(p + 0x900);
+    *reinterpret_cast<float*>(pInst + 0x90) = *reinterpret_cast<float*>(pProto + 0x2b0);
+    *reinterpret_cast<float*>(pInst + 0x94) = *reinterpret_cast<float*>(pProto + 0x2b4);
+
+    const float* pConst = reinterpret_cast<const float*>(g_Unknown8306F480);
+    v[0] = pConst[0]; v[1] = pConst[1]; v[2] = pConst[2];
+    for (int i = 0; i < 4; ++i) pPos[i] = pM[12 + i] + PRISM_ROT(i, v);
+#undef PRISM_ROT
+    (void)fW0;
 }
 
 // retail 82524B30 PROVISIONAL name: drops one reference on the ref-counted object at +0x900 (16-bit count at +6, only when +4 is set), destroying it at zero, then clears the pointer
@@ -347,7 +409,6 @@ void cPrismaticProp::ReleaseConstraintInstance()
     }
 }
 
-extern float g_Unknown820722CC;
 extern float g_Unknown820EDA18;
 
 // retail 82524FA8 PROVISIONAL name: true when |dot(slide axis (+0x8E0), virtual-0xC position of +0x20 minus the origin at +0x8C0) - fTarget| <= 0.1
@@ -462,4 +523,17 @@ void cPrismaticProp::ExposeMethods_825236B8(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSlidingToMaxState", MethodPayload(&cExposedTarget_8252DCA8::IsInSlidingToMaxState)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSlidingFreeState", MethodPayload(&cExposedTarget_8252DD68::IsInSlidingFreeState)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DEA8::IsInSpawnDoorState)));
+}
+
+// retail 82525420 (PROVISIONAL name): callback taking the +0x840 field address of a prismatic prop: sets motion type 1 and, when flag 0xBB&1 is set, calls virtual 0xC.
+void cPrismaticProp_Callback82525420(void* pThis, char* pField)
+{
+    cProp* pProp = reinterpret_cast<cProp*>(pField ? pField - 0x840 : 0);
+    pProp->SetMotionType(1);
+    char* pBase = pField ? pField - 0x840 : 0;
+    if ((pBase[0xbb] & 1) != 0)
+    {
+        typedef void (*tVirtualC)(void* pThis, char* pField);
+        (*reinterpret_cast<tVirtualC**>(pThis))[0xc / 4](pThis, pField);
+    }
 }

@@ -2,7 +2,9 @@
 #include "fundamental/Vector.h"
 #include "ai/cSpatialQuery.h"
 
-extern void sub_82A17098(cSpatialQuery* pQuery); // retail 82A17098
+extern "C" int sub_82A19558(cSpatialObject* pObject); // todo callee: the object's slot in the entry table (retail 82A19558)
+extern "C" int sub_82A16610(const void* pA, const void* pB); // todo: qsort comparator of the entries (retail 82A16610)
+extern "C" void sub_82AB6A20(void* pBase, unsigned int nCount, unsigned int nSize, int (*pCompare)(const void*, const void*)); // retail qsort
 
 namespace
 {
@@ -90,10 +92,36 @@ cSpatialObject* cSpatialQuery::Next()
     return 0;
 }
 
+// retail 82A17098 (PROVISIONAL name): once the refresh time has passed, rebuilds the entry table: every object of the grid
+// gets the entry in its slot, with its cell (the position divided by the cell size, rounded away from zero below 0),
+// and the table is sorted by cell.
+void cSpatialQuery::Refresh()
+{
+    if (m_fNextRefreshTime <= g_fSpatialTime)
+    {
+        m_fNextRefreshTime = m_fRefreshInterval + g_fSpatialTime;
+        for (unsigned int i = 0; i < g_pSpatialGrid->m_nCount; ++i)
+        {
+            m_pEntries[i].m_pObject = 0;
+            m_pEntries[i].m_nCellX = -1;
+            m_pEntries[i].m_nCellZ = -1;
+        }
+        for (sSpatialNode* pNode = g_pSpatialGrid->m_pObjects->m_pFirst; pNode != 0; pNode = pNode->m_pNext)
+        {
+            cSpatialObject* pObject = pNode->m_pObject;
+            int nSlot = sub_82A19558(pObject);
+            m_pEntries[nSlot].m_pObject = pObject;
+            m_pEntries[nSlot].m_nCellX = CellOf(pObject->m_afPosition[0], m_fCellSize);
+            m_pEntries[nSlot].m_nCellZ = CellOf(pObject->m_afPosition[2], m_fCellSize);
+        }
+        sub_82AB6A20(m_pEntries, g_pSpatialGrid->m_nCount, sizeof(sSpatialEntry), sub_82A16610);
+    }
+}
+
 // retail 82A17240
 cSpatialObject* cSpatialQuery::Find(const Fun_Runtime::Vec3* pPosition, float fRadius)
 {
-    sub_82A17098(this);
+    Refresh();
     float fMinX = pPosition->m_Vector.x - fRadius;
     float fMaxX = pPosition->m_Vector.x + fRadius;
     float fMinZ = pPosition->m_Vector.z - fRadius;
