@@ -57,6 +57,7 @@ public:
     virtual void CalcCombatTargetInfo();                              // +0x68 retail 821F66A0 declared only
     virtual void CalcObjectTargetInfo();                              // +0x6C retail 821F6710 declared only
     virtual void CalcVehicleTargetInfo();                             // +0x70 retail 821F6780 declared only
+    void Unknown821F5C48(); // retail 821F5C48: the +0x94 tail slot (accumulator pass), non-virtual here; calls cAiTargetInfo's 821ED6B0
     virtual bool CanUpdateLastKnownTargetInfo();                      // +0x74 retail 821F5E08
     virtual Fun_Runtime::Vec3 RetTargetFocusPoint();                  // +0x78 retail 821F6198 (RuffKing name)
     virtual void SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition); // +0x7C retail 821F67F0 (no .pdata)

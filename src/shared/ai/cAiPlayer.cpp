@@ -162,6 +162,54 @@ void cAiPlayer::ExitPhysicalState()
     }
 }
 
+extern void* sub_82140960(void* pPool, int nSize);
+extern void sub_82140A40(void* pMgr, void* pEvent);
+extern void sub_8213FE38(void* pEvt, int nType, void* pSubject);
+extern void sub_823CBA98(void* pBossInfo, void* pAttacker, void* pPlayer); // cBossInfo (after OnGuardAlerted)
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern char Vtbl_8207C8F0[], Vtbl_8207C2F0[], Vtbl_820C49A0[];
+
+// retail 8214C940, PROVISIONAL name: cAiPlayer's override of the death slot (the one before OnDamageReceived). If a boss
+// info is held, posts AIE_DEADBOSS (0x10) and tells the boss info about the killer (report +0x68); then tells the
+// killer's own handler (vslot +0x13C) about this player, runs our own vslot +0x18C and the base OnDied.
+void cAiPlayer::OnDied(const sDamageReport* pReport)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pReportRaw = reinterpret_cast<char*>(const_cast<sDamageReport*>(pReport));
+    if (m_pBossInfo != 0)
+    {
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+            if (p)
+            {
+                sub_8213FE38(p, 0x10, pThis + 0x20);
+                p[0] = (int)Vtbl_8207C8F0;
+                p[5] = (int)Vtbl_8207C2F0;
+                p[7] = (int)Vtbl_820C49A0;
+            }
+            sub_82140A40(pMgr, p);
+        }
+        sub_823CBA98(m_pBossInfo, *(void**)(pReportRaw + 0x68), this);
+    }
+    char* pHost = *(char**)(pThis + 0x124);
+    if (pHost != 0 && pHost - 0x20 != 0)
+    {
+        char* pKiller = *(char**)(pReportRaw + 0x68);
+        if (pKiller != 0)
+        {
+            typedef void (*tKillerSlot)(void* pKiller, void* pVictim, int a, int b);
+            char* pVictim = *(char**)(pThis + 0x124);
+            ((tKillerSlot)(*(void***)pKiller)[0x13C / 4])(pKiller, pVictim != 0 ? pVictim - 0x20 : 0,
+                                                          *(int*)(pReportRaw + 0x80), *(int*)(pReportRaw + 0x84));
+        }
+    }
+    ((void (*)(void*))(*(void***)this)[0x18C / 4])(this);
+    cCharacterEntityIF::OnDied(pReport);
+}
+
 // retail 8214CA58: remembers the damage, adds it to the team's record of the attacker and alerts the boss markers.
 void cAiPlayer::OnDamageReceived(const sDamageReport* pReport)
 {

@@ -5,6 +5,7 @@
 #include "gamerenderer/cLODClump.h"
 #include <string.h>
 #include "activitymanager/cActivityManager.h"
+#include "gameobjectmanager/cNonGameBase.h"
 
 extern float g_fStreamingInit82C3E590; // retail 82C3E590 PROVISIONAL name: the initial streaming priority
 
@@ -277,6 +278,58 @@ void cObjectPrototype::NotifyResourceLoaded(RWS::CResource* pResource)
                 pClient->RenderResourcesLoaded();
             if (nBit & 1)
                 pClient->PhysicalResourcesLoaded();
+        }
+    }
+}
+
+// PROVISIONAL stand-ins for NotifyResourceUnload: the vehicle and prop classes it filters on.
+extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
+extern Fun_Runtime::cClass* g_pClass_cProp;    // retail 830A771C (cProp.cpp)
+extern Fun_Runtime::cClass* g_pClass_830A7738; // retail 830A7738 PROVISIONAL name: tested on a prop's +0x34 sub-object
+
+// retail 82394088 (this is the streaming client at +0x18 of the prototype): clears the type bits of the resource that went
+// away, then runs the leave-state handlers of every object built from the prototype, props included.
+void cObjectPrototype::NotifyResourceUnload(RWS::CResource* pResource)
+{
+    cObjectPrototype* pProto = this;
+    unsigned char nBit = static_cast<unsigned char>(RetResourceTypeBit(pResource));
+    pProto->m_nResourceFlags &= ~nBit;
+    sPrototypeClientList* pList = &RetObjectsOfClass(g_pGameObjectManager, *pProto->m_pClass);
+    for (sPrototypeClient** it = pList->m_pBegin; it != pList->m_pEnd; ++it)
+    {
+        ::cNonGameBase* pObject = reinterpret_cast< ::cNonGameBase*>(*it);
+        if ((*it)->m_pPrototype == pProto)
+        {
+            if ((nBit & 0x1E) != 0 && (pObject->m_nNGBFlags & 2) != 0)
+                pObject->LeaveRenderableState();
+            if ((nBit & 1) != 0 && (pObject->m_nNGBFlags & 1) != 0)
+                pObject->Virtual_68();
+            Activity::cActivityManager::RetActivityManager().Unknown82131A88(pObject, nBit);
+        }
+    }
+    // list+0x10 is the class the list was built for
+    const Fun_Runtime::cClass* pListClass = *reinterpret_cast<const Fun_Runtime::cClass**>(reinterpret_cast<char*>(pList) + 0x10);
+    if (pListClass->IsA(*g_pClass_cVehicle))
+    {
+        pList = &RetObjectsOfClass(g_pGameObjectManager, *g_pClass_cProp);
+        for (sPrototypeClient** it = pList->m_pBegin; it != pList->m_pEnd; ++it)
+        {
+            char* pSub = reinterpret_cast<char*>(*it);
+            if (pSub == 0)
+                continue;
+            pSub += 0x34;
+            if (((char (*)(void*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_830A7738) == 0)
+                continue;
+            ::cNonGameBase* pObject = reinterpret_cast< ::cNonGameBase*>(*it);
+            if (pObject == 0)
+                continue;
+            if (*reinterpret_cast<void**>(reinterpret_cast<char*>(pObject) + 0x850) != static_cast<void*>(pProto))
+                continue;
+            if ((nBit & 0x1E) != 0 && (pObject->m_nNGBFlags & 2) != 0)
+                pObject->LeaveRenderableState();
+            if ((nBit & 1) != 0 && (pObject->m_nNGBFlags & 1) != 0)
+                pObject->Virtual_68();
+            Activity::cActivityManager::RetActivityManager().Unknown82131A88(pObject, nBit);
         }
     }
 }

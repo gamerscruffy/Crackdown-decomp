@@ -227,10 +227,11 @@ char cResourceHelper_Unknown_821326B0(char* pThis)
     return cResult;
 }
 
-extern char sub_8213CF08(char* pThis);                                  // retail 8213CF08
 extern char sub_8213D4D0(void* pObject, float* pBounds, int nUnknown);  // retail 8213D4D0
 extern char sub_8213D8A0(float* pOutMatrix, void* pObject, float* pBounds); // retail 8213D8A0
 extern char sub_8213D0C8(int nMember, void* pObject, float* pBounds);   // retail 8213D0C8
+
+char sub_8213CF08(char* pThis); // retail 8213CF08, defined below
 
 // retail 8213CD38: PROVISIONAL name; places the helper once the position check passes. Asks the object (virtual +0x268)
 // for its 8-float bounds, then either (no value at +0xE0) builds an identity placement and applies it through virtual
@@ -283,4 +284,29 @@ int cResourceHelper_Unknown_8213CD38(char* pThis)
         return ((int (*)(void*))(*(void***)pThis)[0x1C / 4])(pThis);
     }
     return 0;
+}
+
+extern int g_82E523F0;  // retail 82E523F0
+extern int g_83098240;  // retail 83098240
+extern int g_830A771C;  // retail 830A771C
+extern int g_8309820C;  // retail 8309820C
+
+// retail 8213CF08: PROVISIONAL name; returns 0 when virtual +0xF0 is set or when the sub-object at +0x34 (virtual +4 query) reports any of the four global ids; otherwise returns the result of the last query
+char sub_8213CF08(char* pThis)
+{
+    if ((*(char (**)(void*))(*(char**)pThis + 0xF0))(pThis) != 0)
+        return 0;
+    char* pSub = pThis + 0x34;
+    typedef char (*tQuery)(void*, int);
+    tQuery pfn = *(tQuery*)(*(char**)pSub + 4);
+    if (pfn(pSub, g_82E523F0) != 0)
+        return 0;
+    pfn = *(tQuery*)(*(char**)pSub + 4);
+    if (pfn(pSub, g_83098240) != 0)
+        return 0;
+    pfn = *(tQuery*)(*(char**)pSub + 4);
+    if (pfn(pSub, g_830A771C) != 0)
+        return 0;
+    pfn = *(tQuery*)(*(char**)pSub + 4);
+    return pfn(pSub, g_8309820C);
 }

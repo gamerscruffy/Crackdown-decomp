@@ -158,3 +158,22 @@ void* cAmmoBox_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+extern void sub_82353AC0(void* pThis); // retail 82353AC0 (shared base destructor of the spawn-variant vtable)
+
+// retail 82355DC0: cAmmoBox scalar deleting destructor for the spawn-from-prototype vtable (cAmmoBox's bases are not modelled yet).
+void* cAmmoBox_DeletingDtor_82355DC0(void* pThis, unsigned long long nFlags)
+{
+    *(void**)pThis = Vtbl_82098CB0;
+    *(void**)((char*)pThis + 0x18) = Vtbl_82099138;
+    *(void**)((char*)pThis + 0x20) = Vtbl_82099150;
+    *(void**)((char*)pThis + 0x34) = Vtbl_82099168;
+    *(void**)((char*)pThis + 0x40) = Vtbl_82099170;
+    *(void**)((char*)pThis + 0x1a0) = Vtbl_82099188;
+    *(void**)((char*)pThis + 0x2d0) = Vtbl_82099194;
+    *(void**)((char*)pThis + 0x314) = Vtbl_820991C8;
+    sub_82353AC0(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}

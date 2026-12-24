@@ -46,6 +46,9 @@ public:
     // retail 821E6800 (RuffKing name): unlinks pAIEvent from the queue, destroys it, returns its block to the event
     // pool and returns the event that followed it.
     cAIEvent* RemoveEvent(cAIEvent* pAIEvent);
+    // retail 821E6488 (PROVISIONAL name): dispatches every queued event to its subscriptions, then updates the time
+    // budget at +0x2200 from the elapsed AI time.
+    void ProcessEvents_821E6488();
 };
 
 // retail 82DE23A4

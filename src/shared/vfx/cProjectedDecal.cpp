@@ -139,3 +139,29 @@ void cProjectedDecal::AllocateVertexStorage()
     *(unsigned int*)(p + 0x168) = 0;
     *(unsigned int*)(p + 0x164) = 0;
 }
+
+// retail 825D81A8: message handler thunk (this points at the +0x18 sub-object of the decal). On the matching message id, advances the decal
+// clock (+0x118) by the frame delta and retires expired entries (0x30 bytes each, ring buffer at +0x15C, head +0x164, live count +0x16C).
+extern unsigned int Glob_831A4680; // retail 831A4680: message id this handler reacts to
+extern float sub_8254C568();       // retail 8254C568: returns the frame delta in f1
+void sub_825D81A8(void* pThis, unsigned int* pMsg)
+{
+    if (*pMsg != Glob_831A4680)
+        return;
+    char* p = (char*)pThis - 0x18;
+    float fDelta = sub_8254C568();
+    float fTime = fDelta + *(float*)(p + 0x118);
+    *(float*)(p + 0x118) = fTime;
+    if (*(unsigned int*)(p + 0x16C) == 0)
+        return;
+    do
+    {
+        unsigned int nHead = *(unsigned int*)(p + 0x164);
+        char* pEntry = *(char**)(p + 0x15C) + nHead * 0x30;
+        if (fTime - *(float*)(pEntry + 0x2C) < *(float*)(p + 0x114))
+            return;
+        unsigned int nNext = nHead + 1;
+        *(unsigned int*)(p + 0x16C) = *(unsigned int*)(p + 0x16C) - 1;
+        *(unsigned int*)(p + 0x164) = nNext % *(unsigned int*)(p + 0x108);
+    } while (*(unsigned int*)(p + 0x16C) != 0);
+}

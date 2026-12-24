@@ -93,3 +93,38 @@ void* cRollItGoalZone_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+extern unsigned char* g_pUnknown82DE2674; // retail 82DE2674 (game manager singleton)
+extern void sub_8238DD00(void* pManager, unsigned int nValue); // retail 8238DD00
+
+// retail 8238E750: goal zone state setter (0 = idle, 1 = active, 2 = done); state stored at +0xB4.
+void sub_8238E750(void* pThis, unsigned int nState)
+{
+    char* p = (char*)pThis;
+    int nNew;
+    if (nState == 0)
+    {
+        nNew = 0;
+        *(int*)(p + 0xa0) = *(int*)(p + 0x94);
+        *(int*)(p + 0xa4) = 0;
+    }
+    else if (nState == 1)
+    {
+        if (*(int*)(p + 0xb4) != 1)
+        {
+            if (*(int*)(p + 0xa0) == 0)
+                *(int*)(p + 0xa0) = *(int*)(p + 0x94);
+            *(int*)(p + 0xa4) = *(int*)(*(unsigned char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
+        }
+        nNew = 1;
+    }
+    else
+    {
+        if (nState > 2)
+            return;
+        if (*(int*)(p + 0xb4) != 2)
+            sub_8238DD00(g_pUnknown82DE2674, *(unsigned int*)(p + 0x90) & 0xff);
+        nNew = 2;
+    }
+    *(int*)(p + 0xb4) = nNew;
+}

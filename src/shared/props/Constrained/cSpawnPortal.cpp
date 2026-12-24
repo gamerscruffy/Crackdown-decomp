@@ -6,7 +6,7 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
-#include "gameobjectmanager/cProtoRegistrar.h"
+#include "gameobjectmanager/cProtoRegistrar.h"
 
 class cSpawnPortal
 {
@@ -61,6 +61,36 @@ RWS::CAttributeHandler* cSpawnPortal::MakeNew(const RWS::CAttributePacket& attr)
     return 0;
 }
 
+extern bool sub_825327E0(void* pThis); // retail 825327E0 (VMX distance test against the two candidate objects)
+
+struct sRaw_Ret16 { char b[16]; }; // PROVISIONAL: by-value result of the sub-object's vtable +0x0C call (size unknown)
+
+// retail 825326B8: cSpawnPortal object (owner evidenced by +0x8F4 counter used by TickUpdate below); returns 1 when the state changed
+bool sub_825326B8(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    int nCount = *reinterpret_cast<int*>(p + 0x8f4);
+    if (nCount > 0)
+    {
+        typedef bool (*tCheck)(void* pThis);
+        if ((*reinterpret_cast<tCheck**>(pThis))[0x4bc / 4](pThis))
+        {
+            *reinterpret_cast<int*>(p + 0x8f4) = nCount - 1;
+            typedef sRaw_Ret16 (*tSub)(void* pSub);
+            void* pSub = p + 0x20;
+            (*reinterpret_cast<tSub**>(pSub))[0xc / 4](pSub);
+            return false;
+        }
+        return true;
+    }
+    if (sub_825327E0(pThis) && *reinterpret_cast<int*>(p + 0x8f4) < 1)
+    {
+        *reinterpret_cast<int*>(p + 0x8f4) = *reinterpret_cast<int*>(p + 0x8f4) + 1;
+        return true;
+    }
+    return false;
+}
+
 extern void sub_82521990(void* pThis, float fTime);
 extern void sub_82520EE0(void* pThis);
 extern void sub_82520E48(void* pThis);
@@ -73,4 +103,39 @@ void cSpawnPortal::TickUpdate(float fTime)
         sub_82520EE0(this);
     else
         sub_82520E48(this);
+}
+
+extern char* sub_825042B0(); // retail 825042B0 (first candidate object)
+extern char* sub_82130998(); // retail 82130998 (second candidate object)
+extern float g_8207047C; // retail 8207047C (Y scale factor)
+extern float g_82BA8634; // retail 82BA8634 (squared distance threshold)
+
+// retail 825327E0: VMX distance test. For each of the two candidate objects, takes the vector between its +0x20
+// sub-object position (vtable +0x0C) and this portal's, scales Y, and returns true when the squared length is
+// under the threshold. (vsubfp / vmsum3fp128 approximated with scalar maths.)
+bool sub_825327E0(void* pThis)
+{
+    char* p = (char*)pThis;
+    float fYScale = g_8207047C;
+    float fThreshold = g_82BA8634;
+    typedef float* (*tGetPos)(void* pRet, void* pSub);
+    for (int i = 0; i < 2; i++)
+    {
+        char* pObj = (i == 0) ? sub_825042B0() : sub_82130998();
+        if (pObj != 0)
+        {
+            float vA[4];
+            float vB[4];
+            void* pSubA = pObj + 0x20;
+            void* pSubB = p + 0x20;
+            float* a = (*(tGetPos**)pSubA)[0xC / 4](vA, pSubA);
+            float* b = (*(tGetPos**)pSubB)[0xC / 4](vB, pSubB);
+            float dx = a[0] - b[0];
+            float dy = (a[1] - b[1]) * fYScale;
+            float dz = a[2] - b[2];
+            if (dx * dx + dy * dy + dz * dz < fThreshold)
+                return true;
+        }
+    }
+    return false;
 }

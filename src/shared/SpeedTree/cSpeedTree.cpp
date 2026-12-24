@@ -69,3 +69,54 @@ void* cSpeedTreeForest_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+// PROVISIONAL types for TickUpdate: a 16-byte vector and the object at +0x20 of the singleton objects 82DE2574 returns,
+// whose slot +0x0C returns it by value.
+struct cSpeedTreeVec16
+{
+    float x, y, z, w;
+};
+class cSpeedTreePosSource
+{
+public:
+    virtual void Unknown00();
+    virtual void Unknown04();
+    virtual void Unknown08();
+    virtual cSpeedTreeVec16 RetPos();
+};
+extern char* g_pSpeedTreeGlobal82DE27E4; // retail 82DE27E4 (game state; +0x41C -> object whose +0x1DC is the flag)
+extern void* g_pSpeedTreeGlobal82DE2574; // retail 82DE2574
+extern float g_fSpeedTreeConst82C63A70;  // retail 82C63A60 + 0x10
+extern char* sub_82284BE0(void* pObj);   // retail 82284BE0
+extern char* sub_82284C40(void* pObj);   // retail 82284C40
+extern void sub_825683A0(cSpeedTree* pTree); // retail 825683A0
+extern void sub_825694F0(cSpeedTree* pTree, cSpeedTreeVec16* pPos, void* pExtra, int nFlag); // retail 825694F0
+
+// retail 82568798: per-tick update; gathers the player position (and a second one when the +0x1DC flag is set) and
+// passes them to every loaded tree.
+void cSpeedTreeForest::TickUpdate(float fTime)
+{
+    char* pState = *(char**)(g_pSpeedTreeGlobal82DE27E4 + 0x41C);
+    int nFlag = pState ? *(int*)(pState + 0x1DC) : 0;
+    cSpeedTreeVec16 vPos = reinterpret_cast<cSpeedTreePosSource*>(sub_82284BE0(g_pSpeedTreeGlobal82DE2574) + 0x20)->RetPos();
+    float vExtra[4];
+    if (nFlag != 0)
+    {
+        cSpeedTreeVec16 vSecond = reinterpret_cast<cSpeedTreePosSource*>(sub_82284C40(g_pSpeedTreeGlobal82DE2574) + 0x20)->RetPos();
+        *(cSpeedTreeVec16*)vExtra = vSecond;
+        for (unsigned int i = 0; i < g_SpeedTrees.size(); i++)
+        {
+            sub_825683A0(g_SpeedTrees.begin()[i]);
+            sub_825694F0(g_SpeedTrees.begin()[i], &vPos, vExtra, 1);
+        }
+    }
+    else
+    {
+        vExtra[0] = vExtra[1] = vExtra[2] = g_fSpeedTreeConst82C63A70;
+        for (unsigned int i = 0; i < g_SpeedTrees.size(); i++)
+        {
+            sub_825683A0(g_SpeedTrees.begin()[i]);
+            sub_825694F0(g_SpeedTrees.begin()[i], &vPos, vExtra, 0);
+        }
+    }
+}

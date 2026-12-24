@@ -324,3 +324,35 @@ bool cStaticEnvironment::EnterPhysicalState()
         sub_82981E40(g_pUnknown82DE3EEC, *reinterpret_cast<void**>(pThis + 0x324));
     return sub_8248A648(this);
 }
+
+extern void* sub_8213BD00(void* pOut, void* pObj, int a2); // retail 8213BD00
+extern int sub_8247EC08(void* pThis, void* pEntry);        // retail 8247EC08
+extern void sub_8294EB50(void* pVec, int nGrow);           // retail 8294EB50 (vector grow)
+// retail 82606590 - PROVISIONAL: append an entry to the pointer list at +0x90 unless filtered out / already present
+void sub_82606590(void* pThis, void* pEntry)
+{
+    char* p = (char*)pThis;
+    char* pE = (char*)pEntry;
+    void* pFirst = *(void**)pE;
+    if (pFirst == 0)
+        return;
+    unsigned long long uKey = 0;
+    char* pSub = pE + *(int*)(pE + 0x10);
+    if (pSub != 0)
+    {
+        char tmp[8];
+        uKey = *(unsigned long long*)sub_8213BD00(tmp, pSub, 0);
+    }
+    typedef int (*tFn)(void*);
+    if ((*(tFn**)pFirst)[8 / 4](pFirst) == 0x18)
+        return;
+    if ((unsigned int)uKey == 0x830C72F0)
+        return;
+    if (sub_8247EC08(pThis, pEntry) != 0)
+        return;
+    int* pVec = (int*)(p + 0x90);
+    if (pVec[1] == (int)((unsigned int)pVec[2] & 0x3FFFFFFF))
+        sub_8294EB50(pVec, 4);
+    ((void**)pVec[0])[pVec[1]] = pEntry;
+    pVec[1] = pVec[1] + 1;
+}

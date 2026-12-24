@@ -32,7 +32,7 @@ public:
     virtual bool RequestResources(int nTypeBits, bool bForce); // +0x00 retail 82393E40
     virtual int CheckResources(int nTypeBits); // +0x04 retail 82393FB0
     virtual void HasLoadedResources();       // +0x08 retail 823947E8
-    virtual void NotifyResourceUnload();     // +0x0C retail 82394088
+    virtual void NotifyResourceUnload(RWS::CResource* pResource); // +0x0C retail 82394088 (written against the prototype at this - 0x18)
     virtual void NotifyResourceLoaded(RWS::CResource* pResource); // +0x10 retail 82394358
     virtual void ReCalculateResourceState(); // +0x14 retail 82394530
 
@@ -53,6 +53,7 @@ public:
     virtual ~cObjectPrototype();                                       // retail 82393738
     virtual bool RequestResources(int nTypeBits, bool bForce);          // retail 82393E40 (PROVISIONAL parameter names)
     virtual int CheckResources(int nTypeBits);                          // retail 82393FB0: the highest Virtual_0C value of the streamable resources the bits cover
+    virtual void NotifyResourceUnload(RWS::CResource* pResource);       // retail 82394088 (slot +0x0C; retail's body is written against this - 0x18)
     virtual void NotifyResourceLoaded(RWS::CResource* pResource);       // retail 82394358
     virtual void ReCalculateResourceState();                            // retail 82394530 (the slot points straight at it: retail declares it in the streaming client with the resource list at +0xC); recomputes the resource flags
     void GenerateName(const RWS::CAttributePacket& attr);                // retail 82394600 PROVISIONAL name (not written yet): builds the name from the resource names

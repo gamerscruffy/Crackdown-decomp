@@ -11,13 +11,68 @@ class cVoAManager
 public:
     // retail 82582928. Builds the class descriptor on first use: class ID 1861, size 0x5514.
     static Fun_Runtime::cClass* StaticCreateClass();
+    cVoAManager(); // retail 825829D0 (raw offsets: class layout not modelled yet)
 };
+
+extern char Vtbl_820D3298[];
+extern char Vtbl_820D32C4[];
+extern char Vtbl_820D32F0[];
+extern char Vtbl_820A1B44[];
+extern "C" void* sub_82582B58(void* p);
+extern "C" void* sub_8258E988(void* p); // std::list<cTeam*, cAllocator<cTeam*,38>> default ctor
+extern "C" void* memset(void*, int, unsigned int);
 
 Fun_Runtime::cClass* cVoAManager::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 84) Fun_Runtime::cClass(1861, "cVoAManager", 0x5514);
     return s_pClass;
+}
+
+cVoAManager::cVoAManager()
+{
+    char* p = (char*)this;
+    *(void**)(p + 0x0) = Vtbl_820D3298;
+    *(int*)(p + 0x4) = 6;
+    *(unsigned char*)(p + 0x8) = 0;
+    char* q = p + 0xC;
+    for (int i = 0x10E; i >= 0; --i)
+    {
+        sub_82582B58(q);
+        q += 0x48;
+    }
+    *(void**)(p + 0x4C44) = Vtbl_820A1B44;
+    *(void**)(p + 0x0) = Vtbl_820D32C4;
+    *(void**)(p + 0x4C44) = Vtbl_820D32F0;
+    sub_8258E988(p + 0x54B8);
+    *(int*)(p + 0x54C4) = 0x10F;
+    *(int*)(p + 0x54C8) = -1;
+    *(unsigned short*)(p + 0x54CC) = 0;
+    *(int*)(p + 0x54D0) = 0;
+    *(unsigned short*)(p + 0x54D4) = 0x3C;
+    *(unsigned char*)(p + 0x54D6) = 0;
+    *(int*)(p + 0x54EC) = 0;
+    *(unsigned char*)(p + 0x54F0) = 0;
+    *(int*)(p + 0x5508) = 0x15;
+    *(int*)(p + 0x550C) = 0x15;
+    *(unsigned char*)(p + 0x5510) = 0;
+    *(unsigned char*)(p + 0x5511) = 0;
+    *(unsigned char*)(p + 0x5512) = 0;
+    *(unsigned char*)(p + 0x5513) = 0;
+    *(int*)(p + 0x4) = 1;
+    for (int i = 0; i < 0x10E; ++i)
+    {
+        *(int*)(p + 0x4C48 + i * 4) = 0;
+        *(int*)(p + 0x5080 + i * 4) = 0;
+    }
+    *(int*)(p + 0x54F4) = 0;
+    *(int*)(p + 0x54F8) = 0;
+    *(int*)(p + 0x54FC) = 0;
+    memset(p + 0x54D7, 0, 0x14);
+    *(int*)(p + 0x5500) = 0;
+    *(int*)(p + 0x5504) = 0;
+    *(int*)(p + 0x54F4) = 0;
+    *(unsigned short*)(p + 0x54F8) = 0;
 }
 
 // retail 82B3BA28: static initialiser caching the class descriptor in 830CC9CC (PROVISIONAL name).

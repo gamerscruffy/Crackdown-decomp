@@ -118,6 +118,22 @@ Fun_Runtime::RetVal cLandVehicle::Init(GOM::cObjectPrototype* pPrototype)
 extern bool sub_824D69A0(void* pThis);
 extern void sub_824E3B60(void* pThis);
 
+// retail 824C5580 - cLandVehicle's network-sync checksum step (vtable +0x60C, PROVISIONAL role; its caller 824E0708 is the next
+// level's override). Runs the vehicle base step 824D1238, then adds the value from slot 0 of the sub-object at +0x1380... at +0x13A0
+// to the running sum (double at +0x38; +0x4A counts the terms).
+extern void sub_824D1238(void* pThis);              // retail 824D1238
+extern unsigned char g_nByte835AA834;               // retail 835AA834
+
+void sub_824C5580(char* p)
+{
+    sub_824D1238(p);
+    typedef double (*tTermFn)(void*, void*, unsigned char);
+    char* pSub = p + 0x13A0;
+    double dTerm = (**reinterpret_cast<tTermFn**>(pSub))(pSub, p - 0x40, g_nByte835AA834);
+    *reinterpret_cast<double*>(p + 0x38) = dTerm + *reinterpret_cast<double*>(p + 0x38);
+    *reinterpret_cast<short*>(p + 0x4A) = static_cast<short>(*reinterpret_cast<short*>(p + 0x4A) + 1);
+}
+
 // retail 824C7210 (vtable +0x1C)
 bool cLandVehicle::EnterPhysicalState()
 {

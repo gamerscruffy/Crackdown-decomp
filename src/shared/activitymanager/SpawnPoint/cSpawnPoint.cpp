@@ -8,6 +8,7 @@
 #include "rws/attributes.h"
 #include "fundamental/Matrix.h"
 #include "live/XL_cSituation.h"
+#include "activitymanager/cActivityManager.h"
 #include <string>
 
 class cSpawnPoint
@@ -69,6 +70,32 @@ RWS::CAttributeHandler* cSpawnPoint::MakeNew(const RWS::CAttributePacket& attr) 
     SpawnPointStandIn* pMem = new((eMemType)0x11, "z:\\rtw\\depts\\prog\\libraries\\shared\\activitymanager\\SpawnPoint/cSpawnPoint.cpp", 0x4b) SpawnPointStandIn;
     reinterpret_cast<cSpawnPoint*>(pMem)->HandleAttributes(attr);
     return 0;
+}
+
+// retail 82133448: cSpawnPoint destructor body (called by 821333E0 and derived dtors). Resets the vtable and, for each of
+// the two spawn point kinds set in the mask at +0x3C, removes the object's id (+0x38) from that kind's tree in the
+// activity manager (manager + 0x19C + kind * 0xA0).
+extern void sub_82551C78(void* pOutIter, void* pTree, const void* pKey); // retail 82551C78 (tree find)
+extern void sub_82551D30(void* pOutIter, void* pTree);                   // retail 82551D30 (tree erase)
+void sub_82133448(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(int*)p = (int)Vtbl_82074D20;
+    char* pMgr = (char*)&Activity::cActivityManager::RetActivityManager();
+    unsigned int nMask = *(unsigned int*)(p + 0x3C);
+    for (unsigned char nKind = 0; nKind < 2; ++nKind)
+    {
+        if ((1u << nKind) & nMask)
+        {
+            int nId = *(int*)(p + 0x38);
+            char* pTree = pMgr + nKind * 0xA0 + 0x19C;
+            int pFound;
+            char aErase[16];
+            sub_82551C78(&pFound, pTree, &nId);
+            if (*(int*)(pMgr + nKind * 0xA0 + 0x1A0) != pFound)
+                sub_82551D30(aErase, pTree);
+        }
+    }
 }
 
 extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
@@ -156,7 +183,6 @@ extern int sub_823925C0(void* pThis, const void* pName, const void* pDefault); /
 extern Fun_Runtime::Mtx sub_821305A0(const cSpawnPoint* pThis); // retail 821305A0
 extern void sub_8239E560(void* pList, const sSpawnPlacement& entry); // retail 8239E560
 extern struct sAgencyGarageList* cAgencyGaragePlatform_GetList(); // retail 82133048
-extern void sub_825303E8(void* pList, const XMFLOAT4A* pPos); // retail 825303E8
 // retail 82530360 - PROVISIONAL name: call every function in the list's +0x14..+0x18 array
 void sub_82530360(void* pList)
 {
@@ -169,6 +195,44 @@ void sub_82530360(void* pList)
             (*pIt)();
             ++pIt;
         } while (*(tFunction**)((char*)pList + 0x18) - pIt != 0);
+    }
+}
+extern float g_f820722CC;  // retail 820722CC (1.0f)
+extern float g_f82072200;  // retail 82072200 (vector growth factor)
+extern float g_f82BA8A8C;  // retail 82BA8A8C (rounding bias)
+extern void sub_82530550(void* pList, unsigned nCapacity); // retail 82530550 (reserve)
+extern void sub_82530690(void* pList, void* pWhere, int nCount, const XMFLOAT4A* pVal); // retail 82530690 (insert)
+// retail 825303E8: push_back of a position (w = 1.0f) onto the 16-byte element vector at pList+4/+8/+0xC (begin/end/cap); grows via 82530550 when full.
+void sub_825303E8(void* pList, const XMFLOAT4A* pPos)
+{
+    char* pL = (char*)pList;
+    float fOne = g_f820722CC;
+    char* pBegin = *(char**)(pL + 4);
+    unsigned nSize = pBegin ? (unsigned)((*(char**)(pL + 8) - pBegin) >> 4) : 0;
+    unsigned nCap = pBegin ? (unsigned)((*(char**)(pL + 0xC) - pBegin) >> 4) : 0;
+    if (nSize == nCap)
+    {
+        unsigned nCur = pBegin ? (unsigned)((*(char**)(pL + 0xC) - pBegin) >> 4) : 0;
+        sub_82530550(pList, (unsigned)(int)(((float)nCur + fOne) * g_f82072200 + g_f82BA8A8C));
+    }
+    pBegin = *(char**)(pL + 4);
+    unsigned nSize2 = pBegin ? (unsigned)((*(char**)(pL + 8) - pBegin) >> 4) : 0;
+    unsigned nCap2 = pBegin ? (unsigned)((*(char**)(pL + 0xC) - pBegin) >> 4) : 0;
+    if (pBegin && nSize2 < nCap2)
+    {
+        float* pEnd = *(float**)(pL + 8);
+        if (pEnd)
+        {
+            pEnd[0] = pPos->x;
+            pEnd[1] = pPos->y;
+            pEnd[2] = pPos->z;
+            pEnd[3] = fOne;
+        }
+        *(float**)(pL + 8) = pEnd + 4;
+    }
+    else
+    {
+        sub_82530690(pList, *(void**)(pL + 8), 1, pPos);
     }
 }
 extern void sub_82139D80(void* pList, cSpawnPoint* const& pSpawnPoint); // retail 82139D80

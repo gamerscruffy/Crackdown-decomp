@@ -50,7 +50,7 @@ extern unsigned Glob_830C0590;
 extern char Glob_82BA7B2B;
 extern char Glob_830A5B68[0x60];
 extern char sub_82466358();
-extern void sub_82510EE8(void* pMgr);
+extern void cPopulationManager_UpdateReferenceScales_82510EE8(void* pMgr);
 
 // retail 82510A68 PROVISIONAL name: event handler on the secondary base at cPopulationManager+0x18 (vtable 820BCE84). On the 831A4680 message it
 // steps the circular handler list at +0x100..+0x108; on 830C0598 / 830C0590 it sets/clears the flag at 830A5B68+0x58.
@@ -65,7 +65,7 @@ void cPopulationManager_HandleEvent_82510A68(char* pThis, unsigned* pMsg)
             bRun = sub_82466358() != 0;
         if (bRun)
         {
-            sub_82510EE8(pMgr);
+            cPopulationManager_UpdateReferenceScales_82510EE8(pMgr);
             char** ppIter = reinterpret_cast<char**>(pMgr + 0x108);
             char* pObj = **reinterpret_cast<char***>(ppIter);
             typedef void (*tFn)(void*);
@@ -100,7 +100,7 @@ void cPopulationManager_RefreshHandlers_82510C60(char* pThis, int nFilter, unsig
         bRun = sub_82466358() != 0;
     if (!bRun && bForce == 0)
         return;
-    sub_82510EE8(pThis);
+    cPopulationManager_UpdateReferenceScales_82510EE8(pThis);
     cPopulationManager_ClearEntities(nFilter);
     typedef void (*tFn)(void*, int);
     for (char** ppHandler = reinterpret_cast<char**>(pThis + 0x100); ppHandler != reinterpret_cast<char**>(pThis + 0x108); ++ppHandler)
@@ -123,7 +123,46 @@ void cPopulationManager_RefreshHandlers_82510C60(char* pThis, int nFilter, unsig
     }
 }
 
+extern float g_f820722CC;
 extern float g_f820722DC;
+extern float g_f82BAAC08;
+extern void sub_82510D80(void* pThis, int nIdx, void* pVec, void* pA, void* pB);
+
+// retail 82510EE8 PROVISIONAL name: queries two reference points (82510D80 index 0 and 1), and when they are closer than the 82BAAC08 radius stores
+// the products with min(s0,s2) into 830A5B68+0x5C/+0x60, otherwise the plain products.
+void cPopulationManager_UpdateReferenceScales_82510EE8(void* pMgr)
+{
+    __declspec(align(16)) float vA[4];
+    __declspec(align(16)) float vB[4];
+    float s[4];
+    vA[0] = vA[1] = vA[2] = g_f820722DC;
+    s[0] = g_f820722CC;
+    s[1] = g_f820722CC;
+    sub_82510D80(pMgr, 0, vA, &s[0], &s[1]);
+    vB[0] = vB[1] = vB[2] = g_f820722DC;
+    s[2] = g_f820722CC;
+    s[3] = g_f820722CC;
+    sub_82510D80(pMgr, 1, vB, &s[2], &s[3]);
+    float dx = vA[0] - vB[0];
+    float dy = vA[1] - vB[1];
+    float dz = vA[2] - vB[2];
+    float fLenSq = dx * dx + dy * dy + dz * dz;
+    float fThresh = g_f82BAAC08 * g_f82BAAC08;
+    float fLast;
+    float* pG = reinterpret_cast<float*>(Glob_830A5B68);
+    if (fLenSq < fThresh)
+    {
+        fLast = (s[0] - s[2] >= 0.0f) ? s[2] : s[0];
+        pG[0x5C / 4] = s[1] * fLast;
+    }
+    else
+    {
+        pG[0x5C / 4] = s[1] * s[0];
+        fLast = s[2];
+    }
+    pG[0x60 / 4] = s[3] * fLast;
+}
+
 extern void sub_825134A0(void* pThis, int nType, void* pEntry, unsigned char* pFlags);
 void cPopulationManager_SpawnRound_825137B0(void* pThis, int nType, unsigned char bFlag1, unsigned char bFlag2, unsigned char bFlag0, void* pEntry);
 
@@ -156,7 +195,7 @@ void cPopulationManager_UpdateSlots_82513150(char* pThis)
 extern char sub_82514FF8(void* pSub);
 extern char sub_825102B8();
 extern char sub_82136180(void* pActivityMgr120, void* pVec, int nType);
-extern int sub_82513CA8(void* pThis, int nType, void* pObj);
+int cPopulationManager_CheckSpawnBox_82513CA8(void* pThis, int nUnused, void* pObj);
 
 struct sPopVec16 { float v[4]; };
 
@@ -173,7 +212,7 @@ int cPopulationManager_TrySpawn_82513A18(char* pThis, int nUnused, char* pObj, i
         if (sub_82136180(pAM, &vPos, nType) != 0)
             return 0;
     }
-    return sub_82513CA8(pThis, nType, pObj);
+    return cPopulationManager_CheckSpawnBox_82513CA8(pThis, nType, pObj);
 }
 
 extern int sub_825149F8(void* pSlot);
@@ -201,7 +240,7 @@ int cPopulationManager_CanSpawn_82513928(char* pThis, char* pObj, char* pArg)
         if (sub_82136180(pAM, &vPos, reinterpret_cast<int>(pArg)) != 0)
             return 0;
     }
-    return sub_82513CA8(pThis, reinterpret_cast<int>(pArg), pObj);
+    return cPopulationManager_CheckSpawnBox_82513CA8(pThis, reinterpret_cast<int>(pArg), pObj);
 }
 
 extern char* g_pUnknown82DE27E4;
@@ -304,6 +343,38 @@ void cPopulationManager_RefreshSlots_825119E0(char* pThis)
     }
 }
 
+extern char sub_82510030(void* pVec, void* pQuad);
+extern float g_f820722CC;
+
+// retail 82511B50: builds a 2-corner box (query vector at nParam+0x50/+0x60, z lowered/raised by G[0x10]) and, if the handler entry
+// selected by pObj[0] in the 830A5B68 list has flag 0x10, tests it with 82510030 against pObj+0x10. pThis/pArg are unused.
+char sub_82511B50(void* pThis, void* pArg, void* pObj, int nParam)
+{
+    float aBox[8];
+    const float* pQ = reinterpret_cast<const float*>(nParam + 0x50);
+    float fOne = g_f820722CC;
+    aBox[3] = fOne;
+    aBox[7] = fOne;
+    aBox[0] = pQ[0];
+    char* pList = *reinterpret_cast<char**>(Glob_830A5B68 + 4);
+    aBox[1] = pQ[1];
+    float fZ = *reinterpret_cast<float*>(Glob_830A5B68 + 0x10);
+    aBox[2] = pQ[2] - fZ;
+    aBox[6] = fZ + pQ[6];
+    aBox[4] = pQ[4];
+    aBox[5] = pQ[5];
+    unsigned nIdx = *reinterpret_cast<unsigned*>(pObj);
+    int* pBegin = *reinterpret_cast<int**>(pList + 0x1C);
+    char* pEntry = 0;
+    if (pBegin != 0 && nIdx < static_cast<unsigned>((*reinterpret_cast<int**>(pList + 0x20) - pBegin)))
+        pEntry = reinterpret_cast<char*>(pBegin[nIdx]);
+    if ((*reinterpret_cast<unsigned*>(pEntry + 4) & 0x10) == 0)
+        return 0;
+    if (sub_82510030(reinterpret_cast<char*>(pObj) + 0x10, aBox) == 0)
+        return 0;
+    return 1;
+}
+
 extern double sub_82AB5EC8(double x); // CRT floor (trunc toward -inf)
 extern float g_f8206F3D4;
 
@@ -389,7 +460,6 @@ unsigned char cPopulationManager_ComputeSlotSpawnCount_82513330(void* pUnused, u
 
 extern char sub_825153C0(void* pSub, int nCount, void* pObj, void* pArg);
 extern char sub_8250FBB8(void* pArg, void* pVec, float fRadius);
-extern char sub_82511B50(void* pThis, void* pArg, void* pObj, int nParam);
 extern float g_f82072F40;
 
 // retail 82512550 PROVISIONAL name: like CanSpawn (82513928) but with the 825153C0 slot test, then a radius check (8250FBB8) and the final 82511B50 handler.
@@ -650,4 +720,29 @@ void cPopulationManager_ClearEntities(int nFilter)
             ++it;
         }
     }
+}
+
+extern char sub_8250FCE0(void* pObj10, void* pBox);
+
+// retail 82513CA8 PROVISIONAL name: if the entry type pObj[0] looks up (vector at 830A5B68->+0x1C/+0x20) a table record with bit 0x10 set, builds a
+// box from the global radius (830A5B7C) and defers to 8250FCE0 on pObj+0x10; otherwise returns 0.
+int cPopulationManager_CheckSpawnBox_82513CA8(void* pThis, int nUnused, void* pObj)
+{
+    float box[8];
+    unsigned int nType = *reinterpret_cast<unsigned int*>(pObj);
+    float fRad = *reinterpret_cast<float*>(Glob_830A5B68 + 0x14);
+    char* pTab = *reinterpret_cast<char**>(Glob_830A5B68 + 4);
+    box[0] = -1.7f;
+    box[1] = 0.0f;
+    box[2] = -1.7f - fRad;
+    box[4] = 1.7f;
+    box[5] = 1.975f;
+    box[6] = 1.7f + fRad;
+    char* pRec = 0;
+    char* pBegin = *reinterpret_cast<char**>(pTab + 0x1C);
+    if (pBegin != 0 && nType < static_cast<unsigned int>((*reinterpret_cast<char**>(pTab + 0x20) - pBegin) >> 2))
+        pRec = reinterpret_cast<char**>(pBegin)[nType];
+    if ((*reinterpret_cast<unsigned int*>(pRec + 4) & 0x10) == 0)
+        return 0;
+    return sub_8250FCE0(reinterpret_cast<char*>(pObj) + 0x10, box) != 0;
 }

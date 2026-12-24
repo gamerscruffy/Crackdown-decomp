@@ -350,6 +350,32 @@ void cMissionSpawnInfo::SetEquipment1(const char* pName) { SetSpawnEquipment((ch
 void cMissionSpawnInfo::SetEquipment2(const char* pName) { SetSpawnEquipment((char*)this + 0xC, pName); }
 void cMissionSpawnInfo::SetEquipment3(const char* pName) { SetSpawnEquipment((char*)this + 0x10, pName); }
 
+extern bool sub_821A0A18(const void* pA, const void* pB, float fTolerance); // retail 821A0A18 (row compare with tolerance, unmodelled)
+
+// retail 822038F0 (PROVISIONAL name, retail class cSpawnInfo): returns false when the spawned object (+0x60) is alive and its matrix
+// already equals the spawn cInfo's matrix (+0x14) within tolerance FLT_EPSILON, true otherwise.
+bool sub_822038F0(cMissionSpawnInfo* pThis)
+{
+    typedef bool (*tIsAlive)(void*);
+    typedef const void* (*tRetMatrix)(void*);
+    char* pSelf = (char*)pThis;
+    void* pObject = *(void**)(pSelf + 0x60);
+    if (pObject == 0)
+        return true;
+    if (!(*(tIsAlive**)pObject)[0xC4 / 4](pObject))
+        return true;
+    const char* pMtx = (const char*)(*(tRetMatrix**)pObject)[0xA0 / 4](pObject);
+    if (pMtx == 0)
+        return false;
+    Fun_Runtime::Mtx mtx = (*(cInfo**)(pSelf + 0x14))->RetMatrix();
+    const char* pOther = (const char*)&mtx;
+    bool bSame = sub_821A0A18(pMtx, pOther, 1.1920929e-7f)
+              && sub_821A0A18(pMtx + 0x10, pOther + 0x10, 1.1920929e-7f)
+              && sub_821A0A18(pMtx + 0x20, pOther + 0x20, 1.1920929e-7f)
+              && sub_821A0A18(pMtx + 0x30, pOther + 0x30, 1.1920929e-7f);
+    return !bSame;
+}
+
 extern char Vtbl_82083E28[]; // retail 82083E28 (cMission primary vtable)
 extern char Vtbl_82083E6C[]; // retail 82083E6C
 extern char Vtbl_82083E74[]; // retail 82083E74

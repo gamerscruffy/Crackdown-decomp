@@ -3,7 +3,10 @@
 #include <string.h>
 
 extern void* sub_82380F80(void* p, unsigned nSize, int a, int b, const char* pFile, int nLine); // FunRealloc
-extern void sub_821366D0(void* pOctree, int nIndex, const void* pItem);                         // retail 821366D0
+extern float g_f8207047C; // retail 8207047C (0.5f)
+extern float g_f820722CC; // retail 820722CC (1.0f)
+void sub_821366D0(void* pOctree, int nIndex, const void* pItem);
+extern unsigned short sub_821367E0(void* pOctree, unsigned short nNode, const float* pMin, const float* pMax, const float* pHalf); // retail 821367E0 (descend one level)
 
 struct cOctree
 {
@@ -72,6 +75,31 @@ void cOctree::AddItem(int nId, const int* pSrc)
     unsigned short nIdx = m_nCount;
     m_nCount = nIdx + 1;
     sub_821366D0(this, nIdx, pSrc);
+}
+
+// retail 821366D0 - PROVISIONAL name: links item nIndex into the node found by descending (821367E0) from the root with the item's min (+0x00) / max (+0x10)
+// corner and half extent, until the descent stops moving; the item is pushed on the node's chain (+0x20) via its +0x1C link.
+void sub_821366D0(void* pOctree, int nIndex, const void* pItem)
+{
+    const float* pI = (const float*)pItem;
+    const float* pMaxP = pI + 4;
+    float vMin[4] = { pI[0], pI[1], pI[2], g_f820722CC };
+    float vMax[4] = { pMaxP[0], pMaxP[1], pMaxP[2], g_f820722CC };
+    float vHalf[4];
+    for (int i = 0; i < 4; ++i)
+        vHalf[i] = (pMaxP[i] - pI[i]) * g_f8207047C;
+    unsigned short nCur = 0;
+    unsigned short nPrev;
+    do
+    {
+        nPrev = nCur;
+        nCur = sub_821367E0(pOctree, nCur, vMin, vMax, vHalf);
+    } while (nCur != nPrev);
+    cOctree* pO = (cOctree*)pOctree;
+    char* pNode = pO->m_pNodes + (unsigned)nCur * 0x24;
+    char* pEntry = pO->m_pItems + ((unsigned)(unsigned short)nIndex << 5);
+    *(unsigned short*)(pEntry + 0x1C) = *(unsigned short*)(pNode + 0x20);
+    *(unsigned short*)(pNode + 0x20) = (unsigned short)nIndex;
 }
 
 // retail 82136A48

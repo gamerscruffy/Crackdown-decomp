@@ -35,7 +35,15 @@ void XUIFE_S_cScreenManager_PopScreens_826282F8(void* pThis, int nCount)
     } while (nCount != 0);
 }
 
-extern std::wstring sub_8262A098(std::wstring sPath);
+// retail 8262A098: replaces the last 3 characters of the path (its extension) with L"xzp"
+std::wstring sub_8262A098(std::wstring sPath)
+{
+    std::wstring sResult;
+    sResult.assign(sPath.begin(), sPath.end() - 3);
+    sResult.append(std::wstring(L"xzp"), 0, std::wstring::npos);
+    return sResult;
+}
+
 extern void* sub_826212C0(void* pMem, std::wstring& sPath);
 extern void sub_82621560(void* pThis, std::wstring& sPath);
 extern void* g_p82DE44B0;    // retail 82DE44B0, current scene loader

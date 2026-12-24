@@ -49,6 +49,8 @@ public:
     // retail 825D4F90. Builds the class descriptor on first use: class ID 6555, size 0x210.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825D4D20 (no .pdata)
+    void Construct(); // retail 825D5038 PROVISIONAL name: constructor body
+    void UpdateEffect(); // retail 825D53C8 PROVISIONAL name
     void SpawnEffect(); // retail 825D5528 PROVISIONAL name: calls SpawnParticleEffect
     void ReleaseEffect(); // retail 825D55F8 PROVISIONAL name: hands the particle effect (+0x200) to the orphan list and frees the sound slot (+0x184)
 public:

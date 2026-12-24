@@ -98,6 +98,36 @@ extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // ret
 extern Fun_Runtime::Mtx sub_8213C980(const Fun_Runtime::Mtx& m);          // retail 8213C980
 extern void sub_82185FF0(Fun_Runtime::Mtx& m);                            // retail 82185FF0
 
+extern void sub_823988F0(void* pThis); // retail 823988F0 (cNonGameBase::cNonGameBase)
+extern char Vtbl_820B37C0[], Vtbl_820B38D0[], Vtbl_820B38E8[], Vtbl_820B3900[], Vtbl_820B3908[];
+extern float g_fUnknown8306F480[3]; // retail 8306F480 (initial vec3)
+
+// retail 824EB7A8 (PROVISIONAL free-function form): cWaterZone constructor, called from cWaterZone::MakeNew.
+// Three identity-like 4x4 rows blocks; the w lanes of the vec4 stores are left uninitialised in retail.
+void* sub_824EB7A8(void* pThis)
+{
+    char* p = (char*)pThis;
+    float* f = (float*)p;
+    sub_823988F0(p);
+    *(int*)(p + 0x104) = 0;
+    *(void**)(p + 0x00) = Vtbl_820B37C0;
+    *(int*)(p + 0x108) = 0;
+    *(void**)(p + 0x20) = Vtbl_820B38E8;
+    *(void**)(p + 0x18) = Vtbl_820B38D0;
+    *(void**)(p + 0x34) = Vtbl_820B3900;
+    *(void**)(p + 0x40) = Vtbl_820B3908;
+    f[0x44] = 1.0f; f[0x45] = 0.0f; f[0x46] = 0.0f;
+    f[0x48] = 0.0f; f[0x49] = 1.0f; f[0x4A] = 0.0f;
+    f[0x4C] = 0.0f; f[0x4D] = 0.0f; f[0x4E] = 1.0f;
+    f[0x50] = 0.0f; f[0x51] = 0.0f; f[0x52] = 0.0f;
+    f[0x54] = g_fUnknown8306F480[0]; f[0x55] = g_fUnknown8306F480[1]; f[0x56] = g_fUnknown8306F480[2];
+    f[0x57] = 1.0f; f[0x58] = 1.0f; f[0x59] = 0.0f; f[0x5A] = 0.0f;
+    f[0x5C] = 0.0f; f[0x5D] = 1.0f; f[0x5E] = 0.0f;
+    f[0x60] = 0.0f; f[0x61] = 0.0f; f[0x62] = 1.0f;
+    f[0x64] = 0.0f; f[0x65] = 0.0f; f[0x66] = 0.0f;
+    return p;
+}
+
 // retail 824EBA10
 Fun_Runtime::RetVal cWaterZone::Init(const RWS::CAttributePacket& attr)
 {

@@ -950,7 +950,7 @@ void XL_cStatistics_Update_8242B210(char* pThis)
 }
 
 extern void sub_82448420(void* pQueue, void* pEntry); // queues the failed request again
-extern void sub_82448928(void* pVector, void* pEntry); // push_back
+void sub_82448928(void* pVector, void* pEntry); // push_back (defined below)
 
 // retail 8242BB18: PROVISIONAL name; finishes the pending write and records its entry once
 void XL_cStatistics_EndWrite_8242BB18(char* pStats)
@@ -1645,6 +1645,46 @@ void XL_cStatistics_DequePopBack_824484C0(int* pThis)
 extern void LinearHelper_8244E928(int* pDeque, int nCount); // retail 8244E928: deque grow map ("deque<T> too long")
 extern void* cAllocator_Allocate_82454A60(void* pThis, unsigned n); // cAllocatorInstances.cpp
 
+extern void sub_8244AFA8(void* pVector, unsigned nCount);                          // vector::reserve
+extern void sub_8244E508(void* pVector, void* pWhere, unsigned nCount, void* pVal); // vector::_Insert_n
+
+// retail 82448928: vector<weak ref> push_back; elements are 8 bytes (vtable 820ACE50 + a target whose weak count at +8 is bumped). pVector[1..3] = begin/end/capacity-end.
+void sub_82448928(void* pVector, void* pEntry)
+{
+    int* pThis = (int*)pVector;
+    int nZero = 0;
+    unsigned nSize = (pThis[1] == 0) ? 0 : (unsigned)(pThis[2] - pThis[1]) >> 3;
+    unsigned nCap = (pThis[1] == 0) ? 0 : (unsigned)(pThis[3] - pThis[1]) >> 3;
+    if (nSize == nCap)
+    {
+        unsigned nGrow = (pThis[1] == 0) ? 0 : (unsigned)(pThis[3] - pThis[1]) >> 3;
+        sub_8244AFA8(pVector, (unsigned)(((float)nGrow + 1.0f) * 1.0f));
+    }
+    nSize = (pThis[1] == 0) ? 0 : (unsigned)(pThis[2] - pThis[1]) >> 3;
+    nCap = (pThis[1] == 0) ? 0 : (unsigned)(pThis[3] - pThis[1]) >> 3;
+    if (pThis[1] != 0 && nSize < nCap)
+    {
+        int* pDst = (int*)pThis[2];
+        if (pDst)
+        {
+            pDst[1] = nZero;
+            pDst[0] = (int)g_vtbl_820ACE50;
+            int pTarget = ((int*)pEntry)[1];
+            if (pTarget == 0)
+            {
+                pDst[1] = nZero;
+                pThis[2] = (int)(pDst + 2);
+                return;
+            }
+            pDst[1] = pTarget;
+            *(int*)(pTarget + 8) = *(int*)(pTarget + 8) + 1;
+        }
+        pThis[2] = (int)(pDst + 2);
+        return;
+    }
+    sub_8244E508(pVector, (void*)pThis[2], 1, pEntry);
+}
+
 // retail 82448AA0 - PROVISIONAL name: deque::push_front for 0x18-byte elements (16 raw bytes, a weak ref at +0x10 whose
 // target at +0x14 gains a weak count).
 void XL_cStatistics_DequePushFront_82448AA0(int* pThis, int* pValue)
@@ -1853,13 +1893,59 @@ void XL_cStatistics_MapFind_8244AD38(int** pOut, int* pThis, int pKeyRec)
     *pOut = (int*)pThis[1];
 }
 
+struct XL_StatPair { int first; int second; };
+struct XL_StatEntry28 { long long q[5]; };
+extern XL_StatPair sub_8245BBB8(int pFirst, int pLast);                              // std::_Unguarded_partition
+extern void sub_8245CD18(int pFirst, int pLast, int nZero);                         // std::_Insertion_sort
+extern void sub_8245D110(int pFirst, int nHole, int nCount, XL_StatEntry28 val);    // std::_Adjust_heap
+extern void sub_8245CC38(int pFirst, int pLast);                                    // std::_Sort_heap
+
+// retail 8245B4A0: std::_Sort (introsort) over the 0x28-byte stat entries.
+void sub_8245B4A0(int pBegin, int pEnd, int nIdeal)
+{
+    int nCount = (pEnd - pBegin) / 0x28;
+    while (nCount > 32)
+    {
+        if (nIdeal <= 0)
+        {
+            int nLen = (pEnd - pBegin) / 0x28;
+            if (nLen > 1)
+            {
+                int nHole = nLen / 2;
+                while (nHole > 0)
+                {
+                    int pVal = pBegin + nHole * 0x28 - 0x28;
+                    --nHole;
+                    sub_8245D110(pBegin, nHole, nLen, *(XL_StatEntry28*)pVal);
+                }
+            }
+            sub_8245CC38(pBegin, pEnd);
+            return;
+        }
+        XL_StatPair mid = sub_8245BBB8(pBegin, pEnd);
+        nIdeal = nIdeal / 2 + nIdeal / 2 / 2;
+        if ((mid.first - pBegin) / 0x28 < (pEnd - mid.second) / 0x28)
+        {
+            sub_8245B4A0(pBegin, mid.first, nIdeal);
+            pBegin = mid.second;
+        }
+        else
+        {
+            sub_8245B4A0(mid.second, pEnd, nIdeal);
+            pEnd = mid.first;
+        }
+        nCount = (pEnd - pBegin) / 0x28;
+    }
+    if (nCount > 1)
+        sub_8245CD18(pBegin, pEnd, 0);
+}
+
 // retail 82433D08: sorts the 0x28-byte stat entries then assigns ranks
-extern void sub_8245B4A0(int pBegin, int pEnd, long long nCount);
 void XL_cStatistics_SortAndRank_82433D08(char* pThis)
 {
     int nBytes = *(int*)(pThis + 0x28) - *(int*)(pThis + 0x24);
     int nCount = nBytes / 0x28;
-    sub_8245B4A0(*(int*)(pThis + 0x24), *(int*)(pThis + 0x28), (long long)nCount);
+    sub_8245B4A0(*(int*)(pThis + 0x24), *(int*)(pThis + 0x28), nCount);
 
     int nRank;
     if (*(int*)(pThis + 0x24) == 0) {

@@ -8,6 +8,7 @@
 #include "fundamental/cString.h"
 #include "rws/attributes.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "character/cActionMsg.h"
 
 class cCwTransCharacter
 {
@@ -170,6 +171,34 @@ void cCwTransCharacter::HandleAttributes(const RWS::CAttributePacket& attr)
     *reinterpret_cast<int*>(p + 0x330) = *reinterpret_cast<int*>(p + 0x21C);
 }
 
+extern sActionMsg Glob_82BAE87C; // retail 82BAE87C
+extern void cActionManager_SendMessage_822D67C0(char* pThis, sActionMsg* pMsg, int nKind);
+extern void sub_822A0170(void* pThis, float fTime);
+
+// retail 8229B4A8 (free function; float arg)
+void sub_8229B4A8(void* pThis, float fTime)
+{
+    char* p = (char*)pThis;
+    void** vt = *(void***)p;
+    unsigned char r = ((unsigned char (*)(void*))vt[0x4F0 / 4])(pThis);
+    extern int g_Idx_82DE2708;
+    *(unsigned*)(*(char**)(p + 0x170) + g_Idx_82DE2708 * 0x340 + 0x33C) = (unsigned)(r - 1);
+    r = ((unsigned char (*)(void*))(*(void***)p)[0x4F8 / 4])(pThis);
+    *(unsigned*)(*(char**)(p + 0x170) + g_Idx_82DE2708 * 0x340 + 0x338) = (unsigned)(r - 1);
+    if (((unsigned char (*)(void*))(*(void***)p)[0x4E4 / 4])(pThis) && !(*(unsigned char*)(p + 0x18C7) & 0x40))
+    {
+        sActionMsg* m = &Glob_82BAE87C;
+        unsigned char keep = m->m_b0B & 0x1F;
+        m->m_b09 = 0;
+        m->m_n04 = 0;
+        m->m_b08 = 0x10;
+        m->m_bStatus = 9;
+        m->m_b0B = keep | 0x80;
+        cActionManager_SendMessage_822D67C0(p + 0x1430, m, 1);
+    }
+    sub_822A0170(pThis, fTime);
+}
+
 extern void sub_82544180(void* pUnknown);
 extern void sub_822A02D0(void* pThis, float fTime);
 
@@ -178,4 +207,40 @@ void cCwTransCharacter::TickUpdate(float fTime)
 {
     sub_82544180(reinterpret_cast<char*>(this) + 0x2360);
     sub_822A02D0(this, fTime);
+}
+
+extern int sub_82351AF8(void* pGrid, float* pSphere, int nFlags); // retail 82351AF8
+extern void sub_82317E18(void* pBuf, float f1, float f2, int a5, int a6, void* a7, void* a8, void* a9, int s0, int s1, int s2, int s3, int s4, int s5, int s6); // retail 82317E18 (stack args approximate)
+extern void sub_822A0350(void* pThis, float fTime); // retail 822A0350
+extern int g_82DE2638; // retail 82DE2638 (world grid pointer)
+extern char Glob_8306F480[]; // retail 8306F480
+extern char Vtbl_8208D740[]; // retail 8208D740
+extern float g_820722DC[]; // retail 820722DC (g_820722DC[-0xBEC/4] is the 1st float arg)
+
+// retail 8229B608 (free function; float arg). If the world grid exists and the virtual +0xC4 test passes, queries the
+// grid around the object's position (virtual +0xB8) with radius from virtual +0x19C; when nothing is found builds
+// a default event on the stack, clears bit 5 of +0x234E and dispatches it through virtual +0x114. Then ticks the base.
+void sub_8229B608(void* pThis, float fTime)
+{
+    char* p = (char*)pThis;
+    if (g_82DE2638 != 0 && ((unsigned char (*)(void*))(*(void***)p)[0xC4 / 4])(pThis))
+    {
+        float vTmp[4];
+        float* pPos = ((float* (*)(void*, void*))(*(void***)p)[0xB8 / 4])(vTmp, pThis);
+        float vSphere[5];
+        vSphere[0] = pPos[0];
+        vSphere[1] = pPos[1];
+        vSphere[2] = pPos[2];
+        vSphere[4] = ((float (*)(void*))(*(void***)p)[0x19C / 4])(pThis);
+        if (sub_82351AF8((void*)g_82DE2638, vSphere, 0) == 0)
+        {
+            char evt[0x40];
+            *(unsigned char*)(p + 0x234E) &= 0xDF;
+            sub_82317E18(evt, g_820722DC[-0xBEC / 4], g_820722DC[0], 0, 0, Glob_8306F480, Glob_8306F480, Glob_8306F480,
+                         0, 0, -1, 0, 0, 1, -1);
+            ((void (*)(void*, void*))(*(void***)p)[0x114 / 4])(pThis, evt);
+            *(char**)evt = Vtbl_8208D740;
+        }
+    }
+    sub_822A0350(pThis, fTime);
 }

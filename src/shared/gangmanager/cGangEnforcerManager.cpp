@@ -41,6 +41,47 @@ void cGangEnforcerManager_Create_823C68B8() // PROVISIONAL name
 // retail 823C6FD0
 QLIST_WITH_POOL_CTOR(sGangEnforcerEntry, 10)
 
+extern char Glob_820A1900[]; // cQList vtable
+extern void sub_823C7310(void* pPool, void* pNode); // pool: give a node back
+
+// retail 823C70B8: cQList<sGangEnforcerEntry, 10, 0> destructor body (raw offsets: pool at +4, head at +8, tail +0xC,
+// count +0x10): hands every node back to the pool, clears the pool's owner (+0x1C), then deletes the pool through
+// its virtual deleting destructor.
+void sub_823C70B8(int* pThis)
+{
+    pThis[0] = (int)Glob_820A1900;
+    int* pPool = (int*)pThis[1];
+    if (pPool != 0)
+    {
+        int* pNode = (int*)pThis[2];
+        if (pNode != 0)
+        {
+            int* pNext;
+            do
+            {
+                pNext = (int*)pNode[1];
+                sub_823C7310((void*)pThis[1], pNode);
+                pNode = pNext;
+            } while (pNext != 0);
+        }
+        pThis[4] = 0;
+        pThis[3] = 0;
+        pThis[2] = 0;
+        ((int*)pThis[1])[7] = 0;
+    }
+    pPool = (int*)pThis[1];
+    if (pPool != 0)
+    {
+        typedef void (*tDtor)(void* pObj, int nFlags);
+        ((tDtor)(*(void***)pPool)[0])(pPool, 1);
+        pThis[1] = 0;
+    }
+    pThis[3] = 0;
+    pThis[2] = 0;
+    pThis[4] = 0;
+    pThis[1] = 0;
+}
+
 // retail 823C7158
 QLIST_WITH_POOL_CTOR(sGangEnforcerRef, 10)
 

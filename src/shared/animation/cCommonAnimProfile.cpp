@@ -1880,6 +1880,25 @@ void cProfileDataStandTurn::HandleAttributes(cAnimationProfile& profile, const R
     }
 }
 
+extern void sub_82219C80(void* pAnim, int nId, int nA, int nB, int nC, float fBlend, int nD); // retail 82219C80 (cAnimActions::Play82219C80; r7 unset in caller)
+
+// retail 82245DA8: picks the Hand2HandUpper anim id (0xB55/0xB56/0xB57) from the mode at +0x3C, plays it and clears the pending flag at +0x29.
+// PROVISIONAL owner: uses the same 0xB55-0xB57 ids as the cProfileDataHand2HandUpper ctor below.
+int sub_82245DA8(void* pProfile, char* pAnim)
+{
+    int nId;
+    int nMode = *(int*)(pAnim + 0x3C);
+    if (nMode == 1)
+        nId = 0xB56;
+    else if (nMode == 2)
+        nId = 0xB57;
+    else
+        nId = 0xB55;
+    sub_82219C80(pAnim, nId, (unsigned char)pAnim[0x29], 0, 0, g_ProfileDefaults.m_fBlend, 0);
+    pAnim[0x29] = 0;
+    return 1;
+}
+
 // retail 82245E28
 cProfileDataHand2HandUpper::cProfileDataHand2HandUpper(cAnimationProfile& profile)
     : cProfileData(profile)

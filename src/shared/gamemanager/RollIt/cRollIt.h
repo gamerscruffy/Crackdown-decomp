@@ -13,6 +13,7 @@ class cRollItTimer : public cGameTimer
 {
 public:
     virtual void Virtual_04(); // +0x04 retail 8238F510
+    virtual void Virtual_08(); // +0x08 retail 8238F4A8
 };
 
 class cRollIt : public cGameManager

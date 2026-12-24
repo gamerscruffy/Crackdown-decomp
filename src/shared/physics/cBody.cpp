@@ -4,6 +4,7 @@
 #include "physics/vehiclepartnames.h" // header statics: this TU's initialiser run includes them
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
+#include <math.h>
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "gameobjectmanager/cGameBase.h"
@@ -107,4 +108,51 @@ void cBody::ExitPhysicalState()
             (*reinterpret_cast<tNotify**>(pOwner))[0x6C / 4](pOwner, this);
         }
     }
+}
+
+extern int g_nUnknown82DE2708; // retail 82DE2708 (current slot index)
+
+// retail 82481EA0 (PROVISIONAL free-function form): looks a body-part byte up through the owner's slot table (this+0x170,
+// stride 0x340); when the slot has no remap table (+0x34) it asks virtual +0x1EC for a table object instead.
+unsigned char sub_82481EA0(void* pThis, unsigned int nIndex)
+{
+    char* p = (char*)pThis;
+    char* pSlot = *(char**)(*(char**)(p + 0x170) + g_nUnknown82DE2708 * 0x340 + 800);
+    unsigned char* pRemap = *(unsigned char**)(pSlot + 0x34);
+    if (pRemap == 0)
+    {
+        typedef char* (*tVirtual1EC)(void* pThis);
+        char* pObj = (*(tVirtual1EC**)pThis)[0x1EC / 4](pThis);
+        return (*(unsigned char**)(pObj + 8))[nIndex & 0xFF];
+    }
+    unsigned int nPart = (nIndex & 0xFF) < *(unsigned int*)(pSlot + 0x2C) ? pRemap[nIndex & 0xFF] : 0xFF;
+    if (nPart == 0xFF)
+        return 0xFF;
+    return *(unsigned char*)(*(char**)(pSlot + 0x24) + nPart * 0x70 + 0x6F);
+}
+
+extern char* sub_8298B208(char* pOut, void* pObj); // retail 8298B208 (same signature as cDynamicBody.cpp)
+
+// retail 82483CE8 (PROVISIONAL free-function form): true unless the attached object's flag byte is set and any of its
+// six velocity-like floats (+0xD0/D4/D8/E0/E4/E8 of the +0x50 sub-object) exceeds 0.001.
+bool sub_82483CE8(void* pThis)
+{
+    char* p = (char*)pThis;
+    void* pAttached = *(void**)(p + 0x2A4);
+    if (pAttached != 0)
+    {
+        char aBuf[32];
+        if (*sub_8298B208(aBuf, pAttached) != 0)
+        {
+            char* pSub = *(char**)((char*)pAttached + 0x50);
+            const float fEps = 0.001f;
+            if (fabsf(*(float*)(pSub + 0xD0)) > fEps || fabsf(*(float*)(pSub + 0xD4)) > fEps ||
+                fabsf(*(float*)(pSub + 0xD8)) > fEps || fabsf(*(float*)(pSub + 0xE0)) > fEps ||
+                fabsf(*(float*)(pSub + 0xE4)) > fEps)
+                return false;
+            if (fabsf(*(float*)(pSub + 0xE8)) > fEps)
+                return false;
+        }
+    }
+    return true;
 }

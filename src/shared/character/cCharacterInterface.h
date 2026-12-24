@@ -61,6 +61,7 @@ public:
     cGameBase* Unknown82357DD0(int nEquipmentType); // retail 82357DD0: the item of that type, or null
     void Unknown82356608();                         // retail 82356608: releases every item and resets the inventory
     bool Unknown823568B0(char* pObj);               // retail 823568B0: tries to add the item object to the inventory
+    char Unknown82356BB8(char* pObj);               // retail 82356BB8: adds a held item (type 2 into the extra slot, type 1 into the list)
     int Unknown82356E18(char* pObj);                // retail 82356E18: inserts pObj into the sorted item list
     bool Unknown82356F38(char* pItem);              // retail 82356F38: clears the current item when it is pItem, then re-selects a replacement
     char* Unknown82357728();                        // retail 82357728: the owning character (+0x2B8) when it answers the type query, else null

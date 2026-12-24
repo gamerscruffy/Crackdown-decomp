@@ -55,6 +55,27 @@ cAiTargetObjectInfo::cAiTargetObjectInfo(cAiTargetStack* pTargetStack, cScriptHo
     m_vecSuppressingFirePosition.m_Vector.w = 1.0f;
 }
 
+extern void sub_821ED6B0(void* pThis); // retail 821ED6B0 (cAiTargetInfo base step of the +0x38 accumulator pass)
+
+// retail 821F5C48 (vtable +0x94, shared tail slot): runs the cAiTargetInfo step, then adds the Vec3 members at
+// +0xE0, +0xF0, +0x100, +0x110, +0x120 (x/y/z; the w lane is skipped) to the double at +0x38, bumping the short counter at +0x4A
+// once per lane (w included).
+void cAiTargetObjectInfo::Unknown821F5C48()
+{
+    char* p = (char*)this;
+    sub_821ED6B0(this);
+    for (int nBase = 0xE0; nBase <= 0x120; nBase += 0x10)
+    {
+        *(double*)(p + 0x38) = (double)*(float*)(p + nBase) + *(double*)(p + 0x38);
+        *(unsigned short*)(p + 0x4a) += 1;
+        *(double*)(p + 0x38) = (double)*(float*)(p + nBase + 4) + *(double*)(p + 0x38);
+        *(unsigned short*)(p + 0x4a) += 1;
+        *(double*)(p + 0x38) = (double)*(float*)(p + nBase + 8) + *(double*)(p + 0x38);
+        if (nBase != 0x120)
+            *(unsigned short*)(p + 0x4a) += 2;
+    }
+}
+
 // retail 821F5E08: also allowed once the target object is gone.
 bool cAiTargetObjectInfo::CanUpdateLastKnownTargetInfo()
 {

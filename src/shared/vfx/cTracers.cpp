@@ -25,6 +25,7 @@ public:
     // retail 825B6F48. Non-virtual here: the base chain is not declared.
     void HandleAttributes(const RWS::CAttributePacket& attr);
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825B6900
+    static void AllocTracer(void* pUnused, sTracer** ppOut); // retail 825B7168 PROVISIONAL name
     // retail 825B6978. Builds the class descriptor on first use: class ID 129405, size 0x1C0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -88,4 +89,42 @@ void cTracers::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+extern char g_aTracerPool_82C640B0[]; // retail 82C640B0 (ring pool: +4 capacity, +8 live count, +0xC head, +0x14 slot array)
+extern char* g_pTracers_82DE42A0;     // retail 82DE42A0 (cTracers instance, PROVISIONAL name)
+extern float g_f820722DC;             // retail 820722DC (0.0f)
+
+// retail 825B7168 (PROVISIONAL name): takes the next tracer from the ring pool, zeroes its two vectors, stores it in
+// *ppOut and records it in the active list at cTracers+0x104.
+void cTracers::AllocTracer(void* pUnused, sTracer** ppOut)
+{
+    char* pInst = g_pTracers_82DE42A0;
+    int* pool = (int*)g_aTracerPool_82C640B0;
+    sTracer* pTracer;
+    if ((unsigned)pool[2] < (unsigned)pool[1])
+    {
+        int nHead = pool[3];
+        float* pSlots = (float*)pool[5];
+        float* pElem = (float*)((int*)pSlots)[nHead];
+        if (pElem)
+        {
+            pElem[0] = g_f820722DC;
+            pElem[1] = g_f820722DC;
+            pElem[2] = g_f820722DC;
+            pElem[4] = g_f820722DC;
+            pElem[5] = g_f820722DC;
+            pElem[6] = g_f820722DC;
+        }
+        ((int*)pool[5])[pool[3]] = 0;
+        if ((unsigned)++pool[3] >= (unsigned)pool[1])
+            pool[3] = 0;
+        ++pool[2];
+        pTracer = (sTracer*)pElem;
+    }
+    else
+        pTracer = 0;
+    *ppOut = pTracer;
+    if (pTracer)
+        ((std::vector<sTracer*>*)(pInst + 0x104))->push_back(pTracer);
 }

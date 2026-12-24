@@ -205,6 +205,51 @@ void cVehicleTrainer::ReloadIni()
     *(int*)(pBytes + 0x100) = 8;
 }
 
+extern void* sub_82387280();                       // retail 82387280 (global manager getter)
+extern void sub_8259C140(void* pThis, void* pArg); // retail 8259C140
+extern void sub_8259A738(void* pThis, float fArg); // retail 8259A738
+extern unsigned char g_b82DE4076;                  // retail 82DE4076
+extern unsigned char g_b82DE3FB0;                  // retail 82DE3FB0
+extern unsigned g_n82D99128;                       // retail 82D99128
+extern char* g_p82DE25C0;                          // retail 82DE25C0
+extern float g_f820722D0;                          // retail 820722D0
+
+// retail 8259A330: event handler at cVehicleTrainer+0x18 (pHandler = this+0x18, pEvent = event id pointer)
+void sub_8259A330(void* pHandler, unsigned* pEvent)
+{
+    char* pTrainer = (char*)pHandler - 0x18;
+    unsigned uEvent = *pEvent;
+    if (uEvent == (unsigned)g_n8307100C)
+    {
+        if (g_b82DE4076)
+            *(int*)((char*)pHandler + 0xE8) = 1;
+    }
+    else if (uEvent == (unsigned)g_n831A4680)
+    {
+        if (g_b82DE4076)
+        {
+            unsigned uVal;
+            if (*(unsigned char*)(g_p82DE25C0 + 0xD))
+                uVal = 0x21;
+            else if (g_b82DE3FB0)
+                uVal = g_n82D99128;
+            else
+                uVal = 0x10;
+            float fVal = (float)uVal * g_f820722D0;
+            if (pTrainer[0x16E] && sub_82387280() && *(int*)((char*)sub_82387280() + 0x15CC))
+            {
+                char* pObj = (char*)*(int*)((char*)sub_82387280() + 0x15CC) + 0x20;
+                char aBuf[0x20];
+                typedef void* (*Fn)(void*, void*);
+                void* pRes = (*(Fn**)pObj)[3](aBuf, pObj);
+                sub_8259C140(pTrainer, pRes);
+            }
+            else
+                sub_8259A738(pTrainer, fVal);
+        }
+    }
+}
+
 // retail 8259A478 (vtable 820D385C; bases not modeled, so members are raw offsets)
 void cVehicleTrainer::HandleAttributes(const RWS::CAttributePacket& attr)
 {

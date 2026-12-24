@@ -130,3 +130,25 @@ void cResourceCacheManager::CreateCache_8253A948(const wchar_t* pName, unsigned 
     Register_8253AAF8(pCache, L"Default", 0);
     m_Caches[pCache->m_aName] = pCache;
 }
+
+extern cResourceCacheManager g_ResourceCacheManager_830B6F58; // retail 830B6F58 (PROVISIONAL name)
+extern void sub_8253A948_Create(cResourceCacheManager* pMgr, const wchar_t* pName, int n4, int n0, int nAlign, int nType); // retail 8253A948 (6-arg view)
+
+// retail 8253AB78: finds (or creates) the named cache on the global manager, then registers a group entry on it.
+// The first argument (r3) is ignored. Caches named "Ren..." get 0x1000 alignment, others 0x10.
+void sub_8253AB78(void* pUnused, const wchar_t* pName, const wchar_t* pGroup, int n)
+{
+    cResourceCacheManager* pMgr = &g_ResourceCacheManager_830B6F58;
+    cResourceCache* pCache = pMgr->Find_8253B1A0(pName);
+    if (pCache == 0)
+    {
+        wchar_t aName[0x20];
+        wcsncpy(aName, pName, 0x1f);
+        aName[0x1f] = 0;
+        bool bRen = aName[0] == L'R' && aName[1] == L'e' && aName[2] == L'n';
+        int nType = sub_8253A0D8(aName);
+        sub_8253A948_Create(pMgr, pName, 4, 0, bRen ? 0x1000 : 0x10, nType);
+        pCache = pMgr->Find_8253B1A0(pName);
+    }
+    pMgr->Register_8253AAF8(pCache, pGroup, n);
+}

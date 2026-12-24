@@ -94,6 +94,58 @@ extern int g_nNetRegistrationBlocked;         // retail 82DE3EA8
 extern float g_fVec4Default;                  // retail 820722CC PROVISIONAL name: the w written by ScriptRetLinearVelocity
 extern unsigned int g_nNextLocalUniqueID; // retail 82BA9AA0 PROVISIONAL name: counts down for locally assigned IDs
 
+// retail 82398B10 - cNonGameBase's vtable slot +0x144 (PROVISIONAL role: adds this object's state to the network-sync checksum; the
+// derived classes' overrides call it first). The running sum is the double at +0x38 and +0x4A counts the terms added.
+// +0x60 and +0x98 point at related objects (the latter 0x20 past an interface base); an absent one contributes (short)(+0x48 - 1),
+// which is also stored back to +0x48.
+// (+0x98 == 0x20 is the interface-adjusted null: the pointer minus 0x20 would be 0.)
+static inline void NGB_AddTerm(char* p, double dTerm)
+{
+    *reinterpret_cast<short*>(p + 0x4A) = *reinterpret_cast<short*>(p + 0x4A) + 1;
+    *reinterpret_cast<double*>(p + 0x38) = dTerm + *reinterpret_cast<double*>(p + 0x38);
+}
+
+static inline int NGB_RetRelatedID(char* pRelated) // vtable slot 1 of the sub-object at +0x18
+{
+    typedef int (*tIDFn)(void*);
+    return reinterpret_cast<tIDFn*>(*reinterpret_cast<int*>(pRelated + 0x18))[1](pRelated + 0x18);
+}
+
+void sub_82398B10(char* p)
+{
+    int nRelated60 = *reinterpret_cast<int*>(p + 0x60);
+    if (nRelated60 == 0)
+    {
+        short nMissing = static_cast<short>(*reinterpret_cast<short*>(p + 0x48) - 1);
+        NGB_AddTerm(p, static_cast<double>(nMissing));
+        *reinterpret_cast<short*>(p + 0x48) = nMissing;
+    }
+    else
+    {
+        int nID = NGB_RetRelatedID(reinterpret_cast<char*>(nRelated60));
+        NGB_AddTerm(p, static_cast<double>(nID));
+    }
+    int nRelated98 = *reinterpret_cast<int*>(p + 0x98);
+    if (nRelated98 == 0 || nRelated98 == 0x20)
+    {
+        short nMissing = static_cast<short>(*reinterpret_cast<short*>(p + 0x48) - 1);
+        NGB_AddTerm(p, static_cast<double>(nMissing));
+        *reinterpret_cast<short*>(p + 0x48) = nMissing;
+    }
+    else
+    {
+        int nID = NGB_RetRelatedID(reinterpret_cast<char*>(nRelated98 - 0x20));
+        NGB_AddTerm(p, static_cast<double>(nID));
+    }
+    NGB_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(p + 0x7B) & 1));
+    NGB_AddTerm(p, static_cast<double>(*reinterpret_cast<int*>(p + 0x80)));
+    NGB_AddTerm(p, static_cast<double>(*reinterpret_cast<int*>(p + 0x88)));
+    NGB_AddTerm(p, static_cast<double>(*reinterpret_cast<int*>(p + 0xA0)));
+    NGB_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(p + 0xA4)));
+    NGB_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(p + 0xAC)));
+    NGB_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(p + 0x6C)));
+}
+
 // retail 82398F38 (vtable slot +0x44). Registers the object with the game object manager when it has a prototype.
 Fun_Runtime::RetVal cNonGameBase::Init(GOM::cObjectPrototype* pPrototype)
 {

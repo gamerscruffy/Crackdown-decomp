@@ -84,3 +84,47 @@ cGameBase* cAiTargetPositionInfo::RetCharacterTarget()
     }
     return 0;
 }
+
+extern char Vtbl_820823A8[]; // retail 820823A8
+extern char Vtbl_82082420[]; // retail 82082420
+extern char Vtbl_82082428[]; // retail 82082428
+extern void sub_821ED580(void* pThis); // retail 821ED580 (cAiTargetInfo base destructor body)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+extern void sub_821ED6B0(void* pThis); // retail 821ED6B0 (base step of the +0x38 accumulator pass)
+
+// retail 821F6B78: cAiTargetPositionInfo scalar deleting destructor (compiler-generated).
+void* cAiTargetPositionInfo_DeletingDtor_821F6B78(void* pThis, unsigned long long nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_820823A8;
+    *(void**)(p + 0x14) = Vtbl_82082420;
+    *(void**)(p + 0x20) = Vtbl_82082428;
+    sub_821ED580(pThis);
+    if (nFlags & 1)
+    {
+        char aBlock[0x40];
+        sub_82380BC0(aBlock, pThis, 1);
+        sub_82380C78(aBlock);
+    }
+    return pThis;
+}
+
+// retail 821F6C60: accumulates the target position floats (+0xE0..+0xF8) into the double at +0x38, bumping the short counter at +0x4A.
+void cAiTargetPositionInfo::Unknown821F6C60()
+{
+    char* p = (char*)this;
+    sub_821ED6B0(this);
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0xe0) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0xe4) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0xe8) + *(double*)(p + 0x38);
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0xf0) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0xf4) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0xf8) + *(double*)(p + 0x38);
+}

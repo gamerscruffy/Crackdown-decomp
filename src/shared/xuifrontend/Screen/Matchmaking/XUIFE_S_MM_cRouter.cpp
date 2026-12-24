@@ -82,13 +82,13 @@ void XUIFE_S_MM_cRouter_Select_82662B78(char* pThis)
     }
 }
 
-extern void sub_82662EE8(void* pThis);
 extern void sub_826696E8();
 extern void sub_82662C80(void* pThis);
 extern void sub_82460250_Tail();
 extern char* sub_82460250();
 extern void* XUIFE_SingletonInstance_8268D5D0();
 extern void sub_8265CD78(void* pThis);
+void sub_82662EE8(void* pThis);
 
 // retail 82662DE8: PROVISIONAL name; finishes the matchmaking route according to the singleton's two request kinds
 void XUIFE_S_MM_cRouter_Route_82662DE8(char* pThis)
@@ -116,5 +116,23 @@ void XUIFE_S_MM_cRouter_Route_82662DE8(char* pThis)
             sub_826696E8();
         else if (nSub == 1)
             sub_82662EE8(pThis);
+    }
+}
+
+// retail 82662EE8 (no further name evidence): runs 82662C80, then by the singleton's sub-kind (+0xF0) either releases the 82460250 object (vtable slot 8) and
+// resets 8268D5D0 (8265CD78), or posts screen 0x2B.
+void sub_82662EE8(void* pThis)
+{
+    sub_82662C80(pThis);
+    unsigned int nSub = *(unsigned int*)(XUIFE_SingletonInstance_82693448() + 0xF0);
+    if (nSub < 1)
+    {
+        void* pObj = *(void**)(sub_82460250() + 0xC);
+        (*(void (**)(void*))(*(char**)pObj + 0x20))(pObj);
+        sub_8265CD78(XUIFE_SingletonInstance_8268D5D0());
+    }
+    else if (nSub == 1)
+    {
+        sub_82628918(sub_823508F8(), 0x2B, 0, 0, 0);
     }
 }

@@ -42,6 +42,55 @@ extern unsigned long sub_82929DE8(unsigned long dwUser, unsigned long nPeers, XU
                                   unsigned long nReturn, unsigned long* pcbBuffer, HANDLE* phEnum); // XPresenceCreateEnumerator
 extern void* sub_82381650(unsigned nSize, unsigned nAlign, const char* szFile, int nLine);
 
+// retail 82437678: moves the queued XUIDs into the subscribed list (up to MAX_SUBSCRIBED) and drops the queued
+// unsubscriptions, then waits 4 s before the list is read. A failed call re-queues its entry at the back.
+void cMonitorPlayer::UpdateSubscriptions()
+{
+    while (m_Subscribed.size() < MAX_SUBSCRIBED && !m_ToSubscribe.empty())
+    {
+        sEntry* pEntry = &m_ToSubscribe.front();
+        XUID xuid = pEntry->m_Xuid;
+        DWORD nResult = XPresenceSubscribe(*reinterpret_cast<unsigned long*>(sub_823C65A0() + 0x10), 1, &xuid);
+        if (nResult == 0)
+        {
+            m_ToSubscribe.erase(m_ToSubscribe.begin());
+            // ORIGINAL BUG: pushes through the pointer taken before the erase (the element shifted into its slot).
+            m_Subscribed.push_back(*pEntry);
+        }
+        else
+        {
+            sEntry entry = *pEntry;
+            m_ToSubscribe.erase(m_ToSubscribe.begin());
+            m_ToSubscribe.push_back(entry);
+        }
+    }
+    while (!m_ToUnsubscribe.empty())
+    {
+        XUID xuid = m_ToUnsubscribe.front();
+        DWORD nResult = XPresenceUnsubscribe(*reinterpret_cast<unsigned long*>(sub_823C65A0() + 0x10), 1, &xuid);
+        if (nResult == 0)
+        {
+            tEntries::iterator it = std::find_if(m_Subscribed.begin(), m_Subscribed.end(), cMatchXuid(xuid));
+            if (it != m_Subscribed.end())
+                m_Subscribed.erase(it);
+            m_ToUnsubscribe.erase(m_ToUnsubscribe.begin());
+        }
+        else
+        {
+            m_ToUnsubscribe.erase(m_ToUnsubscribe.begin());
+            m_ToUnsubscribe.push_back(xuid);
+        }
+    }
+    if (m_Subscribed.empty())
+    {
+        UnknownLiveSingletonInstance();
+        m_State = 0;
+        return;
+    }
+    QueryPerformanceCounter(&m_SubscribeTime);
+    m_State = 1;
+}
+
 // retail 82437940: copies the subscribed XUIDs and starts the presence enumerator.
 void cMonitorPlayer::CreateEnumerator()
 {

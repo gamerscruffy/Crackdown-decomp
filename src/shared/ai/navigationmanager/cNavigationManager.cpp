@@ -31,8 +31,42 @@ extern int sub_82A207C0(int nPool, int nHandle, const char* pName);// retail 82A
 extern void sub_821C4170(void* pThis, void* pGraph);               // retail 821C4170, declared only
 
 extern void* sub_8215CAD8(void* pGraph, const Fun_Runtime::Vec3* pPosition);
-extern bool sub_821C2CF0(void* pNavigation, void* pStreet, bool bEnabled);
+extern unsigned sub_82186A98(void* pStreet);                       // retail 82186A98, count of the first node list
+extern int* sub_82186C88(void* pStreet, unsigned nIndex);          // retail 82186C88, node index of entry nIndex (first list)
+extern unsigned sub_82186970(void* pStreet);                       // retail 82186970, count of the second node list
+extern unsigned* sub_82186BA8(void* pStreet, unsigned nIndex);     // retail 82186BA8, node index of entry nIndex (second list)
 extern void sub_821C2E38(void* pNavigation, void* pStreet, bool bEnabled, int nUnknown);
+
+// retail 821C2CF0: returns 0 when any node of the street (both node lists) already has the requested enabled state (flag 0x10 of the graph node at +4), else 1
+bool sub_821C2CF0(void* pNavigation, void* pStreet, bool bEnabled)
+{
+    char* pGraph = *reinterpret_cast<char**>(reinterpret_cast<char*>(pNavigation) + 0x50);
+    unsigned nCount = sub_82186A98(pStreet);
+    for (unsigned i = 0; i < nCount; i++)
+    {
+        unsigned nNode = *sub_82186C88(pStreet, i);
+        char** ppBegin = *reinterpret_cast<char***>(pGraph + 0x1C);
+        char** ppEnd = *reinterpret_cast<char***>(pGraph + 0x20);
+        char* pNode = 0;
+        if (ppBegin != 0 && nNode < (unsigned)(ppEnd - ppBegin))
+            pNode = ppBegin[nNode];
+        if (((*reinterpret_cast<unsigned*>(pNode + 4) & 0x10) != 0) == bEnabled)
+            return false;
+    }
+    nCount = sub_82186970(pStreet);
+    for (unsigned i = 0; i < nCount; i++)
+    {
+        unsigned nNode = *sub_82186BA8(pStreet, i);
+        char** ppBegin = *reinterpret_cast<char***>(pGraph + 0x1C);
+        char** ppEnd = *reinterpret_cast<char***>(pGraph + 0x20);
+        char* pNode = 0;
+        if (ppBegin != 0 && nNode < (unsigned)(ppEnd - ppBegin))
+            pNode = ppBegin[nNode];
+        if (((*reinterpret_cast<unsigned*>(pNode + 4) & 0x10) != 0) == bEnabled)
+            return false;
+    }
+    return true;
+}
 
 // retail 821C4058
 int cNavigationManager::SetStreetEnabled(Fun_Runtime::Vec3 vecPosition, bool bEnabled)
@@ -158,10 +192,57 @@ void* AI_cNavigationManager_FindEntry_821C4908(char* pThis, char* pName, unsigne
 extern char* g_pUnknown82DE2368; // cAiManager instance
 extern int sub_821C4A80(void* pGraphs, int nA, int nB);
 extern void sub_821EAD98(void* pList, void* pEntry);
-extern void sub_821EA9D8(void* pEntry, void* pArg);
 
 extern int sub_821EAF10(void* pList, void* pEntry, int nIndex); // StartGraph, declared only
 extern void sub_821EAE10(void* pList, void* pEntry);
+extern bool sub_821EAC98(void* pThis, void* pEntry);
+extern "C" int memmove_s(void* pDst, unsigned nDstSize, const void* pSrc, unsigned nCount);
+
+struct sNavPtrVec { int m_n0; void** m_pBegin; void** m_pEnd; };
+extern void sub_821EB3D8(sNavPtrVec* pOut);   // retail 821EB3D8, fills the vector with the objects to release
+extern unsigned sub_821EB730(void* pSlot);    // retail 821EB730, count of the slot's entries
+
+// retail 821EA9D8: gathers a vector of objects (821EB3D8), calls virtual +4 on each, then frees the vector storage. Both arguments are ignored.
+void sub_821EA9D8(void* pEntry, void* pArg)
+{
+    sNavPtrVec vec;
+    sub_821EB3D8(&vec);
+    void** pBegin = vec.m_pBegin;
+    void** pEnd = vec.m_pEnd;
+    void** p = pBegin;
+    if (pBegin != pEnd)
+    {
+        do
+        {
+            void* pObj = *p;
+            (*(void (**)(void*))(*(char**)pObj + 4))(pObj);
+            p++;
+        } while (p != pEnd);
+    }
+    if (pBegin != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(pBegin, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+}
+
+// retail 821EAC98: removes pEntry from the pointer vector at +4/+8 (begin/end); returns whether it was found
+bool sub_821EAC98(void* pThis, void* pEntry)
+{
+    char* p = (char*)pThis;
+    void** pBegin = *(void***)(p + 4);
+    void** pEnd = *(void***)(p + 8);
+    void** pFound = pBegin;
+    while (pFound != pEnd && *pFound != pEntry)
+        pFound++;
+    if (pFound == pEnd || pBegin == 0)
+        return false;
+    int nMove = pEnd - (pFound + 1);
+    if (nMove > 0)
+        memmove_s(pFound, nMove * 4, pFound + 1, nMove * 4);
+    *(void***)(p + 8) = pEnd - 1;
+    return true;
+}
 
 // retail 821EAD98 - PROVISIONAL name: advance the entry to its next graph (+0x34 array, index +0x3C), queueing it when none can start
 void sub_821EAD98(void* pList, void* pEntry)
@@ -175,6 +256,28 @@ void sub_821EAD98(void* pList, void* pEntry)
         if (n >= 2 || !(unsigned char)sub_821EAF10(pList, pEntry, n))
             sub_821EAE10(pList, pEntry);
     }
+}
+
+// retail 821EAE10: removes pEntry from the pointer vector at +4/+8 (if present), then starts the graph for the new front entry
+void sub_821EAE10(void* pList, void* pEntry)
+{
+    char* p = (char*)pList;
+    void** pBegin = *(void***)(p + 4);
+    void** pEnd = *(void***)(p + 8);
+    void** pFound = pBegin;
+    while (pFound != pEnd && *pFound != pEntry)
+        pFound++;
+    if (pFound != pEnd)
+    {
+        int nMove = pEnd - (pFound + 1);
+        if (nMove > 0)
+            memmove_s(pFound, nMove * 4, pFound + 1, nMove * 4);
+        *(void***)(p + 8) = pEnd - 1;
+    }
+    void** pFront = *(void***)(p + 4);
+    unsigned nSize = (pFront == 0) ? 0 : (unsigned)(*(void***)(p + 8) - pFront);
+    if (nSize != 0)
+        sub_821EAF10(pList, *pFront, 0);
 }
 
 // retail 821EA798 - PROVISIONAL name: store the name up to its first '.' in the entry (+0x18)
@@ -244,12 +347,11 @@ int* AI_cNavigationManager_FindNeighbour_821C46B0(int* pRef)
 }
 
 #include <string>
-extern void sub_821EA9D8(void* pEntry, void* pArg);
-extern void sub_821C4BB8(void* pThis, int n);
+int sub_821C4BB8(void* pThis, int n); // defined below
 extern std::string sub_82186658(void* pSrc);
 extern void sub_82A20168(void* pThis, const char* pName);
-extern void sub_821EB128(void* pThis, void* pEntry);
-extern bool sub_821EAC98(void* pThis, void* pEntry);
+
+void sub_821EB128(void* pThis, void* pEntry); // defined below
 
 // retail 821EA660 - PROVISIONAL name: advance a mission entry (state +0x14: 4 = load, 2 = activate).
 int sub_821EA660(void* pEntry)
@@ -285,6 +387,25 @@ int sub_821EA660(void* pEntry)
     return 1;
 }
 
+// retail 821EB128: clears the first slot of the entry's group (index +0xC plus one, 0x10 stride) that holds pEntry
+void sub_821EB128(void* pThis, void* pEntry)
+{
+    char* pSlot = (char*)pThis + (*(int*)((char*)pEntry + 0xC) + 1) * 0x10;
+    unsigned nCount = sub_821EB730(pSlot);
+    if (nCount != 0)
+    {
+        void** pArr = *(void***)(pSlot + 4);
+        for (unsigned i = 0; i < nCount; i++)
+        {
+            if (pArr[i] == pEntry)
+            {
+                pArr[i] = 0;
+                return;
+            }
+        }
+    }
+}
+
 // retail 821C4A80 - PROVISIONAL name: register an object (up to n entries at +0x8C) with the graph whose +0x84 id matches.
 int sub_821C4A80(void* pGraphs, int nA, int nB)
 {
@@ -314,6 +435,50 @@ int sub_821C4A80(void* pGraphs, int nA, int nB)
     *(void**)(e + (*(int*)(e + 0x10C) + 0x23) * 4) = pObj;
     e = (*(char***)(pList + 4))[nFound];
     ++*(int*)(e + 0x10C);
+    return 1;
+}
+
+// retail 821C4BB8 - PROVISIONAL name: releases the objects (+0x8C array, count at +0x10C) of the graph whose +0x84 id equals nId, then zeroes the count. pThis is ignored.
+int sub_821C4BB8(void* pThis, int nId)
+{
+    char* pList = *(char**)(g_pUnknown82DE2368 + 0x1BC);
+    if (pList == 0 || nId == 0)
+        return 0;
+    unsigned int nCount = *(unsigned int*)(pList + 8);
+    unsigned int nFound = nCount;
+    for (unsigned int i = 0; i < nCount; ++i)
+        if (*(int*)((*(char***)(pList + 4))[i] + 0x84) == nId)
+        {
+            nFound = i;
+            break;
+        }
+    if (nFound == nCount)
+        return 0;
+    char* pGraph = (*(char***)(pList + 4))[nFound];
+    for (unsigned int j = 0; j < *(unsigned int*)(pGraph + 0x10C); ++j)
+    {
+        int nOff = 0x8C + j * 4;
+        if (*(int*)(pGraph + nOff) != 0)
+        {
+            do
+            {
+                void* pObj = *(void**)(pGraph + nOff);
+                if (pObj != 0)
+                {
+                    if (pObj != 0)
+                        (*(void (**)(void*, int))(*(char**)pObj))(pObj, 1);
+                    pGraph = (*(char***)(pList + 4))[nFound];
+                    *(int*)(pGraph + nOff) = 0;
+                }
+                pGraph = (*(char***)(pList + 4))[nFound];
+            } while (*(int*)(pGraph + nOff) != 0);
+            pGraph = (*(char***)(pList + 4))[nFound];
+            *(int*)(pGraph + nOff) = 0;
+        }
+        pGraph = (*(char***)(pList + 4))[nFound];
+    }
+    pGraph = (*(char***)(pList + 4))[nFound];
+    *(int*)(pGraph + 0x10C) = 0;
     return 1;
 }
 

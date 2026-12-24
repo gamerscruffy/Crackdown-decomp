@@ -107,6 +107,7 @@ public:
     // retail 8214C828: the override of cNonGameBase's +0x1C slot (that base chain is not modelled, so not virtual here).
     bool EnterPhysicalState();
     void ExitPhysicalState(); // retail 8214C8C8: the +0x20 slot's override
+    void OnDied(const sDamageReport* pReport); // retail 8214C940, PROVISIONAL name: override of the death slot (base 821546F8)
     // retail 8214CA58 / 8214CB18, PROVISIONAL names (adjacent cAiPlayer vtable slots): both remember the damage and
     // tell the team; only the first also alerts the boss markers and runs the base.
     void OnDamageReceived(const sDamageReport* pReport);

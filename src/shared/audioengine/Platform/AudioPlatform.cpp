@@ -596,8 +596,44 @@ void AudioPlatform_UpdateVoices_8225D508(float fFrameTime)
         Glob_82DE248D = 0;
 }
 
+extern unsigned GetStat2574();
+extern unsigned sub_82284B00(unsigned a);
+extern void sub_8213C980(void* pOut, const void* pIn);
+extern void sub_8225DD68(void* pMtx, void* pVec);
+extern void sub_82265A58();
+extern char Glob_82BAA60A; // retail 82BAA60A (adjusted -0x59F6 off 82BB0000)
+extern unsigned Glob_82DE2574;
+extern char Glob_82DE2580;
+extern char Glob_82DE25B3;
+extern float Glob_820722DC;
+// retail 82252068 (PROVISIONAL name): resolves the active audio object (via GetStat2574 / 82DE2574 when the flags allow), and when found passes its transform (+0x110) and the two 16-byte vectors at +0x18C0/+0x18F0 to 8225DD68; always ends with 82265A58.
+void sub_82252068()
+{
+    unsigned r = GetStat2574();
+    if (Glob_82BAA60A != 0 && Glob_82DE2574 != 0 && (Glob_82DE2580 != 0 || Glob_82DE25B3 != 0))
+    {
+        if (sub_82284B00(Glob_82DE2574) != 0)
+            r = sub_82284B00(Glob_82DE2574);
+    }
+    if (r != 0)
+    {
+        char* pObj = (char*)r;
+        if (pObj + 0x110 != 0)
+        {
+            __declspec(align(16)) char aMtx[0x40];
+            __declspec(align(16)) float aVec[4];
+            __declspec(align(16)) float aVec2[4];
+            sub_8213C980(aMtx, pObj + 0x110);
+            aVec[0] = aVec[1] = aVec[2] = Glob_820722DC;
+            memcpy(aVec2, pObj + 0x18F0, 16);
+            memcpy(aVec, pObj + 0x18C0, 16);
+            sub_8225DD68(aMtx, aVec);
+        }
+    }
+    sub_82265A58();
+}
+
 // retail 822579E0 (PROVISIONAL name): one audio-thread update. When the system is active (82DE239E) it resets the first two channel entries (0x48 stride) and the 100 voice flags (0x68 stride), runs the per-frame audio update stages, and bumps the frame counter; otherwise it only signals the 82BAE0D0 event.
-extern void sub_82252068();
 extern void sub_8224F810();
 extern void sub_82250080();
 extern void sub_82250708();

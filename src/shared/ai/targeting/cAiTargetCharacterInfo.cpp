@@ -188,3 +188,20 @@ void cAiTargetCharacterInfo::CalcTargetFacingMeInfo()
         m_bFacingMe = false;
     }
 }
+
+extern void sub_821F5C48(void* pThis); // retail 821F5C48 (base step of the +0x38 accumulator pass)
+
+// retail 821F5118: accumulates the target's floats (+0x140/+0x144/+0x148/+0x150) into the double at +0x38, bumping the short counter at +0x4A.
+void cAiTargetCharacterInfo::Unknown821F5118()
+{
+    char* p = (char*)this;
+    sub_821F5C48(this);
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x140) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x144) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x148) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x150) + *(double*)(p + 0x38);
+}

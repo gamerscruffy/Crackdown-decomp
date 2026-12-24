@@ -80,6 +80,19 @@ cRollIt::~cRollIt()
     iMsgPlayerDied.~CEventId();
 }
 
+// retail 8238F4A8 (cRollItTimer vtable 820A0C30 +0x08): the base writes the timer state, then one more byte (the game's
+// +0x2C0 object's +0xA4 value) goes to the buffer.
+void cRollItTimer::Virtual_08()
+{
+    m_nUnknown04 = 0;
+    cGameTimer::Virtual_08();
+    char* pObject = *(char**)((char*)cGameManager::ms_pInstance + 0x2C0);
+    unsigned char nByte = (unsigned char)*(unsigned int*)(pObject + 0xA4);
+    *(unsigned char*)m_nUnknown08 = nByte;
+    m_nUnknown08++;
+    m_nUnknown04++;
+}
+
 // retail 8238F510 (cRollItTimer vtable 820A0C30 +0x04): the base reads the timer state back, then one more byte from the
 // buffer goes to the game's +0x2C0 object.
 void cRollItTimer::Virtual_04()

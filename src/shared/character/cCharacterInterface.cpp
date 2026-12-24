@@ -123,6 +123,36 @@ void cCharacterInterface::SetTeamSide(int nTeamSide) const
 }
 
 extern float g_afUnknown82BAE734[];
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr)); same signature as other TUs
+
+extern char g_vtbl_8208A398[], g_vtbl_8208A534[], g_vtbl_8208A54C[], g_vtbl_8208A564[], g_vtbl_8208A56C[], g_vtbl_820E62D4[], g_vtbl_8207B734[]; // retail vtable addresses
+
+// retail 822B6850: cCharacterInterface constructor (vtables at +0x00/+0x18/+0x20/+0x34/+0x40; PROVISIONAL free-function form, class has no ctor declared).
+void* sub_822B6850(void* pMem, const RWS::CAttributePacket& attr)
+{
+    sub_823988F0(pMem, attr);
+    int* p = static_cast<int*>(pMem);
+    char* c = static_cast<char*>(pMem);
+    *reinterpret_cast<void**>(c + 0x00) = g_vtbl_8208A398;
+    *reinterpret_cast<void**>(c + 0x18) = g_vtbl_8208A534;
+    *reinterpret_cast<void**>(c + 0x20) = g_vtbl_8208A54C;
+    *reinterpret_cast<void**>(c + 0x34) = g_vtbl_8208A564;
+    *reinterpret_cast<void**>(c + 0x40) = g_vtbl_8208A56C;
+    *reinterpret_cast<void**>(c + 0x100) = g_vtbl_820E62D4;
+    *reinterpret_cast<void**>(c + 0x118) = g_vtbl_8207B734;
+    p[0x43] = 0;
+    c[0x110] = 0;
+    p[0x45] = 0;
+    p[0x49] = 0;
+    reinterpret_cast<float*>(p)[0x4C] = 0.0f; // ORIGINAL float constant at 820722DC assumed 0.0f
+    reinterpret_cast<float*>(p)[0x4D] = 0.0f;
+    reinterpret_cast<float*>(p)[0x4E] = 0.0f;
+    reinterpret_cast<float*>(p)[0x50] = g_afUnknown82BAE734[4];
+    reinterpret_cast<float*>(p)[0x51] = g_afUnknown82BAE734[4];
+    reinterpret_cast<float*>(p)[0x52] = g_afUnknown82BAE734[4];
+    c[0x14C] = 1;
+    return pMem;
+}
 
 // retail 822B6A18 (vtable +0x44)
 Fun_Runtime::RetVal cCharacterInterface::Init(GOM::cObjectPrototype* pPrototype)

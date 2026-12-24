@@ -13,6 +13,7 @@ class cVirtualCamera
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822840E8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82294710
+    void PlayBoxSpinAnim(); // retail 82295710, PROVISIONAL name
     void StopCamAnim(); // retail 82295858, PROVISIONAL name
     unsigned GetBoxSpinAnim(); // retail 82295598, PROVISIONAL name (map lookup at +0x191C by "BoxSpin_anim.anm")
     void RegisterCamAnimFromGuid(const RWS::RWSGUID& guid); // retail 822955F8, PROVISIONAL name
@@ -303,4 +304,34 @@ void cVirtualCamera::RegisterCamAnimFromGuid(const RWS::RWSGUID& guid)
             sub_8213BFF8(tmp, 1, 0);
         }
     }
+}
+
+extern void sub_82A01228(void* pAnim, unsigned nAnim); // retail 82A01228
+extern int SignedDelta(char* p, float a);              // retail 82A01770
+
+// retail 82295710 (PROVISIONAL name): starts the "BoxSpin_anim.anm" camera animation (console cmd animcam).
+void cVirtualCamera::PlayBoxSpinAnim()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_8228B440(this, 0x15);
+    *reinterpret_cast<unsigned*>(p + 0x1928) = GetBoxSpinAnim();
+    *reinterpret_cast<float*>(p + 0x192C) = 0.0f;
+    p[0x1938] = 1;
+    // drop the list node at +0x193C
+    char* pNode = p + 0x193C;
+    if (*reinterpret_cast<void**>(pNode + 0xC) != 0)
+    {
+        *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 8) + 4) = *reinterpret_cast<char**>(pNode + 4);
+        *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 4) + 8) = *reinterpret_cast<char**>(pNode + 8);
+    }
+    *reinterpret_cast<void**>(pNode + 0xC) = 0;
+    p[0x1939] = 0;
+    p[0x162C] = 0;
+    *reinterpret_cast<float*>(p + 0x1960) = *reinterpret_cast<float*>(0x82BAE5DC);
+    sub_82289C18(this, 1);
+    char* pAnim = *reinterpret_cast<char**>(p + 0x1930);
+    sub_82A01228(pAnim, *reinterpret_cast<unsigned*>(p + 0x1928));
+    SignedDelta(pAnim, *reinterpret_cast<float*>(p + 0x192C));
+    typedef void (*tApply)(void*);
+    (*reinterpret_cast<tApply*>(*reinterpret_cast<char**>(pAnim + 8) + 4))(pAnim);
 }

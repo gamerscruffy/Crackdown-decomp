@@ -8,6 +8,11 @@
 #include "cAmbientVFX.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "vfx/cVFXPriorityTable.h"
+#include "fundamental/Matrix.h"
+#include "ai/cInfo.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
+
+extern float g_aConst820722CC[]; // retail 820722CC ([0] = 1.0, [4] = 0.0)
 
 Fun_Runtime::cClass* cAmbientVFX::StaticCreateClass()
 {
@@ -100,6 +105,52 @@ Fun_Runtime::RetVal cAmbientVFX::Term()
     return g_Ret8319328C;
 }
 
+extern void sub_82394FE8(void* pThis);
+extern char g_Vtbl820D81A0[];
+extern char g_Vtbl820D8374[];
+extern char g_Vtbl820D838C[];
+extern char g_Vtbl820D83A4[];
+extern char g_Vtbl820D83AC[];
+extern char g_Vtbl820D83C4[];
+extern char g_Vtbl820B4E8C[];
+extern char g_Vtbl8207B734[];
+
+// retail 825D5038 (cAmbientVFX constructor: cGameBase ctor 82394FE8, the vtables, the embedded object at +0x1A0 and the scale/effect members)
+void cAmbientVFX::Construct()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    sub_82394FE8(this);
+    float fOne = g_aConst820722CC[0];
+    float fZero = g_aConst820722CC[4];
+    char* pSub = pThis + 0x1A0;
+    *reinterpret_cast<float*>(pSub + 0xC) = fZero;
+    *reinterpret_cast<float*>(pSub + 0x14) = fZero;
+    *reinterpret_cast<char**>(pSub + 0x0) = g_Vtbl820B4E8C;
+    *reinterpret_cast<int*>(pSub + 0x4) = 0;
+    *reinterpret_cast<int*>(pSub + 0x8) = 0;
+    pSub[0x10] = 0;
+    pSub[0x11] = 0;
+    *reinterpret_cast<int*>(pSub + 0x18) = 0;
+    pSub[0x1C] = 0;
+    *reinterpret_cast<int*>(pSub + 0x2C) = 0;
+    *reinterpret_cast<char**>(pSub + 0x20) = g_Vtbl8207B734;
+    *reinterpret_cast<int*>(pSub + 0x3C) = 0;
+    *reinterpret_cast<char**>(pSub + 0x30) = g_Vtbl8207B734;
+    pSub[0x40] = 0;
+    *reinterpret_cast<char**>(pThis + 0x0) = g_Vtbl820D81A0;
+    *reinterpret_cast<char**>(pThis + 0x18) = g_Vtbl820D8374;
+    *reinterpret_cast<char**>(pThis + 0x20) = g_Vtbl820D838C;
+    *reinterpret_cast<char**>(pThis + 0x34) = g_Vtbl820D83A4;
+    *reinterpret_cast<char**>(pThis + 0x40) = g_Vtbl820D83AC;
+    *reinterpret_cast<char**>(pSub + 0x0) = g_Vtbl820D83C4;
+    *reinterpret_cast<float*>(pThis + 0x1F0) = fOne;
+    *reinterpret_cast<float*>(pThis + 0x1F4) = fOne;
+    *reinterpret_cast<float*>(pThis + 0x1F8) = fOne;
+    *reinterpret_cast<int*>(pThis + 0x200) = 0;
+    *reinterpret_cast<int*>(pThis + 0x204) = 0;
+    pThis[0x208] = 0;
+}
+
 extern Fun_Runtime::RetVal sub_82395288(void* pThis, cObjectPrototypeUnknown* pPrototype);
 extern void sub_824EDF38(void* pThis, int nA, int nB, int nC, int nD, float fValue);
 
@@ -112,6 +163,49 @@ Fun_Runtime::RetVal cAmbientVFX::Init(cObjectPrototypeUnknown* pPrototype)
     if ((*reinterpret_cast<char**>(pThis + 0x98))[0xD4] != 0)
         sub_824EDF38(pThis + 0x1A0, 0, 0, 0, 0, 0.0f);
     return g_Ret8319328C;
+}
+
+extern void sub_82257E20(int nVoice, int nCmd, int nUnused, int nFlag, float fValue);
+
+// retail 825D53C8 PROVISIONAL name: per-frame update. Ticks the embedded object at +0x1A0 (virtual 4), pushes the prototype's sound parameter to the voice (+0x184), re-poses the particle effect (+0x200) from the cInfo at +0x204 scaled per axis by +0x1F0, and releases the effect once its flags (+0x90) no longer include 0xB
+void cAmbientVFX::UpdateEffect()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pProto = *reinterpret_cast<char**>(pThis + 0x98);
+    if (pProto[0xD4] != 0)
+    {
+        void* pSub = pThis + 0x1A0;
+        typedef void (*tVirt)(void*);
+        (*reinterpret_cast<tVirt**>(pSub))[1](pSub);
+    }
+    int nVoice = *reinterpret_cast<int*>(pThis + 0x184);
+    if (nVoice != -8)
+    {
+        pProto = *reinterpret_cast<char**>(pThis + 0x98);
+        int nLo = *reinterpret_cast<int*>(pProto + 0xDC);
+        if (nLo >= 0)
+        {
+            union { unsigned u; float f; } packed;
+            packed.u = (static_cast<unsigned>(nLo) & 0xFFFF) + (static_cast<unsigned>(*reinterpret_cast<int*>(pProto + 0xE0)) << 16);
+            sub_82257E20(nVoice, 0x22, 0, 0, packed.f);
+        }
+    }
+    VFX::cParticleEffectInstance* pEffect = *reinterpret_cast<VFX::cParticleEffectInstance**>(pThis + 0x200);
+    if (pEffect != 0)
+    {
+        cInfo* pInfo = *reinterpret_cast<cInfo**>(pThis + 0x204);
+        if (pInfo != 0)
+        {
+            Fun_Runtime::Mtx m = pInfo->RetMatrix();
+            const float* pScale = reinterpret_cast<const float*>(pThis + 0x1F0);
+            m.m_Matrix.r[0] = XMVectorMultiply(m.m_Matrix.r[0], XMVectorReplicate(pScale[0]));
+            m.m_Matrix.r[1] = XMVectorMultiply(m.m_Matrix.r[1], XMVectorReplicate(pScale[1]));
+            m.m_Matrix.r[2] = XMVectorMultiply(m.m_Matrix.r[2], XMVectorReplicate(pScale[2]));
+            pEffect->SetMatrix(&m);
+        }
+        if ((*reinterpret_cast<unsigned*>(*reinterpret_cast<char**>(pThis + 0x200) + 0x90) & 0xB) == 0)
+            ReleaseEffect();
+    }
 }
 
 // retail 825D5528, PROVISIONAL name.

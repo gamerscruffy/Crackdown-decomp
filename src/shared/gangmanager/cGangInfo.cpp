@@ -7,6 +7,7 @@
 #include "fundamental/cClass.h"
 #include "gangmanager/cGangInfo.h"
 #include "hud/cHud.h"
+#include "savegame/cSaveStream.h"
 
 Fun_Runtime::cClass* cGangInfo::StaticCreateClass()
 {
@@ -40,6 +41,18 @@ void sub_823C9148(sGangCharacterType* pEnfCharacterTypes)
         sub_826A2F38(&pSetups[i]);
     for (int i = 23; i >= 0; --i)
         pEnfCharacterTypes[i].m_Name.~cStringc();
+}
+
+// retail 823CA6C8 (PROVISIONAL free-function form): writes five single-byte cGangInfo fields (+0xAB, +0xA8, +0xAA, +0xA9, +0xD0).
+void sub_823CA6C8(void* pThis, SaveGame::cSaveStream& stream)
+{
+    char* p = (char*)pThis;
+    unsigned char b;
+    b = p[0xAB]; stream.Write(&b, 1);
+    b = p[0xA8]; stream.Write(&b, 1);
+    b = p[0xAA]; stream.Write(&b, 1);
+    b = p[0xA9]; stream.Write(&b, 1);
+    b = p[0xD0]; stream.Write(&b, 1);
 }
 
 extern void* sub_82140960(void* pPool, int nSize);                  // cAIEvent pool allocate

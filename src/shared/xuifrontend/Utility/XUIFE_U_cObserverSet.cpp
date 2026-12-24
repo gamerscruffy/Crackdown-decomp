@@ -2,18 +2,49 @@
 #include "fundamental/Memory.h"
 
 extern char Glob_820E69F8[]; // vtable of the temporary ref holder
-extern void* sub_82695470(void* pMem, void* pA, void* pB, long long nC, int d);
+// The three words an entry of this type carries (passed by value).
+struct sXuifeObserverData { int m_a; int m_b; int m_c; };
+
+extern char Glob_820E68C4[]; // entry vtable
+extern char Glob_820E6C4C[]; // entry virtual base table
+extern char Glob_820E650C[]; // entry's virtual base vtable
+extern char Glob_820E61E8[]; // construction-time vtables of the entry (written while the bases are built)
+extern char Glob_820E69FC[];
+extern char Glob_820E6A00[];
+extern char Glob_820E58FC[];
+extern char Glob_820E69A0[];
+extern int g_nXuifeObserver82DE44A8; // retail 82DE44A8: entries created
+
+// retail 82695470: constructs a 0x24-byte observer entry over a virtual ref-counted base at +0x18 (the intermediate vtable stores of each base level are kept)
+void* sub_82695470(void* pMem, void* pA, sXuifeObserverData data)
+{
+    char* pThis = (char*)pMem;
+    *(void**)(pThis + 4) = Glob_820E6C4C;
+    *(int*)(pThis + 0x1C) = 0;
+    *(void**)(pThis + 0x18) = Glob_820E61E8;
+    *(void**)pThis = Glob_820E69FC;
+    ++g_nXuifeObserver82DE44A8;
+    *(void**)(pThis + *(int*)(*(int*)(pThis + 4) + 4) + 4) = Glob_820E6A00;
+    *(void**)pThis = Glob_820E58FC;
+    *(void**)(pThis + *(int*)(*(int*)(pThis + 4) + 4) + 4) = Glob_820E6A00;
+    *(void**)pThis = Glob_820E69A0;
+    *(void**)(pThis + *(int*)(*(int*)(pThis + 4) + 4) + 4) = Glob_820E650C;
+    *(void**)(pThis + 8) = pA;
+    *(sXuifeObserverData*)(pThis + 0xC) = data;
+    return pMem;
+}
+
 extern void sub_82694E80(void* pList, int nHint, void* pRef);
 extern void sub_82682EF0(void* pList, int nHint, void* pRef);
 extern void sub_82699C70(void* pRef);
 
 // retail 82690470: PROVISIONAL name; create an observer entry (0x24 bytes), add it to both lists of the set
-void XUIFE_U_cObserverSet_Add_82690470(char* pThis, void* pA, void* pB, long long nC)
+void XUIFE_U_cObserverSet_Add_82690470(char* pThis, void* pA, sXuifeObserverData data)
 {
     char* pMem = new ((eMemType)52, "Z:\\RTW\\Depts\\Prog\\Libraries\\Shared\\XUIFrontEnd/Utility/XUIFE_U_cObserverSet.h", 0x56) char[0x24];
     char* pEntry = 0;
     if (pMem != 0)
-        pEntry = (char*)sub_82695470(pMem, pA, pB, nC, 1);
+        pEntry = (char*)sub_82695470(pMem, pA, data);
     struct sRef { void* m_pVtbl; char* m_pObj; } ref; // stack holder at +0x58
     ref.m_pObj = pEntry;
     ref.m_pVtbl = Glob_820E69F8;
@@ -107,7 +138,6 @@ void XUIFE_U_cObserverSet_Add_82697018(char* pThis, void* pA, void* pB, long lon
 extern char Glob_820E6990[];          // entry vtable
 extern char Glob_820E69C4[];          // entry virtual base table
 extern char Glob_820E69D8[];          // entry's virtual base vtable
-extern int g_nXuifeObserver82DE44A8;  // retail 82DE44A8: entries created
 
 #define XUIFE_OBSERVER_ADD_INLINE(ADDR, HANDLER)                                                                   \
     void XUIFE_U_cObserverSet_Add_##ADDR(char* pThis, void* pA)                                                    \
@@ -136,13 +166,6 @@ XUIFE_OBSERVER_ADD_INLINE(82695E68, sub_82641C80) // retail 82695E68
 XUIFE_OBSERVER_ADD_INLINE(82695FC0, sub_82649A08) // retail 82695FC0
 XUIFE_OBSERVER_ADD_INLINE(826970E0, sub_8265C040) // retail 826970E0
 XUIFE_OBSERVER_ADD_INLINE(82696748, 0) // retail 82696748: no handler
-
-// The three words an entry of this type carries (passed by value).
-struct sXuifeObserverData { int m_a; int m_b; int m_c; };
-
-extern char Glob_820E68C4[]; // entry vtable
-extern char Glob_820E6C4C[]; // entry virtual base table
-extern char Glob_820E650C[]; // entry's virtual base vtable
 
 extern char Glob_820E619C[]; // entry vtable
 extern char Glob_820E69CC[]; // entry vtable
@@ -234,6 +257,14 @@ extern void* sub_82699328(void* pMem, void* pA, void* pB, long long nC, int d);
 XUIFE_OBSERVER_REMOVE_HANDLER(82695648, 82697F30, 826678A0) // retail 82695648
 XUIFE_OBSERVER_REMOVE_HANDLER(82697308, 826994D8, 8265D790) // retail 82697308
 XUIFE_OBSERVER_REMOVE_HANDLER(82699720, 82699BB0, 82697D80) // retail 82699720
-XUIFE_OBSERVER_REMOVE_ARGS(82690538, 82695470)              // retail 82690538
+// retail 82690538 (entry type of 82695470, which takes its three data words by value)
+void XUIFE_U_cObserverSet_Remove_82690538(char* pThis, void* pA, sXuifeObserverData data)
+{
+    char* pMem = new ((eMemType)52, XUIFE_OBSERVERSET_PATH, 0x5E) char[0x24];
+    char* pProbe = 0;
+    if (pMem != 0)
+        pProbe = (char*)sub_82695470(pMem, pA, data);
+    XUIFE_OBSERVERSET_REMOVE(pThis, pProbe);
+}
 XUIFE_OBSERVER_REMOVE_ARGS(826965A0, 82699400)              // retail 826965A0
 XUIFE_OBSERVER_REMOVE_ARGS(82696A08, 82699328)              // retail 82696A08

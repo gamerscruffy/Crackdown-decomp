@@ -48,6 +48,35 @@ extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); //
 extern void* g_82DE3F34;                                   // retail 82DE3F34
 extern void* sub_824EF458(void* pOwner, cPickup* pPickup); // retail 824EF458
 
+extern void sub_823988F0(void* pThis); // retail 823988F0 (cNonGameBase::cNonGameBase)
+extern char Vtbl_820B39C8[], Vtbl_820B3ACC[], Vtbl_820B3AE4[], Vtbl_820B3AFC[], Vtbl_820B3B04[];
+
+// retail 824EFD98 (PROVISIONAL free-function form): cPickup constructor, called from cPickup::MakeNew.
+// ORIGINAL BUG: the +0x110 vector store copies a stack vec4 whose w lane is never initialised.
+void* sub_824EFD98(void* pThis)
+{
+    char* p = (char*)pThis;
+    sub_823988F0(p);
+    *(void**)(p + 0x00) = Vtbl_820B39C8;
+    *(void**)(p + 0x18) = Vtbl_820B3ACC;
+    *(void**)(p + 0x20) = Vtbl_820B3AE4;
+    *(void**)(p + 0x34) = Vtbl_820B3AFC;
+    *(void**)(p + 0x40) = Vtbl_820B3B04;
+    *(float*)(p + 0x110) = 0.0f;
+    *(float*)(p + 0x114) = 0.0f;
+    *(float*)(p + 0x118) = 0.0f;
+    *(int*)(p + 0x104) = 0;
+    *(char*)(p + 0x120) = 1;
+    *(char*)(p + 0x121) = 1;
+    *(int*)(p + 0x108) = 0;
+    *(float*)(p + 0x130) = 0.0f;
+    *(int*)(p + 0x124) = 0;
+    *(char*)(p + 0x128) = 0;
+    *(char*)(p + 0x129) = 0;
+    *(int*)(p + 0x12C) = -8;
+    return p;
+}
+
 // retail 824EFFA8 (vtable 820B39DC)
 Fun_Runtime::RetVal cPickup::Init(const RWS::CAttributePacket& attr)
 {

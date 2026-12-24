@@ -343,7 +343,8 @@ public:
     unsigned char m_nUnknown53; // 0x53
     unsigned char m_nUnknown54; // 0x54
     unsigned char m_nUnknown55; // 0x55
-    char m_Unknown56[0x58 - 0x56];
+    unsigned char m_nUnknown56; // 0x56
+    unsigned char m_nUnknown57; // 0x57
     bool m_bUnknown58;         // 0x58
     bool m_bUnknown59;         // 0x59
     unsigned char m_nUnknown5A; // 0x5A
@@ -836,6 +837,10 @@ class cStateAnimActions
 {
 public:
     bool PlayAnimBBC(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243898
+    bool PlayAnimBBE(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243978
+    bool PlayAnimBC8(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243AA8
+    bool PlayAnimBD2(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243BD0
+    bool PlayAnimBDF(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243DD0
     bool PlayAnimBDC(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243CE8
 };
 

@@ -11,6 +11,7 @@
 class cAiTargetPositionInfo : public cAiTargetInfo
 {
 public:
+    void Unknown821F6C60(); // retail 821F6C60 (slot not identified; non-virtual here)
     // retail 821F6AD0. Builds the class descriptor on first use: class ID 1038, size 0x120.
     static Fun_Runtime::cClass* StaticCreateClass();
 

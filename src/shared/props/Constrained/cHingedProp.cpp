@@ -5,6 +5,9 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
+#include "script/exposure/cFunctorFactory.h"
+#include "script/ExposedStandIns.h"
+#include "fundamental/FunctorFactories.h"
 
 class cHingedProp
 {
@@ -22,6 +25,8 @@ public: // script methods
     void RotToMax(); // retail 82520E48
     void RotToMin(); // retail 82520EE0
     void RotFree(); // retail 82520F78
+    void DingDong(); // retail 82521038
+    static void ExposeMethods_825204D8(cScriptMethodTable* pTable); // retail 825204D8
 };
 
 Fun_Runtime::cClass* cHingedProp::StaticCreateClass()
@@ -107,6 +112,62 @@ public:
     void InitFromPrototype(const cPropPrototypeUnknown* pPrototype); // retail 82517D48
 };
 extern void sub_8237DAB8(void** pp, void* pOld);
+
+extern int sub_82980870(int, int, int); // retail 82980870 (3-arg view shared with LeafAccessors.cpp)
+extern void sub_823179E8(void* pBody, const void* pArg); // retail 823179E8
+extern void sub_823178D0(void* pBody, const void* pArg); // retail 823178D0
+extern void sub_82987B18(void* pBody);
+extern void sub_82987B38(void* pBody);
+extern void sub_8298B348(void* pBody, void* pListener);
+extern void sub_8298B688(void* pBody, void* pListener);
+extern void sub_82981920(void* pResult, void* pWorld, void* pEntity); // retail 82981920 (remove from world)
+extern void sub_82981678(void* pWorld, void* pEntity, int nFlag);     // retail 82981678 (add to world)
+extern void* g_pUnknown82DE3EEC;                                      // retail 82DE3EEC (physics world)
+extern char g_Unknown830A5BE0[];                                      // retail 830A5BE0
+extern char g_Unknown8306F480[];                                      // retail 8306F480 (zero vector constant)
+
+// retail 82521758 (PROVISIONAL free-function form): releases the ref-counted object at +0x8DC (detaching it from the body at +0x2A4),
+// then removes the body from the physics world, re-adds it, and calls virtuals +0x174 and +0x17C with the zero vector.
+void sub_82521758(void* pThisV)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    char aResult[0x10];
+    char* pRef = *reinterpret_cast<char**>(p + 0x8dc);
+    if (pRef != 0)
+    {
+        if (*reinterpret_cast<int*>(pRef + 0x8) != 0)
+            sub_82980870((int)aResult, (int)g_pUnknown82DE3EEC, (int)pRef);
+        pRef = *reinterpret_cast<char**>(p + 0x8dc);
+        if (*reinterpret_cast<unsigned short*>(pRef + 0x4) != 0)
+        {
+            short nRefs = static_cast<short>(*reinterpret_cast<short*>(pRef + 0x6) - 1);
+            *reinterpret_cast<short*>(pRef + 0x6) = nRefs;
+            if (nRefs == 0)
+            {
+                typedef void (*tDelete)(void* pThis, int nFlags);
+                (**reinterpret_cast<tDelete**>(pRef))(pRef, 1);
+            }
+        }
+        *reinterpret_cast<int*>(p + 0x8dc) = 0;
+        sub_823179E8(*reinterpret_cast<void**>(p + 0x2a4), g_Unknown830A5BE0);
+        sub_823178D0(*reinterpret_cast<void**>(p + 0x2a4), g_Unknown830A5BE0);
+        typedef void (*tSlot28C)(void* pThis, int nA, int nB, int nC);
+        (*reinterpret_cast<tSlot28C**>(pThisV))[0x28c / 4](pThisV, 0xb, 1, 1);
+    }
+    void* pBody = *reinterpret_cast<void**>(p + 0x2a4);
+    if (pBody != 0)
+    {
+        sub_82987B18(pBody);
+        sub_8298B348(*reinterpret_cast<void**>(p + 0x2a4), p + 0x638);
+        sub_82981920(aResult, g_pUnknown82DE3EEC, *reinterpret_cast<void**>(p + 0x2a4));
+        sub_82981678(g_pUnknown82DE3EEC, *reinterpret_cast<void**>(p + 0x2a4), 1);
+        sub_8298B688(*reinterpret_cast<void**>(p + 0x2a4), p + 0x638);
+        sub_82987B38(*reinterpret_cast<void**>(p + 0x2a4));
+    }
+    typedef void (*tSlotVec)(void* pThis, const void* pVec);
+    (*reinterpret_cast<tSlotVec**>(pThisV))[0x174 / 4](pThisV, g_Unknown8306F480);
+    (*reinterpret_cast<tSlotVec**>(pThisV))[0x17c / 4](pThisV, g_Unknown8306F480);
+}
 
 // retail 825218A8 (vtable +0x34)
 void cHingedProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
@@ -256,4 +317,38 @@ void ConsoleCmd_dingdong(void* /*pObject*/, wchar_t* /*pArgs*/)
         *((unsigned char*)pProp + 0x8E0) = 1;
         pProp->RotToMax();
     }
+}
+
+// retail 825204D8 PROVISIONAL name: script method exposure list of cHingedProp (strings RotToMax/RotToMin/RotFree/DingDong
+// + the state queries, all pushed onto the table's member list at +0x0C). The IsIn* targets are stand-ins named after
+// their retail address.
+// 4-byte member pointer of this single-inheritance class widened to the 8-byte (function, adjustor = 0) payload.
+template <class M>
+static __int64 OwnPayload(M pMethod)
+{
+    union { M m_pMethod; __int64 m_nPayload; } u;
+    u.m_nPayload = 0;
+    u.m_pMethod = pMethod;
+    return u.m_nPayload;
+}
+
+struct cExposedTarget_8252DE50 : cExposedBaseA, cExposedBaseB { bool IsInMinState(); }; // retail 8252DE50
+struct cExposedTarget_8252DF88 : cExposedBaseA, cExposedBaseB { bool IsInMaxState(); }; // retail 8252DF88
+struct cExposedTarget_8252DC60 : cExposedBaseA, cExposedBaseB { bool IsInRotatingToMinState(); }; // retail 8252DC60
+struct cExposedTarget_8252DD48 : cExposedBaseA, cExposedBaseB { bool IsInRotatingToMaxState(); }; // retail 8252DD48
+struct cExposedTarget_8252DE78 : cExposedBaseA, cExposedBaseB { bool IsInRotatingFreeState(); }; // retail 8252DE78
+struct cExposedTarget_8252DFA8 : cExposedBaseA, cExposedBaseB { bool IsInBrokenOffState(); }; // retail 8252DFA8
+
+void cHingedProp::ExposeMethods_825204D8(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"RotToMax", OwnPayload(&cHingedProp::RotToMax)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"RotToMin", OwnPayload(&cHingedProp::RotToMin)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"RotFree", OwnPayload(&cHingedProp::RotFree)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"DingDong", OwnPayload(&cHingedProp::DingDong)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInMinState", MethodPayload(&cExposedTarget_8252DE50::IsInMinState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInMaxState", MethodPayload(&cExposedTarget_8252DF88::IsInMaxState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInRotatingToMinState", MethodPayload(&cExposedTarget_8252DC60::IsInRotatingToMinState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInRotatingToMaxState", MethodPayload(&cExposedTarget_8252DD48::IsInRotatingToMaxState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInRotatingFreeState", MethodPayload(&cExposedTarget_8252DE78::IsInRotatingFreeState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DFA8::IsInBrokenOffState)));
 }

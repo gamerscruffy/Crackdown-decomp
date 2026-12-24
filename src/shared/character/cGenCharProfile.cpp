@@ -57,6 +57,29 @@ static float ReadLittleEndianFloat(const void* pData)
 }
 
 // retail 822C3560
+// ---- destructor body (retail 822C34C0) ----
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_82710028(void* pId);                 // retail 82710028 (RWS::CEventId::~CEventId)
+extern void sub_82398E60(void* pThis);               // retail 82398E60 (cNonGameBase::~cNonGameBase)
+extern char Vtbl_8208D588[]; // retail 8208D588
+extern char Vtbl_8208D68C[]; // retail 8208D68C
+extern char Vtbl_8208D6A4[]; // retail 8208D6A4
+extern char Vtbl_8208D6BC[]; // retail 8208D6BC
+extern char Vtbl_8208D6C4[]; // retail 8208D6C4
+
+void Dtor_822C34C0(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_8208D588;
+    *(char**)(p + 0x18) = Vtbl_8208D68C;
+    *(char**)(p + 0x20) = Vtbl_8208D6A4;
+    *(char**)(p + 0x34) = Vtbl_8208D6BC;
+    *(char**)(p + 0x40) = Vtbl_8208D6C4;
+    sub_827101E0(p + 0x18, p + 0x100);
+    sub_82710028(p + 0x100);
+    sub_82398E60(pThis);
+}
+
 void cGenCharProfile::HandleAttributes(const RWS::CAttributePacket& attr)
 {
     char* p = (char*)this;

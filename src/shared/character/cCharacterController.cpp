@@ -8,6 +8,26 @@ extern Fun_Runtime::Vec3 g_vUnknown8306F4A0; // retail 8306F4A0 PROVISIONAL name
 extern void sub_822A7970(void* pSub);  // retail 822A7970
 extern void sub_82297D10(void* pSub);  // retail 82297D10
 
+extern void sub_822A8BC8(void* pThis, int nFlag); // retail 822A8BC8 (base dtor body)
+extern void sub_82987B38(void* pObj);             // retail 82987B38 (releases a member object)
+extern char g_vtbl_8207B734[];                    // retail 8207B734 (empty list-node vtable)
+extern char g_vtbl_820E5958[];                    // retail 820E5958 (pooled-object vtable)
+
+// retail 822A7810 (PROVISIONAL name): controller dtor body - base dtor, releases the +0x3E0/+0x3E4 members, unlinks the +0x1C0 list node.
+void sub_822A7810(char* p)
+{
+    sub_822A8BC8(p, 1);
+    sub_82987B38(*(void**)(p + 0x3E0));
+    sub_82987B38(*(void**)(p + 0x3E4));
+    *(void**)(p + 0x1C0) = g_vtbl_8207B734;
+    if (*(int*)(p + 0x1CC) != 0)
+    {
+        *(int*)(*(int*)(p + 0x1C8) + 4) = *(int*)(p + 0x1C4);
+        *(int*)(*(int*)(p + 0x1C4) + 8) = *(int*)(p + 0x1C8);
+    }
+    *(void**)(p + 0x1C0) = g_vtbl_820E5958;
+}
+
 // retail 822A7890 (PROVISIONAL name): resets the controller state, storing the two arguments at +0x200/+0x204.
 void sub_822A7890(char* p, int nUnused, int nA, int nB)
 {

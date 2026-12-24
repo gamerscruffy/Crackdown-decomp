@@ -38,6 +38,76 @@ cStrengthSkillProfile::~cStrengthSkillProfile() // retail 822C6758
     UnLinkMsg(m_Msg11C);
 }
 
+extern float g_afUnknown82BAE734[]; // retail 82BAE734 (float table; [4] = 82BAE744, [5] = 82BAE748)
+extern float g_fUnknown82BA8634;    // retail 82BA8634
+extern int g_nRetOk_82E508B8;       // retail 82E508B8
+
+// retail 822C6820 - PROVISIONAL name: resets the profile's tunables to their defaults (r3 = result slot that receives 82E508B8, r4 = the profile). Fills the 0x150 / 0x2B8 float tables, the 0x318 / 0x330 / 0x348 columns and the packed flag bytes at +0x378 / +0x379.
+void sub_822C6820(int* pResult, cStrengthSkillProfile* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    unsigned char b379 = *reinterpret_cast<unsigned char*>(p + 0x379);
+    unsigned char b378 = *reinterpret_cast<unsigned char*>(p + 0x378);
+    float fZero = g_afUnknown82BAE734[4];
+    *reinterpret_cast<float*>(p + 0x124) = fZero;
+    *reinterpret_cast<float*>(p + 0x128) = fZero;
+    *reinterpret_cast<float*>(p + 0x12C) = fZero;
+    *reinterpret_cast<float*>(p + 0x130) = fZero;
+    *reinterpret_cast<float*>(p + 0x134) = 2.0f;
+    *reinterpret_cast<float*>(p + 0x138) = fZero;
+    *reinterpret_cast<unsigned char*>(p + 0x379) = b379 & 0xDF;
+    *reinterpret_cast<unsigned char*>(p + 0x379) = b379 & 0x9F;
+    *reinterpret_cast<int*>(p + 0x13C) = *reinterpret_cast<int*>(&g_afUnknown82BAE734[0]);
+    *reinterpret_cast<unsigned char*>(p + 0x379) = b379 & 0x1F;
+    *reinterpret_cast<int*>(p + 0x140) = *reinterpret_cast<int*>(&g_afUnknown82BAE734[0]);
+    *reinterpret_cast<unsigned char*>(p + 0x378) = b378 & 0xFE;
+    *reinterpret_cast<int*>(p + 0x144) = *reinterpret_cast<int*>(&g_afUnknown82BAE734[0]);
+    *reinterpret_cast<unsigned char*>(p + 0x378) = b378 & 0xFC;
+    *reinterpret_cast<int*>(p + 0x148) = *reinterpret_cast<int*>(&g_afUnknown82BAE734[0]);
+    *reinterpret_cast<float*>(p + 0x308) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x30C) = 0.0f;
+    *reinterpret_cast<unsigned char*>(p + 0x378) = b378 & 0xF8;
+    *reinterpret_cast<int*>(p + 0x14C) = *reinterpret_cast<int*>(&g_afUnknown82BAE734[0]);
+    char* pTable = p + 0x150;
+    char* pCol = p + 0x2CC;
+    for (int i = 5; i != 0; --i)
+    {
+        float* f = reinterpret_cast<float*>(pTable);
+        f[0x3C] = fZero; f[0] = fZero; f[0x1E] = fZero;
+        f[0x3D] = fZero; f[1] = fZero; f[0x1F] = fZero;
+        f[0x3E] = fZero; f[2] = fZero; f[0x20] = fZero;
+        f[0x3F] = fZero; f[3] = fZero; f[0x21] = fZero;
+        f[0x40] = fZero; f[4] = fZero; f[0x22] = fZero;
+        f[0x41] = fZero; f[5] = fZero; f[0x23] = fZero;
+        pTable += 0x18;
+        float* c = reinterpret_cast<float*>(pCol);
+        c[-5] = fZero; c[0] = fZero; c[5] = fZero; c[10] = fZero;
+        pCol += 4;
+    }
+    *reinterpret_cast<float*>(p + 0x310) = g_afUnknown82BAE734[5];
+    *reinterpret_cast<float*>(p + 0x314) = g_afUnknown82BAE734[5];
+    float fScale = g_fUnknown82BA8634;
+    char* pRow = p + 0x330;
+    for (int i = 6; i != 0; --i)
+    {
+        float* r = reinterpret_cast<float*>(pRow);
+        r[-6] = 5.0f;
+        r[0] = fScale;
+        r[6] = 100.0f;
+        pRow += 4;
+    }
+    *reinterpret_cast<float*>(p + 0x360) = fZero;
+    *reinterpret_cast<float*>(p + 0x364) = fZero;
+    *reinterpret_cast<float*>(p + 0x368) = fZero;
+    *reinterpret_cast<short*>(p + 0x370) = 300;
+    *reinterpret_cast<short*>(p + 0x372) = 300;
+    *reinterpret_cast<short*>(p + 0x374) = 0;
+    *reinterpret_cast<unsigned char*>(p + 0x378) = *reinterpret_cast<unsigned char*>(p + 0x378) & 7;
+    *reinterpret_cast<short*>(p + 0x376) = 100;
+    *reinterpret_cast<int*>(p + 0x36C) = 0;
+    *pResult = g_nRetOk_82E508B8;
+}
+
 void cStrengthSkillProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 822C6A40
 {
     RWS::CAttributeCursor cursor;

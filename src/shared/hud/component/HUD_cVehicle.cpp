@@ -164,3 +164,168 @@ void HUD_cVehicle_UpdateVisibility_823E68F8(char* pThis)
         }
     }
 }
+
+// ---- scalar deleting destructors of the vehicle HUD sub-element classes (retail 823E73D8 / 823E7968 / 823E7D98) ----
+// Evidence: docs/BLOCKED.md HUD_cVehicle dtor chain; same shape as HUD_cEnforcerRating_DeletingDtor_823EF050.
+struct sHUDElementBase;
+extern void DtorBodyVT7BD8(unsigned* p);                            // retail 82404800
+extern void HUDElementBase_Term_823D6078(sHUDElementBase* pThis);   // retail 823D6078
+extern void sub_821FF1D0(void* pVector);                            // retail 821FF1D0 (vector dtor)
+extern int LinearHelper_823D57E0(int);                              // retail 823D57E0
+extern char Vtbl_820A7B4C[];                                        // retail 820A7B4C (HUD element base vtable)
+extern char Vtbl_820A7C1C[];                                        // retail 820A7C1C
+extern char Vtbl_820A7BC8[];                                        // retail 820A7BC8
+
+// PROVISIONAL name
+char* HUD_cVehicle_DeletingDtor_823E73D8(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x370;
+    *(char**)pSub = Vtbl_820A7C1C;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x20));
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    LinearHelper_823D57E0((int)(pThis + 0x2C4));
+    *(char**)(pThis + 0x178) = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x178 + 0x18);
+    *(char**)(pThis + 0x2C) = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x2C + 0x18);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// PROVISIONAL name
+char* HUD_cVehicle_DeletingDtor_823E7968(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x420;
+    *(char**)pSub = Vtbl_820A7C1C;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x20));
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    LinearHelper_823D57E0((int)(pThis + 0x370));
+    LinearHelper_823D57E0((int)(pThis + 0x2C4));
+    *(char**)(pThis + 0x178) = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x178 + 0x18);
+    *(char**)(pThis + 0x2C) = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x2C + 0x18);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// PROVISIONAL name
+char* HUD_cVehicle_DeletingDtor_823E7D98(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x150;
+    *(char**)pSub = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// ---- retail 823E7A18 / 823E8148 ----
+extern const wchar_t* sub_82381F28(int nStringId);                       // cLocalisedString::GetString
+extern void sub_82382308(void* pOut, const wchar_t* pFmt, int nValue);   // cString::Format
+extern void sub_8213C1C0(char* pDst, void* pSrc, int nPos, int nLen);    // basic_string::assign
+extern void sub_82380BC0(void* pBlock, void* pData, int nFlag);          // cMemoryBlock::cMemoryBlock(void*)
+extern void sub_82380C78(void* pBlock);                                  // cMemoryBlock::Deallocate
+
+// retail 823E7A18 (PROVISIONAL name): speed-style segmented gauge. Enables up to four coloured segments (stride 0x18 from +0x118)
+// from fValue / vehicle max, then sets the "%d" text at +0x354.
+void HUD_cVehicle_UpdateSegments_823E7A18(char* pThis, float fValue)
+{
+    char* pVehicle = HUD_GetTrackedVehicle_823E87D0();
+    float fMax = pVehicle ? *(float*)(*(char**)(pVehicle + 0x11E0) + 0x8C) : 1.0f;
+    float fRatio = fValue / fMax;
+
+    static const unsigned aCount[4] = { 3, 1, 1, 1 };
+    float aColour[12] = {
+        0.06f, 0.8f, 0.04f,
+        0.98f, 0.98f, 0.05f,
+        0.99f, 0.68f, 0.0f,
+        0.91f, 0.04f, 0.0f
+    };
+
+    unsigned nFirst = 1;
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        unsigned nStart = nFirst;
+        nFirst += aCount[i];
+        float fLo = ((float)nStart - 0.5f) * 0.1254902f;
+        float fHi = ((float)(nFirst - 1) + 0.5f) * 0.1254902f;
+        char* pSeg = pThis + 0x2C + i * 0x18;
+        if (fRatio < fLo)
+        {
+            *(char*)(pThis + 0x118 + i * 0x18) = 0;
+        }
+        else
+        {
+            if (fLo < 0.0f)
+                fLo = 0.0f;
+            if (fRatio < fHi)
+                fHi = fRatio;
+            *(float*)(pSeg + 0xF0) = fLo;
+            *(char*)(pSeg + 0xEC) = 1;
+            if (fLo < 0.001f)
+                *(float*)(pSeg + 0xF0) = 0.001f;
+            *(float*)(pSeg + 0xF4) = fHi;
+            *(float*)(pSeg + 0xF8) = aColour[i * 3];
+            *(float*)(pSeg + 0xFC) = aColour[i * 3 + 1];
+            *(float*)(pSeg + 0x100) = aColour[i * 3 + 2];
+        }
+    }
+
+    int nShown = (int)fValue;
+    char aStr[0x20];
+    sub_82382308(aStr, sub_82381F28(0xA9), nShown);
+    sub_8213C1C0(pThis + 0x354, aStr, 0, -1);
+    if (*(unsigned*)(aStr + 0x18) >= 8 && *(void**)(aStr + 4) != 0)
+    {
+        char aBlock[0x10];
+        sub_82380BC0(aBlock, *(void**)(aStr + 4), 0);
+        sub_82380C78(aBlock);
+    }
+}
+
+extern void sub_823D2538(char* pObj, int n, float fA, float fRatio, int, int, char* pTimer);   // retail 823D2538 (arity as in HUD_cSkill.cpp)
+extern char HUD_GetVehicleSubLevel_823E8960();
+extern bool HUD_GetVehicleSubFlag_823E89D0();
+extern void* HUD_cGlobalConfig_GetInstance();
+
+// retail 823E8148 (PROVISIONAL name): picks a gauge colour band from the vehicle sub-object level/flag and applies it to the element at +0x3C
+void HUD_cVehicle_UpdateSubBand_823E8148(char* pThis)
+{
+    if (HUD_GetVehicleSubLevel_823E8960() == 0)
+    {
+        *(char*)(pThis + 0x48) = 0;
+        return;
+    }
+    *(char*)(pThis + 0x48) = 1;
+    float fCentre = 0.0784313753247261f;
+    if (HUD_GetVehicleSubFlag_823E89D0())
+    {
+        fCentre = 0.3137255012989044f;
+    }
+    else
+    {
+        switch (HUD_GetVehicleSubLevel_823E8960())
+        {
+        case 2: fCentre = 0.3921568691730499f; break;
+        case 3: fCentre = 0.1568627506494522f; break;
+        case 4: fCentre = 0.4705882668495178f; break;
+        case 5: fCentre = 0.2352941334247589f; break;
+        case 6: fCentre = 0.5490196347236633f; break;
+        }
+    }
+    HUD_cGlobalConfig_GetInstance();
+    float aVec[3] = { 0.21960784494876862f, 0.21960784494876862f, 0.6078431606292725f };
+    sub_823D2538(pThis + 0x3C, 0, fCentre - 0.03921568766236305f, fCentre + 0.03921568766236305f, 0, 0, (char*)aVec);
+}

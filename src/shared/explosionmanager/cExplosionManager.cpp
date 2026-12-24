@@ -8,6 +8,7 @@
 #include "cExplosionLevelInfo.h"
 #include "cExplosionManager.h"
 #include "cExplosionEffect.h"
+#include "cExplosionEffectManager.h"
 #include "rws/attributes.h"
 #include "rwlegacy/src/plcore/bastream.h"
 #include "ai/cInfo.h"
@@ -89,5 +90,77 @@ void cExplosionManager::HandleAttributes(const RWS::CAttributePacket& attr) // r
         }
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
+    }
+}
+
+extern void sub_82398B10(void* pThis); // retail 82398B10 (cNonGameBase persistence cost sum), declared only
+
+// retail 82374298 - PROVISIONAL name: cExplosionManager's contribution to the persistence cost sum. Runs the cNonGameBase part (82398B10), then adds to the double at +0x38 (bumping the ushort counter at +0x4A once per term) the words at +0x120 / +0x124, the effect manager checksum (82373288 on +0x130), the word at +0xCC, a per-node sum of the fields of every item in the circular list whose sentinel is at +0xC8 (next at +0, item at +8), the element count of the pointer array at +0xD0 (end pointer at +0xD0, elements from +0xE0), and a per-element float sum of each non-null element.
+void sub_82374298(cExplosionManager* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    sub_82398B10(pThis);
+    *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
+    double dTotal = static_cast<double>(*reinterpret_cast<unsigned int*>(p + 0x120)) + *reinterpret_cast<double*>(p + 0x38);
+    *reinterpret_cast<double*>(p + 0x38) = dTotal;
+    *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
+    dTotal = static_cast<double>(*reinterpret_cast<unsigned int*>(p + 0x124)) + dTotal;
+    *reinterpret_cast<double*>(p + 0x38) = dTotal;
+    // ORIGINAL BUG: 0x130 is used here although cExplosionEffectManager is documented at +0x170
+    dTotal = static_cast<double>(reinterpret_cast<ExplosionManager::cExplosionEffectManager*>(p + 0x130)->RetChecksum()) + *reinterpret_cast<double*>(p + 0x38);
+    *reinterpret_cast<double*>(p + 0x38) = dTotal;
+    *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
+    *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
+    *reinterpret_cast<double*>(p + 0x38) = static_cast<double>(*reinterpret_cast<unsigned int*>(p + 0xCC)) + dTotal;
+
+    int* pNode = **reinterpret_cast<int***>(p + 0xC8);
+    if (*reinterpret_cast<int**>(p + 0xC8) != pNode)
+    {
+        do
+        {
+            char* pItem = reinterpret_cast<char*>(pNode[2]);
+            if (pItem != 0)
+            {
+                unsigned char b1 = *reinterpret_cast<unsigned char*>(pItem + 0xD4);
+                unsigned char b2 = *reinterpret_cast<unsigned char*>(pItem + 0xD3);
+                unsigned short u1 = *reinterpret_cast<unsigned short*>(pItem + 0xD0);
+                unsigned int u2 = *reinterpret_cast<unsigned int*>(pItem + 0xC8);
+                unsigned int u3 = *reinterpret_cast<unsigned int*>(pItem + 0xC4);
+                *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
+                float fSum = static_cast<float>(b1) + static_cast<float>(b2) + static_cast<float>(u1) + static_cast<float>(u2) + static_cast<float>(u3);
+                *reinterpret_cast<double*>(p + 0x38) = static_cast<double>(fSum) + *reinterpret_cast<double*>(p + 0x38);
+            }
+            pNode = reinterpret_cast<int*>(*pNode);
+        } while (*reinterpret_cast<int**>(p + 0xC8) != pNode);
+    }
+
+    int* pEnd = reinterpret_cast<int*>(p + 0xD0);
+    int* pElem = reinterpret_cast<int*>(p + 0xE0);
+    *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
+    *reinterpret_cast<double*>(p + 0x38) =
+        static_cast<double>(static_cast<unsigned int>((*pEnd - reinterpret_cast<int>(pEnd) - 0x10) >> 2)) + *reinterpret_cast<double*>(p + 0x38);
+    if (pElem != reinterpret_cast<int*>(*pEnd))
+    {
+        do
+        {
+            char* pEl = reinterpret_cast<char*>(*pElem);
+            if (pEl != 0)
+            {
+                int n3C = *reinterpret_cast<int*>(pEl + 0x3C);
+                float f38 = *reinterpret_cast<float*>(pEl + 0x38);
+                unsigned int n18 = *reinterpret_cast<unsigned int*>(pEl + 0x18);
+                float f34 = *reinterpret_cast<float*>(pEl + 0x34);
+                float f30 = *reinterpret_cast<float*>(pEl + 0x30);
+                float f2C = *reinterpret_cast<float*>(pEl + 0x2C);
+                float f28 = *reinterpret_cast<float*>(pEl + 0x28);
+                float f24 = *reinterpret_cast<float*>(pEl + 0x24);
+                float f20 = *reinterpret_cast<float*>(pEl + 0x20);
+                float f1C = *reinterpret_cast<float*>(pEl + 0x1C);
+                *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
+                float fSum = static_cast<float>(static_cast<long long>(n3C)) + static_cast<float>(n18) + f38 + f34 + f30 + f2C + f28 + f24 + f20 + f1C;
+                *reinterpret_cast<double*>(p + 0x38) = static_cast<double>(fSum) + *reinterpret_cast<double*>(p + 0x38);
+            }
+            ++pElem;
+        } while (pElem != reinterpret_cast<int*>(*pEnd));
     }
 }

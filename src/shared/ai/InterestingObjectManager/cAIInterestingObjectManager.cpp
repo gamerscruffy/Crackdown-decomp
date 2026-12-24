@@ -108,3 +108,48 @@ cAIInterestingObjectManager* cAIInterestingObjectManager_Ctor_821FB308(char* pTh
     p[0x91] = (int)pRand;
     return (cAIInterestingObjectManager*)pThis;
 }
+
+// ---- raw-offset destructor body (retail 821FB518, called by DeletingDtor_821FB4B0) ----
+extern void* g_pRandManager_82DE2648; // PROVISIONAL name (cRandManager singleton)
+extern void sub_821FBF20();
+extern void sub_823781C0(void* pRandMgr, void* pGen);
+extern void sub_8239B8B0(void* pThis);
+extern void sub_821FDBF8(void* pThis);
+extern void sub_8234E560(void* pThis);
+extern void sub_821398F8(void* pList);
+extern void sub_8255CF80(void* pThis);
+
+void sub_821FB518(void* pObj)
+{
+    int* p = (int*)pObj;
+    p[0] = (int)Glob_82082ED4;
+    p[5] = (int)Glob_8207C2F0;
+    cAIInterestingObjectManager::ms_pInstance = 0;
+    sub_821FBF20();
+    void* pRand = (void*)p[0x91];
+    if (pRand != 0)
+    {
+        sub_823781C0(g_pRandManager_82DE2648, pRand);
+        Fun_Runtime::cMemoryBlock block(pRand, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+        p[0x91] = 0;
+    }
+    int* pPool = p + 0x94;
+    int* pEntry = p + 0x2EC;
+    for (int n = 0xF; n >= 0; --n)
+    {
+        pEntry -= 5;
+        sub_8239B8B0(pEntry);
+    }
+    pPool[0] = (int)Glob_82082FB0;
+    sub_821FDBF8(pPool);
+    sub_8234E560(pPool);
+    sub_821398F8(p + 0x8C);
+    if (p[0x8D] != 0)
+    {
+        Fun_Runtime::cMemoryBlock block((void*)p[0x8D],Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    p[0x8D] = 0;
+    sub_8255CF80(p);
+}

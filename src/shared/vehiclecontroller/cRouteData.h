@@ -13,6 +13,7 @@ public:
     Fun_Runtime::Vec3 RetPoint(int nIndex) const;                    // retail 82598EE8 (PROVISIONAL name)
     float RetSlope(int nIndex) const;                                // retail 82599218 (PROVISIONAL name)
     float RetLateralSlope(int nIndex) const;                         // retail 825992A8 (PROVISIONAL name)
+    void RetTurnTerms(int nIndex, float* pfOutA, float* pfOutB) const; // retail 82599370 (PROVISIONAL name)
     void DebugFormatPointIndices() const;                            // retail 825994D8 (PROVISIONAL name)
     Fun_Runtime::Vec3 RetDirection(int nIndex, int nOffset) const;   // retail 82599120 (PROVISIONAL name)
 

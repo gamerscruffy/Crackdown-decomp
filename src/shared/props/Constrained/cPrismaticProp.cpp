@@ -6,6 +6,10 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "cPrismaticProp.h"
+#include "fundamental/Matrix.h"
+#include "script/exposure/cFunctorFactory.h"
+#include "script/ExposedStandIns.h"
+#include "fundamental/FunctorFactories.h"
 
 class cPrismaticProp
 {
@@ -15,6 +19,9 @@ public:
     void ReleaseConstraintInstance(); // retail 82524F20 PROVISIONAL name
     void CreateConstraintInstance(); // retail 82524BA8 PROVISIONAL name
     void SetupConstraintInstance(const float* pVec); // retail 82524E20 PROVISIONAL name
+    void DisableConstraint(); // retail 82524CA8 PROVISIONAL name
+    bool IsAtSlidePosition(float fTarget); // retail 82524FA8 PROVISIONAL name
+    void ApplyScaledOffset(); // retail 82525130 PROVISIONAL name
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82523310
     cPrismaticProp(const RWS::CAttributePacket& attr); // retail 825251D0
@@ -27,6 +34,7 @@ public: // script methods
     void SlideToMax(); // retail 82524490
     void SlideToMin(); // retail 82524528
     void SlideFree(); // retail 825245C0
+    static void ExposeMethods_825236B8(cScriptMethodTable* pTable); // retail 825236B8
 };
 
 extern void ShutdownObject(unsigned* p); // retail 825183A8
@@ -222,6 +230,64 @@ void cPrismaticProp::CreateConstraintInstance()
     sub_82989808(*reinterpret_cast<void**>(pThis + 0x2A4), bFlag != 0 ? 6 : 1, 1, 0);
 }
 
+extern void sub_82980870(void* pBuf, void* pCtx);
+extern void sub_823179E8(void* pBody, void* pArg);
+extern void sub_823178D0(void* pBody, void* pArg);
+extern void sub_82987B18(void* pBody);
+extern void sub_8298B348(void* pBody, void* pArg);
+extern void sub_82981920(void* pBuf, void* pCtx, void* pBody);
+extern void sub_82981678(void* pCtx, void* pBody, int nFlag);
+extern void sub_8298B688(void* pBody, void* pArg);
+extern void sub_82987B38(void* pBody);
+extern char g_Unknown830A5BE0[];
+extern char g_Unknown8306F480[];
+
+// retail 82524CA8 PROVISIONAL name: tears down the constraint instance at +0x904 (flush via 82980870 when its +8 is set, drop a reference, clear), re-applies state 0xB/0xE through virtual 0x28C, then re-registers the physics body at +0x2A4 and calls virtual 0x174/0x17C with 8306F480
+void cPrismaticProp::DisableConstraint()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pCtx = g_pUnknown82DE3EEC;
+    char* pInst = *reinterpret_cast<char**>(pThis + 0x904);
+    if (pInst != 0)
+    {
+        char buf[0x30];
+        if (*reinterpret_cast<int*>(pInst + 8) != 0)
+            sub_82980870(buf, pCtx);
+        pInst = *reinterpret_cast<char**>(pThis + 0x904);
+        if (*reinterpret_cast<unsigned short*>(pInst + 4) != 0)
+        {
+            short nRef = static_cast<short>(*reinterpret_cast<short*>(pInst + 6) - 1);
+            *reinterpret_cast<short*>(pInst + 6) = nRef;
+            if (nRef == 0)
+            {
+                typedef void (*tDtor)(void*, int);
+                (*reinterpret_cast<tDtor**>(pInst))[0](pInst, 1);
+            }
+        }
+        *reinterpret_cast<void**>(pThis + 0x904) = 0;
+        sub_823179E8(*reinterpret_cast<void**>(pThis + 0x2A4), g_Unknown830A5BE0);
+        sub_823178D0(*reinterpret_cast<void**>(pThis + 0x2A4), g_Unknown830A5BE0);
+        int nMode = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x98) + 0x200);
+        typedef void (*tSetMode)(void*, int, int, int);
+        (*reinterpret_cast<tSetMode**>(pThis))[0x28C / 4](pThis, nMode == 2 ? 0xB : 0xE, 1, 1);
+    }
+    char* pBody = *reinterpret_cast<char**>(pThis + 0x2A4);
+    if (pBody != 0)
+    {
+        char buf[0x30];
+        sub_82987B18(pBody);
+        sub_8298B348(*reinterpret_cast<void**>(pThis + 0x2A4), pThis + 0x638);
+        sub_82981920(buf, pCtx, *reinterpret_cast<void**>(pThis + 0x2A4));
+        sub_82981678(pCtx, *reinterpret_cast<void**>(pThis + 0x2A4), 1);
+        sub_8298B688(*reinterpret_cast<void**>(pThis + 0x2A4), pThis + 0x638);
+        sub_82987B38(*reinterpret_cast<void**>(pThis + 0x2A4));
+    }
+    typedef void (*tVirtArg)(void*, void*);
+    (*reinterpret_cast<tVirtArg**>(pThis))[0x174 / 4](pThis, g_Unknown8306F480);
+    (*reinterpret_cast<tVirtArg**>(pThis))[0x17C / 4](pThis, g_Unknown8306F480);
+    sub_82989808(*reinterpret_cast<void**>(pThis + 0x2A4), 1, 1, 0);
+}
+
 extern void sub_82989568(float fArg);
 extern void* sub_82523AA8(float fMin, float fMax, void* pHandle, void* pBody, float* pVec);
 extern void sub_829848E8(void* pCtx);
@@ -281,6 +347,41 @@ void cPrismaticProp::ReleaseConstraintInstance()
     }
 }
 
+extern float g_Unknown820722CC;
+extern float g_Unknown820EDA18;
+
+// retail 82524FA8 PROVISIONAL name: true when |dot(slide axis (+0x8E0), virtual-0xC position of +0x20 minus the origin at +0x8C0) - fTarget| <= 0.1
+bool cPrismaticProp::IsAtSlidePosition(float fTarget)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    typedef const float* (*tGetPos)(void*);
+    void* pSub = pThis + 0x20;
+    const float* pPos = (*reinterpret_cast<tGetPos**>(pSub))[0xC / 4](pSub);
+    const float* pOrigin = reinterpret_cast<const float*>(pThis + 0x8C0);
+    const float* pAxis = reinterpret_cast<const float*>(pThis + 0x8E0);
+    float d = pAxis[0] * (pPos[0] - pOrigin[0]) + pAxis[1] * (pPos[1] - pOrigin[1]) + pAxis[2] * (pPos[2] - pOrigin[2]);
+    float fDiff = d - fTarget;
+    if (fDiff < 0.0f)
+        fDiff = -fDiff;
+    return fDiff <= g_Unknown820EDA18;
+}
+
+extern void sub_8213C980(void* pDst, const void* pSrc);
+
+// retail 82525130 PROVISIONAL name: copies the matrix at +0x880, pre-translates it by the vec at +0x860 scaled by the prototype float +0x2B4, and passes it to virtual 0xAC
+void cPrismaticProp::ApplyScaledOffset()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    Fun_Runtime::Mtx mtx;
+    sub_8213C980(&mtx, pThis + 0x880);
+    float fScale = *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x98) + 0x2B4);
+    const float* pSrc = reinterpret_cast<const float*>(pThis + 0x860);
+    Fun_Runtime::Vec3 vec(pSrc[0] * fScale, pSrc[1] * fScale, pSrc[2] * fScale);
+    mtx.TranslatePre(vec);
+    typedef void (*tVirtMtx)(void*, void*);
+    (*reinterpret_cast<tVirtMtx**>(pThis))[0xAC / 4](pThis, &mtx);
+}
+
 // retail 82527898: console command "slidetomax".
 void ConsoleCmd_slidetomax(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
@@ -330,4 +431,35 @@ void ConsoleCmd_slidefree(void* /*pObject*/, wchar_t* /*pArgs*/)
     {
         pProp->SlideFree();
     }
+}
+
+// retail 825236B8 PROVISIONAL name: script method exposure list of cPrismaticProp (SlideToMax/SlideToMin/SlideFree + the
+// state queries, pushed onto the table's member list at +0x0C). IsIn* targets are stand-ins named after retail address.
+// 4-byte member pointer of this single-inheritance class widened to the 8-byte (function, adjustor = 0) payload.
+template <class M>
+static __int64 OwnPayload(M pMethod)
+{
+    union { M m_pMethod; __int64 m_nPayload; } u;
+    u.m_nPayload = 0;
+    u.m_pMethod = pMethod;
+    return u.m_nPayload;
+}
+
+struct cExposedTarget_8252DD48 : cExposedBaseA, cExposedBaseB { bool IsInMinState(); }; // retail 8252DD48
+struct cExposedTarget_8252DE78 : cExposedBaseA, cExposedBaseB { bool IsInMaxState(); }; // retail 8252DE78
+struct cExposedTarget_8252DFA8 : cExposedBaseA, cExposedBaseB { bool IsInSlidingToMinState(); }; // retail 8252DFA8
+struct cExposedTarget_8252DCA8 : cExposedBaseA, cExposedBaseB { bool IsInSlidingToMaxState(); }; // retail 8252DCA8
+struct cExposedTarget_8252DD68 : cExposedBaseA, cExposedBaseB { bool IsInSlidingFreeState(); }; // retail 8252DD68
+
+void cPrismaticProp::ExposeMethods_825236B8(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"SlideToMax", OwnPayload(&cPrismaticProp::SlideToMax)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"SlideToMin", OwnPayload(&cPrismaticProp::SlideToMin)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"SlideFree", OwnPayload(&cPrismaticProp::SlideFree)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInMinState", MethodPayload(&cExposedTarget_8252DD48::IsInMinState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInMaxState", MethodPayload(&cExposedTarget_8252DE78::IsInMaxState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSlidingToMinState", MethodPayload(&cExposedTarget_8252DFA8::IsInSlidingToMinState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSlidingToMaxState", MethodPayload(&cExposedTarget_8252DCA8::IsInSlidingToMaxState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSlidingFreeState", MethodPayload(&cExposedTarget_8252DD68::IsInSlidingFreeState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DEA8::IsInSpawnDoorState)));
 }

@@ -158,6 +158,16 @@ void cTimeOfDay::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
+extern int g_831A4680;                      // retail 831A4680 (message id)
+extern float sub_8254C568();                  // retail 8254C568 (r3 result consumed as object address; see cRooftopRaceCheckPoint float use)
+extern void sub_825668D8(void* pThis, float fTime);        // retail 825668D8 (cTimeOfDay per-frame update)
+// retail 825651D0: message handler thunk; on the frame message calls the update with (result - 0x18).
+void sub_825651D0(void* pHandler, int* pMsgId)
+{
+    if (*pMsgId == g_831A4680)
+        sub_825668D8((char*)pHandler - 0x18, sub_8254C568()); // handler sits at object+0x18; f1 carries the frame time
+}
+
 // PROVISIONAL class and message names: AIE_TODDAWN / AIE_TODDUSK events (size 0x40) with this object as source; each
 // class only overrides RetScriptTypeRegistration (vtables 820C98E0 / 820C98BC).
 class cTodDawnEvent : public cAIEvent

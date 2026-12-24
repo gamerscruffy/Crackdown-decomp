@@ -7,7 +7,6 @@
 
 extern float g_f8207047C;
 extern bool sub_821AA980(char* pThis);
-extern void sub_821AB710(char* pThis, int nArg);
 extern void sub_821BBC88(void* pObj, int nArg);
 extern bool sub_821A0C90(float fA, float fB, int nA, int nB);
 extern void sub_821B0050(char* pThis);
@@ -44,6 +43,7 @@ extern void sub_8213FE38(void* pEvent, int nType, void* pSource);
 extern char g_AIEventPool_82BACF90[];
 extern char* g_pAIEventMgr_82DE23A4;
 extern void* Vtbl_8207EC6C[];
+extern void* Vtbl_8207EC48[];
 extern void* Vtbl_8207C2F0[];
 extern void* Vtbl_820C49A0[];
 extern void sub_824D22A0(void* pVehicle, void* pParams);
@@ -253,6 +253,30 @@ int cGenericVehicleAgent_GetStatusCode_821AB420(char* pThis)
     else
         bFast = *reinterpret_cast<float*>(pVehicle + 0xC10) > g_f82C626C0;
     return bFast ? 7 : 0;
+}
+
+// retail 821AB710 PROVISIONAL name: stores state at +0x68 and posts a type 0x75 event (queue limit 0x5DC) carrying the state and the owner's +0x9D8 table entry +0x94
+void cGenericVehicleAgent_SetStateAndPostEvent_821AB710(char* pThis, int nArg)
+{
+    *reinterpret_cast<int*>(pThis + 0x68) = nArg;
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*reinterpret_cast<unsigned int*>(pMgr + 0xA8) < 0x5DC)
+    {
+        int* p = reinterpret_cast<int*>(sub_82140960(g_AIEventPool_82BACF90, 0x4C));
+        if (p)
+        {
+            char* pBrain = *reinterpret_cast<char**>(pThis + 0x98);
+            sub_8213FE38(p, 0x75, pBrain ? pBrain + 0x20 : 0);
+            int nState = *reinterpret_cast<int*>(pThis + 0x68);
+            p[0] = reinterpret_cast<int>(Vtbl_8207EC48);
+            p[5] = reinterpret_cast<int>(Vtbl_8207C2F0);
+            p[7] = reinterpret_cast<int>(Vtbl_820C49A0);
+            p[0x11] = nState;
+            p[0x12] = 0;
+            p[0x10] = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pBrain + 0x9D8) + 0x94);
+        }
+        sub_82140A40(pMgr, p);
+    }
 }
 
 // retail 821ABC30 PROVISIONAL name: true when the vehicle's current table entry is missing or has flag 0x1000
@@ -486,7 +510,7 @@ void cGenericVehicleAgent_Tick_821AFF40(char* pThis)
     char* pCtl = *reinterpret_cast<char**>(pThis + 0x8C);
     if (*reinterpret_cast<unsigned int*>(*reinterpret_cast<char**>(pThis + 0x90) + 8) < 2)
     {
-        sub_821AB710(pThis, 1);
+        cGenericVehicleAgent_SetStateAndPostEvent_821AB710(pThis, 1);
         return;
     }
     sub_821BBC88(*reinterpret_cast<void**>(pThis + 0x84), 0);

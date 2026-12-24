@@ -4,6 +4,9 @@
 #include "physics/vehiclepartnames.h"
 #include "cAIInterestingObjectManager.h"
 #include "cDynamicInterestingObject.h"
+#include "ai/cSpatialQuery.h"
+#include "ai/cAiPlayer.h"
+#include "character/cCharacterInterface.h"
 
 const cScriptTypeRegistration* cDynamicInterestingObject::RetScriptTypeRegistration() const
 {
@@ -39,6 +42,34 @@ cDynamicInterestingObject::cDynamicInterestingObject(cNonGameBase* pObject)
       m_bUnknown5D(false)
 {
     m_nID = cAIInterestingObjectManager::ms_pInstance->NewDynamicID();
+}
+
+// retail 821FD700 / 821FC060 (unmodelled): whether the character may react to this object, and the manager's reaction.
+extern bool sub_821FD700(cDynamicInterestingObject* pObject, cCharacterInterface* pCharacter);
+extern void sub_821FC060(cAIInterestingObjectManager* pManager, cCharacterInterface* pCharacter, cDynamicInterestingObject* pObject);
+
+// retail 821FD5B0 (PROVISIONAL name): walks the characters around the followed object and makes each eligible AI
+// player react until the reacting-character limit is reached.
+void cDynamicInterestingObject::FindReactingCharacters()
+{
+    cSpatialQuery* pQuery = *reinterpret_cast<cSpatialQuery**>(g_pUnknown82DE2368 + 0x1C0);
+    cAIInterestingObjectManager* pManager = cAIInterestingObjectManager::ms_pInstance;
+    float fRange = m_fRange;
+    cSpatialObject* pHit = pQuery->FindAround(static_cast<cNonGameBase*>(m_pObject)->Virtual_B8(), fRange);
+    unsigned short nCount = m_nReactingCharCount;
+    while (pHit != 0 && (m_nMaxReactingChars == 0 || nCount < m_nMaxReactingChars))
+    {
+        if (&g_CharacterTypeTag_82DECB5C == pHit->RetTypeTag() && pHit->m_pCharacter->IsA(*g_pClass_cAiPlayer))
+        {
+            cCharacterInterface* pCharacter = pHit->m_pCharacter;
+            if (sub_821FD700(this, pCharacter))
+            {
+                sub_821FC060(pManager, pCharacter, this);
+                nCount = nCount + 1;
+            }
+        }
+        pHit = pQuery->Next();
+    }
 }
 
 bool cDynamicInterestingObject::IsInRange(cNonGameBase* pObject, float fRangeSq)

@@ -8,6 +8,9 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 #include "ConstrainedPropCommand.h"
+#include "script/exposure/cFunctorFactory.h"
+#include "script/ExposedStandIns.h"
+#include "fundamental/FunctorFactories.h"
 
 class cSpinningProp
 {
@@ -24,6 +27,7 @@ public: // script methods
     void SpinClockWise(); // retail 82526CB0
     void SpinAntiClockWise(); // retail 82526D28
     void SpinFree(); // retail 82526DA0
+    static void ExposeMethods_82526840(cScriptMethodTable* pTable); // retail 82526840
     void ReleaseConstraintInstance(); // retail 82527560 PROVISIONAL name
     void SetupConstraintInstance(float fArg); // retail 82527478 PROVISIONAL name
 };
@@ -109,6 +113,53 @@ extern char* g_pUnknown82DE3EEC;
 extern float g_Unknown82C62BB8[8];
 extern float g_Unknown820722DC;
 extern float g_Unknown820ED650;
+
+extern int sub_82980870(int, int, int); // retail 82980870 (3-arg view shared with LeafAccessors.cpp)
+extern void sub_82987B18(void* pBody);
+extern void sub_82987B38(void* pBody);
+extern void sub_8298B348(void* pBody, void* pListener);
+extern void sub_8298B688(void* pBody, void* pListener);
+extern void sub_82981920(void* pResult, void* pWorld, void* pEntity); // retail 82981920 (remove from world)
+extern void sub_82981678(void* pWorld, void* pEntity, int nFlag);     // retail 82981678 (add to world)
+
+// retail 82527380 (PROVISIONAL free-function form): releases the ref-counted object at +0x888 (virtual +0x28C afterwards),
+// then removes the body at +0x2A4 from the physics world and re-adds it.
+void sub_82527380(void* pThisV)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    char aResult[0x10];
+    char* pRef = *reinterpret_cast<char**>(p + 0x888);
+    if (pRef != 0)
+    {
+        if (*reinterpret_cast<int*>(pRef + 0x8) != 0)
+            sub_82980870((int)aResult, (int)g_pUnknown82DE3EEC, (int)pRef);
+        pRef = *reinterpret_cast<char**>(p + 0x888);
+        if (*reinterpret_cast<unsigned short*>(pRef + 0x4) != 0)
+        {
+            short nRefs = static_cast<short>(*reinterpret_cast<short*>(pRef + 0x6) - 1);
+            *reinterpret_cast<short*>(pRef + 0x6) = nRefs;
+            if (nRefs == 0)
+            {
+                typedef void (*tDelete)(void* pThis, int nFlags);
+                (**reinterpret_cast<tDelete**>(pRef))(pRef, 1);
+            }
+        }
+        typedef void (*tSlot28C)(void* pThis, int nA, int nB, int nC);
+        tSlot28C pfn = (*reinterpret_cast<tSlot28C**>(pThisV))[0x28c / 4];
+        *reinterpret_cast<int*>(p + 0x888) = 0;
+        pfn(pThisV, 0xb, 1, 1);
+    }
+    void* pBody = *reinterpret_cast<void**>(p + 0x2a4);
+    if (pBody != 0)
+    {
+        sub_82987B18(pBody);
+        sub_8298B348(*reinterpret_cast<void**>(p + 0x2a4), p + 0x638);
+        sub_82981920(aResult, g_pUnknown82DE3EEC, *reinterpret_cast<void**>(p + 0x2a4));
+        sub_82981678(g_pUnknown82DE3EEC, *reinterpret_cast<void**>(p + 0x2a4), 1);
+        sub_8298B688(*reinterpret_cast<void**>(p + 0x2a4), p + 0x638);
+        sub_82987B38(*reinterpret_cast<void**>(p + 0x2a4));
+    }
+}
 
 // retail 82527478 PROVISIONAL name: clears the limit floats of the physics body (+0x2A4 -> +0x50), builds the instance at +0x884 from a 0x40-typed pool handle, the prototype (+0x98) value at +0x2B4 and the vec3 at +0x860 (w from 820722DC)
 void cSpinningProp::SetupConstraintInstance(float fArg)
@@ -294,4 +345,32 @@ void ConsoleCmd_spinAnticlockwise(void* /*pObject*/, wchar_t* /*pArgs*/)
     {
         pProp->SpinAntiClockWise();
     }
+}
+
+// 4-byte member pointer of this single-inheritance class widened to the 8-byte (function, adjustor = 0) payload.
+template <class M>
+static __int64 OwnPayload(M pMethod)
+{
+    union { M m_pMethod; __int64 m_nPayload; } u;
+    u.m_nPayload = 0;
+    u.m_pMethod = pMethod;
+    return u.m_nPayload;
+}
+
+// retail 82526840 PROVISIONAL name: script method exposure list of cSpinningProp (SpinClockWise/SpinAntiClockWise/
+// SpinFree + state queries, pushed onto the table's member list at +0x0C). IsIn* targets are address-named stand-ins.
+struct cExposedTarget_8252DC18 : cExposedBaseA, cExposedBaseB { bool IsInSpinningClockWiseState(); }; // retail 8252DC18
+struct cExposedTarget_8252DD20 : cExposedBaseA, cExposedBaseB { bool IsInSpinningAntiClockWiseState(); }; // retail 8252DD20
+struct cExposedTarget_8252DE50 : cExposedBaseA, cExposedBaseB { bool IsInSpinningFreeState(); }; // retail 8252DE50
+struct cExposedTarget_8252DF88 : cExposedBaseA, cExposedBaseB { bool IsInBrokenOffState(); }; // retail 8252DF88
+
+void cSpinningProp::ExposeMethods_82526840(cScriptMethodTable* pTable)
+{
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"SpinClockWise", OwnPayload(&cSpinningProp::SpinClockWise)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"SpinAntiClockWise", OwnPayload(&cSpinningProp::SpinAntiClockWise)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_8236B478((int)"SpinFree", OwnPayload(&cSpinningProp::SpinFree)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSpinningClockWiseState", MethodPayload(&cExposedTarget_8252DC18::IsInSpinningClockWiseState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSpinningAntiClockWiseState", MethodPayload(&cExposedTarget_8252DD20::IsInSpinningAntiClockWiseState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSpinningFreeState", MethodPayload(&cExposedTarget_8252DE50::IsInSpinningFreeState)));
+    pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DF88::IsInBrokenOffState)));
 }

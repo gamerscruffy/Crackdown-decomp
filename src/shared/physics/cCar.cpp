@@ -18,6 +18,7 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82480970 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824C5378 (non-virtual here: the base chain is unmodelled)
 public:
+    void ReceiveRigidBodyProfile(const char* pName); // retail 824C3828 PROVISIONAL name: sends the named "return cRigidBodyProfile*" message, keeps the reply at +0x1960
     void ReceiveCarDamageProfile(const char* pName); // retail 824C3928 PROVISIONAL name: sends the named "return cCarDamageProfile*" message, keeps the reply at +0x1964
     bool EnterPhysicalState(); // retail 824C39D0
 };
@@ -94,6 +95,31 @@ void cCar::HandleAttributes(const RWS::CAttributePacket& attr)
 
 extern bool sub_824C7210(void* pThis);
 extern void sub_824D6EB0(void* pThis);
+
+// retail 824C3828
+void cCar::ReceiveRigidBodyProfile(const char* pName)
+{
+    RWS::CEventId id;
+    id.pEventId = 0;
+    id.m_linked_count = 0;
+    id.m_registered_count = 0;
+    id.Register(pName, "return cRigidBodyProfile*");
+    RWS::CMsg msg(id, 0);
+    msg.nNetCommID = 0;
+    msg.bSendNetworked = 0;
+    RWS::SendMsg(msg);
+    char* p = (char*)this;
+    char* pProfile = (char*)msg.pData;
+    *(void**)(p + 0x1960) = pProfile;
+    *(void**)(p + 0x11E0) = pProfile ? pProfile + 0x360 : 0;
+    *(void**)(p + 0x354) = pProfile;
+    char* pLink = *(char**)(p + 0x850);
+    if (pLink)
+    {
+        char* pObj = pLink - 0x20;
+        ((void (*)(void*, void*))(*(void***)pObj)[0x108 / 4])(pObj, this);
+    }
+}
 
 // retail 824C3928
 void cCar::ReceiveCarDamageProfile(const char* pName)

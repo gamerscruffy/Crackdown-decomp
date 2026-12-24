@@ -208,3 +208,17 @@ Fun_Runtime::RetVal cAgencyVision::Init(const RWS::CAttributePacket& attr)
         sub_827102D0(reinterpret_cast<char*>(this) + 0x18, &g_831A4680, -0x8000);
     return g_Ret8319328C;
 }
+
+extern float sub_8254C568(); // retail 8254C568 (frame time)
+
+// retail 825AB680: handler thunk on the secondary base at +0x18; on the matching message id calls the primary object's vtable +0x58 slot with the frame time.
+void sub_825AB680(char* pSecondary, unsigned int* pMsg)
+{
+    if (*pMsg == g_831A4680)
+    {
+        char* pThis = pSecondary - 0x18;
+        void** vtbl = *reinterpret_cast<void***>(pThis);
+        float fDt = sub_8254C568();
+        reinterpret_cast<void (*)(char*, float)>(vtbl[0x58 / 4])(pThis, fDt);
+    }
+}

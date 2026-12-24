@@ -18,6 +18,7 @@
 #include "fundamental/Matrix.h"
 #include "fundamental/cString.h"
 #include "ai/DangerousObjectManager/cDangerousObjectManager.h"
+#include "vfx/cAmbientVFX.h"
 
 class cProp
 {
@@ -29,6 +30,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82516B80 (no .pdata)
 public:
+    void TickUpdate(float fDeltaTime); // retail 825184E8 PROVISIONAL name (called by the derived props' TickUpdate)
     void PostTickUpdate(float fDeltaTime); // retail 82518848 PROVISIONAL owner
 public:
     void InitFromPrototype(const struct cPropPrototypeUnknown* pPrototype); // retail 82517D48
@@ -367,6 +369,45 @@ extern void sub_82257BE0(int nHandle);
 extern Fun_Runtime::RetVal cDynamicBody_TermBase_824851C0(void* pThis);
 extern void cProp_SetAttachedLight_8251A020(void* pThis, int nArg);
 
+extern void sub_82484E10(char* p); // retail 82484E10 (cDynamicBody's network-sync checksum step; same shape as 82398B10)
+
+// retail 82517940 - cProp's overriding network-sync checksum step (vtable +0x4B0, PROVISIONAL role; the derived props call it).
+// The running sum is the double at +0x38 and +0x4A counts the terms added. Terms come from cProp's own fields and from the
+// profile object at +0x58 (offsets raw). The counter is bumped once per term except where noted.
+static inline void Prop_AddTerm(char* p, double dTerm, int nCount)
+{
+    *reinterpret_cast<short*>(p + 0x4A) = static_cast<short>(*reinterpret_cast<short*>(p + 0x4A) + nCount);
+    *reinterpret_cast<double*>(p + 0x38) = dTerm + *reinterpret_cast<double*>(p + 0x38);
+}
+
+void sub_82517940(char* p)
+{
+    sub_82484E10(p);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<int*>(p + 0x600)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(p + 0x6A3)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(p + 0x6A4)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(p + 0x6A5)), 1);
+    char* q = *reinterpret_cast<char**>(p + 0x58);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<int*>(q + 0x200)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x204)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x20C)), 0);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x210)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x214)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x1F0)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x1F4)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x1F8)), 2);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x290)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x291)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x293)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x296)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x21D)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x270)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x271)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x272)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<unsigned char*>(q + 0x21C)), 1);
+    Prop_AddTerm(p, static_cast<double>(*reinterpret_cast<float*>(q + 0x218)), 1);
+}
+
 // retail 82517C58 (vtable +0x18)
 Fun_Runtime::RetVal cProp::Term()
 {
@@ -386,6 +427,228 @@ Fun_Runtime::RetVal cProp::Term()
     (*reinterpret_cast<tThisFn**>(pSub))[1](pSub);
     cProp_SetAttachedLight_8251A020(this, 0);
     return result;
+}
+
+extern float g_fUnknown82C62BC8;                    // retail 82C62BC8
+extern bool sub_82485520(void* pThis);                 // retail 82485520
+extern void sub_8251C5D0(void* pThis);                 // retail 8251C5D0, declared only (sub-object at +0x494)
+extern void sub_824829F0(void* pThis);                 // retail 824829F0, declared only
+extern void sub_824887B0(void* pThis);                 // retail 824887B0, declared only
+extern void sub_8294E030(void* pDest, int nValue, int nSize); // retail 8294E030: memset
+extern void sub_82989DA0(void* pBody, const float* pMatrix);  // retail 82989DA0
+extern char g_cUnknown82BA8450;                        // retail 82BA8450
+extern char g_cUnknown82DE2686;                        // retail 82DE2686
+extern int g_nUnknown_82DE2708;                        // retail 82DE2708
+
+// retail 825180A0 - PROVISIONAL name: puts the prop into its physical state (called by the derived props' EnterPhysicalState). Sets the +0x270 byte when the motion type (+0x640) is 2, then, when 82485520 succeeds: resets the tunables of the object returned by virtual 0x260 (+0xC8 = 0.1, +0xCC = 1.0), re-applies the motion type, runs 824829F0 / 824887B0, kicks the +0x484 sub-object when the prototype flag (+0x291) is set and virtual 0xD4 exceeds 0.5, runs virtuals 0x444 / 0x1BC, 0x41C(0) when the byte at +0x6E0 is 1, and (with 82DE2686 set) either builds the placement block for prototype mode 2 or resets the two tunables for mode 1. Finally copies the four 16-byte rows at +0x110.. into the slot of the object at +0x170 and flags it (+0x6B8 |= 0x10000). Returns the 82485520 result.
+bool sub_825180A0(cProp* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    typedef char* (*tPtrFn)(void*);
+    typedef float (*tFloatFn)(void*);
+    typedef void (*tVoidFn)(void*);
+    typedef void (*tVoidFn1)(void*, void*);
+    typedef void (*tVoidFnI)(void*, int);
+    if (*reinterpret_cast<int*>(p + 0x640) == 2)
+        *reinterpret_cast<char*>(p + 0x270) = g_cUnknown82BA8450;
+    bool bResult = sub_82485520(pThis);
+    if (bResult)
+    {
+        sub_8251C5D0(p + 0x494);
+        char* pObj = (*reinterpret_cast<tPtrFn**>(pThis))[0x260 / 4](pThis);
+        *reinterpret_cast<float*>(*reinterpret_cast<char**>(pObj + 0x50) + 0xC8) = 0.1f;
+        pObj = (*reinterpret_cast<tPtrFn**>(pThis))[0x260 / 4](pThis);
+        *reinterpret_cast<float*>(*reinterpret_cast<char**>(pObj + 0x50) + 0xCC) = 1.0f;
+        pThis->SetMotionType(*reinterpret_cast<int*>(p + 0x640));
+        sub_824829F0(pThis);
+        sub_824887B0(pThis);
+        char* pProto = *reinterpret_cast<char**>(p + 0x98);
+        if (*reinterpret_cast<char*>(pProto + 0x291) != 0 && (*reinterpret_cast<tFloatFn**>(pThis))[0xD4 / 4](pThis) > 0.5f)
+        {
+            char* pSub = p + 0x484;
+            (*reinterpret_cast<tVoidFn**>(pSub))[2](pSub);
+        }
+        (*reinterpret_cast<tVoidFn**>(pThis))[0x444 / 4](pThis);
+        (*reinterpret_cast<tVoidFn**>(pThis))[0x1BC / 4](pThis);
+        if (*reinterpret_cast<char*>(p + 0x6E0) == 1)
+            (*reinterpret_cast<tVoidFnI**>(pThis))[0x41C / 4](pThis, 0);
+        if (g_cUnknown82DE2686 != 0)
+        {
+            pProto = *reinterpret_cast<char**>(p + 0x98);
+            if (*reinterpret_cast<int*>(pProto + 0x2A8) == 2)
+            {
+                char* pBody = (*reinterpret_cast<tPtrFn**>(pThis))[0x260 / 4](pThis);
+                if (pBody != 0)
+                {
+                    float aBlock70[12];
+                    float aBlock40[4];
+                    sub_8294E030(aBlock70, 0xFF, 0x30);
+                    sub_8294E030(aBlock40, 0xFF, 0x10);
+                    (*reinterpret_cast<tVoidFn1**>(pThis))[0x39C / 4](pThis, aBlock70);
+                    sub_82989DA0(pBody, aBlock70);
+                }
+            }
+            else if (*reinterpret_cast<int*>(pProto + 0x2A8) == 1)
+            {
+                char* pBody = (*reinterpret_cast<tPtrFn**>(pThis))[0x260 / 4](pThis);
+                if (pBody != 0)
+                {
+                    char* pTun = *reinterpret_cast<char**>(pBody + 0x50);
+                    *reinterpret_cast<float*>(pTun + 0xCC) = 1.0f;
+                    *reinterpret_cast<float*>(pTun + 0xC8) = 1.0f;
+                }
+            }
+        }
+    }
+    char* pSlotOwner = *reinterpret_cast<char**>(p + 0x170);
+    if (pSlotOwner != 0)
+    {
+        char* pDst = pSlotOwner + g_nUnknown_82DE2708 * 0x340;
+        for (int i = 0; i < 4; ++i)
+        {
+            const unsigned int* pSrc = reinterpret_cast<const unsigned int*>(reinterpret_cast<unsigned int>(p + 0x110 + i * 0x10) & 0xFFFFFFF0);
+            unsigned int* pOut = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(pDst + 0x10 + i * 0x10) & 0xFFFFFFF0);
+            pOut[0] = pSrc[0];
+            pOut[1] = pSrc[1];
+            pOut[2] = pSrc[2];
+            pOut[3] = pSrc[3];
+        }
+        *reinterpret_cast<unsigned int*>(pSlotOwner + 0x6B8) |= 0x10000;
+    }
+    return bResult;
+}
+
+extern float g_af82BADDC8[];                        // retail 82BADDC8 ([4] = 82BADDD8)
+extern void* g_pUnknown82DE4448;                    // retail 82DE4448 (head of the orphaned particle effect list)
+extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
+
+// retail 82517E28 - PROVISIONAL name: releases the particle effect instances held by the prop: the four at +0x730 (stride 0x50), then +0x830 and +0x834. Each one gets its +0x78 value reset and flag 0x10 set, is hooked into the orphan list at 82DE4448 when +0xA4 is set, loses one reference (+0x8C) and is deleted (822052C8) at zero; the slot is cleared.
+void sub_82517E28(cProp* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    int aOffsets[6] = { 0x730, 0x780, 0x7D0, 0x820, 0x830, 0x834 };
+    for (int i = 0; i < 6; ++i)
+    {
+        int nOff = aOffsets[i];
+        if (*reinterpret_cast<char**>(p + nOff) != 0)
+        {
+            char* pEffect = *reinterpret_cast<char**>(p + nOff);
+            *reinterpret_cast<float*>(pEffect + 0x78) = g_af82BADDC8[4];
+            *reinterpret_cast<unsigned int*>(pEffect + 0x90) |= 0x10;
+            char* pLinked = *reinterpret_cast<char**>(p + nOff);
+            if (*reinterpret_cast<int*>(pLinked + 0xA4) != 0)
+            {
+                char* pHead = static_cast<char*>(g_pUnknown82DE4448);
+                *reinterpret_cast<char**>(pLinked + 0x144) = pHead;
+                if (pHead != 0)
+                    *reinterpret_cast<char**>(pHead + 0x140) = pLinked + 0x144;
+                *reinterpret_cast<void**>(pLinked + 0x140) = &g_pUnknown82DE4448;
+                g_pUnknown82DE4448 = pLinked;
+            }
+            char* pInstance = *reinterpret_cast<char**>(p + nOff);
+            unsigned int nRef = *reinterpret_cast<unsigned int*>(pInstance + 0x8C) - 1;
+            *reinterpret_cast<unsigned int*>(pInstance + 0x8C) = nRef;
+            if (nRef == 0)
+                sub_822052C8(pInstance, 1);
+            *reinterpret_cast<char**>(p + nOff) = 0;
+        }
+    }
+}
+
+extern void AudioPlatform_ReleaseCommandSlot_82257BE0(unsigned nSlot); // retail 82257BE0
+extern void sub_82257E20(int nA, int nB, float fA, int nC);            // retail 82257E20 (plays a UI sound/effect)
+extern char* sub_8298B208(char* pOut, void* pObj);  // retail 8298B208
+extern void sub_82395678(void* pThis);              // retail 82395678, declared only
+extern void sub_82205280(void* pEffect);            // retail 82205280 (SetAsOrphan)
+extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
+extern void sub_824862A8(float fDeltaTime, void* pThis); // retail 824862A8 (cDynamicBody update), declared only
+
+// retail 825184E8 PROVISIONAL name: per-tick base update. Starts / stops the ambient sound voice (+0x184) according to the squared distance (limit 2500) between this prop's position and the object at 82DE3F3C; plays the 0x22 / 0x23 effect when the prototype (+0x98) has +0x2A4 set; when flag 1 of +0xBB is set and the lookup (8298B208 on virtual 0x260) comes back empty it clears +0x330, runs 82395678 when +0x170 is set, ticks the sub-object at +0x2D0, calls virtual 0x40C and returns early, otherwise it calls the sub-object at +0x638 and clears the byte at +10 of each of the +0x520 pointers at +0x4A0. Finally releases the two effect instances at +0x830 / +0x834 (when idle) and runs the cDynamicBody update.
+void cProp::TickUpdate(float fDeltaTime)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    typedef char* (*tPosFn)(void*);
+    typedef char (*tBoolFn)(void*);
+    typedef int (*tIntFn)(void*);
+    typedef void (*tVoidFn)(void*);
+    typedef void (*tTickFn)(void*, float);
+    if (g_pUnknown82DE3F3C != 0)
+    {
+        char* pListener = *reinterpret_cast<char**>(reinterpret_cast<char*>(g_pUnknown82DE3F3C) + 0x124);
+        if (pListener != 0)
+            pListener -= 0x20;
+        char* pListenerPos = (*reinterpret_cast<tPosFn**>(pListener))[0x150 / 4](pListener);
+        float vL[4];
+        vL[0] = *reinterpret_cast<float*>(pListenerPos + 0x30);
+        vL[1] = *reinterpret_cast<float*>(pListenerPos + 0x34);
+        vL[2] = *reinterpret_cast<float*>(pListenerPos + 0x38);
+        char* pOwnPos = (*reinterpret_cast<tPosFn**>(this))[0x150 / 4](pThis);
+        float dx = *reinterpret_cast<float*>(pOwnPos + 0x30) - vL[0];
+        float dy = *reinterpret_cast<float*>(pOwnPos + 0x34) - vL[1];
+        float dz = *reinterpret_cast<float*>(pOwnPos + 0x38) - vL[2];
+        float fDist2 = dx * dx + dy * dy + dz * dz;
+        int& nSlot = *reinterpret_cast<int*>(pThis + 0x184);
+        if (2500.0f <= fDist2)
+        {
+            if (nSlot >= 0)
+            {
+                AudioPlatform_ReleaseCommandSlot_82257BE0(nSlot);
+                nSlot = -8;
+            }
+        }
+        else if (nSlot < 0)
+        {
+            unsigned nNew = PlayAmbientSound(3, this);
+            nSlot = nNew;
+            if (static_cast<int>(nNew) >= 0 && g_c82DE239E != 0 && nNew < 800 && g_aVoices82D57968[nNew].m_bUsed != 0)
+                g_aVoices82D57968[nNew].m_bUnknown01 = 1;
+        }
+    }
+    if (*reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x98) + 0x2A4) != 0)
+    {
+        int nType = 0x22;
+        if ((*reinterpret_cast<tBoolFn**>(this))[0xC4 / 4](this) == 0)
+            nType = 0x23;
+        sub_82257E20(*reinterpret_cast<int*>(pThis + 0x184), nType, g_fUnknown82C62BC8, 0);
+    }
+    if ((*reinterpret_cast<unsigned char*>(pThis + 0xBB) & 1) != 0)
+    {
+        int nKey = (*reinterpret_cast<tIntFn**>(this))[0x260 / 4](this);
+        char aTemp[16];
+        char* pFound = sub_8298B208(aTemp, reinterpret_cast<void*>(nKey));
+        if (*pFound == 0)
+        {
+            *reinterpret_cast<int*>(pThis + 0x330) = 0;
+            if (*reinterpret_cast<int*>(pThis + 0x170) != 0)
+                sub_82395678(this);
+            char* pSub2D0 = pThis + 0x2D0;
+            (*reinterpret_cast<tTickFn**>(pSub2D0))[1](pSub2D0, fDeltaTime);
+            (*reinterpret_cast<tVoidFn**>(this))[0x40C / 4](this);
+            return;
+        }
+        char* pSub638 = pThis + 0x638;
+        (*reinterpret_cast<tVoidFn**>(pSub638))[0x18 / 4](pSub638);
+        unsigned char nCount = *reinterpret_cast<unsigned char*>(pThis + 0x520);
+        for (int* pEntry = reinterpret_cast<int*>(pThis + 0x4A0); pEntry != reinterpret_cast<int*>(pThis + 0x4A0) + nCount; ++pEntry)
+            *reinterpret_cast<unsigned char*>(*pEntry + 10) = 0;
+    }
+    for (int nOff = 0x830; nOff <= 0x834; nOff += 4)
+    {
+        char* pEffect = *reinterpret_cast<char**>(pThis + nOff);
+        if (pEffect != 0 && (*reinterpret_cast<unsigned int*>(pEffect + 0x90) & 0xB) == 0)
+        {
+            *reinterpret_cast<float*>(pEffect + 0x78) = g_af82BADDC8[4];
+            *reinterpret_cast<unsigned int*>(pEffect + 0x90) |= 0x10;
+            sub_82205280(*reinterpret_cast<void**>(pThis + nOff));
+            pEffect = *reinterpret_cast<char**>(pThis + nOff);
+            unsigned int nRef = *reinterpret_cast<unsigned int*>(pEffect + 0x8C) - 1;
+            *reinterpret_cast<unsigned int*>(pEffect + 0x8C) = nRef;
+            if (nRef == 0)
+                sub_822052C8(pEffect, 1);
+            *reinterpret_cast<int*>(pThis + nOff) = 0;
+        }
+    }
+    sub_824862A8(fDeltaTime, this);
 }
 
 // retail 82518420 PROVISIONAL name: when a danger value is set at +0x644 and virtual 0xC4 agrees, registers this prop with the
@@ -470,6 +733,37 @@ int g_anMotionTypeTable_82BA8440[][2] = {
 };
 extern void sub_82989808(void* p, int nA, int nB, int nC);
 extern void sub_8298B220(void* p);
+
+extern void sub_82989DA0(void* pBody, const float* pMatrix); // retail 82989DA0 (CallVirt50ThenSub; 2-arg view, only 1 arg used by cDynamicBody.cpp)
+
+// retail 82518B60 (PROVISIONAL free-function form): when the body's shape (virtual +8 of the +0x50 object) is type 6, copies its 4x4 matrix
+// (+0x10), runs virtuals +0x208 and +0x204 on the prop, and re-applies the matrix to the body with motion type 6; otherwise only runs
+// virtuals +0x208 and +0x204.
+void sub_82518B60(void* pThisV)
+{
+    typedef char* (*tBody)(void* pThis);
+    typedef void (*tVoid)(void* pThis);
+    typedef int (*tType)(void* pThis);
+    char* pBody = (*reinterpret_cast<tBody**>(pThisV))[0x260 / 4](pThisV);
+    char* pShape = *reinterpret_cast<char**>(pBody + 0x50);
+    if ((*reinterpret_cast<tType**>(pShape))[0x8 / 4](pShape) == 6)
+    {
+        float aMatrix[16];
+        const float* pSrc = reinterpret_cast<const float*>(*reinterpret_cast<char**>(pBody + 0x50) + 0x10);
+        for (int i = 0; i < 16; ++i)
+            aMatrix[i] = pSrc[i];
+        (*reinterpret_cast<tVoid**>(pThisV))[0x208 / 4](pThisV);
+        (*reinterpret_cast<tVoid**>(pThisV))[0x204 / 4](pThisV);
+        char* pBody2 = (*reinterpret_cast<tBody**>(pThisV))[0x260 / 4](pThisV);
+        sub_82989808(pBody2, 6, 1, 0);
+        sub_82989DA0(pBody2, aMatrix);
+    }
+    else
+    {
+        (*reinterpret_cast<tVoid**>(pThisV))[0x208 / 4](pThisV);
+        (*reinterpret_cast<tVoid**>(pThisV))[0x204 / 4](pThisV);
+    }
+}
 
 // retail 82518F10: stores the motion type at +0x640 and, when the prop has its physics object (flag bit 0 at +0xBB), pushes the
 // table's motion value to it if it differs from the current one.
@@ -565,7 +859,35 @@ int cProp::QueryAttachedObjectTable(int nArg)
     return sub_82373A20(pEntry, &v, nArg);
 }
 
+#include "ai/cAiObstacleHolder.h"
+extern float g_f82070DD0; // retail 82070DD0 (size threshold)
 extern float g_f820ED650;
+extern void cDynamicObstacle_UpdateExtents_82160F20(char* pThis, char* pEntity); // retail 82160F20
+
+// retail 8251A330 (PROVISIONAL free-function form): pHolder = the cAiObstacleHolder sub-object at cProp+0x484. When the prop has a prototype
+// (+0x98) and its bounding box (virtual +0x268) is at least the threshold in some axis, re-acquires the AI object, updates its extents and
+// copies its 0x31-byte name into the holder's buffer at +0x213.
+void sub_8251A330(char* pHolder)
+{
+    if (*reinterpret_cast<int*>(pHolder - 0x3EC) == 0)
+        return;
+    char* pBase = pHolder - 0x484;
+    float box[8];
+    for (int i = 0; i < 8; ++i)
+        box[i] = g_f820ED650;
+    typedef void (*tFn)(void*, float*);
+    (*reinterpret_cast<tFn**>(pBase))[0x268 / 4](pBase, box);
+    if (box[4] - box[0] < g_f82070DD0 && box[5] - box[1] < g_f82070DD0 && box[6] - box[2] < g_f82070DD0)
+        return;
+    reinterpret_cast<cAiObstacleHolder*>(pHolder)->cAiObstacleHolder::Virtual_00();
+    if (*reinterpret_cast<char**>(pHolder + 4) != 0)
+    {
+        cDynamicObstacle_UpdateExtents_82160F20(*reinterpret_cast<char**>(pHolder + 4), pBase);
+        char* pName = pHolder + 0x213;
+        memcpy(pName, *reinterpret_cast<char**>(*reinterpret_cast<char**>(pHolder + 4) + 4), 0x31);
+        pName[0x31] = 0;
+    }
+}
 
 // retail 8251AC48 PROVISIONAL name: fetches the bounding box via virtual 0x268 and copies min (xyz) / max (xyz) to pOut[0..2] / pOut[4..6]
 void cProp::GetBounds(float* pOut)
@@ -581,6 +903,51 @@ void cProp::GetBounds(float* pOut)
     pOut[4] = box[4];
     pOut[5] = box[5];
     pOut[6] = box[6];
+}
+
+// retail 8251ACE0 (PROVISIONAL free-function form): GetBounds, and when virtual +0x27C holds and the body at +0x2A4 is active
+// (virtual +0x214 false, body flag +0x92 set) replaces the x/z extents by +-(virtual +0x424 float).
+void sub_8251ACE0(void* pThisV, float* pOut)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    typedef bool (*tQuery)(void* pThis);
+    bool bClamp = (*reinterpret_cast<tQuery**>(pThisV))[0x27C / 4](pThisV);
+    if (bClamp && *reinterpret_cast<int*>(p + 0x2A4) != 0)
+    {
+        if ((*reinterpret_cast<tQuery**>(pThisV))[0x214 / 4](pThisV) || *(*reinterpret_cast<char**>(p + 0x2A4) + 0x92) == 0)
+            bClamp = false;
+    }
+    reinterpret_cast<cProp*>(pThisV)->GetBounds(pOut);
+    if (bClamp)
+    {
+        typedef float (*tFloat)(void* pThis);
+        float fHalf = (*reinterpret_cast<tFloat**>(pThisV))[0x424 / 4](pThisV);
+        pOut[0] = -fHalf;
+        pOut[2] = -fHalf;
+        pOut[4] = fHalf;
+        pOut[6] = fHalf;
+    }
+}
+
+// retail 8251B0F8 (PROVISIONAL free-function form): copies a 16-byte vector into pOut: the one at +0x680 when virtual +0x27C holds
+// and the body at +0x2A4 is active (virtual +0x214 false, body flag +0x92 set), otherwise (if pOut is non-null) the one at +0x320.
+void sub_8251B0F8(void* pThisV, void* pOut)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    typedef bool (*tQuery)(void* pThis);
+    bool bUseAlt = (*reinterpret_cast<tQuery**>(pThisV))[0x27C / 4](pThisV);
+    if (bUseAlt && *reinterpret_cast<int*>(p + 0x2A4) != 0)
+    {
+        if ((*reinterpret_cast<tQuery**>(pThisV))[0x214 / 4](pThisV) || *(*reinterpret_cast<char**>(p + 0x2A4) + 0x92) == 0)
+            bUseAlt = false;
+    }
+    if (bUseAlt)
+    {
+        memcpy(pOut, p + 0x680, 16);
+        return;
+    }
+    if (pOut != 0)
+        memcpy(pOut, p + 0x320, 16);
 }
 
 // retail 8251B1B8 PROVISIONAL name: as GetBounds but through virtual 0x26C

@@ -58,3 +58,21 @@ RWS::CAttributeHandler* cBloom::MakeNew(const RWS::CAttributePacket& attr) // re
     }
     return 0;
 }
+
+// retail 825AC010: destructor body (called by DeletingDtor_825ABFA8); resets vtables, clears the singleton, runs the
+// inlined member teardown (827101E0) and then cNonGameBase::~cNonGameBase
+extern char Glob_831A4680[]; // retail 831A4680
+extern void sub_827101E0(void* pThis, void* pArg);
+extern void sub_82398E60(void* pThis);
+void sub_825AC010(void* pObj)
+{
+    int* p = (int*)pObj;
+    p[0] = (int)Vtbl_820D8E90;
+    p[6] = (int)Vtbl_820D8F94;
+    p[8] = (int)Vtbl_820D8FAC;
+    p[0xD] = (int)Vtbl_820D8FC4;
+    p[0x10] = (int)Vtbl_820D8FCC;
+    g_pBloom_82DE4174 = 0;
+    sub_827101E0(p + 6, Glob_831A4680);
+    sub_82398E60(p);
+}

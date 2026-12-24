@@ -65,6 +65,17 @@ void AI_cReloadAgent_Update_8218A108(char* pThis)
     sub_82190908(pThis);
 }
 
+extern char* sub_821903C0(char* pThis);              // retail 821903C0 (cMoveAgent state-hash accumulate; returns pThis)
+
+// retail 8218A798 - PROVISIONAL name: state-hash accumulate (base accumulate, adds done flag +0x110 into the double at +0x38, count +0x4A += 1).
+char* AI_cReloadAgent_Hash_8218A798(char* pThis)
+{
+    char* p = sub_821903C0(pThis);
+    *(unsigned short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)(unsigned char)p[0x110] + *(double*)(p + 0x38);
+    return p;
+}
+
 extern char* sub_82A11B20(void* pOwner, void* pTypeKey); // find/create component by type key
 extern void sub_8213E580(void* p);
 extern char sub_822B7408(char* pBrain);

@@ -40,8 +40,44 @@ void SubtitleFile_Load_8256BD68(void* pUnused, const std::wstring& rPath) // PRO
     }
 }
 
-// retail 8256EE28: reports a subtitle parse error (message "Parse error reading subtitle file ..."), not decompiled yet.
-extern void sub_8256EE28(void* pThis, const Fun_Runtime::cString& sMessage);
+extern void sub_8261F090(void* pStream, int nPos);   // retail 8261F090 (stream seek)
+extern unsigned int sub_826211C0(void* pStream);     // retail 826211C0 (stream tell/position)
+extern short sub_8261F1F0(void* pStream);            // retail 8261F1F0 (reads next wide char)
+extern void sub_82382308(void* pOut, const wchar_t* pFormat, const wchar_t* pName, int nLine, int nColumn, const wchar_t* pMessage); // cString::Format
+
+// retail 8256EE28: reports a subtitle parse error ("Parse error reading subtitle file ..."). Rescans the stream from the start
+// counting newlines; the formatted string is discarded (parser: +0 filename cString*, +0x20 char stream, +0x24 stream, +0x28 length).
+void sub_8256EE28(void* pThis, const Fun_Runtime::cString& sMessage)
+{
+    char* p = (char*)pThis;
+    unsigned int nEnd = *(unsigned int*)(p + 0x28);
+    sub_8261F090(p + 0x24, 0);
+    int nLine = 1;
+    int nColumn = 1;
+    unsigned int i = 0;
+    if (nEnd != 0)
+    {
+        do
+        {
+            if (sub_826211C0(p + 0x24) == *(unsigned int*)(p + 0x28))
+                break;
+            if (sub_8261F1F0(p + 0x20) == 10)
+            {
+                nLine++;
+                nColumn = 1;
+            }
+            else
+            {
+                nColumn++;
+            }
+            i++;
+        } while (i < nEnd);
+    }
+    const std::wstring* pFile = *(const std::wstring**)p;
+    __declspec(align(8)) char aBuffer[0x20];
+    sub_82382308(aBuffer, L"Parse error reading subtitle file \"%s\", line %d, column %d - %s", pFile->c_str(), nLine, nColumn, sMessage.c_str());
+    ((std::wstring*)aBuffer)->~basic_string();
+}
 
 // retail 8256EC88: converts a token to a float; reports "Could not convert "<text>" to real" when trailing characters remain.
 float SubtitleParser_ToReal_8256EC88(void* pThis, const std::wstring& rText) // PROVISIONAL name

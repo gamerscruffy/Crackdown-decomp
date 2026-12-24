@@ -174,6 +174,56 @@ void cAmbientCrimeManager_DestroyBody(char* pThis)
     sub_82398E60(pThis);
 }
 
+extern char* g_p82DE2338;          // retail 82DE2338
+extern int g_n82D33394;            // retail 82D33394, number of records checked per call
+extern char sub_82136200(void* pObject, void* pPosition); // retail 82136200 (cPersistenceController::IsPositionInside)
+extern void sub_821F89A0(char* pThis, char* pInfo, int nIndex);
+
+// retail 821F8848 PROVISIONAL name: round-robin over ms_InstanceInfos (cursor ms_nUnknown82D333A0, g_n82D33394 steps); when a record's
+// in-volume flag (+0x3C) changes it is stored, and on entering sub_821F89A0 runs (ending the loop) and pThis+0x100 is incremented, else decremented.
+void sub_821F8848(char* pThis)
+{
+    int nCount = (int)cAmbientCrimeManager::ms_InstanceInfos.size();
+    if (nCount == 0)
+        return;
+    bool bDone = false;
+    int nStep = 0;
+    int aPos[4];
+    char* pPlayer = g_p82DE2338;
+    if (g_n82D33394 > 0)
+    {
+        do
+        {
+            if (bDone)
+                return;
+            char* pInfo = (char*)cAmbientCrimeManager::ms_InstanceInfos[cAmbientCrimeManager::ms_nUnknown82D333A0];
+            char cOld = pInfo[0x3C];
+            char cNew = sub_82136200(pPlayer + 0x120, aPos);
+            if (cOld != cNew)
+            {
+                if (cNew != pInfo[0x3C])
+                    pInfo[0x3C] = cNew;
+                if (cNew == 0)
+                    *(int*)(pThis + 0x100) = *(int*)(pThis + 0x100) - 1;
+                else
+                {
+                    sub_821F89A0(pThis, pInfo, cAmbientCrimeManager::ms_nUnknown82D333A0);
+                    bDone = true;
+                    *(int*)(pThis + 0x100) = *(int*)(pThis + 0x100) + 1;
+                }
+            }
+            cAmbientCrimeManager::ms_nUnknown82D333A0++;
+            if (cAmbientCrimeManager::ms_nUnknown82D333A0 == nCount)
+            {
+                cAmbientCrimeManager::ms_nUnknown82D333A0 = 0;
+                if (nCount < g_n82D33394)
+                    bDone = true;
+            }
+            nStep++;
+        } while (nStep < g_n82D33394);
+    }
+}
+
 extern void* g_p82DE3EA8;          // retail 82DE3EA8
 extern char* g_p82DE27E4;          // retail 82DE27E4
 extern char* XUIFE_SingletonInstance_821FA2D0();

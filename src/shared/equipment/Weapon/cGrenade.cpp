@@ -16,6 +16,7 @@ public:
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82362490 PROVISIONAL name
     cGrenade(const RWS::CAttributePacket& attr); // retail 823631B0 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
+    void Unknown823624F0(); // retail 823624F0 PROVISIONAL name: spawns the effect (handle at +0x53C), facing backwards
     void Unknown823629B0(); // retail 823629B0
     void Unknown823623A0(); // retail 823623A0 (adds state fields into the +0x38 accumulator)
     int Unknown82362A40(void* pArg); // retail 82362A40
@@ -130,6 +131,24 @@ void cGrenade::InitFromPrototype(const cGameBasePrototype* pPrototype)
     *(float*)(p + 0x33c) = *(const float*)(pProto + 0x1e0);
     *(int*)(p + 0x520) = *(const int*)(pProto + 0x248);
     *(int*)(p + 0x538) = *(const int*)(*(char**)(p + 0x98) + 0x2a0);
+}
+
+extern void* g_pUnknown82D9D8F0;
+extern float g_f83198430;
+
+// retail 823624F0 (PROVISIONAL name): spawns the particle effect of the prototype (+0x2A8) at the object's matrix, with its
+// third row negated; the handle lands at +0x53C.
+void cGrenade::Unknown823624F0()
+{
+    char* p = (char*)this;
+    typedef const Fun_Runtime::Mtx* (*tGetMtx)(void*);
+    Fun_Runtime::Mtx mtx = *(*(tGetMtx**)p)[0x150 / 4](p);
+    float* pRow = (float*)&mtx + 8;
+    pRow[0] = -pRow[0];
+    pRow[1] = -pRow[1];
+    pRow[2] = -pRow[2];
+    ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(*(char**)(p + 0x98) + 0x2A8), &mtx, 0,
+        (VFX::cParticleEffectInstance**)(p + 0x53C), g_f83198430, true);
 }
 
 extern void sub_82353E70(void* pThis, float fTime); // retail 82353E70 (cWeapon base update)

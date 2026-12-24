@@ -63,6 +63,107 @@ RWS::CAttributeHandler* cVehicleDamageProp::MakeNew(const RWS::CAttributePacket&
     return 0;
 }
 
+extern void ToggleMode518950(int* p); // retail 82518950
+extern void sub_8234C630(int nItem);  // retail 8234C630, declared only
+extern void sub_82516EB0(void* pThis); // cProp ctor (retail 82516EB0)
+extern char Vtbl_820BEA30[]; // retail 820BEA30
+extern char Vtbl_820BEEA8[]; // retail 820BEEA8
+extern char Vtbl_820BEF38[]; // retail 820BEF38
+extern char Vtbl_820BEEC0[]; // retail 820BEEC0
+extern char Vtbl_820BEED8[]; // retail 820BEED8
+extern char Vtbl_820BEEE0[]; // retail 820BEEE0
+extern char Vtbl_820BEEF8[]; // retail 820BEEF8
+extern char Vtbl_820BEF04[]; // retail 820BEF04
+extern char Vtbl_820C35FC[]; // retail 820C35FC
+extern char Vtbl_820C5FFC[]; // retail 820C5FFC
+extern char Vtbl_820BE9DC[]; // retail 820BE9DC
+extern char Vtbl_8207B734[]; // retail 8207B734
+extern float g_820722CC[]; // retail 820722CC ([4] = 0.0f)
+extern int g_82DE3F58; // retail 82DE3F58 (live object counter)
+extern int g_8306F480[4]; // retail 8306F480 (16-byte constant vector)
+
+// retail 8251DE60: cVehicleDamageProp constructor (base of cTransVehicleDamageProp; takes only the object memory).
+// Runs the cProp ctor, installs the vtables, zeroes the state/vector blocks (VMX 16-byte copies of 8306F480 approximated
+// with aligned int copies) and bumps the global instance counter.
+void sub_8251DE60(void* pMem)
+{
+    char* p = (char*)pMem;
+    sub_82516EB0(p);
+    *(int*)p = (int)Vtbl_820BEA30;
+    *(int*)(p + 0x18) = (int)Vtbl_820BEEA8;
+    *(int*)(p + 0x314) = (int)Vtbl_820BEF38;
+    *(int*)(p + 0x20) = (int)Vtbl_820BEEC0;
+    *(int*)(p + 0x34) = (int)Vtbl_820BEED8;
+    *(int*)(p + 0x40) = (int)Vtbl_820BEEE0;
+    *(int*)(p + 0x1A0) = (int)Vtbl_820BEEF8;
+    *(int*)(p + 0x2D0) = (int)Vtbl_820BEF04;
+    *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+    *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+    *(int*)(p + 0x48C) = (int)Vtbl_820BE9DC;
+    *(int*)(p + 0x84C) = 0;
+    *(int*)(p + 0x840) = (int)Vtbl_8207B734;
+    *(int*)(p + 0x850) = 0;
+    *(int*)(p + 0x854) = 0;
+    float fZero = g_820722CC[4];
+    *(float*)(p + 0x860) = fZero;
+    *(float*)(p + 0x864) = fZero;
+    *(float*)(p + 0x868) = fZero;
+    *(float*)(p + 0x880) = fZero;
+    *(float*)(p + 0x884) = fZero;
+    *(float*)(p + 0x888) = fZero;
+    *(float*)(p + 0x890) = fZero;
+    *(float*)(p + 0x894) = fZero;
+    *(float*)(p + 0x898) = fZero;
+    *(float*)(p + 0x8A0) = fZero;
+    *(float*)(p + 0x8A4) = fZero;
+    *(float*)(p + 0x8A8) = fZero;
+    *(float*)(p + 0x8B0) = fZero;
+    *(float*)(p + 0x8B4) = fZero;
+    *(float*)(p + 0x8B8) = fZero;
+    *(char*)(p + 0x8C0) = 1;
+    float fOne = g_820722CC[0];
+    g_82DE3F58++;
+    static const int aOffs[4] = { 0x860, 0x880, 0x8A0, 0x8B0 };
+    for (int i = 0; i < 4; i++)
+    {
+        int* d = (int*)(p + aOffs[i]);
+        d[0] = g_8306F480[0]; d[1] = g_8306F480[1]; d[2] = g_8306F480[2]; d[3] = g_8306F480[3];
+    }
+    *(float*)(p + 0x870) = fOne;
+}
+
+
+// retail 8251E700 (PROVISIONAL free-function form): after ToggleMode518950, if the sub-object at +0x84C (this+0x20 view) is set,
+// scans the entries of the object returned by its virtual +0x4D8 and calls sub_8234C630 on each entry that refers back to this;
+// then clears the flag at +0x8C0.
+void sub_8251E700(void* pThisV)
+{
+    char* p = reinterpret_cast<char*>(pThisV);
+    ToggleMode518950(reinterpret_cast<int*>(pThisV));
+    int nSub = *reinterpret_cast<int*>(p + 0x84C);
+    if (nSub != 0 && nSub - 0x20 != 0)
+    {
+        nSub = *reinterpret_cast<int*>(p + 0x84C);
+        char* pObj = nSub != 0 ? reinterpret_cast<char*>(nSub - 0x20) : 0;
+        typedef char* (*tGet)(void* pThis);
+        char* pList = (*reinterpret_cast<tGet**>(pObj))[0x4D8 / 4](pObj);
+        int* pCur = reinterpret_cast<int*>(pList + 0x94);
+        int* pEnd = reinterpret_cast<int*>(pList) + 0x25 + static_cast<unsigned char>(pList[0x314]);
+        for (; pCur != pEnd; ++pCur)
+        {
+            int nEntry = *reinterpret_cast<int*>(*pCur + 0x38);
+            char* pOwner = nEntry != 0 ? reinterpret_cast<char*>(nEntry - 0x20) : 0;
+            if (pOwner == p)
+                sub_8234C630(*pCur);
+        }
+        p[0x8C0] = 0;
+    }
+    else
+    {
+        p[0x8C0] = 0;
+    }
+}
+
 // retail 8251E7C0 (vtable +0x50) PROVISIONAL name
 void cVehicleDamageProp::ResetDamageState()
 {

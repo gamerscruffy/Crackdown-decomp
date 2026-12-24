@@ -6,6 +6,7 @@
 extern const float g_afConst_820722CC[];          // retail 820722CC (float constants; [0] = 1.0, [1] = length epsilon)
 extern const double g_dDefault_820ED4C0;          // retail 820ED4C0 (slope returned when the segment is shorter than the epsilon)
 extern const float g_afDefaultDir_8306F480[];     // retail 8306F480 (x, y, z of the default direction)
+extern const float g_afConst_82C63D4C[];          // retail 82C63D4C ([5] = 82C63D60, scale applied to the turn terms)
 
 namespace VehicleController
 {
@@ -73,6 +74,38 @@ float cRouteData::RetLateralSlope(int nIndex) const
     float fLength = sqrtf(vLenSq.x);
     double dResult = (fLength - g_afConst_820722CC[1] >= 0.0f) ? (double)(vCross.y / fLength) : g_dDefault_820ED4C0;
     return (float)dResult;
+}
+
+// retail 82599370 - PROVISIONAL name: turn terms at point nIndex from the segments (nIndex-1 -> nIndex) and (nIndex -> nIndex+1). Both outputs are 0 when either segment has no horizontal length.
+// *pfOutA = K*Xs * (2*Zs-ish term) - K*Zs * (2*Xs-ish term) built from the blended horizontal directions; *pfOutB = 2 * (slope difference) / (len1 + len2).
+void cRouteData::RetTurnTerms(int nIndex, float* pfOutA, float* pfOutB) const
+{
+    Fun_Runtime::Vec3 vPrev = RetPoint(nIndex - 1);
+    Fun_Runtime::Vec3 vCur = RetPoint(nIndex);
+    Fun_Runtime::Vec3 vNext = RetPoint(nIndex + 1);
+    XMVECTOR d1 = XMVectorSubtract(vCur.m_Vector, vPrev.m_Vector);
+    XMVECTOR d2 = XMVectorSubtract(vNext.m_Vector, vCur.m_Vector);
+    float fLen1 = sqrtf(d1.z * d1.z + d1.x * d1.x);
+    float fLen2 = sqrtf(d2.z * d2.z + d2.x * d2.x);
+    if (fLen2 * fLen1 > g_afConst_820722CC[4])
+    {
+        float fOne = g_afConst_820722CC[0];
+        float fInv2 = fOne / fLen2;
+        float fInv1 = fOne / fLen1;
+        float fInvSum = fOne / (fLen2 + fLen1);
+        float fDx = fInv2 * d2.x - fInv1 * d1.x;
+        float fDz = fInv2 * d2.z - fInv1 * d1.z;
+        float fDy = fInv2 * d2.y - fInv1 * d1.y;
+        float fBlendZ = (fInv1 * d1.z) * fLen2 + (fInv2 * d2.z) * fLen1;
+        float fBlendX = (fInv1 * d1.x) * fLen2 + (fInv2 * d2.x) * fLen1;
+        float fTwo = 2.0f;
+        float fScale = g_afConst_82C63D4C[5];
+        *pfOutB = (fDy * fInvSum) * fTwo;
+        *pfOutA = (fBlendX * fInvSum) * fScale * ((fDz * fInvSum) * fTwo) - (fBlendZ * fInvSum) * fScale * ((fDx * fInvSum) * fTwo);
+        return;
+    }
+    *pfOutA = g_afConst_820722CC[4];
+    *pfOutB = g_afConst_820722CC[4];
 }
 
 // retail 825994D8 - PROVISIONAL name: left-over debug loop: for every point formats its index with "%d" (820A4010) into a 16-byte local and discards both that and RetDirection(i, 1).

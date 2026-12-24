@@ -144,3 +144,42 @@ void* sub_821E5988()
         return sub_821E59D0(p);
     return 0;
 }
+
+extern void* sub_82A13D68(); // retail 82A13D68 (singleton accessor)
+extern float sub_82A12A98(void* pTimer, int nArg); // retail 82A12A98
+extern float sub_82A12AF8(void* pTimer, int nArg); // retail 82A12AF8
+extern bool sub_821E61C0(cAIEventManager* pThis); // retail 821E61C0 (dispatches the current event to the current subscription)
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern char* g_pTimerOwner_82DE2368; // retail 82DE2368 (object whose +0x1E8 is the timer argument)
+
+// retail 821E6488 (PROVISIONAL name)
+void cAIEventManager::ProcessEvents_821E6488()
+{
+    char* pThis = (char*)this;
+    if (!*(bool*)(pThis + 0x21FC))
+    {
+        char* pHead = *(char**)(pThis + 0x8C);
+        SetCurrentEvent(pHead ? (cAIEvent*)(pHead - 0x1C) : 0);
+    }
+    while (*(bool*)(pThis + 0x21FC))
+    {
+        while (*(bool*)(pThis + 0x21FD))
+        {
+            if (!sub_821E61C0(this))
+                goto done;
+            cAIEventSubscription* pCur = *(cAIEventSubscription**)(pThis + 0x21F4);
+            cAIEventSubscription* pNext = *(cAIEventSubscription**)((char*)pCur + 0x8); // next subscription of this event type
+            SetCurrentSubscription(pNext);
+        }
+        SetCurrentEvent(RemoveEvent(*(cAIEvent**)(pThis + 0x21F8)));
+    }
+done:
+    void* pTimer = sub_82A13D68();
+    float fStart = sub_82A12A98(pTimer, *(int*)(g_pTimerOwner_82DE2368 + 0x1E8));
+    float fEnd = sub_82A12AF8(pTimer, *(int*)(g_pTimerOwner_82DE2368 + 0x1E8));
+    float fBudget = (fEnd + *(float*)(pThis + 0x2200)) - fStart;
+    if (fBudget > g_f820722DC)
+        *(float*)(pThis + 0x2200) = fBudget;
+    else
+        *(float*)(pThis + 0x2200) = g_f820722DC;
+}

@@ -20,6 +20,8 @@
 #include "ai/aieventmanager/cTargetDiedEvent.h"
 #include "ai/aieventmanager/cTargetDeletedEvent.h"
 #include "ai/aieventmanager/cTargetChangedWeaponEvent.h"
+#include "ai/aieventmanager/cTargetAppearedEvent.h"
+#include "ai/aieventmanager/cTargetDisappearedEvent.h"
 #include "ai/aieventmanager/cTargetFacingMeEvent.h"
 #include "ai/aieventmanager/cTargetNotFacingMeEvent.h"
 #include "ai/aieventmanager/cFacingTargetEvent.h"
@@ -37,6 +39,7 @@
 #include "ai/aieventmanager/cAreaVehicleCanBeUsedEvent.h"
 #include "ai/aieventmanager/cDangerousObjectCanBeUsedEvent.h"
 #include "ai/cAiManager.h"
+#include "ai/DangerousObjectManager/cDangerousObjectManager.h"
 
 Fun_Runtime::cClass* cAiTargetInfo::StaticCreateClass()
 {
@@ -293,6 +296,50 @@ void cAiTargetInfo::UpdateLastKnownTargetInfo()
             }
             pManager->Post(pEvent);
         }
+    }
+}
+
+// retail 821EE4A8: when the limiter allows it, recalculates visibility and posts Appeared/Disappeared on change.
+void cAiTargetInfo::UpdateTargetVisibilityInfo()
+{
+    // +0x1F0 of the AI manager and +0x9D4 of the owner are not modelled yet.
+    char* pAiManager = (char*)cAiManager::ms_pInstance;
+    cUnknown82A13778* pLimiter = RetUnknown82A13D68();
+    int nOwner = *(const int*)((const char*)m_pTargetStack->m_pOwner + 0x9D4);
+    if (pLimiter->Unknown82178CA8(*(const int*)(pAiManager + 0x1F0), nOwner) == true)
+    {
+        bool bWas = m_bVisible;
+        CalcTargetVisibilityInfo();
+        if (!bWas)
+        {
+            if (m_bVisible)
+            {
+                cAIEventManager* pManager = g_pAIEventManager;
+                if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+                {
+                    cTargetAppearedEvent* pEvent = (cTargetAppearedEvent*)g_AIEventPool.Allocate(sizeof(cTargetAppearedEvent));
+                    if (pEvent != 0)
+                    {
+                        ::new (pEvent) cTargetAppearedEvent(this);
+                    }
+                    pManager->Post(pEvent);
+                }
+            }
+        }
+        else if (!m_bVisible)
+        {
+            cAIEventManager* pManager = g_pAIEventManager;
+            if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
+            {
+                cTargetDisappearedEvent* pEvent = (cTargetDisappearedEvent*)g_AIEventPool.Allocate(sizeof(cTargetDisappearedEvent));
+                if (pEvent != 0)
+                {
+                    ::new (pEvent) cTargetDisappearedEvent(this);
+                }
+                pManager->Post(pEvent);
+            }
+        }
+        pLimiter->Unknown82A13468(*(const int*)(pAiManager + 0x1F0), nOwner);
     }
 }
 
@@ -1229,6 +1276,121 @@ bool cAiTargetInfo::CanUseVehicle(cGameBase* pVehicle)
     Fun_Runtime::Vec3 vVehicle = reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pVehicle) + 0x20)->RetScriptPosition();
     Fun_Runtime::Vec3 vTarget = RetLastTargetPosition();
     return sub_821A93A0(&vTarget, &vVehicle, 0, 0) != 0;
+}
+
+// PROVISIONAL callee name: 82173998 (cDangerousObject, asking entity) - a per-entity availability test that runs
+// before CanBeUsedBy.
+extern "C" unsigned char sub_82173998(cDangerousObject* pDangerous, void* pAsker);
+
+// retail 821F1388 PROVISIONAL name: keeps the current dangerous object while it is alive and usable at the target's
+// centre, otherwise drops it; then walks up to 10 nodes of cDangerousObjectManager's list (m_nUnknownF4 is the
+// resumable cursor, held with m_nRefCount) and keeps the first usable one that is closer than the current one.
+void cAiTargetInfo::CalcDangerousObjectInfo()
+{
+    typedef unsigned char (*tVSlotC4)(void* pThis);
+    typedef unsigned char (*tVSlot3C4)(void* pThis, const Fun_Runtime::Vec3& vPosition);
+    typedef unsigned char (*tIsKindOf)(void* pThis, void* pClass);
+
+    cGameBase* pCurrent = m_pDangerousObject;
+    if (pCurrent != 0)
+    {
+        void** pVTable = *reinterpret_cast<void***>(pCurrent);
+        if (reinterpret_cast<tVSlotC4>(pVTable[0xC4 / 4])(pCurrent))
+        {
+            Fun_Runtime::Vec3 vCentre = RetLastTargetCentrePosition();
+            if (reinterpret_cast<tVSlot3C4>(pVTable[0x3C4 / 4])(pCurrent, vCentre))
+            {
+                goto keep;
+            }
+        }
+        m_pDangerousObject = Fun_Runtime::cSafeDeletablePointer<cGameBase>(static_cast<cGameBase*>(0));
+    }
+keep:
+    cDangerousObjectManager* pManager = cDangerousObjectManager::ms_pInstance;
+    cDangerousObject* pCursor = reinterpret_cast<cDangerousObject*>(m_nUnknownF4);
+    cNonGameBase* pAsker = reinterpret_cast<cNonGameBase*>(m_pTargetStack->m_pOwner);
+    if (pCursor != 0)
+    {
+        pCursor->m_nRefCount--;
+    }
+    unsigned int nMax = pManager->m_nCount;
+    unsigned int nIterations = 0;
+    if (nMax > 10)
+    {
+        nMax = 10;
+    }
+    for (;;)
+    {
+        pCursor = reinterpret_cast<cDangerousObject*>(m_nUnknownF4);
+        if (pCursor == 0 || (pCursor = pCursor->m_pNext, m_nUnknownF4 = reinterpret_cast<unsigned int>(pCursor), pCursor == 0))
+        {
+            m_nUnknownF4 = reinterpret_cast<unsigned int>(pManager->m_pHead);
+        }
+        pCursor = reinterpret_cast<cDangerousObject*>(m_nUnknownF4);
+        if (pCursor != 0)
+        {
+            char* pTarget = reinterpret_cast<char*>(RetTarget());
+            char* pObject = reinterpret_cast<char*>(pCursor->m_pObject);
+            char* pObjectHost = pObject != 0 ? pObject + 0x20 : 0;
+            bool bIsTarget;
+            if (pObjectHost == pTarget)
+            {
+                bIsTarget = true;
+            }
+            else
+            {
+                bIsTarget = false;
+                if (pTarget != 0)
+                {
+                    void* pSub = pTarget + 0x14;
+                    if ((*reinterpret_cast<tIsKindOf**>(pSub))[1](pSub, g_pClass_cCharacterEntityIF) && pTarget != reinterpret_cast<char*>(0x20))
+                    {
+                        char* pLinked = *reinterpret_cast<char**>(pTarget + 0x104);
+                        char* pLinkedObject = pLinked != 0 ? pLinked - 0x20 : 0;
+                        if (reinterpret_cast<cNonGameBase*>(pObject) == *reinterpret_cast<cNonGameBase**>(pLinkedObject + 0x15CC))
+                        {
+                            bIsTarget = true;
+                        }
+                    }
+                }
+            }
+            if (!bIsTarget)
+            {
+                Fun_Runtime::Vec3 vCentre = RetLastTargetCentrePosition();
+                bool bUsable = false;
+                cNonGameBase* pDangerous = pCursor->m_pObject;
+                if (pDangerous != 0)
+                {
+                    void** pVTable = *reinterpret_cast<void***>(pDangerous);
+                    bUsable = reinterpret_cast<tVSlot3C4>(pVTable[0x3C4 / 4])(pDangerous, vCentre) != 0;
+                }
+                if (bUsable)
+                {
+                    if (sub_82173998(pCursor, pAsker) && pCursor->CanBeUsedBy(pAsker))
+                    {
+                        cGameBase* pOldTarget = m_pDangerousObject;
+                        Fun_Runtime::Vec3 vCentre2 = RetLastTargetCentrePosition();
+                        if (pCursor->IsCloserThan(reinterpret_cast<cNonGameBase*>(pOldTarget), vCentre2))
+                        {
+                            m_pDangerousObject = Fun_Runtime::cSafeDeletablePointer<cGameBase>(reinterpret_cast<cGameBase*>(pCursor->m_pObject));
+                        }
+                        goto done;
+                    }
+                }
+            }
+        }
+        nIterations++;
+        if (nMax < nIterations)
+        {
+            goto done;
+        }
+    }
+done:
+    pCursor = reinterpret_cast<cDangerousObject*>(m_nUnknownF4);
+    if (pCursor != 0)
+    {
+        pCursor->m_nRefCount++;
+    }
 }
 
 // retail 821F1AF0: counts one more user of each flag in nFlags; the first one starts the matching checks.

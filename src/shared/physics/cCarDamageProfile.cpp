@@ -4,6 +4,32 @@
 // retail 82B2B678: static initialiser registering the class with the RWS class factory (object 8309E1D6).
 RWS_REGISTERCLASS(cCarDamageProfile, 0x210);
 
+#include "rws/eventhandler.h"
+#include "rws/message.h"
+
+extern void sub_827101E0(void* pHandler, void* pMsg); // retail 827101E0 (cEventHandler::UnLinkMsg)
+extern void sub_8270E458(void* pThis);                // retail 8270E458 (attribute handler base cleanup)
+extern char Vtbl_820B5070[];                          // retail 820B5070 (cCarDamageProfile)
+extern char Vtbl_820B50A4[];                          // retail 820B50A4 (cCarDamageProfile event handler sub-object)
+extern char Vtbl_82080E3C[];                          // retail 82080E3C (RWS::CEventHandler)
+extern char Vtbl_82075144[];                          // retail 82075144 (RWS::CAttributeHandler)
+
+// retail 824B1A38: scalar deleting destructor.
+void* cCarDamageProfile_DeletingDtor(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_820B5070;
+    *(void**)(p + 0x18) = Vtbl_820B50A4;
+    sub_827101E0(p + 0x18, p + 0x20);
+    ((RWS::CEventId*)(p + 0x20))->~CEventId();
+    *(void**)(p + 0x18) = Vtbl_82080E3C;
+    *(void**)p = Vtbl_82075144;
+    sub_8270E458(p + 0x8);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}
+
 void cCarDamageProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 824B1AD0
 {
     RWS::CAttributeCursor cursor;

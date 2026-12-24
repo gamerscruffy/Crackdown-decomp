@@ -68,7 +68,7 @@ extern char Vtbl_820BF4E4[]; // retail 820BF4E4
 extern char Vtbl_820BF518[]; // retail 820BF518
 extern char Vtbl_820C35FC[]; // retail 820C35FC
 extern char Vtbl_820C5FFC[]; // retail 820C5FFC
-extern void sub_8251DE60(void* pMem, GOM::cObjectPrototype* pProto); // retail 8251DE60 (base constructor)
+extern void sub_8251DE60(void* pMem); // retail 8251DE60 (base constructor)
 
 // retail 8251CD10 (no .pdata): constructs the object in place.
 cNonGameBase* cTransVehicleDamageProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
@@ -76,7 +76,7 @@ cNonGameBase* cTransVehicleDamageProp::SpawnFromPrototype(GOM::cObjectPrototype*
     char* p = (char*)pMem;
     if (p)
     {
-        sub_8251DE60(p, pProto);
+        sub_8251DE60(p);
         *(float*)(p + 0x8d4) = 0.0f;
         *(int*)p = (int)Vtbl_820BF010;
         *(int*)(p + 0x480) = (int)Vtbl_820C35FC;

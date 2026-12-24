@@ -283,11 +283,12 @@ struct sSearchQuery
     cSearchMap m_Reverse; // +0x20
 };
 
-extern void sub_82426700(sSearchQuery* pThis);
+void XL_cSearchQuery_BaseCtor_82426700(sSearchQuery* pThis);
 extern sSearchInsertResult sub_8245A250(cSearchMap& map, const sSearchPair& value);
 extern sSearchInsertResult sub_8245A418(cSearchMap& map, const sSearchPair& value);
 extern void sub_82459618(sSearchQuery* pThis, int a);
 extern char Vtbl_820ACC5C[];
+extern char Vtbl_820AC910[];
 extern char Vtbl_820ACCDC[];
 extern char Vtbl_820ACCFC[];
 extern char Vtbl_820ACD3C[];
@@ -302,7 +303,7 @@ static __forceinline void SearchQueryAdd(sSearchQuery* pThis, int a, int b)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425108(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACC5C;
     pThis->m_nQueryId = 0xF;
     SearchQueryAdd(pThis, 1, 0);
@@ -314,7 +315,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82425108(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425218(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACCFC;
     pThis->m_nQueryId = 0x800B;
     SearchQueryAdd(pThis, 1, 1);
@@ -325,7 +326,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82425218(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_824252D0(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACCFC;
     pThis->m_nQueryId = 6;
     SearchQueryAdd(pThis, 0, 0);
@@ -336,7 +337,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_824252D0(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425858(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACD3C;
     pThis->m_nQueryId = 0xA;
     SearchQueryAdd(pThis, 0, 0);
@@ -348,7 +349,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82425858(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425968(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACD3C;
     pThis->m_nQueryId = 0xB;
     SearchQueryAdd(pThis, 1, 1);
@@ -359,7 +360,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82425968(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425A40(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACCDC;
     pThis->m_nQueryId = 0xE;
     SearchQueryAdd(pThis, 0, 0);
@@ -369,7 +370,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82425A40(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425DD8(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACCDC;
     pThis->m_nQueryId = 0x12;
     SearchQueryAdd(pThis, 0, 0);
@@ -380,7 +381,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82425DD8(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82426480(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACD3C;
     pThis->m_nQueryId = 0xC;
     SearchQueryAdd(pThis, 0, 1);
@@ -392,7 +393,7 @@ extern char Vtbl_820AC8F0[];
 
 sSearchQuery* XL_cSearchQuery_Ctor_82426CD0(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820AC8F0;
     pThis->m_nQueryId = 0x10;
     SearchQueryAdd(pThis, 0, 0);
@@ -404,7 +405,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82426CD0(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82426DB8(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820AC8F0;
     pThis->m_nQueryId = 0x11;
     SearchQueryAdd(pThis, 0, 0);
@@ -531,7 +532,7 @@ void XL_cSessionSearch_BuildFilters_82421D38(char* pFilters, WORD* pContextCount
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425AE8(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACD3C;
     pThis->m_nQueryId = 9;
     SearchQueryAdd(pThis, 0, 0);
@@ -545,7 +546,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82425AE8(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82425C60(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820ACD3C;
     pThis->m_nQueryId = 0xD;
     SearchQueryAdd(pThis, 0, 0);
@@ -561,7 +562,7 @@ extern char Vtbl_820AC8F0[];
 
 sSearchQuery* XL_cSearchQuery_Ctor_82426530(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820AC8F0;
     pThis->m_nQueryId = 3;
     SearchQueryAdd(pThis, 0, 0);
@@ -575,7 +576,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82426530(sSearchQuery* pThis)
 
 sSearchQuery* XL_cSearchQuery_Ctor_82426ED0(sSearchQuery* pThis)
 {
-    sub_82426700(pThis);
+    XL_cSearchQuery_BaseCtor_82426700(pThis);
     pThis->m_pVtbl = Vtbl_820AC8F0;
     pThis->m_nQueryId = 0x8001;
     SearchQueryAdd(pThis, 0, 0);
@@ -592,4 +593,54 @@ sSearchQuery* XL_cSearchQuery_Ctor_82426ED0(sSearchQuery* pThis)
     SearchQueryAdd(pThis, 9, 9);
     sub_82459618(pThis, 0);
     return pThis;
+}
+
+extern void* cAllocator_Allocate_82457A68(void* pThis, unsigned n); // cAllocatorInstances.cpp
+
+// retail 82426700 PROVISIONAL name: base ctor of the search query objects; sets the base vtable and builds two empty std::map<int,int> headers
+// (sentinel node: left/parent/right at +0/+4/+8, color byte +0x14, isnil byte +0x15) at +0x14 and +0x20.
+void XL_cSearchQuery_BaseCtor_82426700(sSearchQuery* pThis)
+{
+    pThis->m_pVtbl = Vtbl_820AC910;
+    pThis->m_Unknown04 = 0;
+    pThis->m_Unknown10 = false;
+    char* pMapF = reinterpret_cast<char*>(&pThis->m_Forward);
+    int* pHead = reinterpret_cast<int*>(cAllocator_Allocate_82457A68(pMapF + 1, 1));
+    if (pHead)
+        pHead[0] = 0;
+    if (pHead + 1)
+        pHead[1] = 0;
+    if (pHead + 2)
+        pHead[2] = 0;
+    reinterpret_cast<char*>(pHead)[0x15] = 0;
+    reinterpret_cast<char*>(pHead)[0x14] = 1;
+    *reinterpret_cast<int**>(pMapF + 4) = pHead;
+    reinterpret_cast<char*>(pHead)[0x15] = 1;
+    pHead = *reinterpret_cast<int**>(pMapF + 4);
+    pHead[1] = reinterpret_cast<int>(pHead);
+    pHead = *reinterpret_cast<int**>(pMapF + 4);
+    pHead[0] = reinterpret_cast<int>(pHead);
+    pHead = *reinterpret_cast<int**>(pMapF + 4);
+    pHead[2] = reinterpret_cast<int>(pHead);
+    *reinterpret_cast<int*>(pMapF + 8) = 0;
+
+    char* pMapR = reinterpret_cast<char*>(&pThis->m_Reverse);
+    int* pHead2 = reinterpret_cast<int*>(cAllocator_Allocate_82457A68(pMapR + 1, 1));
+    if (pHead2)
+        pHead2[0] = 0;
+    if (pHead2 + 1)
+        pHead2[1] = 0;
+    if (pHead2 + 2)
+        pHead2[2] = 0;
+    reinterpret_cast<char*>(pHead2)[0x14] = 1;
+    reinterpret_cast<char*>(pHead2)[0x15] = 0;
+    *reinterpret_cast<int**>(pMapR + 4) = pHead2;
+    reinterpret_cast<char*>(pHead2)[0x15] = 1;
+    pHead2 = *reinterpret_cast<int**>(pMapR + 4);
+    pHead2[1] = reinterpret_cast<int>(pHead2);
+    pHead2 = *reinterpret_cast<int**>(pMapR + 4);
+    pHead2[0] = reinterpret_cast<int>(pHead2);
+    pHead2 = *reinterpret_cast<int**>(pMapR + 4);
+    pHead2[2] = reinterpret_cast<int>(pHead2);
+    *reinterpret_cast<int*>(pMapR + 8) = 0;
 }

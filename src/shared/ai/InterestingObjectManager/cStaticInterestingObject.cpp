@@ -152,3 +152,98 @@ void cStaticInterestingObject::Unknown821FCC80()
     *(int*)(p + 0x14) = (int)Vtbl_82082EA8;
     reinterpret_cast<cScriptHost*>(p)->~cScriptHost();
 }
+
+extern int sub_82A24880(void* pGrid, float* pPos, int nUnused, int** ppOut, float fRange); // retail 82A24880
+extern float g_82BADCE4[]; // retail 82BADCD4+0x10 compare constant (0.0f)
+extern char* g_82DE2368; // retail 82DE2368 (game globals pointer)
+
+// retail 821FCD68: for a manager-slot object with a non-zero range (+0x1C), queries the spatial grid around its
+// position (virtual slot 3) and, for every hit whose entry type (low 3 bits of +4) is 2, stores this object's id
+// (+0x38, or 0 when nFlag is 0) into the hit's +0xC.
+void sub_821FCD68(void* pObject, int nFlag)
+{
+    char* p = (char*)pObject;
+    char* pOwner = *(char**)(*(char**)(g_82DE2368 + 0x158) + 0x50);
+    char* pIndex = *(char**)pOwner;
+    float fRange = *(float*)(p + 0x1C);
+    if (fRange == g_82BADCE4[0])
+        return;
+    unsigned short nId = 0;
+    if ((unsigned char)nFlag != 0)
+        nId = *(unsigned short*)(p + 0x38);
+    float vPos[3];
+    float vTmp[4];
+    float* pPos = ((float*(*)(void*, void*))(*(void***)p)[3])(vTmp, p); // virtual slot 3 (0xC) returns position via sret
+    vPos[0] = pPos[0];
+    vPos[1] = pPos[1];
+    vPos[2] = pPos[2];
+    int* pHits = 0;
+    int nHits = sub_82A24880(*(void**)(pOwner + 4), vPos, 0, &pHits, fRange);
+    for (int i = 0; i < nHits; i++)
+    {
+        unsigned nKey = (unsigned)pHits[i];
+        int* pEntry = 0;
+        if (nKey < *(unsigned*)(pIndex + 0xC))
+        {
+            int* pSlot = (int*)(*(char**)(pIndex + 0x18) + nKey * 20);
+            if (pSlot[0] != -1)
+                pEntry = pSlot;
+        }
+        char* pObj = (*(char***)(pOwner + 0xC))[*pEntry];
+        if ((*(unsigned*)(pObj + 4) & 7) == 2)
+            *(unsigned short*)(pObj + 0xC) = nId;
+    }
+}
+
+extern int g_831A4BD8; // retail 831A4BD8
+extern void sub_821FAD20(void* pThis); // retail 821FAD20 (cInterestingObject base ctor)
+extern void sub_827102D0(void* pHandler, void* pMsgId, int nFlags); // retail 827102D0
+
+// retail 821FCB08: constructor. Runs the cInterestingObject base ctor, installs the vtables (primary 82082F38,
+// +0x14 82082F5C, attribute handler +0x40 82082F64, event handler +0x58 82082F90), sets the +0x70 matrix to identity,
+// clears the name string and registers the event handler unless the message id is the default.
+void* sub_821FCB08(void* pMem, const RWS::CAttributePacket& attr)
+{
+    char* p = (char*)pMem;
+    sub_821FAD20(p);
+    int* pAttr = (int*)(p + 0x40);
+    int* pEvt = (int*)(p + 0x58);
+    float* pMtx = (float*)(p + 0x70);
+    pAttr[0] = (int)Vtbl_82075144;
+    pAttr[1] = 0;
+    pAttr[2] = 0;
+    pAttr[3] = 0;
+    pAttr[4] = 0;
+    pAttr[5] = 0;
+    pEvt[0] = (int)Vtbl_82080E3C;
+    pEvt[1] = 1;
+    *(int*)p = (int)Vtbl_82082F38;
+    *(int*)(p + 0x14) = (int)Vtbl_82082F5C;
+    pAttr[0] = (int)Vtbl_82082F64;
+    pEvt[0] = (int)Vtbl_82082F90;
+    pMtx[0] = 1.0f; pMtx[1] = 0.0f; pMtx[2] = 0.0f;
+    pMtx[4] = 0.0f; pMtx[5] = 1.0f; pMtx[6] = 0.0f;
+    pMtx[8] = 0.0f; pMtx[9] = 0.0f; pMtx[10] = 1.0f;
+    pMtx[12] = 0.0f; pMtx[13] = 0.0f; pMtx[14] = 0.0f;
+    sub_8213BFF8(p + 0xB0, 0, 0);
+    if (*(int*)g_Unknown830BE940 != g_831A4BD8)
+    {
+        sub_827102D0(p + 0x58, g_Unknown830BE940, -0x8000);
+    }
+    return p;
+}
+
+// retail 821FD0D8: handler thunk for the +0x58 event handler (object = pHandler - 0x58). When the message id is the
+// default one, runs the pending script named by the string at obj+0xB0, clears that string and reports back to the
+// manager slot cleanup (821FCD68).
+void sub_821FD0D8(void* pHandler, int* pMsgId)
+{
+    if (*pMsgId == *(int*)g_Unknown830BE940)
+    {
+        Fun_Runtime::cStringc* pStr = (Fun_Runtime::cStringc*)((char*)pHandler + 0x58);
+        cScriptHost* pObject = (cScriptHost*)((char*)pHandler - 0x58);
+        pObject->RunScript(pStr->c_str(), ""); // 2nd arg is the literal at 8207CAA8 (text unverified)
+        pStr->erase(0, (unsigned int)-1);
+        sub_821FCD68(pObject, 1);
+    }
+}

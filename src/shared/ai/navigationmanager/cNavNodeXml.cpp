@@ -927,3 +927,35 @@ void SaveBinaryPoiNode(cStandInPoiNode* pNode, cAIFileIO* pFile)
     pFile->WriteFloat(pNode->m_fDirectionZ);
     pFile->WriteFloat(pNode->m_fFOVAngle);
 }
+
+// retail 821C9A18
+bool LoadBinaryChildPoiNode(cStandInChildPoiNode* pNode, cAIFileIO* pFile)
+{
+    // ORIGINAL BUG: the child ID is read and thrown away, and the noise is read without a byte swap
+    int nChildID = 0;
+    pFile->Read(&nChildID, 4);
+    if (!LoadBinaryPoiNode(pNode, pFile))
+        return false;
+    pFile->Read(&pNode->m_fNoise, 4);
+    return g_bXmlLoadOk;
+}
+// children are saved through vtable slot 3 (byte offset 0xC)
+struct sStandInSaveBinaryVirtual
+{
+    virtual void Unknown00();
+    virtual void Unknown04();
+    virtual void Unknown08();
+    virtual void SaveBinary(cAIFileIO* pFile);
+};
+
+// retail 821C9F50
+void SaveBinaryParentPoiNode(cStandInParentPoiNode* pNode, cAIFileIO* pFile)
+{
+    SaveBinaryPoiNode(pNode, pFile);
+    pFile->WriteU32(pNode->m_Children.size());
+    if (pNode->m_Children.size() != 0)
+    {
+        for (cStandInChildPoiNode* p = pNode->m_Children.m_pFirst; p != pNode->m_Children.m_pLast; ++p)
+            ((sStandInSaveBinaryVirtual*)p)->SaveBinary(pFile);
+    }
+}

@@ -100,9 +100,9 @@ public:
     virtual Fun_Runtime::RetVal InitClump();                             // +0x104 retail 82395FD0
     virtual void TermClump();                                            // +0x108 retail 82396068
     // +0x10C..+0x1C4: slots of cGameBase's own vtable 8207F908, names unknown (placeholders keep later slots in place).
-    virtual void Virtual_10C();                           // +0x10C retail 82396910
+    virtual void Virtual_10C(char* pAttacker); // +0x10C retail 82396910
     virtual void Virtual_110();                           // +0x110 retail 823969E8
-    virtual void Virtual_114();                           // +0x114 retail 82396468
+    virtual float Virtual_114(char* pInfo);                        // +0x114 retail 82396468
     virtual void Virtual_118();                           // +0x118 retail 82396778
     virtual void Virtual_11C();                           // +0x11C retail 82299000
     virtual void Virtual_120();                           // +0x120 retail 82299000

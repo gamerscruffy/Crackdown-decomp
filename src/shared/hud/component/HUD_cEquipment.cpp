@@ -269,3 +269,22 @@ void* HUD_cEquipment_GetWeaponTypeName_823E4DD0(void* pOut)
     sub_8213BF98(pOut, pName);
     return pOut;
 }
+
+// ---- scalar deleting destructor (retail 823E4700) ----
+// Evidence: docs/BLOCKED.md "HUD_cEquipment dtor"; same shape as HUD_cEnforcerRating_DeletingDtor_823EF050.
+extern int LinearHelper_823D57E0(int);                              // retail 823D57E0
+extern void sub_821FF1D0(void* pVector);                            // retail 821FF1D0 (vector dtor)
+extern char Vtbl_820A7B4C[];                                        // retail 820A7B4C (HUD element base vtable)
+
+// PROVISIONAL name
+char* HUD_cEquipment_DeletingDtor_823E4700(char* pThis, unsigned nFlags)
+{
+    LinearHelper_823D57E0((int)(pThis + 0x190));
+    *(char**)(pThis + 0x2C) = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x2C + 0x18);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}

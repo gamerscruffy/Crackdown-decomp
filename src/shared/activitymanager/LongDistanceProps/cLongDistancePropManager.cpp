@@ -160,6 +160,15 @@ void cLongDistancePropManager_DestroyBody(char* pThis)
     sub_82398E60(pThis);
 }
 
+extern float sub_8254C568();                  // retail 8254C568 (r3 result consumed as object address)
+extern void sub_82139700(void* pThis, float fTime);        // retail 82139700 (per-frame update)
+// retail 821396C0: message handler thunk; on the frame message calls the update with (result - 0x18).
+void sub_821396C0(void* pHandler, int* pMsgId)
+{
+    if (*pMsgId == g_831A4680)
+        sub_82139700((char*)pHandler - 0x18, sub_8254C568()); // handler sits at object+0x18; f1 carries the frame time
+}
+
 class cSpawnPoint;
 extern void sub_8213A428(void* pVector, void* pWhere, int nCount, void* pValue); // vector insert
 

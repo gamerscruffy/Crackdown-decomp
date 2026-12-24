@@ -16,6 +16,15 @@ extern void sub_82400520(void* pList, void* pItem);
 extern float g_f82C43340[2]; // 8-byte constant (two floats)
 extern float g_f820722DC;
 extern void sub_823E0230(char* pThis, float fArg);
+extern float g_f82070DD8; // retail 82070DD8
+extern float g_f8207047C; // retail 8207047C (0.5f)
+extern float g_f82072DDC; // retail 82072DDC
+extern float g_f820ED5EC; // retail 820ED5EC
+extern float g_f820ED728; // retail 820ED728
+extern float g_f820ED8D0; // retail 820ED8D0
+extern float g_f820EE270; // retail 820EE270
+extern float g_f820EE26C; // retail 820EE26C
+extern float* sub_823F51C0(void* pOut, const void* pIn);
 extern void sub_823DE7F8(char* pThis, float fArg);
 
 // retail 823DE630: PROVISIONAL name; (re)builds the prompt's layout from the player's prompt text
@@ -54,6 +63,62 @@ void HUD_cPrompt_Rebuild_823DE630(char* pThis)
     tmp = (int)pLayout;
     sub_82400520(pList, &tmp);
     sub_823DE7F8(pThis, g_f820722DC);
+}
+
+// retail 823DE7F8: PROVISIONAL name; positions the prompt (this+4/+8) from the player's prompt target (mode at +0x2C: 0 = screen pos at +0x40/+0x44,
+// 1 = world pos at +0x30 projected via 823F51C0, hidden when behind; otherwise a fixed anchor), offset by the layout size (+0x158/+0x15C) and clamped.
+void sub_823DE7F8(char* pThis, float fArg)
+{
+    if (*(unsigned char*)(pThis + 0x154) == 0 || *(unsigned char*)(pThis + 0x155) != 0)
+        return;
+    char* pInst = (char*)HUD_cPrompt_GetInstance_823224B0(*(int*)(pThis + 0x28));
+    unsigned nMode = *(unsigned*)(**(char***)(pInst + 0x20) + 0x2C);
+    float fX, fY;
+    if (nMode < 1)
+    {
+        char* pObj1 = **(char***)((char*)HUD_cPrompt_GetInstance_823224B0(*(int*)(pThis + 0x28)) + 0x20);
+        char* pObj2 = **(char***)((char*)HUD_cPrompt_GetInstance_823224B0(*(int*)(pThis + 0x28)) + 0x20);
+        fY = *(float*)(pObj1 + 0x44);
+        fX = *(float*)(pObj2 + 0x40);
+    }
+    else if (nMode == 1)
+    {
+        char* pObj = **(char***)((char*)HUD_cPrompt_GetInstance_823224B0(*(int*)(pThis + 0x28)) + 0x20);
+        float vWorld[4];
+        float vOut[4];
+        vWorld[0] = *(float*)(pObj + 0x30);
+        vWorld[1] = *(float*)(pObj + 0x34);
+        vWorld[2] = *(float*)(pObj + 0x38);
+        float* pScr = sub_823F51C0(vOut, vWorld);
+        fX = pScr[0];
+        fY = pScr[1];
+        if (!(pScr[2] >= g_f820722DC))
+        {
+            *(unsigned char*)(pThis + 0xC) = 0;
+            return;
+        }
+    }
+    else
+    {
+        fX = g_f82070DD8;
+        fY = g_f820ED5EC;
+    }
+    float fW = *(float*)(pThis + 0x158);
+    float fH = *(float*)(pThis + 0x15C);
+    float fMargin = g_f820ED728;
+    float fPosX = fX - fW * g_f8207047C;
+    float fPosY = fY - fH;
+    *(unsigned char*)(pThis + 0xC) = 1;
+    if (fPosX - fMargin < g_f82072DDC)
+        fPosX = g_f820ED8D0;
+    if (fPosY - fMargin < g_f82072DDC)
+        fPosY = g_f820ED8D0;
+    if (fW + fPosX + fMargin > g_f820EE270)
+        fPosX = g_f820EE270 - (fW + fMargin);
+    if (fH + fPosY + fMargin > g_f820EE26C)
+        fPosY = g_f820EE26C - (fH + fMargin);
+    *(float*)(pThis + 4) = fPosX;
+    *(float*)(pThis + 8) = fPosY;
 }
 
 // retail 823E0300: PROVISIONAL name; as 823DE630 but takes the text directly and pads the layout size

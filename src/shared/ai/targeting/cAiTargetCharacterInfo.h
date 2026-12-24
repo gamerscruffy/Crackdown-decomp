@@ -24,6 +24,7 @@ public:
     virtual void UpdateTargetVisibilityInfo();                        // +0x54 retail 821F51B0 declared only
     virtual void CalcLastKnownTargetInfo();                           // +0x58 retail 821F5530 declared only
     virtual void CalcTargetFacingMeInfo();                            // +0x60 retail 821F56B0
+    void Unknown821F5118(); // retail 821F5118 (slot not identified; non-virtual here)
     virtual bool CanUpdateLastKnownTargetInfo();                      // +0x74 retail 821F52D8
     virtual Fun_Runtime::Vec3 RetTargetFocusPoint();                  // +0x78 retail 821F5468
     virtual void SetLastKnownPosition(const Fun_Runtime::Vec3& vPosition); // +0x7C retail 821F57A8 (no .pdata)

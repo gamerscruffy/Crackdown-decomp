@@ -13,6 +13,7 @@
 class cLift
 {
 public:
+    cLift(); // retail 82530CD8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82530B30
     // retail 82530C30. Builds the class descriptor on first use: class ID 4139, size 0x970.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -64,6 +65,43 @@ RWS::CAttributeHandler* cLift::MakeNew(const RWS::CAttributePacket& attr) // ret
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+extern void sub_82523D70(void* pThis); // cPrismaticProp ctor
+extern char Vtbl_820C43C8[], Vtbl_820C35FC[], Vtbl_820C48A8[], Vtbl_820C48C0[], Vtbl_820C48D8[], Vtbl_820C48E0[], Vtbl_820C48F8[], Vtbl_820C4904[], Vtbl_820C4938[], Vtbl_820C5FFC[], Vtbl_820BE9DC[];
+
+// retail 82530CD8: instance ctor
+cLift::cLift()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_82523D70(this);
+    *(int*)(p + 0x00) = (int)Vtbl_820C43C8;
+    *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
+    *(int*)(p + 0x18) = (int)Vtbl_820C48A8;
+    *(int*)(p + 0x20) = (int)Vtbl_820C48C0;
+    *(int*)(p + 0x34) = (int)Vtbl_820C48D8;
+    *(int*)(p + 0x40) = (int)Vtbl_820C48E0;
+    *(int*)(p + 0x1A0) = (int)Vtbl_820C48F8;
+    *(int*)(p + 0x2D0) = (int)Vtbl_820C4904;
+    *(int*)(p + 0x314) = (int)Vtbl_820C4938;
+    *(int*)(p + 0x484) = (int)Vtbl_820C5FFC;
+    *(int*)(p + 0x48C) = (int)Vtbl_820BE9DC;
+    float fInit = 0.0f; // constant at 820722DC
+    *(float*)(p + 0x930) = fInit;
+    *(float*)(p + 0x934) = fInit;
+    *(float*)(p + 0x938) = fInit;
+    *(float*)(p + 0x940) = fInit;
+    *(float*)(p + 0x944) = fInit;
+    *(float*)(p + 0x948) = fInit;
+    *(float*)(p + 0x950) = fInit;
+    *(float*)(p + 0x954) = fInit;
+    *(float*)(p + 0x958) = fInit;
+    *(char*)(p + 0x918) = 0;
+    *(int*)(p + 0x91C) = 0;
+    *(char*)(p + 0x960) = 0;
+    *(int*)(p + 0x964) = 0;
+    *(int*)(p + 0x968) = 0;
+    *(int*)(p + 0x96C) = 0;
 }
 
 // PROVISIONAL name: the cLift prototype (members at 0x2B0.. only partly known; base cPrismaticProp prototype is local to cPrismaticProp.cpp).

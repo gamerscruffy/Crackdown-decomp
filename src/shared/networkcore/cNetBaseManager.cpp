@@ -213,3 +213,55 @@ int* cNetBaseManager_CreateNewProxy_82464398(int* pResult, void* pThis, char* pM
     *pResult = aRet[0];
     return pResult;
 }
+
+extern int g_nNetBusy_82DE3EA8; // PROVISIONAL name
+extern void sub_82466848(void* pRetOut, void* pComm, void* pItem);
+extern void sub_82469458(void* pThis, void* pItem); // CWNet_AddSyncEntry
+
+// retail 82464210 - PROVISIONAL name: walks the global net object list (g_pNetBaseManager +0xC, node +4 next, +8 item); for each item whose
+// id (+0x30 & 0xFFFF) is not already in pThis' list (+0xC, node +0x10 entry) and which passes the state checks, queues it via sub_82469458.
+// Returns the default result.
+int* cNetBaseManager_QueueNew_82464210(int* pResult, int nUnused, char* pThis)
+{
+    for (char* pNode = *(char**)((char*)g_pNetBaseManager + 0xC); pNode != 0; pNode = *(char**)(pNode + 4))
+    {
+        char* pItem = *(char**)(pNode + 8);
+        bool bKnown = false;
+        for (char* pOwn = *(char**)(pThis + 0xC); pOwn != 0; pOwn = *(char**)(pOwn + 4))
+        {
+            char* pEntry = *(char**)(pOwn + 0x10);
+            if (pEntry != 0 && (*(unsigned int*)(pEntry + 0x30) & 0xFFFF) == (*(unsigned int*)(pItem + 0x30) & 0xFFFF))
+            {
+                bKnown = true;
+                break;
+            }
+        }
+        if (bKnown)
+            continue;
+        bool bOk = false;
+        if (g_nNetBusy_82DE3EA8 == 0)
+        {
+            int nState = *(int*)(pItem + 0x48);
+            if (nState == 1)
+            {
+                int aTmp[4];
+                sub_82466848(aTmp, g_pNetComm_82DE3EA0, pItem);
+            }
+            else if (nState == 3)
+            {
+                void* pHandler = *(void**)(pThis + 0x18);
+                if (((char(*)(void*, char*))(*(void***)pHandler)[6])(pHandler, pItem) != 0)
+                    bOk = true;
+            }
+        }
+        if (bOk && *(char*)(pItem + 0x1E) == 0)
+        {
+            int nMode = *(int*)(g_pNetComm_82DE3EA0 + 0x14);
+            bool bMode = (nMode == 2) || (nMode == 0);
+            if (!bMode || *(int*)(pItem + 0x44) == 4)
+                sub_82469458(pThis, pItem);
+        }
+    }
+    *pResult = g_nNetResultDefault_8308DEBC;
+    return pResult;
+}

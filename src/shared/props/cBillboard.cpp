@@ -78,6 +78,54 @@ RWS::CAttributeHandler* cBillboard::MakeNew(const RWS::CAttributePacket& attr) /
 
 extern bool g_b82DE3F56;
 extern cBillboard* g_pUnknown82DE3F5C;
+#include <string>
+extern unsigned int g_nMsg830CAE68; // retail 830CAE68 (message id; cTargeting g_MsgObjectTargeted)
+extern unsigned int g_nMsg830CAE70; // retail 830CAE70 (message id; counterpart of the above)
+extern bool g_b82DE3F55;
+extern float g_f82BA8468;
+extern float g_f82DE3F64;
+extern std::string sub_8251F198();                     // retail 8251F198 (builds the billboard label text)
+extern void sub_8251FBD8(char* pDst, const std::string& sText); // retail 8251FBD8
+
+// retail 8251F5C0 (PROVISIONAL free-function form): event handler on the sub-object at cBillboard+0x18; pMsg = { id, ptr } where ptr+4 is the target object.
+// First message: marks this billboard as the active one and rebuilds the label text; second: clears it.
+void sub_8251F5C0(void* pThisV, const unsigned int* pMsg)
+{
+    char* pBase = reinterpret_cast<char*>(pThisV) - 0x18;
+    if (pMsg[0] == g_nMsg830CAE68)
+    {
+        if (*reinterpret_cast<char**>(pMsg[1] + 4) == pBase)
+        {
+            g_b82DE3F55 = true;
+            if (!g_b82DE3F56)
+            {
+                g_f82BA8468 = 0.0f;
+                g_nBillboardCount = 1;
+                g_f82DE3F64 = 0.0f;
+                g_b82DE3F56 = true;
+                g_fBillboard_82DE3F74 = 0.0f;
+                g_pUnknown82DE3F5C = reinterpret_cast<cBillboard*>(pBase);
+                std::string sText = sub_8251F198();
+                sub_8251FBD8(g_pBillboardBegin, sText);
+            }
+        }
+    }
+    else if (pMsg[0] == g_nMsg830CAE70)
+    {
+        if (*reinterpret_cast<char**>(pMsg[1] + 4) == pBase)
+        {
+            g_b82DE3F55 = false;
+            if (g_b82DE3F56)
+            {
+                g_b82DE3F56 = false;
+                g_pUnknown82DE3F5C = 0;
+                g_f82BA8468 = 0.0f;
+                g_f82DE3F64 = 0.0f;
+            }
+        }
+    }
+}
+
 extern void sub_8251F7D8(void* pThis);
 extern void sub_825184E8(void* pThis, float fTime);
 

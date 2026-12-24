@@ -23,7 +23,8 @@ void sub_8236AEF8(char* pBlock)
     *(int*)(pBlock + 8) = 0;
 }
 
-extern int sub_823566A8(cEquipmentInventory* pThis, char* pObj); // retail 823566A8, declared only
+extern void* g_pClass_8306BC08;                               // retail 8306BC08
+extern void* g_pClass_8306BC78;                               // retail 8306BC78
 extern int* sub_8246DEF8(char* pBlock);                       // retail 8246DEF8, declared only (allocates a list node)
 extern int g_nUnknown_82DE2708;                               // retail 82DE2708
 extern int g_nUnknown_82E523F0;                               // retail 82E523F0
@@ -51,6 +52,50 @@ void cEquipmentInventory::Unknown82356608()
     m_pUnknown2B4 = 0;
     sub_8236AE88(pThis + 0x10);
     sub_8236AEF8(pThis + 0x150);
+}
+
+// retail 823566A8 - PROVISIONAL name: tries to add pObj to the inventory. Returns 0 when the lock byte (+0x2BE) is set, when pObj's virtual 0x47C rejects the value at +0x2B8, or when pObj answers the 8306BC08 interface query. When no item of pObj's type (+0x98) is held (82357DD0) it adds through 82356BB8 (0/1). Otherwise, for two items of the same kind (+0x234 == 1 or == 2) it merges: transfers the amount (virtual 0x458 / 0x504 / 0x4A8) into the held item and releases pObj (82392140) when it is emptied, else flags it (virtual 0x424). Returns 2 after a merge attempt.
+int sub_823566A8(cEquipmentInventory* pThis, char* pObj)
+{
+    typedef char (*QueryFn)(void*, void*);
+    typedef int (*GetFn)(void*);
+    typedef int (*GetFn1)(void*, int);
+    typedef void (*SetFn)(void*, int);
+    char* pSelf = reinterpret_cast<char*>(pThis);
+    if (*(pSelf + 0x2BE) != 0)
+        return 0;
+    char* pObjVt = *reinterpret_cast<char**>(pObj);
+    if ((*reinterpret_cast<char (**)(char*, int)>(pObjVt + 0x47C))(pObj, *reinterpret_cast<int*>(pSelf + 0x2B8)) == 0)
+        return 0;
+    char* pObjIf = pObj + 0x34;
+    if ((*reinterpret_cast<QueryFn*>(*reinterpret_cast<char**>(pObjIf) + 4))(pObjIf, g_pClass_8306BC08) != 0)
+        return 0;
+    char* pHeld = reinterpret_cast<char*>(pThis->Unknown82357DD0(*reinterpret_cast<int*>(pObj + 0x98)));
+    if (pHeld == 0)
+        return pThis->Unknown82356BB8(pObj) != 0;
+    int nTypeNew = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pObj + 0x98) + 0x234);
+    int nTypeHeld = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pHeld + 0x98) + 0x234);
+    if ((nTypeNew == 2 && nTypeHeld == 2) || (nTypeNew == 1 && nTypeHeld == 1))
+    {
+        char* pTarget = pObj;
+        if ((*reinterpret_cast<QueryFn*>(*reinterpret_cast<char**>(pObjIf) + 4))(pObjIf, g_pClass_8306BC78) == 0)
+            pTarget = 0;
+        char* pHeldIf = pHeld + 0x34;
+        if ((*reinterpret_cast<QueryFn*>(*reinterpret_cast<char**>(pHeldIf) + 4))(pHeldIf, g_pClass_8306BC78) == 0)
+            pHeld = 0;
+        // ORIGINAL BUG: pTarget / pHeld are dereferenced below without a null check
+        int nAmount = (*reinterpret_cast<GetFn*>(*reinterpret_cast<char**>(pTarget) + 0x458))(pTarget);
+        int nAccepted = (*reinterpret_cast<GetFn1*>(*reinterpret_cast<char**>(pHeld) + 0x504))(pHeld, nAmount);
+        int nCur = (*reinterpret_cast<GetFn*>(*reinterpret_cast<char**>(pTarget) + 0x458))(pTarget);
+        (*reinterpret_cast<SetFn*>(*reinterpret_cast<char**>(pTarget) + 0x4A8))(pTarget, nCur - nAccepted);
+        if ((*reinterpret_cast<GetFn*>(*reinterpret_cast<char**>(pTarget) + 0x458))(pTarget) == 0)
+        {
+            reinterpret_cast<cNonGameBase*>(pTarget)->Unknown82392140();
+            return 2;
+        }
+        (*reinterpret_cast<SetFn*>(pObjVt + 0x424))(pObj, 1);
+    }
+    return 2;
 }
 
 // retail 823568B0 - PROVISIONAL name: tries to add pObj. Fails when null or when an item of its type (+0x98) is already held (82357DD0); type 2 items need the extra slot (+0x2B4) free, type 1 items need room under the 16-entry cap (counter ushort at +0x2BC against +0x20); other types fail. Then adds through 823566A8. Returns whether it was added.
@@ -84,6 +129,68 @@ bool cEquipmentInventory::Unknown823568B0(char* pObj)
         }
     }
     return bAdded;
+}
+
+extern void* g_pClass_8306BC4C; // retail 8306BC4C
+extern void* g_pClass_830747B4; // retail 830747B4
+
+// retail 82356BB8 - PROVISIONAL name: adds pObj as a held item. Returns 0 when the lock byte (+0x2BE) is set or pObj's type (+0x234 of its +0x98 descriptor) is neither 1 nor 2.
+// Type 2 replaces the extra item (+0x2B4); type 1 first drops the first listed item (or the current item) when the 16-entry counter (+0x2BC) has caught up with +0x20, then inserts through 82356E18.
+// Either way pObj gets the owning character (+0x2B8) as its owner. NOTE: retail walks with an inline safe-iterator (vtable 820E5958) around the drop; omitted as in 82356E18.
+char cEquipmentInventory::Unknown82356BB8(char* pObj)
+{
+    typedef char (*QueryFn)(void*, void*);
+    typedef void (*SetFn)(void*, void*);
+    char* pThis = reinterpret_cast<char*>(this);
+    unsigned int nLimit = *reinterpret_cast<unsigned int*>(pThis + 0x20) & 0xFF;
+    char nResult = 0;
+    if (pThis[0x2BE] != 0)
+        return nResult;
+    int nType = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pObj + 0x98) + 0x234);
+    if (nType == 1)
+    {
+        unsigned short nCount = *reinterpret_cast<unsigned short*>(pThis + 0x2BC);
+        if (nLimit >= nCount)
+        {
+            if (m_pCurrentItem != 0)
+            {
+                Unknown82356F38(m_pCurrentItem);
+            }
+            else
+            {
+                char* pFirst = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0x18) + 8);
+                Unknown82356F38(pFirst);
+            }
+        }
+        nResult = static_cast<char>(Unknown82356E18(pObj));
+        if (nResult != 0)
+        {
+            reinterpret_cast<cNonGameBase*>(pObj)->SetOwner(reinterpret_cast<cNonGameBase*>(m_pOwner));
+            char* pOwnerIf = m_pOwner != 0 ? m_pOwner + 0x34 : 0;
+            char* pArg = 0;
+            if (m_pOwner != 0 && (*reinterpret_cast<QueryFn*>(*reinterpret_cast<char**>(pOwnerIf) + 4))(pOwnerIf, g_pClass_830747B4) != 0)
+                pArg = m_pOwner;
+            (*reinterpret_cast<SetFn*>(*reinterpret_cast<char**>(pObj) + 0x21C))(pObj, pArg);
+            Unknown82357D38(pObj);
+        }
+        return nResult;
+    }
+    if (nType != 2)
+        return nResult;
+    if (m_pUnknown2B4 != 0)
+        Unknown82356F38(reinterpret_cast<char*>(m_pUnknown2B4));
+    char* pObjIf = pObj + 0x34;
+    m_pUnknown2B4 = (*reinterpret_cast<QueryFn*>(*reinterpret_cast<char**>(pObjIf) + 4))(pObjIf, g_pClass_8306BC4C) != 0 ? reinterpret_cast<cGameBase*>(pObj) : 0;
+    reinterpret_cast<cNonGameBase*>(pObj)->SetOwner(reinterpret_cast<cNonGameBase*>(m_pOwner));
+    char* pArg = 0;
+    if (m_pOwner != 0)
+    {
+        char* pOwnerIf = m_pOwner + 0x34;
+        if ((*reinterpret_cast<QueryFn*>(*reinterpret_cast<char**>(pOwnerIf) + 4))(pOwnerIf, g_pClass_830747B4) != 0)
+            pArg = m_pOwner;
+    }
+    (*reinterpret_cast<SetFn*>(*reinterpret_cast<char**>(pObj) + 0x21C))(pObj, pArg);
+    return 1;
 }
 
 // retail 82356E18 - PROVISIONAL name: walks the item list (head +0x18, next at +4, item at +8) for the first node whose item's key (+0x98) is greater than pObj's, then allocates a node from the pool block at +0x10 (8246DEF8) and stores pObj in it. Always returns 1. NOTE: retail walks with an inline safe-iterator (vtable 820E5958) registered on each item's sub-list at +0x20; its register/unregister pair has no net effect, so it is omitted here.
@@ -169,6 +276,43 @@ char* cEquipmentInventory::Unknown823578E8()
                 nTries++;
             } while (nTries < *reinterpret_cast<unsigned int*>(pThis + 0x20));
         }
+    }
+    return 0;
+}
+
+// retail 82357B10 - PROVISIONAL name: unless locked (+0x2BE), finds the list node (head +0x1C, next at +0, item at +8) holding the current item (+0x2B0), then steps circularly through at most +0x20 nodes after it (starting over from the second node when it was not found) and returns the first item whose virtual 0x480 answers true; 0 otherwise. NOTE: retail wraps each step in an inline safe-iterator (vtable 820E5958) registered on the item's sub-list at +0x20; it has no net effect and is omitted here.
+char* sub_82357B10(cEquipmentInventory* pThis)
+{
+    char* pSelf = reinterpret_cast<char*>(pThis);
+    if (*(pSelf + 0x2BE) != 0)
+        return 0;
+    char* pHead = *reinterpret_cast<char**>(pSelf + 0x1C);
+    char* pNode = pHead;
+    char* pCurrent = *reinterpret_cast<char**>(pSelf + 0x2B0);
+    for (; pNode != 0; pNode = *reinterpret_cast<char**>(pNode))
+    {
+        if (*reinterpret_cast<char**>(pNode + 8) == pCurrent)
+            break;
+    }
+    if (pNode == 0)
+        pNode = *reinterpret_cast<char**>(pSelf + 0x1C);
+    unsigned int nCount = *reinterpret_cast<unsigned int*>(pSelf + 0x20);
+    unsigned int i = 0;
+    if (nCount != 0)
+    {
+        do
+        {
+            pNode = *reinterpret_cast<char**>(pNode);
+            if (pNode == 0)
+                pNode = *reinterpret_cast<char**>(pSelf + 0x1C);
+            char* pItem = *reinterpret_cast<char**>(pNode + 8);
+            if (pItem != 0)
+            {
+                if ((*reinterpret_cast<char (**)(char*)>(*reinterpret_cast<char**>(pItem) + 0x480))(pItem) != 0)
+                    return pItem;
+            }
+            ++i;
+        } while (i < nCount);
     }
     return 0;
 }

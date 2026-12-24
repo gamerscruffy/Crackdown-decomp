@@ -868,7 +868,34 @@ void AI_cBaseActionIF_ApplyClampedRatio_82304E30(char* pThis)
     *(unsigned short*)(pChar + 0x114) = *(unsigned short*)(pThis + 0x18);
 }
 
-extern void sub_82305920(char* pThis);
+struct sBlob16_82305A98 { long long a, b; };
+extern void sub_822BAF90(void* pOwner, sBlob16_82305A98* pVal);
+extern float g_f820722DC;
+
+// retail 82305920: once only (this+0x24 == 0); when character+0x125 is 1 or 2 takes the owner's vtbl+0x150 vec, negates xyz, sets w = g_f820722DC
+// and forwards it to 822BAF90; always sets this+0x24 = 1
+void sub_82305920(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x24) != 0)
+        return;
+    char* pChar = *(char**)(pThis + 0x10);
+    unsigned char nMode = *(unsigned char*)(pChar + 0x125);
+    if (nMode == 1 || nMode == 2)
+    {
+        void* pOwner = *(void**)(pChar + 0x104);
+        float* p = ((float* (*)(void*))(*(void***)pOwner)[0x150 / 4])(pOwner);
+        float v[4];
+        *(sBlob16_82305A98*)v = *(sBlob16_82305A98*)p;
+        float fOne = g_f820722DC;
+        float n[4];
+        n[3] = fOne;
+        n[0] = -v[0];
+        n[1] = -v[1];
+        n[2] = -v[2];
+        sub_822BAF90(*(void**)(*(char**)(pThis + 0x10) + 0x104), (sBlob16_82305A98*)n);
+    }
+    *(unsigned char*)(pThis + 0x24) = 1;
+}
 
 // retail 82305BB0 - PROVISIONAL name: picks animation code 0x78/0x79 from owner state, stores it at character+0x49E, then calls 82305920
 void AI_cBaseActionIF_SelectAnim_82305BB0(char* pThis)
@@ -888,9 +915,6 @@ void AI_cBaseActionIF_SelectAnim_82305BB0(char* pThis)
     *(unsigned char*)(pChar + 0x49E) = nCode;
     sub_82305920(pThis);
 }
-
-struct sBlob16_82305A98 { long long a, b; };
-extern void sub_822BAF90(void* pOwner, sBlob16_82305A98* pVal);
 
 // retail 82305A98 - PROVISIONAL name: when this+0x24 is set and character+0x125 is 1 or 2, forwards the owner's vtbl+0x150 16-byte value to 822BAF90; always clears this+0x24
 void AI_cBaseActionIF_ApplyOwnerVec_82305A98(char* pThis)

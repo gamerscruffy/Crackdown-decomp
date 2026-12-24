@@ -183,3 +183,36 @@ char cReplayBinIn_IsAtEnd(void* pThis)
     }
     return 0;
 }
+
+extern char Vtbl_820C6674[]; // retail 820C6674 (cReplayBinIn vtable)
+extern char Vtbl_82088280[]; // retail 82088280 (embedded cFile vtable)
+
+// retail 82536A10 (cReplayBinIn dtor body; PROVISIONAL free-function form, called from DeletingDtor_825369A8)
+void sub_82536A10(void* pThis)
+{
+    int* p = (int*)pThis;
+    p[0] = (int)Vtbl_820C6674;
+    if (p[1] != 0)
+    {
+        Fun_Runtime::cMemoryBlock block((void*)p[1], (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        p[1] = 0;
+    }
+    p[3] = 0;
+    p[2] = 0;
+    p[4] = 0;
+    p[10] = 2;
+    // embedded cFile at +0x14: Close(), then its dtor (which closes again)
+    int* pFile = p + 5;
+    if (pFile[1] != -1)
+    {
+        CloseHandle((HANDLE)pFile[1]);
+        pFile[1] = -1;
+    }
+    pFile[0] = (int)Vtbl_82088280;
+    if (pFile[1] != -1)
+    {
+        CloseHandle((HANDLE)pFile[1]);
+        pFile[1] = -1;
+    }
+}

@@ -20,6 +20,7 @@ public:
 public:
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82481B88
     Fun_Runtime::RetVal TermForReuse(); // retail 824819C0
+    void Unknown824818D0(); // retail 824818D0
 };
 
 
@@ -114,4 +115,63 @@ Fun_Runtime::RetVal cStaticBody::TermForReuse()
     *(reinterpret_cast<char*>(this) + 0x2c1) = 0;
     cNonGameBase::Term();
     return Fun_Runtime::Ret_OK;
+}
+
+// retail 82481C60: member-wise copy of the 0xB5-byte body descriptor (vec4 blocks use aligned lvx/stvx, hence the 16-byte masks).
+static inline void CopyVec4(char* pDst, const char* pSrc)
+{
+    int* d = (int*)((unsigned)pDst & ~0xFu);
+    const int* s = (const int*)((unsigned)pSrc & ~0xFu);
+    int a = s[1], b = s[2], c = s[3];
+    d[0] = s[0]; d[1] = a; d[2] = b; d[3] = c;
+}
+void sub_82481C60(char* pDst, const char* pSrc)
+{
+    *(int*)(pDst + 0) = *(const int*)(pSrc + 0);
+    *(int*)(pDst + 4) = *(const int*)(pSrc + 4);
+    *(char*)(pDst + 8) = *(const char*)(pSrc + 8);
+    *(short*)(pDst + 10) = *(const short*)(pSrc + 10);
+    for (int nOff = 0x10; nOff <= 0x80; nOff += 0x10)
+        CopyVec4(pDst + nOff, pSrc + nOff);
+    for (int nOff = 0x90; nOff <= 0xAC; nOff += 4)
+        *(int*)(pDst + nOff) = *(const int*)(pSrc + nOff);
+    *(char*)(pDst + 0xB0) = *(const char*)(pSrc + 0xB0);
+    *(char*)(pDst + 0xB1) = *(const char*)(pSrc + 0xB1);
+    *(char*)(pDst + 0xB2) = *(const char*)(pSrc + 0xB2);
+    *(char*)(pDst + 0xB3) = *(const char*)(pSrc + 0xB3);
+    *(char*)(pDst + 0xB4) = *(const char*)(pSrc + 0xB4);
+}
+
+// retail 82481BB8: copy of the 0xE4-byte body descriptor embedded in cStaticBody (+0x1B0) / its prototype (+0xE0).
+void sub_82481BB8(void* pDstV, const void* pSrcV)
+{
+    char* pDst = (char*)pDstV;
+    const char* pSrc = (const char*)pSrcV;
+    CopyVec4(pDst, pSrc);
+    sub_82481C60(pDst + 0x10, pSrc + 0x10);
+    pDst[0xD0] = pSrc[0xD0];
+    pDst[0xD1] = pSrc[0xD1];
+    pDst[0xD2] = pSrc[0xD2];
+    *(int*)(pDst + 0xD4) = *(const int*)(pSrc + 0xD4);
+    pDst[0xD8] = pSrc[0xD8];
+    pDst[0xD9] = pSrc[0xD9];
+    pDst[0xDA] = pSrc[0xDA];
+    pDst[0xDB] = pSrc[0xDB];
+    pDst[0xDC] = pSrc[0xDC];
+    *(int*)(pDst + 0xE0) = *(const int*)(pSrc + 0xE0);
+}
+
+extern void sub_82395940(void* pThis); // retail 82395940 (cGameBase base step of the +0x38 accumulator pass)
+
+// retail 824818D0: accumulates the body's floats/flag into the double at +0x38, bumping the short counter at +0x4A per term.
+void cStaticBody::Unknown824818D0()
+{
+    char* p = (char*)this;
+    sub_82395940(this);
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x164) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(float*)(p + 0x168) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x281) + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4a) += 1;
 }

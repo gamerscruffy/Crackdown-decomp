@@ -33,6 +33,7 @@ public:
     unsigned Unknown82369500(unsigned nAmount); // retail 82369500
     unsigned Unknown823695F0(); // retail 823695F0
     void Unknown82369A80(); // retail 82369A80
+    void Unknown82369AD0(); // retail 82369AD0
     void Unknown82362968(); // retail 82362968
     float Unknown823615B8(); // retail 823615B8
     char Unknown823630E8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 823630E8
@@ -517,4 +518,20 @@ float Weapon_ScaledRange_82373758(char* pThis, char* pObjA, char* pObjB)
     if (pObjB == 0)
         return (float)(fValue * 1.25);
     return (float)(((tValueVirtual)(*(void***)pObjB)[0x19C / 4])(pObjB) + fValue) * 1.25;
+}
+
+extern float sub_8254C568(); // retail 8254C568 (returns frame delta time)
+
+// retail 82369AD0: counts the timer at +0x4B4 down by the frame time; on expiry calls virtual +0x46C and hands the result to the sub-object at +0x480.
+void cWeapon::Unknown82369AD0()
+{
+    char* p = (char*)this;
+    float fDt = sub_8254C568();
+    float fNew = *(float*)(p + 0x4b4) - fDt;
+    *(float*)(p + 0x4b4) = fNew;
+    if (!(fNew > 0.0f))
+    {
+        int n = ((int (*)(void*))(*(void***)p)[0x46c / 4])(p);
+        sub_8237DAB8(p + 0x480, n);
+    }
 }

@@ -5,6 +5,7 @@
 #include "fundamental/cClass.h"
 #include "cAnimationProfile.h"
 #include <string.h>
+#include <stdlib.h>
 #include "rws/eventhandler.h"
 #include "rws/message.h"
 
@@ -26,7 +27,6 @@ RWS_REGISTERCLASS(cAnimationProfile, 0x5C);
 
 extern const unsigned int* sub_82712760(const RWS::RWSGUID& guid, const char** ppType, int nUnknown,
                                         const char** ppName);      // retail 82712760 (loaded resource by GUID)
-extern void sub_82214090(int* pSlot, int* pAnim, const char* pName); // retail 82214090 (map and id from a name)
 extern void sub_82710028(void* pId);                                       // retail 82710028: releases an event id
 
 // retail 82213AC8
@@ -34,6 +34,40 @@ cProfileData::cProfileData(cAnimationProfile& profile)
 {
     profile.m_aEntries[0][0].m_nUnknown00 = 0x3E9;
     profile.m_aEntries[1][0].m_nUnknown00 = 0x3E9;
+}
+
+// retail 82214090: parses an animation name (first letter C or S, either case; set to 0 / 1 in *pSlot): three digits at
+// pName[n..n+2] (n = 2 for C, 3 for S) times 1000 plus the three characters after the next '_'; the sum goes to *pAnim.
+void sub_82214090(int* pSlot, int* pAnim, const char* pName)
+{
+    int nOffset; // ORIGINAL BUG: left uninitialised when the name starts with neither C nor S
+    switch (pName[0])
+    {
+    case 'C':
+    case 'c':
+        nOffset = 2;
+        *pSlot = 0;
+        break;
+    case 'S':
+    case 's':
+        nOffset = 3;
+        *pSlot = 1;
+        break;
+    default:
+        break;
+    }
+    char aBuf[4];
+    aBuf[0] = pName[nOffset];
+    aBuf[1] = pName[nOffset + 1];
+    aBuf[2] = pName[nOffset + 2];
+    aBuf[3] = 0;
+    *pAnim = atoi(aBuf) * 1000;
+    const char* pUnderscore = strchr(pName + nOffset + 4, '_');
+    aBuf[0] = pUnderscore[1];
+    aBuf[1] = pUnderscore[2];
+    aBuf[2] = pUnderscore[3];
+    aBuf[3] = 0;
+    *pAnim += atoi(aBuf);
 }
 
 // retail 82214238: every resource entry of the packet is filed by the set and id its name encodes.

@@ -11,6 +11,8 @@
 
 #include "player/cPlayer.h"
 #include "script/cScriptHost.h"
+#include "fundamental/cString.h"
+#include "fundamental/Matrix.h"
 
 Fun_Runtime::cClass* cPlayer::StaticCreateClass()
 {
@@ -71,6 +73,34 @@ void cPlayer::cPlayerPrototype::HandleAttributes(const RWS::CAttributePacket& at
 void sub_821F3AF0(void* pUnknown)
 {
     ((std::vector<void*>*)pUnknown)->clear();
+}
+
+extern void sub_821858C0(void* pMatrix, const Fun_Runtime::Vec3* pDirection); // retail 821858C0
+extern float g_820722DC[]; // retail 820722DC (g_820722DC[-4] = 1.0f, [0] = 0.0f)
+extern float g_820ED5EC; // retail 820ED5EC
+
+// retail 82503218 - PROVISIONAL name/owner (called from the cPlayer debug page 82500E20): heading angle of a direction.
+// Builds an identity matrix, orients it with 821858C0, reads back its axis/angle and wraps negative-Y axes.
+float sub_82503218(const float* pDirection)
+{
+    Fun_Runtime::Vec3 vDir;
+    vDir.m_Vector.x = pDirection[0];
+    vDir.m_Vector.y = pDirection[1];
+    vDir.m_Vector.z = pDirection[2];
+    float fZero = g_820722DC[0];
+    float fOne = g_820722DC[-4];
+    float aMtx[12];
+    aMtx[0] = fOne; aMtx[1] = fZero; aMtx[2] = fZero;
+    aMtx[4] = fZero; aMtx[5] = fOne; aMtx[6] = fZero;
+    aMtx[8] = fZero; aMtx[9] = fZero; aMtx[10] = fOne;
+    sub_821858C0(aMtx, &vDir);
+    Fun_Runtime::Vec3 vAxis;
+    vAxis.m_Vector.y = fZero;
+    float fAngle;
+    ((Fun_Runtime::Mtx*)aMtx)->GetAxisAngle(vAxis, fAngle);
+    if (vAxis.m_Vector.y < fZero)
+        return vAxis.m_Vector.y * fAngle + g_820ED5EC;
+    return fAngle;
 }
 
 // retail 825032F8 (vtable +0x5C)
@@ -277,4 +307,63 @@ void cPlayer_ResetAtPosition_82504A18(char* pThis, float* pPos)
     aMatrix[13] = pPos[1];
     aMatrix[14] = pPos[2];
     cPlayer_ResetCamera_82504940(pThis, aMatrix);
+}
+
+extern void sub_825482B0(void* pThis, float fTime); // retail 825482B0
+extern void sub_82548390(); // retail 82548390
+extern void sub_825479A8(void* pThis); // retail 825479A8
+extern void sub_82439DD8(void* pStr, int nLen, void* pDest); // retail 82439DD8 (XL_cStorage list<T> too long)
+extern void sub_822B6B30(void* pThis); // cCharacterInterface::Unknown822B6B30 (retail 822B6B30)
+extern char g_82BA7B29; // retail 82BA7B29
+extern char* g_82DE3F3C; // retail 82DE3F3C (local player)
+extern char g_82DE3F9B; // retail 82DE3F9B
+
+// retail 82503340 (free function; float arg) - PROVISIONAL name: per-frame update. Ticks the +0x1670 sub-object, and for the
+// local player with a valid character at +0x124 saves "AgentSkills.sav" when the character's dirty flag (+0x154) is set.
+// Then resets the +0xB20 block unless the character's flag 0x10 at +0x1551 is set.
+void sub_82503340(char* pThis, float fTime)
+{
+    sub_822B6B30(pThis);
+    char* pSub = pThis + 0x1670;
+    if (g_82BA7B29 != 0)
+    {
+        sub_825482B0(pSub, fTime);
+        sub_82548390();
+        if (*(char**)(pSub + 0x98) == g_82DE3F3C)
+            sub_825479A8(pSub);
+    }
+    char* pBase = *(char**)(pThis + 0x124);
+    if (pThis == g_82DE3F3C && pBase != 0 && pBase - 0x20 != 0)
+    {
+        typedef char* (*tGetSkills)(void* pObj);
+        char* pChar = pBase - 0x20;
+        char* pSkills = (*(tGetSkills**)pChar)[0x4C4 / 4](pChar);
+        if (pSkills != 0)
+        {
+            pBase = *(char**)(pThis + 0x124);
+            pChar = pBase ? pBase - 0x20 : (char*)0;
+            char* pData = (*(tGetSkills**)pChar)[0x4C4 / 4](pChar);
+            if (g_82DE3F9B != 0 && pData[0x154] != 0)
+            {
+                Fun_Runtime::cString str = Fun_Runtime::cString::Format(L"AgentSkills.sav");
+                sub_82439DD8(&str, 0x14, pData + 4);
+                pData[0x154] = 0;
+            }
+        }
+    }
+    char* pBlock = pThis + 0xB20;
+    char* pOwner = *(char**)(pBlock + 8);
+    char* pOwnerBase = *(char**)(pOwner + 0x124);
+    char* pOwnerObj = pOwnerBase ? pOwnerBase - 0x20 : (char*)0;
+    if ((*(unsigned char*)(pOwnerObj + 0x1551) & 0x10) == 0)
+    {
+        *(int*)(pBlock + 0x40) = 0;
+        *(char*)(pBlock + 0x14) = 0;
+        float fZero = g_820722DC[0];
+        *(float*)(pBlock + 0x44) = fZero;
+        *(float*)(pBlock + 0x30) = fZero;
+        *(float*)(pBlock + 0x34) = fZero;
+        *(float*)(pBlock + 0x38) = fZero;
+        *(float*)(pBlock + 0x3C) = fZero;
+    }
 }

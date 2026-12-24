@@ -1,4 +1,5 @@
 #include "animation/cAnimActions.h"
+#include <math.h>
 
 static inline const float& AnimClamp(const float& fValue, const float& fMin, const float& fMax)
 {
@@ -2368,6 +2369,151 @@ bool cStateAnimActions::PlayAnimBBC(cCharacterAnimation* pAnim, const sAnimActio
     return false;
 }
 
+// retail 82243978
+bool cStateAnimActions::PlayAnimBBE(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = false;
+    switch (pAnim->m_nUnknown5E)
+    {
+    case 0:
+        nId = 0xBBE;
+        break;
+    case 1:
+        nId = 0xBBF;
+        break;
+    case 2:
+        nId = 0xBC0;
+        break;
+    case 3:
+        nId = 0xBC1;
+        break;
+    case 4:
+        nId = 0xBC2;
+        break;
+    case 5:
+        nId = 0xBC3;
+        break;
+    case 6:
+        nId = 0xBC4;
+        break;
+    case 7:
+        nId = 0xBC5;
+        break;
+    case 8:
+        nId = 0xBC6;
+        break;
+    case 9:
+        nId = 0xBC7;
+        break;
+    default:
+        return false;
+    }
+    bPlay = true;
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, pAnim->m_nUnknown55, g_ProfileDefaults.m_fBlend, true, false);
+        pAnim->m_nUnknown55 = 0;
+        reinterpret_cast<cAnimRequestTrackActions*>(this)->ApplyRate(pAnim, nId, pAnim->m_fUnknown44);
+    }
+    return bPlay;
+}
+
+// retail 82243AA8
+bool cStateAnimActions::PlayAnimBC8(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = false;
+    switch (pAnim->m_nUnknown5C)
+    {
+    case 0:
+        nId = 0xBC8;
+        break;
+    case 1:
+        nId = 0xBC9;
+        break;
+    case 2:
+        nId = 0xBCA;
+        break;
+    case 3:
+        nId = 0xBCB;
+        break;
+    case 4:
+        nId = 0xBCC;
+        break;
+    case 5:
+        nId = 0xBCD;
+        break;
+    case 6:
+        nId = 0xBCE;
+        break;
+    case 7:
+        nId = 0xBCF;
+        break;
+    case 8:
+        nId = 0xBD0;
+        break;
+    case 9:
+        nId = 0xBD1;
+        break;
+    default:
+        return false;
+    }
+    bPlay = true;
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, pAnim->m_nUnknown55, g_ProfileDefaults.m_fBlend, true, false);
+        pAnim->m_nUnknown55 = 0;
+    }
+    return bPlay;
+}
+
+// retail 82243BD0
+bool cStateAnimActions::PlayAnimBD2(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
+{
+    int nId = -1;
+    bool bPlay = false;
+    switch (pAnim->m_nUnknown5C)
+    {
+    case 0:
+        nId = 0xBD2;
+        break;
+    case 1:
+        nId = 0xBD3;
+        break;
+    case 2:
+        nId = 0xBD4;
+        break;
+    case 3:
+        nId = 0xBD5;
+        break;
+    case 4:
+        nId = 0xBCC; // ORIGINAL BUG: repeats 0xBCC where the sequence would give 0xBD6
+        break;
+    case 5:
+        nId = 0xBD7;
+        break;
+    case 6:
+        nId = 0xBD8;
+        break;
+    case 7:
+        nId = 0xBD9;
+        break;
+    case 8:
+        nId = 0xBDA;
+        break;
+    default:
+        return false;
+    }
+    bPlay = true;
+    if (bPlay)
+    {
+        pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, pAnim->m_nUnknown55, g_ProfileDefaults.m_fBlend, true, false);
+        pAnim->m_nUnknown55 = 0;
+    }
+    return bPlay;
+}
+
 // retail 82243CE8
 bool cStateAnimActions::PlayAnimBDC(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -2383,6 +2529,35 @@ bool cStateAnimActions::PlayAnimBDC(cCharacterAnimation* pAnim, const sAnimActio
         pAnim->Play(0xBDC, (unsigned char)args.m_nVariant, args.m_pTarget, 0, pAnim->m_nUnknown5A, g_ProfileDefaults.m_fBlend, true, false);
         return true;
     }
+}
+
+// retail 82243DD0
+extern float sub_822A25E8(cAnimationOwner* pOwner); // retail 822A25E8 (unmodelled; returns a signed speed)
+
+bool cStateAnimActions::PlayAnimBDF(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
+{
+    int nId = 0;
+    if (pAnim->m_nUnknown56 != 0)
+    {
+        pAnim->Play(0xBE1, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        return true;
+    }
+    if (pAnim->m_nUnknown57 == 1)
+    {
+        nId = 0xBDF;
+    }
+    else if (pAnim->m_nUnknown57 == 2)
+    {
+        nId = 0xBE0;
+    }
+    pAnim->Play(nId, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+    // The object at +0x6B0 holds the speed range at +0x6C (min, max, divisor).
+    char* pRange = pAnim->m_pRates ? (char*)pAnim->m_pRates + 0x6C : 0;
+    float fMin = *(float*)(pRange + 4);
+    float fMax = *(float*)(pRange + 8);
+    float fSpeed = fabsf(sub_822A25E8(pAnim->m_pOwner)) / *(float*)(pRange + 0xC);
+    pAnim->Apply8221AE18(nId, AnimClamp(fSpeed, fMin, fMax));
+    return true;
 }
 
 // retail 82246A70

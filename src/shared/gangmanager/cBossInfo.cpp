@@ -117,6 +117,117 @@ void cBossInfo::OnGuardAlerted(cGameBase* pAttacker, cAiPlayer* pGuard)
     }
 }
 
+extern void* g_pUnknown82D85294;                // retail 82D85294
+extern char* g_pUnknown835AA6C4;                // retail 835AA6C4
+extern void* g_pUnknown82DE27F4;                // retail 82DE27F4
+extern float g_fUnknown820722DC;                // retail 820722DC
+extern int g_nUnknown82BA8E94;
+extern int g_nUnknown82DE27E8;
+extern void sub_823C69E8(void* pManager, int nGang, int nA, int nB, int nC); // retail 823C69E8, declared only
+extern void sub_823CA378(void* pObject, int nWhich, float fValue);           // retail 823CA378, declared only
+extern void sub_82650360(void* pBossInfo, void* pPlayer);                    // retail 82650360, declared only
+
+// retail 823CBA98 (called from cAiPlayer::OnDied, which passes the killer as pAttacker; unused here) PROVISIONAL name for
+// the death of a boss: the gang's boss-dead state is updated, the boss is flagged for both players and, outside game
+// states 3..4, the first call raises the alert and posts the HUD messages; the boss's map marker is cleared at the end.
+void sub_823CBA98(void* pBossInfoArg, void* pAttacker, void* pPlayerArg)
+{
+    cBossInfo* pBossInfo = (cBossInfo*)pBossInfoArg;
+    char* pGang = (char*)pBossInfo->m_pGang;
+    int nGang = pBossInfo->m_pGang->m_eGang;
+    sub_823C69E8(g_pUnknown82D85294, nGang, 1, 0, 0);
+    sub_823C69E8(g_pUnknown82D85294, nGang, 1, 1, 0);
+    char* pUnknown27F4 = (char*)g_pUnknown82DE27F4;
+    sub_823CA378(*(void**)(pUnknown27F4 + 0x94), 0, g_fUnknown820722DC);
+    sub_823CA378(*(void**)(pUnknown27F4 + 0x94), 1, g_fUnknown820722DC);
+    sub_823CA378(*(void**)(pUnknown27F4 + 0x90), 0, g_fUnknown820722DC);
+    sub_823CA378(*(void**)(pUnknown27F4 + 0x90), 1, g_fUnknown820722DC);
+    sub_823CA378(*(void**)(pUnknown27F4 + 0xB0), 0, g_fUnknown820722DC);
+    sub_823CA378(*(void**)(pUnknown27F4 + 0xB0), 1, g_fUnknown820722DC);
+
+    // When every other boss of the gang is done (or the game state is 3..4 / a flag is set), the gang is marked.
+    cUnknown82DE27E4* pGame = g_pUnknown82DE27E4;
+    bool bAllDone = true;
+    int nBosses = *(int*)(pGang + 0xC8);
+    cBossInfo** ppBoss = (cBossInfo**)(pGang + 0xCC);
+    for (int i = nBosses; i > 0; --i, ++ppBoss)
+    {
+        cBossInfo* pOther = *ppBoss;
+        if (pOther == pBossInfo)
+            continue;
+        unsigned char bDone;
+        if (pGame != 0 && (unsigned)(*(int*)((char*)pGame + 0x304) - 3) <= 1)
+            bDone = 0;
+        else if (*(unsigned char*)(g_pUnknown835AA6C4 + 0x29C) != 0)
+            bDone = 1;
+        else
+            bDone = pOther->m_bUnknown94;
+        if (bDone == 0)
+            bAllDone = false;
+    }
+    if (bAllDone)
+        *(unsigned char*)(pGang + 0xC7) = 1;
+
+    cUnknownPlayerRef* pPlayer1 = (cUnknownPlayerRef*)pGame->m_nUnknown418;
+    if (pPlayer1 != 0 && pPlayer1->m_pUnknown1DC != 0)
+    {
+        unsigned long long* pMask = (unsigned long long*)(*(char**)((char*)pPlayer1->m_pUnknown1DC + 0x1318) + 0xC0);
+        *pMask |= 1ull << pBossInfo->m_nIndex;
+    }
+    cUnknownPlayerRef* pPlayer2 = (cUnknownPlayerRef*)pGame->m_nUnknown41C;
+    if (pPlayer2 != 0 && pPlayer2->m_pUnknown1DC != 0)
+    {
+        unsigned long long* pMask = (unsigned long long*)(*(char**)((char*)pPlayer2->m_pUnknown1DC + 0x1318) + 0xC0);
+        *pMask |= 1ull << pBossInfo->m_nIndex;
+    }
+
+    if ((unsigned)(*(int*)((char*)pGame + 0x304) - 3) <= 1)
+    {
+        char* pPlayerObj = *(char**)((char*)pGame + 0x4DC);
+        if (pBossInfo->m_nIndex == *(int*)(pPlayerObj + 0x190))
+        {
+            typedef void (*tSlot124)(void*, int);
+            (*(tSlot124**)g_pUnknown82DE2674)[0x124 / 4](g_pUnknown82DE2674, 0);
+        }
+    }
+    else if (pBossInfo->m_bUnknown94 == 0)
+    {
+        if (pBossInfo->m_bUnknown91 == 0)
+        {
+            sHudMessage m1 = { 9, 0 };
+            g_pHud_82DE40A8->PostMessage(m1);
+            sHudMessage m2 = { pBossInfo->m_nIndex + 0xF4, 0 };
+            g_pHud_82DE40A8->PostMessage(m2);
+        }
+        pBossInfo->MarkAlerted();
+        pBossInfo->m_bUnknown91 = 1;
+        g_nUnknown82DE27E8 = pBossInfo->m_pGang->m_eGang;
+        pBossInfo->m_bUnknown94 = 1;
+        g_nUnknown82BA8E94 = *(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20) / 1000;
+        sub_82650360(pBossInfo, pPlayerArg);
+    }
+
+    char* pHud = HUD_SingletonInstance_823ECE08();
+    char* pMarker = (char*)pBossInfo->m_pMarker;
+    typedef char* (*tSlot2C)(void*);
+    char* pState = (*(tSlot2C**)pMarker)[0x2C / 4](pMarker);
+    if (*(unsigned char*)(pState + 4) != 0)
+    {
+        pState = (*(tSlot2C**)pMarker)[0x2C / 4](pMarker);
+        *(unsigned char*)(pState + 4) = 0;
+    }
+    int* pSlot = (int*)(pHud + 0x70);
+    for (int i = 3; i != 0; --i, pSlot += 3)
+    {
+        if ((int)pMarker == pSlot[0])
+        {
+            pSlot[0] = 0;
+            pSlot[1] = -1;
+            pSlot[2] = 0;
+        }
+    }
+}
+
 extern void* sub_82140960(void* pPool, int nSize);                  // cAIEvent pool allocate
 extern void sub_82140A40(void* pMgr, void* pEvent);                 // cAIEventManager::Post
 extern void sub_8213FE38(void* pEvent, int nType, void* pSubject);  // cAIEvent ctor

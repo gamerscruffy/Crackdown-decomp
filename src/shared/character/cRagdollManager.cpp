@@ -5,6 +5,15 @@ extern void* sub_822C8C30(void* pMem, int nType); // retail 822C8C30 (ragdoll ct
 
 #define RAGDOLL_FILE "z:\\rtw\\depts\\prog\\libraries\\shared\\character\\cRagdollManager.cpp"
 
+class cThreadPool;
+extern void sub_8294E7F0(cThreadPool* pPool, void* pBlock, unsigned nSize, int nType); // retail 8294E7F0 (pool free)
+extern __declspec(thread) cThreadPool* t_pThreadPool; // TLS slot 1 (offset 4)
+extern void sub_822CEBC0(void* pRagdoll);                      // retail 822CEBC0
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+extern void sub_823781C0(void* pMgr, void* pRandGen);          // cRandManager::Unregister
+extern void* g_pRandManager_82DE2648;                          // PROVISIONAL name
+
 class cRagdollManager
 {
 public:
@@ -16,6 +25,7 @@ public:
 
     static void Create();
     void Init();
+    void Term(); // retail 822D0C18 PROVISIONAL name
 };
 
 cRagdollManager* cRagdollManager::ms_pInstance;
@@ -77,5 +87,31 @@ void cRagdollManager::Init()
         pB[3] = 4;
         pB[4] = 5;
         pB += 6;
+    }
+}
+
+// retail 822D0C18 (PROVISIONAL name): releases all 30 ragdolls (5 types x 6 slots).
+void cRagdollManager::Term()
+{
+    void** pSlot = (void**)this;
+    for (int nType = 5; nType != 0; nType--)
+    {
+        for (int n = 6; n != 0; n--)
+        {
+            char* pObj = (char*)*pSlot;
+            if (pObj != 0)
+            {
+                sub_822CEBC0(pObj);
+                sub_823781C0(g_pRandManager_82DE2648, pObj + 0x554);
+                unsigned nCap = *(unsigned*)(pObj + 0x508);
+                if (!(nCap & 0x80000000))
+                    sub_8294E7F0(t_pThreadPool, *(void**)(pObj + 0x500), nCap << 5, 0x14);
+                char aBlock[0x40];
+                sub_82380BC0(aBlock, pObj, 1);
+                sub_82380C78(aBlock);
+                *pSlot = 0;
+            }
+            pSlot++;
+        }
     }
 }

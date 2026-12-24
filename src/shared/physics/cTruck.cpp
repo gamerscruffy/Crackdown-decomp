@@ -92,6 +92,31 @@ void sub_824CF5B0(void* pThis)
         pEntity = 0;
     }
 }
+extern void sub_824C2978(void* pThis);                                  // retail 824C2978 (cCar base update)
+extern void sub_8213C980(void* pOut, const void* pIn);                  // retail 8213C980
+extern void sub_824E7470(void* pOut, const void* pA, const void* pB);   // retail 824E7470
+extern char g_82C3E430[];                                               // retail 82C3E430
+
+// retail 824CD210 (PROVISIONAL free-function form): after the cCar base step, when the prototype at +0x11E0 has its
+// flag byte (+0x438) set, builds a transform from the global at 82C3E430 and the prototype data at +0x440, then calls
+// virtual +0x14 on the sub-object at +0x1BB0 with (this, transform).
+void sub_824CD210(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    sub_824C2978(pThis);
+    char* pProto = *(char**)(pThis + 0x11E0);
+    if (pProto[0x438] != 0)
+    {
+        char aMtx[0x40];
+        char aOut[0x40];
+        sub_8213C980(aMtx, g_82C3E430);
+        sub_824E7470(aOut, aMtx, pProto + 0x440);
+        typedef void (*tVirtual)(void* pSub, void* pOwner, void* pXform);
+        char* pSub = pThis + 0x1BB0;
+        (*(tVirtual**)pSub)[0x14 / 4](pSub, pThis, aOut);
+    }
+}
+
 extern void sub_824C74F8(void* pThis, float fDeltaTime);
 
 // retail 824CD2A8 (vtable +0x58)

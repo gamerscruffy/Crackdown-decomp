@@ -16,6 +16,7 @@
 #include "fundamental/Matrix.h"
 #include "gameobjectmanager/GOMManager.h"
 #include "fundamental/cString.h"
+#include "rws/message.h"
 
 extern Fun_Runtime::cClass* g_pBasePlayerClass;   // retail 830A33AC PROVISIONAL name
 extern cNonGameBase* g_pUnknown82DE3F40;          // retail 82DE3F40
@@ -140,6 +141,178 @@ void cGameManager::Virtual_34(GOM::cObjectPrototype* pPrototype)
     m_nSetting3 = pGamePrototype->m_nSetting3;
     m_nSetting4 = pGamePrototype->m_nSetting4;
     m_nSetting5 = pGamePrototype->m_nSetting5;
+}
+
+// PROVISIONAL callee/global names for HandleEvents (retail 82388D90).
+extern void* g_pUnknown82D98EE4;                  // retail 82D98EE4 (non-zero while the network library is up)
+extern RWS::CEventId iMsgRunningPreTick;          // retail 831A4678
+extern RWS::CEventId iMsgRunningTick;             // retail 831A4680
+extern void* XUIFE_SingletonInstance_8232EAB8();  // retail 8232EAB8
+extern void* XUIFE_SingletonInstance_8232EC10();  // retail 8232EC10
+extern void* XUIFE_SingletonInstance_8232ED50();  // retail 8232ED50
+extern void* XUIFE_SingletonInstance_826935E0();  // retail 826935E0
+extern void* XUIFE_SingletonInstance_8268D168();  // retail 8268D168
+extern void* XUIFE_SingletonInstance_82390910();  // retail 82390910
+extern void* sub_823508F8();                      // retail 823508F8
+extern bool XUIFE_cXUIFrontEnd_IsIdle_82610540(); // retail 82610540
+extern float sub_8254C568();                      // retail 8254C568: seconds added per tick
+extern void sub_826A6848();                       // retail 826A6848 ("ProcessingWhileLoading")
+extern void sub_826819B8(void* pObject);          // retail 826819B8
+extern void sub_823795B8(void* pObject, int a, int b); // retail 823795B8
+extern void sub_82628918(int nMgr, int nScreen, int a, int b, int c); // retail 82628918
+extern Fun_Runtime::cClass* g_pClass_cCharacter;  // retail 82E523F0
+extern unsigned char* g_p82DE25C0;                // retail 82DE25C0 (+0xD: paused)
+extern unsigned char g_b82DE3FB0;                 // retail 82DE3FB0
+extern int g_n82D99128;                           // retail 82D99128 (ms per tick)
+extern unsigned char g_b82DE4509;                 // retail 82DE4509
+extern unsigned char g_b82DE4D18;                 // retail 82DE4D18
+extern unsigned char g_b82DE450A;                 // retail 82DE450A
+extern unsigned char g_82DE450C[];                // retail 82DE450C
+extern unsigned char g_b82D57967;                 // retail 82D57967
+extern void* g_pUnknown82DE3F3C;                  // retail 82DE3F3C: the local player
+
+// retail 82388D90 (CEventHandler slot +0x14): the per-tick time keeping, the ready-to-play tick, score kills, restart
+// requests and the local-player-created message.
+void cGameManager::HandleEvents(RWS::CMsg& msg)
+{
+    Fun_Runtime::cClass* pCharacterClass = g_pClass_cCharacter;
+    cUnknownPlayerRef* pPlayerRef = reinterpret_cast<cUnknownPlayerRef*>(g_pUnknown82DE27E4->m_nUnknown4D8);
+    if (*(reinterpret_cast<unsigned char*>(pPlayerRef) + 0x13F) == 0 && g_pUnknown82D98EE4 != 0)
+    {
+        XUIFE_SingletonInstance_8232EAB8();
+        bool bIdle = XUIFE_cXUIFrontEnd_IsIdle_82610540();
+        if (!bIdle && !m_bFlag1D5)
+        {
+            m_bFlag1D5 = true;
+            cUnknownPlayerRef* pRef = reinterpret_cast<cUnknownPlayerRef*>(g_pUnknown82DE27E4->m_nUnknown4D8);
+            pRef->m_bUnknown140 = true;
+            pRef->m_pUnknown1DC = 0;
+        }
+        if (g_pHelicamBlocker == 0)
+        {
+            return;
+        }
+    }
+    if (msg.Id == iMsgRunningPreTick.pEventId)
+    {
+        if (!m_bFlag1D5)
+        {
+            return;
+        }
+        ms_nGameTicks = ms_nGameTicks + 1;
+        int nStep;
+        if (g_p82DE25C0[0xD] == 0)
+        {
+            if (g_b82DE3FB0 == 0)
+            {
+                nStep = 0x10;
+            }
+            else
+            {
+                nStep = g_n82D99128;
+            }
+        }
+        else
+        {
+            nStep = 0x21;
+        }
+        ms_nGameTimer = ms_nGameTimer + nStep;
+        int nTimer = ms_nGameTimer;
+        float fSeconds = sub_8254C568();
+        m_pGameTimer->m_nUnknown20 = nTimer;
+        ms_fGameTimerSecs = fSeconds + ms_fGameTimerSecs;
+        return;
+    }
+    if (msg.Id == iMsgRunningTick.pEventId)
+    {
+        if (!m_bFlag1D5 && g_pHelicamBlocker == 0 && g_b82DE4509 != 0)
+        {
+            sub_826A6848();
+            typedef void (*tVirtual10C)(cGameManager* pThis, bool bFlag, int nUnknown);
+            reinterpret_cast<tVirtual10C>((*reinterpret_cast<void***>(this))[0x10C / 4])(
+                this, *(reinterpret_cast<char*>(g_pUnknown82DE27E4) + 0x2F6) != 0, 0);
+            g_b82DE4D18 = 1;
+            sub_823795B8(g_82DE450C, 0, 1);
+            g_b82DE450A = 0;
+        }
+        if (!m_bFlag1D5)
+        {
+            return;
+        }
+        Virtual_134();
+        return;
+    }
+    if (msg.Id == iMsgScoreKill.pEventId)
+    {
+        const unsigned int* pData = static_cast<const unsigned int*>(msg.pData);
+        cNonGameBase* pVictim = GOM::FindObjectByUniqueID(pData[1], *pCharacterClass);
+        cNonGameBase* pKiller = GOM::FindObjectByUniqueID(pData[0], *pCharacterClass);
+        Virtual_11C(reinterpret_cast<int>(pKiller), reinterpret_cast<int>(pVictim));
+        return;
+    }
+    if (msg.Id != iMsgRequestRestart.pEventId)
+    {
+        if (msg.Id == iMsgLocalPlayerCreated.pEventId)
+        {
+            unsigned char* pInstance = static_cast<unsigned char*>(XUIFE_SingletonInstance_82390910());
+            pInstance[0xC] = 1;
+            pInstance[0xD] = 1;
+            pInstance[0xE] = 1;
+            pInstance[0xF] = 1;
+        }
+        return;
+    }
+    char* pPlayer = reinterpret_cast<char*>(GOM::FindObjectByUniqueID(*static_cast<const unsigned int*>(msg.pData), *pCharacterClass));
+    char* pPlayerObject = 0;
+    if (*reinterpret_cast<int*>(pPlayer + 0x141C) != 0 && *reinterpret_cast<int*>(pPlayer + 0x141C) != 0x20)
+    {
+        char* pLinked = reinterpret_cast<char*>(*reinterpret_cast<int*>(pPlayer + 0x141C) - 0x20);
+        typedef bool (*tIsKindOf)(void* pThis, void* pClass);
+        void* pSub = pLinked + 0x34;
+        if ((*reinterpret_cast<tIsKindOf**>(pSub))[1](pSub, g_pBasePlayerClass) && *reinterpret_cast<int*>(pPlayer + 0x141C) != 0)
+        {
+            pPlayerObject = pLinked;
+        }
+    }
+    XUIFE_SingletonInstance_8232EAB8();
+    unsigned char* pFrontEnd = static_cast<unsigned char*>(XUIFE_SingletonInstance_8232EC10());
+    pFrontEnd[0x5C] = 0;
+    *reinterpret_cast<int*>(pFrontEnd + 0x60) = 0;
+    g_b82D57967 = 0;
+    unsigned char* pScreens = static_cast<unsigned char*>(XUIFE_SingletonInstance_826935E0());
+    *reinterpret_cast<int*>(pScreens + 0xC) = 0;
+    sub_826819B8(pScreens + 0x10);
+    bool bHandled;
+    if (g_pUnknown82DE27E4 == 0 || 1 < *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(g_pUnknown82DE27E4) + 0x304) - 3U)
+    {
+        if (pPlayerObject == g_pUnknown82DE3F3C)
+        {
+            unsigned char* pMap = static_cast<unsigned char*>(XUIFE_SingletonInstance_8232ED50());
+            *reinterpret_cast<int*>(pMap + 0x10) = 1;
+            sub_82628918(reinterpret_cast<int>(sub_823508F8()), 0x50, 0, 0, 0);
+        }
+        bHandled = true;
+    }
+    else
+    {
+        bHandled = false;
+    }
+    if (!bHandled)
+    {
+        typedef void (*tVirtual164)(cGameManager* pThis, char* pPlayer);
+        reinterpret_cast<tVirtual164>((*reinterpret_cast<void***>(this))[0x164 / 4])(this, pPlayer);
+        char* pLocal = 0;
+        if (g_pUnknown82DE3F3C != 0 && *reinterpret_cast<int*>(static_cast<char*>(g_pUnknown82DE3F3C) + 0x124) != 0)
+        {
+            pLocal = reinterpret_cast<char*>(*reinterpret_cast<int*>(static_cast<char*>(g_pUnknown82DE3F3C) + 0x124) - 0x20);
+        }
+        if (pPlayer == pLocal)
+        {
+            unsigned char* pScreen = static_cast<unsigned char*>(XUIFE_SingletonInstance_8268D168());
+            *reinterpret_cast<int*>(pScreen + 4) = 3;
+            sub_82628918(reinterpret_cast<int>(sub_823508F8()), 0x41, 0, 0, 0);
+        }
+    }
 }
 
 // retail 82389238 (vtable +0x140)

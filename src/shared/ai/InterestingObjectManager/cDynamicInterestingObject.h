@@ -19,6 +19,7 @@ public:
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 821FAF48 (no .pdata)
     virtual bool IsInRange(cNonGameBase* pObject, float fRangeSq); // +0x18 retail 821FD9C8 (PROVISIONAL name)
+    void FindReactingCharacters(); // retail 821FD5B0 (PROVISIONAL name; no .pdata)
 
     // Script methods (no .pdata).
     cNonGameBase* RetObject() const;                // retail 821E3780 (folded)
