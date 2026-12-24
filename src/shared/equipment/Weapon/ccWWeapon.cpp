@@ -18,6 +18,7 @@ public:
     float Unknown82358018() const; // retail 82358018 PROVISIONAL name: float at +0x53C
     float Unknown82358020() const; // retail 82358020 PROVISIONAL name: float at +0x538
     int Unknown82358028() const; // retail 82358028 PROVISIONAL name: int at +0x540
+    int Unknown82361688() const; // retail 82361688 PROVISIONAL name: int at prototype +0x2E4
     int Unknown82361698() const; // retail 82361698 PROVISIONAL name: int at prototype +0x2E8
     int Unknown823616A8() const; // retail 823616A8 PROVISIONAL name: int at prototype +0x300
     const Fun_Runtime::cClass& RetClass() const; // retail 82357EE8 (non-virtual here: the base chain is unmodelled)
@@ -343,6 +344,12 @@ float cCWWeapon::Unknown82358020() const
 int cCWWeapon::Unknown82358028() const
 {
     return *(const int*)((const char*)this + 0x540);
+}
+
+// retail 82361688: int at prototype +0x2E4
+int cCWWeapon::Unknown82361688() const
+{
+    return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x2E4);
 }
 
 // retail 82361698: int at prototype +0x2E8

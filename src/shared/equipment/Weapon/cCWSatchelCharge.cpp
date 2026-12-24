@@ -16,6 +16,8 @@ class cCWSatchelCharge
 {
 public:
     void Unknown8235E8F8(const void* pPrototype); // retail 8235E8F8 PROVISIONAL name: forwards to cGrenade::InitFromPrototype (82362490)
+    void Unknown82363660(unsigned char nValue); // retail 82363660 PROVISIONAL name
+    void Unknown8235F880(float fValue); // retail 8235F880 PROVISIONAL name: sets the four effect floats
     void Unknown8235E518(unsigned char nValue); // retail 8235E518 PROVISIONAL name: stores the byte at +0x534 and +0x5B8
     const Fun_Runtime::cClass& RetClass() const; // retail 8235E3C8 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8235E3D8 (non-virtual here)
@@ -341,6 +343,37 @@ cNonGameBase* cCWSatchelCharge::SpawnFromPrototype(GOM::cObjectPrototype* pProto
 void cCWSatchelCharge::Unknown8235E518(unsigned char nValue)
 {
     *((unsigned char*)this + 0x534) = nValue; *((unsigned char*)this + 0x5B8) = nValue;
+}
+
+extern void sub_823629B0(void* pThis); // cGrenade::Unknown823629B0
+
+// retail 82363660 (PROVISIONAL name): stores the byte at +0x5A1, then tail-calls cGrenade::Unknown823629B0
+void cCWSatchelCharge::Unknown82363660(unsigned char nValue)
+{
+    *((unsigned char*)this + 0x5A1) = nValue;
+    sub_823629B0(this);
+}
+
+// retail 8235F880 (PROVISIONAL name): stores fValue into the four floats at +0x7C..+0x88 of the effects at +0x53C and +0x658
+void cCWSatchelCharge::Unknown8235F880(float fValue)
+{
+    char* p = (char*)this;
+    char* pEffect = *(char**)(p + 0x53C);
+    if (pEffect != 0)
+    {
+        *(float*)(pEffect + 0x7C) = fValue;
+        *(float*)(pEffect + 0x80) = fValue;
+        *(float*)(pEffect + 0x84) = fValue;
+        *(float*)(pEffect + 0x88) = fValue;
+    }
+    pEffect = *(char**)(p + 0x658);
+    if (pEffect != 0)
+    {
+        *(float*)(pEffect + 0x7C) = fValue;
+        *(float*)(pEffect + 0x80) = fValue;
+        *(float*)(pEffect + 0x84) = fValue;
+        *(float*)(pEffect + 0x88) = fValue;
+    }
 }
 
 // retail 8235E8F8 (PROVISIONAL name)

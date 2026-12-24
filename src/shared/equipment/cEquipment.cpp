@@ -260,6 +260,18 @@ unsigned char cEquipment::Unknown823547F0() const
     return pRec[(g_nUnknown82DE2708 + 1) * 0x340];
 }
 
+// retail 823540E0 PROVISIONAL name: the prototype pointer at +0x98
+const void* cEquipment::Unknown823540E0() const
+{
+    return *reinterpret_cast<const void* const*>(reinterpret_cast<const unsigned char*>(this) + 0x98);
+}
+
+// retail 82352D40 PROVISIONAL name: float at +0x1FC
+float cEquipment::Unknown82352D40() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(this) + 0x1FC);
+}
+
 // retail 823540E8
 int cEquipment::Unknown823540E8() const
 {

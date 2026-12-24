@@ -70,6 +70,29 @@ void cAIFileIO::WriteFloat(float value)
     sub_82743F30(m_hFile, &value, 4, &written, 0);
 }
 
+extern "C" int CloseHandle(void* hObject);
+namespace std { class ios_base { public: void clear(int nState, bool bReraise); }; }
+extern char Vtbl_8207CC3C[], Vtbl_82088280[];
+
+// retail 821870C8 PROVISIONAL name: destructor body of the file stream. The stream part (virtual-base ios_base at +0x10 + vbase offset)
+// is cleared, the buffer part at +0x10 is destroyed, then the file handle at +4 is closed.
+void cAIFileIO_DtorBody_821870C8(char* pThis)
+{
+    *reinterpret_cast<void**>(pThis) = Vtbl_8207CC3C;
+    char* pStream = pThis + 0x10;
+    int nVbase = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pStream) + 4);
+    std::ios_base* pIos = reinterpret_cast<std::ios_base*>(pStream + nVbase);
+    int nFlags = *reinterpret_cast<int*>(reinterpret_cast<char*>(pIos) + 0x28);
+    pIos->clear(nFlags == 0, false);
+    sub_82187058(pStream);
+    *reinterpret_cast<void**>(pThis) = Vtbl_82088280;
+    if (*reinterpret_cast<void**>(pThis + 4) != reinterpret_cast<void*>(-1))
+    {
+        CloseHandle(*reinterpret_cast<void**>(pThis + 4));
+        *reinterpret_cast<int*>(pThis + 4) = -1;
+    }
+}
+
 // retail 82187D88: scalar deleting destructor thunk, adjusts this by -0x54 (PROVISIONAL name).
 void* cAIFileIO_DeletingDtorThunk(char* pThis, unsigned flags)
 {

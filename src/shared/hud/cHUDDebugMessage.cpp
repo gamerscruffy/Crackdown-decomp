@@ -10,6 +10,8 @@ public:
     cHUDDebugMessage(const RWS::CAttributePacket& attr); // retail 823FFB78
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823FFB00
     const char* RetName() const; // retail 823FFB68 (no .pdata; non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 823FFA80 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823FFA90 (non-virtual here)
     // Inlined into the static initialiser retail 82B24F10, which stores the result in
     // g_pClass_cHUDDebugMessage (PROVISIONAL name). Builds the class descriptor on first use: class ID 1575, size 0x834.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -68,6 +70,20 @@ cHUDDebugMessage::cHUDDebugMessage(const RWS::CAttributePacket& attr)
     *(bool*)(p + 0x24) = false;
     *(int*)(p + 0x20) = -1;
     ((sHUDDebugText*)(p + 0x34))->Set(L"Hello world");
+}
+
+extern Fun_Runtime::cClass* g_pClass_cHUDDebugMessage;
+
+// retail 823FFA80 (no .pdata)
+const Fun_Runtime::cClass& cHUDDebugMessage::RetClass() const
+{
+    return *g_pClass_cHUDDebugMessage;
+}
+
+// retail 823FFA90 (no .pdata)
+bool cHUDDebugMessage::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cHUDDebugMessage->IsA(testClass);
 }
 
 // retail 823FFB68 (no .pdata)

@@ -198,6 +198,7 @@ public:
     unsigned char Unknown8213F040() const; // retail 8213F040 PROVISIONAL name: byte at +0x14C
     void Unknown8214CC18(int nValue); // retail 8214CC18 PROVISIONAL name: sets the word at +0xAE8
     const char* Unknown8213FD28() const; // retail 8213FD28 PROVISIONAL name: c_str of the std::string at +0xAAC
+    void Unknown82155600(); // retail 82155600 PROVISIONAL name: as Unknown82155628 but vtable slot 0x48
     void Unknown82155628(); // retail 82155628 PROVISIONAL name: calls vtable slot 0x4C of the brain's +0x170 object when it is also the +0x90 object
     bool Unknown82155650(); // retail 82155650 PROVISIONAL name: see the .cpp
     int Unknown8213FDD0() const; // retail 8213FDD0 PROVISIONAL name: word at +0xAE8

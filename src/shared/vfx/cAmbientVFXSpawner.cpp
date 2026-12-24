@@ -17,6 +17,8 @@ class cAmbientVFXSpawner : public RWS::CAttributeHandler
 {
 public:
     const char* RetName() const; // retail 825D5928 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825D5840 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825D5850 (non-virtual here)
     cAmbientVFXSpawner(const RWS::CAttributePacket& attr); // retail 825D68E0
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D58C0
@@ -32,6 +34,20 @@ public:
     unsigned char m_Unknown60[0x1C];  // +0x60 cString
     int m_nUnknown7C;                 // +0x7C
 };
+
+extern Fun_Runtime::cClass* g_pClass_cAmbientVFXSpawner;
+
+// retail 825D5840 (no .pdata)
+const Fun_Runtime::cClass& cAmbientVFXSpawner::RetClass() const
+{
+    return *g_pClass_cAmbientVFXSpawner;
+}
+
+// retail 825D5850 (no .pdata)
+bool cAmbientVFXSpawner::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAmbientVFXSpawner->IsA(testClass);
+}
 
 // retail 825D5928 (no .pdata)
 const char* cAmbientVFXSpawner::RetName() const

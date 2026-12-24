@@ -31,6 +31,8 @@ public:
     const char* Unknown82354108() const; // retail 82354108 PROVISIONAL name: c_str() of the std::string at +0x20C of the object at +0x98
     void Unknown823547C8(unsigned char nValue); // retail 823547C8 PROVISIONAL name: stores nValue in the per-slot record at +0x170, sets bit 1 of its flags
     unsigned char Unknown823547F0() const; // retail 823547F0 PROVISIONAL name: reads that per-slot byte
+    const void* Unknown823540E0() const; // retail 823540E0 PROVISIONAL name: the prototype pointer at +0x98
+    float Unknown82352D40() const;
     int Unknown823540E8() const; // retail 823540E8 PROVISIONAL name: field +0x234 of the object at +0x98 (cf. GetCategory)
     int GetCategory() const; // retail 823540F8: script "GetCategory"; field +0x208 of the object at +0x98 (unmodelled)
     void* RetOwner() const; // retail 82353BF0: script "RetOwner"; the pointer at +0xA0 (members unmodelled)

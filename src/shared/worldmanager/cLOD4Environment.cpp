@@ -10,6 +10,7 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 82603548 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82603558 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826035C8
+    bool Unknown826036A0(const void* pLinkA, const void* pLinkB) const; // retail 826036A0 PROVISIONAL name
     // retail 82607880. Builds the class descriptor on first use: class ID 6558, size 0x220.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -85,4 +86,28 @@ bool cLOD4Environment::IsA(const Fun_Runtime::cClass& testClass) const
 const char* cLOD4Environment::RetName() const
 {
     return "cLOD4Environment";
+}
+
+// retail 826036A0 PROVISIONAL name (sits right after RetName in this class's code block): true when the C strings at +0x30C of the two
+// objects behind the weak-link nodes (node +0xC -> object + 0x20) are equal. A null target gives a null object pointer.
+bool cLOD4Environment::Unknown826036A0(const void* pLinkA, const void* pLinkB) const
+{
+    const char* pObjA = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(pLinkA) + 0xC);
+    pObjA = pObjA ? pObjA - 0x20 : 0;
+    const char* pObjB = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(pLinkB) + 0xC);
+    pObjB = pObjB ? pObjB - 0x20 : 0;
+    const char* pA = *reinterpret_cast<const char* const*>(pObjA + 0x30C);
+    const char* pB = *reinterpret_cast<const char* const*>(pObjB + 0x30C);
+    int nDiff;
+    for (;;)
+    {
+        nDiff = static_cast<int>(static_cast<unsigned char>(*pA)) - static_cast<int>(static_cast<unsigned char>(*pB));
+        if (*pA == 0)
+            break;
+        ++pA;
+        ++pB;
+        if (nDiff != 0)
+            break;
+    }
+    return nDiff == 0;
 }

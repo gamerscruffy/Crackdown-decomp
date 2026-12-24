@@ -19,6 +19,7 @@ public:
     void Unknown823650C0(); // retail 823650C0 (smoke timer tick)
     void Unknown82365190(); // retail 82365190
     void Unknown82364DF0(); // retail 82364DF0 (dtor body)
+    void Unknown82365218(float fValue); // retail 82365218 PROVISIONAL name: stores fValue into the four floats at +0x7C..+0x88 of the effects at +0x53C and +0x550
     void Unknown82364FC0(); // retail 82364FC0 (virtual 0x538)
     void Unknown82364F18(); // retail 82364F18 (state accumulator: base pass, then +0x514, +0x518 and the prototype's +0x2C0)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82365258 (non-virtual here: the base chain is unmodelled)
@@ -117,6 +118,28 @@ void cSmokeGrenade::Unknown823650C0()
             *(void**)(p + 0x550) = 0;
         }
         sub_8237DAB8(p + 0x480, ((tIntVirtual)(*(void***)this)[0x46C / 4])(this));
+    }
+}
+
+// retail 82365218
+void cSmokeGrenade::Unknown82365218(float fValue)
+{
+    char* p = (char*)this;
+    char* pEffect = *(char**)(p + 0x53C);
+    if (pEffect != 0)
+    {
+        *(float*)(pEffect + 0x7C) = fValue;
+        *(float*)(pEffect + 0x80) = fValue;
+        *(float*)(pEffect + 0x84) = fValue;
+        *(float*)(pEffect + 0x88) = fValue;
+    }
+    pEffect = *(char**)(p + 0x550);
+    if (pEffect != 0)
+    {
+        *(float*)(pEffect + 0x7C) = fValue;
+        *(float*)(pEffect + 0x80) = fValue;
+        *(float*)(pEffect + 0x84) = fValue;
+        *(float*)(pEffect + 0x88) = fValue;
     }
 }
 

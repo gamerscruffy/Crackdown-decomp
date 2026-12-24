@@ -22,6 +22,8 @@ class cVehicle
 {
 public:
     int Unknown824CF790() const; // retail 824CF790 PROVISIONAL name: word at +0x110
+    void Unknown824D1538(const void* pEvent); // retail 824D1538 PROVISIONAL name: copies 7 words into +0x7B4 when the event id matches +0xBE8
+    bool Unknown82480128(); // retail 82480128 PROVISIONAL name
     void Unknown82480068(int n); // retail 82480068 PROVISIONAL name: stores the word at +0x11D8
     void* Unknown82480070(); // retail 82480070 PROVISIONAL name: address of the sub-object at +0x818
     void Unknown82480088(); // retail 82480088 PROVISIONAL name: tail-calls vslot 0x460
@@ -1728,6 +1730,28 @@ unsigned char cVehicle::Unknown82480058() const
 void cVehicle::Unknown82480060(unsigned char n)
 {
     *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x11D4) = n;
+}
+
+// retail 824D1538 (PROVISIONAL name): when the id word of pEvent matches the one at +0xBE8, copies the seven words that pEvent's second word points to into +0x7B4
+void cVehicle::Unknown824D1538(const void* pEvent)
+{
+    char* p = reinterpret_cast<char*>(this);
+    const int* pEv = static_cast<const int*>(pEvent);
+    if (pEv[0] != *reinterpret_cast<int*>(p + 0xBE8))
+        return;
+    const int* pSrc = reinterpret_cast<const int*>(pEv[1]);
+    int* pDst = reinterpret_cast<int*>(p + 0x7B4);
+    for (int i = 0; i < 7; ++i)
+        *pDst++ = *pSrc++;
+}
+
+// retail 82480128 (PROVISIONAL name): true when vtable slot 0x51C returns true and the byte at +0x7DE is set
+bool cVehicle::Unknown82480128()
+{
+    typedef bool (*tBoolVirtual)(cVehicle* pThis);
+    if (((tBoolVirtual)(*(void***)this)[0x51C / 4])(this))
+        return reinterpret_cast<unsigned char*>(this)[0x7DE] != 0;
+    return false;
 }
 
 // retail 82480068 (PROVISIONAL name)

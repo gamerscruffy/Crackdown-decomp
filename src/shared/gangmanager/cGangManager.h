@@ -59,6 +59,9 @@ public:
     // retail 823CC8E0. Builds the class descriptor on first use: class ID 1034, size 0x130.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    const Fun_Runtime::cClass& RetClass() const; // retail 823C7B00 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823C7B10 (non-virtual here)
+
     void CreateGangs(); // retail 823CD678 PROVISIONAL name: creates the nine cGangInfo objects (cGangManager.cpp:229) and appends a relationship slot to every gang so far
 
     int RetZoneUnknown54At(sFloat3 vPosition) const; // retail 823CD7B8 PROVISIONAL name (callers: map icon code 823F0568, 82627D08, 8263F938...)

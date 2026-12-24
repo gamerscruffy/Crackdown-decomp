@@ -2852,6 +2852,17 @@ void cCharacterEntityIF::Unknown82155628()
     (*reinterpret_cast<tSlot**>(pA))[0x4C / 4](pA);
 }
 
+// retail 82155600 PROVISIONAL name: sibling of Unknown82155628 (vtable slot 0x48 instead of 0x4C)
+void cCharacterEntityIF::Unknown82155600()
+{
+    char* pBrain = reinterpret_cast<char*>(m_pCharacterBrain);
+    char* pA = *reinterpret_cast<char**>(pBrain + 0x170);
+    if (*reinterpret_cast<char**>(pBrain + 0x90) != pA)
+        return;
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(pA))[0x48 / 4](pA);
+}
+
 // retail 82155650 PROVISIONAL name: true unless the +0x9D8 component's +0x90 and +0x170 pointers are equal; then true when ((+0x170)->+0x84)->+0xC0 is zero
 bool cCharacterEntityIF::Unknown82155650()
 {

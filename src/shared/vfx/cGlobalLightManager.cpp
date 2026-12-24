@@ -25,6 +25,35 @@ const char* cGlobalLightManager::RetName() const
     return "cGlobalLightManager";
 }
 
+// retail 82B40340 cached descriptor, declared ahead of its use below
+extern Fun_Runtime::cClass* g_pClass_cGlobalLightManager;
+
+extern Fun_Runtime::cClass* g_pClass_cGlobalLight;
+
+// retail 825B8698 (no .pdata)
+const Fun_Runtime::cClass& cGlobalLight::RetClass() const
+{
+    return *g_pClass_cGlobalLight;
+}
+
+// retail 825B86A8 (no .pdata)
+bool cGlobalLight::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGlobalLight->IsA(testClass);
+}
+
+// retail 825B8728 (no .pdata)
+const Fun_Runtime::cClass& cGlobalLightManager::RetClass() const
+{
+    return *g_pClass_cGlobalLightManager;
+}
+
+// retail 825B8738 (no .pdata)
+bool cGlobalLightManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGlobalLightManager->IsA(testClass);
+}
+
 // retail 82B401E0: static initialiser caching the class descriptor in 83194E9C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cGlobalLight = cGlobalLight::StaticCreateClass();
 

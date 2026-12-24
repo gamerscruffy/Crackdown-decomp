@@ -16,6 +16,8 @@ public:
     // retail 82B1BFC8. Builds the class descriptor on first use: class ID 439826, size 0xA0.
     static Fun_Runtime::cClass* StaticCreateClass();
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82350F40
+    const Fun_Runtime::cClass& RetClass() const; // retail 82350B80 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82350B90 (non-virtual here)
 };
 
 Fun_Runtime::cClass* cGlassWall::StaticCreateClass()
@@ -39,6 +41,21 @@ extern void sub_82351158(void* pWall);                            // retail 8235
 extern bool Glob_82DE4512;                                        // retail 82DE4512
 
 // retail 82350F40 (vtable 82097828, slot 1)
+// g_pClass_cGlassWall (PROVISIONAL name): descriptor cached at 83069DE8 by a static initialiser.
+Fun_Runtime::cClass* g_pClass_cGlassWall = cGlassWall::StaticCreateClass();
+
+// retail 82350B80 (no .pdata)
+const Fun_Runtime::cClass& cGlassWall::RetClass() const
+{
+    return *g_pClass_cGlassWall;
+}
+
+// retail 82350B90 (no .pdata)
+bool cGlassWall::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGlassWall->IsA(testClass);
+}
+
 void cGlassWall::HandleAttributes(const RWS::CAttributePacket& attr)
 {
     RWS::CAttributeCursor cursor;

@@ -18,6 +18,18 @@ Fun_Runtime::cClass* g_pClass_cGangManager = cGangManager::StaticCreateClass();
 // retail 82B24360: cGangManager inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGangManager_cScriptHost(*cGangManager::StaticCreateClass(), *cScriptHost::StaticCreateClass());
 
+// retail 823C7B00 (no .pdata)
+const Fun_Runtime::cClass& cGangManager::RetClass() const
+{
+    return *g_pClass_cGangManager;
+}
+
+// retail 823C7B10 (no .pdata)
+bool cGangManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGangManager->IsA(testClass);
+}
+
 // PROVISIONAL class name: the exposed enum "eGangs" (one cExposeObject subclass per enum; static object built by the legacy
 // StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
 class cExposedEnum_eGangs : public cExposeObject

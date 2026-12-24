@@ -507,6 +507,49 @@ void cGangInfo::SetGangRelationship(const cGangInfo* pOther, int nRelationship)
     ((int*)this)[0x44 + pOther->m_eGang] = nRelationship;
 }
 
+// retail 823C9EF8 PROVISIONAL name: true when the relationship (set by SetGangRelationship) to the gang held at +0x114 of pObject is 1
+bool cGangInfo::Unknown823C9EF8(const void* pObject) const
+{
+    const cGangInfo* pGang = *(const cGangInfo* const*)((const char*)pObject + 0x114);
+    if (pGang)
+        return ((const int*)this)[0x44 + pGang->m_eGang] == 1;
+    return false;
+}
+
+extern char* g_pUnknown835AA6C4; // retail 835AA6C4
+extern int g_nUnknown82C431B0;   // retail 82C431B0 (only the low byte is returned)
+
+// retail 823CA4B0 PROVISIONAL name: byte value of the float at +0x50 (gang 2) or +0x54 (gang 3) of this; any other gang gives the byte of 82C431B0
+unsigned char cGangInfo::Unknown823CA4B0(const cGangInfo* pOther) const
+{
+    if (pOther->m_eGang == 2)
+        return (unsigned char)(int)*(const float*)((const char*)this + 0x50);
+    if (pOther->m_eGang == 3)
+        return (unsigned char)(int)*(const float*)((const char*)this + 0x54);
+    return (unsigned char)g_nUnknown82C431B0;
+}
+
+// retail 823CA408 PROVISIONAL name: true when any member (array of pointers at +0xCC, count at +0xC8) has its byte +0x94 set; the byte is
+// bypassed (reads 1) when the 835AA6C4 object's +0x29C byte is set and ignored (reads 0) in game states 3 and 4.
+bool cGangInfo::Unknown823CA408() const
+{
+    int nCount = *(const int*)((const char*)this + 0xC8);
+    for (int i = 0; i < nCount; ++i)
+    {
+        unsigned char bFlag;
+        char* pGame = g_pUnknown82DE27E4;
+        if (pGame != 0 && (unsigned)(*(int*)(pGame + 0x304) - 3) <= 1)
+            bFlag = 0;
+        else if (*(unsigned char*)(g_pUnknown835AA6C4 + 0x29C) != 0)
+            bFlag = 1;
+        else
+            bFlag = *(unsigned char*)(*(char* const*)((const char*)this + 0xCC + i * 4) + 0x94);
+        if (bFlag)
+            return true;
+    }
+    return false;
+}
+
 // retail 823C7DB8 PROVISIONAL name: c_str of the MSVC 2008 std::string at +0x68 (capacity at +0x18, pointer at +4, inline buffer at +4; threshold 0x10).
 const char* cGangInfo::Unknown823C7DB8() const
 {

@@ -21,11 +21,14 @@ public:
     void Unknown82369B48(char* pSub); // retail 82369B48 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4BC of the weapon
     void Unknown82369C48(char* pSub); // retail 82369C48 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4B0 of the weapon
     void Unknown82369370(unsigned nValue); // retail 82369370 PROVISIONAL name: stores nValue clamped to the prototype word at +0x244 into +0x524
+    int Unknown82361678() const; // retail 82361678 PROVISIONAL name: int at prototype +0x2E0
     int Unknown82361668() const; // retail 82361668 PROVISIONAL name: int at prototype +0x2DC
     void Unknown82361648(); // retail 82361648 PROVISIONAL name: copies the prototype word at +0x2B8 to +0x540
     int Unknown82361598() const; // retail 82361598 PROVISIONAL name: int at prototype +0x2A4
     float Unknown82369720() const; // retail 82369720 PROVISIONAL name: float at prototype +0x294
     const char* RetName() const; // retail 82352EB0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82352DC8 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82352DD8 (non-virtual here)
     cWeapon(const RWS::CAttributePacket& attr); // retail 82369CA8 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82352E48
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82369D90 (non-virtual here: the base chain is unmodelled)
@@ -1153,6 +1156,20 @@ float sub_82350A10(void* pThis)
     return fAngle;
 }
 
+extern Fun_Runtime::cClass* g_pClass_cWeapon;
+
+// retail 82352DC8 (no .pdata)
+const Fun_Runtime::cClass& cWeapon::RetClass() const
+{
+    return *g_pClass_cWeapon;
+}
+
+// retail 82352DD8 (no .pdata)
+bool cWeapon::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cWeapon->IsA(testClass);
+}
+
 // retail 82352EB0 (no .pdata)
 const char* cWeapon::RetName() const
 {
@@ -1194,6 +1211,12 @@ void cWeapon::Unknown82361648()
 int cWeapon::Unknown82361668() const
 {
     return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x2DC);
+}
+
+// retail 82361678: int at prototype +0x2E0
+int cWeapon::Unknown82361678() const
+{
+    return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x2E0);
 }
 
 // retail 82369370: stores nValue clamped to the prototype word at +0x244 into +0x524

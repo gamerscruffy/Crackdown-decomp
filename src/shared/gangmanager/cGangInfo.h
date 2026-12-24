@@ -70,6 +70,9 @@ public:
     bool IsInControl(sFloat3 vPosition) const; // retail 823CA158 (script name)
     bool IsIntroVideoPlayed() const; // retail 823C7D20 (script name; byte at +0x91)
     const char* Unknown823C7DB8() const; // retail 823C7DB8 PROVISIONAL name: c_str of the std::string at +0x68
+    bool Unknown823C9EF8(const void* pObject) const; // retail 823C9EF8 PROVISIONAL name
+    unsigned char Unknown823CA4B0(const cGangInfo* pOther) const; // retail 823CA4B0 PROVISIONAL name
+    bool Unknown823CA408() const;                   // retail 823CA408 PROVISIONAL name
     void SetGangRelationship(const cGangInfo* pOther, int nRelationship); // retail 823C9F68 (script name)
     void SetEnforcerLevel(int nPlayer, unsigned char bValue); // retail 823CA1B8 PROVISIONAL name: byte at +0x58+nPlayer, posts event 0x82
 
