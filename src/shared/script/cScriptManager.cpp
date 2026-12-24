@@ -578,6 +578,14 @@ bool cScriptManager::IsA(const Fun_Runtime::cClass& testClass) const
     return g_pClass_cScriptManager->IsA(testClass);
 }
 
+extern char g_ScriptTypeRegistration_82C63768[]; // retail 82C63768
+
+// retail 8255CB90 (no .pdata)
+const void* cScriptManager::RetScriptTypeRegistration() const
+{
+    return g_ScriptTypeRegistration_82C63768;
+}
+
 // retail 8255CB80 (no .pdata)
 const char* cScriptManager::RetName() const
 {

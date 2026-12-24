@@ -165,3 +165,10 @@ float cVehicleController::Unknown82593548() const
 {
     return *(const float*)((const char*)this + 0x8C8);
 }
+
+extern float g_f82C63D4C[]; // retail 82C63D4C
+// retail 82593550 (no .pdata) PROVISIONAL name: float load from 82C63D4C+0x10.
+float cVehicleController::Unknown82593550() const
+{
+    return g_f82C63D4C[4];
+}

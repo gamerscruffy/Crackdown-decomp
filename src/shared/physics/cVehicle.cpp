@@ -23,6 +23,9 @@ class cVehicle
 public:
     int Unknown824CF790() const; // retail 824CF790 PROVISIONAL name: word at +0x110
     void Unknown824D1538(const void* pEvent); // retail 824D1538 PROVISIONAL name: copies 7 words into +0x7B4 when the event id matches +0xBE8
+    void* Unknown82480048() const; // retail 82480048 PROVISIONAL name: address of the 82C62844 expose-table object
+    float Unknown82480098() const; // retail 82480098 PROVISIONAL name: float at 82C626B0+0x10
+    unsigned char Unknown82480120() const; // retail 82480120 PROVISIONAL name: byte at +0x7DD
     bool Unknown82480128(); // retail 82480128 PROVISIONAL name
     void Unknown82480068(int n); // retail 82480068 PROVISIONAL name: stores the word at +0x11D8
     void* Unknown82480070(); // retail 82480070 PROVISIONAL name: address of the sub-object at +0x818
@@ -1718,6 +1721,27 @@ const char* cVehicle::Unknown824D15E8() const
     if (*reinterpret_cast<const unsigned int*>(pString + 0x18) >= 0x10)
         return *reinterpret_cast<const char* const*>(pString + 4);
     return pString + 4;
+}
+
+extern char g_ExposeTables_82C62844[]; // retail 82C62844
+extern float g_af82C626B0[];           // retail 82C626B0
+
+// retail 82480048 (PROVISIONAL name)
+void* cVehicle::Unknown82480048() const
+{
+    return g_ExposeTables_82C62844;
+}
+
+// retail 82480098 (PROVISIONAL name)
+float cVehicle::Unknown82480098() const
+{
+    return g_af82C626B0[4];
+}
+
+// retail 82480120 (PROVISIONAL name)
+unsigned char cVehicle::Unknown82480120() const
+{
+    return *((const unsigned char*)this + 0x7DD);
 }
 
 // retail 82480058: byte at +0x11D4

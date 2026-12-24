@@ -22,6 +22,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     const Fun_Runtime::cClass& RetClass() const; // retail 8255CA98 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8255CAA8 (non-virtual here)
+    const void* RetScriptTypeRegistration() const; // retail 8255CB90 (non-virtual here: returns &82C63768)
     const char* RetName() const; // retail 8255CB80 (non-virtual here)
 
     // retail 8255F0F0 PROVISIONAL name: lua_pcall on the manager's state, no error handler; returns the status.

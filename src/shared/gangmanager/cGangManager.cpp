@@ -30,6 +30,14 @@ bool cGangManager::IsA(const Fun_Runtime::cClass& testClass) const
     return g_pClass_cGangManager->IsA(testClass);
 }
 
+extern char g_ScriptTypeRegistration_82C43260[]; // retail 82C43260
+
+// retail 823C7B80 (no .pdata)
+const cScriptTypeRegistration* cGangManager::RetScriptTypeRegistration() const
+{
+    return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82C43260;
+}
+
 // PROVISIONAL class name: the exposed enum "eGangs" (one cExposeObject subclass per enum; static object built by the legacy
 // StaticInit_DerivedObject_* initialisers). Owner file chosen by address range only.
 class cExposedEnum_eGangs : public cExposeObject

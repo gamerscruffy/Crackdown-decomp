@@ -964,25 +964,43 @@ extern char Glob_82E4A230[], Glob_82E4A250[], Glob_82E4A270[], Glob_82E4A290[], 
 extern char Glob_820852D4[], Glob_82085298[], Glob_8208528C[], Glob_8208531C[], Glob_820852F0[], Glob_82085354[], Glob_8208532C[];
 extern char Glob_820853B4[], Glob_82085368[], Glob_82085404[], Glob_820853CC[], Glob_82085470[], Glob_82085420[];
 extern char Glob_820854B8[], Glob_8208547C[], Glob_820854C4[];
-extern void sub_82258550();
-extern void sub_82258580();
-extern void sub_82258598();
-extern void sub_822585B0();
-extern void sub_822585C8();
-extern void sub_822585E0();
-extern void sub_822585F8();
+extern unsigned char g_bAudioReflections_82BAA609;  // retail 82BAA609 PROVISIONAL name (console A_Reflections toggle)
+extern int g_nAudio_82DE247C;              // retail 82DE247C
+extern unsigned char g_bAudioDebug_82DE239D;        // retail 82DE239D (console A_Debug toggle)
+extern unsigned char g_bAudioTags_82DE2446;         // retail 82DE2446 (console A_Tags toggle)
+extern unsigned char g_bAudioReflTags_82DE2447;     // retail 82DE2447 (console A_ReflTags toggle)
+extern unsigned char g_bAudioBankTags_82DE2448;     // retail 82DE2448 (console A_BankTags toggle)
+extern unsigned char g_bAudioFly_82BAA60A;          // retail 82BAA60A (console A_Fly toggle)
+extern unsigned char g_bAudioObs_82DE244B;          // retail 82DE244B (console A_Obs toggle)
 extern void sub_82258610();
+
+// PROVISIONAL names: console command handlers, in registration order of 82258628 (A_Reflections, A_Debug, A_Tags, A_ReflTags, A_BankTags, A_Fly, A_Obs).
+void AudioPlatform_CmdReflections_82258550()
+{
+    bool b = !g_bAudioReflections_82BAA609;
+    g_bAudioReflections_82BAA609 = b;
+    if (b)
+        return;
+    g_nAudio_82DE247C = b;
+}
+
+void AudioPlatform_CmdDebug_82258580() { g_bAudioDebug_82DE239D = !g_bAudioDebug_82DE239D; }
+void AudioPlatform_CmdTags_82258598() { g_bAudioTags_82DE2446 = !g_bAudioTags_82DE2446; }
+void AudioPlatform_CmdReflTags_822585B0() { g_bAudioReflTags_82DE2447 = !g_bAudioReflTags_82DE2447; }
+void AudioPlatform_CmdBankTags_822585C8() { g_bAudioBankTags_82DE2448 = !g_bAudioBankTags_82DE2448; }
+void AudioPlatform_CmdFly_822585E0() { g_bAudioFly_82BAA60A = !g_bAudioFly_82BAA60A; }
+void AudioPlatform_CmdObs_822585F8() { g_bAudioObs_82DE244B = !g_bAudioObs_82DE244B; }
 
 // PROVISIONAL name: registers the audio debug console commands (A_Reflections, A_Debug, A_Tags, A_ReflTags, A_BankTags, A_Fly, A_Obs, A_ObsLev)
 void AudioPlatform_RegisterConsoleCommands_82258628()
 {
-    sub_82321728(Glob_82E4A230, Glob_820852D4, (void*)sub_82258550, 0, Glob_82085298, Glob_8208528C, 0, 0);
-    sub_82321728(Glob_82E4A250, Glob_8208531C, (void*)sub_82258580, 0, Glob_820852F0, Glob_8208528C, 0, 0);
-    sub_82321728(Glob_82E4A270, Glob_82085354, (void*)sub_82258598, 0, Glob_8208532C, Glob_8208528C, 0, 0);
-    sub_82321728(Glob_82E4A290, Glob_820853B4, (void*)sub_822585B0, 0, Glob_82085368, Glob_8208528C, 0, 0);
-    sub_82321728(Glob_82E4A2B0, Glob_82085404, (void*)sub_822585C8, 0, Glob_820853CC, Glob_8208528C, 0, 0);
-    sub_82321728(Glob_82E4A2D0, Glob_82085470, (void*)sub_822585E0, 0, Glob_82085420, Glob_8208528C, 0, 0);
-    sub_82321728(Glob_82E4A2F0, Glob_820854B8, (void*)sub_822585F8, 0, Glob_8208547C, Glob_8208528C, 0, 0);
+    sub_82321728(Glob_82E4A230, Glob_820852D4, (void*)AudioPlatform_CmdReflections_82258550, 0, Glob_82085298, Glob_8208528C, 0, 0);
+    sub_82321728(Glob_82E4A250, Glob_8208531C, (void*)AudioPlatform_CmdDebug_82258580, 0, Glob_820852F0, Glob_8208528C, 0, 0);
+    sub_82321728(Glob_82E4A270, Glob_82085354, (void*)AudioPlatform_CmdTags_82258598, 0, Glob_8208532C, Glob_8208528C, 0, 0);
+    sub_82321728(Glob_82E4A290, Glob_820853B4, (void*)AudioPlatform_CmdReflTags_822585B0, 0, Glob_82085368, Glob_8208528C, 0, 0);
+    sub_82321728(Glob_82E4A2B0, Glob_82085404, (void*)AudioPlatform_CmdBankTags_822585C8, 0, Glob_820853CC, Glob_8208528C, 0, 0);
+    sub_82321728(Glob_82E4A2D0, Glob_82085470, (void*)AudioPlatform_CmdFly_822585E0, 0, Glob_82085420, Glob_8208528C, 0, 0);
+    sub_82321728(Glob_82E4A2F0, Glob_820854B8, (void*)AudioPlatform_CmdObs_822585F8, 0, Glob_8208547C, Glob_8208528C, 0, 0);
     sub_82321728(Glob_82E4A310, Glob_820854C4, (void*)sub_82258610, 0, Glob_8208547C, Glob_8208528C, 0, 0);
 }
 

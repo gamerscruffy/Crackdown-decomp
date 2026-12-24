@@ -98,6 +98,8 @@ public:
     void AddCallBack_82592658(void* pTarget, unsigned uArg, int nType, int nCount, bool bFlag);
     void AddCallBack_82691580(void* pTarget, sCallBackArg96 arg, int nType, int nCount);
     void sub_8258BCE0(); // retail 8258BCE0
+    const Fun_Runtime::cClass& RetClass() const; // retail 8258C018 (non-virtual here: the vtable is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8258C028 (non-virtual here)
 
     char m_Unknown00[0x18];
     sCallBackList* m_apList[(0x450 - 0x18) / 4];
@@ -111,6 +113,16 @@ __forceinline Fun_Runtime::cClass* cCallBackManager::StaticCreateClass()
 }
 
 Fun_Runtime::cClass* g_pClass_cCallBackManager = cCallBackManager::StaticCreateClass();
+
+const Fun_Runtime::cClass& cCallBackManager::RetClass() const
+{
+    return *g_pClass_cCallBackManager;
+}
+
+bool cCallBackManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCallBackManager->IsA(testClass);
+}
 
 #define CALLBACK_FILE "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\voa\\..\\CallBack\\cCallBackManager.h"
 

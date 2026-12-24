@@ -14,6 +14,7 @@ class cAmbientVFXManager : public cNonGameBase
 {
 public:
     const char* RetName() const; // retail 825D4F70 (non-virtual here: the base chain is unmodelled)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825D4F80 (override of slot +0x04: returns &82CF6E60)
     cAmbientVFXManager(const RWS::CAttributePacket& attr); // retail 825D5B38
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D4F08

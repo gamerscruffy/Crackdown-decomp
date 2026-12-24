@@ -29,6 +29,7 @@ public:
     // retail 825B8930. Builds the class descriptor on first use: class ID 129408, size 0x90.
     static Fun_Runtime::cClass* StaticCreateClass();
     const Fun_Runtime::cClass& RetClass() const; // retail 825B8698
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825B8718 (override of cScriptHost slot +0x04: returns &82C70BF0)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825B86A8
 
     unsigned char m_Unknown1C[0x30 - 0x1C];
@@ -97,6 +98,7 @@ class cGlobalLightManager
 public:
     const char* RetName() const; // retail 825B8810 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 825B8728 (non-virtual here)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825B8820 (override of cScriptHost slot +0x04: returns &82C70C14)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825B8738 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825B87A8
     // retail 825B9318. Builds the class descriptor on first use: class ID 129407, size 0x5B70.

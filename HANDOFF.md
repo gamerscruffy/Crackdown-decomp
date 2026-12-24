@@ -1,7 +1,8 @@
-# HANDOFF (S206 wrap-up)
-Status: last full build work/build_final.txt (15937 match / 5794 diff) predates the S206 edits; functions.csv 14678 matched / 6112 functional / 19710 todo.
-Recipe: python work/nbr2.py LO HI (bare hex) -> tools/dis.py -> write in owner file -> compile_one.py -> work/reg.py ADDR=Name -> ONE runbuild.py --all --update > work/build_X.txt.
-Done S206: RetClass/IsA pairs (work/add_ria.py file Class RetClassAddr IsAAddr [global]) for cGlobalLight(Manager), cGlassWall, cWeapon, cHUDDebugMessage, cAmbientVFXSpawner, cProjectedDecal, XUIFE entities, cGangManager; cCharacterEntityIF::Unknown82155600, cLOD4Environment::Unknown826036A0, cAIFileIO dtor body; subagent B weapon/gang/equipment/vehicle functions.
-Next family: remaining RetClass/IsA pairs in work/pairs_ria.txt / pairs_ria2.txt (821F3368, 82317D38, 82581D98, 8258C018, 82B0C460 unexamined); 82148FB8 (cTeam RetScriptTypeRegistration?) unverified; then RetName funcs (work/scan_retname.py, interrupted).
-Not yet built/verified for MATCH: S206 functions (run one runbuild.py --all --update first). Subagent D was stopped mid-run: check git diff for its edits in 0x82140000-0x82300000 / 0x82500000-0x82600000 compile before trusting.
-Skip: VMX/float, thunks, lazy statics, static-init pools, Xui/std/D3D library code (docs/BLOCKED.md). Migrate-only files get no new functions (docs/MIGRATE_ONLY.txt).
+# HANDOFF (S207 wrap-up)
+Status: work/build_s207b.txt = 15976 match / 5813 diff; functions.csv 14717 matched / 6095 functional / 19688 todo.
+Recipe: python work/nbr2.py LO HI (bare hex, only lists 12 B fns) -> tools/dis.py -> write in owner file -> compile_one.py -> work/reg.py ADDR=Name -> ONE runbuild.py --all --update > work/build_X.txt.
+Done S207: RetScriptTypeRegistration (work/add_rstr.py file Class Addr Global) for cWeapon, cLift, cGangManager, cGlobalLight(Manager), cAmbientVFXManager, cScriptManager, cPopulationManager, cStaticTree; cCallBackManager RetClass/IsA; AudioPlatform console toggles (A_Reflections..A_Obs); cVehicle/cVehicleController small accessors.
+Open: every RetClass/IsA pair diffs 84/108 B because retail IsA reads a constant pair at 82BAAC1C (see .trail learning on cClass.h); a match there would flip dozens of functions. Best attempt reached 96 B.
+Open: cAudioSystemProfile/cVoAProfile/cPoSProfile 12 B getters (82DE4044, 830CC9D4, 830CCA18) unconfirmed; 82258610 (A_ObsLev, swscanf) todo; the 12 B family is mostly exhausted (rest unevidenced, see docs/BLOCKED.md).
+Next family: small functions in owner-evidenced classes via tools/todo.py ranges (size <=100); skip VMX/float, thunks, lazy statics, Xui/std/D3D.
+Migrate-only files get no new functions (docs/MIGRATE_ONLY.txt).

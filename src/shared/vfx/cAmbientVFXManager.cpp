@@ -18,6 +18,14 @@ const char* cAmbientVFXManager::RetName() const
     return "cAmbientVFXManager";
 }
 
+extern char g_ScriptTypeRegistration_82CF6E60[]; // retail 82CF6E60
+
+// retail 825D4F80 (no .pdata)
+const cScriptTypeRegistration* cAmbientVFXManager::RetScriptTypeRegistration() const
+{
+    return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82CF6E60;
+}
+
 // retail 82CF7100 (PROVISIONAL names): the script-spawned effects, at most 150.
 struct cAmbientVFXList
 {

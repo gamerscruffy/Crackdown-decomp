@@ -30,6 +30,21 @@ extern Fun_Runtime::cClass* g_pClass_cGlobalLightManager;
 
 extern Fun_Runtime::cClass* g_pClass_cGlobalLight;
 
+extern char g_ScriptTypeRegistration_82C70BF0[]; // retail 82C70BF0
+extern char g_ScriptTypeRegistration_82C70C14[]; // retail 82C70C14
+
+// retail 825B8718 (no .pdata)
+const cScriptTypeRegistration* cGlobalLight::RetScriptTypeRegistration() const
+{
+    return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82C70BF0;
+}
+
+// retail 825B8820 (no .pdata)
+const cScriptTypeRegistration* cGlobalLightManager::RetScriptTypeRegistration() const
+{
+    return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82C70C14;
+}
+
 // retail 825B8698 (no .pdata)
 const Fun_Runtime::cClass& cGlobalLight::RetClass() const
 {

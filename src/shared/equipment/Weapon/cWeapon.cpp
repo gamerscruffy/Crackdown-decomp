@@ -27,6 +27,7 @@ public:
     int Unknown82361598() const; // retail 82361598 PROVISIONAL name: int at prototype +0x2A4
     float Unknown82369720() const; // retail 82369720 PROVISIONAL name: float at prototype +0x294
     const char* RetName() const; // retail 82352EB0 (non-virtual here: the base chain is unmodelled)
+    const void* RetScriptTypeRegistration() const; // retail 82352EE0 (non-virtual here: returns &82C3E2DC)
     const Fun_Runtime::cClass& RetClass() const; // retail 82352DC8 (non-virtual here)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82352DD8 (non-virtual here)
     cWeapon(const RWS::CAttributePacket& attr); // retail 82369CA8 (base chain unmodelled: raw stores)
@@ -1174,6 +1175,14 @@ bool cWeapon::IsA(const Fun_Runtime::cClass& testClass) const
 const char* cWeapon::RetName() const
 {
     return "cWeapon";
+}
+
+extern char g_ScriptTypeRegistration_82C3E2DC[]; // retail 82C3E2DC
+
+// retail 82352EE0 (no .pdata)
+const void* cWeapon::RetScriptTypeRegistration() const
+{
+    return g_ScriptTypeRegistration_82C3E2DC;
 }
 
 // retail 82361628 PROVISIONAL name

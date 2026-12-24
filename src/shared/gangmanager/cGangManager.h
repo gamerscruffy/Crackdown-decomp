@@ -62,6 +62,7 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 823C7B00 (non-virtual here)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823C7B10 (non-virtual here)
 
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 823C7B80 (override: returns &82C43260)
     void CreateGangs(); // retail 823CD678 PROVISIONAL name: creates the nine cGangInfo objects (cGangManager.cpp:229) and appends a relationship slot to every gang so far
 
     int RetZoneUnknown54At(sFloat3 vPosition) const; // retail 823CD7B8 PROVISIONAL name (callers: map icon code 823F0568, 82627D08, 8263F938...)

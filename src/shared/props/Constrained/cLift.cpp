@@ -14,6 +14,7 @@ class cLift
 {
 public:
     const char* RetName() const; // retail 82530BC0 (non-virtual here: the base chain is unmodelled)
+    const void* RetScriptTypeRegistration() const; // retail 82530BF0 (non-virtual here: returns &82BAC9D4)
     const Fun_Runtime::cClass& RetClass() const; // retail 82530AB0 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82530AC0 (non-virtual here)
     cLift(); // retail 82530CD8
@@ -37,6 +38,14 @@ Fun_Runtime::cClass* cLift::StaticCreateClass()
 const char* cLift::RetName() const
 {
     return "cLift";
+}
+
+extern char g_ScriptTypeRegistration_82BAC9D4[]; // retail 82BAC9D4
+
+// retail 82530BF0 (no .pdata)
+const void* cLift::RetScriptTypeRegistration() const
+{
+    return g_ScriptTypeRegistration_82BAC9D4;
 }
 
 // retail 82B32A88: static initialiser caching the class descriptor in 830ACC20 (PROVISIONAL name).

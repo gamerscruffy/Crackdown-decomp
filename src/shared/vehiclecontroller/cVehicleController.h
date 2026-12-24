@@ -37,6 +37,7 @@ public:
     void Unknown82593538(unsigned char nValue); // retail 82593538 PROVISIONAL name
     float Unknown82593548() const; // retail 82593548 PROVISIONAL name: float at +0x8C8
     unsigned char Unknown82593540() const; // retail 82593540 PROVISIONAL name: byte at +0x8EA
+    float Unknown82593550() const; // retail 82593550 PROVISIONAL name: returns the float at 82C63D4C+0x10 (does not use this)
 public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82597790
 };

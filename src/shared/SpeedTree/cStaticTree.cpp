@@ -9,6 +9,7 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 825692D0 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825692E0 (non-virtual here)
     const char* RetName() const; // retail 82569350 (no .pdata; non-virtual here)
+    const void* RetScriptTypeRegistration() const; // retail 82569360 (non-virtual here: returns &82D00640)
     // retail 82569228. Builds the class descriptor on first use: class ID 1607, size 0x2E0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -48,4 +49,12 @@ bool cStaticTree::IsA(const Fun_Runtime::cClass& testClass) const
 const char* cStaticTree::RetName() const
 {
     return "cStaticTree";
+}
+
+extern char g_ScriptTypeRegistration_82D00640[]; // retail 82D00640
+
+// retail 82569360 (no .pdata)
+const void* cStaticTree::RetScriptTypeRegistration() const
+{
+    return g_ScriptTypeRegistration_82D00640;
 }

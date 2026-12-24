@@ -26,6 +26,7 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 8250F268 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8250F278 (non-virtual here)
     const char* RetName() const; // retail 8250F350 (non-virtual here)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 8250F360 (override: returns &82C62B90)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8250F2E8
     // retail 82510558. Builds the class descriptor on first use: class ID 1537, size 0x110.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -953,6 +954,14 @@ bool cPopulationManager::IsA(const Fun_Runtime::cClass& testClass) const
 const char* cPopulationManager::RetName() const
 {
     return "cPopulationManager";
+}
+
+extern char g_ScriptTypeRegistration_82C62B90[]; // retail 82C62B90
+
+// retail 8250F360 (no .pdata)
+const cScriptTypeRegistration* cPopulationManager::RetScriptTypeRegistration() const
+{
+    return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82C62B90;
 }
 
 // retail 82514BC8: empty.

@@ -1804,3 +1804,5 @@ S203: 8269EE48/8269EEF0/826A0648/826A2200/826A2A50 (cZoneEvent/zone-class RetNam
 - 821CB420 (dtor body, vtables 8207F808/8207F7F8): owner is the cGenericRoute-area list class; name not evidenced (only DtorBodies/LinearFuncs grab-bag refs).
 - 82133448 (dtor body, vtable 82074D20): erases entries from std::_Tree of cActivityManager; tree instantiation unmodelled, owner unknown.
 - 82189BE8/82189BF8/82189C08, 8218A3A0/8218A500/8218A510/8218A5A8/8218A5B8/8218A5C8: 12-byte RetScriptTypeRegistration-like getters returning 82BACD34.. tables; owner classes not evidenced.
+- 0x82261E48-0x822623E0 small audio-profile property accessors (get +0x15C, +0x54 ...): owner class not evidenced; 8225F2F0/8 are cAudioSurfaceProfile secondary-base adjustors (skipped).
+- 82164A50 'UsePOI' attribute handler (AI node class, calls unnamed 8290FF18/82185C30): owner class not evidenced.
