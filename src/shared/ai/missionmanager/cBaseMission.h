@@ -10,6 +10,7 @@
 #include "fundamental/cString.h"
 #include <vector>
 
+class cScriptTypeRegistration;
 class cBaseMission;
 class cMission;
 class cRaceMission;
@@ -51,7 +52,13 @@ class cBaseMission : public cScriptHost, public cMissionIF2, public cMissionSave
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 821FF2B8
+    const Fun_Runtime::cClass& RetClass() const; // retail 821FE400 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821FE410 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 821FE480 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADE2C PROVISIONAL name. Declared only.
     bool Unknown82200458(float fMargin); // retail 82200458 PROVISIONAL name: tests the player-side object returned by 82200370 against this mission's radius (+0x50) and height band (+0x44/+0x54)
+    int Unknown82200370(); // retail 82200370 PROVISIONAL name: nearest-object cache, see .cpp
+    void Unknown822004E8(cBaseMission* pChild, int nState); // retail 822004E8 PROVISIONAL name: child-state counter bump + parent notify
     void Unknown82200198(); // retail 82200198 PROVISIONAL name (non-virtual here: the vtable slot is not modelled)
     void Unknown82200278(int nArg); // retail 82200278 PROVISIONAL name (primary vtable slot 34, +0x88; the slot is not modelled, so this is non-virtual here)
 

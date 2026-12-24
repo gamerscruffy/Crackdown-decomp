@@ -13,6 +13,7 @@
 class cPersistenceProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 82138440 (non-virtual here: the base chain is unmodelled)
     // retail 821383C8 (defined in the header: the allocation names cPersistenceProfile.h, line 21)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
     {

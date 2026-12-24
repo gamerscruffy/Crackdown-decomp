@@ -5,6 +5,12 @@
 #include "fundamental/cString.h"
 #include "rws/message.h"
 
+// retail 824B1360 (no .pdata)
+const char* cSixWheelerProfile::RetName() const
+{
+    return "cSixWheelerProfile";
+}
+
 // retail 82B2B628: static initialiser registering the class with the RWS class factory (object 8309E1D5).
 RWS_REGISTERCLASS(cSixWheelerProfile, 0x950);
 
@@ -85,4 +91,16 @@ void* cSixWheelerProfile_DeletingDtor(void* pThis, unsigned int nFlags)
     if (nFlags & 1)
         operator delete(pThis);
     return pThis;
+}
+
+// retail 824B1778: derives the two drive-mode flags from the attribute byte at +0x79E
+void cSixWheelerProfile_UpdateDriveFlags_824B1778(char* pThis)
+{
+    unsigned char bFlag = *reinterpret_cast<unsigned char*>(pThis + 0x79E);
+    *reinterpret_cast<unsigned char*>(pThis + 0x79C) = 0;
+    *reinterpret_cast<unsigned char*>(pThis + 0x79D) = 0;
+    if (bFlag != 0)
+        *reinterpret_cast<unsigned char*>(pThis + 0x79C) = 1;
+    else
+        *reinterpret_cast<unsigned char*>(pThis + 0x79D) = 1;
 }

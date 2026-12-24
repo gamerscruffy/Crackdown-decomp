@@ -10,6 +10,9 @@
 class cAudioMiscProfile
 {
 public:
+    const char* RetName() const; // retail 82264128 (non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82264010 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82264020 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82264090
     // retail 8227E270. Builds the class descriptor on first use: class ID 2823, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -286,4 +289,30 @@ void cAudioMiscProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82264010 (no .pdata)
+const Fun_Runtime::cClass& cAudioMiscProfile::RetClass() const
+{
+    return *g_pClass_cAudioMiscProfile;
+}
+
+// retail 82264020 (no .pdata)
+bool cAudioMiscProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioMiscProfile->IsA(testClass);
+}
+
+// retail 82264128
+const char* cAudioMiscProfile::RetName() const
+{
+    return "cAudioMiscProfile";
+}
+
+// retail 8227ECA8 (no .pdata): if *pQuery equals the id at +0x40, stores the base object (this-0x18) into pQuery[1]
+void cAudioMiscProfile_MatchId_8227ECA8(char* pThis, int* pQuery)
+{
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x40))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }

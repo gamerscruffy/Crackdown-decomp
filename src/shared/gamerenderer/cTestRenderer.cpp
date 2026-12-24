@@ -68,3 +68,23 @@ void GameRenderer::cTestRenderer::RemoveRenderable(cLODClump* pLODClump) // reta
     cLODClumpListChange change = { pLODClump, 1 };
     pRenderer->m_LODClumpListChanges.push_back(change);
 }
+
+// retail 823B5848: removes every pending list change that refers to pLODClump. Reads g_pTestRenderer instead of this.
+void GameRenderer::cTestRenderer::RemoveLODClump(cLODClump* pLODClump)
+{
+    cTestRenderer* pRenderer = g_pTestRenderer;
+    cLODClumpListChange* pIt = pRenderer->m_LODClumpListChanges.begin();
+    while (pIt != pRenderer->m_LODClumpListChanges.end())
+    {
+        if (pIt->m_pClump == pLODClump)
+            pRenderer->m_LODClumpListChanges.erase(pIt); // in place: pIt now addresses the following element
+        else
+            ++pIt;
+    }
+}
+
+// retail 8239F4D0 (no .pdata)
+const char* GameRenderer::cTestRenderer::RetName() const
+{
+    return "cTestRenderer";
+}

@@ -521,6 +521,35 @@ cNonGameBase* cGameBase::RetCharacterOwner()
     return 0;
 }
 
+// retail 82395910 (PROVISIONAL name): counts a use (+0x188) once the physical state has been entered, then refreshes the
+// clump when there is one.
+void cGameBase::Unknown82395910()
+{
+    if ((m_nNGBFlags & 1) != 0)
+        m_nUnknown188 = m_nUnknown188 + 1;
+    if (m_pClump != 0)
+        Unknown82395678();
+}
+
+// retail 82396AD8 (PROVISIONAL name): copies the 4x4 matrix into m_Transform and flags it changed (+0x18C).
+void cGameBase::Unknown82396AD8(const Fun_Runtime::Mtx& mtx)
+{
+    m_bUnknown18C = true;
+    m_Transform = mtx;
+}
+
+// retail 82396B20 (PROVISIONAL name): overwrites the translation row of m_Transform (+0x140..+0x148) with the three floats at pPosition.
+void cGameBase::Unknown82396B20(const float* pPosition)
+{
+    float fX = pPosition[0];
+    float fY = pPosition[1];
+    float fZ = pPosition[2];
+    float* pRow = reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x140);
+    pRow[0] = fX;
+    pRow[2] = fZ;
+    pRow[1] = fY;
+}
+
 // retail 82396BA8: the angle from the at vector to vPosition is under fRadians (the offset is not normalised).
 bool cGameBase::IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians)
 {
@@ -833,4 +862,139 @@ bool cGameBase_FindSlotsByNameIn_823971E0(char* pObject, char* pData, char* pNam
         ++pOut;
     }
     return bAllFound;
+}
+
+extern cNonGameBase* sub_82394FE8(void* pMem, GOM::cObjectPrototype* pProto); // retail 82394FE8 (prototype constructor, unmodelled)
+
+// retail 8239DC80 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cGameBase::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82394FE8(pMem, pProto);
+    return 0;
+}
+
+// retail 82397B90: forwards to slot +0x15C (this and the caller's arguments pass through untouched; tail call).
+void cGameBase::Virtual_164()
+{
+    Virtual_15C();
+}
+
+// retail 82397BA0: forwards to slot +0x154 (tail call).
+void cGameBase::Virtual_168()
+{
+    Virtual_154();
+}
+
+extern float g_f82BAE744; // retail 82BAE744 PROVISIONAL name (lower clamp)
+
+// retail 82396778: scales the info's +0x60 value by the entry (info +0x80, biased by 0x28) of the float table at +0x98, clamped from below.
+void cGameBase::Virtual_118(char* pInfo)
+{
+    float* pTable = *(float**)((char*)this + 0x98);
+    if (pTable == 0)
+        return;
+    float fValue = pTable[*(int*)(pInfo + 0x80) + 0x28] * *(float*)(pInfo + 0x60);
+    float fMin = g_f82BAE744;
+    if (!(fValue >= fMin))
+        fValue = fMin;
+    *(float*)(pInfo + 0x60) = fValue;
+}
+
+// retail 823967C0 (PROVISIONAL name): dispatches on the info's type (+0x80, 1..9) to the +0x11C..+0x134 virtuals.
+void cGameBase::Unknown823967C0(char* pInfo)
+{
+    typedef void (*tVirtualInfoFlag)(cGameBase* pThis, char* pInfo, int nFlag);
+    switch (*(int*)(pInfo + 0x80))
+    {
+    case 1: Virtual_12C(); break;
+    case 2: Virtual_130(); break;
+    case 3:
+    case 4: Virtual_11C(); break;
+    case 5: (*reinterpret_cast<tVirtualInfoFlag**>(this))[0x128 / 4](this, pInfo, 0); break;
+    case 6: Virtual_134(); break;
+    case 7: (*reinterpret_cast<tVirtualInfoFlag**>(this))[0x128 / 4](this, pInfo, 1); break;
+    case 8: Virtual_124(); break;
+    case 9: Virtual_120(); break;
+    }
+}
+
+extern const float g_afUnknown82BAC830[]; // retail 82BAC830 (float table; [4] is read by 821E04B0)
+// retail 821E0448 (PROVISIONAL name)
+void cGameBase::Virtual_180(Fun_Runtime::Vec3* pOut)
+{
+    *pOut = m_AngularVelocity;
+}
+
+// retail 821E0458 (PROVISIONAL name)
+void cGameBase::Virtual_17C(const Fun_Runtime::Vec3* pVel)
+{
+    m_AngularVelocity = *pVel;
+}
+
+// retail 821E0468 (PROVISIONAL name)
+void cGameBase::Virtual_178(Fun_Runtime::Vec3* pOut)
+{
+    *pOut = m_LinearVelocity;
+}
+
+// retail 821E0478 (PROVISIONAL name)
+void cGameBase::Virtual_174(const Fun_Runtime::Vec3* pVel)
+{
+    m_LinearVelocity = *pVel;
+}
+
+// retail 821E0488 (PROVISIONAL name): zeroes both velocities.
+void cGameBase::Virtual_170()
+{
+    m_AngularVelocity = g_vZero8306F480;
+    m_LinearVelocity = m_AngularVelocity;
+}
+
+// retail 821E04B0 (PROVISIONAL name)
+float cGameBase::Virtual_16C()
+{
+    return g_afUnknown82BAC830[4];
+}
+// retail 823972C8 PROVISIONAL: returns {m_pClump, false}
+sClumpPair cGameBase::Virtual_138()
+{
+    sClumpPair result;
+    result.m_pClump = m_pClump;
+    result.m_bFlag = false;
+    return result;
+}
+
+
+void cGameBase::Virtual_148(Fun_Runtime::Mtx* pOut) // retail 823972E0: writes the identity matrix
+{
+    *pOut = Fun_Runtime::g_mtxIdentity;
+}
+
+Fun_Runtime::Vec3* cGameBase::Virtual_184() // retail 82506608
+{
+    return &m_AngularVelocity;
+}
+
+// retail 821E04C8 (PROVISIONAL name)
+GameRenderer::cLODClump* cGameBase::RetPtrClump()
+{
+    return m_pClump;
+}
+
+// retail 821E04C0: the body's transform is embedded at +0x110.
+const sBodyTransform* cGameBase::Virtual_150()
+{
+    return reinterpret_cast<const sBodyTransform*>(reinterpret_cast<const char*>(this) + 0x110);
+}
+
+// retail 821E04D0 (PROVISIONAL name): copies the embedded 4x4 transform (+0x110) to the caller's buffer.
+void cGameBase::Virtual_14C(Fun_Runtime::Mtx* pOut)
+{
+    *pOut = m_Transform;
+}
+
+const char* cGameBase::RetName() const
+{
+    return "cGameBase";
 }

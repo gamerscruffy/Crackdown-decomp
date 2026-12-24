@@ -7,9 +7,15 @@
 #include "rws/attributes.h"
 #include "gameobjectmanager/GOMManager.h"
 
+class cScriptTypeRegistration;
 class cCWHeavyWeapon
 {
 public:
+    const char* RetName() const; // retail 8235CED8 (non-virtual here: the base chain is unmodelled)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8235CFB8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E1CC PROVISIONAL name. Declared only.
+    const Fun_Runtime::cClass& RetClass() const; // retail 8235CD98 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8235CDA8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8235CE18
     // retail 8235D3D8. Builds the class descriptor on first use: class ID 17001, size 0x5B0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -24,6 +30,18 @@ Fun_Runtime::cClass* cCWHeavyWeapon::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 43) Fun_Runtime::cClass(17001, "cCWHeavyWeapon", 0x5B0);
     return s_pClass;
+}
+
+// retail 8235CED8 (no .pdata)
+// retail 8235CFB8
+const cScriptTypeRegistration* cCWHeavyWeapon::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cCWHeavyWeapon::RetName() const
+{
+    return "cCWHeavyWeapon";
 }
 
 // retail 82B1CE50: static initialiser caching the class descriptor in 8306BC28 (PROVISIONAL name).
@@ -159,4 +177,33 @@ cNonGameBase* cCWHeavyWeapon::Unknown8235D4D0(const Fun_Runtime::Mtx& m, int nAr
     char* p = (char*)this;
     Fun_Runtime::cString* pName = (Fun_Runtime::cString*)(*(char**)(p + 0x98) + 0x318);
     return SpawnClassAtMatrix(g_pClass_cHWProjectile, pName->c_strc().c_str(), m, nArg, true, 0, 0, 0, g_fOne_820722DC);
+}
+
+// retail 8235CD98 (no .pdata)
+const Fun_Runtime::cClass& cCWHeavyWeapon::RetClass() const
+{
+    return *g_pClass_cCWHeavyWeapon;
+}
+
+// retail 8235CDA8 (no .pdata)
+bool cCWHeavyWeapon::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCWHeavyWeapon->IsA(testClass);
+}
+
+extern void Dtor_8235FF20(void* pThis); // retail 8235FF20 (cCWWeapon dtor body)
+
+// retail 8235CFC8 (PROVISIONAL free-function form): cCWHeavyWeapon destructor body; restores the vtables written by SpawnFromPrototype, then runs the base dtor.
+void Dtor_8235CFC8(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(int*)p = (int)Vtbl_8209BD30;
+    *(int*)(p + 0x18) = (int)Vtbl_8209C264;
+    *(int*)(p + 0x20) = (int)Vtbl_8209C27C;
+    *(int*)(p + 0x34) = (int)Vtbl_8209C294;
+    *(int*)(p + 0x40) = (int)Vtbl_8209C29C;
+    *(int*)(p + 0x1a0) = (int)Vtbl_8209C2B4;
+    *(int*)(p + 0x2d0) = (int)Vtbl_8209C2C0;
+    *(int*)(p + 0x314) = (int)Vtbl_8209C2F4;
+    Dtor_8235FF20(pThis);
 }

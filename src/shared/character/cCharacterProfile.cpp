@@ -1,6 +1,12 @@
 // z:\rtw\depts\prog\libraries\shared\character\cCharacterProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "cCharacterProfile.h"
 
+// retail 822980F8 (no .pdata)
+const char* cCharacterProfile::RetName() const
+{
+    return "cCharacterProfile";
+}
+
 // retail 82B14588: static initialiser registering the class with the RWS class factory (object 82E52862).
 RWS_REGISTERCLASS(cCharacterProfile, 0x2A0);
 
@@ -108,4 +114,12 @@ void cCharacterProfile::HandleAttributes(const RWS::CAttributePacket& attr) // r
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 822C3040 (no .pdata): if *pQuery equals the id at +0x274, stores the base object (this-0x18) into pQuery[1]
+void cCharacterProfile_MatchId_822C3040(char* pThis, int* pQuery)
+{
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x274))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }

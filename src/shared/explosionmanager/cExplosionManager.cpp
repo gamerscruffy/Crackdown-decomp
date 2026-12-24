@@ -266,3 +266,27 @@ void cExplosionManager_ApplyToObjects_82374A50(char* pThis, char* pExplosion, in
         pNode = (int*)*pNode;
     }
 }
+
+// retail 823719E0 (no .pdata)
+const Fun_Runtime::cClass& cExplosionManager::RetClass() const
+{
+    return *g_pClass_cExplosionManager;
+}
+
+// retail 823719F0 (no .pdata)
+bool cExplosionManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cExplosionManager->IsA(testClass);
+}
+
+// retail 82371AD0 (no .pdata)
+// retail 82371AE0
+const cScriptTypeRegistration* cExplosionManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cExplosionManager::RetName() const
+{
+    return "cExplosionManager";
+}

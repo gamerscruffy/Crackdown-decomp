@@ -300,3 +300,9 @@ void sub_82197DC0(void* pThis)
     else
         sub_821987E0(p, pNode);
 }
+
+// retail 82196A80 (no .pdata): RetName virtual of cPedestrianWanderAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cPedestrianWanderAgent_RetName_82196A80(void* pThis)
+{
+    return "PedestrianWanderAgent";
+}

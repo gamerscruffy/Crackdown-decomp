@@ -28,3 +28,21 @@ int XUIFE_XUI_cIO_Open_8261F4F8(char* pThis, const wchar_t* szPath, char** ppOut
     *ppOut = pStream;
     return 0;
 }
+
+extern void Dtor_82621080(void* pThis); // retail 82621080 (destroys the path member at +0xC)
+
+// retail 826232B8 - PROVISIONAL name: deleting destructor of the 0x34-byte stream object built by XUIFE_XUI_cIO_Open_8261F4F8
+// (vtable 820E6DD8): calls slot 1 of the owning cIO at +4, destroys the path at +0xC, frees the block when bit 0 of nFlags is set.
+void* DeletingDtor_826232B8(char* pThis, unsigned int nFlags)
+{
+    *(void**)pThis = Glob_820E6DD8;
+    char* pIO = *(char**)(pThis + 4);
+    (*(void (**)(char*))(*(char**)pIO + 4))(pIO);
+    Dtor_82621080(pThis + 0xC);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}

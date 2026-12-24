@@ -9,6 +9,10 @@
 class cGenVehicleProfile : public cNonGameBase
 {
 public:
+    void Unknown824A96C8(); // retail 824A96C8 PROVISIONAL name: sets the bytes at +0x79C and +0x79D
+    const char* RetName() const; // retail 8249DEE0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8249DDF8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8249DE08 (non-virtual here)
     cGenVehicleProfile(const RWS::CAttributePacket& attr); // retail 824A9780
     virtual ~cGenVehicleProfile(); // retail 8249DEF0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8249DE78
@@ -27,6 +31,12 @@ Fun_Runtime::cClass* cGenVehicleProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 27) Fun_Runtime::cClass(1799, "cGenVehicleProfile", 0x100);
     return s_pClass;
+}
+
+// retail 8249DEE0 (no .pdata)
+const char* cGenVehicleProfile::RetName() const
+{
+    return "cGenVehicleProfile";
 }
 
 // retail 82B2B4A8: static initialiser caching the class descriptor in 8309E1D0 (PROVISIONAL name).
@@ -436,4 +446,22 @@ cGenVehicleProfile::cGenVehicleProfile(const RWS::CAttributePacket& attr) : cNon
     for (i = 0; i < 10; ++i)
         g_a82D98F9C[i] = 0;
     *(float*)&g_82ba85f4 = g_f82BA8A8C;
+}
+
+// retail 8249DDF8 (no .pdata)
+const Fun_Runtime::cClass& cGenVehicleProfile::RetClass() const
+{
+    return *g_pClass_cGenVehicleProfile;
+}
+
+// retail 8249DE08 (no .pdata)
+bool cGenVehicleProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGenVehicleProfile->IsA(testClass);
+}
+
+// retail 824A96C8: sets the bytes at +0x79C and +0x79D
+void cGenVehicleProfile::Unknown824A96C8()
+{
+    *((unsigned char*)this + 0x79C) = 1; *((unsigned char*)this + 0x79D) = 1;
 }

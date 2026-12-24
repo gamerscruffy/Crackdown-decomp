@@ -17,8 +17,11 @@ extern int g_83058EA8[];
 class cStrengthSkillProfile : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 8229AD80 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8229ACB8
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822C6A40
+    // retail 822C8AD0 PROVISIONAL name: secondary-base (+0x18) interface query thunk; pSubObject is the +0x18 base, not the cStrengthSkillProfile.
+    static void Unknown822C8AD0(char* pSubObject, unsigned* pQuery);
 
     virtual ~cStrengthSkillProfile(); // retail 822C6758 (deleting)
 

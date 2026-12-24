@@ -341,3 +341,21 @@ void cAiTargetObjectInfo::SetLastKnownPositionFromScript(Fun_Runtime::Vec3 vecPo
     Fun_Runtime::Vec3 aSuppressing(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
     m_vecSuppressingFirePosition = aSuppressing;
 }
+
+// retail 821F5840 (no .pdata)
+const Fun_Runtime::cClass& cAiTargetObjectInfo::RetClass() const
+{
+    return *g_pClass_cAiTargetObjectInfo;
+}
+
+// retail 821F5850 (no .pdata)
+bool cAiTargetObjectInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAiTargetObjectInfo->IsA(testClass);
+}
+
+// retail 821F58C0
+const cScriptTypeRegistration* cAiTargetObjectInfo::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

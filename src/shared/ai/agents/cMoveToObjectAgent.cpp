@@ -242,3 +242,9 @@ void AI_cMoveToObjectAgent_SetFlag_821957D8(char* pThis, char bFlag)
     }
     *(float**)(pThis + 0x170) = p;
 }
+
+// retail 821928E8 (no .pdata): RetName virtual of cMoveToObjectAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cMoveToObjectAgent_RetName_821928E8(void* pThis)
+{
+    return "MoveToObjectAgent";
+}

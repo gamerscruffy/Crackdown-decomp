@@ -7,6 +7,7 @@
 class cScreenCapture
 {
 public:
+    const char* RetName() const; // retail 823B05B0 (non-virtual here: the base chain is unmodelled)
     cScreenCapture(); // retail 823B0EE8 (raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823B0548
 };

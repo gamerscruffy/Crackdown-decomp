@@ -36,6 +36,20 @@ cScriptHost::~cScriptHost()
     }
 }
 
+cAIEventSubscription* cScriptHost::Unknown8255D090(cScriptHost* pSubscriber, unsigned int eEventType, cScriptHost* pSourceFilter,
+                                                         unsigned int nUserData) // retail 8255D090
+{
+    return g_pAIEventManager->Subscribe(pSubscriber, eEventType, pSourceFilter, nUserData);
+}
+
+void cScriptHost::Unknown8255CFE8() // retail 8255CFE8
+{
+    if (cScriptManager::ms_pInstance != 0 && cScriptManager::ms_pInstance->RetLuaState() != 0)
+    {
+        TerminateInstanceTable(cScriptManager::ms_pInstance->RetLuaState());
+    }
+}
+
 cAIEventSubscription* cScriptHost::Subscribe(unsigned int eEventType, cScriptHost* pSourceFilter,
                                              unsigned int nUserData) // retail 8255D0B0
 {
@@ -310,3 +324,15 @@ bool cScriptHost::CallFunctionV(const char* pFormat, va_list args)
 
 // retail 82B37770: static initialiser caching the class descriptor in 830BE920 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cScriptHost = cScriptHost::StaticCreateClass();
+
+// retail 822831F8 (no .pdata)
+const cScriptTypeRegistration* cScriptHost::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 82184988 (no .pdata)
+const char* cScriptHost::RetName() const
+{
+    return "Unnamed Script Object";
+}

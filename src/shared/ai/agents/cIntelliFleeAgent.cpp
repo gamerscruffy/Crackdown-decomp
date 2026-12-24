@@ -104,3 +104,9 @@ void AI_cIntelliFleeAgent_FlushEvents_8219DA48(char* pThis)
         pThis[0x121] = 0;
     }
 }
+
+// retail 8219C7F0 (no .pdata): RetName virtual of cIntelliFleeAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cIntelliFleeAgent_RetName_8219C7F0(void* pThis)
+{
+    return "IntelliFleeAgent";
+}

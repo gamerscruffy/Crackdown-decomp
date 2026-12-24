@@ -10,6 +10,7 @@
 #include "fundamental/cString.h"
 #include "fundamental/Vector.h"
 
+class cScriptTypeRegistration;
 class cAmbientCrimeInstance : public cScriptHost
 {
 public:
@@ -18,6 +19,10 @@ public:
 
     // retail 821F7080. Builds the class descriptor on first use: class ID 1025, size 0x50.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821F6F90 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821F6FA0 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 821F7010 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADC68 PROVISIONAL name. Declared only.
 
     // retail 821F74A8 (no .pdata), script name "RetName" (hides no virtual: cScriptHost::RetName keeps slot +0x10).
     const Fun_Runtime::cStringc& RetCrimeName() const; // PROVISIONAL name

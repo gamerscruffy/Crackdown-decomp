@@ -9,6 +9,8 @@
 class cVoAManager
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 825822F8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82582308 (non-virtual here)
     // retail 82582928. Builds the class descriptor on first use: class ID 1861, size 0x5514.
     static Fun_Runtime::cClass* StaticCreateClass();
     cVoAManager(); // retail 825829D0 (raw offsets: class layout not modelled yet)
@@ -86,3 +88,15 @@ public:
 
 // retail 82B3BA50: cVoAManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVoAManager_cDebugPageHandler(*cVoAManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// retail 825822F8 (no .pdata)
+const Fun_Runtime::cClass& cVoAManager::RetClass() const
+{
+    return *g_pClass_cVoAManager;
+}
+
+// retail 82582308 (no .pdata)
+bool cVoAManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVoAManager->IsA(testClass);
+}

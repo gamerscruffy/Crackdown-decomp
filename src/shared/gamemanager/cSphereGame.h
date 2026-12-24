@@ -28,6 +28,9 @@ class cSphereGame : public cGameManager
 public:
     cSphereGame(const RWS::CAttributePacket& attr); // retail 8238CF70
     virtual ~cSphereGame(); // retail 8238D100 (deleting)
+    virtual const Fun_Runtime::cClass& RetClass() const; // before HandleEvents in the vtable
+    virtual bool IsA(const Fun_Runtime::cClass& testClass) const;
+    virtual const char* RetName() const;
     virtual void InitGameTimer(); // +0x108 retail 8238D220
     virtual void Virtual_118(); // +0x118 retail 8238D338
     virtual void Virtual_138(cNonGameBase* pObject); // +0x138 (same body as cStarGame's 8238CD98)

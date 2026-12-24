@@ -9,6 +9,9 @@
 class cPivotBasedProp
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82520060 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82520070 (non-virtual here)
+    const char* RetName() const; // retail 82520160 (non-virtual here)
     cPivotBasedProp(); // retail 82522C40
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825200E0
@@ -16,6 +19,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82520170 (no .pdata)
 public:
+    void Unknown82520B80(); // retail 82520B80 PROVISIONAL name: dispatches virtual 0x4B8 or 0x4A4 on the prototype mode at +0x200
     Fun_Runtime::RetVal Term(); // retail 82520BB0
 };
 
@@ -59,6 +63,18 @@ RWS::CAttributeHandler* cPivotBasedProp::MakeNew(const RWS::CAttributePacket& at
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 82520B80 (PROVISIONAL name)
+void cPivotBasedProp::Unknown82520B80()
+{
+    char* p = reinterpret_cast<char*>(this);
+    void** vt = *reinterpret_cast<void***>(p);
+    int nMode = *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x98) + 0x200);
+    if (nMode == 2)
+        reinterpret_cast<void (*)(void*)>(vt[0x4B8 / 4])(this);
+    else
+        reinterpret_cast<void (*)(void*)>(vt[0x4A4 / 4])(this);
 }
 
 struct cUnknownHandle82520BB0
@@ -114,4 +130,32 @@ cPivotBasedProp::cPivotBasedProp()
     *(float*)(p + 0x870) = f13;
     *(float*)(p + 0x874) = f0;
     *(float*)(p + 0x878) = f0;
+}
+
+// retail 82520060 (no .pdata)
+const Fun_Runtime::cClass& cPivotBasedProp::RetClass() const
+{
+    return *g_pClass_cPivotBasedProp;
+}
+
+// retail 82520070 (no .pdata)
+bool cPivotBasedProp::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPivotBasedProp->IsA(testClass);
+}
+
+// retail 82520160 (no .pdata)
+const char* cPivotBasedProp::RetName() const
+{
+    return "cPivotBasedProp";
+}
+
+extern cNonGameBase* sub_82522C40(void* pMem, GOM::cObjectPrototype* pProto); // retail 82522C40 (prototype constructor, unmodelled)
+
+// retail 82520170 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cPivotBasedProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82522C40(pMem, pProto);
+    return 0;
 }

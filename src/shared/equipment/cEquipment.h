@@ -7,17 +7,33 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 
+class cScriptTypeRegistration;
 class cEquipment
 {
 public:
+    const char* RetName() const; // retail 82352CC0 (non-virtual here: the base chain is unmodelled)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82352CF0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E184 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82352C58
     // retail 82353590. Builds the class descriptor on first use: class ID 6, size 0x4E0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82352BD8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82352BE8 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352CD0 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82355850 (non-virtual here: this class is modelled without its members)
 public:
     void* Unknown82354768(void* pArg); // retail 82354768 PROVISIONAL name: forwards pArg to the owner's virtual +0x148
     bool EnterPhysicalState(); // retail 82354810
+    int Unknown82352BC8() const; // retail 82352BC8 PROVISIONAL name: field +0x14 of the object at +0x2A4
+    float Unknown82352D08() const; // retail 82352D08 PROVISIONAL name: float at +0x1F4
+    bool Unknown82352D10() const; // retail 82352D10 PROVISIONAL name: byte +0x204 set and float +0x1FC > 0
+    float Unknown82352D00() const; // retail 82352D00 PROVISIONAL name: float at +0x1F0
+    const char* Unknown82354108() const; // retail 82354108 PROVISIONAL name: c_str() of the std::string at +0x20C of the object at +0x98
+    void Unknown823547C8(unsigned char nValue); // retail 823547C8 PROVISIONAL name: stores nValue in the per-slot record at +0x170, sets bit 1 of its flags
+    unsigned char Unknown823547F0() const; // retail 823547F0 PROVISIONAL name: reads that per-slot byte
+    int Unknown823540E8() const; // retail 823540E8 PROVISIONAL name: field +0x234 of the object at +0x98 (cf. GetCategory)
+    int GetCategory() const; // retail 823540F8: script "GetCategory"; field +0x208 of the object at +0x98 (unmodelled)
+    void* RetOwner() const; // retail 82353BF0: script "RetOwner"; the pointer at +0xA0 (members unmodelled)
     Fun_Runtime::RetVal Term(); // retail 82353B60
 };
 

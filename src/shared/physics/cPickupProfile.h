@@ -13,6 +13,7 @@
 class cPickupProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 824EFB80 (non-virtual here: the base chain is unmodelled)
     // retail 824EFAE8 (defined in the header: the allocation names this header, line 33)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
     {

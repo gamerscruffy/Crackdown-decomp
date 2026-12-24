@@ -25,6 +25,24 @@ GOM_REGISTER_SPAWNABLE(cDeathMatch);
 // retail 82B1FD98: cDeathMatch inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDeathMatch_cGameManager(*cDeathMatch::StaticCreateClass(), *cGameManager::StaticCreateClass());
 
+// retail 823875C0 (no .pdata)
+const Fun_Runtime::cClass& cDeathMatch::RetClass() const
+{
+    return *g_pClass_cDeathMatch;
+}
+
+// retail 823875D0 (no .pdata)
+bool cDeathMatch::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cDeathMatch->IsA(testClass);
+}
+
+// retail 823876C0 (no .pdata)
+const char* cDeathMatch::RetName() const
+{
+    return "cDeathMatch";
+}
+
 // retail 823876D0
 cNonGameBase* cDeathMatch::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
 {
@@ -33,6 +51,11 @@ cNonGameBase* cDeathMatch::SpawnFromPrototype(GOM::cObjectPrototype* pProto, voi
 
 cDeathMatch::~cDeathMatch() // retail 8238BCD0
 {
+}
+
+void cDeathMatch::HandleEvents(RWS::CMsg& msg) // retail 8238BD78 (tail-calls the base)
+{
+    cGameManager::HandleEvents(msg);
 }
 
 void cDeathMatch::InitGameTimer() // retail 8238BD80

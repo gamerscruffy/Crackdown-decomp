@@ -15,6 +15,17 @@
 class cWeapon
 {
 public:
+    void Unknown82361658(); // retail 82361658 PROVISIONAL name: clears the word at +0x544
+    void Unknown82361638(); // retail 82361638 PROVISIONAL name: copies proto float +0x2B0 into +0x538
+    void Unknown82369A20(char* pSub); // retail 82369A20 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4D8 of the weapon
+    void Unknown82369B48(char* pSub); // retail 82369B48 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4BC of the weapon
+    void Unknown82369C48(char* pSub); // retail 82369C48 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4B0 of the weapon
+    void Unknown82369370(unsigned nValue); // retail 82369370 PROVISIONAL name: stores nValue clamped to the prototype word at +0x244 into +0x524
+    int Unknown82361668() const; // retail 82361668 PROVISIONAL name: int at prototype +0x2DC
+    void Unknown82361648(); // retail 82361648 PROVISIONAL name: copies the prototype word at +0x2B8 to +0x540
+    int Unknown82361598() const; // retail 82361598 PROVISIONAL name: int at prototype +0x2A4
+    float Unknown82369720() const; // retail 82369720 PROVISIONAL name: float at prototype +0x294
+    const char* RetName() const; // retail 82352EB0 (non-virtual here: the base chain is unmodelled)
     cWeapon(const RWS::CAttributePacket& attr); // retail 82369CA8 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82352E48
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82369D90 (non-virtual here: the base chain is unmodelled)
@@ -23,7 +34,11 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352EC0 (no .pdata)
     bool Unknown82369040(); // retail 82369040
     bool Unknown823690F0();
+    void Unknown82352EF0(); // retail 82352EF0 PROVISIONAL name: tail-calls vslot 0x4C8
+    int Unknown82352F00(); // retail 82352F00 PROVISIONAL name: sum of the ints at +0x520 and +0x524 (in 4 vtables)
+    void Unknown82352F10(int nValue); // retail 82352F10 PROVISIONAL name: stores the int at +0x520
     bool Unknown82352F18(); // retail 82352F18
+    bool Unknown82352F98(); // retail 82352F98
     bool Unknown82352FB8(); // retail 82352FB8
     bool Unknown82353028(); // retail 82353028
 
@@ -40,7 +55,19 @@ public:
     void Unknown82369A80(); // retail 82369A80
     void Unknown82369AD0(); // retail 82369AD0
     void Unknown82362968(); // retail 82362968
+    float Unknown823615A8(); // retail 823615A8 PROVISIONAL name
     float Unknown823615B8(); // retail 823615B8
+    void Unknown823615F8(float fValue); // retail 823615F8 PROVISIONAL name
+    void Unknown82361600(float fValue); // retail 82361600 PROVISIONAL name
+    void Unknown82361608(float fValue); // retail 82361608 PROVISIONAL name
+    void Unknown82361610(int nValue); // retail 82361610 PROVISIONAL name
+    void Unknown82361618(); // retail 82361618 PROVISIONAL name
+    void Unknown82361628(); // retail 82361628 PROVISIONAL name: copies the prototype float at +0x2B4 to +0x53C
+    float Unknown82369710(); // retail 82369710 PROVISIONAL name: prototype float at +0x290
+    int Unknown82369338(); // retail 82369338 PROVISIONAL name
+    float Unknown82369348(); // retail 82369348 PROVISIONAL name
+    int Unknown82369700(); // retail 82369700 PROVISIONAL name
+    void Unknown82369B38(); // retail 82369B38 PROVISIONAL name
     char Unknown823630E8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 823630E8
     void Unknown823637A8(char* pOther); // retail 823637A8
     int Unknown823658F8(); // retail 823658F8
@@ -59,6 +86,27 @@ Fun_Runtime::cClass* cWeapon::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 82352EF0 (PROVISIONAL name)
+void cWeapon::Unknown82352EF0()
+{
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(this))[0x4C8 / 4](this);
+}
+
+// retail 82352F00
+int cWeapon::Unknown82352F00()
+{
+    return *(int*)((char*)this + 0x520) + *(int*)((char*)this + 0x524);
+}
+
+// retail 82352EC0 (no .pdata): constructs the weapon in place with its default constructor; null when no memory was given.
+cNonGameBase* cWeapon::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return (cNonGameBase*)((cWeapon*)pMem)->Unknown82368B20();
+    return 0;
+}
+
 class cWeaponProjectile
 {
 public:
@@ -66,6 +114,7 @@ public:
     // retail 8236A010. Builds the class descriptor on first use: class ID 159456, size 0x4E0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82353198 (no .pdata)
+    Fun_Runtime::cClass* Unknown82353088() const; // retail 82353088 PROVISIONAL name: class getter
 };
 
 Fun_Runtime::cClass* cWeaponProjectile::StaticCreateClass()
@@ -73,6 +122,19 @@ Fun_Runtime::cClass* cWeaponProjectile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 862) Fun_Runtime::cClass(159456, "cWeaponProjectile", 0x4E0);
     return s_pClass;
+}
+
+extern void Linear_823531B8(void* pMem); // retail 823531B8 (cWeaponProjectile constructor, declared as in cHWProjectile.cpp)
+
+// retail 82353198 (no .pdata): constructs the projectile in place; null when no memory was given.
+cNonGameBase* cWeaponProjectile::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+    {
+        Linear_823531B8(pMem);
+        return (cNonGameBase*)pMem;
+    }
+    return 0;
 }
 
 // retail 82B1E048: static initialiser caching the class descriptor in 8306BC78 (PROVISIONAL name).
@@ -83,6 +145,12 @@ GOM_REGISTER_SPAWNABLE(cWeapon);
 
 // retail 82B1E358: static initialiser caching the class descriptor in 8306BC80 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cWeaponProjectile = cWeaponProjectile::StaticCreateClass();
+
+// retail 82353088
+Fun_Runtime::cClass* cWeaponProjectile::Unknown82353088() const
+{
+    return g_pClass_cWeaponProjectile;
+}
 
 // retail 82B1E0D8: static initialiser registering the class with the RWS class factory (object 8306BC76).
 RWS_REGISTERCLASS(cWeapon, 0x530);
@@ -283,6 +351,12 @@ bool cWeapon::Unknown823690F0()
     return true;
 }
 
+// retail 82352F10
+void cWeapon::Unknown82352F10(int nValue)
+{
+    *(int*)((char*)this + 0x520) = nValue;
+}
+
 // retail 82352F18: true when virtual +0x46C still equals the stored value at +0x480 and virtual +0x4F8 is false.
 bool cWeapon::Unknown82352F18()
 {
@@ -292,6 +366,12 @@ bool cWeapon::Unknown82352F18()
     if (((tIntVirtual)vt[0x46C / 4])(this) == *(int*)((char*)this + 0x480) && ((tBoolVirtual)vt[0x4F8 / 4])(this) == 0)
         return true;
     return false;
+}
+
+// retail 82352F98: true when the unsigned counter at +0x520 is below the weapon info's +0x240.
+bool cWeapon::Unknown82352F98()
+{
+    return *(unsigned int*)((char*)this + 0x520) < *(unsigned int*)(*(char**)((char*)this + 0x98) + 0x240);
 }
 
 // retail 82352FB8: true when virtual +0x4F4 is set, the counter at +0x520 is zero and the weapon info has a non-zero +0x240.
@@ -424,11 +504,72 @@ void cWeapon::Unknown82362968()
     *(unsigned*)((char*)this + 0x520) -= (nAmount & 0xFFFF);
 }
 
+// retail 823615A8 PROVISIONAL name: float at +0x2A8 of the prototype pointed to by +0x98.
+float cWeapon::Unknown823615A8()
+{
+    return *(float*)(*(char**)((char*)this + 0x98) + 0x2A8);
+}
+
 // retail 823615B8: float from the table at +0x98 indexed by Unknown823695F0()'s low byte (+0xBA).
 float cWeapon::Unknown823615B8()
 {
     unsigned nIndex = Unknown823695F0() & 0xFF;
     return *(float*)((nIndex + 0xBA) * 4 + *(int*)((char*)this + 0x98));
+}
+
+// retail 823615F8 PROVISIONAL name
+void cWeapon::Unknown823615F8(float fValue)
+{
+    *(float*)((char*)this + 0x534) = fValue;
+}
+
+// retail 82361600 PROVISIONAL name
+void cWeapon::Unknown82361600(float fValue)
+{
+    *(float*)((char*)this + 0x53C) = fValue;
+}
+
+// retail 82361608 PROVISIONAL name
+void cWeapon::Unknown82361608(float fValue)
+{
+    *(float*)((char*)this + 0x538) = fValue;
+}
+
+// retail 82361610 PROVISIONAL name
+void cWeapon::Unknown82361610(int nValue)
+{
+    *(int*)((char*)this + 0x540) = nValue;
+}
+
+// retail 82361618 PROVISIONAL name: copies the prototype's float at +0x2AC to +0x534.
+void cWeapon::Unknown82361618()
+{
+    *(float*)((char*)this + 0x534) = *(float*)(*(char**)((char*)this + 0x98) + 0x2AC);
+}
+
+// retail 82369338 PROVISIONAL name: int at +0x240 of the prototype pointed to by +0x98.
+int cWeapon::Unknown82369338()
+{
+    return *(int*)(*(char**)((char*)this + 0x98) + 0x240);
+}
+
+// retail 82369348 PROVISIONAL name: the +0x240 value of 82369338 as a float, scaled by the constant at 82070E6C.
+extern float g_f82070E6C; // retail 82070E6C
+float cWeapon::Unknown82369348()
+{
+    return (float)*(unsigned int*)(*(char**)((char*)this + 0x98) + 0x240) * g_f82070E6C;
+}
+
+// retail 82369700 PROVISIONAL name: int at +0x298 of the prototype pointed to by +0x98.
+int cWeapon::Unknown82369700()
+{
+    return *(int*)(*(char**)((char*)this + 0x98) + 0x298);
+}
+
+// retail 82369B38 PROVISIONAL name
+void cWeapon::Unknown82369B38()
+{
+    *((char*)this + 0x528) = 0;
 }
 
 extern char sub_824879E0(cWeapon* pThis, void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 824879E0, declared only
@@ -1010,4 +1151,89 @@ float sub_82350A10(void* pThis)
     if (fAngle < g_f82BAE744)
         fAngle = g_f82BAE764 + fAngle;
     return fAngle;
+}
+
+// retail 82352EB0 (no .pdata)
+const char* cWeapon::RetName() const
+{
+    return "cWeapon";
+}
+
+// retail 82361628 PROVISIONAL name
+void cWeapon::Unknown82361628()
+{
+    char* p = reinterpret_cast<char*>(this);
+    *reinterpret_cast<float*>(p + 0x53C) = *reinterpret_cast<float*>(*reinterpret_cast<char**>(p + 0x98) + 0x2B4);
+}
+
+// retail 82369710 PROVISIONAL name
+float cWeapon::Unknown82369710()
+{
+    return *reinterpret_cast<float*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x98) + 0x290);
+}
+
+// retail 82361598: int at prototype +0x2A4
+int cWeapon::Unknown82361598() const
+{
+    return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x2A4);
+}
+
+// retail 82369720: float at prototype +0x294
+float cWeapon::Unknown82369720() const
+{
+    return *(const float*)(*(const char**)((const char*)this + 0x98) + 0x294);
+}
+
+// retail 82361648: copies the prototype word at +0x2B8 to +0x540
+void cWeapon::Unknown82361648()
+{
+    *(int*)((char*)this + 0x540) = *(int*)(*(char**)((char*)this + 0x98) + 0x2B8);
+}
+
+// retail 82361668
+int cWeapon::Unknown82361668() const
+{
+    return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x2DC);
+}
+
+// retail 82369370: stores nValue clamped to the prototype word at +0x244 into +0x524
+void cWeapon::Unknown82369370(unsigned nValue)
+{
+    unsigned nMax = *(unsigned*)(*(char**)((char*)this + 0x98) + 0x244); *(unsigned*)((char*)this + 0x524) = (nValue > nMax) ? nMax : nValue;
+}
+
+// retail 82361638: copies proto float +0x2B0 into +0x538
+void cWeapon::Unknown82361638()
+{
+    *(float*)((char*)this + 0x538) = *(float*)(*(char**)((char*)this + 0x98) + 0x2B0);
+}
+
+// retail 82361658 (PROVISIONAL name): clears the word at +0x544
+void cWeapon::Unknown82361658()
+{
+    *(int*)((char*)this + 0x544) = 0;
+}
+
+// retail 82369A20 (PROVISIONAL name)
+void cWeapon::Unknown82369A20(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4D8 / 4](pWeapon);
+}
+
+// retail 82369B48 (PROVISIONAL name)
+void cWeapon::Unknown82369B48(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4BC / 4](pWeapon);
+}
+
+// retail 82369C48 (PROVISIONAL name)
+void cWeapon::Unknown82369C48(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4B0 / 4](pWeapon);
 }

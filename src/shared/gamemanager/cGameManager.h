@@ -120,12 +120,15 @@ public:
 class cGameManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
 public:
+    const char* RetName() const; // retail 82387480 (non-virtual here: the base chain is unmodelled)
     cGameManager(const RWS::CAttributePacket& attr); // retail 82388310
     virtual ~cGameManager();                         // retail 823885C8 (deleting 82388560)
 
     // retail 82388120 (13 callers, the static initialisers that register cGameManager's inheritance).
     // PROVISIONAL name. Builds the class descriptor on first use: class ID 9, size 0x2C0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82387398 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823873A8 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82387490 (no .pdata)
 
     virtual Fun_Runtime::RetVal Term();                                  // +0x18, retail 82388C38
@@ -154,7 +157,7 @@ public:
         RWS::SendMsg(msg);
     }
     virtual void Virtual_128();    // +0x128 retail 8238C3D0
-    virtual void Virtual_12C();    // +0x12C retail 8238B020
+    virtual void Virtual_12C(void* pArg);    // +0x12C retail 8238B020
     virtual void Virtual_130();    // +0x130 retail 8238BEB8 (Term calls it)
     virtual void Virtual_134();    // +0x134 retail 8238B220
     virtual void Virtual_138(cNonGameBase* pObject); // +0x138 (the base's is the no-op 82299000; cStarGame/cSphereGame share the override 8238CD98)
@@ -165,7 +168,7 @@ public:
     virtual void Virtual_14C();    // +0x14C (cGameBase's Init calls it with the new object)
     virtual void Virtual_150(void* pUnknown);    // +0x150
     virtual cNonGameBase* Virtual_154(int nUnused, cUnknownPlayerRef* pPlayer); // +0x154 retail 8238A7F8: spawns a BasePlayer
-    virtual void Virtual_158();    // +0x158 retail 823874B0
+    virtual cNonGameBase* Virtual_158(int nUnused, cUnknownPlayerRef* pPlayer);    // +0x158 retail 823874B0
     virtual void Virtual_15C();    // +0x15C
     // +0x160 retail 8238A8B0 (no .pdata row). PROVISIONAL name: each cPlayerStart passes itself on BeginPlay.
     virtual void AddPlayerStart(cPlayerStart* pPlayerStart);

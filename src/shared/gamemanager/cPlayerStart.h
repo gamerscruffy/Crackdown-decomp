@@ -24,6 +24,9 @@ public:
     // retail 8238C598 (deleting). Not decompiled: it inlines CAttributeHandler's destructor, which calls the
     // unnamed 8270E458 on m_InstanceId.
     virtual ~cPlayerStart();
+    virtual const Fun_Runtime::cClass& RetClass() const;
+    virtual bool IsA(const Fun_Runtime::cClass& testClass) const;
+    virtual const char* RetName() const;
     // retail 8238C638 (CEventHandler +0x14): on BeginPlay, registers with the game manager if it suits the game.
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8238C728
     virtual void HandleEvents(RWS::CMsg& msg);

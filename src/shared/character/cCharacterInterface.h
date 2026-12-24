@@ -65,6 +65,7 @@ public:
     int Unknown82356E18(char* pObj);                // retail 82356E18: inserts pObj into the sorted item list
     bool Unknown82356F38(char* pItem);              // retail 82356F38: clears the current item when it is pItem, then re-selects a replacement
     char* Unknown82357728();                        // retail 82357728: the owning character (+0x2B8) when it answers the type query, else null
+    bool Unknown823577A0(char* pItem);             // retail 823577A0: true when pItem is held in the item list or is the current item (+0x2B4)
     bool Unknown82357890(int nEquipmentType);       // retail 82357890: makes the item of that type current; false when there is none
     char* Unknown823578E8();                        // retail 823578E8: the next usable item after the current one, wrapping, or null
     int Unknown82357D38(char* pItem);               // retail 82357D38: sets the current item (+0x2B0); always returns 1
@@ -80,6 +81,7 @@ public:
 class cCharacterInterface : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 82298B00 (non-virtual here: the base chain is unmodelled)
     // The prototype MakeNew builds (0x80 bytes). Vtable 8208B240: HandleAttributes 822B77F8, Init 822C1680,
     // +0x2C 82263148; secondary table 820BF55C (the streaming client's, shared by every prototype).
     class cCharacterInterfacePrototype : public GOM::cNonGameBasePrototype
@@ -101,6 +103,8 @@ public:
     }
     // retail 822B5BC0. Builds the class descriptor on first use: class ID 1517, size 0x150.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 822989F8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82298A08 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82298B10 (no .pdata)
 
     // +0x124 PROVISIONAL name: the host of the character behind this one.

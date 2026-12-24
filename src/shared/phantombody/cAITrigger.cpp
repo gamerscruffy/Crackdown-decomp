@@ -99,3 +99,27 @@ cNonGameBase* cAITrigger::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void
     }
     return 0;
 }
+
+// retail 8247C978 (no .pdata)
+const Fun_Runtime::cClass& cAITrigger::RetClass() const
+{
+    return *g_pClass_cAITrigger;
+}
+
+// retail 8247C988 (no .pdata)
+bool cAITrigger::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAITrigger->IsA(testClass);
+}
+
+// retail 8247CB40
+const cScriptTypeRegistration* cAITrigger::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 8247CA80 (no .pdata)
+const char* cAITrigger::RetName() const
+{
+    return "cAITrigger";
+}

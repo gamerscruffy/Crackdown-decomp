@@ -6,14 +6,18 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
-#include "gameobjectmanager/cProtoRegistrar.h"
+#include "gameobjectmanager/cProtoRegistrar.h"
+
 
 class cSpawnPortal
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 825322D8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825322E8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82532358
     // retail 82532408. Builds the class descriptor on first use: class ID 4133, size 0x900.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 825323D8 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825323E8 (no .pdata)
 public:
     void TickUpdate(float fTime); // retail 82532788
@@ -138,4 +142,32 @@ bool sub_825327E0(void* pThis)
         }
     }
     return false;
+}
+
+// retail 825322D8 (no .pdata)
+const Fun_Runtime::cClass& cSpawnPortal::RetClass() const
+{
+    return *g_pClass_cSpawnPortal;
+}
+
+// retail 825322E8 (no .pdata)
+bool cSpawnPortal::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSpawnPortal->IsA(testClass);
+}
+
+extern cNonGameBase* sub_825324B0(void* pMem, GOM::cObjectPrototype* pProto); // retail 825324B0 (prototype constructor, unmodelled)
+
+// retail 825323E8 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cSpawnPortal::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_825324B0(pMem, pProto);
+    return 0;
+}
+
+// retail 825323D8 (no .pdata)
+const char* cSpawnPortal::RetName() const
+{
+    return "cSpawnPortal";
 }

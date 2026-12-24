@@ -5,6 +5,12 @@
 #include "rws/message.h"
 #include <string>
 
+// retail 824A91A0 (no .pdata)
+const char* cCarProfile::RetName() const
+{
+    return "cCarProfile";
+}
+
 // retail 82B2B408: static initialiser registering the class with the RWS class factory (object 8309D6EF).
 RWS_REGISTERCLASS(cCarProfile, 0x940);
 
@@ -47,4 +53,12 @@ void cCarProfile::HandleAttributes(const RWS::CAttributePacket& attr) // retail 
     msg.pData = const_cast<wchar_t*>(pName);
     msg.nNetCommID = 0;
     RWS::SendMsg(msg);
+}
+
+// retail 824A9350 (no .pdata): if *pQuery equals the id at +0x334, stores the base object (this-0x18) into pQuery[1]
+void cCarProfile_MatchId_824A9350(char* pThis, int* pQuery)
+{
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x334))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }

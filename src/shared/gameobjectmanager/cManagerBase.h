@@ -88,8 +88,8 @@ public:
     // retail 8239A198. Builds the class descriptor on first use: class ID 1949478750, size 0x44. (PROVISIONAL accessor name.)
     static Fun_Runtime::cClass* StaticCreateClass();
 
-    virtual void Virtual_00();                                // +0x00 PROVISIONAL (retail 8215CEC0, Burn's virtual RetClass)
-    virtual void Virtual_04();                                // +0x04 PROVISIONAL (retail 8215CED0, Burn's IsA)
+    virtual Fun_Runtime::cClass* Virtual_00();                             // +0x00 PROVISIONAL (retail 8215CEC0, Burn's virtual RetClass)
+    virtual bool Virtual_04(const Fun_Runtime::cClass& testClass);  // +0x04 PROVISIONAL (retail 8215CED0, Burn's IsA)
     virtual ~cManagerBase();                                  // +0x08 retail 8239A2C0 (deleting), body 8239A328
     virtual void Virtual_0C();                                // +0x0C PROVISIONAL (82299000, Burn's Init)
     virtual void Reset();                                     // +0x10 PROVISIONAL name: ResetGameObjectManager calls it after despawning everything (82299000, Burn's Term)

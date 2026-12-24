@@ -13,6 +13,7 @@
 class cVoAProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 82582408 (non-virtual here: the base chain is unmodelled)
     // retail 82582378 (defined in the header: the allocation names this header, line 24)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
     {

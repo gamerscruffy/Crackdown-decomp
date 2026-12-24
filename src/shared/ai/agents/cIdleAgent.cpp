@@ -57,3 +57,9 @@ void AI_cIdleAgent_StartPhase_8218FAF8(char* pThis, float fA, float fB, unsigned
         }
     }
 }
+
+// retail 82189998 (no .pdata): RetName virtual of cIdleAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cIdleAgent_RetName_82189998(void* pThis)
+{
+    return "IdleAgent";
+}

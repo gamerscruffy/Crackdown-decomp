@@ -18,6 +18,8 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
 
     virtual const Fun_Runtime::cClass& RetClass() const { return *g_pClass_cScriptFile; } // retail 82560950 (no .pdata)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; } // +0x04 retail 825609D0 (no .pdata)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C638A4 PROVISIONAL name. Declared only.
     virtual bool IsA(const Fun_Runtime::cClass& TestClass) const // retail 82560960 (no .pdata)
     {
         return g_pClass_cScriptFile->IsA(TestClass);

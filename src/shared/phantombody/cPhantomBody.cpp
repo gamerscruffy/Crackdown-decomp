@@ -130,3 +130,31 @@ void sub_8247D8E0(char* p)
         sub_82987F90(pPhantom, aBounds);
     }
 }
+
+// retail 8247C840 (no .pdata)
+const Fun_Runtime::cClass& cPhantomBody::RetClass() const
+{
+    return *g_pClass_cPhantomBody;
+}
+
+// retail 8247C850 (no .pdata)
+bool cPhantomBody::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPhantomBody->IsA(testClass);
+}
+
+// retail 8247C948 (no .pdata)
+const char* cPhantomBody::RetName() const
+{
+    return "cPhantomBody";
+}
+
+extern cNonGameBase* sub_8247D4A0(void* pMem, GOM::cObjectPrototype* pProto); // retail 8247D4A0 (prototype constructor, unmodelled)
+
+// retail 8247C958 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cPhantomBody::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8247D4A0(pMem, pProto);
+    return 0;
+}

@@ -272,6 +272,50 @@ void cMission::UpdateSpawning()
     }
 }
 
+// retail 82201D50 PROVISIONAL name: increments the +0xB4 counter.
+void cMission::Unknown82201D50()
+{
+    m_nUnknownB4 = m_nUnknownB4 + 1;
+}
+
+// retail 82201D60 PROVISIONAL name: decrements the +0xB4 counter.
+void cMission::Unknown82201D60()
+{
+    m_nUnknownB4 = m_nUnknownB4 - 1;
+}
+
+extern cMission* g_p82DE23C4;    // retail 82DE23C4 PROVISIONAL name
+extern char* g_pUnknown82DE27E4; // retail 82DE27E4 (unmodeled player-manager object)
+extern int g_n82DE27EC;          // retail 82DE27EC PROVISIONAL name
+
+// retail 82201D70 PROVISIONAL name: pre-filter for cBaseMission::Unknown82200278: returns early when the player-manager mode (+0x304)
+// is 3/4 and the owned object (+0xA8) does not match the current one, and forces nArg to 4 when another mission holds
+// g_p82DE23C4, this mission is in state 4 or has +0x78 set, or +0xA8 differs from g_n82DE27EC.
+void cMission::Unknown82201D70(int nArg)
+{
+    if (m_bUnknown9C)
+    {
+        char* pPlayer = g_pUnknown82DE27E4;
+        int nMode = *reinterpret_cast<int*>(pPlayer + 0x304);
+        if (nMode == 4 || nMode == 3)
+        {
+            if (m_nUnknownA8 != 0)
+            {
+                int nCur = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pPlayer + 0x4DC) + 0x190);
+                if ((unsigned int)nCur != *reinterpret_cast<unsigned int*>(m_nUnknownA8 + 0x20))
+                    return;
+            }
+        }
+        if (g_p82DE23C4 != 0 && g_p82DE23C4 != this)
+            nArg = 4;
+        if (m_nCompressState == 4 || *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x78) != 0)
+            nArg = 4;
+        if (m_nUnknownA8 != 0 && m_nUnknownA8 != g_n82DE27EC && g_n82DE27EC != 0)
+            nArg = 4;
+    }
+    Unknown82200278(nArg);
+}
+
 // retail 82201E78
 int cMission::AddSpawnInfo(const char* p1, const char* p2, int n3)
 {
@@ -376,6 +420,13 @@ bool sub_822038F0(cMissionSpawnInfo* pThis)
     return !bSame;
 }
 
+// retail 82202118 PROVISIONAL name: tail-calls sub_822038F0 on the spawn entry at nIndex (+0xBC vector of entry pointers).
+bool cMission::Unknown82202118(int nIndex)
+{
+    cMissionSpawnInfo* pEntry = (*reinterpret_cast<cMissionSpawnInfo***>(reinterpret_cast<char*>(this) + 0xBC))[nIndex];
+    return sub_822038F0(pEntry);
+}
+
 extern char Vtbl_82083E28[]; // retail 82083E28 (cMission primary vtable)
 extern char Vtbl_82083E6C[]; // retail 82083E6C
 extern char Vtbl_82083E74[]; // retail 82083E74
@@ -433,7 +484,81 @@ void cMission::Unknown82201348()
     Unknown821FFA38();
 }
 
+// retail 82201698 PROVISIONAL name (cMission's secondary-vtable thunk for IF2 slot 3; this = the cMissionIF2 subobject at +0x1C):
+// calls primary virtual +0x40 with the compress state, then the IF2 default leave-state body.
+void cMission::Unknown82201698(cMissionIF2* pIF2)
+{
+    cMission* pMission = reinterpret_cast<cMission*>(reinterpret_cast<char*>(pIF2) - 0x1C);
+    typedef void (*tVirtual40)(cMission* pThis, int nArg);
+    (*reinterpret_cast<tVirtual40**>(pMission))[0x40 / 4](pMission, *reinterpret_cast<int*>(reinterpret_cast<char*>(pIF2) + 4));
+    pIF2->Unknown82200680();
+}
+
+// retail 822015B0 PROVISIONAL name: stores the component-wise min/max of two corners into the graph object's box (+0x70 min,
+// +0x80 max) and flags it valid (+0x90).
+void cMission::Unknown822015B0(Fun_Runtime::Vec3 a, Fun_Runtime::Vec3 b)
+{
+    float* pBox = reinterpret_cast<float*>(m_nGraph + 0x70);
+    pBox[0] = (a.X() - b.X() >= 0.0f) ? b.X() : a.X();
+    pBox[1] = (a.Y() - b.Y() >= 0.0f) ? b.Y() : a.Y();
+    pBox[2] = (a.Z() - b.Z() >= 0.0f) ? b.Z() : a.Z();
+    pBox[4] = (a.X() - b.X() >= 0.0f) ? a.X() : b.X();
+    pBox[5] = (a.Y() - b.Y() >= 0.0f) ? a.Y() : b.Y();
+    pBox[6] = (a.Z() - b.Z() >= 0.0f) ? a.Z() : b.Z();
+    *reinterpret_cast<char*>(m_nGraph + 0x90) = 1;
+}
+
 extern void sub_82200520(void* pThis, int nA, int nB); // retail 82200520 (cBaseMission side; DecrementCounterAndVirt30)
+
+extern int g_a82BADDC8[2];      // retail 82BADDC8 PROVISIONAL name (expected-count table)
+extern cMission* g_p82DE23C4;   // retail 82DE23C4 PROVISIONAL name
+
+// retail 822016E0 PROVISIONAL name: child state-enter notification: 822004E8's counter bump and parent forward, then virtual +0x3C.
+void cMission::Unknown822016E0(cBaseMission* pChild, int nState)
+{
+    reinterpret_cast<int*>(this)[nState + 0x1A] = reinterpret_cast<int*>(this)[nState + 0x1A] + 1;
+    cBaseMission* pParent = m_pParent;
+    if (pParent != 0)
+    {
+        typedef void (*tParentSlot)(cBaseMission*, cBaseMission*, int);
+        (*reinterpret_cast<tParentSlot**>(pParent))[0x2C / 4](pParent, pChild, nState);
+    }
+    typedef void (*tVirtual3C)(cMission* pThis, int nArg);
+    (*reinterpret_cast<tVirtual3C**>(this))[0x3C / 4](this, nState);
+}
+
+// retail 822017A8 PROVISIONAL name: for state 2 or 3, when the +0x9C flag is set and the child counters (+0x70/+0x74, plus one
+// while this mission itself is in state 2/3) reach the expected total, records this mission in g_p82DE23C4.
+void cMission::Unknown822017A8(int nState)
+{
+    if (!m_bUnknown9C)
+        return;
+    if (nState != 3 && nState != 2)
+        return;
+    int nExtra = g_a82BADDC8[0];
+    if (m_nCompressState == 2 || m_nCompressState == 3)
+        nExtra = nExtra + 1;
+    unsigned int nTotal = reinterpret_cast<int*>(this)[0x74 / 4] + reinterpret_cast<int*>(this)[0x70 / 4] + nExtra;
+    if (nTotal != (unsigned int)g_a82BADDC8[1])
+        return;
+    g_p82DE23C4 = this;
+}
+
+// retail 82201828 PROVISIONAL name: mirror of 822017A8 (the leave-state side): same count test, but clears g_p82DE23C4.
+void cMission::Unknown82201828(int nState)
+{
+    if (!m_bUnknown9C)
+        return;
+    if (nState != 3 && nState != 2)
+        return;
+    int nExtra = g_a82BADDC8[0];
+    if (m_nCompressState == 2 || m_nCompressState == 3)
+        nExtra = nExtra + 1;
+    unsigned int nTotal = reinterpret_cast<int*>(this)[0x74 / 4] + reinterpret_cast<int*>(this)[0x70 / 4] + nExtra;
+    if (nTotal != (unsigned int)g_a82BADDC8[1])
+        return;
+    g_p82DE23C4 = 0;
+}
 
 // retail 82201760 PROVISIONAL name (vtable slot 63, +0xFC; non-virtual here): calls virtual +0x40 with nB, then 82200520.
 void cMission::Unknown82201760(int nA, int nB)
@@ -441,4 +566,158 @@ void cMission::Unknown82201760(int nA, int nB)
     typedef void (*tVirtual40)(cMission* pThis, int nArg);
     (*reinterpret_cast<tVirtual40**>(this))[0x40 / 4](this, nB);
     sub_82200520(this, nA, nB);
+}
+
+// retail 82201FE0 PROVISIONAL name: number of spawn infos.
+int cMission::Unknown82201FE0()
+{
+    return (int)m_SpawnInfos.size();
+}
+
+// retail 822037F0 PROVISIONAL name: re-evaluates the 0x100 flag of the flags word (+0x64) from the other bits and tells the owning mission
+// (+0x0, virtual +0x34 when it became set, +0x38 when it was cleared). The comparisons against g_a82BADDC8[0] are retail's.
+void cMissionSpawnInfo::Unknown822037F0()
+{
+    char* p = reinterpret_cast<char*>(this);
+    unsigned int nFlags = *reinterpret_cast<unsigned int*>(p + 0x64);
+    unsigned int nRef = (unsigned int)g_a82BADDC8[0];
+    bool bA = nRef != (nFlags & 0x100);
+    bool bB = nRef != (nFlags & 0x20);
+    bool bC = false;
+    if (bB && *reinterpret_cast<int*>(p + 0x60) == 0)
+    {
+        if (nRef == (nFlags & 1))
+            bC = true;
+        else if (nRef == (nFlags & 0x10))
+            bC = true;
+    }
+    if (bC && !bA)
+    {
+        nFlags |= 0x100;
+        void* pOwner = *reinterpret_cast<void**>(p);
+        *reinterpret_cast<unsigned int*>(p + 0x64) = nFlags;
+        typedef void (*tOwnerSlot)(void*, cMissionSpawnInfo*);
+        (*reinterpret_cast<tOwnerSlot**>(pOwner))[0x34 / 4](pOwner, this);
+        return;
+    }
+    if (!bA)
+        return;
+    if (bC)
+        return;
+    nFlags &= ~0x100u;
+    void* pOwner = *reinterpret_cast<void**>(p);
+    *reinterpret_cast<unsigned int*>(p + 0x64) = nFlags;
+    typedef void (*tOwnerSlot)(void*, cMissionSpawnInfo*);
+    (*reinterpret_cast<tOwnerSlot**>(pOwner))[0x38 / 4](pOwner, this);
+}
+
+// retail 82203428 PROVISIONAL name: drops flag 0x10 when either of 0x6 differs from the reference value (then re-evaluates 822037F0),
+// and drops flag 0x1 when 0x8 differs (re-evaluating again).
+void cMissionSpawnInfo::Unknown82203428()
+{
+    unsigned int* pFlags = reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x64);
+    if ((unsigned int)g_a82BADDC8[0] != (*pFlags & 0x6))
+    {
+        *pFlags = *pFlags & ~0x10u;
+        Unknown822037F0();
+    }
+    if ((unsigned int)g_a82BADDC8[0] != (*pFlags & 0x8))
+    {
+        *pFlags = *pFlags & ~0x1u;
+        Unknown822037F0();
+    }
+}
+
+// retail 82202008 PROVISIONAL name: ORs nFlags into spawn info nIndex's flags (+0x64); when any of 0x31 is set, re-evaluates it (822037F0).
+void cMission::Unknown82202008(int nIndex, unsigned int nFlags)
+{
+    cMissionSpawnInfo* pInfo = m_SpawnInfos[nIndex];
+    *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(pInfo) + 0x64) |= nFlags;
+    if ((nFlags & 0x31) != 0)
+        pInfo->Unknown822037F0();
+}
+
+// retail 82202038: script "ClearSpawnInfoFlag" (clears nFlags in spawn info nIndex's flags; re-evaluates when any of 0x31 was requested).
+void cMission::ClearSpawnInfoFlag(int nIndex, unsigned int nFlags)
+{
+    cMissionSpawnInfo* pInfo = m_SpawnInfos[nIndex];
+    unsigned int* pFlags = reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(pInfo) + 0x64);
+    *pFlags &= ~nFlags;
+    if ((nFlags & 0x31) != 0)
+        pInfo->Unknown822037F0();
+}
+
+// retail 82202068: script "RetSpawnInfoFlag".
+bool cMission::RetSpawnInfoFlag(int nIndex, unsigned int nMask)
+{
+    cMissionSpawnInfo* pInfo = m_SpawnInfos[nIndex];
+    return (nMask & *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(pInfo) + 0x64)) != (unsigned int)g_a82BADDC8[0];
+}
+
+// retail 822020A0: script "RetObject".
+int cMission::RetObject(int nIndex)
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(m_SpawnInfos[nIndex]) + 0x60);
+}
+
+// retail 822020B8: script "RetInfo".
+int cMission::RetInfo(int nIndex)
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(m_SpawnInfos[nIndex]) + 0x14);
+}
+
+// retail 822020D0: script "SetPrimaryEquipment1".
+void cMission::SetPrimaryEquipment1(int nIndex, const char* pName)
+{
+    m_SpawnInfos[nIndex]->SetEquipment1(pName);
+}
+
+// retail 822020E8: script "SetPrimaryEquipment2".
+void cMission::SetPrimaryEquipment2(int nIndex, const char* pName)
+{
+    m_SpawnInfos[nIndex]->SetEquipment2(pName);
+}
+
+// retail 82202100: script "SetSecondaryEquipment".
+void cMission::SetSecondaryEquipment(int nIndex, const char* pName)
+{
+    m_SpawnInfos[nIndex]->SetEquipment3(pName);
+}
+
+// retail 821FE5D0 (no .pdata)
+const Fun_Runtime::cClass& cMission::RetClass() const
+{
+    return *g_pClass_cMission;
+}
+
+// retail 821FE5E0 (no .pdata)
+bool cMission::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cMission->IsA(testClass);
+}
+
+// retail 821FE650
+const cScriptTypeRegistration* cMission::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 821FE690: script "RetGangInfo".
+int cMission::RetGangInfo()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xA4);
+}
+
+// retail 821FE698: script "SetRespawnInterval".
+void cMission::SetRespawnInterval(float fInterval)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0xAC) = fInterval;
+}
+
+// retail 821FE6A0: script "SetIsMainMission" (also sets the flag byte at +0x9C).
+void cMission::SetIsMainMission(int nValue)
+{
+    unsigned char* p = reinterpret_cast<unsigned char*>(this);
+    *reinterpret_cast<int*>(p + 0xA8) = nValue;
+    p[0x9C] = 1;
 }

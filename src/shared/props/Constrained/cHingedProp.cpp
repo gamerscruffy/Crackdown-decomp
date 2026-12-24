@@ -9,9 +9,15 @@
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
 
+class cScriptTypeRegistration;
 class cHingedProp
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82520190 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825201A0 (non-virtual here)
+    const char* RetName() const; // retail 82520278 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825202A8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62C48 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82520210
     cHingedProp(const RWS::CAttributePacket& attr); // retail 82521EE8
     // retail 82520430. Builds the class descriptor on first use: class ID 4125, size 0x8F0.
@@ -26,6 +32,8 @@ public: // script methods
     void RotToMin(); // retail 82520EE0
     void RotFree(); // retail 82520F78
     void DingDong(); // retail 82521038
+    void Unknown82521048(bool bForce); // retail 82521048 PROVISIONAL name
+    bool Unknown82521A80() const; // retail 82521A80 PROVISIONAL name
     static void ExposeMethods_825204D8(cScriptMethodTable* pTable); // retail 825204D8
 };
 
@@ -265,6 +273,25 @@ extern void sub_82520F78(void* pThis);
 extern void sub_82520E48(void* pThis);
 extern void sub_82520EE0(void* pThis);
 
+// retail 82521A80 - PROVISIONAL name: true when either the value at ((+0x8dc)->+0x24)->+0x18)->+0x38 or that value minus a
+// constant lies within +/- a tolerance of the float at (+0x8d8)->+0x94.
+bool cHingedProp::Unknown82521A80() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    const char* pInst = *reinterpret_cast<const char* const*>(p + 0x8d8);
+    const char* pRef = *reinterpret_cast<const char* const*>(p + 0x8dc);
+    float fCenter = *reinterpret_cast<const float*>(pInst + 0x94);
+    const char* pA = *reinterpret_cast<const char* const*>(pRef + 0x24);
+    const char* pB = *reinterpret_cast<const char* const*>(pA + 0x18);
+    float fValue = *reinterpret_cast<const float*>(pB + 0x38);
+    float fTol = *reinterpret_cast<const float*>(0x82070428);
+    float fOffset = *reinterpret_cast<const float*>(0x820704F4);
+    float fShifted = fValue - fOffset;
+    if (fValue >= fCenter - fTol && fValue <= fCenter + fTol)
+        return true;
+    return fShifted >= fCenter - fTol && fShifted <= fCenter + fTol;
+}
+
 // retail 82521990 (vtable +0x58)
 void cHingedProp::TickUpdate(float fDeltaTime)
 {
@@ -314,6 +341,22 @@ void cHingedProp::RotFree()
     if (pSlots->IsInMaxState() || pSlots->IsInMinState() || pSlots->IsInRotatingToMaxState() || pSlots->IsInRotatingToMinState())
         pSlots->StartRotatingFree();
     ((unsigned char*)this)[0x8E0] = 0; // PROVISIONAL: cleared after RotFree
+}
+
+// retail 82521038: script "DingDong".
+void cHingedProp::DingDong()
+{
+    ((unsigned char*)this)[0x8E0] = 1; // PROVISIONAL: set before RotToMax
+    RotToMax();
+}
+
+// retail 82521048 PROVISIONAL name: unless bForce, does nothing when the prototype's mode word (+0x200) is 0; otherwise vslot 0x4B8.
+void cHingedProp::Unknown82521048(bool bForce)
+{
+    if (!bForce && *(int*)(*(char**)((char*)this + 0x98) + 0x200) == 0)
+        return;
+    typedef void (*tSlot)(void*);
+    (*(tSlot**)this)[0x4B8 / 4](this);
 }
 
 // retail 82527AC8: console command "rottomax".
@@ -413,4 +456,38 @@ void cHingedProp::ExposeMethods_825204D8(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInRotatingToMaxState", MethodPayload(&cExposedTarget_8252DD48::IsInRotatingToMaxState)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInRotatingFreeState", MethodPayload(&cExposedTarget_8252DE78::IsInRotatingFreeState)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DFA8::IsInBrokenOffState)));
+}
+
+// retail 82520190 (no .pdata)
+const Fun_Runtime::cClass& cHingedProp::RetClass() const
+{
+    return *g_pClass_cHingedProp;
+}
+
+// retail 825201A0 (no .pdata)
+bool cHingedProp::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cHingedProp->IsA(testClass);
+}
+
+// retail 82520278 (no .pdata)
+// retail 825202A8
+const cScriptTypeRegistration* cHingedProp::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cHingedProp::RetName() const
+{
+    return "cHingedProp";
+}
+
+extern cNonGameBase* sub_825208F8(void* pMem, GOM::cObjectPrototype* pProto); // retail 825208F8 (prototype constructor, unmodelled)
+
+// retail 82520288 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cHingedProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_825208F8(pMem, pProto);
+    return 0;
 }

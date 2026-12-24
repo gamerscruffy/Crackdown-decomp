@@ -287,6 +287,12 @@ extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
 extern Fun_Runtime::cClass* g_pClass_cProp;    // retail 830A771C (cProp.cpp)
 extern Fun_Runtime::cClass* g_pClass_830A7738; // retail 830A7738 PROVISIONAL name: tested on a prop's +0x34 sub-object
 
+// retail 823947E8 (slot +0x08)
+bool cObjectPrototype::HasLoadedResources(unsigned char nMask)
+{
+    return (m_nResourceFlags & nMask) != 0;
+}
+
 // retail 82394088 (this is the streaming client at +0x18 of the prototype): clears the type bits of the resource that went
 // away, then runs the leave-state handlers of every object built from the prototype, props included.
 void cObjectPrototype::NotifyResourceUnload(RWS::CResource* pResource)

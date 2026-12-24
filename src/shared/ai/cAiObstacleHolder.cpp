@@ -78,3 +78,22 @@ void cAiObstacleHolder::Activate()
         }
     }
 }
+
+// retail 82162110 PROVISIONAL name: the counterpart of Activate
+void cAiObstacleHolder::Unknown82162110()
+{
+    cAiObstacleObject* pObject = m_pObject;
+    if (pObject == 0)
+        return;
+    cAiManager* pManager = cAiManager::ms_pInstance;
+    if (pManager->m_bUnknown155)
+        return;
+    cAiKynapseHandle* pHandle = pManager->m_pHandle;
+    if (pHandle == 0)
+        return;
+    if (*(int*)((char*)pObject + 0x28) == 0)
+        return;
+    --pManager->m_nNumObstacles;
+    *((unsigned char*)pObject + 0x88) = 0;
+    pHandle->Remove(pObject);
+}

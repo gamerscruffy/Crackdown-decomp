@@ -36,6 +36,8 @@ public:
     static void DestroyTeam(cTeam* pTeam);
     // retail 82171410, script "RetTeamWithName": first listed team whose name matches, else 0.
     static cTeam* RetTeamWithName(const char* pName);
+    // retail 821714D0, PROVISIONAL name: tail-calls vtable slot 0x1C8 of this.
+    void Unknown821714D0();
     // retail 821714E0, PROVISIONAL name: RemoveEnemy(pEntity) on every team that lists it as an enemy
     // (callers 821544E8 and the AgencyCharacter interesting-object type 824F5010).
     static void RemoveEnemyFromAllTeams(cGameBase* pEntity);

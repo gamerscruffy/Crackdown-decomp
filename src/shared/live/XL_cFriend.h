@@ -145,6 +145,8 @@ public:
     void EndEnumerate();    // retail 824362A0 PROVISIONAL name
     void CheckBans();       // retail 82436580 PROVISIONAL name
     unsigned int NumJoinable() const; // retail 82436728 PROVISIONAL name
+    unsigned int NumOnline() const; // retail 824366C0 PROVISIONAL name: friends whose dwFriendState bit 0 (online) is set
+    bool Find(cFriend** ppFriend, XUID xuid) const; // retail 824367A8 PROVISIONAL name: published friend with this XUID (null when absent)
 
     eState m_State;                // +0x08
     HANDLE m_hNotification;        // +0x0C XNotifyCreateListener(XNOTIFY_FRIENDS)

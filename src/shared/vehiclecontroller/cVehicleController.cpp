@@ -119,3 +119,49 @@ void* cVehicleController_DeletingDtor(void* pObject, unsigned nFlags)
     }
     return p;
 }
+
+// retail 82593408 (no .pdata)
+const Fun_Runtime::cClass& cVehicleController::RetClass() const
+{
+    return *g_pClass_cVehicleController;
+}
+
+// retail 82593418 (no .pdata)
+bool cVehicleController::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVehicleController->IsA(testClass);
+}
+
+// retail 82593508 (no .pdata)
+const char* cVehicleController::RetName() const
+{
+    return "cVehicleController";
+}
+
+extern cNonGameBase* sub_825975F0(void* pMem, GOM::cObjectPrototype* pProto); // retail 825975F0 (prototype constructor, unmodelled)
+
+// retail 82593518 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cVehicleController::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_825975F0(pMem, pProto);
+    return 0;
+}
+
+// retail 82593538 (no .pdata) PROVISIONAL name: byte store at +0x8EA.
+void cVehicleController::Unknown82593538(unsigned char nValue)
+{
+    *((unsigned char*)this + 0x8EA) = nValue;
+}
+
+// retail 82593540 (no .pdata) PROVISIONAL name: byte load from +0x8EA.
+unsigned char cVehicleController::Unknown82593540() const
+{
+    return *((const unsigned char*)this + 0x8EA);
+}
+
+// retail 82593548 (no .pdata) PROVISIONAL name: float load from +0x8C8.
+float cVehicleController::Unknown82593548() const
+{
+    return *(const float*)((const char*)this + 0x8C8);
+}

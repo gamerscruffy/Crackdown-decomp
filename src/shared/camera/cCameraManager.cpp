@@ -9,14 +9,22 @@
 #include <math.h>
 #include <string.h>
 
+class cScriptTypeRegistration;
 class cCameraManager
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82284220 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82284230 (non-virtual here)
+    const char* RetName() const; // retail 82284308 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82284318 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAE674 PROVISIONAL name. Declared only.
     cCameraManager(); // retail 822846A0 (raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822842A0
     // retail 82284338. Builds the class descriptor on first use: class ID 1570, size 0x2C0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    static cCameraManager* RetInstance();            // retail 82284328 (PROVISIONAL name)
     static void EnableFlyCamera();                   // retail 82284D60 (PROVISIONAL name)
+    static void* Unknown82284E08(void* pManager);    // retail 82284E08 (PROVISIONAL name)
     static void UnregisterCamera(void* pCamera);     // retail 82284E70 (PROVISIONAL name)
     static void OnMessage(char* pHandler, int* pMessage); // retail 82284890 (PROVISIONAL name; pHandler = manager + 0x18)
 };
@@ -175,6 +183,27 @@ void cCameraManager::EnableFlyCamera()
     *(char**)(p + 0x110) = pFly;
 }
 
+// retail 82284E08 - PROVISIONAL name: walks the manager's camera list (sentinel at +0x104, node +8 = camera) and returns the first
+// camera whose mode (+0x196C) is 13 or 14, or 0.
+void* cCameraManager::Unknown82284E08(void* pManager)
+{
+    char* p = (char*)pManager;
+    int* pSentinel = *(int**)(p + 0x104);
+    int* pNode = (int*)*pSentinel;
+    if (pSentinel != pNode)
+    {
+        do
+        {
+            char* pCamera = (char*)pNode[2];
+            int nMode = *(int*)(pCamera + 0x196C);
+            if (nMode == 13 || nMode == 14)
+                return pCamera;
+            pNode = (int*)*pNode;
+        } while (*(int**)(p + 0x104) != pNode);
+    }
+    return 0;
+}
+
 // retail 82284E70 - PROVISIONAL name: drops a camera from the manager's current/previous slots (+0x110, +0x1E0) and from the camera list.
 void cCameraManager::UnregisterCamera(void* pCamera)
 {
@@ -275,3 +304,32 @@ void sCameraSlot_GetRenderView_82285058(void* pSlot, void* pOut, float* pFov)
     *(float*)(pO + 0x68) = fInvY;
 }
 
+// retail 82284220 (no .pdata)
+const Fun_Runtime::cClass& cCameraManager::RetClass() const
+{
+    return *g_pClass_cCameraManager;
+}
+
+// retail 82284230 (no .pdata)
+bool cCameraManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCameraManager->IsA(testClass);
+}
+
+// retail 82284308 (no .pdata)
+// retail 82284318
+const cScriptTypeRegistration* cCameraManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cCameraManager::RetName() const
+{
+    return "cCameraManager";
+}
+
+// retail 82284328 (PROVISIONAL name): the global instance set by the constructor
+cCameraManager* cCameraManager::RetInstance()
+{
+    return g_p82DE2574;
+}

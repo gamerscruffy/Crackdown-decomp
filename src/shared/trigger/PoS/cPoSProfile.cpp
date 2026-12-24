@@ -2,6 +2,12 @@
 #include "cPoSProfile.h"
 #include "rwlegacy/src/plcore/bastream.h"
 
+// retail 825864A0 (no .pdata)
+const char* cPoSProfile::RetName() const
+{
+    return "cPoSProfile";
+}
+
 // retail 82B3BBD8: static initialiser registering the class with the RWS class factory (object 830CC9D2).
 RWS_REGISTERCLASS(cPoSProfile, 0x18);
 

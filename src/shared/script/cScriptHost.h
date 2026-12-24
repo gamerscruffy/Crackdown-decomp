@@ -30,6 +30,7 @@ public:
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 822831F8 (CD2 name)
     virtual bool OnEvent(cScriptHost* pEvent);      // +0x08 retail 8255D010: calls the instance's Lua "OnEvent" ("p:b")
     virtual Fun_Runtime::Vec3 RetScriptPosition() const; // +0x0C retail 82573B80 (CD2 name)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C63744 PROVISIONAL name. Declared only.
     virtual const char* RetName() const;            // +0x10 retail 82184988 (no .pdata): "Unnamed Script Object"
     virtual Fun_Runtime::cString RetDebugString();  // +0x14 retail 8255D280: the instance's Lua "RetDebugString"
 
@@ -42,6 +43,10 @@ public:
     // retail 8255D0B0 (RuffKing: AI::cAIEventHandler::Subscribe; CD1 keeps it on cScriptHost). Allocates a
     // subscription from g_AIEventSubscriptionPool and hands it to g_pAIEventManager.
     __declspec(noinline) cAIEventSubscription* Subscribe(unsigned int eEventType, cScriptHost* pSourceFilter, unsigned int nUserData);
+    // retail 8255CFE8 PROVISIONAL name: out-of-line body of the destructor's Lua cleanup (terminates this instance's table).
+    void Unknown8255CFE8();
+    // retail 8255D090 PROVISIONAL name: static forwarder to g_pAIEventManager->Subscribe (same argument order).
+    static cAIEventSubscription* Unknown8255D090(cScriptHost* pSubscriber, unsigned int eEventType, cScriptHost* pSourceFilter, unsigned int nUserData);
     // retail 8255D120 (no .pdata; RuffKing: AI::cAIEventHandler::Unsubscribe): forwards to g_pAIEventManager.
     cAIEventSubscription* Unsubscribe(cAIEventSubscription* pSubscription);
     // retail 8255D1F8 (script "NotifyCustomEvent"): posts an AIE_CUSTOM event from this host carrying nCustomID.

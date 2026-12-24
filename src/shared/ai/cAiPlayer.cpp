@@ -37,6 +37,12 @@ Fun_Runtime::cClass* cAiPlayer::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 8213FA48 (no .pdata)
+const char* cAiPlayer::RetName() const
+{
+    return "cAiPlayer";
+}
+
 // retail 82AFC1B8: static initialiser caching the class descriptor in 82DEC6BC (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAiPlayer = cAiPlayer::StaticCreateClass();
 
@@ -265,6 +271,69 @@ void cAiPlayer::OnKilled(const sKillReport* pReport)
         m_pBossInfo->OnGuardAlerted(pAttacker, this);
     }
     cCharacterEntityIF::OnKilled(pReport);
+}
+
+// retail 8214D330: script "SpeakAudio".
+void cAiPlayer::SpeakAudio(int nAudio)
+{
+    if (m_nShoutPriority < 1)
+        Shout(0, 1, nAudio);
+}
+
+// retail 8214DCA0: script "ClearEnemy".
+void cAiPlayer::ClearEnemy()
+{
+    m_pEnemy = Fun_Runtime::cSafeDeletablePointer<cCharacterInterface>(0);
+    m_nEnemyStatus = 0;
+}
+
+// retail 8213FD80: script "SetTimeBetweenOneOffAnims".
+void cAiPlayer::SetTimeBetweenOneOffAnims(float fTime)
+{
+    m_fTimeUntilNextOneOffAnim = fTime;
+    m_fTimeBetweenOneOffAnims = fTime;
+}
+
+// retail 8213FB80: script "RetGuardRadius".
+float cAiPlayer::RetGuardRadius() const
+{
+    return m_fGuardRadius;
+}
+
+// retail 8213FB88: script "RetGuardObject".
+cGameBase* cAiPlayer::RetGuardObject() const
+{
+    return m_pGuardObject ? reinterpret_cast<cGameBase*>(reinterpret_cast<char*>(m_pGuardObject) - 0x20) : 0;
+}
+
+// retail 8213FBA0: script "RetGuardPosition".
+void* cAiPlayer::RetGuardPosition()
+{
+    return m_GuardPosition;
+}
+
+// retail 8213FCA8: script "IsBoss".
+bool cAiPlayer::IsBoss() const
+{
+    return m_pBossInfo != 0;
+}
+
+// retail 8213FD78: script "RetTimeUntilNextOneOffAnim".
+float cAiPlayer::RetTimeUntilNextOneOffAnim() const
+{
+    return m_fTimeUntilNextOneOffAnim;
+}
+
+// retail 8213FDA0: script "RetInterestingObjectPriority".
+unsigned char cAiPlayer::RetInterestingObjectPriority() const
+{
+    return m_nInterestingObjectPriority;
+}
+
+// retail 8213FDA8: script "SetInterestingObjectPriority".
+void cAiPlayer::SetInterestingObjectPriority(unsigned char nPriority)
+{
+    m_nInterestingObjectPriority = nPriority;
 }
 
 bool cAiPlayer::RecallCharacter(cGameBase* pCharacter) const
@@ -1264,4 +1333,32 @@ bool cAiPlayer::Unknown821557E0(cCharacterInterface* pEntity)
     else if (nRelation == 1)
         nMask = bFlag ? 4 : 0x20;
     return (nMask & *reinterpret_cast<unsigned int*>(pThis + 0x9E4)) != (unsigned int)g_n82BAAE84;
+}
+
+// retail 8213FA78 (no .pdata)
+const Fun_Runtime::cClass& cAiPlayer::RetClass() const
+{
+    return *g_pClass_cAiPlayer;
+}
+
+// retail 8213FA88 (no .pdata)
+bool cAiPlayer::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAiPlayer->IsA(testClass);
+}
+
+// retail 8213FAF8
+const cScriptTypeRegistration* cAiPlayer::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+extern cNonGameBase* sub_8214A900(void* pMem, GOM::cObjectPrototype* pProto); // retail 8214A900 (prototype constructor, unmodelled)
+
+// retail 8213FA58 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cAiPlayer::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8214A900(pMem, pProto);
+    return 0;
 }

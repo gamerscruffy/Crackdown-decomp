@@ -525,3 +525,9 @@ void cGenericVehicleAgent_Tick_821AFF40(char* pThis)
     sub_821B2F80(*reinterpret_cast<void**>(pThis + 0x8C), 1);
     sub_821B5FB8(*reinterpret_cast<void**>(pThis + 0x8C), *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x88) + 0x68));
 }
+
+// retail 821A1880 (no .pdata): RetName virtual of cGenericVehicleAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cGenericVehicleAgent_RetName_821A1880(void* pThis)
+{
+    return "GenericVehicleAgent";
+}

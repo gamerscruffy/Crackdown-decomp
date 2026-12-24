@@ -14,6 +14,10 @@ class cMemberInfo : public cScriptHost
 public:
     // retail 8216B910. Builds the class descriptor on first use: class ID 1023, size 0x48.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 8216A868 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8216A878 (non-virtual here)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 8216A8E8
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAB080 PROVISIONAL name. Declared only.
 
     cMemberInfo(class cTeam* pTeam, cGameBase* pEntity); // retail 8216BB80
 

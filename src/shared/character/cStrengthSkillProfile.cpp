@@ -2,6 +2,12 @@
 #include "cStrengthSkillProfile.h"
 #include "fundamental/Memory.h"
 
+// retail 8229AD80 (no .pdata)
+const char* cStrengthSkillProfile::RetName() const
+{
+    return "cStrengthSkillProfile";
+}
+
 // retail 82B14708: static initialiser registering the class with the RWS class factory (object 82E5286A).
 RWS_REGISTERCLASS(cStrengthSkillProfile, 0x380);
 
@@ -287,4 +293,11 @@ void cStrengthSkillProfile::HandleAttributes(const RWS::CAttributePacket& attr) 
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 822C8AD0: when the queried id equals the id stored at the primary +0x104, returns the primary object (this - 0x18).
+void cStrengthSkillProfile::Unknown822C8AD0(char* pSubObject, unsigned* pQuery)
+{
+    if (pQuery[0] == *reinterpret_cast<unsigned*>(pSubObject + 0x104))
+        pQuery[1] = reinterpret_cast<unsigned>(pSubObject - 0x18);
 }

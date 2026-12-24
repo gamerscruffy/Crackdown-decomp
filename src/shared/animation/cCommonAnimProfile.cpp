@@ -19,6 +19,9 @@ extern const float g_f8207092C;
 class cCommonAnimProfile : public cAnimationProfile
 {
 public:
+    const char* RetName() const; // retail 82224650 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82224568 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82224578 (non-virtual here)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82224FB8
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822245E8
@@ -31,6 +34,12 @@ Fun_Runtime::cClass* cCommonAnimProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 21) Fun_Runtime::cClass(12742, "cCommonAnimProfile", 0x13C);
     return s_pClass;
+}
+
+// retail 82224650 (no .pdata)
+const char* cCommonAnimProfile::RetName() const
+{
+    return "cCommonAnimProfile";
 }
 
 // retail 82B0ECA0: static initialiser caching the class descriptor in 82E08EBC (PROVISIONAL name).
@@ -5688,4 +5697,16 @@ void cStunnedProfileData::HandleAttributes(cAnimationProfile& profile, const RWS
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(pEntry) + pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82224568 (no .pdata)
+const Fun_Runtime::cClass& cCommonAnimProfile::RetClass() const
+{
+    return *g_pClass_cCommonAnimProfile;
+}
+
+// retail 82224578 (no .pdata)
+bool cCommonAnimProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCommonAnimProfile->IsA(testClass);
 }

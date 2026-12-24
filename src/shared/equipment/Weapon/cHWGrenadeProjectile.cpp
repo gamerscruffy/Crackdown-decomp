@@ -6,9 +6,15 @@
 #include "rws/attributes.h"
 #include "gameobjectmanager/cGameBase.h"
 
+class cScriptTypeRegistration;
 class cHWGrenadeProjectile
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82365360 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82365370 (non-virtual here)
+    const char* RetName() const; // retail 82365480 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82365570 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E294 PROVISIONAL name. Declared only.
     void Unknown823657C8(); // retail 823657C8
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82365880 PROVISIONAL name
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823653E0
@@ -163,4 +169,28 @@ void cHWGrenadeProjectile::InitFromPrototype(const cGameBasePrototype* pPrototyp
     sub_82481BB8(p + 0x1b0, pProto + 0xe0);
     *(float*)(p + 0x33c) = *(const float*)(pProto + 0x1e0);
     *(float*)(p + 0x514) = (float)(long long)*(const int*)(pProto + 0x270) * 1000.0f;
+}
+
+// retail 82365360 (no .pdata)
+const Fun_Runtime::cClass& cHWGrenadeProjectile::RetClass() const
+{
+    return *g_pClass_cHWGrenadeProjectile;
+}
+
+// retail 82365370 (no .pdata)
+bool cHWGrenadeProjectile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cHWGrenadeProjectile->IsA(testClass);
+}
+
+// retail 82365480 (no .pdata)
+// retail 82365570
+const cScriptTypeRegistration* cHWGrenadeProjectile::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cHWGrenadeProjectile::RetName() const
+{
+    return "cHWGrenadeProjectile";
 }

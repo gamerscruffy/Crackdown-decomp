@@ -24,6 +24,9 @@ struct sRenderToTextureSlots
 class cRenderToTextureManager : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 8259F120 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8259F038 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8259F048 (non-virtual here)
     cRenderToTextureManager(const RWS::CAttributePacket& attr); // retail 825AFC00
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8259F0B8
     // retail 825AFB50. Builds the class descriptor on first use: class ID 52205, size 0x120.
@@ -40,6 +43,12 @@ Fun_Runtime::cClass* cRenderToTextureManager::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 16) Fun_Runtime::cClass(52205, "cRenderToTextureManager", 0x120);
     return s_pClass;
+}
+
+// retail 8259F120 (no .pdata)
+const char* cRenderToTextureManager::RetName() const
+{
+    return "cRenderToTextureManager";
 }
 
 // retail 82B3FDD8: static initialiser caching the class descriptor in 83194DB4 (PROVISIONAL name).
@@ -79,4 +88,16 @@ cRenderToTextureManager::cRenderToTextureManager(const RWS::CAttributePacket& at
     m_pUnknown104->LockRect(0, &rect, NULL, 0);
     *(unsigned int*)rect.pBits = 0xFFFFFFFF;
     m_pUnknown104->UnlockRect(0);
+}
+
+// retail 8259F038 (no .pdata)
+const Fun_Runtime::cClass& cRenderToTextureManager::RetClass() const
+{
+    return *g_pClass_cRenderToTextureManager;
+}
+
+// retail 8259F048 (no .pdata)
+bool cRenderToTextureManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cRenderToTextureManager->IsA(testClass);
 }

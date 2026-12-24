@@ -23,6 +23,15 @@
 class cProp
 {
 public:
+    int Unknown82516D08() const; // retail 82516D08 PROVISIONAL name: returns the constant 0x190
+    void* Unknown8251A328(); // retail 8251A328 PROVISIONAL name: address of the member at +0x677
+    void* Unknown82516BB0(); // retail 82516BB0 PROVISIONAL name: address of the member at +0x650
+    float Unknown82516BB8() const; // retail 82516BB8 PROVISIONAL name: float at prototype +0x204
+    const Fun_Runtime::cClass& RetClass() const; // retail 82516A88 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82516A98 (non-virtual here)
+    const char* RetName() const; // retail 82516B70 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82516BA0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62C24 PROVISIONAL name. Declared only.
     cProp(const RWS::CAttributePacket& attr); // retail 8251B250
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8251B480
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82516B08
@@ -43,6 +52,12 @@ public:
     void GetBounds2(float* pOut); // retail 8251B1B8 PROVISIONAL name
 public:
     void RegisterDangerousObject();   // retail 82518420 PROVISIONAL name
+    unsigned char Unknown82516BD8() const; // retail 82516BD8 PROVISIONAL name: byte at prototype +0x21C
+    float Unknown82516BC8() const;    // retail 82516BC8 PROVISIONAL name: float at prototype +0x218
+    void Unknown82518490();           // retail 82518490 PROVISIONAL name: releases the node kept at +0x670
+    int Unknown825188C0();            // retail 825188C0 PROVISIONAL name
+    void Unknown82517DE8();           // retail 82517DE8 PROVISIONAL name
+    bool Unknown825184C0() const;     // retail 825184C0 PROVISIONAL name
     void ForwardVec3ToVirtual174(Fun_Runtime::Vec3 vValue); // retail 82517CF8 PROVISIONAL name
     bool CanAcceptEntity(void* pOther);   // retail 825189D0 PROVISIONAL name
     bool IsReachWithinLimit(const char* pTarget); // retail 82518A70 PROVISIONAL name
@@ -668,6 +683,63 @@ void cProp::RegisterDangerousObject()
     }
 }
 
+// retail 82516BC8 (PROVISIONAL name)
+float cProp::Unknown82516BC8() const
+{
+    return *reinterpret_cast<const float*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x98) + 0x218);
+}
+
+// retail 82516BD8 (PROVISIONAL name)
+unsigned char cProp::Unknown82516BD8() const
+{
+    return *reinterpret_cast<const unsigned char*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x98) + 0x21C);
+}
+
+// retail 82518490 PROVISIONAL name: clears the owner field of the dangerous-object node at +0x670, drops the byte count at +0xC and forgets it.
+void cProp::Unknown82518490()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pNode = *reinterpret_cast<char**>(pThis + 0x670);
+    if (pNode == 0)
+        return;
+    *reinterpret_cast<int*>(pNode + 4) = 0;
+    pNode = *reinterpret_cast<char**>(pThis + 0x670);
+    pNode[0xC] = static_cast<char>(pNode[0xC] - 1);
+    *reinterpret_cast<int*>(pThis + 0x670) = 0;
+}
+
+extern int sub_82486A00(void* pThis); // retail 82486A00
+
+extern float g_f83198488; // retail 83198488 (float constant, 83198300 + 0x188)
+
+// retail 82517DE8 (PROVISIONAL name): when proto(+0x98) byte +0x21D is set, calls vslot 0x45C(proto+0x220, proto+0x230, proto byte +0x21E, float 83198488).
+void cProp::Unknown82517DE8()
+{
+    char* pProto = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x98);
+    if (pProto[0x21D] == 0)
+        return;
+    typedef void (*tSlot)(void*, int, void*, unsigned char, float);
+    (*reinterpret_cast<tSlot**>(this))[0x45C / 4](this, *reinterpret_cast<int*>(pProto + 0x220), pProto + 0x230,
+                                                 static_cast<unsigned char>(pProto[0x21E]), g_f83198488);
+}
+
+// retail 825184C0 (PROVISIONAL name): true when proto(+0x98) byte +0x29C is 0 and byte +0x6E2 is 0
+bool cProp::Unknown825184C0() const
+{
+    if (*(reinterpret_cast<const unsigned char*>(*reinterpret_cast<void* const*>(reinterpret_cast<const char*>(this) + 0x98)) + 0x29C) != 0)
+        return false;
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x6E2) == 0;
+}
+
+// retail 825188C0 PROVISIONAL name: when the prototype flag byte at +0x292 is set, defers to sub_82486A00; otherwise 0.
+int cProp::Unknown825188C0()
+{
+    char* pProto = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x98);
+    if (pProto[0x292] != 0)
+        return sub_82486A00(this);
+    return 0;
+}
+
 // retail 82517CF8 PROVISIONAL name: passes the vector (by value) on to virtual 0x174 by address.
 void cProp::ForwardVec3ToVirtual174(Fun_Runtime::Vec3 vValue)
 {
@@ -997,4 +1069,62 @@ void cProp_DtorBody_825171E0(char* pThis)
     sub_8236ABF8(pThis + 0x48C);
     *(void**)(pThis + 0x484) = (void*)0x8207BEA8;
     sub_82485308(pThis);
+}
+
+// retail 82516A88 (no .pdata)
+const Fun_Runtime::cClass& cProp::RetClass() const
+{
+    return *g_pClass_cProp;
+}
+
+// retail 82516A98 (no .pdata)
+bool cProp::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cProp->IsA(testClass);
+}
+
+// retail 82516B70 (no .pdata)
+// retail 82516BA0
+const cScriptTypeRegistration* cProp::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cProp::RetName() const
+{
+    return "cProp";
+}
+
+extern cNonGameBase* sub_82516EB0(void* pMem, GOM::cObjectPrototype* pProto); // retail 82516EB0 (prototype constructor, unmodelled)
+
+// retail 82516B80 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82516EB0(pMem, pProto);
+    return 0;
+}
+
+// retail 82516BB8: float at prototype +0x204
+float cProp::Unknown82516BB8() const
+{
+    return *(const float*)(*(const char**)((const char*)this + 0x98) + 0x204);
+}
+
+// retail 82516BB0 (PROVISIONAL name): address of the member at +0x650
+void* cProp::Unknown82516BB0()
+{
+    return (char*)this + 0x650;
+}
+
+// retail 82516D08 (PROVISIONAL name): returns the constant 0x190
+int cProp::Unknown82516D08() const
+{
+    return 0x190;
+}
+
+// retail 8251A328 (PROVISIONAL name): address of the member at +0x677
+void* cProp::Unknown8251A328()
+{
+    return (char*)this + 0x677;
 }

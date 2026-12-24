@@ -20,6 +20,9 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8255CB18
     // retail 8255E1B0. Builds the class descriptor on first use: class ID 1547, size 0x4B8.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 8255CA98 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8255CAA8 (non-virtual here)
+    const char* RetName() const; // retail 8255CB80 (non-virtual here)
 
     // retail 8255F0F0 PROVISIONAL name: lua_pcall on the manager's state, no error handler; returns the status.
     int CallFunction(int nArgs, int nResults);

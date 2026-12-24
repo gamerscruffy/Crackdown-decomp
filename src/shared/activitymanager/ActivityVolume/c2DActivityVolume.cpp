@@ -5,6 +5,8 @@
 class c2DActivityVolume
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 821301D8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821301E8 (non-virtual here)
     // retail 82135D40. Builds the class descriptor on first use: class ID 67467234, size 0xA0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -27,3 +29,15 @@ public:
 
 // retail 82AF9778: c2DActivityVolume inherits cActivityVolume (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_c2DActivityVolume_cActivityVolume(*c2DActivityVolume::StaticCreateClass(), *cActivityVolume::StaticCreateClass());
+
+// retail 821301D8 (no .pdata)
+const Fun_Runtime::cClass& c2DActivityVolume::RetClass() const
+{
+    return *g_pClass_c2DActivityVolume;
+}
+
+// retail 821301E8 (no .pdata)
+bool c2DActivityVolume::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_c2DActivityVolume->IsA(testClass);
+}

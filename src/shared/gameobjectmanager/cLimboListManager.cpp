@@ -26,9 +26,11 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
 
     void AddToLimbo(cNonGameBase* pObject);                      // retail 8239AEC8 PROVISIONAL name
+    cNonGameBase* TakeObjectWithPrototype(GOM::cObjectPrototype* pPrototype); // retail 8239AF78 PROVISIONAL name
     cNonGameBase* SpawnFromObject(GOM::cSpawner* pSpawner, cNonGameBase* pObject); // retail 8239B030 PROVISIONAL name
     cNonGameBase* ReuseObject(GOM::cSpawner* pSpawner, cNonGameBase* pObject);     // retail 8239B0B0 PROVISIONAL name
     cNonGameBase* TakeMatchingObject(GOM::cSpawner* pSpawner);   // retail 8239B118 PROVISIONAL name (Burn: RetMatchingObjectFromLimboList)
+    bool HasSpareCapacity(); // retail 8239B278 PROVISIONAL name
     void DestroyLimboObjects(); // retail 8239B2E0 PROVISIONAL name
 
     tLimboList m_LimboList; // +0x44 (begin +0x48, end +0x4C)
@@ -61,6 +63,21 @@ void cLimboListManager::AddToLimbo(cNonGameBase* pObject)
         m_LimboList.push_back(entry);
         pObject->TermForReuse();
     }
+}
+
+// retail 8239AF78 PROVISIONAL name: removes the first parked entry made with pPrototype and returns its object (0 when none).
+cNonGameBase* cLimboListManager::TakeObjectWithPrototype(GOM::cObjectPrototype* pPrototype)
+{
+    for (tLimboList::iterator it = m_LimboList.begin(); it != m_LimboList.end(); ++it)
+    {
+        if (it->pPrototype == pPrototype)
+        {
+            cNonGameBase* pObject = it->pObject;
+            m_LimboList.erase(it);
+            return pObject;
+        }
+    }
+    return 0;
 }
 
 // retail 8239B030
@@ -102,6 +119,12 @@ cNonGameBase* cLimboListManager::TakeMatchingObject(GOM::cSpawner* pSpawner)
         }
     }
     return 0;
+}
+
+// retail 8239B278 PROVISIONAL name: true while the live objects plus the parked ones still fit in the manager's capacity.
+bool cLimboListManager::HasSpareCapacity()
+{
+    return m_Objects.size() + m_LimboList.size() < m_nCapacity;
 }
 
 // retail 8239B2E0 PROVISIONAL name: destroys every object waiting in the limbo list, then empties it.

@@ -9,6 +9,9 @@
 class cTransformingTruck
 {
 public:
+    const char* RetName() const; // retail 82480FD0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82480EA8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82480EB8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82480F28
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824BEE28 (non-virtual here: the base chain is unmodelled)
     // retail 824BDAF8. Builds the class descriptor on first use: class ID 21, size 0x5510.
@@ -23,6 +26,12 @@ Fun_Runtime::cClass* cTransformingTruck::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 57) Fun_Runtime::cClass(21, "cTransformingTruck", 0x5510);
     return s_pClass;
+}
+
+// retail 82480FD0 (no .pdata)
+const char* cTransformingTruck::RetName() const
+{
+    return "cTransformingTruck";
 }
 
 // retail 82B2B8E0: static initialiser caching the class descriptor in 8309E1E4 (PROVISIONAL name).
@@ -295,4 +304,16 @@ void cTransformingTruck_SetIntensity_824C09D0(void* pThis, float fValue)
         cTransformingTruck_SetEffectFloats(*ppEffect, fValue);
     sub_824C9770(pThis, (void**)(p + 0x1DF0), 0, 10, fValue);
     sub_824C9770(pThis, (void**)(p + 0x1E18), 0, 6, fValue);
+}
+
+// retail 82480EA8 (no .pdata)
+const Fun_Runtime::cClass& cTransformingTruck::RetClass() const
+{
+    return *g_pClass_cTransformingTruck;
+}
+
+// retail 82480EB8 (no .pdata)
+bool cTransformingTruck::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTransformingTruck->IsA(testClass);
 }

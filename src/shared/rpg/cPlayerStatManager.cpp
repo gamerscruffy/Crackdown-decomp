@@ -5,6 +5,8 @@
 class cPlayerStatManager
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82543050 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82543060 (non-virtual here)
     // retail 82545838. Builds the class descriptor on first use: class ID 1302, size 0x800.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -80,4 +82,16 @@ int sub_8254C1B8(char* p)
     if (*(int*)(p + 0x20) != 1)
         sub_8254C090(p, 0);
     return *(int*)(p + 0x20);
+}
+
+// retail 82543050 (no .pdata)
+const Fun_Runtime::cClass& cPlayerStatManager::RetClass() const
+{
+    return *g_pClass_cPlayerStatManager;
+}
+
+// retail 82543060 (no .pdata)
+bool cPlayerStatManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPlayerStatManager->IsA(testClass);
 }

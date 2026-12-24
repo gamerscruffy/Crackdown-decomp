@@ -231,7 +231,17 @@ void sub_823CBA98(void* pBossInfoArg, void* pAttacker, void* pPlayerArg)
 extern void* sub_82140960(void* pPool, int nSize);                  // cAIEvent pool allocate
 extern void sub_82140A40(void* pMgr, void* pEvent);                 // cAIEventManager::Post
 extern void sub_8213FE38(void* pEvent, int nType, void* pSubject);  // cAIEvent ctor
-extern int sub_823CBFF8(cBossInfo* pThis);                          // retail 823CBFF8, declared only
+int sub_823CBFF8(cBossInfo* pThis);                                 // retail 823CBFF8 (PROVISIONAL free-function form)
+
+// retail 823CBFF8: maps the boss-info state at +0x20 (0..20) to a category 0..2 via a jump table; anything above 20 gives 4.
+int sub_823CBFF8(cBossInfo* pThis)
+{
+    static const unsigned char s_Category[21] = { 1, 1, 2, 0, 2, 1, 1, 1, 2, 1, 2, 0, 1, 1, 1, 1, 2, 0, 1, 2, 1 };
+    unsigned int nState = *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(pThis) + 0x20);
+    if (nState > 0x14)
+        return 4;
+    return s_Category[nState];
+}
 extern char g_AIEventPool_82BACF90[];
 extern char* g_pAIEventMgr_82DE23A4;
 extern char Vtbl_820A51D4[];

@@ -7,20 +7,31 @@
 #include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 
+class cScriptTypeRegistration;
 class cHWProjectile
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8235D110 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8235D120 (non-virtual here)
+    const char* RetName() const; // retail 8235D1F8 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8235D228 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E2B8 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8235D190
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82368610 (non-virtual here: the base chain is unmodelled)
     // retail 82366680. Builds the class descriptor on first use: class ID 17002, size 0x520.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8235D208 (no .pdata)
 public:
+    void Unknown8235D238(void* pTarget); // retail 8235D238 PROVISIONAL name: re-points the safe pointer at +0x500 (ctor evidence)
+    void Unknown8235D308(void* pTarget); // retail 8235D308 PROVISIONAL name: re-points the safe pointer at +0x4F0 (ctor evidence)
     bool EnterRenderableState(); // retail 82366B68
     void Unknown82366BB8(); // retail 82366BB8 - PROVISIONAL name: folds projectile fields into the running checksum (+0x38 double, +0x4A count)
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82366C80
 public:
     Fun_Runtime::RetVal Term(); // retail 82366CE0
+    int Unknown82368468(); // retail 82368468 - PROVISIONAL name: dispatches the attached light (+0x4E4) through the 82DE2644 table
+    float Unknown82368558(); // retail 82368558 - PROVISIONAL name: float +0x34 of the attached light's table entry, else a default
+    int Unknown823684E8(int nA, int nB, int nC, int nD); // retail 823684E8 - PROVISIONAL name: same dispatch with passthrough args
 };
 
 Fun_Runtime::cClass* cHWProjectile::StaticCreateClass()
@@ -76,7 +87,7 @@ void cHWProjectile::HandleAttributes(const RWS::CAttributePacket& attr)
             break;
         case 3:
             if (g_c82BAA55F != 0)
-                sub_8224DE40(&cursor.m_pEntry->m_Data, p + 0x240, p + 0x244, p + 0x248);
+            sub_8224DE40(&cursor.m_pEntry->m_Data, p + 0x240, p + 0x244, p + 0x248);
             break;
         }
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
@@ -205,4 +216,137 @@ void sub_82366880(void* pMem, GOM::cObjectPrototype* pProto)
     *(float*)(p + 0x514) = 9.0f;
     *(int*)(p + 0x510) = 0;
     *(int*)(p + 0x100) = -2;
+}
+
+// retail 8235D110 (no .pdata)
+const Fun_Runtime::cClass& cHWProjectile::RetClass() const
+{
+    return *g_pClass_cHWProjectile;
+}
+
+// retail 8235D120 (no .pdata)
+bool cHWProjectile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cHWProjectile->IsA(testClass);
+}
+
+// retail 8235D1F8 (no .pdata)
+// retail 8235D228
+const cScriptTypeRegistration* cHWProjectile::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cHWProjectile::RetName() const
+{
+    return "cHWProjectile";
+}
+
+// retail 8235D208 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cHWProjectile::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+    {
+        sub_82366880(pMem, pProto);
+        return (cNonGameBase*)pMem;
+    }
+    return 0;
+}
+
+extern int sub_823739B0(void* pEntry);                                      // retail 823739B0, declared only
+extern int sub_823737E8(void* pEntry, int nA, int nB, int nD);              // retail 823737E8, declared only
+
+// retail 82368468: 0 without an attached light (+0x4E4), 1 without a table entry, else the entry's check
+int cHWProjectile::Unknown82368468()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pLight = *reinterpret_cast<char**>(pThis + 0x4E4);
+    if (pLight == 0)
+        return 0;
+    void** pTable = reinterpret_cast<void**>(g_pUnknown82DE2644);
+    if (pTable != 0)
+    {
+        void* pEntry = pTable[*reinterpret_cast<int*>(pLight + 0xC4) + 0x48];
+        if (pEntry != 0)
+            return sub_823739B0(pEntry);
+    }
+    return 1;
+}
+
+// retail 823684E8: 1 without an attached light or table entry, else the entry's handler
+int cHWProjectile::Unknown823684E8(int nA, int nB, int nC, int nD)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pLight = *reinterpret_cast<char**>(pThis + 0x4E4);
+    if (pLight != 0)
+    {
+        void** pTable = reinterpret_cast<void**>(g_pUnknown82DE2644);
+        if (pTable != 0)
+        {
+            void* pEntry = pTable[*reinterpret_cast<int*>(pLight + 0xC4) + 0x48];
+            if (pEntry != 0)
+                return sub_823737E8(pEntry, nA, nB, nD);
+        }
+    }
+    return 1;
+}
+
+extern char g_Glob_82C3E11C[]; // retail 82C3E11C (default-value record; float at +0x10)
+
+// retail 82368558
+float cHWProjectile::Unknown82368558()
+{
+    char* pLight = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x4E4);
+    if (pLight != 0)
+    {
+        void** pTable = reinterpret_cast<void**>(g_pUnknown82DE2644);
+        void* pEntry = pTable[(*reinterpret_cast<unsigned*>(pLight + 0xC4) & 0xFF) + 0x48];
+        if (pEntry != 0)
+            return *reinterpret_cast<float*>(reinterpret_cast<char*>(pEntry) + 0x34);
+    }
+    return *reinterpret_cast<float*>(g_Glob_82C3E11C + 0x10);
+}
+
+// retail 8235D238 PROVISIONAL name: unlinks the weak-reference node at +0x500 (+4 prev, +8 next, +0xC target) from its old target's list and
+// links it into the list at pTarget+0x24. The retail code builds a temporary node on the stack first.
+void cHWProjectile::Unknown8235D238(void* pTarget)
+{
+    char* pNew = pTarget ? (char*)pTarget + 0x20 : 0;
+    char* pNode = (char*)this + 0x500;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)(pNode + 0xC) = pNew;
+    if (pNew != 0)
+    {
+        char* pHead = pNew + 4;
+        *(char**)(pNode + 8) = pHead;
+        *(char**)(pNode + 4) = *(char**)(pHead + 4);
+        *(char**)(pHead + 4) = pNode;
+        *(char**)(*(char**)(pNode + 4) + 8) = pNode;
+    }
+}
+
+// retail 8235D308 PROVISIONAL name: unlinks the weak-reference node at +0x4F0 (+4 prev, +8 next, +0xC target) from its old target's list and
+// links it into the list at pTarget+0x24. The retail code builds a temporary node on the stack first.
+void cHWProjectile::Unknown8235D308(void* pTarget)
+{
+    char* pNew = pTarget ? (char*)pTarget + 0x20 : 0;
+    char* pNode = (char*)this + 0x4F0;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)(pNode + 0xC) = pNew;
+    if (pNew != 0)
+    {
+        char* pHead = pNew + 4;
+        *(char**)(pNode + 8) = pHead;
+        *(char**)(pNode + 4) = *(char**)(pHead + 4);
+        *(char**)(pHead + 4) = pNode;
+        *(char**)(*(char**)(pNode + 4) + 8) = pNode;
+    }
 }

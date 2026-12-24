@@ -13,6 +13,7 @@ extern void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, co
 class cCarDamageProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 824B1810 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824B17A8
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824B1AD0
 

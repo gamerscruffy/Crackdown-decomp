@@ -7,6 +7,12 @@
 #include "fundamental/Memory.h"
 #include <new>
 
+// retail 823B05B0 (no .pdata)
+const char* cScreenCapture::RetName() const
+{
+    return "cScreenCapture";
+}
+
 // retail 82B22B28: static initialiser registering the class with the RWS class factory (object 8307635B).
 RWS_REGISTERCLASS(cScreenCapture, 0x7C);
 

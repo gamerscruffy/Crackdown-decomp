@@ -30,7 +30,13 @@ public:
     }
     // retail 82597548. Builds the class descriptor on first use: class ID 14, size 0x900.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82593408 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82593418 (non-virtual here)
+    const char* RetName() const; // retail 82593508 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82593518 (no .pdata)
+    void Unknown82593538(unsigned char nValue); // retail 82593538 PROVISIONAL name
+    float Unknown82593548() const; // retail 82593548 PROVISIONAL name: float at +0x8C8
+    unsigned char Unknown82593540() const; // retail 82593540 PROVISIONAL name: byte at +0x8EA
 public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82597790
 };

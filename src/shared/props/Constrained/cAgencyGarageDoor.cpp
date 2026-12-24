@@ -9,17 +9,23 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "cPrismaticProp.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 
 class cAgencyGarageDoor
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8252E050 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8252E060 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8252E0D0
     // retail 8252E188. Builds the class descriptor on first use: class ID 4131, size 0x970.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 8252E158 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252E168 (no .pdata)
 public:
     cAgencyGarageDoor(); // retail 8252E230
     bool EnterPhysicalState(); // retail 8252E480
+    void Unknown8252E528(); // retail 8252E528 PROVISIONAL name
+    void Unknown8252E640(); // retail 8252E640 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cAgencyGarageDoor::StaticCreateClass()
@@ -114,6 +120,48 @@ extern char Vtbl_820C35FC[], Vtbl_820C5FFC[], Vtbl_820BE9DC[], Vtbl_820C2B14[];
 extern float g_820722CC[]; // retail 820722CC (float constant table; [4] is 820722DC)
 extern unsigned char g_b_82DE3F57; // retail 82DE3F57
 
+// retail 8252E528 PROVISIONAL name: state 3 drops back to state 2 (state word at +0x940, cleared by the ctor).
+void cAgencyGarageDoor::Unknown8252E528()
+{
+    int* pState = reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x940);
+    if (*pState == 3)
+        *pState = 2;
+}
+
+extern float g_af82BADDC8[]; // retail 82BADDC8
+extern void* g_pUnknown82DE4448; // retail 82DE4448: head of an intrusive list of particle effects
+extern void sub_823963D8(void* pThis); // retail 823963D8 (cGameBase::LeaveRenderableState)
+
+// retail 8252E640 PROVISIONAL name: leaves the renderable state, calls virtual +0x400 with 0, then releases the particle effect at +0x944
+// (same orphan-list hand-off as cAmbientVFX::ReleaseEffect).
+void cAgencyGarageDoor::Unknown8252E640()
+{
+    typedef void (*tVirtual)(cAgencyGarageDoor* pThis, int nArg);
+    char* pThis = reinterpret_cast<char*>(this);
+    sub_823963D8(this);
+    ((tVirtual)(*(void***)this)[0x400 / 4])(this, 0);
+    if (*(char**)(pThis + 0x944) != 0)
+    {
+        char* pEffect = *(char**)(pThis + 0x944);
+        *(float*)(pEffect + 0x78) = g_af82BADDC8[4];
+        *(int*)(pEffect + 0x90) |= 0x10;
+        char* pLinked = *(char**)(pThis + 0x944);
+        if (*(int*)(pLinked + 0xA4) != 0)
+        {
+            char* pHead = (char*)g_pUnknown82DE4448;
+            *(char**)(pLinked + 0x144) = pHead;
+            if (pHead)
+                *(char**)(pHead + 0x140) = pLinked + 0x144;
+            *(void**)(pLinked + 0x140) = &g_pUnknown82DE4448;
+            g_pUnknown82DE4448 = pLinked;
+        }
+        VFX::cParticleEffectInstance* pInstance = *(VFX::cParticleEffectInstance**)(pThis + 0x944);
+        if (--*(int*)((char*)pInstance + 0x8C) == 0)
+            delete pInstance;
+        *(void**)(pThis + 0x944) = 0;
+    }
+}
+
 // retail 8252E230: instance ctor
 cAgencyGarageDoor::cAgencyGarageDoor()
 {
@@ -140,4 +188,32 @@ cAgencyGarageDoor::cAgencyGarageDoor()
     *(int*)(p + 0x940) = 0;
     *(float*)(p + 0x964) = f0;
     *(char*)(p + 0x961) = 0;
+}
+
+// retail 8252E050 (no .pdata)
+const Fun_Runtime::cClass& cAgencyGarageDoor::RetClass() const
+{
+    return *g_pClass_cAgencyGarageDoor;
+}
+
+// retail 8252E060 (no .pdata)
+bool cAgencyGarageDoor::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAgencyGarageDoor->IsA(testClass);
+}
+
+extern cNonGameBase* sub_8252E230(void* pMem, GOM::cObjectPrototype* pProto); // retail 8252E230 (prototype constructor, unmodelled)
+
+// retail 8252E168 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cAgencyGarageDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8252E230(pMem, pProto);
+    return 0;
+}
+
+// retail 8252E158 (no .pdata)
+const char* cAgencyGarageDoor::RetName() const
+{
+    return "cAgencyGarageDoor";
 }

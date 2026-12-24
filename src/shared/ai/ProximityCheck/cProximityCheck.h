@@ -42,6 +42,7 @@ public:
         m_bInProximity = IsInProximity();
     }
 
+    ~cProximityCheck(); // retail 82173248 (destroys m_pTarget then m_pHost)
     // retail 82172D38 PROVISIONAL name: whether the host is within the radius of the target or position.
     bool IsInProximity();
     // retail 82172E28 PROVISIONAL name (cAiManager::Update 821472F8 runs it): posts AIE_TARGET_IN_PROXIMITY /

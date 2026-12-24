@@ -9,10 +9,13 @@
 class cLongDistancePropManager
 {
 public:
+    const char* RetName() const; // retail 82133038 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82132F38
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821395F0 (non-virtual here: the base chain is unmodelled)
     // retail 821392C8. Builds the class descriptor on first use: class ID 6559, size 0x118.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82132EB8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82132EC8 (non-virtual here)
 };
 
 Fun_Runtime::cClass* cLongDistancePropManager::StaticCreateClass()
@@ -20,6 +23,12 @@ Fun_Runtime::cClass* cLongDistancePropManager::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 28) Fun_Runtime::cClass(6559, "cLongDistancePropManager", 0x118);
     return s_pClass;
+}
+
+// retail 82133038 (no .pdata)
+const char* cLongDistancePropManager::RetName() const
+{
+    return "cLongDistancePropManager";
 }
 
 // retail 82AF9830: static initialiser caching the class descriptor in 82DE6D5C (PROVISIONAL name).
@@ -33,6 +42,18 @@ class cNonGameBase
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
 };
+
+// retail 82132EB8 (no .pdata)
+const Fun_Runtime::cClass& cLongDistancePropManager::RetClass() const
+{
+    return *g_pClass_cLongDistancePropManager;
+}
+
+// retail 82132EC8 (no .pdata)
+bool cLongDistancePropManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cLongDistancePropManager->IsA(testClass);
+}
 
 // retail 82AF9858: cLongDistancePropManager inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cLongDistancePropManager_cNonGameBase(*cLongDistancePropManager::StaticCreateClass(), *cNonGameBase::StaticCreateClass());

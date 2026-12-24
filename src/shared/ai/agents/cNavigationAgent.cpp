@@ -262,3 +262,9 @@ void AI_cNavigationAgentFlee_Init_8218E518(char* pThis)
         *(short*)(pThis + 0x160) = sub_821FBA20(*(int*)(g_pUnknown82DE2368 + 0x160), *(int*)(*(char**)(pThis + 0x58) + 0xC0), "Config\\InterestingObjects\\Types\\FleeingCharacter");
     }
 }
+
+// retail 8218E448 (no .pdata): RetName virtual of cNavigationAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cNavigationAgent_RetName_8218E448(void* pThis)
+{
+    return "NavigationAgent";
+}

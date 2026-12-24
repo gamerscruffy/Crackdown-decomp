@@ -13,6 +13,9 @@
 class cLift
 {
 public:
+    const char* RetName() const; // retail 82530BC0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82530AB0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82530AC0 (non-virtual here)
     cLift(); // retail 82530CD8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82530B30
     // retail 82530C30. Builds the class descriptor on first use: class ID 4139, size 0x970.
@@ -28,6 +31,12 @@ Fun_Runtime::cClass* cLift::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 24) Fun_Runtime::cClass(4139, "cLift", 0x970);
     return s_pClass;
+}
+
+// retail 82530BC0 (no .pdata)
+const char* cLift::RetName() const
+{
+    return "cLift";
 }
 
 // retail 82B32A88: static initialiser caching the class descriptor in 830ACC20 (PROVISIONAL name).
@@ -168,4 +177,26 @@ void cLift::InitFromPrototype(const void* pPrototype)
     *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x920) = nValue;
     if (nValue != 0)
         sub_82525130(this);
+}
+
+// retail 82530AB0 (no .pdata)
+const Fun_Runtime::cClass& cLift::RetClass() const
+{
+    return *g_pClass_cLift;
+}
+
+// retail 82530AC0 (no .pdata)
+bool cLift::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cLift->IsA(testClass);
+}
+
+extern cNonGameBase* sub_82530CD8(void* pMem, GOM::cObjectPrototype* pProto); // retail 82530CD8 (prototype constructor, unmodelled)
+
+// retail 82530BD0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cLift::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82530CD8(pMem, pProto);
+    return 0;
 }

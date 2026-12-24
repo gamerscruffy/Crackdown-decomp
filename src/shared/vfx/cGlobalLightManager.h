@@ -40,6 +40,7 @@ public:
     unsigned char m_Unknown84[0x90 - 0x84];
 
     void SetColour(unsigned char r, unsigned char g, unsigned char b); // retail 825B9238 (script name)
+    void Unknown825B9078(bool bEnable); // retail 825B9078 PROVISIONAL name: adds the light to the manager when enabling and it has no slot, removes it when disabling and it has one
     void SetIntensity(float fScale); // retail 825B8F30 PROVISIONAL name: stores +0x78 and pushes the +0x7C slot's two colours scaled by it
 };
 
@@ -92,6 +93,7 @@ extern cGlobalLightFactory g_GlobalLightFactory; // retail 82C70C40
 class cGlobalLightManager
 {
 public:
+    const char* RetName() const; // retail 825B8810 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825B87A8
     // retail 825B9318. Builds the class descriptor on first use: class ID 129407, size 0x5B70.
     static Fun_Runtime::cClass* StaticCreateClass();

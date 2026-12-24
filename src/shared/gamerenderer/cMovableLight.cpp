@@ -3255,4 +3255,18 @@ void cMovableLight::SaveParams()
     WriteFile(file.m_Handle, &m_Clouds[0], sizeof(m_Clouds[0]), &nWritten, 0);
 }
 
+// retail 823A4170
+bool cMovableLight::Unknown823A4170() const
+{
+    const float* pf = reinterpret_cast<const float*>(this);
+    float f = pf[0x48 / 4];
+    return f > pf[0x54 / 4] && f < pf[0x58 / 4];
+}
+
 } // namespace GameRenderer
+
+// retail 823A4160 (no .pdata)
+const char* GameRenderer::cMovableLight::RetName() const
+{
+    return "cMovableLight";
+}

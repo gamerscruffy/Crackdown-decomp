@@ -173,3 +173,21 @@ void Dtor_82204008(void* pObject)   // name kept to match the extern in Deleting
     sub_8220F338(pThis + 0xD4);
     static_cast<cMission*>(reinterpret_cast<cBaseMission*>(pThis))->Unknown82201348();
 }
+
+// retail 821FF228 (no .pdata)
+const Fun_Runtime::cClass& cDistributionMission::RetClass() const
+{
+    return *g_pClass_cDistributionMission;
+}
+
+// retail 821FF238 (no .pdata)
+bool cDistributionMission::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cDistributionMission->IsA(testClass);
+}
+
+// retail 821FF2A8
+const cScriptTypeRegistration* cDistributionMission::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

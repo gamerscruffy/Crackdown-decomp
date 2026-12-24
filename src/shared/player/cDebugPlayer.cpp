@@ -33,6 +33,9 @@ extern void* g_p82DE267C; // retail 82DE267C
 class cDebugPlayer : public cNonGameBase
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82504B20 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82504B30 (non-virtual here)
+    const char* RetName() const; // retail 82504C08 (no .pdata; non-virtual here)
     cDebugPlayer(const RWS::CAttributePacket& attr); // retail 825050E8
     virtual ~cDebugPlayer(); // retail 82504C18 (deleting)
 
@@ -43,6 +46,7 @@ public:
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82505728
     // retail 8250D1C8 (vtable slot 95; non-virtual here: the base vtable chain is unmodelled). PROVISIONAL name
     void Unknown8250D1C8();
+    bool Unknown8250D210(const void* pEvent) const; // retail 8250D210 PROVISIONAL name
 
     unsigned char m_Unknown100[0x1B0 - 0x100];
     float m_fUnknown1B0; // +0x1B0 (member names PROVISIONAL)
@@ -323,4 +327,38 @@ void cDebugPlayer::Unknown8250D1C8()
         ++pIds;
         pOut += 0x10;
     }
+}
+
+// retail 82504B20 (no .pdata)
+extern char* g_pUnknown82DE3F4C; // retail 82DE3F4C
+
+// retail 8250D210 - PROVISIONAL name: true if the id referenced by pEvent+0x38 equals one of the six ids at +0x14 of the table.
+bool cDebugPlayer::Unknown8250D210(const void* pEvent) const
+{
+    int nId = **(int**)((const char*)pEvent + 0x38);
+    int** pEntry = (int**)(g_pUnknown82DE3F4C + 0x14);
+    for (int i = 0; i < 6; ++i)
+    {
+        if (**pEntry == nId)
+            return true;
+        ++pEntry;
+    }
+    return false;
+}
+
+const Fun_Runtime::cClass& cDebugPlayer::RetClass() const
+{
+    return *g_pClass_cDebugPlayer;
+}
+
+// retail 82504B30 (no .pdata)
+bool cDebugPlayer::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cDebugPlayer->IsA(testClass);
+}
+
+// retail 82504C08 (no .pdata)
+const char* cDebugPlayer::RetName() const
+{
+    return "cDebugPlayer";
 }

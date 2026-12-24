@@ -9,6 +9,9 @@
 class cTransVehicleDamageProp
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8251CC00 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8251CC10 (non-virtual here)
+    const char* RetName() const; // retail 8251CD00 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8251CC80
     // retail 8251CDE8. Builds the class descriptor on first use: class ID 84525, size 0x8E0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -93,4 +96,22 @@ cNonGameBase* cTransVehicleDamageProp::SpawnFromPrototype(GOM::cObjectPrototype*
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+// retail 8251CC00 (no .pdata)
+const Fun_Runtime::cClass& cTransVehicleDamageProp::RetClass() const
+{
+    return *g_pClass_cTransVehicleDamageProp;
+}
+
+// retail 8251CC10 (no .pdata)
+bool cTransVehicleDamageProp::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTransVehicleDamageProp->IsA(testClass);
+}
+
+// retail 8251CD00 (no .pdata)
+const char* cTransVehicleDamageProp::RetName() const
+{
+    return "cTransVehicleDamageProp";
 }

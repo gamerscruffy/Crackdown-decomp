@@ -15,6 +15,12 @@ Fun_Runtime::cClass* cPopulationZone::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 826A29B0 (no .pdata)
+const char* cPopulationZone::RetName() const
+{
+    return "cPopulationZone";
+}
+
 // retail 82B44D60: static initialiser caching the class descriptor in 831A2A8C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cPopulationZone = cPopulationZone::StaticCreateClass();
 
@@ -185,4 +191,57 @@ void cPopulationZone::SetupCivVehicle(unsigned char nSetup, unsigned char nType,
         rSlot.m_Name = sName;
     }
     ++rSetup.m_nVehicles;
+}
+
+// retail 826A3740
+void cPopulationZone::ResetSetups()
+{
+    m_pCivilianTypes = 0;
+    for (sGangEnforcerSetup* p = m_aSetups; p != m_aSetups + 2; ++p)
+    {
+        p->m_nPedestrians = 0;
+        p->m_nVehicles = 0;
+    }
+}
+
+// retail 826A29C0 (no .pdata)
+const Fun_Runtime::cClass& cPopulationZone::RetClass() const
+{
+    return *g_pClass_cPopulationZone;
+}
+
+// retail 826A29D0 (no .pdata)
+bool cPopulationZone::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPopulationZone->IsA(testClass);
+}
+
+// retail 826A2A40
+const cScriptTypeRegistration* cPopulationZone::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 826A3410 PROVISIONAL name
+void cPopulationZone::Unknown826A3410(cGangInfo* pGang)
+{
+    cGangInfo* pFirst = *reinterpret_cast<cGangInfo**>(reinterpret_cast<char*>(this) + 0x54);
+    m_pGangInControl = pGang;
+    if (pFirst == 0)
+        *reinterpret_cast<cGangInfo**>(reinterpret_cast<char*>(this) + 0x54) = pGang;
+}
+
+// retail 826A3428 PROVISIONAL name
+void cPopulationZone::Unknown826A3428(cGangInfo* pGang)
+{
+    cGangInfo* pControl = m_pGangInControl;
+    *reinterpret_cast<cGangInfo**>(reinterpret_cast<char*>(this) + 0x54) = pGang;
+    if (pControl == 0)
+        m_pGangInControl = pGang;
+}
+
+// retail 826A3440: stores nBase + 0x148 at +0x5C
+void cPopulationZone::Unknown826A3440(int nBase)
+{
+    *(int*)((char*)this + 0x5C) = nBase + 0x148;
 }

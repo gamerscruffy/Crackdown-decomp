@@ -9,6 +9,8 @@
 class cTrafficSpawnPoint
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82133EC8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82133ED8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82134008
     // retail 82133F58. Builds the class descriptor on first use: class ID 381431, size 0x70.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -106,4 +108,16 @@ RWS::CAttributeHandler* cTrafficSpawnPoint::MakeNew(const RWS::CAttributePacket&
     sub_82133D80(pObj, attr);
     sub_82134290(pObj);
     return 0;
+}
+
+// retail 82133EC8 (no .pdata)
+const Fun_Runtime::cClass& cTrafficSpawnPoint::RetClass() const
+{
+    return *g_pClass_cTrafficSpawnPoint;
+}
+
+// retail 82133ED8 (no .pdata)
+bool cTrafficSpawnPoint::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTrafficSpawnPoint->IsA(testClass);
 }

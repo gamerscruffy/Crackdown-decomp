@@ -28,6 +28,7 @@ public:
     virtual ~cJammerGame(); // retail 8238D8F0 (deleting)
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
+    virtual const char* RetName() const;
     virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
     // retail 8238D848. Builds the class descriptor on first use: class ID 264, size 0x2D0.
     static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name
@@ -38,6 +39,7 @@ public:
 
     virtual void InitGameTimer(); // +0x108 retail 8238DA90
     virtual Fun_Runtime::RetVal Term(); // +0x18 retail 8238D9B8
+    virtual void Virtual_10C(); // +0x10C retail 8238DCE8: sets the byte at +0x1DB, then runs the cGameManager version
     virtual void Virtual_118(); // +0x118 retail 8238DBA8
 
     // Two objects the game owns: Term terms and deletes them. Typed cNonGameBase (PROVISIONAL): the code only

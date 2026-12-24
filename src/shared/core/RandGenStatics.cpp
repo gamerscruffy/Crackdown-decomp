@@ -12,105 +12,105 @@ static inline void RegisterRandGen(cRandGen* p)
 }
 
 extern char g_RandGen_82DE8878[]; // retail 82DE8878
-extern void StaticDtorThunk_82B52530(); // retail 82B52530
+void StaticDtorThunk_82B52530() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DE8878)); } // retail 82B52530
 extern char g_RandGen_82DE8920[]; // retail 82DE8920
-extern void StaticDtorThunk_82B525A8(); // retail 82B525A8
+void StaticDtorThunk_82B525A8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DE8920)); } // retail 82B525A8
 extern char g_RandGen_82DEE778[]; // retail 82DEE778
-extern void StaticDtorThunk_82B53630(); // retail 82B53630
+void StaticDtorThunk_82B53630() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DEE778)); } // retail 82B53630
 extern char g_RandGen_82DF04F0[]; // retail 82DF04F0
-extern void StaticDtorThunk_82B53840(); // retail 82B53840
+void StaticDtorThunk_82B53840() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DF04F0)); } // retail 82B53840
 extern char g_RandGen_82DF0510[]; // retail 82DF0510
-extern void StaticDtorThunk_82B53858(); // retail 82B53858
+void StaticDtorThunk_82B53858() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DF0510)); } // retail 82B53858
 extern char g_RandGen_82DF3D94[]; // retail 82DF3D94
-extern void StaticDtorThunk_82B53E10(); // retail 82B53E10
+void StaticDtorThunk_82B53E10() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DF3D94)); } // retail 82B53E10
 extern char g_RandGen_82DF62EC[]; // retail 82DF62EC
-extern void StaticDtorThunk_82B54640(); // retail 82B54640
+void StaticDtorThunk_82B54640() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DF62EC)); } // retail 82B54640
 extern char g_RandGen_82DFB4AC[]; // retail 82DFB4AC
-extern void StaticDtorThunk_82B54D18(); // retail 82B54D18
+void StaticDtorThunk_82B54D18() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82DFB4AC)); } // retail 82B54D18
 extern char g_RandGen_82E32910[]; // retail 82E32910
-extern void StaticDtorThunk_82B55C38(); // retail 82B55C38
+void StaticDtorThunk_82B55C38() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E32910)); } // retail 82B55C38
 extern char g_RandGen_82E34428[]; // retail 82E34428
-extern void StaticDtorThunk_82B55DD0(); // retail 82B55DD0
+void StaticDtorThunk_82B55DD0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E34428)); } // retail 82B55DD0
 extern char g_RandGen_82E506BC[]; // retail 82E506BC
-extern void StaticDtorThunk_82B56AD8(); // retail 82B56AD8
+void StaticDtorThunk_82B56AD8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E506BC)); } // retail 82B56AD8
 extern char g_RandGen_82E545E8[]; // retail 82E545E8
-extern void StaticDtorThunk_82B57640(); // retail 82B57640
+void StaticDtorThunk_82B57640() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E545E8)); } // retail 82B57640
 extern char g_RandGen_82E56114[]; // retail 82E56114
-extern void StaticDtorThunk_82B577D8(); // retail 82B577D8
+void StaticDtorThunk_82B577D8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E56114)); } // retail 82B577D8
 extern char g_RandGen_82E56140[]; // retail 82E56140
-extern void StaticDtorThunk_82B577F0(); // retail 82B577F0
+void StaticDtorThunk_82B577F0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E56140)); } // retail 82B577F0
 extern char g_RandGen_82E57C70[]; // retail 82E57C70
-extern void StaticDtorThunk_82B57990(); // retail 82B57990
+void StaticDtorThunk_82B57990() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E57C70)); } // retail 82B57990
 extern char g_RandGen_82E57C98[]; // retail 82E57C98
-extern void StaticDtorThunk_82B579A8(); // retail 82B579A8
+void StaticDtorThunk_82B579A8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E57C98)); } // retail 82B579A8
 extern char g_RandGen_82E597C4[]; // retail 82E597C4
-extern void StaticDtorThunk_82B57B40(); // retail 82B57B40
+void StaticDtorThunk_82B57B40() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E597C4)); } // retail 82B57B40
 extern char g_RandGen_82E5B3D0[]; // retail 82E5B3D0
-extern void StaticDtorThunk_82B57DB0(); // retail 82B57DB0
+void StaticDtorThunk_82B57DB0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E5B3D0)); } // retail 82B57DB0
 extern char g_RandGen_82E61CF8[]; // retail 82E61CF8
-extern void StaticDtorThunk_82B59898(); // retail 82B59898
+void StaticDtorThunk_82B59898() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82E61CF8)); } // retail 82B59898
 extern char g_RandGen_8305DF4C[]; // retail 8305DF4C
-extern void StaticDtorThunk_82B59A30(); // retail 82B59A30
+void StaticDtorThunk_82B59A30() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8305DF4C)); } // retail 82B59A30
 extern char g_RandGen_8305FA60[]; // retail 8305FA60
-extern void StaticDtorThunk_82B59BB0(); // retail 82B59BB0
+void StaticDtorThunk_82B59BB0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8305FA60)); } // retail 82B59BB0
 extern char g_RandGen_8306158C[]; // retail 8306158C
-extern void StaticDtorThunk_82B59D48(); // retail 82B59D48
+void StaticDtorThunk_82B59D48() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8306158C)); } // retail 82B59D48
 extern char g_RandGen_83064BB0[]; // retail 83064BB0
-extern void StaticDtorThunk_82B5A048(); // retail 82B5A048
+void StaticDtorThunk_82B5A048() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_83064BB0)); } // retail 82B5A048
 extern char g_RandGen_83064BE4[]; // retail 83064BE4
-extern void StaticDtorThunk_82B5A1E0(); // retail 82B5A1E0
+void StaticDtorThunk_82B5A1E0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_83064BE4)); } // retail 82B5A1E0
 extern char g_RandGen_8306678C[]; // retail 8306678C
-extern void StaticDtorThunk_82B5A5B0(); // retail 82B5A5B0
+void StaticDtorThunk_82B5A5B0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8306678C)); } // retail 82B5A5B0
 extern char g_RandGen_8306BCA0[]; // retail 8306BCA0
-extern void StaticDtorThunk_82B5AD50(); // retail 82B5AD50
+void StaticDtorThunk_82B5AD50() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8306BCA0)); } // retail 82B5AD50
 extern char g_RandGen_8306D7D8[]; // retail 8306D7D8
-extern void StaticDtorThunk_82B5AF08(); // retail 82B5AF08
+void StaticDtorThunk_82B5AF08() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8306D7D8)); } // retail 82B5AF08
 extern char g_RandGen_83071120[]; // retail 83071120
-extern void StaticDtorThunk_82B5B700(); // retail 82B5B700
+void StaticDtorThunk_82B5B700() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_83071120)); } // retail 82B5B700
 extern char g_RandGen_830762E8[]; // retail 830762E8
-extern void StaticDtorThunk_82B5BCA8(); // retail 82B5BCA8
+void StaticDtorThunk_82B5BCA8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830762E8)); } // retail 82B5BCA8
 extern char g_RandGen_8307DB28[]; // retail 8307DB28
-extern void StaticDtorThunk_82B5C260(); // retail 82B5C260
+void StaticDtorThunk_82B5C260() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8307DB28)); } // retail 82B5C260
 extern char g_RandGen_83081220[]; // retail 83081220
-extern void StaticDtorThunk_82B5C668(); // retail 82B5C668
+void StaticDtorThunk_82B5C668() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_83081220)); } // retail 82B5C668
 extern char g_RandGen_83083B48[]; // retail 83083B48
-extern void StaticDtorThunk_82B5C9C8(); // retail 82B5C9C8
+void StaticDtorThunk_82B5C9C8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_83083B48)); } // retail 82B5C9C8
 extern char g_RandGen_83085690[]; // retail 83085690
-extern void StaticDtorThunk_82B5CC30(); // retail 82B5CC30
+void StaticDtorThunk_82B5CC30() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_83085690)); } // retail 82B5CC30
 extern char g_RandGen_830871A0[]; // retail 830871A0
-extern void StaticDtorThunk_82B5CDB0(); // retail 82B5CDB0
+void StaticDtorThunk_82B5CDB0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830871A0)); } // retail 82B5CDB0
 extern char g_RandGen_8308A808[]; // retail 8308A808
-extern void StaticDtorThunk_82B5D108(); // retail 82B5D108
+void StaticDtorThunk_82B5D108() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8308A808)); } // retail 82B5D108
 extern char g_RandGen_8308C354[]; // retail 8308C354
-extern void StaticDtorThunk_82B5D2B8(); // retail 82B5D2B8
+void StaticDtorThunk_82B5D2B8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8308C354)); } // retail 82B5D2B8
 extern char g_RandGen_8308FA18[]; // retail 8308FA18
-extern void StaticDtorThunk_82B5D628(); // retail 82B5D628
+void StaticDtorThunk_82B5D628() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8308FA18)); } // retail 82B5D628
 extern char g_RandGen_83091528[]; // retail 83091528
-extern void StaticDtorThunk_82B5D7A8(); // retail 82B5D7A8
+void StaticDtorThunk_82B5D7A8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_83091528)); } // retail 82B5D7A8
 extern char g_RandGen_830A1868[]; // retail 830A1868
-extern void StaticDtorThunk_82B5EB90(); // retail 82B5EB90
+void StaticDtorThunk_82B5EB90() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830A1868)); } // retail 82B5EB90
 extern char g_RandGen_830A5C10[]; // retail 830A5C10
-extern void StaticDtorThunk_82B5FC38(); // retail 82B5FC38
+void StaticDtorThunk_82B5FC38() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830A5C10)); } // retail 82B5FC38
 extern char g_RandGen_830B3930[]; // retail 830B3930
-extern void StaticDtorThunk_82B60EE8(); // retail 82B60EE8
+void StaticDtorThunk_82B60EE8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830B3930)); } // retail 82B60EE8
 extern char g_RandGen_830B8C20[]; // retail 830B8C20
-extern void StaticDtorThunk_82B61618(); // retail 82B61618
+void StaticDtorThunk_82B61618() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830B8C20)); } // retail 82B61618
 extern char g_RandGen_830BC3E8[]; // retail 830BC3E8
-extern void StaticDtorThunk_82B61978(); // retail 82B61978
+void StaticDtorThunk_82B61978() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830BC3E8)); } // retail 82B61978
 extern char g_RandGen_830C3C70[]; // retail 830C3C70
-extern void StaticDtorThunk_82B62590(); // retail 82B62590
+void StaticDtorThunk_82B62590() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830C3C70)); } // retail 82B62590
 extern char g_RandGen_830C75EC[]; // retail 830C75EC
-extern void StaticDtorThunk_82B628D8(); // retail 82B628D8
+void StaticDtorThunk_82B628D8() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830C75EC)); } // retail 82B628D8
 extern char g_RandGen_830CCAB4[]; // retail 830CCAB4
-extern void StaticDtorThunk_82B63150(); // retail 82B63150
+void StaticDtorThunk_82B63150() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_830CCAB4)); } // retail 82B63150
 extern char g_RandGen_82CFDF48[]; // retail 82CFDF48
-extern void StaticDtorThunk_82B64098(); // retail 82B64098
+void StaticDtorThunk_82B64098() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_82CFDF48)); } // retail 82B64098
 extern char g_RandGen_831984B0[]; // retail 831984B0
-extern void StaticDtorThunk_82B640C0(); // retail 82B640C0
+void StaticDtorThunk_82B640C0() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_831984B0)); } // retail 82B640C0
 extern char g_RandGen_8319D70C[]; // retail 8319D70C
-extern void StaticDtorThunk_82B64688(); // retail 82B64688
+void StaticDtorThunk_82B64688() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_8319D70C)); } // retail 82B64688
 extern char g_RandGen_831A2B24[]; // retail 831A2B24
-extern void StaticDtorThunk_82B64D18(); // retail 82B64D18
+void StaticDtorThunk_82B64D18() { g_pRandManager->Unregister(reinterpret_cast<cRandGen*>(g_RandGen_831A2B24)); } // retail 82B64D18
 
 void StaticInit_RandGen_82AF9DD8() // retail 82AF9DD8
 {

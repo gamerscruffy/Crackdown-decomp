@@ -6,6 +6,12 @@
 #include "rws/message.h"
 #include <math.h>
 
+// retail 824804A8 (no .pdata)
+const char* cLandVehicleProfile::RetName() const
+{
+    return "cLandVehicleProfile";
+}
+
 // retail 82B2B588: static initialiser registering the class with the RWS class factory (object 8309E1CF).
 RWS_REGISTERCLASS(cLandVehicleProfile, 0x930);
 
@@ -921,3 +927,11 @@ void cLandVehicleProfile::HandleCountedAttributes(int nType, RWS::CAttributeCurs
     }
 
 #undef FIELD
+
+// PROVISIONAL name, retail 824B0798
+void cLandVehicleProfile::Unknown824B0798()
+{
+    char* p = reinterpret_cast<char*>(this);
+    p[0x79C] = 0;
+    p[0x79D] = 0;
+}

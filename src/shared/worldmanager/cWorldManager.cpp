@@ -78,6 +78,24 @@ bool cWorldManager::IsCollisionLoadedAt(sFloat3 vPosition)
     return IsCollisionLoadedAt(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z));
 }
 
+extern void sub_82136C90(void* pSpatial, int nArg, const Fun_Runtime::Vec3* pPosition, int nUnused, int nZero, void* pCallback, void* pFunctor, int nOne); // retail 82136C90, declared only
+extern char Vtbl_82605EE0[];  // retail 82605EE0 (stack functor vtable)
+extern char Fn_82603518[];    // retail 82603518 (callback)
+struct sCollisionLoadedFunctor { void* m_pVtbl; unsigned char* m_pResult; void* m_pThis; };
+
+// retail 82605F08: queries the spatial object at +0xA00; the result byte starts true and is cleared by the callback functor
+bool cWorldManager::IsCollisionLoadedAt(const Fun_Runtime::Vec3& vPosition)
+{
+    unsigned char bResult = 1;
+    char* pSpatial = reinterpret_cast<char*>(this) + 0xA00;
+    sCollisionLoadedFunctor functor;
+    functor.m_pVtbl = Vtbl_82605EE0;
+    functor.m_pResult = &bResult;
+    functor.m_pThis = pSpatial;
+    sub_82136C90(pSpatial, *reinterpret_cast<int*>(pSpatial + 8), &vPosition, 0, 0, Fn_82603518, &functor, 1);
+    return bResult != 0;
+}
+
 // retail 82603E60
 void cWorldManager::HandleAttributes(const RWS::CAttributePacket& attr)
 {
@@ -311,4 +329,44 @@ void sub_82604438(void* pMgr, int n, void* pList, int nCount)
         } while (--n2 != 0);
     }
     sub_82605AD8(pThis, n, pList, nCount);
+}
+
+// retail 82603240 (no .pdata)
+const Fun_Runtime::cClass& cWorldManager::RetClass() const
+{
+    return *g_pClass_cWorldManager;
+}
+
+// retail 82603250 (no .pdata)
+bool cWorldManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cWorldManager->IsA(testClass);
+}
+
+// retail 82603328 (no .pdata)
+const char* cWorldManager::RetName() const
+{
+    return "cWorldManager";
+}
+
+// retail 82603338 (no .pdata)
+const cScriptTypeRegistration* cWorldManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 82603390 (no .pdata)
+cWorldManager* cWorldManager::RetWorldManager()
+{
+    return g_pWorldManager;
+}
+
+// retail 82605EE0 PROVISIONAL name: clears *pFlag when it is set and bit 0 of the byte at +0xBB is clear.
+void cWorldManager_ClearFlagUnlessLoaded_82605EE0(char* pThis, unsigned char* pFlag)
+{
+    if (*pFlag == 0)
+        return;
+    if (pThis[0xBB] & 1)
+        return;
+    *pFlag = 0;
 }

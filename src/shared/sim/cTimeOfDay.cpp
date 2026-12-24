@@ -8,6 +8,7 @@
 #include "fundamental/cClass.h"
 #include "sim/cTimeOfDay.h"
 #include "savegame/cSaveStream.h"
+#include "savegame/cLoadStream.h"
 #include <new>
 #include "ai/cAiManager.h"
 #include "ai/aieventmanager/cAIEvent.h"
@@ -18,7 +19,7 @@
 
 extern float g_fTimeOfDayMax;               // retail 82C63908
 extern float g_fTodPeriod;                  // retail 82BA7AD0 (PROVISIONAL name)
-void sub_82566CB0(void* pTimeOfDay);        // applies a new period
+void sub_82566CB0(void* pTimeOfDay, float fPeriod); // retail 82566CB0: stores the clamped period at +0x4C
 extern float g_fTimeOfDay;                  // retail 82BA7ACC
 extern unsigned int g_nUnknown8306F34C;     // retail 8306F34C: random seed (PROVISIONAL name)
 
@@ -34,6 +35,24 @@ Fun_Runtime::cClass* cTimeOfDay::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 42) Fun_Runtime::cClass(1017, "cTimeOfDay", 0x90);
     return s_pClass;
+}
+
+// retail 82565240
+// retail 82565218 (PROVISIONAL name): stores (bValue == 0) at +0x50
+void cTimeOfDay::Unknown82565218(bool bValue) { *((unsigned char*)this + 0x50) = (bValue == 0); }
+
+bool cTimeOfDay::Unknown82565240() const { return *((const unsigned char*)this + 0x50) == 0; }
+
+// retail 825651B0 (no .pdata)
+// retail 825651C0
+const cScriptTypeRegistration* cTimeOfDay::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cTimeOfDay::RetName() const
+{
+    return "cTimeOfDay";
 }
 
 // retail 82B38B30: static initialiser caching the class descriptor in 830C05A0 (PROVISIONAL name).
@@ -111,6 +130,32 @@ void cTimeOfDay::SetPhase(float fPhase)
     {
         OnDusk();
     }
+}
+
+extern const float g_fTodPeriodMax_820ED700; // retail 820ED700 (PROVISIONAL name)
+extern const float g_fTodPeriodMin_82070470; // retail 82070470 (PROVISIONAL name)
+
+// retail 82566CB0 PROVISIONAL name: stores fPeriod clamped to [min, max] at +0x4C
+void sub_82566CB0(void* pTimeOfDay, float fPeriod)
+{
+    float fValue = fPeriod;
+    if (fPeriod > g_fTodPeriodMax_820ED700)
+        fValue = g_fTodPeriodMax_820ED700;
+    else if (fPeriod < g_fTodPeriodMin_82070470)
+        fValue = g_fTodPeriodMin_82070470;
+    *(float*)((char*)pTimeOfDay + 0x4C) = fValue;
+}
+
+// retail 82565210 PROVISIONAL name: float at +0x4C
+float sub_82565210(void* pTimeOfDay)
+{
+    return *(float*)((char*)pTimeOfDay + 0x4C);
+}
+
+// retail 82566E18 PROVISIONAL name
+void cTimeOfDay::Unknown82566E18(float fDelta)
+{
+    SetPhase(m_fPhase + fDelta);
 }
 
 // retail 82567018
@@ -204,7 +249,7 @@ void* cTimeOfDay_Construct_82565B88(char* pThis)
     sub_8270FD48(&g_Unknown830C0598, g_Unknown8206F7C0, 0);
     pThis[0x50] = (g_Unknown82BA740D != 0);
     if (g_fTodPeriod > 0.0f)
-        sub_82566CB0(pThis);
+        sub_82566CB0(pThis, g_fTodPeriod);
     float fPhase = (float)sub_82AB8200(g_fTimeOfDay, g_fTimeOfDayMax);
     *(float*)(pThis + 0x48) = fPhase;
     float fDawn = *(float*)(pThis + 0x54);
@@ -359,7 +404,7 @@ void ConsoleCmd_todsetperiod(void* /*pObject*/, wchar_t* pArgs)
     swscanf(pArgs, L"%f", &g_fTodPeriod);
     if (g_fTodPeriod > 0.0f && g_pTimeOfDay != 0)
     {
-        sub_82566CB0(g_pTimeOfDay);
+        sub_82566CB0(g_pTimeOfDay, g_fTodPeriod);
         cAIEventManager* pManager = g_pAIEventManager;
         if (pManager->RetNumQueuedEvents() < cAIEventManager::kMaxQueuedEvents)
         {
@@ -377,8 +422,31 @@ void cTODNotification::Save(SaveGame::cSaveStream& stream) const
     stream.Write(&m_fTime, 8);
 }
 
+// retail 825671F8 PROVISIONAL name: cLoadStream::Read of the 8 bytes at +0x20 (m_fTime, m_nID).
+bool cTODNotification::Load(SaveGame::cLoadStream& stream)
+{
+    return stream.Read(&m_fTime, 8);
+}
+
+// retail 82567260 PROVISIONAL name: reads the 8-byte entry nIndex of the array at +0x2C from the load stream.
+bool cTimeOfDay::Unknown82567260(SaveGame::cLoadStream* pStream, unsigned int nIndex)
+{
+    return pStream->Read(reinterpret_cast<char*>(this) + 0x2C + nIndex * 8, 8);
+}
+
 // retail 82567280 PROVISIONAL name: writes the 8-byte entry nIndex of the array at +0x2C to the save stream.
 void cTimeOfDay::Virtual_080(SaveGame::cSaveStream* pStream, unsigned int nIndex)
 {
     pStream->Write(reinterpret_cast<char*>(this) + 0x2C + nIndex * 8, 8);
+}
+
+// retail 82565230: sets the byte at +0x50
+void cTimeOfDay::Unknown82565230()
+{
+    *((unsigned char*)this + 0x50) = 1;
+}
+
+bool cTimeOfDay::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTimeOfDay->IsA(testClass);
 }

@@ -32,12 +32,19 @@ struct sPopulationZoneData
 class cZoneManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
 public:
+    void Unknown8269ED38(unsigned char nValue); // retail 8269ED38 PROVISIONAL name: stores the byte at +0x93
+    const Fun_Runtime::cClass& RetClass() const; // retail 8269ED50 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8269ED60 (non-virtual here)
     cZoneManager(const RWS::CAttributePacket& attr); // retail 826A3E08
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8269EDD0
+    const char* RetName() const; // retail 8269EE38 (no .pdata; non-virtual here)
     // retail 826A3988. Builds the class descriptor on first use: class ID 1550, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
 
     sPopulationZoneSlot* RetNamedPopulationZone(const char* pName) const; // retail 826A3C60 (script name)
+    static cZoneManager* Unknown826A3DF8(); // retail 826A3DF8 PROVISIONAL name: returns g_pZoneManager
+    void* Unknown826A3D00(const char* pName) const; // PROVISIONAL name: FNV-hash lookup in the 82DE44FC table (this unused)
+    void* Unknown826A3D80(const char* pName) const; // PROVISIONAL name: FNV-hash lookup in the 82DE4500 table (this unused)
 
     sPopulationZoneData* m_pPopulation; // +0x104
 
@@ -77,6 +84,12 @@ sPopulationZoneSlot* cZoneManager::RetNamedPopulationZone(const char* pName) con
 
 extern cZoneManager* g_pZoneManager; // retail 82DE44F4 PROVISIONAL name
 
+// retail 826A3DF8
+cZoneManager* cZoneManager::Unknown826A3DF8()
+{
+    return g_pZoneManager;
+}
+
 // Unnamed constructors and globals of the three zone tables.
 extern void* sub_826A4650(void* p);
 extern void* sub_8269EFA0(void* p);
@@ -86,6 +99,38 @@ extern char* g_82DE4500;
 extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
 extern unsigned int g_831A4680;
 extern unsigned int g_831A4BD8;
+
+// retail 826A3D00: buckets live at table word 0x11301 + (hash & 0x7F); nodes chain through +0x94 and hold the hash at +0xA0.
+void* cZoneManager::Unknown826A3D00(const char* pName) const
+{
+    unsigned int nHash = 0x811C9DC5;
+    for (const unsigned char* p = (const unsigned char*)pName; *p; ++p)
+        nHash = (nHash * 0x01000193) ^ *p;
+    char* pNode = ((char**)g_82DE44FC)[0x11301 + (nHash & 0x7F)];
+    while (pNode)
+    {
+        if (*(unsigned int*)(pNode + 0xA0) == nHash)
+            return pNode;
+        pNode = *(char**)(pNode + 0x94);
+    }
+    return 0;
+}
+
+// retail 826A3D80: linear search of the 82DE4500 table (0x320-byte elements, count at +0x6D60, name hash at +0x31C).
+void* cZoneManager::Unknown826A3D80(const char* pName) const
+{
+    unsigned int nHash = 0x811C9DC5;
+    for (const unsigned char* p = (const unsigned char*)pName; *p; ++p)
+        nHash = (nHash * 0x01000193) ^ *p;
+    char* pElement = g_82DE4500;
+    char* pEnd = pElement + *(unsigned short*)(pElement + 0x6D60) * 0x320;
+    for (; pElement != pEnd; pElement += 0x320)
+    {
+        if (*(unsigned int*)(pElement + 0x31C) == nHash)
+            return pElement;
+    }
+    return 0;
+}
 
 // retail 826A3E08
 cZoneManager::cZoneManager(const RWS::CAttributePacket& attr)
@@ -129,4 +174,28 @@ void cZoneManager::SetPopZoneControl(const char* pName, cGangInfo* pGang)
             pZone->m_pUnknown54 = pGang;
         }
     }
+}
+
+// retail 8269ED50 (no .pdata)
+const Fun_Runtime::cClass& cZoneManager::RetClass() const
+{
+    return *g_pClass_cZoneManager;
+}
+
+// retail 8269ED60 (no .pdata)
+bool cZoneManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cZoneManager->IsA(testClass);
+}
+
+// retail 8269EE38 (no .pdata)
+const char* cZoneManager::RetName() const
+{
+    return "cZoneManager";
+}
+
+// retail 8269ED38: stores the byte at +0x93
+void cZoneManager::Unknown8269ED38(unsigned char nValue)
+{
+    *((unsigned char*)this + 0x93) = nValue;
 }

@@ -9,10 +9,13 @@
 class cSearchLight
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8252B768 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8252B778 (non-virtual here)
     cSearchLight(); // retail 8252B958
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8252B7E8
     // retail 8252B8B0. Builds the class descriptor on first use: class ID 9988, size 0x880.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 8252B880 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252B890 (no .pdata)
 };
 
@@ -137,4 +140,32 @@ cSearchLight::cSearchLight()
     *(long long*)(p + 0x848) = g_82C430D8;
     *(long long*)(p + 0x858) = g_82C430D8;
     *(long long*)(p + 0x850) = g_82C430D8;
+}
+
+// retail 8252B768 (no .pdata)
+const Fun_Runtime::cClass& cSearchLight::RetClass() const
+{
+    return *g_pClass_cSearchLight;
+}
+
+// retail 8252B778 (no .pdata)
+bool cSearchLight::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSearchLight->IsA(testClass);
+}
+
+extern cNonGameBase* sub_8252B958(void* pMem, GOM::cObjectPrototype* pProto); // retail 8252B958 (prototype constructor, unmodelled)
+
+// retail 8252B890 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cSearchLight::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8252B958(pMem, pProto);
+    return 0;
+}
+
+// retail 8252B880 (no .pdata)
+const char* cSearchLight::RetName() const
+{
+    return "cSearchLight";
 }

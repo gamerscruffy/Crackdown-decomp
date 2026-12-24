@@ -13,6 +13,7 @@
 class cProjectedDecal
 {
 public:
+    const char* RetName() const; // retail 825D6DE8 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D6D80
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D7FD8 (non-virtual here: the base chain is unmodelled)
     // retail 825D6DF8. Builds the class descriptor on first use: class ID 518516749, size 0x258.
@@ -34,6 +35,12 @@ Fun_Runtime::cClass* cProjectedDecal::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 18) Fun_Runtime::cClass(518516749, "cProjectedDecal", 0x258);
     return s_pClass;
+}
+
+// retail 825D6DE8 (no .pdata)
+const char* cProjectedDecal::RetName() const
+{
+    return "cProjectedDecal";
 }
 
 // retail 82B40D38: static initialiser caching the class descriptor in 83194EC4 (PROVISIONAL name).

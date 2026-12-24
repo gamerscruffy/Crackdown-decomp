@@ -26,6 +26,24 @@ public:
 // retail 82B20008: cPlayerStart inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerStart_cGameBase(*cPlayerStart::StaticCreateClass(), *cGameBase::StaticCreateClass());
 
+// retail 823874C8 (no .pdata)
+const Fun_Runtime::cClass& cPlayerStart::RetClass() const
+{
+    return *g_pClass_cPlayerStart;
+}
+
+// retail 823874D8 (no .pdata)
+bool cPlayerStart::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPlayerStart->IsA(testClass);
+}
+
+// retail 823875B0 (no .pdata)
+const char* cPlayerStart::RetName() const
+{
+    return "cPlayerStart";
+}
+
 cPlayerStart::cPlayerStart(const RWS::CAttributePacket& attr)
 {
     m_fUnknown24 = 0.0f;

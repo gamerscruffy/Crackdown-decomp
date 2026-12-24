@@ -11,14 +11,27 @@
 #include <string.h>
 #include "gameobjectmanager/cGameBase.h"
 
+class cScriptTypeRegistration;
 class cCWWeapon
 {
 public:
+    float Unknown82358018() const; // retail 82358018 PROVISIONAL name: float at +0x53C
+    float Unknown82358020() const; // retail 82358020 PROVISIONAL name: float at +0x538
+    int Unknown82358028() const; // retail 82358028 PROVISIONAL name: int at +0x540
+    int Unknown82361698() const; // retail 82361698 PROVISIONAL name: int at prototype +0x2E8
+    int Unknown823616A8() const; // retail 823616A8 PROVISIONAL name: int at prototype +0x300
+    const Fun_Runtime::cClass& RetClass() const; // retail 82357EE8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82357EF8 (non-virtual here)
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82358600 PROVISIONAL name
     cCWWeapon(const RWS::CAttributePacket& attr); // retail 823616B8 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82357F68
     // retail 8235F9A0. Builds the class descriptor on first use: class ID 16002, size 0x5A0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 82357FD0 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82358000 (non-virtual here)
+    float Unknown82358010() const; // retail 82358010 PROVISIONAL name: float at +0x534 (set from prototype +0x2AC)
+    int Unknown82358030() const; // retail 82358030 PROVISIONAL name: int at +0x544
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E228 PROVISIONAL name. Declared only.
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82357FE0 (no .pdata)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82361830 (non-virtual here: the base chain is unmodelled)
 public:
@@ -272,4 +285,74 @@ void cCWWeapon_ChecksumAccumulate_82360148(char* pThis)
     float d = ((float (*)(void*))(*(void***)pMain)[0x4D0 / 4])(pMain);
     *(double*)(pThis + 0x38) = d + *(double*)(pThis + 0x38);
     *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
+}
+
+// retail 82357EE8 (no .pdata)
+const Fun_Runtime::cClass& cCWWeapon::RetClass() const
+{
+    return *g_pClass_cCWWeapon;
+}
+
+// retail 82357EF8 (no .pdata)
+bool cCWWeapon::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCWWeapon->IsA(testClass);
+}
+
+extern cNonGameBase* sub_8235FD90(void* pMem, GOM::cObjectPrototype* pProto); // retail 8235FD90 (prototype constructor, unmodelled)
+
+// retail 82357FE0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCWWeapon::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8235FD90(pMem, pProto);
+    return 0;
+}
+
+// retail 82357FD0 (no .pdata)
+// retail 82358000
+const cScriptTypeRegistration* cCWWeapon::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cCWWeapon::RetName() const
+{
+    return "cCWWeapon";
+}
+
+// retail 82358010
+float cCWWeapon::Unknown82358010() const { return *(const float*)((const char*)this + 0x534); }
+
+// retail 82358030
+int cCWWeapon::Unknown82358030() const { return *(const int*)((const char*)this + 0x544); }
+
+// retail 82358018: float at +0x53C
+float cCWWeapon::Unknown82358018() const
+{
+    return *(const float*)((const char*)this + 0x53C);
+}
+
+// retail 82358020: float at +0x538
+float cCWWeapon::Unknown82358020() const
+{
+    return *(const float*)((const char*)this + 0x538);
+}
+
+// retail 82358028: int at +0x540
+int cCWWeapon::Unknown82358028() const
+{
+    return *(const int*)((const char*)this + 0x540);
+}
+
+// retail 82361698: int at prototype +0x2E8
+int cCWWeapon::Unknown82361698() const
+{
+    return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x2E8);
+}
+
+// retail 823616A8: int at prototype +0x300
+int cCWWeapon::Unknown823616A8() const
+{
+    return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x300);
 }

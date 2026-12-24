@@ -16,6 +16,8 @@ public:
 
     // retail 821FD260. Builds the class descriptor on first use: class ID 1004, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821FAEC8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821FAED8 (non-virtual here)
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 821FAF48 (no .pdata)
     virtual bool IsInRange(cNonGameBase* pObject, float fRangeSq); // +0x18 retail 821FD9C8 (PROVISIONAL name)

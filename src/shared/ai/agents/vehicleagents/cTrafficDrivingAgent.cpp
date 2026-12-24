@@ -57,3 +57,9 @@ char* AI_cTrafficDrivingAgent_Construct_821ABF30(char* pThis, int nOwner)
     pThis[0xC0] = 0;
     return pThis;
 }
+
+// retail 821A1958 (no .pdata): RetName virtual of cTrafficDrivingAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cTrafficDrivingAgent_RetName_821A1958(void* pThis)
+{
+    return "TrafficDrivingAgent";
+}

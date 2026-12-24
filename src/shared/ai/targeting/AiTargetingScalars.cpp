@@ -51,3 +51,21 @@ void cAITargetingScalarsManager::SetConstraints(unsigned int nSet, float f0, flo
     m_Sets[nSet].m_afConstraints[2] = f2;
     m_Sets[nSet].m_afConstraints[3] = f3;
 }
+
+// retail 821F3518 (no .pdata)
+const Fun_Runtime::cClass& cAITargetingScalarsManager::RetClass() const
+{
+    return *g_pClass_cAITargetingScalarsManager;
+}
+
+// retail 821F3528 (no .pdata)
+bool cAITargetingScalarsManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAITargetingScalarsManager->IsA(testClass);
+}
+
+// retail 821F3598
+const cScriptTypeRegistration* cAITargetingScalarsManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

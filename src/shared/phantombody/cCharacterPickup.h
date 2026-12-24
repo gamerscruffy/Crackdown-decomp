@@ -32,6 +32,9 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247CED8
     // retail 8247CFA0. Builds the class descriptor on first use: class ID 267, size 0x1D0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 8247CE58 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247CE68 (non-virtual here)
+    const char* RetName() const; // retail 8247CF70 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247CF80 (no .pdata)
 };
 

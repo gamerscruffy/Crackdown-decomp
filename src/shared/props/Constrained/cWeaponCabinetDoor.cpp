@@ -12,9 +12,12 @@
 class cWeaponCabinetDoor
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82533DE8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82533DF8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82533E68
     // retail 82533FB8. Builds the class descriptor on first use: class ID 4129, size 0x920.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 82533EE8 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82533EF8 (no .pdata)
 };
 
@@ -120,4 +123,22 @@ void cWeaponCabinetDoorPrototype::HandleAttributes(const RWS::CAttributePacket& 
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82533DE8 (no .pdata)
+const Fun_Runtime::cClass& cWeaponCabinetDoor::RetClass() const
+{
+    return *g_pClass_cWeaponCabinetDoor;
+}
+
+// retail 82533DF8 (no .pdata)
+bool cWeaponCabinetDoor::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cWeaponCabinetDoor->IsA(testClass);
+}
+
+// retail 82533EE8 (no .pdata)
+const char* cWeaponCabinetDoor::RetName() const
+{
+    return "cWeaponCabinetDoor";
 }

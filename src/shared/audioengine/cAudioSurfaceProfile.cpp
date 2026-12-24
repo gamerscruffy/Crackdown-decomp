@@ -7,9 +7,15 @@
 #include "gameobjectmanager/cNonGameBase.h"
 #include <string.h>
 
+class cScriptTypeRegistration;
 class cAudioSurfaceProfile : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 8224E258 (non-virtual here: the base chain is unmodelled)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8224E3B0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82E32900 PROVISIONAL name. Declared only.
+    const Fun_Runtime::cClass& RetClass() const; // retail 8224E130 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8224E140 (non-virtual here)
     virtual ~cAudioSurfaceProfile(); // retail 8224E310 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8224E1B0
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8224E3C0 (vtable 82085558 slot 1)
@@ -30,6 +36,18 @@ Fun_Runtime::cClass* cAudioSurfaceProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 41) Fun_Runtime::cClass(2701, "cAudioSurfaceProfile", 0x108);
     return s_pClass;
+}
+
+// retail 8224E258 (no .pdata)
+// retail 8224E3B0
+const cScriptTypeRegistration* cAudioSurfaceProfile::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cAudioSurfaceProfile::RetName() const
+{
+    return "cAudioSurfaceProfile";
 }
 
 // retail 82B0EFD8: static initialiser caching the class descriptor in 82E08EE4 (PROVISIONAL name).
@@ -386,4 +404,16 @@ char sub_8224EF40(const void* pData, void* pCurve)
         pToken = strtok(0, " \t");
     }
     return 1;
+}
+
+// retail 8224E130 (no .pdata)
+const Fun_Runtime::cClass& cAudioSurfaceProfile::RetClass() const
+{
+    return *g_pClass_cAudioSurfaceProfile;
+}
+
+// retail 8224E140 (no .pdata)
+bool cAudioSurfaceProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioSurfaceProfile->IsA(testClass);
 }

@@ -23,6 +23,24 @@ GOM_REGISTER_SPAWNABLE(cSpectatorGame);
 // retail 82B200E8: cSpectatorGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSpectatorGame_cGameManager(*cSpectatorGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
 
+// retail 82387770 (no .pdata)
+const Fun_Runtime::cClass& cSpectatorGame::RetClass() const
+{
+    return *g_pClass_cSpectatorGame;
+}
+
+// retail 82387780 (no .pdata)
+bool cSpectatorGame::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSpectatorGame->IsA(testClass);
+}
+
+// retail 82387870 (no .pdata)
+const char* cSpectatorGame::RetName() const
+{
+    return "cSpectatorGame";
+}
+
 // retail 82387880
 cNonGameBase* cSpectatorGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
 {

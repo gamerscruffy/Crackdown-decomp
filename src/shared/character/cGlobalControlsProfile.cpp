@@ -2,6 +2,12 @@
 #include "cGlobalControlsProfile.h"
 #include <math.h>
 
+// retail 822B7998 (no .pdata)
+const char* cGlobalControlsProfile::RetName() const
+{
+    return "cGlobalControlsProfile";
+}
+
 // retail 82B146B8: static initialiser registering the class with the RWS class factory (object 82E52869).
 RWS_REGISTERCLASS(cGlobalControlsProfile, 0x78);
 

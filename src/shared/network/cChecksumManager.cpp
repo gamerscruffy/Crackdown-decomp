@@ -81,6 +81,23 @@ void cChecksumManager::AccumulateChecksums()
     sub_82B672D4(pThis + 0x1C);
 }
 
+// retail 8231B9D8 (PROVISIONAL name): zeroes the checksum double (+0x38) of every registered object and of the manager.
+// (Retail reads the manager at its fixed address; the caller passes the same object.)
+void cChecksumManager::ResetChecksums()
+{
+    char* pThis = (char*)this;
+    int** pIt = *(int***)(pThis + 0x10);
+    if (*(int***)(pThis + 0x14) != pIt)
+    {
+        do
+        {
+            *(double*)((char*)**pIt + 0x38) = 0.0;
+            pIt = pIt + 1;
+        } while (*(int***)(pThis + 0x14) != pIt);
+    }
+    *(double*)(pThis + 0x38) = 0.0;
+}
+
 // retail 8231BA58
 void cChecksumManager::DebugPrint(void* pPrinter, char* pLines)
 {

@@ -7,6 +7,8 @@
 class cGlobalLightSpawnPoint
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82133E48 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82133E58 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82134448
     // retail 82134398. Builds the class descriptor on first use: class ID 381429, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -108,4 +110,16 @@ void cGlobalLightSpawnPoint_DtorBody_82134510(char* pThis)
         *pSlot = 0;
     }
     sub_82133448(pThis);
+}
+
+// retail 82133E48 (no .pdata)
+const Fun_Runtime::cClass& cGlobalLightSpawnPoint::RetClass() const
+{
+    return *g_pClass_cGlobalLightSpawnPoint;
+}
+
+// retail 82133E58 (no .pdata)
+bool cGlobalLightSpawnPoint::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGlobalLightSpawnPoint->IsA(testClass);
 }

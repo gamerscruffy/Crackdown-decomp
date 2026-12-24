@@ -13,6 +13,10 @@ class cEnemyInfo : public cScriptHost
 public:
     // retail 8216A9A8. Builds the class descriptor on first use: class ID 1022, size 0x90.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821490B8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821490C8 (non-virtual here)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 82149138
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAB05C PROVISIONAL name. Declared only.
 
     // retail 8216AD88, declared only (688 bytes). cTeam::AddEnemyWithPosition passes the team's running enemy count
     // (cTeam +0xC4, post-incremented) as nOrder.
@@ -22,6 +26,7 @@ public:
     // Script-exposed accessors (names from the registration 8216AA50; inlined, no .pdata). Not declared yet:
     // RetLastKnownPosition 821E3748 and RetLastKnownVelocity 82149170
     // (vector returns).
+    Fun_Runtime::Vec3 RetLastKnownVelocity();                      // retail 82149170 (w is the constant 1.0 at 820722CC)
     cGameBase* RetEnemy() { return m_pEntity; }                     // retail 82149148 (shared with cMemberInfo::RetMember)
     unsigned int RetStatus() { return m_nStatus; }                         // retail 824708E8 (shared)
     bool IsVisible() { return m_bVisible; }                         // retail 82149160

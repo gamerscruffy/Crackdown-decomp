@@ -15,6 +15,9 @@ class cStarGame : public cGameManager
 public:
     cStarGame(const RWS::CAttributePacket& attr); // retail 8238CB78
     virtual ~cStarGame(); // retail 8238CC68 (deleting)
+    virtual const Fun_Runtime::cClass& RetClass() const; // before HandleEvents in the vtable
+    virtual bool IsA(const Fun_Runtime::cClass& testClass) const;
+    virtual const char* RetName() const;
     virtual void HandleEvents(RWS::CMsg& msg); // CEventHandler slot +0x14, retail 8238CD30
     virtual void Virtual_138(cNonGameBase* pObject); // +0x138 retail 8238CD98
     // retail 8238CAD0. Builds the class descriptor on first use: class ID 262, size 0x2C0.

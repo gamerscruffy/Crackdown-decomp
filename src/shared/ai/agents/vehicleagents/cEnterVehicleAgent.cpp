@@ -21,3 +21,9 @@ void cExposedEnum_eDoorSelection::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nRightBack", 10, 4.0f);
     ExposeSetTableNumber(this, L, "nLeftBack_Or_RightBack", 22, 5.0f);
 }
+
+// retail 821A9758 (no .pdata): RetName virtual of cEnterVehicleAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cEnterVehicleAgent_RetName_821A9758(void* pThis)
+{
+    return "EnterVehicleAgent";
+}

@@ -37,6 +37,9 @@ inline unsigned int MakeColourWord(unsigned char b0, unsigned char b1, unsigned 
 class cAgencyVision : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 825AB2A0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825AB1B8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825AB1C8 (non-virtual here)
     cAgencyVision(const RWS::CAttributePacket& attr); // retail 825AB360
 
     virtual ~cAgencyVision(); // retail 825AB530 (deleting)
@@ -59,6 +62,12 @@ public:
 public:
     Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // retail 825AB5D0
 };
+
+// retail 825AB2A0 (no .pdata)
+const char* cAgencyVision::RetName() const
+{
+    return "cAgencyVision";
+}
 
 // retail 825AB360
 cAgencyVision::cAgencyVision(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
@@ -221,4 +230,16 @@ void sub_825AB680(char* pSecondary, unsigned int* pMsg)
         float fDt = sub_8254C568();
         reinterpret_cast<void (*)(char*, float)>(vtbl[0x58 / 4])(pThis, fDt);
     }
+}
+
+// retail 825AB1B8 (no .pdata)
+const Fun_Runtime::cClass& cAgencyVision::RetClass() const
+{
+    return *g_pClass_cAgencyVision;
+}
+
+// retail 825AB1C8 (no .pdata)
+bool cAgencyVision::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAgencyVision->IsA(testClass);
 }

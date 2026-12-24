@@ -8,6 +8,10 @@
 class cTruck
 {
 public:
+    const char* RetName() const; // retail 82480E78 (non-virtual here: the base chain is unmodelled)
+    int Unknown82480D68(int nIndex) const; // retail 82480D68 PROVISIONAL name: int table lookup at this + (nIndex - 0xD7D) * 4
+    const Fun_Runtime::cClass& RetClass() const; // retail 82480D78 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82480D88 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82480DF8
     // retail 824CCE08. Builds the class descriptor on first use: class ID 17, size 0x1DC0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -24,6 +28,18 @@ Fun_Runtime::cClass* cTruck::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 35) Fun_Runtime::cClass(17, "cTruck", 0x1DC0);
     return s_pClass;
+}
+
+// retail 82480D68
+int cTruck::Unknown82480D68(int nIndex) const
+{
+    return reinterpret_cast<const int*>(this)[nIndex - 0xD7D];
+}
+
+// retail 82480E78 (no .pdata)
+const char* cTruck::RetName() const
+{
+    return "cTruck";
 }
 
 // retail 82B2BCF0: static initialiser caching the class descriptor in 8309E1FC (PROVISIONAL name).
@@ -139,4 +155,26 @@ void cTruck::TickUpdate(float fDeltaTime)
         }
     }
     sub_824C74F8(this, fDeltaTime);
+}
+
+// retail 82480D78 (no .pdata)
+const Fun_Runtime::cClass& cTruck::RetClass() const
+{
+    return *g_pClass_cTruck;
+}
+
+// retail 82480D88 (no .pdata)
+bool cTruck::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTruck->IsA(testClass);
+}
+
+extern cNonGameBase* sub_824CCEB0(void* pMem, GOM::cObjectPrototype* pProto); // retail 824CCEB0 (prototype constructor, unmodelled)
+
+// retail 82480E88 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cTruck::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_824CCEB0(pMem, pProto);
+    return 0;
 }

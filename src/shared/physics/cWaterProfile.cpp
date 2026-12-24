@@ -25,6 +25,9 @@ sWaterProfile g_WaterProfile; // retail 8309D6C0
 class cWaterProfile : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 8247FCF8 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8247FBB0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247FBC0 (non-virtual here)
     virtual ~cWaterProfile(); // retail 82499680 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247FC30
     // retail 824995D8. Builds the class descriptor on first use: class ID 1535, size 0x100.
@@ -41,6 +44,12 @@ Fun_Runtime::cClass* cWaterProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 65) Fun_Runtime::cClass(1535, "cWaterProfile", 0x100);
     return s_pClass;
+}
+
+// retail 8247FCF8 (no .pdata)
+const char* cWaterProfile::RetName() const
+{
+    return "cWaterProfile";
 }
 
 // retail 82B2AD10: static initialiser caching the class descriptor in 830987DC (PROVISIONAL name).
@@ -138,4 +147,16 @@ void cWaterProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 8247FBB0 (no .pdata)
+const Fun_Runtime::cClass& cWaterProfile::RetClass() const
+{
+    return *g_pClass_cWaterProfile;
+}
+
+// retail 8247FBC0 (no .pdata)
+bool cWaterProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cWaterProfile->IsA(testClass);
 }

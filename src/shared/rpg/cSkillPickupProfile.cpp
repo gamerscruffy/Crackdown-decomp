@@ -2,6 +2,12 @@
 #include "cSkillPickupProfile.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 
+// retail 82547478 (no .pdata)
+const char* cSkillPickupProfile::RetName() const
+{
+    return "cSkillPickupProfile";
+}
+
 // retail 82B36040: static initialiser registering the class with the RWS class factory (object 830B8BDB).
 RWS_REGISTERCLASS(cSkillPickupProfile, 0x80);
 

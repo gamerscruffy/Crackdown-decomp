@@ -697,6 +697,36 @@ ReservedParticleRange* cParticleEffectManager::ReserveParticles(const unsigned i
     return range;
 }
 
+// retail 825E49D0: unlinks a reserved range and pushes it onto the free list. Reads ms_pInstance instead of this.
+void cParticleEffectManager::ReleaseParticles(ReservedParticleRange* pRange)
+{
+    cParticleEffectManager* manager = ms_pInstance;
+    if (manager->m_pReservedParticlePtr == pRange)
+    {
+        manager->m_pReservedParticlePtr = pRange->Next;
+    }
+    if (pRange->Prev != 0)
+    {
+        pRange->Prev->Next = pRange->Next;
+    }
+    else
+    {
+        manager->m_pReservedParticleHead = pRange->Next;
+    }
+    if (pRange->Next != 0)
+    {
+        pRange->Next->Prev = pRange->Prev;
+    }
+    else
+    {
+        manager->m_pReservedParticleTail = pRange->Prev;
+    }
+    pRange->Prev = 0;
+    pRange->Next = manager->m_pFreeReservedRanges;
+    manager->m_pFreeReservedRanges = pRange;
+    --manager->m_NumReservedRanges;
+}
+
 // retail 83198498 (initialiser 82B410E0): the class descriptor cache.
 const Fun_Runtime::cClass* cParticleEffectManager::ms_pcParticleEffectManagerClass = &cParticleEffectManager::StaticCreateClass();
 

@@ -13,6 +13,9 @@ extern void* g_pStreamingDataHolder_82DE23A8; // retail 82DE23A8 (PROVISIONAL na
 class cStreamingDataHolder : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 821EA168 (no .pdata; non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 821EA178 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821EA188 (non-virtual here)
     virtual ~cStreamingDataHolder(); // retail 821EA2A0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821EA0B8
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821EA348 (vtable 82081018 slot 1)
@@ -81,4 +84,22 @@ void cStreamingDataHolder::HandleAttributes(const RWS::CAttributePacket& attr) /
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 821EA178 (no .pdata)
+const Fun_Runtime::cClass& cStreamingDataHolder::RetClass() const
+{
+    return *g_pClass_cStreamingDataHolder;
+}
+
+// retail 821EA188 (no .pdata)
+bool cStreamingDataHolder::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cStreamingDataHolder->IsA(testClass);
+}
+
+// retail 821EA168 (no .pdata)
+const char* cStreamingDataHolder::RetName() const
+{
+    return "cStreamingDataHolder";
 }

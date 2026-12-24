@@ -9,10 +9,16 @@
 
 namespace ExplosionManager { class cExplosionEffect; }
 
+class cScriptTypeRegistration;
 class cExplosionManager : public cNonGameBase
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 823719E0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823719F0 (non-virtual here)
+    const char* RetName() const; // retail 82371AD0 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82371AE0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E3CC PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82371A60
 
     // retail 82374528 / 823745C0 (names from the script method strings). eType indexes the level info table.

@@ -183,3 +183,44 @@ done:
     else
         *(float*)(pThis + 0x2200) = g_f820722DC;
 }
+
+class cReplayBinInReader // declared only (replay/cReplayBinIn.cpp)
+{
+public:
+    bool MatchesMarker();                                // retail 82536E78
+    void ReadForClient(void* pDest, unsigned int nSize); // retail 82536EF0
+};
+extern bool cReplayParser_IsCurrentClient_82537E00(int** pThis); // retail 82537E00
+extern unsigned int cReplayParser_ReadInt_82537F20(int** pThis, int* pValue); // retail 82537F20
+extern int g_n82DE3F90; // retail 82DE3F90 (replay mode: 2 = binary reader, 4 = parser)
+extern char* g_p82DE3F94; // retail 82DE3F94 (replay state)
+
+// retail 821E60C8 (PROVISIONAL name). The 8-byte reader handles are {input, id} for the parser and {id, input} for the binary reader.
+int cAIEventManager::ReadReplayInt_821E60C8()
+{
+    int nValue = 0;
+    if (g_n82DE3F90 == 2)
+    {
+        int aReader[2];
+        aReader[0] = *(int*)((char*)this + 0x64);
+        aReader[1] = *(int*)(g_p82DE3F94 + 0x1C);
+        if (reinterpret_cast<cReplayBinInReader*>(aReader)->MatchesMarker())
+        {
+            reinterpret_cast<cReplayBinInReader*>(aReader)->ReadForClient(&nValue, 4);
+            return nValue;
+        }
+    }
+    else if (g_n82DE3F90 == 4)
+    {
+        int* aReader[2];
+        aReader[0] = *(int**)(g_p82DE3F94 + 0x14);
+        aReader[1] = *(int**)((char*)this + 0x64);
+        if (cReplayParser_IsCurrentClient_82537E00(aReader))
+        {
+            nValue = -1;
+            cReplayParser_ReadInt_82537F20(aReader, &nValue);
+            return nValue;
+        }
+    }
+    return 0;
+}

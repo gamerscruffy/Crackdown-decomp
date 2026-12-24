@@ -7,6 +7,7 @@
 #include "fundamental/cClass.h"
 #include "gangmanager/cGangInfo.h"
 #include "hud/cHud.h"
+#include "ai/targeting/AiTargetingScalars.h"
 #include "savegame/cSaveStream.h"
 
 Fun_Runtime::cClass* cGangInfo::StaticCreateClass()
@@ -211,6 +212,18 @@ public:
 extern cModelNameMap* g_pModelNameMap; // 82DE267C
 extern char g_szNoModel_82C3E470[];
 
+// retail 823CA7F0 (PROVISIONAL name)
+void cGangInfo::Unknown823CA7F0(int nSet)
+{
+    m_pTargetingSet = reinterpret_cast<sAITargetingScalarSet*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(cAITargetingScalarsManager::ms_pInstance) + 0x20) + nSet * 0x19C);
+}
+
+// retail 823CA498: script "SetEnforcerRatingForLevel".
+void cGangInfo::SetEnforcerRatingForLevel(unsigned char nLevel, int nRating)
+{
+    m_aEnforcerRatingForLevel[nLevel] = nRating;
+}
+
 // retail 823CA810: script "AddCivCharacterType".
 unsigned char cGangInfo::AddCivCharacterType(const char* pModelName, const char* pName)
 {
@@ -231,6 +244,14 @@ unsigned char cGangInfo::AddCivVehicleType(const char* pModelName)
     return m_Civilians.m_nVehicles++;
 }
 
+// retail 823CA8F0: script "AddCivVehicleOccupantType".
+void cGangInfo::AddCivVehicleOccupantType(unsigned char nVehicle, unsigned char nCharacter)
+{
+    sGangVehicleType& rVehicle = m_Civilians.m_aVehicles[nVehicle];
+    rVehicle.m_apOccupants[rVehicle.m_nOccupants] = &m_Civilians.m_aCharacters[nCharacter];
+    rVehicle.m_nOccupants++;
+}
+
 // retail 823CA930: script "AddEnfCharacterType".
 unsigned char cGangInfo::AddEnfCharacterType(const char* pModelName, const char* pName)
 {
@@ -249,6 +270,24 @@ unsigned char cGangInfo::AddEnfVehicleType(const char* pModelName)
     int nModel = g_pModelNameMap->RetModelIndex(pModelName, g_szNoModel_82C3E470);
     m_aEnfVehicleTypes[m_nEnfVehicleTypes].m_nModel = nModel;
     return m_nEnfVehicleTypes++;
+}
+
+// retail 823CAA10: script "AddEnfVehicleOccupantType".
+void cGangInfo::AddEnfVehicleOccupantType(unsigned char nVehicle, unsigned char nCharacter)
+{
+    sGangVehicleType& rVehicle = m_aEnfVehicleTypes[nVehicle];
+    rVehicle.m_apOccupants[rVehicle.m_nOccupants] = &m_aEnfCharacterTypes[nCharacter];
+    rVehicle.m_nOccupants++;
+}
+
+// retail 823CAA50: script "AddAllEnfCharsAsOccupants".
+void cGangInfo::AddAllEnfCharsAsOccupants(unsigned char nVehicle)
+{
+    sGangVehicleType& rVehicle = m_aEnfVehicleTypes[nVehicle];
+    sGangCharacterType** ppSlot = rVehicle.m_apOccupants;
+    for (sGangCharacterType* pType = m_aEnfCharacterTypes; pType != m_aEnfCharacterTypes + m_nEnfCharacterTypes; ++pType)
+        *ppSlot++ = pType;
+    rVehicle.m_nOccupants = m_nEnfCharacterTypes;
 }
 
 // retail 823CAAA0: script "SetupEnforcerPedestrian".
@@ -285,6 +324,20 @@ void cGangInfo::SetupEnforcerVehicle(unsigned char nSetup, unsigned char nType, 
         rSlot.m_Name = sName;
     }
     ++rSetup.m_nVehicles;
+}
+
+// retail 823CAD88: script "ClearPopData".
+void cGangInfo::ClearPopData()
+{
+    m_Civilians.m_nCharacters = 0;
+    m_Civilians.m_nVehicles = 0;
+    m_nEnfCharacterTypes = 0;
+    m_nEnfVehicleTypes = 0;
+    for (sGangEnforcerSetup* pSetup = m_aEnforcerSetups; pSetup != m_aEnforcerSetups + 6; ++pSetup)
+    {
+        pSetup->m_nPedestrians = 0;
+        pSetup->m_nVehicles = 0;
+    }
 }
 
 // ---- raw-offset constructor (retail 823C8C78); the member layout is only partly modeled in cGangInfo.h ----
@@ -422,4 +475,55 @@ void cGangInfo_Construct_823C8C78(char* pThis, int nIndex)
             pIcon = HUD_cMapGangIcon_Ctor_823EA270(pMem, (int)pThis, vPos, vExtra);
     }
     *(char**)(pThis + 0xE8) = pIcon;
+}
+
+// retail 823C7D28 (no .pdata)
+const Fun_Runtime::cClass& cGangInfo::RetClass() const
+{
+    return *g_pClass_cGangInfo;
+}
+
+// retail 823C7D38 (no .pdata)
+bool cGangInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGangInfo->IsA(testClass);
+}
+
+// retail 823C7DA8
+const cScriptTypeRegistration* cGangInfo::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 823C7D20: script "IsIntroVideoPlayed".
+bool cGangInfo::IsIntroVideoPlayed() const
+{
+    return *((const unsigned char*)this + 0x91) != 0;
+}
+
+// retail 823C9F68: script "SetGangRelationship".
+void cGangInfo::SetGangRelationship(const cGangInfo* pOther, int nRelationship)
+{
+    ((int*)this)[0x44 + pOther->m_eGang] = nRelationship;
+}
+
+// retail 823C7DB8 PROVISIONAL name: c_str of the MSVC 2008 std::string at +0x68 (capacity at +0x18, pointer at +4, inline buffer at +4; threshold 0x10).
+const char* cGangInfo::Unknown823C7DB8() const
+{
+    const char* pStr = reinterpret_cast<const char*>(this) + 0x68;
+    if (*reinterpret_cast<const unsigned int*>(pStr + 0x18) >= 0x10)
+        return *reinterpret_cast<const char* const*>(pStr + 4);
+    return pStr + 4;
+}
+
+// retail 823C7D10: stores the word at +0x7C
+void cGangInfo::Unknown823C7D10(int nValue)
+{
+    *(int*)((char*)this + 0x7C) = nValue;
+}
+
+// retail 823C7D18: address of the member at +0x44
+void* cGangInfo::Unknown823C7D18()
+{
+    return (char*)this + 0x44;
 }

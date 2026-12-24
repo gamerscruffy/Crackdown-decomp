@@ -128,3 +128,15 @@ void cAiTargetPositionInfo::Unknown821F6C60()
     *(unsigned short*)(p + 0x4a) += 1;
     *(double*)(p + 0x38) = (double)*(float*)(p + 0xf8) + *(double*)(p + 0x38);
 }
+
+// retail 821F6A00 (no .pdata)
+const Fun_Runtime::cClass& cAiTargetPositionInfo::RetClass() const
+{
+    return *g_pClass_cAiTargetPositionInfo;
+}
+
+// retail 821F6A10 (no .pdata)
+bool cAiTargetPositionInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAiTargetPositionInfo->IsA(testClass);
+}

@@ -13,6 +13,9 @@
 class cTrafficLight
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8252AB08 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8252AB18 (non-virtual here)
+    const char* RetName() const; // retail 8252AC18 (non-virtual here)
     cTrafficLight(); // retail 8252ACF8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8252AB88
     // retail 8252AC48. Builds the class descriptor on first use: class ID 54321, size 0x870.
@@ -20,12 +23,15 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252AC28 (no .pdata)
 public:
     Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 8252AF40
+    void Unknown8252AF38(); // retail 8252AF38 PROVISIONAL name: empty virtual
     Fun_Runtime::RetVal Term(); // retail 8252AFB8
     void CreateLights(); // retail 8252B018 PROVISIONAL name
     void DestroyLights(); // retail 8252B098 PROVISIONAL name
+    void Unknown8252B120(); // retail 8252B120 PROVISIONAL name (override of cGameBase::EnterRenderableState; non-virtual here)
     void Virtual_078(); // retail 8252B130 (vtable +0x78; non-virtual here: the base chain is unmodelled)
     void Virtual_060(); // retail 8252B180 (vtable +0x60; non-virtual here: the base chain is unmodelled)
     void Unknown8252B450(); // retail 8252B450
+    void Unknown8252B4D0(); // retail 8252B4D0 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cTrafficLight::StaticCreateClass()
@@ -235,6 +241,15 @@ extern int sub_82396DE0(int pOut, int pThis, int pName); // retail 82396DE0: loo
 
 extern void sub_823963D8(void* pThis); // retail 823963D8 (cGameBase::LeaveRenderableState)
 
+extern void sub_82486AD8(void* pThis); // retail 82486AD8 (cGameBase::EnterRenderableState)
+
+// retail 8252B120 PROVISIONAL name: flags the light for a refresh, then runs the base EnterRenderableState.
+void cTrafficLight::Unknown8252B120()
+{
+    *((char*)this + 0x851) = 1;
+    sub_82486AD8(this);
+}
+
 // retail 8252B130 (vtable +0x78): refreshes the lights, leaves the renderable state and calls virtual +0x400 with 0.
 void cTrafficLight::Virtual_078()
 {
@@ -376,6 +391,20 @@ void cTrafficLight::Unknown8252B450()
     }
 }
 
+extern void cDynamicObstacle_UpdateExtents_82160F20(char* pThis, char* pEntity); // retail 82160F20
+
+// retail 8252B4D0 PROVISIONAL name: flags the object at +0xB0 (bit 7 of its +0x41 byte), then updates the dynamic obstacle at +0x488 when present.
+void cTrafficLight::Unknown8252B4D0()
+{
+    char* p = (char*)this;
+    char* pFlagged = *(char**)(p + 0xB0);
+    if (pFlagged != 0)
+        pFlagged[0x41] = (char)(pFlagged[0x41] | 0x80);
+    char* pObstacle = *(char**)(p + 0x488);
+    if (pObstacle != 0)
+        cDynamicObstacle_UpdateExtents_82160F20(pObstacle, p);
+}
+
 #include <string>
 extern unsigned int sub_8292D500(const char* pStr, unsigned int seed); // FNV-1a
 extern int g_aDefault82C430D8[2]; // retail 82C430D8
@@ -404,3 +433,34 @@ int sub_82396DE0(int pOut, int pThis, int pName)
     *(char*)(pOut + 4) = *(char*)&g_aDefault82C430D8[1];
     return pOut;
 }
+
+// retail 8252AB08 (no .pdata)
+const Fun_Runtime::cClass& cTrafficLight::RetClass() const
+{
+    return *g_pClass_cTrafficLight;
+}
+
+// retail 8252AB18 (no .pdata)
+bool cTrafficLight::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTrafficLight->IsA(testClass);
+}
+
+// retail 8252AC18 (no .pdata)
+const char* cTrafficLight::RetName() const
+{
+    return "cTrafficLight";
+}
+
+extern cNonGameBase* sub_8252ACF8(void* pMem, GOM::cObjectPrototype* pProto); // retail 8252ACF8 (prototype constructor, unmodelled)
+
+// retail 8252AC28 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cTrafficLight::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8252ACF8(pMem, pProto);
+    return 0;
+}
+
+// retail 8252AF38: empty.
+void cTrafficLight::Unknown8252AF38() {}

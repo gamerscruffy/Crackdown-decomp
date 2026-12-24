@@ -10,6 +10,9 @@
 class cPickup : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 824EEE70 (non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 824EED88 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 824EED98 (non-virtual here)
     virtual ~cPickup(); // retail 824EFE68 (deleting)
     virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // retail 824EFFA8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824EEE08
@@ -138,4 +141,22 @@ Fun_Runtime::RetVal cPickup::Term()
     }
     cNonGameBase::Term();
     return g_Ret83098208;
+}
+
+// retail 824EED88 (no .pdata)
+const Fun_Runtime::cClass& cPickup::RetClass() const
+{
+    return *g_pClass_cPickup;
+}
+
+// retail 824EED98 (no .pdata)
+bool cPickup::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPickup->IsA(testClass);
+}
+
+// retail 824EEE70
+const char* cPickup::RetName() const
+{
+    return "cPickup";
 }

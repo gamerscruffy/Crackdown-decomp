@@ -7,6 +7,9 @@
 class cCharacterAnimSetManager
 {
 public:
+    const char* RetName() const; // retail 822139C0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 822138D8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822138E8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82213958
     static int ParseBodyType(const char* name); // retail 822204C8 (PROVISIONAL name: only caller is the attribute handler 82220578)
     // retail 8221EA20. Builds the class descriptor on first use: class ID 1516, size 0xFE0.
@@ -18,6 +21,12 @@ Fun_Runtime::cClass* cCharacterAnimSetManager::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 45) Fun_Runtime::cClass(1516, "cCharacterAnimSetManager", 0xFE0);
     return s_pClass;
+}
+
+// retail 822139C0 (no .pdata)
+const char* cCharacterAnimSetManager::RetName() const
+{
+    return "cCharacterAnimSetManager";
 }
 
 // retail 82B0EBC0: static initialiser caching the class descriptor in 82E08EAC (PROVISIONAL name).
@@ -116,4 +125,16 @@ void cCharacterAnimSetManager_BuildBoneLinks_822214B0(char* pThis, unsigned int*
             break;
         }
     }
+}
+
+// retail 822138D8 (no .pdata)
+const Fun_Runtime::cClass& cCharacterAnimSetManager::RetClass() const
+{
+    return *g_pClass_cCharacterAnimSetManager;
+}
+
+// retail 822138E8 (no .pdata)
+bool cCharacterAnimSetManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCharacterAnimSetManager->IsA(testClass);
 }

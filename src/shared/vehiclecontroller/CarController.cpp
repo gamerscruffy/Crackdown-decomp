@@ -27,3 +27,115 @@ GOM_REGISTER_SPAWNABLE(CCarController);
 
 // retail 82B3E8C0: CCarController inherits cVehicleController (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_CCarController_cVehicleController(*CCarController::StaticCreateClass(), *cVehicleController::StaticCreateClass());
+
+// retail 82593560 (no .pdata)
+const Fun_Runtime::cClass& CCarController::RetClass() const
+{
+    return *g_pClass_CCarController;
+}
+
+// retail 82593570 (no .pdata)
+bool CCarController::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_CCarController->IsA(testClass);
+}
+
+extern cNonGameBase* sub_82593988(void* pMem, GOM::cObjectPrototype* pProto); // retail 82593988 (prototype constructor, unmodelled)
+
+// retail 82593670 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* CCarController::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82593988(pMem, pProto);
+    return 0;
+}
+
+// retail 82593660 (no .pdata)
+const char* CCarController::RetName() const
+{
+    return "CCarController";
+}
+
+// retail 82593690 (no .pdata) PROVISIONAL name: float store at +0x970.
+void CCarController::Unknown82593690(float fValue)
+{
+    *(float*)((char*)this + 0x970) = fValue;
+}
+
+// retail 82593700 (no .pdata) PROVISIONAL name: float load at +0x99C.
+float CCarController::Unknown82593700() const
+{
+    return *(const float*)((const char*)this + 0x99C);
+}
+
+// retail 825937B0 (no .pdata) PROVISIONAL name: float store at +0x9AC.
+void CCarController::Unknown825937B0(float fValue)
+{
+    *(float*)((char*)this + 0x9AC) = fValue;
+}
+
+// retail 82593698 (no .pdata) PROVISIONAL name: float store at +0x980.
+void CCarController::Unknown82593698(float fValue)
+{
+    *(float*)((char*)this + 0x980) = fValue;
+}
+
+// retail 825936A0 (no .pdata) PROVISIONAL name: float load at +0x970.
+float CCarController::Unknown825936A0() const
+{
+    return *(const float*)((const char*)this + 0x970);
+}
+
+// retail 825936A8 (no .pdata) PROVISIONAL name: float load at +0x980.
+float CCarController::Unknown825936A8() const
+{
+    return *(const float*)((const char*)this + 0x980);
+}
+
+// retail 825936B0 (no .pdata) PROVISIONAL name: float load at +0x9AC.
+float CCarController::Unknown825936B0() const
+{
+    return *(const float*)((const char*)this + 0x9AC);
+}
+
+// retail 825936D8 (no .pdata) PROVISIONAL name: unsigned char load at +0x9A0.
+unsigned char CCarController::Unknown825936D8() const
+{
+    return *(const unsigned char*)((const char*)this + 0x9A0);
+}
+
+// retail 825936E0 (no .pdata) PROVISIONAL name: float store at +0xA9C.
+void CCarController::Unknown825936E0(float fValue)
+{
+    *(float*)((char*)this + 0xA9C) = fValue;
+}
+
+// retail 825936E8 (no .pdata) PROVISIONAL name: float store at +0xAA0.
+void CCarController::Unknown825936E8(float fValue)
+{
+    *(float*)((char*)this + 0xAA0) = fValue;
+}
+
+// retail 825936F0 (no .pdata) PROVISIONAL name: float load at +0xA9C.
+float CCarController::Unknown825936F0() const
+{
+    return *(const float*)((const char*)this + 0xA9C);
+}
+
+// retail 825936F8 (no .pdata) PROVISIONAL name: float load at +0xAA0.
+float CCarController::Unknown825936F8() const
+{
+    return *(const float*)((const char*)this + 0xAA0);
+}
+
+// retail 825936B8 (no .pdata)
+void CCarController::Unknown825936B8()
+{
+    *((unsigned char*)this + 0x9A0) = 1;
+}
+
+// retail 825936C8 (no .pdata)
+void CCarController::Unknown825936C8()
+{
+    *((unsigned char*)this + 0x9A0) = 0;
+}

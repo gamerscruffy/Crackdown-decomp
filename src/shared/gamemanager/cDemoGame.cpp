@@ -10,6 +10,12 @@ Fun_Runtime::cClass* cDemoGame::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 8238C2D0 (vtable +0x10C)
+void cDemoGame::Virtual_10C()
+{
+    cGameManager::Virtual_10C();
+}
+
 // retail 8238C350 (vtable +0x124)
 void cDemoGame::Virtual_124(int)
 {
@@ -18,6 +24,13 @@ void cDemoGame::Virtual_124(int)
     m_pGameTimer->m_nUnknown20 = 0;
     RWS::CMsg msg(iMsgEndMatch, 0);
     RWS::SendMsg(msg);
+}
+
+// retail 8238C3D0 (vtable +0x128)
+void cDemoGame::Virtual_128()
+{
+    m_pGameTimer->m_nState = 0;
+    m_pGameTimer->m_nUnknown20 = 0;
 }
 
 extern int sub_82387280(); // retail 82387280
@@ -45,6 +58,24 @@ GOM_REGISTER_SPAWNABLE(cDemoGame);
 
 // retail 82B1FED0: cDemoGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cDemoGame_cGameManager(*cDemoGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+// retail 82387920 (no .pdata)
+const Fun_Runtime::cClass& cDemoGame::RetClass() const
+{
+    return *g_pClass_cDemoGame;
+}
+
+// retail 82387930 (no .pdata)
+bool cDemoGame::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cDemoGame->IsA(testClass);
+}
+
+// retail 82387A20 (no .pdata)
+const char* cDemoGame::RetName() const
+{
+    return "cDemoGame";
+}
 
 // retail 82387A30
 cNonGameBase* cDemoGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)

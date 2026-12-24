@@ -111,6 +111,13 @@ class cNonGameBase : public RWS::CAttributeHandler,
                      public Network::cNetRoleObject
 {
 public:
+    float Unknown8213AD28() const; // retail 8213AD28 PROVISIONAL name: float at +0xE4
+    int Unknown8213AD30() const;   // retail 8213AD30 PROVISIONAL name: m_UnknownE0
+    void Unknown8213AD38(int nValue); // retail 8213AD38 PROVISIONAL name: sets m_UnknownE0
+    void Unknown8213ADE8(AI::Squad* pSquad); // retail 8213ADE8 PROVISIONAL name
+    void Unknown8213ADF0(Activity::cSpawnPointBase* pSpawner); // retail 8213ADF0 PROVISIONAL name
+    bool Unknown8213ADF8() const; // retail 8213ADF8 PROVISIONAL name: m_pMemoryBlock != 0
+    bool Unknown8213BD58() const; // retail 8213BD58 PROVISIONAL name: m_nNGBFlags bit 0
     cNonGameBase(const RWS::CAttributePacket& attr); // retail 823988F0
     cNonGameBase();                                  // retail 823989F8
     virtual ~cNonGameBase();                         // retail 82398E60 (deleting 82398888)
@@ -133,6 +140,18 @@ public:
 
     virtual Fun_Runtime::RetVal Term(); // +0x18, overrides CAttributeHandler's; retail 823993C8
     virtual bool EnterPhysicalState(); // +0x1C, overrides CAttributeHandler's; retail 82399948
+    unsigned char Unknown82399EF8() const; // retail 82399EF8 PROVISIONAL name: byte +0x45 of the prototype at +0x98, 0x3F without one
+    void Unknown82399900(); // retail 82399900 PROVISIONAL name: sends the net object at +0xAC when a session is up and no helicam blocker is set, else calls vtable slot 5
+    Fun_Runtime::RetVal Unknown82399398(); // retail 82399398 PROVISIONAL name: clears +0x40 and sets +0x1E on the net info at +0xC4 when present
+    Fun_Runtime::RetVal Unknown82399D88(cNonGameBase* pTarget); // retail 82399D88 PROVISIONAL name: once only, links the safe pointer at +0xCC to pTarget and sets +0xC8 to 1; failed result when already set
+    void Unknown82399F18(const void* pController, bool bHold); // retail 82399F18 PROVISIONAL name: sets/clears the controller's bit (pController+0x14) in +0xF4 (and +0xF0 when its +0x88 bit 1 is set), +0xF8 counts up/down
+    bool Unknown82399FA0(const void* pOther) const; // retail 82399FA0 PROVISIONAL name: bit (pOther+0x14) of the word at +0xF4 is set
+    bool Unknown82399820() const; // retail 82399820 PROVISIONAL name: true without a net session/info, else when the info's +0x23 byte equals the session object's +0x50 byte
+    bool Unknown82399880() const; // retail 82399880 PROVISIONAL name: true without net info or while registration is blocked, else when the info's state (+0x44) is 2 or 4
+    bool Unknown823997C8() const; // retail 823997C8 PROVISIONAL name: true when there is no object at +0xAC or its state word (+0x44) is 0..2
+    static unsigned char Unknown823998D8(); // retail 823998D8 PROVISIONAL name: byte +0x50 of the net session's +0x328 object, 0 without a session
+    void Unknown823999E0(); // retail 823999E0 PROVISIONAL name: tail-calls vtable slot 0x6C of the object at +0xA0 when set
+    bool Unknown82399A00() const; // retail 82399A00 PROVISIONAL name: true while the physical state has not been entered (m_nNGBFlags bit 0 clear)
 
     void Teleport(sFloat3 vPosition); // retail 8239DAF0 (script name "Teleport")
     const char* RetProtoTypeName(); // retail 8239DB40 (script name "RetProtoTypeName")
@@ -169,7 +188,7 @@ public:
     virtual void Virtual_70(); // +0x70 PROVISIONAL name
     virtual void Virtual_74(); // +0x74 PROVISIONAL name
     virtual bool EnterRenderableState(); // retail 82399A10 // +0x78
-    virtual void LeaveRenderableState(); // +0x7C Burn name (the slot after EnterRenderableState; cGameBase's 823963D8 clears the renderable flag)
+    virtual void LeaveRenderableState(); // retail 82399AB0 // +0x7C Burn name (the slot after EnterRenderableState; cGameBase's 823963D8 clears the renderable flag)
     virtual void Virtual_80(cNonGameBase* pObject); // +0x80 PROVISIONAL name; retail 82399AE0 (no .pdata row) passes it up the owner chain
     virtual bool RetResourceState(); // +0x84 retail 82399B00 MATCH; PROVISIONAL name (slot position fits Burn RetResourceState; retail returns bool)
     virtual void Virtual_88(); // +0x88 PROVISIONAL name

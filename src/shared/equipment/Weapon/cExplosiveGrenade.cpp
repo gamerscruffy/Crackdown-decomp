@@ -8,9 +8,15 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "rws/attributes.h"
 
+class cScriptTypeRegistration;
 class cExplosiveGrenade
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8235E268 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8235E278 (non-virtual here)
+    const char* RetName() const; // retail 8235E350 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8235E380 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E270 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8235E2E8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363DF8 (non-virtual here: the base chain is unmodelled)
     // retail 823633B8. Builds the class descriptor on first use: class ID 16011, size 0x5B0.
@@ -123,4 +129,39 @@ __declspec(noinline) Fun_Runtime::RetVal sub_82362178(void* pThis)
         *(void**)(p + 0x53c) = 0;
     }
     return reinterpret_cast<cEquipment*>(pThis)->Term();
+}
+
+// retail 8235E268 (no .pdata)
+const Fun_Runtime::cClass& cExplosiveGrenade::RetClass() const
+{
+    return *g_pClass_cExplosiveGrenade;
+}
+
+// retail 8235E278 (no .pdata)
+bool cExplosiveGrenade::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cExplosiveGrenade->IsA(testClass);
+}
+
+// retail 8235E350 (no .pdata)
+// retail 8235E380
+const cScriptTypeRegistration* cExplosiveGrenade::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cExplosiveGrenade::RetName() const
+{
+    return "cExplosiveGrenade";
+}
+
+// retail 8235E360 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cExplosiveGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+    {
+        sub_82363460(pMem, pProto);
+        return (cNonGameBase*)pMem;
+    }
+    return 0;
 }

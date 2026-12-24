@@ -55,6 +55,28 @@ char* sub_824E9068(char* p, unsigned flags)
 }
 extern void sub_824EA5B8(void* pThis); // retail 824EA5B8 (cShapePhantomBody.cpp retention check), declared only
 
+// retail 824E9118 - PROVISIONAL name: re-points the cSafeDeletablePointer node at +0x294 (links +0x298/+0x29C, target +0x2A0) of the
+// +0x180 member object at pTarget+0x20 (null stays null); the retail code builds a temporary node on the stack first.
+void sub_824E9118(void* pThis, void* pTarget)
+{
+    char* pNew = pTarget ? (char*)pTarget + 0x20 : 0;
+    char* pNode = (char*)pThis + 0x294;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)(pNode + 0xC) = pNew;
+    if (pNew != 0)
+    {
+        char* pHead = pNew + 4;
+        *(char**)(pNode + 8) = pHead;
+        *(char**)(pNode + 4) = *(char**)(pHead + 4);
+        *(char**)(pHead + 4) = pNode;
+        *(char**)(*(char**)(pNode + 4) + 8) = pNode;
+    }
+}
+
 // retail 824E9DE0: virtual slot 12 of the +0x180 member object's table 820B7F20 (PROVISIONAL name). When the shape type at
 // +0x2A0 is neither 0 nor 0x20 it refreshes the cached radius (+0x284) and half radius (+0x28) from slots +0x54 / +0x60.
 void sub_824E9DE0(void* pThis)
@@ -91,6 +113,9 @@ extern cVehicleTrainer* g_pVehicleTrainer; // retail 82DE40AC, PROVISIONAL name
 class cVehicleTrainer : public cNonGameBase
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82593268 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82593278 (non-virtual here)
+    const char* RetName() const; // retail 82593350 (non-virtual here)
     cVehicleTrainer(const RWS::CAttributePacket& attr); // retail 82599EF0
 
     void ReloadIni(); // retail 8259A260 PROVISIONAL name
@@ -318,4 +343,22 @@ void sub_824EA320(void* pThis, const float* pM)
         for (int i = 0; i < 16; i++)
             ((float*)(p + 0x30))[i] = pM[i];
     }
+}
+
+// retail 82593350 (no .pdata)
+const char* cVehicleTrainer::RetName() const
+{
+    return "cVehicleTrainer";
+}
+
+// retail 82593268 (no .pdata)
+const Fun_Runtime::cClass& cVehicleTrainer::RetClass() const
+{
+    return *g_pClass_cVehicleTrainer;
+}
+
+// retail 82593278 (no .pdata)
+bool cVehicleTrainer::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVehicleTrainer->IsA(testClass);
 }

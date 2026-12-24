@@ -15,6 +15,27 @@ int cAmbientCrimeManager::ms_anUnknown82D30F84[9];
 int cAmbientCrimeManager::ms_nUnknown82D33398;
 int cAmbientCrimeManager::ms_nUnknown82D333A0;
 
+extern int g_n82D33394; // retail 82D33394, number of records checked per call
+extern int g_an82D33370[]; // retail 82D33370 PROVISIONAL name
+
+// retail 821F7070 PROVISIONAL name
+unsigned int cAmbientCrimeManager::Unknown821F7070()
+{
+    return ms_Types.size();
+}
+
+// retail 821F7ED8 PROVISIONAL name
+void cAmbientCrimeManager::Unknown821F7ED8(int nCount)
+{
+    g_n82D33394 = nCount;
+}
+
+// retail 821F91A0 PROVISIONAL name
+void cAmbientCrimeManager::Unknown821F91A0(int nIndex, int nValue)
+{
+    g_an82D33370[nIndex] = nValue;
+}
+
 // retail 821F7EE8.
 cAmbientCrimeType* cAmbientCrimeManager::NewType(const char* pName)
 {
@@ -176,7 +197,6 @@ void cAmbientCrimeManager_DestroyBody(char* pThis)
 }
 
 extern char* g_p82DE2338;          // retail 82DE2338
-extern int g_n82D33394;            // retail 82D33394, number of records checked per call
 extern char sub_82136200(void* pObject, void* pPosition); // retail 82136200 (cPersistenceController::IsPositionInside)
 extern void sub_821F89A0(char* pThis, char* pInfo, int nIndex);
 

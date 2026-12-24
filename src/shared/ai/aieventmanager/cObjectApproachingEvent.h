@@ -21,6 +21,8 @@ public:
     // +0x1C retail 82140458 (shared with the team events)
     virtual bool HasSource() const { return cAIEvent::HasSource() && m_pObject != 0; }
 
+    cGameBase* RetInstigator() { return m_pInstigator; } // retail 821400A8 (script "RetInstigator"; inlined, no .pdata)
+
     // retail 82BACBA8 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
 

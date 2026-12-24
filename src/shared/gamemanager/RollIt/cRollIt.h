@@ -33,6 +33,7 @@ public:
     virtual ~cRollIt(); // retail 8238E928 (deleting)
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
+    virtual const char* RetName() const;
     virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
     // retail 8238E880. Builds the class descriptor on first use: class ID 265, size 0x2D0.
     static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name

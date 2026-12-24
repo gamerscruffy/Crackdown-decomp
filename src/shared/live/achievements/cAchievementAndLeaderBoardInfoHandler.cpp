@@ -35,3 +35,8 @@ int sub_82424028(void* pUnused, _XOVERLAPPED* pOverlapped)
         return 0;
     return 1;
 }
+
+const char* cAchievementAndLeaderBoardInfoHandler::RetName() const
+{
+    return "cAchievementAndLeaderBoardInfoHandler";
+}

@@ -2808,3 +2808,31 @@ __declspec(noinline) bool cCharacterAnimation::Query8221ADC8(int nId)
            *reinterpret_cast<const short*>(pChannel + 0x160) == nId ||
            *reinterpret_cast<const short*>(pChannel + 0x210) == nId;
 }
+
+// retail 8221AD48 PROVISIONAL name: finds the channel (stride 0xB0, id at +0x158) holding nId and stores
+// (*channel[i+1].pRate) * fValue at its +0x4C.
+void cCharacterAnimation::Apply8221AD48(int nId, float fValue)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        if (*reinterpret_cast<const short*>(reinterpret_cast<const char*>(this) + 0x158 + i * 0xB0) == nId)
+        {
+            char* pSlot = reinterpret_cast<char*>(this) + (i + 1) * 0xB0;
+            *reinterpret_cast<float*>(pSlot + 0x4C) = **reinterpret_cast<float**>(pSlot) * fValue;
+            return;
+        }
+    }
+}
+
+// retail 8221AE18 PROVISIONAL name: stores fValue at +0x100 of the channel (stride 0xB0) holding nId.
+void cCharacterAnimation::Apply8221AE18(int nId, float fValue)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        if (*reinterpret_cast<const short*>(reinterpret_cast<const char*>(this) + 0x158 + i * 0xB0) == nId)
+        {
+            *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + i * 0xB0 + 0x100) = fValue;
+            return;
+        }
+    }
+}

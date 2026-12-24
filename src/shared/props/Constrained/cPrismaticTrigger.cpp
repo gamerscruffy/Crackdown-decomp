@@ -8,6 +8,9 @@
 class cPrismaticTrigger
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82525948 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82525958 (non-virtual here)
+    const char* RetName() const; // retail 82525A50 (non-virtual here)
     cPrismaticTrigger(); // retail 82525B30
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825259C8
     // retail 82525A80. Builds the class descriptor on first use: class ID 52055, size 0x1E0.
@@ -89,4 +92,32 @@ cPrismaticTrigger::cPrismaticTrigger()
         *(int*)(pNode2 + 4) = pNode2;
     *(int*)(pList2 + 4) = pNode2;
     *(int*)(pList2 + 8) = 0;
+}
+
+// retail 82525948 (no .pdata)
+const Fun_Runtime::cClass& cPrismaticTrigger::RetClass() const
+{
+    return *g_pClass_cPrismaticTrigger;
+}
+
+// retail 82525958 (no .pdata)
+bool cPrismaticTrigger::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPrismaticTrigger->IsA(testClass);
+}
+
+// retail 82525A50 (no .pdata)
+const char* cPrismaticTrigger::RetName() const
+{
+    return "cPrismaticTrigger";
+}
+
+extern cNonGameBase* sub_82525B30(void* pMem, GOM::cObjectPrototype* pProto); // retail 82525B30 (the constructor, called as a plain function)
+
+// retail 82525A60 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cPrismaticTrigger::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82525B30(pMem, pProto);
+    return 0;
 }

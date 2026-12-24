@@ -10,9 +10,18 @@
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "vfx/cGlobalLightManager.h"
 
+class cScriptTypeRegistration;
+extern void sub_82362490(void* pThis, const void* pPrototype); // cGrenade::InitFromPrototype
 class cCWSatchelCharge
 {
 public:
+    void Unknown8235E8F8(const void* pPrototype); // retail 8235E8F8 PROVISIONAL name: forwards to cGrenade::InitFromPrototype (82362490)
+    void Unknown8235E518(unsigned char nValue); // retail 8235E518 PROVISIONAL name: stores the byte at +0x534 and +0x5B8
+    const Fun_Runtime::cClass& RetClass() const; // retail 8235E3C8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8235E3D8 (non-virtual here)
+    const char* RetName() const; // retail 8235E4D8 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8235E508 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E200 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8235E448
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8235F8C0 (non-virtual here: the base chain is unmodelled)
     // retail 8235E538. Builds the class descriptor on first use: class ID 16023, size 0x660.
@@ -187,7 +196,7 @@ void cCWSatchelCharge::Unknown8235E958(float fTime)
         if ((float)sub_82AB8200(Glob_83071084, fPeriod) < fPeriod * 0.5)
         {
             if (*(char*)((char*)pLight + 0x7D) == 0)
-                sub_82257E20(*(int*)(p + 0x184), 0xC, g_f820722DC, 0);
+            sub_82257E20(*(int*)(p + 0x184), 0xC, g_f820722DC, 0);
             nOn = 1;
         }
         else
@@ -291,4 +300,51 @@ Fun_Runtime::RetVal cCWSatchelCharge::Term()
     sub_825BA588(g_pUnknown82DE42A8, pThis + 0x600);
     cGlobalLightPool_Release_82375128(g_pUnknown82DE2644, (void**)(pThis + 0x550));
     return sub_82362178(this);
+}
+
+// retail 8235E3C8 (no .pdata)
+const Fun_Runtime::cClass& cCWSatchelCharge::RetClass() const
+{
+    return *g_pClass_cCWSatchelCharge;
+}
+
+// retail 8235E3D8 (no .pdata)
+bool cCWSatchelCharge::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCWSatchelCharge->IsA(testClass);
+}
+
+// retail 8235E4D8 (no .pdata)
+// retail 8235E508
+const cScriptTypeRegistration* cCWSatchelCharge::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cCWSatchelCharge::RetName() const
+{
+    return "cCWSatchelCharge";
+}
+
+// retail 8235E4E8 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCWSatchelCharge::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+    {
+        sub_8235E5E0(pMem);
+        return (cNonGameBase*)pMem;
+    }
+    return 0;
+}
+
+// retail 8235E518: stores the byte at +0x534 and +0x5B8
+void cCWSatchelCharge::Unknown8235E518(unsigned char nValue)
+{
+    *((unsigned char*)this + 0x534) = nValue; *((unsigned char*)this + 0x5B8) = nValue;
+}
+
+// retail 8235E8F8 (PROVISIONAL name)
+void cCWSatchelCharge::Unknown8235E8F8(const void* pPrototype)
+{
+    sub_82362490(this, pPrototype);
 }

@@ -2,6 +2,12 @@
 #include "cPersistenceProfile.h"
 #include "activitymanager/cActivityManager.h"
 
+// retail 82138440 (no .pdata)
+const char* cPersistenceProfile::RetName() const
+{
+    return "cPersistenceProfile";
+}
+
 // retail 82AF97E0: static initialiser registering the class with the RWS class factory (object 82DE6D46).
 RWS_REGISTERCLASS(cPersistenceProfile, 0x18);
 

@@ -8,14 +8,24 @@
 #include "zonemanager/cTriggerSubject.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "fundamental/Memory.h"
 
+class cScriptTypeRegistration;
 class cAITriggerZone
 {
 public:
+    const char* RetName() const; // retail 8269EC38 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8269EC48 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8269EC58 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8269ECC8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82CFE230 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8269F810
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8269FB00 (non-virtual here: the base chain is unmodelled)
     // retail 8269F4D0. Builds the class descriptor on first use: class ID 1044, size 0xB0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void* Unknown826A0528(); // retail 826A0528 PROVISIONAL name: tail-calls vslot 0x1C of the object at +0xA4 (0 when unset)
+    Fun_Runtime::Vec3 Unknown8269ECD8() const; // retail 8269ECD8 PROVISIONAL name: the position (+0x80..+0x88) with w = 1
+    static const char* Unknown8269ED40(); // retail 8269ED40 PROVISIONAL name: the cached class descriptor's name
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A0550 (script name)
 };
 
@@ -26,8 +36,34 @@ Fun_Runtime::cClass* cAITriggerZone::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 8269EC38 (no .pdata)
+const char* cAITriggerZone::RetName() const
+{
+    return "cAITriggerZone";
+}
+
 // retail 82B44970: static initialiser caching the class descriptor in 831A2A7C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAITriggerZone = cAITriggerZone::StaticCreateClass();
+
+extern float g_f820722CC; // retail 820722CC (1.0f)
+
+// retail 8269ECD8 (PROVISIONAL name)
+Fun_Runtime::Vec3 cAITriggerZone::Unknown8269ECD8() const
+{
+    const float* p = reinterpret_cast<const float*>(this);
+    Fun_Runtime::Vec3 v;
+    v.X() = p[0x80 / 4];
+    v.Y() = p[0x84 / 4];
+    v.Z() = p[0x88 / 4];
+    v.m_Vector.w = g_f820722CC;
+    return v;
+}
+
+// retail 8269ED40 (PROVISIONAL name): the cached class descriptor's name
+const char* cAITriggerZone::Unknown8269ED40()
+{
+    return g_pClass_cAITriggerZone->RetName();
+}
 
 // retail 82B44920: static initialiser registering the class with the RWS class factory (object 831A0F4D).
 RWS_REGISTERCLASS(cAITriggerZone, 0xB0);
@@ -112,6 +148,23 @@ void* sub_8269F8D8(char* pThis)
     return pThis;
 }
 
+extern void Linear_8269EB48(void* pBase);   // retail 8269EB48 (cZone base destructor)
+
+// retail 8269F9C8 - PROVISIONAL name: cAITriggerZone deleting destructor (resets the two vtables, runs the zone base destructor,
+// frees the block when bit 0 of nFlags is set).
+void* DeletingDtor_8269F9C8(char* pThis, unsigned int nFlags)
+{
+    *(char**)pThis = Vtbl_820E7E60;
+    *(char**)(pThis + 0x14) = Vtbl_820E7EB4;
+    Linear_8269EB48(pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
 extern void cAITriggerZoneContainer_Remove_8269F3E0(char* pThis, char* pZone); // retail 8269F3E0 (defined in cAITriggerZoneContainer.cpp)
 extern char* g_p82DE44FC; // retail 82DE44FC, the container instance
 
@@ -151,4 +204,32 @@ void cAITriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
     sub_8269FC40(this, attr);
+}
+
+// retail 8269EC48 (no .pdata)
+const Fun_Runtime::cClass& cAITriggerZone::RetClass() const
+{
+    return *g_pClass_cAITriggerZone;
+}
+
+// retail 8269EC58 (no .pdata)
+bool cAITriggerZone::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAITriggerZone->IsA(testClass);
+}
+
+// retail 8269ECC8
+const cScriptTypeRegistration* cAITriggerZone::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 826A0528 (PROVISIONAL name)
+void* cAITriggerZone::Unknown826A0528()
+{
+    void* pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0xA4);
+    if (pObj == 0)
+        return 0;
+    typedef void* (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x1C / 4](pObj);
 }

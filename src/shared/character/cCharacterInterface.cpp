@@ -20,6 +20,12 @@ Fun_Runtime::cClass* cCharacterInterface::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 82298B00 (no .pdata)
+const char* cCharacterInterface::RetName() const
+{
+    return "cCharacterInterface";
+}
+
 // retail 82B14048: static initialiser caching the class descriptor in 82E5252C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cCharacterInterface = cCharacterInterface::StaticCreateClass();
 
@@ -417,4 +423,26 @@ void sub_822B70D0(char* p, char* pEvent)
             pHost = 0;
         sub_822A3640(pHost, 0);
     }
+}
+
+// retail 822989F8 (no .pdata)
+const Fun_Runtime::cClass& cCharacterInterface::RetClass() const
+{
+    return *g_pClass_cCharacterInterface;
+}
+
+// retail 82298A08 (no .pdata)
+bool cCharacterInterface::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCharacterInterface->IsA(testClass);
+}
+
+extern cNonGameBase* sub_822B6850(void* pMem, GOM::cObjectPrototype* pProto); // retail 822B6850 (prototype constructor, unmodelled)
+
+// retail 82298B10 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCharacterInterface::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_822B6850(pMem, pProto);
+    return 0;
 }

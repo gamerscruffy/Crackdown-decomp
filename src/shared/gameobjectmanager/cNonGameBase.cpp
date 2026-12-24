@@ -34,6 +34,17 @@ void ExposeMethods_82398350(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back(CreateConstMethod("RetSpeedSquared", &cNonGameBase::RetSpeedSquared));
 }
 
+extern cNonGameBase* sub_823988F0(void* pMem, GOM::cObjectPrototype* pProto); // retail 823988F0 (the attribute-packet constructor, called as a plain function)
+
+// retail 8239DB68 (no .pdata): constructs the object in place; null when no memory was given. The
+// prototype is handed to the attribute-packet constructor (823988F0) through the second argument.
+cNonGameBase* cNonGameBase::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_823988F0(pMem, pProto);
+    return 0;
+}
+
 // retail 823988F0
 cNonGameBase::cNonGameBase(const RWS::CAttributePacket& attr) : m_pMemoryBlock(0), m_UnknownAC(0), m_UnknownEC(0)
 {
@@ -305,6 +316,23 @@ Fun_Runtime::RetVal cNonGameBase::Virtual_D8(int nUniqueID)
     return result;
 }
 
+extern void CWNet_SendWrapped_824636D8(void* pNetObject); // retail 824636D8
+
+// retail 82399900 PROVISIONAL name
+void cNonGameBase::Unknown82399900()
+{
+    if (g_pNetSession != 0 && g_pHelicamBlocker == 0)
+    {
+        void* pNet = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0xAC);
+        if (pNet == 0)
+            return;
+        CWNet_SendWrapped_824636D8(pNet);
+        return;
+    }
+    typedef void (*Slot5Fn)(cNonGameBase*);
+    (*reinterpret_cast<Slot5Fn**>(this))[5](this);
+}
+
 // retail 82399948
 bool cNonGameBase::EnterPhysicalState()
 {
@@ -323,6 +351,100 @@ bool cNonGameBase::EnterPhysicalState()
     return true;
 }
 
+
+// retail 82399EF8
+unsigned char cNonGameBase::Unknown82399EF8() const
+{
+    const unsigned char* pProto = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x98);
+    if (pProto == 0)
+        return 0x3F;
+    return pProto[0x45];
+}
+
+// retail 82399F18 PROVISIONAL name
+void cNonGameBase::Unknown82399F18(const void* pController, bool bHold)
+{
+    const unsigned char* pC = reinterpret_cast<const unsigned char*>(pController);
+    unsigned nBit = 1u << *reinterpret_cast<const unsigned*>(pC + 0x14);
+    if (bHold)
+    {
+        m_nPersistenceFlags |= nBit;
+        if (pC[0x88] & 2)
+            m_UnknownF0 |= nBit;
+        m_UnknownF8 = static_cast<unsigned char>(m_UnknownF8 + 1);
+    }
+    else
+    {
+        m_nPersistenceFlags &= ~nBit;
+        if (m_UnknownF0 & nBit)
+            m_UnknownF0 &= ~nBit;
+        m_UnknownF8 = static_cast<unsigned char>(m_UnknownF8 - 1);
+    }
+}
+
+// retail 82399FA0
+bool cNonGameBase::Unknown82399FA0(const void* pOther) const
+{
+    unsigned nBit = *reinterpret_cast<const unsigned*>(reinterpret_cast<const unsigned char*>(pOther) + 0x14);
+    return ((1u << nBit) & *reinterpret_cast<const unsigned*>(reinterpret_cast<const unsigned char*>(this) + 0xF4)) != 0;
+}
+
+// retail 82399820
+bool cNonGameBase::Unknown82399820() const
+{
+    const unsigned char* pInfo = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0xC4);
+    if (g_nNetRegistrationBlocked == 0 && g_pNetSession != 0 && pInfo != 0)
+    {
+        const unsigned char* pSession = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(g_pNetSession) + 0x328);
+        if (pSession == 0)
+            return false;
+        return pSession[0x50] == pInfo[0x23];
+    }
+    return true;
+}
+
+// retail 82399880
+bool cNonGameBase::Unknown82399880() const
+{
+    const unsigned char* pInfo = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0xC4);
+    if (pInfo == 0 || g_nNetRegistrationBlocked != 0)
+        return true;
+    unsigned nState = *reinterpret_cast<const unsigned*>(pInfo + 0x44);
+    return nState == 2 || nState == 4;
+}
+
+// retail 823997C8
+bool cNonGameBase::Unknown823997C8() const
+{
+    const unsigned char* pInfo = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0xAC);
+    if (pInfo == 0)
+        return true;
+    return *reinterpret_cast<const unsigned*>(pInfo + 0x44) <= 2;
+}
+
+// retail 823998D8
+unsigned char cNonGameBase::Unknown823998D8()
+{
+    if (g_pNetSession == 0)
+        return 0;
+    return *(*reinterpret_cast<unsigned char**>(reinterpret_cast<unsigned char*>(g_pNetSession) + 0x328) + 0x50);
+}
+
+// retail 823999E0
+void cNonGameBase::Unknown823999E0()
+{
+    void* pObj = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(this) + 0xA0);
+    if (pObj == 0)
+        return;
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(pObj))[0x6C / 4](pObj);
+}
+// retail 82399A00
+bool cNonGameBase::Unknown82399A00() const
+{
+    return (m_nNGBFlags & 1) == 0;
+}
+
 // retail 82399A10
 bool cNonGameBase::EnterRenderableState()
 {
@@ -337,6 +459,16 @@ bool cNonGameBase::EnterRenderableState()
         return true;
     }
     return false;
+}
+
+// retail 82399AB0 (vtable +0x7C): clears the renderable flag and tells the owner.
+void cNonGameBase::LeaveRenderableState()
+{
+    m_nNGBFlags &= ~2;
+    if (m_pOwner != 0)
+    {
+        m_pOwner->Virtual_80(this);
+    }
 }
 
 // retail 82399AE0 (no .pdata row)
@@ -467,6 +599,29 @@ void cNonGameBase::RemoveChild(cNonGameBase* pChildToRemove)
     pChildToRemove->m_pOwner = 0;
 }
 
+// retail 82399398 PROVISIONAL name
+Fun_Runtime::RetVal cNonGameBase::Unknown82399398()
+{
+    if (m_pNetInfo)
+    {
+        *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(m_pNetInfo) + 0x40) = 0;
+        m_pNetInfo->m_Unknown1E = 1;
+    }
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 82399D88 PROVISIONAL name: Retail builds a temporary safe-pointer node on the stack and relinks it into +0xCC.
+Fun_Runtime::RetVal cNonGameBase::Unknown82399D88(cNonGameBase* pTarget)
+{
+    if (m_UnknownC8 >= 1)
+    {
+        return g_RetFailed82C3E5C0;
+    }
+    m_SafeDeletablePointerCC = Fun_Runtime::cSafeDeletablePointer<cNonGameBase>(pTarget);
+    m_UnknownC8 = 1;
+    return Fun_Runtime::Ret_OK;
+}
+
 // retail 82399E88, script name
 bool cNonGameBase::IsInsideAnyActivityVolume()
 {
@@ -514,6 +669,9 @@ void cNonGameBase::Teleport(sFloat3 vPosition)
     Virtual_A8(vPosition);
 }
 
+// retail 8213AC38 (vtable stub, +0x2C).
+const char* cNonGameBase::RetName() { return "cNonGameBase"; }
+
 // retail 8239DB40. Burn: RetPrototypeName.
 const char* cNonGameBase::RetProtoTypeName()
 {
@@ -560,4 +718,46 @@ void cExposedEnum_eGameImportance::Expose(lua_State* L)
     ExposeSetTableNumber(this, L, "nHigh", 5, 1.0f);
     ExposeSetTableNumber(this, L, "nDefault", 8, 2.0f);
     ExposeSetTableNumber(this, L, "nLow", 4, 3.0f);
+}
+
+// retail 8213AD28: float at +0xE4
+float cNonGameBase::Unknown8213AD28() const
+{
+    return *(const float*)((const char*)this + 0xE4);
+}
+
+// retail 8213AD30 (PROVISIONAL name): m_UnknownE0
+int cNonGameBase::Unknown8213AD30() const
+{
+    return m_UnknownE0;
+}
+
+// retail 8213AD38 (PROVISIONAL name): sets m_UnknownE0
+void cNonGameBase::Unknown8213AD38(int nValue)
+{
+    m_UnknownE0 = nValue;
+}
+
+// retail 8213ADE8 (PROVISIONAL name): sets m_pSquad
+void cNonGameBase::Unknown8213ADE8(AI::Squad* pSquad)
+{
+    m_pSquad = pSquad;
+}
+
+// retail 8213ADF0 (PROVISIONAL name): sets m_pSpawner
+void cNonGameBase::Unknown8213ADF0(Activity::cSpawnPointBase* pSpawner)
+{
+    m_pSpawner = pSpawner;
+}
+
+// retail 8213ADF8 (PROVISIONAL name): true when the memory block pointer is set
+bool cNonGameBase::Unknown8213ADF8() const
+{
+    return m_pMemoryBlock != 0;
+}
+
+// retail 8213BD58 (PROVISIONAL name): true once the physical state has been entered (m_nNGBFlags bit 0)
+bool cNonGameBase::Unknown8213BD58() const
+{
+    return (m_nNGBFlags & 1) != 0;
 }

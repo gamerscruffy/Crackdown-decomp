@@ -15,6 +15,13 @@ cNetRoleObject::cNetRoleObject()
 }
 
 // retail 8231BBD8
+extern float g_f82BAAC2C; // retail 82BAAC2C
+
+void cNetRoleObject::ResetNetTickTime() // retail 8213AE38 PROVISIONAL name
+{
+    m_Unknown38 = g_f82BAAC2C;
+}
+
 void cNetRoleObject::Unknown8231BBD8(int nUnused, unsigned char bForceFlag, int nUnused2)
 {
     unsigned char bSaved50 = m_Unknown50;

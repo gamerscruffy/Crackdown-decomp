@@ -214,6 +214,14 @@ void* cBulletData_DeletingDtor(void* pThis, unsigned int nFlags)
     return pThis;
 }
 
+// retail 8236A270 (no .pdata): if *pQuery equals the id at +0x88, stores the base object (this-0x18) into pQuery[1]
+void cBulletData_MatchId_8236A270(char* pThis, int* pQuery)
+{
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x88))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
+}
+
 #include "fundamental/cString.h"
 extern void sub_82370668(void* pResult, void* pMap, void* pPair); // map<cString,int>::insert
 extern void sub_82370488(void* pVector, void* pValue);            // vector push_back
@@ -287,4 +295,9 @@ void sub_8236F798(const char* szName, cBulletData* pData)
         sub_82370488(pVec, &pValue);
     else
         pBegin[nFree] = pData;
+}
+
+const char* cBulletData::RetName() const
+{
+    return "cBulletData";
 }

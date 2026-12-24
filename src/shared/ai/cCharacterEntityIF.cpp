@@ -13,6 +13,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "ai/cCharacterEntityIF.h"
 #include "ai/cAiManager.h"
+#include "ai/targeting/cAiTargetStack.h"
 #include "ai/cAiPlayer.h"
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cTargetedEvent.h"
@@ -54,6 +55,12 @@ Fun_Runtime::cClass* cCharacterEntityIF::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 124) Fun_Runtime::cClass(1521, "cCharacterEntityIF", 0xAB0);
     return s_pClass;
+}
+
+// retail 8213F478: script "SetBulletSoundLODDeafnessEnabled" (stores the flag at +0xA04).
+void cCharacterEntityIF::SetBulletSoundLODDeafnessEnabled(bool bEnabled)
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0xA04) = bEnabled;
 }
 
 // retail 8213F480: script "IsPositionInViewCone".
@@ -127,10 +134,32 @@ bool cCharacterEntityIF::CanLeanOverWall(void* pRooftopInfo, const Fun_Runtime::
     return false;
 }
 
+// retail 8213F760: script "RetCharacterState" (tail-calls virtual 0x4AC on the object held at +0x124).
+int cCharacterEntityIF::RetCharacterState()
+{
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+    char* pObject = static_cast<char*>(static_cast<void*>(static_cast<cNonGameBase*>(pHost)));
+    void** pVtbl = *reinterpret_cast<void***>(pObject);
+    typedef int (*tFn)(char*);
+    return reinterpret_cast<tFn>(pVtbl[0x4AC / 4])(pObject);
+}
+
+// retail 8213F840: script "SetMaxAiToAiVisibilityLevel" (stores the level at +0xA00).
+void cCharacterEntityIF::SetMaxAiToAiVisibilityLevel(int nLevel)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xA00) = nLevel;
+}
+
 // retail 8213F848: script "CanLeanOverWall".
 bool cCharacterEntityIF::CanLeanOverWall(void* pRooftopInfo, sFloat3 vPosition)
 {
     return CanLeanOverWall(pRooftopInfo, Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z));
+}
+
+// retail 8213F8B8: script "SetCheckTargetTooClose" (stores the flag at +0xA98).
+void cCharacterEntityIF::SetCheckTargetTooClose(bool bEnabled)
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0xA98) = bEnabled;
 }
 
 // retail 82155A18: script "SetViewingAngle".
@@ -152,6 +181,18 @@ GOM_REGISTER_SPAWNABLE(cCharacterEntityIF);
 
 // retail 82AFC4E8: cCharacterEntityIF inherits cCharacterInterface (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterEntityIF_cCharacterInterface(*cCharacterEntityIF::StaticCreateClass(), *cCharacterInterface::StaticCreateClass());
+
+// retail 8213F260 (no .pdata)
+const Fun_Runtime::cClass& cCharacterEntityIF::RetClass() const
+{
+    return *g_pClass_cCharacterEntityIF;
+}
+
+// retail 8213F270 (no .pdata)
+bool cCharacterEntityIF::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCharacterEntityIF->IsA(testClass);
+}
 
 // PROVISIONAL class name: the exposed enum "eMovementType" (one cExposeObject subclass per enum; static object built by the legacy
 // StaticInit_DerivedObject_* initialisers).
@@ -1128,6 +1169,12 @@ void cCharacterEntityIF::SetIntelliFleeCowerAnim(sAnimID startAnim, sAnimID loop
     RetAgentSlot<AI::cIntelliFleeAgent>(0x11C)->SetCowerAnim(startAnim, loopAnim, endAnim);
 }
 
+// retail 82157900: script "SetIntelliFleePanicAnim".
+void cCharacterEntityIF::SetIntelliFleePanicAnim(sAnimID panicAnim)
+{
+    RetAgentSlot<AI::cIntelliFleeAgent>(0x11C)->SetPanicAnim(panicAnim);
+}
+
 // retail 82157930: script "WanderFlee".
 void cCharacterEntityIF::WanderFlee(bool bWander, bool b1, float f1)
 {
@@ -1532,6 +1579,14 @@ void AI_cCharacterEntityIF_DetachAgent_8214B9B8(char* pThis)
     }
 }
 
+// retail 8214CC08 - PROVISIONAL name: stores the wander parameters (+0x9C8 and +0x9CC both get nA, +0x9D0 gets nB)
+void cCharacterEntityIF::Unknown8214CC08(int nA, int nB)
+{
+    m_nUnknown9C8 = nA;
+    *reinterpret_cast<int*>(&m_Unknown9CC[0]) = nA;
+    m_nUnknown9D0 = nB;
+}
+
 // retail 82154610 - PROVISIONAL name: run 822B6E60, then call virtual 0x14 on the +0x9D4 AI object
 void AI_cCharacterEntityIF_ResetAgentCall_82154610(char* pThis)
 {
@@ -1578,4 +1633,1254 @@ void cCharacterEntityIF_DtorBody_82154350(char* pThis)
     *(int*)pNode = 0x820E5958;
     sub_821F2838(pThis + 0x994);
     sub_822B6990(pThis);
+}
+
+extern void sub_8219F4D8(char* pAgent, cGameBase* pObject); // retail 8219F4D8 (cWanderFleeAgent avoid-object setter, PROVISIONAL)
+
+// retail 82157A08: script "SetWanderFleeAvoidObject" (tail call).
+void cCharacterEntityIF::SetWanderFleeAvoidObject(cGameBase* pObject)
+{
+    sub_8219F4D8(*reinterpret_cast<char**>(m_pCharacterBrain + 0x180), pObject);
+}
+
+// retail 821586C8: script "Dodge" (the agent at brain +0xE8 is the dodge agent; its two flags are set, then it becomes active).
+void cCharacterEntityIF::Dodge(bool bUnknownED, bool bUnknownEC)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0xE8);
+    pAgent[0xED] = bUnknownED;
+    pAgent[0xEC] = bUnknownEC;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 8213F750: script "RetMovementType".
+unsigned char cCharacterEntityIF::RetMovementType() const
+{
+    return (unsigned char)m_nMovementType;
+}
+
+// retail 821557D8: script "SetPerceptionOptions" (+0x9E4 sits in the unmodelled gap before m_nMovementType).
+void cCharacterEntityIF::SetPerceptionOptions(int nOptions)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x9E4) = nOptions;
+}
+
+// retail 8213F838: script "RetMaxAiToAiVisibilityLevel".
+int cCharacterEntityIF::RetMaxAiToAiVisibilityLevel() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0xA00);
+}
+
+// retail 8213F6F0: script "RetTargetInfo".
+cAiTargetInfo* cCharacterEntityIF::RetTargetInfo() const
+{
+    return m_TargetStack.RetTargetInfo();
+}
+
+// retail 8213F728: script "RetTargetStackSize".
+int cCharacterEntityIF::RetTargetStackSize() const
+{
+    return (int)m_TargetStack.m_TargetInfoStack.size();
+}
+
+// retail 8213F6E8: script "FindTargetInfo".
+cAiTargetInfo* cCharacterEntityIF::FindTargetInfo(cScriptHost* pTarget)
+{
+    return m_TargetStack.FindTargetInfo(pTarget);
+}
+
+// retail 8213F8A8: script "IsSpawnedByCrowdSystem".
+bool cCharacterEntityIF::IsSpawnedByCrowdSystem() const
+{
+    return m_bSpawnedByCrowdSystem;
+}
+
+// retail 8213F8B0: script "RetNPCOwner".
+cMission* cCharacterEntityIF::RetNPCOwner() const
+{
+    return m_pMission;
+}
+
+// retail 8213F6E0: script "PopTarget".
+void cCharacterEntityIF::PopTarget()
+{
+    m_TargetStack.PopTargetInfo();
+}
+
+// retail 8213F890: script "RetKiller".
+cGameBase* cCharacterEntityIF::RetKiller() const
+{
+    return m_pKiller ? reinterpret_cast<cGameBase*>(reinterpret_cast<char*>(m_pKiller) - 0x20) : 0;
+}
+
+// retail 8213F348 (no .pdata)
+const char* cCharacterEntityIF::RetName() const
+{
+    return "cCharacterEntityIF";
+}
+
+// retail 821571D0: script "Idle" (activates the agent at brain +0x118).
+void cCharacterEntityIF::Idle()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0x118));
+}
+
+// retail 821557A8: script "RetHeight" (float at +4 of the sub-object at +0xD0 of the +0x9D4 object).
+float cCharacterEntityIF::RetHeight()
+{
+    char* pObject = *reinterpret_cast<char**>(reinterpret_cast<unsigned char*>(this) + 0x9D4);
+    return *reinterpret_cast<float*>(*reinterpret_cast<char**>(pObject + 0xD0) + 4);
+}
+
+// retail 82157AD8: script "FaceAndPrimaryFire" (stores two values in the agent at brain +0x104, then activates it).
+void cCharacterEntityIF::FaceAndPrimaryFire(float fA, float fB)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x104);
+    *reinterpret_cast<float*>(pAgent + 0x78) = fA;
+    *reinterpret_cast<float*>(pAgent + 0x68) = fB;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 82157CC8: script "PlayFullBodyAnimation" (copies the staged params at +0xA68 into the +0x1430 sub-object and flags the full-body request).
+void cCharacterEntityIF::PlayFullBodyAnimation()
+{
+    unsigned char* pThis = reinterpret_cast<unsigned char*>(this);
+    pThis[0xA81] = 1;
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(pThis + 0x124);
+    unsigned char* pObj = reinterpret_cast<unsigned char*>(static_cast<cNonGameBase*>(pHost)) + 0x1430;
+    *reinterpret_cast<int*>(pObj + 0x14C) = *reinterpret_cast<int*>(pThis + 0xA68);
+    pObj[0x15C] = pThis[0xA78];
+    pObj[0x15D] = pThis[0xA79];
+    pObj[0x15E] = pThis[0xA7A];
+    pObj[0x15F] = pThis[0xA7B];
+    pObj[0x160] = pThis[0xA7C];
+    *reinterpret_cast<float*>(pObj + 0x150) = *reinterpret_cast<float*>(pThis + 0xA6C);
+    *reinterpret_cast<float*>(pObj + 0x154) = *reinterpret_cast<float*>(pThis + 0xA70);
+    *reinterpret_cast<float*>(pObj + 0x158) = *reinterpret_cast<float*>(pThis + 0xA74);
+    pObj[0x162] = pThis[0xA7E];
+    pObj[0x4A0] = (pObj[0x4A0] & 0x5F) | 0x80;
+}
+
+// retail 82157D50: script "StopFullBodyAnimation" (sets the 3-bit field at the top of +0x4A0 of the +0x124 sub-object to 1; clears +0xA81).
+void cCharacterEntityIF::StopFullBodyAnimation()
+{
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+    char* pObject = static_cast<char*>(static_cast<void*>(static_cast<cNonGameBase*>(pHost)));
+    unsigned char* pByte = reinterpret_cast<unsigned char*>(pObject + 0x1430 + 0x4A0);
+    *pByte = (*pByte & 0x1F) | 0x20;
+    *(reinterpret_cast<unsigned char*>(this) + 0xA81) = 0;
+}
+
+// retail 82158698: script "Circle" (stores a value and a flag in the agent at brain +0xDC, then activates it).
+void cCharacterEntityIF::Circle(float fValue, bool bFlag)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0xDC);
+    *reinterpret_cast<float*>(pAgent + 0xE8) = fValue;
+    *reinterpret_cast<bool*>(pAgent + 0xED) = bFlag;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 821586B0: script "BackAway" (stores a flag in the agent at brain +0xC8, then activates it).
+void cCharacterEntityIF::BackAway(bool bFlag)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0xC8);
+    *reinterpret_cast<bool*>(pAgent + 0xE0) = bFlag;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 821587E0: script "Brake" (stores a flag and a value in the agent at brain +0xCC, then activates it).
+void cCharacterEntityIF::Brake(bool bFlag, float fValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0xCC);
+    *reinterpret_cast<float*>(pAgent + 0x6C) = fValue;
+    *reinterpret_cast<bool*>(pAgent + 0x68) = bFlag;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 82158808: script "SetBreakTrafficLaws" (stores the flag at +0x9DC).
+void cCharacterEntityIF::SetBreakTrafficLaws(bool bFlag)
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0x9DC) = bFlag;
+}
+
+// retail 82158930: script "SetAdditionalDriveParrams" (sic; six values stored in the object at brain +0xEC).
+void cCharacterEntityIF::SetAdditionalDriveParrams(float f1, float f2, float f3, float f4, float f5, float f6)
+{
+    char* pObject = *reinterpret_cast<char**>(m_pCharacterBrain + 0xEC);
+    *reinterpret_cast<float*>(pObject + 0x138) = f1;
+    *reinterpret_cast<float*>(pObject + 0x13C) = f2;
+    *reinterpret_cast<float*>(pObject + 0x140) = f3;
+    *reinterpret_cast<float*>(pObject + 0x144) = f4;
+    *reinterpret_cast<float*>(pObject + 0x148) = f5;
+    *reinterpret_cast<float*>(pObject + 0x14C) = f6;
+}
+
+// retail 82158B98: script "UncrouchImmediately" (clears the byte at brain +0x7D).
+void cCharacterEntityIF::UncrouchImmediately()
+{
+    *(m_pCharacterBrain + 0x7D) = 0;
+}
+
+extern void sub_822DA100(char* pObject, int n1, int n2, int n3, int n4, int n5, void* pDefault); // retail 822DA100
+// retail 82159120: script "InflictHandToHandDamage" (forwards to 822DA100 on the +0x124 sub-object with the default at 835D9430).
+void cCharacterEntityIF::InflictHandToHandDamage(int n1, int n2, int n3, int n4, int n5)
+{
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+    char* pObject = static_cast<char*>(static_cast<void*>(static_cast<cNonGameBase*>(pHost)));
+    sub_822DA100(pObject + 0x1430, n1, n2, n3, n4, n5, reinterpret_cast<void*>(0x835D9430));
+}
+
+// retail 8213F8C0: script "SetCheckTargetAreaClear".
+void cCharacterEntityIF::SetCheckTargetAreaClear(bool bFlag)
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0xA99) = bFlag;
+}
+
+// retail 8213F8C8: script "SetCheckTargetPathClear".
+void cCharacterEntityIF::SetCheckTargetPathClear(bool bFlag)
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0xA9A) = bFlag;
+}
+
+// retail 8213F8D0: script "SetCheckTargetBlocked".
+void cCharacterEntityIF::SetCheckTargetBlocked(bool bFlag)
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0xA9B) = bFlag;
+}
+
+// retail 8213F8D8: script "IsCheckingTargetTooClose".
+bool cCharacterEntityIF::IsCheckingTargetTooClose()
+{
+    return *(reinterpret_cast<unsigned char*>(this) + 0xA98) != 0;
+}
+
+// retail 8213F8E0: script "IsCheckingTargetAreaClear".
+bool cCharacterEntityIF::IsCheckingTargetAreaClear()
+{
+    return *(reinterpret_cast<unsigned char*>(this) + 0xA99) != 0;
+}
+
+// retail 8213F8E8: script "IsCheckingTargetPathClear".
+bool cCharacterEntityIF::IsCheckingTargetPathClear()
+{
+    return *(reinterpret_cast<unsigned char*>(this) + 0xA9A) != 0;
+}
+
+// retail 8213F8F0: script "IsCheckingTargetBlocked".
+bool cCharacterEntityIF::IsCheckingTargetBlocked()
+{
+    return *(reinterpret_cast<unsigned char*>(this) + 0xA9B) != 0;
+}
+
+// retail 8213FBA8: script "SetGuardRadius".
+void cCharacterEntityIF::SetGuardRadius(float fRadius)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0xB30) = fRadius;
+}
+
+// retail 8213FCC0: script "SetMapStatus".
+void cCharacterEntityIF::SetMapStatus(int nStatus)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB88) = nStatus;
+}
+
+// retail 8213FE28: script "RetBossInfo".
+int cCharacterEntityIF::RetBossInfo()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xC68);
+}
+
+// retail 8213FE30: script "RetGuardBossInfo".
+int cCharacterEntityIF::RetGuardBossInfo()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xC6C);
+}
+
+// retail 82150DA0: script "SetGuardBossInfo".
+void cCharacterEntityIF::SetGuardBossInfo(int nInfo)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xC6C) = nInfo;
+}
+
+extern float g_f8207288C; // retail 8207288C (10.0f)
+extern float g_f8207094C; // retail 8207094C (3.0f)
+
+// retail 82150DA8 PROVISIONAL name: throttle timer at +0x144; fires at most once per 10 time units.
+bool cCharacterEntityIF::Unknown82150DA8()
+{
+    float* pTime = reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x144);
+    if (*pTime < g_f83071084 - g_f8207288C)
+    {
+        *pTime = g_f83071084;
+        return true;
+    }
+    return false;
+}
+
+// retail 82150DE0 PROVISIONAL name: as 82150DA8 on the timer at +0x140, only when the host byte +0x234B is <= 1.
+bool cCharacterEntityIF::Unknown82150DE0()
+{
+    char* pHostSub = *reinterpret_cast<char**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+    unsigned char* pHost = reinterpret_cast<unsigned char*>(pHostSub ? pHostSub - 0x20 : 0);
+    if (pHost[0x234B] <= 1)
+    {
+        float* pTime = reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x140);
+        if (*pTime < g_f83071084 - g_f8207288C)
+        {
+            *pTime = g_f83071084;
+            return true;
+        }
+    }
+    return false;
+}
+
+// retail 82150E38 PROVISIONAL name: throttle timer at +0x148; fires at most once per 3 time units.
+bool cCharacterEntityIF::Unknown82150E38()
+{
+    float* pTime = reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x148);
+    if (*pTime < g_f83071084 - g_f8207094C)
+    {
+        *pTime = g_f83071084;
+        return true;
+    }
+    return false;
+}
+
+extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable)
+
+// retail 82150E70 PROVISIONAL name: relinks the weak-reference node at +0x110 to the list at pTarget+0x24
+// (same shape as cTraversalParams::Unknown82165F20).
+void cCharacterEntityIF::Unknown82150E70(void* pTarget)
+{
+    char* pNew = pTarget ? (char*)pTarget + 0x20 : 0;
+    char* pNode = (char*)this + 0x110;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)(pNode + 0xC) = pNew;
+    if (pNew != 0)
+    {
+        char* pHead = pNew + 4;
+        *(char**)(pNode + 8) = pHead;
+        *(char**)(pNode + 4) = *(char**)(pHead + 4);
+        *(char**)(pHead + 4) = pNode;
+        *(char**)(*(char**)(pNode + 4) + 8) = pNode;
+    }
+}
+
+// retail 8213FCC8: script "RetMapStatus".
+int cCharacterEntityIF::RetMapStatus()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB88);
+}
+
+// retail 8213FDD8: script "SetShotsRemaining".
+void cCharacterEntityIF::SetShotsRemaining(int nShots)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB90) = nShots;
+}
+
+// retail 8213FDE0: script "RetShotsRemaining".
+int cCharacterEntityIF::RetShotsRemaining()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB90);
+}
+
+// retail 8213FD70: script "SetOneOffAnimsEnabled".
+void cCharacterEntityIF::SetOneOffAnimsEnabled(bool bEnabled)
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xB9C) = bEnabled;
+}
+
+// retail 8213FD68: script "RetOneOffAnimsEnabled".
+bool cCharacterEntityIF::RetOneOffAnimsEnabled()
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xB9C);
+}
+
+// retail 8213FDB8: script "SetIsAllowedToUsePedCrossings".
+void cCharacterEntityIF::SetIsAllowedToUsePedCrossings(bool bAllowed)
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xC05) = bAllowed;
+}
+
+// retail 8213FDB0: script "IsAllowedToUsePedCrossings".
+bool cCharacterEntityIF::IsAllowedToUsePedCrossings()
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xC05);
+}
+
+// retail 8213FDC8: script "SetApologiseLookAtEnabled".
+void cCharacterEntityIF::SetApologiseLookAtEnabled(bool bEnabled)
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xC04) = bEnabled;
+}
+
+// retail 8213FDC0: script "IsApologiseLookAtEnabled".
+bool cCharacterEntityIF::IsApologiseLookAtEnabled()
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xC04);
+}
+
+// retail 8213FD98: script "SetInterestingObjectReactionEnabled".
+void cCharacterEntityIF::SetInterestingObjectReactionEnabled(bool bEnabled)
+{
+    *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xC06) = bEnabled;
+}
+
+// retail 8213FD90: script "IsInterestingObjectReactionEnabled".
+bool cCharacterEntityIF::IsInterestingObjectReactionEnabled()
+{
+    return *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0xC06);
+}
+
+// retail 8213FD48: script "SetFriendlyFireTolerance".
+void cCharacterEntityIF::SetFriendlyFireTolerance(float fValue)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0xC70) = fValue;
+}
+
+// retail 8213FD58: script "RetFriendlyFireTolerance".
+float cCharacterEntityIF::RetFriendlyFireTolerance()
+{
+    return *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0xC70);
+}
+
+// retail 8213FD50: script "SetCombatFriendlyFireTolerance".
+void cCharacterEntityIF::SetCombatFriendlyFireTolerance(float fValue)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0xC74) = fValue;
+}
+
+// retail 8213FD60: script "RetCombatFriendlyFireTolerance".
+float cCharacterEntityIF::RetCombatFriendlyFireTolerance()
+{
+    return *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0xC74);
+}
+
+// retail 8214DD38: script "SetTriggerEventFlags".
+void cCharacterEntityIF::SetTriggerEventFlags(int nFlags)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xC08) = nFlags;
+}
+
+extern void sub_8214CC20(cCharacterEntityIF* pThis, int nA, int nB, int nC);   // speech request (retail 8214CC20)
+extern int g_n82BAAE84; // retail 82BAAE84
+
+// retail 8213FB68: script "IsSpeaking".
+bool cCharacterEntityIF::IsSpeaking()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) != 0;
+}
+
+// retail 8213FC80: script "SetGuardPosition".
+void cCharacterEntityIF::SetGuardPosition(Fun_Runtime::Vec3 vPos)
+{
+    float* p = reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0xB40);
+    p[0] = vPos.m_Vector.x;
+    p[1] = vPos.m_Vector.y;
+    p[2] = vPos.m_Vector.z;
+}
+
+// retail 8213FDE8: script "RetOwnedVehicle" (the +0xC4C pointer adjusted by -0x20, or null).
+char* cCharacterEntityIF::RetOwnedVehicle()
+{
+    char* p = *reinterpret_cast<char**>(reinterpret_cast<unsigned char*>(this) + 0xC4C);
+    return p ? p - 0x20 : 0;
+}
+
+// retail 8214D310: script "Speak" (only when the speech state at +0xB84 is below 1).
+void cCharacterEntityIF::Speak(int nId)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 1)
+        sub_8214CC20(this, nId, 1, 0);
+}
+
+// retail 8214D350: script "ShoutPain" (only when the speech state is below 4; the first argument is unused).
+void cCharacterEntityIF::ShoutPain(int nUnused, int nId)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 4)
+        sub_8214CC20(this, nId, 4, 0);
+}
+
+// retail 8214D370: script "ShoutPainAudio" (only when the speech state is below 4; the second argument is unused).
+void cCharacterEntityIF::ShoutPainAudio(int nA, int nUnused, int nB)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 4)
+        sub_8214CC20(this, nB, 4, nA);
+}
+
+// retail 8214D398: script "SpeakHeadshot" (only when the speech state is below 6; the first argument is unused).
+void cCharacterEntityIF::SpeakHeadshot(int nUnused, int nId)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 6)
+        sub_8214CC20(this, nId, 6, 0);
+}
+
+// retail 8214D3B8: script "SpeakHeadshotAudio" (only when the speech state is below 6; the second argument is unused).
+void cCharacterEntityIF::SpeakHeadshotAudio(int nA, int nUnused, int nB)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 6)
+        sub_8214CC20(this, nB, 6, nA);
+}
+
+// retail 8214D3E0: script "ShoutEnemyWarning" (only when the speech state is below 2; the first argument is unused).
+void cCharacterEntityIF::ShoutEnemyWarning(int nUnused, int nId)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 2)
+        sub_8214CC20(this, nId, 2, 0);
+}
+
+// retail 8214D400: script "ShoutEnemyWarningAudio" (only when the speech state is below 2; the second argument is unused).
+void cCharacterEntityIF::ShoutEnemyWarningAudio(int nA, int nUnused, int nB)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 2)
+        sub_8214CC20(this, nB, 2, nA);
+}
+
+// retail 8214D428: script "ShoutGrenadeWarning" (only when the speech state is below 3; the first argument is unused).
+void cCharacterEntityIF::ShoutGrenadeWarning(int nUnused, int nId)
+{
+    if (*reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xB84) < 3)
+        sub_8214CC20(this, nId, 3, 0);
+}
+
+// retail 8214DD40: script "RetTriggerEventFlag".
+bool cCharacterEntityIF::RetTriggerEventFlag(int nMask)
+{
+    return (nMask & *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0xC08)) != g_n82BAAE84;
+}
+
+// retail 8213F178: script "RetTeamSide".
+int cCharacterEntityIF::RetTeamSide()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0x114);
+}
+
+static inline unsigned char* HostObject(cCharacterEntityIF* pThis)
+{
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(pThis) + 0x124);
+    return reinterpret_cast<unsigned char*>(static_cast<cNonGameBase*>(pHost));
+}
+
+// retail 8213F018: script "RetFullHealth".
+float cCharacterEntityIF::RetFullHealth()
+{
+    unsigned char* p = HostObject(this);
+    return *reinterpret_cast<float*>(p + 0x198) * *reinterpret_cast<float*>(p + 0x194);
+}
+
+// retail 8213F048: script "IsCrouching".
+bool cCharacterEntityIF::IsCrouching()
+{
+    return (HostObject(this)[0x1430 + 0x490] & 1) != 0;
+}
+
+// retail 8213F070: script "RetCarriedObject".
+int cCharacterEntityIF::RetCarriedObject()
+{
+    return *reinterpret_cast<int*>(HostObject(this) + 0x1430 + 0x1A4);
+}
+
+// retail 8213F0D0: script "RetCharacterTarget". Tail-calls slot +0x20 of the object at host +0x1420.
+int cCharacterEntityIF::RetCharacterTarget()
+{
+    void* pObj = *reinterpret_cast<void**>(HostObject(this) + 0x1420);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x20 / 4](pObj);
+}
+
+// retail 821A0C48: script "RetTarget". Slot +0x1C of the object at host +0x1420.
+int cCharacterEntityIF::RetTarget()
+{
+    void* pObj = *reinterpret_cast<void**>(HostObject(this) + 0x1420);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x1C / 4](pObj);
+}
+
+// retail 821A0C70: script "RetVehicleSeatID". Byte at +0x153E of the unadjusted host (+0x155E of the object).
+unsigned char cCharacterEntityIF::RetVehicleSeatID()
+{
+    return HostObject(this)[0x155E];
+}
+
+// retail 82189A68: script "RetObjectTarget". Tail-calls slot +0x40 of the object at host +0x1420.
+int cCharacterEntityIF::RetObjectTarget()
+{
+    void* pObj = *reinterpret_cast<void**>(HostObject(this) + 0x1420);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x40 / 4](pObj);
+}
+
+// retail 82189A90: script "RetCombatTarget". Slot +0x4C of the same object.
+int cCharacterEntityIF::RetCombatTarget()
+{
+    void* pObj = *reinterpret_cast<void**>(HostObject(this) + 0x1420);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x4C / 4](pObj);
+}
+
+extern char sub_823577A0(void* pSub, void* pObj); // retail 823577A0, declared only
+
+// retail 82189AB8: script "IsEquipmentInInventory". Looks the item up in the +0x15F0 sub-object.
+bool cCharacterEntityIF::IsEquipmentInInventory(int nEquipment)
+{
+    return sub_823577A0(HostObject(this) + 0x15F0, reinterpret_cast<void*>(nEquipment)) != 0;
+}
+
+// retail 8213F0F8: script "RetCurrentPrimaryEquipment".
+int cCharacterEntityIF::RetCurrentPrimaryEquipment()
+{
+    return *reinterpret_cast<int*>(HostObject(this) + 0x1430 + 0x470);
+}
+
+// retail 8213F118: script "IsCurrentSecondaryEquipmentEquiped".
+bool cCharacterEntityIF::IsCurrentSecondaryEquipmentEquiped()
+{
+    return (HostObject(this)[0x1430 + 0x120] & 0x40) != 0;
+}
+
+// retail 8213F138: script "IsVehicleDriver".
+bool cCharacterEntityIF::IsVehicleDriver()
+{
+    unsigned char b = HostObject(this)[0x1430 + 0x121];
+    return (b & 0x10) && (b & 0x08);
+}
+
+// retail 8213F3E8: script "RetHeadDirection".
+Fun_Runtime::Vec3* cCharacterEntityIF::RetHeadDirection()
+{
+    return reinterpret_cast<Fun_Runtime::Vec3*>(*reinterpret_cast<unsigned char**>(reinterpret_cast<unsigned char*>(this) + 0x9D4) + 0x100);
+}
+
+// retail 8213F3F8: script "RetEyePosition".
+Fun_Runtime::Vec3* cCharacterEntityIF::RetEyePosition()
+{
+    return reinterpret_cast<Fun_Runtime::Vec3*>(*reinterpret_cast<unsigned char**>(reinterpret_cast<unsigned char*>(this) + 0x9D4) + 0x110);
+}
+
+// retail 82157AF0: script "PrimaryFire".
+void cCharacterEntityIF::PrimaryFire(float fValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x158);
+    *reinterpret_cast<float*>(pAgent + 0x68) = fValue;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 82157B00: script "SecondaryFire".
+void cCharacterEntityIF::SecondaryFire(float fValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x164);
+    *reinterpret_cast<float*>(pAgent + 0x68) = fValue;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 821587F8: script "Face".
+void cCharacterEntityIF::Face(float fValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x100);
+    *reinterpret_cast<float*>(pAgent + 0x68) = fValue;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 82157C08: script "PlayUpperBodyAnimation" (copies the staged params at +0xA34 into the +0x1430 sub-object and flags the upper-body request).
+void cCharacterEntityIF::PlayUpperBodyAnimation()
+{
+    unsigned char* pThis = reinterpret_cast<unsigned char*>(this);
+    pThis[0xA80] = 1;
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(pThis + 0x124);
+    unsigned char* pObj = reinterpret_cast<unsigned char*>(static_cast<cNonGameBase*>(pHost)) + 0x1430;
+    *reinterpret_cast<int*>(pObj + 0x180) = *reinterpret_cast<int*>(pThis + 0xA34);
+    pObj[0x190] = pThis[0xA44];
+    pObj[0x191] = pThis[0xA45];
+    pObj[0x192] = pThis[0xA46];
+    pObj[0x193] = pThis[0xA47];
+    pObj[0x194] = pThis[0xA48];
+    *reinterpret_cast<float*>(pObj + 0x184) = *reinterpret_cast<float*>(pThis + 0xA38);
+    *reinterpret_cast<float*>(pObj + 0x188) = *reinterpret_cast<float*>(pThis + 0xA3C);
+    *reinterpret_cast<float*>(pObj + 0x18C) = *reinterpret_cast<float*>(pThis + 0xA40);
+    pObj[0x196] = pThis[0xA4A];
+    pObj[0x4A0] = (pObj[0x4A0] & 0xE7) | 0x10;
+}
+
+// retail 82157C90: script "StopUpperBodyAnimation".
+void cCharacterEntityIF::StopUpperBodyAnimation()
+{
+    cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(reinterpret_cast<unsigned char*>(this) + 0x124);
+    char* pObject = static_cast<char*>(static_cast<void*>(static_cast<cNonGameBase*>(pHost)));
+    unsigned char* pByte = reinterpret_cast<unsigned char*>(pObject + 0x1430 + 0x4A0);
+    *pByte = (*pByte & 0xE7) | 0x08;
+    *(reinterpret_cast<unsigned char*>(this) + 0xA80) = 0;
+}
+
+// retail 82158978: script "SetNextTrafficInternalState".
+void cCharacterEntityIF::SetNextTrafficInternalState(int nState)
+{
+    *reinterpret_cast<int*>(*reinterpret_cast<char**>(m_pCharacterBrain + 0x170) + 0xC8) = nState;
+}
+
+// retail 82158988: script "RetTrafficInternalState".
+int cCharacterEntityIF::RetTrafficInternalState()
+{
+    return *reinterpret_cast<int*>(*reinterpret_cast<char**>(m_pCharacterBrain + 0x170) + 0xC4);
+}
+
+// retail 82158B68: script "DropImmediately".
+void cCharacterEntityIF::DropImmediately()
+{
+    *(m_pCharacterBrain + 0x7E) = 0;
+}
+
+// retail 82158B78: script "ExitVehicleImmediately".
+void cCharacterEntityIF::ExitVehicleImmediately()
+{
+    *(m_pCharacterBrain + 0x7F) = 0;
+}
+
+// retail 82158B88: script "CrouchImmediately".
+void cCharacterEntityIF::CrouchImmediately()
+{
+    *(m_pCharacterBrain + 0x7D) = 1;
+}
+
+// retail 8213F4D8: script "RetUpperbodyAnimationParams".
+void* cCharacterEntityIF::RetUpperbodyAnimationParams()
+{
+    return reinterpret_cast<unsigned char*>(this) + 0xA18;
+}
+
+// retail 8213F4E0: script "RetFullbodyAnimationParams".
+void* cCharacterEntityIF::RetFullbodyAnimationParams()
+{
+    return reinterpret_cast<unsigned char*>(this) + 0xA4C;
+}
+
+// retail 8213F4E8: script "IsPlayingUpperBodyAnimation".
+bool cCharacterEntityIF::IsPlayingUpperBodyAnimation()
+{
+    return *(reinterpret_cast<unsigned char*>(this) + 0xA80) != 0;
+}
+
+// retail 8213F4F0: script "IsPlayingFullBodyAnimation".
+bool cCharacterEntityIF::IsPlayingFullBodyAnimation()
+{
+    return *(reinterpret_cast<unsigned char*>(this) + 0xA81) != 0;
+}
+
+extern const float g_f8206F394; // retail 8206F394
+
+// retail 821584B0: script "SetCloseAttackStandingAttack1Anim" (fills one animation slot of the agent at brain +0xE0).
+void cCharacterEntityIF::SetCloseAttackStandingAttack1Anim(int nAnimID, float fA, float fB)
+{
+    unsigned char* pAgent = *reinterpret_cast<unsigned char**>(m_pCharacterBrain + 0xE0);
+    *reinterpret_cast<float*>(pAgent + 0x1B4) = fA;
+    *reinterpret_cast<int*>(pAgent + 0x100) = nAnimID;
+    *reinterpret_cast<float*>(pAgent + 0x1C4) = fB;
+    pAgent[0x110] = 0;
+    *reinterpret_cast<float*>(pAgent + 0x108) = g_f8206F394;
+    pAgent[0x114] = 1;
+    *reinterpret_cast<float*>(pAgent + 0x10C) = g_f8206F394;
+    pAgent[0x113] = 0;
+    pAgent[0x116] = 1;
+    pAgent[0x112] = 0;
+}
+
+// retail 821584F8: script "SetCloseAttackStandingAttack2Anim" (fills one animation slot of the agent at brain +0xE0).
+void cCharacterEntityIF::SetCloseAttackStandingAttack2Anim(int nAnimID, float fA, float fB)
+{
+    unsigned char* pAgent = *reinterpret_cast<unsigned char**>(m_pCharacterBrain + 0xE0);
+    *reinterpret_cast<float*>(pAgent + 0x1B8) = fA;
+    *reinterpret_cast<int*>(pAgent + 0x134) = nAnimID;
+    *reinterpret_cast<float*>(pAgent + 0x1C8) = fB;
+    pAgent[0x144] = 0;
+    *reinterpret_cast<float*>(pAgent + 0x13C) = g_f8206F394;
+    pAgent[0x148] = 1;
+    *reinterpret_cast<float*>(pAgent + 0x140) = g_f8206F394;
+    pAgent[0x147] = 0;
+    pAgent[0x14A] = 1;
+    pAgent[0x146] = 0;
+}
+
+// retail 82158540: script "SetCloseAttackRunningAnimationIDs" (fills one animation slot of the agent at brain +0xE0).
+void cCharacterEntityIF::SetCloseAttackRunningAnimationIDs(int nAnimID, float fA, float fB)
+{
+    unsigned char* pAgent = *reinterpret_cast<unsigned char**>(m_pCharacterBrain + 0xE0);
+    *reinterpret_cast<float*>(pAgent + 0x1BC) = fA;
+    *reinterpret_cast<int*>(pAgent + 0x168) = nAnimID;
+    *reinterpret_cast<float*>(pAgent + 0x1CC) = fB;
+    pAgent[0x178] = 0;
+    *reinterpret_cast<float*>(pAgent + 0x170) = g_f8206F394;
+    pAgent[0x17C] = 1;
+    *reinterpret_cast<float*>(pAgent + 0x174) = g_f8206F394;
+    pAgent[0x17B] = 0;
+    pAgent[0x17E] = 1;
+    pAgent[0x17A] = 0;
+}
+
+// retail 82158588: script "SetCloseAttackStompAnimationIDs" (fills one animation slot of the agent at brain +0xE0).
+void cCharacterEntityIF::SetCloseAttackStompAnimationIDs(int nAnimID, float fA, float fB)
+{
+    unsigned char* pAgent = *reinterpret_cast<unsigned char**>(m_pCharacterBrain + 0xE0);
+    *reinterpret_cast<float*>(pAgent + 0x1C0) = fA;
+    *reinterpret_cast<int*>(pAgent + 0x19C) = nAnimID;
+    *reinterpret_cast<float*>(pAgent + 0x1D0) = fB;
+    pAgent[0x1AC] = 0;
+    *reinterpret_cast<float*>(pAgent + 0x1A4) = g_f8206F394;
+    pAgent[0x1B0] = 1;
+    *reinterpret_cast<float*>(pAgent + 0x1A8) = g_f8206F394;
+    pAgent[0x1AF] = 0;
+    pAgent[0x1B2] = 1;
+    pAgent[0x1AE] = 0;
+}
+
+// retail 82157B10: script "Throw" (stores the value in the agent at brain +0x16C, then activates it).
+void cCharacterEntityIF::Throw(float fValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x16C);
+    *reinterpret_cast<float*>(pAgent + 0x68) = fValue;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 82157BF0: script "FullBodyAnimate" (stores a value and a flag in the agent at brain +0x114, then activates it).
+void cCharacterEntityIF::FullBodyAnimate(float fValue, bool bFlag)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x114);
+    *reinterpret_cast<float*>(pAgent + 0x68) = fValue;
+    *reinterpret_cast<bool*>(pAgent + 0x78) = bFlag;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 821584A0: script "CloseAttack" (stores the value in the agent at brain +0xE0, then activates it).
+void cCharacterEntityIF::CloseAttack(float fValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0xE0);
+    *reinterpret_cast<float*>(pAgent + 0x1D4) = fValue;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 821571E0: script "Reload" (stores the value in the agent at brain +0x160, then activates it).
+void cCharacterEntityIF::Reload(float fValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x160);
+    *reinterpret_cast<float*>(pAgent + 0x68) = fValue;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 821576E8: script "Follow" (stores two values in the agent at brain +0x10C, then activates it).
+void cCharacterEntityIF::Follow(float fA, float fB)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x10C);
+    *reinterpret_cast<float*>(pAgent + 0xD0) = fA;
+    *reinterpret_cast<float*>(pAgent + 0xD4) = fB;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 82158AE0: script "ChaseAndPrimaryFire" (stores the values in the agent at brain +0xD4, then activates it).
+void cCharacterEntityIF::ChaseAndPrimaryFire(int nUnused, float fValue, bool bFlag)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0xD4);
+    *reinterpret_cast<float*>(pAgent + 0xE0) = fValue;
+    *reinterpret_cast<bool*>(pAgent + 0xEC) = bFlag;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 82157778: script "IntelliFlee" (stores four values in the agent at brain +0x11C, then activates it).
+void cCharacterEntityIF::IntelliFlee(float f1, float f2, float f3, float f4)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x11C);
+    *reinterpret_cast<float*>(pAgent + 0xF0) = f1;
+    *reinterpret_cast<float*>(pAgent + 0xDC) = f1;
+    *reinterpret_cast<float*>(pAgent + 0xF4) = f2;
+    *reinterpret_cast<float*>(pAgent + 0xE0) = f2;
+    *reinterpret_cast<float*>(pAgent + 0xF8) = f3;
+    *reinterpret_cast<float*>(pAgent + 0xFC) = f4;
+    SetActiveAgent(reinterpret_cast<AI::cAgent*>(pAgent));
+}
+
+// retail 821577A0: script "ResetIntelliFleeTimeout" (agent at brain +0x11C; only when its state at +0x110 is 2).
+void cCharacterEntityIF::ResetIntelliFleeTimeout()
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x11C);
+    if (*reinterpret_cast<int*>(pAgent + 0x110) == 2)
+        *reinterpret_cast<float*>(pAgent + 0x100) = *reinterpret_cast<float*>(pAgent + 0xFC);
+}
+
+// retail 821577C0: script "SetIntelliFleeUpperBodyAnim" (stores flag and vector in the agent at brain +0x11C).
+void cCharacterEntityIF::SetIntelliFleeUpperBodyAnim(bool bFlag, Fun_Runtime::Vec3 vValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x11C);
+    *reinterpret_cast<int*>(pAgent + 0x104) = bFlag;
+    *reinterpret_cast<Fun_Runtime::Vec3*>(pAgent + 0x154) = vValue;
+}
+
+// retail 82157A18: script "SetWanderFleeUpperBodyAnim" (stores flag and vector in the agent at brain +0x180).
+void cCharacterEntityIF::SetWanderFleeUpperBodyAnim(bool bFlag, Fun_Runtime::Vec3 vValue)
+{
+    char* pAgent = *reinterpret_cast<char**>(m_pCharacterBrain + 0x180);
+    *reinterpret_cast<int*>(pAgent + 0x1C4) = bFlag;
+    *reinterpret_cast<Fun_Runtime::Vec3*>(pAgent + 0x1A0) = vValue;
+}
+
+// retail 82157D88: script "UpperBodyAnimateAndFace" (activates the agent at brain +0x178).
+void cCharacterEntityIF::UpperBodyAnimateAndFace()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0x178));
+}
+
+// retail 821583F8: script "StoreItem" (activates the agent at brain +0x168).
+void cCharacterEntityIF::StoreItem()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0x168));
+}
+
+// retail 82158408: script "PickUpItem" (activates the agent at brain +0x154).
+void cCharacterEntityIF::PickUpItem()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0x154));
+}
+
+// retail 82158418: script "PickUp" (activates the agent at brain +0x150).
+void cCharacterEntityIF::PickUp()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0x150));
+}
+
+// retail 82158428: script "Drop" (activates the agent at brain +0xF0).
+void cCharacterEntityIF::Drop()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0xF0));
+}
+
+// retail 82158438: script "Crouch" (activates the agent at brain +0xE4).
+void cCharacterEntityIF::Crouch()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0xE4));
+}
+
+// retail 82158448: script "Uncrouch" (activates the agent at brain +0x174).
+void cCharacterEntityIF::Uncrouch()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0x174));
+}
+
+// retail 82158490: script "ExitVehicle" (activates the agent at brain +0xFC).
+void cCharacterEntityIF::ExitVehicle()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0xFC));
+}
+
+// retail 82158AF8: script "ChaseAndReload" (activates the agent at brain +0xD8).
+void cCharacterEntityIF::ChaseAndReload()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0xD8));
+}
+
+// retail 82158B08: script "Intercept" (activates the agent at brain +0x120).
+void cCharacterEntityIF::Intercept()
+{
+    SetActiveAgent(*reinterpret_cast<AI::cAgent**>(m_pCharacterBrain + 0x120));
+}
+
+// retail 8213F448: script "RetViewingDistance" (field of the view point object).
+float cCharacterEntityIF::RetViewingDistance() const
+{
+    return *reinterpret_cast<float*>(m_pUnknown9D4 + 0xE8);
+}
+
+// retail 8213F458: script "RetThreatObjectViewingDistance" (field of the view point object).
+float cCharacterEntityIF::RetThreatObjectViewingDistance() const
+{
+    return *reinterpret_cast<float*>(m_pUnknown9D4 + 0xF0);
+}
+
+// retail 8213F468: script "RetHearingAcuteness" (field of the view point object).
+float cCharacterEntityIF::RetHearingAcuteness() const
+{
+    return *reinterpret_cast<float*>(m_pUnknown9D4 + 0xF4);
+}
+
+// retail 82155A60: script "SetViewingDistance" (field of the view point object).
+void cCharacterEntityIF::SetViewingDistance(float fValue)
+{
+    *reinterpret_cast<float*>(m_pUnknown9D4 + 0xE8) = fValue;
+}
+
+// retail 82155A70: script "SetPlayerViewingDistance" (field of the view point object).
+void cCharacterEntityIF::SetPlayerViewingDistance(float fValue)
+{
+    *reinterpret_cast<float*>(m_pUnknown9D4 + 0xEC) = fValue;
+}
+
+// retail 82155A80: script "SetThreatObjectViewingDistance" (field of the view point object).
+void cCharacterEntityIF::SetThreatObjectViewingDistance(float fValue)
+{
+    *reinterpret_cast<float*>(m_pUnknown9D4 + 0xF0) = fValue;
+}
+
+// retail 82155A90: script "SetHearingAcuteness" (field of the view point object).
+void cCharacterEntityIF::SetHearingAcuteness(float fValue)
+{
+    *reinterpret_cast<float*>(m_pUnknown9D4 + 0xF4) = fValue;
+}
+
+// retail 82158BA8: script "SetAiming" (byte at brain +0x7C).
+void cCharacterEntityIF::SetAiming(bool bAiming)
+{
+    m_pCharacterBrain[0x7C] = bAiming;
+}
+
+// retail 82159418: script "ClearRooftopPoint".
+void cCharacterEntityIF::ClearRooftopPoint(bool bClearInfo)
+{
+    m_bUnknownA88 = false;
+    if (bClearInfo)
+        m_pRooftopInfo = 0;
+}
+
+// retail 82159438: script "RetRooftopPoint".
+void* cCharacterEntityIF::RetRooftopPoint() const
+{
+    return m_pRooftopInfo;
+}
+
+extern cNonGameBase* sub_821540B0(void* pMem, GOM::cObjectPrototype* pProto); // retail 821540B0 (prototype constructor, unmodelled)
+
+// retail 8213F358 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCharacterEntityIF::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_821540B0(pMem, pProto);
+    return 0;
+}
+
+extern void sub_821A8A60(void* pObj, int nArg);   // retail 821A8A60, declared only
+extern void sub_821AC810(void* pObj, int nArg);   // retail 821AC810, declared only
+
+// retail 821588A0: forwards through vtable slot +0x54 of the object at (+0x9D8)->+0x170
+void cCharacterEntityIF::SetSpawnTrafficIDs(int nArg)
+{
+    void* pObj = *reinterpret_cast<void**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D8) + 0x170);
+    typedef void (*tSlot)(void*, int);
+    (*reinterpret_cast<tSlot**>(pObj))[0x54 / 4](pObj, nArg);
+}
+
+// retail 82158958
+void cCharacterEntityIF::SetDriveStyles(int nArg)
+{
+    sub_821A8A60(*reinterpret_cast<void**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D8) + 0xEC), nArg);
+}
+
+// retail 82158968
+void cCharacterEntityIF::SetTrafficInternalState(int nArg)
+{
+    char* pObj = *reinterpret_cast<char**>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D8) + 0x170);
+    *reinterpret_cast<int*>(pObj + 0xC4) = nArg;
+    sub_821AC810(pObj, nArg);
+}
+
+extern const float g_fConst_82072F74; // retail 82072F74
+
+// retail 8213F408: the +0x9D4 object's float at +0xE0, or a constant while the host's flag 0x10 (byte +0x1551) is set
+float cCharacterEntityIF::RetViewingAngle()
+{
+    char* pData = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D4);
+    char* pHost = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pData + 0x128) + 0x124);
+    pHost = pHost ? pHost - 0x20 : 0;
+    if (pHost[0x1551] & 0x10)
+        return g_fConst_82072F74;
+    return *reinterpret_cast<float*>(pData + 0xE0);
+}
+
+// retail 82157EB8: forwards through host vtable slot +0x4BC
+void cCharacterEntityIF::SetCharacterStateProfileFromID(int nArg)
+{
+    unsigned char* pHost = HostObject(this);
+    typedef void (*tSlot)(void*, int);
+    (*reinterpret_cast<tSlot**>(pHost))[0x4BC / 4](pHost, nArg);
+}
+
+// retail 821579C0: stores the position (w = 1.0) at +0x180 of the object held at (+0x9D8)->+0x180 and sets its state word +0x198 to 2
+void cCharacterEntityIF::SetWanderFleeAvoidPosition(Fun_Runtime::Vec3 vPosition) const
+{
+    char* pObj = *reinterpret_cast<char**>(*reinterpret_cast<char* const*>(reinterpret_cast<const char*>(this) + 0x9D8) + 0x180);
+    Fun_Runtime::Vec3 vStored(vPosition.X(), vPosition.Y(), vPosition.Z());
+    vStored.m_Vector.w = 1.0f;
+    *reinterpret_cast<Fun_Runtime::Vec3*>(pObj + 0x180) = vStored;
+    *reinterpret_cast<int*>(pObj + 0x198) = 2;
+}
+
+// retail 8213F4D0: tail-calls sub_82160698 with the +0x9D4 object
+bool cCharacterEntityIF::IsInViewCone(void* pHost)
+{
+    return sub_82160698(*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x9D4), pHost);
+}
+
+// retail 8213F4F8: the target stack is the member at +0x994
+void cCharacterEntityIF::AddTarget(cScriptHost* pTarget, unsigned int nFlags)
+{
+    reinterpret_cast<cAiTargetStack*>(reinterpret_cast<char*>(this) + 0x994)->AddTargetObject_821F2D50(pTarget, nFlags);
+}
+
+extern const float g_fConst_8207047C; // retail 8207047C
+extern void sub_821F29E0(void* pTargetStack); // retail 821F29E0 (cAiTargetStack tick)
+
+// retail 821557B8
+float cCharacterEntityIF::Unknown821557B8() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    const char* pObj = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x9D4) + 0xCC);
+    return *reinterpret_cast<const float*>(pObj + 4) * g_fConst_8207047C;
+}
+
+// retail 82158998
+bool cCharacterEntityIF::Unknown82158998() const
+{
+    const char* pComp = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x9D8);
+    return *reinterpret_cast<const int*>(pComp + 0x170) == *reinterpret_cast<const int*>(pComp + 0x90);
+}
+
+// retail 821594E8
+void cCharacterEntityIF::Unknown821594E8()
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<int*>(p + 0xA84) != 0 && p[0xA88] == 0)
+        *reinterpret_cast<int*>(p + 0xA84) = 0;
+    sub_821F29E0(p + 0x994);
+}
+
+extern void sub_82160940(void* pObj); // retail 82160940 (cMoveAgent: pops inactive entries)
+extern char cActionLink_Set_822D93D8(void* pBlock, void* pLinked, int nFlag); // retail 822D93D8
+
+// retail 82155598
+void cCharacterEntityIF::Unknown82155598()
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D4);
+    if (pObj[0x140] == 0)
+        return;
+    pObj[0x140] = 0;
+    if (*reinterpret_cast<int*>(pObj + 0x12C) != 0)
+        return;
+    sub_82160940(pObj);
+}
+
+// retail 82158B18
+void cCharacterEntityIF::Unknown82158B18(void* pLinked, int nFlag)
+{
+    (*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D8))[0x7F] = 1;
+    cActionLink_Set_822D93D8(HostObject(this) + 0x1430, pLinked, nFlag);
+}
+
+extern char cActionLink_Clear_822D9488(void* pBlock); // retail 822D9488
+
+// retail 82158B40
+void cCharacterEntityIF::Unknown82158B40()
+{
+    (*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x9D8))[0x7F] = 0;
+    cActionLink_Clear_822D9488(HostObject(this) + 0x1430);
+}
+
+// retail 82155688: when the component's two pointers match, true only for state 5..8 in the +0xC4 word of the +0x170 object
+bool cCharacterEntityIF::Unknown82155688() const
+{
+    const char* pComp = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x9D8);
+    const char* pA = *reinterpret_cast<const char* const*>(pComp + 0x170);
+    const char* pB = *reinterpret_cast<const char* const*>(pComp + 0x90);
+    if (pB != pA)
+        return true;
+    return (*reinterpret_cast<const unsigned*>(pA + 0xC4) - 5) <= 3;
+}
+
+// retail 82159F50
+void cCharacterEntityIF::Unknown82159F50(void** ppMission)
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (ppMission != 0)
+    {
+        *reinterpret_cast<void***>(p + 0xB4) = ppMission;
+        SetMission(reinterpret_cast<cMission*>(*ppMission));
+        return;
+    }
+    *reinterpret_cast<int*>(p + 0xA94) = 0;
+    p[0xA90] = 0;
+    *reinterpret_cast<int*>(p + 0xB4) = 0;
+}
+
+// retail 8213FE00 PROVISIONAL name: forwards to virtual 0xF8 of the host object.
+int cCharacterEntityIF::Unknown8213FE00()
+{
+    void* pHost = HostObject(this);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pHost))[0xF8 / 4](pHost);
+}
+
+// retail 8213F040 PROVISIONAL name
+unsigned char cCharacterEntityIF::Unknown8213F040() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x14C);
+}
+
+// retail 8213FDD0 PROVISIONAL name
+int cCharacterEntityIF::Unknown8213FDD0() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0xAE8);
+}
+
+// retail 8214CC18 PROVISIONAL name: setter for the word at +0xAE8
+void cCharacterEntityIF::Unknown8214CC18(int nValue)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0xAE8) = nValue;
+}
+
+// retail 8213FD28 PROVISIONAL name: c_str of the std::string at +0xAAC
+const char* cCharacterEntityIF::Unknown8213FD28() const
+{
+    const char* pString = reinterpret_cast<const char*>(this) + 0xAAC;
+    if (*reinterpret_cast<const unsigned int*>(pString + 0x18) >= 0x10)
+        return *reinterpret_cast<const char* const*>(pString + 4);
+    return pString + 4;
+}
+
+// retail 82155628 PROVISIONAL name: when the brain's +0x90 object is its +0x170 object, calls that object's vtable slot 0x4C
+void cCharacterEntityIF::Unknown82155628()
+{
+    char* pBrain = reinterpret_cast<char*>(m_pCharacterBrain);
+    char* pA = *reinterpret_cast<char**>(pBrain + 0x170);
+    if (*reinterpret_cast<char**>(pBrain + 0x90) != pA)
+        return;
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(pA))[0x4C / 4](pA);
+}
+
+// retail 82155650 PROVISIONAL name: true unless the +0x9D8 component's +0x90 and +0x170 pointers are equal; then true when ((+0x170)->+0x84)->+0xC0 is zero
+bool cCharacterEntityIF::Unknown82155650()
+{
+    char* pBrain = reinterpret_cast<char*>(m_pCharacterBrain);
+    char* pA = *reinterpret_cast<char**>(pBrain + 0x170);
+    char* pB = *reinterpret_cast<char**>(pBrain + 0x90);
+    if (pB != pA)
+        return true;
+    return *reinterpret_cast<int*>(*reinterpret_cast<char**>(pA + 0x84) + 0xC0) == 0;
+}
+
+// retail 8213FBB0 PROVISIONAL name: unlinks the weak-reference node at +0xB50 (+4 prev, +8 next, +0xC target) from its old target's list and
+// links it into the list at pTarget+0x24. The retail code builds a temporary node on the stack first.
+void cCharacterEntityIF::Unknown8213FBB0(void* pTarget)
+{
+    char* pNew = pTarget ? (char*)pTarget + 0x20 : 0;
+    char* pNode = (char*)this + 0xB50;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)(pNode + 0xC) = pNew;
+    if (pNew != 0)
+    {
+        char* pHead = pNew + 4;
+        *(char**)(pNode + 8) = pHead;
+        *(char**)(pNode + 4) = *(char**)(pHead + 4);
+        *(char**)(pHead + 4) = pNode;
+        *(char**)(*(char**)(pNode + 4) + 8) = pNode;
+    }
 }

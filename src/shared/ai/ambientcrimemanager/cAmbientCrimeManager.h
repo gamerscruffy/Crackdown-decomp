@@ -48,6 +48,9 @@ public:
     static cInstanceInfoVector ms_InstanceInfos;     // retail 82E03CA0 (push_back 821F98C0)
     static cInstanceList ms_Instances;               // retail 82E03CB0 (insert 821F9DC8)
     static cInstanceInfoList ms_EndedInstanceInfos;  // retail 82E03CBC (insert 821F9EA8, clear 821F9B40)
+    static unsigned int Unknown821F7070(); // retail 821F7070 PROVISIONAL name: number of registered types (ms_Types size)
+    static void Unknown821F7ED8(int nCount); // retail 821F7ED8 PROVISIONAL name: sets the number of records checked per call (82D33394)
+    static void Unknown821F91A0(int nIndex, int nValue); // retail 821F91A0 PROVISIONAL name: stores nValue at index nIndex of the table at 82D33370 (the per-type limit read by the instance check)
     static int ms_anUnknown82D30F84[9];              // retail 82D30F84, per m_nUnknown50: sum of live m_nUnknown40
     static int ms_nUnknown82D33398;                  // retail 82D33398, sum of live records' m_nUnknown40
     static int ms_nUnknown82D333A0;                  // retail 82D333A0, reset by RegisterNewInstance

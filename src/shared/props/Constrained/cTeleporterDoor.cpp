@@ -11,9 +11,12 @@
 class cTeleporterDoor
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 825336B8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825336C8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82533738
     // retail 82533898. Builds the class descriptor on first use: class ID 4130, size 0x930.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 825337B8 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825337C8 (no .pdata)
 };
 
@@ -167,4 +170,22 @@ void sub_82533430(char* pThis, char* pPlayer)
             }
         }
     }
+}
+
+// retail 825336B8 (no .pdata)
+const Fun_Runtime::cClass& cTeleporterDoor::RetClass() const
+{
+    return *g_pClass_cTeleporterDoor;
+}
+
+// retail 825336C8 (no .pdata)
+bool cTeleporterDoor::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTeleporterDoor->IsA(testClass);
+}
+
+// retail 825337B8 (no .pdata)
+const char* cTeleporterDoor::RetName() const
+{
+    return "cTeleporterDoor";
 }

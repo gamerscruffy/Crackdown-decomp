@@ -19,6 +19,7 @@ struct cLODClumpListChange // Burn: cTestRenderer::cLODClumpListChange, 8 bytes
 class cTestRenderer : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 8239F4D0 (non-virtual here: the base chain is unmodelled)
     void RemoveRenderable(cLODClump* pLODClump); // retail 823B50E0 (Burn name by behaviour)
     void RemoveLODClump(cLODClump* pLODClump);   // retail 823B5848 PROVISIONAL name (Burn's, next to RemoveRenderable): cGameBase::TermClump calls it
 

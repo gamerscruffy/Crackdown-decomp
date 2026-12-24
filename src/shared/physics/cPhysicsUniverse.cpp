@@ -8,6 +8,9 @@
 class cPhysicsUniverse
 {
 public:
+    const char* RetName() const; // retail 8247FDF0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8247FD08 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247FD18 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247FD88
     // retail 8248DBB8. Builds the class descriptor on first use: class ID 1534, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -19,6 +22,12 @@ Fun_Runtime::cClass* cPhysicsUniverse::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 769) Fun_Runtime::cClass(1534, "cPhysicsUniverse", 0x108);
     return s_pClass;
+}
+
+// retail 8247FDF0 (no .pdata)
+const char* cPhysicsUniverse::RetName() const
+{
+    return "cPhysicsUniverse";
 }
 
 // retail 82B2A958: static initialiser caching the class descriptor in 8309824C (PROVISIONAL name).
@@ -194,4 +203,16 @@ void cPhysicsUniverse::HandleAttributes(const RWS::CAttributePacket& attr)
     g_bUnknown82DE3EE2 = false;
     if (g_nUnknown82DE3EEC == 0)
         sub_8248E8A8(this);
+}
+
+// retail 8247FD08 (no .pdata)
+const Fun_Runtime::cClass& cPhysicsUniverse::RetClass() const
+{
+    return *g_pClass_cPhysicsUniverse;
+}
+
+// retail 8247FD18 (no .pdata)
+bool cPhysicsUniverse::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPhysicsUniverse->IsA(testClass);
 }

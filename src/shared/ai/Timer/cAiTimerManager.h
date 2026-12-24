@@ -17,6 +17,7 @@
 struct sAiTimer
 {
     sAiTimer(cScriptHost* pOwner, float fPeriod, bool bLooping); // retail 82171D80
+    sAiTimer(const sAiTimer& other); // retail 82172648 (copy: relinks m_pOwner)
     // retail 82171E78 PROVISIONAL name: counts down; posts AIE_TIMER_FINISHED to the owner when it runs out.
     void Update(float fDeltaTime);
 
@@ -32,6 +33,7 @@ struct sAiTimer
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pOwner;
 };
 
+class cScriptTypeRegistration;
 class cAiTimerManager : public cScriptHost, public Network::cNetRoleObject
 {
 public:
@@ -40,6 +42,10 @@ public:
 
     // retail 82171F70. Builds the class descriptor on first use: class ID 1014, size 0x88.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82144D70 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82144D80 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82144DF0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAB298 PROVISIONAL name. Declared only.
 
     // Script library functions (retail registration 82172018; no this, they use ms_pInstance).
     // retail 82172520: a new timer for pOwner, filed under its handle.

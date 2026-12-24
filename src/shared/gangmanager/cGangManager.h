@@ -62,9 +62,14 @@ public:
     void CreateGangs(); // retail 823CD678 PROVISIONAL name: creates the nine cGangInfo objects (cGangManager.cpp:229) and appends a relationship slot to every gang so far
 
     int RetZoneUnknown54At(sFloat3 vPosition) const; // retail 823CD7B8 PROVISIONAL name (callers: map icon code 823F0568, 82627D08, 8263F938...)
+    cGangInfo* RetGangInfoByID(int nID) const;                       // retail 823CD3F0 (script name)
     cGangInfo* RetGangInfoByName(const char* pName) const;           // retail 823CD400 (script name)
     cBossInfo* RetBossInfoByName(const char* pName) const;           // retail 823CD4A0 (script name)
     cBossInfo* RetNearestBossInfo(sFloat3 vPosition, unsigned int eGang);     // retail 823CD598 (script name)
+    int RetNumGangs();  // retail 821ABE40 (script name)
+    int RetNumBosses(); // retail 823C6728 (script name)
+    cBossInfo* RetBossInfoByID(int nID) const; // retail 823CD490 (script name; inline array at +0xD0)
+    static cGangManager* RetGangManager(); // retail 823CD740 (script name)
     cGangInfo* RetGangInControl(sFloat3 vPosition) const;            // retail 823CD750 (script name)
 
     // Capacities are what fits between the two lists and the end of the object.

@@ -22,6 +22,9 @@ struct sTracer
 class cTracers
 {
 public:
+    const char* RetName() const; // retail 825B6968 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825B6880 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825B6890 (non-virtual here)
     // retail 825B6F48. Non-virtual here: the base chain is not declared.
     void HandleAttributes(const RWS::CAttributePacket& attr);
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825B6900
@@ -35,6 +38,12 @@ Fun_Runtime::cClass* cTracers::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 55) Fun_Runtime::cClass(129405, "cTracers", 0x1C0);
     return s_pClass;
+}
+
+// retail 825B6968 (no .pdata)
+const char* cTracers::RetName() const
+{
+    return "cTracers";
 }
 
 // retail 82B40100: static initialiser caching the class descriptor in 83194DCC (PROVISIONAL name).
@@ -127,4 +136,16 @@ void cTracers::AllocTracer(void* pUnused, sTracer** ppOut)
     *ppOut = pTracer;
     if (pTracer)
         ((std::vector<sTracer*>*)(pInst + 0x104))->push_back(pTracer);
+}
+
+// retail 825B6880 (no .pdata)
+const Fun_Runtime::cClass& cTracers::RetClass() const
+{
+    return *g_pClass_cTracers;
+}
+
+// retail 825B6890 (no .pdata)
+bool cTracers::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTracers->IsA(testClass);
 }

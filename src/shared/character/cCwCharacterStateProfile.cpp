@@ -10,8 +10,15 @@ extern void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, co
 class cCwCharacterStateProfile
 {
 public:
+    const char* RetName() const; // retail 82297658 (non-virtual here: the base chain is unmodelled)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8229DA68 (non-virtual here: the base chain is unmodelled)
 };
+
+// retail 82297658 (no .pdata)
+const char* cCwCharacterStateProfile::RetName() const
+{
+    return "cCwCharacterStateProfile";
+}
 
 // retail 8229DA68. Attribute 0 names the profile and links its "return me" message; 2..46 fill +0x100..+0x1B0.
 void cCwCharacterStateProfile::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -200,4 +207,12 @@ void Dtor_8229D9D8(void* pThis)
     sub_82710028(p + 0x1d0);
     sub_8213BFF8(p + 0x1b4, 1, 0);
     sub_82398E60(pThis);
+}
+
+// retail 8229E550 (no .pdata): if *pQuery equals the id at +0x1B8, stores the base object (this-0x18) into pQuery[1]
+void cCwCharacterStateProfile_MatchId_8229E550(char* pThis, int* pQuery)
+{
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x1B8))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }

@@ -111,3 +111,21 @@ void cGameOptionsStore::SetPreference894(int nValue)
         Refresh();
     }
 }
+
+// retail 8265DD88 (PROVISIONAL name): keeps the XL preference's character-model id (+0x624+0xA0) valid; if no
+// sCharacterModel (stride 0x40, id at +0, flag byte at +0x3C) has that id with the flag set, falls back to the first model's id.
+// RetCharacterModels returns std::vector<sCharacterModel>& (proxy at +0, begin +4, end +8); declared raw here.
+extern char* RetCharacterModels(); // retail: gamemanager/cGameManager.cpp
+void sub_8265DD88()
+{
+    char* pPref = XL_SingletonInstance_821FA3D8() + 0x624;
+    char* pIt = *(char**)(RetCharacterModels() + 4);
+    while (pIt != *(char**)(RetCharacterModels() + 8))
+    {
+        if (*(int*)pIt == *(int*)(pPref + 0xA0) && *(unsigned char*)(pIt + 0x3C) != 0)
+            return;
+        pIt += 0x40;
+    }
+    pIt = *(char**)(RetCharacterModels() + 4);
+    *(int*)(pPref + 0xA0) = *(int*)pIt;
+}

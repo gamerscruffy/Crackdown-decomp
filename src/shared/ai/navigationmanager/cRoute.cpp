@@ -69,3 +69,44 @@ unsigned char cRoute_Load_821C6560(char* pThis, cAIFileIO* pFile)
     delete[] pName;
     return g_bRouteLoadResult_82BAAA44;
 }
+
+// retail 821BEE48 (no .pdata)
+const Fun_Runtime::cClass& cRoute::RetClass() const
+{
+    return *g_pClass_cRoute;
+}
+
+// retail 821BEE58 (no .pdata)
+bool cRoute::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cRoute->IsA(testClass);
+}
+
+// retail 821BEEC8
+const cScriptTypeRegistration* cRoute::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 821BEEF8: script "RetForwardDirection". Byte at +0x21.
+unsigned char cRoute::RetForwardDirection() const
+{
+    return reinterpret_cast<const unsigned char*>(this)[0x21];
+}
+
+// retail 821BEF00: script "RetNumberOfObjects".
+int cRoute::RetNumberOfObjects() const
+{
+    if (m_Objects.begin() == 0) // never-allocated vector
+        return 0;
+    return m_Objects.end() - m_Objects.begin();
+}
+
+// retail 821BEED8
+const char* cRoute::Unknown821BEED8() const
+{
+    const unsigned char* pStr = reinterpret_cast<const unsigned char*>(this) + 0x24;
+    if (*reinterpret_cast<const unsigned*>(pStr + 0x18) >= 0x10)
+        return *reinterpret_cast<const char* const*>(pStr + 4);
+    return reinterpret_cast<const char*>(pStr + 4);
+}

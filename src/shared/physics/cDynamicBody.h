@@ -14,6 +14,7 @@ namespace RWS { class CAttributeHandler; class CAttributePacket; }
 
 extern int g_nDefaultSurface82C626B0; // retail 82C626B0 (PROVISIONAL)
 
+class cScriptTypeRegistration;
 class cDynamicBody : public cUnmodelledVirtuals<0x3A8 / 4>
 {
 public:
@@ -21,7 +22,18 @@ public:
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82488CD8 (non-virtual here: the base chain is unmodelled)
     // retail 82484738. Builds the class descriptor on first use: class ID 1605, size 0x480.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 8247FE00 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247FE10 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8247FF08 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62798 PROVISIONAL name. Declared only.
+    float Unknown82297810() const; // retail 82297810 PROVISIONAL name: returns a float constant
+    const char* RetName() const; // retail 82297820 (non-virtual here)
+    int Unknown82297830() const; // retail 82297830 PROVISIONAL name: reads the int at +0x330
+    int Unknown82297840() const; // retail 82297840 PROVISIONAL name: reads the int at +0x334
+    void Unknown82297838(int nValue); // retail 82297838 PROVISIONAL name: writes the int at +0x330
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247FEE8 (no .pdata)
+    bool RetIsOnFire() const; // retail 8247FF18: script "RetIsOnFire"; byte at +0x2E1
+    float RetMass() const;    // retail 8247FF20: script "RetMass"; tail-calls vtable slot +0x16C
 
     // Target queries registered as script methods by 824847E0 (retail's script names). The by-value forms are the script
     // wrappers; the by-reference forms call the virtuals at the noted slots.

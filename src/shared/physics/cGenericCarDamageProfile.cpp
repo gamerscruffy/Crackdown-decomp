@@ -7,6 +7,12 @@
 
 extern Fun_Runtime::cClass* g_pClass_cProp; // retail 830A771C (cProp.cpp)
 
+// retail 824B2528 (no .pdata)
+const char* cGenericCarDamageProfile::RetName() const
+{
+    return "cGenericCarDamageProfile";
+}
+
 // retail 82B2B6C8: static initialiser registering the class with the RWS class factory (object 8309E1D7).
 RWS_REGISTERCLASS(cGenericCarDamageProfile, 0x5C);
 

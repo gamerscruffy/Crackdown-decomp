@@ -14,6 +14,10 @@
 class cSpawnPoint
 {
 public:
+    void Unknown82130500(); // retail 82130500 PROVISIONAL name: clears the byte at +0
+    void Unknown82130510(); // retail 82130510 PROVISIONAL name: sets the byte at +0
+    const Fun_Runtime::cClass& RetClass() const; // retail 82130520 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82130530 (non-virtual here)
     // retail 821330F8. Builds the class descriptor on first use: class ID 381427, size 0x50.
     static Fun_Runtime::cClass* StaticCreateClass();
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821331A8
@@ -361,4 +365,28 @@ void cSpawnPoint::HandleAttributes(const RWS::CAttributePacket& attr)
     }
     else if (g_bRegisterGameDamageProfiles)
         sub_82137120(g_pUnknown82DE2340, this);
+}
+
+// retail 82130520 (no .pdata)
+const Fun_Runtime::cClass& cSpawnPoint::RetClass() const
+{
+    return *g_pClass_cSpawnPoint;
+}
+
+// retail 82130530 (no .pdata)
+bool cSpawnPoint::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSpawnPoint->IsA(testClass);
+}
+
+// retail 82130500: clears the byte at +0
+void cSpawnPoint::Unknown82130500()
+{
+    *(char*)this = 0;
+}
+
+// retail 82130510: sets the byte at +0
+void cSpawnPoint::Unknown82130510()
+{
+    *(char*)this = 1;
 }

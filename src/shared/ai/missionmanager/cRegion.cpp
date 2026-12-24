@@ -33,3 +33,58 @@ void cRegion::RemoveDataFromRegion(int nType, const char* pName)
         }
     }
 }
+
+extern char* g_pUnknown82DE2368; // retail 82DE2368 (cAiManager instance)
+
+// retail 82204EA0 PROVISIONAL name: picks a random entry of the nType data list with the AI manager's LCG (state +0x23C, 15 bits
+// from the top; +0x240 is cleared) and returns its text. The list must not be empty (retail traps on a zero count).
+const char* cRegion::Unknown82204EA0(int nType)
+{
+    unsigned int nCount = (unsigned int)m_Data[nType].size();
+    char* pAi = g_pUnknown82DE2368;
+    unsigned int nSeed = *reinterpret_cast<unsigned int*>(pAi + 0x23C);
+    *reinterpret_cast<int*>(pAi + 0x240) = 0;
+    nSeed = nSeed * 0x41C64E6D + 0x3039;
+    unsigned int nRand = (nSeed >> 16) & 0x7FFF;
+    *reinterpret_cast<unsigned int*>(pAi + 0x23C) = nSeed;
+    return m_Data[nType][nRand % nCount].c_str();
+}
+
+// retail 821FF090 (no .pdata)
+const Fun_Runtime::cClass& cRegion::RetClass() const
+{
+    return *g_pClass_cRegion;
+}
+
+// retail 821FF0A0 (no .pdata)
+bool cRegion::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cRegion->IsA(testClass);
+}
+
+// retail 821FF110
+const cScriptTypeRegistration* cRegion::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 821FF120: increments the word at +0x24
+void cRegion::Unknown821FF120()
+{
+    *(int*)((char*)this + 0x24) += 1;
+}
+
+// retail 821FF140 PROVISIONAL name
+int cRegion::Unknown821FF140() const
+{
+    const int* pList = reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x58);
+    if (pList[1] == 0)
+        return 0;
+    return (pList[2] - pList[1]) >> 2;
+}
+
+// retail 821FF130: decrements the word at +0x24
+void cRegion::Unknown821FF130()
+{
+    *(int*)((char*)this + 0x24) -= 1;
+}

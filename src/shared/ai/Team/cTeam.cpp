@@ -701,6 +701,19 @@ cMemberInfo* cTeam::FindMemberInfo(cGameBase* pEntity)
     return 0;
 }
 
+// retail 8216F4A8 (no .pdata) PROVISIONAL name
+cEnemyInfo* cTeam::Unknown8216F4A8(unsigned int nStatus)
+{
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        if ((*it)->m_nStatus == nStatus)
+        {
+            return *it;
+        }
+    }
+    return 0;
+}
+
 void cTeam::UnassignAllEnemies()
 {
     for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
@@ -1132,4 +1145,165 @@ void cTeam::ReleaseOwnedVehicle()
         m_pVehiclePickedUpSubscription = Unsubscribe(m_pVehiclePickedUpSubscription);
     }
     m_pOwnedVehicle = (cGameBase*)0;
+}
+
+// retail 82148FC8 (no .pdata)
+const Fun_Runtime::cClass& cTeam::RetClass() const
+{
+    return *g_pClass_cTeam;
+}
+
+// retail 82148FD8 (no .pdata)
+bool cTeam::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTeam->IsA(testClass);
+}
+
+// retail 82149048
+const cScriptTypeRegistration* cTeam::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// Relationship lookup shared by the three script methods below: m_nTeamSide at +0x1C is really a table of ints
+// indexed by (entity+0x114)->+0x64 + 0x44. Returns 0 when either is missing.
+static inline int RelationshipOf(int nTable, cCharacterEntityIF* pEntity)
+{
+    const unsigned char* pSide = *reinterpret_cast<unsigned char* const*>(reinterpret_cast<unsigned char*>(pEntity) + 0x114);
+    if (!pSide)
+        return 0;
+    return reinterpret_cast<const int*>(nTable)[*reinterpret_cast<const int*>(pSide + 0x64) + 0x44];
+}
+
+// retail 8216D8B0: script "IsEnemy".
+bool cTeam::IsEnemy(cCharacterEntityIF* pEntity)
+{
+    if (!m_nTeamSide)
+        return false;
+    return RelationshipOf(m_nTeamSide, pEntity) == -1;
+}
+
+// retail 8216D910: script "IsFriend".
+bool cTeam::IsFriend(cCharacterEntityIF* pEntity)
+{
+    if (!m_nTeamSide)
+        return false;
+    return RelationshipOf(m_nTeamSide, pEntity) == 1;
+}
+
+// retail 8216D970: script "RetRelationship".
+int cTeam::RetRelationship(cCharacterEntityIF* pEntity)
+{
+    if (!m_nTeamSide)
+        return 0;
+    return RelationshipOf(m_nTeamSide, pEntity);
+}
+
+// Member entity (cGameBase*) -> character entity: the cNonGameBase sub-object sits 0x20 into it (null-safe).
+static inline unsigned char* MemberCharacter(cMemberInfo* pMember)
+{
+    unsigned char* p = reinterpret_cast<unsigned char*>(static_cast<cGameBase*>(pMember->m_pEntity));
+    return p ? p - 0x20 : 0;
+}
+
+// Character -> script host object (+0x124 host, adjusted by -0x20, null-safe).
+static inline unsigned char* MemberHost(unsigned char* pCharacter)
+{
+    unsigned char* p = *reinterpret_cast<unsigned char**>(pCharacter + 0x124);
+    return p ? p - 0x20 : 0;
+}
+
+// retail 8216DB70: script "RetVehicle". First member whose host has a vehicle (+0x15CC).
+char* cTeam::RetVehicle()
+{
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        unsigned char* pHost = MemberHost(MemberCharacter(*it));
+        if (*reinterpret_cast<int*>(pHost + 0x15CC) != 0)
+            return *reinterpret_cast<char**>(pHost + 0x15CC);
+    }
+    return 0;
+}
+
+// retail 8216DBE8: script "IsAnyoneInVehicle". Bit 0x10 of host byte +0x1551.
+bool cTeam::IsAnyoneInVehicle()
+{
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        if ((MemberHost(MemberCharacter(*it))[0x1551] & 0x10) != 0)
+            return true;
+    }
+    return false;
+}
+
+// retail 8216DC50: script "IsEveryoneInVehicle". False for an empty team.
+bool cTeam::IsEveryoneInVehicle()
+{
+    if (m_Members.begin() == m_Members.end())
+        return false;
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        if ((MemberHost(MemberCharacter(*it))[0x1551] & 0x10) == 0)
+            return false;
+    }
+    return true;
+}
+
+// retail 8216DCD8: script "RetDriver". First member in a vehicle whose driver bit (0x08) is set.
+cCharacterEntityIF* cTeam::RetDriver()
+{
+    for (cMemberInfo** it = m_Members.begin(); it != m_Members.end(); ++it)
+    {
+        unsigned char* pCharacter = MemberCharacter(*it);
+        unsigned char nFlags = MemberHost(pCharacter)[0x1551];
+        if ((nFlags & 0x10) != 0 && (nFlags & 0x08) != 0)
+            return reinterpret_cast<cCharacterEntityIF*>(pCharacter);
+    }
+    return 0;
+}
+
+// retail 8216E638: script "RetClosestEnemyWithStatus". Entity pointer is the cNonGameBase sub-object, adjusted by -0x20.
+cCharacterEntityIF* cTeam::RetClosestEnemyWithStatus(int nStatus, Fun_Runtime::Vec3 vPosition)
+{
+    unsigned char* pClosest = 0;
+    float fClosestDistanceSq = FLT_MAX;
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        cEnemyInfo* pInfo = *it;
+        if ((int)pInfo->m_nStatus != nStatus)
+            continue;
+        float fDX = vPosition.X() - pInfo->m_LastKnownPosition[0];
+        float fDY = vPosition.Y() - pInfo->m_LastKnownPosition[1];
+        float fDZ = vPosition.Z() - pInfo->m_LastKnownPosition[2];
+        float fDistanceSq = fDY * fDY + fDZ * fDZ + fDX * fDX;
+        if (fDistanceSq < fClosestDistanceSq)
+        {
+            fClosestDistanceSq = fDistanceSq;
+            unsigned char* pEntity = reinterpret_cast<unsigned char*>(static_cast<cGameBase*>(pInfo->m_pEntity));
+            pClosest = pEntity ? pEntity - 0x20 : 0;
+        }
+    }
+    return reinterpret_cast<cCharacterEntityIF*>(pClosest);
+}
+
+// retail 8216E6D0: script "RetClosestEnemyToPosition".
+cCharacterEntityIF* cTeam::RetClosestEnemyToPosition(Fun_Runtime::Vec3 vPosition)
+{
+    unsigned char* pClosest = 0;
+    float fClosestDistanceSq = FLT_MAX;
+    for (cEnemyInfo** it = m_Enemies.begin(); it != m_Enemies.end(); ++it)
+    {
+        cEnemyInfo* pInfo = *it;
+        float fDX = vPosition.X() - pInfo->m_LastKnownPosition[0];
+        float fDY = vPosition.Y() - pInfo->m_LastKnownPosition[1];
+        float fDZ = vPosition.Z() - pInfo->m_LastKnownPosition[2];
+        float fDistanceSq = fDY * fDY + fDZ * fDZ + fDX * fDX;
+        if (fDistanceSq < fClosestDistanceSq)
+        {
+            fClosestDistanceSq = fDistanceSq;
+            unsigned char* pEntity = reinterpret_cast<unsigned char*>(static_cast<cGameBase*>(pInfo->m_pEntity));
+            pClosest = pEntity ? pEntity - 0x20 : 0;
+        }
+    }
+    return reinterpret_cast<cCharacterEntityIF*>(pClosest);
 }

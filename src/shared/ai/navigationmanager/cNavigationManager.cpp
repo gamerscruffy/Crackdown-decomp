@@ -6,13 +6,22 @@
 #include "fundamental/cString.h"
 #include "fundamental/Vector.h"
 
+class cScriptTypeRegistration;
 class cNavigationManager
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 821BFE20 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821BFE30 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 821BFEA0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAC8B8 PROVISIONAL name. Declared only.
     // retail 821C2258. Builds the class descriptor on first use: class ID 1013, size 0x150.
     static Fun_Runtime::cClass* StaticCreateClass();
     void LoadGraphFile(const char* pFileName, int nResourceId, unsigned char bPrimary); // retail 821C2C00 (PROVISIONAL name)
     static int SetStreetEnabled(Fun_Runtime::Vec3 vecPosition, bool bEnabled); // retail 821C4058 (script "SetStreetEnabled")
+    static void RetRouteIndex(int nArg); // retail 821C4008 (script)
+    static void LoadAllRoutes(int nArg); // retail 821C4020 (script)
+    static void LoadGraphFileScript(const char* pFileName, int nResourceId, unsigned char bPrimary); // retail 821C4038 (script wrapper, PROVISIONAL name)
+    static void SetCacheRouteSize(int nArg); // retail 821C40F8 (script)
 };
 
 Fun_Runtime::cClass* cNavigationManager::StaticCreateClass()
@@ -81,6 +90,34 @@ int cNavigationManager::SetStreetEnabled(Fun_Runtime::Vec3 vecPosition, bool bEn
     return 0;
 }
 
+extern void sub_821C3668(void* pNav, int nArg);  // retail 821C3668, declared only
+extern void sub_821C3818(void* pNav, int nArg);  // retail 821C3818, declared only
+extern void sub_VecHelper_821C40F8(void* pVec, int nArg); // retail tail-call target of 821C40F8 (std::vector helper), declared only
+
+// retail 821C4008
+void cNavigationManager::RetRouteIndex(int nArg)
+{
+    sub_821C3668(*reinterpret_cast<void**>(g_pUnknown82DE2368 + 0x158), nArg);
+}
+
+// retail 821C4020
+void cNavigationManager::LoadAllRoutes(int nArg)
+{
+    sub_821C3818(*reinterpret_cast<void**>(g_pUnknown82DE2368 + 0x158), nArg);
+}
+
+// retail 821C4038 (PROVISIONAL name): forwards to the manager held at aiManager + 0x158
+void cNavigationManager::LoadGraphFileScript(const char* pFileName, int nResourceId, unsigned char bPrimary)
+{
+    reinterpret_cast<cNavigationManager*>(*reinterpret_cast<void**>(g_pUnknown82DE2368 + 0x158))->LoadGraphFile(pFileName, nResourceId, bPrimary);
+}
+
+// retail 821C40F8
+void cNavigationManager::SetCacheRouteSize(int nArg)
+{
+    sub_VecHelper_821C40F8(*reinterpret_cast<char**>(g_pUnknown82DE2368 + 0x158) + 0x40, nArg);
+}
+
 // retail 821C2C00 - PROVISIONAL name: builds the path "D:\<pFileName>", creates a 0x118-byte graph object, loads it from that file and appends it to the manager's graph array (end pointer at +0x20); when bPrimary is set it also becomes the primary graph (+0x50). The graph's first two words receive a resource handle and its lookup result.
 void cNavigationManager::LoadGraphFile(const char* pFileName, int nResourceId, unsigned char bPrimary)
 {
@@ -132,6 +169,15 @@ void AI_cNavigationManager_ReleaseDefault_821C47A0(void* pThis)
     sub_8213BFF8(aStr, 1, 0);
     if (pObj != 0 && *(int*)((char*)pObj + 0x14) != 1)
         sub_821EA660(pObj);
+}
+
+extern char* g_pUnknown82DE2368; // cAiManager instance
+extern void sub_821C3B78(void* pNavManager, void* pArg); // retail 821C3B78 (patrol loader: builds "_patrol" names)
+
+// retail 821C4110 - PROVISIONAL name: forwards its argument to 821C3B78 on the navigation manager (cAiManager +0x158)
+void AI_cNavigationManager_Unknown_821C4110(void* pArg)
+{
+    sub_821C3B78(*(void**)(g_pUnknown82DE2368 + 0x158), pArg);
 }
 
 extern void sub_8213C1C0(void* pDst, void* pSrc, int nPos, int nCount); // std::string::assign(substr)
@@ -579,4 +625,22 @@ char* AI_cNavigationManager_Construct_821C2608(char* pThis)
     *(char**)(pThis + 0x140) = pOther ? sub_821EAA70(pOther) : (char*)pNull;
     g_n82D33368 = 100;
     return pThis;
+}
+
+// retail 821BFE20 (no .pdata)
+const Fun_Runtime::cClass& cNavigationManager::RetClass() const
+{
+    return *g_pClass_cNavigationManager;
+}
+
+// retail 821BFE30 (no .pdata)
+bool cNavigationManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cNavigationManager->IsA(testClass);
+}
+
+// retail 821BFEA0
+const cScriptTypeRegistration* cNavigationManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
 }

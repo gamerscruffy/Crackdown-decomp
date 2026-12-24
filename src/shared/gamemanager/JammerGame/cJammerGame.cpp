@@ -33,6 +33,13 @@ Fun_Runtime::RetVal cJammerGame::Term()
     return Fun_Runtime::Ret_OK;
 }
 
+// retail 8238DCE8 (vtable +0x10C)
+void cJammerGame::Virtual_10C()
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0x1DB) = 1;
+    cGameManager::Virtual_10C();
+}
+
 extern void* g_pUnknown82DE267C;                 // retail 82DE267C (object manager instance)
 extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.cpp)
 extern char* sub_8213BD68(void* pMgr, Fun_Runtime::cClass* pClass); // returns object with vector begin at +4, end at +8
@@ -78,6 +85,24 @@ GOM_REGISTER_SPAWNABLE(cJammerGame);
 
 // retail 82B204C0: cJammerGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cJammerGame_cGameManager(*cJammerGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+// retail 82387D38 (no .pdata)
+const Fun_Runtime::cClass& cJammerGame::RetClass() const
+{
+    return *g_pClass_cJammerGame;
+}
+
+// retail 82387D48 (no .pdata)
+bool cJammerGame::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cJammerGame->IsA(testClass);
+}
+
+// retail 82387E38 (no .pdata)
+const char* cJammerGame::RetName() const
+{
+    return "cJammerGame";
+}
 
 // retail 82387E48
 cNonGameBase* cJammerGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)

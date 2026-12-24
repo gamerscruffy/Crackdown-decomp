@@ -6,8 +6,11 @@
 class cCWAnimationProfile
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 822484E0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822484F0 (non-virtual here)
     cCWAnimationProfile(const RWS::CAttributePacket& attr); // retail 82248680
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82248560
+    const char* RetName() const; // retail 822485C8 (no .pdata; non-virtual here)
     // retail 822485D8. Builds the class descriptor on first use: class ID 12743, size 0x13C.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -111,4 +114,22 @@ cCWAnimationProfile::cCWAnimationProfile(const RWS::CAttributePacket& attr)
     *(void**)(p + 0x130) = Vtbl_82084DE4;
     *(void**)(p + 0x134) = Vtbl_82084ED8;
     *(void**)(p + 0x138) = Vtbl_82084EDC;
+}
+
+// retail 822484E0 (no .pdata)
+const Fun_Runtime::cClass& cCWAnimationProfile::RetClass() const
+{
+    return *g_pClass_cCWAnimationProfile;
+}
+
+// retail 822484F0 (no .pdata)
+bool cCWAnimationProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCWAnimationProfile->IsA(testClass);
+}
+
+// retail 822485C8 (no .pdata)
+const char* cCWAnimationProfile::RetName() const
+{
+    return "cCWAnimationProfile";
 }

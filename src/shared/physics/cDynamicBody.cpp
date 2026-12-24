@@ -844,6 +844,15 @@ void cDynamicBody_CreateHelperIfNeeded_82486998(void* pThis)
     }
 }
 
+// retail 824874E8 - PROVISIONAL name: the object containing the sub-object at +0x418 (sub-object address - 0x20), or null.
+char* cDynamicBody_RetOwnerOf418_824874E8(char* pThis)
+{
+    char* p = *(char**)(pThis + 0x418);
+    if (p)
+        return p - 0x20;
+    return 0;
+}
+
 // retail 82488208 - PROVISIONAL name: true when virtual 0x368 holds and (state 0x36C == 2 or value from 0x16C <= limit at pOther->+0x4D4->+0x124).
 bool cDynamicBody_CheckLimit_82488208(void* pThis, void* pOther)
 {
@@ -1406,4 +1415,98 @@ void sub_82485770(void* pThis, bool bEnable)
         }
         *(unsigned char*)(p + 0x408) = bEnable;
     }
+}
+
+// retail 8247FE00 (no .pdata)
+const Fun_Runtime::cClass& cDynamicBody::RetClass() const
+{
+    return *g_pClass_cDynamicBody;
+}
+
+// retail 8247FE10 (no .pdata)
+bool cDynamicBody::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cDynamicBody->IsA(testClass);
+}
+
+// retail 8247FF08
+const cScriptTypeRegistration* cDynamicBody::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+extern float g_f820722CC; // retail 820722CC
+// retail 82297810
+float cDynamicBody::Unknown82297810() const
+{
+    return g_f820722CC;
+}
+
+// retail 82297820 (no .pdata)
+const char* cDynamicBody::RetName() const
+{
+    return "cDynamicBody";
+}
+
+// retail 82297830
+int cDynamicBody::Unknown82297830() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x330);
+}
+
+// retail 82297838
+void cDynamicBody::Unknown82297838(int nValue)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x330) = nValue;
+}
+
+// retail 8247FF18: script "RetIsOnFire".
+bool cDynamicBody::RetIsOnFire() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x2E1) != 0;
+}
+
+// retail 8247FF20: script "RetMass" (tail call through vtable slot +0x16C).
+float cDynamicBody::RetMass() const
+{
+    typedef float (*MassFn)(const cDynamicBody*);
+    return (*reinterpret_cast<MassFn*>(*reinterpret_cast<unsigned char* const*>(this) + 0x16C))(this);
+}
+
+extern cNonGameBase* sub_82484A48(void* pMem, GOM::cObjectPrototype* pProto); // retail 82484A48 (prototype constructor, unmodelled)
+
+// retail 8247FEE8 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cDynamicBody::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82484A48(pMem, pProto);
+    return 0;
+}
+
+// retail 82487418 - PROVISIONAL name: re-points the safe-pointer node at this+0x40C (+4 prev, +8 next, +0xC target) at pTarget+0x20
+// (null stays null): unlinks it from the old list and links it into the list at pTarget+0x24. Retail builds a temp node on the stack first.
+void sub_82487418(void* pThis, void* pTarget)
+{
+    char* pNew = pTarget ? (char*)pTarget + 0x20 : 0;
+    char* pNode = (char*)pThis + 0x40C;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)(pNode + 0xC) = pNew;
+    if (pNew != 0)
+    {
+        char* pHead = pNew + 4;
+        *(char**)(pNode + 8) = pHead;
+        *(char**)(pNode + 4) = *(char**)(pHead + 4);
+        *(char**)(pHead + 4) = pNode;
+        *(char**)(*(char**)(pNode + 4) + 8) = pNode;
+    }
+}
+
+// retail 82297840 (PROVISIONAL name): reads the int at +0x334
+int cDynamicBody::Unknown82297840() const
+{
+    return *(const int*)((const char*)this + 0x334);
 }

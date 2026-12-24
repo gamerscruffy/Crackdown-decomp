@@ -8,6 +8,12 @@
 extern void RegisterAndLinkMsg(void* pHandler, void* pId, const char* szName, const char* szType); // retail 82710430
 extern float g_fUnknown82C626C4; // retail 82C626C4
 
+// retail 824801F8 (no .pdata)
+const char* cRigidBodyProfile::RetName() const
+{
+    return "cRigidBodyProfile";
+}
+
 // retail 82B2B5D8: static initialiser registering the class with the RWS class factory (object 8309E1D4).
 RWS_REGISTERCLASS(cRigidBodyProfile, 0x360);
 // retail 824B0A50
@@ -263,4 +269,10 @@ void Dtor_824B09C0(void* pThisV)
     ((RWS::CEventId*)(pThis + 0x34C))->~CEventId();
     sub_8213BFF8(pThis + 0x330, 1, 0);
     sub_82398E60(pThis);
+}
+
+// retail 82480188: stores the byte at +0x11DC
+void cRigidBodyProfile::Unknown82480188(unsigned char nValue)
+{
+    *((unsigned char*)this + 0x11DC) = nValue;
 }

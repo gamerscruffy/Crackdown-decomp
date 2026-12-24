@@ -12,6 +12,9 @@
 class cAudioEmitterProfile
 {
 public:
+    const char* RetName() const; // retail 82270C90 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82270BA8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82270BB8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82270C28
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82271E60 (non-virtual here: the base chain is unmodelled)
     cAudioEmitterProfile(const RWS::CAttributePacket& attr); // retail 82271BF0 (base chain unmodelled: raw stores)
@@ -26,6 +29,12 @@ Fun_Runtime::cClass* cAudioEmitterProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 38) Fun_Runtime::cClass(2807, "cAudioEmitterProfile", 0x100);
     return s_pClass;
+}
+
+// retail 82270C90 (no .pdata)
+const char* cAudioEmitterProfile::RetName() const
+{
+    return "cAudioEmitterProfile";
 }
 
 // retail 82B11370: static initialiser caching the class descriptor in 82E4C944 (PROVISIONAL name).
@@ -341,4 +350,16 @@ void cAudioEmitterProfile_SetEntryMatrices_822725A8(void* pThis, int nUnused, ch
         sub_82259490(*(void**)(p + 0x74), i, pMtx);
         pMtx += 0x40;
     }
+}
+
+// retail 82270BA8 (no .pdata)
+const Fun_Runtime::cClass& cAudioEmitterProfile::RetClass() const
+{
+    return *g_pClass_cAudioEmitterProfile;
+}
+
+// retail 82270BB8 (no .pdata)
+bool cAudioEmitterProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioEmitterProfile->IsA(testClass);
 }

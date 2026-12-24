@@ -7,8 +7,11 @@
 class cCharacterAnimSet
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 822152E0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822152F0 (non-virtual here)
     // retail 82215618. Builds the class descriptor on first use: class ID 1315, size 0x990.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void Unknown82215360(int nUnused, int nArg); // retail 82215360 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cCharacterAnimSet::StaticCreateClass()
@@ -29,3 +32,51 @@ public:
 
 // retail 82B0EB58: cCharacterAnimSet inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterAnimSet_cDebugPageHandler(*cCharacterAnimSet::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// retail 822152E0 (no .pdata)
+const Fun_Runtime::cClass& cCharacterAnimSet::RetClass() const
+{
+    return *g_pClass_cCharacterAnimSet;
+}
+
+// retail 822152F0 (no .pdata)
+bool cCharacterAnimSet::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCharacterAnimSet->IsA(testClass);
+}
+
+struct sAnimSlotRef { void* pOwner; int nSlot; };
+extern void sub_82249090(sAnimSlotRef* pRef, int nArg);
+
+// retail 82215360 PROVISIONAL name: applies nArg to slots 0 and 1 of the sub-object at +0x984.
+void cCharacterAnimSet::Unknown82215360(int nUnused, int nArg)
+{
+    sAnimSlotRef ref;
+    ref.pOwner = reinterpret_cast<char*>(this) + 0x984;
+    ref.nSlot = 0;
+    sub_82249090(&ref, nUnused);
+    ref.pOwner = reinterpret_cast<char*>(this) + 0x984;
+    ref.nSlot = 1;
+    sub_82249090(&ref, nArg);
+}
+
+extern char Vtbl_820E5958[]; // retail 820E5958 (generic vtable)
+extern void sub_82215450(void* pThis); // retail 82215450
+
+// retail 822153C0 (PROVISIONAL free-function form): cCharacterAnimSet constructor; raw stores because the base chain is unmodelled.
+// Writes an identity 3x3 (rows at +0x30/+0x40/+0x50, stride 0x10), zeroes the row at +0x60 and +0x70..+0x78, then runs 82215450.
+void* sub_822153C0(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    float* m = reinterpret_cast<float*>(p + 0x30);
+    m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+    m[4] = 0.0f; m[5] = 1.0f; m[6] = 0.0f;
+    m[8] = 0.0f; m[9] = 0.0f; m[10] = 1.0f;
+    *reinterpret_cast<void**>(p) = Vtbl_820E5958;
+    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
+    *reinterpret_cast<float*>(p + 0x70) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x74) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x78) = 0.0f;
+    sub_82215450(p);
+    return pThis;
+}

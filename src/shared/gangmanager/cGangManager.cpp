@@ -132,6 +132,12 @@ void* cGangManager_Ctor_823CD098(int* pThis)
     return pThis;
 }
 
+// retail 823CD3F0: script "RetGangInfoByID".
+cGangInfo* cGangManager::RetGangInfoByID(int nID) const
+{
+    return m_Gangs.begin()[nID];
+}
+
 // retail 823CD400
 cGangInfo* cGangManager::RetGangInfoByName(const char* pName) const
 {
@@ -336,4 +342,30 @@ void cGangManager_DtorBody_823CD268(int* pThis)
     pThis[8] = (int)Glob_8208E040;
     g_pUnknown82DE27F4 = 0;
     sub_8255CF80(pThis);
+}
+
+// retail 821ABE40: script "RetNumGangs".
+int cGangManager::RetNumGangs()
+{
+    return m_Gangs.end() - m_Gangs.begin();
+}
+
+// retail 823C6728: script "RetNumBosses".
+int cGangManager::RetNumBosses()
+{
+    return m_BossInfos.end() - m_BossInfos.begin();
+}
+
+extern void* g_pUnknown82DE27F4; // retail 82DE27F4 (the cGangManager instance)
+
+// retail 823CD490: script "RetBossInfoByID"
+cBossInfo* cGangManager::RetBossInfoByID(int nID) const
+{
+    return reinterpret_cast<cBossInfo* const*>(reinterpret_cast<const char*>(this) + 0xD0)[nID];
+}
+
+// retail 823CD740: script "RetGangManager"
+cGangManager* cGangManager::RetGangManager()
+{
+    return static_cast<cGangManager*>(g_pUnknown82DE27F4);
 }

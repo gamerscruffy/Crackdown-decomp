@@ -1,6 +1,12 @@
 // z:\rtw\depts\prog\libraries\shared\physics\cCarDamageProfile.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
 #include "cCarDamageProfile.h"
 
+// retail 824B1810 (no .pdata)
+const char* cCarDamageProfile::RetName() const
+{
+    return "cCarDamageProfile";
+}
+
 // retail 82B2B678: static initialiser registering the class with the RWS class factory (object 8309E1D6).
 RWS_REGISTERCLASS(cCarDamageProfile, 0x210);
 
@@ -122,4 +128,12 @@ void cCarDamageProfile::HandleAttributes(const RWS::CAttributePacket& attr) // r
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 824B2440 (no .pdata): if *pQuery equals the id at +0x8, stores the base object (this-0x18) into pQuery[1]
+void cCarDamageProfile_MatchId_824B2440(char* pThis, int* pQuery)
+{
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x8))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }

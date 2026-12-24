@@ -12,6 +12,9 @@
 class cAudioEngineProfile
 {
 public:
+    const char* RetName() const; // retail 82263390 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 822632A8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822632B8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263328
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82272D78
     cAudioEngineProfile(const RWS::CAttributePacket& attr); // retail 82272AD0 (base chain unmodelled: raw stores)
@@ -24,6 +27,12 @@ Fun_Runtime::cClass* cAudioEngineProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 37) Fun_Runtime::cClass(2802, "cAudioEngineProfile", 0x1E0);
     return s_pClass;
+}
+
+// retail 82263390 (no .pdata)
+const char* cAudioEngineProfile::RetName() const
+{
+    return "cAudioEngineProfile";
 }
 
 // retail 82B11450: static initialiser caching the class descriptor in 82E4CB34 (PROVISIONAL name).
@@ -186,4 +195,16 @@ void cAudioEngineProfile_DtorBody_82272C80(char* p)
     *(int*)(p + 0x19C) = 7;
     *(short*)(p + 0x188) = 0;
     sub_8226F5A8(p);
+}
+
+// retail 822632A8 (no .pdata)
+const Fun_Runtime::cClass& cAudioEngineProfile::RetClass() const
+{
+    return *g_pClass_cAudioEngineProfile;
+}
+
+// retail 822632B8 (no .pdata)
+bool cAudioEngineProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioEngineProfile->IsA(testClass);
 }

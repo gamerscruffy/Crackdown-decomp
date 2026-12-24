@@ -12,6 +12,9 @@
 class cSmokeGrenade
 {
 public:
+    const char* RetName() const; // retail 82364C08 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82364AF8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82364B08 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82364B78
     void Unknown823650C0(); // retail 823650C0 (smoke timer tick)
     void Unknown82365190(); // retail 82365190
@@ -29,6 +32,12 @@ Fun_Runtime::cClass* cSmokeGrenade::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 29) Fun_Runtime::cClass(16013, "cSmokeGrenade", 0x560);
     return s_pClass;
+}
+
+// retail 82364C08 (no .pdata)
+const char* cSmokeGrenade::RetName() const
+{
+    return "cSmokeGrenade";
 }
 
 // retail 82B1DB00: static initialiser caching the class descriptor in 8306BC60 (PROVISIONAL name).
@@ -242,4 +251,16 @@ void cSmokeGrenade::Unknown82364FC0()
     ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(*(char**)(p + 0x98) + 0x2C4), &mtx, 0,
         (VFX::cParticleEffectInstance**)(p + 0x550), g_f83198438, true);
     *(int*)(p + 0x554) = *(int*)(*(char**)(p + 0x98) + 0x2C0);
+}
+
+// retail 82364AF8 (no .pdata)
+const Fun_Runtime::cClass& cSmokeGrenade::RetClass() const
+{
+    return *g_pClass_cSmokeGrenade;
+}
+
+// retail 82364B08 (no .pdata)
+bool cSmokeGrenade::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSmokeGrenade->IsA(testClass);
 }

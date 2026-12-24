@@ -10,6 +10,9 @@
 class cShrapnelGrenade
 {
 public:
+    const char* RetName() const; // retail 82364020 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82363F10 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82363F20 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82363F90
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 823649D0 (non-virtual here: the base chain is unmodelled)
     // retail 823640F0. Builds the class descriptor on first use: class ID 16012, size 0x5B0.
@@ -22,6 +25,12 @@ Fun_Runtime::cClass* cShrapnelGrenade::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 25) Fun_Runtime::cClass(16012, "cShrapnelGrenade", 0x5B0);
     return s_pClass;
+}
+
+// retail 82364020 (no .pdata)
+const char* cShrapnelGrenade::RetName() const
+{
+    return "cShrapnelGrenade";
 }
 
 // retail 82B1D9C8: static initialiser caching the class descriptor in 8306BC5C (PROVISIONAL name).
@@ -129,4 +138,16 @@ cNonGameBase* cShrapnelGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+// retail 82363F10 (no .pdata)
+const Fun_Runtime::cClass& cShrapnelGrenade::RetClass() const
+{
+    return *g_pClass_cShrapnelGrenade;
+}
+
+// retail 82363F20 (no .pdata)
+bool cShrapnelGrenade::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cShrapnelGrenade->IsA(testClass);
 }

@@ -24,6 +24,24 @@ GOM_REGISTER_SPAWNABLE(cStarGame);
 // retail 82B20240: cStarGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStarGame_cGameManager(*cStarGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
 
+// retail 82387AD8 (no .pdata)
+const Fun_Runtime::cClass& cStarGame::RetClass() const
+{
+    return *g_pClass_cStarGame;
+}
+
+// retail 82387AE8 (no .pdata)
+bool cStarGame::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cStarGame->IsA(testClass);
+}
+
+// retail 82387BD8 (no .pdata)
+const char* cStarGame::RetName() const
+{
+    return "cStarGame";
+}
+
 RWS::CEventId iMsgStarPicked; // retail 830710C4
 
 cStarGame::cStarGame(const RWS::CAttributePacket& attr) // retail 8238CB78
@@ -70,4 +88,13 @@ void cStarGame::HandleEvents(RWS::CMsg& msg)
     {
         GOM::FindObjectByUniqueID(*static_cast<int*>(msg.pData), *g_pClass_cCharacter);
     }
+}
+
+// retail 82387BE8 (no .pdata): constructs the object in place; null when no memory was given. The prototype goes
+// to the attribute-packet constructor (8238CB78) in the second argument.
+cNonGameBase* cStarGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return new (pMem) cStarGame(*(const RWS::CAttributePacket*)pProto);
+    return 0;
 }

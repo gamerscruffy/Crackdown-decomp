@@ -122,4 +122,10 @@ void cExplosionLevelInfo::HandleAttributes(const RWS::CAttributePacket& attr)
         g_ppExplosionLevelTable[m_nLevel + 0x48] = this;
 }
 
+// retail 82371BF0 (no .pdata)
+const char* cExplosionLevelInfo::RetName() const
+{
+    return "cExplosionLevelInfo";
+}
+
 } // namespace ExplosionManager

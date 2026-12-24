@@ -5,9 +5,15 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
+class cScriptTypeRegistration;
 class cSlidingDoor
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8252A3E8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8252A3F8 (non-virtual here)
+    const char* RetName() const; // retail 8252A4E8 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8252A518 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62D1C PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8252A468
     // retail 8252A578. Builds the class descriptor on first use: class ID 80002, size 0x940.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -85,4 +91,38 @@ void sub_82524450(int* p)
 {
     cSlidingDoor_Reset_825188E0(p);
     ((void (*)(int*))(*(void***)(p))[0x4C4 / 4])(p);
+}
+
+// retail 8252A3E8 (no .pdata)
+const Fun_Runtime::cClass& cSlidingDoor::RetClass() const
+{
+    return *g_pClass_cSlidingDoor;
+}
+
+// retail 8252A3F8 (no .pdata)
+bool cSlidingDoor::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSlidingDoor->IsA(testClass);
+}
+
+// retail 8252A4E8 (no .pdata)
+// retail 8252A518
+const cScriptTypeRegistration* cSlidingDoor::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cSlidingDoor::RetName() const
+{
+    return "cSlidingDoor";
+}
+
+extern cNonGameBase* sub_8252A6C8(void* pMem, GOM::cObjectPrototype* pProto); // retail 8252A6C8 (prototype constructor, unmodelled)
+
+// retail 8252A4F8 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cSlidingDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8252A6C8(pMem, pProto);
+    return 0;
 }

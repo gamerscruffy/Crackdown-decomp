@@ -153,3 +153,9 @@ char AI_cExitVehicleAgent_CanExit_821A9C80(char* pThis)
     }
     return 1;
 }
+
+// retail 821A9BF0 (no .pdata): RetName virtual of cExitVehicleAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cExitVehicleAgent_RetName_821A9BF0(void* pThis)
+{
+    return "ExitVehicleAgent";
+}

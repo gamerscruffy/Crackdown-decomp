@@ -7,6 +7,8 @@
 #include "gameobjectmanager/cNonGameBase.h"
 #include "graphicaldebug/cDebugPageHandler.h"
 
+class cScriptTypeRegistration;
+
 class cWorldManager : public cNonGameBase, public GDb::cDebugPageHandler // vptr at +0x100 (ctor 82603B68)
 {
 public:
@@ -15,6 +17,12 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826032C0
     // retail 826039D0. Builds the class descriptor on first use: class ID 1549, size 0x4530.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82603240 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82603250 (non-virtual here)
+    const char* RetName() const; // retail 82603328 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82603338 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82CFE024 PROVISIONAL name. Declared only.
+    static cWorldManager* RetWorldManager(); // retail 82603390 (script name; returns the singleton 82DE4498)
 
     bool IsCollisionLoadedAt(sFloat3 vPosition);                   // retail 82603348 (script name)
     bool IsCollisionLoadedAt(const Fun_Runtime::Vec3& vPosition);  // retail 82605F08 (not decompiled)

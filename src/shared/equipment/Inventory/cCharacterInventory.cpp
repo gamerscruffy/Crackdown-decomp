@@ -305,6 +305,18 @@ char* cEquipmentInventory::Unknown82357728()
     return m_pOwner;
 }
 
+// retail 823577A0 - PROVISIONAL name: true when pItem is in the item list (head +0x18, next at +4, item at +8) or equals the word at +0x2B4. NOTE: retail walks with an inline safe-iterator (vtable 8207B734 on each item's sub-list at +0x20); its register/unregister pair has no net effect, so it is omitted here.
+bool cEquipmentInventory::Unknown823577A0(char* pItem)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    for (char* pNode = *reinterpret_cast<char**>(pThis + 0x18); pNode != 0; pNode = *reinterpret_cast<char**>(pNode + 4))
+    {
+        if (*reinterpret_cast<char**>(pNode + 8) == pItem)
+            return true;
+    }
+    return *reinterpret_cast<char**>(pThis + 0x2B4) == pItem;
+}
+
 // retail 82357890 - PROVISIONAL name: looks up the item of the given type (82357DD0) and, when found, makes it the current item (82357D38). Returns whether one was found.
 bool cEquipmentInventory::Unknown82357890(int nEquipmentType)
 {

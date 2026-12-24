@@ -366,6 +366,9 @@ extern VFX::cParticleEffectResource* sub_82712760(const RWS::RWSGUID& guid, void
 class cParticleEffectResourceHolder : public cNonGameBase
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 825DCFC8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825DCFD8 (non-virtual here)
+    const char* RetName() const; // retail 825DD108 (non-virtual here)
     virtual ~cParticleEffectResourceHolder(); // retail 825E6D28 (deleting 825E6CC0)
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825DD048
@@ -474,4 +477,22 @@ RWS::CAttributeHandler* cParticleEffectResourceHolder::MakeNew(const RWS::CAttri
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 825DCFC8 (no .pdata)
+const Fun_Runtime::cClass& cParticleEffectResourceHolder::RetClass() const
+{
+    return *g_pClass_cParticleEffectResourceHolder;
+}
+
+// retail 825DCFD8 (no .pdata)
+bool cParticleEffectResourceHolder::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cParticleEffectResourceHolder->IsA(testClass);
+}
+
+// retail 825DD108 (no .pdata)
+const char* cParticleEffectResourceHolder::RetName() const
+{
+    return "cParticleEffectResourceHolder";
 }

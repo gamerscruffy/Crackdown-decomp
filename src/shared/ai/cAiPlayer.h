@@ -46,13 +46,29 @@ extern Fun_Runtime::cClass* g_pClass_cGrenade;             // retail 8306BC4C
 extern Fun_Runtime::cClass* g_pClass_cHWGrenadeProjectile; // retail 8306BC68
 extern Fun_Runtime::cClass* g_pClass_cPlayer;              // retail 830A33AC
 
+class cScriptTypeRegistration;
 class cAiPlayer : public cCharacterEntityIF
 {
 public:
+    const char* RetName() const; // retail 8213FA48 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8213F968
     // retail 821491A0. Builds the class descriptor on first use: class ID 5, size 0xC80.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 8213FA78 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8213FA88 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8213FAF8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAAF14 PROVISIONAL name. Declared only.
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213FA58 (no .pdata)
+    float RetGuardRadius() const;                              // retail 8213FB80
+    cGameBase* RetGuardObject() const;                         // retail 8213FB88
+    void* RetGuardPosition();                                  // retail 8213FBA0
+    float RetTimeUntilNextOneOffAnim() const;                  // retail 8213FD78
+    unsigned char RetInterestingObjectPriority() const;        // retail 8213FDA0
+    void SetInterestingObjectPriority(unsigned char nPriority); // retail 8213FDA8
+    bool IsBoss() const;
+    void SetTimeBetweenOneOffAnims(float fTime);               // retail 8213FD80
+    void ClearEnemy();                                         // retail 8214DCA0
+    void SpeakAudio(int nAudio);                               // retail 8214D330                                       // retail 8213FCA8
     // The AI memory script methods (names from the expose table 82149248).
     bool RecallCharacter(cGameBase* pCharacter) const;         // retail 8214BD00
     void RememberCharacter(cGameBase* pCharacter);             // retail 8214BD48
@@ -117,17 +133,28 @@ public:
 
     unsigned char m_UnknownAB0[0xAE8 - 0xAB0];
     class cTeam* m_pTeam;                       // +0xAE8 PROVISIONAL name
-    unsigned char m_UnknownAEC[0xB84 - 0xAEC];
+    unsigned char m_UnknownAEC[0xB30 - 0xAEC];
+    float m_fGuardRadius;                       // +0xB30 PROVISIONAL name (script RetGuardRadius)
+    unsigned char m_UnknownB34[0xB40 - 0xB34];
+    unsigned char m_GuardPosition[0x10];        // +0xB40 PROVISIONAL name: vector (script RetGuardPosition returns its address)
+    unsigned char m_UnknownB50[0xB5C - 0xB50];
+    cScriptHost* m_pGuardObject;                // +0xB5C PROVISIONAL name: cScriptHost of the guarded object (script RetGuardObject)
+    unsigned char m_UnknownB60[0xB84 - 0xB60];
     int m_nShoutPriority;                       // +0xB84 PROVISIONAL name
     unsigned char m_UnknownB88[0xB8C - 0xB88];
     int m_nUnknownB8C;                          // +0xB8C PROVISIONAL (handed to the boss info's marker)
-    unsigned char m_UnknownB90[0xBA0 - 0xB90];
+    unsigned char m_UnknownB90[0xB94 - 0xB90];
+    float m_fTimeBetweenOneOffAnims;            // +0xB94 PROVISIONAL name (script SetTimeBetweenOneOffAnims also resets +0xB98 to it)
+    float m_fTimeUntilNextOneOffAnim;           // +0xB98 PROVISIONAL name (script RetTimeUntilNextOneOffAnim)
+    unsigned char m_UnknownB9C[0xBA0 - 0xB9C];
     cAIMemory<cAIEntityRecord> m_Characters;    // +0xBA0 PROVISIONAL member names (after the script methods)
     cAIMemory<cAIEntityRecord> m_Corpses;       // +0xBB4
     cAIMemory<cAIDamageRecord> m_DamageCaused;  // +0xBC8 PROVISIONAL name: damage others did to this one (8216DA28, 8216F278)
     mutable cAIMemory<cAIObjectRecord> m_ThreatObjects; // +0xBDC (RememberThreatObject is const in retail)
     cAIMemory<cAIObjectRecord> m_InoperableVehicles;    // +0xBF0
-    unsigned char m_UnknownC04[0xC0C - 0xC04];
+    unsigned char m_UnknownC04[0xC07 - 0xC04];
+    unsigned char m_nInterestingObjectPriority; // +0xC07 PROVISIONAL name (script Ret/SetInterestingObjectPriority)
+    unsigned char m_UnknownC08[0xC0C - 0xC08];
     bool m_bSubscribedToEvents; // +0xC0C PROVISIONAL name: set by SubscribeToEvents, cleared by UnsubscribeFromEvents
     cAIEventSubscription* m_pDiedSubscription;              // +0xC10 AIE_DIED on itself
     cAIEventSubscription* m_pDamageTakenSubscription;       // +0xC14 AIE_DAMAGE_TAKEN on itself

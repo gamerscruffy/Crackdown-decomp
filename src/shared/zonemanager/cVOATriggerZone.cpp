@@ -9,13 +9,24 @@
 #include "rws/attributes.h"
 #include "fundamental/cString.h"
 
+class cScriptTypeRegistration;
 class cVOATriggerZone
 {
 public:
+    const char* RetName() const; // retail 826A0D48 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 826A0D58 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 826A0D68 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 826A0DD8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82CFE254 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826A13A8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 826A1748 (non-virtual here: the base chain is unmodelled)
     // retail 826A10C8. Builds the class descriptor on first use: class ID 1045, size 0x320.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void Unknown826A0CB8(); // retail 826A0CB8 PROVISIONAL name: if the object at +0xA4 reports true from vslot 0x1C, calls its vslots 0x2C and 0x34
+    void Unknown826A0E00(); // retail 826A0E00 PROVISIONAL name: tail-calls vslot 0x24 of the sub-object at +0x40
+    void Unknown826A0DE8(); // retail 826A0DE8 PROVISIONAL name: tail-calls vslot 0x20 of the sub-object at +0x40
+    void Unknown826A0E78(); // retail 826A0E78 PROVISIONAL name: tail-calls vslot 0x1C of the sub-object at +0x40
+    static const char* Unknown826A0E90(); // retail 826A0E90 PROVISIONAL name: the cached class descriptor's name
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A2110 (script name)
 };
 
@@ -26,8 +37,20 @@ Fun_Runtime::cClass* cVOATriggerZone::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 826A0D48 (no .pdata)
+const char* cVOATriggerZone::RetName() const
+{
+    return "cVOATriggerZone";
+}
+
 // retail 82B44B20: static initialiser caching the class descriptor in 831A2A80 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cVOATriggerZone = cVOATriggerZone::StaticCreateClass();
+
+// retail 826A0E90 (PROVISIONAL name): the cached class descriptor's name
+const char* cVOATriggerZone::Unknown826A0E90()
+{
+    return g_pClass_cVOATriggerZone->RetName();
+}
 
 // retail 82B44AD0: static initialiser registering the class with the RWS class factory (object 831A0F4F).
 RWS_REGISTERCLASS(cVOATriggerZone, 0x320);
@@ -174,4 +197,65 @@ void cVOATriggerZone::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.Step(1);
     }
     sub_826A1880(this, attr);
+}
+
+// retail 826A0D58 (no .pdata)
+const Fun_Runtime::cClass& cVOATriggerZone::RetClass() const
+{
+    return *g_pClass_cVOATriggerZone;
+}
+
+// retail 826A0D68 (no .pdata)
+bool cVOATriggerZone::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVOATriggerZone->IsA(testClass);
+}
+
+// retail 826A0DD8
+const cScriptTypeRegistration* cVOATriggerZone::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 826A0DE8 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A0DE8()
+{
+    void* pObj = reinterpret_cast<char*>(this) + 0x40;
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(pObj))[0x20 / 4](pObj);
+}
+
+// retail 826A0E78 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A0E78()
+{
+    void* pObj = reinterpret_cast<char*>(this) + 0x40;
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(pObj))[0x1C / 4](pObj);
+}
+
+// retail 826A0CB8 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A0CB8()
+{
+    typedef unsigned char (*tQuery)(void*);
+    typedef void (*tSlot)(void*);
+    void* pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0xA4);
+    unsigned char b = pObj ? (*reinterpret_cast<tQuery**>(pObj))[0x1C / 4](pObj) : 0;
+    if (b != 0)
+    {
+        pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0xA4);
+        if (pObj != 0)
+        {
+            (*reinterpret_cast<tSlot**>(pObj))[0x2C / 4](pObj);
+            pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0xA4);
+            (*reinterpret_cast<tSlot**>(pObj))[0x34 / 4](pObj);
+        }
+    }
+}
+
+// retail 826A0E00 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A0E00()
+{
+    typedef void (*tSlot)(void*);
+    void* pObj = reinterpret_cast<char*>(this) + 0x40;
+    (*reinterpret_cast<tSlot**>(pObj))[0x24 / 4](pObj);
 }

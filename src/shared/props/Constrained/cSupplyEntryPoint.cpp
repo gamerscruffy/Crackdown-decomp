@@ -92,6 +92,12 @@ extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect 
 extern void* g_pUnknown82D9D8F0; // retail 82D9D8F0 (particle effect manager)
 extern void sub_827101E0(void* pHandler, void* pMsgId); // retail 827101E0 (message handler cleanup)
 
+// retail 82532B70 PROVISIONAL name: byte at +0xD1 of the prototype pointed to by +0x98.
+unsigned char cSupplyEntryPoint::Unknown82532B70() const
+{
+    return *(*(unsigned char**)((const char*)this + 0x98) + 0xD1);
+}
+
 // retail 82532C90: dtor body. Resets the vtables, unlinks the message handler at +0x18, terminates and releases the
 // supply effect at +0x1B0, then runs the cGameBase dtor.
 void cSupplyEntryPoint::Unknown82532C90()
@@ -138,4 +144,22 @@ void cSupplyEntryPointPrototype::HandleAttributes(const RWS::CAttributePacket& a
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82532960 (no .pdata)
+const Fun_Runtime::cClass& cSupplyEntryPoint::RetClass() const
+{
+    return *g_pClass_cSupplyEntryPoint;
+}
+
+// retail 82532970 (no .pdata)
+bool cSupplyEntryPoint::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSupplyEntryPoint->IsA(testClass);
+}
+
+// retail 82532A80 (no .pdata)
+const char* cSupplyEntryPoint::RetName() const
+{
+    return "cSupplyEntryPoint";
 }

@@ -11,14 +11,19 @@
 class cAgencyGaragePlatform
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8252FD70 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8252FD80 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8252FDF0
     // retail 8252FF48. Builds the class descriptor on first use: class ID 4132, size 0x920.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 8252FE70 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8252FE80 (no .pdata)
 public:
     void Virtual_520(); // retail 82530198 (vtable +0x520; non-virtual here: the base chain is unmodelled)
     bool EnterPhysicalState(); // retail 82530220
+    void Unknown82530280(char* pField); // retail 82530280 (PROVISIONAL name; stores the word at 830A95E4 into the +0x840 field)
     void Unknown82530290(char* pField); // retail 82530290 (PROVISIONAL name; callback taking the +0x840 field address of the platform)
+    void Unknown825302F8(char* pField); // retail 825302F8 (PROVISIONAL name; same shape as 82530290)
 };
 
 Fun_Runtime::cClass* cAgencyGaragePlatform::StaticCreateClass()
@@ -122,6 +127,14 @@ bool cAgencyGaragePlatform::EnterPhysicalState()
     return bResult;
 }
 
+extern int g_n830A95E4; // retail 830A95E4 (PROVISIONAL name)
+
+// retail 82530280 (PROVISIONAL name): stores the word at 830A95E4 into the first word of the +0x840 field.
+void cAgencyGaragePlatform::Unknown82530280(char* pField)
+{
+    *reinterpret_cast<int*>(pField) = g_n830A95E4;
+}
+
 extern void sub_82525090(void* pThis); // retail 82525090
 
 // retail 82530290 (PROVISIONAL name): steps back from the +0x840 field to the platform (null stays null), runs 82525090 on it, then virtual 0x28C(8, 1, 1).
@@ -132,4 +145,32 @@ void cAgencyGaragePlatform::Unknown82530290(char* pField)
     pPlatform = pField ? pField - 0x840 : 0;
     typedef void (*tVirtual28C)(char* pThis, int a, int b, int c);
     (*reinterpret_cast<tVirtual28C**>(pPlatform))[0x28c / 4](pPlatform, 8, 1, 1);
+}
+
+// retail 825302F8 (PROVISIONAL name): same steps as 82530290 (the call helper is ApplyScaledOffset in retail's symbols).
+void cAgencyGaragePlatform::Unknown825302F8(char* pField)
+{
+    char* pPlatform = pField ? pField - 0x840 : 0;
+    sub_82525090(pPlatform);
+    pPlatform = pField ? pField - 0x840 : 0;
+    typedef void (*tVirtual28C)(char* pThis, int a, int b, int c);
+    (*reinterpret_cast<tVirtual28C**>(pPlatform))[0x28c / 4](pPlatform, 8, 1, 1);
+}
+
+// retail 8252FD70 (no .pdata)
+const Fun_Runtime::cClass& cAgencyGaragePlatform::RetClass() const
+{
+    return *g_pClass_cAgencyGaragePlatform;
+}
+
+// retail 8252FD80 (no .pdata)
+bool cAgencyGaragePlatform::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAgencyGaragePlatform->IsA(testClass);
+}
+
+// retail 8252FE70 (no .pdata)
+const char* cAgencyGaragePlatform::RetName() const
+{
+    return "cAgencyGaragePlatform";
 }

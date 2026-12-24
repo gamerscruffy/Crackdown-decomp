@@ -12,6 +12,11 @@
 class cStuntZone : public cNonGameBase
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 824CF688 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 824CF698 (non-virtual here)
+    int Unknown824CF788(); // retail 824CF788 PROVISIONAL name: word at +0x18C
+    void* Unknown824CF780(); // retail 824CF780 PROVISIONAL name: address of the sub-object at +0x190
+    const char* RetName() const; // retail 824CF770 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824CF708
     // retail 824EC3E8. Builds the class descriptor on first use: class ID 272, size 0x200.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -215,4 +220,34 @@ Fun_Runtime::RetVal cStuntZone::Init(const RWS::CAttributePacket& attr)
             *reinterpret_cast<int*>(reinterpret_cast<char*>(g_pStuntZoneManager_82DE3F2C->m_apZones[nFound]) + 0x104) = nIndex;
     }
     return Fun_Runtime::RetVal(0);
+}
+
+// retail 824CF688 (no .pdata)
+const Fun_Runtime::cClass& cStuntZone::RetClass() const
+{
+    return *g_pClass_cStuntZone;
+}
+
+// retail 824CF698 (no .pdata)
+bool cStuntZone::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cStuntZone->IsA(testClass);
+}
+
+// retail 824CF770 (no .pdata)
+const char* cStuntZone::RetName() const
+{
+    return "cStuntZone";
+}
+
+// retail 824CF780 PROVISIONAL name
+void* cStuntZone::Unknown824CF780()
+{
+    return reinterpret_cast<char*>(this) + 0x190;
+}
+
+// retail 824CF788 PROVISIONAL name
+int cStuntZone::Unknown824CF788()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x18C);
 }

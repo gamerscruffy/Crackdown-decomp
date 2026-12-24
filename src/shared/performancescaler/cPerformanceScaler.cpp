@@ -8,6 +8,8 @@
 class cPerformanceScaler
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8247B478 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247B488 (non-virtual here)
     // retail 8247B4F8. Builds the class descriptor on first use: class ID 1399, size 0x20.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -57,4 +59,16 @@ void cPerformanceScaler_AddEntry_8247C270(std::vector<sScalerEntry*>* pList, int
     if (pMem != 0)
         pNew = (sScalerEntry*)Linear_8247BE18((int)pMem, (int)&tmp);
     pList->push_back(pNew);
+}
+
+// retail 8247B478 (no .pdata)
+const Fun_Runtime::cClass& cPerformanceScaler::RetClass() const
+{
+    return *g_pClass_cPerformanceScaler;
+}
+
+// retail 8247B488 (no .pdata)
+bool cPerformanceScaler::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPerformanceScaler->IsA(testClass);
 }

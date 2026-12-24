@@ -23,6 +23,9 @@ float g_fPopulationSettingB0;       // retail 830A5BB0
 class cPopulationManager : public cNonGameBase
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8250F268 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8250F278 (non-virtual here)
+    const char* RetName() const; // retail 8250F350 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8250F2E8
     // retail 82510558. Builds the class descriptor on first use: class ID 1537, size 0x110.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -31,6 +34,7 @@ public:
     void Unknown82514A78(void* pArg1, void* pArg2);
     // retail 82514B20 (same +0x114 slot index / 0x88-stride table as Unknown82514A78; non-virtual here). PROVISIONAL name
     void Unknown82514B20(unsigned int nId, bool bRecord);
+    void Unknown82514BC8(); // retail 82514BC8 PROVISIONAL name: empty virtual (vtable 820BCF14, same table as HandleAttributes)
 };
 
 Fun_Runtime::cClass* cPopulationManager::StaticCreateClass()
@@ -932,3 +936,24 @@ void* sub_82510690(void* pThis)
     *reinterpret_cast<float*>(Glob_830A5B68 + 0x2C) = f;
     return pThis;
 }
+
+// retail 8250F268 (no .pdata)
+const Fun_Runtime::cClass& cPopulationManager::RetClass() const
+{
+    return *g_pClass_cPopulationManager;
+}
+
+// retail 8250F278 (no .pdata)
+bool cPopulationManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPopulationManager->IsA(testClass);
+}
+
+// retail 8250F350 (no .pdata)
+const char* cPopulationManager::RetName() const
+{
+    return "cPopulationManager";
+}
+
+// retail 82514BC8: empty.
+void cPopulationManager::Unknown82514BC8() {}

@@ -19,6 +19,12 @@ Fun_Runtime::cClass* cGlobalLightManager::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 825B8810 (no .pdata)
+const char* cGlobalLightManager::RetName() const
+{
+    return "cGlobalLightManager";
+}
+
 // retail 82B401E0: static initialiser caching the class descriptor in 83194E9C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cGlobalLight = cGlobalLight::StaticCreateClass();
 
@@ -302,5 +308,23 @@ void cGlobalLight::SetColour(unsigned char r, unsigned char g, unsigned char b)
     if (m_pRenderable)
     {
         m_pRenderable->SetColour(colour, colour);
+    }
+}
+
+// retail 825B9078 - PROVISIONAL name.
+void cGlobalLight::Unknown825B9078(bool bEnable)
+{
+    bool bHasSlot = (m_nSlot >= 0 && m_nSlot < 0x200);
+    if (bEnable)
+    {
+        if (bHasSlot)
+            return;
+        reinterpret_cast<cGlobalLightManager*>(g_pLightSlots)->AddLight(this);
+    }
+    else
+    {
+        if (!bHasSlot)
+            return;
+        reinterpret_cast<cGlobalLightManager*>(g_pLightSlots)->RemoveLight(this);
     }
 }

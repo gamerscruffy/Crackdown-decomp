@@ -13,6 +13,7 @@
 class cPoSProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 825864A0 (non-virtual here: the base chain is unmodelled)
     // retail 82586428 (defined in the header: the allocation names this header, line 22)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
     {

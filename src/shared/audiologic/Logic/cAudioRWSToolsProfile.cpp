@@ -9,6 +9,9 @@
 class cAudioRWSToolsProfile
 {
 public:
+    const char* RetName() const; // retail 8227CD78 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8227CC60 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8227CC70 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8227CCE0
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8227CEC0 (non-virtual here: the base chain is unmodelled)
     // retail 8227CD88. Builds the class descriptor on first use: class ID 2818, size 0x60.
@@ -20,6 +23,12 @@ Fun_Runtime::cClass* cAudioRWSToolsProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 35) Fun_Runtime::cClass(2818, "cAudioRWSToolsProfile", 0x60);
     return s_pClass;
+}
+
+// retail 8227CD78 (no .pdata)
+const char* cAudioRWSToolsProfile::RetName() const
+{
+    return "cAudioRWSToolsProfile";
 }
 
 // retail 82B12028: static initialiser caching the class descriptor in 82E4E8FC (PROVISIONAL name).
@@ -91,4 +100,16 @@ void cAudioRWSToolsProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             cursor.Step(1);
         }
     }
+}
+
+// retail 8227CC60 (no .pdata)
+const Fun_Runtime::cClass& cAudioRWSToolsProfile::RetClass() const
+{
+    return *g_pClass_cAudioRWSToolsProfile;
+}
+
+// retail 8227CC70 (no .pdata)
+bool cAudioRWSToolsProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioRWSToolsProfile->IsA(testClass);
 }

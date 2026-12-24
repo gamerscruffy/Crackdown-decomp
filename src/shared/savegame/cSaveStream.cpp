@@ -59,6 +59,22 @@ void cSaveStream::StartChunk(unsigned int nChunk)
     }
 }
 
+// retail 8254D558 PROVISIONAL name: fills in the header's checksum (XOR of the chunk's bytes) and size.
+void cSaveStream::EndChunk()
+{
+    unsigned int nChecksum = 0;
+    unsigned char* pBody = m_pBuffer + m_nTotalSize - m_nChunkSize;
+    for (unsigned int i = 0; i < m_nChunkSize; ++i)
+        nChecksum ^= pBody[i];
+    *reinterpret_cast<unsigned int*>(pBody - 8) = nChecksum;
+    unsigned char* pSize = m_pBuffer + m_nTotalSize - m_nChunkSize - 4;
+    const unsigned char* pSrc = reinterpret_cast<const unsigned char*>(&m_nChunkSize);
+    pSize[0] = pSrc[0];
+    pSize[1] = pSrc[1];
+    pSize[2] = pSrc[2];
+    pSize[3] = pSrc[3];
+}
+
 void cSaveStream::Write(const void* pData, unsigned int nSize)
 {
     if (m_bValid)

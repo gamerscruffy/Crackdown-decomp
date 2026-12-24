@@ -8,6 +8,9 @@
 class cAudioCueListProfile
 {
 public:
+    const char* RetName() const; // retail 822634F0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 822633A0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822633B0 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263420
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822705E8 (non-virtual here: the base chain is unmodelled)
     // retail 822704B0. Builds the class descriptor on first use: class ID 2803, size 0x248.
@@ -19,6 +22,12 @@ Fun_Runtime::cClass* cAudioCueListProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 35) Fun_Runtime::cClass(2803, "cAudioCueListProfile", 0x248);
     return s_pClass;
+}
+
+// retail 822634F0 (no .pdata)
+const char* cAudioCueListProfile::RetName() const
+{
+    return "cAudioCueListProfile";
 }
 
 // retail 82B111B0: static initialiser caching the class descriptor in 82E4C6BC (PROVISIONAL name).
@@ -117,4 +126,26 @@ void cAudioCueListProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             }
         }
     }
+}
+
+// retail 822633A0 (no .pdata)
+const Fun_Runtime::cClass& cAudioCueListProfile::RetClass() const
+{
+    return *g_pClass_cAudioCueListProfile;
+}
+
+// retail 822633B0 (no .pdata)
+bool cAudioCueListProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioCueListProfile->IsA(testClass);
+}
+
+// retail 82270B80 (no .pdata): if *pQuery equals the id at +0x40 (only while byte +0x22C is zero), stores the base object (this-0x18) into pQuery[1]
+void cAudioCueListProfile_MatchId_82270B80(char* pThis, int* pQuery)
+{
+    if (*reinterpret_cast<unsigned char*>(pThis + 0x22C) != 0)
+        return;
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x40))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }

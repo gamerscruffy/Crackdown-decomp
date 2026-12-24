@@ -10,6 +10,9 @@
 class cVFXSurfaceProfile : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 825D9D00 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825D9BD8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825D9BE8 (non-virtual here)
     virtual ~cVFXSurfaceProfile(); // retail 825D9DB8 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D9C58
     // retail 825D9D10. Builds the class descriptor on first use: class ID 5476, size 0x108.
@@ -26,6 +29,12 @@ Fun_Runtime::cClass* cVFXSurfaceProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(5476, "cVFXSurfaceProfile", 0x108);
     return s_pClass;
+}
+
+// retail 825D9D00 (no .pdata)
+const char* cVFXSurfaceProfile::RetName() const
+{
+    return "cVFXSurfaceProfile";
 }
 
 // retail 82B40F78: static initialiser caching the class descriptor in 83194EEC (PROVISIONAL name).
@@ -131,4 +140,16 @@ void cVFXSurfaceProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 825D9BD8 (no .pdata)
+const Fun_Runtime::cClass& cVFXSurfaceProfile::RetClass() const
+{
+    return *g_pClass_cVFXSurfaceProfile;
+}
+
+// retail 825D9BE8 (no .pdata)
+bool cVFXSurfaceProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVFXSurfaceProfile->IsA(testClass);
 }

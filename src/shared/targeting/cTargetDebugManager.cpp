@@ -8,6 +8,8 @@
 class cTargetDebugManager
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82575708 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82575718 (non-virtual here)
     // retail 8257F3A8. Builds the class descriptor on first use: class ID 1301, size 0x4.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -43,4 +45,16 @@ void sub_82579DD8(char* p, float fDegrees)
 void sub_82579E48(char* p, float fDegrees)
 {
     *(float*)(p + 0x34) = (float)sub_82AB60E0(fDegrees * 0.01745329238474369f);
+}
+
+// retail 82575708 (no .pdata)
+const Fun_Runtime::cClass& cTargetDebugManager::RetClass() const
+{
+    return *g_pClass_cTargetDebugManager;
+}
+
+// retail 82575718 (no .pdata)
+bool cTargetDebugManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTargetDebugManager->IsA(testClass);
 }

@@ -12,6 +12,16 @@
 class cTransformingCar
 {
 public:
+    const char* RetName() const; // retail 82480C18 (non-virtual here: the base chain is unmodelled)
+    void Unknown82480B18(unsigned char nValue); // retail 82480B18 PROVISIONAL name: stores the byte at +0x35F2
+    unsigned char Unknown82480C78() const; // retail 82480C78 PROVISIONAL name: byte at +0x35F0
+    unsigned char Unknown82480C80() const; // retail 82480C80 PROVISIONAL name: byte at +0x35F1
+    unsigned char Unknown82480C88() const; // retail 82480C88 PROVISIONAL name: byte at +0x35F2
+    float Unknown82480C90() const; // retail 82480C90 PROVISIONAL name: float at +0x35F8
+    void Unknown82480C98(float fDelta); // retail 82480C98 PROVISIONAL name: tail-calls the transform-state update
+    short Unknown82480B20() const; // retail 82480B20 PROVISIONAL name: transform state (low 16 bits of the int at +0x3604)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82480B30 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82480B40 (non-virtual here)
     cTransformingCar(const RWS::CAttributePacket& attr); // retail 824B9690 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82480BB0
     // retail 824B71F8. Builds the class descriptor on first use: class ID 20, size 0x5300.
@@ -27,6 +37,12 @@ Fun_Runtime::cClass* cTransformingCar::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 64) Fun_Runtime::cClass(20, "cTransformingCar", 0x5300);
     return s_pClass;
+}
+
+// retail 82480C18 (no .pdata)
+const char* cTransformingCar::RetName() const
+{
+    return "cTransformingCar";
 }
 
 // retail 82B2B740: static initialiser caching the class descriptor in 8309E1DC (PROVISIONAL name).
@@ -588,3 +604,39 @@ void sub_824BE130(char* pThis)
         *(int*)(pThis + 0x51D0) = 0;
     }
 }
+
+// retail 82480B20
+short cTransformingCar::Unknown82480B20() const
+{
+    return (short)*reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x3604);
+}
+
+// retail 82480B30 (no .pdata)
+const Fun_Runtime::cClass& cTransformingCar::RetClass() const
+{
+    return *g_pClass_cTransformingCar;
+}
+
+// retail 82480B40 (no .pdata)
+bool cTransformingCar::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTransformingCar->IsA(testClass);
+}
+
+// retail 82480B18
+void cTransformingCar::Unknown82480B18(unsigned char nValue) { *((unsigned char*)this + 0x35F2) = nValue; }
+
+// retail 82480C78
+unsigned char cTransformingCar::Unknown82480C78() const { return *((const unsigned char*)this + 0x35F0); }
+
+// retail 82480C80
+unsigned char cTransformingCar::Unknown82480C80() const { return *((const unsigned char*)this + 0x35F1); }
+
+// retail 82480C88
+unsigned char cTransformingCar::Unknown82480C88() const { return *((const unsigned char*)this + 0x35F2); }
+
+// retail 82480C90
+float cTransformingCar::Unknown82480C90() const { return *(const float*)((const char*)this + 0x35F8); }
+
+// retail 82480C98
+void cTransformingCar::Unknown82480C98(float fDelta) { cTransformingCar_UpdateTransformState_824B2E00(this, fDelta); }

@@ -11,6 +11,7 @@ namespace CHARACTER
 class cCharacter : public cUnmodelledVirtuals<0x488 / 4>
 {
 public:
+    const char* RetName() const; // retail 822988E0 (non-virtual here: the base chain is unmodelled)
     virtual float RetIdleSpeed();                           // +0x488
     virtual float RetWalkSpeed();                           // +0x48C
     virtual float RetMinJogSpeed();                         // +0x490

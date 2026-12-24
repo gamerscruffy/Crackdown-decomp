@@ -49,6 +49,9 @@ public:
     // retail 821E6488 (PROVISIONAL name): dispatches every queued event to its subscriptions, then updates the time
     // budget at +0x2200 from the elapsed AI time.
     void ProcessEvents_821E6488();
+    // retail 821E60C8 (PROVISIONAL name): reads one int for the manager's client id (+0x64) from the replay (mode 2: binary
+    // reader, mode 4: parser); 0 in any other replay mode or when the stream does not match.
+    int ReadReplayInt_821E60C8();
 };
 
 // retail 82DE23A4

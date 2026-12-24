@@ -4,6 +4,12 @@
 #include "rws/attributes.h"
 #include "fundamental/Matrix.h"
 
+// retail 8238D838 (no .pdata)
+const char* cJammerZone::RetName() const
+{
+    return "cJammerZone";
+}
+
 // retail 82B205D0: static initialiser registering the class with the RWS class factory (object 830710EF).
 RWS_REGISTERCLASS(cJammerZone, 0xC0);
 

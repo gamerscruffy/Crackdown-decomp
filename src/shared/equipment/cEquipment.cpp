@@ -23,6 +23,18 @@ Fun_Runtime::cClass* cEquipment::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 82352CC0 (no .pdata)
+// retail 82352CF0
+const cScriptTypeRegistration* cEquipment::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cEquipment::RetName() const
+{
+    return "cEquipment";
+}
+
 // retail 82B1C750: static initialiser caching the class descriptor in 8306BBFC (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cEquipment = cEquipment::StaticCreateClass();
 
@@ -175,4 +187,97 @@ void* cEquipment_DeletingDtor(void* pThis, unsigned int nFlags)
     if (nFlags & 1)
         operator delete(pThis);
     return pThis;
+}
+
+// retail 82352BC8
+int cEquipment::Unknown82352BC8() const
+{
+    return *reinterpret_cast<const int*>(*reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x2A4) + 0x14);
+}
+
+// retail 82352D00
+float cEquipment::Unknown82352D00() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(this) + 0x1F0);
+}
+
+// retail 82352D08 (PROVISIONAL name)
+float cEquipment::Unknown82352D08() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(this) + 0x1F4);
+}
+
+extern float g_f820722DC;
+
+// retail 82352D10 (PROVISIONAL name)
+bool cEquipment::Unknown82352D10() const
+{
+    const unsigned char* p = reinterpret_cast<const unsigned char*>(this);
+    return p[0x204] != 0 && *reinterpret_cast<const float*>(p + 0x1FC) > g_f820722DC;
+}
+
+// retail 82352BD8 (no .pdata)
+const Fun_Runtime::cClass& cEquipment::RetClass() const
+{
+    return *g_pClass_cEquipment;
+}
+
+// retail 82352BE8 (no .pdata)
+bool cEquipment::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cEquipment->IsA(testClass);
+}
+
+// retail 82353BF0: script "RetOwner".
+void* cEquipment::RetOwner() const
+{
+    return *reinterpret_cast<void* const*>(reinterpret_cast<const unsigned char*>(this) + 0xA0);
+}
+
+extern int g_nUnknown82DE2708; // retail 82DE2708 (slot base index, PROVISIONAL name)
+
+// retail 82354108
+const char* cEquipment::Unknown82354108() const
+{
+    const unsigned char* pStr = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x98) + 0x20C;
+    if (*reinterpret_cast<const unsigned*>(pStr + 0x18) >= 8)
+        return *reinterpret_cast<const char* const*>(pStr + 4);
+    return reinterpret_cast<const char*>(pStr + 4);
+}
+
+// retail 823547C8
+void cEquipment::Unknown823547C8(unsigned char nValue)
+{
+    unsigned char* pRec = *reinterpret_cast<unsigned char**>(reinterpret_cast<unsigned char*>(this) + 0x170);
+    pRec[(g_nUnknown82DE2708 + 1) * 0x340] = nValue;
+    *reinterpret_cast<unsigned*>(pRec + 0x6B8) |= 2;
+}
+
+// retail 823547F0
+unsigned char cEquipment::Unknown823547F0() const
+{
+    const unsigned char* pRec = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x170);
+    return pRec[(g_nUnknown82DE2708 + 1) * 0x340];
+}
+
+// retail 823540E8
+int cEquipment::Unknown823540E8() const
+{
+    return *reinterpret_cast<const int*>(*reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x98) + 0x234);
+}
+
+// retail 823540F8: script "GetCategory".
+int cEquipment::GetCategory() const
+{
+    return *reinterpret_cast<const int*>(*reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x98) + 0x208);
+}
+
+extern cNonGameBase* sub_82353978(void* pMem, GOM::cObjectPrototype* pProto); // retail 82353978 (prototype constructor, unmodelled)
+
+// retail 82352CD0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cEquipment::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82353978(pMem, pProto);
+    return 0;
 }

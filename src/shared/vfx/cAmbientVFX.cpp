@@ -21,6 +21,12 @@ Fun_Runtime::cClass* cAmbientVFX::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 825D4D10 (no .pdata)
+const char* cAmbientVFX::RetName() const
+{
+    return "cAmbientVFX";
+}
+
 // retail 82B40930: static initialiser caching the class descriptor in 83194EB4 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAmbientVFX = cAmbientVFX::StaticCreateClass();
 
@@ -300,4 +306,32 @@ int PlayAmbientSound(int nType, void* pOwner)
         }
     }
     return -3;
+}
+
+// retail 825D4BE0 (no .pdata)
+const Fun_Runtime::cClass& cAmbientVFX::RetClass() const
+{
+    return *g_pClass_cAmbientVFX;
+}
+
+// retail 825D4BF0 (no .pdata)
+bool cAmbientVFX::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAmbientVFX->IsA(testClass);
+}
+
+extern cNonGameBase* sub_825D5038(void* pMem, GOM::cObjectPrototype* pProto); // retail 825D5038 (prototype constructor, unmodelled)
+
+// retail 825D4D20 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cAmbientVFX::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_825D5038(pMem, pProto);
+    return 0;
+}
+
+// retail 825D5320 (PROVISIONAL name)
+void cAmbientVFX::InitFromPrototype(const cGameBasePrototype* pPrototype)
+{
+    reinterpret_cast<cGameBase*>(this)->InitFromPrototype(pPrototype);
 }

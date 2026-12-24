@@ -25,6 +25,8 @@ class cAiTargetObjectInfo : public cAiTargetInfo
 public:
     // retail 821F58F8. Builds the class descriptor on first use: class ID 1039, size 0x160.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821F5840 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821F5850 (non-virtual here)
 
     // retail 821F5A40 (also inlined into cAiTargetStack 821F2D50 / 821F2EE8 and 821F4FE8): every vector starts at the
     // origin, pTarget is the target's cScriptHost.
@@ -32,6 +34,7 @@ public:
     virtual ~cAiTargetObjectInfo() {} // deleting 821F5B78
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 821F58C0 (no .pdata)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADB7C PROVISIONAL name. Declared only.
     // +0x20 retail 821F68C8 (no .pdata): an unrevealed target takes the detected position as its last known one.
     virtual void OnDetectedTargetPosition(const Fun_Runtime::Vec3& vPosition)
     {

@@ -12,6 +12,7 @@
 class cLightData : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 8259F350 (non-virtual here: the base chain is unmodelled)
     cLightData(const RWS::CAttributePacket& attr); // retail 825BBE68
 
     // retail 8259F2E8
@@ -26,6 +27,7 @@ public:
 class cBillboardLightData : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 8259F4F0 (non-virtual here: the base chain is unmodelled)
     __forceinline cBillboardLightData() : m_bUnknown34(false), m_bUnknown68(false)
     {
         for (int i = 0; i < 12; ++i)
@@ -48,6 +50,7 @@ public:
 class cAfterLightData : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 8259F628 (non-virtual here)
     cAfterLightData(const RWS::CAttributePacket& attr); // retail 825BCFB0
 
     // retail 8259F5C0

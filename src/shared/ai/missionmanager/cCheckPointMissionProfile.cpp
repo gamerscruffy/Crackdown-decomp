@@ -35,3 +35,6 @@ void cCheckPointMissionProfile::HandleAttributes(const RWS::CAttributePacket& at
         cursor.Step(1);
     }
 }
+
+// retail 8220DBB8 (no .pdata), +0x2C; returns "cCheckPointMissionProfile" (82082FD4).
+const char* cCheckPointMissionProfile::RetClassName() const { return "cCheckPointMissionProfile"; }

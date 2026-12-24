@@ -93,6 +93,7 @@ namespace AI
             m_LookAnim = lookAnim;
             m_TurnAnim = turnAnim;
         }
+        void SetPanicAnim(sAnimID panicAnim) { m_PanicAnim = panicAnim; }
         void SetCowerAnim(sAnimID startAnim, sAnimID loopAnim, sAnimID endAnim)
         {
             m_CowerStartAnim = startAnim;
@@ -109,7 +110,8 @@ namespace AI
         sAnimID m_CowerStartAnim;   // +0x124
         sAnimID m_CowerLoopAnim;    // +0x130
         sAnimID m_CowerEndAnim;     // +0x13C
-        unsigned char m_Unknown148[0x160 - 0x148];
+        sAnimID m_PanicAnim;        // +0x148 PROVISIONAL name
+        unsigned char m_Unknown154[0x160 - 0x154];
         sAnimID m_TurnAnim;         // +0x160
         sAnimID m_LookAnim;         // +0x16C
     };

@@ -10,6 +10,9 @@
 class cGameSessionManager
 {
 public:
+    const char* RetName() const; // retail 823C3600 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 823C3488 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823C3498 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823C3508
     // retail 823C37B0. Builds the class descriptor on first use: class ID 10, size 0x520.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -20,6 +23,12 @@ Fun_Runtime::cClass* cGameSessionManager::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 85) Fun_Runtime::cClass(10, "cGameSessionManager", 0x520);
     return s_pClass;
+}
+
+// retail 823C3600 (no .pdata)
+const char* cGameSessionManager::RetName() const
+{
+    return "cGameSessionManager";
 }
 
 // retail 82B23358: static initialiser caching the class descriptor in 8307DB20 (PROVISIONAL name).
@@ -974,4 +983,16 @@ int cGameSessionManager_Reset_823C5068(char* pThis)
     }
     pThis[0x300] = 1;
     return 1;
+}
+
+// retail 823C3488 (no .pdata)
+const Fun_Runtime::cClass& cGameSessionManager::RetClass() const
+{
+    return *g_pClass_cGameSessionManager;
+}
+
+// retail 823C3498 (no .pdata)
+bool cGameSessionManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGameSessionManager->IsA(testClass);
 }

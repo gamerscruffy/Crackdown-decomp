@@ -132,6 +132,57 @@ void cRaceMission::ReleaseRaceEffect()
     }
 }
 
+// retail 82207C40 (PROVISIONAL role): sort predicate over two race entries; false when either entry's safe pointer (+0xC) is empty or
+// its target (pointer - 0x20) is null, else true when the float at +0x10 of the first is less than that of the second.
+bool sub_82207C40(char* pA, char* pB)
+{
+    char* pTargetA = *(char**)(pA + 0xC);
+    if (pTargetA == 0 || pTargetA - 0x20 == 0)
+        return false;
+    char* pTargetB = *(char**)(pB + 0xC);
+    if (pTargetB == 0 || pTargetB - 0x20 == 0)
+        return false;
+    return *(float*)(pA + 0x10) < *(float*)(pB + 0x10);
+}
+
+// retail 82207C98: script "SetBoost".
+void cRaceMission::SetBoost(float fBoost)
+{
+    m_fUnknown118 = fBoost;
+}
+
+// retail 822079A0 PROVISIONAL name: walks the list headed by the sentinel at +0xD4 (node +0 = next, 16-byte value at +8) and finds the
+// value whose first word is non-null and equal to pKey[0] and whose fourth word equals pKey[3]; returns the value of the node
+// AFTER the match (retail advances past it), or 0 when there is no match or the match was last.
+int* cRaceMission::Unknown822079A0(int* pKey)
+{
+    int* pSentinel = *reinterpret_cast<int**>(reinterpret_cast<char*>(this) + 0xD4);
+    int* pNode = reinterpret_cast<int*>(*pSentinel);
+    while (pNode != pSentinel)
+    {
+        int aValue[4];
+        aValue[0] = pNode[2];
+        aValue[1] = pNode[3];
+        aValue[2] = pNode[4];
+        aValue[3] = pNode[5];
+        if (aValue[0] != 0 && (unsigned int)aValue[0] == (unsigned int)pKey[0] && aValue[3] == pKey[3])
+        {
+            pNode = reinterpret_cast<int*>(*pNode);
+            break;
+        }
+        pNode = reinterpret_cast<int*>(*pNode);
+    }
+    return pNode != pSentinel ? pNode + 2 : 0;
+}
+
+// retail 82207CA0 PROVISIONAL name: moves the +0x108 state word from 1 or 2 to 3 (the header models +0x108 as a pointer; retail treats it as an int state).
+void cRaceMission::Unknown82207CA0()
+{
+    int* pState = reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x108);
+    if (*pState == 1 || *pState == 2)
+        *pState = 3;
+}
+
 // retail 82205CA8: script "TerminateRace".
 void cRaceMission::TerminateRace()
 {
@@ -369,4 +420,76 @@ void Dtor_82205A00(void* pObject)   // name kept to match the extern in Deleting
     }
     *(int*)(pThis + 0xD4) = 0;
     static_cast<cMission*>(reinterpret_cast<cBaseMission*>(pThis))->Unknown82201348();
+}
+
+// retail 821FEC30 (no .pdata)
+const Fun_Runtime::cClass& cRaceMission::RetClass() const
+{
+    return *g_pClass_cRaceMission;
+}
+
+// retail 821FEC40 (no .pdata)
+bool cRaceMission::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cRaceMission->IsA(testClass);
+}
+
+// retail 821FECB0
+const cScriptTypeRegistration* cRaceMission::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 821FEDA0: script "RetWaitForPlayersDelay".
+float cRaceMission::RetWaitForPlayersDelay()
+{
+    return *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x10C);
+}
+
+// retail 821FEDA8: script "RetCountDownTime".
+float cRaceMission::RetCountDownTime()
+{
+    return *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x110);
+}
+
+// retail 821FEDB0: script "RetTimeOut".
+float cRaceMission::RetTimeOut()
+{
+    return *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x114);
+}
+
+// retail 821FEDB8: script "IsRoadRace" (bit 0 of the flags at +0x130).
+bool cRaceMission::IsRoadRace()
+{
+    return (*reinterpret_cast<unsigned*>(reinterpret_cast<unsigned char*>(this) + 0x130) & 1) != 0;
+}
+
+// retail 821FEDC8: script "IsAgilityRace" (bit 0 of the flags at +0x130 clear).
+bool cRaceMission::IsAgilityRace()
+{
+    return (~*reinterpret_cast<unsigned*>(reinterpret_cast<unsigned char*>(this) + 0x130) & 1) != 0;
+}
+
+// retail 821FEDD8: script "RetMinimumAgilityLevel".
+int cRaceMission::RetMinimumAgilityLevel()
+{
+    return *(reinterpret_cast<unsigned char*>(this) + 0x150);
+}
+
+// retail 821FEDE0: script "SetWaitForPlayersDelay".
+void cRaceMission::SetWaitForPlayersDelay(float fDelay)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x10C) = fDelay;
+}
+
+// retail 821FEDE8: script "SetCountDownTime".
+void cRaceMission::SetCountDownTime(float fTime)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x110) = fTime;
+}
+
+// retail 821FEDF0: script "SetTimeOut".
+void cRaceMission::SetTimeOut(float fTime)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x114) = fTime;
 }

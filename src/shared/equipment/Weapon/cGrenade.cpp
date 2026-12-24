@@ -11,14 +11,23 @@ extern sDefaults_82C3E11C g_Defaults82C3E11C;
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "gameobjectmanager/cGameBase.h"
 
+class cScriptTypeRegistration;
 class cGrenade
 {
 public:
+    const char* RetName() const; // retail 82353478 (non-virtual here: the base chain is unmodelled)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 823534A8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E24C PROVISIONAL name. Declared only.
+    const Fun_Runtime::cClass& RetClass() const; // retail 82353390 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823533A0 (non-virtual here)
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82362490 PROVISIONAL name
     cGrenade(const RWS::CAttributePacket& attr); // retail 823631B0 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
+    unsigned char Unknown823534C0() const; // retail 823534C0 PROVISIONAL name: byte at +0x534
+    unsigned char Unknown823534B8() const; // retail 823534B8 PROVISIONAL name: byte at +0x535
     void Unknown823624F0(); // retail 823624F0 PROVISIONAL name: spawns the effect (handle at +0x53C), facing backwards
     void Unknown823629B0(); // retail 823629B0
+    void Unknown82362A38(); // retail 82362A38 PROVISIONAL name: forwards to Unknown823629B0
     void Unknown823623A0(); // retail 823623A0 (adds state fields into the +0x38 accumulator)
     int Unknown82362A40(void* pArg); // retail 82362A40
     void Unknown82362AE8(int nState); // retail 82362AE8
@@ -35,6 +44,24 @@ Fun_Runtime::cClass* cGrenade::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 41) Fun_Runtime::cClass(16010, "cGrenade", 0x550);
     return s_pClass;
+}
+
+// retail 82353478 (no .pdata)
+// retail 823534A8
+const cScriptTypeRegistration* cGrenade::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 823534B8
+unsigned char cGrenade::Unknown823534B8() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x535);
+}
+
+const char* cGrenade::RetName() const
+{
+    return "cGrenade";
 }
 
 // retail 82B1D560: static initialiser caching the class descriptor in 8306BC4C (PROVISIONAL name).
@@ -399,4 +426,38 @@ void cGrenade_Unknown82362FA8(void* pThis, void* nUnused, char* pArg)
         *(float*)(*(char**)((*(tGetObj**)p)[0x260 / 4](p) + 0x50) + 0xB4) = 1.0f;
         *(float*)(*(char**)((*(tGetObj**)p)[0x260 / 4](p) + 0x50) + 0xB8) = 1.0f;
     }
+}
+
+// retail 82353390 (no .pdata)
+const Fun_Runtime::cClass& cGrenade::RetClass() const
+{
+    return *g_pClass_cGrenade;
+}
+
+// retail 823533A0 (no .pdata)
+bool cGrenade::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGrenade->IsA(testClass);
+}
+
+extern cNonGameBase* sub_82362010(void* pMem, GOM::cObjectPrototype* pProto); // retail 82362010 (prototype constructor, unmodelled)
+
+// retail 82353488 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82362010(pMem, pProto);
+    return 0;
+}
+
+// retail 823534C0 (PROVISIONAL name): byte at +0x534
+unsigned char cGrenade::Unknown823534C0() const
+{
+    return *((const unsigned char*)this + 0x534);
+}
+
+// retail 82362A38 (PROVISIONAL name)
+void cGrenade::Unknown82362A38()
+{
+    Unknown823629B0();
 }

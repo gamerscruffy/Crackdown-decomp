@@ -13,6 +13,7 @@ __declspec(align(16)) struct sAlignedVector4
 class cSkillPickupProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 82547478 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82547410
     virtual void HandleAttributes(const RWS::CAttributePacket& attr);          // retail 82548CA8
 

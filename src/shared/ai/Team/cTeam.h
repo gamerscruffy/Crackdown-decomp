@@ -23,6 +23,10 @@ public:
 
     // retail 8216BFF0. Builds the class descriptor on first use: class ID 1024, size 0xD0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82148FC8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82148FD8 (non-virtual here)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 82149048
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAB0A4 PROVISIONAL name. Declared only.
 
     // retail 8216D0D0 (called by cTeamManager 82171288); nSideIndex picks the team's targeting scalar set.
     cTeam(const char* pName, int nTeamSide, bool bDestroyWhenEmpty, int nSideIndex);
@@ -33,6 +37,15 @@ public:
     virtual const char* RetName() const { return m_sName.c_str(); } // +0x10 retail 82149058 (no .pdata)
 
     // retail 8216D9A8: true when any member can see pEntity (CanSee 82155BB8).
+    bool IsEnemy(cCharacterEntityIF* pEntity);        // retail 8216D8B0 (script)
+    bool IsFriend(cCharacterEntityIF* pEntity);       // retail 8216D910 (script)
+    int RetRelationship(cCharacterEntityIF* pEntity); // retail 8216D970 (script)
+    cCharacterEntityIF* RetClosestEnemyWithStatus(int nStatus, Fun_Runtime::Vec3 vPosition); // retail 8216E638 (script)
+    cCharacterEntityIF* RetClosestEnemyToPosition(Fun_Runtime::Vec3 vPosition);              // retail 8216E6D0 (script)
+    char* RetVehicle();                               // retail 8216DB70 (script)
+    bool IsAnyoneInVehicle();                         // retail 8216DBE8 (script)
+    bool IsEveryoneInVehicle();                       // retail 8216DC50 (script)
+    cCharacterEntityIF* RetDriver();                  // retail 8216DCD8 (script)
     bool IsVisible(cCharacterEntityIF* pEntity);
     // retail 8216DD58: how many members can see pEntity.
     int RetNumberOfMembersWhoCanSeeEntity(cCharacterEntityIF* pEntity);
@@ -74,6 +87,7 @@ public:
     cEnemyInfo* AddEnemy(cGameBase* pEntity, int nStatus);
     cEnemyInfo* AddEnemyWithPosition(cGameBase* pEntity, Fun_Runtime::Vec3 vPosition, unsigned int nStatus); // retail 8216EA30
     cMemberInfo* FindMemberInfo(cGameBase* pEntity); // retail 8216F420 (no .pdata)
+    cEnemyInfo* Unknown8216F4A8(unsigned int nStatus); // retail 8216F4A8 (no .pdata) PROVISIONAL name: first enemy with this status
     void UnassignAllEnemies();                       // retail 8216F470 (no .pdata)
     // retail 8216F568, PROVISIONAL name: scores each enemy (RetTargetPriority) into cEnemyInfo::m_fPriority and
     // sorts m_Enemies highest first, unless m_bUnknownBE says they are already sorted.

@@ -49,3 +49,21 @@ void cAmbientCrimeInstance::SetNextPossibleSpawnDelay(float fDelay)
 {
     cAmbientCrimeManager::RetInstanceInfo(m_sName.c_str())->m_fNextPossibleSpawnDelay = fDelay;
 }
+
+// retail 821F6F90 (no .pdata)
+const Fun_Runtime::cClass& cAmbientCrimeInstance::RetClass() const
+{
+    return *g_pClass_cAmbientCrimeInstance;
+}
+
+// retail 821F6FA0 (no .pdata)
+bool cAmbientCrimeInstance::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAmbientCrimeInstance->IsA(testClass);
+}
+
+// retail 821F7010
+const cScriptTypeRegistration* cAmbientCrimeInstance::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

@@ -5,9 +5,14 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
 
+class cScriptTypeRegistration;
 class cScriptInterface
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8260BD88 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8260BD98 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8260BE08 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82CFE0AC PROVISIONAL name. Declared only.
     // retail 8260EE08. Builds the class descriptor on first use: class ID 1050, size 0x28.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -30,3 +35,21 @@ public:
 
 // retail 82B43188: cScriptInterface inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cScriptInterface_cScriptHost(*cScriptInterface::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 8260BD88 (no .pdata)
+const Fun_Runtime::cClass& cScriptInterface::RetClass() const
+{
+    return *g_pClass_cScriptInterface;
+}
+
+// retail 8260BD98 (no .pdata)
+bool cScriptInterface::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cScriptInterface->IsA(testClass);
+}
+
+// retail 8260BE08
+const cScriptTypeRegistration* cScriptInterface::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

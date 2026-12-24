@@ -5,9 +5,15 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 
+class cScriptTypeRegistration;
 class cHingedDoor
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82528E10 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82528E20 (non-virtual here)
+    const char* RetName() const; // retail 82528F10 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82528F40 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62CD4 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82528E90
     // retail 82528FA0. Builds the class descriptor on first use: class ID 80001, size 0x920.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -53,5 +59,39 @@ RWS::CAttributeHandler* cHingedDoor::MakeNew(const RWS::CAttributePacket& attr) 
         *(int*)((char*)pMem + 0x18) = (int)Vtbl_820BF55C;
         return (RWS::CAttributeHandler*)pMem;
     }
+    return 0;
+}
+
+// retail 82528E10 (no .pdata)
+const Fun_Runtime::cClass& cHingedDoor::RetClass() const
+{
+    return *g_pClass_cHingedDoor;
+}
+
+// retail 82528E20 (no .pdata)
+bool cHingedDoor::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cHingedDoor->IsA(testClass);
+}
+
+// retail 82528F10 (no .pdata)
+// retail 82528F40
+const cScriptTypeRegistration* cHingedDoor::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cHingedDoor::RetName() const
+{
+    return "cHingedDoor";
+}
+
+extern cNonGameBase* sub_825290F0(void* pMem, GOM::cObjectPrototype* pProto); // retail 825290F0 (prototype constructor, unmodelled)
+
+// retail 82528F20 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cHingedDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_825290F0(pMem, pProto);
     return 0;
 }

@@ -88,3 +88,15 @@ bool cDynamicInterestingObject::IsInRange(cNonGameBase* pObject, float fRangeSq)
 // Folded bodies (the linker keeps one copy elsewhere).
 cNonGameBase* cDynamicInterestingObject::RetObject() const { return m_pObject; }
 bool cDynamicInterestingObject::IsDeleted() const { return static_cast<cNonGameBase*>(m_pObject) == 0; }
+
+// retail 821FAEC8 (no .pdata)
+const Fun_Runtime::cClass& cDynamicInterestingObject::RetClass() const
+{
+    return *g_pClass_cDynamicInterestingObject;
+}
+
+// retail 821FAED8 (no .pdata)
+bool cDynamicInterestingObject::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cDynamicInterestingObject->IsA(testClass);
+}

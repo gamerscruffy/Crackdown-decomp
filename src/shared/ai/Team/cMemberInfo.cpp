@@ -62,3 +62,21 @@ void cMemberInfo::OnEnemyRemoved(cEnemyInfo* pEnemyInfo)
     --pTargetInfo->m_nFlagCounts[1]; // eVisibilityChecks' user count, without ClearFlags
     pTargetInfo->RemoveReference();
 }
+
+// retail 8216A868 (no .pdata)
+const Fun_Runtime::cClass& cMemberInfo::RetClass() const
+{
+    return *g_pClass_cMemberInfo;
+}
+
+// retail 8216A878 (no .pdata)
+bool cMemberInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cMemberInfo->IsA(testClass);
+}
+
+// retail 8216A8E8
+const cScriptTypeRegistration* cMemberInfo::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

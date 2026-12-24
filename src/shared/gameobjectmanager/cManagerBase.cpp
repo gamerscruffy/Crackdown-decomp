@@ -43,6 +43,32 @@ Fun_Runtime::cClass* cManagerBase::StaticCreateClass()
 // retail 82B219C8: static initialiser caching the class descriptor in 830747D4 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cManagerBase = cManagerBase::StaticCreateClass();
 
+// retail 8215CEC0 (vtable +0x00): returns the cached class descriptor.
+Fun_Runtime::cClass* cManagerBase::Virtual_00()
+{
+    return g_pClass_cManagerBase;
+}
+
+// retail 8215CED0 (vtable +0x04) PROVISIONAL: IsA against the cached class descriptor.
+bool cManagerBase::Virtual_04(const Fun_Runtime::cClass& testClass)
+{
+    return g_pClass_cManagerBase->IsA(testClass);
+}
+
+// retail 8239BE50 (vtable +0x48) PROVISIONAL: if the object at +4 is set, clears +4/+8/+0xC/+0x10 and that object's +0x1C.
+void cManagerBase::Virtual_48()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pOther = *reinterpret_cast<char**>(pThis + 4);
+    if (pOther == 0)
+        return;
+    *reinterpret_cast<int*>(pThis + 0xC) = 0;
+    *reinterpret_cast<int*>(pThis + 0x8) = 0;
+    *reinterpret_cast<int*>(pThis + 0x10) = 0;
+    *reinterpret_cast<int*>(pOther + 0x1C) = 0;
+    *reinterpret_cast<int*>(pThis + 0x4) = 0;
+}
+
 // retail 8239A328 (body; deleting 8239A2C0, vtable +0x08): only the member vectors' destructors (memory blocks, prototypes,
 // objects, in reverse declaration order).
 cManagerBase::~cManagerBase()

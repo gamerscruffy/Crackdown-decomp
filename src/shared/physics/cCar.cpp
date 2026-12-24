@@ -12,6 +12,12 @@
 class cCar
 {
 public:
+    void* Unknown82480990() const; // retail 82480990 PROVISIONAL name: the cCarDamageProfile* at +0x1964
+    void Unknown82480958(); // retail 82480958 PROVISIONAL name: calls vslot 0 (destructor slot) with flag 0
+    unsigned char Unknown82480838() const; // retail 82480838 PROVISIONAL name: byte at [+0x11E0]+0x210
+    const char* RetName() const; // retail 82480948 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82480848 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82480858 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824808C8
     // retail 824C2008. Builds the class descriptor on first use: class ID 16, size 0x1BA0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -28,6 +34,12 @@ Fun_Runtime::cClass* cCar::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 58) Fun_Runtime::cClass(16, "cCar", 0x1BA0);
     return s_pClass;
+}
+
+// retail 82480948 (no .pdata)
+const char* cCar::RetName() const
+{
+    return "cCar";
 }
 
 // retail 82B2BA80: static initialiser caching the class descriptor in 8309E1EC (PROVISIONAL name).
@@ -147,4 +159,45 @@ bool cCar::EnterPhysicalState()
         return true;
     }
     return false;
+}
+
+// retail 82480848 (no .pdata)
+const Fun_Runtime::cClass& cCar::RetClass() const
+{
+    return *g_pClass_cCar;
+}
+
+// retail 82480858 (no .pdata)
+bool cCar::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCar->IsA(testClass);
+}
+
+extern cNonGameBase* sub_824C20B0(void* pMem, GOM::cObjectPrototype* pProto); // retail 824C20B0 (prototype constructor, unmodelled)
+
+// retail 82480970 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCar::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_824C20B0(pMem, pProto);
+    return 0;
+}
+
+// retail 82480958 PROVISIONAL name: vslot 0 with r4 = 0 (non-deleting destructor)
+void cCar::Unknown82480958()
+{
+    typedef void* (*tSlot)(void*, int);
+    (*reinterpret_cast<tSlot**>(this))[0](this, 0);
+}
+
+// retail 82480990 PROVISIONAL name
+void* cCar::Unknown82480990() const
+{
+    return *(void* const*)((const char*)this + 0x1964);
+}
+
+// retail 82480838: byte at [+0x11E0]+0x210
+unsigned char cCar::Unknown82480838() const
+{
+    return *(*(const unsigned char**)((const char*)this + 0x11E0) + 0x210);
 }

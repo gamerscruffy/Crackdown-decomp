@@ -937,3 +937,9 @@ void AI_cMoveAgent_CheckPositionReached_82190FB0(char* pThis)
             sub_82191230(pThis);
     }
 }
+
+// retail 821899A8 (no .pdata): RetName virtual of cMoveAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cMoveAgent_RetName_821899A8(void* pThis)
+{
+    return "MoveAgent";
+}

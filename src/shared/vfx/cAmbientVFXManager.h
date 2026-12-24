@@ -13,11 +13,14 @@ class cAmbientVFX;
 class cAmbientVFXManager : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 825D4F70 (non-virtual here: the base chain is unmodelled)
     cAmbientVFXManager(const RWS::CAttributePacket& attr); // retail 825D5B38
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D4F08
     // retail 825D5938. Builds the class descriptor on first use: class ID 6556, size 0x168.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 825D4E88 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825D4E98 (non-virtual here)
     // Script functions (registered by 825D59E0). Owner PROVISIONAL: they sit among this file's code.
     // Five script parameters each (factory line 0xC0); retail never reads the last two.
     static cAmbientVFX* SpawnAmbientVFXAtNamedLocation(const char* pName, const char* pLocation, float fScale, int a4, int a5); // retail 825D6130

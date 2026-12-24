@@ -558,6 +558,12 @@ Fun_Runtime::Vec3 cAiTargetInfo::RetScriptPosition() const
     return RetLastTargetPosition();
 }
 
+// retail 821F2538: forwards to the owner's script-host RetName (slot +0x10).
+const char* cAiTargetInfo::RetName() const
+{
+    return reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(m_pTargetStack->m_pOwner) + 0x20)->RetName();
+}
+
 // retail 821F2458 (folded).
 Fun_Runtime::Vec3 cAiTargetInfo::RetTargetAttackPoint(bool bUseSuppressingFire)
 {
@@ -1562,6 +1568,79 @@ void cAiTargetInfo::SetFlags(unsigned int nFlags)
     }
 }
 
+// retail 821F2070 (no .pdata): drops one user from each flag counter whose bit is set (the counterpart of SetFlags).
+void cAiTargetInfo::ClearFlags(unsigned int nFlags)
+{
+    if (nFlags & 0x1)
+    {
+        --m_nFlagCounts[0];
+    }
+    if (nFlags & 0x8000)
+    {
+        --m_nFlagCounts[15];
+    }
+    if (nFlags & 0x10000)
+    {
+        --m_nFlagCounts[16];
+    }
+    if (nFlags & 0x2)
+    {
+        --m_nFlagCounts[1];
+    }
+    if (nFlags & 0x4)
+    {
+        --m_nFlagCounts[2];
+    }
+    if (nFlags & 0x8)
+    {
+        --m_nFlagCounts[3];
+    }
+    if (nFlags & 0x10)
+    {
+        --m_nFlagCounts[4];
+    }
+    if (nFlags & 0x20)
+    {
+        --m_nFlagCounts[5];
+    }
+    if (nFlags & 0x40)
+    {
+        --m_nFlagCounts[6];
+    }
+    if (nFlags & 0x80)
+    {
+        --m_nFlagCounts[7];
+    }
+    if (nFlags & 0x100)
+    {
+        --m_nFlagCounts[8];
+    }
+    if (nFlags & 0x200)
+    {
+        --m_nFlagCounts[9];
+    }
+    if (nFlags & 0x400)
+    {
+        --m_nFlagCounts[10];
+    }
+    if (nFlags & 0x800)
+    {
+        --m_nFlagCounts[11];
+    }
+    if (nFlags & 0x1000)
+    {
+        --m_nFlagCounts[12];
+    }
+    if (nFlags & 0x2000)
+    {
+        --m_nFlagCounts[13];
+    }
+    if (nFlags & 0x4000)
+    {
+        --m_nFlagCounts[14];
+    }
+}
+
 // retail 821EFD60 (no .pdata): tracked targets always update; others only while they were seen recently enough.
 #pragma auto_inline(off)
 bool cAiTargetInfo::CanUpdateLastKnownTargetInfo()
@@ -1586,4 +1665,40 @@ sDirection2D HeadingToDirection2D(float fRadians)
     vDirection.x = sinf(fRadians);
     vDirection.y = cosf(fRadians);
     return vDirection;
+}
+
+// retail 821EBB80 (no .pdata)
+const Fun_Runtime::cClass& cAiTargetInfo::RetClass() const
+{
+    return *g_pClass_cAiTargetInfo;
+}
+
+// retail 821EBB90 (no .pdata)
+bool cAiTargetInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAiTargetInfo->IsA(testClass);
+}
+
+// retail 821EBC00
+const cScriptTypeRegistration* cAiTargetInfo::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 821F1860 PROVISIONAL name
+bool cAiTargetInfo::Unknown821F1860() const
+{
+    return m_bSecondaryFireInRange && !m_bSecondaryFireTooClose && m_bSecondaryFirePathClear && m_bSecondaryFireAreaClear && !m_bSecondaryFireBlocked;
+}
+
+// retail 821F18B0 PROVISIONAL name
+bool cAiTargetInfo::Unknown821F18B0() const
+{
+    return m_bThrowInRange && !m_bThrowTooClose && m_bThrowPathClear && m_bThrowAreaClear && !m_bThrowBlocked;
+}
+
+// retail 821F1820 PROVISIONAL name
+bool cAiTargetInfo::Unknown821F1820() const
+{
+    return !m_bPrimaryFireTooClose && m_bPrimaryFirePathClear && m_bPrimaryFireAreaClear && !m_bPrimaryFireBlocked;
 }

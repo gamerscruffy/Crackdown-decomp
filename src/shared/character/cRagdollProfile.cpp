@@ -12,7 +12,12 @@
 class cRagdollProfile
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82297F98 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82297FA8 (non-virtual here)
+    const char* RetName() const; // retail 82298080 (non-virtual here)
     cRagdollProfile(const RWS::CAttributePacket& attr); // retail 822D3220 (raw stores)
+    // retail 822D16D0 PROVISIONAL name: secondary-base (+0x18) interface query thunk; pSubObject is the +0x18 base, not the cRagdollProfile.
+    static void Unknown822D16D0(char* pSubObject, unsigned* pQuery);
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822D16F0
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82298018
     // retail 822D1628. Builds the class descriptor on first use: class ID 1518, size 0x430.
@@ -140,6 +145,13 @@ extern void* g_pUnknown82DE2594; // retail 82DE2594
 extern void sub_822D0CC8(void* p); // retail 822D0CC8
 extern void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, const char* pType); // retail 82710430
 #define F32(o) (*(float*)(p + (o)))
+
+// retail 822D16D0: when the queried id equals the id stored at the primary +0x404, returns the primary object (this - 0x18).
+void cRagdollProfile::Unknown822D16D0(char* pSubObject, unsigned* pQuery)
+{
+    if (pQuery[0] == *reinterpret_cast<unsigned*>(pSubObject + 0x404))
+        pQuery[1] = reinterpret_cast<unsigned>(pSubObject - 0x18);
+}
 
 // retail 822D16F0
 void cRagdollProfile::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -602,4 +614,22 @@ char* cRagdollProfile_DeletingDtor_822D33E8(char* pThis, unsigned flags)
         block.Deallocate();
     }
     return pThis;
+}
+
+// retail 82297F98 (no .pdata)
+const Fun_Runtime::cClass& cRagdollProfile::RetClass() const
+{
+    return *g_pClass_cRagdollProfile;
+}
+
+// retail 82297FA8 (no .pdata)
+bool cRagdollProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cRagdollProfile->IsA(testClass);
+}
+
+// retail 82298080 (no .pdata)
+const char* cRagdollProfile::RetName() const
+{
+    return "cRagdollProfile";
 }

@@ -65,3 +65,21 @@ bool cProximityCheckManager::IsTargetInProximity(unsigned int nID)
     }
     return false;
 }
+
+// retail 82144E00 (no .pdata)
+const Fun_Runtime::cClass& cProximityCheckManager::RetClass() const
+{
+    return *g_pClass_cProximityCheckManager;
+}
+
+// retail 82144E10 (no .pdata)
+bool cProximityCheckManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cProximityCheckManager->IsA(testClass);
+}
+
+// retail 82144E80
+const cScriptTypeRegistration* cProximityCheckManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

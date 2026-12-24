@@ -14,6 +14,8 @@ public:
     void Unknown821F6C60(); // retail 821F6C60 (slot not identified; non-virtual here)
     // retail 821F6AD0. Builds the class descriptor on first use: class ID 1038, size 0x120.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821F6A00 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821F6A10 (non-virtual here)
 
     cAiTargetPositionInfo(cAiTargetStack* pTargetStack, const Fun_Runtime::Vec3& vPosition, unsigned int nFlags)
         : cAiTargetInfo(pTargetStack)

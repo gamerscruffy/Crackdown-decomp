@@ -6,6 +6,9 @@
 class cLOD4Environment
 {
 public:
+    const char* RetName() const; // retail 82603690 (non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82603548 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82603558 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826035C8
     // retail 82607880. Builds the class descriptor on first use: class ID 6558, size 0x220.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -64,4 +67,22 @@ RWS::CAttributeHandler* cLOD4Environment::MakeNew(const RWS::CAttributePacket& a
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 82603548 (no .pdata)
+const Fun_Runtime::cClass& cLOD4Environment::RetClass() const
+{
+    return *g_pClass_cLOD4Environment;
+}
+
+// retail 82603558 (no .pdata)
+bool cLOD4Environment::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cLOD4Environment->IsA(testClass);
+}
+
+// retail 82603690
+const char* cLOD4Environment::RetName() const
+{
+    return "cLOD4Environment";
 }

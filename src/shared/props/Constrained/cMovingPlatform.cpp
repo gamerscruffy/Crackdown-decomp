@@ -8,6 +8,9 @@
 class cMovingPlatform
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82522420 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82522430 (non-virtual here)
+    const char* RetName() const; // retail 82522580 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825224A0
     // retail 82522670. Builds the class descriptor on first use: class ID 4128, size 0x850.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -16,6 +19,8 @@ public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82522A10
 public:
     bool EnterPhysicalState(); // retail 82522AC8
+    void Unknown82522AC0(); // retail 82522AC0 PROVISIONAL name: empty (vtable 820C0638, non-virtual here)
+    void Unknown82522B38(); // retail 82522B38 PROVISIONAL name: empty (vtable 820C0648)
 };
 
 Fun_Runtime::cClass* cMovingPlatform::StaticCreateClass()
@@ -161,3 +166,27 @@ bool cMovingPlatform::EnterPhysicalState()
     }
     return bResult;
 }
+
+// retail 82522420 (no .pdata)
+const Fun_Runtime::cClass& cMovingPlatform::RetClass() const
+{
+    return *g_pClass_cMovingPlatform;
+}
+
+// retail 82522430 (no .pdata)
+bool cMovingPlatform::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cMovingPlatform->IsA(testClass);
+}
+
+// retail 82522580 (no .pdata)
+const char* cMovingPlatform::RetName() const
+{
+    return "cMovingPlatform";
+}
+
+// retail 82522AC0: empty.
+void cMovingPlatform::Unknown82522AC0() {}
+
+// retail 82522B38: empty.
+void cMovingPlatform::Unknown82522B38() {}

@@ -9,6 +9,9 @@
 class cAudioEmitterOffsetProfile
 {
 public:
+    const char* RetName() const; // retail 82270DF0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82270CA0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82270CB0 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82270D20
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822710C8 (non-virtual here: the base chain is unmodelled)
     // retail 82270F50. Builds the class descriptor on first use: class ID 2810, size 0x130.
@@ -20,6 +23,12 @@ Fun_Runtime::cClass* cAudioEmitterOffsetProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 36) Fun_Runtime::cClass(2810, "cAudioEmitterOffsetProfile", 0x130);
     return s_pClass;
+}
+
+// retail 82270DF0 (no .pdata)
+const char* cAudioEmitterOffsetProfile::RetName() const
+{
+    return "cAudioEmitterOffsetProfile";
 }
 
 // retail 82B11290: static initialiser caching the class descriptor in 82E4C86C (PROVISIONAL name).
@@ -104,4 +113,16 @@ void cAudioEmitterOffsetProfile::HandleAttributes(const RWS::CAttributePacket& a
             cursor.Step(1);
         }
     }
+}
+
+// retail 82270CA0 (no .pdata)
+const Fun_Runtime::cClass& cAudioEmitterOffsetProfile::RetClass() const
+{
+    return *g_pClass_cAudioEmitterOffsetProfile;
+}
+
+// retail 82270CB0 (no .pdata)
+bool cAudioEmitterOffsetProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioEmitterOffsetProfile->IsA(testClass);
 }

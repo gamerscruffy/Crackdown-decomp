@@ -8,6 +8,9 @@
 class XUIFE_S_ROH_cConfig : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 8262A460 (non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8262A2F0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8262A300 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8262A370
     // retail 82649B78. Builds the class descriptor on first use: class ID 4058, size 0x118.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -103,4 +106,22 @@ void XUIFE_S_ROH_cConfig::HandleAttributes(const RWS::CAttributePacket& attr)
             reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 8262A2F0 (no .pdata)
+const Fun_Runtime::cClass& XUIFE_S_ROH_cConfig::RetClass() const
+{
+    return *g_pClass_XUIFE_S_ROH_cConfig;
+}
+
+// retail 8262A300 (no .pdata)
+bool XUIFE_S_ROH_cConfig::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_XUIFE_S_ROH_cConfig->IsA(testClass);
+}
+
+// retail 8262A460
+const char* XUIFE_S_ROH_cConfig::RetName() const
+{
+    return "XUIFE_S_ROH_cConfig";
 }

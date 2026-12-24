@@ -3,6 +3,12 @@
 #include "cVoAProfile.h"
 #include "fundamental/cString.h"
 
+// retail 82582408 (no .pdata)
+const char* cVoAProfile::RetName() const
+{
+    return "cVoAProfile";
+}
+
 // retail 82B3BAB8: static initialiser registering the class with the RWS class factory (object 830CC9D1).
 RWS_REGISTERCLASS(cVoAProfile, 0x18);
 

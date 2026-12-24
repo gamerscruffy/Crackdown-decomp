@@ -19,6 +19,7 @@ public:
 
     // retail 8254D4A0: chunk header ('CRAK', 4, the chunk ID, checksum and size placeholders), not counted in the chunk size.
     void StartChunk(unsigned int nChunk);
+    void EndChunk();                                   // retail 8254D558 PROVISIONAL name: XOR checksum and size into the chunk header
     void Write(const void* pData, unsigned int nSize); // retail 8254D5E8
     void WriteUInt16(unsigned short value)             // inlined
     {

@@ -205,3 +205,21 @@ void cAiTargetCharacterInfo::Unknown821F5118()
     *(unsigned short*)(p + 0x4a) += 1;
     *(double*)(p + 0x38) = (double)*(float*)(p + 0x150) + *(double*)(p + 0x38);
 }
+
+// retail 821F4E80 (no .pdata)
+const Fun_Runtime::cClass& cAiTargetCharacterInfo::RetClass() const
+{
+    return *g_pClass_cAiTargetCharacterInfo;
+}
+
+// retail 821F4E90 (no .pdata)
+bool cAiTargetCharacterInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAiTargetCharacterInfo->IsA(testClass);
+}
+
+// retail 821F4F00
+const cScriptTypeRegistration* cAiTargetCharacterInfo::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

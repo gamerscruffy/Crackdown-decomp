@@ -145,3 +145,15 @@ QLIST_WITH_POOL_CTOR(sNetCommQueueItem, 100)
 
 // retail 8246DE28
 QLIST_WITH_POOL_CTOR(sNetCommQueueRef, 100)
+
+// retail 82462F98 (no .pdata)
+const Fun_Runtime::cClass& cNetCommManager::RetClass() const
+{
+    return *g_pClass_cNetCommManager;
+}
+
+// retail 82462FA8 (no .pdata)
+bool cNetCommManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cNetCommManager->IsA(testClass);
+}

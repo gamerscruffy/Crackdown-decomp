@@ -31,7 +31,7 @@ class cStreamingResourceClient
 public:
     virtual bool RequestResources(int nTypeBits, bool bForce); // +0x00 retail 82393E40
     virtual int CheckResources(int nTypeBits); // +0x04 retail 82393FB0
-    virtual void HasLoadedResources();       // +0x08 retail 823947E8
+    virtual bool HasLoadedResources(unsigned char nMask);       // +0x08 retail 823947E8 PROVISIONAL signature: the byte at +0x2D masked by nMask is non-zero
     virtual void NotifyResourceUnload(RWS::CResource* pResource); // +0x0C retail 82394088 (written against the prototype at this - 0x18)
     virtual void NotifyResourceLoaded(RWS::CResource* pResource); // +0x10 retail 82394358
     virtual void ReCalculateResourceState(); // +0x14 retail 82394530
@@ -52,6 +52,7 @@ public:
     cObjectPrototype(const RWS::CAttributePacket& attr, bool bUnknown); // retail 82393830
     virtual ~cObjectPrototype();                                       // retail 82393738
     virtual bool RequestResources(int nTypeBits, bool bForce);          // retail 82393E40 (PROVISIONAL parameter names)
+    virtual bool HasLoadedResources(unsigned char nMask);               // retail 823947E8 (slot +0x08; PROVISIONAL parameter): any of the masked resource flag bits set
     virtual int CheckResources(int nTypeBits);                          // retail 82393FB0: the highest Virtual_0C value of the streamable resources the bits cover
     virtual void NotifyResourceUnload(RWS::CResource* pResource);       // retail 82394088 (slot +0x0C; retail's body is written against this - 0x18)
     virtual void NotifyResourceLoaded(RWS::CResource* pResource);       // retail 82394358

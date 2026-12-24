@@ -19,6 +19,8 @@ class cTransforming
 public:
     // retail 824B2768. Builds the class descriptor on first use: class ID 82734, size 0x3630.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82480998 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 824809A8 (non-virtual here)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824B5730, PROVISIONAL name
 
     Fun_Runtime::cString m_aNames[5];              // 0x00

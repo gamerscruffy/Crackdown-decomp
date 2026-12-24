@@ -7,6 +7,13 @@
 class cGameControlManager
 {
 public:
+    int Unknown8240D940() const; // retail 8240D940 PROVISIONAL name: word at +0x87C
+    void* Unknown8240D8F0(int n); // retail 8240D8F0 PROVISIONAL name: address of the 20-byte entry n at +0x1EC
+    bool Unknown8240D938() const; // retail 8240D938 PROVISIONAL name: byte at +0x880
+    void Unknown8240D908(int nIndex, int nValue); // retail 8240D908 PROVISIONAL name: flags byte +0x82C+n, then sub_8240B4B0 on entry n (+0x1EC, 20 bytes)
+    void* Unknown8240D948(); // retail 8240D948 PROVISIONAL name: address of the member at +0x22A4
+    const Fun_Runtime::cClass& RetClass() const; // retail 8240D870 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8240D880 (non-virtual here)
     // retail 8240D950. Builds the class descriptor on first use: class ID 1309, size 0x5C60.
     static Fun_Runtime::cClass* StaticCreateClass();
     void ResetDeviceSlots(); // retail 82412078 (PROVISIONAL name)
@@ -1352,4 +1359,50 @@ char ControlManager_FindActiveDevice_8240E970(char* pThis)
         }
     }
     return 0;
+}
+
+// retail 8240D870 (no .pdata)
+const Fun_Runtime::cClass& cGameControlManager::RetClass() const
+{
+    return *g_pClass_cGameControlManager;
+}
+
+// retail 8240D880 (no .pdata)
+bool cGameControlManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGameControlManager->IsA(testClass);
+}
+
+void sub_8240B4B0(void* pEntry, int nValue);
+
+// retail 8240D908 (PROVISIONAL name): marks entry nIndex as set and forwards nValue to it (tail call)
+void cGameControlManager::Unknown8240D908(int nIndex, int nValue)
+{
+    char* pThis = (char*)this;
+    pThis[0x82C + nIndex] = 1;
+    sub_8240B4B0(pThis + 0x1EC + nIndex * 20, nValue);
+}
+
+// retail 8240D940: word at +0x87C
+int cGameControlManager::Unknown8240D940() const
+{
+    return *(const int*)((const char*)this + 0x87C);
+}
+
+// retail 8240D948: address of the member at +0x22A4
+void* cGameControlManager::Unknown8240D948()
+{
+    return (char*)this + 0x22A4;
+}
+
+// retail 8240D8F0 (PROVISIONAL name): address of the 20-byte entry n at +0x1EC
+void* cGameControlManager::Unknown8240D8F0(int n)
+{
+    return (char*)this + 0x1EC + n * 20;
+}
+
+// retail 8240D938 (PROVISIONAL name): byte at +0x880
+bool cGameControlManager::Unknown8240D938() const
+{
+    return *((const unsigned char*)this + 0x880) != 0;
 }

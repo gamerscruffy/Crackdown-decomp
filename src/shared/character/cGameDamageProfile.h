@@ -23,6 +23,7 @@ extern cGameDamageProfileList* g_pGameDamageProfileList; // 82DE259C
 class cGameDamageProfile : public RWS::CAttributeHandler, public Network::cNetRoleObject
 {
 public:
+    const char* RetName() const; // retail 82298DE8 (non-virtual here: the base chain is unmodelled)
     cGameDamageProfile();
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82298D38

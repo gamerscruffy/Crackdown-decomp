@@ -12,6 +12,12 @@
 
 extern void sub_82392140(char* p);
 
+// retail 825D4F70 (no .pdata)
+const char* cAmbientVFXManager::RetName() const
+{
+    return "cAmbientVFXManager";
+}
+
 // retail 82CF7100 (PROVISIONAL names): the script-spawned effects, at most 150.
 struct cAmbientVFXList
 {
@@ -171,4 +177,16 @@ void ConsoleCmd_updateambientvfx(void* /*pObject*/, wchar_t* /*pArgs*/)
         if (pParticles != 0)
             pParticles->SetMatrix(&m);
     }
+}
+
+// retail 825D4E88 (no .pdata)
+const Fun_Runtime::cClass& cAmbientVFXManager::RetClass() const
+{
+    return *g_pClass_cAmbientVFXManager;
+}
+
+// retail 825D4E98 (no .pdata)
+bool cAmbientVFXManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAmbientVFXManager->IsA(testClass);
 }

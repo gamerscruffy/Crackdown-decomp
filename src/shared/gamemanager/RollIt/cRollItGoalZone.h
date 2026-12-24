@@ -7,6 +7,7 @@
 class cRollItGoalZone
 {
 public:
+    const char* RetName() const; // retail 8238E870 (non-virtual here: the base chain is unmodelled)
     cRollItGoalZone(const RWS::CAttributePacket& attr); // retail 8238EF60
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8238E808
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8238F100 (non-virtual here: the base chain is unmodelled)

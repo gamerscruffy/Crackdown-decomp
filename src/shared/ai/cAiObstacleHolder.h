@@ -26,6 +26,8 @@ public:
     virtual void Virtual_04(); // retail 82162028: release it
     virtual void Activate();   // retail 82162098: add to Kynapse and count it
 
+    void Unknown82162110(); // retail 82162110 PROVISIONAL name (non-virtual here; follows Activate): removes the AI object from Kynapse and uncounts it
+
     cAiObstacleObject* m_pObject;    // +0x04
 };
 

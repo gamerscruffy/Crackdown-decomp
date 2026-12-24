@@ -13,6 +13,11 @@
 class cCwTransCharacter
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82299138 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82299148 (non-virtual here)
+    const char* RetName() const; // retail 82299220 (non-virtual here)
+    unsigned char Unknown82299250() const; // retail 82299250 PROVISIONAL name: reads the byte at +0x24B5
+    int Unknown8229C418(int nArg); // retail 8229C418 PROVISIONAL name: tail-calls 82544950 on the +0x2360 sub-object
     cCwTransCharacter(const RWS::CAttributePacket& attr); // retail 8229C420 (raw stores)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8229C500 (vtable slot; raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822991B8
@@ -56,6 +61,12 @@ unsigned char sub_82299258(void* p)
     return (unsigned char)(((unsigned char (*)(void*, int))(*(void***)(p))[0x4C8 / 4])(p, 0) - 1);
 }
 
+// retail 82299250
+unsigned char cCwTransCharacter::Unknown82299250() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x24B5);
+}
+
 // retail 82299298
 unsigned char sub_82299298(void* p)
 {
@@ -66,6 +77,13 @@ extern void sub_822A60E8(void* pThis, const RWS::CAttributePacket& attr); // ret
 extern void sub_82397C80(void* pThis, const RWS::CAttributePacket& attr, const char* pName); // retail 82397C80
 extern char Vtbl_8208D218[]; // retail 8208D218
 extern char Vtbl_8208D1FC[]; // retail 8208D1FC
+
+extern int sub_82544950(void* pObj, int nArg); // retail 82544950
+// retail 8229C418
+int cCwTransCharacter::Unknown8229C418(int nArg)
+{
+    return sub_82544950(reinterpret_cast<char*>(this) + 0x2360, nArg);
+}
 
 // retail 8229C420
 cCwTransCharacter::cCwTransCharacter(const RWS::CAttributePacket& attr)
@@ -243,4 +261,32 @@ void sub_8229B608(void* pThis, float fTime)
         }
     }
     sub_822A0350(pThis, fTime);
+}
+
+// retail 82299138 (no .pdata)
+const Fun_Runtime::cClass& cCwTransCharacter::RetClass() const
+{
+    return *g_pClass_cCwTransCharacter;
+}
+
+// retail 82299148 (no .pdata)
+bool cCwTransCharacter::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCwTransCharacter->IsA(testClass);
+}
+
+// retail 82299220 (no .pdata)
+const char* cCwTransCharacter::RetName() const
+{
+    return "cCwTransCharacter";
+}
+
+extern cNonGameBase* sub_8229B0B8(void* pMem, GOM::cObjectPrototype* pProto); // retail 8229B0B8 (prototype constructor, unmodelled)
+
+// retail 82299230 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCwTransCharacter::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8229B0B8(pMem, pProto);
+    return 0;
 }

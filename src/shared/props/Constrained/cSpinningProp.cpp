@@ -15,14 +15,21 @@
 class cSpinningProp
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 825264A0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825264B0 (non-virtual here)
+    const char* RetName() const; // retail 825265C0 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825266A0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62CB0 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82526520
     // retail 82526798. Builds the class descriptor on first use: class ID 4124, size 0x890.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825265D0 (no .pdata)
 public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82526C30
+    void Unknown82526C80(); // retail 82526C80 (PROVISIONAL name; tail-calls virtual 0x4B0 or 0x4A4)
 public:
     void InitFromPrototype(const struct cPropPrototypeUnknown* pPrototype); // retail 82526E18
+    void Unknown82526EA8(); // retail 82526EA8 PROVISIONAL name: tail-calls vslot 0x4B0
 public: // script methods
     void SpinClockWise(); // retail 82526CB0
     void SpinAntiClockWise(); // retail 82526D28
@@ -329,6 +336,17 @@ void cSpinningProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
     sub_8237DAB8(pp, pOld);
 }
 
+// retail 82526C80 (PROVISIONAL name): picks virtual 0x4B0 when the prototype state at +0x98->+0x200 is 2, else virtual 0x4A4.
+void cSpinningProp::Unknown82526C80()
+{
+    typedef void (*tVirtualFn)(cSpinningProp* pThis);
+    void** vt = *reinterpret_cast<void***>(this);
+    if (*reinterpret_cast<int*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x98) + 0x200) == 2)
+        reinterpret_cast<tVirtualFn>(vt[0x4B0 / 4])(this);
+    else
+        reinterpret_cast<tVirtualFn>(vt[0x4A4 / 4])(this);
+}
+
 // retail 82526CB0
 void cSpinningProp::SpinClockWise()
 {
@@ -405,4 +423,35 @@ void cSpinningProp::ExposeMethods_82526840(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSpinningAntiClockWiseState", MethodPayload(&cExposedTarget_8252DD20::IsInSpinningAntiClockWiseState)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInSpinningFreeState", MethodPayload(&cExposedTarget_8252DE50::IsInSpinningFreeState)));
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DF88::IsInBrokenOffState)));
+}
+
+// retail 825264A0 (no .pdata)
+const Fun_Runtime::cClass& cSpinningProp::RetClass() const
+{
+    return *g_pClass_cSpinningProp;
+}
+
+// retail 825264B0 (no .pdata)
+bool cSpinningProp::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSpinningProp->IsA(testClass);
+}
+
+// retail 825265C0 (no .pdata)
+// retail 825266A0
+const cScriptTypeRegistration* cSpinningProp::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cSpinningProp::RetName() const
+{
+    return "cSpinningProp";
+}
+
+// retail 82526EA8 (PROVISIONAL name)
+void cSpinningProp::Unknown82526EA8()
+{
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(this))[0x4B0 / 4](this);
 }

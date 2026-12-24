@@ -7,6 +7,8 @@
 class cParkedSpawnPoint
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 825145E8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825145F8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82514718
     // retail 82514668. Builds the class descriptor on first use: class ID 381428, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -93,4 +95,16 @@ void cParkedSpawnPointPrototype::HandleAttributes(const RWS::CAttributePacket& a
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 825145E8 (no .pdata)
+const Fun_Runtime::cClass& cParkedSpawnPoint::RetClass() const
+{
+    return *g_pClass_cParkedSpawnPoint;
+}
+
+// retail 825145F8 (no .pdata)
+bool cParkedSpawnPoint::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cParkedSpawnPoint->IsA(testClass);
 }

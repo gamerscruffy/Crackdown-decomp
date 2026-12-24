@@ -28,6 +28,7 @@ public:
     __declspec(noinline) bool TryRemove(); // retail 82A6F2D8 PROVISIONAL name
     unsigned char Add();    // retail 82A1A428 PROVISIONAL name; declared only (Kynapse)
     unsigned char Add(void* pObject); // retail 82A1A428; this caller passes its object through r4
+    unsigned char Remove(void* pObject); // retail 82A1A3B0; the obstacle holder passes its object through r4
     unsigned char Remove(); // retail 82A1A3B0 PROVISIONAL name; declared only (Kynapse)
 };
 
@@ -58,17 +59,24 @@ public:
     std::vector<sAiPoolSlot> m_aSlots[1];    // +0x70 one per type; count unknown
 };
 
+class cScriptTypeRegistration;
 class cAiManager : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 82140B60 (non-virtual here: the base chain is unmodelled)
     cAiManager(const RWS::CAttributePacket& attr); // retail 821456C0
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82146E10
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82140AF8
     // retail 82144EA0. Builds the class descriptor on first use: class ID 1514, size 0x248.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82140B70 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82140B80 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82140BF0 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAAEF0 PROVISIONAL name. Declared only.
 
     // Script methods (names from the registration 82144F48; no .pdata).
+    void* RetCurrentEvent() const; // retail 82140C00: script "RetCurrentEvent"; reads field +0x21F8 of the object at +0x1CC (unmodelled)
     int Rand(int nMin, int nMax);       // retail 82140C10: nMin..nMax inclusive
     unsigned int RandMax(unsigned int nMax); // retail 82140C58: 0..nMax-1
     float FRand(float fMin, float fMax); // retail 82140C90
@@ -94,6 +102,9 @@ public:
     // retail 821484D0 PROVISIONAL name: spawns the generic street vehicle and driver at a road node.
     bool SummonAiVehicleAtNode(int nNode, void* pMission, float fSpeed);
     int RetNumLivingNPCs() const;                          // retail 821476D0
+    void SetMaxActiveAIGrenades(int nMax);                  // retail 82148C60 (script)
+    void SetMinTimeBetweenAIGrenadeThrows(float fTime);     // retail 82148C68 (script)
+    int RetNumNPCs() const;                                // retail 82147730 (script "RetNumNPCs")
 
     int m_Unknown100;              // +0x100
     cAiManagerNPCNode m_Unknown104; // +0x104 a second list head

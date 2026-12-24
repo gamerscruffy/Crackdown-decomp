@@ -27,6 +27,24 @@ cTimeTrialGame::~cTimeTrialGame() // retail 8238FCC8
 {
 }
 
+// retail 8238FA00 (no .pdata)
+const Fun_Runtime::cClass& cTimeTrialGame::RetClass() const
+{
+    return *g_pClass_cTimeTrialGame;
+}
+
+// retail 8238FA10 (no .pdata)
+bool cTimeTrialGame::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTimeTrialGame->IsA(testClass);
+}
+
+// retail 8238FB00 (no .pdata)
+const char* cTimeTrialGame::RetName() const
+{
+    return "cTimeTrialGame";
+}
+
 // retail 8238FB10
 cNonGameBase* cTimeTrialGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
 {
@@ -37,6 +55,13 @@ extern char* g_pUnknown82DE3F3C;                                        // retai
 extern unsigned __int64 sub_823900A8(cTimeTrialGame* pGame);            // retail 823900A8 (the clamped elapsed time, see +0x2C4/+0x2C8)
 extern void* HUD_SingletonInstance_823FAE40();                          // retail 823FAE40
 extern void sub_823FAC28(void* pHud, double fA, double fB, int n4);     // retail 823FAC28 (PROVISIONAL arity: see cRooftopRaceMission.cpp)
+
+// retail 8238FC00
+void cTimeTrialGame::Unknown8238FC00()
+{
+    if (m_nUnknown2C4 == 0)
+        m_nUnknown2C4 = *reinterpret_cast<int*>(reinterpret_cast<char*>(m_pGameTimer) + 0x20);
+}
 
 // retail 8238FD70 (vtable +0x134): after the base, shows the elapsed time and the player's target time for the current track.
 void cTimeTrialGame::Virtual_134()

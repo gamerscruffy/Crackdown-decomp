@@ -13,6 +13,11 @@
 class cLandVehicle
 {
 public:
+    void Unknown824CC0C0(void* pObj); // retail 824CC0C0 PROVISIONAL name: refcount release of pObj (this unused): if the ushort at +4 is set, decrements the short at +6 and deletes via vslot 0 (flag 1) at zero
+    void Unknown824CC0A8(void* pArg); // retail 824CC0A8 PROVISIONAL name: tail-calls vslot 0x560 with (this, pArg, [+0x11E0])
+    const char* RetName() const; // retail 82480618 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82480530 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82480540 (non-virtual here)
     cLandVehicle(const RWS::CAttributePacket& attr); // retail 824CBE08 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824805B0
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824CBE88 (non-virtual here: the base chain is unmodelled)
@@ -23,6 +28,22 @@ public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 824E0670
 public:
     bool EnterPhysicalState(); // retail 824C7210
+    // PROVISIONAL names: raw-offset accessors in the vtable run following SpawnFromPrototype (owner: +0x17C1/+0x1490 are used by cLandVehicle code).
+    float Unknown82480648();
+    float Unknown82480668();
+    float Unknown824806B0();
+    bool Unknown824806E0(unsigned char nIndex);
+    void Unknown82480678(float fValue);
+    float Unknown82480680();
+    bool Unknown82480688();
+    unsigned char Unknown82480708();
+    unsigned char Unknown82480718();
+    unsigned char Unknown82480728();
+    unsigned char Unknown82480730();
+    unsigned char Unknown82480738();
+    unsigned char Unknown82480740();
+    unsigned char Unknown82480748();
+    bool Unknown82480750();
 };
 
 Fun_Runtime::cClass* cLandVehicle::StaticCreateClass()
@@ -30,6 +51,12 @@ Fun_Runtime::cClass* cLandVehicle::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 80) Fun_Runtime::cClass(1602, "cLandVehicle", 0x17F0);
     return s_pClass;
+}
+
+// retail 82480618 (no .pdata)
+const char* cLandVehicle::RetName() const
+{
+    return "cLandVehicle";
 }
 
 // retail 82B2BBB8: static initialiser caching the class descriptor in 8309E1F4 (PROVISIONAL name).
@@ -54,6 +81,7 @@ extern void sub_824DDD98(void* pThis, const RWS::CAttributePacket& attr); // ret
 extern char Vtbl_820B5A84[]; // retail 820B5A84
 extern char Vtbl_820BF55C[]; // retail 820BF55C
 extern const float g_f820722DC; // retail 820722DC
+extern const float g_f82070C0C; // retail 82070C0C
 
 // retail 824CBE08
 cLandVehicle::cLandVehicle(const RWS::CAttributePacket& attr)
@@ -1557,4 +1585,115 @@ void sub_824CAD18(char* pThis)
     *(float*)(*(char**)pField + 0x70) = (float)*(int*)(*(char**)(pThis + 0x11E0) + 0x5B0) * *(float*)0x820ED888;
     *(int*)(*(char**)pField + 0x10) = *(int*)(pThis + 0x170);
     *(int*)(*(char**)pField + 0x14) = 0;
+}
+
+// retail 82480530 (no .pdata)
+const Fun_Runtime::cClass& cLandVehicle::RetClass() const
+{
+    return *g_pClass_cLandVehicle;
+}
+
+// retail 82480540 (no .pdata)
+bool cLandVehicle::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cLandVehicle->IsA(testClass);
+}
+
+extern cNonGameBase* sub_824C5640(void* pMem, GOM::cObjectPrototype* pProto); // retail 824C5640 (prototype constructor, unmodelled)
+
+// retail 82480628 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cLandVehicle::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_824C5640(pMem, pProto);
+    return 0;
+}
+
+// retail 82480648
+float cLandVehicle::Unknown82480648()
+{
+    char* p = (char*)this;
+    char* pProfile = *(char**)(p + 0x11E0);
+    return *(float*)(pProfile + ((*(unsigned*)(pProfile + 0x134) & 0xFF) + 0x56) * 4);
+}
+
+// retail 82480668
+float cLandVehicle::Unknown82480668() { return g_f82070C0C; }
+
+// retail 82480678
+void cLandVehicle::Unknown82480678(float fValue) { *(float*)((char*)this + 0x1490) = fValue; }
+
+// retail 82480680
+float cLandVehicle::Unknown82480680() { return *(float*)((char*)this + 0x1490); }
+
+// retail 82480688
+bool cLandVehicle::Unknown82480688() { return *(float*)((char*)this + 0x1490) > g_f820722DC; }
+
+// retail 82480708
+unsigned char cLandVehicle::Unknown82480708() { return *(unsigned char*)(*(char**)((char*)this + 0x11E0) + 0x4B4); }
+
+// retail 82480718
+unsigned char cLandVehicle::Unknown82480718() { return *(unsigned char*)(*(char**)((char*)this + 0x98) + 0x289); }
+
+// retail 82480728
+unsigned char cLandVehicle::Unknown82480728() { return *(unsigned char*)((char*)this + 0x17C1); }
+
+// retail 82480730
+unsigned char cLandVehicle::Unknown82480730() { return *(unsigned char*)((char*)this + 0x17C2); }
+
+// retail 82480738
+unsigned char cLandVehicle::Unknown82480738() { return *(unsigned char*)((char*)this + 0x17C3); }
+
+// retail 82480740
+unsigned char cLandVehicle::Unknown82480740() { return *(unsigned char*)((char*)this + 0x17C4); }
+
+// retail 82480748
+unsigned char cLandVehicle::Unknown82480748() { return *(unsigned char*)((char*)this + 0x17C5); }
+
+// retail 82480750: vslot 0x51C true and the +0x17C5 flag set
+bool cLandVehicle::Unknown82480750()
+{
+    typedef unsigned char (*tSlot)(void*);
+    void* pObj = this;
+    if ((*(tSlot**)pObj)[0x51C / 4](pObj) == 0)
+        return false;
+    return *(unsigned char*)((char*)this + 0x17C5) != 0;
+}
+
+// retail 824806B0: +0x24 of the +0x2A0 object, plus +0x24 of (+0x146C)->+0x38 when +0x146C is set
+float cLandVehicle::Unknown824806B0()
+{
+    char* p = (char*)this;
+    char* pA = *(char**)(p + 0x2A0);
+    char* pB = *(char**)(p + 0x146C);
+    if (pB != 0)
+        return *(float*)(*(char**)(pB + 0x38) + 0x24) + *(float*)(pA + 0x24);
+    return *(float*)(pA + 0x24);
+}
+
+// retail 824806E0: the word at +0x1244 + nIndex*4 equals 1
+bool cLandVehicle::Unknown824806E0(unsigned char nIndex)
+{
+    return *(int*)((char*)this + (nIndex + 0x491) * 4) == 1;
+}
+
+// retail 824CC0A8 PROVISIONAL name
+void cLandVehicle::Unknown824CC0A8(void* pArg)
+{
+    typedef void (*tSlot)(void*, void*, void*);
+    (*reinterpret_cast<tSlot**>(this))[0x560 / 4](this, pArg, *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x11E0));
+}
+
+// retail 824CC0C0 (PROVISIONAL name)
+void cLandVehicle::Unknown824CC0C0(void* pObj)
+{
+    char* p = static_cast<char*>(pObj);
+    if (*reinterpret_cast<unsigned short*>(p + 4) == 0)
+        return;
+    short n = static_cast<short>(*reinterpret_cast<unsigned short*>(p + 6) - 1);
+    *reinterpret_cast<short*>(p + 6) = n;
+    if (n != 0)
+        return;
+    typedef void (*tDtor)(void*, int);
+    (*reinterpret_cast<tDtor**>(p))[0](p, 1);
 }

@@ -565,3 +565,21 @@ void cScriptManager_DumpCallStack_8255FF30(cScriptManager* pMgr, const wchar_t* 
     }
     file.Close();
 }
+
+// retail 8255CA98 (no .pdata)
+const Fun_Runtime::cClass& cScriptManager::RetClass() const
+{
+    return *g_pClass_cScriptManager;
+}
+
+// retail 8255CAA8 (no .pdata)
+bool cScriptManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cScriptManager->IsA(testClass);
+}
+
+// retail 8255CB80 (no .pdata)
+const char* cScriptManager::RetName() const
+{
+    return "cScriptManager";
+}

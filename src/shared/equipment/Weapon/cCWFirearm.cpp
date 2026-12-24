@@ -9,9 +9,15 @@
 #include "rws/message.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 
+class cScriptTypeRegistration;
 class cCWFirearm
 {
 public:
+    const char* RetName() const; // retail 82358120 (non-virtual here: the base chain is unmodelled)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82358150 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E1A8 PROVISIONAL name. Declared only.
+    const Fun_Runtime::cClass& RetClass() const; // retail 82358038 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82358048 (non-virtual here)
     cCWFirearm(const RWS::CAttributePacket& attr); // retail 8235A8F8 (base chain unmodelled: raw stores)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8235A9F8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823580B8
@@ -25,6 +31,18 @@ Fun_Runtime::cClass* cCWFirearm::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 56) Fun_Runtime::cClass(16001, "cCWFirearm", 0x5C0);
     return s_pClass;
+}
+
+// retail 82358120 (no .pdata)
+// retail 82358150
+const cScriptTypeRegistration* cCWFirearm::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cCWFirearm::RetName() const
+{
+    return "cCWFirearm";
 }
 
 // retail 82B1CC48: static initialiser caching the class descriptor in 8306BC18 (PROVISIONAL name).
@@ -743,4 +761,26 @@ void cCWFirearm_ChecksumAccumulate_82358560(char* p)
     *(unsigned short*)(p + 0x4A) = *(unsigned short*)(p + 0x4A) + 1;
     *(double*)(p + 0x38) = (double)*(float*)(p + 0x578) + *(double*)(p + 0x38);
     *(unsigned short*)(p + 0x4A) = *(unsigned short*)(p + 0x4A) + 1;
+}
+
+// retail 82358038 (no .pdata)
+const Fun_Runtime::cClass& cCWFirearm::RetClass() const
+{
+    return *g_pClass_cCWFirearm;
+}
+
+// retail 82358048 (no .pdata)
+bool cCWFirearm::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCWFirearm->IsA(testClass);
+}
+
+extern cNonGameBase* sub_823583C0(void* pMem, GOM::cObjectPrototype* pProto); // retail 823583C0 (prototype constructor, unmodelled)
+
+// retail 82358130 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCWFirearm::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_823583C0(pMem, pProto);
+    return 0;
 }

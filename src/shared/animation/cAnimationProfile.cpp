@@ -9,6 +9,12 @@
 #include "rws/eventhandler.h"
 #include "rws/message.h"
 
+// retail 82213AB8 (no .pdata)
+const char* cAnimationProfile::RetName() const
+{
+    return "cAnimationProfile";
+}
+
 // retail 82BADF4C: {0, 1, 2, 100} as ints, then the floats 0, 1, 2, 100; only +0x00 and +0x14 are read.
 sProfileDefaults g_ProfileDefaults = { 0, { 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 100 }, 0.0f, 1.0f };
 
@@ -292,4 +298,16 @@ void Dtor_82213D70(void* pThis)
     *(char**)(p + 0x18) = Vtbl_82080E3C;
     *(char**)p = Vtbl_82075144;
     sub_8270E458(p + 8);
+}
+
+// retail 822139D0 (no .pdata)
+const Fun_Runtime::cClass& cAnimationProfile::RetClass() const
+{
+    return *g_pClass_cAnimationProfile;
+}
+
+// retail 822139E0 (no .pdata)
+bool cAnimationProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAnimationProfile->IsA(testClass);
 }

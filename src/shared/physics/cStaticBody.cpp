@@ -11,6 +11,11 @@
 class cStaticBody : public cGameBase
 {
 public:
+    float Unknown82350B00() const; // retail 82350B00 PROVISIONAL name: returns the constant at 82071A84
+    int Unknown82350B10() const; // retail 82350B10 PROVISIONAL name: word at +0x2D0
+    const char* RetName() const; // retail 82350AF0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82350A70 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82350A80 (non-virtual here)
     virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // +0x14 retail 82481858
     virtual Fun_Runtime::RetVal Term();                                  // +0x18 retail 82481958
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824812F8
@@ -23,6 +28,12 @@ public:
     void Unknown824818D0(); // retail 824818D0
 };
 
+
+// retail 82350AF0 (no .pdata)
+const char* cStaticBody::RetName() const
+{
+    return "cStaticBody";
+}
 
 // retail 82481858 (vtable +0x14)
 Fun_Runtime::RetVal cStaticBody::Init(const RWS::CAttributePacket& attr)
@@ -174,4 +185,30 @@ void cStaticBody::Unknown824818D0()
     *(unsigned short*)(p + 0x4a) += 1;
     *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x281) + *(double*)(p + 0x38);
     *(unsigned short*)(p + 0x4a) += 1;
+}
+
+// retail 82350A70 (no .pdata)
+const Fun_Runtime::cClass& cStaticBody::RetClass() const
+{
+    return *g_pClass_cStaticBody;
+}
+
+// retail 82350A80 (no .pdata)
+bool cStaticBody::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cStaticBody->IsA(testClass);
+}
+
+extern float g_f82071A84; // retail 82071A84
+
+// retail 82350B00 PROVISIONAL name
+float cStaticBody::Unknown82350B00() const
+{
+    return g_f82071A84;
+}
+
+// retail 82350B10: word at +0x2D0
+int cStaticBody::Unknown82350B10() const
+{
+    return *(const int*)((const char*)this + 0x2D0);
 }

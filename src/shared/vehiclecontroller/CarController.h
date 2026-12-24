@@ -23,7 +23,24 @@ public:
     }
     // retail 82593708. Builds the class descriptor on first use: class ID 2345, size 0xAD0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82593560 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82593570 (non-virtual here)
+    const char* RetName() const; // retail 82593660 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82593670 (no .pdata)
+    void Unknown82593690(float fValue); // retail 82593690 PROVISIONAL name
+    float Unknown82593700() const; // retail 82593700 PROVISIONAL name
+    void Unknown825937B0(float fValue); // retail 825937B0 PROVISIONAL name
+    void Unknown82593698(float fValue); // retail 82593698 PROVISIONAL name
+    float Unknown825936A0() const; // retail 825936A0 PROVISIONAL name
+    float Unknown825936A8() const; // retail 825936A8 PROVISIONAL name
+    float Unknown825936B0() const; // retail 825936B0 PROVISIONAL name
+    unsigned char Unknown825936D8() const; // retail 825936D8 PROVISIONAL name
+    void Unknown825936E0(float fValue); // retail 825936E0 PROVISIONAL name
+    void Unknown825936E8(float fValue); // retail 825936E8 PROVISIONAL name
+    float Unknown825936F0() const; // retail 825936F0 PROVISIONAL name
+    float Unknown825936F8() const; // retail 825936F8 PROVISIONAL name
+    void Unknown825936B8(); // retail 825936B8 PROVISIONAL name: sets the byte at +0x9A0
+    void Unknown825936C8(); // retail 825936C8 PROVISIONAL name: clears the byte at +0x9A0
 };
 
 #endif // CARCONTROLLER_H

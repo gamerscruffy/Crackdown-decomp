@@ -30,7 +30,8 @@ public:
     __forceinline cDeathMatch(const RWS::CAttributePacket& attr) : cGameManager(attr) {}
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
-    virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
+    virtual const char* RetName() const;
+    virtual void HandleEvents(RWS::CMsg& msg);                      // retail 8238BD78
     // retail 8238BC28. Builds the class descriptor on first use: class ID 259, size 0x2C0.
     static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 823876D0 (no .pdata)

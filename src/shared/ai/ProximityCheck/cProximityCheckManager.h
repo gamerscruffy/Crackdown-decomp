@@ -11,6 +11,7 @@
 #include "cProximityCheck.h"
 #include <vector>
 
+class cScriptTypeRegistration;
 class cProximityCheckManager : public cScriptHost, public Network::cNetRoleObject
 {
 public:
@@ -18,6 +19,10 @@ public:
 
     // retail 82172F48. Builds the class descriptor on first use: class ID 1015, size 0x90.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82144E00 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82144E10 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82144E80 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAB2E4 PROVISIONAL name. Declared only.
 
     // Script library functions (retail registration 82172FF0; no this, they use ms_pInstance).
     static sScriptID AddProximityCheck(cScriptHost* pHost, cScriptHost* pTarget, float fRadius); // retail 821731E0

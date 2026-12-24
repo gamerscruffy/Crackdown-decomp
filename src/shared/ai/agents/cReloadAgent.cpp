@@ -151,3 +151,9 @@ void sub_821910A8(char* pThis)
     typedef void (*tSetFilter)(void*, bool (*)(void*, void*));
     ((tSetFilter)VSLOT(pPath, 0x18))(pPath, sub_821905C8);
 }
+
+// retail 8219A2B0 (no .pdata): RetName virtual of cReloadAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cReloadAgent_RetName_8219A2B0(void* pThis)
+{
+    return "ReloadAgent";
+}

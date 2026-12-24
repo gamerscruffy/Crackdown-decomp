@@ -3,9 +3,14 @@
 #include "physics/cDynamicBody.h"
 #include "fundamental/cClass.h"
 
+class cScriptTypeRegistration;
 class cCharacterMotion
 {
 public:
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82298188 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAE858 PROVISIONAL name. Declared only.
+    const Fun_Runtime::cClass& RetClass() const; // retail 82298108 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82298118 (non-virtual here)
     // retail 822B79A8. Builds the class descriptor on first use: class ID 1600, size 0x1080.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -22,3 +27,21 @@ Fun_Runtime::cClass* g_pClass_cCharacterMotion = cCharacterMotion::StaticCreateC
 
 // retail 82B142C8: cCharacterMotion inherits cDynamicBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cCharacterMotion_cDynamicBody(*cCharacterMotion::StaticCreateClass(), *cDynamicBody::StaticCreateClass());
+
+// retail 82298108 (no .pdata)
+const Fun_Runtime::cClass& cCharacterMotion::RetClass() const
+{
+    return *g_pClass_cCharacterMotion;
+}
+
+// retail 82298118 (no .pdata)
+bool cCharacterMotion::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCharacterMotion->IsA(testClass);
+}
+
+// retail 82298188
+const cScriptTypeRegistration* cCharacterMotion::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

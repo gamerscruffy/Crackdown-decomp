@@ -59,6 +59,7 @@ float RetTargetPriority(unsigned int nScalars, bool bDead, unsigned int nStatus,
                         float fDamage, bool bVisible, float fLostTime, const Fun_Runtime::Vec3& vTeam,
                         const sAITargetingScalarSet* pSet);
 
+class cScriptTypeRegistration;
 class cAITargetingScalarsManager : public cScriptHost
 {
 public:
@@ -66,6 +67,10 @@ public:
 
     // retail 821F37E8. Builds the class descriptor on first use: class ID 1016, size 0x2C.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821F3518 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821F3528 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 821F3598 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADA04 PROVISIONAL name. Declared only.
 
     static cAITargetingScalarsManager* RetInstance(); // retail 821F37D8 (no .pdata)
 

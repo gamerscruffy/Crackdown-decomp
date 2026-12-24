@@ -10,12 +10,16 @@
 class cAmmoBox
 {
 public:
+    const char* RetName() const; // retail 82355C38 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82355B18 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82355B28 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82355B98
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82355F70 (non-virtual here: the base chain is unmodelled)
     // retail 82355D18. Builds the class descriptor on first use: class ID 129, size 0x4F0.
     static Fun_Runtime::cClass* StaticCreateClass();
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82355E80 PROVISIONAL name
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82355C48 (no .pdata)
+    bool Unknown82355EE8() const; // retail 82355EE8 PROVISIONAL name: halfword at +0x4E0 is zero
 };
 
 Fun_Runtime::cClass* cAmmoBox::StaticCreateClass()
@@ -23,6 +27,12 @@ Fun_Runtime::cClass* cAmmoBox::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 25) Fun_Runtime::cClass(129, "cAmmoBox", 0x4F0);
     return s_pClass;
+}
+
+// retail 82355C38 (no .pdata)
+const char* cAmmoBox::RetName() const
+{
+    return "cAmmoBox";
 }
 
 // retail 82B1CAB8: static initialiser caching the class descriptor in 8306BC08 (PROVISIONAL name).
@@ -176,4 +186,22 @@ void* cAmmoBox_DeletingDtor_82355DC0(void* pThis, unsigned long long nFlags)
     if (nFlags & 1)
         operator delete(pThis);
     return pThis;
+}
+
+// retail 82355B18 (no .pdata)
+const Fun_Runtime::cClass& cAmmoBox::RetClass() const
+{
+    return *g_pClass_cAmmoBox;
+}
+
+// retail 82355B28 (no .pdata)
+bool cAmmoBox::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAmmoBox->IsA(testClass);
+}
+
+// retail 82355EE8 (PROVISIONAL name): halfword at +0x4E0 is zero
+bool cAmmoBox::Unknown82355EE8() const
+{
+    return *(const unsigned short*)((const char*)this + 0x4E0) == 0;
 }

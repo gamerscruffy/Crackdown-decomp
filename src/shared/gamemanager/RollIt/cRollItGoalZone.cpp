@@ -4,6 +4,12 @@
 #include "rws/attributes.h"
 #include "fundamental/Matrix.h"
 
+// retail 8238E870 (no .pdata)
+const char* cRollItGoalZone::RetName() const
+{
+    return "cRollItGoalZone";
+}
+
 // retail 82B20758: static initialiser registering the class with the RWS class factory (object 830710F7).
 RWS_REGISTERCLASS(cRollItGoalZone, 0xB0);
 

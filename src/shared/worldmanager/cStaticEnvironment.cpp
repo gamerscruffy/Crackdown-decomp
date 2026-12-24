@@ -22,6 +22,9 @@ extern char Vtbl_820DB984[], Vtbl_820DB99C[], Vtbl_820DB9A8[], Vtbl_820DB9C0[];
 class cStaticEnvironment
 {
 public:
+    const char* RetName() const; // retail 82603488 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 826033A0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 826033B0 (non-virtual here)
     cStaticEnvironment(const RWS::CAttributePacket& attr); // retail 82606690 (raw stores)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82606A28 (vtable slot; raw stores)
     Fun_Runtime::RetVal InitClump(); // retail 82606980 PROVISIONAL name (cGameBase::InitClump's sibling: clump info comes from +0x320)
@@ -30,9 +33,23 @@ public:
     // retail 826064E8. Builds the class descriptor on first use: class ID 3, size 0x330.
     static Fun_Runtime::cClass* StaticCreateClass();
 public:
+    void TermClump(); // retail 82606A20 (override of cGameBase::TermClump, vtable +0x108; non-virtual here)
     bool EnterRenderableState(); // retail 82606ED8
     bool EnterPhysicalState(); // retail 82606F80
+    bool Unknown82603498() const; // retail 82603498 PROVISIONAL name: byte flag at +0x308
 };
+
+// retail 82603488 (no .pdata)
+const char* cStaticEnvironment::RetName() const
+{
+    return "cStaticEnvironment";
+}
+
+// retail 82603498 (no .pdata) PROVISIONAL name
+bool cStaticEnvironment::Unknown82603498() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x308) != 0;
+}
 
 // retail 82606690
 cStaticEnvironment::cStaticEnvironment(const RWS::CAttributePacket& attr)
@@ -175,6 +192,14 @@ public:
     unsigned char m_Unknown04[0x1C];
     std::vector<void*> m_aObjects; // +0x20
 };
+
+extern void sub_82396068(void* pThis); // retail 82396068 (cGameBase::TermClump)
+
+// retail 82606A20 (no .pdata): tail call to the base implementation.
+void cStaticEnvironment::TermClump()
+{
+    sub_82396068(this);
+}
 
 // retail 82606A28
 void cStaticEnvironment::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -355,4 +380,16 @@ void sub_82606590(void* pThis, void* pEntry)
         sub_8294EB50(pVec, 4);
     ((void**)pVec[0])[pVec[1]] = pEntry;
     pVec[1] = pVec[1] + 1;
+}
+
+// retail 826033A0 (no .pdata)
+const Fun_Runtime::cClass& cStaticEnvironment::RetClass() const
+{
+    return *g_pClass_cStaticEnvironment;
+}
+
+// retail 826033B0 (no .pdata)
+bool cStaticEnvironment::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cStaticEnvironment->IsA(testClass);
 }

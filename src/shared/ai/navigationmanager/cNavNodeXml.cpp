@@ -578,6 +578,12 @@ void LoadBinaryIndex(cStandInGraphNode* pNode, cAIFileIO* pFile)
     pNode->m_nSpatialGraphIndex = (unsigned short)Swap32(nIndex);
 }
 
+// retail 821C7190
+void SaveBinaryIndex(cStandInGraphNode* pNode, cAIFileIO* pFile)
+{
+    pFile->WriteU32(pNode->m_nSpatialGraphIndex);
+}
+
 // retail 821C80A0
 void LoadBinaryJunctionNode(cStandInJunctionNode* pNode, cAIFileIO* pFile)
 {

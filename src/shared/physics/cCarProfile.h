@@ -18,6 +18,7 @@ public:
 class cCarProfile : public cLandVehicleProfile
 {
 public:
+    const char* RetName() const; // retail 824A91A0 (non-virtual here: the base chain is unmodelled)
     virtual ~cCarProfile(); // retail 824A91B0 (deleting)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824A92C0 (vtable 820B6140 slot 1)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824A90E8

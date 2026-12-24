@@ -9,9 +9,15 @@
 #include "ai/aieventmanager/cAIEventManager.h"
 #include "ai/aieventmanager/cCamAnimEvent.h"
 
+class cScriptTypeRegistration;
 class cVirtualCamera
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82284068 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82284078 (non-virtual here)
+    const char* RetName() const; // retail 82284150 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82284160 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAE710 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822840E8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82294710
     void PlayBoxSpinAnim(); // retail 82295710, PROVISIONAL name
@@ -669,4 +675,28 @@ void sub_8228B598(void* pThis, void* pTarget)
     }
     pTemp[0] = (void*)0x820E5958;
     sub_8228BAB8((cVirtualCamera*)pThis, 0x16);
+}
+
+// retail 82284068 (no .pdata)
+const Fun_Runtime::cClass& cVirtualCamera::RetClass() const
+{
+    return *g_pClass_cVirtualCamera;
+}
+
+// retail 82284078 (no .pdata)
+bool cVirtualCamera::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVirtualCamera->IsA(testClass);
+}
+
+// retail 82284150 (no .pdata)
+// retail 82284160
+const cScriptTypeRegistration* cVirtualCamera::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cVirtualCamera::RetName() const
+{
+    return "cVirtualCamera";
 }

@@ -13,6 +13,7 @@ public:
     // retail 8236A290 - PROVISIONAL name: narrows the wide name at +0x80 (max 99 chars) and looks it up in the bullet-name
     // map 8306BCD4; stores the slot index (or -1) at +0x9C.
     void ResolveSlotIndex();
+    const char* RetName() const; // retail 82358308 (non-virtual here: the base chain is unmodelled)
 };
 
 #endif // CBULLETDATA_H

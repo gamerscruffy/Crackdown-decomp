@@ -11,10 +11,20 @@
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
 
+class cScriptTypeRegistration;
 class cPrismaticProp
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82523290 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825232A0 (non-virtual here)
+    const char* RetName() const; // retail 82523378 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825233A8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62C6C PROVISIONAL name. Declared only.
     void Shutdown(); // retail 825231B0 PROVISIONAL name
+    void Unknown82523220(void* pOther); // retail 82523220 PROVISIONAL name
+    void Unknown82523258(void* pOther); // retail 82523258 PROVISIONAL name
+    void Unknown82524240(); // retail 82524240 PROVISIONAL name
+    void Unknown82523218(); // retail 82523218 PROVISIONAL name: empty virtual
     void ReleaseConstraint(); // retail 82524B30 PROVISIONAL name
     void ReleaseConstraintInstance(); // retail 82524F20 PROVISIONAL name
     void CreateConstraintInstance(); // retail 82524BA8 PROVISIONAL name
@@ -536,4 +546,69 @@ void cPrismaticProp_Callback82525420(void* pThis, char* pField)
         typedef void (*tVirtualC)(void* pThis, char* pField);
         (*reinterpret_cast<tVirtualC**>(pThis))[0xc / 4](pThis, pField);
     }
+}
+
+// retail 82523290 (no .pdata)
+const Fun_Runtime::cClass& cPrismaticProp::RetClass() const
+{
+    return *g_pClass_cPrismaticProp;
+}
+
+// retail 825232A0 (no .pdata)
+bool cPrismaticProp::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPrismaticProp->IsA(testClass);
+}
+
+// retail 82523378 (no .pdata)
+// retail 825233A8
+const cScriptTypeRegistration* cPrismaticProp::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cPrismaticProp::RetName() const
+{
+    return "cPrismaticProp";
+}
+
+extern cNonGameBase* sub_82523D70(void* pMem, GOM::cObjectPrototype* pProto); // retail 82523D70 (prototype constructor, unmodelled)
+
+// retail 82523388 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cPrismaticProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82523D70(pMem, pProto);
+    return 0;
+}
+
+// retail 82523218: empty.
+void cPrismaticProp::Unknown82523218() {}
+
+// retail 82523220 (PROVISIONAL name): when the other object's flag byte (secondary base - 0x840, +0xBB bit 0) is set, forwards to virtual 0xC.
+void cPrismaticProp::Unknown82523220(void* pOther)
+{
+    char* p = pOther ? static_cast<char*>(pOther) - 0x840 : 0;
+    if (*reinterpret_cast<unsigned char*>(p + 0xBB) & 1)
+        reinterpret_cast<void (*)(void*)>((*reinterpret_cast<void***>(this))[0xC / 4])(this);
+}
+
+// retail 82523258 (PROVISIONAL name): as 82523220 but forwards to virtual 0x10.
+void cPrismaticProp::Unknown82523258(void* pOther)
+{
+    char* p = pOther ? static_cast<char*>(pOther) - 0x840 : 0;
+    if (*reinterpret_cast<unsigned char*>(p + 0xBB) & 1)
+        reinterpret_cast<void (*)(void*)>((*reinterpret_cast<void***>(this))[0x10 / 4])(this);
+}
+
+// retail 82524240 (PROVISIONAL name): dispatches virtual 0x4C4 or 0x4B8 on the prototype mode at +0x200.
+void cPrismaticProp::Unknown82524240()
+{
+    char* p = reinterpret_cast<char*>(this);
+    void** vt = *reinterpret_cast<void***>(p);
+    int nMode = *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x98) + 0x200);
+    if (nMode == 2)
+        reinterpret_cast<void (*)(void*)>(vt[0x4C4 / 4])(this);
+    else
+        reinterpret_cast<void (*)(void*)>(vt[0x4B8 / 4])(this);
 }

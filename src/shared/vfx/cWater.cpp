@@ -8,6 +8,9 @@
 class cWater : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 825CC300 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825CC218 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825CC228 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825CC298
     // retail 825CC310. Builds the class descriptor on first use: class ID 518504670, size 0x430.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -26,6 +29,12 @@ Fun_Runtime::cClass* cWater::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 76) Fun_Runtime::cClass(518504670, "cWater", 0x430);
     return s_pClass;
+}
+
+// retail 825CC300 (no .pdata)
+const char* cWater::RetName() const
+{
+    return "cWater";
 }
 
 // retail 82B40620: static initialiser caching the class descriptor in 83194EA8 (PROVISIONAL name).
@@ -139,4 +148,16 @@ char* cWater_SecondaryThunk_825D4D40(char* pThis, char* pOther)
     char* pPrimary = pOther - 0x180;
     ((void (*)(void*))(*(void***)pPrimary)[0xC / 4])(pPrimary);
     return pThis;
+}
+
+// retail 825CC218 (no .pdata)
+const Fun_Runtime::cClass& cWater::RetClass() const
+{
+    return *g_pClass_cWater;
+}
+
+// retail 825CC228 (no .pdata)
+bool cWater::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cWater->IsA(testClass);
 }

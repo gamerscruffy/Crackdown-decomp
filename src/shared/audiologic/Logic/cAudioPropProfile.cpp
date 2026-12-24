@@ -9,6 +9,9 @@
 class cAudioPropProfile
 {
 public:
+    const char* RetName() const; // retail 82264000 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82263E98 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82263EA8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263F18
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8227E128 (non-virtual here: the base chain is unmodelled)
     // retail 8227DFF0. Builds the class descriptor on first use: class ID 2822, size 0xA8.
@@ -20,6 +23,12 @@ Fun_Runtime::cClass* cAudioPropProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 35) Fun_Runtime::cClass(2822, "cAudioPropProfile", 0xA8);
     return s_pClass;
+}
+
+// retail 82264000 (no .pdata)
+const char* cAudioPropProfile::RetName() const
+{
+    return "cAudioPropProfile";
 }
 
 // retail 82B123A8: static initialiser caching the class descriptor in 82E4E914 (PROVISIONAL name).
@@ -102,4 +111,16 @@ void cAudioPropProfile::HandleAttributes(const RWS::CAttributePacket& attr)
             cursor.Step(1);
         }
     }
+}
+
+// retail 82263E98 (no .pdata)
+const Fun_Runtime::cClass& cAudioPropProfile::RetClass() const
+{
+    return *g_pClass_cAudioPropProfile;
+}
+
+// retail 82263EA8 (no .pdata)
+bool cAudioPropProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioPropProfile->IsA(testClass);
 }

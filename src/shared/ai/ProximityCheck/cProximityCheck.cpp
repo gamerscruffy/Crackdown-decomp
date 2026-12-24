@@ -86,6 +86,11 @@ void cProximityCheck::Update()
 // S151 batch3 functions without a modelled class yet: free functions named by retail address.
 void* sub_82185520(unsigned int nSize); // retail 82185520 (pool allocate)
 extern char Vtbl_8207B5B4[]; // retail 8207B5B4
+// retail 82173248: destroys the two safe pointers (m_pTarget, then m_pHost).
+cProximityCheck::~cProximityCheck()
+{
+}
+
 // retail 821735F0
 void* sub_821735F0()
 {

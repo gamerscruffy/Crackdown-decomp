@@ -8,6 +8,12 @@
 bool g_bRegisterGameDamageProfiles;
 cGameDamageProfileList* g_pGameDamageProfileList;
 
+// retail 82298DE8 (no .pdata)
+const char* cGameDamageProfile::RetName() const
+{
+    return "cGameDamageProfile";
+}
+
 // retail 82B151E8: static initialiser registering the class with the RWS class factory (object 82E52AB0).
 RWS_REGISTERCLASS(cGameDamageProfile, 0x88);
 

@@ -13,9 +13,16 @@
 #include "fundamental/SwapBytes.h"
 #include "fundamental/Memory.h"
 
+class cScriptTypeRegistration;
+
 class cAIAnimEventProfile
 {
 public:
+    const char* RetName() const; // retail 821E3388 (no .pdata; non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 821E34F8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82DF3D90 PROVISIONAL name. Declared only.
+    const Fun_Runtime::cClass& RetClass() const; // retail 821E3220 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821E3230 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821E32A0
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821E3508 (non-virtual here: the base chain is unmodelled)
     // retail 821E3398. Builds the class descriptor on first use: class ID 654564, size 0x50.
@@ -27,6 +34,18 @@ Fun_Runtime::cClass* cAIAnimEventProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(654564, "cAIAnimEventProfile", 0x50);
     return s_pClass;
+}
+
+// retail 821E3388 (no .pdata)
+const char* cAIAnimEventProfile::RetName() const
+{
+    return "cAIAnimEventProfile";
+}
+
+// retail 821E34F8
+const cScriptTypeRegistration* cAIAnimEventProfile::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
 }
 
 // retail 82B016A8: static initialiser caching the class descriptor in 82DF3D88 (PROVISIONAL name).
@@ -354,4 +373,24 @@ void cAIAnimEventProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 821E3220 (no .pdata)
+const Fun_Runtime::cClass& cAIAnimEventProfile::RetClass() const
+{
+    return *g_pClass_cAIAnimEventProfile;
+}
+
+// retail 821E3230 (no .pdata)
+bool cAIAnimEventProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAIAnimEventProfile->IsA(testClass);
+}
+
+// retail 821E36C8 (no .pdata): if *pQuery equals the id at +0x30, stores the base object (this-0x18) into pQuery[1]
+void cAIAnimEventProfile_MatchId_821E36C8(char* pThis, int* pQuery)
+{
+    if (static_cast<unsigned int>(pQuery[0]) != *reinterpret_cast<unsigned int*>(pThis + 0x30))
+        return;
+    pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }

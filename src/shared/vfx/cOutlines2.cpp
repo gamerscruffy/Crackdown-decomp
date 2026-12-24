@@ -8,6 +8,9 @@
 class cOutlines2 : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 825AF9F0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825AF8C8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825AF8D8 (non-virtual here)
     virtual ~cOutlines2(); // retail 825AFAB0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825AF948
     // retail 825AFA00. Builds the class descriptor on first use: class ID 1058811, size 0x100.
@@ -23,6 +26,12 @@ Fun_Runtime::cClass* cOutlines2::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 25) Fun_Runtime::cClass(1058811, "cOutlines2", 0x100);
     return s_pClass;
+}
+
+// retail 825AF9F0 (no .pdata)
+const char* cOutlines2::RetName() const
+{
+    return "cOutlines2";
 }
 
 // retail 82B3FCF8: static initialiser caching the class descriptor in 83194DB0 (PROVISIONAL name).
@@ -55,4 +64,16 @@ RWS::CAttributeHandler* cOutlines2::MakeNew(const RWS::CAttributePacket& attr) /
         return (RWS::CAttributeHandler*)pMem;
     }
     return 0;
+}
+
+// retail 825AF8C8 (no .pdata)
+const Fun_Runtime::cClass& cOutlines2::RetClass() const
+{
+    return *g_pClass_cOutlines2;
+}
+
+// retail 825AF8D8 (no .pdata)
+bool cOutlines2::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cOutlines2->IsA(testClass);
 }

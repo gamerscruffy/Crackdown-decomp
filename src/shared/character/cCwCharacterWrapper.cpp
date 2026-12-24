@@ -8,6 +8,9 @@
 class cCwCharacterWrapper
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82299008 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82299018 (non-virtual here)
+    const char* RetName() const; // retail 82299108 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82299088
     // retail 822BFE40. Builds the class descriptor on first use: class ID 1651, size 0x2D90.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -53,5 +56,33 @@ RWS::CAttributeHandler* cCwCharacterWrapper::MakeNew(const RWS::CAttributePacket
         *(int*)((char*)pMem + 0x18) = (int)Vtbl_8208D1FC;
         return (RWS::CAttributeHandler*)pMem;
     }
+    return 0;
+}
+
+// retail 82299008 (no .pdata)
+const Fun_Runtime::cClass& cCwCharacterWrapper::RetClass() const
+{
+    return *g_pClass_cCwCharacterWrapper;
+}
+
+// retail 82299018 (no .pdata)
+bool cCwCharacterWrapper::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCwCharacterWrapper->IsA(testClass);
+}
+
+// retail 82299108 (no .pdata)
+const char* cCwCharacterWrapper::RetName() const
+{
+    return "cCwCharacterWrapper";
+}
+
+extern cNonGameBase* sub_822BFEE8(void* pMem, GOM::cObjectPrototype* pProto); // retail 822BFEE8 (prototype constructor, unmodelled)
+
+// retail 82299118 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCwCharacterWrapper::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_822BFEE8(pMem, pProto);
     return 0;
 }

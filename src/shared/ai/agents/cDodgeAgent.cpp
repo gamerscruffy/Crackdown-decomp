@@ -23,3 +23,9 @@ void AI_cDodgeAgent_Finish_8218D1A8(char* pThis, unsigned char nFlag)
         pThis[0xF0] = 1;
     }
 }
+
+// retail 8218CA70 (no .pdata): RetName virtual of cDodgeAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cDodgeAgent_RetName_8218CA70(void* pThis)
+{
+    return "DodgeAgent";
+}

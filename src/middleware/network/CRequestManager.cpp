@@ -58,6 +58,18 @@ public:
 extern void* (*g_pfnRequestAlloc)(int);  // retail 82BA37F4 PROVISIONAL name
 extern void (*g_pfnRequestFree)(void*);  // retail 82BA37F0 PROVISIONAL name
 
+// retail 82A9B710
+BOOL CRequest::IsValid()
+{
+    return m_nStatus & 0xF0;
+}
+
+// retail 82A9B720
+BOOL CRequest::IsReady()
+{
+    return m_nStatus == 0x10;
+}
+
 // retail 82A9B828
 unsigned short CRequest::ReadU16()
 {
@@ -314,8 +326,8 @@ class CRequestList
 {
 public:
     BOOL Add(CRequestNode* pNode);                   // retail 82A9B218
-    void First();                                    // retail 82A9B290
-    void Next();                                     // retail 82A9B2A0
+    CRequestNode* First();                           // retail 82A9B290
+    CRequestNode* Next();                            // retail 82A9B2A0
     CRequest* Current();                             // retail 82A9B2C8
     BOOL Remove(CRequestNode* pNode, BOOL bDelete);  // retail 82A9B2E8
 
@@ -657,6 +669,70 @@ void CRequest::Cancel()
 }
 
 #pragma optimize("s", on)
+
+CRequestNode::CRequestNode(CRequest* pRequest)
+{
+    m_pRequest = pRequest;
+    m_pNext = 0;
+    m_pPrev = 0;
+}
+
+// retail 82A9EF80
+CRequestNode::~CRequestNode()
+{
+    m_pRequest = 0;
+}
+
+// retail 82A9EF90 (tail-calls the allocator pointer at 82BA37F4)
+void* CRequestNode::operator new(size_t nSize)
+{
+    return g_pfnRequestAlloc(nSize);
+}
+
+// retail 82A9B0A0
+void CRequestNode::operator delete(void* p)
+{
+    if (p)
+        g_pfnRequestFree(p);
+}
+
+BOOL CRequestList::Add(CRequestNode* pNode)
+{
+    if (!pNode)
+        return 0;
+    if (!m_pHead)
+        m_pHead = pNode;
+    else
+    {
+        m_pTail->m_pNext = pNode;
+        pNode->m_pPrev = m_pTail;
+    }
+    m_pTail = pNode;
+    m_pCurrent = pNode;
+    m_nCount++;
+    return 1;
+}
+
+CRequestNode* CRequestList::First()
+{
+    m_pCurrent = m_pHead;
+    return m_pHead;
+}
+
+CRequestNode* CRequestList::Next()
+{
+    if (!m_pCurrent)
+        return 0;
+    m_pCurrent = m_pCurrent->m_pNext;
+    return m_pCurrent;
+}
+
+CRequest* CRequestList::Current()
+{
+    if (m_pCurrent)
+        return m_pCurrent->m_pRequest;
+    return 0;
+}
 
 BOOL CRequestList::Remove(CRequestNode* pNode, BOOL bDelete)
 {

@@ -85,3 +85,15 @@ void cInterestingObject::SetMaxDotProduct(float fMaxDotProduct) { m_fMaxDotProdu
 void cInterestingObject::SetBasicReactionProbability(float fProbability) { m_fBasicReactionProbability = fProbability; }
 void cInterestingObject::SetMinimumDuration(float fDuration) { m_fMinimumDuration = fDuration; }
 void cInterestingObject::SetMaximumDuration(float fDuration) { m_fMaximumDuration = fDuration; }
+
+// retail 821FAC70 (no .pdata)
+const Fun_Runtime::cClass& cInterestingObject::RetClass() const
+{
+    return *g_pClass_cInterestingObject;
+}
+
+// retail 821FAC80 (no .pdata)
+bool cInterestingObject::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cInterestingObject->IsA(testClass);
+}

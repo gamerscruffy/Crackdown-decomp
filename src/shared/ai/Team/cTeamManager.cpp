@@ -63,6 +63,13 @@ cTeam* cTeamManager::RetTeamWithName(const char* pName)
     return 0;
 }
 
+// retail 821714D0 (PROVISIONAL name)
+void cTeamManager::Unknown821714D0()
+{
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(this))[0x1C8 / 4](this);
+}
+
 void cTeamManager::RemoveEnemyFromAllTeams(cGameBase* pEntity)
 {
     if (ms_pInstance == 0)

@@ -6,6 +6,9 @@
 class cPlayerSession
 {
 public:
+    const char* RetName() const; // retail 823C3478 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 823C3300 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823C3310 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823C3380
     // retail 823C5A08. Builds the class descriptor on first use: class ID 11, size 0x1E0.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -16,6 +19,12 @@ Fun_Runtime::cClass* cPlayerSession::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 30) Fun_Runtime::cClass(11, "cPlayerSession", 0x1E0);
     return s_pClass;
+}
+
+// retail 823C3478 (no .pdata)
+const char* cPlayerSession::RetName() const
+{
+    return "cPlayerSession";
 }
 
 // retail 82B23438: static initialiser caching the class descriptor in 8307DB24 (PROVISIONAL name).
@@ -222,4 +231,16 @@ void cPlayerSession_ReadDataBlob_82477AD8(int* pResult, char* pCtx, char* pPacke
         *(unsigned*)(pSession + 0x19C) = nSize;
     }
     *pResult = 1;
+}
+
+// retail 823C3300 (no .pdata)
+const Fun_Runtime::cClass& cPlayerSession::RetClass() const
+{
+    return *g_pClass_cPlayerSession;
+}
+
+// retail 823C3310 (no .pdata)
+bool cPlayerSession::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPlayerSession->IsA(testClass);
 }

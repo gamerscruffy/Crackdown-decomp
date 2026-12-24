@@ -11,6 +11,7 @@ namespace GOM { class cObjectPrototype; }
 class cGenericCarDamageProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 824B2528 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824B2460
     virtual void HandleAttributes(const RWS::CAttributePacket& attr);          // retail 824B25D8
 

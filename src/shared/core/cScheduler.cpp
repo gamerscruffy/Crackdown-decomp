@@ -8,6 +8,8 @@
 class cScheduler
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82322430 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82322440 (non-virtual here)
     // retail 82325F10. Builds the class descriptor on first use: class ID 1314, size 0x44.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -30,3 +32,15 @@ public:
 
 // retail 82B17FE0: cScheduler inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cScheduler_cDebugPageHandler(*cScheduler::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
+
+// retail 82322430 (no .pdata)
+const Fun_Runtime::cClass& cScheduler::RetClass() const
+{
+    return *g_pClass_cScheduler;
+}
+
+// retail 82322440 (no .pdata)
+bool cScheduler::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cScheduler->IsA(testClass);
+}

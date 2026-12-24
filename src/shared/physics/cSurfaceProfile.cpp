@@ -21,6 +21,9 @@ sSurfaceProperties g_aSurfaceProfiles[0x80]; // retail 8309C8B0
 class cSurfaceProfile : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 82497D90 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82497C68 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82497C78 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82497CE8
     // retail 82497DA0. Builds the class descriptor on first use: class ID 2700, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -39,6 +42,12 @@ Fun_Runtime::cClass* cSurfaceProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 38) Fun_Runtime::cClass(2700, "cSurfaceProfile", 0x108);
     return s_pClass;
+}
+
+// retail 82497D90 (no .pdata)
+const char* cSurfaceProfile::RetName() const
+{
+    return "cSurfaceProfile";
 }
 
 // retail 82B2AC30: static initialiser caching the class descriptor in 830987D8 (PROVISIONAL name).
@@ -112,4 +121,16 @@ void cSurfaceProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82497C68 (no .pdata)
+const Fun_Runtime::cClass& cSurfaceProfile::RetClass() const
+{
+    return *g_pClass_cSurfaceProfile;
+}
+
+// retail 82497C78 (no .pdata)
+bool cSurfaceProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSurfaceProfile->IsA(testClass);
 }

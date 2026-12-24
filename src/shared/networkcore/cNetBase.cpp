@@ -6,6 +6,8 @@
 class cNetBase
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 824707E0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 824707F0 (non-virtual here)
     // retail 824632D8. Builds the class descriptor on first use: class ID 1707, size 0x120.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -52,4 +54,16 @@ void cNetBase_SendStateFlag_82463AE8(char* pThis)
     *(unsigned short*)(msg + 2) = (unsigned short)(nVal >> 8);
     msg[4] = (unsigned char)nVal;
     pComm->SendMessageTo(1, 0xF, msg, 5);
+}
+
+// retail 824707E0 (no .pdata)
+const Fun_Runtime::cClass& cNetBase::RetClass() const
+{
+    return *g_pClass_cNetBase;
+}
+
+// retail 824707F0 (no .pdata)
+bool cNetBase::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cNetBase->IsA(testClass);
 }

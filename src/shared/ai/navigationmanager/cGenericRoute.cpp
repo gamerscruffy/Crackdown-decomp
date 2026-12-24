@@ -4,12 +4,19 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "gameobjectmanager/cNonGameBase.h" // sFloat3
 
+class cScriptTypeRegistration;
 class cGenericRoute
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 821BEFF0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821BF000 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 821BF070 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAC860 PROVISIONAL name. Declared only.
     // retail 821BF798. Builds the class descriptor on first use: class ID 1020, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
+    sFloat3 RetNodePosition(int nNode) const; // retail 821BFCC0 (script)
 };
 
 Fun_Runtime::cClass* cGenericRoute::StaticCreateClass()
@@ -30,3 +37,33 @@ public:
 
 // retail 82B00E20: cGenericRoute inherits cRoute (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGenericRoute_cRoute(*cGenericRoute::StaticCreateClass(), *cRoute::StaticCreateClass());
+
+// retail 821BEFF0 (no .pdata)
+const Fun_Runtime::cClass& cGenericRoute::RetClass() const
+{
+    return *g_pClass_cGenericRoute;
+}
+
+// retail 821BF000 (no .pdata)
+bool cGenericRoute::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGenericRoute->IsA(testClass);
+}
+
+// retail 821BF070
+const cScriptTypeRegistration* cGenericRoute::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 821BFCC0: script "RetNodePosition". Node array pointer at +0x54, 0x1C-byte nodes, position at node +0xC.
+sFloat3 cGenericRoute::RetNodePosition(int nNode) const
+{
+    const unsigned char* pNode = *reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x54) + nNode * 0x1C;
+    const float* f = reinterpret_cast<const float*>(pNode + 0xC);
+    sFloat3 v;
+    v.x = f[0];
+    v.y = f[1];
+    v.z = f[2];
+    return v;
+}

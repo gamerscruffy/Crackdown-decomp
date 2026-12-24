@@ -9,11 +9,17 @@
 class cVehicleDamageProp
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8251CAC0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8251CAD0 (non-virtual here)
+    const char* RetName() const; // retail 8251CBC0 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8251CB40
     // retail 8251DDB0. Builds the class descriptor on first use: class ID 84522, size 0x8D0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8251CBD0 (no .pdata)
 public:
+    int Unknown8251EE40() const; // retail 8251EE40 PROVISIONAL name: returns the constant 3
+    int Unknown8251CBF8() const; // retail 8251CBF8 PROVISIONAL name: word at +0x854 (vtable 820BEC1C)
+    void Unknown8251CBF0(int nValue); // retail 8251CBF0 PROVISIONAL name: stores the word at +0x854 (vtable 820BEC20)
     void ResetDamageState(); // retail 8251E7C0 (vtable slot +0x50 of the class table at 82101AC0)
     void TickUpdate(float fDeltaTime); // retail 8251E850
 public:
@@ -248,4 +254,44 @@ int cVehicleDamageProp::QueryNotBlockedByTarget()
         *reinterpret_cast<char*>(pThis[0x26] + 0x292) != 0)
         return sub_82486A00(this);
     return 0;
+}
+
+// retail 8251CAC0 (no .pdata)
+const Fun_Runtime::cClass& cVehicleDamageProp::RetClass() const
+{
+    return *g_pClass_cVehicleDamageProp;
+}
+
+// retail 8251CAD0 (no .pdata)
+bool cVehicleDamageProp::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVehicleDamageProp->IsA(testClass);
+}
+
+// retail 8251CBC0 (no .pdata)
+const char* cVehicleDamageProp::RetName() const
+{
+    return "cVehicleDamageProp";
+}
+
+extern cNonGameBase* sub_8251DE60(void* pMem, GOM::cObjectPrototype* pProto); // retail 8251DE60 (prototype constructor, unmodelled)
+
+// retail 8251CBD0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cVehicleDamageProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8251DE60(pMem, pProto);
+    return 0;
+}
+
+// retail 8251CBF0
+void cVehicleDamageProp::Unknown8251CBF0(int nValue) { *(int*)((char*)this + 0x854) = nValue; }
+
+// retail 8251CBF8
+int cVehicleDamageProp::Unknown8251CBF8() const { return *(const int*)((const char*)this + 0x854); }
+
+// retail 8251EE40 (PROVISIONAL name): returns the constant 3
+int cVehicleDamageProp::Unknown8251EE40() const
+{
+    return 3;
 }

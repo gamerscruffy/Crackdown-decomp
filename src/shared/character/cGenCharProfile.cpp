@@ -10,6 +10,11 @@
 class cGenCharProfile
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8229AD90 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8229ADA0 (non-virtual here)
+    const char* RetName() const; // retail 8229AE78 (non-virtual here)
+    // retail 822C3540 PROVISIONAL name: secondary-base (+0x18) interface query thunk; pSubObject is the +0x18 base, not the cGenCharProfile.
+    static void Unknown822C3540(char* pSubObject, unsigned* pQuery);
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822C3560
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8229AE10
     // retail 822C3060. Builds the class descriptor on first use: class ID 1599, size 0x108.
@@ -54,6 +59,13 @@ static float ReadLittleEndianFloat(const void* pData)
 {
     int n = ReadLittleEndianInt(pData);
     return *(float*)&n;
+}
+
+// retail 822C3540: when the queried id equals the id stored at the primary +0xE8, returns the primary object (this - 0x18).
+void cGenCharProfile::Unknown822C3540(char* pSubObject, unsigned* pQuery)
+{
+    if (pQuery[0] == *reinterpret_cast<unsigned*>(pSubObject + 0xE8))
+        pQuery[1] = reinterpret_cast<unsigned>(pSubObject - 0x18);
 }
 
 // retail 822C3560
@@ -723,3 +735,21 @@ void cGenCharProfile::HandleAttributes(const RWS::CAttributePacket& attr)
 
 // retail 82B14600: cGenCharProfile inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cGenCharProfile_cNonGameBase(*cGenCharProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+// retail 8229AD90 (no .pdata)
+const Fun_Runtime::cClass& cGenCharProfile::RetClass() const
+{
+    return *g_pClass_cGenCharProfile;
+}
+
+// retail 8229ADA0 (no .pdata)
+bool cGenCharProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGenCharProfile->IsA(testClass);
+}
+
+// retail 8229AE78 (no .pdata)
+const char* cGenCharProfile::RetName() const
+{
+    return "cGenCharProfile";
+}

@@ -305,3 +305,9 @@ void AI_cDriveToAgent_Destruct_821A2B98(char* pThis)
     }
     sub_821A28D8(pThis);
 }
+
+// retail 821A1900 (no .pdata): RetName virtual of cDriveToAgent (PROVISIONAL free-function form; agent base unmodelled)
+const char* cDriveToAgent_RetName_821A1900(void* pThis)
+{
+    return "DriveToAgent";
+}

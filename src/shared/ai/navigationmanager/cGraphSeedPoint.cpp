@@ -10,6 +10,9 @@
 class cGraphSeedPoint : public cGameBase
 {
 public:
+    const char* RetName() const; // retail 821BFE10 (non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 821BFCE8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821BFCF8 (non-virtual here)
     virtual ~cGraphSeedPoint(); // retail 821BFF58 (deleting)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821BFFF8
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821BFD68
@@ -73,3 +76,20 @@ void cGraphSeedPoint::HandleAttributes(const RWS::CAttributePacket& attr) // ret
     }
 }
 
+// retail 821BFCE8 (no .pdata)
+const Fun_Runtime::cClass& cGraphSeedPoint::RetClass() const
+{
+    return *g_pClass_cGraphSeedPoint;
+}
+
+// retail 821BFCF8 (no .pdata)
+bool cGraphSeedPoint::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGraphSeedPoint->IsA(testClass);
+}
+
+// retail 821BFE10
+const char* cGraphSeedPoint::RetName() const
+{
+    return "cGraphSeedPoint";
+}

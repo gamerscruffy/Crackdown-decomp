@@ -11,9 +11,12 @@
 class cStarPickup
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8247DE88 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247DE98 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247DF08
     // retail 8247E010. Builds the class descriptor on first use: class ID 268, size 0x210.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const char* RetName() const; // retail 8247DFE0 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8247DFF0 (no .pdata)
 public:
     void InitFromPrototype(const struct cGameBasePrototype* pPrototype); // retail 8247E4A0
@@ -175,4 +178,32 @@ void cStarPickup::InitFromPrototype(const cGameBasePrototype* pPrototype)
     *reinterpret_cast<float*>(p + 0x1e4) = *reinterpret_cast<const float*>(pProto + 0xf0);
     *reinterpret_cast<float*>(p + 0x200) = *reinterpret_cast<const float*>(pProto + 0x110);
     *reinterpret_cast<float*>(p + 0x204) = *reinterpret_cast<const float*>(pProto + 0x114);
+}
+
+// retail 8247DE88 (no .pdata)
+const Fun_Runtime::cClass& cStarPickup::RetClass() const
+{
+    return *g_pClass_cStarPickup;
+}
+
+// retail 8247DE98 (no .pdata)
+bool cStarPickup::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cStarPickup->IsA(testClass);
+}
+
+extern cNonGameBase* sub_8247E0B8(void* pMem, GOM::cObjectPrototype* pProto); // retail 8247E0B8 (prototype constructor, unmodelled)
+
+// retail 8247DFF0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cStarPickup::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8247E0B8(pMem, pProto);
+    return 0;
+}
+
+// retail 8247DFE0 (no .pdata)
+const char* cStarPickup::RetName() const
+{
+    return "cStarPickup";
 }

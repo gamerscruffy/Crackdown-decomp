@@ -10,12 +10,15 @@ class cAiTargetCharacterInfo : public cAiTargetObjectInfo
 public:
     // retail 821F4F40. Builds the class descriptor on first use: class ID 1040, size 0x180.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821F4E80 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821F4E90 (non-virtual here)
 
     // retail 821F4FE8 (also inlined into cAiTargetStack 821F2D50 / 821F2EE8): pCharacter is the target's cGameBase.
     cAiTargetCharacterInfo(cAiTargetStack* pTargetStack, cGameBase* pCharacter);
     virtual ~cAiTargetCharacterInfo() {} // deleting 821F5090
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 821F4F00 (no .pdata)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADAF0 PROVISIONAL name. Declared only.
     virtual Fun_Runtime::Vec3 RetLastTargetEyePosition() const;       // +0x2C retail 821F4F10 (no .pdata)
     virtual Fun_Runtime::Vec3 RetHeadLookAtPoint();                   // +0x3C retail 821F53A0 (no .pdata) declared only
     virtual float RetLastTargetHeading() const { return m_fLastTargetHeading; } // +0x48 retail 821F4F38 (no .pdata)

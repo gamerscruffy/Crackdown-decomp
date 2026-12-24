@@ -25,6 +25,12 @@ Fun_Runtime::cClass* cAudioBaseProfile::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 82263298 (no .pdata)
+const char* cAudioBaseProfile::RetName() const
+{
+    return "cAudioBaseProfile";
+}
+
 // retail 82B10D60: static initialiser caching the class descriptor in 82E4C1AC (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cAudioBaseProfile = cAudioBaseProfile::StaticCreateClass();
 
@@ -119,4 +125,16 @@ void sub_8226F5A8(void* pThis)
     *(char**)(p + 0x18) = Vtbl_82080E3C;
     *(char**)p = Vtbl_82075144;
     sub_8270E458(p + 8);
+}
+
+// retail 822631B0 (no .pdata)
+const Fun_Runtime::cClass& cAudioBaseProfile::RetClass() const
+{
+    return *g_pClass_cAudioBaseProfile;
+}
+
+// retail 822631C0 (no .pdata)
+bool cAudioBaseProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioBaseProfile->IsA(testClass);
 }

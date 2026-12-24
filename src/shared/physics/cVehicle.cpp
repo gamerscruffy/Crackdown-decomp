@@ -21,6 +21,16 @@ bool sub_8213F1A8(Fun_Runtime::Vec3* pPosition, const Fun_Runtime::Vec3* pExtent
 class cVehicle
 {
 public:
+    int Unknown824CF790() const; // retail 824CF790 PROVISIONAL name: word at +0x110
+    void Unknown82480068(int n); // retail 82480068 PROVISIONAL name: stores the word at +0x11D8
+    void* Unknown82480070(); // retail 82480070 PROVISIONAL name: address of the sub-object at +0x818
+    void Unknown82480088(); // retail 82480088 PROVISIONAL name: tail-calls vslot 0x460
+    void Unknown82480078(); // retail 82480078 PROVISIONAL name: tail-calls vslot 0x45C
+    void Unknown82480060(unsigned char n); // retail 82480060 PROVISIONAL name: stores the byte at +0x11D4
+    unsigned char Unknown82480058() const; // retail 82480058 PROVISIONAL name: byte at +0x11D4
+    const char* RetName() const; // retail 82480018 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8247FF30 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247FF40 (non-virtual here)
     cVehicle(const RWS::CAttributePacket& attr); // retail 824DDD98 (base chain unmodelled: raw stores)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8247FFB0
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824DDF70 (non-virtual here: the base chain is unmodelled)
@@ -32,6 +42,8 @@ public:
 public:
     void InitFromPrototype(const struct cVehiclePrototypeUnknown* pPrototype); // retail 824D1570
     Fun_Runtime::Vec3 RetGetClearPosition(sFloat3 vPosition, float fClearance) const; // retail 824D9660
+    const char* Unknown824D15E8() const; // retail 824D15E8 PROVISIONAL name: c_str of the std::string at +0x1184
+    unsigned char RetIsBeingHiJackedByAI() const; // retail 8213EE38 (script; ExposeMethods_824CF840 follows cVehicle::StaticCreateClass)
 };
 
 Fun_Runtime::cClass* cVehicle::StaticCreateClass()
@@ -39,6 +51,12 @@ Fun_Runtime::cClass* cVehicle::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 162) Fun_Runtime::cClass(1, "cVehicle", 0x11E0);
     return s_pClass;
+}
+
+// retail 82480018 (no .pdata)
+const char* cVehicle::RetName() const
+{
+    return "cVehicle";
 }
 
 // retail 82B2BF08: static initialiser caching the class descriptor in 8309E218 (PROVISIONAL name).
@@ -1663,3 +1681,83 @@ void sub_824DF4E8(void* pThis)
     *(int*)(*(char**)(p + 0x170) + 0x6C4) = nVariant;
 }
 
+// retail 8247FF30 (no .pdata)
+const Fun_Runtime::cClass& cVehicle::RetClass() const
+{
+    return *g_pClass_cVehicle;
+}
+
+// retail 8247FF40 (no .pdata)
+bool cVehicle::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cVehicle->IsA(testClass);
+}
+
+extern cNonGameBase* sub_824CFD80(void* pMem, GOM::cObjectPrototype* pProto); // retail 824CFD80 (prototype constructor, unmodelled)
+
+// retail 82480028 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cVehicle::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_824CFD80(pMem, pProto);
+    return 0;
+}
+
+// retail 8213EE38
+unsigned char cVehicle::RetIsBeingHiJackedByAI() const
+{
+    return reinterpret_cast<const unsigned char*>(this)[0x11DC];
+}
+
+// retail 824D15E8 (PROVISIONAL name): c_str() of the std::string at +0x1184 (capacity at +0x18, pointer at +4, inline buffer from +4)
+const char* cVehicle::Unknown824D15E8() const
+{
+    const char* pString = reinterpret_cast<const char*>(this) + 0x1184;
+    if (*reinterpret_cast<const unsigned int*>(pString + 0x18) >= 0x10)
+        return *reinterpret_cast<const char* const*>(pString + 4);
+    return pString + 4;
+}
+
+// retail 82480058: byte at +0x11D4
+unsigned char cVehicle::Unknown82480058() const
+{
+    return *((const unsigned char*)this + 0x11D4);
+}
+
+// retail 82480060 (PROVISIONAL name)
+void cVehicle::Unknown82480060(unsigned char n)
+{
+    *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x11D4) = n;
+}
+
+// retail 82480068 (PROVISIONAL name)
+void cVehicle::Unknown82480068(int n)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x11D8) = n;
+}
+
+// retail 82480070 (PROVISIONAL name)
+void* cVehicle::Unknown82480070()
+{
+    return reinterpret_cast<char*>(this) + 0x818;
+}
+
+// retail 82480078 (PROVISIONAL name)
+void cVehicle::Unknown82480078()
+{
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(this))[0x45C / 4](this);
+}
+
+// retail 82480088 (PROVISIONAL name)
+void cVehicle::Unknown82480088()
+{
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(this))[0x460 / 4](this);
+}
+
+// retail 824CF790 (PROVISIONAL name): word at +0x110
+int cVehicle::Unknown824CF790() const
+{
+    return *(const int*)((const char*)this + 0x110);
+}

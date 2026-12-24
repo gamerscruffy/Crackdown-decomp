@@ -7,6 +7,8 @@ class cActivityVolume
 public:
     // retail 82134B08. Builds the class descriptor on first use: class ID 13, size 0xA0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82130050 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82130060 (non-virtual here)
 };
 
 Fun_Runtime::cClass* cActivityVolume::StaticCreateClass()
@@ -18,3 +20,15 @@ Fun_Runtime::cClass* cActivityVolume::StaticCreateClass()
 
 // retail 82AF96D8: static initialiser caching the class descriptor in 82DE6D48 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cActivityVolume = cActivityVolume::StaticCreateClass();
+
+// retail 82130050 (no .pdata)
+const Fun_Runtime::cClass& cActivityVolume::RetClass() const
+{
+    return *g_pClass_cActivityVolume;
+}
+
+// retail 82130060 (no .pdata)
+bool cActivityVolume::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cActivityVolume->IsA(testClass);
+}

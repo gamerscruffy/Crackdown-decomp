@@ -16,6 +16,7 @@ extern cAmbientVFXSpawner** g_ppAmbientVFXSpawnerEnd; // retail 82CF6E90, PROVIS
 class cAmbientVFXSpawner : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 825D5928 (non-virtual here: the base chain is unmodelled)
     cAmbientVFXSpawner(const RWS::CAttributePacket& attr); // retail 825D68E0
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D58C0
@@ -31,6 +32,12 @@ public:
     unsigned char m_Unknown60[0x1C];  // +0x60 cString
     int m_nUnknown7C;                 // +0x7C
 };
+
+// retail 825D5928 (no .pdata)
+const char* cAmbientVFXSpawner::RetName() const
+{
+    return "cAmbientVFXSpawner";
+}
 
 // retail 825D68E0
 cAmbientVFXSpawner::cAmbientVFXSpawner(const RWS::CAttributePacket& attr)

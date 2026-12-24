@@ -272,6 +272,21 @@ cNonGameBase* Activity::cActivityManager::Unknown821323C0(const Fun_Runtime::cCl
     return pVictim;
 }
 
+// retail 821348D8 (PROVISIONAL name): the streaming priorities of an object: its position (the +0x20 sub-object's vslot 0xC
+// when its vslot 0xB0 answers true, otherwise zero) feeds Unknown821349D8 together with the object's m_UnknownE0.
+void Activity::Unknown821348D8(::cNonGameBase* pObject, float* pRenderPriority, float* pPriority)
+{
+    Fun_Runtime::Vec3 vPosition = g_vZero8306F480;
+    typedef unsigned char (*tSlotB0)(::cNonGameBase*);
+    if ((*reinterpret_cast<tSlotB0**>(pObject))[0xB0 / 4](pObject))
+    {
+        void* pSub = reinterpret_cast<char*>(pObject) + 0x20;
+        typedef Fun_Runtime::Vec3 (*tSlotC)(void*);
+        vPosition = (*reinterpret_cast<tSlotC**>(pSub))[0xC / 4](pSub);
+    }
+    Unknown821349D8(vPosition, pObject->m_UnknownE0, pRenderPriority, pPriority);
+}
+
 // retail 82134978: the streaming priority of what the spawner would build. ORIGINAL BUG: m_pLocation is used without
 // a null check.
 float GOM::cSpawner::Unknown82134978()
@@ -1204,6 +1219,31 @@ void sPersistenceSettings::DestroySlots()
 
 namespace Activity
 {
+// retail 821319D0 (PROVISIONAL name): std::set<unsigned int> find at +0x110 (head node +0x114, nodes: left +0, parent +4, right +8, key +0xC, isnil byte +0x15); true when the class id is in the set.
+bool cActivityManager::Unknown821319D0(const Fun_Runtime::cClass& rClass)
+{
+    char* pHead = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x114);
+    unsigned int nKey = *reinterpret_cast<const unsigned int*>(&rClass);
+    char* pBound = pHead;
+    char* pNode = *reinterpret_cast<char**>(pHead + 4);
+    while (*reinterpret_cast<unsigned char*>(pNode + 0x15) == 0)
+    {
+        if (*reinterpret_cast<unsigned int*>(pNode + 0xC) < nKey)
+        {
+            pNode = *reinterpret_cast<char**>(pNode + 8);
+        }
+        else
+        {
+            pBound = pNode;
+            pNode = *reinterpret_cast<char**>(pNode);
+        }
+    }
+    char* pResult = pHead;
+    if (pBound != pHead && !(nKey < *reinterpret_cast<unsigned int*>(pBound + 0xC)))
+        pResult = pBound;
+    return pResult != *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x114);
+}
+
 void cActivityManager::Unknown82131A88(::cNonGameBase* pObject, unsigned int nFlags)
 {
     const Fun_Runtime::cClass* pClass = pObject->m_pSpawnableClass;

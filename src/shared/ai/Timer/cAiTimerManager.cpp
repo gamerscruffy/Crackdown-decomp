@@ -24,6 +24,14 @@ sAiTimer::sAiTimer(cScriptHost* pOwner, float fPeriod, bool bLooping)
     }
 }
 
+// retail 82172648: copy constructor (the owner pointer links itself again).
+sAiTimer::sAiTimer(const sAiTimer& other)
+    : m_fTimeLeft(other.m_fTimeLeft), m_fPeriod(other.m_fPeriod), m_bLooping(other.m_bLooping),
+      m_bFinished(other.m_bFinished), m_bPaused(other.m_bPaused), m_nHandle(other.m_nHandle),
+      m_nOwnerUniqueID(other.m_nOwnerUniqueID), m_pOwner(other.m_pOwner)
+{
+}
+
 void sAiTimer::Update(float fDeltaTime)
 {
     if (!m_bPaused && !m_bFinished && static_cast<cScriptHost*>(m_pOwner) != 0)
@@ -177,3 +185,21 @@ void cAiTimerManager::DeleteTimer(unsigned int nTimer)
     ms_pInstance->m_Timers.erase(nTimer);
 }
 #pragma optimize("", on)
+
+// retail 82144D70 (no .pdata)
+const Fun_Runtime::cClass& cAiTimerManager::RetClass() const
+{
+    return *g_pClass_cAiTimerManager;
+}
+
+// retail 82144D80 (no .pdata)
+bool cAiTimerManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAiTimerManager->IsA(testClass);
+}
+
+// retail 82144DF0
+const cScriptTypeRegistration* cAiTimerManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

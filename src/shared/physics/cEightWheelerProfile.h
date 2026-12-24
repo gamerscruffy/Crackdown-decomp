@@ -8,6 +8,7 @@
 class cEightWheelerProfile
 {
 public:
+    const char* RetName() const; // retail 824A9430 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824A9370
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 824A9590 (non-virtual here: the base chain is unmodelled)
 };

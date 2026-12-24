@@ -17,7 +17,8 @@ struct sGangCharacterType
 struct sGangVehicleType
 {
     int m_nModel; // +0x00
-    unsigned char m_Unknown04[0x68 - 0x04];
+    sGangCharacterType* m_apOccupants[24]; // +0x04 PROVISIONAL name: the character types that may ride in it
+    unsigned char m_nOccupants;            // +0x64 PROVISIONAL name
 };
 
 // One entry of an enforcer setup: which type, its cumulative share of the picks and its AI name.
@@ -56,17 +57,32 @@ template <class T> inline const T& Clamp(const T& value, const T& low, const T& 
 class cGangInfo : public cScriptHost
 {
 public:
+    void Unknown823C7D10(int nValue); // retail 823C7D10 PROVISIONAL name: stores the word at +0x7C
+    void* Unknown823C7D18(); // retail 823C7D18 PROVISIONAL name: address of the member at +0x44
     // retail 823C7FA8. Builds the class descriptor on first use: class ID 1035, size 0x2FB0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 823C7D28 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823C7D38 (non-virtual here)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 823C7DA8
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C43218 PROVISIONAL name. Declared only.
 
     void OnFinaleMissionCompleted();                        // retail 823C9F80 PROVISIONAL name: one-shot flag at +0xC5
     bool IsInControl(sFloat3 vPosition) const; // retail 823CA158 (script name)
+    bool IsIntroVideoPlayed() const; // retail 823C7D20 (script name; byte at +0x91)
+    const char* Unknown823C7DB8() const; // retail 823C7DB8 PROVISIONAL name: c_str of the std::string at +0x68
+    void SetGangRelationship(const cGangInfo* pOther, int nRelationship); // retail 823C9F68 (script name)
     void SetEnforcerLevel(int nPlayer, unsigned char bValue); // retail 823CA1B8 PROVISIONAL name: byte at +0x58+nPlayer, posts event 0x82
 
     unsigned char AddCivCharacterType(const char* pModelName, const char* pName); // retail 823CA810 (script name)
     unsigned char AddCivVehicleType(const char* pModelName);                      // retail 823CA898 (script name)
     unsigned char AddEnfCharacterType(const char* pModelName, const char* pName); // retail 823CA930 (script name)
     unsigned char AddEnfVehicleType(const char* pModelName);                      // retail 823CA9B8
+    void AddCivVehicleOccupantType(unsigned char nVehicle, unsigned char nCharacter); // retail 823CA8F0 (script name)
+    void AddEnfVehicleOccupantType(unsigned char nVehicle, unsigned char nCharacter); // retail 823CAA10 (script name)
+    void AddAllEnfCharsAsOccupants(unsigned char nVehicle);                        // retail 823CAA50 (script name)
+    void Unknown823CA7F0(int nSet); // retail 823CA7F0 PROVISIONAL name: m_pTargetingSet = scalar set nSet of the targeting manager
+    void SetEnforcerRatingForLevel(unsigned char nLevel, int nRating);              // retail 823CA498 (script name)
+    void ClearPopData();                                                           // retail 823CAD88 (script name)
     void SetupEnforcerPedestrian(unsigned char nSetup, unsigned char nType, float fChance, const char* pName); // retail 823CAAA0 (script name)
     void SetupEnforcerVehicle(unsigned char nSetup, unsigned char nType, float fChance, const char* pName);    // retail 823CAC10 (script name)
 
@@ -87,7 +103,7 @@ public:
     sGangVehicleType m_aEnfVehicleTypes[16];     // +0x1254
     unsigned char m_nEnfVehicleTypes;            // +0x18D4
     sGangEnforcerSetup m_aEnforcerSetups[6];     // +0x18D8
-    unsigned char m_Unknown2F88[0x2FB0 - 0x2F88]; // object size is 0x2FB0 (class descriptor 823C7FA8, operator new in 823CD678)
+    int m_aEnforcerRatingForLevel[10];            // +0x2F88 PROVISIONAL name (SetEnforcerRatingForLevel 823CA498); object size is 0x2FB0 (class descriptor 823C7FA8, operator new in 823CD678)
 
     int RetRelationshipWith(const cGangInfo* pGang) const { return pGang ? m_nRelationship[pGang->m_eGang] : 0; }
     bool IsHostileTo(const cGangInfo* pGang) const { return RetRelationshipWith(pGang) == -1; }

@@ -119,6 +119,8 @@ class XUIFE_cGameDynamicEntity : public cGameBase
 public:
     virtual bool EnterPhysicalState(); // +0x1C retail 82614228
     virtual void TermClump(); // +0x108 retail 826141A0
+    const Fun_Runtime::cClass& RetClass() const; // retail 8260FF10 (non-virtual here: slot unevidenced)
+    const char* RetName() const { return "XUIFE_cGameDynamicEntity"; } // retail 82610080 (non-virtual here)
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8260FF90
     // retail 82613BB8. Builds the class descriptor on first use: class ID 4060, size 0x1E0.
@@ -203,6 +205,7 @@ void XUIFE_cGameDynamicEntity_DestroyBody(XUIFE_cGameDynamicEntity* pThis)
 class XUIFE_cGameAnimation
 {
 public:
+    const char* RetName() const { return "XUIFE_cGameAnimation"; } // retail 826101C8 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82610110
     // retail 826147A8. Builds the class descriptor on first use: class ID 4061, size 0x120.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -220,6 +223,12 @@ Fun_Runtime::cClass* g_pClass_XUIFE_cGameStaticEntity = XUIFE_cGameStaticEntity:
 
 // retail 82B433A0: static initialiser caching the class descriptor in 8319D680 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_XUIFE_cGameDynamicEntity = XUIFE_cGameDynamicEntity::StaticCreateClass();
+
+// retail 8260FF10
+const Fun_Runtime::cClass& XUIFE_cGameDynamicEntity::RetClass() const
+{
+    return *g_pClass_XUIFE_cGameDynamicEntity;
+}
 
 // retail 82B43480: static initialiser caching the class descriptor in 8319D688 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_XUIFE_cGameAnimation = XUIFE_cGameAnimation::StaticCreateClass();

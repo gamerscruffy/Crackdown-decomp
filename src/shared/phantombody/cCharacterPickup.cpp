@@ -94,3 +94,31 @@ void Dtor_8247D5A8(void* pThis)
     sub_8247DB88(p + 0x1a8);
     sub_82395F48(p);
 }
+
+// retail 8247CE58 (no .pdata)
+const Fun_Runtime::cClass& cCharacterPickup::RetClass() const
+{
+    return *g_pClass_cCharacterPickup;
+}
+
+// retail 8247CE68 (no .pdata)
+bool cCharacterPickup::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCharacterPickup->IsA(testClass);
+}
+
+// retail 8247CF70 (no .pdata)
+const char* cCharacterPickup::RetName() const
+{
+    return "cCharacterPickup";
+}
+
+extern cNonGameBase* sub_8247D048(void* pMem, GOM::cObjectPrototype* pProto); // retail 8247D048 (prototype constructor, unmodelled)
+
+// retail 8247CF80 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCharacterPickup::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8247D048(pMem, pProto);
+    return 0;
+}

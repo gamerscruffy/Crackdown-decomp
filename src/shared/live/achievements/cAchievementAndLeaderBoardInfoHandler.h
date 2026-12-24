@@ -8,6 +8,7 @@ class cAchievementAndLeaderBoardInfoHandler
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82442800
+    const char* RetName() const; // retail 82442890 (non-virtual here: base chain unmodelled)
 };
 
 #endif // CACHIEVEMENTANDLEADERBOARDINFOHANDLER_H

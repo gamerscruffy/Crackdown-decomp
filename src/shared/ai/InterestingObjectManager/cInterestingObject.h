@@ -24,6 +24,8 @@ public:
 
     // retail 821FC180. Builds the class descriptor on first use: class ID 1002, size 0x40.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821FAC70 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821FAC80 (non-virtual here)
 
     // Script methods (none has .pdata; several fold with identical bodies elsewhere).
     unsigned short RetID() const;                   // retail 821FADC8

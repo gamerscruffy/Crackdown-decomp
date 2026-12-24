@@ -343,3 +343,21 @@ void cCheckPointMission::AddParticipant(cGameBase* pObject)
     m_UnknownE0.back()->m_nUnknown18 = 0;
     m_UnknownE0.back()->m_pFirstSubscription = m_UnknownD0[0]->m_pSubscription;
 }
+
+// retail 821FEF60 (no .pdata)
+const Fun_Runtime::cClass& cCheckPointMission::RetClass() const
+{
+    return *g_pClass_cCheckPointMission;
+}
+
+// retail 821FEF70 (no .pdata)
+bool cCheckPointMission::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCheckPointMission->IsA(testClass);
+}
+
+// retail 821FEFE0
+const cScriptTypeRegistration* cCheckPointMission::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

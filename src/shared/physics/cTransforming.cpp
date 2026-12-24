@@ -11,6 +11,47 @@ extern "C" const char* __cdecl strstr(const char*, const char*);
 extern "C" char* __cdecl _strlwr(char*);
 extern void sub_82AB6918(char* pDst, const char* pSrc, unsigned int nCount); // retail 82AB6918 (strncpy)
 
+extern void sub_824AA9D0(char* pThis); // retail 824AA9D0 (sub-object ctor at +0x3030)
+extern char Vtbl_820B4AB8[]; // retail 820B4AB8 (cTransforming base vtable)
+extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable)
+
+// retail 82480A18 PROVISIONAL name: base constructor; sets the vtable, clears +0x10, initialises 16 safe-pointer nodes at +0x50 (stride 0x10) and the sub-object at +0x3030.
+char* sub_82480A18(char* p)
+{
+    *(char**)p = Vtbl_820B4AB8;
+    *(int*)(p + 0x10) = 0;
+    for (int i = 15; i >= 0; --i)
+    {
+        char* pNode = p + 0x50 + (15 - i) * 0x10;
+        *(int*)(pNode + 0xC) = 0;
+        *(char**)pNode = Vtbl_8207B734;
+    }
+    sub_824AA9D0(p + 0x3030);
+    return p;
+}
+
+extern void Linear_824AAC28(char* pThis); // retail 824AAC28 (sub-object dtor body at +0x3030)
+extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer node base vtable)
+
+// retail 82480A88 PROVISIONAL name: base destructor body; destroys the sub-object at +0x3030, then unlinks and resets the 16 nodes (last first).
+void sub_82480A88(char* p)
+{
+    *(char**)p = Vtbl_820B4AB8;
+    Linear_824AAC28(p + 0x3030);
+    char* pNode = p + 0x150;
+    for (int i = 15; i >= 0; --i)
+    {
+        pNode -= 0x10;
+        *(char**)pNode = Vtbl_8207B734;
+        if (*(char**)(pNode + 0xC) != 0)
+        {
+            *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+            *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+        }
+        *(char**)pNode = Vtbl_820E5958;
+    }
+}
+
 // retail 824B5538: non-zero when the name carries an "_lN_" LOD tag past "_l1_".
 int sub_824B5538(const char* pName)
 {
@@ -196,4 +237,16 @@ void cTransforming::HandleAttributes(const RWS::CAttributePacket& attr)
             reinterpret_cast<const char*>(commands.m_pEntry) + commands.m_pEntry->m_nNextOffset);
         commands.Step(1);
     }
+}
+
+// retail 82480998 (no .pdata)
+const Fun_Runtime::cClass& cTransforming::RetClass() const
+{
+    return *g_pClass_cTransforming;
+}
+
+// retail 824809A8 (no .pdata)
+bool cTransforming::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTransforming->IsA(testClass);
 }

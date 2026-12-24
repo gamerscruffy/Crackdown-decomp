@@ -30,6 +30,8 @@ class cNetCommManager
 public:
     // retail 824663C0. Builds the class descriptor on first use: class ID 1306, size 0x350.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82462F98 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82462FA8 (non-virtual here)
     Fun_Runtime::RetVal SendMsgTo(BYTE nMsgId, BYTE nType, int nNetID, void* pMessage, int nSize); // retail 82467BF0
     static Fun_Runtime::RetVal cbProcessSendMessages(cNetCommManager* pManager);                        // retail 82467F28
     static Fun_Runtime::RetVal ProcessMessageFromNetComm(cNetCommManager* pManager, BYTE* pMessage);    // retail 82468260

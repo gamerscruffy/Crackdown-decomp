@@ -66,11 +66,14 @@ public:
 
     // retail 821EC0C0. Builds the class descriptor on first use: class ID 1037, size 0x100.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821EBB80 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821EBB90 (non-virtual here)
 
     cAiTargetInfo(cAiTargetStack* pTargetStack); // retail 821ED310
     virtual ~cAiTargetInfo();                    // deleting 821ED518
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 821EBC00 (no .pdata)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAD634 PROVISIONAL name. Declared only.
     virtual Fun_Runtime::Vec3 RetScriptPosition() const;                       // +0x0C retail 821F2458
     virtual const char* RetName() const;                                        // +0x10 retail 821F2538
 
@@ -159,6 +162,9 @@ public:
     bool IsTargetVisible() const { return m_bVisible; }                       // retail 82142710
     bool IsFacingTarget() const { return m_bFacingTarget; }                   // retail 82189C18
     bool IsTargetFacingMe() const { return m_bFacingMe; }                     // retail 821EBD48
+    bool Unknown821F1860() const; // retail 821F1860 PROVISIONAL name: secondary fire in range, not too close, path and area clear, not blocked
+    bool Unknown821F18B0() const; // retail 821F18B0 PROVISIONAL name: throw in range, not too close, path and area clear, not blocked
+    bool Unknown821F1820() const; // retail 821F1820 PROVISIONAL name: primary fire not too close, area and path clear, not blocked
     bool LeanOverWall() const { return m_bLeanOverWall; }                     // retail 821EBD60
     bool HasWeapon() const { return m_bHasWeapon; }                           // retail 821EBD58
     bool IsTargetAlive() const { return m_bIsAlive; }                         // retail 82189C20

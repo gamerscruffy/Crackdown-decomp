@@ -421,3 +421,37 @@ void sub_82503340(char* pThis, float fTime)
         *(float*)(pBlock + 0x3C) = fZero;
     }
 }
+
+// retail 824F2C98 (no .pdata)
+const Fun_Runtime::cClass& cPlayer::RetClass() const
+{
+    return *g_pClass_cPlayer;
+}
+
+// retail 824F2CA8 (no .pdata)
+bool cPlayer::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPlayer->IsA(testClass);
+}
+
+// retail 824F2EA8
+const cScriptTypeRegistration* cPlayer::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 824F2D98 (no .pdata)
+const char* cPlayer::RetName() const
+{
+    return "cPlayer";
+}
+
+extern cNonGameBase* sub_824F35F0(void* pMem, GOM::cObjectPrototype* pProto); // retail 824F35F0 (prototype constructor, unmodelled)
+
+// retail 824F2DA8 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cPlayer::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_824F35F0(pMem, pProto);
+    return 0;
+}

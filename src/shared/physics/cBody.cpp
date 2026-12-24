@@ -17,6 +17,12 @@ Fun_Runtime::cClass* cBody::StaticCreateClass()
     return s_pClass;
 }
 
+// retail 8247F778 (no .pdata)
+const char* cBody::RetName() const
+{
+    return "cBody";
+}
+
 // retail 82B2A2B0: static initialiser caching the class descriptor in 8309820C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cBody = cBody::StaticCreateClass();
 
@@ -354,4 +360,26 @@ void* sub_82484228(void* pThis, void** ppNode, unsigned nIndex)
     if (pRes == 0)
         pRes = (void*)0x835D9430;
     return pRes;
+}
+
+// retail 8247F690 (no .pdata)
+const Fun_Runtime::cClass& cBody::RetClass() const
+{
+    return *g_pClass_cBody;
+}
+
+// retail 8247F6A0 (no .pdata)
+bool cBody::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cBody->IsA(testClass);
+}
+
+extern cNonGameBase* sub_82481618(void* pMem, GOM::cObjectPrototype* pProto); // retail 82481618 (prototype constructor, unmodelled)
+
+// retail 8247F788 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cBody::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82481618(pMem, pProto);
+    return 0;
 }

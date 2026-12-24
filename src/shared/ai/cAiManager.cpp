@@ -33,6 +33,12 @@ cAiPlayer* cAiManager::RetAiPlayerByName(const char* pName) const
     return 0;
 }
 
+// retail 82140B60 (no .pdata)
+const char* cAiManager::RetName() const
+{
+    return "cAiManager";
+}
+
 // retail 82147760
 bool cAiManager::AddToKynapse()
 {
@@ -67,6 +73,24 @@ int cAiManager::RetNumLivingNPCs() const
         }
     }
     return nCount;
+}
+
+// retail 82147730: script "RetNumNPCs".
+int cAiManager::RetNumNPCs() const
+{
+    int nCount = Fun_Runtime::g_Numbers.m_n0;
+    const Fun_Runtime::cLinkedListItem* pHead = &m_NPCs;
+    for (const Fun_Runtime::cLinkedListItem* pNode = pHead->m_pNext; pNode != pHead; pNode = pNode->m_pNext)
+    {
+        ++nCount;
+    }
+    return nCount;
+}
+
+// retail 82140C00: script "RetCurrentEvent".
+void* cAiManager::RetCurrentEvent() const
+{
+    return *reinterpret_cast<void* const*>(*reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x1CC) + 0x21F8);
 }
 
 int cAiManager::Rand(int nMin, int nMax)
@@ -248,6 +272,24 @@ void AI_cAiManager_ResetSubsystems_82146360(char* pThis)
     p = *(char**)(pThis + 0x1A0) + 0x20;
     ((tVirtual)(*(void***)p)[0x10 / 4])(p);
     *(double*)(pThis + 0x38) = (double)g_f82BAAC2C;
+}
+
+void AI_cAiManager_UpdateThresholdEvent_82148C80(char* pThis);
+
+// retail 82148C60: script "SetMaxActiveAIGrenades" (stores the limit at +0x130, then re-evaluates the threshold event).
+void cAiManager::SetMaxActiveAIGrenades(int nMax)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    *reinterpret_cast<int*>(pThis + 0x130) = nMax;
+    AI_cAiManager_UpdateThresholdEvent_82148C80(pThis);
+}
+
+// retail 82148C68: script "SetMinTimeBetweenAIGrenadeThrows" (stores the time at +0x138, then re-evaluates the threshold event).
+void cAiManager::SetMinTimeBetweenAIGrenadeThrows(float fTime)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    *reinterpret_cast<float*>(pThis + 0x138) = fTime;
+    AI_cAiManager_UpdateThresholdEvent_82148C80(pThis);
 }
 
 // retail 82148C80 - PROVISIONAL name: cAiManager::UpdateThresholdEvent. Posts event type 0x79 once when the count at +0x12C has reached
@@ -499,4 +541,22 @@ void AI_cAiManager_DrawCriticalCharacters_821475C0()
         ((tPrintFn)sub_82299000)((nY & 0xFFFF) - 0xC9, 0x7F, 0, 0, 0, 0xFF, "Critical Characters: %i", nCount);
         ((tPrintFn)sub_82299000)((nY & 0xFFFF) - 200, 0x80, 0xFF, nG, nB, 0xFF, "Critical Characters: %i", nCount);
     }
+}
+
+// retail 82140B70 (no .pdata)
+const Fun_Runtime::cClass& cAiManager::RetClass() const
+{
+    return *g_pClass_cAiManager;
+}
+
+// retail 82140B80 (no .pdata)
+bool cAiManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAiManager->IsA(testClass);
+}
+
+// retail 82140BF0
+const cScriptTypeRegistration* cAiManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
 }

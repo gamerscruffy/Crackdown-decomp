@@ -291,8 +291,53 @@ void cMissionIF2::Unknown82200680()
 }
 
 extern const float g_f820722DC;   // retail 820722DC PROVISIONAL name
-extern int sub_82200370(void* p);  // retail 82200370
+extern int g_n83071080;            // retail 83071080 PROVISIONAL name (frame stamp)
+extern char* g_p82DE23C0;          // retail 82DE23C0 PROVISIONAL name (object list holder: array at +0x140, count byte at +0x148)
 extern int g_n82D3360C;            // retail 82D3360C PROVISIONAL name
+
+// retail 82200370 (PROVISIONAL name): once per frame stamp, scans the list at g_p82DE23C0+0x140 and caches (+0x5C) the object
+// whose position (+0x60) is nearest this mission's XZ position, with the squared distance in +0x64. Returns the cache.
+int cBaseMission::Unknown82200370()
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (m_nUnknown60 != g_n83071080)
+    {
+        m_nUnknown60 = g_n83071080;
+        m_nUnknown5C = 0;
+        char* pList = g_p82DE23C0;
+        char** pIt = reinterpret_cast<char**>(pList + 0x140);
+        char** pEnd = reinterpret_cast<char**>(pList + ((unsigned char)pList[0x148] + 0x50) * 4);
+        unsigned int nBest = (unsigned int)-1;
+        for (; pIt != pEnd; ++pIt)
+        {
+            char* pObj = *pIt;
+            float fDx = *reinterpret_cast<float*>(pObj + 0x60) - *reinterpret_cast<float*>(p + 0x40);
+            float fDz = *reinterpret_cast<float*>(pObj + 0x68) - *reinterpret_cast<float*>(p + 0x48);
+            float fDist = fDx * fDx + fDz * fDz;
+            unsigned int nBits = *reinterpret_cast<unsigned int*>(&fDist);
+            if (nBits < nBest)
+            {
+                m_fUnknown64 = fDist;
+                nBest = nBits;
+                m_nUnknown5C = (int)pObj;
+            }
+        }
+    }
+    return m_nUnknown5C;
+}
+
+// retail 822004E8 (PROVISIONAL name): a child entered nState: bumps this mission's per-state child counter (+0x68 + nState*4)
+// and forwards the notification to the parent (vtbl slot 0x2C).
+void cBaseMission::Unknown822004E8(cBaseMission* pChild, int nState)
+{
+    reinterpret_cast<int*>(this)[nState + 0x1A] = reinterpret_cast<int*>(this)[nState + 0x1A] + 1;
+    cBaseMission* pParent = m_pParent;
+    if (pParent != 0)
+    {
+        typedef void (*tParentSlot)(cBaseMission*, cBaseMission*, int);
+        (*reinterpret_cast<tParentSlot**>(pParent))[0x2C / 4](pParent, pChild, nState);
+    }
+}
 
 // retail 82200198 (PROVISIONAL name): when not in compress state 1 and the 10.0-margin test fails, sets IF2 state 1;
 // if any of the +0x70/+0x74/+0x78 words is set, calls virtual +0x18 on every child mission.
@@ -318,7 +363,7 @@ void cBaseMission::Unknown82200198()
 bool cBaseMission::Unknown82200458(float fMargin)
 {
     char* p = reinterpret_cast<char*>(this);
-    char* pOther = reinterpret_cast<char*>(sub_82200370(this));
+    char* pOther = reinterpret_cast<char*>(Unknown82200370());
     if (pOther != 0)
     {
         float fReach = *reinterpret_cast<float*>(p + 0x50) + fMargin;
@@ -345,7 +390,7 @@ void cBaseMission::Unknown82200278(int nArg)
     {
         IF2Slot1(nArg);
     }
-    if (*reinterpret_cast<int*>(p + 0x6C) != 0 && sub_82200370(this) != 0 &&
+    if (*reinterpret_cast<int*>(p + 0x6C) != 0 && Unknown82200370() != 0 &&
         *reinterpret_cast<float*>(p + 0x64) < *reinterpret_cast<float*>(p + 0x58) * *reinterpret_cast<float*>(p + 0x58))
     {
         void*** pIt = *reinterpret_cast<void****>(p + 0x30);
@@ -357,4 +402,22 @@ void cBaseMission::Unknown82200278(int nArg)
             pIt = pIt + 1;
         }
     }
+}
+
+// retail 821FE400 (no .pdata)
+const Fun_Runtime::cClass& cBaseMission::RetClass() const
+{
+    return *g_pClass_cBaseMission;
+}
+
+// retail 821FE410 (no .pdata)
+bool cBaseMission::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cBaseMission->IsA(testClass);
+}
+
+// retail 821FE480
+const cScriptTypeRegistration* cBaseMission::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
 }

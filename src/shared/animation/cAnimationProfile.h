@@ -51,10 +51,13 @@ struct sAnimResource
 class cAnimationProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 82213AB8 (non-virtual here: the base chain is unmodelled)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82213E88
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82213A50
     // retail 82213B30. Builds the class descriptor on first use: class ID 1515, size 0x5C.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 822139D0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822139E0 (non-virtual here)
 
     void LoadAnimations(const RWS::CAttributePacket& attr); // PROVISIONAL name, retail 82214238
     cAnimationProfile* RequestProfile(const char* pName); // retail 822202D8 PROVISIONAL name: sends the named "return cAnimationProfile*" message

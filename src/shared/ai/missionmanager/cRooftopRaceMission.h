@@ -4,11 +4,16 @@
 
 #include "ai/missionmanager/cMission.h"
 
+class cScriptTypeRegistration;
 class cRooftopRaceMission : public cMission
 {
 public:
     // retail 82207FA8. Builds the class descriptor on first use: class ID 1031, size 0x180.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821FECC0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821FECD0 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 821FED40 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADF04 PROVISIONAL name. Declared only.
 
     cRooftopRaceMission(int nUnknown28, const char* pName, int nUnknownA4, const char* pInfoName, int n5, int n6); // retail 822084E0
 

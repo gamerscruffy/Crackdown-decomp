@@ -45,10 +45,14 @@ int PlayAmbientSound(int nUnknown5, void* pOwner); // retail 82257AD0, PROVISION
 class cAmbientVFX
 {
 public:
+    const char* RetName() const; // retail 825D4D10 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825D4C60
     // retail 825D4F90. Builds the class descriptor on first use: class ID 6555, size 0x210.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 825D4BE0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825D4BF0 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825D4D20 (no .pdata)
+    void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 825D5320 PROVISIONAL name: forwards to cGameBase::InitFromPrototype
     void Construct(); // retail 825D5038 PROVISIONAL name: constructor body
     void UpdateEffect(); // retail 825D53C8 PROVISIONAL name
     void SpawnEffect(); // retail 825D5528 PROVISIONAL name: calls SpawnParticleEffect

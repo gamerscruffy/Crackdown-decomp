@@ -11,6 +11,10 @@
 class cWaterZone : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 824EB6E8 (non-virtual here: the base chain is unmodelled)
+    void* Unknown824EB6F8(); // retail 824EB6F8 PROVISIONAL name: address of the member at +0x150
+    const Fun_Runtime::cClass& RetClass() const; // retail 824EB600 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 824EB610 (non-virtual here)
     virtual ~cWaterZone(); // retail 824EB8C0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824EB680
     // retail 824EB700. Builds the class descriptor on first use: class ID 271, size 0x1A0.
@@ -33,6 +37,18 @@ Fun_Runtime::cClass* cWaterZone::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 21) Fun_Runtime::cClass(271, "cWaterZone", 0x1A0);
     return s_pClass;
+}
+
+// retail 824EB6E8 (no .pdata)
+const char* cWaterZone::RetName() const
+{
+    return "cWaterZone";
+}
+
+// retail 824EB6F8
+void* cWaterZone::Unknown824EB6F8()
+{
+    return reinterpret_cast<char*>(this) + 0x150;
 }
 
 // retail 82B2C348: static initialiser caching the class descriptor in 8309E238 (PROVISIONAL name).
@@ -205,4 +221,16 @@ Fun_Runtime::RetVal cWaterZone::Term()
     }
     cNonGameBase::Term();
     return g_Ret83098208;
+}
+
+// retail 824EB600 (no .pdata)
+const Fun_Runtime::cClass& cWaterZone::RetClass() const
+{
+    return *g_pClass_cWaterZone;
+}
+
+// retail 824EB610 (no .pdata)
+bool cWaterZone::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cWaterZone->IsA(testClass);
 }

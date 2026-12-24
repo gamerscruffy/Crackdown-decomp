@@ -6,6 +6,9 @@
 class cStaticTree
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 825692D0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825692E0 (non-virtual here)
+    const char* RetName() const; // retail 82569350 (no .pdata; non-virtual here)
     // retail 82569228. Builds the class descriptor on first use: class ID 1607, size 0x2E0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -28,3 +31,21 @@ public:
 
 // retail 82B39F68: cStaticTree inherits cStaticBody (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStaticTree_cStaticBody(*cStaticTree::StaticCreateClass(), *cStaticBody::StaticCreateClass());
+
+// retail 825692D0 (no .pdata)
+const Fun_Runtime::cClass& cStaticTree::RetClass() const
+{
+    return *g_pClass_cStaticTree;
+}
+
+// retail 825692E0 (no .pdata)
+bool cStaticTree::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cStaticTree->IsA(testClass);
+}
+
+// retail 82569350 (no .pdata)
+const char* cStaticTree::RetName() const
+{
+    return "cStaticTree";
+}

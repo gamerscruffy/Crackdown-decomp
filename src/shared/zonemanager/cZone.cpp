@@ -15,3 +15,15 @@ Fun_Runtime::cClass* g_pClass_cZone = cZone::StaticCreateClass();
 
 // retail 82B44F60: cZone inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cZone_cScriptHost(*cZone::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 8269EAC8 (no .pdata)
+const Fun_Runtime::cClass& cZone::RetClass() const
+{
+    return *g_pClass_cZone;
+}
+
+// retail 8269EAD8 (no .pdata)
+bool cZone::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cZone->IsA(testClass);
+}

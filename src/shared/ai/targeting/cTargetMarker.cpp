@@ -9,12 +9,35 @@
 class cTargetMarker : public cGameBase
 {
 public:
+    const char* RetName() const; // retail 821F2658 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 821F2558 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821F2568 (non-virtual here)
     virtual ~cTargetMarker(); // retail 821F3280 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821F25D8
     // retail 821F31D8. Builds the class descriptor on first use: class ID 1008, size 0x1C0.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 821F2668 (no .pdata)
+    void Unknown821F3320(); // retail 821F3320 PROVISIONAL name: points +0x1B0 at itself, clears the vector at +0x1A0 and the byte at +0x1B4
+    void* Unknown821F2720(); // retail 821F2720 PROVISIONAL name: address of the member at +0x1A0
 };
+
+extern float g_f820722DC; // retail 820722DC (0.0f)
+
+// retail 821F3320 PROVISIONAL name
+void cTargetMarker::Unknown821F3320()
+{
+    char* p = reinterpret_cast<char*>(this);
+    float afZero[4];
+    float fZero = g_f820722DC;
+    *reinterpret_cast<cTargetMarker**>(p + 0x1B0) = this;
+    *reinterpret_cast<unsigned char*>(p + 0x1B4) = 0;
+    afZero[0] = fZero;
+    afZero[1] = fZero;
+    afZero[2] = fZero;
+    // ORIGINAL BUG: afZero[3] is never written; retail copies the stack garbage into +0x1AC
+    *reinterpret_cast<long long*>(p + 0x1A0) = *reinterpret_cast<long long*>(&afZero[0]);
+    *reinterpret_cast<long long*>(p + 0x1A8) = *reinterpret_cast<long long*>(&afZero[2]);
+}
 
 cTargetMarker::~cTargetMarker() // retail 821F3280
 {
@@ -25,6 +48,12 @@ Fun_Runtime::cClass* cTargetMarker::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 20) Fun_Runtime::cClass(1008, "cTargetMarker", 0x1C0);
     return s_pClass;
+}
+
+// retail 821F2658 (no .pdata)
+const char* cTargetMarker::RetName() const
+{
+    return "cTargetMarker";
 }
 
 // retail 82B084F8: static initialiser caching the class descriptor in 82DFB484 (PROVISIONAL name).
@@ -85,4 +114,22 @@ cNonGameBase* cTargetMarker::SpawnFromPrototype(GOM::cObjectPrototype* pProto, v
         return (cNonGameBase*)p;
     }
     return 0;
+}
+
+// retail 821F2558 (no .pdata)
+const Fun_Runtime::cClass& cTargetMarker::RetClass() const
+{
+    return *g_pClass_cTargetMarker;
+}
+
+// retail 821F2568 (no .pdata)
+bool cTargetMarker::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTargetMarker->IsA(testClass);
+}
+
+// retail 821F2720 (PROVISIONAL name): address of the member at +0x1A0
+void* cTargetMarker::Unknown821F2720()
+{
+    return (char*)this + 0x1A0;
 }

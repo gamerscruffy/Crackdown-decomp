@@ -20,6 +20,7 @@ class cExplosionLevelInfo : public RWS::CAttributeHandler
 {
 public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82371B08
+    const char* RetName() const; // retail 82371BF0 (no .pdata)
     enum LoadParameterTypes
     {
         CMD_Level = 0,

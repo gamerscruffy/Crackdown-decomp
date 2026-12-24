@@ -7,6 +7,8 @@
 class cWheelGroup
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 824807B0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 824807C0 (non-virtual here)
     cWheelGroup(); // retail 824E0400 (PROVISIONAL: base chain unmodelled, raw stores)
     // retail 824E0358. Builds the class descriptor on first use: class ID 1601, size 0x1960.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -146,4 +148,16 @@ bool sub_824E1F08(void* pThis)
             return true;
     }
     return false;
+}
+
+// retail 824807B0 (no .pdata)
+const Fun_Runtime::cClass& cWheelGroup::RetClass() const
+{
+    return *g_pClass_cWheelGroup;
+}
+
+// retail 824807C0 (no .pdata)
+bool cWheelGroup::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cWheelGroup->IsA(testClass);
 }

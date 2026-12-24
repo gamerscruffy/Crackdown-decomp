@@ -217,3 +217,31 @@ void cEnemyInfo::Update()
         }
     }
 }
+
+// retail 821490B8 (no .pdata)
+const Fun_Runtime::cClass& cEnemyInfo::RetClass() const
+{
+    return *g_pClass_cEnemyInfo;
+}
+
+// retail 821490C8 (no .pdata)
+bool cEnemyInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cEnemyInfo->IsA(testClass);
+}
+
+// retail 82149138
+const cScriptTypeRegistration* cEnemyInfo::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+extern const float g_afConst_820722CC[];   // retail 820722CC (float constants; [0] = 1.0)
+
+// retail 82149170: script "RetLastKnownVelocity" (inlined, no .pdata).
+Fun_Runtime::Vec3 cEnemyInfo::RetLastKnownVelocity()
+{
+    Fun_Runtime::Vec3 vResult(m_LastKnownVelocity[0], m_LastKnownVelocity[1], m_LastKnownVelocity[2]);
+    vResult.m_Vector.w = g_afConst_820722CC[0];
+    return vResult;
+}

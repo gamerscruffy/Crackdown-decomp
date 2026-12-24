@@ -12,6 +12,9 @@
 class cExplosivesSkillProfile : public cNonGameBase
 {
 public:
+    const char* RetName() const; // retail 825414E0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82541390 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825413A0 (non-virtual here)
     virtual ~cExplosivesSkillProfile(); // retail 82541598 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82541410
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82541670
@@ -33,6 +36,12 @@ Fun_Runtime::cClass* cExplosivesSkillProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 24) Fun_Runtime::cClass(1543, "cExplosivesSkillProfile", 0x128);
     return s_pClass;
+}
+
+// retail 825414E0 (no .pdata)
+const char* cExplosivesSkillProfile::RetName() const
+{
+    return "cExplosivesSkillProfile";
 }
 
 // retail 82B35B58: static initialiser caching the class descriptor in 830B709C (PROVISIONAL name).
@@ -113,4 +122,16 @@ void cExplosivesSkillProfile::HandleAttributes(const RWS::CAttributePacket& attr
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82541390 (no .pdata)
+const Fun_Runtime::cClass& cExplosivesSkillProfile::RetClass() const
+{
+    return *g_pClass_cExplosivesSkillProfile;
+}
+
+// retail 825413A0 (no .pdata)
+bool cExplosivesSkillProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cExplosivesSkillProfile->IsA(testClass);
 }

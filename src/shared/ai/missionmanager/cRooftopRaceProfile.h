@@ -13,6 +13,7 @@
 class cRooftopRaceProfile : public RWS::CAttributeHandler
 {
 public:
+    const char* RetName() const; // retail 82207DB8 (non-virtual here: the base chain is unmodelled)
     // retail 82207D10 (defined in the header: the allocation names cRooftopRaceProfile.h, line 39)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr)
     {

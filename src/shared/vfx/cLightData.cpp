@@ -13,7 +13,23 @@ RWS::CAttributeHandler* cLightData::MakeNew(const RWS::CAttributePacket& attr)
     return new((eMemType)0x10, __FILE__, 0x26) cLightData(attr);
 }
 
+// retail 8259F350 (no .pdata)
+const char* cLightData::RetName() const
+{
+    return "cLightData";
+}
+
 // retail 8259F420
+const char* cBillboardLightData::RetName() const
+{
+    return "cBillboardLightData";
+}
+
+const char* cAfterLightData::RetName() const
+{
+    return "cAfterLightData";
+}
+
 RWS::CAttributeHandler* cBillboardLightData::MakeNew(const RWS::CAttributePacket& attr)
 {
     return new((eMemType)0x10, __FILE__, 0x9D) cBillboardLightData();

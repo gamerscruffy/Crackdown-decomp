@@ -15,6 +15,9 @@
 class cAudioPointListProfile
 {
 public:
+    const char* RetName() const; // retail 82275468 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82275380 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82275390 (non-virtual here)
     cAudioPointListProfile(const RWS::CAttributePacket& attr); // retail 82275520 (base chain unmodelled: raw stores)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822758C0 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82275400
@@ -27,6 +30,12 @@ Fun_Runtime::cClass* cAudioPointListProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 35) Fun_Runtime::cClass(2806, "cAudioPointListProfile", 0x370);
     return s_pClass;
+}
+
+// retail 82275468 (no .pdata)
+const char* cAudioPointListProfile::RetName() const
+{
+    return "cAudioPointListProfile";
 }
 
 // retail 82B11818: static initialiser caching the class descriptor in 82E4E398 (PROVISIONAL name).
@@ -228,4 +237,16 @@ Fun_Runtime::RetVal cAudioPointListProfile_Init_82275828(void* pThis)
             g_aVoices82D57968[nVoice].m_bUnknown01 = 1;
     }
     return g_Ret82E4C0B4;
+}
+
+// retail 82275380 (no .pdata)
+const Fun_Runtime::cClass& cAudioPointListProfile::RetClass() const
+{
+    return *g_pClass_cAudioPointListProfile;
+}
+
+// retail 82275390 (no .pdata)
+bool cAudioPointListProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioPointListProfile->IsA(testClass);
 }

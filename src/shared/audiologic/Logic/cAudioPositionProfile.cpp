@@ -9,6 +9,9 @@
 class cAudioPositionProfile : public cAudioBaseProfile
 {
 public:
+    const char* RetName() const; // retail 8227D3C8 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8227D268 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8227D278 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8227D2E8
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8227D510 (vtable 82087B74 slot 1)
     // retail 8227D3D8. Builds the class descriptor on first use: class ID 2820, size 0xA0.
@@ -20,6 +23,12 @@ Fun_Runtime::cClass* cAudioPositionProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 35) Fun_Runtime::cClass(2820, "cAudioPositionProfile", 0xA0);
     return s_pClass;
+}
+
+// retail 8227D3C8 (no .pdata)
+const char* cAudioPositionProfile::RetName() const
+{
+    return "cAudioPositionProfile";
 }
 
 // retail 82B121E8: static initialiser caching the class descriptor in 82E4E908 (PROVISIONAL name).
@@ -97,4 +106,16 @@ void cAudioPositionProfile::HandleAttributes(const RWS::CAttributePacket& attr) 
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 8227D268 (no .pdata)
+const Fun_Runtime::cClass& cAudioPositionProfile::RetClass() const
+{
+    return *g_pClass_cAudioPositionProfile;
+}
+
+// retail 8227D278 (no .pdata)
+bool cAudioPositionProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioPositionProfile->IsA(testClass);
 }

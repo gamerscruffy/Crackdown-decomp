@@ -44,6 +44,12 @@ unsigned int cGameManager::ms_nGameTimer = Fun_Runtime::g_GlobalConstants.CONST_
 float cGameManager::ms_fGameTimerSecs = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;  // retail 83071084
 cGameManager* cGameManager::ms_pInstance;                                              // retail 82DE2674
 
+// retail 82387480 (no .pdata)
+const char* cGameManager::RetName() const
+{
+    return "cGameManager";
+}
+
 // retail 82388120
 Fun_Runtime::cClass* cGameManager::StaticCreateClass()
 {
@@ -368,6 +374,13 @@ void cGameManager::AddPlayerStart(cPlayerStart* pPlayerStart)
 }
 
 // retail 8238BEB8 (vtable +0x130; Term calls it): announces the end of play.
+void sub_824F6008(void* pArg);
+
+void cGameManager::Virtual_12C(void* pArg) // retail 8238B020 (tail-calls sub_824F6008(pArg))
+{
+    sub_824F6008(pArg);
+}
+
 void cGameManager::Virtual_130()
 {
     RWS::CMsg msg(iMsgEndPlay, 0);
@@ -438,6 +451,17 @@ Fun_Runtime::RetVal cGameManager::Virtual_D8(int nUniqueID) // retail 823891B8
     if (bUp && (pGameManager->m_bUnknown321 || g_pHelicamBlocker))
         return cNonGameBase::Virtual_D8(nUniqueID);
     return s_RetOK8306F504;
+}
+
+cNonGameBase* cGameManager::Virtual_158(int nUnused, cUnknownPlayerRef* pPlayer) // retail 823874B0
+{
+    // PROVISIONAL: retail tail-calls slot 0x154 with r6 = 0
+    return Virtual_154(nUnused, pPlayer);
+}
+
+void* cGameManager::Virtual_16C(char* pPlayer) // retail 8238FE58
+{
+    return Virtual_168(*(char*)(*(char**)(pPlayer + 0x1320) + 0x144), (unsigned char)*(int*)(pPlayer + 0x1710));
 }
 
 void cGameManager::Virtual_134() // retail 8238B220
@@ -679,4 +703,26 @@ Fun_Runtime::cStringc cGameManager::Virtual_174(DWORD nCharacterId)
             return RetCharacterModels()[i].m_sName;
     }
     return Fun_Runtime::cStringc(Fun_Runtime::cString(L"Male Character 1"));
+}
+
+// retail 82387398 (no .pdata)
+const Fun_Runtime::cClass& cGameManager::RetClass() const
+{
+    return *g_pClass_cGameManager;
+}
+
+// retail 823873A8 (no .pdata)
+bool cGameManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGameManager->IsA(testClass);
+}
+
+extern cNonGameBase* sub_82388310(void* pMem, GOM::cObjectPrototype* pProto); // retail 82388310 (prototype constructor, unmodelled)
+
+// retail 82387490 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cGameManager::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_82388310(pMem, pProto);
+    return 0;
 }

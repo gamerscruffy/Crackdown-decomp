@@ -8,6 +8,9 @@
 class cBillboard
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 8251EF58 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8251EF68 (non-virtual here)
+    const char* RetName() const; // retail 8251F0C0 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8251EFD8
     // retail 8251F0F0. Builds the class descriptor on first use: class ID 1541, size 0x840.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -228,4 +231,32 @@ void cBillboard_EnsureFont_8251F770()
         XuiCreateFont(L"Arial Unicode MS", 12.0f /* value unverified, constant at 82072DDC */, 0, 0, &Glob_82DE3F80);
     if (Glob_82DE3F7C == 0)
         sub_8270AA90();
+}
+
+// retail 8251EF58 (no .pdata)
+const Fun_Runtime::cClass& cBillboard::RetClass() const
+{
+    return *g_pClass_cBillboard;
+}
+
+// retail 8251EF68 (no .pdata)
+bool cBillboard::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cBillboard->IsA(testClass);
+}
+
+// retail 8251F0C0 (no .pdata)
+const char* cBillboard::RetName() const
+{
+    return "cBillboard";
+}
+
+extern cNonGameBase* sub_8251F358(void* pMem, GOM::cObjectPrototype* pProto); // retail 8251F358 (prototype constructor, unmodelled)
+
+// retail 8251F0D0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cBillboard::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8251F358(pMem, pProto);
+    return 0;
 }

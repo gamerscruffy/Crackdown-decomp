@@ -12,6 +12,7 @@
 #include "cZoneEvent.h"
 #include "ai/targeting/cAiTargetInfo.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "cAIEventSubscription.h"
 
 // cScriptHost is embedded at +0x20 of the AI character; null stays null (ORIGINAL BUG: the +0x9D8 load then faults).
 static inline char* SourceCharacter(cScriptHost* pSource)
@@ -221,4 +222,10 @@ Fun_Runtime::cString cAIEvent::RetDebugString()
     sResult += L": ";
     sResult += Fun_Runtime::cString(RetName());
     return sResult;
+}
+
+// retail 821E55B0 (PROVISIONAL name): true when the subscription's source filter is this event's source.
+bool cAIEvent::MatchesSubscription(const cAIEventSubscription* pSubscription)
+{
+    return static_cast<cScriptHost*>(m_pSource) == static_cast<cScriptHost*>(pSubscription->m_pSourceFilter);
 }

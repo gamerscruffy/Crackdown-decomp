@@ -138,3 +138,30 @@ void cHUDPromptProfile::HandleAttributes(const RWS::CAttributePacket& attr)
 
 #undef HUD_VALUE0
 #undef HUD_VALUE1
+
+// retail 8258AD40 (no .pdata): state word +4 == 5 -> +0x14 = 3
+void cHUDPromptProfile_SetStateFrom5_8258AD40(char* pThis)
+{
+    if (*reinterpret_cast<unsigned int*>(pThis + 4) != 5)
+        return;
+    *reinterpret_cast<int*>(pThis + 0x14) = 3;
+}
+
+// retail 8258AD58 (no .pdata): state word +4 == 4 -> +0x14 = 3
+void cHUDPromptProfile_SetStateFrom4_8258AD58(char* pThis)
+{
+    if (*reinterpret_cast<unsigned int*>(pThis + 4) != 4)
+        return;
+    *reinterpret_cast<int*>(pThis + 0x14) = 3;
+}
+
+// retail 8258AD70 (no .pdata): state word +4 not 4 or 5 -> +0x14 = 4
+void cHUDPromptProfile_SetStateUnlessActive_8258AD70(char* pThis)
+{
+    unsigned int nState = *reinterpret_cast<unsigned int*>(pThis + 4);
+    if (nState == 4)
+        return;
+    if (nState == 5)
+        return;
+    *reinterpret_cast<int*>(pThis + 0x14) = 4;
+}

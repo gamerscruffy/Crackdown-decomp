@@ -6,9 +6,16 @@
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 
+class cScriptTypeRegistration;
 class cAudioControlValueProfile
 {
 public:
+    const char* RetName() const; // retail 82263AD8 (non-virtual here: the base chain is unmodelled)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82263AE8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAE5A4 PROVISIONAL name. Declared only.
+    void SetValue(float fValue); // retail 82263AF8 PROVISIONAL name: stores the +0x60 float parsed by HandleAttributes
+    const Fun_Runtime::cClass& RetClass() const; // retail 822639B0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822639C0 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263A30
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822703B8 (non-virtual here: the base chain is unmodelled)
     // retail 822701E0. Builds the class descriptor on first use: class ID 2809, size 0x64.
@@ -20,6 +27,12 @@ Fun_Runtime::cClass* cAudioControlValueProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 34) Fun_Runtime::cClass(2809, "cAudioControlValueProfile", 0x64);
     return s_pClass;
+}
+
+// retail 82263AD8 (no .pdata)
+const char* cAudioControlValueProfile::RetName() const
+{
+    return "cAudioControlValueProfile";
 }
 
 // retail 82B11000: static initialiser caching the class descriptor in 82E4C5E4 (PROVISIONAL name).
@@ -81,4 +94,28 @@ void cAudioControlValueProfile::HandleAttributes(const RWS::CAttributePacket& at
             cursor.Step(1);
         }
     }
+}
+
+// retail 822639B0 (no .pdata)
+const Fun_Runtime::cClass& cAudioControlValueProfile::RetClass() const
+{
+    return *g_pClass_cAudioControlValueProfile;
+}
+
+// retail 822639C0 (no .pdata)
+bool cAudioControlValueProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioControlValueProfile->IsA(testClass);
+}
+
+// retail 82263AE8
+const cScriptTypeRegistration* cAudioControlValueProfile::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 82263AF8 PROVISIONAL name
+void cAudioControlValueProfile::SetValue(float fValue)
+{
+    *(float*)((char*)this + 0x60) = fValue;
 }

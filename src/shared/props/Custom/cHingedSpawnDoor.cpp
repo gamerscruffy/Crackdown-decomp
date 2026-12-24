@@ -8,9 +8,15 @@
 #include "fundamental/Vector.h"
 #include "ai/cAiObstacleHolder.h"
 
+class cScriptTypeRegistration;
 class cHingedSpawnDoor
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 82529408 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82529418 (non-virtual here)
+    const char* RetName() const; // retail 82529528 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82529558 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62CF8 PROVISIONAL name. Declared only.
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82529488
     // retail 82529640. Builds the class descriptor on first use: class ID 80000, size 0x920.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -159,4 +165,38 @@ void cHingedSpawnDoorPrototype::HandleAttributes(const RWS::CAttributePacket& at
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82529408 (no .pdata)
+const Fun_Runtime::cClass& cHingedSpawnDoor::RetClass() const
+{
+    return *g_pClass_cHingedSpawnDoor;
+}
+
+// retail 82529418 (no .pdata)
+bool cHingedSpawnDoor::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cHingedSpawnDoor->IsA(testClass);
+}
+
+// retail 82529528 (no .pdata)
+// retail 82529558
+const cScriptTypeRegistration* cHingedSpawnDoor::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+const char* cHingedSpawnDoor::RetName() const
+{
+    return "cHingedSpawnDoor";
+}
+
+extern cNonGameBase* sub_825297E0(void* pMem, GOM::cObjectPrototype* pProto); // retail 825297E0 (prototype constructor, unmodelled)
+
+// retail 82529538 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cHingedSpawnDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_825297E0(pMem, pProto);
+    return 0;
 }

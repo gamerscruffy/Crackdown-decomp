@@ -9,6 +9,9 @@
 class cAudioVocalManager
 {
 public:
+    const char* RetName() const; // retail 82263D90 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82263C78 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82263C88 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263CF8
     // retail 82279FF0. Builds the class descriptor on first use: class ID 2817, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -19,6 +22,12 @@ Fun_Runtime::cClass* cAudioVocalManager::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 127) Fun_Runtime::cClass(2817, "cAudioVocalManager", 0x60);
     return s_pClass;
+}
+
+// retail 82263D90 (no .pdata)
+const char* cAudioVocalManager::RetName() const
+{
+    return "cAudioVocalManager";
 }
 
 // retail 82B11EA8: static initialiser caching the class descriptor in 82E4E81C (PROVISIONAL name).
@@ -260,4 +269,16 @@ void cAudioVocalManager_Shutdown_8227C208()
     VocalFree(Glob_82DE2544, Fun_Runtime::eMemCtorType_New);
     Glob_82DE2544 = 0;
     Glob_82DE2540 = 0;
+}
+
+// retail 82263C78 (no .pdata)
+const Fun_Runtime::cClass& cAudioVocalManager::RetClass() const
+{
+    return *g_pClass_cAudioVocalManager;
+}
+
+// retail 82263C88 (no .pdata)
+bool cAudioVocalManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioVocalManager->IsA(testClass);
 }

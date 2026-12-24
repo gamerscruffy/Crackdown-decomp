@@ -80,6 +80,13 @@ public:
 extern const unsigned int g_nAttachID_82BADA8C; // retail 82BADA8C PROVISIONAL name
 extern const unsigned int g_nAttachID_82BADB14; // retail 82BADB14 PROVISIONAL name
 
+// PROVISIONAL name: the clump pointer and a flag byte, returned through a hidden pointer by cGameBase::Virtual_138 (retail 823972C8)
+struct sClumpPair
+{
+    GameRenderer::cLODClump* m_pClump;
+    bool m_bFlag;
+};
+
 class cGameBase : public cNonGameBase
 {
 public:
@@ -96,6 +103,10 @@ public:
     virtual Fun_Runtime::RetVal TermForReuse();                          // +0x98 retail 82395EC8: clears m_fUnknown180 first
     // The first virtuals cGameBase adds; Burn's names and order (Burn has InitUIClump between them).
     bool IsInCone(sFloat3 vPosition, float fDegrees); // retail 8239DC30 (script name "IsInCone")
+    void Unknown82395910(); // retail 82395910 PROVISIONAL name
+    void Unknown82395678(); // retail 82395678 PROVISIONAL name, declared only
+    void Unknown82396AD8(const Fun_Runtime::Mtx& mtx); // retail 82396AD8 PROVISIONAL name
+    void Unknown82396B20(const float* pPosition); // retail 82396B20 PROVISIONAL name
     bool IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians); // retail 82396BA8
     virtual Fun_Runtime::RetVal InitClump();                             // +0x104 retail 82395FD0
     virtual void TermClump();                                            // +0x108 retail 82396068
@@ -103,7 +114,9 @@ public:
     virtual void Virtual_10C(char* pAttacker); // +0x10C retail 82396910
     virtual void Virtual_110();                           // +0x110 retail 823969E8
     virtual float Virtual_114(char* pInfo);                        // +0x114 retail 82396468
-    virtual void Virtual_118();                           // +0x118 retail 82396778
+    virtual void Virtual_118(char* pInfo);                // +0x118 retail 82396778
+    const char* RetName() const; // retail 8239D7D8 (non-virtual here: base chain unmodelled)
+    void Unknown823967C0(char* pInfo);                    // retail 823967C0 PROVISIONAL name (type switch over the +0x11C..+0x134 virtuals)
     virtual void Virtual_11C();                           // +0x11C retail 82299000
     virtual void Virtual_120();                           // +0x120 retail 82299000
     virtual void Virtual_124();                           // +0x124 retail 82299000
@@ -111,12 +124,12 @@ public:
     virtual void Virtual_12C();                           // +0x12C retail 82299000
     virtual void Virtual_130();                           // +0x130 retail 82299000
     virtual void Virtual_134();                           // +0x134 retail 82299000
-    virtual void Virtual_138();                           // +0x138 retail 823972C8
+    virtual sClumpPair Virtual_138();                        // +0x138 retail 823972C8
     virtual GameRenderer::cLODClump* RetPtrClump();        // +0x13C retail 821E04C8 PROVISIONAL name (returns m_pClump)
     virtual void Virtual_140();                           // +0x140 retail 827B76E8
     virtual void Virtual_144(unsigned char nEvent);        // +0x144 retail 82299000 (receives animation events)
-    virtual void Virtual_148();                           // +0x148 retail 823972E0
-    virtual void Virtual_14C();                           // +0x14C retail 821E04D0
+    virtual void Virtual_148(Fun_Runtime::Mtx* pOut);                         // +0x148 retail 823972E0
+    virtual void Virtual_14C(Fun_Runtime::Mtx* pOut);      // +0x14C retail 821E04D0 (copies m_Transform out)
     virtual const sBodyTransform* Virtual_150();          // +0x150 retail 821E04C0, PROVISIONAL type: the body's transform
     virtual void Virtual_154();                           // +0x154 retail 82299000
     virtual void Virtual_158();                           // +0x158 retail 82299000
@@ -124,13 +137,13 @@ public:
     virtual void Virtual_160();                           // +0x160 retail 82397B38
     virtual void Virtual_164();                           // +0x164 retail 82397B90
     virtual void Virtual_168();                           // +0x168 retail 82397BA0
-    virtual void Virtual_16C();                           // +0x16C retail 821E04B0
-    virtual void Virtual_170();                           // +0x170 retail 821E0488
-    virtual void Virtual_174();                           // +0x174 retail 821E0478
-    virtual void Virtual_178();                           // +0x178 retail 821E0468
-    virtual void Virtual_17C();                           // +0x17C retail 821E0458
-    virtual void Virtual_180();                           // +0x180 retail 821E0448
-    virtual void Virtual_184();                           // +0x184 retail 82506608
+    virtual float Virtual_16C();                          // +0x16C retail 821E04B0 (returns a float constant; also 198/19C slots)
+    virtual void Virtual_170();                           // +0x170 retail 821E0488 (zeroes both velocities)
+    virtual void Virtual_174(const Fun_Runtime::Vec3* pVel); // +0x174 retail 821E0478 (sets m_LinearVelocity)
+    virtual void Virtual_178(Fun_Runtime::Vec3* pOut);    // +0x178 retail 821E0468 (gets m_LinearVelocity)
+    virtual void Virtual_17C(const Fun_Runtime::Vec3* pVel); // +0x17C retail 821E0458 (sets m_AngularVelocity)
+    virtual void Virtual_180(Fun_Runtime::Vec3* pOut);    // +0x180 retail 821E0448 (gets m_AngularVelocity)
+    virtual Fun_Runtime::Vec3* Virtual_184();                         // +0x184 retail 82506608
     virtual void Virtual_188();                           // +0x188 retail 82299000
     virtual void Virtual_18C();                           // +0x18C retail 82299000
     virtual void Virtual_190();                           // +0x190 retail 82299000

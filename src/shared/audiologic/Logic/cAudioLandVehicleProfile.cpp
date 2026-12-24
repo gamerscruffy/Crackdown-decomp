@@ -11,6 +11,9 @@
 class cAudioLandVehicleProfile
 {
 public:
+    const char* RetName() const; // retail 822639A0 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 822638B8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822638C8 (non-virtual here)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822746F8 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263938
     cAudioLandVehicleProfile(const RWS::CAttributePacket& attr); // retail 82274528 (base chain unmodelled: raw stores)
@@ -23,6 +26,12 @@ Fun_Runtime::cClass* cAudioLandVehicleProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 33) Fun_Runtime::cClass(2801, "cAudioLandVehicleProfile", 0x570);
     return s_pClass;
+}
+
+// retail 822639A0 (no .pdata)
+const char* cAudioLandVehicleProfile::RetName() const
+{
+    return "cAudioLandVehicleProfile";
 }
 
 // retail 82B11610: static initialiser caching the class descriptor in 82E4E318 (PROVISIONAL name).
@@ -255,4 +264,16 @@ void cAudioLandVehicleProfile::HandleAttributes(const RWS::CAttributePacket& att
         cursor.m_pEntry = (const RWS::CAttributePacket*)((const char*)cursor.m_pEntry + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 822638B8 (no .pdata)
+const Fun_Runtime::cClass& cAudioLandVehicleProfile::RetClass() const
+{
+    return *g_pClass_cAudioLandVehicleProfile;
+}
+
+// retail 822638C8 (no .pdata)
+bool cAudioLandVehicleProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cAudioLandVehicleProfile->IsA(testClass);
 }

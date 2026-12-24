@@ -5,6 +5,12 @@
 #include "fundamental/cString.h"
 #include "rws/message.h"
 
+// retail 824A9430 (no .pdata)
+const char* cEightWheelerProfile::RetName() const
+{
+    return "cEightWheelerProfile";
+}
+
 // retail 82B2B458: static initialiser registering the class with the RWS class factory (object 8309E1CC).
 RWS_REGISTERCLASS(cEightWheelerProfile, 0x940);
 

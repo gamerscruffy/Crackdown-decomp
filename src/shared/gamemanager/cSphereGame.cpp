@@ -25,6 +25,24 @@ GOM_REGISTER_SPAWNABLE(cSphereGame);
 // retail 82B20388: cSphereGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSphereGame_cGameManager(*cSphereGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
 
+// retail 82387C08 (no .pdata)
+const Fun_Runtime::cClass& cSphereGame::RetClass() const
+{
+    return *g_pClass_cSphereGame;
+}
+
+// retail 82387C18 (no .pdata)
+bool cSphereGame::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSphereGame->IsA(testClass);
+}
+
+// retail 82387D08 (no .pdata)
+const char* cSphereGame::RetName() const
+{
+    return "cSphereGame";
+}
+
 RWS::CEventId iMsgSpherePicked; // retail 830710DC
 
 cSphereGame::cSphereGame(const RWS::CAttributePacket& attr) // retail 8238CF70
@@ -131,4 +149,14 @@ void cSphereGame::Virtual_138(cNonGameBase* pObject)
         msg.nNetCommID = 0;
         RWS::SendMsg(msg);
     }
+}
+
+extern cNonGameBase* sub_8238CF70(void* pMem, GOM::cObjectPrototype* pProto); // retail 8238CF70 (prototype constructor, unmodelled)
+
+// retail 82387D18 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cSphereGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8238CF70(pMem, pProto);
+    return 0;
 }

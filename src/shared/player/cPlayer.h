@@ -8,6 +8,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "ai/cCharacterEntityIF.h"
 
+class cScriptTypeRegistration;
 class cPlayer
 {
 public:
@@ -29,6 +30,11 @@ public:
     }
     // retail 824F2EB8. Builds the class descriptor on first use: class ID 4, size 0x1730.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 824F2C98 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 824F2CA8 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 824F2EA8 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAD3C0 PROVISIONAL name. Declared only.
+    const char* RetName() const; // retail 824F2D98 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 824F2DA8 (no .pdata)
 public:
     void PostTickUpdate(float fTime); // retail 825032F8

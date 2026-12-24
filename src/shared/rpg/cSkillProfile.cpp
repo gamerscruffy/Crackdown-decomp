@@ -11,6 +11,10 @@
 class cSkillProfile : public cNonGameBase
 {
 public:
+    void Unknown82543390(); // retail 82543390 PROVISIONAL name: clears the byte at +5
+    const char* RetName() const; // retail 82541900 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82541818 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82541828 (non-virtual here)
     cSkillProfile(const RWS::CAttributePacket& attr); // retail 825419B8
     virtual ~cSkillProfile(); // retail 82541BF0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82541898
@@ -134,6 +138,12 @@ Fun_Runtime::cClass* cSkillProfile::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 23) Fun_Runtime::cClass(1545, "cSkillProfile", 0x340);
     return s_pClass;
+}
+
+// retail 82541900 (no .pdata)
+const char* cSkillProfile::RetName() const
+{
+    return "cSkillProfile";
 }
 
 // retail 82B35C38: static initialiser caching the class descriptor in 830B8BA0 (PROVISIONAL name).
@@ -552,4 +562,22 @@ void cSkillProfile::Virtual_154(SaveGame::cLoadStream* pStream)
         }
         p[5] = 0;
     }
+}
+
+// retail 82541818 (no .pdata)
+const Fun_Runtime::cClass& cSkillProfile::RetClass() const
+{
+    return *g_pClass_cSkillProfile;
+}
+
+// retail 82541828 (no .pdata)
+bool cSkillProfile::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cSkillProfile->IsA(testClass);
+}
+
+// retail 82543390: clears the byte at +5
+void cSkillProfile::Unknown82543390()
+{
+    *((unsigned char*)this + 5) = 0;
 }

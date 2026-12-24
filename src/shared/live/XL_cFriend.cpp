@@ -324,6 +324,35 @@ unsigned int cFriendList::NumJoinable() const
     return nJoinable;
 }
 
+// retail 824366C0
+unsigned int cFriendList::NumOnline() const
+{
+    unsigned int nOnline = 0;
+    for (tFriends::const_iterator it = m_Friends.begin(); it != m_Friends.end(); ++it)
+    {
+        if (it->m_Friend.dwFriendState & 1)
+        {
+            nOnline++;
+        }
+    }
+    return nOnline;
+}
+
+// retail 824367A8
+bool cFriendList::Find(cFriend** ppFriend, XUID xuid) const
+{
+    for (tFriends::const_iterator it = m_Friends.begin(); it != m_Friends.end(); ++it)
+    {
+        if (it->Xuid() == xuid)
+        {
+            *ppFriend = const_cast<cFriend*>(&*it);
+            return true;
+        }
+    }
+    *ppFriend = 0;
+    return false;
+}
+
 // retail 82436818
 cFriendBanList::cFriendBanList()
 {

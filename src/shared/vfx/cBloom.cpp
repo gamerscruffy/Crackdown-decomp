@@ -6,6 +6,9 @@
 class cBloom
 {
 public:
+    const char* RetName() const; // retail 825ABEE8 (non-virtual here: the base chain is unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825ABDB0 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825ABDC0 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825ABE30
     // retail 825ABEF8. Builds the class descriptor on first use: class ID 51235, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -16,6 +19,12 @@ Fun_Runtime::cClass* cBloom::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 26) Fun_Runtime::cClass(51235, "cBloom", 0x108);
     return s_pClass;
+}
+
+// retail 825ABEE8 (no .pdata)
+const char* cBloom::RetName() const
+{
+    return "cBloom";
 }
 
 // retail 82B3FBB8: static initialiser caching the class descriptor in 83194DA8 (PROVISIONAL name).
@@ -75,4 +84,16 @@ void sub_825AC010(void* pObj)
     g_pBloom_82DE4174 = 0;
     sub_827101E0(p + 6, Glob_831A4680);
     sub_82398E60(p);
+}
+
+// retail 825ABDB0 (no .pdata)
+const Fun_Runtime::cClass& cBloom::RetClass() const
+{
+    return *g_pClass_cBloom;
+}
+
+// retail 825ABDC0 (no .pdata)
+bool cBloom::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cBloom->IsA(testClass);
 }

@@ -35,6 +35,8 @@ extern XMFLOAT3 g_SunDirection; // retail 82D9CAF0
 class cMovableLight : public RWS::CAttributeHandler, public RWS::CEventHandler
 {
 public:
+    const char* RetName() const; // retail 823A4160 (non-virtual here: the base chain is unmodelled)
+    bool Unknown823A4170() const; // retail 823A4170 PROVISIONAL name: float at +0x48 lies strictly between +0x54 and +0x58 (raw offsets)
     // PROVISIONAL name (see the file comment). Constructor retail 823A42C0.
     struct LightParams
     {

@@ -1321,3 +1321,21 @@ void Dtor_822087F8(void* pObject)   // name kept to match the extern in Deleting
     *(int*)(pThis + 0xE0) = 0;
     static_cast<cMission*>(reinterpret_cast<cBaseMission*>(pThis))->Unknown82201348();
 }
+
+// retail 821FECC0 (no .pdata)
+const Fun_Runtime::cClass& cRooftopRaceMission::RetClass() const
+{
+    return *g_pClass_cRooftopRaceMission;
+}
+
+// retail 821FECD0 (no .pdata)
+bool cRooftopRaceMission::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cRooftopRaceMission->IsA(testClass);
+}
+
+// retail 821FED40
+const cScriptTypeRegistration* cRooftopRaceMission::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}

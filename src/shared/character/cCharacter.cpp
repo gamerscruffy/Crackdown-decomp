@@ -19,6 +19,12 @@
 class cCharacter
 {
 public:
+    const Fun_Runtime::cClass& RetClass() const; // retail 822987F8 (non-virtual here: the base chain is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82298808 (non-virtual here)
+    const char* RetName() const; // retail 822988E0 (non-virtual here)
+    int Unknown82298910() const; // retail 82298910 PROVISIONAL name: reads the int at +0x20C (cleared in the ctor)
+    void* Unknown82298920() const; // retail 82298920 PROVISIONAL name: reads the pointer at +0x214
+    void* Unknown82298918() const; // retail 82298918 PROVISIONAL name: the character profile reply kept at +0x210
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82298878
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822A61D8 (non-virtual here: the base chain is unmodelled)
     // retail 8229E570. Builds the class descriptor on first use: class ID 0, size 0x2360.
@@ -39,6 +45,24 @@ Fun_Runtime::cClass* cCharacter::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 121) Fun_Runtime::cClass(0, "cCharacter", 0x2360);
     return s_pClass;
+}
+
+// retail 822988E0 (no .pdata)
+const char* cCharacter::RetName() const
+{
+    return "cCharacter";
+}
+
+// retail 82298918 PROVISIONAL name
+void* cCharacter::Unknown82298918() const
+{
+    return *reinterpret_cast<void* const*>(reinterpret_cast<const char*>(this) + 0x210);
+}
+
+// retail 82298910
+int cCharacter::Unknown82298910() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x20C);
 }
 
 // retail 82B13CC8: static initialiser caching the class descriptor in 82E523F0 (PROVISIONAL name).
@@ -96,6 +120,60 @@ extern void sub_8236AE88(void* pList); // retail 8236AE88
 extern void sub_822D4178(float f, void* p); // retail 822D4178
 extern void* sub_82218EE8(float a, float b, float c, float d, void* pPrev, int nFlag, unsigned char nMode, void* pOut); // retail 82218EE8
 extern void sub_822D5C38(float f, void* p); // retail 822D5C38
+bool sub_822B7408(char* p)
+{
+    char* q = *(char**)(p + 0x124);
+    char* r = q ? q - 0x20 : 0;
+    if (*(int*)(r + 0x18A0) == 0)
+        return false;
+    q = *(char**)(p + 0x124);
+    char* r2 = q ? q - 0x20 : 0;
+    q = *(char**)(p + 0x124);
+    char* r3 = q ? q - 0x20 : 0;
+    q = *(char**)(p + 0x124);
+    char* r4 = q ? q - 0x20 : 0;
+    unsigned int a = *(unsigned char*)(r4 + 0x18C4) & 0x20;
+    unsigned int b = *(unsigned char*)(r2 + 0x1550) >> 2;
+    unsigned int c = *(unsigned char*)(r3 + 0x1550) & 0x10;
+    unsigned int t = (((a | b) >> 1) | c) & ~0xFu;
+    return t != 0;
+}
+
+static int GetSlot822B(char* p, char* pOther)
+{
+    char* o = *(char**)(pOther + 0x114);
+    if (!o)
+        return 0;
+    return ((int*)*(char**)(p + 0x114))[*(int*)(o + 0x64) + 0x44];
+}
+
+bool sub_822B7570(char* p, char* pOther)
+{
+    return GetSlot822B(p, pOther) == -1;
+}
+
+bool sub_822B75C0(char* p, char* pOther)
+{
+    return GetSlot822B(p, pOther) == 1;
+}
+
+int sub_822B7610(char* p, char* pOther)
+{
+    return GetSlot822B(p, pOther);
+}
+
+bool sub_822B7640(char* p, char* pOther)
+{
+    char* o = *(char**)(pOther + 0x114);
+    if (!o)
+        return false;
+    int a = *(int*)(*(char**)(p + 0x114) + 0x64);
+    int b = *(int*)(o + 0x64);
+    if ((unsigned int)(a - 2) <= 1)
+        return b == 3 || b == 2;
+    return a == b;
+}
+
 extern void sub_822B0A58(void* p); // retail 822B0A58
 
 extern char Vtbl_8208B280[]; extern char Vtbl_8208B79C[]; extern char Vtbl_8208B7B4[]; extern char Vtbl_8208B7CC[];
@@ -480,6 +558,422 @@ bool sub_82298498(char* p, int nVal, bool bNotify)
         return true;
     }
     return false;
+}
+
+extern float g_fTbl_82BAE734[]; // retail 82BAE734 constant table
+
+int sub_82297718(char* p)
+{
+    return *(int*)(p + 0x1D0);
+}
+
+int sub_82297720(char* p)
+{
+    void* pProto = *(void**)(p + 0x98);
+    return ((int (*)(void*))(*(void***)pProto)[0x30 / 4])(pProto);
+}
+
+void sub_82297738(char* p, int n)
+{
+    *(int*)(*(char**)(p + 0x98) + 0x1D0) = n;
+}
+
+int sub_82297748(char* p)
+{
+    void* pProto = *(void**)(p + 0x98);
+    return ((int (*)(void*))(*(void***)pProto)[0x34 / 4])(pProto);
+}
+
+void sub_82297760(char* p, unsigned char n)
+{
+    *(unsigned char*)(p + 0x2C2) = n;
+}
+
+unsigned char sub_82297768(char* p)
+{
+    return *(unsigned char*)(p + 0x2C2);
+}
+
+float sub_82297770(char* p)
+{
+    return *(float*)(p + 0x1A4);
+}
+
+char* sub_822977D8(char* p)
+{
+    return p + 0x2A8;
+}
+
+char* sub_822977E0(char* p)
+{
+    return *(char**)(*(char**)(p + 0x2A4) + 0x50) + 0x30;
+}
+
+float sub_822977F0()
+{
+    return g_fTbl_82BAE734[4];
+}
+
+void sub_82297848(char* p, int n)
+{
+    *(int*)(p + 0x334) = n;
+}
+
+unsigned char sub_82297850(char* p)
+{
+    return *(unsigned char*)(p + 0x338);
+}
+
+void sub_82297858(char* p, unsigned char n)
+{
+    *(unsigned char*)(p + 0x338) = n;
+}
+
+unsigned char sub_82297860(char* p)
+{
+    return *(unsigned char*)(p + 0x408);
+}
+
+char* sub_82298600(char* p)
+{
+    return p + 0x6F0;
+}
+
+unsigned short sub_82298658(char* p)
+{
+    return *(unsigned short*)(p + 0x1078);
+}
+
+
+int sub_82298928(char* p)
+{
+    return *(int*)(p + 0x218);
+}
+
+int sub_82298930(char* p)
+{
+    return *(int*)(p + 0x21C);
+}
+
+char* sub_822989B8(char* p)
+{
+    return p + 0x18E0;
+}
+
+char* sub_822989C0(char* p)
+{
+    char* m = *(char**)(p + 0x141C);
+    return m ? m - 0x20 : 0;
+}
+
+unsigned int sub_822989D8(char* p)
+{
+    return (*(unsigned char*)(p + 0x234E) >> 5) & 1;
+}
+
+unsigned int sub_822989E8(char* p)
+{
+    return (*(unsigned char*)(p + 0x234E) >> 4) & 1;
+}
+
+void sub_82298C48(char* p)
+{
+    char* q = *(char**)(p + 0x124);
+    char* r = q ? q - 0x20 : 0;
+    char* obj = *(char**)(r + 0x1420);
+    ((void (*)(char*))(*(void***)obj)[0x58 / 4])(obj);
+}
+// retail 82298430 (PROVISIONAL name): float getter; vslot 0xC4 false -> constant 8207047C, else +0x6CC.
+float sub_82298430(char* p)
+{
+    if (!((char (*)(void*))(*(void***)p)[0xC4 / 4])(p))
+        return g_f8207047C;
+    return *(float*)(p + 0x6CC);
+}
+
+extern float g_f82072D20; // retail 82072D20
+extern float g_f82070E6C; // retail 82070E6C
+
+// retail 82298568 (PROVISIONAL name): when the object at +0x934 has byte +0x524 set, the first entry's +8 -> first word of its list at +0x18 (null when the list is empty); otherwise the word at +0x2A4.
+int sub_82298568(char* p)
+{
+    char* pObj = *(char**)(p + 0x934);
+    unsigned char bFlag = pObj != 0 ? *(unsigned char*)(pObj + 0x524) : 0;
+    if (bFlag != 0)
+    {
+        char* pList = *(char**)(pObj + 0x18);
+        if (pList != 0)
+            return **(int**)(pList + 0x8);
+        return 0;
+    }
+    return *(int*)(p + 0x2A4);
+}
+
+// retail 822985B8 (PROVISIONAL name): the field at +0x14 of the object at +0x7D8 when flag 0x40 of +0x929 is set, else 0.
+int sub_822985B8(char* p)
+{
+    if ((*(unsigned char*)(p + 0x929) & 0x40) != 0)
+        return *(int*)(*(char**)(p + 0x7D8) + 0x14);
+    return 0;
+}
+
+// retail 822985E0 (PROVISIONAL name): copies the three floats at +0x6F0 into pOut.
+void sub_822985E0(char* p, float* pOut)
+{
+    float fX = *(float*)(p + 0x6F0);
+    float fY = *(float*)(p + 0x6F4);
+    float fZ = *(float*)(p + 0x6F8);
+    pOut[0] = fX;
+    pOut[2] = fZ;
+    pOut[1] = fY;
+}
+
+// retail 82298608 (PROVISIONAL name): address of the +0x14 sub-object of the object at +0x7D8 (null when absent).
+void* sub_82298608(char* p)
+{
+    char* pObj = *(char**)(p + 0x7D8);
+    return pObj != 0 ? pObj + 0x14 : 0;
+}
+
+// retail 82298620 (PROVISIONAL name): true when the object at +0x7D8 exists (its +0x14 sub-object address is non-null).
+bool sub_82298620(char* p)
+{
+    char* pObj = *(char**)(p + 0x7D8);
+    if (pObj == 0)
+        return false;
+    return pObj + 0x14 != 0;
+}
+
+// retail 82298648 (PROVISIONAL name): float at +0x1E0 of the object at +0x4D0.
+float sub_82298648(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x1E0);
+}
+
+extern float g_fTbl_82BAE734[]; // retail 82BAE734 constant table
+
+// retail 82298660 (PROVISIONAL name): constant 82BAE748.
+float sub_82298660()
+{
+    return g_fTbl_82BAE734[5];
+}
+
+// retail 82298670 (PROVISIONAL name): constant 82072D20.
+float sub_82298670()
+{
+    return g_f82072D20;
+}
+
+// retail 82298680 (PROVISIONAL name): constant 82070E6C.
+float sub_82298680()
+{
+    return g_f82070E6C;
+}
+
+// retail 82298690 (PROVISIONAL name): constant 8207047C.
+float sub_82298690()
+{
+    return g_f8207047C;
+}
+
+unsigned int sub_82298B50(char* p)
+{
+    char* q = *(char**)(p + 0x124);
+    // ORIGINAL BUG: null q reads from address 0x234B
+    return *(unsigned char*)((q ? q : (char*)0x20) + 0x232B);
+}
+
+float sub_82298B70(char* p)
+{
+    char* q = *(char**)(p + 0x124);
+    // ORIGINAL BUG: null q reads from address 0x190
+    return *(float*)(q ? q + 0x170 : (char*)0x190);
+}
+
+unsigned int sub_82298BE0(char* p)
+{
+    char* q = *(char**)(p + 0x124);
+    // ORIGINAL BUG: null q reads from address 0x2E1
+    return *(unsigned char*)(q ? q + 0x2C1 : (char*)0x2E1);
+}
+
+void sub_82298C00(char* p, unsigned int v)
+{
+    char* q = *(char**)(p + 0x124);
+    char* r = q ? q - 0x20 : 0;
+    unsigned char b = *(unsigned char*)(r + 0x234E);
+    *(unsigned char*)(r + 0x234E) = (unsigned char)((b & ~0x20) | ((v & 1) << 5));
+}
+
+unsigned int sub_82298C28(char* p)
+{
+    char* q = *(char**)(p + 0x124);
+    char* r = q ? q - 0x20 : 0;
+    return (*(unsigned char*)(r + 0x234E) >> 5) & 1;
+}
+
+unsigned int sub_822A0100(char* p)
+{
+    char* q = *(char**)(p + 0x934);
+    unsigned char f = q ? *(unsigned char*)(q + 0x524) : 0;
+    if (f)
+        return *(unsigned int*)(p + 0x330);
+    return 0;
+}
+
+void sub_822A0138(char* p, unsigned int v)
+{
+    char* q = *(char**)(p + 0x934);
+    unsigned char f = q ? *(unsigned char*)(q + 0x524) : 0;
+    if (f)
+        *(unsigned int*)(p + 0x330) = v;
+    else
+        *(unsigned int*)(p + 0x330) = 0;
+}
+
+char* sub_822A1E18(char* p, unsigned int i)
+{
+    if (i > 5)
+        return 0;
+    return *(char**)(p + 0x1424) + (i << 5) + 0x10;
+}
+
+int sub_822A1E40(int n)
+{
+    if (n == 1)
+        return 2;
+    if (n > 3 && n <= 5)
+        return 0;
+    return 1;
+}
+
+extern float g_f82071E28;
+float sub_822A1E78()
+{
+    return g_f82071E28;
+}
+
+float sub_822A1E88(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x114);
+}
+
+float sub_822A1E98(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x110);
+}
+
+float sub_822A1EA8(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x118);
+}
+
+float sub_822A1EB8(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x128);
+}
+
+float sub_822A1EC8(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x12C);
+}
+
+float sub_822A1ED8(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x1E8);
+}
+
+float sub_822A1EE8(char* p)
+{
+    return *(float*)(*(char**)(p + 0x4D0) + 0x1EC);
+}
+
+extern bool cDynamicBody_IsActive_82486760(void* pThis);
+bool sub_822A23C0(char* p)
+{
+    if (*(unsigned char*)(p + 0x2348)) {
+        *(unsigned char*)(p + 0x2348) = 0;
+        return false;
+    }
+    return cDynamicBody_IsActive_82486760(p);
+}
+
+unsigned int sub_822A2F98(char* p)
+{
+    return (*(unsigned char*)(p + 0x18C6) >> 2) & 1;
+}
+
+extern float g_f82D7AFDC;
+float sub_822A4838()
+{
+    return g_f82D7AFDC;
+}
+
+extern float g_f820722DC;
+float sub_822A4848(char* p)
+{
+    char* q = *(char**)(p + 0x204);
+    if (q)
+        return *(float*)(q + 0x368);
+    return g_f820722DC;
+}
+
+unsigned int sub_822A5BF8(char* p)
+{
+    return ((unsigned int)*(unsigned char*)(p + 0x18CF) << 16) | *(unsigned char*)(p + 0x18CE);
+}
+
+void sub_822A5C10(char* p, unsigned char v)
+{
+    *(unsigned char*)(p + 0x18CE) = v;
+    *(unsigned short*)(p + 0x1544) = 0xFFFF;
+}
+
+extern char cActionLink_Set_822D93D8(void* pBlock, void* pLinked, int nFlag);
+extern char cActionLink_Clear_822D9488(void* pBlock);
+
+char sub_822B71D0(char* p, void* pLinked, int nFlag)
+{
+    char* q = *(char**)(p + 0x124);
+    char* r = q ? q - 0x20 : 0;
+    return cActionLink_Set_822D93D8(r + 0x1430, pLinked, nFlag);
+}
+
+char sub_822B71F0(char* p)
+{
+    char* q = *(char**)(p + 0x124);
+    char* r = q ? q - 0x20 : 0;
+    return cActionLink_Clear_822D9488(r + 0x1430);
+}
+
+extern void sub_822B0A58(char* pBlock);
+
+void sub_822B8970(char* p)
+{
+    float f0 = *(float*)(p + 0x1040);
+    float f13 = *(float*)(p + 0x1044);
+    *(float*)(p + 0x1044) = f0;
+    *(float*)(p + 0x1048) = f13 - f0;
+    *(unsigned char*)(p + 0x107A) = 1;
+    if (*(unsigned char*)(p + 0x929) & 0x40)
+        sub_822B0A58(p + 0x540);
+}
+
+float sub_822BAD08(char* p)
+{
+    return *(float*)(p + 0x1040);
+}
+
+void sub_822BB250(char* p, float* pOut)
+{
+    pOut[0] = *(float*)(p + 0x690);
+    pOut[2] = *(float*)(p + 0x698);
+    pOut[1] = *(float*)(p + 0x694);
+}
+
+char* sub_822BB570(char* p)
+{
+    return p + 0x510;
 }
 
 extern float g_fTbl_83198300[]; // retail 83198300 constant table
@@ -955,6 +1449,26 @@ Fun_Runtime::RetVal sub_8229EC68(void* pThis, void* pPrototype)
     return Fun_Runtime::RetVal(g_nRetOk_82E508B8);
 }
 
+// retail 8229F7C8 (PROVISIONAL name): re-reads three per-character values (+0x4D0/+0x4D4/+0x4D8) from the prototype
+// through its vslots 0x4C/0x54/0x50, indexed by this character's vslots 0x4F0/0x4F8/0x4F4 (minus one).
+void sub_8229F7C8(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    typedef char (*tGetIdx)(void*);
+    typedef int (*tGetVal)(void*, int);
+    void** vt = *reinterpret_cast<void***>(pThis);
+    char* pProto = *reinterpret_cast<char**>(p + 0x1354);
+    void** pvt = *reinterpret_cast<void***>(pProto);
+    char c = reinterpret_cast<tGetIdx>(vt[0x4F0 / 4])(pThis);
+    *reinterpret_cast<int*>(p + 0x4D0) = reinterpret_cast<tGetVal>(pvt[0x4C / 4])(pProto, c - 1);
+    pvt = *reinterpret_cast<void***>(pProto);
+    c = reinterpret_cast<tGetIdx>(vt[0x4F8 / 4])(pThis);
+    *reinterpret_cast<int*>(p + 0x4D4) = reinterpret_cast<tGetVal>(pvt[0x54 / 4])(pProto, c - 1);
+    pvt = *reinterpret_cast<void***>(pProto);
+    c = reinterpret_cast<tGetIdx>(vt[0x4F4 / 4])(pThis);
+    *reinterpret_cast<int*>(p + 0x4D8) = reinterpret_cast<tGetVal>(pvt[0x50 / 4])(pProto, c - 1);
+}
+
 // retail 822A02D0 (vtable +0x58)
 void cCharacter::TickUpdate(float fTime)
 {
@@ -1009,4 +1523,32 @@ void cCharacter::ReceiveStrengthSkillProfile(int /*nUnused*/, const char* pName)
     msg.bSendNetworked = 0;
     RWS::SendMsg(msg);
     *(void**)((char*)this + 0x218) = msg.pData;
+}
+
+// retail 822987F8 (no .pdata)
+const Fun_Runtime::cClass& cCharacter::RetClass() const
+{
+    return *g_pClass_cCharacter;
+}
+
+// retail 82298808 (no .pdata)
+bool cCharacter::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cCharacter->IsA(testClass);
+}
+
+extern cNonGameBase* sub_8229E920(void* pMem, GOM::cObjectPrototype* pProto); // retail 8229E920 (prototype constructor, unmodelled)
+
+// retail 822988F0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
+cNonGameBase* cCharacter::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
+{
+    if (pMem)
+        return sub_8229E920(pMem, pProto);
+    return 0;
+}
+
+// retail 82298920 (PROVISIONAL name): reads the pointer at +0x214
+void* cCharacter::Unknown82298920() const
+{
+    return *(void* const*)((const char*)this + 0x214);
 }
