@@ -4,6 +4,7 @@
 #include "cDeathMatch.h"
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "gameobjectmanager/GOMManager.h"
 
 Fun_Runtime::cClass* cDeathMatch::StaticCreateClass()
 {
@@ -58,4 +59,30 @@ void cDeathMatch::InitGameTimer() // retail 8238BD80
         m_pGameTimer->m_nUnknown1C = pSettings[1];
     }
     m_pGameTimer->m_nState = 0;
+}
+
+extern Fun_Runtime::cClass* g_pClass_830A33AC; // retail 830A33AC (PROVISIONAL name: the class FindObjectByUniqueID is asked for)
+
+// retail 8238BF88 (cDeathMatchTimer vtable 820A0058 +0x04): the base reads the state back, then the +0x48 id and the
+// 15-character name of that object (copied to +0x28) follow.
+void cDeathMatchTimer::Virtual_04()
+{
+    m_nUnknown04 = 0;
+    cGameTimer::Virtual_04();
+    const unsigned char* pBuffer = (const unsigned char*)m_nUnknown08;
+    ((unsigned char*)this)[0x48] = pBuffer[0];
+    ((unsigned char*)this)[0x49] = pBuffer[1];
+    ((unsigned char*)this)[0x4A] = pBuffer[2];
+    ((unsigned char*)this)[0x4B] = pBuffer[3];
+    m_nUnknown08 += 4;
+    m_nUnknown04 += 4;
+    cNonGameBase* pObject = GOM::FindObjectByUniqueID(m_nUnknown48, *g_pClass_830A33AC);
+    if (pObject != 0)
+    {
+        void** pSub = (void**)((char*)pObject + 0x20);
+        const char* pName = ((const char* (*)(void*))(*(void***)pSub)[0x10 / 4])(pSub);
+        Fun_Runtime::cString sName(pName);
+        wcsncpy((wchar_t*)((char*)this + 0x28), sName.c_str(), 0xF);
+        *(short*)((char*)this + 0x46) = 0;
+    }
 }

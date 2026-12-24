@@ -31,6 +31,7 @@ public:
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
     virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
+    virtual void Virtual_134(); // +0x134 retail 8238FD70
     // retail 8238FC20. Builds the class descriptor on first use: class ID 258, size 0x2E0.
     static Fun_Runtime::cClass* StaticCreateClass(); // PROVISIONAL name
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8238FB10 (no .pdata)

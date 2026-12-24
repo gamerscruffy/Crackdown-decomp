@@ -33,6 +33,40 @@ Fun_Runtime::RetVal cJammerGame::Term()
     return Fun_Runtime::Ret_OK;
 }
 
+extern void* g_pUnknown82DE267C;                 // retail 82DE267C (object manager instance)
+extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.cpp)
+extern char* sub_8213BD68(void* pMgr, Fun_Runtime::cClass* pClass); // returns object with vector begin at +4, end at +8
+
+// retail 8238DBA8 (vtable +0x118): resets the match state and both owned objects, then runs Virtual_164 for every character.
+void cJammerGame::Virtual_118()
+{
+    if (m_pObject2C4 != 0 && m_pObject2C0 != 0)
+    {
+        m_pGameTimer->m_nState = 1;
+        m_pGameTimer->m_nUnknown20 = 0;
+        int* pObject = reinterpret_cast<int*>(m_pObject2C4);
+        pObject[0x9C / 4] = 0;
+        pObject[0xA0 / 4] = 0;
+        pObject[0xA4 / 4] = 0;
+        pObject[0xB4 / 4] = 0;
+        pObject = reinterpret_cast<int*>(m_pObject2C0);
+        pObject[0x9C / 4] = 0;
+        pObject[0xA0 / 4] = 0;
+        pObject[0xA4 / 4] = 0;
+        pObject[0xB4 / 4] = 0;
+        g_pUnknown82DE27E4->m_nUnknown416 = 0;
+        g_pUnknown82DE27E4->m_nUnknown417 = 0;
+        char* pList = sub_8213BD68(g_pUnknown82DE267C, g_pClass_cCharacter);
+        typedef void (*tVirtual164)(cJammerGame*, int);
+        for (int* p = *reinterpret_cast<int**>(pList + 4); *reinterpret_cast<int**>(pList + 8) != p; ++p)
+        {
+            reinterpret_cast<tVirtual164*>(*reinterpret_cast<void***>(this))[0x164 / 4](this, *p);
+        }
+        RWS::CMsg msg(iMsgStartMatch, 0);
+        RWS::SendMsg(msg);
+    }
+}
+
 // retail 82B20498: static initialiser caching the class descriptor in 830710E8 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cJammerGame = cJammerGame::StaticCreateClass();
 
@@ -71,4 +105,11 @@ void cJammerGame::InitGameTimer() // retail 8238DA90
     }
     m_pGameTimer->m_nState = 0;
     m_bFlag1DB = true;
+}
+
+// retail 8238D8F0 (scalar deleting destructor): unlinks the message the constructor links.
+cJammerGame::~cJammerGame()
+{
+    UnLinkMsg(iMsgPlayerDied);
+    iMsgPlayerDied.~CEventId();
 }

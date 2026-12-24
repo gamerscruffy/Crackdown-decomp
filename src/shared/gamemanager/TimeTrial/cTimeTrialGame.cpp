@@ -32,3 +32,20 @@ cNonGameBase* cTimeTrialGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, 
 {
     return new (pMem) cTimeTrialGame(*reinterpret_cast<const RWS::CAttributePacket*>(pProto));
 }
+
+extern char* g_pUnknown82DE3F3C;                                        // retail 82DE3F3C (local player)
+extern unsigned __int64 sub_823900A8(cTimeTrialGame* pGame);            // retail 823900A8 (the clamped elapsed time, see +0x2C4/+0x2C8)
+extern void* HUD_SingletonInstance_823FAE40();                          // retail 823FAE40
+extern void sub_823FAC28(void* pHud, double fA, double fB, int n4);     // retail 823FAC28 (PROVISIONAL arity: see cRooftopRaceMission.cpp)
+
+// retail 8238FD70 (vtable +0x134): after the base, shows the elapsed time and the player's target time for the current track.
+void cTimeTrialGame::Virtual_134()
+{
+    cGameManager::Virtual_134();
+    if (g_pUnknown82DE3F3C != 0)
+    {
+        unsigned int nTarget = *(unsigned int*)(*(int*)(g_pUnknown82DE3F3C + 0x1318) + *(int*)(m_nUnknown2C0 + 0x20) * 4);
+        float fElapsed = (float)(double)sub_823900A8(this);
+        sub_823FAC28(HUD_SingletonInstance_823FAE40(), fElapsed, (float)nTarget, 0);
+    }
+}

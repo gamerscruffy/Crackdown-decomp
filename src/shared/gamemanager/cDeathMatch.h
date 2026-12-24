@@ -13,6 +13,7 @@ class cDeathMatchTimer : public cGameTimer
 {
 public:
     cDeathMatchTimer() : m_nUnknown24(0), m_nUnknown48(0) {}
+    virtual void Virtual_04(); // +0x04 retail 8238BF88
     int m_nUnknown24;                                 // +0x24 default 10 (or settings +0x0C)
     short m_nUnknown28;                               // +0x28 set to 0x20 by InitGameTimer
     short m_nUnknown2A;                               // +0x2A

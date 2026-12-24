@@ -20,6 +20,20 @@ void cDemoGame::Virtual_124(int)
     RWS::SendMsg(msg);
 }
 
+extern int sub_82387280(); // retail 82387280
+
+// retail 8238C2E0 (vtable +0x11C)
+void cDemoGame::Virtual_11C(int nUnknown1, int nUnknown2)
+{
+    if (m_pGameTimer->m_nState == 1 && nUnknown1 == sub_82387280() && nUnknown2 != sub_82387280())
+    {
+        if (--m_nUnknown2C0 == 0)
+        {
+            Virtual_124(0);
+        }
+    }
+}
+
 // retail 82B1FEA8: static initialiser caching the class descriptor in 830710B0 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cDemoGame = cDemoGame::StaticCreateClass();
 

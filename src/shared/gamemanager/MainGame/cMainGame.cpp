@@ -32,3 +32,63 @@ cNonGameBase* cMainGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void*
 cMainGame::~cMainGame() // retail 8238F7C8
 {
 }
+
+#include "fundamental/tGlobalConstants.h"
+
+extern char* g_pUnknown82DE2678; // retail 82DE2678 (the player spawn table, see cSpawnPoint.cpp)
+extern char g_bUnknown82DE262F;  // retail 82DE262F
+extern int sub_82391118(char* pTable, int nIndex, int nPlayer);       // retail 82391118
+extern void sub_82390F78(int nSlot, void* pMatrix, unsigned char nPlayer); // retail 82390F78 (fills the matrix's translation column)
+
+// A 4x4 float matrix copied with aligned vector moves.
+struct __declspec(align(16)) sMainGameMatrix
+{
+    float m[4][4];
+};
+
+// retail 8238F870 (vtable +0x16C): returns the player info's cached spawn matrix (+0x150). On first use it picks the
+// first spawn slot enabled for the player's team (+0x138), builds an identity matrix with the slot's position and caches it;
+// without a slot it falls back to Virtual_168.
+void* cMainGame::Virtual_16C(char* pPlayer)
+{
+    char* pInfo = *(char**)(pPlayer + 0x1320);
+    if (pInfo[0x145] != 0)
+    {
+        return pInfo + 0x150;
+    }
+    int nCount = *(int*)(g_pUnknown82DE2678 + 8);
+    for (int i = 0; i < nCount; i++)
+    {
+        char bEnabled;
+        if (g_bUnknown82DE262F == 0)
+        {
+            bEnabled = g_pUnknown82DE2678[(unsigned char)pInfo[0x138] * 0x28 + i + 0xA38];
+        }
+        else
+        {
+            bEnabled = 1;
+        }
+        if (bEnabled != 0)
+        {
+            sMainGameMatrix mat;
+            mat.m[0][0] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_1;
+            mat.m[0][1] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[0][2] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[1][0] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[1][1] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_1;
+            mat.m[1][2] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[2][0] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[2][1] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[2][2] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_1;
+            mat.m[3][0] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[3][1] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            mat.m[3][2] = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
+            int nSlot = sub_82391118(g_pUnknown82DE2678, i, (unsigned char)pInfo[0x138]);
+            sub_82390F78(nSlot, &mat, (unsigned char)pInfo[0x138]);
+            pInfo[0x145] = 1;
+            *(sMainGameMatrix*)(pInfo + 0x150) = mat;
+            return pInfo + 0x150;
+        }
+    }
+    return Virtual_168(*(unsigned char*)(pInfo + 0x144), (unsigned char)*(unsigned int*)(pPlayer + 0x1710));
+}

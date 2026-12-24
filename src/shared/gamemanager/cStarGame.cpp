@@ -3,6 +3,7 @@
 #include "cStarGame.h"
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "gameobjectmanager/GOMManager.h"
 
 Fun_Runtime::cClass* cStarGame::StaticCreateClass()
 {
@@ -22,3 +23,51 @@ GOM_REGISTER_SPAWNABLE(cStarGame);
 
 // retail 82B20240: cStarGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cStarGame_cGameManager(*cStarGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+RWS::CEventId iMsgStarPicked; // retail 830710C4
+
+cStarGame::cStarGame(const RWS::CAttributePacket& attr) // retail 8238CB78
+    : cGameManager(attr)
+{
+    iMsgStarPicked.Register("iMsgStarPicked", "Int32 *");
+    LinkMsg(iMsgStarPicked, 0x8000);
+    iMsgPlayerDied.Register("iMsgPlayerDied", "Int32 *");
+    LinkMsg(iMsgPlayerDied, 0x8000);
+}
+
+// retail 8238CC68 (scalar deleting destructor): unlinks the two messages the constructor links.
+cStarGame::~cStarGame()
+{
+    UnLinkMsg(iMsgStarPicked);
+    iMsgStarPicked.~CEventId();
+    UnLinkMsg(iMsgPlayerDied);
+    iMsgPlayerDied.~CEventId();
+}
+
+// retail 8238CD98 (vtable +0x138; identical body in cSphereGame, folded by the linker)
+void cStarGame::Virtual_138(cNonGameBase* pObject)
+{
+    cEventHandlerSlotView* pHandler = reinterpret_cast<cEventHandlerSlotView*>(reinterpret_cast<char*>(pObject) + 0x18);
+    if (pHandler->Virtual_08())
+    {
+        int nUniqueID = pHandler->RetUniqueID();
+        RWS::CMsg msg(iMsgPlayerDied, 0);
+        msg.pData = &nUniqueID;
+        msg.nDataSize = 4;
+        msg.bSendNetworked = 1;
+        msg.nNetCommID = 0;
+        RWS::SendMsg(msg);
+    }
+}
+
+extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.cpp)
+
+// retail 8238CD30 (CEventHandler slot +0x14)
+void cStarGame::HandleEvents(RWS::CMsg& msg)
+{
+    cGameManager::HandleEvents(msg);
+    if (msg.Id == iMsgStarPicked.pEventId || msg.Id == iMsgPlayerDied.pEventId)
+    {
+        GOM::FindObjectByUniqueID(*static_cast<int*>(msg.pData), *g_pClass_cCharacter);
+    }
+}

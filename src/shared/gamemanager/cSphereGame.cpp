@@ -3,6 +3,8 @@
 #include "cSphereGame.h"
 #include "gamemanager/cGameManager.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "gameobjectmanager/GOMManager.h"
+#include "fundamental/tGlobalConstants.h"
 
 Fun_Runtime::cClass* cSphereGame::StaticCreateClass()
 {
@@ -22,6 +24,76 @@ GOM_REGISTER_SPAWNABLE(cSphereGame);
 
 // retail 82B20388: cSphereGame inherits cGameManager (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cSphereGame_cGameManager(*cSphereGame::StaticCreateClass(), *cGameManager::StaticCreateClass());
+
+RWS::CEventId iMsgSpherePicked; // retail 830710DC
+
+cSphereGame::cSphereGame(const RWS::CAttributePacket& attr) // retail 8238CF70
+    : cGameManager(attr),
+      m_fUnknown2C0(Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0),
+      m_fUnknown2C4(Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0),
+      m_fUnknown2C8(Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0),
+      m_fUnknown2E0(Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0),
+      m_fUnknown2E4(Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0),
+      m_fUnknown2E8(Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0)
+{
+    iMsgSpherePicked.Register("iMsgSpherePicked", "Int32 *");
+    LinkMsg(iMsgSpherePicked, 0x8000);
+    iMsgPlayerDied.Register("iMsgPlayerDied", "Int32 *");
+    LinkMsg(iMsgPlayerDied, 0x8000);
+    ms_pInstance = this;
+    for (int i = 0; i < 11; i++)
+    {
+        m_Entries[i].m_nUnknown0 = 0;
+        m_Entries[i].m_nUnknown4 = 0;
+    }
+    m_fUnknown2C0 = 154.99f;
+    m_fUnknown2D0 = 4.0f;
+    m_fUnknown2F0 = 4.0f;
+    m_fUnknown2C4 = 29.59f;
+    m_fUnknown2C8 = 4.99f;
+    m_fUnknown2E0 = -155.0f;
+    m_fUnknown2E4 = 1.64f;
+    m_fUnknown2E8 = 2.67f;
+}
+
+extern Fun_Runtime::cClass* g_pClass_cCharacter; // retail 82E523F0 (cCharacter.cpp)
+
+extern void* g_pUnknown82DE267C; // retail 82DE267C (object manager instance)
+extern char* sub_8213BD68(void* pMgr, Fun_Runtime::cClass* pClass); // returns object with vector begin at +4, end at +8
+
+// retail 8238D338 (vtable +0x118): restarts the timer and runs Virtual_164 for every character.
+void cSphereGame::Virtual_118()
+{
+    m_pGameTimer->m_nState = 1;
+    m_pGameTimer->m_nUnknown20 = 0;
+    char* pList = sub_8213BD68(g_pUnknown82DE267C, g_pClass_cCharacter);
+    typedef void (*tVirtual164)(cSphereGame*, int);
+    for (int* p = *reinterpret_cast<int**>(pList + 4); *reinterpret_cast<int**>(pList + 8) != p; ++p)
+    {
+        reinterpret_cast<tVirtual164*>(*reinterpret_cast<void***>(this))[0x164 / 4](this, *p);
+    }
+    RWS::CMsg msg(iMsgStartMatch, 0);
+    RWS::SendMsg(msg);
+}
+
+// retail 8238D100 (scalar deleting destructor): unlinks the two messages the constructor 8238CF70 links.
+cSphereGame::~cSphereGame()
+{
+    UnLinkMsg(iMsgSpherePicked);
+    iMsgSpherePicked.~CEventId();
+    UnLinkMsg(iMsgPlayerDied);
+    iMsgPlayerDied.~CEventId();
+}
+
+// retail 8238D1C8 (secondary vtable 820A099C slot +0x14)
+void cSphereGame::HandleEvents(RWS::CMsg& msg)
+{
+    cGameManager::HandleEvents(msg);
+    if (msg.Id == iMsgSpherePicked.pEventId)
+    {
+        GOM::FindObjectByUniqueID(*static_cast<int*>(msg.pData), *g_pClass_cCharacter);
+    }
+}
 
 void cSphereGame::InitGameTimer() // retail 8238D220
 {
@@ -43,4 +115,20 @@ void cSphereGame::InitGameTimer() // retail 8238D220
     }
     m_pGameTimer->m_nState = 0;
     m_bFlag1DB = true;
+}
+
+// retail 8238CD98 (vtable +0x138; the same body as cStarGame's, folded by the linker)
+void cSphereGame::Virtual_138(cNonGameBase* pObject)
+{
+    cEventHandlerSlotView* pHandler = reinterpret_cast<cEventHandlerSlotView*>(reinterpret_cast<char*>(pObject) + 0x18);
+    if (pHandler->Virtual_08())
+    {
+        int nUniqueID = pHandler->RetUniqueID();
+        RWS::CMsg msg(iMsgPlayerDied, 0);
+        msg.pData = &nUniqueID;
+        msg.nDataSize = 4;
+        msg.bSendNetworked = 1;
+        msg.nNetCommID = 0;
+        RWS::SendMsg(msg);
+    }
 }

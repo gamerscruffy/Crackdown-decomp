@@ -25,6 +25,7 @@ public:
     static GOM::cObjectPrototype* MakePrototype(const RWS::CAttributePacket& attr);
 
     virtual void InitGameTimer(); // +0x108 retail 8238C1C8
+    virtual void Virtual_11C(int nUnknown1, int nUnknown2); // +0x11C retail 8238C2E0
     virtual void Virtual_124(int nUnused); // +0x124 retail 8238C350: cGameManager's, keeping the timer value first
 
     int m_nUnknown2C0; // +0x2C0 PROVISIONAL name: starts at 100

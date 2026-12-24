@@ -14,9 +14,12 @@
 #include <new>
 #include "gameobjectmanager/SpawnClassAtMatrix.h"
 #include "fundamental/Matrix.h"
+#include "gameobjectmanager/GOMManager.h"
+#include "fundamental/cString.h"
 
 extern Fun_Runtime::cClass* g_pBasePlayerClass;   // retail 830A33AC PROVISIONAL name
 extern cNonGameBase* g_pUnknown82DE3F40;          // retail 82DE3F40
+extern void sub_82543DB0(void* pSkills, int nSkill, int nLevel, int nFlag); // retail 82543DB0
 extern void SetGlobalAndCheck(int a);             // retail 82503730
 extern void sub_824F6098(cNonGameBase* pObject, cUnknownPlayerRef* pPlayer); // retail 824F6098
 
@@ -83,7 +86,7 @@ cGameManager::cGameManager(const RWS::CAttributePacket& attr)
     m_bFlag1D6 = true;
     m_bFlag1D7 = false;
     m_bFlag1D8 = false;
-    m_bFlag1D9 = false;
+    m_nCount1D9 = 0;
     m_bFlag1DA = false;
     m_bFlag1DB = false;
     m_nUnknown270 = 0;
@@ -104,7 +107,7 @@ Fun_Runtime::RetVal cGameManager::Init(GOM::cObjectPrototype* pPrototype)
     ms_fGameTimerSecs = Fun_Runtime::g_GlobalConstants.CONST_FLOAT_0;
     ms_nGameTicks = Fun_Runtime::g_GlobalConstants.CONST_INT_0;
     m_bFlag1D8 = false;
-    m_bFlag1D9 = false;
+    m_nCount1D9 = 0;
     m_bFlag1DA = false;
     m_nUnknown270 = 0;
     ms_nGameTimer = ms_nGameTicks;
@@ -298,6 +301,164 @@ void cGameManager::Virtual_134() // retail 8238B220
         {
             int nRef = g_pUnknown82DE27E4->m_nUnknown41C;
             Virtual_150(nRef != 0 ? reinterpret_cast<cUnknownPlayerRef*>(nRef)->m_pUnknown1DC : 0);
+        }
+    }
+}
+
+// retail 823893E8: PROVISIONAL name/signature. Hands a player object to the game: the net info (+0xC4) takes it
+// (vtable slot +0x68, or +0x64 with a leading 1 when bFlag), then the player's own virtual +0x1EC and our +0x114 run.
+extern void sub_82503788(char* pPlayer); // retail 82503788
+extern unsigned int* sub_82284948(void* pRetOut, void* pArg, char* pObj, int nFlag); // retail 82284948
+extern char* g_pUnknown82DE2574; // retail 82DE2574
+
+Fun_Runtime::RetVal cGameManager::Virtual_110(char* pPlayer, bool bFlag)
+{
+    Fun_Runtime::RetVal result = s_RetOK8306F504;
+    char* pPlayerInfo = *(char**)(pPlayer + 0x1320);
+    char* pNetInfo = (char*)m_pNetInfo;
+    if (pNetInfo != 0 && g_pHelicamBlocker == 0)
+    {
+        *(unsigned char*)(pPlayer + 0x14F1) = *(unsigned char*)(pPlayerInfo + 0x13B);
+        void** pVtbl = *(void***)pNetInfo;
+        if (bFlag)
+            ((Fun_Runtime::RetVal(*)(void*, int, char*))pVtbl[0x64 / 4])(pNetInfo, 1, pPlayer);
+        else
+            ((Fun_Runtime::RetVal(*)(void*, char*))pVtbl[0x68 / 4])(pNetInfo, pPlayer);
+    }
+    else
+    {
+        *(unsigned char*)(pPlayer + 0x14F1) = *(unsigned char*)(pPlayerInfo + 0x13B);
+        sub_82503788(pPlayer);
+    }
+    if (bFlag && g_pHelicamBlocker == 0)
+    {
+        char* pRef = (char*)g_pUnknown82DE27E4->m_nUnknown4D8;
+        *(bool*)(pRef + 0x140) = true;
+        *(char**)(pRef + 0x1DC) = pPlayer;
+    }
+    ((Fun_Runtime::RetVal(*)(char*, bool))(*(void***)pPlayer)[0x1EC / 4])(pPlayer, bFlag);
+    Virtual_114(pPlayer);
+    unsigned int tmp;
+    result = Fun_Runtime::RetVal(*sub_82284948(&tmp, g_pUnknown82DE2574, pPlayer, bFlag));
+    return result;
+}
+
+// retail 8238AE28: PROVISIONAL name/signature. Per-player setup after Virtual_110: counts the player, runs 824F5F30,
+// and when the player's +0x18 sub-object says so (virtual +0x8) and the network library is up without a helicam
+// blocker, calls 8238B368; with net info present it then sets the player's five skills (0..4) to level 5.
+extern void sub_824F5F30(char* pPlayer); // retail 824F5F30
+extern void* g_pUnknown82D98EE4;         // retail 82D98EE4 (non-zero while the network library is up)
+
+extern Fun_Runtime::cClass* g_pClass_8306BBFC; // retail 8306BBFC: the weapon class
+extern void* g_pUnknown82DE3F3C;               // retail 82DE3F3C: the local player
+extern void* g_pHelicamBlocker;                // retail 82DE3EA8
+extern void sub_822B7210(void* pPlayer, void* pPrototype, int a, int b, int c); // gives a weapon
+extern void sub_82642428();                    // retail 82642428
+extern void* XUIFE_SingletonInstance_8268D208(); // retail 8268D208
+extern void sub_8267FAA0(void* pInstance, void** ppBuffer); // retail 8267FAA0
+
+// retail 8238B368 - PROVISIONAL name: looks up the three configured weapon names (+0x13C, +0x120, +0x158) and gives
+// them to the player; then, for the local player, pokes the UI.
+void cGameManager::GiveStartingWeapons(char* pPlayer)
+{
+    if (pPlayer != 0)
+    {
+        sub_822B7210(pPlayer, GOM::g_pGameObjectManager->FindPrototype(m_sString2.c_strc().c_str(), *g_pClass_8306BBFC), 1, 1, m_nSetting1);
+        sub_822B7210(pPlayer, GOM::g_pGameObjectManager->FindPrototype(m_sString1.c_strc().c_str(), *g_pClass_8306BBFC), 1, 1, m_nSetting0);
+        sub_822B7210(pPlayer, GOM::g_pGameObjectManager->FindPrototype(m_sString3.c_strc().c_str(), *g_pClass_8306BBFC), 0, 1, m_nSetting2);
+    }
+    if (pPlayer == (char*)g_pUnknown82DE3F3C)
+    {
+        if (g_pHelicamBlocker == 0)
+            sub_82642428();
+        else
+        {
+            void* pBuf = (void*)0xFF0000;
+            sub_8267FAA0((char*)XUIFE_SingletonInstance_8268D208() + 0xC, &pBuf);
+        }
+    }
+}
+
+Fun_Runtime::RetVal cGameManager::Virtual_114(char* pPlayer)
+{
+    m_nCount1D9 = m_nCount1D9 + 1;
+    sub_824F5F30(pPlayer);
+    if (((bool (*)(char*))(*(void***)(pPlayer + 0x18))[0x8 / 4])(pPlayer + 0x18))
+    {
+        if (!(g_pUnknown82D98EE4 != 0 && g_pHelicamBlocker == 0))
+            GiveStartingWeapons(pPlayer);
+        if (m_pNetInfo != 0)
+        {
+            int nField = *(int*)(pPlayer + 0x124);
+            char* pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            sub_82543DB0(((char* (*)(char*))(*(int**)pObj)[0x4C4 / 4])(pObj), 0, 5, 0);
+            nField = *(int*)(pPlayer + 0x124);
+            pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            sub_82543DB0(((char* (*)(char*))(*(int**)pObj)[0x4C4 / 4])(pObj), 0, 5, 0);
+            nField = *(int*)(pPlayer + 0x124);
+            pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            sub_82543DB0(((char* (*)(char*))(*(int**)pObj)[0x4C4 / 4])(pObj), 1, 5, 0);
+            nField = *(int*)(pPlayer + 0x124);
+            pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            sub_82543DB0(((char* (*)(char*))(*(int**)pObj)[0x4C4 / 4])(pObj), 2, 5, 0);
+            nField = *(int*)(pPlayer + 0x124);
+            pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            sub_82543DB0(((char* (*)(char*))(*(int**)pObj)[0x4C4 / 4])(pObj), 4, 5, 0);
+            nField = *(int*)(pPlayer + 0x124);
+            pObj = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
+            sub_82543DB0(((char* (*)(char*))(*(int**)pObj)[0x4C4 / 4])(pObj), 3, 5, 0);
+        }
+    }
+    return s_RetOK8306F504;
+}
+
+// PROVISIONAL name: a trigger zone found by name in the registry at 82DE44F4; only vtable slot +0x34 is used here.
+struct cUnknownNamedZone
+{
+    virtual void Virtual_00();
+    virtual void Virtual_04();
+    virtual void Virtual_08();
+    virtual void Virtual_0C();
+    virtual void Virtual_10();
+    virtual void Virtual_14();
+    virtual void Virtual_18();
+    virtual void Virtual_1C();
+    virtual void Virtual_20();
+    virtual void Virtual_24();
+    virtual void Virtual_28();
+    virtual void Virtual_2C();
+    virtual void Virtual_30();
+    virtual Fun_Runtime::RetVal Virtual_34();
+};
+extern cUnknownNamedZone* sub_826A3D80(void* pRegistry, const char* pName); // retail 826A3D80 (RetNamedVOATriggerZone)
+extern void* g_pUnknown82DE44F4;                                           // retail 82DE44F4 (zone registry)
+
+// retail 8238B028: the game timer's start-of-match transition (state 1 once the timer passed its start value).
+void cGameManager::Virtual_118()
+{
+    if (m_pGameTimer->m_nUnknown14 < m_pGameTimer->m_nUnknown20)
+    {
+        m_pGameTimer->m_nState = 1;
+        m_pGameTimer->m_nUnknown20 = 0;
+        RWS::CMsg msg(iMsgStartMatch, 0);
+        RWS::SendMsg(msg);
+        void* pRegistry = g_pUnknown82DE44F4;
+        if (pRegistry)
+        {
+            if (cUnknownNamedZone* pTZVolkTunnelEntrance = sub_826A3D80(pRegistry, "TZVolkTunnelEntrance"))
+                pTZVolkTunnelEntrance->Virtual_34();
+            if (cUnknownNamedZone* pTZShaiGenTunnelEntrance = sub_826A3D80(pRegistry, "TZShaiGenTunnelEntrance"))
+                pTZShaiGenTunnelEntrance->Virtual_34();
+            if (cUnknownNamedZone* pTZLosMuertosTunnelEntrance = sub_826A3D80(pRegistry, "TZLosMuertosTunnelEntrance"))
+                pTZLosMuertosTunnelEntrance->Virtual_34();
+            if (cUnknownNamedZone* pTZVolkTunnel = sub_826A3D80(pRegistry, "TZVolkTunnel"))
+                pTZVolkTunnel->Virtual_34();
+            if (cUnknownNamedZone* pTZShaiGenTunnel = sub_826A3D80(pRegistry, "TZShaiGenTunnel"))
+                pTZShaiGenTunnel->Virtual_34();
+            if (cUnknownNamedZone* pTZLosMuertosTunnel = sub_826A3D80(pRegistry, "TZLosMuertosTunnel"))
+                pTZLosMuertosTunnel->Virtual_34();
+            if (cUnknownNamedZone* pTZAgencyNodeFight = sub_826A3D80(pRegistry, "TZAgencyNodeFight"))
+                pTZAgencyNodeFight->Virtual_34();
         }
     }
 }

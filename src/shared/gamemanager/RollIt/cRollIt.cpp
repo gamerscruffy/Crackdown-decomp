@@ -72,3 +72,23 @@ void cRollIt_RegisterSlammer_8238EB08(cRollIt* pThis, char* pEntity)
     if (strcmp(pName, "PROP_BlueSlammer") == g_nStrcmpMatch_8306F504)
         pThis->m_nUnknown2C8 = (int)pEntity;
 }
+
+// retail 8238E928 (scalar deleting destructor): unlinks the message the constructor links.
+cRollIt::~cRollIt()
+{
+    UnLinkMsg(iMsgPlayerDied);
+    iMsgPlayerDied.~CEventId();
+}
+
+// retail 8238F510 (cRollItTimer vtable 820A0C30 +0x04): the base reads the timer state back, then one more byte from the
+// buffer goes to the game's +0x2C0 object.
+void cRollItTimer::Virtual_04()
+{
+    m_nUnknown04 = 0;
+    cGameTimer::Virtual_04();
+    char* pObject = *(char**)((char*)cGameManager::ms_pInstance + 0x2C0);
+    unsigned char nByte = *(unsigned char*)m_nUnknown08;
+    m_nUnknown08++;
+    m_nUnknown04++;
+    *(unsigned int*)(pObject + 0xA4) = nByte;
+}

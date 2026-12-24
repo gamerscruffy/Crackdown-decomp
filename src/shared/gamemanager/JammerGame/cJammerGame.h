@@ -25,6 +25,7 @@ public:
         ms_pInstance = this;
         m_pObject2C4 = 0;
     }
+    virtual ~cJammerGame(); // retail 8238D8F0 (deleting)
     virtual const Fun_Runtime::cClass& RetClass() const;            // not decompiled
     virtual bool IsA(const Fun_Runtime::cClass& testClass) const;   // not decompiled
     virtual void HandleEvents(RWS::CMsg& msg);                      // not decompiled
@@ -37,6 +38,7 @@ public:
 
     virtual void InitGameTimer(); // +0x108 retail 8238DA90
     virtual Fun_Runtime::RetVal Term(); // +0x18 retail 8238D9B8
+    virtual void Virtual_118(); // +0x118 retail 8238DBA8
 
     // Two objects the game owns: Term terms and deletes them. Typed cNonGameBase (PROVISIONAL): the code only
     // shows Term at vtable +0x18 and a virtual destructor; what creates them is not decompiled yet.

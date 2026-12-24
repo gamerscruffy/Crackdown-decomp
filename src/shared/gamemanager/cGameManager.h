@@ -97,13 +97,25 @@ struct cUnknown82DE27E4
 {
     unsigned char m_Unknown000[0x408];
     const int* m_pUnknown408; // +0x408
-    unsigned char m_Unknown40C[0x418 - 0x40C];
+    unsigned char m_Unknown40C[0x416 - 0x40C];
+    unsigned char m_nUnknown416; // +0x416 (PROVISIONAL name)
+    unsigned char m_nUnknown417; // +0x417 (PROVISIONAL name)
     int m_nUnknown418; // +0x418 a cUnknownPlayerRef address (retail tests it signed)
     int m_nUnknown41C; // +0x41C likewise
     unsigned char m_Unknown420[0x4D8 - 0x420];
     int m_nUnknown4D8; // +0x4D8 likewise
 };
 extern cUnknown82DE27E4* g_pUnknown82DE27E4; // retail 82DE27E4
+
+// PROVISIONAL: the first slots of the CEventHandler subobject (+0x18) as cNonGameBase's table 820A15C4 fills them.
+// Slot +0x08 is 823997C8, which returns a bool; RWS::CEventHandler models it as a void Virtual_08.
+class cEventHandlerSlotView
+{
+public:
+    virtual ~cEventHandlerSlotView();
+    virtual unsigned int RetUniqueID(); // +0x04
+    virtual bool Virtual_08();          // +0x08
+};
 
 class cGameManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
@@ -119,16 +131,18 @@ public:
     virtual Fun_Runtime::RetVal Term();                                  // +0x18, retail 82388C38
     virtual void Virtual_34(GOM::cObjectPrototype* pPrototype);          // +0x34, retail 82388CB0
     virtual Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // +0x44, retail 82388B80
+    virtual void HandleEvents(RWS::CMsg& msg);                           // CEventHandler slot +0x14 (secondary vtable), retail 82388D90
     virtual Fun_Runtime::RetVal Virtual_D8(int nUniqueID);               // +0xD8, retail 823891B8
 
     // New virtuals, from +0x104 (cNonGameBase's last slot is +0x100). PROVISIONAL names throughout.
     virtual void TermGameTimer();  // +0x104 retail 82389290: deletes m_pGameTimer (Term and the destructor call it)
     virtual void InitGameTimer();  // +0x108 retail 823892E0: allocates m_pGameTimer (Init(proto) calls it)
     virtual void Virtual_10C();    // +0x10C retail 82389620
-    virtual void Virtual_110();    // +0x110 retail 823893E8
-    virtual void Virtual_114();    // +0x114 retail 8238AE28
+    virtual Fun_Runtime::RetVal Virtual_110(char* pPlayer, bool bFlag); // +0x110 retail 823893E8
+    virtual Fun_Runtime::RetVal Virtual_114(char* pPlayer); // +0x114 retail 8238AE28
+    void GiveStartingWeapons(char* pPlayer); // retail 8238B368 PROVISIONAL name: gives the three configured weapons (m_sString2/1/3)
     virtual void Virtual_118();    // +0x118 retail 8238B028
-    virtual void Virtual_11C();    // +0x11C
+    virtual void Virtual_11C(int nUnknown1, int nUnknown2); // +0x11C retail 8238C2E0 (cDemoGame's: both arguments are compared with 82387280's result)
     virtual void Virtual_120();    // +0x120
     // +0x124 retail 8238D428. Defined in this header: retail emits it in cSphereGame.cpp's address range.
     // Stops the game timer and announces the end of the match.
@@ -143,7 +157,7 @@ public:
     virtual void Virtual_12C();    // +0x12C retail 8238B020
     virtual void Virtual_130();    // +0x130 retail 8238BEB8 (Term calls it)
     virtual void Virtual_134();    // +0x134 retail 8238B220
-    virtual void Virtual_138();    // +0x138
+    virtual void Virtual_138(cNonGameBase* pObject); // +0x138 (the base's is the no-op 82299000; cStarGame/cSphereGame share the override 8238CD98)
     virtual void Virtual_13C();    // +0x13C
     virtual void Virtual_140(int nValue); // +0x140 retail 82389238 (no .pdata row)
     virtual void Virtual_144();           // +0x144 retail 82389258 (no .pdata row)
@@ -156,8 +170,8 @@ public:
     // +0x160 retail 8238A8B0 (no .pdata row). PROVISIONAL name: each cPlayerStart passes itself on BeginPlay.
     virtual void AddPlayerStart(cPlayerStart* pPlayerStart);
     virtual void Virtual_164();    // +0x164 retail 8238AC10
-    virtual void Virtual_168();    // +0x168 retail 8238A8D0
-    virtual void Virtual_16C();    // +0x16C retail 8238FE58
+    virtual void* Virtual_168(unsigned char nUnknown1, unsigned char nUnknown2); // +0x168 retail 8238A8D0
+    virtual void* Virtual_16C(char* pPlayer); // +0x16C retail 8238FE58 (tail-calls Virtual_168 with the player's +0x144 byte and +0x1710)
     virtual int Virtual_170();     // +0x170 retail 8213FFA8 (-1: no teams; else the local team, see cPlayerStart)
     virtual Fun_Runtime::cStringc Virtual_174(DWORD nCharacterId); // +0x174 retail 823899C0
 
@@ -189,7 +203,7 @@ public:
     bool m_bFlag1D6; // +0x1D6
     bool m_bFlag1D7; // +0x1D7
     bool m_bFlag1D8; // +0x1D8
-    bool m_bFlag1D9; // +0x1D9
+    unsigned char m_nCount1D9; // +0x1D9 incremented by Virtual_114 (PROVISIONAL name)
     bool m_bFlag1DA; // +0x1DA
     bool m_bFlag1DB; // +0x1DB
     unsigned char m_Unknown1DC[0x1E0 - 0x1DC];
