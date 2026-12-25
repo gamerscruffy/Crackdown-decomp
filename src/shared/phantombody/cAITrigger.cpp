@@ -100,6 +100,28 @@ cNonGameBase* cAITrigger::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void
     return 0;
 }
 
+extern char Vtbl_820E5958[]; // retail 820E5958 (link record vtable once unlinked)
+extern void Dtor_8247D5A8(void* pThis); // retail 8247D5A8 (base dtor body, cCharacterPickup.cpp)
+
+// retail 8247CD00: cAITrigger dtor body; restores the vtables stored by SpawnFromPrototype, unlinks the link record at +0x1C0, then runs the base dtor body.
+void cAITrigger_DtorBody_8247CD00(char* p)
+{
+    *(char**)p = Vtbl_820AFA78;
+    *(char**)(p + 0x18) = Vtbl_820AFC54;
+    *(char**)(p + 0x20) = Vtbl_820AFC6C;
+    *(char**)(p + 0x34) = Vtbl_820AFC84;
+    *(char**)(p + 0x40) = Vtbl_820AFC8C;
+    int* pRec = (int*)(p + 0x1C0);
+    *(char**)pRec = Vtbl_8207B734;
+    if (pRec[3] != 0)
+    {
+        *(int*)(pRec[2] + 4) = pRec[1];
+        *(int*)(pRec[1] + 8) = pRec[2];
+    }
+    *(char**)pRec = Vtbl_820E5958;
+    Dtor_8247D5A8(p);
+}
+
 // retail 8247C978 (no .pdata)
 const Fun_Runtime::cClass& cAITrigger::RetClass() const
 {

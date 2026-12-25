@@ -125,3 +125,21 @@ const char* XUIFE_S_ROH_cConfig::RetName() const
 {
     return "XUIFE_S_ROH_cConfig";
 }
+
+extern char* g_SingletonInstance_835AA884; // retail 835AA884
+extern void sub_82398E60(void* pThis); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+
+// retail 82649C20: XUIFE_S_ROH_cConfig destructor body (resets the vtables, then tail-calls cNonGameBase::~cNonGameBase).
+void Dtor_82649C20(void* pThis)
+{
+    void** p = (void**)pThis;
+    p[0x00 / 4] = Vtbl_820E6398;
+    p[0x18 / 4] = Vtbl_820E649C;
+    p[0x20 / 4] = Vtbl_820E64B4;
+    p[0x34 / 4] = Vtbl_820E64CC;
+    p[0x40 / 4] = Vtbl_820E64D4;
+    p[0x100 / 4] = Vtbl_820E64EC;
+    p[0x100 / 4] = Vtbl_820E64F0;
+    g_SingletonInstance_835AA884 = 0; // clears the singleton instance pointer
+    sub_82398E60(pThis);
+}

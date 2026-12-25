@@ -1,4 +1,5 @@
 #include "crowdConcatRead.h"
+#include "crowd/hierarchy/hierarchyrtw.h"
 
 // Crowd test bed (Crowd/Crowd/testbedRTW.cpp). Not modeled yet.
 
@@ -41,8 +42,76 @@ void CrowdTestbed_LoadBasePoses_82345DB8()
     }
 }
 
+extern const char g_szCustomLod4Dir_82096AB8[0x25];           // retail 82096AB8 "game:\crowd\crowd\CUSTOMlod4andlod5\"
+extern const char* g_apszCustomLod4Names_82BAA258[6];          // retail 82BAA258 (writable data: skin, lod5 skin, skeleton, lod5 skeleton, walk anim, run anim file names)
+extern void* sub_82339F68(void* pSkin);                        // retail 82339F68
+extern void* g_pCustomLod4Skin_83058AA0;                       // retail 83058AA0
+extern void* g_pCustomLod4Skeleton_83058AA4;                   // retail 83058AA4
+extern void* g_pCustomLod4Lod5Skin_83058AA8;                   // retail 83058AA8
+extern void* g_pCustomLod4Lod5Skeleton_83058AAC;               // retail 83058AAC
+extern void* g_pCustomLod4WalkAnim_83058AB4;                   // retail 83058AB4
+extern void* g_pCustomLod4RunAnim_83058AB8;                    // retail 83058AB8
+
+static __forceinline void CrowdTestbed_BuildCustomPath(char* szPath, const char* szDir, const char* pName)
+{
+    char* d = szPath;
+    const char* s = szDir;
+    char c;
+    do { c = *s++; *d++ = c; } while (c != '\0');
+    d = szPath;
+    while (*d != '\0') d++;
+    s = pName;
+    do { c = *s++; *d++ = c; } while (c != '\0');
+}
+
+static __forceinline void CrowdTestbed_FreeBlock(void* p)
+{
+    if (p != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(p, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+}
+
+// retail 82346078 - PROVISIONAL name: loads the "CUSTOMlod4andlod5" crowd resources (lod4 and lod5 reduced skins and skeletons, walk and run animations)
+// from crowdConcat.ccf into globals. The skin records are fixed up and converted, then their source block is released.
+void CrowdTestbed_LoadCustomLod4_82346078()
+{
+    char szDir[0x25];
+    char szPath[0x100];
+    memcpy(szDir, g_szCustomLod4Dir_82096AB8, 0x25);
+    void* p;
+
+    CrowdTestbed_BuildCustomPath(szPath, szDir, g_apszCustomLod4Names_82BAA258[0]);
+    p = CrowdTestbed_ReadConcatRecord_823458B8();
+    HierarchyFixupPSKN_Reduced(p);
+    g_pCustomLod4Skin_83058AA0 = sub_82339F68(p);
+    CrowdTestbed_FreeBlock(p);
+
+    CrowdTestbed_BuildCustomPath(szPath, szDir, g_apszCustomLod4Names_82BAA258[1]);
+    p = CrowdTestbed_ReadConcatRecord_823458B8();
+    HierarchyFixupPSKN_Reduced(p);
+    g_pCustomLod4Lod5Skin_83058AA8 = sub_82339F68(p);
+    CrowdTestbed_FreeBlock(p);
+
+    CrowdTestbed_BuildCustomPath(szPath, szDir, g_apszCustomLod4Names_82BAA258[2]);
+    p = CrowdTestbed_ReadConcatRecord_823458B8();
+    HierarchyFixupPSKL(p);
+    g_pCustomLod4Skeleton_83058AA4 = p;
+
+    CrowdTestbed_BuildCustomPath(szPath, szDir, g_apszCustomLod4Names_82BAA258[3]);
+    p = CrowdTestbed_ReadConcatRecord_823458B8();
+    HierarchyFixupPSKL(p);
+    g_pCustomLod4Lod5Skeleton_83058AAC = p;
+
+    CrowdTestbed_BuildCustomPath(szPath, szDir, g_apszCustomLod4Names_82BAA258[4]);
+    g_pCustomLod4WalkAnim_83058AB4 = HierarchyFixupPANM(CrowdTestbed_ReadConcatRecord_823458B8());
+
+    CrowdTestbed_BuildCustomPath(szPath, szDir, g_apszCustomLod4Names_82BAA258[5]);
+    g_pCustomLod4RunAnim_83058AB8 = HierarchyFixupPANM(CrowdTestbed_ReadConcatRecord_823458B8());
+}
+
 extern void* CrowdCar_ReadConcatRecord_82332488();            // crowdCarRTW.cpp
-extern void sub_82346078();
 extern void sub_8233A468();
 extern void sub_8233B2A0();
 extern void sub_82331E60();
@@ -75,7 +144,7 @@ void CrowdTestbed_Init_82345688()
     g_CrowdConcat_8305DEF0.m_nFile = -1;
     g_nUnknown82DE2628 = g_nUnknown82DE2628 + 1;
     g_nUnknown82D7B620 = 0;
-    sub_82346078();
+    CrowdTestbed_LoadCustomLod4_82346078();
     sub_8233A468();
     sub_8233B2A0();
     sub_82331E60();

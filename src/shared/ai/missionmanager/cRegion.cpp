@@ -50,6 +50,12 @@ const char* cRegion::Unknown82204EA0(int nType)
     return m_Data[nType][nRand % nCount].c_str();
 }
 
+// retail 82204F78, script "RetRouteId": address of the nIndex'th entry of the route-name list (m_Data[3], +0x58).
+Fun_Runtime::cStringc* cRegion::RetRouteId(int nIndex)
+{
+    return &m_Data[3][nIndex];
+}
+
 // retail 821FF090 (no .pdata)
 const Fun_Runtime::cClass& cRegion::RetClass() const
 {
@@ -87,4 +93,41 @@ int cRegion::Unknown821FF140() const
 void cRegion::Unknown821FF130()
 {
     *(int*)((char*)this + 0x24) -= 1;
+}
+
+extern char Vtbl_82083E90[]; // retail 82083E90
+extern char Vtbl_82083EA8[]; // retail 82083EA8
+extern void sub_821FF1D0(void* pThis);                              // retail 821FF1D0 (cVector<cParticleEffectResource*>::~cVector, same shape as the data lists)
+extern void sub_8220FFA8(void* pThis, void* pFirst, void* pLast);   // retail 8220FFA8 (vector range destroy)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag);      // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                             // cMemoryBlock::Deallocate
+extern void sub_8255CF80(void* pThis);                              // retail 8255CF80 (cScriptHost::~cScriptHost)
+
+// retail 821FEFF0: cRegion destructor body (symbol name kept so DeletingDtor_821FF168 in DeletingDestructors.cpp links).
+// Destroys the four data lists at +0x28 (+0x58 first, then +0x48, +0x38, +0x28) and runs cScriptHost::~cScriptHost.
+void Dtor_821FEFF0(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_82083E90;
+    *(char**)(p + 0x14) = Vtbl_82083EA8;
+    sub_821FF1D0(p + 0x58);
+    char* pList = p + 0x48;
+    for (int i = 2; i >= 0; --i)
+    {
+        if (*(char**)(pList + 4) != 0)
+        {
+            sub_8220FFA8(pList, *(char**)(pList + 4), *(char**)(pList + 8));
+            if (*(char**)(pList + 4) != 0)
+            {
+                char aBlock[0x40];
+                sub_82380BC0(aBlock, *(char**)(pList + 4), 0);
+                sub_82380C78(aBlock);
+            }
+        }
+        *(int*)(pList + 4) = 0;
+        *(int*)(pList + 8) = 0;
+        *(int*)(pList + 0xC) = 0;
+        pList -= 0x10;
+    }
+    sub_8255CF80(p);
 }

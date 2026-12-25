@@ -136,12 +136,12 @@ Fun_Runtime::RetVal cMovingPlatform::Init(GOM::cObjectPrototype* pPrototype)
     return sub_825172F0(this, pPrototype);
 }
 
-extern bool sub_825180A0(void* pThis);
+extern bool sub_825180A0(cProp* pThis);
 
 // retail 82523120 - PROVISIONAL name: after the base step (825180A0) succeeds, runs virtuals 0x258 and 0x470 and resets the +0x840 child.
 bool cMovingPlatform_ResetWithChild_82523120(void* pThis)
 {
-    bool bResult = sub_825180A0(pThis);
+    bool bResult = sub_825180A0((cProp*)pThis);
     if (bResult)
     {
         typedef void (*tVirtual)(void*);
@@ -158,7 +158,7 @@ extern void sub_82989808(void* p, int nA, int nB, int nC);
 // retail 82522AC8 (vtable +0x1C)
 bool cMovingPlatform::EnterPhysicalState()
 {
-    bool bResult = sub_825180A0(this);
+    bool bResult = sub_825180A0((cProp*)this);
     if (bResult)
     {
         typedef void* (*tGet)(void* pThis);

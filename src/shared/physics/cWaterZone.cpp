@@ -118,6 +118,43 @@ extern void sub_823988F0(void* pThis); // retail 823988F0 (cNonGameBase::cNonGam
 extern char Vtbl_820B37C0[], Vtbl_820B38D0[], Vtbl_820B38E8[], Vtbl_820B3900[], Vtbl_820B3908[];
 extern float g_fUnknown8306F480[3]; // retail 8306F480 (initial vec3)
 
+extern void sub_82987B38(void* pBody);                // retail 82987B38
+extern void sub_82981F68(void* pWorld, void* pPhantom); // retail 82981F68
+extern void* g_pWorld82DE3EEC;                          // retail 82DE3EEC
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+
+// retail 824EB070 (PROVISIONAL free-function form): body of the cWaterZoneVolumeBase destructor.
+// Releases the phantom held at +0x10 (when the world exists), then writes 83098208 into the scratch slot.
+void sub_824EB070(void** pScratch, char* pThis)
+{
+    if (*(char**)(pThis + 0x10) != 0 && g_pWorld82DE3EEC != 0)
+    {
+        sub_82987B38(*(char**)(pThis + 0x10));
+        char* pPhantom = *(char**)(pThis + 0x10);
+        if (*(int*)(pPhantom + 8) != 0)
+            sub_82981F68(g_pWorld82DE3EEC, pPhantom);
+        *(int*)(pThis + 0x10) = 0;
+    }
+    *pScratch = *(void**)&g_Ret83098208; // retail 83098208
+}
+
+// retail 824EBE20: cWaterZoneVolumeBase scalar deleting destructor (compiler-generated).
+void* cWaterZoneVolumeBase_DeletingDtor_824EBE20(char* pThis, unsigned long long nFlags)
+{
+    char aScratch[0x10];
+    extern char Vtbl_820B378C[];
+    *(char**)pThis = Vtbl_820B378C;
+    sub_824EB070((void**)aScratch, pThis);
+    if (nFlags & 1)
+    {
+        char aBlock[0x40];
+        sub_82380BC0(aBlock, pThis, 1);
+        sub_82380C78(aBlock);
+    }
+    return pThis;
+}
+
 // retail 824EB7A8 (PROVISIONAL free-function form): cWaterZone constructor, called from cWaterZone::MakeNew.
 // Three identity-like 4x4 rows blocks; the w lanes of the vec4 stores are left uninitialised in retail.
 void* sub_824EB7A8(void* pThis)

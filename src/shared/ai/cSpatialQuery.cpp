@@ -2,8 +2,31 @@
 #include "fundamental/Vector.h"
 #include "ai/cSpatialQuery.h"
 
-extern "C" int sub_82A19558(cSpatialObject* pObject); // todo callee: the object's slot in the entry table (retail 82A19558)
-extern "C" int sub_82A16610(const void* pA, const void* pB); // todo: qsort comparator of the entries (retail 82A16610)
+// retail 82A19558: the object's slot in the entry table (its node's index, 0x14-byte nodes), -1 when it has no node
+extern "C" int sub_82A19558(cSpatialObject* pObject)
+{
+    unsigned int nNode = *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(pObject) + 0x14);
+    if (nNode == 0)
+        return -1;
+    unsigned int nBase = *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(g_pSpatialGrid->m_pObjects) + 4);
+    return (nNode - nBase) / 0x14;
+}
+
+// retail 82A16610: qsort comparator of the entries (by cell X, then cell Z)
+extern "C" int sub_82A16610(const void* pA, const void* pB)
+{
+    const sSpatialEntry* pEntryA = static_cast<const sSpatialEntry*>(pA);
+    const sSpatialEntry* pEntryB = static_cast<const sSpatialEntry*>(pB);
+    if (pEntryA->m_nCellX < pEntryB->m_nCellX)
+        return -1;
+    if (pEntryA->m_nCellX > pEntryB->m_nCellX)
+        return 1;
+    if (pEntryA->m_nCellZ < pEntryB->m_nCellZ)
+        return -1;
+    if (pEntryA->m_nCellZ > pEntryB->m_nCellZ)
+        return 1;
+    return 0;
+}
 extern "C" void sub_82AB6A20(void* pBase, unsigned int nCount, unsigned int nSize, int (*pCompare)(const void*, const void*)); // retail qsort
 
 namespace

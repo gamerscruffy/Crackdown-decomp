@@ -12,6 +12,7 @@ public:
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247B488 (non-virtual here)
     // retail 8247B4F8. Builds the class descriptor on first use: class ID 1399, size 0x20.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void Unknown8247B858(unsigned int* pEvent); // vtable 820AF588 slot 5, retail 8247B858 (non-virtual here: the base chain is unmodelled)
 };
 
 Fun_Runtime::cClass* cPerformanceScaler::StaticCreateClass()
@@ -71,4 +72,106 @@ const Fun_Runtime::cClass& cPerformanceScaler::RetClass() const
 bool cPerformanceScaler::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cPerformanceScaler->IsA(testClass);
+}
+
+extern int g_n8307100C;                                   // retail 8307100C (event id)
+extern void sub_8247C328(int nValue, unsigned short nScaler); // stores one of the first six scalers
+
+// retail 8247B858 (PROVISIONAL name): on the event 8307100C re-applies the first six scalers' values (entry list at +0xC, value at entry+4).
+void cPerformanceScaler::Unknown8247B858(unsigned int* pEvent)
+{
+    if (*pEvent == (unsigned int)g_n8307100C)
+    {
+        unsigned int nIndex = 0;
+        int nOffset = 0;
+        do
+        {
+            if ((nIndex & 0xffff) < 6)
+            {
+                sub_8247C328(*(int*)(*(int*)(nOffset + *(int*)((char*)this + 0xc)) + 4), (unsigned short)nIndex);
+            }
+            nOffset += 4;
+            nIndex += 1;
+        } while (nOffset < 0x58);
+    }
+}
+
+// retail 8247B738: cPerformanceScaler destructor body (called by DeletingDtor_8247B6D0; vtable 820AF588 slot 0). Unhooks the handler, and when the flag at +0x1D is clear
+// saves the scalers to "PerformanceScaler.ini" (8247C3A8) before clearing the scaler list (8247C158 / vector at +0x8) and restoring the cDebugPageHandler vtable.
+extern char Vtbl_820AF588[], Vtbl_82080E3C[];
+extern char Const_8307100C[], Glob_8306F3E0[];
+extern void* sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (returns pHandler)
+extern void sub_82710028(void* pId); // retail 82710028 (RWS::CEventId::~CEventId)
+extern void sub_823216B0(const wchar_t* pMsg); // retail 823216B0 (GDb::ConsoleOutput)
+extern void* sub_82211E38(void* pOut, void* pString, const wchar_t* pLiteral); // retail 82211E38 (std::wstring operator+)
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (wstring _Tidy)
+extern void sub_8213C1C0(void* pThis, void* pSrc, unsigned nOff, unsigned nCount); // retail 8213C1C0 (wstring::assign)
+extern void sub_8247C3A8(void* pScalers, void* pPath); // retail 8247C3A8 (writes the scaler ini)
+extern void cPerformanceScaler_ClearAndRegister_8247C158(void* pScalers); // retail 8247C158
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock); // cMemoryBlock::Deallocate
+void Dtor_8247B738(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)pThis = Vtbl_820AF588;
+    sub_827101E0(pThis, Const_8307100C);
+    sub_82710028(Const_8307100C);
+    if (*(unsigned char*)(pThis + 0x1D) == 0)
+    {
+        sub_823216B0(L"Saving Performance Scalers");
+        char sPath[0x20];
+        char sTmp[0x20];
+        void* pSum = sub_82211E38(sPath, Glob_8306F3E0, L"PerformanceScaler.ini");
+        sub_8213BFF8(sTmp, 0, 0);
+        sub_8213C1C0(sTmp, pSum, 0, 0xFFFFFFFF);
+        sub_8213BFF8(sPath, 1, 0);
+        sub_8247C3A8(pThis + 8, sTmp);
+        sub_8213BFF8(sTmp, 1, 0);
+    }
+    char* pList = pThis + 8;
+    cPerformanceScaler_ClearAndRegister_8247C158(pList);
+    if (*(void**)(pList + 4) != 0)
+    {
+        char block[16];
+        sub_82380BC0(block, *(void**)(pList + 4), 0);
+        sub_82380C78(block);
+    }
+    *(void**)(pList + 4) = 0;
+    *(void**)(pList + 8) = 0;
+    *(void**)(pList + 12) = 0;
+    *(void**)pThis = Vtbl_82080E3C;
+}
+
+// retail 8247C158: clears the scaler list (+0x10 = 0, frees each element) and re-registers the
+// "setscaler" console command (Cmd::cConsoleCommand::Add on 83094B94).
+extern int sub_821EB730(void* pVec); // vector size
+extern void sub_82321728(void* pCmd, const wchar_t* sName, void* pFn, void* pObj, const wchar_t* sHelp,
+                         const wchar_t* sCategory, int a, int b); // Cmd::cConsoleCommand::Add
+extern char Glob_83094B94[];
+extern char Fn_8247BF90[];
+extern wchar_t Str_820AF3EC[];
+extern wchar_t Str_820AF358[];
+extern wchar_t Str_82091874[];
+
+void cPerformanceScaler_ClearAndRegister_8247C158(void* pScalers)
+{
+    char* pThis = (char*)pScalers;
+    *(int*)(pThis + 0x10) = 0;
+    unsigned int n = (unsigned int)sub_821EB730(pThis);
+    for (unsigned int i = 0; i < n; ++i)
+    {
+        void* p = *(void**)(*(char**)(pThis + 4) + i * 4);
+        if (p != 0)
+        {
+            sub_8213BFF8((char*)p + 0x10, 1, 0);
+            char block[16];
+            sub_82380BC0(block, p, 1);
+            sub_82380C78(block);
+        }
+        *(void**)(*(char**)(pThis + 4) + i * 4) = 0;
+        n = (unsigned int)sub_821EB730(pThis);
+    }
+    if (*(int*)(pThis + 4) != *(int*)(pThis + 8))
+        *(int*)(pThis + 8) = *(int*)(pThis + 4);
+    sub_82321728(Glob_83094B94, Str_820AF3EC, Fn_8247BF90, pThis, Str_820AF358, Str_82091874, 0, 0);
 }

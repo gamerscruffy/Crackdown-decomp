@@ -5,7 +5,31 @@
 
 extern void* sub_826AC160(void* opaque, unsigned items, unsigned size);   // zcalloc
 extern void sub_826AC168(void* opaque, void* address);                    // zcfree
-extern int sub_826A9990(z_stream_s* strm);                                // inflateReset
+
+// retail 826A9990 (inflateReset, zlib 1.2.3)
+int sub_826A9990(z_stream_s* strm)
+{
+    if (strm == 0 || strm->state == 0)
+        return -2;
+    char* state = (char*)strm->state;
+    strm->total_in = strm->total_out = *(unsigned long*)(state + 0x1C) = 0;
+    strm->msg = 0;
+    strm->adler = 1;
+    *(unsigned*)(state + 0x00) = 0;
+    *(int*)(state + 0x04) = 0;
+    *(int*)(state + 0x0C) = 0;
+    *(unsigned*)(state + 0x14) = 0x8000;
+    *(void**)(state + 0x20) = 0;
+    *(unsigned*)(state + 0x28) = 0;
+    *(unsigned*)(state + 0x2C) = 0;
+    *(unsigned*)(state + 0x30) = 0;
+    *(unsigned long*)(state + 0x38) = 0;
+    *(unsigned*)(state + 0x3C) = 0;
+    *(void**)(state + 0x4C) = state + 0x530;
+    *(void**)(state + 0x50) = state + 0x530;
+    *(void**)(state + 0x6C) = state + 0x530;
+    return 0;
+}
 
 // retail 826A9A18 (inflateInit2_ with the version/size/windowBits arguments pruned by LTCG: windowBits 15)
 int inflateInit2_(z_stream_s* strm)

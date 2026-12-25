@@ -9,6 +9,7 @@
 #include "rws/attributes.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "character/cActionMsg.h"
+class cSkillSet;
 
 class cCwTransCharacter
 {
@@ -78,11 +79,11 @@ extern void sub_82397C80(void* pThis, const RWS::CAttributePacket& attr, const c
 extern char Vtbl_8208D218[]; // retail 8208D218
 extern char Vtbl_8208D1FC[]; // retail 8208D1FC
 
-extern int sub_82544950(void* pObj, int nArg); // retail 82544950
+extern char sub_82544950(cSkillSet* pThis, int nSkill); // retail 82544950
 // retail 8229C418
 int cCwTransCharacter::Unknown8229C418(int nArg)
 {
-    return sub_82544950(reinterpret_cast<char*>(this) + 0x2360, nArg);
+    return sub_82544950((cSkillSet*)(reinterpret_cast<char*>(this) + 0x2360), nArg);
 }
 
 // retail 8229C420
@@ -191,7 +192,7 @@ void cCwTransCharacter::HandleAttributes(const RWS::CAttributePacket& attr)
 
 extern sActionMsg Glob_82BAE87C; // retail 82BAE87C
 extern void cActionManager_SendMessage_822D67C0(char* pThis, sActionMsg* pMsg, int nKind);
-extern void sub_822A0170(void* pThis, float fTime);
+extern void sub_822A0170(char* p, float fTime);
 
 // retail 8229B4A8 (free function; float arg)
 void sub_8229B4A8(void* pThis, float fTime)
@@ -214,7 +215,7 @@ void sub_8229B4A8(void* pThis, float fTime)
         m->m_b0B = keep | 0x80;
         cActionManager_SendMessage_822D67C0(p + 0x1430, m, 1);
     }
-    sub_822A0170(pThis, fTime);
+    sub_822A0170((char*)pThis, fTime);
 }
 
 extern void sub_82544180(void* pUnknown);

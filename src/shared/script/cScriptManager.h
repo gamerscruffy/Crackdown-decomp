@@ -35,6 +35,9 @@ public:
     // RequireLuaFile()s every file found.
     void RequireLuaDirectory(const char* pDirectory);
 
+    static cScriptManager* GetScriptManager(); // retail 82140D58 (script "GetScriptManager")
+    static unsigned char RetMissionsEnabled(); // retail 8255FF20 (script "RetMissionsEnabled")
+
     lua_State* RetLuaState() const
     {
         return *reinterpret_cast<lua_State* const*>(reinterpret_cast<const unsigned char*>(this) + 0x4AC); // TODO typed member

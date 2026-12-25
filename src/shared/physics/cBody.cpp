@@ -383,3 +383,83 @@ cNonGameBase* cBody::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMe
         return sub_82481618(pMem, pProto);
     return 0;
 }
+
+extern char Vtbl_820B4628[]; // retail 820B4628
+extern char Vtbl_820B4954[]; // retail 820B4954
+extern char Vtbl_820B496C[]; // retail 820B496C
+extern char Vtbl_820B4984[]; // retail 820B4984
+extern char Vtbl_820B498C[]; // retail 820B498C
+extern char Vtbl_820B49A4[]; // retail 820B49A4
+extern char Vtbl_82096E80[]; // retail 82096E80
+extern char Vtbl_820A1B44[]; // retail 820A1B44
+extern void sub_82395F48(void* p); // retail 82395F48 (cGameBase::~cGameBase, tail-called)
+
+// retail 82481A98: cBody destructor body (owner: vtable 820B4628 slot 0 is DeletingDtor_824815B0). Resets the vtables, clears the
+// pointer at +0x2B8 and tail-calls the base destructor.
+void Dtor_82481A98(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_820B4628;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_820B4954;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_820B496C;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_820B4984;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_820B498C;
+    *reinterpret_cast<char**>(p + 0x1A0) = Vtbl_820B49A4;
+    *reinterpret_cast<char**>(p + 0x2B4) = Vtbl_82096E80;
+    *reinterpret_cast<int*>(p + 0x2B8) = 0;
+    *reinterpret_cast<char**>(p + 0x1A0) = Vtbl_820A1B44;
+    sub_82395F48(pThis);
+}
+
+// retail 824F1DE0 (script "RetActivator")
+void cBody::RetActivator()
+{
+    typedef void (*pfn)(void*);
+    (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x23C))(this);
+}
+
+// retail 824F1F50 (script "RetSelfActivator")
+void cBody::RetSelfActivator()
+{
+    typedef void (*pfn)(void*);
+    (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x240))(this);
+}
+
+// retail 824F1F90 (script "IsSelfActivated")
+int cBody::IsSelfActivated()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x250))(this);
+}
+
+// retail 824F2040 (script "IsCarriedByCharacter")
+int cBody::IsCarriedByCharacter()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x214))(this);
+}
+
+// retail 824F21B0 (script "RetCarriedByCharacter")
+void cBody::RetCarriedByCharacter()
+{
+    typedef void (*pfn)(void*);
+    (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x218))(this);
+}
+
+extern void sub_82989CC8(void* pBody, float* pVec4);
+
+// retail 82483998 (PROVISIONAL name): with a physics body at +0x2A4 forwards the vector to it; otherwise stores the vec3 at +0x140.
+void cBody::Unknown82483998(float* pVec)
+{
+    char* p = (char*)this;
+    void* pPhys = *(void**)(p + 0x2A4);
+    if (pPhys)
+    {
+        sub_82989CC8(pPhys, pVec);
+        return;
+    }
+    float* d = (float*)(p + 0x140);
+    d[0] = pVec[0];
+    d[1] = pVec[1];
+    d[2] = pVec[2];
+}

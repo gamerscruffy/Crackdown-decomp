@@ -160,3 +160,70 @@ cNonGameBase* cSphereGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, voi
         return sub_8238CF70(pMem, pProto);
     return 0;
 }
+
+extern int g_nStrcmpMatch_8306F504;        // retail 8306F504 (compared against the inline strcmp difference)
+extern unsigned int g_nTraitType_830A771C; // retail 830A771C
+
+// retail 8238D4A0 (PROVISIONAL name; vtable 820A0964 = slot +0x14C, cGameManager's no-op is 82299000): when an entity
+// with the prop trait is added, files it in the first free m_Entries slot if its prototype name is one of the four
+// sphere props (PROP_SphereRed/Green/Blue/Yellow).
+void cSphereGame_RegisterSphere_8238D4A0(cSphereGame* pThis, char* pEntity)
+{
+    char* pTrait = pEntity + 0x34;
+    typedef unsigned char (*tHasTrait)(void*, unsigned int);
+    if (!(*(tHasTrait**)pTrait)[1](pTrait, g_nTraitType_830A771C))
+        return;
+    typedef const char* (*tGetName)(void*);
+    char* pProto = *(char**)(pEntity + 0x98);
+    const char* pName = pProto ? *(const char**)(pProto + 0x34) : (*(tGetName**)pEntity)[0x2C / 4](pEntity);
+    if (strcmp(pName, "PROP_SphereRed") == g_nStrcmpMatch_8306F504)
+    {
+        for (int i = 0; i < 11; i++)
+        {
+            if (pThis->m_Entries[i].m_nUnknown0 == 0)
+            {
+                pThis->m_Entries[i].m_nUnknown0 = (int)pEntity;
+                break;
+            }
+        }
+    }
+    pProto = *(char**)(pEntity + 0x98);
+    pName = pProto ? *(const char**)(pProto + 0x34) : (*(tGetName**)pEntity)[0x2C / 4](pEntity);
+    if (strcmp(pName, "PROP_SphereGreen") == g_nStrcmpMatch_8306F504)
+    {
+        for (int i = 0; i < 11; i++)
+        {
+            if (pThis->m_Entries[i].m_nUnknown0 == 0)
+            {
+                pThis->m_Entries[i].m_nUnknown0 = (int)pEntity;
+                break;
+            }
+        }
+    }
+    pProto = *(char**)(pEntity + 0x98);
+    pName = pProto ? *(const char**)(pProto + 0x34) : (*(tGetName**)pEntity)[0x2C / 4](pEntity);
+    if (strcmp(pName, "PROP_SphereBlue") == g_nStrcmpMatch_8306F504)
+    {
+        for (int i = 0; i < 11; i++)
+        {
+            if (pThis->m_Entries[i].m_nUnknown0 == 0)
+            {
+                pThis->m_Entries[i].m_nUnknown0 = (int)pEntity;
+                break;
+            }
+        }
+    }
+    pProto = *(char**)(pEntity + 0x98);
+    pName = pProto ? *(const char**)(pProto + 0x34) : (*(tGetName**)pEntity)[0x2C / 4](pEntity);
+    if (strcmp(pName, "PROP_SphereYellow") == g_nStrcmpMatch_8306F504)
+    {
+        for (int i = 0; i < 11; i++)
+        {
+            if (pThis->m_Entries[i].m_nUnknown0 == 0)
+            {
+                pThis->m_Entries[i].m_nUnknown0 = (int)pEntity;
+                break;
+            }
+        }
+    }
+}

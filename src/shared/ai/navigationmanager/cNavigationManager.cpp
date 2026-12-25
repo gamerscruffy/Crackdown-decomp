@@ -22,6 +22,7 @@ public:
     static void LoadAllRoutes(int nArg); // retail 821C4020 (script)
     static void LoadGraphFileScript(const char* pFileName, int nResourceId, unsigned char bPrimary); // retail 821C4038 (script wrapper, PROVISIONAL name)
     static void SetCacheRouteSize(int nArg); // retail 821C40F8 (script)
+    static void* RetRoute(int nIndex); // retail 821C4128 (script "RetRoute"; "RetPatrolRoute" folds onto the same body)
 };
 
 Fun_Runtime::cClass* cNavigationManager::StaticCreateClass()
@@ -116,6 +117,19 @@ void cNavigationManager::LoadGraphFileScript(const char* pFileName, int nResourc
 void cNavigationManager::SetCacheRouteSize(int nArg)
 {
     sub_VecHelper_821C40F8(*reinterpret_cast<char**>(g_pUnknown82DE2368 + 0x158) + 0x40, nArg);
+}
+
+// retail 821C4128: bounds-checked element lookup in the cached route array (begin +0x44, end +0x48)
+void* cNavigationManager::RetRoute(int nIndex)
+{
+    char* pNav = *reinterpret_cast<char**>(g_pUnknown82DE2368 + 0x158);
+    void** pBegin = *reinterpret_cast<void***>(pNav + 0x44);
+    if (pBegin == 0)
+        return 0;
+    void** pEnd = *reinterpret_cast<void***>(pNav + 0x48);
+    if ((unsigned int)nIndex >= (unsigned int)(((char*)pEnd - (char*)pBegin) >> 2))
+        return 0;
+    return pBegin[nIndex];
 }
 
 // retail 821C2C00 - PROVISIONAL name: builds the path "D:\<pFileName>", creates a 0x118-byte graph object, loads it from that file and appends it to the manager's graph array (end pointer at +0x20); when bPrimary is set it also becomes the primary graph (+0x50). The graph's first two words receive a resource handle and its lookup result.
@@ -246,7 +260,15 @@ extern "C" int memmove_s(void* pDst, unsigned nDstSize, const void* pSrc, unsign
 
 struct sNavPtrVec { int m_n0; void** m_pBegin; void** m_pEnd; };
 extern void sub_821EB3D8(sNavPtrVec* pOut);   // retail 821EB3D8, fills the vector with the objects to release
-extern unsigned sub_821EB730(void* pSlot);    // retail 821EB730, count of the slot's entries
+// retail 821EB730: count of the slot's entries (pointer vector: begin at +4, end at +8; 0 when unallocated)
+unsigned sub_821EB730(void* pSlot)
+{
+    char* p = reinterpret_cast<char*>(pSlot);
+    int* pBegin = *reinterpret_cast<int**>(p + 4);
+    if (pBegin == 0)
+        return 0;
+    return static_cast<unsigned>((*reinterpret_cast<int*>(p + 8) - reinterpret_cast<int>(pBegin)) >> 2);
+}
 
 // retail 821EA9D8: gathers a vector of objects (821EB3D8), calls virtual +4 on each, then frees the vector storage. Both arguments are ignored.
 void sub_821EA9D8(void* pEntry, void* pArg)

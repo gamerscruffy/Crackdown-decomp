@@ -24,6 +24,8 @@ public:
     void StopCamAnim(); // retail 82295858, PROVISIONAL name
     unsigned GetBoxSpinAnim(); // retail 82295598, PROVISIONAL name (map lookup at +0x191C by "BoxSpin_anim.anm")
     void RegisterCamAnimFromGuid(const RWS::RWSGUID& guid); // retail 822955F8, PROVISIONAL name
+    void Unknown82289C00(); // retail 82289C00, PROVISIONAL name: clears byte +0x1A4, sets +0x1970 = 2
+    static unsigned Unknown82293468(unsigned index); // retail 82293468, PROVISIONAL name
     // retail 82292770, script "WarpToLookAt".
     void WarpToLookAt(Fun_Runtime::Vec3 vecPosition, Fun_Runtime::Vec3 vecTarget);
     // retail 82285180. Builds the class descriptor on first use: class ID 1591, size 0x1DA0.
@@ -76,6 +78,13 @@ extern void sub_82289C18(cVirtualCamera* pThis, int nState);                    
 extern void sub_8228B440(cVirtualCamera* pThis, int nValue);                      // retail 8228B440
 extern unsigned char g_bUnknown82DE4511;                                          // 82DE4511
 extern char* g_pUnknown82DE2574;                                                  // 82DE2574
+
+// retail 82289C00
+void cVirtualCamera::Unknown82289C00()
+{
+    *reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x1a4) = 0;
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1970) = 2;
+}
 
 // retail 82294710
 void cVirtualCamera::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -264,6 +273,19 @@ void cVirtualCamera::WarpToLookAt(Fun_Runtime::Vec3 vecPosition, Fun_Runtime::Ve
     *reinterpret_cast<XMVECTOR*>(pThis + 0x1ad0) = aMatrix.r[3];
 }
 
+// retail 82293468, PROVISIONAL name: maps a 0..3 index to a mode value (0->2, 1->3, 2->6, 3->7, else 0).
+unsigned cVirtualCamera::Unknown82293468(unsigned index)
+{
+    switch (index)
+    {
+    case 0: return 2;
+    case 1: return 3;
+    case 2: return 6;
+    case 3: return 7;
+    }
+    return 0;
+}
+
 // retail 82295598
 unsigned cVirtualCamera::GetBoxSpinAnim()
 {
@@ -387,7 +409,7 @@ void cVirtualCamera_GetYawPitch_8228DC38(void* pUnused, void* pMtx, float* pPitc
 
 extern float g_f820EDB38;  // retail 820EDB38 (pitch scale)
 extern float g_f82BAE5D8;  // retail 82BAE5D8
-extern void sub_823C54D0(void* pGameManager, int nUnknown);
+extern void sub_823C54D0(void* pGameManager, bool bEnable);
 
 // retail 8228DFE0 (PROVISIONAL name; flycam attach): if pObj is given, copies its 16 bytes at +0x30 to this+0x1AD0 and derives the
 // camera yaw (+0x1AC4) / pitch (+0x1AC0) from the vector at pObj+0x20; then switches to camera mode 0x12, remembering the previous mode.

@@ -29,6 +29,7 @@ struct sPopulationZoneData
     unsigned char m_nZones;          // +0x110E0
 };
 
+class cScriptTypeRegistration;
 class cZoneManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
 public:
@@ -40,6 +41,8 @@ public:
     const char* RetName() const; // retail 8269EE38 (no .pdata; non-virtual here)
     // retail 826A3988. Builds the class descriptor on first use: class ID 1550, size 0x108.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8269EE48 (non-virtual here)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82CFE29C PROVISIONAL name. Declared only.
 
     sPopulationZoneSlot* RetNamedPopulationZone(const char* pName) const; // retail 826A3C60 (script name)
     static cZoneManager* Unknown826A3DF8(); // retail 826A3DF8 PROVISIONAL name: returns g_pZoneManager
@@ -91,9 +94,9 @@ cZoneManager* cZoneManager::Unknown826A3DF8()
 }
 
 // Unnamed constructors and globals of the three zone tables.
-extern void* sub_826A4650(void* p);
-extern void* sub_8269EFA0(void* p);
-extern void sub_826A1470(void* p);
+extern void* sub_826A4650(char* pThis);
+extern void* sub_8269EFA0(char* pThis);
+extern void* sub_826A1470(char* pThis);
 extern void* g_82DE44FC;
 extern char* g_82DE4500;
 extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
@@ -139,10 +142,10 @@ cZoneManager::cZoneManager(const RWS::CAttributePacket& attr)
     g_pZoneManager = this;
 
     void* p = operator new(0x110F0, (eMemType)3, __FILE__, 0x4D);
-    m_pPopulation = p ? (sPopulationZoneData*)sub_826A4650(p) : 0;
+    m_pPopulation = p ? (sPopulationZoneData*)sub_826A4650((char*)p) : 0;
 
     p = operator new(0x6DF80, (eMemType)3, __FILE__, 0x4F);
-    g_82DE44FC = p ? sub_8269EFA0(p) : 0;
+    g_82DE44FC = p ? sub_8269EFA0((char*)p) : 0;
 
     char* pTable = (char*)operator new(0x6D70, (eMemType)3, __FILE__, 0x51);
     if (pTable)
@@ -160,6 +163,51 @@ cZoneManager::cZoneManager(const RWS::CAttributePacket& attr)
 
     if (g_831A4680 != g_831A4BD8)
         sub_827102D0((char*)this + 0x18, &g_831A4680, 0x8000);
+}
+
+extern char Vtbl_820E7C88[]; extern char Vtbl_820E7D8C[]; extern char Vtbl_820E7DA4[]; extern char Vtbl_820E7DBC[];
+extern char Vtbl_820E7DC4[]; extern char Vtbl_820E7DDC[]; extern char Vtbl_820A1B44[];
+extern void sub_8269F090(void* p); // retail 8269F090
+extern void sub_826A0EA0(void* p); // retail 826A0EA0
+extern void sub_827101E0(void* p, const void* pArg); // retail 827101E0
+extern void sub_82398E60(void* p); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+
+// retail 826A3FF0: cZoneManager destructor body (owner: vtable 820E7C88 slot 0 is DeletingDtor_826A3F88). Resets the vtables, deletes the
+// object at +0x104 through its virtual deleting destructor, frees the two zone tables (82DE44FC / 82DE4500) and runs the cNonGameBase destructor.
+void Dtor_826A3FF0(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    void** pOwned = *reinterpret_cast<void***>(p + 0x104);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_820E7C88;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_820E7D8C;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_820E7DA4;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_820E7DBC;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_820E7DC4;
+    *reinterpret_cast<char**>(p + 0x100) = Vtbl_820E7DDC;
+    if (pOwned != 0)
+    {
+        typedef void (*pfnDelete)(void*, int);
+        (*reinterpret_cast<pfnDelete*>(*reinterpret_cast<char**>(pOwned) + 8))(pOwned, 1);
+        *reinterpret_cast<void**>(p + 0x104) = 0;
+    }
+    void* pTable = g_82DE44FC;
+    if (pTable != 0)
+    {
+        sub_8269F090(pTable);
+        operator delete(pTable);
+        g_82DE44FC = 0;
+    }
+    char* pTable2 = g_82DE4500;
+    if (pTable2 != 0)
+    {
+        sub_826A0EA0(pTable2);
+        operator delete(pTable2);
+        g_82DE4500 = 0;
+    }
+    g_pZoneManager = 0;
+    sub_827101E0(p + 0x18, &g_831A4680);
+    *reinterpret_cast<char**>(p + 0x100) = Vtbl_820A1B44;
+    sub_82398E60(pThis);
 }
 
 // retail 826A4290
@@ -192,6 +240,12 @@ bool cZoneManager::IsA(const Fun_Runtime::cClass& testClass) const
 const char* cZoneManager::RetName() const
 {
     return "cZoneManager";
+}
+
+// retail 8269EE48 (no .pdata)
+const cScriptTypeRegistration* cZoneManager::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
 }
 
 // retail 8269ED38: stores the byte at +0x93

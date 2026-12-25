@@ -136,21 +136,6 @@ void* ResetFields2C4(void* a, int p) // retail 82481A38
     return a;
 }
 
-extern void Fn_82521CE0(int p);
-void CallAdjustedAndVirt(int a, int p) // retail 825293A8
-{
-    int q = p - 0x840;
-    if (p == 0) {
-        q = 0;
-    }
-    Fn_82521CE0(q);
-    q = p - 0x840;
-    if (p == 0) {
-        q = 0;
-    }
-    ((VFn0)**(void***)(q + 0x8f0))(0);
-}
-
 extern void Fn_82AD1BB8(int a, int b, int c);
 void ForwardAdjusted58(int a, int p, int c, int d) // retail 82AD59A0
 {

@@ -463,8 +463,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 8217A108, 8217A260, 8217A328, 8217A480, 8217A548 (name-lookup over a Kynapse registry via 8217AEA0 with inlined strcmp, called from cCharacterBrain.cpp): registry owner class not evidenced. work/callerscan.py (threaded; args: max size, workers) lists todo functions whose callers carry .cpp hints into work/callerscan.txt; caller file is a consumer, not proof of ownership.
 - 82335928 (crowd cache rebuild, 364 B): vector arg (lvx128) to 82340268 plus inlined cMemoryBlock alloc via pool vtable; blocked.
 - 8236F120 (364 B): VMX vsubfp/vmsum3fp128 ray-vs-sphere math; blocked.
-- 8218DC38 (agent ctor: Linear_8215FF50 + vtable 8207D820, floats +0x68/+0x6C, byte +0x70): no class-name evidence for vtable 8207D820.
-- 8218A070/8218B170/82196A90/8219ED28 (agent ctors created inside cCharacterBrain ctor 8215E278): agent class names unevidenced; brain-member to string mapping speculative.
 - 8242FA40 (XL stats request ctor, vtable 820ACB88, weak ref at +0xC): class name unevidenced.
 - 8242FCE8/8244D8E0/82428450 (XL stats op ctors with vtable 820ACB90 etc.): class names unevidenced.
 - 825CDC28 (cWater AABB corners): VMX; blocked.
@@ -608,12 +606,8 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 82539618, 82539730: ownerless r12-relative setters (lib thunk style); 82500BA8, 82503AC8: debug/char-owner class (offset 0x124 base, 0x9d4 member) unmodeled; 825031E8: stack-arg thunk to 82680648 (lib).
 - 82516250 (Spawn wrapper, stack struct), 82517CF8 (vslot 0x174 wrapper w/ stack vec), 82518A70 (vslot 0x16c, owner unknown): ownerless, unmodeled class.
 - 82519FB0: this-adjusted (-0x480) vslot 0x45c call, owner unmodeled.
-- 8251A430: this-adjusted (-0x484) obstacle-holder thunk, owner unmodeled.
 - 8251C4A0: setter + vslot+4 call on unmodeled class.
 - 8251CFA0: counter/accumulator update on unmodeled class (0x4a,0x38,0x890).
-- 82525678: secondary-base thunk (-0x840) of same unmodeled 0x890+ class as 825231B0.
-- 82529320: same -0x840 secondary-base class thunk.
-- 8252A0F8: same -0x840 class thunk.
 - 82530198: same counter/accumulator family as 8251CFA0 (unmodeled).
 - 821CAB40: std::list push_back wrapper (STL); 8219E230: bool wrapper of 82A271F0, ownerless.
 - 8219FEA0: stack-struct copy wrapper (821EB298); 8215CFC0/8215D008: 0x180-byte cNetRoleObject-derived factory+ctor, class name not evidenced.
@@ -783,7 +777,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 82519078: cProp impulse application (VMX vmulfp128 scale)
 - 82519140: cProp impulse variant (VMX vmulfp128)
 - 82519FB0: cProp secondary-base (this=+0x480) method, needs unmodeled sub-object class + globals 82C3E430/83198300
-- 8251A430: cProp obstacle-holder secondary-base (this=+0x484) Activate wrapper; needs cAiObstacleHolder model in cProp
 - 8251A930: cProp stop-effect slot; needs VFX::cParticleEffectInstance scalar deleting dtor + 82205280
 - 8251A9D0: cProp matrix transform w/ physics virtual 0xC branch; long, unmodeled matrix helper
 - 8251ADE8: cProp VMX
@@ -795,7 +788,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 82525420: handler on cPrismaticProp +0x840 subobject, owner unknown
 - 82527720: cSpinningProp +0x840 subobject handler (owner class unmodeled, same family as 82525420)
 - 825277B0: same +0x840 handler family as 82527720
-- 82529320: +0x840 handler family
 - 82529B98: cAiObstacleHolder secondary-base Register wrapper (this=+0x8D0)
 - 824015A0: std::vector<0x1C-byte>::_Buy template instance
 - 824058A8: std::wstring range ctor template
@@ -1301,7 +1293,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 8251E7C0/8251EEE0/8251FA20: same prop class as 8251E700 (+0x8C0 flag, vslot 0x260); owner unmodeled
 - 82522110: callback on sub-object at prop+0x840 (SetMotionType 2, vslot 0xC, 82257E20); sub-object class unmodeled
 - 825254C0/82525FD0/82526F38/825272D8: callbacks on sub-object at prop+0x840 (vec +0x860..0x868, vslots 0x480/0x488); listener class unmodeled
-- 825256D8: listener callback (vslots 0x484/0x48C on prop = listener-0x840); +0x840 listener base is shared by hinged (82522110) and prismatic (825254C0) props, owner ambiguous
 - 82529FE8: listener callback twin of 82522110 (SetMotionType 2 on prop=listener-0x840, vslot 0xC if flag +0xBB); same unmodeled listener base
 - 8252AA20/8252AAA8: callback functor (this unused, r4=listener at door+0x840, calls 82525090, vslot 0 of obj +0x910); functor class unmodeled
 - 8252CE70/8252D870/8252DB38: STL list/vector helpers (8252D768 insert, 'list<T> too long'); library code
@@ -1622,12 +1613,11 @@ ParticleNodeFactoryVariants.cpp is a grab-bag (function-family file, no original
 - 82517728: shared slot 64 in 4 vtables (base 82481B80)
 - 82519078, 82519140: shared slots 71/72 across 4 vtables (base 82481B80)
 - 82519FB0: secondary-base thunk (this-0x480); 8251A930: shared slot 279 in 3 vtables
-- 8251A430: secondary-base thunk (this-0x484)
 - 8251ADE8, 8251E370: shared slots across vtables BE4D4/BEA34/BF014
 - 8251C4A0 (vtbl BE4D4 slot 325), 8251CFA0 (vtbl BF014 slot 302): class unmodelled
 - 82523CF8 (vtbl C0AF0 slot 19), 82522110 (shared), 82523AA8/82525090 (no vtable): class unmodelled
 - 8252B220: cTrafficLight member (396 B, VMX matrix copies + SetColour); skipped as VMX-heavy
-- 8252AA20, 8252AAA8: secondary-base thunks (this-0x840), vtbl C2B44; 8252A0F8: vtbl C254C slot 17, class unmodelled
+- 8252AA20, 8252AAA8: secondary-base thunks (this-0x840), vtbl C2B44
 - 82531D18: helper only called by todo 82531880 (cLift?); no vtable/owner proof
 - 82532D48: particle spawn w/ VMX matrix mults, vtbl C5114 slot 118; skipped
 - 8256A590/8256A6B8/8256A730: save/load slots 13-15 of vtable at 820C7710 (adjacent to cRPGGlobalsInterface 820C770C; class not evidenced)
@@ -1806,3 +1796,51 @@ S203: 8269EE48/8269EEF0/826A0648/826A2200/826A2A50 (cZoneEvent/zone-class RetNam
 - 82189BE8/82189BF8/82189C08, 8218A3A0/8218A500/8218A510/8218A5A8/8218A5B8/8218A5C8: 12-byte RetScriptTypeRegistration-like getters returning 82BACD34.. tables; owner classes not evidenced.
 - 0x82261E48-0x822623E0 small audio-profile property accessors (get +0x15C, +0x54 ...): owner class not evidenced; 8225F2F0/8 are cAudioSurfaceProfile secondary-base adjustors (skipped).
 - 82164A50 'UsePOI' attribute handler (AI node class, calls unnamed 8290FF18/82185C30): owner class not evidenced.
+- exp_todo 8254-82B0 sweep: 82564D58 (cScriptHost RetName name collides with existing virtual), 825650A8-825652A0/82573E98-82573EE8 (folded getters/setters, gang ones belong to cGangInfo-excluded), 8255FF20/8260BD78/8260F208/826A59E8/825B9B30/82A03D00: owner class unevidenced (tables unnamed) - left todo.
+- exp_todo 8214-8226 sweep: vcall thunks (82184xxx cGameBase-table slots, 821F4D38-821F4E08 cAiTargetInfo slots, 82213348 AddCheckPoint) are compiler-generated, not writable; event accessors 821E36F8-821E8A88 (vtables 82080CD0..82080DB4 in ExposeTables.cpp) have no class names evidenced; 821443D8/821443F0/82144408 (traversal query result class, +0xF8/+0xFC) owner not evidenced; 821FE6D0 RetMissionManager (cMissionManager has no class model, raw free functions); 82209178/8220BEF0 (cRooftopRaceMission +0xD4/+0xD8/+0x150 unmodelled); 82213798 ResetData (float loads, cAnimationParams).
+- 821407B0 (RetTarget/RetDamageLocationEnum/RetDamageType, `return *(this+0x50)`): folded body across several AI event classes (tables 821E6CF8 etc.); owner event class not evidenced, left todo.
+- 82510C50 (DeleteAllPopulation): tail-calls cPopulationManager_ClearEntities with (r3=82DE3F50 manager, r4=0) but our ClearEntities is declared 1-arg (nFilter in r3); signature must be fixed first.
+- 82140D58 (GetScriptManager) lives in the cAiManager address range (cAiManager.* off-limits this session); 821FB180-style secondary-base offsets unverified. 82317F48 (RetHealthFraction) skipped: float.
+- exp_todo sweep: 8252DD00/8252DE08 (cProp vs equipment fold, this-adjust differs), 8252DEA8 (cHingedSpawnDoor vs cPrismaticProp fold), 825650A8-825650C0 (tables 82565500/82204A88 etc.; folded across classes, TOD owner unproven), 82564D58 (cScriptHost RetName slot forwarder; name clashes with virtual), 82A03D00 (cGangInfo, off-limits file this pass), 826A59E8 (generic r4 vslot forwarder, owner 826A1170 unproven), 82510C50 (cPopulationManager, off-limits); no 8269xxxx candidates in exp_todo.
+0x82593240/825933F8/82593400: +0x2E0 forwarders belong to sub-object at cVehicleTrainer+0x180 (vtbl 820D39B0), class unmodelled; 825BDDA8 etc cTSMShader 12B shader-data stubs: no owner evidence; 8213AE10/AE20: virtual owner (cNonGameBase vs cNetRoleObject) not evidenced
+- 82140268/82140278/82140288/82140378/82140708/82140798/821407B8/82140890/82140950 (12 B each, cAIEvent subclasses): return a static sExposeTables (e.g. 82BAD2E8) from an unnamed vslot (+0x08?); no evidenced virtual name/type, left todo.
+- 82541660 (cExplosivesSkillProfile, 16 B): stores global word 830B8B9C into *r3; semantics/name unevidenced, left todo.
+- 82582BC0 cVoAManager dtor body (owner evidenced by ctor vtables 820D32C4/32F0): needs std::list<cTeam*,38>::clear (unnamed address at +0x54B8) + 0x10E-pointer array cMemoryBlock loop; skipped.
+- 8256B4E0 (ST_cInterface vtables 820CA444/44C): dtor of a sub-object whose owner class (820CA414 base) is unmodelled; skipped.
+- 82627238/82699C70/82725BA8: virtual-base dtors (XUIFE_U_cObserverSet / IdvSpline) not modelled; skipped.
+- 82362010 (grenade prototype ctor, vtbl 820991D8): owner class not evidenced (cGrenade ctor uses 8209A390); skipped.
+- 827133F8/827134A0 (global std::list registry accessor + member-dtor unregister, vtbl 820EC59C): header-level singleton shared by 20+ callers across unrelated modules (cNavigationManager, iMsgStopSystem, CResourceManager); no owner file evidenced; skipped.
+- 82650428 (called from cBossInfo::OnGuardAlerted with this, but also from 8258C5A8/82652DE0 in XUIFE range, reads +0x20 as an XUIFE object): owner not evidenced; skipped.
+- 82609990/82400D10 (std::list erase-by-value / erase instantiations, 22 and 2 callers): template instances, owner not evidenced; skipped.
+- 82168C68/82168D18/82168DA8/821691C8 (cTraversalParams AddViewPosition/AddViewRooftopPosition/AddInvalidPosition/SetDirection) and 82169D28 (EvaluatePosition): VMX (lvx128/stvx/vmsum3fp128) or float-arg bodies; skipped in the 100-400 B script pass.
+- 82209488 (RetStartingLinePosition, RooftopRace) lives in cRooftopRaceMission.cpp (off-limits this pass); 82504358/825048B8 (cPlayer SetAITargeting/RetGatheredNearestObject) in cPlayer (off-limits, float arg); 82264340 (PlayVocal, float const + 8227C3F0 call) and 825B90F8 (SetMode, float cmp + tail calls to 825BA090/825BA280, owner unevidenced): skipped.
+- 823C7F38 (cGangInfo IsIntroVideoPlayed, byte +0xC4) left todo: name clashes with cGangInfo::IsIntroVideoPlayed (823C7D20, +0x91, which is probably another class's body); 823C7F48 RetEnforcerLevel reads +0x144+n but cGangInfo::SetEnforcerLevel uses +0x58+n (offset mismatch, folded body of another class).
+- 823CC0E8/823CC878/823CC8A0 (RetOutroVideo/SetPosition/SetGang) are in table 823CAE70, not cGangInfo's 823C8050; owner not evidenced. 823C7E50/823C7F60/823C7F98/823CA378/823CA538 float/VMX or unnamed.
+- 825048B8 RetGatheredNearestObject(float): float arg, skipped. 82504AA8, 82480118 (cVehicle +0x8A0 getter), 82394A90/82396D50/82398298/823996C0 and 8239D6xx vslot/dtor thunks: no evidenced name.
+- 82130958 script "RetVehicle": name already used by inline cCharacterInterface::RetVehicle (+0x15CC, different semantics); 82130958 reads via +0x124 weak link. Owner/name clash unresolved.
+- 82209178 "ReserveCheckPoints": table 822080A8 owner (cRooftopRaceMission) conflicts with +0xD4 racer list; tail-calls vector<int>::reserve 8220F5C0. Owner unevidenced.
+- 821E38B8 IsDeleted / 821E36F8 HasID / 821E3718 RetID / 821E8A78 RetDebugString: event classes (tables 821FD308, 821E4A30) unnamed.
+- 821FE6D0 "RetMissionManager": owner cMission vs cMissionManager ambiguous.
+- 823C7F38 IsIntroVideoPlayed / 823C7F48 RetEnforcerLevel / 823C7C40 RetNameScript: gang tables 823C8050/823CAE70 ambiguous; offsets (+0xC4, +0x144) do not match cGangInfo (+0x91, +0x58).
+- Script-exposed vcall thunks (821847F8..821848D8, 82564D58, 8239D6A0..8239DAE0, 82213348, 8236B6F8 etc.) are compiler-generated pointer-to-virtual thunks; not writable source.
+- 825289C0 / 822943E0 (1104/812 B): console-command registration initialisers (props/hinged, camera fly); owner source file not evidenced, left todo.
+- 8254E1A0 (1412 B, cSaveGame range): save/load pass with std::map walks, cCurrentSave, error dialogs; too many unmodelled types, left todo.
+- 821C3B78 (1168 B, cNavigationManager nav-file loader): heavy inlined std::string ops, no member name evidenced; left todo.
+- 82414F30 (1064 B): event-sink if-ladder over message ids (called by 824F7648), owner class not evidenced; 82389620 (cGameManager, 928 B): many unmodelled globals/vslots, name unevidenced; 823B7930 (652 B): render-list walker, owner unevidenced; 824D7E38 (736 B): Havok filter update with ~10 raw vslots, method name unevidenced; 824120C8: replay reader (cReplayBinIn*) family, see 825361D0 note.
+- 8250526C, 8260C570 (byte-toggle callbacks with member-string names): owner class not evidenced; left todo.
+- 8229B0B8: ctor sets vtable 8208B280 (+0x2360 cSkillSet, size<=0x24C0), NOT cCwTransCharacter's own 8208D218; sibling class of cCwTransCharacter unevidenced; left todo.
+- 8221AEA8: cCharacterAnimation float rate query; only owner is migrate-only cAnimActions.cpp (no cCharacterAnimation.cpp); left todo.
+- 8218A6E8 / 821F9810: deleting dtor with intrusive-list member unlink (vtable 8207B734 node) / global std::list teardown at 82E03C98; STL-inlined, left todo.
+- 821FC060: float LCG + vslots 0x1A8/0x1AC, cInterestingObject params unmodelled; left todo.
+- 821FEEF0: hash lookup on this+0x68 (inside cMission base, not cCheckPointMission); owner unevidenced.
+- 824EB550: this+0x2A0 beyond cWaterZone size 0x1A0, so not cWaterZone (neighbour guess wrong).
+- Owner not evidenced (left todo): 82A1AEC8 (Brain base step), 82485308 (prop-family dtor body), 8260F790/8260F9D8/8260FAD0/8261E7B8/82680178 (vbase ctors of unmodelled XUIFE classes), 82690E78 (RefPtr copy-ctor), 8265CD78 (method of 8268D5D0 singleton), 8243AB38/8243A028/82439F90 (cGamerTile-region, 'this' class unknown), 822BAF90 (cCharacterMotion hint only, VMX code).
+- 0x8213F378/0x824F2DC8/0x821FAD00 + Kynapse 12B pre-Create returners (0x82A0D540 etc): 12-byte lis/addi static-address returners with no evidenced owner (not RetScriptTypeRegistration: cPlayer's is 824F2EA8); left todo.
+- Checksum-shaped virtuals with no evidenced owner (left todo): 82316328 (vtbl 8208B838 slot 22; cGameDamageProfile layout conflicts: +0x70/+0x71 bytes vs floats), 823358F8 (vtbl 82096B68), 82522820 (vtbl 820C0774), 823CD950, 8240B648/8240B7B8/8240B8D0/8240BAC8/8240BC48/8240C038 (vtbl 820AACD4 is the 0x18-byte binding-entry base; these read +0x58 so belong to unmodelled subclasses).
+- 82140268/82140278/82140288 (12 B getters returning &82BACCC8/82BACD7C/82BACDA0, ExposeTables data): no evidenced owner class (no callers/strings); left todo.
+- 821304E8 (byte-toggle console callback, registered at 82130450 with snwprintf-built name) and 8256F640 (string-unquote helper, 332 B std::string/EH): owner/name not evidenced; left todo. 82534740 `playback` console cmd is 2280 B: deferred.
+- cPoSProfile gap (825864B0..825875C8) and cHUDPromptProfile gap (82587E78..82589188): functions use this+0x14/+0x24/+0x40 members, but the classes are member-less CAttributeHandlers; the real owner (a sibling data class) is unevidenced. Left todo.
+- XUIFE_S_ROH_cConfig 'gap' (work/gaps.txt, 8262EB70..~8263E7xx, 176 rows): false gap. The class's only functional rows are 8262A2F0..8262A460; the gap rows span unrelated XUIFE screens (cPause, CharacterProfile, ControllerSetup, DossierSet/TabSet, Island, Map, Dossier) with no per-function owner evidence (no strings/vtables/callers tying them to ROH_cConfig or any one file; e.g. 8262EB70, 82637E20, 8263B850, 8263BC60 use unmodelled this+offsets). Left todo; none registered.
+- 826370B0/826371B0/826373E8 (+ 82637B10 tab-set dtor): gang-info screen (ctor 826371B0, vtable 820E586C/820E68D0, strings 'vfs://gang_info/%S.html'); owning source file not evidenced (not DossierSet, whose ctor is 82637528); left todo. 8263B928 (VMX copy) skipped.
+- 8263C288 (volk/losMuertos/shaiGen/agencyIsland child finder): owner Island vs IslandSet controller not evidenced (callers 8263C6F8/8263CE88/8263E0D8, element at +0x18); left todo.
+- 82630B78, 8262EB70: owner not evidenced (no ctor/alloc bound in block); left todo. 82632190 (layout-row deleting dtor) is a DeletingDtor (forbidden file); left todo. 82633480/82633890/826317F8 (CS tab/screen ctors) skipped: virtual-base stores + string loops too long for cap.

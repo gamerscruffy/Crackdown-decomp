@@ -206,6 +206,20 @@ public:
     int Unknown8213FE00(); // retail 8213FE00 PROVISIONAL name: tail-calls vslot 0xF8 of the host object
     bool Unknown82158998() const; // retail 82158998 PROVISIONAL name: (+0x9D8) fields +0x170 and +0x90 are equal
     void Unknown821594E8(); // retail 821594E8 PROVISIONAL name: clears +0xA84 when +0xA88 is 0, then ticks the target stack (+0x994)
+    // PROVISIONAL names: vtable 8207B900 slots whose bodies forward to a virtual of the host object at +0x124 (or read it).
+    bool Unknown8213EE40() const;      // retail 8213EE40: host at +0x124 is non-null
+    int Unknown8213EE58();             // retail 8213EE58: host vslot 0xA4
+    int Unknown8213EE80();             // retail 8213EE80: host vslot 0xB4
+    int Unknown8213EF00();             // retail 8213EF00: host vslot 0xBC
+    int Unknown8213EFA0();             // retail 8213EFA0: host vslot 0xA0
+    int Unknown8213EFC8();             // retail 8213EFC8: host vslot 0x4B0
+    int Unknown8213EFF0();             // retail 8213EFF0: host vslot 0x4B8
+    unsigned char Unknown8213F3D8() const; // retail 8213F3D8: byte at +0x9DD
+    unsigned char Unknown8213F3E0() const; // retail 8213F3E0: byte at +0x9DE
+    bool Unknown82158C88(const void* pObject) const; // retail 82158C88: +0x9D4 equals pObject
+    void Unknown821555C8();            // retail 821555C8: empty
+    void Unknown821555D0();            // retail 821555D0 PROVISIONAL name: clears bit 0 of the byte at +0xBB, then tail-calls vslot 0x6C of the object at +0xA0 if set (vtable 8207B900 slot +0x68)
+    Fun_Runtime::Vec3 Unknown8213EEA8() const; // retail 8213EEA8 PROVISIONAL name: returns (by hidden pointer) the result of vslot 0xC of the interface linked at +0x104
 
     // retail 822B7570 / 822B75C0 (script names), declared only; inherited from cCharacterInterface in retail.
     bool IsEnemy(cCharacterInterface* pOther);
@@ -321,6 +335,10 @@ public:
     int RetCurrentPrimaryEquipment();                       // retail 8213F0F8 (script)
     bool IsCurrentSecondaryEquipmentEquiped();              // retail 8213F118 (script)
     bool IsVehicleDriver();                                 // retail 8213F138 (script)
+    int RetEquipmentFromPosition(int nPosition);            // retail 821EBB20 (script)
+    int RetCurrentSecondaryEquipment();                     // retail 821EBB40 (script)
+    int RetInventorySize();                                 // retail 821EBB60 (script)
+    bool IsVehiclePassenger();                              // retail 821FAC20 (script)
     bool RetTriggerEventFlag(int nMask);                    // retail 8214DD40 (script)
     int RetBossInfo(); // retail 8213FE28 (script)
     int RetGuardBossInfo(); // retail 8213FE30 (script)

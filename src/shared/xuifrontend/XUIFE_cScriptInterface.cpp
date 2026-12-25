@@ -12,6 +12,8 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 8260BD88 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8260BD98 (non-virtual here)
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8260BE08 (non-virtual here)
+    static void* Instance(); // retail 8260BD78 (script "Instance")
+    static void StopCeremony(); // retail 8260F208 (script "StopCeremony")
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82CFE0AC PROVISIONAL name. Declared only.
     // retail 8260EE08. Builds the class descriptor on first use: class ID 1050, size 0x28.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -36,6 +38,15 @@ public:
 // retail 82B43188: cScriptInterface inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cScriptInterface_cScriptHost(*cScriptInterface::StaticCreateClass(), *cScriptHost::StaticCreateClass());
 
+extern char* g_pUnknown835AA888; // retail 835AA888 (XUI front end singleton)
+extern void* XUIFE_SingletonInstance_826935E0(); // retail 826935E0
+
+// retail 8260BD78 (script "Instance")
+void* cScriptInterface::Instance()
+{
+    return g_pUnknown835AA888;
+}
+
 // retail 8260BD88 (no .pdata)
 const Fun_Runtime::cClass& cScriptInterface::RetClass() const
 {
@@ -52,4 +63,10 @@ bool cScriptInterface::IsA(const Fun_Runtime::cClass& testClass) const
 const cScriptTypeRegistration* cScriptInterface::RetScriptTypeRegistration() const
 {
     return &ms_ScriptTypeRegistration;
+}
+
+// retail 8260F208 (script "StopCeremony"): tail-calls the singleton accessor.
+void cScriptInterface::StopCeremony()
+{
+    XUIFE_SingletonInstance_826935E0();
 }

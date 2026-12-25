@@ -18,10 +18,30 @@ int cAmbientCrimeManager::ms_nUnknown82D333A0;
 extern int g_n82D33394; // retail 82D33394, number of records checked per call
 extern int g_an82D33370[]; // retail 82D33370 PROVISIONAL name
 
+extern int g_n82D3339C; // retail 82D3339C, number of NPC slots (script SetNumberOfNPCSlots)
+
+// retail 821F7030, script "RetNumActiveInstances".
+int cAmbientCrimeManager::RetNumActiveInstances()
+{
+    return ms_Instances.size();
+}
+
+// retail 821F7040, script "RetNumInstances".
+int cAmbientCrimeManager::RetNumInstances()
+{
+    return ms_InstanceInfos.size();
+}
+
 // retail 821F7070 PROVISIONAL name
 unsigned int cAmbientCrimeManager::Unknown821F7070()
 {
     return ms_Types.size();
+}
+
+// retail 821F7EC8, script "SetNumberOfNPCSlots".
+void cAmbientCrimeManager::SetNumberOfNPCSlots(int nSlots)
+{
+    g_n82D3339C = nSlots;
 }
 
 // retail 821F7ED8 PROVISIONAL name
@@ -248,7 +268,7 @@ void sub_821F8848(char* pThis)
 extern void* g_p82DE3EA8;          // retail 82DE3EA8
 extern char* g_p82DE27E4;          // retail 82DE27E4
 extern char* sub_8213BD68(void* pMgr, int nType);
-extern char* sub_822A30D8(void* pController);
+extern void* sub_822A30D8(char* p);
 extern void sub_821F75F0(char* pInfo, int nValue);
 
 // retail 821F89A0 PROVISIONAL name: tries to spawn one instance for the record (pInfo); bails when the player is near the
@@ -325,6 +345,18 @@ void sub_821F89A0(char* pThis, char* pInfo, int nIndex)
     cAmbientCrimeManager::ms_nUnknown82D33398 += r;
     cAmbientCrimeManager::ms_anUnknown82D30F84[nIdx] += r;
 }
+// retail 821F8CF8, script "RetInstanceIndex": index of the record named pName in ms_InstanceInfos, or 0x7FFFFFFF.
+int cAmbientCrimeManager::RetInstanceIndex(const char* pName)
+{
+    int nIndex = 0;
+    for (cInstanceInfoVector::iterator it = ms_InstanceInfos.begin(); it != ms_InstanceInfos.end(); ++it, ++nIndex)
+    {
+        if (strcmp((*it)->m_sName.c_str(), pName) == 0)
+            return nIndex;
+    }
+    return 0x7FFFFFFF;
+}
+
 extern char* XUIFE_SingletonInstance_821FA2D0();
 extern char* XL_SingletonInstance_821FA3D8();
 

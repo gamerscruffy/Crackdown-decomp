@@ -106,6 +106,8 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 822989F8 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82298A08 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82298B10 (no .pdata)
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 82298B30 (override: returns &82BAE834, the table behind ExposeMethods_822B5C68)
+    cGameBase* RetEquipmentOfType(int nEquipmentType) const; // retail 82298C70 (script name): the item of that type in the inventory behind the +0x124 link
 
     // +0x124 PROVISIONAL name: the host of the character behind this one.
     cCharacterInterface* RetCharacterInterface() const
@@ -116,6 +118,9 @@ public:
     // retail 8213EF28 (script name): the +0x2A0 virtual of the character behind this one, in degrees.
     __declspec(noinline) float RetHeading() const;
     bool IsCurrentPrimaryEquipmentEquiped(); // retail 822B7408 (script name, no .pdata), declared only
+    void* RetCharacter() const; // retail 82130920 (script name): the object behind the +0x124 weak link, or null
+    bool IsInVehicle() const; // retail 82130938 (script name): +0x1551 bit 4 of the object behind the +0x124 weak link
+    void RetTransform() const; // retail 8213EF78 (script name): tail-calls vslot 0x150 of the object behind the +0x124 weak link
     // retail 82298CF0 (script name). The inventory at +0x15F0 of the character behind this one.
     bool IsEquipmentTypeInInventory(int nEquipmentType) const;
     // +0x1551 bit 4 and +0x18A0, PROVISIONAL names (past the modelled members).

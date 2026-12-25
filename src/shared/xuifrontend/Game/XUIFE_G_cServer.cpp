@@ -157,6 +157,94 @@ extern char Glob_820E61E8[];
 extern char Glob_820E73F4[];
 extern char Glob_820E7400[];
 extern int g_n82DE44A8;      // retail 82DE44A8, instance counter
+extern char* g_p82DE27E4; // session manager singleton (retail 82DE27E4)
+
+// Small state setters of the server object (state at +0x78, session at +0x38, +0x3C = local flag); owner evidence: same class as
+// StartSession_82616AB0 above (state 3 stores at +0x78), block bounded by the ctors 826161xx and 82617638 (XUIFE_G_cServer.cpp).
+
+// retail 82616310: PROVISIONAL name; true when no session is attached or the attached session's +0x88 is zero
+int XUIFE_G_cServer_IsSessionIdle_82616310(char* pThis)
+{
+    char* pSession = *(char**)(pThis + 0x38);
+    if (pSession != 0 && *(int*)(pSession + 0x88) != 0)
+        return 0;
+    return 1;
+}
+
+// retail 82616340: PROVISIONAL name; enters state 3 (marks the session's +0x88 when attached and not local)
+void XUIFE_G_cServer_EnterState3_82616340(char* pThis)
+{
+    char* pSession = *(char**)(pThis + 0x38);
+    if (pSession != 0 && *(char*)(pThis + 0x3C) == 0)
+        *(int*)(pSession + 0x88) = 1;
+    *(int*)(pThis + 0x78) = 3;
+}
+
+// retail 82616380: PROVISIONAL name; adjustor-style entry (secondary base at +0x120/+0x118) forwarding to 826151F8
+void XUIFE_G_cServer_AdjustorTo_826151F8_82616380(char* pThis)
+{
+    char* pPrimary = pThis + *(int*)(*(int*)(pThis - 0x120) + 8) - 0x120;
+    sub_826151F8(pPrimary, pThis - 0x118);
+}
+
+// retail 82616B80: PROVISIONAL name; enters state 4 unless an attached non-local session is in a state other than 0/7
+void XUIFE_G_cServer_EnterState4_82616B80(char* pThis)
+{
+    char* pSession = *(char**)(pThis + 0x38);
+    if (pSession != 0 && *(char*)(pThis + 0x3C) == 0)
+    {
+        int nSessState = *(int*)(pSession + 0x88);
+        if (nSessState == 0)
+            return;
+        if (nSessState != 7)
+            return;
+    }
+    *(int*)(pThis + 0x78) = 4;
+}
+
+// retail 82616FB0: PROVISIONAL name; enters state 6 when the session manager has a session object at +0x4DC
+void XUIFE_G_cServer_EnterState6IfSession_82616FB0(char* pThis)
+{
+    if (*(int*)(g_p82DE27E4 + 0x4DC) == 0)
+        return;
+    *(int*)(pThis + 0x78) = 6;
+}
+
+// retail 82616FD0: PROVISIONAL name
+void XUIFE_G_cServer_EnterState6_82616FD0(char* pThis)
+{
+    *(int*)(pThis + 0x78) = 6;
+}
+
+// retail 82616FE0: PROVISIONAL name
+void XUIFE_G_cServer_EnterState7_82616FE0(char* pThis)
+{
+    *(int*)(pThis + 0x78) = 7;
+}
+
+// retail 82617470: PROVISIONAL name; enters state 9 (marks the session's +0x91 when attached and not local)
+void XUIFE_G_cServer_EnterState9_82617470(char* pThis)
+{
+    char* pSession = *(char**)(pThis + 0x38);
+    if (pSession != 0 && *(char*)(pThis + 0x3C) == 0)
+        *(char*)(pSession + 0x91) = 1;
+    *(int*)(pThis + 0x78) = 9;
+}
+
+// retail 82617520: PROVISIONAL name; adjustor-style entry (secondary base) that sets the primary's state to 0xB
+void XUIFE_G_cServer_AdjustorEnterStateB_82617520(char* pThis)
+{
+    *(int*)(pThis + *(int*)(*(int*)(pThis - 0x158) + 8) - 0xE0) = 0xB;
+}
+
+// retail 826175D8: PROVISIONAL name; enters state 0xC when the flag at +0x30 is set
+void XUIFE_G_cServer_EnterStateCIfFlag_826175D8(char* pThis)
+{
+    if (*(char*)(pThis + 0x30) == 0)
+        return;
+    *(int*)(pThis + 0x78) = 0xC;
+}
+
 extern void sub_8260F790(void* pThis, int a);
 extern void sub_8260FAD0(void* pThis, int a);
 extern void sub_8265DC68(void* pThis);
@@ -164,7 +252,7 @@ extern void sub_8260B8D8(void* pThis, void* pArg);
 extern char* XUIFE_G_cServerSearch_ConstructFromResult_8269D758(char* pThis, const char* pSrc);
 
 // retail 82618878: PROVISIONAL name; inlined constructor with virtual bases, then creates the 0x68-byte server search
-char* XUIFE_G_cServer_Construct_82618878(char* pThis, void* pArg, const char* pResult)
+char* XUIFE_G_cServer_Construct_82618878(char* pThis, void* pArg, const char* pResult, int bMostDerived)
 {
     char* pSearch = 0;
     *(void**)pThis = Glob_820E7460;

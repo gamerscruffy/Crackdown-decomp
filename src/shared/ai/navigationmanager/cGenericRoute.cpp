@@ -16,7 +16,43 @@ public:
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAC860 PROVISIONAL name. Declared only.
     // retail 821BF798. Builds the class descriptor on first use: class ID 1020, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
-    sFloat3 RetNodePosition(int nNode) const; // retail 821BFCC0 (script)
+    sFloat3 RetNodePosition(int nNode) const; // retail 821BF0E0 (PROVISIONAL free-function form): address of node nIndex in the 0x1C-byte node array at +0x54
+void* sub_821BF0E0(char* p, int nIndex)
+{
+    return *(char**)(p + 0x54) + nIndex * 0x1C;
+}
+
+// retail 821BF258 (PROVISIONAL free-function form): address of the sub-object at +0x24
+void* sub_821BF258(char* p)
+{
+    return p + 0x24;
+}
+
+// retail 821BF3B8 (PROVISIONAL free-function form): address of the sub-object at +0xC
+void* sub_821BF3B8(char* p)
+{
+    return p + 0xC;
+}
+
+// retail 821BF4A8 (PROVISIONAL free-function form): address of the sub-object at +0x8
+void* sub_821BF4A8(char* p)
+{
+    return p + 0x8;
+}
+
+// retail 821BF4B0 (PROVISIONAL free-function form): address of the sub-object at +0x18
+void* sub_821BF4B0(char* p)
+{
+    return p + 0x18;
+}
+
+// retail 821BF4B8 (PROVISIONAL free-function form): address of the sub-object at +0x20
+void* sub_821BF4B8(char* p)
+{
+    return p + 0x20;
+}
+
+// retail 821BFCC0 (script)
 };
 
 Fun_Runtime::cClass* cGenericRoute::StaticCreateClass()

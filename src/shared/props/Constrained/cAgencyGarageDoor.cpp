@@ -76,6 +76,7 @@ class cAgencyGarageDoorPrototype : public cPrismaticPropPrototype
 {
 public:
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8252FC70
+    void Unknown8252FD20(void** pOut); // retail 8252FD20 PROVISIONAL name: stores the pointer 830A7AB0
 };
 
 // retail 8252FC70
@@ -216,4 +217,12 @@ cNonGameBase* cAgencyGarageDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProt
 const char* cAgencyGarageDoor::RetName() const
 {
     return "cAgencyGarageDoor";
+}
+
+extern void* g_p_830A7AB0; // retail 830A7AB0
+
+// retail 8252FD20 (PROVISIONAL name): stores the global pointer 830A7AB0 through the output pointer
+void cAgencyGarageDoorPrototype::Unknown8252FD20(void** pOut)
+{
+    *pOut = g_p_830A7AB0;
 }

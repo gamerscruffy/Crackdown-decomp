@@ -36,7 +36,7 @@ extern float g_f82C626C0;
 extern void* g_p82DE2368;
 extern void* sub_821AAAD0(char* pThis);
 extern float g_f82BAB4F8;
-extern int sub_822B7640(void* pObj, void* pArg);
+extern bool sub_822B7640(char* p, char* pOther);
 extern void* sub_82140960(void* pPool, int nSize);
 extern void sub_82140A40(void* pMgr, void* pEvent);
 extern void sub_8213FE38(void* pEvent, int nType, void* pSource);
@@ -92,7 +92,7 @@ void cGenericVehicleAgent_PostTargetEvent_821A98B0(char* pThis)
     char* pVehicle = *reinterpret_cast<char**>(pThis + 0x78);
     pVehicle = pVehicle ? pVehicle - 0x20 : 0;
     void* pTarget = ((void* (*)(void*))(*reinterpret_cast<void***>(pVehicle))[0x4F4 / 4])(pVehicle);
-    if (pTarget && !(sub_822B7640(pBrain, pTarget) & 0xFF))
+    if (pTarget && !(sub_822B7640(pBrain, (char*)pTarget) & 0xFF))
     {
         char* pMgr = g_pAIEventMgr_82DE23A4;
         if (*reinterpret_cast<unsigned*>(pMgr + 0xA8) < 0x5DC)
@@ -530,4 +530,27 @@ void cGenericVehicleAgent_Tick_821AFF40(char* pThis)
 const char* cGenericVehicleAgent_RetName_821A1880(void* pThis)
 {
     return "GenericVehicleAgent";
+}
+
+extern char Vtbl_8207EBA0[]; // retail 8207EBA0
+extern void* Vtbl_820E5958[]; // retail 820E5958
+extern char Vtbl_8207CAEC[]; // retail 8207CAEC
+extern char Vtbl_8208E040[]; // retail 8208E040
+
+// retail 821AA438: cGenericVehicleAgent destructor body (PROVISIONAL free-function form; symbol name kept so the deleting
+// destructor in DeletingDestructors.cpp links). Unlinks the safe pointer at +0x74 and resets the vtables.
+void Dtor_821AA438(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pNode = p + 0x74;
+    *(char**)p = Vtbl_8207EBA0;
+    *(void***)pNode = Vtbl_8207B734; // retail 8207B734 (safe-pointer node vtable, live)
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(void***)pNode = Vtbl_820E5958; // retail 820E5958 (safe-pointer node vtable, final)
+    *(char**)(p + 0x5C) = Vtbl_8207CAEC;
+    *(char**)p = Vtbl_8208E040;
 }

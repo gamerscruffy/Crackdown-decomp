@@ -21,6 +21,7 @@ public:
     // retail 825D6DF8. Builds the class descriptor on first use: class ID 518516749, size 0x258.
     static Fun_Runtime::cClass* StaticCreateClass();
     void AllocateVertexStorage(); // retail 825D7EC8
+    void CreateShaders(); // retail 825D7A50 (PROVISIONAL name)
 
     // Partial layout: only the members the debug console commands touch (total size 0x258, see RetClass).
     unsigned char m_Unknown000[0x10C];
@@ -113,6 +114,67 @@ RWS::CAttributeHandler* cProjectedDecal::MakeNew(const RWS::CAttributePacket& at
 }
 
 
+// retail 825D7A50 (PROVISIONAL name): called by the constructor 825D74A8. Creates the six projected-decal shader objects
+// (spherical/planar/hemispherical, each plus a MULTIPLICATIVE_BLEND variant) from d:\vfx\shader_projected_decal.fx into
+// +0x120..+0x134, publishes each one in a global, then builds the vertex declaration (6 TEXCOORD elements) into +0x138.
+extern void sub_825AFEE8(void* pThis, int nId, void* pPixel, void* pVertex, void* pExtra, const char* pPixelName, const char* pVertexName, const char* pFxName, void* pUnused);
+extern void* Glob_82DE4348;
+extern void* Glob_82DE434C;
+extern void* Glob_82DE4350;
+extern void* Glob_82DE4354;
+extern void* Glob_82DE4358;
+extern void* Glob_82DE435C;
+
+static void* CreateDecalShader_825D7A50(void*& rGlobal, unsigned int nVTable, const char* pDefines)
+{
+    char* p = (char*)::operator new(0x58);
+    if (!p)
+        return 0;
+    // base fields cleared inline by the constructor
+    *(unsigned int*)(p + 0x2C) = 0;
+    *(unsigned int*)(p + 0x30) = 0;
+    *(unsigned int*)(p + 0x34) = 0;
+    *(unsigned int*)(p + 0x3C) = 0;
+    rGlobal = p;
+    *(unsigned int*)(p + 0x40) = 0;
+    *(unsigned int*)(p + 0x44) = 0;
+    *(unsigned int*)(p + 0x48) = 0;
+    *(unsigned int*)(p + 0x4C) = 0;
+    *(unsigned int*)(p + 0x50) = 0;
+    *(unsigned int*)(p + 0x54) = 0;
+    *(unsigned int*)p = nVTable;
+    sub_825AFEE8(p, (int)p / 4, p + 8, p + 0x3C, p + 0x40, "d:\\vfx\\shader_projected_decal.fx", "vsSphericalDecal", "psSphericalDecal", (void*)pDefines);
+    return p;
+}
+
+void cProjectedDecal::CreateShaders()
+{
+    char* p = (char*)this;
+    *(void**)(p + 0x120) = CreateDecalShader_825D7A50(Glob_82DE4348, 0x820D9FB0, "SPHERICAL");
+    *(void**)(p + 0x124) = CreateDecalShader_825D7A50(Glob_82DE434C, 0x820D9FE0, "SPHERICAL;MULTIPLICATIVE_BLEND");
+    *(void**)(p + 0x128) = CreateDecalShader_825D7A50(Glob_82DE4350, 0x820DA010, "PLANAR");
+    *(void**)(p + 0x12C) = CreateDecalShader_825D7A50(Glob_82DE4354, 0x820DA040, "PLANAR;MULTIPLICATIVE_BLEND");
+    *(void**)(p + 0x130) = CreateDecalShader_825D7A50(Glob_82DE4358, 0x820DA070, "HEMISPHERICAL");
+    *(void**)(p + 0x134) = CreateDecalShader_825D7A50(Glob_82DE435C, 0x820DA0A0, "HEMISPHERICAL;MULTIPLICATIVE_BLEND");
+
+    D3DVERTEXELEMENT9 e[7];
+    for (int i = 0; i < 7; i++)
+    {
+        e[i].Stream = 0;
+        e[i].Method = 0;
+        e[i].UsageIndex = 0;
+        e[i].Usage = 5; // D3DDECLUSAGE_TEXCOORD
+    }
+    e[0].Offset = 0x00; e[0].Type = 0x1A23A6; e[0].UsageIndex = 0;
+    e[1].Offset = 0x10; e[1].Type = 0x1A23A6; e[1].UsageIndex = 1;
+    e[2].Offset = 0x20; e[2].Type = 0x1A2187; e[2].UsageIndex = 2;
+    e[3].Offset = 0x24; e[3].Type = 0x1A2187; e[3].UsageIndex = 3;
+    e[4].Offset = 0x28; e[4].Type = 0x1A2187; e[4].UsageIndex = 4;
+    e[5].Offset = 0x2C; e[5].Type = 0x2C83A4; e[5].UsageIndex = 5;
+    e[6].Stream = 0xFF; e[6].Offset = 0; e[6].Type = (unsigned int)-1; e[6].Usage = 0; // D3DDECL_END
+    *(void**)(p + 0x138) = D3DDevice_CreateVertexDeclaration(e);
+}
+
 // retail 825D7FD8
 void cProjectedDecal::HandleAttributes(const RWS::CAttributePacket& attr)
 {
@@ -187,4 +249,63 @@ void sub_825D81A8(void* pThis, unsigned int* pMsg)
         *(unsigned int*)(p + 0x16C) = *(unsigned int*)(p + 0x16C) - 1;
         *(unsigned int*)(p + 0x164) = nNext % *(unsigned int*)(p + 0x108);
     } while (*(unsigned int*)(p + 0x16C) != 0);
+}
+
+// retail 825D78A8: cProjectedDecal destructor body (called by DeletingDtor_825D7840; vtable 820D9E50 slot 0). Resets the vtables, clears the instance flag at 82DE4344,
+// unhooks the handler on the +0x18 sub-object, deletes the four objects at +0x120, releases the D3D resource at +0x138, frees the blocks at +0x15C / +0x160,
+// unregisters the seven console commands (+0x178 .. +0x238, stride 0x20) and runs the cNonGameBase destructor.
+extern char Vtbl_820D9E50[], Vtbl_820D9F54[], Vtbl_820D9F6C[], Vtbl_820D9F84[], Vtbl_820D9F8C[], Vtbl_820D9FA4[], Vtbl_820A1B44[];
+extern char Const_831A4680[];
+extern unsigned g_Flag_82DE4344; // retail 82DE4344
+extern void* g_pCommandProcessor_82DE25A4; // retail 82DE25A4
+extern void* sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (returns pHandler)
+extern void D3DResource_Release(void* pResource);
+extern void sub_8231FE10(void* pProcessor, void* pCommand); // retail 8231FE10 (cCommandProcessor::RemoveCommand)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock); // cMemoryBlock::Deallocate
+extern void sub_82398E60(void* pThis); // cNonGameBase::~cNonGameBase
+void Dtor_825D78A8(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)(pThis + 0x00) = Vtbl_820D9E50;
+    *(void**)(pThis + 0x20) = Vtbl_820D9F6C;
+    *(void**)(pThis + 0x18) = Vtbl_820D9F54;
+    *(void**)(pThis + 0x34) = Vtbl_820D9F84;
+    *(void**)(pThis + 0x40) = Vtbl_820D9F8C;
+    g_Flag_82DE4344 = 0;
+    *(void**)(pThis + 0x100) = Vtbl_820D9FA4;
+    sub_827101E0(pThis + 0x18, Const_831A4680);
+    void** ppObj = (void**)(pThis + 0x120);
+    for (int n = 4; n != 0; --n)
+    {
+        void** pObj = (void**)*ppObj;
+        if (pObj != 0)
+        {
+            typedef void (*tDtor)(void*, int);
+            ((tDtor)(*(void***)pObj)[0])(pObj, 1);
+        }
+        ++ppObj;
+    }
+    if (*(void**)(pThis + 0x138) != 0)
+        D3DResource_Release(*(void**)(pThis + 0x138));
+    if (*(void**)(pThis + 0x15C) != 0)
+    {
+        char block[16];
+        sub_82380BC0(block, *(void**)(pThis + 0x15C), 0);
+        sub_82380C78(block);
+    }
+    if (*(void**)(pThis + 0x160) != 0)
+    {
+        char block[16];
+        sub_82380BC0(block, *(void**)(pThis + 0x160), 2);
+        sub_82380C78(block);
+    }
+    for (int nOff = 0x238; nOff >= 0x178; nOff -= 0x20)
+    {
+        if (g_pCommandProcessor_82DE25A4 == 0)
+            break;
+        sub_8231FE10(g_pCommandProcessor_82DE25A4, pThis + nOff);
+    }
+    *(void**)(pThis + 0x100) = Vtbl_820A1B44;
+    sub_82398E60(pThis);
 }

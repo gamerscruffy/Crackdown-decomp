@@ -13,6 +13,7 @@ public:
                  int nUnknown80, int nUnknown78, int nUnknown70);
 
     virtual Fun_Runtime::cString RetDebugString(); // retail 821E7D50 (vtable 8207C8CC +0x14)
+    float RetAmount() const; // retail 821E75A8 (script name; body folded with other float getters): m_fDamage
 
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pAttacker; // +0x40 (pointer at +0x4C)
     int m_nUnknown50;                                            // +0x50

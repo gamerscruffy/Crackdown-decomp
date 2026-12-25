@@ -141,6 +141,12 @@ void cGlobalLightFactory::Free(cGlobalLight* pLight)
         m_nFreeIndex = 0;
 }
 
+// retail 825B9B30: returns the global instance
+cGlobalLightManager* cGlobalLightManager::RetGlobalLightManager()
+{
+    return g_pGlobalLightManager;
+}
+
 // retail 825B9ED0
 char cGlobalLightManager::RetTypeFlag(const char* pType)
 {
@@ -371,4 +377,134 @@ void cGlobalLight::Unknown825B9078(bool bEnable)
             return;
         reinterpret_cast<cGlobalLightManager*>(g_pLightSlots)->RemoveLight(this);
     }
+}
+
+extern void* g_pTimeOfDay; // retail 82DE4044 (declared in cDebugConsoleCommands4.cpp)
+extern void sub_825BA280(void* pManager, void* ppRenderable, void* pEntry); // retail 825BA280
+extern void sub_825BA090(void* pManager);                                   // retail 825BA090
+
+// retail 825B90F8: script "SetMode". Mode 0 hands the renderable back to the manager, mode 1 requests one
+// (only when the time of day is not strictly between the two +0x48 limits, or the colour entry has +0x34 set).
+void cGlobalLight::SetMode(char cMode)
+{
+    m_Unknown7D = (unsigned char)cMode;
+    char* pSlots = (char*)g_pLightSlots;
+    char* pEntry = 0;
+    int nSlot = m_cUnknown7C;
+    if (cMode == 0)
+    {
+        if (!m_pRenderable)
+            return;
+        if (nSlot >= 0)
+        {
+            int nCount = 0;
+            if (*(int*)(pSlots + 0x130) != 0)
+                nCount = (*(int*)(pSlots + 0x134) - *(int*)(pSlots + 0x130)) >> 2;
+            if (nSlot < nCount)
+                pEntry = *(char**)(*(int*)(pSlots + 0x130) + nSlot * 4);
+        }
+        sub_825BA280(pSlots, &m_pRenderable, pEntry);
+        return;
+    }
+    if (cMode != 1)
+        return;
+    if (nSlot >= 0)
+    {
+        int nCount = 0;
+        if (*(int*)(pSlots + 0x130) != 0)
+            nCount = (*(int*)(pSlots + 0x134) - *(int*)(pSlots + 0x130)) >> 2;
+        if (nSlot < nCount)
+            pEntry = *(char**)(*(int*)(pSlots + 0x130) + nSlot * 4);
+    }
+    char* pTod = (char*)g_pTimeOfDay;
+    bool bInside = false;
+    if (*(float*)(pTod + 0x54) < *(float*)(pTod + 0x48))
+        bInside = *(float*)(pTod + 0x48) < *(float*)(pTod + 0x58);
+    bool bRequest = !bInside || *(char*)(pEntry + 0x34) != 0;
+    if (m_pRenderable)
+        return;
+    if (bRequest)
+        sub_825BA090(pSlots);
+}
+
+// retail 825B9948: cGlobalLightManager destructor body (called by DeletingDtor_825B98E0; vtable 820D88F0 slot 0). Resets the vtables, unhooks the two
+// handlers on the +0x18 sub-object, releases the render resources, clears the light slot table, empties the vector at +0x12C and the map at +0x120.
+extern char Vtbl_820D88F0[], Vtbl_820D89F4[], Vtbl_820D8A0C[], Vtbl_820D8A24[], Vtbl_820D8A2C[], Vtbl_820D8A44[], Vtbl_820A1B44[];
+extern char Const_830C0598[], Const_830C0590[];
+extern unsigned g_Flag_82DE42A8; // retail 82DE42A8
+extern unsigned g_Flag_82DE42AC; // retail 82DE42AC
+extern void* sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (returns pHandler)
+extern void D3DResource_Release(void* pResource);
+extern void sub_826C09E8(void* p); // retail 826C09E8
+extern void sub_825BA8C8(void* pThis); // retail 825BA8C8
+extern void sub_82371930(void* pTree, void* pNode); // retail 82371930 (map node erase)
+extern void sub_825FBC28(void* pOut, void* pTree, void* pFirst); // retail 825FBC28
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock); // cMemoryBlock::Deallocate
+extern void sub_82398E60(void* pThis); // cNonGameBase::~cNonGameBase
+void Dtor_825B9948(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)(pThis + 0x00) = Vtbl_820D88F0;
+    *(void**)(pThis + 0x18) = Vtbl_820D89F4;
+    *(void**)(pThis + 0x20) = Vtbl_820D8A0C;
+    *(void**)(pThis + 0x34) = Vtbl_820D8A24;
+    *(void**)(pThis + 0x40) = Vtbl_820D8A2C;
+    *(void**)(pThis + 0x100) = Vtbl_820D8A44;
+    void* pHandler = sub_827101E0(pThis + 0x18, Const_830C0598);
+    sub_827101E0(pHandler, Const_830C0590);
+    void** pObj = *(void***)(pThis + 0x5B68);
+    if (pObj != 0)
+    {
+        typedef void (*tDtor)(void*, int);
+        ((tDtor)(*(void***)pObj)[0])(pObj, 1);
+    }
+    D3DResource_Release(*(void**)(pThis + 0x5B60));
+    D3DResource_Release(*(void**)(pThis + 0x5B64));
+    char* pSlot = pThis + 0x4360;
+    for (int n = 0x200; n != 0; --n)
+    {
+        sub_826C09E8(*(void**)pSlot);
+        pSlot += 0xC;
+    }
+    g_Flag_82DE42A8 = 0;
+    g_Flag_82DE42AC = 0;
+    sub_825BA8C8(pThis);
+    char* pVec = pThis + 0x12C;
+    char* pMap = pThis + 0x120;
+    if (*(char**)(pVec + 4) != *(char**)(pVec + 8))
+    {
+        // ORIGINAL BUG: erases (end, end), i.e. an empty range, then sets end = begin (inlined vector::clear/erase)
+        *(char**)(pVec + 8) = *(char**)(pVec + 4);
+    }
+    char* pHead = *(char**)(pMap + 4);
+    sub_82371930(pMap, *(char**)(pHead + 4));
+    pHead = *(char**)(pMap + 4);
+    *(char**)(pHead + 4) = pHead;
+    pHead = *(char**)(pMap + 4);
+    *(int*)(pMap + 8) = 0;
+    *(char**)pHead = pHead;
+    pHead = *(char**)(pMap + 4);
+    *(char**)(pHead + 8) = pHead;
+    if (*(void**)(pVec + 4) != 0)
+    {
+        char block[16];
+        sub_82380BC0(block, *(void**)(pVec + 4), 0);
+        sub_82380C78(block);
+    }
+    *(void**)(pVec + 4) = 0;
+    *(void**)(pVec + 8) = 0;
+    *(void**)(pVec + 12) = 0;
+    char tmp[16];
+    sub_825FBC28(tmp, pMap, **(char***)(pMap + 4));
+    if (*(void**)(pMap + 4) != 0)
+    {
+        char block[16];
+        sub_82380BC0(block, *(void**)(pMap + 4), 0);
+        sub_82380C78(block);
+    }
+    *(void**)(pMap + 4) = 0;
+    *(int*)(pMap + 8) = 0;
+    *(void**)(pThis + 0x100) = Vtbl_820A1B44;
+    sub_82398E60(pThis);
 }

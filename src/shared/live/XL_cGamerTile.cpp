@@ -16,6 +16,35 @@ template class cSingleton<cGamerTile>; // retail 82458DF8
 
 } // namespace Live
 
+extern char Vtbl_820ACB44[]; // retail 820ACB44
+extern char Vtbl_820ACB48[]; // retail 820ACB48
+extern char Vtbl_820AC9CC[]; // retail 820AC9CC (cUpdate)
+extern char Vtbl_820E5958[]; // retail 820E5958
+extern void RefList_Destroy_824474C0(void* pList);   // retail 824474C0
+extern void ContainerClear_82447028(void* pContainer); // retail 82447028
+
+// retail 8243A230: cGamerTile destructor body (PROVISIONAL free-function form; symbol name kept so DeletingDtor_8243A1C8 links).
+// Frees the result buffer at +0x30, clears the ref list at +0x20 and unregisters the two embedded cUpdate objects (+0x0C, +0x04).
+void Dtor_8243A230(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_820ACB44;
+    *(char**)(p + 4) = Vtbl_820ACB48;
+    if (*(void**)(p + 0x30) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(p + 0x30), (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+        *(int*)(p + 0x30) = 0;
+    }
+    RefList_Destroy_824474C0(p + 0x20);
+    *(char**)(p + 0xC) = Vtbl_820AC9CC;
+    Live::cUpdateManager::Instance().Remove((Live::cUpdate*)(p + 0xC));
+    ContainerClear_82447028(p + 0x10);
+    *(char**)(p + 4) = Vtbl_820AC9CC;
+    Live::cUpdateManager::Instance().Remove((Live::cUpdate*)(p + 4));
+    *(char**)p = Vtbl_820E5958;
+}
+
 #include "fundamental/Memory.h"
 extern void* XL_SingletonInstance_82458CB8();
 extern void sub_82299000(const wchar_t* pMsg);                                  // debug trace
@@ -127,7 +156,7 @@ void cGamerTile_EndGetGameTileId(char* pThis)
 
 extern int sub_82418938(void* pThis);     // sign-in state
 extern unsigned char g_bUnknown82DE294E;
-extern void sub_8243A470(char* pThis);
+extern void cGamerTile_ServiceQueue_8243A470(char* pThis);
 extern void sub_8243A738(char* pThis);
 
 // retail 8243A2D8 (PROVISIONAL name): per-frame tick of the game-tile-id request, secondary-base this (+4).
@@ -144,7 +173,7 @@ void cGamerTile_Tick_8243A2D8(char* pSecondary)
     switch (nState)
     {
     case 0:
-        sub_8243A470(pThis);
+        cGamerTile_ServiceQueue_8243A470(pThis);
         return;
     case 1:
         cGamerTile_BeginGetGameTileId(pThis);
@@ -181,6 +210,48 @@ void cGamerTile_Tick_8243A2D8(char* pSecondary)
     case 4:
         cGamerTile_EndGetGameTileId(pThis);
         return;
+    }
+}
+
+// retail 8243A470 (PROVISIONAL name): state 0 of the tick. Drains the pending request list (+0x20): each request's key
+// (64-bit at +8) is looked up in the key map (+0x10, head node +0x14); an entry found is stamped with the current
+// counter (+0x20), notified through vslot 1 of its owner (+0x14) and the request erased. A request without an entry
+// ends the drain with state 1.
+void cGamerTile_ServiceQueue_8243A470(char* pThis)
+{
+    while (*(int*)(pThis + 0x28) != 0)
+    {
+        char* pHead = *(char**)(pThis + 0x14);
+        char* pReq = *(char**)(*(char**)(pThis + 0x24) + 4);
+        unsigned long long nKey = *(unsigned long long*)(pReq + 8);
+        char* pFound = pHead;
+        char* pNode = *(char**)(pHead + 4);
+        while (*(unsigned char*)(pNode + 0x29) == 0)
+        {
+            if (*(unsigned long long*)(pNode + 0x10) < nKey)
+            {
+                pNode = *(char**)(pNode + 8);
+            }
+            else
+            {
+                pFound = pNode;
+                pNode = *(char**)pNode;
+            }
+        }
+        if (pHead == pFound || nKey < *(unsigned long long*)(pFound + 0x10))
+            pFound = pHead;
+        if (*(char**)(pThis + 0x14) == pFound)
+        {
+            *(int*)(pThis + 8) = 1;
+            return;
+        }
+        long long nNow;
+        sub_827438A0(&nNow);
+        *(long long*)(pFound + 0x20) = nNow;
+        char* pOwner = *(char**)(*(char**)(*(char**)(pThis + 0x24) + 4) + 0x14);
+        (*(void (**)(char*, char*))(*(char**)pOwner + 4))(pOwner, pFound + 0x18);
+        char tmp[8];
+        RefList_Erase_82447568(tmp, pThis + 0x20, *(int*)(*(char**)(pThis + 0x24) + 4));
     }
 }
 

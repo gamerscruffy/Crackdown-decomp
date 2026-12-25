@@ -481,7 +481,7 @@ void AI_MAO_Destruct_82AA90C8(char* pThis)
     sub_82AA0DC0(pThis);
 }
 
-extern void* sub_82A99598(); // PROVISIONAL: the core's per-session asset table (list at +0x28, count at +0x30)
+extern void* sub_82A99598(void* pCore); // PROVISIONAL: the core's per-session asset table (list at +0x28, count at +0x30)
 extern unsigned sub_82AC3D40(const char* pStr); // strlen
 extern int sub_82A9ECD0(const char* pName, int nKey);
 extern void sub_82AA83F8(void* pThis, int pAsset); // "ALLOCATION Failed for CMassiveAdObjectTexture.  MAO: %s"
@@ -489,8 +489,7 @@ extern void sub_82AA83F8(void* pThis, int pAsset); // "ALLOCATION Failed for CMa
 // retail 82AA9580 - PROVISIONAL name: state handler; walks the core's asset table and creates textures for assets not yet present
 void AI_MAO_StateBuildTextures_82AA9580(char* pThis)
 {
-    sub_82A99228();
-    char* pTable = (char*)sub_82A99598();
+    char* pTable = (char*)sub_82A99598(sub_82A99228());
     *(char**)(pThis + 0x18) = pTable;
     if (pTable != 0)
     {
@@ -515,8 +514,7 @@ extern void sub_82AA8908(void* pThis, int pAsset); // "ALLOCATION Failed for CMa
 // retail 82AA9630 - PROVISIONAL name: state handler; walks the core's asset table and creates Audio objects for assets not yet present
 void AI_MAO_StateBuildAudio_82AA9630(char* pThis)
 {
-    sub_82A99228();
-    char* pTable = (char*)sub_82A99598();
+    char* pTable = (char*)sub_82A99598(sub_82A99228());
     *(char**)(pThis + 0x18) = pTable;
     if (pTable != 0)
     {
@@ -541,8 +539,7 @@ extern void sub_82AA8C50(void* pThis, int pAsset); // "ALLOCATION Failed for CMa
 // retail 82AA96E0 - PROVISIONAL name: state handler; walks the core's asset table and creates Video objects for assets not yet present
 void AI_MAO_StateBuildVideo_82AA96E0(char* pThis)
 {
-    sub_82A99228();
-    char* pTable = (char*)sub_82A99598();
+    char* pTable = (char*)sub_82A99598(sub_82A99228());
     *(char**)(pThis + 0x18) = pTable;
     if (pTable != 0)
     {
@@ -567,8 +564,7 @@ extern void sub_82AA9160(void* pThis, int pAsset); // "ALLOCATION Failed for CMa
 // retail 82AA9790 - PROVISIONAL name: state handler; walks the core's asset table and creates Model objects for assets not yet present
 void AI_MAO_StateBuildModel_82AA9790(char* pThis)
 {
-    sub_82A99228();
-    char* pTable = (char*)sub_82A99598();
+    char* pTable = (char*)sub_82A99598(sub_82A99228());
     *(char**)(pThis + 0x18) = pTable;
     if (pTable != 0)
     {
@@ -593,11 +589,9 @@ extern long long AI_CZone_MoveSubscribersToMAO_82A9E950(char* pThis, void** pMAO
 // retail 82AA0EB0 - PROVISIONAL name: hand the subscribers named like this MAO (+0x14) to pMAO
 void AI_MAO_MoveSubscribers_82AA0EB0(char* pThis, void** pMAO)
 {
-    sub_82A99228();
-    if (sub_82A99598() != 0)
+    if (sub_82A99598(sub_82A99228()) != 0)
     {
-        sub_82A99228();
-        char* pTable = (char*)sub_82A99598();
+        char* pTable = (char*)sub_82A99598(sub_82A99228());
         AI_CZone_MoveSubscribersToMAO_82A9E950(pTable, pMAO, *(const char**)(pThis + 0x14));
     }
 }
@@ -1388,11 +1382,9 @@ void AI_MAOSubscriber_DestructBody_82A9ACF8(int* pThis)
     char* pMao = (char*)pThis[2];
     if (pMao == 0) {
         if (sub_82A99228() != 0) {
-            sub_82A99228();
-            if (sub_82A99598() != 0) {
+            if (sub_82A99598(sub_82A99228()) != 0) {
                 sub_8294EF18(5, (int)Glob_8205FE68, Glob_8205FECC);
-                sub_82A99228();
-                char* pSession = (char*)sub_82A99598();
+                char* pSession = (char*)sub_82A99598(sub_82A99228());
                 AI_CZone_RemoveSubscriber_82A9E030(pSession, (unsigned)pThis);
             }
         }
@@ -1555,8 +1547,7 @@ int* AI_MAOSubscriber_Construct_82A9ABB0(int* pThis, const char* pName)
     {
         sub_82AB6918(pBuf, pName, nLen);
         memset(pThis + 5, 0, 0x14);
-        sub_82A99228();
-        char* pSession = (char*)sub_82A99598();
+        char* pSession = (char*)sub_82A99598(sub_82A99228());
         if (pSession == 0)
         {
             pThis[3] = -191;
@@ -1567,8 +1558,7 @@ int* AI_MAOSubscriber_Construct_82A9ABB0(int* pThis, const char* pName)
             (*(void (**)(char*, int*))(*(int*)pMao + 0x1C))(pMao, pThis);
         else
         {
-            sub_82A99228();
-            AI_CZone_AddSubscriber_82A9DFB0((char*)sub_82A99598(), (unsigned)pThis);
+            AI_CZone_AddSubscriber_82A9DFB0((char*)sub_82A99598(sub_82A99228()), (unsigned)pThis);
         }
         nLevel = 5;
         pFmt = Glob_8205FEAC;
@@ -1729,8 +1719,7 @@ char* AI_CMassiveAsset_Construct_82AA0C78(char* pThis, const char* pName, int nI
             sub_82AB6918(pCopy, pName, nLen);
             if (pSession == 0)
             {
-                sub_82A99228();
-                *(void**)(pThis + 0x18) = (void*)sub_82A99598();
+                *(void**)(pThis + 0x18) = (void*)sub_82A99598(sub_82A99228());
             }
             sub_8294EF18(5, *(int*)(pThis + 0xC), Glob_82061358, pName);
         }

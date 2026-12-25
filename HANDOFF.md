@@ -1,8 +1,8 @@
-# HANDOFF (S207 wrap-up)
-Status: work/build_s207b.txt = 15976 match / 5813 diff; functions.csv 14717 matched / 6095 functional / 19688 todo.
-Recipe: python work/nbr2.py LO HI (bare hex, only lists 12 B fns) -> tools/dis.py -> write in owner file -> compile_one.py -> work/reg.py ADDR=Name -> ONE runbuild.py --all --update > work/build_X.txt.
-Done S207: RetScriptTypeRegistration (work/add_rstr.py file Class Addr Global) for cWeapon, cLift, cGangManager, cGlobalLight(Manager), cAmbientVFXManager, cScriptManager, cPopulationManager, cStaticTree; cCallBackManager RetClass/IsA; AudioPlatform console toggles (A_Reflections..A_Obs); cVehicle/cVehicleController small accessors.
-Open: every RetClass/IsA pair diffs 84/108 B because retail IsA reads a constant pair at 82BAAC1C (see .trail learning on cClass.h); a match there would flip dozens of functions. Best attempt reached 96 B.
-Open: cAudioSystemProfile/cVoAProfile/cPoSProfile 12 B getters (82DE4044, 830CC9D4, 830CCA18) unconfirmed; 82258610 (A_ObsLev, swscanf) todo; the 12 B family is mostly exhausted (rest unevidenced, see docs/BLOCKED.md).
-Next family: small functions in owner-evidenced classes via tools/todo.py ranges (size <=100); skip VMX/float, thunks, lazy statics, Xui/std/D3D.
+# HANDOFF (S208 wrap-up)
+Status: work/build_X.txt green = 16318 match / 6186 diff; functions.csv 15067 matched / 6474 functional / 18959 todo.
+Done S208: batches 42-64 (accessors, dtors, agent virtuals, console handlers, gap-row classes, new XUIFE_* owner files); core migrate-only files reverted to HEAD.
+Recipes (work/): conreg, extscan*, externaudit, vtv*, ctorscan/vt4/vtfind, gap_scan (gaps.txt); XUIFE: ctor-bounded address blocks + assert-path strings. Then compile_one.py -> reg.py ADDR=Name -> ONE runbuild.py --all --update.
+Open: 8258C018 and 8254C1B8 were matched, now functional (re-match); 824637D8 signature differs between cNetPlayerSession.cpp and cNetProp.cpp; sub_824F2E38 arity (FillBossInfo vs cBossInfo::IsDead); g_f82BAA498 undefined (widescreen).
+Open: XUIFE_S_WC_cWarChest owner evidence weak; cTargetDebugManager modelled as 4 B. Batch 65 (remaining XUIFE blocks) was stopped unfinished.
+Next family: remaining XUIFE blocks (cScreenList, cPause, CharacterProfile, Map, IslandSet), then small owner-evidenced functions via tools/todo.py.
 Migrate-only files get no new functions (docs/MIGRATE_ONLY.txt).

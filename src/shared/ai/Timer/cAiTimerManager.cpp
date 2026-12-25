@@ -186,6 +186,13 @@ void cAiTimerManager::DeleteTimer(unsigned int nTimer)
 }
 #pragma optimize("", on)
 
+// retail 82172AC0 (no .pdata)
+void cAiTimerManager::OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole)
+{
+    ++m_Unknown4A;
+    m_Unknown38 += m_Timers.size();
+}
+
 // retail 82144D70 (no .pdata)
 const Fun_Runtime::cClass& cAiTimerManager::RetClass() const
 {

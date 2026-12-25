@@ -493,3 +493,25 @@ void cRaceMission::SetTimeOut(float fTime)
 {
     *reinterpret_cast<float*>(reinterpret_cast<unsigned char*>(this) + 0x114) = fTime;
 }
+
+// retail 822076D8 PROVISIONAL name: walks the list headed by the sentinel at +0xE0 (node +0 = next, value at +8) and returns the address
+// of the first value whose word at +0xC is non-null, is not 0x20 (a null object with the +0x20 adjustment) and equals pOwner + 0x20
+// (0 when pOwner is null); 0 when there is no match.
+int* cRaceMission::Unknown822076D8(char* pOwner)
+{
+    int* pSentinel = *reinterpret_cast<int**>(reinterpret_cast<char*>(this) + 0xE0);
+    int* pNode = reinterpret_cast<int*>(*pSentinel);
+    while (pNode != pSentinel)
+    {
+        int* pValue = pNode + 2;
+        int nObject = pValue[3];
+        if (nObject != 0 && nObject - 0x20 != 0)
+        {
+            int nWanted = pOwner != 0 ? reinterpret_cast<int>(pOwner) + 0x20 : 0;
+            if (nObject == nWanted)
+                return pValue;
+        }
+        pNode = reinterpret_cast<int*>(*pNode);
+    }
+    return 0;
+}

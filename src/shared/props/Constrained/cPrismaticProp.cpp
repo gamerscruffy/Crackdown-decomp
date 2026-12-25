@@ -535,6 +535,64 @@ void cPrismaticProp::ExposeMethods_825236B8(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DEA8::IsInSpawnDoorState)));
 }
 
+// retail 825238C8..82523A58 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820C10C4[]; // retail 820C10C4
+extern char Vtbl_820C10D8[]; // retail 820C10D8
+extern char Vtbl_820C10EC[]; // retail 820C10EC
+extern char Vtbl_820C1100[]; // retail 820C1100
+extern char Vtbl_820C1948[]; // retail 820C1948
+extern char Vtbl_820C1114[]; // retail 820C1114
+struct sPrismaticDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sPrismaticDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_825238C8() // retail 825238C8
+{
+    static sPrismaticDescriptor s_Desc((void*)Vtbl_820C10C4);
+    return &s_Desc;
+}
+
+void* sub_82523918() // retail 82523918
+{
+    static sPrismaticDescriptor s_Desc((void*)Vtbl_820C10D8);
+    return &s_Desc;
+}
+
+void* sub_82523968() // retail 82523968
+{
+    static sPrismaticDescriptor s_Desc((void*)Vtbl_820C10EC);
+    return &s_Desc;
+}
+
+void* sub_825239B8() // retail 825239B8
+{
+    static sPrismaticDescriptor s_Desc((void*)Vtbl_820C1100);
+    return &s_Desc;
+}
+
+void* sub_82523A08() // retail 82523A08
+{
+    static sPrismaticDescriptor s_Desc((void*)Vtbl_820C1948);
+    return &s_Desc;
+}
+
+void* sub_82523A58() // retail 82523A58
+{
+    static sPrismaticDescriptor s_Desc((void*)Vtbl_820C1114);
+    return &s_Desc;
+}
+
+extern void sub_82525090(void* pThis); // retail 82525090
+
+// retail 82525408 (PROVISIONAL name): callback taking the +0x840 field address of a prismatic prop: runs 82525090 on the prop (null stays null).
+void cPrismaticProp_Callback82525408(void* pThis, char* pField)
+{
+    sub_82525090(pField ? pField - 0x840 : 0);
+}
+
 // retail 82525420 (PROVISIONAL name): callback taking the +0x840 field address of a prismatic prop: sets motion type 1 and, when flag 0xBB&1 is set, calls virtual 0xC.
 void cPrismaticProp_Callback82525420(void* pThis, char* pField)
 {
@@ -545,6 +603,72 @@ void cPrismaticProp_Callback82525420(void* pThis, char* pField)
     {
         typedef void (*tVirtualC)(void* pThis, char* pField);
         (*reinterpret_cast<tVirtualC**>(pThis))[0xc / 4](pThis, pField);
+    }
+}
+
+// retail 825254A8 (PROVISIONAL name): callback taking the +0x840 field address: ApplyScaledOffset on the prop (null stays null).
+void cPrismaticProp_Callback825254A8(void* pThis, char* pField)
+{
+    reinterpret_cast<cPrismaticProp*>(pField ? pField - 0x840 : 0)->ApplyScaledOffset();
+}
+
+// retail 82525678 (PROVISIONAL name): callback taking the +0x840 field address: virtual 0x488, then virtual 0x480 with the vec at +0x860.
+void cPrismaticProp_Callback82525678(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn0)(void*);
+    typedef void (*tFn1)(void*, void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x488 / 4](pProp);
+    (*reinterpret_cast<tFn1**>(pProp))[0x480 / 4](pProp, pProp + 0x860);
+}
+
+// retail 825256D8 (PROVISIONAL name): callback taking the +0x840 field address: virtual 0x484, then virtual 0x48C.
+void cPrismaticProp_Callback825256D8(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn0)(void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x484 / 4](pProp);
+    (*reinterpret_cast<tFn0**>(pProp))[0x48C / 4](pProp);
+}
+
+// retail 82525838 (PROVISIONAL name): callback taking the +0x840 field address: tail-calls virtual 0x488.
+void cPrismaticProp_Callback82525838(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn0)(void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x488 / 4](pProp);
+}
+
+// retail 82525858 (PROVISIONAL name): as 82525838 but virtual 0x48C.
+void cPrismaticProp_Callback82525858(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn0)(void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x48C / 4](pProp);
+}
+
+// retail 82525878 (PROVISIONAL name): callback taking the +0x840 field address: sets motion type 2, runs virtual 0x46C, virtual 0x28C(0xB, 1, 1),
+// then re-registers the physics body returned by virtual 0x260 (flush/attach with the member at +0x638, add to the world at 82DE3EEC).
+void cPrismaticProp_Callback82525878(void* pThis, char* pField)
+{
+    cProp* pProp = reinterpret_cast<cProp*>(pField ? pField - 0x840 : 0);
+    pProp->SetMotionType(2);
+    typedef void (*tFn0)(void*);
+    typedef void (*tFn3)(void*, int, int, int);
+    typedef void* (*tFnRet)(void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x46C / 4](pProp);
+    (*reinterpret_cast<tFn3**>(pProp))[0x28C / 4](pProp, 0xB, 1, 1);
+    void* pBody = (*reinterpret_cast<tFnRet**>(pProp))[0x260 / 4](pProp);
+    if (pBody != 0)
+    {
+        sub_82987B18(pBody);
+        char* pMember = reinterpret_cast<char*>(pProp) + 0x638;
+        sub_8298B348(pBody, pMember);
+        char buf[0x30];
+        sub_82981920(buf, g_pUnknown82DE3EEC, pBody);
+        sub_82981678(g_pUnknown82DE3EEC, pBody, 1);
+        sub_8298B688(pBody, pMember);
+        sub_82987B38(pBody);
     }
 }
 

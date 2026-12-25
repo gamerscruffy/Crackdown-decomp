@@ -13,6 +13,8 @@
 #include "gameobjectmanager/cGameBase.h"
 #include "gameobjectmanager/cNonGameBase.h"
 #include <stdarg.h>
+class cSkillSet;
+class cVirtualCamera;
 
 // The two GDb output helpers below belong next to GDb::ConsoleOutput (cConsole.cpp); they live here only
 // until that file is extended (PROVISIONAL placement and names).
@@ -47,7 +49,7 @@ namespace GDb
 
 // Not yet decompiled callees (PROVISIONAL names = retail addresses).
 void* sub_8224F1C0();                         // returns the camera system object
-void sub_8228B440(class cVirtualCamera* pCameras, int nMode); // selects camera mode nMode
+void sub_8228B440(cVirtualCamera* pThis, int nValue); // selects camera mode nMode
 void sub_8228A828();
 void sub_82284A90(void* pObject, const char* pAnimName);
 void sub_82295710();
@@ -108,7 +110,7 @@ void ConsoleCmd_attogocam(void* /*pObject*/, wchar_t* /*pArgs*/)
 }
 
 extern void sub_82543DB0(void* pSkills, int nSkill, int nLevel, int nFlag);
-extern int sub_82544950(void* pSkills, int nSkill);
+extern char sub_82544950(cSkillSet* pThis, int nSkill);
 extern unsigned char Glob_82BA84E8[]; // per-skill default level table (PROVISIONAL name)
 
 // retail 825087A8: PROVISIONAL console helper shared by the per-skill level commands. Parses a level (1..5) from pArgs and
@@ -132,7 +134,7 @@ void ConsoleSetSkillLevel_825087A8(wchar_t* pArgs, char* pOwner, int nSkill, con
                     sub_82543DB0(((char* (*)(char*))(*(int**)pPlayer)[0x4C4 / 4])(pPlayer), nSkill, (signed char)nLevel, 1);
                     nField = *(int*)(pOwner + 0x124);
                     pPlayer = nField != 0 ? (char*)(nField - 0x20) : (char*)0;
-                    int nNow = sub_82544950(((char* (*)(char*))(*(int**)pPlayer)[0x4C4 / 4])(pPlayer), nSkill);
+                    int nNow = sub_82544950((cSkillSet*)((char* (*)(char*))(*(int**)pPlayer)[0x4C4 / 4])(pPlayer), nSkill);
                     GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), L"%s Skill is now %d", pName, (signed char)nNow);
                 }
             }

@@ -55,6 +55,18 @@ const char* cTimeOfDay::RetName() const
     return "cTimeOfDay";
 }
 
+// retail 822642F8 (script "RetPhase")
+float cTimeOfDay::RetPhase() const
+{
+    return m_fPhase;
+}
+
+// retail 823A41A0 (script "IsNightTime")
+bool cTimeOfDay::IsNightTime() const
+{
+    return !(m_fPhase > m_fDawn && m_fPhase < m_fDusk);
+}
+
 // retail 82B38B30: static initialiser caching the class descriptor in 830C05A0 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cTODNotification = cTODNotification::StaticCreateClass();
 
@@ -446,7 +458,55 @@ void cTimeOfDay::Unknown82565230()
     *((unsigned char*)this + 0x50) = 1;
 }
 
+// retail 82565018 (no .pdata)
+const Fun_Runtime::cClass& cTODNotification::RetClass() const
+{
+    return *g_pClass_cTODNotification;
+}
+
+// retail 82565028
+bool cTODNotification::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTODNotification->IsA(testClass);
+}
+
+// retail 82565098 (no .pdata)
+const cScriptTypeRegistration* cTODNotification::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
+// retail 825650A8 (PROVISIONAL name)
+unsigned int cTODNotification::RetID() const
+{
+    return m_nID;
+}
+
+// retail 825650B0 (PROVISIONAL name)
+unsigned int cTODNotification::RetUnknown1C() const
+{
+    return m_nUnknown1C;
+}
+
+// retail 825650B8 (PROVISIONAL name)
+bool cTODNotification::RetUnknown28() const
+{
+    return m_bUnknown28;
+}
+
+// retail 825650C8 (no .pdata)
+const Fun_Runtime::cClass& cTimeOfDay::RetClass() const
+{
+    return *g_pClass_cTimeOfDay;
+}
+
 bool cTimeOfDay::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cTimeOfDay->IsA(testClass);
+}
+
+// retail 822642E8
+cTimeOfDay* cTimeOfDay::RetTimeOfDayManager()
+{
+    return static_cast<cTimeOfDay*>(g_pTimeOfDay);
 }

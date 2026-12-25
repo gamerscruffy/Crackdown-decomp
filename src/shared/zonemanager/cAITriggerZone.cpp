@@ -27,6 +27,8 @@ public:
     Fun_Runtime::Vec3 Unknown8269ECD8() const; // retail 8269ECD8 PROVISIONAL name: the position (+0x80..+0x88) with w = 1
     static const char* Unknown8269ED40(); // retail 8269ED40 PROVISIONAL name: the cached class descriptor's name
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A0550 (script name)
+    void* RetNumObjectsInTriggerZone(); // retail 826A04D8 (script name): tail-calls vslot 0x20 of the volume at +0xA4 (0 when unset)
+    void* RetObjectInTriggerZone(int nIndex) const; // retail 826A0500 (script name): tail-calls vslot 0x24 of the volume at +0xA4 (0 when unset)
 };
 
 Fun_Runtime::cClass* cAITriggerZone::StaticCreateClass()
@@ -233,3 +235,24 @@ void* cAITriggerZone::Unknown826A0528()
     typedef void* (*tSlot)(void*);
     return (*reinterpret_cast<tSlot**>(pObj))[0x1C / 4](pObj);
 }
+
+// retail 826A04D8 (script name)
+void* cAITriggerZone::RetNumObjectsInTriggerZone()
+{
+    void* pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0xA4);
+    if (pObj == 0)
+        return 0;
+    typedef void* (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x20 / 4](pObj);
+}
+
+// retail 826A0500 (script name)
+void* cAITriggerZone::RetObjectInTriggerZone(int nIndex) const
+{
+    void* pObj = *reinterpret_cast<void* const*>(reinterpret_cast<const char*>(this) + 0xA4);
+    if (pObj == 0)
+        return 0;
+    typedef void* (*tSlot)(void*, int);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x24 / 4](pObj, nIndex);
+}
+

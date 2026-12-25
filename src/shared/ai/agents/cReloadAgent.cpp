@@ -78,7 +78,7 @@ char* AI_cReloadAgent_Hash_8218A798(char* pThis)
 
 extern char* sub_82A11B20(void* pOwner, void* pTypeKey); // find/create component by type key
 extern void sub_8213E580(void* p);
-extern char sub_822B7408(char* pBrain);
+extern bool sub_822B7408(char* p);
 extern char g_AIComponentKey_82DED2DC[];
 extern void* g_pClass_8306BC78;
 
@@ -156,4 +156,31 @@ void sub_821910A8(char* pThis)
 const char* cReloadAgent_RetName_8219A2B0(void* pThis)
 {
     return "ReloadAgent";
+}
+
+// retail 8219A2C0 (no .pdata) - PROVISIONAL name: state-checksum virtual shared (folded) with cProtectAgent. Bumps the counter at +0x4A by 5 and
+// accumulates the state into the double at +0x38.
+void cReloadAgent_Checksum_8219A2C0(char* pThis)
+{
+    unsigned char b78 = (unsigned char)pThis[0x78];
+    unsigned char b70 = (unsigned char)pThis[0x70];
+    *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 5;
+    *(double*)(pThis + 0x38) = (double)b78 + (double)b70 + *(float*)(pThis + 0x7C) + *(float*)(pThis + 0x6C) + *(float*)(pThis + 0x68)
+                               + *(double*)(pThis + 0x38);
+}
+
+extern unsigned char* g_pUnknown82DE2368; // retail 82DE2368
+extern float g_f820EDE04;                 // retail 820EDE04 (scale for the 15-bit random value)
+
+// retail 8219A318 (no .pdata) - PROVISIONAL name: clears +0x78 and picks a random float for +0x7C from the global LCG at 82DE2368+0x23C
+// (seed = seed * 0x41C64E6D + 0x3039; uses bits 16..30), also zeroing the word at +0x240.
+void cReloadAgent_PickRandom_8219A318(char* pThis)
+{
+    pThis[0x78] = 0;
+    unsigned char* pG = g_pUnknown82DE2368;
+    unsigned int nSeed = *(unsigned int*)(pG + 0x23C);
+    *(unsigned int*)(pG + 0x240) = 0;
+    nSeed = nSeed * 0x41C64E6D + 0x3039;
+    *(unsigned int*)(pG + 0x23C) = nSeed;
+    *(float*)(pThis + 0x7C) = (float)((nSeed >> 16) & 0x7FFF) * g_f820EDE04;
 }

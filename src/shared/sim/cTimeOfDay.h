@@ -13,6 +13,7 @@
 // A scripted time-of-day event, kept in cTimeOfDay's set ordered by time (0x2C bytes).
 namespace SaveGame { class cSaveStream; class cLoadStream; }
 
+class cScriptTypeRegistration;
 class cTODNotification : public cScriptHost
 {
 public:
@@ -21,6 +22,13 @@ public:
 
     cTODNotification(unsigned int nUnknown1C, float fTime, bool bUnknown28); // retail 82565B00
 
+    const Fun_Runtime::cClass& RetClass() const; // retail 82565018 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82565028 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82565098 (non-virtual here; PROVISIONAL slot)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C639E8 PROVISIONAL name. Declared only.
+    unsigned int RetID() const; // retail 825650A8 PROVISIONAL name: returns m_nID
+    unsigned int RetUnknown1C() const; // retail 825650B0 PROVISIONAL name: returns m_nUnknown1C
+    bool RetUnknown28() const; // retail 825650B8 PROVISIONAL name: returns m_bUnknown28
     bool operator<(const cTODNotification& rhs) const { return m_fTime < rhs.m_fTime; }
     bool Load(SaveGame::cLoadStream& stream); // retail 825671F8 PROVISIONAL name (reads m_fTime + m_nID; stream Read result returned)
     void Save(SaveGame::cSaveStream& stream) const; // retail 82567210 PROVISIONAL name (writes m_fTime + m_nID)
@@ -36,6 +44,7 @@ class cTimeOfDay
 {
 public:
     void Unknown82565230(); // retail 82565230 PROVISIONAL name: sets the byte at +0x50
+    const Fun_Runtime::cClass& RetClass() const; // retail 825650C8 (non-virtual here)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825650D8 (non-virtual here)
     const char* RetName() const; // retail 825651B0 (non-virtual here: the base chain is unmodelled)
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825651C0 (non-virtual here)
@@ -52,6 +61,9 @@ public:
     void Unknown82566E18(float fDelta);                                      // retail 82566E18 PROVISIONAL name
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825665D8 (non-virtual here: the base chain is unmodelled)
     void Unknown82565218(bool bValue); // retail 82565218 PROVISIONAL name: stores (bValue == 0) at +0x50
+    static cTimeOfDay* RetTimeOfDayManager(); // retail 822642E8 (script)
+    float RetPhase() const; // retail 822642F8 (script name; body folded with other classes' float getters): m_fPhase
+    bool IsNightTime() const; // retail 823A41A0 (script name): not (dawn < phase < dusk)
     bool Unknown82565240() const; // retail 82565240 PROVISIONAL name: byte at +0x50 == 0
     void OnDawn(); // retail 82566E28 PROVISIONAL name, declared only
     void OnDusk(); // retail 82566F20 PROVISIONAL name, declared only

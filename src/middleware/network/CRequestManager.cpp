@@ -586,12 +586,12 @@ void CRequest::AppendFloat(float fValue, int bPrepend)
         Prepend(&fLocal, 4);
 }
 
-extern char sub_82A9B7E0(CRequest* pThis, int nPos);   // retail peek byte, todo
+extern unsigned char sub_82A9B7E0(char* pThis);   // retail ReadU8 (defined in CRequest.cpp)
 
 // retail 82A9C488
 bool CRequest::ConsumeEndMarker()
 {
-    char cVal = sub_82A9B7E0(this, m_nUnknown20);
+    char cVal = (char)sub_82A9B7E0((char*)this);
     Remove(m_nUnknown20, 1);  // r4 not set in retail (stale)
     return cVal == 3;
 }

@@ -15,6 +15,8 @@ public:
     // Out of line in retail (cPainVocalEvent and 8 more callers call it).
     __declspec(noinline) cSoundEvent(int nType, cScriptHost* pSource, float fVolume); // retail 82140718
 
+    float RetVolume() const; // retail 821E37A8 (script name; body folded with other float getters): m_fVolume
+
     // +0x04 retail 82140780 (no .pdata)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
     // +0x0C retail 821E7218 (not decompiled)

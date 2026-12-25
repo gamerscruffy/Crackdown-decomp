@@ -15,6 +15,9 @@ public:
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82165E00 (non-virtual here)
     // retail 82168238. Builds the class descriptor on first use: class ID 1011, size 0x440.
     static Fun_Runtime::cClass* StaticCreateClass();
+    bool HasTraversalID(int nID) const; // retail 821443D8 (script)
+    bool Success(); // retail 821443F0 (script)
+    unsigned char RetNumResultPositions(); // retail 82144408 (script)
     void RetID(int* pOut) const; // retail 82165E80 (script; hidden return pointer)
     void SetStartingPosition(Fun_Runtime::Vec3 vPos); // retail 82165E98 (script)
     void SetCenterPosition(Fun_Runtime::Vec3 vPos); // retail 82165EC0 (script)
@@ -25,6 +28,7 @@ public:
     bool AddThreatPosition(Fun_Runtime::Vec3 vPos); // retail 82168BF8 (script)
     bool AddIdealPosition(Fun_Runtime::Vec3 vPos); // retail 82169010 (script)
     bool AddDefaultPosition(Fun_Runtime::Vec3 vPos); // retail 82169080 (script)
+    bool AddRooftopPosition(int nIndex); // retail 821690F0 (script)
     void SetNumResultPositions(int nNum); // retail 82165E90 (script)
     void SetRadius(float fRadius); // retail 82165EE8 (script)
     void SetResultPositionsRadius(float fRadius); // retail 82165EF0 (script)
@@ -33,6 +37,10 @@ public:
     void SetTestArms(bool bTest); // retail 82165F08 (script)
     void SetTestHead(bool bTest); // retail 82165F10 (script)
     void SetLockResultPositions(bool bLock); // retail 82165F18 (script)
+    bool AddViewPosition(Fun_Runtime::Vec3 vPos); // retail 82168C68 (script)
+    bool AddViewRooftopPosition(int nIndex); // retail 82168D18 (script)
+    bool AddInvalidPosition(Fun_Runtime::Vec3 vPos, float fRadius); // retail 82168DA8 (script)
+    bool AddTargetPosition(Fun_Runtime::Vec3 vPos, void* pTargetNode, unsigned char b0, unsigned char b1, unsigned char b2, unsigned char b3); // retail 82168E50 (script)
     void Unknown82165F20(void* pTarget); // retail 82165F20 PROVISIONAL name: re-points the safe pointer at +0x2C to pTarget+0x20 (null stays null)
 };
 
@@ -141,6 +149,24 @@ void cTraversalParams::SetLockResultPositions(bool bLock)
     *reinterpret_cast<bool*>(reinterpret_cast<unsigned char*>(this) + 0x421) = bLock;
 }
 
+// retail 821443D8: script "HasTraversalID". The traversal ID lives at +0xFC.
+bool cTraversalParams::HasTraversalID(int nID) const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const unsigned char*>(this) + 0xFC) == nID;
+}
+
+// retail 821443F0: script "Success".
+bool cTraversalParams::Success()
+{
+    return reinterpret_cast<const unsigned char*>(this)[0xF8] != 0;
+}
+
+// retail 82144408: script "RetNumResultPositions".
+unsigned char cTraversalParams::RetNumResultPositions()
+{
+    return reinterpret_cast<const unsigned char*>(this)[0xF8];
+}
+
 // retail 82165E80: script "RetID". Stores the int at +0x428 of the params object (r4) through r3.
 void cTraversalParams::RetID(int* pOut) const
 {
@@ -231,6 +257,28 @@ bool cTraversalParams::AddDefaultPosition(Fun_Runtime::Vec3 vPos)
     return AddFixedPosition(reinterpret_cast<unsigned char*>(this) + 0x60, 1, vPos);
 }
 
+extern float g_afConst_82BAAE84[]; // retail 82BAAE84 (float at +0x10 is stored as the second field)
+
+// retail 821690F0: script "AddRooftopPosition". Appends an 8-byte entry {nIndex, constant} to the inline array at +0x240 (capacity 8).
+bool cTraversalParams::AddRooftopPosition(int nIndex)
+{
+    unsigned char* pEnd = reinterpret_cast<unsigned char*>(this) + 0x240;
+    int** ppEnd = reinterpret_cast<int**>(pEnd);
+    unsigned int nCount = ((reinterpret_cast<unsigned char*>(*ppEnd) - pEnd) - 0x10) >> 3;
+    if (nCount >= 8)
+        return false;
+    int* p = *ppEnd;
+    if (p)
+    {
+        p[0] = 0;
+        p[1] = 0;
+    }
+    *ppEnd = p + 2;
+    (*ppEnd)[-2] = nIndex;
+    reinterpret_cast<float*>(*ppEnd)[-1] = g_afConst_82BAAE84[4];
+    return true;
+}
+
 extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable)
 
 // retail 82165F20 PROVISIONAL name: the weak-reference node at +0x2C is unlinked from its old target's list and linked into the list
@@ -253,4 +301,158 @@ void cTraversalParams::Unknown82165F20(void* pTarget)
         *(char**)(pHead + 4) = pNode;
         *(char**)(*(char**)(pNode + 4) + 8) = pNode;
     }
+}
+
+// retail 82168C68: script "AddViewPosition". 32-byte entries {vec4, int} at +0x110, capacity 9.
+bool cTraversalParams::AddViewPosition(Fun_Runtime::Vec3 vPos)
+{
+    unsigned char* pEnd = reinterpret_cast<unsigned char*>(this) + 0x110;
+    unsigned int nCount = ((*reinterpret_cast<unsigned char**>(pEnd) - pEnd) - 0x10) >> 5;
+    if (nCount >= 9)
+        return false;
+    float* p = *reinterpret_cast<float**>(pEnd);
+    if (p)
+    {
+        p[0] = g_afConst_820722CC[4];
+        p[1] = g_afConst_820722CC[4];
+        p[2] = g_afConst_820722CC[4];
+        p[3] = g_afConst_820722CC[0];
+        reinterpret_cast<int*>(p)[4] = 0;
+    }
+    *reinterpret_cast<unsigned char**>(pEnd) += 0x20;
+    float* q = reinterpret_cast<float*>(*reinterpret_cast<unsigned char**>(pEnd) - 0x20);
+    q[0] = vPos.m_Vector.x;
+    q[1] = vPos.m_Vector.y;
+    q[2] = vPos.m_Vector.z;
+    reinterpret_cast<int*>(q)[4] = 0;
+    return true;
+}
+
+// retail 82168D18: script "AddViewRooftopPosition". Same array as AddViewPosition; the vec4 is the zero vector constant g_vZero8306F480.
+bool cTraversalParams::AddViewRooftopPosition(int nIndex)
+{
+    unsigned char* pEnd = reinterpret_cast<unsigned char*>(this) + 0x110;
+    unsigned int nCount = ((*reinterpret_cast<unsigned char**>(pEnd) - pEnd) - 0x10) >> 5;
+    if (nCount >= 9)
+        return false;
+    float* p = *reinterpret_cast<float**>(pEnd);
+    if (p)
+    {
+        p[0] = g_afConst_820722CC[4];
+        p[1] = g_afConst_820722CC[4];
+        p[2] = g_afConst_820722CC[4];
+        p[3] = g_afConst_820722CC[0];
+    }
+    *reinterpret_cast<unsigned char**>(pEnd) += 0x20;
+    float* q = reinterpret_cast<float*>(*reinterpret_cast<unsigned char**>(pEnd) - 0x20);
+    q[0] = g_vZero8306F480.m_Vector.x;
+    q[1] = g_vZero8306F480.m_Vector.y;
+    q[2] = g_vZero8306F480.m_Vector.z;
+    q[3] = g_vZero8306F480.m_Vector.w;
+    reinterpret_cast<int*>(*reinterpret_cast<unsigned char**>(pEnd))[-4] = nIndex;
+    return true;
+}
+
+// retail 82168DA8: script "AddInvalidPosition". 32-byte entries {vec4, float} at +0x290, capacity 8.
+bool cTraversalParams::AddInvalidPosition(Fun_Runtime::Vec3 vPos, float fRadius)
+{
+    unsigned char* pEnd = reinterpret_cast<unsigned char*>(this) + 0x290;
+    unsigned int nCount = ((*reinterpret_cast<unsigned char**>(pEnd) - pEnd) - 0x10) >> 5;
+    if (nCount >= 8)
+        return false;
+    float* p = *reinterpret_cast<float**>(pEnd);
+    if (p)
+    {
+        p[0] = g_afConst_820722CC[4];
+        p[1] = g_afConst_820722CC[4];
+        p[2] = g_afConst_820722CC[4];
+        p[3] = g_afConst_820722CC[0];
+    }
+    *reinterpret_cast<unsigned char**>(pEnd) = reinterpret_cast<unsigned char*>(p + 8);
+    p[0] = vPos.m_Vector.x;
+    p[1] = vPos.m_Vector.y;
+    p[2] = vPos.m_Vector.z;
+    reinterpret_cast<float*>(*reinterpret_cast<unsigned char**>(pEnd))[-4] = fRadius;
+    return true;
+}
+
+// retail 82168E50: script "AddTargetPosition". 48-byte entries at +0x3A0, capacity 1:
+// {vec4, safe-pointer node (+0x10 vtable, +0x14 prev, +0x18 next, +0x1C target), 4 bytes at +0x20}.
+bool cTraversalParams::AddTargetPosition(Fun_Runtime::Vec3 vPos, void* pTargetNode, unsigned char b0, unsigned char b1, unsigned char b2, unsigned char b3)
+{
+    unsigned char* pArr = reinterpret_cast<unsigned char*>(this) + 0x3A0;
+    unsigned int nCount = ((*reinterpret_cast<unsigned char**>(pArr) - pArr) - 0x10) / 0x30;
+    if (nCount != 0)
+        return false;
+    float* p = *reinterpret_cast<float**>(pArr);
+    if (p)
+    {
+        p[0] = g_afConst_820722CC[4];
+        p[1] = g_afConst_820722CC[4];
+        p[2] = g_afConst_820722CC[4];
+        p[3] = g_afConst_820722CC[0];
+        reinterpret_cast<int*>(p)[7] = 0;
+        *reinterpret_cast<char**>(p + 4) = Vtbl_8207B734;
+    }
+    unsigned char* pOld = *reinterpret_cast<unsigned char**>(pArr);
+    *reinterpret_cast<unsigned char**>(pArr) = pOld + 0x30;
+    float* q = reinterpret_cast<float*>(pOld);
+    q[0] = vPos.m_Vector.x;
+    q[1] = vPos.m_Vector.y;
+    q[2] = vPos.m_Vector.z;
+    // Link the entry's node into the target's list (retail builds a temporary node on the stack first).
+    unsigned char* pEnd = *reinterpret_cast<unsigned char**>(pArr);
+    unsigned char* pNode = pEnd - 0x20;
+    if (*reinterpret_cast<int*>(pNode + 0xC) != 0)
+    {
+        *reinterpret_cast<unsigned char**>(*reinterpret_cast<unsigned char**>(pNode + 8) + 4) = *reinterpret_cast<unsigned char**>(pNode + 4);
+        *reinterpret_cast<unsigned char**>(*reinterpret_cast<unsigned char**>(pNode + 4) + 8) = *reinterpret_cast<unsigned char**>(pNode + 8);
+    }
+    *reinterpret_cast<void**>(pNode + 0xC) = pTargetNode;
+    if (pTargetNode != 0)
+    {
+        unsigned char* pHead = reinterpret_cast<unsigned char*>(pTargetNode) + 4;
+        *reinterpret_cast<unsigned char**>(pNode + 8) = pHead;
+        *reinterpret_cast<unsigned char**>(pNode + 4) = *reinterpret_cast<unsigned char**>(pHead + 4);
+        *reinterpret_cast<unsigned char**>(pHead + 4) = pNode;
+        *reinterpret_cast<unsigned char**>(*reinterpret_cast<unsigned char**>(pNode + 4) + 8) = pNode;
+    }
+    pEnd[-0x10] = b0;
+    pEnd[-0xF] = b1;
+    pEnd[-0xE] = b2;
+    pEnd[-0xD] = b3;
+    return true;
+}
+
+extern char Vtbl_8207BD88[]; // retail 8207BD88
+extern char Vtbl_8207BDA0[]; // retail 8207BDA0
+extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer node vtable, final)
+extern void sub_821750B8(void* pThis);                // retail 821750B8 (member destructor at +0x3A0)
+extern void sub_8255CF80(void* pThis);                // retail 8255CF80 (cScriptHost::~cScriptHost)
+
+// retail 82168B30: cTraversalParams destructor body (PROVISIONAL free-function form). Destroys the member at +0x3A0, unlinks the two
+// weak-reference nodes at +0x2C and +0x1C (node: +4 prev, +8 next, +0xC target) and runs the cScriptHost destructor.
+void cTraversalParams_DtorBody_82168B30(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_8207BD88;
+    *(char**)(p + 0x14) = Vtbl_8207BDA0;
+    sub_821750B8(p + 0x3A0);
+    char* pNode = p + 0x2C;
+    *(char**)pNode = Vtbl_8207B734;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)pNode = Vtbl_820E5958;
+    pNode = p + 0x1C;
+    *(char**)pNode = Vtbl_8207B734;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)pNode = Vtbl_820E5958;
+    sub_8255CF80(p);
 }

@@ -48,8 +48,13 @@ extern void* g_pfnUnknown82D07E38; // retail 82D07E38: free callback
 extern void* sub_82380E50(unsigned nSize, unsigned nAlign, int nMemType, int bZero, int nCtor, const char* szFile, int nLine);
 extern void sub_82ABDE40(void* p, int nValue, unsigned nSize);
 extern int sub_8254B648(char* pDevice);
-extern void sub_8254B9A0(), sub_8254B9D0(), sub_8254B9E8(), sub_8254BB48(), sub_8254BB60(), sub_8254BDF0();
-extern void sub_8254C028(), sub_8254C090(), sub_8254C1A0(), sub_8254B8F0(), sub_8254C1B8(), sub_8254C1F8();
+extern void sub_8254B9E8(), sub_8254BB60(), sub_8254BDF0();
+extern void sub_8254C028(), sub_8254C090(), sub_8254C1B8(), sub_8254C1F8();
+extern char* sub_8254B9A0(char* pDevice, unsigned nIndex);
+extern void sub_8254B9D0(char* pDevice);
+extern void sub_8254BB48(char* pSlot);
+extern int sub_8254C1A0(char* pSlot);
+extern int sub_8254B8F0(unsigned* pSlot);
 
 // retail 8254C270 PROVISIONAL name: creates the "xbox" file system device (0x5C bytes + 0x14 slots of 0x60) unless it
 // already exists.

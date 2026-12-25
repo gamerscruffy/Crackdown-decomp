@@ -17,7 +17,7 @@ public:
 
 extern char* g_p82DE44FC;    // retail 82DE44FC, the container instance
 
-extern void sub_8269F8D8(char* pZone);               // retail 8269F8D8 (cAITriggerZone constructor)
+extern void* sub_8269F8D8(char* pThis);               // retail 8269F8D8 (cAITriggerZone constructor)
 extern void* sub_824E9FA0(void* pPhantom);           // retail 824E9FA0 (trigger phantom base constructor)
 extern char Vtbl_820E7E18[];                         // retail 820E7E18 (trigger phantom vtable)
 

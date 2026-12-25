@@ -59,6 +59,14 @@ public:
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8213FAF8 (non-virtual here)
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAAF14 PROVISIONAL name. Declared only.
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8213FA58 (no .pdata)
+    static bool BRand();                                       // retail 8213FB38 (script)
+    static int Rand(int nMin, int nMax);                       // retail 82150C08 (script)
+    static unsigned int RandMax(unsigned int nMax);            // retail 82150C58 (script)
+    static float FRand(float fMin, float fMax);                // retail 82150C98 (script)
+    static float FRandMax(float fMax);                         // retail 82150CF0 (script)
+    static void SetDefaultHearingAcuteness(float fValue);      // retail 8214B790 (script)
+    static void SetDefaultViewConeLength(float fValue);        // retail 8214B7A8 (script)
+    bool IsAwareOfVehicle(const void* pVehicle);               // retail 82150198 (script)
     float RetGuardRadius() const;                              // retail 8213FB80
     cGameBase* RetGuardObject() const;                         // retail 8213FB88
     void* RetGuardPosition();                                  // retail 8213FBA0

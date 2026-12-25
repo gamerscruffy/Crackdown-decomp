@@ -93,6 +93,22 @@ void sub_82363460(void* pMem, GOM::cObjectPrototype* pProto)
     p[0x5A0] = 3;
 }
 
+extern void cGrenade_DtorBody_82362278(int* pThis); // retail 82362278 (cGrenade dtor body, cGrenade.cpp)
+
+// retail 823635F8: cExplosiveGrenade dtor body; restores the vtables stored by the constructor above, then runs the cGrenade dtor body.
+void cExplosiveGrenade_DtorBody_823635F8(char* p)
+{
+    *(char**)p = Vtbl_8209C3D0;
+    *(char**)(p + 0x18) = Vtbl_8209C924;
+    *(char**)(p + 0x20) = Vtbl_8209C93C;
+    *(char**)(p + 0x34) = Vtbl_8209C954;
+    *(char**)(p + 0x40) = Vtbl_8209C95C;
+    *(char**)(p + 0x1A0) = Vtbl_8209C974;
+    *(char**)(p + 0x2D0) = Vtbl_8209C980;
+    *(char**)(p + 0x314) = Vtbl_8209C9B4;
+    cGrenade_DtorBody_82362278((int*)p);
+}
+
 extern char* g_pUnknown82DE2368;     // cAiManager instance
 extern float g_af82BADDC8[];
 extern void* g_pUnknown82DE4448;     // head of an intrusive list of particle effects

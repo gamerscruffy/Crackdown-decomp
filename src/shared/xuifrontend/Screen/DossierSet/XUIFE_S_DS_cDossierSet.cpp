@@ -55,24 +55,54 @@ void* XUIFE_S_DS_cTabSet_FindRegionChild_82637CF8(char* pThis, int nRegion)
     return XUIFE_XUI_cElement_FindChild_82690F68(*(char**)(pThis + 0xC), sName);
 }
 
-extern bool XUIFE_XUI_cElement_HasChild_82692EF8(char* pElement, const std::wstring& rName); // retail 82692EF8: element has a child of that name
+extern int sub_826E0418(int hObj);  // retail 826E0418
+extern char* XUIFE_SingletonInstance_82690D38();
 
-// retail 8263AF70: PROVISIONAL name (same tab-set owner as above); finds the "Xui_Button_BossName<n+1>" child under the element at +0x74 (bAlt) or +0x78 (!bAlt).
-void* XUIFE_S_DS_cTabSet_FindBossNameButton_8263AF70(char* pThis, int nIndex, char bAlt)
+// retail 82637E20: PROVISIONAL name (method of the tab set built by 82637610); finds the first tab entry (8-byte entries in the
+// vector at +0x18/+0x1C) accepted by 826E0418 and stores its second word into the singleton at +4.
+int XUIFE_S_DS_cTabSet_Unknown82637E20(char* pThis)
 {
-    std::wstring sName(Fun_Runtime::cString::Format(L"Xui_Button_BossName%d", nIndex + 1).c_str());
-    char* pElem = *(char**)(pThis + (bAlt == 0 ? 0x78 : 0x74));
-    if (XUIFE_XUI_cElement_HasChild_82692EF8(pElem, sName))
-        return XUIFE_XUI_cElement_FindChild_82690F68(pElem, sName);
+    int* pFound = 0;
+    int* pEnd = *(int**)(pThis + 0x1C);
+    for (int* it = *(int**)(pThis + 0x18); it != pEnd && pFound == 0; it += 2)
+    {
+        if (sub_826E0418(*(int*)(*it + 4)) != 0)
+            pFound = it;
+    }
+    char* pSingleton = XUIFE_SingletonInstance_82690D38();
+    *(int*)(pSingleton + 4) = pFound[1];
     return 0;
 }
 
-// retail 8263B038: PROVISIONAL name (same owner); finds the hidden tab button under the element at +0x74 ("Tab2", bAlt) or +0x78 ("Tab1").
-void* XUIFE_S_DS_cTabSet_FindHiddenTabButton_8263B038(char* pThis, char bAlt)
+extern int Linear_8269BAF0(int hObj, const wchar_t* pText); // retail 8269BAF0
+extern int Linear_8269B820(int hObj, int nShow);            // retail 8269B820
+
+// retail 82637EB0: PROVISIONAL name (tab set owner as above); shows the logo image (element at +0x10) of the first tab entry
+// accepted by 826E0418, chosen by the entry's region id (+0x64 of its second word): 4 / 5 / other. When none is accepted the
+// element at +0x24 decides whether the fallback logo is shown. (string-to-case mapping PROVISIONAL, from string address order)
+int XUIFE_S_DS_cTabSet_UpdateLogo_82637EB0(char* pThis)
 {
-    std::wstring sName(Fun_Runtime::cString::Format(bAlt != 0 ? L"XuiButton_Tab2 Hidden" : L"XuiButton_Tab1 Hidden").c_str());
-    char* pElem = *(char**)(pThis + (bAlt != 0 ? 0x74 : 0x78));
-    if (!XUIFE_XUI_cElement_HasChild_82692EF8(pElem, sName))
-        return 0;
-    return XUIFE_XUI_cElement_FindChild_82690F68(pElem, sName);
+    int* pEnd = *(int**)(pThis + 0x1C);
+    for (int* it = *(int**)(pThis + 0x18); it != pEnd; it += 2)
+    {
+        if (sub_826E0418(*(int*)(*it + 4)) != 0)
+        {
+            int nRegion = *(int*)(it[1] + 100);
+            std::wstring sPath;
+            if (nRegion == 4)
+                sPath = L"vfs://xui-assets-3/corporation-logo-big.png";
+            else if (nRegion == 5)
+                sPath = L"vfs://xui-assets-3/tojina-logo-big.png";
+            else
+                sPath = L"vfs://xui-assets-3/agency-logo-big.png";
+            Linear_8269BAF0(*(int*)(*(char**)(pThis + 0x10) + 4), sPath.c_str());
+            Linear_8269B820(*(int*)(*(char**)(pThis + 0x10) + 4), 1);
+            return 0;
+        }
+    }
+    int bShow = sub_826E0418(*(int*)(*(char**)(pThis + 0x24) + 4));
+    if (bShow != 0)
+        Linear_8269BAF0(*(int*)(*(char**)(pThis + 0x10) + 4), L"vfs://xui-assets-3/losMuertos-big-logo-big.png");
+    Linear_8269B820(*(int*)(*(char**)(pThis + 0x10) + 4), bShow != 0);
+    return 0;
 }

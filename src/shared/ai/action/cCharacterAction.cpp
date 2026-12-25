@@ -16,7 +16,25 @@ extern float Glob_820722DC;
 extern float Glob_82BAAE94; // 82BAAE84 + 0x10
 extern void sub_82A11E98(void* pThis);
 extern void sub_8213E4F8(void* pThis);
-extern char* sub_82A11BA8(void* pThis, void* pDesc);
+// retail 82A11BA8 (PROVISIONAL): instantiates the attribute described by pDesc (index +4, factory +8) into the table (count +4,
+// slots +8) of pThis and returns it; null when the index is out of range or there is no factory
+char* sub_82A11BA8(void* pThis, void* pDesc)
+{
+    char* pSelf = reinterpret_cast<char*>(pThis);
+    char* pEntry = reinterpret_cast<char*>(pDesc);
+    int nIndex = *reinterpret_cast<int*>(pEntry + 4);
+    if (nIndex >= 0 && nIndex < *reinterpret_cast<int*>(pSelf + 4))
+    {
+        char* (*pFactory)(void*) = *reinterpret_cast<char* (**)(void*)>(pEntry + 8);
+        if (pFactory != 0)
+        {
+            char* pResult = pFactory(pThis);
+            reinterpret_cast<char**>(*reinterpret_cast<char**>(pSelf + 8))[nIndex] = pResult;
+            return pResult;
+        }
+    }
+    return 0;
+}
 extern void* sub_82185520(unsigned int nSize); // pool allocate
 
 namespace AI

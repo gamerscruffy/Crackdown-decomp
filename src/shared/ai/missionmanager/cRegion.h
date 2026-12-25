@@ -25,6 +25,7 @@ public:
     void AddDataToRegion(int nType, const char* pName);      // retail 82204D20
     const char* Unknown82204EA0(int nType); // retail 82204EA0 PROVISIONAL name: random entry of the nType list
     void RemoveDataFromRegion(int nType, const char* pName); // retail 82204D88
+    Fun_Runtime::cStringc* RetRouteId(int nIndex);           // retail 82204F78 (script)
 
     int m_nUnknown1C;
     int m_nUnknown20;

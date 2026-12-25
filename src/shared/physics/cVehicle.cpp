@@ -21,6 +21,14 @@ bool sub_8213F1A8(Fun_Runtime::Vec3* pPosition, const Fun_Runtime::Vec3* pExtent
 class cVehicle
 {
 public:
+    unsigned char Unknown824D1690() const; // retail 824D1690 PROVISIONAL name
+    void Unknown824D22A0(const int* pWords); // retail 824D22A0 PROVISIONAL name
+    void Unknown824D3B18(); // retail 824D3B18 PROVISIONAL name
+    void Unknown824D6E90(float fValue); // retail 824D6E90 PROVISIONAL name
+    void Unknown824D7750(); // retail 824D7750 PROVISIONAL name
+    void Unknown824DA158(); // retail 824DA158 PROVISIONAL name
+    bool Unknown824DD198(); // retail 824DD198 PROVISIONAL name
+    int Unknown824DD208(); // retail 824DD208 PROVISIONAL name
     int Unknown824CF790() const; // retail 824CF790 PROVISIONAL name: word at +0x110
     void Unknown824D1538(const void* pEvent); // retail 824D1538 PROVISIONAL name: copies 7 words into +0x7B4 when the event id matches +0xBE8
     void* Unknown82480048() const; // retail 82480048 PROVISIONAL name: address of the 82C62844 expose-table object
@@ -49,6 +57,19 @@ public:
     Fun_Runtime::Vec3 RetGetClearPosition(sFloat3 vPosition, float fClearance) const; // retail 824D9660
     const char* Unknown824D15E8() const; // retail 824D15E8 PROVISIONAL name: c_str of the std::string at +0x1184
     unsigned char RetIsBeingHiJackedByAI() const; // retail 8213EE38 (script; ExposeMethods_824CF840 follows cVehicle::StaticCreateClass)
+    void* RetPtrDriver() const; // retail 82130900 (script): weak link at the first seat pointer +0xC40
+    int RetNumberOfSeats() const; // retail 824D8158 (script)
+    void* RetPtrPassenger(int nSeat) const; // retail 824D8118 (script)
+    bool IsSeatOccupied(int nSeat) const; // retail 824D99B0 (script)
+    void Detonate(int nArg) const; // retail 824DD920 (script)
+    int RetFirstAvailableSeat(); // retail 824F1ED0 (script; tail-calls vslot 0x4F8)
+    int IsVehicleOccupied(); // retail 824F2030 (script; tail-calls vslot 0x4FC)
+    int IsTyreInflated(int nTyre) const; // retail 824F1F08 (script; tail-calls vslot 0x508)
+    int AllTyresInflated(); // retail 824F2068 (script; tail-calls vslot 0x50C)
+    int IsAPoliceVehicle(); // retail 824F20A0 (script; tail-calls vslot 0x51C)
+    int RetNumberOfOccupants(); // retail 824F2188 (script; tail-calls vslot 0x4F0)
+    void ActivatePoliceLights(); // retail 824F21D0 (script; tail-calls vslot 0x510)
+    float RetFwdMPH(); // retail 824F1FB8 (script; tail-calls vslot 0x358)
 };
 
 Fun_Runtime::cClass* cVehicle::StaticCreateClass()
@@ -86,7 +107,7 @@ extern const float g_f82072D7C; // retail 82072D7C
 extern const float g_f8207288C; // retail 8207288C
 extern void sub_82488CD8(void* pThis, const RWS::CAttributePacket& attr); // retail 82488CD8 (cDynamicBody::HandleAttributes)
 extern bool sub_82486AD8(void* pThis);
-extern void sub_82348138(void* pThis, void* pItem, int nArg); // retail 82348138, declared only
+extern void sub_82348138(char* pThis, char* pEntry, int nFlag); // retail 82348138, declared only
 extern void sub_823960F0(void* pThis, const cVehiclePrototypeUnknown* pPrototype);
 extern void sub_82481BB8(void* pThis, const void* p);
 extern void CrowdList_Trim_82346E98(int* pList);
@@ -109,7 +130,7 @@ extern unsigned char sub_8247F208(void* pArg, const char* pNames); // retail 824
 extern void sub_82485D58(void* pThis, void* pArg4, void* pArg5); // retail 82485D58, declared only
 extern char* g_pUnknown82DE27E4; // retail 82DE27E4 (+0x418/+0x41C are the local player slots)
 bool sub_824D8170(void* pThis, unsigned int nTarget);
-extern int sub_82347FF0(char* pObject, int nArg4, void* pArg5); // retail 82347FF0, declared only
+extern int sub_82347FF0(char* pThis, float* pPos, int* pOut); // retail 82347FF0, declared only
 extern void* sub_824DFC58(void* pOut, void* pSlot, int nType, int nArg, int nFlag); // retail 824DFC58, declared only
 extern int sub_824D90F8(void* pThis, void* pB, void* pA, float fArg1, float fArg2, void* pOther); // retail 824D90F8, declared only
 extern void sub_82348AD0(char* pObject, int nArg4, int nArg5); // retail 82348AD0, declared only
@@ -142,7 +163,7 @@ extern float g_f82BA8604; // retail 82BA8604
 extern void sub_8298B348(void* pObject, void* pArg); // retail 8298B348, declared only
 extern void sub_82485678(void* pThis);               // retail 82485678, declared only
 extern void sub_8298B688(void* pObject, void* pArg); // retail 8298B688, declared only
-extern char sub_82485520(void* pThis);               // retail 82485520, declared only
+extern bool sub_82485520(void* pThis);               // retail 82485520, declared only
 extern unsigned int g_n82C626B0; // retail 82C626B0
 extern char* g_p82DE2644;        // retail 82DE2644 (table indexed by the +0x7E8 object's +0xC4 plus 0x48)
 extern int sub_82373A20(void* pEntry, void* pValue, int* pArgs); // retail 82373A20, declared only
@@ -179,7 +200,7 @@ void sub_823485C0(void* p)
     void** pIt = (void**)(pThis + 8);
     void** pEnd = (void**)pThis + (*(unsigned char*)(pThis + 0x88) + 2);
     for (; pIt != pEnd; ++pIt)
-        sub_82348138(pThis, *pIt, 0);
+        sub_82348138(pThis, (char*)(*pIt), 0);
 }
 
 // retail 824D0B80 - PROVISIONAL name: registers pObj with the game object manager, then drives it through its vslots
@@ -431,7 +452,7 @@ int sub_824D5A80(void* pThis, int nArg4, void* pRecord)
     pRec[8] = 0xB;
     if ((*reinterpret_cast<tVirtual**>(pThis))[0x4D8 / 4](pThis) != 0 &&
         (*reinterpret_cast<tVirtual**>(pThis))[0x4D8 / 4](pThis) + 8 != 0)
-        return sub_82347FF0((*reinterpret_cast<tVirtual**>(pThis))[0x4D8 / 4](pThis) + 8, nArg4, pRecord);
+        return sub_82347FF0((*reinterpret_cast<tVirtual**>(pThis))[0x4D8 / 4](pThis) + 8, (float*)nArg4, (int*)pRecord);
     return 0;
 }
 
@@ -1808,4 +1829,231 @@ void cVehicle::Unknown82480088()
 int cVehicle::Unknown824CF790() const
 {
     return *(const int*)((const char*)this + 0x110);
+}
+
+extern void sub_824DDB58(void* pThis, int a, int b, int c); // retail 824DDB58, declared only
+
+// retail 824D8158: (end - begin - 0x10) / 4 over the seat pointer array at +0xC30
+int cVehicle::RetNumberOfSeats() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    return (int)((*reinterpret_cast<const int*>(p + 0xC30) - (int)(p + 0xC30) - 0x10) >> 2);
+}
+
+// retail 824D8118: seat pointer at +0xC40+4n holds a weak link at +0xBC (object = link - 0x20)
+void* cVehicle::RetPtrPassenger(int nSeat) const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    if (nSeat < RetNumberOfSeats())
+    {
+        char* pLink = *reinterpret_cast<char* const*>(*reinterpret_cast<const char* const*>(p + 0xC40 + nSeat * 4) + 0xBC);
+        if (pLink)
+            return pLink - 0x20;
+    }
+    return 0;
+}
+
+// retail 824D99B0
+bool cVehicle::IsSeatOccupied(int nSeat) const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    unsigned int nIndex = (unsigned int)(nSeat - 1);
+    if ((unsigned int)RetNumberOfSeats() > nIndex)
+    {
+        char* pLink = *reinterpret_cast<char* const*>(*reinterpret_cast<const char* const*>(p + 0xC40 + nIndex * 4) + 0xBC);
+        if (pLink && (pLink - 0x20))
+            return true;
+    }
+    return false;
+}
+
+// retail 824DA028 - PROVISIONAL name: steps nIndex by +1 / -1 depending on field +0xC of the nIndex-th entry of the
+// +0xC30 list (pointer table at +0xC40); returns nIndex unchanged when the entry does not exist
+int sub_824DA028(void* pThis, int nIndex)
+{
+    char* p = (char*)pThis;
+    int* pList = (int*)(p + 0xC30);
+    char* pSlot;
+    if (((*pList - (int)pList - 0x10) >> 2) <= nIndex)
+        return nIndex;
+    pSlot = *(char**)(p + (nIndex + 0x310) * 4);
+    if (pSlot == 0)
+        return nIndex;
+    if (((*pList - (int)pList - 0x10) >> 2) <= nIndex)
+        pSlot = 0;
+    if (*(int*)(pSlot + 0xC) == 0)
+        return nIndex + 1;
+    return nIndex - 1;
+}
+
+// retail 824DD920
+void cVehicle::Detonate(int nArg) const
+{
+    sub_824DDB58(const_cast<cVehicle*>(this), 0, nArg, 4);
+}
+
+// retail 824F1ED0
+int cVehicle::RetFirstAvailableSeat()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x4F8))(this);
+}
+
+// retail 824F2030
+int cVehicle::IsVehicleOccupied()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x4FC))(this);
+}
+
+// retail 824F1F08
+int cVehicle::IsTyreInflated(int nTyre) const
+{
+    typedef int (*pfn)(const void*, int);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char* const*>(this) + 0x508))(this, nTyre);
+}
+
+// retail 824F2068
+int cVehicle::AllTyresInflated()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x50C))(this);
+}
+
+// retail 824F20A0
+int cVehicle::IsAPoliceVehicle()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x51C))(this);
+}
+
+// retail 824F2188
+int cVehicle::RetNumberOfOccupants()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x4F0))(this);
+}
+
+// retail 824F21D0
+void cVehicle::ActivatePoliceLights()
+{
+    typedef void (*pfn)(void*);
+    (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x510))(this);
+}
+
+// retail 824F1FB8
+float cVehicle::RetFwdMPH()
+{
+    typedef float (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x358))(this);
+}
+
+// retail 82130900. ORIGINAL BUG: a null seat pointer is dereferenced.
+void* cVehicle::RetPtrDriver() const
+{
+    char* pLink = *reinterpret_cast<char* const*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0xC40) + 0xBC);
+    return pLink ? pLink - 0x20 : 0;
+}
+
+// retail 824D1690, PROVISIONAL name: true when the object linked at +0x850 has its state word at +0x8E0 equal to 1.
+// ORIGINAL BUG: a null link is converted to a null object and +0x8E0 is read from address 0.
+unsigned char cVehicle::Unknown824D1690() const
+{
+    char* pLink = *reinterpret_cast<char* const*>(reinterpret_cast<const char*>(this) + 0x850);
+    char* pObj = pLink ? pLink - 0x20 : 0;
+    return *reinterpret_cast<int*>(pObj + 0x8E0) == 1;
+}
+
+// retail 824D22A0, PROVISIONAL name: copies 7 words into +0x7CC and, when the pointer at +0xC4 is set, into its +0x120.
+void cVehicle::Unknown824D22A0(const int* pWords)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    int* pDst = reinterpret_cast<int*>(pThis + 0x7CC);
+    for (int i = 0; i < 7; ++i)
+        pDst[i] = pWords[i];
+    char* pOther = *reinterpret_cast<char**>(pThis + 0xC4);
+    if (pOther != 0)
+    {
+        int* pDst2 = reinterpret_cast<int*>(pOther + 0x120);
+        for (int i = 0; i < 7; ++i)
+            pDst2[i] = pWords[i];
+    }
+}
+
+// retail 824D3B18, PROVISIONAL name: flags the current table record (index 82DE2708 + 1, stride 0x340) and ORs 2 into the word at +0x6B8 of the table base.
+void cVehicle::Unknown824D3B18()
+{
+    char* pBase = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x170);
+    pBase[(g_n82DE2708 + 1) * 0x340] = 1;
+    *reinterpret_cast<unsigned*>(pBase + 0x6B8) |= 2;
+}
+
+// retail 824D6E90, PROVISIONAL name: stores a float into the four words at +0x7C..+0x88 of the object at +0xC0C.
+void cVehicle::Unknown824D6E90(float fValue)
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0xC0C);
+    if (pObj == 0)
+        return;
+    *reinterpret_cast<float*>(pObj + 0x7C) = fValue;
+    *reinterpret_cast<float*>(pObj + 0x80) = fValue;
+    *reinterpret_cast<float*>(pObj + 0x84) = fValue;
+    *reinterpret_cast<float*>(pObj + 0x88) = fValue;
+}
+
+// retail 824D7750, PROVISIONAL name: when the object linked at +0x850 exists, tail-calls its vslot 0x16C.
+void cVehicle::Unknown824D7750()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pLink = *reinterpret_cast<char**>(pThis + 0x850);
+    if (pLink == 0)
+        return;
+    if (pLink - 0x20 == 0)
+        return;
+    pLink = *reinterpret_cast<char**>(pThis + 0x850);
+    char* pObj = pLink ? pLink - 0x20 : 0;
+    typedef void (*pfn)(void*);
+    (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(pObj) + 0x16C))(pObj);
+}
+
+// retail 824DA158, PROVISIONAL name: tail-calls vslot 0x538 with the two floats at +0x230/+0x234 of the object at +0x98.
+void cVehicle::Unknown824DA158()
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x98);
+    typedef void (*pfn)(void*, float, float);
+    (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x538))(this, *reinterpret_cast<float*>(pObj + 0x230), *reinterpret_cast<float*>(pObj + 0x234));
+}
+
+// retail 824DD198, PROVISIONAL name: true when any seat has an occupant link (+0xBC) that is non-null.
+bool cVehicle::Unknown824DD198()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    int nSeats = (*reinterpret_cast<int*>(pThis + 0xC30) - reinterpret_cast<int>(pThis + 0xC30) - 0x10) >> 2;
+    if (nSeats == 0)
+        return false;
+    char** ppSeat = reinterpret_cast<char**>(pThis + 0xC40);
+    for (unsigned i = 0; i < static_cast<unsigned>(nSeats); ++i, ++ppSeat)
+    {
+        char* pLink = *reinterpret_cast<char**>(*ppSeat + 0xBC);
+        if (pLink != 0 && pLink - 0x20 != 0)
+            return true;
+    }
+    return false;
+}
+
+// retail 824DD208, PROVISIONAL name: counts the seats with an occupant link.
+int cVehicle::Unknown824DD208()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    int nCount = 0;
+    int nSeats = (*reinterpret_cast<int*>(pThis + 0xC30) - reinterpret_cast<int>(pThis + 0xC30) - 0x10) >> 2;
+    if (nSeats == 0)
+        return nCount;
+    char** ppSeat = reinterpret_cast<char**>(pThis + 0xC40);
+    for (unsigned i = 0; i < static_cast<unsigned>(nSeats); ++i, ++ppSeat)
+    {
+        char* pLink = *reinterpret_cast<char**>(*ppSeat + 0xBC);
+        if (pLink != 0 && pLink - 0x20 != 0)
+            ++nCount;
+    }
+    return nCount;
 }

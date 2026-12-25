@@ -61,7 +61,7 @@ void cCharacterAnimSet::Unknown82215360(int nUnused, int nArg)
 }
 
 extern char Vtbl_820E5958[]; // retail 820E5958 (generic vtable)
-extern void sub_82215450(void* pThis); // retail 82215450
+extern void sub_82215450(void* pThis); // retail 82215450 (defined below)
 
 // retail 822153C0 (PROVISIONAL free-function form): cCharacterAnimSet constructor; raw stores because the base chain is unmodelled.
 // Writes an identity 3x3 (rows at +0x30/+0x40/+0x50, stride 0x10), zeroes the row at +0x60 and +0x70..+0x78, then runs 82215450.
@@ -79,4 +79,25 @@ void* sub_822153C0(void* pThis)
     *reinterpret_cast<float*>(p + 0x78) = 0.0f;
     sub_82215450(p);
     return pThis;
+}
+
+extern const float g_f82BADF5C;   // retail 82BADF4C + 0x10
+extern const float g_f820ED5EC;   // retail 820ED5EC
+extern const float g_f820ED5E8;   // retail 820ED5E8
+extern const char g_aMatrix_82C3E430[0x40]; // retail 82C3E430 (4x4 constant)
+extern const char g_aVector_8306F480[0x10]; // retail 8306F480 (vector constant)
+
+// retail 82215450 (PROVISIONAL name): resets the state block of cCharacterAnimSet: +0x10 = 0, +0x14/+0x18 = default,
+// +0x1C/+0x20/+0x24 = constants, the 4x4 at +0x30 from 82C3E430 and the vector at +0x70 from 8306F480.
+void sub_82215450(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<int*>(p + 0x10) = 0;
+    *reinterpret_cast<float*>(p + 0x14) = g_f82BADF5C;
+    *reinterpret_cast<float*>(p + 0x18) = g_f82BADF5C;
+    *reinterpret_cast<float*>(p + 0x1C) = g_f820ED5EC;
+    *reinterpret_cast<float*>(p + 0x20) = g_f820ED5EC;
+    *reinterpret_cast<float*>(p + 0x24) = g_f820ED5E8;
+    memcpy(p + 0x30, g_aMatrix_82C3E430, 0x40);
+    memcpy(p + 0x70, g_aVector_8306F480, 0x10);
 }

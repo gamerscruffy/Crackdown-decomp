@@ -350,6 +350,73 @@ bool cStaticEnvironment::EnterPhysicalState()
     return sub_8248A648(this);
 }
 
+extern void sub_82605D90(void* pWorldRegistry, void* pEnvironment); // retail 82605D90
+
+// retail 826073D0 - PROVISIONAL name: resource-listener sub-object at +0x2E0 of cStaticEnvironment: the largest vslot 0x0C value
+// among its four resources (at +0x30, i.e. environment +0x310) that are ready (vslot 0x1C) and whose type bit is covered by nTypeBits.
+int sub_826073D0(char* pListener, int nTypeBits)
+{
+    int nResult = 0;
+    void** ppResource = (void**)(pListener + 0x30);
+    for (int i = 4; i != 0; --i, ++ppResource)
+    {
+        void* pResource = *ppResource;
+        if (pResource == 0)
+            continue;
+        if (!(*(bool (**)(void*))(*(char**)pResource + 0x1C))(pResource))
+            continue;
+        if (!GOM::DoesTypeBitCover(nTypeBits, (int)GOM::RetResourceTypeBit((RWS::CResource*)*ppResource)))
+            continue;
+        int nValue = (*(int (**)(void*))(**(char***)ppResource + 0x0C))(*ppResource);
+        if (nResult < nValue)
+            nResult = nValue;
+    }
+    return nResult;
+}
+
+// retail 82607478 - PROVISIONAL name: resource-listener sub-object at +0x2E0 of cStaticEnvironment (flags byte at +0x28): clears the
+// type bit of the resource that went away; for bit 2 informs the world registry (82DE4498), then calls the environment's vtable
+// slot 0x7C (LOD bits set in its +0xBB bit 1) or 0x68 (bit 0 / +0xBB bit 0).
+void sub_82607478(char* pListener, RWS::CResource* pResource)
+{
+    unsigned char nBit = (unsigned char)GOM::RetResourceTypeBit(pResource);
+    pListener[0x28] &= ~nBit;
+    if (nBit == 2)
+        sub_82605D90(g_pUnknown82DE4498, pListener - 0x2E0);
+    if ((nBit & 0x1E) && (pListener[-0x225] & 2))
+    {
+        void* pEnv = pListener - 0x2E0;
+        (*(void (**)(void*))(*(char**)pEnv + 0x7C))(pEnv);
+    }
+    if ((nBit & 1) && (pListener[-0x225] & 1))
+    {
+        void* pEnv = pListener - 0x2E0;
+        (*(void (**)(void*))(*(char**)pEnv + 0x68))(pEnv);
+    }
+}
+
+// PROVISIONAL view of the 8-byte record sub_82606010 appends: the collision resource at +0x310 and a flag byte.
+struct sCollisionRecord
+{
+    void* m_pCollision;
+    unsigned char m_bFlag;
+};
+
+// retail 82606010 - PROVISIONAL name: appends a record {collision resource (+0x310), 1} at the write cursor *ppCursor of a buffer
+// whose header is 0x10 bytes (capacity 100 records) and advances the cursor; does nothing when the buffer is full.
+void sub_82606010(void* pThis, char** ppCursor)
+{
+    sCollisionRecord rec;
+    rec.m_bFlag = 1;
+    rec.m_pCollision = *(void**)((char*)pThis + 0x310);
+    char* pCursor = *ppCursor;
+    if ((unsigned int)((int)(pCursor - (char*)ppCursor - 0x10) >> 3) >= 100)
+        return;
+    if (pCursor != 0)
+        *(__int64*)pCursor = *(__int64*)&rec;
+    *ppCursor = *ppCursor + 8;
+}
+
 extern void* sub_8213BD00(void* pOut, void* pObj, int a2); // retail 8213BD00
 extern int sub_8247EC08(void* pThis, void* pEntry);        // retail 8247EC08
 extern void sub_8294EB50(void* pVec, int nGrow);           // retail 8294EB50 (vector grow)

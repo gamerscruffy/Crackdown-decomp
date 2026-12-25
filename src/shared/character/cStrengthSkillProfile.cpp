@@ -46,7 +46,8 @@ cStrengthSkillProfile::~cStrengthSkillProfile() // retail 822C6758
 
 extern float g_afUnknown82BAE734[]; // retail 82BAE734 (float table; [4] = 82BAE744, [5] = 82BAE748)
 extern float g_fUnknown82BA8634;    // retail 82BA8634
-extern int g_nRetOk_82E508B8;       // retail 82E508B8
+extern int g_nRetOk_82E508B8;
+extern float g_f82070428;    // retail 82070428 (0.0001f)       // retail 82E508B8
 
 // retail 822C6820 - PROVISIONAL name: resets the profile's tunables to their defaults (r3 = result slot that receives 82E508B8, r4 = the profile). Fills the 0x150 / 0x2B8 float tables, the 0x318 / 0x330 / 0x348 columns and the packed flag bytes at +0x378 / +0x379.
 void sub_822C6820(int* pResult, cStrengthSkillProfile* pThis)
@@ -300,4 +301,32 @@ void cStrengthSkillProfile::Unknown822C8AD0(char* pSubObject, unsigned* pQuery)
 {
     if (pQuery[0] == *reinterpret_cast<unsigned*>(pSubObject + 0x104))
         pQuery[1] = reinterpret_cast<unsigned>(pSubObject - 0x18);
+}
+
+// retail 822C8AF0 PROVISIONAL name. Finds the first of 6 break points (row nRow+0x18) that fValue does not exceed and
+// interpolates between the rows nRow+0xE and nRow+0x13 there; falls through to the 82BAE744 default.
+float cStrengthSkillProfile::Unknown822C8AF0(const float* pTable, float fValue, int nUnused, int nRow)
+{
+    float fDefault = g_afUnknown82BAE734[4];
+    const float* pKeys = pTable + (nRow + 0x18) * 6;
+    float fPrevKey = fDefault;
+    float fKey = fDefault;
+    float fLo = fDefault;
+    float fHi = fDefault;
+    for (int i = 0; i < 6; ++i)
+    {
+        float fCur = pKeys[i];
+        if (fValue <= fCur)
+        {
+            fHi = pTable[(nRow + 0x13) * 6 + i];
+            fKey = fCur;
+            fLo = pTable[(nRow + 0xE) * 6 + i];
+            break;
+        }
+        fPrevKey = fCur;
+    }
+    float fSpan = fKey - fPrevKey;
+    if (fSpan <= g_f82070428)
+        return fKey;
+    return (fValue - fPrevKey) / fSpan * (fHi - fLo) + fLo;
 }

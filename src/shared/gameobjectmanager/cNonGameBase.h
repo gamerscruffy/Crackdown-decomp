@@ -114,6 +114,7 @@ public:
     float Unknown8213AD28() const; // retail 8213AD28 PROVISIONAL name: float at +0xE4
     int Unknown8213AD30() const;   // retail 8213AD30 PROVISIONAL name: m_UnknownE0
     void Unknown8213AD38(int nValue); // retail 8213AD38 PROVISIONAL name: sets m_UnknownE0
+    const void* Unknown8213AD80() const; // retail 8213AD80 PROVISIONAL name: address of default vector constant 8306F480
     void Unknown8213ADE8(AI::Squad* pSquad); // retail 8213ADE8 PROVISIONAL name
     void Unknown8213ADF0(Activity::cSpawnPointBase* pSpawner); // retail 8213ADF0 PROVISIONAL name
     bool Unknown8213ADF8() const; // retail 8213ADF8 PROVISIONAL name: m_pMemoryBlock != 0

@@ -87,9 +87,9 @@ void AI_cExitVehicleAgent_Update_821A9DE0(char* pThis)
     }
 }
 
-extern char sub_824DED60(void* pBody);
+extern bool sub_824DED60(void* pThis);
 extern char sub_82483C88(void* pBody); // cBody::IsUpsideDown
-extern char sub_824D8E08(void* pBody, void* pVeh, int nSeat);
+extern int sub_824D8E08(void* pThis, void* pOther, int nIndex);
 extern int sub_824DA028(void* pBody, int nSeat);
 extern int sub_824DFC00(char* pChar); // retail 824DFC00
 extern char* g_pUnknown82DE2674;

@@ -30,6 +30,17 @@ Mtx& Mtx::TranslatePre(const Vec3 v)
     return *this;
 }
 
+} // namespace Fun_Runtime
+
+// retail 82378698 (out-of-line leaf, PROVISIONAL name; callers declare it as sub_82378698): *pThis = *pThis * *pM.
+void sub_82378698(void* pThis, void* pM)
+{
+    ((Fun_Runtime::Mtx*)pThis)->TransformPost(*(const Fun_Runtime::Mtx*)pM);
+}
+
+namespace Fun_Runtime
+{
+
 // retail 82378750: *this = rotation * *this.
 Mtx& Mtx::RotatePre(const Vec3 vAxis, float fDegrees)
 {

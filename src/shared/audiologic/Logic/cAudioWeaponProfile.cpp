@@ -47,7 +47,7 @@ public:
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cAudioWeaponProfile_cNonGameBase(*cAudioWeaponProfile::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
 extern void sub_8224DE40(const void* pData, void* pA, void* pB, void* pC); // retail 8224DE40 (AudioInterface.cpp)
-extern void sub_8224EF40(const void* pData, void* pOut); // retail 8224EF40 (parses "%f,%f" / "%f=%f")
+extern char sub_8224EF40(const void* pData, void* pCurve); // retail 8224EF40 (parses "%f,%f" / "%f=%f")
 extern char g_c82BAA55F; // retail 82BAA55F PROVISIONAL name
 
 // retail 82278B10

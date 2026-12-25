@@ -198,6 +198,32 @@ public:
     float m_fDirectionZ;
 };
 
+extern char Vtbl_8207F778[]; // retail 8207F778 (cStandInSphereNode vtable)
+extern char Vtbl_8207FB84[]; // retail 8207FB84 (cStandInPoiNode vtable)
+extern const float g_fChildNoiseDefault_82BAC840; // retail 82BAC830 + 0x10
+extern const float g_fPoiDefault_82BAC844;        // retail 82BAC830 + 0x14
+
+// retail 821CA038 - cStandInPoiNode constructor (PROVISIONAL free-function form: object, parent fields +4 / +8)
+void sub_821CA038(void* pThis, unsigned int nParentField4, unsigned int nParentField8)
+{
+    cStandInPoiNode* pNode = (cStandInPoiNode*)pThis;
+    unsigned int* pWords = (unsigned int*)pThis;
+    pWords[2] = nParentField8;
+    pWords[1] = nParentField4;
+    *(char**)pThis = Vtbl_8207F778;
+    pNode->m_fPositionX = g_fChildNoiseDefault_82BAC840;
+    pNode->m_fPositionY = g_fChildNoiseDefault_82BAC840;
+    pNode->m_fPositionZ = g_fChildNoiseDefault_82BAC840;
+    *(char**)pThis = Vtbl_8207FB84;
+    pNode->m_fRadius = g_fPoiDefault_82BAC844;
+    new (&pNode->m_ScriptName) std::string("");
+    pNode->m_fDuration = g_fChildNoiseDefault_82BAC840;
+    pNode->m_fFOVAngle = g_fChildNoiseDefault_82BAC840;
+    pNode->m_fDirectionX = g_fChildNoiseDefault_82BAC840;
+    pNode->m_fDirectionY = g_fChildNoiseDefault_82BAC840;
+    pNode->m_fDirectionZ = g_fChildNoiseDefault_82BAC840;
+}
+
 // retail 821CA0F0
 bool cStandInPoiNode::Load(cXmlReader* pReader)
 {
@@ -808,6 +834,19 @@ void SaveBinaryPatrolRouteFull_821C5B68(cStandInPatrolRoute* pRoute, cAIFileIO* 
         ((void (*)(void*, cAIFileIO*))(*reinterpret_cast<void***>(pPoint))[3])(pPoint, pFile);
 }
 
+// retail 821BFC00 PROVISIONAL name (generic-route counterpart of 821C5B68): route header, then the 0x1C-byte node records
+// in [+0x54,+0x58), each saved through vslot 3.
+void SaveBinaryGenericRouteFull_821BFC00(cStandInPatrolRoute* pRoute, cAIFileIO* pFile)
+{
+    char* pThis = reinterpret_cast<char*>(pRoute);
+    SaveBinaryPatrolRoute(pRoute, pFile);
+    char* pBegin = *reinterpret_cast<char**>(pThis + 0x54);
+    char* pEnd = *reinterpret_cast<char**>(pThis + 0x58);
+    pFile->WriteU32(pBegin ? (unsigned int)((pEnd - pBegin) / 0x1C) : 0);
+    for (char* pNode = *reinterpret_cast<char**>(pThis + 0x54); pNode != *reinterpret_cast<char**>(pThis + 0x58); pNode += 0x1C)
+        ((void (*)(void*, cAIFileIO*))(*reinterpret_cast<void***>(pNode))[3])(pNode, pFile);
+}
+
 struct sStandInVector4 { float x, y, z, w; };
 struct sStandInRoutePoint { int m_Unknown00[3]; float x, y, z; };
 
@@ -945,6 +984,38 @@ bool LoadBinaryChildPoiNode(cStandInChildPoiNode* pNode, cAIFileIO* pFile)
     pFile->Read(&pNode->m_fNoise, 4);
     return g_bXmlLoadOk;
 }
+
+extern void sub_821D3138(sStandInChildList* pList); // retail 821D3138 (clears the child list)
+extern void sub_821D2FB8(sStandInChildList* pList, unsigned int nCount); // retail 821D2FB8 (reserves the child list)
+extern void sub_821D2E98(sStandInChildList* pList, cStandInChildPoiNode* pChild); // retail 821D2E98 (push_back)
+extern char Vtbl_8207FB9C[]; // retail 8207FB9C (cStandInChildPoiNode vtable)
+
+// retail 821C9E38: the child nodes are built on the stack (cStandInChildPoiNode constructor inlined), loaded and copied
+// into the list.
+bool LoadBinaryParentPoiNode(cStandInParentPoiNode* pNode, cAIFileIO* pFile)
+{
+    if (!LoadBinaryPoiNode(pNode, pFile))
+        return false;
+    unsigned int nCount = 0;
+    pFile->Read(&nCount, 4);
+    sub_821D3138(&pNode->m_Children);
+    sub_821D2FB8(&pNode->m_Children, nCount);
+    for (unsigned int i = 0; i < nCount; ++i)
+    {
+        char aChild[sizeof(cStandInChildPoiNode)];
+        cStandInChildPoiNode* pChild = (cStandInChildPoiNode*)aChild;
+        sub_821CA038(pChild, *(unsigned int*)((char*)pNode + 4), *(unsigned int*)((char*)pNode + 8));
+        *(char**)pChild = Vtbl_8207FB9C;
+        pChild->m_nChildID = 0;
+        pChild->m_fNoise = g_fChildNoiseDefault_82BAC840;
+        LoadBinaryChildPoiNode(pChild, pFile);
+        sub_821D2E98(&pNode->m_Children, pChild);
+        typedef std::string tString;
+        pChild->m_ScriptName.~tString();
+    }
+    return g_bXmlLoadOk;
+}
+
 // children are saved through vtable slot 3 (byte offset 0xC)
 struct sStandInSaveBinaryVirtual
 {

@@ -476,7 +476,7 @@ void AI_cMoveAgentSub2_OnStateChange_82192398(char* pThis, int nA, int nB, int n
 }
 
 extern void sub_82190908(char* pThis);
-extern char sub_822B7408(void* pBrain);
+extern bool sub_822B7408(char* p);
 extern char* sub_82A11B20(void* pObj, void* pKey);
 extern void sub_8213E580(void* p);
 extern void* g_pClass_8306BC78;

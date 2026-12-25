@@ -738,6 +738,13 @@ void cNonGameBase::Unknown8213AD38(int nValue)
     m_UnknownE0 = nValue;
 }
 
+extern char Data_8306F480[]; // retail 8306F480 (default vector constant)
+// retail 8213AD80 (PROVISIONAL name): address of the default vector constant 8306F480
+const void* cNonGameBase::Unknown8213AD80() const
+{
+    return Data_8306F480;
+}
+
 // retail 8213ADE8 (PROVISIONAL name): sets m_pSquad
 void cNonGameBase::Unknown8213ADE8(AI::Squad* pSquad)
 {

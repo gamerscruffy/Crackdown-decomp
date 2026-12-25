@@ -292,6 +292,21 @@ void cAiManager::SetMinTimeBetweenAIGrenadeThrows(float fTime)
     AI_cAiManager_UpdateThresholdEvent_82148C80(pThis);
 }
 
+extern void* g_p82DE3EA8;     // retail 82DE3EA8
+extern char g_b82DE236E;      // retail 82DE236E
+
+// retail 82146A80: script "IsCoop" (true while the global at 82DE3EA8 is set).
+bool cAiManager::IsCoop()
+{
+    return g_p82DE3EA8 != 0;
+}
+
+// retail 82148C70: script "SetMaxPersistentEnforcerPeacekeeperCars" (stores the byte limit in a global).
+void cAiManager::SetMaxPersistentEnforcerPeacekeeperCars(int nMax)
+{
+    g_b82DE236E = (char)nMax;
+}
+
 // retail 82148C80 - PROVISIONAL name: cAiManager::UpdateThresholdEvent. Posts event type 0x79 once when the count at +0x12C has reached
 // the limit at +0x130 and the timer (+0x138, period +0x134) has elapsed; +0x13C latches the condition.
 void AI_cAiManager_UpdateThresholdEvent_82148C80(char* pThis)
@@ -559,4 +574,10 @@ bool cAiManager::IsA(const Fun_Runtime::cClass& testClass) const
 const cScriptTypeRegistration* cAiManager::RetScriptTypeRegistration() const
 {
     return &ms_ScriptTypeRegistration;
+}
+
+// retail 82133F48
+cAiManager* cAiManager::RetAiManager()
+{
+    return reinterpret_cast<cAiManager*>(g_pUnknown82DE2368);
 }

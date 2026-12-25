@@ -98,8 +98,8 @@ public:
     void AddCallBack_82592658(void* pTarget, unsigned uArg, int nType, int nCount, bool bFlag);
     void AddCallBack_82691580(void* pTarget, sCallBackArg96 arg, int nType, int nCount);
     void sub_8258BCE0(); // retail 8258BCE0
-    const Fun_Runtime::cClass& RetClass() const; // retail 8258C018 (non-virtual here: the vtable is unmodelled)
-    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8258C028 (non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 82582498 (non-virtual here: the vtable is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825824A8 (non-virtual here)
 
     char m_Unknown00[0x18];
     sCallBackList* m_apList[(0x450 - 0x18) / 4];
@@ -114,11 +114,13 @@ __forceinline Fun_Runtime::cClass* cCallBackManager::StaticCreateClass()
 
 Fun_Runtime::cClass* g_pClass_cCallBackManager = cCallBackManager::StaticCreateClass();
 
+// retail 82582498 (no .pdata). Was filed here as 8258C018/8258C028; those load 830CCAAC = cInitialExperienceManager's descriptor.
 const Fun_Runtime::cClass& cCallBackManager::RetClass() const
 {
     return *g_pClass_cCallBackManager;
 }
 
+// retail 825824A8 (no .pdata)
 bool cCallBackManager::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cCallBackManager->IsA(testClass);

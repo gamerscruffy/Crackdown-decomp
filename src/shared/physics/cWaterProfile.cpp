@@ -33,6 +33,7 @@ public:
     // retail 824995D8. Builds the class descriptor on first use: class ID 1535, size 0x100.
     static Fun_Runtime::cClass* StaticCreateClass();
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82499720
+    static float RetWaterHeight(const float* pPos, int nType); // retail 82499A60 PROVISIONAL name (water surface query)
 };
 
 cWaterProfile::~cWaterProfile() // retail 82499680
@@ -159,4 +160,22 @@ const Fun_Runtime::cClass& cWaterProfile::RetClass() const
 bool cWaterProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cWaterProfile->IsA(testClass);
+}
+
+extern void* g_pWaterSurface_82DE4338; // retail 82DE4338
+extern float sub_825D44D0(void* pWater, const float* pPos); // retail 825D44D0 (cWater.cpp)
+
+// retail 82499A60 PROVISIONAL name: queries the water surface under pPos; with no water object returns a
+// fixed value (a huge negative height for types -2/-3).
+float cWaterProfile::RetWaterHeight(const float* pPos, int nType)
+{
+    float afPos[3];
+    afPos[0] = pPos[0];
+    afPos[1] = pPos[1] - g_afUnknown82C626B0[5];
+    afPos[2] = pPos[2];
+    if (g_pWaterSurface_82DE4338)
+        return sub_825D44D0(g_pWaterSurface_82DE4338, afPos);
+    if (nType == -2 || nType == -3)
+        return -1.0e15f;
+    return g_afUnknown82C626B0[4];
 }

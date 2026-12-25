@@ -37,6 +37,19 @@ public:
     void ReceiveExplosivesSkillProfile(unsigned char nSlot, const char* pName);  // retail 8229C860
     void ReceiveStrengthSkillProfile(unsigned char nSlot, const char* pName);    // retail 8229C900
     Fun_Runtime::RetVal Init(struct cObjectPrototypeUnknown* pPrototype); // retail 8229CD40
+    int Unknown8229D500() const; // retail 8229D500 PROVISIONAL name: reads the index at +0x2360
+    int Unknown8229D508() const; // retail 8229D508 PROVISIONAL name: int (+0x100) of the current table entry, else sub_822A2798
+    void Unknown8229D568(unsigned nIndex); // retail 8229D568 PROVISIONAL name: caches list node data at +0x2380, then virtual 0x4A8(+0x2360)
+    unsigned short Unknown8229D5C0() const; // retail 8229D5C0 PROVISIONAL name: u16 at +0x244 of the prototype (+0x98)
+    unsigned short Unknown8229D5D0() const; // retail 8229D5D0 PROVISIONAL name: u16 at +0x246 of the prototype (+0x98)
+    float Unknown8229D228() const; // retail 8229D228 PROVISIONAL name: per-entry float (+0x104) of the 0x24-stride table
+    float Unknown8229D270() const; // retail 8229D270 PROVISIONAL name: per-entry float (+0x108) of the 0x24-stride table
+    float Unknown8229D2B8() const; // retail 8229D2B8 PROVISIONAL name: per-entry float (+0x10C) of the 0x24-stride table
+    float Unknown8229D300() const; // retail 8229D300 PROVISIONAL name: per-entry float (+0x110) of the 0x24-stride table
+    float Unknown8229D348() const; // retail 8229D348 PROVISIONAL name: per-entry float (+0x114) of the 0x24-stride table
+    float Unknown8229D390() const; // retail 8229D390 PROVISIONAL name: per-entry float (+0x118) of the 0x24-stride table
+    float Unknown8229D3D8() const; // retail 8229D3D8 PROVISIONAL name: per-entry float (+0x11C) of the 0x24-stride table
+    float Unknown8229D420() const; // retail 8229D420 PROVISIONAL name: per-entry float (+0x120) of the 0x24-stride table
 };
 
 // retail 82298F70 (no .pdata)
@@ -346,6 +359,178 @@ const Fun_Runtime::cClass& cCwCharacter::RetClass() const
 bool cCwCharacter::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cCwCharacter->IsA(testClass);
+}
+
+extern float g_f82071E28; // retail 82071E28 (shared with cActionManager.cpp)
+
+// Shared shape of the 8 float getters below: index at +0x2360 (-1 = none), table pointer at +0x2380 (falls back to
+// the pointer at [+0x1354]+0x240), entries are 0x24 bytes. When the index is -1 either a constant or a field
+// of the object at +0x4D0 is returned.
+
+// retail 8229D228 PROVISIONAL name
+float cCwCharacter::Unknown8229D228() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return g_f82071E28;
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x104);
+}
+
+// retail 8229D270 PROVISIONAL name
+float cCwCharacter::Unknown8229D270() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return *reinterpret_cast<const float*>(*reinterpret_cast<const char* const*>(p + 0x4D0) + 0x114);
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x108);
+}
+
+// retail 8229D2B8 PROVISIONAL name
+float cCwCharacter::Unknown8229D2B8() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return g_f82071E28;
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x10C);
+}
+
+// retail 8229D300 PROVISIONAL name
+float cCwCharacter::Unknown8229D300() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return *reinterpret_cast<const float*>(*reinterpret_cast<const char* const*>(p + 0x4D0) + 0x110);
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x110);
+}
+
+// retail 8229D348 PROVISIONAL name
+float cCwCharacter::Unknown8229D348() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return *reinterpret_cast<const float*>(*reinterpret_cast<const char* const*>(p + 0x4D0) + 0x110);
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x114);
+}
+
+// retail 8229D390 PROVISIONAL name
+float cCwCharacter::Unknown8229D390() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return *reinterpret_cast<const float*>(*reinterpret_cast<const char* const*>(p + 0x4D0) + 0x118);
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x118);
+}
+
+// retail 8229D3D8 PROVISIONAL name
+float cCwCharacter::Unknown8229D3D8() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return *reinterpret_cast<const float*>(*reinterpret_cast<const char* const*>(p + 0x4D0) + 0x128);
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x11C);
+}
+
+// retail 8229D420 PROVISIONAL name
+float cCwCharacter::Unknown8229D420() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (nIdx == -1)
+        return *reinterpret_cast<const float*>(*reinterpret_cast<const char* const*>(p + 0x4D0) + 0x12C);
+    const char* pTable = *reinterpret_cast<const char* const*>(p + 0x2380);
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x120);
+}
+
+// retail 8229D500 PROVISIONAL name
+int cCwCharacter::Unknown8229D500() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x2360);
+}
+
+extern int sub_822A2798(void* p); // retail 822A2798 (cCharacter.cpp)
+
+// retail 8229D508 PROVISIONAL name
+int cCwCharacter::Unknown8229D508() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    const char* pCur = *reinterpret_cast<const char* const*>(p + 0x2380);
+    const char* pTable = pCur;
+    if (pTable == 0)
+        pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+    int nIdx = *reinterpret_cast<const int*>(p + 0x2360);
+    if (pTable != 0 && nIdx != -1)
+    {
+        if (pCur == 0)
+            pCur = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
+        return *reinterpret_cast<const int*>(pCur + nIdx * 0x24 + 0x100);
+    }
+    return sub_822A2798(const_cast<cCwCharacter*>(this));
+}
+
+// retail 8229D568 PROVISIONAL name: looks nIndex up in the intrusive list owned by g_p82DE2584 (count +0x3D10, head +0x3D08,
+// next +4, data +8); stores the node data (or null when out of range) at +0x2380 then calls virtual 0x4A8 with the index at +0x2360.
+void cCwCharacter::Unknown8229D568(unsigned nIndex)
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pMgr = static_cast<char*>(g_p82DE2584);
+    void* pData = 0;
+    if (nIndex < *reinterpret_cast<unsigned*>(pMgr + 0x3D10))
+    {
+        char* pNode = *reinterpret_cast<char**>(pMgr + 0x3D08);
+        unsigned n = nIndex;
+        while (n != 0)
+        {
+            --n;
+            pNode = *reinterpret_cast<char**>(pNode + 4);
+        }
+        pData = pNode + 8;
+    }
+    int nCur = *reinterpret_cast<int*>(p + 0x2360);
+    *reinterpret_cast<void**>(p + 0x2380) = pData;
+    typedef void (*tVFn)(void*, int);
+    (*reinterpret_cast<tVFn**>(this))[0x4A8 / 4](this, nCur);
+}
+
+// retail 8229D5C0 PROVISIONAL name
+unsigned short cCwCharacter::Unknown8229D5C0() const
+{
+    return *reinterpret_cast<const unsigned short*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x98) + 0x244);
+}
+
+// retail 8229D5D0 PROVISIONAL name
+unsigned short cCwCharacter::Unknown8229D5D0() const
+{
+    return *reinterpret_cast<const unsigned short*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x98) + 0x246);
 }
 
 extern cNonGameBase* sub_8229CB18(void* pMem, GOM::cObjectPrototype* pProto); // retail 8229CB18 (prototype constructor, unmodelled)

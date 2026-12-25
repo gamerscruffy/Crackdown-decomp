@@ -55,8 +55,15 @@ class cAiObjectPool
 public:
     void* Create(int nType, void* pOwner);   // retail 8215A378 PROVISIONAL name
     void Release(int nType, void* pObject);  // retail 8215A430 PROVISIONAL name
-    unsigned char m_Unknown00[0x70];
-    std::vector<sAiPoolSlot> m_aSlots[1];    // +0x70 one per type; count unknown
+    // PROVISIONAL name: reads the pool sizes' object names from the AI config node and creates the objects (retail 8215A080).
+    void InitFromConfig(void* pConfigNode);
+    unsigned char m_Unknown00[0x5C];
+    unsigned int m_nBots;                    // +0x5C PROVISIONAL names for the five counts (type 0 = agents/bots)
+    unsigned int m_nPlayers;                 // +0x60
+    unsigned int m_nObstacles;               // +0x64
+    unsigned int m_nPathObjects;             // +0x68
+    unsigned int m_nThreats;                 // +0x6C
+    std::vector<sAiPoolSlot> m_aSlots[5];    // +0x70 one per type; 0 bots, 1 players, 2 obstacles, 3 path objects, 4 threat objects
 };
 
 class cScriptTypeRegistration;
@@ -105,6 +112,9 @@ public:
     void SetMaxActiveAIGrenades(int nMax);                  // retail 82148C60 (script)
     void SetMinTimeBetweenAIGrenadeThrows(float fTime);     // retail 82148C68 (script)
     int RetNumNPCs() const;                                // retail 82147730 (script "RetNumNPCs")
+    bool IsCoop();                                         // retail 82146A80 (script)
+    static cAiManager* RetAiManager();                      // retail 82133F48 (script)
+    void SetMaxPersistentEnforcerPeacekeeperCars(int nMax); // retail 82148C70 (script)
 
     int m_Unknown100;              // +0x100
     cAiManagerNPCNode m_Unknown104; // +0x104 a second list head

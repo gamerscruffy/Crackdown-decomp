@@ -265,7 +265,69 @@ void cPlayer::PreTickUpdate(float fTime)
     sub_82500E20(this, fTime);
 }
 
-extern void sub_82504358(char* pPlayer, unsigned char nFlag); // retail 82504358, declared only
+
+// retail 82504180
+void* cPlayer::RetCameraPtr() const
+{
+    return *(void* const*)((const char*)this + 0x163C);
+}
+
+// retail 82504348: stores the flag, then tail-calls sub_82504358 with the old targeting byte.
+void cPlayer::SetAIActive(unsigned char bActive)
+{
+    unsigned char bTargeting = *((const unsigned char*)this + 0x14F9);
+    *((unsigned char*)this + 0x14F8) = bActive;
+    SetAITargeting(bTargeting);
+}
+
+// retail 825043D8
+unsigned char cPlayer::IsAITargeting() const
+{
+    return *((const unsigned char*)this + 0x14F9);
+}
+
+// retail 825044D8
+void cPlayer::SetAutomaticAIBreakout(unsigned char b, int nFlags)
+{
+    *((unsigned char*)this + 0x14FA) = b;
+    *(int*)((char*)this + 0x14FC) = nFlags;
+}
+
+// retail 825044E8
+unsigned char cPlayer::IsAutomaticAIBreakout() const
+{
+    return *((const unsigned char*)this + 0x14FA);
+}
+
+// retail 825044F0
+int cPlayer::RetAutomaticAIBreakoutFlags() const
+{
+    return *(const int*)((const char*)this + 0x14FC);
+}
+
+// retail 825048B8 - PROVISIONAL name: when the flag at +0x1668 is set, returns entry (int)fIndex - 1 of the pointer vector at
+// +0x165C/+0x1660 (begin/end) for 1.0 <= fIndex <= count + 1, else 0.
+// ORIGINAL BUG: the upper bound is count + 1, so fIndex == count + 1 reads one entry past the end of the vector.
+void* cPlayer::RetListEntry1Based(float fIndex) const
+{
+    if (*((const unsigned char*)this + 0x1668) != 0 && 1.0f <= fIndex)
+    {
+        void** pBegin = *(void***)((const char*)this + 0x165C);
+        void** pEnd = *(void***)((const char*)this + 0x1660);
+        int nCount = 0;
+        if (pBegin != 0)
+            nCount = (int)(pEnd - pBegin);
+        if (fIndex <= (float)(unsigned int)(nCount + 1))
+            return pBegin[(int)fIndex - 1];
+    }
+    return 0;
+}
+
+// retail 82504938
+unsigned char cPlayer::IsAIActive() const
+{
+    return *((const unsigned char*)this + 0x14F8);
+}
 
 extern void sub_82543700(void* pObj, void* pArg); // retail 82543700, declared only
 
@@ -311,7 +373,7 @@ bool cPlayer_OnEvent_825043E0(char* pHost, char* pEvent)
         {
             *reinterpret_cast<int*>(pHost + 0x1630) = 0;
             pHost[0x14D8] = 0;
-            sub_82504358(pHost - 0x20, (unsigned char)pHost[0x14D9]);
+            ((cPlayer*)(pHost - 0x20))->SetAITargeting((unsigned char)pHost[0x14D9]);
         }
     }
     return reinterpret_cast<cScriptHost*>(pHost)->cScriptHost::OnEvent(reinterpret_cast<cScriptHost*>(pEvent));
@@ -454,4 +516,93 @@ cNonGameBase* cPlayer::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* p
     if (pMem)
         return sub_824F35F0(pMem, pProto);
     return 0;
+}
+
+extern char* g_82DE3F40; // retail 82DE3F40 (remote player)
+extern char* g_82DE27E4; // retail 82DE27E4 (game object manager root)
+
+// retail 82130978
+cPlayer* cPlayer::RetLocalPlayer()
+{
+    return reinterpret_cast<cPlayer*>(g_82DE3F3C);
+}
+
+// retail 82130988
+cPlayer* cPlayer::RetRemotePlayer()
+{
+    return reinterpret_cast<cPlayer*>(g_82DE3F40);
+}
+
+// retail 82130998
+cPlayer* cPlayer::RetSecondPlayer()
+{
+    char* pList = *(char**)(g_82DE27E4 + 0x41C);
+    if (pList)
+        return *(cPlayer**)(pList + 0x1DC);
+    return 0;
+}
+
+extern int g_82DE3EA8; // retail 82DE3EA8 (nonzero when a second player is present)
+
+// retail 825042B0
+cPlayer* cPlayer::RetFirstPlayer()
+{
+    char* pSlot = *(char**)(g_82DE27E4 + 0x418);
+    if (pSlot)
+        return *(cPlayer**)(pSlot + 0x1DC);
+    return 0;
+}
+
+// retail 825042D8
+cPlayer* cPlayer::RetPlayerByIndex(unsigned int nIndex)
+{
+    if (nIndex < 1)
+        return RetFirstPlayer();
+    if (nIndex == 1)
+        return RetSecondPlayer();
+    return 0;
+}
+
+// retail 82504328
+int cPlayer::RetPlayerCount()
+{
+    return (g_82DE3EA8 != 0) + 1;
+}
+
+// retail 82504358 (script "SetAITargeting", table ExposeMethods_824F2F60): when the AI-active flag (+0x14F8) or the new
+// flag is set, points the field at +0x1420 of the object behind the local player's +0x124 link at one of two blocks
+// (+0x2C90 when targeting, +0x24C0 when not); then stores the flag at +0x14F9.
+void cPlayer::SetAITargeting(unsigned char bTargeting)
+{
+    char* pThis = (char*)this;
+    if (*(unsigned char*)(pThis + 0x14F8) != 0 || bTargeting != 0)
+    {
+        int nHost;
+        if (g_82DE3EA8 != 0)
+            nHost = *(int*)((char*)g_82DE3EA8 + 0x7C);
+        else
+            nHost = (int)g_82DE3F3C;
+        if (nHost != 0)
+        {
+            unsigned int nLink = *(unsigned int*)(nHost + 0x124);
+            if (nLink != 0)
+            {
+                char* pBase = (char*)(nLink - 0x20);
+                if (pBase != 0)
+                {
+                    *(char**)(pBase + 0x1420) = bTargeting ? pBase + 0x2C90 : pBase + 0x24C0;
+                }
+            }
+        }
+    }
+    *(unsigned char*)(pThis + 0x14F9) = bTargeting;
+}
+
+extern void sub_82680648(void* pArg, void* ppThis); // retail 82680648 (arity from asm: r3 = arg, r4 = &this)
+
+// retail 825031E8 - PROVISIONAL name: forwards (arg, &this) to 82680648
+void sub_825031E8(char* pThis, void* pArg)
+{
+    char* pLocal = pThis;
+    sub_82680648(pArg, &pLocal);
 }

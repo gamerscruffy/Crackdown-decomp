@@ -90,6 +90,43 @@ extern float g_f82DE3F64;
 extern std::string sub_8251F198();                     // retail 8251F198 (builds the billboard label text)
 extern void sub_8251FBD8(char* pDst, const std::string& sText); // retail 8251FBD8
 
+extern char Vtbl_820BF578[]; extern char Vtbl_820BF9E8[]; extern char Vtbl_820BFA00[]; extern char Vtbl_820BFA18[];
+extern char Vtbl_820BFA20[]; extern char Vtbl_820BFA38[]; extern char Vtbl_820BFA44[]; extern char Vtbl_820BFA78[];
+extern char Vtbl_820C35FC[]; extern char Vtbl_820C5FFC[]; extern char Vtbl_820BE9DC[];
+extern void* sub_827101E0(void* p, const void* pArg); // retail 827101E0
+extern void cProp_DtorBody_825171E0(char* pThis); // retail 825171E0 (cProp destructor body)
+
+// retail 8251F4B8: cBillboard destructor body (owner: vtable 820BF578 slot 0 is DeletingDtor_8251F450). Resets the vtables, clears the
+// active-billboard globals when this object is the active one, releases the two message ids and runs the cProp destructor body.
+void Dtor_8251F4B8(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_820BF578;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_820BFA00;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_820BF9E8;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_820BFA18;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_820BFA20;
+    *reinterpret_cast<char**>(p + 0x1A0) = Vtbl_820BFA38;
+    *reinterpret_cast<char**>(p + 0x2D0) = Vtbl_820BFA44;
+    *reinterpret_cast<char**>(p + 0x314) = Vtbl_820BFA78;
+    *reinterpret_cast<char**>(p + 0x480) = Vtbl_820C35FC;
+    *reinterpret_cast<char**>(p + 0x484) = Vtbl_820C5FFC;
+    *reinterpret_cast<char**>(p + 0x48C) = Vtbl_820BE9DC;
+    if (g_b82DE3F56)
+    {
+        if (g_pUnknown82DE3F5C == reinterpret_cast<cBillboard*>(pThis))
+        {
+            g_b82DE3F56 = false;
+            g_pUnknown82DE3F5C = 0;
+            g_f82BA8468 = 0.0f;
+            g_f82DE3F64 = 0.0f;
+        }
+    }
+    void* pRet = sub_827101E0(p + 0x18, &g_nMsg830CAE68);
+    sub_827101E0(pRet, &g_nMsg830CAE70);
+    cProp_DtorBody_825171E0(p);
+}
+
 // retail 8251F5C0 (PROVISIONAL free-function form): event handler on the sub-object at cBillboard+0x18; pMsg = { id, ptr } where ptr+4 is the target object.
 // First message: marks this billboard as the active one and rebuilds the label text; second: clears it.
 void sub_8251F5C0(void* pThisV, const unsigned int* pMsg)

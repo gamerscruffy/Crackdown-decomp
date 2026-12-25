@@ -162,7 +162,7 @@ bool cTransformingTruck::HandleRenderableResources()
 
 // retail 824BDBA0: cTransformingTruck constructor (raw stores; the base chain is unmodelled).
 // The object is built in place; the cNonGameBase sub-object lives at +0x3630.
-extern void sub_82480A18(void* pThis); // retail 82480A18 (base constructor)
+extern char* sub_82480A18(char* p); // retail 82480A18 (base constructor)
 extern void Linear_824CCEB0(void* pThis, GOM::cObjectPrototype* pProto); // retail 824CCEB0
 extern char Vtbl_820B77E8[], Vtbl_820B7838[], Vtbl_820B7E40[], Vtbl_820B7E58[], Vtbl_820B7E70[];
 extern char Vtbl_820B7E78[], Vtbl_820B7E90[], Vtbl_820B7E9C[], Vtbl_820B7ED0[], Vtbl_820B692C[];
@@ -316,4 +316,87 @@ const Fun_Runtime::cClass& cTransformingTruck::RetClass() const
 bool cTransformingTruck::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cTransformingTruck->IsA(testClass);
+}
+
+// retail 824BDE98: cTransformingTruck destructor body (called by DeletingDtor_824BDE30; vtable 820B77E8 slot 0 is RetClass, the table
+// is the one the constructor 824BDBA0 installs). Resets the vtables, frees the block at +0x54DC, then tears down the +0x3630 sub-object and the base.
+extern void sub_8259E868(void* pBlock); // retail 8259E868
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock); // cMemoryBlock::Deallocate
+extern void sub_8229AF78(void* pArg); // retail 8229AF78
+extern int Linear_824CD160(int p0); // retail 824CD160 (sub-object destructor at +0x3630)
+extern void sub_82480A88(char* p); // retail 82480A88 (base destructor body)
+void Dtor_824BDE98(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)(pThis + 0x3AB0) = Vtbl_820B692C;
+    void* pBlockMem = *(void**)(pThis + 0x54DC);
+    *(void**)pThis = Vtbl_820B77E8;
+    *(void**)(pThis + 0x3630) = Vtbl_820B7838;
+    *(void**)(pThis + 0x3648) = Vtbl_820B7E40;
+    *(void**)(pThis + 0x3650) = Vtbl_820B7E58;
+    *(void**)(pThis + 0x3664) = Vtbl_820B7E70;
+    *(void**)(pThis + 0x3670) = Vtbl_820B7E78;
+    *(void**)(pThis + 0x37D0) = Vtbl_820B7E90;
+    *(void**)(pThis + 0x3900) = Vtbl_820B7E9C;
+    *(void**)(pThis + 0x3944) = Vtbl_820B7ED0;
+    *(void**)(pThis + 0x3AB4) = Vtbl_820B57A8;
+    *(void**)(pThis + 0x3ABC) = Vtbl_820B7EDC;
+    if (pBlockMem != 0)
+    {
+        char block[16];
+        sub_8259E868(pBlockMem);
+        sub_82380BC0(block, pBlockMem, 1);
+        sub_82380C78(block);
+        *(void**)(pThis + 0x54DC) = 0;
+    }
+    struct { int nKind; void* pSub; } tmp;
+    tmp.nKind = 2;
+    tmp.pSub = pThis + 0x3630;
+    sub_8229AF78(&tmp);
+    Linear_824CD160((int)(pThis + 0x3630));
+    sub_82480A88(pThis);
+}
+
+extern int VehicleDamageManager_HasActiveComponent_8234ACC8(char* pThis); // retail 8234ACC8 (cVehicleDamageManager.cpp)
+extern void sub_8298B348(void* pBody, void* pArg); // retail 8298B348
+
+// retail 824BE478 - PROVISIONAL name: calls virtual 0x478 with (+0x170, result of virtual 0x1EC, a, b)
+int sub_824BE478(char* pThis, int nA, int nB)
+{
+    void** pVtbl = *(void***)pThis;
+    int nResult = ((int (*)(char*))pVtbl[0x1EC / 4])(pThis);
+    return ((int (*)(char*, int, int, int, int))pVtbl[0x478 / 4])(pThis, *(int*)(pThis + 0x170), nResult, nA, nB);
+}
+
+// retail 824BEC28 - PROVISIONAL name: (this is the cTransforming sub-object base at +0x3630) calls virtual 0x4D8 then virtual 8 on the result, then 8298B348 on the +0x38D4 body
+void sub_824BEC28(char* pThis)
+{
+    char* pSub = pThis + 0x3630;
+    char* pObj = ((char* (*)(char*))(*(void***)pSub)[0x4D8 / 4])(pSub);
+    ((void (*)(char*))(*(void***)pObj)[8 / 4])(pObj);
+    if (*(void**)(pThis + 0x38D4) != 0)
+        sub_8298B348(*(void**)(pThis + 0x38D4), pThis + 0x4218);
+}
+
+// retail 824BEC88 - PROVISIONAL name: true when no active damage component and the flags at +0x4220 and +0x3621 are clear
+unsigned char sub_824BEC88(char* pThis)
+{
+    char* pSub = pThis + 0x3630;
+    char* pObj = ((char* (*)(char*))(*(void***)pSub)[0x4D8 / 4])(pSub);
+    if (VehicleDamageManager_HasActiveComponent_8234ACC8(pObj) != 0)
+        return 0;
+    if (*(unsigned char*)(pThis + 0x4220) != 0)
+        return 0;
+    return *(unsigned char*)(pThis + 0x3621) == 0;
+}
+
+// retail 824BECF8 - PROVISIONAL name: (this is the sub-object at +0x3630) true when virtual 0x14 of the base returns < 4 and the flag at +0x7DD is set
+unsigned char sub_824BECF8(char* pThis)
+{
+    char* pBase = pThis - 0x3630;
+    unsigned char nKind = ((unsigned char (*)(char*))(*(void***)pBase)[0x14 / 4])(pBase);
+    if (nKind >= 4)
+        return 0;
+    return *(unsigned char*)(pThis + 0x7DD) != 0;
 }

@@ -13,6 +13,13 @@
 class cLandVehicle
 {
 public:
+    void Unknown824C74B8(); // retail 824C74B8 PROVISIONAL name
+    float Unknown824C74C8(); // retail 824C74C8 PROVISIONAL name
+    float Unknown824C8A30(); // retail 824C8A30 PROVISIONAL name
+    float Unknown824C8A58(); // retail 824C8A58 PROVISIONAL name
+    void Unknown824C8A80(float fValue); // retail 824C8A80 PROVISIONAL name
+    void Unknown824C8B60(float fValue); // retail 824C8B60 PROVISIONAL name
+    bool Unknown824C8FA8(); // retail 824C8FA8 PROVISIONAL name
     void Unknown824CC0C0(void* pObj); // retail 824CC0C0 PROVISIONAL name: refcount release of pObj (this unused): if the ushort at +4 is set, decrements the short at +6 and deletes via vslot 0 (flag 1) at zero
     void Unknown824CC0A8(void* pArg); // retail 824CC0A8 PROVISIONAL name: tail-calls vslot 0x560 with (this, pArg, [+0x11E0])
     const char* RetName() const; // retail 82480618 (non-virtual here: the base chain is unmodelled)
@@ -143,7 +150,7 @@ Fun_Runtime::RetVal cLandVehicle::Init(GOM::cObjectPrototype* pPrototype)
     return g_Ret82C626DC;
 }
 
-extern bool sub_824D69A0(void* pThis);
+extern char sub_824D69A0(void* pThis);
 extern void sub_824E3B60(void* pThis);
 
 // retail 824C5580 - cLandVehicle's network-sync checksum step (vtable +0x60C, PROVISIONAL role; its caller 824E0708 is the next
@@ -1696,4 +1703,219 @@ void cLandVehicle::Unknown824CC0C0(void* pObj)
         return;
     typedef void (*tDtor)(void*, int);
     (*reinterpret_cast<tDtor**>(p))[0](p, 1);
+}
+
+// retail 824C74B8, PROVISIONAL name: tail-calls vslot 0x470.
+void cLandVehicle::Unknown824C74B8()
+{
+    typedef void (*pfn)(void*);
+    (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x470))(this);
+}
+
+// retail 824C74C8, PROVISIONAL name: float at +0x224 of the sub-object (+0xD8) of the object at +0x146C, else 1.0f.
+float cLandVehicle::Unknown824C74C8()
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x146C);
+    if (pObj != 0)
+    {
+        char* pSub = *reinterpret_cast<char**>(pObj + 0xD8);
+        if (pSub != 0)
+            return *reinterpret_cast<float*>(pSub + 0x224);
+    }
+    return g_f820722CC;
+}
+
+// retail 824C8A30, PROVISIONAL name: float at +0xC0 of the object at +0x146C, else the 82C626B0 default [4].
+float cLandVehicle::Unknown824C8A30()
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x146C);
+    if (pObj != 0)
+        return *reinterpret_cast<float*>(pObj + 0xC0);
+    return g_af82C626B0[4];
+}
+
+// retail 824C8A58, PROVISIONAL name: float at +8 of the block at +0x24 of the object at +0x146C, else the 82C626B0 default [5].
+float cLandVehicle::Unknown824C8A58()
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x146C);
+    if (pObj != 0)
+        return *reinterpret_cast<float*>(*reinterpret_cast<char**>(pObj + 0x24) + 8);
+    return g_af82C626B0[5];
+}
+
+// retail 824C8A80, PROVISIONAL name: stores a float at +0x2D8 of the object at +0x146C.
+void cLandVehicle::Unknown824C8A80(float fValue)
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x146C);
+    if (pObj != 0)
+        *reinterpret_cast<float*>(pObj + 0x2D8) = fValue;
+}
+
+// retail 824C8B60, PROVISIONAL name: forwards a float to sub_824A6898 for the object at +0x146C.
+void cLandVehicle::Unknown824C8B60(float fValue)
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x146C);
+    if (pObj != 0)
+        sub_824A6898(pObj, fValue);
+}
+
+// retail 824C8FA8, PROVISIONAL name: true when the byte at +0x288 of the object at +0x98 is non-zero.
+bool cLandVehicle::Unknown824C8FA8()
+{
+    return *reinterpret_cast<unsigned char*>(*reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x98) + 0x288) != 0;
+}
+
+// ---- functional pass: remaining small cLandVehicle rows (raw-offset, owner evidenced by the neighbouring cLandVehicle functions) ----
+extern void sub_824D0C20(void* pScratch, void* pObj);   // retail 824D0C20
+extern void sub_824D0710(void* pScratch, void* pObj);   // retail 824D0710
+extern void sub_824A7420(void* pObj, void* pArg);       // retail 824A7420
+extern Fun_Runtime::RetVal g_Ret83098208;               // retail 83098208
+extern void* g_pTimeOfDay;                              // retail 82DE4044
+extern void sub_82392140(void* pObj);                   // retail 82392140 (cNonGameBase::Unknown82392140)
+
+// retail 824C55E8 - PROVISIONAL name: sums the floats at +4,+8..+0x20 and +0x28 of the block with the 82C626B0 default [4]
+float sub_824C55E8(const float* p)
+{
+    return p[1] + g_af82C626B0[4] + p[2] + p[3] + p[4] + p[5] + p[6] + p[7] + p[8] + p[10];
+}
+
+// retail 824C5FD0 - PROVISIONAL name: runs vslot 0x594, then vslot 0x514(0) when vslot 0x51C is true, releases the object at +0x850
+// (its -0x20 base) through 82392140, builds a scratch via 824D0C20 and returns the OK code 83098208
+Fun_Runtime::RetVal sub_824C5FD0(void* pThis)
+{
+    char* p = (char*)pThis;
+    char aScratch[0x20];
+    typedef void (*tVirtual)(void*);
+    typedef unsigned char (*tVirtualB)(void*);
+    typedef void (*tVirtualI)(void*, int);
+    (*(tVirtual**)pThis)[0x594 / 4](pThis);
+    if ((*(tVirtualB**)pThis)[0x51C / 4](pThis))
+        (*(tVirtualI**)pThis)[0x514 / 4](pThis, 0);
+    char* pSub = *(char**)(p + 0x850);
+    if (pSub != 0 && pSub - 0x20 != 0)
+        sub_82392140(pSub != 0 ? pSub - 0x20 : 0);
+    sub_824D0C20(aScratch, pThis);
+    return g_Ret83098208;
+}
+
+// retail 824C60A0 - PROVISIONAL name: same prologue as 824C5FD0 with 824D0710, then resets +0x1214 (1.0f), +0x1224 (-4), +0x17E4/5/8 and
+// clears the eight 0x40/0xF0-stride slots of the block at +0x146C->+0x3C (releasing each non-null one through 824A7420)
+Fun_Runtime::RetVal sub_824C60A0(void* pThis)
+{
+    char* p = (char*)pThis;
+    char aScratch[0x20];
+    typedef void (*tVirtual)(void*);
+    typedef unsigned char (*tVirtualB)(void*);
+    typedef void (*tVirtualI)(void*, int);
+    (*(tVirtual**)pThis)[0x594 / 4](pThis);
+    if ((*(tVirtualB**)pThis)[0x51C / 4](pThis))
+        (*(tVirtualI**)pThis)[0x514 / 4](pThis, 0);
+    sub_824D0710(aScratch, pThis);
+    char* pObj = *(char**)(p + 0x146C);
+    *(float*)(p + 0x1214) = g_f820722CC;
+    p[0x17E4] = 0;
+    *(int*)(p + 0x1224) = -4;
+    p[0x17E5] = 0;
+    *(int*)(p + 0x17E8) = 0;
+    if (pObj != 0)
+    {
+        char* pBlk = *(char**)(pObj + 0x3C);
+        char* pSlotA = pBlk + 0x318;
+        char* pSlotB = pBlk + 0x40;
+        for (unsigned int n = 8; n != 0; --n)
+        {
+            *pSlotB = 0;
+            if (*(void**)pSlotA != 0)
+                sub_824A7420(pSlotA - 0xD8, *(void**)pSlotA);
+            *(int*)pSlotA = 0;
+            pSlotB += 0x40;
+            pSlotA += 0xF0;
+        }
+    }
+    return g_Ret83098208;
+}
+
+// retail 824C66B8 - PROVISIONAL name: true unless the state at +0xBF8 is neither 0 nor 4 ... i.e. false only when the state is active (not 0/4),
+// the flag at +0xBF0 is clear and the flag at +0x13DD is clear
+bool sub_824C66B8(const char* p)
+{
+    int nState = *(const int*)(p + 0xBF8);
+    bool bActive = nState != 0 && nState != 4;
+    if (bActive && p[0xBF0] == 0 && p[0x13DD] == 0)
+        return false;
+    return true;
+}
+
+// retail 824C6DD0 - PROVISIONAL name: true when the state at +0xBF8 is neither 0 nor 4, the object at +0xC40->+0xBC (its -0x20 base) exists and
+// the time-of-day value at +0x48 is not strictly between +0x54 and +0x58
+bool sub_824C6DD0(const char* p)
+{
+    int nState = *(const int*)(p + 0xBF8);
+    if (nState != 0 && nState != 4)
+    {
+        const char* pObj = *(const char**)(*(const char**)(p + 0xC40) + 0xBC);
+        if (pObj != 0 && pObj - 0x20 != 0)
+        {
+            const float* pTod = (const float*)g_pTimeOfDay;
+            float f = pTod[0x48 / 4];
+            bool bInside = f > pTod[0x54 / 4] && f < pTod[0x58 / 4];
+            return !bInside;
+        }
+    }
+    return false;
+}
+
+// retail 824C6EE8 - PROVISIONAL name: true when the state at +0xBF8 is not 4 and the object at +0xC40->+0xBC (its -0x20 base) exists
+bool sub_824C6EE8(const char* p)
+{
+    if (*(const int*)(p + 0xBF8) != 4)
+    {
+        const char* pObj = *(const char**)(*(const char**)(p + 0xC40) + 0xBC);
+        if (pObj != 0 && pObj - 0x20 != 0)
+            return true;
+    }
+    return false;
+}
+
+// retail 824CB578 - PROVISIONAL name: true when both index bytes (+0x678 in the table at +0x674, +0x668 in the table at +0x664) fall inside the
+// [lo, lo+count) range held at +0x330/+0x331 of the 0x340-stride entry selected by 82DE2708
+static bool LV_IndexInRange(const char* pTable, unsigned char nIdx)
+{
+    if (pTable == 0)
+        return false;
+    const char* pEntry = pTable + g_n82DE2708 * 0x340;
+    unsigned int nLo = (unsigned char)pEntry[0x330];
+    if (nIdx < nLo)
+        return false;
+    return (int)(nIdx - nLo) < (int)(unsigned char)pEntry[0x331];
+}
+
+bool sub_824CB578(const char* p)
+{
+    if (!LV_IndexInRange(*(const char**)(p + 0x674), (unsigned char)p[0x678]))
+        return false;
+    return LV_IndexInRange(*(const char**)(p + 0x664), (unsigned char)p[0x668]);
+}
+
+// retail 824CBD98 - PROVISIONAL name: float from the object at +0x11E0 (+0x418 when the flag at +0x101 of the +0x850 object, -0x20 base, is clear,
+// else the float at +0xB8 of its +0x4BC sub-object), falling back to the 82C626B0 default [4]
+// ORIGINAL BUG: a null +0x850 pointer leads to a read at address 0x101 (no null check on the adjusted pointer)
+float sub_824CBD98(const char* p)
+{
+    const char* pBase = *(const char* const*)(p + 0x850);
+    pBase = pBase != 0 ? pBase - 0x20 : 0;
+    bool bClear = pBase[0x101] == 0;
+    const char* pObj = *(const char* const*)(p + 0x11E0);
+    if (bClear)
+    {
+        if (pObj != 0)
+            return *(const float*)(pObj + 0x418);
+    }
+    else if (pObj != 0)
+    {
+        const char* pSub = *(const char* const*)(pObj + 0x4BC);
+        if (pSub != 0)
+            return *(const float*)(pSub + 0xB8);
+    }
+    return g_af82C626B0[4];
 }

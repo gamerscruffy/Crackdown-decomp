@@ -9,8 +9,11 @@ class cReplay
 public:
     // retail 82534520. Builds the class descriptor on first use: class ID 1305, size 0x58C.
     static Fun_Runtime::cClass* StaticCreateClass();
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82538360 (non-virtual here)
+    const Fun_Runtime::cClass& RetClass() const; // retail 825383D0 (non-virtual here)
     bool Unknown825368C0(); // retail 825368C0 PROVISIONAL name: writes g_n82BA8378 (binary when mode 1, indented text when mode 3); returns success
     bool Unknown825367C0(); // retail 825367C0 PROVISIONAL name: reads one int (binary stream when mode 2, text parser when mode 4); returns whether it equals g_n82BA8378
+    void Unknown82535D18(const int* pEvent); // retail 82535D18 PROVISIONAL name: event handler (non-virtual here)
     void Unknown825366C8(); // retail 825366C8 PROVISIONAL name: stops recording/playback and releases the stream objects (non-virtual here: the base chain is unmodelled)
 };
 
@@ -38,6 +41,34 @@ extern int g_n8306F470;      // retail 8306F470
 extern char g_b82C631F0;     // retail 82C631F0
 extern void sub_82535BC0(void* pObj, int nFlags); // retail 82535BC0
 extern void sub_82535C70(void* pObj, int nFlags); // retail 82535C70
+
+extern char Vtbl_820C667C[]; extern char Vtbl_820C6694[]; extern char Vtbl_820C6698[]; extern char Vtbl_820A1B44[];
+extern char Vtbl_820E5958[]; extern char Vtbl_82080E3C[];
+extern void* g_pCommandProcessor_82DE25A4; // retail 82DE25A4 (Cmd::g_pCommandProcessor)
+extern void sub_82535AF8(void* pThis); // retail 82535AF8
+extern void sub_8231FE10(void* pProcessor, void* pCommand); // retail 8231FE10 (Cmd::cCommandProcessor::RemoveCommand)
+extern void sub_8213BFF8(void* pStr, int, int); // retail 8213BFF8 (std::wstring::_Tidy)
+
+// retail 825358E0: cReplay destructor body (owner: vtable 820C667C slot 0 is DeletingDtor_82535878). Resets the vtables, then removes the nine
+// console commands at +0x460..+0x560 (stride 0x20) from the command processor, stopping at the first call that finds it gone.
+void Dtor_825358E0(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_820C667C;
+    *reinterpret_cast<char**>(p + 0x08) = Vtbl_820C6694;
+    *reinterpret_cast<char**>(p + 0x10) = Vtbl_820C6698;
+    sub_82535AF8(pThis);
+    for (int nOff = 0x560; nOff >= 0x460; nOff -= 0x20)
+    {
+        if (g_pCommandProcessor_82DE25A4 == 0)
+            break;
+        sub_8231FE10(g_pCommandProcessor_82DE25A4, p + nOff);
+    }
+    sub_8213BFF8(p + 0x230, 1, 0);
+    *reinterpret_cast<char**>(p + 0x10) = Vtbl_820A1B44;
+    *reinterpret_cast<char**>(p + 0x08) = Vtbl_820E5958;
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_82080E3C;
+}
 
 // retail 825366C8
 void cReplay::Unknown825366C8()
@@ -147,4 +178,44 @@ bool cReplay::Unknown825368C0()
             bOk = true;
     }
     return bOk;
+}
+
+// retail 82538360 (no .pdata)
+bool cReplay::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cReplay->IsA(testClass);
+}
+
+// retail 825383D0 (no .pdata)
+const Fun_Runtime::cClass& cReplay::RetClass() const
+{
+    return *g_pClass_cReplay;
+}
+
+extern int g_n831A4678;   // retail 831A4678 (event id compared against)
+extern int g_n830B3914;   // retail 830B3914 (event id compared against)
+extern char g_b82BAA3A0;  // retail 82BAA3A0
+extern char g_b82DE25D8;  // retail 82DE25D8
+extern char g_b82DE25C7;  // retail 82DE25C7
+
+// retail 82535D18 - PROVISIONAL name: event handler. On event 831A4678 clears 82DE25C7 unless a replay is active, +0x45E is set, 82BAA3A0 is clear
+// or 82DE25D8 is set; on event 830B3914 stops the replay (825366C8).
+void cReplay::Unknown82535D18(const int* pEvent)
+{
+    if (*pEvent == g_n831A4678)
+    {
+        if (g_n82DE3F90 != 0)
+            return;
+        if (*((const unsigned char*)this + 0x45E) != 0)
+            return;
+        if (g_b82BAA3A0 == 0)
+            return;
+        if (g_b82DE25D8 != 0)
+            return;
+        g_b82DE25C7 = 0;
+        return;
+    }
+    if (*pEvent != g_n830B3914)
+        return;
+    Unknown825366C8();
 }

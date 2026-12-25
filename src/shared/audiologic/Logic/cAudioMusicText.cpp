@@ -6,7 +6,25 @@
 extern unsigned short sub_82281160(void* pParser);   // retail 82281160 (no row): reads one UTF-8 code point as a wchar
 extern void sub_8227FD68(void* pParser); // retail 8227FD68 ("info_short" entry)
 extern void sub_8227FE30(void* pParser); // retail 8227FE30 ("info_long" entry)
-extern void sub_822812C0(void* pParser, unsigned int nCount); // retail 822812C0 (unmodelled; follows the lookahead read)
+// retail 822812C0 (PROVISIONAL name): steps the parser's read position (+0xE0) back over nCount UTF-8 characters (skips continuation bytes 10xxxxxx) in the text buffer at +0xE8; used after the lookahead read to rewind over a matched token.
+void sub_822812C0(void* pParser, unsigned int nCount)
+{
+    char* p = (char*)pParser;
+    if (nCount == 0)
+        return;
+    do
+    {
+        unsigned char c;
+        do
+        {
+            *(int*)(p + 0xE0) = *(int*)(p + 0xE0) - 1;
+            c = *(unsigned char*)(*(int*)(p + 0xE8) + *(int*)(p + 0xE0));
+            *(int*)(p + 0xE0) = *(int*)(p + 0xE0) + 1;
+            *(int*)(p + 0xE0) = *(int*)(p + 0xE0) - 1;
+        } while ((c & 0xC0) == 0x80);
+        nCount--;
+    } while (nCount != 0);
+}
 std::wstring sub_82280DB8(void* pParser, const std::wstring& sTerminator); // retail 82280DB8: reads up to and including the terminator
 extern void sub_8227FEF8(void* pOut, void* pParser, const std::wstring& sTag, int nUnused); // retail 8227FEF8 (reads an opening tag, 1656 B)
 extern void sub_82571BE0(void* pContainer);                                  // retail 82571BE0 (ContainerClear_82571BE0)

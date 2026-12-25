@@ -60,6 +60,9 @@ public:
     static bool IsTimerDeleted(unsigned int nTimer);           // retail 82172A30
     static void DeleteTimer(unsigned int nTimer);              // retail 82172A88
 
+    // cNetRoleObject +0x0C retail 82172AC0 (no .pdata): bumps the net counter at +0x4A and adds the timer count to the double at +0x38.
+    virtual void OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole);
+
     // Memory type not checked yet.
     typedef std::map<unsigned int, sAiTimer, std::less<unsigned int>,
                      Fun_Runtime::cAllocator<std::pair<const unsigned int, sAiTimer>, eMem_Default_STL> > cTimerMap;

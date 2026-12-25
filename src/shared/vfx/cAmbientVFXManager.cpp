@@ -10,6 +10,7 @@
 #include "gameobjectmanager/GOMManager.h"
 #include <string.h>
 
+class cAmbientVFXSpawner;
 extern void sub_82392140(char* p);
 
 // retail 825D4F70 (no .pdata)
@@ -146,6 +147,55 @@ cAmbientVFXManager::cAmbientVFXManager(const RWS::CAttributePacket& attr) : cNon
     m_cmdSpawn.Add(L"spawnambientvfx", sub_825D65C8, this, L"Test Ambient VFX", L"vfx", false, 0);
     m_cmdRemove.Add(L"removeambientvfx", sub_825D65C0, this, L"Remove All Ambient VFX", L"vfx", false, 0);
     m_cmdUpdate.Add(L"updateambientvfx", sub_825D64B8, this, L"Updates All Ambient VFX", L"vfx", false, 0);
+}
+
+extern void sub_827101E0(void* pHandler, void* pMsgId); // retail 827101E0 (CEventHandler::UnlinkMsg)
+extern char Vtbl_820D9C40[];
+extern char Vtbl_820D9D44[];
+extern char Vtbl_820D9D5C[];
+extern char Vtbl_820D9D74[];
+extern char Vtbl_820D9D7C[];
+extern char Vtbl_820A1B44[];
+extern cAmbientVFXSpawner** g_ppAmbientVFXSpawnerEnd; // retail 82CF6E90, PROVISIONAL name (same list layout as cAmbientVFXList)
+void sub_825D6048(); // retail 825D6048 (clears the two script-spawned effect lists; no arguments used)
+
+// retail 825D6048: releases every script-spawned effect and empties both lists (82CF7100 effects, 82CF6E90 spawners).
+void sub_825D6048()
+{
+    for (cAmbientVFX** it = g_ScriptAmbientVFX.m_Items; it != g_ScriptAmbientVFX.m_pEnd; ++it)
+    {
+        if (*it)
+            sub_82392140(reinterpret_cast<char*>(*it));
+    }
+    g_ScriptAmbientVFX.Erase(g_ScriptAmbientVFX.m_Items, static_cast<int>(g_ScriptAmbientVFX.m_pEnd - g_ScriptAmbientVFX.m_Items));
+    cAmbientVFXSpawner** pItems = reinterpret_cast<cAmbientVFXSpawner**>(reinterpret_cast<char*>(&g_ppAmbientVFXSpawnerEnd) + 0x10);
+    int nMove = static_cast<int>(g_ppAmbientVFXSpawnerEnd - pItems);
+    if (nMove > 0)
+        memmove_s(pItems, nMove * sizeof(*pItems), pItems, nMove * sizeof(*pItems));
+    g_ppAmbientVFXSpawnerEnd = pItems + nMove;
+}
+
+// retail 825D5D78: cAmbientVFXManager dtor body; restores the vtables, clears the global instance and the script effect lists,
+// unlinks the two event ids from the handler at +0x18, removes the three console commands, then runs cNonGameBase's dtor.
+void cAmbientVFXManager_DtorBody_825D5D78(cAmbientVFXManager* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_820D9C40;
+    *(char**)(p + 0x20) = Vtbl_820D9D5C;
+    *(char**)(p + 0x34) = Vtbl_820D9D74;
+    *(char**)(p + 0x40) = Vtbl_820D9D7C;
+    pThis->m_pUnknownVtbl100 = Vtbl_820D9D94;
+    g_pAmbientVFXManager = 0;
+    void* pHandler = p + 0x18;
+    *(char**)pHandler = Vtbl_820D9D44;
+    sub_825D6048();
+    sub_827101E0(pHandler, &g_n8307100C);
+    sub_827101E0(pHandler, &g_n83071014);
+    pThis->m_cmdUpdate.~cConsoleCommand();
+    pThis->m_cmdRemove.~cConsoleCommand();
+    pThis->m_cmdSpawn.~cConsoleCommand();
+    pThis->m_pUnknownVtbl100 = Vtbl_820A1B44;
+    pThis->cNonGameBase::~cNonGameBase();
 }
 
 Fun_Runtime::cClass* cAmbientVFXManager::StaticCreateClass()

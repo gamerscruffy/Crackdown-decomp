@@ -1,6 +1,52 @@
 // Massive ad client SDK (third-party); PROVISIONAL raw model (class name from the "CMassiveClientCore" strings).
 extern long long sub_82A9B068(void* pThis, int nCode, const char* pMsg, ...);
 extern void sub_82A9FDA8(void* pThis, void* pRequest);
+// ---- CMassiveClientCore small accessors (82A99540..82A995A0); this = client core ----
+extern long long AI_CMassiveTime_GetAdjusted_82A9EFC8(char* pThis);
+extern void sub_82A9F008(void* pThis, int nData, unsigned long long nSize);
+
+// retail 82A99540 - PROVISIONAL: test a server-config flag mask (+0x9C)
+int sub_82A99540(void* pCore, int nFlag)
+{
+    return (*(unsigned short*)((char*)pCore + 0x9C) & (unsigned short)nFlag) != 0;
+}
+
+// retail 82A99560 - PROVISIONAL: test a core flag mask (+0x84)
+int sub_82A99560(void* pCore, int nFlag)
+{
+    return (*(unsigned short*)((char*)pCore + 0x84) & (unsigned short)nFlag) != 0;
+}
+
+// retail 82A99580 - PROVISIONAL: adjusted SDK time of the core's clock (+0x48)
+__int64 sub_82A99580(void* pCore)
+{
+    return AI_CMassiveTime_GetAdjusted_82A9EFC8((char*)pCore + 0x48);
+}
+
+// retail 82A99588 - PROVISIONAL: current SDK time (64-bit)
+long long sub_82A99588(void* pCore)
+{
+    return *(long long*)((char*)pCore + 0xB0);
+}
+
+// retail 82A99590 - PROVISIONAL: core clock (64-bit ms)
+__int64 sub_82A99590(void* pCore)
+{
+    return *(__int64*)((char*)pCore + 0xB8);
+}
+
+// retail 82A99598 - PROVISIONAL: the core's current session object (+0xEC; +0x5C of it = impression request)
+char* sub_82A99598(void* pCore)
+{
+    return *(char**)((char*)pCore + 0xEC);
+}
+
+// retail 82A995A0 - PROVISIONAL: forward to the sub-object at +0x28
+void sub_82A995A0(void* pCore, int pData, unsigned long long nSize)
+{
+    sub_82A9F008((char*)pCore + 0x28, pData, nSize);
+}
+
 extern const char Glob_82061E2C[]; // "Asset Failed To Download: %s"
 
 // retail 82AA52E0 - PROVISIONAL name: an asset request finished; report failure if its status is 0x54 and drop the pending count
@@ -500,9 +546,16 @@ long long AI_CZone_MoveSubscribersToMAO_82A9E950(char* pThis, void** pMAO, const
 }
 
 extern const char Glob_82061E60[], Glob_82061E4C[]; // "Invalid Size: %d", "ASSET SUCCESS: %s"
-extern unsigned sub_82A9B508(void* pRequest);
+// retail 82A9B508 - PROVISIONAL: take (and clear) the pending value at +0x44, return the value at +0x1C (0 if none)
+unsigned sub_82A9B508(void* pRequest)
+{
+    char* p = (char*)pRequest;
+    if (*(int*)(p + 0x44) == 0)
+        return 0;
+    *(int*)(p + 0x44) = 0;
+    return *(unsigned*)(p + 0x1C);
+}
 extern void* sub_82A99228();
-extern void sub_82A995A0(void* pCore, int pData, unsigned long long nSize);
 
 // retail 82AA5378 - PROVISIONAL name: an asset data request finished; on status 0x54 store the result or report an invalid size
 void AI_CMassiveClientCore_OnAssetData_82AA5378(char* pThis, int* pRequest)
@@ -528,7 +581,7 @@ void AI_CMassiveClientCore_OnAssetData_82AA5378(char* pThis, int* pRequest)
     sub_82A9FDA8(pThis, pRequest);
 }
 
-extern char* sub_82A99598(); // PROVISIONAL: the core's current session object (+0x5C = impression request)
+
 extern void AI_CRequestImpressionUpdate_WriteRecord_82AA47F0(char* pThis, unsigned char nA, unsigned nB, unsigned nC, unsigned nD,
     unsigned __int64 nE, unsigned __int64 nF, unsigned short nG, float fH, unsigned short nI);
 extern void AI_CRequestImpressionUpdate_WriteRecord_82AA4980(char* pThis, unsigned char nA, unsigned nB, unsigned nC, unsigned nD,
@@ -539,8 +592,7 @@ extern void AI_CRequestImpressionUpdate_WriteRecord_82AA4AE8(char* pThis, unsign
 // retail 82AA5588 - PROVISIONAL name: write one impression record for pStats into the impression request, picking the record layout by the zone-size class (+0x48)
 void AI_CMassiveClientCore_WriteImpressionRecord_82AA5588(char* pThis, unsigned nZoneId, int bFlag, char* pStats)
 {
-    sub_82A99228();
-    char* pSession = sub_82A99598();
+    char* pSession = sub_82A99598(sub_82A99228());
     char* pRequest;
     if (pStats == 0 || pSession == 0 || (pRequest = *(char**)(pSession + 0x5C)) == 0)
     {
@@ -589,8 +641,7 @@ extern void sub_82AA7838(void* pRecord);
 // retail 82AA5880 - PROVISIONAL name: write the impression records of every entry in the list at +0x30 into the impression request
 long long AI_CMassiveClientCore_WriteAllImpressions_82AA5880(char* pThis)
 {
-    sub_82A99228();
-    char* pSession = sub_82A99598();
+    char* pSession = sub_82A99598(sub_82A99228());
     if (pSession == 0)
         return sub_82A9B068(pThis, -592, Glob_8207CAA8);
     char* pList = pThis + 0x30;
@@ -942,7 +993,7 @@ int AI_CMassiveClientCore_ExitZone_82A9A180(const char* pName)
 }
 
 // retail 82AA76D0 - PROVISIONAL name: build a 32-char hex session token from the timestamp string
-extern unsigned __int64 sub_82A99580();
+extern __int64 sub_82A99580(void* pCore);
 void AI_MT_InitByArray_82AA7460(const unsigned* pKey, int nKeyLen);
 extern void sub_82AA7408(unsigned nSeed); // MT init_genrand
 unsigned AI_MT_GenRandInt32_82AA7580();
@@ -954,7 +1005,7 @@ void AI_Massive_GenerateToken_82AA76D0(char* pOut)
     char state[0x50];
     char szToken[0x21];
     sub_82A99228();
-    unsigned __int64 nNow = sub_82A99580();
+    unsigned __int64 nNow = sub_82A99580(sub_82A99228());
     void* pId = AI_Massive_EnsureIdState_82A9EE28();
     AI_Massive_FormatTimestamp_82A9EB70(pId, nNow, szTime, 0x80);
     memcpy(state, szTime, strlen(szTime));
@@ -1199,8 +1250,26 @@ void AI_CMassiveClientCore_OnResponse_82A9A570(char* pThis, char* pReq)
     sub_82A9FDA8(pThis, pReq);
 }
 
-// retail 82AA7460 - Mersenne Twister init_by_array (state at 82D2B320, 0x270 words)
+// retail 82AA7408 - Mersenne Twister init_genrand (state at 82D2B320, index at 82BA38F4)
 extern unsigned g_MTState_82D2B320[0x270];
+extern int g_MTIndex_82BA38F4;
+void sub_82AA7408(unsigned nSeed)
+{
+    int i = 1;
+    g_MTState_82D2B320[0] = nSeed;
+    unsigned* p = g_MTState_82D2B320;
+    do
+    {
+        unsigned x = *p;
+        p++;
+        *p = x ^ (x >> 30);
+        *p = *p * 1812433253u + i;
+        i++;
+    } while (p != g_MTState_82D2B320 + 0x26F);
+    g_MTIndex_82BA38F4 = i;
+}
+
+// retail 82AA7460 - Mersenne Twister init_by_array (state at 82D2B320, 0x270 words)
 void AI_MT_InitByArray_82AA7460(const unsigned* pKey, int nKeyLen)
 {
     sub_82AA7408(19650218);

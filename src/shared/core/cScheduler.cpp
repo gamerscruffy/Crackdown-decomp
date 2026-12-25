@@ -12,6 +12,15 @@ public:
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82322440 (non-virtual here)
     // retail 82325F10. Builds the class descriptor on first use: class ID 1314, size 0x44.
     static Fun_Runtime::cClass* StaticCreateClass();
+
+    // Vtable 82095D5C slots (PROVISIONAL names; non-virtual here: the base chain is unmodelled).
+    void Unknown82326248(int nDelta);                                   // vslot 4, retail 82326248
+    void Unknown82326268(int* pOut) const;                              // vslot 5, retail 82326268
+    void Unknown82326280(unsigned int* pCount, char* pChunked);         // vslot 6, retail 82326280
+    void Unknown82326300(unsigned int* pCount, char* pClamped) const;   // vslot 7, retail 82326300
+    void Unknown82326328(unsigned int* pCount, char* pClamped) const;   // vslot 8, retail 82326328
+    void Unknown82326038();                                             // vslot 10, retail 82326038
+    void Unknown823260B8();                                             // retail 823260B8
 };
 
 Fun_Runtime::cClass* cScheduler::StaticCreateClass()
@@ -43,4 +52,110 @@ const Fun_Runtime::cClass& cScheduler::RetClass() const
 bool cScheduler::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cScheduler->IsA(testClass);
+}
+
+// retail 82325FB8 (vslot 2): cScheduler scalar deleting destructor (compiler-generated).
+extern char Vtbl_82095D90[]; // retail 82095D90
+extern char Vtbl_820E5958[]; // retail 820E5958
+extern char Vtbl_820A1B44[]; // retail 820A1B44
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+
+void* cScheduler_DeletingDtor_82325FB8(void* pThis, unsigned long long nFlags)
+{
+    char* p = (char*)pThis;
+    *(void**)(p + 4) = Vtbl_82095D90;
+    *(char*)(p + 0xc) = 0;
+    *(void**)(p + 4) = Vtbl_820E5958;
+    *(void**)p = Vtbl_820A1B44;
+    if (nFlags & 1)
+    {
+        char aBlock[0x40];
+        sub_82380BC0(aBlock, pThis, 1);
+        sub_82380C78(aBlock);
+    }
+    return pThis;
+}
+
+// retail 82326248: advances both counters (+0x20, +0x40) by nDelta. PROVISIONAL name.
+void cScheduler::Unknown82326248(int nDelta)
+{
+    char* p = (char*)this;
+    *(int*)(p + 0x20) = nDelta + *(int*)(p + 0x20);
+    *(int*)(p + 0x40) = nDelta + *(int*)(p + 0x40);
+}
+
+// retail 82326268: outputs +0x14 minus +0x24. PROVISIONAL name.
+void cScheduler::Unknown82326268(int* pOut) const
+{
+    const char* p = (const char*)this;
+    *pOut = *(const int*)(p + 0x14) - *(const int*)(p + 0x24);
+}
+
+// retail 82326280: consumes *pCount in chunks of 2000 through vslot 4 (0x10), advancing +0x24 each time. PROVISIONAL name.
+void cScheduler::Unknown82326280(unsigned int* pCount, char* pChunked)
+{
+    char* p = (char*)this;
+    if (*pCount < 2001)
+    {
+        *pChunked = 0;
+        return;
+    }
+    do
+    {
+        (*(void (**)(void*, int))(*(char**)p + 0x10))(this, 2000);
+        *pCount = *pCount - 2000;
+        *(int*)(p + 0x24) = *(int*)(p + 0x24) + 2000;
+    } while (2000 < *pCount);
+    *pChunked = 1;
+}
+
+// retail 82326300: clamps *pCount to 0 when it is below +0x28. PROVISIONAL name.
+void cScheduler::Unknown82326300(unsigned int* pCount, char* pClamped) const
+{
+    const char* p = (const char*)this;
+    *pClamped = 0;
+    if (*pCount < *(const unsigned int*)(p + 0x28))
+    {
+        *pCount = 0;
+        *pClamped = 1;
+    }
+}
+
+// retail 82326328: clamps *pCount down to +0x2C. PROVISIONAL name.
+void cScheduler::Unknown82326328(unsigned int* pCount, char* pClamped) const
+{
+    const char* p = (const char*)this;
+    unsigned int nMax = *(const unsigned int*)(p + 0x2c);
+    if (*pCount > nMax)
+    {
+        *pCount = nMax;
+        *pClamped = 1;
+    }
+}
+
+// retail 82326038: resets the counters (calls vslot 3 first). PROVISIONAL name.
+extern float g_fMovieCaptureFPSDefault; // retail 82BAEC44 (0.0f)
+void cScheduler::Unknown82326038()
+{
+    char* p = (char*)this;
+    (*(void (**)(void*))(*(char**)p + 0xc))(this);
+    int nBase = *(int*)(p + 0x14);
+    *(int*)(p + 0x1c) = nBase;
+    *(int*)(p + 0x24) = nBase;
+    *(int*)(p + 0x30) = nBase;
+    *(int*)(p + 0x18) = 0;
+    *(int*)(p + 0x20) = 0;
+    *(int*)(p + 0x34) = 0;
+    *(float*)(p + 0x38) = g_fMovieCaptureFPSDefault;
+    *(int*)(p + 0x40) = 0;
+    *(float*)(p + 0x3c) = g_fMovieCaptureFPSDefault;
+    *(char*)(p + 0xc) = 1;
+    *(int*)(p + 0x10) = 0;
+}
+
+// retail 823260B8: clears the active flag (+0xC). PROVISIONAL name.
+void cScheduler::Unknown823260B8()
+{
+    *((char*)this + 0xc) = 0;
 }

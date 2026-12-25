@@ -8,6 +8,7 @@
 
 class cDebugPlayer;
 #include "commandprocessor/cConsoleCommand.h"
+class cVirtualCamera;
 
 extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
 extern float g_f82C62AA8;            // retail 82C62AA8
@@ -46,6 +47,7 @@ public:
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82505728
     // retail 8250D1C8 (vtable slot 95; non-virtual here: the base vtable chain is unmodelled). PROVISIONAL name
     void Unknown8250D1C8();
+    void PollPad(); // retail 82505A08 PROVISIONAL name
     bool Unknown8250D210(const void* pEvent) const; // retail 8250D210 PROVISIONAL name
 
     unsigned char m_Unknown100[0x1B0 - 0x100];
@@ -250,8 +252,8 @@ extern char* g_pUnknown82DE27E4;     // retail 82DE27E4
 extern int sub_82284B00(int nArg);   // retail 82284B00
 extern int sub_82284A90(int nArg);   // retail 82284A90
 extern void sub_82284CB8(int nArg);  // retail 82284CB8
-extern void sub_8228B440(int pObj, int nArg);        // retail 8228B440
-extern void sub_823C54D0(char* pObj, int nArg);      // retail 823C54D0
+extern void sub_8228B440(cVirtualCamera* pThis, int nValue);        // retail 8228B440
+extern void sub_823C54D0(void* pObj, bool nArg);     // retail 823C54D0
 extern void sub_8228DFE0(int pObj, char* pMatrix, int nArg); // retail 8228DFE0
 extern void sub_82505CB8(char* pObject);             // retail 82505CB8
 extern void sub_82294148(int a, int b, int c, unsigned char nFlag, int d, int e); // retail 82294148 (fly camera toggle)
@@ -283,7 +285,7 @@ void cDebugPlayer_HandleEvent_82505530(char* pThis, int* pEvent)
                 if (pB != 0 && pA != 0)
                 {
                     sub_82284CB8(nCam);
-                    sub_8228B440(pA, *(int*)(pA + 0x1AEC));
+                    sub_8228B440((cVirtualCamera*)pA, *(int*)(pA + 0x1AEC));
                     sub_823C54D0(g_pUnknown82DE27E4, 1);
                     *(int*)(*(int*)(pB + 0x1640) + 0x163C) = pB;
                     g_bFlyCameraActive = 0;
@@ -312,6 +314,80 @@ void cDebugPlayer_HandleEvent_82505530(char* pThis, int* pEvent)
                     *(int*)(pThis + 0x1E4) = *(int*)(*(int*)(pLocal + 0x1DC) + 0x150C);
             }
         }
+    }
+}
+
+// retail 82505A08 - PROVISIONAL name: per-frame pad poll. Selects the input source (networked-lobby device, the local
+// player's pad at +0x3C28 of the input manager, or none), shifts the previous button states (+0x10F/+0x111 into
+// +0x110/+0x112) and reads the debug-fly controls into +0x101..+0x111.
+extern void* sub_8240E8E8(void* pInput); // retail 8240E8E8
+extern void* sub_8240E880(void* pInput); // retail 8240E880
+extern void* g_pUnknown82DE3EA8;        // retail 82DE3EA8
+extern char* g_pInput82D94DD8;           // retail 82D94DD8
+extern int g_nBtn82D94DC8;               // retail 82D94DC8
+extern int g_nBtn82D94DCC;               // retail 82D94DCC
+extern int g_nBtn82D94DD4;               // retail 82D94DD4
+extern int g_nBtn82D94DD0;               // retail 82D94DD0
+extern int g_nBtn82D94D30;               // retail 82D94D30
+extern int g_nBtn82D94D2C;               // retail 82D94D2C
+extern int g_nBtn82D94DC4;               // retail 82D94DC4
+extern int g_nBtn82D94CFC;               // retail 82D94CFC
+extern int g_nBtn82D94CD8;               // retail 82D94CD8
+
+typedef void* (*PadGetControlFn)(void* pPad, int nControl);
+typedef int (*PadReadFn)(void* pControl);
+
+static inline void* PadControl_82505A08(void* pPad, int nControl)
+{
+    return (*(PadGetControlFn**)pPad)[1](pPad, nControl);
+}
+
+void cDebugPlayer::PollPad()
+{
+    char* pThis = (char*)this;
+    void* pPad;
+    if (g_bUnknown82DE25B3 != 0 && g_bUnknown82DE25B4 != 0)
+        pPad = sub_8240E8E8(g_pInput82D94DD8);
+    else if (g_pUnknown82DE3EA8 != 0)
+        pPad = g_pInput82D94DD8 + 0x3C28;
+    else
+        pPad = sub_8240E880(g_pInput82D94DD8);
+
+    pThis[0x110] = pThis[0x10F];
+    pThis[0x112] = pThis[0x111];
+    if (pPad == 0)
+    {
+        pThis[0x101] = 0;
+        pThis[0x102] = 0;
+        *(int*)(pThis + 0x104) = 0;
+        *(int*)(pThis + 0x108) = 0;
+        pThis[0x10C] = 0;
+        pThis[0x10D] = 0;
+        pThis[0x10E] = 0;
+        pThis[0x10F] = 0;
+        pThis[0x111] = 0;
+    }
+    else
+    {
+        void* pCtl;
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94DC8);
+        pThis[0x101] = (char)(*(PadReadFn**)pCtl)[1](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94DCC);
+        pThis[0x102] = (char)-(char)(*(PadReadFn**)pCtl)[1](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94DD4);
+        *(int*)(pThis + 0x104) = -(*(PadReadFn**)pCtl)[2](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94DD0);
+        *(int*)(pThis + 0x108) = (*(PadReadFn**)pCtl)[2](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94D30);
+        pThis[0x10C] = (char)(*(PadReadFn**)pCtl)[1](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94D2C);
+        pThis[0x10D] = (char)(*(PadReadFn**)pCtl)[1](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94DC4);
+        pThis[0x10E] = (char)(*(PadReadFn**)pCtl)[1](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94CFC);
+        pThis[0x10F] = (char)(*(PadReadFn**)pCtl)[6](pCtl);
+        pCtl = PadControl_82505A08(pPad, g_nBtn82D94CD8);
+        pThis[0x111] = (char)(*(PadReadFn**)pCtl)[6](pCtl);
     }
 }
 

@@ -61,6 +61,24 @@ extern const char Glob_820477C4[]; // hkMeshShape vtable (PROVISIONAL)
 extern const float Glob_82000A90;  // float constant splatted into the +0x10 vec4
 void sub_82978AB8(void* pThis);    // base shape ctor (sets vtable 820476B4, refcount 1)
 
+// retail 82958850: hkMeshShape deserialization-style init (sets vtable, optionally flags each 0x30-byte element).
+void sub_82958850(unsigned* pOut, int a)
+{
+    *(short*)((char*)pOut + 6) = 1;
+    *(const void**)pOut = Glob_820477C4;
+    if (a == 0)
+        return;
+    int n = (int)pOut[10];
+    if (n < 1)
+        return;
+    int off = 0;
+    for (int i = 0; i < n; i++, off += 0x30) {
+        char* p = (char*)pOut[9] + off + 0x11;
+        if (*p == 0)
+            *p = 1;
+    }
+}
+
 // retail 829587C0: hkMeshShape constructor.
 void* hkMeshShape_Ctor_829587C0(char* pThis, float fRadius, int nUnknown20)
 {

@@ -140,6 +140,22 @@ cNonGameBase* cShrapnelGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto
     return 0;
 }
 
+extern void cExplosiveGrenade_DtorBody_823635F8(char* pThis); // retail 823635F8 (cExplosiveGrenade dtor body)
+
+// retail 82364200: cShrapnelGrenade dtor body; restores the vtables stored by SpawnFromPrototype, then runs the cExplosiveGrenade dtor body.
+void cShrapnelGrenade_DtorBody_82364200(char* p)
+{
+    *(int*)p = (int)Vtbl_8209CA90;
+    *(int*)(p + 0x18) = (int)Vtbl_8209CFE4;
+    *(int*)(p + 0x20) = (int)Vtbl_8209CFFC;
+    *(int*)(p + 0x34) = (int)Vtbl_8209D014;
+    *(int*)(p + 0x40) = (int)Vtbl_8209D01C;
+    *(int*)(p + 0x1a0) = (int)Vtbl_8209D034;
+    *(int*)(p + 0x2d0) = (int)Vtbl_8209D040;
+    *(int*)(p + 0x314) = (int)Vtbl_8209D074;
+    cExplosiveGrenade_DtorBody_823635F8(p);
+}
+
 // retail 82363F10 (no .pdata)
 const Fun_Runtime::cClass& cShrapnelGrenade::RetClass() const
 {

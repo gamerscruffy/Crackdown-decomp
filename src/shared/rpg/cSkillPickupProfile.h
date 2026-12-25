@@ -13,6 +13,10 @@ __declspec(align(16)) struct sAlignedVector4
 class cSkillPickupProfile : public RWS::CAttributeHandler
 {
 public:
+    cSkillPickupProfile(); // retail 82548B58 (inlined into MakeNew 82547410 as a separate call)
+    virtual ~cSkillPickupProfile(); // retail 82548C28 (deleting)
+    // retail 82DE3FA0 PROVISIONAL name. Declared only: the constructor stores this, the destructor clears it.
+    static cSkillPickupProfile* ms_pInstance;
     const char* RetName() const; // retail 82547478 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82547410
     virtual void HandleAttributes(const RWS::CAttributePacket& attr);          // retail 82548CA8

@@ -9,6 +9,45 @@ typedef int (*VFuncRetInt)(void* pThis);
 typedef void (*VFuncVoidPtr)(void* pThis, void* pArg);
 #define VSLOT(obj, off) (*(void***)(obj))[(off) / 4]
 
+extern char* AI_cMoveAgent_Construct_821901D0(char* pThis, int nOwner);
+extern char Vtbl_8207DA48[];
+extern char Vtbl_8207E5A4[];
+extern int g_aGlueResults_82BAAE84[2]; // retail 82BAAE84 ([0] is the shared default int)
+
+// retail 8219C840 - PROVISIONAL name: cIntelliFleeAgent constructor (vtable 8207DA48, cMoveAgent base; owner stored at +0xE4, +0x124..+0x174 filled with the 82BAAE84 default).
+char* AI_cIntelliFleeAgent_Construct_8219C840(char* pThis, int nOwner)
+{
+    AI_cMoveAgent_Construct_821901D0(pThis, nOwner);
+    *(void**)pThis = Vtbl_8207DA48;
+    *(int*)(pThis + 0xD0) = 0;
+    *(int*)(pThis + 0xD8) = 0;
+    *(void**)(pThis + 0xD4) = Vtbl_8207E5A4;
+    *(int*)(pThis + 0xE4) = nOwner;
+    *(int*)(pThis + 0xE8) = 0;
+    *(int*)(pThis + 0xEC) = g_i82BAB350;
+    *(float*)(pThis + 0xF0) = g_f82BAB360;
+    *(float*)(pThis + 0xF4) = g_f82BAB360;
+    *(float*)(pThis + 0xF8) = g_f82BAB360;
+    *(float*)(pThis + 0xFC) = g_f82BAB360;
+    *(float*)(pThis + 0x100) = g_f82BAB360;
+    *(int*)(pThis + 0x104) = 0;
+    *(int*)(pThis + 0x108) = 0;
+    *(int*)(pThis + 0x10C) = 0;
+    *(int*)(pThis + 0x110) = 0;
+    *(float*)(pThis + 0x114) = g_f82BAB360;
+    *(float*)(pThis + 0x118) = g_f82BAB360;
+    *(float*)(pThis + 0x11C) = g_f82BAB360;
+    pThis[0x120] = 0;
+    pThis[0x121] = 0;
+    pThis[0x122] = 0;
+    pThis[0x123] = 0;
+    for (int nOff = 0x124; nOff <= 0x174; nOff += 4)
+        *(int*)(pThis + nOff) = g_aGlueResults_82BAAE84[0];
+    *(short*)(pThis + 0x178) = 0;
+    pThis[0x9B] = 0;
+    return pThis;
+}
+
 // retail 8219CD60 - PROVISIONAL name: flee-agent init (cMoveAgent init, caches object id/pos from the brain object at +0x68, resets flee state, looks up the FleeingCharacter interesting-object type).
 void AI_cIntelliFleeAgent_Init_8219CD60(char* pThis)
 {

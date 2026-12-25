@@ -216,3 +216,39 @@ bool cPhysicsUniverse::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cPhysicsUniverse->IsA(testClass);
 }
+
+#include "fundamental/cString.h"
+#include "core/cBlockAllocator.h"
+
+// retail 8248DDB8: cPhysicsUniverse destructor body (called by DeletingDtor_8248DD50; vtable 820B4D38 slot 0). Resets the vtables, unhooks three handlers on the +0x18
+// sub-object, builds the path "D:\pool.txt" and hands it to virtual slot 9 (+0x24) of the object at 82D1AEE8 (the same global PooledObjectDeletingDtors frees through),
+// then runs 8248EF70 and the cNonGameBase destructor. ORIGINAL BUG: does not restore the +0x100 vtable like its siblings.
+extern char Vtbl_820B4D38[], Vtbl_820B4E3C[], Vtbl_820B4E54[], Vtbl_820B4E6C[], Vtbl_820B4E74[];
+extern char Const_8307100C[], Const_831A4680[], Const_831A4698[];
+extern void* sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (returns pHandler)
+extern void* sub_8294EF20(void* pOut, const char* pStr); // retail 8294EF20 (CtorVT46820: string-like object built from a C string)
+using namespace Fun_Runtime;
+extern void sub_8294F000(void* pThis); // retail 8294F000
+extern void sub_8248EF70(void* pThis); // retail 8248EF70
+extern void sub_82398E60(void* pThis); // cNonGameBase::~cNonGameBase
+void Dtor_8248DDB8(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)(pThis + 0x00) = Vtbl_820B4D38;
+    *(void**)(pThis + 0x18) = Vtbl_820B4E3C;
+    *(void**)(pThis + 0x20) = Vtbl_820B4E54;
+    *(void**)(pThis + 0x34) = Vtbl_820B4E6C;
+    *(void**)(pThis + 0x40) = Vtbl_820B4E74;
+    void* pH = sub_827101E0(pThis + 0x18, Const_8307100C);
+    pH = sub_827101E0(pH, Const_831A4680);
+    sub_827101E0(pH, Const_831A4698);
+    char szPath[0x200];
+    Fun_snprintf(szPath, 0x200, "%s%s", "D:\\", "pool.txt");
+    unsigned aString[4];
+    sub_8294EF20(aString, szPath);
+    typedef void (*tSlot)(void*, void*);
+    (*(tSlot**)g_pBlockAllocator_82D1AEE8)[0x24 / 4](g_pBlockAllocator_82D1AEE8, aString);
+    sub_8248EF70(pThis);
+    sub_8294F000(aString);
+    sub_82398E60(pThis);
+}

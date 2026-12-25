@@ -16,6 +16,7 @@ public:
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82365570 (non-virtual here)
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E294 PROVISIONAL name. Declared only.
     void Unknown823657C8(); // retail 823657C8
+    int HasExploded(); // retail 8236B6E0 (script; tail-calls vslot 0x4A4)
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82365880 PROVISIONAL name
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 823653E0
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82366478 (non-virtual here: the base chain is unmodelled)
@@ -193,4 +194,11 @@ const cScriptTypeRegistration* cHWGrenadeProjectile::RetScriptTypeRegistration()
 const char* cHWGrenadeProjectile::RetName() const
 {
     return "cHWGrenadeProjectile";
+}
+
+// retail 8236B6E0
+int cHWGrenadeProjectile::HasExploded()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x4A4))(this);
 }

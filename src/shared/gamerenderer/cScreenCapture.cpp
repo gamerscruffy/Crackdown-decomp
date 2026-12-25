@@ -1,4 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\gamerenderer\cScreenCapture.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
+#include <xtl.h>
+#include <string.h>
 #include "fundamental/cParser.h"
 #include "cScreenCapture.h"
 #include "commandprocessor/cConsoleCommand.h"
@@ -49,6 +51,118 @@ extern void* sub_827101E0(void* pHandler, int* pId); // retail 827101E0 (CEventH
 extern void sub_8270E458(void* pBase); // retail 8270E458
 extern char Vtbl_82075144[]; // retail 82075144
 extern int g_831A4BD8;              // retail 831A4BD8 (ERROR_NOT_A_VALID_MESSAGE_ID)
+
+// retail 823B0B60 (PROVISIONAL name): grabs the screen via 823B0698 (texture + lock info + 28-byte surface description) and
+// writes it to pFileName as an uncompressed 32bpp BMP (rows flipped, each pixel byte-reversed to little-endian BGRA).
+extern int sub_823B0698(cScreenCapture* pThis, void** ppTexture, void* pLockInfo, void* pDesc); // retail 823B0698
+extern void sub_826ACB80(void* pTex, unsigned nBase, unsigned nMip); // retail 826ACB80
+extern void D3DResource_Release(void* pResource); // retail D3DResource_Release
+
+static void PutLE16_823B0B60(unsigned char* p, unsigned int v)
+{
+    p[0] = (unsigned char)v;
+    p[1] = (unsigned char)(v >> 8);
+}
+
+static void PutLE32_823B0B60(unsigned char* p, unsigned int v)
+{
+    p[0] = (unsigned char)v;
+    p[1] = (unsigned char)(v >> 8);
+    p[2] = (unsigned char)(v >> 16);
+    p[3] = (unsigned char)(v >> 24);
+}
+
+int cScreenCapture::SaveBMP(const char* pFileName)
+{
+    void* pTexture = 0;
+    unsigned int aLock[2] = { 0, 0 };   // +4 = locked bits pointer
+    unsigned int aDesc[15];             // +4 = width, +8 = height, +0x14 = row pitch
+    memset(aDesc, 0, sizeof(aDesc));
+    int hr = sub_823B0698(this, &pTexture, aLock, aDesc);
+    unsigned int nWidth = aDesc[1];
+    unsigned int nHeight = aDesc[2];
+    unsigned int nRowBytes = nHeight * 4;
+    unsigned int nImageBytes = nRowBytes * nWidth;
+    unsigned char hdr[0x36];
+    DWORD nWritten = 0;
+
+    PutLE16_823B0B60(hdr + 0x00, 0x4D42); // 'BM'
+    PutLE32_823B0B60(hdr + 0x02, nImageBytes + 0x36);
+    PutLE32_823B0B60(hdr + 0x06, 0);
+    PutLE32_823B0B60(hdr + 0x0A, 0x36);
+    PutLE32_823B0B60(hdr + 0x0E, 0x28);
+    PutLE32_823B0B60(hdr + 0x12, nWidth);
+    PutLE32_823B0B60(hdr + 0x16, nHeight);
+    PutLE16_823B0B60(hdr + 0x1A, 1);
+    PutLE16_823B0B60(hdr + 0x1C, 0x20);
+    PutLE32_823B0B60(hdr + 0x1E, 0);
+    PutLE32_823B0B60(hdr + 0x22, nImageBytes);
+    PutLE32_823B0B60(hdr + 0x26, 0);
+    PutLE32_823B0B60(hdr + 0x2A, 0);
+    PutLE32_823B0B60(hdr + 0x2E, 0);
+    PutLE32_823B0B60(hdr + 0x32, 0);
+
+    if (hr >= 0)
+    {
+        HANDLE hFile = CreateFileA(pFileName, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+        if (hFile == INVALID_HANDLE_VALUE)
+        {
+            hr = (int)0x80004005;
+        }
+        else
+        {
+            if (!WriteFile(hFile, hdr, 0x36, &nWritten, 0))
+            {
+                hr = (int)0x80004005;
+            }
+            else
+            {
+                unsigned char* pOut = (unsigned char*)::operator new(nImageBytes);
+                if (!pOut)
+                {
+                    hr = (int)0x8007000E;
+                }
+                else
+                {
+                    if (nHeight != 0)
+                    {
+                        const unsigned char* pSrcRow = (const unsigned char*)aLock[1];
+                        unsigned char* pDstRow = pOut + (nRowBytes - 4) * nWidth;
+                        unsigned int nRows = nHeight;
+                        do
+                        {
+                            const unsigned char* pSrc = pSrcRow;
+                            unsigned char* pDst = pDstRow;
+                            for (unsigned int x = nWidth; x != 0; x--)
+                            {
+                                pDst[0] = pSrc[3];
+                                pDst[1] = pSrc[2];
+                                pDst[2] = pSrc[1];
+                                pDst[3] = pSrc[0];
+                                pSrc += 4;
+                                pDst += 4;
+                            }
+                            nRows--;
+                            pDstRow -= nWidth * 4;
+                            pSrcRow += aDesc[5];
+                        } while (nRows != 0);
+                    }
+                    if (!WriteFile(hFile, pOut, nImageBytes, &nWritten, 0))
+                        hr = (int)0x80004005;
+                    ::operator delete(pOut);
+                }
+            }
+            CloseHandle(hFile);
+        }
+    }
+    if (pTexture)
+    {
+        unsigned int* pT = (unsigned int*)pTexture;
+        sub_826ACB80(pTexture, pT[0x20 / 4] & ~0xFFFu, pT[0x30 / 4] & ~0xFFFu);
+        D3DResource_Release(pTexture);
+    }
+    return hr;
+}
 
 // retail 823B0EE8
 cScreenCapture::cScreenCapture()

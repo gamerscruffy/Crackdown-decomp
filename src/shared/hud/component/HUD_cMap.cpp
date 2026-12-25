@@ -6,7 +6,22 @@ extern char* g_pHUDMapGlobal_82DE3F3C; // PROVISIONAL: object with a pointer at 
 extern char** sub_823EE0B8();                 // retail 823EE0B8: returns the boss-info object (object with a vtable)
 
 
-extern unsigned sub_823EE288(void* pThis, unsigned nKey); // retail 823EE288
+// retail 823EE288 (PROVISIONAL name): linear search of the element-pointer vector at +0x19C/+0x1A0 for the element whose id (+0x378 -> +0x64) equals nKey; returns it or 0.
+unsigned sub_823EE288(void* pThis, unsigned nKey)
+{
+    unsigned* pIt = *(unsigned**)((char*)pThis + 0x19C);
+    unsigned* pEnd = *(unsigned**)((char*)pThis + 0x1A0);
+    if (pIt != pEnd)
+    {
+        do
+        {
+            if (*(unsigned*)(*(char**)(*pIt + 0x378) + 0x64) == nKey)
+                return *pIt;
+            pIt++;
+        } while (pIt != pEnd);
+    }
+    return 0;
+}
 
 // retail 823ED858 - PROVISIONAL name: clears each of the three 12-byte tracked slots (+0x70/+0x7C/+0x88) whose first word equals the resolved key
 void HUD_cMap_ClearSlotsFor_823ED858(char* pThis, unsigned nKey)

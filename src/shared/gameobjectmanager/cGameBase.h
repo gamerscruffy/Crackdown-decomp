@@ -116,6 +116,8 @@ public:
     virtual float Virtual_114(char* pInfo);                        // +0x114 retail 82396468
     virtual void Virtual_118(char* pInfo);                // +0x118 retail 82396778
     const char* RetName() const; // retail 8239D7D8 (non-virtual here: base chain unmodelled)
+    const Fun_Runtime::cClass& RetClass() const; // retail 8239D7C8 (non-virtual here: base chain unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8239D758 (non-virtual here)
     void Unknown823967C0(char* pInfo);                    // retail 823967C0 PROVISIONAL name (type switch over the +0x11C..+0x134 virtuals)
     virtual void Virtual_11C();                           // +0x11C retail 82299000
     virtual void Virtual_120();                           // +0x120 retail 82299000
@@ -170,6 +172,15 @@ public:
     cNonGameBase* RetCharacterOwner(); // retail 82396CF0 PROVISIONAL name: the owner when it is a cCharacter, else 0
 
     __declspec(noinline) void SetHealth(float fHealth); // retail 82396898 (no .pdata; Burn's name); retail never inlines it
+    // Script-exposed accessors (ExposeMethods_82394C18).
+    float RetHealth() const;                    // retail 82186DF0
+    float RetFullHealth() const;                // retail 82186E90
+    float RetFullHealthMultiplier() const;      // retail 82283550
+    int RetAudioHandle() const;                 // retail 821865E8
+    void SetFullHealth(float fFullHealth);      // retail 82317D30
+    void Kill(char* pAttacker) const;           // retail 8239D708 (tail-calls slot +0x10C)
+    void TakeDamage();                          // retail 8239D748 (tail-calls slot +0x110; the remaining arguments pass through)
+    const sBodyTransform* RetTransform() const; // retail 8239D6B0 (tail-calls slot +0x150)
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8239DCA0
     // retail 82394B70. Builds the class descriptor on first use: class ID 1007, size 0x1A0.

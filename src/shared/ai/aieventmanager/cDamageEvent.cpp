@@ -102,3 +102,9 @@ Fun_Runtime::cString cDamageEvent::RetDebugString()
     sResult += sType;
     return sResult;
 }
+
+// retail 821E75A8 (script "RetAmount")
+float cDamageEvent::RetAmount() const
+{
+    return m_fDamage;
+}

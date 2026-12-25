@@ -8,6 +8,8 @@ public:
     // Inlined into the static initialiser retail 82B3BC28, which stores the result in
     // g_pClass_cHUDPromptManager (PROVISIONAL name). Builds the class descriptor on first use: class ID 1862, size 0x4C.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 825879C0 (non-virtual here: the vtable is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825879D0 (non-virtual here)
 };
 
 __forceinline Fun_Runtime::cClass* cHUDPromptManager::StaticCreateClass()
@@ -18,3 +20,15 @@ __forceinline Fun_Runtime::cClass* cHUDPromptManager::StaticCreateClass()
 }
 
 Fun_Runtime::cClass* g_pClass_cHUDPromptManager = cHUDPromptManager::StaticCreateClass();
+
+// retail 825879C0 (no .pdata)
+const Fun_Runtime::cClass& cHUDPromptManager::RetClass() const
+{
+    return *g_pClass_cHUDPromptManager;
+}
+
+// retail 825879D0 (no .pdata)
+bool cHUDPromptManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cHUDPromptManager->IsA(testClass);
+}

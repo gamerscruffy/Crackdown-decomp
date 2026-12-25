@@ -765,7 +765,7 @@ void ControlDeviceSlots_WriteReplay_8240CD38(char* pThis, void* pWriter)
     sub_82537280(pWriter, &nEnd, 4);
 }
 
-extern void sub_825379E0(void* pWriter, const wchar_t* pFmt, ...);   // text replay writer: printf-style
+extern bool sub_825379E0(void* pOut, const wchar_t* pFmt, ...);   // text replay writer: printf-style
 
 // retail 8240CED0 (PROVISIONAL name): text-mode counterpart of ControlDeviceSlots_WriteReplay_8240CD38.
 void ControlDeviceSlots_WriteReplayText_8240CED0(char* pThis, void* pWriter)
@@ -1405,4 +1405,94 @@ void* cGameControlManager::Unknown8240D8F0(int n)
 bool cGameControlManager::Unknown8240D938() const
 {
     return *((const unsigned char*)this + 0x880) != 0;
+}
+
+// ---- Vtable 820AB090 small slots (PROVISIONAL names; stdcall-less free functions taking `this` first) ----
+
+// retail 82413030 (slot 13): bit 1 of the flag word at +0x896.
+unsigned int ControlPadState_TestBit1_82413030(char* pThis)
+{
+    return (*(unsigned short*)(pThis + 0x896) >> 1) & 1;
+}
+
+// retail 82413040 (slot 14): true when either of the words at +0x8A4/+0x8A6 is non-zero.
+int ControlPadState_AnyActive_82413040(char* pThis)
+{
+    if (*(unsigned short*)(pThis + 0x8a4) != 0) return 1;
+    if (*(unsigned short*)(pThis + 0x8a6) == 0) return 0;
+    return 1;
+}
+
+// retail 82413068 (slot 15): bit 2 of the flag word at +0x896.
+unsigned int ControlPadState_TestBit2_82413068(char* pThis)
+{
+    return (*(unsigned short*)(pThis + 0x896) >> 2) & 1;
+}
+
+// retail 82413890 (slot 22): stores the owner at +8, clears +5 and resets every device slot entry (stride 0x14 from +0x1F8) to state 2 / 0.
+void ControlDeviceList_ResetEntries_82413890(char* pThis, int nOwner)
+{
+    int nCount = g_n82DE2920;
+    *(int*)(pThis + 8) = nOwner;
+    *(char*)(pThis + 5) = 0;
+    if (nCount == 0) return;
+    char* p = pThis + 0x1fc;
+    do
+    {
+        --nCount;
+        *(int*)(p - 4) = 2;
+        *(int*)p = 0;
+        p += 0x14;
+    } while (nCount != 0);
+}
+
+// retail 824142B8 (slot 29): key edge test "just pressed": +0x82 equals nKey while +0x8A does not (valid only while +0x80 is clear).
+int ControlKeyState_JustPressed_824142B8(char* pThis, int nKey)
+{
+    if (*(char*)(pThis + 0x80) == 0 && (int)*(unsigned short*)(pThis + 0x82) == nKey && (int)*(unsigned short*)(pThis + 0x8a) != nKey)
+        return 1;
+    return 0;
+}
+
+// retail 824142E8 (slot 30): key edge test "just released": +0x82 differs from nKey while +0x8A equals it.
+int ControlKeyState_JustReleased_824142E8(char* pThis, int nKey)
+{
+    if (*(char*)(pThis + 0x80) == 0 && (int)*(unsigned short*)(pThis + 0x82) != nKey && (int)*(unsigned short*)(pThis + 0x8a) == nKey)
+        return 1;
+    return 0;
+}
+
+// retail 82414318 (slot 31): key is currently held: +0x82 equals nKey.
+int ControlKeyState_IsHeld_82414318(char* pThis, int nKey)
+{
+    if (*(char*)(pThis + 0x80) == 0 && (int)*(unsigned short*)(pThis + 0x82) == nKey)
+        return 1;
+    return 0;
+}
+
+// retail 82414388 (slot 33): address of the sub-object at +8 while +0x80 is clear, else null.
+char* ControlKeyState_RetSubObject_82414388(char* pThis)
+{
+    if (*(char*)(pThis + 0x80) == 0) return pThis + 8;
+    return 0;
+}
+
+// retail 824143A0 (slot 34): the pointer at +4 while +0x80 is clear, else null.
+int ControlKeyState_RetField4_824143A0(char* pThis)
+{
+    if (*(char*)(pThis + 0x80) == 0) return *(int*)(pThis + 4);
+    return 0;
+}
+
+// retail 8240E880 - PROVISIONAL name: while replay playback is active returns the embedded object at +0x4B40; otherwise, if the flag at +0x1C is set, calls virtual slot 3 on the object at +0x14 with the value at +0x18, else null
+char* sub_8240E880(char* pThis)
+{
+    if (g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4)
+        return pThis + 0x4B40;
+    if (*(unsigned char*)(pThis + 0x1C) != 0)
+    {
+        char* pObj = *(char**)(pThis + 0x14);
+        return ((char* (*)(char*, int))(*(void***)pObj)[0xC / 4])(pObj, *(int*)(pThis + 0x18));
+    }
+    return 0;
 }

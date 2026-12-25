@@ -963,6 +963,53 @@ void cSelectAnimActionsA::PlayAnim1FE(cCharacterAnimation* pAnim, const sAnimAct
         pAnim->Play(nId, (unsigned char)args.m_nVariant, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
 }
 
+// retail 8222BC18: slot 10 shared by cAnimRequest72Actions (vtable 8208CB88) and cSelectAnimActionsA. Picks nId by
+// pAnim->+0x2A (1..4 -> D, C, B, A); returns false for any other value. Lowers to a jump table.
+bool cAnimRequest72Actions::SelectAnimation(cCharacterAnimation* pAnim, const sAnimActionArgs& args, int& nId,
+                                            int nIdA, int nIdB, int nIdC, int nIdD)
+{
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = nIdD;
+        return true;
+    case 2:
+        nId = nIdC;
+        return true;
+    case 3:
+        nId = nIdB;
+        return true;
+    case 4:
+        nId = nIdA;
+        return true;
+    default:
+        return false;
+    }
+}
+
+// identical-body fold of 8222BC18 (same slot 10 in the cSelectAnimActionsA vtable).
+bool cSelectAnimActionsA::SelectAnimation(cCharacterAnimation* pAnim, const sAnimActionArgs& args, int& nId,
+                                          int nIdA, int nIdB, int nIdC, int nIdD)
+{
+    switch (pAnim->m_nUnknown2A)
+    {
+    case 1:
+        nId = nIdD;
+        return true;
+    case 2:
+        nId = nIdC;
+        return true;
+    case 3:
+        nId = nIdB;
+        return true;
+    case 4:
+        nId = nIdA;
+        return true;
+    default:
+        return false;
+    }
+}
+
 // retail 8222EC40
 void cAnimRequest68Actions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
 {

@@ -199,3 +199,20 @@ CGraphGeneratorBrain* CGraphGeneratorBrain::Create(void* pA, void* pB)
 {
     return new CGraphGeneratorBrain(pA, pB);
 }
+
+extern "C" void (*g_pKynapseFree)(void* p); // retail PTR_sub_82A1BE18 slot at 82BA2BFC
+
+// retail 82A30F10: CAstarData destructor body (PROVISIONAL free-function form; symbol name kept so the free-deleting destructor links).
+// Frees each of the m_nUnknown08 buffers in the pointer array at +0xC, then the array itself.
+void Dtor_82A30F10(void* pThis)
+{
+    int* p = (int*)pThis;
+    *(unsigned*)pThis = 0x82054828;
+    if (p[3] != 0)
+    {
+        for (int i = 0; i < p[2]; ++i)
+            g_pKynapseFree(((void**)p[3])[i]);
+        g_pKynapseFree((void*)p[3]);
+    }
+    *(unsigned*)pThis = 0x8207CAEC;
+}

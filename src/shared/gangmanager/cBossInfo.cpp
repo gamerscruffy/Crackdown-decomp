@@ -74,6 +74,12 @@ extern void sub_82650428(void* pThis);   // retail 82650428, declared only
 extern char* HUD_SingletonInstance_823ECE08();
 extern void HUD_cMap_SetBossSlot_823EDB58(char* pThis, char* pBoss, unsigned nGang); // retail 823EDB58
 
+// retail 823CB900 (script "OnAlerted"): tail-calls OnGuardAlerted with the same arguments.
+void cBossInfo::OnAlerted(cGameBase* pAttacker, cAiPlayer* pGuard)
+{
+    OnGuardAlerted(pAttacker, pGuard);
+}
+
 // retail 823CB908 (declared as OnGuardAlerted; retail reads only the attacker argument). If the attacker is a character
 // and the game state is outside 3..4: the first alert records the gang and the time, otherwise it refreshes the HUD map.
 void cBossInfo::OnGuardAlerted(cGameBase* pAttacker, cAiPlayer* pGuard)
@@ -336,3 +342,38 @@ Fun_Runtime::cClass* g_pClass_cBossInfo = cBossInfo::StaticCreateClass();
 
 // retail 82B24200: cBossInfo inherits cScriptHost (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cBossInfo_cScriptHost(*cBossInfo::StaticCreateClass(), *cScriptHost::StaticCreateClass());
+
+// retail 824F2E38 (script "IsDead"): outside game states 3..4 a set 835AA6C4+0x29C flag counts as dead, else the +0x94 flag.
+char cBossInfo::IsDead()
+{
+    cUnknown82DE27E4* pGame = g_pUnknown82DE27E4;
+    if (pGame)
+    {
+        int nState = *(int*)((char*)pGame + 0x304);
+        if ((unsigned)(nState - 3) <= 1u)
+            return 0;
+    }
+    if (*(unsigned char*)(g_pUnknown835AA6C4 + 0x29C) != 0)
+        return 1;
+    return m_bUnknown94;
+}
+
+// retail 823C7BB0 (no .pdata)
+const Fun_Runtime::cClass& cBossInfo::RetClass() const
+{
+    return *g_pClass_cBossInfo;
+}
+
+// retail 823C7BC0 (no .pdata)
+bool cBossInfo::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cBossInfo->IsA(testClass);
+}
+
+extern char g_ScriptTypeRegistration_82C4323C[]; // retail 82C4323C
+
+// retail 823C7C30 (no .pdata)
+const cScriptTypeRegistration* cBossInfo::RetScriptTypeRegistration() const
+{
+    return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82C4323C;
+}

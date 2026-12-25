@@ -464,7 +464,7 @@ bool cTransformingCar::EnterPhysicalState()
 
 // retail 824B72A0: cTransformingCar constructor (raw stores; the base chain is unmodelled).
 // Built in place; the cNonGameBase sub-object lives at +0x3630.
-extern void sub_82480A18(void* pThis); // retail 82480A18 (base constructor)
+extern char* sub_82480A18(char* p); // retail 82480A18 (base constructor)
 extern void sub_824C20B0(void* pThis, GOM::cObjectPrototype* pProto); // retail 824C20B0
 extern char Vtbl_820B6968[], Vtbl_820B69C0[], Vtbl_820B6FB8[], Vtbl_820B6FD0[], Vtbl_820B6FE8[];
 extern char Vtbl_820B6FF0[], Vtbl_820B7008[], Vtbl_820B7014[], Vtbl_820B7048[], Vtbl_820B692C[];
@@ -640,3 +640,22 @@ float cTransformingCar::Unknown82480C90() const { return *(const float*)((const 
 
 // retail 82480C98
 void cTransformingCar::Unknown82480C98(float fDelta) { cTransformingCar_UpdateTransformState_824B2E00(this, fDelta); }
+
+extern int g_n82DE2708; // retail 82DE2708
+
+// retail 824B7AD0 - PROVISIONAL name: clears the byte at slot (g_n82DE2708+1) of the 0x340-byte block array at +0x170 and sets bit 1 of the flags at +0x6B8 of that array.
+void cTransformingCar_Unknown824B7AD0(void* pThis)
+{
+    char* pArr = *(char**)((char*)pThis + 0x170);
+    pArr[(g_n82DE2708 + 1) * 0x340] = 0;
+    *(unsigned int*)(pArr + 0x6B8) |= 2;
+}
+
+// retail 824BB048 - PROVISIONAL name: pSub is an interior pointer; true when the signed byte table entry (table pointer at -0x361C, indexed by nIdx, +0x1C2) is not -1 and the byte at -0x40 is >= it.
+bool cTransformingCar_Unknown824BB048(char* pSub, unsigned char nIdx)
+{
+    signed char nVal = *(signed char*)(*(char**)(pSub - 0x361C) + nIdx + 0x1C2);
+    if (nVal == -1)
+        return false;
+    return *(unsigned char*)(pSub - 0x40) >= nVal;
+}

@@ -55,6 +55,16 @@ inline void TestSoundCue(int nBank, int nCue)
     }
 }
 
+extern char g_bUnknown82D57966; // retail 82D57966
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
+
+// retail 82264328: script "PlaySound".
+void cAudioLogicRWSScriptObjectInterface::PlaySound(int nA, int nB, float fA, int nC)
+{
+    g_bUnknown82D57966 = 0;
+    sub_82257E20(nA, nB, fA, nC);
+}
+
 // retail 822643B0
 void cAudioLogicRWSScriptObjectInterface::TestSound(int nBank, int nCue)
 {

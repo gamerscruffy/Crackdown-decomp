@@ -218,6 +218,21 @@ void sub_82139D80(void* pList, cSpawnPoint* const& pSpawnPoint)
 
 extern void sub_82392140(void* pObject); // retail 82392140 (cNonGameBase::Unknown82392140)
 
+// retail 821394A8 (no .pdata) - PROVISIONAL name: state-checksum virtual (vtable 82074F38 slot 81). Bumps the counter at +0x4A
+// by 2 and accumulates the element count of the pointer vector at +0xC8/+0xCC and the u16 at +0xD4 into the double at +0x38.
+void cLongDistancePropManager_Checksum_821394A8(char* pThis)
+{
+    int nBegin = *(int*)(pThis + 0xC8);
+    unsigned int nCount = 0;
+    if (nBegin != 0)
+        nCount = (unsigned int)((*(int*)(pThis + 0xCC) - nBegin) >> 2);
+    *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
+    *(double*)(pThis + 0x38) = (double)nCount + *(double*)(pThis + 0x38);
+    unsigned short n = *(unsigned short*)(pThis + 0xD4);
+    *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
+    *(double*)(pThis + 0x38) = (double)n + *(double*)(pThis + 0x38);
+}
+
 // retail 82139510 - PROVISIONAL name: deletes every object in the manager's vector (+0x108 .. +0x10C), first calling
 // 82392140 on those with a non-zero +0x34 member, then empties the vector.
 void sub_82139510()

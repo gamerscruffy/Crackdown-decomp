@@ -10,6 +10,7 @@
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "script/cExposeObject.h"
 #include "ai/cAiPlayer.h"
+#include "fundamental/cRandGen.h"
 #include "ai/cAiTimeEstimate.h"
 #include "ai/cSpatialQuery.h"
 #include "ai/cKindQuery.h"
@@ -1272,7 +1273,7 @@ bool cAiPlayer::Unknown82150248(cCharacterInterface* pEntity, cCharacterInterfac
 }
 
 // retail 82150350 - PROVISIONAL name: whether pOther may act against pEntity; called only from 8214E770.
-extern bool sub_822B75C0(cAiPlayer* pFirst, void* pSecond);
+extern bool sub_822B75C0(char* p, char* pOther);
 bool cAiPlayer::Unknown82150350(cCharacterInterface* pEntity, cAiPlayer* pOther)
 {
     char* pEntityRaw = reinterpret_cast<char*>(pEntity);
@@ -1282,11 +1283,11 @@ bool cAiPlayer::Unknown82150350(cCharacterInterface* pEntity, cAiPlayer* pOther)
             [*reinterpret_cast<int*>(*reinterpret_cast<int*>(pEntityRaw + 0x114) + 0x64) + 0x44];
     if (nRelation != 1)
     {
-        if (pOther && !sub_822B75C0(this, pOther))
+        if (pOther && !sub_822B75C0((char*)this, (char*)pOther))
             return false;
         return true;
     }
-    if (!pOther || !sub_822B75C0(this, pOther))
+    if (!pOther || !sub_822B75C0((char*)this, (char*)pOther))
         return false;
     if (!reinterpret_cast<cKindQuery*>(pEntityRaw + 0x34)->IsA(*g_pClass_cPlayer))
         return false;
@@ -1294,7 +1295,7 @@ bool cAiPlayer::Unknown82150350(cCharacterInterface* pEntity, cAiPlayer* pOther)
     if (reinterpret_cast<cKindQuery*>(reinterpret_cast<char*>(pOther) + 0x34)->IsA(*g_pClass_cAiPlayer))
         bResult = pOther->IsDamageTolerated(pEntity, RetDamageTolerance(pEntity));
     else
-        bResult = sub_822B75C0(pOther, pEntity);
+        bResult = sub_822B75C0((char*)pOther, (char*)pEntity);
     return bResult;
 }
 
@@ -1361,4 +1362,70 @@ cNonGameBase* cAiPlayer::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void*
     if (pMem)
         return sub_8214A900(pMem, pProto);
     return 0;
+}
+
+// Script statics: draw from the cAiManager instance's cRandGen (+0x23C of the manager at 82DE2368).
+extern float g_f82BAAB40; // retail 82BAAB40
+extern float g_f82BAAB44; // retail 82BAAB44
+extern char g_b82DE2367;  // retail 82DE2367
+extern char g_b82DE236C;  // retail 82DE236C
+
+// retail 8213FB38: script "BRand".
+bool cAiPlayer::BRand()
+{
+    return (reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand() & 1) != 0;
+}
+
+// retail 82150198: script "IsAwareOfVehicle" (true when a vehicle was given).
+bool cAiPlayer::IsAwareOfVehicle(const void* pVehicle)
+{
+    return pVehicle != 0;
+}
+
+// retail 82150C08: script "Rand".
+int cAiPlayer::Rand(int nMin, int nMax)
+{
+    return reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand(nMax - nMin + 1) + nMin;
+}
+
+// retail 82150C58: script "RandMax".
+unsigned int cAiPlayer::RandMax(unsigned int nMax)
+{
+    return reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand(nMax);
+}
+
+// retail 82150C98: script "FRand".
+float cAiPlayer::FRand(float fMin, float fMax)
+{
+    return (float)reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand() * (fMax - fMin) * (1.0f / 32767.0f) + fMin;
+}
+
+// retail 8214B790: script "SetDefaultHearingAcuteness".
+void cAiPlayer::SetDefaultHearingAcuteness(float fValue)
+{
+    g_b82DE236C = 1;
+    g_f82BAAB44 = fValue;
+}
+
+// retail 8214B7A8: script "SetDefaultViewConeLength".
+void cAiPlayer::SetDefaultViewConeLength(float fValue)
+{
+    g_b82DE2367 = 1;
+    g_f82BAAB40 = fValue;
+}
+
+// retail 82150CF0: script "FRandMax".
+float cAiPlayer::FRandMax(float fMax)
+{
+    return (float)reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand() * fMax * (1.0f / 32767.0f);
+}
+
+// retail 8215A4A0 (no .pdata) - PROVISIONAL name: cAiPlayer state-checksum virtual (vtable 8207C368 slot 103). Bumps the
+// counter at +0x4A by 1 and accumulates the sum of the five ints at +0x5C..+0x6C into the double at +0x38.
+void cAiPlayer_Checksum_8215A4A0(char* pThis)
+{
+    unsigned int nSum = *(unsigned int*)(pThis + 0x5C) + *(unsigned int*)(pThis + 0x60) + *(unsigned int*)(pThis + 0x64)
+                        + *(unsigned int*)(pThis + 0x68) + *(unsigned int*)(pThis + 0x6C);
+    *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
+    *(double*)(pThis + 0x38) = (double)nSum + *(double*)(pThis + 0x38);
 }

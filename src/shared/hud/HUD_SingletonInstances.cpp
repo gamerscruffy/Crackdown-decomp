@@ -5,7 +5,7 @@
 
 extern void* sub_823D2248(void* pThis);
 extern void* sub_823D38D8(void* pThis);
-extern void* sub_823DD9A8(void* pThis);
+extern void* sub_823DD9A8(char* pThis);
 extern void* sub_823F5250(void* pThis);
 extern void* sub_823ECEA0(void* pThis);
 extern void* sub_823FA660(void* pThis);
@@ -52,7 +52,7 @@ void* HUD_SingletonInstance_823D37D0()
 void* HUD_SingletonInstance_823DD910()
 {
     void* pMem;
-    static void* s_pInstance = (pMem = new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\Component/HUD_cMessage.cpp", 0x4d) char[0x38]) ? sub_823DD9A8(pMem) : 0;
+    static void* s_pInstance = (pMem = new((eMemType)0x33, "z:\\rtw\\depts\\prog\\libraries\\shared\\hud\\Component/HUD_cMessage.cpp", 0x4d) char[0x38]) ? sub_823DD9A8((char*)pMem) : 0;
     return s_pInstance;
 }
 

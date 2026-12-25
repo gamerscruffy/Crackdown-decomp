@@ -155,7 +155,28 @@ void* cGameSessionManager_Destroy(char* pThis, unsigned int flags)
 }
 
 extern void* cPlayerSession_Construct(char* pThis); // retail 823C5AB0 (cPlayerSession constructor, 0x1e0 bytes)
-extern void sub_823C4F70(void* pThis); // retail 823C4F70
+// retail 823C4F70 (PROVISIONAL): clears the per-slot tables (16 entries at +0x418/+0x458/+0x498, flag bytes at +0x4E4) and the
+// session state flags
+void sub_823C4F70(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<int*>(p + 0x4DC) = 0;
+    *reinterpret_cast<int*>(p + 0xC0) = 0;
+    for (int i = 0; i < 16; i++)
+    {
+        if (*reinterpret_cast<int*>(p + 0x418 + i * 4) != 0)
+            p[0x4E4 + i] = 1;
+        *reinterpret_cast<int*>(p + 0x498 + i * 4) = 0;
+        *reinterpret_cast<int*>(p + 0x458 + i * 4) = 0;
+    }
+    p[0x2FC] = 0;
+    *reinterpret_cast<int*>(p + 0x410) = 0;
+    *reinterpret_cast<int*>(p + 0x40C) = 0;
+    p[0x414] = 0;
+    p[0x415] = 0;
+    p[0x2F9] = 0;
+    *reinterpret_cast<int*>(p + 0x68) = 0;
+}
 extern void sub_82B672E4(void* pThis); // retail 82B672E4
 extern void cPlayerSession_InitMembers(char* pThis); // retail 823C5C28
 extern int g_n8307C00C; // retail 8307C00C (value copied into pOut)
@@ -269,7 +290,7 @@ int cGameSessionManager_CheckSession()
 }
 
 extern void SetGlobalAndCheck(int a);       // retail 82503730
-extern void sub_821350F0(int p, int n);     // retail 821350F0
+namespace Activity { extern void sub_821350F0(char* pThis, int bEnable); }     // retail 821350F0
 extern void* sub_82284A90(void* pManager);              // retail 82284A90, declared only
 extern void sub_82289C18(void* pCamera, bool bEnable);  // retail 82289C18, declared only
 extern char* g_pUnknown82DE2574;                        // retail 82DE2574 (camera manager)
@@ -311,9 +332,9 @@ void cGameSessionManager_SwapActivePlayer()
         pB[0xabc] = 1;
         g_n82DE3F40 = (int)pA;
         SetGlobalAndCheck((int)pB);
-        sub_821350F0(*(int*)(pA + 0x150c), 0);
+        Activity::sub_821350F0((char*)(*(int*)(pA + 0x150c)), 0);
         *(unsigned char*)(*(char**)(pA + 0x150c) + 0x88) &= 0xfb;
-        sub_821350F0(*(int*)(pB + 0x150c), 1);
+        Activity::sub_821350F0((char*)(*(int*)(pB + 0x150c)), 1);
         pFlagObj = *(char**)(pB + 0x150c);
         pFlagObj[0x88] |= 4;
     }
@@ -323,9 +344,9 @@ void cGameSessionManager_SwapActivePlayer()
         SetGlobalAndCheck((int)pA);
         pB[0xabc] = 0;
         g_n82DE3F40 = (int)pB;
-        sub_821350F0(*(int*)(pA + 0x150c), 1);
+        Activity::sub_821350F0((char*)(*(int*)(pA + 0x150c)), 1);
         *(unsigned char*)(*(char**)(pA + 0x150c) + 0x88) |= 4;
-        sub_821350F0(*(int*)(pB + 0x150c), 0);
+        Activity::sub_821350F0((char*)(*(int*)(pB + 0x150c)), 0);
         pFlagObj = *(char**)(pB + 0x150c);
         pFlagObj[0x88] &= 0xfb;
     }
@@ -595,7 +616,111 @@ int* cGameSessionManager_SetupReady(int* pOut, int nUnused, char bFlag)
     return pOut;
 }
 
-extern void sub_823C5830(char* pMgr, char* pPlayer);  // retail 823C5830
+// retail 823C54D0 (PROVISIONAL name): sets the flag byte (+0xABC) of the two local players' controllers (+0x418/+0x41C -> +0x1DC); the second is forced off when enabling while +0x2F6 is set. pUnused is ignored (the global manager is used).
+void sub_823C54D0(void* pUnused, bool bEnable)
+{
+    char* pMgr = g_pGameSessionManager;
+    char* pFirst = *(char**)(pMgr + 0x418);
+    char nValue;
+    if (!bEnable)
+    {
+        nValue = 0;
+        if (pFirst != 0 && *(char**)(pFirst + 0x1DC) != 0)
+            *(*(char**)(pFirst + 0x1DC) + 0xABC) = 0;
+        if (*(char**)(pMgr + 0x41C) == 0)
+            return;
+        char* pCtl = *(char**)(*(char**)(pMgr + 0x41C) + 0x1DC);
+        if (pCtl == 0)
+            return;
+        *(pCtl + 0xABC) = nValue;
+        return;
+    }
+    nValue = 1;
+    if (pFirst != 0 && *(char**)(pFirst + 0x1DC) != 0)
+        *(*(char**)(pFirst + 0x1DC) + 0xABC) = 1;
+    if (*(char**)(pMgr + 0x41C) == 0)
+        return;
+    char* pCtl = *(char**)(*(char**)(pMgr + 0x41C) + 0x1DC);
+    if (pCtl == 0)
+        return;
+    if (pMgr[0x2F6] != 0)
+    {
+        *(pCtl + 0xABC) = 0;
+        return;
+    }
+    *(pCtl + 0xABC) = nValue;
+}
+
+extern void sub_823C5888(void* pMgr, char* pPlayer); // retail 823C5888
+// retail 823C5830 (PROVISIONAL name): puts pPlayer into the first free of 16 player slots (+0x418 table, handle array at +0x418 words), stores the slot index at pPlayer+0x138, bumps the count byte at +0x2FB and records slot 0 at +0x4DC; then tail-calls 823C5888.
+void sub_823C5830(char* pMgr, char* pPlayer)
+{
+    int i = 0;
+    int* pSlot = (int*)(pMgr + 0x418);
+    do
+    {
+        if (*pSlot == 0)
+        {
+            *(char**)(pMgr + (i + 0x106) * 4) = pPlayer;
+            pPlayer[0x138] = (char)i;
+            pMgr[0x2FB] = (char)(pMgr[0x2FB] + 1);
+            if (i == 0)
+                *(char**)(pMgr + 0x4DC) = pPlayer;
+            break;
+        }
+        i++;
+        pSlot++;
+    } while (i < 0x10);
+    sub_823C5888(pMgr, pPlayer);
+}
+
+// retail 823C5888 (PROVISIONAL name): clears pPlayer from both 16-entry slot tables (+0x498, +0x458), then files it into the first free slot of the table chosen by its flag byte (+0x144), storing the slot index at +0x139 / +0x13A.
+void sub_823C5888(void* pMgrIn, char* pPlayer)
+{
+    char* pMgr = (char*)pMgrIn;
+    int* pTabA = (int*)(pMgr + 0x498);
+    int* pTabB = (int*)(pMgr + 0x458);
+    int n;
+    int* p = pTabA;
+    for (n = 0x10; n != 0; n--, p++)
+    {
+        if (*p == (int)pPlayer)
+            *p = 0;
+    }
+    p = pTabB;
+    for (n = 0x10; n != 0; n--, p++)
+    {
+        if (*p == (int)pPlayer)
+            *p = 0;
+    }
+    int i = 0;
+    if (pPlayer[0x144] == 1)
+    {
+        do
+        {
+            if (*pTabA == 0)
+            {
+                *pTabA = (int)pPlayer;
+                pPlayer[0x139] = (char)i;
+                return;
+            }
+            i++;
+            pTabA++;
+        } while (i < 0x10);
+        return;
+    }
+    do
+    {
+        if (*pTabB == 0)
+        {
+            *pTabB = (int)pPlayer;
+            pPlayer[0x13A] = (char)i;
+            return;
+        }
+        i++;
+        pTabB++;
+    } while (i < 0x10);
+}
 extern char* sub_8240E880(int n);                     // retail 8240E880
 extern int g_n82D94DD8;                               // retail 82D94DD8
 // retail 823C4E78 (PROVISIONAL name): copies the network name into the local player session, marks it ready (+0x13F) and notifies the net layer.

@@ -11,6 +11,8 @@ public:
     // Inlined into the static initialiser retail 82B1B358, which stores the result in
     // g_pClass_cDamage (PROVISIONAL name). Builds the class descriptor on first use: class ID 2400, size 0x90.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82317D38 (non-virtual here: the vtable is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82317D48 (non-virtual here)
 };
 
 __forceinline Fun_Runtime::cClass* cDamage::StaticCreateClass()
@@ -21,3 +23,15 @@ __forceinline Fun_Runtime::cClass* cDamage::StaticCreateClass()
 }
 
 Fun_Runtime::cClass* g_pClass_cDamage = cDamage::StaticCreateClass();
+
+// retail 82317D38 (no .pdata)
+const Fun_Runtime::cClass& cDamage::RetClass() const
+{
+    return *g_pClass_cDamage;
+}
+
+// retail 82317D48 (no .pdata)
+bool cDamage::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cDamage->IsA(testClass);
+}

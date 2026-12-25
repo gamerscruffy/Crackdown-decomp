@@ -85,3 +85,34 @@ void cSkillPickupProfile::HandleAttributes(const RWS::CAttributePacket& attr)
     m_vUnknown30 = v;
     m_fInverseUnknown28 = 1.0f / m_fUnknown28;
 }
+
+// retail 82548B58: defaults (the float tuning values are raw-bit stores in retail).
+cSkillPickupProfile::cSkillPickupProfile()
+{
+    m_fRadiusSquared = 0.5625f;
+    m_fUnknown1C = 10.0f;
+    m_fUnknown20 = 1.0f;
+    m_fUnknown24 = 3.0f;
+    m_fUnknown28 = 0.75f;
+    m_fInverseUnknown28 = 1.3333334f;
+    m_vUnknown30.x = 0.0f;
+    m_vUnknown30.y = -3.67875f; // 0.75 * -4.905
+    m_vUnknown30.z = 0.0f;
+    *reinterpret_cast<float*>(m_Unknown40 + 0x0) = 0.0f;
+    *reinterpret_cast<float*>(m_Unknown40 + 0x4) = -9.81f;
+    *reinterpret_cast<float*>(m_Unknown40 + 0x8) = 0.0f;
+    m_nEffectId50 = -1;
+    ms_pInstance = this;
+    m_nEffectId54 = -1;
+    for (unsigned int* p = &m_nUnknown58; p != reinterpret_cast<unsigned int*>(this) + 0x20; p += 2)
+    {
+        p[0] = 0x80;
+        p[1] = 0xFFFFFFFF;
+    }
+}
+
+// retail 82548C28 (deleting dtor; the base dtor releases the instance id at +8)
+cSkillPickupProfile::~cSkillPickupProfile()
+{
+    ms_pInstance = 0;
+}

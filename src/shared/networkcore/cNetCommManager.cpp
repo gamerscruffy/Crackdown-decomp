@@ -61,6 +61,50 @@ int cNetCommManager_GetTime_824671A0(void* pComm)
     return *(int*)(p + 0xB4);
 }
 
+class cReplayBinInReader // declared only (replay/cReplayBinIn.cpp)
+{
+public:
+    bool MatchesMarker();                                // retail 82536E78
+    void ReadForClient(void* pDest, unsigned int nSize); // retail 82536EF0
+};
+extern bool cReplayParser_IsCurrentClient_82537E00(int** pThis); // retail 82537E00
+extern void cReplayParser_ExpectWord_82537FF8(int** pThis, const wchar_t* pText); // retail 82537FF8
+extern unsigned int cReplayParser_ReadInt_82537F20(int** pThis, int* pValue); // retail 82537F20
+extern char* g_p82DE3F94; // retail 82DE3F94 (replay state)
+
+// retail 82467AA0 - PROVISIONAL name ("CNC" replay record, written by the "DNC" dump in 82467370): replays a count for this
+// client (+0x80) from the parser (mode 4) or the binary reader, then runs vslots 25 and 26 that many times.
+void cNetCommManager_ReplayCNC_82467AA0(void* pThis)
+{
+    char* p = (char*)pThis;
+    int nCount = 0;
+    if (g_nNetState82DE3F90 == 4)
+    {
+        int* aReader[2];
+        aReader[0] = *(int**)(g_p82DE3F94 + 0x14);
+        aReader[1] = *(int**)(p + 0x80);
+        if (!cReplayParser_IsCurrentClient_82537E00(aReader))
+            return;
+        cReplayParser_ExpectWord_82537FF8(aReader, L"CNC");
+        cReplayParser_ReadInt_82537F20(aReader, &nCount);
+    }
+    else
+    {
+        int aReader[2];
+        aReader[0] = *(int*)(p + 0x80);
+        aReader[1] = *(int*)(g_p82DE3F94 + 0x1C);
+        if (!reinterpret_cast<cReplayBinInReader*>(aReader)->MatchesMarker())
+            return;
+        reinterpret_cast<cReplayBinInReader*>(aReader)->ReadForClient(&nCount, 4);
+    }
+    typedef void (*tSlot)(void*);
+    for (int i = nCount; i > 0; --i)
+    {
+        (*(tSlot**)p)[0x64 / 4](p);
+        (*(tSlot**)p)[0x68 / 4](p);
+    }
+}
+
 // retail 82B27BB8: static initialiser caching the class descriptor in 8308F9F4 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cNetCommManager = cNetCommManager::StaticCreateClass();
 
@@ -117,6 +161,23 @@ extern void* g_pNetCommManager_82DE3EA8;         // retail 82DE3EA8
 extern char* g_pUnknown82DE3F3C_Net;             // retail 82DE3F3C
 typedef void (*NetCommVfn_t)(void* pThis);
 
+// retail 82466358 - PROVISIONAL name: true when the game manager (82DE3EA0) is in session state 0 or 2 (+0x14) and no net comm manager
+// exists (82DE3EA8 is null)
+bool cNetCommManager_IsOfflineState_82466358()
+{
+    if (g_pNetCommManagerOwner_82DE3EA0 != 0)
+    {
+        bool bState;
+        if (*(int*)(g_pNetCommManagerOwner_82DE3EA0 + 0x14) == 2 || *(int*)(g_pNetCommManagerOwner_82DE3EA0 + 0x14) == 0)
+            bState = true;
+        else
+            bState = false;
+        if (bState && g_pNetCommManager_82DE3EA8 == 0)
+            return true;
+    }
+    return false;
+}
+
 // retail 8245FB70
 void cNetCommManager_Start_8245FB70(bool bCreate) // PROVISIONAL name
 {
@@ -156,4 +217,52 @@ const Fun_Runtime::cClass& cNetCommManager::RetClass() const
 bool cNetCommManager::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cNetCommManager->IsA(testClass);
+}
+
+extern char* g_pCWNetGlobal_82D98EF4; // retail 82D98EF4
+extern int g_nUnknown8308DEBC;        // retail 8308DEBC
+
+// retail 82466628 - PROVISIONAL name: stores pThis in both 82DE3EA0 (game manager) and 82D98EF4.
+void cNetCommManager_Unknown82466628(char* pThis)
+{
+    g_pNetCommManagerOwner_82DE3EA0 = pThis;
+    g_pCWNetGlobal_82D98EF4 = pThis;
+}
+
+// retail 82466A50 - PROVISIONAL name: walks the linked list at owner+0x2BC (node: +4 next, +0xC item); the item's flag is
+// (byte +0x52 ? int +0x28 == 5 : byte +0x53). True when exactly two items have it set.
+bool cNetCommManager_Unknown82466A50()
+{
+    int nCount = 0;
+    char* pNode = *(char**)(g_pNetCommManagerOwner_82DE3EA0 + 0x2BC);
+    if (pNode)
+    {
+        do
+        {
+            char* pItem = *(char**)(pNode + 0xC);
+            pNode = *(char**)(pNode + 4);
+            unsigned int bFlag;
+            if (*(unsigned char*)(pItem + 0x52) != 0)
+                bFlag = (*(int*)(pItem + 0x28) == 5);
+            else
+                bFlag = *(unsigned char*)(pItem + 0x53);
+            if (bFlag)
+                nCount++;
+        } while (pNode);
+        if (nCount == 2)
+            return true;
+    }
+    return false;
+}
+
+// retail 82466D10 - PROVISIONAL name: if nValue matches 8308DEBC sets the byte at +0x322; otherwise sets the byte at +0x324 and stores nValue at +0x33C.
+void cNetCommManager_Unknown82466D10(char* pThis, int nUnused, int nValue)
+{
+    if (nValue == g_nUnknown8308DEBC)
+    {
+        *(unsigned char*)(pThis + 0x322) = 1;
+        return;
+    }
+    *(unsigned char*)(pThis + 0x324) = 1;
+    *(int*)(pThis + 0x33C) = nValue;
 }

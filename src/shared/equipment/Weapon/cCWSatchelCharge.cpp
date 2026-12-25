@@ -107,7 +107,7 @@ void cCWSatchelCharge::HandleAttributes(const RWS::CAttributePacket& attr)
 
 // retail 8235E5E0: constructor body (raw-offset form: the base chain is unmodelled). Runs the cGrenade base ctor, stores the
 // vtables of the primary and secondary bases, then initialises the +0x5C0..0x5FF matrix block and the trailing fields.
-extern void sub_82363460(void* pThis); // retail 82363460 (cGrenade base ctor)
+extern void sub_82363460(void* pMem, GOM::cObjectPrototype* pProto); // retail 82363460 (cGrenade base ctor)
 extern char Vtbl_8209A3F8[], Vtbl_8209A94C[], Vtbl_8209A964[], Vtbl_8209A97C[], Vtbl_8209A984[];
 extern char Vtbl_8209A99C[], Vtbl_8209A9A8[], Vtbl_8209A9DC[], Vtbl_8209A9E8[];
 extern char Vtbl_8207C66C[];
@@ -117,7 +117,7 @@ void sub_8235E5E0(void* pThis)
 {
     int* q = (int*)pThis;
     char* p = (char*)pThis;
-    sub_82363460(pThis);
+    sub_82363460(pThis, 0); // def (cExplosiveGrenade.cpp) takes (pMem, pProto); proto not passed by retail caller
     q[0x16D] = 0;
     q[0x16C] = (int)Vtbl_8207C66C;
     p[0x5B8] = 0;
@@ -380,4 +380,28 @@ void cCWSatchelCharge::Unknown8235F880(float fValue)
 void cCWSatchelCharge::Unknown8235E8F8(const void* pPrototype)
 {
     sub_82362490(this, pPrototype);
+}
+
+extern int sub_82363A60(char* pThis); // retail 82363A60
+extern void sub_82362AE8(void* pThis, int nState); // retail 82362AE8 (cGrenade::Unknown82362AE8)
+
+// retail 8235F868 - PROVISIONAL name: returns the u16 at +0x5BA when the flag at +0x5B9 is set, else defers to 82363A60
+int sub_8235F868(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x5B9) != 0)
+        return *(unsigned short*)(pThis + 0x5BA);
+    return sub_82363A60(pThis);
+}
+
+// retail 8235EC50 - PROVISIONAL name: base state handler; on states 2 and 3 calls virtual 0x534(0) and, if bit 0 of +0xBB is set, 8235EFF8
+void sub_8235EC50(char* pThis, int nState)
+{
+    sub_82362AE8(pThis, nState);
+    if (nState == 2 || nState == 3)
+    {
+        typedef void (*Fn534)(char*, int);
+        (*(Fn534**)pThis)[0x534 / 4](pThis, 0);
+        if ((*(unsigned char*)(pThis + 0xBB) & 1) != 0)
+            sub_8235EFF8(pThis);
+    }
 }

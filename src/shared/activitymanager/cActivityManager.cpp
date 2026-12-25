@@ -376,7 +376,20 @@ void cActivityManager_PersistenceSetCtor_821381E8(void* pSetRaw, const wchar_t* 
     *(float*)(pSet + 0x2C) = g_f820709BC;
 }
 
-extern void sub_821379C0(void* pSlot);
+// retail 821379C0 - PROVISIONAL name: persistence slot clean-up: clears the byte at +0xAC of every linked object (link - 0x20) in
+// the slot's list, then clears the list (821398F8).
+extern void sub_821398F8(void* pList); // retail 821398F8 (std::list::clear)
+void sub_821379C0(void* pSlot)
+{
+    int* pHead = *(int**)((char*)pSlot + 8);
+    for (int* pNode = (int*)*pHead; pHead != pNode; pNode = (int*)*pNode)
+    {
+        int nLink = pNode[5];
+        if (nLink != 0 && nLink != 0x20)
+            *(char*)(nLink - 0x20 + 0xAC) = 0;
+    }
+    sub_821398F8((char*)pSlot + 4);
+}
 extern void sub_8253EFC8(void* pList); // retail 8253EFC8 (std::list<...>::clear)
 extern char Vtbl_820A1B44[];            // retail 820A1B44
 // retail 821380C0 - PROVISIONAL name: persistence set destructor body: runs the slot clean-up over the three slots, then
@@ -479,7 +492,7 @@ extern void sub_82130F60(void* pCommandPair); // retail 82130F60 (enable%s/disab
 // retail 821309C0 - PROVISIONAL name: cActivityManager constructor (raw-offset pass; the class layout is not modelled)
 extern void sub_823989F8(void* pThis);                        // retail 823989F8 (cNonGameBase::cNonGameBase)
 extern void sub_82139D20(void* pThis);                        // retail 82139D20
-extern void sub_82134BB0(void* pThis);                        // retail 82134BB0
+namespace Activity { extern void sub_82134BB0(void* pThisRaw); }   // retail 82134BB0 (defined below in namespace Activity)
 extern void sub_82138B78(void* pThis);                        // retail 82138B78
 extern double sub_82AB5FD0(double dValue);                    // retail 82AB5FD0
 extern char Vtbl_82074DD0[];                                  // retail 82074DD0
@@ -524,7 +537,7 @@ void* sub_821309C0(void* pThis)
     char* pRec = p + 0x120;
     for (int i = 1; i >= 0; i--)
     {
-        sub_82134BB0(pRec);
+        Activity::sub_82134BB0(pRec);
         *(char**)pRec = Vtbl_82074D6C;
         pRec += 0xA0;
     }
@@ -591,6 +604,31 @@ void* sub_821309C0(void* pThis)
     return p;
 }
 
+namespace Activity
+{
+extern char Vtbl_82459DA8Ptr[]; // retail 82459DA8 vtable (0x820E5958 slot)
+// retail 82130D18 - PROVISIONAL name: destructor body of a 0x20-byte record holding two weak-link nodes (at +0x00 and +0x10);
+// each is unlinked from its list when linked (+0x0C), then its vtable is reset to the base (820E5958).
+void sub_82130D18(void* pRecord)
+{
+    int* p = (int*)pRecord;
+    p[4] = (int)Vtbl_8207B734;
+    if (p[7] != 0)
+    {
+        *(int*)(p[6] + 4) = p[5];
+        *(int*)(p[5] + 8) = p[6];
+    }
+    p[4] = (int)Vtbl_82459DA8Ptr;
+    p[0] = (int)Vtbl_8207B734;
+    if (p[3] != 0)
+    {
+        *(int*)(p[2] + 4) = p[1];
+        *(int*)(p[1] + 8) = p[2];
+    }
+    p[0] = (int)Vtbl_82459DA8Ptr;
+}
+}
+
 // retail 82130D90 PROVISIONAL name: unregisters the Activity console commands registered by
 // Activity_RegisterConsoleCommands_82138FC8 (reverse order; the pair at +0x204 goes through 82130F60).
 void Activity_UnregisterConsoleCommands_82130D90(char* p)
@@ -608,7 +646,7 @@ void Activity_UnregisterConsoleCommands_82130D90(char* p)
 namespace Activity
 {
 // retail 82130FD0 - PROVISIONAL name: cActivityManager destructor body (raw-offset pass)
-extern void sub_82137270(char* pThis);                        // retail 82137270 (defined above)
+// sub_82137270 is defined above (global scope, line ~173)
 extern void Activity_UnregisterConsoleCommands_82130D90(void* pThis);
 extern void sub_82130D18(void* pRecord);                      // retail 82130D18
 extern void Linear_82137EF8(void* pSettings);                 // retail 82137EF8
@@ -900,7 +938,7 @@ void sub_82132248()
 extern char g_Object82DE5224[];                               // retail 82DE5224
 extern void sub_8213CB58(void* pObject);                      // retail 8213CB58
 extern void sub_821352A8(int nSlot);                          // retail 821352A8
-extern void sub_82132248(char* pThis, int nArg);              // retail 82132248
+extern void sub_82132248();                                    // retail 82132248 (def takes no args; retail caller r3/r4 setup is not modelled)
 extern void sub_824578F8(void* pIter);                        // retail 824578F8 (list erase)
 extern void cResourceHelper_Unknown_82132DD0();
 extern int cResourceHelper_Unknown_82132538(char* pThis, char* pParam);
@@ -919,7 +957,7 @@ void sub_821314D0(char* pThis)
         *pQueue = *pEnd;
     if (pEnd != (int*)*pQueue)
     {
-        sub_82132248(pThis, ((int*)*pQueue)[4]);
+        sub_82132248();
         sub_824578F8(pQueue);
     }
     unsigned short nLinks = *(unsigned short*)(pThis + 0x290C);
@@ -1297,7 +1335,7 @@ void cPersistenceSlot_AddObject_821378F0(char* pSlot, char* pObject)
     }
 }
 
-extern bool sub_824DDD18(char* pObject);                  // retail 824DDD18
+extern bool sub_824DDD18(void* pThis);                  // retail 824DDD18
 // retail 82137A40 - PROVISIONAL name: erases from the slot's list (+4, head sentinel at +8) the first node that refers to the object's
 // ring node (object + 0x20, or null for a null object).
 void cPersistenceSlot_Remove_82137A40(char* pSlot, char* pObject)

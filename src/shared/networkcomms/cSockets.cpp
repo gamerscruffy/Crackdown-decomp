@@ -480,7 +480,45 @@ int* CWNet_OnReceive_824609A8(int* pResult, char* pCtx, char* pData, int nLength
 
 #include <string.h>
 extern int sub_82929750(int sock, char* pBuf, int nLen, int nFlags); // send
-extern int* sub_82460B08(char* pOut, char* pCtx);
+// retail 82460B08 (PROVISIONAL name): classifies a socket error (WSA 0x2734..0x274C): the three "connection lost" codes 0x2746, 0x274A and 0x274C set the closed flag (ctx +3); always returns the default result code in *pOut.
+int* sub_82460B08(int* pOut, char* pCtx, int nError)
+{
+    int nDefault = g_nCWNetDefault_8308DE8C;
+    switch (nError)
+    {
+    case 0x2746:
+    case 0x274A:
+    case 0x274C:
+        pCtx[3] = 1;
+        break;
+    case 0x2734:
+    case 0x2735:
+    case 0x2736:
+    case 0x2737:
+    case 0x2738:
+    case 0x2739:
+    case 0x273A:
+    case 0x273B:
+    case 0x273C:
+    case 0x273D:
+    case 0x273E:
+    case 0x273F:
+    case 0x2740:
+    case 0x2741:
+    case 0x2742:
+    case 0x2743:
+    case 0x2744:
+    case 0x2745:
+    case 0x2747:
+    case 0x2748:
+    case 0x2749:
+    case 0x274B:
+    default:
+        break;
+    }
+    *pOut = nDefault;
+    return pOut;
+}
 
 // retail 824608A0 - PROVISIONAL name: flushes the context's pending send buffer (+0x28014, length at +0x50014) through the socket at
 // +8, resending on WSAEWOULDBLOCK (0x2733) and compacting the buffer after a partial send. Any other socket error is reported
@@ -498,10 +536,11 @@ int* CWNet_FlushSend_824608A0(int* pResult, char* pCtx)
     {
         if (n == -1)
         {
-            if (sub_829297A8() != 0x2733)
+            int nErr = sub_829297A8();
+            if (nErr != 0x2733)
             {
                 char tmp[0x30];
-                *pResult = *sub_82460B08(tmp, pCtx);
+                *pResult = *sub_82460B08((int*)tmp, pCtx, nErr);
                 return pResult;
             }
             bBlocked = true;
@@ -753,7 +792,43 @@ extern int sub_82929788(int sock, int hEvent, int nEvents);                     
 extern int sub_829297C0(int nCount, int* pHandles, int bWaitAll, int nTimeout, int bAlertable); // PROVISIONAL: wait for multiple events
 extern int sub_82929730(int nSocket, char* pBuf, int nLen, int nFlags, void* pFrom, int* pFromLen);
 extern int* sub_824605E0(int* pOut, char* pObj);
-extern int* sub_82462CF0(int* pOut, char* pManager, int nError);
+// retail 82462CF0 (PROVISIONAL name): maps a socket error to a result code: 0x2734 yields the default code, any other error the send-failed code.
+int* sub_82462CF0(int* pOut, char* pManager, int nError)
+{
+    switch (nError)
+    {
+    case 0x2734:
+        *pOut = g_nCWNetDefault_8308DE8C;
+        return pOut;
+    case 0x2735:
+    case 0x2736:
+    case 0x2737:
+    case 0x2738:
+    case 0x2739:
+    case 0x273A:
+    case 0x273B:
+    case 0x273C:
+    case 0x273D:
+    case 0x273E:
+    case 0x273F:
+    case 0x2740:
+    case 0x2741:
+    case 0x2742:
+    case 0x2743:
+    case 0x2744:
+    case 0x2745:
+    case 0x2746:
+    case 0x2747:
+    case 0x2748:
+    case 0x2749:
+    case 0x274A:
+    case 0x274B:
+    case 0x274C:
+    default:
+        *pOut = g_nCWNetSendFailed_82C62484;
+        return pOut;
+    }
+}
 extern "C" unsigned long __stdcall GetTickCount();
 extern char g_b82DE450A; // retail 82DE450A (PROVISIONAL name)
 // retail 82460A90 - PROVISIONAL name: keep-alive watchdog of the CWNet connection object. With the 82DE450A flag set it just stamps the
@@ -1692,7 +1767,7 @@ int* CWNet_PeerRecord_824658D0(int* pResult, char* pComm, char* pRec)
     return pResult;
 }
 
-extern int* sub_8246C5A8(int* pOut, int nObj, int nType, char* pData, int nLen, int nSource, int nFlag); // PROVISIONAL
+extern int* sub_8246C5A8(int* pResult, char* pQueue, unsigned char nType, void* pData, unsigned int nSize, int nParam, unsigned char nFlag); // PROVISIONAL
 
 // retail 824659D0 - PROVISIONAL name: walks a record made of length-prefixed chunks (total length at pRec+0xA008, first length at pRec+4,
 // data from pRec+6). Each chunk is passed (type = its first byte) to 8246C5A8 on the owner's receiving comm object (+0x328 -> +0x6C) with
@@ -1709,7 +1784,7 @@ int* CWNet_ParseChunks_824659D0(int* pResult, char* pComm, char* pRec)
     {
         int ret[4];
         unsigned int nChunk = nLen & 0xFFFF;
-        nValue = *sub_8246C5A8(ret, *(int*)(*(char**)(g_pSessionOwner_82DE3EA0 + 0x328) + 0x6C), (unsigned char)pData[0], pData, nChunk,
+        nValue = *sub_8246C5A8(ret, (char*)*(int*)(*(char**)(g_pSessionOwner_82DE3EA0 + 0x328) + 0x6C), (unsigned char)pData[0], pData, nChunk,
                                *(int*)(pComm + 0x58), 0);
         if (nValue < 0)
         {

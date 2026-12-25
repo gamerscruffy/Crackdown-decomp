@@ -61,6 +61,29 @@ void cPickupManager_Create()
         g_pPickupManager = 0;
 }
 
+#include "savegame/cSaveGame.h"
+extern char g_Unknown82080E3C[];  // retail 82080E3C (vtable)
+extern void sub_827101E0(void* pThis, void* pData); // retail 827101E0
+
+// retail 824EF068: cPickupManager destructor body; restores the constructor's vtables, unregisters the secondary
+// object (+8) from the save game's chunk 0xC for both players, then clears the global instance pointer.
+void cPickupManager_DtorBody_824EF068(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pSub = p + 0x8;
+    *(void**)p = g_Unknown820B3B1C;
+    *(void**)pSub = g_Unknown820B3B34;
+    SaveGame::cSaveGame* pSaveGame = (SaveGame::cSaveGame*)g_p82DE3FB4;
+    if (pSaveGame)
+    {
+        pSaveGame->Unregister(0xC, (SaveGame::cPlayerLoadSaveObject*)pSub, 0);
+        ((SaveGame::cSaveGame*)g_p82DE3FB4)->Unregister(0xC, (SaveGame::cPlayerLoadSaveObject*)pSub, 1);
+    }
+    sub_827101E0(pThis, &g_nUnknown831A4688);
+    *(void**)p = g_Unknown82080E3C;
+    g_pPickupManager = 0;
+}
+
 class cPickup;
 extern void sub_824EFA08(void* pMgr, float* pPos, int* pX, int* pY);
 

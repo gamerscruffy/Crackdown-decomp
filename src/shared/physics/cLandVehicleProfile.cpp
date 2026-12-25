@@ -935,3 +935,9 @@ void cLandVehicleProfile::Unknown824B0798()
     p[0x79C] = 0;
     p[0x79D] = 0;
 }
+
+// retail 824804B8 PROVISIONAL name: float at +0x100
+float cLandVehicleProfile::Unknown824804B8() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x100);
+}

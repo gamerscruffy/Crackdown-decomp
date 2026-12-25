@@ -11,6 +11,8 @@ public:
     // Inlined into the static initialiser retail 82B3BF78, which stores the result in
     // g_pClass_cTriggerManager (PROVISIONAL name). Builds the class descriptor on first use: class ID 1860, size 0xD50.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82581D98 (non-virtual here: the vtable is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82581DA8 (non-virtual here)
 };
 
 __forceinline Fun_Runtime::cClass* cTriggerManager::StaticCreateClass()
@@ -21,6 +23,18 @@ __forceinline Fun_Runtime::cClass* cTriggerManager::StaticCreateClass()
 }
 
 Fun_Runtime::cClass* g_pClass_cTriggerManager = cTriggerManager::StaticCreateClass();
+
+// retail 82581D98 (no .pdata)
+const Fun_Runtime::cClass& cTriggerManager::RetClass() const
+{
+    return *g_pClass_cTriggerManager;
+}
+
+// retail 82581DA8 (no .pdata)
+bool cTriggerManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cTriggerManager->IsA(testClass);
+}
 
 extern void* sub_8258CA20(void* pMem);                 // retail 8258CA20 (constructor, returns this)
 extern void sub_8258D4E8(void* pThis);                 // retail 8258D4E8 (cTriggerManager_Activate_8258D4E8)
@@ -69,4 +83,60 @@ void cTriggerManager_Activate_8258D4E8(char* pThis)
         sub_827102D0(pThis + 4, &g_831A4688, 0x8000);
     if (g_831A46B0 != g_831A4BD8)
         sub_827102D0(pThis + 4, &g_831A46B0, 0x8000);
+}
+
+// cTriggerManager vtable 820D31C8 slots 25 / 26 / 29 (retail 8258D648 / 8258D6C8 / 8258D040): each walks the trigger vector (+0x6C..+0x70) and calls
+// one virtual on every trigger. PROVISIONAL names (the callee slots are unnamed).
+typedef void (*cTriggerManager_tTriggerSlot)(void*, void*);
+
+// retail 8258D648 (vtable slot 25): calls trigger vtable slot 6 with the argument.
+void cTriggerManager_ForEachSlot6_8258D648(char* pThis, void* pArg)
+{
+    void** pIt = *(void***)(pThis + 0x6C);
+    if (*(void***)(pThis + 0x70) != pIt)
+    {
+        do
+        {
+            void* pObj = *pIt;
+            (*(cTriggerManager_tTriggerSlot**)pObj)[6](pObj, pArg);
+            pIt++;
+        } while (*(void***)(pThis + 0x70) != pIt);
+    }
+}
+
+// retail 8258D6C8 (vtable slot 26): calls trigger vtable slot 7 with the argument.
+void cTriggerManager_ForEachSlot7_8258D6C8(char* pThis, void* pArg)
+{
+    void** pIt = *(void***)(pThis + 0x6C);
+    if (*(void***)(pThis + 0x70) != pIt)
+    {
+        do
+        {
+            void* pObj = *pIt;
+            (*(cTriggerManager_tTriggerSlot**)pObj)[7](pObj, pArg);
+            pIt++;
+        } while (*(void***)(pThis + 0x70) != pIt);
+    }
+}
+
+// retail 8258D040 (vtable slot 29): stores the 82C63CE0 constant into +0x78 / +0x7C, clears the two lists at +0xD34 / +0xD40 and calls trigger vtable slot 2 on every trigger.
+extern const unsigned g_Const_82C63CE0; // retail 82C63CE0 (copied as an integer)
+extern void sub_8253EFC8(void* pList); // retail 8253EFC8 (list<cLog*>::clear)
+void cTriggerManager_ResetTriggers_8258D040(char* pThis)
+{
+    typedef void (*tSlot)(void*);
+    *(unsigned*)(pThis + 0x78) = g_Const_82C63CE0;
+    *(unsigned*)(pThis + 0x7C) = g_Const_82C63CE0;
+    sub_8253EFC8(pThis + 0xD34);
+    sub_8253EFC8(pThis + 0xD40);
+    void** pIt = *(void***)(pThis + 0x6C);
+    if (*(void***)(pThis + 0x70) != pIt)
+    {
+        do
+        {
+            void* pObj = *pIt;
+            (*(tSlot**)pObj)[2](pObj);
+            pIt++;
+        } while (*(void***)(pThis + 0x70) != pIt);
+    }
 }

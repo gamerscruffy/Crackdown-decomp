@@ -994,7 +994,43 @@ void cGameBase::Virtual_14C(Fun_Runtime::Mtx* pOut)
     *pOut = m_Transform;
 }
 
+// retail 8239D758 (no .pdata)
+bool cGameBase::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cGameBase->IsA(testClass);
+}
+
+// retail 8239D7C8 (no .pdata)
+const Fun_Runtime::cClass& cGameBase::RetClass() const
+{
+    return *g_pClass_cGameBase;
+}
+
 const char* cGameBase::RetName() const
 {
     return "cGameBase";
 }
+
+// retail 82186DF0
+float cGameBase::RetHealth() const { return m_fHealth; }
+
+// retail 82186E90
+float cGameBase::RetFullHealth() const { return m_fFullHealth * m_fFullHealthMultiplier; }
+
+// retail 82283550
+float cGameBase::RetFullHealthMultiplier() const { return m_fFullHealthMultiplier; }
+
+// retail 821865E8
+int cGameBase::RetAudioHandle() const { return m_nAudioHandle; }
+
+// retail 82317D30
+void cGameBase::SetFullHealth(float fFullHealth) { m_fFullHealth = fFullHealth; }
+
+// retail 8239D708
+void cGameBase::Kill(char* pAttacker) const { const_cast<cGameBase*>(this)->Virtual_10C(pAttacker); }
+
+// retail 8239D748
+void cGameBase::TakeDamage() { Virtual_110(); }
+
+// retail 8239D6B0
+const sBodyTransform* cGameBase::RetTransform() const { return const_cast<cGameBase*>(this)->Virtual_150(); }

@@ -425,6 +425,42 @@ void cSpinningProp::ExposeMethods_82526840(cScriptMethodTable* pTable)
     pTable->m_Methods.push_back((sScriptMethodBase*)MakeFunctor_82316D40((int)"IsInBrokenOffState", MethodPayload(&cExposedTarget_8252DF88::IsInBrokenOffState)));
 }
 
+// retail 825269E8 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820C1920[]; // retail 820C1920
+extern char Vtbl_820C1934[]; // retail 820C1934
+extern char Vtbl_820C1948[]; // retail 820C1948
+extern char Vtbl_820C05CC[]; // retail 820C05CC
+struct sSpinningDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sSpinningDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_825269E8() // retail 825269E8
+{
+    static sSpinningDescriptor s_Desc((void*)Vtbl_820C1920);
+    return &s_Desc;
+}
+
+void* sub_82526A38() // retail 82526A38
+{
+    static sSpinningDescriptor s_Desc((void*)Vtbl_820C1934);
+    return &s_Desc;
+}
+
+void* sub_82526A88() // retail 82526A88
+{
+    static sSpinningDescriptor s_Desc((void*)Vtbl_820C1948);
+    return &s_Desc;
+}
+
+void* sub_82526AD8() // retail 82526AD8
+{
+    static sSpinningDescriptor s_Desc((void*)Vtbl_820C05CC);
+    return &s_Desc;
+}
+
 // retail 825264A0 (no .pdata)
 const Fun_Runtime::cClass& cSpinningProp::RetClass() const
 {

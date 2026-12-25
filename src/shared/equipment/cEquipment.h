@@ -23,6 +23,8 @@ public:
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82355850 (non-virtual here: this class is modelled without its members)
 public:
     void* Unknown82354768(void* pArg); // retail 82354768 PROVISIONAL name: forwards pArg to the owner's virtual +0x148
+    void Unknown82354AF8(float fArg); // retail 82354AF8 PROVISIONAL name: tail-calls 824894C8 when the int at +0x4B0 is 1
+    void Unknown82354B10(int nUnused, int nArg); // retail 82354B10 PROVISIONAL name: tail-calls cDynamicBody_Report_82489718 when the int at +0x4B0 is 1
     bool EnterPhysicalState(); // retail 82354810
     int Unknown82352BC8() const; // retail 82352BC8 PROVISIONAL name: field +0x14 of the object at +0x2A4
     float Unknown82352D08() const; // retail 82352D08 PROVISIONAL name: float at +0x1F4
@@ -37,6 +39,12 @@ public:
     int GetCategory() const; // retail 823540F8: script "GetCategory"; field +0x208 of the object at +0x98 (unmodelled)
     void* RetOwner() const; // retail 82353BF0: script "RetOwner"; the pointer at +0xA0 (members unmodelled)
     Fun_Runtime::RetVal Term(); // retail 82353B60
+    float Unknown82352B50() const; // retail 82352B50 PROVISIONAL name
+    float Unknown82352D48() const; // retail 82352D48 PROVISIONAL name
+    int Unknown82352D50() const; // retail 82352D50 PROVISIONAL name
+    int Unknown82352D58() const; // retail 82352D58 PROVISIONAL name
+    void Unknown82353FF8(); // retail 82353FF8 PROVISIONAL name
+    void* Unknown82354060(); // retail 82354060 PROVISIONAL name
 };
 
 extern Fun_Runtime::cClass* g_pClass_cEquipment; // retail 8306BBFC (cEquipment.cpp) PROVISIONAL name

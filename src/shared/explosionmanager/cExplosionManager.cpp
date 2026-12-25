@@ -93,7 +93,7 @@ void cExplosionManager::HandleAttributes(const RWS::CAttributePacket& attr) // r
     }
 }
 
-extern void sub_82398B10(void* pThis); // retail 82398B10 (cNonGameBase persistence cost sum), declared only
+extern void sub_82398B10(char* p); // retail 82398B10 (cNonGameBase persistence cost sum), declared only
 
 extern char Vtbl_8209DEB8[]; extern char Vtbl_8209DFD4[]; extern char Vtbl_8209DFBC[]; extern char Vtbl_8209DFEC[];
 extern char Vtbl_8209DFF4[]; extern char Vtbl_8209E00C[]; extern char Vtbl_8209E018[]; extern char Vtbl_820A1B44[];
@@ -134,7 +134,7 @@ void sub_823740A0(cExplosionManager* pThis)
 void sub_82374298(cExplosionManager* pThis)
 {
     char* p = reinterpret_cast<char*>(pThis);
-    sub_82398B10(pThis);
+    sub_82398B10((char*)pThis);
     *reinterpret_cast<unsigned short*>(p + 0x4A) += 1;
     double dTotal = static_cast<double>(*reinterpret_cast<unsigned int*>(p + 0x120)) + *reinterpret_cast<double*>(p + 0x38);
     *reinterpret_cast<double*>(p + 0x38) = dTotal;
@@ -289,4 +289,33 @@ const cScriptTypeRegistration* cExplosionManager::RetScriptTypeRegistration() co
 const char* cExplosionManager::RetName() const
 {
     return "cExplosionManager";
+}
+
+// retail 82374288
+cExplosionManager* cExplosionManager::RetExplosionManager()
+{
+    return reinterpret_cast<cExplosionManager*>(g_n82DE2644);
+}
+
+extern char Vtbl_8209DEB4[]; // retail 8209DEB4
+extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable, live)
+extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer node vtable, final)
+
+// retail 82375498: cExplosionManager destructor body for the 8209DEB4 vtable (owner: RetName 82371AD0 is slot 12 of that table).
+// Unlinks the three safe-pointer nodes at +0xB0, +0xA0 and +0x90 and leaves them with the final node vtable.
+void Dtor_82375498(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p) = Vtbl_8209DEB4;
+    for (int nOff = 0xB0; nOff >= 0x90; nOff -= 0x10)
+    {
+        char* pNode = p + nOff;
+        *reinterpret_cast<char**>(pNode) = Vtbl_8207B734;
+        if (*reinterpret_cast<char**>(pNode + 0xC) != 0)
+        {
+            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 8) + 4) = *reinterpret_cast<char**>(pNode + 4);
+            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 4) + 8) = *reinterpret_cast<char**>(pNode + 8);
+        }
+        *reinterpret_cast<char**>(pNode) = Vtbl_820E5958;
+    }
 }

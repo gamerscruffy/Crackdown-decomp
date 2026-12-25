@@ -82,7 +82,26 @@ void* cSyncManager::AllocRecord(unsigned char bSecondPool)
 
 extern int cNetCommManager_GetTime_824671A0(void* pComm);                     // cNetCommManager.cpp
 extern unsigned char sub_82469D18(void* pThis, unsigned int nId);          // retail 82469D18, declared only
-extern void sub_8246DD68(void* pPool, void* pNode);                        // retail 8246DD68, declared only
+// retail 8246DD68 (PROVISIONAL name): appends pNode (next at +0, prev at +4) to the doubly linked list: tail pointer at pPool+8, first node at +0xC (set only when the list was empty), count at +0x10.
+void sub_8246DD68(void* pPool, void* pNode)
+{
+    int* pList = (int*)pPool;
+    int* pN = (int*)pNode;
+    if (pList[2] == 0)
+    {
+        pList[2] = (int)pN;
+        pN[0] = 0;
+        *(int*)(pList[2] + 4) = 0;
+        pList[3] = pList[2];
+        pList[4] = pList[4] + 1;
+        return;
+    }
+    pN[0] = 0;
+    pN[1] = pList[2];
+    *(int*)pList[2] = (int)pN;
+    pList[2] = (int)pN;
+    pList[4] = pList[4] + 1;
+}
 // retail 82469BF8 - PROVISIONAL name: links pNode into the manager's list (head +0x34, or +0x48 when the flag is clear) ordered by the record id at node +8. An empty list, or a node that sorts before the head, goes through the pool call (8246DD68); a node sorting after the last one goes through 8246DDC8.
 int sub_82469BF8(char* pThis, char* pNode)
 {
@@ -357,7 +376,45 @@ void cSyncManager::ReceiveType26(DWORD bMaster, const BYTE* pData)
         sub_8246E6D0(*reinterpret_cast<void**>(pThis + 0x44), pNode);
 }
 
-extern void sub_8246C3C0(void* pThis); // retail 8246C3C0, declared only
+// retail 8246C3C0 (PROVISIONAL): per-tick adjust of the byte counter at +0x8A (raised when the +0x8C timer exceeds 10 and
+// a pending flag +0x8F is set, lowered when the +0x8D timer exceeds 0x5F under the same flag)
+void sub_8246C3C0(void* pThis)
+{
+    unsigned char* p = reinterpret_cast<unsigned char*>(pThis);
+    if (p[0x8C] > 10)
+    {
+        bool bDone = false;
+        if (g_pUnknown82DE3EA0[8] != 0 && p[0x8F] != 0 && p[0x8A] < 5)
+        {
+            p[0x8A] = p[0x8A] + 1;
+            p[0x8F] = 0;
+            bDone = true;
+        }
+        if (bDone)
+            p[0x8C] = 0;
+        return;
+    }
+    if (p[0x8D] <= 0x5F)
+        return;
+    if (*reinterpret_cast<unsigned*>(p + 4) >= 0x14)
+    {
+        if (p[8] <= 2)
+            return;
+    }
+    else
+    {
+        if (p[8] <= 1)
+            return;
+    }
+    if (g_pUnknown82DE3EA0[8] == 0)
+        return;
+    if (p[0x8F] == 0)
+        return;
+    if (p[0x8A] <= 1)
+        return;
+    p[0x8A] = p[0x8A] + 0xFF;
+    p[0x8F] = 0;
+}
 
 // retail 8246B890 - PROVISIONAL name: receive handler for type 27 (two consecutive records: id at +2, a value, then record + name for the id and for id+1). Also keeps a 100-entry ring of id deltas against the current value at 82DE25C0+0x10 (counters at +0x8B/+0x8E), flushed to +0x2C9 when full. First argument is the sync object, see ReceiveType25.
 BOOL cSyncManager::ReceiveType27(DWORD bMaster, const BYTE* pData)

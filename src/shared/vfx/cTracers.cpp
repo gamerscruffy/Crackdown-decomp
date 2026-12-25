@@ -149,3 +149,72 @@ bool cTracers::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cTracers->IsA(testClass);
 }
+
+// retail 825B6D98: cTracers destructor body (called by DeletingDtor_825B6D30; vtable 820D9440 slot 0). Resets the vtables, deletes the object at +0x168,
+// releases the two D3D resources, clears the lists/vectors at +0x104..+0x154, unregisters the console commands at +0x19C / +0x17C, then runs the base.
+extern char Vtbl_820D9440[], Vtbl_820D9544[], Vtbl_820D955C[], Vtbl_820D9574[], Vtbl_820D957C[], Vtbl_820D9594[], Vtbl_820A1B44[];
+extern unsigned g_Flag_82DE42A0; // retail 82DE42A0
+extern void* g_pCommandProcessor_82DE25A4; // retail 82DE25A4
+extern void D3DResource_Release(void* pResource);
+extern void cPlayer_ClearList(void* pList); // retail 821F3AF0
+extern void sub_825FA538(void* pOut, void* pVec, void* pBegin, void* pEnd); // retail 825FA538
+extern void sub_821D4838(void* pOut, void* pVec, void* pBegin, void* pEnd); // retail 821D4838 (vector::erase)
+extern void sub_8231FE10(void* pProcessor, void* pCommand); // retail 8231FE10 (cCommandProcessor::RemoveCommand)
+extern void sub_821FF1D0(void* pVec); // retail 821FF1D0 (cVector destructor)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock); // cMemoryBlock::Deallocate
+extern void sub_82398E60(void* pThis); // cNonGameBase::~cNonGameBase
+void Dtor_825B6D98(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    void** pObj = *(void***)(pThis + 0x168);
+    *(void**)(pThis + 0x00) = Vtbl_820D9440;
+    *(void**)(pThis + 0x18) = Vtbl_820D9544;
+    *(void**)(pThis + 0x20) = Vtbl_820D955C;
+    *(void**)(pThis + 0x34) = Vtbl_820D9574;
+    *(void**)(pThis + 0x40) = Vtbl_820D957C;
+    *(void**)(pThis + 0x100) = Vtbl_820D9594;
+    if (pObj != 0)
+    {
+        typedef void (*tDtor)(void*, int);
+        ((tDtor)(*(void***)pObj)[0])(pObj, 1);
+    }
+    D3DResource_Release(*(void**)(pThis + 0x16C));
+    D3DResource_Release(*(void**)(pThis + 0x170));
+    g_Flag_82DE42A0 = 0;
+    char* pListA = pThis + 0x104;
+    cPlayer_ClearList(pListA);
+    char* pListB = pThis + 0x114;
+    cPlayer_ClearList(pListB);
+    char* pVec0 = pThis + 0x124;
+    char* pVec1 = pThis + 0x134;
+    char* pVec2 = pThis + 0x144;
+    char* pVec3 = pThis + 0x154;
+    char tmp[16];
+    sub_825FA538(tmp, pVec0, *(void**)(pVec0 + 4), *(void**)(pVec0 + 8));
+    sub_821D4838(tmp, pVec1, *(void**)(pVec1 + 4), *(void**)(pVec1 + 8));
+    sub_821D4838(tmp, pVec2, *(void**)(pVec2 + 4), *(void**)(pVec2 + 8));
+    sub_821D4838(tmp, pVec3, *(void**)(pVec3 + 4), *(void**)(pVec3 + 8));
+    if (g_pCommandProcessor_82DE25A4 != 0)
+    {
+        sub_8231FE10(g_pCommandProcessor_82DE25A4, pThis + 0x19C);
+        if (g_pCommandProcessor_82DE25A4 != 0)
+            sub_8231FE10(g_pCommandProcessor_82DE25A4, pThis + 0x17C);
+    }
+    sub_821FF1D0(pVec3);
+    sub_821FF1D0(pVec2);
+    sub_821FF1D0(pVec1);
+    if (*(void**)(pVec0 + 4) != 0)
+    {
+        char block[16];
+        sub_82380BC0(block, *(void**)(pVec0 + 4), 0);
+        sub_82380C78(block);
+    }
+    *(void**)(pVec0 + 4) = 0;
+    *(void**)(pVec0 + 8) = 0;
+    *(void**)(pVec0 + 12) = 0;
+    sub_821FF1D0(pListB);
+    sub_821FF1D0(pListA);
+    *(void**)(pThis + 0x100) = Vtbl_820A1B44;
+    sub_82398E60(pThis);
+}

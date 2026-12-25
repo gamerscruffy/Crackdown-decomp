@@ -1,4 +1,5 @@
 // RwLegacy tool/fsyst/rtfsyst.cpp
+#include <xtl.h>
 extern char Glob_820C7780[]; // "xbox"
 extern char Glob_820C777C[]; // default mount path
 extern char Glob_820C77E0[]; // this file's path string
@@ -248,7 +249,81 @@ char* rtfsyst_BuildPath_8254B820(char* pOut, int nUnused, const char* szDir, con
     return pOut;
 }
 
-extern const char* sub_8254B7A0(const char* szPath);
+// retail 8254B7A0 (PROVISIONAL): skips the device prefix of a path (returns the text after the first ':'; the whole path when none)
+const char* sub_8254B7A0(const char* szPath)
+{
+    const char* pEnd = szPath;
+    while (*pEnd++ != 0)
+    {
+    }
+    int nLen = static_cast<int>(pEnd - szPath) - 1;
+    int i = 0;
+    if (nLen <= 0)
+        return szPath;
+    do
+    {
+        if (szPath[i] == ':')
+            return szPath + i + 1;
+        i++;
+        const char* pScan = szPath;
+        while (*pScan++ != 0)
+        {
+        }
+        nLen = static_cast<int>(pScan - szPath) - 1;
+    } while (i < nLen);
+    return szPath;
+}
+// retail 8254B8F0 (xbox device callback at +0x44): non-zero when the slot's position (+8/+0xC, 64-bit) is unset (-1) or
+// at/past the size (+0/+4, 64-bit).
+int sub_8254B8F0(unsigned* pSlot)
+{
+    unsigned nHigh = pSlot[3];
+    if ((nHigh == 0xFFFFFFFF && pSlot[2] == 0xFFFFFFFF) || (int)pSlot[1] < (int)nHigh ||
+        (nHigh == pSlot[1] && pSlot[0] <= pSlot[2]))
+        return 1;
+    return 0;
+}
+
+// retail 8254B938: completes a slot's pending operation: resets the state (+0x28) to 1 and, when the slot has a
+// callback (+0x30), invokes it with the previous state and the slot's size/context fields.
+void sub_8254B938(char* pSlot)
+{
+    if (pSlot == 0)
+        return;
+    if (*(int*)(pSlot + 0x18) == 0)
+        return;
+    int nState = *(int*)(pSlot + 0x28);
+    void (*pfnDone)(char*, unsigned, unsigned, int, unsigned) = *(void (**)(char*, unsigned, unsigned, int, unsigned))(pSlot + 0x30);
+    if (nState == 1 || pfnDone == 0)
+    {
+        *(int*)(pSlot + 0x28) = 1;
+        return;
+    }
+    unsigned nResult;
+    if (nState == 4)
+        nResult = *(unsigned*)(pSlot + 8);
+    else
+        nResult = *(unsigned*)(pSlot + 0x2C);
+    *(int*)(pSlot + 0x28) = 1;
+    pfnDone(pSlot, nResult, *(unsigned*)(pSlot + 0x20), nState, *(unsigned*)(pSlot + 0x34));
+}
+
+// retail 8254B9A0 (xbox device callback at +0x14): returns the nIndex'th 0x60-byte slot record, or 0 when out of range.
+char* sub_8254B9A0(char* pDevice, unsigned nIndex)
+{
+    if (nIndex < *(unsigned*)(pDevice + 4))
+        return *(char**)(pDevice + 0x58) + ((nIndex * 3) & 0x7FFFFFF) * 0x20;
+    return 0;
+}
+
+extern void* g_pfnUnknown82D07E38; // retail 82D07E38: free callback
+
+// retail 8254B9D0 (xbox device callback at +0x18): releases the slot array (+0x58) through the free callback.
+void sub_8254B9D0(char* pDevice)
+{
+    (*(void (**)(void*))&g_pfnUnknown82D07E38)(*(void**)(pDevice + 0x58));
+}
+
 extern int sub_82742B28(const char* szFile, unsigned nAccess, unsigned nShare, int pSecurity, int nDisposition, unsigned nAttrs, int hTemplate);
 extern unsigned sub_82743398(int hFile, unsigned* pSizeHigh);
 extern unsigned sub_827438F8(int hFile, int nDistLow, int nDistHigh, int nMethod);
@@ -313,6 +388,15 @@ int rtfsyst_DeviceOpen_8254B9E8(char* pDev, char* pSlot, const char* szName, uns
     return 1;
 }
 
+extern void sub_82742480(void* hFile); // retail 82742480 (CloseHandle)
+
+// retail 8254BB48 (xbox device callback at +0x2C): marks the slot's state (+0x20) as 1 and closes the host file handle (+0x40).
+void sub_8254BB48(char* pSlot)
+{
+    *(int*)(pSlot + 0x20) = 1;
+    sub_82742480(*(void**)(pSlot + 0x40));
+}
+
 // retail 8254C028 PROVISIONAL name: xbox device seek callback; nWhence 1 = begin, 2 = current, otherwise end.
 // Returns the 64-bit value stored at slot+8 (position low word, then 0).
 long long rtfsyst_DeviceSeek_8254C028(char* pSlot, int nOffset, int nWhence)
@@ -325,6 +409,64 @@ long long rtfsyst_DeviceSeek_8254C028(char* pSlot, int nOffset, int nWhence)
     *(unsigned*)(pSlot + 8) = sub_827438F8(*(int*)(pSlot + 0x40), nOffset, 0, nMethod);
     *(unsigned*)(pSlot + 0xC) = 0;
     return *(long long*)(pSlot + 8);
+}
+
+extern unsigned long sub_82742D10();   // retail 82742D10 (last error)
+
+// retail 8254C090 (xbox device callback at +0x34, moved here from cPlayerStatManager.cpp): polls the pending overlapped request and returns its state.
+int sub_8254C090(char* p, int bWait)
+{
+    if (!*(int*)(p + 0x18) || *(int*)(p + 0x20) != 3)
+        return *(int*)(p + 0x20);
+    char* pOwner = *(char**)(p + 0x38);
+    unsigned long nBytes = 0;
+    int nState = 2;
+    *(int*)(p + 0x2C) = *(int*)p;
+    if (*(int*)(p + 0x28) == 5)
+    {
+        if (!GetOverlappedResult(*(void**)(p + 0x40), (LPOVERLAPPED)(p + 0x44), &nBytes, bWait))
+        {
+            int nError = sub_82742D10();
+            ((int*)Glob_82D990EC)[4] = nError;
+            if (nError == 0x3E5 || nError == 0 || nError == 0x3E4)
+                return *(int*)(p + 0x20);
+            nState = 4;
+            *(int*)(p + 0x2C) = 0;
+        }
+        else
+        {
+            typedef void (*tDone)(char*, unsigned long, int);
+            (*(tDone*)(pOwner + 0x38))(p, nBytes, 2);
+            if (*(int*)(p + 0x28) == 5)
+                *(int*)(p + 0x2C) = (int)nBytes;
+        }
+    }
+    *(int*)(p + 0x20) = nState;
+    sub_8254B938(p);
+    void* h = *(void**)(p + 0x58);
+    if (h)
+    {
+        if (!CloseHandle(h))
+            ((int*)Glob_82D990EC)[4] = sub_82742D10();
+        else
+            *(int*)(p + 0x58) = 0;
+    }
+    return *(int*)(p + 0x20);
+}
+
+// retail 8254C1A0 (xbox device callback at +0x40): marks the slot's state (+0x20) as 1 and reports success.
+int sub_8254C1A0(char* pSlot)
+{
+    *(int*)(pSlot + 0x20) = 1;
+    return 1;
+}
+
+// retail 8254C1B8 (xbox device callback at +0x3C, moved here from cPlayerStatManager.cpp): polls unless the slot is already in state 1.
+int sub_8254C1B8(char* p)
+{
+    if (*(int*)(p + 0x20) != 1)
+        sub_8254C090(p, 0);
+    return *(int*)(p + 0x20);
 }
 
 extern int sub_827440E8(const char* szPath);

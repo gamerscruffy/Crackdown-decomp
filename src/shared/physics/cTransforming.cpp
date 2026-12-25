@@ -93,6 +93,48 @@ Fun_Runtime::cClass* cTransforming::StaticCreateClass()
 // retail 82B2B718: static initialiser caching the class descriptor in 8309E1D8 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cTransforming = cTransforming::StaticCreateClass();
 
+// retail 824B5640: constructor of the cTransforming attribute-handler sub-object (run on this+0x2A4 of cTransformingCar/
+// cTransformingTruck). The five name strings are cleared inline (empty buffer, size 0, capacity 7), then the defaults
+// are set.
+void cTransforming_Ctor_824B5640(void* pThis)
+{
+    cTransforming* p = (cTransforming*)pThis;
+    for (int i = 4; i >= 0; --i)
+    {
+        char* pStr = (char*)p + 4 + (4 - i) * 0x1C;
+        *(unsigned short*)(pStr + 0x00) = 0;
+        *(unsigned int*)(pStr + 0x10) = 0;
+        *(unsigned int*)(pStr + 0x14) = 7;
+    }
+    p->m_b170 = false;
+    p->m_pCollision = 0;
+    p->m_pAnimation = 0;
+    p->m_n171 = 5;
+    p->m_f8C = 1.0f;
+    p->m_f90 = 0.1f;
+    p->m_f94 = 0.5f;
+    for (int i = 0; i < 5; ++i)
+    {
+        sTransformingPart& r = p->m_aParts[i];
+        r.m_f00 = 4.0f;
+        r.m_f04 = 1.5f;
+        r.m_b20 = true;
+        r.m_f08 = 0.0f;
+        r.m_f0C = 1.8f;
+        r.m_f10 = 2.0f;
+        r.m_f14 = 0.05f;
+        r.m_f18 = 40.0f;
+        r.m_f1C = 40.0f;
+    }
+    for (int i = 0; i < 0x50; ++i)
+        *((unsigned char*)p + 0x172 + i) = 0xFF;
+    *((unsigned char*)p + 0x1C2) = 1;
+    *((unsigned char*)p + 0x1C3) = 1;
+    *((unsigned char*)p + 0x1C4) = 1;
+    *((unsigned char*)p + 0x1C5) = 1;
+    *((unsigned char*)p + 0x1C6) = 1;
+}
+
 // retail 824B5730
 void cTransforming::HandleAttributes(const RWS::CAttributePacket& attr)
 {
@@ -249,4 +291,11 @@ const Fun_Runtime::cClass& cTransforming::RetClass() const
 bool cTransforming::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cTransforming->IsA(testClass);
+}
+
+// retail 824B2DE8 - PROVISIONAL name: stores the low byte of (nValue + 0xFF) at +0x35F2 and clears the int at +0x3604
+void sub_824B2DE8(char* p, int nValue)
+{
+    *(int*)(p + 0x3604) = 0;
+    *(char*)(p + 0x35F2) = (char)(nValue + 0xFF);
 }

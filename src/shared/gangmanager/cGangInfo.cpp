@@ -31,6 +31,27 @@ void sub_823C90D8(sGangCivilianTypes* pCivilians)
         pCivilians->m_aCharacters[i].m_Name.~cStringc();
 }
 
+// retail 823C91E0 (PROVISIONAL free-function form): per-slot constructor of one sGangEnforcerSetup; default-constructs (empty,
+// capacity 15) the 8 inline strings at +0x10 (stride 0x28) and the 16 inline strings at +0x154 (stride 0x28).
+void sub_823C91E0(void* pEntry)
+{
+    char* p = (char*)pEntry;
+    for (int i = 7; i >= 0; --i)
+    {
+        char* pStr = p + 0x10 + i * 0x28;
+        *(unsigned int*)(pStr + 0x14) = 15;
+        *(unsigned int*)(pStr + 0x10) = 0;
+        *pStr = 0;
+    }
+    for (int i = 15; i >= 0; --i)
+    {
+        char* pStr = p + 0x154 + i * 0x28;
+        *(unsigned int*)(pStr + 0x14) = 15;
+        *(unsigned int*)(pStr + 0x10) = 0;
+        *pStr = 0;
+    }
+}
+
 extern void sub_826A2F38(sGangEnforcerSetup* pSetup); // retail 826A2F38: destroys the names of one enforcer setup, declared only
 
 // retail 823C9148: member-array destructor called from the cGangInfo destructor (823C9238) with &m_aEnfCharacterTypes; destroys
@@ -570,3 +591,156 @@ void* cGangInfo::Unknown823C7D18()
 {
     return (char*)this + 0x44;
 }
+
+// retail 823C7E58
+void cGangInfo::SetIntelligence(float fIntelligence)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x34) = fIntelligence;
+}
+
+// retail 823C7E60
+float cGangInfo::RetIntelligence() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x34);
+}
+
+// retail 825650C0 (script "RetRecruitment"; body folded with other classes' float getters)
+float cGangInfo::RetRecruitment() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x20);
+}
+
+// retail 82573E98 (script "SetRecruitment")
+void cGangInfo::SetRecruitment(float fValue)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x20) = fValue;
+}
+
+// retail 823C7E30 (script "RetTraining"; body folded with other classes' float getters)
+float cGangInfo::RetTraining() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x24);
+}
+
+// retail 82573EE0 (script "SetTraining")
+void cGangInfo::SetTraining(float fValue)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x24) = fValue;
+}
+
+// retail 823F7CC8 (script "RetVehicleQuality"; body folded with other classes' float getters)
+float cGangInfo::RetVehicleQuality() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x28);
+}
+
+// retail 82573EE8 (script "SetVehicleQuality")
+void cGangInfo::SetVehicleQuality(float fValue)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x28) = fValue;
+}
+
+// retail 823C7E40 (script "RetEquipmentAvailability"; body folded with other classes' float getters)
+float cGangInfo::RetEquipmentAvailability() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x2C);
+}
+
+// retail 823C7E38 (script "SetEquipmentAvailability")
+void cGangInfo::SetEquipmentAvailability(float fValue)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x2C) = fValue;
+}
+
+// retail 823C7E50 (script "RetDrugAvailability"; body folded with other classes' float getters)
+float cGangInfo::RetDrugAvailability() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x30);
+}
+
+// retail 823C7E48 (script "SetDrugAvailability")
+void cGangInfo::SetDrugAvailability(float fValue)
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x30) = fValue;
+}
+
+// retail 823C7E68
+void cGangInfo::SetEnforcerIdleDecrementTime(int n)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x40) = n;
+}
+
+// retail 823C7E70
+void cGangInfo::SetEnforcerActiveDecrementTime(int n)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x48) = n;
+}
+
+// retail 823C7E78
+void cGangInfo::SetEnforcerInvulnerableTime(int n)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x4C) = n;
+}
+
+// retail 823C7E80
+void cGangInfo::SetEnforcerIdleDecrementWaitTime(int n)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x44) = n;
+}
+
+// retail 823C7F38 (PROVISIONAL name)
+unsigned char cGangInfo::Unknown823C7F38() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0xC4);
+}
+
+// retail 823C7F40
+unsigned char cGangInfo::IsFinaleMissionCompleted() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0xC5);
+}
+
+// retail 823C7F48 (PROVISIONAL name)
+unsigned char cGangInfo::Unknown823C7F48(int n) const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + n + 0x144);
+}
+
+// retail 823C7F58
+void cGangInfo::SetUseEnforcerLevelZero(unsigned char b)
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0x2FA0) = b;
+}
+
+// retail 823C7F60 (PROVISIONAL name)
+int cGangInfo::Unknown823C7F60() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x58);
+}
+
+// retail 823CA3E0
+unsigned char cGangInfo::GetAllBossesDead() const
+{
+    if ((unsigned)(*(int*)(g_pUnknown82DE27E4 + 0x304) - 3) > 1)
+        return 0;
+    return *(reinterpret_cast<const unsigned char*>(this) + 0xC7);
+}
+
+// retail 823CA510
+unsigned char cGangInfo::RetHighestEnforcerLevel() const
+{
+    float fA = *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x50);
+    float fB = *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x54);
+    float fMax = (fA - fB >= 0.0f) ? fA : fB;
+    return (unsigned char)(int)fMax;
+}
+
+// retail 823C9EB0
+bool cGangInfo::IsEnemy(const void* pObject) const
+{
+    const cGangInfo* pGang = *(const cGangInfo* const*)((const char*)pObject + 0x114);
+    if (pGang)
+        return ((const int*)this)[0x44 + pGang->m_eGang] == -1;
+    return false;
+}
+

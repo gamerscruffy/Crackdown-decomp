@@ -748,6 +748,21 @@ void* cCWFirearm_ConstructSpawn_823583C0(char* p, GOM::cObjectPrototype* pProto)
 }
 
 extern void sub_82360148(void* pThis); // retail 82360148 (cCWWeapon base)
+extern void Dtor_8235FF20(void* pThis); // retail 8235FF20 (cCWWeapon dtor body)
+
+// retail 823584F8: cCWFirearm dtor body; restores the vtables stored by the constructor above, then runs the cCWWeapon dtor body.
+void cCWFirearm_DtorBody_823584F8(char* p)
+{
+    *(char**)p = Vtbl_8209B0D8;
+    *(char**)(p + 0x18) = Vtbl_8209B608;
+    *(char**)(p + 0x20) = Vtbl_8209B620;
+    *(char**)(p + 0x34) = Vtbl_8209B638;
+    *(char**)(p + 0x40) = Vtbl_8209B640;
+    *(char**)(p + 0x1A0) = Vtbl_8209B658;
+    *(char**)(p + 0x2D0) = Vtbl_8209B664;
+    *(char**)(p + 0x314) = Vtbl_8209B698;
+    Dtor_8235FF20(p);
+}
 
 // retail 82358560 - PROVISIONAL name: checksum accumulate (double at +0x38, counter at +0x4A), as cCWHeavyWeapon's 8235D480.
 void cCWFirearm_ChecksumAccumulate_82358560(char* p)

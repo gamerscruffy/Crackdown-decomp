@@ -26,6 +26,14 @@ const char* cCharacterInterface::RetName() const
     return "cCharacterInterface";
 }
 
+extern char g_ScriptTypeRegistration_82BAE834[]; // retail 82BAE834
+
+// retail 82298B30 (no .pdata)
+const cScriptTypeRegistration* cCharacterInterface::RetScriptTypeRegistration() const
+{
+    return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82BAE834;
+}
+
 // retail 82B14048: static initialiser caching the class descriptor in 82E5252C (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cCharacterInterface = cCharacterInterface::StaticCreateClass();
 
@@ -99,6 +107,30 @@ float cCharacterInterface::RetHeading() const
     typedef float (*RetHeadingFn)(cCharacterInterface*);
     cCharacterInterface* pCharacter = RetCharacterInterface();
     return (*reinterpret_cast<RetHeadingFn**>(pCharacter))[0x2A0 / 4](pCharacter) * 57.2957763671875f; // +0x2A0 not modelled
+}
+
+// retail 82130920.
+void* cCharacterInterface::RetCharacter() const
+{
+    char* pLink = *reinterpret_cast<char* const*>(reinterpret_cast<const char*>(this) + 0x124);
+    return pLink ? pLink - 0x20 : 0;
+}
+
+// retail 82130938. ORIGINAL BUG: a null weak link reads the byte at address 0x1551.
+bool cCharacterInterface::IsInVehicle() const
+{
+    char* pLink = *reinterpret_cast<char* const*>(reinterpret_cast<const char*>(this) + 0x124);
+    char* pCharacter = pLink ? pLink - 0x20 : 0;
+    return (*reinterpret_cast<unsigned char*>(pCharacter + 0x1551) >> 4) & 1;
+}
+
+// retail 8213EF78.
+void cCharacterInterface::RetTransform() const
+{
+    typedef void (*pfn)(void*);
+    char* pLink = *reinterpret_cast<char* const*>(reinterpret_cast<const char*>(this) + 0x124);
+    char* pCharacter = pLink ? pLink - 0x20 : 0;
+    (*reinterpret_cast<pfn**>(pCharacter))[0x150 / 4](pCharacter);
 }
 
 // PROVISIONAL name: view of the virtual at +0x18C.
@@ -264,6 +296,14 @@ void cCharacterInterface::Unknown822B89A8()
     }
 }
 
+// retail 82298C70 (script "RetEquipmentOfType"): tail-calls the inventory lookup. ORIGINAL BUG: a null weak link makes the inventory address 0x15F0.
+cGameBase* cCharacterInterface::RetEquipmentOfType(int nEquipmentType) const
+{
+    cCharacterInterface* pBehind = RetCharacterInterface();
+    cEquipmentInventory* pInventory = reinterpret_cast<cEquipmentInventory*>(reinterpret_cast<char*>(pBehind) + 0x15F0);
+    return pInventory->Unknown82357DD0(nEquipmentType);
+}
+
 bool cCharacterInterface::IsEquipmentTypeInInventory(int nEquipmentType) const
 {
     cCharacterInterface* pBehind = RetCharacterInterface();
@@ -291,7 +331,7 @@ cGameBase* cEquipmentInventory::Unknown82357DD0(int nEquipmentType)
     return 0;
 }
 
-extern void sub_82398B10(void* pThis); // retail 82398B10 (cNonGameBase persistence cost sum), declared only
+extern void sub_82398B10(char* p); // retail 82398B10 (cNonGameBase persistence cost sum), declared only
 
 // retail 822B6BB8 (PROVISIONAL name): cNonGameBase cost accumulation plus the +0xE4 link's slot-1 value, the +0xD4
 // object's +0x64 field and byte +0xD0. Each add bumps the counter at +0x4A and the double sum at +0x38.
@@ -437,12 +477,12 @@ bool cCharacterInterface::IsA(const Fun_Runtime::cClass& testClass) const
     return g_pClass_cCharacterInterface->IsA(testClass);
 }
 
-extern cNonGameBase* sub_822B6850(void* pMem, GOM::cObjectPrototype* pProto); // retail 822B6850 (prototype constructor, unmodelled)
+extern void* sub_822B6850(void* pMem, const RWS::CAttributePacket& attr); // retail 822B6850 (prototype constructor, unmodelled)
 
 // retail 82298B10 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
 cNonGameBase* cCharacterInterface::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
 {
     if (pMem)
-        return sub_822B6850(pMem, pProto);
+        return (cNonGameBase*)sub_822B6850(pMem, *(const RWS::CAttributePacket*)pProto);
     return 0;
 }

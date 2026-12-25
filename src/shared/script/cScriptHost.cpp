@@ -336,3 +336,22 @@ const char* cScriptHost::RetName() const
 {
     return "Unnamed Script Object";
 }
+
+// retail 82184DE0 - PROVISIONAL name: sums the +0x14 field of each item's +8 descriptor over the array at +0x78 (count at +0x80), times the +0x14 field of this host's +8 descriptor's +8 descriptor
+int sub_82184DE0(char* pThis)
+{
+    int nStride = *(int*)(*(char**)(*(char**)(pThis + 8) + 8) + 0x14);
+    int nSum = 0;
+    unsigned int nCount = *(unsigned int*)(pThis + 0x80);
+    if (nCount != 0)
+    {
+        char** ppItem = *(char***)(pThis + 0x78);
+        do
+        {
+            nSum += *(int*)(*(char**)(*ppItem + 8) + 0x14);
+            ++ppItem;
+            --nCount;
+        } while (nCount != 0);
+    }
+    return nSum * nStride;
+}

@@ -40,6 +40,7 @@ class cPrismaticProp
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82523610
+    void ApplyScaledOffset(); // retail 82525130 PROVISIONAL name
 };
 
 // retail 82B30DB0: cSlidingDoor inherits cPrismaticProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -125,4 +126,26 @@ cNonGameBase* cSlidingDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, vo
     if (pMem)
         return sub_8252A6C8(pMem, pProto);
     return 0;
+}
+
+extern void sub_82525090(void* pThis); // retail 82525090
+
+// retail 8252AA20 - PROVISIONAL name: callback taking the +0x840 field address of the door: runs 82525090 on the door, then virtual 0 of
+// the holder embedded at +0x910.
+void cSlidingDoor_Callback8252AA20(void* pThis, char* pField)
+{
+    sub_82525090(pField ? pField - 0x840 : 0);
+    char* pDoor = pField ? pField - 0x840 : 0;
+    typedef void (*tFn)(void*);
+    (*reinterpret_cast<tFn**>(pDoor + 0x910))[0](pDoor + 0x910);
+}
+
+// retail 8252AAA8 - PROVISIONAL name: callback taking the +0x840 field address of the door: cPrismaticProp::ApplyScaledOffset on the door,
+// then virtual 0 of the holder embedded at +0x910.
+void cSlidingDoor_Callback8252AAA8(void* pThis, char* pField)
+{
+    reinterpret_cast<cPrismaticProp*>(pField ? pField - 0x840 : 0)->ApplyScaledOffset();
+    char* pDoor = pField ? pField - 0x840 : 0;
+    typedef void (*tFn)(void*);
+    (*reinterpret_cast<tFn**>(pDoor + 0x910))[0](pDoor + 0x910);
 }

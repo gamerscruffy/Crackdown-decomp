@@ -72,6 +72,24 @@ cHUDDebugMessage::cHUDDebugMessage(const RWS::CAttributePacket& attr)
     ((sHUDDebugText*)(p + 0x34))->Set(L"Hello world");
 }
 
+extern char Vtbl_82075144[]; // retail 82075144
+extern void sub_827101E0(void* pHandler, void* pMsgId); // retail 827101E0 (CEventHandler::UnlinkMsg)
+extern void sub_8270E458(void* pObject); // retail 8270E458 (member at +8)
+
+// retail 823FFCB0: cHUDDebugMessage dtor body; restores the constructor's vtables, unlinks the message id from the handler at +0x18,
+// clears the live-message global, then destroys the member at +8.
+void cHUDDebugMessage_DtorBody_823FFCB0(char* p)
+{
+    char* h = p + 0x18;
+    *(char**)p = Vtbl_820A7A94;
+    *(char**)h = Vtbl_820A7AD0;
+    sub_827101E0(h, &g_831A4698);
+    *(char**)h = Vtbl_82080E3C;
+    *(char**)p = Vtbl_82075144;
+    g_82DE290C = 0;
+    sub_8270E458(p + 0x8);
+}
+
 extern Fun_Runtime::cClass* g_pClass_cHUDDebugMessage;
 
 // retail 823FFA80 (no .pdata)

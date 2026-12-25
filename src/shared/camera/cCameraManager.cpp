@@ -8,6 +8,8 @@
 #include "fundamental/inplace.h"
 #include <math.h>
 #include <string.h>
+class cGameBase;
+extern cGameBase* g_pUnknown82DE3F3C; // retail 82DE3F3C (declared in cGameBase.h)
 
 class cScriptTypeRegistration;
 class cCameraManager
@@ -22,6 +24,11 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822842A0
     // retail 82284338. Builds the class descriptor on first use: class ID 1570, size 0x2C0.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void* RetLocalPlayerCamera();                    // retail 82284A90 (PROVISIONAL name)
+    static void* RetGlobalLocalPlayerCamera();       // retail 82284B60 (PROVISIONAL name)
+    static void* Ret2ndPlayerCamera();               // retail 82284C40 (PROVISIONAL name)
+    void* GetDebugCamera();                          // retail 82284B00 (script "GetDebugCamera")
+    void* Ret1stPlayerCamera();                      // retail 82284BE0 (script "Ret1stPlayerCamera")
     static cCameraManager* RetInstance();            // retail 82284328 (PROVISIONAL name)
     static void EnableFlyCamera();                   // retail 82284D60 (PROVISIONAL name)
     static void* Unknown82284E08(void* pManager);    // retail 82284E08 (PROVISIONAL name)
@@ -157,6 +164,76 @@ extern void* sub_82284B00(void* pManager);                       // retail 82284
 extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag);   // cMemoryBlock::cMemoryBlock(void*, int)
 extern void sub_82380C78(void* pBlock);                          // cMemoryBlock::Deallocate
 
+// retail 82284A90 - PROVISIONAL name: first camera in the list whose player flag (+0x1628) is set and whose owner (+0x1640) is the local player object, or 0
+void* cCameraManager::RetLocalPlayerCamera()
+{
+    int* pEnd = *(int**)((char*)this + 0x104);
+    for (int* pNode = (int*)*pEnd; pEnd != pNode; pNode = (int*)*pNode)
+    {
+        char* pCamera = (char*)pNode[2];
+        if (*(unsigned char*)(pCamera + 0x1628) != 0 && *(void**)(pCamera + 0x1640) == (void*)g_pUnknown82DE3F3C)
+            return pCamera;
+    }
+    return 0;
+}
+
+// retail 82284B00: first camera in the list (sentinel at +0x104, node +8 = camera) whose mode (+0x196C) is 0x12, or 0
+void* cCameraManager::GetDebugCamera()
+{
+    int* pEnd = *(int**)((char*)this + 0x104);
+    for (int* pNode = (int*)*pEnd; pEnd != pNode; pNode = (int*)*pNode)
+    {
+        char* pCamera = (char*)pNode[2];
+        if (*(int*)(pCamera + 0x196C) == 0x12)
+            return pCamera;
+    }
+    return 0;
+}
+
+// retail 82284B60 - PROVISIONAL name: RetLocalPlayerCamera on the global camera manager (82DE2574)
+void* cCameraManager::RetGlobalLocalPlayerCamera()
+{
+    int* pEnd = *(int**)((char*)g_p82DE2574 + 0x104);
+    for (int* pNode = (int*)*pEnd; *(int**)((char*)g_p82DE2574 + 0x104) != pNode; pNode = (int*)*pNode)
+    {
+        char* pCamera = (char*)pNode[2];
+        if (*(unsigned char*)(pCamera + 0x1628) != 0 && *(void**)(pCamera + 0x1640) == (void*)g_pUnknown82DE3F3C)
+            return pCamera;
+    }
+    return 0;
+}
+
+// retail 82284BE0: first camera in the list whose byte flag at +0x1628 is set, or 0
+void* cCameraManager::Ret1stPlayerCamera()
+{
+    int* pEnd = *(int**)((char*)this + 0x104);
+    for (int* pNode = (int*)*pEnd; pEnd != pNode; pNode = (int*)*pNode)
+    {
+        char* pCamera = (char*)pNode[2];
+        if (*(unsigned char*)(pCamera + 0x1628) != 0)
+            return pCamera;
+    }
+    return 0;
+}
+
+// retail 82284C40 - PROVISIONAL name: second camera (flag +0x1628 set) of the global camera manager (82DE2574), or 0
+void* cCameraManager::Ret2ndPlayerCamera()
+{
+    int nSeen = 0;
+    int* pEnd = *(int**)((char*)g_p82DE2574 + 0x104);
+    for (int* pNode = (int*)*pEnd; *(int**)((char*)g_p82DE2574 + 0x104) != pNode; pNode = (int*)*pNode)
+    {
+        char* pCamera = (char*)pNode[2];
+        if (*(unsigned char*)(pCamera + 0x1628) != 0)
+        {
+            if (nSeen == 1)
+                return pCamera;
+            nSeen = nSeen + 1;
+        }
+    }
+    return 0;
+}
+
 // retail 82284D60 - PROVISIONAL name: switches every registered camera out of its fly mode, then puts the manager's current camera
 // (+0x110) into mode 3. The camera list is the circular list with its sentinel at +0x104 (node +8 = camera).
 void cCameraManager::EnableFlyCamera()
@@ -271,6 +348,25 @@ extern float g_f8207047C;           // retail 8207047C (0.5f)
 extern float g_f8206F070;           // retail 8206F070
 extern float g_f820708BC;           // retail 820708BC
 extern float g_f820722CC;           // retail 820722CC (1.0f)
+
+extern int g_nUnknown82DE2708; // retail 82DE2708 (current render entry index)
+
+// retail 82284FA0 - resets a camera slot: when the slot has a camera, snapshots the camera's state (view matrix +0x110, state
+// +0x1964, fov and the extra values +0x1978/+0x1980/+0x19A8/+0x19AC/+0x19B4/+0x19B8) into the render entry (0x60 bytes at +0x10).
+void sub_82284FA0(void* pSlot)
+{
+    char* pS = (char*)pSlot;
+    if (*(int*)pS == 0)
+        return;
+    char* pEntry = pS + g_nUnknown82DE2708 * 0x60;
+    *(int*)(pEntry + 0x5C) = *(int*)(*(char**)pS + 0x1964);
+    *(float*)(pEntry + 0x58) = *(float*)(*(char**)pS + 0x19AC);
+    *(float*)(pEntry + 0x50) = *(float*)(*(char**)pS + 0x1980) * *(float*)(*(char**)pS + 0x1978);
+    *(float*)(pEntry + 0x54) = *(float*)(*(char**)pS + 0x19A8);
+    memcpy(pEntry + 0x10, *(char**)pS + 0x110, 0x40);
+    *(float*)(pEntry + 0x60) = *(float*)(*(char**)pS + 0x19B4);
+    *(float*)(pEntry + 0x64) = *(float*)(*(char**)pS + 0x19B8);
+}
 
 // retail 82285058 - PROVISIONAL name (sCameraSlot at manager+0x110, entries of 0x60 bytes at +0x10 indexed by the render index):
 // when the slot is in use and the render entry's state (+0x5C) is 3, copies its 4x4 view matrix (+0x10..+0x4F) to pOut, stores

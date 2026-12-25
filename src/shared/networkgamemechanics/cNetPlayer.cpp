@@ -6,10 +6,10 @@
 
 extern unsigned int g_NetPlayerOk_8309153C; // DAT_8309153C
 
-extern void sub_82463A58(void* pRetOut);                         // retail 82463A58, declared only
 extern unsigned int* sub_82284948(void* pRetOut, void* pArg, char* pObj, int nFlag); // retail 82284948, declared only
 extern void* g_pPlayerMgr_82DE2574;                             // DAT_82DE2574
 extern char* g_pSessionComm_82DE3EA0;                           // DAT_82DE3EA0
+extern unsigned int g_nSendOk_8308DEBC;                          // DAT_8308DEBC
 
 extern void sub_82AB9DE0(void* pDst, const void* pSrc, int nCount); // retail 82AB9DE0 (wide strncpy), declared only
 extern void sub_82463AE8(char* pThis); // retail 82463AE8 (cNetBase.cpp), declared only
@@ -18,6 +18,22 @@ typedef unsigned int* (*NetPlayerVfnRecv_t)(unsigned int* pOut, void* pThis, cha
 typedef void (*NetPlayerVfnSend_t)(void* pRet, void* pThis, void* pComm, char* pArg);
 
 static const char s_cNetPlayer_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\networkgamemechanics\\cNetPlayer.cpp";
+
+// retail 82463A58 (PROVISIONAL name): applies a player-create record to the net player: sets state 3 (+0x44), copies the record bytes (+9 -> +0x26, +0xD -> +0x23), sets +0x1D, and moves to state 4 when the session state (+0x14 of the session comm) is 0 or 2 and the player's owner byte matches the local one (comm +0x328 -> +0x50). Returns the send-OK code.
+void sub_82463A58(unsigned int* pRet, char* pThis, char* pRec)
+{
+    *(int*)(pThis + 0x44) = 3;
+    pThis[0x26] = (char)*(unsigned int*)(pRec + 9);
+    unsigned int nOwner = *(unsigned int*)(pRec + 0xD);
+    pThis[0x1D] = 1;
+    pThis[0x23] = (char)nOwner;
+    bool bOk = false;
+    if (*(int*)(g_pSessionComm_82DE3EA0 + 0x14) == 2 || *(int*)(g_pSessionComm_82DE3EA0 + 0x14) == 0)
+        bOk = true;
+    if (bOk && pThis[0x23] == *(char*)(*(int*)(g_pSessionComm_82DE3EA0 + 0x328) + 0x50))
+        *(int*)(pThis + 0x44) = 4;
+    *pRet = g_nSendOk_8308DEBC;
+}
 
 // 82476490 - PROVISIONAL name: builds the net-player create record (0xA-byte payload) from the source player.
 unsigned int* cNetPlayer_BuildCreateRecord_82476490(unsigned int* pOut, char* pSrc, unsigned char* pOutType, char* pRec)
@@ -38,7 +54,7 @@ unsigned int* cNetPlayer_ApplyRecord_82476658(unsigned int* pOut, char* pThis, c
 {
     unsigned char tmp[16];
     unsigned int nRes = g_NetPlayerOk_8309153C;
-    sub_82463A58(tmp);
+    sub_82463A58((unsigned int*)tmp, pThis, pRec);
     char* pObj = *(char**)(pThis + 0x40);
     if (*(int*)(pThis + 0x44) == 4) {
         pObj[0x14F1] = (char)*(unsigned int*)(pRec + 0x69);

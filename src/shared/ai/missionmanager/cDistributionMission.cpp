@@ -191,3 +191,44 @@ const cScriptTypeRegistration* cDistributionMission::RetScriptTypeRegistration()
 {
     return &ms_ScriptTypeRegistration;
 }
+
+// ---- event handling ----
+extern "C" int memmove_s(void* pDst, unsigned nDstSize, const void* pSrc, unsigned nCount);
+
+// retail 82204458 - PROVISIONAL name: removes (and frees) the first entry of the vector at +0xE4/+0xE8 whose object pointer (entry +0xC)
+// equals the one at pEvent+0x38, then decrements the entry count at +0xF4.
+void AI_cDistributionMission_RemoveEntryForObject_82204458(char* pThis, char* pEvent)
+{
+    char** pIt = *(char***)(pThis + 0xE4);
+    while (pIt != *(char***)(pThis + 0xE8))
+    {
+        char* pEntry = *pIt;
+        int nObject = *(int*)(pEntry + 0xC);
+        if (nObject != 0 && nObject - 0x20 != 0 && nObject == *(int*)(pEvent + 0x38))
+        {
+            reinterpret_cast<cDistributionEntry*>(pEntry)->~cDistributionEntry();
+            Fun_Runtime::cMemoryBlock block(pEntry, Fun_Runtime::eMemCtorType_New);
+            block.Deallocate();
+            char* pVec = pThis + 0xE0;
+            char** pNext = pIt + 1;
+            int nTail = (*(int*)(pVec + 8) - (int)pNext) >> 2;
+            if (nTail > 0)
+                memmove_s(pIt, nTail * 4, pNext, nTail * 4);
+            *(int*)(pVec + 8) -= 4;
+            *(int*)(pThis + 0xF4) -= 1;
+            return;
+        }
+        ++pIt;
+    }
+}
+
+// retail 82204418 - PROVISIONAL name: cDistributionMission event handler; when the event's source (pEvent+0x3C) has the same id (+0x34) as
+// the subscription at +0xFC it removes the matching entry, otherwise it defers to cScriptHost::OnEvent.
+void AI_cDistributionMission_OnEvent_82204418(char* pThis, char* pEvent)
+{
+    char* pSub = *(char**)(pThis + 0xFC);
+    if (pSub != 0 && *(int*)(pSub + 0x34) == *(int*)(*(char**)(pEvent + 0x3C) + 0x34))
+        AI_cDistributionMission_RemoveEntryForObject_82204458(pThis, pEvent);
+    else
+        reinterpret_cast<cScriptHost*>(pThis)->cScriptHost::OnEvent(reinterpret_cast<cScriptHost*>(pEvent));
+}

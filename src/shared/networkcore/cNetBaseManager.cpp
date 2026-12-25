@@ -265,3 +265,15 @@ int* cNetBaseManager_QueueNew_82464210(int* pResult, int nUnused, char* pThis)
     *pResult = g_nNetResultDefault_8308DEBC;
     return pResult;
 }
+
+// retail 8245E8D8 (no .pdata)
+const Fun_Runtime::cClass& cNetBaseManager::RetClass() const
+{
+    return *g_pClass_cNetBaseManager;
+}
+
+// retail 8245E8E8 (no .pdata)
+bool cNetBaseManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cNetBaseManager->IsA(testClass);
+}

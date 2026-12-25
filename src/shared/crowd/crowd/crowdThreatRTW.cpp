@@ -18,3 +18,18 @@ char* CrowdThreatManager_Create_82335F28()
     }
     return g_pCrowdThreatManager_82DE2614;
 }
+
+// retail 82335D50 - PROVISIONAL name: vtable 82096B80 (crowd threat manager) slot 3; clears the first four words of the object.
+void CrowdThreatManager_Unknown82335D50(int* pThis)
+{
+    pThis[0] = 0;
+    pThis[1] = 0;
+    pThis[2] = 0;
+    pThis[3] = 0;
+}
+
+// retail 82335D88 - PROVISIONAL name: vtable 82096B80 slot 4; returns the class name string at 82096724.
+const char* CrowdThreatManager_RetName_82335D88()
+{
+    return "Crowd Threat Manager";
+}

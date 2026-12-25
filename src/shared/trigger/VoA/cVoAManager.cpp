@@ -21,8 +21,29 @@ extern char Vtbl_820D32C4[];
 extern char Vtbl_820D32F0[];
 extern char Vtbl_820A1B44[];
 extern "C" void* sub_82582B58(void* p);
+void* cAllocator_Allocate_82590C68(void* pThis, unsigned n); // retail 82590C68 (12-byte list node)
 extern "C" void* sub_8258E988(void* p); // std::list<cTeam*, cAllocator<cTeam*,38>> default ctor
 extern "C" void* memset(void*, int, unsigned int);
+
+// retail 82582B58: constructs one 0x48-byte element of the cVoAManager table: six empty std::list heads (12 bytes each:
+// allocator proxy, sentinel node pointer, size), each sentinel node linked to itself.
+extern "C" void* sub_82582B58(void* p)
+{
+    char* pEntry = (char*)p;
+    for (int i = 5; i >= 0; --i)
+    {
+        int* pNode = (int*)cAllocator_Allocate_82590C68(pEntry, 1);
+        if (pNode)
+            pNode[0] = (int)pNode;
+        int* pPrev = pNode + 1;
+        if (pPrev)
+            *pPrev = (int)pNode;
+        *(int**)(pEntry + 4) = pNode;
+        *(int*)(pEntry + 8) = 0;
+        pEntry += 12;
+    }
+    return p;
+}
 
 Fun_Runtime::cClass* cVoAManager::StaticCreateClass()
 {
@@ -99,4 +120,44 @@ const Fun_Runtime::cClass& cVoAManager::RetClass() const
 bool cVoAManager::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cVoAManager->IsA(testClass);
+}
+
+extern void sub_8253EFC8(void* pThis); // retail 8253EFC8 (std::list<...>::clear)
+extern void Dtor_82581BF0(void* pThis); // retail 82581BF0 (base destructor body)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+
+// retail 82582BC0: cVoAManager destructor body (PROVISIONAL free-function form; symbol name kept so the deleting destructor links).
+// Clears the list at +0x54B8, frees the 0x10E buffers at +0x4C48 and the list's node buffer, then runs the base destructor.
+void Dtor_82582BC0(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pList = p + 0x54B8;
+    *(void**)p = Vtbl_820D32C4;
+    *(void**)(p + 0x4C44) = Vtbl_820D32F0;
+    sub_8253EFC8(pList);
+    char* pSlot = p + 0x4C48;
+    int n = 0x10E;
+    do
+    {
+        if (*(void**)pSlot != 0)
+        {
+            char aBlock[0x40];
+            sub_82380BC0(aBlock, *(void**)pSlot, 1);
+            sub_82380C78(aBlock);
+            *(int*)pSlot = 0;
+        }
+        --n;
+        pSlot += 4;
+    } while (n != 0);
+    sub_8253EFC8(pList);
+    if (*(void**)(pList + 4) != 0)
+    {
+        char aBlock[0x40];
+        sub_82380BC0(aBlock, *(void**)(pList + 4), 0);
+        sub_82380C78(aBlock);
+    }
+    *(int*)(pList + 4) = 0;
+    *(void**)(p + 0x4C44) = Vtbl_820A1B44;
+    Dtor_82581BF0(p);
 }

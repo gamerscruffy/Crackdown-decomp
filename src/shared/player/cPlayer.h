@@ -40,6 +40,22 @@ public:
     void PostTickUpdate(float fTime); // retail 825032F8
 public:
     void PreTickUpdate(float fTime); // retail 82500DA8
+    // Script-exposed accessors (ExposeMethods_824F2F60); raw offsets, members unmodelled.
+    void* RetCameraPtr() const;                          // retail 82504180
+    void SetAIActive(unsigned char bActive);             // retail 82504348
+    void SetAITargeting(unsigned char bTargeting);       // retail 82504358 (script name)
+    unsigned char IsAITargeting() const;                 // retail 825043D8
+    void SetAutomaticAIBreakout(unsigned char b, int nFlags); // retail 825044D8
+    unsigned char IsAutomaticAIBreakout() const;         // retail 825044E8
+    int RetAutomaticAIBreakoutFlags() const;             // retail 825044F0
+    static cPlayer* RetFirstPlayer();                    // retail 825042B0 (script)
+    static cPlayer* RetPlayerByIndex(unsigned int nIndex); // retail 825042D8 (script)
+    static int RetPlayerCount();                         // retail 82504328 (script)
+    static cPlayer* RetLocalPlayer();                    // retail 82130978 (script)
+    static cPlayer* RetRemotePlayer();                   // retail 82130988 (script)
+    static cPlayer* RetSecondPlayer();                   // retail 82130998 (script)
+    void* RetListEntry1Based(float fIndex) const;        // retail 825048B8 (PROVISIONAL name)
+    unsigned char IsAIActive() const;                    // retail 82504938
 };
 
 #endif // CPLAYER_H

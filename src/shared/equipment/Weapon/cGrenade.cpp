@@ -34,6 +34,8 @@ public:
     float Unknown82362B68(char* pOther); // retail 82362B68
     void TickUpdate(float fTime); // retail 82362C80 PROVISIONAL name (same slot role as cCWSatchelCharge::TickUpdate)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82363238 (non-virtual here: the base chain is unmodelled)
+    int HasExploded(); // retail 8236B8C8 (script; tail-calls vslot 0x528)
+    int IsLive(); // retail 8236B910 (script; tail-calls vslot 0x450; folded with cHWGrenadeProjectile's IsLive)
     // retail 82361E08. Builds the class descriptor on first use: class ID 16010, size 0x550.
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82353488 (no .pdata)
@@ -460,4 +462,35 @@ unsigned char cGrenade::Unknown823534C0() const
 void cGrenade::Unknown82362A38()
 {
     Unknown823629B0();
+}
+
+// retail 8236B8C8
+int cGrenade::HasExploded()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x528))(this);
+}
+
+// retail 8236B910
+int cGrenade::IsLive()
+{
+    typedef int (*pfn)(void*);
+    return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x450))(this);
+}
+
+extern char g_Static_835CBA84[8];  // retail 835CBA84 (function-local static: +0 vtable, +4 name string)
+extern unsigned int g_Guard_835CBA8C; // retail 835CBA8C (init guard flags)
+extern char Vtbl_8209A3EC[];        // retail 8209A3EC
+extern const char g_Str_82065E90[]; // retail 82065E90
+
+// retail 82361EB0 - PROVISIONAL name: returns the lazily-initialised static object at 835CBA84
+char* sub_82361EB0()
+{
+    if ((g_Guard_835CBA8C & 1) == 0)
+    {
+        g_Guard_835CBA8C |= 1;
+        *(const char**)(g_Static_835CBA84 + 4) = g_Str_82065E90;
+        *(char**)g_Static_835CBA84 = Vtbl_8209A3EC;
+    }
+    return g_Static_835CBA84;
 }

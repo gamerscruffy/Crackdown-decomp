@@ -381,7 +381,16 @@ int AI_CRequestOpenSession_Create_82AA0760(char* pThis, unsigned pListener, unsi
 }
 
 extern int sub_82A9C488(char* pThis);                  // CRequest::ConsumeEndMarker
-extern unsigned char sub_82A9B7E0(char* pThis);        // peek next byte (1-arg call site)
+// retail 82A9B7E0 - CRequest::ReadU8: next byte of the response buffer (+0x1C data, +0x20 read pos, +0x24 end, +0x28 capacity), 0 when exhausted
+unsigned char sub_82A9B7E0(char* pThis)
+{
+    int nPos;
+    if (*(int*)(pThis + 0x1C) == 0 || *(int*)(pThis + 0x28) < 1 || (nPos = *(int*)(pThis + 0x20), *(int*)(pThis + 0x24) - nPos < 1))
+        return 0;
+    unsigned char nByte = *(unsigned char*)(nPos + *(int*)(pThis + 0x1C));
+    *(int*)(pThis + 0x20) = nPos + 1;
+    return nByte;
+}
 extern unsigned int sub_82A9B8B0(char* pThis);         // CRequest::ReadU32
 extern int sub_82A9BBD0(char* pThis, unsigned char nId); // CRequest::SkipUnknownBlock
 extern void sub_82A9C4D8(char* pThis);                 // CRequest::SkipLengthPrefixed

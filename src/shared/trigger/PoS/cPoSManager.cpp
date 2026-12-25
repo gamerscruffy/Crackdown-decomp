@@ -8,6 +8,8 @@ public:
     // Inlined into the static initialiser retail 82B3BB08, which stores the result in
     // g_pClass_cPoSManager (PROVISIONAL name). Builds the class descriptor on first use: class ID 1863, size 0x44.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 82582418 (non-virtual here: the vtable is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82582428 (non-virtual here)
 };
 
 __forceinline Fun_Runtime::cClass* cPoSManager::StaticCreateClass()
@@ -18,3 +20,15 @@ __forceinline Fun_Runtime::cClass* cPoSManager::StaticCreateClass()
 }
 
 Fun_Runtime::cClass* g_pClass_cPoSManager = cPoSManager::StaticCreateClass();
+
+// retail 82582418 (no .pdata)
+const Fun_Runtime::cClass& cPoSManager::RetClass() const
+{
+    return *g_pClass_cPoSManager;
+}
+
+// retail 82582428 (no .pdata)
+bool cPoSManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cPoSManager->IsA(testClass);
+}

@@ -18,6 +18,7 @@ public:
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82350F40
     const Fun_Runtime::cClass& RetClass() const; // retail 82350B80 (non-virtual here)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82350B90 (non-virtual here)
+    const char* RetName() const; // retail 82350C68 (non-virtual here)
 };
 
 Fun_Runtime::cClass* cGlassWall::StaticCreateClass()
@@ -54,6 +55,12 @@ const Fun_Runtime::cClass& cGlassWall::RetClass() const
 bool cGlassWall::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cGlassWall->IsA(testClass);
+}
+
+// retail 82350C68 (no .pdata)
+const char* cGlassWall::RetName() const
+{
+    return "cGlassWall";
 }
 
 void cGlassWall::HandleAttributes(const RWS::CAttributePacket& attr)

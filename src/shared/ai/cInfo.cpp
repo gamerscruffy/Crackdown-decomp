@@ -23,7 +23,12 @@ RWS::CAttributeHandler* cInfo::MakeNew(const RWS::CAttributePacket& attr)
     return 0;
 }
 
-extern bool sub_8270E340(const RWS::CAttributePacket& attr);             // retail 8270E340
+// retail 8270E340 (PROVISIONAL): the packet has a first word and its second word is 0x20000000
+bool sub_8270E340(const RWS::CAttributePacket& attr)
+{
+    const unsigned int* p = reinterpret_cast<const unsigned int*>(&attr);
+    return p[0] != 0 && p[1] == 0x20000000;
+}
 extern Fun_Runtime::Mtx sub_8213BB60(const RWS::CAttributePacket& entry); // retail 8213BB60 (the entry's payload as a matrix)
 extern void sub_82185FF0(Fun_Runtime::Mtx& m);                            // retail 82185FF0
 extern unsigned int g_nLongestName_82DE2378;                              // retail 82DE2378

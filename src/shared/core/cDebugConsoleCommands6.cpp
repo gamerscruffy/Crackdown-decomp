@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
+class cSkillSet;
 
 using namespace Fun_Runtime;
 
@@ -491,7 +492,7 @@ void ConsoleCmd_pos(void* /*pObject*/, wchar_t* /*pArgs*/, char* pChannel)
 }
 
 // retail 82544950 / 82543DB0: read / set a player skill level (PROVISIONAL names; skill object = link object's virtual +0x4C4).
-extern int sub_82544950(void* pSkills, int nSkill);
+extern char sub_82544950(cSkillSet* pThis, int nSkill);
 extern void sub_82543DB0(void* pSkills, int nSkill, char nLevel, int bFlag);
 #define PLAYER_VCALL_PTR(pObj, off) (((void* (*)(void*))(*(void***)(pObj))[(off) / 4])(pObj))
 
@@ -507,11 +508,11 @@ void Name(void*, wchar_t*, char* pChannel) \
         { \
             if (PLAYER_VCALL_BOOL(PlayerLinkObject(pOwner), 0xC4) != 0) \
             { \
-                char cLevel = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                char cLevel = (char)sub_82544950((cSkillSet*)PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
                 int nNew = cLevel + 1; \
                 if (0 < nNew) \
                     sub_82543DB0(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill, (char)nNew, 1); \
-                char cNow = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                char cNow = (char)sub_82544950((cSkillSet*)PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
                 GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), Fmt, (int)cNow); \
             } \
         } \
@@ -527,11 +528,11 @@ void Name(void*, wchar_t*, char* pChannel) \
         { \
             if (PLAYER_VCALL_BOOL(PlayerLinkObject(pOwner), 0xC4) != 0) \
             { \
-                char cLevel = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                char cLevel = (char)sub_82544950((cSkillSet*)PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
                 int nNew = cLevel - 1; \
                 if (0 < nNew) \
                     sub_82543DB0(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill, (char)nNew, 1); \
-                char cNow = (char)sub_82544950(PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
+                char cNow = (char)sub_82544950((cSkillSet*)PLAYER_VCALL_PTR(PlayerLinkObject(pOwner), 0x4C4), nSkill); \
                 GDb::ConsoleOutputChannel((int)(pOwner + 0xAB8), Fmt, (int)cNow); \
             } \
         } \
@@ -692,9 +693,9 @@ void ConsoleCmd_8257B090(int, int, int pEmbedded) { SelectSubtarget(pEmbedded, 0
 
 // ---- population console command registration (retail 8250F8B0; called by 82322F28) ----
 extern void sub_82321728(void* pMgr, const void* pName, void* pCallback, int a, const void* pHelp, const void* pArgs, int b, int c); // Cmd::cConsoleCommand::Add
-extern void sub_8250F370();
-extern void sub_8250F3A8();
-extern void sub_8250F3C0();
+extern void ConsoleCmd_togglepop(void*, wchar_t*);
+extern void ConsoleCmd_disablepop(void*, wchar_t*);
+extern void ConsoleCmd_enablepop(void*, wchar_t*);
 extern void sub_82299000();
 extern void ConsoleCmd_clearpop(void*, wchar_t*);
 extern void ConsoleCmd_populate(void*, wchar_t*);
@@ -711,11 +712,11 @@ extern char Glob_82065E90[], Glob_820BC838[];
 // PROVISIONAL name: registers the population debug console commands
 void Population_RegisterConsoleCommands_8250F8B0()
 {
-    sub_82321728(Glob_830A59EC, Glob_820BCAE4, (void*)sub_8250F370, 0, Glob_82065E90, Glob_820BC838, 1, 0);
-    sub_82321728(Glob_830A5A0C, Glob_820BCAF8, (void*)sub_8250F3A8, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A59EC, Glob_820BCAE4, (void*)ConsoleCmd_togglepop, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5A0C, Glob_820BCAF8, (void*)ConsoleCmd_disablepop, 0, Glob_82065E90, Glob_820BC838, 1, 0);
     sub_82321728(Glob_830A5A4C, Glob_820BCB10, (void*)ConsoleCmd_clearpop, 0, Glob_82065E90, Glob_820BC838, 1, 0);
     sub_82321728(Glob_830A5A2C, Glob_820BCB24, (void*)ConsoleCmd_populate, 0, Glob_82065E90, Glob_820BC838, 1, 0);
-    sub_82321728(Glob_830A5A6C, Glob_820BCB40, (void*)sub_8250F3C0, 0, Glob_82065E90, Glob_820BC838, 1, 0);
+    sub_82321728(Glob_830A5A6C, Glob_820BCB40, (void*)ConsoleCmd_enablepop, 0, Glob_82065E90, Glob_820BC838, 1, 0);
     sub_82321728(Glob_830A5A8C, Glob_820BCB54, (void*)sub_82299000, 0, Glob_82065E90, Glob_820BC838, 1, 0);
     sub_82321728(Glob_830A5AAC, Glob_820BCB74, (void*)ConsoleCmd_setmaxenforcerchars, 0, Glob_82065E90, Glob_820BC838, 1, 0);
     sub_82321728(Glob_830A5ACC, Glob_820BCB9C, (void*)ConsoleCmd_setmaxenforcervehicles, 0, Glob_82065E90, Glob_820BC838, 1, 0);

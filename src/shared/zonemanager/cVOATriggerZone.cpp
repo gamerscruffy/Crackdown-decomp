@@ -10,6 +10,8 @@
 #include "fundamental/cString.h"
 
 class cScriptTypeRegistration;
+struct sVOARawQuad { unsigned int a, b, c, d; };
+struct sVOABoxVec { float x, y, z, w; };
 class cVOATriggerZone
 {
 public:
@@ -26,6 +28,9 @@ public:
     void Unknown826A0E00(); // retail 826A0E00 PROVISIONAL name: tail-calls vslot 0x24 of the sub-object at +0x40
     void Unknown826A0DE8(); // retail 826A0DE8 PROVISIONAL name: tail-calls vslot 0x20 of the sub-object at +0x40
     void Unknown826A0E78(); // retail 826A0E78 PROVISIONAL name: tail-calls vslot 0x1C of the sub-object at +0x40
+    float Unknown826A0C30() const; // retail 826A0C30 PROVISIONAL name: sums the floats at +0x70..+0x78 and +0x80..+0x88 plus the byte at +0x90
+    sVOARawQuad Unknown826A0C08() const; // retail 826A0C08 PROVISIONAL name: returns the 16 bytes at +0x70 by value
+    sVOABoxVec Unknown826A0E18() const; // retail 826A0E18 PROVISIONAL name: returns the box vector at +0x300 with w = 1.0f
     static const char* Unknown826A0E90(); // retail 826A0E90 PROVISIONAL name: the cached class descriptor's name
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A2110 (script name)
 };
@@ -50,6 +55,38 @@ Fun_Runtime::cClass* g_pClass_cVOATriggerZone = cVOATriggerZone::StaticCreateCla
 const char* cVOATriggerZone::Unknown826A0E90()
 {
     return g_pClass_cVOATriggerZone->RetName();
+}
+
+// retail 826A0C08 (PROVISIONAL name): returns the 16 bytes at +0x70 by value
+sVOARawQuad cVOATriggerZone::Unknown826A0C08() const
+{
+    return *reinterpret_cast<const sVOARawQuad*>(reinterpret_cast<const char*>(this) + 0x70);
+}
+
+// retail 826A0C30 (PROVISIONAL name): float sum of the quad at +0x70, the vector at +0x80 and the byte flag at +0x90
+float cVOATriggerZone::Unknown826A0C30() const
+{
+    const char* b = reinterpret_cast<const char*>(this);
+    const float* a = reinterpret_cast<const float*>(b + 0x70);
+    const float* v = reinterpret_cast<const float*>(b + 0x80);
+    float f = v[1] + v[0];
+    f = f + v[2];
+    f = f + a[0];
+    f = f + a[1];
+    f = f + a[2];
+    return f + (float)*(const unsigned char*)(b + 0x90);
+}
+
+// retail 826A0E18 (PROVISIONAL name): returns the box vector at +0x300 with w = 1.0f
+sVOABoxVec cVOATriggerZone::Unknown826A0E18() const
+{
+    const float* p = reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x300);
+    sVOABoxVec v;
+    v.x = p[0];
+    v.y = p[1];
+    v.z = p[2];
+    v.w = 1.0f;
+    return v;
 }
 
 // retail 82B44AD0: static initialiser registering the class with the RWS class factory (object 831A0F4F).

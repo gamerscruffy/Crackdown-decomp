@@ -131,6 +131,38 @@ bool cHingedSpawnDoor_RegisterObstacle_8252A920(cAiObstacleHolder* pHolder)
     return true;
 }
 
+extern void sub_82521B18(void* pDoor); // retail 82521B18
+
+// retail 82529320 - PROVISIONAL name: callback taking the +0x840 field address of the door: runs 82521B18 on the door, then virtual 0
+// of the cAiObstacleHolder at +0x8F0 (acquire the AI object).
+void cHingedSpawnDoor_Callback82529320(void* pThis, char* pField)
+{
+    sub_82521B18(pField ? pField - 0x840 : 0);
+    char* pDoor = pField ? pField - 0x840 : 0;
+    reinterpret_cast<cAiObstacleHolder*>(pDoor + 0x8F0)->Virtual_00();
+}
+
+extern void sub_82521CE0(void* pDoor); // retail 82521CE0
+
+// retail 825293A8 - PROVISIONAL name (was CallAdjustedAndVirt in HandSmall24.cpp): sibling of cHingedSpawnDoor_Callback82529320, taking the
+// +0x840 field address of the door: runs 82521CE0 on the door, then virtual 0 of the cAiObstacleHolder at +0x8F0.
+void cHingedSpawnDoor_Callback825293A8(void* pThis, char* pField)
+{
+    sub_82521CE0(pField ? pField - 0x840 : 0);
+    char* pDoor = pField ? pField - 0x840 : 0;
+    reinterpret_cast<cAiObstacleHolder*>(pDoor + 0x8F0)->Virtual_00();
+}
+
+// retail 8252A0F8 - PROVISIONAL name: callback taking the +0x840 field address of the door: virtual 1 of the holder at +0x8F0 (release),
+// then door virtual 0x484.
+void cHingedSpawnDoor_Callback8252A0F8(void* pThis, char* pField)
+{
+    char* pDoor = pField ? pField - 0x840 : 0;
+    reinterpret_cast<cAiObstacleHolder*>(pDoor + 0x8F0)->Virtual_04();
+    typedef void (*tFn0)(void*);
+    (*reinterpret_cast<tFn0**>(pDoor))[0x484 / 4](pDoor);
+}
+
 // PROVISIONAL name: the cHingedSpawnDoor prototype (members at 0x2C0.. only partly known; base cHingedProp prototype is local to cHingedProp.cpp).
 class cHingedSpawnDoorPrototype
 {

@@ -3,7 +3,7 @@
 #include "zonemanager/cPopulationZoneContainer.h"
 
 extern void sub_8231BB08(void* pBase);               // retail 8231BB08 (Network::cNetRoleObject constructor)
-extern void sub_826A2E08(void* pZone);               // retail 826A2E08 (cPopulationZone constructor)
+extern void sub_826A2E08(char* pThis);               // retail 826A2E08 (cPopulationZone constructor)
 extern char Vtbl_820A1B44[];                         // retail 820A1B44 (base vtable, overwritten below)
 extern char Vtbl_820E7F60[];                         // retail 820E7F60
 extern char Vtbl_820E7F70[];                         // retail 820E7F70

@@ -30,60 +30,6 @@ public:
 // retail 82B35FB8: cPlayerStatManager inherits cDebugPageHandler (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cPlayerStatManager_cDebugPageHandler(*cPlayerStatManager::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
 
-// S151 small functions without a modelled class yet: free functions named by retail address.
-int sub_8254C090(char* p, int bWait);
-extern unsigned long sub_82742D10();   // retail 82742D10 (last error)
-extern void sub_8254B938(char* p);     // retail 8254B938
-extern int g_Unknown82D990EC[];        // retail 82D990EC
-
-// retail 8254C090: polls the pending overlapped request and returns its state.
-int sub_8254C090(char* p, int bWait)
-{
-    if (!*(int*)(p + 0x18) || *(int*)(p + 0x20) != 3)
-        return *(int*)(p + 0x20);
-    char* pOwner = *(char**)(p + 0x38);
-    unsigned long nBytes = 0;
-    int nState = 2;
-    *(int*)(p + 0x2C) = *(int*)p;
-    if (*(int*)(p + 0x28) == 5)
-    {
-        if (!GetOverlappedResult(*(void**)(p + 0x40), (LPOVERLAPPED)(p + 0x44), &nBytes, bWait))
-        {
-            int nError = sub_82742D10();
-            g_Unknown82D990EC[4] = nError;
-            if (nError == 0x3E5 || nError == 0 || nError == 0x3E4)
-                return *(int*)(p + 0x20);
-            nState = 4;
-            *(int*)(p + 0x2C) = 0;
-        }
-        else
-        {
-            typedef void (*tDone)(char*, unsigned long, int);
-            (*(tDone*)(pOwner + 0x38))(p, nBytes, 2);
-            if (*(int*)(p + 0x28) == 5)
-                *(int*)(p + 0x2C) = (int)nBytes;
-        }
-    }
-    *(int*)(p + 0x20) = nState;
-    sub_8254B938(p);
-    void* h = *(void**)(p + 0x58);
-    if (h)
-    {
-        if (!CloseHandle(h))
-            g_Unknown82D990EC[4] = sub_82742D10();
-        else
-            *(int*)(p + 0x58) = 0;
-    }
-    return *(int*)(p + 0x20);
-}
-// retail 8254C1B8
-int sub_8254C1B8(char* p)
-{
-    if (*(int*)(p + 0x20) != 1)
-        sub_8254C090(p, 0);
-    return *(int*)(p + 0x20);
-}
-
 // retail 82543050 (no .pdata)
 const Fun_Runtime::cClass& cPlayerStatManager::RetClass() const
 {

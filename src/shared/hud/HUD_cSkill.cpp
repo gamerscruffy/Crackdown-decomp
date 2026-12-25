@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\hud\component\hud_cskill.h
 // Lazy accessor for the 0x14-byte HUD skill singleton (PROVISIONAL name; vtable 820A7FA0).
 #include <xtl.h>
+class cSkillSet;
 #include <string>
 #include "fundamental/Memory.h"
 #include "hud/base/HUD_cTimer.h"
@@ -61,7 +62,7 @@ float HUD_cSkill_GetStatA_823DBF08(char* pThis) { return HUD_cSkill_ReadPlayerSt
 float HUD_cSkill_GetStatB_823DBFB8(char* pThis) { return HUD_cSkill_ReadPlayerStat(pThis, 0xC); }
 
 extern int* g_pSkillTable_82D990AC;   // retail 82D990AC (int table, 5 entries per skill from +0x88)
-extern int sub_82544950(void* pSkills, int nSkill);
+extern char sub_82544950(cSkillSet* pThis, int nSkill);
 
 // retail 823DBC80 (PROVISIONAL name): current level step of this skill (index at +0) from the player's skill object (vtable slot 0x4C4); 0 if no player/skills.
 int sub_823DBC80(void* pThis)
@@ -74,7 +75,7 @@ int sub_823DBC80(void* pThis)
             pEntry = *(char**)(g_pUnknown82DE3F3C_Hud + 0x124);
             pObj = pEntry ? pEntry - 0x20 : 0;
             char* pSkills = (*(tGetSkills**)pObj)[0x4C4 / 4](pObj);
-            return (char)sub_82544950(pSkills, *(int*)pThis) - 1;
+            return (char)sub_82544950((cSkillSet*)pSkills, *(int*)pThis) - 1;
         }
     }
     return 0;

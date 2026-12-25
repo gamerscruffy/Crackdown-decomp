@@ -34,6 +34,8 @@ public:
     static void EndInstance(cAmbientCrimeInstanceInfo* pInfo);
     // retail 821F87B0 PROVISIONAL name: runs EndInstance on every queued record and empties the queue.
     static void EndQueuedInstances();
+    // retail 821F8CF8, script "RetInstanceIndex".
+    static int RetInstanceIndex(const char* pName);
     // retail 821F91B8, script "RetDoBossAndFinaleCrimeChecks".
     static bool RetDoBossAndFinaleCrimeChecks();
 
@@ -48,6 +50,9 @@ public:
     static cInstanceInfoVector ms_InstanceInfos;     // retail 82E03CA0 (push_back 821F98C0)
     static cInstanceList ms_Instances;               // retail 82E03CB0 (insert 821F9DC8)
     static cInstanceInfoList ms_EndedInstanceInfos;  // retail 82E03CBC (insert 821F9EA8, clear 821F9B40)
+    static int RetNumActiveInstances();     // retail 821F7030 (script)
+    static int RetNumInstances();           // retail 821F7040 (script)
+    static void SetNumberOfNPCSlots(int nSlots); // retail 821F7EC8 (script), stores 82D3339C
     static unsigned int Unknown821F7070(); // retail 821F7070 PROVISIONAL name: number of registered types (ms_Types size)
     static void Unknown821F7ED8(int nCount); // retail 821F7ED8 PROVISIONAL name: sets the number of records checked per call (82D33394)
     static void Unknown821F91A0(int nIndex, int nValue); // retail 821F91A0 PROVISIONAL name: stores nValue at index nIndex of the table at 82D33370 (the per-type limit read by the instance check)

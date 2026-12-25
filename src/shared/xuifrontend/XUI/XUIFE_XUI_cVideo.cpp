@@ -200,6 +200,24 @@ extern int* Glob_82DE44BC[3];     // retail 82DE44BC: per-pool base pointers
 extern unsigned Glob_82DE44C8[3]; // retail 82DE44C8: per-pool bump cursor
 extern unsigned Glob_82DE44D4[3]; // retail 82DE44D4: per-pool allocation counts
 extern unsigned Glob_82DE44E0;    // retail 82DE44E0: pool size limit
+extern void* g_p82DE4498;         // retail 82DE4498: owner whose +0x1210 counts released pools
+
+// retail 82625AA8 (PROVISIONAL): resets every pool that exists but has no allocations (marks its header free, clears the base and
+// cursor) and counts it at owner +0x1210
+void sub_82625AA8()
+{
+    char* pOwner = (char*)g_p82DE4498;
+    for (int i = 0; i < 3; ++i)
+    {
+        if (Glob_82DE44BC[i] != 0 && Glob_82DE44D4[i] == 0)
+        {
+            Glob_82DE44BC[i][1] = -1;
+            Glob_82DE44BC[i] = 0;
+            Glob_82DE44C8[i] = 0;
+            ++*(int*)(pOwner + 0x1210);
+        }
+    }
+}
 extern void sub_8267FAA0(void* pInstance, void** ppBuffer); // retail 8267FAA0
 
 // retail 82625C08 - PROVISIONAL name: aligned allocation of nSize bytes - tries a bump allocation from one of three pools,
@@ -246,7 +264,7 @@ extern char g_b82DE44F3;       // retail 82DE44F3
 extern char g_b82DE25B5;       // retail 82DE25B5
 extern int g_n82DE44E0;        // retail 82DE44E0
 extern void* g_a82DE44BC[3];   // retail 82DE44BC (three lazily created resources)
-extern char* g_p82DE4498;      // retail 82DE4498 (device-side object; counter at +0x1210)
+extern void* g_p82DE4498;      // retail 82DE4498 (device-side object; counter at +0x1210)
 extern int g_n82DE3F90;        // retail 82DE3F90 (state, 1..4)
 extern char g_aLoadCrit_82C63228[]; // retail 82C63228 (+4: import-initialised lock)
 extern char g_aCat_82C63190[];      // retail 82C63190
@@ -277,7 +295,7 @@ bool XUIFE_Video_CreateStaticEnvironment_82624D78(int* pArg)
         {
             if (g_a82DE44BC[i] != 0)
                 continue;
-            int* pCounter = (int*)(g_p82DE4498 + 0x1210);
+            int* pCounter = (int*)((char*)g_p82DE4498 + 0x1210);
             if (*pCounter >= 1)
                 *pCounter = *pCounter - 1;
             char* pRes = sub_8253AF18(g_aCat_830B6F58, g_szRenLOD1_820DB3F0);
@@ -285,7 +303,7 @@ bool XUIFE_Video_CreateStaticEnvironment_82624D78(int* pArg)
             if (pRes == 0)
             {
                 bFailed = true;
-                *(int*)(g_p82DE4498 + 0x1210) += 1;
+                *(int*)((char*)g_p82DE4498 + 0x1210) += 1;
                 break;
             }
             void* pFound = sub_8253C368(g_aCat_82C63190, *(int*)(pRes + 4));

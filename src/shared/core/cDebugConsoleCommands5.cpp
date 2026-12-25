@@ -1,4 +1,5 @@
 #include <float.h>
+class cVirtualCamera;
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 // PROVISIONAL file: debug console commands registered by many retail registrars (see each comment). Which
 // retail .cpp held them is unknown; command names come from the registration strings, globals are named
@@ -52,7 +53,7 @@ extern char* g_pReplay_82DE3F94;  // retail 82DE3F94: the replay recorder (PROVI
 extern float g_fGammaRamp;     // retail 82BAA3C4 (PROVISIONAL name)
 extern float g_fMinusOne;      // retail 82BA9090
 extern Fun_Runtime::cClass* g_pClass_82E523F0; // retail 82E523F0: the player controller class (PROVISIONAL name)
-char* sub_822A30D8(void* pController);          // the controller's local player
+void* sub_822A30D8(char* p);          // the controller's local player
 extern float g_afUnknown82CFEB48[3];   // retail 82CFEB48 (PROVISIONAL name)
 char* sub_821FA3D8();                  // the controller settings singleton
 extern char* g_pUnknown82DE3F4C;   // retail 82DE3F4C: the summoner settings (PROVISIONAL name)
@@ -101,10 +102,10 @@ extern bool g_bUnknown82DE253E;                                 // retail 82DE25
 char* sub_82284A90(void* pCameras);                             // the game camera
 char* sub_82284B00(void* pCameras);                             // the fly camera
 void sub_82284D60(void* pCameras);
-void sub_82284CB8(void* pCameras);
+void sub_82284CB8(int p);
 void sub_8228DFE0(void* pCamera, void* pSource, int nMode);
-void sub_8228B440(void* pCamera, int nUnknown);
-void sub_823C54D0(void* pGameManager, int nUnknown);
+void sub_8228B440(cVirtualCamera* pThis, int nValue);
+void sub_823C54D0(void* pGameManager, bool nUnknown);
 extern Fun_Runtime::cClass* g_pClass_cProp;              // retail 830A771C (cProp.cpp)
 void cProp_SetAttachedLight_8251A020(void* pThis, unsigned char bOn); // makes a prop explosive (PROVISIONAL)
 extern const char g_Unknown82C3E430[];  // retail 82C3E430: the identity location
@@ -959,9 +960,9 @@ void ConsoleCmd_warptoinfoobject(void* /*pObject*/, wchar_t* pArgs)
     for (cManagerBase::tObjectList::iterator it = pList->begin(); it != pList->end(); ++it)
     {
         void* pController = *it;
-        if (sub_822A30D8(pController) == 0)
+        if (sub_822A30D8((char*)pController) == 0)
             continue;
-        char* pLink = *(char**)(sub_822A30D8(pController) + 0x124);
+        char* pLink = *(char**)((char*)sub_822A30D8((char*)pController) + 0x124);
         char* pEntity = pLink ? pLink - 0x20 : 0;
         XMMATRIX m = *((const XMMATRIX* (*)(void*))(*(void***)pEntity)[0x150 / 4])(pEntity);
         const float* pPosition = (const float*)pInfo;
@@ -1325,8 +1326,8 @@ void ConsoleCmd_flycam_82294148(void* /*pObject*/, wchar_t* /*pArgs*/)
     }
     else
     {
-        sub_82284CB8(pCameras);
-        sub_8228B440(pFly, *(int*)(pFly + 0x1AEC));
+        sub_82284CB8((int)pCameras);
+        sub_8228B440((cVirtualCamera*)pFly, *(int*)(pFly + 0x1AEC));
         sub_823C54D0(g_pUnknown82DE27E4, 1);
         *(char**)(*(char**)(pGame + 0x1640) + 0x163C) = pGame;
         g_bFlyCamera = false;
@@ -1357,8 +1358,8 @@ void ConsoleCmd_flycamonsecondcontrol(void* /*pObject*/, wchar_t* /*pArgs*/)
     }
     else
     {
-        sub_82284CB8(pCameras);
-        sub_8228B440(pFly, *(int*)(pFly + 0x1AEC));
+        sub_82284CB8((int)pCameras);
+        sub_8228B440((cVirtualCamera*)pFly, *(int*)(pFly + 0x1AEC));
         sub_823C54D0(g_pUnknown82DE27E4, 1);
         *(char**)(*(char**)(pGame + 0x1640) + 0x163C) = pGame;
         g_bFlyCamera = false;

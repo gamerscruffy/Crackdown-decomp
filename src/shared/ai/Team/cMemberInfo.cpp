@@ -6,6 +6,7 @@
 #include "ai/cCharacterEntityIF.h"
 #include "ai/Team/cTeam.h"
 #include "ai/targeting/cAiTargetInfo.h"
+#include "script/cScriptManager.h"
 
 Fun_Runtime::cClass* cMemberInfo::StaticCreateClass()
 {
@@ -43,6 +44,48 @@ void cMemberInfo::OnEnemyAdded(cEnemyInfo* pEnemyInfo)
     // The member entity is a cCharacterEntityIF (its cGameBase base at +0).
     cCharacterEntityIF* pMember = reinterpret_cast<cCharacterEntityIF*>(static_cast<cGameBase*>(m_pEntity));
     pMember->m_TargetStack.AddTarget(pEnemy, vPosition, cAiTargetInfo::eVisibilityChecks);
+}
+
+extern char Vtbl_8207CA78[]; // retail 8207CA78
+extern char Vtbl_8207CA90[]; // retail 8207CA90
+extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable, live)
+extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer node vtable, final)
+extern char Vtbl_820C90B4[]; // retail 820C90B4
+extern char Vtbl_8207C2F0[]; // retail 8207C2F0
+extern char Vtbl_8209EE4C[]; // retail 8209EE4C
+
+// retail 8216BD30: cMemberInfo destructor body (PROVISIONAL free-function form; cScriptHost's destructor is inlined).
+// Removes every team enemy from the member, tells the entity (vtable +0x1C4, arg 0), unlinks the entity safe pointer at +0x1C
+// and tears down the cScriptHost part (terminate the Lua instance table, clear the child list at +4).
+void cMemberInfo_DtorBody_8216BD30(cMemberInfo* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_8207CA78;
+    *(char**)(p + 0x14) = Vtbl_8207CA90;
+    for (unsigned int i = 0; i < pThis->m_pTeam->m_Enemies.size(); ++i)
+        pThis->OnEnemyRemoved(pThis->m_pTeam->m_Enemies.begin()[i]);
+
+    char* pNode = p + 0x1C;
+    char* pEntity = *(char**)(pNode + 0xC) ? *(char**)(pNode + 0xC) - 0x20 : 0;
+    ((void (*)(char*, int))(*(void***)pEntity)[0x1C4 / 4])(pEntity, 0);
+    *(char**)pNode = Vtbl_8207B734;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)pNode = Vtbl_820E5958;
+    *(char**)p = Vtbl_820C90B4;
+    *(char**)(p + 0x14) = Vtbl_8207C2F0;
+    if (cScriptManager::ms_pInstance != 0 && cScriptManager::ms_pInstance->RetLuaState() != 0)
+        pThis->TerminateInstanceTable(cScriptManager::ms_pInstance->RetLuaState());
+    *(char**)p = Vtbl_8209EE4C;
+    char* pHead = p + 4;
+    for (char* pLink = *(char**)(p + 8); pLink != pHead; pLink = *(char**)(pLink + 4))
+        *(int*)(pLink + 0xC) = 0;
+    *(char**)(pHead + 4) = pHead;
+    *(char**)(pHead + 8) = pHead;
+    *(char**)pHead = Vtbl_820E5958;
 }
 
 // retail 8216BF20.

@@ -18,6 +18,7 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 821FB068 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821FB078 (non-virtual here)
     Fun_Runtime::Vec3 Unknown821FB158() const; // retail 821FB158 PROVISIONAL name: copy of the 16-byte vector at +0xA0
+    Fun_Runtime::Vec3 RetDirection() const; // retail 821FB180 (script "RetDirection"; `this` is the secondary script-exposed sub-object, vtable 82082FB4, so the 0x90 offset is relative to it)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821FB0E8
     // retail 821FCE88. `this` is the CAttributeHandler base at +0x40 (non-virtual here: that base is not declared).
     void HandleAttributes(const RWS::CAttributePacket& attr);
@@ -39,6 +40,12 @@ Fun_Runtime::cClass* cStaticInterestingObject::StaticCreateClass()
 Fun_Runtime::Vec3 cStaticInterestingObject::Unknown821FB158() const
 {
     return *reinterpret_cast<const Fun_Runtime::Vec3*>(reinterpret_cast<const char*>(this) + 0xA0);
+}
+
+// retail 821FB180
+Fun_Runtime::Vec3 cStaticInterestingObject::RetDirection() const
+{
+    return *reinterpret_cast<const Fun_Runtime::Vec3*>(reinterpret_cast<const char*>(this) + 0x90);
 }
 
 // retail 821FB148 (no .pdata)

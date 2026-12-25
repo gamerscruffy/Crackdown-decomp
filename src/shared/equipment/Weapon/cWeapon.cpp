@@ -20,6 +20,12 @@ public:
     void Unknown82369A20(char* pSub); // retail 82369A20 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4D8 of the weapon
     void Unknown82369B48(char* pSub); // retail 82369B48 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4BC of the weapon
     void Unknown82369C48(char* pSub); // retail 82369C48 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4B0 of the weapon
+    void Unknown82369A40(char* pSub); // retail 82369A40 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4DC of the weapon
+    void Unknown82369A60(char* pSub); // retail 82369A60 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4E0 of the weapon
+    void Unknown82369B68(char* pSub); // retail 82369B68 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4C0 of the weapon
+    void Unknown82369B88(char* pSub); // retail 82369B88 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4C4 of the weapon
+    void Unknown82369C68(char* pSub); // retail 82369C68 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4B4 of the weapon
+    void Unknown82369C88(char* pSub); // retail 82369C88 PROVISIONAL name: pSub (the cWeapon sub-object at +0x480, null stays null) -> tail-calls vslot 0x4B8 of the weapon
     void Unknown82369370(unsigned nValue); // retail 82369370 PROVISIONAL name: stores nValue clamped to the prototype word at +0x244 into +0x524
     int Unknown82361678() const; // retail 82361678 PROVISIONAL name: int at prototype +0x2E0
     int Unknown82361668() const; // retail 82361668 PROVISIONAL name: int at prototype +0x2DC
@@ -70,6 +76,8 @@ public:
     float Unknown82369710(); // retail 82369710 PROVISIONAL name: prototype float at +0x290
     int Unknown82369338(); // retail 82369338 PROVISIONAL name
     float Unknown82369348(); // retail 82369348 PROVISIONAL name
+    int NeedsReload(); // retail 8236B798 (script; tail-calls vslot 0x4F4)
+    int RetLowAmmoThreshold(); // retail 8236BAA8 (script; tail-calls vslot 0x500)
     int Unknown82369700(); // retail 82369700 PROVISIONAL name
     void Unknown82369B38(); // retail 82369B38 PROVISIONAL name
     char Unknown823630E8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 823630E8
@@ -628,6 +636,35 @@ extern char Vtbl_82099D10[]; // retail 82099D10
 extern char Vtbl_82099D28[]; // retail 82099D28
 extern char Vtbl_82099D34[]; // retail 82099D34
 
+// retail 82368820 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_82099DEC[]; // retail 82099DEC
+extern char Vtbl_82099DF8[]; // retail 82099DF8
+extern char Vtbl_82099E04[]; // retail 82099E04
+struct sWeaponDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sWeaponDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_82368820() // retail 82368820
+{
+    static sWeaponDescriptor s_Desc((void*)Vtbl_82099DEC);
+    return &s_Desc;
+}
+
+void* sub_82368870() // retail 82368870
+{
+    static sWeaponDescriptor s_Desc((void*)Vtbl_82099DF8);
+    return &s_Desc;
+}
+
+void* sub_823688C0() // retail 823688C0
+{
+    static sWeaponDescriptor s_Desc((void*)Vtbl_82099E04);
+    return &s_Desc;
+}
+
 // retail 82368B20
 cWeapon* cWeapon::Unknown82368B20()
 {
@@ -657,6 +694,22 @@ cWeapon* cWeapon::Unknown82368B20()
     *(int*)(p + 0x524) = 0;
     *(char*)(p + 0x528) = 0;
     return this;
+}
+
+extern void sub_82353AC0(void* pThis); // retail 82353AC0 (shared base destructor of the spawn-variant vtable)
+
+// retail 82368C78: cWeapon dtor body; restores the vtables stored by Unknown82368B20, then runs the base destructor.
+void cWeapon_DtorBody_82368C78(char* p)
+{
+    *(char**)p = Vtbl_820997C0;
+    *(char**)(p + 0x18) = Vtbl_82099CD8;
+    *(char**)(p + 0x20) = Vtbl_82099CF0;
+    *(char**)(p + 0x34) = Vtbl_82099D08;
+    *(char**)(p + 0x40) = Vtbl_82099D10;
+    *(char**)(p + 0x1A0) = Vtbl_82099D28;
+    *(char**)(p + 0x2D0) = Vtbl_82099D34;
+    *(char**)(p + 0x314) = Vtbl_82099D68;
+    sub_82353AC0(p);
 }
 
 // retail 82369A80 - PROVISIONAL name: runs virtual 0x50C, then sets the cached value at +0x4B4 to 3.0f and flags +0x528.
@@ -733,7 +786,7 @@ void cWeapon::Unknown82369AD0()
     }
 }
 
-extern void sub_824862A8(float fDeltaTime, void* pThis);  // retail 824862A8 (cDynamicBody update)
+extern void sub_824862A8(void* pThis, float fDt);  // retail 824862A8 (cDynamicBody update)
 extern void sub_8213C980(void* pOut, void* pIn);           // retail 8213C980 (64-byte matrix copy)
 extern void sub_822DE350(void* pArg, void* pMtx);          // retail 822DE350
 extern void sub_82185FF0(Fun_Runtime::Mtx& m);             // retail 82185FF0
@@ -743,7 +796,7 @@ extern void sub_82392140(void* pObj);                      // retail 82392140 (c
 void sub_82353E70(void* pThis, float fTime)
 {
     int* p = (int*)pThis;
-    sub_824862A8(fTime, pThis);
+    sub_824862A8(pThis, fTime);
     if (p[0x120] != 0)
         (*(void (**)(int))(*(int*)p[0x120] + 8))(p[0x120]);
     int* pOwner = (int*)p[0x28];
@@ -1268,4 +1321,66 @@ void cWeapon::Unknown82369C48(char* pSub)
     typedef void (*tSlot)(void*);
     char* pWeapon = pSub ? pSub - 0x480 : 0;
     (*reinterpret_cast<tSlot**>(pWeapon))[0x4B0 / 4](pWeapon);
+}
+
+// retail 8236B798
+int cWeapon::NeedsReload()
+{
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(this))[0x4F4 / 4](this);
+}
+
+// retail 8236BAA8
+int cWeapon::RetLowAmmoThreshold()
+{
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(this))[0x500 / 4](this);
+}
+
+// retail 82369A40 (PROVISIONAL name)
+void cWeapon::Unknown82369A40(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4DC / 4](pWeapon);
+}
+
+// retail 82369A60 (PROVISIONAL name)
+void cWeapon::Unknown82369A60(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4E0 / 4](pWeapon);
+}
+
+// retail 82369B68 (PROVISIONAL name)
+void cWeapon::Unknown82369B68(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4C0 / 4](pWeapon);
+}
+
+// retail 82369B88 (PROVISIONAL name)
+void cWeapon::Unknown82369B88(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4C4 / 4](pWeapon);
+}
+
+// retail 82369C68 (PROVISIONAL name)
+void cWeapon::Unknown82369C68(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4B4 / 4](pWeapon);
+}
+
+// retail 82369C88 (PROVISIONAL name)
+void cWeapon::Unknown82369C88(char* pSub)
+{
+    typedef void (*tSlot)(void*);
+    char* pWeapon = pSub ? pSub - 0x480 : 0;
+    (*reinterpret_cast<tSlot**>(pWeapon))[0x4B8 / 4](pWeapon);
 }

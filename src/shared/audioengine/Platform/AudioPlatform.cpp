@@ -222,14 +222,47 @@ void AudioPlatform_AppendExt_8225F308(char* pBuf, const char* pExt)
 }
 
 // retail 8225BC40 (PROVISIONAL name): returns the ratio of two integer values queried from the voice (first from 8225BBD8, second at +8 of the 8225B958 info block).
-extern void sub_8225BBD8(char* pThis, int* pOut); // retail 8225BBD8, declared only
 extern void sub_8225B958(char* pThis, int* pOut); // retail 8225B958, declared only
+
+// retail 8225BB70 (PROVISIONAL name): sibling of 8225BBD8 reading the nIndex-th table entry of the voice object pThis: the
+// first word of an 8-byte entry (rotated left 24, masked 0x00FFF800) when the 0x20000 flag is set in the header (+8 -> word 0),
+// otherwise word 3 of a 0x18-byte entry. Returns 1 when nIndex is out of range (header word 1), else 0.
+int sub_8225BB70(int nThis, int nIndex, void* pOut)
+{
+    char* pThis = (char*)nThis;
+    unsigned* pHdr = *(unsigned**)(pThis + 8);
+    if ((unsigned)nIndex >= pHdr[1])
+        return 1;
+    if ((pHdr[0] & 0x20000) == 0)
+    {
+        *(unsigned*)pOut = *(unsigned*)(nIndex * 0x18 + *(int*)(pThis + 0xC) + 0xC);
+        return 0;
+    }
+    unsigned nWord = *(unsigned*)(nIndex * 8 + *(int*)(pThis + 0xC));
+    *(unsigned*)pOut = ((nWord << 24) | (nWord >> 8)) & 0x00FFF800;
+    return 0;
+}
+
+// retail 8225BBD8 (PROVISIONAL name): reads the nIndex-th entry of the voice's table (+0xC) into *pOut: the word at +4 of an 8-byte entry when the 0x20000 flag is set in the header (+8 -> word 0), otherwise word 0 of a 0x18-byte entry >> 4. Returns 1 when nIndex is out of range (header word 1), else 0.
+int sub_8225BBD8(char* pThis, unsigned nIndex, unsigned* pOut)
+{
+    unsigned* pHdr = *(unsigned**)(pThis + 8);
+    if (nIndex >= pHdr[1])
+        return 1;
+    if ((pHdr[0] & 0x20000) == 0)
+    {
+        *pOut = *(unsigned*)(nIndex * 0x18 + *(int*)(pThis + 0xC)) >> 4;
+        return 0;
+    }
+    *pOut = *(unsigned*)(nIndex * 8 + *(int*)(pThis + 0xC) + 4);
+    return 0;
+}
 
 float AudioPlatform_GetRatio_8225BC40(char* pThis)
 {
     int nVal = 0;
     int aInfo[6];
-    sub_8225BBD8(pThis, &nVal);
+    sub_8225BBD8(pThis, 0, (unsigned*)&nVal);
     sub_8225B958(pThis, aInfo);
     return (float)nVal / (float)aInfo[2];
 }
@@ -448,7 +481,26 @@ void AudioPlatform_PruneVoices_82251DF0()
 
 extern char* Glob_82DE2460;   // retail 82DE2460, head of the singly linked wave-bank load queue (next at +0x80)
 extern int Glob_82DE2468;     // retail 82DE2468, base offset added to a voice's stream offset (+0x94)
-extern int sub_8225B8E0(int nHandle); // retail 8225B8E0, declared only (load state: 1 = pending, 2 = done, else failed)
+// 82D33710 (Glob_82D33710) holds three parallel 100-entry tables indexed by load channel: +0 requested, +0x190 completed, +0x320 owner slot.
+
+// retail 8225B8E0 (PROVISIONAL name): load state of a stream header: 1 = still pending, 2 = done. When the channel (+0x14) has completed as many requests as were issued, releases the channel (owner = -1, +0x14 = -1) and resolves the header's section pointers (+4 base, +8/+0xC/+0x10 = base + offsets at +8/+0x10/+0x28).
+int sub_8225B8E0(int nHandle)
+{
+    int* p = (int*)nHandle;
+    int nCh = p[5];
+    if ((unsigned)Glob_82D33710[100 + nCh] == (unsigned)Glob_82D33710[nCh])
+    {
+        Glob_82D33710[200 + nCh] = -1;
+        int nBase = p[0];
+        p[5] = -1;
+        p[1] = nBase;
+        p[2] = *(int*)(nBase + 8) + nBase;
+        p[3] = *(int*)(nBase + 0x10) + nBase;
+        p[4] = *(int*)(nBase + 0x28) + nBase;
+        return 2;
+    }
+    return 1;
+}
 
 // retail 82251F28 (PROVISIONAL name): services the wave-bank load queue (82DE2460). Pops the head when its load failed (state 0xFF) or finished (state reset to 0 or 2, channel flag released), then starts the next queued entry that has a valid stream offset.
 void AudioPlatform_ServiceLoadQueue_82251F28()
@@ -972,7 +1024,14 @@ extern unsigned char g_bAudioReflTags_82DE2447;     // retail 82DE2447 (console 
 extern unsigned char g_bAudioBankTags_82DE2448;     // retail 82DE2448 (console A_BankTags toggle)
 extern unsigned char g_bAudioFly_82BAA60A;          // retail 82BAA60A (console A_Fly toggle)
 extern unsigned char g_bAudioObs_82DE244B;          // retail 82DE244B (console A_Obs toggle)
-extern void sub_82258610();
+extern "C" int swscanf(const wchar_t* pStr, const wchar_t* pFmt, ...);
+extern int g_nAudioConsoleInt_82BAA62C; // retail 82BAA62C (integer parsed by the 82258610 console command)
+
+// retail 82258610 (PROVISIONAL name): console command handler (registered by 82258628) that parses its argument string as a decimal integer into 82BAA62C.
+int sub_82258610(void* pCmd, const wchar_t* pArg)
+{
+    return swscanf(pArg, L"%d", &g_nAudioConsoleInt_82BAA62C);
+}
 
 // PROVISIONAL names: console command handlers, in registration order of 82258628 (A_Reflections, A_Debug, A_Tags, A_ReflTags, A_BankTags, A_Fly, A_Obs).
 void AudioPlatform_CmdReflections_82258550()
@@ -1159,7 +1218,6 @@ void AudioPlatform_ReleaseCommandSlot_82257BE0(unsigned nSlot)
 }
 
 // ---- streaming ring buffer: fetch next block (retail 8225BD98; called by 8225C158 and 8225C3A8) ----
-extern void sub_8225BB70(int a, int b, void* pOut); // retail 8225BB70, declared only
 
 // PROVISIONAL name: hands out the next 0x8000-byte block (5-block ring at +0x1C) of the stream object p; *pOffset is the offset adjustment, *pBlock the block address, *pFlags optionally receives 0x180 at group boundaries
 int AudioPlatform_NextStreamBlock_8225BD98(char* p, int* pOffset, int* pBlock, int* pFlags)

@@ -203,6 +203,52 @@ Fun_Runtime::RetVal sub_82485258(void* pThis)
     *(int*)((char*)pThis + 0x470) = 0;
     return g_Ret83098208;
 }
+extern char Vtbl_820B3B90[]; // retail 820B3B90
+extern char Vtbl_820B3FAC[]; // retail 820B3FAC
+extern char Vtbl_820B3FC4[]; // retail 820B3FC4
+extern char Vtbl_820B3FDC[]; // retail 820B3FDC
+extern char Vtbl_820B3FE4[]; // retail 820B3FE4
+extern char Vtbl_820B3FFC[]; // retail 820B3FFC
+extern char Vtbl_820B4008[]; // retail 820B4008
+extern char Vtbl_820B403C[]; // retail 820B403C
+extern char Vtbl_820C9288[]; // retail 820C9288
+extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable, live)
+extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer node vtable, final)
+extern void sub_82710028(void* pId); // retail 82710028 (releases an event id)
+extern void sub_824ED928(void* p); // retail 824ED928 (destructor body of the sub-object at +0x2D0)
+extern void Dtor_82481A98(void* pThis); // retail 82481A98 (cBody destructor body)
+
+// retail 82485308: cDynamicBody destructor body (owner: vtable 820B3B90 slot 0 is DeletingDtor_82484D20). Resets the vtables, releases the
+// two event ids at +0x35C / +0x364, unlinks the safe-pointer nodes at +0x41C and +0x40C, then destroys the +0x2D0 sub-object and the cBody part.
+void Dtor_82485308(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_820B3B90;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_820B3FAC;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_820B3FC4;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_820B3FDC;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_820B3FE4;
+    *reinterpret_cast<char**>(p + 0x1A0) = Vtbl_820B3FFC;
+    *reinterpret_cast<char**>(p + 0x314) = Vtbl_820B403C;
+    *reinterpret_cast<char**>(p + 0x2D0) = Vtbl_820B4008;
+    sub_82710028(p + 0x35C);
+    sub_82710028(p + 0x364);
+    for (int nOff = 0x41C; nOff >= 0x40C; nOff -= 0x10)
+    {
+        char* pNode = p + nOff;
+        *reinterpret_cast<char**>(pNode) = Vtbl_8207B734;
+        if (*reinterpret_cast<char**>(pNode + 0xC) != 0)
+        {
+            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 8) + 4) = *reinterpret_cast<char**>(pNode + 4);
+            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 4) + 8) = *reinterpret_cast<char**>(pNode + 8);
+        }
+        *reinterpret_cast<char**>(pNode) = Vtbl_820E5958;
+    }
+    *reinterpret_cast<char**>(p + 0x314) = Vtbl_820C9288;
+    sub_824ED928(p + 0x2D0);
+    Dtor_82481A98(pThis);
+}
+
 extern void sub_82498390(void* pComponent); // retail 82498390
 
 // retail 82488BF8 - PROVISIONAL name: calls 82498390 on each "cTrajectory" component (array +0xB8, count +0xBC) of the object's vtbl+0x260 result.
@@ -398,7 +444,22 @@ struct sBodyLookupResult_82483FF8
     unsigned char nKey; // +4
 };
 extern sBodyLookupResult_82483FF8 g_DefaultBodyLookup_82C430D8;
-extern unsigned char sub_82483F98(void* pThis, int a, int b);
+extern int g_nUnknown82DE2708;
+
+// retail 82483F98 (PROVISIONAL name): two-level byte table lookup in the body definition (record 82DE2708 * 0x340 + +0x320 of the record base at +0x170): the group index a selects a (count, offset) byte pair from the table at +0x38 (a must be < the group count at +0x30), and b must be below the pair's count; returns the byte at +0x3C + offset + b, or 0xFF when out of range.
+unsigned char sub_82483F98(void* pThis, int a, int b)
+{
+    char* pDef = *(char**)(g_nUnknown82DE2708 * 0x340 + *(int*)((char*)pThis + 0x170) + 0x320);
+    unsigned int nGroup = (unsigned char)a;
+    if (nGroup < *(unsigned int*)(pDef + 0x30))
+    {
+        unsigned char* pPair = (unsigned char*)(nGroup * 2 + *(int*)(pDef + 0x38));
+        unsigned int nIdx = (unsigned char)b;
+        if (nIdx < (unsigned int)pPair[0])
+            return *(unsigned char*)((unsigned int)pPair[1] + *(int*)(pDef + 0x3C) + nIdx);
+    }
+    return 0xFF;
+}
 
 // retail 82483FF8 - PROVISIONAL name: returns the value at +0x170 and key from the lookup, or the default entry when the key is 0xFF.
 sBodyLookupResult_82483FF8* cDynamicBody_Lookup_82483FF8(sBodyLookupResult_82483FF8* pOut, void* pThis, int a, int b)
@@ -1509,4 +1570,31 @@ void sub_82487418(void* pThis, void* pTarget)
 int cDynamicBody::Unknown82297840() const
 {
     return *(const int*)((const char*)this + 0x334);
+}
+
+// retail 82488468 (PROVISIONAL name)
+bool cDynamicBody::Unknown82488468() const
+{
+    return *(const int*)((const char*)this + 0x344) > 1;
+}
+
+// retail 82488488 (PROVISIONAL name)
+int cDynamicBody::Unknown82488488() const
+{
+    return *(const int*)((const char*)this + 0x344);
+}
+
+// retail 824889B8 (PROVISIONAL name)
+float cDynamicBody::Unknown824889B8() const
+{
+    return *(const float*)((const char*)this + 0x318);
+}
+
+// retail 82488B08 (PROVISIONAL name): false when +0x2A4 is null; otherwise tests the pointer+0x14 (a sub-object address) for non-null.
+bool cDynamicBody::Unknown82488B08() const
+{
+    const char* p = *(const char* const*)((const char*)this + 0x2A4);
+    if (!p)
+        return false;
+    return (p + 0x14) != 0;
 }

@@ -305,7 +305,11 @@ extern void sub_82561788(char* pExpose, void* pGlobals);
 extern void sub_82564E10(void* pEntry, void* L);
 extern void sub_82299808(void* pArg);
 extern void* g_Unknown82DE2584;
-extern void sub_82560308(void* L);                             // retail 82560308: Lua panic/alloc hook
+// retail 82560308: Lua hook installed by OpenLua (+0x3C): adds 100 to the script manager's counter at +0x490.
+void sub_82560308(void* L)
+{
+    *(int*)((char*)cScriptManager::ms_pInstance + 0x490) += 100;
+}
 
 // retail 8255EAE0 (PROVISIONAL name): opens the Lua state (+0x4AC), loads the standard libs, exposes the game's C++ classes
 // and requires "system\host" and "system\core\main". lua_State offsets used: +8 top, +0xC limit, +0x10 global state.
@@ -590,4 +594,18 @@ const void* cScriptManager::RetScriptTypeRegistration() const
 const char* cScriptManager::RetName() const
 {
     return "cScriptManager";
+}
+
+// retail 82140D58 (script "GetScriptManager")
+cScriptManager* cScriptManager::GetScriptManager()
+{
+    return ms_pInstance;
+}
+
+extern unsigned char g_bUnknown82BA740E; // retail 82BA740E (PROVISIONAL name: missions-enabled flag)
+
+// retail 8255FF20 (script "RetMissionsEnabled")
+unsigned char cScriptManager::RetMissionsEnabled()
+{
+    return g_bUnknown82BA740E;
 }

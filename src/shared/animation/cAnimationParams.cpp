@@ -10,8 +10,20 @@ public:
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8213ED10 (non-virtual here)
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8213ED80 (non-virtual here)
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADF80 PROVISIONAL name. Declared only.
+    // Script setters (expose table 82213408): plain stores into the filler.
+    void SetAnimID(int nId) { *reinterpret_cast<int*>(&m_Unknown[0x1C]) = nId; }          // retail 821899C8
+    void SetLoop(unsigned char b) { m_Unknown[0x2C] = b; }                                // retail 821899D0
+    void SetBlockInterrupts(unsigned char b) { m_Unknown[0x2E] = b; }                     // retail 821899D8
+    void SetHoldAnimEnd(unsigned char b) { m_Unknown[0x2F] = b; }                         // retail 821899E0
+    void SetBlendOut(unsigned char b) { m_Unknown[0x30] = b; }                            // retail 821899E8
+    void SetSync(unsigned char b) { m_Unknown[0x31] = b; }                                // retail 821899F0
+    void SetPermitControl(unsigned char b) { m_Unknown[0x32] = b; }                       // retail 821899F8
     // retail 82213358 PROVISIONAL name: stores a byte flag at +0x2D (precedes StaticCreateClass in address order).
     void Unknown82213358(unsigned char bFlag) { m_Unknown[0x2D] = bFlag; }
+    void ResetData(); // retail 82213798 (script name "ResetData")
+    void SetPlayBackRate(float fRate);   // retail 82573E98 (script name; body folded with same-shaped setters): float at +0x20
+    void SetBlendInTime(float fTime);    // retail 82573EE0 (script name): float at +0x24
+    void SetBlendOutTime(float fTime);   // retail 82573EE8 (script name): float at +0x28
     char m_Unknown[0x34]; // filler: base chain unmodelled
     // retail 82213360. Builds the class descriptor on first use: class ID 1012, size 0x34.
     static Fun_Runtime::cClass* StaticCreateClass();
@@ -52,4 +64,40 @@ bool cAnimationParams::IsA(const Fun_Runtime::cClass& testClass) const
 const cScriptTypeRegistration* cAnimationParams::RetScriptTypeRegistration() const
 {
     return &ms_ScriptTypeRegistration;
+}
+
+extern float Glob_82BADF60; // retail 82BADF60
+
+// retail 82213798 (script "ResetData"): restores the default parameters (anim id 0, flags cleared, three blend/speed floats).
+void cAnimationParams::ResetData()
+{
+    *reinterpret_cast<int*>(&m_Unknown[0x1C]) = 0;
+    m_Unknown[0x2C] = 0;
+    *reinterpret_cast<float*>(&m_Unknown[0x20]) = Glob_82BADF60;
+    m_Unknown[0x2D] = 0;
+    *reinterpret_cast<float*>(&m_Unknown[0x24]) = 0.25f;
+    m_Unknown[0x2E] = 0;
+    *reinterpret_cast<float*>(&m_Unknown[0x28]) = 0.25f;
+    m_Unknown[0x2F] = 0;
+    m_Unknown[0x30] = 0;
+    m_Unknown[0x31] = 0;
+    m_Unknown[0x32] = 0;
+}
+
+// retail 82573E98 (script "SetPlayBackRate")
+void cAnimationParams::SetPlayBackRate(float fRate)
+{
+    *reinterpret_cast<float*>(&m_Unknown[0x20]) = fRate;
+}
+
+// retail 82573EE0 (script "SetBlendInTime")
+void cAnimationParams::SetBlendInTime(float fTime)
+{
+    *reinterpret_cast<float*>(&m_Unknown[0x24]) = fTime;
+}
+
+// retail 82573EE8 (script "SetBlendOutTime")
+void cAnimationParams::SetBlendOutTime(float fTime)
+{
+    *reinterpret_cast<float*>(&m_Unknown[0x28]) = fTime;
 }

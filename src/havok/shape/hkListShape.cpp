@@ -22,6 +22,12 @@ void hkListShape_GetAabb_829570E8(char* pThis, void* pXform, float fTol, __vecto
     }
 }
 
+// retail 829571F8: stores nValue as the per-child info word (entry +4) of child nIndex in the child array at +0x10.
+void sub_829571F8(void* pObj, int nIndex, int nValue)
+{
+    *(int*)(*(char**)((char*)pObj + 0x10) + nIndex * 8 + 4) = nValue;
+}
+
 void sub_8294EAC8(void* pArray, int nCapacity, int nElemSize); // hkArray reserve
 
 // retail 82957210: fills the child array (hkArray at +0x10: data +0, size +4, capacity|flags +8) from pChildren[nCount],

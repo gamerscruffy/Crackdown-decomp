@@ -59,6 +59,7 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 822139D0 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 822139E0 (non-virtual here)
 
+    bool Unknown82214CD0(const char* pType) const; // vtable 82084A2C slot 4, retail 82214CD0 PROVISIONAL name (non-virtual here: base slot unmodelled): true for the anim-event chunk names
     void LoadAnimations(const RWS::CAttributePacket& attr); // PROVISIONAL name, retail 82214238
     cAnimationProfile* RequestProfile(const char* pName); // retail 822202D8 PROVISIONAL name: sends the named "return cAnimationProfile*" message
 

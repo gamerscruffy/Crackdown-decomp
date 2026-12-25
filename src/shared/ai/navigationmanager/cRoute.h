@@ -25,6 +25,9 @@ public:
     const char* Unknown821BEED8() const;       // retail 821BEED8 PROVISIONAL name: c_str() of the std::string at +0x24 (the script host's name)
     unsigned char RetForwardDirection() const; // retail 821BEEF8 (script name)
     int RetNumberOfObjects() const;            // retail 821BEF00 (script name)
+    unsigned char RetLooping() const;          // retail 821A1950 (script name; folded getter, byte at +0x20)
+    int RetNearestNode(int nArg) const;        // retail 821E03D0 (script name; tail-calls vslot 0x40; folded body)
+    int RetSquaredDistanceToNearestNode(int nArg) const; // retail 821E03E8 (script name; tail-calls vslot 0x44; folded body)
     void AddObjectToRoute(cGameBase* pObject);      // retail 821C6808
     void RemoveObjectFromRoute(cGameBase* pObject); // retail 821C68D8
     bool IsObjectUsingRoute(cGameBase* pObject) const; // retail 821C69D8

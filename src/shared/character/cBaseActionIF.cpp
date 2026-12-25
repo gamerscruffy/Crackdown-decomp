@@ -1344,7 +1344,21 @@ void sub_822E1D20(char* pThis)
     *(unsigned int*)(*(char**)(*(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x934) + 0x8B8) = g_n82D7AF4C;
 }
 
-extern void sub_822E6FE0(char* pThis);   // retail 822E6FE0 (declared only)
+extern bool sub_824D9A00(void* pThis, unsigned char nArg); // retail 824D9A00 (cVehicle.cpp)
+extern bool sub_824D9CE0(void* pThis, unsigned char nArg); // retail 824D9CE0 (cVehicle.cpp)
+extern void sub_824D9FB0(void* pThis, unsigned char nArg); // retail 824D9FB0 (cVehicle.cpp)
+
+// retail 822E6FE0: with the owner's object at +0x19C, runs 824D9FB0 on the owner's entry (+0x12E) when 824D9A00 or 824D9CE0 accepts it.
+void sub_822E6FE0(char* pThis)
+{
+    void* pObj = *(void**)(*(char**)(pThis + 0x10) + 0x19C);
+    if (pObj)
+    {
+        if (sub_824D9A00(pObj, *(unsigned char*)(*(char**)(pThis + 0x10) + 0x12E)) ||
+            sub_824D9CE0(pObj, *(unsigned char*)(*(char**)(pThis + 0x10) + 0x12E)))
+            sub_824D9FB0(pObj, *(unsigned char*)(*(char**)(pThis + 0x10) + 0x12E));
+    }
+}
 
 // retail 822E7768 - PROVISIONAL name: runs 822E6FE0, calls virtual 0x5C(owner+0x19C, 0x2C, owner+0x12E), pings the linked body (body+0x141C - 0x20) with virtual 0x118(4, 0x11, 3), sets bit 2 of owner+0x121 and marks +0x5E
 void sub_822E7768(char* pThis)

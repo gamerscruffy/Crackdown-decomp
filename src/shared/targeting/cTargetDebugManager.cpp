@@ -35,6 +35,48 @@ static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTargetDebugManager_cDebugPa
 
 // S151 batch2 small functions without a modelled class yet: free functions named by retail address.
 extern "C" double sub_82AB60E0(double);
+extern void sub_8257D5E0(void* pObj); // retail 8257D5E0, declared only
+extern void sub_8257ECC0(void* pObj); // retail 8257ECC0, declared only
+
+// retail 82578650 (PROVISIONAL free-function form): forwards the sub-object at +0x10 to 8257D5E0
+void sub_82578650(char* p)
+{
+    sub_8257D5E0(p + 0x10);
+}
+
+// retail 82578658 (PROVISIONAL free-function form): forwards the sub-object at +0x10 to 8257ECC0
+void sub_82578658(char* p)
+{
+    sub_8257ECC0(p + 0x10);
+}
+
+// retail 82579D88 (PROVISIONAL free-function form): returns the sub-object whose list-node pointer is at +0xF8 (node - 0x20), or 0 when unset
+void* sub_82579D88(char* p)
+{
+    char* pNode = *(char**)(p + 0xF8);
+    return pNode ? pNode - 0x20 : 0;
+}
+
+// retail 82579DA0 (PROVISIONAL free-function form): float at +0xC0
+float sub_82579DA0(char* p)
+{
+    return *(float*)(p + 0xC0);
+}
+
+// retail 82579DA8 (PROVISIONAL free-function form): returns the sub-object whose list-node pointer is at +0x108 (node - 0x20), or 0 when unset
+void* sub_82579DA8(char* p)
+{
+    char* pNode = *(char**)(p + 0x108);
+    return pNode ? pNode - 0x20 : 0;
+}
+
+// retail 82579DC0 (PROVISIONAL free-function form): returns the sub-object whose list-node pointer is at +0x118 (node - 0x20), or 0 when unset
+void* sub_82579DC0(char* p)
+{
+    char* pNode = *(char**)(p + 0x118);
+    return pNode ? pNode - 0x20 : 0;
+}
+
 // retail 82579DD8
 void sub_82579DD8(char* p, float fDegrees)
 {
@@ -45,6 +87,39 @@ void sub_82579DD8(char* p, float fDegrees)
 void sub_82579E48(char* p, float fDegrees)
 {
     *(float*)(p + 0x34) = (float)sub_82AB60E0(fDegrees * 0.01745329238474369f);
+}
+
+// retail 82579E18 (PROVISIONAL free-function form): returns the sub-object whose list-node pointer is at +0x12C (node - 0x20), or 0 when unset
+void* sub_82579E18(char* p)
+{
+    char* pNode = *(char**)(p + 0x12C);
+    return pNode ? pNode - 0x20 : 0;
+}
+
+// retail 82579E30 (PROVISIONAL free-function form): returns the sub-object whose list-node pointer is at +0x13C (node - 0x20), or 0 when unset
+void* sub_82579E30(char* p)
+{
+    char* pNode = *(char**)(p + 0x13C);
+    return pNode ? pNode - 0x20 : 0;
+}
+
+// retail 8257A028 (PROVISIONAL free-function form): returns the sub-object whose list-node pointer is at +0x2DC (node - 0x20), or 0 when unset
+void* sub_8257A028(char* p)
+{
+    char* pNode = *(char**)(p + 0x2DC);
+    return pNode ? pNode - 0x20 : 0;
+}
+
+// retail 8257A080 (PROVISIONAL free-function form): byte at +0x7BD
+unsigned char sub_8257A080(char* p)
+{
+    return *(unsigned char*)(p + 0x7BD);
+}
+
+// retail 8257A1F0 (PROVISIONAL free-function form): stores the byte at +0x7C1
+void sub_8257A1F0(char* p, unsigned char bValue)
+{
+    *(unsigned char*)(p + 0x7C1) = bValue;
 }
 
 // retail 82575708 (no .pdata)

@@ -24,6 +24,8 @@ public:
 
     // retail 8239AD38. Builds the class descriptor on first use: class ID 1949478495, size 0x54.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 821F3368 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821F3378 (non-virtual here)
 
     void AddToLimbo(cNonGameBase* pObject);                      // retail 8239AEC8 PROVISIONAL name
     cNonGameBase* TakeObjectWithPrototype(GOM::cObjectPrototype* pPrototype); // retail 8239AF78 PROVISIONAL name
@@ -135,4 +137,16 @@ void cLimboListManager::DestroyLimboObjects()
         GOM::g_pGameObjectManager->DestroyGameObject(it->pObject);
     }
     m_LimboList.erase(m_LimboList.begin(), m_LimboList.end());
+}
+
+// retail 821F3368 (no .pdata)
+const Fun_Runtime::cClass& cLimboListManager::RetClass() const
+{
+    return *g_pClass_cLimboListManager;
+}
+
+// retail 821F3378 (no .pdata)
+bool cLimboListManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cLimboListManager->IsA(testClass);
 }

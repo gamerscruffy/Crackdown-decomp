@@ -32,6 +32,8 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 822988F0 (no .pdata)
 public:
     void InitFromPrototype(const struct cGameBasePrototype* pPrototype); // retail 8229B2A0
+    void SetGodMode(int bOn) const; // retail 8213EE08 (script; ExposeMethods_8229E618): bit 5 of the byte at +0x234E
+    void SetInfiniteAmmo(int bOn) const; // retail 8213EE20 (script; ExposeMethods_8229E618): bit 4 of the byte at +0x234E
 public:
     void TickUpdate(float fTime); // retail 822A02D0
     // PROVISIONAL names: send the "return c...Profile*" message named pName and keep the reply (+0x210/+0x214/+0x218).
@@ -812,6 +814,17 @@ unsigned int sub_82298C28(char* p)
     return (*(unsigned char*)(r + 0x234E) >> 5) & 1;
 }
 
+// retail 822A0088: non-zero when the character takes part in the manager's update passes (flag +0xBB bit 0 set and not
+// in state +0x141C of 0 or 0x20 while +0xC4 is set).
+char sub_822A0088(void* pChar)
+{
+    char* p = (char*)pChar;
+    if ((*(unsigned char*)(p + 0xBB) & 1) == 0 ||
+        (((*(int*)(p + 0xC4) == 0 || *(int*)(p + 0x141C) == 0) || *(int*)(p + 0x141C) == 0x20) && *(int*)(p + 0xC4) != 0))
+        return 0;
+    return 1;
+}
+
 unsigned int sub_822A0100(char* p)
 {
     char* q = *(char**)(p + 0x934);
@@ -1136,6 +1149,27 @@ float sub_822A2198(char* p)
     return *(float*)(*(char**)(p + 0x4D0) + 0x134);
 }
 
+// retail 822A2280: runs 822B7640 on the owners (linked object +0x141C minus 0x20) of two characters; 0 when either has no
+// valid linked object.
+char sub_822A2280(void* pThis, void* pOther)
+{
+    char* a = (char*)pThis;
+    char* b = (char*)pOther;
+    char* pLinkA = *(char**)(a + 0x141C);
+    if (pLinkA == 0)
+        return 0;
+    if (pLinkA - 0x20 == 0)
+        return 0;
+    char* pLinkB = *(char**)(b + 0x141C);
+    if (pLinkB == 0)
+        return 0;
+    if (pLinkB - 0x20 == 0)
+        return 0;
+    char* pObjB = *(char**)(b + 0x141C) ? *(char**)(b + 0x141C) - 0x20 : 0;
+    char* pObjA = *(char**)(a + 0x141C) ? *(char**)(a + 0x141C) - 0x20 : 0;
+    return sub_822B7640(pObjA, pObjB);
+}
+
 // retail 822A27F8 (PROVISIONAL name): picks a float from the table at +0x4D0 by the character's movement flags.
 float sub_822A27F8(char* p)
 {
@@ -1229,8 +1263,23 @@ float sub_822A4868()
 }
 
 extern void sub_822D9730(void* pActionMgr);                      // retail 822D9730
-extern void sub_822986A0(void* pActionMgr);                      // retail 822986A0
 extern char sub_823577A0(void* pSub, void* pObj);                // retail 823577A0
+extern void sub_82399B58(char* pThis, char* pOwner);             // cNonGameBase::SetOwner, retail 82399B58
+
+// retail 822986A0 (PROVISIONAL): clears the +0x120+0x8C held item of the +0x1430 action manager; when the +0x15F0 set no longer
+// holds it, the item is first released through vslot +0x21C and its owner cleared
+void sub_822986A0(void* pActionMgr)
+{
+    char* pBase = (char*)pActionMgr + 0x120;
+    char* pItem = *(char**)(pBase + 0x8C);
+    if (pItem != 0) {
+        if (sub_823577A0(pBase + 0xA0, pItem) == 0) {
+            ((void (*)(void*, int))(*(void***)pItem)[0x21C / 4])(pItem, 0);
+            sub_82399B58(*(char**)(pBase + 0x8C), 0);
+        }
+        *(int*)(pBase + 0x8C) = 0;
+    }
+}
 extern void cActionManager_DropItem_822D9088(char* pThis, char* pItem); // retail 822D9088
 
 // retail 822A5CB0 (PROVISIONAL name): reacts to an item leaving/arriving: the +0x15D4 item goes through 822D9730 on the
@@ -1551,4 +1600,18 @@ cNonGameBase* cCharacter::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void
 void* cCharacter::Unknown82298920() const
 {
     return *(void* const*)((const char*)this + 0x214);
+}
+
+// retail 8213EE08
+void cCharacter::SetGodMode(int bOn) const
+{
+    unsigned char* pFlags = reinterpret_cast<unsigned char*>(const_cast<cCharacter*>(this)) + 0x234E;
+    *pFlags = (unsigned char)((*pFlags & ~0x20) | (((unsigned char)bOn & 1) << 5));
+}
+
+// retail 8213EE20
+void cCharacter::SetInfiniteAmmo(int bOn) const
+{
+    unsigned char* pFlags = reinterpret_cast<unsigned char*>(const_cast<cCharacter*>(this)) + 0x234E;
+    *pFlags = (unsigned char)((*pFlags & ~0x10) | (((unsigned char)bOn & 1) << 4));
 }

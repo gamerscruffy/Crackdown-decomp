@@ -1294,7 +1294,7 @@ bool cAiTargetInfo_Unknown_821F1900(cAiTargetInfo* pThis, float fWindow)
 
 // PROVISIONAL callee names: 822B75C0 (on the owner, given the driver), 821A93A0 (compares two positions).
 extern void* g_p82E5252C; // class tested for on the driver
-extern "C" unsigned char sub_822B75C0(void* pOwner, void* pDriver);
+extern bool sub_822B75C0(char* p, char* pOther);
 extern "C" unsigned char sub_821A93A0(const Fun_Runtime::Vec3* pFrom, const Fun_Runtime::Vec3* pTo, int, int);
 
 // retail 821F1260: script "CanUseVehicle".
@@ -1308,7 +1308,7 @@ bool cAiTargetInfo::CanUseVehicle(cGameBase* pVehicle)
         void* pSub = reinterpret_cast<char*>(pCharacter) + 0x34;
         typedef bool (*IsA_t)(void*, void*);
         if (reinterpret_cast<IsA_t>((*reinterpret_cast<void***>(pSub))[1])(pSub, g_p82E5252C) &&
-            sub_822B75C0(pOwner, pCharacter))
+            sub_822B75C0((char*)pOwner, (char*)pCharacter))
             return false;
     }
     typedef bool (*CanUse_t)(void*, void*);
@@ -1701,4 +1701,44 @@ bool cAiTargetInfo::Unknown821F18B0() const
 bool cAiTargetInfo::Unknown821F1820() const
 {
     return !m_bPrimaryFireTooClose && m_bPrimaryFirePathClear && m_bPrimaryFireAreaClear && !m_bPrimaryFireBlocked;
+}
+
+extern char Vtbl_82081A08[]; // retail 82081A08
+extern char Vtbl_82081A80[]; // retail 82081A80
+extern char Vtbl_82081A88[]; // retail 82081A88
+extern char Vtbl_8208E040[]; // retail 8208E040
+extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable, live)
+extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer node vtable, final)
+extern void sub_8255CF80(void* pThis); // retail 8255CF80 (cScriptHost::~cScriptHost)
+
+// Safe-pointer node destructor as inlined by retail (node: +4 prev, +8 next, +0xC target).
+static __forceinline void UnlinkSafePointerNode(char* pNode)
+{
+    *(char**)pNode = Vtbl_8207B734;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)pNode = Vtbl_820E5958;
+}
+
+// retail 821ED580: cAiTargetInfo destructor body (PROVISIONAL free-function form; symbol name kept so the derived
+// deleting destructors link). Drops the reference count byte of the object at +0xF4 and unlinks the four
+// safe pointers at +0xE4, +0xD4, +0xC4 and +0xB4 before running cScriptHost::~cScriptHost.
+void sub_821ED580(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pRef = *(char**)(p + 0xF4);
+    *(char**)p = Vtbl_82081A08;
+    *(char**)(p + 0x14) = Vtbl_82081A80;
+    *(char**)(p + 0x20) = Vtbl_82081A88;
+    if (pRef != 0)
+        pRef[0xC] = (char)(pRef[0xC] + 0xFF);
+    UnlinkSafePointerNode(p + 0xE4);
+    UnlinkSafePointerNode(p + 0xD4);
+    UnlinkSafePointerNode(p + 0xC4);
+    UnlinkSafePointerNode(p + 0xB4);
+    *(char**)(p + 0x20) = Vtbl_8208E040;
+    sub_8255CF80(p);
 }

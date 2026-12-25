@@ -53,6 +53,18 @@ public:
 public:
     void RegisterDangerousObject();   // retail 82518420 PROVISIONAL name
     unsigned char Unknown82516BD8() const; // retail 82516BD8 PROVISIONAL name: byte at prototype +0x21C
+    unsigned char Unknown82516BE8() const; // retail 82516BE8 PROVISIONAL name: byte at prototype +0x2AC
+    unsigned char Unknown82516BF8() const; // retail 82516BF8 PROVISIONAL name: byte at prototype +0x298
+    bool Unknown82516C08() const;          // retail 82516C08 PROVISIONAL name: true when the int at +0x640 is not 2
+    int Unknown82516C28() const;           // retail 82516C28 PROVISIONAL name: int at +0x670
+    unsigned char Unknown82516C30() const; // retail 82516C30 PROVISIONAL name: byte at prototype +0x29C
+    float Unknown82516C40() const;         // retail 82516C40 PROVISIONAL name: float at prototype +0x2A0
+    const void* Unknown82516C50() const;   // retail 82516C50 PROVISIONAL name: address of the table 82C62D40
+    const void* Unknown82516C60() const;   // retail 82516C60 PROVISIONAL name: address of the table 82C62D64
+    const void* Unknown82516C70() const;   // retail 82516C70 PROVISIONAL name: address of the table 82C62D88
+    const void* Unknown82516CE8() const;   // retail 82516CE8 PROVISIONAL name: address of the table 82C62DAC
+    const void* Unknown82516CF8() const;   // retail 82516CF8 PROVISIONAL name: address of the expose table 82BAD258
+    bool Unknown8251A1A0() const;          // retail 8251A1A0 PROVISIONAL name
     float Unknown82516BC8() const;    // retail 82516BC8 PROVISIONAL name: float at prototype +0x218
     void Unknown82518490();           // retail 82518490 PROVISIONAL name: releases the node kept at +0x670
     int Unknown825188C0();            // retail 825188C0 PROVISIONAL name
@@ -576,7 +588,7 @@ extern char* sub_8298B208(char* pOut, void* pObj);  // retail 8298B208
 extern void sub_82395678(void* pThis);              // retail 82395678, declared only
 extern void sub_82205280(void* pEffect);            // retail 82205280 (SetAsOrphan)
 extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
-extern void sub_824862A8(float fDeltaTime, void* pThis); // retail 824862A8 (cDynamicBody update), declared only
+extern void sub_824862A8(void* pThis, float fDt); // retail 824862A8 (cDynamicBody update), declared only
 
 // retail 825184E8 PROVISIONAL name: per-tick base update. Starts / stops the ambient sound voice (+0x184) according to the squared distance (limit 2500) between this prop's position and the object at 82DE3F3C; plays the 0x22 / 0x23 effect when the prototype (+0x98) has +0x2A4 set; when flag 1 of +0xBB is set and the lookup (8298B208 on virtual 0x260) comes back empty it clears +0x330, runs 82395678 when +0x170 is set, ticks the sub-object at +0x2D0, calls virtual 0x40C and returns early, otherwise it calls the sub-object at +0x638 and clears the byte at +10 of each of the +0x520 pointers at +0x4A0. Finally releases the two effect instances at +0x830 / +0x834 (when idle) and runs the cDynamicBody update.
 void cProp::TickUpdate(float fDeltaTime)
@@ -663,7 +675,7 @@ void cProp::TickUpdate(float fDeltaTime)
             *reinterpret_cast<int*>(pThis + nOff) = 0;
         }
     }
-    sub_824862A8(fDeltaTime, this);
+    sub_824862A8(this, fDeltaTime);
 }
 
 // retail 82518420 PROVISIONAL name: when a danger value is set at +0x644 and virtual 0xC4 agrees, registers this prop with the
@@ -695,6 +707,33 @@ unsigned char cProp::Unknown82516BD8() const
     return *reinterpret_cast<const unsigned char*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x98) + 0x21C);
 }
 
+// retail 82516BE8 (PROVISIONAL name): byte at prototype +0x2AC
+unsigned char cProp::Unknown82516BE8() const
+{
+    return *reinterpret_cast<const unsigned char*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x98) + 0x2AC);
+}
+
+extern char g_ExposeTables_82BAD258[]; // retail 82BAD258 (sExposeTables, defined with the script expose tables)
+
+// retail 82516CF8 (PROVISIONAL name): returns the address of the expose table 82BAD258
+const void* cProp::Unknown82516CF8() const
+{
+    return g_ExposeTables_82BAD258;
+}
+
+// retail 8251A1A0 (PROVISIONAL name): true when the prototype flag (+0x290) is set and the sub-object at +0x494 has its flag at +0x198 set and
+// the one at +0x19A clear, or when the pointer at +0x644 is non-null.
+bool cProp::Unknown8251A1A0() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    const char* q = p + 0x494;
+    bool bFlags = false;
+    const char* pObj = *reinterpret_cast<const char* const*>(q + 0x19C);
+    if ((*reinterpret_cast<const char* const*>(pObj + 0x98))[0x290] != 0)
+        bFlags = (q[0x19A] == 0 && q[0x198] != 0);
+    return bFlags || *reinterpret_cast<const int*>(p + 0x644) != 0;
+}
+
 // retail 82518490 PROVISIONAL name: clears the owner field of the dangerous-object node at +0x670, drops the byte count at +0xC and forgets it.
 void cProp::Unknown82518490()
 {
@@ -708,7 +747,7 @@ void cProp::Unknown82518490()
     *reinterpret_cast<int*>(pThis + 0x670) = 0;
 }
 
-extern int sub_82486A00(void* pThis); // retail 82486A00
+extern bool sub_82486A00(void* pThis); // retail 82486A00
 
 extern float g_f83198488; // retail 83198488 (float constant, 83198300 + 0x188)
 
@@ -961,6 +1000,15 @@ void sub_8251A330(char* pHolder)
     }
 }
 
+// retail 8251A430 (PROVISIONAL free-function form): pHolder = the cAiObstacleHolder sub-object at cProp+0x484. Updates the AI object's
+// extents (when there is one), then activates it.
+void sub_8251A430(char* pHolder)
+{
+    if (*reinterpret_cast<char**>(pHolder + 4) != 0)
+        cDynamicObstacle_UpdateExtents_82160F20(*reinterpret_cast<char**>(pHolder + 4), pHolder - 0x484);
+    reinterpret_cast<cAiObstacleHolder*>(pHolder)->cAiObstacleHolder::Activate();
+}
+
 // retail 8251AC48 PROVISIONAL name: fetches the bounding box via virtual 0x268 and copies min (xyz) / max (xyz) to pOut[0..2] / pOut[4..6]
 void cProp::GetBounds(float* pOut)
 {
@@ -1127,4 +1175,63 @@ int cProp::Unknown82516D08() const
 void* cProp::Unknown8251A328()
 {
     return (char*)this + 0x677;
+}
+
+extern char g_Table_82C62D40[]; // retail 82C62D40
+extern char g_Table_82C62D64[]; // retail 82C62D64
+extern char g_Table_82C62D88[]; // retail 82C62D88
+extern char g_Table_82C62DAC[]; // retail 82C62DAC
+
+// retail 82516BF8 (PROVISIONAL name): byte at prototype +0x298
+unsigned char cProp::Unknown82516BF8() const
+{
+    return *(const unsigned char*)(*(const char**)((const char*)this + 0x98) + 0x298);
+}
+
+// retail 82516C08 (PROVISIONAL name): true when the int at +0x640 is not 2
+bool cProp::Unknown82516C08() const
+{
+    return *(const int*)((const char*)this + 0x640) != 2;
+}
+
+// retail 82516C28 (PROVISIONAL name): int at +0x670
+int cProp::Unknown82516C28() const
+{
+    return *(const int*)((const char*)this + 0x670);
+}
+
+// retail 82516C30 (PROVISIONAL name): byte at prototype +0x29C
+unsigned char cProp::Unknown82516C30() const
+{
+    return *(const unsigned char*)(*(const char**)((const char*)this + 0x98) + 0x29C);
+}
+
+// retail 82516C40 (PROVISIONAL name): float at prototype +0x2A0
+float cProp::Unknown82516C40() const
+{
+    return *(const float*)(*(const char**)((const char*)this + 0x98) + 0x2A0);
+}
+
+// retail 82516C50 (PROVISIONAL name)
+const void* cProp::Unknown82516C50() const
+{
+    return g_Table_82C62D40;
+}
+
+// retail 82516C60 (PROVISIONAL name)
+const void* cProp::Unknown82516C60() const
+{
+    return g_Table_82C62D64;
+}
+
+// retail 82516C70 (PROVISIONAL name)
+const void* cProp::Unknown82516C70() const
+{
+    return g_Table_82C62D88;
+}
+
+// retail 82516CE8 (PROVISIONAL name)
+const void* cProp::Unknown82516CE8() const
+{
+    return g_Table_82C62DAC;
 }

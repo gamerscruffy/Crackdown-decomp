@@ -201,3 +201,15 @@ unsigned char cCar::Unknown82480838() const
 {
     return *(*(const unsigned char**)((const char*)this + 0x11E0) + 0x210);
 }
+
+extern const long long g_ll_82C430D8; // retail 82C430D8 (8-byte constant copied into the +0x4BC table)
+extern void sub_824C7270(void* pThis); // retail 824C7270
+
+// retail 824C2CC0 - PROVISIONAL name: fills the 0x62-entry 8-byte table at +0x4BC with a constant, then tail-calls 824C7270
+void sub_824C2CC0(char* pThis)
+{
+    long long* pDst = (long long*)(pThis + 0x4BC);
+    for (int i = 0x62; i != 0; --i)
+        *pDst++ = g_ll_82C430D8;
+    sub_824C7270(pThis);
+}

@@ -258,7 +258,22 @@ void AI_cPedestrianWanderAgent_AdvanceNode_82197B48(char* pThis)
     AI_cPedestrianWanderAgent_SetTargetNode_82198750(pThis, pNode);
 }
 
-extern char* sub_82199380(void* pNode);
+// retail 82199380 (PROVISIONAL name): resolves a nav node's entity handle (index at *pNode) through the cAiManager entity table; returns the entity only when its type nibble (+4 & 0xF) is 2, else 0.
+char* sub_82199380(void* pNode)
+{
+    if (pNode != 0)
+    {
+        char* pTable = *(char**)(*(char**)(g_pUnknown82DE2368 + 0x158) + 0x50);
+        unsigned int nIdx = *(unsigned int*)pNode;
+        if (*(int*)(pTable + 0x1C) != 0 && nIdx < (unsigned int)((*(int*)(pTable + 0x20) - *(int*)(pTable + 0x1C)) >> 2))
+        {
+            char* pEnt = *(char**)(*(int*)(pTable + 0x1C) + nIdx * 4);
+            if (pEnt != 0 && (*(unsigned int*)(pEnt + 4) & 0xF) == 2)
+                return pEnt;
+        }
+    }
+    return 0;
+}
 extern void sub_82198450(void* pThis, int n);
 extern void sub_821987E0(void* pThis, void* pNode);
 
@@ -305,4 +320,52 @@ void sub_82197DC0(void* pThis)
 const char* cPedestrianWanderAgent_RetName_82196A80(void* pThis)
 {
     return "PedestrianWanderAgent";
+}
+
+extern char* AI_cMoveAgent_Construct_821901D0(char* pThis, int nOwner);
+extern void sub_82213708(void* pThis);            // retail 82213708 (embedded member init, this+0xEC)
+extern void sub_82210020(void* pThis, int nArg);  // retail 82210020 (called on this+0xD0 with 4)
+extern char Vtbl_8207DED8[];
+extern char Vtbl_8207CB08[];
+extern float Glob_820722DC;
+extern float g_f82BAB360;
+
+// retail 82196A90 - PROVISIONAL name: cPedestrianWanderAgent constructor (vtable 8207DED8, cMoveAgent base; node/path state cleared, +0x155..+0x15C flags default on).
+char* AI_cPedestrianWanderAgent_Construct_82196A90(char* pThis, int nOwner)
+{
+    AI_cMoveAgent_Construct_821901D0(pThis, nOwner);
+    *(void**)pThis = Vtbl_8207DED8;
+    char* pList = pThis + 0xD0;
+    *(int*)(pList + 4) = 0;
+    *(int*)(pList + 8) = 0;
+    *(int*)(pList + 0xC) = 0;
+    *(int*)(pThis + 0xE0) = 0;
+    *(int*)(pThis + 0xE4) = 0;
+    *(int*)(pThis + 0xE8) = 0;
+    sub_82213708(pThis + 0xEC);
+    *(int*)(pThis + 0x120) = 0;
+    *(int*)(pThis + 0x124) = 0;
+    *(int*)(pThis + 0x128) = -1;
+    float fZero = Glob_820722DC;
+    *(float*)(pThis + 0x12C) = g_f82BAB360;
+    *(int*)(pThis + 0x130) = 0;
+    *(float*)(pThis + 0x140) = fZero;
+    *(int*)(pThis + 0x138) = 0;
+    *(float*)(pThis + 0x144) = fZero;
+    *(void**)(pThis + 0x134) = Vtbl_8207CB08;
+    *(float*)(pThis + 0x148) = fZero;
+    *(int*)(pThis + 0x150) = 0;
+    *(float*)(pThis + 0x160) = fZero;
+    pThis[0x154] = 0;
+    pThis[0x155] = 1;
+    pThis[0x156] = 1;
+    pThis[0x157] = 1;
+    pThis[0x158] = 1;
+    pThis[0x159] = 1;
+    pThis[0x15A] = 1;
+    pThis[0x15B] = 0;
+    pThis[0x15C] = 1;
+    pThis[0x164] = 1;
+    sub_82210020(pList, 4);
+    return pThis;
 }

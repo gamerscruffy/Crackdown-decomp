@@ -162,7 +162,33 @@ void AI_cCharacterManager_UnRegisterGameObject_8229A1C8(char* pThis, char* pChar
     }
 }
 
-extern void sub_82299D50(void* pThis, void* pObj);  // retail 82299D50
+// retail 82299D50 (PROVISIONAL name): re-buckets a character between the manager's two byte counters (+0x3D14 / +0x3D15) according to the mode byte at +0x3D16: counts it into the new bucket, takes it out of the old one (flag at obj+0x234A) and stores the new bucket flag. Does nothing unless the object's +0x107B or +0x107A byte is zero.
+void sub_82299D50(void* pThis, void* pObj)
+{
+    char* pMgr = (char*)pThis;
+    char* pChr = (char*)pObj;
+    bool bRun = false;
+    if (pChr[0x107B] == 0 || pChr[0x107A] == 0)
+        bRun = true;
+    if (!bRun)
+        return;
+    bool bNew;
+    if ((unsigned char)pMgr[0x3D16] == 1)
+    {
+        bNew = false;
+        pMgr[0x3D14] = (char)(pMgr[0x3D14] + 1);
+    }
+    else
+    {
+        bNew = true;
+        pMgr[0x3D15] = (char)(pMgr[0x3D15] + 1);
+    }
+    if ((unsigned char)pChr[0x234A] == 1)
+        pMgr[0x3D15] = (char)(pMgr[0x3D15] - 1);
+    else
+        pMgr[0x3D14] = (char)(pMgr[0x3D14] - 1);
+    pChr[0x234A] = (char)bNew;
+}
 extern void sub_823C7310(void* pPool, void* pNode); // retail 823C7310 (node free)
 extern char* g_pUnknown82DE2674;                     // retail 82DE2674 (cGameManager instance)
 extern unsigned int g_nUnknown8307107C;              // retail 8307107C (game tick count, bit 0 tested)

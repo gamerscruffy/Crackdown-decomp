@@ -66,6 +66,13 @@ bool cProximityCheckManager::IsTargetInProximity(unsigned int nID)
     return false;
 }
 
+// retail 82173508 (no .pdata)
+void cProximityCheckManager::OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole)
+{
+    ++m_Unknown4A;
+    m_Unknown38 += m_Checks.size();
+}
+
 // retail 82144E00 (no .pdata)
 const Fun_Runtime::cClass& cProximityCheckManager::RetClass() const
 {

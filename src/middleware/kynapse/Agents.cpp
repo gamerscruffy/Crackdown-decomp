@@ -11,7 +11,6 @@ extern "C" void* g_CFleeAgentSubVtbl[]; // retail vtable 8205323C (embedded sub-
 extern "C" void sub_82A09850(void* pOut, void* pState); // todo callee: builds a result from a path-state object (retail 82A09850)
 extern "C" int sub_82A20B98(int nA, int nB); // todo callee (retail 82A20B98)
 extern "C" int sub_82A02E80(int nPos, int nA, int nB, int nC); // todo callee (retail 82A02E80)
-extern "C" void sub_82A0C160(char* pThis, int nFlag); // todo callee (retail 82A0C160)
 extern "C" void sub_82A27CA0(int pObj, int nA); // todo callee (retail 82A27CA0)
 extern "C" void sub_82A27290(int pObj, int nA); // todo callee (retail 82A27290)
 extern "C" void sub_82A03D00(int pObj, void* pOwner); // todo callee (retail 82A03D00)
@@ -32,10 +31,9 @@ extern "C" int sub_82A19468(int nObj, unsigned nKey); // todo callee: lookup of 
 extern "C" int sub_82A1B228(int nObj, unsigned nKey); // todo callee (retail 82A1B228)
 extern "C" int sub_82A15580(int* pTimer, unsigned nKey); // todo callee (retail 82A15580)
 extern "C" int sub_82A16C48(int nObj, unsigned nKey); // todo callee (retail 82A16C48)
-extern "C" int sub_82A13D68(); // todo callee (retail 82A13D68)
+extern void* sub_82A13D68(); // todo callee (retail 82A13D68); C++ linkage + void* return to match def in cAiTimeEstimate.cpp
 extern "C" int sub_82A12900(int nObj, unsigned nName); // todo callee: named lookup (retail 82A12900)
 extern "C" int sub_82A12898(int nObj, unsigned nName); // todo callee (retail 82A12898)
-extern "C" void sub_82A0ADF0(void* pDst, const void* pSrc); // todo callee: copies a 0x5C-byte path-state object, skipping its vtable (retail 82A0ADF0)
 extern "C" bool sub_82A1EAA8(void* pThis, int nArg); // todo callee: agent base init (retail 82A1EAA8)
 extern "C" void sub_82A0A1B8(void* pThis, int nA, int nB); // todo callee (retail 82A0A1B8)
 extern "C" float g_fKynapseNow; // retail DAT_82D1FF14 (current time, seconds)
@@ -44,11 +42,9 @@ extern "C" int sub_82ABD120(const char* a, const char* b); // retail 82ABD120 (s
 extern "C" const char* sub_8290FF18(int nNode); // todo callee: attribute value text (retail 8290FF18)
 extern "C" double sub_82AB8488(const char* s); // retail 82AB8488 (string to double)
 int Linear_82A159C0(int p0, int p1); // retail 82A159C0
-extern "C" void sub_82A0B000(char* pThis, float fSpeed); // todo callee (retail 82A0B000)
 extern "C" bool sub_82A1F2D0(char* pThis, int nNode); // todo callee: agent base property parser (retail 82A1F2D0)
 extern "C" int sub_82A1E460(void* pState, unsigned nKey); // todo callee (retail 82A1E460)
 extern "C" void sub_82A1E478(void* pState, void* pExtra); // todo callee (retail 82A1E478)
-extern "C" float sub_82A0AEC0(char* pThis); // todo callee (retail 82A0AEC0)
 bool Process5F98(int a, int b, int c); // retail 82A05F98
 extern "C" void sub_82A13250(int nObj, int nA, int nB); // todo callee (retail 82A13250)
 extern "C" void sub_82A13468(int nObj, int nA, int nB); // todo callee (retail 82A13468)
@@ -200,12 +196,57 @@ public:
     unsigned char m_Unknown00[0xB8];
 };
 
+// retail 82A0ADF0 - copies a 0x5C-byte path-state object, skipping its vtable
+extern "C" void sub_82A0ADF0(void* pDst, const void* pSrc)
+{
+    char* d = (char*)pDst;
+    const char* sr = (const char*)pSrc;
+    *(int*)(d + 4) = *(const int*)(sr + 4);
+    *(int*)(d + 8) = *(const int*)(sr + 8);
+    *(int*)(d + 0xC) = *(const int*)(sr + 0xC);
+    int* pOut = (int*)(d + 0x10);
+    for (int n = 0x10; n != 0; n--)
+    {
+        *pOut = *(const int*)((const char*)pOut + (sr - d));
+        pOut++;
+    }
+    d[0x58] = sr[0x58];
+    *(int*)(d + 0x50) = *(const int*)(sr + 0x50);
+    *(int*)(d + 0x54) = *(const int*)(sr + 0x54);
+}
+
+// retail 82A0AEC0 - distance between the followed target (+0xC) and the owner's entity (+8 -> +0x14); constant fallback when there is no target
+extern "C" float sub_82A0AEC0(char* pThis)
+{
+    char* pTarget = *(char**)(pThis + 0xC);
+    if (pTarget == 0)
+        return 0.0f;
+    char* pSelf = *(char**)(*(char**)(pThis + 8) + 0x14);
+    float fX = *(float*)(pTarget + 0x30) - *(float*)(pSelf + 0x30);
+    float fY = *(float*)(pTarget + 0x34) - *(float*)(pSelf + 0x34);
+    float fZ = *(float*)(pTarget + 0x38) - *(float*)(pSelf + 0x38);
+    return sqrtf(fX * fX + fY * fY + fZ * fZ);
+}
+
+// retail 82A0B000 - set the follow speed (+0xAC), clamped to the max-speed property record
+extern "C" void sub_82A0B000(char* pThis, float fSpeed)
+{
+    if (fSpeed > 0.0f)
+    {
+        int pRec = sub_82A19468(*(int*)(*(int*)(pThis + 8) + 0x14), 0x82D1D5D8);
+        if (pRec != 0 && fSpeed > *(float*)(pRec + 4))
+            *(float*)(pThis + 0xAC) = *(float*)(pRec + 4);
+        else
+            *(float*)(pThis + 0xAC) = fSpeed;
+    }
+}
+
 // retail 82A0B1B8 (PROVISIONAL name): agent initialiser (the body is the same shape as CFleeAgent's, 82A0C888). Builds a
 // zeroed 0x5C-byte path-state object on the stack (vtable 8207CAEC, entity position at +4) and copies it over +0x44.
 bool CFollowAgent_Init_82A0B1B8(char* pThis, int nArg)
 {
     int* p = (int*)pThis;
-    int nObj = sub_82A13D68();
+    int nObj = (int)sub_82A13D68();
     p[8] = sub_82A12898(nObj, 0x820535F8);
     *(float*)&p[9] = 0.0f;
     *(float*)&p[4] = g_pKynapseTimer != 0 ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
@@ -430,7 +471,7 @@ bool CFollowAgent_Update_82A0BB90(char* pThis)
     if (f[9] < fNow)
     {
         bool bBig = 1.0f < fNow - f[9];
-        int nObj = sub_82A13D68();
+        int nObj = (int)sub_82A13D68();
         bool bSkip = false;
         if (bBig)
             sub_82A13250(nObj, p[8], *(int*)(p[2] + 0x14));
@@ -488,6 +529,10 @@ public:
     static CFleeAgent* Create(void* pParam);
     void SetClampedSpeed90(float fSpeed);
     void ReserveDangerPoints(unsigned nCount, bool bForce);
+    bool Unknown82A0BFF8() const; // retail 82A0BFF8 PROVISIONAL name
+    bool Unknown82A0C030() const; // retail 82A0C030 PROVISIONAL name
+    bool Unknown82A0C070() const; // retail 82A0C070 PROVISIONAL name
+    void Unknown82A0C2E8();       // retail 82A0C2E8 PROVISIONAL name
 
     unsigned char m_Unknown00[0x9C];
 };
@@ -574,6 +619,19 @@ void CFleeAgent::ReserveDangerPoints(unsigned nCount, bool bForce)
     p[0xF] = 0;
 }
 
+// retail 82A0C160 - stop the flee path (+0x2C set) and, unless bKeep, notify the owner
+extern "C" void sub_82A0C160(char* pThis, int nFlag)
+{
+    if (*(int*)(pThis + 0x2C) != 0)
+        sub_82A20C20(*(int*)(pThis + 0x1C));
+    if ((char)nFlag == 0)
+    {
+        int nObj = (int)sub_82A13D68();
+        sub_82A131C8(nObj, *(int*)(pThis + 0x80), *(int*)(*(int*)(pThis + 8) + 0x14));
+    }
+    *(int*)(pThis + 0x2C) = 0;
+}
+
 // retail 82A0C460 (PROVISIONAL name): per-frame search step; returns false when the search could not be started
 // (after resetting through 82A0C160), true otherwise.
 bool CFleeAgent_Process_82A0C460(char* pThis)
@@ -590,7 +648,7 @@ bool CFleeAgent_Process_82A0C460(char* pThis)
         int pObj = sub_82A20B98(p[7], p[0xC]);
         if (pObj == 0)
         {
-            int nObj = sub_82A13D68();
+            int nObj = (int)sub_82A13D68();
             sub_82A133A8(nObj, p[0x20], *(int*)(p[2] + 0x14));
         }
         else
@@ -780,7 +838,7 @@ bool CFleeAgent_Init_82A0C888(char* pThis, int nArg)
         p[9] = sub_82A16C48(nRec, 0x82D2A200);
     }
     p[7] = sub_82A15580(g_pKynapseTimer, 0x82D23DA0);
-    int nObj = sub_82A13D68();
+    int nObj = (int)sub_82A13D68();
     p[0x21] = sub_82A12900(nObj, 0x820536C0);
     p[0x20] = sub_82A12898(nObj, 0x820536A0);
     float fSpeed = 0.0f;
@@ -809,4 +867,77 @@ bool CFleeAgent_Init_82A0C888(char* pThis, int nArg)
         }
     }
     return false;
+}
+
+// retail 82A0BEA8: CFleeAgent destructor body (PROVISIONAL free-function form; symbol name kept so FreeDeletingDtor_82A0C290 links).
+// Releases the owned objects at +0x2C (via 82A20C20), +0x34, +0x38 and +0x44, then resets the embedded sub-object vtable.
+void Dtor_82A0BEA8(void* pThis)
+{
+    int* p = (int*)pThis;
+    *(void***)pThis = g_CFleeAgentVtbl;
+    if (p[0xB] != 0)
+    {
+        if (p[7] != 0)
+        {
+            ((void (*)(int, void*))sub_82A20C20)(p[7], (void*)p[0xB]); // retail passes the object to release in r4 too
+            p[0xB] = 0;
+        }
+    }
+    if (p[0xD] != 0)
+    {
+        g_pKynapseFree((void*)p[0xD]);
+        p[0xD] = 0;
+    }
+    if (p[0xE] != 0)
+        g_pKynapseFree((void*)p[0xE]);
+    if (p[0x11] != 0)
+        g_pKynapseFree((void*)p[0x11]);
+    p[0x1A] = 0x8207CAEC;
+    sub_82A1E988(pThis);
+}
+
+// retail 82A0BFF8 (PROVISIONAL name): false without the object at +0x94; otherwise true when either +0x3C or +0x48 is set.
+bool CFleeAgent::Unknown82A0BFF8() const
+{
+    const int* p = (const int*)this;
+    if (p[0x25] == 0)
+        return false;
+    if (p[0xF] != 0)
+        return true;
+    return p[0x12] != 0;
+}
+
+// retail 82A0C030 (PROVISIONAL name): true when +0x14 and +0x1C are non-null and +0x30 is not -1.
+bool CFleeAgent::Unknown82A0C030() const
+{
+    const int* p = (const int*)this;
+    bool bResult = true;
+    if (p[5] == 0)
+        bResult = false;
+    if (p[7] == 0)
+        bResult = false;
+    if (p[0xC] == -1)
+        bResult = false;
+    return bResult;
+}
+
+// retail 82A0C070 (PROVISIONAL name): true when both ints at +0x80 and +0x84 are not -1.
+bool CFleeAgent::Unknown82A0C070() const
+{
+    const int* p = (const int*)this;
+    bool bResult = true;
+    if (p[0x21] == -1)
+        bResult = false;
+    if (p[0x20] == -1)
+        bResult = false;
+    return bResult;
+}
+
+// retail 82A0C2E8 (PROVISIONAL name): when the byte at +0x20 is clear and +0x1C and +0x2C are set, calls 82A0C160(this, 0); then clears the byte.
+void CFleeAgent::Unknown82A0C2E8()
+{
+    char* p = (char*)this;
+    if (*(unsigned char*)(p + 0x20) == 0 && *(int*)(p + 0x1C) != 0 && *(int*)(p + 0x2C) != 0)
+        sub_82A0C160(p, 0);
+    *(unsigned char*)(p + 0x20) = 0;
 }

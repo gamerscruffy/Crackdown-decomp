@@ -362,3 +362,56 @@ bool cVehicleTrainer::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cVehicleTrainer->IsA(testClass);
 }
+
+// retail 8259A100: cVehicleTrainer destructor body (called by DeletingDtor_8259A098; vtable 820D3858 slot 0). Resets the vtables, unhooks two handlers on the
+// +0x18 sub-object, clears the cString vector at +0x104, unlinks the safe-pointer nodes at +0x470 and +0x414, runs the +0x180 sub-object's base destructor,
+// frees the block at +0x15C, tidies the string at +0x140, destroys the vector and runs the cNonGameBase destructor.
+extern char Vtbl_820D3858[], Vtbl_820D395C[], Vtbl_820D3974[], Vtbl_820D398C[], Vtbl_820D3994[];
+extern char Const_8307100C[], Const_831A4680[];
+extern void* sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (returns pHandler)
+extern void sub_823834D0(void* pVec); // retail 823834D0 (vector<cString>::clear)
+extern void sub_82401690(void* pVec); // retail 82401690 (vector<cString>::~vector)
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (string _Tidy)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock); // cMemoryBlock::Deallocate
+extern void sub_82398E60(void* pThis); // cNonGameBase::~cNonGameBase
+static inline void cVehicleTrainer_UnlinkSafePtr(char* pNode)
+{
+    *(char**)pNode = Vtbl_8207B734;
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)pNode = Vtbl_820E5958;
+}
+void Dtor_8259A100(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)(pThis + 0x00) = Vtbl_820D3858;
+    *(void**)(pThis + 0x18) = Vtbl_820D395C;
+    *(void**)(pThis + 0x20) = Vtbl_820D3974;
+    *(void**)(pThis + 0x34) = Vtbl_820D398C;
+    *(void**)(pThis + 0x40) = Vtbl_820D3994;
+    void* pH = sub_827101E0(pThis + 0x18, Const_8307100C);
+    sub_827101E0(pH, Const_831A4680);
+    char* pVec = pThis + 0x104;
+    sub_823834D0(pVec);
+    cVehicleTrainer_UnlinkSafePtr(pThis + 0x470);
+    *(void**)(pThis + 0x180) = Vtbl_820B7F20;
+    cVehicleTrainer_UnlinkSafePtr(pThis + 0x180 + 0x294);
+    sub_824EA0C0(pThis + 0x180);
+    char* pBuf = pThis + 0x15C;
+    if (*(void**)(pBuf + 4) != 0)
+    {
+        char block[16];
+        sub_82380BC0(block, *(void**)(pBuf + 4), 0);
+        sub_82380C78(block);
+    }
+    *(void**)(pBuf + 4) = 0;
+    *(void**)(pBuf + 8) = 0;
+    *(void**)(pBuf + 12) = 0;
+    sub_8213BFF8(pThis + 0x140, 1, 0);
+    sub_82401690(pVec);
+    sub_82398E60(pThis);
+}

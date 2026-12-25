@@ -95,6 +95,28 @@ void Dtor_8247D5A8(void* pThis)
     sub_82395F48(p);
 }
 
+extern char Vtbl_820AFCB0[]; // retail 820AFCB0
+extern char Vtbl_820AFE90[]; // retail 820AFE90
+extern char Vtbl_820AFEA8[]; // retail 820AFEA8
+extern char Vtbl_820AFEC0[]; // retail 820AFEC0
+extern char Vtbl_820AFEC8[]; // retail 820AFEC8
+
+// retail 8247E198: cCharacterPickup scalar deleting destructor (owner: slot 0 of vtable 820AFCB0, whose slot 11 is cCharacterPickup::RetName).
+// Re-points the object at the cCharacterPickup vtables, runs Dtor_8247D5A8 and frees the object when bit 0 of nFlags is set.
+void* DeletingDtor_8247E198(void* pThis, unsigned int nFlags)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_820AFCB0;
+    *(char**)(p + 0x18) = Vtbl_820AFE90;
+    *(char**)(p + 0x20) = Vtbl_820AFEA8;
+    *(char**)(p + 0x34) = Vtbl_820AFEC0;
+    *(char**)(p + 0x40) = Vtbl_820AFEC8;
+    Dtor_8247D5A8(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}
+
 // retail 8247CE58 (no .pdata)
 const Fun_Runtime::cClass& cCharacterPickup::RetClass() const
 {

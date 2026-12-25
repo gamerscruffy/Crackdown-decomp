@@ -726,3 +726,50 @@ cNonGameBase* cGameManager::SpawnFromPrototype(GOM::cObjectPrototype* pProto, vo
         return sub_82388310(pMem, pProto);
     return 0;
 }
+
+// retail 823885C8: cGameManager destructor body (called by DeletingDtor_82388560 and the subclasses' scalar deleting destructors; vtable 8209FE58 slot 0).
+// Resets the vtables, unhooks seven handlers on the +0x18 sub-object, clears the static vector at 83071088 (element type unknown; ends at 83071090 = begin 8307108C),
+// deletes the object at +0x274, clears the instance pointer and tidies the seven std::wstring members.
+extern char Vtbl_8209FE58[], Vtbl_8209FFD0[], Vtbl_8209FFE8[], Vtbl_820A0000[], Vtbl_820A0008[], Vtbl_820A0020[], Vtbl_820A1B44[];
+extern char Const_831A4678[], Const_831A46A0[], Const_831A4680[], Const_831A4688[], Const_8307101C[], Const_8307103C[], Const_8307106C[];
+extern unsigned g_Vec_8307108C; // retail 8307108C (begin of the static vector)
+extern unsigned g_Vec_83071090; // retail 83071090 (end of the static vector)
+extern void* sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (returns pHandler)
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (wstring _Tidy)
+extern void sub_82398E60(void* pThis); // cNonGameBase::~cNonGameBase
+void Dtor_823885C8(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)(pThis + 0x00) = Vtbl_8209FE58;
+    *(void**)(pThis + 0x18) = Vtbl_8209FFD0;
+    *(void**)(pThis + 0x20) = Vtbl_8209FFE8;
+    *(void**)(pThis + 0x34) = Vtbl_820A0000;
+    *(void**)(pThis + 0x40) = Vtbl_820A0008;
+    *(void**)(pThis + 0x100) = Vtbl_820A0020;
+    void* pH = sub_827101E0(pThis + 0x18, Const_831A4678);
+    pH = sub_827101E0(pH, Const_831A46A0);
+    pH = sub_827101E0(pH, Const_831A4680);
+    pH = sub_827101E0(pH, Const_831A4688);
+    pH = sub_827101E0(pH, Const_8307101C);
+    pH = sub_827101E0(pH, Const_8307103C);
+    sub_827101E0(pH, Const_8307106C);
+    if (g_Vec_83071090 != g_Vec_8307108C)
+        g_Vec_83071090 = g_Vec_8307108C;
+    void** pObj = *(void***)(pThis + 0x274);
+    cGameManager::ms_pInstance = 0;
+    if (pObj != 0)
+    {
+        typedef void (*tDtor)(void*, int);
+        ((tDtor)(*(void***)pObj)[0])(pObj, 1);
+        *(void**)(pThis + 0x274) = 0;
+    }
+    sub_8213BFF8(pThis + 0x1AC, 1, 0);
+    sub_8213BFF8(pThis + 0x190, 1, 0);
+    sub_8213BFF8(pThis + 0x174, 1, 0);
+    sub_8213BFF8(pThis + 0x158, 1, 0);
+    sub_8213BFF8(pThis + 0x13C, 1, 0);
+    sub_8213BFF8(pThis + 0x120, 1, 0);
+    sub_8213BFF8(pThis + 0x104, 1, 0);
+    *(void**)(pThis + 0x100) = Vtbl_820A1B44;
+    sub_82398E60(pThis);
+}

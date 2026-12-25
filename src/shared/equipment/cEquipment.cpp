@@ -51,7 +51,52 @@ extern void sub_82488CD8(void* pThis, const RWS::CAttributePacket& attr); // ret
 extern int sub_825E3E60(void* pObj, const void* pData); // retail 825E3E60
 extern void* g_p82D9D8F0; // retail 82D9D8F0 PROVISIONAL name
 extern wchar_t g_wsz82097A9C[]; // retail 82097A9C PROVISIONAL name (compared with the equipment name)
-extern int sub_82355488(const wchar_t* pName); // retail 82355488 (equipment name to type id)
+extern int cEquipment_RetTypeIdFromName_82355488(const wchar_t* pName);
+
+// retail 82355488 (PROVISIONAL name): maps an equipment display name to its type id; 0x241 when none matches.
+int cEquipment_RetTypeIdFromName_82355488(const wchar_t* pName)
+{
+    if (wcscmp(pName, L"Watson HE99-X 'Firefly'") == 0)
+        return 0x23C;
+    if (wcscmp(pName, L"Watson HE99 'Hotshot'") == 0)
+        return 0x23B;
+    if (wcscmp(pName, L"Harman MP-50") == 0)
+        return 0x232;
+    if (wcscmp(pName, L"Ankram MG-60") == 0)
+        return 0x234;
+    if (wcscmp(pName, L"Harlington HMG-90") == 0)
+        return 0x235;
+    if (wcscmp(pName, L"Bastion S600 'Hawkeye'") == 0)
+        return 0x238;
+    if (wcscmp(pName, L"Bastion SX900 'Longshot'") == 0)
+        return 0x239;
+    if (wcscmp(pName, L"Volk_Revolver") == 0)
+        return 0x231;
+    if (wcscmp(pName, L"Smithson 'Punisher'") == 0)
+        return 0x22F;
+    if (wcscmp(pName, L"Dempsey 190 'Equalizer'") == 0)
+        return 0x236;
+    if (wcscmp(pName, L"Colby Enforcer Pistol") == 0)
+        return 0x22C;
+    if (wcscmp(pName, L"Colby EAR50 Machine Gun") == 0)
+        return 0x22D;
+    if (wcscmp(pName, L"Ishkov 'Diktat'") == 0)
+        return 0x230;
+    if (wcscmp(pName, L"Ankram X80 SMG") == 0)
+        return 0x233;
+    if (wcscmp(pName, L"Dempsey SO-6 'Stub'") == 0)
+        return 0x237;
+    if (wcscmp(pName, L"Shrapnel Grenade") == 0)
+        return 0x23D;
+    if (wcscmp(pName, L"Grenade") == 0)
+        return 0x23E;
+    if (wcscmp(pName, L"Cluster Grenade") == 0)
+        return 0x23F;
+    if (wcscmp(pName, L"Colby Limpet Charge") == 0)
+        return 0x22E;
+    wcscmp(pName, L"EquipName"); // ORIGINAL BUG: result unused
+    return 0x241;
+}
 
 // retail 82355850
 void cEquipment::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -85,7 +130,7 @@ void cEquipment::HandleAttributes(const RWS::CAttributePacket& attr)
             if (wcscmp(pName, g_wsz82097A9C) == 0)
                 *(int*)(p + 0x228) = 0x23A;
             else
-                *(int*)(p + 0x228) = sub_82355488(pName);
+                *(int*)(p + 0x228) = cEquipment_RetTypeIdFromName_82355488(pName);
             break;
         }
         case 4: *(bool*)(p + 0x204) = SwapU32(&cursor.m_pEntry->m_Data) != 0; break;
@@ -284,12 +329,69 @@ int cEquipment::GetCategory() const
     return *reinterpret_cast<const int*>(*reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x98) + 0x208);
 }
 
-extern cNonGameBase* sub_82353978(void* pMem, GOM::cObjectPrototype* pProto); // retail 82353978 (prototype constructor, unmodelled)
+extern void sub_82353978(void* pThis); // retail 82353978 (prototype constructor, unmodelled)
 
 // retail 82352CD0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
 cNonGameBase* cEquipment::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
 {
     if (pMem)
-        return sub_82353978(pMem, pProto);
+        { sub_82353978(pMem); return (cNonGameBase*)pMem; } // def (cWeapon.cpp) takes only pThis and returns void
     return 0;
+}
+
+// retail 82352B50 PROVISIONAL name: float at +0x24 of the object at +0x2A0
+float cEquipment::Unknown82352B50() const
+{
+    return *reinterpret_cast<const float*>(*reinterpret_cast<const unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x2A0) + 0x24);
+}
+
+// retail 82352D48 PROVISIONAL name: float at +0x200
+float cEquipment::Unknown82352D48() const
+{
+    return *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(this) + 0x200);
+}
+
+// retail 82352D50 PROVISIONAL name: int at +0x22C
+int cEquipment::Unknown82352D50() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const unsigned char*>(this) + 0x22C);
+}
+
+// retail 82352D58 PROVISIONAL name: int at +0x230
+int cEquipment::Unknown82352D58() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const unsigned char*>(this) + 0x230);
+}
+
+extern void cDynamicBody_Detach_82485C58(void* pThis); // retail 82485C58 (cDynamicBody.cpp)
+
+// retail 82353FF8 PROVISIONAL name: detaches the body when the object at +0x2A4 exists
+void cEquipment::Unknown82353FF8()
+{
+    if (*reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(this) + 0x2A4))
+        cDynamicBody_Detach_82485C58(this);
+}
+
+// retail 82354060 PROVISIONAL name: address of the sub-object at +0x490
+void* cEquipment::Unknown82354060()
+{
+    return reinterpret_cast<unsigned char*>(this) + 0x490;
+}
+
+
+extern void sub_824894C8(void* pThis, float fArg);
+extern void cDynamicBody_Report_82489718(void* pThis, int unused, int nArg);
+
+// retail 82354AF8 PROVISIONAL name: when the int at +0x4B0 equals 1, forwards to the dynamic-body routine 824894C8
+void cEquipment::Unknown82354AF8(float fArg)
+{
+    if (*(int*)((char*)this + 0x4B0) == 1)
+        sub_824894C8(this, fArg);
+}
+
+// retail 82354B10 PROVISIONAL name: when the int at +0x4B0 equals 1, forwards to cDynamicBody_Report_82489718
+void cEquipment::Unknown82354B10(int nUnused, int nArg)
+{
+    if (*(int*)((char*)this + 0x4B0) == 1)
+        cDynamicBody_Report_82489718(this, nUnused, nArg);
 }

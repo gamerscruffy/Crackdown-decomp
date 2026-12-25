@@ -69,6 +69,32 @@ public:
     void OnFinaleMissionCompleted();                        // retail 823C9F80 PROVISIONAL name: one-shot flag at +0xC5
     bool IsInControl(sFloat3 vPosition) const; // retail 823CA158 (script name)
     bool IsIntroVideoPlayed() const; // retail 823C7D20 (script name; byte at +0x91)
+    // Script accessors (raw offsets; the members past cScriptHost are not modelled).
+    void SetIntelligence(float fIntelligence); // retail 823C7E58: float at +0x34
+    float RetIntelligence() const;             // retail 823C7E60
+    // Script float accessors (raw offsets). Retail bodies are folded with same-shaped getters/setters of other classes.
+    float RetRecruitment() const;                      // retail 825650C0: float at +0x20 (script name)
+    void SetRecruitment(float fValue);                 // retail 82573E98 (script name)
+    float RetTraining() const;                         // retail 823C7E30: float at +0x24 (script name)
+    void SetTraining(float fValue);                    // retail 82573EE0 (script name)
+    float RetVehicleQuality() const;                   // retail 823F7CC8: float at +0x28 (script name)
+    void SetVehicleQuality(float fValue);              // retail 82573EE8 (script name)
+    float RetEquipmentAvailability() const;            // retail 823C7E40: float at +0x2C (script name)
+    void SetEquipmentAvailability(float fValue);       // retail 823C7E38 (script name)
+    float RetDrugAvailability() const;                 // retail 823C7E50: float at +0x30 (script name)
+    void SetDrugAvailability(float fValue);            // retail 823C7E48 (script name)
+    void SetEnforcerIdleDecrementTime(int n);        // retail 823C7E68: word at +0x40
+    void SetEnforcerActiveDecrementTime(int n);      // retail 823C7E70: word at +0x48
+    void SetEnforcerInvulnerableTime(int n);         // retail 823C7E78: word at +0x4C
+    void SetEnforcerIdleDecrementWaitTime(int n);    // retail 823C7E80: word at +0x44
+    unsigned char IsFinaleMissionCompleted() const;  // retail 823C7F40: byte at +0xC5
+    bool IsEnemy(const void* pObject) const;         // retail 823C9EB0 (script name): relationship to the gang at +0x114 of pObject is -1
+    unsigned char GetAllBossesDead() const;          // retail 823CA3E0: byte at +0xC7 once the game state at 82DE27E4+0x304 is 3 or 4
+    unsigned char RetHighestEnforcerLevel() const;   // retail 823CA510: larger of the floats at +0x50 and +0x54
+    void SetUseEnforcerLevelZero(unsigned char b);   // retail 823C7F58: byte at +0x2FA0
+    unsigned char Unknown823C7F38() const;          // retail 823C7F38 PROVISIONAL name: byte at +0xC4
+    unsigned char Unknown823C7F48(int n) const;      // retail 823C7F48 PROVISIONAL name: byte at +0x144+n
+    int Unknown823C7F60() const;                     // retail 823C7F60 PROVISIONAL name: word at +0x58
     const char* Unknown823C7DB8() const; // retail 823C7DB8 PROVISIONAL name: c_str of the std::string at +0x68
     bool Unknown823C9EF8(const void* pObject) const; // retail 823C9EF8 PROVISIONAL name
     unsigned char Unknown823CA4B0(const cGangInfo* pOther) const; // retail 823CA4B0 PROVISIONAL name

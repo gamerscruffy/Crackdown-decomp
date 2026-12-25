@@ -206,7 +206,7 @@ void cVehicleDamageProp::TickUpdate(float fDeltaTime)
     }
 }
 
-extern bool sub_825180A0(void* pThis);
+extern bool sub_825180A0(cProp* pThis);
 // retail 8251ED68: squared half of the smallest bounding box extent, kept at +0x870.
 void sub_8251ED68(void* pThis)
 {
@@ -230,7 +230,7 @@ void sub_8251ED68(void* pThis)
 // retail 8251EE48 (vtable +0x1C)
 bool cVehicleDamageProp::EnterPhysicalState()
 {
-    bool bResult = sub_825180A0(this);
+    bool bResult = sub_825180A0((cProp*)this);
     typedef char* (*tGet)(void* pThis);
     if ((*reinterpret_cast<tGet**>(this))[0x260 / 4](this) != 0)
     {
@@ -243,7 +243,7 @@ bool cVehicleDamageProp::EnterPhysicalState()
     return bResult;
 }
 
-extern int sub_82486A00(void* pThis); // retail 82486A00
+extern bool sub_82486A00(void* pThis); // retail 82486A00
 // retail 8251EEE0 (vtable +0x78) PROVISIONAL name
 int cVehicleDamageProp::QueryNotBlockedByTarget()
 {
@@ -274,13 +274,13 @@ const char* cVehicleDamageProp::RetName() const
     return "cVehicleDamageProp";
 }
 
-extern cNonGameBase* sub_8251DE60(void* pMem, GOM::cObjectPrototype* pProto); // retail 8251DE60 (prototype constructor, unmodelled)
+extern void sub_8251DE60(void* pMem); // retail 8251DE60 (prototype constructor, unmodelled)
 
 // retail 8251CBD0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
 cNonGameBase* cVehicleDamageProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
 {
     if (pMem)
-        return sub_8251DE60(pMem, pProto);
+        { sub_8251DE60(pMem); return (cNonGameBase*)pMem; } // def (above) takes only pMem and returns void
     return 0;
 }
 
@@ -294,4 +294,13 @@ int cVehicleDamageProp::Unknown8251CBF8() const { return *(const int*)((const ch
 int cVehicleDamageProp::Unknown8251EE40() const
 {
     return 3;
+}
+
+// retail 8251E438 - PROVISIONAL name: returns the +0x84C link adjusted by -0x20 (to its owning object), or null when unlinked
+char* sub_8251E438(char* pThis)
+{
+    char* pLink = *(char**)(pThis + 0x84C);
+    if (pLink != 0)
+        return pLink - 0x20;
+    return 0;
 }

@@ -3,6 +3,7 @@
 #define CROOFTOPRACEMISSION_H
 
 #include "ai/missionmanager/cMission.h"
+#include "fundamental/Vector.h"
 
 class cScriptTypeRegistration;
 class cRooftopRaceMission : public cMission
@@ -19,6 +20,9 @@ public:
 
     void InitRace();                                                      // retail 82208908
     void UpdateRace();                                                    // retail 82208E90 PROVISIONAL name (no direct callers: virtual in retail)
+
+    Fun_Runtime::Vec3 RetStartingLinePosition(); // retail 82209488 (script; hidden return pointer)
+    void SetMinimumAgilityLevel(int nLevel) const;                        // retail 8220BEF0 (script name)
 
     unsigned char m_Unknown0D0[0xDC - 0xD0];
     unsigned char m_Unknown0DC[0x180 - 0xDC];

@@ -19,7 +19,7 @@ void* ScriptHostDerivedDeletingDtor_8213ED90(char* pThis, unsigned flags)
     return pThis;
 }
 
-extern void sub_82195B98(void* pThis); // retail 82195B98
+extern void Dtor_82195B98(void* pThis); // retail 82195B98
 
 // retail 821965A8: owner with an embedded script host member at +0x160
 void* ScriptHostOwnerDeletingDtor_821965A8(char* pThis, unsigned flags)
@@ -28,7 +28,7 @@ void* ScriptHostOwnerDeletingDtor_821965A8(char* pThis, unsigned flags)
     *(char**)(pHost + 0x00) = Vtbl_8207BE64;
     *(char**)(pHost + 0x14) = Vtbl_8207BE7C;
     sub_8255CF80(pHost);
-    sub_82195B98(pThis);
+    Dtor_82195B98(pThis);
     if ((flags & 1) && pThis)
     {
         Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
@@ -87,7 +87,7 @@ extern char Vtbl_82096B80[]; // retail 82096B80
 extern char Vtbl_8207C2F0[]; // retail 8207C2F0
 extern char Vtbl_820A805C[]; // retail 820A805C
 extern void sub_82335F90(void* pThis);
-extern void sub_823D8240(void* pThis);
+extern void Dtor_823D8240(void* pThis);
 extern void sub_8244D2C0(void* pThis);
 
 // retail 82335EA8
@@ -110,7 +110,7 @@ void* ScriptHostDerivedDeletingDtor_823DF4D0(char* pThis, unsigned flags)
 {
     *(char**)(pThis + 0x00) = Vtbl_820A805C;
     *(char**)(pThis + 0x14) = Vtbl_8207C2F0;
-    sub_823D8240(pThis + 0x28);
+    Dtor_823D8240(pThis + 0x28);
     sub_8244D2C0(pThis + 0x1C);
     sub_8255CF80(pThis);
     if (flags & 1)

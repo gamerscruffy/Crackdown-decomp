@@ -110,3 +110,23 @@ const char* cRoute::Unknown821BEED8() const
         return *reinterpret_cast<const char* const*>(pStr + 4);
     return reinterpret_cast<const char*>(pStr + 4);
 }
+
+// retail 821A1950: script "RetLooping". Byte at +0x20.
+unsigned char cRoute::RetLooping() const
+{
+    return reinterpret_cast<const unsigned char*>(this)[0x20];
+}
+
+// retail 821E03D0: script "RetNearestNode".
+int cRoute::RetNearestNode(int nArg) const
+{
+    typedef int (*tSlot)(const void*, int);
+    return (*reinterpret_cast<tSlot* const*>(this))[0x40 / 4](this, nArg);
+}
+
+// retail 821E03E8: script "RetSquaredDistanceToNearestNode".
+int cRoute::RetSquaredDistanceToNearestNode(int nArg) const
+{
+    typedef int (*tSlot)(const void*, int);
+    return (*reinterpret_cast<tSlot* const*>(this))[0x44 / 4](this, nArg);
+}

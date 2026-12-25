@@ -104,6 +104,12 @@ cSoundEvent::cSoundEvent(int nType, cScriptHost* pSource, float fVolume)
 {
 }
 
+// retail 821E37A8 (script "RetVolume")
+float cSoundEvent::RetVolume() const
+{
+    return m_fVolume;
+}
+
 // retail 821407C8
 cPainVocalEvent::cPainVocalEvent(cScriptHost* pSource, cGameBase* pAttacker, float fVolume)
     : cSoundEvent(AIE_PAIN_VOCAL, pSource, fVolume),

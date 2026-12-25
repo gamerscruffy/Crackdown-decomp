@@ -1524,12 +1524,12 @@ cGameBase* cCharacterEntityIF::RetNearestObjectOfType(float fRadius, const char*
     return pNearest;
 }
 
-extern void sub_822B6E60(char* pThis);   // retail 822B6E60 (declared only)
+extern void sub_822B6E60(char* p, char* pNew);   // retail 822B6E60 (declared only); NOTE: retail callers pass only r3 (r4 stale), def takes pNew - 0 passed to compile
 
 // retail 8214B7E8 - PROVISIONAL name: run 822B6E60, call virtual 0x14 on the +0x9D4 AI object, then set bit 0x10 and clear bit 0x40 of the linked body's byte +0x234E
 void AI_cCharacterEntityIF_ResetAgent_8214B7E8(char* pThis)
 {
-    sub_822B6E60(pThis);
+    sub_822B6E60(pThis, 0);
     char* pAgent = *(char**)(pThis + 0x9D4);
     ((void(*)(void*))(*(void***)pAgent)[0x14 / 4])(pAgent);
     char* pBody = *(char**)(pThis + 0x124) != 0 ? *(char**)(pThis + 0x124) - 0x20 : 0;
@@ -1590,7 +1590,7 @@ void cCharacterEntityIF::Unknown8214CC08(int nA, int nB)
 // retail 82154610 - PROVISIONAL name: run 822B6E60, then call virtual 0x14 on the +0x9D4 AI object
 void AI_cCharacterEntityIF_ResetAgentCall_82154610(char* pThis)
 {
-    sub_822B6E60(pThis);
+    sub_822B6E60(pThis, 0);
     char* pAgent = *(char**)(pThis + 0x9D4);
     ((void(*)(void*))(*(void***)pAgent)[0x14 / 4])(pAgent);
 }
@@ -1598,7 +1598,7 @@ void AI_cCharacterEntityIF_ResetAgentCall_82154610(char* pThis)
 // retail 82503AC8 - PROVISIONAL name (sibling of 82154610 on a related AI-driven character): run 822B6E60, call virtual 0x14 on the +0x9D4 AI object, then set bit 0x80 of the linked body's byte +0x234E
 void AI_cCharacterEntityIF_ResetAgentSetFlag_82503AC8(char* pThis)
 {
-    sub_822B6E60(pThis);
+    sub_822B6E60(pThis, 0);
     char* pAgent = *(char**)(pThis + 0x9D4);
     ((void(*)(void*))(*(void***)pAgent)[0x14 / 4])(pAgent);
     char* pBody = *(char**)(pThis + 0x124) != 0 ? *(char**)(pThis + 0x124) - 0x20 : 0;
@@ -2248,6 +2248,33 @@ bool cCharacterEntityIF::IsVehicleDriver()
     return (b & 0x10) && (b & 0x08);
 }
 
+extern int sub_822D8FD0(void* pSub, int nPosition); // retail 822D8FD0, declared only
+
+// retail 821EBB20: script "RetEquipmentFromPosition". Tail-calls 822D8FD0 on the +0x1430 sub-object.
+int cCharacterEntityIF::RetEquipmentFromPosition(int nPosition)
+{
+    return sub_822D8FD0(HostObject(this) + 0x1430, nPosition);
+}
+
+// retail 821EBB40: script "RetCurrentSecondaryEquipment".
+int cCharacterEntityIF::RetCurrentSecondaryEquipment()
+{
+    return *reinterpret_cast<int*>(HostObject(this) + 0x1430 + 0x474);
+}
+
+// retail 821EBB60: script "RetInventorySize".
+int cCharacterEntityIF::RetInventorySize()
+{
+    return *reinterpret_cast<int*>(HostObject(this) + 0x15F0 + 0x20);
+}
+
+// retail 821FAC20: script "IsVehiclePassenger". Same byte as IsVehicleDriver: seated (0x10) but not driving (0x08).
+bool cCharacterEntityIF::IsVehiclePassenger()
+{
+    unsigned char b = HostObject(this)[0x1430 + 0x121];
+    return (b & 0x10) && !(b & 0x08);
+}
+
 // retail 8213F3E8: script "RetHeadDirection".
 Fun_Runtime::Vec3* cCharacterEntityIF::RetHeadDirection()
 {
@@ -2812,6 +2839,105 @@ int cCharacterEntityIF::Unknown8213FE00()
     void* pHost = HostObject(this);
     typedef int (*tSlot)(void*);
     return (*reinterpret_cast<tSlot**>(pHost))[0xF8 / 4](pHost);
+}
+
+// retail 8213EE40 PROVISIONAL name (vtable 8207B900 slot 180)
+bool cCharacterEntityIF::Unknown8213EE40() const
+{
+    return *reinterpret_cast<void* const*>(reinterpret_cast<const unsigned char*>(this) + 0x124) != 0;
+}
+
+// retail 8213EE58 PROVISIONAL name: tail-calls host vslot 0xA4
+int cCharacterEntityIF::Unknown8213EE58()
+{
+    void* pHost = HostObject(this);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pHost))[0xA4 / 4](pHost);
+}
+
+// retail 8213EE80 PROVISIONAL name: tail-calls host vslot 0xB4
+int cCharacterEntityIF::Unknown8213EE80()
+{
+    void* pHost = HostObject(this);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pHost))[0xB4 / 4](pHost);
+}
+
+// retail 8213EF00 PROVISIONAL name: tail-calls host vslot 0xBC
+int cCharacterEntityIF::Unknown8213EF00()
+{
+    void* pHost = HostObject(this);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pHost))[0xBC / 4](pHost);
+}
+
+// retail 8213EFA0 PROVISIONAL name: tail-calls host vslot 0xA0
+int cCharacterEntityIF::Unknown8213EFA0()
+{
+    void* pHost = HostObject(this);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pHost))[0xA0 / 4](pHost);
+}
+
+// retail 8213EFC8 PROVISIONAL name: tail-calls host vslot 0x4B0
+int cCharacterEntityIF::Unknown8213EFC8()
+{
+    void* pHost = HostObject(this);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pHost))[0x4B0 / 4](pHost);
+}
+
+// retail 8213EFF0 PROVISIONAL name: tail-calls host vslot 0x4B8
+int cCharacterEntityIF::Unknown8213EFF0()
+{
+    void* pHost = HostObject(this);
+    typedef int (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pHost))[0x4B8 / 4](pHost);
+}
+
+// retail 8213F3D8 PROVISIONAL name
+unsigned char cCharacterEntityIF::Unknown8213F3D8() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x9DD);
+}
+
+// retail 8213F3E0 PROVISIONAL name
+unsigned char cCharacterEntityIF::Unknown8213F3E0() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x9DE);
+}
+
+// retail 82158C88 PROVISIONAL name
+bool cCharacterEntityIF::Unknown82158C88(const void* pObject) const
+{
+    return *reinterpret_cast<const void* const*>(reinterpret_cast<const unsigned char*>(this) + 0x9D4) == pObject;
+}
+
+// retail 821555C8 PROVISIONAL name: empty virtual
+void cCharacterEntityIF::Unknown821555C8()
+{
+}
+
+// retail 821555D0 PROVISIONAL name: clears bit 0 of the byte at +0xBB and forwards to vslot 0x6C of the object at +0xA0
+void cCharacterEntityIF::Unknown821555D0()
+{
+    unsigned char* pThis = reinterpret_cast<unsigned char*>(this);
+    pThis[0xBB] &= 0xFE;
+    void* pObject = *reinterpret_cast<void**>(pThis + 0xA0);
+    if (!pObject)
+        return;
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(pObject))[0x6C / 4](pObject);
+}
+
+// retail 8213EEA8 PROVISIONAL name: calls vslot 0xC of the interface linked at +0x104 (same -0x20/+0x20 null adjustment as HostObject) and returns its by-value result
+Fun_Runtime::Vec3 cCharacterEntityIF::Unknown8213EEA8() const
+{
+    unsigned char* pLink = *reinterpret_cast<unsigned char* const*>(reinterpret_cast<const unsigned char*>(this) + 0x104);
+    unsigned char* pHost = pLink ? pLink - 0x20 : 0;
+    unsigned char* pInterface = pHost + 0x20;
+    typedef Fun_Runtime::Vec3 (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pInterface))[0xC / 4](pInterface);
 }
 
 // retail 8213F040 PROVISIONAL name

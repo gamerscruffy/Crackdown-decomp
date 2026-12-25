@@ -24,13 +24,20 @@ void AI_MD5HexDigest_82AA2B20(const void* pData, unsigned nLen)
     } while (nIdx < 0x10);
 }
 
-extern void sub_82AA9888(const char* pFile, const char* pExpr, int nLine); // assert failure
+extern "C" int raise(int nSignal);
+void sub_82AA9888(const char* pFile, const char* pExpr, int nLine); // assert failure (defined below)
 extern const char Glob_820628C0[]; // ".\zeromem.c"
 extern const char Glob_820628CC[]; // "dst != NULL"
 extern const char Glob_820626E8[], Glob_820626F4[]; // "md != NULL", ".\\md5.c"
 
 // retail 82AA9840 - PROVISIONAL name: wipe roughly nBytes of stack, 0x20 at a time, by recursion
 void AI_MD5_WipeStack_82AA9840(unsigned nBytes);
+
+// retail 82AA9888 - assert failure handler: ignores its arguments and raises signal 0x16 (SIGABRT)
+void sub_82AA9888(const char* pFile, const char* pExpr, int nLine)
+{
+    raise(0x16);
+}
 
 // retail 82AA9890 - zeromem.c: zero nBytes at pDst
 void AI_ZeroMem_82AA9890(unsigned char* pDst, unsigned nBytes)

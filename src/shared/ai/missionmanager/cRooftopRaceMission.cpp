@@ -298,6 +298,24 @@ char* sub_8220C108(char* pObj)
     return 0;
 }
 
+// retail 8220A100 - PROVISIONAL name: dispatches race state nState (0..5) to virtual slots 0x80,0x88,...,0xA8 of the mission
+// (the compiler emitted no range check, so the switch has no default)
+void sub_8220A100(cRooftopRaceMission* pMission, int nState)
+{
+    typedef void (*tVirtual)(void*);
+    tVirtual* pVTable = *reinterpret_cast<tVirtual**>(pMission);
+    switch (nState)
+    {
+    case 0: pVTable[0x80 / 4](pMission); break;
+    case 1: pVTable[0x88 / 4](pMission); break;
+    case 2: pVTable[0x90 / 4](pMission); break;
+    case 3: pVTable[0x98 / 4](pMission); break;
+    case 4: pVTable[0xA0 / 4](pMission); break;
+    case 5: pVTable[0xA8 / 4](pMission); break;
+    default: __assume(0);
+    }
+}
+
 // retail 8220A508: PROVISIONAL name; announce the racing player (HUD message 0x54D with %racingplayer% replaced)
 void RooftopRace_AnnounceRacingPlayer_8220A508(char* pThis)
 {
@@ -1173,7 +1191,17 @@ void RooftopRace_OnPlayerTrigger_8220AC98(char* pThis, char* pPlayer)
 }
 
 extern unsigned sub_82209350(char* pThis); // retail 82209350, declared only (number of checkpoints)
-extern char* sub_821FED60(char* pThis);    // retail 821FED60, declared only (the finish checkpoint)
+
+// retail 821FED60 (follows RetName 821FED50): the finish checkpoint = last element of the checkpoint vector (+0xD8 begin,
+// +0xDC end).
+char* sub_821FED60(char* pThis)
+{
+    char** pBegin = *(char***)(pThis + 0xD8);
+    if (pBegin == 0)
+        return *(char**)((char*)0 - 4); // ORIGINAL BUG: empty vector reads the word before null
+    int nCount = (int)(*(char***)(pThis + 0xDC) - pBegin);
+    return pBegin[nCount - 1];
+}
 
 // retail 8220B018: PROVISIONAL name; the race starts: announce it to the local player, notify the script, drop the
 // local player's old checkpoint icons and mark each racer's next two checkpoints (the finish counts as kind 3).
@@ -1322,6 +1350,16 @@ void Dtor_822087F8(void* pObject)   // name kept to match the extern in Deleting
     static_cast<cMission*>(reinterpret_cast<cBaseMission*>(pThis))->Unknown82201348();
 }
 
+// retail 8220BEF0 (script "SetMinimumAgilityLevel"): stores the byte at +0x150 and in the first checkpoint (the vector at +0xD8).
+// ORIGINAL BUG: an empty checkpoint vector (null begin) is dereferenced.
+void cRooftopRaceMission::SetMinimumAgilityLevel(int nLevel) const
+{
+    char* pThis = const_cast<char*>(reinterpret_cast<const char*>(this));
+    char* pCheckPoint = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0xD8));
+    *reinterpret_cast<unsigned char*>(pThis + 0x150) = static_cast<unsigned char>(nLevel);
+    *reinterpret_cast<unsigned char*>(pCheckPoint + 0x34) = static_cast<unsigned char>(nLevel);
+}
+
 // retail 821FECC0 (no .pdata)
 const Fun_Runtime::cClass& cRooftopRaceMission::RetClass() const
 {
@@ -1338,4 +1376,107 @@ bool cRooftopRaceMission::IsA(const Fun_Runtime::cClass& testClass) const
 const cScriptTypeRegistration* cRooftopRaceMission::RetScriptTypeRegistration() const
 {
     return &ms_ScriptTypeRegistration;
+}
+
+// retail 82209350 - PROVISIONAL name: number of checkpoint entries in the vector at +0xD8/+0xDC (0 when unallocated)
+int RooftopRace_GetCheckPointCount_82209350(char* pThis)
+{
+    if (*(int*)(pThis + 0xD8) == 0)
+        return 0;
+    return (*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2;
+}
+
+// retail 82209D10 - PROVISIONAL name: finds the racer record in the list at +0xE8 whose object (node record +0xC, minus 0x20) is pObject
+char* RooftopRace_FindRacerRecord_82209D10(char* pThis, char* pObject)
+{
+    char* pSentinel = *(char**)(pThis + 0xE8);
+    char* pNode = *(char**)pSentinel;
+    while (pNode != pSentinel)
+    {
+        char* pRecord = *(char**)(pNode + 8);
+        char* pOwner = *(char**)(pRecord + 0xC);
+        if (pOwner != 0)
+            pOwner = pOwner - 0x20;
+        if (pOwner == pObject)
+            return pRecord;
+        pNode = *(char**)pNode;
+    }
+    return 0;
+}
+
+// retail 82209EF0 - PROVISIONAL name: states 2..5 do nothing, any other state defers to cBaseMission::Unknown82200198
+void RooftopRace_StateDispatch_82209EF0(char* pThis)
+{
+    int nState = *(int*)(pThis + 0xD0);
+    if (nState == 5 || nState == 2 || nState == 3 || nState == 4)
+        return;
+    ((cBaseMission*)pThis)->Unknown82200198();
+}
+
+// retail 8220A098 - PROVISIONAL name: true when the request is live (+0x1C == 0) and its checkpoint index (+0x24) is in range and
+// its entry has the same id (+0x3C) as the first checkpoint
+char RooftopRace_IsCheckPointRequestValid_8220A098(char* pThis, char* pRequest)
+{
+    if (pRequest != 0 && *(unsigned char*)(pRequest + 0x1C) == 0)
+    {
+        unsigned int nIndex = *(unsigned int*)(pRequest + 0x24);
+        int* pBegin = *(int**)(pThis + 0xD8);
+        if (pBegin != 0 && nIndex < (unsigned int)((*(int*)(pThis + 0xDC) - (int)pBegin) >> 2))
+        {
+            int nA = *(int*)(((int*)pBegin[nIndex]) + 0x3C / 4);
+            int nB = *(int*)(((int*)pBegin[0]) + 0x3C / 4);
+            return nA == nB;
+        }
+    }
+    return 0;
+}
+
+// retail 8220A230 - PROVISIONAL name: when the racer list at +0xEC is non-empty enter state 2
+void RooftopRace_EnterState2_8220A230(char* pThis)
+{
+    if (*(unsigned int*)(pThis + 0xEC) > 0)
+    {
+        *(int*)(pThis + 0xD0) = 2;
+        sub_8220A100((cRooftopRaceMission*)pThis, 2);
+    }
+}
+
+// retail 82209488: script "RetStartingLinePosition". Position (+0x20) of the first checkpoint object in the vector at +0xD8/+0xDC,
+// or the zero vector when there are none.
+Fun_Runtime::Vec3 cRooftopRaceMission::RetStartingLinePosition()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (*(int*)(pThis + 0xD8) == 0 || ((*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2) == 0)
+        return g_vZero8306F480;
+    char* pFirst = **(char***)(pThis + 0xD8);
+    Fun_Runtime::Vec3 vResult;
+    vResult.m_Vector.x = *(float*)(pFirst + 0x20);
+    vResult.m_Vector.y = *(float*)(pFirst + 0x24);
+    vResult.m_Vector.z = *(float*)(pFirst + 0x28);
+    vResult.m_Vector.w = 1.0f;
+    return vResult;
+}
+
+extern float g_fMissionDefault_82BADDD8; // retail 82BADDD8
+
+// retail 8220A1A8 - PROVISIONAL name: subtracts fDelta from the countdown at +0xF4; when it is not above the limit, sets state 1 at +0xD0 and calls 8220A100(this, 1)
+void sub_8220A1A8(char* pThis, float fDelta)
+{
+    float fTime = *(float*)(pThis + 0xF4) - fDelta;
+    *(float*)(pThis + 0xF4) = fTime;
+    if (fTime > g_fMissionDefault_82BADDD8)
+        return;
+    *(int*)(pThis + 0xD0) = 1;
+    sub_8220A100((cRooftopRaceMission*)pThis, 1);
+}
+
+// retail 8220A5D8 - PROVISIONAL name: as 8220A1A8 but with state 4
+void sub_8220A5D8(char* pThis, float fDelta)
+{
+    float fTime = *(float*)(pThis + 0xF4) - fDelta;
+    *(float*)(pThis + 0xF4) = fTime;
+    if (fTime > g_fMissionDefault_82BADDD8)
+        return;
+    *(int*)(pThis + 0xD0) = 4;
+    sub_8220A100((cRooftopRaceMission*)pThis, 4);
 }

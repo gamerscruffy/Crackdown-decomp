@@ -1,7 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\damage\cVehicleDamageManager.cpp (PARTIAL; class not modeled, members are touched through raw offsets)
 #include "fundamental/Memory.h"
 
-extern char sub_8234E300(int nA, char nB, char nC);           // retail 8234E300, declared only
+char sub_8234E300(int nA, unsigned char nB, unsigned char nC);  // retail 8234E300 (defined below)
 extern void sub_82348AD0(char* pEntry, int nA, bool bFlag);   // retail 82348AD0, declared only
 
 extern char g_aPool_82BAF1C0[];                                // retail 82BAF1C0 (damage entry pool: +4 capacity, +8 used, +0xC cursor, +0x14 slot array)
@@ -47,6 +47,55 @@ int VehicleDamageManager_AddEntry_82348458(char* pThis, unsigned char nKind, int
 extern int g_nUnknown_82DE2708;                                // retail 82DE2708 (index into the 0x340-byte records at (this+4)->+0x170)
 int VehicleDamageManager_AddEntry_82348458(char* pThis, unsigned char nKind, int nA, int nB, unsigned char nC);
 
+// retail 8234E300 (PROVISIONAL name): walks up a chain of damage-zone records. Each record (0x340 bytes per 82DE2708 index, from the base at nA) owns the zone indices [+0x330, +0x330 + +0x331); the zone pointer for an index is at +0x10 + 0xE0 + 4 * (idx - +0x330), and its parent zone index comes from the definition table. Climbs while the index stays inside the range and differs from nC; returns 1 when the final index is still in range.
+struct tDmgZoneRef
+{
+    int pBase;
+    unsigned char nIdx;
+};
+
+char sub_8234E300(int nA, unsigned char nB, unsigned char nC)
+{
+    tDmgZoneRef cur;
+    cur.pBase = nA;
+    cur.nIdx = nB;
+    for (;;)
+    {
+        bool bIn;
+        if (cur.pBase == 0)
+        {
+            bIn = false;
+        }
+        else
+        {
+            char* pRec = (char*)cur.pBase + g_nUnknown_82DE2708 * 0x340;
+            unsigned char nLo = (unsigned char)pRec[0x330];
+            if (cur.nIdx < nLo)
+                bIn = false;
+            else
+                bIn = (int)(cur.nIdx - nLo) < (int)(unsigned char)pRec[0x331];
+        }
+        // ORIGINAL BUG: cur.pBase never changes, so the pBase != nA half of this test is always false
+        if (!bIn || !(cur.pBase != nA || cur.nIdx != nC))
+            break;
+        char* pRec = (char*)cur.pBase + g_nUnknown_82DE2708 * 0x340;
+        unsigned int u = cur.nIdx - (unsigned char)pRec[0x330];
+        int pZone;
+        if (u < (unsigned char)pRec[0x331])
+            pZone = *(int*)(pRec + 0x10 + (u + 0x38) * 4);
+        else
+            pZone = 0;
+        cur.nIdx = *(unsigned char*)(*(int*)(*(int*)(*(int*)(pZone + 0x54) + 0x310) + 0x24) + *(unsigned char*)(pZone + 0x5C) * 0x70 + 0x69);
+    }
+    if (cur.pBase == 0)
+        return 0;
+    char* pRec = (char*)cur.pBase + g_nUnknown_82DE2708 * 0x340;
+    unsigned char nLo = (unsigned char)pRec[0x330];
+    if (cur.nIdx < nLo)
+        return 0;
+    return (int)(cur.nIdx - nLo) < (int)(unsigned char)pRec[0x331];
+}
+
 // retail 82348358 - PROVISIONAL name: finds the 0x70-byte record (array +0x24, count +0x20 of the definition at record[+0x320]) whose +0x64 equals (*pArg)->+0x40, records the end of this manager's entry list at pArg+8, zeroes pArg+0xC, then walks the record chain (next index byte +0x6B, start byte +0x6A, 0xFF ends) adding an entry (82348458, nB = pArg) for each record whose +0x6C is 1 and counting them in pArg+0xC.
 void VehicleDamageManager_BuildEntryChain_82348358(char* pThis, char* pArg)
 {
@@ -85,7 +134,7 @@ void VehicleDamageManager_BuildEntryChain_82348358(char* pThis, char* pArg)
 }
 
 extern float sub_823A3620(char* pObj, unsigned int nId);  // retail 823A3620, declared only
-extern void sub_823A0580(char* pBlock, float fValue);     // retail 823A0580, declared only
+extern void sub_823A0580(float fWeight, char* pBlock, unsigned int nHash);     // retail 823A0580, declared only
 extern int sub_823A0430(unsigned int nId);                // retail 823A0430, declared only
 extern int g_n82DE2708;                                   // retail 82DE2708
 
@@ -310,7 +359,7 @@ void sub_82348138(char* pThis, char* pEntry, int nFlag)
     else
     {
         if (pBlock[0x331] != 0)
-            sub_823A0580(pBlock + 0x10, fStrength);
+            sub_823A0580(fStrength, pBlock + 0x10, 0); // def order (float, block, hash); retail caller passes no hash
         *(unsigned int*)(pObj + 0x6B8) |= 0x10;
     }
 done:

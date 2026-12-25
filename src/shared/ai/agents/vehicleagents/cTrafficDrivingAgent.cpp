@@ -63,3 +63,29 @@ const char* cTrafficDrivingAgent_RetName_821A1958(void* pThis)
 {
     return "TrafficDrivingAgent";
 }
+
+extern unsigned char* g_pUnknown82DE2368; // retail 82DE2368
+extern void* sub_821BA3D0(void* pArg, void* pTarget);    // retail 821BA3D0
+extern void* sub_821B0378(void* pThis, void* pEntry);    // retail 821B0378
+
+// retail 821AC4E8 (no .pdata) - PROVISIONAL name: forwards (+0x84) and the object at (+0x80), adjusted by -0x20 (or null), to 821BA3D0.
+void* cTrafficDrivingAgent_Forward_821AC4E8(char* pThis)
+{
+    char* p = *(char**)(pThis + 0x80);
+    return sub_821BA3D0(*(void**)(pThis + 0x84), p ? p - 0x20 : 0);
+}
+
+// retail 821B0C10 (no .pdata) - PROVISIONAL name: looks up entry nIndex (8-byte entries, first word -1 = unused) in a table reached through
+// the global 82DE2368 (+0x158 -> +0x50 -> +0x0) and forwards the entry (or null) to 821B0378.
+void* cTrafficDrivingAgent_LookupAndForward_821B0C10(void* pThis, unsigned int nIndex)
+{
+    char* pTable = **(char***)(*(char**)(g_pUnknown82DE2368 + 0x158) + 0x50);
+    char* pEntry = 0;
+    if (nIndex < *(unsigned int*)(pTable + 0x28))
+    {
+        pEntry = *(char**)(pTable + 0x34) + nIndex * 8;
+        if (*(int*)pEntry == -1)
+            pEntry = 0;
+    }
+    return sub_821B0378(pThis, pEntry);
+}

@@ -21,9 +21,14 @@ class cBossInfo : public cScriptHost
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 823CADC8
+    const Fun_Runtime::cClass& RetClass() const; // retail 823C7BB0 (non-virtual here)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823C7BC0 (non-virtual here)
+    const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 823C7C30 (no .pdata; PROVISIONAL slot, returns &82C4323C; non-virtual here)
     explicit cBossInfo(int nIndex); // retail 823CB2A8 (PROVISIONAL arg name)
     virtual ~cBossInfo(); // retail deleting dtor 823CB420
     void OnGuardAlerted(class cGameBase* pAttacker, class cAiPlayer* pGuard); // retail 823CB908, declared only
+    void OnAlerted(class cGameBase* pAttacker, class cAiPlayer* pGuard); // retail 823CB900 (script "OnAlerted"; tail-calls OnGuardAlerted)
+    char IsDead(); // retail 824F2E38 (script "IsDead")
     void StartDeathCeremony(); // retail 823CBDC0 PROVISIONAL name (posts AIE_BOSS_DEATH_CEREMONY events and HUD messages)
     void MarkAlerted(); // retail 823CB840 PROVISIONAL name: first call sets m_bUnknown90, flags this boss in both players' +0x1DC objects and calls 82672DD8(singleton 82691308, 2)
     unsigned char m_Unknown1C[0x20 - 0x1C];

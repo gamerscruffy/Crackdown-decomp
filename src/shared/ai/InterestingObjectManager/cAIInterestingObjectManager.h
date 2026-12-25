@@ -31,6 +31,10 @@ class cAIInterestingObjectManager : public cScriptHost
 {
 public:
     static cAIInterestingObjectManager* ms_pInstance; // retail 82DE23BC (PROVISIONAL name)
+    static cAIInterestingObjectManager* RetInterestingObjectManager(); // retail 82144E90 (script)
+
+    void SetMaxDynamicObjectsOfType(int nType, int nMax);      // retail 821FB870 (script)
+    int RetMaxDynamicObjectsOfType(int nType) const;           // retail 821FB9A8 (script)
 
     // Inlined into the cDynamicInterestingObject constructor (PROVISIONAL name).
     unsigned short NewDynamicID() { return ++m_nLastDynamicID; }

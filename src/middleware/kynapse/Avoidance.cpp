@@ -130,3 +130,18 @@ CGapManager* CGapManager::Create()
 {
     return new CGapManager();
 }
+
+// retail 82A3FD38: CGapManager destructor body (PROVISIONAL free-function form; symbol name kept so FreeDeletingDtor_82A3FE28 links).
+// Deletes the object at +4 through its vtable slot 0 (deleting destructor, flag 1) and installs the base vtable 8207CAEC.
+void Dtor_82A3FD38(void* pThis)
+{
+    int* p = (int*)pThis;
+    *(unsigned*)pThis = 0x820551B4;
+    if (p[1] != 0)
+    {
+        void* pObj = (void*)p[1];
+        ((void* (*)(void*, int))(*(void***)pObj)[0])(pObj, 1);
+        p[1] = 0;
+    }
+    *(unsigned*)pThis = 0x8207CAEC;
+}

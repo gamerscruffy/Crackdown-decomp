@@ -116,6 +116,32 @@ void cCharacterProfile::HandleAttributes(const RWS::CAttributePacket& attr) // r
     }
 }
 
+extern char Vtbl_8208A940[]; extern char Vtbl_8208AA44[]; extern char Vtbl_8208AA5C[]; extern char Vtbl_820A15F4[]; extern char Vtbl_8208AA74[];
+extern void* sub_827101E0(void* p, const void* pArg); // retail 827101E0
+extern void sub_82710028(void* pId); // retail 82710028 (releases an event id)
+extern void sub_8213BFF8(void* pStr, int, int); // retail 8213BFF8 (std::wstring::_Tidy)
+extern void sub_82398E60(void* p); // retail 82398E60 (cNonGameBase::~cNonGameBase)
+
+// retail 822C19F8: cCharacterProfile scalar deleting destructor (owner: slot 0 of vtable 8208A940, slot 11 is cCharacterProfile::RetName).
+// Re-points the vtables, unlinks the handler at +0x18 from the event id at +0x28C, releases the id, frees the string at +0x270,
+// runs the cNonGameBase destructor and frees the object when bit 0 of nFlags is set.
+void* DeletingDtor_822C19F8(void* pThis, unsigned int nFlags)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_8208A940;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_8208AA44;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_8208AA5C;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_820A15F4;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_8208AA74;
+    sub_827101E0(p + 0x18, p + 0x28C);
+    sub_82710028(p + 0x28C);
+    sub_8213BFF8(p + 0x270, 1, 0);
+    sub_82398E60(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}
+
 // retail 822C3040 (no .pdata): if *pQuery equals the id at +0x274, stores the base object (this-0x18) into pQuery[1]
 void cCharacterProfile_MatchId_822C3040(char* pThis, int* pQuery)
 {

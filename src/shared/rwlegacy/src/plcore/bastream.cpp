@@ -40,7 +40,42 @@ static unsigned int RwStreamReadChunkHeader(RwStream* pStream, unsigned int* pTy
     return 1;
 }
 
-extern int sub_8254A370(RwChunkHeaderInfo* pInfo); // retail 8254A370, declared only (isComplex query)
+// retail 8254A370 (PROVISIONAL name): isComplex query - true for the chunk types that contain nested chunks.
+int sub_8254A370(RwChunkHeaderInfo* pInfo)
+{
+    switch (pInfo->type)
+    {
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 0xB:
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x12:
+    case 0x14:
+    case 0x1A:
+        return 1;
+    case 1:
+    default:
+        return 0;
+    }
+}
+
+// retail 8254A580 (PROVISIONAL name): out-of-line RwMemNative32 - byte-swaps nSize / 4 32-bit words in place
+void sub_8254A580(void* pMem, unsigned int nSize)
+{
+    unsigned int* pWords = (unsigned int*)pMem;
+    for (unsigned int n = nSize >> 2; n != 0; --n)
+    {
+        unsigned int x = *pWords;
+        *pWords = (x >> 24) | ((x >> 8) & 0xFF00) | ((x << 8) & 0xFF0000) | (x << 24);
+        ++pWords;
+    }
+}
 
 // retail 8254A688
 RwStream* RwStreamReadInt16(RwStream* pStream, void* pBuffer, unsigned int nSize)

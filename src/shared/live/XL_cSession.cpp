@@ -38,7 +38,31 @@ extern char Vtbl_820ACFA0[];
 extern char Vtbl_820ACFB8[];
 extern char Vtbl_820ACFB0[];
 bool g_bUnknown82DE2927 = false; // retail 82DE2927 PROVISIONAL name
-extern bool sub_8241EC28(const char* pOther, const void* pElement); // membership test
+// retail 8241EB28 - PROVISIONAL: two live objects refer to the same 64-bit id (+0x08)
+char sub_8241EB28(char* pElem, void* pValue)
+{
+    if (*(__int64*)(pElem + 8) == *(__int64*)((char*)pValue + 8))
+        return 1;
+    return 0;
+}
+
+// retail 8241EC28 - PROVISIONAL: membership test; walk the ring buffer of element pointers (map +8, capacity +0xC, head +0x10, count +0x14)
+bool sub_8241EC28(const char* pOther, const void* pElement)
+{
+    bool bFound = false;
+    unsigned nIdx = *(unsigned*)(pOther + 0x10);
+    unsigned nEnd = *(unsigned*)(pOther + 0x14) + nIdx;
+    for (; nIdx != nEnd; nIdx++)
+    {
+        unsigned nSlot = nIdx;
+        if (*(unsigned*)(pOther + 0xC) <= nIdx)
+            nSlot = nIdx - *(unsigned*)(pOther + 0xC);
+        char* pItem = *(char**)(*(char**)(pOther + 8) + nSlot * 4);
+        if (*(__int64*)(pItem + 8) == *(__int64*)((const char*)pElement + 8))
+            bFound = true;
+    }
+    return bFound;
+}
 extern void sub_82570F68(void** ppNode); // tree iterator increment
 extern char Vtbl_820ACE38[];
 extern char Vtbl_820ACE40[];

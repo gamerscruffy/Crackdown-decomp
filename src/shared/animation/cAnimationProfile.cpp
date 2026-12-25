@@ -311,3 +311,9 @@ bool cAnimationProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAnimationProfile->IsA(testClass);
 }
+
+// retail 82214CD0 (vtable 82084A2C slot 4, PROVISIONAL name): matches the chunk type names "AEV" / "rwID_ANIMEVENTS".
+bool cAnimationProfile::Unknown82214CD0(const char* pType) const
+{
+    return strcmp(pType, "AEV") == 0 || strcmp(pType, "rwID_ANIMEVENTS") == 0;
+}

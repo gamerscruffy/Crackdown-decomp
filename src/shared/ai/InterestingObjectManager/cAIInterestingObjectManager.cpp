@@ -4,6 +4,73 @@
 
 cAIInterestingObjectManager* cAIInterestingObjectManager::ms_pInstance; // retail 82DE23BC
 
+// retail 82144E90, script "RetInterestingObjectManager" (static getter registered in exposure 821FB1A8).
+cAIInterestingObjectManager* cAIInterestingObjectManager::RetInterestingObjectManager()
+{
+    return ms_pInstance;
+}
+
+extern unsigned char* sub_821FDE48(unsigned char* pBucket); // retail 821FDE48: allocates a node from the bucket's pool (null on failure)
+
+// The per-type limits live in a hash map embedded at this+0x250 (unmodelled): mask at +0x964, 20-byte buckets from +0x828
+// (list head at +0). Node: +4 next, +8 key, +0x10 16-bit key, +0x14 value pair. Key is the type truncated to 16 bits.
+static unsigned char* FindLimitNode(unsigned char* pMap, unsigned int nKey)
+{
+    unsigned int nHash = *(unsigned int*)(pMap + 0x964) & nKey;
+    unsigned char* pNode = *(unsigned char**)(pMap + 0x828 + nHash * 20);
+    while (pNode)
+    {
+        if (*(unsigned int*)(pNode + 8) == nKey && *(unsigned short*)(pNode + 0x10) == nKey)
+            return pNode;
+        pNode = *(unsigned char**)(pNode + 4);
+    }
+    return 0;
+}
+
+// retail 821FB870, script "SetMaxDynamicObjectsOfType": find-or-insert the limit record for the type (the retail code
+// searches twice, as the insert is an inlined find-or-add).
+void cAIInterestingObjectManager::SetMaxDynamicObjectsOfType(int nType, int nMax)
+{
+    unsigned char* pMap = reinterpret_cast<unsigned char*>(this) + 0x250;
+    unsigned int nKey = (unsigned short)nType;
+    unsigned char* pNode = FindLimitNode(pMap, nKey);
+    if (pNode)
+    {
+        // ORIGINAL BUG?: the value is written at +0x14 although RetMaxDynamicObjectsOfType reads +0x18 (inserts write +0x18).
+        *(int*)(pNode + 0x14) = nMax;
+        return;
+    }
+    int aValue[2];
+    aValue[0] = 0;
+    aValue[1] = nMax;
+    nKey = (unsigned short)nKey;
+    pNode = FindLimitNode(pMap, nKey);
+    if (pNode)
+    {
+        *(long long*)(pNode + 0x14) = *(long long*)aValue;
+        return;
+    }
+    unsigned int nHash = *(unsigned int*)(pMap + 0x964) & nKey;
+    unsigned char* pNew = sub_821FDE48(pMap + (nHash + 0x68) * 20);
+    if (pNew)
+    {
+        *(unsigned int*)(pNew + 0) = nKey;
+        *(unsigned int*)(pNew + 4) = nHash;
+        *(unsigned short*)(pNew + 8) = (unsigned short)nType;
+        *(long long*)(pNew + 0xC) = *(long long*)aValue;
+    }
+}
+
+// retail 821FB9A8, script "RetMaxDynamicObjectsOfType": -1 if no limit was set for the type.
+int cAIInterestingObjectManager::RetMaxDynamicObjectsOfType(int nType) const
+{
+    unsigned char* pNode = FindLimitNode(const_cast<unsigned char*>(reinterpret_cast<const unsigned char*>(this)) + 0x250,
+                                         (unsigned short)nType);
+    if (!pNode)
+        return -1;
+    return *(int*)(pNode + 0x18);
+}
+
 #include "script/cExposeObject.h"
 
 // PROVISIONAL class name and owner file (address 821FC228 follows this file's 821FBxxx functions): the exposed enum

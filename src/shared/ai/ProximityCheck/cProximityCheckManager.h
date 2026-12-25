@@ -31,6 +31,9 @@ public:
     static void DeleteProximityCheck(unsigned int nID);                                            // retail 821733C0
     static bool IsTargetInProximity(unsigned int nID);                                             // retail 82173490
 
+    // cNetRoleObject +0x0C retail 82173508 (no .pdata): bumps the net counter at +0x4A and adds the check count to the double at +0x38.
+    virtual void OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole);
+
     // Memory type not checked yet.
     typedef std::vector<cProximityCheck, Fun_Runtime::cAllocator<cProximityCheck, eMem_Default_STL> > cCheckVector;
 

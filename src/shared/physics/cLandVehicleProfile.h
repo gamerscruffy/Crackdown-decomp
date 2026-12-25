@@ -22,6 +22,7 @@ public:
     void HandleMiscAttributes(int nType, RWS::CAttributeCursor& cursor); // PROVISIONAL name, retail 824AFC00
     void HandleWheelAttributes(int nType, RWS::CAttributeCursor& cursor); // PROVISIONAL name, retail 824AEC08
     void HandleBrakeAttributes(int nType, RWS::CAttributeCursor& cursor); // retail 824AD920
+    float Unknown824804B8() const; // PROVISIONAL name, retail 824804B8
     void Unknown824B0798(); // PROVISIONAL name, retail 824B0798: clears the bytes at +0x79C/+0x79D
 };
 

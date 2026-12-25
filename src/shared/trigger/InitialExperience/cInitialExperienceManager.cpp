@@ -8,6 +8,8 @@ public:
     // Inlined into the static initialiser retail 82B3BEC8, which stores the result in
     // g_pClass_cInitialExperienceManager (PROVISIONAL name). Builds the class descriptor on first use: class ID 1865, size 0x18.
     static Fun_Runtime::cClass* StaticCreateClass();
+    const Fun_Runtime::cClass& RetClass() const; // retail 8258C018 (non-virtual here: the vtable is unmodelled)
+    bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8258C028 (non-virtual here)
 };
 
 __forceinline Fun_Runtime::cClass* cInitialExperienceManager::StaticCreateClass()
@@ -18,3 +20,15 @@ __forceinline Fun_Runtime::cClass* cInitialExperienceManager::StaticCreateClass(
 }
 
 Fun_Runtime::cClass* g_pClass_cInitialExperienceManager = cInitialExperienceManager::StaticCreateClass();
+
+// retail 8258C018 (no .pdata)
+const Fun_Runtime::cClass& cInitialExperienceManager::RetClass() const
+{
+    return *g_pClass_cInitialExperienceManager;
+}
+
+// retail 8258C028 (no .pdata)
+bool cInitialExperienceManager::IsA(const Fun_Runtime::cClass& testClass) const
+{
+    return g_pClass_cInitialExperienceManager->IsA(testClass);
+}

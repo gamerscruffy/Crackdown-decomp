@@ -52,6 +52,10 @@ public:
     bool IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, sFloat3 vFrom, sFloat3 vTarget); // retail 824876E0
     virtual bool IsTargetBlocked(cGameBase* pOwner, cGameBase* pTarget, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTarget,
                                  Fun_Runtime::Vec3& vHit, int& nHit, char& nSurface); // +0x3C0
+    bool Unknown82488468() const; // retail 82488468 PROVISIONAL name: int at +0x344 > 1
+    int Unknown82488488() const; // retail 82488488 PROVISIONAL name: reads the int at +0x344
+    float Unknown824889B8() const; // retail 824889B8 PROVISIONAL name: reads the float at +0x318
+    bool Unknown82488B08() const; // retail 82488B08 PROVISIONAL name: tests the object at +0x2A4
 public:
     Fun_Runtime::RetVal Term(); // retail 822B8A70
     Fun_Runtime::RetVal TermForReuse(); // retail 822B8AE0

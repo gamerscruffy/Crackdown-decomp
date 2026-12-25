@@ -37,13 +37,13 @@ extern void sub_82AB9DE0(void* pDst, const void* pSrc, int nCount); // retail 82
 extern void sub_82465478(int* pRetOut, void* pComm, int nType, int nMsgId, void* pMessage, int nSize); // cNetComm::SendMessageTo, retail 82465478
 extern int g_nSessionFailed_82C62588;    // DAT_82C62588
 extern void sub_823C4FD8(void* pMgr);   // retail 823C4FD8 (= cGameSessionManager_RunCallbacks, called with the manager in r3), declared only
-extern void sub_823C5888(void* pMgr, void* pPlayer); // retail 823C5888, declared only
+extern void sub_823C5888(void* pMgr, char* pPlayer); // retail 823C5888 (defined in cGameSessionManager.cpp)
 extern void sub_82463AE8(char* pThis);   // retail 82463AE8 (cNetBase.cpp), declared only
 extern int g_nSessionFlag_82DE3EA8;     // DAT_82DE3EA8
 extern int sub_82AB9D98(const void* pA, const void* pB); // retail 82AB9D98 (wide strcmp), declared only
 extern char* g_pSessionComm_82DE3EA0;  // DAT_82DE3EA0
 extern char* g_pSessionList_82D98EFC;  // DAT_82D98EFC
-extern int* sub_824637D8(void* pRetOut); // retail 824637D8, declared only
+extern int* sub_824637D8(void* pRetOut); // retail 824637D8, declared only; NOTE: DISAGREES with def in cNetProp.cpp (void(pRetOut,pThis)) - callers use return value; unresolved, see externaudit report
 static const char s_cNetPlayerSession_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\networkgamemechanics\\cNetPlayerSession.cpp";
 extern void* cPlayerSession_Construct(char* pThis);   // retail 823C5AB0, declared only
 extern void cPlayerSession_InitMembers(char* pThis);  // retail 823C5C28, declared only
@@ -176,7 +176,7 @@ extern const char g_sFile_820AE180[];                          // retail 820AE18
 extern const char g_vtbl_820AE2D8[];                           // retail 820AE2D8
 extern const char g_vtbl_820AE210[];                           // retail 820AE210
 extern const unsigned char g_vDefault_8306F480[16];            // retail 8306F480 (default vector)
-extern int sub_822A30D8(void* pObj);                          // retail 822A30D8, declared only
+extern void* sub_822A30D8(char* p);                          // retail 822A30D8, declared only
 extern void cNetPlayerSession_BuildMoveRecord_82472588(char* pThis, unsigned char* pRecord);
 extern int sub_824671A0(void* pComm);                      // retail 824671A0 (comm time), declared only
 
@@ -209,7 +209,7 @@ void cNetPlayerSession_SendLinkRecord_82473F58(char* pThis, char* pArg, unsigned
     }
 }
 
-extern void sub_8231FEF0(void* pProc, void* pText, char* pTarget, int nUniqueID, int nFlag1, int nFlag2); // retail 8231FEF0, declared only
+namespace Cmd { extern bool sub_8231FEF0(cCommandProcessor* pProcessor, const wchar_t* pLine, int a3, int a4, int a5, int a6); } // retail 8231FEF0, declared only
 
 // 82470BA8 - PROVISIONAL name: looks up the player object by unique id and, when the command processor exists, feeds it pText with the player's console target (+0xAB8).
 void cNetPlayerSession_ExecuteCommandForPlayer_82470BA8(char* pThis, int nUniqueID, void* pText)
@@ -217,7 +217,7 @@ void cNetPlayerSession_ExecuteCommandForPlayer_82470BA8(char* pThis, int nUnique
     char* pObj = sub_82391680(nUniqueID, g_pClass_cPlayer);
     if (pObj != 0) {
         if (Cmd::g_pCommandProcessor != 0) {
-            sub_8231FEF0(Cmd::g_pCommandProcessor, pText, pObj + 0xAB8, nUniqueID, 1, 1);
+            Cmd::sub_8231FEF0(Cmd::g_pCommandProcessor, (const wchar_t*)pText, (int)(pObj + 0xAB8), nUniqueID, 1, 1);
         }
     }
 }
@@ -1589,6 +1589,7 @@ Fun_Runtime::RetVal* cNetPlayerSession_SendInfoRecord_82477FC0(Fun_Runtime::RetV
 }
 
 #include <math.h>
+namespace Cmd { class cCommandProcessor; }
 extern float g_f82BAAE94;
 extern float g_f82BAAEB4; // 2*pi
 

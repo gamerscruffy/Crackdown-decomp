@@ -121,6 +121,7 @@ class XUIFE_cGameDynamicEntity : public cGameBase
 public:
     virtual bool EnterPhysicalState(); // +0x1C retail 82614228
     virtual void TermClump(); // +0x108 retail 826141A0
+    void Unknown82614298(); // retail 82614298 PROVISIONAL name (non-virtual here: slot unevidenced)
     const Fun_Runtime::cClass& RetClass() const; // retail 8260FF10 (non-virtual here: slot unevidenced)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8260FF20 (non-virtual here)
     const char* RetName() const { return "XUIFE_cGameDynamicEntity"; } // retail 82610080 (non-virtual here)
@@ -153,6 +154,21 @@ bool XUIFE_cGameDynamicEntity::EnterPhysicalState()
     char* pSingleton = (char*)XUIFE_SingletonInstance_8268CD00();
     sub_82682EF0(pSingleton + 0x1C, *(int*)(pSingleton + 0x20), &pSelf);
     return true;
+}
+
+extern void sub_82613458(void* pSingleton, void* pObject); // retail 82613458
+
+// retail 82614298 PROVISIONAL name: leaves the physical state: unregisters this object from the singleton, removes the second
+// clump's graphics, clears bit 0 of +0xBB and calls vtable slot 0x6C of the owner at +0xA0 when set.
+void XUIFE_cGameDynamicEntity::Unknown82614298()
+{
+    char* p = (char*)this;
+    sub_82613458(XUIFE_SingletonInstance_8268CD00(), this);
+    m_pClump2->RemoveGraphics();
+    p[0xBB] &= 0xFE;
+    void* pOwner = *(void**)(p + 0xA0);
+    if (pOwner)
+        (*(void (**)(void*, void*))(*(char**)pOwner + 0x6C))(pOwner, this);
 }
 
 // retail 826141A0 (vtable +0x108): terminates both clumps; cGameBase's version without the renderer removal call.
@@ -214,6 +230,8 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82610110
     // retail 826147A8. Builds the class descriptor on first use: class ID 4061, size 0x120.
     static Fun_Runtime::cClass* StaticCreateClass();
+    bool EnterPhysicalState(); // retail 826148B8 (non-virtual here: the base chain is unmodelled; vtable +0x1C)
+    void Unknown82614928();    // retail 82614928 PROVISIONAL name (non-virtual here: slot unevidenced)
 };
 
 Fun_Runtime::cClass* XUIFE_cGameAnimation::StaticCreateClass()
@@ -221,6 +239,31 @@ Fun_Runtime::cClass* XUIFE_cGameAnimation::StaticCreateClass()
     static Fun_Runtime::cClass* s_pClass =
         new((eMemType)35, __FILE__, 622) Fun_Runtime::cClass(4061, "XUIFE_cGameAnimation", 0x120);
     return s_pClass;
+}
+
+// retail 826148B8 (vtable +0x1C): enters the physical state, then registers this object in the singleton's list at +0x34.
+bool XUIFE_cGameAnimation::EnterPhysicalState()
+{
+    if (!reinterpret_cast<cNonGameBase*>(this)->cNonGameBase::EnterPhysicalState())
+        return false;
+    void* pSelf = this;
+    char* pSingleton = (char*)XUIFE_SingletonInstance_8268CD00();
+    sub_82682EF0(pSingleton + 0x34, *(int*)(pSingleton + 0x38), &pSelf);
+    return true;
+}
+
+extern void sub_82613588(void* pSingleton, void* pObject); // retail 82613588
+
+// retail 82614928 PROVISIONAL name: leaves the physical state: unregisters this object from the singleton, clears bit 0 of +0xBB
+// and calls vtable slot 0x6C of the owner at +0xA0 when set.
+void XUIFE_cGameAnimation::Unknown82614928()
+{
+    char* p = (char*)this;
+    sub_82613588(XUIFE_SingletonInstance_8268CD00(), this);
+    p[0xBB] &= 0xFE;
+    void* pOwner = *(void**)(p + 0xA0);
+    if (pOwner)
+        (*(void (**)(void*, void*))(*(char**)pOwner + 0x6C))(pOwner, this);
 }
 
 // retail 82B432C0: static initialiser caching the class descriptor in 8319D67C (PROVISIONAL name).
