@@ -14,6 +14,8 @@
 class cSpawnPoint
 {
 public:
+    void Unknown821304E8(); // retail 821304E8 PROVISIONAL name: toggles the byte at +0 (sets it to 1 if it was 0, else 0)
+    Fun_Runtime::Mtx* RetMatrix(Fun_Runtime::Mtx* pOut) const; // retail 821305A0 PROVISIONAL name (retail: hidden return pointer in r3, this in r4)
     void Unknown82130500(); // retail 82130500 PROVISIONAL name: clears the byte at +0
     void Unknown82130510(); // retail 82130510 PROVISIONAL name: sets the byte at +0
     const Fun_Runtime::cClass& RetClass() const; // retail 82130520 (non-virtual here: the base chain is unmodelled)
@@ -389,4 +391,37 @@ void cSpawnPoint::Unknown82130500()
 void cSpawnPoint::Unknown82130510()
 {
     *(char*)this = 1;
+}
+
+// retail 821304E8: toggles the byte at +0
+void cSpawnPoint::Unknown821304E8()
+{
+    *(char*)this = (*(char*)this == 0);
+}
+
+// retail 821305A0: builds a rotation matrix from the quaternion at +0x20 and puts the position (+0x10) in row 3.
+// The quaternion is pre-scaled by sqrt(2) so that 2*q*q products need no extra multiply.
+// ORIGINAL BUG: the w lanes of rows 0-2 and the x/y/z lanes copied over them are uninitialised stack in retail
+// (only the 9 rotation floats are written before the 0x40 byte memcpy).
+Fun_Runtime::Mtx* cSpawnPoint::RetMatrix(Fun_Runtime::Mtx* pOut) const
+{
+    const float* pQ = (const float*)((const char*)this + 0x20);
+    float s = 1.41421356f;
+    float x = pQ[0] * s, y = pQ[1] * s, z = pQ[2] * s, w = pQ[3] * s;
+    float m[16];
+    float xx = x * x, yy = y * y, zz = z * z;
+    m[0] = (1.0f - yy) - zz;
+    m[1] = x * y + w * z;
+    m[2] = x * z - w * y;
+    m[4] = x * y - w * z;
+    m[5] = (1.0f - xx) - zz;
+    m[6] = w * x + y * z;
+    m[8] = w * y + x * z;
+    m[9] = y * z - w * x;
+    m[10] = (1.0f - xx) - yy;
+    memcpy(pOut, m, 0x40);
+    ((float*)pOut)[12] = m_fX;
+    ((float*)pOut)[13] = m_fY;
+    ((float*)pOut)[14] = m_fZ;
+    return pOut;
 }

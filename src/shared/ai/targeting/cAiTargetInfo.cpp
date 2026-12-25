@@ -9,6 +9,7 @@
 #include "cAiTargetInfo.h"
 #include "cAiTargetStack.h"
 #include "ai/cCharacterEntityIF.h"
+#include "physics/cDynamicBody.h"
 #include <math.h>
 #include "gamemanager/cGameManager.h"
 #include "ai/aieventmanager/cPrimaryFireEvent.h"
@@ -39,6 +40,12 @@
 #include "ai/aieventmanager/cAreaVehicleCanBeUsedEvent.h"
 #include "ai/aieventmanager/cDangerousObjectCanBeUsedEvent.h"
 #include "ai/cAiManager.h"
+#include "ai/cAiPlayer.h"
+#include "fundamental/cRandGen.h"
+#include "ai/cAiTimeEstimate.h"
+#include "ai/cSpatialQuery.h"
+#include <vector>
+#include <float.h>
 #include "ai/DangerousObjectManager/cDangerousObjectManager.h"
 
 Fun_Runtime::cClass* cAiTargetInfo::StaticCreateClass()
@@ -1257,6 +1264,331 @@ bool cAiTargetInfo::CanLeanOverWall(void* pRooftopInfo)
     return pOwner->CanLeanOverWall(pRooftopInfo, vTarget);
 }
 
+// ---- weapon-check calculations (retail 821F01E0 / 821F0480 / 821F0720). The owner's equipment object is read through the
+// character at owner+0x124 (minus 0x20, null-safe): secondary weapon at +0x18A4, throwable at +0x15D4, primary at +0x18A0.
+extern unsigned char g_n82BAD5CC; // retail 82BAD5CC (flag byte handed to 821F22C0)
+extern bool sub_821F22C0(cAiTargetInfo* pThis, void* pWeapon, const Fun_Runtime::Vec3* pFrom, const Fun_Runtime::Vec3* pTo,
+                         const Fun_Runtime::Vec3* pHit, int nUnknown, unsigned char bFlag); // retail 821F22C0, declared only
+extern bool sub_822B7408(char* p);                      // retail 822B7408 (also declared in the agents)
+extern int sub_822D8FD0(void* pSub, int nPosition);     // retail 822D8FD0 (declared in cCharacterEntityIF.cpp)
+
+typedef Fun_Runtime::Vec3 (*tRetVec3Fn)(void* pThis);
+typedef unsigned int (*tRetUIntFn)(void* pThis);
+
+static __forceinline char* RetOwnerCharacter(char* pOwner)
+{
+    char* pCharacter = *(char**)(pOwner + 0x124);
+    return pCharacter ? pCharacter - 0x20 : 0;
+}
+
+extern float g_f83071084; // retail 83071084 (the game time)
+extern float g_f82BAD658;  // retail 82BAD658 (distance under which the suppressing-fire point counts as reached)
+
+// retail 821EFED8 (flag ePrimaryFireChecks): the primary weapon (character +0x18A0) checks, aimed at the suppressing-fire
+// attack point.
+void cAiTargetInfo::CalcTargetPrimaryFireInfo()
+{
+    cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;
+    char* pOwnerBytes = (char*)pOwner;
+    cDynamicBody* pWeapon = *(cDynamicBody**)(RetOwnerCharacter(pOwnerBytes) + 0x18A0);
+    if (pWeapon == 0 || !sub_822B7408(pOwnerBytes))
+        return;
+    cGameBase* pTarget = RetCharacterTarget();
+    if (pTarget == 0)
+        return;
+    unsigned char nCharFlags = *(unsigned char*)(RetOwnerCharacter(pOwnerBytes) + 0x18C0);
+    unsigned char bCheck = *(unsigned char*)(pOwnerBytes + 0xA88);
+    Fun_Runtime::Vec3 vOwnerPosition = ((tRetVec3Fn)(*(void***)pOwner)[0xB8 / 4])(pOwner);
+    Fun_Runtime::Vec3 vAttackPoint = RetTargetAttackPoint(true);
+    unsigned char bFlag = g_n82BAD5CC;
+    Fun_Runtime::Vec3 vFrom = pWeapon->Unmodelled3AC(vOwnerPosition, vAttackPoint, nCharFlags & 1, bCheck != 0);
+    cGameBase* pHost = (cGameBase*)RetOwnerCharacter(pOwnerBytes);
+    m_bPrimaryFireInRange = pWeapon->IsTargetInRange(pHost, pTarget, vFrom, vAttackPoint);
+    Fun_Runtime::Vec3 vHit;
+    int nHit;
+    char nSurface;
+    m_bPrimaryFireBlocked = pOwner->IsTargetBlocked(pWeapon, pTarget, vFrom, vAttackPoint, vHit, nHit, nSurface);
+    if (*(pOwnerBytes + 0xA98) == 0)
+        m_bPrimaryFireTooClose = false;
+    else
+        m_bPrimaryFireTooClose = pWeapon->IsTargetTooClose(pHost, pTarget, vFrom, vHit);
+    if (*(pOwnerBytes + 0xA99) == 0)
+        m_bPrimaryFireAreaClear = true;
+    else
+        m_bPrimaryFireAreaClear = pWeapon->IsTargetAreaClear(pHost, pTarget, vFrom, vHit);
+    if (*(pOwnerBytes + 0xA9A) == 0)
+        m_bPrimaryFirePathClear = true;
+    else
+        m_bPrimaryFirePathClear = pWeapon->IsTargetPathClear(pHost, pTarget, vFrom, vHit);
+    if (!m_bPrimaryFireBlocked)
+    {
+        m_bPrimaryFireSuppressingBlocked = false;
+        m_bFacingWall = false; // +0x8C (the header's PROVISIONAL name; retail stores the suppress-point test here)
+        m_fLastPrimaryFireCheckTime = g_f83071084;
+    }
+    else
+    {
+        m_bPrimaryFireSuppressingBlocked = sub_821F22C0(this, pWeapon, &vFrom, &vAttackPoint, &vHit, 0, bFlag);
+        float fDx = vAttackPoint.X() - vFrom.X();
+        float fDy = vAttackPoint.Y() - vFrom.Y();
+        float fDz = vAttackPoint.Z() - vFrom.Z();
+        m_bFacingWall = fDx * fDx + fDy * fDy + fDz * fDz <= g_f82BAD658 * g_f82BAD658;
+        m_fLastPrimaryFireCheckTime = g_f83071084;
+    }
+}
+
+// Shared body of the secondary-fire and throw checks: only the weapon offset and the destination flags differ.
+#define CALC_WEAPON_CHECK(WEAPON_OFFSET, IN_RANGE, TOO_CLOSE, AREA_CLEAR, PATH_CLEAR, BLOCKED, SUPPRESSING_BLOCKED)                  \
+    cCharacterEntityIF* pOwner = m_pTargetStack->m_pOwner;                                                                       \
+    char* pOwnerBytes = (char*)pOwner;                                                                                           \
+    cDynamicBody* pWeapon = *(cDynamicBody**)(RetOwnerCharacter(pOwnerBytes) + WEAPON_OFFSET);                                   \
+    if (pWeapon == 0)                                                                                                            \
+        return;                                                                                                                  \
+    cGameBase* pTarget = RetCharacterTarget();                                                                                   \
+    if (pTarget == 0)                                                                                                            \
+        return;                                                                                                                  \
+    char* pCharacter = RetOwnerCharacter(pOwnerBytes);                                                                           \
+    unsigned char nCharFlags = *(unsigned char*)(pCharacter + 0x18C0);                                                           \
+    unsigned char bCheck = *(unsigned char*)(pOwnerBytes + 0xA88);                                                               \
+    Fun_Runtime::Vec3 vOwnerPosition = ((tRetVec3Fn)(*(void***)pOwner)[0xB8 / 4])(pOwner);                                       \
+    Fun_Runtime::Vec3 vAttackPoint = RetTargetAttackPoint(false);                                                                \
+    unsigned char bFlag = g_n82BAD5CC;                                                                                           \
+    Fun_Runtime::Vec3 vFrom = pWeapon->Unmodelled3AC(vOwnerPosition, vAttackPoint, nCharFlags & 1, bCheck != 0);                 \
+    cGameBase* pHost = (cGameBase*)RetOwnerCharacter(pOwnerBytes);                                                               \
+    IN_RANGE = pWeapon->IsTargetInRange(pHost, pTarget, vFrom, vAttackPoint);                                                    \
+    Fun_Runtime::Vec3 vHit;                                                                                                      \
+    int nHit;                                                                                                                    \
+    char nSurface;                                                                                                               \
+    BLOCKED = pOwner->IsTargetBlocked(pWeapon, pTarget, vFrom, vAttackPoint, vHit, nHit, nSurface);                              \
+    if (*(pOwnerBytes + 0xA98) == 0)                                                                                             \
+        TOO_CLOSE = false;                                                                                                       \
+    else                                                                                                                         \
+        TOO_CLOSE = pWeapon->IsTargetTooClose(pHost, pTarget, vFrom, vHit);                                                      \
+    if (*(pOwnerBytes + 0xA99) == 0)                                                                                             \
+        AREA_CLEAR = true;                                                                                                       \
+    else                                                                                                                         \
+        AREA_CLEAR = pWeapon->IsTargetAreaClear(pHost, pTarget, vFrom, vHit);                                                    \
+    if (*(pOwnerBytes + 0xA9A) == 0)                                                                                             \
+        PATH_CLEAR = true;                                                                                                       \
+    else                                                                                                                         \
+        PATH_CLEAR = pWeapon->IsTargetPathClear(pHost, pTarget, vFrom, vHit);                                                    \
+    SUPPRESSING_BLOCKED = BLOCKED && sub_821F22C0(this, pWeapon, &vFrom, &vAttackPoint, &vHit, 0, bFlag);
+
+// retail 821F01E0 (flag eSecondaryFireChecks): range, blocked, too-close, area and path checks for the secondary weapon.
+void cAiTargetInfo::CalcTargetSecondaryFireInfo()
+{
+    CALC_WEAPON_CHECK(0x18A4, m_bSecondaryFireInRange, m_bSecondaryFireTooClose, m_bSecondaryFireAreaClear,
+                      m_bSecondaryFirePathClear, m_bSecondaryFireBlocked, m_bSecondaryFireSuppressingBlocked)
+}
+
+// retail 821F0480 (flag eThrowChecks): the same checks for the throwable (character +0x15D4).
+void cAiTargetInfo::CalcTargetThrowInfo()
+{
+    CALC_WEAPON_CHECK(0x15D4, m_bThrowInRange, m_bThrowTooClose, m_bThrowAreaClear, m_bThrowPathClear, m_bThrowBlocked,
+                      m_bThrowSuppressingBlocked)
+}
+
+// retail 821F0720 PROVISIONAL name (declared in the header): picks the usable inventory weapon with the best rating
+// (virtual +0x430) that beats the equipped one and that the owner can attack the target with, and stores it.
+void cAiTargetInfo::CalcInventoryWeaponInfo()
+{
+    char* pOwner = (char*)m_pTargetStack->m_pOwner;
+    char* pBest = 0;
+    unsigned int nBestRating = 0;
+    if (sub_822B7408(pOwner))
+    {
+        char* pEquipped = *(char**)(RetOwnerCharacter(pOwner) + 0x18A0);
+        nBestRating = ((tRetUIntFn)(*(void***)pEquipped)[0x430 / 4])(pEquipped);
+    }
+    cGameBase* pTarget = RetCharacterTarget();
+    if (pTarget != 0)
+    {
+        unsigned char nCharFlags = *(unsigned char*)(RetOwnerCharacter(pOwner) + 0x18C0);
+        unsigned char bCheck = *(unsigned char*)(pOwner + 0xA88);
+        for (unsigned int i = 0; i < *(unsigned int*)(RetOwnerCharacter(pOwner) + 0x1610); i++)
+        {
+            char* pItem = (char*)sub_822D8FD0(RetOwnerCharacter(pOwner) + 0x1430, i);
+            if (pItem != 0 && *(int*)(*(char**)(pItem + 0x98) + 0x234) == 1)
+            {
+                unsigned int nRating = ((tRetUIntFn)(*(void***)pItem)[0x430 / 4])(pItem);
+                if (nBestRating < nRating)
+                {
+                    Fun_Runtime::Vec3 vAttackPoint = RetTargetAttackPoint(true);
+                    Fun_Runtime::Vec3 vOwnerPosition = ((tRetVec3Fn)(*(void***)pOwner)[0xB8 / 4])(pOwner);
+                    if (m_pTargetStack->m_pOwner->CanAttackTarget((cDynamicBody*)pItem, pTarget, vOwnerPosition, vAttackPoint,
+                                                                  nCharFlags & 1, bCheck != 0))
+                    {
+                        nBestRating = ((tRetUIntFn)(*(void***)pItem)[0x430 / 4])(pItem);
+                        pBest = pItem;
+                    }
+                }
+            }
+        }
+    }
+    cGameBase* pNew = pBest ? (cGameBase*)(pBest + 0x20) : 0;
+    m_pInventoryWeapon = Fun_Runtime::cSafeDeletablePointer<cGameBase>(pNew);
+}
+
+// ---- retail 821F0998 / 821F0E70: nearest usable area weapon / area vehicle ----
+extern std::vector<cGameBase*> g_aNearbyObjects;  // retail 82DFB468 PROVISIONAL name: the shared hit list of FindObjectsInBox
+extern unsigned int g_nKey_8306BC3C;               // retail 8306BC3C: key tested on a weapon's +0x34 sub-object
+extern Fun_Runtime::cClass* g_pClass_8306BBFC;     // retail 8306BBFC: the weapon class
+extern Fun_Runtime::cClass* g_pClass_cAiPlayer;    // retail 82DEC6BC (cAiPlayer.cpp)
+
+static __forceinline bool IsAObject(void* pSub, void* pClass)
+{
+    typedef bool (*IsA_t)(void*, void*);
+    return reinterpret_cast<IsA_t>((*reinterpret_cast<void***>(pSub))[1])(pSub, pClass);
+}
+
+static __forceinline float DistSqBetween(const Fun_Runtime::Vec3& a, const Fun_Runtime::Vec3& b)
+{
+    return XMVector3LengthSq(XMVectorSubtract(a.m_Vector, b.m_Vector)).x;
+}
+
+// retail 821F0998 PROVISIONAL name (declared in the header): gathers the objects in a box of half-size fUnknown around the
+// owner, shuffles them, and keeps the nearest weapon the owner can carry and attack the target with.
+void cAiTargetInfo::CalcAreaWeaponInfo(float fUnknown)
+{
+    char* pBest = 0;
+    bool bChecked = false;
+    float fNearest = FLT_MAX;
+    cGameBase* pTarget = RetCharacterTarget();
+    if (pTarget != 0)
+    {
+        char* pOwner = (char*)m_pTargetStack->m_pOwner;
+        cScriptHost* pOwnerHost = reinterpret_cast<cScriptHost*>(pOwner + 0x20);
+        if (FindObjectsInBox(pOwnerHost->RetScriptPosition(), Fun_Runtime::Vec3(fUnknown, fUnknown, fUnknown), &g_aNearbyObjects))
+        {
+            cRandGen* pRand = reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C);
+            unsigned int nCount = (unsigned int)g_aNearbyObjects.size();
+            if (nCount == 2)
+            {
+                if ((pRand->Rand() & 1) != 0)
+                {
+                    cGameBase* pSwap = g_aNearbyObjects[0];
+                    g_aNearbyObjects[0] = g_aNearbyObjects[1];
+                    g_aNearbyObjects[1] = pSwap;
+                }
+            }
+            else if (nCount > 2)
+            {
+                for (unsigned int i = 0; i < nCount; i++)
+                {
+                    unsigned int j = pRand->Rand(nCount - 2);
+                    if (i <= j)
+                        j++;
+                    cGameBase* pSwap = g_aNearbyObjects[i];
+                    g_aNearbyObjects[i] = g_aNearbyObjects[j];
+                    g_aNearbyObjects[j] = pSwap;
+                }
+            }
+            bool bPickRandom = (pRand->Rand() & 1) != 0;
+            for (std::vector<cGameBase*>::iterator it = g_aNearbyObjects.begin(); it != g_aNearbyObjects.end(); ++it)
+            {
+                char* pItem = (char*)*it;
+                cScriptHost* pItemHost = reinterpret_cast<cScriptHost*>(pItem + 0x20);
+                float fDistance = DistSqBetween(pItemHost->RetScriptPosition(), pOwnerHost->RetScriptPosition());
+                if (fDistance <= fNearest)
+                {
+                    if (pItem != RetOwnerCharacter(pOwner) && *(int*)(pItem + 0xA0) == 0 && *(char*)(pItem + 0x370) == 0
+                        && reinterpret_cast<cCarryChecker*>(RetOwnerCharacter(pOwner) + 0x1430)->CanCarry((cGameBase*)pItem))
+                    {
+                        bool bUsable = false;
+                        if (!IsAObject(pItem + 0x34, g_pClass_8306BBFC))
+                        {
+                            // ORIGINAL BUG: only the first non-weapon object is ever tested (bChecked is never cleared).
+                            if (!bChecked)
+                            {
+                                bChecked = true;
+                                float fHalf = *(float*)(*(char**)(*(char**)(pOwner + 0x9D4) + 0xD0) + 4) * 0.5f;
+                                Fun_Runtime::Vec3 vFrom = pItemHost->RetScriptPosition();
+                                vFrom.m_Vector = XMVectorAdd(vFrom.m_Vector, XMVectorReplicate(fHalf));
+                                Fun_Runtime::Vec3 vAttackPoint = RetTargetAttackPoint(false);
+                                bUsable = m_pTargetStack->m_pOwner->CanAttackTarget((cDynamicBody*)pItem, pTarget, vFrom,
+                                                                                    vAttackPoint, 0, false);
+                            }
+                        }
+                        else if (bPickRandom)
+                        {
+                            bUsable = IsAObject(pItem + 0x34, (void*)g_nKey_8306BC3C);
+                        }
+                        if (bUsable)
+                        {
+                            fNearest = fDistance;
+                            pBest = pItem;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    AddEstimatedAiTime(7);
+    cGameBase* pNew = pBest ? (cGameBase*)(pBest + 0x20) : 0;
+    m_pAreaWeapon = Fun_Runtime::cSafeDeletablePointer<cGameBase>(pNew);
+}
+
+// retail 821F0E70 PROVISIONAL name (declared in the header): gathers the vehicles in a box of half-size fUnknown around the
+// owner (plus the owner's own vehicles and the target's) and keeps the nearest one the owner can use.
+void cAiTargetInfo::CalcAreaVehicleInfo(float fUnknown)
+{
+    char* pBest = 0;
+    float fNearest = FLT_MAX;
+    char* pOwner = (char*)m_pTargetStack->m_pOwner;
+    cScriptHost* pOwnerHost = reinterpret_cast<cScriptHost*>(pOwner + 0x20);
+    if (FindObjectsInBox(pOwnerHost->RetScriptPosition(), Fun_Runtime::Vec3(fUnknown, fUnknown, fUnknown), &g_aNearbyObjects))
+    {
+        if (IsAObject(pOwner + 0x34, g_pClass_cAiPlayer))
+        {
+            char* pLink = *(char**)(pOwner + 0xC4C);
+            if (pLink != 0 && pLink - 0x20 != 0)
+            {
+                cGameBase* pVehicle = (cGameBase*)(*(char**)(pOwner + 0xC4C) - 0x20);
+                g_aNearbyObjects.push_back(pVehicle);
+            }
+            char* pInterface = ((char* (__fastcall*)(char*))(*(void***)pOwner)[0x1C8 / 4])(pOwner);
+            if (pInterface != 0)
+            {
+                char* pSeat = ((char* (__fastcall*)(char*))(*(void***)pOwner)[0x1C8 / 4])(pOwner);
+                if (*(char**)(pSeat + 0xB0) != 0 && *(char**)(pSeat + 0xB0) - 0x20 != 0)
+                {
+                    pSeat = ((char* (__fastcall*)(char*))(*(void***)pOwner)[0x1C8 / 4])(pOwner);
+                    char* pLinked = *(char**)(pSeat + 0xB0);
+                    g_aNearbyObjects.push_back((cGameBase*)(pLinked ? pLinked - 0x20 : 0));
+                }
+            }
+        }
+        if (m_bTargetInsideVehicle)
+        {
+            char* pTargetHost = (char*)RetTarget();
+            if (pTargetHost != 0 && IsAObject(pTargetHost + 0x14, g_pClass_cCharacterEntityIF))
+            {
+                char* pTargetChar = *(char**)(pTargetHost + 0x104);
+                pTargetChar = pTargetChar ? pTargetChar - 0x20 : 0;
+                if (*(cGameBase**)(pTargetChar + 0x15CC) != 0)
+                    g_aNearbyObjects.push_back(*(cGameBase**)(pTargetChar + 0x15CC));
+            }
+        }
+        for (std::vector<cGameBase*>::iterator it = g_aNearbyObjects.begin(); it != g_aNearbyObjects.end(); ++it)
+        {
+            char* pItem = (char*)*it;
+            if (IsAObject(pItem + 0x34, g_pClass_cVehicle))
+            {
+                float fDistance = DistSqBetween(reinterpret_cast<cScriptHost*>(pItem + 0x20)->RetScriptPosition(),
+                                                pOwnerHost->RetScriptPosition());
+                if (fDistance < fNearest && CanUseVehicle((cGameBase*)pItem))
+                {
+                    fNearest = fDistance;
+                    pBest = pItem;
+                }
+            }
+        }
+    }
+    AddEstimatedAiTime(7);
+    cGameBase* pNew = pBest ? (cGameBase*)(pBest + 0x20) : 0;
+    m_pAreaVehicle = Fun_Runtime::cSafeDeletablePointer<cGameBase>(pNew);
+}
+
 // retail 821F1900 (name PROVISIONAL: no string or caller evidence for the method name; callers 8218E100 and 82192660).
 // Whether the owner may fire its primary weapon at the target: the fire area and path are clear and the target is not too
 // close, the owner's weapon (+0x18A0 on the character) is of the 8306BC78 class and not busy, and the target is visible
@@ -1741,4 +2073,24 @@ void sub_821ED580(void* pThis)
     UnlinkSafePointerNode(p + 0xB4);
     *(char**)(p + 0x20) = Vtbl_8208E040;
     sub_8255CF80(p);
+}
+
+// retail 821F1A30 (name PROVISIONAL: callers 8218E100 and 82192660, no string evidence). True unless the owner's weapon
+// (+0x18A0 on the character) is of the 8306BC28 class and its last primary-fire check time is no later than the game
+// time minus one frame's delta scaled by a constant.
+extern void* g_pClass_8306BC28;  // retail 8306BC28
+extern float g_f820704AC;        // retail 820704AC
+extern float sub_8254C568();     // retail 8254C568 (frame delta time)
+bool cAiTargetInfo_Unknown_821F1A30(cAiTargetInfo* pThis)
+{
+    char* pOwner = (char*)pThis->m_pTargetStack->m_pOwner;
+    char* pCharacter = *(char**)(pOwner + 0x124);
+    pCharacter = pCharacter ? pCharacter - 0x20 : 0;
+    char* pWeapon = *(char**)(pCharacter + 0x18A0);
+    if (pWeapon == 0)
+        return true;
+    typedef char (__fastcall* QueryFn)(void* pThis, void* pClass);
+    if ((*(QueryFn*)(*(char**)(pWeapon + 0x34) + 4))(pWeapon + 0x34, g_pClass_8306BC28) == 0)
+        return true;
+    return pThis->m_fLastPrimaryFireCheckTime > g_f83071084 - sub_8254C568() * g_f820704AC;
 }

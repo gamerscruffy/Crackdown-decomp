@@ -327,7 +327,6 @@ void cProp_SetAttachedLight_8251A020(void* pThis, unsigned char bOn)
 }
 extern void sub_82517498(void* pThis);
 
-struct sPropLightHandle { int nObject; unsigned short nIndex; };
 struct sSlotLookupResult { char* m_pData; unsigned char m_nIndex; };
 extern sSlotLookupResult cGameBase_FindSlotByName_82396F38(char* pObject, const wchar_t* pName, char* pData); // retail 82396F38
 extern void sub_825B8BF8(int nLight, sPropLightHandle* pHandle, int nValue);

@@ -133,3 +133,9 @@ void HUD_cManagerCmdObj_Dtor_823FF358(HUD_cManagerCmdObj* pThis)
         sub_8231FE10(g_pCommandProcessor_82DE25A4, &pThis->m_Command);
     sub_821FF1D0(&pThis->m_Unknown08);
 }
+
+// retail 823E2160 (PROVISIONAL name): slot 0 of the "hud" console-command owner vtable 820A81B8 - returns the category name.
+const wchar_t* HUD_cManagerCmdObj_RetCategory_823E2160()
+{
+    return g_sHUDCategory_8208EDC4;
+}

@@ -20,6 +20,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824CF708
     // retail 824EC3E8. Builds the class descriptor on first use: class ID 272, size 0x200.
     static Fun_Runtime::cClass* StaticCreateClass();
+    cStuntZone(const RWS::CAttributePacket& attr); // retail 824EC490
 public:
     virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // retail 824EC7B0 (vtable +0x14)
     virtual Fun_Runtime::RetVal Term(); // retail 824EC6E8
@@ -71,6 +72,63 @@ public:
 extern void* g_pUnknown82D9D8F0;
 extern void sub_825E3F38(void* pManager, void* pEffect);
 extern void sub_822052C8(void* pEffect, int nFlags);
+
+extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (std::string::_Tidy)
+extern char g_Vtbl820B36E8[], g_Vtbl820B3700[], g_Vtbl820B3718[], g_Vtbl820B3720[]; // secondary vtables (PROVISIONAL names)
+extern float g_f8306F480[3]; // retail 8306F480..88
+
+// retail 824EC490: raw-offset constructor (members unmodelled; vtable +0 is set by the compiler)
+cStuntZone::cStuntZone(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    unsigned int* p = reinterpret_cast<unsigned int*>(this);
+    float* f = reinterpret_cast<float*>(this);
+    p[8] = (unsigned int)g_Vtbl820B3700;
+    p[0xd] = (unsigned int)g_Vtbl820B3718;
+    p[6] = (unsigned int)g_Vtbl820B36E8;
+    p[0x10] = (unsigned int)g_Vtbl820B3720;
+    p[0x42] = 0;
+    p[0x43] = 0;
+    p[0x48] = 0x3f800000;
+    p[0x49] = 0;
+    p[0x4a] = 0;
+    p[0x4c] = 0;
+    p[0x4d] = 0x3f800000;
+    p[0x4e] = 0;
+    p[0x50] = 0;
+    p[0x51] = 0;
+    p[0x52] = 0x3f800000;
+    p[0x54] = 0;
+    p[0x55] = 0;
+    p[0x56] = 0;
+    p[0x58] = 0;
+    p[0x59] = 0;
+    p[0x5a] = 0;
+    sub_8213BFF8(p + 0x5c, 0, 0);
+    f[100] = g_f8306F480[0];
+    f[0x65] = g_f8306F480[1];
+    f[0x66] = g_f8306F480[2];
+    f[0x67] = 1.0f;
+    f[0x68] = 1.0f;
+    f[0x69] = 0.0f;
+    f[0x6a] = 0.0f;
+    f[0x6c] = 0.0f;
+    f[0x6d] = 1.0f;
+    f[0x6e] = 0.0f;
+    f[0x70] = 0.0f;
+    f[0x71] = 0.0f;
+    f[0x72] = 1.0f;
+    f[0x74] = 0.0f;
+    f[0x75] = 0.0f;
+    f[0x76] = 0.0f;
+    p[0x78] = 0;
+    f[0x7b] = 0.0f;
+    p[0x79] = 0xffffffff;
+    f[0x45] = 0.0f;
+    p[0x7a] = 0xffffffff;
+    *reinterpret_cast<unsigned char*>(p + 0x7c) = 0;
+    p[0x44] = 0;
+    p[0x41] = 0xffffffff;
+}
 
 // retail 824EC6E8 (vtable +0x18)
 Fun_Runtime::RetVal cStuntZone::Term()

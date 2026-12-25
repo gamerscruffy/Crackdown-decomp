@@ -395,3 +395,31 @@ void cEquipment::Unknown82354B10(int nUnused, int nArg)
     if (*(int*)((char*)this + 0x4B0) == 1)
         cDynamicBody_Report_82489718(this, nUnused, nArg);
 }
+
+extern const float g_f8207047C; // retail 8207047C (0.5f)
+extern const float g_f820ED650; // retail 820ED650 (0.0f)
+
+// retail 82352B60 PROVISIONAL name: height (max.y - min.y) of the bounding box returned by virtual +0x268 (box starts zeroed)
+float cEquipment::Unknown82352B60()
+{
+    float box[8];
+    for (int i = 0; i < 8; i++)
+        box[i] = g_f820ED650;
+    typedef void (*tBoxFn)(cEquipment*, float*);
+    (*reinterpret_cast<tBoxFn**>(this))[0x268 / 4](this, box);
+    return box[5] - box[1];
+}
+
+// retail 82354068 PROVISIONAL name: stores the centre ((p+0x50 + p+0x60) * 0.5, xyz) of the prototype's box (p = object at +0x98)
+// at +0x490, then points +0x4A0 at the object itself and clears byte +0x4A4.
+void cEquipment::Unknown82354068()
+{
+    char* p = reinterpret_cast<char*>(this);
+    const float* pBox = reinterpret_cast<const float*>(*reinterpret_cast<char**>(p + 0x98) + 0x50);
+    float* pOut = reinterpret_cast<float*>(p + 0x490);
+    *reinterpret_cast<void**>(p + 0x4A0) = this;
+    *(p + 0x4A4) = 0;
+    pOut[0] = (pBox[0] + pBox[4]) * g_f8207047C;
+    pOut[1] = (pBox[1] + pBox[5]) * g_f8207047C;
+    pOut[2] = (pBox[2] + pBox[6]) * g_f8207047C;
+}

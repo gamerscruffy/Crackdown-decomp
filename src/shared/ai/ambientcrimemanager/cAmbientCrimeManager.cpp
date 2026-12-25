@@ -374,3 +374,11 @@ bool cAmbientCrimeManager::RetDoBossAndFinaleCrimeChecks()
         return false;
     return true;
 }
+
+extern char g_Unknown82BADC8C[]; // retail 82BADC8C (data object)
+
+// retail 821F7020: vtable 820828D4 slot 1 - returns the address of the data object at 82BADC8C (PROVISIONAL name)
+void* cAmbientCrimeManager_Slot1_821F7020()
+{
+    return g_Unknown82BADC8C;
+}

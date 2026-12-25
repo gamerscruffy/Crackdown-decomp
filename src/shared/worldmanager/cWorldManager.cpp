@@ -361,6 +361,24 @@ cWorldManager* cWorldManager::RetWorldManager()
     return g_pWorldManager;
 }
 
+// retail 826034A0: cWorldManager deleting destructor (resets vtable, destroys the vector at +0x20, base dtor, frees when bit 0 of flags is set).
+extern char Const_820DB9C4[];                 // retail 820DB9C4
+extern void sub_821FF1D0(void* pThis);        // retail 821FF1D0 (cVector dtor)
+extern void Dtor_82136558(void* pThis);       // retail 82136558
+void* sub_826034A0(void* pThis, int flags)
+{
+    char* c = static_cast<char*>(pThis);
+    *reinterpret_cast<void**>(c) = Const_820DB9C4;
+    sub_821FF1D0(c + 0x20);
+    Dtor_82136558(pThis);
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
 // retail 82605EE0 PROVISIONAL name: clears *pFlag when it is set and bit 0 of the byte at +0xBB is clear.
 void cWorldManager_ClearFlagUnlessLoaded_82605EE0(char* pThis, unsigned char* pFlag)
 {

@@ -496,3 +496,38 @@ void HUD_cMap_RemoveItemLocked_823EE3D8(char* pThis, int pItem)
         *(int*)(pThis + 0x1CC) = *(int*)(pThis + 0x1CC) - 4;
     }
 }
+
+// ---- vtable 820A8360 / 820A8470 (constructed above) slots found by vtable scan; PROVISIONAL names ----
+// retail 823EBF40 (PROVISIONAL name; vtable 820A8360 slot 9): true while the state at (+0x370)+0xB88 is 2, 3 or 4.
+int HUD_cMap_Slot9_823EBF40(char* pThis)
+{
+    switch (*(int*)(*(char**)(pThis + 0x370) + 0xB88))
+    {
+    case 2:
+    case 3:
+    case 4:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+// retail 823EC0B0 (PROVISIONAL name; vtable 820A8360 slot 15): stores (f + 1) * 0.5 at +0xA0.
+void HUD_cMap_Slot15_823EC0B0(float f, char* pThis)
+{
+    *(float*)(pThis + 0xA0) = (f + 1.0f) * 0.5f;
+}
+
+// retail 823EA600 (PROVISIONAL name; vtable 820A8470 slot 15): scales the +0x35C value by f, sets +0x21C and derives the
+// size (+0x220/+0x224) and offset (+0x1F8/+0x1FC) pairs.
+void HUD_cMap_Slot15_823EA600(float f, char* pThis)
+{
+    float fScaled = *(float*)(pThis + 0x35C) * f;
+    pThis[0x21C] = 1;
+    float fSize = (fScaled + 0.5f) * 48.0f;
+    *(float*)(pThis + 0x220) = fSize;
+    *(float*)(pThis + 0x224) = fSize;
+    float fOff = (fScaled * -24.0f + 12.0f) - 12.0f;
+    *(float*)(pThis + 0x1F8) = fOff;
+    *(float*)(pThis + 0x1FC) = fOff;
+}

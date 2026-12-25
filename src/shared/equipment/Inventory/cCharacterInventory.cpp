@@ -98,6 +98,76 @@ extern int* sub_8246DEF8(char* pBlock);                       // retail 8246DEF8
 extern int g_nUnknown_82DE2708;                               // retail 82DE2708
 extern int g_nUnknown_82E523F0;                               // retail 82E523F0
 
+extern char Glob_82098C28[]; // retail 82098C28
+extern char Glob_82096EC8[]; // retail 82096EC8
+extern void sub_823C7408(void* pPool); // retail 823C7408 (cPool<cQNode<sGangEnforcerEntry>;10>::Reset), declared only
+extern void sub_8236B1C0(char* pBlock); // retail 8236B1C0, declared only
+
+// retail 82356258 - cEquipmentInventory destructor body (called by DeletingDtor_823561F0): resets the vtable, releases every held item (virtual 0x424 with 1, then cNonGameBase::Unknown82392140), then tears down the sub-pools/lists at +0x170, +0x150, +0x30 and +0x10.
+void Dtor_82356258(void* pThis)
+{
+    char* c = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(c) = Glob_82099D80;
+    for (char* pNode = *reinterpret_cast<char**>(c + 0x18); pNode != 0; pNode = *reinterpret_cast<char**>(pNode + 4))
+    {
+        char* pItem = *reinterpret_cast<char**>(pNode + 8);
+        if (pItem != 0)
+        {
+            (*reinterpret_cast<void (**)(char*, int)>(*reinterpret_cast<char**>(pItem) + 0x424))(pItem, 1);
+            reinterpret_cast<cNonGameBase*>(pItem)->Unknown82392140();
+        }
+    }
+    char* pExtra = *reinterpret_cast<char**>(c + 0x2B4);
+    if (pExtra != 0)
+    {
+        (*reinterpret_cast<void (**)(char*, int)>(*reinterpret_cast<char**>(pExtra) + 0x424))(pExtra, 1);
+        reinterpret_cast<cNonGameBase*>(*reinterpret_cast<char**>(c + 0x2B4))->Unknown82392140();
+    }
+    *reinterpret_cast<char**>(c + 0x2C0) = Glob_82098C28;
+    char* pPool = c + 0x170;
+    *reinterpret_cast<char**>(pPool) = Glob_82099D8C;
+    sub_823C7408(pPool);
+    *reinterpret_cast<char**>(pPool) = Glob_82096EC8;
+    char* pObj = *reinterpret_cast<char**>(pPool + 0x1C);
+    if (pObj != 0)
+    {
+        (*reinterpret_cast<void (**)(char*)>(*reinterpret_cast<char**>(pObj)))(pObj);
+        *reinterpret_cast<char**>(pPool + 0x1C) = 0;
+    }
+    char* pList = c + 0x150;
+    *reinterpret_cast<char**>(pList) = Glob_820A1900;
+    if (*reinterpret_cast<char**>(pList + 4) != 0)
+    {
+        sub_8236AEF8(pList);
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(pList + 4) + 0x1C) = 0;
+    }
+    *reinterpret_cast<int*>(pList + 0xC) = 0;
+    *reinterpret_cast<int*>(pList + 8) = 0;
+    *reinterpret_cast<int*>(pList + 0x10) = 0;
+    *reinterpret_cast<int*>(pList + 4) = 0;
+    char* pPool2 = c + 0x30;
+    *reinterpret_cast<char**>(pPool2) = Glob_82099D88;
+    sub_8236B1C0(pPool2);
+    *reinterpret_cast<char**>(pPool2) = Glob_82096EC8;
+    pObj = *reinterpret_cast<char**>(pPool2 + 0x1C);
+    if (pObj != 0)
+    {
+        (*reinterpret_cast<void (**)(char*)>(*reinterpret_cast<char**>(pObj)))(pObj);
+        *reinterpret_cast<char**>(pPool2 + 0x1C) = 0;
+    }
+    char* pList2 = c + 0x10;
+    *reinterpret_cast<char**>(pList2) = Glob_820A1900;
+    if (*reinterpret_cast<char**>(pList2 + 4) != 0)
+    {
+        sub_8236AE88(pList2);
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(pList2 + 4) + 0x1C) = 0;
+    }
+    *reinterpret_cast<int*>(pList2 + 0xC) = 0;
+    *reinterpret_cast<int*>(pList2 + 8) = 0;
+    *reinterpret_cast<int*>(pList2 + 0x10) = 0;
+    *reinterpret_cast<int*>(pList2 + 4) = 0;
+}
+
 // retail 82356608 - PROVISIONAL name: walks the item list (head at +0x18, next link at +4, item at +8) and the extra item at +0x2B4; for each calls virtual slot 0x424 / 4 with 1 and then cNonGameBase::Unknown82392140. Clears +0x2B0 / +0x2B4 and runs 8236AE88 / 8236AEF8 on the blocks at +0x10 / +0x150.
 void cEquipmentInventory::Unknown82356608()
 {

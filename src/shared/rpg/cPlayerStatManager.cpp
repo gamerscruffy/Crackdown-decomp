@@ -41,3 +41,36 @@ bool cPlayerStatManager::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cPlayerStatManager->IsA(testClass);
 }
+
+extern char Vtbl_820C7750[]; // retail 820C7750
+extern char Vtbl_820C7748[]; // retail 820C7748
+extern char Vtbl_820C775C[]; // retail 820C775C (cPlayerStatManager)
+extern char Vtbl_820C7768[]; // retail 820C7768
+extern char Vtbl_820A1900[]; // retail 820A1900
+extern char Vtbl_820A1B44[]; // retail 820A1B44
+extern void sub_8246E978(void* pThis);      // retail 8246E978 (element sub-object dtor body)
+extern void VectorBufferDtor_82542FE8(void* pThis); // retail 82542FE8
+
+// retail 82545E40 (PROVISIONAL free-function form; the dtor body called by the deleting destructor 82545DD8; owner: its constructor 825458E0
+// directly follows StaticCreateClass 82545838): re-stamps the vtables, destroys the 19 0x20-byte elements at +0x364..+0x5A4 (last first), the five
+// vector buffers at +0x2E0/+0x2B0/+0x280/+0x110/+0x50, then restores the base vtable.
+void cPlayerStatManager_DtorBody_82545E40(void* pThisV)
+{
+    char* p = static_cast<char*>(pThisV);
+    *reinterpret_cast<char**>(p) = Vtbl_820C775C;
+    *reinterpret_cast<char**>(p + 4) = Vtbl_820C7768;
+    for (int nOff = 0x5A4; nOff >= 0x364; nOff -= 0x20)
+    {
+        char* pElem = p + nOff;
+        *reinterpret_cast<char**>(pElem) = Vtbl_820C7750;
+        *reinterpret_cast<char**>(pElem + 4) = Vtbl_820A1900;
+        sub_8246E978(pElem + 4);
+    }
+    static const int s_aBuffers[5] = { 0x2E0, 0x2B0, 0x280, 0x110, 0x50 };
+    for (int i = 0; i < 5; i++)
+    {
+        *reinterpret_cast<char**>(p + s_aBuffers[i]) = Vtbl_820C7748;
+        VectorBufferDtor_82542FE8(p + s_aBuffers[i]);
+    }
+    *reinterpret_cast<char**>(p) = Vtbl_820A1B44;
+}

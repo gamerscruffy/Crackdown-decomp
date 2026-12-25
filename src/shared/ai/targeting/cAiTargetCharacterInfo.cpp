@@ -149,6 +149,24 @@ Fun_Runtime::Vec3 cAiTargetCharacterInfo::RetTargetFocusPoint()
     return PointFrom(m_vecCentrePosition);
 }
 
+// retail 821F53A0 (no .pdata): a visible target's own eye point (its +0x9B4 sub-object's +0x110 vector, w = 1), else the
+// (suppressing fire adjusted) eye position.
+Fun_Runtime::Vec3 cAiTargetCharacterInfo::RetHeadLookAtPoint()
+{
+    cScriptHost* pTarget = m_pTarget;
+    if (m_bVisible && pTarget != 0)
+    {
+        return PointFrom(*reinterpret_cast<const Fun_Runtime::Vec3*>(reinterpret_cast<cCharacterEntityIF*>(pTarget)->m_pUnknown9D4 + 0x110));
+    }
+    if (!m_bUseSuppressingFirePosition)
+    {
+        return PointFrom(m_vecEyePosition);
+    }
+    Fun_Runtime::Vec3 vOffset = m_vecEyePosition - m_vecPosition;
+    Fun_Runtime::Vec3 vPoint = m_vecSuppressingFirePosition + vOffset;
+    return vPoint;
+}
+
 // retail 821F52D8: also allowed while the owner's team can still see the target.
 bool cAiTargetCharacterInfo::CanUpdateLastKnownTargetInfo()
 {

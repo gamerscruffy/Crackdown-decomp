@@ -31,3 +31,9 @@ wchar_t* cZonesResource_LoadText_826A42E8(int, int, int, int, void* pSrc, int nS
     delete[] pTmp;
     return pText;
 }
+
+// retail 826A4448: PROVISIONAL name; matches the chunk type name "rwID_ZONES" (cf. cAnimationProfile's "rwID_ANIMEVENTS" matcher)
+bool cZonesResource_IsZonesChunkType_826A4448(void*, const char* pType)
+{
+    return strcmp(pType, "rwID_ZONES") == 0;
+}

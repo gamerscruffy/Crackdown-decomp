@@ -142,3 +142,44 @@ void* ST_cInterface_CreateEntryEx(char* pThis, void* pArg, void* pArg2)
     sub_82570DB0(out, pThis + 0x24, &pNew);
     return p;
 }
+
+// retail 8256B4E0: destructor body of the entry object ST_cInterface_CreateEntryEx builds (vtables 820CA444 / 820CA44C). Releases the
+// +4 sub-object's list registration, then resets both vtables to the base ones (820CA414 / 82080E3C).
+extern void sub_827101E0(void* pList, void* pArg);
+extern char Vtbl_820CA414[];
+void Dtor_8256B4E0(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_820CA444;
+    *(void**)(p + 4) = Vtbl_820CA44C;
+    sub_827101E0(p + 4, Glob_831A4680);
+    *(void**)(p + 4) = Glob_82080E3C;
+    *(void**)p = Vtbl_820CA414;
+}
+
+extern char g_Glob_820C9F50[]; // retail 820C9F50 (data object)
+extern char g_Glob_82C63C18[]; // retail 82C63C18 (data object)
+extern unsigned g_n831A4680;   // retail 831A4680
+extern char* sub_8254C568();   // retail 8254C568 (here: result consumed as an object address, +8 float updated)
+
+// retail 8256AB30: vtable 820CA464 slot 3 - returns the address of the data object at 820C9F50 (PROVISIONAL name)
+void* ST_cInterface_Slot3_8256AB30()
+{
+    return g_Glob_820C9F50;
+}
+
+// retail 8256B540: vtable 820CA44C slot 5 - when the key equals the global at 831A4680, adds the float to the field at +8 of the object returned by 8254C568 (PROVISIONAL name)
+void ST_cInterface_Slot5_8256B540(void* pThis, unsigned* pKey, float fValue)
+{
+    if (*pKey == g_n831A4680)
+    {
+        char* p = sub_8254C568();
+        *(float*)(p + 8) = fValue + *(float*)(p + 8);
+    }
+}
+
+// retail 8256F078: vtable 820CA434 slot 0 - returns the address of the data object at 82C63C18 (PROVISIONAL name)
+void* ST_cInterface_Slot0_8256F078()
+{
+    return g_Glob_82C63C18;
+}

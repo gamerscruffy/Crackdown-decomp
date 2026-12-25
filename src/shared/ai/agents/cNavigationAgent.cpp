@@ -268,3 +268,27 @@ const char* cNavigationAgent_RetName_8218E448(void* pThis)
 {
     return "NavigationAgent";
 }
+
+// retail 82140D68: vtable 8207E584 slot 4 - true when the pointer at +4 is set (PROVISIONAL name)
+bool cNavigationAgent_Slot4_82140D68(char* pThis)
+{
+    return *(int*)(pThis + 4) != 0;
+}
+
+// retail 821750A0: vtable 8207E584 slot 1 - calls the function pointer at +8 with the argument at +0xC (PROVISIONAL name)
+void cNavigationAgent_Slot1_821750A0(char* pThis)
+{
+    typedef void (*tFn)(void*);
+    tFn pFn = *(tFn*)(pThis + 8);
+    pFn(*(void**)(pThis + 0xC));
+}
+
+extern void sub_821EB298(void* pVector, void* ppEntry); // retail 821EB298 (pointer vector push_back)
+
+// retail 8219FF20: vtable 8207E584 slot 2 - stores pOther at +4 and pushes this onto the pointer vector at pOther+0x50 (PROVISIONAL name)
+void cNavigationAgent_Slot2_8219FF20(char* pThis, char* pOther)
+{
+    char* pSelf = pThis;
+    *(char**)(pThis + 4) = pOther;
+    sub_821EB298(pOther + 0x50, &pSelf);
+}

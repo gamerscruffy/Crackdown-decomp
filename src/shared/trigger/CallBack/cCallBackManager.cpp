@@ -238,3 +238,58 @@ void cCallBackManager::sub_8258BCE0()
         sub_8258E5B0(pThis + 0xC, *(void**)(pThis + 0x10), &pNew);
     }
 }
+
+// retail 82592DC8: vtable 820D3214 slot 4 - copies the word at +0xC to +0xE (PROVISIONAL name)
+void cCallBackManager_Slot4_82592DC8(char* pThis)
+{
+    *(unsigned short*)(pThis + 0xE) = *(unsigned short*)(pThis + 0xC);
+}
+
+// retail 82592DD8: vtable 820D3214 slot 3 - unless the byte at +0x10 is set, copies +0xC to +0xE and returns true (PROVISIONAL name)
+bool cCallBackManager_Slot3_82592DD8(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x10) != 0)
+        return false;
+    *(unsigned short*)(pThis + 0xE) = *(unsigned short*)(pThis + 0xC);
+    return true;
+}
+
+// retail 82592F78: vtable 820D31FC slot 3 - unless the byte at +0x14 is set, copies +0x10 to +0x12 and returns true (PROVISIONAL name)
+bool cCallBackManager_Slot3_82592F78(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x14) != 0)
+        return false;
+    *(unsigned short*)(pThis + 0x12) = *(unsigned short*)(pThis + 0x10);
+    return true;
+}
+
+// retail 82592FA0: vtable 820D31FC slot 4 - copies the word at +0x10 to +0x12 (PROVISIONAL name)
+void cCallBackManager_Slot4_82592FA0(char* pThis)
+{
+    *(unsigned short*)(pThis + 0x12) = *(unsigned short*)(pThis + 0x10);
+}
+
+// retail 82592EF0: vtable 820D31FC (PROVISIONAL name): countdown tick on the signed word at +0x12. A positive value is decremented; on reaching 0 (or when already 0) virtual slot 5
+// fires and the counter is set to -1. Returns true while the counter is >= 0.
+bool cCallBackManager_Tick_82592EF0(char* pThis)
+{
+    short nCount = *(short*)(pThis + 0x12);
+    if (nCount == 0 || (nCount > 0 && (*(short*)(pThis + 0x12) = nCount - 1) == 0))
+    {
+        ((void (*)(void*))(*(void***)pThis)[0x14 / 4])(pThis);
+        *(short*)(pThis + 0x12) = -1;
+    }
+    return *(short*)(pThis + 0x12) > -1;
+}
+
+// retail 825930A0: vtable 820D3214 (PROVISIONAL name): same countdown tick as 82592EF0, on the signed word at +0xE.
+bool cCallBackManager_Tick_825930A0(char* pThis)
+{
+    short nCount = *(short*)(pThis + 0xE);
+    if (nCount == 0 || (nCount > 0 && (*(short*)(pThis + 0xE) = nCount - 1) == 0))
+    {
+        ((void (*)(void*))(*(void***)pThis)[0x14 / 4])(pThis);
+        *(short*)(pThis + 0xE) = -1;
+    }
+    return *(short*)(pThis + 0xE) > -1;
+}

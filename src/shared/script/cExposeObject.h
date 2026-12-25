@@ -14,6 +14,7 @@ public:
     cExposeObject();                           // retail 82564DB0
     virtual ~cExposeObject();                  // vtable 820C9288 (first slot 821EBD70)
     virtual const char* RetName() const = 0;   // slot 1 PROVISIONAL name: the enum's script name
+    void CreateReadOnly(lua_State* L);         // retail 82564E10 PROVISIONAL name: runs the global "CreateReadOnly" on this object's Expose table and stores the result under RetName
     virtual void Expose(lua_State* L) = 0;     // slot 2 PROVISIONAL name: pushes the enum's values (CreateReadOnly, 82564E10, calls it)
 };
 

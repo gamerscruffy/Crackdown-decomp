@@ -9,6 +9,7 @@
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 #include "fundamental/Memory.h"
+#include "ai/aieventmanager/cZoneEvent.h"
 
 class cScriptTypeRegistration;
 class cAITriggerZone
@@ -29,6 +30,8 @@ public:
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A0550 (script name)
     void* RetNumObjectsInTriggerZone(); // retail 826A04D8 (script name): tail-calls vslot 0x20 of the volume at +0xA4 (0 when unset)
     void* RetObjectInTriggerZone(int nIndex) const; // retail 826A0500 (script name): tail-calls vslot 0x24 of the volume at +0xA4 (0 when unset)
+    void Unknown826A09B0(cGameBase* pEntity, bool bEntered); // retail 826A09B0 PROVISIONAL name: runs sub_826A0658 for every object in the entity list at +0xC30, then posts an AIE_ZONE_VEHICLE zone event
+    void Unknown826A0B70(cGameBase* pEntity, bool bEntered); // retail 826A0B70 PROVISIONAL name: posts an AIE_ZONE_PLAYER cZonePlayerEvent with this zone as source
 };
 
 Fun_Runtime::cClass* cAITriggerZone::StaticCreateClass()
@@ -256,3 +259,68 @@ void* cAITriggerZone::RetObjectInTriggerZone(int nIndex) const
     return (*reinterpret_cast<tSlot**>(pObj))[0x24 / 4](pObj, nIndex);
 }
 
+
+extern void* sub_82140960(void* pPool, int nSize);   // retail 82140960 (cSmallBlockAllocator::Allocate)
+extern void sub_82140A40(void* pMgr, void* pEvent);  // retail 82140A40 (cAIEventManager::Post)
+extern char g_AIEventPool_82BACF90[];                // retail 82BACF90
+extern char* g_pAIEventMgr_82DE23A4;                 // retail 82DE23A4
+extern char Vtbl_820E7FC8[];                         // retail 820E7FC8 (cZonePlayerEvent)
+extern char Vtbl_820E8058[];                         // retail 820E8058
+extern char Vtbl_8207C2F0[];                         // retail 8207C2F0
+
+// retail 826A0B70 (PROVISIONAL name): posts a cZonePlayerEvent (type 92, 0x54 bytes) unless the event queue is full (0x5DC).
+void cAITriggerZone::Unknown826A0B70(cGameBase* pEntity, bool bEntered)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = (char*)sub_82140960(g_AIEventPool_82BACF90, 0x54);
+        if (pEvt)
+        {
+            ::new (pEvt) cZoneEvent(AIE_ZONE_PLAYER, (cScriptHost*)this, pEntity, bEntered);
+            *(char**)(pEvt + 0x0) = Vtbl_820E7FC8;
+            *(char**)(pEvt + 0x14) = Vtbl_8207C2F0;
+            *(char**)(pEvt + 0x1C) = Vtbl_820E8058;
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
+}
+
+extern char Vtbl_820E805C[];                                       // retail 820E805C
+extern void sub_826A0658(void* pZone, void* pObject, bool bFlag);  // retail 826A0658 (per-object zone test)
+
+// retail 826A09B0 (PROVISIONAL name)
+void cAITriggerZone::Unknown826A09B0(cGameBase* pEntity, bool bEntered)
+{
+    char* pEnt = (char*)pEntity;
+    int* pList = (int*)(pEnt + 0xC30);
+    int i = 0;
+    if ((((*pList - (int)pList) - 0x10) >> 2) > 0)
+    {
+        int* pElem = (int*)(pEnt + 0xC40);
+        do
+        {
+            if (((((*pList - (int)pList) - 0x10) >> 2)) > i)
+            {
+                char* pLink = *(char**)(*pElem + 0xBC);
+                if (pLink && pLink - 0x20)
+                    sub_826A0658(this, pLink - 0x20, bEntered);
+            }
+            ++i;
+            ++pElem;
+        } while (i < (((*pList - (int)pList) - 0x10) >> 2));
+    }
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = (char*)sub_82140960(g_AIEventPool_82BACF90, 0x54);
+        if (pEvt)
+        {
+            ::new (pEvt) cZoneEvent(AIE_ZONE_VEHICLE, (cScriptHost*)this, pEntity, bEntered);
+            *(char**)(pEvt + 0x0) = Vtbl_820E805C;
+            *(char**)(pEvt + 0x14) = Vtbl_8207C2F0;
+            *(char**)(pEvt + 0x1C) = Vtbl_820E8058;
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
+}

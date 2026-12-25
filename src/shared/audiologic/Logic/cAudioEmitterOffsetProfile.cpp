@@ -126,3 +126,16 @@ bool cAudioEmitterOffsetProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioEmitterOffsetProfile->IsA(testClass);
 }
+
+extern unsigned g_82E34428[2]; // retail 82E34428 (CRT rand seed + clear word)
+// retail 82271AD8 (PROVISIONAL name; vtable 820879A8 slot 16): rand() (LCG 0x41C64E6D/0x3039, 15 bits) mapped linearly
+// into [+0x120, +0x124] and stored to *pOut.
+void cAudioEmitterOffsetProfile_Slot16_82271AD8(char* pThis, float* pOut)
+{
+    float fLo = *(float*)(pThis + 0x120);
+    float fHi = *(float*)(pThis + 0x124);
+    g_82E34428[0] = g_82E34428[0] * 0x41C64E6Du + 0x3039;
+    unsigned nRand = (g_82E34428[0] >> 16) & 0x7FFF;
+    g_82E34428[1] = 0;
+    *pOut = (float)nRand * (fHi - fLo) * 3.0517578e-05f + fLo;
+}

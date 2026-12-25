@@ -20,6 +20,8 @@ public:
     void SetPermitControl(unsigned char b) { m_Unknown[0x32] = b; }                       // retail 821899F8
     // retail 82213358 PROVISIONAL name: stores a byte flag at +0x2D (precedes StaticCreateClass in address order).
     void Unknown82213358(unsigned char bFlag) { m_Unknown[0x2D] = bFlag; }
+    cAnimationParams(); // retail 82213708
+    float RetParamSum() const; // retail 822137E0 PROVISIONAL name: sum of every parameter field (a checksum-like value)
     void ResetData(); // retail 82213798 (script name "ResetData")
     void SetPlayBackRate(float fRate);   // retail 82573E98 (script name; body folded with same-shaped setters): float at +0x20
     void SetBlendInTime(float fTime);    // retail 82573EE0 (script name): float at +0x24
@@ -82,6 +84,39 @@ void cAnimationParams::ResetData()
     m_Unknown[0x30] = 0;
     m_Unknown[0x31] = 0;
     m_Unknown[0x32] = 0;
+}
+
+extern float Glob_82BADF5C; // retail 82BADF5C
+
+// retail 82213708. The vtable stores are not modelled (the base chain is unmodelled): +0x00 8207BE64, the sub-object
+// header at +0x04 (vtable 820E62D4, an empty circular list at +0x08/+0x0C, +0x10 = 0), +0x14 first 82083EB0 then
+// 8207BE7C, +0x18 = 0.
+cAnimationParams::cAnimationParams()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    *reinterpret_cast<char**>(pThis + 0x08) = pThis + 0x04;
+    *reinterpret_cast<char**>(pThis + 0x0C) = pThis + 0x04;
+    *reinterpret_cast<int*>(pThis + 0x10) = 0;
+    m_Unknown[0x18] = 0;
+    ResetData();
+}
+
+// retail 822137E0 (no .pdata) PROVISIONAL name: the anim id, the three floats and the six flag bytes added up
+// starting from a constant (read from the block at 82BADF4C+0x10).
+float cAnimationParams::RetParamSum() const
+{
+    float fSum = (float)*reinterpret_cast<const int*>(&m_Unknown[0x1C]) + Glob_82BADF5C;
+    fSum += *reinterpret_cast<const float*>(&m_Unknown[0x20]);
+    fSum += *reinterpret_cast<const float*>(&m_Unknown[0x24]);
+    fSum += *reinterpret_cast<const float*>(&m_Unknown[0x28]);
+    fSum += (float)(unsigned char)m_Unknown[0x2C];
+    fSum += (float)(unsigned char)m_Unknown[0x2D];
+    fSum += (float)(unsigned char)m_Unknown[0x2E];
+    fSum += (float)(unsigned char)m_Unknown[0x2F];
+    fSum += (float)(unsigned char)m_Unknown[0x30];
+    fSum += (float)(unsigned char)m_Unknown[0x31];
+    fSum += (float)(unsigned char)m_Unknown[0x32];
+    return fSum;
 }
 
 // retail 82573E98 (script "SetPlayBackRate")

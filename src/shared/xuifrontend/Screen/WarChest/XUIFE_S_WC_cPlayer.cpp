@@ -50,6 +50,50 @@ void* XUIFE_S_WC_cPlayer_Ctor_82654620(char* pThis)
     return pThis;
 }
 
+extern void* XUIFE_S_WC_cPlayer_Ctor_82654920(char* pThis, void* pArgA, void* pArgB);
+extern char* XUIFE_SingletonInstance_82691EE0();
+extern void sub_82682EF0(void* pList, void* pPos, void* ppValue); // std::list<T*>::_Insert
+
+// retail 826547B0: PROVISIONAL name; constructor (virtual base at +0x10) that creates one 0x18-byte player entry per 8-byte
+// element of the list at pList+4 and adds each to the container through 826804D0; entries whose count drops to 0 are
+// returned to the singleton's free list
+void* XUIFE_S_WC_cPlayer_CtorFromList_826547B0(char* pThis, void* pArg, char* pList)
+{
+    *(void**)(pThis + 0x10) = Glob_820E6054;
+    *(void**)(pThis + 0x14) = Glob_820E61E8;
+    *(int*)(pThis + 0x18) = 0;
+    *(int*)(pThis + 4) = 0;
+    *(int*)(pThis + 8) = 0;
+    *(int*)(pThis + 0xC) = 0;
+    ++g_n82DE44A8;
+    *(void**)(pThis + *(int*)(*(int*)(pThis + 0x10) + 4) + 0x10) = Glob_820E604C;
+    char* pElem = *(char**)(*(char**)(pList + 4) + 4);
+    if (*(char**)(*(char**)(pList + 4) + 8) != pElem)
+    {
+        do
+        {
+            struct { void* m_pVtbl; char* m_pObj; } ref;
+            ref.m_pVtbl = Glob_820E681C;
+            char* pObj = 0;
+            char* pMem = new ((eMemType)52, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Screen/WarChest/XUIFE_S_WC_cPlayer.cpp", 0x27) char[0x18];
+            if (pMem != 0)
+                pObj = (char*)XUIFE_S_WC_cPlayer_Ctor_82654920(pMem, pArg, pElem);
+            ref.m_pObj = pObj;
+            if (pObj != 0)
+                ++*(int*)(pObj + 4);
+            sub_826804D0(pThis, &ref);
+            if (pObj != 0 && --*(int*)(pObj + 4) == 0)
+            {
+                char* pSingleton = XUIFE_SingletonInstance_82691EE0();
+                sub_82682EF0(pSingleton + 4, *(char**)(pSingleton + 8), &pObj);
+                ref.m_pObj = 0;
+            }
+            pElem += 8;
+        } while (*(char**)(*(char**)(pList + 4) + 8) != pElem);
+    }
+    return pThis;
+}
+
 // retail 82654920: PROVISIONAL name; constructor, builds the 0x90-byte child (virtual base at +0x4) and holds a ref
 void* XUIFE_S_WC_cPlayer_Ctor_82654920(char* pThis, void* pArgA, void* pArgB)
 {

@@ -37,3 +37,137 @@ char* AI_cWanderFleeAgent_Construct_8219ED28(char* pThis, int nOwner)
     *(float*)(pThis + 0x1D4) = g_f82BAB360;
     return pThis;
 }
+
+extern void sub_8219F950(char* pThis);
+extern void sub_8219F8D8(char* pThis);
+extern float sub_8254C568();                              // retail 8254C568 (frame time)
+extern float sub_8213EF28(void* pCharIface);              // cCharacterInterface::RetHeading
+extern float sub_82186D68(float* pVec);                   // heading (radians) of a direction vector
+extern void sub_8218FC80(float f1, float f2, char* pThis, char* pAnim, int a, int b, int c);
+extern float g_f8207035C;   // retail 8207035C (180 / pi)
+extern float g_f82072F74;   // retail 82072F74 (180.0)
+extern float g_f820ED5EC;   // retail 820ED5EC (360.0)
+extern float g_f820ED5E4;   // retail 820ED5E4 (-180.0)
+extern float g_f82072F60;   // retail 82072F60 (90.0)
+extern float g_f820EDB64;   // retail 820EDB64 (-90.0)
+extern float g_f8207047C;   // retail 8207047C (0.5)
+
+// retail 8219F9C8 - PROVISIONAL name: per-frame update; builds the direction vector between the agent's character and its flee
+// target (+0x17C, mode 1) or stored position (+0x180, mode 2), then while in state 4 counts down +0x1D4 and picks a turn state (2/3)
+// from the heading difference, otherwise falls through to the two default state helpers
+void AI_cWanderFleeAgent_Update_8219F9C8(char* pThis)
+{
+    float aDir[4];
+    aDir[0] = Glob_820722DC;
+    aDir[1] = Glob_820722DC;
+    aDir[2] = Glob_820722DC;
+    float aSelf[4];
+    float aOther[4];
+    int nMode = *(int*)(pThis + 0x198);
+    bool bHaveDir = false;
+    if (nMode == 1 && *(int*)(pThis + 0x17C) != 0 && *(int*)(pThis + 0x17C) - 0x20 != 0)
+    {
+        int nTarget = *(int*)(pThis + 0x17C);
+        char* pTarget = (char*)(nTarget - 0x20);
+        void* pChar = *(void**)(*(char**)(pThis + 0x58) + 0xC0);
+        float* pSelf = ((float* (*)(void*, float*))(*(void***)pChar)[0xB8 / 4])(pChar, aSelf);
+        float* pOther = ((float* (*)(void*, float*))(*(void***)pTarget)[0xB8 / 4])(pTarget, aOther);
+        aDir[0] = pOther[0] - pSelf[0];
+        aDir[1] = pOther[1] - pSelf[1];
+        aDir[2] = pOther[2] - pSelf[2];
+        aDir[3] = pOther[3] - pSelf[3];
+        bHaveDir = true;
+    }
+    else if (nMode == 2)
+    {
+        void* pChar = *(void**)(*(char**)(pThis + 0x58) + 0xC0);
+        float* pSelf = ((float* (*)(void*, float*))(*(void***)pChar)[0xB8 / 4])(pChar, aSelf);
+        float* pPos = (float*)(pThis + 0x180);
+        aDir[0] = pPos[0] - pSelf[0];
+        aDir[1] = pPos[1] - pSelf[1];
+        aDir[2] = pPos[2] - pSelf[2];
+        aDir[3] = pPos[3] - pSelf[3];
+        bHaveDir = true;
+    }
+    if (bHaveDir)
+    {
+        if (*(int*)(pThis + 0x1C8) != 4)
+            return;
+        float fTime = *(float*)(pThis + 0x1D4) - sub_8254C568();
+        *(float*)(pThis + 0x1D4) = fTime;
+        if (fTime > g_f82BAB360)
+            return;
+        float fSelfHeading = sub_8213EF28(*(void**)(*(char**)(pThis + 0x58) + 0xC0));
+        float fDiff = sub_82186D68(aDir) * g_f8207035C - fSelfHeading;
+        if (fDiff > g_f82072F74)
+            fDiff = fDiff - g_f820ED5EC;
+        else if (fDiff < g_f820ED5E4)
+            fDiff = fDiff + g_f820ED5EC;
+        if (fDiff >= g_f82072F60)
+        {
+            *(int*)(pThis + 0x1C8) = 3;
+            sub_8218FC80(g_f8207047C, g_f8207047C, pThis, pThis + 0x1AC, 0, 0, 1);
+            return;
+        }
+        if (fDiff <= g_f820EDB64)
+        {
+            *(int*)(pThis + 0x1C8) = 2;
+            sub_8218FC80(g_f8207047C, g_f8207047C, pThis, pThis + 0x1B8, 0, 0, 1);
+            return;
+        }
+    }
+    sub_8219F950(pThis);
+    sub_8219F8D8(pThis);
+}
+
+// ---- vtable 8207E230 (cWanderFleeAgent ctor above) slots found by vtable scan; PROVISIONAL names ----
+extern void sub_8219FC10(char* pThis);                 // retail 8219FC10
+extern void sub_821970B0(char* pThis);                 // retail 821970B0
+extern void sub_82197908(char* pThis, int nFlag);      // retail 82197908
+
+// retail 8219F2F0 (PROVISIONAL name; vtable 8207E230 slot 9): runs the base handler, then sets the owner character's
+// +0x18D0 bits 3..4 to 01 and clears byte +0xA80 of the owner's controller.
+void cWanderFleeAgent_Slot9_8219F2F0(char* pThis)
+{
+    sub_821970B0(pThis);
+    char* pCtl = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pChar = *(char**)(pCtl + 0x124);
+    pChar = (pChar == 0) ? 0 : pChar - 0x20;
+    pChar[0x18D0] = (char)((pChar[0x18D0] & 0xE7) | 8);
+    pCtl[0xA80] = 0;
+}
+
+// retail 8219F3C0 (PROVISIONAL name; vtable 8207E230 slot 17): base handler, then (flag == 0) steps the +0x1C4 state:
+// 2 -> 1; 3 -> set owner character +0x18D0 bits 3..4 to 01, clear +0xA80 of the controller, state = 1.
+void cWanderFleeAgent_Slot17_8219F3C0(char* pThis, char bFlag)
+{
+    sub_82197908(pThis, bFlag);
+    if (bFlag == 0)
+    {
+        sub_8219F950(pThis);
+        if (*(int*)(pThis + 0x1C4) == 2)
+            *(int*)(pThis + 0x1C4) = 1;
+        if (*(int*)(pThis + 0x1C4) == 3)
+        {
+            char* pCtl = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+            char* pChar = *(char**)(pCtl + 0x124);
+            pChar = (pChar == 0) ? 0 : pChar - 0x20;
+            pChar[0x18D0] = (char)((pChar[0x18D0] & 0xE7) | 8);
+            pCtl[0xA80] = 0;
+            *(int*)(pThis + 0x1C4) = 1;
+        }
+    }
+}
+
+// retail 8219F468 (PROVISIONAL name; vtable 8207E230 slot 7): a pending state 1 with no flee target (+0x17C is 0 or 0x20)
+// resets to 0; then runs 8219FC10, the update and the pedestrian-wander update.
+extern void AI_cWanderFleeAgent_Update_8219F9C8(char* pThis);
+extern void AI_cPedestrianWanderAgent_Update_821973B8(char* pThis);
+void cWanderFleeAgent_Slot7_8219F468(char* pThis)
+{
+    if (*(int*)(pThis + 0x198) == 1 && (*(int*)(pThis + 0x17C) == 0 || *(int*)(pThis + 0x17C) == 0x20))
+        *(int*)(pThis + 0x198) = 0;
+    sub_8219FC10(pThis);
+    AI_cWanderFleeAgent_Update_8219F9C8(pThis);
+    AI_cPedestrianWanderAgent_Update_821973B8(pThis);
+}

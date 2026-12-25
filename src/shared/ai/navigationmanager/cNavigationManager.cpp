@@ -6,6 +6,8 @@
 #include "fundamental/cString.h"
 #include "fundamental/Vector.h"
 
+#include <string.h>
+class cAIFileIO { public: unsigned Read(void* pBuf, unsigned nBytes); }; // defined in ai/cAIFileIO.cpp (no header yet)
 class cScriptTypeRegistration;
 class cNavigationManager
 {
@@ -16,6 +18,7 @@ public:
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAC8B8 PROVISIONAL name. Declared only.
     // retail 821C2258. Builds the class descriptor on first use: class ID 1013, size 0x150.
     static Fun_Runtime::cClass* StaticCreateClass();
+    int LoadRoutesFile(const char* pName); // retail 821C3818 (PROVISIONAL name)
     void LoadGraphFile(const char* pFileName, int nResourceId, unsigned char bPrimary); // retail 821C2C00 (PROVISIONAL name)
     static int SetStreetEnabled(Fun_Runtime::Vec3 vecPosition, bool bEnabled); // retail 821C4058 (script "SetStreetEnabled")
     static void RetRouteIndex(int nArg); // retail 821C4008 (script)
@@ -76,6 +79,127 @@ bool sub_821C2CF0(void* pNavigation, void* pStreet, bool bEnabled)
             return false;
     }
     return true;
+}
+
+extern int Linear_82186F88(int pFile);                               // retail 82186F88 (cAIFileIO constructor)
+extern void sub_821872B0(void* pFile, const char* pPath, int nFlag); // retail 821872B0 (cAIFileIO open from a resource name)
+extern void sub_821870C8(void* pFile);                               // retail 821870C8 (cAIFileIO destructor body)
+extern void sub_827126C0(void* pData);                               // retail 827126C0 (releases the resolved name entry)
+extern void sub_821EB298(void* pVector, void* ppEntry);              // retail 821EB298 (pointer vector push_back)
+extern void* Linear_821BED38(void* pThis, int bFlag);                // retail 821BED38 (cRoute-family base constructor)
+extern int sub_cFile_Open(void* pFile, const wchar_t* pPath, unsigned nAccess, unsigned nFlags, int nByteOrder); // retail cFile::Open
+extern unsigned char g_bUnknown82DE239C;                             // retail 82DE239C (open from path instead of resource)
+extern char* g_pUnknown82DE4FA0;                                     // retail 82DE4FA0 (resource name list head)
+extern void* Vtbl_8207F718[];                                        // retail 8207F718 (generic route vtable)
+extern void* Vtbl_8207F6C8[];                                        // retail 8207F6C8
+extern void* Vtbl_8207F6C0[];                                        // retail 8207F6C0
+extern void* Vtbl_8207F670[];                                        // retail 8207F670 (patrol route vtable)
+
+// retail 821C3818 - PROVISIONAL name: loads "routes.bin" and appends the route objects it holds to the route array (+0x44/+0x48).
+// The file starts with a 16-bit type tag: 1 builds the 0x60-byte route kind at line 0x20D, anything else the one at line 0x20F.
+// Returns the number of routes held afterwards (0 when the array is still unallocated).
+int cNavigationManager::LoadRoutesFile(const char* pName)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    wchar_t wszName[0x100];
+    char aFile[0xB0];
+    int i = 0;
+    while (pName[i] != 0 && i < 0x100)
+    {
+        wszName[i] = (wchar_t)(signed char)pName[i];
+        i++;
+    }
+    wszName[i] = 0;
+    Linear_82186F88((int)aFile);
+    if (g_bUnknown82DE239C != 0)
+        sub_cFile_Open(aFile, wszName, 0x80000000, 0, 1);
+    else
+    {
+        char* pEntry = g_pUnknown82DE4FA0;
+        const char* pData = 0;
+        int nSize = 0;
+        while (pEntry != 0)
+        {
+            const char* pKey = *(const char**)(pEntry + 0xC);
+            if (pKey != 0 && strcmp(pKey, "routes.bin") == 0)
+            {
+                nSize = *(int*)(pEntry + 0x18);
+                pData = (const char*)(*(void*(**)(void*))(*(char**)pEntry + 0x28))(pEntry);
+                break;
+            }
+            pEntry = *(char**)(pEntry + 4);
+        }
+        sub_821872B0(aFile, pData, nSize);
+        pEntry = g_pUnknown82DE4FA0;
+        void* pRes = 0;
+        while (pEntry != 0)
+        {
+            const char* pKey = *(const char**)(pEntry + 0xC);
+            if (pKey != 0 && strcmp(pKey, "routes.bin") == 0)
+            {
+                pRes = (*(void*(**)(void*))(*(char**)pEntry + 0x28))(pEntry);
+                break;
+            }
+            pEntry = *(char**)(pEntry + 4);
+        }
+        sub_827126C0(pRes);
+    }
+    for (;;)
+    {
+        bool bAtEnd;
+        if (*(int*)(aFile + 0x98) != 0)
+            bAtEnd = *(int*)(aFile + 0x98) == *(int*)(aFile + 0x9C);
+        else
+        {
+            LARGE_INTEGER liZero;
+            LARGE_INTEGER liPos;
+            LARGE_INTEGER liSize;
+            liZero.QuadPart = 0;
+            liSize.QuadPart = 0;
+            SetFilePointerEx(*(HANDLE*)(aFile + 4), liZero, &liPos, FILE_CURRENT);
+            GetFileSizeEx(*(HANDLE*)(aFile + 4), &liSize);
+            bAtEnd = liPos.QuadPart >= liSize.QuadPart;
+        }
+        if (bAtEnd)
+            break;
+        unsigned short nTag = 0;
+        ((cAIFileIO*)aFile)->Read(&nTag, 2);
+        char* pRoute;
+        if (nTag == 1)
+        {
+            pRoute = (char*)::operator new(0x60, (eMemType)0x26, __FILE__, 0x20D);
+            if (pRoute != 0)
+            {
+                Linear_821BED38(pRoute, 1);
+                *(void***)pRoute = Vtbl_8207F670;
+                *(void***)(pRoute + 0x14) = Vtbl_8207F6C0;
+                *(int*)(pRoute + 0x54) = 0;
+                *(int*)(pRoute + 0x58) = 0;
+                *(int*)(pRoute + 0x5C) = 0;
+            }
+        }
+        else
+        {
+            pRoute = (char*)::operator new(0x60, (eMemType)0x26, __FILE__, 0x20F);
+            if (pRoute != 0)
+            {
+                Linear_821BED38(pRoute, 0);
+                *(void***)pRoute = Vtbl_8207F6C8;
+                *(void***)(pRoute + 0x14) = Vtbl_8207F718;
+                *(int*)(pRoute + 0x54) = 0;
+                *(int*)(pRoute + 0x58) = 0;
+                *(int*)(pRoute + 0x5C) = 0;
+            }
+        }
+        (*(void(**)(void*, void*))(*(char**)pRoute + 0x20))(pRoute, aFile); // virtual +0x20: load from the file
+        sub_821EB298(pThis + 0x40, &pRoute);
+    }
+    int nResult = 0;
+    char* pBegin = *(char**)(pThis + 0x44);
+    if (pBegin != 0)
+        nResult = (*(int*)(pThis + 0x48) - (int)pBegin) >> 2;
+    sub_821870C8(aFile);
+    return nResult;
 }
 
 // retail 821C4058
@@ -665,4 +789,235 @@ bool cNavigationManager::IsA(const Fun_Runtime::cClass& testClass) const
 const cScriptTypeRegistration* cNavigationManager::RetScriptTypeRegistration() const
 {
     return &ms_ScriptTypeRegistration;
+}
+
+// retail 827134A0: destructor body of the registrant base (vtable 820EC59C) embedded at cNavigationManager+0x144/+0x148 (see the constructor).
+// Resets the vtable, then removes every node whose value is this object from the global list returned by 827133F8.
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+void Dtor_827134A0(void* pThis)
+{
+    *(void***)pThis = Vtbl_820EC59C;
+    char* pList = sub_827133F8();
+    char* pHead = *(char**)(pList + 4);
+    char* pNode = *(char**)pHead;
+    while (pNode != pHead)
+    {
+        if (*(void**)(pNode + 8) == pThis)
+        {
+            char* pNext = *(char**)pNode;
+            if (pNode != *(char**)(pList + 4))
+            {
+                char block[16];
+                **(char***)(pNode + 4) = pNext;
+                *(char**)(*(char**)pNode + 4) = *(char**)(pNode + 4);
+                sub_82380BC0(block, pNode, 0);
+                sub_82380C78(block);
+                --*(int*)(pList + 8);
+            }
+            pNode = pNext;
+        }
+        else
+            pNode = *(char**)pNode;
+    }
+}
+
+extern int sub_821E28B8(void* pThis); // retail 821E28B8
+
+// retail 821BF0A0: vtable 8207F6C8 slot 18 - number of 0x1C-byte elements in the vector at +0x54..+0x58 (PROVISIONAL name)
+int cNavigationManager_Slot18_821BF0A0(char* pThis)
+{
+    char* pBegin = *(char**)(pThis + 0x54);
+    if (pBegin == 0)
+        return 0;
+    return (*(char**)(pThis + 0x58) - pBegin) / 0x1C;
+}
+
+// retail 821C2070: vtable 8207FB70 slot 2 - forwards the sub-object at +0x70 to 821E28B8 when the flag at +0x90 is set (PROVISIONAL name)
+int cNavigationManager_Slot2_821C2070(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x90) != 0)
+        return sub_821E28B8(pThis + 0x70);
+    return 0;
+}
+
+// retail 821E8E90: vtable 8207FB4C slot 2 - true when the name equals "FDL" (PROVISIONAL name)
+bool cNavigationManager_Slot2_821E8E90(void* pThis, const char* pName)
+{
+    return strcmp(pName, "FDL") == 0;
+}
+
+// retail 821E9DB0: vtable 82080FE0 slot 2 - true when the name equals "PDL" (PROVISIONAL name)
+bool cNavigationManager_Slot2_821E9DB0(void* pThis, const char* pName)
+{
+    return strcmp(pName, "PDL") == 0;
+}
+
+// retail 821EA0A0: vtable 8207FB4C slot 8 - releases the default entry of the navigation manager held by the cAiManager (+0x158) (PROVISIONAL name)
+void cNavigationManager_Slot8_821EA0A0(void* pThis, void* a2, void* a3)
+{
+    AI_cNavigationManager_ReleaseDefault_821C47A0(*(void**)(g_pUnknown82DE2368 + 0x158));
+}
+
+// retail 821EA788: vtable 8207FB70 slot 0 - stores a value into the dword table at +0x34 (PROVISIONAL name)
+void cNavigationManager_Slot0_821EA788(char* pThis, int nIndex, int nValue)
+{
+    *(int*)(pThis + (nIndex + 0xD) * 4) = nValue;
+}
+
+extern int Linear_821BEDE8(int p0); // retail 821BEDE8 (base-part teardown, declared in LinearFuncs.cpp)
+
+// retail 821BF0F0 (PROVISIONAL name): scalar deleting destructor of the generic route manager (vtables 8207F6C8, +0x14 = 8207F718);
+// frees the buffer at +0x54, tears down the base part, and frees the object when bit 0 of nFlags is set
+void* cNavigationManager_Dtor_821BF0F0(char* pThis, unsigned nFlags)
+{
+    *(void***)pThis = Vtbl_8207F6C8;
+    *(void***)(pThis + 0x14) = Vtbl_8207F718;
+    if (*(void**)(pThis + 0x54) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pThis + 0x54), (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+    }
+    *(int*)(pThis + 0x54) = 0;
+    *(int*)(pThis + 0x58) = 0;
+    *(int*)(pThis + 0x5C) = 0;
+    Linear_821BEDE8((int)pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+struct cVectorBuf;
+extern void VectorTidy_821D32D8(cVectorBuf* pThis); // retail 821D32D8 (defined in core/VectorTidies.cpp)
+
+// retail 821C21D0 (PROVISIONAL name): scalar deleting destructor of the patrol route manager (vtables 8207F670, +0x14 = 8207F6C0)
+void* cNavigationManager_Dtor_821C21D0(char* pThis, unsigned nFlags)
+{
+    *(void***)pThis = Vtbl_8207F670;
+    *(void***)(pThis + 0x14) = Vtbl_8207F6C0;
+    VectorTidy_821D32D8((cVectorBuf*)(pThis + 0x50));
+    Linear_821BEDE8((int)pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+extern unsigned char cRoute_Load_821C6560(char* pThis, cAIFileIO* pFile); // retail 821C6560 (defined in cRoute.cpp)
+extern void sub_821CFAF0(void* pVec);                                     // retail 821CFAF0 (clears the element vector)
+extern void sub_821CF978(void* pVec, unsigned nCount);                    // retail 821CF978 (reserves nCount elements)
+extern void sub_821CF850(void* pVec, void* pElem);                        // retail 821CF850 (appends an element)
+extern char Vtbl_8207F778[];                                              // retail 8207F778 (cStandInSphereNode vtable)
+extern const float g_fChildNoiseDefault_82BAC840;                         // retail 82BAC830 + 0x10
+extern const float g_fPoiDefault_82BAC844;                                // retail 82BAC830 + 0x14
+
+// retail 821BFA10 (PROVISIONAL name): reads the route header, then a count-prefixed list of stand-in sphere nodes
+// (each loaded through its vtable slot 1) into the vector at +0x50
+unsigned char cNavigationManager_Load_821BFA10(char* pThis, cAIFileIO* pFile)
+{
+    if (!cRoute_Load_821C6560(pThis, pFile))
+        return 0;
+    unsigned nCount = 0;
+    pFile->Read(&nCount, 4);
+    sub_821CFAF0(pThis + 0x50);
+    sub_821CF978(pThis + 0x50, nCount);
+    for (unsigned i = 0; i < nCount; i++)
+    {
+        struct { char* pVtbl; char* pOwner; unsigned nIndex; float fX; float fY; float fZ; float fW; } node;
+        node.pVtbl = Vtbl_8207F778;
+        node.pOwner = pThis;
+        node.nIndex = i;
+        node.fX = g_fChildNoiseDefault_82BAC840;
+        node.fY = g_fChildNoiseDefault_82BAC840;
+        node.fZ = g_fChildNoiseDefault_82BAC840;
+        node.fW = g_fPoiDefault_82BAC844;
+        (*(void(**)(void*, cAIFileIO*))(node.pVtbl + 4))(&node, pFile);
+        sub_821CF850(pThis + 0x50, &node);
+    }
+    return 1;
+}
+
+// ---- cGenericRoute vtable 8207F718 slots 9/11/12/15 (PROVISIONAL names; the stream/file helpers are unmodelled) ----
+extern void sub_821D1F50(void* pStream, int nMode, int nSize, int nFlag);  // retail 821D1F50 (memory stream constructor, mode 1)
+extern void sub_821D2C58(void* pStream, int nMode, int nSize, int nFlag);  // retail 821D2C58 (memory stream constructor, mode 2)
+extern void sub_821D20C0(char* pIos);                                      // retail 821D20C0 (stream base teardown, ios at +0x58)
+extern void sub_821D2DC8(char* pIos);                                      // retail 821D2DC8 (stream base teardown, ios at +0x54)
+extern void sub_82AB4678(char* pIos);                                      // retail 82AB4678 (std::ios_base destructor)
+extern int sub_8237A240(void* pFile, const wchar_t* pName, unsigned nAccess, int nFlags, int nByteOrder); // retail cFile::Open
+extern int sub_8237A330(void* pFile, const wchar_t* pName, unsigned nAccess, int nFlags, int nByteOrder); // retail cFile::OpenForWrite
+extern void CloseHandle_82742480(void* hHandle); // retail 82742480 (CloseHandle)
+extern char Vtbl_8207CC9C[]; // retail 8207CC9C (ios_base vtable)
+extern unsigned char g_bUnknown82DE236F; // retail 82DE236F (post-load flag)
+
+#define CGENROUTE_VCALL(p, slot) ((*(void***)(p))[slot])
+
+// retail 821C6180: vtable 8207F718 slot 9 - builds a read memory stream, loads the route from it through slot 6 and, when the
+// post-load flag is set, runs slot 14 afterwards.
+unsigned char cGenericRoute_Slot9_821C6180(char* pThis)
+{
+    char aStream[0x90];
+    unsigned char bOk;
+    sub_821D1F50(aStream, 1, 0x40, 1);
+    bOk = ((unsigned char (*)(void*, void*))CGENROUTE_VCALL(pThis, 6))(pThis, aStream);
+    if (bOk != 0)
+    {
+        if (g_bUnknown82DE236F != 0)
+            ((void (*)(void*))CGENROUTE_VCALL(pThis, 14))(pThis);
+    }
+    sub_821D20C0(aStream + 0x58);
+    *(char**)(aStream + 0x58) = (char*)Vtbl_8207CC9C;
+    sub_82AB4678(aStream + 0x58);
+    return bOk != 0 ? 1 : 0;
+}
+
+// retail 821C6258: vtable 8207F718 slot 11 - opens the file for reading and loads the route through slot 8; returns 1 on success.
+unsigned char cGenericRoute_Slot11_821C6258(char* pThis, const wchar_t* pName)
+{
+    char aFile[0xB0];
+    Linear_82186F88((int)aFile);
+    sub_8237A240(aFile, pName, 0x80000000, 0, 1);
+    if (*(int*)(aFile + 0x54) != -1)
+    {
+        unsigned char bOk = ((unsigned char (*)(void*, void*))CGENROUTE_VCALL(pThis, 8))(pThis, aFile);
+        if (bOk != 0)
+        {
+            if (g_bUnknown82DE236F != 0)
+                ((void (*)(void*))CGENROUTE_VCALL(pThis, 14))(pThis);
+            sub_821870C8(aFile);
+            return 1;
+        }
+    }
+    sub_821870C8(aFile);
+    return 0;
+}
+
+// retail 821C6330: vtable 8207F718 slot 15 - saves the route into a write memory stream through slot 12.
+void cGenericRoute_Slot15_821C6330(char* pThis)
+{
+    char aStream[0x90];
+    sub_821D2C58(aStream, 2, 0x40, 1);
+    ((void (*)(void*, void*))CGENROUTE_VCALL(pThis, 12))(pThis, aStream);
+    sub_821D2DC8(aStream + 0x54);
+    *(char**)(aStream + 0x54) = (char*)Vtbl_8207CC9C;
+    sub_82AB4678(aStream + 0x54);
+}
+
+// retail 821C63A0: vtable 8207F718 slot 12 - opens the file for writing, saves the route through slot 11 and closes the handle.
+void cGenericRoute_Slot12_821C63A0(char* pThis, const wchar_t* pName)
+{
+    char aFile[0xB0];
+    Linear_82186F88((int)aFile);
+    sub_8237A330(aFile, pName, 0x40000000, 0, 1);
+    ((void (*)(void*, void*))CGENROUTE_VCALL(pThis, 11))(pThis, aFile);
+    if (*(int*)(aFile + 0x54) != -1)
+    {
+        CloseHandle_82742480(*(void**)(aFile + 0x54));
+        *(int*)(aFile + 0x54) = -1;
+    }
+    sub_821870C8(aFile);
 }

@@ -73,7 +73,7 @@ void cDistributionMission::DeleteAllRegions()
 // ---- raw-offset functional pass ----
 #include "fundamental/Memory.h"
 extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
-extern void* sub_82204638(void* pThis);
+extern void* sub_82204638(void* pThis); // replaced by cDistributionMission::PickRegion
 extern void* sub_82203A20(void* pEntry, void* pMission, void* pArg); // cDistributionEntry constructor
 extern void sub_821EB298(void* pVec, void* pValue);                  // vector push_back
 extern void sub_82203C08(void* pEntry);                              // cDistributionEntry::~cDistributionEntry
@@ -87,7 +87,7 @@ char AI_cDistributionMission_TryAddEntry_82204550(char* pThis)
         nCount = (unsigned)(*(int*)(pThis + 0xE8) - *(int*)(pThis + 0xE4)) >> 2;
     if (nCount < *(unsigned*)(pThis + 0xF4))
     {
-        void* pArg = sub_82204638(pThis);
+        void* pArg = ((cDistributionMission*)pThis)->PickRegion();
         if (pArg != 0)
         {
             void* pMem = sub_82381650(0x18, 0x26, Glob_82083700, 0xC6);
@@ -231,4 +231,56 @@ void AI_cDistributionMission_OnEvent_82204418(char* pThis, char* pEvent)
         AI_cDistributionMission_RemoveEntryForObject_82204458(pThis, pEvent);
     else
         reinterpret_cast<cScriptHost*>(pThis)->cScriptHost::OnEvent(reinterpret_cast<cScriptHost*>(pEvent));
+}
+
+// ---- retail 82204638 ----
+#include <map>
+#include "fundamental/cRandGen.h"
+extern char* g_pUnknown82DE2368;      // cAiManager instance (its random generator is at +0x23C)
+extern float g_afUnknown82BADDC8[8];  // retail 82BADDC8 (PROVISIONAL name); [5] is the fill-ratio limit
+
+// retail 82204638 (PROVISIONAL name; only caller TryAddEntry 82204550): walks the region set and, for the first region that is
+// not full (live count +0x24 below capacity +0x20) and whose fill ratio is below the limit, returns it. Candidates of one
+// group are ranked by ratio in a multimap and, when several share the best ratio, one is picked with the AI random generator.
+cRegion* cDistributionMission::PickRegion()
+{
+    cRegion* pResult = 0;
+    tRegionSet::iterator it = m_Regions.begin();
+    while (it != m_Regions.end() && pResult == 0)
+    {
+        tRegionSet::iterator itEnd = m_Regions.upper_bound(*it);
+        tRegionSet::iterator itCur = m_Regions.lower_bound(*it);
+        typedef std::multimap<float, cRegion*, std::less<float>, Fun_Runtime::cAllocator<std::pair<const float, cRegion*>, eMem_Game> > tRanked;
+        tRanked ranked;
+        while (itCur != itEnd)
+        {
+            cRegion* pRegion = *itCur;
+            float fCapacity = (float)(unsigned int)pRegion->m_nUnknown20;
+            float fLive = (float)(unsigned int)pRegion->m_nUnknown24;
+            if (fLive < fCapacity)
+            {
+                float fRatio = fLive / fCapacity;
+                if (fRatio < g_afUnknown82BADDC8[5])
+                    ranked.insert(std::make_pair(fRatio, pRegion));
+            }
+            ++itCur;
+        }
+        if (!ranked.empty())
+        {
+            tRanked::iterator itBest = ranked.begin();
+            unsigned int nTies = (unsigned int)ranked.count(itBest->first);
+            if (nTies - 1 != 0)
+            {
+                unsigned int nSkip = reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand(nTies);
+                while (nSkip != 0)
+                {
+                    ++itBest;
+                    --nSkip;
+                }
+            }
+            pResult = itBest->second;
+        }
+        it = itEnd;
+    }
+    return pResult;
 }

@@ -491,3 +491,27 @@ void cSpinningProp::Unknown82526EA8()
     typedef void (*tSlot)(void*);
     (*reinterpret_cast<tSlot**>(this))[0x4B0 / 4](this);
 }
+
+// retail 82527720 (PROVISIONAL name): callback taking the +0x840 field address: speed = |prototype(+0x98)->+0x2B0| (via compare with 820722DC), runs virtual 0x488, then virtual 0x480(speed).
+void cSpinningProp_Callback82527720(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    float f = *(float*)(*(char**)(pProp + 0x98) + 0x2b0);
+    float fSpeed = (f > g_Unknown820722DC) ? f : -f;
+    typedef void (*tFn0)(void*);
+    typedef void (*tFn1)(void*, float);
+    (*reinterpret_cast<tFn0**>(pProp))[0x488 / 4](pProp);
+    (*reinterpret_cast<tFn1**>(pProp))[0x480 / 4](pProp, fSpeed);
+}
+
+// retail 825277B0 (PROVISIONAL name): as 82527720 but with the sign test reversed (speed = -|x|).
+void cSpinningProp_Callback825277B0(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    float f = *(float*)(*(char**)(pProp + 0x98) + 0x2b0);
+    float fSpeed = (f < g_Unknown820722DC) ? f : -f;
+    typedef void (*tFn0)(void*);
+    typedef void (*tFn1)(void*, float);
+    (*reinterpret_cast<tFn0**>(pProp))[0x488 / 4](pProp);
+    (*reinterpret_cast<tFn1**>(pProp))[0x480 / 4](pProp, fSpeed);
+}

@@ -25,6 +25,8 @@ public:
     // retail 821FCA60. Builds the class descriptor on first use: class ID 1003, size 0xD0.
     static Fun_Runtime::cClass* StaticCreateClass();
 
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 821FB058 (no .pdata)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BADD80 (declared only)
     virtual bool IsInRange(cNonGameBase* pObject, float fRangeSq); // +0x18 retail 821FD1C0 (PROVISIONAL name)
     void Unknown821FCC80(); // retail 821FCC80 (dtor body)
 };
@@ -271,6 +273,12 @@ void sub_821FD0D8(void* pHandler, int* pMsgId)
     }
 }
 
+// retail 821FB058 (no .pdata)
+const cScriptTypeRegistration* cStaticInterestingObject::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
 // retail 821FB068 (no .pdata)
 const Fun_Runtime::cClass& cStaticInterestingObject::RetClass() const
 {
@@ -281,4 +289,12 @@ const Fun_Runtime::cClass& cStaticInterestingObject::RetClass() const
 bool cStaticInterestingObject::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cStaticInterestingObject->IsA(testClass);
+}
+
+extern char g_Unknown82BADD5C[]; // retail 82BADD5C (data object)
+
+// retail 821FAD00: vtable 82082E8C slot 1 - returns the address of the data object at 82BADD5C (PROVISIONAL name)
+void* cStaticInterestingObject_Slot1_821FAD00()
+{
+    return g_Unknown82BADD5C;
 }

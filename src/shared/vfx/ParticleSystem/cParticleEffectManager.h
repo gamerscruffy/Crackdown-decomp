@@ -131,6 +131,7 @@ public:
     bool SpawnParticleEffect(int nEffectId, const Fun_Runtime::Mtx* pWorldMatrix, ParticleEffectParentPtr* pParent,
                              cParticleEffectInstance** ppInstance, float fPriority, bool bUsePriority); // retail 825E3AD8
     void TerminateParticleEffect(cParticleEffectInstance* instance); // retail 825E3F38 (no .pdata)
+    void Synchronise(); // retail 825E1860, reads ms_pInstance instead of this
     int RetEffectId(const char* szEffectName); // retail 825E3E60
     static void SetParticleStreamSource(void* pUnused, Particle* pParticle); // retail 825FEEE0 PROVISIONAL name, reads ms_pInstance
 

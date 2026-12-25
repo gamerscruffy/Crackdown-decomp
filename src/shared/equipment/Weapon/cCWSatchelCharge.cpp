@@ -405,3 +405,82 @@ void sub_8235EC50(char* pThis, int nState)
             sub_8235EFF8(pThis);
     }
 }
+
+// retail 8235E528 - PROVISIONAL name: returns the address of the global at 82BAAFC8
+void* sub_8235E528()
+{
+    return (void*)0x82BAAFC8;
+}
+
+extern char* g_pUnknown82DE2368;                                  // retail 82DE2368 (cAiManager instance)
+extern void sub_82A1A428(void* pObj, void* pArg);                 // retail 82A1A428 (cAiManager object add)
+extern void sub_82A1A3B0(void* pObj, void* pArg);                 // retail 82A1A3B0 (cAiManager object remove)
+
+// retail 821622E0: vtable 8207C66C slot 2 - adds the registered AI object (+4) to the manager's object list unless AI is disabled (PROVISIONAL name)
+void cCWSatchelCharge_Slot2_821622E0(char* pThis)
+{
+    void* pArg = *(void**)(pThis + 4);
+    if (pArg == 0)
+        return;
+    char* pMgr = g_pUnknown82DE2368;
+    if (*(unsigned char*)(pMgr + 0x155) != 0)
+        return;
+    void* pObj = *(void**)(pMgr + 0x140);
+    if (pObj == 0)
+        return;
+    sub_82A1A428(pObj, pArg);
+}
+
+// retail 82162318: vtable 8207C66C slot 3 - removes the registered AI object (+4) from the manager's object list unless AI is disabled (PROVISIONAL name)
+void cCWSatchelCharge_Slot3_82162318(char* pThis)
+{
+    char* pArg = *(char**)(pThis + 4);
+    if (pArg == 0)
+        return;
+    char* pMgr = g_pUnknown82DE2368;
+    if (*(unsigned char*)(pMgr + 0x155) != 0)
+        return;
+    void* pObj = *(void**)(pMgr + 0x140);
+    if (pObj == 0)
+        return;
+    if (*(int*)(pArg + 0x28) == 0)
+        return;
+    sub_82A1A3B0(pObj, pArg);
+}
+
+class cAiObjectPool
+{
+public:
+    void* Create(int nType, void* pOwner);   // retail 8215A378 (see ai/cAiObjectPool.cpp)
+    void Release(int nType, void* pObject);  // retail 8215A430
+};
+
+// retail 82162200: vtable 8207C66C slot 0 - creates the AI-side object (pool type 4) for this registration unless AI is disabled (PROVISIONAL name)
+void cCWSatchelCharge_Slot0_82162200(char* pThis)
+{
+    if (*(void**)(pThis + 4) != 0)
+        return;
+    void* pObj;
+    char* pMgr = g_pUnknown82DE2368;
+    if (*(unsigned char*)(pMgr + 0x155) == 0 && *(void**)(pMgr + 0x140) != 0)
+        pObj = (*(cAiObjectPool**)(pMgr + 0x1B8))->Create(4, pThis);
+    else
+        pObj = 0;
+    *(void**)(pThis + 4) = pObj;
+}
+
+// retail 82162270: vtable 8207C66C slot 1 - releases the AI-side object (pool type 4) via its virtual slot 8, then clears +4 (PROVISIONAL name)
+void cCWSatchelCharge_Slot1_82162270(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 4);
+    if (pObj != 0)
+    {
+        char* pMgr = g_pUnknown82DE2368;
+        if (*(unsigned char*)(pMgr + 0x155) == 0 && *(void**)(pMgr + 0x140) != 0)
+        {
+            (*(void (**)(void*))(*(char**)pObj + 0x20))(pObj);
+            (*(cAiObjectPool**)(pMgr + 0x1B8))->Release(4, pObj);
+        }
+        *(void**)(pThis + 4) = 0;
+    }
+}

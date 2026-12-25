@@ -57,6 +57,7 @@ public:
     void Reset();                                                          // retail 823A32D8
     void TermLOD();                                                        // retail 823A33A8
     void calcPerFrameInfo(const Fun_Runtime::Vec3& camPos, const Fun_Runtime::Vec3& camLook); // retail 823A3458
+    float Unknown823A3620(unsigned int nHash);                             // retail 823A3620 (PROVISIONAL name): damage fraction of a morph section by name hash
     // retail 823A36F8. bAddToWorld is Burn's name; cGameBase::InitClump passes true, retail's body never reads it.
     Fun_Runtime::RetVal InitLOD(cGameBase* pGameBase, cClumpInfo* pClumpInfo, unsigned char nRootNode, bool bAddToWorld);
     void RefreshGraphics(Renderer::RuffianMesh** apMeshes);               // retail 823A3828

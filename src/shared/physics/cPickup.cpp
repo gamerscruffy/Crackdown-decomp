@@ -6,6 +6,8 @@
 #include "fundamental/Matrix.h"
 #include "fundamental/result.h"
 #include "rws/attributes.h"
+#include "savegame/cLoadStream.h"
+#include "savegame/cSaveStream.h"
 
 class cPickup : public cNonGameBase
 {
@@ -159,4 +161,29 @@ bool cPickup::IsA(const Fun_Runtime::cClass& testClass) const
 const char* cPickup::RetName() const
 {
     return "cPickup";
+}
+
+// ---- save-game helpers (vtable 820B3B04, the cPickup sub-object at +0x40; PROVISIONAL names) ----
+extern void sub_824F0490(int nIndex); // retail 824F0490
+
+// retail 824EF158: loads one dword per tracked index (count at +0xFA4, indices from +4) into the flag bytes at pBase[index + 0x120]; indices whose value is 0 are passed to 824F0490.
+void cPickup_LoadFlags_824EF158(char* pThis, SaveGame::cLoadStream* pStream, char* pBase)
+{
+    for (int i = 0; i < *(int*)(pThis + 0xFA4); ++i)
+    {
+        int nValue = 0;
+        pStream->Read(&nValue, 4);
+        int nIndex = ((int*)(pThis + 4))[i];
+        bool bSet = nValue != 0;
+        (pBase + 0x120)[nIndex] = bSet;
+        if (!bSet)
+            sub_824F0490(nIndex);
+    }
+}
+
+// retail 824EF1E0: saves the flag bytes pBase[index + 0x120] of every tracked index (count at +0xFA4, indices from +4) as dwords.
+void cPickup_SaveFlags_824EF1E0(char* pThis, SaveGame::cSaveStream* pStream, char* pBase)
+{
+    for (int i = 0; i < *(int*)(pThis + 0xFA4); ++i)
+        pStream->WriteValue((int)(unsigned char)pBase[((int*)(pThis + 4))[i] + 0x120]);
 }

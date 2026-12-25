@@ -24,6 +24,8 @@ public:
     int m_nSoundE0;      // +0xE0 (-6 from MakeNew)
     int m_nSoundE4;      // +0xE4 (-6 from MakeNew)
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 825D56D0
+    // retail 825D5830 (vtable 820D9DC0 slot beside HandleAttributes), PROVISIONAL name: returns the shared 'none' result 8319328C.
+    Fun_Runtime::RetVal Unknown825D5830() const;
 };
 
 // PROVISIONAL names: the 800 0x88-byte voice records at 82D57968 and the flag 82DE239E that allows marking one.

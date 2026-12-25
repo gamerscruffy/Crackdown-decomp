@@ -377,3 +377,27 @@ const cScriptTypeRegistration* cBossInfo::RetScriptTypeRegistration() const
 {
     return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82C4323C;
 }
+
+// retail 823C7C40 (PROVISIONAL name RetBossName (script-exposed): returns m_strName.c_str(); SSO test at +0x18 of the string)
+const wchar_t* cBossInfo::RetBossName() const
+{
+    return m_strName.c_str();
+}
+
+// retail 823CC878 (PROVISIONAL name)
+void cBossInfo::SetUnknown80(sBossVec3 v)
+{
+    m_vUnknown80[0] = v.x;
+    m_vUnknown80[1] = v.y;
+    m_vUnknown80[2] = v.z;
+}
+
+// retail 823CC8A0 (PROVISIONAL name)
+void cBossInfo::SetGang(cGangInfo* pGang)
+{
+    m_pGang = pGang;
+    pGang->m_apBossInfos[pGang->m_nBossInfos] = this;
+    pGang->m_nBossInfos = pGang->m_nBossInfos + 1;
+    if (m_pMarker)
+        m_pMarker->Unknown823EABD8(pGang->m_eGang);
+}

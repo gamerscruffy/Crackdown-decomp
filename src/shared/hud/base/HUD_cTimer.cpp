@@ -587,7 +587,19 @@ char* HUDTimedElementInit_823F0478(char* pThis)
 }
 
 extern char Vtbl_820A7BC8[];
-extern void HUDTimerCallback_823F1198();
+extern unsigned char g_b82D57967;
+extern unsigned char g_b82DE282F;
+// retail 823F1198 (PROVISIONAL name): timer callback of HUDTimedElementInit_823F10C0 elements; on change of the global flag, latch it at +0x20 and notify the observer at +0x24 (vslot 1).
+void HUDTimerCallback_823F1198(char* pThis)
+{
+    unsigned char bNew = g_b82D57967;
+    if (bNew == (unsigned char)pThis[0x20])
+        return;
+    pThis[0x20] = bNew;
+    void* pObs = pThis + 0x24;
+    ((void (*)(void*))(*(void***)pObs)[4 / 4])(pObs);
+}
+
 
 // retail 823F10C0 (PROVISIONAL name): timed HUD element constructor; callback (vtbl 820A7AF0) installed at the timer slot +0x18.
 char* HUDTimedElementInit_823F10C0(char* pThis)
@@ -610,7 +622,7 @@ char* HUDTimedElementInit_823F10C0(char* pThis)
     {
         pRaw->m_pOwner = (unsigned)pThis;
         pRaw->m_pVtbl = Vtbl_820A7AF0;
-        pRaw->m_pFunc = HUDTimerCallback_823F1198;
+        pRaw->m_pFunc = (void (*)())HUDTimerCallback_823F1198;
         pCallback = pRaw;
     }
     else
@@ -624,7 +636,17 @@ char* HUDTimedElementInit_823F10C0(char* pThis)
     return pThis;
 }
 
-extern void HUDTimerCallback_823F12A8();
+// retail 823F12A8 (PROVISIONAL name): timer callback of HUDTimedElementInit_823F11D0 elements; latch global flag at +0x34 and notify observer at +0x20 (vslot 1).
+void HUDTimerCallback_823F12A8(char* pThis)
+{
+    unsigned char bNew = g_b82DE282F;
+    if (bNew == (unsigned char)pThis[0x34])
+        return;
+    pThis[0x34] = bNew;
+    void* pObs = pThis + 0x20;
+    ((void (*)(void*))(*(void***)pObs)[4 / 4])(pObs);
+}
+
 
 // retail 823F11D0 (PROVISIONAL name): timed HUD element constructor; callback (vtbl 820A7AF0) installed at the timer slot +0x18.
 char* HUDTimedElementInit_823F11D0(char* pThis)
@@ -647,7 +669,7 @@ char* HUDTimedElementInit_823F11D0(char* pThis)
     {
         pRaw->m_pOwner = (unsigned)pThis;
         pRaw->m_pVtbl = Vtbl_820A7AF0;
-        pRaw->m_pFunc = HUDTimerCallback_823F12A8;
+        pRaw->m_pFunc = (void (*)())HUDTimerCallback_823F12A8;
         pCallback = pRaw;
     }
     else
@@ -1207,4 +1229,49 @@ void HUDTimer_Update_823D6AB8(char* pThis)
         if (pDone != 0)
             ((void (*)(void*))(*(void***)pDone)[4 / 4])(pDone);
     }
+}
+
+// ---- float property accessors and the animation starters that use them (neighbours of HUDPercent_Update/Reset/HUDTimerInit_823F1D50) ----
+extern float g_f82072008;   // retail 82072008
+extern float g_f82072200;   // retail 82072200
+extern float g_f820722DC;   // retail 820722DC (0.0f)
+
+// retail 823F0CA8 (PROVISIONAL name): reads the float property at +0x18A0 (the one HUDTimerInit_823F1D50 clears)
+float HUDPercent_GetShown_823F0CA8(char* pThis)
+{
+    return *(float*)(pThis + 0x18A0);
+}
+
+// retail 823F0CB0 (PROVISIONAL name): writes the float property at +0x18A0
+void HUDPercent_SetShown_823F0CB0(char* pThis, float fValue)
+{
+    *(float*)(pThis + 0x18A0) = fValue;
+}
+
+// retail 823F1C60 (PROVISIONAL name): reads the percentage value at +0x10 (cleared by HUDPercent_Reset)
+float HUDPercent_GetValue_823F1C60(char* pThis)
+{
+    return *(float*)(pThis + 0x10);
+}
+
+// retail 823F1C68 (PROVISIONAL name): writes the percentage value at +0x10
+void HUDPercent_SetValue_823F1C68(char* pThis, float fValue)
+{
+    *(float*)(pThis + 0x10) = fValue;
+}
+
+// retail 823F1D18 (PROVISIONAL name): starts the animation helper at +0x32D0 with the +0x18A0 accessors and the HUDTimerInit_823F1D50 end callback
+void HUDPercent_StartFadeEnd_823F1D18(char* pThis);
+
+// retail 823F1C70 (PROVISIONAL name): starts the animation helper at +0x32D0 with the +0x18A0 accessors; the end callback is 823F1D18
+void HUDPercent_StartFade_823F1C70(char* pThis)
+{
+    sub_824065A8(pThis + 0x32D0, pThis, (void (*)())HUDPercent_GetShown_823F0CA8, (void (*)())HUDPercent_SetShown_823F0CB0,
+                 (int)HUDPercent_StartFadeEnd_823F1D18, g_f82072008, g_f82072200, g_f820722DC);
+}
+
+void HUDPercent_StartFadeEnd_823F1D18(char* pThis)
+{
+    sub_824065A8(pThis + 0x32D0, pThis, (void (*)())HUDPercent_GetShown_823F0CA8, (void (*)())HUDPercent_SetShown_823F0CB0,
+                 (int)HUDTimerInit_823F1D50, g_f820722DC, g_f82072200, g_f820722DC);
 }

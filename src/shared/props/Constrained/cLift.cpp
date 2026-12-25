@@ -26,6 +26,7 @@ public:
     void InitFromPrototype(const void* pPrototype); // retail 82532108
     void Virtual_1CC(float fValue); // retail 82531690 (vtable +0x1CC; non-virtual here: the base chain is unmodelled)
     const void* Unknown82530C00() const; // retail 82530C00 PROVISIONAL name: address of the table 82BAC9F8
+    const void* Unknown82530C10() const; // retail 82530C10 PROVISIONAL name: address of the table 82BACA1C
     const void* Unknown82530C20() const; // retail 82530C20 PROVISIONAL name: address of the table 82BACA40
 };
 
@@ -214,6 +215,7 @@ cNonGameBase* cLift::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMe
 }
 
 extern char g_Table_82BAC9F8[]; // retail 82BAC9F8
+extern char g_Table_82BACA1C[]; // retail 82BACA1C
 extern char g_Table_82BACA40[]; // retail 82BACA40
 extern void* g_p_830AB118; // retail 830AB118
 
@@ -221,6 +223,12 @@ extern void* g_p_830AB118; // retail 830AB118
 const void* cLift::Unknown82530C00() const
 {
     return g_Table_82BAC9F8;
+}
+
+// retail 82530C10 (PROVISIONAL name): returns the address of the table 82BACA1C
+const void* cLift::Unknown82530C10() const
+{
+    return g_Table_82BACA1C;
 }
 
 // retail 82530C20 (PROVISIONAL name): returns the address of the table 82BACA40

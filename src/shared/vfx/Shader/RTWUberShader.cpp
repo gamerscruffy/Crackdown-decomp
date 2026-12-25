@@ -5,7 +5,6 @@
 #include <xtl.h>
 
 extern void sub_82555490(void* pOut, int nVariant);                                     // retail 82555490
-extern unsigned char sub_82554F80(void* pDefines, const char* pVS, const char* pPS, void* pSlot); // retail 82554F80 (COMPILE_VS/COMPILE_PS)
 
 extern char g_UberShaderSlots_830BCB10[]; // 8-byte slots, one block of 5 per technique
 extern char g_UberEmptyString_820790B8[];
@@ -21,6 +20,101 @@ struct tShaderHolder
     tDefine* m_pTerminator;
     int      m_nUnknown[3];
 };
+
+extern void* sub_82554990(const char* pFile, void* pDefines, const char* pProfile, const char* pEntry); // retail 82554990: cache key
+extern void* sub_825F40D0(void* pCache, void* pKey);   // retail 825F40D0: vertex shader cache lookup (gap_)
+extern void* sub_825F4158(void* pCache, void* pKey);   // retail 825F4158: pixel shader cache lookup (gap_)
+extern void* sub_82554E50(void* pDefines, const char* pProfile, const char* pEntry, void* pOutBuf, int nBufSize,
+                          const char* pFile, const char* pFullPath, void* pErrors); // retail 82554E50: compile to microcode
+extern void sub_826ACD08();                            // retail 826ACD08 (releases the cached shader)
+extern void* sub_826B3748(void* pMicrocode);           // retail 826B3748: create vertex shader
+extern void* sub_826B3338(void* pMicrocode);           // retail 826B3338: create pixel shader
+extern unsigned char g_bShaderCacheEnabled_82BA7A8F;   // retail 82BA7A8F PROVISIONAL name
+extern void* g_pShaderCache_82DE4034;                  // retail 82DE4034 PROVISIONAL name
+extern const char g_UberShaderFile_820C7EF0[];         // "RTWUberShader.fx"
+extern const char g_UberShaderPath_820A4068[];         // "d:\\ScreenRenderer\\RTWUberShader.fx"
+
+// retail 82554F80 (PROVISIONAL name): compiles (or fetches from the cache) the vertex and pixel shader of one variant.
+// pDefines is a {name,value}... list terminated by {0,0}; it is copied and "COMPILE_VS" / "COMPILE_PS" is appended for each
+// of the two passes. pSlot receives {vertex shader, pixel shader}. Returns true only if both exist.
+unsigned char RTWUberShader_CompileShaderPair(void* pDefinesIn, const char* pVS, const char* pPS, void* pSlot)
+{
+    int* pOut = (int*)pSlot;
+    tDefine aDefines[0x40];
+    char aMicrocode[0x2800];
+    char aErrors[8];
+    char aVSName[11] = "COMPILE_VS";
+    char aPSName[11] = "COMPILE_PS";
+    char aVSProfile[28] = "vs_3_0";
+    char aPSProfile[28] = "ps_3_0";
+
+    int nCount = 0;
+    tDefine* pSrc = (tDefine*)pDefinesIn;
+    if (pSrc)
+    {
+        while (pSrc[nCount].m_pName)
+        {
+            aDefines[nCount] = pSrc[nCount];
+            ++nCount;
+        }
+        aDefines[nCount].m_pName = 0;
+        aDefines[nCount].m_pValue = 0;
+        ++nCount;
+    }
+    aDefines[nCount].m_pName = 0;
+    aDefines[nCount].m_pValue = 0;
+    if (nCount != 0)
+        aDefines[nCount - 1].m_pName = aVSName;
+
+    pOut[0] = 0;
+    if (g_bShaderCacheEnabled_82BA7A8F)
+    {
+        void* pKey = sub_82554990(g_UberShaderFile_820C7EF0, aDefines, aVSProfile, pVS);
+        pOut[0] = g_pShaderCache_82DE4034 ? (int)sub_825F40D0(g_pShaderCache_82DE4034, pKey) : 0;
+    }
+    if (pOut[0] == 0)
+    {
+        void* pCode = sub_82554E50(aDefines, aVSProfile, pVS, aMicrocode, 0x2800, g_UberShaderFile_820C7EF0,
+                                   g_UberShaderPath_820A4068, aErrors);
+        if (pCode)
+        {
+            if (pOut[0] != 0)
+            {
+                sub_826ACD08();
+                pOut[0] = 0;
+            }
+            pOut[0] = (int)sub_826B3748(pCode);
+            if (pOut[0] != 0)
+                *(int*)(pOut[0] + 0x10) = 0;
+        }
+    }
+
+    pOut[1] = 0;
+    if (nCount != 0)
+        aDefines[nCount - 1].m_pName = aPSName;
+    if (g_bShaderCacheEnabled_82BA7A8F)
+    {
+        void* pKey = sub_82554990(g_UberShaderFile_820C7EF0, aDefines, aPSProfile, pPS);
+        pOut[1] = g_pShaderCache_82DE4034 ? (int)sub_825F4158(g_pShaderCache_82DE4034, pKey) : 0;
+    }
+    if (pOut[1] == 0)
+    {
+        void* pCode = sub_82554E50(aDefines, aPSProfile, pPS, aMicrocode, 0x2800, g_UberShaderFile_820C7EF0,
+                                   g_UberShaderPath_820A4068, aErrors);
+        if (pCode)
+        {
+            if (pOut[1] != 0)
+            {
+                sub_826ACD08();
+                pOut[1] = 0;
+            }
+            pOut[1] = (int)sub_826B3338(pCode);
+            if (pOut[1] != 0)
+                *(int*)(pOut[1] + 0x10) = 0;
+        }
+    }
+    return pOut[0] != 0 && pOut[1] != 0;
+}
 
 D3DTexture* g_pStreetGlowTexture;            // retail 82DE4000 PROVISIONAL name
 unsigned char g_bStreetGlowReload;           // retail 82BA7B28 PROVISIONAL name
@@ -67,7 +161,7 @@ void RTWUberShader_CompileVariants_82556B10()
             pVS = "vsMainNormalDepth";
             pPS = "psMainNormalDepth";
         }
-        sub_82554F80(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + nVariant * 8);
+        RTWUberShader_CompileShaderPair(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + nVariant * 8);
     }
 }
 
@@ -91,7 +185,7 @@ void RTWUberShader_CompileVariants_82556C90()
             pVS = "vsMainNormalDepth";
             pPS = "psMainNormalDepth";
         }
-        sub_82554F80(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + 0x28 + nVariant * 8);
+        RTWUberShader_CompileShaderPair(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + 0x28 + nVariant * 8);
     }
 }
 
@@ -116,7 +210,7 @@ void FUNCNAME()                                                                 
             pVS = VSND;                                                                              \
             pPS = PSND;                                                               \
         }                                                                                            \
-        sub_82554F80(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + (SLOTOFF) + nVariant * 8);     \
+        RTWUberShader_CompileShaderPair(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + (SLOTOFF) + nVariant * 8);     \
     }                                                                                                \
 }
 
@@ -162,7 +256,7 @@ void FUNCNAME()                                                                 
             pPS = "psMainNormalDepth";                                                               \
         }                                                                                            \
         if (nVariant != 4) { pVS = VS; pPS = PS; }                                                   \
-        sub_82554F80(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + (SLOTOFF) + nVariant * 8);     \
+        RTWUberShader_CompileShaderPair(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + (SLOTOFF) + nVariant * 8);     \
     }                                                                                                \
 }
 
@@ -205,7 +299,7 @@ void RTWUberShader_CompileVariants_82557D18()
             pVS = "vsMainNormalDepth";
             pPS = "psMainNormalDepth";
         }
-        sub_82554F80(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + 0x208 + nVariant * 8);
+        RTWUberShader_CompileShaderPair(aDefines, pVS, pPS, g_UberShaderSlots_830BCB10 + 0x208 + nVariant * 8);
     }
 }
 

@@ -838,6 +838,7 @@ public:
 class cStateAnimActions
 {
 public:
+    void HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822435C0 PROVISIONAL name
     bool PlayAnimBBC(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243898
     bool PlayAnimBBE(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243978
     bool PlayAnimBC8(cCharacterAnimation* pAnim, const sAnimActionArgs& args); // retail 82243AA8

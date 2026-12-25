@@ -10,6 +10,9 @@
 #include "fundamental/cSafeDeletablePointer.h"
 #include <vector>
 
+extern unsigned int g_nTargetTick_82DE23AC; // retail 82DE23AC PROVISIONAL name: round-robin counter (0..3)
+extern unsigned int g_nUnknown8307107C;     // retail 8307107C: time slot (low 2 bits)
+
 class cCharacterEntityIF;
 class cGameBase;
 class cAiTargetInfo;
@@ -18,6 +21,9 @@ class cScriptHost;
 class cAiTargetStack
 {
 public:
+    // retail 821F2728, PROVISIONAL: clears the owner and target, reserves 4 slots in the active stack and 12 in the info list.
+    cAiTargetStack();
+
     // retail 821F2AD8, PROVISIONAL name: deactivates the current target info, drops its reference, pops it and
     // re-activates the one below.
     void PopTargetInfo();
@@ -36,6 +42,11 @@ public:
 
     // retail 821F2D50, PROVISIONAL name: as AddTarget without a position.
     cAiTargetInfo* AddTargetObject_821F2D50(cScriptHost* pTarget, unsigned int nFlags);
+
+    // retail 821F29E0, PROVISIONAL name: the per-frame tick. On every call of its loop the shared round-robin counter
+    // advances; when it equals the global time slot, an info with references is updated, an unreferenced one is
+    // deleted and erased from the list.
+    void Update();
 
     // PROVISIONAL: the allocator's memory type is not checked (push_back 821EB298 not decompiled).
     typedef std::vector<cAiTargetInfo*, Fun_Runtime::cAllocator<cAiTargetInfo*, eMem_Default_STL> > cTargetInfoVector;

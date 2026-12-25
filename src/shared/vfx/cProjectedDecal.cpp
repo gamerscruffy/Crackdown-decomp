@@ -309,3 +309,18 @@ void Dtor_825D78A8(void* pThisV)
     *(void**)(pThis + 0x100) = Vtbl_820A1B44;
     sub_82398E60(pThis);
 }
+
+extern int ShutdownGlobal_825D6EA8(int nArg); // retail 825D6EA8
+extern int ShutdownGlobal_825D6FA8(int nArg); // retail 825D6FA8
+
+// retail 825D6F18: vtable 820D9FA4 slot 4 - returns the address of the shutdown function 825D6EA8 (PROVISIONAL name)
+void* cProjectedDecal_Slot4_825D6F18()
+{
+    return (void*)ShutdownGlobal_825D6EA8;
+}
+
+// retail 825D7018: vtable 820D9FA4 slot 16 - returns the address of the shutdown function 825D6FA8 (PROVISIONAL name)
+void* cProjectedDecal_Slot16_825D7018()
+{
+    return (void*)ShutdownGlobal_825D6FA8;
+}

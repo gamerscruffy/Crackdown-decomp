@@ -95,3 +95,26 @@ cNonGameBase* cHingedDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto, voi
         return sub_825290F0(pMem, pProto);
     return 0;
 }
+
+// retail 82529050..825290A0 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820C1F6C[]; // retail 820C1F6C
+extern char Vtbl_820C1F80[]; // retail 820C1F80
+struct sHingedDoorDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sHingedDoorDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_82529050() // retail 82529050
+{
+    static sHingedDoorDescriptor s_Desc((void*)Vtbl_820C1F6C);
+    return &s_Desc;
+}
+
+void* sub_825290A0() // retail 825290A0
+{
+    static sHingedDoorDescriptor s_Desc((void*)Vtbl_820C1F80);
+    return &s_Desc;
+}
+

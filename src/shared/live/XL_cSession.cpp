@@ -648,6 +648,22 @@ static __forceinline float QosClamp01(float f)
     return f;
 }
 
+extern void XL_cSession_QosLookupFinish_8241E378(char* pThis);
+
+// retail 8241E358: PROVISIONAL name; QoS lookup state dispatch (+0xC: 0 = start, 1 = finish)
+void XL_cSession_QosLookupUpdate_8241E358(char* pThis)
+{
+    const unsigned nState = *(unsigned*)(pThis + 0xC);
+    if (nState >= 1)
+    {
+        if (nState != 1)
+            return;
+        XL_cSession_QosLookupFinish_8241E378(pThis);
+        return;
+    }
+    XL_cSession_QosLookupStart_8241E1A0(pThis);
+}
+
 // retail 8241E378: PROVISIONAL name; once the XNQOS lookup (this+0x94) has completed, reads the host's advertised data
 // and scores the connection (packet loss, round trip time, up/down bandwidth)
 void XL_cSession_QosLookupFinish_8241E378(char* pThis)

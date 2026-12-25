@@ -86,6 +86,12 @@ void cInterestingObject::SetBasicReactionProbability(float fProbability) { m_fBa
 void cInterestingObject::SetMinimumDuration(float fDuration) { m_fMinimumDuration = fDuration; }
 void cInterestingObject::SetMaximumDuration(float fDuration) { m_fMaximumDuration = fDuration; }
 
+// retail 821FAC60 (no .pdata; sits right before RetClass like the other classes' registration getters)
+const cScriptTypeRegistration* cInterestingObject::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
 // retail 821FAC70 (no .pdata)
 const Fun_Runtime::cClass& cInterestingObject::RetClass() const
 {

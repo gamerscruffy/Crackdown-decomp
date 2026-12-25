@@ -2432,6 +2432,63 @@ void cAnimRequestEActions::HandleRequest(cCharacterAnimation* pAnim, sAnimAction
     args.m_nUnknown04 = -1;
 }
 
+// retail 822435C0 PROVISIONAL name: dispatches the state animation requests 1..0x11 (the jump table has no entries for
+// 0xB..0xE) and clears the request once played.
+void cStateAnimActions::HandleRequest(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    switch (args.m_nVariant)
+    {
+    case 1:
+        pAnim->Play(0xBB9, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 2:
+        pAnim->Play(0xBBA, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 3:
+        pAnim->Play(0xBBB, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 4:
+        if (!PlayAnimBBE(pAnim, args))
+            return;
+        break;
+    case 5:
+        if (!PlayAnimBC8(pAnim, args))
+            return;
+        break;
+    case 6:
+        if (!PlayAnimBBC(pAnim, args))
+            return;
+        break;
+    case 7:
+        if (!PlayAnimBD2(pAnim, args))
+            return;
+        break;
+    case 8:
+        pAnim->Play(0xBDB, (unsigned char)args.m_nVariant, args.m_pTarget, 0, pAnim->m_nUnknown5A, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 9:
+        if (!PlayAnimBDC(pAnim, args))
+            return;
+        break;
+    case 10:
+        if (!PlayAnimBDF(pAnim, args))
+            return;
+        break;
+    case 0xF:
+        pAnim->Play(0xBE2, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 0x10:
+        pAnim->Play(0xBE3, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 0x11:
+        pAnim->Play(0xBE4, (unsigned char)args.m_nVariant, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}
+
 // retail 82243898
 bool cStateAnimActions::PlayAnimBBC(cCharacterAnimation* pAnim, const sAnimActionArgs& args)
 {
@@ -2882,4 +2939,24 @@ void cCharacterAnimation::Apply8221AE18(int nId, float fValue)
             return;
         }
     }
+}
+
+// retail 8221AEA8 PROVISIONAL name: for the fifth/sixth channel (ids at +0x418 / +0x4C8) holding nId, returns the stored value (+0x48 of
+// the following slot) divided by the float its source pointer references, or -1.0 (table 82BADF4C float 1) when no source; 0.0 when nId is on neither.
+extern float g_Table_82BADF4C[]; // retail 82BADF4C: {0,1,2,100} ints then floats 0,1,2,100
+float cCharacterAnimation::Query8221AEA8(int nId)
+{
+    char* p = reinterpret_cast<char*>(this);
+    int nSlot;
+    if (*reinterpret_cast<short*>(p + 0x418) == nId)
+        nSlot = 4;
+    else if (*reinterpret_cast<short*>(p + 0x4C8) == nId)
+        nSlot = 5;
+    else
+        return 0.0f;
+    char* pSlot = p + (nSlot + 1) * 0xB0;
+    float* pSource = *reinterpret_cast<float**>(pSlot);
+    if (pSource == 0)
+        return -g_Table_82BADF4C[5];
+    return *reinterpret_cast<float*>(pSlot + 0x48) / *pSource;
 }

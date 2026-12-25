@@ -323,6 +323,86 @@ char* XUIFE_G_cServer_ConstructFromRequest_82618230(char* pThis, char* pArg)
     return pThis;
 }
 
+extern char Glob_820ACE24[];
+extern char Glob_820E761C[];
+extern void sub_826150D0(void* pThis);
+extern void sub_8245B9B8(void* pThis);
+extern void* sub_824213B0(void* pMem, __int64 nId, __int64 nKey, int a);
+
+// retail 82618A00: PROVISIONAL name; inlined constructor with virtual bases (variant of 82618878). When the request
+// has the flag at +0x12E and an empty field at +0xE8 of its copy, creates the 0x68-byte search object inline;
+// otherwise copy-constructs the virtual base from the request.
+char* XUIFE_G_cServer_Construct_82618A00(char* pThis, char* pArg, int bMostDerived)
+{
+    char aCopy[0x108];
+    *(void**)pThis = Glob_820E7460;
+    ++g_n82DE44A8;
+    *(void**)(pThis + 0x278) = Glob_820ACECC;
+    *(void**)(pThis + 0x268) = Glob_820E61E8;
+    *(int*)(pThis + 0x26C) = 0;
+    sub_8260F790(pThis + 0x274, 0);
+    sub_8260FAD0(pThis, 0);
+    *(void**)(pThis + *(int*)(*(int*)pThis + 4)) = Glob_820E73F4;
+    *(void**)(pThis + *(int*)(*(int*)pThis + 8)) = Glob_820E7400;
+    int nOffset = *(int*)(*(int*)pThis + 8);
+    *(int*)(pThis + nOffset - 4) = nOffset - 0x274;
+    char* pSub = pThis + 0x158;
+    sub_8265DC68(pSub);
+    sub_8260F658(aCopy, pArg + 8);
+    sub_8260B8D8(pSub, aCopy);
+    pThis[0x260] = 0;
+    bool bCreate = false;
+    if (pArg[0x12E] != 0)
+    {
+        sub_8260F658(aCopy, pArg + 8);
+        bCreate = *(int*)(aCopy + 0xE8) == 0;
+    }
+    if (bCreate)
+    {
+        char* pSearch = new ((eMemType)52, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Game/XUIFE_G_cServer.cpp", 0x3B3) char[0x68];
+        if (pSearch != 0)
+        {
+            char* pA = *(char**)(pArg + 0x134);
+            char* pB = *(char**)(pArg + 0x13C);
+            __int64 nKey;
+            const char* pId;
+            if (pA == 0)
+                nKey = pB == 0 ? 0 : *(__int64*)(*(char**)(pB + 0x48) + 0x40);
+            else
+                nKey = *(__int64*)(*(char**)(pA + 0x58) + 0x40);
+            if (pA == 0)
+                pId = pB == 0 ? Glob_835AC994 : pB + 8;
+            else
+                pId = pA + 8;
+            *(int*)(pSearch + 4) = 0;
+            *(void**)pSearch = Glob_820E761C;
+            *(void**)(pSearch + 0x18) = Glob_820ACE24;
+            ++g_n82DE44A8;
+            *(int*)(pSearch + 0x1C) = 0;
+            *(void**)(pSearch + 0x5C) = Glob_820ACE24;
+            *(int*)(pSearch + 0x60) = 0;
+            *(__int64*)(pSearch + 8) = *(const __int64*)pId;
+            *(__int64*)(pSearch + 0x10) = nKey;
+            char* pObj = 0;
+            char* pMem = new ((eMemType)52, "\\Rtw\\Depts\\Prog\\Libraries\\Shared\\XUIFrontend\\Game\\XUIFE_G_cServerSearch.cpp", 0x21D) char[0x70];
+            if (pMem != 0)
+                pObj = (char*)sub_824213B0(pMem, *(__int64*)(pSearch + 8), *(__int64*)(pSearch + 0x10), 1);
+            sub_8245B9B8(pSearch + 0x18);
+            *(char**)(pSearch + 0x1C) = pObj;
+            if (pObj != 0)
+                ++*(int*)(pObj + 4);
+        }
+        *(char**)(pThis + 0x264) = pSearch;
+    }
+    else
+    {
+        sub_826150D0(pThis + *(int*)(*(int*)pThis + 8));
+        sub_82615170(pThis + 8, pArg);
+        *(int*)(pThis + 0x264) = 0;
+    }
+    return pThis;
+}
+
 extern void sub_8245A110(void* pVector, void* ppValue); // vector<T*>::push_back (retail 8245A110)
 
 // retail 82619560 - PROVISIONAL name: closes the current screen request (vtbl+0x24) and queues it on the list at +0x10.
@@ -407,7 +487,6 @@ void XUIFE_G_cServer_CreateScreen2_82619488(char* pThis, void* pArg)
 extern void sub_8260F658(void* pOut, const void* pSrc); // retail 8260F658
 extern void* sub_82618230(void* pMem, void* pArg, int b);
 extern void* sub_82615D98(void* pMem, void* pArg, int b);
-extern void* sub_82618A00(void* pMem, void* pArg, int b);
 extern char* g_pUnknown82DE27E4; // 82DE27E4
 extern void* g_pUnknown82DE3EA0; // 82DE3EA0
 
@@ -434,5 +513,5 @@ void XUIFE_G_cServer_CreateScreenForRequest_82619348(char* pThis, char* pArg)
             SERVER_CREATE(0x328, sub_82618230, 0x467)
     }
     else if (nMode == 1)
-        SERVER_CREATE(0x2F0, sub_82618A00, 0x46D)
+        SERVER_CREATE(0x2F0, XUIFE_G_cServer_Construct_82618A00, 0x46D)
 }

@@ -8,6 +8,7 @@
 #include "rws/attributes.h"
 #include "rws/message.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "damage/cDamageMorphManager.h"
 
 class cTransformingCar
 {
@@ -577,6 +578,67 @@ char* cTransformingCar_Ctor_824B72A0(void* pMem, GOM::cObjectPrototype* pProto)
     return pThis;
 }
 
+// retail 824B75B0: cTransformingCar destructor body (called by DeletingDtor_824B7548; same shape as the truck's 824BDE98). Resets the vtables,
+// terminates and releases the two particle effects at +0x52EC/+0x52F0, frees the block at +0x52C0, then tears down the +0x3630 sub-object and the base.
+extern char Vtbl_820B7EDC[], Vtbl_820B57A8[];
+extern void* g_pUnknown82D9D8F0;
+extern void sub_825E3F38(void* pManager, void* pEffect); // cParticleEffectManager::TerminateParticleEffect
+extern void sub_822052C8(void* pEffect, int nFlags);      // VFX::cParticleEffectInstance::`scalar deleting destructor'
+extern void sub_8259E868(void* pBlock);                   // retail 8259E868
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                   // cMemoryBlock::Deallocate
+extern void sub_8229AF78(void* pArg);                     // retail 8229AF78
+extern int Linear_824C28D8(int p0);                       // retail 824C28D8 (sub-object destructor at +0x3630)
+extern void sub_82480A88(char* p);                        // retail 82480A88 (base destructor body)
+void Dtor_824B75B0(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    *(void**)(pThis + 0x3900) = Vtbl_820B7014;
+    void* pEffect = *(void**)(pThis + 0x52EC);
+    *(void**)(pThis + 0x3AB0) = Vtbl_820B692C;
+    *(void**)(pThis + 0x3AB4) = Vtbl_820B57A8;
+    *(void**)(pThis + 0x0) = Vtbl_820B6968;
+    *(void**)(pThis + 0x3630) = Vtbl_820B69C0;
+    *(void**)(pThis + 0x3648) = Vtbl_820B6FB8;
+    *(void**)(pThis + 0x3650) = Vtbl_820B6FD0;
+    *(void**)(pThis + 0x3664) = Vtbl_820B6FE8;
+    *(void**)(pThis + 0x3670) = Vtbl_820B6FF0;
+    *(void**)(pThis + 0x37D0) = Vtbl_820B7008;
+    *(void**)(pThis + 0x3944) = Vtbl_820B7048;
+    *(void**)(pThis + 0x3ABC) = Vtbl_820B7EDC;
+    if (pEffect != 0)
+    {
+        sub_825E3F38(g_pUnknown82D9D8F0, pEffect);
+        char* p = *(char**)(pThis + 0x52EC);
+        if (--*(int*)(p + 0x8C) == 0)
+            sub_822052C8(p, 1);
+        *(void**)(pThis + 0x52EC) = 0;
+    }
+    if (*(void**)(pThis + 0x52F0) != 0)
+    {
+        sub_825E3F38(g_pUnknown82D9D8F0, *(void**)(pThis + 0x52F0));
+        char* p = *(char**)(pThis + 0x52F0);
+        if (--*(int*)(p + 0x8C) == 0)
+            sub_822052C8(p, 1);
+        *(void**)(pThis + 0x52F0) = 0;
+    }
+    void* pBlockMem = *(void**)(pThis + 0x52C0);
+    if (pBlockMem != 0)
+    {
+        char block[16];
+        sub_8259E868(pBlockMem);
+        sub_82380BC0(block, pBlockMem, 1);
+        sub_82380C78(block);
+        *(void**)(pThis + 0x52C0) = 0;
+    }
+    struct { int nKind; void* pSub; } tmp;
+    tmp.nKind = 2;
+    tmp.pSub = pThis + 0x3630;
+    sub_8229AF78(&tmp);
+    Linear_824C28D8((int)(pThis + 0x3630));
+    sub_82480A88(pThis);
+}
+
 // retail 824B7898 (cTransformingCar, free-function form): runs the vehicle base step on the sub-object at
 // +0x3630, then, if the world handle at +0x51D0 is live, calls virtual slot 0x4C on the car.
 extern void sub_824D6B30(void* pThis); // retail 824D6B30 (cVehicle.cpp)
@@ -658,4 +720,73 @@ bool cTransformingCar_Unknown824BB048(char* pSub, unsigned char nIdx)
     if (nVal == -1)
         return false;
     return *(unsigned char*)(pSub - 0x40) >= nVal;
+}
+
+// retail 824EA3E0: vtable 820B7054 slot 23 - returns the dword at index (value at +0x270) + 0x9D (PROVISIONAL name)
+int cTransformingCar_Slot23_824EA3E0(char* pThis)
+{
+    return ((int*)pThis)[*(int*)(pThis + 0x270) + 0x9D];
+}
+
+// retail 824EA3F8: vtable 820B7054 slot 24 - looks up the 16-dword slot record (nSet*16 + nIndex + 7) and returns its +0xC pointer minus 0x20, or null (PROVISIONAL name)
+char* cTransformingCar_Slot24_824EA3F8(char* pThis, int nIndex)
+{
+    char* pEntry = *(char**)(pThis + (((*(int*)(pThis + 0x270) << 4) + nIndex + 7) << 4) + 0xC);
+    if (pEntry != 0)
+        return pEntry - 0x20;
+    return 0;
+}
+
+// retail 824EAA00: vtable 820B7054 slot 25 - true when the active set's slot table (nSet*0x100 + 0x7C, 16-byte records, count at
+// index nSet + 0x9D) holds the object (pObj + 0x20, or null) in its first word (PROVISIONAL name)
+bool cTransformingCar_Slot25_824EAA00(char* pThis, char* pObj)
+{
+    const unsigned nSet = *(unsigned*)(pThis + 0x270);
+    const unsigned nCount = *(unsigned*)(pThis + (nSet + 0x9D) * 4);
+    unsigned* pRecord = (unsigned*)(pThis + nSet * 0x100 + 0x7C);
+    for (unsigned i = 0; i < nCount; ++i, pRecord += 4)
+    {
+        if (*pRecord == (unsigned)(pObj ? pObj + 0x20 : 0))
+            return true;
+    }
+    return false;
+}
+
+extern void sub_823962F0(void* pThis); // retail 823962F0 (cGameBase::RefreshClumpGraphics, called without a prototype argument here)
+extern void* g_p83098208;              // retail 83098208 (pointer stored as the object's vtable/base value)
+extern float g_f82071FE0;              // retail 82071FE0
+extern void sub_82981F68(void* pWorld, void* pHandle); // retail 82981F68 (remove handle from the world)
+
+// retail 824B7A28 - PROVISIONAL name (pThis is the interior sub-object pointer, step byte at -0x40): refreshes the clump graphics, scales the morph anim time of the
+// current 0x340-byte block (array at +0x170, index g_n82DE2708) by (step byte * clump factor at +0x20 * 82071FE0), updates the morph anim and flags the block dirty.
+// ORIGINAL BUG: the block's +0x318 pointer is dereferenced when null.
+bool cTransformingCar_Unknown824B7A28(char* pThis)
+{
+    sub_823962F0(pThis);
+    char* pArr = *(char**)(pThis + 0x170);
+    char* pBlock = pArr + g_n82DE2708 * 0x340;
+    char* pSrc = *(char**)(pBlock + 0x318);
+    if (pSrc != 0)
+        pSrc = *(char**)(pSrc + 0x1C);
+    *(float*)(pBlock + 0xE0) = (float)*(unsigned char*)(pThis - 0x40) * *(float*)(pSrc + 0x20) * g_f82071FE0;
+    ((Damage::cDamageMorphManager*)(pBlock + 0x50))->UpdateMorphAnim();
+    *(unsigned int*)(pArr + 0x6B8) |= 0x200;
+    return true;
+}
+
+// retail 824EA2A0 - PROVISIONAL name: releases the world handle at +0x10 of pObj (removing it from the world first when its +8 field is set), clears
+// pObj+0x274/+0x278, sets the vtable-like word of pThis from 83098208 and returns pThis.
+void* cTransformingCar_Unknown824EA2A0(void* pThis, char* pObj)
+{
+    if (*(int*)(pObj + 0x10) != 0 && g_n82DE3EEC != 0)
+    {
+        if (*(int*)(*(char**)(pObj + 0x10) + 8) != 0)
+            sub_82981F68((void*)g_n82DE3EEC, *(void**)(pObj + 0x10));
+        sub_82987B38(*(void**)(pObj + 0x10));
+        *(int*)(pObj + 0x10) = 0;
+    }
+    *(int*)(pObj + 0x274) = 0;
+    *(int*)(pObj + 0x278) = 0;
+    *(void**)pThis = g_p83098208;
+    return pThis;
 }

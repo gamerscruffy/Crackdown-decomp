@@ -143,3 +143,39 @@ void RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(char* pThis)
         }
     }
 }
+
+extern float g_af820722DC[]; // retail 820722DC: [0] 0.0f
+
+// retail 823E9768 (PROVISIONAL name; slot 0 of the map icon parameter block, vtable 820A83D0): writes the two floats at
+// +0x20/+0x28 of the object at pArg+8 as (x, z) into the block, or (0, 0) when there is none.
+void RooftopRaceCheckPoint_IconPos_823E9768(float* pThis, char* pArg)
+{
+    char* pObj = *(char**)(pArg + 8);
+    if (pObj != 0)
+    {
+        float fX = *(float*)(pObj + 0x20);
+        float fZ = *(float*)(pObj + 0x28);
+        pThis[1] = fZ;
+        pThis[0] = fX;
+    }
+    else
+    {
+        float fZero = g_af820722DC[0];
+        pThis[1] = fZero;
+        pThis[0] = fZero;
+    }
+}
+
+// retail 823E97A0 (PROVISIONAL name; slot 1 of the map icon parameter block, vtable 820A83D0): true when the linked
+// object's virtual 0x4E8 result (low byte) reaches the checkpoint index (+0x34 of the object at pThis+8) minus one.
+bool RooftopRaceCheckPoint_IconReached_823E97A0(char* pThis)
+{
+    char* pGlobal = (char*)g_pUnknown82DE3F3C;
+    if (pGlobal == 0 || *(int*)(pGlobal + 0x124) == 0 || *(int*)(pGlobal + 0x124) - 0x20 == 0)
+        return false;
+    int nLinked = *(int*)(pGlobal + 0x124);
+    char* pLinked = (char*)(nLinked == 0 ? 0 : nLinked - 0x20);
+    unsigned char nIndex = *(unsigned char*)(*(char**)(pThis + 8) + 0x34);
+    unsigned char nCur = ((unsigned char (*)(void*))(*(void***)pLinked)[0x4E8 / 4])(pLinked);
+    return !((int)nCur < (int)nIndex - 1);
+}

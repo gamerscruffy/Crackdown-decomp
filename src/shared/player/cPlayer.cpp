@@ -13,6 +13,11 @@
 #include "script/cScriptHost.h"
 #include "fundamental/cString.h"
 #include "fundamental/Matrix.h"
+#include "ai/cAiManager.h"
+#include "hud/cHud.h"
+#include <math.h>
+#include "gameobjectmanager/SpawnClassAtMatrix.h"
+#include "gameobjectmanager/GOMManager.h"
 
 Fun_Runtime::cClass* cPlayer::StaticCreateClass()
 {
@@ -67,6 +72,14 @@ void cExposedEnum_eBreakoutInput::Expose(lua_State* L)
 void cPlayer::cPlayerPrototype::HandleAttributes(const RWS::CAttributePacket& attr)
 {
     cCharacterEntityIF::cCharacterEntityIFPrototype::HandleAttributes(attr);
+}
+
+extern Fun_Runtime::RetVal g_Ret830A18A4; // retail 830A18A4
+
+// retail 82504AA8
+Fun_Runtime::RetVal cPlayer::cPlayerPrototype::Init(const RWS::CAttributePacket& attr)
+{
+    return g_Ret830A18A4;
 }
 
 // retail 821F3AF0 - PROVISIONAL name: clear a vector of 4-byte elements
@@ -521,6 +534,16 @@ cNonGameBase* cPlayer::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* p
 extern char* g_82DE3F40; // retail 82DE3F40 (remote player)
 extern char* g_82DE27E4; // retail 82DE27E4 (game object manager root)
 
+// retail 82130958 PROVISIONAL name: field +0x15AC of the character linked at +0x124.
+// ORIGINAL BUG: with no link the code still loads +0x15CC from address 0 (null dereference).
+int cPlayer::Unknown82130958() const
+{
+    const char* pLink = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x124);
+    if (pLink)
+        return *reinterpret_cast<const int*>(pLink + 0x15AC);
+    return *reinterpret_cast<const int*>(0x15CC);
+}
+
 // retail 82130978
 cPlayer* cPlayer::RetLocalPlayer()
 {
@@ -551,6 +574,39 @@ cPlayer* cPlayer::RetFirstPlayer()
     if (pSlot)
         return *(cPlayer**)(pSlot + 0x1DC);
     return 0;
+}
+
+extern const float g_f82071A84; // retail 82071A84 (FLT_MAX)
+
+// retail 82504188 PROVISIONAL name: the first or second player, whichever has the smaller squared distance (xyz) from its
+// position (virtual +0x0C of the sub-object at +0x20, hidden-return vector) to pPos; the first player wins ties.
+cPlayer* cPlayer::RetNearestPlayer(const float* pPos)
+{
+    typedef const float* (*tGetPos)(void* pRet, void* pSelf);
+    float fBest = g_f82071A84;
+    float aBuf[4];
+    char* pSlot0 = *(char**)(g_82DE27E4 + 0x418);
+    if (pSlot0 && *(char**)(pSlot0 + 0x1DC))
+    {
+        char* pSub = *(char**)(pSlot0 + 0x1DC) + 0x20;
+        const float* pV = (*(tGetPos**)pSub)[0xC / 4](aBuf, pSub);
+        float dx = pV[0] - pPos[0], dy = pV[1] - pPos[1], dz = pV[2] - pPos[2];
+        fBest = dx * dx + dy * dy + dz * dz;
+    }
+    char* pSlot1 = *(char**)(g_82DE27E4 + 0x41C);
+    if (pSlot1 && *(char**)(pSlot1 + 0x1DC))
+    {
+        char* pSub = *(char**)(pSlot1 + 0x1DC) + 0x20;
+        const float* pV = (*(tGetPos**)pSub)[0xC / 4](aBuf, pSub);
+        float dx = pV[0] - pPos[0], dy = pV[1] - pPos[1], dz = pV[2] - pPos[2];
+        if (dx * dx + dy * dy + dz * dz < fBest)
+        {
+            pSlot1 = *(char**)(g_82DE27E4 + 0x41C);
+            return pSlot1 ? *(cPlayer**)(pSlot1 + 0x1DC) : 0;
+        }
+    }
+    pSlot0 = *(char**)(g_82DE27E4 + 0x418);
+    return pSlot0 ? *(cPlayer**)(pSlot0 + 0x1DC) : 0;
 }
 
 // retail 825042D8
@@ -605,4 +661,1552 @@ void sub_825031E8(char* pThis, void* pArg)
 {
     char* pLocal = pThis;
     sub_82680648(pArg, &pLocal);
+}
+
+// retail 824F2DE8 - vtable +0x16C, PROVISIONAL name: the byte at +0x1370
+unsigned char cPlayer::Virtual_16C() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x1370);
+}
+
+extern char g_ExposeTables_82C62AFC[]; // retail 82C62AFC (static block built by StaticInit_ExposeTables_82B2D908)
+
+// retail 824F2DC8 - vtable +0x210, PROVISIONAL name: address of the static block at 82C62AFC
+void* cPlayer::Virtual_210()
+{
+    return g_ExposeTables_82C62AFC;
+}
+
+// retail 824F4AF8 - vtable +0x1DC, PROVISIONAL name: once (flag +0xAD0), caches the script position of the object whose
+// pointer is at +0x124 into the vector at +0xAF0.
+// ORIGINAL BUG: the pointer at +0x124 addresses the object's +0x20 base and is converted back without a null test
+// (null becomes 0x20 + 0x0), so a null pointer is dereferenced.
+void cPlayer::Virtual_1DC()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (*(pThis + 0xAD0) == 0)
+    {
+        char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+        char* pObject = pBase ? pBase - 0x20 : 0;
+        cScriptHost* pHost = reinterpret_cast<cScriptHost*>(pObject + 0x20);
+        *reinterpret_cast<Fun_Runtime::Vec3*>(pThis + 0xAF0) = pHost->RetScriptPosition();
+        *(pThis + 0xAD0) = 1;
+    }
+}
+
+// retail 824F4B70 - vtable +0x1E0, PROVISIONAL name: clears the float at +0x1638
+void cPlayer::Virtual_1E0()
+{
+    *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1638) = g_820722DC[0];
+}
+
+extern float g_f83071084; // retail 83071084
+
+// The object whose +0x20 base cPlayer keeps at +0x124 (null stays null).
+static inline char* cPlayer_LinkedObject(const cPlayer* pPlayer)
+{
+    char* pBase = *reinterpret_cast<char* const*>(reinterpret_cast<const char*>(pPlayer) + 0x124);
+    return pBase ? pBase - 0x20 : 0;
+}
+
+extern char* g_82DE258C; // retail 82DE258C (cGlobalControlsProfile instance, PROVISIONAL name there)
+
+// retail 82503FD8 - PROVISIONAL name: one of two floats (+0x20 / +0x28) of the global controls profile: +0x20 when the linked
+// object has flag 0x40 at +0x53C, or when the object at its +0x1480 is "active" (bit 30 of its +0x20: the byte at +0x49E of its
+// +0x10 object differs from 0x45; else its word +0x110 is nonzero); +0x28 otherwise.
+float cPlayer::Unknown82503FD8() const
+{
+    char* pObject = cPlayer_LinkedObject(this);
+    bool bUse20 = (*reinterpret_cast<unsigned char*>(pObject + 0x53C) & 0x40) != 0;
+    if (!bUse20)
+    {
+        char* pHeld = *reinterpret_cast<char**>(cPlayer_LinkedObject(this) + 0x1480);
+        bool bActive = false;
+        if (pHeld != 0)
+        {
+            unsigned int nFlags = *reinterpret_cast<unsigned int*>(pHeld + 0x20);
+            char* pSub = *reinterpret_cast<char**>(pHeld + 0x10);
+            if ((nFlags & 0x40000000) != 0)
+                bActive = *reinterpret_cast<unsigned char*>(pSub + 0x49E) != 0x45;
+            else
+                bActive = *reinterpret_cast<int*>(pHeld + 0x110) != 0;
+        }
+        bUse20 = bActive;
+    }
+    return *reinterpret_cast<float*>(g_82DE258C + (bUse20 ? 0x20 : 0x28));
+}
+
+// retail 82504090 - vtable +0x21C, PROVISIONAL name: address of the member at +0x1514
+void* cPlayer::Virtual_21C()
+{
+    return reinterpret_cast<char*>(this) + 0x1514;
+}
+
+// retail 82504AB8 - vtable +0x194, PROVISIONAL name: true when the byte at +0x234B of the object whose pointer is at +0x124
+// (its +0x20 base; null stays null) is zero.
+unsigned char cPlayer::Virtual_194() const
+{
+    char* pBase = *reinterpret_cast<char* const*>(reinterpret_cast<const char*>(this) + 0x124);
+    char* pObject = pBase ? pBase - 0x20 : 0;
+    return *reinterpret_cast<unsigned char*>(pObject + 0x234B) == 0;
+}
+
+// retail 82504AE8 - vtable +0x198, PROVISIONAL name: when the float at +0x148 has fallen below 83071084 - 1.0f, resets it to
+// 83071084 and returns true.
+bool cPlayer::Virtual_198()
+{
+    float* pValue = reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x148);
+    if (*pValue < g_f83071084 - g_820722DC[-4])
+    {
+        *pValue = g_f83071084;
+        return true;
+    }
+    return false;
+}
+
+extern void sub_82503788(void* pThis); // retail 82503788, declared only
+extern float g_f82072D38;   // retail 82072D38
+extern float g_f82DE4068;   // retail 82DE4068 (PROVISIONAL name)
+extern int g_82DE3EA8;      // retail 82DE3EA8 (nonzero when a second player is present)
+extern char* g_82DE3EA0;    // retail 82DE3EA0 (PROVISIONAL name: its +0x328 object's +0x50 byte is copied below)
+
+// retail 824F63B0 - PROVISIONAL name: copies the wide name at +0x120 of the object at +0xC4 into the byte buffer at +0x1534
+// (truncating each character, at most 254), runs 82503788, copies a byte onto the linked object's own object (+0x26) and the
+// object's word (+0x30) onto +0x140 of the +0xC4 object. With a single player it also unlinks the safe pointer at +0x118
+// (as Virtual_DC does, without clearing it twice); finally stores 82072D38 to 82DE4068.
+// ORIGINAL BUG: the +0xC4 object of the linked object (+0x124) is written without a null test.
+void cPlayer::Unknown824F63B0()
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pObject = *reinterpret_cast<char**>(p + 0xC4);
+    const unsigned short* pName = reinterpret_cast<const unsigned short*>(pObject + 0x120);
+    int i = 0;
+    while (*pName != 0 && i < 0xFE)
+    {
+        *(p + 0x1534 + i) = (char)*pName;
+        pName++;
+        i++;
+    }
+    *(p + 0x1534 + i) = 0;
+    sub_82503788(this);
+    char* pInner = *reinterpret_cast<char**>(cPlayer_LinkedObject(this) + 0xC4);
+    int nWord = *reinterpret_cast<int*>(pInner + 0x30);
+    *(pInner + 0x26) = *(*reinterpret_cast<char**>(g_82DE3EA0 + 0x328) + 0x50);
+    *reinterpret_cast<int*>(pObject + 0x140) = (unsigned short)nWord;
+    if (g_82DE3EA8 == 0)
+    {
+        if (*reinterpret_cast<int*>(p + 0x124) != 0)
+        {
+            *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x120) + 4) = *reinterpret_cast<int*>(p + 0x11C);
+            *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x11C) + 8) = *reinterpret_cast<int*>(p + 0x120);
+        }
+        *reinterpret_cast<int*>(p + 0x124) = 0;
+    }
+    g_f82DE4068 = g_f82072D38;
+}
+
+// retail 824F6528 - vtable +0xDC, PROVISIONAL name: unlinks the list node at +0x11C/+0x120 when the link pointer at +0x124 is set,
+// then clears +0x124
+void cPlayer::Virtual_DC()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<int*>(pThis + 0x124) != 0)
+    {
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x120) + 4) = *reinterpret_cast<int*>(pThis + 0x11C);
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x11C) + 8) = *reinterpret_cast<int*>(pThis + 0x120);
+    }
+    *reinterpret_cast<int*>(pThis + 0x124) = 0;
+}
+
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short nPriority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern void sub_8270FD48(void* pId, const char* pName, const char* pType);      // retail 8270FD48
+extern int g_n831A4BD8;                                                         // retail 831A4BD8
+extern Fun_Runtime::RetVal g_Ret82C62AC0;                                       // retail 82C62AC0 (initial result of Init)
+extern float g_af82C62A94[];                                                    // retail 82C62A94 ([4] = 82C62AA4)
+extern void AI_cMoveToObjectAgent_SetFlag_821957D8(char* pThis, char bFlag);    // cMoveToObjectAgent.cpp
+
+// retail 824F65B8 - vtable +0x44 (cNonGameBase::Init slot; non-virtual here, base chain unmodelled). Seeds the player's state,
+// links the three message ids (forward payload, start/stop tracking) unless already linked, registers the "car_position" and
+// "CAMERA_MODE" script variables, clears the camera/tracking floats and the brain's three move agents' flag, then runs
+// cCharacterEntityIF::Init (82154428) and returns its result.
+Fun_Runtime::RetVal cPlayer::Init(GOM::cObjectPrototype* pPrototype)
+{
+    char* p = reinterpret_cast<char*>(this);
+    *reinterpret_cast<int*>(p + 0x14F4) = 1;
+    Fun_Runtime::RetVal result = reinterpret_cast<cCharacterEntityIF*>(this)->Init(pPrototype);
+    *(p + 0xABC) = 1;
+    *(p + 0x1640) = 1;
+    *(p + 0x14F1) = (char)0xFF;
+    *reinterpret_cast<int*>(p + 0x1320) = 0;
+    if (g_n830A3470 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n830A3470, 0x8000);
+    if (g_n830BE940 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n830BE940, 0x8000);
+    if (g_n830BE948 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n830BE948, 0x8000);
+    sub_8270FD48(p + 0x138C, "car_position", "Mtx*");
+    sub_8270FD48(p + 0x1394, "CAMERA_MODE", "RwUInt32");
+    *(p + 0x1370) = 0;
+    *reinterpret_cast<int*>(p + 0x1388) = 0;
+    *reinterpret_cast<float*>(p + 0x1374) = g_820722DC[0];
+    *reinterpret_cast<float*>(p + 0x1380) = g_820722DC[0];
+    *reinterpret_cast<float*>(p + 0x1384) = g_820722DC[0];
+    *reinterpret_cast<float*>(p + 0x14C4) = g_af82C62A94[4];
+    *(p + 0x14CC) = 0;
+    *reinterpret_cast<float*>(p + 0x14C8) = g_af82C62A94[4];
+    *reinterpret_cast<float*>(p + 0x14D0) = g_af82C62A94[4];
+    *(p + 0x14D9) = 0;
+    *reinterpret_cast<float*>(p + 0x14D4) = g_af82C62A94[4];
+    *reinterpret_cast<float*>(p + 0x1490) = g_af82C62A94[4];
+    *reinterpret_cast<int*>(p + 0x1510) = 0;
+    *reinterpret_cast<float*>(p + 0x1494) = g_af82C62A94[4];
+    *reinterpret_cast<int*>(p + 0x1514) = 0;
+    *reinterpret_cast<float*>(p + 0x1498) = g_af82C62A94[4];
+    *reinterpret_cast<float*>(p + 0x149C) = g_af82C62A94[4];
+    *(p + 0x14C0) = 1;
+    char* pBrain = *reinterpret_cast<char**>(p + 0x9D8);
+    AI_cMoveToObjectAgent_SetFlag_821957D8(*reinterpret_cast<char**>(pBrain + 0x140), 0);
+    pBrain = *reinterpret_cast<char**>(p + 0x9D8);
+    AI_cMoveToObjectAgent_SetFlag_821957D8(*reinterpret_cast<char**>(pBrain + 0x138), 0);
+    pBrain = *reinterpret_cast<char**>(p + 0x9D8);
+    AI_cMoveToObjectAgent_SetFlag_821957D8(*reinterpret_cast<char**>(pBrain + 0x13C), 0);
+    *(p + 0x1654) = 0;
+    *reinterpret_cast<cPlayer**>(p + 0xB28) = this;
+    *reinterpret_cast<cPlayer**>(p + 0xB30) = this;
+    return result;
+}
+
+extern void sub_827101E0(void* pHandler, void* pId);  // retail 827101E0 (CEventHandler::UnLinkMsg)
+extern void sub_82710028(void* pId);                  // retail 82710028 (RWS::CEventId::~CEventId)
+extern void sub_822864C0(void* pPlayerCam);           // retail 822864C0
+extern void sub_82289C18(void* pCamera, int nState);  // retail 82289C18
+extern void sub_824F6008(void* pPlayer);              // retail 824F6008 (todo: sends the player-removed message)
+extern void sub_824F5B20(void* pPlayer);              // retail 824F5B20 (todo)
+extern Fun_Runtime::RetVal sub_821544E8(void* pThis); // retail 821544E8 (cCharacterEntityIF::Term tail)
+extern void* g_p82DE2674;                             // retail 82DE2674 (PROVISIONAL name: optional message handler)
+extern char* g_p82DE2338;                             // retail 82DE2338 (cActivityManager::ms_pActivityManager)
+extern void sub_821324A8();                           // retail 821324A8 (cActivityManager::ActivityManagerMissing)
+extern int g_n82E506AC;
+
+// retail 824F6768 - vtable +0x18 (Term; non-virtual here, base chain unmodelled). Releases the interesting-object ids at
+// +0x166A/+0x166C, tells the message handler (or 824F6008) about the removal, shuts the camera at +0x163C, clears the local /
+// remote player globals when they are this player, removes the object at +0x150C from the activity manager's list (swap-remove),
+// releases the brain's object at +0x90, re-sets the move agents' flags, unlinks the four messages and the two event ids, then
+// runs the base Term tail (821544E8).
+Fun_Runtime::RetVal cPlayer::Term()
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<unsigned short*>(p + 0x166A) != 0)
+    {
+        sub_821FBD60(g_pInterestingObjectManager82DE23BC, *reinterpret_cast<unsigned short*>(p + 0x166A));
+        *reinterpret_cast<unsigned short*>(p + 0x166A) = 0;
+    }
+    if (*reinterpret_cast<unsigned short*>(p + 0x166C) != 0)
+    {
+        sub_821FBD60(g_pInterestingObjectManager82DE23BC, *reinterpret_cast<unsigned short*>(p + 0x166C));
+        *reinterpret_cast<unsigned short*>(p + 0x166C) = 0;
+    }
+    if (g_p82DE2674 != 0)
+        (*reinterpret_cast<void (***)(void*, void*)>(g_p82DE2674))[0x12C / 4](g_p82DE2674, this);
+    else
+        sub_824F6008(this);
+    if (*reinterpret_cast<char**>(p + 0x163C) != 0)
+    {
+        sub_822864C0(*reinterpret_cast<char**>(p + 0x163C));
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x163C) + 0x1640) = 0;
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x163C) + 0x1964) = 0;
+        sub_82289C18(*reinterpret_cast<char**>(p + 0x163C), 0);
+    }
+    if (g_82DE3F3C == p)
+        g_82DE3F3C = 0;
+    else if (g_82DE3F40 == p)
+        g_82DE3F40 = 0;
+    if (*(p + 0x1370) != 0)
+        sub_824F5B20(this);
+    char* pObject = *reinterpret_cast<char**>(p + 0x150C);
+    if (pObject != 0)
+    {
+        if (g_p82DE2338 == 0)
+            sub_821324A8();
+        char* pList = g_p82DE2338 + 0x120;
+        char** pFirst = reinterpret_cast<char**>(pList + 0x140);
+        char** pEnd = reinterpret_cast<char**>(pList) + (*reinterpret_cast<unsigned char*>(pList + 0x148) + 0x50);
+        for (; pFirst != pEnd; ++pFirst)
+        {
+            if (*pFirst == pObject)
+            {
+                (*reinterpret_cast<void (***)(void*)>(pObject))[0x34 / 4](pObject);
+                unsigned char nCount = (unsigned char)(*reinterpret_cast<unsigned char*>(pList + 0x148) - 1);
+                *reinterpret_cast<unsigned char*>(pList + 0x148) = nCount;
+                *pFirst = reinterpret_cast<char**>(pList)[nCount + 0x50];
+                break;
+            }
+        }
+    }
+    char* pBrain = *reinterpret_cast<char**>(p + 0x9D8);
+    if (*reinterpret_cast<char**>(pBrain + 0x90) != 0)
+    {
+        char* pHeld = *reinterpret_cast<char**>(pBrain + 0x90);
+        (*reinterpret_cast<void (***)(void*)>(pHeld))[0x24 / 4](pHeld);
+        *reinterpret_cast<int*>(pBrain + 0x90) = 0;
+    }
+    AI_cMoveToObjectAgent_SetFlag_821957D8(*reinterpret_cast<char**>(*reinterpret_cast<char**>(p + 0x9D8) + 0x140), 1);
+    AI_cMoveToObjectAgent_SetFlag_821957D8(*reinterpret_cast<char**>(*reinterpret_cast<char**>(p + 0x9D8) + 0x138), 1);
+    AI_cMoveToObjectAgent_SetFlag_821957D8(*reinterpret_cast<char**>(*reinterpret_cast<char**>(p + 0x9D8) + 0x13C), 1);
+    sub_827101E0(p + 0x18, &g_n830BE940);
+    sub_827101E0(p + 0x18, &g_n830BE948);
+    sub_827101E0(p + 0x18, &g_n830A3470);
+    sub_827101E0(p + 0x18, &g_n82E506AC);
+    sub_82710028(p + 0x138C);
+    sub_82710028(p + 0x1394);
+    return sub_821544E8(this);
+}
+
+extern char* g_pUnknown82DE2368; // retail 82DE2368 (cAiManager instance)
+
+// retail 824F73C0 - vtable +0x19C, PROVISIONAL name: creates the AI object at +0x9D4 from the AI object pool, registers it with
+// Kynapse and links the list node at +0xAC0 into the manager's list (+0x104). Same shape as cCharacterEntityIF's attach.
+bool cPlayer::Virtual_19C()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    void* pAgent;
+    if (*(g_pUnknown82DE2368 + 0x155) == 0 && *reinterpret_cast<int*>(g_pUnknown82DE2368 + 0x140) != 0)
+        pAgent = (*reinterpret_cast<cAiObjectPool**>(g_pUnknown82DE2368 + 0x1B8))->Create(0, this);
+    else
+        pAgent = 0;
+    *reinterpret_cast<void**>(pThis + 0x9D4) = pAgent;
+    if (pAgent == 0 || !reinterpret_cast<cAiManager*>(g_pUnknown82DE2368)->AddToKynapse())
+        return false;
+    char* pMgr = g_pUnknown82DE2368;
+    *reinterpret_cast<char**>(pThis + 0xACC) = pThis;
+    *reinterpret_cast<char**>(pThis + 0xAC8) = pMgr + 0x104;
+    *reinterpret_cast<int*>(pThis + 0xAC4) = *reinterpret_cast<int*>(pMgr + 0x108);
+    *reinterpret_cast<char**>(pMgr + 0x108) = pThis + 0xAC0;
+    *reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 0xAC4) + 8) = pThis + 0xAC0;
+    *reinterpret_cast<int*>(pThis + 0x9D8) = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x9D4) + 0x18);
+    return true;
+}
+
+// retail 824F7490 - vtable +0x1A0, PROVISIONAL name: detaches the AI object at +0x9D4 (RemoveFromKynapse, then virtual 0x20 and a
+// release to the pool when the manager allows it) and unlinks the list node at +0xAC4/+0xAC8.
+void cPlayer::Virtual_1A0()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (*reinterpret_cast<int*>(pThis + 0x9D4) != 0)
+    {
+        reinterpret_cast<cAiManager*>(g_pUnknown82DE2368)->RemoveFromKynapse();
+        void* pAgent = *reinterpret_cast<void**>(pThis + 0x9D4);
+        if (*(g_pUnknown82DE2368 + 0x155) == 0 && *reinterpret_cast<int*>(g_pUnknown82DE2368 + 0x140) != 0)
+        {
+            (*reinterpret_cast<void (***)(void*)>(pAgent))[0x20 / 4](pAgent);
+            (*reinterpret_cast<cAiObjectPool**>(g_pUnknown82DE2368 + 0x1B8))->Release(0, pAgent);
+        }
+        *reinterpret_cast<int*>(pThis + 0x9D4) = 0;
+        *reinterpret_cast<int*>(pThis + 0x9D8) = 0;
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0xAC8) + 4) = *reinterpret_cast<int*>(pThis + 0xAC4);
+        *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0xAC4) + 8) = *reinterpret_cast<int*>(pThis + 0xAC8);
+    }
+}
+
+// retail 824F4B80 - PROVISIONAL name: true when the float at +0x1638 is below the one at +0x1634 (or unordered), or when the
+// linked object's flags at +0x18C6 have bit 0 or 1 set; false when bit 2 of its +0x18C8 is set; otherwise bit 5 of +0x18C6.
+bool cPlayer::Unknown824F4B80() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    float f1638 = *reinterpret_cast<const float*>(p + 0x1638);
+    float f1634 = *reinterpret_cast<const float*>(p + 0x1634);
+    if (!(f1638 >= f1634))
+        return true;
+    if ((*reinterpret_cast<unsigned char*>(cPlayer_LinkedObject(this) + 0x18C6) & 1) != 0)
+        return true;
+    if ((*reinterpret_cast<unsigned char*>(cPlayer_LinkedObject(this) + 0x18C6) & 2) != 0)
+        return true;
+    if ((*reinterpret_cast<unsigned char*>(cPlayer_LinkedObject(this) + 0x18C8) & 4) != 0)
+        return false;
+    return (*reinterpret_cast<unsigned char*>(cPlayer_LinkedObject(this) + 0x18C6) & 0x20) != 0;
+}
+
+extern cHud* g_pHud_82DE40A8;  // retail 82DE40A8
+extern char* g_pPlayerMessageQueues_82D94DD8; // retail 82D94DD8 (per-player message queues)
+extern int g_n82D94DC0;        // retail 82D94DC0
+extern char* sub_8240E880(char* pQueues); // retail 8240E880
+extern float g_f82BAE734[];    // retail 82BAE734 ([4] = 82BAE744)
+
+// Shared body of 824F4C38 / 824F4CF8: posts the HUD message when this is the local player, then calls virtual 0x14 of the
+// player's message queue (the primary one when a second player is present and this player owns it, else the other).
+static void cPlayer_PostHudAndNotify(char* pThis, int nMessageId)
+{
+    if (pThis == g_82DE3F3C)
+    {
+        sHudMessage msg;
+        msg.nID = nMessageId;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+    }
+    char* pQueue;
+    if (g_82DE3EA8 == 0)
+    {
+        pQueue = sub_8240E880(g_pPlayerMessageQueues_82D94DD8);
+    }
+    else
+    {
+        pQueue = g_pPlayerMessageQueues_82D94DD8 + 0x3C28;
+        if (*reinterpret_cast<char**>(*reinterpret_cast<char**>(g_82DE27E4 + 0x418) + 0x1DC) != pThis)
+            pQueue = g_pPlayerMessageQueues_82D94DD8 + 0x43B4;
+    }
+    if (pQueue != 0)
+        (*reinterpret_cast<void (***)(void*, int)>(pQueue))[0x14 / 4](pQueue, g_n82D94DC0);
+}
+
+// retail 824F4C38 - vtable +0x1E4, PROVISIONAL name: HUD message 0x2A (local player only), then the queue notify
+void cPlayer::Virtual_1E4()
+{
+    cPlayer_PostHudAndNotify(reinterpret_cast<char*>(this), 0x2A);
+}
+
+// retail 824F4CF8 - vtable +0x1E8, PROVISIONAL name: HUD message 0x2B (local player only), then the queue notify
+void cPlayer::Virtual_1E8()
+{
+    cPlayer_PostHudAndNotify(reinterpret_cast<char*>(this), 0x2B);
+}
+
+// retail 824F4A08 - vtable +0x1D8, PROVISIONAL name: caches the script position of the linked object (+0x124, its +0x20 base)
+// at +0xAE0, resets the four floats at +0xB00..+0xB0C to 82BAE744 and the flag +0xAD0; for the local player posts HUD message
+// 0x26 (when +0x151C is set) or 0x24 and clears +0x151C.
+// ORIGINAL BUG: as in Virtual_1DC the pointer at +0x124 is converted without a null test.
+void cPlayer::Virtual_1D8()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    char* pObject = pBase ? pBase - 0x20 : 0;
+    cScriptHost* pHost = reinterpret_cast<cScriptHost*>(pObject + 0x20);
+    *reinterpret_cast<Fun_Runtime::Vec3*>(pThis + 0xAE0) = pHost->RetScriptPosition();
+    *reinterpret_cast<float*>(pThis + 0xB00) = g_f82BAE734[4];
+    *reinterpret_cast<float*>(pThis + 0xB04) = g_f82BAE734[4];
+    *reinterpret_cast<float*>(pThis + 0xB0C) = g_f82BAE734[4];
+    *reinterpret_cast<float*>(pThis + 0xB08) = g_f82BAE734[4];
+    *(pThis + 0xAD0) = 0;
+    if (pThis == g_82DE3F3C)
+    {
+        sHudMessage msg;
+        msg.nID = *(pThis + 0x151C) != 0 ? 0x26 : 0x24;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+        *(pThis + 0x151C) = 0;
+    }
+}
+
+// ---- batch S209 ----
+extern float g_af82072DD8[];                      // retail 82072DD8 (float constants, addressed with negative indexes)
+extern char g_82C434C0[];                         // retail 82C434C0 (static block; its +0x94 holds a pointer)
+extern char* sub_82284BE0(void* pCameras);        // retail 82284BE0 (Ret1stPlayerCamera), declared only
+extern char* sub_82284C40(void* pCameras);        // retail 82284C40 (Ret2ndPlayerCamera), declared only
+extern float g_f82BA84F0;                         // retail 82BA84F0
+extern float g_f82BA9090;                         // retail 82BA9090
+extern void AI_cAiPlayer_OnStateChange_821552F8(char* pThis, int nA, int nB, int nC); // cAiPlayer.cpp
+extern void sub_82642650(cPlayer* pPlayer);       // retail 82642650, declared only
+
+static void cPlayer_PostHud(int nID)
+{
+    sHudMessage msg;
+    msg.nID = nID;
+    msg.nParam = 0;
+    g_pHud_82DE40A8->PostMessage(msg);
+}
+
+// retail 824F76A0 - override of cCharacterEntityIF::OnDamageReceived (base 82154650, called last). For the local player: a
+// damage that was dealt by someone (types 3 and 8) arms a timer in the static block 82C434C0 (+0x94) with the damage value;
+// HUD messages 0x65 (health ratio too low), 0x6A and, when the attacker is far enough above, 0x6B. For a remote player: HUD
+// message 0x67 when this player is the attacker's... character that the local player controls.
+// ORIGINAL BUG: the else branch reads the local player's +0x124 without a null check.
+void cPlayer::OnDamageReceived(const sDamageReport* pReport)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pLocal = g_82DE3F3C;
+    if (pThis == pLocal)
+    {
+        float fDamage = pReport->m_nUnknown78 == 0 ? g_af82072DD8[-0xA57] : g_af82072DD8[-0x2C3];
+        if (pReport->m_nAttacker != 0 && (pReport->m_nUnknown80 == 3 || pReport->m_nUnknown80 == 8))
+        {
+            char* pBlock = *reinterpret_cast<char**>(g_82C434C0 + 0x94);
+            if (fDamage > g_af82072DD8[-0x2C2])
+            {
+                *reinterpret_cast<float*>(pBlock + 0x148) = fDamage;
+                *reinterpret_cast<short*>(pBlock + 0x14E) = 0;
+                *(pBlock + 0x14C) = 1;
+            }
+        }
+        char* pBase = pLocal ? *reinterpret_cast<char**>(pLocal + 0x124) : 0;
+        char* pChar = pBase ? pBase - 0x20 : 0;
+        float fRatio = *reinterpret_cast<float*>(pChar + 0x2330) / *reinterpret_cast<float*>(*reinterpret_cast<char**>(pChar + 0x1354) + 0x224);
+        if (!(fRatio > g_af82072DD8[-0x2BF]))
+            cPlayer_PostHud(0x65);
+        if (pReport->m_nAttacker != 0)
+        {
+            cPlayer_PostHud(0x6A);
+            cScriptHost* pAttacker = reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pReport->m_nAttacker) + 0x20);
+            Fun_Runtime::Vec3 vAttacker = pAttacker->RetScriptPosition();
+            cScriptHost* pOwn = reinterpret_cast<cScriptHost*>(pThis + 0x20);
+            if (vAttacker.m_Vector.y > pOwn->RetScriptPosition().m_Vector.y)
+            {
+                Fun_Runtime::Vec3 vOwn = pOwn->RetScriptPosition();
+                if (!(vAttacker.m_Vector.y - vOwn.m_Vector.y < g_af82072DD8[0]))
+                    cPlayer_PostHud(0x6B);
+            }
+        }
+    }
+    else if (pReport->m_nAttacker != 0)
+    {
+        char* pAttackerBase = *reinterpret_cast<char**>(pReport->m_nAttacker + 0x124);
+        char* pAttackerChar = pAttackerBase ? pAttackerBase - 0x20 : 0;
+        char* pLocalBase = *reinterpret_cast<char**>(pLocal + 0x124); // ORIGINAL BUG: pLocal is not tested
+        char* pLocalChar = pLocalBase ? pLocalBase - 0x20 : 0;
+        if (pAttackerChar == pLocalChar)
+            cPlayer_PostHud(0x67);
+    }
+    reinterpret_cast<cCharacterEntityIF*>(this)->OnDamageReceived(pReport);
+}
+
+// retail 824F4DB8 - override of cAiPlayer's state-change handler (821552F8, called last): the character's state group nA and
+// state nB/nC select the player-specific virtuals +0x1D0..+0x1E8 and the HUD messages 0x3E..0x41 (local player only).
+// PROVISIONAL name.
+void cPlayer::OnStateChange(int nA, int nB, int nC)
+{
+    typedef void (*tVfn)(void* pObj);
+    char* pThis = reinterpret_cast<char*>(this);
+    tVfn* pVtbl = *reinterpret_cast<tVfn**>(pThis);
+    switch (nA)
+    {
+    case 3:
+        if (nB == 4)
+        {
+            if (nC == 2)
+                pVtbl[0x1E8 / 4](this);
+            else if (nC == 3)
+                pVtbl[0x1E4 / 4](this);
+        }
+        break;
+    case 4:
+        if (nB == 0xF)
+        {
+            if (nC == 3)
+                pVtbl[0x1D0 / 4](this);
+        }
+        else if (nB == 0x10)
+        {
+            if (nC == 3)
+                pVtbl[0x1D4 / 4](this);
+        }
+        break;
+    case 5:
+        if (nB == 1)
+        {
+            if (nC == 1)
+                pVtbl[0x1D8 / 4](this);
+            else if (nC == 3)
+                pVtbl[0x1DC / 4](this);
+        }
+        else if (nB == 0x13)
+        {
+            if (nC == 3)
+                pVtbl[0x1E0 / 4](this);
+        }
+        break;
+    case 2:
+        if (nB == 4 || nB == 0xE)
+        {
+            if (nB == 4 && nC == 3)
+                sub_82642650(this);
+            if (nC == 1)
+            {
+                if (pThis == g_82DE3F3C)
+                    cPlayer_PostHud(0x3F);
+            }
+            else if (nC == 3)
+            {
+                if (pThis == g_82DE3F3C)
+                {
+                    cPlayer_PostHud(0x3E);
+                    cPlayer_PostHud(0x40);
+                    if (pThis == g_82DE3F3C)
+                        cPlayer_PostHud(0x41);
+                }
+            }
+        }
+        else if (nB == 0xC)
+        {
+            if (nC == 3 && pThis == g_82DE3F3C)
+                cPlayer_PostHud(0x41);
+        }
+        break;
+    }
+    AI_cAiPlayer_OnStateChange_821552F8(pThis, nA, nB, nC);
+}
+
+// retail 824F5740 - PROVISIONAL name: fills pOut with the controlled character's transform (the +0x15CC object instead when its
+// flag +0x1551&0x10 is set; skipped when that object is missing) and then moves the translation by the camera's direction:
+// the vector at camera+0x130 with its Y replaced, normalised and scaled (extra factor when that flag and camera+0x1B80 are set).
+// The camera is the one at +0x163C, or the 1st/2nd player camera when that is the debug camera with its flag +0x162A clear.
+// ORIGINAL BUG: +0x1551 is read through a null character pointer when +0x124 is null.
+void cPlayer::Unknown824F5740(float* pOut)
+{
+    typedef float* (*tGetTransform)(void* pObj);
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    bool bCopy = true;
+    if (pBase && pBase - 0x20)
+    {
+        char* pChar = pBase ? pBase - 0x20 : 0;
+        char* pSource;
+        if (*(pChar + 0x1551) & 0x10)
+        {
+            pSource = *reinterpret_cast<char**>((pBase ? pBase - 0x20 : 0) + 0x15CC);
+            if (!pSource)
+                bCopy = false;
+        }
+        else
+            pSource = pBase ? pBase - 0x20 : 0;
+        if (bCopy)
+        {
+            const float* pMatrix = (*reinterpret_cast<tGetTransform**>(pSource))[0x150 / 4](pSource);
+            for (int i = 0; i < 16; ++i)
+                pOut[i] = pMatrix[i];
+        }
+    }
+    char* pCamera = *reinterpret_cast<char**>(pThis + 0x163C);
+    if (pCamera == sub_82284B00(g_pCameraManager) && *(pCamera + 0x162A) == 0)
+    {
+        if (g_82DE3EA8 != 0)
+        {
+            char* pSlot = *reinterpret_cast<char**>(g_82DE27E4 + 0x418);
+            char* pFirst = pSlot ? *reinterpret_cast<char**>(pSlot + 0x1DC) : 0;
+            if (pFirst == pThis)
+                pCamera = sub_82284BE0(g_pCameraManager);
+            else
+                pCamera = sub_82284C40(g_pCameraManager);
+        }
+        else
+            pCamera = sub_82284BE0(g_pCameraManager);
+    }
+    if (pCamera)
+    {
+        float aVec[4];
+        const float* pDir = reinterpret_cast<const float*>(pCamera + 0x130);
+        aVec[0] = pDir[0];
+        aVec[1] = g_af82C62A94[4];
+        aVec[2] = pDir[2];
+        aVec[3] = pDir[3];
+        float fLength = aVec[0] * aVec[0] + aVec[1] * aVec[1] + aVec[2] * aVec[2];
+        float fScale = 0.0f;
+        if (fLength != 0.0f)
+            fScale = g_f82BA84F0 / sqrtf(fLength);
+        aVec[0] *= fScale;
+        aVec[1] *= fScale;
+        aVec[2] *= fScale;
+        char* pBase2 = *reinterpret_cast<char**>(pThis + 0x124);
+        char* pChar2 = pBase2 ? pBase2 - 0x20 : 0;
+        if ((*(pChar2 + 0x1551) & 0x10) && *reinterpret_cast<int*>(pCamera + 0x1B80) != 0)
+        {
+            aVec[0] *= g_f82BA9090;
+            aVec[1] *= g_f82BA9090;
+            aVec[2] *= g_f82BA9090;
+        }
+        pOut[12] += aVec[0];
+        pOut[13] += aVec[1];
+        pOut[14] += aVec[2];
+    }
+}
+
+extern Fun_Runtime::cClass* g_pClass_82E523F0;    // retail 82E523F0 (PROVISIONAL name: class of the spawned object)
+extern float g_af82BAAE84[];                      // retail 82BAAE84 ([4] = 0.0f, [12] = 2*PI)
+extern char* g_82DE2674;                          // retail 82DE2674 (game manager)
+
+// retail 82503900 - PROVISIONAL name: (re)spawns the player's character at the matrix pMtx. Moves the object at +0x150C to the
+// matrix's translation, looks the prototype up by the name the manager's slot +0x174 builds (from the byte +0x14F1, or none when
+// the object root 82DE27E4 is unset), asks the prototype's sub-object (+0x18) to do its slot 0 (0x3F, 1), spawns the class
+// 82E523F0 from the prototype's name at +0x34, hands the result to this player's slot +0x108 and stores the heading (atan2 of
+// the matrix's +0x20 row X/Z, wrapped to 0..2PI) at +0x1494.
+void cPlayer::Unknown82503900(const Fun_Runtime::Mtx* pMtx)
+{
+    typedef Fun_Runtime::cStringc* (*tGetName)(Fun_Runtime::cStringc* pRet, void* pManager, unsigned char nArg);
+    typedef void (*tVfn1)(void* pObj, void* pArg);
+    typedef void (*tVfnProto)(void* pObj, int nArg1, int nArg2);
+    char* pThis = reinterpret_cast<char*>(this);
+    const float* pM = reinterpret_cast<const float*>(pMtx);
+    char* pMarker = *reinterpret_cast<char**>(pThis + 0x150C);
+    if (pMarker)
+    {
+        float aPos[4];
+        aPos[0] = pM[12]; aPos[1] = pM[13]; aPos[2] = pM[14]; aPos[3] = pM[15];
+        *reinterpret_cast<float*>(pMarker + 0x60) = aPos[0];
+        *reinterpret_cast<float*>(pMarker + 0x64) = aPos[1];
+        *reinterpret_cast<float*>(pMarker + 0x68) = aPos[2];
+    }
+    tGetName fnGetName = (*reinterpret_cast<tGetName**>(g_82DE2674))[0x174 / 4];
+    char aNameBuf[sizeof(Fun_Runtime::cStringc)];
+    Fun_Runtime::cStringc* pName = reinterpret_cast<Fun_Runtime::cStringc*>(aNameBuf);
+    GOM::cObjectPrototype* pProto;
+    if (g_82DE27E4 != 0)
+        pProto = GOM::g_pGameObjectManager->FindPrototype(fnGetName(pName, g_82DE2674, *(pThis + 0x14F1))->c_str(), Fun_Runtime::cClass::ms_NullClass);
+    else
+        pProto = GOM::g_pGameObjectManager->FindPrototype(fnGetName(pName, g_82DE2674, 0)->c_str(), Fun_Runtime::cClass::ms_NullClass);
+    pName->Fun_Runtime::cStringc::~cStringc();
+    char* pProtoBase = reinterpret_cast<char*>(pProto);
+    char* pSub = pProtoBase + 0x18;
+    (*reinterpret_cast<tVfnProto**>(pSub))[0](pSub, 0x3F, 1);
+    cNonGameBase* pSpawned = SpawnClassAtMatrix(g_pClass_82E523F0, *reinterpret_cast<const char**>(pProtoBase + 0x34), *pMtx, 0, true, 0, 0, 0, g_820722DC[0]);
+    (*reinterpret_cast<tVfn1**>(pThis))[0x108 / 4](this, pSpawned);
+    float fAngle = (float)atan2((double)pM[8], (double)pM[10]);
+    if (fAngle < g_af82BAAE84[4])
+        fAngle = g_af82BAAE84[12] + fAngle;
+    *reinterpret_cast<float*>(pThis + 0x1494) = fAngle;
+}
+
+extern Fun_Runtime::cClass* g_pClass_82E5252C;    // retail 82E5252C (PROVISIONAL name)
+extern char* g_pUnknown82DE27F4;                  // retail 82DE27F4: table of gang pointers (cAiPlayer.cpp)
+extern void sub_82549100(void* pObj, int nSeconds); // retail 82549100 (as cExplosionManager.cpp)
+extern bool sub_822B7570(char* p, char* pOther);  // retail 822B7570 (cCharacter.cpp)
+extern void sub_82547B40(void* pPickups, unsigned short nCount, const Fun_Runtime::Vec3* pPosition, int nType, float fSpeed); // retail 82547B40
+extern void* g_Vtbl_820C9F20[];                   // retail 820C9F20 (PROVISIONAL: vtable of a small by-value message object, slot 1 runs it)
+extern float g_af820722CC[];                      // retail 820722CC (float constants; [0] = 0.0f, [0x2C3] a threshold)
+
+// retail 824F3E40 - PROVISIONAL name, no vtable slot: pVehicle's gang slot (its +0x98 -> +0x258, offset 0x24, into the gang table)
+// is looked up in this player's table at +0x114; when that entry is -1, or when any occupant of the vehicle's seats (list at
+// +0xC30) that is of class 82E5252C has a -1 entry too, arms the timer object at +0xFC4 with the current time in seconds.
+void cPlayer::Unknown824F3E40(char* pVehicle)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    int* pTable = *reinterpret_cast<int**>(pThis + 0x114);
+    char* pGang = reinterpret_cast<char**>(g_pUnknown82DE27F4)[*reinterpret_cast<int*>(*reinterpret_cast<char**>(pVehicle + 0x98) + 0x258) + 0x24];
+    bool bTrigger = pTable[*reinterpret_cast<int*>(pGang + 0x64) + 0x44] == -1;
+    if (!bTrigger)
+    {
+        int nSeats = (*reinterpret_cast<int*>(pVehicle + 0xC30) - (int)(pVehicle + 0xC30) - 0x10) >> 2;
+        for (int i = 0; i < nSeats; ++i)
+        {
+            if ((*reinterpret_cast<int*>(pVehicle + 0xC30) - (int)(pVehicle + 0xC30) - 0x10) >> 2 <= i)
+                continue;
+            char* pOccupant = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pVehicle + 0xC40 + i * 4) + 0xBC);
+            if (!pOccupant || !(pOccupant - 0x20))
+                continue;
+            char* pChar = pOccupant - 0x20;
+            char* pBase = pChar + 0x34;
+            if (!(*reinterpret_cast<unsigned char (***)(void*, void*)>(pBase))[1](pBase, g_pClass_82E5252C))
+                continue;
+            char* pTeam = *reinterpret_cast<char**>(pChar + 0x114);
+            int nValue = pTeam ? reinterpret_cast<int*>(pTable)[*reinterpret_cast<int*>(pTeam + 0x64) + 0x44] : 0;
+            if (nValue == -1)
+            {
+                bTrigger = true;
+                break;
+            }
+        }
+    }
+    if (bTrigger)
+        sub_82549100(pThis + 0xFC4, *reinterpret_cast<int*>(*reinterpret_cast<char**>(g_82DE2674 + 0x274) + 0x20) / 1000);
+}
+
+struct sPlayerNotify
+{
+    void* m_pVtbl;
+    int m_nValue;
+    int m_nCount;
+    unsigned char m_bFlag;
+};
+
+static void cPlayer_RunNotify(char* pSource, int nSlot)
+{
+    sPlayerNotify msg;
+    msg.m_nCount = 1;
+    msg.m_bFlag = 1;
+    msg.m_nValue = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pSource) + nSlot);
+    msg.m_pVtbl = g_Vtbl_820C9F20;
+    reinterpret_cast<void (*)(void*)>(g_Vtbl_820C9F20[1])(&msg);
+}
+
+// retail 824F4420 - PROVISIONAL name, no vtable slot: pObj (a character whose +0x34 base is of class 82E523F0, not this player's
+// own character) was hurt/killed by a character in this player's gang (+0x141C of pObj). By nType (1..4) a notify message built
+// from one of the player's counters (+0xB78/+0xE08/+0xDD8/+0xDA8) runs; type 4 also, when pObj is far enough below this
+// player, spawns the pickups; then the pickup manager (+0x1670) is told the scaled amounts (pObj slots +0x4D0/+0x4D4).
+void cPlayer::Unknown824F4420(char* pObj, float fScale, int nType)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (pObj == 0)
+        return;
+    char* pOwnBase = *reinterpret_cast<char**>(pThis + 0x124);
+    if (pObj == (pOwnBase ? pOwnBase - 0x20 : 0))
+        return;
+    char* pObjBase = pObj + 0x34;
+    typedef unsigned char (*tIsA)(void* pObj, void* pClass);
+    if (!(*reinterpret_cast<tIsA**>(pObjBase))[1](pObjBase, g_pClass_82E523F0))
+        return;
+    if (!(*reinterpret_cast<tIsA**>(pObjBase))[1](pObjBase, g_pClass_82E523F0))
+        pObj = 0; // ORIGINAL BUG: the test is repeated; a failure here would null the pointer used below
+    char* pAttackerBase = *reinterpret_cast<char**>(pObj + 0x141C);
+    if (!pAttackerBase || !(pAttackerBase - 0x20))
+        return;
+    char* pAttacker = pAttackerBase ? pAttackerBase - 0x20 : 0;
+    bool bGang = false;
+    if (*reinterpret_cast<int*>(pAttacker + 0x114) != 0)
+    {
+        if (sub_822B7570(pThis, pAttackerBase ? pAttackerBase - 0x20 : 0))
+            bGang = true;
+    }
+    if (!g_82BA7B29)
+        return;
+    typedef int (*tGetInt)(void* pObj);
+    unsigned short nA = (unsigned short)(*reinterpret_cast<tGetInt**>(pObj))[0x4D0 / 4](pObj);
+    int nMode = nType;
+    switch (nType)
+    {
+    case 1:
+        if (!bGang)
+            return;
+        cPlayer_RunNotify(pThis + 0xB78, 0xC);
+        break;
+    case 2:
+        if (!bGang)
+            return;
+        cPlayer_RunNotify(pThis + 0xE08, 0);
+        break;
+    case 3:
+        if (!bGang)
+            return;
+        cPlayer_RunNotify(pThis + 0xDD8, 0);
+        break;
+    case 4:
+        if (!bGang)
+            return;
+        cPlayer_RunNotify(pThis + 0xDA8, 0);
+        {
+            Fun_Runtime::Vec3 vTarget = reinterpret_cast<cScriptHost*>(pObj + 0x20)->RetScriptPosition();
+            cScriptHost* pOwn = reinterpret_cast<cScriptHost*>(pThis + 0x20);
+            if (vTarget.m_Vector.y < pOwn->RetScriptPosition().m_Vector.y)
+            {
+                if (!(pOwn->RetScriptPosition().m_Vector.y - vTarget.m_Vector.y < g_af820722CC[0xB0C / 4]))
+                    sub_82547B40(pThis + 0x1670, 1, &vTarget, 0, g_af820722CC[0]);
+            }
+        }
+        break;
+    default:
+        return;
+    }
+    if (!bGang)
+        return;
+    unsigned short nB = (unsigned short)(*reinterpret_cast<tGetInt**>(pObj))[0x4D4 / 4](pObj);
+    float fAmountA = (float)nA * fScale;
+    float fAmountB = (float)nB * fScale;
+    Fun_Runtime::Vec3 vPos = reinterpret_cast<cScriptHost*>(pObj + 0x20)->RetScriptPosition();
+    sub_82547B40(pThis + 0x1670, (unsigned short)(int)fabsf(fAmountB), &vPos, nMode, fabsf(fAmountA));
+}
+
+extern char g_82BAD378[];                         // retail 82BAD378 (static block)
+extern char* g_82DE3EA0;                          // retail 82DE3EA0 (PROVISIONAL name)
+extern void* g_Vtbl_820C9F38[];                   // retail 820C9F38 (message object vtable)
+extern void* g_Vtbl_820C9F30[];                   // retail 820C9F30 (message object vtable)
+extern float sub_8254C568(void* pThis);           // retail 8254C568, declared only
+
+// retail 824F2E98 - PROVISIONAL name: address of the static block 82BAD378 (a slot next to the script type registration).
+void* cPlayer::Unknown824F2E98()
+{
+    return g_82BAD378;
+}
+
+// retail 824F56B8 - PROVISIONAL name: whether pPlayer is the split-screen player that has its flag set. With 82DE3EA8
+// (the second-player object) present: its +0x7C player -> byte +0xBD, its +0x80 player -> byte +0xBE, else false. Without it:
+// whether the singleton 821FA3D8's +0x1C0 equals 1.
+extern char* XL_SingletonInstance_821FA3D8(); // retail 821FA3D8
+bool cPlayer::Unknown824F56B8(const cPlayer* pPlayer)
+{
+    if (g_82DE3EA8 != 0)
+    {
+        char* pSplit = reinterpret_cast<char*>(g_82DE3EA8);
+        if (reinterpret_cast<const char*>(pPlayer) == *reinterpret_cast<char**>(pSplit + 0x7C))
+            return *(pSplit + 0xBD) != 0;
+        if (reinterpret_cast<const char*>(pPlayer) == *reinterpret_cast<char**>(pSplit + 0x80))
+            return *(pSplit + 0xBE) != 0;
+        return false;
+    }
+    unsigned int nValue = *reinterpret_cast<unsigned int*>(XL_SingletonInstance_821FA3D8() + 0x1C0);
+    return nValue == 1;
+}
+
+// retail 824F78A8 - PROVISIONAL name: the message queue of this player: without a second player the shared queue
+// (8240E880 of the queue array), else the primary queue +0x3C28 for the player in slot 0x418 of the object root, the other
+// one (+0x43B4) for any other player.
+char* cPlayer::Unknown824F78A8() const
+{
+    if (g_82DE3EA8 == 0)
+        return sub_8240E880(g_pPlayerMessageQueues_82D94DD8);
+    char* pQueues = g_pPlayerMessageQueues_82D94DD8;
+    if (*reinterpret_cast<char**>(*reinterpret_cast<char**>(g_82DE27E4 + 0x418) + 0x1DC) == reinterpret_cast<const char*>(this))
+        return pQueues + 0x3C28;
+    return pQueues + 0x43B4;
+}
+
+// retail 82503F20 - PROVISIONAL name: as Unknown82503FD8 (same test, and null-propagating the linked object) but returns the
+// profile float +0x1C when the linked object has flag 0x40 at +0x53C or the held object is "active", else +0x24.
+float cPlayer::Unknown82503F20() const
+{
+    char* pObject = cPlayer_LinkedObject(this);
+    bool bUse = (*reinterpret_cast<unsigned char*>(pObject + 0x53C) & 0x40) != 0;
+    if (!bUse)
+    {
+        char* pHeld = *reinterpret_cast<char**>(cPlayer_LinkedObject(this) + 0x1480);
+        bool bActive = false;
+        if (pHeld != 0)
+        {
+            unsigned int nFlags = *reinterpret_cast<unsigned int*>(pHeld + 0x20);
+            char* pSub = *reinterpret_cast<char**>(pHeld + 0x10);
+            if ((nFlags & 0x40000000) != 0)
+                bActive = *reinterpret_cast<unsigned char*>(pSub + 0x49E) != 0x45;
+            else
+                bActive = *reinterpret_cast<int*>(pHeld + 0x110) != 0;
+        }
+        bUse = bActive;
+    }
+    return *reinterpret_cast<float*>(g_82DE258C + (bUse ? 0x1C : 0x24));
+}
+
+// retail 82503788 - PROVISIONAL name: refreshes the player's transform (the 4x4 matrix at +0x1330) while keeping its translation
+// (the vector at +0x1360): from the linked object at +0xC4 (its +0x150, or the manager's slot +0x16C of its +0x40 when the
+// flag byte +0x321 of 82DE3EA0 is set) when there is one and no second player, else from the manager's slot +0x16C of this
+// player; then runs this player's slot +0x1F0.
+void cPlayer::Unknown82503788()
+{
+    typedef void* (*tGetTransform)(void* pManager, void* pArg);
+    typedef void (*tVfn)(void* pObj);
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pLinked = *reinterpret_cast<char**>(pThis + 0xC4);
+    float* pDest = reinterpret_cast<float*>(pThis + 0x1330);
+    float* pSource;
+    float aTemp[16];
+    if (pLinked != 0 && g_82DE3EA8 == 0)
+    {
+        void* pArg;
+        if (*(g_82DE3EA0 + 0x321) == 0)
+            pArg = pLinked + 0x150;
+        else
+            pArg = (*reinterpret_cast<tGetTransform**>(g_82DE2674))[0x16C / 4](g_82DE2674, *reinterpret_cast<void**>(pLinked + 0x40));
+        sub_8213C980(aTemp, pArg);
+        pSource = aTemp;
+    }
+    else
+        pSource = reinterpret_cast<float*>((*reinterpret_cast<tGetTransform**>(g_82DE2674))[0x16C / 4](g_82DE2674, this));
+    float aKeep[4];
+    aKeep[0] = pDest[12]; aKeep[1] = pDest[13]; aKeep[2] = pDest[14]; aKeep[3] = pDest[15];
+    for (int i = 0; i < 16; ++i)
+        pDest[i] = pSource[i];
+    pDest[12] = aKeep[0];
+    pDest[13] = aKeep[1];
+    pDest[14] = aKeep[2];
+    (*reinterpret_cast<tVfn**>(pThis))[0x1F0 / 4](this);
+}
+
+struct sPlayerNotifyA
+{
+    void* m_pVtbl;
+    int m_nValue;
+    float m_fValue;
+    int m_nKind;
+};
+
+struct sPlayerNotifyB
+{
+    void* m_pVtbl;
+    int m_nValue;
+    int m_nPad[2];
+    float m_vPos[4];
+    int m_nKind;
+};
+
+// retail 824F4918 - PROVISIONAL name: sends two notify messages for the player's counters (+0xB78): kind 2 with the float from
+// 8254C568 and kind 2 with the position of the +0x15CC object (+0xB78's +4 value as key), then clears the pending id at +0x166A
+// in the interesting-object manager.
+void cPlayer::Unknown824F4918()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pCounters = *reinterpret_cast<char**>(pThis + 0xB78);
+    sPlayerNotifyA msgA;
+    msgA.m_nValue = *reinterpret_cast<int*>(pCounters + 8);
+    msgA.m_fValue = sub_8254C568(this);
+    msgA.m_nKind = 2;
+    msgA.m_pVtbl = g_Vtbl_820C9F38;
+    reinterpret_cast<void (*)(void*)>(g_Vtbl_820C9F38[1])(&msgA);
+    char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    char* pChar = pBase ? pBase - 0x20 : 0;
+    char* pLinked = *reinterpret_cast<char**>(pChar + 0x15CC);
+    int nKey = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0xB78) + 4);
+    Fun_Runtime::Vec3 vPos = reinterpret_cast<cScriptHost*>(pLinked + 0x20)->RetScriptPosition();
+    sPlayerNotifyB msgB;
+    msgB.m_vPos[0] = g_820722DC[0];
+    msgB.m_vPos[1] = g_820722DC[0];
+    msgB.m_vPos[2] = g_820722DC[0];
+    msgB.m_pVtbl = g_Vtbl_820C9F30;
+    msgB.m_nValue = nKey;
+    memcpy(msgB.m_vPos, &vPos, 16);
+    msgB.m_nKind = 2;
+    reinterpret_cast<void (*)(void*)>(g_Vtbl_820C9F30[1])(&msgB);
+    unsigned short nId = *reinterpret_cast<unsigned short*>(pThis + 0x166A);
+    if (nId != 0)
+    {
+        sub_821FBD60(g_pInterestingObjectManager82DE23BC, nId);
+        *reinterpret_cast<unsigned short*>(pThis + 0x166A) = 0;
+    }
+}
+
+// retail 824F47D0 - PROVISIONAL name: sibling of 824F4918 sending kind 0 notifies, then registers the +0x15CC object as an
+// AgencyVehicle interesting object when its vtable slot 0x448 reports true and none is registered yet.
+void cPlayer::Unknown824F47D0()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    sPlayerNotifyA msgA;
+    msgA.m_nValue = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0xB78) + 8);
+    msgA.m_fValue = g_820722DC[0];
+    msgA.m_nKind = 0;
+    msgA.m_pVtbl = g_Vtbl_820C9F38;
+    reinterpret_cast<void (*)(void*)>(g_Vtbl_820C9F38[1])(&msgA);
+    char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    char* pChar = pBase ? pBase - 0x20 : 0;
+    char* pLinked = *reinterpret_cast<char**>(pChar + 0x15CC);
+    int nKey = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0xB78) + 4);
+    Fun_Runtime::Vec3 vPos = reinterpret_cast<cScriptHost*>(pLinked + 0x20)->RetScriptPosition();
+    sPlayerNotifyB msgB;
+    msgB.m_vPos[0] = g_820722DC[0];
+    msgB.m_vPos[1] = g_820722DC[0];
+    msgB.m_vPos[2] = g_820722DC[0];
+    msgB.m_pVtbl = g_Vtbl_820C9F30;
+    msgB.m_nValue = nKey;
+    memcpy(msgB.m_vPos, &vPos, 16);
+    msgB.m_nKind = 0;
+    reinterpret_cast<void (*)(void*)>(g_Vtbl_820C9F30[1])(&msgB);
+    pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    pChar = pBase ? pBase - 0x20 : 0;
+    char* pObj = *reinterpret_cast<char**>(pChar + 0x15CC);
+    bool bFlag = (*reinterpret_cast<bool (**)(char*)>(*reinterpret_cast<char**>(pObj) + 0x448))(pObj);
+    if (bFlag && *reinterpret_cast<unsigned short*>(pThis + 0x166A) == 0)
+    {
+        pBase = *reinterpret_cast<char**>(pThis + 0x124);
+        pChar = pBase ? pBase - 0x20 : 0;
+        *reinterpret_cast<unsigned short*>(pThis + 0x166A) = sub_821FBA20(g_pInterestingObjectManager82DE23BC,
+            *reinterpret_cast<char**>(pChar + 0x15CC), "Config\\InterestingObjects\\Types\\AgencyVehicle");
+    }
+}
+
+// ---- batch S210 (large cPlayer functions) ----
+class cVirtualCamera;
+extern void sub_8228B440(cVirtualCamera* pThis, int nValue);   // retail 8228B440 (cDebugPlayer.cpp declares it the same way)
+extern void sub_82257E20(int nA, int nB, float fA, int nC);    // retail 82257E20 (plays a UI sound/effect)
+extern void sub_823E2940(char* pObject, float fValue);         // retail 823E2940
+extern char* g_p82DE283C;                                      // retail 82DE283C (object whose byte +0xC is set below)
+
+// retail 824F59B8 - PROVISIONAL name: arms the one-shot state at +0x1370..+0x1388 from the camera at +0x163C. The guard byte
+// +0x1370 must be clear. The flag comes from virtual +0x40 of the object at (+0x18A0)->+0x98 of the linked character (cleared
+// when the camera's mode at +0x196C is 0x16). Stores the mode, 1.0f and a time (+0x1980 * +0x1978), switches the camera to
+// 10, sets the guard and, for the local player, posts HUD message 0x30 and plays sound 0x46.
+// ORIGINAL BUG: the camera pointer at +0x163C is dereferenced after the flag test without being checked again, and the
+// +0x124 pointer is converted without a null test.
+void cPlayer::Unknown824F59B8()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (*(pThis + 0x1370) != 0)
+        return;
+    unsigned char bFlag = 0;
+    char* pBase = *reinterpret_cast<char**>(pThis + 0x124);
+    if (pBase != 0 && pBase != reinterpret_cast<char*>(0x20))
+    {
+        char* pChar = pBase - 0x20;
+        char* pObj = *reinterpret_cast<char**>(pChar + 0x18A0);
+        if (pObj != 0)
+        {
+            char* pSub = *reinterpret_cast<char**>(pObj + 0x98);
+            bFlag = (*reinterpret_cast<unsigned char (**)(char*)>(*reinterpret_cast<char**>(pSub) + 0x40))(pSub);
+        }
+    }
+    char* pCamera = *reinterpret_cast<char**>(pThis + 0x163C);
+    if (pCamera != 0 && *reinterpret_cast<int*>(pCamera + 0x196C) == 0x16)
+        bFlag = 0;
+    if (bFlag == 0)
+        return;
+    *reinterpret_cast<float*>(pThis + 0x1378) = g_af82C62A94[5];
+    *reinterpret_cast<float*>(pThis + 0x1380) = g_f82DE4068;
+    *reinterpret_cast<float*>(pThis + 0x137C) = g_820722DC[-4];
+    *reinterpret_cast<int*>(pThis + 0x1388) = *reinterpret_cast<int*>(pCamera + 0x196C);
+    *reinterpret_cast<float*>(pThis + 0x1374) =
+        *reinterpret_cast<float*>(pCamera + 0x1980) * *reinterpret_cast<float*>(pCamera + 0x1978);
+    sub_8228B440(reinterpret_cast<cVirtualCamera*>(pCamera), 10);
+    char* pTarget = g_p82DE283C;
+    *(pThis + 0x1370) = 1;
+    if (pThis == g_82DE3F3C)
+    {
+        sHudMessage msg;
+        msg.nID = 0x30;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+        *(pTarget + 0xC) = 1;
+        char* pB = *reinterpret_cast<char**>(pThis + 0x124);
+        char* pC = pB ? pB - 0x20 : 0;
+        sub_82257E20(*reinterpret_cast<int*>(pC + 0x184), 0x46, g_820722DC[0], 0);
+    }
+    sub_823E2940(pTarget, *reinterpret_cast<float*>(pThis + 0x137C));
+}
+
+extern void sub_82134E10(char* pSlot, char* pPlayer, unsigned char bA, unsigned char bB); // retail 82134E10 (activates an activity slot)
+extern void sub_82503730(char* pPlayer);                       // retail 82503730 (todo; local to the player module)
+extern void sub_821354C0(char* pObject);                       // retail 821354C0
+extern void cWorldManager_RebuildLod1_82604240(void* pUnused); // cWorldManager.cpp
+extern void sub_82543DB0(char* pSkillSet, int nSkill, unsigned char nLevel, int nArg); // retail 82543DB0 (cSkillSet::SetLevel)
+extern unsigned char g_a82BA84E8[];                            // retail 82BA84E8 (five start levels)
+extern void* g_Vtbl_8207B734[];                                // retail 8207B734
+extern void* g_Vtbl_820E5958[];                                // retail 820E5958
+
+// retail 825034C8 - PROVISIONAL name: takes the first free 0xA0-byte slot of the activity manager's list (82134E10 activates
+// it, it is appended to the slot table), links the slot to the player's link node at +0x1500 (through a scoped temporary node,
+// which is unlinked again), copies the byte +0x1710 into the slot's +0x90, then either (bFlag) runs 82503730 or makes this the
+// remote player (82DE3F40). With bFlag or a second player present the slot's position (+0x60/+0x64/+0x68) is taken from the
+// player's script host (+0x20, virtual +0xC) and 821354C0 is run. Finally rebuilds the LOD1 environment (when the world
+// manager exists) and sets the five skill levels from 82BA84E8. Returns the 830A18A4 word.
+// ORIGINAL BUG: the pointer at +0x124 is converted without a null test.
+Fun_Runtime::RetVal cPlayer::Unknown825034C8(bool bFlag)
+{
+    char* p = reinterpret_cast<char*>(this);
+    if (g_p82DE2338 == 0)
+        sub_821324A8();
+    char* pList = g_p82DE2338 + 0x120;
+    char* pSlot = 0;
+    char* pScan = pList;
+    char* pEnd = pList + 0x140;
+    if (pScan != pEnd)
+    {
+        do
+        {
+            if ((*reinterpret_cast<unsigned char*>(pScan + 0x88) & 8) == 0)
+            {
+                sub_82134E10(pScan, p, bFlag, bFlag);
+                reinterpret_cast<char**>(pList)[*reinterpret_cast<unsigned char*>(pList + 0x148) + 0x50] = pScan;
+                *reinterpret_cast<unsigned char*>(pList + 0x148) = (unsigned char)(*reinterpret_cast<unsigned char*>(pList + 0x148) + 1);
+                pSlot = pScan;
+                break;
+            }
+            pScan += 0xA0;
+        } while (pScan != pEnd);
+    }
+    struct sScopedLink { void** m_pVtbl; char* m_pPrev; char* m_pNode; char* m_pOwner; } tmp;
+    tmp.m_pOwner = pSlot;
+    tmp.m_pVtbl = g_Vtbl_8207B734;
+    if (pSlot != 0)
+    {
+        char* pNode = pSlot + 4;
+        tmp.m_pNode = pNode;
+        tmp.m_pPrev = *reinterpret_cast<char**>(pNode + 4);
+        *reinterpret_cast<char**>(pNode + 4) = reinterpret_cast<char*>(&tmp);
+        *reinterpret_cast<char**>(tmp.m_pPrev + 8) = reinterpret_cast<char*>(&tmp);
+    }
+    char* pLink = p + 0x1500;
+    if (*reinterpret_cast<char**>(pLink + 0xC) != 0)
+    {
+        *reinterpret_cast<char**>(*reinterpret_cast<char**>(pLink + 8) + 4) = *reinterpret_cast<char**>(pLink + 4);
+        *reinterpret_cast<char**>(*reinterpret_cast<char**>(pLink + 4) + 8) = *reinterpret_cast<char**>(pLink + 8);
+    }
+    char* pOwner = tmp.m_pOwner;
+    *reinterpret_cast<char**>(pLink + 0xC) = pOwner;
+    if (pOwner != 0)
+    {
+        *reinterpret_cast<char**>(pLink + 8) = pOwner + 4;
+        *reinterpret_cast<char**>(pLink + 4) = *reinterpret_cast<char**>(pOwner + 8);
+        *reinterpret_cast<char**>(pOwner + 8) = pLink;
+        *reinterpret_cast<char**>(*reinterpret_cast<char**>(pLink + 4) + 8) = pLink;
+        if (tmp.m_pOwner != 0)
+        {
+            *reinterpret_cast<char**>(tmp.m_pPrev + 4) = tmp.m_pNode;
+            *reinterpret_cast<char**>(tmp.m_pNode + 8) = tmp.m_pPrev;
+        }
+    }
+    tmp.m_pVtbl = g_Vtbl_820E5958;
+    *(*reinterpret_cast<char**>(p + 0x150C) + 0x90) = (char)*reinterpret_cast<int*>(p + 0x1710);
+    if (bFlag)
+        sub_82503730(p);
+    else
+        g_82DE3F40 = p;
+    if (bFlag || g_82DE3EA8 != 0)
+    {
+        char* pSlotObj = *reinterpret_cast<char**>(p + 0x150C);
+        char* pHost = p + 0x20;
+        Fun_Runtime::Vec3 vPos =
+            (*reinterpret_cast<Fun_Runtime::Vec3 (**)(char*)>(*reinterpret_cast<char**>(pHost) + 0xC))(pHost);
+        const float* pV = reinterpret_cast<const float*>(&vPos);
+        *reinterpret_cast<float*>(pSlotObj + 0x60) = pV[0];
+        *reinterpret_cast<float*>(pSlotObj + 0x68) = pV[2];
+        *reinterpret_cast<float*>(pSlotObj + 0x64) = pV[1];
+        sub_821354C0(*reinterpret_cast<char**>(p + 0x150C));
+    }
+    if (g_n82DE4498 != 0)
+        cWorldManager_RebuildLod1_82604240(reinterpret_cast<void*>(g_n82DE4498));
+    for (unsigned char i = 0; i < 5; i = (unsigned char)(i + 1))
+    {
+        char* pBase = *reinterpret_cast<char**>(p + 0x124);
+        char* pChar = pBase ? pBase - 0x20 : 0;
+        char* pSkills = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pChar) + 0x4C4))(pChar);
+        sub_82543DB0(pSkills, i, g_a82BA84E8[i], 0);
+    }
+    return g_Ret830A18A4;
+}
+
+extern float sub_82186D68(float* pVec);                         // retail 82186D68 (heading of a direction vector)
+extern void* sub_82140960(void* pPool, int nSize);              // retail 82140960 (cAIEvent pool allocate)
+extern void sub_8213FE38(void* pEvent, int nType, void* pSubject); // retail 8213FE38 (cAIEvent ctor)
+extern void sub_82140A40(void* pMgr, void* pEvent);             // retail 82140A40 (cAIEventManager::Post)
+extern char g_AIEventPool_82BACF90[];                           // retail 82BACF90
+extern char* g_pAIEventMgr_82DE23A4;                            // retail 82DE23A4
+extern char Vtbl_820BC6D8[], Vtbl_8207C2F0[], Vtbl_820C49A0[];  // cAIEvent subclass tables
+extern void sub_82548A20(void* pThis);                          // retail 82548A20 (cSkillPickupManager::ResetEntries)
+extern void sub_822B74A8(void* pThis, int nTeamSide);           // retail 822B74A8 (cCharacterInterface::SetTeamSide)
+extern void sub_821714E0(void* pEntity);                        // retail 821714E0 (cTeamManager::RemoveEnemyFromAllTeams)
+extern char* g_p835AA6C4;                                       // retail 835AA6C4
+extern void* XUIFE_SingletonInstance_8232ECB0();                // retail 8232ECB0
+extern void sub_8264FE98(void* pFrontEnd, int nA, int nB);      // retail 8264FE98
+extern void sub_8264FB40(void* pFrontEnd, int nA, int nB);      // retail 8264FB40
+extern void sub_82650360(void* pBossInfo, void* pPlayer);       // retail 82650360
+
+// retail 824F5010 - PROVISIONAL name: resets the player's per-spawn state. Zeroes the four floats at +0x1490..+0x149C and the
+// vector at +0x14B0 (w = 1.0f), takes the heading of the linked character's direction (vslot 0x150, +0x20) into +0x1494 and
+// copies its position (+0x30) into the activity slot at +0x150C. Posts a cAIEvent of type 10, registers the player as an
+// interesting object (AgencyCharacter) when +0x166C is unset, resets the pickup entries, team side and enemy lists, drops the
+// interesting object +0xA82, then walks the two marker lists of the manager 82DE27F4 (HUD messages 0xC and 9, front-end
+// updates, boss-info notification).
+// ORIGINAL BUG: the first test of the +0x124 pointer rejects only 0 and 0x20 but the character is re-derived afterwards with
+// a plain null test.
+void cPlayer::Unknown824F5010()
+{
+    char* p = reinterpret_cast<char*>(this);
+    *reinterpret_cast<float*>(p + 0x1490) = g_af82C62A94[4];
+    *reinterpret_cast<float*>(p + 0x1494) = g_af82C62A94[4];
+    *reinterpret_cast<float*>(p + 0x1498) = g_af82C62A94[4];
+    *reinterpret_cast<float*>(p + 0x149C) = g_af82C62A94[4];
+    *reinterpret_cast<float*>(p + 0x14B0) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x14B4) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x14B8) = 0.0f;
+    *reinterpret_cast<float*>(p + 0x14BC) = g_820722DC[-4];
+    float aVec[4];
+    char* pBase = *reinterpret_cast<char**>(p + 0x124);
+    if (pBase != 0 && pBase - 0x20 != 0)
+    {
+        char* pChar = pBase ? pBase - 0x20 : 0;
+        char* pRet = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pChar) + 0x150))(pChar);
+        memcpy(aVec, pRet + 0x20, 16);
+        *reinterpret_cast<float*>(p + 0x1494) = sub_82186D68(aVec);
+    }
+    if (*reinterpret_cast<int*>(p + 0x150C) != 0)
+    {
+        pBase = *reinterpret_cast<char**>(p + 0x124);
+        char* pChar = pBase ? pBase - 0x20 : 0;
+        char* pRet = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pChar) + 0x150))(pChar);
+        char* pSlot = *reinterpret_cast<char**>(p + 0x150C);
+        memcpy(aVec, pRet + 0x30, 16);
+        *reinterpret_cast<float*>(pSlot + 0x60) = aVec[0];
+        *reinterpret_cast<float*>(pSlot + 0x64) = aVec[1];
+        *reinterpret_cast<float*>(pSlot + 0x68) = aVec[2];
+    }
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*reinterpret_cast<unsigned*>(pMgr + 0xA8) < 0x5DC)
+    {
+        int* pEvt = static_cast<int*>(sub_82140960(g_AIEventPool_82BACF90, 0x40));
+        if (pEvt != 0)
+        {
+            sub_8213FE38(pEvt, 10, p + 0x20);
+            pEvt[0] = reinterpret_cast<int>(Vtbl_820BC6D8);
+            pEvt[5] = reinterpret_cast<int>(Vtbl_8207C2F0);
+            pEvt[7] = reinterpret_cast<int>(Vtbl_820C49A0);
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
+    if (*reinterpret_cast<unsigned short*>(p + 0x166C) == 0)
+        *reinterpret_cast<unsigned short*>(p + 0x166C) = sub_821FBA20(g_pInterestingObjectManager82DE23BC, p,
+            "Config\\InterestingObjects\\Types\\AgencyCharacter");
+    sub_82548A20(p + 0x1670);
+    sub_822B6B30(p);
+    sub_822B74A8(p, *reinterpret_cast<int*>(p + 0x114));
+    sub_821714E0(p);
+    if (*reinterpret_cast<unsigned short*>(p + 0xA82) != 0)
+    {
+        sub_821FBD60(g_pInterestingObjectManager82DE23BC, *reinterpret_cast<unsigned short*>(p + 0xA82));
+        *reinterpret_cast<unsigned short*>(p + 0xA82) = 0;
+    }
+    char* pMarkers = g_pUnknown82DE27F4;
+    if (pMarkers == 0)
+        return;
+    char* pListA = pMarkers + 0x80;
+    unsigned nCount = (unsigned)((*reinterpret_cast<int*>(pListA) - reinterpret_cast<int>(pListA) - 0x10) >> 2);
+    char** pEntry = reinterpret_cast<char**>(pMarkers + 0x90);
+    for (unsigned i = 0; nCount != 0 && i < nCount;
+         ++i, ++pEntry, nCount = (unsigned)((*reinterpret_cast<int*>(pListA) - reinterpret_cast<int>(pListA) - 0x10) >> 2))
+    {
+        char* e = *pEntry;
+        if (*reinterpret_cast<unsigned char*>(e + 0xC5) != 0 && *reinterpret_cast<unsigned char*>(e + 0xC6) == 0)
+        {
+            int nValue = *reinterpret_cast<int*>(e + 0x64);
+            sub_8264FE98(XUIFE_SingletonInstance_8232ECB0(), 1, nValue);
+            sHudMessage msg;
+            msg.nID = 0xC;
+            msg.nParam = 0;
+            g_pHud_82DE40A8->PostMessage(msg);
+            *reinterpret_cast<unsigned char*>(e + 0xC6) = 1;
+        }
+    }
+    char* pListB = pMarkers + 0xC0;
+    nCount = (unsigned)((*reinterpret_cast<int*>(pListB) - reinterpret_cast<int>(pListB) - 0x10) >> 2);
+    if (nCount == 0)
+        return;
+    pEntry = reinterpret_cast<char**>(pMarkers + 0xD0);
+    for (unsigned i = 0; i < nCount; ++i, ++pEntry,
+         nCount = (unsigned)((*reinterpret_cast<int*>(pListB) - reinterpret_cast<int>(pListB) - 0x10) >> 2))
+    {
+        char* e = *pEntry;
+        char* pG = g_p835AA6C4;
+        unsigned char bA = 1;
+        if (*reinterpret_cast<unsigned char*>(pG + 0x29C) == 0 && *reinterpret_cast<unsigned char*>(pG + 0x2C0) == 0)
+            bA = *reinterpret_cast<unsigned char*>(e + 0x90);
+        if (bA != 0 && *reinterpret_cast<unsigned char*>(e + 0x91) == 0)
+        {
+            int nValue = *reinterpret_cast<int*>(e + 0x20);
+            sub_8264FB40(XUIFE_SingletonInstance_8232ECB0(), 0, nValue);
+            sHudMessage msg;
+            msg.nID = 9;
+            msg.nParam = 0;
+            g_pHud_82DE40A8->PostMessage(msg);
+            pG = g_p835AA6C4;
+        }
+        unsigned char bB;
+        if (g_82DE27E4 != 0 && (unsigned)(*reinterpret_cast<int*>(g_82DE27E4 + 0x304) - 3) <= 1)
+            bB = 0;
+        else if (*reinterpret_cast<unsigned char*>(pG + 0x29C) != 0)
+            bB = 1;
+        else
+            bB = *reinterpret_cast<unsigned char*>(e + 0x94);
+        if (bB != 0 && *reinterpret_cast<unsigned char*>(e + 0x92) == 0)
+            sub_82650360(e, *reinterpret_cast<char**>(e + 0xA0));
+    }
+}
+
+extern char* sub_822A31B8(char* pCharacter);                    // retail 822A31B8
+extern void sub_823C69E8(void* pManager, int nGang, int nA, int nB, int nC); // retail 823C69E8, declared only (cBossInfo.cpp)
+extern void* g_p82D85294;                                       // retail 82D85294
+extern int g_82E523F0;                                          // retail 82E523F0 (class id handed to the +0x34 IsA-style slot)
+extern float* g_pSkillTableF_82D990AC;                          // retail 82D990AC (float view of the skill table)
+extern bool sub_82543910(char* pSkillSet, int nSkill);          // retail 82543910 (cSkillSet::MeetsLevelThreshold)
+
+// retail 824F3F98 - PROVISIONAL name: a character (pAttacker, must pass the +0x34 class test with 82E523F0) was hit by this
+// player or hit it, with damage type nType (+0x141C holder's +0x114 record, +0x64) and sub-kind nKind (1..4 maps to a skill
+// 4/3/1/2). Reports the hit to the manager 82D85294 and, when 822B7570 does not veto, decays the matching skill value at
+// (skillset)+(skill+0xC)*4 by the table value (plays sound 0x2E when it was positive and zeroes it when it would go
+// negative). For the local player a HUD message depends on the damage type 0..8 (0x5A/0x5B/0x59, or for 4..6 the hit height
+// relative to this player: 0x69 when 25.0 or more below, always 0x5C, then 0x60/0x5E/0x5F/0x5D by nArg-3).
+// ORIGINAL BUG: the class test is run twice and when the second one fails the attacker pointer is replaced by 0 and then
+// dereferenced (+0x141C) anyway.
+void cPlayer::Unknown824F3F98(char* pAttacker, int nArg, int nKind)
+{
+    char* p = reinterpret_cast<char*>(this);
+    // NOTE: the original's parameter order is (pAttacker, nArg, nKind) = (r4, r5, r6)
+    if (pAttacker == 0)
+        return;
+    char* pBase = *reinterpret_cast<char**>(p + 0x124);
+    char* pSelfChar = pBase ? pBase - 0x20 : 0;
+    if (pAttacker == pSelfChar)
+        return;
+    char* pSub = pAttacker + 0x34;
+    typedef unsigned char (*tClassTest)(char*, int);
+    if (!(*reinterpret_cast<tClassTest*>(*reinterpret_cast<char**>(pSub) + 4))(pSub, g_82E523F0))
+        return;
+    char* pHitter = pAttacker;
+    if (!(*reinterpret_cast<tClassTest*>(*reinterpret_cast<char**>(pSub) + 4))(pSub, g_82E523F0))
+        pHitter = 0;
+    char* pHolder = *reinterpret_cast<char**>(pHitter + 0x141C);
+    char* pHolderChar = pHolder ? pHolder - 0x20 : 0;
+    if (*reinterpret_cast<int*>(pHolderChar + 0x114) == 0)
+        return;
+    int nExtra = *reinterpret_cast<int*>(p + 0x1710);
+    pHolder = *reinterpret_cast<char**>(pHitter + 0x141C);
+    pHolderChar = pHolder ? pHolder - 0x20 : 0;
+    int nType = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pHolderChar + 0x114) + 0x64);
+    int bFlag = 0;
+    if (sub_822A31B8(pHitter) != 0)
+        bFlag = (*reinterpret_cast<int*>(sub_822A31B8(pHitter) + 0xB70) != 0) ? 1 : 0;
+    sub_823C69E8(g_p82D85294, nType, 0, nExtra, bFlag);
+    pHolder = *reinterpret_cast<char**>(pHitter + 0x141C);
+    if (!sub_822B7570(p, pHolder ? pHolder - 0x20 : 0))
+    {
+        int nSkill = 0;
+        switch (nKind - 1)
+        {
+        case 0: nSkill = 4; break;
+        case 1: nSkill = 3; break;
+        case 2: nSkill = 1; break;
+        case 3: nSkill = 2; break;
+        default: nSkill = -1; break;
+        }
+        if (nSkill >= 0)
+        {
+            float fDecay = g_pSkillTableF_82D990AC[nSkill + 0xBB];
+            pBase = *reinterpret_cast<char**>(p + 0x124);
+            char* pChar = pBase ? pBase - 0x20 : 0;
+            char* pSkills = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pChar) + 0x4C4))(pChar);
+            float* pValue = reinterpret_cast<float*>(pSkills) + (nSkill + 0xC);
+            if (*pValue > g_820722DC[0])
+                sub_82257E20(*reinterpret_cast<int*>(*reinterpret_cast<char**>(pSkills + 8) + 0x184), 0x2E, g_820722DC[0], 0);
+            if (!sub_82543910(pSkills, nSkill))
+            {
+                if (fDecay > *pValue)
+                    *pValue = g_820722DC[0];
+                else
+                    *pValue = *pValue - fDecay;
+            }
+        }
+    }
+    if (p != g_82DE3F3C || (unsigned)nType > 8)
+        return;
+    switch (nType)
+    {
+    case 0:
+    case 8:
+        cPlayer_PostHud(0x5A);
+        return;
+    case 1:
+        cPlayer_PostHud(0x5B);
+        return;
+    case 2:
+    case 3:
+        cPlayer_PostHud(0x59);
+        return;
+    case 4:
+    case 5:
+    case 6:
+    {
+        typedef Fun_Runtime::Vec3 (*tGetPos)(char*);
+        char* pHostA = pHitter + 0x20;
+        Fun_Runtime::Vec3 vA = (*reinterpret_cast<tGetPos*>(*reinterpret_cast<char**>(pHostA) + 0xC))(pHostA);
+        char* pHostB = p + 0x20;
+        Fun_Runtime::Vec3 vB = (*reinterpret_cast<tGetPos*>(*reinterpret_cast<char**>(pHostB) + 0xC))(pHostB);
+        float fAY = reinterpret_cast<float*>(&vA)[1];
+        if (fAY < reinterpret_cast<float*>(&vB)[1])
+        {
+            Fun_Runtime::Vec3 vC = (*reinterpret_cast<tGetPos*>(*reinterpret_cast<char**>(pHostB) + 0xC))(pHostB);
+            if (!(reinterpret_cast<float*>(&vC)[1] - fAY < g_af82072DD8[0]))
+                cPlayer_PostHud(0x69);
+        }
+        cPlayer_PostHud(0x5C);
+        switch (nArg - 3)
+        {
+        case 0:
+        case 1:
+            cPlayer_PostHud(0x60);
+            break;
+        case 4:
+            cPlayer_PostHud(0x5E);
+            break;
+        case 5:
+            cPlayer_PostHud(0x5F);
+            break;
+        case 6:
+            cPlayer_PostHud(0x5D);
+            break;
+        }
+        return;
+    }
+    }
+}
+
+extern void sub_82156090(void* pThis);                          // retail 82156090 (base slot, run first)
+extern float sub_8250F0F0(void* pObj);                          // retail 8250F0F0
+extern float sub_8213E918(void* pObj, unsigned char bArg);      // retail 8213E918
+extern unsigned char g_b835AA83C;                               // retail 835AA83C
+
+// Adds one value to the running sum at +0x38 and counts it in the short at +0x4A (the pair every field below goes through).
+static inline void cPlayer_SumAdd(char* p, double dValue, int nCount)
+{
+    double dSum = *reinterpret_cast<double*>(p + 0x38);
+    *reinterpret_cast<unsigned short*>(p + 0x4A) = (unsigned short)(*reinterpret_cast<unsigned short*>(p + 0x4A) + nCount);
+    *reinterpret_cast<double*>(p + 0x38) = dValue + dSum;
+}
+
+static inline double cPlayer_SumVec(const char* pVec)
+{
+    const float* v = reinterpret_cast<const float*>(pVec);
+    return ((double)v[2] + (double)v[1]) + (double)v[0];
+}
+
+// retail 824F6B78 - PROVISIONAL name: the state checksum of the player. Runs the base slot (82156090), then folds the fields
+// of the player into the double at +0x38 (bytes, shorts, ints, unsigneds and floats converted to double; four 16-byte
+// vectors as the sum of their first three lanes) and counts each folded value in the short at +0x4A. Flags at +0x12E0,
+// +0x14CC and +0x15FC add 1.0 when set; the pointer vector at +0x161C adds the result of slot 1 on the secondary table of
+// each non-null element.
+void cPlayer::Unknown824F6B78()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_82156090(this);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0xA7C), 1);
+    if (*reinterpret_cast<int*>(p + 0x12E0) != 0)
+        cPlayer_SumAdd(p, 1.0, 1);
+    cPlayer_SumAdd(p, cPlayer_SumVec(p + 0x1310), 3);
+    cPlayer_SumAdd(p, cPlayer_SumVec(p + 0x1300), 3);
+    cPlayer_SumAdd(p, cPlayer_SumVec(p + 0x12F0), 3);
+    cPlayer_SumAdd(p, cPlayer_SumVec(p + 0x1320), 3);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x1330), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1334), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1338), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x133C), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1340), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1344), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x1348), 1);
+    cPlayer_SumAdd(p, (double)sub_8250F0F0(p + 0x136C), 1);
+    cPlayer_SumAdd(p, (double)sub_8213E918(p + 0x1390, g_b835AA83C), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1450), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1454), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1458), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x145C), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x1480), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1484), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1488), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x148C), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1490), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<float*>(p + 0x1494), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x1498), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x1499), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x149C), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x14A0), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x14AC), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x14B0), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x14B1), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x14B4), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x14B8), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x14B9), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x14BA), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x14BC), 1);
+    if (*reinterpret_cast<int*>(p + 0x14CC) != 0)
+        cPlayer_SumAdd(p, 1.0, 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned int*>(p + 0x14D0), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned int*>(p + 0x14D4), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x14D8), 1);
+    if (*reinterpret_cast<int*>(p + 0x15FC) != 0)
+        cPlayer_SumAdd(p, 1.0, 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x1600), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x1601), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x1610), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned char*>(p + 0x1628), 1);
+    for (unsigned i = 0; *reinterpret_cast<int*>(p + 0x161C) != 0 &&
+         i < (unsigned)((*reinterpret_cast<int*>(p + 0x1620) - *reinterpret_cast<int*>(p + 0x161C)) >> 2); ++i)
+    {
+        char* pElem = (*reinterpret_cast<char***>(p + 0x161C))[i];
+        if (pElem != 0)
+        {
+            char* pSecondary = pElem + 0x18;
+            int nValue = (*reinterpret_cast<int (**)(char*)>(*reinterpret_cast<char**>(pSecondary) + 4))(pSecondary);
+            cPlayer_SumAdd(p, (double)nValue, 1);
+        }
+    }
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned short*>(p + 0x162A), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned short*>(p + 0x162C), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x1440), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x1444), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned int*>(p + 0x1448), 1);
+    cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned int*>(p + 0x144C), 1);
 }

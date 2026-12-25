@@ -391,6 +391,127 @@ void cClump::CopyGraphicsFrom(cClump& other)
     m_nLODMask = other.m_nLODMask;
 }
 
+// retail 823A0A48 (operator=): makes this clump a copy of other, frame by frame. Frame and clump-info internals
+// are unmodelled here, so they are reached by raw offset.
+extern void sub_82A01228(); // retail 82A01228 (called without arguments in the decompile)
+static inline void CopyQuad(char* pDst, const char* pSrc)
+{
+    unsigned int* d = (unsigned int*)((unsigned int)pDst & 0xFFFFFFF0);
+    const unsigned int* s = (const unsigned int*)((unsigned int)pSrc & 0xFFFFFFF0);
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
+    d[3] = s[3];
+}
+static inline void CopyMatrix(char* pDst, const char* pSrc)
+{
+    CopyQuad(pDst, pSrc);
+    CopyQuad(pDst + 0x10, pSrc + 0x10);
+    CopyQuad(pDst + 0x20, pSrc + 0x20);
+    CopyQuad(pDst + 0x30, pSrc + 0x30);
+}
+
+cClump& cClump::operator=(cClump& other)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pOther = reinterpret_cast<char*>(&other);
+    if (m_nNumFrames != 0 && other.m_pClumpInfo != m_pClumpInfo)
+    {
+        Term();
+    }
+    cFrameManager* pManager = g_pFrameManager;
+    if (other.m_pClumpInfo != m_pClumpInfo)
+    {
+        pManager->SetupClump(this, other.m_nNumFrames);
+    }
+    if (m_nNumFrames < other.m_nNumFrames)
+    {
+        do
+        {
+            if (!pManager->AddExtraFrame(this))
+            {
+                break;
+            }
+            unsigned char nIndex = (unsigned char)(m_nNumFrames - 1);
+            char* pFrame = reinterpret_cast<char*>(m_Frames[m_nNumFrames - 1]);
+            *(unsigned char*)(pFrame + 0x5C) = nIndex;
+            *(cClump**)(pFrame + 0x54) = this;
+            char* pSrcMtx = *(char**)((char*)m_pClumpInfo + 0x24) + nIndex * 0x70;
+            CopyMatrix(pFrame, pSrcMtx);
+            *(unsigned char*)(pFrame + 0x5D) = 0;
+            *(unsigned int*)(pFrame + 0x58) = 0;
+        } while (m_nNumFrames < other.m_nNumFrames);
+    }
+    m_pClumpInfo = other.m_pClumpInfo;
+    for (unsigned int i = 0; i < m_nNumFrames; ++i)
+    {
+        char* pDst = reinterpret_cast<char*>(m_Frames[i]);
+        char* pSrc = reinterpret_cast<char*>(other.m_Frames[i]);
+        *(cClump**)(pDst + 0x54) = this;
+        CopyMatrix(pDst, pSrc);
+        char* pMorph = *(char**)(pDst + 0x50);
+        *(unsigned int*)(pDst + 0x40) = *(unsigned int*)(pSrc + 0x40);
+        *(unsigned int*)(pDst + 0x44) = *(unsigned int*)(pSrc + 0x44);
+        *(unsigned int*)(pDst + 0x48) = *(unsigned int*)(pSrc + 0x48);
+        *(unsigned int*)(pDst + 0x4C) = *(unsigned int*)(pSrc + 0x4C);
+        *(unsigned char*)(pDst + 0x5C) = *(unsigned char*)(pSrc + 0x5C);
+        *(unsigned char*)(pDst + 0x5D) = *(unsigned char*)(pSrc + 0x5D);
+        *(unsigned int*)(pDst + 0x58) = *(unsigned int*)(pSrc + 0x58);
+        if (pMorph != 0 && *(char**)(pSrc + 0x50) == 0)
+        {
+            // Give the frame's morph buffer slot back.
+            bool bReleased = false;
+            if (*(char**)(pMorph + 0x70) == pDst)
+            {
+                *(unsigned int*)(pMorph + 0x70) = 0;
+                bReleased = true;
+            }
+            else if (*(char**)(pMorph + 0x74) == pDst)
+            {
+                *(unsigned int*)(pMorph + 0x74) = 0;
+                bReleased = true;
+            }
+            if (bReleased)
+            {
+                *(char*)(pMorph + 0x78) = (char)(*(char*)(pMorph + 0x78) - 1);
+                *(unsigned int*)(pDst + 0x50) = 0;
+            }
+            if (*(char*)(pMorph + 0x78) == 0)
+            {
+                g_pMorphBufferManager->ReturnBuffer((cMorphVertexBuffer*)pMorph);
+            }
+        }
+    }
+    m_Unknown2E8[0] = other.m_Unknown2E8[0];
+    m_Unknown2F8[0] = other.m_Unknown2F8[0];
+    m_Unknown2E8[1] = other.m_Unknown2E8[1];
+    m_Unknown2F8[1] = other.m_Unknown2F8[1];
+    m_Unknown2E8[2] = other.m_Unknown2E8[2];
+    m_Unknown2F8[2] = other.m_Unknown2F8[2];
+    m_Unknown2E8[3] = other.m_Unknown2E8[3];
+    m_Unknown2F8[3] = other.m_Unknown2F8[3];
+    m_Unknown30C = other.m_Unknown30C;
+    if (other.m_Unknown308 != 0)
+    {
+        if (*(int*)(*(char**)&other.m_Unknown308 + 0x1C) != *(int*)(*(char**)&m_Unknown308 + 0x1C))
+        {
+            sub_82A01228();
+        }
+        if (*(float*)(*(char**)&other.m_Unknown308 + 0x20) != *(float*)(*(char**)&m_Unknown308 + 0x20))
+        {
+            SetAnimTime(*(float*)(*(char**)&other.m_Unknown308 + 0x20), 0);
+        }
+    }
+    CopyMatrix(pThis, pOther);
+    m_MorphManager.CopyMorphDamageInfo(other.m_MorphManager);
+    m_eFadeOverrideType = other.m_eFadeOverrideType;
+    m_nLODMask = other.m_nLODMask;
+    m_pAnimEvents = other.m_pAnimEvents;
+    m_nFadeAlpha = other.m_nFadeAlpha;
+    m_bVisible = other.m_bVisible;
+    return *this;
+}
+
 // No retail copy: inlined into cLODClump::SetMorphAnimTime (823A3DC0).
 void cClump::SetMorphAnimTime(float fTime)
 {

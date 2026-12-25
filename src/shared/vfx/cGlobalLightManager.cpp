@@ -4,6 +4,8 @@
 #include "fundamental/cClass.h"
 #include "vfx/cGlobalLightManager.h"
 #include "ai/cInfo.h"
+#include "gamerenderer/cLODClump.h"
+#include "vfx/VFXTexture.h"
 
 Fun_Runtime::cClass* cGlobalLight::StaticCreateClass()
 {
@@ -139,6 +141,110 @@ void cGlobalLightFactory::Free(cGlobalLight* pLight)
     m_nAllocated--;
     if (m_nFreeIndex >= m_nCapacity)
         m_nFreeIndex = 0;
+}
+
+extern void sub_823988F0(void* pThis, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase)
+extern void sub_825AFEE8(void* pThis, int nId, void* pPixel, void* pVertex, void* pExtra, const char* pPixelName, const char* pVertexName, const char* pFxName, void* pUnused);
+extern void* cAllocator_Allocate_825FC578(void* pThis, unsigned n); // retail 825FC578
+extern void sub_82B672E4(void* pThis); // retail 82B672E4 (initialiser for the sub-object at +0x104)
+extern void sub_8270FD48(void* pDst, const char* pName, int nArg); // retail 8270FD48
+extern void sub_827102D0(void* pThis, void* pEvent, int nFlags = 0x8000); // retail 827102D0 (second call passes whatever r5 holds; r5 unset at the second call in retail)
+extern unsigned int sub_826C0958(void* pDevice, int nArg1, int nArg2); // retail 826C0958
+extern char g_Vtbl820D88F0[], g_Vtbl820D89F4[], g_Vtbl820D8A0C[], g_Vtbl820D8A24[], g_Vtbl820D8A2C[], g_Vtbl820D8A44[], g_Vtbl820A1B44[], g_Vtbl820D95B8[];
+extern char g_Unknown830C0590[], g_Unknown830C0598[]; // retail 830C0590 / 830C0598 (PROVISIONAL names; first word compared with 831A4BD8)
+extern unsigned int g_nUnknown831A4BD8; // retail 831A4BD8
+extern void* g_pUnknown82DE42A4; // retail 82DE42A4 (shader object)
+extern void* g_pUnknown82DE42A8; // retail 82DE42A8 (this)
+extern void* g_pUnknown82DE42AC; // retail 82DE42AC (this; same as g_pGlobalLightManager)
+extern float g_f820722DC; // retail 820722DC (0.0f)
+
+// retail 825B9590: raw-offset constructor. Sets up the light tree sentinel (+0x120), registers two named events on the +0x18 sub-object,
+// builds the globallights shader (+0x5B68, d:\vfx\shader_globallights.fx), the vertex declaration (+0x5B64), loads RTW_Lights.dds (+0x5B60)
+// and creates 0x200 per-light slots (12 bytes each at +0x4360) while the render thread is stopped.
+cGlobalLightManager::cGlobalLightManager(const RWS::CAttributePacket& attr)
+{
+    unsigned int* p = reinterpret_cast<unsigned int*>(this);
+    char* c = reinterpret_cast<char*>(this);
+    sub_823988F0(this, attr);
+    p[0x40] = (unsigned int)g_Vtbl820A1B44;
+    p[8] = (unsigned int)g_Vtbl820D8A0C;
+    p[0xd] = (unsigned int)g_Vtbl820D8A24;
+    p[0x10] = (unsigned int)g_Vtbl820D8A2C;
+    p[0x40] = (unsigned int)g_Vtbl820D8A44;
+    p[6] = (unsigned int)g_Vtbl820D89F4;
+
+    unsigned int* pNode = (unsigned int*)cAllocator_Allocate_825FC578(c + 0x121, 1);
+    if (pNode)
+        pNode[0] = 0;
+    if (pNode + 1)
+        pNode[1] = 0;
+    if (pNode + 2)
+        pNode[2] = 0;
+    ((char*)pNode)[0x2D] = 0;
+    ((char*)pNode)[0x2C] = 1;
+    p[0x49] = (unsigned int)pNode;
+    ((char*)pNode)[0x2D] = 1;
+    g_pUnknown82DE42A8 = this;
+    *(unsigned int*)(p[0x49] + 4) = p[0x49];
+    g_pUnknown82DE42AC = this;
+    *(unsigned int*)p[0x49] = p[0x49];
+    *(unsigned int*)(p[0x49] + 8) = p[0x49];
+    p[0x4a] = 0;
+    p[0x4c] = 0;
+    p[0x4d] = 0;
+    p[0x4e] = 0;
+    p[0x50] = (unsigned int)(p + 0x54);
+    p[0xed4] = (unsigned int)(p + 0xed8);
+    sub_82B672E4(p + 0x41);
+
+    sub_8270FD48(g_Unknown830C0590, "iMsgTODDawn", 0);
+    sub_8270FD48(g_Unknown830C0598, "iMsgTODDusk", 0);
+    if (*(unsigned int*)g_Unknown830C0590 != g_nUnknown831A4BD8)
+        sub_827102D0(p + 6, g_Unknown830C0590, 0x8000);
+    if (*(unsigned int*)g_Unknown830C0598 != g_nUnknown831A4BD8)
+        sub_827102D0(p + 6, g_Unknown830C0598);
+
+    D3DDevice* pDevice = GameRenderer::g_pD3DDevice;
+    char* pShader = (char*)::operator new(0x58);
+    if (pShader)
+    {
+        *(unsigned int*)(pShader + 0x2C) = 0;
+        *(unsigned int*)(pShader + 0x30) = 0;
+        *(unsigned int*)(pShader + 0x34) = 0;
+        *(unsigned int*)(pShader + 0x3C) = 0;
+        g_pUnknown82DE42A4 = pShader;
+        *(unsigned int*)(pShader + 0x40) = 0;
+        *(unsigned int*)(pShader + 0x44) = 0;
+        *(unsigned int*)(pShader + 0x48) = 0;
+        *(unsigned int*)(pShader + 0x4C) = 0;
+        *(unsigned int*)(pShader + 0x50) = 0;
+        *(unsigned int*)(pShader + 0x54) = 0;
+        *(void**)pShader = g_Vtbl820D95B8;
+        sub_825AFEE8(pShader, (int)pShader / 4, pShader + 8, pShader + 0x3C, pShader + 0x40, "d:\\vfx\\shader_globallights.fx", "vsGlobalLight", "psGlobalLight", (void*)0);
+    }
+    p[0x16da] = (unsigned int)pShader;
+
+    D3DVERTEXELEMENT9 e[4];
+    e[0].Stream = 0; e[0].Offset = 0;    e[0].Type = 0x2A23B9; e[0].Method = 0; e[0].Usage = 0;   e[0].UsageIndex = 0;
+    e[1].Stream = 0; e[1].Offset = 0xC;  e[1].Type = 0x182886; e[1].Method = 0; e[1].Usage = 0xA; e[1].UsageIndex = 0;
+    e[2].Stream = 0; e[2].Offset = 0x10; e[2].Type = 0x2C23A5; e[2].Method = 0; e[2].Usage = 5;   e[2].UsageIndex = 0;
+    e[3].Stream = 0xFF; e[3].Offset = 0; e[3].Type = (unsigned int)-1; e[3].Method = 0; e[3].Usage = 0; e[3].UsageIndex = 0; // D3DDECL_END
+    p[0x16d9] = (unsigned int)D3DDevice_CreateVertexDeclaration(e);
+    VFX::LoadVFXTexture(pDevice, "d:\\Textures\\RTW_Lights.dds", (D3DTexture**)(p + 0x16d8));
+
+    GameRenderer::StopRenderThread();
+    float fZero = g_f820722DC;
+    char* q = c + 0x4360;
+    for (int i = 0; i < 0x200; i++)
+    {
+        *(float*)(q + 4) = fZero;
+        q[8] = 0;
+        q[9] = 0;
+        q[10] = 0;
+        *(unsigned int*)q = sub_826C0958(pDevice, 9, 1);
+        q += 0xC;
+    }
+    GameRenderer::StartRenderThread();
 }
 
 // retail 825B9B30: returns the global instance
@@ -312,6 +418,94 @@ cGlobalLight* cGlobalLightManager::SpawnGlobalLight(int nType, const Fun_Runtime
     return pLight;
 }
 
+// retail 825B8AD8 (PROVISIONAL name, declared in the header): constructs a free cGlobalLight in place - the cScriptHost sub-object at +0x04
+// (empty safe-pointer list), vtables 820D83F8 / 820D8410, an identity-style 4x4 at +0x30, the default intensity (+0x74/+0x78), slot -1 (+0x7C/+0x7E),
+// colour 0xFFFFFFFF (+0x80) and the 8-byte default attach handle 82C430D8 at +0x1C. Returns pLight.
+extern char g_Vtbl820D83F8[], g_Vtbl820D8410[], g_Vtbl820E62D4[], g_Vtbl82083EB0[]; // retail 820D83F8 / 820D8410 / 820E62D4 / 82083EB0
+extern const unsigned int g_aLightInitMtx_82C3E430[16];                              // retail 82C3E430 (4 vectors)
+
+cGlobalLight* Unknown825B8AD8(cGlobalLight* pLight)
+{
+    char* p = reinterpret_cast<char*>(pLight);
+    unsigned int* w = reinterpret_cast<unsigned int*>(p);
+    w[1] = reinterpret_cast<unsigned int>(g_Vtbl820E62D4);
+    w[4] = 0;
+    w[2] = reinterpret_cast<unsigned int>(p + 4);
+    w[3] = reinterpret_cast<unsigned int>(p + 4);
+    w[5] = reinterpret_cast<unsigned int>(g_Vtbl82083EB0);
+    p[0x18] = 0;
+    w[0] = reinterpret_cast<unsigned int>(g_Vtbl820D83F8);
+    w[5] = reinterpret_cast<unsigned int>(g_Vtbl820D8410);
+    w[7] = 0;
+    p[0x20] = static_cast<char>(0xFF);
+    w[0xC] = 0x3F800000; w[0xD] = 0; w[0xE] = 0;
+    w[0x10] = 0; w[0x11] = 0x3F800000; w[0x12] = 0;
+    w[0x14] = 0; w[0x15] = 0; w[0x16] = 0x3F800000;
+    w[0x18] = 0; w[0x19] = 0; w[0x1A] = 0;
+    w[0x1C] = 0;
+    p[0x7D] = 0;
+    w[0x1D] = 0x3F800000;
+    p[0x84] = 0;
+    w[0x1E] = 0x3F800000;
+    p[0x7C] = static_cast<char>(0xFF);
+    *reinterpret_cast<unsigned short*>(p + 0x7E) = 0xFFFF;
+    for (int i = 0; i < 16; i++)
+        w[0xC + i] = g_aLightInitMtx_82C3E430[i];
+    w[0x20] = 0xFFFFFFFF;
+    *reinterpret_cast<unsigned __int64*>(p + 0x1C) = g_n82C430D8;
+    return pLight;
+}
+
+// retail 825B8BF8 (PROVISIONAL name): attaches the light to (handle, matrix): stores the 4x4 at +0x30, the handle at +0x1C/+0x20 (and in the
+// renderable at +0x70 when present), then writes the matrix composed with the matrix of the +0x7C slot object (from the vector at 82DE42A8+0x130)
+// into the renderable's +0x20..+0x5F. Only xyz of each source row is used; the last row also adds pMtx row 3.
+// ORIGINAL BUG: with the slot index out of range the slot object is 0 and the composition reads its matrix from address 0x70.
+void sub_825B8BF8(int nLight, sPropLightHandle* pHandle, int nMatrix)
+{
+    char* pLight = reinterpret_cast<char*>(nLight);
+    const float* B = reinterpret_cast<const float*>(nMatrix);
+    float* pDst = reinterpret_cast<float*>(pLight + 0x30);
+    for (int i = 0; i < 16; i++)
+        pDst[i] = B[i];
+    const unsigned int* pH = reinterpret_cast<const unsigned int*>(pHandle);
+    *reinterpret_cast<unsigned int*>(pLight + 0x1C) = pH[0];
+    *reinterpret_cast<unsigned int*>(pLight + 0x20) = pH[1];
+    char* pRend = *reinterpret_cast<char**>(pLight + 0x70);
+    if (pRend == 0)
+        return;
+    *reinterpret_cast<unsigned int*>(pRend + 0x10) = pH[0];
+    *reinterpret_cast<unsigned int*>(pRend + 0x14) = pH[1];
+    char* pSlotObj = 0;
+    signed char nSlot = pLight[0x7C];
+    if (nSlot >= 0)
+    {
+        char* pSlots = reinterpret_cast<char*>(g_pLightSlots);
+        int nCount = 0;
+        char** pBegin = *reinterpret_cast<char***>(pSlots + 0x130);
+        if (pBegin != 0)
+            nCount = (*reinterpret_cast<int*>(pSlots + 0x134) - *reinterpret_cast<int*>(pSlots + 0x130)) >> 2;
+        if (nSlot < nCount)
+            pSlotObj = pBegin[nSlot];
+    }
+    const float* A = reinterpret_cast<const float*>(pSlotObj + 0x70);
+    float out[16];
+    for (int r = 0; r < 4; r++)
+    {
+        for (int k = 0; k < 4; k++)
+        {
+            float acc = (r == 3) ? B[0x30 / 4 + k] : 0.0f;
+            acc = A[r * 4 + 0] * B[0 + k] + acc;
+            acc = A[r * 4 + 1] * B[4 + k] + acc;
+            acc = A[r * 4 + 2] * B[8 + k] + acc;
+            out[r * 4 + k] = acc;
+        }
+    }
+    pRend = *reinterpret_cast<char**>(pLight + 0x70);
+    float* pOut = reinterpret_cast<float*>(pRend + 0x20);
+    for (int i = 0; i < 16; i++)
+        pOut[i] = out[i];
+}
+
 // retail 825B8F30 - PROVISIONAL name
 void cGlobalLight::SetIntensity(float fScale)
 {
@@ -381,7 +575,7 @@ void cGlobalLight::Unknown825B9078(bool bEnable)
 
 extern void* g_pTimeOfDay; // retail 82DE4044 (declared in cDebugConsoleCommands4.cpp)
 extern void sub_825BA280(void* pManager, void* ppRenderable, void* pEntry); // retail 825BA280
-extern void sub_825BA090(void* pManager);                                   // retail 825BA090
+extern void sub_825BA090(void* pManager, void** ppRenderable, char* pEntry, char* pLight); // retail 825BA090 (r3 unused; pEntry = slot entry, pLight = the cGlobalLight)
 
 // retail 825B90F8: script "SetMode". Mode 0 hands the renderable back to the manager, mode 1 requests one
 // (only when the time of day is not strictly between the two +0x48 limits, or the colour entry has +0x34 set).
@@ -424,7 +618,7 @@ void cGlobalLight::SetMode(char cMode)
     if (m_pRenderable)
         return;
     if (bRequest)
-        sub_825BA090(pSlots);
+        sub_825BA090(pSlots, reinterpret_cast<void**>(&m_pRenderable), pEntry, reinterpret_cast<char*>(this));
 }
 
 // retail 825B9948: cGlobalLightManager destructor body (called by DeletingDtor_825B98E0; vtable 820D88F0 slot 0). Resets the vtables, unhooks the two
@@ -507,4 +701,110 @@ void Dtor_825B9948(void* pThisV)
     *(int*)(pMap + 8) = 0;
     *(void**)(pThis + 0x100) = Vtbl_820A1B44;
     sub_82398E60(pThis);
+}
+
+// retail 825BA280 PROVISIONAL name: releases the light object at *ppLight back to the pool chosen by the light definition's type
+// (+0x10C: 1 = 8259FE18 slot release, 2 = pool 8310D940 (0x80-byte items), 3 = pool 8310BD30 (0xE0-byte items, swap-with-last)); the first argument is unused.
+extern void sub_8259FE18(void* pSlot);                  // retail 8259FE18, declared only
+extern void sub_825F83C8(void* pDst, void* pSrc);       // retail 825F83C8 (pool item move)
+extern void sub_825F4A98(void* pPool, void* ppItem);    // retail 825F4A98 (pool item release)
+extern char g_aLightPool_8310BD30[];                    // retail 8310BD30: +0 count, +0x10 items (stride 0xE0), +0x70 owner back-pointers
+extern char g_aLightPool_8310D940[];                    // retail 8310D940
+
+void cGlobalLightManager_FreeLight_825BA280(void* pUnused, void** ppLight, char* pDef)
+{
+    int nType = (signed char)pDef[0x10C];
+    if (nType == 1)
+    {
+        sub_8259FE18(ppLight);
+    }
+    else if (nType == 2)
+    {
+        sub_825F4A98(g_aLightPool_8310D940, ppLight);
+    }
+    else if (nType == 3)
+    {
+        char* pItem = (char*)*ppLight;
+        if (pItem != 0)
+        {
+            *ppLight = 0;
+            char* pPool = g_aLightPool_8310BD30;
+            unsigned nIndex = (unsigned)(pItem - (pPool + 0x10)) / 0xE0;
+            int nLast = *(int*)pPool - 1;
+            *(int*)pPool = nLast;
+            if ((int)nIndex != nLast)
+            {
+                char* pDst = pPool + 0x10 + nIndex * 0xE0;
+                void** pOwner = *(void***)(pPool + 0x70 + nLast * 0xE0);
+                sub_825F83C8(pDst, pPool + 0x10 + nLast * 0xE0);
+                *pOwner = pDst;
+            }
+        }
+    }
+    *ppLight = 0;
+}
+
+// retail 825BA090 (PROVISIONAL name): hands the light a renderable. Entry type (signed byte +0x10C of pEntry): 1 = 8259FDC0 allocator, 2 = fixed
+// pool at 8310D940 (0xCB2 slots of 0x80 bytes from +0x10, back-pointers at +0x70), 3 = fixed pool at 8310BD30 (0x20 slots of 0xE0 bytes). Each
+// pool slot's back-pointer records the owning ppRenderable. If a renderable was obtained, composes the entry's matrix (+0x70) with the light's
+// matrix (+0x30, xyz of each row; the last row adds the light's row 3) and calls vslot 0 of the renderable with (pEntry, pLight + 0x1C, &matrix).
+extern void sub_8259FDC0(void** ppRenderable);            // retail 8259FDC0
+extern char g_Pool_8310D940[];                            // retail 8310D940 (count at +0)
+extern char g_Pool_8310BD30[];                            // retail 8310BD30 (count at +0)
+
+void sub_825BA090(void* pManager, void** ppRenderable, char* pEntry, char* pLight)
+{
+    (void)pManager;
+    signed char nType = static_cast<signed char>(pEntry[0x10C]);
+    if (nType == 1)
+    {
+        sub_8259FDC0(ppRenderable);
+    }
+    else if (nType == 2)
+    {
+        int nUsed = *reinterpret_cast<int*>(g_Pool_8310D940);
+        if (nUsed != 0xCB2)
+        {
+            *ppRenderable = g_Pool_8310D940 + 0x10 + nUsed * 0x80;
+            *reinterpret_cast<void***>(g_Pool_8310D940 + 0x70 + *reinterpret_cast<int*>(g_Pool_8310D940) * 0x80) = ppRenderable;
+            *reinterpret_cast<int*>(g_Pool_8310D940) = *reinterpret_cast<int*>(g_Pool_8310D940) + 1;
+        }
+    }
+    else if (nType == 3)
+    {
+        int nUsed = *reinterpret_cast<int*>(g_Pool_8310BD30);
+        if (nUsed != 0x20)
+        {
+            *ppRenderable = g_Pool_8310BD30 + 0x10 + nUsed * 0xE0;
+            *reinterpret_cast<void***>(g_Pool_8310BD30 + 0x70 + *reinterpret_cast<int*>(g_Pool_8310BD30) * 0xE0) = ppRenderable;
+            *reinterpret_cast<int*>(g_Pool_8310BD30) = *reinterpret_cast<int*>(g_Pool_8310BD30) + 1;
+        }
+    }
+    char* pRend = reinterpret_cast<char*>(*ppRenderable);
+    if (pRend != 0)
+    {
+        const float* A = reinterpret_cast<const float*>(pEntry + 0x70);
+        const float* B = reinterpret_cast<const float*>(pLight + 0x30);
+        float aMtx[16];
+        for (int r = 0; r < 4; r++)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                float acc = (r == 3) ? B[0x30 / 4 + k] : 0.0f;
+                acc = A[r * 4 + 0] * B[0 + k] + acc;
+                acc = A[r * 4 + 1] * B[4 + k] + acc;
+                acc = A[r * 4 + 2] * B[8 + k] + acc;
+                aMtx[r * 4 + k] = acc;
+            }
+        }
+        ((void (*)(void*, char*, char*, float*))(*reinterpret_cast<void***>(pRend))[0])(pRend, pEntry, pLight + 0x1C, aMtx);
+    }
+}
+
+extern int ShutdownGlobal_8259F6F8(int nArg); // retail 8259F6F8
+
+// retail 8259F768: vtable 820D8A44 slot 30 - returns the address of the shutdown function 8259F6F8 (PROVISIONAL name)
+void* cGlobalLightManager_Slot30_8259F768()
+{
+    return (void*)ShutdownGlobal_8259F6F8;
 }

@@ -5,11 +5,13 @@
 #include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "cGenCharProfileGlobals.h"
+#include "gameobjectmanager/cNonGameBase.h"
 #include <string.h>
 
-class cGenCharProfile
+class cGenCharProfile : public cNonGameBase
 {
 public:
+    cGenCharProfile(const RWS::CAttributePacket& attr); // retail 822C3108
     const Fun_Runtime::cClass& RetClass() const; // retail 8229AD90 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8229ADA0 (non-virtual here)
     const char* RetName() const; // retail 8229AE78 (non-virtual here)
@@ -70,6 +72,98 @@ void cGenCharProfile::Unknown822C3540(char* pSubObject, unsigned* pQuery)
 
 // retail 822C3560
 // ---- destructor body (retail 822C34C0) ----
+extern char g_Vtbl8208D68C[], g_Vtbl8208D6A4[], g_Vtbl8208D6BC[], g_Vtbl8208D6C4[]; // secondary vtables (PROVISIONAL names)
+extern int g_nGenChar82BAE744[2]; // retail 82BAE744/82BAE748
+extern int g_nGenChar8306F480[4]; // retail 8306F480..8C (vector constant, 16 bytes copied)
+
+static void CopyGenCharVec(Fun_Runtime::Vec3& dst)
+{
+    int* d = reinterpret_cast<int*>(&dst);
+    d[0] = g_nGenChar8306F480[0];
+    d[1] = g_nGenChar8306F480[1];
+    d[2] = g_nGenChar8306F480[2];
+    d[3] = g_nGenChar8306F480[3];
+}
+
+// retail 822C3108: raw-offset constructor; global profile tables (82D7AE28..82D7B3F8) are reset to defaults here (vtable +0 is set by the compiler)
+cGenCharProfile::cGenCharProfile(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    unsigned int* p = reinterpret_cast<unsigned int*>(this);
+    int a = g_nGenChar82BAE744[0];
+    int b = g_nGenChar82BAE744[1];
+    p[6] = (unsigned int)g_Vtbl8208D68C;
+    p[8] = (unsigned int)g_Vtbl8208D6A4;
+    p[0xd] = (unsigned int)g_Vtbl8208D6BC;
+    p[0x10] = (unsigned int)g_Vtbl8208D6C4;
+    p[0x40] = 0;
+    *(unsigned short*)(p + 0x41) = 0;
+    *(unsigned short*)((char*)p + 0x106) = 0;
+
+    g_fGenChar82D7AF4C = 1.0f;
+    g_fGenChar82D7AF50 = 10.0f;
+    g_nGenChar82D7AF54 = 0x3fc00000;
+    g_nGenChar82D7AF58 = 0x3e800000;
+    g_nGenChar82D7AF5C = 0x3dcccccd;
+    g_nGenChar82D7AF60 = 0x3dcccccd;
+    g_nGenChar82D7AF64 = 0x3dcccccd;
+    g_nGenChar82D7AF68 = 0x3dcccccd;
+    g_nGenChar82D7AF6C = 0x3dcccccd;
+
+    int* h = &g_nGenChar82D7AEAC;
+    for (int i = 0; i < 10; i++)
+        h[i] = 0x3f000000;
+
+    int* q = reinterpret_cast<int*>(&g_fGenChar82D7AF70);
+    for (int i = 0; i < 24; i++)
+        q[i] = a;
+    q[(0x82D7AFAC - 0x82D7AF70) / 4] = b;
+
+    char* t = reinterpret_cast<char*>(&g_nGenChar82D7AED4);
+    int off = 0;
+    do
+    {
+        *(int*)(t + off) = b;
+        *(int*)(t + off + 4) = b;
+        *(int*)(t + off + 8) = a;
+        *(int*)(t + (0x82D7AF10 - 0x82D7AED4) + off) = b;
+        *(int*)(t + (0x82D7AF10 - 0x82D7AED4) + off + 4) = b;
+        *(int*)(t + (0x82D7AF10 - 0x82D7AED4) + off + 8) = a;
+        off += 0xc;
+    } while (off < 0x3c);
+
+    for (int i = 0; i < 128; i++)
+    {
+        g_aGenChar82D7AFF8[i].m_nUnknown00 = 0;
+        g_aGenChar82D7AFF8[i].m_nUnknown04 = 0;
+    }
+
+    int* e = &g_nGenChar82D7AE30;
+    for (int i = 0; i < 31; i++)
+        e[i] = -1;
+    g_fGenChar82D7AE2C = 0.0f;
+    g_fGenChar82D7AE28 = 0.0f;
+    g_nGenChar82D7AFF0 = -1;
+    g_fGenChar82D7AFE4 = 0.0f;
+    g_fGenChar82D7AFE8 = 0.0f;
+    g_fGenChar82D7AFEC = 0.0f;
+
+    CopyGenCharVec(g_vGenChar82DE4FC0);
+    CopyGenCharVec(g_vGenChar82DE5070);
+    CopyGenCharVec(g_vGenChar82DE5060);
+    g_fGenChar82DE5080 = 0.0f;
+    CopyGenCharVec(g_vGenChar82DE4FD0);
+    g_fGenChar82D7AFD0 = 0.5f;
+    CopyGenCharVec(g_vGenChar82DE4FE0);
+    CopyGenCharVec(g_vGenChar82DE5000);
+    g_uGenChar82D7AFE0 = 0;
+    CopyGenCharVec(g_vGenChar82DE5010);
+    CopyGenCharVec(g_vGenChar82DE4FF0);
+    CopyGenCharVec(g_vGenChar82DE5020);
+    CopyGenCharVec(g_vGenChar82DE5030);
+    CopyGenCharVec(g_vGenChar82DE5040);
+    CopyGenCharVec(g_vGenChar82DE5050);
+}
+
 extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (cEventHandler::UnLinkMsg)
 extern void sub_82710028(void* pId);                 // retail 82710028 (RWS::CEventId::~CEventId)
 extern void sub_82398E60(void* pThis);               // retail 82398E60 (cNonGameBase::~cNonGameBase)

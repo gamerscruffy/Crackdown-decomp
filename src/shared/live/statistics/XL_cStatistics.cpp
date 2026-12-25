@@ -1450,6 +1450,46 @@ Fun_Runtime::cString XL_cStatistics_FormatByType_82428770(unsigned __int64 value
     }
     return cString::Format(cLocalisedString::GetString(nId), (int)value);
 }
+
+// retail 82428948 - PROVISIONAL name: float-valued sibling of FormatByType (switch on nType + 1, i.e. -1..7).
+Fun_Runtime::cString XL_cStatistics_FormatFloatByType_82428948(double value, int nType, bool bFlag)
+{
+    using Fun_Runtime::cString;
+    int nId;
+    if (!bFlag)
+    {
+        switch (nType + 1)
+        {
+        case 0:
+        case 8: nId = 0x422; break;
+        case 1: return sub_823CC520((int)(value * 1000.0), 0x415);
+        case 2:
+        case 3: return sub_823CC520((int)value, 0x415);
+        case 4: nId = 0x424; break;
+        case 5: return cString::Format(cLocalisedString::GetString(0x424), (double)(float)(value * 0.001f));
+        case 6: nId = 0x425; break;
+        case 7: nId = 0x426; break;
+        default: nId = 0x422; break;
+        }
+    }
+    else
+    {
+        switch (nType + 1)
+        {
+        case 0:
+        case 8: nId = 0x419; break;
+        case 1: return sub_823CC520((int)(value * 1000.0), 0x415);
+        case 2:
+        case 3: return sub_823CC520((int)value, 0x415);
+        case 4: nId = 0x41B; break;
+        case 5: return cString::Format(cLocalisedString::GetString(0x41B), (double)(float)(value * 0.001f));
+        case 6: nId = 0x41C; break;
+        case 7: nId = 0x41D; break;
+        default: nId = 0x419; break;
+        }
+    }
+    return cString::Format(cLocalisedString::GetString(nId), value);
+}
 extern sStatText sub_82435770(unsigned value);
 
 // PROVISIONAL names: attribute accessors entered through a secondary base; the value sits just before it

@@ -144,3 +144,65 @@ cNonGameBase* cCharacterPickup::SpawnFromPrototype(GOM::cObjectPrototype* pProto
         return sub_8247D048(pMem, pProto);
     return 0;
 }
+
+extern int g_n83094BC8; // retail 83094BC8
+
+// retail 8247DE78: vtable 820AFEE0 slot 5 - stores the global word at 83094BC8 into the result slot (PROVISIONAL name)
+void cCharacterPickup_Slot5_8247DE78(int* pResult)
+{
+    *pResult = g_n83094BC8;
+}
+
+extern int g_n82DE2708;                                            // retail 82DE2708 (active block index)
+extern long long* sub_8213BD00(long long* pOut, void* pObj, int nArg); // retail 8213BD00
+
+// retail 8247DAD0: vtable 820AF810 slot 25 - copies the four matrix rows at +0x110 into the active 0x340-byte block (+0x10) of the
+// block array at +0x170 (PROVISIONAL name)
+void cCharacterPickup_Slot25_8247DAD0(char* pThis)
+{
+    char* pDst = *(char**)(pThis + 0x170) + g_n82DE2708 * 0x340 + 0x10;
+    char* pSrc = pThis + 0x110;
+    *(__vector4*)(pDst + 0x00) = *(__vector4*)(pSrc + 0x00);
+    *(__vector4*)(pDst + 0x10) = *(__vector4*)(pSrc + 0x10);
+    *(__vector4*)(pDst + 0x20) = *(__vector4*)(pSrc + 0x20);
+    *(__vector4*)(pDst + 0x30) = *(__vector4*)(pSrc + 0x30);
+}
+
+// retail 8247DD38: vtable 820AFA24 slot 6 - resolves the entry named by the argument's relative reference and, when found, invokes
+// virtual slot 0x75 of the sub-object at +0x10 (PROVISIONAL name)
+void cCharacterPickup_Slot6_8247DD38(char* pThis, char* pArg)
+{
+    char* pRef = *(char**)(pArg + 4);
+    char* pName = pRef + *(int*)(pRef + 0x10);
+    if (pName)
+    {
+        long long aOut[2];
+        long long nEntry = *sub_8213BD00(aOut, pName, 0);
+        if (nEntry)
+        {
+            char* pSub = *(char**)(pThis + 0x10);
+            pSub = pSub ? pSub - 0x20 : 0;
+            typedef void (*tFn)(void*, long long);
+            (*(tFn**)pSub)[0x1D4 / 4](pSub, nEntry);
+        }
+    }
+}
+
+// retail 8247DDB0: vtable 820AFA24 slot 7 - as slot 6 but invokes virtual slot 0x76 (PROVISIONAL name)
+void cCharacterPickup_Slot7_8247DDB0(char* pThis, char* pArg)
+{
+    char* pRef = *(char**)(pArg + 4);
+    char* pName = pRef + *(int*)(pRef + 0x10);
+    if (pName)
+    {
+        long long aOut[2];
+        long long nEntry = *sub_8213BD00(aOut, pName, 0);
+        if (nEntry)
+        {
+            char* pSub = *(char**)(pThis + 0x10);
+            pSub = pSub ? pSub - 0x20 : 0;
+            typedef void (*tFn)(void*, long long);
+            (*(tFn**)pSub)[0x1D8 / 4](pSub, nEntry);
+        }
+    }
+}

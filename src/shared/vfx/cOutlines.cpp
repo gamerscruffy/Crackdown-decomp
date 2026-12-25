@@ -5,10 +5,17 @@
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
+#include "fundamental/Memory.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include <xtl.h>
+#include <xgraphics.h>
 
-class cOutlines
+using namespace Fun_Runtime;
+
+class cOutlines : public cNonGameBase
 {
 public:
+    cOutlines(const RWS::CAttributePacket& attr); // retail 825A76E0
     const char* RetName() const; // retail 8259F2D8 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 8259F1F0 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8259F200 (non-virtual here)
@@ -36,12 +43,6 @@ Fun_Runtime::cClass* g_pClass_cOutlines = cOutlines::StaticCreateClass();
 // retail 82B3F4E8: static initialiser registering the class with the RWS class factory (object 83193269).
 RWS_REGISTERCLASS(cOutlines, 0x3D0);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
-
 // retail 82B3F480: cOutlines inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cOutlines_cNonGameBase(*cOutlines::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
 
@@ -55,4 +56,367 @@ const Fun_Runtime::cClass& cOutlines::RetClass() const
 bool cOutlines::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cOutlines->IsA(testClass);
+}
+
+// ---- retail 825A76E0 helpers (PROVISIONAL names) ----
+extern int sub_827102D0(void* pHandler, unsigned int nEvent, int nPriority); // event registration
+extern void* sub_82381650(unsigned int nSize, unsigned int nType, const char* pFile, unsigned int nLine); // operator_new
+extern void sub_825AFEE8(void* pObj, int nId); // outline pass object init
+extern unsigned int sub_8259F130(int n); // screen width
+extern unsigned int sub_8259F190(int n); // screen height
+extern void sub_826A6918(); // GameRenderer::StopRenderThread
+extern void sub_826A69D0(); // GameRenderer::StartRenderThread
+extern void sub_825B4448(); // cSkybox.cpp helper
+extern void* sub_826AEC58(unsigned int w, unsigned int h, unsigned int levels, unsigned int usage, unsigned int p5, unsigned int fmt, unsigned int p7, unsigned int p8); // D3DDevice_CreateTexture
+extern void sub_826AE1C0(void* pTex, int a, int b, int c, int* pOut1, int* pOut2, int* pOut3, int* pOut4); // LockSurface
+extern void sub_826ACB80(void* pTex, unsigned int nBase, unsigned int nMip); // UnlockResource
+extern void* sub_826AED90(unsigned int w, unsigned int h, unsigned int fmt, unsigned int p4, void* pDesc); // texture-create helper
+extern void* sub_826B3AE8(void* pDecl); // D3DDevice_CreateVertexDeclaration
+extern unsigned int g_831A4680; // PROVISIONAL event id
+extern unsigned int g_831A4690; // PROVISIONAL event id
+extern unsigned int g_831A4BD8; // PROVISIONAL event id (skipped when equal)
+extern char g_OutlineVtbl_820D8798[];
+extern char g_OutlineVtbl_820D889C[];
+extern char g_OutlineVtbl_820D88B4[];
+extern char g_OutlineVtbl_820D88CC[];
+extern char g_OutlineVtbl_820D88D4[];
+extern char g_OutlinePassVtbl_820D8674[];
+extern char g_OutlinePassVtbl_820D86A4[];
+extern char g_OutlinePassVtbl_820D86D4[];
+extern char g_OutlinePassVtbl_820D8704[];
+extern char g_OutlinePassVtbl_820D8734[];
+extern char g_OutlinePassVtbl_820D8764[];
+extern char g_OutlinePassVtbl_820D85E4[];
+extern char g_OutlinePassVtbl_820D8614[];
+extern char g_OutlinePassVtbl_820D8644[];
+extern char g_OutlinePassVtbl_820D8BA8[];
+extern void* g_OutlinePass_82DE422C[10]; // retail 82DE422C..82DE4250: every pass object registers itself here (PROVISIONAL)
+extern int g_nOutlineRtWidth_82DE4164;
+extern int g_nOutlineRtHeight_82DE4168;
+extern cOutlines* g_pOutlines_82DE4160;
+extern unsigned int g_OutlineTexTable_82BA7028[]; // 2 rows of 4 words (x0, y0, x1, y1), PROVISIONAL
+
+// retail 82DE416C (PROVISIONAL name): lazily created vertex declaration (adjacent to the 82DE4160 outline globals)
+void* g_pOutlineVertexDecl_82DE416C;
+
+struct sOutlineVertexElement { unsigned short Stream; unsigned short Offset; unsigned int Type; unsigned char Method; unsigned char Usage; unsigned char UsageIndex; };
+
+// retail 825A7638 (PROVISIONAL name): creates the outline vertex declaration once (callers 825A9490 / 825AAA30 are in this file's address range).
+void Outlines_GetVertexDecl_825A7638()
+{
+    if (g_pOutlineVertexDecl_82DE416C == 0)
+    {
+        sOutlineVertexElement aElements[3];
+        aElements[0].Stream = 0;    aElements[0].Offset = 0;    aElements[0].Type = 0x1A23A6;
+        aElements[0].Method = 0;    aElements[0].Usage = 0;     aElements[0].UsageIndex = 0;
+        aElements[1].Stream = 0;    aElements[1].Offset = 0x10; aElements[1].Type = 0x2C23A5;
+        aElements[1].Method = 0;    aElements[1].Usage = 5;     aElements[1].UsageIndex = 0;
+        aElements[2].Stream = 0xFF; aElements[2].Offset = 0;    aElements[2].Type = 0xFFFFFFFF; // D3DDECL_END
+        aElements[2].Method = 0;    aElements[2].Usage = 0;     aElements[2].UsageIndex = 0;
+        g_pOutlineVertexDecl_82DE416C = sub_826B3AE8(aElements);
+    }
+}
+
+static const char* const s_pOutlinesFile = "z:\\rtw\\depts\\prog\\libraries\\shared\\vfx\\cOutlines.cpp";
+
+// Creates one 0x58-byte pass object (retail inlines this per object).
+static void* OutlinePass_Create(unsigned int nLine, int nSlot, char* pVtbl)
+{
+    unsigned int* o = (unsigned int*)sub_82381650(0x58, 0x2c, s_pOutlinesFile, nLine);
+    if (o == 0)
+        return 0;
+    o[0xb] = 0;
+    o[0xc] = 0;
+    o[0xd] = 0;
+    o[0xf] = 0;
+    g_OutlinePass_82DE422C[nSlot] = o;
+    o[0x10] = 0;
+    o[0x11] = 0;
+    o[0x12] = 0;
+    o[0x13] = 0;
+    o[0x14] = 0;
+    o[0x15] = 0;
+    *(char**)o = pVtbl;
+    sub_825AFEE8(o, (int)o / 4);
+    return o;
+}
+
+// Allocates GPU-visible contiguous memory (retail inlines the cMemoryBlock use three times).
+static void* OutlineAllocContiguous(unsigned int nSize)
+{
+    cMemoryBlock block(cMemoryAttributes_Contiguous(nSize, 0x1000, (eMemType)0x2e, 0x20000404));
+    if (block.Attributes().MemoryPool() == eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    return block.MemoryUser();
+}
+
+// retail 825A76E0 (3864 B); owner evidence: MakeNew 8259F270 and the strings cOutlines.cpp / outline.fx / Shader_Bloom.fx.
+// ORIGINAL BUG: none seen. The per-texture size bookkeeping below is a PROVISIONAL reconstruction of retail's stack temporaries.
+cOutlines::cOutlines(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    unsigned int* p = (unsigned int*)this;
+    char* c = (char*)this;
+    p[0xde] = 0;
+    p[0xdf] = 0;
+    p[0xe0] = 0;
+    *(char**)(c + 0x18) = g_OutlineVtbl_820D889C;
+    *(char**)(c + 0x20) = g_OutlineVtbl_820D88B4;
+    *(char**)(c + 0x34) = g_OutlineVtbl_820D88CC;
+    *(char**)(c + 0x40) = g_OutlineVtbl_820D88D4;
+    if (g_831A4680 != g_831A4BD8)
+        sub_827102D0(p + 6, (unsigned int)&g_831A4680, -0x8000);
+    if (g_831A4690 != g_831A4BD8)
+        sub_827102D0(p + 6, (unsigned int)&g_831A4690, -0x8100);
+
+    p[0x43] = (unsigned int)OutlinePass_Create(0xaf, 0, g_OutlinePassVtbl_820D8674);
+    p[0x44] = (unsigned int)OutlinePass_Create(0xb0, 1, g_OutlinePassVtbl_820D86A4);
+    p[0x45] = (unsigned int)OutlinePass_Create(0xb1, 2, g_OutlinePassVtbl_820D86D4);
+    p[0x46] = (unsigned int)OutlinePass_Create(0xb2, 3, g_OutlinePassVtbl_820D8704);
+    p[0x47] = (unsigned int)OutlinePass_Create(0xb3, 4, g_OutlinePassVtbl_820D8734);
+    p[0x48] = (unsigned int)OutlinePass_Create(0xb4, 5, g_OutlinePassVtbl_820D8764);
+    p[0x49] = 0;
+    p[0x4a] = 0;
+    p[0x4b] = 0;
+    p[0x4c] = 0;
+    p[0x4d] = 0;
+    p[0x4e] = 0;
+    p[0x40] = (unsigned int)OutlinePass_Create(0xbd, 6, g_OutlinePassVtbl_820D85E4);
+    p[0x41] = (unsigned int)OutlinePass_Create(0xbe, 7, g_OutlinePassVtbl_820D8614);
+    p[0x42] = (unsigned int)OutlinePass_Create(0xbf, 8, g_OutlinePassVtbl_820D8644);
+
+    sub_826A6918(); // StopRenderThread
+    unsigned int nW = sub_8259F130(0);
+    unsigned int nH = sub_8259F190(0);
+
+    // Two full-screen render-target headers, sharing the first memory block.
+    unsigned int nRtSize = XGSetTextureHeader(nW, nH, 1, 0, (D3DFORMAT)0x18280186, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)(c + 0x310), 0, 0);
+    XGSetTextureHeader(nW, nH, 1, 0, (D3DFORMAT)0x18280186, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)(c + 0x344), 0, 0);
+    p[0xcb] = (p[0xcb] & 0xfffffc03) | 0x2a8;
+    p[0xe1] = nRtSize;
+    p[0xde] = (unsigned int)OutlineAllocContiguous(nRtSize);
+
+    unsigned int nTexW = g_OutlineTexTable_82BA7028[6];  // 82BA7040
+    unsigned int nTexH = g_OutlineTexTable_82BA7028[7];  // 82BA7044
+    unsigned int nBlockB = XGSetTextureHeader(nTexW, nTexH, 1, 0, (D3DFORMAT)0x18280186, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)(c + 0x13c), 0, 0);
+    unsigned int nBlockC = 0;
+    for (int k = 0; k < 2; k++)
+    {
+        if (k == 1)
+            nBlockC += XGSetTextureHeader(nW, 4, 1, 0, (D3DFORMAT)0x1a220197, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)(c + 0x170 + k * 0x34), 0, 0);
+        nBlockC += XGSetTextureHeader(nTexW, nTexH, 1, 0, (D3DFORMAT)0x1a220197, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)(c + 0x170 + k * 0x34), 0, 0);
+        for (int j = 0; j < 2; j++)
+        {
+            int nExtra = (k == 1) ? 4 : 0;
+            int nRows = nExtra + (int)g_OutlineTexTable_82BA7028[1 + j * 4];  // 82BA702C + j*0x10
+            if (nRows > 0)
+                nBlockC += XGSetTextureHeader(nW, nRows, 1, 0, (D3DFORMAT)0x1a220197, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)(c + 0x1d8 + k * 0x9c + j * 0x34), 0, 0);
+            nBlockC += XGSetTextureHeader(nW, nH, 1, 0, (D3DFORMAT)0x1a220197, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)(c + 0x1d8 + k * 0x9c + j * 0x34), 0, 0);
+        }
+    }
+    p[0xdf] = (unsigned int)OutlineAllocContiguous(nBlockB);
+    p[0xe0] = (unsigned int)OutlineAllocContiguous(nBlockC);
+
+    XGOffsetResourceAddress((D3DBaseTexture*)(c + 0x310), (void*)p[0xde]);
+    XGOffsetResourceAddress((D3DBaseTexture*)(c + 0x344), (void*)p[0xde]);
+    XGOffsetResourceAddress((D3DBaseTexture*)(c + 0x13c), (void*)p[0xdf]);
+    for (int k = 0; k < 2; k++)
+    {
+        XGOffsetResourceAddress((D3DBaseTexture*)(c + 0x170 + k * 0x34), (void*)p[0xe0]);
+        for (int j = 0; j < 2; j++)
+            XGOffsetResourceAddress((D3DBaseTexture*)(c + 0x1d8 + k * 0x9c + j * 0x34), (void*)p[0xe0]);
+    }
+
+    p[0x49] = (unsigned int)sub_826AEC58(0x140, 0xb4, 1, 1, 0, 0x18280186, 0, 3);
+    g_nOutlineRtWidth_82DE4164 = 0x140;
+    g_nOutlineRtHeight_82DE4168 = 0xb4;
+    for (int i = 0; i < 3; i++)
+        p[0x4a + i] = (unsigned int)sub_826AEC58(g_nOutlineRtWidth_82DE4164, g_nOutlineRtHeight_82DE4168, 1, 1, 4, 0x18280186, 0, 3);
+    sub_826A69D0(); // StartRenderThread
+    sub_825B4448();
+
+    XGTEXTURE_DESC desc;
+    XGGetTextureDesc((D3DBaseTexture*)(c + 0x13c), 0, &desc);
+    int aLock[4];
+    sub_826AE1C0(c + 0x13c, 0, 0, 0, &aLock[0], &aLock[1], &aLock[2], &aLock[3]);
+    sub_826ACB80(c + 0x13c, p[0x57] & 0xfffff000, p[0x5b] & 0xfffff000);
+
+    // Half-resolution targets.
+    unsigned int nW2 = sub_8259F130(0) >> 1;
+    unsigned int nH2 = sub_8259F190(0) >> 1;
+    unsigned int aDesc[4];
+    aDesc[0] = 0;
+    aDesc[2] = 0;
+    p[0xea] = (unsigned int)sub_826AED90(nW2, nH2, 0x18280186, 0, aDesc);
+    p[0xeb] = (unsigned int)sub_826AED90(nW2, nH2, 0x1a220197, 0, aDesc);
+
+    for (int k = 0; k < 2; k++)
+    {
+        const unsigned int* pRow = &g_OutlineTexTable_82BA7028[k * 4];
+        unsigned int nHalfW = (pRow[2] - pRow[0]) >> 1;
+        unsigned int nHalfH = (pRow[3] - pRow[1]) >> 1;
+        unsigned int nOffset = pRow[1] * nHalfW;
+        unsigned int* pHdrs = p + 0xec + k;
+        pHdrs[0] = (unsigned int)sub_82381650(0x34, 0x2c, s_pOutlinesFile, 0x19b);
+        pHdrs[2] = (unsigned int)sub_82381650(0x34, 0x2c, s_pOutlinesFile, 0x19c);
+        pHdrs[4] = (unsigned int)sub_82381650(0x34, 0x2c, s_pOutlinesFile, 0x19d);
+        XGSetTextureHeader(nHalfW, nHalfH, 1, 0, (D3DFORMAT)0x18280186, (D3DPOOL)0, nOffset, 0, 0, (D3DTexture*)pHdrs[0], 0, 0);
+        XGSetTextureHeader(nHalfW, nHalfH, 1, 0, (D3DFORMAT)0x18280186, (D3DPOOL)0, nOffset, 0, 0, (D3DTexture*)pHdrs[2], 0, 0);
+        unsigned int* pFlags = (unsigned int*)(pHdrs[2] + 0x1c);
+        *pFlags = (*pFlags & 0xfffffff3) | 8;
+        *pFlags = (*pFlags & 0xffffffcf) | 0x20;
+        *pFlags = (*pFlags & 0xffffff3f) | 0x80;
+        *pFlags = (*pFlags & 0xfffffcff) | 0x200;
+        XGSetTextureHeader(nHalfW, nHalfH, 1, 0, (D3DFORMAT)0x1a220197, (D3DPOOL)0, nOffset, 0, 0, (D3DTexture*)pHdrs[4], 0, 0);
+        XGOffsetResourceAddress((D3DBaseTexture*)pHdrs[0], (void*)p[0xe0]);
+        XGOffsetResourceAddress((D3DBaseTexture*)pHdrs[2], (void*)p[0xe0]);
+        XGOffsetResourceAddress((D3DBaseTexture*)pHdrs[4], (void*)p[0xe0]);
+    }
+
+    // Vertex declaration (one stream element; byte layout from retail's stack temporary).
+    unsigned char decl[0x28];
+    for (int i = 0; i < 0x28; i++)
+        decl[i] = 0;
+    *(unsigned short*)(decl + 0x0e) = 0x10;
+    *(unsigned int*)(decl + 0x04) = 0x1a23a6;
+    *(unsigned int*)(decl + 0x10) = 0x1a23a6;
+    decl[0x15] = 5;
+    *(unsigned short*)(decl + 0x18) = 0xff;
+    *(unsigned int*)(decl + 0x1c) = 0xffffffff;
+    p[0xf2] = (unsigned int)sub_826B3AE8(decl);
+
+    p[0xf3] = (unsigned int)OutlinePass_Create(0x1dc, 9, g_OutlinePassVtbl_820D8BA8);
+    g_pOutlines_82DE4160 = this;
+    // vtable stores for the primary vtable 820D8798 are emitted by the compiler.
+}
+
+// ---- destructor body (retail 825A8660; called by DeletingDtor_825A85F8) ----
+// Symbol name kept so that the existing deleting destructor links against it.
+extern void D3DResource_Release(void* pResource);              // retail 826ACD08
+extern void sub_827101E0(void* pHandler, void* pMsgId);        // retail 827101E0 (CEventHandler::UnlinkMsg)
+
+static inline void OutlinesFreeBlock(void* pBlock, int nCtorType)
+{
+    cMemoryBlock block(pBlock, (eMemCtorType)nCtorType);
+    block.Deallocate();
+}
+
+static inline void OutlinesVirtualDelete(void* pObj)
+{
+    (*(void (**)(void*, int))(*(char**)pObj))(pObj, 1); // vtable slot 0 (deleting destructor)
+}
+
+void Dtor_825A8660(void* pThis)
+{
+    char* c = (char*)pThis;
+    unsigned int* p = (unsigned int*)pThis;
+    *(char**)c = g_OutlineVtbl_820D8798;
+    *(char**)(c + 0x18) = g_OutlineVtbl_820D889C;
+    *(char**)(c + 0x20) = g_OutlineVtbl_820D88B4;
+    *(char**)(c + 0x34) = g_OutlineVtbl_820D88CC;
+    *(char**)(c + 0x40) = g_OutlineVtbl_820D88D4;
+    g_pOutlines_82DE4160 = 0;
+    if (p[0xde] != 0)
+        OutlinesFreeBlock((void*)p[0xde], 0);
+    if (p[0xdf] != 0)
+        OutlinesFreeBlock((void*)p[0xdf], 0);
+    if (p[0xe0] != 0)
+        OutlinesFreeBlock((void*)p[0xe0], 0);
+    D3DResource_Release((void*)p[0x49]);
+    for (int i = 0; i < 3; i++)
+        D3DResource_Release((void*)p[0x4a + i]);
+    for (int i = 0x40; i <= 0x48; i++)
+    {
+        if (p[i] != 0)
+            OutlinesVirtualDelete((void*)p[i]);
+    }
+    D3DResource_Release((void*)p[0xea]);
+    D3DResource_Release((void*)p[0xeb]);
+    for (int k = 0; k < 2; k++)
+    {
+        if (p[0xec + k] != 0)
+            OutlinesFreeBlock((void*)p[0xec + k], 1);
+        if (p[0xee + k] != 0)
+            OutlinesFreeBlock((void*)p[0xee + k], 1);
+        if (p[0xf0 + k] != 0)
+            OutlinesFreeBlock((void*)p[0xf0 + k], 1);
+    }
+    D3DResource_Release((void*)p[0xf2]);
+    if (p[0xf3] != 0)
+        OutlinesVirtualDelete((void*)p[0xf3]);
+    sub_827101E0(c + 0x18, &g_831A4680);
+    sub_827101E0(c + 0x18, &g_831A4690);
+    ((cNonGameBase*)c)->cNonGameBase::~cNonGameBase();
+}
+
+extern int ShutdownGlobal_825A6AE8(int nArg); // retail 825A6AE8
+extern int ShutdownGlobal_825A6B68(int nArg); // retail 825A6B68
+extern int ShutdownGlobal_825A6BE8(int nArg); // retail 825A6BE8
+extern int ShutdownGlobal_825A6C68(int nArg); // retail 825A6C68
+extern int ShutdownGlobal_825A6CE8(int nArg); // retail 825A6CE8
+extern int ShutdownGlobal_825A6D68(int nArg); // retail 825A6D68
+extern int ShutdownGlobal_825A6DE8(int nArg); // retail 825A6DE8
+extern int ShutdownGlobal_825A6E68(int nArg); // retail 825A6E68
+extern int ShutdownGlobal_825A6EE8(int nArg); // retail 825A6EE8
+extern int ShutdownGlobal_825A6F68(int nArg); // retail 825A6F68
+
+// retail 825A6B58: vtable 820D8674 slot 1 - returns the address of the shutdown function 825A6AE8 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6B58()
+{
+    return (void*)ShutdownGlobal_825A6AE8;
+}
+
+// retail 825A6BD8: vtable 820D86A4 slot 1 - returns the address of the shutdown function 825A6B68 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6BD8()
+{
+    return (void*)ShutdownGlobal_825A6B68;
+}
+
+// retail 825A6C58: vtable 820D86D4 slot 1 - returns the address of the shutdown function 825A6BE8 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6C58()
+{
+    return (void*)ShutdownGlobal_825A6BE8;
+}
+
+// retail 825A6CD8: vtable 820D8704 slot 1 - returns the address of the shutdown function 825A6C68 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6CD8()
+{
+    return (void*)ShutdownGlobal_825A6C68;
+}
+
+// retail 825A6D58: vtable 820D8734 slot 1 - returns the address of the shutdown function 825A6CE8 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6D58()
+{
+    return (void*)ShutdownGlobal_825A6CE8;
+}
+
+// retail 825A6DD8: vtable 820D8764 slot 1 - returns the address of the shutdown function 825A6D68 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6DD8()
+{
+    return (void*)ShutdownGlobal_825A6D68;
+}
+
+// retail 825A6E58: vtable 820D85E4 slot 1 - returns the address of the shutdown function 825A6DE8 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6E58()
+{
+    return (void*)ShutdownGlobal_825A6DE8;
+}
+
+// retail 825A6ED8: vtable 820D8614 slot 1 - returns the address of the shutdown function 825A6E68 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6ED8()
+{
+    return (void*)ShutdownGlobal_825A6E68;
+}
+
+// retail 825A6F58: vtable 820D8644 slot 1 - returns the address of the shutdown function 825A6EE8 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6F58()
+{
+    return (void*)ShutdownGlobal_825A6EE8;
+}
+
+// retail 825A6FD8: vtable 820D8BA8 slot 1 - returns the address of the shutdown function 825A6F68 (PROVISIONAL name)
+void* cOutlines_Slot1_825A6FD8()
+{
+    return (void*)ShutdownGlobal_825A6F68;
 }

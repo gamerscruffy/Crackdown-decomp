@@ -3,6 +3,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/cGameBase.h"
 #include "fundamental/Vector.h"
 #include <ppcintrinsics.h>
 #include <math.h>
@@ -10,9 +11,10 @@
 #include "ai/aieventmanager/cCamAnimEvent.h"
 
 class cScriptTypeRegistration;
-class cVirtualCamera
+class cVirtualCamera : public cGameBase
 {
 public:
+    cVirtualCamera(const RWS::CAttributePacket& attr); // retail 82285558
     const Fun_Runtime::cClass& RetClass() const; // retail 82284068 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82284078 (non-virtual here)
     const char* RetName() const; // retail 82284150 (non-virtual here)
@@ -45,12 +47,6 @@ Fun_Runtime::cClass* g_pClass_cVirtualCamera = cVirtualCamera::StaticCreateClass
 // retail 82B13118: static initialiser registering the class with the RWS class factory (object 82E506B8).
 RWS_REGISTERCLASS(cVirtualCamera, 0x1DA0);
 
-class cGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 82394B70
-};
-
 // retail 82B13048: cVirtualCamera inherits cGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVirtualCamera_cGameBase(*cVirtualCamera::StaticCreateClass(), *cGameBase::StaticCreateClass());
 
@@ -78,6 +74,739 @@ extern void sub_82289C18(cVirtualCamera* pThis, int nState);                    
 extern void sub_8228B440(cVirtualCamera* pThis, int nValue);                      // retail 8228B440
 extern unsigned char g_bUnknown82DE4511;                                          // 82DE4511
 extern char* g_pUnknown82DE2574;                                                  // 82DE2574
+
+extern void* cAllocator_Allocate_82371898(void* pThis, unsigned n); // retail 82371898
+extern unsigned int sub_82A011D8(int a, unsigned int b, int c);           // retail 82A011D8
+extern unsigned int sub_82A01038(unsigned int pMem, int a, unsigned int b, int c); // retail 82A01038
+extern void sub_82A00FB0(unsigned int pMem, int a);                       // retail 82A00FB0
+extern unsigned int (*g_pfnAlloc_82D07E20)(unsigned int a, int b);        // retail 82D07E20 (function pointer variable)
+extern void sub_822943E0(void* pThis);                                    // retail 822943E0 (registers the "camera"/"fly" console commands)
+extern void sub_822852C8(void* pThis);                                    // retail 822852C8 (loads D:\CameraData\transformcamera.tcam)
+extern void sub_827102D0(void* pThis, void* pEvent, int nFlags);          // retail 827102D0
+extern char g_Event831A4688[];                                            // retail 831A4688 (PROVISIONAL name)
+extern unsigned int g_nUnknown831A4BD8;                                   // retail 831A4BD8
+extern unsigned int g_u82BAE5D8, g_u82BAE5DC, g_u82BAAE94;                // float constants read as words
+extern unsigned int g_Vec8306F480[4], g_Vec8306F4A0[4];                   // 16-byte constant vectors
+extern char g_Vtbl82088CD8[], g_Vtbl82088EB0[], g_Vtbl82088EC8[], g_Vtbl82088EE0[], g_Vtbl82088EE8[], g_Vtbl820A1B44[], g_Vtbl82088F00[], g_Vtbl8207B734[];
+
+static void StoreVec(void* pDst, const unsigned int* pSrc)
+{
+    unsigned int* d = (unsigned int*)((unsigned int)pDst & 0xfffffff0);
+    d[0] = pSrc[0]; d[1] = pSrc[1]; d[2] = pSrc[2]; d[3] = pSrc[3];
+}
+// stores (x, x, x) into an aligned vector; retail leaves w as whatever the register held
+static void SplatVec3(void* pDst, unsigned int x)
+{
+    unsigned int* d = (unsigned int*)((unsigned int)pDst & 0xfffffff0);
+    d[0] = x; d[1] = x; d[2] = x;
+}
+static void ZeroVec3(void* pDst, int bClearW)
+{
+    unsigned int* d = (unsigned int*)((unsigned int)pDst & 0xfffffff0);
+    d[0] = 0; d[1] = 0; d[2] = 0;
+    if (bClearW) d[3] = 0;
+}
+
+// retail 82285558. Mechanical field initialisation (raw word offsets; the member layout is unmodelled).
+cVirtualCamera::cVirtualCamera(const RWS::CAttributePacket& attr) : cGameBase(attr)
+{
+    unsigned int* p = reinterpret_cast<unsigned int*>(this);
+    float* f = reinterpret_cast<float*>(this);
+    unsigned int *puVar7, *puVar12;
+    float *pfVar9, *pfVar11;
+    int iVar8;
+    unsigned int uVar1;
+  p[0x68] = (unsigned int)g_Vtbl820A1B44;
+  p[0] = (unsigned int)g_Vtbl82088CD8;
+  puVar12 = p + 0x6c;
+  p[6] = (unsigned int)g_Vtbl82088EB0;
+  p[8] = (unsigned int)g_Vtbl82088EC8;
+  pfVar9 = (float *)(p + 0xbc);
+  p[0xd] = (unsigned int)g_Vtbl82088EE0;
+  p[0x10] = (unsigned int)g_Vtbl82088EE8;
+  iVar8 = 0x5f;
+  p[0x68] = (unsigned int)g_Vtbl82088F00;
+  *puVar12 = 0;
+  p[0x6d] = 0;
+  p[0x6e] = 0;
+  p[0x78] = 0;
+  p[0x79] = 0;
+  p[0x7a] = 0;
+  p[0x84] = 0;
+  p[0x85] = 0;
+  p[0x86] = 0;
+  p[0x90] = 0;
+  p[0x91] = 0;
+  p[0x92] = 0;
+  p[0x9c] = 0;
+  p[0x9d] = 0;
+  p[0x9e] = 0;
+  p[0xa8] = 0;
+  p[0xa9] = 0;
+  p[0xaa] = 0;
+  p[0xb4] = 0;
+  p[0xb5] = 0;
+  p[0xb6] = 0;
+  p[0xb8] = 0;
+  p[0xb9] = 0;
+  p[0xba] = 0;
+  *pfVar9 = 1.0;
+  p[0xbd] = 0;
+  p[0xbe] = 0;
+  p[0xc0] = 0;
+  p[0xc1] = 0x3f800000;
+  p[0xc2] = 0;
+  p[0xc4] = 0;
+  p[0xc5] = 0;
+  p[0xc6] = 0x3f800000;
+  p[200] = 0;
+  p[0xc9] = 0;
+  p[0xca] = 0;
+  p[0xcc] = 0;
+  p[0xcd] = 0;
+  p[0xce] = 0;
+  p[0xd0] = 0;
+  p[0xd1] = 0;
+  p[0xd2] = 0;
+  p[0xd4] = 0;
+  p[0xd5] = 0;
+  p[0xd6] = 0;
+  p[0xd8] = 0;
+  p[0xd9] = 0;
+  p[0xda] = 0;
+  p[0xdc] = 0;
+  p[0xdd] = 0;
+  p[0xde] = 0;
+  p[0xe0] = 0;
+  p[0xe1] = 0;
+  p[0xe2] = 0;
+  p[0xe4] = 0;
+  p[0xe5] = 0;
+  p[0xe6] = 0;
+  p[0xe8] = 0;
+  p[0xe9] = 0;
+  p[0xea] = 0;
+  for (int i = 0; i < 0x60; i++)
+  {
+    p[0xf0 + i * 12] = 0;
+    p[0xf1 + i * 12] = 0;
+    p[0xf2 + i * 12] = 0;
+    p[0xf4 + i * 12] = 0;
+    p[0xf5 + i * 12] = 0;
+    p[0xf6 + i * 12] = 0;
+  }
+  p[0x574] = 0;
+  p[0x575] = 0;
+  p[0x576] = 0;
+  p[0x578] = 0;
+  p[0x579] = 0;
+  p[0x57a] = 0;
+  p[0x57c] = 0;
+  p[0x57d] = 0;
+  p[0x57e] = 0;
+  p[0x580] = 0;
+  p[0x581] = 0;
+  p[0x582] = 0;
+  p[0x594] = 0x3f800000;
+  p[0x58c] = (unsigned int)g_Vtbl8207B734;
+  p[0x595] = 0;
+  p[0x58f] = 0;
+  p[0x596] = 0;
+  p[0x598] = 0;
+  p[0x599] = 0x3f800000;
+  p[0x59a] = 0;
+  p[0x59c] = 0;
+  p[0x59d] = 0;
+  p[0x59e] = 0x3f800000;
+  p[0x5a0] = 0;
+  p[0x5a1] = 0;
+  p[0x5a2] = 0;
+  p[0x5a8] = 0x3f800000;
+  p[0x5a9] = 0;
+  p[0x5aa] = 0;
+  p[0x5ac] = 0;
+  p[0x5ad] = 0x3f800000;
+  p[0x5ae] = 0;
+  p[0x5b0] = 0;
+  p[0x5b1] = 0;
+  p[0x5b2] = 0x3f800000;
+  p[0x5b4] = 0;
+  p[0x5b5] = 0;
+  p[0x5b6] = 0;
+  p[0x5bc] = 0x3f800000;
+  p[0x5bd] = 0;
+  p[0x5be] = 0;
+  p[0x5c0] = 0;
+  p[0x5c1] = 0x3f800000;
+  p[0x5c2] = 0;
+  p[0x5c4] = 0;
+  p[0x5c5] = 0;
+  p[0x5c6] = 0x3f800000;
+  p[0x5c8] = 0;
+  p[0x5c9] = 0;
+  p[0x5ca] = 0;
+  p[0x5cc] = 0x3f800000;
+  p[0x5cd] = 0;
+  p[0x5ce] = 0;
+  p[0x5d0] = 0;
+  p[0x5d1] = 0x3f800000;
+  p[0x5d2] = 0;
+  p[0x5d4] = 0;
+  p[0x5d5] = 0;
+  p[0x5d6] = 0x3f800000;
+  p[0x5d8] = 0;
+  p[0x5d9] = 0;
+  p[0x5da] = 0;
+  p[0x5e4] = 0;
+  p[0x5e5] = 0;
+  p[0x5e6] = 0;
+  p[0x5f4] = 0x3f800000;
+  p[0x5f5] = 0;
+  p[0x5f6] = 0;
+  p[0x5f8] = 0;
+  p[0x5f9] = 0x3f800000;
+  p[0x5fa] = 0;
+  p[0x5fc] = 0;
+  p[0x5fd] = 0;
+  p[0x5fe] = 0x3f800000;
+  p[0x600] = 0;
+  p[0x601] = 0;
+  p[0x602] = 0;
+  p[0x604] = 0x3f800000;
+  p[0x605] = 0;
+  p[0x606] = 0;
+  p[0x608] = 0;
+  p[0x609] = 0x3f800000;
+  p[0x60a] = 0;
+  p[0x60c] = 0;
+  p[0x60d] = 0;
+  p[0x60e] = 0x3f800000;
+  p[0x610] = 0;
+  p[0x611] = 0;
+  p[0x612] = 0;
+  p[0x614] = 0;
+  p[0x615] = 0;
+  p[0x616] = 0;
+  p[0x61c] = 0;
+  p[0x61d] = 0;
+  p[0x61e] = 0;
+  p[0x624] = 0;
+  p[0x625] = 0;
+  p[0x626] = 0;
+  p[0x630] = 0;
+  p[0x631] = 0;
+  p[0x632] = 0;
+  p[0x634] = 0;
+  p[0x635] = 0;
+  p[0x636] = 0;
+  p[0x638] = 0;
+  p[0x639] = 0;
+  p[0x63a] = 0;
+  p[0x63c] = 0;
+  p[0x63d] = 0;
+  p[0x63e] = 0;
+  // intrusive container sentinel node allocated with the (this+0x191D) allocator
+  puVar7 = (unsigned int*)cAllocator_Allocate_82371898((char*)this + 0x191d, 1);
+  if (puVar7 != 0) { *puVar7 = 0; }
+  if (puVar7 + 1 != 0) { puVar7[1] = 0; }
+  if (puVar7 + 2 != 0) { puVar7[2] = 0; }
+  ((unsigned char*)puVar7)[0x2d] = 0;
+  *(unsigned char*)(puVar7 + 0xb) = 1;
+  p[0x648] = (unsigned int)puVar7;
+  ((unsigned char*)puVar7)[0x2d] = 1;
+  *(unsigned int*)(p[0x648] + 4) = p[0x648];
+  *(unsigned int*)p[0x648] = p[0x648];
+  *(unsigned int*)(p[0x648] + 8) = p[0x648];
+  p[0x649] = 0;
+  f[0x654] = 0.0f;
+  f[0x655] = 0.0f;
+  f[0x656] = 0.0f;
+  p[0x64f] = (unsigned int)g_Vtbl8207B734;
+  p[0x652] = 0;
+  uVar1 = g_u82BAAE94;
+  p[0x666] = 0;
+  p[0x665] = uVar1;
+  uVar1 = g_u82BAAE94;
+  p[0x668] = 0;
+  p[0x667] = uVar1;
+  pfVar11 = (float *)(p + 0x6a0);
+  f[0x67c] = 1.0f;
+  f[0x67d] = 0.0f;
+  f[0x67e] = 0.0f;
+  f[0x680] = 0.0f;
+  f[0x681] = 1.0f;
+  f[0x682] = 0.0f;
+  f[0x684] = 0.0f;
+  f[0x685] = 0.0f;
+  f[0x686] = 1.0f;
+  f[0x688] = 0.0f;
+  f[0x689] = 0.0f;
+  f[0x68a] = 0.0f;
+  f[0x68c] = 1.0f;
+  f[0x68d] = 0.0f;
+  f[0x68e] = 0.0f;
+  f[0x690] = 0.0f;
+  f[0x691] = 1.0f;
+  f[0x692] = 0.0f;
+  f[0x694] = 0.0f;
+  f[0x695] = 0.0f;
+  f[0x696] = 1.0f;
+  f[0x698] = 0.0f;
+  f[0x699] = 0.0f;
+  f[0x69a] = 0.0f;
+  *pfVar11 = 1.0f;
+  f[0x6a1] = 0.0f;
+  f[0x6a2] = 0.0f;
+  f[0x6a4] = 0.0f;
+  f[0x6a5] = 1.0f;
+  f[0x6a6] = 0.0f;
+  f[0x6a8] = 0.0f;
+  f[0x6a9] = 0.0f;
+  f[0x6aa] = 1.0f;
+  f[0x6ac] = 0.0f;
+  f[0x6ad] = 0.0f;
+  f[0x6ae] = 0.0f;
+  f[0x6b0] = 0.0f;
+  f[0x6b1] = 0.0f;
+  f[0x6b2] = 0.0f;
+  f[0x6b4] = 0.0f;
+  f[0x6b5] = 0.0f;
+  f[0x6b6] = 0.0f;
+  *(unsigned char*)(p + 0x6ba) = 1;
+  StoreVec(p + 0x6b4, g_Vec8306F480);
+  StoreVec(p + 0x6b0, g_Vec8306F480);
+  *(unsigned char*)(p + 0x6b8) = 0;
+  p[0x6b9] = 0x3ecccccd;
+  p[0x6bb] = 0x12;
+  *(unsigned char*)(p + 0x6bc) = 0;
+  f[0x6c0] = 1.0f;
+  f[0x6c1] = 0.0f;
+  f[0x6c2] = 0.0f;
+  p[0x75c] = 0;
+  f[0x6c4] = 0.0f;
+  f[0x6c5] = 1.0f;
+  f[0x6c6] = 0.0f;
+  f[0x6c8] = 0.0f;
+  f[0x6c9] = 0.0f;
+  f[0x6ca] = 1.0f;
+  f[0x6cc] = 0.0f;
+  f[0x6cd] = 0.0f;
+  f[0x6ce] = 0.0f;
+  f[0x6d4] = 0.0f;
+  f[0x6d5] = 0.0f;
+  f[0x6d6] = 0.0f;
+  f[0x6e4] = 0.0f;
+  f[0x6e5] = 0.0f;
+  f[0x6e6] = 0.0f;
+  f[0x6ec] = 0.0f;
+  f[0x6ed] = 0.0f;
+  f[0x6ee] = 0.0f;
+  f[0x6f0] = 0.0f;
+  f[0x6f1] = 0.0f;
+  f[0x6f2] = 0.0f;
+  f[0x700] = 0.0f;
+  f[0x701] = 0.0f;
+  f[0x702] = 0.0f;
+  f[0x704] = 0.0f;
+  f[0x705] = 0.0f;
+  f[0x706] = 0.0f;
+  f[0x708] = 0.0f;
+  p[0x759] = (unsigned int)g_Vtbl8207B734;
+  f[0x709] = 0.0f;
+  p[0x765] = 0;
+  f[0x70a] = 0.0f;
+  p[0x762] = (unsigned int)g_Vtbl8207B734;
+  f[0x710] = 0.0f;
+  f[0x711] = 0.0f;
+  f[0x712] = 0.0f;
+  f[0x71c] = 0.0f;
+  f[0x71d] = 0.0f;
+  f[0x71e] = 0.0f;
+  f[0x728] = 0.0f;
+  f[0x729] = 0.0f;
+  f[0x72a] = 0.0f;
+  f[0x740] = 0.0f;
+  f[0x741] = 0.0f;
+  f[0x742] = 0.0f;
+  f[0x744] = 0.0f;
+  f[0x745] = 0.0f;
+  f[0x746] = 0.0f;
+  f[0x74c] = 0.0f;
+  f[0x74d] = 0.0f;
+  f[0x74e] = 0.0f;
+  f[0x750] = 0.0f;
+  f[0x751] = 0.0f;
+  f[0x752] = 0.0f;
+  *pfVar9 = 1.0f;
+  f[0xbd] = 0.0f;
+  f[0xbe] = 0.0f;
+  f[0xc0] = 0.0f;
+  f[0xc1] = 1.0f;
+  f[0xc2] = 0.0f;
+  f[0xc4] = 0.0f;
+  f[0xc5] = 0.0f;
+  f[0xc6] = 1.0f;
+  f[200] = 0.0f;
+  f[0xc9] = 0.0f;
+  f[0xca] = 0.0f;
+  *pfVar9 = 1.0f;
+  f[0xbd] = 0.0f;
+  f[0xbe] = 0.0f;
+  f[0xc0] = 0.0f;
+  f[0xc1] = 1.0f;
+  f[0xc2] = 0.0f;
+  f[0xc4] = 0.0f;
+  f[0xc5] = 0.0f;
+  f[0xc6] = 1.0f;
+  f[200] = 0.0f;
+  f[0xc9] = 0.0f;
+  f[0xca] = 0.0f;
+  memset(pfVar11, 0, 0x80);
+  *pfVar11 = 1.0f;
+  f[0x6a1] = 0.0f;
+  f[0x6a2] = 0.0f;
+  f[0x6a4] = 0.0f;
+  f[0x6a5] = 1.0f;
+  f[0x6a6] = 0.0f;
+  f[0x6a8] = 0.0f;
+  f[0x6a9] = 0.0f;
+  f[0x6aa] = 1.0f;
+  f[0x6ac] = 0.0f;
+  iVar8 = 6;
+  f[0x6ad] = 0.0f;
+  f[0x6ae] = 0.0f;
+  f[0x65d] = 0.0f;
+  StoreVec(p + 0xcc, g_Vec8306F480);
+  StoreVec(p + 0xd0, g_Vec8306F480);
+  StoreVec(p + 0xd4, g_Vec8306F480);
+  StoreVec(p + 0xd8, g_Vec8306F480);
+  StoreVec(p + 0xdc, g_Vec8306F480);
+  StoreVec(p + 0xe0, g_Vec8306F480);
+  StoreVec(p + 0xe4, g_Vec8306F480);
+  StoreVec(p + 0xe8, g_Vec8306F480);
+  *(unsigned char*)(p + 0x6ba) = 1;
+  StoreVec(p + 0x6b4, g_Vec8306F480);
+  StoreVec(p + 0x6b0, g_Vec8306F480);
+  *(unsigned char*)(p + 0x6b8) = 0;
+  p[0x6b9] = 0x3ecccccd;
+  p[0x6bb] = 0x12;
+  *(unsigned char*)(p + 0x6bc) = 0;
+  do {
+    puVar12[4] = 0;
+    StoreVec(puVar12, g_Vec8306F4A0);
+    *(unsigned char*)(puVar12 + 8) = 0;
+    *((unsigned char*)puVar12 + 0x21) = 0;
+    *((unsigned char*)puVar12 + 0x22) = 0;
+    puVar12 = puVar12 + 0xc;
+  } while (iVar8 != 0);
+  f[0x65d] = 0.0f;
+  f[0xec] = 0.0f;
+  p[0x64d] = 0;
+  *(unsigned char*)(p + 0x64e) = 0;
+  p[0x69c] = 0;
+  p[0x69d] = 0;
+  *(unsigned short*)(p + 0x646) = 0;
+  p[0x659] = 0;
+  p[0x64a] = 0;
+  *(unsigned char*)((char*)this + 0x162a) = 0;
+  if (p[0x58f] != 0) {
+    *(unsigned int*)(p[0x58e] + 4) = p[0x58d];
+    *(unsigned int*)(p[0x58d] + 8) = p[0x58e];
+  }
+  p[0x58f] = 0;
+  unsigned int local110 = 0x01030000; // low half-word is uninitialised stack in retail
+  unsigned int uVar4 = sub_82A011D8(1, local110, 0x10);
+  unsigned int uVar5 = g_pfnAlloc_82D07E20(uVar4, 0x10);
+  p[0x64c] = uVar5;
+  if (uVar5 == 0) {
+    uVar4 = 0;
+  } else {
+    uVar4 = sub_82A01038(uVar5, 1, local110, 0x10);
+  }
+  p[0x64c] = uVar4;
+  sub_82A00FB0(uVar4, 1);
+  SplatVec3(p + 0x630, g_u82BAE5D8);
+  p[0x65e] = 0x428c0000;
+  f[0x660] = 1.0f;
+  p[0x661] = g_u82BAE5DC;
+  p[0x669] = 0x3f0ccccd;
+  p[0x66a] = 0x3d4ccccd;
+  p[0x66b] = 0x45bb8000;
+  f[0x62c] = 0.0f;
+  f[0x62d] = 0.0f;
+  sub_822943E0(this);
+  sub_82496500(p + 0x665, f[0x669]);
+  sub_82496500(p + 0x667, 1.5f);
+  f[0x67c] = 1.0f;
+  f[0x67d] = 0.0f;
+  f[0x67e] = 0.0f;
+  f[0x680] = 0.0f;
+  f[0x681] = 1.0f;
+  f[0x682] = 0.0f;
+  f[0x684] = 0.0f;
+  f[0x685] = 0.0f;
+  f[0x686] = 1.0f;
+  f[0x688] = 0.0f;
+  f[0x689] = 0.0f;
+  f[0x68a] = 0.0f;
+  p[0x590] = 0;
+  p[0x591] = 0;
+  p[0x592] = 0;
+  p[0x593] = 0;
+  f[0x594] = 1.0f;
+  f[0x595] = 0.0f;
+  f[0x596] = 0.0f;
+  f[0x598] = 0.0f;
+  f[0x599] = 1.0f;
+  f[0x59a] = 0.0f;
+  f[0x59c] = 0.0f;
+  f[0x59d] = 0.0f;
+  f[0x59e] = 1.0f;
+  f[0x5a0] = 0.0f;
+  f[0x5a1] = 0.0f;
+  f[0x5a2] = 0.0f;
+  f[0x5a8] = 1.0f;
+  f[0x5a9] = 0.0f;
+  f[0x5aa] = 0.0f;
+  f[0x5ac] = 0.0f;
+  f[0x5ad] = 1.0f;
+  f[0x5ae] = 0.0f;
+  f[0x5b0] = 0.0f;
+  f[0x5b1] = 0.0f;
+  f[0x5b2] = 1.0f;
+  f[0x5b4] = 0.0f;
+  f[0x5b5] = 0.0f;
+  f[0x5b6] = 0.0f;
+  f[0x5bc] = 1.0f;
+  f[0x5bd] = 0.0f;
+  f[0x5be] = 0.0f;
+  f[0x5c0] = 0.0f;
+  f[0x5c1] = 1.0f;
+  f[0x5c2] = 0.0f;
+  f[0x5c4] = 0.0f;
+  f[0x5c5] = 0.0f;
+  f[0x5c6] = 1.0f;
+  f[0x5c8] = 0.0f;
+  f[0x5c9] = 0.0f;
+  f[0x5ca] = 0.0f;
+  f[0x5cc] = 1.0f;
+  f[0x5cd] = 0.0f;
+  f[0x5ce] = 0.0f;
+  f[0x5d0] = 0.0f;
+  f[0x5d1] = 1.0f;
+  f[0x5d2] = 0.0f;
+  f[0x5d4] = 0.0f;
+  f[0x5d5] = 0.0f;
+  f[0x5d6] = 1.0f;
+  f[0x5d8] = 0.0f;
+  f[0x5d9] = 0.0f;
+  f[0x5da] = 0.0f;
+  f[0x5de] = 0.0f;
+  f[0x5df] = 0.0f;
+  f[0x5dc] = 0.0f;
+  f[0x5dd] = 0.0f;
+  f[0x5ba] = 0.0f;
+  f[0x5bb] = 0.0f;
+  f[0x5a5] = 0.0f;
+  f[0x5a4] = 0.0f;
+  f[0x5b9] = 0.0f;
+  f[0x5b8] = 0.0f;
+  p[0x5de] = g_u82BAE5D8;
+  uVar1 = g_u82BAE5D8;
+  *(unsigned char*)(p + 0x5e0) = 1;
+  p[0x5df] = uVar1;
+  StoreVec(p + 0x5e4, g_Vec8306F480);
+  *(unsigned char*)((char*)this + 0x17a7) = 0;
+  f[0x5ed] = 0.0f;
+  *(unsigned char*)(p + 0x5e9) = 0;
+  *(unsigned char*)((char*)this + 0x17a5) = 0;
+  *(unsigned char*)((char*)this + 0x17a6) = 0;
+  *(unsigned char*)(p + 0x5ea) = 0;
+  *(unsigned char*)((char*)this + 0x17a9) = 0;
+  *(unsigned char*)((char*)this + 0x17aa) = 0;
+  *(unsigned char*)((char*)this + 0x17ab) = 0;
+  *(unsigned char*)(p + 0x5eb) = 0;
+  *(unsigned char*)((char*)this + 0x17ad) = 0;
+  *(unsigned char*)((char*)this + 0x17ae) = 0;
+  *(unsigned char*)((char*)this + 0x17af) = 0;
+  *(unsigned char*)(p + 0x5ec) = 0;
+  *(unsigned char*)((char*)this + 0x17b1) = 0;
+  uVar1 = g_u82BAE5D8;
+  f[0x662] = 0.0f;
+  p[0x66c] = uVar1;
+  uVar1 = g_u82BAE5DC;
+  p[0x6e0] = 0;
+  p[0x663] = uVar1;
+  *(unsigned char*)(p + 0x6e1) = 0;
+  p[0x664] = 0x41a00000;
+  *(unsigned char*)(p + 0x641) = 0;
+  uVar1 = g_u82BAE5D8;
+  *(unsigned char*)((char*)this + 0x162b) = 0;
+  p[0x642] = uVar1;
+  f[0x6d0] = 0.0f;
+  f[0x6d1] = 0.0f;
+  p[0x5f0] = g_u82BAE5D8;
+  p[0x5e8] = g_u82BAE5D8;
+  SplatVec3(p + 0x710, g_u82BAE5D8);
+  f[0x72f] = 1.0f;
+  f[0x731] = 1.0f;
+  ZeroVec3(p + 0x6e4, 0);
+  f[0x618] = 0.0f;
+  f[0x619] = 0.0f;
+  StoreVec(p + 0x614, g_Vec8306F480);
+  f[0x61a] = 1.0f;
+  f[0x620] = 0.0f;
+  f[0x621] = 0.0f;
+  StoreVec(p + 0x61c, g_Vec8306F480);
+  f[0x622] = 1.0f;
+  f[0x628] = 0.0f;
+  f[0x629] = 0.0f;
+  StoreVec(p + 0x624, g_Vec8306F480);
+  p[0x65c] = 0;
+  f[0x62a] = 1.0f;
+  p[0x571] = 0;
+  f[0x587] = 0.0f;
+  f[0x588] = 0.0f;
+  f[0x589] = 0.0f;
+  f[0x64b] = 0.0f;
+  f[0x6dc] = 0.0f;
+  f[0x6dd] = 0.0f;
+  f[0x6da] = 0.0f;
+  f[0x6db] = 0.0f;
+  f[0x6d8] = 0.0f;
+  f[0x6d9] = 0.0f;
+  f[0x6d2] = 0.0f;
+  f[0x6d3] = 0.0f;
+  SplatVec3(p + 0x6d4, g_u82BAE5D8);
+  p[0x75d] = 0;
+  p[0x75f] = 0;
+  f[0x75e] = 0.0f;
+  f[0x760] = 0.0f;
+  if (p[0x765] != 0) {
+    *(unsigned int*)(p[0x764] + 4) = p[0x763];
+    *(unsigned int*)(p[0x763] + 8) = p[0x764];
+  }
+  p[0x765] = 0;
+  SplatVec3(p + 0x708, g_u82BAE5D8);
+  if (p[0x652] != 0) {
+    *(unsigned int*)(p[0x651] + 4) = p[0x650];
+    *(unsigned int*)(p[0x650] + 8) = p[0x651];
+  }
+  p[0x652] = 0;
+  *(unsigned char*)((char*)this + 0x1939) = 0;
+  *(unsigned char*)(p + 0x58b) = 0;
+  p[0x658] = g_u82BAE5DC;
+  *(unsigned char*)((char*)this + 0x1629) = 0;
+  p[0x66e] = g_u82BAE5D8;
+  p[0x66d] = g_u82BAE5D8;
+  p[0x66c] = g_u82BAE5D8;
+  p[0x6de] = g_u82BAE5D8;
+  f[0x6df] = 1.0f;
+  p[0x66f] = g_u82BAE5D8;
+  p[0x670] = g_u82BAE5D8;
+  p[0x671] = g_u82BAE5D8;
+  StoreVec(p + 0x63c, g_Vec8306F480);
+  StoreVec(p + 0x634, g_Vec8306F480);
+  StoreVec(p + 0x638, g_Vec8306F480);
+  p[0x640] = 0;
+  SplatVec3(p + 0x630, g_u82BAE5D8);
+  if (*(unsigned int*)g_Event831A4688 != g_nUnknown831A4BD8) {
+    sub_827102D0(p + 6, g_Event831A4688, -0x8000);
+  }
+  sub_822852C8(this);
+  p[0x570] = 0;
+  p[0x572] = 0;
+  f[0x573] = 0.0f;
+  ZeroVec3(p + 0x574, 0);
+  ZeroVec3(p + 0x578, 0);
+  ZeroVec3(p + 0x57c, 1);
+  ZeroVec3(p + 0x580, 1);
+  f[0x584] = 0.0f;
+  f[0x585] = 0.0f;
+  *(unsigned char*)(p + 0x586) = 0;
+  *(unsigned char*)(p + 0x643) = 0;
+  f[0x62e] = 0.0f;
+  f[0x644] = 0.0f;
+  f[0x645] = 0.0f;
+  f[0x73e] = 0.0f;
+  *(unsigned char*)(p + 0x73f) = 0;
+  f[0x68c] = 1.0f;
+  f[0x68d] = 0.0f;
+  f[0x68e] = 0.0f;
+  f[0x690] = 0.0f;
+  f[0x691] = 1.0f;
+  f[0x692] = 0.0f;
+  f[0x694] = 0.0f;
+  f[0x695] = 0.0f;
+  f[0x696] = 1.0f;
+  f[0x698] = 0.0f;
+  f[0x699] = 0.0f;
+  f[0x69a] = 0.0f;
+}
+
+// ---- destructor body (retail 82286B78; called by DeletingDtor_82286458) ----
+// Symbol name kept so that the existing deleting destructor links against it.
+extern char Vtbl_82088CD8[];                 // retail 82088CD8
+extern char Vtbl_82088EB0[];                 // retail 82088EB0
+extern char Vtbl_82088EC8[];                 // retail 82088EC8
+extern char Vtbl_82088EE0[];                 // retail 82088EE0
+extern char Vtbl_82088EE8[];                 // retail 82088EE8
+extern char Vtbl_82088F00[];                 // retail 82088F00
+extern char Vtbl_8207B734[];                 // retail 8207B734 (list-node vtable)
+extern char Vtbl_820E5958[];                 // retail 820E5958 (list-node vtable, after unlink)
+extern char Vtbl_820A1B44[];                 // retail 820A1B44
+extern int g_Unknown831A4688;                // retail 831A4688 (event id)
+extern void* g_pfnUnknown82D07E30[];         // retail 82D07E30 (table; slot 2 called with the object at +0x1930)
+extern void ContainerClear_82415D00(void* pContainer);
+extern void sub_827101E0(void* pHandler, void* pMsgId);                           // retail 827101E0 (UnlinkMsg)
+extern void sub_82284E70(void* pManager, void* pCamera);                          // retail 82284E70 (cCameraManager::UnregisterCamera)
+
+// Inlined list-node destructor: unlinks the node when it is linked (+0xC), then switches vtable.
+static inline void VCamNodeDtor(char* n, char* pVtblA, char* pVtblB)
+{
+    *(char**)n = pVtblA;
+    if (*(int*)(n + 0xC) != 0)
+    {
+        *(int*)(*(int*)(n + 8) + 4) = *(int*)(n + 4);
+        *(int*)(*(int*)(n + 4) + 8) = *(int*)(n + 8);
+    }
+    *(char**)n = pVtblB;
+}
+
+void Dtor_82286B78(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_82088CD8;
+    *(char**)(p + 0x18) = Vtbl_82088EB0;
+    *(char**)(p + 0x20) = Vtbl_82088EC8;
+    *(char**)(p + 0x34) = Vtbl_82088EE0;
+    *(char**)(p + 0x40) = Vtbl_82088EE8;
+    *(char**)(p + 0x1A0) = Vtbl_82088F00;
+    if (*(void**)(p + 0x1930) != 0)
+        ((void (*)(void*))g_pfnUnknown82D07E30[2])(*(void**)(p + 0x1930));
+    if (*(void**)(p + 0x1994 + 4) != 0)
+        sub_82987B38(*(void**)(p + 0x1994 + 4));
+    *(int*)(p + 0x1994 + 4) = 0;
+    if (*(void**)(p + 0x199C + 4) != 0)
+        sub_82987B38(*(void**)(p + 0x199C + 4));
+    *(int*)(p + 0x199C + 4) = 0;
+    sub_827101E0(p + 0x18, &g_Unknown831A4688);
+    if (g_pUnknown82DE2574 != 0)
+        sub_82284E70(g_pUnknown82DE2574, p);
+    VCamNodeDtor(p + 0x1D88, Vtbl_8207B734, Vtbl_820E5958);
+    VCamNodeDtor(p + 0x1D64, Vtbl_8207B734, Vtbl_820E5958);
+    if (*(void**)(p + 0x199C + 4) != 0)
+        sub_82987B38(*(void**)(p + 0x199C + 4));
+    *(int*)(p + 0x199C + 4) = 0;
+    if (*(void**)(p + 0x1994 + 4) != 0)
+        sub_82987B38(*(void**)(p + 0x1994 + 4));
+    *(int*)(p + 0x1994 + 4) = 0;
+    VCamNodeDtor(p + 0x193C, Vtbl_8207B734, Vtbl_820E5958);
+    ContainerClear_82415D00(p + 0x191C);
+    VCamNodeDtor(p + 0x1630, Vtbl_8207B734, Vtbl_820E5958);
+    *(char**)(p + 0x1A0) = Vtbl_820A1B44;
+    ((cGameBase*)p)->cGameBase::~cGameBase();
+}
 
 // retail 82289C00
 void cVirtualCamera::Unknown82289C00()

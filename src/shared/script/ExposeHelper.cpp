@@ -11,7 +11,9 @@ extern "C"
 #include "../../middleware/lua/lobject.h"
 #include "../../middleware/lua/lstate.h"
 #include "../../middleware/lua/lvm.h"
+#include "../../middleware/lua/ltable.h"
 }
+#include "script/cScriptManager.h"
 #include "script/cExposeManager.h"
 #include "script/cScriptHost.h"
 #include "script/cExposeObject.h"
@@ -230,5 +232,31 @@ void ExposeSetTableNumber(const cExposeObject* /*pOwner*/, lua_State* L, const c
     TObject* pTable = L->top - 3;
     TObject* pVal = L->top - 1;
     luaV_settable(L, pTable, L->top - 2, pVal);
+    L->top -= 2;
+}
+
+// retail 82564E10 (PROVISIONAL name). Pushes the global "CreateReadOnly" (raw luaH_get on the globals), builds the enum's table with the
+// virtual Expose (slot 2), calls it (1 arg, 1 result; run on the script manager's own lua state, which is L), then stores the result
+// as a global under the virtual RetName (slot 1; nil when null).
+void cExposeObject::CreateReadOnly(lua_State* L)
+{
+    lua_pushlstring(L, "CreateReadOnly", 14);
+    const TObject* pFn = luaH_get(hvalue(gt(L)), L->top - 1);
+    setobj(L->top - 1, pFn);
+    lua_newtable(L);
+    Expose(L);
+    lua_pcall(cScriptManager::ms_pInstance->RetLuaState(), 1, 1, 0);
+    const char* pName = RetName();
+    if (pName == 0)
+    {
+        setnilvalue(L->top);
+        L->top++;
+    }
+    else
+    {
+        lua_pushlstring(L, pName, strlen(pName));
+    }
+    lua_insert(L, -2);
+    luaV_settable(L, gt(L), L->top - 2, L->top - 1);
     L->top -= 2;
 }

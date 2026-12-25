@@ -133,3 +133,12 @@ const char* cCWAnimationProfile::RetName() const
 {
     return "cCWAnimationProfile";
 }
+
+extern void sub_82228B58(void* pSub, void* pOwner); // retail 82228B58
+
+// retail 82226558: vtable 82084C90 slot 16 - forwards the sub-object at owner+0x6B0 (+0x90) to 82228B58, or null when absent (PROVISIONAL name)
+void cCWAnimationProfile_Slot16_82226558(void* pThis, char* pOwner)
+{
+    char* pObj = *(char**)(pOwner + 0x6B0);
+    sub_82228B58(pObj ? pObj + 0x90 : 0, pOwner);
+}

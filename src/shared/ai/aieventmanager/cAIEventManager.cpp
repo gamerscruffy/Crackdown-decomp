@@ -224,3 +224,53 @@ int cAIEventManager::ReadReplayInt_821E60C8()
     }
     return 0;
 }
+
+// retail 821E5DA0 (PROVISIONAL name): destructor body reached from the deleting destructor 821E5CC8. Restores the derived
+// vtables (+0x00, +0x08, +0x60), unsubscribes a pending current subscription, removes every queued event, clears the
+// singleton and the 141 subscription sentinels + the pending list, then the event-list sentinel, then the base vtables.
+extern void Dtor_821E5D28(void* pThis); // retail 821E5D28 (cAIEventSubscription sentinel dtor)
+extern void Dtor_8213FEE8(void* pThis); // retail 8213FEE8 (cAIEvent dtor)
+void cAIEventManager::DestroyBody_821E5DA0()
+{
+    char* p = reinterpret_cast<char*>(this);
+    *reinterpret_cast<unsigned int*>(p + 0x00) = 0x82080D80;
+    *reinterpret_cast<unsigned int*>(p + 0x08) = 0x82080D98;
+    *reinterpret_cast<unsigned int*>(p + 0x60) = 0x82080DB0;
+    if (*(p + 0x21FE) != 0 && *reinterpret_cast<cAIEventSubscription**>(p + 0x21F4) != 0)
+    {
+        cAIEventSubscription* pCurrent = *reinterpret_cast<cAIEventSubscription**>(p + 0x21F4);
+        *reinterpret_cast<cAIEventSubscription**>(p + 0x21F4) = 0;
+        Unsubscribe(pCurrent);
+        *(p + 0x21FE) = 0;
+    }
+    *reinterpret_cast<unsigned int*>(p + 0x21F4) = 0;
+    *(p + 0x21FD) = 0;
+    char* pSentinel = p + 0x68;
+    unsigned int nHead = *reinterpret_cast<unsigned int*>(pSentinel + 0x24);
+    cAIEvent* pEvent = nHead != 0 ? reinterpret_cast<cAIEvent*>(nHead - 0x1C) : 0;
+    while (pEvent != reinterpret_cast<cAIEvent*>(pSentinel))
+    {
+        pEvent = RemoveEvent(pEvent);
+    }
+    g_pAIEventManager = 0;
+    *reinterpret_cast<unsigned int*>(g_pTimerOwner_82DE2368 + 0x1CC) = 0;
+    Dtor_821E5D28(p + 0x21B8);
+    char* pSub = p + 0x21B8;
+    for (int i = 0x8C; i >= 0; --i)
+    {
+        pSub -= 0x3C;
+        Dtor_821E5D28(pSub);
+    }
+    Dtor_8213FEE8(pSentinel);
+    *reinterpret_cast<unsigned int*>(p + 0x60) = 0x820E5958;
+    *reinterpret_cast<unsigned int*>(p + 0x08) = 0x8208E040;
+    *reinterpret_cast<unsigned int*>(p + 0x00) = 0x8207CAEC;
+}
+
+extern char g_Data_82DF58CC[]; // retail 82DF58CC
+
+// retail 821E38A8 (PROVISIONAL name)
+void* cAIEventManager::RetStaticData_821E38A8() const
+{
+    return g_Data_82DF58CC;
+}

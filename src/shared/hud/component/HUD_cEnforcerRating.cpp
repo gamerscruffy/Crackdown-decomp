@@ -390,3 +390,226 @@ char* HUD_cEnforcerRating_DeletingDtor_823EF050(char* pThis, unsigned nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+// ---- constructor of the zone-name panel element (retail 823F12E0) ----
+// Calls LayoutRows_823F17C0 and installs ShowPanel_823F19B0 as the observer callback, so it is this component's panel element.
+extern float g_f820722CC;
+extern void* Vtbl_820A7894[];
+extern void* Vtbl_820A7BC8[];
+extern void* Vtbl_820A7B0C[];
+extern char Glob_820A7698[];   // retail 820A7698 "Z:\RTW\Depts\Prog\Libraries\Shared\HUD/Base/HUD_cObserver.h"
+extern void sub_823F11D0(char* pTimer);                       // retail 823F11D0 (timed element init)
+extern void sub_823E1600(char* pThis, unsigned long long vecSize);
+extern void sub_823E1058(char* pThis, unsigned long long vecSize);
+extern void sub_823E1AA0(char* pThis, unsigned long long vecSize);
+extern void sub_823E16E8(char* pThis, unsigned long long vecSize);
+extern void sub_823D5660(char* pThis);                        // retail 823D5660 (font holder ctor)
+extern void sub_823D5F98(char* pThis);                        // retail 823D5F98 (HUDElementBase_Init)
+extern void sub_823D6978(char* pThis);                        // retail 823D6978
+extern void sub_82400520(char* pObj, void* pBuffer);
+extern void* sub_82381650(int nSize, int nTag, const char* pFile, int nLine);
+
+// PROVISIONAL name
+char* HUD_cEnforcerRating_ConstructPanel_823F12E0(char* pThis)
+{
+    float fZero = g_f820722DC;
+    char* pVec = pThis + 0x18;
+    *(int*)(pVec + 4) = 0;
+    *(int*)(pVec + 8) = 0;
+    *(int*)(pVec + 0xC) = 0;
+    pThis[0xC] = 1;
+    *(float*)(pThis + 4) = fZero;
+    *(float*)(pThis + 8) = fZero;
+    *(float*)(pThis + 0x10) = g_f820722CC;
+    *(float*)(pThis + 0x14) = fZero;
+    *(void***)pThis = Vtbl_820A7894;
+    sub_823F11D0(pThis + 0x28);
+    float aZero[2];
+    aZero[0] = fZero;
+    aZero[1] = fZero;
+    sub_823E1600(pThis + 0x60, *(unsigned long long*)aZero);
+    sub_823E1058(pThis + 0xBC0, *(unsigned long long*)aZero);
+    sub_823E1AA0(pThis + 0x1890, *(unsigned long long*)aZero);
+    sub_823E16E8(pThis + 0x23F0, *(unsigned long long*)aZero);
+    sub_823D5660(pThis + 0x2F50);
+    sub_823D5660(pThis + 0x2FFC);
+    sub_823D5660(pThis + 0x30A8);
+    sub_823D5660(pThis + 0x3154);
+    new (pThis + 0x3200) std::wstring(L"");
+    new (pThis + 0x321C) std::wstring(L"");
+    new (pThis + 0x3238) std::wstring(L"");
+    new (pThis + 0x3254) std::wstring();
+    *(float*)(pThis + 0x3270) = fZero;
+    *(float*)(pThis + 0x3274) = fZero;
+    char* pBase = pThis + 0x3278;
+    sub_823D5F98(pBase);
+    pBase[4] = 0;
+    *(void***)pBase = Vtbl_820A7BC8;
+    *(int*)(pBase + 0x1C) = 0;
+    *(void***)(pBase + 0x18) = (void**)Vtbl_820A7B4C;
+    sub_823D6978(pThis + 0x3298);
+    sub_823D6978(pThis + 0x32D0);
+    char* pObserver = (char*)sub_82381650(0xC, 0x33, Glob_820A7698, 0x39);
+    if (pObserver)
+    {
+        *(void***)pObserver = Vtbl_820A7B0C;
+        *(char**)(pObserver + 4) = pThis;
+        *(void**)(pObserver + 8) = (void*)HUD_cEnforcerRating_ShowPanel_823F19B0;
+    }
+    sub_82400520(pThis + 0x4C, &pObserver);
+    ((std::wstring*)(pThis + 0x3200))->assign(std::wstring(L"Don Domingo Garcia"), 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x321C))->assign(std::wstring(cLocalisedString::GetString(0x57B)), 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x3238))->assign(std::wstring(L"100.00%"), 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x3254))->assign(std::wstring(cLocalisedString::GetString(0x57E)), 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x2FE0))->assign(*(std::wstring*)(pThis + 0x3200), 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x308C))->assign(*(std::wstring*)(pThis + 0x321C), 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x3138))->assign(*(std::wstring*)(pThis + 0x3238), 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x31E4))->assign(*(std::wstring*)(pThis + 0x3254), 0, std::wstring::npos);
+    char* pElem;
+    pElem = pThis + 0xBC0; sub_82400520(pVec, &pElem);
+    pElem = pThis + 0x60;  sub_82400520(pVec, &pElem);
+    pElem = pThis + 0x2F50; sub_82400520(pVec, &pElem);
+    pElem = pThis + 0x2FFC; sub_82400520(pVec, &pElem);
+    pElem = pThis + 0x30A8; sub_82400520(pVec, &pElem);
+    HUD_cEnforcerRating_LayoutRows_823F17C0(pThis);
+    *(float*)(pThis + 0x10) = fZero;
+    pThis[0xC] = 0;
+    return pThis;
+}
+
+// ---- retail 823EF680 / 823F0A00 / 823F0AF0 / 823F0E70 (main enforcer-rating element) ----
+extern void* Vtbl_820A7950[];
+extern void* Vtbl_820A7BEC[];
+extern void sub_823D6A58(void* pThis);                                   // retail 823D6A58
+extern void sub_823D57E0(void* pThis);                                   // retail 823D57E0
+extern void sub_823E0EE0(void* pThis);                                   // retail 823E0EE0
+extern void sub_82404190(char* pThis, unsigned pOwner0, int pFn0, unsigned pOwner1, int pFn1, float f0, float f1, std::wstring* pName); // retail 82404190 (todo)
+extern void HUDTimerInit_82403E60(char* pThis, unsigned pOwner);
+extern float g_f82BA8A8C;
+extern float g_f820EE340;
+extern char* g_p82DE25C0;
+extern unsigned char g_b82DE3FB0;
+extern int g_n82D99128;
+extern char* g_p82C43554;
+extern void HUDTimerCallback_823F0640();
+extern int* HUD_DossierUpdateInstance_823F1028();
+
+// retail 823EF680 (PROVISIONAL name): constructor of the main element; installs vtbl 820A7950, size 1056x40, the observer callback
+// (UpdateIcon_823EF820) and the faction timer at +0x870.
+char* HUD_cEnforcerRating_ConstructMain_823EF680(char* pThis)
+{
+    sub_823EF0C8(pThis, 0);
+    *(void***)pThis = Vtbl_820A7950;
+    *(float*)(pThis + 4) = 1056.0f;
+    *(float*)(pThis + 8) = 40.0f;
+    unsigned pOwner = *(unsigned*)(pThis + 0x28);
+    char* pObserver = (char*)sub_82381650(0xC, 0x33, Glob_820A7698, 0x39);
+    if (pObserver)
+    {
+        *(char**)(pObserver + 4) = pThis;
+        *(void***)pObserver = Vtbl_820A7B0C;
+        *(void**)(pObserver + 8) = (void*)HUD_cEnforcerRating_UpdateIcon_823EF820;
+    }
+    sub_82400520((char*)pOwner + 0x30, &pObserver);
+    HUD_cEnforcerRating_UpdateIcon_823EF820(pThis);
+    std::wstring sEvent(L"enforcer_rating.update"); // PROVISIONAL string assignment (retail 820A6684)
+    std::wstring sName(L"enforcerrating");           // PROVISIONAL string assignment (retail 820A6600)
+    sub_82404190(pThis + 0x870, pOwner, (int)HUDTimerCallback_823F0640, (unsigned)pThis, (int)HUD_cEnforcerRating_SetFactionFlash_823EF950, 0.0f, 0.0f, &sName);
+    return pThis;
+}
+
+// retail 823F0A00 (PROVISIONAL name): scalar deleting destructor of the main element.
+char* HUD_cEnforcerRating_DeletingDtorMain_823F0A00(char* pThis, unsigned nFlags)
+{
+    sub_823D6A58(pThis + 0x2580);
+    *(void***)(pThis + 0x2550) = Vtbl_820A7BEC;
+    DtorBodyVT7BD8((unsigned*)(pThis + 0x2574));
+    DtorBodyVT7BD8((unsigned*)(pThis + 0x256C));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)(pThis + 0x2550));
+    sub_823D57E0(pThis + 0x249C);
+    sub_823D57E0(pThis + 0x23F0);
+    sub_823E0EE0(pThis + 0x1890);
+    *(char**)(pThis + 0x1720) = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x1738);
+    sub_823E0EE0(pThis + 0xBC0);
+    sub_823E0EE0(pThis + 0x60);
+    Dtor_823D8240(pThis + 0x4C);
+    *(void***)(pThis + 0x28) = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pThis + 0x40));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)(pThis + 0x28));
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823F0AF0 (PROVISIONAL name): toggles the element on/off from the flag at +0x48.
+void HUD_cEnforcerRating_Toggle_823F0AF0(char* pThis)
+{
+    if (pThis[0x48] == 0)
+    {
+        void* pTimer = pThis + 0x2580;
+        void* pBlend = pThis + 0x2550;
+        ((void (*)(void*))(*(void***)pTimer)[8 / 4])(pTimer);
+        ((void (*)(void*))(*(void***)pBlend)[8 / 4])(pBlend);
+        HUD_cEnforcerRating_ResetText_823F0D78(pThis);
+        *(char*)(*(char**)(*(char**)((char*)*g_pp82DE40A8 + 0x6C) + 4) + 0x54F0) = 0;
+        return;
+    }
+    int* pState = HUD_DossierUpdateInstance_823F1028();
+    if (*pState > 0)
+    {
+        pState = HUD_DossierUpdateInstance_823F1028();
+        *pState = *pState - 1;
+    }
+    *(char*)(*(char**)(*(char**)((char*)*g_pp82DE40A8 + 0x6C) + 4) + 0x54F0) = 1;
+    *(float*)(pThis + 0x2548) = g_f820EE340;
+    wchar_t aBuf[40];
+    sub_82382228(aBuf, 4, L"%d", 5);
+    std::wstring sNum(aBuf);
+    std::wstring sLabel(sub_82381F28(0xAE));
+    std::wstring sText = sLabel + sNum;
+    ((std::wstring*)(pThis + 0x2480))->assign(sText, 0, std::wstring::npos);
+    pThis[0xC] = 1;
+    void* pBlend = pThis + 0x2550;
+    ((void (*)(void*))(*(void***)pBlend)[8 / 4])(pBlend);
+    HUDTimerInit_82403E60(pThis + 0x2580, (unsigned)pThis);
+}
+
+// retail 823F0E70 (PROVISIONAL name): per-tick update; sets the blend at +0x18A0 from fValue, counts down the timer at +0x2548 and refreshes the text.
+void HUD_cEnforcerRating_Update_823F0E70(char* pThis, float fValue)
+{
+    float fBlend = (float)((double)fValue * (double)g_f82BA8A8C + 0.4000000059604645);
+    *(float*)(pThis + 0x18A0) = fBlend;
+    unsigned nMs;
+    if (g_p82DE25C0[0xD] == 0)
+    {
+        if (g_b82DE3FB0 == 0)
+            nMs = 0x10;
+        else
+            nMs = (unsigned)g_n82D99128;
+    }
+    else
+        nMs = 0x21;
+    float fTimer = *(float*)(pThis + 0x2548) - (float)((double)(float)nMs * 0.001);
+    *(float*)(pThis + 0x2548) = fTimer;
+    if (fTimer < 0.0f)
+        fTimer = 0.0f;
+    *(float*)(pThis + 0x2548) = fTimer;
+    wchar_t aBuf[40];
+    sub_82382228(aBuf, 4, L"%d", 0);
+    std::wstring sNum(aBuf);
+    std::wstring sLabel(sub_82381F28(0xAE));
+    std::wstring sText = sLabel + sNum;
+    std::wstring sTmp;
+    sTmp.assign(sText, 0, std::wstring::npos);
+    ((std::wstring*)(pThis + 0x2480))->assign(sTmp, 0, std::wstring::npos);
+    if (0.8999999761581421 <= (double)fBlend)
+    {
+        char* pObj = g_p82C43554;
+        *(float*)(pObj + 0x148) = 1.0f;
+        *(unsigned short*)(pObj + 0x14E) = 0;
+        *(char*)(pObj + 0x14C) = 1;
+    }
+}

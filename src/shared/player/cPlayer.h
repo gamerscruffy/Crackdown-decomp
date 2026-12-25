@@ -54,8 +54,49 @@ public:
     static cPlayer* RetLocalPlayer();                    // retail 82130978 (script)
     static cPlayer* RetRemotePlayer();                   // retail 82130988 (script)
     static cPlayer* RetSecondPlayer();                   // retail 82130998 (script)
+    int Unknown82130958() const;                         // retail 82130958 (PROVISIONAL name)
+    static cPlayer* RetNearestPlayer(const float* pPos); // retail 82504188 (PROVISIONAL name)
     void* RetListEntry1Based(float fIndex) const;        // retail 825048B8 (PROVISIONAL name)
+    // cPlayer's own vtable (it starts at slot 4 of the table block 820BC3E0, behind the previous class's 4 slots). Names are
+    // PROVISIONAL (vtable offsets); non-virtual here like the rest: the base chain is unmodelled.
+    unsigned char Virtual_16C() const;   // retail 824F2DE8 (+0x16C): the byte at +0x1370
+    unsigned char Virtual_194() const;   // retail 82504AB8 (+0x194)
+    bool Virtual_198();                  // retail 82504AE8 (+0x198)
+    void Virtual_1DC();                  // retail 824F4AF8 (+0x1DC)
+    void Virtual_1E0();                  // retail 824F4B70 (+0x1E0)
+    void* Virtual_21C();                 // retail 82504090 (+0x21C)
+    void Unknown824F63B0();              // retail 824F63B0 (PROVISIONAL name)
+    bool Unknown824F4B80() const;        // retail 824F4B80 (PROVISIONAL name)
+    float Unknown82503FD8() const;       // retail 82503FD8 (PROVISIONAL name)
+    void Virtual_DC();                   // retail 824F6528 (+0xDC)
+    Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 824F65B8 (+0x44)
+    Fun_Runtime::RetVal Term();          // retail 824F6768 (+0x18)
+    void* Virtual_210();                 // retail 824F2DC8 (+0x210): address of the static block 82C62AFC
+    bool Virtual_19C();                  // retail 824F73C0 (+0x19C)
+    void Virtual_1A0();                  // retail 824F7490 (+0x1A0)
+    void Virtual_1D8();                  // retail 824F4A08 (+0x1D8)
+    void Virtual_1E4();                  // retail 824F4C38 (+0x1E4)
+    void Virtual_1E8();                  // retail 824F4CF8 (+0x1E8)
     unsigned char IsAIActive() const;                    // retail 82504938
+    // S209 (PROVISIONAL names; non-virtual here like the rest)
+    void OnDamageReceived(const sDamageReport* pReport); // retail 824F76A0 (override of cCharacterEntityIF's slot)
+    void OnStateChange(int nA, int nB, int nC);          // retail 824F4DB8 (override of cAiPlayer's 821552F8)
+    void Unknown824F5740(float* pOut);                   // retail 824F5740
+    void Unknown824F3E40(char* pVehicle);                // retail 824F3E40
+    void Unknown824F4420(char* pObj, float fScale, int nType); // retail 824F4420
+    void* Unknown824F2E98();                             // retail 824F2E98
+    static bool Unknown824F56B8(const cPlayer* pPlayer); // retail 824F56B8
+    char* Unknown824F78A8() const;                       // retail 824F78A8
+    float Unknown82503F20() const;                       // retail 82503F20
+    void Unknown82503788();                              // retail 82503788
+    void Unknown824F4918();                              // retail 824F4918
+    void Unknown824F47D0();                              // retail 824F47D0 (PROVISIONAL name)
+    void Unknown82503900(const Fun_Runtime::Mtx* pMtx);  // retail 82503900
+    void Unknown824F5010();                              // retail 824F5010
+    void Unknown824F3F98(char* pAttacker, int nArg, int nKind); // retail 824F3F98
+    void Unknown824F6B78();                              // retail 824F6B78
+    void Unknown824F59B8();                              // retail 824F59B8
+    Fun_Runtime::RetVal Unknown825034C8(bool bFlag);     // retail 825034C8
 };
 
 #endif // CPLAYER_H

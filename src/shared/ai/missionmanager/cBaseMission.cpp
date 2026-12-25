@@ -216,6 +216,24 @@ extern char Vtbl_82083E04[]; // retail 82083E04
 extern char Vtbl_82083E20[]; // retail 82083E20
 extern char Vtbl_82082440[]; // retail 82082440 (base interface at +0x1C once the IF2 part is destroyed)
 
+// retail 821F6E40: deleting destructor of the +0x1C interface (resets the vtable, calls slot 3 when initialised, frees on bit 0).
+void* sub_821F6E40(void* pThis, int flags)
+{
+    char* p = static_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p) = Vtbl_82082440;
+    if (*reinterpret_cast<int*>(p + 4) != 0)
+    {
+        reinterpret_cast<void (*)(void*)>(reinterpret_cast<void**>(Vtbl_82082440)[3])(pThis);
+        *reinterpret_cast<int*>(p + 4) = 0;
+    }
+    if (flags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
 // retail 821FFA38: dtor body. Resets the vtables to cBaseMission's, deletes every child mission, frees the child
 // vector, resets the +0x1C interface to its base vtable (calling its slot 3 when it was ever initialised), then runs
 // ~cScriptHost.
@@ -420,4 +438,22 @@ bool cBaseMission::IsA(const Fun_Runtime::cClass& testClass) const
 const cScriptTypeRegistration* cBaseMission::RetScriptTypeRegistration() const
 {
     return &ms_ScriptTypeRegistration;
+}
+
+extern float g_f820722CC; // retail 820722CC (1.0f)
+
+// retail 821E3748: vtable 82083DC8 slot 3 - copies the three floats at +0x40..+0x48 into a 4-float result (x,y,z from +0x40,+0x44,+0x48; w = 1.0f) (PROVISIONAL name)
+void cBaseMission_Slot3_821E3748(float* pOut, char* pThis)
+{
+    pOut[1] = *(float*)(pThis + 0x44);
+    pOut[2] = *(float*)(pThis + 0x48);
+    pOut[3] = g_f820722CC;
+    pOut[0] = *(float*)(pThis + 0x40);
+}
+
+// retail 821F6E28: vtable 82082440 slot 6 - calls virtual slot 1 with argument 2 (PROVISIONAL name)
+void cBaseMission_Slot6_821F6E28(void* pThis)
+{
+    typedef void (*tFn)(void*, int);
+    (*(tFn**)pThis)[1](pThis, 2);
 }

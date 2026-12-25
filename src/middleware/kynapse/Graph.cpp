@@ -216,3 +216,15 @@ void Dtor_82A30F10(void* pThis)
     }
     *(unsigned*)pThis = 0x8207CAEC;
 }
+
+extern "C" void sub_82A1AD58(void* pThis); // CGraphGeneratorBrainBase destructor body (retail 82A1AD58)
+
+// retail 82A31CC8 scalar deleting destructor (PROVISIONAL free-function form; vtable 82054850 is the one CGraphGeneratorBrain::Create stores)
+void* CGraphGeneratorBrain_DeletingDtor(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x82054850;
+    sub_82A1AD58(pThis);
+    if (nFlags & 1)
+        g_pKynapseFree(pThis);
+    return pThis;
+}

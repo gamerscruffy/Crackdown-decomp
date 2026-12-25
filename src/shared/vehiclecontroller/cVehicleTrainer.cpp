@@ -415,3 +415,36 @@ void Dtor_8259A100(void* pThisV)
     sub_82401690(pVec);
     sub_82398E60(pThis);
 }
+
+// ---- vtable 820B7F20 (object constructed by sub_824E8FF8 above) slots found by vtable scan; PROVISIONAL names ----
+extern int g_82E523F0; // retail 82E523F0
+
+// retail 824E96A0 (PROVISIONAL name; vtable 820B7F20 slot 14): when virtual 1 of the sub-object at pArg+0x34 accepts
+// g_82E523F0 and pArg has a linked object (+0x141C, stored 0x20 past its start), calls its virtual 0x48 with the object
+// linked at pThis+0x2A0.
+void sub_824E96A0(char* pThis, char* pArg)
+{
+    char* pSub = pArg + 0x34;
+    char bOk = ((char (*)(char*, int))(*(void***)pSub)[4 / 4])(pSub, g_82E523F0);
+    if (bOk != 0 && *(int*)(pArg + 0x141C) != 0 && *(int*)(pArg + 0x141C) != 0x20)
+    {
+        char* pLinked = (char*)(*(int*)(pArg + 0x141C) - 0x20);
+        char* pTarget = (char*)(*(unsigned*)(pThis + 0x2A0) - 0x20);
+        if (*(unsigned*)(pThis + 0x2A0) == 0)
+            pTarget = 0;
+        ((void (*)(char*, char*))(*(void***)pLinked)[0x120 / 4])(pLinked, pTarget);
+    }
+}
+
+// retail 824E9D88 (PROVISIONAL name; vtable 820B7F20 slot 20): calls virtual 0x19C of the linked object (+0x2A0, stored 0x20
+// past its start) and returns the result, but at least 0.5.
+float sub_824E9D88(char* pThis)
+{
+    char* pObj = (char*)(*(int*)(pThis + 0x2A0) - 0x20);
+    if (*(int*)(pThis + 0x2A0) == 0)
+        pObj = 0;
+    float f = ((float (*)(char*))(*(void***)pObj)[0x19C / 4])(pObj);
+    if (f < 0.5f)
+        f = 0.5f;
+    return f;
+}

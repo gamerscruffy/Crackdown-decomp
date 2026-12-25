@@ -124,6 +124,7 @@ extern Fun_Runtime::Vec3 g_vGenChar82DE4FD0;
 extern Fun_Runtime::Vec3 g_vGenChar82DE4FE0;
 extern Fun_Runtime::Vec3 g_vGenChar82DE4FF0;
 extern Fun_Runtime::Vec3 g_vGenChar82DE5000;
+extern Fun_Runtime::Vec3 g_vGenChar82DE5010;
 extern Fun_Runtime::Vec3 g_vGenChar82DE5020;
 extern Fun_Runtime::Vec3 g_vGenChar82DE5030;
 extern Fun_Runtime::Vec3 g_vGenChar82DE5040;

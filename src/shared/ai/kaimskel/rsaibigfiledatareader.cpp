@@ -286,3 +286,68 @@ bool rsAiBigFileDataReader_BeginRead_821634A8(char* pThis, char* pNode)
     }
     return false;
 }
+
+extern char g_Unknown82DEDB7C[]; // retail 82DEDB7C (data object)
+
+// retail 82165528: vtable 8207B4E4 slot 12 - returns the address of the data object at 82DEDB7C (PROVISIONAL name)
+void* rsaibigfiledatareader_Slot12_82165528()
+{
+    return g_Unknown82DEDB7C;
+}
+
+
+extern char g_Unknown82DEDC94[]; // retail 82DEDC94 (data object)
+
+// retail 82165780: vtable 8207B4E4 slot 26 - returns the address of the data object at 82DEDC94 (PROVISIONAL name)
+void* rsaibigfiledatareader_Slot26_82165780()
+{
+    return g_Unknown82DEDC94;
+}
+
+
+// retail 82163498: vtable 8207B4E4 slot 1 - tail-forwards to virtual slot 8 (PROVISIONAL name)
+void rsaibigfiledatareader_Slot1_82163498(char* pThis)
+{
+    typedef void (*tFn)(void*);
+    (*(tFn**)pThis)[0x20 / 4](pThis);
+}
+
+// retail 821636E0: vtable 8207B4E4 slot 5 - returns the pointer at +0x8010 (PROVISIONAL name)
+int rsaibigfiledatareader_Slot5_821636E0(char* pThis)
+{
+    return *(int*)(pThis + 0x8010);
+}
+
+// retail 821636F0: vtable 8207B4E4 slot 6 - allocates the next 8-byte entry (+0x8004 = count, max 0x1000) of the table at pThis+4,
+// stores nValue and a 1 flag (PROVISIONAL name)
+void* rsaibigfiledatareader_Slot6_821636F0(char* pThis, int nValue)
+{
+    unsigned int* pCount = (unsigned int*)(pThis + 0x8004);
+    unsigned int nIndex = *pCount;
+    unsigned int* pEntry;
+    if (nIndex == 0x1000)
+    {
+        pEntry = 0; // ORIGINAL BUG: table full writes through a null entry pointer
+    }
+    else
+    {
+        *pCount = nIndex + 1;
+        pEntry = (unsigned int*)(pThis + nIndex * 8 + 4);
+    }
+    pEntry[1] = nValue;
+    pEntry[0] = 1;
+    return pEntry;
+}
+
+// retail 82165598: vtable 8207B4E4 slot 22 - compares one table value of two objects; *pbOut = (value == -1), *pbDone = 1 (PROVISIONAL name)
+int rsaibigfiledatareader_Slot22_82165598(char* pThis, char* pA, char* pB, unsigned char* pbOut, unsigned char* pbDone)
+{
+    // arguments: r4 = pA, r5 = pB (pThis unused)
+    int nValue = 0;
+    char* pInfoB = *(char**)(*(char**)(pB + 0x20) + 0x114);
+    if (pInfoB != 0)
+        nValue = *(int*)(*(char**)(*(char**)(pA + 0x20) + 0x114) + ((*(int*)(pInfoB + 0x64) + 0x44) << 2));
+    *pbOut = (nValue + 1 == 0);
+    *pbDone = 1;
+    return 1;
+}

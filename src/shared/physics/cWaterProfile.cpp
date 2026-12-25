@@ -163,7 +163,7 @@ bool cWaterProfile::IsA(const Fun_Runtime::cClass& testClass) const
 }
 
 extern void* g_pWaterSurface_82DE4338; // retail 82DE4338
-extern float sub_825D44D0(void* pWater, const float* pPos); // retail 825D44D0 (cWater.cpp)
+extern float sub_825D44D0(void* pWater, const float* pPos, int nZone); // retail 825D44D0 (cWater.cpp; r3 unused, r5 = zone id, -1 = own wave height)
 
 // retail 82499A60 PROVISIONAL name: queries the water surface under pPos; with no water object returns a
 // fixed value (a huge negative height for types -2/-3).
@@ -174,7 +174,7 @@ float cWaterProfile::RetWaterHeight(const float* pPos, int nType)
     afPos[1] = pPos[1] - g_afUnknown82C626B0[5];
     afPos[2] = pPos[2];
     if (g_pWaterSurface_82DE4338)
-        return sub_825D44D0(g_pWaterSurface_82DE4338, afPos);
+        return sub_825D44D0(g_pWaterSurface_82DE4338, afPos, nType);
     if (nType == -2 || nType == -3)
         return -1.0e15f;
     return g_afUnknown82C626B0[4];

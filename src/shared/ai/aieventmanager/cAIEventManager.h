@@ -52,6 +52,11 @@ public:
     // retail 821E60C8 (PROVISIONAL name): reads one int for the manager's client id (+0x64) from the replay (mode 2: binary
     // reader, mode 4: parser); 0 in any other replay mode or when the stream does not match.
     int ReadReplayInt_821E60C8();
+    // retail 821E5DA0 (PROVISIONAL name): destructor body (the deleting destructor is 821E5CC8).
+    void DestroyBody_821E5DA0();
+    // retail 821E38A8 (PROVISIONAL name): address of the static data block 82DF58CC (vtable 82080D80 slot 5, between
+    // ProcessEvents_821E6488 and the script exposures).
+    void* RetStaticData_821E38A8() const;
 };
 
 // retail 82DE23A4

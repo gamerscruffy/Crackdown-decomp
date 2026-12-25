@@ -161,3 +161,187 @@ bool cWheelGroup::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cWheelGroup->IsA(testClass);
 }
+
+#include "gameobjectmanager/cNonGameBase.h"
+
+// retail 82518A50: vtable 820B57BC slot 1 - makes the wheel group's owner object (this-0x48C) the owner of pObj (PROVISIONAL name)
+void cWheelGroup_Slot1_82518A50(char* pThis, cNonGameBase* pObj)
+{
+    pObj->SetOwner((cNonGameBase*)(pThis - 0x48C));
+}
+
+// retail 82518A60: vtable 820B57BC slot 2 - clears the owner of pObj (PROVISIONAL name)
+void cWheelGroup_Slot2_82518A60(char* pThis, cNonGameBase* pObj)
+{
+    pObj->SetOwner(0);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Methods of the wheel group sub-object with vtable 820B57BC ("this" is the sub-object; +4 is its profile). The
+// profile layout is unmodeled, so fields are raw offsets. PROVISIONAL names cWheelGroup_Sub_ADDR.
+// ---------------------------------------------------------------------------------------------------------------
+
+#include "core/cBlockAllocator.h"
+extern char Vtbl_820E5958[]; // retail 820E5958
+
+// retail 8249DA38: vtable 820B57BC slot 10 - scalar deleting destructor of the sub-object: restores the base vtable 820E5958 and, when
+// asked, returns the block to the global block allocator under its id (+4) with memory type 0xB (PROVISIONAL name)
+void* cWheelGroup_Slot10_8249DA38(char* pThis, unsigned nFlags)
+{
+    *(char**)pThis = Vtbl_820E5958;
+    if (nFlags & 1)
+        g_pBlockAllocator_82D1AEE8->Free(pThis, *(unsigned short*)(pThis + 4), 0xB);
+    return pThis;
+}
+
+// retail 8249E708: calls virtual slot 0 with (0, 0) then virtual slot 2
+void cWheelGroup_Sub_8249E708(char* pThis)
+{
+    (*(void(**)(void*, int, int))(*(char**)pThis))(pThis, 0, 0);
+    (*(void(**)(void*))(*(char**)pThis + 8))(pThis);
+}
+
+// retail 8249E760: copies the tuning parameters from the profile into the sub-object (fields at -0x28..+0x30)
+void cWheelGroup_Sub_8249E760(char* pThis)
+{
+    char* pProf = *(char**)(pThis + 4);
+    *(float*)(pThis - 0x1C) = *(float*)(pProf + 0x90);
+    *(float*)(pThis - 0x28) = *(float*)(pProf + 0x84);
+    *(float*)(pThis - 0x24) = *(float*)(pProf + 0x88);
+    *(float*)(pThis - 0x20) = *(float*)(pProf + 0x8C);
+    *(float*)(pThis - 0x18) = *(float*)(pProf + 0x94);
+    *(float*)(pThis - 0x14) = *(float*)(pProf + 0x98);
+    *(float*)(pThis - 0x10) = *(float*)(pProf + 0x9C);
+    *(float*)(pThis - 0x0C) = *(float*)(pProf + 0xA0);
+    *(float*)(pThis - 0x08) = *(float*)(pProf + 0xA4);
+    *(int*)(pThis + 0x08) = *(int*)(pProf + 0xB4);
+    *(unsigned char*)(pThis + 0x0C) = *(unsigned char*)(pProf + 0xB8);
+    *(float*)(pThis + 0x10) = *(float*)(pProf + 0xBC);
+    *(float*)(pThis + 0x14) = *(float*)(pProf + 0xC0);
+    *(int*)(pThis + 0x18) = *(int*)(pProf + 0xC4);
+    *(float*)(pThis + 0x1C) = *(float*)(pProf + 0xC8);
+    *(float*)(pThis + 0x20) = *(float*)(pProf + 0xCC);
+    *(float*)(pThis + 0x24) = *(float*)(pProf + 0xD0);
+    *(float*)(pThis + 0x28) = *(float*)(pProf + 0xD4);
+    *(float*)(pThis + 0x2C) = *(float*)(pProf + 0xD8);
+    *(unsigned char*)(pThis + 0x30) = *(unsigned char*)(pProf + 0xDC);
+}
+
+// retail 8249EF80: copies the per-wheel byte and float tables (count at -8) and tuning scalars from the profile
+void cWheelGroup_Sub_8249EF80(char* pThis)
+{
+    int nCount = *(int*)(pThis - 8);
+    if (nCount > 0)
+    {
+        int i = 0;
+        int nOffset = 0;
+        do
+        {
+            (*(unsigned char**)(pThis - 0xC))[i] = (*(unsigned char**)(*(char**)(pThis + 4) + 0x40))[i];
+            i++;
+            *(float*)(*(char**)(pThis + 8) + nOffset) = *(float*)(*(char**)(*(char**)(pThis + 4) + 0x54) + nOffset);
+            nOffset += 4;
+        } while (i < *(int*)(pThis - 8));
+    }
+    char* pProf = *(char**)(pThis + 4);
+    *(float*)(pThis - 0x14) = *(float*)(pProf + 0x38);
+    *(float*)(pThis - 0x10) = *(float*)(pProf + 0x3C);
+    *(float*)(pThis + 0x14) = *(float*)(pProf + 0x60);
+    *(float*)(pThis + 0x18) = *(float*)(pProf + 0x64);
+    *(float*)(pThis + 0x1C) = *(float*)(pProf + 0x68);
+    *(float*)(pThis + 0x20) = *(float*)(pProf + 0x6C);
+    *(float*)(pThis + 0x24) = *(float*)(pProf + 0x70);
+    *(float*)(pThis + 0x28) = *(float*)(pProf + 0x74);
+    *(float*)(pThis + 0x2C) = *(float*)(pProf + 0x78);
+}
+
+// retail 8249F9B0: re-runs virtual slot 0 with the profile's +0x140/+0x134 values, clears the profile pointer, then slot 2
+void cWheelGroup_Sub_8249F9B0(char* pThis)
+{
+    char* pProf = *(char**)(pThis + 4);
+    int nA = *(int*)(pProf + 0x140);
+    int nB = *(int*)(pProf + 0x134);
+    *(int*)(pThis + 4) = 0;
+    (*(void(**)(void*, int, int))(*(char**)pThis))(pThis, nA, nB);
+    (*(void(**)(void*))(*(char**)pThis + 8))(pThis);
+}
+
+// retail 8249FA10: copies per-wheel float tables (count at -8) and tuning scalars from the profile
+void cWheelGroup_Sub_8249FA10(char* pThis)
+{
+    for (int i = 0, nOffset = 0; i < *(int*)(pThis - 8); )
+    {
+        i++;
+        *(float*)(*(char**)(pThis - 0xC) + nOffset) = *(float*)(*(char**)(*(char**)(pThis + 4) + 0x13C) + nOffset);
+        nOffset += 4;
+    }
+    for (int i = 0, nOffset = 0; i < *(int*)(pThis - 8); )
+    {
+        i++;
+        *(float*)(*(char**)(pThis - 0x18) + nOffset) = *(float*)(*(char**)(*(char**)(pThis + 4) + 0x130) + nOffset);
+        *(float*)(pThis + 0x14 + nOffset) = *(float*)(*(char**)(pThis + 4) + 0x15C + nOffset);
+        nOffset += 4;
+    }
+    char* pProf = *(char**)(pThis + 4);
+    *(float*)(pThis - 0x24) = *(float*)(pProf + 0x124);
+    *(float*)(pThis - 0x20) = *(float*)(pProf + 0x128);
+    *(float*)(pThis - 0x1C) = *(float*)(pProf + 0x12C);
+    *(int*)(pThis + 0x08) = *(int*)(pProf + 0x150);
+    *(float*)(pThis + 0x0C) = *(float*)(pProf + 0x154);
+    *(float*)(pThis + 0x10) = *(float*)(pProf + 0x158);
+    *(float*)(pThis + 0x2C) = *(float*)(pProf + 0x174);
+    *(float*)(pThis + 0x30) = *(float*)(pProf + 0x178);
+    *(float*)(pThis + 0x34) = *(float*)(pProf + 0x17C);
+    *(unsigned char*)(pThis + 0x38) = *(unsigned char*)(pProf + 0x180);
+}
+
+extern void sub_8294EAC8(void* pArray, int nCapacity, int nElementSize); // retail 8294EAC8 (hkArray grow)
+extern float g_Unknown82C626B0[]; // retail 82C626B0
+
+// retail 8249EDE0: resizes the per-wheel byte array (this-0xC) and float array (this+8) to nCount entries; new floats
+// are filled with the default at 82C626B0+0x14
+void cWheelGroup_Sub_8249EDE0(char* pThis, int nCount)
+{
+    char* pBytes = pThis - 0xC;
+    int nCap = *(unsigned*)(pBytes + 8) & 0x3FFFFFFF;
+    if (nCap < nCount)
+    {
+        int nNew = nCap * 2;
+        if (!(nCount < nNew))
+            nNew = nCount;
+        sub_8294EAC8(pBytes, nNew, 1);
+    }
+    *(int*)(pBytes + 4) = nCount;
+
+    char* pFloats = pThis + 8;
+    int nOld = *(int*)(pFloats + 4);
+    if (nCount > nOld)
+    {
+        nCap = *(unsigned*)(pFloats + 8) & 0x3FFFFFFF;
+        if (nCap < nCount)
+        {
+            int nNew = nCap * 2;
+            if (!(nCount < nNew))
+                nNew = nCount;
+            sub_8294EAC8(pFloats, nNew, 4);
+        }
+        for (int i = nOld; i < nCount; i++)
+            (*(float**)pFloats)[i] = g_Unknown82C626B0[5];
+    }
+    *(int*)(pFloats + 4) = nCount;
+}
+
+// retail 8249F948 (vtable 820B57BC; PROVISIONAL name): resizes the dword array at this-0xC to nCount entries (grows to max(2*capacity, nCount) first)
+void cWheelGroup_SetCount_8249F948(char* pThis, int nCount)
+{
+    char* pArray = pThis - 0xC;
+    int nCap = *(unsigned*)(pArray + 8) & 0x3FFFFFFF;
+    if (nCap < nCount)
+    {
+        int nNew = nCap * 2;
+        if (!(nCount < nNew))
+            nNew = nCount;
+        sub_8294EAC8(pArray, nNew, 4);
+    }
+    *(int*)(pArray + 4) = nCount;
+}

@@ -13,6 +13,7 @@ public:
     cZoneEvent(eAIEventType nType, cScriptHost* pSource, cGameBase* pEntity, bool bEntered); // retail 8269EE58
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    static const char* Unknown8269EF00(); // retail 8269EF00 PROVISIONAL name: the exposed enum type name "eZoneEventSubscriptionType"
 
     // PROVISIONAL, declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;

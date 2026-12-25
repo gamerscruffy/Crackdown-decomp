@@ -735,6 +735,21 @@ unsigned char cGangInfo::RetHighestEnforcerLevel() const
     return (unsigned char)(int)fMax;
 }
 
+// retail 823CA378 (PROVISIONAL name): stores fRating, clamped to [0, 1e9] and to the word at +0x38, into the float at
+// +0x50 + nLevel*4 (the per-level floats read by RetHighestEnforcerLevel). The float argument takes the r4 slot, nLevel is r5.
+void cGangInfo::Unknown823CA378(float fRating, int nLevel)
+{
+    float fValue = (fRating >= 0.0f) ? fRating : 0.0f;
+    if (fValue - 1000000000.0f >= 0.0f)
+        fValue = 1000000000.0f;
+    float fLimit = (float)*reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x38);
+    float* pLevel = reinterpret_cast<float*>(this) + 0x14 + nLevel;
+    if (fValue > fLimit)
+        *pLevel = fLimit;
+    else
+        *pLevel = fValue;
+}
+
 // retail 823C9EB0
 bool cGangInfo::IsEnemy(const void* pObject) const
 {

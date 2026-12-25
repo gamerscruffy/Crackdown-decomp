@@ -26,7 +26,8 @@ public:
 
     // Script functions (exposure 82264620).
     static void PlaySound(int nA, int nB, float fA, int nC);                // retail 82264328 (script; clears 82D57966, tail-calls 82257E20)
-    static void TestSound(int nBank, int nCue);                              // retail 822643B0
+    static void PlayVocal(Fun_Runtime::Vec3 vecPosition, int nVocal);         // retail 82264340 (script "PlayVocal"; PROVISIONAL signature)
+    static void TestSound(int nBank, int nCue);                           // retail 822643B0
     static void TestSoundByName(const char* pBankName, const char* pCueName); // retail 82264478
     static void PlaySoundFromPosition(const char* pBankName, const char* pCueName, Fun_Runtime::Vec3 vecPosition); // retail 82264568
 };

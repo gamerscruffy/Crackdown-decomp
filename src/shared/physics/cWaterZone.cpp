@@ -271,3 +271,43 @@ bool cWaterZone::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cWaterZone->IsA(testClass);
 }
+
+// retail 824EBE98 (PROVISIONAL name; vtable 820B37C0 slot 22): tail-calls virtual 3 of the object at +0x108 with that object as this.
+void cWaterZone_Slot22_824EBE98(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x108);
+    ((void (*)(char*))(*(void***)pObj)[0xC / 4])(pObj);
+}
+
+// ---- vtable 820B378C / 820B3908 virtuals (PROVISIONAL names Slot<N>_<ADDR>) ----
+extern void sub_82981E40(void* pWorld, void* pBody); // retail 82981E40 (add body to the universe)
+
+// retail 824E9E80: vtable 820B378C slot 5 - adds the body at +0x10 to the physics world
+void cWaterZone_Slot5_824E9E80(char* pThis)
+{
+    sub_82981E40(g_pWorld82DE3EEC, *(void**)(pThis + 0x10));
+}
+
+// retail 824E9E98: vtable 820B378C slot 6 - removes the body at +0x10 from the physics world
+void cWaterZone_Slot6_824E9E98(char* pThis)
+{
+    sub_82981F68(g_pWorld82DE3EEC, *(void**)(pThis + 0x10));
+}
+
+// retail 824EB3D8: vtable 820B378C slot 7 - true when the pointer at +0x10 is set
+bool cWaterZone_Slot7_824EB3D8(char* pThis)
+{
+    return *(int*)(pThis + 0x10) != 0;
+}
+
+// retail 824EBEB0: vtable 820B3908 slot 14 - copies the owner's value at +0x100 into the out-struct, or -2 when the byte at owner+0x10C is set
+void cWaterZone_Slot14_824EBEB0(char* pThis, char* pOut)
+{
+    char* pOwner = *(char**)(pThis + 0x70);
+    if (*(unsigned char*)(pOwner + 0x10C) != 0)
+    {
+        *(int*)(pOut + 0x100) = -2;
+        return;
+    }
+    *(int*)(pOut + 0x100) = *(int*)(pOwner + 0x100);
+}

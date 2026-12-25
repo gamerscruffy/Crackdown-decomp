@@ -45,6 +45,8 @@ public:
     int Unknown82352D58() const; // retail 82352D58 PROVISIONAL name
     void Unknown82353FF8(); // retail 82353FF8 PROVISIONAL name
     void* Unknown82354060(); // retail 82354060 PROVISIONAL name
+    float Unknown82352B60(); // retail 82352B60 PROVISIONAL name: height of the box from virtual +0x268
+    void Unknown82354068(); // retail 82354068 PROVISIONAL name: stores the prototype box centre at +0x490
 };
 
 extern Fun_Runtime::cClass* g_pClass_cEquipment; // retail 8306BBFC (cEquipment.cpp) PROVISIONAL name

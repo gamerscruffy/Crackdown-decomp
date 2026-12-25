@@ -98,3 +98,59 @@ void AI_cCloseAttackAgent_ResetState_8218B5C8(char* pThis)
     int nValue = *(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
     *(float*)(pThis + 0x1F4) = (float)nValue * g_f820722D0;
 }
+
+// ---- vtable 8207D6B0 (cCloseAttackAgent ctor above) slots found by vtable scan; PROVISIONAL names ----
+extern void AI_cMoveAgent_Init_82190688(char* pThis);
+extern void sub_8218C300(char* pThis, char bFlag); // retail 8218C300
+
+// retail 8218B4F0 (PROVISIONAL name; vtable 8207D6B0 slot 8): base init, then clears the attack flags (+0x1D9/+0x1DB/+0x1F0/
+// +0x1F1/+0xE0), sets +0x1DA = 1, +0x1F8 = 0, +0x1FC = 10.0 and +0x1F4 = (game clock at gameManager+0x274 -> +0x20) * 0.001.
+void cCloseAttackAgent_Slot8_8218B4F0(char* pThis)
+{
+    AI_cMoveAgent_Init_82190688(pThis);
+    pThis[0x1D9] = 0;
+    pThis[0x1DB] = 0;
+    pThis[0x1F0] = 0;
+    *(int*)(pThis + 0xE0) = 0;
+    pThis[0x1F1] = 0;
+    pThis[0x1DA] = 1;
+    int nClock = *(int*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
+    *(float*)(pThis + 0x1F8) = 0.0f;
+    *(float*)(pThis + 0x1FC) = 10.0f;
+    *(float*)(pThis + 0x1F4) = (float)nClock * g_f820722D0;
+}
+
+// retail 8218B8C8 (PROVISIONAL name; vtable 8207D6B0 slot 10): on transition (1, 2, nNew) with nNew 3 re-applies the stored
+// +0x1DA flag, with nNew 4 or 2 clears it; then calls 8218C300 and sets +0x1DB.
+void cCloseAttackAgent_Slot10_8218B8C8(char* pThis, int nA, int nB, int nC)
+{
+    if (nA == 1 && nB == 2)
+    {
+        char bFlag;
+        if (nC == 3)
+            bFlag = pThis[0x1DA];
+        else
+        {
+            if (nC != 4 && nC != 2)
+                return;
+            bFlag = 0;
+            pThis[0x1DA] = 0;
+        }
+        sub_8218C300(pThis, bFlag);
+        pThis[0x1DB] = 1;
+    }
+}
+
+// retail 8218C970 (PROVISIONAL name; vtable 8207D6B0 slot 17): when bFlag is 0 stores it in +0x1DA and calls 8218C300(this, 0);
+// copies +0x134 of the object at +0x68 into +0xAA0 of the controller (+0x58 -> +0xC0), sets +0x9A and calls virtual 0x48.
+void cCloseAttackAgent_Slot17_8218C970(char* pThis, char bFlag)
+{
+    if (bFlag == 0)
+    {
+        pThis[0x1DA] = bFlag;
+        sub_8218C300(pThis, 0);
+    }
+    *(int*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0xAA0) = *(int*)(*(char**)(pThis + 0x68) + 0x134);
+    pThis[0x9A] = 1;
+    ((void (*)(char*, char))(*(void***)pThis)[0x48 / 4])(pThis, bFlag);
+}

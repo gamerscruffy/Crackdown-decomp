@@ -20,6 +20,7 @@ public:
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82541670
     // retail 825414F0. Builds the class descriptor on first use: class ID 1543, size 0x128.
     static Fun_Runtime::cClass* StaticCreateClass();
+    static void Unknown82541660(void** pOut); // retail 82541660 PROVISIONAL name
 
     Fun_Runtime::cString m_sUnknown100; // +0x100
     RWS::CEventId m_Msg11C;             // +0x11C
@@ -134,4 +135,12 @@ const Fun_Runtime::cClass& cExplosivesSkillProfile::RetClass() const
 bool cExplosivesSkillProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cExplosivesSkillProfile->IsA(testClass);
+}
+
+extern void* g_p_830B8B9C; // retail 830B8B9C (class-factory registration word, next to the 830B8B99 object)
+
+// retail 82541660 (PROVISIONAL name): stores the global pointer 830B8B9C through the output pointer
+void cExplosivesSkillProfile::Unknown82541660(void** pOut)
+{
+    *pOut = g_p_830B8B9C;
 }

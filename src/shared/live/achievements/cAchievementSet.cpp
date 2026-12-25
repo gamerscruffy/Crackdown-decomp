@@ -47,3 +47,10 @@ void cAchievementSet_AddCopy_8243FE70(char* pThis, char* pOther)
     *(void**)(pListener + 8) = (void*)sub_82440028;
     sub_8245A110(*(int*)(*(int*)(pThis + 0x10) - 4) + 0x7C, &ref);
 }
+
+// retail 82406F48: vtable 820ACC0C slot 3 - calls the function pointer at +8 with the value at +4 (PROVISIONAL name)
+void cAchievementSet_Slot3_82406F48(char* pThis)
+{
+    typedef void (*tFn)(void*);
+    ((tFn)*(void**)(pThis + 8))(*(void**)(pThis + 4));
+}

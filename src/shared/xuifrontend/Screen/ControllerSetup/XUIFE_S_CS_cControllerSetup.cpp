@@ -2,8 +2,17 @@
 // Owner evidence: the controller-setup screen ctor 826317F8 carries XUIFE_S_CS_cControllerSetup.cpp in its allocation asserts and is
 // the only caller of the option-row objects (82631C48/82631F58/82632230/82632468) and their handlers below.
 
+#include <stddef.h>
+#include <xtl.h>
+#include <xui.h>
 #include <string>
+#include "fundamental/Memory.h"
 
+extern char Glob_820E6928[], Glob_820E61E8[], Glob_820E691C[], Glob_820E6920[];
+extern void sub_82627528(void* pThis, int a, void* pParam, int nZero);
+extern void sub_8265D338(void* pThis, void* pParam);
+extern void sub_82695300(void* pRef);
+extern void* sub_82633480(void* pMem, int hParent, void* pScreenRef, void* pArg4);
 extern char Glob_820E6904[];  // vtables (retail addresses)
 extern char Glob_820E690C[];
 extern char Glob_820E6930[];
@@ -218,4 +227,77 @@ bool XUIFE_S_CS_cControllerSetup_IsLayoutNotDefault_82632830()
         return false;
     XL_SingletonInstance_821FA3D8();
     return true;
+}
+
+static inline void SetRefSlot(char* pSlot, char* pObj)
+{
+    sub_82695300(pSlot);
+    *(char**)(pSlot + 4) = pObj;
+    if (pObj != 0)
+        ++*(int*)(pObj + 4);
+}
+
+// retail 826317F8: PROVISIONAL name; screen constructor (virtual base at +4). Looks up the "footer" child (+0xB8), then builds the
+// button list and the invert / vibration / (82633480 row) / layout rows into the ref-counted slots at +0x88..+0xA8
+#define CS_NEW(SIZE, LINE) new ((eMemType)52, "z:\\rtw\\depts\\prog\\libraries\\shared\\xuifrontend\\Screen/ControllerSetup/XUIFE_S_CS_cControllerSetup.cpp", LINE) char[SIZE]
+void* XUIFE_S_CS_cControllerSetup_Ctor_826317F8(char* pThis, int a, char* pParam)
+{
+    char* pListSlot = pThis + 0x88;
+    char* pInvertSlot = pThis + 0x90;
+    char* pVibrationSlot = pThis + 0x98;
+    char* pLayoutSlot = pThis + 0xA0;
+    char* pRow4Slot = pThis + 0xA8;
+    char* pTabs = pThis + 0xB0;
+    HXUIOBJ hChild = 0;
+    *(void**)(pThis + 4) = Glob_820E6928;
+    *(void**)(pThis + 0xF4) = Glob_820E61E8;
+    *(int*)(pThis + 0xF8) = 0;
+    ++g_n82DE44A8;
+    sub_82627528(pThis, a, pParam, 0);
+    *(void**)pThis = Glob_820E691C;
+    *(void**)(pThis + *(int*)(*(int*)(pThis + 4) + 4) + 4) = Glob_820E6920;
+    *(void**)pListSlot = Glob_820E681C;
+    *(int*)(pListSlot + 4) = 0;
+    *(void**)pInvertSlot = Glob_820E681C;
+    *(int*)(pInvertSlot + 4) = 0;
+    *(void**)pVibrationSlot = Glob_820E681C;
+    *(int*)(pVibrationSlot + 4) = 0;
+    *(void**)pLayoutSlot = Glob_820E681C;
+    *(int*)(pLayoutSlot + 4) = 0;
+    *(void**)pRow4Slot = Glob_820E681C;
+    *(int*)(pRow4Slot + 4) = 0;
+    sub_8265D338(pTabs, pParam);
+    {
+        std::wstring sName(L"footer");
+        XuiElementGetChildById(*(HXUIOBJ*)(pParam + 4), sName.c_str(), &hChild);
+        *(void**)(pThis + 0xB8) = sub_82695410(XUIFE_SingletonInstance_82692260(), (int)hChild);
+    }
+    char* pObj = 0;
+    char* pMem = CS_NEW(0x40, 0x2D);
+    if (pMem != 0)
+        pObj = (char*)XUIFE_S_CS_cControllerSetup_ButtonList_Ctor_82632468(pMem);
+    SetRefSlot(pListSlot, pObj);
+    pObj = 0;
+    pMem = CS_NEW(0x3C, 0x2E);
+    if (pMem != 0)
+        pObj = (char*)XUIFE_S_CS_cControllerSetup_InvertRow_Ctor_82632230(pMem, *(int*)(pThis + 0x84), pListSlot, pTabs);
+    SetRefSlot(pInvertSlot, pObj);
+    pObj = 0;
+    pMem = CS_NEW(0x3C, 0x2F);
+    if (pMem != 0)
+        pObj = (char*)XUIFE_S_CS_cControllerSetup_VibrationRow_Ctor_82631C48(pMem, *(int*)(pThis + 0x84), pListSlot, pTabs);
+    SetRefSlot(pVibrationSlot, pObj);
+    pObj = 0;
+    pMem = CS_NEW(0x44, 0x30);
+    if (pMem != 0)
+        pObj = (char*)sub_82633480(pMem, *(int*)(pThis + 0x84), pListSlot, pTabs);
+    SetRefSlot(pRow4Slot, pObj);
+    pObj = 0;
+    pMem = CS_NEW(0x3C, 0x31);
+    if (pMem != 0)
+        pObj = (char*)XUIFE_S_CS_cControllerSetup_LayoutRow_Ctor_82631F58(pMem, *(int*)(pThis + 0x84), pListSlot, pTabs);
+    SetRefSlot(pLayoutSlot, pObj);
+    char* pVt = (char*)(*(int*)(pThis + 0x8C) + 8);
+    (*(void (**)(void*))(**(int**)pVt))(pVt);
+    return pThis;
 }

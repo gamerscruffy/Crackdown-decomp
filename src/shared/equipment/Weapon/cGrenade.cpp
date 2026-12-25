@@ -494,3 +494,24 @@ char* sub_82361EB0()
     }
     return g_Static_835CBA84;
 }
+
+// retail 823534E0/82353500/82353520 - PROVISIONAL names: the three slots (0, 2, 1) of the handler object that
+// sub_82361EB0 returns (vtable 8209A3EC). Each adjusts the sub-object pointer by -0x480 (null stays null) and tail-calls
+// the grenade's virtual 0x53C / 0x540 / 0x544 with the sub-object pointer as the second argument.
+void sub_823534E0(void* /*pHandler*/, char* pSub)
+{
+    char* pObj = pSub ? pSub - 0x480 : 0;
+    ((void (*)(char*, char*))(*(void***)pObj)[0x53C / 4])(pObj, pSub);
+}
+
+void sub_82353500(void* /*pHandler*/, char* pSub)
+{
+    char* pObj = pSub ? pSub - 0x480 : 0;
+    ((void (*)(char*, char*))(*(void***)pObj)[0x540 / 4])(pObj, pSub);
+}
+
+void sub_82353520(void* /*pHandler*/, char* pSub)
+{
+    char* pObj = pSub ? pSub - 0x480 : 0;
+    ((void (*)(char*, char*))(*(void***)pObj)[0x544 / 4])(pObj, pSub);
+}

@@ -22,6 +22,7 @@ class cPopulationZone : public cZone
 public:
     void Unknown826A3410(cGangInfo* pGang); // retail 826A3410 PROVISIONAL name: stores pGang in m_pGangInControl (+0x58) and, while +0x54 is unset, there too
     void Unknown826A3428(cGangInfo* pGang); // retail 826A3428 PROVISIONAL name: stores pGang at +0x54 and, while +0x58 (m_pGangInControl) is unset, there too
+    static const char* Unknown826A2A50(); // retail 826A2A50 PROVISIONAL name: the exposed enum type name "ePopTOD"
     void Unknown826A3440(int nBase); // retail 826A3440 PROVISIONAL name: stores nBase + 0x148 at +0x5C
     const char* RetName() const; // retail 826A29B0 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 826A3180

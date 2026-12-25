@@ -773,3 +773,10 @@ void Dtor_823885C8(void* pThisV)
     *(void**)(pThis + 0x100) = Vtbl_820A1B44;
     sub_82398E60(pThis);
 }
+
+// retail 8238B9E0 (PROVISIONAL name): slot 8 of the +0x100 sub-object vtable 820A0020 - stores this TU's success value
+// (8306F504) through the hidden return pointer.
+void cGameManager_Slot8_8238B9E0(int* pOut)
+{
+    *pOut = *(int*)&s_RetOK8306F504;
+}

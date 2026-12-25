@@ -50,6 +50,7 @@ public:
     float Unknown8229D390() const; // retail 8229D390 PROVISIONAL name: per-entry float (+0x118) of the 0x24-stride table
     float Unknown8229D3D8() const; // retail 8229D3D8 PROVISIONAL name: per-entry float (+0x11C) of the 0x24-stride table
     float Unknown8229D420() const; // retail 8229D420 PROVISIONAL name: per-entry float (+0x120) of the 0x24-stride table
+    void Unknown8229D468(int nIdx); // retail 8229D468 PROVISIONAL name: stores nIdx at +0x2360 then tail-calls virtual 0x4B4 (entry +0x100) or 0x4B0(-1)
 };
 
 // retail 82298F70 (no .pdata)
@@ -469,6 +470,31 @@ float cCwCharacter::Unknown8229D420() const
     if (pTable == 0)
         pTable = *reinterpret_cast<const char* const*>(*reinterpret_cast<const char* const*>(p + 0x1354) + 0x240);
     return *reinterpret_cast<const float*>(pTable + nIdx * 0x24 + 0x120);
+}
+
+// retail 8229D468 PROVISIONAL name: if nIdx < 0 (or no table) stores -1 at +0x2360 and tail-calls virtual 0x4B0; else stores nIdx
+// and tail-calls virtual 0x4B4 with the +0x100 field of the 0x24-stride entry.
+void cCwCharacter::Unknown8229D468(int nIdx)
+{
+    char* p = reinterpret_cast<char*>(this);
+    typedef void (*Fn)(cCwCharacter*, int);
+    void** vt = *reinterpret_cast<void***>(p);
+    if (nIdx < 0)
+    {
+        *reinterpret_cast<int*>(p + 0x2360) = -1;
+        return reinterpret_cast<void (*)(cCwCharacter*)>(vt[0x4b0 / 4])(this);
+    }
+    char* pTable = *reinterpret_cast<char**>(p + 0x2380);
+    *reinterpret_cast<int*>(p + 0x2360) = nIdx;
+    char* pT = pTable ? pTable : *reinterpret_cast<char**>(*reinterpret_cast<char**>(p + 0x1354) + 0x240);
+    if (pT == 0)
+    {
+        *reinterpret_cast<int*>(p + 0x2360) = -1;
+        return reinterpret_cast<void (*)(cCwCharacter*)>(vt[0x4b0 / 4])(this);
+    }
+    if (pTable == 0)
+        pTable = *reinterpret_cast<char**>(*reinterpret_cast<char**>(p + 0x1354) + 0x240);
+    reinterpret_cast<Fn>(vt[0x4b4 / 4])(this, *reinterpret_cast<int*>(pTable + nIdx * 0x24 + 0x100));
 }
 
 // retail 8229D500 PROVISIONAL name

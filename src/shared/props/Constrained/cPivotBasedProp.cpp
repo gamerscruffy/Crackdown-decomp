@@ -159,3 +159,19 @@ cNonGameBase* cPivotBasedProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto,
         return sub_82522C40(pMem, pProto);
     return 0;
 }
+
+// retail 82522BF0..82522BF0 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820BFFA4[]; // retail 820BFFA4
+struct sPivotBasedPropDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sPivotBasedPropDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_82522BF0() // retail 82522BF0
+{
+    static sPivotBasedPropDescriptor s_Desc((void*)Vtbl_820BFFA4);
+    return &s_Desc;
+}
+

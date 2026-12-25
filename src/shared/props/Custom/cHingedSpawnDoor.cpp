@@ -142,6 +142,13 @@ void cHingedSpawnDoor_Callback82529320(void* pThis, char* pField)
     reinterpret_cast<cAiObstacleHolder*>(pDoor + 0x8F0)->Virtual_00();
 }
 
+// retail 82529380 - PROVISIONAL name: callback taking the +0x840 field address of the door: calls the cAiObstacleHolder at +0x8F0 virtual 1 (release the AI object).
+void cHingedSpawnDoor_Callback82529380(void* pThis, char* pField)
+{
+    char* pDoor = pField ? pField - 0x840 : 0;
+    reinterpret_cast<cAiObstacleHolder*>(pDoor + 0x8F0)->Virtual_04();
+}
+
 extern void sub_82521CE0(void* pDoor); // retail 82521CE0
 
 // retail 825293A8 - PROVISIONAL name (was CallAdjustedAndVirt in HandSmall24.cpp): sibling of cHingedSpawnDoor_Callback82529320, taking the
@@ -150,6 +157,20 @@ void cHingedSpawnDoor_Callback825293A8(void* pThis, char* pField)
 {
     sub_82521CE0(pField ? pField - 0x840 : 0);
     char* pDoor = pField ? pField - 0x840 : 0;
+    reinterpret_cast<cAiObstacleHolder*>(pDoor + 0x8F0)->Virtual_00();
+}
+
+extern float g_82C62BB8[]; // retail 82C62BB8 (float constant table)
+
+// retail 8252A070 - PROVISIONAL name: callback taking the +0x840 field address of the door: virtual 0xAC(door, door+0x880), virtual 0x480(0, g_82C62BB8[4]),
+// then virtual 0 of the holder at +0x8F0 (acquire).
+void cHingedSpawnDoor_Callback8252A070(void* pThis, char* pField)
+{
+    char* pDoor = pField ? pField - 0x840 : 0;
+    typedef void (*tFn1)(void*, void*);
+    typedef void (*tFn2)(void*, int, float);
+    (*reinterpret_cast<tFn1**>(pDoor))[0xac / 4](pDoor, pDoor + 0x880);
+    (*reinterpret_cast<tFn2**>(pDoor))[0x480 / 4](pDoor, 0, g_82C62BB8[4]);
     reinterpret_cast<cAiObstacleHolder*>(pDoor + 0x8F0)->Virtual_00();
 }
 
@@ -232,3 +253,19 @@ cNonGameBase* cHingedSpawnDoor::SpawnFromPrototype(GOM::cObjectPrototype* pProto
         return sub_825297E0(pMem, pProto);
     return 0;
 }
+
+// retail 82529790..82529790 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820C2580[]; // retail 820C2580
+struct sHingedSpawnDoorDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sHingedSpawnDoorDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_82529790() // retail 82529790
+{
+    static sHingedSpawnDoorDescriptor s_Desc((void*)Vtbl_820C2580);
+    return &s_Desc;
+}
+

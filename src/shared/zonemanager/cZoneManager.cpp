@@ -33,6 +33,8 @@ class cScriptTypeRegistration;
 class cZoneManager : public cNonGameBase, public GDb::cDebugPageHandler
 {
 public:
+    void* Unknown8269EF70(); // retail 8269EF70 PROVISIONAL name: tail-calls vslot 0x3C of the object at +0x280
+    void* Unknown8269EF88(); // retail 8269EF88 PROVISIONAL name: tail-calls vslot 0x40 of the object at +0x280
     void Unknown8269ED38(unsigned char nValue); // retail 8269ED38 PROVISIONAL name: stores the byte at +0x93
     const Fun_Runtime::cClass& RetClass() const; // retail 8269ED50 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8269ED60 (non-virtual here)
@@ -252,4 +254,65 @@ const cScriptTypeRegistration* cZoneManager::RetScriptTypeRegistration() const
 void cZoneManager::Unknown8269ED38(unsigned char nValue)
 {
     *((unsigned char*)this + 0x93) = nValue;
+}
+
+extern unsigned char g_b835AA890; // retail 835AA890
+
+// retail 826A4198 (profiling pass): pBase40 is the sub-object at cZoneManager + 0x40 (0 maps to a null manager). Calls vslot 9 (+0x24) of every
+// AI trigger zone and every VOA trigger zone with the byte at 835AA890, accumulating the returned float into the double at +0x38 and bumping
+// the count at +0x4A of the manager.
+void sub_826A4198(char* pBase40)
+{
+    typedef float (*tSlot)(void*, int);
+    char* pMgr = (pBase40 - 0x40) ? pBase40 : 0;
+    int nArg = g_b835AA890;
+    char* pBegin = (char*)g_82DE44FC; // table of 0xB0-byte cAITriggerZone entries, count at +0x4C00
+    char* pEnd = pBegin + *(unsigned short*)(pBegin + 0x4C00) * 0xB0;
+    for (; pBegin != pEnd; pBegin += 0xB0)
+    {
+        float f = (*(tSlot**)pBegin)[0x24 / 4](pBegin, nArg);
+        unsigned short n = *(unsigned short*)(pMgr + 0x4A);
+        *(double*)(pMgr + 0x38) = f + *(double*)(pMgr + 0x38);
+        *(unsigned short*)(pMgr + 0x4A) = n + 1;
+    }
+    nArg = g_b835AA890;
+    char* pBegin2 = g_82DE4500; // table of 0x320-byte cVOATriggerZone entries, count at +0x6D60
+    char* pEnd2 = pBegin2 + *(unsigned short*)(pBegin2 + 0x6D60) * 0x320;
+    char* pMgr2 = (pBase40 - 0x40) ? pBase40 : 0;
+    for (; pBegin2 != pEnd2; pBegin2 += 0x320)
+    {
+        float f = (*(tSlot**)pBegin2)[0x24 / 4](pBegin2, nArg);
+        unsigned short n = *(unsigned short*)(pMgr2 + 0x4A);
+        *(double*)(pMgr2 + 0x38) = f + *(double*)(pMgr2 + 0x38);
+        *(unsigned short*)(pMgr2 + 0x4A) = n + 1;
+    }
+}
+
+extern void sub_826A51C8(void* pTable); // retail 826A51C8 (per-table pass over the 82DE44FC container)
+
+// retail 826A4120: runs sub_826A51C8 on the cAITriggerZone table, then calls vslot 8 (+0x20) of every cVOATriggerZone in the 82DE4500 table.
+void sub_826A4120()
+{
+    typedef void (*tSlot)(void*);
+    sub_826A51C8(g_82DE44FC);
+    char* pZone = g_82DE4500;
+    char* pEnd = pZone + *(unsigned short*)(pZone + 0x6D60) * 0x320;
+    for (; pZone != pEnd; pZone += 0x320)
+        (*(tSlot**)pZone)[0x20 / 4](pZone);
+}
+
+// retail 8269EF70 (PROVISIONAL name)
+void* cZoneManager::Unknown8269EF70()
+{
+    void* pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x280);
+    typedef void* (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x3C / 4](pObj);
+}
+
+// retail 8269EF88 (PROVISIONAL name)
+void* cZoneManager::Unknown8269EF88()
+{
+    void* pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x280);
+    typedef void* (*tSlot)(void*);
+    return (*reinterpret_cast<tSlot**>(pObj))[0x40 / 4](pObj);
 }

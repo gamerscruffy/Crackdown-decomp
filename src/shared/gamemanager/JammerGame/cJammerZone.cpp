@@ -122,3 +122,16 @@ void* cJammerZone_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+extern char* g_p82DE27E4; // retail 82DE27E4 (game manager; +0x304 is the game mode)
+extern void sub_8238E4A8(void* pSub); // retail 8238E4A8 (tail-called with the +0x18 sub-object adjusted to the zone)
+// retail 8238E470 (PROVISIONAL name): slot 5 of the +0x18 handler vtable 820A0A3C - when the game mode is 6 and the
+// message id matches, forwards to the zone's handler 8238E4A8 with the sub-object adjusted by -0x18.
+void cJammerZone_Slot5_8238E470(char* pSub, int* pMsgId)
+{
+    if (*(int*)(g_p82DE27E4 + 0x304) != 6)
+        return;
+    if (*pMsgId != g_831A4680)
+        return;
+    sub_8238E4A8(pSub - 0x18);
+}

@@ -369,6 +369,124 @@ void cParticleEffectManager::HandleAttributes(const RWS::CAttributePacket& attr)
     }
 }
 
+// retail 825E1860 (RuffKing's Synchronise; reads ms_pInstance instead of this, called from the crowd physics step and 82325070).
+// Retires finished buffer fences, advances the render/update buffer pointers, then merges the new instances into the live list
+// (allocating their nodes and running their first update), dropping instances whose Synchronise fails.
+extern void sub_825E5668(cParticleEffectInstance* pInstance, float fDeltaTime, Renderer::cCamera* pCamera); // retail 825E5668 (instance update)
+extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine); // operator new (file/line)
+
+void cParticleEffectManager::Synchronise()
+{
+    cParticleEffectManager* pThis = ms_pInstance;
+    if (!pThis->m_bDidUpdate)
+        return;
+    pThis->m_bDidUpdate = false;
+
+    while (pThis->m_pBufferFenceHead != 0 && pThis->m_NumBufferFences > 2 &&
+           !D3DDevice_IsFencePending(pThis->m_pBufferFenceHead->Fence))
+    {
+        ParticleBufferFence* pFence = pThis->m_pBufferFenceHead;
+        pThis->m_pBufferFenceHead = pFence->Next;
+        if (pThis->m_pBufferFenceHead == 0)
+            pThis->m_pBufferFenceTail = 0;
+        pFence->Next = pThis->m_pFreeFences;
+        pThis->m_pFreeFences = pFence;
+        --pThis->m_NumBufferFences;
+    }
+
+    if (pThis->m_RenderFence != 0 && pThis->m_pRenderBufferPtr != 0)
+    {
+        ParticleBufferFence* pFence = pThis->m_pFreeFences;
+        if (pFence == 0)
+            pFence = (ParticleBufferFence*)sub_82381650(sizeof(ParticleBufferFence), 0x2C, __FILE__, 0x528);
+        else
+            pThis->m_pFreeFences = pFence->Next;
+        pFence->Ptr = pThis->m_pRenderBufferPtr;
+        pFence->Fence = pThis->m_RenderFence;
+        pFence->Next = 0;
+        if (pThis->m_pBufferFenceTail == 0)
+            pThis->m_pBufferFenceHead = pFence;
+        else
+            pThis->m_pBufferFenceTail->Next = pFence;
+        pThis->m_pBufferFenceTail = pFence;
+        pThis->m_RenderFence = 0;
+        ++pThis->m_NumBufferFences;
+    }
+    if (pThis->m_pParticleBufferPtr != pThis->m_pUpdateBufferPtr)
+        pThis->m_pRenderBufferPtr = pThis->m_pUpdateBufferPtr;
+    pThis->m_pUpdateBufferPtr = pThis->m_pParticleBufferPtr;
+    pThis->m_bNeedScreenCapture = false;
+
+    // Live instances: drop those that no longer synchronise (the slot is refilled from the end of the list).
+    for (cParticleEffectInstance** ppInstance = pThis->m_aEffectInstances; ppInstance < pThis->m_pNextFreeEffectInstance;
+         ++ppInstance)
+    {
+        cParticleEffectInstance* pInstance = *ppInstance;
+        if (!pInstance->Synchronise())
+        {
+            --pThis->m_pNextFreeEffectInstance;
+            *ppInstance = *pThis->m_pNextFreeEffectInstance;
+            --ppInstance;
+            pThis->TerminateParticleEffect(pInstance);
+            pInstance->Release();
+        }
+        else if (pInstance->NeedsScreenCapture())
+            pThis->m_bNeedScreenCapture = true;
+    }
+
+    pThis->m_nTerminatedInstances = 0;
+    pThis->m_NumTerminatedNodeBlocks = 0;
+    pThis->m_NumReservedNodeBlocks = 0;
+
+    // New instances: those that do not need node allocation join the live list now, the rest stay queued.
+    cParticleEffectInstance** ppKeep = pThis->m_aNewEffectInstances;
+    for (cParticleEffectInstance** ppInstance = pThis->m_aNewEffectInstances; ppInstance < pThis->m_pNextNewEffectInstance;
+         ++ppInstance)
+    {
+        cParticleEffectInstance* pInstance = *ppInstance;
+        if (!pInstance->NeedNodeAlloc())
+        {
+            if (!pInstance->Synchronise())
+            {
+                pThis->TerminateParticleEffect(pInstance);
+                pInstance->Release();
+            }
+            else
+            {
+                if (pInstance->NeedsScreenCapture())
+                    pThis->m_bNeedScreenCapture = true;
+                *pThis->m_pNextFreeEffectInstance = pInstance;
+                ++pThis->m_pNextFreeEffectInstance;
+            }
+        }
+        else
+        {
+            *ppKeep = pInstance;
+            ++ppKeep;
+        }
+    }
+
+    for (cParticleEffectInstance** ppInstance = pThis->m_aNewEffectInstances; ppInstance < ppKeep; ++ppInstance)
+    {
+        cParticleEffectInstance* pInstance = *ppInstance;
+        pInstance->AllocNodes();
+        sub_825E5668(pInstance, 0.0f, pThis->m_pUpdateCamera);
+        if (!pInstance->Synchronise())
+        {
+            pThis->TerminateParticleEffect(pInstance);
+            pInstance->Release();
+        }
+        else
+        {
+            if (pInstance->NeedsScreenCapture())
+                pThis->m_bNeedScreenCapture = true;
+            *pThis->m_pNextFreeEffectInstance = pInstance;
+            ++pThis->m_pNextFreeEffectInstance;
+        }
+    }
+    pThis->m_pNextNewEffectInstance = pThis->m_aNewEffectInstances;
+}
+
 // retail 825E3AD8: makes room (terminating lower-priority instances when bUsePriority is set), then creates an instance
 // of the effect. A spawner that keeps no pointer to an attached effect leaves it on the orphan list.
 bool cParticleEffectManager::SpawnParticleEffect(int nEffectId, const Fun_Runtime::Mtx* pWorldMatrix,

@@ -1,6 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\explosionmanager\cExplosionEffect.cpp
 // Retail 82371C00..82372070 (constructor, deleting destructor, Initialise, destructor). The rest of the
-// class (823724C0, 82372830, 82372958, 82372B88, 82372130) is not decompiled yet.
+// class (823724C0, 82372830 done, 82372958, 82372B88, 82372130) is not decompiled yet.
 #include "cExplosionEffect.h"
 #include "cExplosionLevelInfo.h"
 
@@ -30,6 +30,20 @@ class cCharacter : public cGameBase
 // provisional.
 extern int g_nZero;   // retail 82C3E364
 extern float g_fZero; // retail 82C3E374
+
+// PROVISIONAL stand-in: retail's physics cBody has its cSafeDeletable base at +0x20 (82372830 tests/stores body+0x20).
+namespace PHYSICS
+{
+class cBody_ProvisionalBases
+{
+public:
+    virtual ~cBody_ProvisionalBases();
+    unsigned char m_Unknown04[0x1c];
+};
+class cBody : public cBody_ProvisionalBases, public Fun_Runtime::cSafeDeletable
+{
+};
+} // namespace PHYSICS
 
 namespace ExplosionManager
 {
@@ -97,6 +111,28 @@ void cExplosionEffect::Initialise(cGameBase* pInstigator, CHARACTER::cCharacter*
     m_bDetonating = false;
     m_nEndTime_msec = 0;
     m_bApplyDecal = bApplyDecal;
+}
+
+// retail 82372830 (no .pdata): remembers each body once, up to 255.
+void cExplosionEffect::BodyFoundCallback(PHYSICS::cBody* pBody)
+{
+    BodyList::iterator it = m_vpBodiesCollected.begin();
+    for (; it != m_vpBodiesCollected.end(); ++it)
+    {
+        if (it->m_pPtr == (pBody ? static_cast<Fun_Runtime::cSafeDeletable*>(pBody) : 0))
+        {
+            break;
+        }
+    }
+    if (it != m_vpBodiesCollected.end())
+    {
+        return;
+    }
+    if (m_vpBodiesCollected.size() >= 255)
+    {
+        return;
+    }
+    m_vpBodiesCollected.push_back(Fun_Runtime::cSafeDeletablePointer<PHYSICS::cBody>(pBody));
 }
 
 } // namespace ExplosionManager

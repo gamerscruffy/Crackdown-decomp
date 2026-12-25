@@ -21,6 +21,7 @@ public:
     void InitRace();                                                      // retail 82208908
     void UpdateRace();                                                    // retail 82208E90 PROVISIONAL name (no direct callers: virtual in retail)
 
+    void Virtual_80(); // retail 8220A198: vtable slot 32 (+0x80), PROVISIONAL name (non-virtual here: the base chain is unmodelled)
     Fun_Runtime::Vec3 RetStartingLinePosition(); // retail 82209488 (script; hidden return pointer)
     void SetMinimumAgilityLevel(int nLevel) const;                        // retail 8220BEF0 (script name)
 

@@ -7,6 +7,39 @@
 
 bool g_bUnknown82DE293C = false; // retail 82DE293C PROVISIONAL name: suspends session polling
 
+// retail 8241FA00: PROVISIONAL name; true when no start/arbitration request is outstanding
+bool XL_cSessionState_IsSettled_8241FA00(char* pThis)
+{
+    if (g_bUnknown82DE293C)
+        return true;
+    if (!*(unsigned char*)(pThis + 0x48))
+        return false;
+    return *(unsigned char*)(pThis + 0x15) == *(unsigned char*)(pThis + 0x16) &&
+           *(unsigned char*)(pThis + 0x17) == *(unsigned char*)(pThis + 0x18);
+}
+
+// retail 8241FA58: PROVISIONAL name; stores the 64-bit nonce from pSource+8 and requests arbitration
+void XL_cSessionState_RequestArbitration_8241FA58(char* pThis, char* pSource)
+{
+    *(unsigned __int64*)(pThis + 0x38) = *(unsigned __int64*)(pSource + 8);
+    *(unsigned char*)(pThis + 0x17) = 1;
+}
+
+// retail 8241FA70: PROVISIONAL name; requests session start (done at once while polling is suspended)
+void XL_cSessionState_RequestStart_8241FA70(char* pThis)
+{
+    *(unsigned char*)(pThis + 0x15) = 1;
+    if (g_bUnknown82DE293C)
+        *(unsigned char*)(pThis + 0x16) = 1;
+}
+
+// retail 8241FA90: PROVISIONAL name; clears the start and arbitration requests
+void XL_cSessionState_ClearRequests_8241FA90(char* pThis)
+{
+    *(unsigned char*)(pThis + 0x17) = 0;
+    *(unsigned char*)(pThis + 0x15) = 0;
+}
+
 // retail 8241FD20: PROVISIONAL name; registers for arbitration, growing the results buffer as asked
 void XL_cSessionState_RegisterArbitration_8241FD20(char* pThis)
 {
@@ -148,4 +181,11 @@ void XL_cSessionState_Poll_8241FAA8(char* pBase)
     }
     pThis[0x48] = 1;
     *(int*)(pThis + 0x10) = 0;
+}
+
+// retail 8241FE88: PROVISIONAL name; marks arbitration as requested and done
+void XL_cSessionState_MarkArbitrationDone_8241FE88(char* pThis)
+{
+    *(unsigned char*)(pThis + 0x18) = 1;
+    *(unsigned char*)(pThis + 0x17) = 1;
 }

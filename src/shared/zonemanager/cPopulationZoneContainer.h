@@ -8,7 +8,8 @@
 class cPopulationZoneContainer
 {
 public:
-    void sub_826A4820(cPopulationZone* pZone); // retail 826A4820
+    void sub_826A4820(cPopulationZone* pZone); // retail 826A4820 (add zone to the 20x20 grid cells it overlaps)
+    void sub_826A4B58(cPopulationZone* pZone); // retail 826A4B58 (remove zone from the grid cells)
 
     // PROVISIONAL name (inlined into cPopulationZone::MakeNew).
     cPopulationZone* NewZone(sZonePoint vMin, sZonePoint vMax)

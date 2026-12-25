@@ -219,6 +219,13 @@ bool cPhysicsUniverse::IsA(const Fun_Runtime::cClass& testClass) const
 
 #include "fundamental/cString.h"
 #include "core/cBlockAllocator.h"
+#include "fundamental/Memory.h"
+
+// retail 8248D4B8 PROVISIONAL name: allocation helper (size, alignment) -> FunMalloc(type 4, no ctor) tagged with this file, line 0x21E.
+void* sub_8248D4B8(unsigned int nSize, unsigned int nAlign)
+{
+    return Fun_Runtime::FunMalloc(nSize, nAlign, (eMemType)4, false, Fun_Runtime::eMemCtorType_None, __FILE__, 0x21E);
+}
 
 // retail 8248DDB8: cPhysicsUniverse destructor body (called by DeletingDtor_8248DD50; vtable 820B4D38 slot 0). Resets the vtables, unhooks three handlers on the +0x18
 // sub-object, builds the path "D:\pool.txt" and hands it to virtual slot 9 (+0x24) of the object at 82D1AEE8 (the same global PooledObjectDeletingDtors frees through),
@@ -251,4 +258,12 @@ void Dtor_8248DDB8(void* pThisV)
     sub_8248EF70(pThis);
     sub_8294F000(aString);
     sub_82398E60(pThis);
+}
+
+extern void sub_8248B148(void* pThis, int a2, int a3); // retail 8248B148
+
+// retail 82484580: vtable 820B4E74 slot 21 - forwards the dword at +0x18 and the argument to 8248B148 (PROVISIONAL name)
+void cPhysicsUniverse_Slot21_82484580(char* pThis, int a2)
+{
+    sub_8248B148(pThis, *(int*)(pThis + 0x18), a2);
 }

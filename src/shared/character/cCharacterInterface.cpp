@@ -192,6 +192,34 @@ void* sub_822B6850(void* pMem, const RWS::CAttributePacket& attr)
     return pMem;
 }
 
+// retail 822B6990: cCharacterInterface destructor body (resets the vtables, unlinks the list item at +0x118 when linked, then the cNonGameBase dtor).
+extern char g_vtbl_820E5958[];                       // retail 820E5958
+extern void sub_82398E60(void* pThis);               // retail 82398E60 (cNonGameBase::~cNonGameBase)
+void sub_822B6990(void* pThis)
+{
+    char* c = static_cast<char*>(pThis);
+    *reinterpret_cast<void**>(c + 0x00) = g_vtbl_8208A398;
+    *reinterpret_cast<void**>(c + 0x18) = g_vtbl_8208A534;
+    *reinterpret_cast<void**>(c + 0x20) = g_vtbl_8208A54C;
+    *reinterpret_cast<void**>(c + 0x34) = g_vtbl_8208A564;
+    *reinterpret_cast<void**>(c + 0x40) = g_vtbl_8208A56C;
+    char* pItem = c + 0x118;
+    int bLinked = *reinterpret_cast<int*>(pItem + 0xC);
+    *reinterpret_cast<void**>(pItem) = g_vtbl_8207B734;
+    if (bLinked)
+    {
+        char* pNext = *reinterpret_cast<char**>(pItem + 4);
+        char* pPrev = *reinterpret_cast<char**>(pItem + 8);
+        *reinterpret_cast<char**>(pPrev + 4) = pNext;
+        pNext = *reinterpret_cast<char**>(pItem + 4);
+        pPrev = *reinterpret_cast<char**>(pItem + 8);
+        *reinterpret_cast<char**>(pNext + 8) = pPrev;
+    }
+    *reinterpret_cast<void**>(pItem) = g_vtbl_820E5958;
+    *reinterpret_cast<void**>(c + 0x100) = g_vtbl_820E5958;
+    sub_82398E60(pThis);
+}
+
 // retail 822B6A18 (vtable +0x44)
 Fun_Runtime::RetVal cCharacterInterface::Init(GOM::cObjectPrototype* pPrototype)
 {

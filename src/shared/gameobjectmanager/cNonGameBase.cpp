@@ -36,6 +36,12 @@ void ExposeMethods_82398350(cScriptMethodTable* pTable)
 
 extern cNonGameBase* sub_823988F0(void* pMem, GOM::cObjectPrototype* pProto); // retail 823988F0 (the attribute-packet constructor, called as a plain function)
 
+// retail 823996C0 PROVISIONAL name: base implementation of vtable +0x90, reports failure (the shared RetVal 82C3E5C0).
+Fun_Runtime::RetVal cNonGameBase::Virtual_90(const Fun_Runtime::Mtx* pLocation, GOM::cObjectPrototype* pPrototype)
+{
+    return g_RetFailed82C3E5C0;
+}
+
 // retail 8239DB68 (no .pdata): constructs the object in place; null when no memory was given. The
 // prototype is handed to the attribute-packet constructor (823988F0) through the second argument.
 cNonGameBase* cNonGameBase::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
@@ -743,6 +749,25 @@ extern char Data_8306F480[]; // retail 8306F480 (default vector constant)
 const void* cNonGameBase::Unknown8213AD80() const
 {
     return Data_8306F480;
+}
+
+// retail 8213AD40 (PROVISIONAL name): squared length (vmsum3fp128, x/y/z only) of the vector returned by slot +0xBC
+float cNonGameBase::Unknown8213AD40()
+{
+    const Fun_Runtime::Vec3& v = Virtual_BC();
+    return v.X() * v.X() + v.Y() * v.Y() + v.Z() * v.Z();
+}
+
+// retail 8213ADD0 (default body shared by ~29 vtables): copies the zero vector constant 8306F480 to the output
+void cNonGameBase::Virtual_B4(Fun_Runtime::Vec3* pOut)
+{
+    *pOut = g_vZero8306F480;
+}
+
+// retail 8213AD90 (default body shared by ~29 vtables): forwards to the cScriptHost subobject's slot +0x0C
+Fun_Runtime::Vec3 cNonGameBase::Virtual_B8()
+{
+    return RetScriptPosition();
 }
 
 // retail 8213ADE8 (PROVISIONAL name): sets m_pSquad

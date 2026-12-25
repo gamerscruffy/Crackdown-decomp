@@ -22,6 +22,8 @@ public:
     {
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CNearestReachableVertexEntityInfo* Create(void* pA, void* pB, void* pC);
 
@@ -31,6 +33,12 @@ public:
 CNearestReachableVertexEntityInfo* CNearestReachableVertexEntityInfo::Create(void* pA, void* pB, void* pC)
 {
     return new CNearestReachableVertexEntityInfo(pA, pB, pC);
+}
+
+// retail 82A46FF8 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D2A53C) the Kynapse property lookups use
+const void* CNearestReachableVertexEntityInfo::GetClassKey()
+{
+    return (const void*)0x82D2A53C;
 }
 
 class CNearestSeenEntityEntityInfo : public CNearestEntityInfoBase
@@ -44,6 +52,8 @@ public:
         m_nUnknown80 = 0;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CNearestSeenEntityEntityInfo* Create(void* pA, void* pB, void* pC);
 
@@ -60,6 +70,12 @@ CNearestSeenEntityEntityInfo* CNearestSeenEntityEntityInfo::Create(void* pA, voi
     return new CNearestSeenEntityEntityInfo(pA, pB, pC);
 }
 
+// retail 82A479A8 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D2A650) the Kynapse property lookups use
+const void* CNearestSeenEntityEntityInfo::GetClassKey()
+{
+    return (const void*)0x82D2A650;
+}
+
 class CNearestVisibleEntityEntityInfo : public CNearestEntityInfoBase
 {
 public:
@@ -71,6 +87,8 @@ public:
         m_nUnknown80 = 0;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CNearestVisibleEntityEntityInfo* Create(void* pA, void* pB, void* pC);
 
@@ -87,6 +105,12 @@ CNearestVisibleEntityEntityInfo* CNearestVisibleEntityEntityInfo::Create(void* p
     return new CNearestVisibleEntityEntityInfo(pA, pB, pC);
 }
 
+// retail 82A47FF8 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D2A878) the Kynapse property lookups use
+const void* CNearestVisibleEntityEntityInfo::GetClassKey()
+{
+    return (const void*)0x82D2A878;
+}
+
 class CNearestEnemyEntityInfo : public CNearestEntityInfoBase
 {
 public:
@@ -98,6 +122,8 @@ public:
         m_nUnknown80 = 0;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CNearestEnemyEntityInfo* Create(void* pA, void* pB, void* pC);
 
@@ -114,6 +140,12 @@ CNearestEnemyEntityInfo* CNearestEnemyEntityInfo::Create(void* pA, void* pB, voi
     return new CNearestEnemyEntityInfo(pA, pB, pC);
 }
 
+// retail 82A48960 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D2ABB4) the Kynapse property lookups use
+const void* CNearestEnemyEntityInfo::GetClassKey()
+{
+    return (const void*)0x82D2ABB4;
+}
+
 class CNearestEntityEntityInfo : public CNearestEntityInfoBase
 {
 public:
@@ -124,6 +156,8 @@ public:
         m_nUnknown84 = 15;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CNearestEntityEntityInfo* Create(void* pA, void* pB, void* pC);
 
@@ -137,6 +171,12 @@ public:
 CNearestEntityEntityInfo* CNearestEntityEntityInfo::Create(void* pA, void* pB, void* pC)
 {
     return new CNearestEntityEntityInfo(pA, pB, pC);
+}
+
+// retail 82A486F0 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D2AAA0) the Kynapse property lookups use
+const void* CNearestEntityEntityInfo::GetClassKey()
+{
+    return (const void*)0x82D2AAA0;
 }
 
 // Constructor 82A482D8 (not decompiled yet).

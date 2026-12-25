@@ -108,3 +108,11 @@ bool cAudioControllerProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioControllerProfile->IsA(testClass);
 }
+
+extern int g_i_82E4C0B4; // retail 82E4C0B4
+
+// retail 8226F598: vtable 82087848 slot 5 - stores the global at 82E4C0B4 into +0 (PROVISIONAL name)
+void cAudioControllerProfile_Slot5_8226F598(int* pThis)
+{
+    *pThis = g_i_82E4C0B4;
+}

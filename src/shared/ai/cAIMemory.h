@@ -141,6 +141,15 @@ public:
         m_List.push_back(record);
     }
 
+    // retail 82173EF8 (cAIMemory<cAIDamageRecord>, out of line, called from cAiPlayer's dtor 8214ACE8): the list
+    // destructor, i.e. erase the records (821751B0, called twice), free the head node and clear _Myhead (+4).
+    __declspec(noinline) void DestroyList()
+    {
+        m_List.clear();
+        m_List.clear(); // ORIGINAL BUG: the erase helper (821751B0) runs a second time on the already empty list
+        m_List.~tList();
+    }
+
     tList m_List;           // +0x00
     unsigned m_nMaxEntries; // +0x0C
     float m_fMaxAge;        // +0x10

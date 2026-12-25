@@ -82,6 +82,8 @@ public:
     void SetAsOrphan();                          // retail 82205280
 
     bool IsTerminated() const { return (m_StatusFlags & Status_Terminated) != 0; }
+    // PROVISIONAL name: bit 5 (0x20) of the status flags; cParticleEffectManager::Synchronise turns it into m_bNeedScreenCapture.
+    bool NeedsScreenCapture() const { return (m_StatusFlags & 0x20) != 0; }
     bool NeedNodeAlloc() const { return (m_StatusFlags & Status_NeedNodeAlloc) != 0; }
     float GetPriority() const { return m_Priority; }
     const cParticleEffectResource* GetResource() const { return m_pResource; }

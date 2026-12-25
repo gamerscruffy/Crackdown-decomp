@@ -47,6 +47,8 @@ public:
         m_nUnknown04 = 0;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CConstraintShortestPath* Create();
 
@@ -57,6 +59,12 @@ public:
 CConstraintShortestPath* CConstraintShortestPath::Create()
 {
     return new CConstraintShortestPath();
+}
+
+// retail 82A24A18 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D24638) the Kynapse property lookups use
+const void* CConstraintShortestPath::GetClassKey()
+{
+    return (const void*)0x82D24638;
 }
 
 class CSphereConstraint

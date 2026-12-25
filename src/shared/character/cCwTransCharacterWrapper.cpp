@@ -89,3 +89,10 @@ const char* cCwTransCharacterWrapper::RetName() const
 {
     return "cCwTransCharacterWrapper";
 }
+
+extern int g_82E52AC8; // retail 82E52AC8
+// retail 8231A038 (PROVISIONAL name; vtable 8208DE08 slot 5): stores the global value 82E52AC8 at offset 0 of the object.
+void cCwTransCharacterWrapper_Slot5_8231A038(int* pThis)
+{
+    *pThis = g_82E52AC8;
+}

@@ -8,6 +8,8 @@
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 #include "fundamental/cString.h"
+#include "ai/aieventmanager/cZoneEvent.h"
+#include "hud/cHud.h"
 
 class cScriptTypeRegistration;
 struct sVOARawQuad { unsigned int a, b, c, d; };
@@ -33,6 +35,11 @@ public:
     sVOABoxVec Unknown826A0E18() const; // retail 826A0E18 PROVISIONAL name: returns the box vector at +0x300 with w = 1.0f
     static const char* Unknown826A0E90(); // retail 826A0E90 PROVISIONAL name: the cached class descriptor's name
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A2110 (script name)
+    sVOARawQuad Unknown826A2890() const; // retail 826A2890 PROVISIONAL name: returns the 16 bytes at +0x2F0 by value
+    float Unknown826A28B8() const; // retail 826A28B8 PROVISIONAL name: float sum of the quad at +0x2F0, the vector at +0x300 and the byte at +0x310
+    void Unknown826A2590(cGameBase* pEntity, bool bEntered); // retail 826A2590 PROVISIONAL name: runs sub_826A2220 for every object in the entity list at +0xC30, then posts an AIE_ZONE_VEHICLE zone event
+    void Unknown826A2750(bool bFlag); // retail 826A2750 PROVISIONAL name: posts HUD messages for the zone type at +0x318
+    void Unknown826A27F8(cGameBase* pEntity, bool bEntered); // retail 826A27F8 PROVISIONAL name: posts an AIE_ZONE_AIPLAYER zone event with this zone as source
 };
 
 Fun_Runtime::cClass* cVOATriggerZone::StaticCreateClass()
@@ -295,4 +302,120 @@ void cVOATriggerZone::Unknown826A0E00()
     typedef void (*tSlot)(void*);
     void* pObj = reinterpret_cast<char*>(this) + 0x40;
     (*reinterpret_cast<tSlot**>(pObj))[0x24 / 4](pObj);
+}
+
+extern void* sub_82140960(void* pPool, int nSize);   // retail 82140960 (cSmallBlockAllocator::Allocate)
+extern void sub_82140A40(void* pMgr, void* pEvent);  // retail 82140A40 (cAIEventManager::Post)
+extern char g_AIEventPool_82BACF90[];                // retail 82BACF90
+extern char* g_pAIEventMgr_82DE23A4;                 // retail 82DE23A4
+extern char Vtbl_820E7FEC[];                         // retail 820E7FEC
+extern char Vtbl_820E8058[];                         // retail 820E8058
+extern char Vtbl_8207C2F0[];                         // retail 8207C2F0
+extern cHud* g_pHud_82DE40A8;                        // retail 82DE40A8
+extern char* g_pUnknown82DE27F4;                     // retail 82DE27F4
+extern void sub_82650480(void* pArg);                // retail 82650480
+
+// retail 826A2750 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A2750(bool bFlag)
+{
+    if (bFlag)
+    {
+        int nType = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x318);
+        sHudMessage msg;
+        msg.nID = nType + 0x81;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+        nType = *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x318);
+        if (nType >= 0x1f && nType <= 0x22)
+        {
+            sHudMessage msg2;
+            msg2.nID = 0x14;
+            msg2.nParam = 0;
+            g_pHud_82DE40A8->PostMessage(msg2);
+            return;
+        }
+        if (nType == 5 && g_pUnknown82DE27F4)
+        {
+            char* pObj = *reinterpret_cast<char**>(g_pUnknown82DE27F4 + 0xA0);
+            if (pObj[0xC4] == 0)
+                sub_82650480(pObj);
+        }
+    }
+}
+
+// retail 826A27F8 (PROVISIONAL name): posts a zone event (type 93, 0x54 bytes) unless the event queue is full (0x5DC).
+void cVOATriggerZone::Unknown826A27F8(cGameBase* pEntity, bool bEntered)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = (char*)sub_82140960(g_AIEventPool_82BACF90, 0x54);
+        if (pEvt)
+        {
+            ::new (pEvt) cZoneEvent(AIE_ZONE_AIPLAYER, (cScriptHost*)this, pEntity, bEntered);
+            *(char**)(pEvt + 0x0) = Vtbl_820E7FEC;
+            *(char**)(pEvt + 0x14) = Vtbl_8207C2F0;
+            *(char**)(pEvt + 0x1C) = Vtbl_820E8058;
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
+}
+
+// retail 826A2890 (PROVISIONAL name): returns the 16 bytes at +0x2F0 by value
+sVOARawQuad cVOATriggerZone::Unknown826A2890() const
+{
+    return *reinterpret_cast<const sVOARawQuad*>(reinterpret_cast<const char*>(this) + 0x2F0);
+}
+
+// retail 826A28B8 (PROVISIONAL name): float sum of the quad at +0x2F0, the vector at +0x300 and the byte flag at +0x310
+float cVOATriggerZone::Unknown826A28B8() const
+{
+    const char* b = reinterpret_cast<const char*>(this);
+    const float* a = reinterpret_cast<const float*>(b + 0x2F0);
+    const float* v = reinterpret_cast<const float*>(b + 0x300);
+    float f = v[1] + v[0];
+    f = f + v[2];
+    f = f + a[0];
+    f = f + a[1];
+    f = f + a[2];
+    return f + (float)*(const unsigned char*)(b + 0x310);
+}
+
+extern char Vtbl_820E805C[];                                       // retail 820E805C
+extern void sub_826A2220(void* pZone, void* pObject, bool bFlag);  // retail 826A2220 (per-object zone test)
+
+// retail 826A2590 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A2590(cGameBase* pEntity, bool bEntered)
+{
+    char* pEnt = (char*)pEntity;
+    int* pList = (int*)(pEnt + 0xC30);
+    int i = 0;
+    if ((((*pList - (int)pList) - 0x10) >> 2) > 0)
+    {
+        int* pElem = (int*)(pEnt + 0xC40);
+        do
+        {
+            if (((((*pList - (int)pList) - 0x10) >> 2)) > i)
+            {
+                char* pLink = *(char**)(*pElem + 0xBC);
+                if (pLink && pLink - 0x20)
+                    sub_826A2220(this, pLink - 0x20, bEntered);
+            }
+            ++i;
+            ++pElem;
+        } while (i < (((*pList - (int)pList) - 0x10) >> 2));
+    }
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        char* pEvt = (char*)sub_82140960(g_AIEventPool_82BACF90, 0x54);
+        if (pEvt)
+        {
+            ::new (pEvt) cZoneEvent(AIE_ZONE_VEHICLE, (cScriptHost*)this, pEntity, bEntered);
+            *(char**)(pEvt + 0x0) = Vtbl_820E805C;
+            *(char**)(pEvt + 0x14) = Vtbl_8207C2F0;
+            *(char**)(pEvt + 0x1C) = Vtbl_820E8058;
+        }
+        sub_82140A40(pMgr, pEvt);
+    }
 }

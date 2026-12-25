@@ -29,3 +29,20 @@ char* AI_cChaseAgent_Construct_8218A070(char* pThis, int nOwner)
     *(float*)(pThis + 0x100) = g_f82BAB360;
     return pThis;
 }
+
+// retail 82190E58: vtable 8207D550 slot 17 - copies the int at +0x134 of the object at +0x68 into the +0xAA0 slot of the structure at +0xC0 of the object at +0x58, sets the flag at +0x9A, then continues through virtual slot 0x12 (PROVISIONAL name)
+void cChaseAgent_Slot17_82190E58(char* pThis)
+{
+    int nValue = *(int*)(*(char**)(pThis + 0x68) + 0x134);
+    *(int*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0xAA0) = nValue;
+    pThis[0x9A] = 1;
+    typedef void (*tFn)(void*);
+    (*(tFn**)pThis)[0x48 / 4](pThis);
+}
+
+// retail 82191098: vtable 8207D550 slot 14 - tail-forwards to virtual slot 0xC (PROVISIONAL name)
+void cChaseAgent_Slot14_82191098(char* pThis)
+{
+    typedef void (*tFn)(void*);
+    (*(tFn**)pThis)[0x30 / 4](pThis);
+}

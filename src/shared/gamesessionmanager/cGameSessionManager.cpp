@@ -1121,3 +1121,10 @@ bool cGameSessionManager::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cGameSessionManager->IsA(testClass);
 }
+
+// retail 823C3B88 (PROVISIONAL name): slot 6 of the manager vtable 820A4670 - stores the TU's success value (8307C00C)
+// through the hidden return pointer.
+void cGameSessionManager_Slot6_823C3B88(int* pOut)
+{
+    *pOut = g_n8307C00C;
+}

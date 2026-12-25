@@ -7,6 +7,13 @@ class c2DActivityVolume
 public:
     const Fun_Runtime::cClass& RetClass() const; // retail 821301D8 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 821301E8 (non-virtual here)
+    // PROVISIONAL names (module known; evidence: globals set by the activityvolumeradius console command).
+    bool IsWithinRadius(const float* pPos) const;      // retail 82130258
+    bool IsWithinOuterRadius(const float* pPos) const; // retail 82130298
+    float RetRadius() const;                           // retail 821302D8
+    float RetRadiusSq() const;                         // retail 821302E8
+    float RetOuterRadius() const;                      // retail 821302F8
+    float RetOuterRadiusSq() const;                    // retail 82130308
     // retail 82135D40. Builds the class descriptor on first use: class ID 67467234, size 0xA0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -40,4 +47,49 @@ const Fun_Runtime::cClass& c2DActivityVolume::RetClass() const
 bool c2DActivityVolume::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_c2DActivityVolume->IsA(testClass);
+}
+
+extern float g_fActivityVolumeRadius;        // retail 82BAAC08
+extern float g_fActivityVolumeRadiusSq;      // retail 82DE6D4C
+extern float g_fActivityVolumeOuterRadius;   // retail 82DE6D50
+extern float g_fActivityVolumeOuterRadiusSq; // retail 82DE6D54
+
+// retail 82130258 (PROVISIONAL name): squared XZ distance from the volume centre (+0x60/+0x68) within the radius
+bool c2DActivityVolume::IsWithinRadius(const float* pPos) const
+{
+    float dx = pPos[0] - *(const float*)((const char*)this + 0x60);
+    float dz = pPos[2] - *(const float*)((const char*)this + 0x68);
+    return dx * dx + dz * dz <= g_fActivityVolumeRadiusSq;
+}
+
+// retail 82130298 (PROVISIONAL name): same test against the outer radius
+bool c2DActivityVolume::IsWithinOuterRadius(const float* pPos) const
+{
+    float dx = pPos[0] - *(const float*)((const char*)this + 0x60);
+    float dz = pPos[2] - *(const float*)((const char*)this + 0x68);
+    return dx * dx + dz * dz <= g_fActivityVolumeOuterRadiusSq;
+}
+
+// retail 821302D8 (PROVISIONAL name)
+float c2DActivityVolume::RetRadius() const
+{
+    return g_fActivityVolumeRadius;
+}
+
+// retail 821302E8 (PROVISIONAL name)
+float c2DActivityVolume::RetRadiusSq() const
+{
+    return g_fActivityVolumeRadiusSq;
+}
+
+// retail 821302F8 (PROVISIONAL name)
+float c2DActivityVolume::RetOuterRadius() const
+{
+    return g_fActivityVolumeOuterRadius;
+}
+
+// retail 82130308 (PROVISIONAL name)
+float c2DActivityVolume::RetOuterRadiusSq() const
+{
+    return g_fActivityVolumeOuterRadiusSq;
 }

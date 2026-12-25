@@ -369,3 +369,40 @@ char* AI_cPedestrianWanderAgent_Construct_82196A90(char* pThis, int nOwner)
     sub_82210020(pList, 4);
     return pThis;
 }
+
+extern char g_Unknown82D2A314[]; // retail 82D2A314 (data object)
+
+// retail 82185C20: vtable 8207CB08 slot 21 - returns the address of the data object at 82D2A314 (PROVISIONAL name)
+void* cPedestrianWanderAgent_Slot21_82185C20()
+{
+    return g_Unknown82D2A314;
+}
+
+
+extern char g_Unknown82D2A200[]; // retail 82D2A200 (data object)
+
+// retail 82185D30: vtable 8207CB08 slot 7 - returns the address of the data object at 82D2A200 (PROVISIONAL name)
+void* cPedestrianWanderAgent_Slot7_82185D30()
+{
+    return g_Unknown82D2A200;
+}
+
+
+extern char g_Unknown82D2474C[]; // retail 82D2474C (data object)
+
+// retail 82185E80: vtable 8207CB08 slot 3 - returns the address of the data object at 82D2474C (PROVISIONAL name)
+void* cPedestrianWanderAgent_Slot3_82185E80()
+{
+    return g_Unknown82D2474C;
+}
+
+
+// retail 82185E40: vtable 8207CB08 slot 1 - writes the distance between the two vec3s (at +4 of each) to *pOut and returns true (PROVISIONAL name)
+int cPedestrianWanderAgent_Slot1_82185E40(void* pThis, void* pUnused, const float* pA, const float* pB, float* pOut)
+{
+    float fDx = pA[1] - pB[1];
+    float fDy = pA[2] - pB[2];
+    float fDz = pA[3] - pB[3];
+    *pOut = sqrtf(fDx * fDx + fDy * fDy + fDz * fDz);
+    return 1;
+}

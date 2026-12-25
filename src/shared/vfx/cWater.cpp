@@ -4,10 +4,14 @@
 #include "fundamental/cClass.h"
 #include "rws/attributes.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "gamerenderer/cLODClump.h"
+#include <xtl.h>
+#include <xgraphics.h>
 
 class cWater : public cNonGameBase
 {
 public:
+    cWater(const RWS::CAttributePacket& attr); // retail 825CCCC0
     const char* RetName() const; // retail 825CC300 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 825CC218 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825CC228 (non-virtual here)
@@ -45,6 +49,221 @@ RWS_REGISTERCLASS(cWater, 0x430);
 
 // retail 82B40648: cWater inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cWater_cNonGameBase(*cWater::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern void sub_827102D0(void* pThis, void* pEvent, int nFlags); // retail 827102D0
+extern void sub_825CD420(void* pThis); // retail 825CD420 (water reflect shader: d:\vfx\shader_water.fx)
+extern void sub_825CD658(void* pThis); // retail 825CD658
+extern void sub_825CF8F0(void* pThis);
+extern void sub_825CECA8(void* pThis); // retail 825CECA8
+extern void cWater_CreateTargets_825D3848(char* pThis);
+extern int g_aDeviceHolder_82D07F98[]; // retail 82D07F98
+extern unsigned int sub_826C0958(void* pDevice, int nArg1, int nArg2); // retail 826C0958
+extern void sub_82321728(void* pCmd, const wchar_t* pName, void* pHandler, void* pObj, const wchar_t* pDesc, void* pArg5, int nArg6, int nArg7); // retail 82321728 (Cmd::cConsoleCommand::Add)
+extern char g_Vtbl820D9A1C[], g_Vtbl820D9A34[], g_Vtbl820D9A4C[], g_Vtbl820D9A54[], g_Vtbl820D9A6C[], g_Vtbl820A1B44[];
+extern char g_Unknown82095610[];
+extern char g_Event831A4680[]; // retail 831A4680 (event id, PROVISIONAL name)
+extern unsigned int g_nUnknown831A4BD8; // retail 831A4BD8
+extern void* g_pUnknown82DE4338; // retail 82DE4338 (cWater instance)
+extern char sub_825D4038[], sub_825D4780[], sub_825D47C0[], sub_825D48A0[], sub_825D49A0[], sub_825D4A80[]; // console command handlers
+
+// retail 825CCCC0: raw-offset constructor. Clears the state words, registers the global instance, builds the shaders/FFT textures/render
+// targets while the render thread is stopped, creates four query objects (+0x138..+0x144) and registers six console commands (+0x310..+0x3F8).
+cWater::cWater(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    unsigned int* p = reinterpret_cast<unsigned int*>(this);
+    char* c = reinterpret_cast<char*>(this);
+    p[0x40] = (unsigned int)g_Vtbl820A1B44;
+    p[0x41] = 0;
+    p[0x46] = 0;
+    p[0x47] = 0;
+    p[6] = (unsigned int)g_Vtbl820D9A1C;
+    p[8] = (unsigned int)g_Vtbl820D9A34;
+    p[0xd] = (unsigned int)g_Vtbl820D9A4C;
+    p[0x10] = (unsigned int)g_Vtbl820D9A54;
+    p[0x40] = (unsigned int)g_Vtbl820D9A6C;
+    p[0x41] = 0;
+    p[0x46] = 0;
+    p[0x47] = 0;
+    c[0x14c] = 0;
+    p[0x54] = 0;
+    p[0x55] = 0;
+    p[0x5a] = 0;
+    p[0xba] = 0;
+    p[0xbb] = 0;
+    p[0xc4] = 0;
+    p[0xc7] = 0;
+    p[0xc8] = 0;
+    p[0xc5] = 0;
+    p[0xc6] = 0;
+    p[0xc9] = 0;
+    c[0x32d] = 0;
+    p[0xca] = 0;
+    p[0xce] = 0;
+    p[0xcf] = 0;
+    p[0xd2] = 0;
+    p[0xd3] = 0;
+    c[0x358] = 0;
+    c[0x359] = 0;
+    p[0xde] = 0;
+    p[0xe1] = 0;
+    p[0xe2] = 0;
+    p[0xdf] = 0;
+    p[0xe0] = 0;
+    p[0xe3] = 0;
+    c[0x395] = 0;
+    p[0xe4] = 0;
+    p[0xe6] = 0;
+    p[0xe9] = 0;
+    p[0xea] = 0;
+    p[0xe7] = 0;
+    p[0xe8] = 0;
+    p[0xeb] = 0;
+    c[0x3b5] = 0;
+    p[0xec] = 0;
+    p[0xee] = 0;
+    p[0xf1] = 0;
+    p[0xf2] = 0;
+    p[0xef] = 0;
+    p[0xf0] = 0;
+    p[0xf3] = 0;
+    c[0x3d5] = 0;
+    p[0xf4] = 0;
+    p[0xf6] = 0;
+    p[0xf9] = 0;
+    p[0xfa] = 0;
+    p[0xf7] = 0;
+    p[0xf8] = 0;
+    p[0xfb] = 0;
+    c[0x3f5] = 0;
+    p[0xfc] = 0;
+    p[0xfe] = 0;
+    p[0x101] = 0;
+    p[0x102] = 0;
+    p[0xff] = 0;
+    p[0x100] = 0;
+    p[0x103] = 0;
+    c[0x415] = 0;
+    p[0x104] = 0;
+    p[0x106] = 0xffffffff;
+    p[0x107] = 0xffffffff;
+    c[0x420] = 0;
+    c[0x148] = 0;
+    c[0x149] = 0;
+    c[0x14a] = 0;
+    c[0x14b] = 0;
+    g_pUnknown82DE4338 = this;
+    if (*(unsigned int*)g_Event831A4680 != g_nUnknown831A4BD8)
+        sub_827102D0(p + 6, g_Event831A4680, -0x8000);
+    GameRenderer::StopRenderThread();
+    sub_825CD420(this);
+    sub_825CD658(this);
+    sub_825CF8F0(this);
+    sub_825CECA8(this);
+    cWater_CreateTargets_825D3848(c);
+    void* pDevice = (void*)g_aDeviceHolder_82D07F98[1];
+    p[0x4e] = sub_826C0958(pDevice, 9, 3);
+    p[0x50] = sub_826C0958(pDevice, 9, 3);
+    p[0x4f] = sub_826C0958(pDevice, 9, 2);
+    p[0x51] = sub_826C0958(pDevice, 9, 2);
+    sub_82321728(p + 0xc4, L"water", sub_825D4038, this, L"Set water const", g_Unknown82095610, 0, 0);
+    sub_82321728(p + 0xde, L"scissorwater", sub_825D4780, this, L"scissor all water pixels", g_Unknown82095610, 0, 0);
+    sub_82321728(p + 0xe6, L"gotowater", sub_825D47C0, this, L"go to water box", g_Unknown82095610, 0, 0);
+    sub_82321728(p + 0xee, L"nextwater", sub_825D48A0, this, L"go to next water box", g_Unknown82095610, 0, 0);
+    sub_82321728(p + 0xf6, L"gotoantiwater", sub_825D49A0, this, L"go to anti-water box", g_Unknown82095610, 0, 0);
+    sub_82321728(p + 0xfe, L"nextantiwater", sub_825D4A80, this, L"go to next anti-water box", g_Unknown82095610, 0, 0);
+    GameRenderer::StartRenderThread();
+}
+
+// ---- destructor body (retail 825CD150; called by DeletingDtor_825CD0E8) ----
+// Symbol name kept so that the existing deleting destructor links against it.
+extern char g_Vtbl820D9918[];                                    // retail 820D9918
+extern void D3DResource_Release(void* pResource);                // retail 826ACD08
+extern void* g_pCommandProcessor_82DE25A4;                       // retail 82DE25A4
+extern void sub_825F2E40();                                      // retail 825F2E40 (releases a shared pair of statics)
+extern void sub_825CD888(void* pThis);                           // retail 825CD888
+extern void sub_825CEBB8(void* pThis);                           // retail 825CEBB8
+extern void sub_826C09E8(void* p);                               // retail 826C09E8
+extern void sub_827101E0(void* pHandler, void* pMsgId);          // retail 827101E0 (CEventHandler::UnlinkMsg)
+extern void sub_8231FE10(void* pProcessor, void* pCommand);      // retail 8231FE10 (cCommandProcessor::RemoveCommand)
+
+static inline void WaterFreeBlock(void* pBlock, int nCtorType)
+{
+    Fun_Runtime::cMemoryBlock block(pBlock, (Fun_Runtime::eMemCtorType)nCtorType);
+    block.Deallocate();
+}
+
+static inline void WaterVirtualDelete(void* pObj)
+{
+    (*(void (**)(void*, int))(*(char**)pObj))(pObj, 1); // vtable slot 0 (deleting destructor)
+}
+
+void Dtor_825CD150(void* pThis)
+{
+    char* c = (char*)pThis;
+    unsigned int* p = (unsigned int*)pThis;
+    *(char**)c = g_Vtbl820D9918;
+    *(char**)(c + 0x18) = g_Vtbl820D9A1C;
+    *(char**)(c + 0x20) = g_Vtbl820D9A34;
+    *(char**)(c + 0x34) = g_Vtbl820D9A4C;
+    *(char**)(c + 0x40) = g_Vtbl820D9A54;
+    *(char**)(c + 0x100) = g_Vtbl820D9A6C;
+    if (p[0xD2] != 0) WaterFreeBlock((void*)p[0xD2], 2);
+    if (p[0xD3] != 0) WaterFreeBlock((void*)p[0xD3], 2);
+    if (p[0xD4] != 0) WaterFreeBlock((void*)p[0xD4], 2);
+    if (p[0x48] != 0) WaterVirtualDelete((void*)p[0x48]);
+    if (p[0x49] != 0) WaterVirtualDelete((void*)p[0x49]);
+    if (p[0x4A] != 0) WaterVirtualDelete((void*)p[0x4A]);
+    D3DResource_Release((void*)p[0x4B]);
+    sub_825F2E40();
+    sub_825CD888(c);
+    for (int i = 0; i < 2; i++)
+    {
+        D3DResource_Release((void*)p[0x7F + i]);
+        D3DResource_Release((void*)p[0x81 + i]);
+    }
+    D3DResource_Release((void*)p[0x7C]);
+    if (p[0x56] != 0) WaterFreeBlock((void*)p[0x56], 0);
+    D3DResource_Release((void*)p[0xB9]);
+    if (p[0x7D] != 0) WaterFreeBlock((void*)p[0x7D], 1);
+    if (p[0x7E] != 0) WaterFreeBlock((void*)p[0x7E], 1);
+    D3DResource_Release((void*)p[0xB7]);
+    D3DResource_Release((void*)p[0xB8]);
+    sub_825CEBB8(c);
+    D3DResource_Release((void*)p[0xBA]);
+    p[0xBA] = 0;
+    D3DResource_Release((void*)p[0xBB]);
+    p[0xBB] = 0;
+    sub_826C09E8((void*)p[0x4E]);
+    sub_826C09E8((void*)p[0x50]);
+    sub_826C09E8((void*)p[0x4F]);
+    sub_826C09E8((void*)p[0x51]);
+    sub_827101E0(c + 0x18, g_Event831A4680);
+    g_pUnknown82DE4338 = 0;
+    if (g_pCommandProcessor_82DE25A4 != 0)
+    {
+        sub_8231FE10(g_pCommandProcessor_82DE25A4, c + 0x3F8);
+        if (g_pCommandProcessor_82DE25A4 != 0)
+        {
+            sub_8231FE10(g_pCommandProcessor_82DE25A4, c + 0x3D8);
+            if (g_pCommandProcessor_82DE25A4 != 0)
+            {
+                sub_8231FE10(g_pCommandProcessor_82DE25A4, c + 0x3B8);
+                if (g_pCommandProcessor_82DE25A4 != 0)
+                {
+                    sub_8231FE10(g_pCommandProcessor_82DE25A4, c + 0x398);
+                    if (g_pCommandProcessor_82DE25A4 != 0)
+                    {
+                        sub_8231FE10(g_pCommandProcessor_82DE25A4, c + 0x378);
+                        if (g_pCommandProcessor_82DE25A4 != 0)
+                            sub_8231FE10(g_pCommandProcessor_82DE25A4, c + 0x310);
+                    }
+                }
+            }
+        }
+    }
+    *(char**)(c + 0x100) = g_Vtbl820A1B44;
+    ((cNonGameBase*)c)->cNonGameBase::~cNonGameBase();
+}
 
 // retail 825CD9A0
 void cWater::HandleAttributes(const RWS::CAttributePacket& attr)
@@ -118,6 +337,18 @@ extern float g_fWaterNoZoneHeight_820ED6E8; // retail 820ED6E8
 extern int g_aDeviceHolder_82D07F98[];   // retail 82D07F98
 extern void* sub_826AED90(unsigned nW, unsigned nH, unsigned nFmt, int nLevels, unsigned* pExtra);
 
+// retail 825D3808 - PROVISIONAL name: companion of cWater_SetReflectionClipPlane_825D36F8: clears the device's user-clip-plane enable state and
+// flags the clip state dirty.
+void cWater_ClearReflectionClipPlane_825D3808()
+{
+    char* pDevice = (char*)g_aDeviceHolder_82D07F98[1];
+    *(int*)(pDevice + 0x2834) = 0;
+    *(unsigned*)(pDevice + 0x28C4) = *(unsigned*)(pDevice + 0x28C4) & ~0x3Fu;
+    unsigned long long* pFlags = (unsigned long long*)(pDevice + 0x10);
+    *pFlags |= 0x80ULL;
+    *pFlags |= (1ULL << 44);
+}
+
 // retail 825D3848 - PROVISIONAL name: creates the two quarter-resolution render textures stored at +0x2E8 / +0x2EC
 void cWater_CreateTargets_825D3848(char* pThis)
 {
@@ -128,6 +359,50 @@ void cWater_CreateTargets_825D3848(char* pThis)
     *(void**)(pThis + 0x2E8) = sub_826AED90(nW, nH, 0x18280186, 2, aExtra);
     aExtra[0] = ((((nW * 2 + 0x4F) / 80) * 80) * ((nH * 2 + 0xF) & ~0xFu) * 4) / 5120;
     *(void**)(pThis + 0x2EC) = sub_826AED90(nW, nH, 0x1A220197, 2, aExtra);
+}
+
+extern float g_f820722CC;      // retail 820722CC (1.0f)
+extern float g_f820722DC;      // retail 820722DC (0.0f)
+extern float g_f82BA9090;      // retail 82BA9090
+extern float g_f820ED7D4;      // retail 820ED7D4
+extern void sub_82932AF0(int nIndex, const float* pPlane); // retail 82932AF0 (D3DDevice_SetClipPlane)
+
+// retail 825D36F8 PROVISIONAL name: sets user clip plane 0 at this water's height (+0x104) for the reflection pass, using the
+// camera matrix pMatrix (row 3 y = element 13) to choose the side, then flags the device's clip state dirty.
+void cWater_SetReflectionClipPlane_825D36F8(char* pThis, const float* pMatrix)
+{
+    float fHeight = *(float*)(pThis + 0x104);
+    float aPlane[4];
+    aPlane[0] = g_f820722DC;
+    aPlane[1] = g_f82BA9090;
+    aPlane[2] = g_f820722DC;
+    aPlane[3] = fHeight;
+    float aMatrix[16];
+    memcpy(aMatrix, pMatrix, sizeof(aMatrix));
+    if (!(aMatrix[13] >= fHeight))
+    {
+        aPlane[0] = g_f820ED7D4;
+        aPlane[1] = g_f820722CC;
+        aPlane[2] = g_f820ED7D4;
+        aPlane[3] = -fHeight;
+    }
+    sub_82932AF0(0, aPlane);
+    char* pDevice = (char*)g_aDeviceHolder_82D07F98[1];
+    *(int*)(pDevice + 0x2834) = 0x1000;
+    *(unsigned*)(pDevice + 0x28C4) = (*(unsigned*)(pDevice + 0x28C4) & ~0x3Fu) | 1;
+    unsigned long long* pFlags = (unsigned long long*)(pDevice + 0x10);
+    *pFlags |= 0x80ULL;
+    *pFlags |= (1ULL << 44);
+}
+
+extern float g_f82BA7270;      // retail 82BA7270
+extern float g_f8207047C;      // retail 8207047C
+float g_fWaterScaled_83194EB0; // retail 83194EB0 PROVISIONAL name
+
+// retail 825D4018 PROVISIONAL name: stores 82BA7270 * 8207047C into the water scratch float at 83194EB0
+void cWater_StoreScaledConst_825D4018()
+{
+    g_fWaterScaled_83194EB0 = g_f82BA7270 * g_f8207047C;
 }
 
 // retail 825D4440 - PROVISIONAL name: water height for zone nZone (-2/-3 = none); slot 0x10C of the zone yields an object whose +4 and +0x48 floats are summed
@@ -160,4 +435,285 @@ const Fun_Runtime::cClass& cWater::RetClass() const
 bool cWater::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cWater->IsA(testClass);
+}
+
+// ---- shader creation / texture release (cWater.cpp allocations, line numbers from retail) ----
+extern void* sub_82381650(unsigned int nSize, unsigned int nType, const char* pFile, unsigned int nLine); // operator_new
+extern void sub_825AFEE8(void* pObj, int nId, void* pA, void* pVS, void* pPS, const char* szFile, const char* szVS,
+                         const char* szPS, const char* szDefines); // retail 825AFEE8
+extern void* sub_826B3AE8(void* pDecl); // D3DDevice_CreateVertexDeclaration
+extern void sub_825F2D00();             // retail 825F2D00
+extern char g_Vtbl820D9A78[], g_Vtbl820D9AA8[], g_Vtbl820D9AD8[];
+extern void* g_pWaterShader_82DE42FC; // PROVISIONAL names (shader object globals)
+extern void* g_pWaterShader_82DE4310;
+extern void* g_pWaterShader_82DE4314;
+
+static const char s_szWaterFile[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\vfx\\cWater.cpp";
+
+static char* WaterNewShader(char* pVtbl, void** ppGlobal, unsigned nLine, const char* szVS, const char* szPS, const char* szDefines)
+{
+    char* p = (char*)sub_82381650(0x58, 0x2c, s_szWaterFile, nLine);
+    if (!p)
+        return 0;
+    int* pI = (int*)p;
+    pI[0x2C / 4] = 0;
+    pI[0x30 / 4] = 0;
+    pI[0x34 / 4] = 0;
+    pI[0x3C / 4] = 0;
+    *ppGlobal = p;
+    pI[0x40 / 4] = 0;
+    pI[0x44 / 4] = 0;
+    pI[0x48 / 4] = 0;
+    pI[0x4C / 4] = 0;
+    pI[0x50 / 4] = 0;
+    pI[0x54 / 4] = 0;
+    *(void**)p = pVtbl;
+    sub_825AFEE8(p, (int)p / 4, p + 8, p + 0x3C, p + 0x40, "d:\\vfx\\shader_water.fx", szVS, szPS, szDefines);
+    return p;
+}
+
+// retail 825CD420 PROVISIONAL name: creates the water reflect / water / stencil shader objects (+0x120, +0x124, +0x128) and the vertex declaration (+0x12C)
+void sub_825CD420(void* pThis)
+{
+    char* c = (char*)pThis;
+    unsigned int aDecl[3];
+    *(void**)(c + 0x120) = WaterNewShader(g_Vtbl820D9A78, &g_pWaterShader_82DE42FC, 0x2F6, "vsWaterReflect", "psWaterReflect",
+                                          "FFT_WATER;FFT_NORMAL_TEXTURE;BLEND_NORMAL_MAP;REFLECT_GEOMETRY;REFLECT_SIMPLE_GEOMETRY");
+    *(void**)(c + 0x124) = WaterNewShader(g_Vtbl820D9AA8, &g_pWaterShader_82DE4310, 0x2F7, "vsWaterReflect", "psWaterReflect",
+                                          "FFT_WATER;FFT_NORMAL_TEXTURE;BLEND_NORMAL_MAP");
+    *(void**)(c + 0x128) = WaterNewShader(g_Vtbl820D9AD8, &g_pWaterShader_82DE4314, 0x2F8, "vsWaterStencil", "psWaterStencil",
+                                          "FFT_WATER;FFT_NORMAL_TEXTURE;BLEND_NORMAL_MAP");
+    // end-of-declaration element: Stream 0xFF, Offset 0, Type -1
+    aDecl[0] = 0x00FF0000;
+    aDecl[1] = 0xFFFFFFFF;
+    aDecl[2] = 0;
+    *(void**)(c + 0x12C) = sub_826B3AE8(aDecl);
+    sub_825F2D00();
+}
+
+// retail 825CD888 PROVISIONAL name: frees the water textures (+0x130, +0x134, +0x16C, then the shared block +0x30C)
+void sub_825CD888(void* pThis)
+{
+    char* c = (char*)pThis;
+    if (*(void**)(c + 0x130))
+        WaterFreeBlock(*(void**)(c + 0x130), 1);
+    if (*(void**)(c + 0x134))
+        WaterFreeBlock(*(void**)(c + 0x134), 1);
+    if (*(void**)(c + 0x16C))
+        WaterFreeBlock(*(void**)(c + 0x16C), 1);
+    if (*(void**)(c + 0x30C))
+        WaterFreeBlock(*(void**)(c + 0x30C), 0);
+}
+
+// retail 825CD658 PROVISIONAL name: creates the water render-target headers (+0x130, optional +0x134, +0x16C), allocates one contiguous
+// block (min 0x20000 B) for them into +0x30C and fixes up the header addresses.
+extern char g_bWaterSecondTarget_82DE40A2; // retail 82DE40A2
+
+void sub_825CD658(void* pThis)
+{
+    char* c = (char*)pThis;
+    unsigned int nW = (unsigned int)g_aDeviceHolder_82D07F98[0xB8 / 4] >> 2;
+    unsigned int nH = (unsigned int)g_aDeviceHolder_82D07F98[0xBC / 4] >> 2;
+    unsigned int nSize0 = 0, nSize1 = 0;
+    unsigned int nOffset;
+
+    *(void**)(c + 0x130) = sub_82381650(0x34, 0x2c, s_szWaterFile, 0x330);
+    XGSetTextureHeader(nW, nH, 1, 0, (D3DFORMAT)0x18280186, (D3DPOOL)0, 0, 0, 0, (D3DTexture*)*(void**)(c + 0x130), &nSize0, 0);
+    nOffset = nSize0;
+    if (g_bWaterSecondTarget_82DE40A2)
+    {
+        *(void**)(c + 0x134) = sub_82381650(0x34, 0x2c, s_szWaterFile, 0x341);
+        XGSetTextureHeader(nW, nH, 1, 0, (D3DFORMAT)0x18280186, (D3DPOOL)0, nOffset, 0, 0, (D3DTexture*)*(void**)(c + 0x134), &nSize0, 0);
+        nOffset = nSize0 + nOffset;
+    }
+    else
+    {
+        *(void**)(c + 0x134) = 0;
+    }
+    *(void**)(c + 0x16C) = sub_82381650(0x34, 0x2c, s_szWaterFile, 0x358);
+    XGSetTextureHeader(nW, nH, 1, 0, (D3DFORMAT)0x1a220197, (D3DPOOL)0, nOffset, 0, 0, (D3DTexture*)*(void**)(c + 0x16C), &nSize1, 0);
+    unsigned int nTotal = nSize1 + nOffset;
+    if (nTotal < 0x20000)
+        nTotal = 0x20000;
+
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(nTotal, 0x1000, (eMemType)0x2c, 0x20000404));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    *(void**)(c + 0x30C) = block.MemoryUser();
+
+    XGOffsetResourceAddress((D3DBaseTexture*)*(void**)(c + 0x130), *(void**)(c + 0x30C));
+    if (*(void**)(c + 0x134))
+        XGOffsetResourceAddress((D3DBaseTexture*)*(void**)(c + 0x134), *(void**)(c + 0x30C));
+    XGOffsetResourceAddress((D3DBaseTexture*)*(void**)(c + 0x16C), *(void**)(c + 0x30C));
+    c[0x14D] = g_bWaterSecondTarget_82DE40A2;
+}
+
+// retail 825CDC28 PROVISIONAL name: expands a box (3 axis vectors at +0x00/+0x10/+0x20 and a centre vector at +0x30, all 16-byte
+// aligned) into its 8 corners (pCorners, 16 B each) and the componentwise min / max of the corners (VMX expressed per lane).
+extern const float g_fBoxMinInit_82071A84; // retail 82071A84
+extern const float g_fBoxMaxInit_820ED660; // retail 820ED660
+
+void sub_825CDC28(const float* pBox, float* pCorners, float* pMin, float* pMax)
+{
+    for (int k = 0; k < 4; k++)
+    {
+        pMin[k] = g_fBoxMinInit_82071A84;
+        pMax[k] = g_fBoxMaxInit_820ED660;
+    }
+    for (unsigned int i = 0; i < 8; i++)
+    {
+        float v[4];
+        for (int k = 0; k < 4; k++)
+        {
+            float a = pBox[0x30 / 4 + k];
+            if ((((i >> 1) ^ i) & 1) == 0) a = a + pBox[k]; else a = a - pBox[k];
+            if ((i & 2) == 0) a = a + pBox[0x10 / 4 + k]; else a = a - pBox[0x10 / 4 + k];
+            if ((i & 4) == 0) a = a + pBox[0x20 / 4 + k]; else a = a - pBox[0x20 / 4 + k];
+            v[k] = a;
+        }
+        for (int k = 0; k < 4; k++)
+        {
+            pCorners[i * 4 + k] = v[k];
+            if (v[k] < pMin[k]) pMin[k] = v[k];
+            if (v[k] > pMax[k]) pMax[k] = v[k];
+        }
+    }
+}
+
+// retail 825CDAA8 PROVISIONAL name: clips a closed polygon (nPoints 16-byte vertices at pPoints, w lane unused for the plane test) against
+// a plane and writes the kept/intersection vertices to pOut; returns the output vertex count. The plane arrives in VMX register v1
+// in retail; modelled here as an extra pointer (4 floats). Class 1 = behind (d < -1e-6), 2 = in front (d > 1e-6), 3 = on the plane.
+extern const float g_fClipZero_820722DC; // retail 820722DC
+static inline void WaterClipEmit(float* pOut, const float* pPrev, const float* pCur, float fPrevD, const float* pPlane)
+{
+    float aDiff[4];
+    for (int k = 0; k < 4; k++)
+        aDiff[k] = pCur[k] - pPrev[k];
+    float fDen = pPlane[0] * aDiff[0] + pPlane[1] * aDiff[1] + pPlane[2] * aDiff[2];
+    float t;
+    if (fDen != g_fClipZero_820722DC)
+        t = -(fPrevD / fDen);
+    else
+        t = g_fClipZero_820722DC;
+    for (int k = 0; k < 4; k++)
+        pOut[k] = pPrev[k] + aDiff[k] * t;
+}
+
+int sub_825CDAA8(const float* pPoints, unsigned int nPoints, float* pOut, const float* pPlane)
+{
+    int nOut = 0;
+    unsigned int i = 0;
+    unsigned int nPrevClass = 0;
+    float fPrevD = 0.0f;
+    const float* pPrev = 0;
+    if (nPoints + 1 != 0)
+    {
+        do
+        {
+            const float* pCur = pPoints + (i % nPoints) * 4;
+            float fD = pPlane[0] * pCur[0] + pPlane[1] * pCur[1] + pPlane[2] * pCur[2] + pPlane[3] * 1.0f;
+            unsigned int nClass;
+            if (fD < -1e-06)
+                nClass = 1;
+            else if (fD > 1e-06)
+                nClass = 2;
+            else
+                nClass = 3;
+            if (i != 0)
+            {
+                if (nPrevClass == 2)
+                {
+                    if (nClass != 2)
+                    {
+                        WaterClipEmit(pOut, pPrev, pCur, fPrevD, pPlane);
+                        nOut++;
+                        pOut += 4;
+                    }
+                }
+                else
+                {
+                    for (int k = 0; k < 4; k++)
+                        pOut[k] = pPrev[k];
+                    nOut++;
+                    pOut += 4;
+                    if (nClass == 2)
+                    {
+                        WaterClipEmit(pOut, pPrev, pCur, fPrevD, pPlane);
+                        nOut++;
+                        pOut += 4;
+                    }
+                }
+            }
+            i++;
+            pPrev = pCur;
+            fPrevD = fD;
+            nPrevClass = nClass;
+        } while (i < nPoints + 1);
+    }
+    return nOut;
+}
+
+// retail 825D44D0 PROVISIONAL name: water surface height at pPos. nZone == -1: this water's own height (+0x104) plus two wave-texture
+// samples (bilinear, 128x128 tiled byte textures) - returns +0x110 early when pPos[1] is above the +0x108 limit; -2/-3: constant; else the zone's height.
+// pWater (r3) is unused by retail; the instance comes from the global 82DE4338.
+extern float g_aWaterWaveTable_82CFEBD8[];   // retail 82CFEBD8 (7 floats per wave: +0x14 scale, +0x18 weight)
+extern unsigned int sub_825A7068(unsigned int x, unsigned int y, unsigned int nWidth, unsigned int nTexelPitch); // XGAddress2DTiledOffset
+
+float sub_825D44D0(void* pWater, const float* pPos, int nZone)
+{
+    char* pThis = (char*)g_pUnknown82DE4338;
+    bool bOwn = false;
+    float fLimit = 0.0f, fLimitRet = 0.0f;
+    float fHeight;
+    (void)pWater;
+    if (nZone == -1)
+    {
+        fLimit = *(float*)(pThis + 0x108);
+        bOwn = true;
+        fLimitRet = *(float*)(pThis + 0x110);
+        fHeight = *(float*)(pThis + 0x104);
+    }
+    else if (nZone == -2 || nZone == -3)
+    {
+        fHeight = g_fWaterNoZoneHeight_820ED6E8;
+    }
+    else
+    {
+        char* pZone = (char*)g_pWaterZoneManager_82DE3F28->m_apZones[nZone];
+        char* pObj = ((char* (*)(void*))(*(void***)pZone)[0x10C / 4])(pZone);
+        float aVec[4];
+        memcpy(aVec, pObj + 0x40, 16);
+        fHeight = *(float*)(pObj + 4) + aVec[1];
+    }
+    if (bOwn)
+    {
+        *(int*)(pThis + 0x330) = *(int*)(pThis + 0x330) + 1;
+        if (pPos[1] > fLimit)
+            return fLimitRet;
+        *(int*)(pThis + 0x334) = *(int*)(pThis + 0x334) + 1;
+        for (int k = 0; k < 2; k++)
+        {
+            float fScale = g_aWaterWaveTable_82CFEBD8[k * 7 + 5] * 128.0f;
+            float fx = pPos[0] * fScale;
+            float fz = pPos[2] * fScale;
+            const unsigned char* pTex = (const unsigned char*)*(int*)(pThis + ((((*(unsigned int*)(pThis + 0x168) ^ 1) + 0x2B) * 2 + k) * 4));
+            float fracX = fx - (float)floor(fx);
+            float fracZ = fz - (float)floor(fz);
+            unsigned int u0 = (unsigned int)(int)fx & 0x7F;
+            unsigned int u1 = (u0 + 1) & 0x7F;
+            unsigned int v0 = (unsigned int)(int)fz & 0x7F;
+            unsigned int v1 = (v0 + 1) & 0x7F;
+            float a = (float)pTex[sub_825A7068(u0, v0, 0x80, 4) * 4];
+            float b = (float)pTex[sub_825A7068(u0, v1, 0x80, 4) * 4];
+            float c = (float)pTex[sub_825A7068(u1, v0, 0x80, 4) * 4];
+            a = (c - a) * fracX + a;
+            float d = (float)pTex[sub_825A7068(u1, v1, 0x80, 4) * 4];
+            d = (d - b) * fracX + b;
+            d = (d - a) * fracZ + a;
+            fHeight = (d * 0.003921568859f - 0.5f) * g_aWaterWaveTable_82CFEBD8[k * 7 + 6] + fHeight;
+        }
+    }
+    return fHeight;
 }

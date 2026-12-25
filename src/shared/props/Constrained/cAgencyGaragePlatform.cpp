@@ -174,3 +174,26 @@ const char* cAgencyGaragePlatform::RetName() const
 {
     return "cAgencyGaragePlatform";
 }
+
+// retail 8252FFF0..82530040 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820C4314[]; // retail 820C4314
+extern char Vtbl_820C4328[]; // retail 820C4328
+struct sAgencyGaragePlatformDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sAgencyGaragePlatformDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_8252FFF0() // retail 8252FFF0
+{
+    static sAgencyGaragePlatformDescriptor s_Desc((void*)Vtbl_820C4314);
+    return &s_Desc;
+}
+
+void* sub_82530040() // retail 82530040
+{
+    static sAgencyGaragePlatformDescriptor s_Desc((void*)Vtbl_820C4328);
+    return &s_Desc;
+}
+

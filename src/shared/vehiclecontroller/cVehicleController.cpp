@@ -172,3 +172,9 @@ float cVehicleController::Unknown82593550() const
 {
     return g_f82C63D4C[4];
 }
+
+// retail 82597BA0 PROVISIONAL name: word store at +0x114 (slot 66 of the cVehicleController vtable 820D3A20).
+void cVehicleController::Unknown82597BA0(int nValue)
+{
+    *(int*)((char*)this + 0x114) = nValue;
+}

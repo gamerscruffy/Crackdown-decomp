@@ -90,6 +90,7 @@ public:
     unsigned char IsFinaleMissionCompleted() const;  // retail 823C7F40: byte at +0xC5
     bool IsEnemy(const void* pObject) const;         // retail 823C9EB0 (script name): relationship to the gang at +0x114 of pObject is -1
     unsigned char GetAllBossesDead() const;          // retail 823CA3E0: byte at +0xC7 once the game state at 82DE27E4+0x304 is 3 or 4
+    void Unknown823CA378(float fRating, int nLevel); // retail 823CA378 PROVISIONAL name: clamped store into the float at +0x50+nLevel*4
     unsigned char RetHighestEnforcerLevel() const;   // retail 823CA510: larger of the floats at +0x50 and +0x54
     void SetUseEnforcerLevelZero(unsigned char b);   // retail 823C7F58: byte at +0x2FA0
     unsigned char Unknown823C7F38() const;          // retail 823C7F38 PROVISIONAL name: byte at +0xC4
@@ -119,7 +120,9 @@ public:
 
     unsigned char m_Unknown1C[0x64 - 0x1C];
     unsigned int m_eGang; // +0x64 PROVISIONAL name: compared with the eGangs argument of RetNearestBossInfo
-    unsigned char m_Unknown68[0x100 - 0x68];
+    unsigned char m_Unknown68[0xC8 - 0x68];
+    int m_nBossInfos; // +0xC8 PROVISIONAL name: count of registered cBossInfo (see cBossInfo 823CC8A0)
+    class cBossInfo* m_apBossInfos[(0x100 - 0xCC) / 4]; // +0xCC PROVISIONAL name
     int* m_pRelationshipEnd; // +0x100 PROVISIONAL name: end pointer of the in-place list at +0x110 (a cVectorip<int, 12>, 0x140 - 0x110 bytes)
     unsigned char m_Unknown104[0x110 - 0x104];
     int m_nRelationship[1]; // +0x110 PROVISIONAL name: indexed by the other gang's m_eGang; -1 is hostile

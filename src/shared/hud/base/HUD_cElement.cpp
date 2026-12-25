@@ -1324,3 +1324,12 @@ char* HUDTimedElementA_Assign_824080C0(char* pThis, char* pOther)
     *(char*)(pThis + 0x160) = *(char*)(pOther + 0x160);
     return pThis;
 }
+
+// retail 823E29A0 (PROVISIONAL name; vtable 820A80BC slot 29): clears byte +0xC and sets +0xE10 from the float at
+// offset 0x14 of the constant block at 82C432B0.
+extern float g_82C432B0[]; // retail 82C432B0
+void HUD_cElement_Slot29_823E29A0(char* pThis)
+{
+    pThis[0xC] = 0;
+    *(float*)(pThis + 0xE10) = g_82C432B0[0x14 / 4];
+}

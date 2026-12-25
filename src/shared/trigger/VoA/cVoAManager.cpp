@@ -5,6 +5,9 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "savegame/cLoadStream.h"
+#include "savegame/cSaveStream.h"
+#include "trigger/VoA/cVoAProfile.h"
 
 class cVoAManager
 {
@@ -160,4 +163,323 @@ void Dtor_82582BC0(void* pThis)
     *(int*)(pList + 4) = 0;
     *(void**)(p + 0x4C44) = Vtbl_820A1B44;
     Dtor_82581BF0(p);
+}
+
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern void sub_821E8BA0(void* pStr); // retail 821E8BA0 (cString clear)
+
+extern char Vtbl_820D3270[];
+extern char Vtbl_820D32FC[];
+extern void sub_8213BFF8(void* pStr, int bFree, int nZero); // retail 8213BFF8 (std::wstring::_Tidy)
+
+// retail 825864B0: vtable 820D32F0 slot 3 - scalar deleting destructor of the secondary base (PROVISIONAL name)
+void* cVoAManager_Slot3_825864B0(char* pThis, unsigned nFlags)
+{
+    *(void**)pThis = Vtbl_820D32FC;
+    sub_8213BFF8(pThis + 0x24, 1, 0);
+    *(void**)pThis = Vtbl_820D3270;
+    if (nFlags & 1)
+    {
+        char aBlock[0x40];
+        sub_82380BC0(aBlock, pThis, 1);
+        sub_82380C78(aBlock);
+    }
+    return pThis;
+}
+
+// retail 82586698: vtable 820D32F0 slot 5 - resets the manager's state words and clears the string at +0x24 (PROVISIONAL name)
+void cVoAManager_Slot5_82586698(char* pThis)
+{
+    *(float*)(pThis + 0x40) = g_f820722DC;
+    *(int*)(pThis + 0xC) = 0x110;
+    *(int*)(pThis + 0x14) = 0x15;
+    *(int*)(pThis + 0x10) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x1C) = 0;
+    *(unsigned char*)(pThis + 0x18) = 0;
+    *(unsigned char*)(pThis + 0x19) = 0;
+    sub_821E8BA0(pThis + 0x24);
+}
+
+// retail 82587E78: vtable 820D32F0 slot 17 - resets the state words at +0xC..+0x24 (PROVISIONAL name)
+void cVoAManager_Slot17_82587E78(int* pThis)
+{
+    pThis[3] = 0;
+    pThis[4] = 0;
+    pThis[5] = 0;
+    pThis[7] = 1;
+    pThis[6] = -1;
+    pThis[8] = 0x110;
+    pThis[9] = 0;
+}
+
+extern bool g_bHUDPrompts;           // retail 82BA740C
+extern void ReleaseAndReset(int p);  // retail 82589240
+extern void sub_82589188(char* pThis); // retail 82589188
+
+// retail 82588FB8: vtable 820D32F0 slot 19 - records the 8-byte event at +0x20 and, while HUD prompts are enabled, drops the
+// manager's reference counts (+0x10 / +0x14) for event type 0 or resets for type 2 (PROVISIONAL name)
+void cVoAManager_Slot19_82588FB8(char* pThis, int* pEvent)
+{
+    if (!g_bHUDPrompts)
+        return;
+    int* pStored = (int*)(pThis + 0x20);
+    pStored[0] = pEvent[0];
+    pStored[1] = pEvent[1];
+    const int nType = pEvent[0];
+    if (nType == 0)
+    {
+        if (*(int*)(pThis + 0xC) != 0 && *(int*)(pThis + 0x10) != 0)
+        {
+            if (--*(int*)(pThis + 0x10) == 0)
+                ReleaseAndReset((int)pThis);
+        }
+        if (*(int*)(pThis + 0x14) != 0)
+        {
+            if (--*(int*)(pThis + 0x14) == 0 && *(int*)(pThis + 0x18) >= 0)
+                sub_82589188(pThis);
+        }
+    }
+    else if (nType == 2)
+    {
+        ReleaseAndReset((int)pThis);
+    }
+}
+
+#define VOA_VSLOT(obj, off) ((*(void***)(obj))[(off) / 4])
+
+// retail 82581F28: vtable 820D32C4 slot 10 - writes the six keyed values of the object returned by the stream's slot 6 through
+// virtual slot 8 (this, stream, key, value); key 0 writes 1, keys 1..5 write the dwords at +0x10, +0x14, +0x18, +0x1C, +0x20
+// (PROVISIONAL name)
+void cVoAManager_Slot10_82581F28(char* pThis, char* pStream)
+{
+    typedef void (*tWrite)(void*, void*, unsigned, int);
+    char* pData = ((char* (*)(void*))VOA_VSLOT(pStream, 0x18))(pStream);
+    for (unsigned nKey = 0; nKey < 6; ++nKey)
+    {
+        int nValue = 0x110;
+        switch (nKey)
+        {
+        case 0: nValue = 1; break;
+        case 1: nValue = *(int*)(pData + 0x10); break;
+        case 2: nValue = *(int*)(pData + 0x14); break;
+        case 3: nValue = *(int*)(pData + 0x18); break;
+        case 4: nValue = *(int*)(pData + 0x1C); break;
+        case 5: nValue = *(int*)(pData + 0x20); break;
+        }
+        ((tWrite)VOA_VSLOT(pThis, 0x20))(pThis, pStream, nKey, nValue);
+    }
+}
+
+extern void sub_8258E5B0(void* pList, void* pWhere, const void* pValue); // retail 8258E5B0 (std::list<cTeam*>::_Insert)
+extern void sub_8258E4D0(void* pList, void* pWhere, const void* pValue); // retail 8258E4D0 (std::list<std::pair<cVoAManager*,int>>::_Insert)
+extern char* g_pHud_82DE40A8;                                             // retail 82DE40A8 (HUD object; list of registrations at +0xD34)
+
+// retail 82581FF8: vtable 820D32C4 slot 8 - adds the team to list nKind of table entry nTeam (six std::list<cTeam*> per 0x48-byte entry at
+// +0xC) unless it is already in it, then records (this, nTeam) in the HUD's registration list (PROVISIONAL name). nTeam 0x110 is ignored.
+void cVoAManager_Slot8_82581FF8(char* pThis, void* pTeam, int nKind, int nTeam)
+{
+    void* pValue = pTeam;
+    if (nTeam == 0x110)
+        return;
+    char* pList = pThis + (nTeam * 6 + nKind + 1) * 12;
+    int* pHead = *(int**)(pList + 4);
+    int* pNode = (int*)*pHead;
+    while (pNode != pHead && (void*)pNode[2] != pTeam)
+        pNode = (int*)*pNode;
+    if (pNode != pHead)
+        return;
+    sub_8258E5B0(pList, *(void**)(pList + 4), &pValue);
+    struct { char* pOwner; int nTeam; } entry;
+    entry.pOwner = pThis;
+    entry.nTeam = nTeam;
+    char* pHudList = g_pHud_82DE40A8 + 0xD34;
+    sub_8258E4D0(pHudList, *(void**)(pHudList + 4), &entry);
+}
+
+// retail 82582108: vtable 820D32C4 slot 9 - removes the team from list nKind of table entry nTeam, freeing each matching node
+// (PROVISIONAL name). nTeam 0x110 is ignored.
+void cVoAManager_Slot9_82582108(char* pThis, void* pTeam, int nKind, int nTeam)
+{
+    if (nTeam == 0x110)
+        return;
+    char* pList = pThis + (nTeam * 6 + nKind + 1) * 12;
+    int* pHead = *(int**)(pList + 4);
+    int* pNode = (int*)*pHead;
+    while (pNode != pHead)
+    {
+        if ((void*)pNode[2] == pTeam)
+        {
+            int* pNext = (int*)*pNode;
+            if (pNode != *(int**)(pList + 4))
+            {
+                *(int**)(pNode[1]) = pNext;
+                ((int*)*pNode)[1] = pNode[1];
+                char aBlock[0x40];
+                sub_82380BC0(aBlock, pNode, 0);
+                sub_82380C78(aBlock);
+                *(int*)(pList + 8) -= 1;
+            }
+            pNode = pNext;
+        }
+        else
+            pNode = (int*)*pNode;
+    }
+}
+
+class cTriggerComponent;
+extern cTriggerComponent* cTriggerComponent_Create_825821E8(void* pOwner, int nType); // retail 825821E8 (defined in trigger/cTriggerComponent.cpp)
+extern void sub_8258B680(void* pComponent); // retail 8258B680
+extern void sub_8258AF00(void* pComponent, int nState); // retail 8258AF00
+
+// retail 825830C8: vtable 820D32C4 slot 3 - on first call creates one trigger component per VoA profile record (0x10E), initialises it
+// from the record (+4 through component slot 7, then this slot 10), indexes it by the record's +0x2C when that is not 0x10F, sets its
+// +0x14 to 6, and registers (this, 2) and (this, 0x6A) with the HUD's list (PROVISIONAL name)
+void cVoAManager_Slot3_825830C8(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 8) != 0)
+        return;
+    char** pComp = (char**)(pThis + 0x4C48);
+    for (int i = 0; i < 0x10E; ++i)
+    {
+        char* pRecord = (char*)cVoAProfile::ms_aUnknown[i];
+        char* pNew = (char*)cTriggerComponent_Create_825821E8(pThis, *(int*)(pRecord + 8));
+        pComp[i] = pNew;
+        ((void (*)(void*, void*))VOA_VSLOT(pNew, 0x1C))(pNew, pRecord + 4);
+        ((void (*)(void*, void*))VOA_VSLOT(pThis, 0x28))(pThis, pComp[i]);
+        if (*(int*)(pRecord + 0x2C) != 0x10F)
+            ((int*)pThis)[*(int*)(pRecord + 0x2C) + 0x1420] = (int)pComp[i];
+        char* pLast = pComp[i];
+        sub_8258B680(pLast);
+        *(int*)(pLast + 0x14) = 6;
+    }
+    struct { char* pOwner; int nId; } entry;
+    entry.pOwner = pThis;
+    entry.nId = 2;
+    sub_8258E4D0(g_pHud_82DE40A8 + 0xD34, *(void**)(g_pHud_82DE40A8 + 0xD38), &entry);
+    entry.pOwner = pThis;
+    entry.nId = 0x6A;
+    sub_8258E4D0(g_pHud_82DE40A8 + 0xD34, *(void**)(g_pHud_82DE40A8 + 0xD38), &entry);
+    *(unsigned char*)(pThis + 8) = 1;
+}
+
+// retail 82584ED0: vtable 820D32C4 slot 6 - loads every component from the stream through its slot 8 (re-arming those in state 1 or 2),
+// then the manager's own words at +0x54C4, +0x54C8, +0x54F4..+0x5504, +0x5508 and +0x550C (PROVISIONAL name)
+void cVoAManager_Slot6_82584ED0(char* pThis, SaveGame::cLoadStream* pStream)
+{
+    if (*(unsigned char*)(pThis + 8) == 0)
+        return;
+    char** pComp = (char**)(pThis + 0x4C48);
+    for (int i = 0; i < 0x10E; ++i)
+    {
+        ((void (*)(void*, void*))VOA_VSLOT(pComp[i], 0x20))(pComp[i], pStream);
+        int nState = *(int*)(pComp[i] + 4);
+        if (nState == 1 || nState == 2)
+            sub_8258AF00(pComp[i], *(int*)(pComp[i] + 4));
+    }
+    int nValue = 0x10F;
+    pStream->Read(&nValue, 4);
+    *(int*)(pThis + 0x54C4) = nValue;
+    pStream->Read(pThis + 0x54C8, 4);
+    char* pWord = pThis + 0x54F4;
+    for (int i = 0; i < 5; ++i)
+    {
+        pStream->Read(pWord, 4);
+        pWord += 4;
+    }
+    pStream->Read(pThis + 0x5508, 4);
+    pStream->Read(pThis + 0x550C, 4);
+}
+
+// retail 82584FE0: vtable 820D32C4 slot 7 (save twin of slot 6, 82584ED0) - saves every component through its slot 9, then the manager's own
+// words at +0x54C4, +0x54C8, +0x54F4..+0x5504, +0x5508 and +0x550C (PROVISIONAL name)
+void cVoAManager_Slot7_82584FE0(char* pThis, SaveGame::cSaveStream* pStream)
+{
+    if (*(unsigned char*)(pThis + 8) == 0)
+        return;
+    char** pComp = (char**)(pThis + 0x4C48);
+    for (int i = 0; i < 0x10E; ++i)
+        ((void (*)(void*, void*))VOA_VSLOT(pComp[i], 0x24))(pComp[i], pStream);
+    pStream->WriteValue(*(int*)(pThis + 0x54C4));
+    pStream->WriteValue(*(int*)(pThis + 0x54C8));
+    int* pWord = (int*)(pThis + 0x54F4);
+    for (int i = 0; i < 5; ++i)
+        pStream->WriteValue(*pWord++);
+    pStream->WriteValue(*(int*)(pThis + 0x5508));
+    pStream->WriteValue(*(int*)(pThis + 0x550C));
+}
+
+extern void sub_825842E8(void* pThis);                 // retail 825842E8 (VoA state 0 start step)
+extern void sub_825841F8(void* pThis);                 // retail 825841F8 (VoA state 3 step)
+extern void sub_8256AC20(void* pThis, void* pArg);     // retail 8256AC20 (ST_cInterface entry release)
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
+extern char* ST_cInterface_Create();                   // retail 8256F128
+extern void cVoA_StartSubtitle_82584148(char* pThis);  // retail 82584148 (cVoAProfile.cpp)
+extern void sub_8258D0F0(void* pThis, void* pMsg);     // retail 8258D0F0 (cHud::PostMessage)
+extern const unsigned g_Const_82C63CE0;                // retail 82C63CE0 (subtitle countdown trigger value)
+extern unsigned short g_us82DE4080;                    // retail 82DE4080 (halfword copied to +0x5504 on finish)
+
+// retail 82583618: VoA line state machine on this[0x54D0] (PROVISIONAL name): 0 start, 1 countdown (halfword at +0x54D4) then subtitle,
+// 3 step, 4 finish (release subtitle entry, post HUD message 0x10E)
+void cVoAManager_Update_82583618(char* pThis)
+{
+    switch (*(int*)(pThis + 0x54D0))
+    {
+    case 0:
+        sub_825842E8(pThis);
+        return;
+    case 1:
+    {
+        unsigned short n = (unsigned short)(*(unsigned short*)(pThis + 0x54D4) - 1);
+        *(unsigned short*)(pThis + 0x54D4) = n;
+        if ((int)n == (int)g_Const_82C63CE0)
+        {
+            cVoA_StartSubtitle_82584148(pThis);
+            sub_825841F8(pThis);
+            return;
+        }
+        sub_82257E20(-1, 0x54, (float)*(short*)(pThis + 0x54CC), (int)(pThis + 0x54D6));
+        if (*(unsigned char*)(pThis + 0x54D6) == 1)
+            cVoA_StartSubtitle_82584148(pThis);
+        return;
+    }
+    case 3:
+        sub_825841F8(pThis);
+        return;
+    case 4:
+    {
+        int pEntry = *(int*)(pThis + 0x54EC);
+        if (pEntry != 0)
+        {
+            sub_8256AC20(ST_cInterface_Create() + 0x24, (void*)pEntry);
+            *(int*)(pThis + 0x54EC) = 0;
+        }
+        int msg[2];
+        msg[1] = 0;
+        *(int*)(pThis + 0x54D0) = 0;
+        *(int*)(pThis + 0x5504) = g_us82DE4080;
+        msg[0] = 0x10E;
+        sub_8258D0F0(g_pHud_82DE40A8, msg);
+        return;
+    }
+    default:
+        return;
+    }
+}
+
+// retail 8258BC28: vtable 820D32F0 (secondary base; owner weak, see report) - PROVISIONAL name: once only (byte +8), registers this with the HUD message list
+// for ids 0 and 0x10D.
+void cVoAManager_RegisterHud_8258BC28(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 8) == 0)
+    {
+        struct { char* pOwner; int nId; } entry;
+        entry.pOwner = pThis;
+        entry.nId = 0;
+        sub_8258E4D0(g_pHud_82DE40A8 + 0xD34, *(void**)(g_pHud_82DE40A8 + 0xD38), &entry);
+        entry.pOwner = pThis;
+        entry.nId = 0x10D;
+        sub_8258E4D0(g_pHud_82DE40A8 + 0xD34, *(void**)(g_pHud_82DE40A8 + 0xD38), &entry);
+        *(unsigned char*)(pThis + 8) = 1;
+    }
 }

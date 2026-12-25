@@ -5,8 +5,70 @@ extern char* g_pUnknown835AA884;
 extern float g_f82DE2670;
 extern float g_f82BA8F38;
 extern "C" void sub_8269B320(int pObj, float* pOut1, float* pOut2);
+extern "C" float sub_8264ECE0(char* pThis, float fPos);
+extern "C" void sub_8264F298(void* pObj, int a, int b, int c, int d);
+extern float g_f82CFE05C;   // retail 82CFE05C
 
 namespace XUIFE { namespace S { namespace ROH {
+
+float cScroller_GetOverscroll_8264EE98(char* pThis);
+float cScroller_GetViewOffset_8264EEF0(char* pThis);
+float cScroller_GetViewEnd_8264EF88(char* pThis);
+float cScroller_GetViewCentre_8264EFF0(char* pThis);
+
+// 0x8264E798 PROVISIONAL name; lays out each entry (+0x14 vector of 8-byte items, item+4 = entry object) along the scroll
+// range: shows/positions entries inside the visible window with a fade factor near its ends, hides the rest
+void cScroller_LayoutEntries_8264E798(char* pThis)
+{
+    float fPos = cScroller_GetOverscroll_8264EE98(pThis);
+    char* pVec = *(char**)(pThis + 0x14);
+    char* pIt = *(char**)(pVec + 0xC);
+    if (pIt == *(char**)(pVec + 0x10))
+        return;
+    float fScale = g_f82BA8F38;
+    do
+    {
+        void** pObj = *(void***)(pIt + 4);
+        float fStart = sub_8264ECE0(pThis, fPos);
+        float fEnd = (float)((unsigned (*)(void*))((void**)*pObj)[3])(pObj) + fStart;
+        void** pExt = *(void***)(pThis + 0x1C);
+        if (fStart >= (float)((unsigned (*)(void*))((void**)*pExt)[5])(pExt)
+            && (pExt = *(void***)(pThis + 0x1C),
+                fEnd <= cScroller_GetViewOffset_8264EEF0(pThis) + (float)((unsigned (*)(void*))((void**)*pExt)[5])(pExt)))
+        {
+            if (*((unsigned char*)pObj + 0x10) == 0)
+                ((void (*)(void*, void*))((void**)*pObj)[4])(pObj, *(void**)(pThis + 0xC));
+            float fA, fB;
+            sub_8269B320(*(int*)(*(char**)(pThis + 0xC) + 4), &fA, &fB);
+            sub_8264F298(pObj, 0, (int)fA, (int)fStart, (int)fEnd);
+            if (fStart < cScroller_GetViewCentre_8264EFF0(pThis))
+            {
+                void** pFade = *(void***)(pIt + 4);
+                float fRange = cScroller_GetViewOffset_8264EEF0(pThis) * fScale;
+                void** pExt2 = *(void***)(pThis + 0x1C);
+                float fLo = (float)((unsigned (*)(void*))((void**)*pExt2)[5])(pExt2);
+                ((void (*)(void*, float))((void**)*pFade)[2])(pFade, (fStart - fLo) / fRange);
+            }
+            else
+            {
+                float fRange = cScroller_GetViewOffset_8264EEF0(pThis) * fScale;
+                if (fEnd > cScroller_GetViewEnd_8264EF88(pThis) - fRange)
+                {
+                    void** pFade = *(void***)(pIt + 4);
+                    float fRange2 = cScroller_GetViewOffset_8264EEF0(pThis) * fScale;
+                    ((void (*)(void*, float))((void**)*pFade)[2])(pFade, (cScroller_GetViewEnd_8264EF88(pThis) - fEnd) / fRange2);
+                }
+                else
+                    ((void (*)(void*, float))((void**)*(void***)(pIt + 4))[2])(*(void**)(pIt + 4), g_f82CFE05C);
+            }
+        }
+        else if (*((unsigned char*)pObj + 0x10) != 0)
+            ((void (*)(void*))((void**)*pObj)[5])(pObj);
+        void** pEnt = *(void***)(pIt + 4);
+        fPos += (float)((unsigned (*)(void*))((void**)*pEnt)[3])(pEnt);
+        pIt += 8;
+    } while (pIt != *(char**)(*(char**)(pThis + 0x14) + 0x10));
+}
 
 // 0x8264EA78
 void cScroller_Update_8264EA78(char* pThis)

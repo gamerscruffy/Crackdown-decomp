@@ -612,6 +612,21 @@ void cPrismaticProp_Callback825254A8(void* pThis, char* pField)
     reinterpret_cast<cPrismaticProp*>(pField ? pField - 0x840 : 0)->ApplyScaledOffset();
 }
 
+// retail 825254C0 (PROVISIONAL name): callback taking the +0x840 field address: virtual 0x488, then virtual 0x480 with the negated vec at +0x860 (w = 0.0f).
+void cPrismaticProp_Callback825254C0(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn0)(void*);
+    typedef void (*tFn1)(void*, void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x488 / 4](pProp);
+    __declspec(align(16)) float vNeg[4];
+    vNeg[0] = -*reinterpret_cast<float*>(pProp + 0x860);
+    vNeg[1] = -*reinterpret_cast<float*>(pProp + 0x864);
+    vNeg[2] = -*reinterpret_cast<float*>(pProp + 0x868);
+    vNeg[3] = 0.0f;
+    (*reinterpret_cast<tFn1**>(pProp))[0x480 / 4](pProp, vNeg);
+}
+
 // retail 82525678 (PROVISIONAL name): callback taking the +0x840 field address: virtual 0x488, then virtual 0x480 with the vec at +0x860.
 void cPrismaticProp_Callback82525678(void* pThis, char* pField)
 {
@@ -735,4 +750,61 @@ void cPrismaticProp::Unknown82524240()
         reinterpret_cast<void (*)(void*)>(vt[0x4C4 / 4])(this);
     else
         reinterpret_cast<void (*)(void*)>(vt[0x4B8 / 4])(this);
+}
+
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
+extern void* sub_82140960(void* pPool, int nSize);                  // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);                 // cAIEventManager::Post
+extern void sub_8213FE38(void* pEvent, int nType, void* pSubject);  // cAIEvent ctor
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern char Vtbl_8207C2F0[];
+extern char Vtbl_820C49A0[];
+extern char Vtbl_820BEF8C[]; // retail 820BEF8C
+extern char Vtbl_820BEFB0[]; // retail 820BEFB0
+
+// PROVISIONAL helper (inlined at each retail poster): posts a prop event with the prop's +0x20 subobject as subject while fewer than 0x5DC events are queued.
+static void PrismaticProp_PostEvent(char* pProp, int nType, char* pVtbl)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+        if (p)
+        {
+            sub_8213FE38(p, nType, pProp + 0x20);
+            p[0] = (int)pVtbl;
+            p[5] = (int)Vtbl_8207C2F0;
+            p[7] = (int)Vtbl_820C49A0;
+        }
+        sub_82140A40(pMgr, p);
+    }
+}
+
+// retail 82525578 (PROVISIONAL name): callback taking the +0x840 field address: unless flag 0xBB&1 is set and IsAtSlidePosition(proto +0x2B0) is false, posts event 0x71, runs virtual 0x4B0 and plays UI effect 0x26; then always plays UI effect 0x25.
+void cPrismaticProp_Callback82525578(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    if ((pProp[0xbb] & 1) == 0 || reinterpret_cast<cPrismaticProp*>(pProp)->IsAtSlidePosition(*(float*)(*(char**)(pProp + 0x98) + 0x2b0)))
+    {
+        PrismaticProp_PostEvent(pProp, 0x71, Vtbl_820BEF8C);
+        typedef void (*tFn0)(void*);
+        (*reinterpret_cast<tFn0**>(pProp))[0x4b0 / 4](pProp);
+        sub_82257E20(*(int*)(pProp + 0x184), 0x26, g_82C62BB8[4], 0);
+    }
+    sub_82257E20(*(int*)(pProp + 0x184), 0x25, g_82C62BB8[4], 0);
+}
+
+// retail 82525738 (PROVISIONAL name): as 82525578 but with proto +0x2B4, event 0x72 and virtual 0x4B4.
+void cPrismaticProp_Callback82525738(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    if ((pProp[0xbb] & 1) == 0 || reinterpret_cast<cPrismaticProp*>(pProp)->IsAtSlidePosition(*(float*)(*(char**)(pProp + 0x98) + 0x2b4)))
+    {
+        PrismaticProp_PostEvent(pProp, 0x72, Vtbl_820BEFB0);
+        typedef void (*tFn0)(void*);
+        (*reinterpret_cast<tFn0**>(pProp))[0x4b4 / 4](pProp);
+        sub_82257E20(*(int*)(pProp + 0x184), 0x26, g_82C62BB8[4], 0);
+    }
+    sub_82257E20(*(int*)(pProp + 0x184), 0x25, g_82C62BB8[4], 0);
 }

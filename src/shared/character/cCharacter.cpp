@@ -15,6 +15,7 @@
 #include "fundamental/cRandGen.h"
 #include "equipment/cEquipment.h"
 #include "character/cGenCharProfileGlobals.h"
+#include "hud/cHud.h"
 
 class cCharacter
 {
@@ -1614,4 +1615,152 @@ void cCharacter::SetInfiniteAmmo(int bOn) const
 {
     unsigned char* pFlags = reinterpret_cast<unsigned char*>(const_cast<cCharacter*>(this)) + 0x234E;
     *pFlags = (unsigned char)((*pFlags & ~0x10) | (((unsigned char)bOn & 1) << 4));
+}
+
+struct sMtx64_822A1660 { float m[16]; };
+// retail 822A1660 (PROVISIONAL name; vtable 8208B280 slot 25): when the render-active bit (+0xBB bit 0) is set, copies
+// the 64-byte matrix at +0x110 into the object at +0x170 (stride 0x340 by the per-game index, offset +0x10).
+void sub_822A1660(char* p)
+{
+    if ((*(unsigned char*)(p + 0xBB) & 1) == 0)
+        return;
+    *(sMtx64_822A1660*)(*(char**)(p + 0x170) + g_nUnknown82DE2708 * 0x340 + 0x10) = *(sMtx64_822A1660*)(p + 0x110);
+}
+
+// retail 822A2640 (PROVISIONAL name; vtable 8208B7B4 slot 4): forwards to virtual 0x10 of the linked object (+0x13FC,
+// stored 0x20 past its start), or returns null when there is none.
+void* sub_822A2640(char* p)
+{
+    int nLinked = *(int*)(p + 0x13FC);
+    if (nLinked == 0 || nLinked - 0x20 == 0)
+        return 0;
+    char* pLinked = (char*)(*(int*)(p + 0x13FC) - 0x20) + 0x20;
+    return ((void* (*)(char*))(*(void***)pLinked)[0x10 / 4])(pLinked);
+}
+
+extern char g_82BAE7F8[]; // retail 82BAE7F8
+// retail 82298938 (PROVISIONAL name; vtable 8208B7B4 slot 1): returns the address of a constant block.
+char* sub_82298938()
+{
+    return g_82BAE7F8;
+}
+
+extern void sub_822D92D0(void* pMember);          // retail 822D92D0
+extern void sub_822DDE48(void* pObj);             // retail 822DDE48
+extern void sub_822A8BC8(void* pThis, int nFlag); // retail 822A8BC8
+extern void sub_82485678(void* pThis);            // retail 82485678
+// retail 822A1998 (PROVISIONAL name; vtable 8208B280 slot 26): when the render-active bit is set, releases the action link
+// (+0x1430) - calls virtual 0x18 on each of its entries and on the objects at +0xF4/+0xF8, clears bit 6 of +0x122 -
+// then runs 822A8BC8/82485678 and finally virtual 0x68 of the linked object (+0x141C, stored 0x20 past its start).
+void sub_822A1998(char* p)
+{
+    if ((*(unsigned char*)(p + 0xBB) & 1) == 0)
+        return;
+    if (*(int*)(p + 0x934) != 0)
+        sub_822D92D0(p + 0x1430);
+    if ((*(unsigned char*)(p + 0x234D) & 0x80) != 0)
+        *(unsigned char*)(p + 0x234B) = 5;
+    sub_822DDE48(p + 0x18E0);
+    char* pLink = p + 0x1430;
+    unsigned int i = 0;
+    if (*(unsigned char*)(pLink + 0xA5) != 0)
+    {
+        char* pEntry = pLink + 8;
+        do
+        {
+            void* pObj = *(void**)pEntry;
+            ((void (*)(void*))(*(void***)pObj)[0x18 / 4])(pObj);
+            ++i;
+            pEntry += 4;
+        } while (i < *(unsigned char*)(pLink + 0xA5));
+    }
+    void* pA = *(void**)(pLink + 0xF4);
+    if (pA != 0)
+        ((void (*)(void*))(*(void***)pA)[0x18 / 4])(pA);
+    void* pB = *(void**)(pLink + 0xF8);
+    if (pB != 0)
+        ((void (*)(void*))(*(void***)pB)[0x18 / 4])(pB);
+    *(unsigned char*)(pLink + 0x122) &= 0xBF;
+    sub_822A8BC8(p + 0x540, 1);
+    sub_82485678(p);
+    int nLinked = *(int*)(p + 0x141C);
+    if (nLinked != 0 && nLinked - 0x20 != 0)
+    {
+        char* pLinked = (char*)(*(int*)(p + 0x141C) - 0x20);
+        ((void (*)(char*))(*(void***)pLinked)[0x68 / 4])(pLinked);
+    }
+}
+
+extern void sub_824EDD08(void* pThis, int a2, int a3, int a4, int a5); // retail 824EDD08
+
+// retail 82484108: vtable 8208B1D0 slot 13 - true when the object at +0x1D0 exists and its field +8 is non-zero (PROVISIONAL name)
+bool cCharacter_Slot13_82484108(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x1D0);
+    if (pObj == 0)
+        return false;
+    return *(int*)(pObj + 8) != 0;
+}
+
+// retail 82485888: vtable 8208B82C slot 1 - this-adjusting thunk (-0x314) to virtual slot 0x418/4 of the cCharacter (PROVISIONAL name)
+void cCharacter_Slot1_82485888(char* pThis)
+{
+    char* pChar = pThis - 0x314;
+    typedef void (*tFn)(void*);
+    (*(tFn**)pChar)[0x418 / 4](pChar);
+}
+
+// retail 824858A0: vtable 8208B82C slot 2 - this-adjusting thunk (-0x314) to virtual slot 0x414/4 of the cCharacter (PROVISIONAL name)
+void cCharacter_Slot2_824858A0(char* pThis)
+{
+    char* pChar = pThis - 0x314;
+    typedef void (*tFn)(void*);
+    (*(tFn**)pChar)[0x414 / 4](pChar);
+}
+
+// retail 824EDE38: vtable 8208B7F8 slot 2 - when the flag at +0x1C is set, calls 824EDD08 with four zero arguments (PROVISIONAL name)
+void cCharacter_Slot2_824EDE38(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x1C) == 0)
+        return;
+    sub_824EDD08(pThis, 0, 0, 0, 0);
+}
+
+// retail 824EDE60: vtable 8208B7F8 slot 3 - zeroes the result vector, then lets the object at +0x18 fill it through its virtual slot 0x154/4 (PROVISIONAL name)
+float* cCharacter_Slot3_824EDE60(float* pOut, char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x18);
+    pOut[0] = g_f820722DC;
+    pOut[1] = g_f820722DC;
+    pOut[2] = g_f820722DC;
+    typedef void (*tFn)(void*, float*);
+    (*(tFn**)pObj)[0x154 / 4](pObj, pOut);
+    return pOut;
+}
+
+extern cHud* g_pHud_82DE40A8; // retail 82DE40A8 (PROVISIONAL name)
+
+// retail 822A46C0 (PROVISIONAL name; "p" is the secondary base at cCharacter+0x2D0): starts the default particle effect when its slot (+0x1240 of the
+// character) is empty, forwards pArg to slot 0x134 of the object linked at +0x114C (base -0x20), and posts HUD message 0x47 when this is the local player.
+void sub_822A46C0(char* p, void* pArg)
+{
+    char* pChar = p - 0x2D0;
+    if (*(int*)(pChar + 0x1240) == 0)
+        ((VFX::cUnknownEffectTarget*)pChar)->Unknown822A5190(*(int*)((char*)&g_nGenChar82D7AE30 + 0x70), g_fTbl_83198300[0xF0 / 4], true, (VFX::cParticleEffectInstance**)(pChar + 0x1240));
+    if (*(int*)(p + 0x114C) != 0)
+    {
+        char* pLinked = *(char**)(p + 0x114C) - 0x20;
+        if (pLinked != 0)
+            ((void (*)(void*, void*))(*(void***)pLinked)[0x134 / 4])(pLinked, pArg);
+    }
+    char* pLocal = 0;
+    if (g_pUnknown82DE3F3C != 0 && *(int*)((char*)g_pUnknown82DE3F3C + 0x124) != 0)
+        pLocal = *(char**)((char*)g_pUnknown82DE3F3C + 0x124) - 0x20;
+    if (pChar == pLocal)
+    {
+        sHudMessage msg;
+        msg.nID = 0x47;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+    }
 }

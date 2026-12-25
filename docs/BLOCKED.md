@@ -154,7 +154,6 @@ HUD element ctor family (823E4C00, 823E86C0, 823EB078...): base ctor 823D5F98 an
 - 8241B608 cPreferenceManager::Update: needs the unmodelled cPreference request layouts and helpers 8241B828/8241BA68/8241BBB8.
 82396910 cGameBase::Virtual_10C: builds a struct via 82317E18 (10+ args), not modelled.
 824394B0 Live::cStorage ctor: list element types and second base unmodelled.
-825B8AD8 cGlobalLight constructor: second base (vtable 820D8410 at +0x14) unmodelled.
 - 8234AD68 DMG_BODY* name-hash statics (calls 8292D500 string hash, guard-bit function statics at 835AA694): owner class unknown.
 - 82493FF8 TtcRayCast::CastThatRay: profiler scope (mftb ring buffer at r13+8, no model) + globals 82DE3EE8/82DE3EEC and callees 8248C0B0/82980D40/8248B660 unmodelled; 82494178/82494348 same family.
 - 8225B4F0 (.xwb path builder, D:\Audio\): audio module 8225xxxx unmodelled (callees 8225F308/8225DFF8 have no source); owner unknown.
@@ -465,7 +464,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 8236F120 (364 B): VMX vsubfp/vmsum3fp128 ray-vs-sphere math; blocked.
 - 8242FA40 (XL stats request ctor, vtable 820ACB88, weak ref at +0xC): class name unevidenced.
 - 8242FCE8/8244D8E0/82428450 (XL stats op ctors with vtable 820ACB90 etc.): class names unevidenced.
-- 825CDC28 (cWater AABB corners): VMX; blocked.
 - 8253E2D8/8253E350 (loading-video global 82C6324C: lock slot, counter +0x60, event +0x68): owner file unevidenced (callers span cXUIFrontEnd, cVideo, cScreenManager).
 - 8260F9D8 (virtual-base ctor/dtor with vbtable stores via [this+4]/[this+8]): blocked (virtual base).
 - 8247EE90 (hkMeshShape-derived ctor, vtable 820B4A1C, used by cEnvColLoader/cStrEnvColHandler): class name unevidenced.
@@ -934,8 +932,7 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 82582B58/825829D0: allocator-based container; unevidenced
 - 82581530/825815B0: unevidenced helper pair (825744E0/82574550)
 - 825A7638: lazy fullscreen-quad vertex declaration (cache 82DE416C; elems POSITION T=1A23A6 +0, TEXCOORD0 T=2C23A5 +0x10); owner cOutlines vs cBloom unevidenced (neighbour 825A76E0 cOutlines.cpp)
-- 825CD888: cMemoryBlock dealloc pattern (cWater release); 825CD150/825CDC28/825CDAA8 cWater unmodeled fields, deferred
-- 825CDC28: VMX box-corner min/max (lvx128/vminfp)
+- 825CD888: cMemoryBlock dealloc pattern (cWater release); 825CD150 cWater unmodeled fields, deferred
 - 825C22C0,825C3828: VMX/cMemoryBlock (cShadows matrix build)
 - 825F6358..825F7E70 small family (offset-align + sub-call layout helpers, e.g. 825F6E70): no owner module evidenced, callees 825F4E88/825F4E28 unnamed
 - 825FFDF8: Lua functor-call template (Lua functor registrations family)
@@ -1844,3 +1841,91 @@ S203: 8269EE48/8269EEF0/826A0648/826A2200/826A2A50 (cZoneEvent/zone-class RetNam
 - 826370B0/826371B0/826373E8 (+ 82637B10 tab-set dtor): gang-info screen (ctor 826371B0, vtable 820E586C/820E68D0, strings 'vfs://gang_info/%S.html'); owning source file not evidenced (not DossierSet, whose ctor is 82637528); left todo. 8263B928 (VMX copy) skipped.
 - 8263C288 (volk/losMuertos/shaiGen/agencyIsland child finder): owner Island vs IslandSet controller not evidenced (callers 8263C6F8/8263CE88/8263E0D8, element at +0x18); left todo.
 - 82630B78, 8262EB70: owner not evidenced (no ctor/alloc bound in block); left todo. 82632190 (layout-row deleting dtor) is a DeletingDtor (forbidden file); left todo. 82633480/82633890/826317F8 (CS tab/screen ctors) skipped: virtual-base stores + string loops too long for cap.
+- 82463380 (340 B, vtable 820AE120, 0x178-byte object ctor called by 8245E998 and cNetSatchelCharge_Ctor): class name not evidenced (not cNetBase, size 0x120); left todo.
+- 8245E958 (64 B, 2-arg init storing vtable via global 8308DEBC into r3 and fields into r4): owner/semantics not evidenced (near cCWNetBaseManager.cpp, which has no source file yet); left todo.
+- 82468310 (380 B, calls GetTickCount/cNetCommManager_GetTime): owner not evidenced (cSubscriptionManager?); left todo.
+- 8247DE78/8247FB98/8247E680 (tiny field-init/forwarders between cStarPickup and cWaterProfile ranges): owner not evidenced; left todo.
+- 824058A8 (116 B): std::wstring assign-from-range helper (std instantiation, not HUD_cConfigFile member); left todo.
+- 822253A8 (268 B, vtable 820F4888 slot 0, no users of the vtable found): owner class unevidenced, left todo.
+- 824E46E0 (SCOL/COL extension check virtual): vtowner hint cStaticEnvironment but address is outside its file range; owner base class not evidenced.
+- 824F6008 (builds cGameMessagePayload on stack, sends to other): free sender, owner file not evidenced (neighbours 824F4918..824F6768 all todo).
+- 82180010/8234EC58/8234ED20 (std::list insert / small pool pops): template instances, vtowner hints (cAiPlayer/cDistributionMission) not owner evidence.
+- 8216A460, 823581C8: vtowner hints (cCharacterBrain/cPainVocalEvent) wrong or unevidenced (823581C8 is a cSoundEvent subclass with vtable 8209B7B4, not cPainVocalEvent).
+- 8249B1D8 (368 B): vtowner hint cPopulationZone is wrong (not a vtable fn; 0x60-byte pair-list insert, caller 8249AB58 todo); owner not evidenced.
+- 824F5F30 (216 B): vtowner hint cGameMessagePayload wrong; it is a cPlayer-state fn (this+0x1710 side) called by cGameManager::Virtual_114; owner class/name not evidenced.
+- 8251FBD8 (280 B): vtowner hint cSpew wrong; it is a cBillboard label-text setter (sub_8251FBD8 extern'd in cBillboard.cpp) but name not evidenced, left todo.
+- 8253B860 (392 B), 824B9198 (332 B): vtowner hints (cResourceCacheManager / cTransforming) not vtable members (vtusers empty); free/float-heavy fns, owner not evidenced.
+- 8238F260 (52 B thunk, this-0x18, in vtable 820A0A58 used by cJammerGame): owner class vs cRollItGoalZone unevidenced, left todo.
+- 823C7C40 (32 B std::string c_str at +0x24), 823C7F68/823C7F98 (return static table addrs 82BACCEC/82BACF2C): owner cBossInfo vs cGangInfo unevidenced, left todo.
+- 82581CF8 (160 B ctor, vtbl 82AB6388) / 82581E18 (160 B sum of 6 fields): nbr2 label cTriggerManager is wrong; only caller cVoAProfile_CreateProfile, but VoA sub-profile class name unevidenced, left todo.
+- 82593240 (36 B vector count, 16 B elements), 82593360 (96 B), 825937B8 (84 B), 82598E80 (104 B): nbr2 labels cVehicleTrainer/cVehicleController/cRouteData unevidenced (no vtable/caller owner), left todo.
+- 8259F130/8259F190 (RT-size max helpers), 825A7638, 825BA280, 825D9A80, 8258C098, 826A4198, 826A0B70: nbr2 neighbour labels (cOutlines/cGlobalLightManager/cVFXSurfaceProfile/cInitialExperienceManager/cZoneManager/cVOATriggerZone) unevidenced; free/shared helpers or sub-chunks, left todo.
+- Kynapse 82A04F10 (CHidingTraversal vtable slot 1 neighbour), 82A0BE98 (CFleeAgent), 82A2E8F0 (CGraphWrapper getter), 82A38130 (CSeedPathObject), 82A24A70 (CConstraintShortestPath slot4 float): vtable slot/owner not evidenced by the Create-16 pattern; left todo.
+- 82A48340/82A483F0 (kynapse EntityInfos): 82A48340 is a deleting dtor sitting at slot 0/slot 14 of several CNearest*EntityInfo vtables (stores only generic base vtable 8207CAEC, calls 82A46B70), 82A483F0 is slot 1 of CNearestEntityEntityInfo with unknown arity (tail of 82A1CD08); base layout (+0x08 pointer, +0x78) not evidenced enough, left todo.
+- 82A3F120 (slot-0 deleting dtor of the generic root base, vtable 8207CAEC): no owner file evidenced (root of Kynapse/Linear objects); left todo.
+- 82A1FD10/82A1FD98 (vtable 82054258), 82A0DDA8/82A0E218 (slot 1 of unplaced attribute classes), 82A24CE8 (float-heavy CSphereConstraint method), 82A0E8E8 (CPathWayManager, calls unknown helpers 82A0E700/82184928): classes unmodeled; left todo.
+- Dtor bodies with no evidenced owner (vtables only shared by other todo/Linear_ stubs or generic bases 8207B734/820E5958/82096E80/8209EE4C): 821CB420, 82382F38 (8209EE4C list base shared by cMemberInfo/cEnemyInfo), 824CCFD0 (cProp-family generic base 82096E80), 8253A018 (820C7098, ctor 82539E38 todo), 8231A2B0 (8208DED0, ctor 823182B0 todo), 82627FB8 (820E6E04, only user XUIFE_SingletonInstance_823508F8), and the rest of the <=400 B DeletingDestructors todo set whose primary vtable's only other user is a todo ctor (8229EB40, 822EE018, 8234C1B8, 8236BF88, 82392448, 823DAC88..823FE5C0 HUD set, 8243BB88, 8243F3E8, 8250CAF8, 8253C780, 8258B998, 8258CD88, 825DB918, 82612DF8/82612F48, 8261D288, 82621420, 826CE918, 8271D558, 8271ED48, 82950408, 829DDC48); revisit once the ctors are owned.
+- 8247DE78 / 82541660 / 8247FB98 / 82462F28 (4-insn "store global 830xxxxx through *r3" accessors in the RWS class-registration vtable tail, shared by 3+ vtables): the global is a registrar-adjacent object (830B8B9C etc., CRegistrar has no vtable), so the owner is not the class whose RetClass/dtor sits next to them; left todo.
+- 82140268/82140278/82140288 (RetScriptTypeRegistration-style table getters of event classes constructed inline by cCharacterEntityIF::OnKilled / cAiPlayer / cAiManager): class names of those inline-constructed events not evidenced; left todo.
+- 821617D0, 82518A50, 82538358, 8239D718, 826A0648, 82573EF0, 821F6E20 (secondary-base this-adjust thunks): not expressible as C++ members; left todo.
+- S209 dtor bodies, owner class unevidenced (vtable only stored by grab-bag files / no ctor name): 82545E40 (vtables 820A1B44/820C775C; near cPlayerStatManager 82543050 but no vtable link), 824ED928 (cAmbientVFX +0x1A0 sub-object, vtable 820B4E8C, own class unnamed), 82612388 (820E62BC), 8257B618 (820CA8E8), 8260CBE8, 82640A50, 82649870, 822C1468, 82319DA0, 8231FA68, 824F69A0; HUD 823D99B8/823F3A60/823E6658 store only HUD base vtable 820A7B4C.
+- S210 82641168/826412E8/82641510/82641648/82641770 (XUI main-map icon/supply-point helpers, called from 82640D20/826400D8, strings XUI_MainMap_*, not Garage): map-screen owner file not evidenced.
+- S210 82679EE0 8267A8D0 8265C648 82652820 82695940 82696408: only XUIFE_U_cObserverSet.h hits, no owner .cpp evidenced.
+- S210 cWater 825CD658/825CD420/825CE500/825CECA8/825D44D0, 8234D000 cHingedComponent (VMX), 825B4448 cSkybox, 825AEE30, 8271BA98/82723E50/82724120 SpeedTree, 829F1EF8/829F2698 hkVisualDebugger, 82AB3400 hkObjectCopier: all >500 B with inlined cMemoryBlock/XGraphics/VMX/EH temporaries; deferred.
+- S212 823FE220 (Monospace/box.png HUD element ctor) and 82407A50 (ReplaceBuffer caller): only the HUD_cTimer.h inline-alloc path evidenced, owner class/.cpp not named.
+- S213 82345A30 (VMX matrix-palette fixup, testbedRTW.cpp hint not an evidenced owner), 8252D198 (cPropManager, VMX distance/dot body).
+- S213 8271CFC0 SpeedWind: SpeedWind class unmodelled, body has VMX init loop (vupkd3d).
+824F86F8 (S213): XUIFE garage-screen update (Screen/Garage/XUIFE_S_G_cGarage.h new-site only); whole 824F8xxx-8250xxxx garage cluster unmodelled, owner file not evidenced
+826714E0 (S213): gamer-tile builder called from cAbsorbtion::Rebuild; only hint is Live/XL_cGamerTile.h (header new-site), owner class/file not evidenced
+- 826314D0/82631610/82631648/82631700/82633AD8 (XUIFE region 8263xxxx: video player Loading.bik, controller button names, table 0x82107588): owner class/file not evidenced by this/vtable/callers; left todo.
+- 8264F060/8264F160/8264F1C8/8264F6C8, 82648D78/8264D2A8/8264D448 (ROH-region base ctor of vtable 820E6360, "Name"/"Value" and dtor bodies via DeletingDtor_82648810/8264CB90): owner class not determined; left todo.
+- 82641510/82641648/82641770 (map icon) and 82642428/82642498/82642650/82642760 (supply point) sit next to Garage code but are called from non-Garage code; owner unevidenced.
+- 82460C48/82460C78 (cCWNetManager neighbours), 8241FAA0/8241FE88 (cSessionRestart +0x16..0x18 flags inside XSESSION_INFO region), 8259FDC0/8259FE18/8259FD50 (light pool 830D3D20 alloc/free; cAfterlight only by address): owner unevidenced; left todo.
+- S211 triage: 823EEA78/823EEC88 (SaveGame stream read/write, only caller Linear_8258C970 area, no owner class), 823F0640 (HUD enforcer-rating float timer callback, forwards to 823F0668), 824B2818 (car state reset on object +0x3600, callers 824B7720/824BDFA0, not cCarDamageProfile), 822C1680 (16 B global->this[0] store, owner unknown), 8273BA88 (Memory.h free helper, class unevidenced), 8273BFF0 (leaf-info parse helper with stack cookie, owner unevidenced): no owner evidence; left todo. cWater 825CD658/825CDAA8/825CDC28/825D44D0 not attempted (inlined cMemoryBlock/VMX).
+- 825DD118/825DD2B0/825DD398/825DD490 (particle blend-state packing helpers between cParticleEffectResource 825DD108 and cParticleEffectManager 825DD628; callers are particle nodes): owner file unevidenced; left todo.
+- 829E6500 (184 B, destructor body shared by all Havok viewers incl. Convex/Shape/Swept Destroy) and 829E65C0 (288 B, "Physics"): owner = shared viewer base class (hkWorldViewerBase-like) not evidenced by a name string/source path; left todo, called as extern from the viewer files.
+- 829F1B00 (float->ARGB colour pack), 829F1B88 (string-ptr deleting dtor), 829F2E28-829F31D0 (critical-section name registry, 12-byte entries): Havok class owner not evidenced (no hkColor/hkStringPtr/hkProcessFactory string or source path).
+- 829A4D30 (hkWorldCinfo-like ctor, vtbl 8204DC10): owner not evidenced (hkWorld.cpp xref hit was a false positive from adjacent float constants).
+- 829C0498-829C49B0 (3-axis-sweep broadphase family, timer strings only): no source path / class name evidenced.
+- 829E3C80-829E47xx (viewer after CentreOfMass, probably hkPhantomDisplayViewer), hkConstraintViewer (829E5B08), hkBroadphaseViewer (829E6140) helper regions: timer strings evidenced but small helpers/vtables not yet confirmed; left todo.
+- S211 829E45F0-829E4C70 (listener thunks + sin/cos geometry helpers 829E4630/829E47A8 + 828 B draw 829E4930), 829E4D48-829E4F38/829E4FB0/829E52F0 ("ForcedContactPoints" viewer, registry 8204FC50) and 829E53C8-829E5458 ("ContactPoints" viewer, registry 8204FCC8): viewer class/file names not evidenced (registry strings only, no timer/assert string); left todo.
+- S211 829DFC70 (0x70-byte display element copy-ctor, vtbl 8204F868) and 829DFDD8 (hkRigidBodyInertiaViewer post-sim, 2000 B with VMX math): element class not evidenced / >600 B deferred.
+- S211 829E6A20 (5348 B) / 829E85B8 (3552 B) / 829E6748-829E8150 / 829E83E8 / 829E9398 shape->display-geometry builder, 829E94A8-829EBxxx per-constraint-type draw helpers, 829ED828 (6428 B, vehicle update: "updateBodiesInfo"/"hardpointWs"/"raycast"/"wheels angle"), 829A8C30 (1672 B hkMoppSphereVirtualMachine jump-table interpreter): owner class/file not modelled or too large for the functional pass; deferred.
+- Havok sweep 0x82900000-0x829DF000 (hk_owner scan): no `.\hk*.cpp` path strings remain on any todo function; only timer names (TthkBvAgent 82960588/82960680, TtListAgent, TtCapsTriangle, ... ) which name the class but not the method, so left todo (no owner/method evidence).
+- Havok BvAgent/ListAgent/CapsTriangle/MultiSphereTriangle timer-string functions (82960588/82960680 etc.): class evidenced by timer string but original hk path not derivable (no source_paths hit, no sibling files in src/havok/collide).
+- cAiViewPoint::IsVisible 82160698 / IsPositionInViewCone 821607A0: provisional stand-in class, no owner file.
+- 82140268/82140278/82140288/82140890/82140950: 12-byte data-pointer returns in event vtables; owning class/slot unevidenced.
+- cMoveToAndActivateAgent::SetTargetObject 821936D0, cFollowPatrolAgent::SetTargetObject 8218F890, cEquipAgent::SetItem 8218D668: header-only provisional classes, no owner .cpp evidenced.
+- 8239D6xx cGameBase forwarders/thunks: script/exposure name unknown.
+- Neighbour triage (S209): 821304E8/821305A0, 82139178, 82173648, 821716C8, 82186DF8, 823969E8, 82140890, 82522BF0, 8213F1A8 and the 24-byte sub_82B* header initializers have no evidenced owner file; left todo.
+- S210: 82A16FE8 (this+4 manager list at +0x70, this+8 sub-object; layout does not match the modelled cSpatialQuery), 825EA540 (VFX particle-node Update override, no vtable/class evidenced), 82565278 (RetScriptTypeRegistration of an unnamed AIE event class: vtable 820C9904 slot 1, reg 82C639A0; not cTodDawnEvent): owner not evidenced; left todo.
+- S209: RetScriptTypeRegistration slot-1 overrides of cAIEvent subclasses (24+ events, e.g. 821EBDD0/E0, 82140268, 82148E60) and cAIEventManager::DestroyBody_821E5DA0 are now functional; entries above mentioning them are stale for those addresses.
+- Slot-1 RetScriptTypeRegistration-like todo fns with unverified owner (vtable class not evidenced): 8219C7E0 (table 8207E598 slot 4), 82169DD0 (8207B5B4), 821F7020 (820828D4), 821FE6B0 (820840FC), 82163498 (8207B4E4), 8213AB80 (8207508C); shared 821E0438 (base of cGraphSeedPoint/cTargetMarker/pickups, owner base unproven); untyped event tables 82140708, 82140890, 82140950, 82144420, 82148F70, 82189BE8, 82189BF8, 8218A3A0, 8213F378 (AIE type not recoverable).
+- 824A4380/824A4388/824A43D8/824A4428: vtable 820B5100 is not cLandVehicleProfile's (its ctor 824ABFE8 stores 820B5Axx); owner unevidenced, left todo
+- 8213AE20/8213AE10 (cNonGameBase slots 0C/10 defaults): inherited CAttributeHandler::Virtual_0C/10 declared void() and overridden in ~7 classes; signature conflict, left todo
+- 82374EE8 (cExplosionManager secondary-base adjustor thunk) and cRoute 821C6330/821C63A0 (stream-helper bodies, unmodelled): left todo
+- 8250E4F0/8250E508 generic 24-byte this-adjusting member thunks (cPlayer table slots 2/3, shared with vtable 820E6C40): foreign, not cPlayer; left todo.
+- 824F4918 (cPlayer slot 121) builds stack event-helper objects (vtables 820C9F38/820C9F30, VMX stvx): unmodelled; left todo.
+- 824F2E88/824F2E98 RetScriptTypeRegistration-style getters in sibling table of vtable 820BC690: owner class unevidenced; left todo.
+- 8214BA58 cAiPlayer tick override (vt 8207BB20 slot 110): not written this pass (VMX script-position copy + 5 Forget loops); next session.
+- cPlayer large bodies deferred (size/complexity, owner cPlayer): 824F3F98 (1156 B), 825034C8 (612 B), 824F5010 (960 B), 824F6B78 (2116 B), 824F59B8 (356 B, camera/HUD 0x30 routine)
+- 821FB610: not cStaticInterestingObject; iterates dynamic interesting-object list at mgr+0x234 (dead cleanup/update), called from AI manager update 821472F8 -> real owner is cAIInterestingObjectManager (not written; file has others' uncommitted edits).
+- 82499C10: not cWaterProfile; surface-pair contact fn using surface profile table 8309C8B0, caller 82499FC0 (2684 B). Owner not evidenced.
+- 8251C1F0: collision-pair callback, prop ptr at this+4; not evidenced as cVehicleDamageProp member.
+- 82573F08: cGangInfo not evidenced (only address adjacency); virtual-dense class, this+0x28 = character.
+- 82350290: pool destructor body (0x800 x 0x1C entries), called from DeletingDtor_8234F210/StaticDtor_Derived_82B5A4F8 (cPoolBase); not cDemoSettings (size 0x18).
+- 8240E518 (cGameControlManager update, 868 B): owner OK but replay reader/parser stack cursor structs (825379E0/82537280/82536EF0/825382B8) not modelled; not written. 82204638 (cRegion) not examined.
+- 82204638 (726 B): owner is cDistributionMission (sole caller TryAddEntry_82204550; not cRegion); body builds a temp multimap<float,cRegion*> (region +0x24/+0x20 ratio < 82BADDDC) over equal-range groups of m_Regions (822109E0/82210870/8220F3A0 todo helpers) and picks a random lowest-ratio entry with the 82DE2368 LCG; helper tree types unmodelled, left todo. (8240E518 written S209 as ControlManager_Update_8240E518.)
+- 82202AC8 (save-stream float writer), 822032D0 (arity unclear), 8220A190 (empty blr), 82140708/82148F70/82148F90 (RetScriptTypeRegistration-style, owner class unknown), 82130318 (static list teardown on 82DE5228): owner not evidenced; left todo (S209 window scan).
+- 8252DBD0..8252E048, 8252FD30..8252FD68: ~139 compiler-generated adjustor/vcall/deleting-dtor thunks; no source form (left todo).
+- 825344D0 / 825344F8: widely called time helpers (DNC/NETMSGS/Frame callers); no single owner evidenced.
+- 8254A190: dtor body, vtable 820C7438 slot 0, ctor cQList_Ctor_82549EB0; class unnamed.
+- 82580360: dtor body, vtable 820CA8E8, ctor 8257B2C0 (todo); class unnamed.
+- 8254D0B0: returns &g_ExposeTables_82C635E0 (SaveGame::cSaveStream script table, vtbl 820C7D18); cSaveStream.h has no RetScriptTypeRegistration slot modelled, owner weak.
+- S211: 82569370 (SpeedTree physics-container init: 32x20 slot table, zeroes +0x1408, 0xFF fill) / 82569440 (frees the slots, calls 82569370): SpeedTree\Physics.cpp is evidenced by sibling 82569B28's string but its class name is not; no Physics.cpp file exists, left todo.
+- S211: 825456E0 (344 B ctor, vtbl 820C7748, 4 sub-records at +0x30/+0x50/+0x90/+0x94 with vtbl 820C7740), 825488D8 (VMX random-vector helper, caller 82547B40), 82599540 (cross-product z clamped to +-82C63D60, callers 82594938/82594BE8/82598BE0): no owner class evidenced, left todo.
+- S211: 8258B040 (save twin of 8258AFC8, calls base-profile save 82581AC8) and 8258AD40..8258AFC8 belong to an unnamed profile class (vtbl 820D33BC..); NOT cHUDPromptProfile (vtbl 820D31C8), so Linear/cHUDPromptProfile_SetStateFrom* names are suspect; left todo.
+- S209 SpeedTree Physics.cpp (src/shared/SpeedTree/Physics.cpp, new): 82569370 Reset / 82569440 ReleaseAll written as PROVISIONAL cSpeedTreeBodySlots (slot table in the forest object: 32x20 body pointers +0x08, indices +0xA08, row counts +0x1408, 0x1000 flag bytes stride 0x20 at +0x1491). Deferred: 825694F0 (1236 B, per-tick VMX distance streaming of those slots), 825699C8 (348 B, nearest-slot steal; VMX), 82569B28 (2616 B, Physics.cpp assert path; builds per-collision-object hk shapes with vectors/matrix math, calls 82723178 collision-object getter). 825683A0 (124 B) is the forest-side caller (forest +0x24602 flag, +0x214B0 tree vector) - belongs in the cSpeedTreeForest file, not Physics.cpp. Thunks 82569220 (this-0x18 -> cSpeedTreeForest deleting dtor), 8256A560, 8256A568/8256A570 (this-0x16C -> cStaticTree::RetClass/IsA) need the multiple-inheritance layout of cStaticTree/cSpeedTreeForest first.
+- S209 8256A590..8256AE10 (8256A5E8 min/max/avg accumulator with count at +0x14, flags +0x08 bit1 avg/bit2 min/bit3 max; 8256A818 path-length accumulator; 8256A6B8 forwards a vcall to an element vector): a unnamed save-stream-serialised statistic family; no assert path or string; owner unknown, left todo.
+- S209 8258AD40..8258CF00 (820D33BC is cTriggerComponentA in cTriggerComponent.cpp, NOT a profile class): 8258B108/B290/B3D0/B528/B680/B7D8/B998 set a state value at +4 (0..3) and push 6 attribute values from the +0x1C config (0x14,0x18,0x1C,0x20,0x24) into the object at DAT_82DE40A8->+0x6C->+4 through vtable +0x20/+0x24; called from 825831D0 (1096 B state tick) and 82584BF0. No string/path ties them to a file (InitialExperience is off-limits); owner unknown, left todo.
+- S209 821F3450 (cAIEvent MatchesSubscription-style override shared by vtables 82081E28/E4C/E70, between cNotFacingTargetEvent 82081E04 and cObjectTargetFoundEvent 82081E94): the three owning event classes have no header/evidence yet; 82140890/82140950/82148F70/82189BE8/8218A3A0 (3-insn returns of 82BAD2E8/D30C/D498/ACD34/ACFF4 registration objects) sit in a secondary vtable slot whose owner class is ambiguous; 821E5D28 (cAIEventSubscription dtor body) needs a declared dtor in the shared header (changes other TUs); 821E6888/82186DF8/82139178/821F39E8/821C21D0 owners unevidenced or class not modelled.

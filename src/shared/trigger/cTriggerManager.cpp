@@ -36,29 +36,299 @@ bool cTriggerManager::IsA(const Fun_Runtime::cClass& testClass) const
     return g_pClass_cTriggerManager->IsA(testClass);
 }
 
-extern void* sub_8258CA20(void* pMem);                 // retail 8258CA20 (constructor, returns this)
+
 extern void sub_8258D4E8(void* pThis);                 // retail 8258D4E8 (cTriggerManager_Activate_8258D4E8)
 extern void sub_825894E8();                            // retail 825894E8 (registers the remaining Trigger commands)
 extern void sub_825877E0(void* pObject, wchar_t* pArgs); // retail 825877E0 (console command "ShowPoS")
 extern void sub_825876F0(void* pObject, wchar_t* pArgs); // retail 825876F0 (console command "SetProbabilityOfSuccess")
 
-void* g_pTriggerManager;                    // retail 82DE40A8 PROVISIONAL name
-Cmd::cConsoleCommand g_cmdSetProbabilityOfSuccess; // retail 830CC9D8 PROVISIONAL name
-Cmd::cConsoleCommand g_cmdShowPoS;                 // retail 830CC9F8 PROVISIONAL name
+extern char g_vtbl_82083EB0[], g_vtbl_82080E3C[], g_vtbl_820D322C[], g_vtbl_820D3240[], g_vtbl_820D3258[]; // retail vtables
+extern char g_vtbl_820D335C[], g_vtbl_820D32FC[], g_vtbl_820D338C[], g_vtbl_8208E040[];
+extern const wchar_t g_wsz_82065E90[];  // retail 82065E90
+extern const float g_f_820722DC;        // retail 820722DC
+extern const unsigned g_Const_82C63CE0; // retail 82C63CE0 (copied as an integer)
+extern void sub_8231BB08(void* pThis);              // Network::cNetRoleObject::cNetRoleObject
+extern void* sub_82590C68(void* pList, int nCount); // cAllocator_Allocate_82590C68 (list sentinel node)
+extern void sub_8258DB60(void* pList);              // std::list default ctor
+extern void sub_8258DBC0(void* pVec, int nCount, int nFill); // vector resize/fill
+extern void* sub_825829D0(void* pMem);              // cVoAManager::cVoAManager
+extern void* sub_82587AC8(void* pMem);              // retail 82587AC8 (todo, trigger #3 ctor)
+extern void* sub_8213BF98(void* pStr, const wchar_t* pSrc); // std::wstring ctor from literal
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+extern void sub_8267EB38(void* pThis);              // destructor of the 12-byte list members
+extern void sub_8253EFC8(void* pList);              // retail 8253EFC8 (list::clear)
+extern void sub_8258E5B0(void* pList, void* pWhere, void* pValue); // std::list<void*>::_Insert
 
-// retail 8258D988 PROVISIONAL name: creates the trigger manager and registers its console commands
-void cTriggerManager_Init()
+#define CTM_FILE "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\cTriggerManager.cpp"
+
+// retail 8258CA20 PROVISIONAL name: raw-offset constructor of cTriggerManager (returns this). Builds 0x10F 12-byte lists at +0x80 and the five
+// trigger objects stored in the vector at +0x68 (+0x6C = first element).
+void* cTriggerManager_Ctor_8258CA20(void* pMem)
 {
-    void* pMem = new((eMemType)0x22, "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\cTriggerManager.cpp", 0x36B) char[0xD50];
-    if (pMem == 0)
-        g_pTriggerManager = 0;
-    else
-        g_pTriggerManager = sub_8258CA20(pMem);
-    sub_8258D4E8(g_pTriggerManager);
-    g_cmdShowPoS.Add(L"ShowPoS", sub_825877E0, 0, L"Show Probability of Success for the indicated boss", L"Trigger", true, 0);
-    g_cmdSetProbabilityOfSuccess.Add(L"SetProbabilityOfSuccess", sub_825876F0, 0,
-                                     L"Set Probability of Success HUD element on or off", L"Trigger", true, 0);
-    sub_825894E8();
+    char* p = (char*)pMem;
+    *(void**)(p + 0) = g_vtbl_82083EB0;
+    *(void**)(p + 4) = g_vtbl_82080E3C;
+    *(int*)(p + 8) = 1;
+    sub_8231BB08(p + 0x10);
+    *(void**)(p + 0) = g_vtbl_820D322C;
+    *(void**)(p + 4) = g_vtbl_820D3240;
+    *(void**)(p + 0x10) = g_vtbl_820D3258;
+    char* pVec = p + 0x68;
+    *(int*)(pVec + 4) = 0;
+    *(int*)(pVec + 8) = 0;
+    *(int*)(pVec + 0xC) = 0;
+    *(unsigned*)(p + 0x78) = g_Const_82C63CE0;
+    *(unsigned*)(p + 0x7C) = g_Const_82C63CE0;
+    char* pList = p + 0x80;
+    for (int i = 0x10E; i >= 0; i--)
+    {
+        int* pNode = (int*)sub_82590C68(pList, 1);
+        if (pNode != 0)
+            pNode[0] = (int)pNode;
+        if (pNode + 1 != 0)
+            pNode[1] = (int)pNode;
+        *(int**)(pList + 4) = pNode;
+        *(int*)(pList + 8) = 0;
+        pList += 0xC;
+    }
+    sub_8258DB60(p + 0xD34);
+    sub_8258DB60(p + 0xD40);
+    p[0xD4C] = 0;
+    sub_8258DBC0(pVec, 5, 0);
+
+    // trigger 0 (0x450 bytes)
+    char* pT0 = new((eMemType)0x22, CTM_FILE, 0x292) char[0x450];
+    if (pT0 != 0)
+    {
+        pT0[8] = 0;
+        *(int*)(pT0 + 4) = 6;
+        *(void**)pT0 = g_vtbl_820D335C;
+        char* pInner = pT0 + 0xC;
+        int* pNode = (int*)sub_82590C68(pInner, 1);
+        if (pNode != 0)
+            pNode[0] = (int)pNode;
+        if (pNode + 1 != 0)
+            pNode[1] = (int)pNode;
+        *(int**)(pInner + 4) = pNode;
+        *(int*)(pInner + 8) = 0;
+        *(int*)(pT0 + 4) = 0;
+        int* pZ = (int*)(pT0 + 0x18);
+        for (int i = 0; i < 0x10E; i++)
+            *pZ++ = 0;
+    }
+    **(void***)(p + 0x6C) = pT0;
+
+    // trigger 1: cVoAManager (0x5514 bytes)
+    char* pT1 = new((eMemType)0x22, CTM_FILE, 0x293) char[0x5514];
+    void* pV = pT1 ? sub_825829D0(pT1) : 0;
+    (*(void***)(p + 0x6C))[1] = pV;
+
+    // trigger 2 (0x44 bytes)
+    char* pT2 = new((eMemType)0x22, CTM_FILE, 0x294) char[0x44];
+    if (pT2 != 0)
+    {
+        pT2[8] = 0;
+        *(int*)(pT2 + 4) = 6;
+        *(void**)pT2 = g_vtbl_820D32FC;
+        *(int*)(pT2 + 0xC) = 0x110;
+        *(int*)(pT2 + 0x10) = 0;
+        *(int*)(pT2 + 0x14) = 0x15;
+        pT2[0x18] = 0;
+        pT2[0x19] = 0;
+        *(int*)(pT2 + 0x1C) = 0;
+        *(int*)(pT2 + 0x20) = 0;
+        sub_8213BF98(pT2 + 0x24, g_wsz_82065E90);
+        *(float*)(pT2 + 0x40) = g_f_820722DC;
+        *(int*)(pT2 + 4) = 2;
+    }
+    (*(void***)(p + 0x6C))[2] = pT2;
+
+    // trigger 3 (0x4C bytes)
+    char* pT3 = new((eMemType)0x22, CTM_FILE, 0x295) char[0x4C];
+    void* pV3 = pT3 ? sub_82587AC8(pT3) : 0;
+    (*(void***)(p + 0x6C))[3] = pV3;
+
+    // trigger 4 (0x18 bytes)
+    char* pT4 = new((eMemType)0x22, CTM_FILE, 0x296) char[0x18];
+    if (pT4 != 0)
+    {
+        pT4[8] = 0;
+        *(void**)pT4 = g_vtbl_820D338C;
+        *(int*)(pT4 + 0x10) = 0x110;
+        *(int*)(pT4 + 0x14) = 0;
+        *(int*)(pT4 + 4) = 4;
+        *(int*)(pT4 + 0xC) = 0;
+    }
+    (*(void***)(p + 0x6C))[4] = pT4;
+    return p;
+}
+
+// retail 8258CD88 PROVISIONAL name: destructor body of cTriggerManager (no free). Deletes every trigger through vtable slot 0, clears and frees the two
+// lists at +0xD40 / +0xD34, destroys the 0x10F 12-byte lists and frees the vector storage.
+void cTriggerManager_DtorBody_8258CD88(char* pThis)
+{
+    typedef void (*tDel)(void*, int);
+    char blk[16];
+    *(void**)(pThis + 0) = g_vtbl_820D322C;
+    void** pIt = *(void***)(pThis + 0x6C);
+    *(void**)(pThis + 4) = g_vtbl_820D3240;
+    *(void**)(pThis + 0x10) = g_vtbl_820D3258;
+    while (*(void***)(pThis + 0x70) != pIt)
+    {
+        void* pObj = *pIt;
+        if (pObj != 0)
+        {
+            (*(tDel**)pObj)[0](pObj, 1);
+            *pIt = 0;
+        }
+        pIt++;
+    }
+    char* pL2 = pThis + 0xD40;
+    sub_8253EFC8(pL2);
+    if (*(void**)(pL2 + 4) != 0)
+    {
+        sub_82380BC0(blk, *(void**)(pL2 + 4), 0);
+        sub_82380C78(blk);
+    }
+    *(int*)(pL2 + 4) = 0;
+    char* pL1 = pThis + 0xD34;
+    sub_8253EFC8(pL1);
+    if (*(void**)(pL1 + 4) != 0)
+    {
+        sub_82380BC0(blk, *(void**)(pL1 + 4), 0);
+        sub_82380C78(blk);
+    }
+    *(int*)(pL1 + 4) = 0;
+    char* pM = pThis + 0xD34;
+    for (int i = 0x10E; i >= 0; i--)
+    {
+        pM -= 0xC;
+        sub_8267EB38(pM);
+    }
+    char* pVec = pThis + 0x68;
+    if (*(void**)(pVec + 4) != 0)
+    {
+        sub_82380BC0(blk, *(void**)(pVec + 4), 0);
+        sub_82380C78(blk);
+    }
+    *(int*)(pVec + 4) = 0;
+    *(int*)(pVec + 8) = 0;
+    *(int*)(pVec + 0xC) = 0;
+    *(void**)(pThis + 0x10) = g_vtbl_8208E040;
+    *(void**)(pThis + 4) = g_vtbl_82080E3C;
+}
+
+// retail 8258D040 (vtable slot 29): stores the 82C63CE0 constant into +0x78 / +0x7C, clears the two lists at +0xD34 / +0xD40 and calls trigger vtable slot 2 on every trigger.
+void cTriggerManager_ResetTriggers_8258D040(char* pThis)
+{
+    typedef void (*tSlot)(void*);
+    *(unsigned*)(pThis + 0x78) = g_Const_82C63CE0;
+    *(unsigned*)(pThis + 0x7C) = g_Const_82C63CE0;
+    sub_8253EFC8(pThis + 0xD34);
+    sub_8253EFC8(pThis + 0xD40);
+    void** pIt = *(void***)(pThis + 0x6C);
+    if (*(void***)(pThis + 0x70) != pIt)
+    {
+        do
+        {
+            void* pObj = *pIt;
+            (*(tSlot**)pObj)[2](pObj);
+            pIt++;
+        } while (*(void***)(pThis + 0x70) != pIt);
+    }
+}
+
+extern int g_82DE2674;      // retail 82DE2674 (game object; +0x274 -> timer block, +0x20 = current tick)
+extern char* g_82DE3F3C;    // retail 82DE3F3C (+0x1718 = blocking flag)
+extern int g_831A46A8;      // retail 831A46A8
+extern int g_82CFE570;      // retail 82CFE570
+extern char* sub_823508F8(); // retail 823508F8 (XUIFE singleton instance)
+extern char sub_82629C48(void* pSingleton, int nId); // retail 82629C48
+extern void sub_8258D0F0(void* pThis, void* pMsg);   // retail 8258D0F0 (cHud::PostMessage-labelled)
+
+// retail 8258D180 PROVISIONAL name: calls trigger vtable slot 5 on every trigger (mode 0, or mode 1 for triggers whose +4 == 1), then for every entry of the
+// list at +0xD34 adds its value to the per-index list at +0x80 + 12*index if absent, and for every entry of the list at +0xD40 erases the value from it.
+void cTriggerManager_RefreshLists_8258D180(char* pThis, int nMode)
+{
+    typedef void (*tSlot)(void*);
+    char blk[16];
+    void** pIt = *(void***)(pThis + 0x6C);
+    while (*(void***)(pThis + 0x70) != pIt)
+    {
+        void* pObj = *pIt;
+        if ((unsigned)nMode < 1 || (nMode == 1 && ((int*)pObj)[1] == 1))
+            (*(tSlot**)pObj)[5](pObj);
+        pIt++;
+    }
+    int* pHead = *(int**)(pThis + 0xD38);
+    for (int* pNode = (int*)pHead[0]; pNode != pHead; pNode = (int*)pNode[0])
+    {
+        int nVal = pNode[2];
+        char* pList = pThis + 0x80 + pNode[3] * 12;
+        int* pSent = *(int**)(pList + 4);
+        int* pFind = (int*)pSent[0];
+        while (pFind != pSent)
+        {
+            if (pFind[2] == nVal)
+                break;
+            pFind = (int*)pFind[0];
+        }
+        if (pFind == pSent)
+            sub_8258E5B0(pList, *(void**)(pList + 4), &nVal);
+    }
+    int* pHead2 = *(int**)(pThis + 0xD44);
+    for (int* pNode = (int*)pHead2[0]; pNode != pHead2; pNode = (int*)pNode[0])
+    {
+        int nVal = pNode[2];
+        char* pList = pThis + 0x80 + pNode[3] * 12;
+        int* pSent = *(int**)(pList + 4);
+        int* pCur = (int*)pSent[0];
+        while (pCur != pSent)
+        {
+            if (pCur[2] == nVal)
+            {
+                int* pNext = (int*)pCur[0];
+                if (pCur != *(int**)(pList + 4))
+                {
+                    ((int*)pCur[1])[0] = (int)pNext;
+                    ((int*)pCur[0])[1] = pCur[1];
+                    sub_82380BC0(blk, pCur, 0);
+                    sub_82380C78(blk);
+                    (*(int*)(pList + 8))--;
+                }
+                pCur = pNext;
+            }
+            else
+                pCur = (int*)pCur[0];
+        }
+    }
+    sub_8253EFC8(pThis + 0xD34);
+    sub_8253EFC8(pThis + 0xD40);
+}
+
+// retail 8258D408 PROVISIONAL name: raw-offset member of cTriggerManager; once at least 1000 ticks have passed since +0x78
+// (elapsed stored at +0x7C) posts an empty message and restarts the timer. Does nothing while the XUIFE query / blocking flag say so.
+void cTriggerManager_UpdateTimer_8258D408(char* pThis)
+{
+    if (g_82DE2674 != 0 && g_82DE3F3C != 0 && *(int*)(g_82DE3F3C + 0x1718) == 0)
+    {
+        char* pSingleton = sub_823508F8();
+        if (sub_82629C48(pSingleton, 3) == 0 && g_831A46A8 != g_82CFE570)
+        {
+            unsigned nNow = *(unsigned*)(*(char**)(g_82DE2674 + 0x274) + 0x20);
+            unsigned nElapsed = nNow - *(unsigned*)(pThis + 0x78);
+            *(unsigned*)(pThis + 0x7C) = nElapsed;
+            if (nElapsed >= 1000)
+            {
+                int msg[2];
+                msg[0] = 0;
+                msg[1] = 0;
+                *(unsigned*)(pThis + 0x78) = *(unsigned*)(*(char**)(g_82DE2674 + 0x274) + 0x20);
+                sub_8258D0F0(pThis, msg);
+            }
+        }
+    }
 }
 
 extern int g_831A4688, g_831A46B0, g_831A4BD8;           // retail 831A4688, 831A46B0 (event ids), 831A4BD8 (current id)
@@ -83,6 +353,19 @@ void cTriggerManager_Activate_8258D4E8(char* pThis)
         sub_827102D0(pThis + 4, &g_831A4688, 0x8000);
     if (g_831A46B0 != g_831A4BD8)
         sub_827102D0(pThis + 4, &g_831A46B0, 0x8000);
+}
+
+// retail 8258D5C8 PROVISIONAL name: event handler on the secondary base (this+4); event 831A4688 resets and ticks the timer, 831A46B0 resets with mode 1.
+void cTriggerManager_HandleEvent_8258D5C8(char* pSecondary, int* pEventId)
+{
+    if (*pEventId == g_831A4688)
+    {
+        cTriggerManager_RefreshLists_8258D180(pSecondary - 4, 0);
+        cTriggerManager_UpdateTimer_8258D408(pSecondary - 4);
+        return;
+    }
+    if (*pEventId == g_831A46B0)
+        cTriggerManager_RefreshLists_8258D180(pSecondary - 4, 1);
 }
 
 // cTriggerManager vtable 820D31C8 slots 25 / 26 / 29 (retail 8258D648 / 8258D6C8 / 8258D040): each walks the trigger vector (+0x6C..+0x70) and calls
@@ -119,24 +402,21 @@ void cTriggerManager_ForEachSlot7_8258D6C8(char* pThis, void* pArg)
     }
 }
 
-// retail 8258D040 (vtable slot 29): stores the 82C63CE0 constant into +0x78 / +0x7C, clears the two lists at +0xD34 / +0xD40 and calls trigger vtable slot 2 on every trigger.
-extern const unsigned g_Const_82C63CE0; // retail 82C63CE0 (copied as an integer)
-extern void sub_8253EFC8(void* pList); // retail 8253EFC8 (list<cLog*>::clear)
-void cTriggerManager_ResetTriggers_8258D040(char* pThis)
+void* g_pTriggerManager;                    // retail 82DE40A8 PROVISIONAL name
+Cmd::cConsoleCommand g_cmdSetProbabilityOfSuccess; // retail 830CC9D8 PROVISIONAL name
+Cmd::cConsoleCommand g_cmdShowPoS;                 // retail 830CC9F8 PROVISIONAL name
+
+// retail 8258D988 PROVISIONAL name: creates the trigger manager and registers its console commands
+void cTriggerManager_Init()
 {
-    typedef void (*tSlot)(void*);
-    *(unsigned*)(pThis + 0x78) = g_Const_82C63CE0;
-    *(unsigned*)(pThis + 0x7C) = g_Const_82C63CE0;
-    sub_8253EFC8(pThis + 0xD34);
-    sub_8253EFC8(pThis + 0xD40);
-    void** pIt = *(void***)(pThis + 0x6C);
-    if (*(void***)(pThis + 0x70) != pIt)
-    {
-        do
-        {
-            void* pObj = *pIt;
-            (*(tSlot**)pObj)[2](pObj);
-            pIt++;
-        } while (*(void***)(pThis + 0x70) != pIt);
-    }
+    void* pMem = new((eMemType)0x22, "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\cTriggerManager.cpp", 0x36B) char[0xD50];
+    if (pMem == 0)
+        g_pTriggerManager = 0;
+    else
+        g_pTriggerManager = cTriggerManager_Ctor_8258CA20(pMem);
+    sub_8258D4E8(g_pTriggerManager);
+    g_cmdShowPoS.Add(L"ShowPoS", sub_825877E0, 0, L"Show Probability of Success for the indicated boss", L"Trigger", true, 0);
+    g_cmdSetProbabilityOfSuccess.Add(L"SetProbabilityOfSuccess", sub_825876F0, 0,
+                                     L"Set Probability of Success HUD element on or off", L"Trigger", true, 0);
+    sub_825894E8();
 }

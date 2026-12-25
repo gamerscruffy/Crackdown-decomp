@@ -106,6 +106,109 @@ extern void sub_82372FC0(void* p);                    // retail 82372FC0
 extern void sub_8267EB38(void* p);                    // retail 8267EB38
 extern void sub_82398E60(void* p);                    // retail 82398E60 (cNonGameBase::~cNonGameBase)
 
+extern char Vtbl_8209DEAC[]; extern char Vtbl_8209DEB0[];
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr);      // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+extern int* sub_823765B0(void* pAlloc, int nCount);                            // retail 823765B0 (cAllocator::Allocate)
+extern void sub_823761D0(void* pVec, void* pPos, int nCount, int* pValue);     // retail 823761D0 (inline int vector fill-insert)
+extern void sub_82AB62C8(void* pDst, int nDstSize, void* pSrc, int nCount);    // retail 82AB62C8 (memmove_s)
+extern void sub_827102D0(void* pHandler, void* pMsg, int nFlags);              // retail 827102D0 (link message)
+
+// retail 82373DD8: cExplosionManager constructor (called from cExplosionManager::MakeNew; owner evidenced by the 82371A60 caller and the
+// 82DE2644 singleton store). Raw offsets: the cNonGameBase-derived layout is unmodelled. Two fixed pools are built inline:
+// 0x40 records of 0x20E0 bytes at +0x2A0 (header +0x180) and 0xFA records of 0xE0 bytes at +0x83AD0 (header +0x83AB0), each with a
+// free-list pointer array.
+void* sub_82373DD8(void* pThis, int pAttr) // pAttr is the const CAttributePacket* handed through by MakeNew
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    sub_823988F0(pThis, *reinterpret_cast<const RWS::CAttributePacket*>(pAttr));
+    *reinterpret_cast<char**>(p + 0x100) = Vtbl_820A1B44;
+    *reinterpret_cast<char**>(p) = Vtbl_8209DEB8;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_8209DFD4;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_8209DFEC;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_8209DFF4;
+    *reinterpret_cast<char**>(p + 0x100) = Vtbl_8209E00C;
+    char* pLinks = p + 0x18;
+    *reinterpret_cast<char**>(pLinks) = Vtbl_8209DFBC;
+
+    int* pNode = sub_823765B0(p + 0x104, 1);
+    if (pNode)
+        *pNode = reinterpret_cast<int>(pNode);
+    if (pNode + 1)
+        pNode[1] = reinterpret_cast<int>(pNode);
+    *reinterpret_cast<int**>(p + 0x108) = pNode;
+    *reinterpret_cast<int*>(p + 0x10C) = 0;
+
+    char* pVec = p + 0x110;
+    *reinterpret_cast<char**>(pVec) = p + 0x120;
+    *reinterpret_cast<int*>(p + 0x160) = 10;
+    *reinterpret_cast<int*>(p + 0x164) = 600;
+
+    // Pool A (0x40 x 0x20E0).
+    *reinterpret_cast<char**>(p + 0x170) = Vtbl_8209DEAC;
+    char* pA = p + 0x180;
+    *reinterpret_cast<char**>(pA) = Vtbl_8209DEB0;
+    *reinterpret_cast<int*>(pA + 4) = 0x40;
+    *reinterpret_cast<int*>(pA + 8) = 0;
+    *reinterpret_cast<int*>(pA + 0xC) = 0;
+    *reinterpret_cast<int*>(pA + 0x10) = 0;
+    *reinterpret_cast<int*>(pA + 0x1C) = 0;
+    *reinterpret_cast<char**>(pA + 0x14) = pA + 0x20;
+    *reinterpret_cast<char**>(pA + 0x18) = pA + 0x120;
+    {
+        char** pSlot = reinterpret_cast<char**>(pA + 0x20);
+        char* pRec = pA + 0x120;
+        for (int n = 0x40; n != 0; n--)
+        {
+            *pSlot++ = pRec;
+            pRec += 0x20E0;
+        }
+    }
+
+    // Pool B (0xFA x 0xE0).
+    *reinterpret_cast<int*>(p + 0x170 + 0x83930) = 0;
+    char* pB = p + 0x83AB0;
+    *reinterpret_cast<char**>(pB) = Vtbl_8209E018;
+    *reinterpret_cast<int*>(pB + 4) = 0xFA;
+    *reinterpret_cast<int*>(pB + 8) = 0;
+    *reinterpret_cast<int*>(pB + 0xC) = 0;
+    *reinterpret_cast<int*>(pB + 0x10) = 0;
+    *reinterpret_cast<int*>(pB + 0x1C) = 0;
+    *reinterpret_cast<char**>(pB + 0x14) = pB + 0x20;
+    *reinterpret_cast<char**>(pB + 0x18) = pB + 0x410;
+    {
+        char** pSlot = reinterpret_cast<char**>(pB + 0x20);
+        char* pRec = pB + 0x410;
+        for (int n = 0xFA; n != 0; n--)
+        {
+            *pSlot++ = pRec;
+            pRec += 0xE0;
+        }
+    }
+
+    // Inline int vector at +0x110: grow to 11 elements, then trim anything beyond 11 (data starts at +0x10).
+    int nValue = 0;
+    int nCount = (*reinterpret_cast<int*>(pVec) - reinterpret_cast<int>(pVec) - 0x10) >> 2;
+    if ((unsigned)nCount < 0xB)
+        sub_823761D0(pVec, *reinterpret_cast<void**>(pVec), 0xB - nCount, &nValue);
+    nCount = (*reinterpret_cast<int*>(pVec) - reinterpret_cast<int>(pVec) - 0x10) >> 2;
+    if ((unsigned)nCount > 0xB)
+    {
+        char* pFrom = pVec + 0x3C + (nCount - 0xB) * 4;
+        int nTail = (*reinterpret_cast<int*>(pVec) - reinterpret_cast<int>(pFrom)) >> 2;
+        char* pNewEnd = pVec + 0x3C + nTail * 4;
+        if (nTail > 0)
+            sub_82AB62C8(pVec + 0x3C, nTail * 4, pFrom, nTail * 4);
+        *reinterpret_cast<char**>(pVec) = pNewEnd;
+    }
+
+    g_n82DE2644 = reinterpret_cast<int>(pThis);
+    if (*reinterpret_cast<void**>(Glob_831A4680) != *reinterpret_cast<void**>(0x831A4BD8))
+        sub_827102D0(pLinks, Glob_831A4680, 0x8000);
+    if (*reinterpret_cast<void**>(Glob_831A46A8) != *reinterpret_cast<void**>(0x831A4BD8))
+        sub_827102D0(pLinks, Glob_831A46A8, 0x8000);
+    return pThis;
+}
+
 // retail 823740A0 (PROVISIONAL name; destructor body called by DeletingDtor_82374038): resets the vtable pointers,
 // tears down the effect manager embedded at +0x83AB0 and the members at +0x170 / +0x104, then runs the base dtor.
 void sub_823740A0(cExplosionManager* pThis)
@@ -318,4 +421,276 @@ void Dtor_82375498(void* pThis)
         }
         *reinterpret_cast<char**>(pNode) = Vtbl_820E5958;
     }
+}
+
+// retail 823751D8 (PROVISIONAL name): constructor of the 8209DEB4-vtable object that Dtor_82375498 tears down (pool element built by
+// 82375070; identical +0x90/+0xA0/+0xB0 safe-pointer node layout). Sets two identity-style 4x4 blocks (+0x10..+0x4F and +0x50..+0x8F), the
+// three safe-pointer nodes and the request flags.
+extern const unsigned int g_aExplosionInitMtx_82C3E430[16]; // retail 82C3E430 (4 vectors)
+
+void Ctor_823751D8(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    unsigned int* w = reinterpret_cast<unsigned int*>(p);
+    w[0] = reinterpret_cast<unsigned int>(Vtbl_8209DEB4);
+    for (int nBlk = 0; nBlk < 2; nBlk++)
+    {
+        int b = 4 + nBlk * 0x10;
+        w[b + 0] = 0x3F800000; w[b + 1] = 0; w[b + 2] = 0;
+        w[b + 4] = 0; w[b + 5] = 0x3F800000; w[b + 6] = 0;
+        w[b + 8] = 0; w[b + 9] = 0; w[b + 10] = 0x3F800000;
+        w[b + 12] = 0; w[b + 13] = 0; w[b + 14] = 0;
+    }
+    w[0x24] = reinterpret_cast<unsigned int>(Vtbl_8207B734);
+    w[0x27] = 0;
+    w[0x2B] = 0;
+    w[0x28] = reinterpret_cast<unsigned int>(Vtbl_8207B734);
+    w[0x2F] = 0;
+    w[0x2C] = reinterpret_cast<unsigned int>(Vtbl_8207B734);
+    w[0x30] = 0;
+    w[0x31] = 0;
+    w[0x32] = 0;
+    p[0xD3] = 0;
+    p[0xD4] = 0;
+    p[0xD5] = 0;
+    p[0xD6] = 0;
+    p[0xD7] = 0;
+    w[0x36] = 0;
+    *reinterpret_cast<unsigned short*>(p + 0xD0) = 1;
+    for (int nBlk = 0; nBlk < 2; nBlk++)
+        for (int i = 0; i < 16; i++)
+            w[4 + nBlk * 0x10 + i] = g_aExplosionInitMtx_82C3E430[i];
+}
+
+// retail 82375C08 (PROVISIONAL name): re-targets the safe-pointer node at pObj+0xA0 to pTarget (+0x20 adjusted; the 8207B734 node vtable
+// is the live safe-pointer type). Retail builds a temporary node for the adjusted pointer, links it, moves it into the member node and unlinks
+// the temporary again. Returns pObj (r3 is untouched).
+struct ExplosionSafePtrNode
+{
+    char* pVtbl;
+    ExplosionSafePtrNode* pPrev;   // +0x04
+    ExplosionSafePtrNode* pNext;   // +0x08
+    char* pTarget;                 // +0x0C
+};
+
+char* sub_82375C08(char* pObj, char* pTarget)
+{
+    ExplosionSafePtrNode tmp;
+    char* t = pTarget != 0 ? pTarget + 0x20 : 0;
+    tmp.pVtbl = Vtbl_8207B734;
+    tmp.pTarget = t;
+    if (t != 0)
+    {
+        ExplosionSafePtrNode* pList = reinterpret_cast<ExplosionSafePtrNode*>(t + 4);
+        tmp.pNext = pList;
+        tmp.pPrev = pList->pPrev;
+        pList->pPrev = &tmp;
+        tmp.pPrev->pNext = &tmp;
+    }
+    ExplosionSafePtrNode* n = reinterpret_cast<ExplosionSafePtrNode*>(pObj + 0xA0);
+    if (n->pTarget != 0)
+    {
+        n->pNext->pPrev = n->pPrev;
+        n->pPrev->pNext = n->pNext;
+    }
+    n->pTarget = tmp.pTarget;
+    if (tmp.pTarget == 0)
+        return pObj;
+    ExplosionSafePtrNode* pList = reinterpret_cast<ExplosionSafePtrNode*>(tmp.pTarget + 4);
+    n->pNext = pList;
+    n->pPrev = pList->pPrev;
+    pList->pPrev = n;
+    n->pPrev->pNext = n;
+    if (tmp.pTarget != 0)
+    {
+        tmp.pNext->pPrev = tmp.pPrev;
+        tmp.pPrev->pNext = tmp.pNext;
+    }
+    return pObj;
+}
+
+// retail 82375CD8 (PROVISIONAL name): true when pB is within the explosion type's radius (type float +0x34, type index at pObj+0xC4,
+// table at manager +0x120) of pA, or when there is no manager / type.
+// note: retail returns 0 (not 1) when the manager or type pointer is missing.
+int sub_82375CD8(void* pObjIn, void* pAIn, int nBIn) // signature shared with cProp.cpp's extern; pA/pB are 16-byte vectors (pB passed as an int-typed pointer)
+{
+    char* pObj = reinterpret_cast<char*>(pObjIn);
+    const float* pA = reinterpret_cast<const float*>(pAIn);
+    const float* pB = reinterpret_cast<const float*>(nBIn);
+    char* pMgr = reinterpret_cast<char*>(g_n82DE2644);
+    if (pMgr == 0)
+        return 0;
+    float* pType = *reinterpret_cast<float**>(pMgr + (*reinterpret_cast<int*>(pObj + 0xC4) + 0x48) * 4);
+    if (pType == 0)
+        return 0;
+    float fDx = pB[0] - pA[0];
+    float fDy = pB[1] - pA[1];
+    float fDz = pB[2] - pA[2];
+    float fR = pType[0x34 / 4];
+    float fD2 = fDx * fDx + fDy * fDy + fDz * fDz;
+    return !(fD2 > fR * fR) ? 1 : 0;
+}
+
+// retail 82375AE0 (PROVISIONAL name): builds the world matrix of a request object into pOut (0x40 bytes) and returns pOut. An identity-style
+// matrix is written first; if the request's own matrix (+0x10) differs from the constant at 82C3E430 it is copied verbatim, otherwise only
+// the translation is taken from (entity transform from vslot 0x150 of the +0x9C target) combined with the request's +0x50 matrix.
+extern bool AudioMatrix_IsNearlyEqual_82283290(const void* pMtx, const void* pOther); // retail 82283290
+extern void* sub_8213C980(void* pDst, const void* pSrc);    // retail 8213C980 (Mtx copy constructor)
+extern void* sub_82378698(void* pMtx, const void* pOther);  // retail 82378698 (returns the combined matrix)
+
+char* sub_82375AE0(void* pOut, char* pObj)
+{
+    unsigned int* o = reinterpret_cast<unsigned int*>(pOut);
+    o[0] = 0x3F800000; o[1] = 0; o[2] = 0;
+    o[4] = 0; o[5] = 0x3F800000; o[6] = 0;
+    o[8] = 0; o[9] = 0; o[10] = 0x3F800000;
+    o[12] = 0; o[13] = 0; o[14] = 0;
+    if (!AudioMatrix_IsNearlyEqual_82283290(pObj + 0x10, g_aExplosionInitMtx_82C3E430))
+    {
+        const unsigned int* pIn = reinterpret_cast<const unsigned int*>(pObj + 0x10);
+        for (int i = 0; i < 16; i++)
+            o[i] = pIn[i];
+        return reinterpret_cast<char*>(pOut);
+    }
+    int nTarget = *reinterpret_cast<int*>(pObj + 0x9C);
+    char* pEnt = nTarget != 0 ? reinterpret_cast<char*>(nTarget) - 0x20 : 0;
+    void* pXform = ((void* (*)(void*))(*reinterpret_cast<void***>(pEnt))[0x150 / 4])(pEnt);
+    __declspec(align(16)) char aTmpA[0x40];
+    __declspec(align(16)) char aTmpB[0x40];
+    sub_8213C980(aTmpA, pXform);
+    void* pCombined = sub_82378698(aTmpA, pObj + 0x50);
+    sub_8213C980(aTmpB, pCombined);
+    o[12] = *reinterpret_cast<unsigned int*>(aTmpB + 0x30);
+    o[13] = *reinterpret_cast<unsigned int*>(aTmpB + 0x34);
+    o[14] = *reinterpret_cast<unsigned int*>(aTmpB + 0x38);
+    return reinterpret_cast<char*>(pOut);
+}
+
+// retail 823759F8 (PROVISIONAL name): finishes a request. Calls vslot 0 of the object linked at +0xC0 (when the +0x9C target is set), and if
+// pObjB's +0x34 sub-object answers vslot 1 with the global type at 830A33AC, stores a time stamp / value on pObjB and passes the elapsed
+// seconds to 82549100. Then clears the request's valid flag (+0xD4). pObjA and nByte (r4/r6) are unused by retail.
+extern void* g_p830A33AC;           // retail 830A33AC (type object)
+extern float g_f83071084;           // retail 83071084
+extern void sub_82549100(void* pObj, int nSeconds); // retail 82549100
+
+void sub_823759F8(char* pReq, char* pObjA, char* pObjB, unsigned char nByte)
+{
+    (void)pObjA;
+    (void)nByte;
+    int nTarget = *reinterpret_cast<int*>(pReq + 0x9C);
+    if (nTarget != 0 && nTarget - 0x20 != 0)
+    {
+        void* pLinked = *reinterpret_cast<void**>(pReq + 0xC0);
+        if (pLinked != 0)
+            ((void (*)(void*))(*reinterpret_cast<void***>(pLinked))[0])(pLinked);
+    }
+    if (pObjB != 0)
+    {
+        void* pSub = pObjB + 0x34;
+        if (((char (*)(void*, void*))(*reinterpret_cast<void***>(pSub))[1])(pSub, g_p830A33AC) != 0)
+        {
+            *reinterpret_cast<int*>(pObjB + 0xE60) = (int)g_f83071084;
+            int nTime = *reinterpret_cast<int*>(*reinterpret_cast<int*>(g_pUnknown82DE2674 + 0x274) + 0x20);
+            sub_82549100(pObjB + 0x10C4, nTime / 1000);
+        }
+    }
+    pReq[0xD4] = 0;
+}
+
+// ---- retail 82374CC0 (PROVISIONAL name): initiates the explosion described by an event/request object, then notifies the activity manager ----
+#include "activitymanager/cActivityManager.h"
+extern void sub_823759F8(char* pReq, char* pObjA, char* pObjB, unsigned char nByte); // retail 823759F8
+extern void sub_82131278(void* pMgr, void* pEntity);                                 // retail 82131278 (Activity::cActivityManager::Unknown82131278)
+extern void* g_pActivityManager_82DE2338;                                            // retail 82DE2338
+
+static inline char* ExplosionAdj20(int nPtr)
+{
+    return nPtr != 0 ? (char*)nPtr - 0x20 : 0;
+}
+
+void cExplosionManager_InitiateFromRequest_82374CC0(cExplosionManager* pThis, char* pReq)
+{
+    bool bValid = false;
+    if (pReq[0xD4] != 0 && *(int*)(pReq + 0x9C) != 0 && *(int*)(pReq + 0x9C) - 0x20 != 0)
+        bValid = true;
+    if (bValid)
+    {
+        char* pObjA = ExplosionAdj20(*(int*)(pReq + 0x9C));
+        char* pObjB = ExplosionAdj20(*(int*)(pReq + 0xAC));
+        if (((char (*)(void*, void*))(*(void***)pObjA)[0x2B0 / 4])(pObjA, pObjB) != 0)
+        {
+            __declspec(align(16)) char aMtx[0x40];
+            sub_82375AE0(aMtx, pReq);
+            int nType = *(int*)(pReq + 0xC4);
+            sub_823759F8(pReq, ExplosionAdj20(*(int*)(pReq + 0xAC)), ExplosionAdj20(*(int*)(pReq + 0xBC)), (unsigned char)pReq[0xD7]);
+            pThis->InitiateExplosion(*reinterpret_cast<const Fun_Runtime::Mtx*>(aMtx), nType, (unsigned char)pReq[0xD5],
+                                     (int)ExplosionAdj20(*(int*)(pReq + 0xAC)), (int)ExplosionAdj20(*(int*)(pReq + 0xBC)),
+                                     (unsigned char)pReq[0xD7], *(int*)(pReq + 0xCC), *(unsigned short*)(pReq + 0xD0),
+                                     (unsigned short)(*(int*)(pReq + 0xD8) + 1), pReq[0xD2] != 0, pReq[0xD6] != 0);
+            if (*(int*)(pReq + 0x9C) != 0 && *(int*)(pReq + 0x9C) - 0x20 != 0 && pReq[0xD3] != 0)
+            {
+                char* pEntity = ExplosionAdj20(*(int*)(pReq + 0x9C));
+                if (g_pActivityManager_82DE2338 == 0)
+                    Activity::cActivityManager::ActivityManagerMissing();
+                sub_82131278(g_pActivityManager_82DE2338, pEntity);
+            }
+        }
+    }
+}
+
+// ---- retail 82374F20 (PROVISIONAL name): per-frame update. Walks the pending request list at +0x104 (sentinel at +0x108, count at +0x10C):
+// frees nodes whose request is gone, starts the first due request (+0xC8 = due time), then updates the effect manager at +0x170. ----
+extern unsigned g_nTime_83071080;                                  // retail 83071080 (current time)
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag);     // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                            // cMemoryBlock::Deallocate
+
+void cExplosionManager_Update_82374F20(char* pThis)
+{
+    unsigned nNow = g_nTime_83071080;
+    unsigned char nStarted = 0;
+    int* pNode = *(int**)(*(int**)(pThis + 0x108));
+    while (pNode != *(int**)(pThis + 0x108))
+    {
+        char* pReq = (char*)pNode[2];
+        if (pReq != 0)
+        {
+            bool bValid = false;
+            if (pReq[0xD4] != 0 && *(int*)(pReq + 0x9C) != 0 && *(int*)(pReq + 0x9C) - 0x20 != 0)
+                bValid = true;
+            if (bValid && *(unsigned*)(pReq + 0xC8) != 0 && !(nNow < *(unsigned*)(pReq + 0xC8)))
+            {
+                if (*(unsigned*)(pReq + 0xC8) != 0)
+                    *(unsigned*)(pReq + 0xC8) = 0;
+                cExplosionManager_InitiateFromRequest_82374CC0((cExplosionManager*)pThis, pReq);
+                nStarted = (unsigned char)(nStarted + 1);
+                if (nStarted >= 1)
+                    break;
+            }
+            pNode = (int*)*pNode;
+        }
+        else
+        {
+            char* pList = pThis + 0x104;
+            int* pCur = pNode;
+            pNode = (int*)*pNode;
+            if (pCur != *(int**)(pList + 4))
+            {
+                *(int*)pCur[1] = pCur[0];
+                *(int*)(pCur[0] + 4) = pCur[1];
+                char aBlock[16];
+                sub_82380BC0(aBlock, pCur, 0);
+                sub_82380C78(aBlock);
+                *(int*)(pList + 8) -= 1;
+            }
+        }
+    }
+    ((ExplosionManager::cExplosionEffectManager*)(pThis + 0x170))->Update();
+}
+
+// retail 82374EE8 (PROVISIONAL name): slot 5 of the +0x18 sub-object vtable 8209DFBC - adjusts to the manager and calls
+// its virtual 0x58.
+void cExplosionManager_Slot5_82374EE8(char* pSub)
+{
+    char* pThis = pSub - 0x18;
+    ((void (*)(char*))(*(void***)pThis)[0x58 / 4])(pThis);
 }

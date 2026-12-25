@@ -1384,3 +1384,18 @@ void cWeapon::Unknown82369C88(char* pSub)
     char* pWeapon = pSub ? pSub - 0x480 : 0;
     (*reinterpret_cast<tSlot**>(pWeapon))[0x4B8 / 4](pWeapon);
 }
+
+
+// retail 8215CF40: vtable 82098BE8 slot 7 - returns the constant at 820722DC
+float cWeapon_Slot7_8215CF40()
+{
+    return g_f820722DC;
+}
+
+extern void* g_p8306A0F4; // retail 8306A0F4
+
+// retail 82355B08: vtable 82098C40 slot 5 - stores the pointer cached at 8306A0F4 into *pOut
+void cWeapon_Slot5_82355B08(void** pOut)
+{
+    *pOut = g_p8306A0F4;
+}

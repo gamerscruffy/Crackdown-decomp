@@ -68,3 +68,13 @@ void sub_82498328(char* pThis)
     p[7] = (unsigned int)g_Vtbl_82096E80;
     sub_8298C730(pThis);
 }
+
+extern void sub_82498390(void* pObj); // retail 82498390
+
+// retail 82498E20: vtable 820B8068 slot 0 - when the field at this-0x14 is non-zero, forwards the sub-object at this-0x1C to 82498390 (PROVISIONAL name)
+void cTrajectory_Slot0_82498E20(char* pThis)
+{
+    if (*(int*)(pThis - 0x14) == 0)
+        return;
+    sub_82498390(pThis - 0x1C);
+}

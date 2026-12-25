@@ -8,6 +8,7 @@
 class cGlobalControlsProfile : public RWS::CAttributeHandler
 {
 public:
+    cGlobalControlsProfile(); // retail 822C5EC8 (also stores this in the singleton pointer 82DE258C)
     const char* RetName() const; // retail 822B7998 (non-virtual here: the base chain is unmodelled)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 822B7930
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 822C6050

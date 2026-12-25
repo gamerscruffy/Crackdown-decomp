@@ -93,3 +93,35 @@ const char* cGraphSeedPoint::RetName() const
 {
     return "cGraphSeedPoint";
 }
+
+extern char g_Unknown82C3E5FC[]; // retail 82C3E5FC (data object)
+
+// retail 821E0438: vtable 8207FAF4 slot 1 - returns the address of the data object at 82C3E5FC (PROVISIONAL name)
+void* cGraphSeedPoint_Slot1_821E0438()
+{
+    return g_Unknown82C3E5FC;
+}
+
+// retail 821E0400: vtable 8207FAF4 slot 4 - returns the default object name (PROVISIONAL name)
+const char* cGraphSeedPoint_Slot4_821E0400()
+{
+    return "Unnamed Game Object";
+}
+
+// retail 821E0410: vtable 8207FAF4 slot 3 - copies the 16-byte value at +0x120 into the caller's buffer (PROVISIONAL name)
+void cGraphSeedPoint_Slot3_821E0410(unsigned* pOut, char* pThis)
+{
+    unsigned* pSrc = (unsigned*)(pThis + 0x120);
+    pOut[0] = pSrc[0];
+    pOut[1] = pSrc[1];
+    pOut[2] = pSrc[2];
+    pOut[3] = pSrc[3];
+}
+
+// retail 82398AF8: vtable 8207FB14 slot 1 - this-adjusting thunk (-0xC) that calls virtual slot 0 of the primary object (PROVISIONAL name)
+void cGraphSeedPoint_Slot1_82398AF8(char* pThis)
+{
+    char* pPrimary = pThis - 0xC;
+    typedef void (*tFn)(void*);
+    (*(tFn**)pPrimary)[0](pPrimary);
+}

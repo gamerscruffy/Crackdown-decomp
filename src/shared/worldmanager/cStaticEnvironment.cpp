@@ -34,6 +34,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
 public:
     void TermClump(); // retail 82606A20 (override of cGameBase::TermClump, vtable +0x108; non-virtual here)
+    bool Unknown82606E88(char* pOut, char* pIn); // retail 82606E88 PROVISIONAL name (vtable +0x30C; 'this' unused)
     bool EnterRenderableState(); // retail 82606ED8
     bool EnterPhysicalState(); // retail 82606F80
     bool Unknown82603498() const; // retail 82603498 PROVISIONAL name: byte flag at +0x308
@@ -89,6 +90,60 @@ cStaticEnvironment::cStaticEnvironment(const RWS::CAttributePacket& attr)
 
 extern Fun_Runtime::RetVal g_Ret8319A000; // retail 8319A000 (success word of this path)
 extern Fun_Runtime::RetVal g_Ret82CFDFE8; // retail 82CFDFE8 (failure word)
+
+extern "C" int memmove_s(void* pDst, unsigned nDstSize, const void* pSrc, unsigned nCount);
+extern void sub_82981F68(void* pWorld, void* pPhantom); // retail 82981F68
+extern void sub_82987B38(void* pBody);                  // retail 82987B38
+extern void* g_p82DE3EEC;                               // retail 82DE3EEC
+extern char* g_p82DE4498;                               // retail 82DE4498
+extern void* g_p82DE449C;                               // retail 82DE449C
+extern void Linear_8248A178(void* pThis);               // retail 8248A178 (base destructor body)
+
+// retail 82606800: cStaticEnvironment destructor body (called by DeletingDtor_82606798). Resets the vtables, releases the
+// phantom body at +0x324, removes this from the pointer list at (g_p82DE4498 + 0xA20) and clears the global current pointer.
+void sub_82606800(void* pThis)
+{
+    char* c = static_cast<char*>(pThis);
+    *reinterpret_cast<void**>(c + 0x2EC) = Vtbl_820DB9C0;
+    *reinterpret_cast<void**>(c) = Vtbl_820DB620;
+    *reinterpret_cast<void**>(c + 0x18) = Vtbl_820DB94C;
+    *reinterpret_cast<void**>(c + 0x20) = Vtbl_820DB964;
+    *reinterpret_cast<void**>(c + 0x34) = Vtbl_820DB97C;
+    *reinterpret_cast<void**>(c + 0x40) = Vtbl_820DB984;
+    *reinterpret_cast<void**>(c + 0x1A0) = Vtbl_820DB99C;
+    *reinterpret_cast<void**>(c + 0x2E0) = Vtbl_820DB9A8;
+    void* pPhantom = *reinterpret_cast<void**>(c + 0x324);
+    if (pPhantom != 0)
+    {
+        if (*reinterpret_cast<int*>(static_cast<char*>(pPhantom) + 8) != 0)
+            sub_82981F68(g_p82DE3EEC, pPhantom);
+        sub_82987B38(*reinterpret_cast<void**>(c + 0x324));
+        *reinterpret_cast<void**>(c + 0x324) = 0;
+    }
+    char* pMgr = g_p82DE4498;
+    char* pList = pMgr + 0xA00;
+    int nIndex = 0;
+    void** ppIt = *reinterpret_cast<void***>(pMgr + 0xA24);
+    while (ppIt < *reinterpret_cast<void***>(pMgr + 0xA28))
+    {
+        if (*ppIt == pThis)
+        {
+            char* pVec = pList + 0x20;
+            int nCount = (*reinterpret_cast<int*>(pVec + 8) - reinterpret_cast<int>(ppIt + 1)) >> 2;
+            if (nCount > 0)
+                memmove_s(ppIt, nCount << 2, ppIt + 1, nCount << 2);
+            *reinterpret_cast<int*>(pVec + 8) -= 4;
+            (*reinterpret_cast<void (**)(void*, int)>(*reinterpret_cast<char**>(pList) + 0xC))(pList, nIndex);
+            break;
+        }
+        ++ppIt;
+        ++nIndex;
+    }
+    if (g_p82DE449C == pThis)
+        g_p82DE449C = 0;
+    *reinterpret_cast<void**>(c + 0x2EC) = Vtbl_820E5958;
+    Linear_8248A178(pThis);
+}
 
 // retail 82606980: takes a LOD clump from the pool into +0x170 and initialises it from the clump info at +0x320 (the INFO
 // attribute); on failure gives the clump back.
@@ -314,6 +369,22 @@ bool sub_8248A648(void* pThis)
         }
         (*(tSelf**)p)[0x204 / 4](p);
     }
+    return true;
+}
+
+// retail 82606E88 PROVISIONAL name: copies pIn[+8]->+0x1C to pOut+0x14 and clears that object's +8.
+bool cStaticEnvironment::Unknown82606E88(char* pOut, char* pIn)
+{
+    if (pIn == 0 || *reinterpret_cast<char**>(pIn + 8) == 0)
+    {
+        *reinterpret_cast<int*>(pOut + 0x14) = 0;
+        return true;
+    }
+    char* pObj = *reinterpret_cast<char**>(pIn + 8);
+    *reinterpret_cast<int*>(pOut + 0x14) = *reinterpret_cast<int*>(pObj + 0x1C);
+    char* pInner = *reinterpret_cast<char**>(pObj + 0x1C);
+    if (pInner != 0)
+        *reinterpret_cast<int*>(pInner + 8) = 0;
     return true;
 }
 

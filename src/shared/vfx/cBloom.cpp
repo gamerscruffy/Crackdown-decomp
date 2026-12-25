@@ -97,3 +97,24 @@ bool cBloom::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cBloom->IsA(testClass);
 }
+
+extern int ShutdownGlobal_825AC090(int nArg); // retail 825AC090
+extern int ShutdownGlobal_825AC190(int nArg); // retail 825AC190
+
+// retail 825AC100: vtable 820D8FCC slot 16 - returns the address of the shutdown function 825AC090 (PROVISIONAL name)
+void* cBloom_Slot16_825AC100()
+{
+    return (void*)ShutdownGlobal_825AC090;
+}
+
+// retail 825AC200: vtable 820D8FCC slot 28 - returns the address of the shutdown function 825AC190 (PROVISIONAL name)
+void* cBloom_Slot28_825AC200()
+{
+    return (void*)ShutdownGlobal_825AC190;
+}
+
+// retail 825AE1A8: vtable 820D8FCC slot 8 - true when the name equals "CTT" (PROVISIONAL name)
+bool cBloom_Slot8_825AE1A8(void* pThis, const char* pName)
+{
+    return strcmp(pName, "CTT") == 0;
+}

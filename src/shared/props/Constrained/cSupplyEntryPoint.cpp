@@ -163,3 +163,36 @@ const char* cSupplyEntryPoint::RetName() const
 {
     return "cSupplyEntryPoint";
 }
+
+extern float g_af83198300[]; // retail 83198300
+extern float g_af82071FE0[]; // retail 82071FE0 (float constant table; [0] = height offset, [0x2EC/4] = effect scale)
+
+// retail 82532D48 (PROVISIONAL name): spawns the prototype's particle effect (+0xD4) at the entry point's world matrix (virtual 0x150) with the
+// three axis rows scaled by a constant (retail uses VMX splat-multiplies; scalar-equivalent here), keeping the instance at +0x1B0; then sets +0x1B8.
+// The +0x20 subobject's virtual 3 result (y raised by g_af82071FE0[0]) is never used afterwards in retail.
+void cSupplyEntryPoint::Unknown82532D48()
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pProto = *reinterpret_cast<char**>(p + 0x98);
+    float vPos[4];
+    typedef void (*tGetPos)(float* pOut, void* pSub);
+    (*reinterpret_cast<tGetPos**>(p + 0x20))[0xC / 4](vPos, p + 0x20);
+    vPos[1] = vPos[1] + g_af82071FE0[0];
+    typedef const Fun_Runtime::Mtx* (*tGetMtx)(void* pThis);
+    const Fun_Runtime::Mtx* pSrc = (*reinterpret_cast<tGetMtx**>(p))[0x150 / 4](p);
+    Fun_Runtime::Mtx mtx = *pSrc;
+    float fScale = g_af82071FE0[0x2EC / 4];
+    float* pRows = reinterpret_cast<float*>(&mtx);
+    for (int i = 0; i < 12; i++)
+        pRows[i] = pRows[i] * fScale;
+    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(
+        *reinterpret_cast<int*>(pProto + 0xD4), &mtx, 0, reinterpret_cast<VFX::cParticleEffectInstance**>(p + 0x1B0), g_af83198300[2], true);
+    *reinterpret_cast<unsigned char*>(p + 0x1B8) = 1;
+}
+
+// retail 82532E58 - vtable slot 120 (+0x1E0), PROVISIONAL name: clears the byte at +0x1B8 (set to 1 by the previous slot's
+// effect spawner 82532D48).
+void cSupplyEntryPoint::Virtual_1E0()
+{
+    *(reinterpret_cast<unsigned char*>(this) + 0x1B8) = 0;
+}

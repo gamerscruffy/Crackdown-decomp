@@ -256,6 +256,38 @@ void cLODClump::calcPerFrameInfo(const Fun_Runtime::Vec3& camPos, const Fun_Runt
     }
 }
 
+extern const float g_f82BA9090; // retail 82BA9090 (value returned when the section id is not in the list)
+extern const float g_f82BAE028; // retail 82BAE028 (its negation is returned when the index is past the count)
+
+// retail 823A3620 PROVISIONAL name: damage fraction of the morph section whose name hash is nHash, in the current game-side clump's
+// morph section list (list head at clump +0xC0, count at +0xC8, node: next +4, damage +8, hash +0x10); 0 when the clump's flag byte
+// (+0x321) is clear. The lookup walks the list twice (index search, then index walk), as retail does.
+float cLODClump::Unknown823A3620(unsigned int nHash)
+{
+    char* pBlock = reinterpret_cast<char*>(this) + g_nGameIndex * 0x340;
+    if (pBlock[0x331] == 0)
+        return 0.0f;
+    unsigned int nIndex = 0;
+    char* pNode = *reinterpret_cast<char**>(pBlock + 0xD0);
+    for (; pNode != 0; pNode = *reinterpret_cast<char**>(pNode + 4))
+    {
+        if (*reinterpret_cast<unsigned int*>(pNode + 0x10) == nHash)
+            break;
+        nIndex = (nIndex + 1) & 0xFFFF;
+    }
+    if (pNode == 0)
+        nIndex = 0xFFFFFFFF;
+    nIndex &= 0xFFFF;
+    if (nIndex == 0xFFFF)
+        return g_f82BA9090;
+    if (*reinterpret_cast<unsigned int*>(pBlock + 0xD8) <= nIndex)
+        return -g_f82BAE028;
+    pNode = *reinterpret_cast<char**>(pBlock + 0xD0);
+    for (; nIndex != 0; nIndex--)
+        pNode = *reinterpret_cast<char**>(pNode + 4);
+    return *reinterpret_cast<float*>(pNode + 8);
+}
+
 // retail 823A36F8 (returns the status through a hidden pointer). Burn's InitLOD overload with the game base.
 Fun_Runtime::RetVal cLODClump::InitLOD(cGameBase* pGameBase, cClumpInfo* pClumpInfo, unsigned char nRootNode, bool bAddToWorld)
 {

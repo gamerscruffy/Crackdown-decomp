@@ -103,3 +103,20 @@ void* sub_821735F0()
     }
     return 0;
 }
+
+extern char g_Unknown82DEE664[]; // retail 82DEE664 (data object)
+
+// retail 82169DD0: vtable 8207B5B4 slot 1 - returns the address of the data object at 82DEE664 (PROVISIONAL name)
+void* cProximityCheck_Slot1_82169DD0()
+{
+    return g_Unknown82DEE664;
+}
+
+
+extern char g_Unknown82DEE52C[]; // retail 82DEE52C (data object)
+
+// retail 8216A778: vtable 8207B5B4 slot 10 - returns the address of the data object at 82DEE52C (PROVISIONAL name)
+void* cProximityCheck_Slot10_8216A778()
+{
+    return g_Unknown82DEE52C;
+}

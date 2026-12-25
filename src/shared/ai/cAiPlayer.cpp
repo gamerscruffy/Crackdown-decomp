@@ -29,6 +29,7 @@
 #include "gamemanager/cGameManager.h"
 #include "ai/targeting/AiTargetingScalars.h"
 #include <float.h>
+#include <math.h>
 
 
 Fun_Runtime::cClass* cAiPlayer::StaticCreateClass()
@@ -997,6 +998,89 @@ extern Fun_Runtime::RetVal sub_822B6A70(void* pThis);
 extern int g_i_82DE403C; // retail 82DE403C (cScriptManager instance)
 extern char* g_p82DE23BC;
 
+extern void* sub_82391F58(void* pGOM, void* pSpawner); // retail 82391F58 (GOM::cGameObjectManager::Spawn)
+extern Fun_Runtime::RetVal g_Ret82DEA470; // retail 82DEA470 (success code of cCharacterEntityIF::Init)
+extern Fun_Runtime::RetVal g_Ret82BAAEB0; // retail 82BAAEB0 (failure code)
+extern float g_f820709D0;  // retail 820709D0 (degrees to radians)
+extern float g_f82BAAB40;  // retail 82BAAB40
+extern float g_f82BAAB44;  // retail 82BAAB44
+extern char g_b82DE2367;   // retail 82DE2367
+extern char g_b82DE236C;   // retail 82DE236C
+
+// PROVISIONAL name: the argument block 8214B590 hands to GOM::cGameObjectManager::Spawn (0x20 bytes).
+struct sAiPlayerSpawnArgs
+{
+    int m_nUnknown00;
+    int m_nPrototypeRef;     // +0x04 the word at +0xC0 of the prototype object held at this+0x98
+    void* m_pLocation;       // +0x08 this+0xAF0
+    int m_nUnknown0C;
+    int m_nUnknown10;        // +0x10 the word at this+0xE0
+    int m_nUnknown14;
+    float m_fUnknown18;      // +0x18 0.0f
+    unsigned char m_bUnknown1C;
+    unsigned char m_bUnknown1D;
+};
+
+// retail 8214B590 (vtable +0x44): runs cCharacterEntityIF::Init and copies the prototype's view point parameters (+0xA4..+0xB8,
+// +0xC4) onto the view point object (+0x9D4) and the player; takes the player's name (+0xACC) from the view point, spawns the
+// attached object and subscribes to the events.
+// ORIGINAL BUG: the result is preset to success and only replaced when the spawn step runs, so a failing base Init is still
+// reported as success (and the player stays without subscriptions).
+Fun_Runtime::RetVal cAiPlayer::Init(GOM::cObjectPrototype* pPrototype)
+{
+    char* p = reinterpret_cast<char*>(this);
+    char* pProto = reinterpret_cast<char*>(pPrototype);
+    Fun_Runtime::RetVal result = g_Ret82DEA470;
+    Fun_Runtime::RetVal baseResult = cCharacterEntityIF::Init(pPrototype);
+    if (baseResult.m_nCode == g_Ret82DEA470.m_nCode)
+    {
+        char* pView = *reinterpret_cast<char**>(p + 0x9D4);
+        *reinterpret_cast<float*>(pView + 0xE8) = *reinterpret_cast<float*>(pProto + 0xA4);
+        *reinterpret_cast<float*>(*reinterpret_cast<char**>(p + 0x9D4) + 0xEC) = *reinterpret_cast<float*>(pProto + 0xA8);
+        *reinterpret_cast<float*>(*reinterpret_cast<char**>(p + 0x9D4) + 0xF0) = *reinterpret_cast<float*>(pProto + 0xAC);
+        char* pView2 = *reinterpret_cast<char**>(p + 0x9D4);
+        float fAngle = *reinterpret_cast<float*>(pProto + 0xB0);
+        *reinterpret_cast<float*>(pView2 + 0xE0) = fAngle;
+        *reinterpret_cast<float*>(pView2 + 0xE4) = (float)cos(fAngle * g_f820709D0);
+        *reinterpret_cast<float*>(*reinterpret_cast<char**>(p + 0x9D4) + 0xF4) = *reinterpret_cast<float*>(pProto + 0xB4);
+        *reinterpret_cast<float*>(p + 0xC70) = *reinterpret_cast<float*>(pProto + 0xB8);
+        *reinterpret_cast<int*>(p + 0xB70) = *reinterpret_cast<int*>(pProto + 0xC4);
+        if (g_b82DE236C != 0)
+            *reinterpret_cast<float*>(*reinterpret_cast<char**>(p + 0x9D4) + 0xF4) = g_f82BAAB44;
+        if (g_b82DE2367 != 0)
+            *reinterpret_cast<float*>(*reinterpret_cast<char**>(p + 0x9D4) + 0xE8) = g_f82BAAB40;
+        {
+            Fun_Runtime::cStringc sName(*reinterpret_cast<const char**>(*reinterpret_cast<char**>(p + 0x9D4) + 4));
+            reinterpret_cast<Fun_Runtime::cStringc*>(p + 0xACC)->assign(sName, 0, (size_t)-1);
+        }
+        void* pSpawned = 0;
+        int nRef = *reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x98) + 0xC0);
+        if (nRef != 0)
+        {
+            sAiPlayerSpawnArgs args;
+            args.m_nUnknown00 = 0;
+            args.m_nPrototypeRef = nRef;
+            args.m_nUnknown0C = 0;
+            args.m_nUnknown10 = *reinterpret_cast<int*>(p + 0xE0);
+            args.m_nUnknown14 = 0;
+            args.m_fUnknown18 = *reinterpret_cast<float*>(Glob_820722DC);
+            args.m_bUnknown1C = 0;
+            args.m_bUnknown1D = 0;
+            args.m_pLocation = p + 0xAF0;
+            pSpawned = sub_82391F58(g_p82DE267C, &args);
+            if (pSpawned != 0)
+                (*reinterpret_cast<void (***)(void*, void*)>(this))[0x108 / 4](this, pSpawned);
+        }
+        result = (pSpawned != 0) ? g_Ret82DEA470 : g_Ret82BAAEB0;
+        SubscribeToEvents();
+    }
+    *(p + 0xC04) = 0;
+    *(p + 0xC07) = 2;
+    *(p + 0xC06) = 1;
+    *reinterpret_cast<float*>(p + 0xC78) = *reinterpret_cast<float*>(Glob_82BAAE94);
+    return result;
+}
+
 // retail 8214B868 (vtable +0x18)
 Fun_Runtime::RetVal cAiPlayer::Term()
 {
@@ -1400,6 +1484,17 @@ float cAiPlayer::FRand(float fMin, float fMax)
     return (float)reinterpret_cast<cRandGen*>(g_pUnknown82DE2368 + 0x23C)->Rand() * (fMax - fMin) * (1.0f / 32767.0f) + fMin;
 }
 
+// retail 8214B550 - cNonGameBase slot +0x9C (Virtual_9C, takes the spawn location): copies the 4x4 matrix into +0xAF0.
+void cAiPlayer::Virtual_9C(const Fun_Runtime::Mtx* pLocation)
+{
+    const __vector4* pSrc = reinterpret_cast<const __vector4*>(pLocation);
+    __vector4* pDst = reinterpret_cast<__vector4*>(reinterpret_cast<char*>(this) + 0xAF0);
+    pDst[0] = pSrc[0];
+    pDst[1] = pSrc[1];
+    pDst[2] = pSrc[2];
+    pDst[3] = pSrc[3];
+}
+
 // retail 8214B790: script "SetDefaultHearingAcuteness".
 void cAiPlayer::SetDefaultHearingAcuteness(float fValue)
 {
@@ -1412,6 +1507,82 @@ void cAiPlayer::SetDefaultViewConeLength(float fValue)
 {
     g_b82DE2367 = 1;
     g_f82BAAB40 = fValue;
+}
+
+// retail 8214B7C0 - cNonGameBase slot +0xD4 (Virtual_D4): forwards to the same slot of the object whose pointer is at +0x124
+// (the pointer addresses the object's +0x20 base, hence the -0x20 adjustment; null stays null).
+float cAiPlayer::Virtual_D4()
+{
+    char* pBase = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x124);
+    cNonGameBase* pObject = reinterpret_cast<cNonGameBase*>(pBase ? pBase - 0x20 : 0);
+    return pObject->Virtual_D4();
+}
+
+extern void sub_822B6B30(void* pThis);  // retail 822B6B30 (cCharacterInterface::Unknown822B6B30)
+extern void sub_821F29E0(void* pTargetStack); // retail 821F29E0 (cAiTargetStack tick)
+extern void sub_8214CD18(void* pThis);  // retail 8214CD18, declared only
+extern void sub_8214C380(void* pThis);  // retail 8214C380, declared only
+extern unsigned int g_nUnknown8307107C; // retail 8307107C (frame counter)
+extern unsigned int g_nUnknown82DE2370; // retail 82DE2370 (PROVISIONAL name: rolling 0..9 phase counter)
+
+// retail 8214BA58 - PROVISIONAL name (per-tick update, not in a vtable): runs the base update, drops a stale +0xA84 pointer when
+// its flag byte +0xA88 is clear, ticks the target stack (+0x994) and the 8214CD18 helper, then on the frame whose counter
+// phase (mod 10) matches the shared rolling phase counter refreshes the cached position at +0xB40 from the object at +0xB5C and
+// forgets the stale memory records (characters, corpses, damage, threat objects, inoperable vehicles). Ends with 8214C380.
+void cAiPlayer::Unknown8214BA58()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    sub_822B6B30(this);
+    if (*reinterpret_cast<int*>(pThis + 0xA84) != 0 && *(pThis + 0xA88) == 0)
+        *reinterpret_cast<int*>(pThis + 0xA84) = *(pThis + 0xA88);
+    sub_821F29E0(pThis + 0x994);
+    sub_8214CD18(this);
+    unsigned int nPhase = (g_nUnknown82DE2370 + 1) % 10;
+    unsigned int nFrame = g_nUnknown8307107C % 10;
+    g_nUnknown82DE2370 = nPhase;
+    if (nFrame == nPhase)
+    {
+        char* pBase = *reinterpret_cast<char**>(pThis + 0xB5C);
+        if (pBase && pBase - 0x20)
+        {
+            cNonGameBase* pObject = reinterpret_cast<cNonGameBase*>(pBase - 0x20);
+            *reinterpret_cast<Fun_Runtime::Vec3*>(pThis + 0xB40) = pObject->Virtual_B8();
+        }
+        m_Characters.Forget();
+        m_Corpses.Forget();
+        m_DamageCaused.Forget();
+        m_ThreatObjects.Forget();
+        m_InoperableVehicles.Forget();
+    }
+    sub_8214C380(this);
+}
+
+extern char* g_pUnknown82DE27F4; // retail 82DE27F4: table of gang pointers indexed by the character's team id
+extern char* g_pUnknown82DE2674; // retail 82DE2674
+
+// retail 8214D610 - vtable slot 99 (+0x18C), PROVISIONAL name: for each of the two flag bytes at +0x990/+0x991 that is set,
+// clears it, decrements the matching counter (+0x84/+0x88) of the gang table entry for the character's team id
+// (+0x114 -> +0x64, offset by 0x24) and, when it drops below 1, resets the entry's timestamp (-0x28 from the counter) to the
+// current time from the game manager (82DE2674 +0x274 -> +0x20).
+void cAiPlayer::Virtual_18C()
+{
+    unsigned char* pFlag = reinterpret_cast<unsigned char*>(this) + 0x990;
+    int nOffset = 0x84;
+    for (unsigned int n = 2; n != 0; --n)
+    {
+        if (*pFlag)
+        {
+            *pFlag = 0;
+            int* pTable = reinterpret_cast<int*>(g_pUnknown82DE27F4);
+            char* pGang = reinterpret_cast<char*>(pTable[*reinterpret_cast<int*>(*reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x114) + 0x64) + 0x24]);
+            int nCount = *reinterpret_cast<int*>(pGang + nOffset) - 1;
+            *reinterpret_cast<int*>(pGang + nOffset) = nCount;
+            if (nCount < 1 && g_pUnknown82DE2674)
+                *reinterpret_cast<int*>(pGang + nOffset - 0x28) = *reinterpret_cast<int*>(*reinterpret_cast<char**>(g_pUnknown82DE2674 + 0x274) + 0x20);
+        }
+        nOffset += 4;
+        ++pFlag;
+    }
 }
 
 // retail 82150CF0: script "FRandMax".
@@ -1428,4 +1599,31 @@ void cAiPlayer_Checksum_8215A4A0(char* pThis)
                         + *(unsigned int*)(pThis + 0x68) + *(unsigned int*)(pThis + 0x6C);
     *(unsigned short*)(pThis + 0x4A) = *(unsigned short*)(pThis + 0x4A) + 1;
     *(double*)(pThis + 0x38) = (double)nSum + *(double*)(pThis + 0x38);
+}
+
+// ---- vtable 8207B4B8 (cAiPlayer, constructed above) slots found by vtable scan; PROVISIONAL names ----
+extern float g_aVec_8306F480[4];  // retail 8306F480 (zero vector constant)
+
+// retail 82164980 (PROVISIONAL name; vtable 8207B4B8 slot 4): resets the character reached through pArg (+0x128 -> +0x124,
+// stored 0x20 past its start): +0x760/+0x764/+0x768 = (zero.x, 0.0, zero.z) and 16-byte zero vectors to +0x770 and +0x7C0
+// of it and +0x70 of the third argument.
+void cAiPlayer_Slot4_82164980(void* pThis, char* pArg, char* pOut)
+{
+    char* pChar = *(char**)(*(char**)(pArg + 0x128) + 0x124);
+    pChar = (pChar == 0) ? 0 : pChar - 0x20;
+    float fZ = g_aVec_8306F480[2];
+    float fX = g_aVec_8306F480[0];
+    *(float*)(pChar + 0x760) = fX;
+    *(float*)(pChar + 0x764) = *(float*)Glob_820722DC;
+    *(float*)(pChar + 0x768) = fZ;
+    memcpy((char*)((unsigned)(pChar + 0x770) & ~0xFu), g_aVec_8306F480, 16);
+    memcpy((char*)((unsigned)(pChar + 0x7C0) & ~0xFu), g_aVec_8306F480, 16);
+    memcpy((char*)((unsigned)(pOut + 0x70) & ~0xFu), g_aVec_8306F480, 16);
+}
+
+// retail 82175040 (PROVISIONAL name; vtable 8207B4B8 slot 7): this-adjusting thunk - tail-calls the function pointer at +8
+// with (+0x10) + (+0xC) as the this pointer.
+void cAiPlayer_Slot7_82175040(char* pThis)
+{
+    ((void (*)(unsigned))*(void**)(pThis + 8))(*(unsigned*)(pThis + 0x10) + *(unsigned*)(pThis + 0xC));
 }

@@ -44,3 +44,61 @@ void XUIFE_S_ROH_cLeaderboardList_Rebuild_82646C60(char* pThis, int nIndex)
         pIter += 8;
     }
 }
+
+extern int sub_826243F8(int hObj);                             // retail 826243F8 (selected tab)
+extern int sub_82624300(int hObj);                             // retail 82624300 (tab count)
+extern int sub_82646520(int nTab);                             // retail 82646520 (tab -> list index)
+extern int Linear_826FAAF8(int hObj, int nValue);
+extern void sub_826474C0(char* pThis);
+
+// retail 82646E30: PROVISIONAL name; (called from the screen constructor 82646590) one-shot (guard byte +0x88) tab refresh: stores the
+// selected tab's list index at +0x90, sets each nav button (array at +0x124) on/off by comparing against the selection, then rebuilds
+void XUIFE_S_ROH_cLeaderboardList_SelectTab_82646E30(char* pThis)
+{
+    if (pThis[0x88] != 0)
+        return;
+    pThis[0x88] = 1;
+    unsigned nSel = sub_826243F8(*(int*)(pThis + 0x8C));
+    *(int*)(pThis + 0x90) = sub_82646520(nSel);
+    unsigned nIdx = 1;
+    if (sub_82624300(*(int*)(pThis + 0x8C)) != 0)
+    {
+        do
+        {
+            int nTab = sub_82646520(nIdx);
+            Linear_826FAAF8(*(int*)(*(int*)(pThis + (nTab + 0x49) * 4) + 4), nIdx == nSel ? 1 : 0);
+        } while (nIdx++ < (unsigned)sub_82624300(*(int*)(pThis + 0x8C)));
+    }
+    sub_826474C0(pThis);
+    pThis[0x88] = 0;
+}
+
+// retail 82646EE0: PROVISIONAL name; moves the selection counter of the current tab (array at +0x27C) up by one entry (decrement)
+int XUIFE_S_ROH_cLeaderboardList_ScrollUp_82646EE0(char* pThis)
+{
+    int* pCount = (int*)(pThis + (*(int*)(pThis + 0x90) + 0x9F) * 4);
+    if (*pCount == 0)
+        return 0;
+    --*pCount;
+    sub_826474C0(pThis);
+    return 1;
+}
+
+// retail 82646F48: PROVISIONAL name; moves the selection counter of the current tab down by one entry, if the tab's entry vector
+// (+0x98 begin / +0x9C end per 0x10-byte tab slot, 8-byte entries) has more entries
+int XUIFE_S_ROH_cLeaderboardList_ScrollDown_82646F48(char* pThis)
+{
+    char* pSlot = pThis + *(int*)(pThis + 0x90) * 0x10;
+    int nBegin = *(int*)(pSlot + 0x98);
+    unsigned nCount = 0;
+    if (nBegin != 0)
+        nCount = (*(int*)(pSlot + 0x9C) - nBegin) >> 3;
+    int* pCount = (int*)(pThis + (*(int*)(pThis + 0x90) + 0x9F) * 4);
+    if (*pCount + 1U < nCount)
+    {
+        ++*pCount;
+        sub_826474C0(pThis);
+        return 1;
+    }
+    return 0;
+}

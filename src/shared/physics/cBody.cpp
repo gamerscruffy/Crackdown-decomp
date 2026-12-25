@@ -463,3 +463,40 @@ void cBody::Unknown82483998(float* pVec)
     d[1] = pVec[1];
     d[2] = pVec[2];
 }
+
+extern char g_Glob_82C62774[]; // retail 82C62774 (data object)
+extern void sub_8294FF88(void* pObj, int a2, int a3); // retail 8294FF88
+extern void sub_8294F770(void* pObj, int a2, int a3); // retail 8294F770
+
+// retail 823509F8: vtable 820B496C slot 1 - returns the address of the data object at 82C62774 (PROVISIONAL name)
+void* cBody_Slot1_823509F8()
+{
+    return g_Glob_82C62774;
+}
+
+// retail 8247E798: vtable 820B49A4 slot 6 - forwards the sub-object at +8 to 8294FF88 when the byte flag is set, else to 8294F770 with 1 (PROVISIONAL name)
+void cBody_Slot6_8247E798(char* pThis, int a2, signed char bFlag)
+{
+    if (bFlag != 0)
+        sub_8294FF88(pThis + 8, a2, bFlag);
+    else
+        sub_8294F770(pThis + 8, a2, 1);
+}
+
+// retail 8247EB18: vtable 820B49A4 slot 10 - decrements the counter at +0x18 (PROVISIONAL name)
+void cBody_Slot10_8247EB18(char* pThis)
+{
+    *(int*)(pThis + 0x18) -= 1;
+}
+
+extern void sub_8294EB50(void* pArray, int nElementSize); // retail 8294EB50 (hkArray grow by one element)
+
+// retail 8247EAA8: vtable 820B49A4 (PROVISIONAL name): appends pValue to the dword array at this+0x14 (data +0, count +4, capacity|flags +8), growing it first when full
+void cBody_PushBack_8247EAA8(char* pThis, int nValue)
+{
+    char* pArray = pThis + 0x14;
+    if (*(int*)(pArray + 4) == (int)(*(unsigned*)(pArray + 8) & 0x3FFFFFFF))
+        sub_8294EB50(pArray, 4);
+    (*(int**)pArray)[*(int*)(pArray + 4)] = nValue;
+    *(int*)(pArray + 4) += 1;
+}

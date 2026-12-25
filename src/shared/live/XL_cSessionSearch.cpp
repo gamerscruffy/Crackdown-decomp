@@ -644,3 +644,31 @@ void XL_cSearchQuery_BaseCtor_82426700(sSearchQuery* pThis)
     pHead2[2] = reinterpret_cast<int>(pHead2);
     *reinterpret_cast<int*>(pMapR + 8) = 0;
 }
+
+// retail 82424068: vtable 820ACC5C slot 16 - writes a type-1 value record (tag byte 1, 32-bit value at +8) (PROVISIONAL name)
+void XL_cSearchQueryInt_Slot16_82424068(char* pThis, char* pRecord)
+{
+    *(unsigned char*)pRecord = 1;
+    *(int*)(pRecord + 8) = *(int*)(pThis + 0x10);
+}
+
+// retail 82424080: vtable 820ACC5C slot 17 - reads a type-1 value record back (PROVISIONAL name)
+void XL_cSearchQueryInt_Slot17_82424080(char* pThis, char* pRecord)
+{
+    *(unsigned char*)(pThis + 8) = 1;
+    *(int*)(pThis + 0x10) = *(int*)(pRecord + 8);
+}
+
+// retail 824240A8: vtable 820ACD3C slot 16 - writes a type-2 value record (tag byte 2, 64-bit value at +8) (PROVISIONAL name)
+void XL_cSearchQueryInt64_Slot16_824240A8(char* pThis, char* pRecord)
+{
+    *(unsigned char*)pRecord = 2;
+    *(unsigned __int64*)(pRecord + 8) = *(unsigned __int64*)(pThis + 0x10);
+}
+
+// retail 824240C0: vtable 820ACD3C slot 17 - reads a record's 64-bit value back (PROVISIONAL name; ORIGINAL BUG candidate: stores tag 1, not 2)
+void XL_cSearchQueryInt64_Slot17_824240C0(char* pThis, char* pRecord)
+{
+    *(unsigned char*)(pThis + 8) = 1;
+    *(unsigned __int64*)(pThis + 0x10) = *(unsigned __int64*)(pRecord + 8);
+}

@@ -254,6 +254,12 @@ const cScriptTypeRegistration* cPopulationZone::RetScriptTypeRegistration() cons
     return &ms_ScriptTypeRegistration;
 }
 
+// retail 826A2A50 PROVISIONAL name
+const char* cPopulationZone::Unknown826A2A50()
+{
+    return "ePopTOD";
+}
+
 // retail 826A3410 PROVISIONAL name
 void cPopulationZone::Unknown826A3410(cGangInfo* pGang)
 {

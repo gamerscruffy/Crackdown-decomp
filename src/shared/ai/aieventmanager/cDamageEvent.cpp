@@ -108,3 +108,9 @@ float cDamageEvent::RetAmount() const
 {
     return m_fDamage;
 }
+
+// retail 821E75B0 (PROVISIONAL name): the direction vector at +0x70 (w comes from a constant)
+Fun_Runtime::Vec3 cDamageEvent::RetDirection() const
+{
+    return Fun_Runtime::Vec3(m_vDirection[0], m_vDirection[1], m_vDirection[2]);
+}

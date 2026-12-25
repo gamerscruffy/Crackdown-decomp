@@ -48,3 +48,88 @@ void* BillboardLeaf_Create_827402B8(void* pArg)
     BillboardLeaf_Assign_82740238((char*)pObj, (char*)pArg);
     return pObj;
 }
+
+extern int sub_82726F90(void* pStream);                       // retail 82726F90 (reads the next token id)
+extern void sub_82726FC8(void* pStream);                      // retail 82726FC8
+extern void* sub_82727008(void* pOut, void* pStream);         // retail 82727008 (reads 16 bytes, returns pointer to them)
+extern void sub_82726F50(void* pStream);                      // retail 82726F50 (skips the current token's payload)
+extern void* sub_8213B778(void* pOutString, const char* pSrc); // retail 8213B778 (std::string ctor, 0x1C bytes)
+extern void* sub_827228B8(void* pOutException, void* pString, int nFlag); // retail 827228B8 (exception ctor)
+extern void sub_82ABF3B8(void* pObject, void* pThrowInfo);   // retail 82ABF3B8 (_CxxThrowException)
+extern char ThrowInfo_820EECF4[];                             // retail 820EECF4
+extern const float Glob_82000A98;                             // retail 82000A98 (1/255)
+
+// retail 82740378: PROVISIONAL name; allocate (0x50 bytes) and construct a billboard leaf, then fill it from the token stream
+// (stream: +0 = read position, +8 = data buffer) until the 0x1B5D terminator.
+void* BillboardLeaf_ReadFromStream_82740378(int* pStream)
+{
+    void* pMem = new ((eMemType)0x3E, "\\Rtw\\Depts\\Prog\\Libraries\\Middleware\\SpeedTree\\Source\\BillboardLeaf.cpp", 0xCC) char[0x50];
+    char* pLeaf = 0;
+    if (pMem != 0)
+        pLeaf = (char*)BillboardLeaf_Construct_827401D0((char*)pMem);
+    char strTmp[0x1C];
+    char excTmp[0x10];
+    char vecA[0x10];
+    char vecB[0x10];
+    int tok = sub_82726F90(pStream);
+    do
+    {
+        switch (tok)
+        {
+        case 0x1B5E:
+            sub_82726FC8(pStream);
+            break;
+        case 0x1B5F:
+        {
+            int pos = *pStream;
+            *pStream = pos + 1;
+            pLeaf[0x20] = *(char*)(pStream[2] + pos);
+            break;
+        }
+        case 0x1B60:
+            *pStream = *pStream + 1;
+            break;
+        case 0x1B62:
+        {
+            long long* p = (long long*)sub_82727008(vecB, pStream);
+            *(long long*)(pLeaf + 0x30) = p[0];
+            *(long long*)(pLeaf + 0x38) = p[1];
+            break;
+        }
+        case 0x1B63:
+        {
+            int pos = *pStream;
+            *pStream = pos + 1;
+            pLeaf[0x40] = *(char*)(pStream[2] + pos);
+            break;
+        }
+        case 0x1B64:
+        {
+            int pos = *pStream;
+            *pStream = pos + 1;
+            *(float*)(pLeaf + 0x44) = (float)((double)*(unsigned char*)(pStream[2] + pos) * Glob_82000A98);
+            break;
+        }
+        case 0x1B65:
+            *(int*)(pLeaf + 0x48) = sub_82726F90(pStream);
+            break;
+        case 0x1B67:
+        {
+            long long* p = (long long*)sub_82727008(vecA, pStream);
+            *(long long*)(pLeaf + 0x10) = p[0];
+            *(long long*)(pLeaf + 0x18) = p[1];
+            break;
+        }
+        case 0x1B68:
+            sub_82726F50(pStream);
+            break;
+        default:
+            sub_8213B778(strTmp, "malformed billboard leaf");
+            sub_827228B8(excTmp, strTmp, 0);
+            sub_82ABF3B8(excTmp, ThrowInfo_820EECF4);
+            break;
+        }
+        tok = sub_82726F90(pStream);
+    } while (tok != 0x1B5D);
+    return pLeaf;
+}

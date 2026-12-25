@@ -6,6 +6,10 @@
 #include "fundamental/SwapBytes.h"
 #include "fundamental/Vector.h"
 #include "rws/attributes.h"
+#include "gameobjectmanager/cNonGameBase.h"
+#include "gamerenderer/cLODClump.h"
+#include "vfx/VFXTexture.h"
+#include <xtl.h>
 
 #include <vector>
 
@@ -19,9 +23,10 @@ struct sTracer
     char m_Unknown20[0x50 - 0x20];
 };
 
-class cTracers
+class cTracers : public cNonGameBase
 {
 public:
+    cTracers(const RWS::CAttributePacket& attr); // retail 825B6A28
     const char* RetName() const; // retail 825B6968 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 825B6880 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825B6890 (non-virtual here)
@@ -29,6 +34,11 @@ public:
     void HandleAttributes(const RWS::CAttributePacket& attr);
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 825B6900
     static void AllocTracer(void* pUnused, sTracer** ppOut); // retail 825B7168 PROVISIONAL name
+    static void FreeTracer(void* pUnused, sTracer** ppTracer); // retail 825B7250 PROVISIONAL name
+    // retail 825B7370 (PROVISIONAL name): splits the A->B line into up to two segments and spawns them; returns length / f4.
+    static float AddTracerLine(void* pUnused, const float* pA, const float* pB, bool bSplit, bool bFlag, int nUnused, int nTag, float f1, float f2, float f3, float f4);
+    // retail 825B75A8 (PROVISIONAL name): moves a tracer from the free list (+0x144) to the active list (+0x154) and fills it.
+    void SpawnTracerSegment(const float* pA, const float* pB, int nTag, float f1, float f2, float f3, float f4, float f5, float f6, float f7);
     // retail 825B6978. Builds the class descriptor on first use: class ID 129405, size 0x1C0.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -52,14 +62,72 @@ Fun_Runtime::cClass* g_pClass_cTracers = cTracers::StaticCreateClass();
 // retail 82B40190: static initialiser registering the class with the RWS class factory (object 83194E99).
 RWS_REGISTERCLASS(cTracers, 0x1C0);
 
-class cNonGameBase
-{
-public:
-    static Fun_Runtime::cClass* StaticCreateClass(); // retail 823982A8
-};
 
 // retail 82B40128: cTracers inherits cNonGameBase (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cTracers_cNonGameBase(*cTracers::StaticCreateClass(), *cNonGameBase::StaticCreateClass());
+
+extern void sub_825AFEE8(void* pThis, int nId, void* pPixel, void* pVertex, void* pExtra, const char* pPixelName, const char* pVertexName, const char* pFxName, void* pUnused);
+extern void sub_82321728(void* pCmd, const wchar_t* pName, void* pHandler, void* pObj, void* pArg4, void* pArg5, int nArg6, int nArg7); // retail 82321728 (Cmd::cConsoleCommand::Add)
+extern void sub_8239D8F8(void* pVec, int nCapacity); // retail 8239D8F8 (std::vector reserve)
+extern void* g_pTracerShader_82DE4254; // retail 82DE4254 (PROVISIONAL name)
+extern char* g_pTracers_82DE42A0; // retail 82DE42A0
+extern char g_Vtbl820D91EC[], g_Vtbl820D9440[], g_Vtbl820D9544[], g_Vtbl820D955C[], g_Vtbl820D9574[], g_Vtbl820D957C[], g_Vtbl820D9594[], g_Vtbl820A1B44[];
+extern char g_Unknown82065E90[], g_Unknown82095610[];
+extern char sub_825B8578[], sub_825B8608[]; // console command handlers
+extern unsigned char g_bUnknown82D763AF, g_bUnknown82D763AE;
+
+// retail 825B6A28: raw-offset constructor. Builds the tracer shader (+0x168, d:\vfx\shader_tracers.fx), the vertex declaration (+0x16C,
+// POSITION/BLENDWEIGHT-style 3 elements), loads RTW_TracerT.dds (+0x170) and registers the settrails/settracers console commands.
+cTracers::cTracers(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
+{
+    unsigned int* p = reinterpret_cast<unsigned int*>(this);
+    p[0x40] = (unsigned int)g_Vtbl820A1B44;
+    p[6] = (unsigned int)g_Vtbl820D9544;
+    p[8] = (unsigned int)g_Vtbl820D955C;
+    p[0xd] = (unsigned int)g_Vtbl820D9574;
+    p[0x10] = (unsigned int)g_Vtbl820D957C;
+    p[0x40] = (unsigned int)g_Vtbl820D9594;
+    static const unsigned char aZero[] = {0x42,0x43,0x44,0x46,0x47,0x48,0x4a,0x4b,0x4c,0x4e,0x4f,0x50,0x52,0x53,0x54,0x56,0x57,0x58,
+        0x5f,0x62,0x63,0x60,0x61,0x64,0x65,0x67,0x6a,0x6b,0x68,0x69,0x6c,0x6d};
+    for (int i = 0; i < sizeof(aZero); i++)
+        p[aZero[i]] = 0;
+    *((unsigned char*)this + 0x199) = 0;
+    *((unsigned char*)this + 0x1b9) = 0;
+
+    char* pShader = (char*)::operator new(0x58);
+    if (pShader)
+    {
+        *(unsigned int*)(pShader + 0x2C) = 0;
+        *(unsigned int*)(pShader + 0x30) = 0;
+        *(unsigned int*)(pShader + 0x34) = 0;
+        *(unsigned int*)(pShader + 0x3C) = 0;
+        *(unsigned int*)(pShader + 0x40) = 0;
+        g_pTracerShader_82DE4254 = pShader;
+        *(unsigned int*)(pShader + 0x44) = 0;
+        *(unsigned int*)(pShader + 0x48) = 0;
+        *(unsigned int*)(pShader + 0x4C) = 0;
+        *(unsigned int*)(pShader + 0x50) = 0;
+        *(unsigned int*)(pShader + 0x54) = 0;
+        *(void**)pShader = g_Vtbl820D91EC;
+        sub_825AFEE8(pShader, (int)pShader / 4, pShader + 8, pShader + 0x3C, pShader + 0x40, "d:\\vfx\\shader_tracers.fx", "vsTracer", "psTracer", (void*)"BLEND_FRAMES");
+    }
+    p[0x5a] = (unsigned int)pShader;
+
+    D3DVERTEXELEMENT9 e[4];
+    e[0].Stream = 0; e[0].Offset = 0;    e[0].Type = 0x2A23B9; e[0].Method = 0; e[0].Usage = 0;   e[0].UsageIndex = 0;
+    e[1].Stream = 0; e[1].Offset = 0xC;  e[1].Type = 0x182886; e[1].Method = 0; e[1].Usage = 0xA; e[1].UsageIndex = 0;
+    e[2].Stream = 0; e[2].Offset = 0x10; e[2].Type = 0x2C23A5; e[2].Method = 0; e[2].Usage = 5;   e[2].UsageIndex = 0;
+    e[3].Stream = 0xFF; e[3].Offset = 0; e[3].Type = (unsigned int)-1; e[3].Method = 0; e[3].Usage = 0; e[3].UsageIndex = 0; // D3DDECL_END
+    p[0x5b] = (unsigned int)D3DDevice_CreateVertexDeclaration(e);
+    VFX::LoadVFXTexture(GameRenderer::g_pD3DDevice, "d:\\Textures\\RTW_TracerT.dds", (D3DTexture**)(p + 0x5c));
+    g_bUnknown82D763AF = 1;
+    g_bUnknown82D763AE = 1;
+    g_pTracers_82DE42A0 = (char*)this;
+    sub_8239D8F8(p + 0x41, 1000);
+    sub_8239D8F8(p + 0x45, 1000);
+    sub_82321728(p + 0x67, L"settrails", sub_825B8578, this, g_Unknown82065E90, g_Unknown82095610, 0, 0);
+    sub_82321728(p + 0x5f, L"settracers", sub_825B8608, this, g_Unknown82065E90, g_Unknown82095610, 0, 0);
+}
 
 // retail 825B6F48: type 0 sizes the tracer array (+0x124) and lists every element in the free list (+0x144); the
 // lists at +0x134 and +0x154 get the same capacity. Types 0 and 1 are byte-reversed words.
@@ -136,6 +204,117 @@ void cTracers::AllocTracer(void* pUnused, sTracer** ppOut)
     *ppOut = pTracer;
     if (pTracer)
         ((std::vector<sTracer*>*)(pInst + 0x104))->push_back(pTracer);
+}
+
+// retail 825B7250 (PROVISIONAL name): removes *ppTracer from the active list at cTracers+0x104, returns it to the ring pool
+// (tail at pool+0x10) and clears *ppTracer.
+void cTracers::FreeTracer(void* pUnused, sTracer** ppTracer)
+{
+    char* pInst = g_pTracers_82DE42A0;
+    std::vector<sTracer*>* pList = (std::vector<sTracer*>*)(pInst + 0x104);
+    std::vector<sTracer*>::iterator it = pList->begin();
+    while (it != pList->end())
+    {
+        if (*it == *ppTracer)
+            break;
+        ++it;
+    }
+    // ORIGINAL BUG: erases the end element when *ppTracer is not in the list.
+    pList->erase(it);
+    int* pool = (int*)g_aTracerPool_82C640B0;
+    ((int*)pool[5])[pool[4]] = (int)*ppTracer;
+    ++pool[4];
+    --pool[2];
+    if ((unsigned)pool[4] < (unsigned)pool[1])
+    {
+        *ppTracer = 0;
+    }
+    else
+    {
+        pool[4] = 0;
+        *ppTracer = 0;
+    }
+}
+
+extern float g_f820722CC;   // retail 820722CC (1.0f)
+extern float g_f8206F3B4;   // retail 8206F3B4
+extern float g_f820709A8;   // retail 820709A8 (segment split length)
+extern float g_f8207047C;   // retail 8207047C
+extern float g_f82070470;   // retail 82070470
+extern float g_f82C63FE0;   // retail 82C63FE0 (global +0x10 of 82C63FD0)
+
+// retail 825B7370 (PROVISIONAL name)
+float cTracers::AddTracerLine(void* pUnused, const float* pA, const float* pB, bool bSplit, bool bFlag, int nUnused, int nTag, float f1, float f2, float f3, float f4)
+{
+    cTracers* pInst = reinterpret_cast<cTracers*>(g_pTracers_82DE42A0);
+    float d[3] = { pB[0] - pA[0], pB[1] - pA[1], pB[2] - pA[2] };
+    float dot = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    float len = sqrtf(dot);
+    float fInv = g_f820722CC / f4;
+    float fRate = fInv * len;
+    float dir[3] = { 0.0f, 0.0f, 0.0f };
+    if (dot != 0.0f)
+    {
+        float r = 1.0f / sqrtf(dot);
+        dir[0] = d[0] * r;
+        dir[1] = d[1] * r;
+        dir[2] = d[2] * r;
+    }
+    float fFlagVal = bFlag ? g_f820722DC : g_f820722CC;
+    float tmp[4];
+    if (bSplit)
+    {
+        if (len > g_f820709A8)
+        {
+            float s = g_f820709A8;
+            tmp[0] = pA[0] + dir[0] * s; tmp[1] = pA[1] + dir[1] * s; tmp[2] = pA[2] + dir[2] * s; tmp[3] = 0.0f;
+            pInst->SpawnTracerSegment(pA, tmp, nTag, f1, g_f8206F3B4, g_f820722DC, g_f820722CC, fInv * s, f2, f3);
+            pInst->SpawnTracerSegment(tmp, pB, nTag, f1, g_f8206F3B4, g_f820722CC, fFlagVal, (len - g_f820709A8) * fInv, f2, f3);
+        }
+        else if (bFlag)
+        {
+            float s = len * g_f8207047C;
+            float fA = fRate * g_f8207047C;
+            float fB = s * g_f82070470;
+            tmp[0] = pA[0] + dir[0] * s; tmp[1] = pA[1] + dir[1] * s; tmp[2] = pA[2] + dir[2] * s; tmp[3] = 0.0f;
+            pInst->SpawnTracerSegment(pA, tmp, nTag, f1, g_f8206F3B4, g_f820722DC, fB, fA, f2, f3);
+            pInst->SpawnTracerSegment(tmp, pB, nTag, f1, g_f8206F3B4, fB, g_f820722DC, fA, f2, f3);
+        }
+        else
+        {
+            pInst->SpawnTracerSegment(pA, pB, nTag, f1, g_f8206F3B4, g_f820722DC, len * g_f82070470, fRate, f2, f3);
+        }
+    }
+    else
+    {
+        pInst->SpawnTracerSegment(pA, pB, nTag, f1, g_f8206F3B4, g_f820722CC, fFlagVal, fRate, f2, f3);
+    }
+    return fRate;
+}
+
+// retail 825B75A8 (PROVISIONAL name)
+void cTracers::SpawnTracerSegment(const float* pA, const float* pB, int nTag, float f1, float f2, float f3, float f4, float f5, float f6, float f7)
+{
+    char* p = reinterpret_cast<char*>(this);
+    std::vector<sTracer*>& freeList = *(std::vector<sTracer*>*)(p + 0x144);
+    if (freeList.empty())
+        return;
+    sTracer* pTracer = freeList.back();
+    freeList.pop_back();
+    float* e = reinterpret_cast<float*>(pTracer);
+    e[0] = pA[0]; e[1] = pA[1]; e[2] = pA[2]; e[3] = pA[3];
+    e[4] = pB[0]; e[5] = pB[1]; e[6] = pB[2]; e[7] = pB[3];
+    e[8] = g_f82C63FE0;
+    e[9] = g_f8206F3B4;
+    e[10] = f1;
+    e[11] = g_f82C63FE0;
+    e[12] = f3;
+    e[13] = f7;
+    e[14] = f6;
+    e[15] = f4;
+    e[16] = f5;
+    ((int*)pTracer)[17] = nTag;
+    ((std::vector<sTracer*>*)(p + 0x154))->push_back(pTracer);
 }
 
 // retail 825B6880 (no .pdata)
@@ -217,4 +396,38 @@ void Dtor_825B6D98(void* pThisV)
     sub_821FF1D0(pListA);
     *(void**)(pThis + 0x100) = Vtbl_820A1B44;
     sub_82398E60(pThis);
+}
+
+// retail 825B7688 PROVISIONAL name: flushes the pending tracer lists of the global instance into the main vectors
+// (list +0x104 -> +0x114, vector +0x154 appended to +0x134, then erased). Its parameter is unused.
+extern void sub_825FF4A8(void* pDest, void* pHint, void* pBegin, void* pEnd, char bFlag); // retail 825FF4A8
+extern void sub_821D0890(void* pVec, unsigned nCount, void* pValue); // std::vector<...>::resize (retail 821D0890, vector<int>::resize; inferred from the vector<int> erase 821D4838 used by the same vectors)
+void cTracers_FlushPending_825B7688(void* pUnused)
+{
+    char* pInst = g_pTracers_82DE42A0;
+    char bFlag;
+    char tmp[16];
+    char* pList = pInst + 0x114;
+    cPlayer_ClearList(pList);
+    if (*(void**)(pInst + 0x108) != 0)
+    {
+        if (((*(int*)(pInst + 0x10C) - *(int*)(pInst + 0x108)) >> 2) != 0)
+            sub_825FF4A8(pList, *(void**)(pInst + 0x11C), *(void**)(pInst + 0x108), *(void**)(pInst + 0x10C), bFlag);
+    }
+    char* pVec1 = pInst + 0x134;
+    int nSize1 = (*(void**)(pVec1 + 4) == 0) ? 0 : ((*(int*)(pVec1 + 8) - *(int*)(pVec1 + 4)) >> 2);
+    if (*(unsigned*)(pInst + 0x164) != (unsigned)nSize1)
+    {
+        sub_825FF4A8(pInst + 0x144, *(void**)(pInst + 0x14C), (char*)*(void**)(pInst + 0x138) + (*(unsigned*)(pInst + 0x164) << 2),
+                     *(void**)(pInst + 0x13C), bFlag);
+        sub_821D0890(pVec1, *(unsigned*)(pInst + 0x164), 0);
+    }
+    char* pVec3 = pInst + 0x154;
+    if (*(void**)(pVec3 + 4) != 0 && ((*(int*)(pVec3 + 8) - *(int*)(pVec3 + 4)) >> 2) != 0)
+    {
+        sub_825FF4A8(pVec1, *(void**)(pInst + 0x13C), *(void**)(pInst + 0x158), *(void**)(pInst + 0x15C), bFlag);
+        int nSize3 = (*(void**)(pVec3 + 4) == 0) ? 0 : ((*(int*)(pVec3 + 8) - *(int*)(pVec3 + 4)) >> 2);
+        *(unsigned*)(pInst + 0x164) += nSize3;
+        sub_821D4838(tmp, pVec3, *(void**)(pVec3 + 4), *(void**)(pVec3 + 8));
+    }
 }

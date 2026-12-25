@@ -161,3 +161,32 @@ bool cAudioPortalsProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioPortalsProfile->IsA(testClass);
 }
+
+extern void sub_82282D48(void* pObj, int a2, int a3); // retail 82282D48
+extern void sub_82282DD0(void* pObj, int a2, int a3); // retail 82282DD0
+extern void sub_82282E58(void* pObj, int a2, int a3); // retail 82282E58
+extern void sub_82282F48(void* pObj, int a2, int a3); // retail 82282F48
+
+// retail 82282D08: vtable 82087C4C slot 2 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
+void cAudioPortalsProfile_Slot2_82282D08(char* pThis, int a2)
+{
+    sub_82282D48(*(void**)(pThis + 0xC), a2, 1);
+}
+
+// retail 82282D18: vtable 82087C4C slot 3 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
+void cAudioPortalsProfile_Slot3_82282D18(char* pThis, int a2)
+{
+    sub_82282DD0(*(void**)(pThis + 0xC), a2, 1);
+}
+
+// retail 82282D28: vtable 82087C4C slot 4 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
+void cAudioPortalsProfile_Slot4_82282D28(char* pThis, int a2)
+{
+    sub_82282E58(*(void**)(pThis + 0xC), a2, 1);
+}
+
+// retail 82282D38: vtable 82087C4C slot 5 - forwards the object at +0xC with flag 1 (PROVISIONAL name)
+void cAudioPortalsProfile_Slot5_82282D38(char* pThis, int a2)
+{
+    sub_82282F48(*(void**)(pThis + 0xC), a2, 1);
+}

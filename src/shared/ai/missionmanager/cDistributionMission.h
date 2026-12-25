@@ -54,6 +54,7 @@ public:
 
     void AddRegion(int nUnknown1C, int nUnknown20); // retail 822040F0
     void DeleteAllRegions();                        // retail 822041D8
+    cRegion* PickRegion();                          // retail 82204638 (PROVISIONAL name; caller TryAddEntry 82204550)
 
     cUnknownMember82074DC4 m_Unknown0D0;          // +0xD0
     typedef std::set<cRegion*, std::less<cRegion*>, Fun_Runtime::cAllocator<cRegion*, eMem_Game> > tRegionSet;

@@ -4,8 +4,21 @@
 #define CACTIONFINISHEDEVENTS_H
 
 #include "ai/aieventmanager/cAIEvent.h"
+#include "ai/aieventmanager/cAIEventSubscription.h"
 #include "fundamental/cSafeDeletablePointer.h"
 #include "gameobjectmanager/cGameBase.h"
+
+// retail 8218A3B0: the source (a sub-object, object = ptr - 0x20) is set and the state at +0x94 of the object's +0x9D8 member equals nState.
+inline bool ActionStateStillCurrent(const void* pSource, int nState)
+{
+    if (pSource != 0)
+    {
+        const char* pObject = (const char*)pSource - 0x20;
+        if (*(int*)(*(char**)(pObject + 0x9D8) + 0x94) == nState)
+            return true;
+    }
+    return false;
+}
 
 // AIE_REACHED_DESTINATION, vtable 8207E294.
 class cReachedDestinationEvent : public cAIEvent
@@ -15,6 +28,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BACA64 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -31,6 +46,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BACA88 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -47,6 +64,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BACFD0 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -63,6 +82,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BAD018 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -79,6 +100,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BAD084 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -95,6 +118,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BAD138 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -111,6 +136,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BAD15C PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -127,6 +154,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BACFAC PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -143,6 +172,8 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    // +0x1C retail 8218A3B0 (one body shared by every action-finished event), PROVISIONAL: true while the source's action state still equals m_nActionState.
+    virtual bool HasSource() const { return ActionStateStillCurrent(m_pSource.m_pPtr, m_nActionState); }
 
     // retail 82BAD0A8 PROVISIONAL name. Declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;
@@ -159,6 +190,15 @@ public:
 
     // +0x04
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+
+    // +0x18 retail 821E7E38 (no .pdata): the subscription's user data selects the match: 0 compares the event's source with
+    // the subscription's source filter, 1 matches any event, anything else never matches.
+    virtual bool MatchesSubscription(const cAIEventSubscription* pSubscription)
+    {
+        if (pSubscription->m_nUserData < 1)
+            return m_pSource == pSubscription->m_pSourceFilter;
+        return pSubscription->m_nUserData == 1;
+    }
 
     // PROVISIONAL, declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;

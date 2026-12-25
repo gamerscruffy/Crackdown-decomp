@@ -131,6 +131,12 @@ public:
     // retail 8214C828: the override of cNonGameBase's +0x1C slot (that base chain is not modelled, so not virtual here).
     bool EnterPhysicalState();
     void ExitPhysicalState(); // retail 8214C8C8: the +0x20 slot's override
+    // retail 8214B550 / 8214B7C0 / 8214D610: overrides of cNonGameBase's +0x9C / +0xD4 slots and of vtable slot 99 (+0x18C,
+    // PROVISIONAL name); non-virtual here for the same reason as above.
+    void Virtual_9C(const Fun_Runtime::Mtx* pLocation);
+    float Virtual_D4();
+    void Unknown8214BA58(); // retail 8214BA58, PROVISIONAL name (per-tick update)
+    void Virtual_18C();
     void OnDied(const sDamageReport* pReport); // retail 8214C940, PROVISIONAL name: override of the death slot (base 821546F8)
     // retail 8214CA58 / 8214CB18, PROVISIONAL names (adjacent cAiPlayer vtable slots): both remember the damage and
     // tell the team; only the first also alerts the boss markers and runs the base.
@@ -186,6 +192,7 @@ public:
     float m_fNonTargetDamageTolerance;          // +0xC74 PROVISIONAL name: others, while fighting an enemy
     unsigned char m_UnknownC78[0xC80 - 0xC78];
 public:
+    Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 8214B590 (vtable +0x44; non-virtual here)
     Fun_Runtime::RetVal Term(); // retail 8214B868
 };
 

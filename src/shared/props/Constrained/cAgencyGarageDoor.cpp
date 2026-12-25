@@ -25,6 +25,7 @@ public:
     cAgencyGarageDoor(); // retail 8252E230
     bool EnterPhysicalState(); // retail 8252E480
     void Unknown8252E528(); // retail 8252E528 PROVISIONAL name
+    bool Unknown8252E540(); // retail 8252E540 PROVISIONAL name
     void Unknown8252E640(); // retail 8252E640 PROVISIONAL name
 };
 
@@ -127,6 +128,30 @@ void cAgencyGarageDoor::Unknown8252E528()
     int* pState = reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x940);
     if (*pState == 3)
         *pState = 2;
+}
+
+extern void sub_8213C980(void* pOut, const void* pIn); // retail 8213C980 (64-byte matrix copy)
+extern void* g_pUnknown82D9D8F0; // retail 82D9D8F0 (VFX::cParticleEffectManager instance)
+extern float g_af83198300[]; // retail 83198300
+extern bool sub_82486AD8(void* pThis); // retail 82486AD8 (cGameBase::EnterRenderableState)
+
+// retail 8252E540 PROVISIONAL name: enters the renderable state, then spawns the prototype's particle effect (+0x2C0) at the matrix
+// 82C62E50 with its three rotation rows scaled by 1.5; the handle lands at +0x944.
+bool cAgencyGarageDoor::Unknown8252E540()
+{
+    char* p = reinterpret_cast<char*>(this);
+    bool bResult = sub_82486AD8(this);
+    if (bResult)
+    {
+        Fun_Runtime::Mtx mtx;
+        sub_8213C980(&mtx, g_avUnknown82C62E50);
+        float* pF = reinterpret_cast<float*>(&mtx);
+        for (int i = 0; i < 12; i++)
+            pF[i] *= 1.5f;
+        ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(*(char**)(p + 0x98) + 0x2C0), &mtx, 0,
+            (VFX::cParticleEffectInstance**)(p + 0x944), g_af83198300[0], true);
+    }
+    return bResult;
 }
 
 extern float g_af82BADDC8[]; // retail 82BADDC8

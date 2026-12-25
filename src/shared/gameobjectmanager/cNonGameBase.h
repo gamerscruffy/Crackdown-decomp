@@ -114,6 +114,7 @@ public:
     float Unknown8213AD28() const; // retail 8213AD28 PROVISIONAL name: float at +0xE4
     int Unknown8213AD30() const;   // retail 8213AD30 PROVISIONAL name: m_UnknownE0
     void Unknown8213AD38(int nValue); // retail 8213AD38 PROVISIONAL name: sets m_UnknownE0
+    float Unknown8213AD40(); // retail 8213AD40 PROVISIONAL name: squared length of Virtual_BC()
     const void* Unknown8213AD80() const; // retail 8213AD80 PROVISIONAL name: address of default vector constant 8306F480
     void Unknown8213ADE8(AI::Squad* pSquad); // retail 8213ADE8 PROVISIONAL name
     void Unknown8213ADF0(Activity::cSpawnPointBase* pSpawner); // retail 8213ADF0 PROVISIONAL name
@@ -203,7 +204,7 @@ public:
     virtual void Virtual_A8(const sFloat3& vPosition); // +0xA8 PROVISIONAL name; Teleport 8239DAF0 forwards its position here
     virtual void Virtual_AC(const Fun_Runtime::Mtx* pLocation); // +0xAC PROVISIONAL name (called by Virtual_94 with its argument; the spawn code 823926E0 passes the location matrix or the identity)
     virtual void Virtual_B0(); // +0xB0 PROVISIONAL name
-    virtual void Virtual_B4(); // +0xB4 PROVISIONAL name
+    virtual void Virtual_B4(Fun_Runtime::Vec3* pOut); // +0xB4 PROVISIONAL name; retail 8213ADD0 (shared default) copies the zero vector 8306F480 to *pOut
     virtual Fun_Runtime::Vec3 Virtual_B8(); // +0xB8 PROVISIONAL name; the script wrapper RetCentre (8239DA90) returns its result
     virtual const Fun_Runtime::Vec3& Virtual_BC(); // +0xBC PROVISIONAL name; the script wrapper RetLinearVelocity (8239DA28) copies it
     virtual float RetSpeedSquared() const; // +0xC0 name from the script registration at 82398350 (thunk 8239D728; const no-arg overload, line 0x70)

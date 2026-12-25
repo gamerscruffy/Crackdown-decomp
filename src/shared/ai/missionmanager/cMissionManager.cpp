@@ -2,6 +2,8 @@
 #include "fundamental/cClass.h"
 #include "ai/missionmanager/cBaseMission.h"
 #include <string.h>
+#include "savegame/cLoadStream.h"
+#include "savegame/cSaveStream.h"
 
 extern const char g_sMissionInfoName_8207CAA8[]; // PROVISIONAL
 extern char Vtbl_82084150[]; // PROVISIONAL: cMissionManager sub-interface at +0x80
@@ -80,6 +82,69 @@ char* AI_cMissionManager_Ctor_822024E8(char* pThis)
     return pThis;
 }
 
+// ---- destructor body (retail 82202730; called by DeletingDtor_822026C8) ----
+// Symbol name kept so that the existing deleting destructor links against it.
+extern char Vtbl_82084188[]; // PROVISIONAL: vtable of the 0x4C10-byte mission table at +0x164
+extern void sub_82551C78(void* pOutIter, void* pTree, const void* pKey); // retail 82551C78 (tree find)
+extern void sub_82551D30(void* pOutIter, void* pTree);                   // retail 82551D30 (tree erase)
+extern void sub_8254E940(void* pSaveGame, int nId, void* pHandler, int nFlag); // retail 8254E940 (cSaveGame::Unregister)
+extern void sub_8220D8F8(void* pThis);   // retail 8220D8F8
+extern void sub_8220F900(void* pThis);   // retail 8220F900
+extern void sub_8239B8B0(void* pThis);   // retail 8239B8B0
+extern void sub_8234E560(void* pThis);   // retail 8234E560 (cPoolBase<T>::~cPoolBase)
+extern void sub_821FF1D0(void* pThis);   // retail 821FF1D0 (cVector<T*>::~cVector)
+extern char* g_pMissionTableOwner_82DE23CC; // retail 82DE23CC (cleared with the table; PROVISIONAL)
+
+void Dtor_82202730(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(char**)p = Vtbl_820840FC;
+    *(char**)(p + 0x14) = Vtbl_82083DFC;
+    *(char**)(p + 0x1C) = Vtbl_82084134;
+    *(char**)(p + 0x24) = Vtbl_82083E20;
+    g_pMissionManager_82DE23C8 = 0;
+    char* pSub80 = p + 0x80;
+    *(char**)pSub80 = Vtbl_82084150;
+    char* pSave = g_p82DE3FB4;
+    int nKey = 8;
+    int pFound;
+    char aErase[16];
+    sub_82551C78(&pFound, pSave + 0xC, &nKey);
+    if (*(int*)(pSave + 0x10) != pFound)
+    {
+        sub_82551D30(aErase, pSave + 0xC);
+        pSave = g_p82DE3FB4;
+    }
+    sub_8254E940(pSave, 9, pSub80, 0);
+    sub_8254E940(g_p82DE3FB4, 9, pSub80, 1);
+    char* pTable = *(char**)(p + 0x164);
+    if (pTable != 0)
+    {
+        char* pBlk = pTable + 0x4B20;
+        g_pMissionTableOwner_82DE23CC = 0;
+        if (*(void**)(pBlk + 4) != 0)
+        {
+            Fun_Runtime::cMemoryBlock block(*(void**)(pBlk + 4), (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+        }
+        *(int*)(pBlk + 4) = 0;
+        *(int*)(pBlk + 8) = 0;
+        *(int*)(pBlk + 0xC) = 0;
+        sub_8220D8F8(pTable + 0x25F0);
+        sub_8220D8F8(pTable + 0xC0);
+        for (int i = 3; i >= 0; i--)
+            sub_8239B8B0(pTable + 0xB0 - 0x14 * (4 - i));
+        *(char**)pTable = Vtbl_82084188;
+        sub_8220F900(pTable);
+        sub_8234E560(pTable);
+        Fun_Runtime::cMemoryBlock block(pTable, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        *(int*)(p + 0x164) = 0;
+    }
+    sub_821FF1D0(p + 0x84);
+    ((cBaseMission*)p)->Unknown821FFA38();
+}
+
 // retail 822029B0 (PROVISIONAL name): removes pMission from the manager's mission list (+0x88 begin / +0x8C end) if present.
 void AI_cMissionManager_Unknown822029B0(cBaseMission* pMission)
 {
@@ -93,5 +158,49 @@ void AI_cMissionManager_Unknown822029B0(cBaseMission* pMission)
         if (nCount > 0)
             memmove_s(pIt, nCount * 4, pIt + 1, nCount * 4);
         *(int*)(pMgr + 0x8C) -= 4;
+    }
+}
+
+// retail 822028D0 (PROVISIONAL name; slot 13 of the primary vtable 820840FC): calls its own virtual 0x18 and then 0x1C(3),
+// then walks the pointer vector of the manager singleton (+0x88..+0x8C) and calls virtual 0x24 (kind 2) or 0x20 (kind 3)
+// on every entry.
+void AI_cMissionManager_Slot13_822028D0(char* pThis)
+{
+    ((void (*)(char*))(*(void***)pThis)[0x18 / 4])(pThis);
+    ((void (*)(char*, int))(*(void***)pThis)[0x1C / 4])(pThis, 3);
+    char** pCur = *(char***)(g_pMissionManager_82DE23C8 + 0x88);
+    char** pEnd = *(char***)(g_pMissionManager_82DE23C8 + 0x8C);
+    while (pCur != pEnd)
+    {
+        char* pObj = *pCur;
+        ++pCur;
+        int nKind = *(int*)(pObj + 0x20);
+        if (nKind == 2)
+            ((void (*)(char*))(*(void***)pObj)[0x24 / 4])(pObj);
+        else if (nKind == 3)
+            ((void (*)(char*))(*(void***)pObj)[0x20 / 4])(pObj);
+    }
+}
+
+// retail 82202A80 (PROVISIONAL name; slot 0 of the sub-interface vtable 82084150): reads 26 floats (stride 8 bytes,
+// starting at word nIndex + 5) from the stream into the block.
+void AI_cMissionManager_LoadFloats_82202A80(char* pThis, SaveGame::cLoadStream* pStream, int nIndex)
+{
+    char* p = pThis + (nIndex + 5) * 4;
+    for (int i = 26; i != 0; --i)
+    {
+        pStream->Read(p, 4);
+        p += 8;
+    }
+}
+
+// retail 82202AC8 (PROVISIONAL name; slot 1 of the sub-interface vtable 82084150): writes the same 26 floats to the stream.
+void AI_cMissionManager_SaveFloats_82202AC8(char* pThis, SaveGame::cSaveStream* pStream, int nIndex)
+{
+    char* p = pThis + (nIndex + 5) * 4;
+    for (int i = 26; i != 0; --i)
+    {
+        pStream->WriteValue<float>(*(float*)p);
+        p += 8;
     }
 }

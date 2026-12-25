@@ -1500,3 +1500,18 @@ void cActivityManager::Unknown82131318()
     sub_821398F8(pThis + 0x104);
 }
 }
+
+// retail 8213AE10: vtable 82074DD0 slot 4 - clears *pOut and returns 0 (PROVISIONAL name)
+int cActivityManager_Slot4_8213AE10(void* pThis, int* pOut)
+{
+    *pOut = 0;
+    return 0;
+}
+
+// retail 8213AE20: vtable 82074DD0 slot 3 - clears both out values and returns 0 (PROVISIONAL name)
+int cActivityManager_Slot3_8213AE20(void* pThis, int nArg, int* pOutA, int* pOutB)
+{
+    *pOutA = 0;
+    *pOutB = 0;
+    return 0;
+}

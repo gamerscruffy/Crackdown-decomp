@@ -140,6 +140,15 @@ void cSlidingDoor_Callback8252AA20(void* pThis, char* pField)
     (*reinterpret_cast<tFn**>(pDoor + 0x910))[0](pDoor + 0x910);
 }
 
+// retail 8252AA80 - PROVISIONAL name: callback taking the +0x840 field address of the door: tail-calls virtual 1 of the holder embedded at
+// +0x910 (release the AI object).
+void cSlidingDoor_Callback8252AA80(void* pThis, char* pField)
+{
+    char* pDoor = pField ? pField - 0x840 : 0;
+    typedef void (*tFn)(void*);
+    (*reinterpret_cast<tFn**>(pDoor + 0x910))[1](pDoor + 0x910);
+}
+
 // retail 8252AAA8 - PROVISIONAL name: callback taking the +0x840 field address of the door: cPrismaticProp::ApplyScaledOffset on the door,
 // then virtual 0 of the holder embedded at +0x910.
 void cSlidingDoor_Callback8252AAA8(void* pThis, char* pField)
@@ -149,3 +158,26 @@ void cSlidingDoor_Callback8252AAA8(void* pThis, char* pField)
     typedef void (*tFn)(void*);
     (*reinterpret_cast<tFn**>(pDoor + 0x910))[0](pDoor + 0x910);
 }
+
+// retail 8252A628..8252A678 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820C2B78[]; // retail 820C2B78
+extern char Vtbl_820C2B8C[]; // retail 820C2B8C
+struct sSlidingDoorDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sSlidingDoorDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_8252A628() // retail 8252A628
+{
+    static sSlidingDoorDescriptor s_Desc((void*)Vtbl_820C2B78);
+    return &s_Desc;
+}
+
+void* sub_8252A678() // retail 8252A678
+{
+    static sSlidingDoorDescriptor s_Desc((void*)Vtbl_820C2B8C);
+    return &s_Desc;
+}
+

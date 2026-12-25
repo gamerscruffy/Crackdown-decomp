@@ -52,4 +52,59 @@ void LoadSunFlareTexture()
     LoadVFXTexture(GameRenderer::g_pD3DDevice, "d:\\Textures\\SunFlare0.dds", &g_pSunFlareTexture);
 }
 
+extern unsigned char g_b82DE409A; // retail 82DE409A (selects 4 sun flare queries instead of 1)
+extern float g_f82C63FE0;         // retail 82C63FE0 (0.0f)
+extern float g_f82CFF77C;         // retail 82CFF77C (sample count scale)
+extern float g_f820722CC;         // retail 820722CC (1.0f)
+extern int sub_826C0D38(void* pQuery, void* pData, int nSize, int nFlags); // retail 826C0D38 (D3DQuery_GetData)
+
+D3DQuery* g_pSunFlareQueries[4];       // retail 83194E04 PROVISIONAL name
+unsigned char g_bSunFlareIssued[4];    // retail 83194E14 PROVISIONAL name
+float g_fSunFlareVisible[4];           // retail 83194E1C PROVISIONAL name
+
+// retail 825B66C0 PROVISIONAL name: collects the previous occlusion query results, then draws the sun flare quad(s)
+// (24-byte vertices) once per query bracketed by Issue(BEGIN)/Issue(END); returns the sum of the visibility fractions.
+float DrawSunFlareQueries(void* pUnused1, void* pUnused2, void* pUnused3, const float* pVerts)
+{
+    int nQueries = g_b82DE409A ? 4 : 1;
+    D3DDevice* pDevice = GameRenderer::g_pD3DDevice;
+    float fTotal = g_f82C63FE0;
+    for (int i = 0; i < nQueries; i++)
+    {
+        int aData[4];
+        if (sub_826C0D38(g_pSunFlareQueries[i], aData, 0x10, 0) == 0)
+        {
+            float fScale = g_f82CFF77C / (float)(unsigned)nQueries;
+            float fVis = (float)aData[0] / fScale;
+            if (!(fVis < g_f820722CC))
+                fVis = g_f820722CC;
+            g_fSunFlareVisible[i] = fVis;
+            g_bSunFlareIssued[i] = 0;
+        }
+        if (g_bSunFlareIssued[i] == 0)
+            D3DQuery_Issue(g_pSunFlareQueries[i], 2);
+        unsigned* pDst = (unsigned*)D3DDevice_BeginVertices(pDevice, (D3DPRIMITIVETYPE)13, 4, 0x18);
+        const unsigned* pSrc = (const unsigned*)pVerts;
+        for (int v = 0; v < 4; v++)
+        {
+            pDst[0] = pSrc[0];
+            pDst[1] = pSrc[1];
+            pDst[2] = pSrc[2];
+            pDst[3] = pSrc[3];
+            pDst[4] = pSrc[4];
+            pDst[5] = pSrc[5];
+            pDst += 6;
+            pSrc += 6;
+        }
+        *(unsigned*)((char*)pDevice + 0x30) = *(unsigned*)((char*)pDevice + 0x3314);
+        if (g_bSunFlareIssued[i] == 0)
+        {
+            D3DQuery_Issue(g_pSunFlareQueries[i], 1);
+            g_bSunFlareIssued[i] = 1;
+        }
+        fTotal = g_fSunFlareVisible[i] + fTotal;
+    }
+    return fTotal;
+}
+
 } // namespace VFX

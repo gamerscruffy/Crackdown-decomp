@@ -39,6 +39,7 @@ class cAgencyVision : public cNonGameBase
 public:
     const char* RetName() const; // retail 825AB2A0 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 825AB1B8 (non-virtual here: the base chain is unmodelled)
+    void Unknown825ABD50(float fDt); // retail 825ABD50 PROVISIONAL
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825AB1C8 (non-virtual here)
     cAgencyVision(const RWS::CAttributePacket& attr); // retail 825AB360
 
@@ -242,4 +243,23 @@ const Fun_Runtime::cClass& cAgencyVision::RetClass() const
 bool cAgencyVision::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAgencyVision->IsA(testClass);
+}
+
+// retail 825ABD50 PROVISIONAL name
+void cAgencyVision::Unknown825ABD50(float fDt)
+{
+    char* p = (char*)this;
+    if (*(unsigned char*)(p + 0x100) == 0) {
+        float f = m_fUnknown138 * fDt + *(float*)(p + 0x104);
+        *(float*)(p + 0x104) = f;
+        if (f > g_f82C63FE4)
+            *(float*)(p + 0x104) = g_f82C63FE4;
+        return;
+    }
+    float f = *(float*)(p + 0x104) - *(float*)(p + 0x134) * fDt;
+    *(float*)(p + 0x104) = f;
+    if (f < g_f82C63FE0) {
+        *(float*)(p + 0x104) = g_f82C63FE0;
+        *(unsigned char*)(p + 0x100) = 0;
+    }
 }

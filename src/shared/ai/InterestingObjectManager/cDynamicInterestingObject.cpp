@@ -100,3 +100,70 @@ bool cDynamicInterestingObject::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cDynamicInterestingObject->IsA(testClass);
 }
+
+#include <math.h>
+#include "ai/cCharacterEntityIF.h"
+extern void* g_pClass_82DEC6E0;  // retail 82DEC6E0: class descriptor tested through the follower's +0x34 interface (PROVISIONAL name)
+extern float Glob_820722CC;      // retail 820722CC
+
+// retail 821FD700 (PROVISIONAL name; only caller FindReactingCharacters 821FD5B0): whether the character may react to this
+// object: different team, alive, in a state that allows it, the followed object's priority (+0x3B) high enough, the host not
+// busy, the character able to see the object, and the object in front of the host (cosine against +0x24).
+bool sub_821FD700(cDynamicInterestingObject* pObject, cCharacterInterface* pCharacter)
+{
+    typedef int (*tGetInt)(void*);
+    typedef bool (*tIsX)(void*, void*);
+    typedef bool (*tGetBool)(void*);
+    char* pThis = (char*)pObject;
+    char* pChar = (char*)pCharacter;
+    char* pFollowed = *(char**)(pThis + 0x4C);
+    pFollowed = (pFollowed != 0) ? pFollowed - 0x20 : 0;
+    void* pFollowedIf = pFollowed + 0x18;
+    void* pCharIf = pChar + 0x18;
+    int nTeamA = (*(tGetInt**)pFollowedIf)[1](pFollowedIf);
+    int nTeamB = (*(tGetInt**)pCharIf)[1](pCharIf);
+    if (nTeamB == nTeamA)
+        return false;
+    if (!(*(tGetBool**)pChar)[0xC4 / 4](pChar))
+        return false;
+    if (*(unsigned char*)(pChar + 0xC06) == 0)
+        return false;
+    char* pHost = *(char**)(pChar + 0x124);
+    pHost = (pHost != 0) ? pHost - 0x20 : 0;
+    if (*(unsigned char*)(pHost + 0x234B) > 3)
+        return false;
+    if (*(unsigned char*)(pThis + 0x3B) < *(unsigned char*)(pChar + 0xC07))
+        return false;
+    unsigned int nFlags = *(unsigned char*)(pHost + 0x1551);
+    if ((nFlags & 0x10) != 0 && (nFlags & 0x08) != 0)
+        return false;
+    nFlags = *(unsigned char*)(pHost + 0x1551);
+    if ((nFlags & 0x10) != 0 && (nFlags & 0x08) == 0)
+        return false;
+    if (*(unsigned char*)(pChar + 0xA89) != 0)
+        return false;
+    void* pFollowedIf34 = pFollowed + 0x34;
+    if ((*(tIsX**)pFollowedIf34)[1](pFollowedIf34, g_pClass_82DEC6E0))
+    {
+        float aVis[4];
+        if (!((cCharacterEntityIF*)pChar)->QueryHostVisibility(pFollowed + 0x20, aVis))
+            return false;
+    }
+    cNonGameBase* pFollowedObj = (pObject->m_pObject != 0) ? (cNonGameBase*)(*(char**)(pThis + 0x4C) - 0x20) : 0;
+    Fun_Runtime::Vec3 vFollowed = pFollowedObj->Virtual_B8();
+    Fun_Runtime::Vec3 vChar = ((cNonGameBase*)pChar)->Virtual_B8();
+    __vector4 vDelta = __vsubfp(vChar.m_Vector, vFollowed.m_Vector);
+    float* pD = (float*)&vDelta;
+    float fLenSq = pD[0] * pD[0] + pD[1] * pD[1] + pD[2] * pD[2];
+    float fDir[3] = { 0.0f, 0.0f, 0.0f };
+    if (fLenSq != 0.0f)
+    {
+        float fInv = 1.0f / sqrtf(fLenSq);
+        fDir[0] = pD[0] * fInv;
+        fDir[1] = pD[1] * fInv;
+        fDir[2] = pD[2] * fInv;
+    }
+    float* pFacing = (float*)(*(char**)(pChar + 0x9D4) + 0x100);
+    float fDot = pFacing[0] * fDir[0] + pFacing[1] * fDir[1] + pFacing[2] * fDir[2];
+    return -fDot >= *(float*)(pThis + 0x24);
+}

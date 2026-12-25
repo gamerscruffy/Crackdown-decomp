@@ -20,6 +20,47 @@ extern char Vtbl_820B50A4[];                          // retail 820B50A4 (cCarDa
 extern char Vtbl_82080E3C[];                          // retail 82080E3C (RWS::CEventHandler)
 extern char Vtbl_82075144[];                          // retail 82075144 (RWS::CAttributeHandler)
 
+// retail 824B1820: constructor (called from cCarDamageProfile::MakeNew). Raw-offset body; the 0x18 base sub-object (event handler) and
+// the eight-float-per-record layout from +0x30 are unmodelled. Constants are 82C626C0/C4/CC/E4 (read-only float globals).
+extern char Vtbl_82080E3C[];
+void* sub_824B1820(void* pThis, int /*p*/)
+{
+    unsigned int* w = (unsigned int*)pThis;
+    unsigned int c0 = *(unsigned int*)0x82C626C0;
+    unsigned int c4 = *(unsigned int*)0x82C626C4;
+    unsigned int cc = *(unsigned int*)0x82C626CC;
+    unsigned int e4 = *(unsigned int*)0x82C626E4;
+    w[1] = 0; w[2] = 0; w[3] = 0; w[4] = 0; w[5] = 0;
+    w[6] = (unsigned int)Vtbl_82080E3C;
+    w[7] = 1;
+    w[0] = (unsigned int)Vtbl_820B5070;
+    w[6] = (unsigned int)Vtbl_820B50A4;
+    w[8] = 0;
+    *(unsigned short*)((char*)pThis + 0x24) = 0;
+    *(unsigned short*)((char*)pThis + 0x26) = 0;
+    w[0xC] = c0; w[0xD] = c4;
+    for (int k = 0; k < 5; k++)
+    {
+        unsigned int* b = w + 0x10 + 0x14 * k;
+        b[0] = 0; b[1] = 0; b[2] = 0; b[4] = 0; b[5] = 0; b[6] = 0;
+        b[8] = 0x44160000; b[9] = c0; b[10] = e4;
+        if (k < 4)
+        {
+            b[0xC] = 0x41A00000;
+            b[0x10] = c0; b[0x11] = c4;
+        }
+        else
+        {
+            b[0xC] = c0; b[0xD] = c4;
+        }
+    }
+    w[0x70] = 0; w[0x71] = 0; w[0x72] = 0; w[0x74] = 0; w[0x75] = 0; w[0x76] = 0;
+    w[0x78] = 0x44160000; w[0x79] = c0; w[0x7A] = e4;
+    w[0x7C] = c0; w[0x7D] = cc; w[0x7E] = c0; w[0x7F] = cc;
+    w[0x80] = c0; w[0x81] = c0;
+    return pThis;
+}
+
 // retail 824B1A38: scalar deleting destructor.
 void* cCarDamageProfile_DeletingDtor(void* pThis, unsigned int nFlags)
 {

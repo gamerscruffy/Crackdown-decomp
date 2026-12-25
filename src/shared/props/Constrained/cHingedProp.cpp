@@ -118,6 +118,7 @@ class cProp
 {
 public:
     void InitFromPrototype(const cPropPrototypeUnknown* pPrototype); // retail 82517D48
+    void SetMotionType(int nMotionType); // retail 82518F10
 };
 extern void sub_8237DAB8(void** pp, void* pOld);
 
@@ -359,6 +360,119 @@ void cHingedProp::Unknown82521048(bool bForce)
     (*(tSlot**)this)[0x4B8 / 4](this);
 }
 
+extern void sub_82521B18(void* pProp);  // retail 82521B18
+extern void sub_82521CE0(void* pDoor);  // retail 82521CE0
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect)
+extern void* sub_82140960(void* pPool, int nSize);                  // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);                 // cAIEventManager::Post
+extern void sub_8213FE38(void* pEvent, int nType, void* pSubject);  // cAIEvent ctor
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+extern char Vtbl_8207C2F0[];
+extern char Vtbl_820C49A0[];
+extern char Vtbl_820BEF44[]; // retail 820BEF44
+extern char Vtbl_820BEF68[]; // retail 820BEF68
+
+// PROVISIONAL helper (inlined at each retail poster): posts a prop event with the prop's +0x20 subobject as subject while fewer than 0x5DC events are queued.
+static void HingedProp_PostEvent(char* pProp, int nType, char* pVtbl)
+{
+    char* pMgr = g_pAIEventMgr_82DE23A4;
+    if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+    {
+        int* p = (int*)sub_82140960(g_AIEventPool_82BACF90, 0x40);
+        if (p)
+        {
+            sub_8213FE38(p, nType, pProp + 0x20);
+            p[0] = (int)pVtbl;
+            p[5] = (int)Vtbl_8207C2F0;
+            p[7] = (int)Vtbl_820C49A0;
+        }
+        sub_82140A40(pMgr, p);
+    }
+}
+
+// retail 825220E0 (PROVISIONAL name): callback taking the +0x840 field address of a hinged prop: runs 82521B18 on the prop (null stays null).
+void cHingedProp_Callback825220E0(void* pThis, char* pField)
+{
+    sub_82521B18(pField ? pField - 0x840 : 0);
+}
+
+// retail 825220F8 (PROVISIONAL name): as 825220E0 but runs 82521CE0.
+void cHingedProp_Callback825220F8(void* pThis, char* pField)
+{
+    sub_82521CE0(pField ? pField - 0x840 : 0);
+}
+
+// retail 82522110 (PROVISIONAL name): callback taking the +0x840 field address: sets motion type 2, calls virtual 0xC of the callback object when flag 0xBB&1 is set, then plays UI effect 0x24 on the object at +0x184.
+void cHingedProp_Callback82522110(void* pThis, char* pField)
+{
+    cProp* pProp = reinterpret_cast<cProp*>(pField ? pField - 0x840 : 0);
+    pProp->SetMotionType(2);
+    char* pBase = pField ? pField - 0x840 : 0;
+    if ((pBase[0xbb] & 1) != 0)
+    {
+        typedef void (*tVirtualC)(void* pThis, char* pField);
+        (*reinterpret_cast<tVirtualC**>(pThis))[0xc / 4](pThis, pField);
+    }
+    sub_82257E20(*(int*)((char*)pProp + 0x184), 0x24, g_82C62BB8[4], 0);
+}
+
+// retail 825221A0 (PROVISIONAL name): callback taking the +0x840 field address: tail-calls virtual 0x480(1, float at (+0x98)->+0x2B0).
+void cHingedProp_Callback825221A0(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn)(void*, int, float);
+    (*reinterpret_cast<tFn**>(pProp))[0x480 / 4](pProp, 1, *(float*)(*(char**)(pProp + 0x98) + 0x2b0));
+}
+
+// retail 825221D0 (PROVISIONAL name): callback taking the +0x840 field address: tail-calls virtual 0x484.
+void cHingedProp_Callback825221D0(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn0)(void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x484 / 4](pProp);
+}
+
+// retail 825221F0 (PROVISIONAL name): callback taking the +0x840 field address: unless flag 0xBB&1 is set and Unknown82521A80 is false, posts event 0x6F, runs virtual 0x4A4 and plays UI effect 0x26.
+void cHingedProp_Callback825221F0(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    if ((pProp[0xbb] & 1) != 0 && !reinterpret_cast<cHingedProp*>(pProp)->Unknown82521A80())
+        return;
+    HingedProp_PostEvent(pProp, 0x6f, Vtbl_820BEF44);
+    typedef void (*tFn0)(void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x4a4 / 4](pProp);
+    sub_82257E20(*(int*)(pProp + 0x184), 0x26, g_82C62BB8[4], 0);
+}
+
+// retail 825222D8 (PROVISIONAL name): as 825221A0 but with the float at (+0x98)->+0x2B4.
+void cHingedProp_Callback825222D8(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn)(void*, int, float);
+    (*reinterpret_cast<tFn**>(pProp))[0x480 / 4](pProp, 1, *(float*)(*(char**)(pProp + 0x98) + 0x2b4));
+}
+
+// retail 82522308 (PROVISIONAL name): as 825221F0 but posts event 0x70 and runs virtual 0x4A8.
+void cHingedProp_Callback82522308(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    if ((pProp[0xbb] & 1) != 0 && !reinterpret_cast<cHingedProp*>(pProp)->Unknown82521A80())
+        return;
+    HingedProp_PostEvent(pProp, 0x70, Vtbl_820BEF68);
+    typedef void (*tFn0)(void*);
+    (*reinterpret_cast<tFn0**>(pProp))[0x4a8 / 4](pProp);
+    sub_82257E20(*(int*)(pProp + 0x184), 0x26, g_82C62BB8[4], 0);
+}
+
+// retail 825223F0 (PROVISIONAL name): callback taking the +0x840 field address: tail-calls virtual 0x480(0, float table[4]).
+void cHingedProp_Callback825223F0(void* pThis, char* pField)
+{
+    char* pProp = pField ? pField - 0x840 : 0;
+    typedef void (*tFn)(void*, int, float);
+    (*reinterpret_cast<tFn**>(pProp))[0x480 / 4](pProp, 0, g_82C62BB8[4]);
+}
+
 // retail 82527AC8: console command "rottomax".
 void ConsoleCmd_rottomax(void* /*pObject*/, wchar_t* /*pArgs*/)
 {
@@ -491,3 +605,54 @@ cNonGameBase* cHingedProp::SpawnFromPrototype(GOM::cObjectPrototype* pProto, voi
         return sub_825208F8(pMem, pProto);
     return 0;
 }
+
+// retail 82520718..825208A8 PROVISIONAL: lazily built static descriptors {vtable, empty string}; each accessor returns its own object.
+extern char Glob_82065E90[]; // retail 82065E90 (empty name string)
+extern char Vtbl_820C0568[]; // retail 820C0568
+extern char Vtbl_820C057C[]; // retail 820C057C
+extern char Vtbl_820C0590[]; // retail 820C0590
+extern char Vtbl_820C05A4[]; // retail 820C05A4
+extern char Vtbl_820C05B8[]; // retail 820C05B8
+extern char Vtbl_820C05CC[]; // retail 820C05CC
+struct sHingedPropDescriptor
+{
+    void* m_pVtbl;
+    const char* m_pName;
+    explicit sHingedPropDescriptor(void* pVtbl) : m_pVtbl(pVtbl), m_pName(Glob_82065E90) {}
+};
+void* sub_82520718() // retail 82520718
+{
+    static sHingedPropDescriptor s_Desc((void*)Vtbl_820C0568);
+    return &s_Desc;
+}
+
+void* sub_82520768() // retail 82520768
+{
+    static sHingedPropDescriptor s_Desc((void*)Vtbl_820C057C);
+    return &s_Desc;
+}
+
+void* sub_825207B8() // retail 825207B8
+{
+    static sHingedPropDescriptor s_Desc((void*)Vtbl_820C0590);
+    return &s_Desc;
+}
+
+void* sub_82520808() // retail 82520808
+{
+    static sHingedPropDescriptor s_Desc((void*)Vtbl_820C05A4);
+    return &s_Desc;
+}
+
+void* sub_82520858() // retail 82520858
+{
+    static sHingedPropDescriptor s_Desc((void*)Vtbl_820C05B8);
+    return &s_Desc;
+}
+
+void* sub_825208A8() // retail 825208A8
+{
+    static sHingedPropDescriptor s_Desc((void*)Vtbl_820C05CC);
+    return &s_Desc;
+}
+

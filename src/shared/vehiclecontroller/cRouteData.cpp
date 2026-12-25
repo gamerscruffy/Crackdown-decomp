@@ -30,6 +30,19 @@ Fun_Runtime::Vec3 cRouteData::RetPoint(int nIndex) const
     return vResult;
 }
 
+// retail 82598F58 - PROVISIONAL name: linear blend of point nIndex + 1 (weight fT) and point nIndex (weight 1 - fT); the constant at
+// 82C63D60 (g_afConst_82C63D4C[5]) supplies the 1.0.
+Fun_Runtime::Vec3 cRouteData::RetInterpolatedPoint(float fT, int nIndex) const
+{
+    Fun_Runtime::Vec3 vNext = RetPoint(nIndex + 1);
+    XMVECTOR vWeighted = XMVectorScale(vNext.m_Vector, fT);
+    Fun_Runtime::Vec3 vCur = RetPoint(nIndex);
+    float fInv = g_afConst_82C63D4C[5] - fT;
+    Fun_Runtime::Vec3 vResult;
+    vResult.m_Vector = XMVectorAdd(XMVectorScale(vCur.m_Vector, fInv), vWeighted);
+    return vResult;
+}
+
 // retail 82599120 - PROVISIONAL name: unit direction from point nIndex to point nIndex + nOffset (82598EE8 fetches a point); when the length is below the epsilon returns the default direction at 8306F480 with w = 1.0.
 Fun_Runtime::Vec3 cRouteData::RetDirection(int nIndex, int nOffset) const
 {

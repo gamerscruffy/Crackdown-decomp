@@ -299,3 +299,11 @@ void sub_824B2DE8(char* p, int nValue)
     *(int*)(p + 0x3604) = 0;
     *(char*)(p + 0x35F2) = (char)(nValue + 0xFF);
 }
+
+extern int g_n83098208; // retail 83098208
+
+// retail 824840F8: vtable 820B4AB8 slot 3 - stores the global word at 83098208 into the result slot (PROVISIONAL name)
+void cTransforming_Slot3_824840F8(int* pResult)
+{
+    *pResult = g_n83098208;
+}

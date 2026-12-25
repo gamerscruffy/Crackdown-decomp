@@ -1386,6 +1386,84 @@ int RooftopRace_GetCheckPointCount_82209350(char* pThis)
     return (*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2;
 }
 
+// retail 82209508 / 82209618 helpers (declared before use)
+#include <math.h>
+#include "gameobjectmanager/cNonGameBase.h"
+extern char cAITriggerZone_IsInTriggerZone(void* pZone, void* pObject); // retail callee cAITriggerZone::IsInTriggerZone
+extern float Glob_820722DC;
+extern double g_d820EDDF8;               // retail 820EDDF8 (time-difference tolerance, PROVISIONAL name)
+extern char* g_pUnknown82DE3F40;         // retail 82DE3F40 (unmodeled global object)
+extern float g_afUnknown82BADDC8_f[8];   // retail 82BADDC8 viewed as floats
+char* RooftopRace_FindRacerRecord_82209D10(char* pThis, char* pObject);
+float RooftopRace_RemainingDistanceSq_82209618(char* pThis, char* pRacer);
+
+// retail 82209508 - PROVISIONAL name: compares how long the two main racers (globals 82DE3F3C / 82DE3F40) still need to finish
+// (square root of the remaining squared path length divided by the character's virtual +0x490 value); returns the
+// difference of the two times, or the constant 820722DC when it is below the 820EDDF8 tolerance.
+float RooftopRace_CompareRacerProgress_82209508(char* pThis)
+{
+    char* pRacerA = RooftopRace_FindRacerRecord_82209D10(pThis, g_pUnknown82DE3F3C);
+    char* pRacerB = RooftopRace_FindRacerRecord_82209D10(pThis, (char*)g_pUnknown82DE3F40);
+    float fDistA = (float)sqrt((double)RooftopRace_RemainingDistanceSq_82209618(pThis, pRacerA));
+    char* pObjA = *(char**)(pRacerA + 0xC);
+    if (pObjA != 0)
+        pObjA -= 0x20;
+    char* pCharA = *(char**)(pObjA + 0x124);
+    if (pCharA != 0)
+        pCharA -= 0x20;
+    typedef float (*tGetFloat)(void*);
+    float fSpeedA = (*(tGetFloat**)pCharA)[0x490 / 4](pCharA);
+    float fDistB = (float)sqrt((double)RooftopRace_RemainingDistanceSq_82209618(pThis, pRacerB));
+    char* pObjB = *(char**)(pRacerB + 0xC);
+    if (pObjB != 0)
+        pObjB -= 0x20;
+    char* pCharB = *(char**)(pObjB + 0x124);
+    if (pCharB != 0)
+        pCharB -= 0x20;
+    float fSpeedB = (*(tGetFloat**)pCharB)[0x490 / 4](pCharB);
+    float fDelta = fDistB / fSpeedB - fDistA / fSpeedA;
+    if (fabs(fDelta) < g_d820EDDF8)
+        fDelta = Glob_820722DC;
+    return fDelta;
+}
+
+// retail 82209618 - PROVISIONAL name: squared path length a racer still has to cover: the limit constant (82BADDC8 +0x10) plus the
+// squared distances between the remaining checkpoints (vector at +0xD8, positions at +0x20, from the racer's index at +0x24),
+// plus the squared distance from the racer's object to its current checkpoint unless it is already inside that checkpoint's zone.
+float RooftopRace_RemainingDistanceSq_82209618(char* pThis, char* pRacer)
+{
+    float fSum = g_afUnknown82BADDC8_f[4];
+    unsigned int nIndex = *(unsigned int*)(pRacer + 0x24);
+    unsigned int nCount = 0;
+    if (*(int*)(pThis + 0xD8) != 0)
+        nCount = (unsigned int)(*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2;
+    char** apPoints = (char**)*(int*)(pThis + 0xD8);
+    if (nCount - 2 >= nIndex)
+    {
+        unsigned int nLeft = nCount - 2 - nIndex + 1;
+        unsigned int i = nCount - 2;
+        while (nLeft != 0)
+        {
+            __vector4 vDelta = __vsubfp(*(__vector4*)(apPoints[i + 1] + 0x20), *(__vector4*)(apPoints[i] + 0x20));
+            __vector4 vSq = __vmsum3fp(vDelta, vDelta);
+            fSum = ((float*)&vSq)[0] + fSum;
+            --i;
+            --nLeft;
+        }
+    }
+    char* pObject = *(char**)(pRacer + 0xC);
+    if (pObject != 0)
+        pObject -= 0x20;
+    char* pZoneCP = (char*)*(int*)(pThis + 0xD8);
+    char* pPoint = ((char**)pZoneCP)[nIndex];
+    if (cAITriggerZone_IsInTriggerZone(*(void**)pPoint, pObject))
+        return Glob_820722DC + fSum;
+    Fun_Runtime::Vec3 vPos = (*(Fun_Runtime::Vec3 (**)(void*))(*(char**)(pObject + 0x20) + 0xC))(pObject + 0x20);
+    __vector4 vDelta = __vsubfp(*(__vector4*)(pPoint + 0x20), vPos.m_Vector);
+    __vector4 vSq = __vmsum3fp(vDelta, vDelta);
+    return ((float*)&vSq)[0] + fSum;
+}
+
 // retail 82209D10 - PROVISIONAL name: finds the racer record in the list at +0xE8 whose object (node record +0xC, minus 0x20) is pObject
 char* RooftopRace_FindRacerRecord_82209D10(char* pThis, char* pObject)
 {
@@ -1458,6 +1536,13 @@ Fun_Runtime::Vec3 cRooftopRaceMission::RetStartingLinePosition()
 }
 
 extern float g_fMissionDefault_82BADDD8; // retail 82BADDD8
+
+// retail 8220A198 - vtable slot 32 (+0x80), PROVISIONAL name: reloads the countdown at +0xF4 from the value at +0xF8
+void cRooftopRaceMission::Virtual_80()
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    *(float*)(pThis + 0xF4) = *(float*)(pThis + 0xF8);
+}
 
 // retail 8220A1A8 - PROVISIONAL name: subtracts fDelta from the countdown at +0xF4; when it is not above the limit, sets state 1 at +0xD0 and calls 8220A100(this, 1)
 void sub_8220A1A8(char* pThis, float fDelta)

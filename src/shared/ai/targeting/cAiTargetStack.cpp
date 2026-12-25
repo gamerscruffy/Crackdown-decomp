@@ -4,6 +4,15 @@
 #include "cAiTargetPositionInfo.h"
 #include <string.h>
 
+// retail 821F2728 (called from cCharacterEntityIF's constructor for the member at +0x994)
+cAiTargetStack::cAiTargetStack()
+{
+    m_pOwner = 0;
+    m_pTarget = Fun_Runtime::cSafeDeletablePointer<cGameBase>(0);
+    m_TargetInfoStack.reserve(4);
+    m_TargetInfos.reserve(12);
+}
+
 // retail 821F2AD8 (PROVISIONAL name).
 void cAiTargetStack::PopTargetInfo()
 {
@@ -150,4 +159,26 @@ cAiTargetInfo* cAiTargetStack::AddTarget(cScriptHost* pTarget, const Fun_Runtime
     m_TargetInfos.push_back(pTargetInfo);
     pTargetInfo->AddReference();
     return pTargetInfo;
+}
+
+// retail 821F29E0
+void cAiTargetStack::Update()
+{
+    cTargetInfoVector::iterator it = m_TargetInfos.begin();
+    while (it != m_TargetInfos.end())
+    {
+        g_nTargetTick_82DE23AC = (g_nTargetTick_82DE23AC + 1) & 3;
+        if ((g_nUnknown8307107C & 3) == g_nTargetTick_82DE23AC)
+        {
+            cAiTargetInfo* pInfo = *it;
+            if (pInfo->m_nNumReferences == 0)
+            {
+                delete pInfo;
+                it = m_TargetInfos.erase(it);
+                continue;
+            }
+            pInfo->Update();
+        }
+        ++it;
+    }
 }

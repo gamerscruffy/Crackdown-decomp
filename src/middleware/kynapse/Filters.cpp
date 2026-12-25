@@ -32,3 +32,16 @@ CUnconditionalFilter* CUnconditionalFilter::Create(void* pParam)
 {
     return new CUnconditionalFilter(pParam);
 }
+
+extern "C" void (*g_pKynapseFree)(void* p); // retail PTR_sub_82A1BE18 slot at 82BA2BFC
+extern "C" void sub_82A1D080(void* pThis); // CUnconditionalFilterBase destructor body (retail 82A1D080)
+
+// retail 82A1FC40 scalar deleting destructor (PROVISIONAL free-function form; vtable 82054220 is the one CUnconditionalFilter::Create stores)
+void* CUnconditionalFilter_DeletingDtor(void* pThis, unsigned nFlags)
+{
+    *(unsigned*)pThis = 0x82054220;
+    sub_82A1D080(pThis);
+    if (nFlags & 1)
+        g_pKynapseFree(pThis);
+    return pThis;
+}

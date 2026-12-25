@@ -9,6 +9,7 @@
 #include "script/cScriptHost.h"
 
 class cInterestingObject;
+class cNonGameBase;
 
 // The fixed list of the static objects: end pointer, then 128 slots from +0x10 (retail 821FCE88). PROVISIONAL names.
 struct sStaticInterestingObjectList
@@ -35,6 +36,9 @@ public:
 
     void SetMaxDynamicObjectsOfType(int nType, int nMax);      // retail 821FB870 (script)
     int RetMaxDynamicObjectsOfType(int nType) const;           // retail 821FB9A8 (script)
+    unsigned short AddDynamicObject(cNonGameBase* pObject, const char* pTypeScript); // retail 821FBA20 (PROVISIONAL name)
+
+    void UpdateDynamicObjects(float fDeltaTime); // retail 821FB610 (PROVISIONAL name; called from cAiManager::Update 821472F8)
 
     // Inlined into the cDynamicInterestingObject constructor (PROVISIONAL name).
     unsigned short NewDynamicID() { return ++m_nLastDynamicID; }

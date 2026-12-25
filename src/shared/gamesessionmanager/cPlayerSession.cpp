@@ -244,3 +244,11 @@ bool cPlayerSession::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cPlayerSession->IsA(testClass);
 }
+
+extern char g_Glob_82C430E4[]; // retail 82C430E4 (default-value record; float at +0x10)
+
+// retail 823C5DD8: vtable 820A4654 slot 3 - stores the float at 82C430F4 widened to a double at +0x38 (PROVISIONAL name)
+void cPlayerSession_Slot3_823C5DD8(char* pThis)
+{
+    *(double*)(pThis + 0x38) = *(float*)(g_Glob_82C430E4 + 0x10);
+}

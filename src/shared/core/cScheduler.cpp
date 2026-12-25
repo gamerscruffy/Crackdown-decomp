@@ -19,8 +19,10 @@ public:
     void Unknown82326280(unsigned int* pCount, char* pChunked);         // vslot 6, retail 82326280
     void Unknown82326300(unsigned int* pCount, char* pClamped) const;   // vslot 7, retail 82326300
     void Unknown82326328(unsigned int* pCount, char* pClamped) const;   // vslot 8, retail 82326328
-    void Unknown82326038();                                             // vslot 10, retail 82326038
+    void Unknown82326348(unsigned int nTicks, float* pSeconds);         // retail 82326348
+    void Unknown82326038();                                           // vslot 10, retail 82326038
     void Unknown823260B8();                                             // retail 823260B8
+    void Unknown823260C8();                                             // retail 823260C8 PROVISIONAL name
 };
 
 Fun_Runtime::cClass* cScheduler::StaticCreateClass()
@@ -134,6 +136,34 @@ void cScheduler::Unknown82326328(unsigned int* pCount, char* pClamped) const
     }
 }
 
+// retail 82326348 PROVISIONAL name: advances by nTicks (ms): stores it at +0x34, outputs seconds (nTicks * 0.001f) to *pSeconds and +0x38,
+// smooths +0x3C as (prev*9 + ticks) * 0.1, and bumps the +0x20/+0x24 counters. Also records nTicks and the old +0x1C in the 82D99128 block.
+extern int g_n82D99128;           // retail 82D99128 (ms per tick)
+extern int g_n82D9912C;           // retail 82D9912C (running total)
+extern int g_n82D99130;           // retail 82D99130 (previous +0x1C)
+extern unsigned char g_b82DE3FB0; // retail 82DE3FB0
+void cScheduler::Unknown82326348(unsigned int nTicks, float* pSeconds)
+{
+    char* p = (char*)this;
+    g_b82DE3FB0 = 1;
+    int nPrevTotal = g_n82D9912C;
+    g_n82D99128 = (int)nTicks;
+    g_n82D9912C = nPrevTotal + (int)nTicks;
+    float fTicks = (float)nTicks;
+    float fSeconds = fTicks * 0.001f;
+    *pSeconds = fSeconds;
+    float fSmooth = *(float*)(p + 0x3c) * 9.0f + fTicks;
+    int nA = *(int*)(p + 0x20);
+    int nB = *(int*)(p + 0x24);
+    int nC = *(int*)(p + 0x1c);
+    *(float*)(p + 0x38) = fSeconds;
+    *(int*)(p + 0x34) = (int)nTicks;
+    g_n82D99130 = nC;
+    *(int*)(p + 0x24) = (int)nTicks + nB;
+    *(int*)(p + 0x20) = (int)nTicks + nA;
+    *(float*)(p + 0x3c) = fSmooth * 0.1f;
+}
+
 // retail 82326038: resets the counters (calls vslot 3 first). PROVISIONAL name.
 extern float g_fMovieCaptureFPSDefault; // retail 82BAEC44 (0.0f)
 void cScheduler::Unknown82326038()
@@ -158,4 +188,76 @@ void cScheduler::Unknown82326038()
 void cScheduler::Unknown823260B8()
 {
     *((char*)this + 0xc) = 0;
+}
+
+class cReplayBinInReader // declared only (replay/cReplayBin*.cpp)
+{
+public:
+    bool MatchesMarker();                                // retail 82536E78
+    void ReadForClient(void* pDest, unsigned int nSize); // retail 82536EF0
+};
+extern bool cReplayParser_IsCurrentClient_82537E00(int** pThis);          // retail 82537E00
+extern void cReplayParser_ExpectWord_82537FF8(int** pThis, const char* pWord); // retail 82537FF8
+extern unsigned int cReplayParser_ReadInt_82537F20(int** pThis, int* pValue);  // retail 82537F20
+extern void sub_82537280(void* pWriter, void* pData, unsigned int nSize);      // retail 82537280 (binary writer)
+extern void sub_825379E0(void* pWriter, const char* pWord);                    // retail 825379E0 (text writer)
+extern "C" unsigned long GetTickCount(void);
+extern int g_n82DE3F90;      // retail 82DE3F90 (replay mode: 1 = bin writer, 2 = bin reader, 3 = text writer, 4 = parser)
+extern char* g_p82DE3F94;    // retail 82DE3F94 (replay state)
+extern char g_s8208F130[];   // retail 8208F130 (word written in text mode)
+extern char g_s8208F140[];   // retail 8208F140 (word expected in parse mode)
+
+// retail 823260C8 PROVISIONAL name: stores GetTickCount() at +0x14, then records it into the replay stream (modes 1, 3) or
+// replaces it from the replay stream (modes 2, 4). The 8-byte reader handles are {id, stream} for the binary modes and
+// {stream, id} for the parser, id being the word at +0x8.
+void cScheduler::Unknown823260C8()
+{
+    char* p = (char*)this;
+    int* pTime = (int*)(p + 0x14);
+    *pTime = (int)GetTickCount();
+    switch (g_n82DE3F90)
+    {
+    case 1:
+    {
+        int aWriter[2];
+        aWriter[0] = *(int*)(p + 0x8);
+        aWriter[1] = *(int*)(g_p82DE3F94 + 0x20);
+        sub_82537280(aWriter, pTime, 4);
+        break;
+    }
+    case 2:
+    {
+        int aReader[2];
+        aReader[0] = *(int*)(p + 0x8);
+        aReader[1] = *(int*)(g_p82DE3F94 + 0x1C);
+        if (reinterpret_cast<cReplayBinInReader*>(aReader)->MatchesMarker())
+            reinterpret_cast<cReplayBinInReader*>(aReader)->ReadForClient(pTime, 4);
+        break;
+    }
+    case 3:
+    {
+        extern char Vtbl_820E5958[];
+        int aWriter[4];
+        aWriter[0] = (int)Vtbl_820E5958;
+        aWriter[1] = 0;
+        aWriter[2] = *(int*)(g_p82DE3F94 + 0x18);
+        aWriter[3] = *(int*)(p + 0x8);
+        sub_825379E0(aWriter, g_s8208F130);
+        break;
+    }
+    case 4:
+    {
+        int* aReader[2];
+        aReader[0] = *(int**)(g_p82DE3F94 + 0x14);
+        aReader[1] = *(int**)(p + 0x8);
+        if (cReplayParser_IsCurrentClient_82537E00(aReader))
+        {
+            cReplayParser_ExpectWord_82537FF8(aReader, g_s8208F140);
+            int nValue = *pTime;
+            cReplayParser_ReadInt_82537F20(aReader, &nValue);
+            *pTime = nValue;
+        }
+        break;
+    }
+    }
 }

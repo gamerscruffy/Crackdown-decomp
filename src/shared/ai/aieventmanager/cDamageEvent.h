@@ -12,8 +12,13 @@ public:
     cDamageEvent(cScriptHost* pSource, int nAttacker, float fDamage, const void* pPosition, const void* pDirection,
                  int nUnknown80, int nUnknown78, int nUnknown70);
 
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; } // retail 82148E60 (vtable 8207C8CC +0x04)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BAD330 PROVISIONAL name. Declared only.
+
     virtual Fun_Runtime::cString RetDebugString(); // retail 821E7D50 (vtable 8207C8CC +0x14)
     float RetAmount() const; // retail 821E75A8 (script name; body folded with other float getters): m_fDamage
+
+    Fun_Runtime::Vec3 RetDirection() const; // retail 821E75B0 PROVISIONAL name: m_vDirection x/y/z (script getter next to RetAmount)
 
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pAttacker; // +0x40 (pointer at +0x4C)
     int m_nUnknown50;                                            // +0x50

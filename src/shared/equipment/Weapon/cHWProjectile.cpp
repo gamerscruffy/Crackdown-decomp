@@ -169,6 +169,7 @@ Fun_Runtime::RetVal cHWProjectile::Term()
 }
 
 #include "fundamental/Matrix.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 extern void* g_pUnknown82D9D8F0;
 extern float g_f83198440;
 extern void Linear_823531B8(void* pMem);
@@ -189,6 +190,28 @@ void sub_823678A0(void* pThis)
     pRow[2] = -pRow[2];
     ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(*(char**)(p + 0x98) + 0x24C), &mtx, 0,
         (VFX::cParticleEffectInstance**)(p + 0x510), g_f83198440, true);
+}
+
+// retail 823679F8 - PROVISIONAL name: refreshes the trail effect held at +0x510 (counterpart of 823678A0): while the effect is live
+// (flags +0x90 & 0xB) its matrix is set to the object's matrix (virtual +0x150), otherwise the reference is released.
+// ORIGINAL BUG: the effect pointer is dereferenced without a null check.
+extern void sub_822052C8(void* pInstance, int nFlags); // retail 822052C8 (cParticleEffectInstance scalar deleting destructor)
+void cHWProjectile_UpdateEffectMatrix_823679F8(void* pThis)
+{
+    char* p = (char*)pThis;
+    VFX::cParticleEffectInstance* pInstance = *(VFX::cParticleEffectInstance**)(p + 0x510);
+    if ((*(unsigned*)((char*)pInstance + 0x90) & 0xB) != 0)
+    {
+        typedef const Fun_Runtime::Mtx* (*tGetMtx)(void*);
+        Fun_Runtime::Mtx mtx = *(*(tGetMtx**)p)[0x150 / 4](p);
+        pInstance->SetMatrix(&mtx);
+    }
+    else
+    {
+        if (--*(int*)((char*)pInstance + 0x8C) == 0)
+            sub_822052C8(pInstance, 1);
+        *(void**)(p + 0x510) = 0;
+    }
 }
 
 // retail 82366880 (base constructor)
@@ -406,4 +429,12 @@ void cHWProjectile::Unknown8235D308(void* pTarget)
         *(char**)(pHead + 4) = pNode;
         *(char**)(*(char**)(pNode + 4) + 8) = pNode;
     }
+}
+
+// retail 823674E0: vtable 8209B7F0 slot 23 - updates the effect matrix when the effect at +0x510 exists (PROVISIONAL name)
+void cHWProjectile_Slot23_823674E0(char* pThis)
+{
+    if (*(int*)(pThis + 0x510) == 0)
+        return;
+    cHWProjectile_UpdateEffectMatrix_823679F8(pThis);
 }

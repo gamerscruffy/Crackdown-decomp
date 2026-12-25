@@ -456,3 +456,40 @@ void cTraversalParams_DtorBody_82168B30(void* pThis)
     *(char**)pNode = Vtbl_820E5958;
     sub_8255CF80(p);
 }
+
+extern char g_Unknown82DECA48[]; // retail 82DECA48 (data object)
+
+// retail 821425F8: vtable 8207BDA0 slot 13 - returns the address of the data object at 82DECA48 (PROVISIONAL name)
+void* cTraversalParams_Slot13_821425F8()
+{
+    return g_Unknown82DECA48;
+}
+
+
+// retail 8215F290: vtable 8207BDA0 slot 17 - calls virtual slot 5 on the object at +0x78 (PROVISIONAL name)
+void cTraversalParams_Slot17_8215F290(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x78);
+    typedef void (*tFn)(void*);
+    (*(tFn**)pObj)[0x14 / 4](pObj);
+}
+
+// retail 8215FAF0: vtable 8207BDA0 slot 22 - calls virtual slot 10 on the object at +0x90 when set (PROVISIONAL name)
+void cTraversalParams_Slot22_8215FAF0(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x90);
+    if (!pObj)
+        return;
+    typedef void (*tFn)(void*);
+    (*(tFn**)pObj)[0x28 / 4](pObj);
+}
+
+// retail 8215FB18: vtable 8207BDA0 slot 23 - calls virtual slot 11 on the object at +0x90 when set (PROVISIONAL name)
+void cTraversalParams_Slot23_8215FB18(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x90);
+    if (!pObj)
+        return;
+    typedef void (*tFn)(void*);
+    (*(tFn**)pObj)[0x2C / 4](pObj);
+}

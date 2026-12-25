@@ -120,6 +120,124 @@ extern char Vtbl_8208A940[]; extern char Vtbl_8208AA44[]; extern char Vtbl_8208A
 extern void* sub_827101E0(void* p, const void* pArg); // retail 827101E0
 extern void sub_82710028(void* pId); // retail 82710028 (releases an event id)
 extern void sub_8213BFF8(void* pStr, int, int); // retail 8213BFF8 (std::wstring::_Tidy)
+extern void sub_823988F0(void* pThis, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase)
+extern char g_Vtbl8208AA44[], g_Vtbl8208AA5C[], g_Vtbl820A15F4[], g_Vtbl8208AA74[]; // secondary vtables (PROVISIONAL names)
+extern unsigned int g_nUnknown82BAE734[8]; // retail 82BAE734..52 (float constants read as words; [4]=82BAE744, [5]=82BAE748)
+extern unsigned int g_nUnknown8306F480[4]; // retail 8306F480..8C (vector constant)
+
+// retail 822C1690: raw-offset constructor. Runs the cNonGameBase constructor body, then sets the secondary vtables and defaults every
+// profile word (the retail code reads the float constants at 82BAE734/44/48 as words).
+cCharacterProfile::cCharacterProfile(const RWS::CAttributePacket& attr)
+{
+    unsigned int* p = reinterpret_cast<unsigned int*>(this);
+    unsigned int c = g_nUnknown82BAE734[0];
+    unsigned int a = g_nUnknown82BAE734[4];
+    unsigned int b = g_nUnknown82BAE734[5];
+    sub_823988F0(this, attr);
+    p[6] = (unsigned int)g_Vtbl8208AA44;
+    p[8] = (unsigned int)g_Vtbl8208AA5C;
+    p[0xd] = (unsigned int)g_Vtbl820A15F4;
+    p[0x10] = (unsigned int)g_Vtbl8208AA74;
+    p[0x98] = 0;
+    p[0x99] = 0;
+    p[0x9a] = 0;
+    sub_8213BFF8(p + 0x9c, 0, 0);
+    p[0xa3] = 0;
+    *(unsigned short*)(p + 0xa4) = 0;
+    *(unsigned short*)((char*)p + 0x292) = 0;
+    p[0x40] = b;
+    p[0x41] = a;
+    p[0x42] = b;
+    p[0x43] = a;
+    p[0x44] = b;
+    p[0x45] = b;
+    p[0x46] = b;
+    p[0x47] = b;
+    p[0x48] = b;
+    p[0x49] = b;
+    p[0x4a] = b;
+    p[0x4b] = b;
+    p[0x4c] = b;
+    p[0x4d] = b;
+    p[0x4e] = b;
+    p[0x4f] = b;
+    p[0x50] = b;
+    p[0x51] = 0x400f0d84;
+    p[0x52] = b;
+    p[0x53] = b;
+    p[0x54] = b;
+    p[0x55] = b;
+    p[0x56] = b;
+    p[0x57] = b;
+    p[0x58] = a;
+    p[0x59] = a;
+    p[0x5a] = a;
+    p[0x5b] = a;
+    p[0x5c] = b;
+    p[0x5d] = b;
+    p[0x5e] = 0x4041fbe7;
+    p[0x5f] = b;
+    p[0x61] = 0x4041fbe7;
+    p[0x60] = b;
+    p[0x62] = b;
+    p[0x64] = 0x4041fbe7;
+    p[0x63] = b;
+    p[0x65] = b;
+    p[0x67] = 0x4041fbe7;
+    p[0x66] = b;
+    p[0x68] = b;
+    p[0x6a] = 0x4041fbe7;
+    p[0x69] = b;
+    p[0x6b] = b;
+    p[0x6d] = 0x4041fbe7;
+    p[0x6c] = b;
+    p[0x6e] = b;
+    p[0x6f] = b;
+    p[0x70] = b;
+    *(unsigned char*)(p + 0x77) = 0;
+    p[0x71] = a;
+    p[0x74] = 0x40400000;
+    p[0x72] = 0x41c80000;
+    p[0x73] = 0x41f00000;
+    p[0x76] = 0;
+    p[0x78] = a;
+    p[0x79] = 0x3d4ccccd;
+    p[0x7a] = 0x3f800000;
+    p[0x7c] = 0x41700000;
+    p[0x7b] = 0x41200000;
+    p[0x7d] = 0x41200000;
+    p[0x7e] = 0x41200000;
+    p[0x7f] = 0x40000000;
+    p[0x80] = 0x40a00000;
+    p[0x81] = 0x3eae147b;
+    p[0x82] = a;
+    p[0x83] = a;
+    p[0x84] = a;
+    p[0x85] = a;
+    p[0x86] = a;
+    p[0x87] = a;
+    p[0x8d] = a;
+    p[0x88] = b;
+    p[0x89] = 0x41f00000;
+    p[0x8a] = a;
+    p[0x8c] = 0;
+    p[0x8b] = a;
+    p[0x8e] = a;
+    p[0x91] = 2;
+    p[0x8f] = b;
+    p[0x92] = 6;
+    p[0x90] = 0x40a00000;
+    p[0x93] = a;
+    p[0x94] = b;
+    p[0x95] = a;
+    p[0x96] = c;
+    p[0x97] = a;
+    p[0x98] = g_nUnknown8306F480[0];
+    p[0x99] = g_nUnknown8306F480[1];
+    p[0x9a] = g_nUnknown8306F480[2];
+    p[0x9b] = g_nUnknown8306F480[3];
+}
+
 extern void sub_82398E60(void* p); // retail 82398E60 (cNonGameBase::~cNonGameBase)
 
 // retail 822C19F8: cCharacterProfile scalar deleting destructor (owner: slot 0 of vtable 8208A940, slot 11 is cCharacterProfile::RetName).

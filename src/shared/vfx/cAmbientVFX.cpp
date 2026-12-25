@@ -214,6 +214,14 @@ void cAmbientVFX::UpdateEffect()
     }
 }
 
+extern Fun_Runtime::RetVal g_Ret8319328C; // retail 8319328C
+
+// retail 825D5830 (no .pdata)
+Fun_Runtime::RetVal cAmbientVFXPrototype::Unknown825D5830() const
+{
+    return g_Ret8319328C;
+}
+
 // retail 825D5528, PROVISIONAL name.
 void cAmbientVFX::SpawnEffect()
 {

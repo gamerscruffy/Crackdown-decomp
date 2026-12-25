@@ -7,6 +7,7 @@
 #include "fundamental/cVectorip.h"
 
 class cBossInfo;
+struct sBossVec3 { float x, y, z; }; // PROVISIONAL: 12-byte vector passed by value to cBossInfo 823CC878
 
 // PROVISIONAL class name: what cBossInfo +0x9C points at (size 0x4E8, built by retail 823EA658); only the calls below are declared.
 class cBossMarker
@@ -14,6 +15,7 @@ class cBossMarker
 public:
     explicit cBossMarker(cBossInfo* pBossInfo); // retail 823EA658, declared only
     void Apply(int nValue); // retail 823EADA8
+    void Unknown823EABD8(unsigned int eGang); // retail 823EABD8, declared only (called by cBossInfo 823CC8A0 with the gang's +0x64)
     unsigned char m_Unknown[0x4E8];
 };
 
@@ -24,6 +26,9 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 823C7BB0 (non-virtual here)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 823C7BC0 (non-virtual here)
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 823C7C30 (no .pdata; PROVISIONAL slot, returns &82C4323C; non-virtual here)
+    void SetUnknown80(sBossVec3 v); // retail 823CC878 PROVISIONAL name: stores v into m_vUnknown80
+    void SetGang(cGangInfo* pGang); // retail 823CC8A0 PROVISIONAL name: m_pGang = pGang, appended to pGang's boss list, marker told the gang
+    const wchar_t* RetBossName() const; // retail 823C7C40 PROVISIONAL name: m_strName.c_str()
     explicit cBossInfo(int nIndex); // retail 823CB2A8 (PROVISIONAL arg name)
     virtual ~cBossInfo(); // retail deleting dtor 823CB420
     void OnGuardAlerted(class cGameBase* pAttacker, class cAiPlayer* pGuard); // retail 823CB908, declared only

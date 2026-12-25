@@ -134,3 +134,15 @@ void sub_8238E750(void* pThis, unsigned int nState)
     }
     *(int*)(p + 0xb4) = nNew;
 }
+
+extern char* g_p82DE27E4; // retail 82DE27E4 (game state object)
+extern void sub_8238F298(void* pThis); // retail 8238F298
+// retail 8238F260 (PROVISIONAL name; vtable 820A0C74 slot 5, handler at +0x18): when the game state at (82DE27E4)+0x304 is 7
+// and the message id is the one the handler listens for (831A4680), runs 8238F298 on the owning zone (handler - 0x18).
+void cRollItGoalZone_Slot5_8238F260(char* pHandler, int* pMsg)
+{
+    if (*(int*)(g_p82DE27E4 + 0x304) != 7)
+        return;
+    if (*pMsg == g_831A4680)
+        sub_8238F298(pHandler - 0x18);
+}

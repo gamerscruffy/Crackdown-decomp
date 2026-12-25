@@ -721,3 +721,12 @@ void cMission::SetIsMainMission(int nValue)
     *reinterpret_cast<int*>(p + 0xA8) = nValue;
     p[0x9C] = 1;
 }
+
+// retail 821FE670: vtable 82083E28 slot 4 - c_str() of the inline cString at +0x80 (length field at +0x98, capacity 16) (PROVISIONAL name)
+const char* cMission_Slot4_821FE670(char* pThis)
+{
+    char* pStr = pThis + 0x80;
+    if (*(unsigned*)(pStr + 0x18) >= 0x10)
+        return *(const char**)(pStr + 4);
+    return pStr + 4;
+}

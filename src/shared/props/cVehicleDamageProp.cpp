@@ -5,6 +5,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "gamerenderer/cLODClump.h"
+#include "fundamental/result.h"
 
 class cVehicleDamageProp
 {
@@ -20,6 +22,7 @@ public:
     int Unknown8251EE40() const; // retail 8251EE40 PROVISIONAL name: returns the constant 3
     int Unknown8251CBF8() const; // retail 8251CBF8 PROVISIONAL name: word at +0x854 (vtable 820BEC1C)
     void Unknown8251CBF0(int nValue); // retail 8251CBF0 PROVISIONAL name: stores the word at +0x854 (vtable 820BEC20)
+    void InitFromSource(void* pSource); // retail 8251E450 PROVISIONAL name
     void ResetDamageState(); // retail 8251E7C0 (vtable slot +0x50 of the class table at 82101AC0)
     void TickUpdate(float fDeltaTime); // retail 8251E850
 public:
@@ -138,6 +141,92 @@ void sub_8251DE60(void* pMem)
     *(float*)(p + 0x870) = fOne;
 }
 
+
+extern void sub_825188E0(void* pThis); // retail 825188E0 (cSlidingDoor_Reset_825188E0, called on a cProp)
+extern void sub_82517D48(void* pThis, void* pPrototype); // retail 82517D48 (cProp::InitFromPrototype, vtable +0x34)
+extern void sub_823960F0(void* pThis, const void* pPrototype); // retail 823960F0 (cGameBase::InitFromPrototype)
+extern void sub_82481BB8(void* pDst, const void* pSrc);
+extern void sub_824887B0(void* pThis); // retail 824887B0 (cDynamicBody CacheCentre)
+extern Fun_Runtime::cClass* g_pClass_cVehicle; // retail 8309E218 (cVehicle.cpp)
+extern unsigned char g_n82DE3F54;               // retail 82DE3F54 (root node argument of InitLOD)
+
+// Re-seats the weak link block at pThis+0x840: unlinks it from its old target and links it into pTarget's circular list
+// (pTarget = the linked object's +0x20 node). Written with raw offsets (the node's vtable is at +0x840).
+static void SeatSourceLink(char* pThis, char* pTarget)
+{
+    int* p = reinterpret_cast<int*>(pThis);
+    if (p[0x213] != 0)
+    {
+        *reinterpret_cast<int*>(p[0x212] + 4) = p[0x211];
+        *reinterpret_cast<int*>(p[0x211] + 8) = p[0x212];
+    }
+    p[0x213] = (int)pTarget;
+    if (pTarget != 0)
+    {
+        p[0x212] = (int)pTarget + 4;
+        p[0x211] = *reinterpret_cast<int*>(pTarget + 8);
+        *reinterpret_cast<int**>(pTarget + 8) = p + 0x210;
+        *reinterpret_cast<int*>(p[0x211] + 8) = (int)(p + 0x210);
+    }
+}
+
+// retail 8251E450 PROVISIONAL name: initialises this prop from a source object. Resets the prop base, takes the source link
+// (+0x840/+0x84C) and prototype (+0x850) from a cVehicle (its +0x20 node, prototype at +0x98) or from another
+// cVehicleDamageProp, then re-inits the clump and body from that prototype unless InitLOD succeeds.
+// (The temporary link handle retail builds on the vehicle's +0x24 node is omitted; it has no net effect.)
+void cVehicleDamageProp::InitFromSource(void* pSource)
+{
+    typedef bool (*tIsA)(void* pSub, void* pClass);
+    typedef void* (*tGet)(void* pThis);
+    typedef void (*tSet)(void* pThis, void* pValue);
+    char* pThis = reinterpret_cast<char*>(this);
+    char* pOther = reinterpret_cast<char*>(pSource);
+    int* p = reinterpret_cast<int*>(pThis);
+    sub_825188E0(this);
+    char* pOtherSub = pOther + 0x34;
+    int nProto = p[0x214];
+    if (reinterpret_cast<tIsA>((*reinterpret_cast<void***>(pOtherSub))[1])(pOtherSub, g_pClass_cVehicle))
+    {
+        SeatSourceLink(pThis, pOther + 0x20);
+        char* pLinked = p[0x213] != 0 ? reinterpret_cast<char*>(p[0x213] - 0x20) : 0;
+        nProto = *reinterpret_cast<int*>(pLinked + 0x98);
+        p[0x214] = nProto;
+    }
+    else if (reinterpret_cast<tIsA>((*reinterpret_cast<void***>(pOtherSub))[1])(pOtherSub, g_pClass_cVehicleDamageProp))
+    {
+        SeatSourceLink(pThis, *reinterpret_cast<char**>(pOther + 0x84C));
+        nProto = *reinterpret_cast<int*>(pOther + 0x850);
+        p[0x214] = nProto;
+    }
+    void* pValue = reinterpret_cast<tGet>((*reinterpret_cast<void***>(pOther))[0x1EC / 4])(pOther);
+    reinterpret_cast<tSet>((*reinterpret_cast<void***>(pThis))[0x1F0 / 4])(pThis, pValue);
+    char* pProto = reinterpret_cast<char*>(p[0x214]);
+    if (*reinterpret_cast<int*>(pProto + 0x80) == 0
+        || reinterpret_cast<GameRenderer::cLODClump*>(p[0x5C])
+                   ->InitLOD(reinterpret_cast<cGameBase*>(pThis), *reinterpret_cast<GameRenderer::cClumpInfo**>(pProto + 0x80), g_n82DE3F54, true)
+                   .m_nCode != Fun_Runtime::Ret_OK.m_nCode)
+    {
+        const __int64* pSrc = reinterpret_cast<const __int64*>(pProto + 0xA0);
+        __int64* pDst = reinterpret_cast<__int64*>(p[0x26] + 0xA0);
+        for (int i = 0; i < 5; i++)
+            *pDst++ = *pSrc++;
+        sub_82517D48(this, reinterpret_cast<void*>(p[0x26]));
+        char* pFrom = reinterpret_cast<char*>(p[0x214]);
+        sub_823960F0(this, pFrom);
+        sub_82481BB8(p + 0x6C, pFrom + 0xE0);
+        p[0xCF] = *reinterpret_cast<int*>(pFrom + 0x1E0);
+        sub_824887B0(this);
+        typedef unsigned int* (*tVec)(void* pRet, void* pThis);
+        char aTemp[32];
+        unsigned int* pPos = reinterpret_cast<unsigned int*>(reinterpret_cast<int>(
+            reinterpret_cast<tVec>((*reinterpret_cast<void***>(pThis))[0xB8 / 4])(aTemp, pThis)) & ~0xF);
+        unsigned int* pOut = reinterpret_cast<unsigned int*>((reinterpret_cast<int>(p + 0x218)) & ~0xF);
+        pOut[0] = pPos[0];
+        pOut[1] = pPos[1];
+        pOut[2] = pPos[2];
+        pOut[3] = pPos[3];
+    }
+}
 
 // retail 8251E700 (PROVISIONAL free-function form): after ToggleMode518950, if the sub-object at +0x84C (this+0x20 view) is set,
 // scans the entries of the object returned by its virtual +0x4D8 and calls sub_8234C630 on each entry that refers back to this;

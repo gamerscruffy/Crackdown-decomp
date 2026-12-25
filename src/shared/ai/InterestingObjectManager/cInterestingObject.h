@@ -22,6 +22,9 @@ public:
     // distance between its object and pObject (PROVISIONAL name).
     virtual bool IsInRange(cNonGameBase* pObject, float fRangeSq) = 0;
 
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 821FAC60 (no .pdata)
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82BACE30 (declared only)
+
     // retail 821FC180. Builds the class descriptor on first use: class ID 1002, size 0x40.
     static Fun_Runtime::cClass* StaticCreateClass();
     const Fun_Runtime::cClass& RetClass() const; // retail 821FAC70 (non-virtual here: the base chain is unmodelled)

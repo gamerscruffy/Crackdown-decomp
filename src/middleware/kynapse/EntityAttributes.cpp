@@ -13,6 +13,8 @@ public:
         m_bUnknown04 = false;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityCanFly* Create();
 
@@ -26,6 +28,12 @@ CEntityCanFly* CEntityCanFly::Create()
     return new CEntityCanFly();
 }
 
+// retail 82A0DF78 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1E718) the Kynapse property lookups use
+const void* CEntityCanFly::GetClassKey()
+{
+    return (const void*)0x82D1E718;
+}
+
 class CEntityTorsoOrientation
 {
 public:
@@ -36,6 +44,8 @@ public:
         m_fZ = 0.0f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityTorsoOrientation* Assign(CEntityTorsoOrientation* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityTorsoOrientation* Create();
 
@@ -50,6 +60,24 @@ CEntityTorsoOrientation* CEntityTorsoOrientation::Create()
     return new CEntityTorsoOrientation();
 }
 
+// retail 82A0D748 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1DD64) the Kynapse property lookups use
+const void* CEntityTorsoOrientation::GetClassKey()
+{
+    return (const void*)0x82D1DD64;
+}
+
+// retail 82A0D7B0 (PROVISIONAL name): vtable slot 1, copies the attributes from another object of the same class
+CEntityTorsoOrientation* CEntityTorsoOrientation::Assign(CEntityTorsoOrientation* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+    {
+        m_fX = pOther->m_fX;
+        m_fY = pOther->m_fY;
+        m_fZ = pOther->m_fZ;
+    }
+    return this;
+}
+
 class CEntityEyePosition
 {
 public:
@@ -60,6 +88,8 @@ public:
         m_fZ = 0.0f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityEyePosition* Assign(CEntityEyePosition* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityEyePosition* Create();
 
@@ -74,6 +104,24 @@ CEntityEyePosition* CEntityEyePosition::Create()
     return new CEntityEyePosition();
 }
 
+// retail 82A0DB18 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1DE78) the Kynapse property lookups use
+const void* CEntityEyePosition::GetClassKey()
+{
+    return (const void*)0x82D1DE78;
+}
+
+// retail 82A0D7B0 (shared with CEntityTorsoOrientation) (PROVISIONAL name): vtable slot 1, copies the attributes from another object of the same class
+CEntityEyePosition* CEntityEyePosition::Assign(CEntityEyePosition* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+    {
+        m_fX = pOther->m_fX;
+        m_fY = pOther->m_fY;
+        m_fZ = pOther->m_fZ;
+    }
+    return this;
+}
+
 class CEntityGunPosition
 {
 public:
@@ -84,6 +132,8 @@ public:
         m_fZ = 0.0f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityGunPosition* Assign(CEntityGunPosition* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityGunPosition* Create();
 
@@ -98,6 +148,24 @@ CEntityGunPosition* CEntityGunPosition::Create()
     return new CEntityGunPosition();
 }
 
+// retail 82A0DCE8 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1E1B4) the Kynapse property lookups use
+const void* CEntityGunPosition::GetClassKey()
+{
+    return (const void*)0x82D1E1B4;
+}
+
+// retail 82A0D7B0 (shared with CEntityTorsoOrientation) (PROVISIONAL name): vtable slot 1, copies the attributes from another object of the same class
+CEntityGunPosition* CEntityGunPosition::Assign(CEntityGunPosition* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+    {
+        m_fX = pOther->m_fX;
+        m_fY = pOther->m_fY;
+        m_fZ = pOther->m_fZ;
+    }
+    return this;
+}
+
 class CEntityKneePosition
 {
 public:
@@ -108,6 +176,8 @@ public:
         m_fZ = 0.0f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityKneePosition* Assign(CEntityKneePosition* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityKneePosition* Create();
 
@@ -122,6 +192,24 @@ CEntityKneePosition* CEntityKneePosition::Create()
     return new CEntityKneePosition();
 }
 
+// retail 82A0E160 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1E940) the Kynapse property lookups use
+const void* CEntityKneePosition::GetClassKey()
+{
+    return (const void*)0x82D1E940;
+}
+
+// retail 82A0D7B0 (shared with CEntityTorsoOrientation) (PROVISIONAL name): vtable slot 1, copies the attributes from another object of the same class
+CEntityKneePosition* CEntityKneePosition::Assign(CEntityKneePosition* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+    {
+        m_fX = pOther->m_fX;
+        m_fY = pOther->m_fY;
+        m_fZ = pOther->m_fZ;
+    }
+    return this;
+}
+
 class CEntityHeadDirection
 {
 public:
@@ -132,6 +220,8 @@ public:
         m_fZ = 0.0f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityHeadDirection* Assign(CEntityHeadDirection* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityHeadDirection* Create();
 
@@ -146,6 +236,24 @@ CEntityHeadDirection* CEntityHeadDirection::Create()
     return new CEntityHeadDirection();
 }
 
+// retail 82A0E288 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1EB68) the Kynapse property lookups use
+const void* CEntityHeadDirection::GetClassKey()
+{
+    return (const void*)0x82D1EB68;
+}
+
+// retail 82A0D7B0 (shared with CEntityTorsoOrientation) (PROVISIONAL name): vtable slot 1, copies the attributes from another object of the same class
+CEntityHeadDirection* CEntityHeadDirection::Assign(CEntityHeadDirection* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+    {
+        m_fX = pOther->m_fX;
+        m_fY = pOther->m_fY;
+        m_fZ = pOther->m_fZ;
+    }
+    return this;
+}
+
 // retail 82D1FF2C: points at the current entity settings; +0x0C scales the size attributes.
 extern char* g_pUnknown82D1FF2C;
 
@@ -157,6 +265,8 @@ public:
         m_fValue = (g_pUnknown82D1FF2C ? *reinterpret_cast<float*>(g_pUnknown82D1FF2C + 0xC) : 0.0f) * 0.5f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityMaxSpeed* Create();
 
@@ -169,6 +279,12 @@ CEntityMaxSpeed* CEntityMaxSpeed::Create()
     return new CEntityMaxSpeed();
 }
 
+// retail 82A0D3E0 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1D5D8) the Kynapse property lookups use
+const void* CEntityMaxSpeed::GetClassKey()
+{
+    return (const void*)0x82D1D5D8;
+}
+
 class CEntityWidth
 {
 public:
@@ -177,6 +293,8 @@ public:
         m_fValue = (g_pUnknown82D1FF2C ? *reinterpret_cast<float*>(g_pUnknown82D1FF2C + 0xC) : 0.0f) * 0.7f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityWidth* Create();
 
@@ -189,6 +307,12 @@ CEntityWidth* CEntityWidth::Create()
     return new CEntityWidth();
 }
 
+// retail 82A0D4C0 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1D6EC) the Kynapse property lookups use
+const void* CEntityWidth::GetClassKey()
+{
+    return (const void*)0x82D1D6EC;
+}
+
 class CEntityHeight
 {
 public:
@@ -197,6 +321,8 @@ public:
         m_fValue = (g_pUnknown82D1FF2C ? *reinterpret_cast<float*>(g_pUnknown82D1FF2C + 0xC) : 0.0f) * 1.8f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityHeight* Create();
 
@@ -209,6 +335,12 @@ CEntityHeight* CEntityHeight::Create()
     return new CEntityHeight();
 }
 
+// retail 82A0D648 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1DB3C) the Kynapse property lookups use
+const void* CEntityHeight::GetClassKey()
+{
+    return (const void*)0x82D1DB3C;
+}
+
 class CEntityLength
 {
 public:
@@ -217,6 +349,8 @@ public:
         m_fValue = (g_pUnknown82D1FF2C ? *reinterpret_cast<float*>(g_pUnknown82D1FF2C + 0xC) : 0.0f) * 0.7f;
     }
     virtual void Unknown00(); // slot 0, not identified
+    virtual void Unknown01(); // slot 1, not identified
+    virtual const void* GetClassKey(); // slot 2
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CEntityLength* Create();
 
@@ -227,4 +361,10 @@ public:
 CEntityLength* CEntityLength::Create()
 {
     return new CEntityLength();
+}
+
+// retail 82A0D6C8 (PROVISIONAL name): vtable slot 2, returns the class key (retail 82D1DC50) the Kynapse property lookups use
+const void* CEntityLength::GetClassKey()
+{
+    return (const void*)0x82D1DC50;
 }

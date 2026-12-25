@@ -35,6 +35,10 @@ class cInterestingObjectBasicReactionEvent : public cInterestingObjectEvent
 public:
     cInterestingObjectBasicReactionEvent(int nType, cScriptHost* pSource, Fun_Runtime::cSafeDeletablePointer<cNonGameBase> pObject)
         : cInterestingObjectEvent(nType, pSource, pObject) {}
+
+    // retail 82140378 (vtable 8207C218 slot +0x04): its own registration object 82BACE0C (the base's is 82BACDE8).
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_BasicReactionScriptTypeRegistration; }
+    static cScriptTypeRegistration ms_BasicReactionScriptTypeRegistration; // retail 82BACE0C PROVISIONAL name. Declared only.
 };
 
 #endif // CINTERESTINGOBJECTEVENT_H

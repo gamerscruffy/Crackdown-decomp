@@ -1325,6 +1325,130 @@ void ControlManager_ReadReplaySlots_8240E280(char* pThis)
     }
 }
 
+extern char Vtbl_820E5958[];                       // retail 820E5958 (replay text writer vtable, see cReplay.cpp)
+extern unsigned char g_b82DE3F8C;                  // retail 82DE3F8C
+extern unsigned char g_b82DE2924;                  // retail 82DE2924
+extern void* g_p82DE3EA8;                          // retail 82DE3EA8
+extern int g_n82BA6F0C;                            // retail 82BA6F0C
+extern char* sub_8240E8E8(char* pThis);            // retail 8240E8E8
+extern void sub_8240DE70(char* pThis);             // retail 8240DE70
+extern void sub_8246AB78(void* pObj, int nFlag);   // retail 8246AB78
+extern void sub_82537280(void* pWriter, const void* pData, unsigned int nSize);
+extern bool sub_825379E0(void* pOut, const wchar_t* pFmt, ...);
+extern void cReplayParser_HaveWord_825382B8(sReplayCursor* p, const wchar_t* pWord);   // retail 825382B8
+extern void cReplayParser_HaveInt_82538180(sReplayCursor* p, int* pValue);             // retail 82538180
+extern "C" unsigned long __stdcall GetTickCount();
+char ControlManager_FindActiveDevice_8240E970(char* pThis); // defined below
+
+// Writer built on the stack for the text replay (vtable 820E5958): {vtable, 0, owner word, stream}.
+struct sReplayTextWriter { void* m_pVtbl; int m_n04; int m_n08; int m_n0C; };
+
+// retail 8240E518 (PROVISIONAL name; callers 82325850, 8246A5C0): per-frame update of the control manager. Selects the
+// device bit while replaying, pushes it to the object at +0x14, re-binds the preferred object, polls the devices, reads
+// (replay play) or records (replay record) the frame time (capped to 20 when over 100 ms).
+void ControlManager_Update_8240E518(char* pThis)
+{
+    int nBit = -1;
+    bool bPlay = (g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4);
+    if (bPlay)
+    {
+        nBit = 0;
+        if (g_b82DE3F8C == 0 && sub_8240E8E8(pThis) != 0)
+        {
+            char* pDev = sub_8240E8E8(pThis);
+            int nSlot = (*(int (**)(char*))(*(char**)pDev + 0x40))(pDev);
+            nBit = 1 << nSlot;
+        }
+    }
+    char* pTarget = *(char**)(pThis + 0x14);
+    (*(void (**)(char*, int, int))(*(char**)pTarget + 4))(pTarget, nBit, g_b82DE2924 != 0);
+
+    if (g_n82BA6F0C >= 0)
+    {
+        pTarget = *(char**)(pThis + 0x14);
+        int nCount = (*(int (**)(char*))(*(char**)pTarget + 8))(pTarget);
+        if (g_n82BA6F0C < nCount)
+        {
+            pTarget = *(char**)(pThis + 0x14);
+            char* pObj = (*(char* (**)(char*))(*(char**)pTarget + 0xC))(pTarget);
+            int nIndex = g_n82BA6F0C;
+            if (pObj != 0)
+            {
+                if (*(unsigned char*)(pThis + 0x1C) == 0 || nIndex != *(int*)(pThis + 0x18))
+                {
+                    (*(void (**)(char*, char*, int))(*(char**)pObj + 0x1C))(pObj, pThis + 0x20, 0);
+                    *(int*)(pThis + 0x18) = nIndex;
+                    *(unsigned char*)(pThis + 0x1C) = 1;
+                }
+            }
+        }
+    }
+
+    ControlManager_FindActiveDevice_8240E970(pThis);
+    unsigned long nStart = GetTickCount();
+    if (g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4)
+        ControlManager_ReadReplaySlots_8240E280(pThis);
+    if (g_nNetState82DE3F90 == 1 || g_nNetState82DE3F90 == 3)
+        sub_8240DE70(pThis);
+    unsigned long nEnd = GetTickCount();
+    if (g_p82DE3EA8 != 0)
+        sub_8246AB78(g_p82DE3EA8, 1);
+
+    unsigned int nDelta = nEnd - nStart;
+    if (nDelta > 0x64)
+        nDelta = 0x14;
+
+    if (g_nNetState82DE3F90 == 1 || g_nNetState82DE3F90 == 3)
+    {
+        if (g_nNetState82DE3F90 == 1)
+        {
+            sReplayCursor w;
+            w.m_pA = *(void**)(pThis + 0x10);
+            w.m_pB = *(void**)(g_pReplayState_82DE3F94 + 0x20);
+            sub_82537280(&w, &nDelta, 4);
+        }
+        else if (g_nNetState82DE3F90 == 3)
+        {
+            sReplayTextWriter w;
+            w.m_pVtbl = Vtbl_820E5958;
+            w.m_n04 = 0;
+            w.m_n08 = *(int*)(g_pReplayState_82DE3F94 + 0x18);
+            w.m_n0C = *(int*)(pThis + 0x10);
+            sub_825379E0(&w, L"S %d\r\n", nDelta);
+            w.m_pVtbl = Vtbl_820E5958;
+        }
+    }
+
+    if (g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4)
+    {
+        int nValue = 0;
+        if (g_nNetState82DE3F90 == 4)
+        {
+            sReplayCursor cur;
+            cur.m_pA = *(void**)(g_pReplayState_82DE3F94 + 0x14);
+            cur.m_pB = *(void**)(pThis + 0x10);
+            if (sub_82537E00(&cur))
+            {
+                cReplayParser_HaveWord_825382B8(&cur, L"S");
+                cReplayParser_HaveInt_82538180(&cur, &nValue);
+            }
+        }
+        else
+        {
+            sReplayCursor cur;
+            cur.m_pB = *(void**)(g_pReplayState_82DE3F94 + 0x1C);
+            cur.m_pA = *(void**)(pThis + 0x10);
+            if (sub_82536E78(&cur))
+            {
+                ((cReplayBinInReader*)&cur)->ReadForClient(&nValue, 4);
+                // ORIGINAL BUG?: a value of 1000 or more makes the reader read a second word and drop the first.
+                if ((unsigned int)nValue >= 0x3E8)
+                    ((cReplayBinInReader*)&cur)->ReadForClient(&nValue, 4);
+            }
+        }
+    }
+}
+
 typedef unsigned int (*ControlCountFn)(char* pList);
 typedef char* (*ControlGetFn)(char* pList, unsigned int nIndex);
 typedef void (*ControlReadFn)(char* pDev, char* pDst, int nFlag);

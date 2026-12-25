@@ -199,3 +199,15 @@ void cGlassWall_DtorBody_82350E20(char* pThis)
     *(char**)pThis = Vtbl_82075144;
     sub_8270E458(pThis + 8);
 }
+
+extern char Vtbl_820E5958[];    // retail 820E5958 (cLinkedListItem table)
+extern void** g_82D1AEE8;       // retail 82D1AEE8 (allocator object)
+// retail 82352AE8 (PROVISIONAL name; vtable 82097864 slot 11): deleting destructor of the handler - resets the table
+// pointer to 820E5958 and, when bit 0 of nFlags is set, frees it through virtual 5 of the allocator (size tag 0x24).
+char* cE3CollisionBarrierHandler_Slot11_82352AE8(char* pThis, unsigned nFlags)
+{
+    *(void**)pThis = Vtbl_820E5958;
+    if (nFlags & 1)
+        ((void (*)(void*, void*, unsigned short, int))(*(void***)g_82D1AEE8)[0x14 / 4])(g_82D1AEE8, pThis, *(unsigned short*)(pThis + 4), 0x24);
+    return pThis;
+}

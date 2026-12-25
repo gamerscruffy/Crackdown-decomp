@@ -75,6 +75,9 @@ struct sLightSlots
 };
 extern sLightSlots* g_pLightSlots; // retail 82DE42A8
 
+// (object, node index) handle a prop light is attached to; stored at cGlobalLight +0x1C/+0x20 (retail copies both words)
+struct sPropLightHandle { int nObject; unsigned short nIndex; };
+
 cGlobalLight* Unknown825B8AD8(cGlobalLight* pLight); // retail 825B8AD8, readies a free light; declared only
 extern const unsigned __int64 g_n82C430D8;           // retail 82C430D8, PROVISIONAL: a new light's +0x1C value
 
@@ -100,6 +103,7 @@ extern cGlobalLightManager* g_pGlobalLightManager; // retail 82DE42AC (PROVISION
 class cGlobalLightManager
 {
 public:
+    cGlobalLightManager(const RWS::CAttributePacket& attr); // retail 825B9590
     const char* RetName() const; // retail 825B8810 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 825B8728 (non-virtual here)
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 825B8820 (override of cScriptHost slot +0x04: returns &82C70C14)

@@ -149,3 +149,113 @@ const char* cIntelliFleeAgent_RetName_8219C7F0(void* pThis)
 {
     return "IntelliFleeAgent";
 }
+
+extern char g_Unknown82DF03C4[]; // retail 82DF03C4 (data object)
+
+// retail 8219C7E0: vtable 8207E5A4 slot 1 - returns the address of the data object at 82DF03C4 (PROVISIONAL name)
+void* cIntelliFleeAgent_Slot1_8219C7E0()
+{
+    return g_Unknown82DF03C4;
+}
+
+
+extern char g_Unknown82DF02B0[]; // retail 82DF02B0 (data object)
+
+// retail 8219C800: vtable 8207E5A4 slot 8 - returns the address of the data object at 82DF02B0 (PROVISIONAL name)
+void* cIntelliFleeAgent_Slot8_8219C800()
+{
+    return g_Unknown82DF02B0;
+}
+
+
+// retail 8219E650: vtable 8207E5A4 slot 19 - forwards (this, &entry) to virtual slot 0xF, entry = 20-byte record picked by the index table of the argument (PROVISIONAL name)
+void cIntelliFleeAgent_Slot19_8219E650(char* pThis, int* pArg)
+{
+    typedef void (*tFn)(void*, void*);
+    tFn pFn = (*(tFn**)pThis)[0x3C / 4];
+    char* pTable = (char*)pArg[1];
+    int nIndex = *(int*)(*(char**)(pTable + 0x3C) + pArg[0] * 4);
+    pFn(pThis, *(char**)(pTable + 0x18) + nIndex * 20);
+}
+
+extern int sub_82A271F0(int);
+
+// retail 8219E230: vtable 8207E5A4 slot 6 - true when sub_82A271F0(this) returns non-zero in its low byte (PROVISIONAL name)
+bool cIntelliFleeAgent_Slot6_8219E230(void* pThis)
+{
+    return (sub_82A271F0((int)pThis) & 0xFF) != 0;
+}
+
+extern void cMoveAgent_PopInactive_82160940(char* pThis);   // retail 82160940
+extern void sub_821FBD60(void* pThis, int nId);              // retail 821FBD60 (RemoveDynamicObject)
+extern void AI_cMoveAgent_Reset_82190820(char* pThis);
+extern void sub_8219D6D0(char* pThis);                       // retail 8219D6D0
+extern void sub_8219D890(char* pThis);                       // retail 8219D890
+extern void sub_8219D308(char* pThis);                       // retail 8219D308
+
+// retail 821859E8: vtable 8207E5A4 slot 3 - forwards to virtual slot 2 with the 20-byte records (+4) picked by the +0x38 and
+// +0x3C index tables of the argument (PROVISIONAL name)
+void cIntelliFleeAgent_Slot3_821859E8(char* pThis, int nArg1, int* pArg, int nArg3)
+{
+    typedef void (*tFn)(void*, int, void*, void*, int);
+    tFn pFn = (*(tFn**)pThis)[2];
+    char* pTable = (char*)pArg[1];
+    int nIndex2 = *(int*)(*(char**)(pTable + 0x38) + pArg[0] * 4);
+    int nIndex3 = *(int*)(*(char**)(pTable + 0x3C) + pArg[0] * 4);
+    char* pRecords = *(char**)(pTable + 0x18);
+    pFn(pThis, nArg1, pRecords + nIndex2 * 20 + 4, pRecords + nIndex3 * 20 + 4, nArg3);
+}
+
+// retail 8219CE40 - PROVISIONAL name: stops the flee agent (pops the move state, releases the object at +0xD0 and the dynamic
+// object at +0x178, clears the brain flags and resets the move agent)
+void AI_cIntelliFleeAgent_Stop_8219CE40(char* pThis)
+{
+    char* pMove = *(char**)(*(char**)(pThis + 0x58) + 0x14);
+    if (*(unsigned char*)(pMove + 0x180))
+    {
+        const int nMode = *(int*)(pMove + 0x12C);
+        *(unsigned char*)(pMove + 0x180) = 0;
+        if (nMode == 2)
+            cMoveAgent_PopInactive_82160940(pMove);
+    }
+    if (*(int*)(pThis + 0xD0))
+        AI_cIntelliFleeAgent_ReleaseObject_8219D3D8(pThis);
+    char* pData = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pObj = *(char**)(pData + 0x124);
+    pObj = pObj ? pObj - 0x20 : 0;
+    pObj += 0x1430;
+    sub_8218FC18(pThis);
+    *(unsigned char*)(pObj + 0x4A0) = (*(unsigned char*)(pObj + 0x4A0) & 0xE7) | 8;
+    *(unsigned char*)(pData + 0xA80) = 0;
+    const unsigned short nId = *(unsigned short*)(pThis + 0x178);
+    if (nId)
+    {
+        sub_821FBD60(*(void**)(g_pUnknown82DE2368 + 0x160), nId);
+        *(unsigned short*)(pThis + 0x178) = 0;
+    }
+    char* pBrain = *(char**)(pThis + 0x68);
+    ((void (*)(void*, int))VSLOT(pBrain, 0x3C))(pBrain, *(int*)(pThis + 0xE8));
+    AI_cMoveAgent_Reset_82190820(pThis);
+}
+
+// retail 8219D248 - PROVISIONAL name: ends the current flee phase (copies the brain's +0x134 into the target data, pops the move
+// state, then stamps +0xEC with the clock or runs 8219D308)
+void AI_cIntelliFleeAgent_EndPhase_8219D248(char* pThis, bool bStamp)
+{
+    *(int*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0xAA0) = *(int*)(*(char**)(pThis + 0x68) + 0x134);
+    *(unsigned char*)(pThis + 0x9A) = 1;
+    ((void (*)(void*))VSLOT(pThis, 0x48))(pThis);
+    char* pMove = *(char**)(*(char**)(pThis + 0x58) + 0x14);
+    if (*(unsigned char*)(pMove + 0x180))
+    {
+        *(unsigned char*)(pMove + 0x180) = 0;
+        if (*(int*)(pMove + 0x12C) == 2)
+            cMoveAgent_PopInactive_82160940(pMove);
+    }
+    sub_8219D6D0(pThis);
+    sub_8219D890(pThis);
+    if (bStamp)
+        *(int*)(pThis + 0xEC) = g_i82BAB350;
+    else
+        sub_8219D308(pThis);
+}

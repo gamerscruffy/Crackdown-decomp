@@ -5,6 +5,8 @@
 #include "ai/missionmanager/cRaceMission.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
+#include "vfx/cVFXPriorityTable.h"
+#include "fundamental/Matrix.h"
 
 
 
@@ -106,6 +108,52 @@ void sub_82207448(char* p)
     *(void**)(p + 0xF8) = sub_826A3D00(g_pUnknown82DE44F4);
     ((void (*)(void*))(*(void***)(p))[0x44 / 4])(p);
 }
+// PROVISIONAL: the script host slots that return transforms (+0x44 the scale, +0x48 the matrix); same stand-in as
+// cScriptHostTransform in cCheckPointMission.cpp.
+class cRaceScriptHostTransform
+{
+public:
+    virtual void Slot00();
+    virtual void Slot01();
+    virtual void Slot02();
+    virtual void Slot03();
+    virtual void Slot04();
+    virtual void Slot05();
+    virtual void Slot06();
+    virtual void Slot07();
+    virtual void Slot08();
+    virtual void Slot09();
+    virtual void Slot10();
+    virtual void Slot11();
+    virtual void Slot12();
+    virtual void Slot13();
+    virtual void Slot14();
+    virtual void Slot15();
+    virtual void Slot16();
+    virtual Fun_Runtime::Vec3 RetScale();
+    virtual Fun_Runtime::Mtx RetMatrix();
+};
+
+// retail 822056B8, PROVISIONAL name: releases the old race effect, then spawns nEffectId at the script object's matrix
+// scaled 10% past its extents into m_pRaceEffect (+0x1624).
+void cRaceMission::SpawnMarkerEffect(cScriptHost** ppObject, int nEffectId)
+{
+    if (m_pRaceEffect)
+    {
+        ReleaseRaceEffect();
+    }
+    cRaceScriptHostTransform* pObject = reinterpret_cast<cRaceScriptHostTransform*>(*ppObject);
+    Fun_Runtime::Mtx mtx = pObject->RetMatrix();
+    XMVECTOR vScale = XMVectorMultiply(pObject->RetScale().m_Vector, XMVectorReplicate(1.1f));
+    Fun_Runtime::Vec3 scale;
+    scale.m_Vector = vScale;
+    mtx.m_Matrix.r[0] = XMVectorMultiply(mtx.m_Matrix.r[0], XMVectorReplicate(scale.X()));
+    mtx.m_Matrix.r[1] = XMVectorMultiply(mtx.m_Matrix.r[1], XMVectorReplicate(scale.Y()));
+    mtx.m_Matrix.r[2] = XMVectorMultiply(mtx.m_Matrix.r[2], XMVectorReplicate(scale.Z()));
+    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(nEffectId, &mtx, 0, &m_pRaceEffect,
+                                                                   g_aVFXPriority[3].m_fValue, true);
+}
+
 // retail 82205BD8: script "InitRace".
 void cRaceMission::InitRace()
 {

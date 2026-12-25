@@ -554,3 +554,14 @@ void Dtor_821AA438(void* pThis)
     *(char**)(p + 0x5C) = Vtbl_8207CAEC;
     *(char**)p = Vtbl_8208E040;
 }
+
+// retail 821B2D10 (PROVISIONAL name; vtable 8207EA08 slot 7): when the linked object (+0x64, stored 0x20 past its start) is
+// set, tail-calls virtual 4 of the sub-object at linked+0x18.
+void cGenericVehicleAgent_Slot7_821B2D10(char* pThis)
+{
+    int nLinked = *(int*)(pThis + 0x64);
+    if (nLinked == 0 || nLinked - 0x20 == 0)
+        return;
+    char* pSub = (char*)(*(int*)(pThis + 0x64) - 0x20) + 0x18;
+    ((void (*)(char*))(*(void***)pSub)[4 / 4])(pSub);
+}

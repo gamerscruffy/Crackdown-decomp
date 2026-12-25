@@ -317,6 +317,35 @@ void cCharacterEntityIF::SetGameImportance(eGameImportance eImportance)
     *reinterpret_cast<eGameImportance*>(reinterpret_cast<char*>(this) + 0xE0) = eImportance;
 }
 
+extern Fun_Runtime::RetVal sub_82398F38(void* pThis, void* pPrototype); // retail 82398F38 (cNonGameBase::Init)
+extern void sub_821F28B0(cAiTargetStack* pStack, cCharacterEntityIF* pOwner); // retail 821F28B0 (TargetMarker spawn)
+extern Fun_Runtime::RetVal g_Ret82DEA470; // retail 82DEA470 (success code of the prototype's Init)
+extern Fun_Runtime::RetVal g_Ret82BAAEB0; // retail 82BAAEB0 (failure code)
+extern float g_afCharEntityIF82BAE734[]; // retail 82BAE734 ([4] = 82BAE744)
+
+// retail 82154428 (vtable +0x44; PROVISIONAL slot: cNonGameBase::Init override, returns the RetVal through a hidden pointer).
+// Sets the self pointer at +0x10C, clears +0xA89 and the floats +0x140..+0x148, runs cNonGameBase::Init; when that succeeded
+// and the +0x19C virtual (cPlayer 824F73C0) reports true, takes the tracking timeout from the prototype (+0x80) and starts
+// the target stack's marker.
+Fun_Runtime::RetVal cCharacterEntityIF::Init(GOM::cObjectPrototype* pPrototype)
+{
+    char* p = reinterpret_cast<char*>(this);
+    *reinterpret_cast<cCharacterEntityIF**>(p + 0x10C) = this;
+    m_bSpawnedByCrowdSystem = false;
+    *reinterpret_cast<float*>(p + 0x140) = g_afCharEntityIF82BAE734[4];
+    *reinterpret_cast<float*>(p + 0x144) = g_afCharEntityIF82BAE734[4];
+    *reinterpret_cast<float*>(p + 0x148) = g_afCharEntityIF82BAE734[4];
+    Fun_Runtime::RetVal result = sub_82398F38(this, pPrototype);
+    if (result.m_nCode == g_Ret82DEA470.m_nCode &&
+        (*reinterpret_cast<bool (***)(void*)>(this))[0x19C / 4](this))
+    {
+        m_fTargetTrackingTimeout = *reinterpret_cast<float*>(reinterpret_cast<char*>(pPrototype) + 0x80);
+        sub_821F28B0(&m_TargetStack, this);
+        return g_Ret82DEA470;
+    }
+    return g_Ret82BAAEB0;
+}
+
 // retail 82154888
 void cCharacterEntityIF::OnSetOnFire(cGameBase* pEntity)
 {

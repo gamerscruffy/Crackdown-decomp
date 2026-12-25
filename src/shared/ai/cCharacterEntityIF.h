@@ -90,6 +90,8 @@ class cCharacterEntityIF
 public:
     const Fun_Runtime::cClass& RetClass() const; // retail 8213F260 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8213F270 (non-virtual here)
+    // retail 82154428: cNonGameBase::Init override (vtable +0x44; non-virtual here, base chain unmodelled)
+    Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype);
     void OnSetOnFire(cGameBase* pEntity); // retail 82154888, PROVISIONAL name
     void OnEndFire();                     // retail 82154968, PROVISIONAL name
     void OnKilled(const sKillReport* pReport); // retail 82154A00, PROVISIONAL name

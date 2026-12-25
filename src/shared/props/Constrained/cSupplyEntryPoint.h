@@ -32,7 +32,9 @@ public:
     const char* RetName() const; // retail 82532A80 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82532A90 (no .pdata)
     unsigned char Unknown82532B70() const; // retail 82532B70 PROVISIONAL name
+    void Virtual_1E0(); // retail 82532E58: vtable slot 120 (+0x1E0), PROVISIONAL name (non-virtual here: the base chain is unmodelled)
     void Unknown82532C90(); // retail 82532C90 (dtor body)
+    void Unknown82532D48(); // retail 82532D48 PROVISIONAL name: vtable-slot effect spawner (sets +0x1B8)
 };
 
 #endif // CSUPPLYENTRYPOINT_H

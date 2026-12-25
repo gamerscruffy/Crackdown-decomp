@@ -48,3 +48,35 @@ int* cCWNetServerManager_CreatePlayerSession_824711C8(char* pThis, char bFlag8, 
     *((char*)pSlot + 9) = bClient;
     return pSession;
 }
+
+extern void* g_pInst_82D98F04;       // retail 82D98F04 (PROVISIONAL name: cCWNetServerManager instance alias)
+extern void* g_pInst_82DE3E9C;       // retail 82DE3E9C (PROVISIONAL name)
+extern void* g_pInst_82DE3EA0;       // retail 82DE3EA0 (session state pointer)
+extern void* g_pInst_82D98EF4;       // retail 82D98EF4 (PROVISIONAL name)
+extern void* g_pInst_82D98F00;       // retail 82D98F00 (PROVISIONAL name)
+extern void* g_pInst_82DE3EA4;       // retail 82DE3EA4 (PROVISIONAL name)
+extern int g_n8308F9F8;              // retail 8308F9F8
+
+// retail 82470EF0: vtable 820AE210 slot 21 - registers this object in four global instance pointers (PROVISIONAL name)
+void cCWNetServerManager_Slot21_82470EF0(void* pThis)
+{
+    g_pInst_82D98F04 = pThis;
+    g_pInst_82DE3E9C = pThis;
+    g_pInst_82DE3EA0 = pThis;
+    g_pInst_82D98EF4 = pThis;
+}
+
+// retail 82471048: vtable 820AE2D8 slot 12 - stores the global word at 8308F9F8 into the result slot (PROVISIONAL name)
+void cCWNetServerManager_Slot12_82471048(int* pResult)
+{
+    *pResult = g_n8308F9F8;
+}
+
+// retail 824711A0: vtable 820AE2D8 slot 21 - registers this object in four global instance pointers (PROVISIONAL name)
+void cCWNetServerManager_Slot21_824711A0(void* pThis)
+{
+    g_pInst_82D98F00 = pThis;
+    g_pInst_82DE3EA4 = pThis;
+    g_pInst_82D98EF4 = pThis;
+    g_pInst_82DE3EA0 = pThis;
+}

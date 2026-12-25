@@ -355,3 +355,9 @@ int sub_82184DE0(char* pThis)
     }
     return nSum * nStride;
 }
+
+// retail 82573B80 (CD2 name RetScriptPosition, +0x0C): copies the all-zero global vector (w = 1)
+Fun_Runtime::Vec3 cScriptHost::RetScriptPosition() const
+{
+    return g_vZero8306F480;
+}

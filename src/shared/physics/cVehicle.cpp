@@ -21,6 +21,8 @@ bool sub_8213F1A8(Fun_Runtime::Vec3* pPosition, const Fun_Runtime::Vec3* pExtent
 class cVehicle
 {
 public:
+    void* Unknown824DD278() const; // retail 824DD278 PROVISIONAL name
+    unsigned char Unknown824D1678(int nValue) const; // retail 824D1678 PROVISIONAL name
     unsigned char Unknown824D1690() const; // retail 824D1690 PROVISIONAL name
     void Unknown824D22A0(const int* pWords); // retail 824D22A0 PROVISIONAL name
     void Unknown824D3B18(); // retail 824D3B18 PROVISIONAL name
@@ -33,6 +35,10 @@ public:
     void Unknown824D1538(const void* pEvent); // retail 824D1538 PROVISIONAL name: copies 7 words into +0x7B4 when the event id matches +0xBE8
     void* Unknown82480048() const; // retail 82480048 PROVISIONAL name: address of the 82C62844 expose-table object
     float Unknown82480098() const; // retail 82480098 PROVISIONAL name: float at 82C626B0+0x10
+    float Unknown824800F8() const; // retail 824800F8 PROVISIONAL name: float at 82C626B0+0x14
+    void* Unknown82480108(); // retail 82480108 PROVISIONAL name: address of the sub-object at +0x8A4
+    int Unknown82480110() const; // retail 82480110 PROVISIONAL name: word at +0x11C0
+    int Unknown82480118() const; // retail 82480118 PROVISIONAL name: word at +0x8A0
     unsigned char Unknown82480120() const; // retail 82480120 PROVISIONAL name: byte at +0x7DD
     bool Unknown82480128(); // retail 82480128 PROVISIONAL name
     void Unknown82480068(int n); // retail 82480068 PROVISIONAL name: stores the word at +0x11D8
@@ -1759,6 +1765,30 @@ float cVehicle::Unknown82480098() const
     return g_af82C626B0[4];
 }
 
+// retail 824800F8 (PROVISIONAL name)
+float cVehicle::Unknown824800F8() const
+{
+    return g_af82C626B0[5];
+}
+
+// retail 82480108 (PROVISIONAL name)
+void* cVehicle::Unknown82480108()
+{
+    return reinterpret_cast<char*>(this) + 0x8A4;
+}
+
+// retail 82480110 (PROVISIONAL name)
+int cVehicle::Unknown82480110() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x11C0);
+}
+
+// retail 82480118 (PROVISIONAL name)
+int cVehicle::Unknown82480118() const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x8A0);
+}
+
 // retail 82480120 (PROVISIONAL name)
 unsigned char cVehicle::Unknown82480120() const
 {
@@ -1955,6 +1985,33 @@ void* cVehicle::RetPtrDriver() const
     return pLink ? pLink - 0x20 : 0;
 }
 
+// retail 824DD278, PROVISIONAL name: first occupant in the slot array at +0xC40 (slot count from the header at +0xC30) whose link (+0xBC, node at obj+0x20)
+// resolves to an object; returns that object or null.
+void* cVehicle::Unknown824DD278() const
+{
+    const char* p = reinterpret_cast<const char*>(this);
+    int nSlots = (*reinterpret_cast<const int*>(p + 0xC30) - (int)(p + 0xC30) - 0x10) >> 2;
+    if (nSlots == 0)
+        return 0;
+    for (int i = 0; i < nSlots; ++i)
+    {
+        char* pLink = *reinterpret_cast<char* const*>(*reinterpret_cast<char* const*>(p + 0xC40 + i * 4) + 0xBC);
+        char* pObj = pLink ? pLink - 0x20 : 0;
+        if (pObj)
+        {
+            char* pFound = *reinterpret_cast<char* const*>(*reinterpret_cast<char* const*>(p + 0xC40 + i * 4) + 0xBC);
+            return pFound ? pFound - 0x20 : 0;
+        }
+    }
+    return 0;
+}
+
+// retail 824D1678, PROVISIONAL name: true when the word at +0x488 equals nValue.
+unsigned char cVehicle::Unknown824D1678(int nValue) const
+{
+    return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x488) == nValue;
+}
+
 // retail 824D1690, PROVISIONAL name: true when the object linked at +0x850 has its state word at +0x8E0 equal to 1.
 // ORIGINAL BUG: a null link is converted to a null object and +0x8E0 is read from address 0.
 unsigned char cVehicle::Unknown824D1690() const
@@ -2056,4 +2113,21 @@ int cVehicle::Unknown824DD208()
             ++nCount;
     }
     return nCount;
+}
+
+extern float g_f82072200; // retail 82072200
+
+// retail 824D5FD8: vtable 820B45E4 slot 4 - returns the constant at 82072200
+float cVehicle_Slot4_824D5FD8()
+{
+    return g_f82072200;
+}
+
+extern char g_Glob_82D98FC8[]; // retail 82D98FC8 (data object)
+extern void sub_824D5FE8(void* pObj, int a2); // retail 824D5FE8
+
+// retail 824D5B20: vtable 820B45E4 slot 10 - this-adjusting thunk (-0x2D0) to 824D5FE8 with the dword at 82D98FC8+0x18 (PROVISIONAL name)
+void cVehicle_Slot10_824D5B20(char* pThis)
+{
+    sub_824D5FE8(pThis - 0x2D0, *(int*)(g_Glob_82D98FC8 + 0x18));
 }

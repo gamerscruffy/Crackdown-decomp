@@ -65,6 +65,20 @@ void cAudioLogicRWSScriptObjectInterface::PlaySound(int nA, int nB, float fA, in
     sub_82257E20(nA, nB, fA, nC);
 }
 
+extern float g_f820722DC; // retail 820722DC (float constant)
+extern void sub_8227C3F0(Fun_Runtime::Vec3* pPosition, int nVocal, int nUnknownA, void* pOut, float fVolume); // retail 8227C3F0 (VMX-heavy), declared only
+
+// retail 82264340: script "PlayVocal". Clears 82D57966 (like PlaySound) and starts the vocal at the given position.
+void cAudioLogicRWSScriptObjectInterface::PlayVocal(Fun_Runtime::Vec3 vecPosition, int nVocal)
+{
+    char aFlags[0x10];
+    char aOut[0x10];
+    aFlags[7] = 0;
+    aFlags[15] = 1;
+    g_bUnknown82D57966 = 0;
+    sub_8227C3F0(&vecPosition, nVocal, 1, aOut, g_f820722DC);
+}
+
 // retail 822643B0
 void cAudioLogicRWSScriptObjectInterface::TestSound(int nBank, int nCue)
 {
