@@ -287,3 +287,15 @@ bool cSmokeGrenade::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cSmokeGrenade->IsA(testClass);
 }
+
+// retail 8236B730 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSmokeGrenade::IsA
+bool cSmokeGrenade_IsA_8236B730(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSmokeGrenade*>(pThis - 0x16C)->cSmokeGrenade::IsA(testClass);
+}
+
+// retail 8236B958 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSmokeGrenade::RetClass
+const Fun_Runtime::cClass& cSmokeGrenade_RetClass_8236B958(char* pThis)
+{
+    return reinterpret_cast<const cSmokeGrenade*>(pThis - 0x16C)->cSmokeGrenade::RetClass();
+}

@@ -45,3 +45,15 @@ const cScriptTypeRegistration* cCharacterMotion::RetScriptTypeRegistration() con
 {
     return &ms_ScriptTypeRegistration;
 }
+
+// retail 82317300 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCharacterMotion::IsA
+bool cCharacterMotion_IsA_82317300(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCharacterMotion*>(pThis - 0x16C)->cCharacterMotion::IsA(testClass);
+}
+
+// retail 82317370 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCharacterMotion::RetClass
+const Fun_Runtime::cClass& cCharacterMotion_RetClass_82317370(char* pThis)
+{
+    return reinterpret_cast<const cCharacterMotion*>(pThis - 0x16C)->cCharacterMotion::RetClass();
+}

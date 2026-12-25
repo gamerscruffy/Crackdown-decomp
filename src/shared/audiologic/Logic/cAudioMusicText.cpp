@@ -30,7 +30,7 @@ extern void sub_8227FEF8(void* pOut, void* pParser, const std::wstring& sTag, in
 extern void sub_82571BE0(void* pContainer);                                  // retail 82571BE0 (ContainerClear_82571BE0)
 extern void sub_8227F318(void* pParser);                                     // retail 8227F318 ("entry" element)
 extern void sub_82280570(void* pParser, const std::wstring& sTag);           // retail 82280570 (expects a closing tag)
-extern void sub_82382308(void* pOut, const wchar_t* pFormat, const wchar_t* pName, int nLine, int nColumn, const wchar_t* pMessage); // cString::Format
+extern void* sub_82382308(void* pOut, const wchar_t* pFormat, ...); // cString::Format (variadic, returns the buffer)
 extern int* sub_822828C8(int nCount, int nFlag);                               // retail 822828C8 (cAllocator_Allocate_822828C8; map head-node allocation)
 extern void sub_822833E0(void* pOut, const std::wstring& sPath);              // retail 822833E0 (normalises a path string)
 extern void sub_82186EC0(void* pOutNarrow, const std::wstring& sWide);         // retail 82186EC0 (wide -> narrow std::string)

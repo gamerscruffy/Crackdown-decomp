@@ -400,3 +400,28 @@ unsigned char sub_824BECF8(char* pThis)
         return 0;
     return *(unsigned char*)(pThis + 0x7DD) != 0;
 }
+
+
+// retail 824F1F60 (PROVISIONAL name): secondary vtable RetClass slot - this-adjusting thunk (-0x37D0) tail-calling cTransformingTruck::RetClass
+const Fun_Runtime::cClass& cTransformingTruck_RetClassThunk_824F1F60(char* pThis)
+{
+    return reinterpret_cast<const cTransformingTruck*>(pThis - 0x37D0)->RetClass();
+}
+
+// retail 824F1D08 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x3664) tail-calling cTransformingTruck::IsA
+bool cTransformingTruck_IsA_824F1D08(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTransformingTruck*>(pThis - 0x3664)->cTransformingTruck::IsA(testClass);
+}
+
+// retail 824F20B8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x37D0) tail-calling cTransformingTruck::IsA
+bool cTransformingTruck_IsA_824F20B8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTransformingTruck*>(pThis - 0x37D0)->cTransformingTruck::IsA(testClass);
+}
+
+// retail 824F2110 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x3664) tail-calling cTransformingTruck::RetClass
+const Fun_Runtime::cClass& cTransformingTruck_RetClass_824F2110(char* pThis)
+{
+    return reinterpret_cast<const cTransformingTruck*>(pThis - 0x3664)->cTransformingTruck::RetClass();
+}

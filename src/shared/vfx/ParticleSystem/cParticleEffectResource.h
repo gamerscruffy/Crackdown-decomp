@@ -18,6 +18,7 @@ class Mtx;
 class cParticleEffectResourceHolder;
 
 void cMeshTrailNode_Fixup_825F1160(unsigned int* pCursor);
+void ParticleNodeFixup_825F7D38(void* pThis, unsigned int* pCursor);
 
 namespace VFX
 {
@@ -31,6 +32,7 @@ class cParticleEffectResource
 {
     friend class ::cParticleEffectResourceHolder;
     friend void ::cMeshTrailNode_Fixup_825F1160(unsigned int* pCursor); // cMeshTrailNode.cpp
+    friend void ::ParticleNodeFixup_825F7D38(void* pThis, unsigned int* pCursor); // ParticleNodeFactoryVariants.cpp
     friend class cParticleEffectInstance;
 
 public:

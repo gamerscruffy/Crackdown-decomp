@@ -121,13 +121,45 @@ void* cVoAProfile_DeletingDtor(void* pThis, unsigned int nFlags)
 }
 
 extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
-extern void sub_82581CF8(void* pThis);                       // VoA profile base constructor
+extern char Vtbl_82083EB0[];                                // retail 82083EB0 (profile base vtable)
 extern void sub_8258EB80(void* pArray, int nCount, void* pInit);
 extern char Vtbl_820D317C[];
 extern char Vtbl_820D3184[];
 extern char Vtbl_820D318C[];
 extern void* g_pVoAProfiles_82D9D210[];                       // retail 82D9D210: one slot per profile index
 static const char s_cVoAProfile_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\VoA\\cVoAProfile.cpp";
+
+// retail 82581CF8 - VoA profile base constructor (called by 82585D08); sets the default limits/flags.
+void sub_82581CF8(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(void**)p = Vtbl_82083EB0;
+    *(int*)(p + 0x4) = 4;
+    *(int*)(p + 0x8) = 0;
+    *(short*)(p + 0xC) = 1;
+    *(short*)(p + 0xE) = 1;
+    *(p + 0x10) = 1;
+    *(int*)(p + 0x14) = 0x110;
+    *(int*)(p + 0x18) = 0x110;
+    *(int*)(p + 0x1C) = 0x110;
+    *(int*)(p + 0x20) = 0x110;
+    *(int*)(p + 0x24) = 0x110;
+    *(int*)(p + 0x28) = 0x10F;
+    *(int*)(p + 0x2C) = 0x10F;
+    *(int*)(p + 0x30) = 2;
+    *(short*)(p + 0x34) = 0;
+    *(short*)(p + 0x36) = 1;
+    *(p + 0x39) = 1;
+    *(p + 0x3A) = 1;
+    *(p + 0x3C) = 0;
+    *(p + 0x3D) = 0;
+    *(p + 0x3E) = 0;
+    *(p + 0x3F) = 0;
+    *(p + 0x40) = 0;
+    *(p + 0x41) = 0;
+    *(p + 0x42) = 0;
+    *(short*)(p + 0x44) = 0;
+}
 
 // retail 82585D08 (PROVISIONAL name): creates the profile object of the given type (0..2) for slot nIndex once.
 void cVoAProfile_CreateProfile(unsigned int nIndex, unsigned int nType)

@@ -3,8 +3,8 @@
 
 extern char Glob_8207E570[]; // callback vtables (retail addresses)
 extern char Glob_8207E584[];
-extern void sub_82161F78();
-extern void sub_82161F98();
+void sub_82161F78(char* pThis);
+void sub_82161F98(char* pThis);
 
 struct sPathCallback { char* m_pVtbl; int m_nUnknown4; void (*m_pFunc)(); char* m_pOwner; };
 
@@ -40,7 +40,7 @@ void cPathObjectOwner_CreateCallbacks_82161D48(char* pThis)
     if (pCb != 0)
     {
         pCb->m_pOwner = pThis;
-        pCb->m_pFunc = sub_82161F78;
+        pCb->m_pFunc = (void (*)())(unsigned)sub_82161F78;
         pCb->m_pVtbl = Glob_8207E570;
         pCb->m_nUnknown4 = 0;
     }
@@ -51,7 +51,7 @@ void cPathObjectOwner_CreateCallbacks_82161D48(char* pThis)
         pCb->m_pOwner = pThis;
         pCb->m_nUnknown4 = 0;
         pCb->m_pVtbl = Glob_8207E584;
-        pCb->m_pFunc = sub_82161F98;
+        pCb->m_pFunc = (void (*)())(unsigned)sub_82161F98;
     }
     *(sPathCallback**)(pThis + 0xC) = pCb;
     void* pCb0 = *(void**)(pThis + 8);
@@ -96,4 +96,18 @@ void cPathObjectOwner_Release_82161E80(char* pThis)
     *(int*)(pThis + 0xC) = 0;
     *(int*)(pThis + 4) = 0;
     *(int*)pThis = 0;
+}
+
+// retail 82161F78 (PROVISIONAL name): callback bound by CreateCallbacks - forwards (path object) to the owner vtbl+0x24
+void sub_82161F78(char* pThis)
+{
+    void* pOwner = *(void**)pThis;
+    ((void (*)(void*, int))(*(void***)pOwner)[9])(pOwner, *(int*)(pThis + 4));
+}
+
+// retail 82161F98 (PROVISIONAL name): callback bound by CreateCallbacks - forwards (path object) to the owner vtbl+0x28
+void sub_82161F98(char* pThis)
+{
+    void* pOwner = *(void**)pThis;
+    ((void (*)(void*, int))(*(void***)pOwner)[10])(pOwner, *(int*)(pThis + 4));
 }

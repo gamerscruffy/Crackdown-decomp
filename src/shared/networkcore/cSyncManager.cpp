@@ -51,7 +51,27 @@ public:
 };
 
 extern void* sub_8246E648(void* pPool);                  // retail 8246E648, declared only
-extern void sub_8246DDC8(void* pPool, void* pNode);       // retail 8246DDC8, declared only
+// retail 8246DDC8 (PROVISIONAL name): inserts pNode (next at +0, prev at +4) at the head of the list: head pointer at pPool+0xC, tail at +8 (set only when the list was empty), count at +0x10.
+void sub_8246DDC8(void* pPool, void* pNode)
+{
+    int* pList = (int*)pPool;
+    int* pN = (int*)pNode;
+    if (pList[3] == 0)
+    {
+        pList[3] = (int)pN;
+        pN[0] = 0;
+        *(int*)(pList[3] + 4) = 0;
+        pList[2] = pList[3];
+        pList[4] = pList[4] + 1;
+        return;
+    }
+    int* pHead = (int*)pList[3];
+    pN[0] = (int)pHead;
+    pN[1] = 0;
+    pHead[1] = (int)pN;
+    pList[3] = (int)pN;
+    pList[4] = pList[4] + 1;
+}
 
 // retail 82469B18 - PROVISIONAL name: takes a node from the pool at +0x2C (or +0x40 when bSecondPool), links it into the pool and returns its 0x228-byte zeroed record (node + 8); the node's +0x1C gets a 32000-byte buffer when the manager flag +0x1D is set.
 void* cSyncManager::AllocRecord(unsigned char bSecondPool)
@@ -81,7 +101,19 @@ void* cSyncManager::AllocRecord(unsigned char bSecondPool)
 }
 
 extern int cNetCommManager_GetTime_824671A0(void* pComm);                     // cNetCommManager.cpp
-extern unsigned char sub_82469D18(void* pThis, unsigned int nId);          // retail 82469D18, declared only
+// retail 82469D18 - PROVISIONAL name: returns 1 when a node whose id (+8) equals nId is on the manager's list (head +0x34, or +0x48 when the flag is clear)
+unsigned char sub_82469D18(void* pThis, unsigned int nId)
+{
+    char bFlag = (*reinterpret_cast<char**>(g_pUnknown82DE3EA0 + 0x328))[0x50];
+    int* pCur = bFlag != 0 ? *reinterpret_cast<int**>((char*)pThis + 0x34) : *reinterpret_cast<int**>((char*)pThis + 0x48);
+    while (pCur != 0)
+    {
+        if ((unsigned)pCur[2] == nId)
+            return 1;
+        pCur = reinterpret_cast<int*>(pCur[1]);
+    }
+    return 0;
+}
 // retail 8246DD68 (PROVISIONAL name): appends pNode (next at +0, prev at +4) to the doubly linked list: tail pointer at pPool+8, first node at +0xC (set only when the list was empty), count at +0x10.
 void sub_8246DD68(void* pPool, void* pNode)
 {

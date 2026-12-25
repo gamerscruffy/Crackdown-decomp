@@ -799,3 +799,15 @@ cNonGameBase* cCWFirearm::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void
         return sub_823583C0(pMem, pProto);
     return 0;
 }
+
+// retail 8236B738 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWFirearm::RetClass
+const Fun_Runtime::cClass& cCWFirearm_RetClass_8236B738(char* pThis)
+{
+    return reinterpret_cast<const cCWFirearm*>(pThis - 0x16C)->cCWFirearm::RetClass();
+}
+
+// retail 8236B8C0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWFirearm::IsA
+bool cCWFirearm_IsA_8236B8C0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCWFirearm*>(pThis - 0x16C)->cCWFirearm::IsA(testClass);
+}

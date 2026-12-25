@@ -484,3 +484,15 @@ void cCWSatchelCharge_Slot1_82162270(char* pThis)
         *(void**)(pThis + 4) = 0;
     }
 }
+
+// retail 8236B940 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWSatchelCharge::IsA
+bool cCWSatchelCharge_IsA_8236B940(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCWSatchelCharge*>(pThis - 0x16C)->cCWSatchelCharge::IsA(testClass);
+}
+
+// retail 8236BA70 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWSatchelCharge::RetClass
+const Fun_Runtime::cClass& cCWSatchelCharge_RetClass_8236BA70(char* pThis)
+{
+    return reinterpret_cast<const cCWSatchelCharge*>(pThis - 0x16C)->cCWSatchelCharge::RetClass();
+}

@@ -841,6 +841,34 @@ void cGameSessionManager_SetState(char* pThis, int nState)
     g_u82DE25E0 = nFlags | 0x0a000000u;
 }
 
+// retail 823C44E8 (PROVISIONAL name): by session state (+0x304): states 1/3 return 1; states 2/4 return 1 when byte +0x2F6 is set, else whether both objects at +0x418/+0x41C exist and have byte +0x141 set; any other state returns 0.
+int cGameSessionManager_IsSessionReady_823C44E8(char* pThis)
+{
+    char* pMgr = g_pGameSessionManager;
+    switch (*(int*)(pMgr + 0x304))
+    {
+    case 1:
+    case 3:
+        return 1;
+    case 2:
+    case 4:
+        if (*(unsigned char*)(pMgr + 0x2F6) != 0)
+            return 1;
+        {
+            char* pA = *(char**)(pMgr + 0x418);
+            if (pA == 0)
+                return 0;
+            char* pB = *(char**)(pMgr + 0x41C);
+            if (pB == 0)
+                return 0;
+            if (*(unsigned char*)(pA + 0x141) == 0)
+                return 0;
+            return *(unsigned char*)(pB + 0x141) != 0;
+        }
+    }
+    return 0;
+}
+
 extern int g_n83071074;  // retail 83071074
 extern int g_n82DE2674;  // retail 82DE2674
 extern void sub_8213B9D8(int nObj, const char* pName, int a, int b, int c, int d, int e, int f, float fArg); // retail 8213B9D8
@@ -1127,4 +1155,40 @@ bool cGameSessionManager::IsA(const Fun_Runtime::cClass& testClass) const
 void cGameSessionManager_Slot6_823C3B88(int* pOut)
 {
     *pOut = g_n8307C00C;
+}
+
+// retail 823C6720 (PROVISIONAL name): secondary vtable (this + 0xCC) IsA slot - this-adjusting thunk tail-calling cGameSessionManager::IsA
+bool cGameSessionManager_IsAThunk_823C6720(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return ((const cGameSessionManager*)(pThis - 0xCC))->IsA(testClass);
+}
+
+// retail 823C66E0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cGameSessionManager::RetClass
+const Fun_Runtime::cClass& cGameSessionManager_RetClass_823C66E0(char* pThis)
+{
+    return reinterpret_cast<const cGameSessionManager*>(pThis - 0xCC)->cGameSessionManager::RetClass();
+}
+
+// retail 823C66F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor cGameSessionManager_Destroy
+void* cGameSessionManager_Slot0_823C66F0(char* pThis, unsigned int nFlags)
+{
+    return cGameSessionManager_Destroy(pThis - 0x18, nFlags);
+}
+
+// retail 823C6700 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor cGameSessionManager_Destroy
+void* cGameSessionManager_Slot0_823C6700(char* pThis, unsigned int nFlags)
+{
+    return cGameSessionManager_Destroy(pThis - 0x20, nFlags);
+}
+
+// retail 823C6710 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor cGameSessionManager_Destroy
+void* cGameSessionManager_Slot0_823C6710(char* pThis, unsigned int nFlags)
+{
+    return cGameSessionManager_Destroy(pThis - 0x40, nFlags);
+}
+
+// retail 823C6718 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor cGameSessionManager_Destroy
+void* cGameSessionManager_Slot0_823C6718(char* pThis, unsigned int nFlags)
+{
+    return cGameSessionManager_Destroy(pThis - 0x100, nFlags);
 }

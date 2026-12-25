@@ -89,14 +89,14 @@ RWS::CAttributeHandler* cLift::MakeNew(const RWS::CAttributePacket& attr) // ret
     return 0;
 }
 
-extern void sub_82523D70(void* pThis); // cPrismaticProp ctor
+extern void* sub_82523D70(void* pThis, GOM::cObjectPrototype* pProto); // cPrismaticProp ctor
 extern char Vtbl_820C43C8[], Vtbl_820C35FC[], Vtbl_820C48A8[], Vtbl_820C48C0[], Vtbl_820C48D8[], Vtbl_820C48E0[], Vtbl_820C48F8[], Vtbl_820C4904[], Vtbl_820C4938[], Vtbl_820C5FFC[], Vtbl_820BE9DC[];
 
 // retail 82530CD8: instance ctor
 cLift::cLift()
 {
     char* p = reinterpret_cast<char*>(this);
-    sub_82523D70(this);
+    sub_82523D70(this, 0);
     *(int*)(p + 0x00) = (int)Vtbl_820C43C8;
     *(int*)(p + 0x480) = (int)Vtbl_820C35FC;
     *(int*)(p + 0x18) = (int)Vtbl_820C48A8;
@@ -241,4 +241,16 @@ const void* cLift::Unknown82530C20() const
 void cLiftPrototype::Unknown82532288(void** pOut)
 {
     *pOut = g_p_830AB118;
+}
+
+// retail 825322A0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cLift::RetClass
+const Fun_Runtime::cClass& cLift_RetClass_825322A0(char* pThis)
+{
+    return reinterpret_cast<const cLift*>(pThis - 0x16C)->cLift::RetClass();
+}
+
+// retail 825322D0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cLift::IsA
+bool cLift_IsA_825322D0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cLift*>(pThis - 0x16C)->cLift::IsA(testClass);
 }

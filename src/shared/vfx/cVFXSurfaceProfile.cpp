@@ -153,3 +153,37 @@ bool cVFXSurfaceProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cVFXSurfaceProfile->IsA(testClass);
 }
+
+// retail 825DB150 (PROVISIONAL name; vtable slot 10): returns the address of the global shutdown routine 825DB0E0
+extern int ShutdownGlobal_825DB0E0(int nArg);
+void* cVFXSurfaceProfile_Slot10_825DB150(char* pThis)
+{
+    return (void*)ShutdownGlobal_825DB0E0;
+}
+
+// retail 825DB250 (PROVISIONAL name; vtable slot 22): returns the address of the global shutdown routine 825DB1E0
+extern int ShutdownGlobal_825DB1E0(int nArg);
+void* cVFXSurfaceProfile_Slot22_825DB250(char* pThis)
+{
+    return (void*)ShutdownGlobal_825DB1E0;
+}
+
+extern void sub_825D9DB8(void* pThis, unsigned nFlags); // retail 825D9DB8 (cVFXSurfaceProfile scalar deleting destructor)
+
+// retail 826010E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cVFXSurfaceProfile_Slot0_826010E0(char* pThis, unsigned nFlags)
+{
+    sub_825D9DB8(pThis - 0x18, nFlags);
+}
+
+// retail 82601168 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cVFXSurfaceProfile_Slot0_82601168(char* pThis, unsigned nFlags)
+{
+    sub_825D9DB8(pThis - 0x20, nFlags);
+}
+
+// retail 82601178 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cVFXSurfaceProfile_Slot0_82601178(char* pThis, unsigned nFlags)
+{
+    sub_825D9DB8(pThis - 0x40, nFlags);
+}

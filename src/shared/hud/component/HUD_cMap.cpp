@@ -115,6 +115,71 @@ void HUD_cMap_UpdateBoss_823EDD10(void* pThis)
     }
 }
 
+extern char* g_pUnknown82DE27F4; // retail 82DE27F4 (gang manager object; gang pointers at +0xA0, +0xA4, +0xA8)
+
+// retail 823EDE20 (PROVISIONAL name): HUD callback; when the gang at +0xA0 of the manager has a boss (+0xE8), flags it (+0xEC = 1) and, for gang tiers 4..6, puts the boss on the map via SetBossSlot
+void sub_823EDE20(char* pThis)
+{
+    if (g_pUnknown82DE27F4 == 0)
+        return;
+    char* pGang = *(char**)(g_pUnknown82DE27F4 + 0xA0);
+    if (pGang == 0)
+        return;
+    char* pBoss = *(char**)(pGang + 0xE8);
+    if (pBoss == 0)
+        return;
+    unsigned nTier = *(unsigned*)(pGang + 0x64);
+    pGang[0xEC] = 1;
+    if (nTier == 4)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 4);
+    else if (nTier == 5)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 5);
+    else if (nTier == 6)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 6);
+}
+
+// retail 823EDE88 (PROVISIONAL name): HUD callback; when the gang at +0xA4 of the manager has a boss (+0xE8), flags it (+0xEC = 1) and, for gang tiers 4..6, puts the boss on the map via SetBossSlot
+void sub_823EDE88(char* pThis)
+{
+    if (g_pUnknown82DE27F4 == 0)
+        return;
+    char* pGang = *(char**)(g_pUnknown82DE27F4 + 0xA4);
+    if (pGang == 0)
+        return;
+    char* pBoss = *(char**)(pGang + 0xE8);
+    if (pBoss == 0)
+        return;
+    unsigned nTier = *(unsigned*)(pGang + 0x64);
+    pGang[0xEC] = 1;
+    if (nTier == 4)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 4);
+    else if (nTier == 5)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 5);
+    else if (nTier == 6)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 6);
+}
+
+// retail 823EDEF0 (PROVISIONAL name): HUD callback; when the gang at +0xA8 of the manager has a boss (+0xE8), flags it (+0xEC = 1) and, for gang tiers 4..6, puts the boss on the map via SetBossSlot
+void sub_823EDEF0(char* pThis)
+{
+    if (g_pUnknown82DE27F4 == 0)
+        return;
+    char* pGang = *(char**)(g_pUnknown82DE27F4 + 0xA8);
+    if (pGang == 0)
+        return;
+    char* pBoss = *(char**)(pGang + 0xE8);
+    if (pBoss == 0)
+        return;
+    unsigned nTier = *(unsigned*)(pGang + 0x64);
+    pGang[0xEC] = 1;
+    if (nTier == 4)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 4);
+    else if (nTier == 5)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 5);
+    else if (nTier == 6)
+        HUD_cMap_SetBossSlot_823EDB58(pThis, pBoss, 6);
+}
+
 extern char Vtbl_820A83E0[];
 extern int Linear_823D6398(int p0);
 extern void sub_823D6978(char* pThis);
@@ -465,7 +530,6 @@ void HUD_cMap_RemoveListEntry_823CF9A8(char* pObj, void* pItem)
         memmove_s(pp, nAfter * 4, pp + 1, nAfter * 4);
     *(void***)(pObj + 0x20) -= 1;
 }
-extern void sub_82AB62C8(void* pDst, int nBytes);  // retail 82AB62C8 (memmove-style helper), declared only
 
 // retail 823EE2F8: remove an item from the vector at +0x19C/+0x1A0 (PROVISIONAL name).
 void HUD_cMap_RemoveItem_823EE2F8(char* pThis, int pItem)
@@ -477,7 +541,7 @@ void HUD_cMap_RemoveItem_823EE2F8(char* pThis, int pItem)
         HUD_cMap_RemoveListEntry_823CF9A8(pThis + 200, (void*)pItem);
         int nCount = (*(int*)(pThis + 0x1A0) - (int)(pIt + 1)) >> 2;
         if (nCount > 0)
-            sub_82AB62C8(pIt, nCount << 2);
+            memmove_s(pIt, nCount << 2, pIt + 1, nCount << 2); // retail 82AB62C8
         *(int*)(pThis + 0x1A0) = *(int*)(pThis + 0x1A0) - 4;
     }
 }
@@ -492,7 +556,7 @@ void HUD_cMap_RemoveItemLocked_823EE3D8(char* pThis, int pItem)
     if (*(int**)(pThis + 0x1CC) != pIt) {
         int nCount = (*(int*)(pThis + 0x1CC) - (int)(pIt + 1)) >> 2;
         if (nCount > 0)
-            sub_82AB62C8(pIt, nCount << 2);
+            memmove_s(pIt, nCount << 2, pIt + 1, nCount << 2); // retail 82AB62C8
         *(int*)(pThis + 0x1CC) = *(int*)(pThis + 0x1CC) - 4;
     }
 }
@@ -530,4 +594,329 @@ void HUD_cMap_Slot15_823EA600(float f, char* pThis)
     float fOff = (fScaled * -24.0f + 12.0f) - 12.0f;
     *(float*)(pThis + 0x1F8) = fOff;
     *(float*)(pThis + 0x1FC) = fOff;
+}
+
+extern float g_f820722CC;
+
+// retail 823E9B68 (PROVISIONAL name; vtable 820A8318 slot 16): stores the constant at 820722CC into +0x35C.
+void HUD_cMap_Slot16_823E9B68(char* pThis)
+{
+    *(float*)(pThis + 0x35C) = g_f820722CC;
+}
+
+// retail 823E8BF0 (PROVISIONAL name; vtable 820A83B8 slot 0): copies the 8 bytes at src+8 into *pThis.
+void HUD_cMap_Slot0_823E8BF0(char* pThis, char* pSrc)
+{
+    int a = *(int*)(pSrc + 8);
+    int b = *(int*)(pSrc + 12);
+    *(int*)pThis = a;
+    *(int*)(pThis + 4) = b;
+}
+
+// ---- larger vtable rows (PROVISIONAL names) ----
+extern float g_f8207047C; // retail 8207047C (0.5f)
+extern float g_f82071FE0; // retail 82071FE0
+extern float g_f820ED468; // retail 820ED468
+extern float g_f820722DC; // retail 820722DC (0.0f)
+
+// retail 823E9BD0 (vtable 820A8318 slot 15): scales +0x35C by fScale, stores flag +0x21C and the derived extents at +0x220/+0x224 and +0x1F8/+0x1FC
+void HUD_cMap_Slot15_823E9BD0(char* pThis, float fScale)
+{
+    float fBase = *(float*)(pThis + 0x35C) * fScale;
+    pThis[0x21C] = 1;
+    float fExt = (fBase + g_f8207047C) * *(float*)(pThis + 0x360);
+    *(float*)(pThis + 0x220) = fExt;
+    *(float*)(pThis + 0x224) = fExt;
+    float fH = *(float*)(pThis + 0x360);
+    float fRes = (fH * g_f820ED468) * fBase + fH * g_f82071FE0;
+    *(float*)(pThis + 0x1F8) = fRes;
+    *(float*)(pThis + 0x1FC) = fRes;
+}
+
+// retail 823E96F8 (vtable 820A83C0 slot 2): returns (by hidden out pointer) two floats of the owner's 64-byte entry [index at this+8], or (0,0)
+void HUD_cMap_Slot2_823E96F8(float* pOut, char* pThis)
+{
+    char* pOwner = g_pMapOwner_82DE2678;
+    if (pOwner != 0)
+    {
+        unsigned nIndex = *(unsigned*)(pThis + 8);
+        if (nIndex < *(unsigned*)(pOwner + 8))
+        {
+            char* pEntry = pOwner + (nIndex << 6) + 0x40;
+            float fX = *(float*)(pEntry + 0);
+            float fY = *(float*)(pEntry + 8);
+            pOut[0] = fX;
+            pOut[1] = fY;
+            return;
+        }
+    }
+    pOut[0] = g_f820722DC;
+    pOut[1] = g_f820722DC;
+}
+
+// retail 823E9850 (vtable 820A83D8 slot 0): out(x, z) = components 0 and 2 of the 16-byte value returned by virtual slot 3 of the object at (*(this+8) + 0x20)
+void HUD_cMap_Slot0_823E9850(float* pOut, char* pThis)
+{
+    char* pSub = *(char**)(pThis + 8) + 0x20;
+    float tmp[4];
+    ((void (*)(float*, char*))(*(char***)pSub)[3])(tmp, pSub);
+    float fX = tmp[0];
+    float fZ = tmp[2];
+    pOut[0] = fX;
+    pOut[1] = fZ;
+}
+
+extern bool sub_822B7570(char* p, char* pOther); // retail 822B7570 (cCharacter.cpp)
+
+// retail 823E98A8 (vtable 820A83D8 slot 1): true when there is no tracked object, or when the tracked object passes the check against the player's secondary object
+bool HUD_cMap_Slot1_823E98A8(char* pThis)
+{
+    char* pTracked = *(char**)(pThis + 8);
+    if (pTracked == 0)
+        return false;
+    if (((unsigned char (*)(char*))(*(char***)pTracked)[0xC4 / 4])(pTracked) == 0)
+        return false;
+    char* pGlobal = g_pHUDMapGlobal_82DE3F3C;
+    if (pGlobal != 0)
+    {
+        char* pA = *(char**)(pGlobal + 0x124);
+        if (pA != 0)
+        {
+            pA -= 0x20;
+            if (pA != 0)
+            {
+                char* pB = *(char**)(pA + 0x141C);
+                if (pB != 0)
+                {
+                    char* pOther = pB - 0x20;
+                    if (pOther != 0)
+                    {
+                        if (!sub_822B7570(*(char**)(pThis + 8), pOther))
+                            return false;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// retail 823E91B8 (vtable 820A83C0 slot 0): position getter - via the object at +0x10 when set, otherwise (x, z) of the object at +0xC
+float* HUD_cMap_Slot0_823E91B8(float* pOut, char* pThis)
+{
+    char* pLink = *(char**)(pThis + 0x10);
+    if (pLink != 0)
+    {
+        char* pObj = ((char* (*)(char*))(*(char***)pLink)[0x2C / 4])(pLink);
+        ((void (*)(float*, char*))(*(char***)pObj)[0])(pOut, pObj);
+    }
+    else
+    {
+        char* pSrc = *(char**)(pThis + 0xC);
+        float tmp[4];
+        ((void (*)(float*, char*))(*(char***)pSrc)[3])(tmp, pSrc);
+        float fX = tmp[0];
+        float fZ = tmp[2];
+        pOut[0] = fX;
+        pOut[1] = fZ;
+    }
+    return pOut;
+}
+
+extern int g_82DE2840; // retail 82DE2840
+extern char* g_82DE27E4; // retail 82DE27E4 (object with state at +0x304)
+
+// retail 823E93E0 (vtable 820A83B8 slot 1): true when the tracked object (+0x10) is flagged, not hidden, matches the global at 82DE2840 and the state at 82DE27E4+0x304 is not 3 or 4; otherwise the byte at +4 != 0
+bool HUD_cMap_Slot1_823E93E0(char* pThis)
+{
+    char* pObj = *(char**)(pThis + 0x10);
+    bool bMatch = *(int*)(pObj + 0x64) == g_82DE2840;
+    bool bState = false;
+    if (g_82DE27E4 != 0)
+        bState = (unsigned)(*(int*)(g_82DE27E4 + 0x304) - 3) <= 1;
+    if (*(unsigned char*)(pObj + 0xEC) != 0 && *(unsigned char*)(pObj + 0xC5) == 0 && bMatch && !bState)
+        return true;
+    return *(unsigned char*)(pThis + 4) != 0;
+}
+
+extern char* sub_823E9118(char* pOwner); // retail 823E9118 (resolves the tracked player-like object)
+
+// retail 823E8E58 (vtable 820A83B0 slot 0): out(x, z) of the secondary object at (*(obj+0x124)), or (0, 0) when unavailable
+float* HUD_cMap_Slot0_823E8E58(float* pOut, char* pThis)
+{
+    char* pObj = sub_823E9118(pThis);
+    float fX;
+    if (pObj != 0 && *(char**)(pObj + 0x124) != 0 && *(char**)(pObj + 0x124) - 0x20 != 0)
+    {
+        char* pSec = *(char**)(pObj + 0x124);
+        pSec = (pSec != 0) ? pSec - 0x20 : 0;
+        pSec += 0x20;
+        float tmp[4];
+        ((void (*)(float*, char*))(*(char***)pSec)[3])(tmp, pSec);
+        pOut[1] = tmp[2];
+        fX = tmp[0];
+    }
+    else
+    {
+        fX = g_f820722DC;
+        pOut[1] = fX;
+    }
+    pOut[0] = fX;
+    return pOut;
+}
+
+extern bool sub_823E9C30(char* pThis);              // retail 823E9C30
+extern void sub_823EADA8(char* pThis, char* pArg);  // retail 823EADA8
+extern void sub_823EAA00(int nArg, unsigned char* pFlag, float* pVec, int* pState); // retail 823EAA00
+
+// retail 823EAB18 (vtable 820A8318 slot 10): refreshes the cached position at +0x180..+0x188 from the object at +0x378; false when 823E9C30 rejects
+bool HUD_cMap_Slot10_823EAB18(char* pThis)
+{
+    if (!sub_823E9C30(pThis))
+        return false;
+    sub_823EADA8(pThis, *(char**)(pThis + 0x378));
+    char* pObj = *(char**)(pThis + 0x378);
+    int nArg = 1;
+    if (pObj != 0)
+    {
+        char* pRes = ((char* (*)(char*))(*(char***)pObj)[0x44 / 4])(pObj);
+        nArg = *(int*)(*(char**)(pRes + 8) + 0xB88);
+    }
+    unsigned char nFlag;
+    int nState;
+    float vPos[3];
+    sub_823EAA00(nArg, &nFlag, vPos, &nState);
+    *(float*)(pThis + 0x180) = vPos[0];
+    *(float*)(pThis + 0x184) = vPos[1];
+    *(float*)(pThis + 0x188) = vPos[2];
+    pThis[0xC] = 1;
+    return true;
+}
+
+extern void HUDMapTimer_SetState(char* pThis, int nState);
+
+// retail 823EBE88 (vtable 820A8360 slot 10): refreshes the cached position and state from the object at +0x370; false when +0x374 is set or 823E9C30 rejects
+bool HUD_cMap_Slot10_823EBE88(char* pThis)
+{
+    if (*(int*)(pThis + 0x374) != 0)
+        return false;
+    if (!sub_823E9C30(pThis))
+        return false;
+    unsigned char nFlag = 0;
+    int nState = 0;
+    float vPos[3];
+    sub_823EAA00(*(int*)(*(char**)(pThis + 0x370) + 0xB88), &nFlag, vPos, &nState);
+    *(float*)(pThis + 0x180) = vPos[0];
+    *(float*)(pThis + 0x184) = vPos[1];
+    *(float*)(pThis + 0x188) = vPos[2];
+    pThis[0x9C] = nFlag;
+    HUDMapTimer_SetState(pThis, nState);
+    return true;
+}
+
+extern float sub_823E8F28(char* pSub);   // retail 823E8F28 (float getter on the sub-object at +0x368)
+extern float g_f820ED5F0;                // retail 820ED5F0
+extern float g_f82BA8A8C;                // retail 82BA8A8C
+extern float g_f820EDC54;                // retail 820EDC54
+
+// retail 823EA198 (vtable 820A8428 slot 10): updates the two cached extents (+0xC4, +0x3A8) from the sub-object at +0x368 and
+// sets the colour triple at +0x180..+0x188 depending on whether the tracked object is the global map object
+bool HUD_cMap_Slot10_823EA198(char* pThis, char* pOther)
+{
+    if (!sub_823E9C30(pThis))
+        return false;
+    char* pSub = pThis + 0x368;
+    *(float*)(pThis + 0xC4) = (sub_823E8F28(pSub) + *(float*)(pOther + 0xC)) + g_f820ED5F0;
+    *(float*)(pThis + 0x3A8) = (sub_823E8F28(pSub) + *(float*)(pOther + 0xC)) + g_f820ED5F0;
+    char* pTracked = sub_823E9118(pSub);
+    *(float*)(pThis + 0x180) = g_f820722CC;
+    if (pTracked == g_pHUDMapGlobal_82DE3F3C)
+    {
+        *(float*)(pThis + 0x184) = g_f820722CC;
+        *(float*)(pThis + 0x188) = g_f820722CC;
+    }
+    else
+    {
+        *(float*)(pThis + 0x184) = g_f82BA8A8C;
+        *(float*)(pThis + 0x188) = g_f820EDC54;
+    }
+    return true;
+}
+
+// ---- scalar deleting destructors of the map icon classes (PROVISIONAL names; vtable slot 0 of 820A8428 / 820A8470 / 820A8318) ----
+extern void sub_821FF1D0(void* pVector); // retail 821FF1D0 (cVector dtor)
+extern char Vtbl_820A7B4C[];             // retail 820A7B4C (HUD element base vtable)
+
+// retail 823E8C08
+char* HUD_cMapBossIcon_DeletingDtor_823E8C08(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x374;
+    *(char**)pSub = Vtbl_820A7B4C;
+    sub_821FF1D0(pSub + 0x18);
+    Linear_823E8C90(pThis);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823EA538
+char* HUD_cMapGangIcon_DeletingDtor_823EA538(char* pThis, unsigned nFlags)
+{
+    *(char**)pThis = Vtbl_820A8470;
+    HUD_cMap_RemoveItem_823EE2F8((char*)HUD_SingletonInstance_823ECE08(), (int)pThis);
+    char* pSub = pThis + 0x37C;
+    *(char**)pSub = Vtbl_820A7B4C;
+    sub_821FF1D0(pSub + 0x18);
+    Linear_823E8C90(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823EA928: also unlinks the icon's list node (+0x4E4) from the map's node list (+0x1A8).
+char* HUD_cMapEnforcerIcon_DeletingDtor_823EA928(char* pThis, unsigned nFlags)
+{
+    char* pNode = *(char**)(pThis + 0x4E4);
+    *(char**)pThis = Vtbl_820A8318;
+    char* pMap = (char*)HUD_SingletonInstance_823ECE08();
+    HUD_cMap_RemoveListEntry_823CF9A8(pMap + 0xF0, *(void**)(pNode + 8));
+    char* pList = pMap + 0x1A8;
+    if (pNode != *(char**)(pList + 4))
+    {
+        **(char***)(pNode + 4) = *(char**)pNode;
+        *(char**)(*(char**)pNode + 4) = *(char**)(pNode + 4);
+        operator delete(pNode);
+        (*(int*)(pList + 8))--;
+    }
+    char* pSub = pThis + 0x380;
+    *(char**)pSub = Vtbl_820A7B4C;
+    sub_821FF1D0(pSub + 0x18);
+    Linear_823E8C90(pThis);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823EB3D8 (PROVISIONAL name; vtable 820A8470 slot 18): scalar deleting destructor. Tears down the timed sub-element at +0x4D8,
+// the vector element at +0x374, then the Linear_823E8C90 base part.
+struct sHUDElementBase;
+extern char Vtbl_820A7BEC[];                                        // retail 820A7BEC
+extern char Vtbl_820A7B4C[];                                        // retail 820A7B4C
+extern void DtorBodyVT7BD8(unsigned* p);                            // retail 82404800
+extern void HUDElementBase_Term_823D6078(sHUDElementBase* pThis);   // retail 823D6078
+extern void sub_821FF1D0(void* pVector);                            // retail 821FF1D0 (vector dtor)
+char* HUD_cMap_DeletingDtor_823EB3D8(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x4D8;
+    *(char**)pSub = Vtbl_820A7BEC;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x24));
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x1C));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    pSub = pThis + 0x374;
+    *(char**)pSub = Vtbl_820A7B4C;
+    sub_821FF1D0(pSub + 0x18);
+    Linear_823E8C90(pThis);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
 }

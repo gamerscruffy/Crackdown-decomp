@@ -189,3 +189,31 @@ const char* cTeleporterDoor::RetName() const
 {
     return "cTeleporterDoor";
 }
+
+extern int g_n830B02B0; // retail 830B02B0
+// retail 82533D98 (PROVISIONAL name; vtable 820C5994 slot 5): stores the global word at 830B02B0 into *pThis.
+void cTeleporterDoor_Slot5_82533D98(char* pThis)
+{
+    *(int*)pThis = g_n830B02B0;
+}
+
+extern float g_f8207092C; // retail 8207092C
+extern void sub_82524270(void* pThis, const void* pPrototype); // retail 82524270 (cPrismaticProp::InitFromPrototype)
+// retail 82533D50 (PROVISIONAL name; vtable slot 13): stores a float constant then chains to the base InitFromPrototype.
+void cTeleporterDoor_Slot13_82533D50(char* pThis, const void* pProto)
+{
+    *(float*)((char*)pProto + 0x2B4) = g_f8207092C;
+    sub_82524270(pThis, pProto);
+}
+
+// retail 82533DA8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTeleporterDoor::IsA
+bool cTeleporterDoor_IsA_82533DA8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTeleporterDoor*>(pThis - 0x16C)->cTeleporterDoor::IsA(testClass);
+}
+
+// retail 82533DB8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTeleporterDoor::RetClass
+const Fun_Runtime::cClass& cTeleporterDoor_RetClass_82533DB8(char* pThis)
+{
+    return reinterpret_cast<const cTeleporterDoor*>(pThis - 0x16C)->cTeleporterDoor::RetClass();
+}

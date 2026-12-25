@@ -79,3 +79,33 @@ char* cLocalGraphGrid_Construct_821E9040(char* pThis)
     }
     return pThis;
 }
+
+extern float g_f820ED80C; // retail 820ED80C: z offset (grid origin)
+extern float g_f820ED7D0; // retail 820ED7D0: 1 / cell size
+
+// retail 821E92A0 (PROVISIONAL name): the cell at world position pPos (x, y, z) in the 20 x 22 grid of 821E9040, or 0 when outside.
+void* cLocalGraphGrid_RetCell_821E92A0(char* pThis, const float* pPos)
+{
+    unsigned nX = (unsigned)(int)(pPos[0] * g_f820ED7D0);
+    unsigned nZ = (unsigned)(int)((pPos[2] + g_f820ED80C) * g_f820ED7D0);
+    if (nX < 0x14 && nZ < 0x16)
+        return *(void**)(pThis + (nX * 0x16 + nZ) * 4);
+    return 0;
+}
+
+extern float g_f8206F130; // retail 8206F130 (200.0f: cell size)
+
+// retail 821E8FF0 (PROVISIONAL name; vtable 82081004 slot 3): true when the XZ position pPos lies inside the cell (parent cell at +0x64, origin x +0x20, z +0x28, 200 units wide).
+bool cLocalGraphGridCellChild_ContainsPoint_821E8FF0(char* pThis, const float* pPos)
+{
+    char* pCell = *(char**)(pThis + 0x64);
+    float fX = *(float*)(pCell + 0x20);
+    if (pPos[0] < fX)
+        return false;
+    float fZ = *(float*)(pCell + 0x28);
+    if (pPos[2] < fZ)
+        return false;
+    if (pPos[0] > fX + g_f8206F130)
+        return false;
+    return pPos[2] <= fZ + g_f8206F130;
+}

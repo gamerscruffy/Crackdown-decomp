@@ -192,6 +192,34 @@ Fun_Runtime::Mtx cInfo::RetMatrix() const
     return mtx;
 }
 
+// retail 8215B5B0 PROVISIONAL name: the info's position as a vector with w = 1 (hidden return pointer).
+Fun_Runtime::Vec3 cInfo::RetPosition() const
+{
+    Fun_Runtime::Vec3 vPos(m_vPosition[0], m_vPosition[1], m_vPosition[2]);
+    vPos.m_Vector.w = 1.0f;
+    return vPos;
+}
+
+// retail 8215B720 PROVISIONAL name: true when vPos is within +-m_fUnknown2C in height and m_fUnknown28 horizontally.
+bool cInfo::IsPositionWithinRange28(Fun_Runtime::Vec3 vPos) const
+{
+    if (fabsf(vPos.Y() - m_vPosition[1]) > m_fUnknown2C)
+        return false;
+    float fDX = vPos.X() - m_vPosition[0];
+    float fDZ = vPos.Z() - m_vPosition[2];
+    return sqrtf(fDZ * fDZ + fDX * fDX) <= m_fUnknown28;
+}
+
+// retail 8215B788 PROVISIONAL name: as 8215B720 but the horizontal limit is m_fUnknown24.
+bool cInfo::IsPositionWithinRange24(Fun_Runtime::Vec3 vPos) const
+{
+    if (fabsf(vPos.Y() - m_vPosition[1]) > m_fUnknown2C)
+        return false;
+    float fDX = vPos.X() - m_vPosition[0];
+    float fDZ = vPos.Z() - m_vPosition[2];
+    return sqrtf(fDZ * fDZ + fDX * fDX) <= m_fUnknown24;
+}
+
 // retail 8215B638 ("RetHeading"): the yaw of the info's flattened facing direction, in degrees.
 float cInfo::RetHeading() const
 {

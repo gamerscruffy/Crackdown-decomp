@@ -204,3 +204,10 @@ void AI_cMissionManager_SaveFloats_82202AC8(char* pThis, SaveGame::cSaveStream* 
         p += 8;
     }
 }
+
+// retail 821FE6B0 (PROVISIONAL name; vtable 820840FC slot 1): returns the address of the global at 82BADE74.
+extern char g_Unknown82BADE74[]; // retail 82BADE74
+char* AI_cMissionManager_Slot1_821FE6B0(char* pThis)
+{
+    return g_Unknown82BADE74;
+}

@@ -465,3 +465,23 @@ void cGenVehicleProfile::Unknown824A96C8()
 {
     *((unsigned char*)this + 0x79C) = 1; *((unsigned char*)this + 0x79D) = 1;
 }
+
+extern void sub_8249DEF0(void* pThis, unsigned nFlags); // retail 8249DEF0 (cGenVehicleProfile scalar deleting destructor)
+
+// retail 824F1EE0: secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cGenVehicleProfile_Slot0_824F1EE0(char* pThis, unsigned nFlags)
+{
+    sub_8249DEF0(pThis - 0x18, nFlags);
+}
+
+// retail 824F2050 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cGenVehicleProfile_Slot0_824F2050(char* pThis, unsigned nFlags)
+{
+    sub_8249DEF0(pThis - 0x20, nFlags);
+}
+
+// retail 824F2078 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cGenVehicleProfile_Slot0_824F2078(char* pThis, unsigned nFlags)
+{
+    sub_8249DEF0(pThis - 0x40, nFlags);
+}

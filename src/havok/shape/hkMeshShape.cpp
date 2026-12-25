@@ -296,3 +296,101 @@ void hkConvexTransformShape_GetSupportVertex_82959048(char* pThis, const __vecto
     *pOut = r;
     ((float*)pOut)[3] = fW;
 }
+
+// retail 82958A20 (PROVISIONAL name; hkConvexTransformShape vtable 82047834 slot 1): returns the shape type id 0xF.
+int hkConvexTransformShape_RetShapeType_82958A20(char* pThis)
+{
+    return 0xF;
+}
+
+// retail 82958510 (PROVISIONAL name): looks up a per-triangle value for a shape key. The key's high bits (shift at +0x20)
+// select a 0x30-byte sub-part (table at +0x24); the low bits index its index buffer (+0x1C, element stride +0x20; 8-bit
+// indices when the byte at +0x11 is 1, otherwise 16-bit); the result is the int at (+0x24 buffer + stride(+0x28) * index).
+int hkMeshShape_GetKeyValue_82958510(char* pThis, unsigned int nKey)
+{
+    unsigned int nShift = *(unsigned int*)(pThis + 0x20);
+    unsigned int nLowMask = 0xFFFFFFFFu >> nShift;
+    char* pPart = *(char**)(pThis + 0x24) + (nKey >> (32 - nShift)) * 0x30;
+    unsigned int nIndexOff = *(unsigned int*)(pPart + 0x20) * (nKey & nLowMask);
+    char* pIndexBase = *(char**)(pPart + 0x1C);
+    unsigned int nIndex;
+    if ((char)pPart[0x11] == 1)
+        nIndex = *(unsigned char*)(pIndexBase + nIndexOff);
+    else
+        nIndex = *(unsigned short*)(pIndexBase + nIndexOff);
+    return *(int*)(*(char**)(pPart + 0x24) + *(unsigned int*)(pPart + 0x28) * nIndex);
+}
+
+extern void sub_8294EB50(void* pArray, int nElementSize); // retail 8294EB50 (hkArray grow by one element)
+extern char Glob_82D1BF00[];                              // retail 82D1BF00: empty-array sentinel stored into new sub-part buffers
+
+// retail 829588B8 (PROVISIONAL name): appends a copy of the 0x30-byte sub-part *pSrc to the hkArray at +0x24 (data +0,
+// size +4, capacity|flags +8); if the copy has no buffer at +0x1C it gets the sentinel buffer and flag 1 at +0x2C.
+void hkMeshShape_AddSubpart_829588B8(char* pThis, const void* pSrc)
+{
+    char* pArray = pThis + 0x24;
+    if (*(int*)(pArray + 4) == (int)(*(unsigned int*)(pArray + 8) & 0x3FFFFFFF))
+        sub_8294EB50(pArray, 0x30);
+    int nSize = *(int*)(pArray + 4);
+    char* pNew = *(char**)pArray + nSize * 0x30;
+    *(int*)(pArray + 4) = nSize + 1;
+    memcpy(pNew, pSrc, 0x30);
+    if (*(int*)(pNew + 0x1C) == 0)
+    {
+        *(int*)(pNew + 0x2C) = 1;
+        *(char**)(pNew + 0x24) = Glob_82D1BF00;
+        *(char**)(pNew + 0x1C) = Glob_82D1BF00;
+    }
+}
+
+extern const float Glob_820477C0;           // retail 820477C0: AABB min initial value
+extern const float g_fBoxMaxInit_820ED660;  // retail 820ED660: AABB max initial value
+
+// retail 82958620 (PROVISIONAL name): hkMeshShape getAabb. Starts from an empty box (min = 820477C0, max = 820ED660),
+// grows it by every triangle corner of every sub-part (+0x24 array of 0x30-byte records, count +0x28) via
+// hkAabb_IncludeScaledPoint_82958578 using the scale vec4 at +0x10, then expands both corners by (radius +0x30 + fTol).
+void hkMeshShape_GetAabb_82958620(char* pThis, void* pArg, float fTol, __vector4* pOut)
+{
+    __vector4 vMin;
+    float* pMin = (float*)&vMin;
+    pMin[0] = pMin[1] = pMin[2] = Glob_820477C0;
+    pMin[3] = Glob_82000A94;
+    __vector4 vMax;
+    float* pMax = (float*)&vMax;
+    pMax[0] = pMax[1] = pMax[2] = g_fBoxMaxInit_820ED660;
+    pMax[3] = Glob_82000A94;
+    pOut[0] = vMin;
+    pOut[1] = vMax;
+
+    int nParts = *(int*)(pThis + 0x28);
+    for (int iPart = 0; iPart < nParts; iPart++)
+    {
+        char* pPart = *(char**)(pThis + 0x24) + iPart * 0x30;
+        int nTris = *(int*)(pPart + 0x18);
+        for (int iTri = 0; iTri < nTris; iTri++)
+        {
+            char* pIdx = *(char**)(pPart + 0xC) + iTri * *(int*)(pPart + 0x14);
+            int nVertStride = *(int*)(pPart + 4);
+            char* pVerts = *(char**)pPart;
+            unsigned int i0, i1, i2;
+            if ((char)pPart[0x10] == 1)
+            {
+                i0 = ((unsigned short*)pIdx)[0];
+                i1 = ((unsigned short*)pIdx)[1];
+                i2 = ((unsigned short*)pIdx)[2];
+            }
+            else
+            {
+                i0 = ((unsigned int*)pIdx)[0];
+                i1 = ((unsigned int*)pIdx)[1];
+                i2 = ((unsigned int*)pIdx)[2];
+            }
+            hkAabb_IncludeScaledPoint_82958578(pOut, pArg, (const float*)(pVerts + i0 * nVertStride), (const float*)(pThis + 0x10));
+            hkAabb_IncludeScaledPoint_82958578(pOut, pArg, (const float*)(pVerts + i1 * nVertStride), (const float*)(pThis + 0x10));
+            hkAabb_IncludeScaledPoint_82958578(pOut, pArg, (const float*)(pVerts + i2 * nVertStride), (const float*)(pThis + 0x10));
+        }
+    }
+    __vector4 vRad = XMVectorReplicate(*(float*)(pThis + 0x30) + fTol);
+    pOut[0] = XMVectorSubtract(pOut[0], vRad);
+    pOut[1] = XMVectorAdd(pOut[1], vRad);
+}

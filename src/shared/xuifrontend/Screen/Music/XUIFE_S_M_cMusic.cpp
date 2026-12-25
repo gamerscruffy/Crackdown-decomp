@@ -9,7 +9,7 @@ extern char Glob_820E6040[];
 extern char Glob_820E681C[];
 extern int g_n82DE44A8;          // retail 82DE44A8, instance counter
 extern int g_nUnknown82DE2560;   // retail 82DE2560
-extern void sub_82627528(void* pThis);
+extern void sub_82627528(void* pThis, int a, void* pB, int nZero); // base constructor
 extern void sub_82697740(void* pThis);
 extern void sub_82695300(void* pThis);
 extern void* sub_826763C8(void* pMem, void* pB, int nArg, int c);
@@ -24,7 +24,7 @@ void* XUIFE_S_M_cMusic_Ctor_82676160(char* pThis, int a, void* pB)
     *(void**)(pThis + 0x9C) = Glob_820E61E8;
     *(int*)(pThis + 0xA0) = 0;
     ++g_n82DE44A8;
-    sub_82627528(pThis);
+    sub_82627528(pThis, a, pB, 0);
     *(void**)pThis = Glob_820E691C;
     *(void**)(pThis + *(int*)(*(int*)(pThis + 4) + 4) + 4) = Glob_820E6824;
     *(void**)(pThis + 0x88) = Glob_820E6040;

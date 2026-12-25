@@ -181,3 +181,15 @@ cNonGameBase* cExplosiveGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProt
     }
     return 0;
 }
+
+// retail 8236B8B8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cExplosiveGrenade::RetClass
+const Fun_Runtime::cClass& cExplosiveGrenade_RetClass_8236B8B8(char* pThis)
+{
+    return reinterpret_cast<const cExplosiveGrenade*>(pThis - 0x16C)->cExplosiveGrenade::RetClass();
+}
+
+// retail 8236BA88 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cExplosiveGrenade::IsA
+bool cExplosiveGrenade_IsA_8236BA88(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cExplosiveGrenade*>(pThis - 0x16C)->cExplosiveGrenade::IsA(testClass);
+}

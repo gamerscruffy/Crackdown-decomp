@@ -13,6 +13,8 @@
 extern unsigned int g_nTargetTick_82DE23AC; // retail 82DE23AC PROVISIONAL name: round-robin counter (0..3)
 extern unsigned int g_nUnknown8307107C;     // retail 8307107C: time slot (low 2 bits)
 
+namespace Fun_Runtime { class cClass; }
+extern Fun_Runtime::cClass* g_pClass_cTargetMarker; // retail 82DFB484 (defined in cTargetMarker.cpp)
 class cCharacterEntityIF;
 class cGameBase;
 class cAiTargetInfo;
@@ -23,7 +25,11 @@ class cAiTargetStack
 public:
     // retail 821F2728, PROVISIONAL: clears the owner and target, reserves 4 slots in the active stack and 12 in the info list.
     cAiTargetStack();
+    // retail 821F2838: destroys the two info vectors, then unlinks the safe target pointer.
+    ~cAiTargetStack();
 
+    // retail 821F28B0, PROVISIONAL name: stores the owner, spawns a TargetMarker and links the target pointer to it.
+    void SpawnTargetMarker(cCharacterEntityIF* pOwner);
     // retail 821F2AD8, PROVISIONAL name: deactivates the current target info, drops its reference, pops it and
     // re-activates the one below.
     void PopTargetInfo();

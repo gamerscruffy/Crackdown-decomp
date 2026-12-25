@@ -25,6 +25,8 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82353410
     unsigned char Unknown823534C0() const; // retail 823534C0 PROVISIONAL name: byte at +0x534
     unsigned char Unknown823534B8() const; // retail 823534B8 PROVISIONAL name: byte at +0x535
+    float Unknown823534C8() const; // retail 823534C8 PROVISIONAL name: returns the float at 82C3E12C
+    void Unknown823534D8(unsigned char bValue); // retail 823534D8 PROVISIONAL name: sets the byte at +0x534
     void Unknown823624F0(); // retail 823624F0 PROVISIONAL name: spawns the effect (handle at +0x53C), facing backwards
     void Unknown823629B0(); // retail 823629B0
     void Unknown82362A38(); // retail 82362A38 PROVISIONAL name: forwards to Unknown823629B0
@@ -442,7 +444,37 @@ bool cGrenade::IsA(const Fun_Runtime::cClass& testClass) const
     return g_pClass_cGrenade->IsA(testClass);
 }
 
-extern cNonGameBase* sub_82362010(void* pMem, GOM::cObjectPrototype* pProto); // retail 82362010 (prototype constructor, unmodelled)
+extern void sub_82368B20(void* pThis); // retail 82368B20 (cWeapon default constructor)
+extern char Vtbl_820991D8[], Vtbl_82099724[], Vtbl_8209973C[], Vtbl_82099754[], Vtbl_8209975C[], Vtbl_82099774[], Vtbl_82099780[], Vtbl_820997B4[];
+extern float g_82072F40; // retail 82072F40
+extern float g_82C3E11C[]; // retail 82C3E11C (float constant table)
+
+// retail 82362010: prototype constructor (cWeapon base, vtables, timer fields)
+cNonGameBase* sub_82362010(void* pMem, GOM::cObjectPrototype* pProto)
+{
+    char* p = reinterpret_cast<char*>(pMem);
+    sub_82368B20(pMem);
+    float f0 = g_82072F40;
+    *(char**)(p + 0x18) = Vtbl_82099724;
+    *(char**)(p + 0x00) = Vtbl_820991D8;
+    *(char**)(p + 0x20) = Vtbl_8209973C;
+    *(char**)(p + 0x34) = Vtbl_82099754;
+    *(char**)(p + 0x40) = Vtbl_8209975C;
+    *(char**)(p + 0x1A0) = Vtbl_82099774;
+    *(char**)(p + 0x2D0) = Vtbl_82099780;
+    *(char**)(p + 0x314) = Vtbl_820997B4;
+    *(float*)(p + 0x530) = g_82C3E11C[4];
+    *(unsigned char*)(p + 0x534) = 0;
+    *(float*)(p + 0x544) = f0;
+    *(unsigned char*)(p + 0x535) = 0;
+    *(float*)(p + 0x548) = f0;
+    *(unsigned char*)(p + 0x536) = 0;
+    *(int*)(p + 0x538) = 0;
+    *(int*)(p + 0x53C) = 0;
+    *(unsigned char*)(p + 0x540) = 0;
+    *(unsigned char*)(p + 0x54C) = 0;
+    return reinterpret_cast<cNonGameBase*>(pMem);
+}
 
 // retail 82353488 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
 cNonGameBase* cGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
@@ -456,6 +488,20 @@ cNonGameBase* cGrenade::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* 
 unsigned char cGrenade::Unknown823534C0() const
 {
     return *((const unsigned char*)this + 0x534);
+}
+
+extern float g_f82C3E12C; // retail 82C3E12C
+
+// retail 823534C8 (PROVISIONAL name): returns the float constant at 82C3E12C
+float cGrenade::Unknown823534C8() const
+{
+    return g_f82C3E12C;
+}
+
+// retail 823534D8 (PROVISIONAL name): sets the byte at +0x534 (read by Unknown823534C0)
+void cGrenade::Unknown823534D8(unsigned char bValue)
+{
+    *((unsigned char*)this + 0x534) = bValue;
 }
 
 // retail 82362A38 (PROVISIONAL name)
@@ -514,4 +560,16 @@ void sub_82353520(void* /*pHandler*/, char* pSub)
 {
     char* pObj = pSub ? pSub - 0x480 : 0;
     ((void (*)(char*, char*))(*(void***)pObj)[0x544 / 4])(pObj, pSub);
+}
+
+// retail 8236B968 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cGrenade::RetClass
+const Fun_Runtime::cClass& cGrenade_RetClass_8236B968(char* pThis)
+{
+    return reinterpret_cast<const cGrenade*>(pThis - 0x16C)->cGrenade::RetClass();
+}
+
+// retail 8236BAA0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cGrenade::IsA
+bool cGrenade_IsA_8236BAA0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cGrenade*>(pThis - 0x16C)->cGrenade::IsA(testClass);
 }

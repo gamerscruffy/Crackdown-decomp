@@ -326,6 +326,7 @@ class CRequestList
 {
 public:
     BOOL Add(CRequestNode* pNode);                   // retail 82A9B218
+    CRequestNode* Find(CRequest* pRequest);          // retail 82A9B270 PROVISIONAL name
     CRequestNode* First();                           // retail 82A9B290
     CRequestNode* Next();                            // retail 82A9B2A0
     CRequest* Current();                             // retail 82A9B2C8
@@ -713,6 +714,17 @@ BOOL CRequestList::Add(CRequestNode* pNode)
     return 1;
 }
 
+// retail 82A9B270 PROVISIONAL name: walks the list from the head, returns the node holding pRequest (or NULL)
+CRequestNode* CRequestList::Find(CRequest* pRequest)
+{
+    for (CRequestNode* pNode = m_pHead; pNode; pNode = pNode->m_pNext)
+    {
+        if (pNode->m_pRequest == pRequest)
+            return pNode;
+    }
+    return 0;
+}
+
 CRequestNode* CRequestList::First()
 {
     m_pCurrent = m_pHead;
@@ -763,7 +775,11 @@ int CRequestManager::AddRequest(CRequest* pRequest)
     return -1000;
 }
 
-extern void sub_82A9C2F8(CRequest* pRequest);  // retail 82A9C2F8, todo
+// retail 82A9C2F8 (PROVISIONAL name): sets the request status to 0x10
+void sub_82A9C2F8(CRequest* pRequest)
+{
+    pRequest->SetStatus(0x10);
+}
 
 // retail 82A9FE30
 void CRequestManager::ProcessRequests()
@@ -820,7 +836,11 @@ public:
     static DWORD GetServerAddressU32(unsigned int nServer); // retail 82A9D050
     static int GetServerPortU16(unsigned int nServer);      // retail 82A9D138
 };
-extern unsigned sub_82A9B700(CRequest* pRequest);           // PROVISIONAL: the request's server index
+// retail 82A9B700: PROVISIONAL: the request's server index (low nibble of the state at +0x14)
+unsigned sub_82A9B700(CRequest* pRequest)
+{
+    return pRequest->m_nState & 0xF;
+}
 extern int AI_CMassiveSocket_Connect_82AA3770(char* pThis, unsigned nAddr, unsigned short nPort, int nSendBuf, int nRecvBuf);
 extern int g_f82BA37A0; // PROVISIONAL: socket receive buffer size
 extern int g_f82BA37A4; // PROVISIONAL: socket send buffer size
@@ -1101,7 +1121,11 @@ CRequestProcessor* CRequestManager_Initialize_82A9D490(char* pConfig, int nArg)
 extern void AI_Massive_EnsureIdState_82A9EE28();
 extern unsigned AI_CMassiveTime_GetTicks_82A9EB48();
 extern int Linear_82ABD738(int p0);
-extern int sub_82A9B738(CRequest* pRequest); // PROVISIONAL: request finished/cancelled check
+// retail 82A9B738: PROVISIONAL: request finished/cancelled check (status bits 0xF000 at +0x18)
+int sub_82A9B738(CRequest* pRequest)
+{
+    return pRequest->m_nStatus & 0xF000;
+}
 extern bool AI_CMassiveSocket_HasData_82AA35E0(char* pThis);
 extern const char Glob_820608C8[]; // "Idle timeout of %d ms has been exceeded.  Disconnecting..."
 extern const char Glob_82060878[]; // "New request uses a different server.  Need to disconnect from current server."

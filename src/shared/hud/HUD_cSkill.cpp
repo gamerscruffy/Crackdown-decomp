@@ -194,8 +194,17 @@ float HUD_cSkill_GetNextStepValue_823DC068(char* pThis)
     return (float)(unsigned)g_pSkillTable_82D990AC[nSkill * 5 + nStep + 0xA1];
 }
 
-// retail 823D2538 (unnamed, declared only): called with (this+0x3C, 0, 0.0f, ratio, -, -, this+0x28)
-extern void sub_823D2538(char* pObj, int n, float fA, float fRatio, int, int, char* pTimer);
+// retail 823D2538 (defined in HUD_cElement.cpp): called with (this+0x3C, 0, 0.0f, ratio, this+0x28)
+extern void HUD_cElement_SetBand_823D2538(char* pThis, int n, float fLo, float fHi, const float* pVec);
+
+void HUD_cSkill_StartStepFill_823DBAB8(char* pThis); // defined below
+
+// retail 823DBAB0 (PROVISIONAL name): timer setter - stores the progress value (+0x38) then restarts the step fill
+void HUDTimerCallback_823DBAB0(char* pThis, float fValue)
+{
+    *(float*)(pThis + 0x38) = fValue;
+    HUD_cSkill_StartStepFill_823DBAB8(pThis);
+}
 
 // retail 823DBAB8 (PROVISIONAL name): if the progress value (+0x38) has not passed the next step value and that
 // value is non-negligible (> epsilon at 820722D0), start the fill with ratio progress/step.
@@ -206,7 +215,7 @@ void HUD_cSkill_StartStepFill_823DBAB8(char* pThis)
     if (fProgress <= fStep)
     {
         if (fabsf(fStep) > (&g_f820722DC)[-3])
-            sub_823D2538(pThis + 0x3C, 0, g_f820722DC, fProgress / fStep, 0, 0, pThis + 0x28);
+            HUD_cElement_SetBand_823D2538(pThis + 0x3C, 0, g_f820722DC, fProgress / fStep, (const float*)(pThis + 0x28));
     }
 }
 

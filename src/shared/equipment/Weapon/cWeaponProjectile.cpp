@@ -48,3 +48,9 @@ void Dtor_82353248(void* pThis)
     *(char**)(p + 0x314) = Vtbl_8209A328;
     Linear_82353AC0((int)pThis);
 }
+
+// retail 8236BA78 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWeaponProjectile::IsA
+bool cWeaponProjectile_IsA_8236BA78(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cWeaponProjectile*>(pThis - 0x16C)->cWeaponProjectile::IsA(testClass);
+}

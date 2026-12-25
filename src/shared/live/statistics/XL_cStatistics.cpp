@@ -1037,7 +1037,7 @@ void XL_cStatistics_CheckWait_8242A7C8(char* pThis)
 }
 
 extern int sub_82744570(); // retail 82744570: result of the pending enumeration (library wrapper)
-extern void sub_82299000(const wchar_t* pFormat, ...); // debug log
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern void sub_8242A2E8(char* pThis);
 extern void sub_8242A580(char* pThis);
 extern void sub_8242A910(char* pThis, char* pRequest);

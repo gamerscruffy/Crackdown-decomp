@@ -74,3 +74,37 @@ void cPlayerStatManager_DtorBody_82545E40(void* pThisV)
     }
     *reinterpret_cast<char**>(p) = Vtbl_820A1B44;
 }
+
+// retail 8256A6B8: vtable 820C7748 slot 0 (PROVISIONAL name) - calls virtual slot 0 (+0x00) of every pointer in the vector at +8 (begin +8, end +0xC;
+// allocator slot +4) with the two arguments handed through.
+void cPlayerStatManager_VectorBuffer_Slot0_8256A6B8(char* pThis, int nArg1, int nArg2)
+{
+    typedef void (*tSlot)(void*, int, int);
+    for (unsigned i = 0; *reinterpret_cast<int*>(pThis + 8) != 0
+        && i < static_cast<unsigned>((*reinterpret_cast<int*>(pThis + 0xC) - *reinterpret_cast<int*>(pThis + 8)) >> 2); i++)
+    {
+        void* pElem = (*reinterpret_cast<void***>(pThis + 8))[i];
+        (*reinterpret_cast<tSlot**>(pElem))[0](pElem, nArg1, nArg2);
+    }
+}
+
+// retail 8256A730: vtable 820C7748 slot 1 (PROVISIONAL name) - same walk as slot 0 but calls virtual slot 1 (+0x04) of every element.
+void cPlayerStatManager_VectorBuffer_Slot1_8256A730(char* pThis, int nArg1, int nArg2)
+{
+    typedef void (*tSlot)(void*, int, int);
+    for (unsigned i = 0; *reinterpret_cast<int*>(pThis + 8) != 0
+        && i < static_cast<unsigned>((*reinterpret_cast<int*>(pThis + 0xC) - *reinterpret_cast<int*>(pThis + 8)) >> 2); i++)
+    {
+        void* pElem = (*reinterpret_cast<void***>(pThis + 8))[i];
+        (*reinterpret_cast<tSlot**>(pElem))[1](pElem, nArg1, nArg2);
+    }
+}
+
+namespace SaveGame { class cLoadStream; }
+extern bool sub_8254CCE0(SaveGame::cLoadStream* pStream, void* pDest, unsigned nSize); // retail 8254CCE0 (cLoadStream::Read)
+
+// retail 825492A8: vtable 820C7750 slot 0 (PROVISIONAL name) - loads the stat element's 4-byte value at +0x1C from the stream (tail call).
+bool cPlayerStatManager_Element_Load_825492A8(char* pThis, SaveGame::cLoadStream* pStream)
+{
+    return sub_8254CCE0(pStream, pThis + 0x1C, 4);
+}

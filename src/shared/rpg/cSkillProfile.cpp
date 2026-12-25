@@ -581,3 +581,23 @@ void cSkillProfile::Unknown82543390()
 {
     *((unsigned char*)this + 5) = 0;
 }
+
+extern void sub_82541BF0(void* pThis, unsigned nFlags); // retail 82541BF0 (cSkillProfile scalar deleting destructor)
+
+// retail 8254A278 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cSkillProfile_Slot0_8254A278(char* pThis, unsigned nFlags)
+{
+    sub_82541BF0(pThis - 0x18, nFlags);
+}
+
+// retail 8254A280 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cSkillProfile_Slot0_8254A280(char* pThis, unsigned nFlags)
+{
+    sub_82541BF0(pThis - 0x20, nFlags);
+}
+
+// retail 8254A288 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cSkillProfile_Slot0_8254A288(char* pThis, unsigned nFlags)
+{
+    sub_82541BF0(pThis - 0x40, nFlags);
+}

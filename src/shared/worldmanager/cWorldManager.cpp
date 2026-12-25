@@ -78,7 +78,7 @@ bool cWorldManager::IsCollisionLoadedAt(sFloat3 vPosition)
     return IsCollisionLoadedAt(Fun_Runtime::Vec3(vPosition.x, vPosition.y, vPosition.z));
 }
 
-extern void sub_82136C90(void* pSpatial, int nArg, const Fun_Runtime::Vec3* pPosition, int nUnused, int nZero, void* pCallback, void* pFunctor, int nOne); // retail 82136C90, declared only
+extern void sub_82136C90(void* pSpatial, float fRadius, int nArg, const Fun_Runtime::Vec3* pPosition, int nZero, void* pCallback, void* pFunctor, int nFlag); // retail 82136C90 (f1 = radius), declared only
 extern char Vtbl_82605EE0[];  // retail 82605EE0 (stack functor vtable)
 extern char Fn_82603518[];    // retail 82603518 (callback)
 struct sCollisionLoadedFunctor { void* m_pVtbl; unsigned char* m_pResult; void* m_pThis; };
@@ -92,7 +92,7 @@ bool cWorldManager::IsCollisionLoadedAt(const Fun_Runtime::Vec3& vPosition)
     functor.m_pVtbl = Vtbl_82605EE0;
     functor.m_pResult = &bResult;
     functor.m_pThis = pSpatial;
-    sub_82136C90(pSpatial, *reinterpret_cast<int*>(pSpatial + 8), &vPosition, 0, 0, Fn_82603518, &functor, 1);
+    sub_82136C90(pSpatial, 0.0f /* PROVISIONAL: f1 not evidenced at this site */, *reinterpret_cast<int*>(pSpatial + 8), &vPosition, 0, Fn_82603518, &functor, 1);
     return bResult != 0;
 }
 
@@ -297,7 +297,7 @@ void sub_82604320(void* pOut, int* pCount, int nMax)
 extern const float g_fWorldMgrResetScale_82C3E590;  // retail 82C3E590
 extern const float g_fTwo_82072F40;                 // retail 82072F40
 extern char g_bUnknown82DE4483;                     // retail 82DE4483
-extern void sub_82136C90(float fScale, void* pA, int nB, void* pEntry, int nZero, void* pCb, void* pCtx);  // retail 82136C90
+// sub_82136C90: see declaration above
 extern void sub_82605AD8(char* pMgr, int n, void* pList, int nCount);                                     // retail 82605AD8
 
 // retail 82604438 (PROVISIONAL name): clears the tracked-object vector at +0x110 (begin +0x120), then
@@ -323,8 +323,8 @@ void sub_82604438(void* pMgr, int n, void* pList, int nCount)
             ctx[1] = pThis + 0x110;
             ctx[2] = pThis + 0xA00;
             g_bUnknown82DE4483 = *(char*)(pEntry + 0x18);
-            sub_82136C90(*(float*)(pEntry + 0x10) * g_fTwo_82072F40, pThis + 0xA00, *(int*)(pThis + 0xA08),
-                         pEntry, 0, (void*)0x82603518, ctx);
+            sub_82136C90(pThis + 0xA00, *(float*)(pEntry + 0x10) * g_fTwo_82072F40, *(int*)(pThis + 0xA08),
+                         (const Fun_Runtime::Vec3*)pEntry, 0, (void*)0x82603518, ctx, 0);
             pEntry += 0x20;
         } while (--n2 != 0);
     }
@@ -387,4 +387,16 @@ void cWorldManager_ClearFlagUnlessLoaded_82605EE0(char* pThis, unsigned char* pF
     if (pThis[0xBB] & 1)
         return;
     *pFlag = 0;
+}
+
+// retail 82609950 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cWorldManager::IsA
+bool cWorldManager_IsA_82609950(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cWorldManager*>(pThis - 0xCC)->cWorldManager::IsA(testClass);
+}
+
+// retail 82609970 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cWorldManager::RetClass
+const Fun_Runtime::cClass& cWorldManager_RetClass_82609970(char* pThis)
+{
+    return reinterpret_cast<const cWorldManager*>(pThis - 0xCC)->cWorldManager::RetClass();
 }

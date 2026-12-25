@@ -483,3 +483,54 @@ void cVoAManager_RegisterHud_8258BC28(char* pThis)
         *(unsigned char*)(pThis + 8) = 1;
     }
 }
+
+extern void sub_82582638(void* pObj, char* pCtx, int nArg); // retail 82582638
+
+// retail 8258BAA8: vtable 820D32F0 slot 28 (PROVISIONAL name) - checksum walk: folds the dword at +0x14 into the accumulator (double at pCtx+0x48,
+// counter at pCtx+0x5A), then for each of the 0x10E child pointers at +0x18 that is set folds its index and recurses through 82582638.
+void cVoAManager_ChecksumChildren_8258BAA8(char* pThis, char* pCtx, int nArg)
+{
+    unsigned int nValue = *reinterpret_cast<unsigned int*>(pThis + 0x14);
+    int* pChild = reinterpret_cast<int*>(pThis + 0x18);
+    *reinterpret_cast<short*>(pCtx + 0x5A) = *reinterpret_cast<short*>(pCtx + 0x5A) + 1;
+    *reinterpret_cast<double*>(pCtx + 0x48) = static_cast<double>(static_cast<float>(nValue)) + *reinterpret_cast<double*>(pCtx + 0x48);
+    for (unsigned int i = 0; i < 0x10E; i++, pChild++)
+    {
+        if (*pChild != 0)
+        {
+            *reinterpret_cast<short*>(pCtx + 0x5A) = *reinterpret_cast<short*>(pCtx + 0x5A) + 1;
+            *reinterpret_cast<double*>(pCtx + 0x48) = static_cast<double>(static_cast<float>(i)) + *reinterpret_cast<double*>(pCtx + 0x48);
+            sub_82582638(reinterpret_cast<void*>(*pChild), pCtx, nArg);
+        }
+    }
+}
+
+// retail 8258BB58: vtable 820D32F0 slot 28 neighbour (PROVISIONAL name) - releases the manager's contents: frees the block held by each node of the
+// list headed at +0x10 (payload at node+8), deletes (virtual slot 0 with flag 1) and clears each of the 0x10E child pointers at +0x18, then clears the list at +0xC.
+void cVoAManager_ReleaseContents_8258BB58(char* pThis)
+{
+    char* pHead = *reinterpret_cast<char**>(pThis + 0x10);
+    char* pNode = *reinterpret_cast<char**>(pHead);
+    while (pNode != *reinterpret_cast<char**>(pThis + 0x10))
+    {
+        if (*reinterpret_cast<void**>(pNode + 8) != 0)
+        {
+            char aBlock[0x40];
+            sub_82380BC0(aBlock, *reinterpret_cast<void**>(pNode + 8), 1);
+            sub_82380C78(aBlock);
+            *reinterpret_cast<void**>(pNode + 8) = 0;
+        }
+        pNode = *reinterpret_cast<char**>(pNode);
+    }
+    int** ppChild = reinterpret_cast<int**>(pThis + 0x18);
+    for (int n = 0x10E; n != 0; n--, ppChild++)
+    {
+        if (*ppChild != 0)
+        {
+            typedef void (*tDelete)(void*, int);
+            (*reinterpret_cast<tDelete**>(*ppChild))[0](*ppChild, 1);
+            *ppChild = 0;
+        }
+    }
+    sub_8253EFC8(pThis + 0xC);
+}

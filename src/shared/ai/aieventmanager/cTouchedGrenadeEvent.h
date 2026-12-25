@@ -9,6 +9,7 @@ class cTouchedGrenadeEvent : public cAIEvent
 {
 public:
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    virtual unsigned int RetMaxQueuedEvents() const { return 800; } // +0x20 retail 82148F90 (no .pdata; identical bodies folded)
 
     // PROVISIONAL, declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;

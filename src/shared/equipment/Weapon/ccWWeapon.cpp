@@ -363,3 +363,15 @@ int cCWWeapon::Unknown823616A8() const
 {
     return *(const int*)(*(const char**)((const char*)this + 0x98) + 0x300);
 }
+
+// retail 8236B710 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWWeapon::IsA
+bool cCWWeapon_IsA_8236B710(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCWWeapon*>(pThis - 0x16C)->cCWWeapon::IsA(testClass);
+}
+
+// retail 8236B9D0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWWeapon::RetClass
+const Fun_Runtime::cClass& cCWWeapon_RetClass_8236B9D0(char* pThis)
+{
+    return reinterpret_cast<const cCWWeapon*>(pThis - 0x16C)->cCWWeapon::RetClass();
+}

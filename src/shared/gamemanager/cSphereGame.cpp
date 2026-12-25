@@ -227,3 +227,41 @@ void cSphereGame_RegisterSphere_8238D4A0(cSphereGame* pThis, char* pEntity)
         }
     }
 }
+
+extern void sub_8238D100(void* pThis, unsigned nFlags); // retail 8238D100 (cSphereGame scalar deleting destructor)
+
+// retail 82390AF8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cSphereGame_Slot0_82390AF8(char* pThis, unsigned nFlags)
+{
+    sub_8238D100(pThis - 0x20, nFlags);
+}
+
+// retail 82390B18 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cSphereGame_Slot0_82390B18(char* pThis, unsigned nFlags)
+{
+    sub_8238D100(pThis - 0x40, nFlags);
+}
+
+// retail 82390B78 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cSphereGame_Slot0_82390B78(char* pThis, unsigned nFlags)
+{
+    sub_8238D100(pThis - 0x100, nFlags);
+}
+
+// retail 82390BA8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cSphereGame::IsA
+bool cSphereGame_IsA_82390BA8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSphereGame*>(pThis - 0xCC)->cSphereGame::IsA(testClass);
+}
+
+// retail 82390BB8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cSphereGame::RetClass
+const Fun_Runtime::cClass& cSphereGame_RetClass_82390BB8(char* pThis)
+{
+    return reinterpret_cast<const cSphereGame*>(pThis - 0xCC)->cSphereGame::RetClass();
+}
+
+// retail 82390C78 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cSphereGame_Slot0_82390C78(char* pThis, unsigned nFlags)
+{
+    sub_8238D100(pThis - 0x18, nFlags);
+}

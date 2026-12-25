@@ -92,6 +92,27 @@ extern char* sub_82284C40(void* pObj);   // retail 82284C40
 extern void sub_825683A0(cSpeedTree* pTree); // retail 825683A0
 extern void sub_825694F0(cSpeedTree* pTree, cSpeedTreeVec16* pPos, void* pExtra, int nFlag); // retail 825694F0
 
+extern void sub_82569370(char* pTree);              // retail 82569370 (cSpeedTreeBodySlots::Reset on the tree's slot table at +0)
+extern void sub_82569B28(char* pTree, int nEntry);   // retail 82569B28 (collision-shape builder, Physics.cpp, deferred)
+
+// retail 825683A0 PROVISIONAL name: per-tree tick step. When the dirty flag (+0x24602) is set, clears it, resets the tree's body-slot table and rebuilds the physics for every entry of the tree's vector (end pointer at +0x214B0, entries from +0x214C0).
+void cSpeedTree_RebuildBodies_825683A0(char* pThis)
+{
+    if (*(pThis + 0x24602) != 0)
+    {
+        *(pThis + 0x24602) = 0;
+        sub_82569370(pThis);
+        int nCount = (*(int*)(pThis + 0x214B0) - (int)(pThis + 0x214B0) - 0x10) >> 2;
+        int* pEntry = (int*)(pThis + 0x214C0);
+        while (nCount > 0)
+        {
+            sub_82569B28(pThis, *pEntry);
+            nCount--;
+            pEntry++;
+        }
+    }
+}
+
 // retail 82568798: per-tick update; gathers the player position (and a second one when the +0x1DC flag is set) and
 // passes them to every loaded tree.
 void cSpeedTreeForest::TickUpdate(float fTime)

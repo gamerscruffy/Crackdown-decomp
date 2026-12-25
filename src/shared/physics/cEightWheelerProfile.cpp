@@ -84,3 +84,23 @@ void* cEightWheelerProfile_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+// retail 824F1DF0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cEightWheelerProfile_Slot0_824F1DF0(char* pThis, unsigned int nFlags)
+{
+    return cEightWheelerProfile_DeletingDtor(pThis - 0x20, nFlags);
+}
+
+extern void sub_824A9440(void* pThis, unsigned nFlags); // retail 824A9440 (cEightWheelerProfile scalar deleting destructor)
+
+// retail 824F1CF8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cEightWheelerProfile_Slot0_824F1CF8(char* pThis, unsigned nFlags)
+{
+    sub_824A9440(pThis - 0x18, nFlags);
+}
+
+// retail 824F1E20 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cEightWheelerProfile_Slot0_824F1E20(char* pThis, unsigned nFlags)
+{
+    sub_824A9440(pThis - 0x40, nFlags);
+}

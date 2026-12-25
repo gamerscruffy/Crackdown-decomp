@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\hud\Component/HUD_cEnforcerRating.cpp (part; PROVISIONAL layout)
 #include <string>
+#include "fundamental/Memory.h"
 #include "fundamental/cLocalisedString.h"
 
 extern char* g_pEnforcerRatingGlobal_82DE27F4; // PROVISIONAL: object with an index at +0x94
@@ -185,7 +186,7 @@ void HUD_cEnforcerRating_RefreshZoneType_823F0568(char* pThis)
     }
 }
 
-extern void sub_82382228(wchar_t* pBuf, int nLen, const wchar_t* pFmt, int nValue);          // retail 82382228 (snwprintf-style), declared only
+extern int sub_82382228(wchar_t* pBuf, int nLen, const wchar_t* pFmt, ...);          // retail 82382228 (snwprintf-style), declared only
 extern const wchar_t* sub_82381F28(int nStringId);                                           // retail 82381F28 (localised string lookup), declared only
 
 // retail 823F0D78: reset the element and build its text "<localised 0xAE><number 5>" at +0x2480 (PROVISIONAL name).
@@ -612,4 +613,57 @@ void HUD_cEnforcerRating_Update_823F0E70(char* pThis, float fValue)
         *(unsigned short*)(pObj + 0x14E) = 0;
         *(char*)(pObj + 0x14C) = 1;
     }
+}
+
+// ---- scalar deleting destructors of two other HUD elements sharing this file's vtable family (vtable slots 18 / 9) ----
+extern char Vtbl_820A79BC[];                 // retail 820A79BC
+extern int g_n82D85298;                      // retail 82D85298
+extern void sub_823F9060(void* pThis);       // retail 823F9060 (array element destructor)
+
+// retail 823F7B70 (PROVISIONAL name; vtable 820A79BC slot 18): clears the 82D85298 global, tears down the +0x4C helper, the timed element at +0x28 and the vector at +0x18, then frees the block when bit 0 of nFlags is set.
+char* HUD_cEnforcerRating_Slot18_823F7B70(char* pThis, unsigned nFlags)
+{
+    *(char**)pThis = Vtbl_820A79BC;
+    g_n82D85298 = 0;
+    sub_823D57E0(pThis + 0x4C);
+    char* pTimer = pThis + 0x28;
+    *(void***)pTimer = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pTimer + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pTimer);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+// retail 823FA8F8 (PROVISIONAL name; vtable slot 9): destroys the three 0x20B0-byte sub-elements (last first) and the three helpers at +0x1A0/+0xF4/+0x48, then the same base teardown as above.
+char* HUD_cEnforcerRating_Slot9_823FA8F8(char* pThis, unsigned nFlags)
+{
+    int i = 2;
+    char* pElem = pThis + 0x6460;
+    do
+    {
+        pElem -= 0x20B0;
+        sub_823F9060(pElem);
+        --i;
+    } while (i >= 0);
+    sub_823D57E0(pThis + 0x1A0);
+    sub_823D57E0(pThis + 0xF4);
+    sub_823D57E0(pThis + 0x48);
+    char* pTimer = pThis + 0x28;
+    *(void***)pTimer = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pTimer + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pTimer);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
 }

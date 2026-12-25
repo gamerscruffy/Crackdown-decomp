@@ -241,3 +241,11 @@ const cScriptTypeRegistration* cAiTargetCharacterInfo::RetScriptTypeRegistration
 {
     return &ms_ScriptTypeRegistration;
 }
+
+extern void sub_821F5090(void* pThis, unsigned nFlags); // retail 821F5090 (cAiTargetCharacterInfo scalar deleting destructor)
+
+// retail 821F5838: secondary vtable 82082240 slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cAiTargetCharacterInfo_Slot0_821F5838(char* pThis, unsigned nFlags)
+{
+    sub_821F5090(pThis - 0x20, nFlags);
+}

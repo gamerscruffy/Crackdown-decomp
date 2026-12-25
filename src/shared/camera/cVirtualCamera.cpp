@@ -1451,3 +1451,15 @@ const char* cVirtualCamera::RetName() const
 {
     return "cVirtualCamera";
 }
+
+// retail 822973B8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cVirtualCamera::RetClass
+const Fun_Runtime::cClass& cVirtualCamera_RetClass_822973B8(char* pThis)
+{
+    return reinterpret_cast<const cVirtualCamera*>(pThis - 0x16C)->cVirtualCamera::RetClass();
+}
+
+// retail 822973C8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cVirtualCamera::IsA
+bool cVirtualCamera_IsA_822973C8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cVirtualCamera*>(pThis - 0x16C)->cVirtualCamera::IsA(testClass);
+}

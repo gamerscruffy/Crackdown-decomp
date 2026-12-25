@@ -515,3 +515,15 @@ void cSpinningProp_Callback825277B0(void* pThis, char* pField)
     (*reinterpret_cast<tFn0**>(pProp))[0x488 / 4](pProp);
     (*reinterpret_cast<tFn1**>(pProp))[0x480 / 4](pProp, fSpeed);
 }
+
+// retail 8252DD30 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSpinningProp::IsA
+bool cSpinningProp_IsA_8252DD30(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSpinningProp*>(pThis - 0x16C)->cSpinningProp::IsA(testClass);
+}
+
+// retail 8252DE68 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSpinningProp::RetClass
+const Fun_Runtime::cClass& cSpinningProp_RetClass_8252DE68(char* pThis)
+{
+    return reinterpret_cast<const cSpinningProp*>(pThis - 0x16C)->cSpinningProp::RetClass();
+}

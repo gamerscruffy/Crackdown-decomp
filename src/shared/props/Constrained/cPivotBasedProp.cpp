@@ -175,3 +175,30 @@ void* sub_82522BF0() // retail 82522BF0
     return &s_Desc;
 }
 
+
+extern void sub_82517940(char* pThis); // retail 82517940 (base checksum step, tail-called)
+
+// retail 82522E38: vtable 820BFF40 slot 3 (PROVISIONAL name) - checksum accumulate: folds the nine floats at +0x810/814/818, +0x820/824/828 and
+// +0x830/834/838 into the double at +0x38 (counter at +0x4A), then tail-calls the base step.
+void cPivotBasedProp_Checksum_82522E38(char* pThis)
+{
+    static const int s_aOffsets[9] = { 0x810, 0x814, 0x818, 0x820, 0x824, 0x828, 0x830, 0x834, 0x838 };
+    for (int i = 0; i < 9; i++)
+    {
+        *reinterpret_cast<double*>(pThis + 0x38) = static_cast<double>(*reinterpret_cast<float*>(pThis + s_aOffsets[i])) + *reinterpret_cast<double*>(pThis + 0x38);
+        *reinterpret_cast<short*>(pThis + 0x4A) = *reinterpret_cast<short*>(pThis + 0x4A) + 1;
+    }
+    sub_82517940(pThis);
+}
+
+// retail 8252DD90 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cPivotBasedProp::RetClass
+const Fun_Runtime::cClass& cPivotBasedProp_RetClass_8252DD90(char* pThis)
+{
+    return reinterpret_cast<const cPivotBasedProp*>(pThis - 0x16C)->cPivotBasedProp::RetClass();
+}
+
+// retail 8252E048 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cPivotBasedProp::IsA
+bool cPivotBasedProp_IsA_8252E048(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cPivotBasedProp*>(pThis - 0x16C)->cPivotBasedProp::IsA(testClass);
+}

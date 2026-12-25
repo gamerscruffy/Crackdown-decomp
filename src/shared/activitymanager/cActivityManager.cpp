@@ -471,7 +471,7 @@ extern void sub_821388E8();
 extern void sub_82138828();
 extern void sub_82138A30();
 extern void sub_82138AA0();
-extern void sub_82299000();
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 
 // PROVISIONAL name: registers the Activity debug console commands (nonphy_target, nonphy_type, nonphy_uid, stresstest, activity_testtype, avoffset, avsetrad, avtest, spawnpoints) on the object p
 void Activity_RegisterConsoleCommands_82138FC8(char* p)
@@ -1514,4 +1514,19 @@ int cActivityManager_Slot3_8213AE20(void* pThis, int nArg, int* pOutA, int* pOut
     *pOutA = 0;
     *pOutB = 0;
     return 0;
+}
+
+// retail 82131488 (PROVISIONAL name; vtable 82074ED4 slot 5): message handler; when flag +0x4F1 is set and the message id matches 831A4680 forwards to 82131758 with the base (this-0x18), otherwise sets the flag if the id matches 8307106C.
+extern int g_831A4680; // retail 831A4680 (message id)
+extern int g_8307106C; // retail 8307106C (message id)
+extern void sub_82131758(char* pBase, int* pMsgId); // retail 82131758
+void cActivityManager_Slot5_82131488(char* pThis, int* pMsgId)
+{
+    if (pThis[0x4F1] != 0 && g_831A4680 == *pMsgId)
+    {
+        sub_82131758(pThis - 0x18, pMsgId);
+        return;
+    }
+    if (g_8307106C == *pMsgId)
+        pThis[0x4F1] = 1;
 }

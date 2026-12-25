@@ -104,3 +104,77 @@ void cSixWheelerProfile_UpdateDriveFlags_824B1778(char* pThis)
     else
         *reinterpret_cast<unsigned char*>(pThis + 0x79D) = 1;
 }
+
+extern unsigned char sub_824E74C8(void* pThis, float* pVec);        // retail 824E74C8
+extern void sub_824F2A40(char* pThis, unsigned long long nKey);     // retail 824F2A40
+extern long long* sub_8213BD00(long long* pOut, void* pObj, int nArg); // retail 8213BD00
+
+// retail 824F25D0 (PROVISIONAL name; vtable slot 23): when the flag at +0x200 is set, picks one of the two sub-objects of pEvent (the one that is not the owner's virtual-0x260 result), looks its key up and, when sub_824E74C8 accepts the position pEvent+0xC, forwards the key to sub_824F2A40.
+void cSixWheelerProfile_Slot23_824F25D0(char* pThis, char** pEvent)
+{
+    if (*(unsigned char*)(pThis + 0x200) == 0)
+        return;
+    char* pOwner = *(char**)(pThis + 4);
+    char* pA = (char*)pEvent[0];
+    char* pB = (char*)pEvent[1];
+    char* pObjA = pA + *(int*)(pA + 0x10);
+    char* pObjB = pB + *(int*)(pB + 0x10);
+    typedef char* (*tFn)(char*);
+    char* pSelf = (*(tFn**)pOwner)[0x260 / 4](pOwner);
+    char* pPick = pObjB;
+    if (pObjA != pSelf)
+        pPick = pObjA;
+    long long nKeyBuf;
+    long long nKey = *sub_8213BD00(&nKeyBuf, pPick, 0);
+    float* pSrc = (float*)pEvent[3];
+    float aVec[3];
+    aVec[0] = pSrc[0];
+    aVec[1] = pSrc[1];
+    aVec[2] = pSrc[2];
+    if (sub_824E74C8(pThis + 0x10, aVec) != 0)
+        sub_824F2A40(pThis, (unsigned long long)nKey);
+}
+
+// retail 824F2BD0 (PROVISIONAL name; vtable slot 22): when the flag at +0x200 is set and sub_824E74C8 accepts the position pEvent[4], stores 0xA00 into the halfword at +4 of pEvent[5].
+void cSixWheelerProfile_Slot22_824F2BD0(char* pThis, char** pEvent)
+{
+    if (*(unsigned char*)(pThis + 0x200) == 0)
+        return;
+    // ORIGINAL BUG: the two chain walks below (following the +0xC links of pEvent[0] to their end) have no effect on the result.
+    char* pLink = *(char**)(pEvent[0] + 0xC);
+    while (pLink)
+        pLink = *(char**)(pLink + 0xC);
+    pLink = *(char**)(pEvent[0] + 0xC);
+    while (pLink)
+        pLink = *(char**)(pLink + 0xC);
+    char* pOwner = *(char**)(pThis + 4);
+    typedef void (*tFn)(char*);
+    (*(tFn**)pOwner)[0x260 / 4](pOwner);
+    float* pSrc = (float*)pEvent[4];
+    float aVec[3];
+    aVec[0] = pSrc[0];
+    aVec[1] = pSrc[1];
+    aVec[2] = pSrc[2];
+    if (sub_824E74C8(pThis + 0x10, aVec) != 0)
+        *(unsigned short*)(pEvent[5] + 4) = 0xA00;
+}
+
+extern void sub_824B1370(void* pThis, unsigned nFlags); // retail 824B1370 (cSixWheelerProfile scalar deleting destructor)
+
+// retail 824F1D50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cSixWheelerProfile_Slot0_824F1D50(char* pThis, unsigned nFlags)
+{
+    sub_824B1370(pThis - 0x18, nFlags);
+}
+
+// retail 824F1E18 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cSixWheelerProfile_Slot0_824F1E18(char* pThis, unsigned nFlags)
+{
+    sub_824B1370(pThis - 0x20, nFlags);
+}
+
+// retail 824F1E30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cSixWheelerProfile_Slot0_824F1E30(char* pThis, unsigned nFlags)
+{
+    sub_824B1370(pThis - 0x40, nFlags);
+}

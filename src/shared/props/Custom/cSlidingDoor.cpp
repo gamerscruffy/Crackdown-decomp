@@ -181,3 +181,14 @@ void* sub_8252A678() // retail 8252A678
     return &s_Desc;
 }
 
+// retail 8252DE48 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSlidingDoor::RetClass
+const Fun_Runtime::cClass& cSlidingDoor_RetClass_8252DE48(char* pThis)
+{
+    return reinterpret_cast<const cSlidingDoor*>(pThis - 0x16C)->cSlidingDoor::RetClass();
+}
+
+// retail 8252DE88 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSlidingDoor::IsA
+bool cSlidingDoor_IsA_8252DE88(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSlidingDoor*>(pThis - 0x16C)->cSlidingDoor::IsA(testClass);
+}

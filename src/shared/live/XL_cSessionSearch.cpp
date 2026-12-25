@@ -417,7 +417,7 @@ sSearchQuery* XL_cSearchQuery_Ctor_82426DB8(sSearchQuery* pThis)
 }
 
 extern int sub_82744570();                                   // retail 82744570
-extern void sub_82299000(const char* pMsg);                  // retail 82299000 (log/trace of the message string)
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern void sub_8244AFA8(void* pVec, unsigned nCount);       // retail 8244AFA8 (vector reserve)
 extern void sub_8244AE30(void* pVec, void* pRefPtr);         // retail 8244AE30 (vector push_back of a reference pointer)
 extern char* XL_SingletonInstance_82459910();                // retail 82459910

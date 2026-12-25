@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\hud\base\HUD_cMessage.cpp (PROVISIONAL class, retail address names).
 #include "fundamental/FunctorFactories.h"
 #include "fundamental/cString.h"
+#include "fundamental/Memory.h"
 #include <string.h>
 
 void HUDMessageShow_823DD870(const char* pText); // retail 823DD870 (script method "Show" target)
@@ -164,7 +165,22 @@ int HUDMessageList_AddText_823DF560(char* pThis, const void* pText)
     return nId;
 }
 
-extern void sub_82400D10(void* pOut, void* pList, void* pNode); // retail 82400D10 (list erase)
+// retail 82400D10 (PROVISIONAL name): std::list<HUD message>::erase(it); node has a wstring at +0x10; returns via pOut the next iterator
+void* HUDMessageList_Erase_82400D10(void* pOut, char* pList, int* pNode)
+{
+    int* pNext = (int*)pNode[0];
+    if (pNode != *(int**)(pList + 4))
+    {
+        *(int*)pNode[1] = (int)pNode[0];
+        *(int*)(pNode[0] + 4) = pNode[1];
+        sub_8213BFF8(pNode + 4, 1, 0);
+        Fun_Runtime::cMemoryBlock block(pNode, Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+        --*(int*)(pList + 8);
+    }
+    *(int**)pOut = pNext;
+    return pOut;
+}
 
 // retail 823DF7F0 (PROVISIONAL name): removes the list entry whose id (node +0x48) matches; notifies the sub-object when the head was removed
 void HUDMessageList_Remove_823DF7F0(char* pThis, unsigned nId)
@@ -181,11 +197,37 @@ void HUDMessageList_Remove_823DF7F0(char* pThis, unsigned nId)
                 return;
         }
         char aOut[0x10];
-        sub_82400D10(aOut, pThis + 0x1C, pNode);
+        HUDMessageList_Erase_82400D10(aOut, pThis + 0x1C, pNode);
         if (pFirst == pNode)
         {
             char* pSub = *(char**)(pThis + 0x28);
             (*(void (**)(char*))(*(char**)pSub + 4))(pSub);
         }
     }
+}
+
+// ---- scalar deleting destructor (PROVISIONAL name; vtable slot 0 of 820A7FC8) ----
+extern void sub_821FF1D0(void* pVector); // retail 821FF1D0 (cVector dtor)
+extern char Vtbl_820A7B4C[];             // retail 820A7B4C (HUD element base vtable)
+
+// retail 823DDAE0: releases the buffer held at +0x2C (member at +0x28), clears it, then runs the element base destructor.
+char* HUD_cMessage_DeletingDtor_823DDAE0(char* pThis, unsigned nFlags)
+{
+    char* pMember = pThis + 0x28;
+    if (*(void**)(pMember + 4))
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pMember + 4), (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+    }
+    *(int*)(pMember + 4) = 0;
+    *(int*)(pMember + 8) = 0;
+    *(int*)(pMember + 0xC) = 0;
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
 }

@@ -142,3 +142,22 @@ const char* cWeaponCabinetDoor::RetName() const
 {
     return "cWeaponCabinetDoor";
 }
+
+extern int g_n830B1DE4; // retail 830B1DE4
+// retail 82534480 (PROVISIONAL name; vtable 820C6010 slot 5): stores the global word at 830B1DE4 into *pThis.
+void cWeaponCabinetDoor_Slot5_82534480(char* pThis)
+{
+    *(int*)pThis = g_n830B1DE4;
+}
+
+// retail 825344A8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWeaponCabinetDoor::IsA
+bool cWeaponCabinetDoor_IsA_825344A8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cWeaponCabinetDoor*>(pThis - 0x16C)->cWeaponCabinetDoor::IsA(testClass);
+}
+
+// retail 825344C0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWeaponCabinetDoor::RetClass
+const Fun_Runtime::cClass& cWeaponCabinetDoor_RetClass_825344C0(char* pThis)
+{
+    return reinterpret_cast<const cWeaponCabinetDoor*>(pThis - 0x16C)->cWeaponCabinetDoor::RetClass();
+}

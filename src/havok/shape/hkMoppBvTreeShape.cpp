@@ -39,3 +39,22 @@ void hkMoppBvTreeShape_QueryAabb_8295B8E0(char* pThis, const __vector4* pAabb, v
     vClamped[1] = XMVectorMin(vBounds[1], pAabb[1]);
     sub_829A9D98(vBounds, pMopp, vClamped, pOut);
 }
+
+extern char Vtbl_82047B34[];            // hkMoppBvTreeShape vtable (PROVISIONAL; slot 1 = PoolDeletingDtor_8295BCD8)
+extern void sub_8295B768(void* pThis);  // retail 8295B768 (base destructor body)
+
+// retail 8295B868 (PROVISIONAL name): destructor body; installs the vtable, releases the MOPP code object at +0x10
+// (reference count short at +6), then runs the base destructor body.
+void hkMoppBvTreeShape_DtorBody_8295B868(char* pThis)
+{
+    *(char**)pThis = Vtbl_82047B34;
+    char* pMopp = *(char**)(pThis + 0x10);
+    if (*(unsigned short*)(pMopp + 4) != 0)
+    {
+        short nRef = (short)(*(short*)(pMopp + 6) - 1);
+        *(short*)(pMopp + 6) = nRef;
+        if (nRef == 0)
+            ((void (*)(void*, int))(*(void***)pMopp)[0])(pMopp, 1);
+    }
+    sub_8295B768(pThis);
+}

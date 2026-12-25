@@ -8,7 +8,7 @@ extern char Glob_820E691C[];
 extern char Glob_820E5F38[];
 extern char Glob_820E68C0[];
 extern int g_n82DE44A8;      // instance counter
-extern void sub_82627528(void* pThis);
+extern void sub_82627528(void* pThis, int a, void* pB, int nZero); // base constructor
 extern void sub_82695370(void* pThis);
 extern void* sub_8263C6F8(void* pMem, void* pArg, int a);   // cIslandSetController ctor
 extern void* XUIFE_SingletonInstance_8232ED50();
@@ -24,7 +24,7 @@ void* XUIFE_S_M_cMap_Ctor_8263E700(int* pThis, void* pUnused, void* pArg)
     pThis[0x24] = (int)Glob_820E61E8;
     pThis[0x25] = 0;
     ++g_n82DE44A8;
-    sub_82627528(pThis);
+    sub_82627528(pThis, (int)pUnused, pArg, 0);
     pThis[0] = (int)Glob_820E691C;
     *(void**)((char*)pThis + *(int*)(pThis[1] + 4) + 4) = Glob_820E5F38;
     pThis[0x22] = (int)Glob_820E68C0;

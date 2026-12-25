@@ -138,3 +138,41 @@ cJammerGame::~cJammerGame()
     UnLinkMsg(iMsgPlayerDied);
     iMsgPlayerDied.~CEventId();
 }
+
+// retail 82390C60 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cJammerGame::IsA
+bool cJammerGame_IsA_82390C60(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cJammerGame*>(pThis - 0xCC)->cJammerGame::IsA(testClass);
+}
+
+// retail 82390C70 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cJammerGame::RetClass
+const Fun_Runtime::cClass& cJammerGame_RetClass_82390C70(char* pThis)
+{
+    return reinterpret_cast<const cJammerGame*>(pThis - 0xCC)->cJammerGame::RetClass();
+}
+
+extern void sub_8238D8F0(void* pThis, unsigned nFlags); // retail 8238D8F0 (cJammerGame scalar deleting destructor)
+
+// retail 82390B70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cJammerGame_Slot0_82390B70(char* pThis, unsigned nFlags)
+{
+    sub_8238D8F0(pThis - 0x18, nFlags);
+}
+
+// retail 82390BF8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cJammerGame_Slot0_82390BF8(char* pThis, unsigned nFlags)
+{
+    sub_8238D8F0(pThis - 0x20, nFlags);
+}
+
+// retail 82390C10 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cJammerGame_Slot0_82390C10(char* pThis, unsigned nFlags)
+{
+    sub_8238D8F0(pThis - 0x40, nFlags);
+}
+
+// retail 82390C58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cJammerGame_Slot0_82390C58(char* pThis, unsigned nFlags)
+{
+    sub_8238D8F0(pThis - 0x100, nFlags);
+}

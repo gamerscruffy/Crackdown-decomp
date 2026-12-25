@@ -609,3 +609,15 @@ unsigned char cScriptManager::RetMissionsEnabled()
 {
     return g_bUnknown82BA740E;
 }
+
+// retail 82564D38 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cScriptManager::IsA
+bool cScriptManager_IsA_82564D38(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cScriptManager*>(pThis - 0xCC)->cScriptManager::IsA(testClass);
+}
+
+// retail 82564D48 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cScriptManager::RetClass
+const Fun_Runtime::cClass& cScriptManager_RetClass_82564D48(char* pThis)
+{
+    return reinterpret_cast<const cScriptManager*>(pThis - 0xCC)->cScriptManager::RetClass();
+}

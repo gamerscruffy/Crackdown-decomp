@@ -46,3 +46,25 @@ void cChaseAgent_Slot14_82191098(char* pThis)
     typedef void (*tFn)(void*);
     (*(tFn**)pThis)[0x30 / 4](pThis);
 }
+
+// retail 821903C0: vtable 8207D550 slot 3 - folds a set of members (floats at +0x70/74/78/80/84/88/90, bytes +0x98..0x9B, int +0xC4) into the running double sum at +0x38 and advances the u16 counter at +0x4A by 12 (PROVISIONAL name; looks like a state checksum)
+void cChaseAgent_Slot3_821903C0(char* pThis)
+{
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    double dFlags = (double)(__int64)pThis[0x98 + 3] + (double)(__int64)pThis[0x98 + 2];
+    double dByte1 = (double)(__int64)pThis[0x99];
+    double dByte0 = (double)(__int64)pThis[0x98];
+    *pSum = *(float*)(pThis + 0x70) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(pThis + 0x74) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(pThis + 0x78) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(pThis + 0x80) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(pThis + 0x84) + *pSum;
+    *pCount = *pCount + 8; // 1 + 7 more steps folded below
+    double dRest = dFlags + dByte1 + dByte0 + (double)(__int64)*(int*)(pThis + 0xC4) + *(float*)(pThis + 0x90);
+    *pSum = (dRest + *(float*)(pThis + 0x88)) + *pSum;
+}

@@ -146,3 +146,11 @@ void cRollItGoalZone_Slot5_8238F260(char* pHandler, int* pMsg)
     if (*pMsg == g_831A4680)
         sub_8238F298(pHandler - 0x18);
 }
+
+extern void sub_8238F058(void* pThis, unsigned nFlags); // retail 8238F058 (cRollItGoalZone scalar deleting destructor)
+
+// retail 82390C08 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cRollItGoalZone_Slot0_82390C08(char* pThis, unsigned nFlags)
+{
+    sub_8238F058(pThis - 0x18, nFlags);
+}

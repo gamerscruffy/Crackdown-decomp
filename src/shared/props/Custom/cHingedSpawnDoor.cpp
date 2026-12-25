@@ -269,3 +269,14 @@ void* sub_82529790() // retail 82529790
     return &s_Desc;
 }
 
+// retail 8252DF98 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHingedSpawnDoor::RetClass
+const Fun_Runtime::cClass& cHingedSpawnDoor_RetClass_8252DF98(char* pThis)
+{
+    return reinterpret_cast<const cHingedSpawnDoor*>(pThis - 0x16C)->cHingedSpawnDoor::RetClass();
+}
+
+// retail 8252DFE8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHingedSpawnDoor::IsA
+bool cHingedSpawnDoor_IsA_8252DFE8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cHingedSpawnDoor*>(pThis - 0x16C)->cHingedSpawnDoor::IsA(testClass);
+}

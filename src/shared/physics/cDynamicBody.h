@@ -26,6 +26,7 @@ public:
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 8247FE10 (non-virtual here)
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 8247FF08 (non-virtual here)
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C62798 PROVISIONAL name. Declared only.
+    const cScriptTypeRegistration* Unknown82297800() const; // retail 82297800 PROVISIONAL name: returns &82E508C0
     float Unknown82297810() const; // retail 82297810 PROVISIONAL name: returns a float constant
     const char* RetName() const; // retail 82297820 (non-virtual here)
     int Unknown82297830() const; // retail 82297830 PROVISIONAL name: reads the int at +0x330

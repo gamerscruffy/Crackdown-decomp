@@ -9,6 +9,7 @@ class cFootstepSoundEvent : public cSoundEvent
 {
 public:
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    virtual unsigned int RetMaxQueuedEvents() const { return 200; } // +0x20 retail 821407A8 (no .pdata; identical bodies folded)
 
     // PROVISIONAL, declared only.
     static cScriptTypeRegistration ms_ScriptTypeRegistration;

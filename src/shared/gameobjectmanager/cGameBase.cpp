@@ -1034,3 +1034,11 @@ void cGameBase::TakeDamage() { Virtual_110(); }
 
 // retail 8239D6B0
 const sBodyTransform* cGameBase::RetTransform() const { return const_cast<cGameBase*>(this)->Virtual_150(); }
+
+// retail 821E0510 (PROVISIONAL name): true when the full health (times its multiplier) equals 0 or the current health is above 0.
+bool cGameBase::Unknown821E0510() const
+{
+    bool bNoMax = (m_fFullHealthMultiplier * m_fFullHealth == g_f820722DC);
+    bool bAlive = (m_fHealth > g_f820722DC);
+    return bAlive | bNoMax;
+}

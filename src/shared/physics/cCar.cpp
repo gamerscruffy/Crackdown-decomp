@@ -108,6 +108,38 @@ void cCar::HandleAttributes(const RWS::CAttributePacket& attr)
 extern bool sub_824C7210(void* pThis);
 extern void sub_824D6EB0(void* pThis);
 
+extern void sub_824D1570(void* pThis, void* pPrototype); // retail 824D1570 (cVehicle::InitFromPrototype)
+extern void sub_824E42F8(void* pBlock, int nArg, void* pOwner, void* pProfileData); // retail 824E42F8
+
+// retail 824C2978 (PROVISIONAL free-function form of cCar's InitFromPrototype override): narrows the prototype's rigid-body (+0x1F0) and
+// car-damage (+0x20C) profile names (wide strings, truncated to 255 chars), fetches both profiles, runs the vehicle base and inits the +0x1244 block.
+void sub_824C2978(void* pThisV, void* pPrototype)
+{
+    cCar* pThis = (cCar*)pThisV;
+    char* p = (char*)pThisV;
+    char aName[0x100];
+    {
+        char* pStr = *(char**)(p + 0x98) + 0x1F0;
+        const unsigned short* pWide = *(unsigned int*)(pStr + 0x18) >= 8 ? *(const unsigned short**)(pStr + 4) : (const unsigned short*)(pStr + 4);
+        int n = 0;
+        while (*pWide && n < 0xFF)
+            aName[n++] = (char)*pWide++;
+        aName[n] = 0;
+        pThis->ReceiveRigidBodyProfile(aName);
+    }
+    {
+        char* pStr = *(char**)(p + 0x98) + 0x20C;
+        const unsigned short* pWide = *(unsigned int*)(pStr + 0x18) >= 8 ? *(const unsigned short**)(pStr + 4) : (const unsigned short*)(pStr + 4);
+        int n = 0;
+        while (*pWide && n < 0xFF)
+            aName[n++] = (char)*pWide++;
+        aName[n] = 0;
+        pThis->ReceiveCarDamageProfile(aName);
+    }
+    sub_824D1570(pThisV, pPrototype);
+    sub_824E42F8(p + 0x1244, 0, pThisV, *(void**)(p + 0x11E0));
+}
+
 // retail 824C3828
 void cCar::ReceiveRigidBodyProfile(const char* pName)
 {
@@ -212,4 +244,16 @@ void sub_824C2CC0(char* pThis)
     for (int i = 0x62; i != 0; --i)
         *pDst++ = g_ll_82C430D8;
     sub_824C7270(pThis);
+}
+
+// retail 824F1E08 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCar::IsA
+bool cCar_IsA_824F1E08(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCar*>(pThis - 0x16C)->cCar::IsA(testClass);
+}
+
+// retail 824F1F68 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCar::RetClass
+const Fun_Runtime::cClass& cCar_RetClass_824F1F68(char* pThis)
+{
+    return reinterpret_cast<const cCar*>(pThis - 0x16C)->cCar::RetClass();
 }

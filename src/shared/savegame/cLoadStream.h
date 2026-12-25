@@ -31,7 +31,10 @@ public:
     bool ReadAndRetBool();                                  // retail 8254D048
     const char* ReadAndRetString();                         // retail 8254CEE0
 
-    bool m_bLoaded;                          // +0x1C
+    virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const; // +0x04 retail 8254D0B0
+    static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C635E0 PROVISIONAL name. Declared only.
+
+    bool m_bLoaded;                         // +0x1C
     unsigned int m_nBufferSize;              // +0x20
     unsigned char* m_pBuffer;                // +0x24
     unsigned int m_nNextChunk;               // +0x28 end of the current chunk

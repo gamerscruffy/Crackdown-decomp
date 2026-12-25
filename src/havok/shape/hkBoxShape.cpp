@@ -71,3 +71,16 @@ void hkBoxShape_CastRayWithCollector_82954FE0(char* pThis, void* pInput, hkBoxSh
         ((PFN_Hit)VT(pCollector)[0])(pCollector, pXform, &out.m_Normal);
     }
 }
+
+struct hkBoxShapeInfoOut
+{
+    int m_nType;   // +0
+    char m_bFlag;  // +4
+};
+
+// retail 829548C0 (PROVISIONAL name): reports shape type 8 with the flag byte set.
+void hkBoxShape_GetShapeInfo_829548C0(char* pThis, hkBoxShapeInfoOut* pOut)
+{
+    pOut->m_nType = 8;
+    pOut->m_bFlag = 1;
+}

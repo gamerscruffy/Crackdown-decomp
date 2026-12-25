@@ -696,7 +696,7 @@ extern void sub_82321728(void* pMgr, const void* pName, void* pCallback, int a, 
 extern void ConsoleCmd_togglepop(void*, wchar_t*);
 extern void ConsoleCmd_disablepop(void*, wchar_t*);
 extern void ConsoleCmd_enablepop(void*, wchar_t*);
-extern void sub_82299000();
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern void ConsoleCmd_clearpop(void*, wchar_t*);
 extern void ConsoleCmd_populate(void*, wchar_t*);
 extern void ConsoleCmd_setmaxenforcerchars(void*, wchar_t*);

@@ -200,3 +200,26 @@ void sub_8253AB78(void* pUnused, const wchar_t* pName, const wchar_t* pGroup, in
     }
     pMgr->Register_8253AAF8(pCache, pGroup, n);
 }
+
+extern char g_sz82C3E470[]; // retail 82C3E470 (first word = the "no class" id)
+
+// retail 8253B4A0: resolves the class a cache name refers to. The wide name is narrowed (127 chars max); names shorter than 4 chars give the
+// default entry, else the class is looked up from name+4 and, when that is the default and the name is longer than 9 chars, again from name+9.
+// The first argument (r3) is ignored.
+int* sub_8253B4A0(cResourceCacheManager* pMgr, const wchar_t* pName)
+{
+    char aName[0x80];
+    int n = 0;
+    while (pName[n] != 0 && n < 0x7F)
+    {
+        aName[n] = (char)pName[n];
+        ++n;
+    }
+    aName[n] = 0;
+    if (strlen(aName) < 4)
+        return (int*)g_sz82C3E470;
+    int* pClass = sub_8237D730(aName + 4);
+    if (strlen(aName) > 9 && *pClass == *(int*)g_sz82C3E470)
+        pClass = sub_8237D730(aName + 9);
+    return pClass;
+}

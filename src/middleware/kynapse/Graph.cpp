@@ -3,7 +3,7 @@
 // member; the class names are retail's strings. Graph and A* data.
 #include <stddef.h>
 
-extern "C" void* sub_82185520(size_t nSize); // Kynapse's allocator (retail 82185520)
+extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
 // Constructor 82A2EB18 (not decompiled yet).
 class CPathCostData
@@ -217,7 +217,83 @@ void Dtor_82A30F10(void* pThis)
     *(unsigned*)pThis = 0x8207CAEC;
 }
 
-extern "C" void sub_82A1AD58(void* pThis); // CGraphGeneratorBrainBase destructor body (retail 82A1AD58)
+extern "C" int* sub_82A1B338(); // retail 82A1B338 (returns the kynapse global block; +0x400 = element count)
+extern "C" int* sub_82A1B2C0(); // retail 82A1B2C0 (same block through a second accessor)
+
+// retail 82A1B948: CGraphGeneratorBrainBase constructor body (r4 stored at +0x14, r5 = descriptor whose +8 is a factory called for +0x18).
+void* sub_82A1B948(void* pThis, void* pOwner, void* pDesc)
+{
+    char* p = (char*)pThis;
+    *(void**)(p + 0x14) = pOwner;
+    *(unsigned*)p = 0x82053E40;
+    *(int*)(p + 8) = 0;
+    *(int*)(p + 0x10) = 0;
+    unsigned nCount = (unsigned)sub_82A1B338()[0x400 / 4];
+    if (nCount)
+    {
+        nCount = (unsigned)sub_82A1B338()[0x400 / 4];
+        *(void**)(p + 4) = sub_82185520(nCount > 0x3FFFFFFF ? (size_t)-1 : (size_t)(nCount << 2));
+    }
+    else
+        *(void**)(p + 4) = 0;
+    nCount = (unsigned)sub_82A1B2C0()[0x400 / 4];
+    if (nCount)
+    {
+        nCount = (unsigned)sub_82A1B2C0()[0x400 / 4];
+        *(void**)(p + 0xC) = sub_82185520(nCount > 0x3FFFFFFF ? (size_t)-1 : (size_t)(nCount << 2));
+    }
+    else
+        *(void**)(p + 0xC) = 0;
+    void* pFactory = *(void**)((char*)pDesc + 8);
+    if (!pFactory)
+        *(void**)(p + 0x18) = 0;
+    else
+        *(void**)(p + 0x18) = ((void* (*)())pFactory)();
+    return pThis;
+}
+
+// retail 82A1AD58: CGraphGeneratorBrainBase destructor body; deletes every object in the pointer arrays at +4 (count +8) and +0xC (count +0x10), frees the arrays, deletes the object at +0x18, then sets the root vtable.
+extern "C" void sub_82A1AD58(void* pThis)
+{
+    typedef void (*DtorFn)(void*, int);
+    char* p = (char*)pThis;
+    *(unsigned*)p = 0x82053E40;
+    if (*(int**)(p + 4))
+    {
+        for (int i = 0; i < *(int*)(p + 8); i++)
+        {
+            void* pObj = (*(void***)(p + 4))[i];
+            if (pObj)
+            {
+                if (pObj)
+                    (*(DtorFn**)pObj)[0](pObj, 1);
+                (*(void***)(p + 4))[i] = 0;
+            }
+        }
+        g_pKynapseFree(*(void**)(p + 4));
+    }
+    if (*(void**)(p + 0x18))
+    {
+        void* pObj = *(void**)(p + 0x18);
+        (*(DtorFn**)pObj)[0](pObj, 1);
+        *(void**)(p + 0x18) = 0;
+    }
+    if (*(int**)(p + 0xC))
+    {
+        for (int i = 0; i < *(int*)(p + 0x10); i++)
+        {
+            void* pObj = (*(void***)(p + 0xC))[i];
+            if (pObj)
+            {
+                if (pObj)
+                    (*(DtorFn**)pObj)[0](pObj, 1);
+                (*(void***)(p + 0xC))[i] = 0;
+            }
+        }
+        g_pKynapseFree(*(void**)(p + 0xC));
+    }
+    *(unsigned*)p = 0x8207CAEC;
+}
 
 // retail 82A31CC8 scalar deleting destructor (PROVISIONAL free-function form; vtable 82054850 is the one CGraphGeneratorBrain::Create stores)
 void* CGraphGeneratorBrain_DeletingDtor(void* pThis, unsigned nFlags)
@@ -227,4 +303,64 @@ void* CGraphGeneratorBrain_DeletingDtor(void* pThis, unsigned nFlags)
     if (nFlags & 1)
         g_pKynapseFree(pThis);
     return pThis;
+}
+
+// retail 82A0F7E8 (PROVISIONAL name): returns the class key (retail 82D1F4D8) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CPointMapper_GetClassKey_82A0F7E8()
+{
+    return (const void*)0x82D1F4D8;
+}
+
+// retail 82A23118 (PROVISIONAL name): returns the class key (retail 82D23EF4) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CFindNearestData_GetClassKey_82A23118()
+{
+    return (const void*)0x82D23EF4;
+}
+
+// retail 82A2E8E0 (PROVISIONAL name): returns the class key (retail 82D26E3C) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CGraphWrapper_GetClassKey_82A2E8E0()
+{
+    return (const void*)0x82D26E3C;
+}
+
+// retail 82A2EB90 (PROVISIONAL name): returns the class key (retail 82D27064) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CPathCostData_GetClassKey_82A2EB90()
+{
+    return (const void*)0x82D27064;
+}
+
+// retail 82A30338 (PROVISIONAL name): returns the class key (retail 82D2728C) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CAccessWaysData_GetClassKey_82A30338()
+{
+    return (const void*)0x82D2728C;
+}
+
+// retail 82A30F00 (PROVISIONAL name): returns the class key (retail 82D273A0) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CAstarData_GetClassKey_82A30F00()
+{
+    return (const void*)0x82D273A0;
+}
+
+// retail 82A31B78 (PROVISIONAL name): returns the class key (retail 82D274BC) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CGraphGeneratorBrain_GetClassKey_82A31B78()
+{
+    return (const void*)0x82D274BC;
+}
+
+// retail 82A32530 (PROVISIONAL name): returns the class key (retail 82D275E8) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CGraphGenData_GetClassKey_82A32530()
+{
+    return (const void*)0x82D275E8;
+}
+
+// retail 82A33318 (PROVISIONAL name): returns the class key (retail 82D28324) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CGraphGeneratorAgent_GetClassKey_82A33318()
+{
+    return (const void*)0x82D28324;
+}
+
+// retail 82A37FD0 (PROVISIONAL name): returns the class key (retail 82D28454) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CSeedPathObject_GetClassKey_82A37FD0()
+{
+    return (const void*)0x82D28454;
 }

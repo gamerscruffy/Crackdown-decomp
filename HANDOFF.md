@@ -1,9 +1,8 @@
-# HANDOFF (S210 wrap-up)
-Status: work/build_s210.txt green (no compile errors) = 17151 match / 6742 diff; functions.csv 15920 matched / 7150 functional / 17430 todo.
-Done S209-S210: ~700 functional via owner-evidenced passes (Havok viewers, AIE RetScriptTypeRegistration headers, cPlayer, zonemanager, vtable-scan Class_SlotN_ADDR free functions, particle nodes moved into ParticleNodeReaders.cpp).
-Recipes (work/): nbr2.py LO HI; s_vtscan3.py LO HI (vtable-slot scan, owner per vtable -> work/s_vt3c.txt); s3_ok.txt filtered rows; compile_one.py -> reg.py ADDR=Name (bare hex) -> ONE runbuild --all --update.
-Open: cVoAManager slots 82584FE0, 82583618 etc. (agent stopped mid-edit; check cVoAManager.cpp builds); 822A46C0, 8249F020, cTransformingCar 824B7A28/824EA2A0; 8258C018/8254C1B8 re-match.
-Open: arity/type conflicts to audit: sub_82981E40, sub_8213BD00, sub_8254C568 (float vs char*), 820722DC (0.0f vs 1.0f), g_n82DE2708, sub_824817B8; cZone posters (826A0B70 etc.) may belong in cZone.cpp.
-Open: ~1400 this-adjusting thunks deliberately unregistered; stray root files `-h` and `0x82084EC0` need user OK to delete.
-Next family: BLOCKED.md leftovers + unnamed-class slot families; Havok viewers and game windows 82130000-82600000 largely exhausted.
+# HANDOFF (S211 wrap-up)
+Status: work/build_s211.txt green = 17448 match / 7178 diff; functions.csv 16225 matched / 7702 functional / 16573 todo.
+Done S211: ~900 functional: ~270 this-adjusting thunks (work/_thk.py,_gen*.py,_apply.py), Lua names (77) + 27 name-only fills (work/nm.py), XUI class Register/Unregister/ObjectProc (XuiClassRegister.cpp), HUD element, kynapse class keys, sig audit (work/sigaudit.py; 213 hard conflicts, mostly parser noise/folds).
+Recipe: work/nbr2.py LO HI -> compile_one.py -> reg.py ADDR=Name (bare UPPERCASE hex, no CR) -> ONE runbuild --all --update.
+Open: Havok agent stopped mid-pass (src/havok non-hkbase; check it builds); 6 Lua-call thunks keep int decls (sub_823508F8 etc.); sub_82257E20/825AFEE8 arity; 823FAC28 extra li; AI_cStateMachine2_* in character/cBaseActionIF.cpp (no owner file).
+Open: stray root files `-h` and `0x82084EC0` need user OK to delete; provisional owners hkColor.cpp/hkStringPtr.cpp, kynapse GetClassKey category placement.
+Next family: Havok remaining todo (vtable owners), BLOCKED.md leftovers; game windows largely exhausted.
 Migrate-only files get no new functions (docs/MIGRATE_ONLY.txt).

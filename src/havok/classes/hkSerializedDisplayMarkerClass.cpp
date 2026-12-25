@@ -22,7 +22,7 @@ const hkClass hkSerializedDisplayMarkerClass(
 
 // PROVISIONAL name: static-init class registration for hkSerializedDisplayMarker (retail 82B4CD00)
 extern void sub_829DCA38(unsigned* pOut, int a);
-extern void sub_829DCB58();
+extern void sub_829DCB58(unsigned* pObj);
 extern unsigned g_HkClassReg_82D1C11C[3];
 void hkSerializedDisplayMarker_RegisterClass_82B4CD00()
 {
@@ -32,4 +32,11 @@ void hkSerializedDisplayMarker_RegisterClass_82B4CD00()
     g_HkClassReg_82D1C11C[0] = (unsigned)"hkSerializedDisplayMarker";
     g_HkClassReg_82D1C11C[1] = (unsigned)sub_829DCB58;
     g_HkClassReg_82D1C11C[2] = nHash;
+}
+
+// retail 829DCB58 (PROVISIONAL name): class-registration destroy callback - deletes the object through its scalar-deleting destructor (829DCA38) when non-null
+void sub_829DCB58(unsigned* pObj)
+{
+    if (pObj)
+        sub_829DCA38(pObj, 1);
 }

@@ -293,3 +293,54 @@ bool cCallBackManager_Tick_825930A0(char* pThis)
     }
     return *(short*)(pThis + 0xE) > -1;
 }
+
+// Shared by the two serializer-checksum slots below: folds one value into the running double sum at +0x38 and bumps the u16 counter at +0x4A (of the sub-record at +0x10 of the checksum object).
+extern double g_d820ED510; // retail 820ED510 (1.0)
+
+// retail 82592E00 (PROVISIONAL name; vtable 820D31FC slot 1): folds two presence flags (+4/+8) and the u16 +0x10, s16 +0x12, u8 +0x14 into the checksum object's running sum.
+void cCallBackManager_Slot1_82592E00(char* pThis, char* pChecksum)
+{
+    char* pRec = pChecksum + 0x10;
+    double* pSum = (double*)(pRec + 0x38);
+    unsigned short* pCount = (unsigned short*)(pRec + 0x4A);
+    if (*(int*)(pThis + 4) != 0)
+    {
+        *pSum = *pSum + g_d820ED510;
+        *pCount = *pCount + 1;
+    }
+    if (*(int*)(pThis + 8) != 0)
+    {
+        *pSum = *pSum + g_d820ED510;
+        *pCount = *pCount + 1;
+    }
+    *pCount = *pCount + 1;
+    *pSum = (float)(int)*(unsigned short*)(pThis + 0x10) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (float)(int)*(short*)(pThis + 0x12) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (float)(int)*(unsigned char*)(pThis + 0x14) + *pSum;
+}
+
+// retail 82592FB0 (PROVISIONAL name; vtable 820D3214 slot 1): same fold as slot 1 of 820D31FC, over the u16 +0xC, s16 +0xE and u8 +0x10.
+void cCallBackManager_Slot1_82592FB0(char* pThis, char* pChecksum)
+{
+    char* pRec = pChecksum + 0x10;
+    double* pSum = (double*)(pRec + 0x38);
+    unsigned short* pCount = (unsigned short*)(pRec + 0x4A);
+    if (*(int*)(pThis + 4) != 0)
+    {
+        *pSum = *pSum + g_d820ED510;
+        *pCount = *pCount + 1;
+    }
+    if (*(int*)(pThis + 8) != 0)
+    {
+        *pSum = *pSum + g_d820ED510;
+        *pCount = *pCount + 1;
+    }
+    *pCount = *pCount + 1;
+    *pSum = (float)(int)*(unsigned short*)(pThis + 0xC) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (float)(int)*(short*)(pThis + 0xE) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (float)(int)*(unsigned char*)(pThis + 0x10) + *pSum;
+}

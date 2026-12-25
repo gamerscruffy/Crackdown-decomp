@@ -105,3 +105,27 @@ void hkListShape_Accept_829572E0(char* pThis, char* pVisitor)
     }
     ((void (*)(void*))(*(void***)pVisitor)[5])(pVisitor);
 }
+
+// retail 829573C8 (PROVISIONAL name): loaded-object constructor; does nothing for null, otherwise sets the reference count (+6) to 1 and installs the vtable.
+void hkListShape_FinishLoad_829573C8(char* pThis)
+{
+    if (pThis == 0)
+        return;
+    *(short*)(pThis + 6) = 1;
+    *(char**)pThis = Vtbl_82047704;
+}
+
+// retail 829571A8 (PROVISIONAL name): returns the child count at +0x14.
+int hkListShape_RetChildCount_829571A8(char* pThis)
+{
+    return *(int*)(pThis + 0x14);
+}
+
+// retail 829571B0 (PROVISIONAL name): next shape key; -1 once the child count (+0x14) is reached.
+int hkListShape_NextKey_829571B0(char* pThis, int nKey)
+{
+    int nNext = nKey + 1;
+    if (nNext < *(int*)(pThis + 0x14))
+        return nNext;
+    return -1;
+}

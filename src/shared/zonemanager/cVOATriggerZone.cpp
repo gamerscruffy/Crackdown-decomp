@@ -419,3 +419,17 @@ void cVOATriggerZone::Unknown826A2590(cGameBase* pEntity, bool bEntered)
         sub_82140A40(pMgr, pEvt);
     }
 }
+
+// retail 824EA508 (PROVISIONAL name; vtable 820E7F18 slot 17): if pObj's sub-object at +0x34 is a 83098230 class instance, takes its float from virtual 0x19C and its record from virtual 0xB8 and forwards both to 824E8E60 on the member at +0x20; returns 0 otherwise.
+extern Fun_Runtime::cClass* g_pClass_cDynamicBody; // retail 83098230 (cDynamicBody.cpp; class pointer)
+extern int sub_824E8E60(char* pDest, char* pRecord, float fValue); // retail 824E8E60
+int cVOATriggerZone_Slot17_824EA508(char* pThis, char* pObj)
+{
+    char* pSub = pObj + 0x34;
+    if (!((char (*)(char*, int))(*(void***)pSub)[1])(pSub, (int)g_pClass_cDynamicBody))
+        return 0;
+    float fValue = ((float (*)(char*))(*(void***)pObj)[0x19C / 4])(pObj);
+    float aBuf[4];
+    char* pRecord = ((char* (*)(float*, char*))(*(void***)pObj)[0xB8 / 4])(aBuf, pObj);
+    return sub_824E8E60(pThis + 0x20, pRecord, fValue);
+}

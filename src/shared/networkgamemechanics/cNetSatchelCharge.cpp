@@ -156,3 +156,11 @@ void cNetSatchelCharge_Reset_82479610(char* pThis)
     pThis[0x22] = 1;
     pThis[0x1A9] = 0;
 }
+
+extern int g_nSessionFailed_82C62588; // DAT_82C62588
+
+// 82479420 - PROVISIONAL name: returns the global status code 82C62588 through the out pointer.
+void cNetSatchelCharge_RetStatus_82479420(int* pOut)
+{
+    *pOut = g_nSessionFailed_82C62588;
+}

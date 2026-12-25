@@ -6,6 +6,7 @@
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
 #include "cGenCharProfileGlobals.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "core/cBlockAllocator.h"
 #include <string.h>
 
 class cGenCharProfile : public cNonGameBase
@@ -846,4 +847,15 @@ bool cGenCharProfile::IsA(const Fun_Runtime::cClass& testClass) const
 const char* cGenCharProfile::RetName() const
 {
     return "cGenCharProfile";
+}
+
+extern char Vtbl_82075178[]; // retail 82075178
+
+// retail 8213E470 (PROVISIONAL name; cGenCharProfile vtable slot 6): resets the vtable pointer and, when bit 0 of the flags is set, frees the block through the global allocator (id 8, type 0x1C).
+char* cGenCharProfile_Slot6_8213E470(char* pThis, unsigned int nFlags)
+{
+    *(char**)pThis = Vtbl_82075178;
+    if (nFlags & 1)
+        g_pBlockAllocator_82D1AEE8->Free(pThis, 8, 0x1C);
+    return pThis;
 }

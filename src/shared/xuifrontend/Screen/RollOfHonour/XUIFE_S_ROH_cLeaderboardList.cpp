@@ -47,9 +47,23 @@ void XUIFE_S_ROH_cLeaderboardList_Rebuild_82646C60(char* pThis, int nIndex)
 
 extern int sub_826243F8(int hObj);                             // retail 826243F8 (selected tab)
 extern int sub_82624300(int hObj);                             // retail 82624300 (tab count)
-extern int sub_82646520(int nTab);                             // retail 82646520 (tab -> list index)
 extern int Linear_826FAAF8(int hObj, int nValue);
 extern void sub_826474C0(char* pThis);
+
+// retail 82646520 (tab -> list index): 1->1, 2->2, 3->0, 4->4, 5->3, 6->5, anything else 0 (jump table)
+int sub_82646520(int nTab)
+{
+    switch (nTab)
+    {
+    case 1: return 1;
+    case 2: return 2;
+    case 3: return 0;
+    case 4: return 4;
+    case 5: return 3;
+    case 6: return 5;
+    }
+    return 0;
+}
 
 // retail 82646E30: PROVISIONAL name; (called from the screen constructor 82646590) one-shot (guard byte +0x88) tab refresh: stores the
 // selected tab's list index at +0x90, sets each nav button (array at +0x124) on/off by comparing against the selection, then rebuilds

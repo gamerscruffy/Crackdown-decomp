@@ -202,3 +202,15 @@ int cHWGrenadeProjectile::HasExploded()
     typedef int (*pfn)(void*);
     return (*reinterpret_cast<pfn*>(*reinterpret_cast<char**>(this) + 0x4A4))(this);
 }
+
+// retail 8236B878 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHWGrenadeProjectile::IsA
+bool cHWGrenadeProjectile_IsA_8236B878(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cHWGrenadeProjectile*>(pThis - 0x16C)->cHWGrenadeProjectile::IsA(testClass);
+}
+
+// retail 8236BA50 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHWGrenadeProjectile::RetClass
+const Fun_Runtime::cClass& cHWGrenadeProjectile_RetClass_8236BA50(char* pThis)
+{
+    return reinterpret_cast<const cHWGrenadeProjectile*>(pThis - 0x16C)->cHWGrenadeProjectile::RetClass();
+}

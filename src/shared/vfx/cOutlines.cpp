@@ -62,8 +62,46 @@ bool cOutlines::IsA(const Fun_Runtime::cClass& testClass) const
 extern int sub_827102D0(void* pHandler, unsigned int nEvent, int nPriority); // event registration
 extern void* sub_82381650(unsigned int nSize, unsigned int nType, const char* pFile, unsigned int nLine); // operator_new
 extern void sub_825AFEE8(void* pObj, int nId); // outline pass object init
-extern unsigned int sub_8259F130(int n); // screen width
-extern unsigned int sub_8259F190(int n); // screen height
+extern unsigned int g_anModeRectCount_8206F2F0[]; // retail 8206F2F0: rect count per mode
+extern unsigned int g_aModeRects_82BA7028[];      // retail 82BA7028: 0x20 bytes per mode, 0x10-byte rects {x0, y0, x1, y1}
+
+// retail 8259F130 (PROVISIONAL name; static helper next to cOutlines::RetClass): the widest rect (x1 - x0) of display mode n, 0 when it has none.
+unsigned int sub_8259F130(int n)
+{
+    unsigned int nCount = g_anModeRectCount_8206F2F0[n];
+    unsigned int nBest = 0;
+    if (nCount == 0)
+        return 0;
+    const unsigned int* pRect = g_aModeRects_82BA7028 + n * 8;
+    do
+    {
+        unsigned int nW = pRect[2] - pRect[0];
+        if (!(nBest > nW))
+            nBest = nW;
+        pRect += 4;
+        --nCount;
+    } while (nCount != 0);
+    return nBest;
+}
+
+// retail 8259F190 (PROVISIONAL name): the tallest rect (y1 - y0) of display mode n, 0 when it has none.
+unsigned int sub_8259F190(int n)
+{
+    unsigned int nCount = g_anModeRectCount_8206F2F0[n];
+    unsigned int nBest = 0;
+    if (nCount == 0)
+        return 0;
+    const unsigned int* pRect = g_aModeRects_82BA7028 + n * 8;
+    do
+    {
+        unsigned int nH = pRect[3] - pRect[1];
+        if (!(nBest > nH))
+            nBest = nH;
+        pRect += 4;
+        --nCount;
+    } while (nCount != 0);
+    return nBest;
+}
 extern void sub_826A6918(); // GameRenderer::StopRenderThread
 extern void sub_826A69D0(); // GameRenderer::StartRenderThread
 extern void sub_825B4448(); // cSkybox.cpp helper

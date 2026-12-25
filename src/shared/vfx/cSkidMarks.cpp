@@ -259,4 +259,16 @@ unsigned int cSkidMarks::GetTextureID(const char* name)
     return -1;
 }
 
+// retail 82601008 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cSkidMarks::IsA
+bool cSkidMarks_IsA_82601008(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSkidMarks*>(pThis - 0xCC)->cSkidMarks::IsA(testClass);
+}
+
+// retail 82601098 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cSkidMarks::RetClass
+const Fun_Runtime::cClass& cSkidMarks_RetClass_82601098(char* pThis)
+{
+    return reinterpret_cast<const cSkidMarks*>(pThis - 0xCC)->cSkidMarks::RetClass();
+}
+
 } // namespace VFX

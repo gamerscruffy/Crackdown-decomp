@@ -13,7 +13,7 @@ extern char g_b82DE44F2;                 // retail 82DE44F2
 extern char g_b82BA6426;                 // retail 82BA6426
 extern void sub_8261AF98(void* pThis, int a);
 extern void sub_8261B0D8(void* pThis, int a);
-extern void sub_827438A0(__int64* pOut);
+extern int sub_827438A0(long long* pCounter); // retail 827438A0: stores timebase, returns 1
 extern void* XUIFE_SingletonInstance_82692260();
 extern void* sub_82695410(void* pSingleton, HXUIOBJ hChild);
 extern void sub_8269B298(float fValue, void* pThis);

@@ -20,7 +20,8 @@ void sub_821991D0(int pThis)
     p[0x9A] = 1;
 }
 
-extern void* g_pClass_cAiPlayer;                // retail 82DEC6BC (cAiPlayer class descriptor)
+namespace Fun_Runtime { class cClass; }
+extern Fun_Runtime::cClass* g_pClass_cAiPlayer;              // retail 82DEC6BC (cAiPlayer class descriptor)
 typedef char (*VFuncIsKindOf)(void* pThis, void* pClass);
 
 // retail 82196F40 - PROVISIONAL name: pedestrian wander agent state reset.
@@ -397,6 +398,44 @@ void* cPedestrianWanderAgent_Slot3_82185E80()
 }
 
 
+extern float g_f820722CC;         // retail 820722CC (1.0f)
+extern float g_aVec_82D224A8[3];  // retail 82D224A8 (default direction)
+
+extern char* g_pKynapseTimer_82D1FF2C;  // retail 82D1FF2C (float at +0xC = radius/time step)
+
+// retail 82185D40 - PROVISIONAL name: copies the vec3 *pPos to *pOutPos; when the squared distance from the object position (+0x30) to it is below the squared radius (float at 82D1FF2C+0xC, or 820722DC when unset) sets *pOutFlag = 1. Returns 0.
+int cPedestrianWanderAgent_CheckInRange_82185D40(void* pThis, char* pObj, const float* pPos, int nUnused, unsigned char* pOutFlag, float* pOutPos)
+{
+    pOutPos[0] = pPos[0];
+    pOutPos[1] = pPos[1];
+    pOutPos[2] = pPos[2];
+    float fDx = *(float*)(pObj + 0x30) - pOutPos[0];
+    float fDy = *(float*)(pObj + 0x34) - pOutPos[1];
+    float fDz = *(float*)(pObj + 0x38) - pPos[2];
+    float fRadius = (g_pKynapseTimer_82D1FF2C != 0) ? *(float*)(g_pKynapseTimer_82D1FF2C + 0xC) : Glob_820722DC;
+    if (fDx * fDx + fDz * fDz + fDy * fDy >= fRadius * fRadius)
+        return 0;
+    *pOutFlag = 1;
+    return 0;
+}
+
+// retail 82185DC0 - PROVISIONAL name: writes the normalized vec3 *pIn to *pOut, or the default vec at 82D224A8 when its length equals the float at 820722DC (zero).
+void cPedestrianWanderAgent_NormalizeVec_82185DC0(float* pOut, const float* pIn)
+{
+    float fLen = sqrtf(pIn[0] * pIn[0] + pIn[1] * pIn[1] + pIn[2] * pIn[2]);
+    if (fLen == Glob_820722DC)
+    {
+        pOut[0] = g_aVec_82D224A8[0];
+        pOut[1] = g_aVec_82D224A8[1];
+        pOut[2] = g_aVec_82D224A8[2];
+        return;
+    }
+    float fInv = g_f820722CC / fLen;
+    pOut[0] = fInv * pIn[0];
+    pOut[1] = fInv * pIn[1];
+    pOut[2] = fInv * pIn[2];
+}
+
 // retail 82185E40: vtable 8207CB08 slot 1 - writes the distance between the two vec3s (at +4 of each) to *pOut and returns true (PROVISIONAL name)
 int cPedestrianWanderAgent_Slot1_82185E40(void* pThis, void* pUnused, const float* pA, const float* pB, float* pOut)
 {
@@ -405,4 +444,24 @@ int cPedestrianWanderAgent_Slot1_82185E40(void* pThis, void* pUnused, const floa
     float fDz = pA[3] - pB[3];
     *pOut = sqrtf(fDx * fDx + fDy * fDy + fDz * fDz);
     return 1;
+}
+
+// retail 821970B0 (PROVISIONAL name; vtable 8207DED8 slot 9): resets the move agent; when the owner character (+0x58 -> +0xC0) is a cAiPlayer, flags its linked object's +0x1430+0x4A0 byte (bits 3 set, 4 clear) and clears +0xA80; then re-applies the stored movement speed (+0x160) if the flag at +0x15B is set and the speed differs from the default.
+#include "ai/cCharacterEntityIF.h"
+extern void AI_cMoveAgent_Reset_82190820(char* pThis); // retail 82190820
+void cPedestrianWanderAgent_Slot9_821970B0(char* pThis)
+{
+    AI_cMoveAgent_Reset_82190820(pThis);
+    char* pChar = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pSub = pChar + 0x34;
+    if (((char (*)(char*, void*))(*(void***)pSub)[1])(pSub, g_pClass_cAiPlayer))
+    {
+        char* pLinked = *(char**)(pChar + 0x124);
+        pLinked = pLinked ? pLinked - 0x20 : 0;
+        pLinked += 0x1430;
+        pLinked[0x4A0] = (pLinked[0x4A0] & 0xE7) | 0x8;
+        pChar[0xA80] = 0;
+    }
+    if (pThis[0x15B] != 0 && *(float*)(pThis + 0x160) != Glob_820722DC)
+        ((cCharacterEntityIF*)*(char**)(*(char**)(pThis + 0x58) + 0xC0))->SetMovementSpeed(*(float*)(pThis + 0x160));
 }

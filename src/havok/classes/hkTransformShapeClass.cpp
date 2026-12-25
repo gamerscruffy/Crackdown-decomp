@@ -22,7 +22,7 @@ const hkClass hkTransformShapeClass(
 
 // PROVISIONAL name: static-init class registration for hkTransformShape (retail 82B48F78)
 extern void sub_8295E1A0(unsigned* pOut, int a);
-extern void sub_8295E288();
+extern void sub_8295E288(unsigned* pObj);
 extern unsigned g_HkClassReg_82D1AFE8[3];
 void hkTransformShape_RegisterClass_82B48F78()
 {
@@ -32,4 +32,11 @@ void hkTransformShape_RegisterClass_82B48F78()
     g_HkClassReg_82D1AFE8[0] = (unsigned)"hkTransformShape";
     g_HkClassReg_82D1AFE8[1] = (unsigned)sub_8295E288;
     g_HkClassReg_82D1AFE8[2] = nHash;
+}
+
+// retail 8295E288 (PROVISIONAL name): class-registration destroy callback - deletes the object through its scalar-deleting destructor (8295E1A0) when non-null
+void sub_8295E288(unsigned* pObj)
+{
+    if (pObj)
+        sub_8295E1A0(pObj, 1);
 }

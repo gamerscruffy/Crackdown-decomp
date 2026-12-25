@@ -129,3 +129,17 @@ void sub_8265DD88()
     pIt = *(char**)(RetCharacterModels() + 4);
     *(int*)(pPref + 0xA0) = *(int*)pIt;
 }
+
+// retail 82434A70 (PROVISIONAL name; vtable 820ACA58 slot 19): tags the value descriptor as type 1 and copies the int at this-4.
+void XUIFE_S_MM_cGameOptionsStore_Slot19_82434A70(char* pThis, char* pOut)
+{
+    pOut[0] = 1;
+    *(int*)(pOut + 8) = *(int*)(pThis - 4);
+}
+
+// retail 82434B70 (PROVISIONAL name; vtable 820ACA58 slot 24): tags the value descriptor as type 2 and copies the 64-bit value at this-8.
+void XUIFE_S_MM_cGameOptionsStore_Slot24_82434B70(char* pThis, char* pOut)
+{
+    pOut[0] = 2;
+    *(__int64*)(pOut + 8) = *(__int64*)(pThis - 8);
+}

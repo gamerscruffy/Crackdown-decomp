@@ -1333,3 +1333,253 @@ void HUD_cElement_Slot29_823E29A0(char* pThis)
     pThis[0xC] = 0;
     *(float*)(pThis + 0xE10) = g_82C432B0[0x14 / 4];
 }
+
+// retail 823D1310 (PROVISIONAL name): writes the (+0x48, +0x7C) integer pair of the source as two floats, or 0.0f/0.0f if +0x44 is null.
+extern float g_f820722DC;
+void HUD_cElement_GetIntPairAsFloats_823D1310(float* pOut, char* pSrc)
+{
+    if (*(int*)(pSrc + 0x44) == 0)
+    {
+        pOut[0] = g_f820722DC;
+        pOut[1] = g_f820722DC;
+        return;
+    }
+    pOut[0] = (float)*(int*)(pSrc + 0x48);
+    pOut[1] = (float)*(int*)(pSrc + 0x7C);
+}
+
+// retail 823D1378 (PROVISIONAL name; tail call): releases the image resources of the element's image at +0x64.
+extern void HUDImage_ReleaseResources_823D1838(void* pThis);
+void HUD_cElement_ReleaseImage_823D1378(char* pThis)
+{
+    HUDImage_ReleaseResources_823D1838(*(void**)(pThis + 0x64));
+}
+
+// retail 823D1368 (PROVISIONAL name; vtable 820A7CD4 slot 5): clears the global at 82DE2804.
+extern int g_82DE2804; // retail 82DE2804
+void HUD_cElement_Slot5_823D1368(char* pThis)
+{
+    g_82DE2804 = 0;
+}
+
+// retail 823D2478 / 823D2AC8 / 823D2B48 (PROVISIONAL names): slots returning the address of a global shutdown routine.
+extern int ShutdownGlobal_823D2408(int nArg);
+extern int ShutdownGlobal_823D2A58(int nArg);
+extern int ShutdownGlobal_823D2AD8(int nArg);
+
+void* HUD_cElement_Slot13_823D2478(char* pThis)
+{
+    return (void*)ShutdownGlobal_823D2408;
+}
+
+// retail 823D2538 (PROVISIONAL name): sets up band n (stride 0x18 from +0xEC): enabled flag, lo clamped to the epsilon at 820722D0,
+// hi, and a 3-float colour copied from pVec.
+extern float g_f820722D0;
+extern float g_f820722CC;
+void HUD_cElement_SetBand_823D2538(char* pThis, int n, float fLo, float fHi, const float* pVec)
+{
+    char* pBand = pThis + n * 0x18;
+    float* pLo = (float*)(pThis + (n + 10) * 0x18);
+    *(char*)(pBand + 0xEC) = 1;
+    *pLo = fLo;
+    if (fLo < g_f820722D0)
+        *pLo = g_f820722D0;
+    *(float*)(pBand + 0xF4) = fHi;
+    *(float*)(pBand + 0xF8) = pVec[0];
+    *(float*)(pBand + 0xFC) = pVec[1];
+    *(float*)(pBand + 0x100) = pVec[2];
+}
+
+void* HUD_cElement_Slot13_823D2AC8(char* pThis)
+{
+    return (void*)ShutdownGlobal_823D2A58;
+}
+
+void* HUD_cElement_Slot25_823D2B48(char* pThis)
+{
+    return (void*)ShutdownGlobal_823D2AD8;
+}
+
+// retail 823D2B58 (PROVISIONAL name): constructor of the HUD element class with vtable 820A7D94 (slots 13/25 at 823D2AC8/823D2B48).
+extern char Vtbl_820A7D94[];
+extern void* HUD_cDynamicImage_GetInstance();
+char* HUD_cElement_Construct_823D2B58(char* pThis)
+{
+    void* pImage = HUD_cDynamicImage_GetInstance();
+    float fZero = g_f820722DC;
+    float fOne = g_f820722CC;
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    *(char*)(pThis + 0x0C) = 1;
+    *(float*)(pThis + 0x04) = fZero;
+    *(float*)(pThis + 0x08) = fZero;
+    *(char*)(pThis + 0x28) = 0;
+    *(float*)(pThis + 0x10) = fOne;
+    *(char*)(pThis + 0x38) = 0;
+    *(float*)(pThis + 0x14) = fZero;
+    *(float*)(pThis + 0x34) = fZero;
+    *(int*)(pThis + 0x44) = 0;
+    *(void**)(pThis + 0x64) = pImage;
+    *(int*)(pThis + 0x7C) = 0;
+    *(char*)(pThis + 0x68) = 0;
+    *(char**)pThis = Vtbl_820A7D94;
+    *(int*)(pThis + 0x108) = 0;
+    return pThis;
+}
+
+// retail 823D36F0 (PROVISIONAL name; vtable 820A7E54 slot 26): copies four 4-float runs from +0x68..+0xA4 into the device
+// constant block (+0x700, +0x710, +0x720, +0x1700) and sets the dirty bit 63 of each of the four 64-bit masks.
+extern char g_Device_82D07F98[];
+void HUD_cElement_Slot26_823D36F0(char* pThis)
+{
+    char* pDev = *(char**)(g_Device_82D07F98 + 4);
+    *(float*)(pDev + 0x700) = *(float*)(pThis + 0x68);
+    *(float*)(pDev + 0x704) = *(float*)(pThis + 0x6C);
+    *(float*)(pDev + 0x708) = *(float*)(pThis + 0x70);
+    *(float*)(pDev + 0x70C) = *(float*)(pThis + 0x74);
+    *(unsigned long long*)(pDev + 0) |= 0x8000000000000000ULL;
+    pDev = *(char**)(g_Device_82D07F98 + 4);
+    *(float*)(pDev + 0x710) = *(float*)(pThis + 0x78);
+    *(float*)(pDev + 0x714) = *(float*)(pThis + 0x7C);
+    *(float*)(pDev + 0x718) = *(float*)(pThis + 0x80);
+    *(float*)(pDev + 0x71C) = *(float*)(pThis + 0x84);
+    *(unsigned long long*)(pDev + 0) |= 0x8000000000000000ULL;
+    pDev = *(char**)(g_Device_82D07F98 + 4);
+    *(float*)(pDev + 0x720) = *(float*)(pThis + 0x88);
+    *(float*)(pDev + 0x724) = *(float*)(pThis + 0x8C);
+    *(float*)(pDev + 0x728) = *(float*)(pThis + 0x90);
+    *(float*)(pDev + 0x72C) = *(float*)(pThis + 0x94);
+    *(unsigned long long*)(pDev + 0) |= 0x8000000000000000ULL;
+    pDev = *(char**)(g_Device_82D07F98 + 4);
+    *(float*)(pDev + 0x1700) = *(float*)(pThis + 0x98);
+    *(float*)(pDev + 0x1704) = *(float*)(pThis + 0x9C);
+    *(float*)(pDev + 0x1708) = *(float*)(pThis + 0xA0);
+    *(float*)(pDev + 0x170C) = *(float*)(pThis + 0xA4);
+    *(unsigned long long*)(pDev + 8) |= 0x8000000000000000ULL;
+}
+
+// ---- scalar deleting destructors of HUD element classes (PROVISIONAL names; vtable 820A7B4C base chain) ----
+// Evidence: s_vt3c vtable-slot scan lists HUD_cElement.cpp as the only owner (vtables 820A7B70/820A7CD4/820A7D64/820A7E54/820A80BC/820A827C/820A82D0).
+extern void sub_821FF1D0(void* pVector);          // retail 821FF1D0 (cVector dtor)
+extern void DtorBodyVT7BD8(unsigned* p);          // retail 82404800
+extern int LinearHelper_823D57E0(int);            // retail 823D57E0
+extern int Linear_823D6A58(int p0);               // retail 823D6A58
+extern char Vtbl_820A7BDC[];                      // retail 820A7BDC
+
+// retail 823D0350
+char* HUD_cElement_DeletingDtor_823D0350(char* pThis, unsigned nFlags)
+{
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823DE3C8
+char* HUD_cElement_DeletingDtor_823DE3C8(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x1A0;
+    *(char**)pSub = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    pSub = pThis + 0x180;
+    *(char**)pSub = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    pSub = pThis + 0x160;
+    *(char**)pSub = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    LinearHelper_823D57E0((int)(pThis + 0xA8));
+    Dtor_82403E00(pThis + 0xA0);
+    Dtor_82403E00(pThis + 0x98);
+    pSub = pThis + 0x68;
+    *(char**)pSub = Vtbl_820A7BDC;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x24));
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x1C));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    Linear_823D6A58((int)(pThis + 0x30));
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823DFFB0
+char* HUD_cElement_DeletingDtor_823DFFB0(char* pThis, unsigned nFlags)
+{
+    LinearHelper_823D57E0((int)(pThis + 0xC0));
+    Dtor_82403E00(pThis + 0xB8);
+    Dtor_82403E00(pThis + 0xB0);
+    char* pSub = pThis + 0x90;
+    *(char**)pSub = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    pSub = pThis + 0x60;
+    *(char**)pSub = Vtbl_820A7BDC;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x24));
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x1C));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    Linear_823D6A58((int)(pThis + 0x28));
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823E0718
+char* HUD_cElement_DeletingDtor_823E0718(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x1AC;
+    *(char**)pSub = Vtbl_820A7B4C;
+    sub_821FF1D0(pSub + 0x18);
+    pSub = pThis + 0x48;
+    *(char**)pSub = Vtbl_820A7B4C;
+    sub_821FF1D0(pSub + 0x18);
+    pSub = pThis + 0x28;
+    *(char**)pSub = Vtbl_820A7BC8;
+    DtorBodyVT7BD8((unsigned*)(pSub + 0x18));
+    HUDElementBase_Term_823D6078((sHUDElementBase*)pSub);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823E80A8
+char* HUD_cElement_DeletingDtor_823E80A8(char* pThis, unsigned nFlags)
+{
+    char* pSub = pThis + 0x3C;
+    *(char**)pSub = Vtbl_820A7B4C;
+    sub_821FF1D0(pSub + 0x18);
+    char* pVec = pThis + 0x2C;
+    if (*(void**)(pVec + 4) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(*(void**)(pVec + 4), Fun_Runtime::eMemCtorType_None);
+        block.Deallocate();
+    }
+    *(int*)(pVec + 4) = 0;
+    *(int*)(pVec + 8) = 0;
+    *(int*)(pVec + 0xC) = 0;
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}
+
+// retail 823E8470
+char* HUD_cElement_DeletingDtor_823E8470(char* pThis, unsigned nFlags)
+{
+    LinearHelper_823D57E0((int)(pThis + 0x30));
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if ((nFlags & 1) && pThis)
+        operator delete(pThis);
+    return pThis;
+}

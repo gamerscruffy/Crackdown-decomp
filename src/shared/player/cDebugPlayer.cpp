@@ -438,3 +438,23 @@ const char* cDebugPlayer::RetName() const
 {
     return "cDebugPlayer";
 }
+
+extern void sub_82504C18(void* pThis, unsigned nFlags); // retail 82504C18 (cDebugPlayer scalar deleting destructor)
+
+// retail 8250F0A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cDebugPlayer_Slot0_8250F0A0(char* pThis, unsigned nFlags)
+{
+    sub_82504C18(pThis - 0x18, nFlags);
+}
+
+// retail 8250F0C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cDebugPlayer_Slot0_8250F0C0(char* pThis, unsigned nFlags)
+{
+    sub_82504C18(pThis - 0x20, nFlags);
+}
+
+// retail 8250F0C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cDebugPlayer_Slot0_8250F0C8(char* pThis, unsigned nFlags)
+{
+    sub_82504C18(pThis - 0x40, nFlags);
+}

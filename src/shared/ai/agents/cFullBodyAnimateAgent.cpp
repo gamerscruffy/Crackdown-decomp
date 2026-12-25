@@ -17,3 +17,29 @@ void AI_cFullBodyAnimateAgent_Stop_8218FA10(char* pThis)
     *pByte = (*pByte & 0x1F) | 0x20;
     pEntity[0xA81] = 0;
 }
+
+extern void* sub_82140960(void* pPool, int nSize);      // cAIEvent pool allocate
+extern void sub_82140A40(void* pMgr, void* pEvent);     // cAIEventManager::Post
+extern void sub_8218A660(void* pEvent, void* pSubject, int bFlag); // cAnimationFinishedEvent ctor
+extern char g_AIEventPool_82BACF90[];
+extern char* g_pAIEventMgr_82DE23A4;
+
+// retail 8218FA58 - PROVISIONAL name: state-change handler; on (1,2,3|4) posts a cAnimationFinishedEvent for the brain (flag 0 only when brain+0xA79 is set and the new state is 4).
+void AI_cFullBodyAnimateAgent_OnStateChange_8218FA58(char* pThis, int nA, int nB, int nC)
+{
+    if (nA == 1 && nB == 2 && (nC == 3 || nC == 4))
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        int bFlag = 1;
+        if (*(unsigned char*)(pBrain + 0xA79) != 0 && nC == 4)
+            bFlag = 0;
+        char* pMgr = g_pAIEventMgr_82DE23A4;
+        if (*(unsigned*)(pMgr + 0xA8) < 0x5DC)
+        {
+            void* pEvt = sub_82140960(g_AIEventPool_82BACF90, 0x48);
+            if (pEvt)
+                sub_8218A660(pEvt, pBrain + 0x20, bFlag);
+            sub_82140A40(pMgr, pEvt);
+        }
+    }
+}

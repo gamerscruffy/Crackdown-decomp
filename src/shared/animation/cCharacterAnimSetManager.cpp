@@ -355,3 +355,21 @@ void cCharacterAnimSetManager_Slot8_82215F28(char* pThis)
         pEntry += 0xB0;
     }
 }
+
+// retail 82221718 (PROVISIONAL name; vtable 82084BEC slot 7): registers pEntry in the singleton's handle table at the index stored at +4, copies that slot's int (+0x1C) and float (+0x8) into +0xC/+0x10 of the record, runs 822218C0 and 822217D8, and returns whether the stored pointer (+0x18) is non-null.
+extern void sub_822218C0(char* pThis, int nArg); // retail 822218C0
+extern void sub_822217D8(char* pThis);           // retail 822217D8
+bool cCharacterAnimSetManager_Slot7_82221718(char* pThis, int nEntry, int nArg)
+{
+    char* pMgr = g_pUnknown82DE23D4;
+    int nIndex = *(int*)(pThis + 4);
+    (*(int**)(pMgr + 0xFB4))[nIndex] = nEntry;
+    char* pTable = *(char**)(pMgr + (*(int*)(pMgr + 0xFC0) + 0x5B) * 4);
+    *(int*)(pThis + 0xC) = *(int*)(pTable + nIndex * 40 + 0x1C);
+    pTable = *(char**)(pMgr + (*(int*)(pMgr + 0xFC0) + 0x5B) * 4);
+    *(float*)(pThis + 0x10) = *(float*)(pTable + nIndex * 40 + 0x8);
+    sub_822218C0(pThis, nArg);
+    *(int*)(pThis + 0x18) = nEntry;
+    sub_822217D8(pThis);
+    return *(int*)(pThis + 0x18) != 0;
+}

@@ -32,6 +32,9 @@ public:
     bool IsInsideAnyActivityVolume() const;                                    // retail 8215B6A8
     static cInfo* FindInfoNearest(Fun_Runtime::Vec3 vecPosition);            // retail 8215B520
     static cInfo* FindInfoNearest_NoZeroSize(Fun_Runtime::Vec3 vecPosition); // retail 8215B568
+    Fun_Runtime::Vec3 RetPosition() const;                                     // retail 8215B5B0 PROVISIONAL name (w = 1)
+    bool IsPositionWithinRange28(Fun_Runtime::Vec3 vPos) const;                // retail 8215B720 PROVISIONAL name
+    bool IsPositionWithinRange24(Fun_Runtime::Vec3 vPos) const;                // retail 8215B788 PROVISIONAL name
     Fun_Runtime::Mtx RetMatrix() const;                                        // retail 8215AC68 PROVISIONAL name
 
     float m_vPosition[3];                // +0x00 PROVISIONAL name

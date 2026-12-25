@@ -251,3 +251,58 @@ unsigned char HUD_cTargeting_Slot17_823F4118(char* pThis)
 {
     return *(unsigned char*)(*(char**)(pThis + 0x28) + 0xAC);
 }
+
+// retail 823F3E68 (PROVISIONAL name; vtable 820A77C0 slot 9): refreshes the reticule's visibility flags (+0xA0C/+0x8FC) from the owner's pointer at +0xA8 of the object at +0x28 and, when present, recomputes the two scale ratios (+0xA6C/+0xA74 and their copies) from the counts at +0xA80/+0xA48; then calls 823F4128.
+extern void sub_823F4128(char* pThis); // retail 823F4128
+void HUD_cTargeting_Slot9_823F3E68(char* pThis)
+{
+    char* pOwner = *(char**)(pThis + 0x28);
+    char* pTarget = *(char**)(pOwner + 0xA8);
+    char bPresent = pTarget != 0;
+    if (bPresent)
+    {
+        pThis[0xA0C] = bPresent;
+        pThis[0x8FC] = bPresent;
+        unsigned nCount = *(unsigned*)(*(char**)(*(char**)(pOwner + 0xA8) + 0xC68) + 0x20);
+        float fOne = g_f820722DC;
+        float fCur = (float)nCount;
+        float fNext = (float)(nCount + 1);
+        float fA = (float)*(unsigned*)(pThis + 0xA80);
+        float fB = (float)*(unsigned*)(pThis + 0xA48);
+        float fX = fCur * fA / fB;
+        float fY = fNext * fA / fB;
+        *(float*)(pThis + 0xA6C) = fX;
+        *(float*)(pThis + 0xA74) = fY;
+        *(float*)(pThis + 0xAF8) = fOne;
+        *(float*)(pThis + 0xB30) = fY;
+        *(float*)(pThis + 0xB60) = fY;
+        *(float*)(pThis + 0xB48) = fX;
+        *(float*)(pThis + 0xB78) = fX;
+    }
+    else
+    {
+        pThis[0xA0C] = 0;
+        pThis[0x8FC] = 0;
+    }
+    sub_823F4128(pThis);
+}
+
+// ---- scalar deleting destructor (PROVISIONAL name; vtable slot 0 of 820A786C) ----
+extern void Dtor_82403E00(void* pObj);   // retail 82403E00 (HUD_cElement.cpp)
+extern void sub_821FF1D0(void* pVector); // retail 821FF1D0 (cVector dtor)
+extern char Vtbl_820A7B4C[];             // retail 820A7B4C (HUD element base vtable)
+
+// retail 823F2160
+char* HUD_cTargeting_DeletingDtor_823F2160(char* pThis, unsigned nFlags)
+{
+    Dtor_82403E00(pThis + 0x48);
+    Dtor_82403E00(pThis + 0x40);
+    Dtor_82403E00(pThis + 0x38);
+    Dtor_82403E00(pThis + 0x30);
+    Dtor_82403E00(pThis + 0x28);
+    *(char**)pThis = Vtbl_820A7B4C;
+    sub_821FF1D0(pThis + 0x18);
+    if (nFlags & 1)
+        operator delete(pThis);
+    return pThis;
+}

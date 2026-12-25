@@ -252,3 +252,21 @@ void cPlayerSession_Slot3_823C5DD8(char* pThis)
 {
     *(double*)(pThis + 0x38) = *(float*)(g_Glob_82C430E4 + 0x10);
 }
+
+// retail 823C66E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor cPlayerSession_Destroy
+void* cPlayerSession_Slot0_823C66E8(char* pThis, unsigned int nFlags)
+{
+    return cPlayerSession_Destroy(pThis - 0x18, nFlags);
+}
+
+// retail 823C66F8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor cPlayerSession_Destroy
+void* cPlayerSession_Slot0_823C66F8(char* pThis, unsigned int nFlags)
+{
+    return cPlayerSession_Destroy(pThis - 0x20, nFlags);
+}
+
+// retail 823C6708 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor cPlayerSession_Destroy
+void* cPlayerSession_Slot0_823C6708(char* pThis, unsigned int nFlags)
+{
+    return cPlayerSession_Destroy(pThis - 0x40, nFlags);
+}

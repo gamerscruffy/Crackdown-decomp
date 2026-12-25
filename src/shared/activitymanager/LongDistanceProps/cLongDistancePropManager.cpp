@@ -253,3 +253,15 @@ void sub_82139510()
     if (*(int*)(pMgr + 0x10C) != *(int*)(pMgr + 0x108))
         *(int*)(pMgr + 0x10C) = *(int*)(pMgr + 0x108);
 }
+
+// retail 8213AB80: secondary vtable 8207508C slot 1 - this-adjusting thunk (-0xCC) tail-calling cLongDistancePropManager::IsA (PROVISIONAL name)
+bool cLongDistancePropManager_IsAThunk_8213AB80(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return ((const cLongDistancePropManager*)(pThis - 0xCC))->IsA(testClass);
+}
+
+// retail 8213AB98 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cLongDistancePropManager::RetClass
+const Fun_Runtime::cClass& cLongDistancePropManager_RetClass_8213AB98(char* pThis)
+{
+    return reinterpret_cast<const cLongDistancePropManager*>(pThis - 0xCC)->cLongDistancePropManager::RetClass();
+}

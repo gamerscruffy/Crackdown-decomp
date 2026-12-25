@@ -225,7 +225,11 @@ Fun_Runtime::RetVal cSendMessageManager::ProcessSendListA()
     return result;
 }
 
-extern unsigned char sub_825344D0(); // retail 825344D0 (returns nonzero when sending is to be skipped; PROVISIONAL)
+// retail 825344D0 (returns nonzero when sending is to be skipped; PROVISIONAL)
+unsigned char sub_825344D0()
+{
+    return g_nNetState82DE3F90 == 2 || g_nNetState82DE3F90 == 4;
+}
 
 // retail 8246D530 (PROVISIONAL name): same datagram packing as ProcessSendListA for m_ListB, with message type 0x11 and flag 0.
 Fun_Runtime::RetVal cSendMessageManager::ProcessSendListB()

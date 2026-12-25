@@ -190,3 +190,27 @@ void cMovingPlatform::Unknown82522AC0() {}
 
 // retail 82522B38: empty.
 void cMovingPlatform::Unknown82522B38() {}
+
+extern void sub_82517940(char* pThis); // retail 82517940
+
+// retail 82522820 (PROVISIONAL name; vtable 820C0A88 slot 3): accumulates the floats at +0x800 and +0x804 into the double at +0x38 (counter at +0x4A bumped once per add), then tail-calls 82517940.
+void cMovingPlatform_Slot3_82522820(char* pThis)
+{
+    *(double*)(pThis + 0x38) = (double)*(float*)(pThis + 0x800) + *(double*)(pThis + 0x38);
+    ++*(unsigned short*)(pThis + 0x4A);
+    *(double*)(pThis + 0x38) = (double)*(float*)(pThis + 0x804) + *(double*)(pThis + 0x38);
+    ++*(unsigned short*)(pThis + 0x4A);
+    sub_82517940(pThis);
+}
+
+// retail 8252DBD0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cMovingPlatform::IsA
+bool cMovingPlatform_IsA_8252DBD0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cMovingPlatform*>(pThis - 0x16C)->cMovingPlatform::IsA(testClass);
+}
+
+// retail 8252DE70 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cMovingPlatform::RetClass
+const Fun_Runtime::cClass& cMovingPlatform_RetClass_8252DE70(char* pThis)
+{
+    return reinterpret_cast<const cMovingPlatform*>(pThis - 0x16C)->cMovingPlatform::RetClass();
+}

@@ -44,6 +44,25 @@ unsigned int* cNetGrenade_BuildCreateRecord_82475E40(unsigned int* pOut, char* p
     return pOut;
 }
 
+extern unsigned char cNetEquipment_SyncRecordField_824743D8(char* pThis, unsigned char nMode, char* pRec); // cNetEquipment.cpp
+
+// 82475EE0 - PROVISIONAL name: record-field sync: mode 3 copies the byte at +0x174 into the record's sub-object (+0x14)+5 and returns whether it changed, mode 4 returns 1, other modes defer to cNetEquipment_SyncRecordField.
+unsigned char cNetGrenade_SyncRecordField_82475EE0(char* pThis, unsigned char nMode, char* pRec)
+{
+    if (nMode == 3)
+    {
+        char* pSub = *(char**)(pRec + 0x14);
+        unsigned char nVal = (unsigned char)pThis[0x174];
+        if ((unsigned char)pSub[5] == nVal)
+            return 0;
+        pSub[5] = nVal;
+        return 1;
+    }
+    if (nMode == 4)
+        return 1;
+    return cNetEquipment_SyncRecordField_824743D8(pThis, nMode, pRec);
+}
+
 // 82475F30 - PROVISIONAL name: for message type 3 forwards to vslot 0xA0, otherwise the base handler; returns the callee's result code.
 unsigned int* cNetGrenade_HandleType_82475F30(unsigned int* pOut, char* pThis, unsigned char nType, int nUnused, char* pArg)
 {

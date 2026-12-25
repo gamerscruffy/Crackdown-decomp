@@ -296,7 +296,18 @@ void cCharacterInterface::Unknown822B7070()
         sub_82203428(*reinterpret_cast<void**>(p + 0xB4));
 }
 
-extern char sub_822BA748(void* pThis); // retail 822BA748, declared only
+// retail 822BA748 (PROVISIONAL name): reads the flag bytes of the object at +0x934: 0 when it is missing or its +0x524 flag is clear, else 1 unless +0x525 is set while +0x527 is clear
+char sub_822BA748(void* pThis)
+{
+    char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(pThis) + 0x934);
+    unsigned char bFlag = pObj != 0 ? static_cast<unsigned char>(pObj[0x524]) : 0;
+    if (bFlag == 0)
+        return 0;
+    unsigned char bB = static_cast<unsigned char>(pObj[0x525]);
+    if (bB == 0 || static_cast<unsigned char>(pObj[0x527]) != 0)
+        return 1;
+    return 0;
+}
 extern float* sub_822D1458(float* pOut); // retail 822D1458, declared only (writes a 3-float vector)
 
 // retail 822B89A8 (PROVISIONAL name)

@@ -260,3 +260,15 @@ void hkPhantomDisplayViewer_PostSimulation_829E42B8(char* pThis, char* pWorld)
     }
     hkMonitorStream_AddTimerCommand("Te");
 }
+
+// retail 82317448 (PROVISIONAL name; vtable 8204EA8C slot 3): if the argument's count at +8 is non-zero, calls virtual slot 2 then virtual slot 1 (with the argument).
+void hkPhantomDisplayViewer_Slot3_82317448(char* pThis, char* pArg)
+{
+    if (*(int*)(pArg + 8) != 0)
+    {
+        typedef void (*tFn0)(void*);
+        typedef void (*tFn1)(void*, void*);
+        (*(tFn0**)pThis)[2](pThis);
+        (*(tFn1**)pThis)[1](pThis, pArg);
+    }
+}

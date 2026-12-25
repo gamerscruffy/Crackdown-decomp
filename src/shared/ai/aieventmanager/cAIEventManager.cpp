@@ -228,7 +228,40 @@ int cAIEventManager::ReadReplayInt_821E60C8()
 // retail 821E5DA0 (PROVISIONAL name): destructor body reached from the deleting destructor 821E5CC8. Restores the derived
 // vtables (+0x00, +0x08, +0x60), unsubscribes a pending current subscription, removes every queued event, clears the
 // singleton and the 141 subscription sentinels + the pending list, then the event-list sentinel, then the base vtables.
-extern void Dtor_821E5D28(void* pThis); // retail 821E5D28 (cAIEventSubscription sentinel dtor)
+extern char Vtbl_8207B734[]; // retail 8207B734 (sentinel node vtable)
+extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer base vtable)
+
+// retail 821E5D28 (cAIEventSubscription sentinel dtor, PROVISIONAL name): unlinks the sentinel nodes at +0x1C and +0x0C (when linked) and restores the base vtables.
+void Dtor_821E5D28(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pNode = p + 0x1C;
+    *(char**)pNode = Vtbl_8207B734;
+    if (*(int*)(pNode + 0xC) != 0)
+    {
+        char* pNext = *(char**)(pNode + 0x4);
+        char* pPrev = *(char**)(pNode + 0x8);
+        *(char**)(pPrev + 0x4) = pNext;
+        pNext = *(char**)(pNode + 0x4);
+        pPrev = *(char**)(pNode + 0x8);
+        *(char**)(pNext + 0x8) = pPrev;
+    }
+    *(char**)pNode = Vtbl_820E5958;
+    pNode = p + 0xC;
+    int nLinked = *(int*)(pNode + 0xC);
+    *(char**)pNode = Vtbl_8207B734;
+    if (nLinked != 0)
+    {
+        char* pNext = *(char**)(pNode + 0x4);
+        char* pPrev = *(char**)(pNode + 0x8);
+        *(char**)(pPrev + 0x4) = pNext;
+        pNext = *(char**)(pNode + 0x4);
+        pPrev = *(char**)(pNode + 0x8);
+        *(char**)(pNext + 0x8) = pPrev;
+    }
+    *(char**)pNode = Vtbl_820E5958;
+    *(char**)p = Vtbl_820E5958;
+}
 extern void Dtor_8213FEE8(void* pThis); // retail 8213FEE8 (cAIEvent dtor)
 void cAIEventManager::DestroyBody_821E5DA0()
 {

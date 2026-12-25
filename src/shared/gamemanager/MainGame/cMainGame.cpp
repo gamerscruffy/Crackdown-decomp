@@ -110,3 +110,41 @@ void* cMainGame::Virtual_16C(char* pPlayer)
     }
     return Virtual_168(*(unsigned char*)(pInfo + 0x144), (unsigned char)*(unsigned int*)(pPlayer + 0x1710));
 }
+
+// retail 82390B38 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cMainGame::IsA
+bool cMainGame_IsA_82390B38(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cMainGame*>(pThis - 0xCC)->cMainGame::IsA(testClass);
+}
+
+// retail 82390BA0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cMainGame::RetClass
+const Fun_Runtime::cClass& cMainGame_RetClass_82390BA0(char* pThis)
+{
+    return reinterpret_cast<const cMainGame*>(pThis - 0xCC)->cMainGame::RetClass();
+}
+
+extern void sub_8238F7C8(void* pThis, unsigned nFlags); // retail 8238F7C8 (cMainGame scalar deleting destructor)
+
+// retail 82390BF0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cMainGame_Slot0_82390BF0(char* pThis, unsigned nFlags)
+{
+    sub_8238F7C8(pThis - 0x18, nFlags);
+}
+
+// retail 82390C50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cMainGame_Slot0_82390C50(char* pThis, unsigned nFlags)
+{
+    sub_8238F7C8(pThis - 0x20, nFlags);
+}
+
+// retail 82390C68 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cMainGame_Slot0_82390C68(char* pThis, unsigned nFlags)
+{
+    sub_8238F7C8(pThis - 0x40, nFlags);
+}
+
+// retail 82390CD0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cMainGame_Slot0_82390CD0(char* pThis, unsigned nFlags)
+{
+    sub_8238F7C8(pThis - 0x100, nFlags);
+}

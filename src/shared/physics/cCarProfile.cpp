@@ -62,3 +62,23 @@ void cCarProfile_MatchId_824A9350(char* pThis, int* pQuery)
         return;
     pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }
+
+extern void sub_824A91B0(void* pThis, unsigned nFlags); // retail 824A91B0 (cCarProfile scalar deleting destructor)
+
+// retail 824F1D80 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cCarProfile_Slot0_824F1D80(char* pThis, unsigned nFlags)
+{
+    sub_824A91B0(pThis - 0x18, nFlags);
+}
+
+// retail 824F1E88 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cCarProfile_Slot0_824F1E88(char* pThis, unsigned nFlags)
+{
+    sub_824A91B0(pThis - 0x20, nFlags);
+}
+
+// retail 824F1EB8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cCarProfile_Slot0_824F1EB8(char* pThis, unsigned nFlags)
+{
+    sub_824A91B0(pThis - 0x40, nFlags);
+}

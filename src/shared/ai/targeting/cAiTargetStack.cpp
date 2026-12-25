@@ -3,6 +3,7 @@
 #include "cAiTargetInfo.h"
 #include "cAiTargetPositionInfo.h"
 #include <string.h>
+#include "gameobjectmanager/GOMManager.h"
 
 // retail 821F2728 (called from cCharacterEntityIF's constructor for the member at +0x994)
 cAiTargetStack::cAiTargetStack()
@@ -11,6 +12,20 @@ cAiTargetStack::cAiTargetStack()
     m_pTarget = Fun_Runtime::cSafeDeletablePointer<cGameBase>(0);
     m_TargetInfoStack.reserve(4);
     m_TargetInfos.reserve(12);
+}
+
+// retail 821F2838: the member destructors run in reverse order (+0x24 vector, +0x14 vector, +0x04 safe pointer).
+cAiTargetStack::~cAiTargetStack()
+{
+}
+
+// retail 821F28B0 (PROVISIONAL name): stores the owner and spawns a "TargetMarker" object (no transform), then points the
+// safe target pointer at it.
+void cAiTargetStack::SpawnTargetMarker(cCharacterEntityIF* pOwner)
+{
+    m_pOwner = pOwner;
+    cNonGameBase* pMarker = SpawnClassAtMatrix(g_pClass_cTargetMarker, "TargetMarker", *(const Fun_Runtime::Mtx*)0, 0, false, 0, 0, 0, 0.0f);
+    m_pTarget = Fun_Runtime::cSafeDeletablePointer<cGameBase>(static_cast<cGameBase*>(pMarker));
 }
 
 // retail 821F2AD8 (PROVISIONAL name).

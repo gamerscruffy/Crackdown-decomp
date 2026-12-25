@@ -58,3 +58,15 @@ const void* cStaticTree::RetScriptTypeRegistration() const
 {
     return g_ScriptTypeRegistration_82D00640;
 }
+
+// retail 8256A568 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cStaticTree::RetClass
+const Fun_Runtime::cClass& cStaticTree_RetClass_8256A568(char* pThis)
+{
+    return reinterpret_cast<const cStaticTree*>(pThis - 0x16C)->cStaticTree::RetClass();
+}
+
+// retail 8256A570 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cStaticTree::IsA
+bool cStaticTree_IsA_8256A570(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cStaticTree*>(pThis - 0x16C)->cStaticTree::IsA(testClass);
+}

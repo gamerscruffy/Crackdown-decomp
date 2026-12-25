@@ -207,3 +207,78 @@ void Dtor_8235CFC8(void* pThis)
     *(int*)(p + 0x314) = (int)Vtbl_8209C2F4;
     Dtor_8235FF20(pThis);
 }
+
+// retail 82360D08 (PROVISIONAL name; vtable 8209BD30 slot 22): per-frame update. Notifies the game-base owner (virtual 0x52 with the sub-object at +0x4E0), runs the base update 82353E70, then while the flag at +0x528 is clear and the state at +0x4B0 is 3 accumulates the frame time into +0x530 (clearing +0x544 and the timer when there is no character owner).
+#include "gameobjectmanager/cGameBase.h"
+extern void sub_82353E70(void* pThis, float fTime); // retail 82353E70
+extern float sub_8254C568();                        // retail 8254C568 (returns frame delta time)
+extern float g_f820722DC;                           // retail 820722DC
+void cCWHeavyWeapon_Slot22_82360D08(char* pThis, float fTime)
+{
+    void* pOwner = ((cGameBase*)pThis)->RetGameBaseOwner();
+    if (pOwner != 0)
+        ((void (*)(void*, char*))(*(void***)pOwner)[0x148 / 4])(pOwner, pThis + 0x4E0);
+    sub_82353E70(pThis, fTime);
+    if (pThis[0x528] == 0 && *(int*)(pThis + 0x4B0) == 3)
+    {
+        float fNew;
+        if (((cGameBase*)pThis)->RetCharacterOwner() != 0)
+        {
+            fNew = sub_8254C568() + *(float*)(pThis + 0x530);
+        }
+        else
+        {
+            *(int*)(pThis + 0x544) = 0;
+            fNew = g_f820722DC;
+        }
+        *(float*)(pThis + 0x530) = fNew;
+    }
+}
+
+extern char Vtbl_8209C354[]; // retail 8209C354
+extern void** g_pAllocator_82D1AEE8; // retail 82D1AEE8 (block allocator; vslot 5 = free(block, size, type))
+extern void sub_8298C730(void* pThis); // retail 8298C730
+
+// retail 8235D098: vtable 8209C2C0/8209C354 slot 0 (PROVISIONAL name) - scalar deleting destructor of a 0x26-byte helper object: sets its vtable, runs 8298C730 and frees the block when bit 0 of nFlags is set.
+void* cCWHeavyWeapon_DeletingDtor_8235D098(void* pThis, unsigned nFlags)
+{
+    *reinterpret_cast<char**>(pThis) = Vtbl_8209C354;
+    sub_8298C730(pThis);
+    if (nFlags & 1)
+    {
+        typedef void (*tFree)(void*, void*, int, int);
+        (*reinterpret_cast<tFree**>(g_pAllocator_82D1AEE8))[0x14 / 4](g_pAllocator_82D1AEE8, pThis, *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(pThis) + 4), 0x26);
+    }
+    return pThis;
+}
+
+// retail 823667C8 (PROVISIONAL name; vtable 8209C300 slot 23): asks the owner object at +0x1C for a scalar (vslot 0x16C), builds the
+// vector (0, -scalar * g_f830987F4, 0, 0) and passes it with the float at pArg+8 to 82317748 on the body returned by owner vslot 0x260.
+extern float g_f830987F4; // retail 830987F4
+extern void sub_82317748(void* pBody, int nUnused, const float* pVec, float fValue); // retail 82317748 (r4 unused by callee)
+void cCWHeavyWeapon_Slot23_823667C8(char* pThis, char* pArg)
+{
+    void* pOwner = *(void**)(pThis + 0x1C);
+    float fScale = g_f830987F4;
+    float fZero = g_f820722DC;
+    float fValue = ((float (*)(void*))(*(void***)pOwner)[0x16C / 4])(pOwner);
+    __declspec(align(16)) float aVec[4];
+    aVec[0] = fZero;
+    aVec[1] = -(fValue * fScale);
+    aVec[2] = fZero;
+    aVec[3] = fZero;
+    void* pBody = ((void* (*)(void*))(*(void***)pOwner)[0x260 / 4])(pOwner);
+    sub_82317748(pBody, 0, aVec, *(float*)(pArg + 8));
+}
+
+// retail 8236B7F8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWHeavyWeapon::IsA
+bool cCWHeavyWeapon_IsA_8236B7F8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCWHeavyWeapon*>(pThis - 0x16C)->cCWHeavyWeapon::IsA(testClass);
+}
+
+// retail 8236BA10 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCWHeavyWeapon::RetClass
+const Fun_Runtime::cClass& cCWHeavyWeapon_RetClass_8236BA10(char* pThis)
+{
+    return reinterpret_cast<const cCWHeavyWeapon*>(pThis - 0x16C)->cCWHeavyWeapon::RetClass();
+}

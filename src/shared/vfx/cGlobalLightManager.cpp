@@ -748,7 +748,19 @@ void cGlobalLightManager_FreeLight_825BA280(void* pUnused, void** ppLight, char*
 // pool at 8310D940 (0xCB2 slots of 0x80 bytes from +0x10, back-pointers at +0x70), 3 = fixed pool at 8310BD30 (0x20 slots of 0xE0 bytes). Each
 // pool slot's back-pointer records the owning ppRenderable. If a renderable was obtained, composes the entry's matrix (+0x70) with the light's
 // matrix (+0x30, xyz of each row; the last row adds the light's row 3) and calls vslot 0 of the renderable with (pEntry, pLight + 0x1C, &matrix).
-extern void sub_8259FDC0(void** ppRenderable);            // retail 8259FDC0
+extern char g_Pool_830D3D20[];                            // retail 830D3D20 (count at +0, 0x400 slots of 0xE0 bytes from +0x10, back-pointers at +0x70)
+
+// retail 8259FDC0 (PROVISIONAL name): takes the next free pool slot for *ppRenderable; returns 0 when all 0x400 slots are used
+char sub_8259FDC0(void** ppRenderable)
+{
+    int nUsed = *reinterpret_cast<int*>(g_Pool_830D3D20);
+    if (nUsed == 0x400)
+        return 0;
+    *ppRenderable = g_Pool_830D3D20 + 0x10 + nUsed * 0xE0;
+    *reinterpret_cast<void***>(g_Pool_830D3D20 + 0x70 + *reinterpret_cast<int*>(g_Pool_830D3D20) * 0xE0) = ppRenderable;
+    *reinterpret_cast<int*>(g_Pool_830D3D20) = *reinterpret_cast<int*>(g_Pool_830D3D20) + 1;
+    return 1;
+}
 extern char g_Pool_8310D940[];                            // retail 8310D940 (count at +0)
 extern char g_Pool_8310BD30[];                            // retail 8310BD30 (count at +0)
 
@@ -807,4 +819,16 @@ extern int ShutdownGlobal_8259F6F8(int nArg); // retail 8259F6F8
 void* cGlobalLightManager_Slot30_8259F768()
 {
     return (void*)ShutdownGlobal_8259F6F8;
+}
+
+// retail 82601160 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cGlobalLightManager::IsA
+bool cGlobalLightManager_IsA_82601160(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cGlobalLightManager*>(pThis - 0xCC)->cGlobalLightManager::IsA(testClass);
+}
+
+// retail 82601198 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cGlobalLightManager::RetClass
+const Fun_Runtime::cClass& cGlobalLightManager_RetClass_82601198(char* pThis)
+{
+    return reinterpret_cast<const cGlobalLightManager*>(pThis - 0xCC)->cGlobalLightManager::RetClass();
 }

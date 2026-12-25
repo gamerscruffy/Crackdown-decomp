@@ -140,3 +140,11 @@ void* cPlayerStart_DeletingDtor(void* pThis, unsigned int nFlags)
         operator delete(pThis);
     return pThis;
 }
+
+extern void sub_8238C598(void* pThis, unsigned nFlags); // retail 8238C598 (cPlayerStart scalar deleting destructor)
+
+// retail 82390B30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cPlayerStart_Slot0_82390B30(char* pThis, unsigned nFlags)
+{
+    sub_8238C598(pThis - 0x18, nFlags);
+}

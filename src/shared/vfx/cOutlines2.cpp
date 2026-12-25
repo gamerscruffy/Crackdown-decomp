@@ -77,3 +77,30 @@ bool cOutlines2::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cOutlines2->IsA(testClass);
 }
+
+// retail 825B0988 (PROVISIONAL name; vtable slot 7): returns the address of the global shutdown routine 825B0918
+extern int ShutdownGlobal_825B0918(int nArg);
+void* cOutlines2_Slot7_825B0988(char* pThis)
+{
+    return (void*)ShutdownGlobal_825B0918;
+}
+
+extern void sub_825AFAB0(void* pThis, unsigned nFlags); // retail 825AFAB0 (cOutlines2 scalar deleting destructor)
+
+// retail 82601070 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cOutlines2_Slot0_82601070(char* pThis, unsigned nFlags)
+{
+    sub_825AFAB0(pThis - 0x18, nFlags);
+}
+
+// retail 82601100 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cOutlines2_Slot0_82601100(char* pThis, unsigned nFlags)
+{
+    sub_825AFAB0(pThis - 0x20, nFlags);
+}
+
+// retail 82601108 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cOutlines2_Slot0_82601108(char* pThis, unsigned nFlags)
+{
+    sub_825AFAB0(pThis - 0x40, nFlags);
+}

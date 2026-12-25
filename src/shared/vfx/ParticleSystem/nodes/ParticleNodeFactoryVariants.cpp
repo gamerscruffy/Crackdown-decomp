@@ -4,6 +4,7 @@
 
 // cParticleEffectNodeFactory::Create overrides that also patch the node's vptr after construction (PROVISIONAL names).
 #include "fundamental/Memory.h"
+#include "vfx/ParticleSystem/cParticleEffectResource.h"
 
 extern void* sub_825E94E0(void* pThis, void* pArg, int nType);
 extern char Vtbl_820DACBC[];
@@ -471,4 +472,58 @@ void ParticleNodeUpdate_825F21F8(void* pThis, const float dt, void* pAttr)
     *(__vector4*)(p + 0x30) = *(__vector4*)(a + 0x20);
     *(__vector4*)(p + 0x40) = *(__vector4*)(a + 0x30);
     NODE_BASE_UPDATE(pThis, dt, pAttr);
+}
+
+extern char Vtbl_820DAF7C[];
+extern void sub_825F4E28(unsigned nAddr, unsigned* pCursor);
+extern void sub_825F4E88(unsigned nAddr, unsigned* pCursor);
+extern const float Glob_820ED6E4; // retail 820ED6E4 (size scale)
+
+// retail 825F76A0: placement variant of the matching Create (vtable 820DAF7C, copies +0x9C->+0x44 into +0xC0)
+void* ParticleNodeFactoryPlace_825F76A0(void* pThis, void* pArg, char* pMem)
+{
+    if (pMem) {
+        sub_825E94E0(pMem, pArg, 0x4c);
+        *(char**)pMem = Vtbl_820DAF7C;
+        *(unsigned*)(pMem + 0xc0) = *(unsigned*)(*(char**)(pMem + 0x9c) + 0x44);
+        return pMem;
+    }
+    return 0;
+}
+
+// retail 825F7318: fixes up a 0x4C-byte node data block (base part, then a word array at +0x48 sized by +0x44)
+void ParticleNodeFixup_825F7318(void* pThis, unsigned* pCursor)
+{
+    unsigned nBlock = (*pCursor + 3) & 0xFFFFFFFC;
+    *pCursor = nBlock + 0x4C;
+    sub_825E9880(pCursor, nBlock);
+    unsigned nWords = *(unsigned*)(nBlock + 0x44);
+    *pCursor = (*pCursor + 3) & 0xFFFFFFFC;
+    *(unsigned*)(nBlock + 0x48) = *pCursor;
+    *pCursor += nWords * 4;
+}
+
+// retail 825F7E70: fixes up a 0x40-byte node data block (sub-block at +0x30, word array at +0x1C sized by +0x8)
+void ParticleNodeFixup_825F7E70(void* pThis, unsigned* pCursor)
+{
+    unsigned nBlock = (*pCursor + 0xF) & 0xFFFFFFF0;
+    *pCursor = nBlock + 0x40;
+    sub_825F4E28(nBlock + 0x30, pCursor);
+    unsigned nWords = *(unsigned*)(nBlock + 8);
+    *pCursor = (*pCursor + 3) & 0xFFFFFFFC;
+    *(unsigned*)(nBlock + 0x1C) = *pCursor;
+    *pCursor += nWords * 4;
+}
+
+// retail 825F7D38: fixes up a 0x24-byte node data block (sub-blocks at +0xC/+0x14/+0x1C) and adds the size estimate derived from the float at +0x8 to the resource at +0x38
+void ParticleNodeFixup_825F7D38(void* pThis, unsigned* pCursor)
+{
+    unsigned nBlock = (*pCursor + 3) & 0xFFFFFFFC;
+    *pCursor = nBlock + 0x24;
+    sub_825F4E88(nBlock + 0xC, pCursor);
+    sub_825F4E88(nBlock + 0x14, pCursor);
+    sub_825F4E28(nBlock + 0x1C, pCursor);
+    int nScaled = (int)(*(float*)(nBlock + 8) * Glob_820ED6E4);
+    char* pRes = (char*)VFX::cParticleEffectResource::ms_pFixupResource;
+    *(unsigned*)(pRes + 0x38) = ((0xB0 - (nScaled << 5)) / 0x30) + *(unsigned*)(pRes + 0x38);
 }

@@ -398,3 +398,25 @@ void AI_cCharacterManager_UpdatePass3_8229AB58(char* pThis, float fTime, float f
         } while (*(int**)(pThis + 0x14) != pIt);
     }
 }
+
+// retail 82299A70 - PROVISIONAL name: maps the key *pKey to list 0 (key == *82E52ACC) or list 1 (key == *82E5253C) of the block lists at +0x38 and returns the first 8-byte entry whose first byte is set (0 when none).
+char* AI_cCharacterManager_FindActiveEntry_82299A70(char* pThis, int* pKey)
+{
+    int nKey = *pKey;
+    int nIdx;
+    if (nKey == *(int*)g_pUnknown82E52ACC)
+        nIdx = 0;
+    else if (nKey == *(int*)g_pUnknown82E5253C)
+        nIdx = 1;
+    else
+        return 0;
+    char** ppLists = *(char***)(pThis + 0x38);
+    unsigned int nCount = *(unsigned int*)(ppLists[nIdx] + 4);
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        char* pEntry = *(char**)ppLists[nIdx] + i * 8;
+        if (*(unsigned char*)pEntry != 0)
+            return pEntry;
+    }
+    return 0;
+}

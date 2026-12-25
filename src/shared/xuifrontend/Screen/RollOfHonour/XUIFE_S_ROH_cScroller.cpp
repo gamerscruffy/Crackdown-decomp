@@ -1,13 +1,15 @@
 // XUIFE_S_ROH_cScroller.cpp - Roll of Honour scroller physics
 
-extern "C" void sub_827438A0(long long* pCounter);
+extern int sub_827438A0(long long* pCounter); // retail 827438A0: stores timebase, returns 1
 extern char* g_pUnknown835AA884;
 extern float g_f82DE2670;
 extern float g_f82BA8F38;
-extern "C" void sub_8269B320(int pObj, float* pOut1, float* pOut2);
+extern int sub_8269B320(int pObj, float* pOut1, float* pOut2); // retail 8269B320: XuiSendMessage wrapper, HRESULT
 extern "C" float sub_8264ECE0(char* pThis, float fPos);
 extern "C" void sub_8264F298(void* pObj, int a, int b, int c, int d);
 extern float g_f82CFE05C;   // retail 82CFE05C
+int sub_826E1AC0(int pObj, float* pOut);         // retail 826E1AC0 (object extent: writes width/height at +0/+4)
+extern "C" void sub_82692F50(int pObj, int nX, int nY);     // retail 82692F50 (set position)
 
 namespace XUIFE { namespace S { namespace ROH {
 
@@ -144,6 +146,65 @@ int cScroller_Stop_8264EC50(char* pThis)
         *(float*)(pThis + 0x34) = (float)counter * g_f82DE2670 + *(float*)(g_pUnknown835AA884 + 0x104);
     }
     return 1;
+}
+
+float cScroller_GetContentLength_8264EDC0(char* pThis);
+
+// 0x8264ECE0 PROVISIONAL name: wraps fPos into the scroll range [extent, extent + content length] by repeatedly adding/subtracting the span
+float cScroller_WrapPosition_8264ECE0(char* pThis, float fPos)
+{
+    float fMin = (float)cScroller_GetExtent(pThis);
+    float fExtent = (float)cScroller_GetExtent(pThis);
+    float fMax = cScroller_GetContentLength_8264EDC0(pThis) + fExtent;
+    if (fPos < fMin)
+    {
+        do
+            fPos = (fMax - fMin) + fPos;
+        while (fPos < fMin);
+    }
+    if (fPos > fMax)
+    {
+        do
+            fPos = fPos - (fMax - fMin);
+        while (fPos > fMax);
+    }
+    return fPos;
+}
+
+// 0x8264EDC0 PROVISIONAL name: lazily sums the lengths (vtable slot 3) of all entries (+0x14 vector of 8-byte items) into +0x210 and caches it (flag +0x214)
+float cScroller_GetContentLength_8264EDC0(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x214) == 0)
+    {
+        *(float*)(pThis + 0x210) = 0.0f;
+        char* pIt = *(char**)(*(char**)(pThis + 0x14) + 0xC);
+        while (pIt != *(char**)(*(char**)(pThis + 0x14) + 0x10))
+        {
+            void** pObj = *(void***)(pIt + 4);
+            float fLen = (float)((unsigned (*)(void*))((void**)*pObj)[3])(pObj);
+            pIt += 8;
+            *(float*)(pThis + 0x210) = fLen + *(float*)(pThis + 0x210);
+        }
+        *(unsigned char*)(pThis + 0x214) = 1;
+    }
+    return *(float*)(pThis + 0x210);
+}
+
+// 0x8264F298 PROVISIONAL name: centres the entry's element inside the box (nBoxX, nBoxY, nBoxEnd): X = (nBoxX - width) / 2, then Y = (nBoxEnd - height - nBoxY) / 2 + nBoxY
+void cScroller_CentreEntryElement_8264F298(char* pThis, int nUnused, int nBoxX, int nBoxY, int nBoxEnd)
+{
+    float fA, fB;
+    float fExt[2];
+    int nElem = *(int*)(*(int*)(*(int*)(pThis + 0xC) + 8) + 4);
+    sub_8269B320(nElem, &fA, &fB);
+    nElem = *(int*)(*(int*)(*(int*)(pThis + 0xC) + 8) + 4);
+    sub_826E1AC0(nElem, fExt);
+    sub_82692F50(nElem, (nBoxX - (int)fA) / 2, (int)fExt[1]);
+    nElem = *(int*)(*(int*)(*(int*)(pThis + 0xC) + 8) + 4);
+    sub_8269B320(nElem, &fB, &fA);
+    nElem = *(int*)(*(int*)(*(int*)(pThis + 0xC) + 8) + 4);
+    sub_826E1AC0(nElem, fExt);
+    sub_82692F50(nElem, (int)fExt[0], ((nBoxEnd - (int)fA) - nBoxY) / 2 + nBoxY);
 }
 
 // 0x8264EE98

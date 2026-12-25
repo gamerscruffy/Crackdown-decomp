@@ -1627,7 +1627,7 @@ bool cAiTargetInfo_Unknown_821F1900(cAiTargetInfo* pThis, float fWindow)
 // PROVISIONAL callee names: 822B75C0 (on the owner, given the driver), 821A93A0 (compares two positions).
 extern void* g_p82E5252C; // class tested for on the driver
 extern bool sub_822B75C0(char* p, char* pOther);
-extern "C" unsigned char sub_821A93A0(const Fun_Runtime::Vec3* pFrom, const Fun_Runtime::Vec3* pTo, int, int);
+extern bool sub_821A93A0(const void* pFrom, const void* pTo, bool bAbs); // retail 821A93A0
 
 // retail 821F1260: script "CanUseVehicle".
 bool cAiTargetInfo::CanUseVehicle(cGameBase* pVehicle)
@@ -1648,7 +1648,7 @@ bool cAiTargetInfo::CanUseVehicle(cGameBase* pVehicle)
         return false;
     Fun_Runtime::Vec3 vVehicle = reinterpret_cast<cScriptHost*>(reinterpret_cast<char*>(pVehicle) + 0x20)->RetScriptPosition();
     Fun_Runtime::Vec3 vTarget = RetLastTargetPosition();
-    return sub_821A93A0(&vTarget, &vVehicle, 0, 0) != 0;
+    return sub_821A93A0(&vTarget, &vVehicle, false);
 }
 
 // PROVISIONAL callee name: 82173998 (cDangerousObject, asking entity) - a per-entity availability test that runs

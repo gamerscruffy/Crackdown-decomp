@@ -216,6 +216,41 @@ void cAmbientCrimeManager_DestroyBody(char* pThis)
     sub_82398E60(pThis);
 }
 
+extern void sub_823989F8(void* pThis); // retail 823989F8 (cNonGameBase::cNonGameBase)
+// retail 821F7C80 (PROVISIONAL name): constructor body; sets the five vtables and resets the static crime limits.
+void cAmbientCrimeManager_ConstructBody(char* pThis)
+{
+    sub_823989F8(pThis);
+    *(int*)(pThis + 0x18) = (int)Vtbl_820828BC;
+    *(int*)(pThis + 0x20) = (int)Vtbl_820828D4;
+    *(int*)(pThis + 0x100) = 0;
+    cAmbientCrimeManager::ms_nUnknown82D333A0 = 0;
+    *(int*)(pThis + 0x34) = (int)Vtbl_820A15F4;
+    *(int*)pThis = (int)Vtbl_820827B8;
+    g_n82D3339C = 30;
+    *(int*)(pThis + 0x40) = (int)Vtbl_820828EC;
+    cAmbientCrimeManager::ms_nUnknown82D33398 = 0;
+    g_n82D33394 = 20;
+    for (int i = 0; i < 9; i++)
+        cAmbientCrimeManager::ms_anUnknown82D30F84[i] = 0;
+    for (int i = 0; i < 9; i++)
+    {
+        switch (i)
+        {
+        case 0:
+        case 1:
+        case 4:
+        case 5:
+        case 6:
+            g_an82D33370[i] = 30;
+            break;
+        default:
+            g_an82D33370[i] = 0;
+            break;
+        }
+    }
+}
+
 extern char* g_p82DE2338;          // retail 82DE2338
 extern char sub_82136200(void* pObject, void* pPosition); // retail 82136200 (cPersistenceController::IsPositionInside)
 extern void sub_821F89A0(char* pThis, char* pInfo, int nIndex);

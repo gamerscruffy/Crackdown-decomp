@@ -423,3 +423,15 @@ void cEquipment::Unknown82354068()
     pOut[1] = (pBox[1] + pBox[5]) * g_f8207047C;
     pOut[2] = (pBox[2] + pBox[6]) * g_f8207047C;
 }
+
+// retail 8236B9F8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cEquipment::IsA
+bool cEquipment_IsA_8236B9F8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cEquipment*>(pThis - 0x16C)->cEquipment::IsA(testClass);
+}
+
+// retail 8236BA48 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cEquipment::RetClass
+const Fun_Runtime::cClass& cEquipment_RetClass_8236BA48(char* pThis)
+{
+    return reinterpret_cast<const cEquipment*>(pThis - 0x16C)->cEquipment::RetClass();
+}

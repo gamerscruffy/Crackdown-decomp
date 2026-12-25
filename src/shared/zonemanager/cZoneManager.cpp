@@ -288,7 +288,48 @@ void sub_826A4198(char* pBase40)
     }
 }
 
-extern void sub_826A51C8(void* pTable); // retail 826A51C8 (per-table pass over the 82DE44FC container)
+// retail 826A51C8 (per-table pass over the 82DE44FC container): round-robin cursor at +0x44E08 over a ring that starts at +0x44E04
+// (nodes chain through +0x98, flag at +0x93, vcall object at +0xA4). Up to 16 nodes are serviced, then the rest of the ring is walked.
+void sub_826A51C8(void* pTable)
+{
+    typedef void (*tSlot)(void*);
+    char* pBase = (char*)g_82DE44FC;
+    char** pHead = (char**)(pBase + 0x44E04);
+    char** pCursor = (char**)(pBase + 0x44E08);
+    if (!*pHead)
+        return;
+    if (!*pCursor)
+        *pCursor = *pHead;
+    char* pStart;
+    unsigned char nCount = 0;
+    do
+    {
+        pStart = *pCursor;
+        void* pObj = *(void**)(pStart + 0xA4);
+        (*(tSlot**)pObj)[0xC / 4](pObj);
+        char* pNext = *(char**)(*pCursor + 0x98);
+        *pCursor = pNext;
+        if (!pNext)
+            *pCursor = *pHead;
+        if (*pCursor == pStart)
+            break;
+        nCount = (unsigned char)(nCount + 1);
+    } while (nCount < 0x10);
+    char* pNode = *pCursor;
+    if (pNode == pStart)
+        return;
+    do
+    {
+        if (*(unsigned char*)(pNode + 0x93))
+        {
+            void* pObj = *(void**)(pNode + 0xA4);
+            (*(tSlot**)pObj)[0xC / 4](pObj);
+        }
+        pNode = *(char**)(pNode + 0x98);
+        if (!pNode)
+            pNode = *pHead;
+    } while (pNode != pStart);
+}
 
 // retail 826A4120: runs sub_826A51C8 on the cAITriggerZone table, then calls vslot 8 (+0x20) of every cVOATriggerZone in the 82DE4500 table.
 void sub_826A4120()
@@ -315,4 +356,16 @@ void* cZoneManager::Unknown8269EF88()
     void* pObj = *reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x280);
     typedef void* (*tSlot)(void*);
     return (*reinterpret_cast<tSlot**>(pObj))[0x40 / 4](pObj);
+}
+
+// retail 826A59E0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cZoneManager::IsA
+bool cZoneManager_IsA_826A59E0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cZoneManager*>(pThis - 0xCC)->cZoneManager::IsA(testClass);
+}
+
+// retail 826A59F8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cZoneManager::RetClass
+const Fun_Runtime::cClass& cZoneManager_RetClass_826A59F8(char* pThis)
+{
+    return reinterpret_cast<const cZoneManager*>(pThis - 0xCC)->cZoneManager::RetClass();
 }

@@ -345,3 +345,15 @@ void cWheelGroup_SetCount_8249F948(char* pThis, int nCount)
     }
     *(int*)(pArray + 4) = nCount;
 }
+
+// retail 824F1E48 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWheelGroup::IsA
+bool cWheelGroup_IsA_824F1E48(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cWheelGroup*>(pThis - 0x16C)->cWheelGroup::IsA(testClass);
+}
+
+// retail 824F20D8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWheelGroup::RetClass
+const Fun_Runtime::cClass& cWheelGroup_RetClass_824F20D8(char* pThis)
+{
+    return reinterpret_cast<const cWheelGroup*>(pThis - 0x16C)->cWheelGroup::RetClass();
+}

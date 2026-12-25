@@ -510,3 +510,15 @@ cTimeOfDay* cTimeOfDay::RetTimeOfDayManager()
 {
     return static_cast<cTimeOfDay*>(g_pTimeOfDay);
 }
+
+// retail 82567FD0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x8) tail-calling cTimeOfDay::IsA
+bool cTimeOfDay_IsA_82567FD0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTimeOfDay*>(pThis - 0x8)->cTimeOfDay::IsA(testClass);
+}
+
+// retail 82567FD8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x8) tail-calling cTimeOfDay::RetClass
+const Fun_Runtime::cClass& cTimeOfDay_RetClass_82567FD8(char* pThis)
+{
+    return reinterpret_cast<const cTimeOfDay*>(pThis - 0x8)->cTimeOfDay::RetClass();
+}

@@ -39,7 +39,7 @@ const hkClass hkMeshShapeClass(
 
 // PROVISIONAL name: static-init class registration for hkMeshShape (retail 82B48A30)
 extern void sub_82958850(unsigned* pOut, int a);
-extern void sub_82958A08();
+extern void sub_82958A08(unsigned* pObj);
 extern unsigned g_HkClassReg_82D1AFAC[3];
 void hkMeshShape_RegisterClass_82B48A30()
 {
@@ -49,4 +49,11 @@ void hkMeshShape_RegisterClass_82B48A30()
     g_HkClassReg_82D1AFAC[0] = (unsigned)"hkMeshShape";
     g_HkClassReg_82D1AFAC[1] = (unsigned)sub_82958A08;
     g_HkClassReg_82D1AFAC[2] = nHash;
+}
+
+// retail 82958A08 (PROVISIONAL name): class-registration destroy callback - deletes the object through its scalar-deleting destructor (82958850) when non-null
+void sub_82958A08(unsigned* pObj)
+{
+    if (pObj)
+        sub_82958850(pObj, 1);
 }

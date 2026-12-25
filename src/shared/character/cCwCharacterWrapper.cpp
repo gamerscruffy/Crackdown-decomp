@@ -86,3 +86,15 @@ cNonGameBase* cCwCharacterWrapper::SpawnFromPrototype(GOM::cObjectPrototype* pPr
         return sub_822BFEE8(pMem, pProto);
     return 0;
 }
+
+// retail 82317330 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwCharacterWrapper::RetClass
+const Fun_Runtime::cClass& cCwCharacterWrapper_RetClass_82317330(char* pThis)
+{
+    return reinterpret_cast<const cCwCharacterWrapper*>(pThis - 0x16C)->cCwCharacterWrapper::RetClass();
+}
+
+// retail 823173B0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwCharacterWrapper::IsA
+bool cCwCharacterWrapper_IsA_823173B0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCwCharacterWrapper*>(pThis - 0x16C)->cCwCharacterWrapper::IsA(testClass);
+}

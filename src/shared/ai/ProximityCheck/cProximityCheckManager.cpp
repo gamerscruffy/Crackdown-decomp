@@ -90,3 +90,11 @@ const cScriptTypeRegistration* cProximityCheckManager::RetScriptTypeRegistration
 {
     return &ms_ScriptTypeRegistration;
 }
+
+extern void sub_82173138(void* pThis, unsigned nFlags); // retail 82173138 (cProximityCheckManager scalar deleting destructor)
+
+// retail 82184828 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cProximityCheckManager_Slot0_82184828(char* pThis, unsigned nFlags)
+{
+    sub_82173138(pThis - 0x20, nFlags);
+}

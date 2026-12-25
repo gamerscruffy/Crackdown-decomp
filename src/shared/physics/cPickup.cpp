@@ -187,3 +187,38 @@ void cPickup_SaveFlags_824EF1E0(char* pThis, SaveGame::cSaveStream* pStream, cha
     for (int i = 0; i < *(int*)(pThis + 0xFA4); ++i)
         pStream->WriteValue((int)(unsigned char)pBase[((int*)(pThis + 4))[i] + 0x120]);
 }
+
+extern int g_831A4688; // retail 831A4688
+extern char* g_pUnknown82DE27E4; // retail 82DE27E4 (+0x304 looks like a game mode)
+extern void sub_824EF260(char* pThis, int* pEvent); // retail 824EF260
+
+// retail 824EF0F8 (vtable 820B3B04 slot 11, PROVISIONAL name): event handler; for the event whose id is g_831A4688, tail-calls 824EF260
+// unless the global game object reports mode 3 or 4.
+void cPickup_Slot11_824EF0F8(char* pThis, int* pEvent)
+{
+    if (*pEvent != g_831A4688)
+        return;
+    if (g_pUnknown82DE27E4 && static_cast<unsigned int>(*reinterpret_cast<int*>(g_pUnknown82DE27E4 + 0x304) - 3) <= 1)
+        return;
+    sub_824EF260(pThis, pEvent);
+}
+
+extern void sub_824EFE68(void* pThis, unsigned nFlags); // retail 824EFE68 (cPickup scalar deleting destructor)
+
+// retail 824F1EC8 (PROVISIONAL name): secondary vtable (this + 0x18) slot 0 - this-adjusting thunk tail-calling the scalar deleting destructor
+void cPickup_Slot0_824F1EC8(char* pThis, unsigned nFlags)
+{
+    sub_824EFE68(pThis - 0x18, nFlags);
+}
+
+// retail 824F2028 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cPickup_Slot0_824F2028(char* pThis, unsigned nFlags)
+{
+    sub_824EFE68(pThis - 0x20, nFlags);
+}
+
+// retail 824F2060 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cPickup_Slot0_824F2060(char* pThis, unsigned nFlags)
+{
+    sub_824EFE68(pThis - 0x40, nFlags);
+}

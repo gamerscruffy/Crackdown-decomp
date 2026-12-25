@@ -98,3 +98,41 @@ cNonGameBase* cStarGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void*
         return new (pMem) cStarGame(*(const RWS::CAttributePacket*)pProto);
     return 0;
 }
+
+extern void sub_8238CC68(void* pThis, unsigned nFlags); // retail 8238CC68 (cStarGame scalar deleting destructor)
+
+// retail 82390B20 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cStarGame_Slot0_82390B20(char* pThis, unsigned nFlags)
+{
+    sub_8238CC68(pThis - 0x18, nFlags);
+}
+
+// retail 82390BB0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cStarGame_Slot0_82390BB0(char* pThis, unsigned nFlags)
+{
+    sub_8238CC68(pThis - 0x20, nFlags);
+}
+
+// retail 82390BC0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cStarGame_Slot0_82390BC0(char* pThis, unsigned nFlags)
+{
+    sub_8238CC68(pThis - 0x40, nFlags);
+}
+
+// retail 82390C18 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cStarGame_Slot0_82390C18(char* pThis, unsigned nFlags)
+{
+    sub_8238CC68(pThis - 0x100, nFlags);
+}
+
+// retail 82390CA8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cStarGame::IsA
+bool cStarGame_IsA_82390CA8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cStarGame*>(pThis - 0xCC)->cStarGame::IsA(testClass);
+}
+
+// retail 82390CB8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cStarGame::RetClass
+const Fun_Runtime::cClass& cStarGame_RetClass_82390CB8(char* pThis)
+{
+    return reinterpret_cast<const cStarGame*>(pThis - 0xCC)->cStarGame::RetClass();
+}

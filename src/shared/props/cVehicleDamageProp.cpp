@@ -393,3 +393,15 @@ char* sub_8251E438(char* pThis)
         return pLink - 0x20;
     return 0;
 }
+
+// retail 8252DDF8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cVehicleDamageProp::RetClass
+const Fun_Runtime::cClass& cVehicleDamageProp_RetClass_8252DDF8(char* pThis)
+{
+    return reinterpret_cast<const cVehicleDamageProp*>(pThis - 0x16C)->cVehicleDamageProp::RetClass();
+}
+
+// retail 8252E008 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cVehicleDamageProp::IsA
+bool cVehicleDamageProp_IsA_8252E008(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cVehicleDamageProp*>(pThis - 0x16C)->cVehicleDamageProp::IsA(testClass);
+}

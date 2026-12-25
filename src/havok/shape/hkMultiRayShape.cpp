@@ -16,3 +16,9 @@ void hkMultiRayShape_Accept_8295BD40(char* pThis, char* pVisitor)
     }
     ((void (*)(void*))(*(void***)pVisitor)[5])(pVisitor);
 }
+
+// retail 8295BDE8 (PROVISIONAL name): returns the shape type id 0x11.
+int hkMultiRayShape_RetShapeType_8295BDE8(char* pThis)
+{
+    return 0x11;
+}

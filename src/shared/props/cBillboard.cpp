@@ -288,7 +288,36 @@ const char* cBillboard::RetName() const
     return "cBillboard";
 }
 
-extern cNonGameBase* sub_8251F358(void* pMem, GOM::cObjectPrototype* pProto); // retail 8251F358 (prototype constructor, unmodelled)
+extern void sub_82516EB0(void* pMem, GOM::cObjectPrototype* pProto); // retail 82516EB0 (cProp base constructor)
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern char Vtbl_820BF578[], Vtbl_820BF9E8[], Vtbl_820BFA00[], Vtbl_820BFA18[], Vtbl_820BFA20[], Vtbl_820BFA38[], Vtbl_820BFA44[], Vtbl_820BFA78[];
+extern char Vtbl_820C35FC[], Vtbl_820C5FFC[], Vtbl_820BE9DC[];
+extern int g_830CAE68; // message id (retail 830CAE68)
+extern int g_830CAE70; // message id (retail 830CAE70)
+extern int g_831A4BD8; // current id compared against the two message ids
+
+// retail 8251F358: prototype constructor (cProp base, vtables, link two messages to the event handler at +0x18)
+cNonGameBase* sub_8251F358(void* pMem, GOM::cObjectPrototype* pProto)
+{
+    char* p = reinterpret_cast<char*>(pMem);
+    sub_82516EB0(pMem, pProto);
+    *(char**)(p + 0x00) = Vtbl_820BF578;
+    *(char**)(p + 0x2D0) = Vtbl_820BFA44;
+    *(char**)(p + 0x314) = Vtbl_820BFA78;
+    *(char**)(p + 0x484) = Vtbl_820C5FFC;
+    *(char**)(p + 0x18) = Vtbl_820BF9E8;
+    *(char**)(p + 0x20) = Vtbl_820BFA00;
+    *(char**)(p + 0x34) = Vtbl_820BFA18;
+    *(char**)(p + 0x40) = Vtbl_820BFA20;
+    *(char**)(p + 0x1A0) = Vtbl_820BFA38;
+    *(char**)(p + 0x480) = Vtbl_820C35FC;
+    *(char**)(p + 0x48C) = Vtbl_820BE9DC;
+    if (g_830CAE68 != g_831A4BD8)
+        sub_827102D0(p + 0x18, &g_830CAE68, 0x8000);
+    if (g_830CAE70 != g_831A4BD8)
+        sub_827102D0(p + 0x18, &g_830CAE70, 0x8000);
+    return reinterpret_cast<cNonGameBase*>(pMem);
+}
 
 // retail 8251F0D0 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
 cNonGameBase* cBillboard::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
@@ -296,4 +325,16 @@ cNonGameBase* cBillboard::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void
     if (pMem)
         return sub_8251F358(pMem, pProto);
     return 0;
+}
+
+// retail 8252DD60 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cBillboard::RetClass
+const Fun_Runtime::cClass& cBillboard_RetClass_8252DD60(char* pThis)
+{
+    return reinterpret_cast<const cBillboard*>(pThis - 0x16C)->cBillboard::RetClass();
+}
+
+// retail 8252DF68 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cBillboard::IsA
+bool cBillboard_IsA_8252DF68(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cBillboard*>(pThis - 0x16C)->cBillboard::IsA(testClass);
 }

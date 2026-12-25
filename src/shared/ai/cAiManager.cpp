@@ -532,7 +532,7 @@ extern int g_nTypeId_82E523F0;                                    // retail 82E5
 extern int g_nUnknown82D07F8C;                                    // retail 82D07F8C
 extern char* sub_8213BD68(void* pMgr, int nType);                 // returns object with vector begin at +4, end at +8
 extern unsigned int sub_82930B48(int nArg);                       // retail 82930B48
-extern void sub_82299000(void* pPrinter, void* pLine, const char* pFmt, ...); // retail 82299000 (debug text printf)
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 void AI_cAiManager_DrawCriticalCharacters_821475C0()
 {
     typedef void (*tPrintFn)(int, int, int, int, int, int, const char*, int);

@@ -417,3 +417,23 @@ bool cAudioSurfaceProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioSurfaceProfile->IsA(testClass);
 }
+
+extern void sub_8224E310(void* pThis, unsigned nFlags); // retail 8224E310 (cAudioSurfaceProfile scalar deleting destructor)
+
+// retail 8225F2F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cAudioSurfaceProfile_Slot0_8225F2F0(char* pThis, unsigned nFlags)
+{
+    sub_8224E310(pThis - 0x18, nFlags);
+}
+
+// retail 8225F2F8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cAudioSurfaceProfile_Slot0_8225F2F8(char* pThis, unsigned nFlags)
+{
+    sub_8224E310(pThis - 0x20, nFlags);
+}
+
+// retail 8225F300 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cAudioSurfaceProfile_Slot0_8225F300(char* pThis, unsigned nFlags)
+{
+    sub_8224E310(pThis - 0x40, nFlags);
+}

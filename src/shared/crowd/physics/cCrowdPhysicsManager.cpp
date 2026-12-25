@@ -28,10 +28,63 @@ extern unsigned int g_aCrowdVecsDst_83058BC0[28];             // retail 83058BC0
 extern unsigned int g_aCrowdVecsSrc_83057A30[28];             // retail 83057A30
 extern void sub_82343ED8();                                   // retail 82343ED8, declared only
 extern void sub_82332EC8();                                   // retail 82332EC8, declared only
-extern void sub_82346DA8(void* pList);                        // retail 82346DA8, declared only
+// retail 82346DA8 - PROVISIONAL name: trims an inline list of 48-byte elements (end pointer at +0, data from +0x10); same shape as sub_82346F08.
+void sub_82346DA8(void* pList)
+{
+    char* pEnd = *(char**)pList;
+    char* pDst = (char*)pList + 0x10;
+    char* pSrc = pDst + ((int)(pEnd - pDst) / 0x30) * 0x30;
+    if (pSrc != pEnd)
+    {
+        do
+        {
+            for (int i = 0; i < 6; ++i)
+                ((long long*)pDst)[i] = ((long long*)pSrc)[i];
+            pSrc += 0x30;
+            pDst += 0x30;
+        } while (pSrc != pEnd);
+    }
+    *(char**)pList = pDst;
+}
 extern void sub_82340708(char* pTransitions);                                   // retail 82340708, declared only
-extern void sub_82346F68(char* pList);                     // retail 82346F68
-extern void sub_82346FE8(char* pList);                     // retail 82346FE8
+// retail 82346F68 - PROVISIONAL name: trims an inline list of 96-byte elements (end pointer at +0, data from +0x10); same shape as sub_82346F08.
+void sub_82346F68(char* pList)
+{
+    char* pEnd = *(char**)pList;
+    char* pDst = pList + 0x10;
+    char* pSrc = pDst + ((int)(pEnd - pDst) / 0x60) * 0x60;
+    if (pSrc != pEnd)
+    {
+        do
+        {
+            for (int i = 0; i < 12; ++i)
+                ((long long*)pDst)[i] = ((long long*)pSrc)[i];
+            pSrc += 0x60;
+            pDst += 0x60;
+        } while (pSrc != pEnd);
+    }
+    *(char**)pList = pDst;
+}
+// retail 82346FE8 - PROVISIONAL name: trims an inline list of 32-byte elements (end pointer at +0, data from +0x10); same shape as sub_82346F08.
+void sub_82346FE8(char* pList)
+{
+    char* pEnd = *(char**)pList;
+    char* pDst = pList + 0x10;
+    char* pSrc = pDst + (((int)(pEnd - pDst) >> 5) << 5);
+    if (pSrc != pEnd)
+    {
+        do
+        {
+            char* pFrom = pSrc;
+            char* pTo = pDst;
+            pSrc += 0x20;
+            pDst += 0x20;
+            for (int i = 0; i < 4; ++i)
+                ((long long*)pTo)[i] = ((long long*)pFrom)[i];
+        } while (pSrc != pEnd);
+    }
+    *(char**)pList = pDst;
+}
 extern char* g_pUnknown82DE2368;
 extern char* g_pUnknown82DE23A4;                           // cAIEventManager
 
@@ -57,7 +110,24 @@ extern int g_nCrowdObj_82D7C628;                              // retail 82D7C628
 extern int g_nCrowdObj_82D7C630;                              // retail 82D7C630
 extern void sub_82335818(int pObj, int nFlag);                // retail 82335818, declared only
 int CrowdPhysicsManager_Shutdown_82342F60(char* pThis);
-extern void sub_82346F08(void* pList);                        // retail 82346F08, declared only
+// retail 82346F08 - PROVISIONAL name: trims an inline list of 64-byte elements (end pointer at +0, data from +0x10), as CrowdList_Trim_82346E98 does for 4-byte ones: the tail past the whole-element count is moved down to the front and the end pointer is reset.
+void sub_82346F08(void* pList)
+{
+    char* pEnd = *(char**)pList;
+    char* pDst = (char*)pList + 0x10;
+    char* pSrc = pDst + (((int)(pEnd - pDst) >> 6) << 6);
+    if (pSrc != pEnd)
+    {
+        do
+        {
+            for (int i = 0; i < 8; ++i)
+                ((long long*)pDst)[i] = ((long long*)pSrc)[i];
+            pSrc += 0x40;
+            pDst += 0x40;
+        } while (pSrc != pEnd);
+    }
+    *(char**)pList = pDst;
+}
 extern void sub_82347048(int* pList, int nData, int nCount);  // retail 82347048, declared only
 void CrowdList_Trim_82346E98(int* pList);
 extern char* sub_82334398(char* pThis, int nId, unsigned short nMask, unsigned short* pFlags, __vector4 vPos); // retail 82334398, declared only
@@ -82,7 +152,25 @@ void sub_82339ED0()
 }
 extern void sub_82344F08();                                   // retail 82344F08, declared only
 extern char* CrowdPhysicsManager_Ctor_82342C80(char* pThis);   // retail 82342C80
-extern void sub_82346E28(void* pQueue);                       // retail 82346E28, declared only
+// retail 82346E28 - PROVISIONAL name: trims an inline list of 12-byte elements (end pointer at +0, data from +0x10); same shape as sub_82346F08.
+void sub_82346E28(void* pQueue)
+{
+    char* pEnd = *(char**)pQueue;
+    char* pDst = (char*)pQueue + 0x10;
+    char* pSrc = pDst + ((int)(pEnd - pDst) / 12) * 12;
+    if (pSrc != pEnd)
+    {
+        do
+        {
+            ((int*)pDst)[0] = ((int*)pSrc)[0];
+            ((int*)pDst)[1] = ((int*)pSrc)[1];
+            ((int*)pDst)[2] = ((int*)pSrc)[2];
+            pSrc += 12;
+            pDst += 12;
+        } while (pSrc != pEnd);
+    }
+    *(char**)pQueue = pDst;
+}
 #include "fundamental/cThread.h"
 extern HANDLE g_hCrowdDoneEvent_82BAEFA8;                     // retail 82BAEFA8
 extern HANDLE g_hCrowdWorkEvent_82BAEFB0;                     // retail 82BAEFB0
@@ -777,7 +865,23 @@ extern int g_aCrowdCacheSlots_82D7C660[];                      // retail 82D7C66
 extern void sub_82333E80(int);                                 // retail 82333E80, declared only
 
 extern float g_fCrowdPlaneLimit_82072204;                     // retail 82072204
-extern void sub_82343480(char* pManager, char* pOwner);       // retail 82343480, declared only
+// retail 82343480 - PROVISIONAL name: appends pOwner to the fixed-capacity (200) pointer list whose end pointer is at +0x80 and storage starts at +0x90, unless it is full or already listed.
+void sub_82343480(char* pManager, char* pOwner)
+{
+    char** ppEnd = (char**)(pManager + 0x80);
+    unsigned nCount = (unsigned)(((int)*ppEnd - (int)ppEnd - 0x10) >> 2);
+    if (nCount > 0xC7)
+        return;
+    char** pData = (char**)(pManager + 0x90);
+    for (unsigned i = 0; i < nCount; ++i)
+    {
+        if (pData[i] == pOwner)
+            return;
+    }
+    if (*ppEnd != 0)
+        **(char***)ppEnd = pOwner;
+    *ppEnd = *ppEnd + 4;
+}
 
 // retail 823434E8 - PROVISIONAL name: when the point stored at (+0xA4)+4 lies in front of the plane through the three vectors at +0x130/+0x140/+0x150 (offset by +0x80) by less than the limit, clears +0x120 and queues the owner with the lazily created manager.
 void CrowdPhysicsManager_PlaneCheck_823434E8(char* pThis)

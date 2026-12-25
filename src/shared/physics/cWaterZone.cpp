@@ -311,3 +311,49 @@ void cWaterZone_Slot14_824EBEB0(char* pThis, char* pOut)
     }
     *(int*)(pOut + 0x100) = *(int*)(pOwner + 0x100);
 }
+
+extern void* sub_824EB0E8(char* pThis, int nEntry); // retail 824EB0E8 (resolves a tracked entry to its collidable; 0 when none)
+
+// retail 824EB330: vtable 820B378C slot 3 (PROVISIONAL name) - walks the entries (array +0x90, count +0x94) of the object at +0x10; for each that resolves
+// to a collidable calls virtual slot 0x2C (test) and then virtual slot 0x20 when it answers true, else virtual slot 0x24.
+void cWaterZone_Slot3_824EB330(char* pThis)
+{
+    typedef unsigned char (*tTest)(void*, void*);
+    typedef void (*tAction)(void*, void*);
+    for (int i = 0; i < *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 0x10) + 0x94); i++)
+    {
+        char* pList = *reinterpret_cast<char**>(pThis + 0x10);
+        void* pCollidable = sub_824EB0E8(pThis, (*reinterpret_cast<int**>(pList + 0x90))[i]);
+        if (pCollidable != 0)
+        {
+            char* pVtbl = *reinterpret_cast<char**>(pThis);
+            if ((*reinterpret_cast<tTest*>(pVtbl + 0x2C))(pThis, pCollidable) != 0)
+                (*reinterpret_cast<tAction*>(*reinterpret_cast<char**>(pThis) + 0x20))(pThis, pCollidable);
+            else
+                (*reinterpret_cast<tAction*>(*reinterpret_cast<char**>(pThis) + 0x24))(pThis, pCollidable);
+        }
+    }
+}
+
+
+extern void sub_824EB8C0(void* pThis, unsigned nFlags); // retail 824EB8C0 (cWaterZone scalar deleting destructor)
+
+// retail 824F1F48: secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cWaterZone_Slot0_824F1F48(char* pThis, unsigned nFlags)
+{
+    sub_824EB8C0(pThis - 0x18, nFlags);
+}
+
+extern void sub_824EB8C0(void* pThis, unsigned nFlags); // retail 824EB8C0 (cWaterZone scalar deleting destructor)
+
+// retail 824F20F8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cWaterZone_Slot0_824F20F8(char* pThis, unsigned nFlags)
+{
+    sub_824EB8C0(pThis - 0x20, nFlags);
+}
+
+// retail 824F2128 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cWaterZone_Slot0_824F2128(char* pThis, unsigned nFlags)
+{
+    sub_824EB8C0(pThis - 0x40, nFlags);
+}

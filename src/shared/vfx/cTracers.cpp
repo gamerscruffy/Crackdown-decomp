@@ -431,3 +431,15 @@ void cTracers_FlushPending_825B7688(void* pUnused)
         sub_821D4838(tmp, pVec3, *(void**)(pVec3 + 4), *(void**)(pVec3 + 8));
     }
 }
+
+// retail 82601088 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cTracers::IsA
+bool cTracers_IsA_82601088(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTracers*>(pThis - 0xCC)->cTracers::IsA(testClass);
+}
+
+// retail 82601110 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cTracers::RetClass
+const Fun_Runtime::cClass& cTracers_RetClass_82601110(char* pThis)
+{
+    return reinterpret_cast<const cTracers*>(pThis - 0xCC)->cTracers::RetClass();
+}

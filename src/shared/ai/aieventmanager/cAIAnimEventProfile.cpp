@@ -394,3 +394,11 @@ void cAIAnimEventProfile_MatchId_821E36C8(char* pThis, int* pQuery)
         return;
     pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }
+
+extern void sub_821E3448(void* pThis, unsigned nFlags); // retail 821E3448 (cAIAnimEventProfile scalar deleting destructor)
+
+// retail 821E8A70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cAIAnimEventProfile_Slot0_821E8A70(char* pThis, unsigned nFlags)
+{
+    sub_821E3448(pThis - 0x18, nFlags);
+}

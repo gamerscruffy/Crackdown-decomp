@@ -717,3 +717,15 @@ float sub_825D44D0(void* pWater, const float* pPos, int nZone)
     }
     return fHeight;
 }
+
+// retail 826010F0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cWater::IsA
+bool cWater_IsA_826010F0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cWater*>(pThis - 0xCC)->cWater::IsA(testClass);
+}
+
+// retail 82601150 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cWater::RetClass
+const Fun_Runtime::cClass& cWater_RetClass_82601150(char* pThis)
+{
+    return reinterpret_cast<const cWater*>(pThis - 0xCC)->cWater::RetClass();
+}

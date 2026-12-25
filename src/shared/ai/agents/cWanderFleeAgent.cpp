@@ -171,3 +171,81 @@ void cWanderFleeAgent_Slot7_8219F468(char* pThis)
     AI_cWanderFleeAgent_Update_8219F9C8(pThis);
     AI_cPedestrianWanderAgent_Update_821973B8(pThis);
 }
+
+// Inlined "assign a null handle" on the handle at +0x170 (vtable 8207B734: +4 prev, +8 next, +0xC target): unlinks it and clears the target.
+extern void AI_cPedestrianWanderAgent_Restart_82197000(char* pThis); // retail 82197000
+extern void AI_cPedestrianWanderAgent_Reset_82196F40(char* pThis);   // retail 82196F40
+extern float g_f82BAB360;                                            // retail 82BAB360
+static void cWanderFleeAgent_ClearHandle(char* pHandle)
+{
+    if (*(int*)(pHandle + 0xC) != 0)
+    {
+        char* pPrev = *(char**)(pHandle + 4);
+        char* pNext = *(char**)(pHandle + 8);
+        *(char**)(pNext + 4) = pPrev;
+        *(char**)(pPrev + 8) = pNext;
+    }
+    *(int*)(pHandle + 0xC) = 0;
+}
+
+// retail 8219F110 (PROVISIONAL name; vtable 8207E230 slot 21): resets the base state and clears the wander/flee state flags, handle and timers.
+void cWanderFleeAgent_Slot21_8219F110(char* pThis)
+{
+    AI_cPedestrianWanderAgent_Reset_82196F40(pThis);
+    *(int*)(pThis + 0x198) = 0;
+    cWanderFleeAgent_ClearHandle(pThis + 0x170);
+    pThis[0x190] = 0;
+    *(float*)(pThis + 0x194) = g_f82BAB360;
+    pThis[0x19C] = 0;
+    pThis[0x156] = 0;
+    pThis[0x155] = 0;
+    pThis[0x157] = 0;
+    pThis[0x15B] = 0;
+    *(float*)(pThis + 0x1D4) = g_f82BAB360;
+    *(int*)(pThis + 0x1C8) = 0;
+    *(int*)(pThis + 0x1C4) = 0;
+    pThis[0x159] = 1;
+}
+
+// retail 8219F210 (PROVISIONAL name; vtable 8207E230 slot 8): restarts the base state and clears the handle, timers and flag.
+void cWanderFleeAgent_Slot8_8219F210(char* pThis)
+{
+    AI_cPedestrianWanderAgent_Restart_82197000(pThis);
+    *(int*)(pThis + 0x198) = 0;
+    cWanderFleeAgent_ClearHandle(pThis + 0x170);
+    *(int*)(pThis + 0x1C8) = 0;
+    *(float*)(pThis + 0x1D4) = g_f82BAB360;
+    *(int*)(pThis + 0x1C4) = 0;
+    pThis[0x15A] = 0;
+}
+
+// retail 8219FC10 (PROVISIONAL name): state 3 -> once the owner character's flag (+0x53C bit 3) is set, sets its +0x18D0 bits 3..4 to 01,
+// clears the controller's +0xA80 and moves to state 2; state 2 -> once the flag is clear, moves to state 3 and starts the 0x1A0 animation.
+void sub_8219FC10(char* pThis)
+{
+    if (*(int*)(pThis + 0x1C4) == 3)
+    {
+        char* pCtl = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pChar = *(char**)(pCtl + 0x124);
+        pChar = (pChar == 0) ? 0 : pChar - 0x20;
+        if ((pChar[0x53C] & 8) != 0)
+        {
+            pChar = *(char**)(pCtl + 0x124);
+            pChar = (pChar == 0) ? 0 : pChar - 0x20;
+            pChar[0x18D0] = (char)((pChar[0x18D0] & 0xE7) | 8);
+            pCtl[0xA80] = 0;
+            *(int*)(pThis + 0x1C4) = 2;
+        }
+    }
+    if (*(int*)(pThis + 0x1C4) == 2)
+    {
+        char* pCtl = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pChar = *(char**)(pCtl + 0x124);
+        pChar = (pChar == 0) ? 0 : pChar - 0x20;
+        if ((pChar[0x53C] & 8) == 0)
+        {
+            *(int*)(pThis + 0x1C4) = 3;
+            sub_8218FC80(g_f8207047C, g_f8207047C, pThis, pThis + 0x1A0, 1, 0, 1);
+        }
+    }
+}

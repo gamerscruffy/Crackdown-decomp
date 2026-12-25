@@ -55,7 +55,25 @@ void XUIFE_cGameStaticEntity::HandleAttributes(const RWS::CAttributePacket& attr
 extern void* XUIFE_SingletonInstance_8268CD00(); // retail 8268CD00
 extern void sub_82682EF0(void* pList, int nHint, void* pRef); // std::list insert
 extern int g_n82DE2708;
-extern void sub_82613380(void* pSingleton, void* pEntity);
+
+// retail 82613380: removes pEntity from the singleton's std::list of entities (list at +4: sentinel at +8, size at +0xC; node = next, prev,
+// value), freeing the node. Does nothing when pEntity is not in the list.
+void sub_82613380(void* pSingleton, void* pEntity)
+{
+    char* p = (char*)pSingleton;
+    char* pHead = *(char**)(p + 8);
+    char* pNode = *(char**)pHead;
+    while (pNode != pHead && *(void**)(pNode + 8) != pEntity)
+        pNode = *(char**)pNode;
+    if (pNode != *(char**)(p + 8) && pNode != *(char**)(p + 8))
+    {
+        *(char**)(*(char**)(pNode + 4)) = *(char**)pNode;
+        *(char**)(*(char**)pNode + 4) = *(char**)(pNode + 4);
+        Fun_Runtime::cMemoryBlock block(pNode, (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+        --*(int*)(p + 0xC);
+    }
+}
 
 // retail 826139E8 (vtable +0x1C): enters the physical state, resets the 4x3 transform at +0x110 to identity, copies its four rows into the
 // instance slot (index 82DE2708, stride 0x340) of the table at +0x170, flags it dirty and registers this entity in the singleton's list at +0x4.
@@ -252,7 +270,23 @@ bool XUIFE_cGameAnimation::EnterPhysicalState()
     return true;
 }
 
-extern void sub_82613588(void* pSingleton, void* pObject); // retail 82613588
+// retail 82613588: as 82613380 but for the singleton's second entity list (sentinel at +0x38, size at +0x3C).
+void sub_82613588(void* pSingleton, void* pObject)
+{
+    char* p = (char*)pSingleton;
+    char* pHead = *(char**)(p + 0x38);
+    char* pNode = *(char**)pHead;
+    while (pNode != pHead && *(void**)(pNode + 8) != pObject)
+        pNode = *(char**)pNode;
+    if (pNode != *(char**)(p + 0x38) && pNode != *(char**)(p + 0x38))
+    {
+        *(char**)(*(char**)(pNode + 4)) = *(char**)pNode;
+        *(char**)(*(char**)pNode + 4) = *(char**)(pNode + 4);
+        Fun_Runtime::cMemoryBlock block(pNode, (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+        --*(int*)(p + 0x3C);
+    }
+}
 
 // retail 82614928 PROVISIONAL name: leaves the physical state: unregisters this object from the singleton, clears bit 0 of +0xBB
 // and calls vtable slot 0x6C of the owner at +0xA0 when set.

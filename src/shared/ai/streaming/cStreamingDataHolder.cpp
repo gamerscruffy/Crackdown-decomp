@@ -103,3 +103,23 @@ const char* cStreamingDataHolder::RetName() const
 {
     return "cStreamingDataHolder";
 }
+
+extern void sub_821EA2A0(void* pThis, unsigned nFlags); // retail 821EA2A0 (cStreamingDataHolder scalar deleting destructor)
+
+// retail 821EBAA0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cStreamingDataHolder_Slot0_821EBAA0(char* pThis, unsigned nFlags)
+{
+    sub_821EA2A0(pThis - 0x20, nFlags);
+}
+
+// retail 821EBAA8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cStreamingDataHolder_Slot0_821EBAA8(char* pThis, unsigned nFlags)
+{
+    sub_821EA2A0(pThis - 0x40, nFlags);
+}
+
+// retail 821EBAB0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cStreamingDataHolder_Slot0_821EBAB0(char* pThis, unsigned nFlags)
+{
+    sub_821EA2A0(pThis - 0x18, nFlags);
+}

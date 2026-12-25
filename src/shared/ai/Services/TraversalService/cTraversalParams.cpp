@@ -457,6 +457,29 @@ void cTraversalParams_DtorBody_82168B30(void* pThis)
     sub_8255CF80(p);
 }
 
+// retail 821750B8 (PROVISIONAL name): destroys the array of 0x30-byte elements at +0x10 (end pointer at +0); each element holds a
+// weak-reference node at +0x10 (+4 prev, +8 next, +0xC target) that is unlinked.
+void sub_821750B8(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pEnd = *(char**)p;
+    char* pElem = p + 0x10;
+    if (pElem == pEnd)
+        return;
+    do
+    {
+        char* pNode = pElem + 0x10;
+        pElem += 0x30;
+        *(char**)pNode = Vtbl_8207B734;
+        if (*(char**)(pNode + 0xC) != 0)
+        {
+            *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+            *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+        }
+        *(char**)pNode = Vtbl_820E5958;
+    } while (pElem != pEnd);
+}
+
 extern char g_Unknown82DECA48[]; // retail 82DECA48 (data object)
 
 // retail 821425F8: vtable 8207BDA0 slot 13 - returns the address of the data object at 82DECA48 (PROVISIONAL name)
@@ -492,4 +515,18 @@ void cTraversalParams_Slot23_8215FB18(char* pThis)
         return;
     typedef void (*tFn)(void*);
     (*(tFn**)pObj)[0x2C / 4](pObj);
+}
+
+extern const char* sub_82690BC0(void* pNode); // retail 82690BC0 (node name)
+
+// retail 82184928 (PROVISIONAL name; vtable 8207BDA0 slot 15): true when pNode has a name that starts with '_'.
+int cTraversalParams_Slot15_82184928(char* pThis, void* pNode)
+{
+    if (pNode == 0)
+        return 0;
+    if (sub_82690BC0(pNode) == 0)
+        return 0;
+    if (*sub_82690BC0(pNode) != '_')
+        return 0;
+    return 1;
 }

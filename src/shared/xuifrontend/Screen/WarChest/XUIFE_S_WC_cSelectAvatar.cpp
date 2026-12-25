@@ -337,7 +337,7 @@ void* XUIFE_S_WC_cSelectAvatar_SubCtor2_82655B38(char* pThis, char* pParent, voi
 extern char Glob_820E6284[], Glob_820E67DC[], Glob_820E67E0[], Glob_820E6C4C[], Glob_820E69CC[], Glob_820E650C[];
 extern char* XUIFE_SingletonInstance_82692260();
 extern void* sub_82695410(void* pSingleton, HXUIOBJ hChild);
-extern std::wstring* sub_82382308(void* pBuf, const wchar_t* pFmt, unsigned nValue); // cString::Format into pBuf
+extern void* sub_82382308(void* pOut, const wchar_t* pFormat, ...); // cString::Format (variadic, returns the buffer)
 extern int XUIFE_S_WC_cSelectAvatar_CacheSelection_82656438(char* pThis);
 
 // retail 82656048: PROVISIONAL name; constructor (virtual base at +4) of the avatar-selection row object: wires the secondary bases at
@@ -371,15 +371,15 @@ void* XUIFE_S_WC_cSelectAvatar_RowCtor_82656048(char* pThis, char* pParent, void
     pThis[0x3C] = 0;
     unsigned nValue = *(unsigned*)(*(char**)(*(char**)(pC + 4) + 8) + 8) + 1;
     __declspec(align(8)) char aStr[sizeof(std::wstring)];
-    std::wstring* pStr = sub_82382308(aStr, L"P%d_On", nValue);
+    std::wstring* pStr = (std::wstring*)sub_82382308(aStr, L"P%d_On", nValue);
     XuiElementGetChildById(*(HXUIOBJ*)(pParent + 4), pStr->c_str(), &hChild);
     *(void**)(pThis + 0x10) = sub_82695410(XUIFE_SingletonInstance_82692260(), hChild);
     pStr->~basic_string();
-    pStr = sub_82382308(aStr, L"P%d_Name", nValue);
+    pStr = (std::wstring*)sub_82382308(aStr, L"P%d_Name", nValue);
     XuiElementGetChildById(*(HXUIOBJ*)(*(char**)(pThis + 0x10) + 4), pStr->c_str(), &hChild);
     *(void**)(pThis + 0x4C) = sub_82695410(XUIFE_SingletonInstance_82692260(), hChild);
     pStr->~basic_string();
-    pStr = sub_82382308(aStr, L"P%d_SaveTime", nValue);
+    pStr = (std::wstring*)sub_82382308(aStr, L"P%d_SaveTime", nValue);
     XuiElementGetChildById(*(HXUIOBJ*)(*(char**)(pThis + 0x10) + 4), pStr->c_str(), &hChild);
     *(void**)(pThis + 0x50) = sub_82695410(XUIFE_SingletonInstance_82692260(), hChild);
     pStr->~basic_string();

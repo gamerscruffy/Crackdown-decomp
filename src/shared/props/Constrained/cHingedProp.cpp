@@ -656,3 +656,29 @@ void* sub_825208A8() // retail 825208A8
     return &s_Desc;
 }
 
+
+// retail 82529FE8 (PROVISIONAL name; vtable 820C05B8 slot 0): like cHingedProp_Callback82522110 without the effect: sets motion type 2 on the prop (field address - 0x840)
+// and calls virtual 0xC of the callback object when flag 0xBB&1 is set.
+void cHingedProp_Slot0_82529FE8(void* pThis, char* pField)
+{
+    cProp* pProp = reinterpret_cast<cProp*>(pField ? pField - 0x840 : 0);
+    pProp->SetMotionType(2);
+    char* pBase = pField ? pField - 0x840 : 0;
+    if ((pBase[0xbb] & 1) != 0)
+    {
+        typedef void (*tVirtualC)(void* pThis, char* pField);
+        (*reinterpret_cast<tVirtualC**>(pThis))[0xc / 4](pThis, pField);
+    }
+}
+
+// retail 8252DE28 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHingedProp::IsA
+bool cHingedProp_IsA_8252DE28(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cHingedProp*>(pThis - 0x16C)->cHingedProp::IsA(testClass);
+}
+
+// retail 8252DF60 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHingedProp::RetClass
+const Fun_Runtime::cClass& cHingedProp_RetClass_8252DF60(char* pThis)
+{
+    return reinterpret_cast<const cHingedProp*>(pThis - 0x16C)->cHingedProp::RetClass();
+}

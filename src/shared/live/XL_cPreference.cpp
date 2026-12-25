@@ -6,7 +6,7 @@
 #include <string>
 
 extern int sub_82744570();                                   // retail 82744570 (overlapped-complete query), declared only
-extern void sub_82299000(const void* pFmt);                  // retail 82299000, declared only
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern void sub_82659760(int a, int b, int c);               // retail 82659760, declared only
 extern void sub_8244B108(void* pList);                       // retail 8244B108 (UnlinkFirstNode), declared only
 extern void sub_8244C120(void* pList, void* pPos, void* pTmp); // retail 8244C120 (std::list::_Insert), declared only

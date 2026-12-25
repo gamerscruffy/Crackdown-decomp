@@ -6,14 +6,14 @@ extern char Glob_8207BDD0[]; // vtables (retail addresses)
 extern char Glob_8207BE10[];
 extern char Glob_8207CB08[];
 extern char Glob_8207B4D0[];
-extern void sub_82A1B948(void* pThis);
+extern void* sub_82A1B948(void* pThis, void* pOwner, void* pDesc); // retail 82A1B948 (3 args; Graph.cpp)
 extern void sub_8231BB08(void* pThis);
 void sub_8215FE40(char* pThis); // retail 8215FE40, defined below
 
 // retail 8215D900: PROVISIONAL name; constructor (two bases at +0 and +0x20, a 0x18-byte callback object at +0x80)
-int* cCharacterBrain_Ctor_8215D900(int* pThis)
+int* cCharacterBrain_Ctor_8215D900(int* pThis, void* pOwner, void* pDesc)
 {
-    sub_82A1B948(pThis);
+    sub_82A1B948(pThis, pOwner, pDesc);
     sub_8231BB08(pThis + 8);
     pThis[0] = (int)Glob_8207BDD0;
     pThis[8] = (int)Glob_8207BE10;

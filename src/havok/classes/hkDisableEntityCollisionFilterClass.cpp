@@ -22,7 +22,7 @@ const hkClass hkDisableEntityCollisionFilterClass(
 
 // PROVISIONAL name: static-init class registration for hkDisableEntityCollisionFilter (retail 82B4CAF0)
 extern void sub_829DAE98(unsigned* pOut, int a);
-extern void sub_829DAF50();
+extern void sub_829DAF50(unsigned* pObj);
 extern unsigned g_HkClassReg_82D1C0F8[3];
 void hkDisableEntityCollisionFilter_RegisterClass_82B4CAF0()
 {
@@ -32,4 +32,11 @@ void hkDisableEntityCollisionFilter_RegisterClass_82B4CAF0()
     g_HkClassReg_82D1C0F8[0] = (unsigned)"hkDisableEntityCollisionFilter";
     g_HkClassReg_82D1C0F8[1] = (unsigned)sub_829DAF50;
     g_HkClassReg_82D1C0F8[2] = nHash;
+}
+
+// retail 829DAF50 (PROVISIONAL name): class-registration destroy callback - deletes the object through its scalar-deleting destructor (829DAE98) when non-null
+void sub_829DAF50(unsigned* pObj)
+{
+    if (pObj)
+        sub_829DAE98(pObj, 1);
 }

@@ -668,6 +668,26 @@ void cDynamicBody_FindEntryType_82488670(void* pThis, int nArg)
     }
 }
 
+struct sDynBodyRef_82488758 { int n; unsigned char b; };
+extern sDynBodyRef_82488758 g_DefaultRef_82C430D8;  // retail 82C430D8
+
+// retail 82488758 - PROVISIONAL name: result record {int, byte}: when the 0x340-byte slot entry (index g_nUnknown82DE2708) of pBase has +0x331 set, {pBase, byte +0x330}, otherwise a copy of the default record at 82C430D8.
+void cDynamicBody_ResolveSlotRef_82488758(sDynBodyRef_82488758* pOut, void* pThis, char* pBase)
+{
+    char* pSlot = pBase + g_nUnknown82DE2708 * 0x340;
+    if (pSlot[0x331] == 0)
+    {
+        int n = g_DefaultRef_82C430D8.n;
+        unsigned char b = g_DefaultRef_82C430D8.b;
+        pOut->n = n;
+        pOut->b = b;
+        return;
+    }
+    unsigned char b = (unsigned char)pSlot[0x330];
+    pOut->n = (int)pBase;
+    pOut->b = b;
+}
+
 extern char g_bUnknown8309D6D4;
 extern void sub_8298B300(void* pBody, void* pListener);
 
@@ -1496,6 +1516,13 @@ const cScriptTypeRegistration* cDynamicBody::RetScriptTypeRegistration() const
     return &ms_ScriptTypeRegistration;
 }
 
+extern cScriptTypeRegistration g_ScriptTypeRegistration82E508C0; // retail 82E508C0 (base-class registration, declared only)
+// retail 82297800 PROVISIONAL name: base-class virtual (vtable word 199) in the cDynamicBody 82297800-82297840 run
+const cScriptTypeRegistration* cDynamicBody::Unknown82297800() const
+{
+    return &g_ScriptTypeRegistration82E508C0;
+}
+
 extern float g_f820722CC; // retail 820722CC
 // retail 82297810
 float cDynamicBody::Unknown82297810() const
@@ -1597,4 +1624,76 @@ bool cDynamicBody::Unknown82488B08() const
     if (!p)
         return false;
     return (p + 0x14) != 0;
+}
+
+extern void sub_8298B280(void* pBody); // retail 8298B280, declared only
+extern void sub_82317A38(void* pBody); // retail 82317A38, declared only
+extern void sub_824F2320(void* pBody); // retail 824F2320, declared only
+extern void sub_82317748(void* pBody, int nUnused, const float* pVec, float fValue); // retail 82317748, declared only (r4 unused by callee)
+extern float g_f82072F40; // retail 82072F40
+
+// retail 824854A8 - PROVISIONAL name: forwards the physics body at +0x2A4 to 8298B280 when one is attached.
+void cDynamicBody_ForwardBody8298B280_824854A8(void* pThis)
+{
+    char* pBody = *(char**)((char*)pThis + 0x2A4);
+    if (!pBody)
+        return;
+    sub_8298B280(pBody);
+}
+
+// retail 82486518 - PROVISIONAL name: true when the float at +0x1A4 exceeds g_f82072F40.
+bool cDynamicBody_IsAboveLimit_82486518(void* pThis)
+{
+    return *(float*)((char*)pThis + 0x1A4) > g_f82072F40;
+}
+
+// retail 824888C8 - PROVISIONAL name: writes the cached centre (+0x320 x, +0x324 y, +0x328 z) of the body in r4 to a vector, w = 820722CC.
+void cDynamicBody_GetCentre_824888C8(float* pOut, void* pThis)
+{
+    char* p = (char*)pThis;
+    float fY = *(float*)(p + 0x324);
+    float fZ = *(float*)(p + 0x328);
+    pOut[1] = fY;
+    pOut[2] = fZ;
+    pOut[3] = g_f820722CC;
+    pOut[0] = *(float*)(p + 0x320);
+}
+
+// retail 82489CB0 - PROVISIONAL name: forwards the physics body at +0x2A4 to 82317A38 when one is attached.
+void cDynamicBody_ForwardBody82317A38_82489CB0(void* pThis)
+{
+    char* pBody = *(char**)((char*)pThis + 0x2A4);
+    if (!pBody)
+        return;
+    sub_82317A38(pBody);
+}
+
+// retail 82489CC8 - PROVISIONAL name: forwards the physics body at +0x2A4 to 824F2320 when one is attached.
+void cDynamicBody_ForwardBody824F2320_82489CC8(void* pThis)
+{
+    char* pBody = *(char**)((char*)pThis + 0x2A4);
+    if (!pBody)
+        return;
+    sub_824F2320(pBody);
+}
+
+// retail 82489CE0 - PROVISIONAL name: forwards the physics body at +0x2A4 to 82317748 when one is attached.
+void cDynamicBody_ForwardBody82317748_82489CE0(void* pThis, int nUnused, const float* pVec, float fValue)
+{
+    char* pBody = *(char**)((char*)pThis + 0x2A4);
+    if (!pBody)
+        return;
+    sub_82317748(pBody, nUnused, pVec, fValue);
+}
+
+// retail 824F1F88 (PROVISIONAL name): secondary vtable IsA slot - this-adjusting thunk (-0x16C) tail-calling cDynamicBody::IsA
+bool cDynamicBody_IsAThunk_824F1F88(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cDynamicBody*>(pThis - 0x16C)->IsA(testClass);
+}
+
+// retail 824F21A8 (PROVISIONAL name): secondary vtable RetClass slot - this-adjusting thunk (-0x16C) tail-calling cDynamicBody::RetClass
+const Fun_Runtime::cClass& cDynamicBody_RetClassThunk_824F21A8(char* pThis)
+{
+    return reinterpret_cast<const cDynamicBody*>(pThis - 0x16C)->RetClass();
 }

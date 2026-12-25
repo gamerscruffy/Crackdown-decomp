@@ -250,3 +250,17 @@ bool cAudioPointListProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioPointListProfile->IsA(testClass);
 }
+
+extern void sub_82275780(void* pThis, unsigned nFlags); // retail 82275780 (cAudioPointListProfile scalar deleting destructor)
+
+// retail 82283178 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cAudioPointListProfile_Slot0_82283178(char* pThis, unsigned nFlags)
+{
+    sub_82275780(pThis - 0x18, nFlags);
+}
+
+// retail 822831C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cAudioPointListProfile_Slot0_822831C8(char* pThis, unsigned nFlags)
+{
+    sub_82275780(pThis - 0x20, nFlags);
+}

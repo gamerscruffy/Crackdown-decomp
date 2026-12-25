@@ -1913,3 +1913,61 @@ int* sub_8247ACA8(int* pResult, char* pThis, void* pComm, char* pArgs)
     *pResult = g_nDefault_8309153C;
     return pResult;
 }
+
+// 82473AE8 - PROVISIONAL name: receive handler for a 9-byte record that only advances the read cursor (+0x10) by 9 and returns 1.
+void cNetPlayerSession_SkipRecord9_82473AE8(int* pRet, char* pArg)
+{
+    *pRet = 1;
+    *(int*)(pArg + 0x10) += 9;
+}
+
+// 82473B00 - PROVISIONAL name: receive handler for a 0xD-byte record: advances the read cursor (+0x10) by 0xD; the id at record+5 (0 or not found in the session list at 82D98EFC+0xC => 2) otherwise 1.
+void cNetPlayerSession_ReadRecordD_82473B00(int* pRet, char* pArg, char* pMsg)
+{
+    *(int*)(pArg + 0x10) += 0xD;
+    int nId = *(int*)(pMsg + 5);
+    if (nId != 0)
+    {
+        char* pNode = *(char**)(g_pSessionList_82D98EFC + 0xC);
+        if (pNode != 0)
+        {
+            do
+            {
+                if ((*(unsigned*)(*(char**)(pNode + 8) + 0x30) & 0xFFFF) == nId)
+                {
+                    *pRet = (*(char**)(pNode + 8) != 0) ? 1 : 2;
+                    return;
+                }
+                pNode = *(char**)(pNode + 4);
+            } while (pNode != 0);
+            *pRet = 2;
+            return;
+        }
+    }
+    *pRet = 2;
+}
+
+// 82473D50 - PROVISIONAL name: receive handler for an 8-byte record that only advances the read cursor (+0x10) by 8 and returns 1.
+void cNetPlayerSession_SkipRecord8_82473D50(int* pRet, char* pArg)
+{
+    *pRet = 1;
+    *(int*)(pArg + 0x10) += 8;
+}
+
+// 82473D68 - PROVISIONAL name: receive handler for a 0xC-byte record: advances the read cursor (+0x10) by 0xC, walks the session list (82D98EFC+0xC) for the id at record+5 (the result is not used) and returns 1.
+void cNetPlayerSession_ReadRecordC_82473D68(int* pRet, char* pArg, char* pMsg)
+{
+    *(int*)(pArg + 0x10) += 0xC;
+    char* pNode = *(char**)(g_pSessionList_82D98EFC + 0xC);
+    if (pNode != 0)
+    {
+        int nId = *(int*)(pMsg + 5);
+        do
+        {
+            if ((*(unsigned*)(*(char**)(pNode + 8) + 0x30) & 0xFFFF) == nId)
+                break;
+            pNode = *(char**)(pNode + 4);
+        } while (pNode != 0);
+    }
+    *pRet = 1;
+}

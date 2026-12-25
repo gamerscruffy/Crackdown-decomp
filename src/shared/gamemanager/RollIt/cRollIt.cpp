@@ -123,3 +123,41 @@ void cRollItTimer::Virtual_04()
     m_nUnknown04++;
     *(unsigned int*)(pObject + 0xA4) = nByte;
 }
+
+// retail 82390C98 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cRollIt::IsA
+bool cRollIt_IsA_82390C98(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cRollIt*>(pThis - 0xCC)->cRollIt::IsA(testClass);
+}
+
+// retail 82390CB0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cRollIt::RetClass
+const Fun_Runtime::cClass& cRollIt_RetClass_82390CB0(char* pThis)
+{
+    return reinterpret_cast<const cRollIt*>(pThis - 0xCC)->cRollIt::RetClass();
+}
+
+extern void sub_8238E928(void* pThis, unsigned nFlags); // retail 8238E928 (cRollIt scalar deleting destructor)
+
+// retail 82390B08 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cRollIt_Slot0_82390B08(char* pThis, unsigned nFlags)
+{
+    sub_8238E928(pThis - 0x100, nFlags);
+}
+
+// retail 82390C28 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cRollIt_Slot0_82390C28(char* pThis, unsigned nFlags)
+{
+    sub_8238E928(pThis - 0x18, nFlags);
+}
+
+// retail 82390C90 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cRollIt_Slot0_82390C90(char* pThis, unsigned nFlags)
+{
+    sub_8238E928(pThis - 0x20, nFlags);
+}
+
+// retail 82390CA0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cRollIt_Slot0_82390CA0(char* pThis, unsigned nFlags)
+{
+    sub_8238E928(pThis - 0x40, nFlags);
+}

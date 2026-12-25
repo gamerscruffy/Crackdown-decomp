@@ -188,6 +188,12 @@ void* cAmmoBox_DeletingDtor_82355DC0(void* pThis, unsigned long long nFlags)
     return pThis;
 }
 
+// retail 8236B6D8: vtable 82099194 (the +0x2D0 sub-object) slot 0 - this-adjusting thunk tail-calling the scalar deleting destructor (PROVISIONAL name)
+void* cAmmoBox_Slot0_8236B6D8(char* pThis, unsigned long long nFlags)
+{
+    return cAmmoBox_DeletingDtor_82355DC0(pThis - 0x2D0, nFlags);
+}
+
 // retail 82355B18 (no .pdata)
 const Fun_Runtime::cClass& cAmmoBox::RetClass() const
 {
@@ -204,4 +210,46 @@ bool cAmmoBox::IsA(const Fun_Runtime::cClass& testClass) const
 bool cAmmoBox::Unknown82355EE8() const
 {
     return *(const unsigned short*)((const char*)this + 0x4E0) == 0;
+}
+
+// retail 8236B908 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cAmmoBox::RetClass
+const Fun_Runtime::cClass& cAmmoBox_RetClass_8236B908(char* pThis)
+{
+    return reinterpret_cast<const cAmmoBox*>(pThis - 0x16C)->cAmmoBox::RetClass();
+}
+
+// retail 8236B970 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cAmmoBox::IsA
+bool cAmmoBox_IsA_8236B970(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cAmmoBox*>(pThis - 0x16C)->cAmmoBox::IsA(testClass);
+}
+
+// retail 8236B7C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor cAmmoBox_DeletingDtor_82355DC0
+void* cAmmoBox_Slot0_8236B7C0(char* pThis, unsigned long long nFlags)
+{
+    return cAmmoBox_DeletingDtor_82355DC0(pThis - 0x314, nFlags);
+}
+
+// retail 8236B7C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor cAmmoBox_DeletingDtor_82355DC0
+void* cAmmoBox_Slot0_8236B7C8(char* pThis, unsigned long long nFlags)
+{
+    return cAmmoBox_DeletingDtor_82355DC0(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B8F8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor cAmmoBox_DeletingDtor_82355DC0
+void* cAmmoBox_Slot0_8236B8F8(char* pThis, unsigned long long nFlags)
+{
+    return cAmmoBox_DeletingDtor_82355DC0(pThis - 0x18, nFlags);
+}
+
+// retail 8236B9F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor cAmmoBox_DeletingDtor_82355DC0
+void* cAmmoBox_Slot0_8236B9F0(char* pThis, unsigned long long nFlags)
+{
+    return cAmmoBox_DeletingDtor_82355DC0(pThis - 0x20, nFlags);
+}
+
+// retail 8236BA28 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor cAmmoBox_DeletingDtor_82355DC0
+void* cAmmoBox_Slot0_8236BA28(char* pThis, unsigned long long nFlags)
+{
+    return cAmmoBox_DeletingDtor_82355DC0(pThis - 0x40, nFlags);
 }

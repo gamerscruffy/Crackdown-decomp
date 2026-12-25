@@ -3,7 +3,7 @@
 // member; the class names are retail's strings. Actions.
 #include <stddef.h>
 
-extern "C" void* sub_82185520(size_t nSize); // Kynapse's allocator (retail 82185520)
+extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
 class CActionRotate
 {
@@ -346,4 +346,22 @@ CActionShoot* CActionShoot::Assign(CActionShoot* pOther)
             m_fUnknown08[i] = pOther->m_fUnknown08[i];
     }
     return this;
+}
+
+// retail 82A0D5F0 (PROVISIONAL name): returns the class key (retail 82D1DA28) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CActionSpeed_GetClassKey_82A0D5F0()
+{
+    return (const void*)0x82D1DA28;
+}
+
+// retail 82A0DE08 (PROVISIONAL name): returns the class key (retail 82D1E3DC) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CActionJump_GetClassKey_82A0DE08()
+{
+    return (const void*)0x82D1E3DC;
+}
+
+// retail 82A0DF20 (PROVISIONAL name): returns the class key (retail 82D1E604) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CActionAcceleration_GetClassKey_82A0DF20()
+{
+    return (const void*)0x82D1E604;
 }

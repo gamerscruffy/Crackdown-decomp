@@ -3,7 +3,7 @@
 // member; the class names are retail's strings. Entity information providers.
 #include <stddef.h>
 
-extern "C" void* sub_82185520(size_t nSize); // Kynapse's allocator (retail 82185520)
+extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
 // Base of the CNearest*EntityInfo classes; PROVISIONAL name; constructor 82A476F8 (not decompiled yet), size 0x78 as far as known.
 class CNearestEntityInfoBase
@@ -224,4 +224,28 @@ public:
 CSightEntityInfo* CSightEntityInfo::Create(void* pA, void* pB, void* pC)
 {
     return new CSightEntityInfo(pA, pB, pC);
+}
+
+// retail 82A468F8 (PROVISIONAL name): returns the class key (retail 82D2A428) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CDistanceEntityInfo_GetClassKey_82A468F8()
+{
+    return (const void*)0x82D2A428;
+}
+
+// retail 82A47D98 (PROVISIONAL name): returns the class key (retail 82D2A764) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CNearestSeenEnemyEntityInfo_GetClassKey_82A47D98()
+{
+    return (const void*)0x82D2A764;
+}
+
+// retail 82A48330 (PROVISIONAL name): returns the class key (retail 82D2A98C) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CNearestVisibleEnemyEntityInfo_GetClassKey_82A48330()
+{
+    return (const void*)0x82D2A98C;
+}
+
+// retail 82A48C68 (PROVISIONAL name): returns the class key (retail 82D2ACC8) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CSightEntityInfo_GetClassKey_82A48C68()
+{
+    return (const void*)0x82D2ACC8;
 }

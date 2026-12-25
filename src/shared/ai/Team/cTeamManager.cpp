@@ -120,3 +120,11 @@ void cTeamManager::OnEnterNetRoleSimulated(Network::etNetRole ePrevNetRole)
     ++m_Unknown4A;
     m_Unknown38 += m_Teams.size();
 }
+
+extern void sub_82171130(void* pThis, unsigned nFlags); // retail 82171130 (cTeamManager scalar deleting destructor)
+
+// retail 821848F8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cTeamManager_Slot0_821848F8(char* pThis, unsigned nFlags)
+{
+    sub_82171130(pThis - 0x20, nFlags);
+}

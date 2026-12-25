@@ -43,7 +43,7 @@ void SubtitleFile_Load_8256BD68(void* pUnused, const std::wstring& rPath) // PRO
 extern void sub_8261F090(void* pStream, int nPos);   // retail 8261F090 (stream seek)
 extern unsigned int sub_826211C0(void* pStream);     // retail 826211C0 (stream tell/position)
 extern short sub_8261F1F0(void* pStream);            // retail 8261F1F0 (reads next wide char)
-extern void sub_82382308(void* pOut, const wchar_t* pFormat, const wchar_t* pName, int nLine, int nColumn, const wchar_t* pMessage); // cString::Format
+extern void* sub_82382308(void* pOut, const wchar_t* pFormat, ...); // cString::Format (variadic, returns the buffer)
 
 // retail 8256EE28: reports a subtitle parse error ("Parse error reading subtitle file ..."). Rescans the stream from the start
 // counting newlines; the formatted string is discarded (parser: +0 filename cString*, +0x20 char stream, +0x24 stream, +0x28 length).

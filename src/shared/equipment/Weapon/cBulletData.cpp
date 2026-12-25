@@ -301,3 +301,11 @@ const char* cBulletData::RetName() const
 {
     return "cBulletData";
 }
+
+extern void sub_8236A1C8(void* pThis, unsigned nFlags); // retail 8236A1C8 (cBulletData scalar deleting destructor)
+
+// retail 8236B830 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cBulletData_Slot0_8236B830(char* pThis, unsigned nFlags)
+{
+    sub_8236A1C8(pThis - 0x18, nFlags);
+}

@@ -42,8 +42,8 @@ extern void sub_8248C0B0(void* pHelper, int nArg);            // retail 8248C0B0
 extern void sub_8248B790(void* pHelper, int nArg);            // retail 8248B790 (safe-pointer setter, +0xC0)
 extern void sub_8248B660(void* pHelper);                      // retail 8248B660
 extern void sub_8248B6F8();                                   // retail 8248B6F8
-extern void sub_82981E40(int nWorld, void* pBody);            // retail 82981E40: add body to the universe
-extern void sub_82981F68(int nWorld, void* pBody);            // retail 82981F68: remove body from the universe
+extern void sub_82981E40(void* pWorld, void* pBody);            // retail 82981E40: add body to the universe
+extern void sub_82981F68(void* pWorld, void* pBody);            // retail 82981F68: remove body from the universe
 extern void sub_82987B38(void* pBody);                        // retail 82987B38
 extern void sub_822979C8(void* pResult);                      // retail 822979C8: cast-result constructor
 extern void sub_82297B80(void* pResult);                      // retail 82297B80: cast-result destructor
@@ -107,7 +107,7 @@ int sub_82496830(int a, int b, int c, int d, int e, int f, int* pShape)
     *(int*)(pHelper + 0x9C) = c;
     *(int**)(pHelper + 0xA0) = pBody + 5;
     pHelper[0xB9] = 1;
-    sub_82981E40(g_n82DE3EEC, pBody);
+    sub_82981E40((void*)g_n82DE3EEC, pBody);
     sub_82987B38(pBody);
     *(int*)(d + 4) = 0x7F7FFFFF;   // FLT_MAX
     *(int*)(d + 0x14) = 0;
@@ -117,7 +117,7 @@ int sub_82496830(int a, int b, int c, int d, int e, int f, int* pShape)
     *(int*)(pHelper + 0x9C) = 0;
     sub_8248B660(pHelper);
     bool bHit = *(int*)(d + 0x14) > 0;
-    sub_82981F68(g_n82DE3EEC, pBody);
+    sub_82981F68((void*)g_n82DE3EEC, pBody);
     return bHit;
 }
 
@@ -140,7 +140,7 @@ int sub_82496AA8(int a, int b, int c, int d, int e, int f, int* pShape, int g)
     *(int*)(pHelper + 0x9C) = c;
     *(int**)(pHelper + 0xA0) = pBody + 5;
     pHelper[0xB9] = 1;
-    sub_82981E40(g_n82DE3EEC, pBody);
+    sub_82981E40((void*)g_n82DE3EEC, pBody);
     sub_82987B38(pBody);
     sShapeCastResult result;
     sub_822979C8(&result);
@@ -161,7 +161,7 @@ int sub_82496AA8(int a, int b, int c, int d, int e, int f, int* pShape, int g)
         else
             nRet = 1;
     }
-    sub_82981F68(g_n82DE3EEC, pBody);
+    sub_82981F68((void*)g_n82DE3EEC, pBody);
     sub_82297B80(&result);
     return nRet;
 }
@@ -187,7 +187,7 @@ int sub_82496D68(int a, int b, int c, int d, int e, int f)
     pHelper[0xBB] = 1;
     pHelper[0xB9] = 1;
     *(int**)(pHelper + 0xA0) = pBody + 5;
-    sub_82981E40(g_n82DE3EEC, pBody);
+    sub_82981E40((void*)g_n82DE3EEC, pBody);
     sub_82987B38(pBody);
     sShapeCastResult result;
     sub_822979C8(&result);
@@ -203,7 +203,7 @@ int sub_82496D68(int a, int b, int c, int d, int e, int f)
     bool bHit = result.m_nHits > 0;
     if (bHit)
         sub_82956338(&result);
-    sub_82981F68(g_n82DE3EEC, pBody);
+    sub_82981F68((void*)g_n82DE3EEC, pBody);
     sub_82297B80(&result);
     return bHit;
 }

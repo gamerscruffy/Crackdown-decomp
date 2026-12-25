@@ -142,3 +142,43 @@ void cCWAnimationProfile_Slot16_82226558(void* pThis, char* pOwner)
     char* pObj = *(char**)(pOwner + 0x6B0);
     sub_82228B58(pObj ? pObj + 0x90 : 0, pOwner);
 }
+
+// retail 822253A8 (PROVISIONAL name; vtable 82084D7C slot 3): if the animation record at +4 of the sub-object (pArg+0x20) exists, tracks its id (+0x1C) in the u16 pair +0xA/+0x8 (the counter at +8 toggles 0/1 whenever the id changes), packs {id, s16 (+0x20 * K), u8 (+0x24 * K), flag (+0x2C == 0)} on the stack and starts the animation through 8221A2C0; returns 1, or 0 when there is no record.
+extern float g_f820727DC;                                                               // retail 820727DC
+extern char g_Unknown82BADF4C[];                                                        // retail 82BADF4C
+extern void sub_8221A2C0(char* pArg, int nId, void* pRec, int nA, int nB, int nC, int nD, float fValue); // retail 8221A2C0
+bool cCWAnimationProfile_Slot3_822253A8(char* pThis, char* pArg)
+{
+    char* pSub = pArg + 0x20;
+    char* pRecord = *(char**)(pSub + 4);
+    if (pRecord == 0)
+        return 0;
+    int nAnim = *(int*)(pRecord + 0x1C);
+    if (*(unsigned short*)(pThis + 0xA) != nAnim)
+    {
+        *(unsigned short*)(pThis + 0xA) = (unsigned short)nAnim;
+        unsigned short nToggle = *(unsigned short*)(pThis + 8) + 1;
+        *(unsigned short*)(pThis + 8) = nToggle;
+        if (nToggle > 1)
+            *(unsigned short*)(pThis + 8) = 0;
+    }
+    unsigned char nExtra = 0;
+    if (*(unsigned char*)(*(char**)(pSub + 4) + 0x31) != 0)
+        nExtra = *(unsigned char*)(pArg + 0x960);
+    struct sPacked
+    {
+        int nId;
+        short nA;
+        unsigned char nB;
+        unsigned char bFlag;
+    } packed;
+    pRecord = *(char**)(pSub + 4);
+    float fA = *(float*)(pRecord + 0x20) * g_f820727DC;
+    float fB = *(float*)(pRecord + 0x24) * g_f820727DC;
+    packed.nId = *(int*)(pRecord + 0x1C);
+    packed.bFlag = *(unsigned char*)(pRecord + 0x2C) == 0;
+    packed.nA = (short)(__int64)fA;
+    packed.nB = (unsigned char)(__int64)fB;
+    sub_8221A2C0(pArg, *(unsigned short*)(pThis + 8) + 0xFA1, &packed, *(unsigned char*)(pSub + 9), nExtra, *(unsigned char*)(pRecord + 0x2C), 0, *(float*)(g_Unknown82BADF4C + 0x10));
+    return 1;
+}

@@ -134,3 +134,25 @@ bool cSurfaceProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cSurfaceProfile->IsA(testClass);
 }
+
+extern void sub_82497E48(void* pThis, unsigned nFlags); // retail 82497E48 (cSurfaceProfile scalar deleting destructor)
+
+// retail 824F1F18: secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cSurfaceProfile_Slot0_824F1F18(char* pThis, unsigned nFlags)
+{
+    sub_82497E48(pThis - 0x18, nFlags);
+}
+
+// retail 824F20B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cSurfaceProfile_Slot0_824F20B0(char* pThis, unsigned nFlags)
+{
+    sub_82497E48(pThis - 0x40, nFlags);
+}
+
+extern void sub_82497E48(void* pThis, unsigned nFlags); // retail 82497E48 (cSurfaceProfile scalar deleting destructor)
+
+// retail 824F2080 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cSurfaceProfile_Slot0_824F2080(char* pThis, unsigned nFlags)
+{
+    sub_82497E48(pThis - 0x20, nFlags);
+}

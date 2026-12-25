@@ -1764,3 +1764,15 @@ void sub_822A46C0(char* p, void* pArg)
         g_pHud_82DE40A8->PostMessage(msg);
     }
 }
+
+// retail 823173A0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCharacter::IsA
+bool cCharacter_IsA_823173A0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCharacter*>(pThis - 0x16C)->cCharacter::IsA(testClass);
+}
+
+// retail 823173C0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCharacter::RetClass
+const Fun_Runtime::cClass& cCharacter_RetClass_823173C0(char* pThis)
+{
+    return reinterpret_cast<const cCharacter*>(pThis - 0x16C)->cCharacter::RetClass();
+}

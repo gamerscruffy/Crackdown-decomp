@@ -26,7 +26,7 @@ extern void* Vtbl_8207B734[];
 extern float g_f82BAB4F8;
 extern float g_f82BAB4FC;
 bool cGenericVehicleAgent_CheckVehicleLow_821AB360(char* pThis);
-extern bool sub_821A93A0(void* pThis, void* pBuf, int bFlag, int nArg);
+extern bool sub_821A93A0(const void* pFrom, const void* pTo, bool bAbs); // retail 821A93A0: 3 args
 extern float Glob_820722CC;
 extern void sub_821CBB90(void* pObj, int nFlag);
 extern void sub_821AA8C0(char* pThis);
@@ -69,7 +69,7 @@ bool cGenericVehicleAgent_ShouldContinue_821A9418(char* pThis)
     char* pSub = pVeh + 0x20;
     char buf[0x10];
     ((void (*)(void*, void*))(*reinterpret_cast<void***>(pSub))[0xC / 4])(buf, pSub);
-    bool bQuery = sub_821A93A0(pThis + 0x100, buf, bA, 0);
+    bool bQuery = sub_821A93A0(pThis + 0x100, buf, bA != 0);
     bool bLow = cGenericVehicleAgent_CheckVehicleLow_821AB360(pThis);
     void* pTarget = *reinterpret_cast<void**>(pThis + 0x98);
     bool bNoTarget = !((bool (*)(void*))(*reinterpret_cast<void***>(pTarget))[0xC4 / 4])(pTarget);
@@ -255,6 +255,83 @@ int cGenericVehicleAgent_GetStatusCode_821AB420(char* pThis)
     return bFast ? 7 : 0;
 }
 
+extern float g_f82070A7C;
+
+// retail 821AB508 PROVISIONAL name: true when the target's +0xD0 float is below a limit, +0x68 of the sub object is non-zero and the controller's +0x8EC float exceeds a threshold
+bool cGenericVehicleAgent_CheckControllerValue_821AB508(char* pThis)
+{
+    if (*reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x8C) + 0xD0) < g_f82070A7C
+        && *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x88) + 0x68) != Glob_820722DC)
+    {
+        char* pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+        pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+        char* pCtl = *reinterpret_cast<char**>(pVehicle + 0x850);
+        pCtl = pCtl ? pCtl - 0x20 : 0;
+        bool bOver = *reinterpret_cast<float*>(pCtl + 0x8EC) > g_f82BAB4F8;
+        return bOver != 0;
+    }
+    return false;
+}
+
+extern unsigned int g_nUnknown8307107C;   // retail 8307107C (frame tick)
+
+// retail 821AB5A0 PROVISIONAL name: latches the +0x9E flag when the vehicle controller's +0x8EC float exceeds a threshold (also caching the controller's +0x8C0 value at +0xB0); otherwise clears both every 30th frame tick. Returns the flag.
+unsigned char cGenericVehicleAgent_UpdateLatchedFlag_821AB5A0(char* pThis)
+{
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    char* pCtl = *reinterpret_cast<char**>(pVehicle + 0x850);
+    pCtl = pCtl ? pCtl - 0x20 : 0;
+    bool bOver = *reinterpret_cast<float*>(pCtl + 0x8EC) > g_f82BAB4F8;
+    if (bOver)
+    {
+        pThis[0x9E] = 1;
+        pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+        pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+        pCtl = *reinterpret_cast<char**>(pVehicle + 0x850);
+        pCtl = pCtl ? pCtl - 0x20 : 0;
+        *reinterpret_cast<int*>(pThis + 0xB0) = *reinterpret_cast<int*>(pCtl + 0x8C0);
+        return pThis[0x9E];
+    }
+    if (g_nUnknown8307107C % 30 == 0)
+    {
+        pThis[0x9E] = 0;
+        *reinterpret_cast<int*>(pThis + 0xB0) = 0;
+    }
+    return pThis[0x9E];
+}
+
+// retail 821AB670 PROVISIONAL name: copies a flag into bit 5 of a byte on the vehicle's linked object and stores the byte at vehicle +0xBF3
+void cGenericVehicleAgent_SetLinkedFlag_821AB670(char* pThis, unsigned char bFlag)
+{
+    char* p80 = *reinterpret_cast<char**>(pThis + 0x80);
+    if (!p80)
+        return;
+    char* pVehicle = p80 - 0x20;
+    if (!pVehicle)
+        return;
+    p80 = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = p80 ? p80 - 0x20 : 0;
+    char* pB = *reinterpret_cast<char**>(*reinterpret_cast<char**>(pVehicle + 0xC40) + 0xBC);
+    if (!pB)
+        return;
+    char* pC = pB - 0x20;
+    if (!pC)
+        return;
+    char* pD = *reinterpret_cast<char**>(pC + 0x124);
+    if (!pD)
+        return;
+    if (!(pD - 0x20))
+        return;
+    pD = *reinterpret_cast<char**>(pC + 0x124);
+    pD = pD ? pD - 0x20 : 0;
+    unsigned char b = *reinterpret_cast<unsigned char*>(pD + 0x234E);
+    *reinterpret_cast<unsigned char*>(pD + 0x234E) = (unsigned char)((b & ~0x20) | ((bFlag & 1) << 5));
+    p80 = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = p80 ? p80 - 0x20 : 0;
+    *reinterpret_cast<unsigned char*>(pVehicle + 0xBF3) = bFlag;
+}
+
 // retail 821AB710 PROVISIONAL name: stores state at +0x68 and posts a type 0x75 event (queue limit 0x5DC) carrying the state and the owner's +0x9D8 table entry +0x94
 void cGenericVehicleAgent_SetStateAndPostEvent_821AB710(char* pThis, int nArg)
 {
@@ -299,6 +376,24 @@ bool cGenericVehicleAgent_IsEntryFlagged_821ABC30(char* pThis)
         }
     }
     return true;
+}
+
+// retail 821ABCE0 PROVISIONAL name: puts the vehicle controller into state 3, resetting its target fields when it was not already in state 3
+void cGenericVehicleAgent_EnterState3_821ABCE0(char* pThis)
+{
+    char* pVehicle = *reinterpret_cast<char**>(pThis + 0x80);
+    pVehicle = pVehicle ? pVehicle - 0x20 : 0;
+    char* pCtl = *reinterpret_cast<char**>(pVehicle + 0x850);
+    pCtl = pCtl ? pCtl - 0x20 : 0;
+    if (*reinterpret_cast<int*>(pCtl + 0x8DC) != 3)
+    {
+        *reinterpret_cast<int*>(pCtl + 0x8E0) = 1;
+        *reinterpret_cast<int*>(pCtl + 0x78C) = -1;
+        *reinterpret_cast<unsigned char*>(pCtl + 0x7A8) = 0;
+        *reinterpret_cast<int*>(pCtl + 0x8DC) = 3;
+        return;
+    }
+    *reinterpret_cast<int*>(pCtl + 0x8DC) = 3;
 }
 
 // retail 821ABD48 PROVISIONAL name: submits a default parameter block (zeros, three floats, +0x10 = 0xFF) to the vehicle

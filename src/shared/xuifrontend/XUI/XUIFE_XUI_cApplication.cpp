@@ -1,3 +1,5 @@
+#include <string.h>
+#include <wchar.h>
 // z:\rtw\depts\prog\libraries\shared\xuifrontend\XUI/XUIFE_XUI_cApplication.cpp (raw-offset pass)
 extern int sub_826E41D0(void* pTypeface, int nFlag); // XUI: register typeface
 
@@ -118,4 +120,20 @@ int XUIFE_XUI_cApplication_RegisterFont_8269C0A8(char* pThis)
         r = 0;
     }
     return r;
+}
+
+// retail 826D48E8 (PROVISIONAL name): wcscmp-style compare of the current string at 82DE4F60 with pStr, treating null as smallest.
+// The first argument is ignored (retail reloads the global).
+int sub_826D48E8(void* pObj, const void* pStr)
+{
+    const wchar_t* pCur = (const wchar_t*)g_p82DE4F60;
+    if (pCur == 0)
+    {
+        if (pStr != 0)
+            return -1;
+        return 0;
+    }
+    if (pStr == 0)
+        return 1;
+    return wcscmp(pCur, (const wchar_t*)pStr);
 }

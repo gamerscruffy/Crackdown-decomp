@@ -108,7 +108,7 @@ void sub_824CF5B0(void* pThis)
         pEntity = 0;
     }
 }
-extern void sub_824C2978(void* pThis);                                  // retail 824C2978 (cCar base update)
+extern void sub_824C2978(void* pThis, void* pPrototype);               // retail 824C2978 (cCar InitFromPrototype)
 extern void sub_8213C980(void* pOut, const void* pIn);                  // retail 8213C980
 extern void sub_824E7470(void* pOut, const void* pA, const void* pB);   // retail 824E7470
 extern char g_82C3E430[];                                               // retail 82C3E430
@@ -116,10 +116,10 @@ extern char g_82C3E430[];                                               // retai
 // retail 824CD210 (PROVISIONAL free-function form): after the cCar base step, when the prototype at +0x11E0 has its
 // flag byte (+0x438) set, builds a transform from the global at 82C3E430 and the prototype data at +0x440, then calls
 // virtual +0x14 on the sub-object at +0x1BB0 with (this, transform).
-void sub_824CD210(void* pThisV)
+void sub_824CD210(void* pThisV, void* pPrototype)
 {
     char* pThis = (char*)pThisV;
-    sub_824C2978(pThis);
+    sub_824C2978(pThis, pPrototype);
     char* pProto = *(char**)(pThis + 0x11E0);
     if (pProto[0x438] != 0)
     {
@@ -177,4 +177,16 @@ cNonGameBase* cTruck::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pM
     if (pMem)
         return sub_824CCEB0(pMem, pProto);
     return 0;
+}
+
+// retail 824F1EA8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTruck::IsA
+bool cTruck_IsA_824F1EA8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTruck*>(pThis - 0x16C)->cTruck::IsA(testClass);
+}
+
+// retail 824F1F30 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTruck::RetClass
+const Fun_Runtime::cClass& cTruck_RetClass_824F1F30(char* pThis)
+{
+    return reinterpret_cast<const cTruck*>(pThis - 0x16C)->cTruck::RetClass();
 }

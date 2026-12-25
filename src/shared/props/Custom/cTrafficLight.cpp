@@ -464,3 +464,15 @@ cNonGameBase* cTrafficLight::SpawnFromPrototype(GOM::cObjectPrototype* pProto, v
 
 // retail 8252AF38: empty.
 void cTrafficLight::Unknown8252AF38() {}
+
+// retail 8252DC70 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTrafficLight::RetClass
+const Fun_Runtime::cClass& cTrafficLight_RetClass_8252DC70(char* pThis)
+{
+    return reinterpret_cast<const cTrafficLight*>(pThis - 0x16C)->cTrafficLight::RetClass();
+}
+
+// retail 8252DE18 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTrafficLight::IsA
+bool cTrafficLight_IsA_8252DE18(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTrafficLight*>(pThis - 0x16C)->cTrafficLight::IsA(testClass);
+}

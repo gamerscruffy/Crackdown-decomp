@@ -280,3 +280,11 @@ char* cScreenCapture_DeletingDtor_823B1230(char* pThis, unsigned flags)
     }
     return pThis;
 }
+
+extern void sub_823B1230(void* pThis, unsigned nFlags); // retail 823B1230 (cScreenCapture scalar deleting destructor)
+
+// retail 823C1280 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cScreenCapture_Slot0_823C1280(char* pThis, unsigned nFlags)
+{
+    sub_823B1230(pThis - 0x18, nFlags);
+}

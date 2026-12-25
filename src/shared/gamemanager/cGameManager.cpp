@@ -780,3 +780,15 @@ void cGameManager_Slot8_8238B9E0(int* pOut)
 {
     *pOut = *(int*)&s_RetOK8306F504;
 }
+
+// retail 82390C30 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cGameManager::IsA
+bool cGameManager_IsA_82390C30(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cGameManager*>(pThis - 0xCC)->cGameManager::IsA(testClass);
+}
+
+// retail 82390C88 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cGameManager::RetClass
+const Fun_Runtime::cClass& cGameManager_RetClass_82390C88(char* pThis)
+{
+    return reinterpret_cast<const cGameManager*>(pThis - 0xCC)->cGameManager::RetClass();
+}

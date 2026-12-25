@@ -15,6 +15,8 @@ class cLandVehicle
 public:
     void Unknown824C74B8(); // retail 824C74B8 PROVISIONAL name
     float Unknown824C74C8(); // retail 824C74C8 PROVISIONAL name
+    float Unknown824C8A28(); // retail 824C8A28 PROVISIONAL name: float at +0x1494
+    bool Unknown824C8F80(const void* pObj); // retail 824C8F80 PROVISIONAL name: true when pObj is null or its byte at +0x84 is zero
     float Unknown824C8A30(); // retail 824C8A30 PROVISIONAL name
     float Unknown824C8A58(); // retail 824C8A58 PROVISIONAL name
     void Unknown824C8A80(float fValue); // retail 824C8A80 PROVISIONAL name
@@ -308,7 +310,7 @@ extern float g_af82C626B0[]; // retail 82C626B0
 extern const float g_f82071E88; // retail 82071E88
 extern const float g_f82072D38; // retail 82072D38
 extern void cDynamicBody_Detach_82485C58(void* pThis); // retail 82485C58 (cDynamicBody.cpp)
-extern void sub_82981F68(int nWorld, int nArg); // retail 82981F68, declared only
+extern void sub_82981F68(void* pWorld, void* pArg); // retail 82981F68, declared only
 extern void sub_82986278(int nWorld, void* pObj); // retail 82986278, declared only
 extern void sub_82257E20(void* pObj, int nType, int nArg, int nZero, float fValue); // retail 82257E20 (5-arg view; cCheckPointMission.cpp uses a 4-arg one)
 extern void sub_825F4BA0(void* pObj, void* pArg); // retail 825F4BA0, declared only
@@ -747,7 +749,7 @@ void sub_824C7270(void* pThis)
     char* pRef = *(char**)(*(char**)(p + 0x2A4) + 0x14);
     if (*(unsigned short*)(pRef + 4) != 0 && --*(short*)(pRef + 6) == 0)
         (**(tDelete**)pRef)(pRef, 1);
-    sub_82981F68(g_n82DE3EEC, *(int*)(*(char**)(*(char**)(p + 0x146C) + 0x3C) + 0x10));
+    sub_82981F68((void*)g_n82DE3EEC, (void*)*(int*)(*(char**)(*(char**)(p + 0x146C) + 0x3C) + 0x10));
     sub_82986278(g_n82DE3EEC, *(void**)(p + 0x146C));
     char sRemove[8];
     sub_82981920(sRemove, g_n82DE3EEC, *(int*)(p + 0x2A4));
@@ -1725,6 +1727,12 @@ float cLandVehicle::Unknown824C74C8()
     return g_f820722CC;
 }
 
+// retail 824C8A28, PROVISIONAL name: float at +0x1494.
+float cLandVehicle::Unknown824C8A28()
+{
+    return *reinterpret_cast<float*>(reinterpret_cast<char*>(this) + 0x1494);
+}
+
 // retail 824C8A30, PROVISIONAL name: float at +0xC0 of the object at +0x146C, else the 82C626B0 default [4].
 float cLandVehicle::Unknown824C8A30()
 {
@@ -1757,6 +1765,14 @@ void cLandVehicle::Unknown824C8B60(float fValue)
     char* pObj = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x146C);
     if (pObj != 0)
         sub_824A6898(pObj, fValue);
+}
+
+// retail 824C8F80, PROVISIONAL name: true when pObj is null or its byte at +0x84 is zero (this unused).
+bool cLandVehicle::Unknown824C8F80(const void* pObj)
+{
+    if (pObj == 0)
+        return true;
+    return *(reinterpret_cast<const unsigned char*>(pObj) + 0x84) == 0;
 }
 
 // retail 824C8FA8, PROVISIONAL name: true when the byte at +0x288 of the object at +0x98 is non-zero.
@@ -1918,4 +1934,16 @@ float sub_824CBD98(const char* p)
             return *(const float*)(pSub + 0xB8);
     }
     return g_af82C626B0[4];
+}
+
+// retail 824F1CE0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cLandVehicle::RetClass
+const Fun_Runtime::cClass& cLandVehicle_RetClass_824F1CE0(char* pThis)
+{
+    return reinterpret_cast<const cLandVehicle*>(pThis - 0x16C)->cLandVehicle::RetClass();
+}
+
+// retail 824F1EC0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cLandVehicle::IsA
+bool cLandVehicle_IsA_824F1EC0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cLandVehicle*>(pThis - 0x16C)->cLandVehicle::IsA(testClass);
 }

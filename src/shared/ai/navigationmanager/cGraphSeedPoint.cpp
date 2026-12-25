@@ -96,6 +96,26 @@ const char* cGraphSeedPoint::RetName() const
 
 extern char g_Unknown82C3E5FC[]; // retail 82C3E5FC (data object)
 
+extern void sub_821BFF58(void* pThis, unsigned nFlags); // retail 821BFF58 (cGraphSeedPoint scalar deleting destructor)
+
+// retail 821E03C8: vtable 8207FADC slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cGraphSeedPoint_Slot0_821E03C8(char* pThis, unsigned nFlags)
+{
+    sub_821BFF58(pThis - 0x18, nFlags);
+}
+
+// retail 821E03E0: vtable 8207FAF4 slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cGraphSeedPoint_Slot0_821E03E0(char* pThis, unsigned nFlags)
+{
+    sub_821BFF58(pThis - 0x20, nFlags);
+}
+
+// retail 821E03F8: vtable 8207FB14 slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cGraphSeedPoint_Slot0_821E03F8(char* pThis, unsigned nFlags)
+{
+    sub_821BFF58(pThis - 0x40, nFlags);
+}
+
 // retail 821E0438: vtable 8207FAF4 slot 1 - returns the address of the data object at 82C3E5FC (PROVISIONAL name)
 void* cGraphSeedPoint_Slot1_821E0438()
 {

@@ -118,3 +118,65 @@ bool cBloom_Slot8_825AE1A8(void* pThis, const char* pName)
 {
     return strcmp(pName, "CTT") == 0;
 }
+
+#include "fundamental/Memory.h"
+#include <xtl.h>
+extern int RwStreamRead_8254AAF8(void* pStream, void* pBuffer, int nLength); // retail 8254AAF8
+extern volatile long g_aBloomData_82DE41A0[18]; // retail 82DE41A0 (PROVISIONAL name): registry of the loaded data blocks
+
+// retail 825AD170 (post-load fixup of the loaded data): stores pData in the first free slot of the registry (atomic, only if still free).
+void sub_825AD170(void* pData)
+{
+    int i = 0;
+    for (;;)
+    {
+        if (g_aBloomData_82DE41A0[i] == 0)
+            break;
+        ++i;
+        if (i >= 18)
+            return;
+    }
+    InterlockedCompareExchangeAcquire(&g_aBloomData_82DE41A0[i], (long)pData, 0);
+}
+
+// retail 825AD1F0 (pre-release cleanup of the loaded data): clears the registry slot that holds pData (atomic).
+void sub_825AD1F0(void* pData)
+{
+    int i = 0;
+    for (;;)
+    {
+        if (g_aBloomData_82DE41A0[i] == (long)pData)
+            break;
+        ++i;
+        if (i >= 18)
+            return;
+    }
+    InterlockedCompareExchangeRelease(&g_aBloomData_82DE41A0[i], 0, (long)pData);
+}
+
+// retail 825AE0B0: vtable 820D8FCC slot 9 - records nSize in *pOut, allocates a 0x10-aligned block of that size (memory type 0x2C,
+// physical pool when the attributes ask for it), reads the data from the RenderWare stream and runs the fixup on it (PROVISIONAL name).
+void cBloom_Slot9_825AE0B0(void* pThis, void* pArg1, void* pArg2, void* pArg3, void* pStream, unsigned nSize, unsigned* pOut)
+{
+    *pOut = nSize;
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Normal(nSize, 0x10, false, (eMemType)0x2C));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    void* pData = block.MemoryUser();
+    RwStreamRead_8254AAF8(pStream, pData, *pOut);
+    sub_825AD170(pData);
+}
+
+// retail 825AE160: vtable 820D8FCC slot 10 - runs the cleanup on the data and frees its block (PROVISIONAL name).
+bool cBloom_Slot10_825AE160(void* pThis, void* pArg1, void* pData)
+{
+    sub_825AD1F0(pData);
+    if (pData != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(pData, (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+    }
+    return true;
+}

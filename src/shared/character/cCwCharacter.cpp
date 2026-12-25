@@ -559,7 +559,35 @@ unsigned short cCwCharacter::Unknown8229D5D0() const
     return *reinterpret_cast<const unsigned short*>(*reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x98) + 0x246);
 }
 
-extern cNonGameBase* sub_8229CB18(void* pMem, GOM::cObjectPrototype* pProto); // retail 8229CB18 (prototype constructor, unmodelled)
+extern void sub_8229E920(void* pMem, GOM::cObjectPrototype* pProto); // retail 8229E920 (cCharacter prototype constructor)
+extern char Vtbl_8208B8A0[], Vtbl_8208A350[], Vtbl_8208A338[], Vtbl_8208BDB8[], Vtbl_8208BDC0[], Vtbl_8208BDD8[], Vtbl_8208BDE4[], Vtbl_8208BE18[];
+
+// retail 8229CB18: prototype constructor (cCharacter base, vtables, skill-profile slots at +0x2360..)
+cNonGameBase* sub_8229CB18(void* pMem, GOM::cObjectPrototype* pProto)
+{
+    char* p = reinterpret_cast<char*>(pMem);
+    sub_8229E920(pMem, pProto);
+    *(char**)(p + 0x20) = Vtbl_8208A350;
+    unsigned char b = *(unsigned char*)(p + 0x234D);
+    *(char**)(p + 0x00) = Vtbl_8208B8A0;
+    *(char**)(p + 0x18) = Vtbl_8208A338;
+    *(char**)(p + 0x34) = Vtbl_8208BDB8;
+    *(char**)(p + 0x40) = Vtbl_8208BDC0;
+    *(int*)(p + 0x2380) = 0;
+    *(char**)(p + 0x1A0) = Vtbl_8208BDD8;
+    *(char**)(p + 0x2D0) = Vtbl_8208BDE4;
+    *(char**)(p + 0x314) = Vtbl_8208BE18;
+    *(int*)(p + 0x2360) = 0;
+    *(unsigned char*)(p + 0x234D) = b | 0x80;
+    *(int*)(p + 0x2364) = 0;
+    *(int*)(p + 0x2368) = 0;
+    *(int*)(p + 0x236C) = 0;
+    *(int*)(p + 0x2370) = 0;
+    *(int*)(p + 0x2374) = -1;
+    *(int*)(p + 0x2378) = -1;
+    *(int*)(p + 0x237C) = -1;
+    return reinterpret_cast<cNonGameBase*>(pMem);
+}
 
 // retail 82298F80 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
 cNonGameBase* cCwCharacter::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
@@ -591,4 +619,16 @@ void* cCwCharacter::Unknown8229CA40(unsigned char nSlot) const
 void* cCwCharacter::Unknown8229CA58(unsigned char nSlot) const
 {
     return reinterpret_cast<void* const*>(this)[nSlot + 0xcc];
+}
+
+// retail 82317290 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwCharacter::IsA
+bool cCwCharacter_IsA_82317290(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCwCharacter*>(pThis - 0x16C)->cCwCharacter::IsA(testClass);
+}
+
+// retail 82317420 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwCharacter::RetClass
+const Fun_Runtime::cClass& cCwCharacter_RetClass_82317420(char* pThis)
+{
+    return reinterpret_cast<const cCwCharacter*>(pThis - 0x16C)->cCwCharacter::RetClass();
 }

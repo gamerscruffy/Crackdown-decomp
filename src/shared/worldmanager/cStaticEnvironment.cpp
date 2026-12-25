@@ -488,8 +488,29 @@ void sub_82606010(void* pThis, char** ppCursor)
     *ppCursor = *ppCursor + 8;
 }
 
-extern void* sub_8213BD00(void* pOut, void* pObj, int a2); // retail 8213BD00
-extern int sub_8247EC08(void* pThis, void* pEntry);        // retail 8247EC08
+extern long long* sub_8213BD00(long long* pOut, void* pObj, int nArg); // retail 8213BD00
+// retail 8247EC08 (PROVISIONAL name): walks the pointer array at +0x50 (count at +0x54) from the last element down, calling vslot 0 of each non-null element with a stack visitor {pThis, pEntry, result}; returns the visitor's result
+struct sVisitor_8247EC08
+{
+    void* m_pThis;
+    void* m_pEntry;
+    int m_nResult;
+};
+typedef void (*tVisit_8247EC08)(void* pElement, sVisitor_8247EC08* pVisitor);
+int sub_8247EC08(void* pThis, void* pEntry)
+{
+    sVisitor_8247EC08 visitor;
+    visitor.m_pThis = pThis;
+    visitor.m_pEntry = pEntry;
+    visitor.m_nResult = 0;
+    for (int i = *reinterpret_cast<int*>(reinterpret_cast<char*>(pThis) + 0x54) - 1; i >= 0; --i)
+    {
+        void* pElement = (*reinterpret_cast<void***>(reinterpret_cast<char*>(pThis) + 0x50))[i];
+        if (pElement != 0)
+            (*reinterpret_cast<tVisit_8247EC08**>(pElement))[0](pElement, &visitor);
+    }
+    return visitor.m_nResult;
+}
 extern void sub_8294EB50(void* pVec, int nGrow);           // retail 8294EB50 (vector grow)
 // retail 82606590 - PROVISIONAL: append an entry to the pointer list at +0x90 unless filtered out / already present
 void sub_82606590(void* pThis, void* pEntry)
@@ -503,7 +524,7 @@ void sub_82606590(void* pThis, void* pEntry)
     char* pSub = pE + *(int*)(pE + 0x10);
     if (pSub != 0)
     {
-        char tmp[8];
+        long long tmp[1];
         uKey = *(unsigned long long*)sub_8213BD00(tmp, pSub, 0);
     }
     typedef int (*tFn)(void*);
@@ -530,4 +551,16 @@ const Fun_Runtime::cClass& cStaticEnvironment::RetClass() const
 bool cStaticEnvironment::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cStaticEnvironment->IsA(testClass);
+}
+
+// retail 82609960 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cStaticEnvironment::IsA
+bool cStaticEnvironment_IsA_82609960(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cStaticEnvironment*>(pThis - 0x16C)->cStaticEnvironment::IsA(testClass);
+}
+
+// retail 82609980 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cStaticEnvironment::RetClass
+const Fun_Runtime::cClass& cStaticEnvironment_RetClass_82609980(char* pThis)
+{
+    return reinterpret_cast<const cStaticEnvironment*>(pThis - 0x16C)->cStaticEnvironment::RetClass();
 }

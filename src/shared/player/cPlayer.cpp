@@ -880,13 +880,34 @@ extern void sub_827101E0(void* pHandler, void* pId);  // retail 827101E0 (CEvent
 extern void sub_82710028(void* pId);                  // retail 82710028 (RWS::CEventId::~CEventId)
 extern void sub_822864C0(void* pPlayerCam);           // retail 822864C0
 extern void sub_82289C18(void* pCamera, int nState);  // retail 82289C18
-extern void sub_824F6008(void* pPlayer);              // retail 824F6008 (todo: sends the player-removed message)
+extern void cGameMessage_SendToOther_82506860(void* pThis, char* pOther);
 extern void sub_824F5B20(void* pPlayer);              // retail 824F5B20 (todo)
 extern Fun_Runtime::RetVal sub_821544E8(void* pThis); // retail 821544E8 (cCharacterEntityIF::Term tail)
 extern void* g_p82DE2674;                             // retail 82DE2674 (PROVISIONAL name: optional message handler)
 extern char* g_p82DE2338;                             // retail 82DE2338 (cActivityManager::ms_pActivityManager)
 extern void sub_821324A8();                           // retail 821324A8 (cActivityManager::ActivityManagerMissing)
 extern int g_n82E506AC;
+
+// retail 824F6008 - sends the 0x1c-byte player-removed message (type 0x55, param = the id from the +0x18 member's vslot 1) to the
+// player, unless it is the local player (g_82DE3F3C).
+void sub_824F6008(void* pPlayer)
+{
+    char* p = reinterpret_cast<char*>(pPlayer);
+    if (g_82DE3F3C != p)
+    {
+        char* pMember = p + 0x18;
+        int nId = (*reinterpret_cast<int (***)(void*)>(pMember))[1](pMember);
+        int aPayload[7];
+        aPayload[0] = 0x820BC688;
+        aPayload[1] = 0;
+        aPayload[2] = 1;
+        aPayload[3] = 0x55;
+        aPayload[4] = nId;
+        aPayload[5] = 0;
+        aPayload[6] = 0;
+        cGameMessage_SendToOther_82506860(aPayload, p);
+    }
+}
 
 // retail 824F6768 - vtable +0x18 (Term; non-virtual here, base chain unmodelled). Releases the interesting-object ids at
 // +0x166A/+0x166C, tells the message handler (or 824F6008) about the removal, shuts the camera at +0x163C, clears the local /
@@ -1104,7 +1125,57 @@ extern char* sub_82284C40(void* pCameras);        // retail 82284C40 (Ret2ndPlay
 extern float g_f82BA84F0;                         // retail 82BA84F0
 extern float g_f82BA9090;                         // retail 82BA9090
 extern void AI_cAiPlayer_OnStateChange_821552F8(char* pThis, int nA, int nB, int nC); // cAiPlayer.cpp
-extern void sub_82642650(cPlayer* pPlayer);       // retail 82642650, declared only
+extern int sub_822D8FD0(void* pSub, int nPosition); // retail 822D8FD0 (cCharacterEntityIF.cpp)
+extern char* sub_82644A50(int nArg);                // retail 82644A50
+
+// retail 82642650 (PROVISIONAL name): only for the local player; returns false when one of the character's entries (count at +0x1610,
+// list at +0x1430) or the entry at +0x18A4 resolves to an object whose flag byte (+9) is clear (posting HUD message 0x46 for the local
+// player in that case), true otherwise.
+bool sub_82642650(cPlayer* pPlayer)
+{
+    char* p = reinterpret_cast<char*>(pPlayer);
+    if (p != g_82DE3F3C)
+        return false;
+    char* pNode = *reinterpret_cast<char**>(p + 0x124);
+    char* pChar = pNode != 0 ? pNode - 0x20 : 0;
+    bool bOk = true;
+    int nCount = *reinterpret_cast<int*>(pChar + 0x1610);
+    if (nCount > 0)
+    {
+        unsigned nIdx = 0;
+        do
+        {
+            char* pEntry = sub_82644A50(sub_822D8FD0(pChar + 0x1430, nIdx));
+            if (pEntry == 0 || pEntry[9] != 0)
+            {
+                ++nIdx;
+                if (nIdx < *reinterpret_cast<unsigned*>(pChar + 0x1610))
+                    continue;
+                break;
+            }
+            bOk = false;
+            break;
+        } while (true);
+    }
+    if (bOk)
+    {
+        int nObj = *reinterpret_cast<int*>(pChar + 0x18A4);
+        if (nObj != 0)
+        {
+            char* pEntry = sub_82644A50(nObj);
+            if (pEntry != 0 && pEntry[9] == 0)
+                bOk = false;
+        }
+    }
+    if (p == g_82DE3F3C && !bOk)
+    {
+        sHudMessage msg;
+        msg.nID = 0x46;
+        msg.nParam = 0;
+        g_pHud_82DE40A8->PostMessage(msg);
+    }
+    return bOk;
+}
 
 static void cPlayer_PostHud(int nID)
 {
@@ -1504,7 +1575,7 @@ extern char g_82BAD378[];                         // retail 82BAD378 (static blo
 extern char* g_82DE3EA0;                          // retail 82DE3EA0 (PROVISIONAL name)
 extern void* g_Vtbl_820C9F38[];                   // retail 820C9F38 (message object vtable)
 extern void* g_Vtbl_820C9F30[];                   // retail 820C9F30 (message object vtable)
-extern float sub_8254C568(void* pThis);           // retail 8254C568, declared only
+extern float sub_8254C568();           // retail 8254C568, declared only
 
 // retail 824F2E98 - PROVISIONAL name: address of the static block 82BAD378 (a slot next to the script type registration).
 void* cPlayer::Unknown824F2E98()
@@ -1629,7 +1700,7 @@ void cPlayer::Unknown824F4918()
     char* pCounters = *reinterpret_cast<char**>(pThis + 0xB78);
     sPlayerNotifyA msgA;
     msgA.m_nValue = *reinterpret_cast<int*>(pCounters + 8);
-    msgA.m_fValue = sub_8254C568(this);
+    msgA.m_fValue = sub_8254C568();
     msgA.m_nKind = 2;
     msgA.m_pVtbl = g_Vtbl_820C9F38;
     reinterpret_cast<void (*)(void*)>(g_Vtbl_820C9F38[1])(&msgA);
@@ -2209,4 +2280,78 @@ void cPlayer::Unknown824F6B78()
     cPlayer_SumAdd(p, (double)*reinterpret_cast<int*>(p + 0x1444), 1);
     cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned int*>(p + 0x1448), 1);
     cPlayer_SumAdd(p, (double)*reinterpret_cast<unsigned int*>(p + 0x144C), 1);
+}
+
+// ---- vtable 820C9F20/820C9F30/820C9F38 helper-object slots (PROVISIONAL names; +4 = target object with float at +0xC) ----
+extern void sub_8256A5E8(char* pTarget);
+extern void sub_8256A818(char* pTarget, char* pSrc, int nArg);
+extern float g_f820722DC;   // 0.0f
+
+// retail 8256A7A8: vtable 820C9F20 slot 1 - add/subtract the int at +8 to/from the float at target+0xC, depending on the flag at +0xC
+void cPlayer_Slot1_8256A7A8(char* pThis)
+{
+    char* pTarget = *(char**)(pThis + 4);
+    unsigned char bAdd = *(unsigned char*)(pThis + 0xC);
+    int nValue = *(int*)(pThis + 8);
+    float fCur = *(float*)(pTarget + 0xC);
+    if (bAdd != 0)
+        *(float*)(pTarget + 0xC) = (float)nValue + fCur;
+    else
+        *(float*)(pTarget + 0xC) = fCur - (float)nValue;
+    sub_8256A5E8(pTarget);
+}
+
+// retail 8256A9D0: vtable 820C9F20 slot 3 - store the float at +8 to target+0xC
+void cPlayer_Slot3_8256A9D0(char* pThis)
+{
+    char* pTarget = *(char**)(pThis + 4);
+    *(float*)(pTarget + 0xC) = *(float*)(pThis + 8);
+    sub_8256A5E8(pTarget);
+}
+
+// retail 8256A938: vtable 820C9F30 slot 1 - forwards (target, this+0x10, int at +0x20)
+void cPlayer_Slot1_8256A938(char* pThis)
+{
+    sub_8256A818(*(char**)(pThis + 4), pThis + 0x10, *(int*)(pThis + 0x20));
+}
+
+// retail 8256A948: vtable 820C9F38 slot 1 - apply the float at +8 according to the mode at +0xC
+void cPlayer_Slot1_8256A948(char* pThis)
+{
+    unsigned int nMode = *(unsigned int*)(pThis + 0xC);
+    float fValue = *(float*)(pThis + 8);
+    char* pTarget = *(char**)(pThis + 4);
+    if (nMode < 1)
+    {
+        *(float*)(pTarget + 0xC) = g_f820722DC;
+        *(unsigned char*)(pTarget + 0x20) = 1;
+        *(float*)(pTarget + 0x1C) = fValue;
+    }
+    else if (nMode == 1)
+    {
+        if (*(unsigned char*)(pTarget + 0x20) != 0)
+            *(float*)(pTarget + 0xC) = *(float*)(pTarget + 0xC) + fValue;
+        *(unsigned char*)(pTarget + 0x20) = 1;
+        *(float*)(pTarget + 0x1C) = fValue;
+    }
+    else if (nMode < 3)
+    {
+        if (*(unsigned char*)(pTarget + 0x20) != 0)
+            *(float*)(pTarget + 0xC) = *(float*)(pTarget + 0xC) + fValue;
+        *(unsigned char*)(pTarget + 0x20) = 0;
+        *(float*)(pTarget + 0x1C) = fValue;
+    }
+    sub_8256A5E8(pTarget);
+}
+
+// retail 8250F0A8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xA7C) tail-calling cPlayer::IsA
+bool cPlayer_IsA_8250F0A8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cPlayer*>(pThis - 0xA7C)->cPlayer::IsA(testClass);
+}
+
+// retail 8250F0E8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xA7C) tail-calling cPlayer::RetClass
+const Fun_Runtime::cClass& cPlayer_RetClass_8250F0E8(char* pThis)
+{
+    return reinterpret_cast<const cPlayer*>(pThis - 0xA7C)->cPlayer::RetClass();
 }

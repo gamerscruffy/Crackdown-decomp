@@ -457,3 +457,21 @@ void cBaseMission_Slot6_821F6E28(void* pThis)
     typedef void (*tFn)(void*, int);
     (*(tFn**)pThis)[1](pThis, 2);
 }
+
+// retail 821F6F40: vtable 82082440 slot 2 - dispatches on the mode at +4 (1/2/3) to virtual slot 4/5/6 (PROVISIONAL name)
+void cBaseMission_Slot2_821F6F40(char* pThis)
+{
+    typedef void (*tFn)(void*);
+    switch (*(int*)(pThis + 4))
+    {
+    case 1:
+        (*(tFn**)pThis)[0x10 / 4](pThis);
+        break;
+    case 2:
+        (*(tFn**)pThis)[0x14 / 4](pThis);
+        break;
+    case 3:
+        (*(tFn**)pThis)[0x18 / 4](pThis);
+        break;
+    }
+}

@@ -133,3 +133,30 @@ void* cTargetMarker::Unknown821F2720()
 {
     return (char*)this + 0x1A0;
 }
+
+// retail 821F3358 (PROVISIONAL name; vtable 8208208C slot 5): stores the word at 82DF9948 into *pOut.
+extern int g_n82DF9948; // retail 82DF9948
+void cTargetMarker_Slot5_821F3358(int* pOut)
+{
+    *pOut = g_n82DF9948;
+}
+
+extern void sub_821F3280(void* pThis, unsigned nFlags); // retail 821F3280 (cTargetMarker scalar deleting destructor)
+
+// retail 821F4D58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cTargetMarker_Slot0_821F4D58(char* pThis, unsigned nFlags)
+{
+    sub_821F3280(pThis - 0x18, nFlags);
+}
+
+// retail 821F4D90 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cTargetMarker_Slot0_821F4D90(char* pThis, unsigned nFlags)
+{
+    sub_821F3280(pThis - 0x20, nFlags);
+}
+
+// retail 821F4D98 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cTargetMarker_Slot0_821F4D98(char* pThis, unsigned nFlags)
+{
+    sub_821F3280(pThis - 0x40, nFlags);
+}

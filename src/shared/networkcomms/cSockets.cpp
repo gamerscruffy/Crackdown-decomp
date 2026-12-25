@@ -2431,3 +2431,21 @@ Done:
     *pResult = nValue;
     return pResult;
 }
+
+// retail 824636A0 - PROVISIONAL name: sets the flag bytes at +0x20 and +0x1E to 1
+void CWNet_SetReadyFlags_824636A0(char* pThis)
+{
+    *(unsigned char*)(pThis + 0x20) = 1;
+    *(unsigned char*)(pThis + 0x1E) = 1;
+}
+
+// retail 824636B0 - PROVISIONAL name: result is 1 when the flag byte at +0x1E is set, else the default code 8308DEBC
+void CWNet_RetFlagResult_824636B0(int* pResult, char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x1E) != 0)
+    {
+        *pResult = 1;
+        return;
+    }
+    *pResult = g_nCWNetDefault_8308DEBC;
+}

@@ -16,3 +16,21 @@ void* cMoveToAndPickUpItemAgent_ForwardSlot6_8219C020(char* pThis)
     typedef void* (*Fn)(void*, void (*)());
     return (*(Fn**)pTarget)[6](pTarget, sub_8219C758);
 }
+
+// retail 82192908 - PROVISIONAL name: true when the XZ offset (pPos - pRef) lies within +-fHalfA along the axis pAxisA and within +-fHalfB along the axis pAxisB.
+bool cMoveToAndPickUpItemAgent_IsWithinBox_82192908(void* pUnused, float fHalfA, float fHalfB, const float* pPos, const float* pRef, const float* pAxisA, const float* pAxisB)
+{
+    float fDX = pPos[0] - pRef[0];
+    float fDZ = pPos[2] - pRef[2];
+    float fA = pAxisA[0] * fDX + pAxisA[2] * fDZ;
+    if (fA > fHalfA)
+        return false;
+    if (fA < -fHalfA)
+        return false;
+    float fB = pAxisB[0] * fDX + pAxisB[2] * fDZ;
+    if (fB > fHalfB)
+        return false;
+    if (fB < -fHalfB)
+        return false;
+    return true;
+}

@@ -107,3 +107,41 @@ void cDemoGame::InitGameTimer() // retail 8238C1C8
     }
     m_pGameTimer->m_nState = 1;
 }
+
+// retail 82390B40 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cDemoGame::IsA
+bool cDemoGame_IsA_82390B40(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cDemoGame*>(pThis - 0xCC)->cDemoGame::IsA(testClass);
+}
+
+extern void sub_8238C120(void* pThis, unsigned nFlags); // retail 8238C120 (cDemoGame scalar deleting destructor)
+
+// retail 82390B48 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cDemoGame_Slot0_82390B48(char* pThis, unsigned nFlags)
+{
+    sub_8238C120(pThis - 0x20, nFlags);
+}
+
+// retail 82390B50 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cDemoGame::RetClass
+const Fun_Runtime::cClass& cDemoGame_RetClass_82390B50(char* pThis)
+{
+    return reinterpret_cast<const cDemoGame*>(pThis - 0xCC)->cDemoGame::RetClass();
+}
+
+// retail 82390B58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cDemoGame_Slot0_82390B58(char* pThis, unsigned nFlags)
+{
+    sub_8238C120(pThis - 0x40, nFlags);
+}
+
+// retail 82390BC8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cDemoGame_Slot0_82390BC8(char* pThis, unsigned nFlags)
+{
+    sub_8238C120(pThis - 0x100, nFlags);
+}
+
+// retail 82390CC0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cDemoGame_Slot0_82390CC0(char* pThis, unsigned nFlags)
+{
+    sub_8238C120(pThis - 0x18, nFlags);
+}

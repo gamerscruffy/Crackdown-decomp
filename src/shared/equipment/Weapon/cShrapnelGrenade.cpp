@@ -167,3 +167,15 @@ bool cShrapnelGrenade::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cShrapnelGrenade->IsA(testClass);
 }
+
+// retail 8236B7F0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cShrapnelGrenade::IsA
+bool cShrapnelGrenade_IsA_8236B7F0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cShrapnelGrenade*>(pThis - 0x16C)->cShrapnelGrenade::IsA(testClass);
+}
+
+// retail 8236B960 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cShrapnelGrenade::RetClass
+const Fun_Runtime::cClass& cShrapnelGrenade_RetClass_8236B960(char* pThis)
+{
+    return reinterpret_cast<const cShrapnelGrenade*>(pThis - 0x16C)->cShrapnelGrenade::RetClass();
+}

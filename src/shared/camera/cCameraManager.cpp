@@ -429,3 +429,21 @@ cCameraManager* cCameraManager::RetInstance()
 {
     return g_p82DE2574;
 }
+
+// retail 822973C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor cCameraManager_Destroy
+void* cCameraManager_Slot0_822973C0(char* pThis, unsigned int nFlags)
+{
+    return cCameraManager_Destroy(pThis - 0x18, nFlags);
+}
+
+// retail 822973E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor cCameraManager_Destroy
+void* cCameraManager_Slot0_822973E0(char* pThis, unsigned int nFlags)
+{
+    return cCameraManager_Destroy(pThis - 0x20, nFlags);
+}
+
+// retail 822973E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor cCameraManager_Destroy
+void* cCameraManager_Slot0_822973E8(char* pThis, unsigned int nFlags)
+{
+    return cCameraManager_Destroy(pThis - 0x40, nFlags);
+}

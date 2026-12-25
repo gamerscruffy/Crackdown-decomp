@@ -196,3 +196,10 @@ void cSupplyEntryPoint::Virtual_1E0()
 {
     *(reinterpret_cast<unsigned char*>(this) + 0x1B8) = 0;
 }
+
+extern int g_n830AE780; // retail 830AE780
+// retail 82533690 (PROVISIONAL name; vtable 820C5348 slot 5): stores the global word at 830AE780 into *pThis.
+void cSupplyEntryPoint_Slot5_82533690(char* pThis)
+{
+    *(int*)pThis = g_n830AE780;
+}

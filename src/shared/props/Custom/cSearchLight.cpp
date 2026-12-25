@@ -169,3 +169,15 @@ const char* cSearchLight::RetName() const
 {
     return "cSearchLight";
 }
+
+// retail 8252DCC8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSearchLight::RetClass
+const Fun_Runtime::cClass& cSearchLight_RetClass_8252DCC8(char* pThis)
+{
+    return reinterpret_cast<const cSearchLight*>(pThis - 0x16C)->cSearchLight::RetClass();
+}
+
+// retail 8252DEB8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSearchLight::IsA
+bool cSearchLight_IsA_8252DEB8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSearchLight*>(pThis - 0x16C)->cSearchLight::IsA(testClass);
+}

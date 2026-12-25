@@ -14,8 +14,53 @@ extern char Glob_82DED504[];
 extern char Glob_82DED618[];
 extern float Glob_820722DC;
 extern float Glob_82BAAE94; // 82BAAE84 + 0x10
-extern void sub_82A11E98(void* pThis);
-extern void sub_8213E4F8(void* pThis);
+extern char Glob_82053BEC[]; // vtable of the attribute-table base built by sub_82A11E98
+extern char Glob_8207B734[]; // vtable of the safe-pointer link node
+extern char* sub_82A11C18(); // retail 82A11C18: returns the static table singleton (82D1F700)
+extern void sub_8213E580(void* p);
+extern void* sub_82185520(unsigned int nSize); // pool allocate
+// retail 82A11E98: attribute-table base constructor; count taken from the singleton (+0x400), zeroed slot array
+void* sub_82A11E98(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p) = Glob_82053BEC;
+    int nCount = *reinterpret_cast<int*>(sub_82A11C18() + 0x400);
+    *reinterpret_cast<int*>(p + 4) = nCount;
+    if (nCount != 0)
+    {
+        unsigned int nSize = (unsigned int)nCount > 0x3FFFFFFFu ? 0xFFFFFFFFu : (unsigned int)nCount * 4;
+        *reinterpret_cast<void**>(p + 8) = sub_82185520(nSize);
+        for (int i = 0; i < *reinterpret_cast<int*>(p + 4); ++i)
+            reinterpret_cast<int**>(p + 8)[0][i] = 0;
+    }
+    else
+        *reinterpret_cast<int*>(p + 8) = 0;
+    return pThis;
+}
+// retail 8213E4F8: zeroes a block of floats (+0..+0x58), two safe-pointer link nodes (+0x90/+0xA0), then calls 8213E580
+void* sub_8213E4F8(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    float f0 = Glob_820722DC;
+    *reinterpret_cast<float*>(p + 0x00) = f0;
+    *reinterpret_cast<float*>(p + 0x04) = f0;
+    *reinterpret_cast<float*>(p + 0x08) = f0;
+    *reinterpret_cast<int*>(p + 0x9C) = 0;
+    *reinterpret_cast<float*>(p + 0x10) = f0;
+    *reinterpret_cast<float*>(p + 0x14) = f0;
+    *reinterpret_cast<float*>(p + 0x18) = f0;
+    *reinterpret_cast<float*>(p + 0x20) = f0;
+    *reinterpret_cast<char**>(p + 0x90) = Glob_8207B734;
+    *reinterpret_cast<float*>(p + 0x24) = f0;
+    *reinterpret_cast<int*>(p + 0xAC) = 0;
+    *reinterpret_cast<float*>(p + 0x28) = f0;
+    *reinterpret_cast<char**>(p + 0xA0) = Glob_8207B734;
+    *reinterpret_cast<float*>(p + 0x50) = f0;
+    *reinterpret_cast<float*>(p + 0x54) = f0;
+    *reinterpret_cast<float*>(p + 0x58) = f0;
+    sub_8213E580(p);
+    return pThis;
+}
 // retail 82A11BA8 (PROVISIONAL): instantiates the attribute described by pDesc (index +4, factory +8) into the table (count +4,
 // slots +8) of pThis and returns it; null when the index is out of range or there is no factory
 char* sub_82A11BA8(void* pThis, void* pDesc)
@@ -35,7 +80,6 @@ char* sub_82A11BA8(void* pThis, void* pDesc)
     }
     return 0;
 }
-extern void* sub_82185520(unsigned int nSize); // pool allocate
 
 namespace AI
 {

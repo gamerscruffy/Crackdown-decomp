@@ -178,3 +178,40 @@ void cVehicleController::Unknown82597BA0(int nValue)
 {
     *(int*)((char*)this + 0x114) = nValue;
 }
+
+extern float g_f82C63D5C; // retail 82C63D5C
+extern int g_n830D218C;   // retail 830D218C
+
+// retail 82597840 - PROVISIONAL name: resets the controller state (+0x8DC/+0x8E0/+0x8C0 = 0, +0x8E9/+0x8EA/+0x7A8 = 0, +0x8EC = 82C63D5C, +0x78C = -1) and returns 830D218C through pOut.
+void cVehicleController_ResetState_82597840(int* pOut, char* pThis)
+{
+    *reinterpret_cast<int*>(pThis + 0x8DC) = 0;
+    *reinterpret_cast<int*>(pThis + 0x8E0) = 0;
+    *reinterpret_cast<unsigned char*>(pThis + 0x8EA) = 0;
+    *reinterpret_cast<float*>(pThis + 0x8EC) = g_f82C63D5C;
+    *reinterpret_cast<unsigned char*>(pThis + 0x8E9) = 0;
+    *reinterpret_cast<unsigned char*>(pThis + 0x7A8) = 0;
+    *reinterpret_cast<int*>(pThis + 0x78C) = -1;
+    *reinterpret_cast<int*>(pThis + 0x8C0) = 0;
+    *pOut = g_n830D218C;
+}
+
+extern void sub_825976E8(void* pThis, unsigned nFlags); // retail 825976E8 (cVehicleController scalar deleting destructor)
+
+// retail 8259D6E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cVehicleController_Slot0_8259D6E8(char* pThis, unsigned nFlags)
+{
+    sub_825976E8(pThis - 0x18, nFlags);
+}
+
+// retail 8259D6F8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cVehicleController_Slot0_8259D6F8(char* pThis, unsigned nFlags)
+{
+    sub_825976E8(pThis - 0x20, nFlags);
+}
+
+// retail 8259D700 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cVehicleController_Slot0_8259D700(char* pThis, unsigned nFlags)
+{
+    sub_825976E8(pThis - 0x40, nFlags);
+}

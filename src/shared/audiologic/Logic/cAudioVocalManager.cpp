@@ -149,7 +149,7 @@ void cExposedEnum_AudioEvent_Expose_82264830(cExposeObject* pThis, lua_State* L)
     ExposeSetTableNumber(pThis, L, "AUDIO_EVENT_VOA_VOCAL", 21, 85.0f);
 }
 
-extern void sub_82299000(void* pPrinter, void* pLine, const char* pFmt, ...); // retail 82299000 (debug text printf)
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern void sub_82257E20(int nSlot, unsigned nVoice, unsigned nIndex);          // retail 82257E20, declared only
 extern char Glob_82087258[];     // retail 82087258, "Vocal volume %f"
 extern char Glob_82DE239D;       // retail 82DE239D, debug display flag

@@ -200,7 +200,7 @@ extern bool cReplayParser_IsCurrentClient_82537E00(int** pThis);          // ret
 extern void cReplayParser_ExpectWord_82537FF8(int** pThis, const char* pWord); // retail 82537FF8
 extern unsigned int cReplayParser_ReadInt_82537F20(int** pThis, int* pValue);  // retail 82537F20
 extern void sub_82537280(void* pWriter, void* pData, unsigned int nSize);      // retail 82537280 (binary writer)
-extern void sub_825379E0(void* pWriter, const char* pWord);                    // retail 825379E0 (text writer)
+extern bool sub_825379E0(void* pWriter, const wchar_t* pFmt, ...);                    // retail 825379E0 (text writer)
 extern "C" unsigned long GetTickCount(void);
 extern int g_n82DE3F90;      // retail 82DE3F90 (replay mode: 1 = bin writer, 2 = bin reader, 3 = text writer, 4 = parser)
 extern char* g_p82DE3F94;    // retail 82DE3F94 (replay state)
@@ -242,7 +242,7 @@ void cScheduler::Unknown823260C8()
         aWriter[1] = 0;
         aWriter[2] = *(int*)(g_p82DE3F94 + 0x18);
         aWriter[3] = *(int*)(p + 0x8);
-        sub_825379E0(aWriter, g_s8208F130);
+        sub_825379E0(aWriter, (const wchar_t*)g_s8208F130); // retail callee is the variadic wide-format writer
         break;
     }
     case 4:

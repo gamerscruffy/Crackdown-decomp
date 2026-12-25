@@ -233,7 +233,7 @@ char* HUD_cVehicle_DeletingDtor_823E7D98(char* pThis, unsigned nFlags)
 
 // ---- retail 823E7A18 / 823E8148 ----
 extern const wchar_t* sub_82381F28(int nStringId);                       // cLocalisedString::GetString
-extern void sub_82382308(void* pOut, const wchar_t* pFmt, int nValue);   // cString::Format
+extern void* sub_82382308(void* pOut, const wchar_t* pFormat, ...); // cString::Format (variadic, returns the buffer)
 extern void sub_8213C1C0(char* pDst, void* pSrc, int nPos, int nLen);    // basic_string::assign
 extern void sub_82380BC0(void* pBlock, void* pData, int nFlag);          // cMemoryBlock::cMemoryBlock(void*)
 extern void sub_82380C78(void* pBlock);                                  // cMemoryBlock::Deallocate
@@ -295,7 +295,7 @@ void HUD_cVehicle_UpdateSegments_823E7A18(char* pThis, float fValue)
     }
 }
 
-extern void sub_823D2538(char* pObj, int n, float fA, float fRatio, int, int, char* pTimer);   // retail 823D2538 (arity as in HUD_cSkill.cpp)
+extern void HUD_cElement_SetBand_823D2538(char* pThis, int n, float fLo, float fHi, const float* pVec);   // HUD_cElement.cpp
 extern char HUD_GetVehicleSubLevel_823E8960();
 extern bool HUD_GetVehicleSubFlag_823E89D0();
 extern void* HUD_cGlobalConfig_GetInstance();
@@ -327,5 +327,47 @@ void HUD_cVehicle_UpdateSubBand_823E8148(char* pThis)
     }
     HUD_cGlobalConfig_GetInstance();
     float aVec[3] = { 0.21960784494876862f, 0.21960784494876862f, 0.6078431606292725f };
-    sub_823D2538(pThis + 0x3C, 0, fCentre - 0.03921568766236305f, fCentre + 0.03921568766236305f, 0, 0, (char*)aVec);
+    HUD_cElement_SetBand_823D2538(pThis + 0x3C, 0, fCentre - 0.03921568766236305f, fCentre + 0.03921568766236305f, aVec);
+}
+
+// ---- retail 823E5C88 / 823E6CD0 / 823E6D38 / 823E6DA8 (PROVISIONAL names): vehicle HUD gauge timer at +0x1010 ----
+// Evidence: 823E5C88 getter is referenced by the HUD_cVehicle element init 823E5C90; 823E6A50 passes 823E5C88/823E6AB8/823E6CD0/823E6D38 to HUDTimerInit_824065A8.
+extern void sub_823E6AB8(char* pThis, float fValue); // retail 823E6AB8 (todo)
+
+float HUDTimerGetter_823E5C88(char* pThis)
+{
+    return *(float*)(pThis + 0x1008);
+}
+
+// retail 823E6DA8: timer callback, writes fValue * 0.5 + 0.5 to six slots (stride 0x164 from +0xF8)
+void HUDTimerCallback_823E6DA8(char* pThis, float fValue)
+{
+    float fNew = fValue * 0.5f + 0.5f;
+    *(float*)(pThis + 0xF8) = fNew;
+    *(float*)(pThis + 0x25C) = fNew;
+    *(float*)(pThis + 0x3C0) = fNew;
+    *(float*)(pThis + 0x524) = fNew;
+    *(float*)(pThis + 0x688) = fNew;
+    *(float*)(pThis + 0x7EC) = fNew;
+}
+
+// retail 823E6CD0: applies 1.0 through 823E6AB8 and starts the 0.5s timer at +0x1010 unless the flag at +0x1014 is set
+void HUD_cVehicle_StartGaugeTimer_823E6CD0(char* pThis)
+{
+    sub_823E6AB8(pThis, 1.0f);
+    if (*(char*)(pThis + 0x1014) == 0)
+        HUDTimerInit_82406730(pThis + 0x1010, (unsigned)pThis, (void (*)())(unsigned)HUDTimerCallback_823E6DA8, 0, 0.5f);
+}
+
+// retail 823E6D38: applies 0.0 through 823E6AB8, calls timer slot 2 on +0x1010 and resets the six gauge slots to 1.0
+void HUD_cVehicle_StopGaugeTimer_823E6D38(char* pThis)
+{
+    sub_823E6AB8(pThis, 0.0f);
+    (*(void (**)(char*))(*(int*)(pThis + 0x1010) + 8))(pThis + 0x1010);
+    *(float*)(pThis + 0xF8) = 1.0f;
+    *(float*)(pThis + 0x25C) = 1.0f;
+    *(float*)(pThis + 0x3C0) = 1.0f;
+    *(float*)(pThis + 0x524) = 1.0f;
+    *(float*)(pThis + 0x688) = 1.0f;
+    *(float*)(pThis + 0x7EC) = 1.0f;
 }

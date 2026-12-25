@@ -42,9 +42,9 @@ extern char* HUD_SingletonInstance_823ECE08();
 // HUD handlers registered with the 64-bit callback form (function address in the high word).
 extern void sub_823EDD10();
 extern void sub_823EDDA0();
-extern void sub_823EDE20();
-extern void sub_823EDE88();
-extern void sub_823EDEF0();
+extern void sub_823EDE20(char* pThis);
+extern void sub_823EDE88(char* pThis);
+extern void sub_823EDEF0(char* pThis);
 // This manager's own handlers (unmodelled).
 extern void sub_8258C448();
 extern void sub_8258C4E8();

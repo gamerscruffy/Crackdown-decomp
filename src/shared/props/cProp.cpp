@@ -1234,3 +1234,22 @@ const void* cProp::Unknown82516CE8() const
 {
     return g_Table_82C62DAC;
 }
+
+extern int g_n830A5C0C; // retail 830A5C0C
+// retail 8251C150 (PROVISIONAL name; vtable 820BE9EC slot 5): stores the global word at 830A5C0C into *pThis.
+void cProp_Slot5_8251C150(char* pThis)
+{
+    *(int*)pThis = g_n830A5C0C;
+}
+
+// retail 8252DDE0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cProp::RetClass
+const Fun_Runtime::cClass& cProp_RetClass_8252DDE0(char* pThis)
+{
+    return reinterpret_cast<const cProp*>(pThis - 0x16C)->cProp::RetClass();
+}
+
+// retail 8252DF28 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cProp::IsA
+bool cProp_IsA_8252DF28(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cProp*>(pThis - 0x16C)->cProp::IsA(testClass);
+}

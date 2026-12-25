@@ -14,6 +14,7 @@ public:
     cGrenadeSoundEvent(cScriptHost* pSource, cGameBase* pGrenade, float fVolume); // retail 823581C8
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+    virtual unsigned int RetMaxQueuedEvents() const { return 800; } // +0x20 retail 82148F90 (no .pdata; identical bodies folded)
     // +0x24 retail 82358288: the grenade object (safe pointer minus 0x20), or 0.
     virtual cCharacterEntityIF* RetInstigator();
 

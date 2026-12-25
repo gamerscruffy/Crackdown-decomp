@@ -171,3 +171,22 @@ const char* cSpawnPortal::RetName() const
 {
     return "cSpawnPortal";
 }
+
+extern int g_n830ACC4C; // retail 830ACC4C
+// retail 82532910 (PROVISIONAL name; vtable 820C5024 slot 5): stores the global word at 830ACC4C into *pThis.
+void cSpawnPortal_Slot5_82532910(char* pThis)
+{
+    *(int*)pThis = g_n830ACC4C;
+}
+
+// retail 82532920 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSpawnPortal::IsA
+bool cSpawnPortal_IsA_82532920(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSpawnPortal*>(pThis - 0x16C)->cSpawnPortal::IsA(testClass);
+}
+
+// retail 82532938 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cSpawnPortal::RetClass
+const Fun_Runtime::cClass& cSpawnPortal_RetClass_82532938(char* pThis)
+{
+    return reinterpret_cast<const cSpawnPortal*>(pThis - 0x16C)->cSpawnPortal::RetClass();
+}

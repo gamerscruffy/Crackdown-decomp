@@ -694,3 +694,15 @@ void cExplosionManager_Slot5_82374EE8(char* pSub)
     char* pThis = pSub - 0x18;
     ((void (*)(char*))(*(void***)pThis)[0x58 / 4])(pThis);
 }
+
+// retail 82376828 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cExplosionManager::IsA
+bool cExplosionManager_IsA_82376828(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cExplosionManager*>(pThis - 0xCC)->cExplosionManager::IsA(testClass);
+}
+
+// retail 82376838 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cExplosionManager::RetClass
+const Fun_Runtime::cClass& cExplosionManager_RetClass_82376838(char* pThis)
+{
+    return reinterpret_cast<const cExplosionManager*>(pThis - 0xCC)->cExplosionManager::RetClass();
+}

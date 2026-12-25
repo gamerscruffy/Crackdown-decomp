@@ -1569,10 +1569,35 @@ int* AI_MAOSubscriber_Construct_82A9ABB0(int* pThis, const char* pName)
 
 // retail 82A9AE80 - PROVISIONAL name: write a downloaded asset blob to "<game path><id>_<name><ext>" (name = string at +4) (ext chosen from the asset type)
 extern int sub_82ABD620(char* pBuf, int nSize, const char* pFmt, ...); // _snprintf
-extern void* sub_82A9ED80(const char* pPath, const char* pMode);       // fopen
-extern void sub_82A9EDB0(const void* pData, unsigned nElem, unsigned nCount, void* pFile); // fwrite
-extern void sub_82A9EDA0(void* pFile);                                 // fflush
-extern void sub_82A9ED90(void* pFile);                                 // fclose
+#include <stdio.h>
+// retail 82A9ED80 (PROVISIONAL name): fopen that tolerates a null path
+void* sub_82A9ED80(const char* pPath, const char* pMode)
+{
+    if (pPath == 0)
+        return 0;
+    return fopen(pPath, pMode);
+}
+// retail 82A9EDB0 (PROVISIONAL name): fwrite that tolerates a null file (returns 0)
+unsigned sub_82A9EDB0(const void* pData, unsigned nElem, unsigned nCount, void* pFile)
+{
+    if (pFile == 0)
+        return 0;
+    return fwrite(pData, nElem, nCount, (FILE*)pFile);
+}
+// retail 82A9EDA0 (PROVISIONAL name): fflush that tolerates a null file
+int sub_82A9EDA0(void* pFile)
+{
+    if (pFile == 0)
+        return 0;
+    return fflush((FILE*)pFile);
+}
+// retail 82A9ED90 (PROVISIONAL name): fclose that tolerates a null file
+int sub_82A9ED90(void* pFile)
+{
+    if (pFile == 0)
+        return 0;
+    return fclose((FILE*)pFile);
+}
 extern const char* g_pszGamePath_82BA36D8;                             // retail 82BA36D8
 extern const char Glob_8205FF1C[], Glob_8205FF28[], Glob_8205FF30[], Glob_8205FF38[], Glob_8205FF40[], Glob_8205FF48[], Glob_8205FF50[];
 extern const char Glob_8207EF94[], Glob_820A3AD0[], Glob_820A3EE0[], Glob_820C7788[];

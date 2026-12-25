@@ -324,3 +324,22 @@ void* cProjectedDecal_Slot16_825D7018()
 {
     return (void*)ShutdownGlobal_825D6FA8;
 }
+
+// retail 825D7118 (PROVISIONAL name; vtable slot 28): returns the address of the global shutdown routine 825D70A8
+extern int ShutdownGlobal_825D70A8(int nArg);
+void* cProjectedDecal_Slot28_825D7118(char* pThis)
+{
+    return (void*)ShutdownGlobal_825D70A8;
+}
+
+// retail 82600FE0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cProjectedDecal::IsA
+bool cProjectedDecal_IsA_82600FE0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cProjectedDecal*>(pThis - 0xCC)->cProjectedDecal::IsA(testClass);
+}
+
+// retail 82601040 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cProjectedDecal::RetClass
+const Fun_Runtime::cClass& cProjectedDecal_RetClass_82601040(char* pThis)
+{
+    return reinterpret_cast<const cProjectedDecal*>(pThis - 0xCC)->cProjectedDecal::RetClass();
+}

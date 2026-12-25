@@ -3,7 +3,7 @@
 // member; the class names are retail's strings. Traversals and dynamic avoidance.
 #include <stddef.h>
 
-extern "C" void* sub_82185520(size_t nSize); // Kynapse's allocator (retail 82185520)
+extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
 // Constructor 82A03C40 (not decompiled yet).
 class CFleeingTraversal
@@ -22,7 +22,46 @@ CFleeingTraversal* CFleeingTraversal::Create()
     return new CFleeingTraversal();
 }
 
-extern "C" void sub_82A27E68(void* pThis); // todo callee: traversal base constructor (retail 82A27E68)
+// retail 82A271C0: traversal root constructor body.
+extern "C" void sub_82A271C0(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(void**)(p + 4) = 0;
+    *(unsigned*)p = 0x82054588;
+    *(int*)(p + 8) = -1;
+    *(char*)(p + 0xC) = 0;
+    *(int*)(p + 0x10) = -1;
+}
+
+// retail 82A27AE0: traversal base destructor body; releases the two owned buffers (+0x14 / +0x18) when the +0x30 flag says they are owned.
+extern "C" void (*g_pKynapseFree)(void* p); // retail PTR_sub_82A1BE18 slot at 82BA2BFC
+extern "C" void sub_82A27AE0(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(unsigned*)p = 0x820545E0;
+    if (*(void**)(p + 0x14) && *(unsigned char*)(p + 0x30) == 1)
+        g_pKynapseFree(*(void**)(p + 0x14));
+    if (*(void**)(p + 0x18) && *(unsigned char*)(p + 0x30) == 1)
+        g_pKynapseFree(*(void**)(p + 0x18));
+    *(unsigned*)p = 0x8207CAEC;
+}
+
+// retail 82A27E68: traversal base constructor body; runs the root constructor, sets the vtable and the default state (+0x34 = 3.4e38f).
+extern "C" void sub_82A27E68(void* pThis)
+{
+    char* p = (char*)pThis;
+    sub_82A271C0(pThis);
+    *(unsigned*)p = 0x820545E0;
+    *(float*)(p + 0x34) = 3.4e38f;
+    *(int*)(p + 0x14) = 0;
+    *(int*)(p + 0x18) = 0;
+    *(int*)(p + 0x1C) = 0;
+    *(int*)(p + 0x20) = 0;
+    *(int*)(p + 0x24) = 0;
+    *(int*)(p + 0x28) = -1;
+    *(int*)(p + 0x2C) = 0;
+    *(char*)(p + 0x30) = 1;
+}
 extern "C" void sub_82A04C18(); // todo callee: stored callback at +0x40 (retail 82A04C18)
 extern "C" void sub_82A04D38(); // todo callee: stored callback at +0x44 (retail 82A04D38)
 extern "C" void* g_CHidingTraversalVtbl[]; // retail vtable 820531C8 (slot 0 = 82A04BB0)
@@ -144,4 +183,40 @@ void Dtor_82A3FD38(void* pThis)
         p[1] = 0;
     }
     *(unsigned*)pThis = 0x8207CAEC;
+}
+
+// retail 82A03C98 (PROVISIONAL name): returns the class key (retail 82D1CC24) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CFleeingTraversal_GetClassKey_82A03C98()
+{
+    return (const void*)0x82D1CC24;
+}
+
+// retail 82A04488 (PROVISIONAL name): returns the class key (retail 82D1CD38) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CHidingTraversal_GetClassKey_82A04488()
+{
+    return (const void*)0x82D1CD38;
+}
+
+// retail 82A3E9F0 (PROVISIONAL name): returns the class key (retail 82D29DB0) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CGapDynamicAvoidance_GetClassKey_82A3E9F0()
+{
+    return (const void*)0x82D29DB0;
+}
+
+// retail 82A3FDA0 (PROVISIONAL name): returns the class key (retail 82D29EC4) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CGapManager_GetClassKey_82A3FDA0()
+{
+    return (const void*)0x82D29EC4;
+}
+
+// retail 82A43440 (PROVISIONAL name): returns the class key (retail 82D29FD8) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CRepulsorDynamicAvoidance_GetClassKey_82A43440()
+{
+    return (const void*)0x82D29FD8;
+}
+
+// retail 82A44A08 (PROVISIONAL name): returns the class key (retail 82D2A0EC) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CPointLockManager_GetClassKey_82A44A08()
+{
+    return (const void*)0x82D2A0EC;
 }

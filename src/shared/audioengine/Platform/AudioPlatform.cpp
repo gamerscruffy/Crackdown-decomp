@@ -481,6 +481,63 @@ void AudioPlatform_PruneVoices_82251DF0()
 
 extern char* Glob_82DE2460;   // retail 82DE2460, head of the singly linked wave-bank load queue (next at +0x80)
 extern int Glob_82DE2468;     // retail 82DE2468, base offset added to a voice's stream offset (+0x94)
+// retail 82251CC8 (PROVISIONAL name): advances a voice's queue state (+0xA4): state 1 (queued for wave-bank load) unlinks it from the load queue (82DE2460; becomes 4 when it is the head, else 0); state 2 becomes 3 and appends it to the active-voice list (82DE2464) when it holds references (+0x84), else 0. A voice left in state 0 releases its channel flag.
+void AudioPlatform_AdvanceVoiceState_82251CC8(char* pThis)
+{
+    int nState = static_cast<signed char>(pThis[0xA4]);
+    if (nState == 1)
+    {
+        char* pCur = Glob_82DE2460;
+        if (pCur == pThis)
+        {
+            pThis[0xA4] = 4;
+        }
+        else
+        {
+            while (pCur != 0)
+            {
+                char* pNext = *(char**)(pCur + 0x80);
+                if (pNext == pThis)
+                    break;
+                pCur = pNext;
+            }
+            // ORIGINAL BUG: pCur is null when the voice is not on the queue, and the store below faults
+            *(char**)(pCur + 0x80) = *(char**)(pThis + 0x80);
+            *(char**)(pThis + 0x80) = 0;
+            pThis[0xA4] = 0;
+        }
+    }
+    else if (nState == 2)
+    {
+        if (*(int*)(pThis + 0x84) != 0)
+        {
+            pThis[0xA4] = 3;
+            char* pCur = Glob_82DE2464;
+            if (pCur == 0)
+            {
+                Glob_82DE2464 = pThis;
+            }
+            else
+            {
+                while (*(char**)(pCur + 0x80) != 0 && *(char**)(pCur + 0x80) != pThis)
+                    pCur = *(char**)(pCur + 0x80);
+                *(char**)(pCur + 0x80) = pThis;
+            }
+        }
+        else
+            pThis[0xA4] = 0;
+    }
+    if (pThis[0xA4] != 0)
+        return;
+    int nChan = static_cast<signed char>(pThis[0xA2]);
+    if (nChan == -1)
+        return;
+    int nVoice = static_cast<signed char>(pThis[0xA3]);
+    Glob_82D3D8B8[nVoice * 0x14 + nChan * 0x48] = 0;
+    pThis[0xA3] = static_cast<char>(-1);
+    *(int*)(pThis + 0x94) = -1;
+}
+
 // 82D33710 (Glob_82D33710) holds three parallel 100-entry tables indexed by load channel: +0 requested, +0x190 completed, +0x320 owner slot.
 
 // retail 8225B8E0 (PROVISIONAL name): load state of a stream header: 1 = still pending, 2 = done. When the channel (+0x14) has completed as many requests as were issued, releases the channel (owner = -1, +0x14 = -1) and resolves the header's section pointers (+4 base, +8/+0xC/+0x10 = base + offsets at +8/+0x10/+0x28).
@@ -1163,6 +1220,40 @@ void AudioPlatform_ApplyVoiceEffect_8225A9B8(char* p, unsigned nStageRaw, int* p
     XAudioVoice_SetEffectParam(*(void**)(p + 0x2A4), nStage, 3, 1, &fParam);
     fParam = *(float*)(pEffect + 4);
     XAudioVoice_SetEffectParam(*(void**)(p + 0x2A4), nStage, 4, 1, &fParam);
+}
+
+extern int Glob_82DE2484;      // retail 82DE2484, count of active audio command slots
+
+// retail 82257D50 (PROVISIONAL name): when the system is active, resets the 8 channel objects (pointers at slot +0x68) of command slot nSlot to defaults and frees the slot (flags +0/+1 cleared, active count decremented); returns 0 without freeing when a channel is still referenced (+0x7C).
+int AudioPlatform_ResetCommandSlot_82257D50(int nSlot)
+{
+    if (Glob_82DE239E != 0)
+    {
+        char* pSlot = Glob_82D57968 + nSlot * 0x88;
+        char** pChan = (char**)(pSlot + 0x68);
+        for (int i = 0; i < 8; i++)
+        {
+            char* p = pChan[i];
+            if (*(int*)(p + 0x7C) != 0)
+                return 0;
+            p[0x50] = 0;
+            *(int*)(p + 0x54) = 0;
+            *(int*)(p + 0x58) = 0;
+            *(float*)(p + 0x5C) = g_f82BAE044[4];
+            *(float*)(p + 0x64) = g_f82BAE044[5];
+            *(float*)(p + 0x68) = g_f82BAE044[5];
+            *(float*)(p + 0x6C) = g_f82BAE044[5];
+            *(float*)(p + 0x70) = g_f82BAE044[5];
+            *(float*)(p + 0x74) = g_f82BAE044[5];
+            p[0x78] = 1;
+            *(float*)(p + 0x80) = g_f82BAE044[4];
+            *(int*)(p + 0x60) = 0;
+        }
+        pSlot[0] = 0;
+        pSlot[1] = 0;
+        Glob_82DE2484 -= 1;
+    }
+    return 1;
 }
 
 // ---- audio command slot release (retail 82257BE0; called by cEquipment::Term, cGameBase::~cGameBase and others) ----

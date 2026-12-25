@@ -27,3 +27,20 @@ void hkBvTreeAgent_CalcContentStatistics_82963C70(char* pThis, char* pColl)
             hkStatCollector_AddChildObject(pColl, "Agent", 8, *(int*)(pEntry + 8));
     }
 }
+
+class cThreadPool;
+extern void sub_8294E7F0(cThreadPool* pPool, void* pBlock, unsigned nSize, int nType); // retail 8294E7F0 (pool free)
+extern __declspec(thread) cThreadPool* t_pThreadPool;                                  // TLS slot 1 (offset 4)
+extern char Vtbl_820492E4[]; // "BvTreeAgt3" agent vtable (PROVISIONAL)
+extern char Vtbl_820E5958[]; // base vtable
+
+// retail 82967C50 (PROVISIONAL name; class of 82967BA8, "BvTreeAgt3"): destructor body; installs the vtable, frees the
+// "SectorPtrs" array (+0x30) if owned (without checking its size), then resets the vtable to the base.
+void hkBvTreeAgent_DtorBody_82967C50(char* pThis)
+{
+    *(char**)pThis = Vtbl_820492E4;
+    unsigned int nCap = *(unsigned int*)(pThis + 0x38);
+    if ((nCap & 0x80000000) == 0)
+        sub_8294E7F0(t_pThreadPool, *(void**)(pThis + 0x30), nCap << 2, 0x14);
+    *(char**)pThis = Vtbl_820E5958;
+}

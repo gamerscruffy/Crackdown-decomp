@@ -135,3 +135,11 @@ void cJammerZone_Slot5_8238E470(char* pSub, int* pMsgId)
         return;
     sub_8238E4A8(pSub - 0x18);
 }
+
+extern void sub_8238E188(void* pThis, unsigned nFlags); // retail 8238E188 (cJammerZone scalar deleting destructor)
+
+// retail 82390B10 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cJammerZone_Slot0_82390B10(char* pThis, unsigned nFlags)
+{
+    sub_8238E188(pThis - 0x18, nFlags);
+}

@@ -292,3 +292,51 @@ void cNavigationAgent_Slot2_8219FF20(char* pThis, char* pOther)
     *(char**)(pThis + 4) = pOther;
     sub_821EB298(pOther + 0x50, &pSelf);
 }
+
+// retail 82196878 - PROVISIONAL name: pushes a value onto the fixed 10-entry recent list whose end pointer is at +0x1A0 (storage +0x1B0), dropping the oldest when full.
+void AI_cNavigationAgent_PushRecent_82196878(char* pThis, int* pVal)
+{
+    int* pEnd = (int*)(pThis + 0x1A0);
+    unsigned int nCount = (unsigned int)((*pEnd - (int)pEnd - 0x10) >> 2);
+    if (nCount >= 10)
+    {
+        if ((int)(pThis + 0x1B0) == *pEnd)
+            *pEnd -= 4;
+        else
+            FixedVector_ErasePrefix_823BEDD0(pEnd, (int)(pThis + 0x1B0), 1);
+    }
+    if (*pEnd != 0)
+        *(int*)*pEnd = *pVal;
+    *pEnd += 4;
+}
+
+// retail 821967B0 - PROVISIONAL name: when the key *pArg is not in the recent list and (fewer than 2 path points, or the new point continues the last path segment with positive dot product) tail-calls virtual slot 0x54; otherwise returns 0.
+int AI_cNavigationAgent_TryContinue_821967B0(char* pThis, float* pArg)
+{
+    int* pEnd = *(int**)(pThis + 0x1A0);
+    int* p = (int*)(pThis + 0x1B0);
+    int nKey = *(int*)pArg;
+    if (p != pEnd)
+    {
+        do
+        {
+            if (*p == nKey)
+                break;
+            p++;
+        } while (p != pEnd);
+        if (p != pEnd)
+            return 0;
+    }
+    unsigned int n = (unsigned int)((*(int*)(pThis + 0xF0) - (int)(pThis + 0xF0) - 0x10) >> 2);
+    if (n >= 2)
+    {
+        float* pLast = *(float**)(pThis + (n + 0x3F) * 4);
+        float* pPrev = *(float**)(pThis + (n + 0x3E) * 4);
+        float fDx = pArg[1] - pLast[1];
+        float fDy = pArg[3] - pLast[3];
+        float fDot = fDy * (pLast[3] - pPrev[3]) + fDx * (pLast[1] - pPrev[1]);
+        if (!(fDot > g_f82BAB360))
+            return 0;
+    }
+    return ((int (*)(char*, float*))(*(void***)pThis)[0x54 / 4])(pThis, pArg);
+}

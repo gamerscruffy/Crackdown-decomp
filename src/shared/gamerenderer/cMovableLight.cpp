@@ -3270,3 +3270,11 @@ const char* GameRenderer::cMovableLight::RetName() const
 {
     return "cMovableLight";
 }
+
+extern void sub_823AABC0(void* pThis, unsigned nFlags); // retail 823AABC0 (cMovableLight scalar deleting destructor)
+
+// retail 823C1290 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cMovableLight_Slot0_823C1290(char* pThis, unsigned nFlags)
+{
+    sub_823AABC0(pThis - 0x18, nFlags);
+}

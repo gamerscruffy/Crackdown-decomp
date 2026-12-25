@@ -197,3 +197,14 @@ void* sub_82530040() // retail 82530040
     return &s_Desc;
 }
 
+// retail 82530A88 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cAgencyGaragePlatform::IsA
+bool cAgencyGaragePlatform_IsA_82530A88(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cAgencyGaragePlatform*>(pThis - 0x16C)->cAgencyGaragePlatform::IsA(testClass);
+}
+
+// retail 82530AA0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cAgencyGaragePlatform::RetClass
+const Fun_Runtime::cClass& cAgencyGaragePlatform_RetClass_82530AA0(char* pThis)
+{
+    return reinterpret_cast<const cAgencyGaragePlatform*>(pThis - 0x16C)->cAgencyGaragePlatform::RetClass();
+}

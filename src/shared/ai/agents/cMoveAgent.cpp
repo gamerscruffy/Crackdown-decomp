@@ -943,3 +943,32 @@ const char* cMoveAgent_RetName_821899A8(void* pThis)
 {
     return "MoveAgent";
 }
+
+extern float g_f8206F394; // retail 8206F394
+extern bool sub_821A0A18(const void* pA, const void* pB, float fTolerance); // retail 821A0A18 (row compare with tolerance, unmodelled)
+extern void sub_8219FD40(void* pObj, float* pPos); // retail 8219FD40
+
+// retail 82190F00 - PROVISIONAL name (vtable 8207DB70 slot 16): set the move target position (+0x70) unless it is already within tolerance
+// of pPos (and bForce is clear); resets the path state at +0xAC (from the old target when bKeep is set), clears the flags and re-arms the timer at +0x90.
+void cMoveAgent_Slot16_82190F00(char* pThis, Fun_Runtime::Vec3* pPos, unsigned char bForce, unsigned char bKeep)
+{
+    if (bForce == 0 && sub_821A0A18(pThis + 0x70, pPos, g_f8206F394) != 0)
+        return;
+    if (bKeep != 0)
+    {
+        float aOld[3];
+        aOld[0] = *(float*)(pThis + 0x70);
+        aOld[1] = *(float*)(pThis + 0x74);
+        aOld[2] = *(float*)(pThis + 0x78);
+        sub_8219FD40(pThis + 0xAC, aOld);
+    }
+    else
+    {
+        sub_82599610(pThis + 0xAC);
+    }
+    *(Fun_Runtime::Vec3*)(pThis + 0x70) = *pPos;
+    *(char*)(*(char**)(pThis + 0x68) + 0x1CC) = 0;
+    pThis[0x9A] = 0;
+    *(int*)(pThis + 0xC8) = 0;
+    *(float*)(pThis + 0x90) = g_f82BAB360;
+}

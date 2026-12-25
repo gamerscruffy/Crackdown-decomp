@@ -633,3 +633,21 @@ const char* cRagdollProfile::RetName() const
 {
     return "cRagdollProfile";
 }
+
+// retail 823172B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor cRagdollProfile_DeletingDtor_822D33E8
+char* cRagdollProfile_Slot0_823172B8(char* pThis, unsigned nFlags)
+{
+    return cRagdollProfile_DeletingDtor_822D33E8(pThis - 0x18, nFlags);
+}
+
+// retail 82317328 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor cRagdollProfile_DeletingDtor_822D33E8
+char* cRagdollProfile_Slot0_82317328(char* pThis, unsigned nFlags)
+{
+    return cRagdollProfile_DeletingDtor_822D33E8(pThis - 0x20, nFlags);
+}
+
+// retail 82317340 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor cRagdollProfile_DeletingDtor_822D33E8
+char* cRagdollProfile_Slot0_82317340(char* pThis, unsigned nFlags)
+{
+    return cRagdollProfile_DeletingDtor_822D33E8(pThis - 0x40, nFlags);
+}

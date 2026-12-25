@@ -77,3 +77,68 @@ void hkConvexTranslateShape_GetAabb_8295A778(char* pThis, const __vector4* pXfor
     pOut[0] = XMVectorAdd(pOut[0], vRot);
     pOut[1] = XMVectorAdd(pOut[1], vRot);
 }
+
+// retail 8295A2D8 (PROVISIONAL name): loaded-object constructor; does nothing for null, otherwise sets the reference count (+6) to 1 and installs the vtable.
+void hkConvexTranslateShape_FinishLoad_8295A2D8(char* pThis)
+{
+    if (pThis == 0)
+        return;
+    *(short*)(pThis + 6) = 1;
+    *(char**)pThis = Vtbl_820479C4;
+}
+
+struct hkConvexTranslateShapeInfoOut
+{
+    int m_nType;   // +0
+    char m_bFlag;  // +4
+};
+
+extern const float g_fUnknown82000A94; // retail 82000A94 (w of the translation, written to +0x2C)
+
+// retail 8295A1F8 (PROVISIONAL name): returns the shape type id 0xE.
+int hkConvexTranslateShape_RetShapeType_8295A1F8(char* pThis)
+{
+    return 0xE;
+}
+
+// retail 8295A200 (PROVISIONAL name): asks the child (slot 7) to fill pOut, then sets its flag byte at +4.
+void hkConvexTranslateShape_GetShapeInfo_8295A200(char* pThis, hkConvexTranslateShapeInfoOut* pOut)
+{
+    char* pChild = *(char**)(pThis + 0x10);
+    ((void (*)(void*, void*))(*(void***)pChild)[7])(pChild, pOut);
+    pOut->m_bFlag = 1;
+}
+
+// retail 8295A2F8: constructor (child pointer, translation vector); takes a reference on the child.
+char* hkConvexTranslateShape_Ctor_8295A2F8(char* pThis, char* pChild, const __vector4* pTrans)
+{
+    *(char**)(pThis + 0x10) = pChild;
+    *(float*)(pThis + 0xC) = *(float*)(pChild + 0xC);
+    *(int*)(pThis + 8) = 0;
+    *(char**)pThis = Vtbl_820479C4;
+    *(short*)(pThis + 6) = 1;
+    *(__vector4*)(pThis + 0x20) = *pTrans;
+    *(float*)(pThis + 0x2C) = g_fUnknown82000A94;
+    char* c = *(char**)(pThis + 0x10);
+    if (*(unsigned short*)(c + 4) != 0)
+        *(short*)(c + 6) = (short)(*(short*)(c + 6) + 1);
+    return pThis;
+}
+
+// retail 8295A5C8 (PROVISIONAL name): child slot 10 (+0x28) with the same arguments, then adds the translation at
+// +0x20 to each of nCount vectors in pOut.
+void hkConvexTranslateShape_Slot10_8295A5C8(char* pThis, int nArg, int nCount, __vector4* pOut)
+{
+    char* pChild = *(char**)(pThis + 0x10);
+    ((void (*)(void*, int, int, __vector4*))(*(void***)pChild)[10])(pChild, nArg, nCount, pOut);
+    for (int i = 0; i < nCount; i++)
+        pOut[i] = XMVectorAdd(pOut[i], *(const __vector4*)(pThis + 0x20));
+}
+
+// retail 8295A628 (PROVISIONAL name): child slot 11 (+0x2C) fills pOut, then the translation at +0x20 is added.
+void hkConvexTranslateShape_Slot11_8295A628(char* pThis, __vector4* pOut)
+{
+    char* pChild = *(char**)(pThis + 0x10);
+    ((void (*)(void*, __vector4*))(*(void***)pChild)[11])(pChild, pOut);
+    *pOut = XMVectorAdd(*pOut, *(const __vector4*)(pThis + 0x20));
+}

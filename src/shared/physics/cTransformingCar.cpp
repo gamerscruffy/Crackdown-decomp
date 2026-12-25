@@ -223,6 +223,53 @@ void cTransformingCar_ResetTransformState_824B2968(void* pThis)
     sub_824B7108(pThis);
 }
 
+extern char Vtbl_8207B734[]; // retail 8207B734: vtable of the stack link record
+extern char Vtbl_820E5958[]; // retail 820E5958: vtable of the link record after destruction
+extern void sub_82392140(void* pObject); // retail 82392140 (cNonGameBase::Unknown82392140)
+
+// retail 824B7108 (PROVISIONAL name): for each of the 16 safe pointers at +0x50 (stride 0x10; node at +0xC, link node +0x20): notifies the
+// target object through 82392140, then clears the pointer (inlined safe-pointer assignment of 0 via a stack link record).
+void sub_824B7108(void* pThis)
+{
+    struct sRecord
+    {
+        void* m_pVtbl; // +0x00
+        char* m_pNext; // +0x04
+        char* m_pLink; // +0x08
+        char* m_pNode; // +0x0C
+    } rec;
+    char* pSlot = (char*)pThis + 0x50;
+    for (int i = 0x10; i != 0; --i, pSlot += 0x10)
+    {
+        if (*(char**)(pSlot + 0xC) == 0)
+            continue;
+        char* pNode = *(char**)(pSlot + 0xC);
+        sub_82392140(pNode ? pNode - 0x20 : 0);
+        rec.m_pVtbl = Vtbl_8207B734;
+        rec.m_pNode = 0;
+        if (*(char**)(pSlot + 0xC) != 0)
+        {
+            *(char**)(*(char**)(pSlot + 8) + 4) = *(char**)(pSlot + 4);
+            *(char**)(*(char**)(pSlot + 4) + 8) = *(char**)(pSlot + 8);
+        }
+        *(char**)(pSlot + 0xC) = rec.m_pNode;
+        if (rec.m_pNode != 0)
+        {
+            char* pNewLink = rec.m_pNode + 4;
+            *(char**)(pSlot + 8) = pNewLink;
+            *(char**)(pSlot + 4) = *(char**)(pNewLink + 4);
+            *(char**)(pNewLink + 4) = pSlot;
+            *(char**)(*(char**)(pSlot + 4) + 8) = pSlot;
+            if (rec.m_pNode != 0)
+            {
+                *(char**)(rec.m_pLink + 4) = rec.m_pNext;
+                *(char**)(rec.m_pNext + 8) = rec.m_pLink;
+            }
+        }
+        rec.m_pVtbl = Vtbl_820E5958;
+    }
+}
+
 extern float g_fUnknown82C626C0; // retail 82C626B0 + 0x10
 
 extern unsigned* CtorFill4F800000AndMemset(unsigned* p); // retail 8213E250
@@ -789,4 +836,109 @@ void* cTransformingCar_Unknown824EA2A0(void* pThis, char* pObj)
     *(int*)(pObj + 0x278) = 0;
     *(void**)pThis = g_p83098208;
     return pThis;
+}
+
+// ---- vtable 820B69C0 slot 14 (PROVISIONAL name; 'this' is the secondary sub-object at base+0x3630) ----
+extern int g_nUnknown82DE2708; // retail 82DE2708 (current slot index)
+extern void sub_824B2C60(char* pBase);
+extern void sub_824DA740(char* pThis);
+extern void cDynamicBody_FindEntryType_82488670(void* pThis, int nArg);
+
+// retail 824BE370: caches the five (virtual slot 0x28) results of the source object's pointers at +0x290 into base+0x3C, refreshes state and re-registers
+bool cTransformingCar_Slot14_824BE370(char* pThis, char* pSrc)
+{
+    char* pBase = pThis - 0x3630;
+    char** ppIn = (char**)(pSrc + 0x290);
+    int* pOut = (int*)(pBase + 0x3C);
+    for (int n = 5; n != 0; --n)
+    {
+        char* pItem = *ppIn;
+        if (pItem != 0)
+            *pOut = ((int (*)(char*))(*(char***)pItem)[0x28 / 4])(pItem);
+        else
+            *pOut = 0;
+        ++ppIn;
+        ++pOut;
+    }
+    ((void (*)(char*))(*(char***)pThis)[0x5E4 / 4])(pThis);
+    pThis[-0x3A] = 0;
+    sub_824B2C60(pBase);
+    char* pRes = ((char* (*)(char*))(*(char***)pThis)[0x1EC / 4])(pThis);
+    bool bCall = *(int*)(*(char**)(pRes + 8) + 0x100) != 0;
+    if (!bCall)
+    {
+        char* pEntry = *(char**)(pThis + 0x170) + g_nUnknown82DE2708 * 0x340;
+        bCall = *(int*)(*(char**)(pEntry + 0x320) + 0x34) != 0;
+    }
+    if (bCall)
+        sub_824DA740(pThis);
+    cDynamicBody_FindEntryType_82488670(pThis, *(int*)(pThis + 0x170));
+    return true;
+}
+
+#include "fundamental/result.h"
+extern Fun_Runtime::RetVal sub_824C5FD0(void* pThis);                       // retail 824C5FD0 (cLandVehicle.cpp)
+extern void sub_827101E0(void* pHandler, void* pId);                         // retail 827101E0 (UnLinkMsg)
+extern Fun_Runtime::RetVal g_Ret83098208;                                    // retail 83098208
+extern void sub_824C6FB8(char* pThis, int* pMsg);                            // retail 824C6FB8 (base message handler)
+extern void sub_8213BF98(void* pStr, const char* pText);                     // retail 8213BF98 (cString::cString(const char*))
+extern unsigned char sub_82282AB0(void* pStr, const void* pOther);           // retail 82282AB0 (cString operator==)
+extern void sub_8213BFF8(void* pStr, int bBuilt, int nSize);                 // retail 8213BFF8 (cString::_Tidy)
+extern void sub_824AB558(void* pTarget, void* pSender, int nArg, int n1, int n2); // retail 824AB558
+
+// retail 824B78E8: vtable 820B6968 slot 3 - runs 824C5FD0 on the object, unlinks the message handler at +0x3648 from the id at +0x51D4,
+// releases the id and returns the OK code.
+Fun_Runtime::RetVal cTransformingCar_Slot3_824B78E8(char* pObj)
+{
+    sub_824C5FD0(pObj + 0x3630);
+    sub_827101E0(pObj + 0x3648, pObj + 0x51D4);
+    sub_82710028(pObj + 0x51D4);
+    return g_Ret83098208;
+}
+
+// retail 824B7958: vtable 820B6FB8 slot 5 (this = the secondary base at +0x3648) - after the base handler, when the message id matches
+// the one at +0x49C and the object is not flagged (-0x53), compares the message's name with the name at +0x330 of the entry selected
+// by the byte at -0x58 and, if equal, forwards to 824AB558 on that entry's +0x360 member.
+void cTransformingCar_Slot5_824B7958(char* pThis, int* pMsg)
+{
+    sub_824C6FB8(pThis, pMsg);
+    if (*pMsg == *(int*)(pThis + 0x49C))
+    {
+        char aStr[0x20];
+        sub_8213BF98(aStr, (const char*)pMsg[1]);
+        if (*(unsigned char*)(pThis - 0x53) == 0)
+        {
+            char* pEntry = *(char**)(pThis + ((int)*(unsigned char*)(pThis - 0x58) - 0xD88) * 4);
+            if (sub_82282AB0(aStr, pEntry + 0x330))
+            {
+                char* pBase = (pThis - 0x3648) != 0 ? pThis - 0x18 : 0;
+                sub_824AB558(pEntry + 0x360, pBase, *(int*)(pThis + 0x1454), 0, 0);
+            }
+        }
+        sub_8213BFF8(aStr, 1, 0);
+    }
+}
+
+// retail 824F21C0 (PROVISIONAL name): secondary vtable RetClass slot - this-adjusting thunk (-0x37D0) tail-calling cTransformingCar::RetClass
+const Fun_Runtime::cClass& cTransformingCar_RetClassThunk_824F21C0(char* pThis)
+{
+    return reinterpret_cast<const cTransformingCar*>(pThis - 0x37D0)->RetClass();
+}
+
+// retail 824F1D20 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x37D0) tail-calling cTransformingCar::IsA
+bool cTransformingCar_IsA_824F1D20(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTransformingCar*>(pThis - 0x37D0)->cTransformingCar::IsA(testClass);
+}
+
+// retail 824F1DB0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x3664) tail-calling cTransformingCar::RetClass
+const Fun_Runtime::cClass& cTransformingCar_RetClass_824F1DB0(char* pThis)
+{
+    return reinterpret_cast<const cTransformingCar*>(pThis - 0x3664)->cTransformingCar::RetClass();
+}
+
+// retail 824F1DF8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x3664) tail-calling cTransformingCar::IsA
+bool cTransformingCar_IsA_824F1DF8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTransformingCar*>(pThis - 0x3664)->cTransformingCar::IsA(testClass);
 }

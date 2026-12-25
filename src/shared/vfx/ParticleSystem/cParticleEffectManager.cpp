@@ -943,4 +943,16 @@ void cParticleEffectManager::SetParticleStreamSource(void* pUnused, Particle* pP
     D3DDevice_SetStreamSource((D3DDevice*)g_aDeviceHolder_82D07F98[1], 0, pMgr->m_pParticleVertexBuffers + nSegment, nRemainder, 0x30, 1);
 }
 
+// retail 82601180 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cParticleEffectManager::IsA
+bool cParticleEffectManager_IsA_82601180(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cParticleEffectManager*>(pThis - 0xCC)->cParticleEffectManager::IsA(testClass);
+}
+
+// retail 826011D8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cParticleEffectManager::RetClass
+const Fun_Runtime::cClass& cParticleEffectManager_RetClass_826011D8(char* pThis)
+{
+    return reinterpret_cast<const cParticleEffectManager*>(pThis - 0xCC)->cParticleEffectManager::RetClass();
+}
+
 } // namespace VFX

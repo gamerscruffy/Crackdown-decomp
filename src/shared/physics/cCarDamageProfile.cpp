@@ -178,3 +178,9 @@ void cCarDamageProfile_MatchId_824B2440(char* pThis, int* pQuery)
         return;
     pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }
+
+// retail 824F2198 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCarDamageProfile_Slot0_824F2198(char* pThis, unsigned int nFlags)
+{
+    return cCarDamageProfile_DeletingDtor(pThis - 0x18, nFlags);
+}

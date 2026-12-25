@@ -8,7 +8,7 @@ extern void sub_82B672D4(void* pLock);
 extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
 extern void sub_825F52B8(void* pVector, void* pValue);
 extern const char Glob_8208DF48[];
-extern void sub_82299000(void* pPrinter, void* pLine, const char* pFmt, ...);
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern const char Glob_8208DFAC[], Glob_8208DFC8[], Glob_8208DFE0[], Glob_8208E000[], Glob_8208E020[];
 extern unsigned char g_f82DE25C7;
 

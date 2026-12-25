@@ -35,8 +35,8 @@ extern void sub_8260A250(void* pThis, int n);
 extern void sub_8267F660(void* pList, int* pValue);
 extern void sub_82419680(void* pThis, int n);
 extern void sub_82419FF8();
-extern void gap_8265F7E8();
-extern void gap_8265F810();
+int gap_8265F7E8(int nA, unsigned nB);
+int gap_8265F810(int nA, unsigned nB);
 extern void XUIFE_S_CS_cControllerSetup_VibrationSet_826328A8(void* pThis, int nIdx);
 extern bool XUIFE_S_CS_cControllerSetup_VibrationGet_82632938();
 extern void XUIFE_S_CS_cControllerSetup_InvertSet_826326B8(void* pThis, int nIdx);
@@ -300,4 +300,24 @@ void* XUIFE_S_CS_cControllerSetup_Ctor_826317F8(char* pThis, int a, char* pParam
     char* pVt = (char*)(*(int*)(pThis + 0x8C) + 8);
     (*(void (**)(void*))(**(int**)pVt))(pVt);
     return pThis;
+}
+
+// retail 8265F7E8 (PROVISIONAL name): three-way compare on the second argument (0 -> 0, 1 -> 1, else -1); stored at +0x38
+int gap_8265F7E8(int nA, unsigned nB)
+{
+    if (nB < 1)
+        return 0;
+    if (nB == 1)
+        return 1;
+    return -1;
+}
+
+// retail 8265F810 (PROVISIONAL name): reversed variant of the compare above (0 -> 1, 1 -> 0, else -1)
+int gap_8265F810(int nA, unsigned nB)
+{
+    if (nB < 1)
+        return 1;
+    if (nB == 1)
+        return 0;
+    return -1;
 }

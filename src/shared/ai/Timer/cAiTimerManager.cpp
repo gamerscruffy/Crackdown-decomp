@@ -210,3 +210,11 @@ const cScriptTypeRegistration* cAiTimerManager::RetScriptTypeRegistration() cons
 {
     return &ms_ScriptTypeRegistration;
 }
+
+extern void sub_82172478(void* pThis, unsigned nFlags); // retail 82172478 (cAiTimerManager scalar deleting destructor)
+
+// retail 821848A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cAiTimerManager_Slot0_821848A8(char* pThis, unsigned nFlags)
+{
+    sub_82172478(pThis - 0x20, nFlags);
+}

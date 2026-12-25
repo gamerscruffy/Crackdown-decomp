@@ -179,3 +179,84 @@ float cWaterProfile::RetWaterHeight(const float* pPos, int nType)
         return -1.0e15f;
     return g_afUnknown82C626B0[4];
 }
+
+extern void sub_8247EC80(char* pThis, unsigned nKey, unsigned char bFound); // retail 8247EC80
+
+// retail 824935B8 (PROVISIONAL name; vtable slot 14): looks nKey up in the pointer-sized array at +0x90 (data, count), notifies sub_8247EC80 with whether it was found, then removes the entry by moving the last element into its slot.
+void cWaterProfile_Slot14_824935B8(char* pThis, unsigned nKey)
+{
+    unsigned** ppData = (unsigned**)(pThis + 0x90);
+    int* pCount = (int*)(pThis + 0x94);
+    int nIndex = -1;
+    for (int i = 0; i < *pCount; ++i)
+    {
+        if ((*ppData)[i] == nKey)
+        {
+            nIndex = i;
+            break;
+        }
+    }
+    sub_8247EC80(pThis, nKey, (unsigned char)(nIndex != -1));
+    if (nIndex >= 0)
+    {
+        int nLast = *pCount - 1;
+        *pCount = nLast;
+        (*ppData)[nIndex] = (*ppData)[nLast];
+    }
+}
+
+extern int sub_8247EC08(void* pThis, void* pEntity); // retail 8247EC08
+extern void sub_8294EB50(void* pArray, int nElementSize); // retail 8294EB50 (hkArray grow by one element)
+
+// retail 824934E8: vtable 820B4CEC slot 12 (PROVISIONAL name) - registers an entity in the tracked array at +0x90 (data +0, count +4, capacity|flags +8):
+// ignored when its virtual slot 2 returns 0x18, when it is already tracked, or when 8247EC08 accepts it as handled elsewhere; otherwise appended (growing first when full).
+void cWaterProfile_TrackEntity_824934E8(char* pThis, void* pEntity)
+{
+    int* pObj = *reinterpret_cast<int**>(pEntity);
+    if (pObj == 0)
+        return;
+    typedef int (*tSlot2)(void*);
+    if ((*reinterpret_cast<tSlot2**>(pObj))[2](pObj) == 0x18)
+        return;
+    char* pArray = pThis + 0x90;
+    int nCount = *reinterpret_cast<int*>(pArray + 4);
+    int nIndex = 0;
+    if (nCount > 0)
+    {
+        void** pData = *reinterpret_cast<void***>(pArray);
+        do
+        {
+            if (*pData == pEntity)
+                return;
+            nIndex++;
+            pData++;
+        } while (nIndex < nCount);
+    }
+    if (sub_8247EC08(pThis, pEntity) == 0)
+    {
+        if (*reinterpret_cast<int*>(pArray + 4) == static_cast<int>(*reinterpret_cast<unsigned*>(pArray + 8) & 0x3FFFFFFF))
+            sub_8294EB50(pArray, 4);
+        (*reinterpret_cast<void***>(pArray))[*reinterpret_cast<int*>(pArray + 4)] = pEntity;
+        *reinterpret_cast<int*>(pArray + 4) += 1;
+    }
+}
+
+extern void sub_82499680(void* pThis, unsigned nFlags); // retail 82499680 (cWaterProfile scalar deleting destructor)
+
+// retail 824F1E50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cWaterProfile_Slot0_824F1E50(char* pThis, unsigned nFlags)
+{
+    sub_82499680(pThis - 0x18, nFlags);
+}
+
+// retail 824F1FD0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cWaterProfile_Slot0_824F1FD0(char* pThis, unsigned nFlags)
+{
+    sub_82499680(pThis - 0x20, nFlags);
+}
+
+// retail 824F1FF8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cWaterProfile_Slot0_824F1FF8(char* pThis, unsigned nFlags)
+{
+    sub_82499680(pThis - 0x40, nFlags);
+}

@@ -50,3 +50,41 @@ cNonGameBase* cSpectatorGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, 
 cSpectatorGame::~cSpectatorGame() // retail 8238CA28
 {
 }
+
+// retail 82390B80 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cSpectatorGame::IsA
+bool cSpectatorGame_IsA_82390B80(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cSpectatorGame*>(pThis - 0xCC)->cSpectatorGame::IsA(testClass);
+}
+
+// retail 82390B98 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cSpectatorGame::RetClass
+const Fun_Runtime::cClass& cSpectatorGame_RetClass_82390B98(char* pThis)
+{
+    return reinterpret_cast<const cSpectatorGame*>(pThis - 0xCC)->cSpectatorGame::RetClass();
+}
+
+extern void sub_8238CA28(void* pThis, unsigned nFlags); // retail 8238CA28 (cSpectatorGame scalar deleting destructor)
+
+// retail 82390BD0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cSpectatorGame_Slot0_82390BD0(char* pThis, unsigned nFlags)
+{
+    sub_8238CA28(pThis - 0x18, nFlags);
+}
+
+// retail 82390C38 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cSpectatorGame_Slot0_82390C38(char* pThis, unsigned nFlags)
+{
+    sub_8238CA28(pThis - 0x20, nFlags);
+}
+
+// retail 82390C40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cSpectatorGame_Slot0_82390C40(char* pThis, unsigned nFlags)
+{
+    sub_8238CA28(pThis - 0x40, nFlags);
+}
+
+// retail 82390CC8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cSpectatorGame_Slot0_82390CC8(char* pThis, unsigned nFlags)
+{
+    sub_8238CA28(pThis - 0x100, nFlags);
+}

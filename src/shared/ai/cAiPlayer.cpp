@@ -947,18 +947,18 @@ void cAiPlayerPrototype_HandleAttributes(void* pThis, const RWS::CAttributePacke
 }
 
 // S151 batch2 small functions without a modelled class yet: free functions named by retail address.
-bool sub_82A19350();
-// retail 82160E38
-bool sub_82160E38()
+bool sub_82A19350(void* pThis, void* p); // retail 82A19350: reads r3 (this) and r4 (struct with +0x20)
+// retail 82160E38 (forwards r3/r4 untouched)
+bool sub_82160E38(void* pThis, void* p)
 {
-    return sub_82A19350() != 0;
+    return sub_82A19350(pThis, p) != 0;
 }
 
-bool sub_82A1F2D0();
-// retail 82165C68
-bool sub_82165C68()
+bool sub_82A1F2D0(void* pThis, void* pNode); // retail 82A1F2D0: bool(this, name)
+// retail 82165C68 (forwards r3/r4 untouched)
+bool sub_82165C68(void* pThis, void* pNode)
 {
-    return sub_82A1F2D0() != 0;
+    return sub_82A1F2D0(pThis, pNode) != 0;
 }
 
 // S151 batch3 functions without a modelled class yet: free functions named by retail address.
@@ -1626,4 +1626,59 @@ void cAiPlayer_Slot4_82164980(void* pThis, char* pArg, char* pOut)
 void cAiPlayer_Slot7_82175040(char* pThis)
 {
     ((void (*)(unsigned))*(void**)(pThis + 8))(*(unsigned*)(pThis + 0x10) + *(unsigned*)(pThis + 0xC));
+}
+
+extern char Glob_82DED618[];
+extern char Glob_82BAD2E8[];
+extern char Glob_82BAD498[];
+
+// retail 8215CFB0 (PROVISIONAL name; vtable 8207B4B8 slot 2): returns the address of the global at 82DED618.
+char* cAiPlayer_Slot2_8215CFB0(char* pThis)
+{
+    return Glob_82DED618;
+}
+
+// retail 82150BF8 (PROVISIONAL name; vtable 8207C0E4 slot 5): stores the success code word (82DEA470) into *pThis.
+void cAiPlayer_Slot5_82150BF8(char* pThis)
+{
+    *(int*)pThis = g_Ret82DEA470.m_nCode;
+}
+
+// retail 82140890 (PROVISIONAL name; vtable 8207C368 slot 29): returns the address of the global at 82BAD2E8.
+char* cAiPlayer_Slot29_82140890(char* pThis)
+{
+    return Glob_82BAD2E8;
+}
+
+// retail 82148F70 (PROVISIONAL name; vtable 8207C938 slot 28): returns the address of the global at 82BAD498.
+char* cAiPlayer_Slot28_82148F70(char* pThis)
+{
+    return Glob_82BAD498;
+}
+
+// retail 821E8110 (PROVISIONAL name; vtable 8207C938 slot 30): takes the object at +0x4C of pArg (offset by -0x20, or null) and calls its virtual slot 0x2E with (this, object); returns this.
+char* cAiPlayer_Slot30_821E8110(char* pThis, char* pArg)
+{
+    char* pObj = 0;
+    if (*(char**)(pArg + 0x4C) != 0)
+        pObj = *(char**)(pArg + 0x4C) - 0x20;
+    typedef void (*tFn)(char*, char*);
+    (*(tFn**)pObj)[0xB8 / 4](pThis, pObj);
+    return pThis;
+}
+
+extern char Vtbl_8207C68C[]; // retail 8207C68C
+
+// retail 82140D80 (PROVISIONAL name; vtable 8207C368 slot 6): scalar deleting destructor of the object whose vtable is 8207C68C; clears +4 and frees the block when bit 0 of the flags is set.
+char* cAiPlayer_Slot6_82140D80(char* pThis, unsigned int nFlags)
+{
+    *(char**)pThis = Vtbl_8207C68C;
+    if (*(int*)(pThis + 4) != 0)
+        *(int*)(pThis + 4) = 0;
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+    }
+    return pThis;
 }

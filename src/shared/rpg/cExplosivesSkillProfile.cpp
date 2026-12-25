@@ -144,3 +144,23 @@ void cExplosivesSkillProfile::Unknown82541660(void** pOut)
 {
     *pOut = g_p_830B8B9C;
 }
+
+extern void sub_82541598(void* pThis, unsigned nFlags); // retail 82541598 (cExplosivesSkillProfile scalar deleting destructor)
+
+// retail 8254A290 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cExplosivesSkillProfile_Slot0_8254A290(char* pThis, unsigned nFlags)
+{
+    sub_82541598(pThis - 0x18, nFlags);
+}
+
+// retail 8254A298 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cExplosivesSkillProfile_Slot0_8254A298(char* pThis, unsigned nFlags)
+{
+    sub_82541598(pThis - 0x20, nFlags);
+}
+
+// retail 8254A2A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cExplosivesSkillProfile_Slot0_8254A2A0(char* pThis, unsigned nFlags)
+{
+    sub_82541598(pThis - 0x40, nFlags);
+}

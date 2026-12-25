@@ -47,7 +47,7 @@ void Dtor_8243A230(void* pThis)
 
 #include "fundamental/Memory.h"
 extern void* XL_SingletonInstance_82458CB8();
-extern void sub_82299000(const wchar_t* pMsg);                                  // debug trace
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern void* sub_82380E50(unsigned int nSize, int nAlign, int nMemType, int bZero, int nCtor, const char* pFile, int nLine);
 extern char* sub_823C65A0();                                                   // Live::cSingleton<...>::Instance
 extern int ForwardUnlessSet_8292A900(int nId, int nCtx, int a, int b, int c, void* pReq, void* pSize, void* pBuf, void* pExtra);
@@ -96,7 +96,7 @@ void cGamerTile_BeginGetGameTileId(char* pThis)
 
 extern int sub_82744570();
 extern void sub_82459B70(void* pDst, void* pSrc);                 // copy a ref-counted smart pointer
-extern void sub_827438A0(long long* pOut);                        // QueryPerformanceCounter
+extern int sub_827438A0(long long* pCounter); // retail 827438A0: stores timebase, returns 1
 extern char* sub_82446F00(void* pMap, void* pKey);                 // map operator[]
 extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
 extern void RefPtr_Release_8245B9B8(void* pRef);

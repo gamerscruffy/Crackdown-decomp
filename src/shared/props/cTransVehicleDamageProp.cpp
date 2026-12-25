@@ -115,3 +115,26 @@ const char* cTransVehicleDamageProp::RetName() const
 {
     return "cTransVehicleDamageProp";
 }
+
+extern void sub_8251E028(char* pThis); // retail 8251E028
+
+// retail 8251CFA0 (PROVISIONAL name; vtable 820BF4C0 slot 3): runs the base update 8251E028, bumps the tick counter at +0x4A and adds the byte at +0x890 to the double accumulator at +0x38.
+void cTransVehicleDamageProp_Slot3_8251CFA0(char* pThis)
+{
+    sub_8251E028(pThis);
+    double dAcc = *(double*)(pThis + 0x38);
+    ++*(unsigned short*)(pThis + 0x4A);
+    *(double*)(pThis + 0x38) = (double)*(unsigned char*)(pThis + 0x890) + dAcc;
+}
+
+// retail 8252DC90 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTransVehicleDamageProp::RetClass
+const Fun_Runtime::cClass& cTransVehicleDamageProp_RetClass_8252DC90(char* pThis)
+{
+    return reinterpret_cast<const cTransVehicleDamageProp*>(pThis - 0x16C)->cTransVehicleDamageProp::RetClass();
+}
+
+// retail 8252DEF0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cTransVehicleDamageProp::IsA
+bool cTransVehicleDamageProp_IsA_8252DEF0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTransVehicleDamageProp*>(pThis - 0x16C)->cTransVehicleDamageProp::IsA(testClass);
+}

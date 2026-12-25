@@ -20,7 +20,9 @@ struct cSpeedTreeBodySlots // PROVISIONAL name
     void ReleaseAll(); // retail 82569440 PROVISIONAL name
 };
 
-extern void sub_824817B8(void* pScope, void* pNode, int nFlags); // retail 824817B8 (scope/profile marker; called with a 830C72F0 node)
+#include "fundamental/result.h"
+struct cObjectPrototypeUnknown;
+extern Fun_Runtime::RetVal sub_824817B8(void* pThis, cObjectPrototypeUnknown* pPrototype); // retail 824817B8 (cBody::Init; same declaration as cDynamicBody.cpp; here called on the 830C72F0 node with a null prototype, result unused)
 extern void sub_82981920(void* pResult, void* pWorld, void* pBody); // retail 82981920 (remove body from world)
 extern void sub_82987B38(void* pBody);                              // retail 82987B38 (destroy body)
 extern void* g_pWorld82DE3EEC;                                      // retail 82DE3EEC
@@ -30,8 +32,7 @@ extern char g_ProfileNode830C72F0[];                                // retail 83
 // retail 82569370
 void cSpeedTreeBodySlots::Reset()
 {
-    char scope[0x20];
-    sub_824817B8(scope, g_ProfileNode830C72F0, 0);
+    sub_824817B8(g_ProfileNode830C72F0, 0);
     *(int*)(g_ProfileNode830C72F0 + 0xC0) = 0;
     m_nUnknown00 = 0;
     m_bUnknown04 = 0;

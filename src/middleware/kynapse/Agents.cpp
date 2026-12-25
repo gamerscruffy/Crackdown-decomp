@@ -4,8 +4,15 @@
 #include <stddef.h>
 #include <math.h>
 
-extern "C" void* sub_82185520(size_t nSize); // Kynapse's allocator (retail 82185520)
-extern "C" void sub_82A1E968(void* pThis); // todo callee: agent base constructor body (retail 82A1E968)
+extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
+// retail 82A1E968: agent base constructor body (r4 = owner/parent stored at +8)
+extern "C" void sub_82A1E968(void* pThis, void* pParent)
+{
+    char* p = (char*)pThis;
+    *(void**)(p + 8) = pParent;
+    *(void**)(p + 4) = 0;
+    *(unsigned*)p = 0x82054140;
+}
 extern "C" void* g_CFleeAgentVtbl[]; // retail vtable 8205366C
 extern "C" void* g_CFleeAgentSubVtbl[]; // retail vtable 8205323C (embedded sub-object at +0x68)
 extern "C" void sub_82A09850(void* pOut, void* pState); // todo callee: builds a result from a path-state object (retail 82A09850)
@@ -19,17 +26,38 @@ extern "C" char sub_82A04370(int pObj); // todo callee (retail 82A04370)
 extern "C" void sub_82A133A8(int nObj, int nA, int nB); // todo callee (retail 82A133A8)
 extern "C" char sub_82A03D08(int pObj); // todo callee (retail 82A03D08)
 extern "C" int sub_82A03F10(int pObj); // todo callee (retail 82A03F10)
-extern "C" void sub_82A1E988(void* pThis); // todo callee: agent base destructor body (retail 82A1E988)
 extern "C" void (*g_pKynapseFree)(void* p); // retail PTR_sub_82A1BE18 slot at 82BA2BFC
+
+// retail 82A1E988: agent base destructor body; sets the base vtable, destroys the owned object at +4 through its virtual deleting dtor unless it is the object at +8 -> +0x18, then the root vtable.
+extern "C" void sub_82A1E988(void* pThis)
+{
+    char* p = (char*)pThis;
+    *(unsigned*)p = 0x82054140;
+    void* pOwned = *(void**)(p + 4);
+    if (pOwned)
+    {
+        char* pParent = *(char**)(p + 8);
+        if (!pParent || pOwned != *(void**)(pParent + 0x18))
+        {
+            if (pOwned)
+            {
+                typedef void (*DtorFn)(void*, int);
+                (*(DtorFn**)pOwned)[0](pOwned, 1);
+                *(void**)(p + 4) = 0;
+            }
+        }
+    }
+    *(unsigned*)p = 0x8207CAEC;
+}
 extern "C" void* g_CPathWayAgentVtbl[]; // retail vtable 82053420
 extern "C" void* g_CGotoAgentVtbl[]; // retail vtable 8205357C
 extern "C" void sub_82A1EA10(void* pThis); // todo callee: agent base update (retail 82A1EA10)
-extern "C" void sub_82A44E30(int nObj, int nAgentData, float* pPos, float fArg); // todo callee (retail 82A44E30)
+extern void sub_82A44E30(void* pWorld, void* pOwner, float* pPos, float fArg); // todo callee (retail 82A44E30)
 extern "C" int* g_pKynapseTimer; // retail DAT_82D1FF2C (float at +0xC = time step)
-extern "C" void sub_82A20C20(int nArg); // todo callee (retail 82A20C20)
+extern void sub_82A20C20(int nOwner, void* pObj); // todo callee (retail 82A20C20)
 extern "C" int sub_82A19468(int nObj, unsigned nKey); // todo callee: lookup of the max-speed property record (retail 82A19468)
-extern "C" int sub_82A1B228(int nObj, unsigned nKey); // todo callee (retail 82A1B228)
-extern "C" int sub_82A15580(int* pTimer, unsigned nKey); // todo callee (retail 82A15580)
+extern int sub_82A1B228(int nObj, void* pKey); // todo callee (retail 82A1B228)
+extern int sub_82A15580(void* pObj, void* pKey); // todo callee (retail 82A15580)
 extern "C" int sub_82A16C48(int nObj, unsigned nKey); // todo callee (retail 82A16C48)
 extern void* sub_82A13D68(); // todo callee (retail 82A13D68); C++ linkage + void* return to match def in cAiTimeEstimate.cpp
 extern "C" int sub_82A12900(int nObj, unsigned nName); // todo callee: named lookup (retail 82A12900)
@@ -37,12 +65,12 @@ extern "C" int sub_82A12898(int nObj, unsigned nName); // todo callee (retail 82
 extern "C" bool sub_82A1EAA8(void* pThis, int nArg); // todo callee: agent base init (retail 82A1EAA8)
 extern "C" void sub_82A0A1B8(void* pThis, int nA, int nB); // todo callee (retail 82A0A1B8)
 extern "C" float g_fKynapseNow; // retail DAT_82D1FF14 (current time, seconds)
-extern "C" const char* sub_82690BC0(int nNode); // todo callee: node/attribute name (retail 82690BC0)
-extern "C" int sub_82ABD120(const char* a, const char* b); // retail 82ABD120 (string compare, 0 when equal)
-extern "C" const char* sub_8290FF18(int nNode); // todo callee: attribute value text (retail 8290FF18)
+extern const char* sub_82690BC0(void* pNode); // todo callee: node/attribute name (retail 82690BC0)
+extern int sub_82ABD120(const char* a, const char* b); // retail 82ABD120 (string compare, 0 when equal)
+extern const char* sub_8290FF18(void* pNode); // todo callee: attribute value text (retail 8290FF18)
 extern "C" double sub_82AB8488(const char* s); // retail 82AB8488 (string to double)
 int Linear_82A159C0(int p0, int p1); // retail 82A159C0
-extern "C" bool sub_82A1F2D0(char* pThis, int nNode); // todo callee: agent base property parser (retail 82A1F2D0)
+extern bool sub_82A1F2D0(void* pThis, void* pNode); // todo callee: bool(this, const char* name) - name non-empty and starts with 0x5F (retail 82A1F2D0)
 extern "C" int sub_82A1E460(void* pState, unsigned nKey); // todo callee (retail 82A1E460)
 extern "C" void sub_82A1E478(void* pState, void* pExtra); // todo callee (retail 82A1E478)
 bool Process5F98(int a, int b, int c); // retail 82A05F98
@@ -163,7 +191,7 @@ bool CGotoAgent_Update(char* pThis)
             float dy = *(float*)(pThis + 0x18) - *(float*)(nData + 0x34);
             float dz = *(float*)(pThis + 0x1C) - *(float*)(nData + 0x38);
             if (dz * dz + dy * dy + dx * dx < fStep * fStep * 100.0f)
-                sub_82A44E30(*(int*)(pThis + 0x10), nData, pPos, fStep);
+                sub_82A44E30((void*)*(int*)(pThis + 0x10), (void*)nData, pPos, fStep);
         }
     }
     return true;
@@ -266,8 +294,8 @@ bool CFollowAgent_Init_82A0B1B8(char* pThis, int nArg)
     p[3] = 0;
     *(float*)&p[5] = 180.0f;
     *(float*)&p[0x2D] = 1.0f;
-    p[6] = sub_82A1B228(p[2], 0x82D22B08);
-    int nRec = sub_82A15580(g_pKynapseTimer, 0x82D2A0EC);
+    p[6] = sub_82A1B228(p[2], (void*)0x82D22B08);
+    int nRec = sub_82A15580(g_pKynapseTimer, (void*)0x82D2A0EC);
     *(float*)&p[4] = 0.0f;
     *(float*)&p[5] = 0.0f;
     p[3] = 0;
@@ -305,10 +333,10 @@ bool CFollowAgent_ParseProperty_82A0B3D8(char* pThis, int nNode)
 {
     if (nNode == 0)
         return false;
-    const char* pName = sub_82690BC0(nNode);
+    const char* pName = sub_82690BC0((void*)nNode);
     if (sub_82ABD120(pName, "DistFromEntity") == 0)
     {
-        const char* pVal = sub_8290FF18(nNode);
+        const char* pVal = sub_8290FF18((void*)nNode);
         if (pVal != 0)
         {
             float fStep = g_pKynapseTimer != 0 ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
@@ -318,7 +346,7 @@ bool CFollowAgent_ParseProperty_82A0B3D8(char* pThis, int nNode)
     }
     else if (sub_82ABD120(pName, "AngleFromEntity") == 0)
     {
-        const char* pVal = sub_8290FF18(nNode);
+        const char* pVal = sub_8290FF18((void*)nNode);
         if (pVal != 0)
         {
             *(float*)(pThis + 0x14) = (float)sub_82AB8488(pVal);
@@ -327,7 +355,7 @@ bool CFollowAgent_ParseProperty_82A0B3D8(char* pThis, int nNode)
     }
     else if (sub_82ABD120(pName, "TargetEntity") == 0)
     {
-        const char* pVal = sub_8290FF18(nNode);
+        const char* pVal = sub_8290FF18((void*)nNode);
         if (pVal != 0)
         {
             *(int*)(pThis + 0xC) = Linear_82A159C0((int)g_pKynapseTimer, (int)pVal);
@@ -336,7 +364,7 @@ bool CFollowAgent_ParseProperty_82A0B3D8(char* pThis, int nNode)
     }
     else if (sub_82ABD120(pName, "MinimalImportantMove") == 0)
     {
-        const char* pVal = sub_8290FF18(nNode);
+        const char* pVal = sub_8290FF18((void*)nNode);
         if (pVal != 0)
         {
             float fStep = g_pKynapseTimer != 0 ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
@@ -346,7 +374,7 @@ bool CFollowAgent_ParseProperty_82A0B3D8(char* pThis, int nNode)
     }
     else if (sub_82ABD120(pName, "Speed") == 0)
     {
-        const char* pVal = sub_8290FF18(nNode);
+        const char* pVal = sub_8290FF18((void*)nNode);
         if (pVal != 0)
         {
             float fStep = g_pKynapseTimer != 0 ? *(float*)((char*)g_pKynapseTimer + 0xC) : 0.0f;
@@ -354,7 +382,7 @@ bool CFollowAgent_ParseProperty_82A0B3D8(char* pThis, int nNode)
             return true;
         }
     }
-    return sub_82A1F2D0(pThis, nNode);
+    return sub_82A1F2D0(pThis, (void*)nNode);
 }
 
 // retail 82A0B868 (PROVISIONAL name): refreshes the followed entity's position/destination state.
@@ -509,7 +537,7 @@ bool CFollowAgent_Update_82A0BB90(char* pThis)
         ((void (*)(void*, float, float))VCALL(pT, 0x30))(pT, f[4], f[4]);
     }
     else if (p[7] != 0)
-        sub_82A44E30(p[7], *(int*)(p[2] + 0x14), f + 0x12, 0.0f);
+        sub_82A44E30((void*)p[7], (void*)*(int*)(p[2] + 0x14), f + 0x12, 0.0f);
     ((void (*)(void*, float))VCALL(pT, 0x2C))(pT, f[0x2B]);
     if (((char (*)(void*, void*))VCALL(pT, 0x24))(pT, pThis + 0x44) != 0)
     {
@@ -541,7 +569,7 @@ public:
 CFleeAgent::CFleeAgent(void* pParam)
 {
     int* p = (int*)this;
-    sub_82A1E968(this);
+    sub_82A1E968(this, pParam);
     *(float*)&p[4] = 50.0f;
     *(void***)this = g_CFleeAgentVtbl;
     p[0xC] = -1;
@@ -623,7 +651,7 @@ void CFleeAgent::ReserveDangerPoints(unsigned nCount, bool bForce)
 extern "C" void sub_82A0C160(char* pThis, int nFlag)
 {
     if (*(int*)(pThis + 0x2C) != 0)
-        sub_82A20C20(*(int*)(pThis + 0x1C));
+        sub_82A20C20(*(int*)(pThis + 0x1C), 0); // PROVISIONAL: 2nd arg (r4) unknown at this call site
     if ((char)nFlag == 0)
     {
         int nObj = (int)sub_82A13D68();
@@ -794,7 +822,7 @@ void CHideAgent::SetTargetAndReset(int nTarget, int nParam)
     *(int*)((char*)this + 0x54) = 0;
     if (*(int*)((char*)this + 0x30) != 0)
     {
-        sub_82A20C20(*(int*)((char*)this + 0x24));
+        sub_82A20C20(*(int*)((char*)this + 0x24), 0); // PROVISIONAL: 2nd arg (r4) unknown at this call site
         *(int*)((char*)this + 0x30) = 0;
     }
 }
@@ -830,14 +858,14 @@ bool CFleeAgent_Init_82A0C888(char* pThis, int nArg)
     p[0x12] = 0;
     pThis[0xC] = 1;
     p[0x25] = 0;
-    p[5] = sub_82A1B228(p[2], 0x82D22B08);
-    p[6] = sub_82A15580(g_pKynapseTimer, 0x82D1F4D8);
+    p[5] = sub_82A1B228(p[2], (void*)0x82D22B08);
+    p[6] = sub_82A15580(g_pKynapseTimer, (void*)0x82D1F4D8);
     int nRec = *(int*)(*(int*)(p[2] + 0x14) + 0x60);
     if (nRec != 0)
     {
         p[9] = sub_82A16C48(nRec, 0x82D2A200);
     }
-    p[7] = sub_82A15580(g_pKynapseTimer, 0x82D23DA0);
+    p[7] = sub_82A15580(g_pKynapseTimer, (void*)0x82D23DA0);
     int nObj = (int)sub_82A13D68();
     p[0x21] = sub_82A12900(nObj, 0x820536C0);
     p[0x20] = sub_82A12898(nObj, 0x820536A0);
@@ -879,7 +907,7 @@ void Dtor_82A0BEA8(void* pThis)
     {
         if (p[7] != 0)
         {
-            ((void (*)(int, void*))sub_82A20C20)(p[7], (void*)p[0xB]); // retail passes the object to release in r4 too
+            sub_82A20C20(p[7], (void*)p[0xB]); // retail passes the object to release in r4 too
             p[0xB] = 0;
         }
     }
@@ -940,4 +968,46 @@ void CFleeAgent::Unknown82A0C2E8()
     if (*(unsigned char*)(p + 0x20) == 0 && *(int*)(p + 0x1C) != 0 && *(int*)(p + 0x2C) != 0)
         sub_82A0C160(p, 0);
     *(unsigned char*)(p + 0x20) = 0;
+}
+
+// retail 82A04F20 (PROVISIONAL name): returns the class key (retail 82D1CE4C) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CWanderAgent_GetClassKey_82A04F20()
+{
+    return (const void*)0x82D1CE4C;
+}
+
+// retail 82A05B20 (PROVISIONAL name): returns the class key (retail 82D1CF60) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CShootAgent_GetClassKey_82A05B20()
+{
+    return (const void*)0x82D1CF60;
+}
+
+// retail 82A088B8 (PROVISIONAL name): returns the class key (retail 82D1D074) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CPathWayAgent_GetClassKey_82A088B8()
+{
+    return (const void*)0x82D1D074;
+}
+
+// retail 82A09970 (PROVISIONAL name): returns the class key (retail 82D1D188) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CHideAgent_GetClassKey_82A09970()
+{
+    return (const void*)0x82D1D188;
+}
+
+// retail 82A0A960 (PROVISIONAL name): returns the class key (retail 82D1D29C) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CGotoAgent_GetClassKey_82A0A960()
+{
+    return (const void*)0x82D1D29C;
+}
+
+// retail 82A0AE48 (PROVISIONAL name): returns the class key (retail 82D1D3B0) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CFollowAgent_GetClassKey_82A0AE48()
+{
+    return (const void*)0x82D1D3B0;
+}
+
+// retail 82A0BE98 (PROVISIONAL name): returns the class key (retail 82D1D4C4) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CFleeAgent_GetClassKey_82A0BE98()
+{
+    return (const void*)0x82D1D4C4;
 }

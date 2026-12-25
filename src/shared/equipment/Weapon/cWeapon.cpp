@@ -1399,3 +1399,15 @@ void cWeapon_Slot5_82355B08(void** pOut)
 {
     *pOut = g_p8306A0F4;
 }
+
+// retail 8236B868 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWeapon::RetClass
+const Fun_Runtime::cClass& cWeapon_RetClass_8236B868(char* pThis)
+{
+    return reinterpret_cast<const cWeapon*>(pThis - 0x16C)->cWeapon::RetClass();
+}
+
+// retail 8236B8F0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWeapon::IsA
+bool cWeapon_IsA_8236B8F0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cWeapon*>(pThis - 0x16C)->cWeapon::IsA(testClass);
+}

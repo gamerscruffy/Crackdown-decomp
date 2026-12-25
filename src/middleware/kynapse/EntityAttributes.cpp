@@ -3,7 +3,7 @@
 // member; the class names are retail's strings. Entity attributes.
 #include <stddef.h>
 
-extern "C" void* sub_82185520(size_t nSize); // Kynapse's allocator (retail 82185520)
+extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
 class CEntityCanFly
 {
@@ -367,4 +367,22 @@ CEntityLength* CEntityLength::Create()
 const void* CEntityLength::GetClassKey()
 {
     return (const void*)0x82D1DC50;
+}
+
+// retail 82A0DD50 (PROVISIONAL name): returns the class key (retail 82D1E2C8) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CEntityTeamSide_GetClassKey_82A0DD50()
+{
+    return (const void*)0x82D1E2C8;
+}
+
+// retail 82A0E080 (PROVISIONAL name): returns the class key (retail 82D1E82C) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CEntityVisualAcuteness_GetClassKey_82A0E080()
+{
+    return (const void*)0x82D1E82C;
+}
+
+// retail 82A0E1C8 (PROVISIONAL name): returns the class key (retail 82D1EA54) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CEntityHearingAcuteness_GetClassKey_82A0E1C8()
+{
+    return (const void*)0x82D1EA54;
 }

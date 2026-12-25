@@ -1021,3 +1021,167 @@ void cGenericRoute_Slot12_821C63A0(char* pThis, const wchar_t* pName)
     }
     sub_821870C8(aFile);
 }
+
+// ---- patrol / generic route manager vtable slots (PROVISIONAL names; owner = vtable loaders per work/s_vt_todo.txt) ----
+extern unsigned char sub_821C6430(char* pThis, void* pStream);   // retail 821C6430 (cStandInPatrolRoute::Load, text stream)
+extern void sub_821D34C8(void* pVec);                            // retail 821D34C8 (clears the element vector)
+extern void sub_821D3348(void* pVec, unsigned nCount);           // retail 821D3348 (reserves nCount elements)
+extern void sub_821D31B0(void* pVec, void* pElem);               // retail 821D31B0 (appends an element)
+extern void sub_821CA038(void* pThis, unsigned int nParentField4, unsigned int nParentField8);
+struct cVectorBuf;
+extern void VectorTidy_821D6700(cVectorBuf* pThis);              // retail 821D6700 (defined in core/VectorTidies.cpp)
+extern char Vtbl_8207FBB4[];                                     // retail 8207FBB4 (route node vtable)
+extern unsigned char g_bUnknown82BAAA44;                         // retail 82BAAA44
+extern int LinearHelper_821E2E98(int, int);
+extern int LinearHelper_821E30F8(int, int);
+extern int LinearHelper_821E2DE8(int, int);
+extern int LinearHelper_82189648(int);
+extern int Linear_821C6648(int p0, int p1);
+extern int Linear_821C0448(int p0, int p1, int p2);
+extern int LinearHelper_82188468(int, int);
+extern int LinearHelper_821D3718(int, int, int, int);
+extern void sub_8213AF50(void* pStr, int bBuilt, int nSize);     // retail 8213AF50 (std::string::_Tidy)
+extern int sub_82AB5EA8(const char* pStr);              // retail 82AB5EA8 (atoi-style parse)
+
+// retail 821C5938: vtable 8207F670 slot 8 - loads the route header, then a count-prefixed list of 0x5C-byte route nodes
+// from the binary file (each constructed on the stack, loaded through its vtable slot 1 and appended to the vector at +0x50).
+unsigned char cNavigationManager_Slot8_821C5938(char* pThis, cAIFileIO* pFile)
+{
+    if (!cRoute_Load_821C6560(pThis, pFile))
+        return 0;
+    unsigned nCount = 0;
+    pFile->Read(&nCount, 4);
+    char* pVec = pThis + 0x50;
+    sub_821D34C8(pVec);
+    sub_821D3348(pVec, nCount);
+    for (unsigned i = 0; i < nCount; i++)
+    {
+        char aNode[0x70];
+        sub_821CA038(aNode, (unsigned)pThis, i);
+        *(char**)aNode = Vtbl_8207FBB4;
+        *(int*)(aNode + 0x50) = 0;
+        *(int*)(aNode + 0x54) = 0;
+        *(int*)(aNode + 0x58) = 0;
+        (*(void(**)(void*, cAIFileIO*))(Vtbl_8207FBB4 + 4))(aNode, pFile);
+        sub_821D31B0(pVec, aNode);
+        VectorTidy_821D6700((cVectorBuf*)(aNode + 0x4C));
+        if (*(unsigned*)(aNode + 0x34) >= 8 && *(char**)(aNode + 0x20) != 0)
+        {
+            Fun_Runtime::cMemoryBlock block(*(char**)(aNode + 0x20), (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+        }
+        *(unsigned*)(aNode + 0x34) = 7;
+        *(int*)(aNode + 0x30) = 0;
+        *(short*)(aNode + 0x20) = 0;
+    }
+    return g_bUnknown82BAAA44;
+}
+
+// retail 821C5A58: vtable 8207F670 slot 12 - text dump: base fields, "Size=<n>", then each 0x5C-byte element through its slot 2.
+void cNavigationManager_Slot12_821C5A58(char* pThis, char* pStream)
+{
+    Linear_821C6648((int)pThis, (int)pStream);
+    char* pBegin = *(char**)(pThis + 0x54);
+    int nCount = pBegin == 0 ? 0 : (int)(*(char**)(pThis + 0x58) - pBegin) / 0x5C;
+    int nStream = LinearHelper_821E2E98((int)pStream, (int)"Size=");
+    nStream = LinearHelper_821E30F8(nStream, nCount);
+    LinearHelper_821E2DE8(nStream, 10);
+    LinearHelper_82189648(nStream);
+    char* pElem = *(char**)(pThis + 0x54);
+    while (pElem != *(char**)(pThis + 0x58))
+    {
+        (*(void(**)(void*, void*, int))(*(char***)pElem)[2])(pElem, pStream, 0);
+        int n = LinearHelper_821E2E98((int)pStream, (int)"---------------------------------");
+        LinearHelper_821E2DE8(n, 10);
+        LinearHelper_82189648(n);
+        pElem += 0x5C;
+    }
+}
+
+// retail 821BF8E0: vtable 8207F6C8 slot 6 - loads the route from a text stream: "Size" count, then one stand-in sphere node per entry
+// (node loaded through its vtable slot 0, followed by a widen('\n')/getline skip of the rest of the line).
+unsigned char cNavigationManager_Slot6_821BF8E0(char* pThis, char* pStream)
+{
+    if (!sub_821C6430(pThis, pStream))
+        return 0;
+    char aStr[0x20];
+    Linear_821C0448((int)aStr, (int)pStream, (int)"Size");
+    const char* pText = *(unsigned*)(aStr + 0x18) < 0x10 ? aStr + 4 : *(const char**)(aStr + 4);
+    unsigned nCount = sub_82AB5EA8(pText);
+    sub_8213AF50(aStr, 1, 0);
+    char* pVec = pThis + 0x50;
+    sub_821CFAF0(pVec);
+    sub_821CF978(pVec, nCount);
+    for (unsigned i = 0; i < nCount; i++)
+    {
+        struct { char* pVtbl; char* pOwner; unsigned nIndex; float fX; float fY; float fZ; float fW; } node;
+        node.pVtbl = Vtbl_8207F778;
+        node.pOwner = pThis;
+        node.nIndex = i;
+        node.fX = g_fChildNoiseDefault_82BAC840;
+        node.fY = g_fChildNoiseDefault_82BAC840;
+        node.fZ = g_fChildNoiseDefault_82BAC840;
+        node.fW = g_fPoiDefault_82BAC844;
+        (*(void(**)(void*, void*))(*(char**)Vtbl_8207F778))(&node, pStream);
+        sub_821CF850(pVec, &node);
+        char aLine[100];
+        int nWiden = LinearHelper_82188468((int)(pStream + *(int*)(*(char**)pStream + 4)), 10);
+        LinearHelper_821D3718((int)pStream, (int)aLine, 100, nWiden);
+    }
+    return 1;
+}
+
+// retail 821BFAF0: vtable 8207F6C8 slot 12 - text dump like 821C5A58 but with 0x1C-byte elements.
+void cNavigationManager_Slot12_821BFAF0(char* pThis, char* pStream)
+{
+    Linear_821C6648((int)pThis, (int)pStream);
+    char* pBegin = *(char**)(pThis + 0x54);
+    int nCount = pBegin == 0 ? 0 : (int)(*(char**)(pThis + 0x58) - pBegin) / 0x1C;
+    int nStream = LinearHelper_821E2E98((int)pStream, (int)"Size=");
+    nStream = LinearHelper_821E30F8(nStream, nCount);
+    LinearHelper_821E2DE8(nStream, 10);
+    LinearHelper_82189648(nStream);
+    char* pElem = *(char**)(pThis + 0x54);
+    while (pElem != *(char**)(pThis + 0x58))
+    {
+        (*(void(**)(void*, void*, int))(*(char***)pElem)[2])(pElem, pStream, 0);
+        int n = LinearHelper_821E2E98((int)pStream, (int)"---------------------------------");
+        LinearHelper_821E2DE8(n, 10);
+        LinearHelper_82189648(n);
+        pElem += 0x1C;
+    }
+}
+
+extern int g_nUnknown82BAAB54;                          // retail 82BAAB54 (current load kind: 0x26 default, 0x27 'c', 0x28 'v', 0x29 'm')
+extern void* sub_82185520(unsigned int nSize);            // Kynapse's allocator (retail 82185520)
+extern void* sub_82A230D0(void* pMem, void* pArg);      // retail 82A230D0 (constructor)
+extern unsigned char sub_82A235D8(void* pObj, void* pFile); // retail 82A235D8 (load)
+
+// retail 821E8ED0: vtable 8207FB4C slot 7 - looks up the named entry, then builds a 0x20-byte object from its +4 field and loads it
+// from pFile with the global load kind set from the first character of the name; the result is handed to UpdateDefault.
+void* cNavigationManager_Slot7_821E8ED0(void* pUnused, void* pFile, int nUnused, const char* pName)
+{
+    char aStr[0x20];
+    ((void(*)(void*, const char*))sub_8213C638)(aStr, pName);
+    char* pEntry = (char*)AI_cNavigationManager_FindEntry_821C4908(*(char**)(g_pUnknown82DE2368 + 0x158), aStr, 0);
+    sub_8213BFF8(aStr, 1, 0);
+    switch (pName[0])
+    {
+    case 'c': g_nUnknown82BAAB54 = 0x27; break;
+    case 'm': g_nUnknown82BAAB54 = 0x29; break;
+    case 'v': g_nUnknown82BAAB54 = 0x28; break;
+    default: g_nUnknown82BAAB54 = 0x26; break;
+    }
+    void* pField = *(void**)(pEntry + 4);
+    void* pMem = sub_82185520(0x20);
+    void* pObj = pMem != 0 ? sub_82A230D0(pMem, pField) : 0;
+    if (!sub_82A235D8(pObj, pFile))
+    {
+        if (pObj != 0)
+            (*(void(**)(void*, int))(**(char***)pObj))(pObj, 1);
+        pObj = 0;
+    }
+    g_nUnknown82BAAB54 = 0x26;
+    AI_cNavigationManager_UpdateDefault_821C4820(*(void**)(g_pUnknown82DE2368 + 0x158), (int)pName, (int)pObj);
+    return pFile;
+}

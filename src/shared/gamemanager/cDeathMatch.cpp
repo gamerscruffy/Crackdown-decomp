@@ -109,3 +109,41 @@ void cDeathMatchTimer::Virtual_04()
         *(short*)((char*)this + 0x46) = 0;
     }
 }
+
+extern void sub_8238BCD0(void* pThis, unsigned nFlags); // retail 8238BCD0 (cDeathMatch scalar deleting destructor)
+
+// retail 82390B00 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cDeathMatch_Slot0_82390B00(char* pThis, unsigned nFlags)
+{
+    sub_8238BCD0(pThis - 0x20, nFlags);
+}
+
+// retail 82390B28 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cDeathMatch_Slot0_82390B28(char* pThis, unsigned nFlags)
+{
+    sub_8238BCD0(pThis - 0x40, nFlags);
+}
+
+// retail 82390B88 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cDeathMatch_Slot0_82390B88(char* pThis, unsigned nFlags)
+{
+    sub_8238BCD0(pThis - 0x100, nFlags);
+}
+
+// retail 82390BD8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cDeathMatch::IsA
+bool cDeathMatch_IsA_82390BD8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cDeathMatch*>(pThis - 0xCC)->cDeathMatch::IsA(testClass);
+}
+
+// retail 82390BE0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cDeathMatch::RetClass
+const Fun_Runtime::cClass& cDeathMatch_RetClass_82390BE0(char* pThis)
+{
+    return reinterpret_cast<const cDeathMatch*>(pThis - 0xCC)->cDeathMatch::RetClass();
+}
+
+// retail 82390C80 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cDeathMatch_Slot0_82390C80(char* pThis, unsigned nFlags)
+{
+    sub_8238BCD0(pThis - 0x18, nFlags);
+}

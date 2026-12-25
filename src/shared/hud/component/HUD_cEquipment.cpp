@@ -6,6 +6,7 @@ HUD_cManagerObj* HUD_cManager_GetInstance(); // HUD_cManager.cpp
 extern float g_f820722DC;   // retail 820722DC (0.0f)
 extern float g_f82070D7C;   // retail 82070D7C
 extern float g_f82C4335C;   // retail 82C4335C
+extern void HUDTimerInit_824060A8(char* pThis, unsigned pOwner, int, int); // HUD_cTimer.cpp
 
 typedef void (*tVSlot)(void*);
 
@@ -45,14 +46,37 @@ extern char* g_pUnknown82DE3F3C_Hud;   // retail 82DE3F3C (game object with the 
 extern void* g_pClass_8306BC78;        // retail 8306BC78 (cWeapon class descriptor)
 extern void HUDEquipmentClip_Update(char* pThis, float fClip);          // retail 823E4170 (HUD_cElement.cpp)
 extern void HUDTimerInit_82406448(char* pThis, unsigned pOwner, void (*pFunc)());
-extern void HUDTimerCallback_823E4380();
+extern float g_f820722CC[]; // retail 820722CC float pool
+void HUDTimerCallback_823E4380(char* pThis, float f); // defined below
 
 // retail 823E42D8 (PROVISIONAL name): ref-counted start of the 0.5s timer at +0xA20 (count at +0xA18)
 void HUD_cEquipment_StartTimer_823E42D8(char* pThis)
 {
     if (*(int*)(pThis + 0xA18) == 0)
-        HUDTimerInit_82406448(pThis + 0xA20, (unsigned)pThis, HUDTimerCallback_823E4380);
+        HUDTimerInit_82406448(pThis + 0xA20, (unsigned)pThis, (void (*)())(unsigned)HUDTimerCallback_823E4380);
     *(int*)(pThis + 0xA18) = *(int*)(pThis + 0xA18) + 1;
+}
+
+// retail 823E4338 (PROVISIONAL name): ref-counted timer expiry: when the count at +0xA18 reaches 0, zero the four element values and fire the timer sub-object slot 2
+void HUDTimerCallback_823E4338(char* pThis)
+{
+    if (--*(int*)(pThis + 0xA18) != 0)
+        return;
+    float fZero = g_f820722CC[0];
+    *(float*)(pThis + 0x304) = fZero;
+    *(float*)(pThis + 0x6D4) = fZero;
+    *(float*)(pThis + 0x780) = fZero;
+    *(float*)(pThis + 0x8D0) = fZero;
+    char* pSub = pThis + 0xA20;
+    (*(void (**)(char*))(*(char**)pSub + 8))(pSub);
+}
+// retail 823E4380 (PROVISIONAL name): sets the four element values from the timer
+void HUDTimerCallback_823E4380(char* pThis, float f)
+{
+    *(float*)(pThis + 0x304) = f;
+    *(float*)(pThis + 0x6D4) = f;
+    *(float*)(pThis + 0x780) = f;
+    *(float*)(pThis + 0x8D0) = f;
 }
 
 // retail 823E4F90 (PROVISIONAL name): the local player's current weapon (player entry +0x1880) when it is a cWeapon, else null
@@ -287,4 +311,20 @@ char* HUD_cEquipment_DeletingDtor_823E4700(char* pThis, unsigned nFlags)
     if ((nFlags & 1) && pThis)
         operator delete(pThis);
     return pThis;
+}
+
+// retail 823E3550 (PROVISIONAL name): starts the equipment HUD element's animation: 1.0 at +0x94C, zero at +0x124/+0x170/+0x1AC, then arms the 0.3s timer at +0x778.
+void HUD_cEquipment_Start_823E3550(char* pThis)
+{
+    float fOne = g_f820722CC[0];
+    float fZero = g_f820722DC;
+    long long nOld = *(long long*)(pThis + 0x1AC);
+    *(float*)(pThis + 0x94C) = fOne;
+    *(float*)(pThis + 0x124) = fZero;
+    *(float*)(pThis + 0x170) = fZero;
+    *(float*)(pThis + 0x1AC) = fZero;
+    // ORIGINAL BUG: the 64-bit load of +0x1AC/+0x1B0 reads the high word as the "old" value, but the low word (+0x1B0) is stored back, so +0x1B0 is effectively unchanged
+    *(int*)(pThis + 0x1B0) = (int)nOld;
+    HUDTimerInit_824060A8(pThis + 0x778, (unsigned)pThis, 0, 0);
+    *(unsigned char*)(pThis + 0x7B4) = 1;
 }

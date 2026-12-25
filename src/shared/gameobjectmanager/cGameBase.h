@@ -106,6 +106,7 @@ public:
     void Unknown82395910(); // retail 82395910 PROVISIONAL name
     void Unknown82395678(); // retail 82395678 PROVISIONAL name, declared only
     void Unknown82396AD8(const Fun_Runtime::Mtx& mtx); // retail 82396AD8 PROVISIONAL name
+    bool Unknown821E0510() const; // retail 821E0510 PROVISIONAL name: true when the full health (x multiplier) is 0 or the health is above 0
     void Unknown82396B20(const float* pPosition); // retail 82396B20 PROVISIONAL name
     bool IsInCone(const Fun_Runtime::Vec3& vPosition, float fRadians); // retail 82396BA8
     virtual Fun_Runtime::RetVal InitClump();                             // +0x104 retail 82395FD0

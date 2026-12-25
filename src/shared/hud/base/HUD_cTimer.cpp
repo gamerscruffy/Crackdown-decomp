@@ -6,7 +6,7 @@
 
 extern char Vtbl_820A7AFC[];
 extern void HUDTimerCallback_823FB248();
-extern void HUDTimerCallback_823FD980();
+extern void HUDTimerCallback_823FD980(char*);
 extern void HUDTimerCallback_823FA608();
 
 struct sHUDTimerCallback { char* m_pVtbl; unsigned m_pOwner; void (*m_pFunc)(); };
@@ -71,8 +71,8 @@ static __forceinline void InitTimer3(char* pThis, unsigned pOwner, void (*pFunc0
     *(char*)(pThis + 4) = 1;
 }
 
-extern void HUDTimerCallback_823E9B58();
-extern void HUDTimerCallback_823E9B60();
+extern float HUDTimerCallback_823E9B58(char*);
+extern void HUDTimerCallback_823E9B60(char*, float);
 extern void sub_821E03D0();
 
 // retail 82403E60 (PROVISIONAL name): three-slot timer init (+8 vtbl 820A7AE8, +0x10 vtbl 820A7AF0, +0x18 vtbl 820A7AFC; lines 0x288/0x28C/0x290), parameters 1.0/2.0/0 at +0x20..+0x28.
@@ -84,14 +84,14 @@ void HUDTimerInit_82403E60(char* pThis, unsigned pOwner)
 // retail 82403FF8 (PROVISIONAL name): same three-slot timer init used by HUDMapTimer_Init (the existing call there passes the callbacks, which retail has baked in).
 void HUDTimerInit_82403FF8(char* pThis, unsigned pOwner)
 {
-    InitTimer3(pThis, pOwner, HUDTimerCallback_823E9B58, HUDTimerCallback_823E9B60, sub_821E03D0);
+    InitTimer3(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823E9B58, (void (*)())(unsigned)HUDTimerCallback_823E9B60, sub_821E03D0);
 }
 
 // retail 82404440
 void HUDTimerInit_82404440(char* pThis, unsigned pOwner) { InitTimer(pThis, pOwner, HUDTimerCallback_823FB248, 20.0f); }
 
 // retail 824044F8
-void HUDTimerInit_824044F8(char* pThis, unsigned pOwner) { InitTimer(pThis, pOwner, HUDTimerCallback_823FD980, 5.0f); }
+void HUDTimerInit_824044F8(char* pThis, unsigned pOwner) { InitTimer(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823FD980, 5.0f); }
 
 // retail 824045B0
 void HUDTimerInit_824045B0(char* pThis, unsigned pOwner) { InitTimer(pThis, pOwner, HUDTimerCallback_823FA608, 8.0f); }
@@ -234,7 +234,7 @@ extern void HUDTimerCallback_823DB2C0(char* pThis, float fT);
 // retail 82407548 (r5 unused)
 void HUDTimerInit_82407548(char* pThis, unsigned pOwner, int, void (*pFunc2)(), float fDuration) { InitTimer2<true>(pThis, pOwner, (void (*)())HUDTimerCallback_823DB2C0, pFunc2, fDuration); }
 
-extern void HUDTimerCallback_823E3680();
+extern void HUDTimerCallback_823E3680(char*, float);
 extern void HUDTimerCallback_823E3688();
 
 // retail 824060A8 (r5/r6 unused)
@@ -289,7 +289,7 @@ void HUDTimerInit_82407EC0(char* pThis, unsigned pOwner, int, unsigned pOwner2, 
 // retail 82407FC0
 void HUDTimerInit_82407FC0(char* pThis, unsigned pOwner, int, unsigned pOwner2, int, float f0, float f1) { InitTimer3(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823E88E0, pOwner2, (void (*)())(unsigned)HUDTimerCallback_823E7A18, f0, f1); }
 
-extern void HUDTimerCallback_823DA560();
+extern float HUDTimerCallback_823DA560(char*);
 extern void HUDTimerCallback_823DA298();
 extern void HUDTimerCallback_823F1C60();
 extern void HUDTimerCallback_823F1C68();
@@ -327,10 +327,10 @@ static __forceinline void InitTimer4(char* pThis, unsigned pOwner, void (*pFunc0
 }
 
 extern void HUDTimerCallback_823F7CC8();
-extern void HUDTimerCallback_823F7CD0();
+extern void HUDTimerCallback_823F7CD0(char*, float);
 
 // retail 82404668 (r5/r6 unused)
-void HUDTimerInit_82404668(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0, float f1) { InitTimer4(pThis, pOwner, HUDTimerCallback_823F7CC8, HUDTimerCallback_823F7CD0, pFunc2, f0, f1); }
+void HUDTimerInit_82404668(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0, float f1) { InitTimer4(pThis, pOwner, HUDTimerCallback_823F7CC8, (void (*)())(unsigned)HUDTimerCallback_823F7CD0, pFunc2, f0, f1); }
 
 // retail 82405920 (r5/r6 unused)
 void HUDTimerInit_82405920(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823DA560, (void (*)())(unsigned)HUDTimerCallback_823DA298, pFunc2, f0, 2.0f); }
@@ -338,10 +338,10 @@ void HUDTimerInit_82405920(char* pThis, unsigned pOwner, int, int, void (*pFunc2
 // retail 82405C10 (r5/r6 unused)
 void HUDTimerInit_82405C10(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823F1C60, (void (*)())(unsigned)HUDTimerCallback_823F1C68, pFunc2, f0, 3.3333333f); }
 
-extern void HUDTimerCallback_823E3548();
+extern float HUDTimerCallback_823E3548(char*);
 
 // retail 82405F18
-void HUDTimerInit_82405F18(char* pThis, unsigned pOwner, void (*pFunc1)(), void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, HUDTimerCallback_823E3548, pFunc1, pFunc2, f0, 2.0f); }
+void HUDTimerInit_82405F18(char* pThis, unsigned pOwner, void (*pFunc1)(), void (*pFunc2)(), float f0) { InitTimer4(pThis, pOwner, (void (*)())(unsigned)HUDTimerCallback_823E3548, pFunc1, pFunc2, f0, 2.0f); }
 
 // retail 824065A8
 void HUDTimerInit_824065A8(char* pThis, unsigned pOwner, void (*pFunc0)(), void (*pFunc1)(), void (*pFunc2)(), float f0, float f1) { InitTimer4(pThis, pOwner, pFunc0, pFunc1, pFunc2, f0, f1); }
@@ -463,9 +463,9 @@ void HUDSingleton_SetTextAndStartTimer(const std::string& rText)
     }
 }
 
-extern void HUDTimerCallback_82408FD8();
-extern void HUDTimerCallback_823E9B58();
-extern void HUDTimerCallback_823E9B60();
+extern void HUDTimerCallback_82408FD8(char*);
+extern float HUDTimerCallback_823E9B58(char*);
+extern void HUDTimerCallback_823E9B60(char*, float);
 extern void sub_821E03D0(); // retail 821E03D0, declared only
 extern void sub_82403FF8(char* pTarget, char* pOwner, void (*pFunc0)(), void (*pFunc1)(), void (*pFunc2)(), float f0, float f1, float f2); // retail 82403FF8 (binds a fade/animation helper), declared only
 
@@ -479,7 +479,7 @@ void HUDMapTimer_Init(char* pThis)
     {
         pRaw->m_pOwner = (unsigned)pThis;
         pRaw->m_pVtbl = Vtbl_820A7AF0;
-        pRaw->m_pFunc = HUDTimerCallback_82408FD8;
+        pRaw->m_pFunc = (void (*)())(unsigned)HUDTimerCallback_82408FD8;
         pCallback = pRaw;
     }
     else
@@ -493,7 +493,7 @@ void HUDMapTimer_Init(char* pThis)
     *(long long*)(pTimer + 8) = now.QuadPart;
     *(long long*)(pTimer + 0x10) = now.QuadPart;
     *(char*)(pTimer + 4) = 1;
-    sub_82403FF8(pThis + 0x58, pThis, HUDTimerCallback_823E9B58, HUDTimerCallback_823E9B60, sub_821E03D0, 1.0f, 2.0f, 0.0f);
+    sub_82403FF8(pThis + 0x58, pThis, (void (*)())(unsigned)HUDTimerCallback_823E9B58, (void (*)())(unsigned)HUDTimerCallback_823E9B60, sub_821E03D0, 1.0f, 2.0f, 0.0f);
     *(float*)(pThis + 0x35C) = 8.0f;
     *(char*)(pThis + 0x200) = 1;
 }
@@ -525,7 +525,7 @@ void HUDMapTimer_SetState(char* pThis, int nState)
     {
         pRaw->m_pOwner = (unsigned)pThis;
         pRaw->m_pVtbl = Vtbl_820A7AF0;
-        pRaw->m_pFunc = HUDTimerCallback_82408FD8;
+        pRaw->m_pFunc = (void (*)())(unsigned)HUDTimerCallback_82408FD8;
         pCallback = pRaw;
     }
     else
@@ -732,9 +732,9 @@ void HUDPercent_Update(char* pThis)
     *(float*)(pThis + 0x311C) = 0.0f;
 }
 
-extern void HUDTimerCallback_823F2DE8();
-extern void sub_823E8DC0(); // retail 823E8DC0, declared only
-extern void sub_823F2E20(); // retail 823F2E20, declared only
+extern void HUDTimerCallback_823F2DE8(char*, float);
+extern float sub_823E8DC0(char* pThis); // retail 823E8DC0
+extern void sub_823F2E20(char* pThis, float f); // retail 823F2E20
 extern void sub_824065A8(char* pTarget, char* pOwner, void (*pFunc0)(), void (*pFunc1)(), int nArg, float f0, float f1, float f2); // retail 824065A8 (starts an animation helper), declared only
 
 // retail 823F2CA0 (PROVISIONAL name): tracks a flag (+0x88) of the object at +0x84; on a change either restarts the timer at +0x138 (flag set) or stops it and starts the helper at +0x168.
@@ -757,7 +757,7 @@ void HUDTimerElement_Refresh(char* pThis)
         {
             pRaw->m_pOwner = (unsigned)pThis;
             pRaw->m_pVtbl = Vtbl_820A7AF0;
-            pRaw->m_pFunc = HUDTimerCallback_823F2DE8;
+            pRaw->m_pFunc = (void (*)())(unsigned)HUDTimerCallback_823F2DE8;
             pCallback = pRaw;
         }
         else
@@ -776,11 +776,11 @@ void HUDTimerElement_Refresh(char* pThis)
     {
         char* pTimer = pThis + 0x138;
         (*(tfn*)(*(char**)pTimer + 8))(pTimer);
-        sub_824065A8(pThis + 0x168, pThis, sub_823E8DC0, sub_823F2E20, 0, 0.0f, *(float*)(pThis + 0x1A4), 0.0f);
+        sub_824065A8(pThis + 0x168, pThis, (void (*)())(unsigned)sub_823E8DC0, (void (*)())(unsigned)sub_823F2E20, 0, 0.0f, *(float*)(pThis + 0x1A4), 0.0f);
     }
 }
 
-extern void HUDTimerCallback_823F3DB8();
+extern void HUDTimerCallback_823F3DB8(char*);
 extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20 (plays a UI sound/effect), declared only
 
 // retail 823F3C48 (PROVISIONAL name): visibility refresh; flag +0x1845 tracks the shown state. Showing plays effect 0x34 (unless already shown) and restarts the 0.5s fade timer at +0x1810.
@@ -799,7 +799,7 @@ void HUDFadeElement_Refresh(char* pThis)
         char* pTimer = pThis + 0x1810;
         (*(tfn*)(*(char**)pTimer + 8))(pTimer);
         if (*(unsigned char*)(pThis + 0x1844))
-            ((void (*)(char*))HUDTimerCallback_823F3DB8)(pThis);
+            HUDTimerCallback_823F3DB8(pThis);
         *(unsigned char*)(pThis + 0x1845) = bShow;
         return;
     }
@@ -817,7 +817,7 @@ void HUDFadeElement_Refresh(char* pThis)
     {
         pRaw->m_pOwner = (unsigned)pThis;
         pRaw->m_pVtbl = Vtbl_820A7AFC;
-        pRaw->m_pFunc = HUDTimerCallback_823F3DB8;
+        pRaw->m_pFunc = (void (*)())(unsigned)HUDTimerCallback_823F3DB8;
         pCallback = pRaw;
     }
     else
@@ -1128,7 +1128,7 @@ extern void HUDTimerCallback_823E5568();
 extern void HUDTimerCallback_823E4260();
 extern void HUDTimerCallback_82299000();
 extern void HUDTimerCallback_823E42D8();
-extern void HUDTimerCallback_823E4338();
+extern void HUDTimerCallback_823E4338(char*);
 
 // retail 824061B0 (r5 unused): six callback slots (+8..+0x30), two floats, start time and one-shot priming of the slot objects
 void HUDTimerInit_824061B0(char* pThis, unsigned pOwner, int, unsigned pOwner2)
@@ -1138,7 +1138,7 @@ void HUDTimerInit_824061B0(char* pThis, unsigned pOwner, int, unsigned pOwner2)
     ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x18), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_82299000, Vtbl_820A7AFC, 0x2D1));
     ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x20), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_82299000, Vtbl_820A7AFC, 0x2D3));
     ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x28), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823E42D8, Vtbl_820A7AFC, 0x2D5));
-    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x30), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823E4338, Vtbl_820A7AFC, 0x2D7));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x30), (char*)MakeTimerCallback(pOwner2, (void (*)())(unsigned)HUDTimerCallback_823E4338, Vtbl_820A7AFC, 0x2D7));
     *(float*)(pThis + 0x38) = 10.0f;
     *(float*)(pThis + 0x3C) = 0.5f;
     LARGE_INTEGER now;
@@ -1157,7 +1157,7 @@ void HUDTimerInit_824061B0(char* pThis, unsigned pOwner, int, unsigned pOwner2)
 }
 
 extern void HUDTimerCallback_823DBF08();
-extern void HUDTimerCallback_823DBAB0();
+extern void HUDTimerCallback_823DBAB0(char*, float);
 extern void HUDTimerCallback_823DB880();
 extern void HUDTimerCallback_823DB908();
 
@@ -1165,7 +1165,7 @@ extern void HUDTimerCallback_823DB908();
 void HUDTimerInit_82407650(char* pThis, unsigned pOwner, int, unsigned pOwner2)
 {
     ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x8), (char*)MakeTimerCallback(pOwner, HUDTimerCallback_823DBF08, Vtbl_820A7AE8, 0x2CE));
-    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x10), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DBAB0, Vtbl_820A7AF0, 0x2CF));
+    ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x10), (char*)MakeTimerCallback(pOwner2, (void (*)())(unsigned)HUDTimerCallback_823DBAB0, Vtbl_820A7AF0, 0x2CF));
     ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x18), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DB880, Vtbl_820A7AFC, 0x2D1));
     ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x20), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DB908, Vtbl_820A7AFC, 0x2D3));
     ReplaceBuffer_82407DD0((sHUDBufferSlot*)(pThis + 0x28), (char*)MakeTimerCallback(pOwner2, HUDTimerCallback_823DB880, Vtbl_820A7AFC, 0x2D5));
@@ -1274,4 +1274,58 @@ void HUDPercent_StartFadeEnd_823F1D18(char* pThis)
 {
     sub_824065A8(pThis + 0x32D0, pThis, (void (*)())HUDPercent_GetShown_823F0CA8, (void (*)())HUDPercent_SetShown_823F0CB0,
                  (int)HUDTimerInit_823F1D50, g_f820722DC, g_f82072200, g_f820722DC);
+}
+
+// HUD timer callbacks (PROVISIONAL names, bound by the HUDTimerInit_* helpers above)
+extern float g_f820722CC[]; // retail 820722CC float pool
+float HUDTimerCallback_823DA560(char* pThis) { return *(float*)(pThis + 0x90); }
+float HUDTimerCallback_823E3548(char* pThis) { return *(float*)(pThis + 0x94C); }
+void HUDTimerCallback_823E3680(char* pThis, float f) { *(float*)(pThis + 0x7B8) = f; }
+float HUDTimerCallback_823E9B58(char* pThis) { return *(float*)(pThis + 0x35C); }
+void HUDTimerCallback_823E9B60(char* pThis, float f) { *(float*)(pThis + 0x35C) = f; }
+void HUDTimerCallback_823F7CD0(char* pThis, float f) { *(float*)(pThis + 0x28) = f; *(float*)(pThis + 0x10) = f; }
+void HUDTimerCallback_823FD980(char* pThis)
+{
+    char* pSub = pThis + 0x28;
+    (*(void (**)(char*))(*(char**)pSub + 8))(pSub);
+    *(char*)(pThis + 0xC) = 0;
+}
+void HUDTimerCallback_82408FD8(char* pThis) { (*(void (**)(char*))(*(char**)pThis + 0x3C))(pThis); }
+
+extern void sub_823F2E28(char* pThis); // retail 823F2E28 (re-applies the animated value)
+// retail 823E8DC0 (PROVISIONAL name): timer getter for the value at +0x1A8
+float sub_823E8DC0(char* pThis) { return *(float*)(pThis + 0x1A8); }
+// retail 823F2E20 (PROVISIONAL name): timer setter - stores the value at +0x1A8 then re-applies it
+void sub_823F2E20(char* pThis, float f)
+{
+    *(float*)(pThis + 0x1A8) = f;
+    sub_823F2E28(pThis);
+}
+
+extern float g_f82C432DC; // retail 82C432DC (angle range limit)
+
+// retail 823F2DE8 (PROVISIONAL name): timer setter for the angle at +0x1A8 (scaled by 82C432DC and wrapped back into +-82C432DC once), then re-applies it.
+void HUDTimerCallback_823F2DE8(char* pThis, float f)
+{
+    float fLimit = g_f82C432DC;
+    float fV = fLimit * f;
+    *(float*)(pThis + 0x1A8) = fV;
+    if (fV > fLimit)
+        *(float*)(pThis + 0x1A8) = fV - fLimit;
+    else if (fV < -fLimit)
+        *(float*)(pThis + 0x1A8) = fV + fLimit;
+    sub_823F2E28(pThis);
+}
+
+// retail 823F3DB8 (PROVISIONAL name): fade timer callback; toggles the flag at +0x1844, clears the two values at +0x183C/+0x1840 and sets +0x1838 to 0.5 (flag set) or 1.0.
+void HUDTimerCallback_823F3DB8(char* pThis)
+{
+    bool bFlag = (*(unsigned char*)(pThis + 0x1844) == 0);
+    *(unsigned char*)(pThis + 0x1844) = bFlag;
+    *(float*)(pThis + 0x183C) = g_f820722DC;
+    *(float*)(pThis + 0x1840) = g_f820722DC;
+    if (bFlag)
+        *(float*)(pThis + 0x1838) = Glob_8207047C;
+    else
+        *(float*)(pThis + 0x1838) = g_f820722CC[0];
 }

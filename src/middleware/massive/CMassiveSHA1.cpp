@@ -160,7 +160,23 @@ int AI_CMassiveSHA1_Input_82AA3078(char* pThis, const unsigned char* pData, unsi
     return 0;
 }
 
-extern void sub_82AA2BA8(char* pCtx);                               // SHA1Reset
+// retail 82AA2BA8 (SHA1Reset, PROVISIONAL name): initialises the SHA-1 context (length counters +0x14/+0x18, block index +0x1C, state words +0x00..+0x10, flags +0x60/+0x64); returns 1 for a null context, else 0
+int sub_82AA2BA8(char* pCtx)
+{
+    if (pCtx == 0)
+        return 1;
+    *(unsigned*)(pCtx + 0x14) = 0;
+    *(unsigned*)(pCtx + 0x18) = 0;
+    *(unsigned short*)(pCtx + 0x1C) = 0;
+    *(unsigned*)(pCtx + 0x00) = 0x67452301;
+    *(unsigned*)(pCtx + 0x04) = 0xEFCDAB89;
+    *(unsigned*)(pCtx + 0x08) = 0x98BADCFE;
+    *(unsigned*)(pCtx + 0x0C) = 0x10325476;
+    *(unsigned*)(pCtx + 0x10) = 0xC3D2E1F0;
+    *(unsigned*)(pCtx + 0x60) = 0;
+    *(unsigned*)(pCtx + 0x64) = 0;
+    return 0;
+}
 extern void* sub_82ABDE40(void* pDst, int nVal, unsigned nSize);    // memset
 extern void* sub_82ABDF90(void* pDst, const void* pSrc, unsigned nSize); // memcpy
 extern void* (*g_f82BA37F4)(unsigned nSize);                        // SDK alloc hook

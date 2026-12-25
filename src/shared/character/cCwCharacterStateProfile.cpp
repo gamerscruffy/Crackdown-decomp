@@ -216,3 +216,10 @@ void cCwCharacterStateProfile_MatchId_8229E550(char* pThis, int* pQuery)
         return;
     pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }
+
+// retail 822C1680 (PROVISIONAL name; vtable 8208A588 slot 5): stores the word at 82E508B8 into *pOut.
+extern int g_nRetOk_82E508B8; // retail 82E508B8
+void cCwCharacterStateProfile_Slot5_822C1680(int* pOut)
+{
+    *pOut = g_nRetOk_82E508B8;
+}

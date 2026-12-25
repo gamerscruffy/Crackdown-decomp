@@ -175,4 +175,10 @@ bool cLoadStream::ReadAndRetBool()
     return value;
 }
 
+// retail 8254D0B0
+const cScriptTypeRegistration* cLoadStream::RetScriptTypeRegistration() const
+{
+    return &ms_ScriptTypeRegistration;
+}
+
 } // namespace SaveGame

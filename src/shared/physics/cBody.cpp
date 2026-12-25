@@ -500,3 +500,65 @@ void cBody_PushBack_8247EAA8(char* pThis, int nValue)
     (*(int**)pArray)[*(int*)(pArray + 4)] = nValue;
     *(int*)(pArray + 4) += 1;
 }
+
+class cThreadPool;
+extern char Vtbl_820B4A14[]; // retail 820B4A14
+extern char Vtbl_820B4A1C[]; // retail 820B4A1C
+extern char Vtbl_820E5958[]; // retail 820E5958
+extern int g_n82DE3EFC; // retail 82DE3EFC (live-instance counter)
+extern void** g_pAllocator_82D1AEE8; // retail 82D1AEE8 (block allocator; vslot 5 = free(block, size, type))
+extern __declspec(thread) cThreadPool* t_pThreadPool; // TLS slot 1 (offset 4)
+extern void sub_82983898(void* pThis); // retail 82983898
+extern void sub_8247EFC8(void* pThis); // retail 8247EFC8
+extern void sub_8294E7F0(cThreadPool* pPool, void* pBlock, unsigned nSize, int nType); // retail 8294E7F0 (pool free)
+
+// retail 82493868: vtable 820B49A4 slot 28 (PROVISIONAL name) - scalar deleting destructor of the secondary 0x2C-byte object: resets the
+// vtables, decrements the live counter, runs 82983898 and frees the block through the allocator when bit 0 of nFlags is set.
+void* cBody_Slot28_82493868(void* pThis, unsigned nFlags)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p) = Vtbl_820B4A14;
+    *reinterpret_cast<char**>(p + 0x2B0) = Vtbl_820E5958;
+    g_n82DE3EFC = g_n82DE3EFC - 1;
+    sub_82983898(pThis);
+    if (nFlags & 1)
+    {
+        typedef void (*tFree)(void*, void*, int, int);
+        (*reinterpret_cast<tFree**>(g_pAllocator_82D1AEE8))[0x14 / 4](g_pAllocator_82D1AEE8, pThis, *reinterpret_cast<unsigned short*>(p + 4), 0x2C);
+    }
+    return pThis;
+}
+
+// retail 8247EF08: vtable 820B49A4 slot 30 (PROVISIONAL name) - scalar deleting destructor: frees the owned 48-byte-element array at +0x24
+// (data +0, count +4, capacity|flags +8) unless it is statically owned, empties it, runs 8247EFC8 and frees the block when bit 0 of nFlags is set.
+void* cBody_Slot30_8247EF08(void* pThis, unsigned nFlags)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    *reinterpret_cast<char**>(p) = Vtbl_820B4A1C;
+    char* pArray = p + 0x24;
+    unsigned nCap = *reinterpret_cast<unsigned*>(pArray + 8);
+    if ((nCap & 0x80000000) == 0)
+        sub_8294E7F0(t_pThreadPool, *reinterpret_cast<void**>(pArray), (nCap & 0x3FFFFFFF) * 48, 0x14);
+    *reinterpret_cast<int*>(pArray) = 0;
+    *reinterpret_cast<int*>(pArray + 4) = 0;
+    *reinterpret_cast<unsigned*>(pArray + 8) = (*reinterpret_cast<unsigned*>(pArray + 8) & 0x7FFFFFFF) | 0x80000000;
+    sub_8247EFC8(pThis);
+    if (nFlags & 1)
+    {
+        typedef void (*tFree)(void*, void*, int, int);
+        (*reinterpret_cast<tFree**>(g_pAllocator_82D1AEE8))[0x14 / 4](g_pAllocator_82D1AEE8, pThis, *reinterpret_cast<unsigned short*>(p + 4), 0x24);
+    }
+    return pThis;
+}
+
+// retail 824F1F00 (PROVISIONAL name): secondary vtable of cBody (820B4628 is the primary) IsA slot - this-adjusting thunk (-0x16C) tail-calling cBody::IsA
+bool cBody_IsAThunk_824F1F00(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cBody*>(pThis - 0x16C)->IsA(testClass);
+}
+
+// retail 824F1E28 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cBody::RetClass
+const Fun_Runtime::cClass& cBody_RetClass_824F1E28(char* pThis)
+{
+    return reinterpret_cast<const cBody*>(pThis - 0x16C)->cBody::RetClass();
+}

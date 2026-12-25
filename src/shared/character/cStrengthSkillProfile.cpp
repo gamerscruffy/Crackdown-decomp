@@ -330,3 +330,45 @@ float cStrengthSkillProfile::Unknown822C8AF0(const float* pTable, float fValue, 
         return fKey;
     return (fValue - fPrevKey) / fSpan * (fHi - fLo) + fLo;
 }
+
+extern int* sub_82484D88(void* pBuf, void* pThis, void* pPrototype); // retail 82484D88 (cDynamicBody::Init, sret)
+extern int g_nRetOk_82E508B8;                                         // retail 82E508B8
+extern int g_nRetFailed_82BAE760;                                     // retail 82BAE760
+extern void** g_pObj82DE3EE8;                                         // retail 82DE3EE8
+
+// retail 822B7DE0 (PROVISIONAL name; vtable slot 24 of cStrengthSkillProfile table): runs the cDynamicBody init on pThis and, on success, calls virtual slot 0x107 and caches the id returned by the global object's slot 9 at pThis+0x1078.
+int* cStrengthSkillProfile_Slot24_822B7DE0(int* pOut, char* pThis, void* pPrototype)
+{
+    int aBuf[2];
+    if (*sub_82484D88(aBuf, pThis, pPrototype) != g_nRetOk_82E508B8)
+    {
+        *pOut = g_nRetFailed_82BAE760;
+        return pOut;
+    }
+    typedef void (*tVoid)(void*);
+    (*(tVoid**)pThis)[0x41C / 4](pThis);
+    typedef short (*tShort)(void*);
+    *(short*)(pThis + 0x1078) = (*(tShort**)g_pObj82DE3EE8)[0x24 / 4](g_pObj82DE3EE8);
+    *pOut = g_nRetOk_82E508B8;
+    return pOut;
+}
+
+extern void sub_822C6758(void* pThis, unsigned nFlags); // retail 822C6758 (cStrengthSkillProfile scalar deleting destructor)
+
+// retail 82317308 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cStrengthSkillProfile_Slot0_82317308(char* pThis, unsigned nFlags)
+{
+    sub_822C6758(pThis - 0x18, nFlags);
+}
+
+// retail 82317378 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cStrengthSkillProfile_Slot0_82317378(char* pThis, unsigned nFlags)
+{
+    sub_822C6758(pThis - 0x20, nFlags);
+}
+
+// retail 82317390 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cStrengthSkillProfile_Slot0_82317390(char* pThis, unsigned nFlags)
+{
+    sub_822C6758(pThis - 0x40, nFlags);
+}

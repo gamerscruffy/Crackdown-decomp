@@ -251,3 +251,24 @@ void cAgencyGarageDoorPrototype::Unknown8252FD20(void** pOut)
 {
     *pOut = g_p_830A7AB0;
 }
+
+// retail 82529308 (PROVISIONAL name; vtable 820C2B14 slot 10): forwards to slot 19 (+0x4C) of the object at +4 of pThis, passing the object at +4 of pArg.
+void cAgencyGarageDoor_Slot10_82529308(char* pThis, char* pArg)
+{
+    char* pA = *(char**)(pThis + 4);
+    char* pB = *(char**)(pArg + 4);
+    typedef void (*tFn)(char*, char*);
+    (*(tFn**)pA)[0x4C / 4](pA, pB);
+}
+
+// retail 8252FD38 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cAgencyGarageDoor::IsA
+bool cAgencyGarageDoor_IsA_8252FD38(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cAgencyGarageDoor*>(pThis - 0x16C)->cAgencyGarageDoor::IsA(testClass);
+}
+
+// retail 8252FD68 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cAgencyGarageDoor::RetClass
+const Fun_Runtime::cClass& cAgencyGarageDoor_RetClass_8252FD68(char* pThis)
+{
+    return reinterpret_cast<const cAgencyGarageDoor*>(pThis - 0x16C)->cAgencyGarageDoor::RetClass();
+}

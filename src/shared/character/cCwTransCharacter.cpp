@@ -18,6 +18,7 @@ public:
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82299148 (non-virtual here)
     const char* RetName() const; // retail 82299220 (non-virtual here)
     unsigned char Unknown82299250() const; // retail 82299250 PROVISIONAL name: reads the byte at +0x24B5
+    unsigned char Unknown8229C408(int nIndex) const; // retail 8229C408 PROVISIONAL name: byte at +0x236C + nIndex
     int Unknown8229C418(int nArg); // retail 8229C418 PROVISIONAL name: tail-calls 82544950 on the +0x2360 sub-object
     cCwTransCharacter(const RWS::CAttributePacket& attr); // retail 8229C420 (raw stores)
     void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8229C500 (vtable slot; raw stores)
@@ -80,6 +81,12 @@ extern char Vtbl_8208D218[]; // retail 8208D218
 extern char Vtbl_8208D1FC[]; // retail 8208D1FC
 
 extern char sub_82544950(cSkillSet* pThis, int nSkill); // retail 82544950
+// retail 8229C408 (PROVISIONAL name)
+unsigned char cCwTransCharacter::Unknown8229C408(int nIndex) const
+{
+    return *((const unsigned char*)this + nIndex + 0x236C);
+}
+
 // retail 8229C418
 int cCwTransCharacter::Unknown8229C418(int nArg)
 {
@@ -290,4 +297,16 @@ cNonGameBase* cCwTransCharacter::SpawnFromPrototype(GOM::cObjectPrototype* pProt
     if (pMem)
         return sub_8229B0B8(pMem, pProto);
     return 0;
+}
+
+// retail 82317398 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwTransCharacter::RetClass
+const Fun_Runtime::cClass& cCwTransCharacter_RetClass_82317398(char* pThis)
+{
+    return reinterpret_cast<const cCwTransCharacter*>(pThis - 0x16C)->cCwTransCharacter::RetClass();
+}
+
+// retail 823173C8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwTransCharacter::IsA
+bool cCwTransCharacter_IsA_823173C8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCwTransCharacter*>(pThis - 0x16C)->cCwTransCharacter::IsA(testClass);
 }

@@ -248,3 +248,30 @@ bool cAmbientVFXManager::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAmbientVFXManager->IsA(testClass);
 }
+
+extern int g_nEventId_8307100C; // retail 8307100C
+extern int g_nEventId_83071014; // retail 83071014
+extern void sub_825D5EB0(char* pThis, int* pMsg); // retail 825D5EB0 (message handler for the first event id)
+extern void sub_825D6048();                       // retail 825D6048 (declared with no args in cDebugConsoleCommands8.cpp; really takes this + message)
+
+// retail 825D5E78: vtable 820D9D44 slot 5 (this = secondary base at +0x18) - dispatches on the message id: the first id goes to
+// 825D5EB0 on the primary object, the second to 825D6048 with the arguments unchanged (PROVISIONAL name).
+void cAmbientVFXManager_Slot5_825D5E78(char* pThis, int* pMsg)
+{
+    if (*pMsg == g_nEventId_8307100C)
+        sub_825D5EB0(pThis - 0x18, pMsg);
+    else if (*pMsg == g_nEventId_83071014)
+        ((void (*)(char*, int*))sub_825D6048)(pThis, pMsg);
+}
+
+// retail 82600FE8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cAmbientVFXManager::IsA
+bool cAmbientVFXManager_IsA_82600FE8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cAmbientVFXManager*>(pThis - 0xCC)->cAmbientVFXManager::IsA(testClass);
+}
+
+// retail 82601048 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cAmbientVFXManager::RetClass
+const Fun_Runtime::cClass& cAmbientVFXManager_RetClass_82601048(char* pThis)
+{
+    return reinterpret_cast<const cAmbientVFXManager*>(pThis - 0xCC)->cAmbientVFXManager::RetClass();
+}

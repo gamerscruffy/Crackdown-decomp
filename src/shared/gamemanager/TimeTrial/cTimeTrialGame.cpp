@@ -52,9 +52,25 @@ cNonGameBase* cTimeTrialGame::SpawnFromPrototype(GOM::cObjectPrototype* pProto, 
 }
 
 extern char* g_pUnknown82DE3F3C;                                        // retail 82DE3F3C (local player)
-extern unsigned __int64 sub_823900A8(cTimeTrialGame* pGame);            // retail 823900A8 (the clamped elapsed time, see +0x2C4/+0x2C8)
+// retail 823900A8 (PROVISIONAL name): the clamped elapsed time. The 64-bit value at +0x2C8 is seeded with (game timer +0x20 minus the start stamp at +0x2C4) while it is 0,
+// capped at 86,400,000 (0x5265C00) and written back; returns 0 while the start stamp is 0.
+unsigned __int64 sub_823900A8(cTimeTrialGame* pGame)
+{
+    char* p = reinterpret_cast<char*>(pGame);
+    unsigned __int64 nElapsed = *reinterpret_cast<unsigned __int64*>(p + 0x2C8);
+    if (nElapsed == 0)
+        nElapsed = (unsigned)(*reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x274) + 0x20) - *reinterpret_cast<int*>(p + 0x2C4));
+    const unsigned __int64 nMax = 0x5265C00;
+    if (nElapsed >= nMax)
+        *reinterpret_cast<unsigned __int64*>(p + 0x2C8) = nMax;
+    if (*reinterpret_cast<int*>(p + 0x2C4) == 0)
+        return 0;
+    if (nElapsed > nMax)
+        return nMax;
+    return nElapsed;
+}
 extern void* HUD_SingletonInstance_823FAE40();                          // retail 823FAE40
-extern void sub_823FAC28(void* pHud, double fA, double fB, int n4);     // retail 823FAC28 (PROVISIONAL arity: see cRooftopRaceMission.cpp)
+extern void sub_823FAC28(void* pHud, double fA, double fB, int n4, int n5, long long n6); // retail 823FAC28 (callee reads only r3,r6; r4/r5 are stray passthrough in retail)
 
 // retail 8238FC00
 void cTimeTrialGame::Unknown8238FC00()
@@ -71,6 +87,44 @@ void cTimeTrialGame::Virtual_134()
     {
         unsigned int nTarget = *(unsigned int*)(*(int*)(g_pUnknown82DE3F3C + 0x1318) + *(int*)(m_nUnknown2C0 + 0x20) * 4);
         float fElapsed = (float)(double)sub_823900A8(this);
-        sub_823FAC28(HUD_SingletonInstance_823FAE40(), fElapsed, (float)nTarget, 0);
+        sub_823FAC28(HUD_SingletonInstance_823FAE40(), fElapsed, (float)nTarget, 0, 0, 0);
     }
+}
+
+extern void sub_8238FCC8(void* pThis, unsigned nFlags); // retail 8238FCC8 (cTimeTrialGame scalar deleting destructor)
+
+// retail 82390AE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cTimeTrialGame_Slot0_82390AE8(char* pThis, unsigned nFlags)
+{
+    sub_8238FCC8(pThis - 0x20, nFlags);
+}
+
+// retail 82390AF0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cTimeTrialGame_Slot0_82390AF0(char* pThis, unsigned nFlags)
+{
+    sub_8238FCC8(pThis - 0x40, nFlags);
+}
+
+// retail 82390B60 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void cTimeTrialGame_Slot0_82390B60(char* pThis, unsigned nFlags)
+{
+    sub_8238FCC8(pThis - 0x100, nFlags);
+}
+
+// retail 82390C00 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cTimeTrialGame::IsA
+bool cTimeTrialGame_IsA_82390C00(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cTimeTrialGame*>(pThis - 0xCC)->cTimeTrialGame::IsA(testClass);
+}
+
+// retail 82390C20 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cTimeTrialGame::RetClass
+const Fun_Runtime::cClass& cTimeTrialGame_RetClass_82390C20(char* pThis)
+{
+    return reinterpret_cast<const cTimeTrialGame*>(pThis - 0xCC)->cTimeTrialGame::RetClass();
+}
+
+// retail 82390C48 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cTimeTrialGame_Slot0_82390C48(char* pThis, unsigned nFlags)
+{
+    sub_8238FCC8(pThis - 0x18, nFlags);
 }

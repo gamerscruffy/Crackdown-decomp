@@ -11,3 +11,9 @@ void hkBvShape_Accept_829593C0(char* pThis, char* pVisitor)
     ((void (*)(void*, const char*, int, int))(*(void***)pVisitor)[2])(pVisitor, Glob_820476E4, 1, *(int*)(pThis + 0x10));
     ((void (*)(void*))(*(void***)pVisitor)[5])(pVisitor);
 }
+
+// retail 829593B8 (PROVISIONAL name): returns the shape type id 0x16.
+int hkBvShape_RetShapeType_829593B8(char* pThis)
+{
+    return 0x16;
+}

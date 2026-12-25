@@ -212,3 +212,15 @@ int cStaticBody::Unknown82350B10() const
 {
     return *(const int*)((const char*)this + 0x2D0);
 }
+
+// retail 82352AC0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cStaticBody::RetClass
+const Fun_Runtime::cClass& cStaticBody_RetClass_82352AC0(char* pThis)
+{
+    return reinterpret_cast<const cStaticBody*>(pThis - 0x16C)->cStaticBody::RetClass();
+}
+
+// retail 82352AC8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cStaticBody::IsA
+bool cStaticBody_IsA_82352AC8(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cStaticBody*>(pThis - 0x16C)->cStaticBody::IsA(testClass);
+}

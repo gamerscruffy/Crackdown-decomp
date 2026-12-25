@@ -1,7 +1,25 @@
 // z:\rtw\depts\prog\libraries\shared\ai\agents\vehicleagents\cVehicleSensing.cpp (part)
 
-extern void sub_821BDE98(void* pCell);
+extern float g_f82BAB4F8; // retail 82BAB4F8
 extern void sub_8253EFC8(void* pList); // std::list<...>::clear
+
+// retail 821BDE98 - sensing cell reset: sets the four floats at +0x10..+0x1C to the default, clears the safe pointer at +4 (unlinks it
+// from its ring when set) and clears +0x20.
+void sub_821BDE98(void* pCell)
+{
+    char* p = (char*)pCell;
+    *(float*)(p + 0x1C) = g_f82BAB4F8;
+    *(float*)(p + 0x18) = g_f82BAB4F8;
+    *(float*)(p + 0x14) = g_f82BAB4F8;
+    *(float*)(p + 0x10) = g_f82BAB4F8;
+    if (*(char**)(p + 0xC) != 0)
+    {
+        *(char**)(*(char**)(p + 8) + 4) = *(char**)(p + 4);
+        *(char**)(*(char**)(p + 4) + 8) = *(char**)(p + 8);
+    }
+    *(char**)(p + 0xC) = 0;
+    *(int*)(p + 0x20) = 0;
+}
 
 // retail 821BDDA8 - PROVISIONAL name: reset the 9x11 sensing grid (0x50-byte cells from +0xA0; cell index fields at +0x10/+0x14/+0x18), then clear the list at +0x60.
 void AI_cVehicleSensing_ResetGrid_821BDDA8(char* pThis)

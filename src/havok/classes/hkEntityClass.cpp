@@ -22,7 +22,7 @@ const hkClass hkEntityClass(
 
 // PROVISIONAL name: static-init class registration for hkEntity (retail 82B4A520)
 extern void sub_8298A198(unsigned* pOut, int a);
-extern void sub_8298B748();
+extern void sub_8298B748(unsigned* pObj);
 extern unsigned g_HkClassReg_82D1B6B0[3];
 void hkEntity_RegisterClass_82B4A520()
 {
@@ -32,4 +32,11 @@ void hkEntity_RegisterClass_82B4A520()
     g_HkClassReg_82D1B6B0[0] = (unsigned)"hkEntity";
     g_HkClassReg_82D1B6B0[1] = (unsigned)sub_8298B748;
     g_HkClassReg_82D1B6B0[2] = nHash;
+}
+
+// retail 8298B748 (PROVISIONAL name): class-registration destroy callback - deletes the object through its scalar-deleting destructor (8298A198) when non-null
+void sub_8298B748(unsigned* pObj)
+{
+    if (pObj)
+        sub_8298A198(pObj, 1);
 }

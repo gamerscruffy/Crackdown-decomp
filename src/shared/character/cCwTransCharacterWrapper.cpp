@@ -96,3 +96,35 @@ void cCwTransCharacterWrapper_Slot5_8231A038(int* pThis)
 {
     *pThis = g_82E52AC8;
 }
+
+// retail 822DEFD0 (PROVISIONAL name; vtable 8208DE08 slot 27): checksum fold - adds the int +0x14, s16 +0x18, s16 +0x1A and flag bits 0x40000000/0x20000000 of +0x20 one by one into the double sum at +0x38 (u16 counter +0x4A) of the record at +0x40 of the object at +0x104 of the owner (+0x10).
+void cCwTransCharacterWrapper_Slot27_822DEFD0(char* pThis)
+{
+    char* pRec = *(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x40;
+    *(double*)(pRec + 0x38) = (double)*(int*)(pThis + 0x14) + *(double*)(pRec + 0x38);
+    *(unsigned short*)(pRec + 0x4A) += 1;
+    pRec = *(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x40;
+    *(double*)(pRec + 0x38) = (double)*(short*)(pThis + 0x18) + *(double*)(pRec + 0x38);
+    *(unsigned short*)(pRec + 0x4A) += 1;
+    pRec = *(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x40;
+    *(double*)(pRec + 0x38) = (double)*(short*)(pThis + 0x1A) + *(double*)(pRec + 0x38);
+    *(unsigned short*)(pRec + 0x4A) += 1;
+    pRec = *(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x40;
+    *(double*)(pRec + 0x38) = (double)((*(unsigned*)(pThis + 0x20) >> 30) & 1) + *(double*)(pRec + 0x38);
+    *(unsigned short*)(pRec + 0x4A) += 1;
+    pRec = *(char**)(*(char**)(pThis + 0x10) + 0x104) + 0x40;
+    *(double*)(pRec + 0x38) = (double)((*(unsigned*)(pThis + 0x20) >> 29) & 1) + *(double*)(pRec + 0x38);
+    *(unsigned short*)(pRec + 0x4A) += 1;
+}
+
+// retail 8231A058 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwTransCharacterWrapper::IsA
+bool cCwTransCharacterWrapper_IsA_8231A058(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cCwTransCharacterWrapper*>(pThis - 0x16C)->cCwTransCharacterWrapper::IsA(testClass);
+}
+
+// retail 8231A080 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cCwTransCharacterWrapper::RetClass
+const Fun_Runtime::cClass& cCwTransCharacterWrapper_RetClass_8231A080(char* pThis)
+{
+    return reinterpret_cast<const cCwTransCharacterWrapper*>(pThis - 0x16C)->cCwTransCharacterWrapper::RetClass();
+}

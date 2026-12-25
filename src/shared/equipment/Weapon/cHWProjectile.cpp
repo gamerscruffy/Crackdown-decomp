@@ -438,3 +438,15 @@ void cHWProjectile_Slot23_823674E0(char* pThis)
         return;
     cHWProjectile_UpdateEffectMatrix_823679F8(pThis);
 }
+
+// retail 8236B888 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHWProjectile::RetClass
+const Fun_Runtime::cClass& cHWProjectile_RetClass_8236B888(char* pThis)
+{
+    return reinterpret_cast<const cHWProjectile*>(pThis - 0x16C)->cHWProjectile::RetClass();
+}
+
+// retail 8236BA60 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHWProjectile::IsA
+bool cHWProjectile_IsA_8236BA60(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cHWProjectile*>(pThis - 0x16C)->cHWProjectile::IsA(testClass);
+}

@@ -118,3 +118,14 @@ void* sub_825290A0() // retail 825290A0
     return &s_Desc;
 }
 
+// retail 8252DDA8 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHingedDoor::RetClass
+const Fun_Runtime::cClass& cHingedDoor_RetClass_8252DDA8(char* pThis)
+{
+    return reinterpret_cast<const cHingedDoor*>(pThis - 0x16C)->cHingedDoor::RetClass();
+}
+
+// retail 8252DDF0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cHingedDoor::IsA
+bool cHingedDoor_IsA_8252DDF0(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cHingedDoor*>(pThis - 0x16C)->cHingedDoor::IsA(testClass);
+}

@@ -263,3 +263,23 @@ void cAgencyVision::Unknown825ABD50(float fDt)
         *(unsigned char*)(p + 0x100) = 0;
     }
 }
+
+extern void sub_825AB530(void* pThis, unsigned nFlags); // retail 825AB530 (cAgencyVision scalar deleting destructor)
+
+// retail 82601010 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cAgencyVision_Slot0_82601010(char* pThis, unsigned nFlags)
+{
+    sub_825AB530(pThis - 0x20, nFlags);
+}
+
+// retail 82601020 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void cAgencyVision_Slot0_82601020(char* pThis, unsigned nFlags)
+{
+    sub_825AB530(pThis - 0x40, nFlags);
+}
+
+// retail 82601190 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cAgencyVision_Slot0_82601190(char* pThis, unsigned nFlags)
+{
+    sub_825AB530(pThis - 0x18, nFlags);
+}

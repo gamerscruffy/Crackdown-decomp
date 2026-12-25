@@ -3,7 +3,7 @@
 // member; the class names are retail's strings. Path constraints.
 #include <stddef.h>
 
-extern "C" void* sub_82185520(size_t nSize); // Kynapse's allocator (retail 82185520)
+extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
 
 // Constructor 82A24B30 (not decompiled yet).
 class CConstraintPointToFleePath
@@ -88,4 +88,28 @@ public:
 CSphereConstraint* CSphereConstraint::Create()
 {
     return new CSphereConstraint();
+}
+
+// retail 82A249E0 (PROVISIONAL name): returns the class key (retail 82D24A88) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CSphereConstraint_GetClassKey_82A249E0()
+{
+    return (const void*)0x82D24A88;
+}
+
+// retail 82A24B20 (PROVISIONAL name): returns the class key (retail 82D24524) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CConstraintConeVisionStealthPath_GetClassKey_82A24B20()
+{
+    return (const void*)0x82D24524;
+}
+
+// retail 82A24BA0 (PROVISIONAL name): returns the class key (retail 82D24CB0) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CConstraintPointToFleePath_GetClassKey_82A24BA0()
+{
+    return (const void*)0x82D24CB0;
+}
+
+// retail 82A25008 (PROVISIONAL name): returns the class key (retail 82D24860) the Kynapse property lookups use; free-function form (class layout not modelled here)
+const void* CConstraintStealthPath_GetClassKey_82A25008()
+{
+    return (const void*)0x82D24860;
 }

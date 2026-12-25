@@ -53,8 +53,72 @@ void* ParticleNodeConstruct_825EBDF8(void* pThis, void* pArg)
     return pThis;
 }
 
-extern char g_Unknown820DB19C[];  // retail 820DB19C (node vtable)
 extern float g_Unknown82C63FD0[]; // retail 82C63FD0
+extern char g_Unknown820DB150[];  // retail 820DB150 (node vtable)
+extern char Vtbl_820DB178[];      // retail 820DB178 (node vtable)
+extern char g_Pool_8310D940[];    // retail 8310D940 (pool: count at +0, 0x80-byte items from +0x10, back-pointers at +0x70)
+
+// retail 825F1890 - node constructor (node class unidentified): 0x44-byte stream block; five words cached, reciprocal sizes of two stream words.
+void* sub_825F1890(void* pThis, void* pArg)
+{
+    char* p = (char*)pThis;
+    unsigned int* pCursor = (unsigned int*)pArg;
+    *(int*)(p + 4) = 0;
+    *(void**)p = g_Unknown820DB150;
+    *(int*)(p + 8) = 0;
+    *pCursor = (*pCursor + 3) & ~3;
+    *(unsigned int*)(p + 0xC) = *pCursor;
+    *pCursor += 0x44;
+    const unsigned int* pData = *(const unsigned int**)(p + 0xC);
+    *(unsigned int*)(p + 0x10) = pData[0x1C / 4];
+    *(unsigned int*)(p + 0x14) = pData[0x24 / 4];
+    *(unsigned int*)(p + 0x18) = pData[0x2C / 4];
+    *(unsigned int*)(p + 0x1C) = pData[0x34 / 4];
+    *(unsigned int*)(p + 0x20) = pData[0x3C / 4];
+    float fA = (float)(double)(unsigned long long)pData[0xC / 4];
+    float fB = (float)(double)(unsigned long long)pData[8 / 4];
+    float fInvA = g_Unknown82C63FD0[5] / fA;
+    float fInvB = g_Unknown82C63FD0[5] / fB;
+    *(float*)(p + 0xA0) = fInvB;
+    *(float*)(p + 0xA8) = fInvB;
+    *(float*)(p + 0xA4) = (float)(double)(unsigned long long)pData[8 / 4];
+    *(float*)(p + 0xB0) = fInvB;
+    *(float*)(p + 0xB8) = fInvB;
+    *(float*)(p + 0xB4) = fInvA;
+    *(float*)(p + 0xBC) = fInvA;
+    *(float*)(p + 0xAC) = (float)(double)(unsigned long long)pData[8 / 4];
+    return pThis;
+}
+
+// retail 825F1DD0 - node constructor (node class unidentified): 0x10-byte stream block; claims a slot in the 8310D940 pool (max 0xCB2) at +0x18.
+void* sub_825F1DD0(void* pThis, void* pArg)
+{
+    char* p = (char*)pThis;
+    unsigned int* pCursor = (unsigned int*)pArg;
+    void** pSlot = (void**)(p + 0x18);
+    *(int*)(p + 4) = 0;
+    *(void**)p = Vtbl_820DB178;
+    *(int*)(p + 8) = 0;
+    *pSlot = 0;
+    *pCursor = (*pCursor + 3) & ~3;
+    *(unsigned int*)(p + 0xC) = *pCursor;
+    *pCursor += 0x10;
+    const unsigned int* pData = *(const unsigned int**)(p + 0xC);
+    *(unsigned int*)(p + 0x10) = pData[0];
+    *(unsigned int*)(p + 0x14) = pData[2];
+    int nUsed = *(int*)g_Pool_8310D940;
+    if (nUsed != 0xCB2)
+    {
+        *pSlot = g_Pool_8310D940 + 0x10 + nUsed * 0x80;
+        *(void***)(g_Pool_8310D940 + 0x70 + *(int*)g_Pool_8310D940 * 0x80) = pSlot;
+        *(int*)g_Pool_8310D940 = *(int*)g_Pool_8310D940 + 1;
+    }
+    if (*pSlot)
+        *(unsigned long long*)((char*)*pSlot + 0x10) = 0xFF;
+    return pThis;
+}
+
+extern char g_Unknown820DB19C[];  // retail 820DB19C (node vtable)
 
 // retail 825F20F0 - PROVISIONAL name: node constructor (node class unidentified): sized against the screen aspect.
 void* ParticleNodeConstruct_825F20F0(void* pThis, void* pArg)

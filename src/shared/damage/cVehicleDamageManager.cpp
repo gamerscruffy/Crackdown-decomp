@@ -544,6 +544,197 @@ int VehicleDamageManager_GetProfile_8234A488(char* pThis)
     return nBase;
 }
 
+extern char g_aPool_82BEA620[];                               // retail 82BEA620 (second entry pool object)
+extern int sub_8234EB90(char* pPool);                         // retail 8234EB90, declared only
+extern char g_aPool_82BEF640[];                               // retail 82BEF640 (third entry pool object)
+extern int sub_8234EC58(char* pPool);                         // retail 8234EC58, declared only
+extern char g_aPool_82BD3000[];                               // retail 82BD3000 (fourth entry pool object)
+extern int sub_8234E768(char* pPool);                         // retail 8234E768, declared only
+
+extern char g_aPool_82BCE5E0[];                               // retail 82BCE5E0 (fifth entry pool object)
+extern int sub_8234E5B8(char* pPool);                         // retail 8234E5B8, declared only
+extern void sub_8234C370(char* pEntry, float* pMatrix, int nA, int nOwner);  // retail 8234C370, declared only
+
+// retail 8234A888 - PROVISIONAL name: adds a component: takes one entry from the 82BD3000 pool (list +0xBC) and one from the 82BCE5E0 pool (list +0xAC, shared count byte +0x315), sets the owner (+0x18), kind (+0x14: nKind) and scale (+8 from pParams[0], 82BAF160 / 82BAF164 clamp), initialises the second via 8234C370, sets its +0x80 = nType, +8 = scale, +0x84 = pMatrix[0x10] and +0x88 = the first entry, then also appends it to the +0x94 list (count byte +0x314).
+void VehicleDamageManager_AddComponent_8234A888(char* pThis, int nA, unsigned char nKind, unsigned char nType, float* pMatrix, float* pParams)
+{
+    reinterpret_cast<int*>(pThis + 0xBC)[static_cast<unsigned char>(pThis[0x315])] = sub_8234E768(g_aPool_82BD3000);
+    reinterpret_cast<int*>(pThis + 0xAC)[static_cast<unsigned char>(pThis[0x315])] = sub_8234E5B8(g_aPool_82BCE5E0);
+    char* pEntry = reinterpret_cast<char*>(reinterpret_cast<int*>(pThis + 0xBC)[static_cast<unsigned char>(pThis[0x315])]);
+    *reinterpret_cast<int*>(pEntry + 0x18) = *reinterpret_cast<int*>(pThis + 4);
+    pEntry[0x14] = nKind;
+    float fScale = g_fUnknown_82BAF160;
+    if (pParams[0] > g_fUnknown_82BAF160)
+        fScale = g_fUnknown_82BAF164 / pParams[0];
+    *reinterpret_cast<float*>(pEntry + 8) = fScale;
+    char* pComp = reinterpret_cast<char*>(reinterpret_cast<int*>(pThis + 0xAC)[static_cast<unsigned char>(pThis[0x315])]);
+    char* pLink = reinterpret_cast<char*>(reinterpret_cast<int*>(pThis + 0xBC)[static_cast<unsigned char>(pThis[0x315])]);
+    sub_8234C370(pComp, pMatrix, nA, *reinterpret_cast<int*>(pThis + 4));
+    pComp[0x80] = nType;
+    float fScale2 = g_fUnknown_82BAF160;
+    if (pMatrix[0] > g_fUnknown_82BAF160)
+        fScale2 = g_fUnknown_82BAF164 / pMatrix[0];
+    *reinterpret_cast<float*>(pComp + 8) = fScale2;
+    *reinterpret_cast<float*>(pComp + 0x84) = pMatrix[0x10];
+    *reinterpret_cast<char**>(pComp + 0x88) = pLink;
+    reinterpret_cast<int*>(pThis + 0x94)[static_cast<unsigned char>(pThis[0x314])] = reinterpret_cast<int*>(pThis + 0xAC)[static_cast<unsigned char>(pThis[0x315])];
+    pThis[0x314] = pThis[0x314] + 1;
+    pThis[0x315] = pThis[0x315] + 1;
+}
+
+// retail 8234A9C8 - PROVISIONAL name: allocates two entries from the 82BEF640 pool (lists at +0x1B4 and +0x1D4) and one from the 82BEA620 pool (list at +0x1F4), all sharing the count byte +0x319; each gets its kind byte (+0x14: nKindA, nKindB, nKindC) and the owner (+4) at +0x18, then the count is incremented.
+void VehicleDamageManager_AddEntryTriple_8234A9C8(char* pThis, unsigned char nKindA, unsigned char nKindB, unsigned char nKindC)
+{
+    reinterpret_cast<int*>(pThis + 0x1B4)[static_cast<unsigned char>(pThis[0x319])] = sub_8234EC58(g_aPool_82BEF640);
+    reinterpret_cast<int*>(pThis + 0x1D4)[static_cast<unsigned char>(pThis[0x319])] = sub_8234EC58(g_aPool_82BEF640);
+    reinterpret_cast<int*>(pThis + 0x1F4)[static_cast<unsigned char>(pThis[0x319])] = sub_8234EB90(g_aPool_82BEA620);
+    char* pEntry = reinterpret_cast<char*>(reinterpret_cast<int*>(pThis + 0x1B4)[static_cast<unsigned char>(pThis[0x319])]);
+    pEntry[0x14] = nKindA;
+    *reinterpret_cast<int*>(pEntry + 0x18) = *reinterpret_cast<int*>(pThis + 4);
+    pEntry = reinterpret_cast<char*>(reinterpret_cast<int*>(pThis + 0x1D4)[static_cast<unsigned char>(pThis[0x319])]);
+    pEntry[0x14] = nKindB;
+    *reinterpret_cast<int*>(pEntry + 0x18) = *reinterpret_cast<int*>(pThis + 4);
+    pEntry = reinterpret_cast<char*>(reinterpret_cast<int*>(pThis + 0x1F4)[static_cast<unsigned char>(pThis[0x319])]);
+    pEntry[0x14] = nKindC;
+    *reinterpret_cast<int*>(pEntry + 0x18) = *reinterpret_cast<int*>(pThis + 4);
+    pThis[0x319] = pThis[0x319] + 1;
+}
+
+// retail 8234AB38 - PROVISIONAL name: like AddEntry_8234AAA8 but from the 82BD3000 pool into the list at +0xE4 (count byte +0x317): owner (+0x18), kind (+0x14), scale (+8: 82BAF160, or 82BAF164 / pParams[0] when pParams[0] exceeds it), and when nSlot >= 0 registers the entry in the slot table of the object at +0xD4 (per-slot count byte at +0x38C).
+void VehicleDamageManager_AddSlotScaledEntry_8234AB38(char* pThis, unsigned char nKind, float* pParams, int nSlot)
+{
+    int* pList = reinterpret_cast<int*>(pThis + 0xE4);
+    pList[static_cast<unsigned char>(pThis[0x317])] = sub_8234E768(g_aPool_82BD3000);
+    char* pEntry = reinterpret_cast<char*>(pList[static_cast<unsigned char>(pThis[0x317])]);
+    *reinterpret_cast<int*>(pEntry + 0x18) = *reinterpret_cast<int*>(pThis + 4);
+    pEntry[0x14] = nKind;
+    float fScale = g_fUnknown_82BAF160;
+    if (g_fUnknown_82BAF160 < pParams[0])
+        fScale = g_fUnknown_82BAF164 / pParams[0];
+    *reinterpret_cast<float*>(pEntry + 8) = fScale;
+    char* pTable = *reinterpret_cast<char**>(pThis + 0xD4);
+    if (nSlot >= 0)
+    {
+        char* pSlot = pTable + nSlot;
+        unsigned char nCount = static_cast<unsigned char>(pSlot[0x38C]);
+        reinterpret_cast<int*>(pTable)[nSlot * 24 + nCount + 0xB] = pList[static_cast<unsigned char>(pThis[0x317])];
+        pSlot[0x38C] = nCount + 1;
+    }
+    pThis[0x317] = pThis[0x317] + 1;
+}
+
+extern float g_f82070478;                                   // retail 82070478
+extern char g_Vtbl_82074DC4[];                               // retail 82074DC4
+extern char g_Vtbl_82096F78[];                               // retail 82096F78
+
+// retail 8234EC58 - PROVISIONAL name: takes an entry from the 82BEF640 pool and initialises it (level 0xFF, scale 82070478, kind 0x62, vtable 82074DC4); 0 when the pool is full.
+int VehicleDamageManager_AllocEntryC_8234EC58(char* pUnusedPool)
+{
+    char* pPool = g_aPool_82BEF640;
+    char* pEntry = 0;
+    if (*reinterpret_cast<unsigned int*>(pPool + 8) < *reinterpret_cast<unsigned int*>(pPool + 4))
+    {
+        int* pSlots = *reinterpret_cast<int**>(pPool + 0x14);
+        unsigned int nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC);
+        char* pFree = reinterpret_cast<char*>(pSlots[nCursor]);
+        if (pFree)
+        {
+            pFree[0x11] = static_cast<char>(0xFF);
+            *reinterpret_cast<float*>(pFree + 8) = g_f82070478;
+            *reinterpret_cast<int*>(pFree + 4) = 0;
+            *reinterpret_cast<int*>(pFree + 0xC) = 0;
+            pFree[0x10] = 0;
+            pFree[0x12] = 0;
+            *reinterpret_cast<char**>(pFree) = g_Vtbl_82074DC4;
+            pFree[0x14] = 0x62;
+            *reinterpret_cast<int*>(pFree + 0x18) = 0;
+            pEntry = pFree;
+            pSlots = *reinterpret_cast<int**>(pPool + 0x14);
+            nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC);
+        }
+        pSlots[nCursor] = 0;
+        nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC) + 1;
+        *reinterpret_cast<unsigned int*>(pPool + 0xC) = nCursor;
+        if (nCursor >= *reinterpret_cast<unsigned int*>(pPool + 4))
+            *reinterpret_cast<unsigned int*>(pPool + 0xC) = 0;
+        *reinterpret_cast<unsigned int*>(pPool + 8) += 1;
+    }
+    return reinterpret_cast<int>(pEntry);
+}
+
+// retail 8234EAB8 - PROVISIONAL name: takes an entry from the 82BE9D00 pool and initialises it like 8234EC58 (vtable 82096F78) plus +0x1C = 82BAF164; 0 when the pool is full.
+int VehicleDamageManager_AllocEntryB_8234EAB8(char* pUnusedPool)
+{
+    char* pPool = g_aPool_82BE9D00;
+    char* pEntry = 0;
+    if (*reinterpret_cast<unsigned int*>(pPool + 8) < *reinterpret_cast<unsigned int*>(pPool + 4))
+    {
+        int* pSlots = *reinterpret_cast<int**>(pPool + 0x14);
+        unsigned int nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC);
+        char* pFree = reinterpret_cast<char*>(pSlots[nCursor]);
+        if (pFree)
+        {
+            pFree[0x11] = static_cast<char>(0xFF);
+            *reinterpret_cast<float*>(pFree + 8) = g_f82070478;
+            *reinterpret_cast<int*>(pFree + 4) = 0;
+            *reinterpret_cast<int*>(pFree + 0xC) = 0;
+            pFree[0x10] = 0;
+            pFree[0x12] = 0;
+            *reinterpret_cast<char**>(pFree) = g_Vtbl_82096F78;
+            pFree[0x14] = 0x62;
+            *reinterpret_cast<int*>(pFree + 0x18) = 0;
+            *reinterpret_cast<float*>(pFree + 0x1C) = g_fUnknown_82BAF164;
+            pEntry = pFree;
+            pSlots = *reinterpret_cast<int**>(pPool + 0x14);
+            nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC);
+        }
+        pSlots[nCursor] = 0;
+        nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC) + 1;
+        *reinterpret_cast<unsigned int*>(pPool + 0xC) = nCursor;
+        if (nCursor >= *reinterpret_cast<unsigned int*>(pPool + 4))
+            *reinterpret_cast<unsigned int*>(pPool + 0xC) = 0;
+        *reinterpret_cast<unsigned int*>(pPool + 8) += 1;
+    }
+    return reinterpret_cast<int>(pEntry);
+}
+
+extern char g_Vtbl_82096F80[]; // retail 82096F80
+
+// retail 8234EB90 - PROVISIONAL name: takes an entry from the 82BEA620 pool and initialises it like 8234EC58 (vtable 82096F80); 0 when the pool is full.
+int VehicleDamageManager_AllocEntryD_8234EB90(char* pUnusedPool)
+{
+    char* pPool = g_aPool_82BEA620;
+    char* pEntry = 0;
+    if (*reinterpret_cast<unsigned int*>(pPool + 8) < *reinterpret_cast<unsigned int*>(pPool + 4))
+    {
+        int* pSlots = *reinterpret_cast<int**>(pPool + 0x14);
+        unsigned int nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC);
+        char* pFree = reinterpret_cast<char*>(pSlots[nCursor]);
+        if (pFree)
+        {
+            pFree[0x11] = static_cast<char>(0xFF);
+            *reinterpret_cast<float*>(pFree + 8) = g_f82070478;
+            *reinterpret_cast<int*>(pFree + 4) = 0;
+            *reinterpret_cast<int*>(pFree + 0xC) = 0;
+            pFree[0x10] = 0;
+            pFree[0x12] = 0;
+            *reinterpret_cast<char**>(pFree) = g_Vtbl_82096F80;
+            pFree[0x14] = 0x62;
+            *reinterpret_cast<int*>(pFree + 0x18) = 0;
+            pEntry = pFree;
+            pSlots = *reinterpret_cast<int**>(pPool + 0x14);
+            nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC);
+        }
+        pSlots[nCursor] = 0;
+        nCursor = *reinterpret_cast<unsigned int*>(pPool + 0xC) + 1;
+        *reinterpret_cast<unsigned int*>(pPool + 0xC) = nCursor;
+        if (nCursor >= *reinterpret_cast<unsigned int*>(pPool + 4))
+            *reinterpret_cast<unsigned int*>(pPool + 0xC) = 0;
+        *reinterpret_cast<unsigned int*>(pPool + 8) += 1;
+    }
+    return reinterpret_cast<int>(pEntry);
+}
+
 // retail 8234AAA8 - PROVISIONAL name: allocates an entry from the 82BE9D00 pool into the manager's list at +0xDC (count byte +0x316), points it back at the owner (+4), stores nKind (+0x14), a scale (+8: 82BAF160, or 82BAF164 / pParams[0] when pParams[0] exceeds 82BAF160) and pParams[1] * scale (+0x1C).
 void VehicleDamageManager_AddEntry_8234AAA8(char* pThis, unsigned char nKind, float* pParams)
 {
@@ -559,6 +750,25 @@ void VehicleDamageManager_AddEntry_8234AAA8(char* pThis, unsigned char nKind, fl
         fScale = g_fUnknown_82BAF164 / pParams[0];
     *reinterpret_cast<float*>(pEntry + 8) = fScale;
     *reinterpret_cast<float*>(pEntry + 0x1C) = pParams[1] * fScale;
+}
+
+// retail 8234AC18 - PROVISIONAL name: allocates an entry from the 82BEA620 pool into the manager's list at +0x184 (count byte +0x318), points it back at the owner (+4) with kind nKind (+0x14) and, when nSlot >= 0, also registers it in the slot table of the object at +0xD4 (per-slot count byte at +0x38C).
+void VehicleDamageManager_AddSlotEntry_8234AC18(char* pThis, unsigned char nKind, int nSlot)
+{
+    int* pList = reinterpret_cast<int*>(pThis + 0x184);
+    pList[static_cast<unsigned char>(pThis[0x318])] = sub_8234EB90(g_aPool_82BEA620);
+    char* pEntry = reinterpret_cast<char*>(pList[static_cast<unsigned char>(pThis[0x318])]);
+    pEntry[0x14] = nKind;
+    *reinterpret_cast<int*>(pEntry + 0x18) = *reinterpret_cast<int*>(pThis + 4);
+    char* pTable = *reinterpret_cast<char**>(pThis + 0xD4);
+    if (nSlot >= 0)
+    {
+        char* pSlot = pTable + nSlot;
+        unsigned char nCount = static_cast<unsigned char>(pSlot[0x38C]);
+        reinterpret_cast<int*>(pTable)[nSlot * 24 + nCount + 0xB] = pList[static_cast<unsigned char>(pThis[0x318])];
+        pSlot[0x38C] = nCount + 1;
+    }
+    pThis[0x318] = pThis[0x318] + 1;
 }
 
 // retail 8234ACC8 - PROVISIONAL name: returns 1 when any component in the list (+0x94, count +0x314) is flagged (+0x12), passes 8234C4B8 with a zero result, and has a non-zero +0x44; otherwise 0.
@@ -641,4 +851,43 @@ char* sub_8234D518(char* pThis, unsigned int nFlags)
         sub_82380C78(block);
     }
     return pThis;
+}
+
+extern void sub_82518F10(void* pProp, int nMotionType);        // retail 82518F10 (cProp::SetMotionType)
+extern void cDynamicBody_CacheCentre_824887B0(void* pThis);    // retail 824887B0
+
+// retail 8234DD58: vtable 82096FA4 slot 5 (PROVISIONAL name) - on the owner (+4): remembers its motion type (+0x640), runs its virtual slots 0x68 and
+// 0x1C, then restores the motion type and re-caches the centre.
+void VehicleDamageManager_ResetOwnerPhysics_8234DD58(char* pThis)
+{
+    char* pOwner = *reinterpret_cast<char**>(pThis + 4);
+    int nMotionType = *reinterpret_cast<int*>(pOwner + 0x640);
+    (*reinterpret_cast<void (**)(char*)>(*reinterpret_cast<char**>(pOwner) + 0x68))(pOwner);
+    pOwner = *reinterpret_cast<char**>(pThis + 4);
+    (*reinterpret_cast<void (**)(char*)>(*reinterpret_cast<char**>(pOwner) + 0x1C))(pOwner);
+    sub_82518F10(*reinterpret_cast<void**>(pThis + 4), nMotionType);
+    cDynamicBody_CacheCentre_824887B0(*reinterpret_cast<void**>(pThis + 4));
+}
+
+// retail 8234A810 - PROVISIONAL name: returns the first entry (pointer list from +0xAC, count byte +0x315) whose type byte (+0x80) equals nType and whose linked object (+4) has +0x114 != -1; 0 when none.
+char* VehicleDamageManager_FindEntryByType_8234A810(char* pThis, unsigned char nType)
+{
+    char** pCur = reinterpret_cast<char**>(pThis + 0xAC);
+    char** pEnd = reinterpret_cast<char**>(pThis + ((static_cast<unsigned char>(pThis[0x315]) + 0x2B) << 2));
+    while (pCur != pEnd)
+    {
+        char* pEntry = *pCur;
+        if (static_cast<unsigned char>(pEntry[0x80]) == nType)
+        {
+            char* pLinked = *reinterpret_cast<char**>(pEntry + 4);
+            bool bValid = false;
+            // ORIGINAL BUG: a byte read (lbz) is compared against -1, so the comparison is always true when the link exists
+            if (pLinked && *reinterpret_cast<unsigned char*>(pLinked + 0x114) != -1)
+                bValid = true;
+            if (bValid)
+                return *pCur;
+        }
+        pCur++;
+    }
+    return 0;
 }

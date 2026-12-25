@@ -259,3 +259,158 @@ void AI_cIntelliFleeAgent_EndPhase_8219D248(char* pThis, bool bStamp)
     else
         sub_8219D308(pThis);
 }
+
+// retail 8219E560 (PROVISIONAL name; vtable 8207E5A4 slot 23): when the object at +0xA0 is in state 4, calls virtual 0xA with the int at +0x9D4 of the linked object (+0x9C, stored 0x20 past its start); then steps the interval at +0xAC/+0xB0/+0xB4 and stores the chosen int in +0xB8. Returns whether the flag at +0xC equals 1.
+bool cIntelliFleeAgent_Slot23_8219E560(char* pThis)
+{
+    if (*(int*)(*(char**)(pThis + 0xA0) + 0x14) == 4)
+    {
+        char* pLinked = *(char**)(pThis + 0x9C);
+        pLinked = pLinked ? pLinked - 0x20 : 0;
+        ((void (*)(char*, int))(*(void***)pThis)[0x28 / 4])(pThis, *(int*)(pLinked + 0x9D4));
+        if (pThis[0xC] != 0)
+        {
+            float f0 = *(float*)(pThis + 0xB0);
+            float f13 = *(float*)(pThis + 0xB4);
+            int nResult;
+            if (f0 > f13 || f0 > *(float*)(pThis + 0xAC))
+            {
+                if (f13 >= f0 || f13 > *(float*)(pThis + 0xAC))
+                {
+                    nResult = *(int*)(pThis + 0xBC);
+                }
+                else
+                {
+                    nResult = *(int*)(pThis + 0x2C);
+                    *(float*)(pThis + 0xAC) = f13;
+                }
+            }
+            else
+            {
+                *(float*)(pThis + 0xAC) = f0;
+                nResult = 0;
+            }
+            *(int*)(pThis + 0xB8) = nResult;
+        }
+    }
+    else
+    {
+        pThis[0xC] = 1;
+        *(float*)(pThis + 0xAC) = *(float*)(pThis + 0xB0);
+        *(int*)(pThis + 0xB8) = 0;
+    }
+    return pThis[0xC] == 1;
+}
+
+// retail 8219E488 (PROVISIONAL name; vtable 8207E5A4 slot 10): resets the base (Linear_82A27C60), unlinks the handle at +0x90 (vtable 8207B734: +4 prev, +8 next, +0xC target) and clears the state words.
+extern void Linear_82A27C60(char* pThis); // retail 82A27C60
+extern float g_f820ED64C;                 // retail 820ED64C
+void cIntelliFleeAgent_Slot10_8219E488(char* pThis)
+{
+    Linear_82A27C60(pThis);
+    char* pHandle = pThis + 0x90;
+    if (*(int*)(pHandle + 0xC) != 0)
+    {
+        char* pPrev = *(char**)(pHandle + 4);
+        char* pNext = *(char**)(pHandle + 8);
+        *(char**)(pNext + 4) = pPrev;
+        *(char**)(pPrev + 8) = pNext;
+    }
+    *(int*)(pHandle + 0xC) = 0;
+    *(int*)(pThis + 0xA0) = 0;
+    *(int*)(pThis + 0xBC) = 0;
+    *(int*)(pThis + 0xB8) = 0;
+    *(float*)(pThis + 0xAC) = g_f820ED64C;
+}
+
+// retail 8219E6D8 (PROVISIONAL name; vtable 8207E5A4 slot 22): walks the chain of nodes registered for pArg (node table at +0x50 of the object at +4, indexed by *pArg); each node's virtual 0x8 (0x20/4) must accept (id from the linked object +0x9D4, pArg, a stack record, nArg) or the walk returns 0; the next node is found through the node's child table (+0x6C, count +0x70, stride 0x10, key at +8, child at +0xC). Then forwards to 82A27D10.
+extern char Vtbl_8207CAF4[]; // retail 8207CAF4
+extern int sub_82A27D10(char* pThis, int* pArg, int nArg); // retail 82A27D10
+int cIntelliFleeAgent_Slot22_8219E6D8(char* pThis, int* pArg, int nArg)
+{
+    char* pTable = *(char**)(*(char**)((char*)pArg + 4) + 0x50);
+    char* pNode;
+    if (pTable == 0)
+        pNode = 0;
+    else
+        pNode = *(char**)(pTable + pArg[0] * 4);
+    struct sRecord { void* pVtbl; int nValue; } record;
+    record.nValue = 0;
+    record.pVtbl = Vtbl_8207CAF4;
+    while (pNode != 0)
+    {
+        char* pLinked = *(char**)(pThis + 0x90 + 0xC);
+        pLinked = pLinked ? pLinked - 0x20 : 0;
+        char bOk = ((char (*)(char*, int, int*, void*, int))(*(void***)pNode)[0x20 / 4])(pNode, *(int*)(pLinked + 0x9D4), pArg, &record, nArg);
+        if (!bOk)
+            return 0;
+        unsigned nChildren = *(unsigned*)(pNode + 0x70);
+        unsigned i = 0;
+        if (nChildren == 0)
+            break;
+        char* pChildren = *(char**)(pNode + 0x6C);
+        char* pKey = pChildren + 8;
+        while (*(int**)pKey != pArg)
+        {
+            ++i;
+            pKey += 0x10;
+            if (i >= nChildren)
+                goto done;
+        }
+        pNode = *(char**)(pChildren + i * 0x10 + 0xC);
+        if (pNode == 0)
+            break;
+    }
+done:
+    return sub_82A27D10(pThis, pArg, nArg);
+}
+
+extern float g_f820ED814;  // retail 820ED814
+
+// retail 8219D658 - PROVISIONAL name: when in state 1 switches to state 4 and rolls a random float in [+0x114, +0x118] into +0x11C using the cAiManager LCG (seed +0x23C, clears +0x240).
+void AI_cIntelliFleeAgent_PickRandomTime_8219D658(char* pThis)
+{
+    if (*(int*)(pThis + 0x108) != 1)
+        return;
+    float fMin = *(float*)(pThis + 0x114);
+    float fRange = *(float*)(pThis + 0x118) - fMin;
+    *(int*)(pThis + 0x108) = 4;
+    char* pMgr = g_pUnknown82DE2368;
+    *(int*)(pMgr + 0x240) = 0;
+    unsigned int nSeed = *(unsigned int*)(pMgr + 0x23C) * 0x41C64E6Du + 0x3039;
+    *(unsigned int*)(pMgr + 0x23C) = nSeed;
+    unsigned int nRand = (nSeed >> 16) & 0x7FFF;
+    *(float*)(pThis + 0x11C) = ((float)nRand * fRange) * g_f820ED814 + fMin;
+}
+
+// retail 8219D6D0 - PROVISIONAL name: ends the flee: in states 2/3 sets bits 3..4 of the character flag byte (+0x18D0 via brain+0x124) and clears brain+0xA80; states 2/3/4 return to state 1.
+void AI_cIntelliFleeAgent_EndFlee_8219D6D0(char* pThis)
+{
+    int nState = *(int*)(pThis + 0x108);
+    if (nState == 2 || nState == 3)
+    {
+        char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+        char* pSub = *(char**)(pBrain + 0x124);
+        char* pChar = (pSub != 0) ? pSub - 0x20 : 0;
+        pChar[0x18D0] = (pChar[0x18D0] & 0xE7) | 8;
+        pBrain[0xA80] = 0;
+    }
+    nState = *(int*)(pThis + 0x108);
+    if (nState == 2 || nState == 3 || nState == 4)
+        *(int*)(pThis + 0x108) = 1;
+}
+
+// retail 8219D890 - PROVISIONAL name: state (+0x104) 2 returns to 1; state 3 sets bits 3..4 of the character flag byte (+0x18D0 via brain+0x124), clears brain+0xA80 and returns to 1.
+void AI_cIntelliFleeAgent_EndSubState_8219D890(char* pThis)
+{
+    if (*(int*)(pThis + 0x104) == 2)
+        *(int*)(pThis + 0x104) = 1;
+    if (*(int*)(pThis + 0x104) != 3)
+        return;
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pSub = *(char**)(pBrain + 0x124);
+    char* pChar = (pSub != 0) ? pSub - 0x20 : 0;
+    pChar[0x18D0] = (pChar[0x18D0] & 0xE7) | 8;
+    pBrain[0xA80] = 0;
+    *(int*)(pThis + 0x104) = 1;
+}

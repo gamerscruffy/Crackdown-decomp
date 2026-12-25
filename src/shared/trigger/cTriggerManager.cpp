@@ -244,7 +244,19 @@ extern char* g_82DE3F3C;    // retail 82DE3F3C (+0x1718 = blocking flag)
 extern int g_831A46A8;      // retail 831A46A8
 extern int g_82CFE570;      // retail 82CFE570
 extern char* sub_823508F8(); // retail 823508F8 (XUIFE singleton instance)
-extern char sub_82629C48(void* pSingleton, int nId); // retail 82629C48
+// retail 82629C48 (PROVISIONAL name): returns 1 when one of the 8-byte entries in the vector [+0x3C, +0x40) points at a record whose id (+8) equals nId
+char sub_82629C48(void* pSingleton, int nId)
+{
+    int** pCur = *reinterpret_cast<int***>(reinterpret_cast<char*>(pSingleton) + 0x3C);
+    int** pEnd = *reinterpret_cast<int***>(reinterpret_cast<char*>(pSingleton) + 0x40);
+    while (pCur != pEnd)
+    {
+        if (*reinterpret_cast<int*>(reinterpret_cast<char*>(pCur[1]) + 8) == nId)
+            return 1;
+        pCur += 2;
+    }
+    return 0;
+}
 extern void sub_8258D0F0(void* pThis, void* pMsg);   // retail 8258D0F0 (cHud::PostMessage-labelled)
 
 // retail 8258D180 PROVISIONAL name: calls trigger vtable slot 5 on every trigger (mode 0, or mode 1 for triggers whose +4 == 1), then for every entry of the

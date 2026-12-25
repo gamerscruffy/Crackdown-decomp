@@ -2131,3 +2131,42 @@ void cVehicle_Slot10_824D5B20(char* pThis)
 {
     sub_824D5FE8(pThis - 0x2D0, *(int*)(g_Glob_82D98FC8 + 0x18));
 }
+
+extern void* g_p83098208;  // retail 83098208 (also declared in cTransformingCar.cpp)
+extern float g_f82071FE0;  // retail 82071FE0
+extern float g_f8207092C;  // retail 8207092C
+extern float g_f820ED56C;  // retail 820ED56C
+
+// retail 824DE458 (PROVISIONAL name; vtable 820B50BC slot 5): clears a 0x22C-0x27C state block in pBlock and stores the 83098208 word into *pThis.
+void cVehicle_Slot5_824DE458(void** pThis, char* pBlock)
+{
+    *(int*)(pBlock + 0x22C) = 0;
+    *(char*)(pBlock + 0x250) = 0;
+    *(int*)(pBlock + 0x258) = 0;
+    *(short*)(pBlock + 0x268) = 0;
+    *(char*)(pBlock + 0x26B) = 0;
+    *(int*)(pBlock + 0x26C) = 0;
+    *(float*)(pBlock + 0x240) = g_f8207092C;
+    *(char*)(pBlock + 0x270) = 0;
+    *(float*)(pBlock + 0x244) = g_f8207092C;
+    *(int*)(pBlock + 0x274) = 0;
+    *(float*)(pBlock + 0x230) = g_f820ED56C;
+    *(int*)(pBlock + 0x278) = 0;
+    *(float*)(pBlock + 0x234) = g_f82071FE0;
+    *(int*)(pBlock + 0x27C) = 0;
+    *(float*)(pBlock + 0x238) = g_f82071FE0;
+    *(float*)(pBlock + 0x23C) = g_f82071FE0;
+    *pThis = g_p83098208;
+}
+
+// retail 824F1D60 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cVehicle::IsA
+bool cVehicle_IsA_824F1D60(char* pThis, const Fun_Runtime::cClass& testClass)
+{
+    return reinterpret_cast<const cVehicle*>(pThis - 0x16C)->cVehicle::IsA(testClass);
+}
+
+// retail 824F2120 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cVehicle::RetClass
+const Fun_Runtime::cClass& cVehicle_RetClass_824F2120(char* pThis)
+{
+    return reinterpret_cast<const cVehicle*>(pThis - 0x16C)->cVehicle::RetClass();
+}

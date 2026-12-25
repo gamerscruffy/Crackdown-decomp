@@ -140,3 +140,11 @@ bool cAiTargetPositionInfo::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAiTargetPositionInfo->IsA(testClass);
 }
+
+extern void sub_821F6B78(void* pThis, unsigned nFlags); // retail 821F6B78 (cAiTargetPositionInfo scalar deleting destructor)
+
+// retail 821F6E20: secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor (PROVISIONAL name)
+void cAiTargetPositionInfo_Slot0_821F6E20(char* pThis, unsigned nFlags)
+{
+    sub_821F6B78(pThis - 0x20, nFlags);
+}

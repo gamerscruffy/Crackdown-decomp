@@ -630,7 +630,7 @@ void XL_cSession_QosLookupStart_8241E1A0(char* pThis)
         *(int*)(pThis + 0xc) = 1;
 }
 
-extern void sub_82299000(const wchar_t* pFormat, ...); // debug log
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub (blr); args vary by caller
 extern float g_fQosZero_820722DC;    // retail 820722DC
 extern float g_fQosOne_820722CC;     // retail 820722CC
 extern float g_fQosThreshold_82070428; // retail 82070428
@@ -1120,5 +1120,107 @@ char* XL_cSession_BeginListenQos_8241DF40(char* pThis, unsigned __int64 nKey)
     *(char**)(pThis + 0x10) = pDst;
     memcpy(pDst, stream.m_pBuffer, stream.m_pBuffer ? stream.m_nTotalSize : 0);
     sub_82929480(pThis + 8, *(void**)(pThis + 0x10), stream.m_pBuffer ? stream.m_nTotalSize : 0, 0, 0xD);
+    return pThis;
+}
+
+// ---- virtual-base adjustor thunks (vtables 820ACFA0 / 820ACFB0; PROVISIONAL names): this -= vbase offset stored at this[-1], then tail-call ----
+extern char* LiveUpdateDeletingDtor_8241F760(char* pThis, unsigned flags);
+extern char* LiveUpdateDeletingDtor_8241F900(char* pThis, unsigned flags);
+extern void sub_8241F188(char* pThis);
+extern void XL_cSessionState_Poll_8241FAA8(char* pBase);
+
+// retail 8245D6A0: vtable 820ACFA0 slot 0
+char* XL_cSession_Slot0_8245D6A0(char* pThis, unsigned flags)
+{
+    return LiveUpdateDeletingDtor_8241F760(pThis - *(int*)(pThis - 4) - 0xC4, flags);
+}
+
+// retail 8245D828: vtable 820ACFA0 slot 1
+void XL_cSession_Slot1_8245D828(char* pThis)
+{
+    sub_8241F188(pThis - *(int*)(pThis - 4));
+}
+
+// retail 8245D640: vtable 820ACFB0 slot 0
+char* XL_cSession_Slot0_8245D640(char* pThis, unsigned flags)
+{
+    return LiveUpdateDeletingDtor_8241F900(pThis - *(int*)(pThis - 4) - 0x6C, flags);
+}
+
+// retail 8245D8A0: vtable 820ACFB0 slot 1
+void XL_cSession_Slot1_8245D8A0(char* pThis)
+{
+    XL_cSessionState_Poll_8241FAA8(pThis - *(int*)(pThis - 4));
+}
+
+struct sPairIterator // PROVISIONAL name (same layout as in utility/XL_U_cRefPtr.cpp)
+{
+    sPairIterator() {}
+    sPairIterator(const sPairIterator& o) : m_n0(o.m_n0), m_n4(o.m_n4) {}
+    int m_n0;
+    int m_n4;
+};
+extern sPairIterator PairIterator_FindIf_82459C80(sPairIterator* pFirst, sPairIterator* pLast, void* pValue); // defined in utility/XL_U_cRefPtr.cpp
+extern sPairIterator sub_82450568(void* pContainer, sPairIterator* pFirst, sPairIterator* pLast);            // retail 82450568 (range removal)
+
+// retail 8241F0F8: vtable 820ACF80 slot 3 - finds pValue in the pair container at +0x2c and removes that single element.
+void XL_cSession_Slot3_8241F0F8(char* pThis, void* pValue)
+{
+    char* pContainer = pThis + 0x2C;
+    sPairIterator first;
+    first.m_n0 = (int)pContainer;
+    first.m_n4 = *(int*)(pContainer + 0xC);
+    sPairIterator last;
+    last.m_n0 = (int)pContainer;
+    last.m_n4 = *(int*)(pContainer + 0x10) + *(int*)(pContainer + 0xC);
+    sPairIterator found = PairIterator_FindIf_82459C80(&first, &last, pValue);
+    sPairIterator a;
+    a.m_n0 = found.m_n0;
+    a.m_n4 = found.m_n4;
+    sPairIterator b;
+    b.m_n0 = found.m_n0;
+    b.m_n4 = found.m_n4 + 1;
+    sub_82450568(pContainer, &a, &b);
+}
+
+extern void sub_82450988(void* pDeque); // retail 82450988 (std::deque<void*>::_Tidy)
+
+// retail 8241EFD8: PROVISIONAL name; destructor body of the player-list state object (vtable 820ACF80): fixes up the virtual base, tidies both deques, installs the root vtable.
+void XL_cSession_PlayerStateDtor_8241EFD8(char* pThis)
+{
+    *(char**)pThis = Vtbl_820ACF80;
+    *(char**)(pThis + (*(int**)(pThis + 8))[1] + 8) = Vtbl_820ACFA0;
+    int nOffset = (*(int**)(pThis + 8))[1];
+    *(int*)(pThis + nOffset + 4) = nOffset - 0xbc;
+    char* pA = pThis + 0x28;
+    sub_82450988(pA ? pA + 4 : 0);
+    char* pB = pThis + 0x10;
+    sub_82450988(pB ? pB + 4 : 0);
+    *(char**)pThis = Vtbl_820E5958;
+}
+
+// retail 8241F868: PROVISIONAL name; constructor of the state object destroyed by 8241F970 (vtable 820ACFB8, vbtable at +8).
+char* XL_cSession_StateCtor_8241F868(char* pThis, int nValue)
+{
+    *(char**)pThis = Vtbl_820ACFB8;
+    *(int*)(pThis + 4) = 0;
+    *(char**)(pThis + (*(int**)(pThis + 8))[1] + 8) = Vtbl_820ACFB0;
+    int nOffset = (*(int**)(pThis + 8))[1];
+    *(int*)(pThis + nOffset + 4) = nOffset - 0x64;
+    *(int*)(pThis + 0x20) = 1;
+    *(int*)(pThis + 0x1C) = 3;
+    *(int*)(pThis + 0x28) = 1;
+    *(int*)(pThis + 0x24) = 4;
+    *(int*)(pThis + 0x30) = 1;
+    *(int*)(pThis + 0x2C) = 5;
+    *(int*)(pThis + 0x34) = nValue;
+    pThis[0x48] = 1;
+    pThis[0x18] = 0;
+    pThis[0x17] = 0;
+    pThis[0x16] = 0;
+    pThis[0x15] = 0;
+    *(int*)(pThis + 0x40) = 0;
+    pThis[0x14] = 0;
+    *(int*)(pThis + 0x10) = 0;
     return pThis;
 }

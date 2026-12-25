@@ -6,7 +6,7 @@ extern void cAchievement_CopyFrom_82445360(char* pThis, const char* pOther);
 extern void sub_82694B20(void* pDst, const void* pSrc);
 extern void sub_8244B230(void* pList, void* pRef);
 extern void sub_8245A110(int pList, void* pListener);
-extern void sub_82440028();
+void sub_82440028(char* pThis);
 extern char Vtbl_820ACBF8[];
 extern char Vtbl_820ACC0C[];
 extern char Vtbl_820AC9D8[];
@@ -53,4 +53,11 @@ void cAchievementSet_Slot3_82406F48(char* pThis)
 {
     typedef void (*tFn)(void*);
     ((tFn)*(void**)(pThis + 8))(*(void**)(pThis + 4));
+}
+
+// retail 82440028 (PROVISIONAL name): listener delegate target - forwards to slot 1 of the sub-object at +0x24
+void sub_82440028(char* pThis)
+{
+    char* pSub = pThis + 0x24;
+    (*(void (**)(char*))(*(char**)pSub + 4))(pSub);
 }

@@ -4,7 +4,7 @@ extern void sub_8243C318(void* pThis);                       // Live::cUpdate::c
 extern void* sub_82744568(int nAreas);                       // notification listener create
 extern char* Live_cSingleton_cLocalPlayer_Instance_823C65A0();
 extern void sub_8245A110(void* pList, void** ppListener);    // register listener
-extern void sub_82438080();                                  // delegate target
+void sub_82438080(char* pThis);                                  // delegate target
 extern char Glob_820E68F4[];
 extern char Glob_820AC960[];
 extern char Glob_820AC964[];
@@ -47,3 +47,6 @@ char* XL_cMarketplace_Construct_82437E70(char* pThis)
     *(void**)pDelegate = (void*)sub_82438080;
     return pThis;
 }
+
+// retail 82438080 (PROVISIONAL name): delegate target - sets the done flag at +0x18
+void sub_82438080(char* pThis) { *(char*)(pThis + 0x18) = 1; }

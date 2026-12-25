@@ -108,7 +108,7 @@ extern int g_n8307100C;              // retail 8307100C (event id)
 extern int g_n831A4BD8;              // retail 831A4BD8
 
 class cVehicleTrainer;
-extern cVehicleTrainer* g_pVehicleTrainer; // retail 82DE40AC, PROVISIONAL name
+extern void* g_pVehicleTrainer; // retail 82DE40AC, PROVISIONAL name
 
 class cVehicleTrainer : public cNonGameBase
 {
@@ -447,4 +447,45 @@ float sub_824E9D88(char* pThis)
     if (f < 0.5f)
         f = 0.5f;
     return f;
+}
+
+// retail 824EB520 (PROVISIONAL name; vtable 820B81E0 slot 20): (field +0x60 - field +0x50 of the record at (+0x2A0 - 0x20)->+0x98) * float at +0x2B4.
+float cVehicleTrainer_Slot20_824EB520(char* pThis)
+{
+    int nSub = *(int*)(pThis + 0x2A0);
+    char* pObj = (char*)(nSub - 0x20);
+    if (nSub == 0)
+        pObj = 0;
+    char* pRec = *(char**)(pObj + 0x98);
+    return (*(float*)(pRec + 0x60) - *(float*)(pRec + 0x50)) * *(float*)(pThis + 0x2B4);
+}
+
+// retail 824E9750 (PROVISIONAL name; vtable 820B7F20 slot 22): calls virtual slot 46 (+0xB8) of the object at (other+0x2A0 - 0x20) with this; returns this.
+char* cVehicleTrainer_Slot22_824E9750(char* pThis, char* pOther)
+{
+    int nSub = *(int*)(pOther + 0x2A0);
+    char* pObj = (char*)(nSub - 0x20);
+    if (nSub == 0)
+        pObj = 0;
+    ((void (*)(char*))(*(void***)pObj)[0xB8 / 4])(pThis);
+    return pThis;
+}
+
+// retail 824EB550 (PROVISIONAL name; vtable 820B81E0 slot 17): returns 0 when pArg is the linked object (+0x2A0, stored 0x20 past its start), or when pArg is a 82E523F0 instance whose +0x15CC holder is that linked object; otherwise forwards to 824EA508.
+extern int sub_824EA508(char* pThis, char* pObj); // retail 824EA508 (cVOATriggerZone.cpp)
+int cVehicleTrainer_Slot17_824EB550(char* pThis, char* pArg)
+{
+    char* pLinked = *(char**)(pThis + 0x2A0);
+    pLinked = pLinked ? pLinked - 0x20 : 0;
+    if (pLinked == pArg)
+        return 0;
+    char* pSub = pArg + 0x34;
+    if (((char (*)(char*, int))(*(void***)pSub)[1])(pSub, g_82E523F0))
+    {
+        char* pLinked2 = *(char**)(pThis + 0x2A0);
+        pLinked2 = pLinked2 ? pLinked2 - 0x20 : 0;
+        if (*(char**)(pArg + 0x15CC) == pLinked2)
+            return 0;
+    }
+    return sub_824EA508(pThis, pArg);
 }

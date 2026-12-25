@@ -190,3 +190,17 @@ void cAudioPortalsProfile_Slot5_82282D38(char* pThis, int a2)
 {
     sub_82282F48(*(void**)(pThis + 0xC), a2, 1);
 }
+
+extern void sub_8227D828(void* pThis, unsigned nFlags); // retail 8227D828 (cAudioPortalsProfile scalar deleting destructor)
+
+// retail 82283108 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void cAudioPortalsProfile_Slot0_82283108(char* pThis, unsigned nFlags)
+{
+    sub_8227D828(pThis - 0x18, nFlags);
+}
+
+// retail 82283190 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void cAudioPortalsProfile_Slot0_82283190(char* pThis, unsigned nFlags)
+{
+    sub_8227D828(pThis - 0x20, nFlags);
+}

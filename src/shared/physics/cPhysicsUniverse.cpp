@@ -267,3 +267,33 @@ void cPhysicsUniverse_Slot21_82484580(char* pThis, int a2)
 {
     sub_8248B148(pThis, *(int*)(pThis + 0x18), a2);
 }
+
+extern void* sub_823989F8(void* pMem); // retail 823989F8 (cNonGameBase::cNonGameBase())
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0 (CEventHandler::LinkMsgToEventHandler)
+extern int g_831A4BD8; // current message id compared against the link ids
+extern int g_82DE3EEC; // cleared by the cPhysicsUniverse constructor
+extern int g_82DE3EBC; // cleared by the cPhysicsUniverse constructor
+extern int g_82DE3EF0; // cleared by the cPhysicsUniverse constructor
+
+// retail 8248DC60: cPhysicsUniverse constructor (cNonGameBase base, vtables, three message links on the +0x18 sub-object; mirror of Dtor_8248DDB8)
+void* sub_8248DC60(void* pThisV)
+{
+    char* pThis = (char*)pThisV;
+    sub_823989F8(pThis);
+    *(void**)(pThis + 0x00) = Vtbl_820B4D38;
+    *(void**)(pThis + 0x20) = Vtbl_820B4E54;
+    g_82DE3EEC = 0;
+    g_82DE3EBC = 0;
+    g_82DE3EF0 = 0;
+    char* pHandler = pThis + 0x18;
+    *(void**)pHandler = Vtbl_820B4E3C;
+    *(void**)(pThis + 0x34) = Vtbl_820B4E6C;
+    *(void**)(pThis + 0x40) = Vtbl_820B4E74;
+    if (*(int*)Const_831A4680 != g_831A4BD8)
+        sub_827102D0(pHandler, Const_831A4680, 0x9C40);
+    if (*(int*)Const_8307100C != g_831A4BD8)
+        sub_827102D0(pHandler, Const_8307100C, 0x8000);
+    if (*(int*)Const_831A4698 != g_831A4BD8)
+        sub_827102D0(pHandler, Const_831A4698, 0x8000);
+    return pThis;
+}
