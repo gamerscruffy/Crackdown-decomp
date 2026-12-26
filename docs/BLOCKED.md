@@ -1959,3 +1959,56 @@ S212: 823263D8 (cScheduler vtbl 82095D5C slot 11, 328 B) reverted to todo: owner
 - near6.txt lines 151-446 (S213 pass, 3 more done: 824635B0, 825BFA18, 825E60C0): rest left todo - vtable 820D32B0 callback-entry slots (82581ED0/8258AEA8/8258BCB0) belong to do-not-touch cCallBackManager.cpp; cGameControlManager/cTrivialVirtual_82412D80 (82412FE0, 8240D6xx) migrate-only; "cGangInfo/cHUDSettings/cBody" gap_ rows (823F7800, 823F78A8, 82573BD0/C80, 8247FA68/FB08, 82488158) have no vtable slot/owner evidence (rows are plain-call helpers, labels are guesses); 8260F2B0 XL_cSession thunk, 8269E3E0 vbase-adjust dtor thunk, 824EB3F0/825B78D0 float-heavy, 824EE9F0 owner class of vtable 820B3958 unproven; all cPlainVirtual_*/cTrivialVirtual_* rows are placeholder classes (no owner file).
 - near7.txt (S214 pass, 1 done: 82368CE0): rest left todo - VMX/float-heavy (8252A158, 82394808, 8221DA68, 821C4F98, 82514FF8, 8231AAE8, 82365FA8, 82367F00, 825668D8), STL ostream helper 821E2E98, owner not evidenced (82415358 slot-0 vtables 820FCCB0/8, 823E22D0 HUD sniper component ctor, 822C8C30 ragdoll-side ctor, 82185168 listener-update loop), big ctors on unmodelled bases (82484A48 cDynamicBody, 82516EB0 cProp), template-string time formatter 823CC520, 8235DA40 sound-event post.
 - 8239D6D8 (vtable-thunk slot +0xCC) / 82546070,82546088 (indexed ptr-table getters) / 8240D658,8240D6A8 (vt 820AAF68 key-list class, not cGameControlManager) / 824EE9F0 (DeleteGameObject override of an unnamed derived manager, vt 820B3958) / 82519F50 (slot lookup, vt 820BE828 owner unclear) / 8252A9F8 (small secondary vtable 820C2690, not cTrafficLight) / 823CC2D0,823CC3F8 (enum->localised string switch, owner unevidenced): owner class not evidenced (near6 label is address-neighbour only), left todo.
+- S213: 823D2920 (returns this+0x120, type 6 flags 2) is the last slot of an unnamed vtable in the 8222B920+ block (siblings 823D2598/823D28D0 share the slot shape, 823D12B0/823D30A8 before it); class name unevidenced, left todo. 8220A190 (blr) is called directly, not in any vtable; owner unevidenced.
+- S213: 8220B430 (cRooftopRaceMission racer-advance handler, 804 B; asm in work/d_8220B430.txt): r26 = racer progress (+0x24 index, +0x28 value), checkpoint vector at +0xD8/+0xDC, calls 8220C070/82257E20/8220C4F8/RooftopRace_UpdateCheckPointIcon/CreateLocalCheckPointIcon; arg types of the helpers unmodelled.
+- S213: 8220A810 (652 B, mission registry 82DE23CC +0xC0 hash + Live singleton), 82207490 (580 B, inlined weak-ref stack temp), 82A24D78/82A24DC0 (8-byte factories, vtbl 8207CB08 = helper object stored at cPedestrianWanderAgent+0x134, class unnamed), 8245D5xx/82459AA0 (vbase/member-pointer thunks, compiler-generated): left todo.
+- S213: 825065A0 (64 B, returns Matrix at this+0x160) sits in unnamed cNonGameBase-derived vtable 0x822403F8; owner class unevidenced.
+- S213: 825065E0 (12 insns, copies Vec4 at arg+0x190, sret) in vtable 0x82240434 beside cGameBase::Virtual_184; derived-class owner unevidenced.
+- S213: 82506AD0 (124 B) string-key less/equal comparator (flag byte +4, char* at +0); no vtable, owner unevidenced.
+- S213: 825092A0 (sets g_bUnknown82DE262F=1), 825092B0/82509380/82509508/825097E0/82509C78/8250A060/8250A270 (console cmds: Stun/Apocalypse/summon/possess/combust) — neighbours live only in migrate-only cDebugConsoleCommands3.cpp; real owner (cSummoner.cpp?) unevidenced for the handlers.
+- S213: 82531708/82531880/82531D18/82531DA0/82531F50 are handlers in console/message table at 0x82286570 (flags 0x400xxxxx); table owner unevidenced. 82530A70..82532xxx 8-byte functions are this-adjust thunks to DeletingDtors.
+- S213: 8220D8F8 (84 B, dtor body of 256-entry 0x14-stride array pool, vtable 8208418C) only called from cMissionManager Dtor_82202730 on a sub-table at +0x164; class of that table unevidenced.
+- S213: 82222DA8 (36 B, returns *p or default g_f82BADF5C float) helper of animation code (82222AC8); no neighbours in src, owner unevidenced.
+- S213: 82315FF8/82316328 accumulate fields into double at +0x38 with u16 count at +0x4A (not cGameDamageProfile; class unevidenced).
+- S213: 82325EC8 (72 B) interlocked increment of 82DE25BC wrapped by 82743890/98 (lwarx/stwcx + mtmsrd); compiler/lib intrinsic, no owner.
+- S213: 8216A460/8216A510/8216A640 Kynapse path-query glue (sub-objects 8207B5B4/8207CAF4/8207CB08, 82A22DC8); owner unevidenced.
+- S213: 8213E4D8 (12 B) returns Havok allocator global 82D1AEE8 (hkMemory-style getter); called only from 829F6EE0; owner file unevidenced.
+- S213: 82480208/82480268 pooled-array element dtor bodies (vtable 820E5958 shared by ~170 users, pool free 8294E7F0 nSize cap&0x3FFFFFFF); generic container, owner unevidenced.
+- S213: 82481028 (120 B) cTransformingTruck-vtable secondary-base slot (this-0x3ABC, calls vslot 0x34 then 824CCA98 CheckWheelsClear); secondary base class unmodelled.
+- S213: 82140708 (returns ExposeTables 82BACF50, vtable after cFriendlyFireEvent) / 82140950 (returns 82BAD30C, vtable after cPainVocalEvent): RetScriptTypeRegistration of event classes that have no header yet; class names unevidenced.
+- S213: 82140D30 (40 B) returns linked object (g82DE3F3C+0x124 - 0x20) or 0; same helper as CBaseActionIF_OwnerIsLinked inline, owner unevidenced.
+- S213: 82140EA8 (signed mod helper), 82140E00/821865F0/821F39E8 (VMX), 82186EA0 (std::basic_string<wchar_t> _Myptr instantiation): no owner file.
+- S213: 82189BE8 (ret 82BACD34) and 8218A3A0 (ret 82BACFF4) are RetScriptTypeRegistration of event classes not in cActionFinishedEvents.h; class unevidenced.
+- S213: 8224E010 (audio curve evaluator, caller 8226DED0 unowned), 8224BA40 (abs helper): owner unevidenced.
+- S213: 82442700 (enum->category switch, caller 823F93A0 HUD, unowned), 82400858 (std::map lower_bound of sHUDNamedEntry): no owner file.
+- S213: 8245E7D8 (fills net-manager settings block at g_pUnknown82D98EE4, caller 82616C20): cCWLive vs cCWNetManager owner unevidenced.
+- S213: 825652A0 (lwz +0x40 accessor folded across RetCustomEventID/RetTodID/RetGang), 824F2E88 (RetScriptTypeRegistration ret 82BACC5C, class unknown), 824F1FB0 etc. (this-adjust thunks): no single owner.
+- S213: 8236B8D8 (script RetWeaponPriority tail-call vslot 0x430 under cEquipment expose table; sits among cGrenade statics): owner ambiguous.
+- S213: 8238D7C0/8238D7B0 (cJammer* vtable slots, vtable class unresolved), 8238F9F8 (4 B between cMainGame/cTimeTrialGame vtables) : class unevidenced.
+- S213: 82130318 (shutdown of global list 82DE5228/522C, no source owner for the global), 8238A690 (cFile line reader, caller 8238A3C8 unowned): owner unevidenced.
+- S213: 82481B80/8248A5F0/8248A338 (cStaticBody 4-byte vslot stubs; vtable class/slot index unresolved), 82519140 (cVehicleDamageProp slot, VMX), 826A0EA0 (cVOATriggerZone array dtor).
+- S213: 82519078 (cVehicleDamageProp slot, VMX).
+- S213: 82700000-82800000 todos are XDK Xui library code (no owner file).
+- S213: 82800000-82A00000 todos are XDK/Havok library code (XGRAPHICS, cPlainVirtual_*, Device): no owner file.
+- S213: 82166368 (cTraversalCallback.cpp, VMX, no file yet).
+- S213: 82188E40 (std::ios_base init, CRT).
+- S213: 8217B2F0/B300/B310, 8217E4xx-8217Fxxx 12-byte script glue thunks (ScriptGlue family, migrate-only; owner class unevidenced).
+- S213: 82140950 returns reg 82BAD30C; sits after cPainVocalEvent's folded deleting dtor in a sibling sound-event vtable (class unnamed).
+- S213: 822BAF90 (cCharacterMotion VMX).
+- S213: 8220FD28 (std::vector<0x1C-byte elem>::reserve instantiation), 82297210 (std::list too long).
+- S213: 82530AA8/82532298 etc. (cLift/cLiftPrototype this-adjust deleting-dtor thunks): no source form.
+- S213: 825633C0 (vector<0x1C>::push_back), 82593240 (vector<16B>::size), 82562050 (script glue vcall): STL/glue, no owner.
+- 8248A5F0/8248A338/82481B80 (S213): cStaticBody 4-byte vslot stubs; vt.py neighbours mix cStaticBody/cBody tables (slot index ambiguous), left todo.
+- 82480830/82480C70 (S213): 4-byte vehicle vslot stubs (cCar/cVehicle-region, shared by cTransformingCar table); owner class of the shared base slot not evidenced, left todo.
+- 8239D6C0/8239D718 (S213): this-adjust (subi 0x18) thunks into DeletingDtor_82398888 (migrate-only DeletingDestructors.cpp); owner class of the secondary base not evidenced.
+- 8248A338/8248A5F0 (S213): cStaticBody; 8248A338 has a prologue (not a stub); 8248A5F0 estimated vslot +0x30 but cGameBase has no Virtual_30 and the slot arithmetic is unverified; left todo.
+- S213 dtor-thunk sweep (work/dtthunks.txt, 544 subi/addi->DeletingDtor thunks): only those whose next fn is a file-owning class member with a matching dtor were written (cSupplyEntryPoint, cTeleporterDoor, cWeaponCabinetDoor, cLift, cNetBase); the rest need a dtor->class map (DeletingDtor_X names carry no class). 824F1FB0/824F2098/824F2180/824F21C8 (cVehicle script-thunk run) left todo.
+- dtor-thunk sweep 2: remaining ~160 thunk targets (e.g. 824C21E8, 824C5C78, 82520A48, 825291D8, 8252A7B0, 8251CE98, 82523EF0 [2 cPrismaticProp files]) have unmodelled dtor bodies/no Vtbl_ evidence; left todo.
+8227D1D8 (min/max tracker, owner cAudioEmitterGroupProfile vs cAudioPositionProfile unclear); 8247F3D8 (vector lookup by +0x40 key on this+8 object; callers 824B2F48/824C47A8, no owner evidenced)
+82480368/824803D0 (pooled-array member dtors called by cLandVehicleProfile Linear_824AAC28 and other PoolDeletingDtors; element owner unclear); 8251C4A0 (sets +0x19C/+0x94 via vcall on this+4; base-class field, cVehicleDamageProp base unmodelled); 8238F9F8 (4 B b cGamePrototype::HandleAttributes, owner unclear: not cTimeTrialGame-evidenced)
+82140708/82189BE8/8218A3A0/82189BF8 (12 B RetScriptTypeRegistration-shaped accessors returning ExposeTables 82BACF50/82BACD34/82BACFF4; sit between two event classes, class not evidenced)
+821E36F8/821E3718/821E3728/821E3740/821E3770/821E3778/821E3780/821E6A80 (script getters between event-enum RetNames; owning cAIEvent subclass not evidenced)
+82353638/82353688 (lazy-static singleton getters after cEquipment code; vtable 82098C94 unowned)
+82325EC8 (atomic increment of 82DE25BC between 82743890/82743898 calls; neighbour cScheduler not evidenced)
+82573B78 (-4 thunk to DeletingDtor_8256B480; owner vtable 820CA444 unowned); 82516A78 (vcall slot6 thunk before cProp::RetClass, no callers); 82A6F2A0 (b 82A1A3A0 Kynapse thunk, cAiKynapseHandle not evidenced)
+824F21E0/82159FE0/82186DF8/8222FB50/82215278/82284F58 (member-array dtors / VMX / generic helpers; element type or owner not evidenced)

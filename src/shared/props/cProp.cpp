@@ -51,6 +51,7 @@ public:
     void GetBounds(float* pOut); // retail 8251AC48 PROVISIONAL name
     void GetBounds2(float* pOut); // retail 8251B1B8 PROVISIONAL name
 public:
+    void Unknown82518418();           // retail 82518418 PROVISIONAL name: empty
     void RegisterDangerousObject();   // retail 82518420 PROVISIONAL name
     unsigned char Unknown82516BD8() const; // retail 82516BD8 PROVISIONAL name: byte at prototype +0x21C
     unsigned char Unknown82516BE8() const; // retail 82516BE8 PROVISIONAL name: byte at prototype +0x2AC
@@ -677,6 +678,11 @@ void cProp::TickUpdate(float fDeltaTime)
     sub_824862A8(this, fDeltaTime);
 }
 
+// retail 82518418 PROVISIONAL name: empty (4-byte blr directly before RegisterDangerousObject)
+void cProp::Unknown82518418()
+{
+}
+
 // retail 82518420 PROVISIONAL name: when a danger value is set at +0x644 and virtual 0xC4 agrees, registers this prop with the
 // dangerous-object manager, keeps the node at +0x670 and bumps its reference count.
 void cProp::RegisterDangerousObject()
@@ -1252,4 +1258,49 @@ const Fun_Runtime::cClass& cProp_RetClass_8252DDE0(char* pThis)
 bool cProp_IsA_8252DF28(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cProp*>(pThis - 0x16C)->cProp::IsA(testClass);
+}
+
+extern void* DeletingDtor_82517178(void* pThis, unsigned nFlags); // retail 82517178
+
+// retail 8252DC98 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cProp_Slot0_8252DC98(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82517178(pThis - 0x314, nFlags);
+}
+
+// retail 8252DCA0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cProp_Slot0_8252DCA0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82517178(pThis - 0x1A0, nFlags);
+}
+
+// retail 8252DDE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cProp_Slot0_8252DDE8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82517178(pThis - 0x18, nFlags);
+}
+
+// retail 8252DF30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cProp_Slot0_8252DF30(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82517178(pThis - 0x20, nFlags);
+}
+
+// retail 8252DF50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cProp_Slot0_8252DF50(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82517178(pThis - 0x40, nFlags);
+}
+extern void* DeletingDtor_82516C80(void* pThis, unsigned nFlags); // retail 82516C80
+
+// retail 8252E000 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the scalar deleting destructor
+void* cProp_Slot0_8252E000(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82516C80(pThis - 0x1C, nFlags);
+}
+
+// retail 8252E010 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cProp_Slot0_8252E010(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82517178(pThis - 0x2D0, nFlags);
 }

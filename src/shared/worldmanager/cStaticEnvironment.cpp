@@ -564,3 +564,35 @@ const Fun_Runtime::cClass& cStaticEnvironment_RetClass_82609980(char* pThis)
 {
     return reinterpret_cast<const cStaticEnvironment*>(pThis - 0x16C)->cStaticEnvironment::RetClass();
 }
+
+extern void* DeletingDtor_82606798(void* pThis, unsigned nFlags); // retail 82606798
+
+// retail 82609908 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cStaticEnvironment_Slot0_82609908(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82606798(pThis - 0x18, nFlags);
+}
+
+// retail 82609920 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cStaticEnvironment_Slot0_82609920(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82606798(pThis - 0x20, nFlags);
+}
+
+// retail 82609930 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cStaticEnvironment_Slot0_82609930(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82606798(pThis - 0x40, nFlags);
+}
+
+// retail 82609940 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2EC) tail-calling the scalar deleting destructor
+void* cStaticEnvironment_Slot0_82609940(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82606798(pThis - 0x2EC, nFlags);
+}
+
+// retail 82609968 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cStaticEnvironment_Slot0_82609968(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82606798(pThis - 0x1A0, nFlags);
+}

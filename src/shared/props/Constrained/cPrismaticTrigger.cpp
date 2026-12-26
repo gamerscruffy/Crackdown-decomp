@@ -121,3 +121,23 @@ cNonGameBase* cPrismaticTrigger::SpawnFromPrototype(GOM::cObjectPrototype* pProt
         return sub_82525B30(pMem, pProto);
     return 0;
 }
+
+extern void* DeletingDtor_82525C00(void* pThis, unsigned nFlags); // retail 82525C00
+
+// retail 8252DC00 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cPrismaticTrigger_Slot0_8252DC00(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82525C00(pThis - 0x20, nFlags);
+}
+
+// retail 8252DC48 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cPrismaticTrigger_Slot0_8252DC48(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82525C00(pThis - 0x40, nFlags);
+}
+
+// retail 8252DF58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cPrismaticTrigger_Slot0_8252DF58(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82525C00(pThis - 0x18, nFlags);
+}

@@ -56,6 +56,9 @@ public:
     void TerminateRace(); // retail 82205CA8
     void Unknown82207CA0(); // retail 82207CA0 PROVISIONAL name: state word at +0x108 (1/2 -> 3)
     int* Unknown822079A0(int* pKey); // retail 822079A0 PROVISIONAL name: keyed list lookup (list sentinel at +0xD4)
+    void PulseMarkers(); // retail 82207768, PROVISIONAL name
+    void UpdateRacerCheckPoints(); // retail 82206588, PROVISIONAL name
+    sRaceCheckPoint* FindCheckPointNear(const Fun_Runtime::Vec3& vPosition); // retail 822066D0, PROVISIONAL name
     int* Unknown822076D8(char* pOwner); // retail 822076D8 PROVISIONAL name: list lookup by owner pointer (list sentinel at +0xE0)
     void SetBoost(float fBoost); // retail 82207C98: script "SetBoost" (stores +0x118, PROVISIONAL field meaning)
     Fun_Runtime::Vec3 GetNextCheckpointPosition(cGameBase* pRacer) const; // retail 82207A68

@@ -152,6 +152,14 @@ const Fun_Runtime::cClass& cSupplyEntryPoint::RetClass() const
     return *g_pClass_cSupplyEntryPoint;
 }
 
+extern void* DeletingDtor_82532588(void* pThis, unsigned nFlags); // retail 82532588
+
+// retail 82532958: this-adjust thunk (secondary base at +0x18) into the scalar deleting destructor
+void* cSupplyEntryPoint_DtorThunk_82532958(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82532588(pThis - 0x18, nFlags);
+}
+
 // retail 82532970 (no .pdata)
 bool cSupplyEntryPoint::IsA(const Fun_Runtime::cClass& testClass) const
 {
@@ -202,4 +210,18 @@ extern int g_n830AE780; // retail 830AE780
 void cSupplyEntryPoint_Slot5_82533690(char* pThis)
 {
     *(int*)pThis = g_n830AE780;
+}
+
+extern void* DeletingDtor_82532C28(void* pThis, unsigned nFlags); // retail 82532C28
+
+// retail 825336A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cSupplyEntryPoint_Slot0_825336A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82532C28(pThis - 0x20, nFlags);
+}
+
+// retail 825336A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cSupplyEntryPoint_Slot0_825336A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82532C28(pThis - 0x40, nFlags);
 }

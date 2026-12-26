@@ -30,6 +30,7 @@ public:
     virtual void Virtual_11C(int nUnknown1, int nUnknown2); // +0x11C retail 8238C2E0
     virtual void Virtual_124(int nUnused); // +0x124 retail 8238C350: cGameManager's, keeping the timer value first
     virtual void Virtual_128(); // +0x128 retail 8238C3D0: clears the game timer's state and +0x20 field
+    virtual void Virtual_134(); // +0x134 retail 8238C3E8: empty (overrides cGameManager's 8238B220)
 
     int m_nUnknown2C0; // +0x2C0 PROVISIONAL name: starts at 100
     int m_nEndTimer; // +0x2C4 PROVISIONAL name: the game timer's +0x20 when the match ended

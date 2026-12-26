@@ -297,3 +297,23 @@ void* sub_8248DC60(void* pThisV)
         sub_827102D0(pHandler, Const_831A4698, 0x8000);
     return pThis;
 }
+
+extern void* DeletingDtor_8248DD50(void* pThis, unsigned nFlags); // retail 8248DD50
+
+// retail 824F1CE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cPhysicsUniverse_Slot0_824F1CE8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8248DD50(pThis - 0x40, nFlags);
+}
+
+// retail 824F2058 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cPhysicsUniverse_Slot0_824F2058(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8248DD50(pThis - 0x18, nFlags);
+}
+
+// retail 824F21C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cPhysicsUniverse_Slot0_824F21C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8248DD50(pThis - 0x20, nFlags);
+}

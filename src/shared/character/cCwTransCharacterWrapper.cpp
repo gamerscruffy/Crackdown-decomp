@@ -128,3 +128,41 @@ const Fun_Runtime::cClass& cCwTransCharacterWrapper_RetClass_8231A080(char* pThi
 {
     return reinterpret_cast<const cCwTransCharacterWrapper*>(pThis - 0x16C)->cCwTransCharacterWrapper::RetClass();
 }
+
+extern void* DeletingDtor_82319D38(void* pThis, unsigned nFlags); // retail 82319D38
+
+// retail 8231A048 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cCwTransCharacterWrapper_Slot0_8231A048(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82319D38(pThis - 0x314, nFlags);
+}
+
+// retail 8231A050 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cCwTransCharacterWrapper_Slot0_8231A050(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82319D38(pThis - 0x1A0, nFlags);
+}
+
+// retail 8231A060 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCwTransCharacterWrapper_Slot0_8231A060(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82319D38(pThis - 0x18, nFlags);
+}
+
+// retail 8231A068 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCwTransCharacterWrapper_Slot0_8231A068(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82319D38(pThis - 0x20, nFlags);
+}
+
+// retail 8231A070 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCwTransCharacterWrapper_Slot0_8231A070(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82319D38(pThis - 0x40, nFlags);
+}
+
+// retail 8231A078 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cCwTransCharacterWrapper_Slot0_8231A078(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82319D38(pThis - 0x2D0, nFlags);
+}

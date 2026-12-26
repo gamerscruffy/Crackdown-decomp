@@ -118,3 +118,17 @@ bool cAudioLandVehicleExtrasProfile::IsA(const Fun_Runtime::cClass& testClass) c
 {
     return g_pClass_cAudioLandVehicleExtrasProfile->IsA(testClass);
 }
+
+extern void* DeletingDtor_822742E8(void* pThis, unsigned nFlags); // retail 822742E8
+
+// retail 82283180 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioLandVehicleExtrasProfile_Slot0_82283180(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822742E8(pThis - 0x18, nFlags);
+}
+
+// retail 822831D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioLandVehicleExtrasProfile_Slot0_822831D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822742E8(pThis - 0x20, nFlags);
+}

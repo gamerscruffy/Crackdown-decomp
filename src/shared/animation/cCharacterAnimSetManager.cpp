@@ -373,3 +373,23 @@ bool cCharacterAnimSetManager_Slot7_82221718(char* pThis, int nEntry, int nArg)
     sub_822217D8(pThis);
     return *(int*)(pThis + 0x18) != 0;
 }
+
+extern void* DeletingDtor_8221F290(void* pThis, unsigned nFlags); // retail 8221F290
+
+// retail 8224AC10 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCharacterAnimSetManager_Slot0_8224AC10(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8221F290(pThis - 0x18, nFlags);
+}
+
+// retail 8224AC30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCharacterAnimSetManager_Slot0_8224AC30(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8221F290(pThis - 0x20, nFlags);
+}
+
+// retail 8224AC38 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCharacterAnimSetManager_Slot0_8224AC38(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8221F290(pThis - 0x40, nFlags);
+}

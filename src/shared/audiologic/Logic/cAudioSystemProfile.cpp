@@ -752,3 +752,17 @@ bool cAudioSystemProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioSystemProfile->IsA(testClass);
 }
+
+extern void* DeletingDtor_82276BA8(void* pThis, unsigned nFlags); // retail 82276BA8
+
+// retail 82283088 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioSystemProfile_Slot0_82283088(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82276BA8(pThis - 0x20, nFlags);
+}
+
+// retail 822831C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioSystemProfile_Slot0_822831C0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82276BA8(pThis - 0x18, nFlags);
+}

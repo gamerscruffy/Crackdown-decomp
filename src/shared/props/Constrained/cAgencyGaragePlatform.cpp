@@ -208,3 +208,35 @@ const Fun_Runtime::cClass& cAgencyGaragePlatform_RetClass_82530AA0(char* pThis)
 {
     return reinterpret_cast<const cAgencyGaragePlatform*>(pThis - 0x16C)->cAgencyGaragePlatform::RetClass();
 }
+
+extern void* DeletingDtor_82530090(void* pThis, unsigned nFlags); // retail 82530090
+
+// retail 82530A70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cAgencyGaragePlatform_Slot0_82530A70(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530090(pThis - 0x314, nFlags);
+}
+
+// retail 82530A78 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cAgencyGaragePlatform_Slot0_82530A78(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530090(pThis - 0x1A0, nFlags);
+}
+
+// retail 82530A80 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAgencyGaragePlatform_Slot0_82530A80(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530090(pThis - 0x18, nFlags);
+}
+
+// retail 82530A90 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAgencyGaragePlatform_Slot0_82530A90(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530090(pThis - 0x20, nFlags);
+}
+
+// retail 82530A98 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cAgencyGaragePlatform_Slot0_82530A98(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530090(pThis - 0x40, nFlags);
+}

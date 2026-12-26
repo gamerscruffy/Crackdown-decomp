@@ -125,6 +125,14 @@ void cWeaponCabinetDoorPrototype::HandleAttributes(const RWS::CAttributePacket& 
     }
 }
 
+extern void* DeletingDtor_82533940(void* pThis, unsigned nFlags); // retail 82533940
+
+// retail 82533DE0: this-adjust thunk (secondary base at +0x20) into the scalar deleting destructor
+void* cWeaponCabinetDoor_DtorThunk_82533DE0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82533940(pThis - 0x20, nFlags);
+}
+
 // retail 82533DE8 (no .pdata)
 const Fun_Runtime::cClass& cWeaponCabinetDoor::RetClass() const
 {
@@ -160,4 +168,43 @@ bool cWeaponCabinetDoor_IsA_825344A8(char* pThis, const Fun_Runtime::cClass& tes
 const Fun_Runtime::cClass& cWeaponCabinetDoor_RetClass_825344C0(char* pThis)
 {
     return reinterpret_cast<const cWeaponCabinetDoor*>(pThis - 0x16C)->cWeaponCabinetDoor::RetClass();
+}
+
+extern void* DeletingDtor_82534060(void* pThis, unsigned nFlags); // retail 82534060
+
+// retail 825344A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cWeaponCabinetDoor_Slot0_825344A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82534060(pThis - 0x2D0, nFlags);
+}
+
+
+// retail 82534490 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cWeaponCabinetDoor_Slot0_82534490(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82534060(pThis - 0x20, nFlags);
+}
+
+// retail 82534498 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cWeaponCabinetDoor_Slot0_82534498(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82534060(pThis - 0x40, nFlags);
+}
+
+// retail 825344B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cWeaponCabinetDoor_Slot0_825344B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82534060(pThis - 0x314, nFlags);
+}
+
+// retail 825344B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cWeaponCabinetDoor_Slot0_825344B8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82534060(pThis - 0x1A0, nFlags);
+}
+
+// retail 825344C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cWeaponCabinetDoor_Slot0_825344C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82534060(pThis - 0x18, nFlags);
 }

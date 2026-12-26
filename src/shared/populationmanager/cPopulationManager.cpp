@@ -1271,3 +1271,23 @@ void cPopulationManager_Slot0_82513E88(char* pThis, int nValue)
     ((int*)*(char**)(pThis + 4))[nCount] = nValue;
     *(unsigned short*)(pThis + 0xA) = *(unsigned short*)(pThis + 0xA) + 1;
 }
+
+extern void* DeletingDtor_82510920(void* pThis, unsigned nFlags); // retail 82510920
+
+// retail 82516A60 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cPopulationManager_Slot0_82516A60(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82510920(pThis - 0x18, nFlags);
+}
+
+// retail 82516A68 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cPopulationManager_Slot0_82516A68(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82510920(pThis - 0x20, nFlags);
+}
+
+// retail 82516A70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cPopulationManager_Slot0_82516A70(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82510920(pThis - 0x40, nFlags);
+}

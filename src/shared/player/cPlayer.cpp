@@ -2355,3 +2355,29 @@ const Fun_Runtime::cClass& cPlayer_RetClass_8250F0E8(char* pThis)
 {
     return reinterpret_cast<const cPlayer*>(pThis - 0xA7C)->cPlayer::RetClass();
 }
+
+extern void* DeletingDtor_824F3A10(void* pThis, unsigned nFlags); // retail 824F3A10
+
+// retail 8250F0B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cPlayer_Slot0_8250F0B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824F3A10(pThis - 0x18, nFlags);
+}
+
+// retail 8250F0D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cPlayer_Slot0_8250F0D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824F3A10(pThis - 0x20, nFlags);
+}
+
+// retail 8250F0D8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cPlayer_Slot0_8250F0D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824F3A10(pThis - 0x40, nFlags);
+}
+
+// retail 8250F0E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0xAB0) tail-calling the scalar deleting destructor
+void* cPlayer_Slot0_8250F0E0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824F3A10(pThis - 0xAB0, nFlags);
+}

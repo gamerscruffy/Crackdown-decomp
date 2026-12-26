@@ -202,3 +202,41 @@ bool cPivotBasedProp_IsA_8252E048(char* pThis, const Fun_Runtime::cClass& testCl
 {
     return reinterpret_cast<const cPivotBasedProp*>(pThis - 0x16C)->cPivotBasedProp::IsA(testClass);
 }
+
+extern void* DeletingDtor_82522D30(void* pThis, unsigned nFlags); // retail 82522D30
+
+// retail 8252DC50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cPivotBasedProp_Slot0_8252DC50(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522D30(pThis - 0x20, nFlags);
+}
+
+// retail 8252DC78 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cPivotBasedProp_Slot0_8252DC78(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522D30(pThis - 0x40, nFlags);
+}
+
+// retail 8252DCF8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cPivotBasedProp_Slot0_8252DCF8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522D30(pThis - 0x2D0, nFlags);
+}
+
+// retail 8252DDC8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cPivotBasedProp_Slot0_8252DDC8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522D30(pThis - 0x314, nFlags);
+}
+
+// retail 8252DDD0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cPivotBasedProp_Slot0_8252DDD0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522D30(pThis - 0x1A0, nFlags);
+}
+
+// retail 8252DF80 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cPivotBasedProp_Slot0_8252DF80(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522D30(pThis - 0x18, nFlags);
+}

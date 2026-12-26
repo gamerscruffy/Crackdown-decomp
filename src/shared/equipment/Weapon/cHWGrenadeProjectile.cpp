@@ -214,3 +214,41 @@ const Fun_Runtime::cClass& cHWGrenadeProjectile_RetClass_8236BA50(char* pThis)
 {
     return reinterpret_cast<const cHWGrenadeProjectile*>(pThis - 0x16C)->cHWGrenadeProjectile::RetClass();
 }
+
+extern void* DeletingDtor_823656C8(void* pThis, unsigned nFlags); // retail 823656C8
+
+// retail 8236B780 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cHWGrenadeProjectile_Slot0_8236B780(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823656C8(pThis - 0x314, nFlags);
+}
+
+// retail 8236B788 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cHWGrenadeProjectile_Slot0_8236B788(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823656C8(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B8A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cHWGrenadeProjectile_Slot0_8236B8A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823656C8(pThis - 0x18, nFlags);
+}
+
+// retail 8236B9A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cHWGrenadeProjectile_Slot0_8236B9A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823656C8(pThis - 0x20, nFlags);
+}
+
+// retail 8236B9C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cHWGrenadeProjectile_Slot0_8236B9C0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823656C8(pThis - 0x40, nFlags);
+}
+
+// retail 8236BAB8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cHWGrenadeProjectile_Slot0_8236BAB8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823656C8(pThis - 0x2D0, nFlags);
+}

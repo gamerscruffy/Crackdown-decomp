@@ -98,3 +98,11 @@ bool cCwCharacterWrapper_IsA_823173B0(char* pThis, const Fun_Runtime::cClass& te
 {
     return reinterpret_cast<const cCwCharacterWrapper*>(pThis - 0x16C)->cCwCharacterWrapper::IsA(testClass);
 }
+
+extern void* DeletingDtor_822C1390(void* pThis, unsigned nFlags); // retail 822C1390
+
+// retail 823173A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCwCharacterWrapper_Slot0_823173A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822C1390(pThis - 0x18, nFlags);
+}

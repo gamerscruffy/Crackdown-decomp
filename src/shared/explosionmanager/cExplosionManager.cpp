@@ -706,3 +706,29 @@ const Fun_Runtime::cClass& cExplosionManager_RetClass_82376838(char* pThis)
 {
     return reinterpret_cast<const cExplosionManager*>(pThis - 0xCC)->cExplosionManager::RetClass();
 }
+
+extern void* DeletingDtor_82374038(void* pThis, unsigned nFlags); // retail 82374038
+
+// retail 82376820 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cExplosionManager_Slot0_82376820(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82374038(pThis - 0x40, nFlags);
+}
+
+// retail 82376830 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cExplosionManager_Slot0_82376830(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82374038(pThis - 0x100, nFlags);
+}
+
+// retail 82376840 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cExplosionManager_Slot0_82376840(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82374038(pThis - 0x18, nFlags);
+}
+
+// retail 82376848 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cExplosionManager_Slot0_82376848(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82374038(pThis - 0x20, nFlags);
+}

@@ -158,3 +158,23 @@ cNonGameBase* cPhantomBody::SpawnFromPrototype(GOM::cObjectPrototype* pProto, vo
         return sub_8247D4A0(pMem, pProto);
     return 0;
 }
+
+extern void* DeletingDtor_8247D540(void* pThis, unsigned nFlags); // retail 8247D540
+
+// retail 8247E710 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cPhantomBody_Slot0_8247E710(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247D540(pThis - 0x18, nFlags);
+}
+
+// retail 8247E718 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cPhantomBody_Slot0_8247E718(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247D540(pThis - 0x20, nFlags);
+}
+
+// retail 8247E728 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cPhantomBody_Slot0_8247E728(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247D540(pThis - 0x40, nFlags);
+}

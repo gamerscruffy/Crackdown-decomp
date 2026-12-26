@@ -299,3 +299,41 @@ const Fun_Runtime::cClass& cSmokeGrenade_RetClass_8236B958(char* pThis)
 {
     return reinterpret_cast<const cSmokeGrenade*>(pThis - 0x16C)->cSmokeGrenade::RetClass();
 }
+
+extern void* DeletingDtor_82364D88(void* pThis, unsigned nFlags); // retail 82364D88
+
+// retail 8236B720 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cSmokeGrenade_Slot0_8236B720(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364D88(pThis - 0x314, nFlags);
+}
+
+// retail 8236B728 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cSmokeGrenade_Slot0_8236B728(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364D88(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B840 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cSmokeGrenade_Slot0_8236B840(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364D88(pThis - 0x18, nFlags);
+}
+
+// retail 8236B978 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cSmokeGrenade_Slot0_8236B978(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364D88(pThis - 0x20, nFlags);
+}
+
+// retail 8236B988 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cSmokeGrenade_Slot0_8236B988(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364D88(pThis - 0x40, nFlags);
+}
+
+// retail 8236BA58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cSmokeGrenade_Slot0_8236BA58(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364D88(pThis - 0x2D0, nFlags);
+}

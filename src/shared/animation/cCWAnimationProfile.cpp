@@ -182,3 +182,11 @@ bool cCWAnimationProfile_Slot3_822253A8(char* pThis, char* pArg)
     sub_8221A2C0(pArg, *(unsigned short*)(pThis + 8) + 0xFA1, &packed, *(unsigned char*)(pSub + 9), nExtra, *(unsigned char*)(pRecord + 0x2C), 0, *(float*)(g_Unknown82BADF4C + 0x10));
     return 1;
 }
+
+extern void* DeletingDtor_82248850(void* pThis, unsigned nFlags); // retail 82248850
+
+// retail 8224AC28 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCWAnimationProfile_Slot0_8224AC28(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82248850(pThis - 0x18, nFlags);
+}

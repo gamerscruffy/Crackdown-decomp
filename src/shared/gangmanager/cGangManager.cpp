@@ -389,3 +389,11 @@ cGangManager* cGangManager::RetGangManager()
 {
     return static_cast<cGangManager*>(g_pUnknown82DE27F4);
 }
+
+extern void* DeletingDtor_823CD200(void* pThis, unsigned nFlags); // retail 823CD200
+
+// retail 823CED58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cGangManager_Slot0_823CED58(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823CD200(pThis - 0x20, nFlags);
+}

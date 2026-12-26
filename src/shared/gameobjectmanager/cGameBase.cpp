@@ -499,6 +499,22 @@ void cGameBase::Virtual_10C(char* pAttacker)
     Virtual_114(aRecord);
 }
 
+// retail 823969E8 - cGameBase's own vtable slot +0x110 (PROVISIONAL role: applies damage). The attacker is both the victim argument and
+// the attacker of the damage record built by 82317E18 (retail passes r4 for both); the record is then handed to Virtual_114.
+// Stack-argument layout of 82317E18 follows the Virtual_10C call above; the first stack slot is not written here (passed as 0).
+void cGameBase::Virtual_110(float fAmount, char* pAttacker, int /*nUnused*/, Fun_Runtime::Vec3 vPosition, Fun_Runtime::Vec3 vDirection, int nFlag)
+{
+    char* pAttackerSub = 0;
+    if (pAttacker != 0 && *reinterpret_cast<int*>(pAttacker + 0x124) != 0)
+    {
+        pAttackerSub = reinterpret_cast<char*>(*reinterpret_cast<int*>(pAttacker + 0x124) - 0x20);
+    }
+    char aRecord[0x80];
+    sub_82317E18(aRecord, fAmount, g_fUnknown82C3E5A4, pAttacker, pAttacker, pAttackerSub, &vPosition, &vDirection, &g_vZero8306F480, 0,
+                 0, 0, nFlag, 0, 0, 1, -1);
+    Virtual_114(aRecord);
+}
+
 // retail 82396C90. PROVISIONAL name: the owner unless it is a plain (non-cGameBase) object.
 cNonGameBase* cGameBase::RetGameBaseOwner()
 {
@@ -1030,7 +1046,22 @@ void cGameBase::SetFullHealth(float fFullHealth) { m_fFullHealth = fFullHealth; 
 void cGameBase::Kill(char* pAttacker) const { const_cast<cGameBase*>(this)->Virtual_10C(pAttacker); }
 
 // retail 8239D748
-void cGameBase::TakeDamage() { Virtual_110(); }
+void cGameBase::TakeDamage(float fAmount, char* pAttacker, int nUnused, Fun_Runtime::Vec3 vPosition, Fun_Runtime::Vec3 vDirection, int nFlag)
+{
+    Virtual_110(fAmount, pAttacker, nUnused, vPosition, vDirection, nFlag);
+}
+
+// retail 8239D6F8 PROVISIONAL name: tail-calls vslot +0x04
+void cGameBase::Unknown8239D6F8() { (*(void (***)(cGameBase*))this)[0x04 / 4](this); }
+
+// retail 8239D728 PROVISIONAL name: tail-calls vslot +0xC0
+void cGameBase::Unknown8239D728() { (*(void (***)(cGameBase*))this)[0xC0 / 4](this); }
+
+// retail 8239D738 PROVISIONAL name: tail-calls vslot +0xD0
+void cGameBase::Unknown8239D738() { (*(void (***)(cGameBase*))this)[0xD0 / 4](this); }
+
+// retail 8239D6A0 PROVISIONAL name: tail-calls vslot +0xC4
+void cGameBase::Unknown8239D6A0() { (*(void (***)(cGameBase*))this)[0xC4 / 4](this); }
 
 // retail 8239D6B0
 const sBodyTransform* cGameBase::RetTransform() const { return const_cast<cGameBase*>(this)->Virtual_150(); }
@@ -1041,4 +1072,24 @@ bool cGameBase::Unknown821E0510() const
     bool bNoMax = (m_fFullHealthMultiplier * m_fFullHealth == g_f820722DC);
     bool bAlive = (m_fHealth > g_f820722DC);
     return bAlive | bNoMax;
+}
+
+extern void* DeletingDtor_82395100(void* pThis, unsigned nFlags); // retail 82395100
+
+// retail 8239D6D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cGameBase_Slot0_8239D6D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82395100(pThis - 0x18, nFlags);
+}
+
+// retail 8239D718 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cGameBase_Slot0_8239D718(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82395100(pThis - 0x20, nFlags);
+}
+
+// retail 8239D720 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cGameBase_Slot0_8239D720(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82395100(pThis - 0x40, nFlags);
 }

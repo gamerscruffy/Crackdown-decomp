@@ -489,3 +489,23 @@ int cVehicleTrainer_Slot17_824EB550(char* pThis, char* pArg)
     }
     return sub_824EA508(pThis, pArg);
 }
+
+extern void* DeletingDtor_8259A098(void* pThis, unsigned nFlags); // retail 8259A098
+
+// retail 8259D6D8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cVehicleTrainer_Slot0_8259D6D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8259A098(pThis - 0x18, nFlags);
+}
+
+// retail 8259D6E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cVehicleTrainer_Slot0_8259D6E0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8259A098(pThis - 0x20, nFlags);
+}
+
+// retail 8259D6F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cVehicleTrainer_Slot0_8259D6F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8259A098(pThis - 0x40, nFlags);
+}

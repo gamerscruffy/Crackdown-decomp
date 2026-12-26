@@ -283,3 +283,11 @@ void cPopulationZone::Unknown826A3440(int nBase)
 {
     *(int*)((char*)this + 0x5C) = nBase + 0x148;
 }
+
+extern void* DeletingDtor_826A2ED0(void* pThis, unsigned nFlags); // retail 826A2ED0
+
+// retail 826A5A28 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cPopulationZone_Slot0_826A5A28(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_826A2ED0(pThis - 0x18, nFlags);
+}

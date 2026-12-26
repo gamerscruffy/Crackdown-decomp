@@ -19,6 +19,7 @@ public:
     static Fun_Runtime::cClass* StaticCreateClass();
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 8251CBD0 (no .pdata)
 public:
+    void Unknown8251EE38(); // retail 8251EE38 PROVISIONAL name: empty vtable slot (neighbours 82519078/82519140 are this class's overrides)
     int Unknown8251EE40() const; // retail 8251EE40 PROVISIONAL name: returns the constant 3
     int Unknown8251CBF8() const; // retail 8251CBF8 PROVISIONAL name: word at +0x854 (vtable 820BEC1C)
     void Unknown8251CBF0(int nValue); // retail 8251CBF0 PROVISIONAL name: stores the word at +0x854 (vtable 820BEC20)
@@ -379,6 +380,11 @@ void cVehicleDamageProp::Unknown8251CBF0(int nValue) { *(int*)((char*)this + 0x8
 // retail 8251CBF8
 int cVehicleDamageProp::Unknown8251CBF8() const { return *(const int*)((const char*)this + 0x854); }
 
+// retail 8251EE38 (PROVISIONAL name): empty
+void cVehicleDamageProp::Unknown8251EE38()
+{
+}
+
 // retail 8251EE40 (PROVISIONAL name): returns the constant 3
 int cVehicleDamageProp::Unknown8251EE40() const
 {
@@ -404,4 +410,42 @@ const Fun_Runtime::cClass& cVehicleDamageProp_RetClass_8252DDF8(char* pThis)
 bool cVehicleDamageProp_IsA_8252E008(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cVehicleDamageProp*>(pThis - 0x16C)->cVehicleDamageProp::IsA(testClass);
+}
+
+extern void* DeletingDtor_8251DFC0(void* pThis, unsigned nFlags); // retail 8251DFC0
+
+// retail 8252DCE0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cVehicleDamageProp_Slot0_8252DCE0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251DFC0(pThis - 0x18, nFlags);
+}
+
+// retail 8252DE00 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cVehicleDamageProp_Slot0_8252DE00(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251DFC0(pThis - 0x20, nFlags);
+}
+
+// retail 8252DE30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cVehicleDamageProp_Slot0_8252DE30(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251DFC0(pThis - 0x40, nFlags);
+}
+
+// retail 8252DEF8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cVehicleDamageProp_Slot0_8252DEF8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251DFC0(pThis - 0x2D0, nFlags);
+}
+
+// retail 8252DFC8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cVehicleDamageProp_Slot0_8252DFC8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251DFC0(pThis - 0x314, nFlags);
+}
+
+// retail 8252DFD0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cVehicleDamageProp_Slot0_8252DFD0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251DFC0(pThis - 0x1A0, nFlags);
 }

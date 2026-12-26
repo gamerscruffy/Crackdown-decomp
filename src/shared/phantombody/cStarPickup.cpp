@@ -207,3 +207,23 @@ const char* cStarPickup::RetName() const
 {
     return "cStarPickup";
 }
+
+extern void* DeletingDtor_8247E198(void* pThis, unsigned nFlags); // retail 8247E198
+
+// retail 8247E6F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cStarPickup_Slot0_8247E6F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247E198(pThis - 0x20, nFlags);
+}
+
+// retail 8247E6F8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cStarPickup_Slot0_8247E6F8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247E198(pThis - 0x40, nFlags);
+}
+
+// retail 8247E720 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cStarPickup_Slot0_8247E720(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247E198(pThis - 0x18, nFlags);
+}

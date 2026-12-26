@@ -486,3 +486,11 @@ void ConsoleCmd_xuifrontend_skip_client(void* pObject, wchar_t* pArgs)
     StripQuotes(sName);
     sub_8260D490(pObject, &sRest);
 }
+
+extern void* DeletingDtor_82610768(void* pThis, unsigned nFlags); // retail 82610768
+
+// retail 8269AF18 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x8) tail-calling the scalar deleting destructor
+void* cXUIFrontEnd_Slot0_8269AF18(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82610768(pThis - 0x8, nFlags);
+}

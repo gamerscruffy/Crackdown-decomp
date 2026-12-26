@@ -522,3 +522,23 @@ const Fun_Runtime::cClass& cTimeOfDay_RetClass_82567FD8(char* pThis)
 {
     return reinterpret_cast<const cTimeOfDay*>(pThis - 0x8)->cTimeOfDay::RetClass();
 }
+
+extern void* DeletingDtor_82565ED8(void* pThis, unsigned nFlags); // retail 82565ED8
+
+// retail 82567FE0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cTimeOfDay_Slot0_82567FE0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82565ED8(pThis - 0x18, nFlags);
+}
+
+// retail 82567FE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x3C) tail-calling the scalar deleting destructor
+void* cTimeOfDay_Slot0_82567FE8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82565ED8(pThis - 0x3C, nFlags);
+}
+
+// retail 82567FF0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cTimeOfDay_Slot0_82567FF0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82565ED8(pThis - 0x20, nFlags);
+}

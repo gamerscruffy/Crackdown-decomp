@@ -275,3 +275,29 @@ const Fun_Runtime::cClass& cAmbientVFXManager_RetClass_82601048(char* pThis)
 {
     return reinterpret_cast<const cAmbientVFXManager*>(pThis - 0xCC)->cAmbientVFXManager::RetClass();
 }
+
+extern void* DeletingDtor_825D5D10(void* pThis, unsigned nFlags); // retail 825D5D10
+
+// retail 82601018 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cAmbientVFXManager_Slot0_82601018(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5D10(pThis - 0x100, nFlags);
+}
+
+// retail 82601148 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAmbientVFXManager_Slot0_82601148(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5D10(pThis - 0x18, nFlags);
+}
+
+// retail 826011B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAmbientVFXManager_Slot0_826011B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5D10(pThis - 0x20, nFlags);
+}
+
+// retail 826011C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cAmbientVFXManager_Slot0_826011C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5D10(pThis - 0x40, nFlags);
+}

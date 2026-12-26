@@ -425,3 +425,47 @@ const Fun_Runtime::cClass& cTransformingTruck_RetClass_824F2110(char* pThis)
 {
     return reinterpret_cast<const cTransformingTruck*>(pThis - 0x3664)->cTransformingTruck::RetClass();
 }
+
+extern void* DeletingDtor_824BDE30(void* pThis, unsigned nFlags); // retail 824BDE30
+
+// retail 824F1D88 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x3648) tail-calling the scalar deleting destructor
+void* cTransformingTruck_Slot0_824F1D88(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824BDE30(pThis - 0x3648, nFlags);
+}
+
+// retail 824F1E68 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x3630) tail-calling the scalar deleting destructor
+void* cTransformingTruck_Slot0_824F1E68(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824BDE30(pThis - 0x3630, nFlags);
+}
+
+// retail 824F1EA0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x3650) tail-calling the scalar deleting destructor
+void* cTransformingTruck_Slot0_824F1EA0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824BDE30(pThis - 0x3650, nFlags);
+}
+
+// retail 824F1EE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x3670) tail-calling the scalar deleting destructor
+void* cTransformingTruck_Slot0_824F1EE8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824BDE30(pThis - 0x3670, nFlags);
+}
+
+// retail 824F1FC8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x3900) tail-calling the scalar deleting destructor
+void* cTransformingTruck_Slot0_824F1FC8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824BDE30(pThis - 0x3900, nFlags);
+}
+
+// retail 824F2100 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x3944) tail-calling the scalar deleting destructor
+void* cTransformingTruck_Slot0_824F2100(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824BDE30(pThis - 0x3944, nFlags);
+}
+
+// retail 824F2108 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x37D0) tail-calling the scalar deleting destructor
+void* cTransformingTruck_Slot0_824F2108(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824BDE30(pThis - 0x37D0, nFlags);
+}

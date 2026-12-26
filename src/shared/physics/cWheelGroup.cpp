@@ -357,3 +357,41 @@ const Fun_Runtime::cClass& cWheelGroup_RetClass_824F20D8(char* pThis)
 {
     return reinterpret_cast<const cWheelGroup*>(pThis - 0x16C)->cWheelGroup::RetClass();
 }
+
+extern void* DeletingDtor_824E0608(void* pThis, unsigned nFlags); // retail 824E0608
+
+// retail 824F1DA8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cWheelGroup_Slot0_824F1DA8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824E0608(pThis - 0x18, nFlags);
+}
+
+// retail 824F1EF8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cWheelGroup_Slot0_824F1EF8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824E0608(pThis - 0x20, nFlags);
+}
+
+// retail 824F1F28 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cWheelGroup_Slot0_824F1F28(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824E0608(pThis - 0x40, nFlags);
+}
+
+// retail 824F1FF0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cWheelGroup_Slot0_824F1FF0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824E0608(pThis - 0x2D0, nFlags);
+}
+
+// retail 824F2140 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cWheelGroup_Slot0_824F2140(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824E0608(pThis - 0x314, nFlags);
+}
+
+// retail 824F2148 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cWheelGroup_Slot0_824F2148(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824E0608(pThis - 0x1A0, nFlags);
+}

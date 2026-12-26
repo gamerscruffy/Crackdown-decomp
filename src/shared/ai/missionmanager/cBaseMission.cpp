@@ -475,3 +475,11 @@ void cBaseMission_Slot2_821F6F40(char* pThis)
         break;
     }
 }
+
+extern void* DeletingDtor_821FF9D0(void* pThis, unsigned nFlags); // retail 821FF9D0
+
+// retail 82213310 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the scalar deleting destructor
+void* cBaseMission_Slot0_82213310(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821FF9D0(pThis - 0x1C, nFlags);
+}

@@ -669,6 +669,12 @@ Fun_Runtime::Vec3 ScriptRetCentre(cNonGameBase* pObject)
     return pObject->Virtual_B8();
 }
 
+// retail 8239DAD0 PROVISIONAL name: tail-calls vslot +0xAC
+void cNonGameBase::Unknown8239DAD0() { (*(void (***)(cNonGameBase*))this)[0xAC / 4](this); }
+
+// retail 8239DAE0 PROVISIONAL name: tail-calls vslot +0xA4
+void cNonGameBase::Unknown8239DAE0() { (*(void (***)(cNonGameBase*))this)[0xA4 / 4](this); }
+
 // retail 8239DAF0
 void cNonGameBase::Teleport(sFloat3 vPosition)
 {
@@ -793,3 +799,5 @@ bool cNonGameBase::Unknown8213BD58() const
 {
     return (m_nNGBFlags & 1) != 0;
 }
+
+extern void* DeletingDtor_82398888(void* pThis, unsigned nFlags); // retail 82398888

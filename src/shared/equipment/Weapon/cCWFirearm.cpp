@@ -818,3 +818,34 @@ void* cCWFirearm_Slot0_8236B928(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82358490(pThis - 0x18, nFlags);
 }
+
+
+// retail 8236B708 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cCWFirearm_Slot0_8236B708(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82358490(pThis - 0x2D0, nFlags);
+}
+
+// retail 8236B800 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cCWFirearm_Slot0_8236B800(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82358490(pThis - 0x314, nFlags);
+}
+
+// retail 8236B808 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cCWFirearm_Slot0_8236B808(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82358490(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236BA38 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCWFirearm_Slot0_8236BA38(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82358490(pThis - 0x20, nFlags);
+}
+
+// retail 8236BA68 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCWFirearm_Slot0_8236BA68(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82358490(pThis - 0x40, nFlags);
+}

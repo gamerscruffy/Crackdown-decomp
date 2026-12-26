@@ -214,3 +214,41 @@ const Fun_Runtime::cClass& cMovingPlatform_RetClass_8252DE70(char* pThis)
 {
     return reinterpret_cast<const cMovingPlatform*>(pThis - 0x16C)->cMovingPlatform::RetClass();
 }
+
+extern void* DeletingDtor_82522718(void* pThis, unsigned nFlags); // retail 82522718
+
+// retail 8252DBD8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cMovingPlatform_Slot0_8252DBD8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522718(pThis - 0x20, nFlags);
+}
+
+// retail 8252DC08 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cMovingPlatform_Slot0_8252DC08(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522718(pThis - 0x40, nFlags);
+}
+
+// retail 8252DCC0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cMovingPlatform_Slot0_8252DCC0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522718(pThis - 0x2D0, nFlags);
+}
+
+// retail 8252DD80 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cMovingPlatform_Slot0_8252DD80(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522718(pThis - 0x314, nFlags);
+}
+
+// retail 8252DD88 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cMovingPlatform_Slot0_8252DD88(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522718(pThis - 0x1A0, nFlags);
+}
+
+// retail 8252DF40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cMovingPlatform_Slot0_8252DF40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82522718(pThis - 0x18, nFlags);
+}

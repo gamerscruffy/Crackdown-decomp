@@ -859,3 +859,23 @@ char* cGenCharProfile_Slot6_8213E470(char* pThis, unsigned int nFlags)
         g_pBlockAllocator_82D1AEE8->Free(pThis, 8, 0x1C);
     return pThis;
 }
+
+extern void* DeletingDtor_822C3458(void* pThis, unsigned nFlags); // retail 822C3458
+
+// retail 82317280 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cGenCharProfile_Slot0_82317280(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822C3458(pThis - 0x20, nFlags);
+}
+
+// retail 82317298 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cGenCharProfile_Slot0_82317298(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822C3458(pThis - 0x40, nFlags);
+}
+
+// retail 823173E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cGenCharProfile_Slot0_823173E8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822C3458(pThis - 0x18, nFlags);
+}

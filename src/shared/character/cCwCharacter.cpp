@@ -632,3 +632,84 @@ const Fun_Runtime::cClass& cCwCharacter_RetClass_82317420(char* pThis)
 {
     return reinterpret_cast<const cCwCharacter*>(pThis - 0x16C)->cCwCharacter::RetClass();
 }
+
+extern void* DeletingDtor_8229CBE0(void* pThis, unsigned nFlags); // retail 8229CBE0
+
+// retail 82317288 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cCwCharacter_Slot0_82317288(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229CBE0(pThis - 0x2D0, nFlags);
+}
+
+// retail 823172D8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cCwCharacter_Slot0_823172D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229CBE0(pThis - 0x314, nFlags);
+}
+
+// retail 823172E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cCwCharacter_Slot0_823172E0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229CBE0(pThis - 0x1A0, nFlags);
+}
+
+// retail 82317380 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCwCharacter_Slot0_82317380(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229CBE0(pThis - 0x18, nFlags);
+}
+
+// retail 823173D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCwCharacter_Slot0_823173D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229CBE0(pThis - 0x20, nFlags);
+}
+
+// retail 823173E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCwCharacter_Slot0_823173E0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229CBE0(pThis - 0x40, nFlags);
+}
+
+// retail 8229EB40 (called by DeletingDtor_8229CBE0): cCwCharacter destructor body - resets the vtables, tears down embedded sub-objects, unlinks the list node at +0x1410, then runs the base destructor.
+extern char Vtbl_8208BE18[], Vtbl_82089E20[], Vtbl_8208A338[], Vtbl_8208A350[], Vtbl_8208A368[], Vtbl_8208A370[], Vtbl_8208A388[], Vtbl_8208BDE4[], Vtbl_8208AA8C[];
+extern char Vtbl_8207BE64[], Vtbl_8207BE7C[], Vtbl_8207B734[], Vtbl_820E5958[];
+extern void sub_82215A90(void* pThis);
+extern void Dtor_82356258(void* pThis);
+extern void sub_8255CF80(void* pThis);
+extern void sub_8213EC88(void* pThis);
+extern void sub_823165C8(void* pThis);
+extern int Linear_822B8B58(int p0);
+void cCwCharacter_DtorBody_8229EB40(char* pThis)
+{
+    *(void**)(pThis + 0x314) = Vtbl_8208BE18;
+    *(void**)(pThis + 0x000) = Vtbl_82089E20;
+    *(void**)(pThis + 0x018) = Vtbl_8208A338;
+    *(void**)(pThis + 0x020) = Vtbl_8208A350;
+    *(void**)(pThis + 0x034) = Vtbl_8208A368;
+    *(void**)(pThis + 0x040) = Vtbl_8208A370;
+    *(void**)(pThis + 0x1A0) = Vtbl_8208A388;
+    *(void**)(pThis + 0x2D0) = Vtbl_8208BDE4;
+    char* p18E0 = pThis + 0x18E0;
+    *(void**)p18E0 = Vtbl_8208AA8C;
+    sub_82215A90(p18E0 + 0xC0);
+    char* p1550 = pThis + 0x1550;
+    Dtor_82356258(p1550 + 0xA0);
+    *(void**)(p1550 + 0x44) = Vtbl_8207BE64;
+    *(void**)(p1550 + 0x58) = Vtbl_8207BE7C;
+    sub_8255CF80(p1550 + 0x44);
+    *(void**)(p1550 + 0x10) = Vtbl_8207BE64;
+    *(void**)(p1550 + 0x24) = Vtbl_8207BE7C;
+    sub_8255CF80(p1550 + 0x10);
+    char* p1410 = pThis + 0x1410;
+    *(void**)p1410 = Vtbl_8207B734;
+    if (*(int*)(p1410 + 0xC) != 0)
+    {
+        *(int*)(*(int*)(p1410 + 0x8) + 4) = *(int*)(p1410 + 0x4);
+        *(int*)(*(int*)(p1410 + 0x4) + 8) = *(int*)(p1410 + 0x8);
+    }
+    *(void**)p1410 = Vtbl_820E5958;
+    sub_8213EC88(pThis + 0x1360);
+    sub_823165C8(pThis + 0x1250);
+    Linear_822B8B58((int)pThis);
+}

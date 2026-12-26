@@ -215,3 +215,10 @@ void* cAudioEngineProfile_Slot0_822831F0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82272C18(pThis - 0x18, nFlags);
 }
+
+
+// retail 822830D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioEngineProfile_Slot0_822830D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82272C18(pThis - 0x20, nFlags);
+}

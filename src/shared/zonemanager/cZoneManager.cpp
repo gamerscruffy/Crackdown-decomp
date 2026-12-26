@@ -369,3 +369,29 @@ const Fun_Runtime::cClass& cZoneManager_RetClass_826A59F8(char* pThis)
 {
     return reinterpret_cast<const cZoneManager*>(pThis - 0xCC)->cZoneManager::RetClass();
 }
+
+extern void* DeletingDtor_826A3F88(void* pThis, unsigned nFlags); // retail 826A3F88
+
+// retail 826A5A00 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cZoneManager_Slot0_826A5A00(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_826A3F88(pThis - 0x18, nFlags);
+}
+
+// retail 826A5A08 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cZoneManager_Slot0_826A5A08(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_826A3F88(pThis - 0x20, nFlags);
+}
+
+// retail 826A5A10 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cZoneManager_Slot0_826A5A10(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_826A3F88(pThis - 0x40, nFlags);
+}
+
+// retail 826A5A20 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cZoneManager_Slot0_826A5A20(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_826A3F88(pThis - 0x100, nFlags);
+}

@@ -172,6 +172,14 @@ void sub_82533430(char* pThis, char* pPlayer)
     }
 }
 
+extern void* DeletingDtor_82532C28(void* pThis, unsigned nFlags); // retail 82532C28
+
+// retail 825336B0: this-adjust thunk (secondary base at +0x18) into the scalar deleting destructor
+void* cTeleporterDoor_DtorThunk_825336B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82532C28(pThis - 0x18, nFlags);
+}
+
 // retail 825336B8 (no .pdata)
 const Fun_Runtime::cClass& cTeleporterDoor::RetClass() const
 {
@@ -216,4 +224,36 @@ bool cTeleporterDoor_IsA_82533DA8(char* pThis, const Fun_Runtime::cClass& testCl
 const Fun_Runtime::cClass& cTeleporterDoor_RetClass_82533DB8(char* pThis)
 {
     return reinterpret_cast<const cTeleporterDoor*>(pThis - 0x16C)->cTeleporterDoor::RetClass();
+}
+
+extern void* DeletingDtor_82533940(void* pThis, unsigned nFlags); // retail 82533940
+
+// retail 82533DB0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cTeleporterDoor_Slot0_82533DB0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82533940(pThis - 0x40, nFlags);
+}
+
+// retail 82533DC0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cTeleporterDoor_Slot0_82533DC0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82533940(pThis - 0x2D0, nFlags);
+}
+
+// retail 82533DC8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cTeleporterDoor_Slot0_82533DC8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82533940(pThis - 0x314, nFlags);
+}
+
+// retail 82533DD0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cTeleporterDoor_Slot0_82533DD0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82533940(pThis - 0x1A0, nFlags);
+}
+
+// retail 82533DD8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cTeleporterDoor_Slot0_82533DD8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82533940(pThis - 0x18, nFlags);
 }

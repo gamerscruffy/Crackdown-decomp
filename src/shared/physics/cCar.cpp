@@ -14,6 +14,7 @@ class cCar
 public:
     void* Unknown82480990() const; // retail 82480990 PROVISIONAL name: the cCarDamageProfile* at +0x1964
     void Unknown82480958(); // retail 82480958 PROVISIONAL name: calls vslot 0 (destructor slot) with flag 0
+    void Unknown82480830(); // retail 82480830 PROVISIONAL name: empty vslot, directly before Unknown82480838
     unsigned char Unknown82480838() const; // retail 82480838 PROVISIONAL name: byte at [+0x11E0]+0x210
     const char* RetName() const; // retail 82480948 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 82480848 (non-virtual here: the base chain is unmodelled)
@@ -27,6 +28,7 @@ public:
     void ReceiveRigidBodyProfile(const char* pName); // retail 824C3828 PROVISIONAL name: sends the named "return cRigidBodyProfile*" message, keeps the reply at +0x1960
     void ReceiveCarDamageProfile(const char* pName); // retail 824C3928 PROVISIONAL name: sends the named "return cCarDamageProfile*" message, keeps the reply at +0x1964
     bool EnterPhysicalState(); // retail 824C39D0
+    void Unknown824C3A40(); // retail 824C3A40 PROVISIONAL name: branch thunk to cVehicle's 824D6B30
 };
 
 Fun_Runtime::cClass* cCar::StaticCreateClass()
@@ -193,6 +195,11 @@ bool cCar::EnterPhysicalState()
     return false;
 }
 
+extern void sub_824D6B30(void* pThis); // retail 824D6B30 (cVehicle.cpp)
+
+// retail 824C3A40 PROVISIONAL name: tail-branches to 824D6B30
+void cCar::Unknown824C3A40() { sub_824D6B30(this); }
+
 // retail 82480848 (no .pdata)
 const Fun_Runtime::cClass& cCar::RetClass() const
 {
@@ -227,6 +234,9 @@ void* cCar::Unknown82480990() const
 {
     return *(void* const*)((const char*)this + 0x1964);
 }
+
+// retail 82480830: empty
+void cCar::Unknown82480830() {}
 
 // retail 82480838: byte at [+0x11E0]+0x210
 unsigned char cCar::Unknown82480838() const

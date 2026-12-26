@@ -3050,3 +3050,5 @@ void cCharacterEntityIF::Unknown8213FBB0(void* pTarget)
         *(char**)(*(char**)(pNode + 4) + 8) = pNode;
     }
 }
+
+extern void* DeletingDtor_821542E8(void* pThis, unsigned nFlags); // retail 821542E8

@@ -447,3 +447,11 @@ int cVOATriggerZone_Slot17_824EA508(char* pThis, char* pObj)
     char* pRecord = ((char* (*)(float*, char*))(*(void***)pObj)[0xB8 / 4])(aBuf, pObj);
     return sub_824E8E60(pThis + 0x20, pRecord, fValue);
 }
+
+extern void* DeletingDtor_826A1540(void* pThis, unsigned nFlags); // retail 826A1540
+
+// retail 826A5A30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cVOATriggerZone_Slot0_826A5A30(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_826A1540(pThis - 0x40, nFlags);
+}

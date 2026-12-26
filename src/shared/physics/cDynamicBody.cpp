@@ -1710,3 +1710,41 @@ bool cDynamicBody_Slot9_82486BE0(char* pThis)
 {
     return *reinterpret_cast<unsigned char*>(pThis + 0x378) != 0;
 }
+
+extern void* DeletingDtor_82484D20(void* pThis, unsigned nFlags); // retail 82484D20
+
+// retail 824F1D70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cDynamicBody_Slot0_824F1D70(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82484D20(pThis - 0x18, nFlags);
+}
+
+// retail 824F1E58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cDynamicBody_Slot0_824F1E58(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82484D20(pThis - 0x20, nFlags);
+}
+
+// retail 824F1E90 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cDynamicBody_Slot0_824F1E90(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82484D20(pThis - 0x40, nFlags);
+}
+
+// retail 824F1F80 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cDynamicBody_Slot0_824F1F80(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82484D20(pThis - 0x2D0, nFlags);
+}
+
+// retail 824F2088 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cDynamicBody_Slot0_824F2088(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82484D20(pThis - 0x314, nFlags);
+}
+
+// retail 824F2090 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cDynamicBody_Slot0_824F2090(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82484D20(pThis - 0x1A0, nFlags);
+}

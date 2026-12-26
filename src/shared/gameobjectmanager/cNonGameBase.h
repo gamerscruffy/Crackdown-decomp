@@ -155,6 +155,8 @@ public:
     void Unknown823999E0(); // retail 823999E0 PROVISIONAL name: tail-calls vtable slot 0x6C of the object at +0xA0 when set
     bool Unknown82399A00() const; // retail 82399A00 PROVISIONAL name: true while the physical state has not been entered (m_nNGBFlags bit 0 clear)
 
+    void Unknown8239DAD0(); // retail 8239DAD0 PROVISIONAL name: tail-calls slot +0xAC
+    void Unknown8239DAE0(); // retail 8239DAE0 PROVISIONAL name: tail-calls slot +0xA4
     void Teleport(sFloat3 vPosition); // retail 8239DAF0 (script name "Teleport")
     const char* RetProtoTypeName(); // retail 8239DB40 (script name "RetProtoTypeName")
     void ConstructCommon(); // retail 82398D50 (no .pdata)

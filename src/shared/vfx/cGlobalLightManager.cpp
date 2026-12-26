@@ -839,3 +839,29 @@ const Fun_Runtime::cClass& cGlobalLightManager_RetClass_82601198(char* pThis)
 {
     return reinterpret_cast<const cGlobalLightManager*>(pThis - 0xCC)->cGlobalLightManager::RetClass();
 }
+
+extern void* DeletingDtor_825B98E0(void* pThis, unsigned nFlags); // retail 825B98E0
+
+// retail 82601028 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cGlobalLightManager_Slot0_82601028(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825B98E0(pThis - 0x20, nFlags);
+}
+
+// retail 82601030 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cGlobalLightManager_Slot0_82601030(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825B98E0(pThis - 0x40, nFlags);
+}
+
+// retail 826010C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cGlobalLightManager_Slot0_826010C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825B98E0(pThis - 0x100, nFlags);
+}
+
+// retail 826011A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cGlobalLightManager_Slot0_826011A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825B98E0(pThis - 0x18, nFlags);
+}

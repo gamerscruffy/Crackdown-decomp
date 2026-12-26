@@ -432,3 +432,17 @@ void cTriggerManager_Init()
                                      L"Set Probability of Success HUD element on or off", L"Trigger", true, 0);
     sub_825894E8();
 }
+
+extern void* DeletingDtor_8258CD20(void* pThis, unsigned nFlags); // retail 8258CD20
+
+// retail 825931A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x4) tail-calling the scalar deleting destructor
+void* cTriggerManager_Slot0_825931A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8258CD20(pThis - 0x4, nFlags);
+}
+
+// retail 825931A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x10) tail-calling the scalar deleting destructor
+void* cTriggerManager_Slot0_825931A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8258CD20(pThis - 0x10, nFlags);
+}

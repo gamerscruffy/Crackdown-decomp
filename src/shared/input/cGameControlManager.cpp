@@ -1620,3 +1620,17 @@ char* sub_8240E880(char* pThis)
     }
     return 0;
 }
+
+extern void* DeletingDtor_8240DB20(void* pThis, unsigned nFlags); // retail 8240DB20
+
+// retail 82417430 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0xC) tail-calling the scalar deleting destructor
+void* cGameControlManager_Slot0_82417430(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8240DB20(pThis - 0xC, nFlags);
+}
+
+// retail 82417438 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x8) tail-calling the scalar deleting destructor
+void* cGameControlManager_Slot0_82417438(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8240DB20(pThis - 0x8, nFlags);
+}

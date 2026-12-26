@@ -186,3 +186,34 @@ void* cShrapnelGrenade_Slot0_8236B790(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82364198(pThis - 0x40, nFlags);
 }
+
+
+// retail 8236B758 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cShrapnelGrenade_Slot0_8236B758(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364198(pThis - 0x20, nFlags);
+}
+
+// retail 8236B828 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cShrapnelGrenade_Slot0_8236B828(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364198(pThis - 0x2D0, nFlags);
+}
+
+// retail 8236B8A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cShrapnelGrenade_Slot0_8236B8A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364198(pThis - 0x314, nFlags);
+}
+
+// retail 8236B8B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cShrapnelGrenade_Slot0_8236B8B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364198(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236BA30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cShrapnelGrenade_Slot0_8236BA30(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364198(pThis - 0x18, nFlags);
+}

@@ -972,3 +972,32 @@ Fun_Runtime::RetVal cTransformingCar_Thunk_824F2158(char* pThis) { return cTrans
 
 // retail 824F2170
 short cTransformingCar_Thunk_824F2170(char* pThis) { return sub_82480B20(pThis - 0x3630); }
+extern void* DeletingDtor_824B7548(void* pThis, unsigned nFlags);
+void* cTransformingCar_Slot0_824F1D78(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B7548(pThis - 0x3648, nFlags);
+}
+void* cTransformingCar_Slot0_824F1E40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B7548(pThis - 0x3630, nFlags);
+}
+void* cTransformingCar_Slot0_824F1E78(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B7548(pThis - 0x3650, nFlags);
+}
+void* cTransformingCar_Slot0_824F1EB0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B7548(pThis - 0x3670, nFlags);
+}
+void* cTransformingCar_Slot0_824F1FA0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B7548(pThis - 0x3900, nFlags);
+}
+void* cTransformingCar_Slot0_824F20C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B7548(pThis - 0x3944, nFlags);
+}
+void* cTransformingCar_Slot0_824F20D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B7548(pThis - 0x37D0, nFlags);
+}

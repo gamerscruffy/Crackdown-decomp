@@ -343,3 +343,29 @@ void cAmbientVFX::InitFromPrototype(const cGameBasePrototype* pPrototype)
 {
     reinterpret_cast<cGameBase*>(this)->InitFromPrototype(pPrototype);
 }
+
+extern void* DeletingDtor_825D5140(void* pThis, unsigned nFlags); // retail 825D5140
+
+// retail 82600FF0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cAmbientVFX_Slot0_82600FF0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5140(pThis - 0x40, nFlags);
+}
+
+// retail 826010D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cAmbientVFX_Slot0_826010D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5140(pThis - 0x1A0, nFlags);
+}
+
+// retail 82601170 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAmbientVFX_Slot0_82601170(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5140(pThis - 0x18, nFlags);
+}
+
+// retail 826011F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAmbientVFX_Slot0_826011F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D5140(pThis - 0x20, nFlags);
+}

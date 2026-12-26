@@ -200,3 +200,34 @@ void* cExplosiveGrenade_Slot0_8236B920(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82363590(pThis - 0x20, nFlags);
 }
+
+
+// retail 8236B6B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cExplosiveGrenade_Slot0_8236B6B8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82363590(pThis - 0x314, nFlags);
+}
+
+// retail 8236B6C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cExplosiveGrenade_Slot0_8236B6C0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82363590(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B838 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cExplosiveGrenade_Slot0_8236B838(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82363590(pThis - 0x18, nFlags);
+}
+
+// retail 8236B930 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cExplosiveGrenade_Slot0_8236B930(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82363590(pThis - 0x40, nFlags);
+}
+
+// retail 8236B9C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cExplosiveGrenade_Slot0_8236B9C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82363590(pThis - 0x2D0, nFlags);
+}

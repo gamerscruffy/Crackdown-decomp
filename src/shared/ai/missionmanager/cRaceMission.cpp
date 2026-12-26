@@ -267,6 +267,112 @@ void cRaceMission::TerminateRace()
 // PROVISIONAL callee name: 822076D8 finds the racer's entry in the mission's second list (+0xDC).
 extern sRaceRacerProgress* sub_822076D8(const cRaceMission* pMission, cGameBase* pRacer);
 
+extern float sub_821BC260(void* pTimer); // retail 821BC260: float read of the game-time based timer at pTimer
+
+// retail 82206588, PROVISIONAL name: per-frame update of the racers (list at +0xDC). For each racer that is alive and has not
+// finished, finds the checkpoint slot near its position; when it differs from the racer's last one, stores the timestamp (+0x10),
+// the checkpoint (+0x18), bumps the count (+0x1C) and notifies the racer with 0x3EC (checkpoint) or, for the finish object, marks
+// it finished (+0x20) and notifies 0x3ED. The racer element layout is only known by these offsets (the Racers typedef is a stand-in).
+void cRaceMission::UpdateRacerCheckPoints()
+{
+    for (Racers::iterator it = m_Racers.begin(); it != m_Racers.end(); ++it)
+    {
+        char* pElem = reinterpret_cast<char*>(&*it);
+        cScriptHost* pHost = *reinterpret_cast<cScriptHost**>(pElem + 0xC);
+        if (!pHost)
+            continue;
+        char* pObject = reinterpret_cast<char*>(pHost) - 0x20;
+        if (!pObject)
+            continue;
+        if (*(unsigned char*)(pObject + 0xBB) & 1)
+            continue;
+        if (*(unsigned char*)(pElem + 0x20))
+            continue;
+        sRaceCheckPoint* pCheckPoint = FindCheckPointNear(pHost->RetScriptPosition());
+        if (!pCheckPoint || pCheckPoint->m_pObject == *reinterpret_cast<cScriptHost**>(pElem + 0x18))
+            continue;
+        *(float*)(pElem + 0x10) = sub_821BC260(reinterpret_cast<char*>(this) + 0x110);
+        *reinterpret_cast<cScriptHost**>(pElem + 0x18) = pCheckPoint->m_pObject;
+        *(int*)(pElem + 0x1C) += 1;
+        if (pCheckPoint == reinterpret_cast<sRaceCheckPoint*>(&m_pFinish))
+        {
+            *(unsigned char*)(pElem + 0x20) = 1;
+            pHost->NotifyCustomEvent(0x3ED);
+        }
+        else
+        {
+            pHost->NotifyCustomEvent(0x3EC);
+        }
+    }
+}
+
+extern float g_f82071880; // retail 82071880: squared search radius
+
+// retail 822066D0, PROVISIONAL name: returns the first checkpoint slot (the finish object at +0xF8 is tried first, then the
+// list at +0xD0) whose position is within the squared radius g_f82071880 of vPosition, else 0.
+sRaceCheckPoint* cRaceMission::FindCheckPointNear(const Fun_Runtime::Vec3& vPosition)
+{
+    sRaceCheckPoint* pFinish = reinterpret_cast<sRaceCheckPoint*>(&m_pFinish);
+    if (m_pFinish)
+    {
+        __vector4 vDelta = __vsubfp(m_pFinish->RetScriptPosition().m_Vector, vPosition.m_Vector);
+        if (__vmsum3fp(vDelta, vDelta).x < g_f82071880)
+            return pFinish;
+    }
+    for (CheckPoints::iterator it = m_CheckPoints.begin(); it != m_CheckPoints.end(); ++it)
+    {
+        __vector4 vDelta = __vsubfp(it->m_pObject->RetScriptPosition().m_Vector, vPosition.m_Vector);
+        if (__vmsum3fp(vDelta, vDelta).x < g_f82071880)
+            return &*it;
+    }
+    return 0;
+}
+
+// Runs virtual slot 0x2C (index 11) of the object stored at +0xA4 of pHost, when there is one (PROVISIONAL helper: inlined in retail).
+static void RaceMission_NotifyLinked(cScriptHost* pHost)
+{
+    void* pLinked = *reinterpret_cast<void**>(reinterpret_cast<char*>(pHost) + 0xA4);
+    if (pLinked)
+    {
+        typedef void (__thiscall *pfnLinked)(void*);
+        (*reinterpret_cast<pfnLinked**>(pLinked))[0x2C / 4](pLinked);
+    }
+}
+
+// retail 82207768, PROVISIONAL name: per-frame marker pulse. Pulses (82207908) the start object's position unless the state
+// word at +0x108 is 4; in state 4 it pulses every checkpoint and then the finish object instead.
+void cRaceMission::PulseMarkers()
+{
+    int nState = *(int*)(reinterpret_cast<char*>(this) + 0x108);
+    if (nState != 4 && m_pStart)
+    {
+        RaceMission_NotifyLinked(m_pStart);
+        Fun_Runtime::Vec3 vPosition = m_pStart->RetScriptPosition();
+        sub_82207908(reinterpret_cast<char*>(this), reinterpret_cast<char*>(&vPosition), 0);
+    }
+    if (*(int*)(reinterpret_cast<char*>(this) + 0x108) == 4)
+    {
+        for (CheckPoints::iterator it = m_CheckPoints.begin(); it != m_CheckPoints.end(); ++it)
+        {
+            if (it->m_pObject)
+            {
+                RaceMission_NotifyLinked(it->m_pObject);
+                Fun_Runtime::Vec3 vPosition = it->m_pObject->RetScriptPosition();
+                int* pFound = Unknown822079A0(reinterpret_cast<int*>(&*it));
+                if (pFound && *pFound)
+                    reinterpret_cast<cScriptHost*>(*pFound)->RetScriptPosition(); // retail calls this and discards the position
+                sub_82207908(reinterpret_cast<char*>(this), reinterpret_cast<char*>(&vPosition), 0);
+            }
+        }
+        if (m_pFinish)
+        {
+            RaceMission_NotifyLinked(m_pFinish);
+            Fun_Runtime::Vec3 vPosition = m_pFinish->RetScriptPosition();
+            sub_82207908(reinterpret_cast<char*>(this), reinterpret_cast<char*>(&vPosition), 0);
+        }
+    }
+}
+
 // retail 82207A68: script "GetNextCheckpointPosition". Once the racer's current checkpoint is found, it
 // returns the position of the second one after it, else the one after it, else the first.
 Fun_Runtime::Vec3 cRaceMission::GetNextCheckpointPosition(cGameBase* pRacer) const
@@ -562,4 +668,12 @@ int* cRaceMission::Unknown822076D8(char* pOwner)
         pNode = reinterpret_cast<int*>(*pNode);
     }
     return 0;
+}
+
+extern void* DeletingDtor_82205998(void* pThis, unsigned nFlags); // retail 82205998
+
+// retail 82213318 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the scalar deleting destructor
+void* cRaceMission_Slot0_82213318(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82205998(pThis - 0x1C, nFlags);
 }

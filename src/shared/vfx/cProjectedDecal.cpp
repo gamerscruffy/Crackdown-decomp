@@ -343,3 +343,29 @@ const Fun_Runtime::cClass& cProjectedDecal_RetClass_82601040(char* pThis)
 {
     return reinterpret_cast<const cProjectedDecal*>(pThis - 0xCC)->cProjectedDecal::RetClass();
 }
+
+extern void* DeletingDtor_825D7840(void* pThis, unsigned nFlags); // retail 825D7840
+
+// retail 82601060 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cProjectedDecal_Slot0_82601060(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D7840(pThis - 0x20, nFlags);
+}
+
+// retail 82601080 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cProjectedDecal_Slot0_82601080(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D7840(pThis - 0x40, nFlags);
+}
+
+// retail 826010E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cProjectedDecal_Slot0_826010E8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D7840(pThis - 0x100, nFlags);
+}
+
+// retail 826011E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cProjectedDecal_Slot0_826011E0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825D7840(pThis - 0x18, nFlags);
+}

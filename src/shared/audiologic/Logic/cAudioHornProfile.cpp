@@ -151,3 +151,17 @@ bool cAudioHornProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioHornProfile->IsA(testClass);
 }
+
+extern void* DeletingDtor_82279790(void* pThis, unsigned nFlags); // retail 82279790
+
+// retail 822830E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioHornProfile_Slot0_822830E8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82279790(pThis - 0x18, nFlags);
+}
+
+// retail 82283168 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioHornProfile_Slot0_82283168(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82279790(pThis - 0x20, nFlags);
+}

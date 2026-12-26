@@ -149,3 +149,17 @@ void cAudioCueListProfile_MatchId_82270B80(char* pThis, int* pQuery)
         return;
     pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }
+
+extern void* DeletingDtor_82270558(void* pThis, unsigned nFlags); // retail 82270558
+
+// retail 82283118 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioCueListProfile_Slot0_82283118(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270558(pThis - 0x18, nFlags);
+}
+
+// retail 822831A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioCueListProfile_Slot0_822831A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270558(pThis - 0x20, nFlags);
+}

@@ -621,3 +621,29 @@ const Fun_Runtime::cClass& cScriptManager_RetClass_82564D48(char* pThis)
 {
     return reinterpret_cast<const cScriptManager*>(pThis - 0xCC)->cScriptManager::RetClass();
 }
+
+extern void* DeletingDtor_8255E930(void* pThis, unsigned nFlags); // retail 8255E930
+
+// retail 82564D30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cScriptManager_Slot0_82564D30(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8255E930(pThis - 0x18, nFlags);
+}
+
+// retail 82564D40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cScriptManager_Slot0_82564D40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8255E930(pThis - 0x20, nFlags);
+}
+
+// retail 82564D50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cScriptManager_Slot0_82564D50(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8255E930(pThis - 0x40, nFlags);
+}
+
+// retail 82564D68 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cScriptManager_Slot0_82564D68(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8255E930(pThis - 0x100, nFlags);
+}

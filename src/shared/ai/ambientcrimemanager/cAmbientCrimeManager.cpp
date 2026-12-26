@@ -424,3 +424,16 @@ void* cAmbientCrimeManager_Slot0_821FAB60(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_821F7DB8(pThis - 0x18, nFlags);
 }
+
+
+// retail 821FAB50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAmbientCrimeManager_Slot0_821FAB50(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821F7DB8(pThis - 0x20, nFlags);
+}
+
+// retail 821FAB58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cAmbientCrimeManager_Slot0_821FAB58(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821F7DB8(pThis - 0x40, nFlags);
+}

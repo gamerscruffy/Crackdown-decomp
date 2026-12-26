@@ -2094,3 +2094,11 @@ bool cAiTargetInfo_Unknown_821F1A30(cAiTargetInfo* pThis)
         return true;
     return pThis->m_fLastPrimaryFireCheckTime > g_f83071084 - sub_8254C568() * g_f820704AC;
 }
+
+extern void* DeletingDtor_821ED518(void* pThis, unsigned nFlags); // retail 821ED518
+
+// retail 821F4DF0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAiTargetInfo_Slot0_821F4DF0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821ED518(pThis - 0x20, nFlags);
+}

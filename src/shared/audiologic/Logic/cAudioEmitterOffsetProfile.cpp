@@ -139,3 +139,17 @@ void cAudioEmitterOffsetProfile_Slot16_82271AD8(char* pThis, float* pOut)
     g_82E34428[1] = 0;
     *pOut = (float)nRand * (fHi - fLo) * 3.0517578e-05f + fLo;
 }
+
+extern void* DeletingDtor_82270FF8(void* pThis, unsigned nFlags); // retail 82270FF8
+
+// retail 822830A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioEmitterOffsetProfile_Slot0_822830A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270FF8(pThis - 0x18, nFlags);
+}
+
+// retail 82283130 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioEmitterOffsetProfile_Slot0_82283130(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270FF8(pThis - 0x20, nFlags);
+}

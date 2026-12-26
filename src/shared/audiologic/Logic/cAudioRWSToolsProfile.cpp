@@ -113,3 +113,17 @@ bool cAudioRWSToolsProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioRWSToolsProfile->IsA(testClass);
 }
+
+extern void* DeletingDtor_8227CE30(void* pThis, unsigned nFlags); // retail 8227CE30
+
+// retail 82283150 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioRWSToolsProfile_Slot0_82283150(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8227CE30(pThis - 0x18, nFlags);
+}
+
+// retail 822831B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioRWSToolsProfile_Slot0_822831B8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8227CE30(pThis - 0x20, nFlags);
+}

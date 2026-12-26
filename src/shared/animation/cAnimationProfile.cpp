@@ -317,3 +317,11 @@ bool cAnimationProfile::Unknown82214CD0(const char* pType) const
 {
     return strcmp(pType, "AEV") == 0 || strcmp(pType, "rwID_ANIMEVENTS") == 0;
 }
+
+extern void* DeletingDtor_82213D08(void* pThis, unsigned nFlags); // retail 82213D08
+
+// retail 8224AC20 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAnimationProfile_Slot0_8224AC20(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82213D08(pThis - 0x18, nFlags);
+}

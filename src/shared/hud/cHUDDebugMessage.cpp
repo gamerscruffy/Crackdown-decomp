@@ -109,3 +109,11 @@ const char* cHUDDebugMessage::RetName() const
 {
     return "cHUDDebugMessage";
 }
+
+extern void* DeletingDtor_823FFC48(void* pThis, unsigned nFlags); // retail 823FFC48
+
+// retail 82408FE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cHUDDebugMessage_Slot0_82408FE8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823FFC48(pThis - 0x18, nFlags);
+}

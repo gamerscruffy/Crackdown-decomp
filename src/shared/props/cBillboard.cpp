@@ -338,3 +338,41 @@ bool cBillboard_IsA_8252DF68(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cBillboard*>(pThis - 0x16C)->cBillboard::IsA(testClass);
 }
+
+extern void* DeletingDtor_8251F450(void* pThis, unsigned nFlags); // retail 8251F450
+
+// retail 8252DC10 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cBillboard_Slot0_8252DC10(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251F450(pThis - 0x20, nFlags);
+}
+
+// retail 8252DC58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cBillboard_Slot0_8252DC58(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251F450(pThis - 0x40, nFlags);
+}
+
+// retail 8252DCD8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cBillboard_Slot0_8252DCD8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251F450(pThis - 0x2D0, nFlags);
+}
+
+// retail 8252DDB8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cBillboard_Slot0_8252DDB8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251F450(pThis - 0x314, nFlags);
+}
+
+// retail 8252DDC0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cBillboard_Slot0_8252DDC0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251F450(pThis - 0x1A0, nFlags);
+}
+
+// retail 8252DF70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cBillboard_Slot0_8252DF70(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8251F450(pThis - 0x18, nFlags);
+}

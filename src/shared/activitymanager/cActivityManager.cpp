@@ -1537,3 +1537,15 @@ void* cActivityManager_Slot12_8213ABA8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82130CB0(pThis - 0x40, nFlags);
 }
+void* cActivityManager_Slot0_8213AB78(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82130CB0(pThis - 0x18, nFlags);
+}
+void* cActivityManager_Slot0_8213ABA0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82130CB0(pThis - 0x20, nFlags);
+}
+void* cActivityManager_Slot0_8213ABB0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82130CB0(pThis - 0x100, nFlags);
+}

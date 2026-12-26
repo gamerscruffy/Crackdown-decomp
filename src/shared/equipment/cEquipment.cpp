@@ -364,6 +364,10 @@ int cEquipment::Unknown82352D58() const
 }
 
 extern void cDynamicBody_Detach_82485C58(void* pThis); // retail 82485C58 (cDynamicBody.cpp)
+extern void sub_82485990(void* pThis); // retail 82485990
+
+// retail 82353FF0 PROVISIONAL name: tail-branches to 82485990
+void cEquipment::Unknown82353FF0() { sub_82485990(this); }
 
 // retail 82353FF8 PROVISIONAL name: detaches the body when the object at +0x2A4 exists
 void cEquipment::Unknown82353FF8()
@@ -434,4 +438,42 @@ bool cEquipment_IsA_8236B9F8(char* pThis, const Fun_Runtime::cClass& testClass)
 const Fun_Runtime::cClass& cEquipment_RetClass_8236BA48(char* pThis)
 {
     return reinterpret_cast<const cEquipment*>(pThis - 0x16C)->cEquipment::RetClass();
+}
+
+extern void* DeletingDtor_82353A58(void* pThis, unsigned nFlags); // retail 82353A58
+
+// retail 8236B748 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cEquipment_Slot0_8236B748(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353A58(pThis - 0x314, nFlags);
+}
+
+// retail 8236B750 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cEquipment_Slot0_8236B750(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353A58(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B870 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cEquipment_Slot0_8236B870(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353A58(pThis - 0x18, nFlags);
+}
+
+// retail 8236B980 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cEquipment_Slot0_8236B980(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353A58(pThis - 0x20, nFlags);
+}
+
+// retail 8236B9A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cEquipment_Slot0_8236B9A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353A58(pThis - 0x40, nFlags);
+}
+
+// retail 8236BA80 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cEquipment_Slot0_8236BA80(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353A58(pThis - 0x2D0, nFlags);
 }

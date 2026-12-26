@@ -736,3 +736,29 @@ const Fun_Runtime::cClass& cWater_RetClass_82601150(char* pThis)
 {
     return reinterpret_cast<const cWater*>(pThis - 0xCC)->cWater::RetClass();
 }
+
+extern void* DeletingDtor_825CD0E8(void* pThis, unsigned nFlags); // retail 825CD0E8
+
+// retail 82601000 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cWater_Slot0_82601000(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825CD0E8(pThis - 0x100, nFlags);
+}
+
+// retail 82601128 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cWater_Slot0_82601128(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825CD0E8(pThis - 0x18, nFlags);
+}
+
+// retail 826011A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cWater_Slot0_826011A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825CD0E8(pThis - 0x20, nFlags);
+}
+
+// retail 826011B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cWater_Slot0_826011B8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_825CD0E8(pThis - 0x40, nFlags);
+}

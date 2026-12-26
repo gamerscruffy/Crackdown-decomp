@@ -527,3 +527,41 @@ const Fun_Runtime::cClass& cSpinningProp_RetClass_8252DE68(char* pThis)
 {
     return reinterpret_cast<const cSpinningProp*>(pThis - 0x16C)->cSpinningProp::RetClass();
 }
+
+extern void* DeletingDtor_82526B28(void* pThis, unsigned nFlags); // retail 82526B28
+
+// retail 8252DC38 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cSpinningProp_Slot0_8252DC38(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82526B28(pThis - 0x314, nFlags);
+}
+
+// retail 8252DC40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cSpinningProp_Slot0_8252DC40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82526B28(pThis - 0x1A0, nFlags);
+}
+
+// retail 8252DDB0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cSpinningProp_Slot0_8252DDB0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82526B28(pThis - 0x18, nFlags);
+}
+
+// retail 8252DEE0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cSpinningProp_Slot0_8252DEE0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82526B28(pThis - 0x20, nFlags);
+}
+
+// retail 8252DF18 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cSpinningProp_Slot0_8252DF18(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82526B28(pThis - 0x40, nFlags);
+}
+
+// retail 8252DFC0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cSpinningProp_Slot0_8252DFC0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82526B28(pThis - 0x2D0, nFlags);
+}

@@ -525,3 +525,5 @@ cNonGameBase* cCharacterInterface::SpawnFromPrototype(GOM::cObjectPrototype* pPr
         return (cNonGameBase*)sub_822B6850(pMem, *(const RWS::CAttributePacket*)pProto);
     return 0;
 }
+
+extern void* DeletingDtor_822B6928(void* pThis, unsigned nFlags); // retail 822B6928

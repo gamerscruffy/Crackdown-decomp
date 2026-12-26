@@ -581,3 +581,23 @@ cAiManager* cAiManager::RetAiManager()
 {
     return reinterpret_cast<cAiManager*>(g_pUnknown82DE2368);
 }
+
+extern void* DeletingDtor_82145888(void* pThis, unsigned nFlags); // retail 82145888
+
+// retail 821848A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAiManager_Slot0_821848A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82145888(pThis - 0x18, nFlags);
+}
+
+// retail 821848D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAiManager_Slot0_821848D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82145888(pThis - 0x20, nFlags);
+}
+
+// retail 821848E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cAiManager_Slot0_821848E8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82145888(pThis - 0x40, nFlags);
+}

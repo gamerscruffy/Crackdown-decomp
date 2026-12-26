@@ -267,3 +267,22 @@ void cCharacterProfile_MatchId_822C3040(char* pThis, int* pQuery)
         return;
     pQuery[1] = reinterpret_cast<int>(pThis - 0x18);
 }
+
+
+// retail 823173B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCharacterProfile_Slot0_823173B8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822C19F8(pThis - 0x18, nFlags);
+}
+
+// retail 82317430 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCharacterProfile_Slot0_82317430(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822C19F8(pThis - 0x20, nFlags);
+}
+
+// retail 82317438 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCharacterProfile_Slot0_82317438(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822C19F8(pThis - 0x40, nFlags);
+}

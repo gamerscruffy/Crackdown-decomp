@@ -792,3 +792,29 @@ const Fun_Runtime::cClass& cGameManager_RetClass_82390C88(char* pThis)
 {
     return reinterpret_cast<const cGameManager*>(pThis - 0xCC)->cGameManager::RetClass();
 }
+
+extern void* DeletingDtor_82388560(void* pThis, unsigned nFlags); // retail 82388560
+
+// retail 82390AE0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cGameManager_Slot0_82390AE0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82388560(pThis - 0x18, nFlags);
+}
+
+// retail 82390B68 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cGameManager_Slot0_82390B68(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82388560(pThis - 0x20, nFlags);
+}
+
+// retail 82390B90 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cGameManager_Slot0_82390B90(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82388560(pThis - 0x40, nFlags);
+}
+
+// retail 82390BE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cGameManager_Slot0_82390BE8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82388560(pThis - 0x100, nFlags);
+}

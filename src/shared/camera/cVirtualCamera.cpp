@@ -1463,3 +1463,29 @@ bool cVirtualCamera_IsA_822973C8(char* pThis, const Fun_Runtime::cClass& testCla
 {
     return reinterpret_cast<const cVirtualCamera*>(pThis - 0x16C)->cVirtualCamera::IsA(testClass);
 }
+
+extern void* DeletingDtor_82286458(void* pThis, unsigned nFlags); // retail 82286458
+
+// retail 822973B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cVirtualCamera_Slot0_822973B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82286458(pThis - 0x18, nFlags);
+}
+
+// retail 822973D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cVirtualCamera_Slot0_822973D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82286458(pThis - 0x20, nFlags);
+}
+
+// retail 822973D8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cVirtualCamera_Slot0_822973D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82286458(pThis - 0x40, nFlags);
+}
+
+// retail 822973F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cVirtualCamera_Slot0_822973F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82286458(pThis - 0x1A0, nFlags);
+}

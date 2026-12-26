@@ -145,3 +145,23 @@ const char* cAITrigger::RetName() const
 {
     return "cAITrigger";
 }
+
+extern void* DeletingDtor_8247CC98(void* pThis, unsigned nFlags); // retail 8247CC98
+
+// retail 8247E700 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAITrigger_Slot0_8247E700(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247CC98(pThis - 0x20, nFlags);
+}
+
+// retail 8247E708 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cAITrigger_Slot0_8247E708(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247CC98(pThis - 0x40, nFlags);
+}
+
+// retail 8247E730 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAITrigger_Slot0_8247E730(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8247CC98(pThis - 0x18, nFlags);
+}

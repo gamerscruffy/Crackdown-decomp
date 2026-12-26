@@ -651,3 +651,19 @@ char* cRagdollProfile_Slot0_82317340(char* pThis, unsigned nFlags)
 {
     return cRagdollProfile_DeletingDtor_822D33E8(pThis - 0x40, nFlags);
 }
+
+// retail 82297F10 (called by PooledObjectDeletingDtor_82297EA0): cRagdollProfile destructor body - returns the two pooled arrays (32-byte elements at +0x1AC, 4-byte at +0x1A0) to the thread pool unless they use static storage (capacity top bit), then runs the base destructor.
+class cThreadPool;
+extern void sub_8294E7F0(cThreadPool* pPool, void* pBlock, unsigned nSize, int nType); // retail 8294E7F0 (pool free)
+extern __declspec(thread) cThreadPool* t_pThreadPool;
+extern void sub_82297B80(void* pThis); // retail 82297B80 (base destructor)
+void cRagdollProfile_DtorBody_82297F10(char* pThis)
+{
+    unsigned nCap = *(unsigned*)(pThis + 0x1B4);
+    if (!(nCap & 0x80000000))
+        sub_8294E7F0(t_pThreadPool, *(void**)(pThis + 0x1AC), nCap << 5, 0x14);
+    nCap = *(unsigned*)(pThis + 0x1A8);
+    if (!(nCap & 0x80000000))
+        sub_8294E7F0(t_pThreadPool, *(void**)(pThis + 0x1A0), nCap << 2, 0x14);
+    sub_82297B80(pThis);
+}

@@ -192,6 +192,14 @@ void cLift::InitFromPrototype(const void* pPrototype)
         sub_82525130(this);
 }
 
+extern void* DeletingDtor_82530090(void* pThis, unsigned nFlags); // retail 82530090
+
+// retail 82530AA8: this-adjust thunk (secondary base at +0x2D0) into the scalar deleting destructor
+void* cLift_DtorThunk_82530AA8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530090(pThis - 0x2D0, nFlags);
+}
+
 // retail 82530AB0 (no .pdata)
 const Fun_Runtime::cClass& cLift::RetClass() const
 {
@@ -253,4 +261,42 @@ const Fun_Runtime::cClass& cLift_RetClass_825322A0(char* pThis)
 bool cLift_IsA_825322D0(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cLift*>(pThis - 0x16C)->cLift::IsA(testClass);
+}
+
+extern void* DeletingDtor_82530DC8(void* pThis, unsigned nFlags); // retail 82530DC8
+
+// retail 82532298 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cLift_Slot0_82532298(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530DC8(pThis - 0x18, nFlags);
+}
+
+// retail 825322A8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cLift_Slot0_825322A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530DC8(pThis - 0x20, nFlags);
+}
+
+// retail 825322B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cLift_Slot0_825322B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530DC8(pThis - 0x40, nFlags);
+}
+
+// retail 825322B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cLift_Slot0_825322B8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530DC8(pThis - 0x2D0, nFlags);
+}
+
+// retail 825322C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cLift_Slot0_825322C0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530DC8(pThis - 0x314, nFlags);
+}
+
+// retail 825322C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cLift_Slot0_825322C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82530DC8(pThis - 0x1A0, nFlags);
 }

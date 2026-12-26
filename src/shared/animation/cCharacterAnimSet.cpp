@@ -101,3 +101,11 @@ void sub_82215450(void* pThis)
     memcpy(p + 0x30, g_aMatrix_82C3E430, 0x40);
     memcpy(p + 0x70, g_aVector_8306F480, 0x10);
 }
+
+extern void* DeletingDtor_82215A28(void* pThis, unsigned nFlags); // retail 82215A28
+
+// retail 8224AC08 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the scalar deleting destructor
+void* cCharacterAnimSet_Slot0_8224AC08(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82215A28(pThis - 0x1C, nFlags);
+}

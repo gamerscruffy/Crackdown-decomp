@@ -116,3 +116,17 @@ void cAudioControllerProfile_Slot5_8226F598(int* pThis)
 {
     *pThis = g_i_82E4C0B4;
 }
+
+extern void* DeletingDtor_82270050(void* pThis, unsigned nFlags); // retail 82270050
+
+// retail 822830F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioControllerProfile_Slot0_822830F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270050(pThis - 0x18, nFlags);
+}
+
+// retail 82283170 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioControllerProfile_Slot0_82283170(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270050(pThis - 0x20, nFlags);
+}

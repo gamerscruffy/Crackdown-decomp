@@ -32,6 +32,7 @@ public:
     void Unknown82363808(); // retail 82363808 PROVISIONAL name: flags +0x535, pushes the held body state (+0x550) to 823757E0 and marks the owner's +0x174 for owner state 1/2
     void Unknown823624F0(); // retail 823624F0 PROVISIONAL name: spawns the effect (handle at +0x53C), facing backwards
     void Unknown823629B0(); // retail 823629B0
+    void Unknown82362E88(); // retail 82362E88 PROVISIONAL name: vtable slot 38, sets the byte at +0x535 to 1
     void Unknown82362E98(); // retail 82362E98 PROVISIONAL name: tail-calls vslot 0x534 with 0
     void Unknown82362A38(); // retail 82362A38 PROVISIONAL name: forwards to Unknown823629B0
     void Unknown823623A0(); // retail 823623A0 (adds state fields into the +0x38 accumulator)
@@ -514,6 +515,12 @@ void cGrenade::Unknown82362A38()
     Unknown823629B0();
 }
 
+// retail 82362E88 (PROVISIONAL name): vtable slot 38 - sets the byte at +0x535 (read by Unknown823534B8)
+void cGrenade::Unknown82362E88()
+{
+    *((unsigned char*)this + 0x535) = 1;
+}
+
 // retail 82362E98 (PROVISIONAL name): vtable slot 39 - tail-calls vslot 0x534 with 0
 void cGrenade::Unknown82362E98()
 {
@@ -715,4 +722,67 @@ extern void* DeletingDtor_823620E0(void* pThis, unsigned nFlags);
 void* cGrenade_Slot0_8236B900(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_823620E0(pThis - 0x18, nFlags);
+}
+
+
+// retail 8236B7D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236B7D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823620E0(pThis - 0x314, nFlags);
+}
+
+// retail 8236B7D8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236B7D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823620E0(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236BA20 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236BA20(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823620E0(pThis - 0x20, nFlags);
+}
+
+// retail 8236BA40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236BA40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823620E0(pThis - 0x40, nFlags);
+}
+
+extern void* DeletingDtor_82353328(void* pThis, unsigned nFlags); // retail 82353328
+
+// retail 8236B6C8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236B6C8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353328(pThis - 0x2D0, nFlags);
+}
+
+// retail 8236B7B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236B7B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353328(pThis - 0x314, nFlags);
+}
+
+// retail 8236B7B8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236B7B8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353328(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B8E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236B8E8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353328(pThis - 0x18, nFlags);
+}
+
+// retail 8236B9E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236B9E8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353328(pThis - 0x20, nFlags);
+}
+
+// retail 8236BA18 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cGrenade_Slot0_8236BA18(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82353328(pThis - 0x40, nFlags);
 }

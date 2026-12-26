@@ -272,3 +272,41 @@ const Fun_Runtime::cClass& cAgencyGarageDoor_RetClass_8252FD68(char* pThis)
 {
     return reinterpret_cast<const cAgencyGarageDoor*>(pThis - 0x16C)->cAgencyGarageDoor::RetClass();
 }
+
+extern void* DeletingDtor_8252E310(void* pThis, unsigned nFlags); // retail 8252E310
+
+// retail 8252FD30 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAgencyGarageDoor_Slot0_8252FD30(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252E310(pThis - 0x18, nFlags);
+}
+
+// retail 8252FD40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAgencyGarageDoor_Slot0_8252FD40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252E310(pThis - 0x20, nFlags);
+}
+
+// retail 8252FD48 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cAgencyGarageDoor_Slot0_8252FD48(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252E310(pThis - 0x40, nFlags);
+}
+
+// retail 8252FD50 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cAgencyGarageDoor_Slot0_8252FD50(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252E310(pThis - 0x2D0, nFlags);
+}
+
+// retail 8252FD58 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cAgencyGarageDoor_Slot0_8252FD58(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252E310(pThis - 0x314, nFlags);
+}
+
+// retail 8252FD60 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cAgencyGarageDoor_Slot0_8252FD60(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252E310(pThis - 0x1A0, nFlags);
+}

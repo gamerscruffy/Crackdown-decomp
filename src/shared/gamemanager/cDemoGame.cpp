@@ -33,6 +33,11 @@ void cDemoGame::Virtual_128()
     m_pGameTimer->m_nUnknown20 = 0;
 }
 
+// retail 8238C3E8 (vtable +0x134): empty override
+void cDemoGame::Virtual_134()
+{
+}
+
 extern int sub_82387280(); // retail 82387280
 
 // retail 8238C2E0 (vtable +0x11C)

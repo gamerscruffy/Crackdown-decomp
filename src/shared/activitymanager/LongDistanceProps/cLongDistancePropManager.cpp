@@ -265,3 +265,29 @@ const Fun_Runtime::cClass& cLongDistancePropManager_RetClass_8213AB98(char* pThi
 {
     return reinterpret_cast<const cLongDistancePropManager*>(pThis - 0xCC)->cLongDistancePropManager::RetClass();
 }
+
+extern void* DeletingDtor_82139370(void* pThis, unsigned nFlags); // retail 82139370
+
+// retail 8213AB68 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cLongDistancePropManager_Slot0_8213AB68(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82139370(pThis - 0x18, nFlags);
+}
+
+// retail 8213AB70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cLongDistancePropManager_Slot0_8213AB70(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82139370(pThis - 0x20, nFlags);
+}
+
+// retail 8213AB88 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cLongDistancePropManager_Slot0_8213AB88(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82139370(pThis - 0x40, nFlags);
+}
+
+// retail 8213AB90 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cLongDistancePropManager_Slot0_8213AB90(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82139370(pThis - 0x100, nFlags);
+}

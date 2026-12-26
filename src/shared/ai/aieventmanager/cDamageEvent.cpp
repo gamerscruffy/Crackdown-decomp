@@ -114,3 +114,15 @@ Fun_Runtime::Vec3 cDamageEvent::RetDirection() const
 {
     return Fun_Runtime::Vec3(m_vDirection[0], m_vDirection[1], m_vDirection[2]);
 }
+
+// retail 821E75D8 (PROVISIONAL name): byte at +0x50
+unsigned char cDamageEvent::Unknown821E75D8() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x50);
+}
+
+// retail 821E75E0 (PROVISIONAL name): byte at +0x51
+unsigned char cDamageEvent::Unknown821E75E0() const
+{
+    return *(reinterpret_cast<const unsigned char*>(this) + 0x51);
+}

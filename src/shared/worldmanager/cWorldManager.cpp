@@ -400,3 +400,29 @@ const Fun_Runtime::cClass& cWorldManager_RetClass_82609970(char* pThis)
 {
     return reinterpret_cast<const cWorldManager*>(pThis - 0xCC)->cWorldManager::RetClass();
 }
+
+extern void* DeletingDtor_82603D18(void* pThis, unsigned nFlags); // retail 82603D18
+
+// retail 82609910 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cWorldManager_Slot0_82609910(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82603D18(pThis - 0x18, nFlags);
+}
+
+// retail 82609928 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cWorldManager_Slot0_82609928(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82603D18(pThis - 0x20, nFlags);
+}
+
+// retail 82609938 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cWorldManager_Slot0_82609938(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82603D18(pThis - 0x40, nFlags);
+}
+
+// retail 82609948 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x100) tail-calling the scalar deleting destructor
+void* cWorldManager_Slot0_82609948(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82603D18(pThis - 0x100, nFlags);
+}

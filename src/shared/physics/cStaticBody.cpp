@@ -16,6 +16,7 @@ public:
     const char* RetName() const; // retail 82350AF0 (non-virtual here: the base chain is unmodelled)
     const Fun_Runtime::cClass& RetClass() const; // retail 82350A70 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82350A80 (non-virtual here)
+    virtual void Virtual_04(); // +0x04 retail 82481B80: empty
     virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // +0x14 retail 82481858
     virtual Fun_Runtime::RetVal Term();                                  // +0x18 retail 82481958
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 824812F8
@@ -38,6 +39,9 @@ const char* cStaticBody::RetName() const
 }
 
 // retail 82481858 (vtable +0x14)
+// retail 82481B80: empty
+void cStaticBody::Virtual_04() {}
+
 Fun_Runtime::RetVal cStaticBody::Init(const RWS::CAttributePacket& attr)
 {
     cGameBase::Init(attr);

@@ -4,6 +4,7 @@
 #define CPRIMARYFIREEVENT_H
 
 #include "ai/aieventmanager/cAIEvent.h"
+#include "ai/aieventmanager/cAIEventSubscription.h"
 
 class cPrimaryFireEvent : public cAIEvent
 {
@@ -12,6 +13,15 @@ public:
     __declspec(noinline) cPrimaryFireEvent(cScriptHost* pSource, int nChange) : cAIEvent(AIE_PRIMARY_FIRE, pSource), m_nChange(nChange) {}
 
     virtual const cScriptTypeRegistration* RetScriptTypeRegistration() const { return &ms_ScriptTypeRegistration; }
+
+    // +0x18 retail 821F3450 (no .pdata; evidence: sits between RetDebugString and HasSource in the vtable that precedes
+    // cSecondaryFireEvent's): matches when the source is the subscription's source filter and the subscription's user data
+    // selects one of the change bits.
+    virtual bool MatchesSubscription(const cAIEventSubscription* pSubscription)
+    {
+        return static_cast<cScriptHost*>(m_pSource) == static_cast<cScriptHost*>(pSubscription->m_pSourceFilter) &&
+               ((unsigned int)m_nChange & pSubscription->m_nUserData) != 0;
+    }
 
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // declared only
 

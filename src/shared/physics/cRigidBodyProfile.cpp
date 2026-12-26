@@ -276,3 +276,23 @@ void cRigidBodyProfile::Unknown82480188(unsigned char nValue)
 {
     *((unsigned char*)this + 0x11DC) = nValue;
 }
+
+extern void* DeletingDtor_824B0958(void* pThis, unsigned nFlags); // retail 824B0958
+
+// retail 824F1DC8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cRigidBodyProfile_Slot0_824F1DC8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B0958(pThis - 0x18, nFlags);
+}
+
+// retail 824F1F40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cRigidBodyProfile_Slot0_824F1F40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B0958(pThis - 0x20, nFlags);
+}
+
+// retail 824F1F70 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cRigidBodyProfile_Slot0_824F1F70(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824B0958(pThis - 0x40, nFlags);
+}

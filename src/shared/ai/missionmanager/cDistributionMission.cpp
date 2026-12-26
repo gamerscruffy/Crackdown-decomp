@@ -284,3 +284,11 @@ cRegion* cDistributionMission::PickRegion()
     }
     return pResult;
 }
+
+extern void* DeletingDtor_82203FA0(void* pThis, unsigned nFlags); // retail 82203FA0
+
+// retail 82213328 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the scalar deleting destructor
+void* cDistributionMission_Slot0_82213328(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82203FA0(pThis - 0x1C, nFlags);
+}

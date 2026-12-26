@@ -43,6 +43,7 @@ public:
     float Unknown82352D48() const; // retail 82352D48 PROVISIONAL name
     int Unknown82352D50() const; // retail 82352D50 PROVISIONAL name
     int Unknown82352D58() const; // retail 82352D58 PROVISIONAL name
+    void Unknown82353FF0(); // retail 82353FF0 PROVISIONAL name: branch thunk to 82485990 (cDynamicBody region)
     void Unknown82353FF8(); // retail 82353FF8 PROVISIONAL name
     void* Unknown82354060(); // retail 82354060 PROVISIONAL name
     float Unknown82352B60(); // retail 82352B60 PROVISIONAL name: height of the box from virtual +0x268

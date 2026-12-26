@@ -5710,3 +5710,11 @@ bool cCommonAnimProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cCommonAnimProfile->IsA(testClass);
 }
+
+extern void* DeletingDtor_82224D80(void* pThis, unsigned nFlags); // retail 82224D80
+
+// retail 8224AC18 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCommonAnimProfile_Slot0_8224AC18(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82224D80(pThis - 0x18, nFlags);
+}

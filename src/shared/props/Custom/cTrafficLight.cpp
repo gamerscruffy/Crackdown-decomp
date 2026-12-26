@@ -476,3 +476,41 @@ bool cTrafficLight_IsA_8252DE18(char* pThis, const Fun_Runtime::cClass& testClas
 {
     return reinterpret_cast<const cTrafficLight*>(pThis - 0x16C)->cTrafficLight::IsA(testClass);
 }
+
+extern void* DeletingDtor_8252ADE8(void* pThis, unsigned nFlags); // retail 8252ADE8
+
+// retail 8252DCE8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cTrafficLight_Slot0_8252DCE8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252ADE8(pThis - 0x18, nFlags);
+}
+
+// retail 8252DE20 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cTrafficLight_Slot0_8252DE20(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252ADE8(pThis - 0x20, nFlags);
+}
+
+// retail 8252DE40 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cTrafficLight_Slot0_8252DE40(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252ADE8(pThis - 0x40, nFlags);
+}
+
+// retail 8252DF00 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cTrafficLight_Slot0_8252DF00(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252ADE8(pThis - 0x2D0, nFlags);
+}
+
+// retail 8252DFD8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cTrafficLight_Slot0_8252DFD8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252ADE8(pThis - 0x314, nFlags);
+}
+
+// retail 8252DFE0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cTrafficLight_Slot0_8252DFE0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8252ADE8(pThis - 0x1A0, nFlags);
+}

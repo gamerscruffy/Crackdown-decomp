@@ -397,3 +397,41 @@ const Fun_Runtime::cClass& cCWWeapon_RetClass_8236B9D0(char* pThis)
 {
     return reinterpret_cast<const cCWWeapon*>(pThis - 0x16C)->cCWWeapon::RetClass();
 }
+
+extern void* DeletingDtor_8235FEB8(void* pThis, unsigned nFlags); // retail 8235FEB8
+
+// retail 8236B718 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCWWeapon_Slot0_8236B718(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8235FEB8(pThis - 0x20, nFlags);
+}
+
+// retail 8236B740 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCWWeapon_Slot0_8236B740(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8235FEB8(pThis - 0x40, nFlags);
+}
+
+// retail 8236B810 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cCWWeapon_Slot0_8236B810(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8235FEB8(pThis - 0x2D0, nFlags);
+}
+
+// retail 8236B850 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cCWWeapon_Slot0_8236B850(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8235FEB8(pThis - 0x314, nFlags);
+}
+
+// retail 8236B858 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cCWWeapon_Slot0_8236B858(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8235FEB8(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B9D8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCWWeapon_Slot0_8236B9D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8235FEB8(pThis - 0x18, nFlags);
+}

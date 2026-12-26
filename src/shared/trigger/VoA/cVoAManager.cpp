@@ -534,3 +534,11 @@ void cVoAManager_ReleaseContents_8258BB58(char* pThis)
     }
     sub_8253EFC8(pThis + 0xC);
 }
+
+extern void* DeletingDtor_82582AF0(void* pThis, unsigned nFlags); // retail 82582AF0
+
+// retail 825931B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x4C44) tail-calling the scalar deleting destructor
+void* cVoAManager_Slot0_825931B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82582AF0(pThis - 0x4C44, nFlags);
+}

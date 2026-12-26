@@ -660,3 +660,15 @@ void cGenericVehicleAgent_Slot7_821B2D10(char* pThis)
     char* pSub = (char*)(*(int*)(pThis + 0x64) - 0x20) + 0x18;
     ((void (*)(char*))(*(void***)pSub)[4 / 4])(pSub);
 }
+
+// retail 821ABDE0 (PROVISIONAL name): true when both components (+0xCC, +0xD0) of the object at +0x8C are below the threshold, the flag at +0x9E is set and the float at +0x68 of the object at +0x88 exceeds the limit.
+unsigned char cGenericVehicleAgent_IsSettled_821ABDE0(char* pThis)
+{
+    char* pA = *reinterpret_cast<char**>(pThis + 0x8C);
+    if (__fabs(*reinterpret_cast<float*>(pA + 0xCC)) < g_f8207047C
+        && __fabs(*reinterpret_cast<float*>(pA + 0xD0)) < g_f8207047C
+        && *reinterpret_cast<unsigned char*>(pThis + 0x9E) != 0
+        && *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x88) + 0x68) > g_f82BAB4F8)
+        return 1;
+    return 0;
+}

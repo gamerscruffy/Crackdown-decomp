@@ -29,6 +29,7 @@ public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82366C80
 public:
     Fun_Runtime::RetVal Term(); // retail 82366CE0
+    void Unknown82366D70(unsigned char bValue); // retail 82366D70 PROVISIONAL name: stores the byte into +0xC4 of the attached light (+0x4E4) if present
     void Unknown82366D88(float fDelta); // retail 82366D88 PROVISIONAL name
     int Unknown82368468(); // retail 82368468 - PROVISIONAL name: dispatches the attached light (+0x4E4) through the 82DE2644 table
     float Unknown82368558(); // retail 82368558 - PROVISIONAL name: float +0x34 of the attached light's table entry, else a default
@@ -167,6 +168,15 @@ Fun_Runtime::RetVal cHWProjectile::Term()
     typedef void (*tVirtual400)(cHWProjectile* pThis, int nValue);
     (*reinterpret_cast<tVirtual400**>(this))[0x400 / 4](this, 0);
     return sub_82353B60(this);
+}
+
+// retail 82366D70 (PROVISIONAL name)
+void cHWProjectile::Unknown82366D70(unsigned char bValue)
+{
+    char* pLight = *(char**)((char*)this + 0x4E4);
+    if (pLight == 0)
+        return;
+    *(unsigned*)(pLight + 0xC4) = bValue;
 }
 
 // retail 82366D88 (PROVISIONAL name): vtable slot 29 - counts the timer at +0x514 down by fDelta; once it is no longer positive, tail-calls vslot 0x49C(0, 0, &82C3E430)
@@ -462,4 +472,48 @@ const Fun_Runtime::cClass& cHWProjectile_RetClass_8236B888(char* pThis)
 bool cHWProjectile_IsA_8236BA60(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cHWProjectile*>(pThis - 0x16C)->cHWProjectile::IsA(testClass);
+}
+
+extern void* DeletingDtor_82366960(void* pThis, unsigned nFlags); // retail 82366960
+
+// retail 8236B760 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x314) tail-calling the scalar deleting destructor
+void* cHWProjectile_Slot0_8236B760(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82366960(pThis - 0x314, nFlags);
+}
+
+// retail 8236B768 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1A0) tail-calling the scalar deleting destructor
+void* cHWProjectile_Slot0_8236B768(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82366960(pThis - 0x1A0, nFlags);
+}
+
+// retail 8236B890 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cHWProjectile_Slot0_8236B890(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82366960(pThis - 0x18, nFlags);
+}
+
+// retail 8236B990 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cHWProjectile_Slot0_8236B990(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82366960(pThis - 0x20, nFlags);
+}
+
+// retail 8236B9B0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cHWProjectile_Slot0_8236B9B0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82366960(pThis - 0x40, nFlags);
+}
+
+// retail 8236BA90 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x2D0) tail-calling the scalar deleting destructor
+void* cHWProjectile_Slot0_8236BA90(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82366960(pThis - 0x2D0, nFlags);
+}
+
+// retail 82366D60 (PROVISIONAL name): secondary-vtable method (this points 0x400 past the field); stores 2 at this-0x400.
+void cHWProjectile_Secondary_82366D60(char* pThis)
+{
+    *(int*)(pThis - 0x400) = 2;
 }

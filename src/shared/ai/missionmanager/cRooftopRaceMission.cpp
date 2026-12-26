@@ -735,7 +735,166 @@ void RooftopRace_ShowGoMessage_8220B3C0(char* pThis)
     *(float*)(pThis + 0xF8) = g_f8207092C;
 }
 
+extern void sub_82257E20(int nA, int nB, float fA, int nC); // retail 82257E20
+extern float RooftopRace_CompareRacerProgress_82209508(char* pThis); // retail 82209508
+
+// retail 8220B430 - PROVISIONAL name: a racer reached its next checkpoint (pRacer +0x24 = checkpoint index, +0x28 = its value).
+// Shows the progress message, swaps the checkpoint icons (current gone, next and the one after it refreshed) and advances the
+// racer; with no next checkpoint it runs virtual slot 0x5C instead.
+void RooftopRace_OnRacerAdvance_8220B430(char* pThis, char* pRacer)
+{
+    *(float*)(pThis + 0x108) = g_af82BADDC8[4];
+    unsigned nIdx = *(unsigned*)(pRacer + 0x24);
+    unsigned nNext = nIdx + 1;
+    unsigned nNext2 = nIdx + 2;
+    if (nIdx >= 2)
+    {
+        char*** ppCp = (char***)(*(int*)(pThis + 0xD8) + nIdx * 4);
+        Fun_Runtime::Vec3 vUnused;
+        typedef Fun_Runtime::Vec3 (__thiscall *pfnPos)(void*);
+        vUnused = ((pfnPos)(*(void***)**ppCp)[0x38 / 4])(**ppCp);
+    }
+    if (nNext >= 2 && *(int*)(pThis + 0xD8) != 0 && nNext < (unsigned)((*(int*)(pThis + 0xDC) - *(int*)(pThis + 0xD8)) >> 2))
+    {
+        char*** ppCp = (char***)(*(int*)(pThis + 0xD8) + nNext * 4);
+        Fun_Runtime::Vec3 vUnused;
+        typedef Fun_Runtime::Vec3 (__thiscall *pfnPos)(void*);
+        vUnused = ((pfnPos)(*(void***)**ppCp)[0x34 / 4])(**ppCp);
+    }
+    if (sub_8220C070(pRacer) != 0)
+    {
+        char* pObject = *(char**)(pRacer + 0xC);
+        pObject = pObject ? pObject - 0x20 : 0;
+        char* pObject2 = *(char**)(pObject + 0x124);
+        pObject2 = pObject2 ? pObject2 - 0x20 : 0;
+        sub_82257E20(*(int*)(pObject2 + 0x184), 0x3A, g_f820722DC, 0);
+        char** pList = *(char***)(pThis + 0xD8);
+        int nCount = (pList == 0) ? 0 : (int)((*(int*)(pThis + 0xDC) - (int)pList) >> 2);
+        if (*(unsigned*)(pThis + 0xEC) == 2)
+        {
+            float fDelta = RooftopRace_CompareRacerProgress_82209508(pThis);
+            RooftopRace_ShowProgressMessage_8220C4F8(*(char**)(pThis + 0x100), fDelta, nNext - 1, nCount - 1, 0, 1);
+        }
+        else
+        {
+            RooftopRace_ShowProgressMessage_8220C4F8(*(char**)(pThis + 0x100), g_af82BADDC8[4], nNext - 1, nCount - 1, 0, 0);
+        }
+        char* pCurrent = (*(char***)(pThis + 0xD8))[*(unsigned*)(pRacer + 0x24)];
+        if (pCurrent != 0)
+        {
+            pCurrent[0x44] = 0;
+            RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pCurrent);
+        }
+        pList = *(char***)(pThis + 0xD8);
+        if (pList != 0 && nNext < (unsigned)((*(int*)(pThis + 0xDC) - (int)pList) >> 2))
+        {
+            char* pCp = pList[nNext];
+            char* pLast = pList[((*(int*)(pThis + 0xDC) - (int)pList) >> 2) - 1];
+            if (pCp != pLast)
+            {
+                if (pCp != 0)
+                    pCp[0x44] = 0;
+                sub_82209378(pThis, pCp, 1);
+            }
+            if (pCp != 0)
+                RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pCp);
+            sub_82209408(pThis, pCp, 1);
+        }
+        pList = *(char***)(pThis + 0xD8);
+        if (pList != 0 && nNext2 < (unsigned)((*(int*)(pThis + 0xDC) - (int)pList) >> 2))
+        {
+            char* pCp = pList[nNext2];
+            int nArg = 2;
+            if (pCp == pList[((*(int*)(pThis + 0xDC) - (int)pList) >> 2) - 1])
+                nArg = 3;
+            sub_82209378(pThis, pCp, nArg);
+            sub_82209408(pThis, pCp, 2);
+        }
+    }
+    char** pList = *(char***)(pThis + 0xD8);
+    if (pList != 0 && nNext < (unsigned)((*(int*)(pThis + 0xDC) - (int)pList) >> 2))
+    {
+        int nValue = *(int*)(pList[nNext] + 4);
+        *(unsigned*)(pRacer + 0x24) = nNext;
+        *(int*)(pRacer + 0x28) = nValue;
+        return;
+    }
+    ((void (__thiscall*)(void*, void*))(*(void***)pThis)[0x5C / 4])(pThis, pRacer);
+}
+
 extern char sub_8220C070(char* pRacer); // retail 8220C070, declared only
+
+extern char sub_821FEE68(void* pThis, int nId); // retail 821FEE68, declared only
+
+// retail 8220B870 - PROVISIONAL name: a racer left the race. Runs virtual slot 0x7C with its script host; before the race
+// (+0xEC == 0) announces it (0x549) and enters state 6, in the race (+0xEC == 1) announces the leaving/remaining players
+// (0x54C) while racing or counting down, then enters state 3 and clears the first checkpoint icon for a local racer.
+void RooftopRace_OnRacerLeft_8220B870(char* pThis, char* pRacer)
+{
+    if (pRacer == 0)
+        return;
+    char* pBase = sub_8220C108(pRacer);
+    char bLocal = sub_8220C070(pRacer);
+    char* pHost = *(char**)(pRacer + 0xC);
+    pHost = pHost ? pHost - 0x20 : 0;
+    ((void (__thiscall*)(void*, void*))(*(void***)pThis)[0x7C / 4])(pThis, pHost);
+    if (*(unsigned*)(pThis + 0xEC) == 0)
+    {
+        bool bAnnounce = true;
+        if (bLocal == 0)
+        {
+            typedef int (*tGetId)(void*);
+            char* q = g_pUnknown82DE3F3C + 0x18;
+            int nId = (*(tGetId**)q)[1](q);
+            bAnnounce = sub_821FEE68(g_pUnknown82DE23CC, nId) == 0;
+        }
+        if (bAnnounce)
+        {
+            const wchar_t* pText = sub_82381F28(0x549);
+            if (g_pHudMessage_82DE28F0 != 0)
+                sub_823FD6A8(g_pHudMessage_82DE28F0, pText);
+        }
+        *(int*)(pThis + 0xD0) = 6;
+        sub_8255D1F8(pThis, 0x3E9);
+        ((void (__thiscall*)(void*))(*(void***)pThis)[0x68 / 4])(pThis);
+        return;
+    }
+    if (*(unsigned*)(pThis + 0xEC) != 1)
+        return;
+    char* pOther = *(char**)(**(char***)(pThis + 0xE8) + 8);
+    if (pOther == 0 || sub_8220C108(pOther) == 0)
+        return;
+    char* pOtherBase = sub_8220C108(pOther);
+    *(unsigned char*)(pThis + 0x16C) = 1;
+    if (pBase != 0 && pOtherBase != 0)
+    {
+        int nState = *(int*)(pThis + 0xD0);
+        if (nState == 2 || nState == 4)
+        {
+            const wchar_t* pRemaining = *(char**)(pOtherBase + 0x1320) ? (const wchar_t*)(*(char**)(pOtherBase + 0x1320) + 0x1A0) : (const wchar_t*)g_RaceMsgSound_82065E90;
+            const wchar_t* pLeaving = *(char**)(pBase + 0x1320) ? (const wchar_t*)(*(char**)(pBase + 0x1320) + 0x1A0) : (const wchar_t*)g_RaceMsgSound_82065E90;
+            std::wstring sText(sub_82381F28(0x54C));
+            RooftopRace_ReplaceToken_8220CA68(L"%leavingplayer%", pLeaving, &sText);
+            RooftopRace_ReplaceToken_8220CA68(L"%remainingplayer%", pRemaining, &sText);
+            if (g_pHudMessage_82DE28F0 != 0)
+                sub_823FD6A8(g_pHudMessage_82DE28F0, sText.c_str());
+        }
+    }
+    if (*(unsigned*)(pThis + 0xEC) == 1)
+    {
+        *(int*)(pThis + 0xD0) = 3;
+        sub_8220A100((cRooftopRaceMission*)pThis, 3);
+    }
+    if (bLocal != 0)
+    {
+        char* pFirst = **(char***)(pThis + 0xD8);
+        if (pFirst != 0)
+            pFirst[0x44] = 0;
+        pFirst = **(char***)(pThis + 0xD8);
+        if (pFirst != 0)
+            RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pFirst);
+    }
+}
 
 // retail 8220B758 - PROVISIONAL name: when a racer is removed during the countdown/race, clears the checkpoint icons
 // (the racer's current one, then the first), then runs virtual slot 0x7C with the racer's script host.
@@ -1564,4 +1723,12 @@ void sub_8220A5D8(char* pThis, float fDelta)
         return;
     *(int*)(pThis + 0xD0) = 4;
     sub_8220A100((cRooftopRaceMission*)pThis, 4);
+}
+
+extern void* DeletingDtor_82208790(void* pThis, unsigned nFlags); // retail 82208790
+
+// retail 82213320 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the scalar deleting destructor
+void* cRooftopRaceMission_Slot0_82213320(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82208790(pThis - 0x1C, nFlags);
 }

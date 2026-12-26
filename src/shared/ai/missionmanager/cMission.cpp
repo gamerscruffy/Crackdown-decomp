@@ -730,3 +730,11 @@ const char* cMission_Slot4_821FE670(char* pThis)
         return *(const char**)(pStr + 4);
     return pStr + 4;
 }
+
+extern void* DeletingDtor_822012E0(void* pThis, unsigned nFlags); // retail 822012E0
+
+// retail 82213330 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the scalar deleting destructor
+void* cMission_Slot0_82213330(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822012E0(pThis - 0x1C, nFlags);
+}

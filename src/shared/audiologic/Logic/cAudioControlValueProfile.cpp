@@ -119,3 +119,17 @@ void cAudioControlValueProfile::SetValue(float fValue)
 {
     *(float*)((char*)this + 0x60) = fValue;
 }
+
+extern void* DeletingDtor_82270328(void* pThis, unsigned nFlags); // retail 82270328
+
+// retail 822830A0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cAudioControlValueProfile_Slot0_822830A0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270328(pThis - 0x18, nFlags);
+}
+
+// retail 82283128 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cAudioControlValueProfile_Slot0_82283128(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82270328(pThis - 0x20, nFlags);
+}

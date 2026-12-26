@@ -113,7 +113,7 @@ public:
     virtual void TermClump();                                            // +0x108 retail 82396068
     // +0x10C..+0x1C4: slots of cGameBase's own vtable 8207F908, names unknown (placeholders keep later slots in place).
     virtual void Virtual_10C(char* pAttacker); // +0x10C retail 82396910
-    virtual void Virtual_110();                           // +0x110 retail 823969E8
+    virtual void Virtual_110(float fAmount, char* pAttacker, int nUnused, Fun_Runtime::Vec3 vPosition, Fun_Runtime::Vec3 vDirection, int nFlag); // +0x110 retail 823969E8 (applies damage: builds a damage record then Virtual_114)
     virtual float Virtual_114(char* pInfo);                        // +0x114 retail 82396468
     virtual void Virtual_118(char* pInfo);                // +0x118 retail 82396778
     const char* RetName() const; // retail 8239D7D8 (non-virtual here: base chain unmodelled)
@@ -180,7 +180,11 @@ public:
     int RetAudioHandle() const;                 // retail 821865E8
     void SetFullHealth(float fFullHealth);      // retail 82317D30
     void Kill(char* pAttacker) const;           // retail 8239D708 (tail-calls slot +0x10C)
-    void TakeDamage();                          // retail 8239D748 (tail-calls slot +0x110; the remaining arguments pass through)
+    void TakeDamage(float fAmount, char* pAttacker, int nUnused, Fun_Runtime::Vec3 vPosition, Fun_Runtime::Vec3 vDirection, int nFlag); // retail 8239D748 (tail-calls slot +0x110; the remaining arguments pass through)
+    void Unknown8239D6F8(); // retail 8239D6F8 PROVISIONAL name: tail-calls slot +0x04
+    void Unknown8239D728(); // retail 8239D728 PROVISIONAL name: tail-calls slot +0xC0
+    void Unknown8239D738(); // retail 8239D738 PROVISIONAL name: tail-calls slot +0xD0
+    void Unknown8239D6A0(); // retail 8239D6A0 PROVISIONAL name: tail-calls slot +0xC4
     const sBodyTransform* RetTransform() const; // retail 8239D6B0 (tail-calls slot +0x150)
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 8239DCA0

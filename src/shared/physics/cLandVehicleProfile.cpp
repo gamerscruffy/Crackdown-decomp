@@ -973,3 +973,23 @@ float cLandVehicleProfile::Unknown824804B8() const
 {
     return *reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + 0x100);
 }
+
+extern void* DeletingDtor_824AC0A0(void* pThis, unsigned nFlags); // retail 824AC0A0
+
+// retail 824F1F38 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cLandVehicleProfile_Slot0_824F1F38(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824AC0A0(pThis - 0x18, nFlags);
+}
+
+// retail 824F20E0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cLandVehicleProfile_Slot0_824F20E0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824AC0A0(pThis - 0x20, nFlags);
+}
+
+// retail 824F2118 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cLandVehicleProfile_Slot0_824F2118(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824AC0A0(pThis - 0x40, nFlags);
+}

@@ -18,6 +18,9 @@ public:
     virtual Fun_Runtime::cString RetDebugString(); // retail 821E7D50 (vtable 8207C8CC +0x14)
     float RetAmount() const; // retail 821E75A8 (script name; body folded with other float getters): m_fDamage
 
+    unsigned char Unknown821E75D8() const; // retail 821E75D8 PROVISIONAL name: byte at +0x50 (script getter, precedes eDamageType::Expose)
+    unsigned char Unknown821E75E0() const; // retail 821E75E0 PROVISIONAL name: byte at +0x51
+
     Fun_Runtime::Vec3 RetDirection() const; // retail 821E75B0 PROVISIONAL name: m_vDirection x/y/z (script getter next to RetAmount)
 
     Fun_Runtime::cSafeDeletablePointer<cScriptHost> m_pAttacker; // +0x40 (pointer at +0x4C)

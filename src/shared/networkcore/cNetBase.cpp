@@ -56,6 +56,14 @@ void cNetBase_SendStateFlag_82463AE8(char* pThis)
     pComm->SendMessageTo(1, 0xF, msg, 5);
 }
 
+extern void* DeletingDtor_824647F8(void* pThis, unsigned nFlags); // retail 824647F8
+
+// retail 824707D8: this-adjust thunk (secondary base at +0x7C) into the scalar deleting destructor
+void* cNetBase_DtorThunk_824707D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_824647F8(pThis - 0x7C, nFlags);
+}
+
 // retail 824707E0 (no .pdata)
 const Fun_Runtime::cClass& cNetBase::RetClass() const
 {
