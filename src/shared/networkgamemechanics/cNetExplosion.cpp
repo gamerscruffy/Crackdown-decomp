@@ -99,6 +99,37 @@ unsigned int* cNetExplosion_DispatchRecv_82474BC8(unsigned int* pOut, char* pThi
     return pOut;
 }
 
+// 82474C90 - PROVISIONAL name: receive handler for a 0x15-byte record: only advances the read cursor.
+void cNetExplosion_ApplyRecord_82474C90(int* pRet, char* pThis)
+{
+    *pRet = 1;
+    *(int*)(pThis + 0x10) += 0x15;
+}
+
+// 82474CA8 - PROVISIONAL name: resets the link fields (+0x58 = 1, +0x5C = 1000, +0x60 = 0) and bumps the byte at +0x25.
+void cNetExplosion_ResetLinkState_82474CA8(int* pRet, char* pThis)
+{
+    *(int*)(pThis + 0x60) = 0;
+    unsigned char nByte = *(unsigned char*)(pThis + 0x25);
+    *(short*)(pThis + 0x5C) = 0x3E8;
+    *(int*)(pThis + 0x58) = 1;
+    *(char*)(pThis + 0x25) = (char)(nByte + 1);
+    *pRet = g_nSessionOk_8309153C;
+}
+
+// 82474CE0 - PROVISIONAL name: fills an output record from the link fields (+0x58/+0x5C/+0x60) with a zeroed float and sets the flag byte.
+void cNetExplosion_FillLinkRecord_82474CE0(int* pRet, char* pThis, char* pFlag, char* pRec)
+{
+    *(int*)(pRec + 8) = *(int*)(pThis + 0x60);
+    *(int*)(pRec + 4) = *(int*)(pThis + 0x58);
+    *(float*)(pRec + 0x10) = g_f820722DC;
+    *(char*)(pRec + 3) = 1;
+    *(int*)(pRec + 0x14) = 0;
+    *(short*)(pRec + 0xC) = *(unsigned short*)(pThis + 0x5C);
+    *(char*)pFlag = 1;
+    *pRet = g_nSessionOk_8309153C;
+}
+
 // 82474D28 - PROVISIONAL name: sends the 0xA0 record (0x28 bytes: id, peer byte, byte from the voice source's +0x4D8 object, 14-wchar profile name or L"no Profile") through the session-list entry whose byte +0x50 matches pThis+0x26.
 Fun_Runtime::RetVal* cNetExplosion_SendProfileRecord_82474D28(Fun_Runtime::RetVal* pOut, char* pThis)
 {

@@ -159,6 +159,18 @@ unsigned int* cNetGameSessionManager_DispatchRecvA0_824754A0(unsigned int* pOut,
     return pOut;
 }
 
+// 82475590 - PROVISIONAL name: resets the record's link state (+0x58/+0x60 = 1, +0x5C = 1000, +0x65 = 1) and bumps the byte at +0x25.
+void cNetGameSessionManager_ResetLinkState_82475590(int* pRet, char* pArg)
+{
+    *(int*)(pArg + 0x60) = 1;
+    *(int*)(pArg + 0x58) = 1;
+    *(char*)(pArg + 0x65) = 1;
+    unsigned char nByte = *(unsigned char*)(pArg + 0x25);
+    *(short*)(pArg + 0x5C) = 0x3E8;
+    *(char*)(pArg + 0x25) = (char)(nByte + 1);
+    *pRet = g_nSessionOk_8309153C;
+}
+
 // 824755C8 - PROVISIONAL name: fills a create record from the source and allocates its 0x108-byte zeroed payload buffer.
 unsigned int* cNetGameSessionManager_BuildCreateRecord_824755C8(unsigned int* pOut, char* pSrc, unsigned char* pOutType, char* pRec)
 {
@@ -270,6 +282,12 @@ Fun_Runtime::RetVal* cNetGameSessionManager_SendNameRecordAA_82475950(Fun_Runtim
     *pOut = r;
     *(int*)(pThis + 4) += 0x108;
     return pOut;
+}
+
+// 82475A18 - PROVISIONAL name: no-op record handler, returns the session-ok value.
+void cNetGameSessionManager_ApplyRecordNoop_82475A18(int* pRet)
+{
+    *pRet = g_nSessionOk_8309153C;
 }
 
 extern void* g_pUnknown82DE267C;          // retail 82DE267C

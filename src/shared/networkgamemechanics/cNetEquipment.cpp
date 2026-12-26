@@ -19,7 +19,7 @@ extern int g_nSessionFailed_82C62588;      // DAT_82C62588
 extern void sub_82463AE8(char* pThis);     // retail 82463AE8 (cNetBase.cpp), declared only
 extern char* sub_82391680(int nUniqueID, const void* pClass);   // GOM::FindObjectByUniqueID, retail 82391680, declared only
 extern void sub_82399B58(char* pThis, char* pOwner);            // cNonGameBase::SetOwner, retail 82399B58, declared only
-extern void sub_82478C48(unsigned int* pOut, char* pThis, char* pData);  // retail 82478C48 (cNetProp.cpp, blocked), declared only
+extern unsigned int* cNetProp_ApplyMotionRecord_82478C48(unsigned int* pOut, char* pThis, char* pData);  // retail 82478C48 (cNetProp.cpp)
 static const char s_cNetEquipment_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\networkgamemechanics\\cNetEquipment.cpp";
 
 // 82474170 - PROVISIONAL name: builds the prop create record, then replaces its 0x11-byte buffer (+0x2C) and fills the equipment fields from the source.
@@ -121,7 +121,7 @@ unsigned int* cNetEquipment_ApplyStateFlag_82474478(unsigned int* pOut, char* pT
 }
 
 extern char* sub_82396CF0(char* pObj);                                   // cGameBase::RetCharacterOwner (retail 82396CF0), declared only
-extern unsigned int sub_824783D8(char* pThis, int nArg1, int nArg2);    // retail 824783D8, declared only
+unsigned int cNetProp_UpdateSendState_824783D8(char* pThis, char* pState, char* pArg); // cNetProp.cpp
 
 // 82474518 - PROVISIONAL name: forwards to 824783D8 only when the owner is in state 1 (+0x4B0) and is not the object the owning character is currently holding.
 unsigned int cNetEquipment_ForwardIfActive_82474518(char* pThis, int nArg1, int nArg2)
@@ -137,7 +137,7 @@ unsigned int cNetEquipment_ForwardIfActive_82474518(char* pThis, int nArg1, int 
     }
     if (*(int*)(pObj + 0x4B0) != 1)
         return 0;
-    return sub_824783D8(pThis, nArg1, nArg2);
+    return cNetProp_UpdateSendState_824783D8(pThis, (char*)nArg1, (char*)nArg2);
 }
 
 // 824745C0 - PROVISIONAL name: builds the prop state record, appends the owner's +0x4B0 value at +0x2B and sends the 0x2F-byte record (msg id = record byte 0).
@@ -199,8 +199,23 @@ unsigned int* cNetEquipment_ApplyMotionRecord_824747C8(unsigned int* pOut, char*
     char* pObj = *(char**)(pThis + 0x40);
     *(int*)(pThis + 0x10) += 0x3E;
     if (pObj != 0 && *(int*)(pObj + 0x4B0) == 1)
-        sub_82478C48(pOut, pThis, pData);
+        cNetProp_ApplyMotionRecord_82478C48(pOut, pThis, pData);
     else
         *pOut = 1;
     return pOut;
+}
+
+// 82474828 - PROVISIONAL name: sets the equipment's flag byte at +0x170.
+void cNetEquipment_SetFlag_82474828(char* pThis)
+{
+    *(char*)(pThis + 0x170) = 1;
+}
+
+// 82474838 - PROVISIONAL name: when the owner's type (+0x44) is 1 or 2, clears the flag byte at +0x170; returns the session-ok value.
+void cNetEquipment_ClearFlag_82474838(int* pRet, char* pThis)
+{
+    int nType = *(int*)(pThis + 0x44);
+    if (nType == 1 || nType == 2)
+        *(char*)(pThis + 0x170) = 0;
+    *pRet = g_nSessionOk_8309153C;
 }

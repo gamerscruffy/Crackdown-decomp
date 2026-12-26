@@ -1,6 +1,9 @@
 // z:\rtw\depts\prog\libraries\shared\crowd\hierarchy\hierarchyrtw.cpp (PARTIAL: only HierarchyFixupPANMB so far;
 // retail's other hierarchy functions 8233A8F0..82340008 are todo)
 #include "crowd/hierarchy/hierarchyrtw.h"
+#include "fundamental/Memory.h"
+#include <xtl.h>
+#include <string.h>
 
 // Burn name. Retail has no separate copy: it is inlined into cCrowdAnimResourceHandler::Load (82346368).
 void HierarchyFixupPANMB(void* pResource)
@@ -49,6 +52,55 @@ __forceinline void FixupSkin(sHierarchySkin* pSkin)
         }
     }
 }
+}
+
+extern unsigned int sub_8233A8F0(void* pResource); // retail 8233A8F0
+extern void* XMMatrixInverse(void* pRet, void* pDet, unsigned __int64 a0, unsigned __int64 a1, unsigned __int64 a2,
+                             unsigned __int64 a3, unsigned __int64 a4, unsigned __int64 a5, unsigned __int64 a6,
+                             unsigned __int64 a7);
+extern const float g_aConsts_820722CC[]; // retail 820722CC
+
+// retail 8233FBE8: relocates the skeleton's tables, resets the w column of each bone matrix, then stores the inverse of
+// every bone matrix into a freshly allocated block (pResource+8, stride 0x40; the block header is 0x18 bytes).
+void HierarchyFixupPSKL(void* pResource)
+{
+    unsigned int* pSkel = (unsigned int*)pResource;
+    unsigned int nBase = (unsigned int)pResource;
+    pSkel[3] = nBase + pSkel[3];
+    pSkel[1] = nBase + pSkel[1];
+    unsigned int nCount = pSkel[0];
+    if (nCount != 0)
+    {
+        float* pBone = (float*)(pSkel[1] + 0xC);
+        for (unsigned int i = 0; i < nCount; ++i, pBone += 0x10)
+        {
+            pBone[0] = g_aConsts_820722CC[4];
+            pBone[4] = g_aConsts_820722CC[4];
+            pBone[8] = g_aConsts_820722CC[4];
+            pBone[12] = g_aConsts_820722CC[0];
+            nCount = pSkel[0];
+        }
+    }
+    pSkel[4] = sub_8233A8F0(pResource);
+
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(pSkel[0] << 6, 0x10, (eMemType)0x2F, 0x53));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    pSkel[2] = (unsigned int)block.MemoryUser() + 0x18;
+    for (unsigned int i = 0; i < pSkel[0]; ++i)
+    {
+        unsigned __int64* q = (unsigned __int64*)(pSkel[1] + i * 0x40);
+        __vector4 vDet;
+        __vector4 vInv[4];
+        __vector4* pInv = (__vector4*)XMMatrixInverse(vInv, &vDet, q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7]);
+        __vector4* pDst = (__vector4*)(pSkel[2] + i * 0x40);
+        pDst[0] = pInv[0];
+        pDst[1] = pInv[1];
+        pDst[2] = pInv[2];
+        pDst[3] = pInv[3];
+    }
 }
 
 // retail 8233FE40

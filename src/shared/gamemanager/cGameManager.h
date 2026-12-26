@@ -172,7 +172,7 @@ public:
     virtual void Virtual_15C();    // +0x15C
     // +0x160 retail 8238A8B0 (no .pdata row). PROVISIONAL name: each cPlayerStart passes itself on BeginPlay.
     virtual void AddPlayerStart(cPlayerStart* pPlayerStart);
-    virtual void Virtual_164();    // +0x164 retail 8238AC10
+    virtual bool Virtual_164(char* pCharacter);    // +0x164 retail 8238AC10
     virtual void* Virtual_168(unsigned char nUnknown1, unsigned char nUnknown2); // +0x168 retail 8238A8D0
     virtual void* Virtual_16C(char* pPlayer); // +0x16C retail 8238FE58 (tail-calls Virtual_168 with the player's +0x144 byte and +0x1710)
     virtual int Virtual_170();     // +0x170 retail 8213FFA8 (-1: no teams; else the local team, see cPlayerStart)

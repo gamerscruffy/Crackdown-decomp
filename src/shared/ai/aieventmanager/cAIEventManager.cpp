@@ -152,6 +152,101 @@ extern bool sub_821E61C0(cAIEventManager* pThis); // retail 821E61C0 (dispatches
 extern float g_f820722DC; // retail 820722DC (0.0f)
 extern char* g_pTimerOwner_82DE2368; // retail 82DE2368 (object whose +0x1E8 is the timer argument)
 
+extern float sub_82A12B70(void* pTimer, int nArg);  // retail 82A12B70
+extern bool sub_82A13020(void* pTimer, int nArg);   // retail 82A13020
+extern void sub_82A13318(void* pTimer, int nArg);   // retail 82A13318
+extern void sub_82A135F8(void* pTimer, int nArg);   // retail 82A135F8
+extern void sub_825379E0(void* pWriter, const char* pName, int nValue); // retail 825379E0 (replay record writer)
+extern void sub_82537280(void* pReader, void* pDest, unsigned int nSize); // retail 82537280 (replay record reader)
+extern char* g_p82DE403C;      // retail 82DE403C
+extern int g_n82DE3F90;        // retail 82DE3F90
+extern char* g_p82DE3F94;      // retail 82DE3F94
+extern float g_f82D1FF20;      // retail 82D1FF20 (accumulator)
+extern const float g_f820EE440; // retail 820EE440
+extern const char g_sz820809F0[]; // retail 820809F0
+extern void* g_vtbl_820E5958;  // retail 820E5958 (final vtable of the replay record writer)
+
+// retail 821E61C0: dispatches the current event to the current subscription's handler, time-budgeted.
+bool sub_821E61C0(cAIEventManager* pThis)
+{
+    char* p = (char*)pThis;
+    char* pEvent = *(char**)(p + 0x21F8);
+    if (!(*(bool (**)(char*))(*(char**)pEvent + 0x1C))(pEvent))
+        return true;
+    char* pSub = *(char**)(p + 0x21F4);
+    if (*(int*)(pSub + 0x18) == 0)
+        return true;
+    pEvent = *(char**)(p + 0x21F8);
+    if (!(*(bool (**)(char*))(*(char**)pEvent + 0x18))(pEvent))
+        return true;
+
+    void* pTimer = sub_82A13D68();
+    int nArg = *(int*)(g_pTimerOwner_82DE2368 + 0x1E8);
+    bool bTimed = false;
+    if (sub_82A12B70(pTimer, nArg) - *(float*)(p + 0x2200) > g_f820722DC)
+    {
+        if (sub_82A13020(pTimer, nArg))
+        {
+            sub_82A13318(pTimer, nArg);
+            bTimed = true;
+        }
+    }
+    if (!bTimed && *(unsigned int*)(p + 0xA8) < 0x3E8)
+        return false;
+
+    pEvent = *(char**)(p + 0x21F8);
+    *(char**)(pEvent + 0x3C) = *(char**)(p + 0x21F4);
+    char* pRec = *(char**)(g_p82DE403C + 0x4AC);
+    *(int*)(g_p82DE403C + 0x490) = 0;
+    *(int*)(pRec + 0x3C) = 0x82560308;
+    *(unsigned char*)(pRec + 0x30) = 8;
+    *(unsigned char*)(pRec + 0x32) = 0;
+    *(int*)(pRec + 0x34) = 0x64;
+    *(int*)(pRec + 0x38) = 0x64;
+
+    char* pHandler = *(char**)(*(char**)(p + 0x21F4) + 0x18);
+    (*(void (**)(char*, char*))(*(char**)pHandler + 0x8))(pHandler, *(char**)(p + 0x21F8));
+
+    unsigned int nValue = *(unsigned int*)(g_p82DE403C + 0x490);
+    int nMode = g_n82DE3F90;
+    if (nMode == 2 || nMode == 4)
+    {
+        nValue = (unsigned int)pThis->ReadReplayInt_821E60C8();
+    }
+    else if (nMode == 1 || nMode == 3)
+    {
+        unsigned int nLocal = nValue;
+        if (nMode == 1)
+        {
+            int aReader[2];
+            aReader[0] = *(int*)(p + 0x64);
+            aReader[1] = *(int*)(g_p82DE3F94 + 0x20);
+            sub_82537280(aReader, &nLocal, 4);
+        }
+        else
+        {
+            int aWriter[4];
+            aWriter[0] = (int)&g_vtbl_820E5958;
+            aWriter[1] = 0;
+            aWriter[2] = *(int*)(g_p82DE3F94 + 0x18);
+            aWriter[3] = *(int*)(p + 0x64);
+            sub_825379E0(aWriter, g_sz820809F0, (int)nValue);
+            aWriter[0] = (int)&g_vtbl_820E5958;
+        }
+    }
+
+    *(int*)(*(char**)(p + 0x21F8) + 0x3C) = 0;
+    float fElapsed = (float)nValue * g_f820EE440;
+    if (bTimed)
+    {
+        *(float*)(p + 0x2200) = *(float*)(p + 0x2200) + fElapsed;
+        sub_82A13D68();
+        g_f82D1FF20 = g_f82D1FF20 + fElapsed;
+        sub_82A135F8(pTimer, nArg);
+    }
+    return true;
+}
+
 // retail 821E6488 (PROVISIONAL name)
 void cAIEventManager::ProcessEvents_821E6488()
 {

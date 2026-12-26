@@ -79,7 +79,7 @@ extern char Vtbl_820AF9EC[]; // retail 820AF9EC
 extern char Vtbl_820AFA04[]; // retail 820AFA04
 extern char Vtbl_820AFA1C[]; // retail 820AFA1C
 extern char Vtbl_820AFA24[]; // retail 820AFA24
-extern void sub_8247DB88(void* pMember); // retail 8247DB88 (destroys the member at +0x1A8)
+void cCharacterPickup_DestroyLinkMember_8247DB88(void* pMember); // retail 8247DB88 (destroys the member at +0x1A8)
 extern void sub_82395F48(void* pThis); // retail 82395F48 (cGameBase destructor body)
 
 // retail 8247D5A8: cCharacterPickup destructor body (called by the deleting destructor 8247D540); name follows the Dtor_ convention.
@@ -91,8 +91,82 @@ void Dtor_8247D5A8(void* pThis)
     *(int*)(p + 0x20) = (int)Vtbl_820AFA04;
     *(int*)(p + 0x34) = (int)Vtbl_820AFA1C;
     *(int*)(p + 0x40) = (int)Vtbl_820AFA24;
-    sub_8247DB88(p + 0x1a8);
+    cCharacterPickup_DestroyLinkMember_8247DB88(p + 0x1a8);
     sub_82395F48(p);
+}
+
+// Weak-link node used by the member at +0x1A8: +0 vtbl, +4 next, +8 prev, +0xC target (list head at target+0x24).
+struct sCharPickupLinkNode {
+    char* pVtbl;
+    sCharPickupLinkNode* pNext;
+    sCharPickupLinkNode* pPrev;
+    char* pTarget;
+};
+extern char Vtbl_8207B734[];  // retail 8207B734
+extern char Vtbl_820E5958[];  // retail 820E5958
+extern char Vtbl_820AFA3C[];  // retail 820AFA3C
+extern char Vtbl_82098C28[];  // retail 82098C28
+
+// retail 8247DB88 (PROVISIONAL name): destroys the link member at +0x1A8 (re-vtables, unlinks its node).
+void cCharacterPickup_DestroyLinkMember_8247DB88(void* pMember)
+{
+    char* p = (char*)pMember;
+    *(char**)p = Vtbl_820AFA3C;
+    sCharPickupLinkNode tmp;
+    tmp.pVtbl = Vtbl_8207B734;
+    tmp.pTarget = 0;
+    sCharPickupLinkNode* n = (sCharPickupLinkNode*)(p + 4);
+    if (n->pTarget != 0) {
+        n->pNext->pPrev = n->pPrev;
+        n->pPrev->pNext = n->pNext;
+    }
+    n->pTarget = tmp.pTarget;
+    if (tmp.pTarget != 0) {
+        n->pNext = (sCharPickupLinkNode*)(tmp.pTarget + 4);
+        n->pPrev = n->pNext->pPrev;
+        n->pNext->pPrev = n;
+        n->pPrev->pNext = n;
+        tmp.pNext->pPrev = tmp.pPrev;
+        tmp.pPrev->pNext = tmp.pNext;
+    }
+    n->pVtbl = Vtbl_8207B734;
+    if (n->pTarget != 0) {
+        n->pNext->pPrev = n->pPrev;
+        n->pPrev->pNext = n->pNext;
+    }
+    n->pVtbl = Vtbl_820E5958;
+    *(char**)p = Vtbl_82098C28;
+}
+
+// retail 8247DC68 (PROVISIONAL name): points the link member at +0x1A8 to pOwner (+0x20 adjusted).
+void cCharacterPickup_InitLinkMember_8247DC68(void* pMember, void* pOwner)
+{
+    char* t = pOwner != 0 ? (char*)pOwner + 0x20 : 0;
+    sCharPickupLinkNode tmp;
+    tmp.pVtbl = Vtbl_8207B734;
+    tmp.pTarget = t;
+    if (t != 0) {
+        sCharPickupLinkNode* pList = (sCharPickupLinkNode*)(t + 4);
+        tmp.pNext = pList;
+        tmp.pPrev = pList->pPrev;
+        pList->pPrev = &tmp;
+        tmp.pPrev->pNext = &tmp;
+    }
+    sCharPickupLinkNode* n = (sCharPickupLinkNode*)((char*)pMember + 4);
+    if (n->pTarget != 0) {
+        n->pNext->pPrev = n->pPrev;
+        n->pPrev->pNext = n->pNext;
+    }
+    n->pTarget = tmp.pTarget;
+    if (tmp.pTarget != 0) {
+        sCharPickupLinkNode* pList = (sCharPickupLinkNode*)(tmp.pTarget + 4);
+        n->pNext = pList;
+        n->pPrev = pList->pPrev;
+        pList->pPrev = n;
+        n->pPrev->pNext = n;
+        tmp.pNext->pPrev = tmp.pPrev;
+        tmp.pPrev->pNext = tmp.pNext;
+    }
 }
 
 extern char Vtbl_820AFCB0[]; // retail 820AFCB0
@@ -205,4 +279,98 @@ void cCharacterPickup_Slot7_8247DDB0(char* pThis, char* pArg)
             (*(tFn**)pSub)[0x1D8 / 4](pSub, nEntry);
         }
     }
+}
+
+void cCharacterPickup_InitLinkMember_8247DC68(void* pMember, void* pOwner);
+extern void* sub_829887F8(void* pMem, const float* pVecs, int nArg); // retail 829887F8
+extern void sub_8298CFB8(void* pObj, void* pMember);                // retail 8298CFB8 (PushBack54)
+extern void sub_82981E40(void* pMgr, void* pObj);                   // retail 82981E40
+extern void sub_82317F80(void* pDest, const void* pSrc);            // retail 82317F80
+extern void* sub_8294E030(void* pDest, int nByte, unsigned int nSize); // retail 8294E030 (memset)
+extern char* g_pBlockAllocator_82D1AEE8;                            // retail 82D1AEE8
+extern char* g_p82DE3EEC;                                           // retail 82DE3EEC
+extern const float g_f820ED650;                                     // retail 820ED650
+extern const float g_f82BA9090;                                     // retail 82BA9090
+extern const float g_aConsts_820722CC[];                            // retail 820722CC
+extern const float g_aConsts_82C62628[];                            // retail 82C62628
+
+// retail 8247D698: cCharacterPickup::Init (cGameBase::Init override, vtable slot 0x44; hidden RetVal return, this in r4).
+// Registered under the free-function name: the class' vtable is unmodelled so a virtual member can't be declared yet.
+Fun_Runtime::RetVal cCharacterPickup_Init_8247D698(cCharacterPickup* pThis, GOM::cObjectPrototype* pPrototype)
+{
+    char* p = (char*)pThis;
+    pThis->cGameBase::Init(pPrototype); // ORIGINAL BUG: result ignored
+    *(void**)(p + 0x1A4) = 0;
+    if ((*(bool (**)(char*))(**(char***)(p + 0x18) + 0x8))(p + 0x18))
+    {
+        int* pBody = *(int**)((char*)pPrototype + 0xD0);
+        *(int**)(p + 0x1A0) = pBody;
+        float aVec[8];
+        float aTmp[8];
+        aVec[0] = aVec[1] = aVec[2] = aVec[3] = aVec[4] = aVec[5] = aVec[6] = aVec[7] = g_f820ED650;
+        if (pBody && (*pBody == 2 || *pBody == 3))
+        {
+            float aSeed[16];
+            for (int i = 0; i < 16; i++)
+                aSeed[i] = g_f820ED650;
+            sub_8294E030(aSeed, 0xFF, 0x30);
+            sub_8294E030(aSeed + 12, 0xFF, 0x10);
+            sub_82317F80(p + 0x110, aSeed);
+            char* pProxy = *(char**)(*(char**)(p + 0x1A0) + 0x8);
+            char* pObj = pProxy ? **(char***)(pProxy + 0x108) : 0;
+            char* pPhys = *(char**)(pObj + 0xB0);
+            (*(void (**)(char*, float*, float, float*))(**(char***)(pObj + 0xB0) + 0xC))(pPhys, aSeed, g_aConsts_82C62628[4], aVec);
+        }
+        else
+        {
+            *(void**)(p + 0x1A0) = 0;
+            aTmp[0] = aTmp[1] = aTmp[2] = g_f82BA9090;
+            aTmp[3] = g_aConsts_820722CC[4];
+            aTmp[4] = aTmp[5] = aTmp[6] = g_aConsts_820722CC[0];
+            aTmp[7] = g_aConsts_820722CC[4];
+            for (int i = 0; i < 8; i++)
+                aVec[i] = aTmp[i];
+        }
+        char* pMem = (*(char* (**)(char*, int, int))(*(char**)g_pBlockAllocator_82D1AEE8 + 0x10))(g_pBlockAllocator_82D1AEE8, 0xA0, 0x2E);
+        *(unsigned short*)(pMem + 4) = 0xA0;
+        void* pPhysObj = sub_829887F8(pMem, aVec, 0);
+        *(void**)(p + 0x1A4) = pPhysObj;
+        cCharacterPickup_InitLinkMember_8247DC68(p + 0x1A8, p);
+        sub_8298CFB8(*(void**)(p + 0x1A4), p + 0x1A8);
+        sub_82981E40(g_p82DE3EEC, *(void**)(p + 0x1A4));
+    }
+    (*(void (**)(char*))(*(char**)p + 0x1BC))(p);
+    return Fun_Runtime::Ret_OK;
+}
+
+// retail 8247E238 (PROVISIONAL name): picks the pickup up for pOther: sends a 4-byte message (value from pOther's +0x18 sub-object slot 1) once, marks +0x1D5 and clears +0x1D4 to 0xFF.
+namespace RWS { class CMsg; bool _SendMsg(CMsg& msg); }
+extern char* g_pMsgTarget_830710C4;  // DAT_830710C4
+extern char* g_pMsgNull_82E08EB4;    // DAT_82E08EB4
+typedef unsigned char (*PickupVfnB_t)(void* pThis);
+typedef unsigned int (*PickupVfnU_t)(void* pThis);
+
+bool cCharacterPickup_TryPickUp_8247E238(char* pThis, char* pOther)
+{
+    if (!(*(PickupVfnB_t*)(*(char**)(pThis + 0x18) + 8))(pThis + 0x18))
+        return false;
+    if (pThis[0x1D5] != 0)
+        return false;
+    if (!(*(PickupVfnB_t*)(*(char**)pOther + 0xC4))(pOther))
+        return false;
+    unsigned int nValue = (*(PickupVfnU_t*)(*(char**)(pOther + 0x18) + 4))(pOther + 0x18);
+    struct { char* pTarget; unsigned int* pData; int nSize; int n6C; int nOne; int n74; } msg;
+    msg.pData = &nValue;
+    msg.nOne = 1;
+    msg.pTarget = g_pMsgTarget_830710C4;
+    msg.nSize = 4;
+    msg.n6C = 0;
+    msg.n74 = 0;
+    if (msg.pTarget != g_pMsgNull_82E08EB4 && *(char**)msg.pTarget != 0)
+        RWS::_SendMsg(*(RWS::CMsg*)&msg);
+    unsigned char b = (unsigned char)pThis[0x1D4];
+    pThis[0x1D5] = 1;
+    if (b != 0xFF)
+        pThis[0x1D4] = (char)0xFF;
+    return true;
 }

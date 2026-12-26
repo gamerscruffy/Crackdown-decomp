@@ -172,6 +172,245 @@ cAiManager::cAiManager(const RWS::CAttributePacket& attr) : cNonGameBase(attr)
     ms_pInstance = this;
 }
 
+extern int g_n831A4680;  // retail 831A4680
+extern int g_n830BE940;  // retail 830BE940
+extern int g_n830BE948;  // retail 830BE948
+extern int g_n831A4698;  // retail 831A4698
+extern int g_n831A4BD8;  // retail 831A4BD8
+extern void* g_p82DE267C; // retail 82DE267C (game object manager)
+extern void* g_p830A771C; // retail 830A771C (class descriptor)
+extern void* g_p8309E218; // retail 8309E218 (class descriptor)
+extern void* g_p82DE2394; // retail 82DE2394
+extern void* g_p82DE2398; // retail 82DE2398
+extern void sub_827102D0(void* pHandler, void* pId, unsigned short priority); // retail 827102D0
+extern void* sub_82381650(int nSize, int nType, const char* pFile, int nLine); // operator new (file/line)
+extern void sub_8231BB08(void* pThis);             // Network::cNetRoleObject::cNetRoleObject
+extern int sub_82392EC8(void* pMgr, void* pClass); // GOM::cGameObjectManager::RetCapacity
+extern void* sub_82172368(void* pThis);            // cAiTimerManager::cAiTimerManager
+extern void* sub_821C2608(void* pThis);            // cNavigationManager construct
+extern void* sub_822024E8(void* pThis);            // cMissionManager ctor
+extern void* sub_82171058(void* pThis);            // cTeamManager::cTeamManager
+extern void* sub_821F7C80(void* pThis);            // cAmbientCrimeManager construct body
+extern void* sub_821FB308(void* pThis);            // cAIInterestingObjectManager ctor
+extern void* sub_823CD098(void* pThis);            // cGangManager ctor
+extern void sub_823C68B8();                        // cGangEnforcerManager create
+extern void sub_82A14D58();                        // Kynapse init
+extern char Vtbl_820A1B44[];
+extern char Vtbl_8207C448[];
+extern char Vtbl_8207C470[];
+extern char Vtbl_8207C4F8[];
+extern char Vtbl_8207C548[];
+extern char Vtbl_8207C560[];
+extern char Vtbl_8207C568[];
+extern char Vtbl_8207C5B0[];
+extern char Vtbl_820E62D4[];
+extern char Vtbl_82083EB0[];
+extern char Vtbl_820C90B4[];
+extern char Vtbl_8207C2F0[];
+
+// retail 821459B8. Creates the AI sub-managers (the +0x1B8..+0x1E4 members) after the base Init.
+Fun_Runtime::RetVal cAiManager::Init(const RWS::CAttributePacket& attr)
+{
+    char* p = reinterpret_cast<char*>(this);
+    cNonGameBase::Init(attr);
+    if (g_n831A4680 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n831A4680, 0x8000);
+    if (g_n830BE940 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n830BE940, 0x8000);
+    if (g_n830BE948 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n830BE948, 0x8000);
+    if (g_n831A4698 != g_n831A4BD8)
+        sub_827102D0(p + 0x18, &g_n831A4698, 0x8000);
+    *(p + 0x155) = 1;
+    sub_82A14D58();
+    const char* pFile = "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\cAiManager.cpp";
+
+    int* pObj = (int*)sub_82381650(0x60, 0x26, pFile, 0xD1);
+    if (pObj)
+    {
+        pObj[1] = 0;
+        *(void**)pObj = Vtbl_820A1B44;
+        pObj[4] = 0;  pObj[5] = 0;  pObj[6] = 0;
+        pObj[8] = 0;
+        pObj[0xC] = 0;  pObj[0xD] = 0;
+        pObj[0x10] = 0; pObj[0x11] = 0;
+        *(float*)&pObj[0x14] = 99999.0f;
+        pObj[0x15] = 0;
+    }
+    *(void**)(p + 0x148) = pObj;
+
+    pObj = (int*)sub_82381650(8, 0x26, pFile, 0xD3);
+    if (pObj)
+    {
+        pObj[1] = 0;
+        *(void**)pObj = Vtbl_8207C448;
+    }
+    *(void**)(p + 0x14C) = pObj;
+
+    pObj = (int*)sub_82381650(0x1C, 0x26, pFile, 0xD4);
+    if (pObj)
+    {
+        *(void**)pObj = Vtbl_8207C470;
+        pObj[4] = 0; pObj[5] = 0; pObj[6] = 0; pObj[2] = 0; pObj[1] = 0;
+    }
+    *(void**)(p + 0x150) = pObj;
+
+    char* pPool = (char*)sub_82381650(0xC0, 0x26, pFile, 0xDA);
+    if (pPool)
+    {
+        sub_8231BB08(pPool);
+        *(pPool + 0x58) = 0;
+        *(int*)(pPool + 0x5C) = 0;
+        *(int*)(pPool + 0x60) = 0;
+        *(int*)(pPool + 0x64) = 0;
+        *(int*)(pPool + 0x68) = 0;
+        *(void**)pPool = Vtbl_8207C4F8;
+        for (int nOff = 0x74; nOff <= 0xB4; nOff += 0x10)
+        {
+            *(int*)(pPool + nOff) = 0;
+            *(int*)(pPool + nOff + 4) = 0;
+            *(int*)(pPool + nOff + 8) = 0;
+        }
+    }
+    *(void**)(p + 0x1B8) = pPool;
+    void* pClassA = g_p830A771C;
+    *(int*)(pPool + 0x5C) = 0x96;
+    *(int*)(pPool + 0x60) = 2;
+    void* pGOM = g_p82DE267C;
+    *(int*)(pPool + 0x68) = sub_82392EC8(pGOM, pClassA);
+    int nB = sub_82392EC8(pGOM, g_p8309E218);
+    int nA = sub_82392EC8(pGOM, pClassA);
+    *(pPool + 0x58) = 1;
+    *(int*)(pPool + 0x64) = nB + nA;
+    *(int*)(pPool + 0x6C) = 0x14;
+    *(p + 0x155) = 0;
+
+    void* pRaw = sub_82381650(0x88, 0x26, pFile, 0xE4);
+    *(void**)(p + 0x1D0) = pRaw ? sub_82172368(pRaw) : 0;
+
+    int* pCtx = (int*)sub_82381650(0x90, 0x26, pFile, 0xE5);
+    if (pCtx)
+    {
+        int* pSub = pCtx + 1;
+        pCtx[4] = 0;
+        *(void**)pSub = Vtbl_820E62D4;
+        pCtx[2] = (int)pSub;
+        pCtx[3] = (int)pSub;
+        pCtx[5] = (int)Vtbl_82083EB0;
+        *(void**)pCtx = Vtbl_820C90B4;
+        pCtx[5] = (int)Vtbl_8207C2F0;
+        *(char*)&pCtx[6] = 0;
+        sub_8231BB08(pCtx + 8);
+        *(void**)pCtx = Vtbl_8207C548;
+        pCtx[5] = (int)Vtbl_8207C560;
+        pCtx[8] = (int)Vtbl_8207C568;
+        pCtx[0x1E] = 1;
+        g_p82DE2394 = pCtx;
+        pCtx[0x20] = 0; pCtx[0x21] = 0; pCtx[0x22] = 0;
+    }
+    *(void**)(p + 0x1D4) = pCtx;
+
+    pRaw = sub_82381650(0x150, 0x26, pFile, 0xE6);
+    *(void**)(p + 0x158) = pRaw ? sub_821C2608(pRaw) : 0;
+    pRaw = sub_82381650(0x170, 0x26, pFile, 0xE7);
+    *(void**)(p + 0x1D8) = pRaw ? sub_822024E8(pRaw) : 0;
+    pRaw = sub_82381650(0x88, 0x26, pFile, 0xE8);
+    *(void**)(p + 0x1DC) = pRaw ? sub_82171058(pRaw) : 0;
+    pRaw = sub_82381650(0x108, 0x26, pFile, 0xE9);
+    *(void**)(p + 0x15C) = pRaw ? sub_821F7C80(pRaw) : 0;
+    pRaw = sub_82381650(0xBC0, 0x26, pFile, 0xEA);
+    *(void**)(p + 0x160) = pRaw ? sub_821FB308(pRaw) : 0;
+    pRaw = sub_82381650(0x130, 0x26, pFile, 0xEB);
+    *(void**)(p + 0x1E0) = pRaw ? sub_823CD098(pRaw) : 0;
+
+    int* pDanger = (int*)sub_82381650(0xC, 0x26, pFile, 0xEC);
+    if (pDanger)
+    {
+        pDanger[1] = 0;
+        pDanger[2] = 0;
+        *(void**)pDanger = Vtbl_8207C5B0;
+        g_p82DE2398 = pDanger;
+    }
+    *(void**)(p + 0x1E4) = pDanger;
+    sub_823C68B8();
+    return Fun_Runtime::Ret_OK;
+}
+
+extern void sub_827101E0(void* pHandler, void* pId); // retail 827101E0 (unlink message from event handler)
+extern void sub_8246E978(void* pThis);                // sub-object dtor at +0x18
+extern void sub_823C70B8(void* pThis);                // cQList destructor body
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+extern char Vtbl_820A1900[];                                   // retail 820A1900
+extern void* g_p82D85294;                                      // retail 82D85294
+
+// Destroys the member object through its vtable slot at nSlotOffset (scalar dtor, flag 1) and clears the pointer.
+static void AiManager_DestroyMember(char* p, int nMember, int nSlotOffset)
+{
+    void** ppObj = reinterpret_cast<void**>(p + nMember);
+    void* pObj = *ppObj;
+    if (pObj)
+    {
+        typedef void (*DtorFn)(void*, int);
+        char* pVtbl = *reinterpret_cast<char**>(pObj);
+        (*reinterpret_cast<DtorFn*>(pVtbl + nSlotOffset))(pObj, 1);
+        *ppObj = 0;
+    }
+}
+
+// retail 82146728 (vtable +0x18). Tears down the AI sub-managers, then the base Term.
+Fun_Runtime::RetVal cAiManager::Term()
+{
+    char* p = reinterpret_cast<char*>(this);
+    sub_827101E0(p + 0x18, &g_n831A4680);
+    sub_827101E0(p + 0x18, &g_n830BE940);
+    sub_827101E0(p + 0x18, &g_n830BE948);
+    sub_827101E0(p + 0x18, &g_n831A4698);
+    if (*reinterpret_cast<void**>(p + 0x144))
+    {
+        void* pObj1C8 = *reinterpret_cast<void**>(p + 0x1C8);
+        typedef void (*VFn)(void*);
+        (*reinterpret_cast<VFn*>(*reinterpret_cast<char**>(pObj1C8) + 0x18))(pObj1C8);
+        // Five 16-byte-stride entries of the pool at +0x1B8: reset the vector end to its begin (an erase of an empty range).
+        int* pEntry = reinterpret_cast<int*>(*reinterpret_cast<char**>(p + 0x1B8) + 0x78);
+        for (int n = 5; n != 0; --n, pEntry += 4)
+        {
+            if (pEntry[0] != pEntry[-1])
+                pEntry[0] = pEntry[-1];
+        }
+        void* pObj144 = *reinterpret_cast<void**>(p + 0x144);
+        typedef void (*V8Fn)(void*, int);
+        (*reinterpret_cast<V8Fn*>(*reinterpret_cast<char**>(pObj144) + 8))(pObj144, *reinterpret_cast<int*>(p + 0x140));
+        *reinterpret_cast<int*>(p + 0x140) = 0;
+    }
+    char* pGlobal = static_cast<char*>(g_p82D85294);
+    if (pGlobal)
+    {
+        *reinterpret_cast<void**>(pGlobal + 0x24) = Vtbl_820A1900;
+        sub_8246E978(pGlobal + 0x24);
+        sub_823C70B8(pGlobal + 0x10);
+        char aBlock[0x20];
+        sub_82380BC0(aBlock, pGlobal, 1);
+        sub_82380C78(aBlock);
+    }
+    g_p82D85294 = 0;
+    AiManager_DestroyMember(p, 0x1E0, 0);
+    AiManager_DestroyMember(p, 0x158, 0);
+    AiManager_DestroyMember(p, 0x1D8, 0);
+    AiManager_DestroyMember(p, 0x15C, 0);
+    AiManager_DestroyMember(p, 0x160, 0);
+    AiManager_DestroyMember(p, 0x1DC, 0);
+    AiManager_DestroyMember(p, 0x1E4, 0);
+    AiManager_DestroyMember(p, 0x1D0, 0);
+    AiManager_DestroyMember(p, 0x1D4, 0);
+    AiManager_DestroyMember(p, 0x144, 0);
+    AiManager_DestroyMember(p, 0x1B8, 0);
+    AiManager_DestroyMember(p, 0x148, 8);
+    AiManager_DestroyMember(p, 0x14C, 8);
+    AiManager_DestroyMember(p, 0x150, 8);
+    return cNonGameBase::Term();
+}
+
 Fun_Runtime::cClass* cAiManager::StaticCreateClass()
 {
     static Fun_Runtime::cClass* s_pClass =

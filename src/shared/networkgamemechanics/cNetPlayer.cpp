@@ -35,6 +35,17 @@ void sub_82463A58(unsigned int* pRet, char* pThis, char* pRec)
     *pRet = g_nSendOk_8308DEBC;
 }
 
+// 82476460 - PROVISIONAL name: resets the record's link state (+0x58/+0x5C = 0, +0x60 = 1) and bumps the byte at +0x25.
+void cNetPlayer_ResetLinkState_82476460(int* pRet, char* pArg)
+{
+    *(short*)(pArg + 0x5C) = 0;
+    *(int*)(pArg + 0x58) = 0;
+    unsigned char nByte = *(unsigned char*)(pArg + 0x25);
+    *(int*)(pArg + 0x60) = 1;
+    *(char*)(pArg + 0x25) = (char)(nByte + 1);
+    *pRet = g_NetPlayerOk_8309153C;
+}
+
 // 82476490 - PROVISIONAL name: builds the net-player create record (0xA-byte payload) from the source player.
 unsigned int* cNetPlayer_BuildCreateRecord_82476490(unsigned int* pOut, char* pSrc, unsigned char* pOutType, char* pRec)
 {

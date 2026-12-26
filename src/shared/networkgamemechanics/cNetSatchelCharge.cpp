@@ -55,6 +55,14 @@ unsigned int* cNetSatchelCharge_CreateFromRecord_82479158(unsigned int* pOut, ch
     return pOut;
 }
 
+extern void sub_824634D8(char* pThis); // retail 824634D8 (cNetObject base reset), declared only
+
+// 824792B0 - PROVISIONAL name: tail-call thunk to the net-object base reset.
+void cNetSatchelCharge_BaseResetThunk_824792B0(char* pThis)
+{
+    sub_824634D8(pThis);
+}
+
 // 824792B8 - PROVISIONAL name: replaces the prop record's 0x12-byte buffer (+0x2C) with a fresh allocation.
 unsigned int* cNetSatchelCharge_ReallocRecordBuffer_824792B8(unsigned int* pOut, int nUnused1, int nUnused2, char* pRec)
 {
@@ -155,6 +163,19 @@ void cNetSatchelCharge_Reset_82479610(char* pThis)
     *(int*)(pThis + 0x48) = 3;
     pThis[0x22] = 1;
     pThis[0x1A9] = 0;
+}
+
+// 82479668 - PROVISIONAL name: resets the link fields (+0x58 = 1, +0x5C = 100, +0x60 = 0, flags +0x64/+0x65) and bumps the byte at +0x25.
+void cNetSatchelCharge_ResetLinkState_82479668(unsigned int* pRet, char* pThis)
+{
+    *(int*)(pThis + 0x58) = 1;
+    *(char*)(pThis + 0x64) = 1;
+    unsigned char nByte = *(unsigned char*)(pThis + 0x25);
+    *(int*)(pThis + 0x60) = 0;
+    *(short*)(pThis + 0x5C) = 0x64;
+    *(char*)(pThis + 0x65) = 0;
+    *(char*)(pThis + 0x25) = (char)(nByte + 1);
+    *pRet = g_NetSatchelOk_8309153C;
 }
 
 extern int g_nSessionFailed_82C62588; // DAT_82C62588

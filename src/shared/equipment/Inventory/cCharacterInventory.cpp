@@ -364,6 +364,58 @@ bool cEquipmentInventory::Unknown82356F38(char* pItem)
     return bResult;
 }
 
+extern void sub_82399B58(char* pItem, int nArg); // retail 82399B58
+
+// retail 82356FC8: removes pItem from the inventory. Type 1 items are unlinked from the item list (head +0x18, tail +0x1C, count +0x20)
+// and their node goes back to the pool (+0x14: +4 capacity, +8 used, +0x10 free index, +0x14 table); type 2 is the extra item (+0x2B4).
+// Either way the item is released through 82399B58 and its virtual slot 0x21C(pItem, 0). Returns 1 when something was removed.
+// NOTE: retail walks with an inline safe-iterator (vtable 8207B734 on each item's sub-list at +0x20); its register/unregister pair
+// has no net effect, so it is omitted as in 82356E18.
+bool sub_82356FC8(cEquipmentInventory* pThisInv, char* pItem)
+{
+    typedef void (*SetFn)(void*, void*);
+    char* pThis = reinterpret_cast<char*>(pThisInv);
+    int nType = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pItem + 0x98) + 0x234);
+    if (nType == 1)
+    {
+        for (char** pNode = *reinterpret_cast<char***>(pThis + 0x18); pNode != 0; pNode = reinterpret_cast<char**>(pNode[1]))
+        {
+            if (pNode[2] == pItem)
+            {
+                if (*reinterpret_cast<char***>(pThis + 0x1C) == pNode)
+                    *reinterpret_cast<char**>(pThis + 0x1C) = pNode[0];
+                if (*reinterpret_cast<char***>(pThis + 0x18) == pNode)
+                    *reinterpret_cast<char**>(pThis + 0x18) = pNode[1];
+                if (pNode[0] != 0)
+                    reinterpret_cast<char**>(pNode[0])[1] = pNode[1];
+                if (pNode[1] != 0)
+                    reinterpret_cast<char**>(pNode[1])[0] = pNode[0];
+                pNode[1] = 0;
+                pNode[0] = 0;
+                char* pPool = *reinterpret_cast<char**>(pThis + 0x14);
+                *reinterpret_cast<int*>(pThis + 0x20) = *reinterpret_cast<int*>(pThis + 0x20) - 1;
+                (*reinterpret_cast<char***>(pPool + 0x14))[*reinterpret_cast<int*>(pPool + 0x10)] = reinterpret_cast<char*>(pNode);
+                int nFree = *reinterpret_cast<int*>(pPool + 0x10);
+                *reinterpret_cast<int*>(pPool + 0x10) = nFree + 1;
+                *reinterpret_cast<int*>(pPool + 8) = *reinterpret_cast<int*>(pPool + 8) - 1;
+                if (*reinterpret_cast<unsigned int*>(pPool + 4) <= (unsigned int)(nFree + 1))
+                    *reinterpret_cast<int*>(pPool + 0x10) = 0;
+                sub_82399B58(pItem, 0);
+                (*reinterpret_cast<SetFn*>(*reinterpret_cast<char**>(pItem) + 0x21C))(pItem, 0);
+                return true;
+            }
+        }
+    }
+    else if (nType == 2 && pItem == *reinterpret_cast<char**>(pThis + 0x2B4))
+    {
+        sub_82399B58(pItem, 0);
+        (*reinterpret_cast<SetFn*>(*reinterpret_cast<char**>(pItem) + 0x21C))(pItem, 0);
+        *reinterpret_cast<int*>(pThis + 0x2B4) = 0;
+        return true;
+    }
+    return false;
+}
+
 // retail 82357728 - PROVISIONAL name: returns the owning character (+0x2B8) when it is set and its sub-object (+0x34) answers virtual slot 1 with 82E523F0, else null.
 char* cEquipmentInventory::Unknown82357728()
 {

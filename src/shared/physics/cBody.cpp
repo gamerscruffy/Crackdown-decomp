@@ -599,10 +599,32 @@ const Fun_Runtime::cClass& cBody_RetClass_824F1E28(char* pThis)
     return reinterpret_cast<const cBody*>(pThis - 0x16C)->cBody::RetClass();
 }
 
+// retail 82483DD0 (PROVISIONAL name): maps a type code to a flag: 7 -> 1, 6 -> 2, anything else -> 4
+int cBody_TypeToFlag_82483DD0(char* pThis, int nType)
+{
+    if (nType == 7)
+        return 1;
+    if (nType == 6)
+        return 2;
+    return 4;
+}
+
 // retail 82483DF8 (PROVISIONAL name): vtable slot 15 - true when the word at +0x2C4 is non-zero
 bool cBody_Slot15_82483DF8(char* pThis)
 {
     return *reinterpret_cast<int*>(pThis + 0x2C4) != 0;
+}
+
+// retail 82483E10 (PROVISIONAL name): stores the word at +0x2C4
+void cBody_SetWord2C4_82483E10(char* pThis, int nValue)
+{
+    *reinterpret_cast<int*>(pThis + 0x2C4) = nValue;
+}
+
+// retail 82483E98 (PROVISIONAL name): returns the word at +0x2C4
+int cBody_GetWord2C4_82483E98(char* pThis)
+{
+    return *reinterpret_cast<int*>(pThis + 0x2C4);
 }
 
 extern void* DeletingDtor_824815B0(void* pThis, unsigned nFlags); // retail 824815B0
@@ -629,4 +651,21 @@ void* cBody_Slot0_824F1FB0(char* pThis, unsigned nFlags)
 void* cBody_Slot0_824F21A0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_824815B0(pThis - 0x1A0, nFlags);
+}
+
+struct BodyVec4 { float v[4]; };
+
+// retail 8249F588 (PROVISIONAL name): vtable slot 256 - copies the two 16-byte vectors at +0x40/+0x50 to pOut+0x10/+0
+void cBody_Slot256_8249F588(char* pThis, char* pOut)
+{
+    *(BodyVec4*)(pOut + 0x10) = *(BodyVec4*)(pThis + 0x40);
+    *(BodyVec4*)(pOut + 0x00) = *(BodyVec4*)(pThis + 0x50);
+}
+
+// retail 8249F5A8 (PROVISIONAL name): vtable slot 266 - sets flag +0x60 and stores the two vectors in
+void cBody_Slot266_8249F5A8(char* pThis, const float* pVecA, const float* pVecB)
+{
+    *(int*)(pThis + 0x60) = 1;
+    *(BodyVec4*)(pThis + 0x50) = *(const BodyVec4*)pVecA;
+    *(BodyVec4*)(pThis + 0x40) = *(const BodyVec4*)pVecB;
 }

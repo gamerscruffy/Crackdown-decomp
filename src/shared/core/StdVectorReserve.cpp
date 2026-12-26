@@ -20,6 +20,7 @@ template void std::vector<sResvA<103>, cAllocator<sResvA<103> , (eMemType)38 > >
 template void std::vector<float, cAllocator<float, (eMemType)38 > >::reserve(size_type); // retail 821F9CA8
 template void std::vector<int, cAllocator<int, (eMemType)38 > >::reserve(size_type); // retail 8220F5C0
 template void std::vector<void*, cAllocator<void*, (eMemType)3 > >::reserve(size_type); // retail 82370968
+template void std::vector<void*, cAllocator<void*, (eMemType)3 > >::_Insert_n(iterator, size_type, const value_type&); // retail 82371180
 template void std::vector<void*, cAllocator<void*, (eMemType)19 > >::reserve(size_type); // retail 8239C450
 template void std::vector<float, cAllocator<float, (eMemType)3 > >::reserve(size_type); // retail 8239D8F8
 template void std::vector<void*, cAllocator<void*, (eMemType)51 > >::reserve(size_type); // retail 82402258

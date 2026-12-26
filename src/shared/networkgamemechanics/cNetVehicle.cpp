@@ -2,6 +2,8 @@
 // Raw-offset pass; names are PROVISIONAL.
 #include "fundamental/Memory.h"
 #include "networkcore/cNetComm.h"
+#include <xtl.h>
+#include <xboxmath.h>
 
 extern unsigned int g_NetVehicleOk_8309153C; // DAT_8309153C
 
@@ -199,14 +201,14 @@ Fun_Runtime::RetVal* cNetVehicle_SendStateRecord_82479ED0(Fun_Runtime::RetVal* p
 }
 
 // 82479F70 - PROVISIONAL name: dispatches a received vehicle message id (0x72 / 0x73).
-extern unsigned int* sub_8247A0D0(unsigned int* pOut, char* pThis, char* pData); // retail 8247A0D0, declared only
+unsigned int* cNetVehicle_ApplyDeadReckonRecord_8247A0D0(unsigned int* pOut, char* pThis, char* pData);
 
 unsigned int* cNetVehicle_ApplyStateRecord_82479FE0(unsigned int* pOut, char* pThis, char* pRec);
 
 unsigned int* cNetVehicle_DispatchRecv_82479F70(unsigned int* pOut, char* pThis, int nMsgId, int nUnused, char* pData)
 {
     if (nMsgId == 0x72) {
-        sub_8247A0D0(pOut, pThis, pData);
+        cNetVehicle_ApplyDeadReckonRecord_8247A0D0(pOut, pThis, pData);
     } else {
         if (nMsgId != 0x73) {
             *pOut = 1;
@@ -239,6 +241,108 @@ unsigned int* cNetVehicle_ApplyStateRecord_82479FE0(unsigned int* pOut, char* pT
         (*(NetVehicleSetVfn_t*)(*(char**)pVehicle + 0x280))(pVehicle, vRot);
     }
     sub_82463AE8(pThis);
+    *pOut = 1;
+    return pOut;
+}
+
+// 8247A0D0 - PROVISIONAL name: applies a received 0x49-byte vehicle dead-reckoning record (pos, quat, vel, angvel, time).
+extern const float g_f8206F394[1];  // slerp factor, 8206F394 +0x0
+extern const float g_f8206F394_2C74; // 8206F394 + 0x2C74 (position blend weight A)
+extern const float g_f8206F394_1628; // 8206F394 + 0x1628 (position blend weight B)
+extern const float g_f8206F394_2F3C; // 8206F394 + 0x2F3C (dt scale for extrapolation)
+extern const float g_f8206F394_2F38; // 8206F394 + 0x2F38 (dt scale for velocity)
+extern const float g_f82071278;      // squared-distance snap threshold
+extern void cVehicle_Unknown824D22A0(char* pVehicle, char* pArg);            // retail 824D22A0, declared only
+extern unsigned int cNetCommManager_GetTime_824671A0(char* pComm);           // retail 824671A0, declared only
+
+typedef void (*NetVehVfnV_t)(void* pThis, void* pV);
+typedef unsigned char (*NetVehVfnBool_t)(void* pThis);
+
+unsigned int* cNetVehicle_ApplyDeadReckonRecord_8247A0D0(unsigned int* pOut, char* pThis, char* pRec)
+{
+    *(int*)(pThis + 0x10) += 0x49;
+    if (*(unsigned int*)(pRec + 5) <= *(unsigned int*)(pThis + 0x28)) {
+        *pOut = 1;
+        return pOut;
+    }
+    *(unsigned int*)(pThis + 0x28) = *(unsigned int*)(pRec + 5);
+    char* pVeh = *(char**)(pThis + 0x40);
+    void** vt = *(void***)pVeh;
+    if ((*(NetVehVfnBool_t*)((char*)vt + 0xF0))(pVeh)) {
+        *pOut = 1;
+        return pOut;
+    }
+    __declspec(align(16)) float vPos[4];   // 0x80
+    __declspec(align(16)) float vQuat[4];  // 0x90
+    __declspec(align(16)) float vVel[4];   // 0xA0
+    __declspec(align(16)) float vAng[4];   // 0x100
+    __declspec(align(16)) float vCur[4];   // current position
+    __declspec(align(16)) float vTmp[4];
+    __declspec(align(16)) float vOut[4];
+    __declspec(align(16)) float vCurQ[4];
+    __declspec(align(16)) float vSlerpT[4];
+    vPos[0] = *(float*)(pRec + 9);  vPos[1] = *(float*)(pRec + 0xD);  vPos[2] = *(float*)(pRec + 0x11); vPos[3] = 0.0f;
+    vQuat[0] = *(float*)(pRec + 0x15); vQuat[1] = *(float*)(pRec + 0x19); vQuat[2] = *(float*)(pRec + 0x1D); vQuat[3] = *(float*)(pRec + 0x21);
+    vVel[0] = *(float*)(pRec + 0x25); vVel[1] = *(float*)(pRec + 0x29); vVel[2] = *(float*)(pRec + 0x2D); vVel[3] = 0.0f;
+    vAng[0] = *(float*)(pRec + 0x31); vAng[1] = *(float*)(pRec + 0x35); vAng[2] = *(float*)(pRec + 0x39); vAng[3] = 0.0f;
+
+    int dt = (int)(cNetCommManager_GetTime_824671A0(g_pSessionComm_82DE3EA0) - *(unsigned int*)(pRec + 0x45));
+    typedef void (*GetPosVfn_t)(float* pRet, void* pSub);
+    void** subVt = *(void***)(pVeh + 0x20);
+    (*(GetPosVfn_t*)((char*)subVt + 0xC))(vCur, pVeh + 0x20);
+
+    float fA = g_f8206F394_2C74;
+    float fB = g_f8206F394_1628;
+    if (dt > 0) {
+        float fDt = (float)(unsigned int)dt;
+        float fExt = fDt * g_f8206F394_2F3C;
+        float vExt[3];
+        for (int i = 0; i < 3; i++) vExt[i] = vVel[i] * fExt + vPos[i];
+        float vBlend[4];
+        for (int i = 0; i < 3; i++) vBlend[i] = vCur[i] * fA + vExt[i] * fB;
+        vBlend[3] = 0.0f;
+        float fVel = g_f8206F394_2F38;
+        for (int i = 0; i < 3; i++) vOut[i] = vVel[i] * fVel + vExt[i] - vBlend[i];
+        vOut[3] = 0.0f;
+        (*(NetVehVfnV_t*)((char*)vt + 0xA4))(pVeh, vBlend);
+        (*(NetVehVfnV_t*)((char*)vt + 0x174))(pVeh, vOut);
+    }
+    (*(NetVehVfnV_t*)((char*)vt + 0x284))(pVeh, vCurQ);
+    vSlerpT[0] = vSlerpT[1] = vSlerpT[2] = vSlerpT[3] = g_f8206F394[0];
+    XMVECTOR q = XMQuaternionSlerpV(*(XMVECTOR*)vCurQ, *(XMVECTOR*)vQuat, *(XMVECTOR*)vSlerpT);
+    *(XMVECTOR*)vTmp = q;
+    (*(NetVehVfnV_t*)((char*)vt + 0x17C))(pVeh, vAng);
+    (*(NetVehVfnV_t*)((char*)vt + 0x280))(pVeh, vTmp);
+
+    float dx = vCur[0] - vPos[0], dy = vCur[1] - vPos[1], dz = vCur[2] - vPos[2];
+    if (dx * dx + dy * dy + dz * dz < g_f82071278 && (*(unsigned char*)(pVeh + 0xBB) & 1)) {
+        float vBlend[4];
+        for (int i = 0; i < 3; i++) vBlend[i] = vCur[i] * fA + vPos[i] * fB;
+        vBlend[3] = 0.0f;
+        (*(NetVehVfnV_t*)((char*)vt + 0xA4))(pVeh, vBlend);
+        float vZero[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        (*(NetVehVfnV_t*)((char*)vt + 0x174))(pVeh, vZero);
+        (*(NetVehVfnV_t*)((char*)vt + 0x284))(pVeh, vCurQ);
+        q = XMQuaternionSlerpV(*(XMVECTOR*)vQuat, *(XMVECTOR*)vCurQ, *(XMVECTOR*)vSlerpT);
+        *(XMVECTOR*)vTmp = q;
+        (*(NetVehVfnV_t*)((char*)vt + 0x17C))(pVeh, vAng);
+        (*(NetVehVfnV_t*)((char*)vt + 0x280))(pVeh, vTmp);
+    } else {
+        (*(NetVehVfnV_t*)((char*)vt + 0xA4))(pVeh, vPos);
+        (*(NetVehVfnV_t*)((char*)vt + 0x174))(pVeh, vVel);
+        (*(NetVehVfnV_t*)((char*)vt + 0x280))(pVeh, vQuat);
+        (*(NetVehVfnV_t*)((char*)vt + 0x17C))(pVeh, vAng);
+    }
+    pThis[0x156] = 0;
+    pThis[0x14A] = pRec[0x3D];
+    pThis[0x14B] = pRec[0x3E];
+    pThis[0x14C] = pRec[0x3F];
+    pThis[0x149] = pRec[0x40];
+    pThis[0x148] = pRec[0x41];
+    pThis[0x14D] = pRec[0x43];
+    if (!(*(NetVehVfnBool_t*)((char*)vt + 0xE0))(pVeh)) {
+        cVehicle_Unknown824D22A0(pVeh, pThis + 0x13C);
+    }
     *pOut = 1;
     return pOut;
 }

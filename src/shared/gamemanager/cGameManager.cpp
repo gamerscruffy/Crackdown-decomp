@@ -502,6 +502,63 @@ void cGameManager::Virtual_134() // retail 8238B220
     }
 }
 
+extern char* sub_822A30D8(char* pCharacter);                 // retail 822A30D8 (character -> its player)
+extern void sub_8213C980(void* pDest, void* pSrc);            // retail 8213C980 (fills the 0x40-byte message payload)
+extern void cPopulationManager_RefreshHandlers_82510C60(void* pMgr, int nArg, int nFlag); // retail 82510C60
+extern void* XUIFE_SingletonInstance_823508F8();              // retail 823508F8
+extern unsigned char sub_82629C48(void* pInst, int nArg);     // retail 82629C48
+extern void sub_82629758(void* pInst, int nArg);              // retail 82629758
+extern void sub_82287130(char* pCamera);                      // retail 82287130 (PlayerCam)
+extern void DebugConsole_CopyPlayerTransform_82505020();      // retail 82505020
+extern RWS::CEventId g_Msg_83071034;                          // retail 83071034
+extern void* g_p82DE3F50;                                     // retail 82DE3F50 (cPopulationManager)
+extern char* g_p82DE3F3C;                                     // retail 82DE3F3C
+extern char g_b82DE25B3;                                      // retail 82DE25B3
+extern int g_n82DE3EA8;                                       // retail 82DE3EA8
+extern const float g_aConsts_820722CC[];                      // retail 820722CC
+
+// retail 8238AC10 (vtable +0x164): per-character reset; broadcasts the character's message (when the game has a net info
+// and no helicam blocker the payload carries the net-info byte), refreshes the population handlers and the HUD.
+bool cGameManager::Virtual_164(char* pCharacter)
+{
+    char* pPlayer = sub_822A30D8(pCharacter);
+    char aPayload[0x40];
+    sub_8213C980(aPayload, Virtual_16C(pPlayer));
+    *(float*)(*(char**)(pPlayer + 0x163C) + 0x1B7C) = g_aConsts_820722CC[0];
+
+    RWS::CMsg msg(g_Msg_83071034, 0);
+    msg.pData = aPayload;
+    msg.nDataSize = 0x40;
+    msg.nToId = (unsigned int)(*(void* (**)(char*))(**(char***)(pCharacter + 0x18) + 0x4))(pCharacter + 0x18);
+    msg.bSendNetworked = 1;
+    if (*(int*)((char*)this + 0xC4) != 0 && g_n82DE3EA8 == 0)
+    {
+        msg.nNetCommID = *(unsigned char*)(*(char**)(pCharacter + 0xC4) + 0x23);
+    }
+    else
+    {
+        msg.nNetCommID = 0;
+    }
+    RWS::SendMsg(msg);
+
+    if (g_p82DE3F50)
+        cPopulationManager_RefreshHandlers_82510C60(g_p82DE3F50, *(int*)(pPlayer + 0x150C), 0);
+
+    char* pCurrent = 0;
+    if (g_p82DE3F3C && *(int*)(g_p82DE3F3C + 0x124) != 0)
+        pCurrent = (char*)(*(int*)(g_p82DE3F3C + 0x124) - 0x20);
+    if (pCharacter == pCurrent)
+    {
+        if (!sub_82629C48(XUIFE_SingletonInstance_823508F8(), 3))
+            sub_82629758(XUIFE_SingletonInstance_823508F8(), 3);
+    }
+    if (*(char**)(pPlayer + 0x163C) != 0)
+        sub_82287130(*(char**)(pPlayer + 0x163C));
+    if (g_b82DE25B3)
+        DebugConsole_CopyPlayerTransform_82505020();
+    return true;
+}
+
 // retail 823893E8: PROVISIONAL name/signature. Hands a player object to the game: the net info (+0xC4) takes it
 // (vtable slot +0x68, or +0x64 with a leading 1 when bFlag), then the player's own virtual +0x1EC and our +0x114 run.
 extern void sub_82503788(char* pPlayer); // retail 82503788

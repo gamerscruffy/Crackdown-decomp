@@ -200,7 +200,7 @@ public:
 static Fun_Runtime::cInheritanceRegistrar s_Inherit_cVehicleTrainer_cDebugPageHandler(*cVehicleTrainer::StaticCreateClass(), *cDebugPageHandler::StaticCreateClass());
 
 int* cVehicleTrainer_LoadTrainingIni_8259A5C8(int* pOut, void* pThis);              // retail 8259A5C8 (loads VehicleTraining.ini)
-extern void sub_82599A58(int* pIn, void* pRoute, void* pName);   // retail 82599A58 (cTrainingRouteData.cpp)
+extern int* sub_82599A58(int* pIn, void* pRoute, void* pName);   // retail 82599A58 (cTrainingRouteData.cpp)
 extern int g_n830D218C;                                          // retail 830D218C (iterator end sentinel)
 
 // retail 8259A260 (raw offsets: bases not modeled). Resets the playback state and reads Playback.ini.

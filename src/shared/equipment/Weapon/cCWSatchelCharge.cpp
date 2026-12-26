@@ -231,6 +231,67 @@ extern void sub_82989808(void* p, int nA, int nB, int nC);
 void sub_8235EFF8(void* pItem); // retail 8235EFF8
 void cCWSatchelCharge_ReleaseToOwner_8236AB40(void* pThis, void* pItem);
 
+// retail 8235EDE8 - PROVISIONAL name: arms the charge (physics mode, light "SatchelChargeLight", effect fade-out).
+extern float g_af8306F480[];  // zero vector (x, y, z)
+extern float g_f820722CC;     // 1.0f
+extern float g_f820722DC;     // 0.0f
+extern float g_af82BADDC8[];  // effect fade times
+extern void* g_pUnknown82DE4448; // orphaned-effect list head
+void sub_8235EDE8(void* pItem);
+void sub_8235EDE8(void* pItem)
+{
+    char* p = (char*)pItem;
+    typedef void* (*tGet)(void* pThis);
+    typedef void (*tSetVec)(void* pThis, float* pVec);
+    typedef void (*tVirtual28C)(void* pThis, int a, int b, int c);
+    void* pPhys = (*reinterpret_cast<tGet**>(pItem))[0x260 / 4](pItem);
+    sub_82989808(pPhys, 6, 1, 0);
+    float vVec[4];
+    p[0x5b8] = 0;
+    *(short*)(p + 0x5ba) = 0;
+    p[0x5b9] = 1;
+    vVec[3] = g_f820722CC;
+    vVec[0] = g_af8306F480[0];
+    vVec[1] = g_af8306F480[1];
+    vVec[2] = g_af8306F480[2];
+    (*reinterpret_cast<tSetVec**>(pItem))[0x174 / 4](pItem, vVec);
+    (*reinterpret_cast<tSetVec**>(pItem))[0x17c / 4](pItem, vVec);
+    (*reinterpret_cast<tVirtual28C**>(pItem))[0x28c / 4](pItem, 3, 1, 1);
+    cGlobalLight** ppLight = (cGlobalLight**)(p + 0x600);
+    ((cGlobalLightManager*)g_pUnknown82DE42A8)->CreateLight(ppLight);
+    if (*ppLight != 0)
+    {
+        char* pMtx = (char*)(*reinterpret_cast<tGet**>(pItem))[0x150 / 4](pItem);
+        memcpy((char*)*ppLight + 0x30, pMtx, 0x40);
+        char cType = ((cGlobalLightManager*)g_pUnknown82DE42A8)->RetTypeFlag("SatchelChargeLight");
+        *((char*)*ppLight + 0x7c) = cType;
+        (*ppLight)->SetMode(1);
+    }
+    sub_82257E20(*(int*)(p + 0x184), 0xB, g_f820722DC, 0);
+    char* pEff = *(char**)(p + 0x53c);
+    if (pEff != 0)
+    {
+        *(float*)(pEff + 0x78) = g_af82BADDC8[4];
+        *(unsigned int*)(pEff + 0x90) |= 0x10;
+        char* pE = *(char**)(p + 0x53c);
+        if (*(int*)(pE + 0xa4) != 0)
+        {
+            char** pHead = (char**)&g_pUnknown82DE4448;
+            char* pNode = pE + 0x144;
+            char* pOld = *pHead;
+            *(char**)pNode = pOld;
+            if (pOld != 0)
+                *(char**)(pOld + 0x140) = pNode;
+            *(char***)(pE + 0x140) = pHead;
+            *pHead = pE;
+        }
+        char* pR = *(char**)(p + 0x53c);
+        if (--*(int*)(pR + 0x8c) == 0)
+            delete (VFX::cParticleEffectInstance*)pR;
+        *(void**)(p + 0x53c) = 0;
+    }
+}
+
 // retail 8235EFF8 - PROVISIONAL name: returns a charge to its idle state (physics, owner list, light, particle effect).
 __declspec(noinline) void sub_8235EFF8(void* pItem)
 {

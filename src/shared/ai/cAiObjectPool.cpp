@@ -112,3 +112,37 @@ void cAiObjectPool::Release(int nType, void* pObject)
         }
     }
 }
+
+extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
+extern void sub_82380C78(void* pBlock);                        // cMemoryBlock::Deallocate
+extern char Vtbl_8208E040[];                                   // retail 8208E040 (Network::cNetRoleObject)
+
+// retail 82159FE0 (scalar deleting destructor, vtable 8207C4F8): frees the five slot arrays at +0x74..+0xB4
+// (16-byte stride, begin pointer first), restores the cNetRoleObject vtable and frees this when bit 0 of nFlags is set.
+void* DeletingDtor_82159FE0(void* pThis, unsigned nFlags)
+{
+    char* p = static_cast<char*>(pThis);
+    char* pSlot = p + 0xC4;
+    for (int n = 4; n >= 0; --n)
+    {
+        pSlot -= 0x10;
+        void* pBegin = *reinterpret_cast<void**>(pSlot);
+        if (pBegin)
+        {
+            char aBlock[0x20];
+            sub_82380BC0(aBlock, pBegin, 0);
+            sub_82380C78(aBlock);
+        }
+        *reinterpret_cast<int*>(pSlot) = 0;
+        *reinterpret_cast<int*>(pSlot + 4) = 0;
+        *reinterpret_cast<int*>(pSlot + 8) = 0;
+    }
+    *reinterpret_cast<void**>(p) = Vtbl_8208E040;
+    if (nFlags & 1)
+    {
+        char aBlock[0x20];
+        sub_82380BC0(aBlock, pThis, 1);
+        sub_82380C78(aBlock);
+    }
+    return pThis;
+}

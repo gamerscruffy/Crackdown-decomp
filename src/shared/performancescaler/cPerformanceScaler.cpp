@@ -4,6 +4,8 @@
 #include "character/characterconsts.h" // header statics: this TU's initialiser run includes them
 #include "core/datadrive.h" // header statics: this TU's initialiser run includes them
 #include "fundamental/cClass.h"
+#include "fundamental/cFile.h"
+#include "fundamental/cString.h"
 
 class cPerformanceScaler
 {
@@ -75,7 +77,7 @@ bool cPerformanceScaler::IsA(const Fun_Runtime::cClass& testClass) const
 }
 
 extern int g_n8307100C;                                   // retail 8307100C (event id)
-extern void sub_8247C328(int nValue, unsigned short nScaler); // stores one of the first six scalers
+extern void cPerformanceScaler_SetScalerValue_8247C328(int nValue, unsigned short nScaler); // stores one of the first six scalers (retail 8247C328)
 
 // retail 8247B858 (PROVISIONAL name): on the event 8307100C re-applies the first six scalers' values (entry list at +0xC, value at entry+4).
 void cPerformanceScaler::Unknown8247B858(unsigned int* pEvent)
@@ -88,7 +90,7 @@ void cPerformanceScaler::Unknown8247B858(unsigned int* pEvent)
         {
             if ((nIndex & 0xffff) < 6)
             {
-                sub_8247C328(*(int*)(*(int*)(nOffset + *(int*)((char*)this + 0xc)) + 4), (unsigned short)nIndex);
+                cPerformanceScaler_SetScalerValue_8247C328(*(int*)(*(int*)(nOffset + *(int*)((char*)this + 0xc)) + 4), (unsigned short)nIndex);
             }
             nOffset += 4;
             nIndex += 1;
@@ -106,7 +108,7 @@ extern void sub_823216B0(const wchar_t* pMsg); // retail 823216B0 (GDb::ConsoleO
 extern void* sub_82211E38(void* pOut, void* pString, const wchar_t* pLiteral); // retail 82211E38 (std::wstring operator+)
 extern void sub_8213BFF8(void* pThis, int bBuilt, int nNewSize); // retail 8213BFF8 (wstring _Tidy)
 extern void sub_8213C1C0(void* pThis, void* pSrc, unsigned nOff, unsigned nCount); // retail 8213C1C0 (wstring::assign)
-extern void sub_8247C3A8(void* pScalers, void* pPath); // retail 8247C3A8 (writes the scaler ini)
+extern bool cPerformanceScaler_SaveIni_8247C3A8(void* pScalers, void* pPath); // retail 8247C3A8 (writes the scaler ini)
 extern void cPerformanceScaler_ClearAndRegister_8247C158(void* pScalers); // retail 8247C158
 extern void sub_82380BC0(void* pBlock, void* pMem, int nFlag); // cMemoryBlock::cMemoryBlock(void*, int)
 extern void sub_82380C78(void* pBlock); // cMemoryBlock::Deallocate
@@ -125,7 +127,7 @@ void Dtor_8247B738(void* pThisV)
         sub_8213BFF8(sTmp, 0, 0);
         sub_8213C1C0(sTmp, pSum, 0, 0xFFFFFFFF);
         sub_8213BFF8(sPath, 1, 0);
-        sub_8247C3A8(pThis + 8, sTmp);
+        cPerformanceScaler_SaveIni_8247C3A8(pThis + 8, sTmp);
         sub_8213BFF8(sTmp, 1, 0);
     }
     char* pList = pThis + 8;
@@ -174,4 +176,77 @@ void cPerformanceScaler_ClearAndRegister_8247C158(void* pScalers)
     if (*(int*)(pThis + 4) != *(int*)(pThis + 8))
         *(int*)(pThis + 8) = *(int*)(pThis + 4);
     sub_82321728(Glob_83094B94, Str_820AF3EC, Fn_8247BF90, pThis, Str_820AF358, Str_82091874, 0, 0);
+}
+
+// 8247C328 - PROVISIONAL name: stores one of the first six performance scaler values (jump table on the index; index 4 is a no-op).
+extern unsigned char g_ScalerBytes_830A5B68[];
+extern unsigned char g_ScalerByte_82DE5224[];
+
+void cPerformanceScaler_SetScalerValue_8247C328(int nValue, unsigned short nScaler)
+{
+    switch (nScaler) {
+    case 0: g_ScalerBytes_830A5B68[0x1C] = (unsigned char)nValue; break;
+    case 1: g_ScalerBytes_830A5B68[0x19] = (unsigned char)nValue; break;
+    case 2: g_ScalerBytes_830A5B68[0x1D] = (unsigned char)nValue; break;
+    case 3: g_ScalerBytes_830A5B68[0x18] = (unsigned char)nValue; break;
+    case 4: break;
+    case 5: g_ScalerByte_82DE5224[0x10] = (unsigned char)nValue; break;
+    }
+}
+
+// 8247C3A8 - PROVISIONAL name: writes the scaler ini (per-entry lines via 8247C4C8, then four global flag lines).
+extern void cPerformanceScaler_WriteScalers_8247C4C8(void* pScalers, Fun_Runtime::cFile* pFile);
+extern const char g_Fmt_820AF4D0[];
+extern const char g_Fmt_820AF4E4[];
+extern const char g_Fmt_820AF4F8[];
+extern const char g_Fmt_820AF510[];
+extern unsigned char g_ScalerFlag_82BAA3B5;
+extern unsigned char g_ScalerFlag_82BAA3A7;
+extern unsigned char g_ScalerFlag_82BAA3A8;
+extern unsigned char g_ScalerFlag_82BAA3AA;
+
+bool cPerformanceScaler_SaveIni_8247C3A8(void* pScalers, void* pPath)
+{
+    char* pStr = (char*)pPath; // std::wstring: +4 buffer / pointer, +0x18 reserve
+    const wchar_t* pName = (*(unsigned int*)(pStr + 0x18) >= 8) ? *(const wchar_t**)(pStr + 4) : (const wchar_t*)(pStr + 4);
+    Fun_Runtime::cFile file;
+    if (!file.OpenForWrite(pName, 0xC0000000))
+        return false;
+    cPerformanceScaler_WriteScalers_8247C4C8(pScalers, &file);
+    file.Printf(g_Fmt_820AF4D0, (int)g_ScalerFlag_82BAA3B5);
+    file.Printf(g_Fmt_820AF4E4, (int)g_ScalerFlag_82BAA3A7);
+    file.Printf(g_Fmt_820AF4F8, (int)g_ScalerFlag_82BAA3A8);
+    file.Printf(g_Fmt_820AF510, (int)(g_ScalerFlag_82BAA3AA == 0));
+    if (file.m_Handle != INVALID_HANDLE_VALUE) {
+        CloseHandle(file.m_Handle);
+        file.m_Handle = INVALID_HANDLE_VALUE;
+    }
+    return true;
+}
+
+// 8247C4C8 - PROVISIONAL name: writes the scaler list to the ini ("Scaler = %d %d %d %d \"<name>\"" per entry).
+extern const char g_Fmt_820AF528[];
+extern const char g_Fmt_820AF538[];
+extern const char g_Fmt_820AF550[];
+extern const char g_Fmt_820AF254[];
+extern const char g_Fmt_820AF23C[];
+extern const char g_Fmt_820AF554[];
+
+void cPerformanceScaler_WriteScalers_8247C4C8(void* pScalers, Fun_Runtime::cFile* pFile)
+{
+    char* pThis = (char*)pScalers;
+    pFile->Printf(g_Fmt_820AF528, 6);
+    int nCount = (*(int*)(pThis + 4) == 0) ? 0 : (*(int*)(pThis + 8) - *(int*)(pThis + 4)) >> 2;
+    pFile->Printf(g_Fmt_820AF538, nCount);
+    pFile->Printf(g_Fmt_820AF550);
+    for (unsigned int i = 0; i < (unsigned int)sub_821EB730(pThis); ++i) {
+        char* pEntry = *(char**)(*(int*)(pThis + 4) + i * 4);
+        pFile->Printf(g_Fmt_820AF23C, *(int*)(pEntry + 0), *(int*)(pEntry + 4), *(int*)(pEntry + 8), *(int*)(pEntry + 0xC));
+        char* pStr = pEntry + 0x10; // std::wstring: +4 buffer / pointer, +0x18 reserve
+        const wchar_t* pName = (*(unsigned int*)(pStr + 0x18) >= 8) ? *(const wchar_t**)(pStr + 4) : (const wchar_t*)(pStr + 4);
+        Fun_Runtime::cStringc sName = Fun_Runtime::cString(pName).c_strc();
+        pFile->Printf(sName.c_str()); // ORIGINAL BUG: the name is used as the printf format string
+        pFile->Printf(g_Fmt_820AF254);
+    }
+    pFile->Printf(g_Fmt_820AF554);
 }

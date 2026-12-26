@@ -2960,3 +2960,7 @@ float cCharacterAnimation::Query8221AEA8(int nId)
         return -g_Table_82BADF4C[5];
     return *reinterpret_cast<float*>(pSlot + 0x48) / *pSource;
 }
+
+// std::map<int, void*>::find as the retail non-inlined copy (callers: HasLoadedClip, FindClip, FindScale, Find)
+typedef std::_Tree<std::_Tmap_traits<int, void*, std::less<int>, std::allocator<std::pair<const int, void*> >, false> > tAnimClipTree;
+template tAnimClipTree::iterator tAnimClipTree::find(const int&); // retail 82248E08

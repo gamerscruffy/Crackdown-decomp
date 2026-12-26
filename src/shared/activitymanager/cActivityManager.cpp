@@ -6,6 +6,7 @@
 #include "gameobjectmanager/cSpawner.h"
 #include "gameobjectmanager/cObjectPrototype.h"
 #include "fundamental/Matrix.h"
+#include "fundamental/Memory.h"
 #include "fundamental/cRandGen.h"
 #include "commandprocessor/cCommandProcessor.h"
 #include "commandprocessor/cConsoleCommand.h"
@@ -296,6 +297,88 @@ float GOM::cSpawner::Unknown82134978()
     Fun_Runtime::Vec3 vPosition = m_pLocation->GetPos();
     Activity::Unknown821349D8(vPosition, m_nUnknown10, &fRenderPriority, &fPriority);
     return fPriority;
+}
+
+extern float g_f82071A84_Far;   // retail 82071A84 (start value for the nearest-distance search)
+extern float g_f82074648_Scale; // retail 82074648
+extern float g_f82074644_Third; // retail 82074644
+extern float g_f82BAAC30_One;   // retail 82BAAC30
+extern float g_f8207047C_Half;  // retail 8207047C
+extern char* g_pPlayer1_82DE3F3C; // retail 82DE3F3C (first local player object, link at +0x124)
+extern char* g_pPlayer2_82DE3F40; // retail 82DE3F40 (second local player object)
+
+// retail 821349D8 (PROVISIONAL name): the streaming priorities of a position: squared distance to the nearest local player
+// (player two is only considered when player one exists), mapped through a linear falloff, combined with an importance term.
+void Activity::Unknown821349D8(const Fun_Runtime::Vec3& vPosition, int nImportance, float* pRenderPriority, float* pPriority)
+{
+    const float* pV = reinterpret_cast<const float*>(&vPosition);
+    float fNearest = g_f82071A84_Far;
+    float fFirst = fNearest;
+    if (g_pPlayer1_82DE3F3C != 0)
+    {
+        char* pLink = *reinterpret_cast<char**>(g_pPlayer1_82DE3F3C + 0x124);
+        const float* pP = reinterpret_cast<const float*>((pLink != 0 ? pLink - 0x20 : 0) + 0x140);
+        float dx = pV[0] - pP[0], dy = pV[1] - pP[1], dz = pV[2] - pP[2];
+        fFirst = dx * dx + dy * dy + dz * dz;
+        fNearest = fFirst;
+        if (g_pPlayer2_82DE3F40 != 0)
+        {
+            char* pLink2 = *reinterpret_cast<char**>(g_pPlayer2_82DE3F40 + 0x124);
+            const float* pQ = reinterpret_cast<const float*>((pLink2 != 0 ? pLink2 - 0x20 : 0) + 0x140);
+            float ex = pV[0] - pQ[0], ey = pV[1] - pQ[1], ez = pV[2] - pQ[2];
+            float fSecond = ex * ex + ey * ey + ez * ez;
+            if (fSecond - fNearest < 0.0f)
+                fNearest = fSecond;
+        }
+    }
+    float fA = g_f82BAAC30_One - fNearest * g_f82074648_Scale;
+    float fB = g_f82BAAC30_One - fFirst * g_f82074648_Scale;
+    if (!(fA >= 0.0f)) fA = 0.0f;
+    if (!(fB >= 0.0f)) fB = 0.0f;
+    *pRenderPriority = fB;
+    *pPriority = (g_f82BAAC30_One - (float)nImportance * g_f82074644_Third + fA) * g_f8207047C_Half;
+}
+
+extern Fun_Runtime::cClass* g_pClass_cAiPlayer; // retail 82DEC6BC (cAiPlayer.cpp)
+extern "C" double cos(double);
+extern "C" double sin(double);
+extern float g_f8206F3B4_Step;  // retail 8206F3B4
+extern float g_f82BAAC48_Limit; // retail 82BAAC48
+extern float g_af82BAAC1C[];    // retail 82BAAC1C
+
+// retail 82139178 (PROVISIONAL name sub_): leftover debug pass. Queries the position of every cAiPlayer (result unused), then for each of
+// the manager's slot controllers (array at manager+0x260, byte count at +0x268) calls vslot 5 and burns a cos/sin loop whose results are unused.
+void sub_82139178()
+{
+    cManagerBase::tObjectList* pList = GOM::g_pGameObjectManager->RetObjectList(*g_pClass_cAiPlayer);
+    for (cManagerBase::tObjectList::iterator it = pList->begin(); it != pList->end(); ++it)
+    {
+        char aResult[0x40];
+        void* pSub = reinterpret_cast<char*>(*it) + 0x20;
+        typedef void (*tSlotC)(void*, void*);
+        (*reinterpret_cast<tSlotC**>(pSub))[0xC / 4](aResult, pSub);
+    }
+    if (Activity::cActivityManager::ms_pActivityManager == 0)
+        Activity::cActivityManager::ActivityManagerMissing();
+    char* pBase = reinterpret_cast<char*>(Activity::cActivityManager::ms_pActivityManager) + 0x120;
+    void** pCur = reinterpret_cast<void**>(pBase + 0x140);
+    void** pEnd = reinterpret_cast<void**>(pBase + (*reinterpret_cast<unsigned char*>(pBase + 0x148) + 0x50) * 4);
+    for (; pCur != pEnd; ++pCur)
+    {
+        typedef void (*tSlot5)(void*);
+        (*reinterpret_cast<tSlot5**>(*pCur))[0x14 / 4](*pCur);
+        float fAngle = g_af82BAAC1C[4];
+        float fStep = g_f82BAAC48_Limit * g_f8206F3B4_Step;
+        volatile double dSink;
+        while (fAngle < g_f82BAAC48_Limit)
+        {
+            dSink = cos(fAngle);
+            dSink = sin(fAngle);
+            fAngle += fStep;
+            dSink = cos(fAngle);
+            dSink = sin(fAngle);
+        }
+    }
 }
 
 // retail 82138170: sets one slot's maximum and drops the objects above it.
@@ -1499,6 +1582,38 @@ void cActivityManager::Unknown82131318()
     }
     sub_821398F8(pThis + 0x104);
 }
+}
+
+// retail 8213A6F8: allocates one 0x18-byte list sentinel node (contiguous block, memory type 3, attribute word 0x53) and marks it as the nil node.
+int sub_8213A6F8(void* /*pList*/)
+{
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(0x18, 4, (eMemType)3, 0x53));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    char* pNode = (char*)block.MemoryUser() + 0x18;
+    if (pNode != 0)
+        *(int*)pNode = 0;
+    if (pNode + 4 != 0)
+        *(int*)(pNode + 4) = 0;
+    if (pNode + 8 != 0)
+        *(int*)(pNode + 8) = 0;
+    pNode[0x15] = 0;
+    pNode[0x14] = 1;
+    return (int)pNode;
+}
+
+// retail 8213A7D0 (PROVISIONAL name): allocates nCount 16-byte list nodes through a contiguous cMemoryBlock (attribute word 0x53,
+// memory type nMemType) and returns the user pointer past the 0x18-byte block header. The second argument is unused.
+void* sub_8213A7D0(int nCount, int /*nUnused*/, int nMemType)
+{
+    Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(nCount << 4, 0x10, (eMemType)nMemType, 0x53));
+    if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+        block.AllocatePhysical();
+    else
+        block.Allocate();
+    return (char*)block.MemoryUser() + 0x18;
 }
 
 // retail 8213AE10: vtable 82074DD0 slot 4 - clears *pOut and returns 0 (PROVISIONAL name)

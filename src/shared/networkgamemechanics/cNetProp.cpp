@@ -87,6 +87,72 @@ unsigned int* cNetProp_SendByType_82478360(unsigned int* pOut, char* pThis, unsi
     return pOut;
 }
 
+// 824783D8 - PROVISIONAL name: decides whether the prop's motion state changed (pos / quat vs. record) and updates the send-state entry (+8 flag, +0xC interval 200 or 1000).
+extern char* sub_82396CF0(char* pObj);                 // cGameBase::RetCharacterOwner (retail 82396CF0), declared only
+extern unsigned char sub_8247B3A0(float* pA, float* pB); // retail 8247B3A0 (quaternion compare), declared only
+extern char* g_pSessionComm_82DE3EA0;                  // DAT_82DE3EA0
+extern const float g_f820722DC;                        // 0.0f
+typedef unsigned char (*NetPropVfnB2_t)(void* pThis);
+typedef void (*NetPropVfnV_t)(void* pThis, void* pV);
+
+unsigned int cNetProp_UpdateSendState_824783D8(char* pThis, char* pState, char* pArg)
+{
+    char* pObj = *(char**)(pThis + 0x40);
+    if (pObj == 0)
+        return 0;
+    char* pRec = *(char**)(pState + 0x14);
+    if ((*(NetPropVfnB2_t*)(*(char**)pArg + 0x10))(pArg)) {
+        int nMode = *(int*)(g_pSessionComm_82DE3EA0 + 0x14);
+        bool bNet = (nMode == 2 || nMode == 3);
+        if (bNet && *(unsigned char*)pState != 0) {
+            char* pLocal = *(char**)(g_pSessionComm_82DE3EA0 + 0x328);
+            if (!(pLocal != 0 && (unsigned char)pLocal[0x50] == (unsigned char)pThis[0x23]))
+                return 0;
+        } else {
+            if ((unsigned char)pThis[0x23] == (unsigned char)pArg[0x50])
+                return 0;
+        }
+    } else {
+        if (*(unsigned char*)(pState + 1) != 0)
+            return 0;
+    }
+    char* pChar = sub_82396CF0(pObj);
+    if (pChar != 0 && (pChar[0x1551] & 0x20) != 0 && *(char**)(pChar + 0x15D4) != 0) {
+        char* pHeld = ((pChar[0x1551] & 0x20) != 0) ? *(char**)(pChar + 0x15D4) : 0;
+        if (pHeld == pObj)
+            return 0;
+    }
+    __declspec(align(16)) float vCur[4];
+    __declspec(align(16)) float vQuat[4];
+    __declspec(align(16)) float vRecQ[4];
+    vCur[0] = vCur[1] = vCur[2] = g_f820722DC;
+    float fx = *(float*)(pRec + 9), fy = *(float*)(pRec + 0xD), fz = *(float*)(pRec + 0x11);
+    vRecQ[0] = *(float*)(pRec + 0x15); vRecQ[1] = *(float*)(pRec + 0x19);
+    vRecQ[2] = *(float*)(pRec + 0x1D); vRecQ[3] = *(float*)(pRec + 0x21);
+    (*(NetPropVfnV_t*)(*(char**)pObj + 0x284))(pObj, vQuat);
+    (*(NetPropVfnV_t*)(*(char**)pObj + 0xB4))(pObj, vCur);
+    unsigned char bChanged = 0;
+    if (!(vCur[0] == fx && vCur[1] == fy && vCur[2] == fz)) {
+        bChanged = 1;
+    } else {
+        vCur[0] = vRecQ[0]; vCur[1] = vRecQ[1]; vCur[2] = vRecQ[2]; vCur[3] = vRecQ[3];
+        if (!sub_8247B3A0(vQuat, vCur))
+            bChanged = 1;
+    }
+    unsigned int nState;
+    if (bChanged) {
+        *(unsigned short*)(pState + 0xC) = 200;
+        nState = 0;
+    } else {
+        if (*(unsigned short*)(pState + 0xC) == 1000)
+            return 0;
+        *(unsigned short*)(pState + 0xC) = 1000;
+        nState = 1;
+    }
+    *(unsigned int*)(pState + 8) = nState;
+    return 1;
+}
+
 // 82478720 - PROVISIONAL name: fills a 0x7F net-prop motion record (pos, rot, two vectors, flag byte).
 void cNetProp_BuildMotionRecord_82478720(char* pThis, unsigned char* pRec)
 {
@@ -243,6 +309,105 @@ unsigned int* cNetProp_ApplyStateRecord_82478B40(unsigned int* pOut, char* pThis
     sub_82463AE8(pThis);
     *pOut = 1;
     return pOut;
+}
+
+extern char* g_pSessionComm_82DE3EA0;
+extern const float g_f820722DC;  // retail 820722DC (0.0f)
+extern const float g_f820709BC;  // retail 820709BC (blend weight)
+extern const float g_f82072008;  // retail 82072008 (blend weight for current position)
+extern const float g_f820709A8;  // retail 820709A8 (velocity-length^2 threshold)
+extern const float g_f820EDBF0;  // retail 820EDBF0 (snap distance^2 threshold)
+
+// 82478C48 - PROVISIONAL name: applies a received 0x3E motion record to the local object (called from cNetEquipment_ApplyMotionRecord_824747C8): ignored when the sender is the local player; sets position (vtable +0xA4), orientation (+0x280), two velocity vectors (+0x174, +0x17C) and, when the object ends up close to the payload position, blends position and adds a position-error correction to the velocity.
+unsigned int* cNetProp_ApplyMotionRecord_82478C48(unsigned int* pOut, char* pThis, char* pRec)
+{
+    typedef unsigned char (*VfnB_t)(void* pObj);
+    typedef void (*VfnP_t)(void* pObj, float* pValue);
+    __declspec(align(16)) float vNew[4];
+    __declspec(align(16)) float vCur[4];
+    __declspec(align(16)) float vBlend[4];
+    __declspec(align(16)) float vVel[4];
+    __declspec(align(16)) float vAng[4];
+    __declspec(align(16)) float vQuat[4];
+    __declspec(align(16)) float vTmp[4];
+    __declspec(align(16)) float vDiff[4];
+    __declspec(align(16)) float vNewVel[4];
+    char* pComm = *(char**)&g_pSessionComm_82DE3EA0;
+    char* pObj;
+    if (pComm != 0) {
+        char* pLocal = *(char**)(pComm + 0x328);
+        if (pLocal != 0 && (unsigned char)pLocal[0x50] == (unsigned char)pThis[0x23]) {
+            *pOut = 0;
+            return pOut;
+        }
+    }
+    pObj = *(char**)(pThis + 0x40);
+    *(int*)(pThis + 0x10) += 0x3E;
+    if (pObj != 0 && ((VfnB_t)(*(void***)pObj)[0xF0 / 4])(pObj) == 0) {
+        float fZero = g_f820722DC;
+        vVel[0] = vVel[1] = vVel[2] = fZero;
+        vAng[0] = vAng[1] = vAng[2] = fZero;
+        vCur[0] = vCur[1] = vCur[2] = fZero;
+        vBlend[0] = vBlend[1] = vBlend[2] = fZero;
+        vNewVel[0] = vNewVel[1] = vNewVel[2] = fZero;
+        vNew[0] = *(float*)(pRec + 9);
+        vNew[1] = *(float*)(pRec + 0xD);
+        vNew[2] = *(float*)(pRec + 0x11);
+        ((VfnP_t)(*(void***)pObj)[0xA4 / 4])(pObj, vNew);
+        vQuat[0] = *(float*)(pRec + 0x15);
+        vQuat[1] = *(float*)(pRec + 0x19);
+        vQuat[2] = *(float*)(pRec + 0x1D);
+        vQuat[3] = *(float*)(pRec + 0x21);
+        ((VfnP_t)(*(void***)pObj)[0x280 / 4])(pObj, vQuat);
+        vVel[0] = *(float*)(pRec + 0x25);
+        vVel[1] = *(float*)(pRec + 0x29);
+        vVel[2] = *(float*)(pRec + 0x2D);
+        ((VfnP_t)(*(void***)pObj)[0x174 / 4])(pObj, vVel);
+        vAng[0] = *(float*)(pRec + 0x31);
+        vAng[1] = *(float*)(pRec + 0x35);
+        vAng[2] = *(float*)(pRec + 0x39);
+        ((VfnP_t)(*(void***)pObj)[0x174 / 4])(pObj, vAng);
+        ((VfnP_t)(*(void***)pObj)[0xB4 / 4])(pObj, vCur);
+        {
+            float dx = vCur[0] - vNew[0];
+            float dy = vCur[1] - vNew[1];
+            float dz = vCur[2] - vNew[2];
+            if (dx * dx + dy * dy + dz * dz < g_f820EDBF0) {
+                vTmp[0] = vTmp[1] = vTmp[2] = fZero;
+                ((VfnP_t)(*(void***)pObj)[0x178 / 4])(pObj, vTmp);
+                if (vTmp[0] * vTmp[0] + vTmp[1] * vTmp[1] + vTmp[2] * vTmp[2] > g_f820709A8) {
+                    vBlend[0] = vCur[0] * g_f82072008 + vNew[0] * g_f820709BC;
+                    vBlend[1] = vCur[1] * g_f82072008 + vNew[1] * g_f820709BC;
+                    vBlend[2] = vCur[2] * g_f82072008 + vNew[2] * g_f820709BC;
+                } else {
+                    vBlend[0] = vCur[0];
+                    vBlend[1] = vCur[1];
+                    vBlend[2] = vCur[2];
+                }
+                vDiff[0] = vNew[0] - vBlend[0];
+                vDiff[1] = vNew[1] - vBlend[1];
+                vDiff[2] = vNew[2] - vBlend[2];
+                vNewVel[0] = vVel[0] + vDiff[0];
+                vNewVel[1] = vVel[1] + vDiff[1];
+                vNewVel[2] = vVel[2] + vDiff[2];
+                ((VfnP_t)(*(void***)pObj)[0xA4 / 4])(pObj, vBlend);
+                ((VfnP_t)(*(void***)pObj)[0x174 / 4])(pObj, vNewVel);
+            } else {
+                ((VfnP_t)(*(void***)pObj)[0xA4 / 4])(pObj, vNew);
+                ((VfnP_t)(*(void***)pObj)[0x174 / 4])(pObj, vVel);
+            }
+        }
+        ((VfnP_t)(*(void***)pObj)[0x280 / 4])(pObj, vQuat);
+        ((VfnP_t)(*(void***)pObj)[0x17C / 4])(pObj, vAng);
+    }
+    *pOut = 1;
+    return pOut;
+}
+
+// 82479078 - PROVISIONAL name: receive handler that only reports success.
+void cNetProp_ApplyRecord_82479078(int* pRet)
+{
+    *pRet = 1;
 }
 
 // 82479088 - PROVISIONAL name: per-tick prop update; applies a pending owner id, then arms the +0x48 flag once the prop is moving.

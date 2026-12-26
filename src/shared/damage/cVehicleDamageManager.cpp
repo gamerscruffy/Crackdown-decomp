@@ -486,11 +486,11 @@ extern int g_nUnknown_8309E1D8;                               // retail 8309E1D8
 extern int g_nUnknown_82DE3F20;                               // retail 82DE3F20
 
 extern int GetSlotPtr85(int pThis);                           // retail 8234A110 (legacy HandSmall33.cpp)
-extern char* sub_8234A4E0(char* pThis, int nParam, int* pSlot); // retail 8234A4E0 (cVehicleDamageManager.cpp, not written yet)
 extern void sub_8252CE70(int pTarget, char* pObj);            // retail 8252CE70, declared only
 extern int g_pUnknown82DE3F88;                                // retail 82DE3F88
 extern char g_bUnknown82DE3F54;                               // retail 82DE3F54
 void VehicleDamageManager_UpdateSlots_8234A260(char* pThis, int* pOther);
+char* VehicleDamageManager_Spawn_8234A4E0(char* pThis, int nParam, int* pSlot);
 
 // retail 8234A188 - PROVISIONAL name: resolves the slot for this manager (GetSlotPtr85); when it exists and is not flagged (+0xE), builds the damage object (8234A4E0, with 82DE3F54 holding the slot owner's byte +0x114 during the call), hands it to 8252CE70 when its vtable slot 0x260 returns non-zero and nKind is outside 6..9, then updates the slots. Returns the built object or 0.
 char* VehicleDamageManager_Build_8234A188(char* pThis, unsigned char nKind, int nParam)
@@ -500,7 +500,7 @@ char* VehicleDamageManager_Build_8234A188(char* pThis, unsigned char nKind, int 
     if (pSlot != 0 && reinterpret_cast<char*>(pSlot)[0xE] == 0)
     {
         g_bUnknown82DE3F54 = (*reinterpret_cast<char**>(pSlot))[0x114];
-        pObj = sub_8234A4E0(pThis, nParam, pSlot);
+        pObj = VehicleDamageManager_Spawn_8234A4E0(pThis, nParam, pSlot);
         g_bUnknown82DE3F54 = 0;
         if (pObj != 0 && (*reinterpret_cast<int (**)(char*)>(*reinterpret_cast<char**>(pObj) + 0x260))(pObj) != 0)
         {
@@ -542,6 +542,99 @@ int VehicleDamageManager_GetProfile_8234A488(char* pThis)
     if (bResult == 0)
         nBase = g_nUnknown_82DE3F20 + 0x20;
     return nBase;
+}
+
+namespace Fun_Runtime { class cClass; struct Mtx; }
+class cNonGameBase;
+extern cNonGameBase* SpawnClassAtMatrix(Fun_Runtime::cClass* pClass, const char* pName, const Fun_Runtime::Mtx& m, int a,
+    bool b, int c, int d, int e, float f);                       // retail 8213B9D8
+extern Fun_Runtime::cClass* g_pClass_830A771C;                   // retail 830A771C
+extern unsigned int VehicleDamageManager_NextLocalID_8234E288(); // retail 8234E288
+extern void cDynamicBody_CacheCentre_824887B0(void* pThis);      // retail 824887B0
+extern void sub_82392140(void* pObj);                            // retail 82392140 (cNonGameBase::Unknown82392140)
+extern void sub_82396898(void* pThis, float fHealth);            // retail 82396898 (cGameBase::SetHealth)
+extern void sub_8234E448(char* pOwner, char* pObj);              // retail 8234E448, declared only
+extern void sub_8236AC78(char* pThis, float* pVec, void* pArg, char* pLink); // retail 8236AC78, declared only
+extern char g_aConsts_8206F3D4[];                                // retail 8206F3D4 (float table: +0, +0x2EF8, +0x2F08)
+extern float g_f82BAE744;                                        // retail 82BAE744
+
+// retail 8234A4E0 - PROVISIONAL name: spawns the damage-fragment object (class 830A771C, named by the manager's virtual slot 0x10 string) at the owner's matrix, tells it about the owner (virtual 0x430, 0x230/0x234 fed from the owner's slots 0x23C/0x248), bails out (0) when its +0x170 block (82DE2708 * 0x340 + 0x331) is not flagged. Otherwise copies the owner's +0x6C4, links the damage manager (+0x494) to the owner's one, scales the health (+0x198) by 1/pSlot[1] and the largest (1 - byte * scale) of the pSlot list, sets it, then registers the object with the owner (8234E448) and the link list (+0x48C). Returns the object.
+char* VehicleDamageManager_Spawn_8234A4E0(char* pThis, int nParam, int* pSlot)
+{
+    char* pVeh = *reinterpret_cast<char**>(pThis + 4);
+    float aMat[0x20];
+    char* pMatSrc = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pVeh) + 0x150))(pVeh);
+    sub_8213C980(aMat, pMatSrc);
+
+    char* pStr = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pThis) + 0x10))(pThis);
+    const char* pName = (*reinterpret_cast<unsigned*>(pStr + 0x18) >= 0x10) ? *reinterpret_cast<const char**>(pStr + 4) : pStr + 4;
+    float fZero = *reinterpret_cast<float*>(g_aConsts_8206F3D4 + 0x2F08);
+    unsigned int nId = VehicleDamageManager_NextLocalID_8234E288();
+    char* pObj = reinterpret_cast<char*>(SpawnClassAtMatrix(g_pClass_830A771C, pName, *reinterpret_cast<const Fun_Runtime::Mtx*>(aMat), 0, false, nId, 0, nParam, fZero));
+    if (pObj == 0)
+        return 0;
+
+    char* pObjVtbl = *reinterpret_cast<char**>(pObj);
+    (*reinterpret_cast<void (**)(char*, char*)>(pObjVtbl + 0x430))(pObj, pVeh);
+    char* pVehNow = *reinterpret_cast<char**>(pThis + 4);
+    char* pArg = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pVehNow) + 0x23C))(pVehNow);
+    (*reinterpret_cast<void (**)(char*, char*)>(pObjVtbl + 0x230))(pObj, pArg);
+    pVehNow = *reinterpret_cast<char**>(pThis + 4);
+    pObjVtbl = *reinterpret_cast<char**>(pObj);
+    pArg = (*reinterpret_cast<char* (**)(char*)>(*reinterpret_cast<char**>(pVehNow) + 0x248))(pVehNow);
+    (*reinterpret_cast<void (**)(char*, char*)>(pObjVtbl + 0x234))(pObj, pArg);
+
+    char* pBlock = *reinterpret_cast<char**>(pObj + 0x170);
+    if (*reinterpret_cast<unsigned char*>(pBlock + g_n82DE2708 * 0x340 + 0x331) == 0)
+    {
+        sub_82392140(pObj);
+        return 0;
+    }
+    *reinterpret_cast<int*>(pBlock + 0x6C4) = *reinterpret_cast<int*>(*reinterpret_cast<char**>(*reinterpret_cast<char**>(pThis + 4) + 0x170) + 0x6C4);
+
+    int nLink = *reinterpret_cast<int*>(*reinterpret_cast<char**>(pSlot) + 0x40);
+    char* pOwnerMgr = (*reinterpret_cast<char* (**)(char*)>(**reinterpret_cast<char***>(pThis + 4) + 0x4D8))(*reinterpret_cast<char**>(pThis + 4));
+    char* pDmg = pObj + 0x494;
+    sub_823482F0(pDmg + 4, pOwnerMgr + 8);
+    (*reinterpret_cast<void (**)(char*, char*, int)>(**reinterpret_cast<char***>(pDmg + 0x90) + 4))(pDmg + 0x90, pOwnerMgr, nLink);
+
+    float fSlotF = reinterpret_cast<float*>(pSlot)[1];
+    float fOne = *reinterpret_cast<float*>(g_aConsts_8206F3D4 + 0x2EF8);
+    float fInv = (fSlotF > fZero) ? fOne / fSlotF : fZero;
+    *reinterpret_cast<float*>(pObj + 0x194) = fInv;
+
+    float fMax = fZero;
+    unsigned char nCount = reinterpret_cast<unsigned char*>(pSlot)[0xC];
+    if (nCount != 0)
+    {
+        char** pList = *reinterpret_cast<char***>(pSlot + 2);
+        float fScale = *reinterpret_cast<float*>(g_aConsts_8206F3D4);
+        for (unsigned char i = 0; i < nCount; ++i)
+        {
+            float fV = fOne - static_cast<float>(static_cast<int>(static_cast<unsigned char>(pList[i][9]))) * fScale;
+            if (!(fMax > fV))
+                fMax = fOne - static_cast<float>(static_cast<int>(static_cast<unsigned char>(pList[i][9]))) * fScale;
+        }
+    }
+    float fProd = *reinterpret_cast<float*>(pObj + 0x198) * fInv;
+    float fHealth = (fProd == fZero) ? g_f82BAE744 : fProd * fMax;
+    sub_82396898(pObj, fHealth);
+
+    (*reinterpret_cast<void (**)(char*)>(*reinterpret_cast<char**>(pObj) + 0x1C))(pObj);
+    if (*reinterpret_cast<unsigned char*>(*reinterpret_cast<char**>(pThis + 4) + 0xBB) & 2)
+        (*reinterpret_cast<void (**)(char*, int)>(*reinterpret_cast<char**>(pObj) + 0x78))(pObj, 0x1E);
+    cDynamicBody_CacheCentre_824887B0(pObj);
+    sub_8234E448(*reinterpret_cast<char**>(pThis + 4), pObj);
+
+    float aVec[8];
+    aVec[0] = fZero; aVec[1] = fZero; aVec[2] = fZero;
+    aVec[4] = fZero; aVec[5] = fZero; aVec[6] = fZero;
+    (*reinterpret_cast<void (**)(char*, float*)>(*reinterpret_cast<char**>(pObj) + 0x15C))(pObj, aVec);
+    char* pOwner = *reinterpret_cast<char**>(pThis + 4);
+    char* pLink = pOwner ? pOwner + 0x48C : 0;
+    void* pR = (*reinterpret_cast<void* (**)(char*)>(*reinterpret_cast<char**>(pObj) + 0x150))(pObj);
+    sub_8236AC78(pObj + 0x48C, aVec, pR, pLink);
+    return pObj;
 }
 
 extern char g_aPool_82BEA620[];                               // retail 82BEA620 (second entry pool object)

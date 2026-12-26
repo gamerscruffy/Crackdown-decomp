@@ -801,3 +801,22 @@ bool cNonGameBase::Unknown8213BD58() const
 }
 
 extern void* DeletingDtor_82398888(void* pThis, unsigned nFlags); // retail 82398888
+
+
+// retail 8239D6C0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cNonGameBase_Slot0_8239D6C0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82398888(pThis - 0x18, nFlags);
+}
+
+// retail 8239D6E8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cNonGameBase_Slot0_8239D6E8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82398888(pThis - 0x20, nFlags);
+}
+
+// retail 8239D6F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cNonGameBase_Slot0_8239D6F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82398888(pThis - 0x40, nFlags);
+}

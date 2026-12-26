@@ -10,6 +10,7 @@
 #include "rws/attributes.h"
 #include <new>
 #include "ai/aieventmanager/cDamageEvent.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 
 Fun_Runtime::cClass* cDynamicBody::StaticCreateClass()
@@ -159,6 +160,7 @@ class cStaticBody
 public:
     Fun_Runtime::RetVal TermForReuse(); // retail 824819C0 (cStaticBody.cpp)
     Fun_Runtime::RetVal Term();         // cStaticBody.cpp
+    void Unknown824818D0();             // retail 824818D0 (cStaticBody.cpp)
 };
 extern void sub_8298B220(void* p);                 // retail 8298B220
 
@@ -213,6 +215,182 @@ extern char Vtbl_820B4008[]; // retail 820B4008
 extern char Vtbl_820B403C[]; // retail 820B403C
 extern char Vtbl_820C9288[]; // retail 820C9288
 extern char Vtbl_8207B734[]; // retail 8207B734 (safe-pointer node vtable, live)
+extern void Linear_82481618(void* pThis, void* pProto); // retail 82481618 (cBody constructor body)
+extern float g_f820722CC; // retail 820722CC (1.0f)
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern float g_f82BA9090; // retail 82BA9090
+extern float g_f8306F480[]; // retail 8306F480 (zero vector)
+extern float g_afUnknown82C626B0[]; // retail 82C626B0
+extern "C" void* memset(void*, int, unsigned int);
+extern char Vtbl_820B4E8C[]; // retail 820B4E8C
+
+extern double sub_824EE160(void* pThis, unsigned char nArg); // retail 824EE160 (returns a double term)
+extern unsigned char g_n835AA824; // retail 835AA824
+extern float g_f82070428; // retail 82070428
+
+// Adds a term to the double at +0x38 and bumps the short counter at +0x4A (as cStaticBody::Unknown824818D0 does).
+static inline void DynBodyAcc(char* p, double dTerm)
+{
+    *(double*)(p + 0x38) = dTerm + *(double*)(p + 0x38);
+    *(unsigned short*)(p + 0x4A) += 1;
+}
+
+// Absent-object term: bumps the counter, decrements the short at +0x48 and adds the result.
+static inline void DynBodyAccNull(char* p)
+{
+    *(unsigned short*)(p + 0x4A) += 1;
+    short n = (short)(*(unsigned short*)(p + 0x48) - 1);
+    *(short*)(p + 0x48) = n;
+    *(double*)(p + 0x38) = (double)n + *(double*)(p + 0x38);
+}
+
+// retail 82484E10 (PROVISIONAL name): cDynamicBody override of the +0x38 accumulator pass (vtable 820B3FE4 slot 3): runs the cStaticBody part, then
+// folds the linked object's vector/bytes (+0x318), the +0x3D8 interface result, the +0x130 byte, the 824EE160 term (+0x290), +0x3C4 and the
+// flag/int fields into the double at +0x38.
+void cDynamicBody_AccumulateState_82484E10(char* p)
+{
+    ((cStaticBody*)p)->Unknown824818D0();
+    char* pLink = *(char**)(p + 0x318);
+    if (pLink != 0)
+    {
+        float* pVec = (float*)(pLink + 0x30);
+        float f = *(float*)(pLink + 0x2C) + pVec[0];
+        *(unsigned short*)(p + 0x4A) += 1;
+        f = f + pVec[1];
+        f = f + pVec[2];
+        f = f + (float)*(unsigned char*)(pLink + 0x68);
+        f = f + (float)*(unsigned char*)(pLink + 0x69);
+        f = f + (float)*(unsigned char*)(pLink + 0x6A);
+        f = f + *(float*)(pLink + 0x6C);
+        f = f + *(float*)(pLink + 0x70);
+        *(double*)(p + 0x38) = (double)f + *(double*)(p + 0x38);
+    }
+    else
+        DynBodyAccNull(p);
+    char* pIface = *(char**)(p + 0x3D8);
+    if (pIface != 0 && pIface - 0x20 != 0)
+    {
+        char* pObj = pIface - 0x20 + 0x18;
+        typedef int (*tSlot)(void*);
+        int nRet = (*(tSlot**)pObj)[4 / 4](pObj);
+        DynBodyAcc(p, (double)nRet);
+    }
+    else
+        DynBodyAccNull(p);
+    char* pOwner = *(char**)(p + 0x130);
+    if (pOwner != 0)
+        DynBodyAcc(p, (double)*(unsigned char*)(pOwner + 0x6C0));
+    else
+        DynBodyAccNull(p);
+    double dTerm = sub_824EE160(p + 0x290, g_n835AA824);
+    DynBodyAcc(p, dTerm);
+    DynBodyAcc(p, (double)((float)*(unsigned int*)(p + 0x3C4) * g_f82070428));
+    DynBodyAcc(p, (double)*(unsigned char*)(p + 0x330));
+    DynBodyAcc(p, (double)*(unsigned char*)(p + 0x331));
+    DynBodyAcc(p, (double)*(unsigned char*)(p + 0x332));
+    DynBodyAcc(p, (double)*(unsigned char*)(p + 0x33A));
+    DynBodyAcc(p, (double)*(int*)(p + 0x434));
+    DynBodyAcc(p, (double)*(int*)(p + 0x438));
+    DynBodyAcc(p, (double)*(int*)(p + 0x43C));
+    DynBodyAcc(p, (double)*(unsigned char*)(p + 0x3BB));
+}
+
+// retail 82484A48 (PROVISIONAL name): cDynamicBody constructor (class size 0x480): runs the cBody constructor, installs the vtables,
+// initialises the +0x2D0 sub-object, the motion/state fields (+0x318..+0x478), clears the 0x80-byte block at +0x37B and the safe-pointer
+// node at +0x40C (retail builds a temporary node on the stack and relinks it; the target is always null here).
+void* cDynamicBody_Ctor_82484A48(void* pThis, void* pProto)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    Linear_82481618(pThis, pProto);
+    float fOne = g_f820722CC;
+    float fZero = g_f820722DC;
+    char* pSub = p + 0x2D0;
+    *reinterpret_cast<float*>(pSub + 0xC) = fZero;
+    *reinterpret_cast<float*>(pSub + 0x14) = fZero;
+    *reinterpret_cast<char**>(pSub) = Vtbl_820B4E8C;
+    *reinterpret_cast<int*>(pSub + 4) = 0;
+    *reinterpret_cast<int*>(pSub + 8) = 0;
+    pSub[0x10] = 0;
+    pSub[0x11] = 0;
+    *reinterpret_cast<int*>(pSub + 0x18) = 0;
+    pSub[0x1C] = 0;
+    *reinterpret_cast<int*>(pSub + 0x2C) = 0;
+    *reinterpret_cast<char**>(pSub + 0x20) = Vtbl_8207B734;
+    *reinterpret_cast<int*>(pSub + 0x3C) = 0;
+    *reinterpret_cast<char**>(pSub + 0x30) = Vtbl_8207B734;
+    pSub[0x40] = 0;
+    *reinterpret_cast<char**>(p + 0x314) = Vtbl_820C9288;
+    *reinterpret_cast<char**>(pSub) = Vtbl_820B4008;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_820B3FAC;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_820B3FC4;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_820B3FDC;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_820B3FE4;
+    *reinterpret_cast<char**>(p + 0x1A0) = Vtbl_820B3FFC;
+    *reinterpret_cast<char**>(p) = Vtbl_820B3B90;
+    *reinterpret_cast<char**>(p + 0x314) = Vtbl_820B403C;
+    *reinterpret_cast<float*>(p + 0x320) = fZero;
+    *reinterpret_cast<float*>(p + 0x324) = fZero;
+    *reinterpret_cast<float*>(p + 0x328) = fZero;
+    *reinterpret_cast<int*>(p + 0x348) = 0;
+    *reinterpret_cast<unsigned char*>(p + 0x34C) = 0xFF;
+    *reinterpret_cast<float*>(p + 0x350) = g_afUnknown82C626B0[4];
+    *reinterpret_cast<int*>(p + 0x354) = 0;
+    *reinterpret_cast<int*>(p + 0x35C) = 0;
+    *reinterpret_cast<short*>(p + 0x360) = 0;
+    *reinterpret_cast<short*>(p + 0x362) = 0;
+    *reinterpret_cast<int*>(p + 0x364) = 0;
+    *reinterpret_cast<short*>(p + 0x368) = 0;
+    *reinterpret_cast<short*>(p + 0x36A) = 0;
+    *reinterpret_cast<unsigned char*>(p + 0x378) = 2;
+    *reinterpret_cast<unsigned char*>(p + 0x379) = 2;
+    *reinterpret_cast<int*>(p + 0x400) = 0;
+    *reinterpret_cast<int*>(p + 0x404) = 0;
+    *reinterpret_cast<unsigned char*>(p + 0x408) = 0;
+    char* pNode = p + 0x40C;
+    *reinterpret_cast<int*>(pNode + 0xC) = 0;
+    *reinterpret_cast<char**>(pNode) = Vtbl_8207B734;
+    *reinterpret_cast<int*>(p + 0x428) = 0;
+    *reinterpret_cast<char**>(p + 0x41C) = Vtbl_8207B734;
+    *reinterpret_cast<int*>(p + 0x42C) = 0;
+    *reinterpret_cast<int*>(p + 0x430) = 0;
+    *reinterpret_cast<float*>(p + 0x440) = g_f8306F480[0];
+    *reinterpret_cast<float*>(p + 0x444) = g_f8306F480[1];
+    *reinterpret_cast<float*>(p + 0x448) = g_f8306F480[2];
+    *reinterpret_cast<float*>(p + 0x44C) = fOne;
+    *reinterpret_cast<float*>(p + 0x450) = g_f8306F480[0];
+    *reinterpret_cast<float*>(p + 0x454) = g_f8306F480[1];
+    *reinterpret_cast<float*>(p + 0x458) = g_f8306F480[2];
+    *reinterpret_cast<float*>(p + 0x45C) = fOne;
+    *reinterpret_cast<int*>(p + 0x460) = *reinterpret_cast<int*>(g_afUnknown82C626B0);
+    *reinterpret_cast<float*>(p + 0x464) = g_afUnknown82C626B0[4];
+    p[0x46C] = 0;
+    *reinterpret_cast<float*>(p + 0x468) = g_afUnknown82C626B0[4];
+    p[0x46D] = 0;
+    p[0x46E] = 0;
+    p[0x46F] = 0;
+    *reinterpret_cast<int*>(p + 0x470) = 0;
+    memset(p + 0x37B, 0, 0x80);
+    *reinterpret_cast<int*>(p + 0x358) = 0;
+    p[0x372] = 0;
+    p[0x37A] = 0;
+    p[0x37B] = 1;
+    *reinterpret_cast<float*>(p + 0x318) = fZero;
+    *reinterpret_cast<float*>(p + 0x33C) = fZero;
+    *reinterpret_cast<int*>(p + 0x3FC) = 0;
+    *reinterpret_cast<float*>(p + 0x340) = fOne;
+    p[0x370] = 0;
+    p[0x371] = 0;
+    *reinterpret_cast<int*>(p + 0x330) = 0;
+    *reinterpret_cast<float*>(p + 0x36C) = g_f82BA9090;
+    *reinterpret_cast<int*>(p + 0x334) = 0;
+    p[0x338] = 0;
+    *reinterpret_cast<int*>(p + 0x344) = 0;
+    *reinterpret_cast<int*>(p + 0x474) = -1;
+    *reinterpret_cast<int*>(p + 0x478) = -1;
+    *reinterpret_cast<int*>(p + 0x47C) = -1;
+    return pThis;
+}
+
 extern char Vtbl_820E5958[]; // retail 820E5958 (safe-pointer node vtable, final)
 extern void sub_82710028(void* pId); // retail 82710028 (releases an event id)
 extern void sub_824ED928(void* p); // retail 824ED928 (destructor body of the sub-object at +0x2D0)
@@ -445,6 +623,30 @@ struct sBodyLookupResult_82483FF8
 };
 extern sBodyLookupResult_82483FF8 g_DefaultBodyLookup_82C430D8;
 extern int g_nUnknown82DE2708;
+
+// retail 82483F28 (PROVISIONAL name): single-level variant of the body-definition byte lookup: byte index b of the table at +0x34 (b must be < the count at +0x2C); returns the value at +0x170 and the key, or the default entry when the key is 0xFF.
+sBodyLookupResult_82483FF8* cDynamicBody_LookupSingle_82483F28(sBodyLookupResult_82483FF8* pOut, void* pThis, int b)
+{
+    int nBase = *(int*)((char*)pThis + 0x170);
+    char* pDef = *(char**)(g_nUnknown82DE2708 * 0x340 + nBase + 0x320);
+    unsigned int nIdx = (unsigned char)b;
+    unsigned char nKey;
+    if (nIdx < *(unsigned int*)(pDef + 0x2C))
+        nKey = *(unsigned char*)(*(int*)(pDef + 0x34) + nIdx);
+    else
+        nKey = 0xFF;
+    if (nKey < 0xFF)
+    {
+        pOut->nValue = nBase;
+        pOut->nKey = nKey;
+    }
+    else
+    {
+        pOut->nValue = g_DefaultBodyLookup_82C430D8.nValue;
+        pOut->nKey = g_DefaultBodyLookup_82C430D8.nKey;
+    }
+    return pOut;
+}
 
 // retail 82483F98 (PROVISIONAL name): two-level byte table lookup in the body definition (record 82DE2708 * 0x340 + +0x320 of the record base at +0x170): the group index a selects a (count, offset) byte pair from the table at +0x38 (a must be < the group count at +0x30), and b must be below the pair's count; returns the byte at +0x3C + offset + b, or 0xFF when out of range.
 unsigned char sub_82483F98(void* pThis, int a, int b)
@@ -864,6 +1066,26 @@ void cDynamicBody_SetScalar_82486540(void* pThis, float fValue)
     *(float*)(p + 0x284) = g_fOne_82C626C4 / fValue;
 }
 
+// retail 82486728 (PROVISIONAL name): returns the byte at +0x37A
+unsigned char cDynamicBody_GetFlag37A_82486728(char* p)
+{
+    return *(unsigned char*)(p + 0x37A);
+}
+
+// retail 82486730 (PROVISIONAL name): sets the byte at +0x37A to 1, then tail-calls virtual slot 0x2F8 with a zero argument
+void cDynamicBody_SetFlag37AAndNotify_82486730(char* p)
+{
+    typedef void (*tSlot)(void*, int);
+    *(unsigned char*)(p + 0x37A) = 1;
+    (*(tSlot**)p)[0x2F8 / 4](p, 0);
+}
+
+// retail 82486750 (PROVISIONAL name): clears the byte at +0x37A
+void cDynamicBody_ClearFlag37A_82486750(char* p)
+{
+    *(unsigned char*)(p + 0x37A) = 0;
+}
+
 // retail 82486760 - PROVISIONAL name: true when state at +0x418 is neither 0 nor 0x20 and virtual slot 0x254 or 0x250 reports true.
 bool cDynamicBody_IsActive_82486760(void* pThis)
 {
@@ -1190,6 +1412,40 @@ void cDynamicBody_UpdateHalfExtent_824889C0(void* pThis)
     *(float*)(p + 0x318) = sqrtf(dx * dx + dy * dy + dz * dz) * g_f8207047C;
 }
 
+// retail 824879B8 (PROVISIONAL name): builds a point (x, y, z, 1.0f) from a 3-float vector
+void cDynamicBody_MakePoint_824879B8(float* pOut, int nUnused, const float* pVec)
+{
+    float x = pVec[0];
+    float y = pVec[1];
+    float z = pVec[2];
+    pOut[0] = x;
+    pOut[1] = y;
+    pOut[2] = z;
+    pOut[3] = g_f820722CC;
+}
+
+extern float cActionManager_LerpByTable_822D6C98(char* pThis, int nUnused, char* pObj, float fT); // cActionManager.cpp
+extern void sub_82498ED8(char* pThis, float fT, float* pPoint, float* pDir); // retail 82498ED8 (declared only)
+
+// retail 824879E0 (PROVISIONAL name): looks up the 1.0 point of the table at +0x1430 of pSrc for the object, then calls 82498ED8 with the
+// position vector pPos (as x, y, z, 1.0f) and the direction pDir (x, y, z).
+void cDynamicBody_QueryAtPoint_824879E0(char* pObj, char* pSrc, int nUnused, const float* pDir, const float* pPos)
+{
+    float fOne = g_f820722CC;
+    float fT = cActionManager_LerpByTable_822D6C98(pSrc + 0x1430, (int)pSrc, pObj, fOne);
+    float vDir[4];
+    vDir[0] = pPos[0];
+    vDir[1] = pPos[1];
+    vDir[2] = pPos[2];
+    float vPoint[4];
+    vPoint[0] = pDir[0];
+    vPoint[1] = pDir[1];
+    vPoint[3] = fOne;
+    vDir[3] = fOne;
+    vPoint[2] = pDir[2];
+    sub_82498ED8(pSrc + 0x1430, fT, vPoint, vDir);
+}
+
 // retail 82487F30 - PROVISIONAL name: true when pOther (second argument) is within range of this body (squared distance between the two
 // virtual-0x154 positions < (82D7AFA4 + 820704A8)^2, other's position falling back to its +0x20 sub-object position), this body's
 // virtual-0xBC vector has squared length < 4.0 (820704AC), virtual 0x368 reports true and +0xC8 is zero.
@@ -1455,6 +1711,121 @@ bool sub_82485520(void* pThis)
     return true;
 }
 
+// retail 82485758 (PROVISIONAL name): tail-calls virtual slot 0x2F8 with a zero argument.
+void cDynamicBody_CallSlot2F8_82485758(void* pThis)
+{
+    typedef void (*tSlot)(void*, int);
+    (*(tSlot**)pThis)[0x2F8 / 4](pThis, 0);
+}
+
+// retail 824858B8 (PROVISIONAL name): copies the transform of the physics body (+0x2A4 -> +0x50) into this object: the vectors at +0xE0 and +0xD0
+// to +0x160 / +0x150 (w left as stack garbage by retail) and the matrix floats (+0x10..+0x48) to +0x110..+0x148.
+void cDynamicBody_SyncBodyTransform_824858B8(char* p)
+{
+    char* pPhys = *(char**)(p + 0x2A4);
+    if (pPhys == 0)
+        return;
+    __declspec(align(16)) float v[4];
+    char* pBody = *(char**)(pPhys + 0x50);
+    v[0] = *(float*)(pBody + 0xE0); v[1] = *(float*)(pBody + 0xE4); v[2] = *(float*)(pBody + 0xE8);
+    *(float*)(p + 0x160) = v[0]; *(float*)(p + 0x164) = v[1]; *(float*)(p + 0x168) = v[2]; *(float*)(p + 0x16C) = v[3];
+    pBody = *(char**)(*(char**)(p + 0x2A4) + 0x50);
+    v[0] = *(float*)(pBody + 0xD0); v[1] = *(float*)(pBody + 0xD4); v[2] = *(float*)(pBody + 0xD8);
+    *(float*)(p + 0x150) = v[0]; *(float*)(p + 0x154) = v[1]; *(float*)(p + 0x158) = v[2]; *(float*)(p + 0x15C) = v[3];
+    pBody = *(char**)(*(char**)(p + 0x2A4) + 0x50);
+    *(float*)(p + 0x110) = *(float*)(pBody + 0x10);
+    *(float*)(p + 0x148) = *(float*)(pBody + 0x48);
+    *(float*)(p + 0x144) = *(float*)(pBody + 0x44);
+    *(float*)(p + 0x140) = *(float*)(pBody + 0x40);
+    *(float*)(p + 0x138) = *(float*)(pBody + 0x38);
+    *(float*)(p + 0x134) = *(float*)(pBody + 0x34);
+    *(float*)(p + 0x130) = *(float*)(pBody + 0x30);
+    *(float*)(p + 0x128) = *(float*)(pBody + 0x28);
+    *(float*)(p + 0x124) = *(float*)(pBody + 0x24);
+    *(float*)(p + 0x120) = *(float*)(pBody + 0x20);
+    *(float*)(p + 0x118) = *(float*)(pBody + 0x18);
+    *(float*)(p + 0x114) = *(float*)(pBody + 0x14);
+}
+
+extern int g_n82DE3EEC; // retail 82DE3EEC
+extern unsigned char g_nWaterFlag_8309D6D4; // retail 8309D6D4 (byte +0x14 of the water statics at 8309D6C0)
+extern float g_f820ED650; // retail 820ED650
+extern float g_f820722DC; // retail 820722DC (0.0f)
+extern char g_Unknown82C626F0[]; // retail 82C626F0
+extern void sub_82481F80(void* pThis, void* pArg, void* pWorld); // retail 82481F80 (declared only)
+extern void* sub_8248AE10(void* pMem, int nByteA, void* pOwner, void* pPhys, void* pVec, int nByteB); // retail 8248AE10 (declared only)
+extern void sub_829848E8(int nWorld, void* pObj); // retail 829848E8 (declared only)
+
+// retail 82485990 (PROVISIONAL name): when the world object (virtual 0x1EC) is valid, caches the world id at +0x2A0, binds the body (82481F80) and,
+// with the water flag set, registers it with the physics body at +0x2A4 and creates the 0x1B0-byte tracker stored at +0x358.
+void cDynamicBody_BindWorld_82485990(char* p)
+{
+    typedef char* (*tGet)(void*);
+    typedef unsigned char (*tFlag)(void*);
+    tGet* pVtbl = *(tGet**)p;
+    if (pVtbl[0x1EC / 4](p) == 0)
+        return;
+    if (*(int*)(pVtbl[0x1EC / 4](p) + 8) == 0 && *(int*)((*(tGet**)p)[0x1EC / 4](p) + 8) == 0)
+        return;
+    char* pWorld = (*(tGet**)p)[0x1EC / 4](p);
+    int nId = g_n82DE3EEC;
+    *(int*)(p + 0x2A0) = nId;
+    if (nId != 0)
+    {
+        sub_82481F80(p, p + 0x1B0, pWorld);
+        *(short*)(*(char**)(p + 0x2A4) + 0x8E) = 0;
+    }
+    if (g_nWaterFlag_8309D6D4 == 0 || *(char**)(p + 0x2A4) == 0)
+        return;
+    float v[8];
+    float fVal = g_f820ED650;
+    for (int i = 0; i < 8; i++)
+        v[i] = fVal;
+    typedef void (*tReg)(void*, void*, void*, void*, float);
+    char* pBody = *(char**)(*(char**)(p + 0x2A4) + 0x14);
+    (*(tReg**)pBody)[0xC / 4](pBody, g_Unknown82C626F0, pWorld, v, g_f820722DC);
+    if (((tFlag*)*(char**)p)[0x354 / 4](p) == 0)
+        return;
+    typedef char* (*tAlloc)(void*, int, int);
+    char* pMem = (*(tAlloc**)g_pBlockAllocator_82D1AEE8)[0x10 / 4](g_pBlockAllocator_82D1AEE8, 0x1B0, 0x26);
+    *(short*)(pMem + 4) = 0x1B0;
+    void* pRes = sub_8248AE10(pMem, *(unsigned char*)(p + 0x280), p, *(char**)(p + 0x2A4), v, *(unsigned char*)(p + 0x28B));
+    *(void**)(p + 0x358) = pRes;
+    sub_829848E8(*(int*)(p + 0x2A0), pRes);
+}
+
+extern float g_Vec83096700[]; // retail 83096700 (16-byte aligned vector)
+
+// retail 82485B38 (PROVISIONAL name): variant of BindWorld taking the source object (its float at +0xE0 is cached at +0x33C): caches the world id,
+// binds the body (82481F80), and with the water flag set passes the 83096700 vector to virtual 0x268 and creates the +0x358 tracker.
+void cDynamicBody_BindFromSource_82485B38(char* p, char* pSrc, void* pArg3)
+{
+    int nId = g_n82DE3EEC;
+    *(int*)(p + 0x2A0) = nId;
+    if (nId != 0)
+    {
+        sub_82481F80(p, pSrc, pArg3);
+        *(short*)(*(char**)(p + 0x2A4) + 0x8E) = 0;
+    }
+    *(float*)(p + 0x33C) = *(float*)(pSrc + 0xE0);
+    if (g_nWaterFlag_8309D6D4 == 0)
+        return;
+    __declspec(align(16)) float v[8];
+    v[0] = g_Vec83096700[0]; v[1] = g_Vec83096700[1]; v[2] = g_Vec83096700[2]; v[3] = g_Vec83096700[3];
+    v[4] = g_Vec83096700[0]; v[5] = g_Vec83096700[1]; v[6] = g_Vec83096700[2]; v[7] = g_Vec83096700[3];
+    typedef void (*tSlotV)(void*, void*);
+    typedef unsigned char (*tFlag)(void*);
+    (*(tSlotV**)p)[0x268 / 4](p, v);
+    if (((tFlag*)*(char**)p)[0x354 / 4](p) == 0)
+        return;
+    typedef char* (*tAlloc)(void*, int, int);
+    char* pMem = (*(tAlloc**)g_pBlockAllocator_82D1AEE8)[0x10 / 4](g_pBlockAllocator_82D1AEE8, 0x1B0, 0x26);
+    *(short*)(pMem + 4) = 0x1B0;
+    void* pRes = sub_8248AE10(pMem, *(unsigned char*)(p + 0x280), p, *(char**)(p + 0x2A4), v, 0);
+    *(void**)(p + 0x358) = pRes;
+    sub_829848E8(*(int*)(p + 0x2A0), pRes);
+}
+
 extern void sub_8298B5C8(void* pOwner, void* pEntry); // retail 8298B5C8 (middleware: adds the entry to the owner's list)
 extern void sub_8298B300(void* pOwner, void* pEntry); // retail 8298B300 (middleware: removes the entry)
 // retail 82485770 - PROVISIONAL name: registers (bEnable) or unregisters the listener entry at this+0x314 with the object returned
@@ -1561,14 +1932,115 @@ float cDynamicBody::RetMass() const
     return (*reinterpret_cast<MassFn*>(*reinterpret_cast<unsigned char* const*>(this) + 0x16C))(this);
 }
 
-extern cNonGameBase* sub_82484A48(void* pMem, GOM::cObjectPrototype* pProto); // retail 82484A48 (prototype constructor, unmodelled)
 
 // retail 8247FEE8 (no .pdata): constructs the object in place from the prototype; null when no memory was given.
 cNonGameBase* cDynamicBody::SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem)
 {
     if (pMem)
-        return sub_82484A48(pMem, pProto);
+        return (cNonGameBase*)cDynamicBody_Ctor_82484A48(pMem, pProto);
     return 0;
+}
+
+void sub_82487418(void* pThis, void* pTarget);
+extern float g_af820704AC[];   // retail 820704AC
+extern float g_af83198300[];   // retail 83198300
+extern float g_f8200505C;
+extern unsigned char g_b82BAA55F;
+extern char g_a82D578F8[];
+extern void sub_82257E20(int nObj, int nId, float fArg, int a);
+
+// retail 824894C8 (PROVISIONAL name; slot 245 of the cDynamicBody vtable): water-splash reaction. Plays the impact sound/rumble and, when the
+// body's speed (slot 0x2A4) reaches the threshold, spawns SFXWA006_WaterSplashLarge or SFXWA005_WaterSplashSmall (matrix scaled by the
+// body's slot-0x16C size) at the point returned by slot 0x154 with Y replaced by fHeight.
+void cDynamicBody_WaterSplash_824894C8(void* pThis, float fHeight)
+{
+    typedef float (*tVirtualF)(void* pThis);
+    typedef void (*tVirtualP)(void* pThis, float* pOut);
+    char* p = (char*)pThis;
+    float fSpeed = (*reinterpret_cast<tVirtualF**>(pThis))[0x2A4 / 4](pThis);
+    float fSize = (*reinterpret_cast<tVirtualF**>(pThis))[0x16C / 4](pThis);
+    if (g_b82BAA55F)
+        sub_82257E20(*(int*)(p + 0x184), *(unsigned short*)(g_a82D578F8 + 0x24) + 0x55, fSpeed * fSize, 0);
+    if (fSize < g_af820704AC[0x480 / 4])
+        return;
+    float fOne = g_af820704AC[0x1E20 / 4];
+    float fZero = g_af820704AC[0x1E30 / 4];
+    float m[16];
+    float vPos[4];
+    m[0] = fOne;  m[1] = fZero; m[2] = fZero;
+    m[4] = fZero; m[5] = fOne;  m[6] = fZero;
+    m[8] = fZero; m[9] = fZero; m[10] = fOne;
+    m[12] = fZero; m[13] = fZero; m[14] = fZero;
+    vPos[0] = fZero; vPos[1] = fZero; vPos[2] = fZero;
+    (*reinterpret_cast<tVirtualP**>(pThis))[0x154 / 4](pThis, vPos);
+    m[12] = vPos[0];
+    vPos[1] = fHeight;
+    m[13] = fHeight;
+    m[14] = vPos[2];
+    float fScale;
+    const char* szName;
+    if ((*reinterpret_cast<tVirtualF**>(pThis))[0x16C / 4](pThis) >= g_af820704AC[0x2A78 / 4])
+    {
+        fScale = g_f8200505C;
+        szName = "SFXWA006_WaterSplashLarge";
+    }
+    else
+    {
+        fScale = g_af820704AC[0];
+        szName = "SFXWA005_WaterSplashSmall";
+    }
+    for (int i = 0; i < 12; ++i)
+    {
+        if ((i & 3) != 3)
+            m[i] *= fScale;
+    }
+    VFX::cParticleEffectManager* pMgr = VFX::cParticleEffectManager::ms_pInstance;
+    int nEffect = pMgr->RetEffectId(szName);
+    pMgr->SpawnParticleEffect(nEffect, (const Fun_Runtime::Mtx*)m, 0, 0, g_af83198300[0x168 / 4], true);
+}
+
+extern void sub_82981678(int nWorld, void* pBody, int a);
+// retail 82489F50 (PROVISIONAL name): when the physics body's state (+0x2E) is 3, sets it to 4 (bumping the tracker's use count at +0x358),
+// re-registers the body in the world and then releases the tracker reference (destroying it when the count reaches zero).
+void cDynamicBody_PromoteBodyState_82489F50(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pBody = *(char**)(p + 0x2A4);
+    if (!pBody)
+        return;
+    if (*(unsigned short*)(pBody + 0x2E) != 3)
+        return;
+    *(short*)(pBody + 0x2E) = 4;
+    char* pTrk = *(char**)(p + 0x358);
+    if (pTrk && *(unsigned short*)(pTrk + 4) != 0)
+        *(short*)(pTrk + 6) = (short)(*(short*)(pTrk + 6) + 1);
+    sub_82987B18(*(void**)(p + 0x2A4));
+    char sTmp[16];
+    ((void (*)(void*, int, void*))sub_82981920)(sTmp, g_n82DE3EEC, *(void**)(p + 0x2A4));
+    sub_82981678(g_n82DE3EEC, *(void**)(p + 0x2A4), 1);
+    sub_82987B38(*(void**)(p + 0x2A4));
+    pTrk = *(char**)(p + 0x358);
+    if (!pTrk)
+        return;
+    sub_829848E8(g_n82DE3EEC, pTrk);
+    pTrk = *(char**)(p + 0x358);
+    if (*(unsigned short*)(pTrk + 4) == 0)
+        return;
+    short n = (short)(*(short*)(pTrk + 6) - 1);
+    *(short*)(pTrk + 6) = n;
+    if (n == 0)
+    {
+        typedef void (*tDtor)(void*, int);
+        (*(tDtor**)pTrk)[0](pTrk, 1);
+    }
+}
+
+// retail 82487380 (PROVISIONAL name): clears the safe-pointer node at this+0x40C (unlinks it from its list, target becomes null; retail builds a
+// temporary null node on the stack and relinks it as in sub_82487418) and clears the byte at +0x2C2.
+void cDynamicBody_ClearTarget_82487380(void* pThis)
+{
+    sub_82487418(pThis, 0);
+    *((char*)pThis + 0x2C2) = 0;
 }
 
 // retail 82487418 - PROVISIONAL name: re-points the safe-pointer node at this+0x40C (+4 prev, +8 next, +0xC target) at pTarget+0x20
@@ -1696,6 +2168,15 @@ bool cDynamicBody_IsAThunk_824F1F88(char* pThis, const Fun_Runtime::cClass& test
 const Fun_Runtime::cClass& cDynamicBody_RetClassThunk_824F21A8(char* pThis)
 {
     return reinterpret_cast<const cDynamicBody*>(pThis - 0x16C)->RetClass();
+}
+
+// retail 82486BA0 (PROVISIONAL name): when bit 1 of the byte at +0xBB is set, tail-calls virtual slot 0x3FC
+void cDynamicBody_CallSlot3FCIfFlagged_82486BA0(char* p)
+{
+    typedef void (*tSlot)(void*);
+    if ((*(unsigned char*)(p + 0xBB) & 2) == 0)
+        return;
+    (*(tSlot**)p)[0x3FC / 4](p);
 }
 
 // retail 82486BC8 (PROVISIONAL name): vtable slot 11 - tail-calls vtable slot 0x400 with a zero argument

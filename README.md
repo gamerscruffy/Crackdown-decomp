@@ -18,17 +18,17 @@ data), about **10.69 MB** of code. That count includes statically linked XDK, D3
 
 | Status | Functions | Share of functions | Code bytes | Share of code |
 |---|---:|---:|---:|---:|
-| `matched`: byte-identical when built with the XDK | 16691 | 41.21 % | 3,603,896 | 33.70 % |
-| `functional`: same behaviour and layout, not yet byte-identical | 7766 | 19.18 % | 1,998,012 | 18.68 % |
-| `todo` | 16043 | 39.61 % | 5,091,660 | 47.61 % |
+| `matched`: byte-identical when built with the XDK | 16739 | 41.33 % | 3,608,144 | 33.74 % |
+| `functional`: same behaviour and layout, not yet byte-identical | 8061 | 19.90 % | 2,153,008 | 20.13 % |
+| `todo` | 15700 | 38.77 % | 4,932,416 | 46.13 % |
 
-**Rough estimate: about 60.4 % of functions and 52.4 % of code bytes decompiled or verified** (41.2 % of functions and 33.7 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands, the statically linked Lua 5.0.2 library and the statically linked zlib 1.2.3 inflate path.
+**Rough estimate: about 61.2 % of functions and 53.9 % of code bytes decompiled or verified** (41.3 % of functions and 33.7 % of bytes byte-matched). Much of the gain so far is generated static initialisers, mechanically recovered deleting destructors / allocator instances / functor factories, debug-console commands, the statically linked Lua 5.0.2 library and the statically linked zlib 1.2.3 inflate path.
 
 **Current phase:** functional pass. Decompile everything to `functional` first; the byte-for-byte pass follows once the full program exists (most remaining diffs depend on callers and modules not written yet).
 About 4,000 of the matched functions are unmodified XDK library code: there is no source for them, the
 files under `src/xdk/` only make the build link the shipped library object, which is then compared with retail.
 
-These numbers come from `functions.csv` (as of 2026-12-25). That day 12,041 leaf functions found with [Jeff](https://github.com/rjkiv/jeff) were added as `todo`, which lowered the percentages; no work was lost. About 50 rows marked `matched` no longer match in the current build.
+These numbers come from `functions.csv` (as of 2026-12-26). That day 12,041 leaf functions found with [Jeff](https://github.com/rjkiv/jeff) were added as `todo`, which lowered the percentages; no work was lost. About 50 rows marked `matched` no longer match in the current build.
 
 The infrastructure includes an LTCG matching build, function diffing, a Xenon (VMX128) language for Ghidra,
 and a map of names and prototypes taken from development builds. The most complete code is the `fundamental`

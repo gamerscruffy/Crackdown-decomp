@@ -1,4 +1,5 @@
 // z:\rtw\depts\prog\libraries\shared\equipment\weapon\cBulletData.cpp (part: only the RWS class registration so far; which .cpp registers it is a guess)
+#include <map>
 #include "cBulletData.h"
 #include "rws/attributes.h"
 #include "fundamental/cString.h"
@@ -309,3 +310,50 @@ void cBulletData_Slot0_8236B830(char* pThis, unsigned nFlags)
 {
     sub_8236A1C8(pThis - 0x18, nFlags);
 }
+
+extern void sub_82370968(void* pVector, unsigned nCount);                    // retail 82370968 (vector<void*>::reserve)
+extern void sub_82371180(void* pVector, void* pPos, unsigned nCount, void* pValue); // retail 82371180 (vector fill insert)
+extern char g_aConsts_82072200[];                                            // retail 82072200 (+0 growth scale, +0xCC growth bias)
+extern float g_f82BA8A8C;                                                    // retail 82BA8A8C
+
+// retail 82370488 - PROVISIONAL name: push_back on the bullet-index vector at 8306D7C8 (begin +4, end +8, capacity end +0xC); grows through reserve when full.
+void sub_82370488(void* pVector, void* pValue)
+{
+    char* pVec = static_cast<char*>(pVector);
+    int* pBegin = *reinterpret_cast<int**>(pVec + 4);
+    int* pEnd = *reinterpret_cast<int**>(pVec + 8);
+    int* pCap = *reinterpret_cast<int**>(pVec + 0xC);
+    if (pBegin == 0 || (pEnd - pBegin) == (pCap - pBegin))
+    {
+        unsigned nSize = pBegin == 0 ? 0 : static_cast<unsigned>(pCap - pBegin);
+        float fNew = (static_cast<float>(nSize) + *reinterpret_cast<float*>(g_aConsts_82072200 + 0xCC)) *
+                         *reinterpret_cast<float*>(g_aConsts_82072200) + g_f82BA8A8C;
+        sub_82370968(pVector, static_cast<unsigned>(static_cast<__int64>(fNew)));
+        pBegin = *reinterpret_cast<int**>(pVec + 4);
+        pEnd = *reinterpret_cast<int**>(pVec + 8);
+        pCap = *reinterpret_cast<int**>(pVec + 0xC);
+    }
+    if (pBegin != 0 && (pEnd - pBegin) < (pCap - pBegin))
+    {
+        *pEnd = *static_cast<int*>(pValue);
+        *reinterpret_cast<int**>(pVec + 8) = pEnd + 1;
+    }
+    else
+    {
+        sub_82371180(pVector, pEnd, 1, pValue);
+    }
+}
+
+// std::map<cString, int> (cAllocator memory type 3) members the bullet-name index uses; explicit instantiations, one per retail copy.
+typedef std::map<Fun_Runtime::cString, int, std::less<Fun_Runtime::cString>,
+                 Fun_Runtime::cAllocator<std::pair<const Fun_Runtime::cString, int>, (eMemType)3 > > tBulletNameMap;
+typedef std::_Tree<std::_Tmap_traits<Fun_Runtime::cString, int, std::less<Fun_Runtime::cString>,
+                 Fun_Runtime::cAllocator<std::pair<const Fun_Runtime::cString, int>, (eMemType)3 >, false> > tBulletNameTree;
+template tBulletNameTree::_Pairib tBulletNameTree::insert(const tBulletNameTree::value_type&); // retail 82370668
+template tBulletNameTree::iterator tBulletNameTree::find(const Fun_Runtime::cString&);          // retail 82370860
+template tBulletNameTree::iterator tBulletNameTree::_Insert(bool, tBulletNameTree::_Nodeptr, const tBulletNameTree::value_type&); // retail 82370A88
+template void tBulletNameTree::_Lrotate(tBulletNameTree::_Nodeptr);                                                                 // retail 82370F90
+template void tBulletNameTree::_Rrotate(tBulletNameTree::_Nodeptr);                                                                 // retail 82371010
+template tBulletNameTree::iterator tBulletNameTree::erase(tBulletNameTree::iterator);                                              // retail 82371430
+template tBulletNameTree::iterator tBulletNameTree::erase(tBulletNameTree::iterator, tBulletNameTree::iterator); // retail 82370E90
+template void tBulletNameTree::_Erase(tBulletNameTree::_Nodeptr);                                                 // retail 82371930

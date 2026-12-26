@@ -993,3 +993,162 @@ void* cLandVehicleProfile_Slot0_824F2118(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_824AC0A0(pThis - 0x40, nFlags);
 }
+
+extern float g_f82D9909C, g_f82D990A0, g_f82D990A4, g_f820EDA30;
+extern float g_af830987E0[];
+extern int g_n83098208;
+
+// retail 824AC108 (PROVISIONAL name): virtual slot returning a 4-byte struct through r3 (sret); this = r4
+void cLandVehicleProfile_Sub_824AC108(int* pRet, char* pThis, char* pArg, signed char nWheels)
+{
+    pThis[0x570] = nWheels;
+    static const int aSub[7] = { 0x378, 0x3AC, 0x4A8, 0x460, 0x40C, 0x520, 0x6E0 };
+    static const int aArg[7] = { 0, 6, 6, 0, 0, 0, 0 };
+    for (int i = 0; i < 7; ++i)
+    {
+        char* pSub = pThis + aSub[i];
+        (*(void (**)(char*, int, int))(**(char***)pSub))(pSub, (signed char)pThis[0x570], aArg[i]);
+    }
+    *(float*)(pThis + 0x7EC) = g_f82D990A0;
+    *(float*)(pThis + 0x7F0) = g_f82D990A4;
+    *(float*)(pThis + 0x7F4) = g_f82D9909C;
+    pThis[0x7F8] = 1;
+    int nCount = (signed char)pThis[0x570];
+    if (nCount > 0)
+    {
+        float fB = g_f82072F40;
+        float fA = *(float*)((char*)&g_f82072F40 - 0x3BAC);
+        for (int i = 0; i < nCount; ++i)
+        {
+            char* pW = *(char**)(pThis + 0x5D8) + i * 0x24;
+            *(float*)(pW + 0x18) = fA;
+            *(float*)(pW + 0x1C) = g_af830987E0[5] * fB;
+            nCount = (signed char)pThis[0x570];
+        }
+    }
+    *(float*)(pThis + 0x778) = g_f820EDA30;
+    pThis[0x79A] = 0;
+    (*(void (**)(char*, char*))(*(char**)pThis + 0x104))(pThis, pArg);
+    *pRet = g_n83098208;
+}
+
+// 824AC930: attribute handler (21 cases, jump table at 824AC954); r3=this, r4=type, r5=cursor.
+// PROVISIONAL name; reached from cLandVehicleProfile::HandleAttributes.
+extern float g_af82C626B0[];  // retail 82C626B0
+static inline float LVP_BitsToFloat(unsigned int n)
+{
+    union { unsigned int u; float f; } c;
+    c.u = n;
+    return c.f;
+}
+void cLandVehicleProfile_Sub_824AC930(char* pThis, int nType, RWS::CAttributeCursor& cursor)
+{
+    const char* pData = reinterpret_cast<const char*>(cursor.m_pEntry) + 8;
+    switch (nType)
+    {
+    case 1:
+    {
+        unsigned int n = SwapU32(pData);
+        if (n < 1)
+            *(int*)(pThis + 0x414) = 0;
+        else if (n == 1)
+            *(int*)(pThis + 0x414) = 1;
+        else if (n < 3)
+            *(int*)(pThis + 0x414) = 2;
+        return;
+    }
+    case 2: *(float*)(pThis + 0x3F0) = (float)SwapU32(pData); return;
+    case 3: *(float*)(pThis + 0x3E4) = (float)SwapU32(pData); return;
+    case 4: *(float*)(pThis + 0x3E8) = (float)SwapU32(pData); return;
+    case 5:
+    {
+        float fBase = *(float*)(pThis + 0x3E4);
+        float f = (float)SwapU32(pData);
+        *(float*)(pThis + 0x3EC) = f;
+        float fMin = fBase + g_af82C626B0[7];
+        if (f >= fMin)
+            return;
+        *(float*)(pThis + 0x3EC) = fMin;
+        return;
+    }
+    case 6: *(float*)(pThis + 0x408) = (float)SwapU32(pData); return;
+    case 7: *(float*)(pThis + 0x3F4) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 8: *(float*)(pThis + 0x3F8) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 9: *(float*)(pThis + 0x3FC) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 10: *(float*)(pThis + 0x400) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 11: *(float*)(pThis + 0x404) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 12: *(float*)(pThis + 0x428) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 13: *(float*)(pThis + 0x42C) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 14: *(float*)(pThis + 0x430) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 15: pThis[0x43C] = SwapU32(pData) != 0; return;
+    case 16: *(float*)(pThis + 0x434) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 17: *(float*)(pThis + 0x438) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 18: pThis[0x418] = SwapU32(pData) != 0; return;
+    case 19: *(float*)(pThis + 0x41C) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 20:
+    {
+        float f = LVP_BitsToFloat(SwapU32(pData));
+        *(float*)(pThis + 0x420) = (f > g_f8206F394) ? f : g_f8206F394;
+        return;
+    }
+    case 21: *(unsigned int*)(pThis + 0x424) = SwapU32(pData); return;
+    }
+}
+
+// 824AD598: attribute handler for types 0x61..0x68 (jump table at 824AD5BC); r3=this, r4=type, r5=cursor.
+extern float g_f820709D0;  // retail 820709D0 (8206F5A4 + 0x142C)
+extern float g_f820ED718;  // retail 820ED718
+void cLandVehicleProfile_Sub_824AD598(char* pThis, int nType, RWS::CAttributeCursor& cursor)
+{
+    const char* pData = reinterpret_cast<const char*>(cursor.m_pEntry) + 8;
+    switch (nType)
+    {
+    case 0x61: *(float*)(pThis + 0x3C8) = (float)SwapU32(pData) * g_f820709D0; return;
+    case 0x62:
+    {
+        int nWheels = (signed char)pThis[0x570];
+        *(float*)(pThis + 0x39C) = g_f820ED718;
+        float f = (float)SwapU32(pData) * g_f820709D0;
+        *(float*)(pThis + 0x3CC) = f;
+        *(float*)(pThis + 0x398) = f;
+        switch (nWheels)
+        {
+        case 2:
+            (*(char**)(pThis + 0x3A0))[0] = 1;
+            (*(char**)(pThis + 0x3A0))[1] = 0;
+            return;
+        case 4:
+            (*(char**)(pThis + 0x3A0))[0] = 1;
+            (*(char**)(pThis + 0x3A0))[1] = 1;
+            (*(char**)(pThis + 0x3A0))[2] = 0;
+            (*(char**)(pThis + 0x3A0))[3] = 0;
+            return;
+        case 6:
+            (*(char**)(pThis + 0x3A0))[0] = 1;
+            (*(char**)(pThis + 0x3A0))[1] = 1;
+            (*(char**)(pThis + 0x3A0))[2] = pThis[0x79E];
+            (*(char**)(pThis + 0x3A0))[3] = pThis[0x79E];
+            (*(char**)(pThis + 0x3A0))[4] = 0;
+            (*(char**)(pThis + 0x3A0))[5] = 0;
+            return;
+        case 8:
+            (*(char**)(pThis + 0x3A0))[0] = 1;
+            (*(char**)(pThis + 0x3A0))[1] = 1;
+            (*(char**)(pThis + 0x3A0))[2] = 0;
+            (*(char**)(pThis + 0x3A0))[3] = 0;
+            (*(char**)(pThis + 0x3A0))[4] = 0;
+            (*(char**)(pThis + 0x3A0))[5] = 0;
+            (*(char**)(pThis + 0x3A0))[6] = 0;
+            (*(char**)(pThis + 0x3A0))[7] = 0;
+            return;
+        }
+        return;
+    }
+    case 0x63: *(float*)(pThis + 0x3D0) = (float)SwapU32(pData) * g_f8206F5A4; return;
+    case 0x64: *(float*)(pThis + 0x3D4) = (float)SwapU32(pData) * g_f8206F5A4; return;
+    case 0x65: *(float*)(pThis + 0x3D8) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 0x66: *(float*)(pThis + 0x3C0) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 0x67: *(float*)(pThis + 0x3C4) = LVP_BitsToFloat(SwapU32(pData)); return;
+    case 0x68: pThis[0x799] = (char)SwapU32(pData); return;
+    }
+}

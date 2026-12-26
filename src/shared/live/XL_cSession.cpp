@@ -27,11 +27,16 @@ extern void sub_8244AD38(void** ppIterator, void* pMap, const unsigned __int64* 
 extern void sub_8244A908(void** ppNext, void* pMap, void* pIterator);                  // map erase
 extern void sub_8243B280(void* pThis, const unsigned __int64* pSessionId);
 extern void sub_8241DD68(void* pThis);
+extern void sub_8241D908(void* pThis);
+extern void sub_82420528(void* pRestart); // cSessionRestart::DenyRequest
 extern char* sub_823C65A0(); // Live::cSingleton<Live::cLocalPlayer>::Instance, user index at +0x10
 extern float g_af8207092C[]; // retail 8207092C
 extern float g_af82072DDC[]; // retail 82072DDC
 int g_nQosBitsInFlight = 0;  // retail 82DE2938 PROVISIONAL name: bandwidth reserved by running QoS lookups
 extern char Vtbl_820ACF70[];
+extern char Vtbl_820ACF98[];
+extern char Vtbl_820ACFE8[];
+extern char Vtbl_820ACFD0[];
 extern char Vtbl_820ACF78[];
 extern char Vtbl_820ACF80[];
 extern char Vtbl_820ACFA0[];
@@ -109,6 +114,13 @@ void XL_cSession_BeginUpdatingContents_8241C1F8(char* pThis)
         pList[1] = nCount;
         sub_8241DC90(pThis);
     }
+}
+
+// retail 8241C290: PROVISIONAL name; virtual-base adjustor thunk (this -> vbase at vbtable[3] - 0x18) into BeginUpdatingContents
+void XL_cSession_BeginUpdatingContentsThunk_8241C290(char* pThis)
+{
+    int nVbOff = (*(int**)(pThis - 0x18))[3];
+    XL_cSession_BeginUpdatingContents_8241C1F8(pThis + nVbOff - 0x18);
 }
 
 // retail 8241C2A8: PROVISIONAL name
@@ -387,6 +399,42 @@ void XL_cSession_EndPlayerChange_8241F630(char* pThis)
     *(int*)(pThis + 0x70) = 0;
 }
 
+extern int sub_8244B178(void* pContainer);
+extern void sub_8241F1D0(char* pThis);
+
+// retail 8241F0F0: PROVISIONAL name; forwards the container at +0x2C to sub_8244B178
+int XL_cSession_PlayerContainerOp_8241F0F0(char* pThis)
+{
+    return sub_8244B178(pThis + 0x2c);
+}
+
+// retail 8241F188: PROVISIONAL name; called through the secondary base at +0xC4; dispatches on the change state at -0x54
+void XL_cSession_UpdatePlayerChange_8241F188(char* pThis)
+{
+    if (g_bUnknown82DE2927)
+        return;
+    unsigned int nState = *(unsigned int*)(pThis - 0x54);
+    if (nState < 1)
+    {
+        sub_8241F1D0(pThis - 0xc4);
+        return;
+    }
+    if (nState == 1)
+    {
+        XL_cSession_EndPlayerChange_8241F630(pThis - 0xc4);
+        return;
+    }
+    if (nState >= 3)
+        return;
+    XL_cSession_EndPlayerChange_8241F630(pThis - 0xc4);
+}
+
+// retail 8241FAA0: PROVISIONAL name; returns the byte at +0x16
+unsigned char XL_cSession_GetFlag16_8241FAA0(char* pThis)
+{
+    return (unsigned char)pThis[0x16];
+}
+
 // PROVISIONAL name: stand-in for the pending operations a session holds; only the slots used here are known
 struct cSessionTask
 {
@@ -407,6 +455,12 @@ __forceinline void ReleaseSessionHolder(char* pHolder)
 __forceinline char* SessionVirtualBase(char* pThis)
 {
     return pThis + *(int*)(*(char**)(pThis - 0x20) + 0xC);
+}
+
+// retail 8241CFD8: PROVISIONAL name; tail-jump thunk to sub_8241DC90
+void XL_cSession_Thunk_8241CFD8(void* pThis)
+{
+    sub_8241DC90(pThis);
 }
 
 // retail 8241CFE0: PROVISIONAL name
@@ -469,6 +523,40 @@ void XL_cSession_CancelRestart_8241D630(char* pThis)
     ReleaseSessionHolder(pThis + 0x98);
     ReleaseSessionHolder(pThis + 0xA0);
     sub_8241DD68(pThis);
+}
+
+// retail 8241D8F0: PROVISIONAL name; virtual-base adjustor thunk (vbtable at pThis - 0x10) to sub_8241D908 on the sub-object at +0x8C
+void XL_cSession_Thunk_8241D8F0(char* pThis)
+{
+    sub_8241D908(pThis + (*(int**)(pThis - 0x10))[3] + 0x8c);
+}
+
+// retail 8241D700: PROVISIONAL name; tail-jump thunk to sub_8241DD68
+void XL_cSession_Thunk_8241D700(void* pThis)
+{
+    sub_8241DD68(pThis);
+}
+
+// retail 8241DEB8: PROVISIONAL name; denies the pending session-restart request (restart object at +0xA4) if one is armed
+void XL_cSession_DenyRestartRequest_8241DEB8(char* pThis)
+{
+    char* pRestart = *(char**)(pThis + 0xA4);
+    if (pRestart == 0)
+        return;
+    if (pRestart[0x70] == 0)
+        return;
+    sub_82420528(pRestart);
+}
+
+// retail 8241DEE0: PROVISIONAL name; clears the armed flag of the restart object at +0xA4
+void XL_cSession_ClearRestartArmed_8241DEE0(char* pThis)
+{
+    char* pRestart = *(char**)(pThis + 0xA4);
+    if (pRestart == 0)
+        return;
+    if (pRestart[0x70] == 0)
+        return;
+    pRestart[0x70] = 0;
 }
 
 // retail 8241D270: PROVISIONAL name
@@ -1223,6 +1311,202 @@ char* XL_cSession_StateCtor_8241F868(char* pThis, int nValue)
     pThis[0x14] = 0;
     *(int*)(pThis + 0x10) = 0;
     return pThis;
+}
+
+extern void Live_cUpdate_Ctor_8243C318(void* pThis); // Live::cUpdate::cUpdate (retail 8243C318)
+
+// retail 8241C8F0: PROVISIONAL name; called through a virtual base (pThis - 0x20 holds the vbtable). Builds the
+// session state object (0x70 B, vtable 820ACFB8) and the player-list state object (0xC8 B, vtable 820ACF80), stores
+// each in its reference slot (base-8, base-0x10), then hands the local player to the object in slot base-0xC.
+void XL_cSession_CreateStates_8241C8F0(char* pThis)
+{
+    unsigned __int64 nXuid = 0;
+    unsigned __int64 nSelf = 0;
+    if (MapErrorCode(*(int*)(sub_823C65A0() + 0x10), (int)&nXuid) == 0)
+        nSelf = nXuid;
+    sSessionPlayer player;
+    *(char**)&player.m_Unknown00 = Vtbl_820ACF70;
+    player.m_bUnknown04 = true;
+    player.m_xuid = nSelf;
+
+    char* pBase = pThis + (*(int**)(pThis - 0x20))[3];
+
+    char* pState = (char*)operator new(0x70, (eMemType)0x40, __FILE__, 0x146);
+    if (pState)
+    {
+        char* pVbSrc = *(char**)(pBase - 0);
+        *(char**)(pState + 8) = Vtbl_820ACFE8;
+        Live_cUpdate_Ctor_8243C318(pState + 0x6c);
+        XL_cSession_StateCtor_8241F868(pState, (int)pVbSrc);
+        *(char**)pState = Vtbl_820ACFB8;
+        *(char**)(pState + (*(int**)(pState + 8))[1] + 8) = Vtbl_820ACFB0;
+        int nOff = (*(int**)(pState + 8))[1];
+        *(int*)(pState + nOff + 4) = nOff - 0x64;
+    }
+    char* pSlot = pBase - 8;
+    sub_8245B9B8(pSlot);
+    *(char**)(pSlot + 4) = pState;
+    if (pState)
+        ++*(int*)(pState + 4);
+
+    char* pPlayers = (char*)operator new(0xC8, (eMemType)0x40, __FILE__, 0x147);
+    if (pPlayers)
+    {
+        char* pVbSrc = *(char**)(pBase - 0);
+        *(char**)(pPlayers + 8) = Vtbl_820ACF98;
+        Live_cUpdate_Ctor_8243C318(pPlayers + 0xc4);
+        XL_cSession_PlayerStateCtor_8241EF00(pPlayers, (int)pVbSrc, &player);
+        *(char**)pPlayers = Vtbl_820ACF80;
+        *(char**)(pPlayers + (*(int**)(pPlayers + 8))[1] + 8) = Vtbl_820ACFA0;
+        int nOff = (*(int**)(pPlayers + 8))[1];
+        *(int*)(pPlayers + nOff + 4) = nOff - 0xbc;
+    }
+    pSlot = pBase - 0x10;
+    sub_8245B9B8(pSlot);
+    *(char**)(pSlot + 4) = pPlayers;
+    if (pPlayers)
+        ++*(int*)(pPlayers + 4);
+
+    void* pTarget = *(void**)(pBase - 0xC);
+    (*(void (***)(void*, void*))pTarget)[2](pTarget, &player);
+    sub_8241DC90(pBase - 0x20);
+}
+
+extern int sub_82929400(void* pA, void* pB, int* pOut);
+extern unsigned int sub_82929470(int nValue);
+
+// retail 8241CB10: PROVISIONAL name; called through a virtual base (pThis - 0x18 holds the vbtable). Same state-object
+// construction as 8241C8F0, run once the result of sub_82929400 maps (sub_82929470) to the value 2; values 0/1 do
+// nothing, anything else records failure (+0x74 = 1, +0x70 = 0).
+void XL_cSession_CreateStates_8241CB10(char* pThis)
+{
+    int nResult = 0;
+    char* pBase = pThis + (*(int**)(pThis - 0x18))[3];
+    if (pBase[0x78] != 0)
+    {
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pBase + 0x70) = 0x13;
+        return;
+    }
+    if (sub_82929400(pBase + 0x14, pBase + 0xC, &nResult) == 0)
+    {
+        unsigned int nKind = sub_82929470(nResult);
+        if (nKind <= 3)
+        {
+            if (nKind < 2)
+                return;
+            if (nKind == 2)
+            {
+                unsigned __int64 nXuid = 0;
+                unsigned __int64 nSelf = 0;
+                if (MapErrorCode(*(int*)(sub_823C65A0() + 0x10), (int)&nXuid) == 0)
+                    nSelf = nXuid;
+                sSessionPlayer player;
+                *(char**)&player.m_Unknown00 = Vtbl_820ACF70;
+                player.m_bUnknown04 = false;
+                player.m_xuid = nSelf;
+
+                char* pState = (char*)operator new(0x70, (eMemType)0x40, __FILE__, 0x17d);
+                if (pState)
+                {
+                    int nSrc = *(int*)(pBase + 8);
+                    *(char**)(pState + 8) = Vtbl_820ACFE8;
+                    Live_cUpdate_Ctor_8243C318(pState + 0x6c);
+                    XL_cSession_StateCtor_8241F868(pState, nSrc);
+                    *(char**)pState = Vtbl_820ACFB8;
+                    *(char**)(pState + (*(int**)(pState + 8))[1] + 8) = Vtbl_820ACFB0;
+                    int nOff = (*(int**)(pState + 8))[1];
+                    *(int*)(pState + nOff + 4) = nOff - 0x64;
+                }
+                char* pSlot = pBase;
+                sub_8245B9B8(pSlot);
+                *(char**)(pSlot + 4) = pState;
+                if (pState)
+                    ++*(int*)(pState + 4);
+
+                char* pPlayers = (char*)operator new(0xC8, (eMemType)0x40, __FILE__, 0x17e);
+                if (pPlayers)
+                {
+                    int nSrc = *(int*)(pBase + 8);
+                    *(char**)(pPlayers + 8) = Vtbl_820ACF98;
+                    Live_cUpdate_Ctor_8243C318(pPlayers + 0xc4);
+                    XL_cSession_PlayerStateCtor_8241EF00(pPlayers, nSrc, &player);
+                    *(char**)pPlayers = Vtbl_820ACF80;
+                    *(char**)(pPlayers + (*(int**)(pPlayers + 8))[1] + 8) = Vtbl_820ACFA0;
+                    int nOff = (*(int**)(pPlayers + 8))[1];
+                    *(int*)(pPlayers + nOff + 4) = nOff - 0xbc;
+                }
+                pSlot = pBase - 8;
+                sub_8245B9B8(pSlot);
+                *(char**)(pSlot + 4) = pPlayers;
+                if (pPlayers)
+                    ++*(int*)(pPlayers + 4);
+
+                void* pTarget = *(void**)(pBase - 4);
+                (*(void (***)(void*, void*))pTarget)[2](pTarget, &player);
+                sub_8241DC90(pBase - 0x18);
+                return;
+            }
+        }
+    }
+    ((char*)XL_SingletonInstance_82459BD8())[4] = 0;
+    XL_SingletonInstance_82458CB8();
+    *(int*)(pBase + 0x74) = 1;
+    *(int*)(pBase + 0x70) = 0;
+}
+
+// retail 8241CDF8: PROVISIONAL name; non-virtual variant of 8241C8F0 (state vtable 820ACFD0, slots at +0x18/+0x10,
+// target object at +0x14, source value at +0x20).
+void XL_cSession_CreateStates_8241CDF8(char* pThis)
+{
+    unsigned __int64 nXuid = 0;
+    unsigned __int64 nSelf = 0;
+    if (MapErrorCode(*(int*)(sub_823C65A0() + 0x10), (int)&nXuid) == 0)
+        nSelf = nXuid;
+    sSessionPlayer player;
+    *(char**)&player.m_Unknown00 = Vtbl_820ACF70;
+    player.m_bUnknown04 = true;
+    player.m_xuid = nSelf;
+
+    char* pState = (char*)operator new(0x70, (eMemType)0x40, __FILE__, 0x18b);
+    if (pState)
+    {
+        int nSrc = *(int*)(pThis + 0x20);
+        *(char**)(pState + 8) = Vtbl_820ACFE8;
+        Live_cUpdate_Ctor_8243C318(pState + 0x6c);
+        XL_cSession_StateCtor_8241F868(pState, nSrc);
+        *(char**)pState = Vtbl_820ACFD0;
+        *(char**)(pState + (*(int**)(pState + 8))[1] + 8) = Vtbl_820ACFB0;
+        int nOff = (*(int**)(pState + 8))[1];
+        *(int*)(pState + nOff + 4) = nOff - 0x64;
+    }
+    char* pSlot = pThis + 0x18;
+    sub_8245B9B8(pSlot);
+    *(char**)(pSlot + 4) = pState;
+    if (pState)
+        ++*(int*)(pState + 4);
+
+    char* pPlayers = (char*)operator new(0xC8, (eMemType)0x40, __FILE__, 0x18c);
+    if (pPlayers)
+    {
+        int nSrc = *(int*)(pThis + 0x20);
+        *(char**)(pPlayers + 8) = Vtbl_820ACF98;
+        Live_cUpdate_Ctor_8243C318(pPlayers + 0xc4);
+        XL_cSession_PlayerStateCtor_8241EF00(pPlayers, nSrc, &player);
+        *(char**)pPlayers = Vtbl_820ACF80;
+        *(char**)(pPlayers + (*(int**)(pPlayers + 8))[1] + 8) = Vtbl_820ACFA0;
+        int nOff = (*(int**)(pPlayers + 8))[1];
+        *(int*)(pPlayers + nOff + 4) = nOff - 0xbc;
+    }
+    pSlot = pThis + 0x10;
+    sub_8245B9B8(pSlot);
+    *(char**)(pSlot + 4) = pPlayers;
+    if (pPlayers)
+        ++*(int*)(pPlayers + 4);
+
+    void* pTarget = *(void**)(pThis + 0x14);
+    (*(void (***)(void*, void*))pTarget)[2](pTarget, &player);
+    sub_8241DC90(pThis);
 }
 
 // ---- adjustor thunks (PROVISIONAL names): this -= N, tail-call the XL_cSession member ----

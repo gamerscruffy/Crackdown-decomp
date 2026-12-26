@@ -3052,3 +3052,22 @@ void cCharacterEntityIF::Unknown8213FBB0(void* pTarget)
 }
 
 extern void* DeletingDtor_821542E8(void* pThis, unsigned nFlags); // retail 821542E8
+
+
+// retail 82184830 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCharacterEntityIF_Slot0_82184830(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821542E8(pThis - 0x20, nFlags);
+}
+
+// retail 82184840 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCharacterEntityIF_Slot0_82184840(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821542E8(pThis - 0x40, nFlags);
+}
+
+// retail 821848F0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCharacterEntityIF_Slot0_821848F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821542E8(pThis - 0x18, nFlags);
+}

@@ -259,6 +259,50 @@ unsigned int cSkidMarks::GetTextureID(const char* name)
     return -1;
 }
 
+extern char g_vtbl_cSkidMarksShader_820D9380[]; // retail 820D9380
+extern void* g_pSkidMarksShader_82DE4258;          // retail 82DE4258 (PROVISIONAL name)
+extern void sub_825AFEE8(void* pObj, int nId, void* pA, void* pVS, void* pPS, const char* szFile, const char* szVS,
+                         const char* szPS, const char* szDefines); // retail 825AFEE8 (shared shader initialiser)
+
+// retail 825B15A8: builds the skid mark shader (0x58 bytes: ps/vs "psSkidMarks"/"vsSkidMarks" from d:\vfx\shader_skidmarks.fx),
+// the vertex declaration (position, three texcoord-style elements) and preloads the tyre skid texture.
+void cSkidMarks::InitShaders()
+{
+    char* p = (char*)operator new(0x58);
+    if (p)
+    {
+        int* pI = (int*)p;
+        pI[0x24 / 4 + 2] = 0; // +0x2C
+        pI[0x28 / 4 + 2] = 0; // +0x30
+        pI[0x2C / 4 + 2] = 0; // +0x34
+        pI[0x3C / 4] = 0;
+        g_pSkidMarksShader_82DE4258 = p;
+        pI[0x40 / 4] = 0;
+        pI[0x44 / 4] = 0;
+        pI[0x48 / 4] = 0;
+        pI[0x4C / 4] = 0;
+        pI[0x50 / 4] = 0;
+        pI[0x54 / 4] = 0;
+        *(void**)p = g_vtbl_cSkidMarksShader_820D9380;
+        sub_825AFEE8(p, (int)p / 4, p + 8, p + 0x3C, p + 0x40, "d:\\vfx\\shader_skidmarks.fx", "vsSkidMarks", "psSkidMarks", 0);
+    }
+    m_pShader = (cShader*)p;
+
+    D3DVERTEXELEMENT9 aElements[5];
+    memset(aElements, 0, sizeof(aElements));
+    aElements[0].Stream = 0; aElements[0].Offset = 0x00; aElements[0].Type = 0x2A23B9;
+    aElements[0].Method = 0; aElements[0].Usage = 0;     aElements[0].UsageIndex = 0;
+    aElements[1].Stream = 0; aElements[1].Offset = 0x0C; aElements[1].Type = 0x2C23A5;
+    aElements[1].Method = 0; aElements[1].Usage = 5;     aElements[1].UsageIndex = 0;
+    aElements[2].Stream = 0; aElements[2].Offset = 0x14; aElements[2].Type = 0x2C83A4;
+    aElements[2].Method = 0; aElements[2].Usage = 5;     aElements[2].UsageIndex = 1;
+    aElements[3].Stream = 0; aElements[3].Offset = 0x18; aElements[3].Type = 0x2C83A4;
+    aElements[3].Method = 0; aElements[3].Usage = 5;     aElements[3].UsageIndex = 2;
+    aElements[4].Stream = 0xFF; aElements[4].Offset = 0; aElements[4].Type = 0xFFFFFFFF; // D3DDECL_END
+    m_pVertexDeclaration = D3DDevice_CreateVertexDeclaration(aElements);
+    GetTextureID("SFXVH025_Tyre_Skidmarks");
+}
+
 // retail 82601008 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0xCC) tail-calling cSkidMarks::IsA
 bool cSkidMarks_IsA_82601008(char* pThis, const Fun_Runtime::cClass& testClass)
 {

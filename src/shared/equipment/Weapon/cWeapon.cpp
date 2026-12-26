@@ -778,6 +778,134 @@ float Weapon_ScaledRange_82373758(char* pThis, char* pObjA, char* pObjB)
     return (float)(((tValueVirtual)(*(void***)pObjB)[0x19C / 4])(pObjB) + fValue) * 1.25;
 }
 
+extern unsigned char sub_824930A0(void* pArg, float* pRadius, void* pOutVec); // retail 824930A0 (fills the list at pOutVec: +4 begin, +8 end)
+extern bool sub_822B75C0(char* p, char* pOther);                              // retail 822B75C0
+extern void sub_82A13D68();                                                   // retail 82A13D68
+extern char g_aVec_8306F330[];                                                // retail 8306F330, candidate list (begin +4, end +8)
+extern char* g_pType_82E523F0;                                                // retail 82E523F0
+extern char g_aConsts_82D30FE8[];                                             // retail 82D30FE8
+extern float g_f82D1FF20;                                                     // retail 82D1FF20, accumulator
+
+// retail 823737E8 - PROVISIONAL name: queries the objects within the scaled range of pArg and returns 0 when one of them (other than pObjA / pObjB)
+// is an eligible object that passes the 822B75C0 relation test against pObjA, else 1. Also bumps the accumulator at 82D1FF20.
+int Weapon_NoBlockerInRange_823737E8(char* pThis, char* pObjA, char* pObjB, void* pArg)
+{
+    int bResult = 1;
+    float fRange = Weapon_ScaledRange_82373758(pThis, pObjA, pObjB);
+    float aRadius[3];
+    aRadius[0] = fRange;
+    aRadius[1] = fRange;
+    aRadius[2] = fRange;
+    if (sub_824930A0(pArg, aRadius, g_aVec_8306F330) != 0)
+    {
+        char** pCur = *reinterpret_cast<char***>(g_aVec_8306F330 + 4);
+        char** pEnd = *reinterpret_cast<char***>(g_aVec_8306F330 + 8);
+        while (pCur != pEnd)
+        {
+            char* pObj = *pCur;
+            if (pObj != 0)
+            {
+                typedef unsigned char (*tCheck)(void* pSub, char* pType);
+                char* pSub = pObj + 0x34;
+                if ((*reinterpret_cast<tCheck**>(pSub))[1](pSub, g_pType_82E523F0) != 0)
+                {
+                    char* pCand = *pCur;
+                    if (pCand != 0 && pCand != pObjB && pCand != pObjA)
+                    {
+                        typedef unsigned char (*tVirt)(char* pObj);
+                        if ((*reinterpret_cast<tVirt**>(pCand))[0xC4 / 4](pCand) != 0)
+                        {
+                            int bHit = 0;
+                            int nWeakA = *reinterpret_cast<int*>(pObjA + 0x141C);
+                            int nWeakC = *reinterpret_cast<int*>(pCand + 0x141C);
+                            if (nWeakC != 0 && nWeakC - 0x20 != 0 && nWeakA != 0 && nWeakA - 0x20 != 0)
+                                bHit = sub_822B75C0(reinterpret_cast<char*>(nWeakA - 0x20), reinterpret_cast<char*>(nWeakC - 0x20));
+                            if (bHit)
+                            {
+                                bResult = 0;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            pCur++;
+        }
+    }
+    float fAdd = *reinterpret_cast<float*>(g_aConsts_82D30FE8 + 0x1C);
+    sub_82A13D68();
+    g_f82D1FF20 = g_f82D1FF20 + fAdd;
+    return bResult;
+}
+
+extern char g_aConsts_82070E6C[]; // retail 82070E6C (+0x830 holds the range scale)
+
+// retail 82373A20 - PROVISIONAL name: queries the objects within (+0x34 + bias) * scale of pArg; returns 0 when one of the eligible hits has
+// pTable[type + 0x44] == 1 (type = *(*(weak target + 0x114) + 0x64)), else 1. Also bumps the accumulator at 82D1FF20.
+int Weapon_NoFlaggedInRange_82373A20(char* pThis, void* pArg, int* pTable)
+{
+    int bResult = 1;
+    float fRange = (*reinterpret_cast<float*>(pThis + 0x34) + *reinterpret_cast<float*>(g_aConsts_82070E6C)) *
+                   *reinterpret_cast<float*>(g_aConsts_82070E6C + 0x830);
+    float aRadius[3];
+    aRadius[0] = fRange;
+    aRadius[1] = fRange;
+    aRadius[2] = fRange;
+    if (sub_824930A0(pArg, aRadius, g_aVec_8306F330) != 0)
+    {
+        char** pCur = *reinterpret_cast<char***>(g_aVec_8306F330 + 4);
+        char** pEnd = *reinterpret_cast<char***>(g_aVec_8306F330 + 8);
+        while (pCur != pEnd)
+        {
+            char* pObj = *pCur;
+            if (pObj != 0)
+            {
+                typedef unsigned char (*tCheck)(void* pSub, char* pType);
+                char* pSub = pObj + 0x34;
+                if ((*reinterpret_cast<tCheck**>(pSub))[1](pSub, g_pType_82E523F0) != 0)
+                {
+                    char* pCand = *pCur;
+                    if (pCand != 0)
+                    {
+                        typedef unsigned char (*tVirt)(char* pObj);
+                        if ((*reinterpret_cast<tVirt**>(pCand))[0xC4 / 4](pCand) != 0)
+                        {
+                            int nWeak = *reinterpret_cast<int*>(pCand + 0x141C);
+                            if (nWeak != 0 && nWeak - 0x20 != 0)
+                            {
+                                char* pTarget = reinterpret_cast<char*>(nWeak - 0x20);
+                                char* pType = *reinterpret_cast<char**>(pTarget + 0x114);
+                                int nVal = 0;
+                                if (pType != 0)
+                                    nVal = pTable[*reinterpret_cast<int*>(pType + 0x64) + 0x44];
+                                if (nVal == 1)
+                                {
+                                    bResult = 0;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            pCur++;
+        }
+    }
+    float fAdd = *reinterpret_cast<float*>(g_aConsts_82D30FE8 + 0x1C);
+    sub_82A13D68();
+    g_f82D1FF20 = g_f82D1FF20 + fAdd;
+    return bResult;
+}
+
+// retail 823739B0 - PROVISIONAL name: true when the squared distance between the two points is within the squared scaled range.
+int Weapon_InScaledRange_823739B0(char* pThis, char* pObjA, char* pObjB, const __vector4* pFrom, const __vector4* pTo)
+{
+    float fRange = Weapon_ScaledRange_82373758(pThis, pObjA, pObjB);
+    __vector4 d = __vsubfp(*pTo, *pFrom);
+    float fDistSq = __vmsum3fp(d, d).x;
+    return fDistSq <= fRange * fRange;
+}
+
 extern float sub_8254C568(); // retail 8254C568 (returns frame delta time)
 
 // retail 82369AD0: counts the timer at +0x4B4 down by the frame time; on expiry calls virtual +0x46C and hands the result to the sub-object at +0x480.

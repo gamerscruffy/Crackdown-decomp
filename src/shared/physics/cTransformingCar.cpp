@@ -8,6 +8,9 @@
 #include "rws/attributes.h"
 #include "rws/message.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/cGlobalLightManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
+#include "fundamental/cRandGen.h"
 #include "damage/cDamageMorphManager.h"
 
 class cTransformingCar
@@ -735,6 +738,11 @@ bool cTransformingCar::IsA(const Fun_Runtime::cClass& testClass) const
 // retail 82480B18
 void cTransformingCar::Unknown82480B18(unsigned char nValue) { *((unsigned char*)this + 0x35F2) = nValue; }
 
+extern void sub_824C2C20(void* pThis); // cLandVehicle.cpp
+
+// retail 82480C70 (PROVISIONAL name): tail-calls the cLandVehicle base routine at 824C2C20
+void cTransformingCar_BaseThunk_82480C70(void* pThis) { sub_824C2C20(pThis); }
+
 // retail 82480C78
 unsigned char cTransformingCar::Unknown82480C78() const { return *((const unsigned char*)this + 0x35F0); }
 
@@ -1000,4 +1008,2992 @@ void* cTransformingCar_Slot0_824F20C8(char* pThis, unsigned nFlags)
 void* cTransformingCar_Slot0_824F20D0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_824B7548(pThis - 0x37D0, nFlags);
+}
+
+#include <string.h>
+extern int g_n8203D150;
+extern float g_f820ED650;
+extern float g_f8207047C;
+extern float g_f820722DC;
+extern float g_af820722CC[];
+extern float g_f82BA1CCC;
+extern char g_ab82BA23F0[];
+extern char** g_pBlockAllocator_82D1AEE8;
+extern char* sub_8292D500(const char* pName, int nArg);
+extern char* sub_8247F3D8(char* pObj, char* pName);
+extern char* sub_829549B8(char* pMem, float* pHalfExtent, float fRadius);
+extern void sub_829A2710(char* pOut, char* pArg, char* pXform);
+extern int sub_8248C698(char* pDesc, char* pShape, int nMask, char* pOwner, int nArg);
+
+// retail 824B2F48 - PROVISIONAL name: builds a box shape from the "BODY" bounds of the owner (identity transform, centred on the bounds) and queries it
+// against the owner's collision (mask 0x68701). Called from UpdateTransformState_824B2E00. Returns the query result.
+int cTransformingCar_QueryBodyBounds_824B2F48(char* pThis)
+{
+    char F[0x160];
+    char* pOwner = *(char**)(pThis + 0x10);
+    char* pBodyRef = (*(char*(**)(char*))(*(char**)pOwner + 0x1E8))(pOwner);
+    char* pBody = sub_8247F3D8(pBodyRef, sub_8292D500("BODY", g_n8203D150));
+    char* pShapeObj = *(char**)(pBody + 0xB0);
+    float fZero = g_f820ED650;
+    float* vBounds = (float*)(F + 0xC0);
+    for (int i = 0; i < 8; ++i)
+        vBounds[i] = fZero;
+    (*(void(**)(char*, char*, float, float*))(*(char**)pShapeObj + 0xC))(pShapeObj, g_ab82BA23F0, g_f820722DC, vBounds);
+    float vCenter[4];
+    float vHalf[4];
+    for (int k = 0; k < 4; ++k)
+    {
+        vCenter[k] = (vBounds[k] + vBounds[4 + k]) * g_f8207047C;
+        vHalf[k] = vBounds[4 + k] - vCenter[k];
+    }
+    char* pMem = (*(char*(**)(char*))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8);
+    *(short*)(pMem + 4) = 0x20;
+    char* pShape = sub_829549B8(pMem, vHalf, g_f82BA1CCC);
+    float* pX = (float*)(F + 0x60);
+    for (int i = 0; i < 16; ++i)
+        pX[i] = fZero;
+    memset(F + 0x60, 0xFF, 0x30);
+    memset(F + 0x90, 0xFF, 0x10);
+    for (int i = 0; i < 16; ++i)
+        pX[i] = fZero;
+    pX[0] = g_af820722CC[0];
+    pX[5] = g_af820722CC[0];
+    pX[10] = g_af820722CC[0];
+    pX[12] = vCenter[0];
+    pX[13] = vCenter[1];
+    pX[14] = vCenter[2];
+    pX[15] = vCenter[3];
+    float* pQ = (float*)(F + 0xE0);
+    for (int i = 0; i < 16; ++i)
+        pQ[i] = fZero;
+    memset(F + 0xE0, 0xFF, 0x30);
+    memset(F + 0x110, 0xFF, 0x10);
+    char* pArg = (*(char*(**)(char*))(*(char**)pOwner + 0x294))(pOwner);
+    sub_829A2710(F + 0xE0, pArg, F + 0x60);
+    char* pId = (*(char*(**)(char*))(*(char**)pOwner + 0x1A0))(pOwner);
+    int nRes = sub_8248C698(F + 0xE0, pShape, 0x68701, pId, 0);
+    if (*(unsigned short*)(pShape + 4) != 0)
+    {
+        short n = (short)(*(short*)(pShape + 6) - 1);
+        *(short*)(pShape + 6) = n;
+        if (n == 0)
+            (*(void(**)(char*, int))**(char***)pShape)(pShape, 1);
+    }
+    return nRes;
+}
+
+// retail 824B2C60 - PROVISIONAL name: for each of the 5 profile names (stride 0x1C at +0x14, wide string inline or heap when capacity >= 8) registers an
+// event id named after it ("return cRigidBodyProfile*") and sends it; the reply (CMsg.pData) is stored into this+0x28[i].
+void cTransformingCar_FetchBodyProfiles_824B2C60(char* pThis)
+{
+    for (int i = 0; i < 5; ++i)
+    {
+        char* pEntry = *(char**)(pThis + 0x14) + i * 0x1C;
+        const wchar_t* pWide = (*(unsigned*)(pEntry + 0x18) >= 8) ? *(const wchar_t**)(pEntry + 4) : (const wchar_t*)(pEntry + 4);
+        // The retail code converts through std::wstring -> cStringc; modelled as a narrowing copy.
+        char aName[256];
+        int n = 0;
+        while (pWide[n] != 0 && n < 255)
+        {
+            aName[n] = (char)pWide[n];
+            ++n;
+        }
+        aName[n] = 0;
+        RWS::CEventId tId;
+        tId.pEventId = 0;
+        tId.m_linked_count = 0;
+        tId.m_registered_count = 0;
+        tId.Register(aName, "return cRigidBodyProfile*");
+        RWS::CMsg msg(tId, 0);
+        if (msg.Id != RWS::g_pNullMessage && msg.Id->m_pLinkedMessages != 0)
+            RWS::_SendMsg(msg);
+        *(void**)(pThis + 0x28 + i * 4) = msg.pData;
+    }
+}
+
+static void TransformingCarSyncAdd(char* pThis, double dValue)
+{
+    char* p = *(char**)(pThis + 0x10) + 0x40;
+    *(double*)(p + 0x38) = dValue + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) = (short)(*(unsigned short*)(p + 0x4A) + 1);
+}
+
+// retail 824B2A30 - PROVISIONAL name: folds the transform state fields into the owner's running checksum (double at +0x38 / count at +0x4A of the
+// accumulator at owner+0x40). Called from Linear_824B7860.
+void cTransformingCar_AccumulateSyncState_824B2A30(char* pThis)
+{
+    TransformingCarSyncAdd(pThis, *(float*)(pThis + 0x18));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F7));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F6));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F0));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F1));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F2));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F3));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F4));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x35F5));
+    TransformingCarSyncAdd(pThis, *(float*)(pThis + 0x35F8));
+    TransformingCarSyncAdd(pThis, (double)*(unsigned char*)(pThis + 0x3620));
+    TransformingCarSyncAdd(pThis, (double)*(int*)(pThis + 0x3604));
+}
+
+extern void cVehicle_ReleaseEntries(char* pThis);         // retail 823485C0
+extern int g_n82DE2708;
+extern char g_ab835D8978[];
+
+// retail 824B3D58 - PROVISIONAL name: switches the owner to transform-state nState: releases its entries, flags the slot record and refreshes (vslots 0x480/0x1BC)
+void cTransformingCar_SetTransformState_824B3D58(char* pThis, unsigned char nState)
+{
+    char* pOwner = *(char**)(pThis + 0x10);
+    char* pRet = (*(char*(**)(char*))(*(char**)pOwner + 0x4D8))(pOwner);
+    cVehicle_ReleaseEntries(pRet + 8);
+    char* pSlots = *(char**)(*(char**)(pThis + 0x10) + 0x170);
+    pSlots[(g_n82DE2708 + 1) * 0x340] = 1;
+    *(unsigned*)(pSlots + 0x6B8) |= 2;
+    pOwner = *(char**)(pThis + 0x10);
+    *(unsigned char*)(pThis + 0x35F6) = nState;
+    (*(void(**)(char*, char*, int))(*(char**)pOwner + 0x480))(pOwner, g_ab835D8978, 0x62);
+    pOwner = *(char**)(pThis + 0x10);
+    (*(void(**)(char*))(*(char**)pOwner + 0x1BC))(pOwner);
+}
+
+extern float g_af82C626B0[];
+extern void sub_82257E20(char* pObj, float fArg);
+
+// Clears bit 3 of byte +0x5D on the entry the handle (table pointer at +nOffTbl, index byte at +nOffTbl+4) of the owner refers to and flags the table
+// (+0x6B8 |= 0x40000). ORIGINAL BUG: the entry is not checked for null before the store.
+static void TransformingCarClearHandleFlag(char* pOwner, int nOffTbl)
+{
+    char* pTbl = *(char**)(pOwner + nOffTbl);
+    unsigned char nIdx = *(unsigned char*)(pOwner + nOffTbl + 4);
+    int nSlot = g_n82DE2708;
+    bool bValid = false;
+    if (pTbl != 0)
+    {
+        char* pRec = pTbl + nSlot * 0x340;
+        unsigned char nBase = *(unsigned char*)(pRec + 0x330);
+        if (nIdx >= nBase)
+            bValid = (int)(nIdx - nBase) < (int)*(unsigned char*)(pRec + 0x331);
+    }
+    if (bValid)
+    {
+        char* pRec = pTbl + nSlot * 0x340;
+        unsigned nRel = nIdx - *(unsigned char*)(pRec + 0x330);
+        char* pEntry = 0;
+        if (nRel < *(unsigned char*)(pRec + 0x331))
+            pEntry = *(char**)(pRec + 0x10 + (nRel + 0x38) * 4);
+        *(unsigned char*)(pEntry + 0x5D) &= 0xF7;
+        *(unsigned*)(pTbl + 0x6B8) |= 0x40000;
+    }
+}
+
+// retail 824B3258 - PROVISIONAL name: steps the transform state to the next stage (or back one when the last stage is reached) and clears the flags of the
+// four tracked handles.
+void cTransformingCar_AdvanceTransformStage_824B3258(char* pThis)
+{
+    unsigned char nCur = *(unsigned char*)(pThis + 0x35F3);
+    unsigned char nMax = *(unsigned char*)(pThis + 0x35F2);
+    *(int*)(pThis + 0x1C) = *(int*)(pThis + (nCur + 10) * 4);
+    if (nMax > nCur)
+    {
+        *(int*)(pThis + 0x3604) = 0;
+        *(unsigned char*)(pThis + 0x3620) = 0;
+        *(unsigned char*)(pThis + 0x35F0) = nCur;
+        *(unsigned char*)(pThis + 0x35F4) = (unsigned char)(nCur + 1);
+    }
+    else
+    {
+        unsigned char nPrev = (unsigned char)(nCur + 0xFF);
+        *(unsigned char*)(pThis + 0x3620) = 1;
+        *(unsigned char*)(pThis + 0x35F4) = nPrev;
+        *(int*)(pThis + 0x3604) = 3;
+        *(unsigned char*)(pThis + 0x35F0) = nPrev;
+        cTransformingCar_SetTransformState_824B3D58(pThis, nPrev);
+    }
+    int nStage = (*(unsigned char*)(pThis + 0x3620) != 0 ? 4 : 0) + *(unsigned char*)(pThis + 0x35F0) + 8;
+    *(unsigned char*)(pThis + 0x35F5) = 1;
+    *(int*)(pThis + 0x20) = *(int*)(pThis + (*(unsigned char*)(pThis + 0x35F4) + 10) * 4);
+    *(float*)(pThis + 0x35F8) = g_af82C626B0[4];
+    *(float*)(pThis + 0x18) = g_af82C626B0[4];
+    sub_82257E20(*(char**)(*(char**)(pThis + 0x10) + 0x184), (float)nStage);
+    char* pOwner = *(char**)(pThis + 0x10);
+    TransformingCarClearHandleFlag(pOwner, 0x614);
+    TransformingCarClearHandleFlag(pOwner, 0x61C);
+    TransformingCarClearHandleFlag(pOwner, 0x604);
+    TransformingCarClearHandleFlag(pOwner, 0x60C);
+    (*(void(**)(char*))(*(char**)pThis + 0x3C))(pThis);
+}
+
+extern void sub_82989808(char* pObj, int a, int b, int c);
+extern void CtorInitFloat4F800000(char* pOut);
+extern void sub_829A28F0(char* pOut, char* pArg);
+extern char* sub_82989E18(char* pMem, char* pDesc);
+extern void sub_82981678(int nWorld, char* pObj, int nFlag);
+extern void sub_82984310(int nWorld, char* pObj, int a, int b);
+extern int g_n82DE3EEC;
+
+// retail 824B3AC8 - PROVISIONAL name: creates the transformed-body entity from the descriptor pArg (copies of its +0x100 vector and +0x1A0 float), adds it to
+// the physics world (82DE3EEC) and, when the owner's body is of type 6, re-tags it with the owner's id. Returns the new entity.
+char* cTransformingCar_CreateBodyEntity_824B3AC8(char* pThis, char* pArg)
+{
+    bool bType6 = false;
+    int nTag = 0;
+    char* pOwner = *(char**)(pThis + 0x10);
+    char* pRb = (*(char*(**)(char*))(*(char**)pOwner + 0x260))(pOwner);
+    char* pShapeInfo = *(char**)(pRb + 0x50);
+    if ((*(int(**)(char*))(*(char**)pShapeInfo + 8))(pShapeInfo) == 6)
+    {
+        bType6 = true;
+        pOwner = *(char**)(pThis + 0x10);
+        pRb = (*(char*(**)(char*))(*(char**)pOwner + 0x260))(pOwner);
+        sub_82989808(pRb, 4, 1, 0);
+        pOwner = *(char**)(pThis + 0x10);
+        pRb = (*(char*(**)(char*))(*(char**)pOwner + 0x260))(pOwner);
+        nTag = *(int*)(pRb + 0x30);
+    }
+    char* pInfo = *(char**)(*(char**)(pThis + 0x10) + 0x146C);
+    char* pRec = *(char**)(pInfo + 0x18);
+    char* pRef = *(char**)(pRec + 0x14);
+    if (*(unsigned short*)(pRef + 4) != 0)
+    {
+        short n = (short)(*(short*)(pRef + 6) - 1);
+        *(short*)(pRef + 6) = n;
+        if (n == 0)
+            (*(void(**)(char*, int))**(char***)pRef)(pRef, 1);
+    }
+    char F[0x120];
+    CtorInitFloat4F800000(F + 0x50);
+    pOwner = *(char**)(pThis + 0x10);
+    *(float*)(F + 0xF0) = *(float*)(pArg + 0x1A0);
+    memcpy(F + 0x50, pArg + 0x100, 0x10);
+    F[0x111] = 1;
+    *(unsigned char*)(pThis + 0x35F6) = *(unsigned char*)(pThis + 0x35F3);
+    char** pVt = *(char***)pOwner;
+    int nArg5 = ((int(*)(char*))pVt[0x1EC / 4])(pOwner);
+    ((void(*)(char*, char*, int))pVt[0x30C / 4])(pOwner, F + 0x50, nArg5);
+    *(float*)(F + 0xFC) = g_f8207047C;
+    pOwner = *(char**)(pThis + 0x10);
+    F[0x110] = 4;
+    F[0x113] = (char)(*(int(**)(char*, int))(*(char**)pOwner + 0x210))(pOwner, 4);
+    memcpy(F + 0x70, *(char**)(pRec + 0x50) + 0x40, 0x10);
+    sub_829A28F0(F + 0x80, *(char**)(pRec + 0x50) + 0x10);
+    pOwner = *(char**)(pThis + 0x10);
+    (*(void(**)(char*, char*, char*))(*(char**)pOwner + 0x560))(pOwner, F + 0x64, pThis + 0x3030);
+    char* pMem = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0xC4, 0x2A);
+    *(short*)(pMem + 4) = 0xC4;
+    char* pEntity = sub_82989E18(pMem, F + 0x60);
+    sub_82981678(g_n82DE3EEC, pEntity, 1);
+    if (bType6)
+    {
+        pOwner = *(char**)(pThis + 0x10);
+        pRb = (*(char*(**)(char*))(*(char**)pOwner + 0x260))(pOwner);
+        sub_82989808(pRb, 6, 1, 0);
+        pOwner = *(char**)(pThis + 0x10);
+        char* pRb2 = (*(char*(**)(char*))(*(char**)pOwner + 0x260))(pOwner);
+        pOwner = *(char**)(pThis + 0x10);
+        int nId = (*(int(**)(char*))(*(char**)pOwner + 0x2C0))(pOwner);
+        *(unsigned*)(pRb2 + 0x30) = ((unsigned)nId << 16) | (unsigned)nTag;
+        pOwner = *(char**)(pThis + 0x10);
+        pRb = (*(char*(**)(char*))(*(char**)pOwner + 0x260))(pOwner);
+        sub_82984310(g_n82DE3EEC, pRb, 0, 1);
+    }
+    return pEntity;
+}
+
+extern void sub_82987B70(char* pEntity, int nArg, char* pOwner);
+extern void sub_824AB558(char* pRec, char* pOwner, char* pInfo, char* pEntity, int nArg);
+
+// retail 824B3638 - PROVISIONAL name: advances to the next transform stage (stages 0-4), rebuilds the body entity for the new stage and re-registers it with the
+// owner, then clears the four tracked handle flags. Called from AdvanceAnimTime_824B3E10.
+void cTransformingCar_ApplyTransformStage_824B3638(char* pThis)
+{
+    (*(void(**)(char*))(*(char**)pThis + 0x40))(pThis);
+    if (*(unsigned char*)(pThis + 0x3620) == 0)
+    {
+        *(int*)(pThis + 0x3604) = 0;
+        unsigned char n = (unsigned char)(*(unsigned char*)(pThis + 0x35F0) + 1);
+        *(unsigned char*)(pThis + 0x35F0) = n;
+        if (n < 5)
+        {
+            cTransformingCar_SetTransformState_824B3D58(pThis, n);
+        }
+        else
+        {
+            *(int*)(pThis + 0x3604) = 0;
+            *(unsigned char*)(pThis + 0x35F0) = (unsigned char)(*(unsigned char*)(pThis + 0x35F0) + 1);
+        }
+    }
+    *(unsigned char*)(pThis + 0x35F3) = *(unsigned char*)(pThis + 0x35F0);
+    char* pOwner = *(char**)(pThis + 0x10);
+    int nProfile = *(int*)(pThis + 0x20);
+    *(int*)(pOwner + 0x11E0) = nProfile != 0 ? nProfile + 0x360 : 0;
+    *(int*)(*(char**)(pThis + 0x10) + 0x354) = *(int*)(pThis + 0x20);
+    pOwner = *(char**)(pThis + 0x10);
+    char* pRb = (*(char*(**)(char*))(*(char**)pOwner + 0x260))(pOwner);
+    int nTag = *(int*)(pRb + 0x30);
+    pOwner = *(char**)(pThis + 0x10);
+    (*(void(**)(char*))(*(char**)pOwner + 0x258))(pOwner);
+    char* pEntity = cTransformingCar_CreateBodyEntity_824B3AC8(pThis, *(char**)(pThis + 0x20));
+    pOwner = *(char**)(pThis + 0x10);
+    (*(void(**)(char*, char*))(*(char**)pOwner + 0x264))(pOwner, pEntity);
+    sub_82987B70(pEntity, 0, *(char**)(pThis + 0x10));
+    pOwner = *(char**)(pThis + 0x10);
+    int nId = (*(int(**)(char*))(*(char**)pOwner + 0x2C0))(pOwner);
+    *(int*)(*(char**)(pThis + 0x10) + 0x404) = 0;
+    pOwner = *(char**)(pThis + 0x10);
+    (*(void(**)(char*, unsigned, int, int))(*(char**)pOwner + 0x28C))(pOwner, ((unsigned)nId << 16) | (unsigned)nTag, 1, 1);
+    pOwner = *(char**)(pThis + 0x10);
+    sub_824AB558((char*)(*(int*)(pThis + 0x20) + 0x360), pOwner, *(char**)(pOwner + 0x146C), pEntity, 0);
+    pOwner = *(char**)(pThis + 0x10);
+    (*(void(**)(char*))(*(char**)pOwner + 0x5E4))(pOwner);
+    pOwner = *(char**)(pThis + 0x10);
+    (*(void(**)(char*))(*(char**)pOwner + 0x5E0))(pOwner);
+    *(unsigned char*)(pThis + 0x35F5) = 0;
+    pOwner = *(char**)(pThis + 0x10);
+    TransformingCarClearHandleFlag(pOwner, 0x614);
+    TransformingCarClearHandleFlag(pOwner, 0x61C);
+    TransformingCarClearHandleFlag(pOwner, 0x604);
+    TransformingCarClearHandleFlag(pOwner, 0x60C);
+    (*(void(**)(char*))(*(char**)pThis + 0x44))(pThis);
+}
+
+// retail 824B3FE0 - PROVISIONAL name: per-frame refresh of the stage block at +0x3030 (called from UpdateTransformState_824B2E00).
+extern void sub_824B43B0(char* pBlock, char* pProfile);
+extern void sub_824ABED0(char* pBlock, char* pA, char* pB, float fDt);
+extern void sub_824ABD70(char* pBlock, char* pA, char* pB);
+extern float g_f820722DC;
+
+static const int s_aTransformHandleOff[6] = { 0x5FC, 0x5F4, 0x5EC, 0x5E4, 0x62C, 0x624 };
+
+void cTransformingCar_UpdateStageBlock_824B3FE0(char* pThis, float fDt)
+{
+    char* pOwner = *(char**)(pThis + 0x10);
+    (*(void (**)(char*))(*(char**)pOwner + 0x258))(pOwner);
+
+    char* pBlock = pThis + 0x3030;
+    char* pProfile = *(char**)(pThis + 0x1C);
+    sub_824B43B0(pBlock, pProfile ? pProfile + 0x360 : 0);
+
+    *(short*)(pBlock + 0x6) = 1;
+    *(short*)(pBlock + 0x36) = 1;
+    *(short*)(pBlock + 0x82) = 1;
+    *(short*)(pBlock + 0xE6) = 1;
+    *(short*)(pBlock + 0x11A) = 1;
+    *(short*)(pBlock + 0x196) = 1;
+    *(short*)(pBlock + 0x1F6) = 1;
+    *(short*)(pBlock + 0x476) = 1;
+    *(short*)(pBlock + 0x48A) = 1;
+
+    sub_824ABED0(pBlock, *(char**)(pThis + 0x1C) + 0x550, *(char**)(pThis + 0x20) + 0x550, fDt);
+    sub_824ABD70(pBlock, *(char**)(pThis + 0x1C) + 0x440, *(char**)(pThis + 0x20) + 0x440);
+
+    if (*(unsigned char*)(pThis + 0x3240) != 0)
+    {
+        int nSlot = g_n82DE2708;
+        int i = 0;
+        do
+        {
+            float aV[4];
+            aV[0] = g_f820722DC;
+            aV[2] = g_f820722DC;
+            if (i <= 5)
+            {
+                int nOff = s_aTransformHandleOff[i];
+                char* pTbl = *(char**)(pOwner + nOff);
+                char* pRec = pTbl + nSlot * 0x340;
+                unsigned nRel = (unsigned char)*(unsigned char*)(pOwner + nOff + 4) - *(unsigned char*)(pRec + 0x330);
+                char* pEntry = 0;
+                if (nRel < *(unsigned char*)(pRec + 0x331))
+                    pEntry = *(char**)(pRec + 0x10 + (nRel + 0x38) * 4);
+                // ORIGINAL BUG: pEntry is not checked for null before the copy
+                memcpy(aV, pEntry + 0x30, 16);
+            }
+            char* pDst = *(char**)(pThis + 0x3118) + i * 0x30;
+            *(float*)pDst = aV[0];
+            *(float*)(pDst + 8) = aV[2];
+            ++i;
+        } while (i < (int)*(unsigned char*)(pThis + 0x3240));
+    }
+    sub_824AB558(pBlock, pOwner, *(char**)(pOwner + 0x146C), 0, (int)(pThis + 0x3110));
+}
+
+// retail 824B43B0 - PROVISIONAL name: field-wise copy of a profile block (dst = this+0x3030, src = profile+0x360).
+extern void sub_824B4B68(char* pDst, char* pSrc);
+extern void sub_824B4830(char* pDst, char* pSrc);
+extern void sub_824B4D50(char* pDst, char* pSrc);
+extern void sub_824B4E48(char* pDst, char* pSrc);
+extern void sub_824B49B8(char* pDst, char* pSrc);
+
+#define TC_COPY(T, off) (*(T*)(pD + (off)) = *(T*)(pS + (off)))
+#define TC_COPY16(off) memcpy(pD + (off), pS + (off), 16)
+#define TC_COPY12(off) memcpy(pD + (off), pS + (off), 12)
+
+void cTransformingCar_CopyProfileBlock_824B43B0(char* pD, char* pS)
+{
+    sub_824B4B68(pD, pS);
+    {
+        char* pT = pS ? pS + 0x18 : 0;
+        *(int*)(pD + 0x1C) = *(int*)(pT + 4);
+    }
+    TC_COPY(float, 0x20); TC_COPY(float, 0x24); TC_COPY(float, 0x28); TC_COPY(char, 0x2C);
+    sub_824B4830(pD + 0x30, pS + 0x30);
+
+    char* pB = pS + 0x7C;
+    *(short*)(pD + 0x80) = *(short*)(pB + 4);
+    *(short*)(pD + 0x82) = *(short*)(pB + 6);
+    {
+        int a;
+        for (a = 0x8; a <= 0x2C; a += 4)
+            *(float*)(pD + 0x7C + a) = *(float*)(pB + a);
+    }
+    *(int*)(pD + 0xB0) = *(int*)(pB + 0x34);
+    *(int*)(pD + 0xB4) = *(int*)(pB + 0x38);
+    *(char*)(pD + 0xB8) = *(char*)(pB + 0x3C);
+    *(float*)(pD + 0xBC) = *(float*)(pB + 0x40);
+    *(float*)(pD + 0xC0) = *(float*)(pB + 0x44);
+    *(int*)(pD + 0xC4) = *(int*)(pB + 0x48);
+    *(float*)(pD + 0xC8) = *(float*)(pB + 0x4C);
+    *(float*)(pD + 0xCC) = *(float*)(pB + 0x50);
+    *(float*)(pD + 0xD0) = *(float*)(pB + 0x54);
+    *(float*)(pD + 0xD4) = *(float*)(pB + 0x58);
+    *(float*)(pD + 0xD8) = *(float*)(pB + 0x5C);
+    *(char*)(pD + 0xDC) = *(char*)(pB + 0x60);
+    sub_824B4D50(pD + 0xE0, pS + 0xE0);
+
+    {
+        char* pT = pS + 0xE0 ? pS + 0xE0 + 0x20 : 0;
+        *(int*)(pD + 0xE0 + 0x24) = *(int*)(pT + 4);
+    }
+    TC_COPY(float, 0xE0 + 0x28);
+    TC_COPY(char, 0xE0 + 0x2C);
+    TC_COPY(float, 0xE0 + 0x30);
+    sub_824B4E48(pD + 0x114, pS + 0x114);
+
+    {
+        char* pT = pS + 0x114 ? pS + 0x114 + 0x34 : 0;
+        *(int*)(pD + 0x114 + 0x38) = *(int*)(pT + 4);
+    }
+    {
+        int a;
+        *(int*)(pD + 0x114 + 0x3C) = *(int*)(pS + 0x114 + 0x3C);
+        for (a = 0x40; a <= 0x68; a += 4)
+            *(float*)(pD + 0x114 + a) = *(float*)(pS + 0x114 + a);
+    }
+    *(char*)(pD + 0x114 + 0x6C) = *(char*)(pS + 0x114 + 0x6C);
+
+    {
+        char* pDb = pD + 0x190;
+        char* pSb = pS + 0x190;
+        *(short*)(pDb + 4) = *(short*)(pSb + 4);
+        *(short*)(pDb + 6) = *(short*)(pSb + 6);
+        *(float*)(pDb + 8) = *(float*)(pSb + 8);
+        *(float*)(pDb + 0xC) = *(float*)(pSb + 0xC);
+        *(float*)(pDb + 0x10) = *(float*)(pSb + 0x10);
+        *(float*)(pDb + 0x14) = *(float*)(pSb + 0x14);
+        memcpy(pDb + 0x20, pSb + 0x20, 16);
+        *(int*)(pDb + 0x34) = *(int*)(pSb + 0x34);
+        *(float*)(pDb + 0x38) = *(float*)(pSb + 0x38);
+        memcpy(pDb + 0x40, pSb + 0x40, 16);
+        *(char*)(pDb + 0x50) = *(char*)(pSb + 0x50);
+    }
+    sub_824B49B8(pD + 0x1F0, pS + 0x1F0);
+
+    TC_COPY(short, 0x474); TC_COPY(short, 0x476);
+    TC_COPY(float, 0x478); TC_COPY(float, 0x47C); TC_COPY(float, 0x480);
+    TC_COPY(short, 0x488); TC_COPY(short, 0x48A);
+    TC_COPY(float, 0x48C); TC_COPY(float, 0x490); TC_COPY(float, 0x494);
+    TC_COPY(char, 0x498);
+    TC_COPY(float, 0x49C); TC_COPY(float, 0x4A0); TC_COPY(float, 0x4A4);
+    TC_COPY(float, 0x4A8); TC_COPY(float, 0x4AC); TC_COPY(float, 0x4B0);
+    TC_COPY(char, 0x4B4);
+    TC_COPY(int, 0x4B8); TC_COPY(int, 0x4BC); TC_COPY(int, 0x4C0); TC_COPY(int, 0x4C4);
+    TC_COPY16(0x4D0);
+    TC_COPY(float, 0x4E0); TC_COPY(float, 0x4E4);
+    TC_COPY16(0x4F0);
+    TC_COPY16(0x500);
+    TC_COPY16(0x510);
+    TC_COPY12(0x520);
+    TC_COPY12(0x52C);
+    TC_COPY(float, 0x538);
+    TC_COPY16(0x540);
+    TC_COPY(float, 0x550);
+    TC_COPY16(0x560);
+    TC_COPY(float, 0x570);
+    TC_COPY16(0x580);
+    TC_COPY16(0x590);
+    TC_COPY16(0x5A0);
+    TC_COPY(int, 0x5B0); TC_COPY(int, 0x5B4); TC_COPY(int, 0x5B8); TC_COPY(int, 0x5BC);
+}
+
+// inlined hkArray<12-byte element> assignment: grows dst from the pool when its capacity is below src's size, then copies the elements
+extern __declspec(thread) void* t_pWheelGroupPool; // TLS slot 1 (offset 4)
+extern void sub_8294E7F0(void* pPool, void* p, int nBytes, int nAlign);
+extern void* sub_8294E750(void* pPool, int nBytes, int nAlign);
+extern void sub_824B5340(char* pDst, char* pSrc);
+
+static void TransformingCarAssignVec3Array(char* pDst, char* pSrc)
+{
+    int nFlags = *(int*)(pDst + 8);
+    int nCap = nFlags & 0x3FFFFFFF;
+    if (nCap < *(int*)(pSrc + 4))
+    {
+        if ((nFlags & 0x80000000) == 0)
+            sub_8294E7F0(t_pWheelGroupPool, *(void**)pDst, nCap * 12, 0x14);
+        void* p = sub_8294E750(t_pWheelGroupPool, *(int*)(pSrc + 4) * 12, 0x14);
+        *(void**)pDst = p;
+        *(int*)(pDst + 8) = (*(int*)(pDst + 8) & 0x80000000) | *(int*)(pSrc + 4);
+    }
+    int n = *(int*)(pSrc + 4);
+    *(int*)(pDst + 4) = n;
+    int* pD = *(int**)pDst;
+    int* pS = (int*)((char*)*(char**)pSrc);
+    for (; n > 0; --n, pD += 3, pS += 3)
+    {
+        pD[0] = pS[0];
+        pD[1] = pS[1];
+        pD[2] = pS[2];
+    }
+}
+
+// retail 824B4B68 - PROVISIONAL name
+char* cTransformingCar_AssignPathBlock_824B4B68(char* pThis, char* pSrc)
+{
+    *(short*)(pThis + 4) = *(short*)(pSrc + 4);
+    *(short*)(pThis + 6) = *(short*)(pSrc + 6);
+    TransformingCarAssignVec3Array(pThis + 8, pSrc + 8);
+    *(float*)(pThis + 0x14) = *(float*)(pSrc + 0x14);
+    return pThis;
+}
+
+// retail 824B4D50 - PROVISIONAL name
+char* cTransformingCar_AssignPathBlock2_824B4D50(char* pThis, char* pSrc)
+{
+    sub_824B5340(pThis, pSrc);
+    TransformingCarAssignVec3Array(pThis + 0x14, pSrc + 0x14);
+    return pThis;
+}
+
+// inlined hkArray assignment with nElem-byte elements (same grow-from-pool logic as TransformingCarAssignVec3Array)
+static void TransformingCarAssignArray(char* pDst, char* pSrc, int nElem)
+{
+    int nFlags = *(int*)(pDst + 8);
+    int nCap = nFlags & 0x3FFFFFFF;
+    if (nCap < *(int*)(pSrc + 4))
+    {
+        if ((nFlags & 0x80000000) == 0)
+            sub_8294E7F0(t_pWheelGroupPool, *(void**)pDst, nCap * nElem, 0x14);
+        void* p = sub_8294E750(t_pWheelGroupPool, *(int*)(pSrc + 4) * nElem, 0x14);
+        *(void**)pDst = p;
+        *(int*)(pDst + 8) = (*(int*)(pDst + 8) & 0x80000000) | *(int*)(pSrc + 4);
+    }
+    int n = *(int*)(pSrc + 4);
+    *(int*)(pDst + 4) = n;
+    if (n > 0)
+        memcpy(*(void**)pDst, *(void**)pSrc, n * nElem);
+}
+
+// retail 824B4C70 - PROVISIONAL name
+char* cTransformingCar_AssignByteBlock_824B4C70(char* pThis, char* pSrc)
+{
+    *(short*)(pThis + 4) = *(short*)(pSrc + 4);
+    *(short*)(pThis + 6) = *(short*)(pSrc + 6);
+    *(float*)(pThis + 8) = *(float*)(pSrc + 8);
+    *(float*)(pThis + 0xC) = *(float*)(pSrc + 0xC);
+    TransformingCarAssignArray(pThis + 0x10, pSrc + 0x10, 1);
+    return pThis;
+}
+
+extern char* sub_824B4C70(char* pThis, char* pSrc);
+
+// retail 824B4830 - PROVISIONAL name
+char* cTransformingCar_AssignCurveBlock_824B4830(char* pThis, char* pSrc)
+{
+    sub_824B4C70(pThis, pSrc);
+    {
+        char* pT = pSrc ? pSrc + 0x1C : 0;
+        *(int*)(pThis + 0x20) = *(int*)(pT + 4);
+    }
+    TransformingCarAssignArray(pThis + 0x24, pSrc + 0x24, 4);
+    for (int off = 0x30; off <= 0x48; off += 4)
+        *(float*)(pThis + off) = *(float*)(pSrc + off);
+    return pThis;
+}
+
+extern void sub_824B50C8(char* pDst, char* pSrc);
+
+// retail 824B49B8 - PROVISIONAL name
+char* cTransformingCar_AssignBodyBlock_824B49B8(char* pThis, char* pSrc)
+{
+    sub_824B50C8(pThis, pSrc);
+    {
+        char* pT = pSrc ? pSrc + 0x190 : 0;
+        *(int*)(pThis + 0x194) = *(int*)(pT + 4);
+    }
+    *(int*)(pThis + 0x198) = *(int*)(pSrc + 0x198);
+    *(int*)(pThis + 0x19C) = *(int*)(pSrc + 0x19C);
+    memcpy(pThis + 0x1A0, pSrc + 0x1A0, 0x48);
+    for (int off = 0x1E8; off <= 0x244; off += 4)
+        *(int*)(pThis + off) = *(int*)(pSrc + off);
+    memcpy(pThis + 0x248, pSrc + 0x248, 8);
+    memcpy(pThis + 0x250, pSrc + 0x250, 16);
+    memcpy(pThis + 0x260, pSrc + 0x260, 16);
+    *(char*)(pThis + 0x270) = *(char*)(pSrc + 0x270);
+    *(char*)(pThis + 0x271) = *(char*)(pSrc + 0x271);
+    *(float*)(pThis + 0x274) = *(float*)(pSrc + 0x274);
+    return pThis;
+}
+
+// retail 824B4E48 - PROVISIONAL name
+char* cTransformingCar_AssignFloatArrays_824B4E48(char* pThis, char* pSrc)
+{
+    *(short*)(pThis + 4) = *(short*)(pSrc + 4);
+    *(short*)(pThis + 6) = *(short*)(pSrc + 6);
+    for (int off = 8; off <= 0x18; off += 4)
+        *(float*)(pThis + off) = *(float*)(pSrc + off);
+    TransformingCarAssignArray(pThis + 0x1C, pSrc + 0x1C, 4);
+    TransformingCarAssignArray(pThis + 0x28, pSrc + 0x28, 4);
+    return pThis;
+}
+
+// retail 824B50C8 - PROVISIONAL name (the tail 824B520C/824B5304 is part of this function)
+char* cTransformingCar_AssignWheelBlock_824B50C8(char* pThis, char* pSrc)
+{
+    *(short*)(pThis + 4) = *(short*)(pSrc + 4);
+    *(short*)(pThis + 6) = *(short*)(pSrc + 6);
+    memcpy(pThis + 0x10, pSrc + 0x10, 16);
+    *(char*)(pThis + 0x20) = *(char*)(pSrc + 0x20);
+    memcpy(pThis + 0x30, pSrc + 0x30, 0x30);
+    for (int off = 0x60; off <= 0x84; off += 4)
+        *(float*)(pThis + off) = *(float*)(pSrc + off);
+    TransformingCarAssignArray(pThis + 0x88, pSrc + 0x88, 0x24);
+    TransformingCarAssignArray(pThis + 0x94, pSrc + 0x94, 1);
+    memcpy(pThis + 0xA0, pSrc + 0xA0, 0xD0);
+    memcpy(pThis + 0x170, pSrc + 0x170, 16);
+    *(char*)(pThis + 0x180) = *(char*)(pSrc + 0x180);
+    *(char*)(pThis + 0x181) = *(char*)(pSrc + 0x181);
+    return pThis;
+}
+
+// retail 824B5340 - PROVISIONAL name
+char* cTransformingCar_AssignMatrixBlock_824B5340(char* pThis, char* pSrc)
+{
+    *(short*)(pThis + 4) = *(short*)(pSrc + 4);
+    *(short*)(pThis + 6) = *(short*)(pSrc + 6);
+    char* pDst = pThis + 8;
+    char* pS = pSrc + 8;
+    int nFlags = *(int*)(pDst + 8);
+    int nCap = nFlags & 0x3FFFFFFF;
+    if (nCap < *(int*)(pS + 4))
+    {
+        if ((nFlags & 0x80000000) == 0)
+            sub_8294E7F0(t_pWheelGroupPool, *(void**)pDst, nCap * 0x30, 0x14);
+        void* p = sub_8294E750(t_pWheelGroupPool, *(int*)(pS + 4) * 0x30, 0x14);
+        *(void**)pDst = p;
+        *(int*)(pDst + 8) = (*(int*)(pDst + 8) & 0x80000000) | *(int*)(pS + 4);
+    }
+    int n = *(int*)(pS + 4);
+    *(int*)(pDst + 4) = n;
+    char* pD = *(char**)pDst;
+    char* pE = *(char**)pS;
+    for (; n > 0; --n, pD += 0x30, pE += 0x30)
+        memcpy(pD, pE, 0x24);
+    return pThis;
+}
+
+extern char g_Vt_8207B734[];
+extern char g_Vt_820E5958[];
+extern int g_n83098208;
+
+// PROVISIONAL: reset transform state block and its 16 intrusive list nodes
+void cTransformingCar_InitState_824B2818(char* pOut, char* pThis, int nA, int nB)
+{
+    *(int*)(pThis + 0x10) = nA;
+    *(int*)(pThis + 0x14) = nB;
+    *(int*)(pThis + 0x3604) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    pThis[0x35F0] = 0;
+    pThis[0x35F2] = 0;
+    pThis[0x35F1] = 0;
+    pThis[0x35F3] = 0;
+    pThis[0x35F4] = 0;
+    pThis[0x35F5] = 0;
+    *(float*)(pThis + 0x35F8) = g_af82C626B0[4];
+    pThis[0x35F7] = 1;
+    pThis[0x35F6] = 0;
+    pThis[0x3621] = 0;
+    for (int i = 0; i < 5; ++i)
+    {
+        *(int*)(pThis + 0x28 + i * 4) = 0;
+        *(int*)(pThis + 0x3C + i * 4) = 0;
+    }
+    for (int i = 0; i < 6; ++i)
+        *(int*)(pThis + 0x3608 + i * 4) = 0;
+    pThis[0x3620] = 0;
+    *(float*)(pThis + 0x18) = g_af82C626B0[4];
+    int tmp[4];
+    tmp[0] = (int)g_Vt_8207B734;
+    for (int i = 0; i < 16; ++i)
+    {
+        int* p = (int*)(pThis + 0x58 + i * 0x10);
+        tmp[3] = 0;
+        int r9 = 0;
+        if (p[1] != 0)
+        {
+            ((int*)p[0])[1] = p[-1];
+            ((int*)p[-1])[2] = p[0];
+            r9 = tmp[3];
+        }
+        p[1] = r9;
+        if (r9 != 0)
+        {
+            int* q = (int*)(r9 + 4);
+            int pNode = (int)(p - 2);
+            p[0] = (int)q;
+            p[-1] = q[1];
+            q[1] = pNode;
+            ((int*)p[-1])[2] = pNode;
+            if (tmp[3] != 0)
+            {
+                ((int*)tmp[2])[1] = tmp[1];
+                ((int*)tmp[1])[2] = tmp[2];
+            }
+        }
+        tmp[0] = (int)g_Vt_820E5958;
+    }
+    *(int*)pOut = g_n83098208;
+}
+
+// PROVISIONAL: accessor for the transform-active flag
+unsigned char cTransformingCar_GetFlag_824B5530(char* pThis)
+{
+    return (unsigned char)pThis[0x35F5];
+}
+
+// 824B97F8: frees the 5 pooled blocks at this+4..0x74 (stride 0x1c) and resets their bookkeeping.
+// PROVISIONAL name; owner by address neighbourhood (cTransformingCar.cpp range 824B7xxx..824BExxx).
+void cTransformingCar_FreePooledBlocks_824B97F8(char* pThis)
+{
+    char* pEntry = pThis + 0x90;
+    for (int n = 4; n >= 0; --n)
+    {
+        pEntry -= 0x1c;
+        if (*(unsigned int*)(pEntry + 0x14) >= 8 && *(void**)pEntry != 0)
+        {
+            char block[16];
+            sub_82380BC0(block, *(void**)pEntry, 0);
+            sub_82380C78(block);
+        }
+        *(int*)(pEntry + 0x14) = 7;
+        *(int*)(pEntry + 0x10) = 0;
+        *(unsigned short*)pEntry = 0;
+    }
+}
+
+// 824BAFE0: rule-table lookup; r3 points into a larger object (fields at -0x361C and -0x40).
+// PROVISIONAL name; owner by address neighbourhood.
+unsigned char cTransformingCar_CheckRule_824BAFE0(char* pThis, char* pEnt, unsigned char nRow, unsigned char nCol)
+{
+    if (pEnt != 0 && pEnt[0x84] != 0)
+        return 0;
+    char* pTable = *(char**)(pThis - 0x361C);
+    int nVal = (signed char)pTable[(nRow + 0x25) * 10 + nCol];
+    if (nVal == -1)
+        return 0;
+    return (int)(unsigned char)pThis[-0x40] >= nVal;
+}
+
+// 824BB088: PROVISIONAL name; owner by address neighbourhood.
+extern void sub_824C63F0(char* pThis);
+extern void sub_824C6198(char* pThis, char* pA, char* pB, int nKind, unsigned char nVal);
+extern void* g_p82DE42A8;  // retail 82DE42A8
+void cTransformingCar_RefreshSlots_824BB088(char* pThis)
+{
+    sub_824C63F0(pThis);
+    if (g_p82DE42A8 != 0)
+    {
+        char* pCfg = *(char**)(pThis + 0x98);
+        sub_824C6198(pThis, pThis + 0x1BD4, pThis + 0x1C14, 10, (unsigned char)pCfg[0x280]);
+        sub_824C6198(pThis, pThis + 0x1BFC, pThis + 0x1C3C, 6, (unsigned char)pCfg[0x281]);
+    }
+}
+
+// 824B6E98: per-slot timer update; PROVISIONAL name, owner by address neighbourhood.
+extern unsigned char sub_824D9BE0(char* pObj, int nIdx);
+extern void sub_824D9F20(char* pObj, int nIdx, float fVal);
+extern char* VehicleDamageManager_FindEntryByType_8234A810(char* pThis, unsigned char nType);
+extern int IsActiveAndHasTarget(char* p);
+extern void* g_p82D98EE4;  // retail 82D98EE4
+extern void* g_p82DE3EA8;  // retail 82DE3EA8
+extern float g_f82071F00;  // retail 82071F00
+extern float g_f820722CC;  // retail 820722CC
+extern float g_f820722DC;  // retail 820722DC
+void cTransformingCar_UpdateSlotTimers_824B6E98(char* pThis, float fDt)
+{
+    char* pObj = *(char**)(pThis + 0x10);
+    int nCount = (*(int*)(pObj + 0xC30) - (int)(pObj + 0xC30) - 0x10) >> 2;
+    if (nCount == 0)
+        return;
+    float fLimit = g_f82071F00;
+    float fReset = g_f820722CC;
+    float fZero = g_f820722DC;
+    float* pTimer = (float*)(pThis + 0x3608);
+    for (unsigned int i = 0; i < (unsigned int)nCount;)
+    {
+        bool bActive;
+        if (g_p82D98EE4 != 0 && g_p82DE3EA8 == 0)
+            bActive = true;
+        else
+        {
+            bool bRes = false;
+            char* pVeh = *(char**)(pThis + 0x10);
+            if ((*(char* (**)(char*))(*(char**)pVeh + 0x4D8))(pVeh) != 0)
+            {
+                if (sub_824D9BE0(pVeh, i) != 0)
+                {
+                    char* pMgr = (*(char* (**)(char*))(*(char**)pVeh + 0x4D8))(pVeh);
+                    char* pEntry = VehicleDamageManager_FindEntryByType_8234A810(pMgr, (unsigned char)i);
+                    if (pEntry != 0)
+                        bRes = IsActiveAndHasTarget(pEntry) != 0;
+                }
+            }
+            bActive = bRes;
+        }
+        if (bActive)
+        {
+            *pTimer = fDt + *pTimer;
+            if (*pTimer > fLimit)
+            {
+                sub_824D9F20(*(char**)(pThis + 0x10), i, fReset);
+                *pTimer = fZero;
+            }
+        }
+        else
+        {
+            *pTimer = fZero;
+            // fallthrough to advance
+        }
+        ++i;
+        ++pTimer;
+        pObj = *(char**)(pThis + 0x10);
+        nCount = (*(int*)(pObj + 0xC30) - (int)(pObj + 0xC30) - 0x10) >> 2;
+        if (!(i < (unsigned int)nCount))
+            break;
+    }
+}
+
+// 824B7000: binds pArg (offset +0x20) into the first free slot of a 16-entry table at this+0x5C (stride 0x10).
+// Intrusive-list splice via a temporary stack node; transcribed literally. PROVISIONAL name.
+extern char g_Vt_8207B734[];  // retail 8207B734
+void cTransformingCar_BindFreeSlot_824B7000(char* pThis, char* pArg)
+{
+    int i = 0;
+    char* pSlot = pThis + 0x5C;
+    for (;;)
+    {
+        if (*(int*)pSlot == 0)
+            break;
+        ++i;
+        pSlot += 0x10;
+        if (!(i < 0x10))
+            return;
+    }
+    char* p = pArg != 0 ? pArg + 0x20 : 0;
+    char* tmpNode[3];
+    char* pSaved = p;
+    char* pQ = 0;
+    char* pNext = 0;
+    tmpNode[0] = g_Vt_8207B734;
+    if (p != 0)
+    {
+        pQ = p + 4;
+        pNext = *(char**)(pQ + 4);
+        *(char***)(pQ + 4) = tmpNode;
+        *(char***)(pNext + 8) = tmpNode;
+    }
+    char* pEnt = pThis + (i + 5) * 0x10;
+    if (*(int*)(pEnt + 0xC) != 0)
+    {
+        char* pA = *(char**)(pEnt + 4);
+        char* pB = *(char**)(pEnt + 8);
+        *(char**)(pB + 4) = pA;
+        *(char**)(pA + 8) = pB;
+    }
+    *(char**)(pEnt + 0xC) = pSaved;
+    if (pSaved == 0)
+        return;
+    char* pHead = pSaved + 4;
+    *(char**)(pEnt + 8) = pHead;
+    *(char**)(pEnt + 4) = *(char**)(pHead + 4);
+    *(char**)(pHead + 4) = pEnt;
+    *(char**)(*(char**)(pEnt + 4) + 8) = pEnt;
+    if (pSaved == 0)
+        return;
+    *(char**)(pQ + 4) = pNext;
+    *(char**)(pNext + 8) = pQ;
+}
+
+// 824B7720: sret-style init; r4 is a secondary-base pointer (object at +0x3630). PROVISIONAL name.
+extern int* sub_824C2250(char* pBuf, char* pObj, char* pCfg);
+extern char* sub_823A0890(char* pObj, int nSize, int nArg);
+extern void sub_82A01228(int nA, int nB);
+extern int g_n82C626DC;  // retail 82C626DC
+void cTransformingCar_InitBlocks_824B7720(int* pRet, char* pObj, char* pCfg)
+{
+    char buf[0x40];
+    char* pAdj = pObj - 0x3630;
+    cTransformingCar_InitState_824B2818(buf, pAdj, (int)(pAdj != 0 ? pObj : 0), (int)(pCfg + 0x2A4));
+    if (*sub_824C2250(buf, pObj, pCfg) != g_n83098208)
+    {
+        *pRet = g_n82C626DC;
+        return;
+    }
+    char* pA = sub_823A0890(pObj - 0x34E0, 0x1770, *(int*)(pCfg + 0x40C));
+    char* pB = sub_823A0890(pObj - 0x1D70, 0x1770, *(int*)(pCfg + 0x40C));
+    char* pArr = *(char**)(pObj + 0x170);
+    char* pE0 = pArr + 0x10;
+    char* pE1 = pArr + 0x350;
+    *(char**)(pE0 + 0x308) = pA;
+    *(char**)(pE0 + 0xD4) = pA;
+    *(char**)(pE0 + 0xDC) = pE0;
+    *(char**)(pE1 + 0x308) = pB;
+    *(char**)(pE1 + 0xDC) = pE1;
+    *(char**)(pE1 + 0xD4) = pB;
+    char* pArr2 = *(char**)(pObj + 0x170);
+    sub_82A01228(*(int*)(pArr2 + g_n82DE2708 * 0x340 + 0x318), *(int*)(pCfg + 0x40C));
+    int nOff = g_n82DE2708 * 0x340;
+    *(unsigned int*)(pArr2 + 0x6B8) |= 0x800;
+    char* pArr3 = *(char**)(pObj + 0x170);
+    *(int*)(pArr3 + nOff + 0x328) = *(int*)(pCfg + 0x410);
+    *(unsigned int*)(pArr3 + 0x6B8) |= 0x1000;
+    char* pRes = (*(char* (**)(char*))(*(char**)pObj + 0x4D8))(pObj);
+    pRes[0x31C] = 0;
+    *pRet = g_n83098208;
+}
+
+// 824B7B00: per-frame update; r3 is a secondary-base pointer (primary object at -0x3630). PROVISIONAL name.
+extern void sub_824C74F8(char* pThis);
+extern void sub_8254C568(char* a, char* b, char* c, char* d, char* e, float f1, float f2);
+extern void sub_8259EAD8(int n);
+extern void sub_82989DA0(int nA, char* pB);
+extern void sub_82981678(int nWorld, int nHandle, int nFlag);
+extern void sub_824B7D30(char* pThis, float fDt);
+void cTransformingCar_Update_824B7B00(char* pThis, float fDt)
+{
+    typedef char* (*PFnP)(char*);
+    typedef float (*PFnF)(char*);
+    typedef unsigned char (*PFnB)(char*);
+    typedef void (*PFnV)(char*);
+    char* p29 = pThis - 0x3630;
+    sub_824C74F8(pThis);
+    cTransformingCar_UpdateSlotTimers_824B6E98(p29, fDt);
+    char* r30 = (*(PFnP*)(*(char**)pThis + 0x150))(pThis);
+    float f31 = *(float*)(pThis - 0x38);
+    if ((unsigned char)pThis[-0x10] == 1)
+        f31 = g_af82C626B0[5] - f31;
+    char* pRes = (*(PFnP*)(*(char**)pThis + 0x13C))(pThis);
+    sub_8254C568(pRes, 0, r30, 0, pRes, 0.0f, f31);
+    sub_8259EAD8(*(int*)(pThis + 0x1C90));
+    f31 = (*(PFnF*)(*(char**)pThis + 0x358))(pThis);
+    float f1 = (*(PFnF*)(*(char**)pThis + 0x544))(pThis);
+    bool bSkip = false;
+    if (f31 < f1 && *(int*)(pThis + 0x1BA0) != 0)
+    {
+        (*(PFnV*)(*(char**)p29 + 0x4C))(p29);
+    }
+    else
+    {
+        f31 = (*(PFnF*)(*(char**)pThis + 0x358))(pThis);
+        f1 = (*(PFnF*)(*(char**)pThis + 0x544))(pThis);
+        if (!(f31 < f1) && *(int*)(pThis + 0x1BA0) == 0)
+        {
+            if ((*(PFnB*)(*(char**)p29 + 0x50))(p29) != 0)
+                (*(PFnV*)(*(char**)pThis + 0x5E0))(pThis);
+        }
+    }
+    if (*(int*)(pThis + 0x1BA0) != 0)
+    {
+        if ((*(PFnB*)(*(char**)pThis + 0x214))(pThis) != 0)
+        {
+            int nHandle = *(int*)(pThis + 0x1BA0);
+            if (*(int*)(nHandle + 8) != 0)
+            {
+                char sRemove[0x40];
+                sub_82981920(sRemove, g_n82DE3EEC, nHandle);
+            }
+        }
+        else if (*(int*)(*(int*)(pThis + 0x1BA0) + 8) == 0)
+        {
+            char* pArg = (*(PFnP*)(*(char**)pThis + 0x294))(pThis);
+            sub_82989DA0(*(int*)(pThis + 0x1BA0), pArg);
+            sub_82981678(g_n82DE3EEC, *(int*)(pThis + 0x1BA0), 1);
+        }
+    }
+    if ((*(PFnB*)(*(char**)p29 + 0x14))(p29) == 4)
+        sub_824B7D30(p29, fDt);
+}
+
+// 824B9198: progress/blend factor query; r3 is a secondary-base pointer (state at -0x10/-0x38/-0x3D). PROVISIONAL name.
+extern float g_f820722CC;  // retail 820722CC
+float cTransformingCar_GetBlendFactor_824B9198(char* pThis)
+{
+    char* pCfg = *(char**)(pThis + 0x98);
+    if (pCfg[0x414] == 0)
+    {
+        char* pH = *(char**)(pThis + 0x146C);
+        if (pH != 0)
+        {
+            char* pX = *(char**)(pH + 0xD8);
+            if (pX != 0)
+                return *(float*)(pX + 0x224);
+        }
+        return g_f820722CC;
+    }
+    unsigned int nState = (unsigned char)pThis[-0x10];
+    float fPos = *(float*)(pThis - 0x38);
+    unsigned int nCur = (unsigned char)pThis[-0x3D];
+    float fOne = g_af82C626B0[5];
+    float fZero = g_af82C626B0[4];
+    float fT = fPos;
+    if (nState == 1)
+        fT = fOne - fPos;
+    unsigned int nNext = (nState == 0) ? nCur + 1 : nCur + 0xFF;
+    float fA = *(float*)(pCfg + 0x334);
+    float fB = *(float*)(pCfg + 0x338);
+    float fLo = (fB > fA) ? fA : fB;
+    float fHi = (fB < fA) ? fA : fB;
+    unsigned int nMark = (unsigned char)pCfg[0x415];
+    bool bGoLow;
+    if (nMark == nCur || nMark == (nNext & 0xFF))
+    {
+        if (fT > fLo)
+        {
+            if (fT >= fHi)
+            {
+                fA = *(float*)(pCfg + 0x334);
+                fB = *(float*)(pCfg + 0x338);
+                bGoLow = false;
+                goto hiCheck;
+            }
+            float fR = (fT - fLo) / (fHi - fLo);
+            if (*(float*)(pCfg + 0x334) < *(float*)(pCfg + 0x338))
+                return fR;
+            return fOne - fR;
+        }
+        fA = *(float*)(pCfg + 0x334);
+        fB = *(float*)(pCfg + 0x338);
+        bGoLow = true;
+    }
+    else
+    {
+        fA = *(float*)(pCfg + 0x334);
+        fB = *(float*)(pCfg + 0x338);
+        bGoLow = !(nCur >= nMark);
+    }
+    if (bGoLow)
+    {
+        if (fA >= fB)
+            return fOne;
+        return fZero;
+    }
+hiCheck:
+    if (fA < fB)
+        return fOne;
+    return fZero;
+}
+
+// 824B92E8: PROVISIONAL name; owner by address neighbourhood. Secondary object at this+0x3630.
+extern int g_an82D98FC8[];  // retail 82D98FC8
+extern void sub_8259E968(int nA, int nB, char* pC, char* pD, unsigned char nE, unsigned char nF, float f1, float f2);
+extern void sub_8236ABF8(char* p);
+void cTransformingCar_UpdateHud_824B92E8(char* pThis)
+{
+    typedef char* (*PFnP)(char*);
+    typedef unsigned char (*PFnB)(char*);
+    typedef void (*PFnV)(char*);
+    char* p30 = pThis + 0x3630;
+    if ((*(PFnB*)(*(char**)p30 + 0x58C))(p30) != 0)
+        (*(PFnV*)(*(char**)p30 + 0x580))(p30);
+    (*(PFnV*)(*(char**)p30 + 0x5A4))(p30);
+    if ((*(PFnB*)(*(char**)p30 + 0x5B0))(p30) != 0)
+        (*(PFnV*)(*(char**)p30 + 0x5A0))(p30);
+    if (pThis[0x36EB] & 2)
+    {
+        char* pRes = (*(PFnP*)(*(char**)p30 + 0x150))(p30);
+        int nBase = (*(int*)(*(char**)(pThis + 0x36C8) + 0x228) == 2) ? 0x15 : 9;
+        unsigned int nIdx = ((unsigned char)pThis[0x35F0] + nBase) & 0xFFFF;
+        int nEntry = g_an82D98FC8[nIdx];
+        unsigned char nFlag = (unsigned char)pThis[0x3620];
+        unsigned int nMode = (unsigned char)pThis[0x35F4];
+        float f1 = g_f820722DC;
+        float f2 = g_f820722DC;
+        if (nFlag == 0)
+        {
+            switch (nMode)
+            {
+            case 1: f1 = 0.1f; f2 = 0.5f; break;
+            case 2: f1 = 0.15f; f2 = 0.6f; break;
+            case 3: f1 = 0.2f; f2 = 0.8f; break;
+            case 4: f1 = 0.4f; f2 = 1.0f; break;
+            }
+        }
+        else
+        {
+            switch (nMode)
+            {
+            case 0: f1 = 0.1f; f2 = 0.2f; break;
+            case 1: f1 = 0.1f; f2 = 0.3f; break;
+            case 2: f1 = 0.1f; f2 = 0.4f; break;
+            case 3: f1 = 0.2f; f2 = 0.5f; break;
+            }
+        }
+        unsigned char nSame = ((unsigned char)pThis[0x35F2] - nMode) == 0;
+        sub_8259E968(*(int*)(pThis + 0x52C0), nEntry, pRes, p30, nFlag, nSame, f1, f2);
+    }
+    sub_8236ABF8(pThis + 0x3ABC);
+}
+
+// 824B94F8: PROVISIONAL name; owner by address neighbourhood. Secondary object at this+0x3630.
+extern float g_af83198300[];  // retail 83198300
+extern void sub_8298B688(void* pObj, char* pArg);
+extern void sub_8259ED40(int nArg);
+extern void sub_82257E20(int nArg, int nType, int nUnused, float fVal);
+void cTransformingCar_FinishTransform_824B94F8(char* pThis)
+{
+    typedef char* (*PFnP)(char*);
+    typedef unsigned char (*PFnB)(char*);
+    typedef void (*PFnV)(char*);
+    char* p31 = pThis + 0x3630;
+    char* pMgr = (*(PFnP*)(*(char**)p31 + 0x4D8))(p31);
+    (*(PFnV*)(*(char**)pMgr + 0x4))(pMgr);
+    if (*(void**)(pThis + 0x38D4) != 0)
+        sub_8298B688(*(void**)(pThis + 0x38D4), pThis + 0x4218);
+    if ((*(PFnB*)(*(char**)p31 + 0x58C))(p31) != 0)
+        (*(PFnV*)(*(char**)p31 + 0x580))(p31);
+    (*(PFnV*)(*(char**)p31 + 0x5A4))(p31);
+    if ((*(PFnB*)(*(char**)p31 + 0x5B0))(p31) != 0)
+        (*(PFnV*)(*(char**)p31 + 0x5A0))(p31);
+    if (pThis[0x4220] == 0)
+    {
+        if ((unsigned char)pThis[0x35F3] != (unsigned char)pThis[0x35F2])
+            return;
+        if (pThis[0x3620] != 0)
+            return;
+    }
+    sub_8259ED40(*(int*)(pThis + 0x52C0));
+    int nEffect = g_an82D98FC8[(*(int*)(*(char**)(pThis + 0x36C8) + 0x228) == 2) ? 0x68 / 4 : 0x38 / 4];
+    char* pRes = (*(PFnP*)(*(char**)p31 + 0x150))(p31);
+    struct { int nKind; char* pObj; } parent;
+    parent.nKind = 2;
+    parent.pObj = p31;
+    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(nEffect, (const Fun_Runtime::Mtx*)pRes,
+        (VFX::ParticleEffectParentPtr*)&parent, 0, g_af83198300[0x98 / 4], true);
+    sub_82257E20(*(int*)(pThis + 0x37B4), 0xF, 0, (float)(unsigned char)pThis[0x35F2]);
+}
+
+// 824BB6B0: PROVISIONAL name; owner by address neighbourhood. Secondary object at this-0x3630.
+extern void sub_824C9A48(char* pThis);
+extern void sub_824C98A0(char* pThis, char* pA, char* pB, int nKind);
+void cTransformingCar_SyncSlots_824BB6B0(char* pThis)
+{
+    sub_824C9A48(pThis);
+    int nState = *(int*)(pThis + 0xBF8);
+    if (nState != 0 && nState != 4)
+    {
+        char* pPrim = pThis - 0x3630;
+        if ((*(unsigned char (**)(char*))(*(char**)pPrim + 0x34))(pPrim) != 0)
+        {
+            sub_824C98A0(pThis, pThis + 0x1BD4, pThis + 0x1C14, 10);
+            sub_824C98A0(pThis, pThis + 0x1BFC, pThis + 0x1C3C, 6);
+            sub_824C98A0(pThis, pThis + 0x1724, pThis + 0x1788, 4);
+            sub_824C98A0(pThis, pThis + 0x1734, pThis + 0x1798, 4);
+            sub_824C98A0(pThis, pThis + 0x1714, pThis + 0x1778, 4);
+        }
+    }
+}
+
+// 824BAE90: PROVISIONAL name; owner by address neighbourhood. Releases 5 pairs of effect instances.
+extern void sub_824E1E40(char* pThis);
+extern char g_Obj_82DE4448[];  // retail 82DE4448 (list head)
+extern float g_f82BADDD8;      // retail 82BADDD8
+static void TransformingCarReleaseEffect(char** ppSlot)
+{
+    char* p = *ppSlot;
+    if (p == 0)
+        return;
+    unsigned int nFlags = *(unsigned int*)(p + 0x90);
+    *(float*)(p + 0x78) = g_f82BADDD8;
+    *(unsigned int*)(p + 0x90) = nFlags | 0x10;
+    char* p2 = *ppSlot;
+    if (*(int*)(p2 + 0xA4) != 0)
+    {
+        char* pHead = *(char**)g_Obj_82DE4448;
+        char* pNode = p2 + 0x144;
+        *(char**)pNode = pHead;
+        if (pHead != 0)
+            *(char**)(pHead + 0x140) = pNode;
+        *(char**)(p2 + 0x140) = g_Obj_82DE4448;
+        *(char**)g_Obj_82DE4448 = p2;
+    }
+    char* p3 = *ppSlot;
+    int n = *(int*)(p3 + 0x8C) - 1;
+    *(int*)(p3 + 0x8C) = n;
+    if (n == 0)
+        sub_822052C8(p3, 1);
+    *ppSlot = 0;
+}
+void cTransformingCar_ReleaseEffects_824BAE90(char* pThis)
+{
+    sub_824E1E40(pThis);
+    char** pA = (char**)(pThis + 0x1BB0);
+    char** pB = (char**)(pThis + 0x1C94);
+    for (int n = 5; n != 0; --n)
+    {
+        TransformingCarReleaseEffect(pA);
+        TransformingCarReleaseEffect(pB);
+        pA += 2;
+        pB += 1;
+    }
+}
+
+// 824BC180: fills a {ptr, byte} pair; r4 is the secondary object (primary at -0x3630). PROVISIONAL name.
+char* cTransformingCar_GetBlockRef_824BC180(char* pOut, char* pThis)
+{
+    char* pPrim = pThis - 0x3630;
+    unsigned int nIdx = (*(unsigned char (**)(char*))(*(char**)pPrim + 0x14))(pPrim);
+    char cFlag = (*(char**)(pPrim + 0x14))[nIdx * 0x24 + 0xB8];
+    *(char**)pOut = *(char**)(pThis + 0x170);
+    pOut[4] = (cFlag != 0) ? 0x38 : 0x72;
+    return pOut;
+}
+
+// 824BBBB0: clears byte +0x84 on the 16 handles at +0x1BD4..+0x1C10. PROVISIONAL name.
+extern char* sub_824CAAA0(char* pThis);
+void cTransformingCar_ClearHandleFlags_824BBBB0(char* pThis)
+{
+    char* p = sub_824CAAA0(pThis);
+    for (int i = 0; i < 16; ++i)
+    {
+        char* pH = *(char**)(p + 0x1BD4 + i * 4);
+        if (pH != 0)
+            pH[0x84] = 0;
+    }
+}
+
+// retail 824BE1A8: sibling of 824B78E8 (same body shape) for the id at +0x53F0 - runs 824C5FD0 on the object, unlinks the
+// handler at +0x3648 from the id at +0x53F0, releases the id and returns the OK code. PROVISIONAL name.
+Fun_Runtime::RetVal cTransformingCar_Teardown_824BE1A8(char* pObj)
+{
+    sub_824C5FD0(pObj + 0x3630);
+    sub_827101E0(pObj + 0x3648, pObj + 0x53F0);
+    sub_82710028(pObj + 0x53F0);
+    return g_Ret83098208;
+}
+
+// retail 824BE218: same body as cTransformingCar_Slot5_824B7958 (secondary base at +0x3648), second vtable copy. PROVISIONAL name.
+void cTransformingCar_Slot5_824BE218(char* pThis, int* pMsg)
+{
+    sub_824C6FB8(pThis, pMsg);
+    if (*pMsg == *(int*)(pThis + 0x49C))
+    {
+        char aStr[0x20];
+        sub_8213BF98(aStr, (const char*)pMsg[1]);
+        if (*(unsigned char*)(pThis - 0x53) == 0)
+        {
+            char* pEntry = *(char**)(pThis + ((int)*(unsigned char*)(pThis - 0x58) - 0xD88) * 4);
+            if (pEntry != 0 && sub_82282AB0(aStr, pEntry + 0x330))
+            {
+                char* pBase = (pThis - 0x3648) != 0 ? pThis - 0x18 : 0;
+                sub_824AB558(pEntry + 0x360, pBase, *(int*)(pThis + 0x1454), 0, 0);
+            }
+        }
+        sub_8213BFF8(aStr, 1, 0);
+    }
+}
+
+// 824BE4C8: per-frame update for the cTruck-derived variant (calls cTruck::TickUpdate 824CD2A8); same shape as 824B7B00. PROVISIONAL name.
+extern void sub_824CD2A8(char* pThis, float fDt);
+extern void sub_824BE5A0(char* pThis, float fDt);
+void cTransformingCar_UpdateTruck_824BE4C8(char* pThis, float fDt)
+{
+    char* p30 = pThis - 0x3630;
+    sub_824CD2A8(pThis, fDt);
+    cTransformingCar_UpdateSlotTimers_824B6E98(p30, fDt);
+    char* pAnim = (*(char* (**)(char*))(*(char**)pThis + 0x150))(pThis);
+    float f31 = *(float*)(pThis - 0x38);
+    if ((unsigned char)pThis[-0x10] == 1)
+        f31 = g_af82C626B0[5] - f31;
+    char* pRes = (*(char* (**)(char*))(*(char**)pThis + 0x13C))(pThis);
+    sub_8254C568(pRes, 0, pAnim, 0, pRes, 0.0f, f31);
+    sub_8259EAD8(*(int*)(pThis + 0x1EAC));
+    if ((*(unsigned char (**)(char*))(*(char**)p30 + 0x14))(p30) == 4)
+        sub_824BE5A0(p30, fDt);
+}
+
+// 824BEAB0: variant of FinishTransform_824B94F8 (unconditional effect, effect slot 0x50, state at +0x54DC). PROVISIONAL name.
+void cTransformingCar_FinishTransform_824BEAB0(char* pThis)
+{
+    typedef char* (*PFnP)(char*);
+    typedef unsigned char (*PFnB)(char*);
+    typedef void (*PFnV)(char*);
+    char* p31 = pThis + 0x3630;
+    char* pMgr = (*(PFnP*)(*(char**)p31 + 0x4D8))(p31);
+    (*(PFnV*)(*(char**)pMgr + 0x4))(pMgr);
+    if (*(void**)(pThis + 0x38D4) != 0)
+        sub_8298B688(*(void**)(pThis + 0x38D4), pThis + 0x4218);
+    if ((*(PFnB*)(*(char**)p31 + 0x58C))(p31) != 0)
+        (*(PFnV*)(*(char**)p31 + 0x580))(p31);
+    (*(PFnV*)(*(char**)p31 + 0x5A4))(p31);
+    if ((*(PFnB*)(*(char**)p31 + 0x5B0))(p31) != 0)
+        (*(PFnV*)(*(char**)p31 + 0x5A0))(p31);
+    if ((unsigned char)pThis[0x35F3] == (unsigned char)pThis[0x35F2])
+    {
+        sub_8259ED40(*(int*)(pThis + 0x54DC));
+        char* pRes = (*(PFnP*)(*(char**)p31 + 0x150))(p31);
+        struct { int nKind; char* pObj; } parent;
+        parent.nKind = 2;
+        parent.pObj = p31;
+        VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(g_an82D98FC8[0x50 / 4], (const Fun_Runtime::Mtx*)pRes,
+            (VFX::ParticleEffectParentPtr*)&parent, 0, g_af83198300[0x98 / 4], true);
+        sub_82257E20(*(int*)(pThis + 0x37B4), 0xF, 0, (float)(unsigned char)pThis[0x35F2]);
+    }
+}
+
+// 824BE8C8: variant of UpdateHud_824B92E8 (fixed effect slot 0xF, state at +0x54DC). PROVISIONAL name.
+void cTransformingCar_UpdateHud_824BE8C8(char* pThis)
+{
+    typedef char* (*PFnP)(char*);
+    typedef unsigned char (*PFnB)(char*);
+    typedef void (*PFnV)(char*);
+    char* p30 = pThis + 0x3630;
+    if ((*(PFnB*)(*(char**)p30 + 0x58C))(p30) != 0)
+        (*(PFnV*)(*(char**)p30 + 0x580))(p30);
+    (*(PFnV*)(*(char**)p30 + 0x5A4))(p30);
+    if ((*(PFnB*)(*(char**)p30 + 0x5B0))(p30) != 0)
+        (*(PFnV*)(*(char**)p30 + 0x5A0))(p30);
+    if (pThis[0x36EB] & 2)
+    {
+        char* pRes = (*(PFnP*)(*(char**)p30 + 0x150))(p30);
+        unsigned char nFlag = (unsigned char)pThis[0x3620];
+        unsigned int nMode = (unsigned char)pThis[0x35F4];
+        float f1 = g_f820722DC;
+        float f2 = g_f820722DC;
+        if (nFlag == 0)
+        {
+            switch (nMode)
+            {
+            case 1: f1 = 0.1f; f2 = 0.5f; break;
+            case 2: f1 = 0.15f; f2 = 0.6f; break;
+            case 3: f1 = 0.2f; f2 = 0.8f; break;
+            case 4: f1 = 0.4f; f2 = 1.0f; break;
+            }
+        }
+        else
+        {
+            switch (nMode)
+            {
+            case 0: f1 = 0.1f; f2 = 0.2f; break;
+            case 1: f1 = 0.1f; f2 = 0.3f; break;
+            case 2: f1 = 0.1f; f2 = 0.4f; break;
+            case 3: f1 = 0.2f; f2 = 0.5f; break;
+            }
+        }
+        unsigned char nSame = ((unsigned char)pThis[0x35F2] - nMode) == 0;
+        sub_8259E968(*(int*)(pThis + 0x54DC), g_an82D98FC8[0x3C / 4], pRes, p30, nFlag, nSame, f1, f2);
+    }
+    sub_8236ABF8(pThis + 0x3ABC);
+}
+
+// 824BDFA0: second copy of InitBlocks_824B7720 (identical body, other vtable). PROVISIONAL name.
+void cTransformingCar_InitBlocks_824BDFA0(int* pRet, char* pObj, char* pCfg)
+{
+    cTransformingCar_InitBlocks_824B7720(pRet, pObj, pCfg);
+}
+
+// 824BFC28: like ClearHandleFlags_824BBBB0 but for the 16 handles at +0x1DF0..+0x1E2C. PROVISIONAL name.
+void cTransformingCar_ClearHandleFlags_824BFC28(char* pThis)
+{
+    char* p = sub_824CAAA0(pThis);
+    for (int i = 0; i < 16; ++i)
+    {
+        char* pH = *(char**)(p + 0x1DF0 + i * 4);
+        if (pH != 0)
+            pH[0x84] = 0;
+    }
+}
+
+// 824BFF98: scans the 10 + 6 handles at +0x1DF0 / +0x1E18 (vslot 0x5B4 filter), notes whether any has a positive value
+// at entry+0x30, then releases the slots at +0x17B8 / +0x17B4 when no handle qualified. PROVISIONAL name.
+extern void sub_8259FE18(void* pSlot);
+void cTransformingCar_ReleaseUnusedSlots_824BFF98(char* pThis)
+{
+    typedef unsigned char (*PFnFilter)(char*, char*, int, unsigned char);
+    unsigned char bPos = 0;
+    unsigned char bNeg = 0;
+    float fZero = g_f820722DC;
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        char* pArr = pThis + (pass == 0 ? 0x1DF0 : 0x1E18);
+        int nCount = (pass == 0) ? 10 : 6;
+        for (int i = 0; i < nCount; ++i)
+        {
+            char* pH = *(char**)(pArr + i * 4);
+            if ((*(PFnFilter*)(*(char**)pThis + 0x5B4))(pThis, pH, pass, (unsigned char)i) != 0 && pH != 0)
+            {
+                char* pBase = *(char**)(pH + 0x1C) + g_n82DE2708 * 0x340;
+                unsigned int nIdx = (unsigned int)((unsigned char)pH[0x20] - (unsigned char)pBase[0x330]);
+                char* pEntry;
+                if (nIdx < (unsigned int)(unsigned char)(pBase + 0x10)[0x321])
+                    pEntry = *(char**)(pBase + 0x10 + (nIdx + 0x38) * 4);
+                else
+                    pEntry = 0;
+                float fVal = *(float*)(pEntry + 0x30);
+                if (fVal > fZero)
+                    bPos = 1;
+                else
+                    bNeg = 1;
+            }
+        }
+    }
+    if (*(int*)(pThis + 0x17B8) != 0 && bPos == 0)
+        sub_8259FE18(pThis + 0x17B8);
+    if (*(int*)(pThis + 0x17B4) != 0 && bNeg == 0)
+        sub_8259FE18(pThis + 0x17B4);
+}
+
+// 824BFD50: same scan as ReleaseUnusedSlots_824BFF98, then claims an entry of the 0x400-entry pool at 830D3D30 (stride 0xE0,
+// count at 830D3D20, back-pointer table at 830D3D90) for +0x17B8 (positive) / +0x17B4 (non-positive). PROVISIONAL name.
+void cTransformingCar_ClaimSlots_824BFD50(char* pThis)
+{
+    typedef unsigned char (*PFnFilter)(char*, char*, int, unsigned char);
+    unsigned char bPos = 0;
+    unsigned char bNeg = 0;
+    float fZero = g_f820722DC;
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        char* pArr = pThis + (pass == 0 ? 0x1DF0 : 0x1E18);
+        int nCount = (pass == 0) ? 10 : 6;
+        for (int i = 0; i < nCount; ++i)
+        {
+            char* pH = *(char**)(pArr + i * 4);
+            if ((*(PFnFilter*)(*(char**)pThis + 0x5B4))(pThis, pH, pass, (unsigned char)i) != 0 && pH != 0)
+            {
+                char* pBase = *(char**)(pH + 0x1C) + g_n82DE2708 * 0x340;
+                unsigned int nIdx = (unsigned int)((unsigned char)pH[0x20] - (unsigned char)pBase[0x330]);
+                char* pEntry;
+                if (nIdx < (unsigned int)(unsigned char)(pBase + 0x10)[0x321])
+                    pEntry = *(char**)(pBase + 0x10 + (nIdx + 0x38) * 4);
+                else
+                    pEntry = 0;
+                float fVal = *(float*)(pEntry + 0x30);
+                if (fVal > fZero)
+                    bPos = 1;
+                else
+                    bNeg = 1;
+            }
+        }
+    }
+    int* pCount = (int*)0x830D3D20;
+    if (bPos != 0 && *pCount != 0x400)
+    {
+        *(int*)(pThis + 0x17B8) = 0x830D3D30 + *pCount * 0xE0;
+        *(char**)(0x830D3D90 + *pCount * 0xE0) = pThis + 0x17B8;
+        *pCount = *pCount + 1;
+    }
+    if (bNeg != 0 && *pCount != 0x400)
+    {
+        *(int*)(pThis + 0x17B4) = 0x830D3D30 + *pCount * 0xE0;
+        *(char**)(0x830D3D90 + *pCount * 0xE0) = pThis + 0x17B4;
+        *pCount = *pCount + 1;
+    }
+}
+
+// 824BBF20: ReleaseUnusedSlots_824BFF98 variant for the handle arrays at +0x1BD4 (10) / +0x1BFC (6). PROVISIONAL name.
+void cTransformingCar_ReleaseUnusedSlots_824BBF20(char* pThis)
+{
+    typedef unsigned char (*PFnFilter)(char*, char*, int, unsigned char);
+    unsigned char bPos = 0;
+    unsigned char bNeg = 0;
+    float fZero = g_f820722DC;
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        char* pArr = pThis + (pass == 0 ? 0x1BD4 : 0x1BFC);
+        int nCount = (pass == 0) ? 10 : 6;
+        for (int i = 0; i < nCount; ++i)
+        {
+            char* pH = *(char**)(pArr + i * 4);
+            if ((*(PFnFilter*)(*(char**)pThis + 0x5B4))(pThis, pH, pass, (unsigned char)i) != 0 && pH != 0)
+            {
+                char* pBase = *(char**)(pH + 0x1C) + g_n82DE2708 * 0x340;
+                unsigned int nIdx = (unsigned int)((unsigned char)pH[0x20] - (unsigned char)pBase[0x330]);
+                char* pEntry;
+                if (nIdx < (unsigned int)(unsigned char)(pBase + 0x10)[0x321])
+                    pEntry = *(char**)(pBase + 0x10 + (nIdx + 0x38) * 4);
+                else
+                    pEntry = 0;
+                float fVal = *(float*)(pEntry + 0x30);
+                if (fVal > fZero)
+                    bPos = 1;
+                else
+                    bNeg = 1;
+            }
+        }
+    }
+    if (*(int*)(pThis + 0x17B8) != 0 && bPos == 0)
+        sub_8259FE18(pThis + 0x17B8);
+    if (*(int*)(pThis + 0x17B4) != 0 && bNeg == 0)
+        sub_8259FE18(pThis + 0x17B4);
+}
+
+// 824BBCD8: ClaimSlots_824BFD50 variant for the handle arrays at +0x1BD4 (10) / +0x1BFC (6). PROVISIONAL name.
+void cTransformingCar_ClaimSlots_824BBCD8(char* pThis)
+{
+    typedef unsigned char (*PFnFilter)(char*, char*, int, unsigned char);
+    unsigned char bPos = 0;
+    unsigned char bNeg = 0;
+    float fZero = g_f820722DC;
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        char* pArr = pThis + (pass == 0 ? 0x1BD4 : 0x1BFC);
+        int nCount = (pass == 0) ? 10 : 6;
+        for (int i = 0; i < nCount; ++i)
+        {
+            char* pH = *(char**)(pArr + i * 4);
+            if ((*(PFnFilter*)(*(char**)pThis + 0x5B4))(pThis, pH, pass, (unsigned char)i) != 0 && pH != 0)
+            {
+                char* pBase = *(char**)(pH + 0x1C) + g_n82DE2708 * 0x340;
+                unsigned int nIdx = (unsigned int)((unsigned char)pH[0x20] - (unsigned char)pBase[0x330]);
+                char* pEntry;
+                if (nIdx < (unsigned int)(unsigned char)(pBase + 0x10)[0x321])
+                    pEntry = *(char**)(pBase + 0x10 + (nIdx + 0x38) * 4);
+                else
+                    pEntry = 0;
+                float fVal = *(float*)(pEntry + 0x30);
+                if (fVal > fZero)
+                    bPos = 1;
+                else
+                    bNeg = 1;
+            }
+        }
+    }
+    int* pCount = (int*)0x830D3D20;
+    if (bPos != 0 && *pCount != 0x400)
+    {
+        *(int*)(pThis + 0x17B8) = 0x830D3D30 + *pCount * 0xE0;
+        *(char**)(0x830D3D90 + *pCount * 0xE0) = pThis + 0x17B8;
+        *pCount = *pCount + 1;
+    }
+    if (bNeg != 0 && *pCount != 0x400)
+    {
+        *(int*)(pThis + 0x17B4) = 0x830D3D30 + *pCount * 0xE0;
+        *(char**)(0x830D3D90 + *pCount * 0xE0) = pThis + 0x17B4;
+        *pCount = *pCount + 1;
+    }
+}
+
+// 824BB950: for the 10 + 6 handles at +0x1BD4 / +0x1BFC (vslot 0x5B4 filter) transforms the entry vector at +0x30 by the 4x4
+// at its owner's row block (+0x10), subtracts pPos+0x10 and, when the squared distance is < 0.12, flags the handle (+0x84)
+// and hands its light back (SetMode(0)). Then runs 824C9E08. VMX rewritten as scalar math. PROVISIONAL name.
+extern void sub_824C9E08(char* pThis, char* pArg);
+void cTransformingCar_ProximityLights_824BB950(char* pThis, char* pPos)
+{
+    typedef unsigned char (*PFnFilter)(char*, char*, int, unsigned char);
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        char* pArr = pThis + (pass == 0 ? 0x1BD4 : 0x1BFC);
+        int nCount = (pass == 0) ? 10 : 6;
+        for (int i = 0; i < nCount; ++i)
+        {
+            char* pH = *(char**)(pArr + i * 4);
+            if ((*(PFnFilter*)(*(char**)pThis + 0x5B4))(pThis, pH, pass, (unsigned char)i) != 0 && pH != 0)
+            {
+                char* pBase = *(char**)(pH + 0x1C) + g_n82DE2708 * 0x340;
+                unsigned int nIdx = (unsigned int)((unsigned char)pH[0x20] - (unsigned char)pBase[0x330]);
+                char* pM = pBase + 0x10;
+                char* pEntry;
+                if (nIdx < (unsigned int)(unsigned char)pM[0x321])
+                    pEntry = *(char**)(pM + (nIdx + 0x38) * 4);
+                else
+                    pEntry = 0;
+                float* v = (float*)(pEntry + 0x30);
+                float* r0 = (float*)pM;
+                float* r1 = (float*)(pM + 0x10);
+                float* r2 = (float*)(pM + 0x20);
+                float* r3 = (float*)(pM + 0x30);
+                float* pP = (float*)(pPos + 0x10);
+                float dx = v[0] * r0[0] + r3[0];
+                float dy = v[0] * r0[1] + r3[1];
+                float dz = v[0] * r0[2] + r3[2];
+                dx = v[1] * r1[0] + dx;
+                dy = v[1] * r1[1] + dy;
+                dz = v[1] * r1[2] + dz;
+                dx = v[2] * r2[0] + dx - pP[0];
+                dy = v[2] * r2[1] + dy - pP[1];
+                dz = v[2] * r2[2] + dz - pP[2];
+                float fDistSq = dx * dx + dy * dy + dz * dz;
+                if (fDistSq < 0.12f)
+                {
+                    pH[0x84] = 1;
+                    ((cGlobalLight*)pH)->SetMode(0);
+                }
+            }
+        }
+    }
+    sub_824C9E08(pThis, pPos);
+}
+
+// 824BB410: refreshes the handle arrays (824C97E0, 2x 824C9608), then for the two 6-entry byte-pair tables at +0x1C6C / +0x1C54
+// looks the (a+b) byte up in the owner's table (+0x320), falls back to the default at 82C430D8 and, when the entry is in range,
+// clears entry+0x58, sets entry+0x5D bit 4 and the owner flag 0x200000 at +0x6B8. PROVISIONAL name.
+extern void sub_824C97E0(char* pThis);
+extern void sub_824C9608(char* pThis, char* pArr, char* pArr2, int nCount);
+static void TransformingCarMarkEntry(char* pThis, char* pPair, char* pDefault, int bSetMask)
+{
+    char* pOwner = *(char**)(pThis + 0x170);
+    int nRow = g_n82DE2708 * 0x340;
+    unsigned int nSum = (unsigned char)(pPair[-1] + pPair[0]);
+    char* pTab = *(char**)(pOwner + nRow + 0x320);
+    unsigned int nVal;
+    if (nSum >= *(unsigned int*)(pTab + 0x2C))
+        nVal = 0xFF;
+    else
+        nVal = (unsigned char)(*(char**)(pTab + 0x34))[nSum];
+    unsigned int nIdx;
+    if (nVal < 0xFF)
+        nIdx = nVal;
+    else
+    {
+        pOwner = *(char**)pDefault;
+        nIdx = (unsigned char)pDefault[4];
+    }
+    unsigned char bHit;
+    if (pOwner == 0)
+        bHit = 0;
+    else
+    {
+        char* pBase = pOwner + nRow;
+        unsigned int nLo = (unsigned char)pBase[0x330];
+        if (nIdx < nLo)
+            bHit = 0;
+        else
+        {
+            bHit = 0;
+            if ((int)(nIdx - nLo) < (int)(unsigned char)pBase[0x331])
+                bHit = 1;
+        }
+    }
+    if (bHit != 0)
+    {
+        char* pBase = pOwner + nRow;
+        unsigned int nSub = nIdx - (unsigned char)pBase[0x330];
+        char* pM = pBase + 0x10;
+        char* pEntry;
+        if (nSub < (unsigned int)(unsigned char)pM[0x321])
+            pEntry = *(char**)(pM + (nSub + 0x38) * 4);
+        else
+            pEntry = 0;
+        if (bSetMask != 0)
+            *(unsigned int*)(pEntry + 0x58) |= 0xFF000000;
+        else
+            pEntry[0x58] = 0;
+        pEntry[0x5D] |= 0x10;
+        *(unsigned int*)(pOwner + 0x6B8) |= 0x200000;
+    }
+}
+void cTransformingCar_RefreshEntries_824BB410(char* pThis)
+{
+    char* pDefault = (char*)0x82C430D8;
+    sub_824C97E0(pThis);
+    sub_824C9608(pThis, pThis + 0x1BD4, pThis + 0x1C14, 10);
+    sub_824C9608(pThis, pThis + 0x1BFC, pThis + 0x1C3C, 6);
+    for (int i = 0; i < 6; ++i)
+        TransformingCarMarkEntry(pThis, pThis + 0x1C6D + i * 4, pDefault, 0);
+    for (int i = 0; i < 6; ++i)
+        TransformingCarMarkEntry(pThis, pThis + 0x1C55 + i * 4, pDefault, 0);
+}
+
+// 824BB160: RefreshEntries_824BB410 variant (824C9550 + 2x 824C93B8 refresh; marks entries with +0x58 |= 0xFF000000). PROVISIONAL name.
+extern void sub_824C9550(char* pThis);
+extern void sub_824C93B8(char* pThis, char* pArr, char* pArr2, int nCount, int nFlag);
+void cTransformingCar_RefreshEntries_824BB160(char* pThis)
+{
+    char* pDefault = (char*)0x82C430D8;
+    sub_824C9550(pThis);
+    sub_824C93B8(pThis, pThis + 0x1BD4, pThis + 0x1C14, 10, 0);
+    sub_824C93B8(pThis, pThis + 0x1BFC, pThis + 0x1C3C, 6, 1);
+    for (int i = 0; i < 6; ++i)
+        TransformingCarMarkEntry(pThis, pThis + 0x1C6D + i * 4, pDefault, 1);
+    for (int i = 0; i < 6; ++i)
+        TransformingCarMarkEntry(pThis, pThis + 0x1C55 + i * 4, pDefault, 1);
+}
+
+// 824BE5A0: cTruck-variant per-frame helper (called from UpdateTruck_824BE4C8 when state == 4). While a player is driving
+// (target at +0x4270) and the config flag (cfg+0x470) is set, tracks the "boost" state byte at +0x5500 / timer at +0x54FC via
+// vslots 0x10/0x18 on the player's interface; while it is set, applies an impulse along +0x3760 scaled by
+// (speed limit * 0.44704 - dot(+0x3760, velocity)) / cfg+0x46C through cDynamicBody_Unknown824899A8. VMX rewritten as scalar
+// math. PROVISIONAL name.
+extern bool sub_824CB2C0(void* pThis);
+extern char* sub_824F78A8(char* pPlayer);
+extern int g_n830A33AC;
+extern int g_n82D94D18;
+extern void cDynamicBody_Unknown824899A8(void* pThis, int nArg, const float* pVec);
+void cTransformingCar_UpdateBoost_824BE5A0(char* pThis, float fDt)
+{
+    typedef unsigned char (*PFnB)(char*);
+    typedef char* (*PFnPI)(char*, int);
+    typedef float (*PFnF)(char*);
+    char* pCfg = *(char**)(pThis + 0x36C8);
+    if ((unsigned char)pCfg[0x470] == 0)
+        return;
+    char* p29 = pThis + 0x3630;
+    if (sub_824CB2C0(p29))
+        return;
+    if ((*(PFnB*)(*(char**)p29 + 0xC4))(p29) == 0)
+        return;
+    char* pLink = *(char**)(*(char**)(pThis + 0x4270) + 0xBC);
+    if (pLink == 0)
+        return;
+    if (pLink - 0x20 == 0)
+        return;
+    pLink = *(char**)(*(char**)(pThis + 0x4270) + 0xBC);
+    char* pIface = ((pLink - 0x20) != 0 ? pLink - 0x20 : 0) + 0x34;
+    if ((*(unsigned char (**)(char*, int))(*(char**)pIface + 4))(pIface, g_n830A33AC) == 0)
+        return;
+    pLink = *(char**)(*(char**)(pThis + 0x4270) + 0xBC);
+    if (pLink == 0)
+        return;
+    char* pPlayer = pLink - 0x20;
+    if (pPlayer == 0)
+        return;
+    char* pState = sub_824F78A8(pPlayer);
+    if (pState == 0)
+        return;
+    char* pOwnerLink = *(char**)(pPlayer + 0x124);
+    char* pOwner = pOwnerLink != 0 ? pOwnerLink - 0x20 : 0;
+    if ((*(PFnB*)(*(char**)pOwner + 0xC4))(pOwner) == 0)
+        return;
+    char* pObj = (*(PFnPI*)(*(char**)pState + 4))(pState, g_n82D94D18);
+    float fZero = 0.0f;
+    if ((unsigned char)pThis[0x5500] != 0)
+    {
+        *(float*)(pThis + 0x54FC) = *(float*)(pThis + 0x54FC) + fDt;
+        unsigned char b = (*(PFnB*)(*(char**)pObj + 0x10))(pObj);
+        pThis[0x5500] = (char)b;
+        if (b == 0)
+            sub_82257E20(*(int*)(pThis + 0x37B4), 0x1B, 0, fZero);
+    }
+    else
+    {
+        unsigned char b = (*(PFnB*)(*(char**)pObj + 0x18))(pObj);
+        pThis[0x5500] = (char)b;
+        if (b != 0)
+            *(float*)(pThis + 0x54FC) = fZero;
+    }
+    if ((unsigned char)pThis[0x5500] == 0)
+        return;
+    float aDir[4];
+    memcpy(aDir, pThis + 0x3760, 16);
+    float* pVel = (*(float* (**)(char*))(*(char**)p29 + 0xBC))(p29);
+    float fDot = pVel[0] * aDir[0] + pVel[1] * aDir[1] + pVel[2] * aDir[2];
+    float fSpeed = (*(PFnF*)(*(char**)p29 + 0x4A8))(p29);
+    float fScale = (fSpeed * 0.44704f - fDot) / *(float*)(pCfg + 0x46C);
+    memcpy(aDir, pThis + 0x3760, 16);
+    float fMass = (*(PFnF*)(*(char**)p29 + 0x16C))(p29);
+    float fK = fMass * fScale;
+    float aImp[4];
+    aImp[0] = aDir[0] * fK;
+    aImp[1] = aDir[1] * fK;
+    aImp[2] = aDir[2] * fK;
+    aImp[3] = aDir[3] * fK;
+    cDynamicBody_Unknown824899A8(p29, 0, aImp);
+    sub_82257E20(*(int*)(pThis + 0x37B4), 0x1A, 0, fZero);
+}
+
+// 824B9D18: resolves the body lookup for the key pair at +0x51DC[nSlot*8], builds its 4x4 (entry rows combined with the
+// owner's matrix at +0x10, rows 0..2 scaled by 5.0), pre-rotates it by -90 degrees about X and spawns particle effect 3 into
+// the instance slot at +(nSlot + 0x14B1)*4. VMX rewritten as scalar math. PROVISIONAL name.
+struct sBodyLookupResult_82483FF8
+{
+    int nValue;
+    unsigned char nKey;
+};
+extern sBodyLookupResult_82483FF8* cDynamicBody_Lookup_82483FF8(sBodyLookupResult_82483FF8* pOut, void* pThis, int a, int b);
+void cTransformingCar_SpawnSlotEffect_824B9D18(char* pThis, unsigned char nSlot)
+{
+    sBodyLookupResult_82483FF8 r;
+    int nRow = g_n82DE2708 * 0x340;
+    sBodyLookupResult_82483FF8* pR = cDynamicBody_Lookup_82483FF8(&r, pThis + 0x3630,
+        (unsigned char)pThis[0x51DC + nSlot * 8], (unsigned char)pThis[0x51DD + nSlot * 8]);
+    char* pB0 = (char*)pR->nValue + nRow;
+    unsigned int nSub = (unsigned int)((unsigned char)pR->nKey - (unsigned char)pB0[0x330]);
+    char* pTab = pB0 + 0x10;
+    char* pEntry;
+    if (nSub < (unsigned int)(unsigned char)pTab[0x321])
+        pEntry = *(char**)(pTab + (nSub + 0x38) * 4);
+    else
+        pEntry = 0;
+    char* pB1 = (char*)pR->nValue + nRow + 0x10;
+    float* pM = (float*)pB1;
+    float* pE = (float*)pEntry;
+    float aMtx[16];
+    for (int i = 0; i < 4; ++i)
+    {
+        float* e = pE + i * 4;
+        for (int j = 0; j < 4; ++j)
+        {
+            float f = e[0] * pM[j] + (i == 3 ? pM[12 + j] : 0.0f);
+            f = e[1] * pM[4 + j] + f;
+            f = e[2] * pM[8 + j] + f;
+            aMtx[i * 4 + j] = f;
+        }
+    }
+    for (int i = 0; i < 12; ++i)
+        aMtx[i] = aMtx[i] * 5.0f;
+    float aAxis[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+    ((Fun_Runtime::Mtx*)aMtx)->RotatePre(*(Fun_Runtime::Vec3*)aAxis, -90.0f);
+    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(g_an82D98FC8[0xC / 4], (const Fun_Runtime::Mtx*)aMtx,
+        0, (VFX::cParticleEffectInstance**)(pThis + (nSlot + 0x14B1) * 4), g_af83198300[0x88 / 4], false);
+}
+
+// 824BD680: contact handler (secondary base at this+0x3630; pA/pB are the two bodies, pCol the contact). When this object is one
+// of the bodies and the other side's type (vslot 8) is 6, scales the direction to this object's position by
+// other-mass * slot[0xAC] * contact[0x18] and, if it points against +0x130, pushes it through vslot 0x194 of this body; then
+// vslot 0x2D0(1). VMX rewritten as scalar math. PROVISIONAL name.
+static void TransformingCarContactPush(char* pThis, char* pTarget, char* pOther, char* pCol)
+{
+    typedef char* (*PFnIdx)(char*);
+    typedef float (*PFnF)(char*);
+    typedef float* (*PFnPos)(char*);
+    typedef void (*PFnPush)(char*, float*, float*);
+    typedef void (*PFnV1)(char*, int);
+    char* p30 = pThis - 0x3630;
+    unsigned int nIdx = (unsigned char)(*(PFnIdx*)(*(char**)p30 + 0x14))(p30);
+    char* pEntry = *(char**)(pThis - 0x361C) + nIdx * 0x24;
+    float fScale = (*(PFnF*)(*(char**)pOther + 0x16C))(pOther) * *(float*)(pEntry + 0xAC) * *(float*)(pCol + 0x18);
+    float* pDir = *(float**)(pCol + 0x10);
+    float aZero3[4];
+    aZero3[0] = pDir[0];
+    aZero3[1] = pDir[1];
+    aZero3[2] = pDir[2];
+    float* pPos = (*(PFnPos*)(*(char**)pThis + 0xBC))(pThis);
+    float aPos[4];
+    aPos[0] = pPos[0];
+    aPos[1] = pPos[1];
+    aPos[2] = pPos[2];
+    aPos[3] = 1.0f;
+    float fLenSq = aPos[0] * aPos[0] + aPos[1] * aPos[1] + aPos[2] * aPos[2];
+    float aNf[4];
+    if (fLenSq == 0.0f)
+    {
+        aNf[0] = 0.0f; aNf[1] = 0.0f; aNf[2] = 0.0f; aNf[3] = 0.0f;
+    }
+    else
+    {
+        float fInv = 1.0f / sqrtf(fLenSq);
+        aNf[0] = aPos[0] * fInv * fScale;
+        aNf[1] = aPos[1] * fInv * fScale;
+        aNf[2] = aPos[2] * fInv * fScale;
+        aNf[3] = aPos[3] * fInv * fScale;
+    }
+    float* pFwd = (float*)(pThis + 0x130);
+    float fDot = aNf[0] * pFwd[0] + aNf[1] * pFwd[1] + aNf[2] * pFwd[2];
+    if (!(fDot >= g_f820722DC))
+        (*(PFnPush*)(*(char**)pTarget + 0x194))(pTarget, aNf, aZero3);
+    (*(PFnV1*)(*(char**)pTarget + 0x2D0))(pTarget, 1);
+}
+int cTransformingCar_ContactHandler_824BD680(char* pThis, char* pA, char* pB, char* pCol)
+{
+    typedef char* (*PFnIdx)(char*);
+    typedef int (*PFnType)(char*);
+    char* p30 = pThis - 0x3630;
+    unsigned int nIdx = (unsigned char)(*(PFnIdx*)(*(char**)p30 + 0x14))(p30);
+    if (*(unsigned char*)(*(char**)(p30 + 0x14) + nIdx * 0x24 + 0xB8) == 0)
+        return 0;
+    if (*(float*)(pCol + 0x18) > g_f820722DC)
+        return 0;
+    char* pSelf = (p30 != 0) ? pThis : 0;
+    if (pSelf == pB)
+    {
+        char* pObj = **(char***)(pCol + 4);
+        if ((*(PFnType*)(*(char**)pObj + 8))(pObj) == 6)
+            TransformingCarContactPush(pThis, pB, pA, pCol);
+    }
+    else
+    {
+        char* pSelf2 = (p30 != 0) ? pThis : 0;
+        if (pSelf2 == pA)
+        {
+            char* pObj = **(char***)pCol;
+            if ((*(PFnType*)(*(char**)pObj + 8))(pObj) == 6)
+                TransformingCarContactPush(pThis, pA, pB, pCol);
+        }
+    }
+    return 0;
+}
+
+// 824BC260: builds the four box corners from the slot's extents (+0x98 block), transforms them with the matrix from vslot 0x294,
+// takes the axis-aligned bounds and hands (centre, half-extent, vslot 0x1A0 result, 0x2178F857, 0) to 82492A58. PROVISIONAL name.
+extern void sub_829A23B8(float* pOut, void* pXform, const float* pIn);
+extern void sub_82492A58(float* pCentre, float* pHalf, char* pObj, unsigned int nId, int nFlag);
+static float TcMin4(float a, float b, float c, float d)
+{
+    float f = a;
+    if (b < f) f = b;
+    if (c < f) f = c;
+    if (d < f) f = d;
+    return f;
+}
+static float TcMax4(float a, float b, float c, float d)
+{
+    float f = a;
+    if (b > f) f = b;
+    if (c > f) f = c;
+    if (d > f) f = d;
+    return f;
+}
+void cTransformingCar_BuildBounds_824BC260(char* pThis)
+{
+    typedef char* (*PFnIdx)(char*);
+    typedef void* (*PFnMtx)(char*);
+    typedef char* (*PFnObj)(char*);
+    unsigned int nIdx = (unsigned char)(*(PFnIdx*)(*(char**)pThis + 0x14))(pThis);
+    float* s = (float*)(*(char**)(pThis + 0x14) + nIdx * 0x24 + 0x98);
+    char* p31 = pThis + 0x3630;
+    float fW = 1.0f;  // ORIGINAL: w lanes come from constant 8207047C+0x1E60
+    float aP[4][4];
+    aP[0][0] = -s[4]; aP[0][1] = s[2]; aP[0][2] = s[0]; aP[0][3] = fW;
+    aP[1][0] = -s[4]; aP[1][1] = s[3]; aP[1][2] = s[1]; aP[1][3] = fW;
+    aP[2][0] = s[4];  aP[2][1] = s[3]; aP[2][2] = s[1]; aP[2][3] = fW;
+    aP[3][0] = s[4];  aP[3][1] = s[2]; aP[3][2] = s[0]; aP[3][3] = fW;
+    for (int i = 0; i < 4; ++i)
+        sub_829A23B8(aP[i], (*(PFnMtx*)(*(char**)p31 + 0x294))(p31), aP[i]);
+    float aMin[3];
+    float aMax[3];
+    for (int k = 0; k < 3; ++k)
+    {
+        aMin[k] = TcMin4(aP[0][k], aP[1][k], aP[2][k], aP[3][k]);
+        aMax[k] = TcMax4(aP[0][k], aP[1][k], aP[2][k], aP[3][k]);
+    }
+    float fHalf = 0.5f;
+    float aHalf[4];
+    float aCentre[4];
+    for (int k = 0; k < 3; ++k)
+    {
+        aHalf[k] = (aMax[k] - aMin[k]) * fHalf;
+        aCentre[k] = aMin[k] + aHalf[k];
+    }
+    sub_82492A58(aCentre, aHalf, (*(PFnObj*)(*(char**)p31 + 0x1A0))(p31), 0x2178F857, 0);
+}
+
+extern void sub_8294EB50(void* pVec, int nGrow);
+extern char* sub_829573E8(char* pMem, char** pData, int nCount);
+extern void sub_829571F8(char* pList, int nIdx, unsigned nVal);
+extern void sub_82987E48(char* pDesc);
+extern float g_f820EDD70;
+extern int g_n82DE3EEC;
+static const unsigned g_nTcVtbl82097890 = 0x82097890;
+static const unsigned g_nTcVtbl82D0064C = 0x82D0064C;
+
+static void TcReleaseRef(char* p)
+{
+    if (*(unsigned short*)(p + 4) != 0)
+    {
+        short n = (short)(*(short*)(p + 6) - 1);
+        *(short*)(p + 6) = n;
+        if (n == 0)
+            (*(void(**)(char*, int))**(char***)p)(p, 1);
+    }
+}
+
+static char* TcNewTriangle(char* pHdr, float* pA, float* pB, float* pC)
+{
+    char* pTri = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0x40, 0x24);
+    *(unsigned*)pTri = g_nTcVtbl82097890;
+    *(short*)(pTri + 4) = 0x40;
+    *(short*)(pTri + 6) = 1;
+    *(int*)(pTri + 8) = 0;
+    *(float*)(pTri + 0xC) = g_f82BA1CCC;
+    memcpy(pTri + 0x10, pA, 0x10);
+    memcpy(pTri + 0x20, pB, 0x10);
+    memcpy(pTri + 0x30, pC, 0x10);
+    return pTri;
+}
+
+// retail 824BC7C8 - PROVISIONAL name: rebuilds the body entity (this+0x1BA0) as a two-triangle collision quad from the active slot's extents.
+// 'this' is the secondary object at primary+0x3630.
+void cTransformingCar_RebuildQuadEntity_824BC7C8(char* pThis)
+{
+    struct { char** pData; int nCount; unsigned nCap; } vec;
+    char sRemove[0x20];
+    float aA[4]; float aB[4]; float aC[4]; float aD[4];
+    char aDesc[0x160];
+    char* pPrim;
+    char* pTriA;
+    char* pTriB;
+    char* pList;
+    int nIdx;
+
+    char* pOld = *(char**)(pThis + 0x1BA0);
+    if (pOld != 0)
+    {
+        if (*(int*)(pOld + 8) != 0)
+            sub_82981920(sRemove, g_n82DE3EEC, (int)pOld);
+        sub_82987B38(*(void**)(pThis + 0x1BA0));
+        *(int*)(pThis + 0x1BA0) = 0;
+    }
+    pPrim = pThis - 0x3630;
+    nIdx = (unsigned char)(*(int(**)(char*))(*(char**)pPrim + 0x14))(pPrim);
+    if (*(unsigned char*)(*(char**)(pPrim + 0x14) + nIdx * 0x24 + 0xB8) == 0)
+        return;
+
+    vec.pData = 0;
+    vec.nCount = 0;
+    vec.nCap = 0x80000000;
+    nIdx = (unsigned char)(*(int(**)(char*))(*(char**)pPrim + 0x14))(pPrim);
+    float* s = (float*)(*(char**)(pPrim + 0x14) + nIdx * 0x24 + 0x98);
+    float fZero = g_f820722DC;
+    aA[0] = -s[4]; aA[1] = s[2]; aA[2] = s[0]; aA[3] = fZero;
+    aB[0] = s[4];  aB[1] = s[3]; aB[2] = s[1]; aB[3] = fZero;
+    aC[0] = -s[4]; aC[1] = s[3]; aC[2] = s[1]; aC[3] = fZero;
+    aD[0] = s[4];  aD[1] = s[2]; aD[2] = s[0]; aD[3] = fZero;
+    pTriA = TcNewTriangle(0, aA, aB, aC);
+    pTriB = TcNewTriangle(0, aA, aD, aB);
+
+    for (int i = 0; i < 2; ++i)
+    {
+        if ((int)vec.nCount == (int)(vec.nCap & 0x3FFFFFFF))
+            sub_8294EB50(&vec, 4);
+        vec.pData[vec.nCount++] = (i == 0) ? pTriA : pTriB;
+    }
+    *(unsigned*)(pTriA + 8) = g_nTcVtbl82D0064C;
+    *(unsigned*)(pTriB + 8) = g_nTcVtbl82D0064C;
+
+    char* pMem = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0x1C, 0x24);
+    *(short*)(pMem + 4) = 0x1C;
+    pList = sub_829573E8(pMem, vec.pData, vec.nCount);
+    *(unsigned*)(pList + 8) = g_nTcVtbl82D0064C;
+    int nCount = (*(int(**)(char*))(*(char**)pList + 0x1C))(pList);
+    for (int i = 0; nCount > 0 && i < nCount; )
+    {
+        int nId = (*(int(**)(char*))(*(char**)pThis + 0x2C0))(pThis);
+        sub_829571F8(pList, i, ((unsigned)(nId & 0xFFFF) << 16) | 0x1A);
+        ++i;
+        nCount = (*(int(**)(char*))(*(char**)pList + 0x1C))(pList);
+    }
+
+    sub_82987E48(aDesc);
+    aDesc[0xB0] = 6;
+    aDesc[0xB3] = 2;
+    int nId = (*(int(**)(char*))(*(char**)pThis + 0x2C0))(pThis);
+    *(float*)(aDesc + 0x90) = g_f820EDD70;
+    *(unsigned*)(aDesc + 4) = (unsigned)pList;
+    *(unsigned*)(aDesc) = ((unsigned)nId << 16) | 0x1A;
+    memset(aDesc + 0x20, 0, 0x10);
+    *(float*)(aDesc + 0x2C) = g_f820722CC;
+    char* pMtx = (*(char*(**)(char*))(*(char**)pThis + 0x29C))(pThis);
+    memcpy(aDesc + 0x10, pMtx, 0x10);
+    memset(aDesc + 0x30, 0, 0x20);
+
+    char* pEntMem = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0xC4, 0x2A);
+    *(short*)(pEntMem + 4) = 0xC4;
+    char* pEnt = sub_82989E18(pEntMem, aDesc);
+    *(char**)(pThis + 0x1BA0) = pEnt;
+    sub_82987B70(pEnt, 0, (pThis - 0x3630 != 0) ? pThis : 0);
+    if ((unsigned char)(*(int(**)(char*))(*(char**)pThis + 0x214))(pThis) == 0)
+        sub_82981678(g_n82DE3EEC, *(char**)(pThis + 0x1BA0), 1);
+
+    TcReleaseRef(pList);
+    TcReleaseRef(pTriA);
+    TcReleaseRef(pTriB);
+    if ((vec.nCap & 0x80000000) == 0)
+        sub_8294E7F0(t_pWheelGroupPool, vec.pData, vec.nCap << 2, 0x14);
+}
+
+extern void sub_8294EAC8(void* pVec, int nCount, int nElemSize);
+extern char* sub_8295BE70(char* pMem, void* pData, int nStride, float fRadius);
+extern char* sub_8295E2E8(char* pMem, int nWorldOrShape, float* pXform);
+extern void sub_829A2148(float* pXform, const void* pSrc);
+extern int g_n82DE3EC8;
+extern const char g_ab82C62730[];
+extern float g_f82070DD0;   // 0.3
+extern float g_f82070470;   // 0.05
+extern float g_f8207047C;   // 0.5
+
+struct sTcPtrVec { char** pData; int nCount; unsigned nCap; };
+
+static void TcPtrVecPush(sTcPtrVec* v, char* p)
+{
+    if (v->nCount == (int)(v->nCap & 0x3FFFFFFF))
+        sub_8294EB50(v, 4);
+    v->pData[v->nCount++] = p;
+}
+
+// retail 824BCDB8 - PROVISIONAL name: builds the compound collision shape for the vehicle from the descriptor pDesc (points at +0xE8/+0x278, count +0xEC),
+// caching the four end-segment lengths at +0x16A4..+0x16B0, then replaces *ppShape with the new list shape.
+void cTransformingCar_BuildCompoundShape_824BCDB8(char* pThis, char** ppShape, char* pDesc)
+{
+    struct { char* pData; int nCount; unsigned nCap; } pts;
+    sTcPtrVec vec;
+    char* aShapes[16];
+    float aXf[16];
+    float aTmp[4];
+
+    (*(void(**)(char*))(*(char**)pThis + 0x54C))(pThis);
+    int n = *(int*)(pDesc + 0xEC);
+    pts.pData = 0;
+    pts.nCount = 0;
+    pts.nCap = 0x80000000;
+    if (n > 0)
+    {
+        sub_8294EAC8(&pts, n < 0 ? 0 : n, 0x20);
+    }
+    pts.nCount = n;
+    float fZero = g_f820ED650;
+    for (int i = 0; i < n; ++i)
+    {
+        float* pSrc = (float*)(*(char**)(pDesc + 0xE8) + i * 0x30);
+        float* pDst = (float*)(pts.pData + i * 0x20);
+        memcpy(pDst, pSrc, 0x10);
+        memcpy(pDst + 4, pDst, 0x10);
+        pDst[1] = pDst[1] + g_f82070DD0;
+        pDst[5] = pDst[5] - ((float*)*(char**)(pDesc + 0x278))[i * 9];
+        float* pRow = (float*)(pts.pData + i * 0x20);
+        float fLen;
+        if (i == 0)
+        {
+            float dx = pRow[0] - pRow[4], dy = pRow[1] - pRow[5], dz = pRow[2] - pRow[6];
+            fLen = sqrtf(dx * dx + dy * dy + dz * dz);
+            *(float*)(pThis + 0x16A4) = fLen;
+        }
+        else if (i == 1)
+        {
+            float dx = pRow[0] - pRow[4], dy = pRow[1] - pRow[5], dz = pRow[2] - pRow[6];
+            fLen = sqrtf(dx * dx + dy * dy + dz * dz);
+            *(float*)(pThis + 0x16A8) = fLen;
+        }
+        else if (i == n - 2)
+        {
+            float dx = pRow[0] - pRow[4], dy = pRow[1] - pRow[5], dz = pRow[2] - pRow[6];
+            fLen = sqrtf(dx * dx + dy * dy + dz * dz);
+            *(float*)(pThis + 0x16AC) = fLen;
+        }
+        else if (i == n - 1)
+        {
+            float dx = pRow[0] - pRow[4], dy = pRow[1] - pRow[5], dz = pRow[2] - pRow[6];
+            fLen = sqrtf(dx * dx + dy * dy + dz * dz);
+            *(float*)(pThis + 0x16B0) = fLen;
+        }
+    }
+
+    char* pMem = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0x1C, 0x24);
+    *(short*)(pMem + 4) = 0x1C;
+    char* pSegs = sub_8295BE70(pMem, pts.pData, 4, g_f82070470);
+    *(char**)(pSegs + 8) = (pThis - 0x3630 != 0) ? pThis : 0;
+
+    vec.pData = 0;
+    vec.nCount = 0;
+    vec.nCap = 0x80000000;
+    char* pOld = *ppShape;
+    if ((*(int(**)(char*))(*(char**)pOld + 8))(pOld) == 0xC)
+    {
+        char* pList = *ppShape;
+        int nSub = (*(int(**)(char*))(*(char**)pList + 0x1C))(pList);
+        for (int k = 0; k < nSub; ++k)
+            TcPtrVecPush(&vec, *(char**)(*(char**)(pList + 0x10) + k * 8));
+    }
+    else
+    {
+        TcPtrVecPush(&vec, *ppShape);
+    }
+
+    int nWheels = (unsigned char)(*(int(**)(char*))(*(char**)pThis + 0x464))(pThis);
+    int nDone = 0;
+    if (nWheels != 0)
+    {
+        do
+        {
+            char* pRec = *(char**)(pThis + 0x11E0);
+            float* pPt = (float*)(*(char**)(pRec + 0xE8) + nDone * 0x30);
+            float fDrop = ((float*)*(char**)(pRec + 0x278))[nDone * 9];
+            memcpy(aTmp, pPt, 0x10);
+            aTmp[1] = aTmp[1] - fDrop;
+            memset(aXf, 0, 0x30);
+            memcpy(aXf + 12, aTmp, 0x10);
+            sub_829A2148(aXf, g_ab82C62730);
+            char* pXMem = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0x60, 0x24);
+            *(short*)(pXMem + 4) = 0x60;
+            char* pXf = sub_8295E2E8(pXMem, g_n82DE3EC8, aXf);
+            aShapes[nDone] = pXf;
+            TcPtrVecPush(&vec, pXf);
+            ++nDone;
+        } while (nDone < (int)(unsigned char)(*(int(**)(char*))(*(char**)pThis + 0x464))(pThis));
+    }
+
+    char* pRec = *(char**)(pThis + 0x11E0);
+    float fHalfSc = g_f8207047C;
+    float aHalf[4];
+    aHalf[0] = *(float*)(pRec + 0x4B0);
+    aHalf[1] = (*(float*)(pRec + 0x4A8) - *(float*)(pRec + 0x4AC)) * fHalfSc;
+    aHalf[2] = (*(float*)(pRec + 0x4A0) - *(float*)(pRec + 0x4A4)) * fHalfSc;
+    aHalf[3] = fZero;
+    char* pBoxMem = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0x20, 0x24);
+    *(short*)(pBoxMem + 4) = 0x20;
+    char* pBox = sub_829549B8(pBoxMem, aHalf, g_f82BA1CCC);
+    float aOff[4];
+    aOff[0] = -*(float*)(pRec + 0x4B0);
+    aOff[1] = *(float*)(pRec + 0x4AC);
+    aOff[2] = *(float*)(pRec + 0x4A4);
+    aOff[3] = fZero;
+    memset(aXf, 0, 0x30);
+    aXf[12] = aOff[0] + aHalf[0];
+    aXf[13] = aOff[1] + aHalf[1];
+    aXf[14] = aOff[2] + aHalf[2];
+    aXf[15] = aOff[3] + aHalf[3];
+    sub_829A2148(aXf, g_ab82C62730);
+    char* pXMem2 = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0x60, 0x24);
+    *(short*)(pXMem2 + 4) = 0x60;
+    char* pBoxXf = sub_8295E2E8(pXMem2, (int)pBox, aXf);
+    *(unsigned*)(pBox + 8) = g_nTcVtbl82D0064C;
+    TcReleaseRef(pBox);
+    TcPtrVecPush(&vec, pBoxXf);
+    TcPtrVecPush(&vec, pSegs);
+
+    char* pListMem = (*(char*(**)(char*, int, int))(*g_pBlockAllocator_82D1AEE8 + 0x10))((char*)g_pBlockAllocator_82D1AEE8, 0x1C, 0x24);
+    *(short*)(pListMem + 4) = 0x1C;
+    char* pNewList = sub_829573E8(pListMem, vec.pData, vec.nCount);
+    TcReleaseRef(pBoxXf);
+    TcReleaseRef(pSegs);
+
+    if ((unsigned char)(*(int(**)(char*))(*(char**)pThis + 0x464))(pThis) != 0)
+    {
+        int j = 0;
+        do
+        {
+            TcReleaseRef(aShapes[j]);
+            ++j;
+        } while (j < (int)(unsigned char)(*(int(**)(char*))(*(char**)pThis + 0x464))(pThis));
+    }
+    *ppShape = pNewList;
+    if ((vec.nCap & 0x80000000) == 0)
+        sub_8294E7F0(t_pWheelGroupPool, vec.pData, vec.nCap << 2, 0x14);
+    if ((pts.nCap & 0x80000000) == 0)
+        sub_8294E7F0(t_pWheelGroupPool, pts.pData, pts.nCap << 5, 0x14);
+}
+
+extern void sub_82257E20(int nArg, int nType, int nUnused, float fVal);
+
+// retail 824B7D30 - PROVISIONAL name: the cTransformingCar counterpart of UpdateBoost_824BE5A0 (config flag cfg+0x46C): tracks the boost-held flag
+// (+0x52E1) / timer (+0x52E4) from the driving player's input interface and applies ramp-up / ramp-down impulses along +0x3750 through vslot 0x18C.
+// VMX rewritten as scalar math.
+void cTransformingCar_UpdateBoost_824B7D30(char* pThis, float fDt)
+{
+    typedef unsigned char (*PFnB)(char*);
+    typedef char* (*PFnPI)(char*, int);
+    typedef float (*PFnF)(char*);
+    typedef void (*PFnImp)(char*, float*);
+    char* pCfg = *(char**)(pThis + 0x36C8);
+    char* p29 = pThis + 0x3630;
+    unsigned char bR25 = (unsigned char)sub_824CB2C0(p29);
+    float fZero;
+    if (*(unsigned char*)(pCfg + 0x46C) != 0 && bR25 == 0)
+    {
+        char* pLink = *(char**)(*(char**)(pThis + 0x4270) + 0xBC);
+        if (pLink != 0 && pLink - 0x20 != 0)
+        {
+            char* pIface = ((pLink - 0x20) != 0 ? pLink - 0x20 : 0) + 0x34;
+            if ((*(unsigned char (**)(char*, int))(*(char**)pIface + 4))(pIface, g_n830A33AC) != 0)
+            {
+                pLink = *(char**)(*(char**)(pThis + 0x4270) + 0xBC);
+                char* pPlayer = pLink != 0 ? pLink - 0x20 : 0;
+                char* pState = 0;
+                if (pPlayer != 0 && (pState = sub_824F78A8(pPlayer)) != 0
+                    && (*(PFnB*)(*(char**)p29 + 0xC4))(p29) != 0)
+                {
+                    char* pOwnerLink = *(char**)(pPlayer + 0x124);
+                    char* pOwner = pOwnerLink != 0 ? pOwnerLink - 0x20 : 0;
+                    if ((unsigned char)(*(PFnB*)(*(char**)pOwner + 0xC4))(pOwner) != 0)
+                    {
+                        char* pObj = (*(PFnPI*)(*(char**)pState + 4))(pState, g_n82D94D18);
+                        if (*(unsigned char*)(pThis + 0x52E1) == 0)
+                        {
+                            if ((*(PFnB*)(*(char**)pObj + 0x18))(pObj) != 0
+                                || (*(unsigned char*)(pThis + 0x52E0) != 0 && (*(PFnB*)(*(char**)pObj + 0x10))(pObj) != 0))
+                                *(unsigned char*)(pThis + 0x52E1) = 1;
+                        }
+                        if (*(unsigned char*)(pThis + 0x52E1) != 0)
+                        {
+                            fZero = 0.0f;
+                            float aDir[4];
+                            float aImp[4];
+                            if ((*(PFnB*)(*(char**)pObj + 0x10))(pObj) != 0)
+                            {
+                                float fT = *(float*)(pThis + 0x52E4) + fDt;
+                                *(float*)(pThis + 0x52E4) = fT;
+                                if (fT > *(float*)(pCfg + 0x47C))
+                                {
+                                    *(unsigned char*)(pThis + 0x52E1) = 0;
+                                    *(float*)(pThis + 0x52E4) = fZero;
+                                    sub_82257E20(*(int*)(pThis + 0x37B4), 0x19, 0, fZero);
+                                }
+                                else
+                                {
+                                    memcpy(aDir, pThis + 0x3750, 16);
+                                    aDir[0] = -aDir[0];
+                                    aDir[1] = -aDir[1];
+                                    aDir[2] = -aDir[2];
+                                    aDir[3] = fZero;
+                                    float fMass = (*(PFnF*)(*(char**)p29 + 0x16C))(p29);
+                                    float fK = fMass * *(float*)(pCfg + 0x470);
+                                    for (int i = 0; i < 4; ++i)
+                                        aImp[i] = aDir[i] * fK;
+                                    (*(PFnImp*)(*(char**)p29 + 0x18C))(p29, aImp);
+                                    sub_82257E20(*(int*)(pThis + 0x37B4), 0x17, 0, fZero);
+                                }
+                            }
+                            else if ((*(PFnB*)(*(char**)pObj + 0x1C))(pObj) != 0)
+                            {
+                                float fT = *(float*)(pThis + 0x52E4);
+                                float fLim = *(float*)(pCfg + 0x478);
+                                float fSel;
+                                if (fT > fLim)
+                                    fSel = fLim;
+                                else if (fT < fZero)
+                                    fSel = fZero;
+                                else
+                                    fSel = fT;
+                                float fRatio = fSel / fLim;
+                                memcpy(aDir, pThis + 0x3750, 16);
+                                float fMass = (*(PFnF*)(*(char**)p29 + 0x16C))(p29);
+                                float fK = fMass * *(float*)(pCfg + 0x474) * fRatio;
+                                for (int i = 0; i < 4; ++i)
+                                    aImp[i] = aDir[i] * fK;
+                                (*(PFnImp*)(*(char**)p29 + 0x18C))(p29, aImp);
+                                float fV = (*(float*)(pThis + 0x52E4) / *(float*)(pCfg + 0x47C)) * 0.9f + 0.1f;
+                                float fOut;
+                                if (fV > 1.0f)
+                                    fOut = 1.0f;
+                                else if (fV < fZero)
+                                    fOut = fZero;
+                                else
+                                    fOut = fV;
+                                sub_82257E20(*(int*)(pThis + 0x37B4), 0x18, 0, fOut);
+                                *(float*)(pThis + 0x52E4) = fZero;
+                                *(unsigned char*)(pThis + 0x52E1) = 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    *(unsigned char*)(pThis + 0x52E0) = bR25;
+}
+
+extern char* sub_8236F698(int nWorld);
+extern void sub_8236C410(char* pObj, char* pDesc);
+extern void sub_8213C980(float* pOut, const char* pIn);
+extern void sub_8235A650(char* pDesc);
+extern int g_n82DE2640;
+extern float g_af8306F480[];
+extern float g_f82071980;   // 9.0
+extern float g_f820727DC;   // 100.0
+static const unsigned g_nTcVtbl8207B734 = 0x8207B734;
+
+// intrusive handle node (+0 vtbl, +4 next, +8 prev, +0xC target): re-point it at pTarget, unlinking from the old target's list first.
+static void TcHandleAssign(char* pN, char* pTarget)
+{
+    if (*(char**)(pN + 0xC) != 0)
+    {
+        *(int*)(*(char**)(pN + 8) + 4) = *(int*)(pN + 4);
+        *(int*)(*(char**)(pN + 4) + 8) = *(int*)(pN + 8);
+    }
+    *(char**)(pN + 0xC) = pTarget;
+    if (pTarget != 0)
+    {
+        char* pHead = pTarget + 4;
+        *(char**)(pN + 8) = pHead;
+        *(int*)(pN + 4) = *(int*)(pHead + 4);
+        *(char**)(pHead + 4) = pN;
+        *(char**)(*(char**)(pN + 4) + 8) = pN;
+    }
+}
+
+// Position of the emitter point: the object at +0x3650 (vslot 0x0C, struct return) plus the three basis vectors at +0x3740/+0x3750/+0x3760 scaled by cC/cB/cA.
+static void TcEmitterPos(char* pThis, float cA, float cB, float cC, float* pOut)
+{
+    float aBase[4];
+    char* pObj = pThis + 0x3650;
+    (*(void(**)(float*, char*))(*(char**)pObj + 0xC))(aBase, pObj);
+    float* pA = (float*)(pThis + 0x3760);
+    float* pB = (float*)(pThis + 0x3750);
+    float* pC = (float*)(pThis + 0x3740);
+    for (int i = 0; i < 4; ++i)
+        pOut[i] = aBase[i] + pC[i] * cC + pB[i] * cB + pA[i] * cA;
+}
+
+static void TcEmitterMatrix(char* pThis, char* pCfg, float* pMtx)
+{
+    sub_8213C980(pMtx, pThis + 0x3740);
+}
+
+static void TcScaleRows(char* pCfg, float* pMtx)
+{
+    float f0 = *(float*)(pCfg + 0x490);
+    float f1 = *(float*)(pCfg + 0x494);
+    float f2 = *(float*)(pCfg + 0x498);
+    for (int i = 0; i < 4; ++i) pMtx[i] = pMtx[i] * f0;
+    for (int i = 0; i < 4; ++i) pMtx[4 + i] = pMtx[4 + i] * f1;
+    for (int i = 0; i < 4; ++i) pMtx[8 + i] = pMtx[8 + i] * f2;
+}
+
+static void TcKillEffect(char** ppEffect)
+{
+    if (*ppEffect != 0)
+    {
+        sub_825E3F38(g_pUnknown82D9D8F0, *ppEffect);
+        char* p = *ppEffect;
+        if (--*(int*)(p + 0x8C) == 0)
+            sub_822052C8(p, 1);
+        *ppEffect = 0;
+    }
+}
+
+static void TcRespawnEffect(char* pThis, char* pCfg, char** ppEffect, float* pMtx)
+{
+    TcKillEffect(ppEffect);
+    if ((*(unsigned char*)(pThis + 0x36EB) & 2) != 0)
+    {
+        char* p16 = pThis + 0x3630;
+        if ((unsigned char)(*(int(**)(char*))(*(char**)p16 + 0x3F0))(p16) != 0)
+            VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(*(int*)(pCfg + 0x488), (const Fun_Runtime::Mtx*)pMtx, 0,
+                (VFX::cParticleEffectInstance**)ppEffect, g_af83198300[0x120 / 4], true);
+    }
+}
+
+static void TcUpdateEffect(char* pThis, char* pCfg, char** ppEffect, float cA, float cB, float cC, float* pMtx)
+{
+    float aPos[4];
+    TcEmitterMatrix(pThis, pCfg, pMtx);
+    TcEmitterPos(pThis, cA, cB, cC, aPos);
+    pMtx[12] = aPos[0];
+    pMtx[13] = aPos[1];
+    pMtx[14] = aPos[2];
+    TcScaleRows(pCfg, pMtx);
+    ((VFX::cParticleEffectInstance*)*ppEffect)->SetMatrix((const Fun_Runtime::Mtx*)pMtx);
+    if ((*(unsigned*)(*ppEffect + 0x90) & 0xB) == 0)
+    {
+        char* p = *ppEffect;
+        if (--*(int*)(p + 0x8C) == 0)
+            sub_822052C8(p, 1);
+        *ppEffect = 0;
+    }
+}
+
+// retail 824B81B0 - PROVISIONAL name: per-frame update of the transform effects ("thrusters") while the driver holds the boost input. While the
+// accumulated time (+0x52E8) exceeds the config period (cfg+0x484) it submits one emitter descriptor per period (position from the +0x3650 object and the
+// basis vectors at +0x3740/50/60) and respawns the two muzzle effects (+0x52EC / +0x52F0); then re-poses whichever effects are still alive.
+// VMX rewritten as scalar math; the inlined intrusive-handle list inserts are folded into TcHandleAssign.
+void cTransformingCar_UpdateThrusters_824B81B0(char* pThis, float fDt)
+{
+    typedef unsigned char (*PFnB)(char*);
+    typedef char* (*PFnPI)(char*, int);
+    char* pCfg = *(char**)(pThis + 0x36C8);
+    if (*(unsigned char*)(pCfg + 0x480) == 0)
+        return;
+    char* p16 = pThis + 0x3630;
+    char* pLink = *(char**)(*(char**)(pThis + 0x4270) + 0xBC);
+    if (pLink != 0 && pLink - 0x20 != 0)
+    {
+        char* pIface = ((pLink - 0x20) != 0 ? pLink - 0x20 : 0) + 0x34;
+        if ((*(unsigned char (**)(char*, int))(*(char**)pIface + 4))(pIface, g_n830A33AC) != 0)
+        {
+            pLink = *(char**)(*(char**)(pThis + 0x4270) + 0xBC);
+            char* pPlayer = pLink != 0 ? pLink - 0x20 : 0;
+            char* pState = 0;
+            if (pPlayer != 0 && (pState = sub_824F78A8(pPlayer)) != 0
+                && (*(PFnB*)(*(char**)p16 + 0xC4))(p16) != 0)
+            {
+                char* pOwnerLink = *(char**)(pPlayer + 0x124);
+                char* pOwner = pOwnerLink != 0 ? pOwnerLink - 0x20 : 0;
+                if ((unsigned char)(*(PFnB*)(*(char**)pOwner + 0xC4))(pOwner) != 0)
+                {
+                    char* pObj = (*(PFnPI*)(*(char**)pState + 4))(pState, g_n82D94D18);
+                    if ((*(PFnB*)(*(char**)pObj + 0x10))(pObj) != 0)
+                    {
+                        float fTimer = *(float*)(pThis + 0x52E8) + fDt;
+                        *(float*)(pThis + 0x52E8) = fTimer;
+                        if (fTimer > *(float*)(pCfg + 0x484))
+                        {
+                            char aDescBuf[0x100];
+                            char* d = aDescBuf - 0xD0;
+                            char* pW = *(char**)(pCfg + 0x4C0);
+                            float fOne = g_f820722CC;
+                            float fZero = g_f820722DC;
+                            float fScale = g_f820727DC;
+                            do
+                            {
+                                *(float*)(pThis + 0x52E8) = *(float*)(pThis + 0x52E8) - *(float*)(pCfg + 0x484);
+                                *(float*)(d + 0xD0) = g_af8306F480[0];
+                                *(float*)(d + 0xD4) = g_af8306F480[1];
+                                *(float*)(d + 0xD8) = g_af8306F480[2];
+                                *(float*)(d + 0xDC) = fOne;
+                                *(float*)(d + 0xE0) = fZero;
+                                *(float*)(d + 0xE4) = fZero;
+                                *(float*)(d + 0xE8) = fZero;
+                                *(float*)(d + 0xF0) = fZero;
+                                *(float*)(d + 0xF4) = fZero;
+                                *(float*)(d + 0xF8) = fZero;
+                                memset(d + 0x100, 0, 0x50);
+                                *(float*)(d + 0x150) = fZero;
+                                *(float*)(d + 0x154) = fZero;
+                                *(float*)(d + 0x158) = fZero;
+                                memset(d + 0x160, 0, 0xC);
+                                *(int*)(d + 0x178) = 0;
+                                *(unsigned*)(d + 0x16C) = g_nTcVtbl8207B734;
+                                *(int*)(d + 0x188) = 0;
+                                *(unsigned*)(d + 0x17C) = g_nTcVtbl8207B734;
+                                *(int*)(d + 0x198) = 0;
+                                *(unsigned*)(d + 0x18C) = g_nTcVtbl8207B734;
+                                memset(d + 0x19C, 0, 0x34);
+                                float* pDir = (float*)(pThis + 0x3760);
+                                *(float*)(d + 0x104) = *(float*)(pW + 0x70) * fScale;
+                                *(float*)(d + 0x108) = *(float*)(pW + 0x6C) * fScale;
+                                *(float*)(d + 0x100) = *(float*)(pW + 0x74) * fScale;
+                                *(float*)(d + 0x10C) = *(float*)(pW + 0x78) * fScale;
+                                *(float*)(d + 0x110) = *(float*)(pW + 0x28);
+                                *(float*)(d + 0x114) = *(float*)(pW + 0x2C);
+                                *(float*)(d + 0x120) = *(float*)(pW + 0x30);
+                                *(int*)(d + 0x124) = *(unsigned char*)(pW + 0x47);
+                                *(float*)(d + 0x128) = *(float*)(pW + 0x34);
+                                *(float*)(d + 0x12C) = *(float*)(pW + 0x38);
+                                *(float*)(d + 0x130) = *(float*)(pW + 0x38);
+                                *(unsigned char*)(d + 0x13C) = *(unsigned char*)(pW + 0x45);
+                                *(float*)(d + 0x140) = *(float*)(pW + 0x3C);
+                                *(float*)(d + 0x118) = *(float*)(pW + 0x40);
+                                *(int*)(d + 0x144) = *(unsigned char*)(pW + 0x46);
+                                *(int*)(d + 0x148) = *(int*)(pW + 0x9C);
+                                *(int*)(d + 0x164) = *(int*)(pW + 0x7C);
+                                *(float*)(d + 0x19C) = *(float*)(pW + 0x48);
+                                *(float*)(d + 0x1A0) = *(float*)(pW + 0x54);
+                                *(float*)(d + 0x1A4) = *(float*)(pW + 0x58);
+                                *(float*)(d + 0x1A8) = *(float*)(pW + 0x4C);
+                                *(float*)(d + 0x1AC) = *(float*)(pW + 0x50);
+                                *(int*)(d + 0x1B0) = *(int*)(pW + 0x64);
+                                *(int*)(d + 0x1B4) = *(int*)(pW + 0x60);
+                                *(unsigned char*)(d + 0x1B8) = *(unsigned char*)(pW + 0x68);
+                                *(unsigned char*)(d + 0x1B9) = *(unsigned char*)(pW + 0x69);
+                                *(unsigned char*)(d + 0x135) = 1;
+                                float fQ = *(float*)(pW + 0x24);
+                                *(float*)(d + 0xF0) = pDir[0] * fQ;
+                                *(float*)(d + 0xF4) = pDir[1] * fQ;
+                                *(float*)(d + 0xF8) = pDir[2] * fQ;
+                                *(float*)(d + 0xFC) = pDir[3] * fQ;
+                                *(int*)(d + 0x11C) = 0;
+                                *(unsigned char*)(d + 0x134) = 1;
+                                *(unsigned char*)(d + 0x136) = 1;
+                                *(int*)(d + 0x138) = -1;
+                                TcHandleAssign(d + 0x16C, 0);
+                                TcHandleAssign(d + 0x17C, p16 != 0 ? p16 + 0x20 : 0);
+                                TcHandleAssign(d + 0x18C, pLink);
+                                *(unsigned char*)(d + 0x160) = 1;
+                                *(unsigned char*)(d + 0x168) = 0;
+
+                                float aPos[4];
+                                float aMtx[16];
+                                // first emitter (effect +0x52EC)
+                                TcEmitterPos(pThis, *(float*)(pCfg + 0x4A8), *(float*)(pCfg + 0x4A4), *(float*)(pCfg + 0x4A0), aPos);
+                                memcpy(d + 0xD0, aPos, 0x10);
+                                memcpy(d + 0xE0, aPos, 0x10);
+                                char* pEmit = sub_8236F698(g_n82DE2640);
+                                if (pEmit != 0)
+                                {
+                                    sub_8236C410(pEmit, d + 0xD0);
+                                    TcEmitterMatrix(pThis, pCfg, aMtx);
+                                    aMtx[12] = *(float*)(d + 0xD0);
+                                    aMtx[13] = *(float*)(d + 0xD4);
+                                    aMtx[14] = *(float*)(d + 0xD8);
+                                    TcScaleRows(pCfg, aMtx);
+                                    TcRespawnEffect(pThis, pCfg, (char**)(pThis + 0x52EC), aMtx);
+                                }
+                                // second emitter (effect +0x52F0)
+                                TcEmitterPos(pThis, *(float*)(pCfg + 0x4B8), *(float*)(pCfg + 0x4B4), *(float*)(pCfg + 0x4B0), aPos);
+                                memcpy(d + 0xD0, aPos, 0x10);
+                                memcpy(d + 0xE0, aPos, 0x10);
+                                pEmit = sub_8236F698(g_n82DE2640);
+                                if (pEmit != 0)
+                                {
+                                    sub_8236C410(pEmit, d + 0xD0);
+                                    TcEmitterMatrix(pThis, pCfg, aMtx);
+                                    aMtx[12] = *(float*)(d + 0xD0);
+                                    aMtx[13] = *(float*)(d + 0xD4);
+                                    aMtx[14] = *(float*)(d + 0xD8);
+                                    TcScaleRows(pCfg, aMtx);
+                                    TcRespawnEffect(pThis, pCfg, (char**)(pThis + 0x52F0), aMtx);
+                                }
+                                sub_82257E20(*(int*)(pThis + 0x37B4), 0, 0, g_f82071980);
+                                sub_8235A650(d + 0xD0);
+                            } while (*(float*)(pThis + 0x52E8) > *(float*)(pCfg + 0x484));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    float aMtx2[16];
+    if (*(char**)(pThis + 0x52F0) != 0)
+        TcUpdateEffect(pThis, pCfg, (char**)(pThis + 0x52F0), *(float*)(pCfg + 0x4B8), *(float*)(pCfg + 0x4B4), *(float*)(pCfg + 0x4B0), aMtx2);
+    if (*(char**)(pThis + 0x52EC) != 0)
+        TcUpdateEffect(pThis, pCfg, (char**)(pThis + 0x52EC), *(float*)(pCfg + 0x4A8), *(float*)(pCfg + 0x4A4), *(float*)(pCfg + 0x4A0), aMtx2);
+}
+
+// ---- retail 824B9F88 helpers ----
+extern void sub_824C8B78();
+extern float g_af82BADDC8[];      // retail 82BADDC8
+extern void* g_pUnknown82DE4448;  // head of an intrusive list of particle effects
+extern char* g_p82C430D8;         // retail 82C430D8 (+4: key byte)
+
+// resolves the key pair (nA,nB) through the block's key table at +0x320 (count +0x30, row table +0x38, data +0x3C) to an owning block and key,
+// falling back to the global pair at 82C430D8; true when the key lies inside the block's range (+0x330 start, +0x331 count).
+static bool TcKeyValid(char* pT, unsigned char nA, unsigned char nB)
+{
+    char* pBlocks = *(char**)(pT + 0x170);
+    int nRow = g_n82DE2708 * 0x340;
+    char* pTab = *(char**)(pBlocks + nRow + 0x320);
+    unsigned int v;
+    if (nA >= *(unsigned int*)(pTab + 0x30))
+        v = 0xFF;
+    else
+    {
+        char* pR = *(char**)(pTab + 0x38) + nA * 2;
+        if (nB >= (unsigned char)pR[0])
+            v = 0xFF;
+        else
+            v = *(unsigned char*)(*(char**)(pTab + 0x3C) + (unsigned char)pR[1] + nB);
+    }
+    char* pBase;
+    unsigned int nKey;
+    if (v < 0xFF)
+    {
+        pBase = pBlocks;
+        nKey = v;
+    }
+    else
+    {
+        pBase = g_p82C430D8;
+        nKey = *((unsigned char*)&g_p82C430D8 + 4);
+    }
+    if (pBase == 0)
+        return false;
+    char* pB = pBase + nRow;
+    unsigned int nLo = (unsigned char)pB[0x330];
+    if (nKey < nLo)
+        return false;
+    return (int)(nKey - nLo) < (int)(unsigned char)pB[0x331];
+}
+
+// same matrix build as 824B9D18: body lookup for the key pair, entry rows combined with the owner matrix, rows 0..2 scaled by 5.0, pre-rotated -90 about X.
+static void TcSlotMatrix(char* pT, unsigned char nA, unsigned char nB, float* aMtx)
+{
+    sBodyLookupResult_82483FF8 r;
+    int nRow = g_n82DE2708 * 0x340;
+    sBodyLookupResult_82483FF8* pR = cDynamicBody_Lookup_82483FF8(&r, pT, nA, nB);
+    char* pB0 = (char*)pR->nValue + nRow;
+    unsigned int nSub = (unsigned int)((unsigned char)pR->nKey - (unsigned char)pB0[0x330]);
+    char* pTab = pB0 + 0x10;
+    char* pEntry;
+    if (nSub < (unsigned int)(unsigned char)pTab[0x321])
+        pEntry = *(char**)(pTab + (nSub + 0x38) * 4);
+    else
+        pEntry = 0;
+    float* pM = (float*)((char*)pR->nValue + nRow + 0x10);
+    float* pE = (float*)pEntry;
+    for (int i = 0; i < 4; ++i)
+    {
+        float* e = pE + i * 4;
+        for (int j = 0; j < 4; ++j)
+        {
+            float f = e[0] * pM[j] + (i == 3 ? pM[12 + j] : 0.0f);
+            f = e[1] * pM[4 + j] + f;
+            f = e[2] * pM[8 + j] + f;
+            aMtx[i * 4 + j] = f;
+        }
+    }
+    for (int i = 0; i < 12; ++i)
+        aMtx[i] = aMtx[i] * 5.0f;
+    float aAxis[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+    ((Fun_Runtime::Mtx*)aMtx)->RotatePre(*(Fun_Runtime::Vec3*)aAxis, -90.0f);
+}
+
+// fades the effect out (lifetime field +0x78, flag 0x10), hands it to the orphan list (inlined) and drops the reference.
+static void TcOrphanKill(char** pp)
+{
+    char* p = *pp;
+    *(float*)(p + 0x78) = g_af82BADDC8[4];
+    *(unsigned int*)(p + 0x90) |= 0x10;
+    char* pL = *pp;
+    if (*(int*)(pL + 0xA4) != 0)
+    {
+        char* pHead = (char*)g_pUnknown82DE4448;
+        *(char**)(pL + 0x144) = pHead;
+        if (pHead)
+            *(char**)(pHead + 0x140) = pL + 0x144;
+        *(void**)(pL + 0x140) = &g_pUnknown82DE4448;
+        g_pUnknown82DE4448 = pL;
+    }
+    char* pI = *pp;
+    if (--*(int*)(pI + 0x8C) == 0)
+        sub_822052C8(pI, 1);
+    *pp = 0;
+}
+
+// retail 824B9F88 - PROVISIONAL name (pThis = secondary base at primary+0x3630): per-frame update of the five slot effects. While the owner is
+// active it randomly spawns slot effects (824B9D18) in proportion to the owner's progress, re-poses the live ones and retires those whose key
+// pair is no longer valid; the second phase keeps the looping effects (+0x1BB0) posed while boosting and fades them out otherwise.
+// VMX rewritten as scalar math.
+void cTransformingCar_UpdateSlotEffects_824B9F88(char* pT, float fDt)
+{
+    typedef unsigned char (*PFnB)(char*);
+    typedef unsigned char (*PFnBI)(char*, int);
+    typedef float (*PFnF)(char*);
+    static cRandGen s_Rand;
+    sub_824C8B78();
+    char* pCfg = *(char**)(pT - 0x361C);
+    if ((pT[0xBB] & 2) != 0 && (*(PFnB*)(*(char**)pT + 0x3F0))(pT) != 0 && (unsigned char)pT[0xBF4] <= 2)
+    {
+        char* pP = pT - 0x3630;
+        if (cTransformingCar_Unknown824B9C18(pP, fDt))
+        {
+            char* pOwner = *(char**)(pT + 0x146C);
+            float fOwn = pOwner != 0 ? (*(PFnF*)(*(char**)pOwner + 0x24))(pOwner) : g_af82C626B0[4];
+            float fBase = *(float*)(pCfg + 0x14C);
+            float fRatio = (fOwn - fBase) / (*(float*)(*(char**)(pT + 0x11E0) + 0x8C) - fBase);
+            for (int i = 0; i < 5; ++i)
+            {
+                char** ppEff = (char**)(pT + 0x1C94 + i * 4);
+                unsigned char* pK = (unsigned char*)(pT + 0x1BAC + i * 8);
+                if (*ppEff != 0)
+                    continue;
+                sBodyLookupResult_82483FF8 r;
+                sBodyLookupResult_82483FF8* pR = cDynamicBody_Lookup_82483FF8(&r, pT, pK[0], pK[1]);
+                bool bOk;
+                if (pR->nValue == 0)
+                    bOk = false;
+                else
+                {
+                    char* pB = (char*)pR->nValue + g_n82DE2708 * 0x340;
+                    unsigned int nLo = (unsigned char)pB[0x330];
+                    unsigned int nKey = pR->nKey;
+                    bOk = nKey >= nLo && (int)(nKey - nLo) < (int)(unsigned char)pB[0x331];
+                }
+                if (!bOk)
+                    continue;
+                if ((*(PFnBI*)(*(char**)pT + 0x588))(pT, i) == 0)
+                    continue;
+                if (fRatio < s_Rand.FRand())
+                    continue;
+                if (s_Rand.FRand() < *(float*)(pCfg + 0x150))
+                    cTransformingCar_SpawnSlotEffect_824B9D18(pP, (unsigned char)i);
+            }
+        }
+    }
+    for (int i = 0; i < 5; ++i)
+    {
+        char** ppEff = (char**)(pT + 0x1C94 + i * 4);
+        unsigned char* pK = (unsigned char*)(pT + 0x1BAC + i * 8);
+        if (*ppEff == 0)
+            continue;
+        if (!TcKeyValid(pT, pK[0], pK[1]))
+            continue;
+        float aMtx[16];
+        TcSlotMatrix(pT, pK[0], pK[1], aMtx);
+        ((VFX::cParticleEffectInstance*)*ppEff)->SetMatrix((const Fun_Runtime::Mtx*)aMtx);
+        if ((*(unsigned int*)(*ppEff + 0x90) & 0xB) == 0)
+        {
+            char* p = *ppEff;
+            *(float*)(p + 0x78) = g_af82BADDC8[4];
+            *(unsigned int*)(p + 0x90) |= 0x10;
+            ((VFX::cParticleEffectInstance*)*ppEff)->SetAsOrphan();
+            char* pI = *ppEff;
+            if (--*(int*)(pI + 0x8C) == 0)
+                sub_822052C8(pI, 1);
+            *ppEff = 0;
+        }
+    }
+    char* pOwner = *(char**)(pT + 0x146C);
+    float fOwn = pOwner != 0 ? (*(PFnF*)(*(char**)pOwner + 0x24))(pOwner) : g_af82C626B0[4];
+    float fNew = fOwn / *(float*)(*(char**)(pT + 0x11E0) + 0x8C);
+    if (fNew - *(float*)(pT + 0x1C8C) > *(float*)(pCfg + 0x15C))
+        pT[0x1C88] = 1;
+    bool bRun;
+    if ((unsigned char)pT[0x7DA] >= 0xFF && pT[0x1C88] != 0)
+    {
+        char* po = *(char**)(pT + 0x146C);
+        bool c1 = po != 0 && (signed char)po[0x203] != 0;
+        if (c1)
+            bRun = false;
+        else
+        {
+            bool c2 = po != 0 && (signed char)po[0xD0] != 0;
+            bRun = !c2;
+        }
+    }
+    else
+        bRun = false;
+    pOwner = *(char**)(pT + 0x146C);
+    fOwn = pOwner != 0 ? (*(PFnF*)(*(char**)pOwner + 0x24))(pOwner) : g_af82C626B0[4];
+    *(float*)(pT + 0x1C8C) = fOwn / *(float*)(*(char**)(pT + 0x11E0) + 0x8C);
+    if (bRun && (*(PFnB*)(*(char**)pT + 0x3F0))(pT) != 0 && (pT[0xBB] & 2) != 0)
+    {
+        *(float*)(pT + 0x1C84) = fDt + *(float*)(pT + 0x1C84);
+        if (*(float*)(pT + 0x1C84) > *(float*)(pCfg + 0x160))
+        {
+            pT[0x1C88] = 0;
+            *(float*)(pT + 0x1C84) = g_af82C626B0[4];
+        }
+        sub_82257E20(*(int*)(pT + 0x184), 0x15, 0, g_f820722DC);
+        for (int i = 0; i < 5; ++i)
+        {
+            char** ppEff = (char**)(pT + 0x1BB0 + i * 8);
+            unsigned char* pK = (unsigned char*)(pT + 0x1BAC + i * 8);
+            if (!TcKeyValid(pT, pK[0], pK[1]))
+                continue;
+            if ((*(PFnBI*)(*(char**)pT + 0x588))(pT, i) != 0)
+            {
+                float aMtx[16];
+                TcSlotMatrix(pT, pK[0], pK[1], aMtx);
+                if (*ppEff == 0)
+                    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(g_an82D98FC8[2], (const Fun_Runtime::Mtx*)aMtx, 0,
+                        (VFX::cParticleEffectInstance**)ppEff, g_af83198300[0x80 / 4], true);
+                else
+                    ((VFX::cParticleEffectInstance*)*ppEff)->SetMatrix((const Fun_Runtime::Mtx*)aMtx);
+            }
+            else if (*ppEff != 0)
+                TcOrphanKill(ppEff);
+        }
+        return;
+    }
+    for (int i = 0; i < 5; ++i)
+    {
+        char** ppEff = (char**)(pT + 0x1BB0 + i * 8);
+        unsigned char* pK = (unsigned char*)(pT + 0x1BAC + i * 8);
+        if (*ppEff == 0)
+            continue;
+        *(float*)(*ppEff + 0x78) = g_af82BADDC8[4];
+        *(unsigned int*)(*ppEff + 0x90) |= 0x10;
+        if ((*(unsigned int*)(*ppEff + 0x90) & 0xB) != 0 && TcKeyValid(pT, pK[0], pK[1]) &&
+            (*(PFnBI*)(*(char**)pT + 0x588))(pT, i) != 0)
+        {
+            float aMtx[16];
+            TcSlotMatrix(pT, pK[0], pK[1], aMtx);
+            ((VFX::cParticleEffectInstance*)*ppEff)->SetMatrix((const Fun_Runtime::Mtx*)aMtx);
+            continue;
+        }
+        TcOrphanKill(ppEff);
+    }
+    *(float*)(pT + 0x1C84) = g_af82C626B0[4];
+}
+
+// retail 824BEF58 - PROVISIONAL name: truck-mode twin of 824B9F88 without the random slot-spawn phase (same logic, per-slot arrays shifted by +0x21C:
+// effects +0x1EB0, looping effects +0x1DCC, key pairs +0x1DC8, state +0x1EA0/+0x1EA4/+0x1EA8). pThis = secondary base at primary+0x3630.
+void cTransformingCar_UpdateSlotEffects_824BEF58(char* pT, float fDt)
+{
+    typedef unsigned char (*PFnB)(char*);
+    typedef unsigned char (*PFnBI)(char*, int);
+    typedef float (*PFnF)(char*);
+    static cRandGen s_Rand;
+    sub_824C8B78();
+    char* pCfg = *(char**)(pT - 0x361C);
+    for (int i = 0; i < 5; ++i)
+    {
+        char** ppEff = (char**)(pT + 0x1EB0 + i * 4);
+        unsigned char* pK = (unsigned char*)(pT + 0x1DC8 + i * 8);
+        if (*ppEff == 0)
+            continue;
+        if (!TcKeyValid(pT, pK[0], pK[1]))
+            continue;
+        float aMtx[16];
+        TcSlotMatrix(pT, pK[0], pK[1], aMtx);
+        ((VFX::cParticleEffectInstance*)*ppEff)->SetMatrix((const Fun_Runtime::Mtx*)aMtx);
+        if ((*(unsigned int*)(*ppEff + 0x90) & 0xB) == 0)
+        {
+            char* p = *ppEff;
+            *(float*)(p + 0x78) = g_af82BADDC8[4];
+            *(unsigned int*)(p + 0x90) |= 0x10;
+            ((VFX::cParticleEffectInstance*)*ppEff)->SetAsOrphan();
+            char* pI = *ppEff;
+            if (--*(int*)(pI + 0x8C) == 0)
+                sub_822052C8(pI, 1);
+            *ppEff = 0;
+        }
+    }
+    char* pOwner = *(char**)(pT + 0x146C);
+    float fOwn = pOwner != 0 ? (*(PFnF*)(*(char**)pOwner + 0x24))(pOwner) : g_af82C626B0[4];
+    float fNew = fOwn / *(float*)(*(char**)(pT + 0x11E0) + 0x8C);
+    if (fNew - *(float*)(pT + 0x1EA8) > *(float*)(pCfg + 0x15C))
+        pT[0x1EA4] = 1;
+    bool bRun;
+    if ((unsigned char)pT[0x7DA] >= 0xFF && pT[0x1EA4] != 0)
+    {
+        char* po = *(char**)(pT + 0x146C);
+        bool c1 = po != 0 && (signed char)po[0x203] != 0;
+        if (c1)
+            bRun = false;
+        else
+        {
+            bool c2 = po != 0 && (signed char)po[0xD0] != 0;
+            bRun = !c2;
+        }
+    }
+    else
+        bRun = false;
+    pOwner = *(char**)(pT + 0x146C);
+    fOwn = pOwner != 0 ? (*(PFnF*)(*(char**)pOwner + 0x24))(pOwner) : g_af82C626B0[4];
+    *(float*)(pT + 0x1EA8) = fOwn / *(float*)(*(char**)(pT + 0x11E0) + 0x8C);
+    if (bRun && (*(PFnB*)(*(char**)pT + 0x3F0))(pT) != 0 && (pT[0xBB] & 2) != 0)
+    {
+        *(float*)(pT + 0x1EA0) = fDt + *(float*)(pT + 0x1EA0);
+        if (*(float*)(pT + 0x1EA0) > *(float*)(pCfg + 0x160))
+        {
+            pT[0x1EA4] = 0;
+            *(float*)(pT + 0x1EA0) = g_af82C626B0[4];
+        }
+        sub_82257E20(*(int*)(pT + 0x184), 0x15, 0, g_f820722DC);
+        for (int i = 0; i < 5; ++i)
+        {
+            char** ppEff = (char**)(pT + 0x1DCC + i * 8);
+            unsigned char* pK = (unsigned char*)(pT + 0x1DC8 + i * 8);
+            if (!TcKeyValid(pT, pK[0], pK[1]))
+                continue;
+            if ((*(PFnBI*)(*(char**)pT + 0x588))(pT, i) != 0)
+            {
+                float aMtx[16];
+                TcSlotMatrix(pT, pK[0], pK[1], aMtx);
+                if (*ppEff == 0)
+                    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(g_an82D98FC8[2], (const Fun_Runtime::Mtx*)aMtx, 0,
+                        (VFX::cParticleEffectInstance**)ppEff, g_af83198300[0x80 / 4], true);
+                else
+                    ((VFX::cParticleEffectInstance*)*ppEff)->SetMatrix((const Fun_Runtime::Mtx*)aMtx);
+            }
+            else if (*ppEff != 0)
+                TcOrphanKill(ppEff);
+        }
+        return;
+    }
+    for (int i = 0; i < 5; ++i)
+    {
+        char** ppEff = (char**)(pT + 0x1DCC + i * 8);
+        unsigned char* pK = (unsigned char*)(pT + 0x1DC8 + i * 8);
+        if (*ppEff == 0)
+            continue;
+        *(float*)(*ppEff + 0x78) = g_af82BADDC8[4];
+        *(unsigned int*)(*ppEff + 0x90) |= 0x10;
+        if ((*(unsigned int*)(*ppEff + 0x90) & 0xB) != 0 && TcKeyValid(pT, pK[0], pK[1]) &&
+            (*(PFnBI*)(*(char**)pT + 0x588))(pT, i) != 0)
+        {
+            float aMtx[16];
+            TcSlotMatrix(pT, pK[0], pK[1], aMtx);
+            ((VFX::cParticleEffectInstance*)*ppEff)->SetMatrix((const Fun_Runtime::Mtx*)aMtx);
+            continue;
+        }
+        TcOrphanKill(ppEff);
+    }
+    *(float*)(pT + 0x1EA0) = g_af82C626B0[4];
 }

@@ -82,7 +82,7 @@ struct sPhysicsSettings // PROVISIONAL name, retail global at 830987E0
 };
 extern sPhysicsSettings g_PhysicsSettings_830987E0;
 extern void sub_8298D768(sPhysicsSettings* pSettings, float fValue); // retail 8298D768
-extern void sub_8248E8A8(cPhysicsUniverse* pUniverse);                // retail 8248E8A8
+extern void cPhysicsUniverse_InitHavok_8248E8A8(cPhysicsUniverse* pUniverse);   // retail 8248E8A8 (PROVISIONAL name)
 extern float g_f820716F0;
 extern float g_f82BA85B4;
 extern float g_f82BA85B8;
@@ -202,7 +202,7 @@ void cPhysicsUniverse::HandleAttributes(const RWS::CAttributePacket& attr)
     g_pPhysicsUniverse_82DE3ED0 = this;
     g_bUnknown82DE3EE2 = false;
     if (g_nUnknown82DE3EEC == 0)
-        sub_8248E8A8(this);
+        cPhysicsUniverse_InitHavok_8248E8A8(this);
 }
 
 // retail 8247FD08 (no .pdata)
@@ -316,4 +316,455 @@ void* cPhysicsUniverse_Slot0_824F2058(char* pThis, unsigned nFlags)
 void* cPhysicsUniverse_Slot0_824F21C8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_8248DD50(pThis - 0x20, nFlags);
+}
+
+// retail 8249CFE8 - PROVISIONAL name: registers the physics-universe console commands (called from 8248E8A8)
+extern void sub_82299000();
+extern void sub_8249B348();
+extern void sub_8249B3A8();
+extern void sub_8249B408();
+extern void sub_8249B710();
+extern void sub_8249B7D8();
+extern void sub_8249B838();
+extern void sub_8249B898();
+extern void sub_8249B8F8();
+extern void sub_8249B958();
+extern void sub_8249BA98();
+extern void sub_8249BC28();
+extern void sub_8249BCE8();
+extern void sub_8249BD48();
+extern void sub_8249BDA8();
+extern void sub_8249BE08();
+extern void sub_8249BE68();
+extern void sub_8249BEC8();
+extern void sub_8249BF28();
+extern void sub_8249BF88();
+extern void sub_8249BFE8();
+extern void sub_8249C048();
+extern void sub_8249C0A8();
+extern void sub_8249C108();
+extern void sub_8249C168();
+extern void sub_8249C1B8();
+extern void sub_8249C2B8();
+extern void sub_8249C310();
+extern void sub_8249C358();
+extern void sub_8249C3A8();
+extern void sub_8249C4A8();
+extern void sub_8249C570();
+extern void sub_8249C628();
+extern void sub_8249C6F0();
+extern void sub_8249C7A8();
+extern void sub_8249C948();
+extern void sub_8249CAA8();
+extern void sub_8249CBC0();
+extern void sub_8249CCC8();
+extern void sub_8249CD70();
+extern void sub_8249CE38();
+extern void sub_8249CEB0();
+extern void sub_8249CFA0();
+extern char g_Cmd_8309D6F0[];
+extern char g_Cmd_8309D710[];
+extern char g_Cmd_8309D730[];
+extern char g_Cmd_8309D750[];
+extern char g_Cmd_8309D770[];
+extern char g_Cmd_8309D790[];
+extern char g_Cmd_8309D7D0[];
+extern char g_Cmd_8309D7F0[];
+extern char g_Cmd_8309D810[];
+extern char g_Cmd_8309D830[];
+extern char g_Cmd_8309D850[];
+extern char g_Cmd_8309D870[];
+extern char g_Cmd_8309D890[];
+extern char g_Cmd_8309D8B0[];
+extern char g_Cmd_8309D8D0[];
+extern char g_Cmd_8309D8F0[];
+extern char g_Cmd_8309D910[];
+extern char g_Cmd_8309D930[];
+extern char g_Cmd_8309D950[];
+extern char g_Cmd_8309D970[];
+extern char g_Cmd_8309D990[];
+extern char g_Cmd_8309D9B0[];
+extern char g_Cmd_8309D9D0[];
+extern char g_Cmd_8309D9F0[];
+extern char g_Cmd_8309DA10[];
+extern char g_Cmd_8309DA30[];
+extern char g_Cmd_8309DA50[];
+extern char g_Cmd_8309DA70[];
+extern char g_Cmd_8309DA90[];
+extern char g_Cmd_8309DAB0[];
+extern char g_Cmd_8309DAD0[];
+extern char g_Cmd_8309DAF0[];
+extern char g_Cmd_8309DB70[];
+extern char g_Cmd_8309DB90[];
+extern char g_Cmd_8309DBB0[];
+extern char g_Cmd_8309DBD0[];
+extern char g_Cmd_8309DBF0[];
+extern char g_Cmd_8309DC10[];
+extern char g_Cmd_8309DC30[];
+extern char g_Cmd_8309DC50[];
+extern char g_Cmd_8309DC70[];
+extern char g_Cmd_8309DC90[];
+extern char g_Cmd_8309DCB0[];
+extern char g_Cmd_8309DCD0[];
+extern char g_Cmd_8309DCF0[];
+extern char g_Cmd_8309DD10[];
+extern char g_Cmd_8309DD30[];
+extern char g_Cmd_8309DD50[];
+extern char g_Cmd_8309DD70[];
+extern void sub_82321728(void* pCmd, const wchar_t* pName, void* pHandler, void* pObj, const wchar_t* pDesc, const wchar_t* pArgs, int nArg6, int nArg7);
+
+void cPhysicsUniverse_RegisterConsoleCommands_8249CFE8()
+{
+        sub_82321728(g_Cmd_8309D6F0, L"deactivate", (void*)sub_8249BC28, 0, L"De-activate stuff", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D710, L"phygraph", (void*)sub_8249BCE8, 0, L"Timing Graph", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D730, L"phydrop", (void*)sub_8249B958, 0, L"Drop stuff", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D750, L"phydropud", (void*)sub_8249BA98, 0, L"Drop stuff upside down", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D770, L"phytst", (void*)sub_8249BD48, 0, L"Display physics stuff", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D790, L"raymaterialtest", (void*)sub_8249BDA8, 0, L"Display ray v's material tests", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D7D0, L"physurf", (void*)sub_8249BE08, 0, L"Display physics collision & materials", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D7F0, L"audsurf", (void*)sub_8249BE68, 0, L"Display audio collision and materials", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D810, L"phystats", (void*)sub_8249BEC8, 0, L"Display objects vital statistics", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D830, L"physkids", (void*)sub_8249BF28, 0, L"Display objects vital statistics", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D850, L"phycm", (void*)sub_8249BF88, 0, L"Display objects centre of mass", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D870, L"phyhp", (void*)sub_8249BFE8, 0, L"Display vehicle hardpoints/suspension", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D890, L"ragdoll", (void*)sub_8249C048, 0, L"Display ragdolls", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D8B0, L"activator", (void*)sub_8249C0A8, 0, L"Display Activator", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D8D0, L"pathphantom", (void*)sub_8249C108, 0, L"Display Path Phantom", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D8F0, L"charcollision", (void*)sub_8249C168, 0, L"Test detailed character collision model", L"misc", 0, 0);
+        sub_82321728(g_Cmd_8309D930, L"togglenewchanges", (void*)sub_8249B3A8, 0, L"toggle latest changes in/out", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D910, L"phylod", (void*)sub_8249C310, 0, L"toggle display of physics LOD", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D950, L"splineperformance", (void*)sub_8249B348, 0, L"show vehicle spline performance hits", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D970, L"splinemode", (void*)sub_8249B408, 0, L"vehicle spline following", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D990, L"fixsplinemode", (void*)sub_8249B710, 0, L"vehicle spline following fix mode", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D9B0, L"showsplinemode", (void*)sub_8249B7D8, 0, L"vehicle spline mode debug gfx", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D9D0, L"showsplineroute", (void*)sub_8249B838, 0, L"vehicle spline route debug gfx", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309D9F0, L"showsplinedata", (void*)sub_8249B898, 0, L"vehicle spline data debug", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DA10, L"disabledamage", (void*)sub_8249B8F8, 0, L"disable damage - particularly vehicle damage", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DA90, L"speedo", (void*)sub_8249C358, 0, L"toggle display of speed, rpm and gear", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DAB0, L"car", (void*)sub_8249CD70, 0, L"speedo & skid marks", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DA30, L"clon", (void*)sub_8249C3A8, 0, L"Enable Collisions", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DA50, L"cloff", (void*)sub_8249C1B8, 0, L"Disable Collisions", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DA70, L"collisionmodel", (void*)sub_8249C2B8, 0, L"Toggle Collision Models", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DAD0, L"steer", (void*)sub_8249C4A8, 0, L"Display Steering Debug", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DAF0, L"eng", (void*)sub_8249C628, 0, L"Display Engine Debug", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DAF0, L"togglesparks", (void*)sub_8249C570, 0, L"Display Vehicle Sparks", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DB70, L"drawpath", (void*)sub_8249C6F0, 0, L"Toggle Drawing Vehicle Paths", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DB90, L"recordpath", (void*)sub_8249C7A8, 0, L"Toggle Recording Paths", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DBB0, L"savepath", (void*)sub_8249C948, 0, L"Save Recorded Path", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DBD0, L"loadpath", (void*)sub_8249CAA8, 0, L"Load Recorded Path", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DBF0, L"RestartTraining", (void*)sub_8249CBC0, 0, L"Restart vehicle training", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DC10, L"SkipVehicle", (void*)sub_8249CCC8, 0, L"Skip to next vehicle", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DC30, L"ShowVehicleSeats", (void*)sub_82299000, 0, L"Renders the vehicle seat positions for the normal character in 3d space.", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DC50, L"testaccel", (void*)sub_82299000, 0, L"Test deceleration in different spline modes.", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DC70, L"testdecel", (void*)sub_82299000, 0, L"Test acceleration in different spline modes.", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DC90, L"hkmemorydump", (void*)sub_8249CE38, 0, L"dump Havok memory usage to file.", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DCB0, L"hktimerdump", (void*)sub_8249CFA0, 0, L"dump Havok timer usage to file.", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DCD0, L"hkmemlog", (void*)sub_82299000, 0, L"enable/disable memory tracking on Havok news/deletes .", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DCF0, L"hkmemrep", (void*)sub_82299000, 0, L"report memory still in use in memory tracking.", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DD10, L"vmt", (void*)sub_8249CEB0, 0, L"Vehicle Manager Test", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DD30, L"crash", (void*)sub_82299000, 0, L"try to reproduce ragdoll falling out terrain.", L"physics universe", 1, 0);
+        sub_82321728(g_Cmd_8309DD50, L"primtest", (void*)sub_82299000, 0, L"Test collision primitive file", L"misc", 0, 0);
+        sub_82321728(g_Cmd_8309DD70, L"dumpworld", (void*)sub_82299000, 0, L"Dump Havok world to XML file", L"misc", 0, 0);
+}
+
+// ---- retail 8248ED58: disables 12 Havok report/warning ids on the global report manager (82D1AF94) ----
+extern void* g_pUnknown82D1AF94;
+
+// PROVISIONAL name. 'pThis' is unused in retail.
+void cPhysicsUniverse_DisableHavokReports_8248ED58(cPhysicsUniverse* pThis)
+{
+    static const unsigned int aIds[12] = {
+        0x17AAA816, 0x2F0850DF, 0xF0FF0080, 0x53C94B42, 0x7004CF70, 0x5052CC14,
+        0xAD5D32BB, 0x70DC41CB, 0x2FF8C16F, 0x3AD17E8A, 0xAD4BB4DE, 0x26C49B67 };
+    typedef void (*tSet)(void*, unsigned int, char);
+    for (int i = 0; i < 12; i++)
+        (*(tSet**)g_pUnknown82D1AF94)[0xC / 4](g_pUnknown82D1AF94, aIds[i], 0);
+}
+
+// ---- retail 8248E8A8: one-time Havok world bring-up ----
+extern void sub_8298D560(void* pSettings, int nMode);
+extern char* sub_82493670(char* pMem, void* pSettings);
+extern void sub_82493A00();
+extern void sub_82978438(int pArg);
+extern void sub_8248C308();
+extern int sub_82956810(char* pMem, float* pA, float* pB, float fVal);
+extern void cPhysicsUniverse_DisableHavokReports_8248ED58(void* pUniverse);
+extern int sub_829DDD20(char* pMem);
+extern void SL_829DD2E0();
+extern void sub_829DDA88(int pObj, int pWorld);
+extern void sub_8294EB50(void* pVec, int nElem);
+extern int sub_829F2698(char* pMem, void* pVec, int nFlag);
+extern void sub_829F1C08(int pDebugger, int nPort);
+extern int sub_82952838(char* pMem, int nSize);
+extern void sub_8294EA18(int nSize);
+extern void sub_8294E970();
+extern int sub_8247F7A8(char* pMem);
+extern void sub_8248F2C8(void* pUniverse);
+extern void sub_82986998(int pWorld, int pObj, int a, int b, int c);
+extern void sub_829851C0(int pWorld, int a, int b);
+extern void sub_8247FA68(char* pBlock);
+extern void sub_829822E8(int pWorld);
+extern void sub_829887F8(char* pMem, float* pVec, int nFlag);
+extern void sub_82981E40(int pWorld, char* pObj);
+extern void sub_82956410(char* pMem, float fRadius);
+extern void sub_8294E7F0(void* pPool, void* p, int nBytes, int nAlign);
+extern __declspec(thread) void* t_pPhysicsPool; // TLS slot 1 (offset 4)
+extern void* operator_new(int nSize, int nTag, const char* pFile, int nLine);
+extern void cPhysicsUniverse_RegisterConsoleCommands_8249CFE8();
+extern float g_f82071A84;
+extern float g_f820EDB18;
+extern float g_f82072008;
+extern float g_af82BAE734[];
+extern float g_f82070E6C;
+extern float g_f820722DC;
+extern float g_af82C626B0[];
+extern int g_nUnknown82DE2590;
+extern int g_nUnknown82DE3EC0;
+extern int g_nUnknown82DE3EBC;
+extern int g_nUnknown82DE3EB4;
+extern int g_nUnknown82DE3EE8;
+extern int g_nUnknown82DE3EC4;
+extern int g_nUnknown82DE3EC8;
+extern unsigned char g_bUnknown82DE3EB8;
+extern unsigned char g_bUnknown82DE3EB9;
+extern char g_VT820B4B84[];  // vtable of the 0x6030-byte helper stored at +0x100
+extern char g_VT820B4D04[];  // vtable of the 0xA0-byte object at 82DE3EC4
+extern char g_Unknown82D0064C[];
+
+static char* PuAlloc(int nSize, int nTag)
+{
+    typedef char* (*tAlloc)(void*, int, int);
+    return (*(tAlloc**)g_pBlockAllocator_82D1AEE8)[0x10 / 4](g_pBlockAllocator_82D1AEE8, nSize, nTag);
+}
+
+// PROVISIONAL name. Creates the Havok world (global settings block 830987E0, world object at 82DE3EEC), the broadphase/visual-debugger helpers
+// and the 0x6030-byte helper at this+0x100, then registers the physics console commands.
+void cPhysicsUniverse_InitHavok_8248E8A8(cPhysicsUniverse* pThis)
+{
+    if (g_nUnknown82DE3EEC != 0)
+        return;
+    char* pSet = (char*)&g_PhysicsSettings_830987E0;
+    sub_8298D560(pSet, 5);
+    pSet[0x95] = 4;
+    *(float*)(pSet + 0x24) = g_f82071A84;
+    pSet[0x68] = 2;
+    *(float*)(pSet + 0x90) = g_af82C626B0[4];
+    char* pWorldMem = PuAlloc(0x3D0, 0x2C);
+    *(short*)(pWorldMem + 4) = 0x3D0;
+    g_nUnknown82DE3EEC = (int)sub_82493670(pWorldMem, pSet);
+    sub_82493A00();
+    sub_82978438(*(int*)(g_nUnknown82DE3EEC + 0x7C));
+    sub_8248C308();
+    char* pBroad = PuAlloc(0x30, 0x24);
+    float aB[4];
+    float aA[4];
+    float fC = g_af82BAE734[4];
+    aB[0] = fC;
+    aB[1] = g_f820EDB18;
+    aB[2] = fC;
+    aB[3] = g_f820722DC;
+    aA[0] = fC;
+    aA[1] = g_f82072008;
+    aA[2] = fC;
+    aA[3] = g_f820722DC;
+    *(short*)(pBroad + 4) = 0x30;
+    g_nUnknown82DE2590 = sub_82956810(pBroad, aA, aB, g_af82BAE734[5]);
+    cPhysicsUniverse_DisableHavokReports_8248ED58(pThis);
+    if (g_bUnknown82DE3EB8 != 0)
+    {
+        char* pMgr = PuAlloc(0x74, 0x32);
+        *(short*)(pMgr + 4) = 0x74;
+        g_nUnknown82DE3EC0 = sub_829DDD20(pMgr);
+        SL_829DD2E0();
+        sub_829DDA88(g_nUnknown82DE3EC0, g_nUnknown82DE3EEC);
+        struct { char** pData; int nCount; unsigned int nCap; } vec;
+        vec.pData = 0;
+        vec.nCount = 0;
+        vec.nCap = 0x80000000;
+        char* pArg = g_nUnknown82DE3EC0 != 0 ? (char*)g_nUnknown82DE3EC0 + 8 : 0;
+        sub_8294EB50(&vec, 4);
+        vec.pData[vec.nCount] = pArg;
+        vec.nCount = vec.nCount + 1;
+        char* pVdb = PuAlloc(0x90, 0x32);
+        *(short*)(pVdb + 4) = 0x90;
+        g_nUnknown82DE3EBC = sub_829F2698(pVdb, &vec, 0);
+        sub_829F1C08(g_nUnknown82DE3EBC, 0x61A9);
+        if (g_bUnknown82DE3EB9 != 0 && g_nUnknown82DE3EB4 == 0)
+        {
+            char* pBuf = PuAlloc(0x28, 0x18);
+            if (pBuf != 0)
+                g_nUnknown82DE3EB4 = sub_82952838(pBuf, 0xF4240);
+            else
+                g_nUnknown82DE3EB4 = 0;
+            sub_8294EA18(0xFA000);
+            sub_8294E970();
+        }
+        g_bUnknown82DE3EE2 = true;
+        if ((vec.nCap & 0x80000000) == 0)
+            sub_8294E7F0(t_pPhysicsPool, vec.pData, vec.nCap << 2, 0x14);
+    }
+    pSet[0xA0] = 1;
+    char* pObj = PuAlloc(0x2D0, 0x24);
+    *(short*)(pObj + 4) = 0x2D0;
+    g_nUnknown82DE3EE8 = sub_8247F7A8(pObj);
+    sub_8248F2C8(pThis);
+    sub_82986998(g_nUnknown82DE3EEC, g_nUnknown82DE3EE8, 1, 0, 1);
+    sub_829851C0(g_nUnknown82DE3EEC, 0, 1);
+    char* pHelper = (char*)operator_new(0x6030, 5, "z:\\rtw\\depts\\prog\\libraries\\shared\\physics\\cPhysicsUniverse.cpp", 0x5E4);
+    if (pHelper != 0)
+    {
+        *(char**)pHelper = g_VT820B4B84;
+        char* pBlkA = pHelper + 0x10;
+        sub_8247FA68(pBlkA);
+        char* pBlkB = pHelper + 0x3020;
+        sub_8247FA68(pBlkB);
+        unsigned short n = *(unsigned short*)pBlkA;
+        *(unsigned short*)pBlkA = 0;
+        *(unsigned short*)(pBlkA + 2) = n;
+        n = *(unsigned short*)pBlkB;
+        *(unsigned short*)pBlkB = 0;
+        *(unsigned short*)(pBlkB + 2) = n;
+    }
+    *(char**)((char*)pThis + 0x100) = pHelper;
+    sub_829822E8(g_nUnknown82DE3EEC);
+    float fZ = g_af82C626B0[4];
+    float aV[4];
+    aV[0] = fZ;
+    aV[1] = fZ;
+    aV[2] = fZ;
+    aV[3] = g_f820722DC;
+    char* pCtl = PuAlloc(0xA0, 0x2E);
+    *(short*)(pCtl + 4) = 0xA0;
+    sub_829887F8(pCtl, aV, 0);
+    g_nUnknown82DE3EC4 = (int)pCtl;
+    *(char**)pCtl = g_VT820B4D04;
+    sub_82981E40(g_nUnknown82DE3EEC, pCtl);
+    char* pShape = PuAlloc(0x10, 0x24);
+    *(short*)(pShape + 4) = 0x10;
+    sub_82956410(pShape, g_f82070E6C);
+    g_nUnknown82DE3EC8 = (int)pShape;
+    *(char**)(pShape + 8) = g_Unknown82D0064C;
+    cPhysicsUniverse_RegisterConsoleCommands_8249CFE8();
+}
+
+// ---- retail 8248EF70: Havok world shutdown (counterpart of 8248E8A8) ----
+extern void sub_82980A50(int pWorld, void* pHelper);
+extern void sub_82981F68(int pWorld, int pObj);
+extern void sub_82987B38(int p);
+extern void sub_822C8F20();
+extern int g_nUnknown82DE3EB0;
+extern int g_nUnknown82DE3EF0;
+
+// Drop one reference on a refcounted object (u16 flag at +4, u16 count at +6, vtable slot 0 deletes).
+static void PuRelease(char* p)
+{
+    if (*(unsigned short*)(p + 4) != 0)
+    {
+        short n = (short)(*(short*)(p + 6) - 1);
+        *(short*)(p + 6) = n;
+        if (n == 0)
+        {
+            typedef void (*tDel)(void*, int);
+            (*(tDel*)(*(char**)p))(p, 1);
+        }
+    }
+}
+
+// PROVISIONAL name.
+void cPhysicsUniverse_ShutdownHavok_8248EF70(cPhysicsUniverse* pThis)
+{
+    sub_82980A50(g_nUnknown82DE3EEC, *(void**)((char*)pThis + 0x100));
+    char* pHelper = *(char**)((char*)pThis + 0x100);
+    if (pHelper != 0)
+    {
+        typedef void (*tDel)(void*, int);
+        (*(tDel*)(*(char**)pHelper + 0x10))(pHelper, 1);
+        *(char**)((char*)pThis + 0x100) = 0;
+    }
+    sub_82981F68(g_nUnknown82DE3EEC, g_nUnknown82DE3EC4);
+    sub_82987B38(g_nUnknown82DE3EC4);
+    g_nUnknown82DE3EC4 = 0;
+    PuRelease((char*)g_nUnknown82DE3EC8);
+    g_nUnknown82DE3EC8 = 0;
+    sub_822C8F20();
+    sub_82987B38(g_nUnknown82DE3EB0);
+    g_nUnknown82DE3EB0 = 0;
+    if (g_nUnknown82DE3EE8 != 0)
+    {
+        PuRelease((char*)g_nUnknown82DE3EE8);
+        g_nUnknown82DE3EE8 = 0;
+    }
+    char* pA = (char*)g_nUnknown82DE3EF0;
+    if (pA != 0)
+    {
+        sub_82987B38(*(int*)(pA + 0x380));
+        *(int*)(pA + 0x380) = 0;
+        *(int*)(pA + 0x388) = 0;
+        *(float*)(pA + 0x384) = g_af82C626B0[4];
+        PuRelease((char*)g_nUnknown82DE3EF0);
+        g_nUnknown82DE3EF0 = 0;
+    }
+    char* pW = (char*)g_nUnknown82DE3EEC;
+    if (pW != 0)
+    {
+        sub_82987B38(*(int*)(pW + 0x380));
+        *(int*)(pW + 0x380) = 0;
+        *(int*)(pW + 0x388) = 0;
+        *(float*)(pW + 0x384) = g_af82C626B0[4];
+        PuRelease((char*)g_nUnknown82DE3EEC);
+        g_nUnknown82DE3EEC = 0;
+    }
+    if (g_nUnknown82DE3EBC != 0)
+    {
+        PuRelease((char*)g_nUnknown82DE3EBC);
+        g_nUnknown82DE3EBC = 0;
+    }
+    if (g_nUnknown82DE3EC0 != 0)
+    {
+        PuRelease((char*)g_nUnknown82DE3EC0);
+        g_nUnknown82DE3EC0 = 0;
+    }
+}
+
+// ---- retail 82492A58 ----
+extern int ShapeCast_8248C3E0(int a, int nShapeArg, int c, int d, int e);
+extern float g_f820ED650;
+
+// PROVISIONAL name. Packs two vec3 into 16-byte padded quads and forwards to ShapeCast (c and d swapped).
+int cPhysicsUniverse_CastBetween_82492A58(const float* pFrom, const float* pTo, int c, int d)
+{
+    float aA[8];
+    float aB[8];
+    aA[0] = g_f820ED650; aA[1] = g_f820ED650; aA[2] = g_f820ED650; aA[3] = g_f820ED650;
+    aB[0] = g_f820ED650; aB[1] = g_f820ED650; aB[2] = g_f820ED650; aB[3] = g_f820ED650;
+    float aF[4];
+    float aT[4];
+    aF[0] = pFrom[0];
+    aF[1] = pFrom[1];
+    aF[2] = pFrom[2];
+    aF[3] = g_f820722DC;
+    aT[0] = pTo[0];
+    aT[1] = pTo[1];
+    aT[2] = pTo[2];
+    aT[3] = g_f820722DC;
+    memcpy(aA, aF, 16);
+    memcpy(aB, aT, 16);
+    return ShapeCast_8248C3E0((int)aA, (int)aB, d, c, 0);
+}
+
+// ---- retail 82492B18 ----
+extern int sub_8248C488(int pFrom, int b, int c, int d, int e);
+
+// PROVISIONAL name. Packs one vec3 into a padded quad and forwards to 8248C488.
+int cPhysicsUniverse_CastPoint_82492B18(const float* pFrom, int b, int c, int d)
+{
+    float aA[4];
+    float aF[4];
+    aA[0] = g_f820ED650; aA[1] = g_f820ED650; aA[2] = g_f820ED650; aA[3] = g_f820ED650;
+    aF[0] = pFrom[0];
+    aF[1] = pFrom[1];
+    aF[2] = pFrom[2];
+    aF[3] = g_f820722DC;
+    memcpy(aA, aF, 16);
+    return sub_8248C488((int)aA, b, c, d, 0);
 }

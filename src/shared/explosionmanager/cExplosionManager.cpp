@@ -7,6 +7,7 @@
 #include "rws/classfactory.h"
 #include "cExplosionLevelInfo.h"
 #include "cExplosionManager.h"
+#include <string.h>
 #include "cExplosionEffect.h"
 #include "cExplosionEffectManager.h"
 #include "rws/attributes.h"
@@ -308,6 +309,14 @@ extern char* sub_82375AE0(void* pOut, char* pObj);            // retail 82375AE0
 extern char sub_82494600(float* pFrom, float* pTo, int nFilter, int nArg4, int nArg5, int nArg6, void* pIgnore); // retail 82494600 (IsLineBlocked)
 extern char* sub_82375C08(char* pObj, int nArg);              // retail 82375C08
 extern void sub_824DFB30(char* pObj, int nArg);               // retail 824DFB30
+struct ExplosionSafePtrNode
+{
+    char* pVtbl;
+    ExplosionSafePtrNode* pPrev;   // +0x04
+    ExplosionSafePtrNode* pNext;   // +0x08
+    char* pTarget;                 // +0x0C
+};
+
 extern char* g_pUnknown82DE2674;                              // retail 82DE2674
 
 void cExplosionManager_ApplyToObjects_82374A50(char* pThis, char* pExplosion, int nArg5, int nArg6, unsigned char nByteD7, int nIntD8, int nType)
@@ -462,16 +471,84 @@ void Ctor_823751D8(void* pThis)
             w[4 + nBlk * 0x10 + i] = g_aExplosionInitMtx_82C3E430[i];
 }
 
+extern char* g_pUnknown82DE2674; // retail 82DE2674 (clock owner: +0x274 -> +0x20 is the time in msec)
+
+// Points the safe-pointer node at pNode to pTarget (+0x20 adjusted) through a temporary node, as retail inlines it (see 82375C08).
+static void ExplosionRequest_SetNode(char* pNode, char* pTarget)
+{
+    ExplosionSafePtrNode tmp;
+    char* t = pTarget != 0 ? pTarget + 0x20 : 0;
+    tmp.pVtbl = Vtbl_8207B734;
+    tmp.pTarget = t;
+    if (t != 0)
+    {
+        ExplosionSafePtrNode* pList = reinterpret_cast<ExplosionSafePtrNode*>(t + 4);
+        tmp.pNext = pList;
+        tmp.pPrev = pList->pPrev;
+        pList->pPrev = &tmp;
+        tmp.pPrev->pNext = &tmp;
+    }
+    ExplosionSafePtrNode* n = reinterpret_cast<ExplosionSafePtrNode*>(pNode);
+    if (n->pTarget != 0)
+    {
+        n->pNext->pPrev = n->pPrev;
+        n->pPrev->pNext = n->pNext;
+    }
+    n->pTarget = t;
+    if (t != 0)
+    {
+        ExplosionSafePtrNode* pList = reinterpret_cast<ExplosionSafePtrNode*>(t + 4);
+        n->pNext = pList;
+        n->pPrev = pList->pPrev;
+        pList->pPrev = n;
+        n->pPrev->pNext = n;
+        tmp.pNext->pPrev = tmp.pPrev;
+        tmp.pPrev->pNext = tmp.pNext;
+    }
+    tmp.pVtbl = Vtbl_820E5958;
+}
+
+// retail 82375558 (PROVISIONAL name): fills a request record (Ctor_823751D8 object): flags +0xD5 (bD5), +0xD7 (bD7), +0xD2 (bD2), the
+// word +0xCC (nCC) and +0xD0 (nD0), copies the two 4x4 matrices (mA to +0x10, mB to +0x50), sets the end time +0xC8 = clock + (bNoDelay ? 0 :
+// manager +0x164), and points the safe-pointer nodes +0xA0 / +0xB0 at pA / pB. Returns 1.
+int ExplosionRequest_Fill_82375558(char* pThis, char* pA, char* pB, int bD7, int bD5, int bNoDelay, int nCC, const float* mA,
+                                   const float* mB, unsigned short nD0, int bD2)
+{
+    *reinterpret_cast<unsigned char*>(pThis + 0xD5) = static_cast<unsigned char>(bD5);
+    *reinterpret_cast<int*>(pThis + 0xCC) = nCC;
+    memcpy(pThis + 0x10, mA, 0x40);
+    memcpy(pThis + 0x50, mB, 0x40);
+    *reinterpret_cast<unsigned short*>(pThis + 0xD0) = nD0;
+    *reinterpret_cast<unsigned char*>(pThis + 0xD2) = static_cast<unsigned char>(bD2);
+    int nDelay = (static_cast<unsigned char>(bNoDelay) == 0) ? *reinterpret_cast<int*>(g_n82DE2644 + 0x164) : 0;
+    *reinterpret_cast<int*>(pThis + 0xC8) = *reinterpret_cast<int*>(*reinterpret_cast<char**>(g_pUnknown82DE2674 + 0x274) + 0x20) + nDelay;
+    ExplosionRequest_SetNode(pThis + 0xA0, pA);
+    ExplosionRequest_SetNode(pThis + 0xB0, pB);
+    *reinterpret_cast<unsigned char*>(pThis + 0xD7) = static_cast<unsigned char>(bD7);
+    return 1;
+}
+
+// retail 823757E0 (PROVISIONAL name): variant of 82375558 with an explicit end time nEnd (+0xC8): clears the +0xA0 node, points +0xB0 at pB,
+// sets +0xD5/+0xCC/+0xD0/+0xD2/+0xD7 and the matrices, and flags +0xD6 = 1. Returns void (r3 untouched).
+void ExplosionRequest_FillTimed_823757E0(char* pThis, int nEnd, int nUnused, char* pB, int bD7, int bD5, int nCC, const float* mA,
+                                         const float* mB, unsigned short nD0, int bD2)
+{
+    *reinterpret_cast<unsigned char*>(pThis + 0xD5) = static_cast<unsigned char>(bD5);
+    *reinterpret_cast<int*>(pThis + 0xCC) = nCC;
+    memcpy(pThis + 0x10, mA, 0x40);
+    memcpy(pThis + 0x50, mB, 0x40);
+    *reinterpret_cast<unsigned short*>(pThis + 0xD0) = nD0;
+    *reinterpret_cast<unsigned char*>(pThis + 0xD2) = static_cast<unsigned char>(bD2);
+    *reinterpret_cast<int*>(pThis + 0xC8) = nEnd;
+    ExplosionRequest_SetNode(pThis + 0xA0, 0);
+    ExplosionRequest_SetNode(pThis + 0xB0, pB);
+    *reinterpret_cast<unsigned char*>(pThis + 0xD7) = static_cast<unsigned char>(bD7);
+    *reinterpret_cast<unsigned char*>(pThis + 0xD6) = 1;
+}
+
 // retail 82375C08 (PROVISIONAL name): re-targets the safe-pointer node at pObj+0xA0 to pTarget (+0x20 adjusted; the 8207B734 node vtable
 // is the live safe-pointer type). Retail builds a temporary node for the adjusted pointer, links it, moves it into the member node and unlinks
 // the temporary again. Returns pObj (r3 is untouched).
-struct ExplosionSafePtrNode
-{
-    char* pVtbl;
-    ExplosionSafePtrNode* pPrev;   // +0x04
-    ExplosionSafePtrNode* pNext;   // +0x08
-    char* pTarget;                 // +0x0C
-};
 
 char* sub_82375C08(char* pObj, char* pTarget)
 {

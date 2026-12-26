@@ -527,3 +527,22 @@ cNonGameBase* cCharacterInterface::SpawnFromPrototype(GOM::cObjectPrototype* pPr
 }
 
 extern void* DeletingDtor_822B6928(void* pThis, unsigned nFlags); // retail 822B6928
+
+
+// retail 823172D0 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCharacterInterface_Slot0_823172D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822B6928(pThis - 0x18, nFlags);
+}
+
+// retail 82317348 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCharacterInterface_Slot0_82317348(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822B6928(pThis - 0x20, nFlags);
+}
+
+// retail 82317358 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCharacterInterface_Slot0_82317358(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822B6928(pThis - 0x40, nFlags);
+}

@@ -73,6 +73,8 @@ public:
     const char* RetName() const; // retail 82140B60 (non-virtual here: the base chain is unmodelled)
     cAiManager(const RWS::CAttributePacket& attr); // retail 821456C0
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 82146E10
+    virtual Fun_Runtime::RetVal Init(const RWS::CAttributePacket& attr); // retail 821459B8 (creates the AI sub-managers)
+    virtual Fun_Runtime::RetVal Term(); // retail 82146728
 
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82140AF8
     // retail 82144EA0. Builds the class descriptor on first use: class ID 1514, size 0x248.

@@ -7,6 +7,31 @@ extern unsigned int g_NetGrenadeOk_8309153C; // DAT_8309153C
 
 static const char s_cNetWeapon_File[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\networkgamemechanics\\cNetWeapon.cpp";
 
+// 8247A720 - PROVISIONAL name: resets the weapon's link fields (+0x58..+0xA0) to their initial values and bumps the byte at +0x25 by 5.
+void cNetWeapon_ResetLinkState_8247A720(unsigned int* pRet, char* pThis)
+{
+    *(int*)(pThis + 0x58) = 1;
+    *(char*)(pThis + 0x64) = 1;
+    *(int*)(pThis + 0x70) = 1;
+    *(int*)(pThis + 0x80) = 1;
+    *(int*)(pThis + 0x90) = 1;
+    *(int*)(pThis + 0xA0) = 1;
+    *(int*)(pThis + 0x98) = 1;
+    unsigned char nByte = *(unsigned char*)(pThis + 0x25);
+    *(int*)(pThis + 0x60) = 0;
+    *(char*)(pThis + 0x25) = (char)(nByte + 5);
+    *(short*)(pThis + 0x5C) = 0xC8;
+    *(char*)(pThis + 0x65) = 0;
+    *(short*)(pThis + 0x6C) = 0;
+    *(int*)(pThis + 0x68) = 0;
+    *(short*)(pThis + 0x7C) = 0;
+    *(int*)(pThis + 0x78) = 2;
+    *(short*)(pThis + 0x8C) = 0;
+    *(int*)(pThis + 0x88) = 2;
+    *(short*)(pThis + 0x9C) = 0xC8;
+    *pRet = g_NetGrenadeOk_8309153C;
+}
+
 // 8247A790 - PROVISIONAL name: builds the weapon part of the create record (+0x4A..+0x74) and counts its two parts.
 unsigned int* cNetWeapon_BuildCreateRecord_8247A790(unsigned int* pOut, char* pSrc, unsigned char* pCounter, char* pRec)
 {
@@ -33,6 +58,16 @@ unsigned int* cNetWeapon_BuildCreateRecord_8247A790(unsigned int* pOut, char* pS
 }
 
 extern int* Ctor82474370(int* p, int* o, char k, int a, int b); // retail 82474370 (base handler)
+
+extern unsigned char cNetEquipment_SyncRecordField_824743D8(char* pThis, unsigned char nMode, char* pRec); // cNetEquipment.cpp
+
+// retail 8247A990 - PROVISIONAL name: modes 3 and 4 are handled here (return 1); any other mode goes to the base field sync.
+unsigned char cNetWeapon_SyncRecordField_8247A990(char* pThis, unsigned char nMode, char* pRec)
+{
+    if ((unsigned char)(nMode - 3) <= 1)
+        return 1;
+    return cNetEquipment_SyncRecordField_824743D8(pThis, nMode, pRec);
+}
 
 // retail 8247A9B0 - PROVISIONAL name: message types 3 and 4 go to virtuals 0x88 / 0x9C, others to the base handler
 unsigned int* sub_8247A9B0(unsigned int* pOut, char* pThis, unsigned char nType, int nUnused, char* pArg)
