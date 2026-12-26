@@ -288,3 +288,9 @@ cInfo* cInfo::FindInfoNearest_NoZeroSize(Fun_Runtime::Vec3 vecPosition)
     Fun_Runtime::Vec3 aPosition(vecPosition.X(), vecPosition.Y(), vecPosition.Z());
     return sub_8215AF78(&aPosition);
 }
+
+// retail 8215B518 (PROVISIONAL name; no .pdata, no direct callers): tail-calls cInfo::RetInfoByName
+cInfo* cInfo_RetInfoByNameThunk_8215B518(const char* pName)
+{
+    return cInfo::RetInfoByName(pName);
+}

@@ -249,3 +249,59 @@ const void* CSightEntityInfo_GetClassKey_82A48C68()
 {
     return (const void*)0x82D2ACC8;
 }
+
+// ---- slot "resolve properties" functions of the CNearest*EntityInfo classes (PROVISIONAL names; free-function form, class layout not modelled
+// here): run the base step, then look up the property objects of the entity at this+8 by class key into this+0x78 (and this+0x7C); the
+// result is the base step's result, zeroed when a lookup fails ----
+extern "C" int sub_82A16C48(int nObj, unsigned nKey); // todo callee (retail 82A16C48), as declared in Agents.cpp
+extern int sub_82A1CD08(int);                         // retail 82A1CD08, as declared in LeafAccessors.cpp
+
+// retail 82A47068 (vtable 8205547C): keys 82D2A428 and 82D2ACC8
+int CNearestSeenEntityEntityInfo_Resolve_82A47068(char* pThis)
+{
+    int nResult = sub_82A1CD08((int)pThis);
+    *(int*)(pThis + 0x78) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A428);
+    *(int*)(pThis + 0x7C) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2ACC8);
+    if (*(int*)(pThis + 0x78) == 0)
+        nResult = 0;
+    if (*(int*)(pThis + 0x7C) == 0)
+        nResult = 0;
+    return nResult;
+}
+
+// retail 82A47DF0 (vtable 82055568 slot 1): keys 82D2A428 and 82D2A200
+int CNearestVisibleEntityEntityInfo_Resolve_82A47DF0(char* pThis)
+{
+    int nResult = sub_82A1CD08((int)pThis);
+    *(int*)(pThis + 0x78) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A428);
+    *(int*)(pThis + 0x7C) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A200);
+    if (*(int*)(pThis + 0x78) == 0)
+        nResult = 0;
+    if (*(int*)(pThis + 0x7C) == 0)
+        nResult = 0;
+    return nResult;
+}
+
+// retail 82A483F0 (vtable 82055620 slot 1): key 82D2A428 only
+int CNearestEntityEntityInfo_Resolve_82A483F0(char* pThis)
+{
+    int nResult = sub_82A1CD08((int)pThis);
+    int nProp = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A428);
+    *(int*)(pThis + 0x78) = nProp;
+    if (nProp == 0)
+        nResult = 0;
+    return nResult;
+}
+
+// retail 82A48770 (vtable 82055678 slot 1): keys 82D2A428 and 82D2A314
+int CNearestEnemyEntityInfo_Resolve_82A48770(char* pThis)
+{
+    int nResult = sub_82A1CD08((int)pThis);
+    *(int*)(pThis + 0x78) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A428);
+    *(int*)(pThis + 0x7C) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A314);
+    if (*(int*)(pThis + 0x78) == 0)
+        nResult = 0;
+    if (*(int*)(pThis + 0x7C) == 0)
+        nResult = 0;
+    return nResult;
+}

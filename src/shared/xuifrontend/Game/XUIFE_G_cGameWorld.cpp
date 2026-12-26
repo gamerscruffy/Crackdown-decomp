@@ -462,3 +462,11 @@ bool XUIFE_cGameAnimation::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_XUIFE_cGameAnimation->IsA(testClass);
 }
+
+// retail 826138B0: XUIFE_cGameStaticEntity scalar deleting destructor (arity from asm: this, delete flags)
+extern void* sub_826138B0(void* pThis, unsigned nFlags);
+
+// retail 8269ABD8, 8269AD10, 8269AD48 - PROVISIONAL names: this-adjusting thunks (secondary-base slots) into the scalar deleting destructor
+void* XUIFE_cGameStaticEntity_Thunk_8269ABD8(char* pThis, unsigned nFlags) { return sub_826138B0(pThis - 0x18, nFlags); }
+void* XUIFE_cGameStaticEntity_Thunk_8269AD10(char* pThis, unsigned nFlags) { return sub_826138B0(pThis - 0x20, nFlags); }
+void* XUIFE_cGameStaticEntity_Thunk_8269AD48(char* pThis, unsigned nFlags) { return sub_826138B0(pThis - 0x40, nFlags); }

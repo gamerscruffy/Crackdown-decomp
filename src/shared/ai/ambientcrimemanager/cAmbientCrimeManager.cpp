@@ -417,3 +417,10 @@ void* cAmbientCrimeManager_Slot1_821F7020()
 {
     return g_Unknown82BADC8C;
 }
+
+// retail 821FAB60 (PROVISIONAL name; vtable 820828BC at +0x18, slot 0): this-adjusting thunk (-0x18) to the scalar deleting destructor DeletingDtor_821F7DB8
+extern void* DeletingDtor_821F7DB8(void* pThis, unsigned nFlags);
+void* cAmbientCrimeManager_Slot0_821FAB60(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821F7DB8(pThis - 0x18, nFlags);
+}

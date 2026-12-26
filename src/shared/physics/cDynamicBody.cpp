@@ -1697,3 +1697,16 @@ const Fun_Runtime::cClass& cDynamicBody_RetClassThunk_824F21A8(char* pThis)
 {
     return reinterpret_cast<const cDynamicBody*>(pThis - 0x16C)->RetClass();
 }
+
+// retail 82486BC8 (PROVISIONAL name): vtable slot 11 - tail-calls vtable slot 0x400 with a zero argument
+void cDynamicBody_Slot11_82486BC8(void* pThis)
+{
+    typedef void (*tSlot)(void*, int);
+    (*reinterpret_cast<tSlot**>(pThis))[0x400 / 4](pThis, 0);
+}
+
+// retail 82486BE0 (PROVISIONAL name): vtable slot 9 - true when the byte at +0x378 is non-zero
+bool cDynamicBody_Slot9_82486BE0(char* pThis)
+{
+    return *reinterpret_cast<unsigned char*>(pThis + 0x378) != 0;
+}

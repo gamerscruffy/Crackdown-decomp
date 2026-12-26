@@ -266,3 +266,83 @@ void cNetCommManager_Unknown82466D10(char* pThis, int nUnused, int nValue)
     *(unsigned char*)(pThis + 0x324) = 1;
     *(int*)(pThis + 0x33C) = nValue;
 }
+
+// retail 82468750 (PROVISIONAL name): vtable slot 30 - decrements the counter selected by the byte at +0x31C (0: the byte at +0x31D;
+// 1: nothing; n >= 2: the byte at +0x48 of the n-th comm of the list at +0x2BC), stopping at zero
+void cNetCommManager_Slot30_82468750(char* pThis)
+{
+    unsigned char nSel = *(unsigned char*)(pThis + 0x31C);
+    if (nSel < 1)
+    {
+        unsigned char nCount = *(unsigned char*)(pThis + 0x31D);
+        if (nCount != 0)
+            *(unsigned char*)(pThis + 0x31D) = (unsigned char)(nCount - 1);
+        return;
+    }
+    if (nSel == 1)
+        return;
+    char* pNode = *(char**)(pThis + 0x2BC);
+    if (pNode == 0)
+        return;
+    unsigned char nIndex = 2;
+    do
+    {
+        char* pComm = *(char**)(pNode + 0xC);
+        if (nSel == nIndex)
+        {
+            unsigned char nCount = *(unsigned char*)(pComm + 0x48);
+            if (nCount != 0)
+                *(unsigned char*)(pComm + 0x48) = (unsigned char)(nCount - 1);
+            return;
+        }
+        pNode = *(char**)(pNode + 4);
+        nIndex = (unsigned char)(nIndex + 1);
+    } while (pNode != 0);
+}
+
+// retail 824687C8 (PROVISIONAL name): vtable slot 31 - increments the counter selected as in slot 30 (the byte at +0x31D saturates at 0xFF, the comm byte at +0x48 at 1)
+void cNetCommManager_Slot31_824687C8(char* pThis)
+{
+    unsigned char nSel = *(unsigned char*)(pThis + 0x31C);
+    if (nSel < 1)
+    {
+        unsigned char nCount = *(unsigned char*)(pThis + 0x31D);
+        if (nCount < 0xFF)
+            *(unsigned char*)(pThis + 0x31D) = (unsigned char)(nCount + 1);
+        return;
+    }
+    if (nSel == 1)
+        return;
+    char* pNode = *(char**)(pThis + 0x2BC);
+    if (pNode == 0)
+        return;
+    unsigned char nIndex = 2;
+    do
+    {
+        char* pComm = *(char**)(pNode + 0xC);
+        if (nSel == nIndex)
+        {
+            unsigned char nCount = *(unsigned char*)(pComm + 0x48);
+            if (nCount < 1)
+                *(unsigned char*)(pComm + 0x48) = (unsigned char)(nCount + 1);
+            return;
+        }
+        pNode = *(char**)(pNode + 4);
+        nIndex = (unsigned char)(nIndex + 1);
+    } while (pNode != 0);
+}
+
+// retail 82468840 (PROVISIONAL name): vtable slot 34 - toggles the selector byte at +0x31C: from 0 to 1 (byte +0x31D + 1 when that byte is non-zero), otherwise back to 0
+void cNetCommManager_Slot34_82468840(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x31C) == 0)
+    {
+        unsigned char nCount = *(unsigned char*)(pThis + 0x31D);
+        if (nCount == 0)
+            *(unsigned char*)(pThis + 0x31C) = 1;
+        else
+            *(unsigned char*)(pThis + 0x31C) = (unsigned char)(nCount + 1);
+        return;
+    }
+    *(unsigned char*)(pThis + 0x31C) = 0;
+}

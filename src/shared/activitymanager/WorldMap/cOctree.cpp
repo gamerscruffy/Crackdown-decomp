@@ -1,12 +1,12 @@
 // z:\rtw\depts\prog\libraries\shared\activitymanager\WorldMap/cOctree.cpp (part)
 #include "fundamental/Memory.h"
 #include <string.h>
+#include <math.h>
 
 extern void* sub_82380F80(void* p, unsigned nSize, int a, int b, const char* pFile, int nLine); // FunRealloc
 extern float g_f8207047C; // retail 8207047C (0.5f)
 extern float g_f820722CC; // retail 820722CC (1.0f)
 void sub_821366D0(void* pOctree, int nIndex, const void* pItem);
-extern unsigned short sub_821367E0(void* pOctree, unsigned short nNode, const float* pMin, const float* pMax, const float* pHalf); // retail 821367E0 (descend one level)
 
 struct cOctree
 {
@@ -17,8 +17,11 @@ struct cOctree
     char*          m_pItems;    // +0x10 (0x20-byte entries)
     unsigned short m_nCapacity; // +0x14
     unsigned short m_nCount;    // +0x16
+    float          m_fSize;     // +0x18
+    unsigned char  m_nMaxDepth; // +0x1C
 
-    void AddNode(const float* pPos, char cFlag);
+    unsigned short FindChildNode(unsigned short nNode, const float* pMin, const float* pMax, const float* pHalf);
+    unsigned short AddNode(const float* pPos, char cFlag);
     void AddItem(int nId, const int* pSrc);
     void RemoveItem(unsigned nId, bool bRenumber);
 };
@@ -93,7 +96,7 @@ void sub_821366D0(void* pOctree, int nIndex, const void* pItem)
     do
     {
         nPrev = nCur;
-        nCur = sub_821367E0(pOctree, nCur, vMin, vMax, vHalf);
+        nCur = ((cOctree*)pOctree)->FindChildNode(nCur, vMin, vMax, vHalf);
     } while (nCur != nPrev);
     cOctree* pO = (cOctree*)pOctree;
     char* pNode = pO->m_pNodes + (unsigned)nCur * 0x24;
@@ -102,8 +105,76 @@ void sub_821366D0(void* pOctree, int nIndex, const void* pItem)
     *(unsigned short*)(pNode + 0x20) = (unsigned short)nIndex;
 }
 
+// retail 821367E0 - PROVISIONAL name: descends one level from nNode; returns the child node (creating it with AddNode when
+// absent) that fully contains the box [pMin, pMax] with half extent pHalf, or nNode itself when it is already the best fit.
+unsigned short cOctree::FindChildNode(unsigned short nNode, const float* pMin, const float* pMax, const float* pHalf)
+{
+    char* pNode = m_pNodes + nNode * 0x24;
+    if ((unsigned)(unsigned char)pNode[0x22] < (unsigned)m_nMaxDepth)
+    {
+        unsigned nChildDepth = (unsigned char)pNode[0x22] + 1;
+        float fHalfSize = (m_fSize / (float)pow(2.0, (double)(int)nChildDepth)) * g_f8207047C;
+        if (pHalf[0] <= fHalfSize && pHalf[1] <= fHalfSize && pHalf[2] <= fHalfSize)
+        {
+            int ix = 0, iy = 0, iz = 0;
+            bool bOut = false;
+            float cx = *(float*)(pNode + 0x10);
+            float cy = *(float*)(pNode + 0x14);
+            float cz = *(float*)(pNode + 0x18);
+            if (cx < pMax[0] || cx < pMin[0])
+            {
+                if (pMax[0] < cx || pMin[0] < cx)
+                    bOut = true;
+                else
+                    ix = 1;
+            }
+            if (!bOut)
+            {
+                if (cy < pMax[1] || cy < pMin[1])
+                {
+                    if (pMax[1] < cy || pMin[1] < cy)
+                        bOut = true;
+                    else
+                        iy = 1;
+                }
+                else
+                    iy = 0;
+            }
+            if (!bOut)
+            {
+                if (cz < pMax[2] || cz < pMin[2])
+                {
+                    if (pMax[2] < cz || pMin[2] < cz)
+                        bOut = true;
+                    else
+                        iz = 1;
+                }
+                else
+                    iz = 0;
+            }
+            if (!bOut)
+            {
+                int nSlot = ((ix * 2 + iy) * 2 + iz) * 2;
+                unsigned short* pChild = (unsigned short*)(pNode + nSlot);
+                if (*pChild == 0xFFFF)
+                {
+                    float vCenter[3];
+                    vCenter[0] = (ix ? fHalfSize : -fHalfSize) + cx;
+                    vCenter[1] = (iy ? fHalfSize : -fHalfSize) + cy;
+                    vCenter[2] = (iz ? fHalfSize : -fHalfSize) + cz;
+                    unsigned short nNew = AddNode(vCenter, (char)nChildDepth);
+                    pChild = (unsigned short*)(m_pNodes + nNode * 0x24 + nSlot);
+                    *pChild = nNew;
+                }
+                return *pChild;
+            }
+        }
+    }
+    return nNode;
+}
+
 // retail 82136A48
-void cOctree::AddNode(const float* pPos, char cFlag)
+unsigned short cOctree::AddNode(const float* pPos, char cFlag)
 {
     if (m_nNodeCount == m_nNodeCapacity)
     {
@@ -121,7 +192,9 @@ void cOctree::AddNode(const float* pPos, char cFlag)
     ((int*)pNode)[1] = -1;
     ((int*)pNode)[2] = -1;
     ((int*)pNode)[3] = -1;
-    m_nNodeCount = m_nNodeCount + 1;
+    unsigned short nIdx = m_nNodeCount;
+    m_nNodeCount = nIdx + 1;
+    return nIdx;
 }
 
 // retail 82136B10 - PROVISIONAL name: removes the item whose id (+0x00) equals nId, closes the gap, then repairs the
@@ -180,4 +253,10 @@ void cOctree::RemoveItem(unsigned nId, bool bRenumber)
             *(unsigned short*)(pNode + 0x20) = *(unsigned short*)(pNode + 0x20) - 1;
         }
     }
+}
+
+// retail 82603540 - PROVISIONAL name: tail-calls cOctree::RemoveItem(nId, true) (bRenumber = 1)
+void cOctree_Thunk_82603540(cOctree* pThis, unsigned nId)
+{
+    pThis->RemoveItem(nId, true);
 }

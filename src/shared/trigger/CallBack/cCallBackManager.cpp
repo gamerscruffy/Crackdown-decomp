@@ -50,6 +50,48 @@ void sCallBackList_Destruct_82582598(void* pThis)
     sub_8267EB38(p + 4);
 }
 
+// retail 82582720 - PROVISIONAL name: drains the list once none of its entries is busy. Returns false (and does nothing
+// else) while any entry's vslot 2 (+0x8) reports busy; otherwise repeatedly finds the first entry whose vslot 3 (+0xC)
+// reports false, deletes it (deleting-destructor vslot 0), nulls the node pointer and erases the node, until a pass erases none.
+bool sCallBackList_Drain_82582720(void* pThis)
+{
+    tCallBackList& list = *(tCallBackList*)((char*)pThis + 4);
+    bool bIdle = true;
+    for (tCallBackList::iterator it = list.begin(); it != list.end(); ++it)
+    {
+        void* pEntry = *it;
+        if (((char (*)(void*))(*(void***)pEntry)[2])(pEntry))
+            bIdle = false;
+    }
+    if (bIdle)
+    {
+        bool bDone = false;
+        do
+        {
+            bool bErased = false;
+            for (tCallBackList::iterator it = list.begin(); it != list.end(); ++it)
+            {
+                void* pEntry = *it;
+                if (((char (*)(void*))(*(void***)pEntry)[3])(pEntry) == 0)
+                {
+                    pEntry = *it;
+                    if (pEntry != 0)
+                    {
+                        ((void (*)(void*, int))(*(void***)pEntry)[0])(pEntry, 1);
+                        *it = 0;
+                    }
+                    list.erase(it);
+                    bErased = true;
+                    break;
+                }
+            }
+            if (!bErased)
+                bDone = true;
+        } while (!bDone);
+    }
+    return bIdle;
+}
+
 struct sCallBackEntry64
 {
     void* m_pVTable;
@@ -98,6 +140,7 @@ public:
     void AddCallBack_82592658(void* pTarget, unsigned uArg, int nType, int nCount, bool bFlag);
     void AddCallBack_82691580(void* pTarget, sCallBackArg96 arg, int nType, int nCount);
     void sub_8258BCE0(); // retail 8258BCE0
+    void Unknown8258BE40(); // retail 8258BE40 PROVISIONAL name
     const Fun_Runtime::cClass& RetClass() const; // retail 82582498 (non-virtual here: the vtable is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 825824A8 (non-virtual here)
 
@@ -197,7 +240,6 @@ void cCallBackManager::AddCallBack_82691580(void* pTarget, sCallBackArg96 arg, i
 }
 
 #undef CALLBACK_FILE
-extern char sub_82582720(void* pList);
 extern void sub_8258E5B0(void* pList, void* pWhere, void* pValue);   // std::list<void*>::_Insert
 extern void* sub_82381650(int nSize, int a, const char* pFile, int nLine);
 
@@ -227,7 +269,7 @@ void cCallBackManager::sub_8258BCE0()
         }
         return;
     }
-    if (sub_82582720(pList) == 0)
+    if (sCallBackList_Drain_82582720(pList) == 0)
     {
         int* pNew = (int*)sub_82381650(8, 0x22, "z:\\rtw\\depts\\prog\\libraries\\shared\\trigger\\CallBack\\cCallBackManager.cpp", 0x71);
         if (pNew)
@@ -237,6 +279,58 @@ void cCallBackManager::sub_8258BCE0()
         }
         sub_8258E5B0(pThis + 0xC, *(void**)(pThis + 0x10), &pNew);
     }
+}
+
+extern char* g_82DE3F3C;    // retail 82DE3F3C (+0x1718 = blocking flag)
+extern int g_831A46A8;      // retail 831A46A8
+extern int g_82CFE570;      // retail 82CFE570
+extern char* sub_823508F8(); // retail 823508F8 (XUIFE singleton instance)
+extern char sub_82629C48(void* pSingleton, int nId); // retail 82629C48 (cTriggerManager.cpp)
+
+// retail 8258BE40 PROVISIONAL name: unless the XUIFE query says the game is blocked on the current id, walks the {pList, type}
+// nodes of the list at +0xC; the first node whose list drains (82582720) has its game-type slot object (+0x18 + type * 4)
+// deleted when the list is empty, then the node's record is freed and the node erased. Repeats until a pass erases none.
+void cCallBackManager::Unknown8258BE40()
+{
+    char* pThis = (char*)this;
+    tCallBackList& list = *(tCallBackList*)(pThis + 0xC);
+    if (g_82DE3F3C != 0 && *(int*)(g_82DE3F3C + 0x1718) != 0)
+    {
+        if (sub_82629C48(sub_823508F8(), 3) != 0 && g_831A46A8 == g_82CFE570)
+            return;
+    }
+    bool bDone = false;
+    do
+    {
+        bool bErased = false;
+        for (tCallBackList::iterator it = list.begin(); it != list.end(); ++it)
+        {
+            int* pItem = (int*)*it;
+            if (sCallBackList_Drain_82582720((void*)pItem[0]))
+            {
+                if (*(int*)((char*)pItem[0] + 0xC) == 0)
+                {
+                    void* pSlotObj = *(void**)(pThis + (pItem[1] + 6) * 4);
+                    if (pSlotObj != 0)
+                    {
+                        ((void (*)(void*, int))(*(void***)pSlotObj)[0])(pSlotObj, 1);
+                        *(void**)(pThis + (((int*)*it)[1] + 6) * 4) = 0;
+                    }
+                }
+                if (*it != 0)
+                {
+                    Fun_Runtime::cMemoryBlock block(*it, Fun_Runtime::eMemCtorType_New);
+                    block.Deallocate();
+                    *it = 0;
+                }
+                list.erase(it);
+                bErased = true;
+                break;
+            }
+        }
+        if (!bErased)
+            bDone = true;
+    } while (!bDone);
 }
 
 // retail 82592DC8: vtable 820D3214 slot 4 - copies the word at +0xC to +0xE (PROVISIONAL name)

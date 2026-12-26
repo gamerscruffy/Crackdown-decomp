@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\vfx\ParticleSystem/cParticleEffectResource.cpp
 // VFX::cParticleEffectResource. Only CreateInstance is written so far; retail inlines it into
 // cParticleEffectManager::SpawnParticleEffect, which is why that function's allocation names this file.
+#include <string.h>
 #include "rws/attributes.h"
 #include "vfx/ParticleSystem/cParticleEffectResource.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
@@ -355,6 +356,12 @@ void* cParticleEffectResourceHandler::Load(const char* psName, const char* psTyp
     RwStreamRead(pStream, data->CPUData, header.CPUSize);
     RwStreamRead(pStream, data->GPUData, header.GPUSize);
     return new(eMem_Effects, __FILE__, __LINE__) cParticleEffectResource(data, true);
+}
+
+// retail 825E60C0 (vtable 820DAC60 slot 7): true when the resource type is "PFX".
+bool cParticleEffectResourceHandler::IsHandled(const char* psType)
+{
+    return strcmp(psType, "PFX") == 0;
 }
 
 } // namespace VFX

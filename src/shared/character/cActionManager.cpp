@@ -542,3 +542,16 @@ void cActionManager_ResetActionState_822D9148(char* pThis, int nArg)
     sub_822DB680(pThis);
     ((void(*)(void*, int))(*(void***)*(char**)(pThis + 0x104))[0xAC / 4])(*(char**)(pThis + 0x104), nArg);
 }
+
+// ---- adjustor thunks (PROVISIONAL names): re-base this, tail-call the cActionManager member ----
+// retail 822A35F8: this += 5168 (secondary base subobject)
+float cActionManager_Thunk_822A35F8(char* pThis)
+{
+    return cActionManager_GetCarryFraction_822D7600(pThis + 5168);
+}
+
+// retail 822DF358: this = *(this + 16)
+void cActionManager_Thunk_822DF358(char* pThis, char* pTarget, int nArg1, int nArg2)
+{
+    cActionManager_SendBodyRequest_822DBE70(*(char**)(pThis + 16), pTarget, nArg1, nArg2);
+}

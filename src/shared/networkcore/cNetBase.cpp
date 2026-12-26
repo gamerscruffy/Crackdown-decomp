@@ -67,3 +67,11 @@ bool cNetBase::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cNetBase->IsA(testClass);
 }
+
+extern void* g_pHelicamBlocker; // retail 82DE3EA8
+
+// retail 824635B0 (vtable 820AE120 slot 20, PROVISIONAL name): true while the global at 82DE3EA8 is unset.
+bool cNetBase_Slot20_824635B0(char* pThis)
+{
+    return g_pHelicamBlocker == 0;
+}

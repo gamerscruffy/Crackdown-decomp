@@ -27,8 +27,12 @@ public:
     unsigned char Unknown823534B8() const; // retail 823534B8 PROVISIONAL name: byte at +0x535
     float Unknown823534C8() const; // retail 823534C8 PROVISIONAL name: returns the float at 82C3E12C
     void Unknown823534D8(unsigned char bValue); // retail 823534D8 PROVISIONAL name: sets the byte at +0x534
+    void Unknown82362798(float fValue); // retail 82362798 PROVISIONAL name: stores fValue into the four floats at +0x7C..+0x88 of the effect at +0x53C (null skips)
+    void Unknown823627B8(char* pThrower); // retail 823627B8 PROVISIONAL name: arms the grenade for its thrower (+0x536 from the thrower's flag byte), moves it to state 4 and posts the thrower's id
+    void Unknown82363808(); // retail 82363808 PROVISIONAL name: flags +0x535, pushes the held body state (+0x550) to 823757E0 and marks the owner's +0x174 for owner state 1/2
     void Unknown823624F0(); // retail 823624F0 PROVISIONAL name: spawns the effect (handle at +0x53C), facing backwards
     void Unknown823629B0(); // retail 823629B0
+    void Unknown82362E98(); // retail 82362E98 PROVISIONAL name: tail-calls vslot 0x534 with 0
     void Unknown82362A38(); // retail 82362A38 PROVISIONAL name: forwards to Unknown823629B0
     void Unknown823623A0(); // retail 823623A0 (adds state fields into the +0x38 accumulator)
     int Unknown82362A40(void* pArg); // retail 82362A40
@@ -510,6 +514,13 @@ void cGrenade::Unknown82362A38()
     Unknown823629B0();
 }
 
+// retail 82362E98 (PROVISIONAL name): vtable slot 39 - tail-calls vslot 0x534 with 0
+void cGrenade::Unknown82362E98()
+{
+    typedef void (*tSlot)(void*, int);
+    (*reinterpret_cast<tSlot**>(this))[0x534 / 4](this, 0);
+}
+
 // retail 8236B8C8
 int cGrenade::HasExploded()
 {
@@ -572,4 +583,136 @@ const Fun_Runtime::cClass& cGrenade_RetClass_8236B968(char* pThis)
 bool cGrenade_IsA_8236BAA0(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cGrenade*>(pThis - 0x16C)->cGrenade::IsA(testClass);
+}
+
+extern int g_82E523F0;                    // retail 82E523F0 (class object tested against the thrower)
+extern char* g_pUnknown82DE2368;          // retail 82DE2368 (unmodeled global object)
+extern char* g_pUnknown82DE2674;          // retail 82DE2674 (cGameManager instance; +0x274 -> +0x20 is the game time in ms)
+extern void* g_p_82DE3EEC;                // retail 82DE3EEC
+extern void* g_p82DE3EA8;                 // retail 82DE3EA8
+extern void AI_cAiManager_UpdateThresholdEvent_82148C80(char* pThis);
+extern void sub_82984310(void* pWorld, void* pEntity, int a, int b);
+extern void sub_823757E0(void* pBody, __int64 nTime, int a, int b, int c, int d, int e, void* f); // retail 823757E0, declared only
+
+// retail 82362798 - PROVISIONAL name (vtable slot 2 of the grenade family; same body in cCWSatchelCharge::Unknown8235F880 for +0x53C)
+void cGrenade::Unknown82362798(float fValue)
+{
+    char* pEffect = *(char**)((char*)this + 0x53C);
+    if (pEffect == 0)
+        return;
+    *(float*)(pEffect + 0x7C) = fValue;
+    *(float*)(pEffect + 0x80) = fValue;
+    *(float*)(pEffect + 0x84) = fValue;
+    *(float*)(pEffect + 0x88) = fValue;
+}
+
+// retail 823627B8 - PROVISIONAL name
+void cGrenade::Unknown823627B8(char* pThrower)
+{
+    typedef char (*tIsA)(void* pSub, int nClass);
+    typedef char (*tBool)(void* pThis);
+    typedef void (*tVoidPtr)(void* pThis, void* pArg);
+    typedef void (*tVoidInt)(void* pThis, int nArg);
+    typedef int (*tInt)(void* pThis);
+    typedef char* (*tPtr)(void* pThis);
+    char* p = (char*)this;
+    void** vt = *(void***)this;
+    if (pThrower == 0 || (*(tIsA**)(pThrower + 0x34))[4 / 4](pThrower + 0x34, g_82E523F0) == 0)
+    {
+        pThrower = 0;
+    }
+    unsigned char bFlag = *(unsigned char*)(pThrower + 0x234D) >> 7;
+    p[0x536] = bFlag;
+    if (bFlag != 0)
+    {
+        *(float*)(g_pUnknown82DE2368 + 0x134) = Glob_83071084;
+        *(int*)(g_pUnknown82DE2368 + 300) = *(int*)(g_pUnknown82DE2368 + 300) + 1;
+        AI_cAiManager_UpdateThresholdEvent_82148C80(g_pUnknown82DE2368);
+    }
+    void* pSub = p + 0x18;
+    if ((*(tBool**)pSub)[8 / 4](pSub))
+    {
+        char* pOwner = *(char**)(pThrower + 0x141C);
+        ((tVoidPtr)vt[0x230 / 4])(this, pOwner != 0 ? pOwner - 0x20 : 0);
+        ((tVoidInt)vt[0x234 / 4])(this, 4);
+        ((tVoidInt)vt[0x534 / 4])(this, 1);
+        int nValue = ((tInt)vt[0x4A4 / 4])(this);
+        *(int*)(p + 0x520) = *(int*)(p + 0x520) - (nValue & 0xFFFF);
+    }
+    if ((*(unsigned char*)(pThrower + 0xBB) & 2) != 0)
+    {
+        Unknown823624F0();
+    }
+    char* pEntity = ((tPtr)vt[0x260 / 4])(this);
+    if (pEntity != 0)
+    {
+        *(short*)(pEntity + 0x2E) = 5;
+        if (pEntity != (char*)-0x14)
+        {
+            int nId = ((tInt)(*(void***)pThrower)[0x2C0 / 4])(pThrower);
+            *(unsigned*)(pEntity + 0x30) = (unsigned)nId << 16 | 0xB;
+            sub_82984310(g_p_82DE3EEC, pEntity, 0, 1);
+        }
+    }
+}
+
+// retail 82363808 - PROVISIONAL name
+void cGrenade::Unknown82363808()
+{
+    typedef void (*tVoid)(void* pThis);
+    typedef void (*tVoidOut)(void* pOut, void* pThis);
+    typedef int (*tInt)(void* pThis);
+    typedef void* (*tPtrOut)(void* pOut, void* pThis);
+    typedef char (*tBool)(void* pThis);
+    char* p = (char*)this;
+    void** vt = *(void***)this;
+    __declspec(align(16)) char vUnused[16];
+    p[0x535] = 1;
+    ((tVoidOut)vt[0x154 / 4])(vUnused, this);
+    char* pBody = *(char**)(p + 0x550);
+    if (pBody != 0)
+    {
+        int nStep = *(int*)(*(char**)(p + 0x98) + 0x2C8);
+        unsigned nNow = *(unsigned*)(*(char**)(g_pUnknown82DE2674 + 0x274) + 0x20);
+        unsigned char bCount = *(unsigned char*)(p + 0x5A1);
+        if (p[0x370] == 0)
+        {
+            ((tVoid)vt[0x54C / 4])(this);
+        }
+        unsigned char bFlags = *(unsigned char*)(p + 0xBB);
+        char cLive = p[0x370];
+        char aOut[16];
+        void* pRet = ((tPtrOut)vt[0x550 / 4])(aOut, this);
+        int nA = ((tInt)vt[0x248 / 4])(this);
+        int nB = ((tInt)vt[0x23C / 4])(this);
+        sub_823757E0(pBody, (__int64)nStep * (__int64)(int)bCount + (unsigned __int64)nNow, 0, nB, nA, (bFlags >> 1) & 1, cLive != 0, pRet);
+        *(unsigned char*)(p + 0x5A1) = 0;
+    }
+    char* pOwner = *(char**)(p + 0xC4);
+    if (pOwner != 0)
+    {
+        void* pSub = p + 0x18;
+        if ((*(tBool**)pSub)[8 / 4](pSub) != 0 && g_p82DE3EA8 == 0)
+        {
+            int nState = *(int*)(pOwner + 0x44);
+            if (nState == 1 || nState == 2)
+            {
+                *(char*)(pOwner + 0x174) = 1;
+            }
+        }
+    }
+}
+
+// retail 8236B6F0 (PROVISIONAL name; secondary vtable 82099780, slot 0): this-adjusting thunk (-0x2D0) to the scalar deleting destructor DeletingDtor_823620E0
+extern void* DeletingDtor_823620E0(void* pThis, unsigned nFlags);
+void* cGrenade_Slot0_8236B6F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823620E0(pThis - 0x2D0, nFlags);
+}
+
+// retail 8236B900 (PROVISIONAL name; secondary vtable 82099724, slot 0): this-adjusting thunk (-0x18) to the scalar deleting destructor DeletingDtor_823620E0
+extern void* DeletingDtor_823620E0(void* pThis, unsigned nFlags);
+void* cGrenade_Slot0_8236B900(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_823620E0(pThis - 0x18, nFlags);
 }

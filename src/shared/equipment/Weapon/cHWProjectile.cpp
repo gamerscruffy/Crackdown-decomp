@@ -29,6 +29,7 @@ public:
     Fun_Runtime::RetVal Init(GOM::cObjectPrototype* pPrototype); // retail 82366C80
 public:
     Fun_Runtime::RetVal Term(); // retail 82366CE0
+    void Unknown82366D88(float fDelta); // retail 82366D88 PROVISIONAL name
     int Unknown82368468(); // retail 82368468 - PROVISIONAL name: dispatches the attached light (+0x4E4) through the 82DE2644 table
     float Unknown82368558(); // retail 82368558 - PROVISIONAL name: float +0x34 of the attached light's table entry, else a default
     int Unknown823684E8(int nA, int nB, int nC, int nD); // retail 823684E8 - PROVISIONAL name: same dispatch with passthrough args
@@ -168,6 +169,18 @@ Fun_Runtime::RetVal cHWProjectile::Term()
     return sub_82353B60(this);
 }
 
+// retail 82366D88 (PROVISIONAL name): vtable slot 29 - counts the timer at +0x514 down by fDelta; once it is no longer positive, tail-calls vslot 0x49C(0, 0, &82C3E430)
+extern char g_Const_82C3E430[16];
+void cHWProjectile::Unknown82366D88(float fDelta)
+{
+    float* pTimer = (float*)((char*)this + 0x514);
+    *pTimer = *pTimer - fDelta;
+    if (*pTimer > 0.0f)
+        return;
+    typedef void (*tSlot)(void*, int, int, void*);
+    (*reinterpret_cast<tSlot**>(this))[0x49C / 4](this, 0, 0, g_Const_82C3E430);
+}
+
 #include "fundamental/Matrix.h"
 #include "vfx/ParticleSystem/cParticleEffectInstance.h"
 extern void* g_pUnknown82D9D8F0;
@@ -279,62 +292,62 @@ cNonGameBase* cHWProjectile::SpawnFromPrototype(GOM::cObjectPrototype* pProto, v
 extern int sub_823739B0(void* pEntry);                                      // retail 823739B0, declared only
 extern int sub_823737E8(void* pEntry, int nA, int nB, int nD);              // retail 823737E8, declared only
 
-extern char Vtbl_8209B7F0[]; extern char Vtbl_8209BC94[]; extern char Vtbl_8209BCAC[]; extern char Vtbl_8209BCC4[];
-extern char Vtbl_8209BCCC[]; extern char Vtbl_8209BCE4[]; extern char Vtbl_8209BCF0[]; extern char Vtbl_8209BD24[];
-extern char Vtbl_8209DC5C[]; extern char Vtbl_8207B734[]; extern char Vtbl_820E5958[];
-extern float g_af82BADDC8[]; // retail 82BADDC8
-extern void* g_pUnknown82DE4448; // retail 82DE4448 (head of an intrusive list of particle effects)
-extern void Dtor_82353248(void* pThis); // retail 82353248 (cWeaponProjectile destructor body)
-
-// retail 823669C8: cHWProjectile destructor body (owner: vtable 8209B7F0 slot 0 is DeletingDtor_82366960). Resets the vtables, hands the
-// particle effect at +0x510 to the orphan list (same hand-off as cVehicle's ReleaseEffectSlot), drops its reference, unlinks the two
-// weak-reference nodes at +0x500 / +0x4F0 and runs the cWeaponProjectile destructor body.
-void Dtor_823669C8(void* pThis)
-{
-    char* p = reinterpret_cast<char*>(pThis);
-    char* pEffect = *reinterpret_cast<char**>(p + 0x510);
-    *reinterpret_cast<char**>(p + 0x00) = Vtbl_8209B7F0;
-    *reinterpret_cast<char**>(p + 0x18) = Vtbl_8209BC94;
-    *reinterpret_cast<char**>(p + 0x20) = Vtbl_8209BCAC;
-    *reinterpret_cast<char**>(p + 0x34) = Vtbl_8209BCC4;
-    *reinterpret_cast<char**>(p + 0x40) = Vtbl_8209BCCC;
-    *reinterpret_cast<char**>(p + 0x1A0) = Vtbl_8209BCE4;
-    *reinterpret_cast<char**>(p + 0x2D0) = Vtbl_8209BCF0;
-    *reinterpret_cast<char**>(p + 0x314) = Vtbl_8209BD24;
-    *reinterpret_cast<char**>(p + 0x4E0) = Vtbl_8209DC5C;
-    if (pEffect != 0)
-    {
-        *reinterpret_cast<float*>(pEffect + 0x78) = g_af82BADDC8[4];
-        *reinterpret_cast<int*>(pEffect + 0x90) |= 0x10;
-        char* pLinked = *reinterpret_cast<char**>(p + 0x510);
-        if (*reinterpret_cast<int*>(pLinked + 0xA4) != 0)
-        {
-            char* pHead = reinterpret_cast<char*>(g_pUnknown82DE4448);
-            *reinterpret_cast<char**>(pLinked + 0x144) = pHead;
-            if (pHead)
-                *reinterpret_cast<char**>(pHead + 0x140) = pLinked + 0x144;
-            *reinterpret_cast<void**>(pLinked + 0x140) = &g_pUnknown82DE4448;
-            g_pUnknown82DE4448 = pLinked;
-        }
-        VFX::cParticleEffectInstance* pInstance = *reinterpret_cast<VFX::cParticleEffectInstance**>(p + 0x510);
-        if (--*reinterpret_cast<int*>(reinterpret_cast<char*>(pInstance) + 0x8C) == 0)
-            delete pInstance;
-        *reinterpret_cast<void**>(p + 0x510) = 0;
-    }
-    for (int nOff = 0x500; nOff >= 0x4F0; nOff -= 0x10)
-    {
-        char* pNode = p + nOff;
-        *reinterpret_cast<char**>(pNode) = Vtbl_8207B734;
-        if (*reinterpret_cast<char**>(pNode + 0xC) != 0)
-        {
-            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 8) + 4) = *reinterpret_cast<char**>(pNode + 4);
-            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 4) + 8) = *reinterpret_cast<char**>(pNode + 8);
-        }
-        *reinterpret_cast<char**>(pNode) = Vtbl_820E5958;
-    }
-    Dtor_82353248(pThis);
-}
-
+extern char Vtbl_8209B7F0[]; extern char Vtbl_8209BC94[]; extern char Vtbl_8209BCAC[]; extern char Vtbl_8209BCC4[];
+extern char Vtbl_8209BCCC[]; extern char Vtbl_8209BCE4[]; extern char Vtbl_8209BCF0[]; extern char Vtbl_8209BD24[];
+extern char Vtbl_8209DC5C[]; extern char Vtbl_8207B734[]; extern char Vtbl_820E5958[];
+extern float g_af82BADDC8[]; // retail 82BADDC8
+extern void* g_pUnknown82DE4448; // retail 82DE4448 (head of an intrusive list of particle effects)
+extern void Dtor_82353248(void* pThis); // retail 82353248 (cWeaponProjectile destructor body)
+
+// retail 823669C8: cHWProjectile destructor body (owner: vtable 8209B7F0 slot 0 is DeletingDtor_82366960). Resets the vtables, hands the
+// particle effect at +0x510 to the orphan list (same hand-off as cVehicle's ReleaseEffectSlot), drops its reference, unlinks the two
+// weak-reference nodes at +0x500 / +0x4F0 and runs the cWeaponProjectile destructor body.
+void Dtor_823669C8(void* pThis)
+{
+    char* p = reinterpret_cast<char*>(pThis);
+    char* pEffect = *reinterpret_cast<char**>(p + 0x510);
+    *reinterpret_cast<char**>(p + 0x00) = Vtbl_8209B7F0;
+    *reinterpret_cast<char**>(p + 0x18) = Vtbl_8209BC94;
+    *reinterpret_cast<char**>(p + 0x20) = Vtbl_8209BCAC;
+    *reinterpret_cast<char**>(p + 0x34) = Vtbl_8209BCC4;
+    *reinterpret_cast<char**>(p + 0x40) = Vtbl_8209BCCC;
+    *reinterpret_cast<char**>(p + 0x1A0) = Vtbl_8209BCE4;
+    *reinterpret_cast<char**>(p + 0x2D0) = Vtbl_8209BCF0;
+    *reinterpret_cast<char**>(p + 0x314) = Vtbl_8209BD24;
+    *reinterpret_cast<char**>(p + 0x4E0) = Vtbl_8209DC5C;
+    if (pEffect != 0)
+    {
+        *reinterpret_cast<float*>(pEffect + 0x78) = g_af82BADDC8[4];
+        *reinterpret_cast<int*>(pEffect + 0x90) |= 0x10;
+        char* pLinked = *reinterpret_cast<char**>(p + 0x510);
+        if (*reinterpret_cast<int*>(pLinked + 0xA4) != 0)
+        {
+            char* pHead = reinterpret_cast<char*>(g_pUnknown82DE4448);
+            *reinterpret_cast<char**>(pLinked + 0x144) = pHead;
+            if (pHead)
+                *reinterpret_cast<char**>(pHead + 0x140) = pLinked + 0x144;
+            *reinterpret_cast<void**>(pLinked + 0x140) = &g_pUnknown82DE4448;
+            g_pUnknown82DE4448 = pLinked;
+        }
+        VFX::cParticleEffectInstance* pInstance = *reinterpret_cast<VFX::cParticleEffectInstance**>(p + 0x510);
+        if (--*reinterpret_cast<int*>(reinterpret_cast<char*>(pInstance) + 0x8C) == 0)
+            delete pInstance;
+        *reinterpret_cast<void**>(p + 0x510) = 0;
+    }
+    for (int nOff = 0x500; nOff >= 0x4F0; nOff -= 0x10)
+    {
+        char* pNode = p + nOff;
+        *reinterpret_cast<char**>(pNode) = Vtbl_8207B734;
+        if (*reinterpret_cast<char**>(pNode + 0xC) != 0)
+        {
+            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 8) + 4) = *reinterpret_cast<char**>(pNode + 4);
+            *reinterpret_cast<char**>(*reinterpret_cast<char**>(pNode + 4) + 8) = *reinterpret_cast<char**>(pNode + 8);
+        }
+        *reinterpret_cast<char**>(pNode) = Vtbl_820E5958;
+    }
+    Dtor_82353248(pThis);
+}
+
 
 // retail 82368468: 0 without an attached light (+0x4E4), 1 without a table entry, else the entry's check
 int cHWProjectile::Unknown82368468()

@@ -137,3 +137,73 @@ int* cNetCommManager_ForwardToComm_82464BB0(int* pResult, int nUnused, char* pRe
     ((void(*)(int*, char*))((int*)*(int*)pComm)[0xB])(pResult, pComm);
     return pResult;
 }
+
+extern int g_nNetBusy_82DE3EA8; // PROVISIONAL name (also used by cNetBaseManager.cpp)
+extern int* sub_82468310(int* pRetOut, char* pComm, int nArg1, int nArg2); // PROVISIONAL: sends the 0x0A-type message
+extern int* sub_8246C5A8(int* pRetOut, int nSendMgr, int nMsgId, char* pMessage, int nSize, int nNetID, int nFlag);
+
+#pragma pack(push, 1)
+struct sNetPing_82468010
+{
+    BYTE m_nId;     // 0x0A
+    DWORD m_nTick;  // GetTickCount()
+    DWORD m_nValue; // copied from message +1
+};
+#pragma pack(pop)
+
+// retail 82468010 - PROVISIONAL name: send-callback for the manager pManager (+0x328 = receiving comm, +0x330 its id). A message to the
+// manager's own id is dropped unless busy flag 82DE3EA8 is set and the message id is 0x21. Ids 9/10/0x18-0x1A/0x1C are re-dispatched
+// (9 builds and sends a 0x0A ping packet), anything else goes through 8246C5A8 with flag 2 (0x18-0x1C family: flag 1). A negative
+// result is stored in the manager's +0x338; the function always returns the default result.
+int* cNetCommManager_SendCallback_82468010(int* pResult, char* pManager, int nNetID, int nUnused, char* pMessage, int nSize)
+{
+    char* pComm = *(char**)(pManager + 0x328);
+    int nResult = g_nNetDefault_8308DEBC;
+    if (pComm != 0)
+    {
+        if (nNetID == 0)
+            nNetID = *(int*)(pManager + 0x330);
+        BYTE nMsgId = (BYTE)pMessage[0];
+        bool bSend = true;
+        if (nNetID == *(int*)(pManager + 0x330) && (g_nNetBusy_82DE3EA8 == 0 || nMsgId != 0x21))
+            bSend = false;
+        if (bSend)
+        {
+            int* pRet;
+            int aRet[4];
+            switch (nMsgId)
+            {
+            case 9:
+            {
+                sNetPing_82468010 ping;
+                ping.m_nId = 0x0A;
+                ping.m_nValue = *(DWORD*)(pMessage + 1);
+                ping.m_nTick = GetTickCount();
+                cNetCommManager* pNetComm = (cNetCommManager*)g_pSessionOwner_82DE3EA0;
+                Fun_Runtime::RetVal r = pNetComm->SendMsgTo(0x0A, 0, nNetID, &ping, 9);
+                aRet[0] = r.m_nCode;
+                pRet = aRet;
+                break;
+            }
+            case 10:
+                pRet = sub_82468310(aRet, g_pSessionOwner_82DE3EA0, *(int*)(pMessage + 5), *(int*)(pMessage + 1));
+                break;
+            case 0x18:
+            case 0x19:
+            case 0x1A:
+            case 0x1C:
+                pRet = sub_8246C5A8(aRet, *(int*)(pComm + 0x6C), nMsgId, pMessage, nSize, nNetID, 1);
+                break;
+            default:
+                pRet = sub_8246C5A8(aRet, *(int*)(pComm + 0x6C), nMsgId, pMessage, nSize, nNetID, 2);
+                break;
+            }
+            nResult = *pRet;
+            *(int*)(pComm + 0x14) += nSize;
+        }
+        if (nResult < 0)
+            *(int*)(pManager + 0x338) = nResult;
+    }
+    *pResult = g_nNetDefault_8308DEBC;
+    return pResult;
+}

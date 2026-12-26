@@ -41,6 +41,13 @@ const char* cWater::RetName() const
     return "cWater";
 }
 
+extern int ShutdownGlobal_825CC3C0(int nArg); // retail 825CC3C0
+// retail 825CC430: vtable 820D9A1C slot 24 - returns the address of the shutdown function 825CC3C0 (PROVISIONAL name; same pattern as cBloom_Slot16_825AC100)
+void* cWater_Slot24_825CC430()
+{
+    return (void*)ShutdownGlobal_825CC3C0;
+}
+
 // retail 82B40620: static initialiser caching the class descriptor in 83194EA8 (PROVISIONAL name).
 Fun_Runtime::cClass* g_pClass_cWater = cWater::StaticCreateClass();
 

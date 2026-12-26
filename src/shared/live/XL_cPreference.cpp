@@ -138,3 +138,12 @@ void Preference_AddRecentName_8241A558(char* pThis, char* pName)
     *pCount = *pCount + 1;
     Preference_QueueWrite_82419108(pThis);
 }
+
+// ---- adjustor thunk (PROVISIONAL name) ----
+extern char* sub_82418A80(char* pThis, unsigned flags); // cPreferenceManager deleting destructor
+
+// retail 8245D888: virtual base (offset at this[-1])
+char* cPreferenceManager_DtorThunk_8245D888(char* pThis, unsigned flags)
+{
+    return sub_82418A80(pThis - *(int*)(pThis - 4) - 0x28, flags);
+}

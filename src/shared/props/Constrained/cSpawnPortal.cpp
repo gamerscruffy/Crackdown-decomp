@@ -173,6 +173,13 @@ const char* cSpawnPortal::RetName() const
 }
 
 extern int g_n830ACC4C; // retail 830ACC4C
+extern void sub_825218A8(void* pThis, const void* pPrototype); // retail 825218A8 (cHingedProp::InitFromPrototype)
+// retail 82532900 (PROVISIONAL name; vtable 820C4AD4 slot 4): tail-calls the base cHingedProp::InitFromPrototype unchanged.
+void cSpawnPortal_Slot4_82532900(char* pThis, const void* pProto)
+{
+    sub_825218A8(pThis, pProto);
+}
+
 // retail 82532910 (PROVISIONAL name; vtable 820C5024 slot 5): stores the global word at 830ACC4C into *pThis.
 void cSpawnPortal_Slot5_82532910(char* pThis)
 {

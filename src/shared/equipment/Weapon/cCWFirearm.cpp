@@ -811,3 +811,10 @@ bool cCWFirearm_IsA_8236B8C0(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cCWFirearm*>(pThis - 0x16C)->cCWFirearm::IsA(testClass);
 }
+
+// retail 8236B928 (PROVISIONAL name; secondary vtable 8209B608, slot 0): this-adjusting thunk (-0x18) to the scalar deleting destructor DeletingDtor_82358490
+extern void* DeletingDtor_82358490(void* pThis, unsigned nFlags);
+void* cCWFirearm_Slot0_8236B928(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82358490(pThis - 0x18, nFlags);
+}

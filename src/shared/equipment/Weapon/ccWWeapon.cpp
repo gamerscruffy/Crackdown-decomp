@@ -31,6 +31,7 @@ public:
     const char* RetName() const; // retail 82357FD0 (non-virtual here)
     const cScriptTypeRegistration* RetScriptTypeRegistration() const; // retail 82358000 (non-virtual here)
     float Unknown82358010() const; // retail 82358010 PROVISIONAL name: float at +0x534 (set from prototype +0x2AC)
+    void Unknown823603D0(float fValue); // retail 823603D0 PROVISIONAL name
     int Unknown82358030() const; // retail 82358030 PROVISIONAL name: int at +0x544
     static cScriptTypeRegistration ms_ScriptTypeRegistration; // retail 82C3E228 PROVISIONAL name. Declared only.
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82357FE0 (no .pdata)
@@ -324,6 +325,27 @@ const char* cCWWeapon::RetName() const
 
 // retail 82358010
 float cCWWeapon::Unknown82358010() const { return *(const float*)((const char*)this + 0x534); }
+
+// retail 823603D0 (PROVISIONAL name): stores fValue into the four floats at +0x7C..+0x88 of each non-null effect at +0x548 and +0x54C (vtable slot 2)
+void cCWWeapon::Unknown823603D0(float fValue)
+{
+    float* pA = *(float**)((char*)this + 0x548);
+    if (pA)
+    {
+        pA[0x7C / 4] = fValue;
+        pA[0x80 / 4] = fValue;
+        pA[0x84 / 4] = fValue;
+        pA[0x88 / 4] = fValue;
+    }
+    float* pB = *(float**)((char*)this + 0x54C);
+    if (pB)
+    {
+        pB[0x7C / 4] = fValue;
+        pB[0x80 / 4] = fValue;
+        pB[0x84 / 4] = fValue;
+        pB[0x88 / 4] = fValue;
+    }
+}
 
 // retail 82358030
 int cCWWeapon::Unknown82358030() const { return *(const int*)((const char*)this + 0x544); }

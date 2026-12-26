@@ -279,3 +279,12 @@ void sub_824206F0(char* pThis)
 }
 
 } // namespace Live
+
+// ---- adjustor thunk (secondary vtable 820ACFF0 slot 1; PROVISIONAL name): cUpdate sub-object at +8 -> deleting destructor ----
+extern char* sub_8241FFC0(char* pThis, unsigned flags);
+
+// retail 8245D698
+char* cSessionRestart_DtorThunk_8245D698(char* pThis, unsigned flags)
+{
+    return sub_8241FFC0(pThis - 8, flags);
+}

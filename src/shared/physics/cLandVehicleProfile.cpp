@@ -56,7 +56,6 @@ struct cRigidBodyProfile
 
 // Attribute groups, split out of the handler by type ID range (no names evidenced).
 extern void sub_824AC930(void* pThis, int nType, RWS::CAttributeCursor& cursor); // retail 824AC930
-extern void sub_824AD428(void* pThis, int nType, RWS::CAttributeCursor& cursor); // retail 824AD428
 extern void sub_824AD598(void* pThis, int nType, RWS::CAttributeCursor& cursor); // retail 824AD598
 struct sWheelVec
 {
@@ -149,7 +148,7 @@ void cLandVehicleProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         else if (static_cast<unsigned>(nType - 60) <= 15)
             HandleTransmissionAttributes(nType, cursor);
         else if (static_cast<unsigned>(nType - 22) <= 4)
-            sub_824AD428(this, nType, cursor);
+            HandleAttributeGroup22(nType, cursor);
         else if (static_cast<unsigned>(nType - 97) <= 7)
             sub_824AD598(this, nType, cursor);
         else if (static_cast<unsigned>(nType - 76) <= 14)
@@ -247,6 +246,39 @@ void cLandVehicleProfile::HandleAttributes(const RWS::CAttributePacket& attr)
         if (sName != L"TestEightWheeler Profile")
         {
         }
+}
+
+// retail 824AD428 (PROVISIONAL name): attribute types 22-26 (0x16-0x1A): plain words at +0x500, +0x504, +0x528 and +0x514 (types 22, 23, 25, 26),
+// type 24 is a flag at +0x540; type 26 first zeroes the aligned vec4 at +0x510.
+void cLandVehicleProfile::HandleAttributeGroup22(int nType, RWS::CAttributeCursor& cursor)
+{
+    char* p = reinterpret_cast<char*>(this);
+    const char* pData = reinterpret_cast<const char*>(cursor.m_pEntry) + 8;
+    switch (nType)
+    {
+    case 22:
+        FIELD(unsigned int, 0x500) = SwapU32(pData);
+        break;
+    case 23:
+        FIELD(unsigned int, 0x504) = SwapU32(pData);
+        break;
+    case 24:
+        FIELD(bool, 0x540) = SwapU32(pData) != 0;
+        break;
+    case 25:
+        FIELD(unsigned int, 0x528) = SwapU32(pData);
+        break;
+    case 26:
+    {
+        unsigned int* pVec = reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned int>(p + 0x510) & ~0xFu);
+        pVec[0] = 0;
+        pVec[1] = 0;
+        pVec[2] = 0;
+        pVec[3] = 0;
+        FIELD(unsigned int, 0x514) = SwapU32(pData);
+        break;
+    }
+    }
 }
 
 // retail 824AD920

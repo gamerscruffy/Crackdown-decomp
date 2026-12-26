@@ -613,6 +613,12 @@ void HUD_cMap_Slot0_823E8BF0(char* pThis, char* pSrc)
     *(int*)(pThis + 4) = b;
 }
 
+// retail 823E8D10 (vtable 820A8360 slots 11 and 17; PROVISIONAL name): address of the sub-object at +0x368
+char* HUD_cMap_GetSubObject_823E8D10(char* pThis)
+{
+    return pThis + 0x368;
+}
+
 // ---- larger vtable rows (PROVISIONAL names) ----
 extern float g_f8207047C; // retail 8207047C (0.5f)
 extern float g_f82071FE0; // retail 82071FE0
@@ -737,6 +743,58 @@ bool HUD_cMap_Slot1_823E93E0(char* pThis)
     if (*(unsigned char*)(pObj + 0xEC) != 0 && *(unsigned char*)(pObj + 0xC5) == 0 && bMatch && !bState)
         return true;
     return *(unsigned char*)(pThis + 4) != 0;
+}
+
+extern char* g_pHUDMap_82DE3F3C; // retail 82DE3F3C (unmodeled global object, +0x20 sub-object has a position getter in slot 3)
+extern char* g_p835AA6C4;        // retail 835AA6C4 (global object, flag byte at +0x29C)
+extern float g_f820716F0;        // retail 820716F0
+
+// retail 823E9248 (vtable 820A8360 slot 25; PROVISIONAL name): true when the tracked object is the 82DE2840 match, flagged or near the
+// global object, not hidden, or the byte at +4 is set; then (state 3/4 of 82DE27E4) whether its target equals the tracked object's +0x20
+bool HUD_cMap_Slot25_823E9248(char* pThis)
+{
+    char* pPlayerMgr = g_82DE27E4;
+    bool bMatch = *(int*)(pThis + 8) == g_82DE2840;
+    char* pTracked = *(char**)(pThis + 0xC);
+    unsigned char bFlag = *(unsigned char*)(pTracked + 0x93);
+    unsigned char bHidden;
+    if (pPlayerMgr != 0 && (unsigned)(*(int*)(pPlayerMgr + 0x304) - 3) <= 1)
+        bHidden = 0;
+    else if (*(unsigned char*)(g_p835AA6C4 + 0x29C) != 0)
+        bHidden = 1;
+    else
+        bHidden = *(unsigned char*)(pTracked + 0x94);
+    bool bVisible = bHidden == 0;
+    bool bNear = false;
+    if (g_pHUDMap_82DE3F3C != 0)
+    {
+        float vA[4];
+        float vB[4];
+        char* pGlobalSub = g_pHUDMap_82DE3F3C + 0x20;
+        ((void (*)(float*, char*))(*(char***)pGlobalSub)[3])(vA, pGlobalSub);
+        pPlayerMgr = g_82DE27E4;
+        ((void (*)(float*, char*))(*(char***)pTracked)[3])(vB, pTracked);
+        float fDx = vA[0] - vB[0];
+        float fDy = vA[1] - vB[1];
+        float fDz = vA[2] - vB[2];
+        if (fDx * fDx + fDy * fDy + fDz * fDz < g_f820716F0)
+            bNear = true;
+    }
+    bool bResult;
+    if (bMatch && (bFlag != 0 || bNear) && bVisible)
+        bResult = true;
+    else
+        bResult = *(unsigned char*)(pThis + 4) != 0;
+    if (bResult)
+    {
+        int nState = *(int*)(pPlayerMgr + 0x304);
+        if (nState == 3 || nState == 4)
+        {
+            // ORIGINAL BUG: pPlayerMgr is dereferenced without a null check here
+            return *(int*)(*(char**)(pPlayerMgr + 0x4DC) + 0x190) == *(int*)(*(char**)(pThis + 0xC) + 0x20);
+        }
+    }
+    return false;
 }
 
 extern char* sub_823E9118(char* pOwner); // retail 823E9118 (resolves the tracked player-like object)

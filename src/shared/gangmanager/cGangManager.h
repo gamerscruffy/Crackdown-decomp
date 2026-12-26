@@ -6,6 +6,7 @@
 #include "fundamental/cString.h"
 #include "fundamental/cVectorip.h"
 
+namespace SaveGame { class cLoadStream; class cSaveStream; }
 class cBossInfo;
 struct sBossVec3 { float x, y, z; }; // PROVISIONAL: 12-byte vector passed by value to cBossInfo 823CC878
 
@@ -36,6 +37,8 @@ public:
     char IsDead(); // retail 824F2E38 (script "IsDead")
     void StartDeathCeremony(); // retail 823CBDC0 PROVISIONAL name (posts AIE_BOSS_DEATH_CEREMONY events and HUD messages)
     void MarkAlerted(); // retail 823CB840 PROVISIONAL name: first call sets m_bUnknown90, flags this boss in both players' +0x1DC objects and calls 82672DD8(singleton 82691308, 2)
+    void LoadFlags(SaveGame::cLoadStream& stream); // retail 823CC0F0 PROVISIONAL name (vtable +0x94; non-virtual here)
+    void SaveFlags(SaveGame::cSaveStream& stream); // retail 823CC1A8 PROVISIONAL name (vtable +0x98; non-virtual here)
     unsigned char m_Unknown1C[0x20 - 0x1C];
     int m_nIndex;                   // +0x20 PROVISIONAL name: the constructor argument
     Fun_Runtime::cString m_strName; // +0x24

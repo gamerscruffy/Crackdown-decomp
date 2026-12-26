@@ -208,3 +208,10 @@ bool cAudioEngineProfile::IsA(const Fun_Runtime::cClass& testClass) const
 {
     return g_pClass_cAudioEngineProfile->IsA(testClass);
 }
+
+// retail 822831F0 (PROVISIONAL name; secondary vtable 82087D10, slot 0): this-adjusting thunk (-0x18) to the scalar deleting destructor DeletingDtor_82272C18
+extern void* DeletingDtor_82272C18(void* pThis, unsigned nFlags);
+void* cAudioEngineProfile_Slot0_822831F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82272C18(pThis - 0x18, nFlags);
+}

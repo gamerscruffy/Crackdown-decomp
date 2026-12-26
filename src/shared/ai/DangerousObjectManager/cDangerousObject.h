@@ -6,6 +6,7 @@
 #define CDANGEROUSOBJECT_H
 
 class cNonGameBase;
+class cCharacterEntityIF;
 namespace Fun_Runtime { class Vec3; }
 
 class cDangerousObject
@@ -38,6 +39,10 @@ public:
     // retail 82173BF0 PROVISIONAL name (cAiTargetInfo's 821F22C0 and 82173998 call it): true when pWeapon is a cCWHeavyWeapon, or a
     // cCWFirearm whose ammo-derived value (+0x240 * +0x310->+0x2C * owner profile +0xC4) reaches this object's threshold (+0x190).
     bool Unknown82173BF0(void* pWeapon);
+
+    // retail 82173998 PROVISIONAL name (cAiTargetInfo::CalcDangerousObjectInfo 821F1388 calls it): whether the asking
+    // character's current weapon (+0x18A0 of its host) can usefully fire at this object (range / blocked / area / path checks).
+    bool Unknown82173998(cCharacterEntityIF* pAsker);
 
     cNonGameBase* m_pObject;       // +0x04 the adding object (its callers gate on IsAlive, vslot +0xC4)
     cDangerousObject* m_pNext;     // +0x08

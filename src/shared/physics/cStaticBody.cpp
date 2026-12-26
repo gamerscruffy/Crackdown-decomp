@@ -26,6 +26,8 @@ public:
     void InitFromPrototype(const cGameBasePrototype* pPrototype); // retail 82481B88
     Fun_Runtime::RetVal TermForReuse(); // retail 824819C0
     void Unknown824818D0(); // retail 824818D0
+    const void* Unknown8248A5F8() const; // retail 8248A5F8 PROVISIONAL name: vtable slot 26
+    bool Unknown8248A620() const; // retail 8248A620 PROVISIONAL name: vtable slot 8
 };
 
 
@@ -106,6 +108,22 @@ void cStaticBody::HandleAttributes(const RWS::CAttributePacket& attr)
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
     }
+}
+
+// retail 82481B08 (PROVISIONAL free-function form, vtable slot 33 of the derived tables): with a physics body attached at +0x2A4, copies the
+// 11 floats of its +0x50 sub-object (+0x10..+0x48, skipping every fourth word) into this+0x110..+0x148 (rows of the 3x4 matrix).
+void cStaticBody_Slot33_82481B08(void* pThis)
+{
+    char* p = (char*)pThis;
+    char* pAttached = *(char**)(p + 0x2A4);
+    if (pAttached == 0)
+        return;
+    const unsigned int* pSrc = (const unsigned int*)*(char**)(pAttached + 0x50);
+    unsigned int* pDst = (unsigned int*)p;
+    static const int aOff[11] = { 0x10, 0x14, 0x18, 0x20, 0x24, 0x28, 0x30, 0x34, 0x38, 0x40, 0x44 };
+    for (int n = 0; n < 11; ++n)
+        pDst[(0x110 + aOff[n] - 0x10) / 4] = pSrc[aOff[n] / 4];
+    pDst[0x148 / 4] = pSrc[0x48 / 4];
 }
 
 extern void sub_82481BB8(void* pDst, const void* pSrc);
@@ -223,4 +241,26 @@ const Fun_Runtime::cClass& cStaticBody_RetClass_82352AC0(char* pThis)
 bool cStaticBody_IsA_82352AC8(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cStaticBody*>(pThis - 0x16C)->cStaticBody::IsA(testClass);
+}
+
+// retail 8248A5F8 (PROVISIONAL name): vtable slot 26 - word +8 of the object at +0x2D0, or the zero vector 83096700 when absent/null
+const void* cStaticBody::Unknown8248A5F8() const
+{
+    const char* p = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x2D0);
+    if (p != 0)
+    {
+        const void* pValue = *reinterpret_cast<const void* const*>(p + 8);
+        if (pValue != 0)
+            return pValue;
+    }
+    return reinterpret_cast<const void*>(0x83096700);
+}
+
+// retail 8248A620 (PROVISIONAL name): vtable slot 8 - true when the object at +0x2D0 exists and its word +8 is non-zero
+bool cStaticBody::Unknown8248A620() const
+{
+    const char* p = *reinterpret_cast<const char* const*>(reinterpret_cast<const char*>(this) + 0x2D0);
+    if (p == 0)
+        return false;
+    return *reinterpret_cast<const int*>(p + 8) != 0;
 }

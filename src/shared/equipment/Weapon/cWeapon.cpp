@@ -44,6 +44,7 @@ public:
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82352EC0 (no .pdata)
     bool Unknown82369040(); // retail 82369040
     bool Unknown823690F0();
+    void Unknown82360DB8(); // retail 82360DB8 PROVISIONAL name: tail-calls vslot 0x520
     void Unknown82352EF0(); // retail 82352EF0 PROVISIONAL name: tail-calls vslot 0x4C8
     int Unknown82352F00(); // retail 82352F00 PROVISIONAL name: sum of the ints at +0x520 and +0x524 (in 4 vtables)
     void Unknown82352F10(int nValue); // retail 82352F10 PROVISIONAL name: stores the int at +0x520
@@ -109,6 +110,13 @@ void cWeapon::Unknown82352EF0()
 int cWeapon::Unknown82352F00()
 {
     return *(int*)((char*)this + 0x520) + *(int*)((char*)this + 0x524);
+}
+
+// retail 82360DB8 (PROVISIONAL name): vtable slot 26 - tail-calls vslot 0x520
+void cWeapon::Unknown82360DB8()
+{
+    typedef void (*tSlot)(void*);
+    (*reinterpret_cast<tSlot**>(this))[0x520 / 4](this);
 }
 
 // retail 82352EC0 (no .pdata): constructs the weapon in place with its default constructor; null when no memory was given.
@@ -1156,6 +1164,33 @@ void sub_82353CC0(void* pThis)
     *(short*)(p + 0x4A) += 1;
 }
 
+// retail 82368CE0 (cWeapon vtable 82099C68 slot 45, PROVISIONAL name cWeapon checksum accumulate): base step, then folds the
+// state floats at +0x4C0/+0x4A0/+0x4B0/+0x4D0 (3 lanes each), two prototype words, +0x4E0/+0x4E4 and the byte at +0x4E8 into the
+// double at +0x38, bumping the counter at +0x4A after each one.
+void sub_82368CE0(void* pThis)
+{
+    char* p = (char*)pThis;
+    sub_82353CC0(p);
+    static const int s_Offs[] = { 0x4C0, 0x4C4, 0x4C8, 0x4A0, 0x4A4, 0x4A8, 0x4B0, 0x4B4, 0x4B8, 0x4D0, 0x4D4, 0x4D8 };
+    for (int i = 0; i < 12; i++)
+    {
+        *(double*)(p + 0x38) = (double)*(float*)(p + s_Offs[i]) + *(double*)(p + 0x38);
+        *(short*)(p + 0x4A) += 1;
+    }
+    unsigned w0 = *(unsigned*)(*(char**)(p + 0x58) + 0x240);
+    unsigned w1 = *(unsigned*)(*(char**)(p + 0x58) + 0x244);
+    *(double*)(p + 0x38) = (double)w0 + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)w1 + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned*)(p + 0x4E0) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned*)(p + 0x4E4) + *(double*)(p + 0x38);
+    *(short*)(p + 0x4A) += 1;
+    *(double*)(p + 0x38) = (double)*(unsigned char*)(p + 0x4E8) + *(double*)(p + 0x38);
+}
+
 extern void sub_82484A48(void* pThis); // retail 82484A48 (cDynamicBody-side base constructor)
 extern char Vtbl_82098708[]; // retail 82098708
 extern char Vtbl_82098B8C[]; // retail 82098B8C
@@ -1410,4 +1445,19 @@ const Fun_Runtime::cClass& cWeapon_RetClass_8236B868(char* pThis)
 bool cWeapon_IsA_8236B8F0(char* pThis, const Fun_Runtime::cClass& testClass)
 {
     return reinterpret_cast<const cWeapon*>(pThis - 0x16C)->cWeapon::IsA(testClass);
+}
+
+extern Fun_Runtime::cClass* sub_82353088(char* pThis); // retail 82353088 (cWeaponProjectile::Unknown82353088, reached by address so it is not inlined)
+
+// retail 8236B9E0 (PROVISIONAL name): secondary vtable - this-adjusting thunk (-0x16C) tail-calling cWeaponProjectile::Unknown82353088
+Fun_Runtime::cClass* cWeaponProjectile_Thunk_8236B9E0(char* pThis)
+{
+    return sub_82353088(pThis - 0x16C);
+}
+
+// retail 8236B6D0 (PROVISIONAL name; secondary vtable 82099CD8, slot 0): this-adjusting thunk (-0x18) to the scalar deleting destructor DeletingDtor_82368C10
+extern void* DeletingDtor_82368C10(void* pThis, unsigned nFlags);
+void* cWeapon_Slot0_8236B6D0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82368C10(pThis - 0x18, nFlags);
 }

@@ -45,6 +45,8 @@ public:
     void* Unknown82480070(); // retail 82480070 PROVISIONAL name: address of the sub-object at +0x818
     void Unknown82480088(); // retail 82480088 PROVISIONAL name: tail-calls vslot 0x460
     void Unknown82480078(); // retail 82480078 PROVISIONAL name: tail-calls vslot 0x45C
+    int Unknown824DDCA0() const; // retail 824DDCA0 PROVISIONAL name: vtable slot 14, 4 or 5 by the byte at +0x7F0
+    void Unknown824DE4F8(bool bFlag); // retail 824DE4F8 PROVISIONAL name: vtable slot 17
     void Unknown82480060(unsigned char n); // retail 82480060 PROVISIONAL name: stores the byte at +0x11D4
     unsigned char Unknown82480058() const; // retail 82480058 PROVISIONAL name: byte at +0x11D4
     const char* RetName() const; // retail 82480018 (non-virtual here: the base chain is unmodelled)
@@ -348,6 +350,13 @@ void sub_824D21A0(void* pThis)
             return;
         }
     }
+}
+
+// retail 824D3638 (PROVISIONAL name; slot 29 of the vehicle-family vtables 820B4454/820B554C/...): tail-calls virtual slot 0x47C of the object.
+void cVehicle_Slot29_824D3638(char* pThis)
+{
+    typedef void (*tFn)(char*);
+    (*(tFn**)pThis)[0x47C / 4](pThis);
 }
 
 // retail 824D39E8 - PROVISIONAL name: per-frame decay of the +0xC18 timer (+0x7EC active flag). The timer is re-armed
@@ -807,6 +816,43 @@ void sub_824D6D28(void* pThis)
     ReleaseEffectSlot(p, 0xC0C);
     ReleaseEffectSlot(p, 0x860);
     *(int*)(p + 0xC08) = -1;
+}
+
+extern char g_Glob_82D98FC8[]; // retail 82D98FC8 (data object)
+extern void sub_824D5FE8(void* pObj, int a2); // retail 824D5FE8
+
+// retail 824D6E60 (PROVISIONAL name; vtable 820B4408 slot 15): when the byte at +0x2E1 is set calls 824D5FE8 with the dword at 82D98FC8+0x18,
+// else tail-calls virtual slot 0x4B0.
+void cVehicle_Slot15_824D6E60(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x2E1) != 0)
+    {
+        sub_824D5FE8(pThis, *(int*)(g_Glob_82D98FC8 + 0x18));
+        return;
+    }
+    typedef void (*tFn)(char*);
+    (*(tFn**)pThis)[0x4B0 / 4](pThis);
+}
+
+// retail 824D76D0 (PROVISIONAL name; slot 25 of the vehicle-family vtables 820B55C8/820B5F48/820B6720): copies the 0x40-byte matrix of the
+// entry a handle (pHandle: table base, byte index) resolves to in the 0x340-byte table (the entry list starts at +0x10 and holds +0x331 items
+// from index +0x330); a null entry copies from address 0 (as retail does).
+void cVehicle_Slot25_824D76D0(void* pUnused, char* pOut, void* pUnused2, char* pHandle)
+{
+    char* pRec = (char*)(g_n82DE2708 * 0x340 + *(int*)pHandle);
+    unsigned int nIdx = (unsigned int)*(unsigned char*)(pHandle + 4) - (unsigned int)*(unsigned char*)(pRec + 0x330);
+    unsigned int nSrc = 0;
+    if (nIdx < *(unsigned char*)(pRec + 0x331))
+        nSrc = *(unsigned int*)((nIdx + 0x38) * 4 + (unsigned int)pRec + 0x10);
+    for (int n = 0; n < 4; ++n)
+    {
+        const int* pS = (const int*)((nSrc + n * 0x10) & ~0xFu);
+        int* pD = (int*)(((unsigned int)pOut + n * 0x10) & ~0xFu);
+        pD[0] = pS[0];
+        pD[1] = pS[1];
+        pD[2] = pS[2];
+        pD[3] = pS[3];
+    }
 }
 
 // retail 824D7A40 - PROVISIONAL name: sets +0x37A, calls vslot 0x2F8(0), then runs sub_8234C630 over the vslot 0x4D8 sub-object's item array (+0x94, count at +0x314)
@@ -1853,6 +1899,21 @@ void cVehicle::Unknown82480088()
 {
     typedef void (*tSlot)(void*);
     (*reinterpret_cast<tSlot**>(this))[0x460 / 4](this);
+}
+
+// retail 824DDCA0 (PROVISIONAL name): vtable slot 14
+int cVehicle::Unknown824DDCA0() const
+{
+    return (reinterpret_cast<const unsigned char*>(this)[0x7F0] != 0) + 4;
+}
+
+extern void sub_82485770(void* pThis, bool bEnable); // retail 82485770 (cDynamicBody listener register/unregister)
+
+// retail 824DE4F8 (PROVISIONAL name): vtable slot 17 - forwards to the cDynamicBody step unless the flag is set and the byte at +0xBF0 is non-zero
+void cVehicle::Unknown824DE4F8(bool bFlag)
+{
+    if (!bFlag || reinterpret_cast<unsigned char*>(this)[0xBF0] == 0)
+        sub_82485770(this, bFlag);
 }
 
 // retail 824CF790 (PROVISIONAL name): word at +0x110

@@ -242,3 +242,12 @@ template class cSingleton<cMonitorPlayer>; // retail 824594D0
 
 } // namespace Live
 
+
+// ---- adjustor thunk (PROVISIONAL name) ----
+extern char* sub_82437080(char* pThis, unsigned flags); // cMonitorPlayer deleting destructor
+
+// retail 8245D7D8
+char* cMonitorPlayer_DtorThunk_8245D7D8(char* pThis, unsigned flags)
+{
+    return sub_82437080(pThis - 4, flags);
+}

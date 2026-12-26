@@ -52,3 +52,23 @@ void AI::cFollowPatrolAgent::SetTargetObject(cGameBase* pObject)
         *(char**)(rec.m_pNext + 8) = rec.m_pLink;
     }
 }
+
+extern void AI_cMoveAgent_Reset_82190820(char* pThis);
+
+// retail 8218F6F0 (vtable 8207D970 slot 9; PROVISIONAL name Reset, overrides cMoveAgent's 82190820): resets the base, then
+// detaches the two safe pointers at +0xD0 and +0xE0 from their target's ring and nulls the node. Retail builds a null
+// stack link record (vtable 8207B734 / 820E5958) for each assignment; that record is not modelled here.
+void AI_cFollowPatrolAgent_Reset_8218F6F0(char* pThis)
+{
+    AI_cMoveAgent_Reset_82190820(pThis);
+    for (int nOff = 0xD0; nOff <= 0xE0; nOff += 0x10)
+    {
+        char* pSlot = pThis + nOff;
+        if (*(char**)(pSlot + 0xC) != 0)
+        {
+            *(char**)(*(char**)(pSlot + 8) + 4) = *(char**)(pSlot + 4);
+            *(char**)(*(char**)(pSlot + 4) + 8) = *(char**)(pSlot + 8);
+        }
+        *(char**)(pSlot + 0xC) = 0;
+    }
+}

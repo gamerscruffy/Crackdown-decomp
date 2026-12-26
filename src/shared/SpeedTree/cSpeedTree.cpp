@@ -141,3 +141,9 @@ void cSpeedTreeForest::TickUpdate(float fTime)
         }
     }
 }
+
+// retail 82569220 (PROVISIONAL name): secondary-vtable adjustor thunk, this -= 24, tail-call the deleting destructor
+void* cSpeedTreeForest_DtorThunk_82569220(char* pThis, unsigned int nFlags)
+{
+    return cSpeedTreeForest_DeletingDtor(pThis - 24, nFlags);
+}

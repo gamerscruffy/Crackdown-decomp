@@ -103,3 +103,17 @@ sFloat3 cGenericRoute::RetNodePosition(int nNode) const
     v.z = f[2];
     return v;
 }
+
+// retail 821BF080 (PROVISIONAL name; vtable 8207F670 slots 7 and 29): tail-calls cGenericRoute_Slot9_821C6180
+extern unsigned char cGenericRoute_Slot9_821C6180(char* pThis);
+unsigned char cGenericRoute_Slot7_821BF080(char* pThis)
+{
+    return cGenericRoute_Slot9_821C6180(pThis);
+}
+
+// retail 821BF088 (PROVISIONAL name; vtable 8207F670 slots 13 and 35): tail-calls cGenericRoute_Slot15_821C6330
+extern void cGenericRoute_Slot15_821C6330(char* pThis);
+void cGenericRoute_Slot13_821BF088(char* pThis)
+{
+    cGenericRoute_Slot15_821C6330(pThis);
+}

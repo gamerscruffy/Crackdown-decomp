@@ -47,6 +47,13 @@ const cScriptTypeRegistration* cGlobalLightManager::RetScriptTypeRegistration() 
     return (const cScriptTypeRegistration*)g_ScriptTypeRegistration_82C70C14;
 }
 
+extern int ShutdownGlobal_825B8830(int nArg); // retail 825B8830
+// retail 825B88A0: vtable 820D9544 slot 30 - returns the address of the shutdown function 825B8830 (PROVISIONAL name; same pattern as cBloom_Slot16_825AC100)
+void* cGlobalLight_Slot30_825B88A0()
+{
+    return (void*)ShutdownGlobal_825B8830;
+}
+
 // retail 825B8698 (no .pdata)
 const Fun_Runtime::cClass& cGlobalLight::RetClass() const
 {

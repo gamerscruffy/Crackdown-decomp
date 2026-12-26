@@ -30,6 +30,8 @@ public:
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A0550 (script name)
     void* RetNumObjectsInTriggerZone(); // retail 826A04D8 (script name): tail-calls vslot 0x20 of the volume at +0xA4 (0 when unset)
     void* RetObjectInTriggerZone(int nIndex) const; // retail 826A0500 (script name): tail-calls vslot 0x24 of the volume at +0xA4 (0 when unset)
+    void Unknown826A0648(void* pObject); // retail 826A0648 PROVISIONAL name: sub_826A0658(this, pObject, true)
+    void Unknown826A0650(void* pObject); // retail 826A0650 PROVISIONAL name: sub_826A0658(this, pObject, false)
     void Unknown826A09B0(cGameBase* pEntity, bool bEntered); // retail 826A09B0 PROVISIONAL name: runs sub_826A0658 for every object in the entity list at +0xC30, then posts an AIE_ZONE_VEHICLE zone event
     void Unknown826A0B70(cGameBase* pEntity, bool bEntered); // retail 826A0B70 PROVISIONAL name: posts an AIE_ZONE_PLAYER cZonePlayerEvent with this zone as source
 };
@@ -288,6 +290,18 @@ void cAITriggerZone::Unknown826A0B70(cGameBase* pEntity, bool bEntered)
 
 extern char Vtbl_820E805C[];                                       // retail 820E805C
 extern void sub_826A0658(void* pZone, void* pObject, bool bFlag);  // retail 826A0658 (per-object zone test)
+
+// retail 826A0648 (PROVISIONAL name)
+void cAITriggerZone::Unknown826A0648(void* pObject)
+{
+    sub_826A0658(this, pObject, true);
+}
+
+// retail 826A0650 (PROVISIONAL name)
+void cAITriggerZone::Unknown826A0650(void* pObject)
+{
+    sub_826A0658(this, pObject, false);
+}
 
 // retail 826A09B0 (PROVISIONAL name)
 void cAITriggerZone::Unknown826A09B0(cGameBase* pEntity, bool bEntered)

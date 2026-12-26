@@ -7,6 +7,7 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include <string.h>
 
 extern void* g_pStreamingDataHolder_82DE23A8; // retail 82DE23A8 (PROVISIONAL name)
 
@@ -19,7 +20,7 @@ public:
     virtual ~cStreamingDataHolder(); // retail 821EA2A0 (deleting)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 821EA0B8
     virtual void HandleAttributes(const RWS::CAttributePacket& attr); // retail 821EA348 (vtable 82081018 slot 1)
-    void sub_821EA3F8(const RWS::RWSGUID& guid); // retail 821EA3F8 (unnamed)
+    void HandleSystemCommand(const RWS::RWSGUID& guid); // retail 821EA3F8 PROVISIONAL name
     // retail 821EA1F8. Builds the class descriptor on first use: class ID 7498, size 0x100.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -79,7 +80,7 @@ void cStreamingDataHolder::HandleAttributes(const RWS::CAttributePacket& attr) /
     {
         if (cursor.m_pEntry->m_nType == 0)
         {
-            sub_821EA3F8(RWS::ReadEntryGuid(*cursor.m_pEntry));
+            HandleSystemCommand(RWS::ReadEntryGuid(*cursor.m_pEntry));
         }
         cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
         cursor.Step(1);
@@ -122,4 +123,51 @@ void cStreamingDataHolder_Slot0_821EBAA8(char* pThis, unsigned nFlags)
 void cStreamingDataHolder_Slot0_821EBAB0(char* pThis, unsigned nFlags)
 {
     sub_821EA2A0(pThis - 0x18, nFlags);
+}
+
+extern char* g_pUnknown82DE2368; // retail 82DE2368 (unmodeled global object; +0x158 = navigation manager)
+extern char* g_pUnknown82DE4FA0; // retail 82DE4FA0 (head of a linked list of system-command nodes; +4 next, +0xC name, +0x10 type, +0x20 GUID)
+extern void sub_8213C638(void* pStr, const char* pSrc); // retail 8213C638 (cString::cString(const char*))
+extern void sub_8213BFF8(void* pStr, int bBuilt, int nSize);
+extern void* AI_cNavigationManager_FindEntry_821C4908(char* pThis, char* pName, unsigned char bCreate);
+
+typedef void (*VFuncEntrySlot0_821EA3F8)(void* pThis, int nKind, void* pNode);
+
+// retail 821EA3F8 - PROVISIONAL name: for the node whose GUID equals guid, hands the node to the navigation manager's entry
+// named by its string (+0xC) - "PDL" nodes create the entry (kind 0), "FDL" nodes only look it up (kind 1).
+void cStreamingDataHolder::HandleSystemCommand(const RWS::RWSGUID& guid)
+{
+    char* pNav = *(char**)(g_pUnknown82DE2368 + 0x158);
+    char* pNode = g_pUnknown82DE4FA0;
+    while (pNode != 0)
+    {
+        if (*(const RWS::RWSGUID*)(pNode + 0x20) == guid)
+        {
+            const char* pType = *(const char**)(pNode + 0x10);
+            char aStr[0x20];
+            void* pEntry;
+            int nKind;
+            if (strcmp(pType, "PDL") == 0)
+            {
+                sub_8213C638(aStr, *(const char**)(pNode + 0xC));
+                pEntry = AI_cNavigationManager_FindEntry_821C4908(pNav, aStr, 1);
+                sub_8213BFF8(aStr, 1, 0);
+                nKind = 0;
+            }
+            else if (strcmp(pType, "FDL") == 0)
+            {
+                sub_8213C638(aStr, *(const char**)(pNode + 0xC));
+                pEntry = AI_cNavigationManager_FindEntry_821C4908(pNav, aStr, 0);
+                sub_8213BFF8(aStr, 1, 0);
+                nKind = 1;
+            }
+            else
+            {
+                pNode = *(char**)(pNode + 4);
+                continue;
+            }
+            (**(VFuncEntrySlot0_821EA3F8**)pEntry)(pEntry, nKind, pNode);
+        }
+        pNode = *(char**)(pNode + 4);
+    }
 }

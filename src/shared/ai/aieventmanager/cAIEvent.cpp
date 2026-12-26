@@ -373,3 +373,19 @@ bool cAIEvent::MatchesSubscription(const cAIEventSubscription* pSubscription)
 {
     return static_cast<cScriptHost*>(m_pSource) == static_cast<cScriptHost*>(pSubscription->m_pSourceFilter);
 }
+
+// ---- adjustor thunks in the secondary vtables of the event classes (PROVISIONAL names): this -= 0x1C, tail-call the deleting destructor ----
+extern void* sub_821400C0(void* pThis, unsigned nFlags); // cObjectApproachingEvent::`scalar deleting destructor'
+extern void* sub_821408A0(void* pThis, unsigned nFlags); // cPainVocalEvent::`scalar deleting destructor'
+
+// retail 82184820
+void* cPainVocalEvent_DtorThunk_82184820(char* pThis, unsigned nFlags)
+{
+    return sub_821408A0(pThis - 0x1C, nFlags);
+}
+
+// retail 82184838
+void* cObjectApproachingEvent_DtorThunk_82184838(char* pThis, unsigned nFlags)
+{
+    return sub_821400C0(pThis - 0x1C, nFlags);
+}

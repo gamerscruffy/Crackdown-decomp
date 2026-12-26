@@ -540,3 +540,13 @@ void ConsoleCmd_tsmnightmode(void* pObject, wchar_t* pArgs)
 {
     ((cTSMShadows*)pObject)->m_bNightMode = _wtoi(pArgs) != 0;
 }
+
+extern char g_Unknown_82D82F48[]; // retail 82D82F48 (PROVISIONAL name; table pointer at +0x14)
+
+// retail 825BFA18 (vtable 820D9668 slot 1, PROVISIONAL name): caches two table-selected entries of this object's own slot array at +0x3C/+0x40.
+void cTSMShader_Slot1_825BFA18(char* pThis)
+{
+    int* pTable = *(int**)(g_Unknown_82D82F48 + 0x14);
+    *(int*)(pThis + 0x3C) = ((int*)pThis)[*pTable + 0x49];
+    *(int*)(pThis + 0x40) = ((int*)pThis)[*pTable + 0x4D];
+}

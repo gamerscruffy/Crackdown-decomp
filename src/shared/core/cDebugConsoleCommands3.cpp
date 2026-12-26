@@ -147,6 +147,41 @@ void ConsoleSetSkillLevel_825087A8(wchar_t* pArgs, char* pOwner, int nSkill, con
     }
 }
 
+// retail 82508A60..82508B00: PROVISIONAL per-skill level console commands (names from the output strings), one thin wrapper each.
+void ConsoleCmd_SetAthleticsLevel(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 0, L"Athletics");
+}
+
+// retail 82508A88
+void ConsoleCmd_SetDrivingLevel(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 1, L"Driving");
+}
+
+// retail 82508AB0
+void ConsoleCmd_SetExplosivesLevel(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 2, L"Explosives");
+}
+
+// retail 82508AD8
+void ConsoleCmd_SetFightingLevel(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 3, L"Fighting");
+}
+
+// retail 82508B00
+void ConsoleCmd_SetFireArmsLevel(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
+{
+    char* pOwner = pChannel != 0 ? pChannel - 0xAB8 : (char*)0;
+    ConsoleSetSkillLevel_825087A8(pArgs, pOwner, 4, L"FireArms");
+}
+
 // retail 82508B28: PROVISIONAL console command (sets all five skills to the level in pArgs).
 void ConsoleCmd_SetAllSkills(void* /*pObject*/, wchar_t* pArgs, char* pChannel)
 {

@@ -1321,6 +1321,12 @@ float sub_822A5FC0(void* p)
     return g_Table_82D7AEAC[((int (*)(void*))(*(void***)(p))[0x438 / 4])(p)];
 }
 
+// retail 822A6030 (PROVISIONAL name): true when the pointer-sized word at +0xC8 is zero
+bool sub_822A6030(void* p)
+{
+    return !!(*(int*)((char*)p + 0xC8) == 0);
+}
+
 // retail 822A5DE8, 822A5EF0, 822A5F38: per-type float tables (stride 3 floats) indexed by virtual slot 0x438.
 // Table names PROVISIONAL (members of one 12-byte-stride table family starting at 82D7AED4).
 extern float g_Table_82D7AF10[]; // retail 82D7AF10
@@ -1528,6 +1534,25 @@ void cCharacter::TickUpdate(float fTime)
     (*reinterpret_cast<tVirtual**>(this))[0x40c / 4](this);
     (*reinterpret_cast<tVirtual**>(this))[0x3e0 / 4](this);
     reinterpret_cast<cUnknownSub822A02D0*>(p + 0x2d0)->TickUpdate(fTime);
+}
+
+extern void sub_82394088(); // retail 82394088, declared only
+
+// retail 822A6588 - PROVISIONAL name (slot 16 of vtable 8208D1C8, i.e. slot 3 of the secondary table 8208D1FC installed at +0x18 by the cCharacter ctor,
+// so pThis is the sub-object: +0x1E8 reaches the 0x148-byte block the ctor allocates at +0x200). Clears the block's +0xD0 and the six pairs at +0xF0/+0x11C, then the first byte.
+void cCharacter_Slot3_822A6588(char* pThis)
+{
+    char* pBlock = *(char**)(pThis + 0x1E8);
+    *(int*)(pBlock + 0xD0) = 0;
+    int* pEntry = (int*)(pBlock + 0x11C);
+    for (int n = 6; n != 0; --n)
+    {
+        pEntry[-0xC] = 0;
+        *pEntry = 0;
+        ++pEntry;
+    }
+    *pBlock = 0;
+    sub_82394088();
 }
 
 // retail 822A65C0

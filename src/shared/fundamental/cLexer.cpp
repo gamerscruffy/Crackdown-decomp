@@ -311,3 +311,49 @@ void cLexer::GetNextToken_core(etToken* pToken, const wchar_t** pszTokenName, co
 }
 
 } // namespace Fun_Runtime
+
+// retail 823865C0 - PROVISIONAL name: out-of-line vector<LexState>::reserve(n) of the state stack (0x38-byte elements;
+// begin/end/capacity at +4/+8/+0xC; max_size 0x4924924). Each element is default-constructed in the new block and then
+// assigned through the out-of-line operator= (823861D0); the old block goes through _Destroy (823862F0) and Deallocate.
+extern void* cAllocator_Allocate_82386258(void* pThis, unsigned n); // cAllocatorInstances.cpp
+extern void sub_8239E900(); // std::vector<...>::_Xlen
+extern void sub_823862F0(void* pThis, void* pFirst, void* pLast); // retail 823862F0: state stack _Destroy
+
+void sLexStateStack_Reserve_823865C0(int* pThis, unsigned nCount)
+{
+    typedef Fun_Runtime::cLexer::LexState tState;
+    if (nCount > 0x4924924)
+    {
+        sub_8239E900();
+        return;
+    }
+    unsigned nCap = 0;
+    if (pThis[1] != 0)
+        nCap = (unsigned)(pThis[3] - pThis[1]) / 0x38;
+    if (nCap < nCount)
+    {
+        tState* pNew = (tState*)cAllocator_Allocate_82386258(pThis, nCount);
+        tState* pSrc = (tState*)pThis[1];
+        tState* pEnd = (tState*)pThis[2];
+        tState* pDst = pNew;
+        for (; pSrc != pEnd; ++pSrc, ++pDst)
+        {
+            new((void*)pDst) tState();
+            *pDst = *pSrc;
+        }
+        int nOldSize = 0;
+        if (pThis[1] != 0)
+        {
+            nOldSize = (pThis[2] - pThis[1]) / 0x38;
+            sub_823862F0(pThis, (void*)pThis[1], (void*)pThis[2]);
+            if (pThis[1] != 0)
+            {
+                Fun_Runtime::cMemoryBlock block((void*)pThis[1], Fun_Runtime::eMemCtorType_None);
+                block.Deallocate();
+            }
+        }
+        pThis[1] = (int)pNew;
+        pThis[3] = (int)(pNew + nCount);
+        pThis[2] = (int)(pNew + nOldSize);
+    }
+}

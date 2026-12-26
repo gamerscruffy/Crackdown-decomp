@@ -298,3 +298,16 @@ void* cStaticInterestingObject_Slot1_821FAD00()
 {
     return g_Unknown82BADD5C;
 }
+
+// retail 821FE3F0 (PROVISIONAL name; vtable 82082F88 slot 2): this-adjusting thunk (-0x58) to the scalar deleting destructor DeletingDtor_821FCC18
+extern void* DeletingDtor_821FCC18(void* pThis, unsigned nFlags);
+void* cStaticInterestingObject_Slot2_821FE3F0(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821FCC18(pThis - 0x58, nFlags);
+}
+
+// retail 821FE3F8 (PROVISIONAL name; vtable 82082EA8 slot 47): this-adjusting thunk (-0x40) to the scalar deleting destructor DeletingDtor_821FCC18
+void* cStaticInterestingObject_Slot47_821FE3F8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_821FCC18(pThis - 0x40, nFlags);
+}

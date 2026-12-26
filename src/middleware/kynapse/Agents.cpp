@@ -156,9 +156,16 @@ public:
     void* operator new(size_t nSize) throw() { return sub_82185520(nSize); }
     static CGotoAgent* Create(void* pParam);
     void SetSpeed(float fSpeed);
+    bool HasTarget() const; // retail 82A0ABF8 PROVISIONAL name
 
     unsigned char m_Unknown00[0x24];
 };
+
+// retail 82A0ABF8 (PROVISIONAL name): true when the target pointer (+0xC) is set.
+bool CGotoAgent::HasTarget() const
+{
+    return *(const int*)((const char*)this + 0xC) != 0;
+}
 
 // retail 82A0AC10 (PROVISIONAL name)
 void CGotoAgent::SetSpeed(float fSpeed)
@@ -560,6 +567,7 @@ public:
     bool Unknown82A0BFF8() const; // retail 82A0BFF8 PROVISIONAL name
     bool Unknown82A0C030() const; // retail 82A0C030 PROVISIONAL name
     bool Unknown82A0C070() const; // retail 82A0C070 PROVISIONAL name
+    bool GetDangerPoint(unsigned nIndex, float* pPos, float* pWeight) const; // retail 82A0C0A0 PROVISIONAL name
     void Unknown82A0C2E8();       // retail 82A0C2E8 PROVISIONAL name
 
     unsigned char m_Unknown00[0x9C];
@@ -959,6 +967,20 @@ bool CFleeAgent::Unknown82A0C070() const
     if (p[0x20] == -1)
         bResult = false;
     return bResult;
+}
+
+// retail 82A0C0A0 (PROVISIONAL name): copies the nIndex-th danger point (+0x34, 12-byte entries) and its weight (+0x38) out; false when nIndex >= count (+0x3C).
+bool CFleeAgent::GetDangerPoint(unsigned nIndex, float* pPos, float* pWeight) const
+{
+    const int* p = (const int*)this;
+    if (nIndex >= (unsigned)p[0xF])
+        return false;
+    const float* pEntry = (const float*)p[0xD] + nIndex * 3;
+    pPos[0] = pEntry[0];
+    pPos[1] = pEntry[1];
+    pPos[2] = pEntry[2];
+    *pWeight = ((const float*)p[0xE])[nIndex];
+    return true;
 }
 
 // retail 82A0C2E8 (PROVISIONAL name): when the byte at +0x20 is clear and +0x1C and +0x2C are set, calls 82A0C160(this, 0); then clears the byte.

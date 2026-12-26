@@ -21,6 +21,64 @@ struct sBoundShaderRecord
 int g_nBoundShaders_82DE2798;
 sBoundShaderRecord* g_apBoundShaders_82D825C0[32];
 
+struct sBoundShaderState_82DE2778
+{
+    unsigned int m_nCount;                 // +0x00 number of words of g_anBoundShaderKey_82D82640 that take part in the hash
+    char m_Unknown04[0x10 - 0x04];
+    char* m_pShader;                       // +0x10 its +0x10 is the shader's own hash
+    char m_Unknown14[0x1C - 0x14];
+    D3DVertexDeclaration* m_pDeclaration;  // +0x1C its +0x10 caches the declaration hash
+};
+extern sBoundShaderState_82DE2778 g_BoundShaderState_82DE2778;
+extern unsigned int g_anBoundShaderKey_82D82640[];
+
+// retail 823BC678 - PROVISIONAL name: hash of the current bound shader state (vertex declaration hash, cached in the declaration, plus the shader hash plus the key words).
+unsigned int ComputeBoundShaderHash_823BC678()
+{
+    char* pDecl = (char*)g_BoundShaderState_82DE2778.m_pDeclaration;
+    unsigned int nShaderHash = *(unsigned int*)(g_BoundShaderState_82DE2778.m_pShader + 0x10);
+    unsigned int nDeclHash = *(unsigned int*)(pDecl + 0x10);
+    if (nDeclHash == 0)
+    {
+        unsigned int nCount = 0x100;
+        unsigned char aElements[0x100 * 12];
+        D3DVertexDeclaration_GetDeclaration((D3DVertexDeclaration*)pDecl, (D3DVERTEXELEMENT9*)aElements, &nCount);
+        unsigned int nHash = 0;
+        const unsigned char* pElem = aElements;
+        for (unsigned int i = nCount; i != 0; --i)
+        {
+            for (unsigned int b = 0; b < 11; ++b)
+                nHash = (nHash * 33) ^ pElem[b];
+            pElem += 12;
+        }
+        nDeclHash = nHash;
+        *(unsigned int*)(pDecl + 0x10) = nHash;
+    }
+    unsigned int nKey = g_BoundShaderState_82DE2778.m_nCount;
+    if (nKey != 0)
+    {
+        unsigned int nWords = nKey;
+        const unsigned int* pWord = g_anBoundShaderKey_82D82640;
+        do
+        {
+            nKey = (nKey * 33) ^ *pWord++;
+        } while (--nWords != 0);
+    }
+    return nKey + nDeclHash + nShaderHash;
+}
+
+// retail 823BC758 - PROVISIONAL name: looks the current bound shader state up in the hash table the boundshaders.bsh loader fills; null when absent.
+unsigned int FindBoundShader_823BC758()
+{
+    unsigned int nHash = ComputeBoundShaderHash_823BC678();
+    for (sBoundShaderRecord* p = g_apBoundShaders_82D825C0[(nHash >> 6) & 0x1f]; p != 0; p = p->m_pNext)
+    {
+        if (p->m_nHash == nHash)
+            return p->m_nShader;
+    }
+    return 0;
+}
+
 // retail 823BC8C8 - PROVISIONAL name: loads d:\boundshaders.bsh and hashes its vertex shaders.
 void LoadBoundShaders_823BC8C8()
 {

@@ -1530,3 +1530,10 @@ void cActivityManager_Slot5_82131488(char* pThis, int* pMsgId)
     if (g_8307106C == *pMsgId)
         pThis[0x4F1] = 1;
 }
+
+// retail 8213ABA8 (PROVISIONAL name; secondary vtable 82074F04 at +0x40, slot 12): this-adjusting thunk (-0x40) to the scalar deleting destructor DeletingDtor_82130CB0
+extern void* DeletingDtor_82130CB0(void* pThis, unsigned nFlags);
+void* cActivityManager_Slot12_8213ABA8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82130CB0(pThis - 0x40, nFlags);
+}

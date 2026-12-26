@@ -193,3 +193,10 @@ bool cExplosiveGrenade_IsA_8236BA88(char* pThis, const Fun_Runtime::cClass& test
 {
     return reinterpret_cast<const cExplosiveGrenade*>(pThis - 0x16C)->cExplosiveGrenade::IsA(testClass);
 }
+
+// retail 8236B920 (PROVISIONAL name; secondary vtable 8209C93C, slot 0): this-adjusting thunk (-0x20) to the scalar deleting destructor DeletingDtor_82363590
+extern void* DeletingDtor_82363590(void* pThis, unsigned nFlags);
+void* cExplosiveGrenade_Slot0_8236B920(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82363590(pThis - 0x20, nFlags);
+}

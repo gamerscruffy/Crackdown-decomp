@@ -942,3 +942,33 @@ bool cTransformingCar_IsA_824F1DF8(char* pThis, const Fun_Runtime::cClass& testC
 {
     return reinterpret_cast<const cTransformingCar*>(pThis - 0x3664)->cTransformingCar::IsA(testClass);
 }
+
+// ---- secondary-vtable thunks (PROVISIONAL names): this-adjusting (-0x3630, the base at +0x3630) tail calls into cTransformingCar members.
+// The targets are reached through their retail addresses so the tiny getters are not inlined into the thunks. ----
+extern unsigned char sub_82480C78(char* pThis); // cTransformingCar::Unknown82480C78
+extern unsigned char sub_82480C80(char* pThis); // cTransformingCar::Unknown82480C80
+extern unsigned char sub_82480C88(char* pThis); // cTransformingCar::Unknown82480C88
+extern float sub_82480C90(char* pThis);         // cTransformingCar::Unknown82480C90
+extern void sub_82480C98(char* pThis, float fDelta); // cTransformingCar::Unknown82480C98
+extern short sub_82480B20(char* pThis);         // cTransformingCar::Unknown82480B20
+
+// retail 824F1CD8
+void cTransformingCar_Thunk_824F1CD8(char* pThis, float fDelta) { sub_82480C98(pThis - 0x3630, fDelta); }
+
+// retail 824F1D68
+unsigned char cTransformingCar_Thunk_824F1D68(char* pThis) { return sub_82480C80(pThis - 0x3630); }
+
+// retail 824F1E00
+float cTransformingCar_Thunk_824F1E00(char* pThis) { return sub_82480C90(pThis - 0x3630); }
+
+// retail 824F1EF0
+unsigned char cTransformingCar_Thunk_824F1EF0(char* pThis) { return sub_82480C78(pThis - 0x3630); }
+
+// retail 824F2018
+unsigned char cTransformingCar_Thunk_824F2018(char* pThis) { return sub_82480C88(pThis - 0x3630); }
+
+// retail 824F2158 (the adjusted argument is in r4: the target returns a RetVal through a hidden pointer in r3)
+Fun_Runtime::RetVal cTransformingCar_Thunk_824F2158(char* pThis) { return cTransformingCar_Slot3_824B78E8(pThis - 0x3630); }
+
+// retail 824F2170
+short cTransformingCar_Thunk_824F2170(char* pThis) { return sub_82480B20(pThis - 0x3630); }

@@ -37,6 +37,8 @@ public:
     bool IsInTriggerZone(cNonGameBase* pObject) const; // retail 826A2110 (script name)
     sVOARawQuad Unknown826A2890() const; // retail 826A2890 PROVISIONAL name: returns the 16 bytes at +0x2F0 by value
     float Unknown826A28B8() const; // retail 826A28B8 PROVISIONAL name: float sum of the quad at +0x2F0, the vector at +0x300 and the byte at +0x310
+    void Unknown826A2200(void* pObject); // retail 826A2200 PROVISIONAL name: secondary-base thunk (this-0x40) -> sub_826A2220(.., pObject, true)
+    void Unknown826A2210(void* pObject); // retail 826A2210 PROVISIONAL name: secondary-base thunk (this-0x40) -> sub_826A2220(.., pObject, false)
     void Unknown826A2590(cGameBase* pEntity, bool bEntered); // retail 826A2590 PROVISIONAL name: runs sub_826A2220 for every object in the entity list at +0xC30, then posts an AIE_ZONE_VEHICLE zone event
     void Unknown826A2750(bool bFlag); // retail 826A2750 PROVISIONAL name: posts HUD messages for the zone type at +0x318
     void Unknown826A27F8(cGameBase* pEntity, bool bEntered); // retail 826A27F8 PROVISIONAL name: posts an AIE_ZONE_AIPLAYER zone event with this zone as source
@@ -383,6 +385,18 @@ float cVOATriggerZone::Unknown826A28B8() const
 
 extern char Vtbl_820E805C[];                                       // retail 820E805C
 extern void sub_826A2220(void* pZone, void* pObject, bool bFlag);  // retail 826A2220 (per-object zone test)
+
+// retail 826A2200 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A2200(void* pObject)
+{
+    sub_826A2220((char*)this - 0x40, pObject, true);
+}
+
+// retail 826A2210 (PROVISIONAL name)
+void cVOATriggerZone::Unknown826A2210(void* pObject)
+{
+    sub_826A2220((char*)this - 0x40, pObject, false);
+}
 
 // retail 826A2590 (PROVISIONAL name)
 void cVOATriggerZone::Unknown826A2590(cGameBase* pEntity, bool bEntered)

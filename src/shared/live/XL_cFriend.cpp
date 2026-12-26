@@ -460,3 +460,19 @@ void cFriendBanList::ProcessBanQuery()
 template class cSingleton<cFriendBanList>; // retail 82458C20
 
 } // namespace Live
+
+// ---- adjustor thunks (PROVISIONAL names) ----
+extern char* sub_82436968(char* pThis, unsigned flags); // cFriendBanList deleting destructor
+extern char* sub_82435CC8(char* pThis, unsigned flags); // cFriendList deleting destructor
+
+// retail 8245D720
+char* cFriendBanList_DtorThunk_8245D720(char* pThis, unsigned flags)
+{
+    return sub_82436968(pThis - 4, flags);
+}
+
+// retail 8245D928
+char* cFriendList_DtorThunk_8245D928(char* pThis, unsigned flags)
+{
+    return sub_82435CC8(pThis - 4, flags);
+}

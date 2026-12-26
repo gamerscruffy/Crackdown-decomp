@@ -136,3 +136,26 @@ void cInviteSender::UpdateSending()
 }
 
 } // namespace Live
+
+// ---- adjustor thunks (PROVISIONAL names) ----
+extern char* sub_82417A18(char* pThis, unsigned flags); // cInviteSender deleting destructor
+extern char* sub_82417788(char* pThis, unsigned flags); // cInvite deleting destructor
+extern void sub_82417920(char* pThis);                  // cInvite::Update
+
+// retail 8245D6C0: secondary base at +4 -> cInviteSender deleting destructor
+char* cInviteSender_DtorThunk_8245D6C0(char* pThis, unsigned flags)
+{
+    return sub_82417A18(pThis - 4, flags);
+}
+
+// retail 8245D758: virtual base (offset at this[-1]) -> cInvite deleting destructor
+char* cInvite_DtorThunk_8245D758(char* pThis, unsigned flags)
+{
+    return sub_82417788(pThis - *(int*)(pThis - 4) - 0x8C, flags);
+}
+
+// retail 8245D798: vtordisp thunk, virtual base -> cInvite::Update
+void cInvite_UpdateThunk_8245D798(char* pThis)
+{
+    sub_82417920(pThis - *(int*)(pThis - 4));
+}

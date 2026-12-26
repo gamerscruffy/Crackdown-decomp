@@ -211,3 +211,10 @@ char* AI_cMissionManager_Slot1_821FE6B0(char* pThis)
 {
     return g_Unknown82BADE74;
 }
+
+// retail 82213340 (PROVISIONAL name; vtable 82084078 slot 47): this-adjusting thunk (-0x1C) to the scalar deleting destructor DeletingDtor_822026C8
+extern void* DeletingDtor_822026C8(void* pThis, unsigned nFlags);
+void* AI_cMissionManager_Slot47_82213340(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_822026C8(pThis - 0x1C, nFlags);
+}

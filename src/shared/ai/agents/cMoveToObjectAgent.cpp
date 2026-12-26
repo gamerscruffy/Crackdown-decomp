@@ -1,5 +1,6 @@
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cMoveToObjectAgent.cpp (part)
 #include "fundamental/Vector.h"
+#include "fundamental/Memory.h"
 #include "ai/cSpatialQuery.h"
 extern void AI_cMoveAgent_Reset_82190820(char* pThis);
 extern void sub_82190688(void* pThis);       // retail 82190688 (cMoveAgent common init)
@@ -247,4 +248,27 @@ void AI_cMoveToObjectAgent_SetFlag_821957D8(char* pThis, char bFlag)
 const char* cMoveToObjectAgent_RetName_821928E8(void* pThis)
 {
     return "MoveToObjectAgent";
+}
+
+// retail 8219AFC0 (PROVISIONAL name): cMoveToObjectAgent scalar deleting destructor (vtable 8207DDA0 slot 0): resets
+// the vtable, unlinks the safe pointer at +0x1C4, runs the cMoveAgent destructor body and frees the block if bit 0 is set.
+extern void sub_82190328(void* pThis); // retail 82190328 (cMoveAgent destructor body)
+void* cMoveToObjectAgent_DeletingDtor_8219AFC0(char* pThis, unsigned nFlags)
+{
+    *(void***)pThis = Vtbl_8207DDA0;
+    char* pNode = pThis + 0x1C4;
+    *(void***)pNode = Vtbl_8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    sub_82190328(pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
 }

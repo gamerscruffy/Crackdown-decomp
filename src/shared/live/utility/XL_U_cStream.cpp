@@ -76,4 +76,10 @@ void* cStreamListener::Accept()
     return sub_8243B988(pMem, nClient, 1);
 }
 
+// retail 8243C2A8 - PROVISIONAL name: this-adjusting thunk of the 0x70-byte connection object built by Accept (its cStreamBuffer sits at +0x58)
+void cStreamConnection_Thunk_8243C2A8(char* pThis, const void* pSrc, unsigned nLen)
+{
+    reinterpret_cast<cStreamBuffer*>(pThis + 0x58)->Append(pSrc, nLen);
+}
+
 } // namespace Live

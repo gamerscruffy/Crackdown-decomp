@@ -1682,3 +1682,107 @@ char* cAiPlayer_Slot6_82140D80(char* pThis, unsigned int nFlags)
     }
     return pThis;
 }
+
+// retail 8214CC20 PROVISIONAL name: starts a shout. Ignored when the same audio is already set; otherwise records the priority, re-points the
+// weak-reference node at +0xB74 (+4 prev, +8 next, +0xC target) at the subject's list (head at +4), then stamps the shout state (+0xB60 time, +0xB64 = 4.0, +0xB6C = 1).
+// The retail code also links and unlinks a temporary stack node on the subject's list first; it nets to nothing.
+void cAiPlayer::Shout(cScriptHost* pSubject, int nPriority, int nAudio)
+{
+    char* pThis = reinterpret_cast<char*>(this);
+    if (nAudio == *reinterpret_cast<int*>(pThis + 0xB68))
+        return;
+    m_nShoutPriority = nPriority;
+    char* pNode = pThis + 0xB74;
+    char* pNew = reinterpret_cast<char*>(pSubject);
+    if (*(char**)(pNode + 0xC) != 0)
+    {
+        *(char**)(*(char**)(pNode + 8) + 4) = *(char**)(pNode + 4);
+        *(char**)(*(char**)(pNode + 4) + 8) = *(char**)(pNode + 8);
+    }
+    *(char**)(pNode + 0xC) = pNew;
+    if (pNew != 0)
+    {
+        char* pHead = pNew + 4;
+        *(char**)(pNode + 8) = pHead;
+        *(char**)(pNode + 4) = *(char**)(pHead + 4);
+        *(char**)(pHead + 4) = pNode;
+        *(char**)(*(char**)(pNode + 4) + 8) = pNode;
+    }
+    *(int*)(pThis + 0xB68) = nAudio;
+    *(float*)(pThis + 0xB60) = g_f83071084;
+    *(unsigned char*)(pThis + 0xB6C) = 1;
+    *(float*)(pThis + 0xB64) = 4.0f;
+}
+
+// retail 8214ACE8 (PROVISIONAL name): cAiPlayer destructor body (called by the deleting destructor 8214AC80).
+// Resets the vtables, clears the boss info's links, deletes the object at +0xB8C, unlinks the two safe pointers,
+// destroys the five memory lists and the string at +0xACC, then runs the cCharacterEntityIF destructor body.
+extern void sub_823EADA8(int pObj, int n);                         // retail 823EADA8
+extern void sub_8213B6D8(void* pStr, int, int);                    // retail 8213B6D8 (std::string::_Tidy)
+extern void cCharacterEntityIF_DtorBody_82154350(char* pThis);     // retail 82154350
+void cAiPlayer_DtorBody_8214ACE8(char* pThis)
+{
+    *(int*)(pThis + 0x00) = 0x8207BB20;
+    *(int*)(pThis + 0x18) = 0x8207BCF8;
+    *(int*)(pThis + 0x20) = 0x8207BD10;
+    *(int*)(pThis + 0x34) = 0x8207BD28;
+    *(int*)(pThis + 0x40) = 0x8207BD30;
+    if (*(int*)(pThis + 0xC68) != 0)
+    {
+        int nObj = *(int*)(*(int*)(pThis + 0xC68) + 0x9C);
+        if (nObj != 0)
+        {
+            sub_823EADA8(nObj, 0);
+            *(int*)(nObj + 0x378) = 0;
+        }
+        *(int*)(*(int*)(pThis + 0xC68) + 0xA0) = 0;
+        *(int*)&g_pLastBossInfo = 0;
+    }
+    int* pObj = *(int**)(pThis + 0xB8C);
+    if (pObj != 0)
+    {
+        typedef void (*tVFn)(int*, int);
+        (*(tVFn*)*pObj)(pObj, 1);
+        *(int*)(pThis + 0xB8C) = 0;
+    }
+    char* pNode = pThis + 0xC50;
+    *(int*)pNode = 0x8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    pNode = pThis + 0xC40;
+    *(int*)pNode = 0x8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    reinterpret_cast<cAiPlayer*>(pThis)->m_InoperableVehicles.DestroyList();
+    reinterpret_cast<cAiPlayer*>(pThis)->m_ThreatObjects.DestroyList();
+    reinterpret_cast<cAiPlayer*>(pThis)->m_DamageCaused.DestroyList();
+    reinterpret_cast<cAiPlayer*>(pThis)->m_Corpses.DestroyList();
+    reinterpret_cast<cAiPlayer*>(pThis)->m_Characters.DestroyList();
+    pNode = pThis + 0xB74;
+    *(int*)pNode = 0x8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    pNode = pThis + 0xB50;
+    *(int*)pNode = 0x8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    sub_8213B6D8(pThis + 0xACC, 1, 0);
+    *(int*)(pThis + 0xABC) = 0x820E5958;
+    cCharacterEntityIF_DtorBody_82154350(pThis);
+}

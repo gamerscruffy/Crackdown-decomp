@@ -6,6 +6,8 @@
 #include "gamemanager/cGameManager.h"
 #include "gangmanager/cGangInfo.h"
 #include "hud/cHud.h"
+#include "savegame/cLoadStream.h"
+#include "savegame/cSaveStream.h"
 
 extern void* XUIFE_SingletonInstance_82691308(); // retail 82691308
 extern void sub_82672DD8(void* pThis, int nState);
@@ -382,6 +384,34 @@ const cScriptTypeRegistration* cBossInfo::RetScriptTypeRegistration() const
 const wchar_t* cBossInfo::RetBossName() const
 {
     return m_strName.c_str();
+}
+
+// retail 823CC0F0 (vtable +0x94, the slot after IsA; PROVISIONAL name): reads the five flag bytes at +0x74..+0x78; if any read
+// fails the bytes at +0x75 and +0x78 are cleared.
+void cBossInfo::LoadFlags(SaveGame::cLoadStream& stream)
+{
+    char* p = (char*)this;
+    bool bOk = stream.Read(p + 0x74, 1);
+    bOk = stream.Read(p + 0x75, 1) & bOk;
+    bOk = stream.Read(p + 0x76, 1) & bOk;
+    bOk = stream.Read(p + 0x77, 1) & bOk;
+    bOk = stream.Read(p + 0x78, 1) & bOk;
+    if (!bOk)
+    {
+        p[0x75] = 0;
+        p[0x78] = 0;
+    }
+}
+
+// retail 823CC1A8 (vtable +0x98, mirrors LoadFlags; PROVISIONAL name): writes the five flag bytes at +0x74..+0x78.
+void cBossInfo::SaveFlags(SaveGame::cSaveStream& stream)
+{
+    char* p = (char*)this;
+    stream.WriteValue<unsigned char>(p[0x74]);
+    stream.WriteValue<unsigned char>(p[0x75]);
+    stream.WriteValue<unsigned char>(p[0x76]);
+    stream.WriteValue<unsigned char>(p[0x77]);
+    stream.WriteValue<unsigned char>(p[0x78]);
 }
 
 // retail 823CC878 (PROVISIONAL name)

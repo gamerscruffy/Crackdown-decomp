@@ -179,3 +179,10 @@ const Fun_Runtime::cClass& cShrapnelGrenade_RetClass_8236B960(char* pThis)
 {
     return reinterpret_cast<const cShrapnelGrenade*>(pThis - 0x16C)->cShrapnelGrenade::RetClass();
 }
+
+// retail 8236B790 (PROVISIONAL name; secondary vtable 8209D01C, slot 0): this-adjusting thunk (-0x40) to the scalar deleting destructor DeletingDtor_82364198
+extern void* DeletingDtor_82364198(void* pThis, unsigned nFlags);
+void* cShrapnelGrenade_Slot0_8236B790(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82364198(pThis - 0x40, nFlags);
+}

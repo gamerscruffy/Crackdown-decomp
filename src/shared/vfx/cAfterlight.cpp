@@ -67,6 +67,16 @@ void Afterlight_FillBlockShort_825A2088(char* pThis, const char* pSrc, const voi
     memcpy(pThis + 0x20, pMatrix, 64);
 }
 
+struct sAfterlightVec3 { float x, y, z; };
+
+// retail 825A20F8 PROVISIONAL name: stores a by-value 3-float vector into the parameter block at +0x70 (the same slot FillBlockShort fills).
+void Afterlight_SetBlockVec_825A20F8(char* pThis, sAfterlightVec3 v)
+{
+    *(float*)(pThis + 0x70) = v.x;
+    *(float*)(pThis + 0x74) = v.y;
+    *(float*)(pThis + 0x78) = v.z;
+}
+
 // retail 825A2120 (PROVISIONAL name): one-time creation of the afterlight vertex buffers (3 x 0x196400 bytes), the shared index
 // buffer (0x6590 bytes, filled with quad indices) and the vertex declaration. Always returns with the buffers created.
 void Afterlight_CreateBuffers_825A2120()

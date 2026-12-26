@@ -18,6 +18,9 @@ public:
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82299148 (non-virtual here)
     const char* RetName() const; // retail 82299220 (non-virtual here)
     unsigned char Unknown82299250() const; // retail 82299250 PROVISIONAL name: reads the byte at +0x24B5
+    int Unknown822992D8(); // retail 822992D8 PROVISIONAL name
+    int Unknown822992F0(); // retail 822992F0 PROVISIONAL name
+    int Unknown82299308(); // retail 82299308 PROVISIONAL name
     unsigned char Unknown8229C408(int nIndex) const; // retail 8229C408 PROVISIONAL name: byte at +0x236C + nIndex
     int Unknown8229C418(int nArg); // retail 8229C418 PROVISIONAL name: tail-calls 82544950 on the +0x2360 sub-object
     cCwTransCharacter(const RWS::CAttributePacket& attr); // retail 8229C420 (raw stores)
@@ -73,6 +76,27 @@ unsigned char cCwTransCharacter::Unknown82299250() const
 unsigned char sub_82299298(void* p)
 {
     return (unsigned char)(((unsigned char (*)(void*, int))(*(void***)(p))[0x4C8 / 4])(p, 3) - 1);
+}
+
+// retail 822992D8 (PROVISIONAL name): vtable slot 51 - tail-calls vslot 0x4CC with 0
+int cCwTransCharacter::Unknown822992D8()
+{
+    typedef int (*tSlot)(void*, int);
+    return (*reinterpret_cast<tSlot**>(this))[0x4CC / 4](this, 0);
+}
+
+// retail 822992F0 (PROVISIONAL name): vtable slot 52 - tail-calls vslot 0x4CC with 2
+int cCwTransCharacter::Unknown822992F0()
+{
+    typedef int (*tSlot)(void*, int);
+    return (*reinterpret_cast<tSlot**>(this))[0x4CC / 4](this, 2);
+}
+
+// retail 82299308 (PROVISIONAL name): vtable slot 53 - tail-calls vslot 0x4CC with 3
+int cCwTransCharacter::Unknown82299308()
+{
+    typedef int (*tSlot)(void*, int);
+    return (*reinterpret_cast<tSlot**>(this))[0x4CC / 4](this, 3);
 }
 
 extern void sub_822A60E8(void* pThis, const RWS::CAttributePacket& attr); // retail 822A60E8 (base ctor)

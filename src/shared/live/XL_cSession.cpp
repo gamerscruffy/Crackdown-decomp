@@ -1224,3 +1224,16 @@ char* XL_cSession_StateCtor_8241F868(char* pThis, int nValue)
     *(int*)(pThis + 0x10) = 0;
     return pThis;
 }
+
+// ---- adjustor thunks (PROVISIONAL names): this -= N, tail-call the XL_cSession member ----
+// retail 8241DF38
+unsigned int XL_cSession_Thunk_8241DF38(char* pThis)
+{
+    return XL_cSession_RetCreateFlags_8241C460();
+}
+
+// retail 8260F2A8
+void XL_cSession_Thunk_8260F2A8(char* pThis)
+{
+    XL_cSession_CancelTask_8241D558(pThis - 8);
+}

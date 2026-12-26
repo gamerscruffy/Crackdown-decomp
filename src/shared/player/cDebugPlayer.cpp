@@ -458,3 +458,23 @@ void cDebugPlayer_Slot0_8250F0C8(char* pThis, unsigned nFlags)
 {
     sub_82504C18(pThis - 0x40, nFlags);
 }
+
+// retail 8250CC00 (PROVISIONAL name): vtable slot 27 - decrements the word at +0xC, clamped at 0
+void cDebugPlayer_Slot27_8250CC00(char* pThis)
+{
+    int n = *reinterpret_cast<int*>(pThis + 0xC) - 1;
+    *reinterpret_cast<int*>(pThis + 0xC) = n;
+    if (n < 0)
+        n = 0;
+    *reinterpret_cast<int*>(pThis + 0xC) = n;
+}
+
+// retail 8250CC20 (PROVISIONAL name): vtable slot 28 - increments the word at +0xC, clamped at 5
+void cDebugPlayer_Slot28_8250CC20(char* pThis)
+{
+    int n = *reinterpret_cast<int*>(pThis + 0xC) + 1;
+    *reinterpret_cast<int*>(pThis + 0xC) = n;
+    if (n > 5)
+        n = 5;
+    *reinterpret_cast<int*>(pThis + 0xC) = n;
+}

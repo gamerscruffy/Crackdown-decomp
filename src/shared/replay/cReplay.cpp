@@ -219,3 +219,18 @@ void cReplay::Unknown82535D18(const int* pEvent)
         return;
     Unknown825366C8();
 }
+
+// ---- adjustor thunks in the secondary vtables of cReplay (PROVISIONAL names): this -= base offset, tail-call the deleting destructor ----
+extern void* DeletingDtor_82535878(void* pThis, unsigned nFlags);
+
+// retail 82538350 (vtable 820C6674 slot 8)
+void* cReplay_DtorThunk_82538350(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82535878(pThis - 0x8, nFlags);
+}
+
+// retail 82538358 (vtable 820C6674 slot 11)
+void* cReplay_DtorThunk_82538358(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_82535878(pThis - 0x10, nFlags);
+}

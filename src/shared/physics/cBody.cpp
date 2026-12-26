@@ -216,6 +216,42 @@ void* sub_82483838(void* pThis)
     return s_aMatrix;
 }
 
+// retail 824839C8 (PROVISIONAL free-function form, vtable slot 19): returns the attached body's (+0x2A4) +0x50 sub-object +0x40 block, or else a
+// function-local vec4 (retail 835AC9F0, guard bit in 835ACA00) filled with the vec3 at +0x140 and w = 0 (the constant at 820722DC).
+void* cBody_Slot19_824839C8(void* pThis)
+{
+    static float s_aVec[4] = { 0.0f, 0.0f, 0.0f, 0.0f }; // retail initialises these from the constant at 820ED650 on first use
+    char* p = (char*)pThis;
+    char* pAttached = *(char**)(p + 0x2A4);
+    if (pAttached)
+        return *(char**)(pAttached + 0x50) + 0x40;
+    const float* pSrc = (const float*)(p + 0x140);
+    s_aVec[0] = pSrc[0];
+    s_aVec[1] = pSrc[1];
+    s_aVec[2] = pSrc[2];
+    s_aVec[3] = 0.0f;
+    return s_aVec;
+}
+
+// retail 82483A70 (PROVISIONAL free-function form, vtable slot 13): copies the attached body's +0x50 sub-object +0x80 vec4 to pOut, or else
+// converts the matrix at +0x110 through 8224AE08.
+void cBody_Slot13_82483A70(void* pThis, void* pOut)
+{
+    char* p = (char*)pThis;
+    char* pAttached = *(char**)(p + 0x2A4);
+    if (pAttached == 0)
+    {
+        sub_8224AE08(pOut, p + 0x110);
+        return;
+    }
+    const int* pSrc = (const int*)(((unsigned)(*(char**)(pAttached + 0x50) + 0x80)) & ~0xFu);
+    int* pDst = (int*)((unsigned)pOut & ~0xFu);
+    pDst[0] = pSrc[0];
+    pDst[1] = pSrc[1];
+    pDst[2] = pSrc[2];
+    pDst[3] = pSrc[3];
+}
+
 extern char* sub_8298B208(char* pOut, void* pObj); // retail 8298B208 (same signature as cDynamicBody.cpp)
 
 // retail 82483CE8 (PROVISIONAL free-function form): true unless the attached object's flag byte is set and any of its
@@ -561,4 +597,10 @@ bool cBody_IsAThunk_824F1F00(char* pThis, const Fun_Runtime::cClass& testClass)
 const Fun_Runtime::cClass& cBody_RetClass_824F1E28(char* pThis)
 {
     return reinterpret_cast<const cBody*>(pThis - 0x16C)->cBody::RetClass();
+}
+
+// retail 82483DF8 (PROVISIONAL name): vtable slot 15 - true when the word at +0x2C4 is non-zero
+bool cBody_Slot15_82483DF8(char* pThis)
+{
+    return *reinterpret_cast<int*>(pThis + 0x2C4) != 0;
 }

@@ -282,3 +282,10 @@ const Fun_Runtime::cClass& cCWHeavyWeapon_RetClass_8236BA10(char* pThis)
 {
     return reinterpret_cast<const cCWHeavyWeapon*>(pThis - 0x16C)->cCWHeavyWeapon::RetClass();
 }
+
+// retail 8236B7A8 (PROVISIONAL name; secondary vtable 8209C264, slot 0): this-adjusting thunk (-0x18) to the scalar deleting destructor DeletingDtor_8235D030
+extern void* DeletingDtor_8235D030(void* pThis, unsigned nFlags);
+void* cCWHeavyWeapon_Slot0_8236B7A8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8235D030(pThis - 0x18, nFlags);
+}

@@ -35,9 +35,18 @@ public:
     void* m_aSlots[256];                      // +0x450
 };
 
+// PROVISIONAL: retail 825606A0 node (registry entry with two names; +0x4 and +0x8 are C strings).
+struct sExposeNode
+{
+    int m_nPad00;
+    const char* m_pName;     // +0x04
+    const char* m_pPathName; // +0x08
+};
+
 class cExposeManager : public cExposeRegistryA, public cExposeRegistryB
 {
 public:
+    void Unknown825606A0(lua_State* L, sExposeNode* pNode, int nDepth); // retail 825606A0 PROVISIONAL name
     cExposeManager();
     virtual ~cExposeManager();                // retail 82560628 (deleting dtor)
     static cExposeManager* Instance();        // retail 825608A8
@@ -55,6 +64,64 @@ cExposeManager::cExposeManager()
     cExposeRegistryA::m_pEnd = cExposeRegistryA::m_aSlots;
     cExposeRegistryB::m_pEnd = cExposeRegistryB::m_aSlots;
     m_pRegistry3End = m_aRegistry3;
+}
+
+extern void sub_82561AF8(sExposeNode* pNode, int nValue); // retail 82561AF8 (Copy)
+
+// raw view of this Lua build's lua_State (8-byte stack slots; top +0x8, stack_last +0xC) for the inlined stack macros
+struct sLuaRaw { char m_aPad[8]; int* m_pTop; int* m_pLast; };
+
+// retail 825606A0. PROVISIONAL name: looks both names of pNode up in the Lua registry (-0x2711); when the second is still
+// nil it recurses into the registered node whose name matches pNode->m_pPathName, then copies the node.
+void cExposeManager::Unknown825606A0(lua_State* L, sExposeNode* pNode, int nDepth)
+{
+    sLuaRaw* pL = (sLuaRaw*)L;
+    if (pNode->m_pName == 0)
+    {
+        *pL->m_pTop = 0;
+        pL->m_pTop += 2;
+    }
+    else
+        lua_pushlstring(L, pNode->m_pName, strlen(pNode->m_pName));
+    lua_gettable(L, -0x2711);
+    int* pTop = pL->m_pTop - 2;
+    int nTag = pTop ? *pTop : -1;
+    pL->m_pTop = pTop;
+    if (nTag != 0)
+        return;
+    if (pNode->m_pPathName == 0)
+    {
+        *pTop = 0;
+        pL->m_pTop += 2;
+    }
+    else
+        lua_pushlstring(L, pNode->m_pPathName, strlen(pNode->m_pPathName));
+    lua_gettable(L, -0x2711);
+    pTop = pL->m_pTop - 2;
+    bool bNotNil = (pTop ? *pTop : -1) != 0;
+    if (pL->m_pTop < pL->m_pLast)
+    {
+        do
+        {
+            *pL->m_pTop = 0;
+            pL->m_pTop += 2;
+        } while (pL->m_pTop < pL->m_pLast);
+    }
+    pL->m_pTop = pL->m_pLast;
+    if (!bNotNil)
+    {
+        sExposeNode* pFound = 0;
+        for (void** p = cExposeRegistryA::m_aSlots; p != cExposeRegistryA::m_pEnd; ++p)
+        {
+            if (strcmp(((sExposeNode*)*p)->m_pName, pNode->m_pPathName) == 0)
+            {
+                pFound = (sExposeNode*)*p;
+                break;
+            }
+        }
+        Unknown825606A0(L, pFound, nDepth + 1);
+    }
+    sub_82561AF8(pNode, m_nField10);
 }
 
 cExposeManager* cExposeManager::Instance()

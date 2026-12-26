@@ -163,3 +163,19 @@ cLocalPlayer::eSignIn cLocalPlayer::SignIn() const
 }
 
 } // namespace Live
+
+// ---- adjustor thunks (PROVISIONAL names) ----
+extern char* sub_824183D0(char* pThis, unsigned flags); // cLocalPlayer deleting destructor
+extern void sub_82418600(char* pThis);                  // cLocalPlayer::Update
+
+// retail 8245D728: virtual base (offset at this[-1])
+char* cLocalPlayer_DtorThunk_8245D728(char* pThis, unsigned flags)
+{
+    return sub_824183D0(pThis - *(int*)(pThis - 4) - 0x84, flags);
+}
+
+// retail 8245D8F8: virtual base (offset at this[-1])
+void cLocalPlayer_UpdateThunk_8245D8F8(char* pThis)
+{
+    sub_82418600(pThis - *(int*)(pThis - 4));
+}

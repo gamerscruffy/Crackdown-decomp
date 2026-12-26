@@ -67,6 +67,17 @@ const void* CConstraintShortestPath::GetClassKey()
     return (const void*)0x82D24638;
 }
 
+// retail 82A24A70 (PROVISIONAL name, free-function form): vtable 8207CAF4 slot 2 of CConstraintShortestPath; the cost of a step is the straight-line distance between the two points.
+extern "C" float sqrtf(float);
+bool CConstraintShortestPath_StepCost_82A24A70(void* pThis, void* pUnused, const float* pFrom, const float* pTo, float* pCost)
+{
+    float fX = pTo[0] - pFrom[0];
+    float fY = pTo[1] - pFrom[1];
+    float fZ = pTo[2] - pFrom[2];
+    *pCost = sqrtf(fX * fX + fY * fY + fZ * fZ);
+    return true;
+}
+
 class CSphereConstraint
 {
 public:
