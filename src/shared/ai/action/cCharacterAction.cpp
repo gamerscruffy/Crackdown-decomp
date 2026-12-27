@@ -135,3 +135,30 @@ cCharacterAction::cCharacterAction()
 }
 
 } // namespace AI
+
+extern double sub_8213E918(void* p, unsigned char n);
+extern unsigned char g_b835AA628; // retail 835AA628
+
+// retail 8215D7A0: vtable 8207C6B0 slot 3 (PROVISIONAL name): state checksum into the running double sum at +0x38, step count at +0x4A.
+void cCharacterAction_Slot3_8215D7A0(char* pThis)
+{
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(*(char**)(pThis + 0x118) + 8) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(*(char**)(pThis + 0x110) + 8) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(*(char**)(pThis + 0x114) + 0xC) + *pSum;
+    double dSub = sub_8213E918(pThis + 0x60, g_b835AA628);
+    *pSum = dSub + *pSum;
+    *pCount = *pCount + 1;
+
+    for (void** ppItem = (void**)(pThis + 0x130); ppItem != *(void***)(pThis + 0x120); ++ppItem)
+    {
+        typedef double (*tSum)(void*);
+        double dItem = (*(tSum**)*ppItem)[0xC / 4](*ppItem);
+        *pSum = dItem + *pSum;
+        *pCount = *pCount + 1;
+    }
+}

@@ -3,8 +3,7 @@
 
 extern float g_f82070428;           // retail 82070428
 extern float g_Table_82BADF4C[];    // retail 82BADF4C: {0,1,2,100} ints then floats 0,1,2,100
-// retail 8221B9C8 PROVISIONAL: picks which of the four ids best matches the angle (returned, degrees) to the target; writes ids to the two out ints.
-extern float sub_8221B9C8(float fArg, cCharacterAnimation* pAnim, int nUnknownA, int* pOutA, int nId0, int nId1, int nId2, int nId3, int* pOutB);
+extern float sub_8221AC88(const float* pVec); // retail 8221AC88
 
 // retail 8221AF20 PROVISIONAL name: plays whichever of the four stance ids 0x57A..0x57D is already active, else picks one by
 // the angle to the target (use the second out id when the angle is within 45 or beyond 135 degrees), then scales its rate by fRate.
@@ -35,7 +34,7 @@ void cCharacterAnimation::Play4IdsScaled(int nUnknownA, void* pTarget, float fRa
     {
         int nOutB = 0;
         nId = 0;
-        float fAngle = sub_8221B9C8(g_f82070428, this, nUnknownA, &nId, 0x57A, 0x57B, 0x57C, 0x57D, &nOutB);
+        float fAngle = Unknown8221B9C8((const float*)nUnknownA, g_f82070428, 0x57A, 0x57B, 0x57C, 0x57D, &nId, &nOutB);
         if (fAngle > 180.0f)
         {
             fAngle = 360.0f - fAngle;
@@ -169,4 +168,31 @@ bool cCharacterAnimation::Play(int nId, unsigned char nVariant, void* pTarget, i
         sub_82222AC8(nNow == nId ? (void*)(p + 0xB0) : (void*)(p + 0x160), nId, g_fAnimMinRate, this, pEntry, nVariant, 0, g_f820722DC);
     }
     return false;
+}
+
+// retail 8221B9C8
+float cCharacterAnimation::Unknown8221B9C8(const float* pVec, float fMinLength, int nId0, int nId1, int nId2, int nId3, int* pId,
+                                           int* pOutB)
+{
+    __declspec(align(16)) float vec[4];
+    vec[0] = pVec[0];
+    vec[1] = 0.0f;
+    vec[2] = pVec[2];
+    vec[3] = 1.0f;
+    float fAngle = g_Table_82BADF4C[4];
+    int nFirst = nId1;
+    int nSecond = nId2;
+    if (vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2] > fMinLength * fMinLength)
+    {
+        fAngle = sub_8221AC88(vec);
+        if (fAngle < 90.0f || fAngle > 270.0f)
+            nFirst = nId0;
+        if ((fAngle > 180.0f || !(fAngle >= g_Table_82BADF4C[4])) && !(fAngle < 180.0f) && !(fAngle > 360.0f))
+            nSecond = nId3;
+    }
+    else
+        nSecond = nFirst;
+    *pId = nFirst;
+    *pOutB = nSecond;
+    return fAngle;
 }

@@ -357,3 +357,70 @@ void cWaterZone_Slot0_824F2128(char* pThis, unsigned nFlags)
 {
     sub_824EB8C0(pThis - 0x40, nFlags);
 }
+
+extern char** g_pAllocator_82D1AEE8;                                 // retail 82D1AEE8
+extern char* sub_829887F8(void* pMem, float* pAabb, int nFlags);     // retail 829887F8 (hkpAabbPhantom ctor)
+extern void sub_82987B70(void* pPhantom);                            // retail 82987B70
+extern void sub_824EABA8(void* pThis, const float* pExtents, const float* pTransform, float* pAabb); // retail 824EABA8
+extern char Vtbl_820B70D8[];                                         // retail 820B70D8
+
+// retail 824EAA70 (vtable 820B378C slot 1): takes the position (first vector) and transform (four rows after it),
+// then creates the phantom covering the volume and adds it to the world. Does nothing if it already has one.
+Fun_Runtime::RetVal cWaterZoneVolumeBase::Init(const sZoneExtents& vExtents, int nType)
+{
+    char* p = (char*)this;
+    if (g_pWorld82DE3EEC != 0 && *(void**)(p + 0x10) == 0)
+    {
+        const __vector4* pIn = (const __vector4*)&vExtents;
+        __vector4* pOut = (__vector4*)(p + 0x20);
+        pOut[0] = pIn[0];
+        pOut[1] = pIn[1];
+        pOut[2] = pIn[2];
+        pOut[3] = pIn[3];
+        pOut[4] = pIn[4];
+        float aAabb[8] = { 4294967296.0f, 4294967296.0f, 4294967296.0f, 4294967296.0f,
+                           4294967296.0f, 4294967296.0f, 4294967296.0f, 4294967296.0f };
+        sub_824EABA8(this, (const float*)pIn, (const float*)(pIn + 1), aAabb);
+        char* pMem = (*(char* (**)(char**, int, int))(*g_pAllocator_82D1AEE8 + 0x10))(g_pAllocator_82D1AEE8, 0xB0, 0x2E);
+        *(unsigned short*)(pMem + 4) = 0xB0;
+        char* pPhantom = sub_829887F8(pMem, aAabb, nType);
+        *(char**)pPhantom = Vtbl_820B70D8;
+        *(char**)(p + 0x10) = pPhantom;
+        *(void**)(pPhantom + 0xA0) = this;
+        sub_82987B70(*(char**)(p + 0x10));
+        sub_82981E40(g_pWorld82DE3EEC, *(void**)(p + 0x10));
+    }
+    Fun_Runtime::RetVal ret;
+    *(int*)&ret = 0;
+    return ret;
+}
+
+extern int g_Unknown83098230;            // retail 83098230 (class query id)
+extern int g_Unknown82E523F0;            // retail 82E523F0 (class query id)
+extern float g_vUnknown83096700[4];      // retail 83096700
+extern bool sub_824E74C8(char* pVolume, const float* pPoint); // retail 824E74C8 (point inside the volume)
+
+// retail 824EB1D8 (vtable 820B378C slot 11, PROVISIONAL name): true when the object's position, or the point half
+// its height below that, is inside the volume.
+bool cWaterZone_Slot11_824EB1D8(char* pThis, char* pObject)
+{
+    typedef bool (*tQuery)(void*, int);
+    void* pHandler = pObject + 0x34;
+    if (!(*(tQuery**)pHandler)[1](pHandler, g_Unknown83098230))
+        return false;
+    __declspec(align(16)) float aBounds[8];
+    *(__vector4*)&aBounds[0] = *(__vector4*)g_vUnknown83096700;
+    *(__vector4*)&aBounds[4] = *(__vector4*)g_vUnknown83096700;
+    ((void (*)(void*, float*))(*(void***)pObject)[0x26C / 4])(pObject, aBounds);
+    float fHeight = aBounds[5] - aBounds[1];
+    ((void (*)(void*))(*(void***)pObject)[0x19C / 4])(pObject);
+    (*(tQuery**)pHandler)[1](pHandler, g_Unknown82E523F0);
+    __declspec(align(16)) float vLow[4];
+    __declspec(align(16)) float vPos[4];
+    typedef const float* (*tPosition)(float*, void*);
+    ((tPosition)(*(void***)pObject)[0xB8 / 4])(vLow, pObject);
+    vLow[1] -= fHeight * 0.5f;
+    if (sub_824E74C8(pThis + 0x20, ((tPosition)(*(void***)pObject)[0xB8 / 4])(vPos, pObject)))
+        return true;
+    return sub_824E74C8(pThis + 0x20, vLow);
+}

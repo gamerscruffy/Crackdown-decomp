@@ -840,3 +840,73 @@ void* cAiManager_Slot0_821848E8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82145888(pThis - 0x40, nFlags);
 }
+
+// retail 82145ED8: cAiManager vtable 8207BFFC slot 3 (PROVISIONAL name): accumulates the manager state into
+// the +0x38 checksum, counting the steps at +0x4A.
+void cAiManager_Slot3_82145ED8(char* pThis)
+{
+    unsigned char* p = (unsigned char*)pThis;
+    double* pSum = (double*)(p + 0x38);
+    unsigned short* pCount = (unsigned short*)(p + 0x4A);
+
+    *pSum = (double)(p[0x114]) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(p[0x115]) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x138)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x154)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0xE4)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0xE8)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0xEC)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0xF0)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(float*)(p + 0xF4)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(float*)(p + 0xF8)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(p[0xFC]) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1A8)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1AC)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1B0)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1B4)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1B8)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1BC)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1C0)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1C4)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1C8)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1CC)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1D0)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1D4)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1D8)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1DC)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1E0)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1E4)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1E8)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1F0)) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(*(int*)(p + 0x1F4)) + *pSum;
+    *pCount = *pCount + 1;
+}

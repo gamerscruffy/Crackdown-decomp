@@ -448,6 +448,7 @@ int cPedestrianWanderAgent_Slot1_82185E40(void* pThis, void* pUnused, const floa
 
 // retail 821970B0 (PROVISIONAL name; vtable 8207DED8 slot 9): resets the move agent; when the owner character (+0x58 -> +0xC0) is a cAiPlayer, flags its linked object's +0x1430+0x4A0 byte (bits 3 set, 4 clear) and clears +0xA80; then re-applies the stored movement speed (+0x160) if the flag at +0x15B is set and the speed differs from the default.
 #include "ai/cCharacterEntityIF.h"
+#include "animation/cAnimationParams.h"
 extern void AI_cMoveAgent_Reset_82190820(char* pThis); // retail 82190820
 void cPedestrianWanderAgent_Slot9_821970B0(char* pThis)
 {
@@ -464,4 +465,60 @@ void cPedestrianWanderAgent_Slot9_821970B0(char* pThis)
     }
     if (pThis[0x15B] != 0 && *(float*)(pThis + 0x160) != Glob_820722DC)
         ((cCharacterEntityIF*)*(char**)(*(char**)(pThis + 0x58) + 0xC0))->SetMovementSpeed(*(float*)(pThis + 0x160));
+}
+
+extern void cChaseAgent_Slot3_821903C0(char* pThis);
+
+// retail 82196C88: vtable 8207DED8 slot 3 (PROVISIONAL name): cChaseAgent state checksum plus the wander members.
+void cPedestrianWanderAgent_Slot3_82196C88(char* pThis)
+{
+    cChaseAgent_Slot3_821903C0(pThis);
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    short* pMissing = (short*)(pThis + 0x48);
+
+    double dParams = reinterpret_cast<cAnimationParams*>(pThis + 0xEC)->RetParamSum();
+    *pSum = dParams + *pSum;
+    *pCount = *pCount + 1;
+
+    for (int i = 0; i < 2; ++i)
+    {
+        unsigned* pValue = *(unsigned**)(pThis + 0x120 + i * 4);
+        if (pValue)
+        {
+            *pSum = (double)(__int64)*pValue + *pSum;
+        }
+        else
+        {
+            *pMissing = *pMissing - 1;
+            *pSum = (double)(__int64)*pMissing + *pSum;
+        }
+        *pCount = *pCount + 1;
+    }
+
+    if (*(int*)(pThis + 0x128) != -1)
+    {
+        *pSum = (double)(__int64)*(unsigned*)(pThis + 0x128) + *pSum;
+    }
+    else
+    {
+        *pMissing = *pMissing - 1;
+        *pSum = (double)(__int64)*pMissing + *pSum;
+    }
+    *pCount = *pCount + 1;
+
+    *pSum = *(float*)(pThis + 0x12C) + *pSum;
+    *pCount = *pCount + 1;
+    for (unsigned n = 0; *(int**)(pThis + 0xD4) && n < (unsigned)(*(int**)(pThis + 0xD8) - *(int**)(pThis + 0xD4)); ++n)
+    {
+        *pSum = (double)(__int64)(*(int**)(pThis + 0xD4))[n] + *pSum;
+        *pCount = *pCount + 1;
+    }
+
+    static const int anBytes[] = { 0x164, 0x15C, 0x15B, 0x15A, 0x159, 0x158, 0x157, 0x156, 0x155, 0x154 };
+    double dRest = (double)(__int64)*(unsigned char*)(pThis + anBytes[0]);
+    for (int k = 1; k < 10; ++k)
+        dRest += (double)(__int64)*(unsigned char*)(pThis + anBytes[k]);
+    *pCount = *pCount + 12;
+    *pSum = dRest + *(float*)(pThis + 0x160) + (double)(__int64)*(unsigned*)(pThis + 0x150) + *pSum;
 }

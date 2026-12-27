@@ -1,5 +1,7 @@
 // cAITriggerZoneContainer (header path from retail assert; raw-offset pass, class not modelled)
 #include <string.h>
+#include <string>
+#include "fundamental/cString.h"
 
 struct sPhantomResult
 {
@@ -77,4 +79,34 @@ void cAITriggerZoneContainer_Remove_8269F3E0(char* /*pThis*/, char* pZone)
     }
     *(char**)(pZone + 0x98) = 0;
     *(char**)(pZone + 0x9C) = 0;
+}
+
+extern __int64 g_aZero_8306F480[2]; // retail 8306F480
+
+// retail 8269F1C8 - PROVISIONAL name: takes the next zone of the pool (limit 0x640), names it and links it into the 128-bucket FNV hash
+void* sub_8269F1C8(void* pManager, const void* pEntryData)
+{
+    char* pContainer = g_p82DE44FC;
+    unsigned short* pCount = (unsigned short*)(pContainer + 0x44C00);
+    unsigned short nIndex = *pCount;
+    if (nIndex >= 0x640)
+        return 0;
+    char* pZone = pContainer + nIndex * 0xB0;
+    *pCount = (unsigned short)(nIndex + 1);
+    ((__int64*)(pZone + 0x80))[0] = g_aZero_8306F480[0];
+    ((__int64*)(pZone + 0x80))[1] = g_aZero_8306F480[1];
+    *(char*)(pZone + 0x90) = 0;
+    *(int*)(pZone + 0x98) = 0;
+    *(int*)(pZone + 0x9C) = 0;
+    *(int*)(pZone + 0x94) = 0;
+    *(int*)(pZone + 0xA0) = 0;
+    unsigned int nHash = 0x811C9DC5;
+    for (const unsigned char* pc = (const unsigned char*)pEntryData; *pc; ++pc)
+        nHash = (nHash * 0x1000193) ^ *pc;
+    *(unsigned int*)(pZone + 0xA0) = nHash;
+    *(std::string*)(pZone + 0x1C) = *(const std::string*)&Fun_Runtime::cStringc((const char*)pEntryData);
+    char** ppBucket = (char**)(pContainer + 0x44C04) + (nHash & 0x7F);
+    *(char**)(pZone + 0x94) = *ppBucket;
+    *ppBucket = pZone;
+    return pZone;
 }

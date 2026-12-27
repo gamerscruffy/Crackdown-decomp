@@ -394,3 +394,25 @@ void hkMeshShape_GetAabb_82958620(char* pThis, void* pArg, float fTol, __vector4
     pOut[0] = XMVectorSubtract(pOut[0], vRad);
     pOut[1] = XMVectorAdd(pOut[1], vRad);
 }
+
+// retail 829789E8: vtable 820476B4 slot 7 (PROVISIONAL name): counts the shape keys (first key vt+0x20,
+// next key vt+0x24).
+int hkMeshShape_Slot7_829789E8(void* pThis)
+{
+    typedef int (*tFirst)(void*);
+    typedef int (*tNext)(void*, int);
+    int nCount = 0;
+    for (int nKey = ((tFirst)(*(void***)pThis)[0x20 / 4])(pThis); nKey != -1;
+         nKey = ((tNext)(*(void***)pThis)[0x24 / 4])(pThis, nKey))
+        ++nCount;
+    return nCount;
+}
+
+// retail 82978A58: vtable 820476B4 slot 1 (PROVISIONAL name).
+void hkMeshShape_Slot1_82978A58(void* pThis, void* pWriter)
+{
+    typedef void (*tBegin)(void*, const char*, int, void*);
+    typedef void (*tEnd)(void*);
+    ((tBegin)(*(void***)pWriter)[0])(pWriter, "Collection", 1, pThis);
+    ((tEnd)(*(void***)pWriter)[0x14 / 4])(pWriter);
+}

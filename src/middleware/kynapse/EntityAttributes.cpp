@@ -386,3 +386,76 @@ const void* CEntityHearingAcuteness_GetClassKey_82A0E1C8()
 {
     return (const void*)0x82D1EA54;
 }
+
+// PROVISIONAL member names
+class CEntityTeamSide
+{
+public:
+    virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityTeamSide* Assign(CEntityTeamSide* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
+
+    int   m_nSide;
+};
+
+// PROVISIONAL member names
+class CEntityVisualAcuteness
+{
+public:
+    virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityVisualAcuteness* Assign(CEntityVisualAcuteness* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
+
+    float m_fRange;
+    float m_fAngle;
+};
+
+// PROVISIONAL member names
+class CEntityHearingAcuteness
+{
+public:
+    virtual void Unknown00(); // slot 0, not identified
+    virtual CEntityHearingAcuteness* Assign(CEntityHearingAcuteness* pOther); // slot 1
+    virtual const void* GetClassKey(); // slot 2
+
+    float m_fRange;
+};
+
+// retail 82A0DDA8 (PROVISIONAL name)
+CEntityTeamSide* CEntityTeamSide::Assign(CEntityTeamSide* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+        m_nSide = pOther->m_nSide;
+    return this;
+}
+
+// retail 82A0E0C8 (PROVISIONAL name): copies, clamping the range to 0 and the angle to [0, 360.0]
+CEntityVisualAcuteness* CEntityVisualAcuteness::Assign(CEntityVisualAcuteness* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+    {
+        float fRange = pOther->m_fRange;
+        if (fRange < 0.0f)
+            fRange = 0.0f;
+        m_fRange = fRange;
+        float fAngle = pOther->m_fAngle;
+        if (fAngle < 0.0f || fAngle > 360.0f)
+            m_fAngle = 360.0f;
+        else
+            m_fAngle = fAngle;
+    }
+    return this;
+}
+
+// retail 82A0E218 (PROVISIONAL name)
+CEntityHearingAcuteness* CEntityHearingAcuteness::Assign(CEntityHearingAcuteness* pOther)
+{
+    if (pOther->GetClassKey() == GetClassKey())
+    {
+        float fRange = pOther->m_fRange;
+        if (fRange < 0.0f)
+            fRange = 0.0f;
+        m_fRange = fRange;
+    }
+    return this;
+}

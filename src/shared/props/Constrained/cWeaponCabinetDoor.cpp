@@ -8,6 +8,13 @@
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
 #include "cPrismaticProp.h"
+#include "player/cPlayer.h"
+
+class cProp
+{
+public:
+    void TickUpdate(float fDeltaTime); // retail 825184E8 PROVISIONAL name
+};
 
 class cWeaponCabinetDoor
 {
@@ -17,6 +24,7 @@ public:
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82533E68
     // retail 82533FB8. Builds the class descriptor on first use: class ID 4129, size 0x920.
     static Fun_Runtime::cClass* StaticCreateClass();
+    void TickUpdate(float fDeltaTime); // retail 82534168 (vtable 820C5A80 slot 22)
     const char* RetName() const; // retail 82533EE8 (non-virtual here)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 82533EF8 (no .pdata)
 };
@@ -41,6 +49,8 @@ class cPrismaticProp
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82523610
+    void SlideToMax(); // retail 82524490
+    void SlideToMin(); // retail 82524528
 };
 
 // retail 82B345B0: cWeaponCabinetDoor inherits cPrismaticProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -207,4 +217,53 @@ void* cWeaponCabinetDoor_Slot0_825344B8(char* pThis, unsigned nFlags)
 void* cWeaponCabinetDoor_Slot0_825344C8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82534060(pThis - 0x18, nFlags);
+}
+
+template <class T> inline const T& Clamp_82534168(const T& v, const T& lo, const T& hi)
+{
+    return v > hi ? hi : (v < lo ? lo : v);
+}
+
+// retail 82534168: the cabinet stays shut for players below the level at +0x914; otherwise it opens
+// when one is within range (height difference weighted by half) and shuts once they are further away.
+void cWeaponCabinetDoor::TickUpdate(float fDeltaTime)
+{
+    char* p = (char*)this;
+    reinterpret_cast<cProp*>(this)->TickUpdate(fDeltaTime);
+    void** pFx = *(void***)(p + 0x840);
+    if (pFx != 0)
+        ((void (*)(void*, void*))(*(void***)pFx)[2])(pFx, p + 0x840);
+    for (int i = 0; i < 2; ++i)
+    {
+        char* pPlayer = (char*)(i == 0 ? cPlayer::RetFirstPlayer() : i == 1 ? cPlayer::RetSecondPlayer() : 0);
+        if (pPlayer == 0)
+            continue;
+        char* pBase = *(char**)(pPlayer + 0x124);
+        char* pChar = pBase ? pBase - 0x20 : 0;
+        const signed char* pStats = ((const signed char* (*)(void*))(*(void***)pChar)[0x4C4 / 4])(pChar);
+        int nBonus = pStats[0x1A] - 1;
+        if (nBonus <= 0)
+            nBonus = 0;
+        signed char nLevel = (signed char)(pStats[0x10] + nBonus);
+        if (Clamp_82534168<signed char>(nLevel, 1, 5) < *(int*)(p + 0x914))
+        {
+            reinterpret_cast<cPrismaticProp*>(this)->SlideToMin();
+            return;
+        }
+        __declspec(align(16)) float vPlayer[4];
+        __declspec(align(16)) float vDoor[4];
+        char* pPlayerBase = pPlayer + 0x20;
+        ((void (*)(float*, void*))(*(void***)pPlayerBase)[3])(vPlayer, pPlayerBase);
+        char* pDoorBase = p + 0x20;
+        ((void (*)(float*, void*))(*(void***)pDoorBase)[3])(vDoor, pDoorBase);
+        __vector4 vDiff = __vsubfp(*(__vector4*)vPlayer, *(__vector4*)vDoor);
+        __vector4 vScaled = vDiff;
+        ((float*)&vScaled)[1] *= 0.5f;
+        __vector4 vLengthSq = __vmsum3fp(vScaled, vScaled);
+        float fLengthSq = ((float*)&vLengthSq)[0];
+        if (fLengthSq < 9.0f)
+            reinterpret_cast<cPrismaticProp*>(this)->SlideToMax();
+        else if (fLengthSq > 18.0f)
+            reinterpret_cast<cPrismaticProp*>(this)->SlideToMin();
+    }
 }

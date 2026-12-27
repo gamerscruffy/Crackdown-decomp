@@ -437,3 +437,28 @@ void* cAmbientCrimeManager_Slot0_821FAB58(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_821F7DB8(pThis - 0x40, nFlags);
 }
+
+// retail 821F8DB0: cAmbientCrimeManager vtable 820828EC slot 3 (PROVISIONAL name): accumulates the container
+// sizes, the member at +0xC0 and the nine per-type limit/active pairs into the +0x38 checksum.
+void cAmbientCrimeManager_Slot3_821F8DB0(char* pThis)
+{
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    *pSum = (double)(int)cAmbientCrimeManager::ms_InstanceInfos.size() + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(int)cAmbientCrimeManager::ms_Types.size() + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)*(int*)(pThis + 0xC0) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(int)cAmbientCrimeManager::ms_EndedInstanceInfos.size() + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = (double)(int)cAmbientCrimeManager::ms_Instances.size() + *pSum;
+    *pCount = *pCount + 1;
+    for (int i = 0; i < 9; ++i)
+    {
+        *pSum = (double)g_an82D33370[i] + *pSum;
+        *pCount = *pCount + 1;
+        *pSum = (double)cAmbientCrimeManager::ms_anUnknown82D30F84[i] + *pSum;
+        *pCount = *pCount + 1;
+    }
+}

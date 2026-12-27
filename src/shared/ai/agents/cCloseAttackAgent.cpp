@@ -7,6 +7,7 @@ const char* cCloseAttackAgent_RetName_8218B160(void* pThis)
 }
 
 #include "fundamental/Vector.h"
+#include "animation/cAnimationParams.h"
 extern char* AI_cMoveAgentSub1_Construct_82191F60(char* pThis, int nOwner);
 extern void sub_82213708(void* pThis);            // retail 82213708 (embedded member init)
 extern char Vtbl_8207D6B0[];
@@ -153,4 +154,44 @@ void cCloseAttackAgent_Slot17_8218C970(char* pThis, char bFlag)
     *(int*)(*(char**)(*(char**)(pThis + 0x58) + 0xC0) + 0xAA0) = *(int*)(*(char**)(pThis + 0x68) + 0x134);
     pThis[0x9A] = 1;
     ((void (*)(char*, char))(*(void***)pThis)[0x48 / 4])(pThis, bFlag);
+}
+
+extern char* AI_cMoveAgentSub1_Hash_82191FC0(char* pThis);
+
+// retail 8218B318: vtable 8207D6B0 slot 3 (PROVISIONAL name): state checksum into the running double sum at +0x38, step count at +0x4A.
+void cCloseAttackAgent_Slot3_8218B318(char* pThis)
+{
+    char* p = AI_cMoveAgentSub1_Hash_82191FC0(pThis);
+    double* pSum = (double*)(p + 0x38);
+    unsigned short* pCount = (unsigned short*)(p + 0x4A);
+
+    double dRest = (double)(__int64)*(unsigned char*)(p + 0x1DA) + (double)(__int64)*(unsigned char*)(p + 0x1D9);
+    dRest += *(float*)(p + 0x1D4);
+    dRest += *(float*)(p + 0x1D0);
+    dRest += *(float*)(p + 0x1CC);
+    dRest += *(float*)(p + 0x1C8);
+    dRest += *(float*)(p + 0x1C4);
+    dRest += *(float*)(p + 0x1C0);
+    dRest += *(float*)(p + 0x1BC);
+    dRest += *(float*)(p + 0x1B8);
+    dRest += *(float*)(p + 0x1B4);
+    *pCount = *pCount + 11;
+    *pSum = dRest + *pSum;
+
+    for (int i = 0; i < 4; ++i)
+    {
+        double dParams = reinterpret_cast<cAnimationParams*>(p + 0xE4 + i * 0x34)->RetParamSum();
+        *pSum = dParams + *pSum;
+        *pCount = *pCount + 1;
+    }
+
+    double dTail = (double)(__int64)*(unsigned char*)(p + 0x1F1) + (double)(__int64)*(unsigned char*)(p + 0x1F0);
+    dTail += *(float*)(p + 0x1FC);
+    dTail += *(float*)(p + 0x1F8);
+    dTail += *(float*)(p + 0x1F4);
+    *pSum = (double)(__int64)*(unsigned char*)(p + 0x1D8) + *pSum;
+    *pSum = *(float*)(p + 0x1E0) + *pSum;
+    *pSum = *(float*)(p + 0x1E4) + *pSum;
+    *pCount = *pCount + 10;
+    *pSum = (dTail + *(float*)(p + 0x1E8)) + *pSum;
 }

@@ -223,3 +223,14 @@ void cVehicleController_Slot0_8259D700(char* pThis, unsigned nFlags)
 {
     sub_825976E8(pThis - 0x40, nFlags);
 }
+
+extern int sub_82596830(void* pThis, int nArg, int nUnknown);
+
+// retail 82597E68: cVehicleController vtable 820D3A20 slot 70 (PROVISIONAL name): forwards to the +0x730 member
+// once the step count at +0x720 passes ten.
+int cVehicleController_Slot70_82597E68(char* pThis, int nArg)
+{
+    if (*(unsigned short*)(pThis + 0x720) > 10)
+        return sub_82596830(pThis + 0x730, nArg, *(int*)(pThis + 0x114));
+    return 0;
+}

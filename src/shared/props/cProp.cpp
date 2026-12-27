@@ -15,6 +15,7 @@
 #include "rws/message.h"
 #include "vfx/cGlobalLightManager.h"
 #include "vfx/ParticleSystem/cParticleEffectManager.h"
+#include "vfx/ParticleSystem/cParticleEffectInstance.h"
 #include "fundamental/Matrix.h"
 #include "fundamental/cString.h"
 #include "ai/DangerousObjectManager/cDangerousObjectManager.h"
@@ -75,8 +76,17 @@ public:
     bool CanAcceptEntity(void* pOther);   // retail 825189D0 PROVISIONAL name
     bool IsReachWithinLimit(const char* pTarget); // retail 82518A70 PROVISIONAL name
     void DetachFromWorld();               // retail 82518B18 PROVISIONAL name
+    int Unknown8251A690(int nEffectId, const float* pLocal, bool bFollow, float fPriority); // retail 8251A690 PROVISIONAL name: vtable slot 66
+    void Unknown8251AEA0(float* pBounds); // retail 8251AEA0 PROVISIONAL name: vtable slot 11, fills a min/max pair
+    void Unknown825177C8();               // retail 825177C8 PROVISIONAL name: moves and switches off the two lights
+    void Unknown8251AAA8(float* pBounds); // retail 8251AAA8
+    void Unknown8251A488();               // retail 8251A488 PROVISIONAL name: vtable slot 65, places the four attached effects
     void ActivateMotion(unsigned char bForce); // retail 82518F88 PROVISIONAL name
     void SetMotionType(int nMotionType); // retail 82518F10 (PROVISIONAL name from the "m_nMotionType < eMT_MAX" assert string)
+    void Unknown8251A9D0(float* pAabb);   // retail 8251A9D0 PROVISIONAL name: vtable slot 30, local bounds (min/max pair)
+    void Unknown8251ADE8(float* pBounds); // retail 8251ADE8 PROVISIONAL name: vtable slot 32, virtual 0x164 box with w cleared
+    void Unknown82519078(char* pHit);     // retail 82519078 PROVISIONAL name: vtable slot 72, applies the hit's impulse
+    void Unknown82519140(char* pHit);     // retail 82519140 PROVISIONAL name: vtable slot 73, same for a flagged hit
 };
 
 Fun_Runtime::cClass* cProp::StaticCreateClass()
@@ -391,7 +401,6 @@ void cProp::InitFromPrototype(const cPropPrototypeUnknown* pPrototype)
     sub_82517498(this);
 }
 
-extern void sub_825177C8(void* pThis);
 extern void sub_82257BE0(int nHandle);
 extern Fun_Runtime::RetVal cDynamicBody_TermBase_824851C0(void* pThis);
 extern void cProp_SetAttachedLight_8251A020(void* pThis, int nArg);
@@ -439,7 +448,7 @@ void sub_82517940(char* p)
 Fun_Runtime::RetVal cProp::Term()
 {
     Fun_Runtime::RetVal result(1);
-    sub_825177C8(this);
+    Unknown825177C8();
     char* pThis = reinterpret_cast<char*>(this);
     int nHandle = *reinterpret_cast<int*>(pThis + 0x184);
     if (nHandle >= 0)
@@ -1303,4 +1312,226 @@ void* cProp_Slot0_8252E000(char* pThis, unsigned nFlags)
 void* cProp_Slot0_8252E010(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82517178(pThis - 0x2D0, nFlags);
+}
+
+// retail 8251A488 - PROVISIONAL name: each of the four records at +0x6F0 (0x50 bytes: local matrix, effect at +0x40, follow
+// flag at +0x44) gets the effect matrix local * parent, with its translation replaced by the vslot 0x154 position
+void cProp::Unknown8251A488()
+{
+    char* pRecord = (char*)this + 0x6F0;
+    for (int i = 4; i != 0; --i, pRecord += 0x50)
+    {
+        VFX::cParticleEffectInstance* pEffect = *(VFX::cParticleEffectInstance**)(pRecord + 0x40);
+        if (!pEffect)
+            continue;
+        float vPos[3] = { 0.0f, 0.0f, 0.0f };
+        (*(void (**)(cProp*, float*))(*(char**)this + 0x154))(this, vPos);
+        __declspec(align(16)) float parent[4][4] = {
+            { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } };
+        if (*(unsigned char*)(pRecord + 0x44))
+        {
+            const float* pMtx = (*(const float* (**)(cProp*))(*(char**)this + 0x150))(this);
+            memcpy(parent, pMtx, sizeof(parent));
+        }
+        const float (*local)[4] = (const float (*)[4])pRecord;
+        __declspec(align(16)) float world[4][4];
+        for (int r = 0; r < 4; ++r)
+            for (int c = 0; c < 4; ++c)
+                world[r][c] = local[r][0] * parent[0][c] + local[r][1] * parent[1][c] + local[r][2] * parent[2][c]
+                              + (r == 3 ? parent[3][c] : 0.0f);
+        world[3][0] = vPos[0];
+        world[3][1] = vPos[1];
+        world[3][2] = vPos[2];
+        pEffect->SetMatrix((const Fun_Runtime::Mtx*)world);
+    }
+}
+
+// retail 8251A690 - PROVISIONAL name: spawns an effect in the first free of the four records at +0x6F0; -1 when all are used
+int cProp::Unknown8251A690(int nEffectId, const float* pLocal, bool bFollow, float fPriority)
+{
+    char* pFirst = (char*)this + 0x730;
+    int i = 0;
+    while (*(void**)(pFirst + i * 0x50) != 0)
+    {
+        if (++i >= 4)
+            return -1;
+    }
+    float vPos[3] = { 0.0f, 0.0f, 0.0f };
+    (*(void (**)(cProp*, float*))(*(char**)this + 0x154))(this, vPos);
+    __declspec(align(16)) float parent[4][4] = {
+        { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } };
+    if (bFollow)
+    {
+        const float* pMtx = (*(const float* (**)(cProp*))(*(char**)this + 0x150))(this);
+        memcpy(parent, pMtx, sizeof(parent));
+    }
+    parent[3][0] = vPos[0];
+    parent[3][1] = vPos[1];
+    parent[3][2] = vPos[2];
+    char* pRecord = (char*)this + 0x6F0 + i * 0x50;
+    // ORIGINAL BUG: the spawn transform is built from the record's previous local matrix; pLocal is stored afterwards
+    const float (*local)[4] = (const float (*)[4])pRecord;
+    __declspec(align(16)) float world[4][4];
+    for (int r = 0; r < 4; ++r)
+        for (int c = 0; c < 4; ++c)
+            world[r][c] = local[r][0] * parent[0][c] + local[r][1] * parent[1][c] + local[r][2] * parent[2][c]
+                          + (r == 3 ? parent[3][c] : 0.0f);
+    VFX::cParticleEffectManager::ms_pInstance->SpawnParticleEffect(nEffectId, (const Fun_Runtime::Mtx*)world, 0,
+        (VFX::cParticleEffectInstance**)(pRecord + 0x40), fPriority, true);
+    memcpy(pRecord, pLocal, 0x40);
+    *(bool*)(pRecord + 0x44) = bFollow;
+    return (signed char)i;
+}
+
+// retail 8251AEA0: when the prop (virtual 0x27C) has a body at +0x2A4 that is still attached, transforms its local
+// box (virtual 0x164) by the body's matrix (or the prop's own, virtual 0x150); otherwise uses the base bounds.
+void cProp::Unknown8251AEA0(float* pBounds)
+{
+    char* p = (char*)this;
+    void** pVtbl = *(void***)this;
+    unsigned char bUseBody = ((unsigned char (*)(void*))pVtbl[0x27C / 4])(this);
+    if (bUseBody && *(char**)(p + 0x2A4) != 0
+        && (((unsigned char (*)(void*))(*(void***)this)[0x214 / 4])(this) || *(signed char*)(*(char**)(p + 0x2A4) + 0x92) != 0))
+        bUseBody = 0;
+    if (!bUseBody)
+    {
+        Unknown8251AAA8(pBounds);
+        return;
+    }
+    float aLocal[8];
+    aLocal[0] = 0.0f; aLocal[1] = 0.0f; aLocal[2] = 0.0f;
+    aLocal[4] = 0.0f; aLocal[5] = 0.0f; aLocal[6] = 0.0f;
+    ((void (*)(void*, float*))(*(void***)this)[0x164 / 4])(this, aLocal);
+
+    __declspec(align(16)) float m[16];
+    m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+    m[4] = 0.0f; m[5] = 1.0f; m[6] = 0.0f;
+    m[8] = 0.0f; m[9] = 0.0f; m[10] = 1.0f;
+    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
+    char* pBody = *(char**)(p + 0x2A4);
+    if (pBody != 0)
+    {
+        const float* pRows = *(const float**)(pBody + 0x50);
+        for (int i = 0; i < 4; ++i)
+        {
+            m[i * 4 + 0] = pRows[4 + i * 4 + 0];
+            m[i * 4 + 1] = pRows[4 + i * 4 + 1];
+            m[i * 4 + 2] = pRows[4 + i * 4 + 2];
+        }
+    }
+    else
+    {
+        const __vector4* pRows = ((const __vector4* (*)(void*))(*(void***)this)[0x150 / 4])(this);
+        __vector4* pOut = (__vector4*)m;
+        pOut[0] = pRows[0];
+        pOut[1] = pRows[1];
+        pOut[2] = pRows[2];
+        pOut[3] = pRows[3];
+    }
+    __declspec(align(16)) float aBox[8];
+    aBox[0] = aLocal[0]; aBox[1] = aLocal[1]; aBox[2] = aLocal[2]; aBox[3] = 0.0f;
+    aBox[4] = aLocal[4]; aBox[5] = aLocal[5]; aBox[6] = aLocal[6]; aBox[7] = 0.0f;
+    ((__vector4*)pBounds)[0] = *(__vector4*)&aBox[0];
+    ((__vector4*)pBounds)[1] = *(__vector4*)&aBox[4];
+    ((void (*)(void*, float*, float*))(*(void***)this)[0x278 / 4])(this, pBounds, m);
+}
+
+extern char g_Unknown82C430D8[]; // retail 82C430D8 (light handle)
+
+// retail 825177C8: for each light at +0x6D4 whose local matrix (+0xB30 of the block at +0x98) is set, places it at
+// local * prop matrix, then removes it from the manager.
+void cProp::Unknown825177C8()
+{
+    char* p = (char*)this;
+    for (int i = 0; i < 2; ++i)
+    {
+        int nLight = *(int*)(p + 0x6D4 + i * 4);
+        if (nLight == 0)
+            continue;
+        const __vector4* pLocal = *(const __vector4**)(*(char**)(p + 0x98) + 0xB30 + i * 4);
+        if (pLocal != 0)
+        {
+            const __vector4* pWorld = ((const __vector4* (*)(void*))(*(void***)this)[0x150 / 4])(this);
+            __vector4 vZero = __vspltisw(0);
+            __declspec(align(16)) __vector4 aResult[4];
+            for (int r = 0; r < 4; ++r)
+            {
+                __vector4 v = __vmaddfp(__vspltw(pLocal[r], 0), pWorld[0], r == 3 ? pWorld[3] : vZero);
+                v = __vmaddfp(__vspltw(pLocal[r], 1), pWorld[1], v);
+                aResult[r] = __vmaddfp(__vspltw(pLocal[r], 2), pWorld[2], v);
+            }
+            __declspec(align(16)) __vector4 aCopy[4];
+            memcpy(aCopy, aResult, sizeof(aCopy));
+            sub_825B8BF8(*(int*)(p + 0x6D4 + i * 4), (sPropLightHandle*)g_Unknown82C430D8, (int)aCopy);
+        }
+        (*(cGlobalLight**)(p + 0x6D4 + i * 4))->Unknown825B9078(false);
+    }
+}
+
+extern char g_Unknown82BA23F0[]; // retail 82BA23F0 (identity transform)
+
+// retail 8251A9D0: the body's Havok shape AABB (hkShape virtual 0xc with the identity transform), or the model's box.
+void cProp::Unknown8251A9D0(float* pAabb)
+{
+    char* p = (char*)this;
+    char* pBody = *(char**)(p + 0x2A4);
+    if (pBody != 0)
+    {
+        void** pCollidable = (void**)(pBody + 0x14);
+        if (pCollidable != 0 && *pCollidable != 0)
+        {
+            void* pShape = *pCollidable;
+            ((void (*)(void*, const void*, float, float*))(*(void***)pShape)[3])(pShape, g_Unknown82BA23F0, 0.0f, pAabb);
+        }
+        return;
+    }
+    const float* pBox = (const float*)(*(char**)(p + 0x98) + 0x50);
+    __declspec(align(16)) float aBox[8];
+    aBox[3] = 0.0f;
+    aBox[7] = 0.0f;
+    aBox[0] = pBox[0]; aBox[2] = pBox[2]; aBox[1] = pBox[1];
+    aBox[4] = pBox[4]; aBox[5] = pBox[5]; aBox[6] = pBox[6];
+    ((__vector4*)pAabb)[0] = *(__vector4*)&aBox[0];
+    ((__vector4*)pAabb)[1] = *(__vector4*)&aBox[4];
+}
+
+// retail 8251ADE8
+void cProp::Unknown8251ADE8(float* pBounds)
+{
+    float aLocal[8];
+    aLocal[0] = 0.0f; aLocal[1] = 0.0f; aLocal[2] = 0.0f;
+    aLocal[4] = 0.0f; aLocal[5] = 0.0f; aLocal[6] = 0.0f;
+    ((void (*)(void*, float*))(*(void***)this)[0x164 / 4])(this, aLocal);
+    __declspec(align(16)) float aBox[8];
+    aBox[0] = aLocal[0]; aBox[1] = aLocal[1]; aBox[2] = aLocal[2]; aBox[3] = 0.0f;
+    aBox[4] = aLocal[4]; aBox[5] = aLocal[5]; aBox[6] = aLocal[6]; aBox[7] = 0.0f;
+    ((__vector4*)pBounds)[0] = *(__vector4*)&aBox[0];
+    ((__vector4*)pBounds)[1] = *(__vector4*)&aBox[4];
+}
+
+// retail 82519078: unless the object from virtual 0x260 has type 6, applies the hit direction (+0x20) scaled by
+// the float at +0x5C at the hit point (+0x10) (virtual 0x194).
+void cProp::Unknown82519078(char* pHit)
+{
+    char* pObj = ((char* (*)(void*))(*(void***)this)[0x260 / 4])(this);
+    if (pObj == 0)
+        return;
+    void* pSub = *(void**)(pObj + 0x50);
+    if (((int (*)(void*))(*(void***)pSub)[2])(pSub) == 6)
+        return;
+    float fScale = *(float*)(pHit + 0x5C);
+    __vector4 vImpulse = __vmulfp(*(__vector4*)(pHit + 0x20), __vspltw(__lvlx(&fScale, 0), 0));
+    __vector4 vCopy = vImpulse;
+    ((void (*)(void*, const __vector4*, const char*))(*(void***)this)[0x194 / 4])(this, &vCopy, pHit + 0x10);
+}
+
+// retail 82519140: the same for hits with the word at +0x68 set.
+void cProp::Unknown82519140(char* pHit)
+{
+    if (*(int*)(pHit + 0x68) == 0)
+        return;
+    float fScale = *(float*)(pHit + 0x5C);
+    __vector4 vImpulse = __vmulfp(*(__vector4*)(pHit + 0x20), __vspltw(__lvlx(&fScale, 0), 0));
+    __vector4 vCopy = vImpulse;
+    ((void (*)(void*, const __vector4*, const char*))(*(void***)this)[0x194 / 4])(this, &vCopy, pHit + 0x10);
 }

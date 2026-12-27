@@ -7,6 +7,7 @@ const char* cChaseAgent_RetName_8218A060(void* pThis)
 }
 
 #include "fundamental/Vector.h"
+#include "fundamental/Memory.h"
 extern char* AI_cMoveAgent_Construct_821901D0(char* pThis, int nOwner);
 extern char Vtbl_8207D550[];
 extern char Vtbl_8207B734[];
@@ -67,4 +68,78 @@ void cChaseAgent_Slot3_821903C0(char* pThis)
     *pCount = *pCount + 8; // 1 + 7 more steps folded below
     double dRest = dFlags + dByte1 + dByte0 + (double)(__int64)*(int*)(pThis + 0xC4) + *(float*)(pThis + 0x90);
     *pSum = (dRest + *(float*)(pThis + 0x88)) + *pSum;
+}
+
+extern void sub_82190328(void* pThis); // retail 82190328 (cMoveAgent destructor body)
+// retail 8218A6E8 (PROVISIONAL name): cChaseAgent scalar deleting destructor
+void* cChaseAgent_DeletingDtor_8218A6E8(char* pThis, unsigned nFlags)
+{
+    char* pNode = pThis + 0xD4;
+    *(int*)pNode = (int)Vtbl_8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    sub_82190328(pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+// retail 82191848: vtable 8207D550 slot 20 (PROVISIONAL name): picks the move settings for the target's state
+// (+0x234B), with hysteresis within each band, and passes them to the sub-object at +0x68.
+void cChaseAgent_Slot20_82191848(char* pThis)
+{
+    char* pData = *(char**)(pThis + 0x58);
+    char* pRef = *(char**)(*(char**)(pData + 0xC0) + 0x124);
+    char* pTarget = pRef ? pRef - 0x20 : 0;
+    int nState = 5;
+    if (pTarget)
+    {
+        int nCurrent = *(int*)(pThis + 0xC4);
+        nState = *(unsigned char*)(pTarget + 0x234B);
+        if (nCurrent != 0)
+        {
+            if (nState <= 2 && nCurrent <= 2)
+                return;
+            if (nState >= 3 && nCurrent >= 3 && nState <= 4 && nCurrent <= 4)
+                return;
+            if (nState == 5 && nCurrent == 5)
+                return;
+        }
+    }
+    *(int*)(pThis + 0xC4) = nState;
+
+    switch (nState)
+    {
+    case 0:
+    case 1:
+    case 2:
+        *(int*)(*(char**)(pThis + 0x68) + 0xA4) = *(int*)(pData + 0x9C);
+        *(int*)(*(char**)(pThis + 0x68) + 0xB0) = *(int*)(*(char**)(pThis + 0x58) + 0xB4);
+        *(int*)(*(char**)(pThis + 0x68) + 0x98) = *(int*)(*(char**)(pThis + 0x58) + 0xBC);
+        break;
+    case 3:
+    case 4:
+        *(int*)(*(char**)(pThis + 0x68) + 0xA4) = *(int*)(pData + 0x98);
+        *(int*)(*(char**)(pThis + 0x68) + 0xB0) = *(int*)(*(char**)(pThis + 0x58) + 0xB0);
+        *(int*)(*(char**)(pThis + 0x68) + 0x98) = *(int*)(*(char**)(pThis + 0x58) + 0xB8);
+        break;
+    case 5:
+        *(int*)(*(char**)(pThis + 0x68) + 0xA4) = *(int*)(pData + 0x98);
+        *(int*)(*(char**)(pThis + 0x68) + 0xB0) = *(int*)(*(char**)(pThis + 0x58) + 0xAC);
+        *(int*)(*(char**)(pThis + 0x68) + 0x98) = *(int*)(*(char**)(pThis + 0x58) + 0xB8);
+        break;
+    }
+    *(unsigned char*)(*(char**)(pThis + 0x68) + 0x65) = 0;
+    *(int*)(*(char**)(pThis + 0x68) + 0xAC) = *(int*)(*(char**)(pThis + 0x58) + 0xA0);
+    *(int*)(*(char**)(pThis + 0x68) + 0xA0) = *(int*)(*(char**)(pThis + 0x58) + 0xA8);
+    char* pSub = *(char**)(pThis + 0x68);
+    typedef void (*tApply)(void*, void*);
+    ((tApply)(*(void***)pSub)[0x60 / 4])(pSub, pThis + 0x5C);
 }

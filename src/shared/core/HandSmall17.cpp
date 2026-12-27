@@ -64,24 +64,6 @@ void CallWithBuffer144(char* p, int a) // retail 8278B820
     }
 }
 
-extern void Fn_8290FF18(int a);
-extern float Fn_82AB8488();
-extern char* g_82D1FF2C;
-int GetScaledValue(int a, int b, float* out) // retail 82A1F990
-{
-    Fn_8290FF18(b);
-    float x = Fn_82AB8488();
-    *out = x;
-    float s;
-    if (g_82D1FF2C == 0) {
-        s = 0.0f;
-    } else {
-        s = *(float*)(g_82D1FF2C + 0xc);
-    }
-    *out = x * s;
-    return 1;
-}
-
 extern void* VT_8204D95C[];
 void InitStruct4D95C(unsigned* p, unsigned a) // retail 829A18C8
 {

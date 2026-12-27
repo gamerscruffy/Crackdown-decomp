@@ -96,3 +96,217 @@ const void* CDistanceFilter_GetClassKey_82A1FD88()
 {
     return (const void*)0x82D23478;
 }
+
+extern const char* sub_82690BC0(const void* pNode);                     // retail 82690BC0 (XML node name)
+extern const char* sub_8290FF18(const void* pNode);                     // retail 8290FF18 (XML node value)
+extern const void* sub_82A18900(const void* pNode, unsigned int nIndex); // retail 82A18900 (XML node child)
+extern "C" int _stricmp(const char* a, const char* b);                  // retail 82ABD120
+extern "C" double atof(const char* p);                                  // retail 82AB8488
+extern "C" char* g_pKynapseTimer;                                       // retail 82D1FF2C (float at +0xC)
+
+// retail 82A1F990 - PROVISIONAL name: the node's value scaled by the timer's unit (+0xC). Only caller: the frustum filter.
+int GetScaledValue(void* pThis, const void* pNode, float* pOut)
+{
+    float fValue = (float)atof(sub_8290FF18(pNode));
+    *pOut = fValue;
+    float fScale;
+    if (g_pKynapseTimer)
+        fScale = *(float*)(g_pKynapseTimer + 0xC);
+    else
+        fScale = 0.0f;
+    *pOut = fScale * fValue;
+    return 1;
+}
+
+// retail 82A1F858 - PROVISIONAL name: CFrustumFilter: reads a vector from the "Right", "Up" and "Front" children, or takes the
+// default when the node does not have exactly those three.
+bool CFrustumFilter_ReadVector_82A1F858(void* pThis, const char* pNode, float* pOut, const float* pDefault)
+{
+    if (*(const unsigned int*)(pNode + 0x20) == 3)
+    {
+        unsigned char nMask = 0;
+        for (unsigned char i = 0; i < 3; i++)
+        {
+            const void* pChild = sub_82A18900(pNode, i);
+            if (pChild == 0)
+                continue;
+            const char* pName = sub_82690BC0(pChild);
+            if (_stricmp(pName, "Right") == 0)
+            {
+                pOut[0] = (float)atof(sub_8290FF18(pChild));
+                nMask |= 1;
+            }
+            else if (_stricmp(pName, "Up") == 0)
+            {
+                pOut[1] = (float)atof(sub_8290FF18(pChild));
+                nMask |= 2;
+            }
+            else if (_stricmp(pName, "Front") == 0)
+            {
+                pOut[2] = (float)atof(sub_8290FF18(pChild));
+                nMask |= 4;
+            }
+        }
+        if (nMask == 7)
+            return true;
+    }
+    pOut[0] = pDefault[0];
+    pOut[1] = pDefault[1];
+    pOut[2] = pDefault[2];
+    return true;
+}
+
+// retail 82A1FA40 (vtable 820541B0 slot 2) - PROVISIONAL name: CFrustumFilter reads one setting node.
+bool CFrustumFilter_Slot2_82A1FA40(char* pThis, const char* pNode)
+{
+    if (pNode != 0 && sub_82690BC0(pNode) != 0 && sub_82690BC0(pNode)[0] == '_')
+        return true;
+    const char* pName = sub_82690BC0(pNode);
+    if (_stricmp(pName, "EyePosition") == 0)
+    {
+        CFrustumFilter_ReadVector_82A1F858(pThis, pNode, (float*)(pThis + 8), (const float*)0x82D224A8);
+        return true;
+    }
+    if (_stricmp(pName, "At") == 0)
+    {
+        CFrustumFilter_ReadVector_82A1F858(pThis, pNode, (float*)(pThis + 0x14), (const float*)0x82D224A8);
+        return true;
+    }
+    if (_stricmp(pName, "NearClip") == 0)
+    {
+        float* pValue = (float*)(pThis + 0x20);
+        if (!GetScaledValue(pThis, pNode, pValue) || !(*pValue > 0.0f))
+            *pValue = (g_pKynapseTimer ? *(float*)(g_pKynapseTimer + 0xC) : 0.0f) * 0.0f;
+        return true;
+    }
+    if (_stricmp(pName, "FarClip") == 0)
+    {
+        float* pValue = (float*)(pThis + 0x24);
+        if (!GetScaledValue(pThis, pNode, pValue) || !(*pValue > 0.0f))
+            *pValue = (g_pKynapseTimer ? *(float*)(g_pKynapseTimer + 0xC) : 0.0f) * 15.0f;
+        return true;
+    }
+    if (_stricmp(pName, "Angle") == 0)
+    {
+        float* pValue = (float*)(pThis + 0x28);
+        if (!GetScaledValue(pThis, pNode, pValue) || !(*pValue > 0.0f && *pValue < 90.0f))
+            *pValue = 45.0f;
+        return true;
+    }
+    return false;
+}
+
+// retail 82A1FEF0 (vtable 82054258 slot 2) - PROVISIONAL name: CDistanceFilter XML loader. Names starting with '_' are ignored;
+// "ReferencePoint" needs all of Right/Up/Front (else the default vector 82D224A8); "Distance" is stored squared.
+int CDistanceFilter_Slot2_82A1FEF0(char* pThis, const char* pNode)
+{
+    if (pNode != 0 && sub_82690BC0(pNode) != 0 && *sub_82690BC0(pNode) == '_')
+        return 1;
+    const char* pName = sub_82690BC0(pNode);
+    if (_stricmp(pName, "ReferencePoint") == 0)
+    {
+        const float* pDefault = (const float*)0x82D224A8;
+        float* pOut = (float*)(pThis + 0x10);
+        if (*(unsigned int*)(pNode + 0x20) != 3)
+        {
+            pOut[0] = pDefault[0];
+            pOut[1] = pDefault[1];
+            pOut[2] = pDefault[2];
+            return 1;
+        }
+        unsigned char nMask = 0;
+        for (unsigned char i = 0; i < 3; i++)
+        {
+            const char* pChild = (const char*)sub_82A18900(pNode, i);
+            if (pChild != 0)
+            {
+                const char* pAxis = sub_82690BC0(pChild);
+                if (_stricmp(pAxis, "Right") == 0)
+                {
+                    pOut[0] = (float)atof(sub_8290FF18(pChild));
+                    nMask |= 1;
+                }
+                else if (_stricmp(pAxis, "Up") == 0)
+                {
+                    pOut[1] = (float)atof(sub_8290FF18(pChild));
+                    nMask |= 2;
+                }
+                else if (_stricmp(pAxis, "Front") == 0)
+                {
+                    pOut[2] = (float)atof(sub_8290FF18(pChild));
+                    nMask |= 4;
+                }
+            }
+        }
+        if (nMask != 7)
+        {
+            pOut[0] = pDefault[0];
+            pOut[1] = pDefault[1];
+            pOut[2] = pDefault[2];
+        }
+        return 1;
+    }
+    if (_stricmp(pName, "Distance") == 0)
+    {
+        float fDistance = (float)atof(sub_8290FF18(pNode));
+        float fScale = 0.0f;
+        float fValue;
+        if (fDistance < 0.0f)
+        {
+            if (g_pKynapseTimer != 0)
+                fScale = *(float*)(g_pKynapseTimer + 0xC);
+            fValue = fScale * 50.0f;
+        }
+        else
+        {
+            if (g_pKynapseTimer != 0)
+                fScale = *(float*)(g_pKynapseTimer + 0xC);
+            fValue = fScale * fDistance;
+        }
+        *(float*)(pThis + 0x1C) = fValue * fValue;
+        return 1;
+    }
+    return 0;
+}
+
+extern unsigned char sub_82A1EE48(const float* pPoint, const float* pA, const float* pB, float f1, float f2); // retail 82A1EE48
+
+// retail 82A1F7D0 (vtable 820541B0 slot 5) - PROVISIONAL name: CFrustumFilter: true when the point is rejected by the near
+// test, or accepted by the second one.
+int CFrustumFilter_Slot5_82A1F7D0(char* pThis, int nUnused, const char* pTransform)
+{
+    const float* pPoint = (const float*)(pTransform + 0x30);
+    float* pA = (float*)(pThis + 8);
+    float* pB = (float*)(pThis + 0x14);
+    if (!sub_82A1EE48(pPoint, pA, pB, *(float*)(pThis + 0x28), *(float*)(pThis + 0x24)))
+        return 1;
+    float fRange = *(float*)(pThis + 0x20);
+    if (fRange > 0.0f && sub_82A1EE48(pPoint, pA, pB, *(float*)(pThis + 0x28), fRange))
+        return 1;
+    return 0;
+}
+
+// retail 82A1FE00 (vtable 82054258 slot 5) - PROVISIONAL name: CDistanceFilter: true when the point is further from the
+// reference point than the stored squared distance.
+int CDistanceFilter_Slot5_82A1FE00(const char* pThis, int nUnused, const char* pTransform)
+{
+    const float* pRef;
+    if (*(const unsigned char*)(pThis + 8) == 0 && *(const char* const*)(pThis + 0xC) != 0)
+        pRef = (const float*)(*(const char* const*)(pThis + 0xC) + 0x30);
+    else
+        pRef = (const float*)(pThis + 0x10);
+    const float* pPos = (const float*)(pTransform + 0x30);
+    float vDelta[3];
+    vDelta[0] = pRef[0] - pPos[0];
+    vDelta[1] = pRef[1] - pPos[1];
+    vDelta[2] = pRef[2] - pPos[2];
+    float fSum = 0.0f;
+    float fMax = *(const float*)(pThis + 0x1C);
+    for (unsigned char i = 0; i < 3; i++)
+    {
+        fSum = vDelta[i] * vDelta[i] + fSum;
+        if (fSum > fMax)
+            return 1;
+    }
+    return 0;
+}

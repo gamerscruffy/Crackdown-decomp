@@ -4047,3 +4047,171 @@ void cCharacter_UpdateFrame_822A0350(char* p, float fDt)
         pDst[14] = vE[2] + g_af82DE5060[6];
     }
 }
+
+extern void cCharacterController_SetMoveDirection_822AF8C8(char* p, float* pDir);
+
+// retail 822B8FB8 (vtable 82089E20 slot 101, PROVISIONAL): impulse at a world point. A kinematic character (+0x929 bit 0x40)
+// accumulates impulse/mass at +0x750; otherwise the ragdoll body nearest to pPos receives a point impulse.
+void sub_822B8FB8(char* p, const float* pImpulse, const float* pPos)
+{
+    if (*(unsigned char*)(p + 0x929) & 0x40)
+    {
+        float fScale = 1.0f / ((float (*)(void*))(*(void***)p)[0x16C / 4])(p);
+        float* pVel = (float*)(p + 0x750);
+        for (int k = 0; k < 4; ++k)
+            pVel[k] += pImpulse[k] * fScale;
+        return;
+    }
+    char* pController = *(char**)(p + 0x934);
+    if (pController == 0)
+        return;
+    __declspec(align(16)) float vImpulse[4] = { pImpulse[0], pImpulse[1], pImpulse[2], 0.0f };
+    __declspec(align(16)) float vPos[4] = { pPos[0], pPos[1], pPos[2], 0.0f };
+    char* pRagdoll = *(char**)(*(char**)pController + 0x18);
+    if (pRagdoll == 0)
+        return;
+    int nBodies = *(int*)(*(char**)(pRagdoll + 0x20) + 0xC);
+    float fBest = 10000.0f;
+    int nBest = 0;
+    for (int i = 0; i < nBodies; ++i)
+    {
+        const float* pBodyPos = (const float*)(*(char**)((*(char***)(pRagdoll + 8))[i] + 0x50) + 0x40);
+        float dx = pBodyPos[0] - vPos[0];
+        float dy = pBodyPos[1] - vPos[1];
+        float dz = pBodyPos[2] - vPos[2];
+        float fDistSq = dx * dx + dy * dy + dz * dz;
+        if (fDistSq < fBest)
+        {
+            fBest = fDistSq;
+            nBest = i;
+        }
+    }
+    char* pElem = (*(char***)(pRagdoll + 8))[nBest];
+    sub_8298B220(pElem);
+    void* pRigid = *(void**)(pElem + 0x50);
+    ((void (*)(void*, const float*, const float*))(*(void***)pRigid)[0x60 / 4])(pRigid, vImpulse, vPos);
+}
+
+// retail 822BB270 (vtable 82089E20 slot 93, PROVISIONAL): sets the velocity; a live ragdoll gets it on every body,
+// otherwise it goes through the controller and the cached motion state is mirrored.
+void sub_822BB270(char* p, float* pVelocity)
+{
+    char* pController = *(char**)(p + 0x934);
+    if (pController != 0 && *(unsigned char*)(pController + 0x524) != 0 && *(unsigned char*)(pController + 0x525) == 0)
+    {
+        __declspec(align(16)) float vVel[4] = { pVelocity[0], pVelocity[1], pVelocity[2], 0.0f };
+        char* pRagdoll = *(char**)(*(char**)pController + 0x18);
+        if (pRagdoll == 0)
+            return;
+        for (int i = 0; i < *(int*)(*(char**)(pRagdoll + 0x20) + 0xC); ++i)
+        {
+            char* pElem = (*(char***)(pRagdoll + 8))[i];
+            sub_8298B220(pElem);
+            void* pRigid = *(void**)(pElem + 0x50);
+            ((void (*)(void*, const float*))(*(void***)pRigid)[0x54 / 4])(pRigid, vVel);
+            pRagdoll = *(char**)(*(char**)pController + 0x18);
+        }
+        return;
+    }
+    cCharacterController_SetMoveDirection_822AF8C8(p + 0x540, pVelocity);
+    float* pCur = (float*)(p + 0x510);
+    const float* pNew = (const float*)(p + 0x780);
+    float* pAux = (float*)(p + 0x520);
+    const float* pAuxNew = (const float*)(p + 0x7B0);
+    for (int k = 0; k < 4; ++k)
+    {
+        pCur[k] = pNew[k];
+        pAux[k] = pAuxNew[k];
+    }
+    *(float*)(p + 0x1A8) = *(float*)(p + 0x1A4);
+    *(float*)(p + 0x530) = *(float*)(p + 0x7A0);
+    *(float*)(p + 0x534) = *(float*)(p + 0x7A4);
+    *(float*)(p + 0x1A4) = sqrtf(pCur[0] * pCur[0] + pCur[1] * pCur[1] + pCur[2] * pCur[2]);
+}
+
+extern void sub_821858C0(void* pMtx, const float* pDir);   // retail 821858C0 (orientation from a forward vector), declared only
+extern void sub_822BAF90(char* p, float* pDir);            // retail 822BAF90, declared only
+
+// retail 822B9190 (cCharacter vtables, PROVISIONAL): adds pDelta scaled by the float at +0x284 to the velocity (+0x750 when
+// kinematic, otherwise every ragdoll body's velocity).
+void sub_822B9190(char* p, const float* pDelta)
+{
+    float fScale = *(float*)(p + 0x284);
+    if (*(unsigned char*)(p + 0x929) & 0x40)
+    {
+        float* pVel = (float*)(p + 0x750);
+        for (int k = 0; k < 3; ++k)
+            pVel[k] += pDelta[k] * fScale;
+        return;
+    }
+    char* pController = *(char**)(p + 0x934);
+    if (pController == 0)
+        return;
+    __declspec(align(16)) float vStep[4] = { pDelta[0] * fScale, pDelta[1] * fScale, pDelta[2] * fScale, pDelta[3] * fScale };
+    char* pRagdoll = *(char**)(*(char**)pController + 0x18);
+    if (pRagdoll == 0)
+        return;
+    for (int i = 0; i < *(int*)(*(char**)(pRagdoll + 0x20) + 0xC); ++i)
+    {
+        const float* pBodyVel = (const float*)(*(char**)((*(char***)(pRagdoll + 8))[i] + 0x50) + 0xD0);
+        __declspec(align(16)) float vNew[4] = { pBodyVel[0] + vStep[0], pBodyVel[1] + vStep[1], pBodyVel[2] + vStep[2],
+                                                pBodyVel[3] + vStep[3] };
+        pRagdoll = *(char**)(*(char**)pController + 0x18);
+        char* pElem = (*(char***)(pRagdoll + 8))[i];
+        sub_8298B220(pElem);
+        void* pRigid = *(void**)(pElem + 0x50);
+        ((void (*)(void*, const float*))(*(void***)pRigid)[0x54 / 4])(pRigid, vNew);
+        pRagdoll = *(char**)(*(char**)pController + 0x18);
+    }
+}
+
+// retail 822BAD88 (PROVISIONAL): faces the character along pDir in the horizontal plane (heading at +0x1040, matrix at +0x110).
+void sub_822BAD88(char* p, const float* pDir)
+{
+    __declspec(align(16)) float vDir[4] = { pDir[0], 0.0f, pDir[2], 0.0f };
+    float fLenSq = vDir[0] * vDir[0] + vDir[2] * vDir[2];
+    if (fLenSq != 0.0f)
+    {
+        float fInv = 1.0f / sqrtf(fLenSq);
+        vDir[0] *= fInv;
+        vDir[1] *= fInv;
+        vDir[2] *= fInv;
+    }
+    float fX = vDir[0];
+    float fZ = vDir[2];
+    float fHeading = (float)atan2(fX, fZ);
+    if (fHeading < 0.0f)
+        fHeading += 6.2831855f;
+    *(float*)(p + 0x1040) = fHeading;
+    __declspec(align(16)) float vForward[4] = { fX, vDir[1], fZ, 0.0f };
+    const float* pPos = (const float*)(p + 0x140);
+    float fPosX = pPos[0], fPosY = pPos[1], fPosZ = pPos[2];
+    sub_821858C0(p + 0x110, vForward);
+    float* pOut = (float*)(p + 0x140);
+    pOut[0] = fPosX;
+    pOut[1] = fPosY;
+    pOut[2] = fPosZ;
+}
+
+// retail 822BAEC0 (PROVISIONAL): turns towards the horizontal part of the vector returned by vslot 0xBC.
+void sub_822BAEC0(char* p)
+{
+    const float* pSrc = ((const float* (*)(void*))(*(void***)p)[0xBC / 4])(p);
+    __declspec(align(16)) float vDir[4] = { pSrc[0], 0.0f, pSrc[2], 1.0f };
+    float fLenSq = vDir[0] * vDir[0] + vDir[2] * vDir[2];
+    if (fLenSq > 1e-8f)
+    {
+        float fInv = 1.0f / sqrtf(fLenSq);
+        for (int k = 0; k < 4; ++k)
+            vDir[k] *= fInv;
+        sub_822BAF90(p, vDir);
+    }
+}
+
+// retail 82397B10: vtable 8208B280 slot 87 (PROVISIONAL name): copies the two vectors at (+0x98)+0x50.
+void cCharacter_Slot87_82397B10(char* pThis, __vector4* pOut)
+{
+    char* p = *(char**)(pThis + 0x98) + 0x50;
+    pOut[0] = *(__vector4*)p;
+    pOut[1] = *(__vector4*)(p + 0x10);
+}

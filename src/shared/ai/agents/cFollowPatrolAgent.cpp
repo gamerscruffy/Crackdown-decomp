@@ -7,6 +7,7 @@ const char* cFollowPatrolAgent_RetName_8218F038(void* pThis)
 }
 
 #include "ai/agents/cMoveToAndActivateAgents.h"
+#include "fundamental/Memory.h"
 
 extern char Vtbl_8207B734[]; // retail 8207B734: vtable of the stack link record
 
@@ -71,4 +72,81 @@ void AI_cFollowPatrolAgent_Reset_8218F6F0(char* pThis)
         }
         *(char**)(pSlot + 0xC) = 0;
     }
+}
+
+extern void sub_82190328(void* pThis); // retail 82190328 (cMoveAgent destructor body)
+// retail 8218F048 (PROVISIONAL name): cFollowPatrolAgent scalar deleting destructor
+void* cFollowPatrolAgent_DeletingDtor_8218F048(char* pThis, unsigned nFlags)
+{
+    char* pNodeA = pThis + 0xE0;
+    *(int*)pNodeA = (int)Vtbl_8207B734;
+    if (*(int*)(pNodeA + 0xC))
+    {
+        *(int*)(*(char**)(pNodeA + 8) + 4) = *(int*)(pNodeA + 4);
+        *(int*)(*(char**)(pNodeA + 4) + 8) = *(int*)(pNodeA + 8);
+    }
+    *(int*)pNodeA = 0x820E5958;
+    char* pNodeB = pThis + 0xD0;
+    *(int*)pNodeB = (int)Vtbl_8207B734;
+    if (*(int*)(pNodeB + 0xC))
+    {
+        *(int*)(*(char**)(pNodeB + 8) + 4) = *(int*)(pNodeB + 4);
+        *(int*)(*(char**)(pNodeB + 4) + 8) = *(int*)(pNodeB + 8);
+    }
+    *(int*)pNodeB = 0x820E5958;
+    sub_82190328(pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+extern void cChaseAgent_Slot3_821903C0(char* pThis);
+
+// retail 8218F130: vtable 8207D970 slot 3 (PROVISIONAL name): cChaseAgent state checksum plus the patrol members.
+void cFollowPatrolAgent_Slot3_8218F130(char* pThis)
+{
+    cChaseAgent_Slot3_821903C0(pThis);
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    short* pMissing = (short*)(pThis + 0x48);
+
+    char* pTarget = *(char**)(pThis + 0xDC);
+    if (pTarget && pTarget - 0x20)
+    {
+        pTarget = *(char**)(pThis + 0xDC);
+        char* pObj = (pTarget ? pTarget - 0x20 : 0) + 0x18;
+        typedef int (*tId)(void*);
+        int nId = (*(tId**)pObj)[1](pObj);
+        *pCount = *pCount + 1;
+        *pSum = (double)(__int64)nId + *pSum;
+    }
+    else
+    {
+        *pCount = *pCount + 1;
+        *pMissing = *pMissing - 1;
+        *pSum = (double)(__int64)*pMissing + *pSum;
+    }
+
+    void* pRoute = *(void**)(pThis + 0xEC);
+    if (pRoute)
+    {
+        typedef unsigned (*tValue)(void*);
+        unsigned nValue = (*(tValue**)pRoute)[0x48 / 4](pRoute);
+        *pCount = *pCount + 1;
+        *pSum = (double)(__int64)nValue + *pSum;
+    }
+    else
+    {
+        *pCount = *pCount + 1;
+        *pMissing = *pMissing - 1;
+        *pSum = (double)(__int64)*pMissing + *pSum;
+    }
+
+    double dRest = (double)(__int64)*(unsigned*)(pThis + 0xFC) + (double)(__int64)*(int*)(pThis + 0xF8)
+        + (double)(__int64)*(int*)(pThis + 0xF4);
+    *pCount = *pCount + 4;
+    *pSum = (dRest + *(float*)(pThis + 0xF0)) + *pSum;
 }

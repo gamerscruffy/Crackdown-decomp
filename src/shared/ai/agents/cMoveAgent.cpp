@@ -1,6 +1,7 @@
 // z:\rtw\depts\prog\libraries\shared\ai\agents\cMoveAgent.cpp (part)
 #include "fundamental/Memory.h"
 #include "fundamental/Vector.h"
+#include "character/cCharacterInterface.h"
 
 extern void* Linear_8215FF50(void* pThis, int nOwner); // retail 8215FF50 (cAgent base constructor, stores owner at +0x58)
 extern int sub_82A1B228(int nOwner, void* pKey);        // retail 82A1B228
@@ -971,4 +972,52 @@ void cMoveAgent_Slot16_82190F00(char* pThis, Fun_Runtime::Vec3* pPos, unsigned c
     pThis[0x9A] = 0;
     *(int*)(pThis + 0xC8) = 0;
     *(float*)(pThis + 0x90) = g_f82BAB360;
+}
+
+extern char g_AIComponentKey_82D1D914[];
+extern unsigned char sub_82186568(float fEpsilon, float* pA, float* pB);
+extern void sub_82A117B0(float* pOut, float* pIn);
+extern float sub_82189908(float fA, float fB);
+extern "C" double fabs(double);
+
+// retail 82192018: vtable 8207DBC8 slot 7 (PROVISIONAL name): measures how far the character still has to turn towards the last
+// tracked object and, once the angle stops shrinking, passes the target heading to the AI component.
+void AI_cMoveAgentSub_Slot7_82192018(char* pThis)
+{
+    sub_82190908(pThis);
+    *(float*)(pThis + 0xD4) = g_f82BAB360;
+    char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);
+    char* pList = pBrain + 0x994;
+    void** ppBegin = *(void***)(pList + 0x18);
+    if (!ppBegin)
+        return;
+    void** ppEnd = *(void***)(pList + 0x1C);
+    if (!(ppEnd - ppBegin))
+        return;
+    void* pObj = ppEnd[-1];
+    if (!pObj)
+        return;
+    typedef void (*tGetPos)(float*, void*);
+    __declspec(align(16)) float afSelf[4];
+    __declspec(align(16)) float afOther[4];
+    void* pSelf = pBrain + 0x20;
+    (*(tGetPos**)pSelf)[0xC / 4](afSelf, pSelf);
+    (*(tGetPos**)pObj)[0x40 / 4](afOther, pObj);
+    if (sub_82186568(0.0001f, afSelf, afOther))
+        return;
+    float afDelta[3];
+    afDelta[0] = afOther[0] - afSelf[0];
+    afDelta[1] = afOther[1] - afSelf[1];
+    afDelta[2] = afOther[2] - afSelf[2];
+    float afAngles[4];
+    sub_82A117B0(afAngles, afDelta);
+    float fHeading = reinterpret_cast<cCharacterInterface*>(pBrain)->RetHeading();
+    float fTurn = (float)fabs(sub_82189908(afAngles[1], fHeading));
+    *(float*)(pThis + 0xD4) = fTurn;
+    if (!(fTurn < *(float*)(pThis + 0xD0) - 0.0001f) && *(unsigned char*)(pThis + 0xD8))
+    {
+        char* pComp = sub_82A11B20(*(void**)(*(char**)(pThis + 0x58) + 0x18), g_AIComponentKey_82D1D914);
+        *(float*)(pComp + 0xC) = afAngles[1];
+        pComp[4] = 1;
+    }
 }

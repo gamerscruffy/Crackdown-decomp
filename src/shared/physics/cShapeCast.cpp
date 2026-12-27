@@ -610,3 +610,27 @@ int ShapeCast_HitTargetVector_82497338(char* pHit, char** ppTarget, float* pVec)
     *ppTarget = pTarget;
     return pTarget != 0;
 }
+
+extern void sub_8294EB50(void* pArray, int nElemSize); // retail 8294EB50 (grow an entry array)
+
+// retail 829550C0: sOverlapCollector vtable 82075170 slot 1 (PROVISIONAL name): records the pair of root
+// collidables (parent chain at +0xC) with their shape keys.
+void sOverlapCollector_Slot1_829550C0(sOverlapCollector* pThis, char* pA, char* pB)
+{
+    if (pThis->m_nCount == (int)(pThis->m_nCapFlags & 0x3FFFFFFF))
+        sub_8294EB50(&pThis->m_pEntries, 0x10);
+    int* pEntry = (int*)(pThis->m_nCount * 0x10 + pThis->m_pEntries);
+    pThis->m_nCount = pThis->m_nCount + 1;
+
+    char* pRoot = pA;
+    while (*(char**)(pRoot + 0xC))
+        pRoot = *(char**)(pRoot + 0xC);
+    pEntry[0] = (int)pRoot;
+    pEntry[1] = *(int*)(pA + 4);
+
+    pRoot = pB;
+    while (*(char**)(pRoot + 0xC))
+        pRoot = *(char**)(pRoot + 0xC);
+    pEntry[2] = (int)pRoot;
+    pEntry[3] = *(int*)(pB + 4);
+}

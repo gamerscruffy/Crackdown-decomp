@@ -2,6 +2,8 @@
 // StaticInit_Call_* passes the class name and the function's address). PROVISIONAL names: "Create", and every
 // member; the class names are retail's strings. Agents.
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 #include <math.h>
 
 extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
@@ -1032,4 +1034,657 @@ const void* CFollowAgent_GetClassKey_82A0AE48()
 const void* CFleeAgent_GetClassKey_82A0BE98()
 {
     return (const void*)0x82D1D4C4;
+}
+
+// retail 82A088C8: vtable 82053420 slot 5 (PROVISIONAL name).
+bool kyAgent_Slot5_82A088C8(const char* pThis)
+{
+    const int* p = *(int* const*)(pThis + 0x44);
+    if (p == 0)
+        return false;
+    return p[1] != 0;
+}
+
+// retail 82A08C70: vtable 82053420 slot 10 (PROVISIONAL name).
+int kyAgent_Slot10_82A08C70(const char* pThis)
+{
+    return *(void* const*)(pThis + 0xC) != 0 && *(void* const*)(pThis + 0x10) != 0;
+}
+
+// retail 82A08CA0: vtable 82053420 slot 11 (PROVISIONAL name): each pointer pair must be both set or both null.
+int kyAgent_Slot11_82A08CA0(const char* pThis)
+{
+    int bValid = 1;
+    void* pA = *(void* const*)(pThis + 0x1C);
+    if (!pA && *(void* const*)(pThis + 0x20))
+        bValid = 0;
+    if (pA && !*(void* const*)(pThis + 0x20))
+        bValid = 0;
+    void* pB = *(void* const*)(pThis + 0x2C);
+    if (!pB && *(void* const*)(pThis + 0x30))
+        bValid = 0;
+    if (pB && !*(void* const*)(pThis + 0x30))
+        bValid = 0;
+    return bValid;
+}
+
+extern float g_afKy82D224A8[3];
+
+// retail 82A0AA50: vtable 8205357C slot 3 (PROVISIONAL name): resets the vector at +0x14.
+void kyAgent_Slot3_82A0AA50(char* pThis)
+{
+    *(float*)(pThis + 0x14) = g_afKy82D224A8[0];
+    *(float*)(pThis + 0x18) = g_afKy82D224A8[1];
+    *(float*)(pThis + 0x1C) = g_afKy82D224A8[2];
+}
+
+extern void sub_82A20C20(void* pManager, void* pHandle);
+
+// retail 82A0C0F8: vtable 8205366C slot 12 (PROVISIONAL name): retargets and releases the handle at +0x2C.
+void kyAgent_Slot12_82A0C0F8(char* pThis, void* pA, void* pB)
+{
+    *(void**)(pThis + 0x94) = pA;
+    *(void**)(pThis + 0x98) = pB;
+    *(int*)(pThis + 0x54) = 0;
+    if (pA)
+        *(unsigned char*)(pThis + 0x88) = 0;
+    if (*(void**)(pThis + 0x2C))
+    {
+        sub_82A20C20(*(void**)(pThis + 0x1C), *(void**)(pThis + 0x2C));
+        *(void**)(pThis + 0x2C) = 0;
+    }
+}
+
+// retail 82A0BF60: vtable 8205366C slot 3 (PROVISIONAL name): reset.
+void kyAgent_Slot3_82A0BF60(char* pThis)
+{
+    *(int*)(pThis + 0x74) = 0;
+    *(unsigned char*)(pThis + 0x88) = 0;
+    *(unsigned char*)(pThis + 0x89) = 0;
+    const char* pPos = *(const char* const*)(*(const char* const*)(pThis + 8) + 0x14);
+    *(float*)(pThis + 0x5C) = *(const float*)(pPos + 0x30);
+    *(float*)(pThis + 0x60) = *(const float*)(pPos + 0x34);
+    *(float*)(pThis + 0x64) = *(const float*)(pPos + 0x38);
+    *(float*)(pThis + 0x78) = -1.0f;
+    *(int*)(pThis + 0x54) = 0;
+    *(unsigned char*)(pThis + 0x58) = 0;
+    if (*(void**)(pThis + 0x2C) && *(void**)(pThis + 0x1C))
+    {
+        sub_82A20C20(*(void**)(pThis + 0x1C), *(void**)(pThis + 0x2C));
+        *(void**)(pThis + 0x2C) = 0;
+    }
+}
+
+
+// retail 82A2E778: vtable 8205323C slot 2 (PROVISIONAL name): lazily resolves the id at +8.
+bool kyAgent_Slot2_82A2E778(char* pThis, int* pOutA, int* pOutB)
+{
+    if (*(char**)(pThis + 4))
+    {
+        int* pId = (int*)(pThis + 8);
+        if (*pId == -1)
+        {
+            void* pService = (void*)sub_82A15580(g_pKynapseTimer, (void*)0x82D1F4D8);
+            if (pService)
+            {
+                typedef void (*tResolve)(void*, void*, int*);
+                ((tResolve)(*(void***)pService)[0x18 / 4])(pService, *(void**)(*(char**)(pThis + 4) + 0x10), pId);
+            }
+        }
+        if (*pId != -1)
+        {
+            *pOutA = **(int**)(pThis + 4);
+            *pOutB = *pId;
+            return true;
+        }
+    }
+    return false;
+}
+
+extern void* sub_82A19468(void* pTable, const void* pKey);
+extern bool sub_82A1EAA8(void* pThis, void* pArg);
+extern void* sub_82A1B228(void* pObj, const void* pKey);
+
+// retail 82A0A970: vtable 8205357C slot 1 (PROVISIONAL name): initialisation; reads the optional time value.
+bool kyAgent_Slot1_82A0A970(char* pThis, void* pArg)
+{
+    const float* pValue = (const float*)sub_82A19468(*(void**)(*(char**)(pThis + 8) + 0x14), (void*)0x82D1D5D8);
+    float fValue;
+    if (pValue)
+        fValue = pValue[1];
+    else if (g_pKynapseTimer)
+        fValue = *(const float*)((const char*)g_pKynapseTimer + 0xC);
+    else
+        fValue = *(const float*)0x82000A94;
+    *(float*)(pThis + 0x20) = fValue;
+    if (sub_82A1EAA8(pThis, pArg))
+    {
+        *(void**)(pThis + 0xC) = sub_82A1B228(*(void**)(pThis + 8), (void*)0x82D22B08);
+        *(void**)(pThis + 0x10) = (void*)sub_82A15580(g_pKynapseTimer, (void*)0x82D2A0EC);
+        typedef bool (*tCheck)(void*);
+        if (((tCheck)(*(void***)pThis)[0x28 / 4])(pThis))
+        {
+            typedef void (*tStart)(void*);
+            ((tStart)(*(void***)pThis)[0xC / 4])(pThis);
+            return true;
+        }
+    }
+    return false;
+}
+
+extern const char* sub_82690BC0(const void* pNode); // XML node name (folded getter)
+extern const char* sub_8290FF18(const void* pNode); // XML node value (folded getter)
+class CGotoAgent;
+extern void sub_82A0ABE8(void* pThis, float fSpeed);
+
+// retail 82A1F2D0: filter vtable 82054220 slot 2 (PROVISIONAL name): true for node names starting with '_'.
+bool kyAgent_IsPrivateNode_82A1F2D0(void* pThis, const void* pNode)
+{
+    return pNode && sub_82690BC0(pNode) && sub_82690BC0(pNode)[0] == '_';
+}
+
+// retail 82A0AD38: vtable 8205357C slot 2 (PROVISIONAL name): reads the "Speed" node.
+bool kyAgent_Slot2_82A0AD38(CGotoAgent* pThis, const void* pNode)
+{
+    if (!pNode)
+        return false;
+    if (_stricmp(sub_82690BC0(pNode), "Speed") == 0 && sub_8290FF18(pNode))
+    {
+        float fScale = g_pKynapseTimer ? *(const float*)((const char*)g_pKynapseTimer + 0xC)
+                                       : *(const float*)0x82000A94;
+        pThis->SetSpeed((float)atof(sub_8290FF18(pNode)) * fScale);
+        return true;
+    }
+    return kyAgent_IsPrivateNode_82A1F2D0(pThis, pNode);
+}
+
+extern const void* sub_82A18900(const void* pNode, unsigned int nIndex);
+
+// retail 82A271F0: filter vtable 82054220 slot 1 (PROVISIONAL name): feeds every child except "Class" to vt+8.
+bool kyAgent_ReadChildren_82A271F0(void* pThis, const char* pNode)
+{
+    for (unsigned int i = 0; i < *(const unsigned int*)(pNode + 0x20); i++)
+    {
+        if (_stricmp(sub_82690BC0(sub_82A18900(pNode, i)), "Class") != 0)
+        {
+            const void* pChild = sub_82A18900(pNode, i);
+            typedef bool (*tRead)(void*, const void*);
+            if (!((tRead)(*(void***)pThis)[8 / 4])(pThis, pChild))
+                return false;
+        }
+    }
+    return true;
+}
+
+extern int sub_82A0E630(void* pManager, const char* pName);
+
+// retail 82A096B8: vtable 82053420 slot 2 (PROVISIONAL name): reads one path-following setting node.
+bool kyAgent_Slot2_82A096B8(CPathWayAgent* pThis, const void* pNode)
+{
+    if (!pNode)
+        return false;
+    char* p = (char*)pThis;
+    const char* pName = sub_82690BC0(pNode);
+    if (_stricmp(pName, "PathWayName") == 0)
+    {
+        const char* pValue = sub_8290FF18(pNode);
+        if (!pValue || !*(void**)(p + 0x10))
+            return false;
+        int nPath = sub_82A0E630(*(void**)(p + 0x10), pValue);
+        *(int*)(p + 0x44) = nPath;
+        return nPath != 0;
+    }
+    if (_stricmp(pName, "StartingPointIndex") == 0)
+    {
+        int nIndex = atoi(sub_8290FF18(pNode));
+        if (nIndex >= 0)
+        {
+            *(int*)(p + 0x48) = nIndex;
+            return true;
+        }
+    }
+    else if (_stricmp(pName, "WalkSpeed") == 0)
+    {
+        if (sub_8290FF18(pNode))
+        {
+            float fScale = g_pKynapseTimer ? *(const float*)((const char*)g_pKynapseTimer + 0xC)
+                                           : *(const float*)0x82000A94;
+            pThis->SetClampedSpeed3C((float)atof(sub_8290FF18(pNode)) * fScale);
+        }
+        return true;
+    }
+    else if (_stricmp(pName, "RunSpeed") == 0)
+    {
+        if (sub_8290FF18(pNode))
+        {
+            float fScale = g_pKynapseTimer ? *(const float*)((const char*)g_pKynapseTimer + 0xC)
+                                           : *(const float*)0x82000A94;
+            pThis->SetClampedSpeed40((float)atof(sub_8290FF18(pNode)) * fScale);
+        }
+        return true;
+    }
+    return kyAgent_IsPrivateNode_82A1F2D0(pThis, pNode);
+}
+
+// retail 82A1F068: filter vtable 82054188 slot 5 (PROVISIONAL name): as 82A271F0, feeding every child except "Class" to vt+0x18.
+bool kyAgent_ReadChildren_82A1F068(void* pThis, const char* pNode)
+{
+    if (pNode)
+    {
+        for (unsigned int i = 0; i < *(const unsigned int*)(pNode + 0x20); i++)
+        {
+            if (_stricmp(sub_82690BC0(sub_82A18900(pNode, i)), "Class") != 0)
+            {
+                const void* pChild = sub_82A18900(pNode, i);
+                typedef bool (*tRead)(void*, const void*);
+                if (!((tRead)(*(void***)pThis)[0x18 / 4])(pThis, pChild))
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+extern void* sub_82A207C0(void* pManager, int nGraph, void* pKey);  // retail 82A207C0
+extern int sub_82A208E8(void* pManager, const char* pName);         // retail 82A208E8 (traversal config lookup)
+extern "C" void sub_82A0A0E0(void* pThis, int nA, int nB);          // retail 82A0A0E0
+extern void sub_82A052B0(void* pThis, int nGraph, void* pData);     // retail 82A052B0
+extern void sub_82A05318(void* pThis, float fSpeed);                // retail 82A05318
+
+// retail 82A0A710 (vtable 820534D4 slot 2) - PROVISIONAL name: CHideAgent reads one setting node.
+bool kyAgent_Slot2_82A0A710(CHideAgent* pThis, void* pNode)
+{
+    if (!pNode)
+        return false;
+    char* p = (char*)pThis;
+    if (_stricmp(sub_82690BC0(pNode), "TraversalConfig") == 0)
+    {
+        void* pManager = (void*)sub_82A15580(g_pKynapseTimer, (void*)0x82D23DA0);
+        if (!pManager)
+            return false;
+        *(int*)(p + 0x34) = sub_82A208E8(pManager, sub_8290FF18(pNode));
+        return true;
+    }
+    if (_stricmp(sub_82690BC0(pNode), "Graph") == 0)
+    {
+        const char* pName = sub_8290FF18(pNode);
+        if (pName)
+        {
+            void* pManager = *(void**)(p + 0x24);
+            if (!pManager)
+                return false;
+            int nGraph = sub_82A0E630(pManager, pName);
+            if (!nGraph)
+                return false;
+            void* pData = sub_82A207C0(*(void**)(p + 0x24), nGraph, (void*)0x82D23EF4);
+            typedef void (*tSetGraph)(void*, int, void*);
+            ((tSetGraph)(*(void***)pThis)[0x30 / 4])(pThis, nGraph, pData);
+            return true;
+        }
+    }
+    else if (_stricmp(sub_82690BC0(pNode), "MaxDangerousPoints") == 0)
+    {
+        if (sub_8290FF18(pNode))
+        {
+            sub_82A0A0E0(pThis, atoi(sub_8290FF18(pNode)), 1);
+            return true;
+        }
+    }
+    else if (_stricmp(sub_82690BC0(pNode), "MaxDangerousEntities") == 0)
+    {
+        if (sub_8290FF18(pNode))
+        {
+            sub_82A0A1B8(pThis, atoi(sub_8290FF18(pNode)), 1);
+            return true;
+        }
+    }
+    else if (_stricmp(sub_82690BC0(pNode), "Speed") == 0 && sub_8290FF18(pNode))
+    {
+        float fSpeed = (float)atof(sub_8290FF18(pNode));
+        float fScale = g_pKynapseTimer ? *(const float*)((const char*)g_pKynapseTimer + 0xC)
+                                       : *(const float*)0x82000A94;
+        pThis->SetClampedSpeed70(fSpeed * fScale);
+        return true;
+    }
+    return kyAgent_IsPrivateNode_82A1F2D0(pThis, pNode);
+}
+
+// retail 82A054A8 (vtable 8205323C slot 5) - PROVISIONAL name: CWanderAgent reads one setting node.
+bool kyAgent_Slot2_82A054A8(CWanderAgent* pThis, void* pNode)
+{
+    if (!pNode)
+        return false;
+    char* p = (char*)pThis;
+    const char* pNodeName = sub_82690BC0(pNode);
+    if (_stricmp(pNodeName, "Graph") == 0)
+    {
+        const char* pName = sub_8290FF18(pNode);
+        if (pName)
+        {
+            void* pManager = (void*)sub_82A15580(g_pKynapseTimer, (void*)0x82D23DA0);
+            if (!pManager)
+                return false;
+            int nGraph = sub_82A0E630(pManager, pName);
+            if (!nGraph)
+                return false;
+            sub_82A052B0(pThis, nGraph, sub_82A207C0(pManager, nGraph, (void*)0x82D23EF4));
+            return true;
+        }
+    }
+    else if (_stricmp(pNodeName, "Speed") == 0)
+    {
+        if (sub_8290FF18(pNode))
+        {
+            float fSpeed = (float)atof(sub_8290FF18(pNode));
+            float fScale = g_pKynapseTimer ? *(const float*)((const char*)g_pKynapseTimer + 0xC)
+                                           : *(const float*)0x82000A94;
+            sub_82A05318(pThis, fSpeed * fScale);
+        }
+        return true;
+    }
+    else if (_stricmp(pNodeName, "NextDestRadius") == 0)
+    {
+        if (sub_8290FF18(pNode))
+        {
+            float fRadius = (float)atof(sub_8290FF18(pNode));
+            float fZero = *(const float*)0x82000A94;
+            fRadius *= g_pKynapseTimer ? *(const float*)((const char*)g_pKynapseTimer + 0xC) : fZero;
+            *(float*)(p + 0x8C) = fRadius < fZero ? fZero : fRadius;
+        }
+        return true;
+    }
+    else if (_stricmp(pNodeName, "NextDestNbPoints") == 0)
+    {
+        if (sub_8290FF18(pNode))
+            p[0x90] = (char)atoi(sub_8290FF18(pNode));
+        return true;
+    }
+    else if (_stricmp(pNodeName, "NextDestAngle") == 0)
+    {
+        if (sub_8290FF18(pNode))
+        {
+            float fAngle = (float)atof(sub_8290FF18(pNode));
+            if (fAngle >= *(const float*)0x82000A94 && fAngle <= 180.0f)
+                *(float*)(p + 0x94) = fAngle * 0.01745329238474369f;
+        }
+        return true;
+    }
+    return kyAgent_IsPrivateNode_82A1F2D0(pThis, pNode);
+}
+
+extern "C" int _stricmp(const char* a, const char* b); // retail 82ABD120
+
+// retail 82A1EAA8 (vtable 82054140 slot 1) - PROVISIONAL name: kyAgent base initialisation from its XML node: a "ShareBrainAction"
+// child set to yes/true/1 takes the owner's brain (+8 -> +0x18); otherwise a new one is made through that brain's metaclass.
+// The other children (apart from "Class") go to the virtual loader (slot 2).
+extern "C" bool sub_82A1EAA8(void* pThis, int nArg)
+{
+    char* p = (char*)pThis;
+    void* pNode = (void*)nArg;
+    unsigned int i;
+    for (i = 0; i < *(unsigned int*)((char*)pNode + 0x20); i++)
+    {
+        const char* pName = sub_82690BC0(sub_82A18900(pNode, i));
+        if (_stricmp(pName, "ShareBrainAction") == 0)
+        {
+            if (_stricmp(sub_8290FF18(sub_82A18900(pNode, i)), "yes") == 0 ||
+                _stricmp(sub_8290FF18(sub_82A18900(pNode, i)), "true") == 0 ||
+                _stricmp(sub_8290FF18(sub_82A18900(pNode, i)), "1") == 0)
+            {
+                if (*(char**)(p + 8) == 0)
+                    return false;
+                *(void**)(p + 4) = *(void**)(*(char**)(p + 8) + 0x18);
+            }
+        }
+    }
+    if (*(void**)(p + 4) == 0 && *(char**)(p + 8) != 0)
+    {
+        void* pBrain = *(void**)(*(char**)(p + 8) + 0x18);
+        char* pMeta = (char*)((void* (*)(void*))(*(void***)pBrain)[2])(pBrain);
+        *(void**)(p + 4) = (*(void* (**)(void*))(pMeta + 8))(pMeta);
+    }
+    for (i = 0; i < *(unsigned int*)((char*)pNode + 0x20); i++)
+    {
+        if (_stricmp(sub_82690BC0(sub_82A18900(pNode, i)), "Class") == 0)
+            continue;
+        if (_stricmp(sub_82690BC0(sub_82A18900(pNode, i)), "ShareBrainAction") == 0)
+            continue;
+        if ((unsigned char)((int (*)(void*, void*))(*(void***)pThis)[2])(pThis, (void*)sub_82A18900(pNode, i)) == 0)
+            return false;
+    }
+    return true;
+}
+
+extern float sub_82A07BC8(void* pThis);                       // retail 82A07BC8 (PROVISIONAL: CShootAgent helper)
+extern unsigned char sub_82A07CD0(void* pThis, void* pTarget); // retail 82A07CD0 (PROVISIONAL: CShootAgent helper)
+
+// retail 82A05C00 (vtable 820532D0 slot 11) - PROVISIONAL name: CShootAgent: has a shooter (+0x74 or +0x78) and a weapon (+0x7C).
+int CShootAgent_Slot11_82A05C00(const char* pThis)
+{
+    int bResult = 1;
+    if (*(void* const*)(pThis + 0x74) == 0 && *(void* const*)(pThis + 0x78) == 0)
+        bResult = 0;
+    if (*(void* const*)(pThis + 0x7C) == 0)
+        bResult = 0;
+    return bResult;
+}
+
+// retail 82A06438 (vtable 820532D0 slot 3) - PROVISIONAL name: CShootAgent reset.
+void CShootAgent_Slot3_82A06438(char* pThis)
+{
+    *(int*)(pThis + 0xC) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(float*)(pThis + 0x30) = 0.0f;
+    *(float*)(pThis + 0xA4) = *(float*)(pThis + 0x98) + g_fKynapseNow;
+    ((void (*)(char*))(*(void***)pThis)[13])(pThis);
+    *(unsigned char*)(pThis + 0xC4) = 0;
+    *(float*)(pThis + 0xA4) = -1.0f;
+    *(float*)(pThis + 0xA0) = -1.0f;
+    *(float*)(pThis + 0xA8) = -1.0f;
+}
+
+// Recycling lists at +0xB4 / +0xC0: a head chain (+8) is pushed onto the free chain (+0x10).
+struct sShootList_82A064C0
+{
+    int m_nUnknown00;
+    int m_nUnknown04;
+    char* m_pHead;       // +0x08
+    int m_nCount;        // +0x0C
+    char* m_pFree;       // +0x10
+    int m_nUnknown14;    // +0x14
+};
+
+// retail 82A064C0 (vtable 820532D0 slot 13) - PROVISIONAL name: CShootAgent: empties both lists.
+void CShootAgent_Slot13_82A064C0(char* pThis)
+{
+    sShootList_82A064C0* pList = *(sShootList_82A064C0**)(pThis + 0xB4);
+    while (pList->m_pHead != 0)
+    {
+        pList->m_pHead[0x10] = 0;
+        char* pNext = *(char**)(pList->m_pHead + 0xC);
+        *(char**)(pList->m_pHead + 0xC) = pList->m_pFree;
+        char* pNode = pList->m_pHead;
+        pList->m_pHead = pNext;
+        pList->m_pFree = pNode;
+    }
+    pList->m_nCount = 0;
+    pList->m_nUnknown14 = 0;
+    pList = *(sShootList_82A064C0**)(pThis + 0xC0);
+    while (pList->m_pHead != 0)
+    {
+        pList->m_pHead[0x18] = 0;
+        char* pNext = *(char**)(pList->m_pHead + 0x14);
+        *(char**)(pList->m_pHead + 0x14) = pList->m_pFree;
+        char* pNode = pList->m_pHead;
+        pList->m_pHead = pNext;
+        pList->m_pFree = pNode;
+    }
+    pList->m_nCount = 0;
+    pList->m_nUnknown14 = 0;
+    *(unsigned char*)(pThis + 0xC4) = 0;
+}
+
+// retail 82A07E38 (vtable 820532D0 slot 5) - PROVISIONAL name: CShootAgent update of the aim point from the target (+0x20).
+int CShootAgent_Slot5_82A07E38(char* pThis)
+{
+    if (*(void**)(pThis + 0x20) == 0)
+        return 0;
+    *(float*)(pThis + 0x30) = sub_82A07BC8(pThis);
+    *(unsigned char*)(pThis + 0x11) = sub_82A07CD0(pThis, *(void**)(pThis + 0x20));
+    if (!(*(float*)(pThis + 0x24) > 0.0f))
+        return 0;
+    const float* pPos = (const float*)(*(char**)(*(char**)(pThis + 8) + 0x14) + 0x30);
+    *(float*)(pThis + 0x34) = pPos[0];
+    *(float*)(pThis + 0x38) = pPos[1];
+    *(float*)(pThis + 0x3C) = pPos[2];
+    const float* pAim = *(const float**)(pThis + 0x88);
+    if (pAim != 0)
+    {
+        *(float*)(pThis + 0x34) = pAim[1];
+        *(float*)(pThis + 0x38) = pAim[2];
+        *(float*)(pThis + 0x3C) = pAim[3];
+    }
+    return 1;
+}
+
+extern void sub_82A20C20(void* pThis, void* pItem);         // retail 82A20C20
+extern void sub_82A0ADF0(void* pState, const void* pQuery); // retail 82A0ADF0
+
+// retail 82A09AF0 (vtable 820534D4 slot 5) - PROVISIONAL name: CHideAgent: a spot is chosen (+0x34) and set (+0x64).
+int CHideAgent_Slot5_82A09AF0(const char* pThis)
+{
+    if (*(const int*)(pThis + 0x34) == -1)
+        return 0;
+    return *(void* const*)(pThis + 0x64) != 0;
+}
+
+// retail 82A09A98 (vtable 820534D4 slot 7) - PROVISIONAL name: CHideAgent: releases the reserved point once.
+void CHideAgent_Slot7_82A09A98(char* pThis)
+{
+    if (*(unsigned char*)(pThis + 0x2C) == 0)
+    {
+        void* pManager = *(void**)(pThis + 0x24);
+        if (pManager != 0 && *(void**)(pThis + 0x30) != 0)
+            sub_82A20C20(pManager, *(void**)(pThis + 0x30));
+    }
+    *(unsigned char*)(pThis + 0x2C) = 0;
+}
+
+// retail 82A09B18 (vtable 820534D4 slot 10) - PROVISIONAL name: CHideAgent: fully set up.
+int CHideAgent_Slot10_82A09B18(const char* pThis)
+{
+    int bResult = 1;
+    if (*(void* const*)(pThis + 0x1C) == 0)
+        bResult = 0;
+    if (*(void* const*)(pThis + 0x24) == 0)
+        bResult = 0;
+    if (*(const int*)(pThis + 0x34) == -1)
+        bResult = 0;
+    return bResult;
+}
+
+// retail 82A0AE58 (vtable 820535C4 slot 5) - PROVISIONAL name: CFollowAgent: has a target (+0xC) with a non-negative value (+0x10).
+int CFollowAgent_Slot5_82A0AE58(const char* pThis)
+{
+    if (*(void* const*)(pThis + 0xC) == 0)
+        return 0;
+    if (*(const float*)(pThis + 0x10) < 0.0f)
+        return 0;
+    return 1;
+}
+
+struct sFollowQuery_82A0B5C0
+{
+    unsigned int m_pVTable;  // 8207CAEC
+    float m_vPos[3];
+    int m_aUnknown10[16];
+    int m_aUnknown50[2];
+    unsigned char m_bUnknown58;
+};
+
+// retail 82A0B5C0 (vtable 820535C4 slot 3) - PROVISIONAL name: CFollowAgent restart from the owner's position.
+void CFollowAgent_Slot3_82A0B5C0(char* pThis)
+{
+    sFollowQuery_82A0B5C0 query;
+    const float* pPos = (const float*)(*(char**)(*(char**)(pThis + 8) + 0x14) + 0x30);
+    *(unsigned char*)(pThis + 0xB0) = 1;
+    query.m_pVTable = 0x8207CAEC;
+    query.m_vPos[0] = pPos[0];
+    query.m_vPos[1] = pPos[1];
+    query.m_vPos[2] = pPos[2];
+    for (int i = 0; i < 16; i++)
+        query.m_aUnknown10[i] = 0;
+    query.m_bUnknown58 = 0;
+    char* pState = pThis + 0x44;
+    sub_82A0ADF0(pState, &query);
+    *(int*)(pThis + 0xA4) = 0;
+    *(int*)(pThis + 0xA8) = -1;
+    sub_82A1E478(pState, pThis + 0xA0);
+    *(unsigned char*)(pThis + 0xB1) = 0;
+    *(unsigned char*)(pThis + 0xB2) = 0;
+    *(unsigned char*)(pThis + 0xB3) = 0;
+    *(float*)(pThis + 0x24) = -1.0f;
+}
+
+// retail 82A05060 (vtable 8205323C slot 6) - PROVISIONAL name: CWanderAgent restart from the owner's position.
+void CWanderAgent_Slot6_82A05060(char* pThis)
+{
+    char* pState = pThis + 0x1C;
+    char* pExtra = pThis + 0x78;
+    const float* pPos = (const float*)(*(char**)(*(char**)(pThis + 8) + 0x14) + 0x30);
+    *(float*)(pState + 4) = pPos[0];
+    *(float*)(pState + 8) = pPos[1];
+    *(float*)(pState + 0xC) = pPos[2];
+    *(unsigned char*)(pState + 0x58) = 0;
+    *(int*)(pExtra + 4) = 0;
+    *(int*)(pExtra + 8) = -1;
+    sub_82A1E478(pState, pExtra);
+    *(unsigned char*)(pThis + 0x84) = 0;
+}
+
+// retail 82A09BE0 (vtable 820534D4 slot 14) - PROVISIONAL name: CHideAgent: true when none of the registered tests
+// (+0x44 objects, then the 12-byte records at +0x38) accepts the position.
+int CHideAgent_Slot14_82A09BE0(char* pThis)
+{
+    const float* pPos;
+    if (*(unsigned char*)(pThis + 0x6C) != 0)
+        pPos = (const float*)(*(char**)(*(char**)(pThis + 8) + 0x14) + 0x30);
+    else
+        pPos = (const float*)(*(char**)(pThis + 0x54) + 4);
+    unsigned int i;
+    for (i = 0; i < *(unsigned int*)(pThis + 0x48); i++)
+    {
+        unsigned char (*pfnTest)(void*, const float*, void*) = *(unsigned char (**)(void*, const float*, void*))(pThis + 0x10);
+        if (pfnTest((*(void***)(pThis + 0x44))[i], pPos, *(void**)(pThis + 0x18)))
+            return 0;
+    }
+    for (i = 0; i < *(unsigned int*)(pThis + 0x3C); i++)
+    {
+        unsigned char (*pfnTest)(void*, const float*, void*) = *(unsigned char (**)(void*, const float*, void*))(pThis + 0xC);
+        if (pfnTest(*(char**)(pThis + 0x38) + i * 0xC, pPos, *(void**)(pThis + 0x14)))
+            return 0;
+    }
+    return 1;
+}
+
+// retail 82A05BD0 (vtable 820532D0 slot 10) - PROVISIONAL name: CShootAgent: whether both targets are set.
+extern "C" bool CShootAgent_Slot10_82A05BD0(const char* p)
+{
+    bool b = true;
+    if (*(void* const*)(p + 0x5C) == 0)
+        b = false;
+    if (*(void* const*)(p + 0x64) == 0)
+        b = false;
+    return b;
+}
+
+// retail 82A05C38 (vtable 820532D0 slot 12) - PROVISIONAL name: CShootAgent: whether both indices are set.
+extern "C" bool CShootAgent_Slot12_82A05C38(const char* p)
+{
+    bool b = true;
+    if (*(const int*)(p + 0x8C) == -1)
+        b = false;
+    if (*(const int*)(p + 0x90) == -1)
+        b = false;
+    return b;
 }

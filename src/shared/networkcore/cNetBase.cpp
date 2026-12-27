@@ -83,3 +83,13 @@ bool cNetBase_Slot20_824635B0(char* pThis)
 {
     return g_pHelicamBlocker == 0;
 }
+
+extern unsigned g_n8308DEBC; // retail 8308DEBC
+
+// retail 824708C0: vtable 820AE120 slot 8 (PROVISIONAL name): returns the global word (hidden return buffer)
+// and clears the caller's flag.
+void cNetBase_Slot8_824708C0(unsigned* pRet, void* pThis, unsigned char* pbFlag)
+{
+    *pbFlag = 0;
+    *pRet = g_n8308DEBC;
+}

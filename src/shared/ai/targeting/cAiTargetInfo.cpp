@@ -2102,3 +2102,84 @@ void* cAiTargetInfo_Slot0_821F4DF0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_821ED518(pThis - 0x20, nFlags);
 }
+
+// retail 821ED6B0: cAiTargetInfo vtable 82081A88 slot 3 (PROVISIONAL name): accumulates the info flags,
+// two floats and the four target reference ids into the +0x38 checksum, counting steps at +0x4A.
+#define ACCUM_821ED6B0(v)                  \
+    do {                                   \
+        *pSum = (double)(v) + *pSum;       \
+        *pCount = *pCount + 1;             \
+    } while (0)
+
+void sub_821ED6B0(void* pThis)
+{
+    unsigned char* p = (unsigned char*)pThis;
+    double* pSum = (double*)(p + 0x38);
+    unsigned short* pCount = (unsigned short*)(p + 0x4A);
+
+    ACCUM_821ED6B0(p[0x58]);
+    ACCUM_821ED6B0(p[0x59]);
+    ACCUM_821ED6B0(p[0x5A]);
+    ACCUM_821ED6B0(p[0x5B]);
+    ACCUM_821ED6B0(p[0x5C]);
+    ACCUM_821ED6B0(p[0x5D]);
+    ACCUM_821ED6B0(p[0x5E]);
+    ACCUM_821ED6B0(p[0x5F]);
+    ACCUM_821ED6B0(p[0x60]);
+    ACCUM_821ED6B0(p[0x61]);
+    ACCUM_821ED6B0(p[0x62]);
+    ACCUM_821ED6B0(p[0x63]);
+    ACCUM_821ED6B0(p[0x64]);
+    ACCUM_821ED6B0(p[0x65]);
+    ACCUM_821ED6B0(p[0x66]);
+    ACCUM_821ED6B0(p[0x67]);
+    ACCUM_821ED6B0(p[0x68]);
+    ACCUM_821ED6B0(p[0x69]);
+    ACCUM_821ED6B0(p[0x6A]);
+    ACCUM_821ED6B0(p[0x6B]);
+    ACCUM_821ED6B0(p[0x6C]);
+    ACCUM_821ED6B0(p[0x6D]);
+    ACCUM_821ED6B0(p[0x6E]);
+    ACCUM_821ED6B0(p[0x70]);
+    ACCUM_821ED6B0(p[0x71]);
+    ACCUM_821ED6B0(p[0x75]);
+    ACCUM_821ED6B0(p[0x72]);
+    ACCUM_821ED6B0(p[0x73]);
+    ACCUM_821ED6B0(p[0x74]);
+    ACCUM_821ED6B0(p[0x76]);
+    ACCUM_821ED6B0(p[0x77]);
+    ACCUM_821ED6B0(p[0x78]);
+    ACCUM_821ED6B0(p[0x79]);
+    ACCUM_821ED6B0(p[0x7A]);
+    ACCUM_821ED6B0(p[0x7B]);
+    ACCUM_821ED6B0(p[0x7C]);
+    ACCUM_821ED6B0(p[0x7D]);
+    ACCUM_821ED6B0(p[0x7E]);
+    ACCUM_821ED6B0(p[0x7F]);
+    ACCUM_821ED6B0(p[0x80]);
+    ACCUM_821ED6B0(p[0x81]);
+    ACCUM_821ED6B0(p[0x82]);
+    ACCUM_821ED6B0(p[0x83]);
+    ACCUM_821ED6B0(p[0x84]);
+    ACCUM_821ED6B0(p[0x85]);
+    ACCUM_821ED6B0(p[0x87]);
+    ACCUM_821ED6B0(p[0x86]);
+    ACCUM_821ED6B0(p[0x88]);
+    ACCUM_821ED6B0(p[0x89]);
+    ACCUM_821ED6B0(p[0x8A]);
+    ACCUM_821ED6B0(*(float*)(p + 0x8C));
+    ACCUM_821ED6B0(*(float*)(p + 0x90));
+
+    for (int i = 0xA0; i <= 0xD0; i += 0x10)
+    {
+        char* pRef = *(char**)(p + i);
+        if (pRef && pRef - 0x20)
+        {
+            pRef = *(char**)(p + i);
+            char* pObj = (pRef ? pRef - 0x20 : 0) + 0x18;
+            typedef int (*tId)(void*);
+            ACCUM_821ED6B0((*(tId**)pObj)[1](pObj));
+        }
+    }
+}
+#undef ACCUM_821ED6B0

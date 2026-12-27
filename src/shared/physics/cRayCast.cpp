@@ -2,6 +2,7 @@
 // Ray-cast entry points. The "TtcRayCast::..." strings are profiler-zone names: each function pushes a
 // (name, timebase, counter-hi) record onto the per-thread profiler ring (inlined in retail).
 
+#include <ppcintrinsics.h>
 #include <math.h>
 #include <string.h>
 extern int g_n82DE3EE8;   // retail 82DE3EE8: ray-cast helper object (+0x9C/+0xA0/+0xA4/+0xB9 used here)
@@ -888,4 +889,34 @@ int TtcRayCast_CastTriangleBatch_824955A8(char* pIn, unsigned int nCount, char* 
         }
     }
     return 1;
+}
+
+// retail 8247FB80 / 8247FB98: slots 2 and 4 of the sRayQueryOut vtable 820B4B98 (PROVISIONAL names).
+void sRayQueryOut_Slot2_8247FB80(char* pThis)
+{
+    *(float*)(pThis + 4) = 0.0f;
+    *(unsigned char*)(pThis + 8) = 1;
+}
+
+void sRayQueryOut_Slot4_8247FB98(char* pThis)
+{
+    *(float*)(pThis + 4) = 1.0f;
+    *(unsigned char*)(pThis + 8) = 0;
+}
+
+// retail 82979278: ray-hit collector vtable 820B4B98 slot 0 (PROVISIONAL name): keeps the closest hit and the
+// root of the hit body's parent chain.
+void sRayHitCollector_Slot0_82979278(char* pThis, char* pBody, const char* pHit)
+{
+    if (*(const float*)(pHit + 0x14) < *(float*)(pThis + 0x24))
+    {
+        *(__vector4*)(pThis + 0x10) = *(const __vector4*)pHit;
+        *(int*)(pThis + 0x20) = *(const int*)(pHit + 0x10);
+        *(float*)(pThis + 0x24) = *(const float*)(pHit + 0x14);
+        char* pRoot = pBody;
+        while (*(char**)(pRoot + 0xC))
+            pRoot = *(char**)(pRoot + 0xC);
+        *(char**)(pThis + 0x30) = pRoot;
+        *(float*)(pThis + 4) = *(const float*)(pHit + 0x14);
+    }
 }

@@ -114,3 +114,27 @@ void HierarchyFixupPSKN_Reduced(void* pResource)
 {
     FixupSkin<sHierarchySkinVertexReduced>((sHierarchySkin*)pResource);
 }
+
+extern __vector4 g_vUnknown8305DE90; // retail 8305DE90 (added to every root position)
+
+// retail 8233FD90: relocates a PANM resource (+0x08 positions, +0x0C track table and its +0x06 entries), then adds
+// the global offset to the positions belonging to track 1's keys, up to the key at the last time (+0x04).
+void* HierarchyFixupPANM(void* pResource)
+{
+    char* p = (char*)pResource;
+    *(char**)(p + 8) = p + *(int*)(p + 8);
+    *(char**)(p + 0xC) = p + *(int*)(p + 0xC);
+    for (int i = 0; i < *(unsigned short*)(p + 6); ++i)
+        (*(char***)(p + 0xC))[i] += (int)p;
+    __vector4* pPosition = *(__vector4**)(p + 8);
+    const char* pKey = (*(char***)(p + 0xC))[1] + 8;
+    bool bMore;
+    do
+    {
+        bMore = *(const unsigned short*)pKey != *(const unsigned short*)(p + 4);
+        pKey += 10;
+        *pPosition = __vaddfp(*pPosition, g_vUnknown8305DE90);
+        ++pPosition;
+    } while (bMore);
+    return pResource;
+}

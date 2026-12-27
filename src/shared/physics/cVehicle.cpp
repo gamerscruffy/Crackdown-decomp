@@ -2269,3 +2269,57 @@ void* cVehicle_Slot0_824F2180(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_824D0150(pThis - 0x40, nFlags);
 }
+
+// retail 824DE4C8: cVehicle vtable 820B4408 slot 66 (PROVISIONAL name): sets the flag at +0xBF4 and reports the
+// change (old, new) through slot 307.
+void cVehicle_Slot66_824DE4C8(char* pThis, unsigned char bNew)
+{
+    unsigned char bOld = *(unsigned char*)(pThis + 0xBF4);
+    if (bOld != bNew)
+    {
+        *(unsigned char*)(pThis + 0xBF4) = bNew;
+        typedef void (*tChanged)(void*, unsigned char, unsigned char);
+        ((tChanged)(*(void***)pThis)[0x4CC / 4])(pThis, bOld, bNew);
+    }
+}
+
+extern void sub_824D5FE8(void* pThis, int nArg);
+// Band table at retail 82D99034: {float threshold, int value} pairs.
+extern float g_fTbl_82BAE734_Vehicle[]; // retail 82BAE734
+
+// retail 824D5A00: cVehicle vtable 820B4408 slot 60 (PROVISIONAL name): picks the band for the +0x190 ratio.
+void cVehicle_Slot60_824D5A00(char* pThis)
+{
+    float fFull = *(float*)(pThis + 0x198) * *(float*)(pThis + 0x194);
+    float fRatio = (fFull == 0.0f) ? g_fTbl_82BAE734_Vehicle[5] : *(float*)(pThis + 0x190) / fFull;
+    for (int i = 3; i >= 0; --i)
+    {
+        if (!(fRatio > *(float*)(0x82D99034 + i * 8)) && !*(unsigned char*)(pThis + 0xBF0))
+        {
+            sub_824D5FE8(pThis, *(int*)(0x82D99034 + 4 + i * 8));
+            return;
+        }
+    }
+}
+
+// retail 824DD578: cVehicle vtable 820B4408 slot 78 (PROVISIONAL name): index of the first entry of the in-place
+// list at +0xC30 whose +0xBC reference is null, or -1.
+int cVehicle_Slot78_824DD578(char* pThis)
+{
+    char* pList = pThis + 0xC30;
+    int nIndex = 0;
+    if ((*(char**)pList - pList - 0x10) >> 2)
+    {
+        unsigned nCount = (unsigned)((*(char**)pList - pList - 0x10) >> 2);
+        char** ppEntry = (char**)(pThis + 0xC40);
+        do
+        {
+            char* pRef = *(char**)(*ppEntry + 0xBC);
+            if (!pRef || !(pRef - 0x20))
+                return nIndex;
+            ++nIndex;
+            ++ppEntry;
+        } while ((unsigned)nIndex < nCount);
+    }
+    return -1;
+}

@@ -4,6 +4,7 @@
 #include "ai/aieventmanager/cActionFinishedEvents.h"
 #include "network/cNetRoleObject.h"
 #include <new>
+#include "fundamental/Memory.h"
 
 extern float g_f8207047C;
 extern bool sub_821AA980(char* pThis);
@@ -756,4 +757,76 @@ unsigned char cGenericVehicleAgent_IsSettled_821ABDE0(char* pThis)
         && *reinterpret_cast<float*>(*reinterpret_cast<char**>(pThis + 0x88) + 0x68) > g_f82BAB4F8)
         return 1;
     return 0;
+}
+
+// retail 821B1020 (PROVISIONAL name): cGenericVehicleAgent scalar deleting destructor
+void* cGenericVehicleAgent_DeletingDtor_821B1020(char* pThis, unsigned nFlags)
+{
+    *(void***)pThis = Vtbl_8207EA08;
+    char* pNode = pThis + 0xD0;
+    *(void***)pNode = Vtbl_8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    *(int*)pThis = 0x8208E040;
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+extern float RaceMission_GetTextTimeLeft_821BC2B8(float* p); // retail 821BC2B8, {start tick, duration} pair
+
+// retail 821B10C8: vtable 8207EA08 slot 3 (PROVISIONAL name): accumulates the agent state into the +0x38 checksum.
+void cGenericVehicleAgent_Slot3_821B10C8(char* pThis)
+{
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+
+    double dHead = *(float*)(pThis + 0x6C) + *(float*)(pThis + 0x68);
+    dHead += *(float*)(pThis + 0x64);
+    dHead += *(float*)(pThis + 0x60);
+    dHead += (double)*(int*)(pThis + 0x5C);
+    dHead += (double)*(int*)(pThis + 0x58);
+    *pCount = *pCount + 6;
+    *pSum = dHead + *pSum;
+
+    for (int nGroup = 0x80; nGroup <= 0xC0; nGroup += 0x10)
+    {
+        for (int i = 0; i < 3; ++i)
+        {
+            *pSum = *(float*)(pThis + nGroup + i * 4) + *pSum;
+            *pCount = *pCount + 1;
+        }
+    }
+
+    char* pRef = *(char**)(pThis + 0xDC);
+    if (pRef && pRef - 0x20)
+    {
+        pRef = *(char**)(pThis + 0xDC);
+        char* pObj = (pRef ? pRef - 0x20 : 0) + 0x18;
+        typedef int (*tId)(void*);
+        int nId = (*(tId**)pObj)[1](pObj);
+        *pCount = *pCount + 1;
+        *pSum = (double)nId + *pSum;
+    }
+    else
+    {
+        short* pMissing = (short*)(pThis + 0x48);
+        *pCount = *pCount + 1;
+        *pMissing = *pMissing - 1;
+        *pSum = (double)*pMissing + *pSum;
+    }
+
+    int nValue = *(int*)(pThis + 0xE0);
+    *pCount = *pCount + 2;
+    *pSum = (*(float*)(pThis + 0xE4) + (double)nValue) + *pSum;
+    float fLeft = RaceMission_GetTextTimeLeft_821BC2B8((float*)(pThis + 0xF0));
+    *pCount = *pCount + 2;
+    *pSum = ((double)*(float*)(pThis + 0xF4) + fLeft) + *pSum;
 }

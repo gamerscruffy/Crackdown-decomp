@@ -1,6 +1,6 @@
-# HANDOFF (S217)
-Status: build_S217 = 18024 match / 7784 diff; functions.csv 16805 matched, 8327 functional, 15368 todo.
-Done: cCharacterController 822A6xxx-822B3C30 (+sub_822B28D0); cCharacterMotion (vtable 8208ABE0) owns 822B7A50 + 822BB180-822BBAA0. VMX written as scalar C (dot3/normalize/memcpy16) so those stay `functional`, not MATCH.
-Blocked (see docs/BLOCKED.md): 822B02B0, 822B3D58, 822B7E70, 822A8FA0, 822A9E78, 822AD4F0, 822AFC20, 822B0C28, 822B3840; ownerless 822B5700-822B76A8; unnamed classes vtable 8208A7C0/8208A754/8208A774 (822BBC30-822BE060); 822D0xxx-822D5xxx helpers.
-Next: find owner names for those vtables (strings/callers), then write them; then VMX diff fixes via `runbuild.py --fn <Name> --diff`.
-Recipe: tools/todo.py LO HI -> fn.py -> compile_one.py <file> -> work/reg.py ADDR=Name -> runbuild.py --all --update > work/build_X.txt.
+# HANDOFF (S221)
+Status: build_S221 = 18058 match / 7991 diff; functions.csv 16839 matched, 8534 functional, 15127 todo; no matched lost vs S217.
+Done: Havok vehicle files; Kynapse vtable slots (XML loaders, CPathFinder in new PathFinder.cpp, Graph/EntityInfos/Avoidance/Agents/Managers).
+Next family: remaining named-class Kynapse vtable slots, list in work/kyvt_left.txt (from work/kyvt.py); unnamed (s0..) tables have no owner, leave todo.
+Recipe: dis.py each -> append to the class's src/middleware/kynapse file -> compile_one.py -> work/reg.py ADDR=Name -> runbuild.py --fn <Name> --diff.
+Blocked: see docs/BLOCKED.md (S217 list: 822B02B0.. and unnamed vtables 8208A7C0/8208A754/8208A774).

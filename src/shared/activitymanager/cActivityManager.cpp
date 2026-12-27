@@ -1664,3 +1664,40 @@ void* cActivityManager_Slot0_8213ABB0(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82130CB0(pThis - 0x100, nFlags);
 }
+
+// retail 821320E8: secondary vtable 82074F04 (at +0x40) slot 3 (PROVISIONAL name): state checksum, folds members into the running
+// double sum at +0x38 and counts the steps in the u16 at +0x4A. pThis is the +0x40 base.
+void cActivityManager_Slot3_821320E8(char* pThis)
+{
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    char* pCurrent = *(char**)(pThis + 0x2C4);
+    if (*(char**)(pThis + 0xD4) != pCurrent)
+    {
+        *pCount = *pCount + 1;
+        *pSum = (double)(__int64)*(unsigned*)(pCurrent + 0xC) + *pSum;
+    }
+    *pCount = *pCount + 1;
+    *pSum = (double)(__int64)*(unsigned*)(pThis + 0xD8) + *pSum;
+
+    typedef double (*tSum)(void*);
+    void* pSub = pThis + 0x230;
+    double dSub = (*(tSum**)pSub)[0xC / 4](pSub);
+    *pSum = dSub + *pSum;
+    *pCount = *pCount + 1;
+
+    char* pList = pThis + 0xE0;
+    float fTotal = 0.0f;
+    void** ppItem = (void**)(pList + 0x140);
+    void** ppEnd = (void**)(pList + 0x140 + *(unsigned char*)(pList + 0x148) * 4);
+    for (; ppItem != ppEnd; ++ppItem)
+    {
+        typedef float (*tValue)(void*);
+        fTotal += (*(tValue**)*ppItem)[0x2C / 4](*ppItem);
+    }
+    *pCount = *pCount + 1;
+    *pSum = (float)(__int64)*(unsigned char*)(pList + 0x148) + fTotal + *pSum;
+
+    *pCount = *pCount + 1;
+    *pSum = (double)(__int64)*(unsigned*)(pThis + 0xCC) + *pSum;
+}

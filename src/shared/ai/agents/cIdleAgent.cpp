@@ -7,8 +7,8 @@ extern bool sub_822B7408(char* p);
 extern float g_f82BADF60; // retail 82BADF60 (default float stored at brain+0xA6C / +0xA38)
 
 // retail 8218FAF8 - PROVISIONAL name: initialise the brain's idle-phase request block from pParams (+0 : id, +4/+8 : per-weapon-class targets)
-void AI_cIdleAgent_StartPhase_8218FAF8(char* pThis, float fA, float fB, unsigned* pParams,
-                                       unsigned char bA, unsigned char bB, unsigned char bC)
+void AI_cIdleAgent_StartPhase_8218FAF8(char* pThis, unsigned* pParams, unsigned char bA, unsigned char bB,
+                                       unsigned char bC, float fA, float fB)
 {
     int nTarget = 0;
     char* pBrain = *(char**)(*(char**)(pThis + 0x58) + 0xC0);

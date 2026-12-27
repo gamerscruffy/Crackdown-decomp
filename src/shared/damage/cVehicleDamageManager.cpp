@@ -984,3 +984,90 @@ char* VehicleDamageManager_FindEntryByType_8234A810(char* pThis, unsigned char n
     }
     return 0;
 }
+
+extern void sub_8234D5F8(char* pThis, unsigned char nA, unsigned int nB, unsigned char nC, float fValue, unsigned int* pOut,
+                         unsigned char nCount);               // retail 8234D5F8, declared only
+extern void sub_8234DE30(char* pThis, int nArg);              // retail 8234DE30, declared only
+extern void sub_8234DDC8(char* pThis);                        // retail 8234DDC8, declared only
+extern unsigned char cEnvColLoader_GetItemCount_824E5770(char* pHolder); // retail 824E5770 (cEnvColLoader.cpp)
+
+// retail 8234D6E0: vtable 82096FA4 slot 2 (PROVISIONAL name) - builds the output words for each entry of the list at
+// pData+8 (count byte +0x108), then marks the owner's block (+0x634).
+void VehicleDamageManager_ApplyEntries_8234D6E0(char* pThis, char* pData, int nArg)
+{
+    sub_8234D578(pThis);
+    unsigned char nUsed = 0;
+    char** pCur = reinterpret_cast<char**>(pData + 8);
+    char** pEnd = reinterpret_cast<char**>(pData + ((static_cast<unsigned char>(pData[0x108]) + 2) << 2));
+    unsigned int* pOut = reinterpret_cast<unsigned int*>(*reinterpret_cast<char**>(pThis + 4) + 0x498);
+    while (pCur != pEnd)
+    {
+        char* pEntry = *pCur++;
+        sub_8234D5F8(pThis, pEntry[0xD], *reinterpret_cast<unsigned int*>(pEntry), pEntry[0xE],
+                     *reinterpret_cast<float*>(pEntry + 4), pOut + nUsed + 2, pEntry[0xC]);
+        nUsed = static_cast<unsigned char>(static_cast<unsigned char>(pEntry[0xC]) + nUsed);
+    }
+    sub_8234DE30(pThis, nArg);
+    (*reinterpret_cast<void (***)(char*)>(pThis))[4](pThis);
+    (*reinterpret_cast<char**>(pThis + 4))[0x634] = 1;
+}
+
+// retail 8234D7A0: vtable 82096FA4 slot 1 (PROVISIONAL name) - the same for the list at pData+0x214 (count byte +0x31A).
+void VehicleDamageManager_ApplySlots_8234D7A0(char* pThis, char* pData, int nArg)
+{
+    sub_8234D578(pThis);
+    unsigned char nUsed = 0;
+    char** pCur = reinterpret_cast<char**>(pData + 0x214);
+    char** pEnd = reinterpret_cast<char**>(pData + ((static_cast<unsigned char>(pData[0x31A]) + 0x85) << 2));
+    unsigned int* pOut = reinterpret_cast<unsigned int*>(*reinterpret_cast<char**>(pThis + 4) + 0x498);
+    while (pCur != pEnd)
+    {
+        char* pEntry = *pCur++;
+        sub_8234D5F8(pThis, pEntry[0x11], *reinterpret_cast<unsigned int*>(pEntry + 4), pEntry[0x12],
+                     *reinterpret_cast<float*>(pEntry + 8), pOut + nUsed + 2, pEntry[0x10]);
+        nUsed = static_cast<unsigned char>(static_cast<unsigned char>(pEntry[0x10]) + nUsed);
+    }
+    sub_8234DE30(pThis, nArg);
+    (*reinterpret_cast<void (***)(char*)>(pThis))[4](pThis);
+    (*reinterpret_cast<char**>(pThis + 4))[0x634] = 1;
+}
+
+// retail 8234E0E0: vtable 82096FA4 slot 3 (PROVISIONAL name) - binds the list at +8 to the owner's records and gives
+// every entry the factor 1 / (owner +0x198 * owner +0x194).
+void VehicleDamageManager_BindEntries_8234E0E0(char* pThis)
+{
+    char* pOwner = *reinterpret_cast<char**>(pThis + 4);
+    char* pHolder = (*reinterpret_cast<char* (***)(char*)>(pOwner))[0x1EC / 4](pOwner);
+    if (pThis[0x108] == 0)
+        pThis[0x108] = cEnvColLoader_GetItemCount_824E5770(pHolder);
+    pOwner = *reinterpret_cast<char**>(pThis + 4);
+    char** pCur = reinterpret_cast<char**>(pThis + 8);
+    unsigned char nIndex = 0;
+    char** pEnd = reinterpret_cast<char**>(pThis + ((static_cast<unsigned char>(pThis[0x108]) + 2) << 2));
+    float fFactor = 1.0f / (*reinterpret_cast<float*>(pOwner + 0x198) * *reinterpret_cast<float*>(pOwner + 0x194));
+    while (pCur != pEnd)
+    {
+        (*pCur)[0xD] = nIndex;
+        char* pRecord = *reinterpret_cast<char**>(pHolder + 8);
+        unsigned int nValue = 0;
+        if (pRecord != 0)
+            nValue = (*reinterpret_cast<unsigned int**>(pRecord + 0x108))[nIndex];
+        *reinterpret_cast<unsigned int*>(*pCur) = nValue;
+        char* pEntry = *pCur;
+        if (pEntry[0xE] != 0)
+            sub_82348AD0(pEntry, *reinterpret_cast<int*>(*reinterpret_cast<char**>(pThis + 4) + 0x170), false);
+        char* pDone = *pCur++;
+        ++nIndex;
+        *reinterpret_cast<float*>(pDone + 4) = fFactor;
+    }
+    sub_8234DDC8(pThis);
+}
+
+extern float g_f82BAF160; // retail 82BAF160
+
+// retail 823482D0: vtable 82096EB4 slot 2 (PROVISIONAL name) - forwards the tuning value to virtual slot 3.
+void VehicleDamageManager_Slot2_823482D0(char* pThis)
+{
+    (*reinterpret_cast<void (***)(char*, float)>(pThis))[3](pThis, g_f82BAF160);
+}
+

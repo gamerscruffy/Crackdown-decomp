@@ -11,6 +11,7 @@
 #include <math.h>
 #include "fundamental/inplace.h"
 #include "gameobjectmanager/cGameBase.h"
+#include "vfx/ParticleSystem/cParticleEffectManager.h"
 
 class cWeapon
 {
@@ -86,10 +87,17 @@ public:
     int Unknown823658F8(); // retail 823658F8
     float Unknown82367B50(void* pArg); // retail 82367B50
     cWeapon* Unknown82368B20(); // retail 82368B20 (default constructor: raw stores, base chain unmodelled)
+    bool Unknown8235DE50(int nSafe, char* pTarget, const float* pTo, const float* pFrom, float* pOutPos, int* pOutHit, char* pOutFlag); // retail 8235DE50
+    void Unknown82360268();
+    int Unknown82360410(char* pChar, float* pOutPos, float* pOutDelta, float* pOutNormal, int nArg); // retail 82360268
     unsigned Unknown82369678(char* pOther); // retail 82369678
     unsigned Unknown82369BA8(); // retail 82369BA8
     bool Unknown82369930(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 82369930
     bool Unknown823699A8(void* pA, void* pB, const Fun_Runtime::Vec3& vFrom, const Fun_Runtime::Vec3& vTo); // retail 823699A8
+    int Unknown8235DD30(char* pObjA, char* pObjB, const __vector4& vFrom, const __vector4& vTo);
+    int Unknown8235DDD0(char* pObjA, char* pObjB, void* pUnused, void* pArg);
+    void Unknown82360DC8(int nMode);
+    void Unknown82360EE0(unsigned char nValue);
 };
 
 Fun_Runtime::cClass* cWeapon::StaticCreateClass()
@@ -1619,4 +1627,268 @@ void* cWeapon_Slot0_8236B948(char* pThis, unsigned nFlags)
 void* cWeapon_Slot0_8236B950(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82368C10(pThis - 0x1A0, nFlags);
+}
+
+extern void AddEstimatedAiTimeForJob(int nJob);                     // retail 82163F88
+extern void ShapeCast_BuildSphereBody_82496500(char* pThis, float fRadius);
+extern int ShapeCast_824961A0(char* pCaster, const float* pTo, const float* pFrom, int nMask, int pOut, int nOwner, int nSafe, int nExtra);
+extern void sub_82987B38(void* pBody);                              // retail 82987B38
+extern const float g_af820722DC[];
+extern void* g_pUnknown82D9D8F0;                                    // retail 82D9D8F0 (particle effect manager)
+extern int g_nUnknown_82C3E11C;
+extern float g_fUnknown_82BAAE94;
+extern float g_fUnknown_83198420;
+
+// retail 8235DE50 (vtable slot 24, PROVISIONAL name): small-sphere cast from pFrom to pTo against the world; true if it hits something
+// other than pTarget (or pTarget's vehicle). pOutPos/pOutHit/pOutFlag receive the hit.
+bool cWeapon::Unknown8235DE50(int nSafe, char* pTarget, const float* pTo, const float* pFrom, float* pOutPos, int* pOutHit, char* pOutFlag)
+{
+    bool bHit = false;
+    *pOutHit = 0;
+    pOutPos[0] = pFrom[0]; pOutPos[1] = pFrom[1]; pOutPos[2] = pFrom[2]; pOutPos[3] = pFrom[3];
+    *pOutFlag = (char)g_nUnknown_82C3E11C;
+    if (pTarget == 0 || (*(unsigned char*)(pTarget + 0xBB) & 1) == 0)
+        return false;
+    int nVehicle = 0;
+    int* pSub = (int*)(pTarget + 0x34);
+    if (((char (*)(void*, int))(*(void***)pSub)[4 / 4])(pSub, g_nUnknown_82E523F0) != 0 &&
+        (*(unsigned char*)(pTarget + 0x1551) & 0x10) != 0)
+        nVehicle = *(int*)(pTarget + 0x15CC);
+    AddEstimatedAiTimeForJob(0xD);
+    __declspec(align(16)) char aCaster[0x50];
+    *(int*)(aCaster + 4) = 0;
+    aCaster[0x10] = 0;
+    *(float*)aCaster = g_fUnknown_82BAAE94;
+    for (int i = 0; i < 3; ++i)
+    {
+        ((float*)(aCaster + 0x30))[i] = g_af820722DC[0];
+        ((float*)(aCaster + 0x40))[i] = g_af820722DC[0];
+    }
+    ShapeCast_BuildSphereBody_82496500(aCaster, 0.1f);
+    if (ShapeCast_824961A0(aCaster, pTo, pFrom, 0x2106FF51, (int)(aCaster + 0x20), 0, nSafe, (int)(aCaster + 8)) != 0)
+    {
+        *pOutHit = *(int*)(aCaster + 0x20);
+        const float* pHit = (const float*)(aCaster + 0x40);
+        pOutPos[0] = pHit[0]; pOutPos[1] = pHit[1]; pOutPos[2] = pHit[2]; pOutPos[3] = pHit[3];
+        *pOutFlag = aCaster[0x10];
+    }
+    if (*pOutHit != 0 && *pOutHit != (int)pTarget && *pOutHit != nVehicle)
+        bHit = true;
+    if (*(void**)(aCaster + 4) != 0)
+        sub_82987B38(*(void**)(aCaster + 4));
+    return bHit;
+}
+
+// retail 82360268 (vtable slot 111, PROVISIONAL name): spawns the prototype's effect (+0x2A0) at 2.5x scale into the first free of the two
+// handles at +0x548, while the holder's byte at +0x234B is below 5.
+void cWeapon::Unknown82360268()
+{
+    char* pThis = (char*)this;
+    char* pHolder = *(char**)(pThis + 0xA0);
+    if (pHolder != 0)
+    {
+        int* pSub = (int*)(pHolder + 0x34);
+        if (((char (*)(void*, int))(*(void***)pSub)[4 / 4])(pSub, g_nUnknown_82E523F0) == 0)
+            pHolder = 0;
+        else
+            pHolder = *(char**)(pThis + 0xA0);
+    }
+    // ORIGINAL BUG: reads through a null pointer when the holder is absent or not a character.
+    if (*(unsigned char*)(pHolder + 0x234B) >= 5)
+        return;
+    int i = 0;
+    for (; i < 2; ++i)
+        if (((int*)(pThis + 0x548))[i] == 0)
+            break;
+    if (i >= 2)
+        return;
+    Fun_Runtime::Mtx mtx;
+    sub_8213C980(&mtx, pThis + 0x560);
+    float* pM = (float*)&mtx;
+    for (int k = 0; k < 12; ++k)
+        pM[k] *= 2.5f;
+    ((VFX::cParticleEffectManager*)g_pUnknown82D9D8F0)->SpawnParticleEffect(*(int*)(*(char**)(pThis + 0x98) + 0x2A0), &mtx, 0,
+        (VFX::cParticleEffectInstance**)(pThis + 0x548) + i, g_fUnknown_83198420, false);
+}
+
+extern void cCharacter_GetConcatMatrix_822A3368(char* p, float* pOut);
+extern int TtcRayCast_CastSegment_82494600(const float* pFrom, const float* pTo, int nIgnore, int* pOut, int nOwner, int nUnused, int nArg9);
+
+// retail 82360410 - PROVISIONAL name: vtable 8209C090 slot 77, casts a ray from the character's matrix position to the point at +0x590
+int cWeapon::Unknown82360410(char* pChar, float* pOutPos, float* pOutDelta, float* pOutNormal, int nArg)
+{
+    (*(void (**)(cWeapon*, char*))(*(char**)this + 0x518))(this, (char*)this + 0x560);
+
+    __declspec(align(16)) float vPos[4];
+    __declspec(align(16)) float mtx[16];
+    __declspec(align(16)) float vFrom[4];
+    __declspec(align(16)) float result[12];
+    float fOne = g_af820722DC[-4];
+    float fZero = g_af820722DC[0];
+    vPos[0] = *(float*)((char*)this + 0x590);
+    vPos[1] = *(float*)((char*)this + 0x594);
+    vPos[2] = *(float*)((char*)this + 0x598);
+    vPos[3] = *(float*)((char*)this + 0x59C);
+    mtx[0] = fOne;   mtx[1] = fZero;  mtx[2] = fZero;
+    mtx[4] = fZero;  mtx[5] = fOne;   mtx[6] = fZero;
+    mtx[8] = fZero;  mtx[9] = fZero;  mtx[10] = fOne;
+    mtx[12] = fZero; mtx[13] = fZero; mtx[14] = fZero;
+    cCharacter_GetConcatMatrix_822A3368(pChar, mtx);
+
+    result[4] = fZero; result[5] = fZero; result[6] = fZero;
+    vFrom[0] = mtx[12]; vFrom[1] = mtx[13]; vFrom[2] = mtx[14]; vFrom[3] = mtx[15];
+    if ((TtcRayCast_CastSegment_82494600(vFrom, vPos, 0x217EFF57, (int*)result, 0, (int)pChar, nArg) & 0xFF) == 0)
+        return 0;
+
+    float fFraction = result[8];
+    for (int i = 0; i < 4; ++i)
+    {
+        float fDelta = vPos[i] - vFrom[i];
+        pOutDelta[i] = fDelta;
+        pOutPos[i] = vFrom[i] + fDelta * fFraction;
+        pOutNormal[i] = result[4 + i];
+    }
+    return *(int*)result;
+}
+
+extern void* g_pUnknown82DE2644;
+extern void* g_pUnknown82DE4448; // retail 82DE4448 (head of an intrusive list of particle effects)
+extern int g_nUnknown82DE2708;
+extern float g_af82BADDC8[];
+extern void PreThenPostIfNot3(int* p, int a); // retail 82368FE0
+extern void sub_822052C8(void* pEffect, int nFlags); // retail 822052C8 (effect instance deleting dtor)
+
+// retail 8235DD30
+int cWeapon::Unknown8235DD30(char* pObjA, char* pObjB, const __vector4& vFrom, const __vector4& vTo)
+{
+    if (!Unknown823699A8(pObjA, pObjB, (const Fun_Runtime::Vec3&)vFrom, (const Fun_Runtime::Vec3&)vTo))
+    {
+        if (g_pUnknown82DE2644)
+        {
+            unsigned nIndex = Unknown82369678(pObjA) & 0xFF;
+            unsigned char nSlot = *(unsigned char*)(*(char**)((char*)this + 0x98) + nIndex + 0x333);
+            char* pEntry = ((char**)g_pUnknown82DE2644)[nSlot + 0x48];
+            if (pEntry)
+                return Weapon_InScaledRange_823739B0(pEntry, pObjA, pObjB, &vFrom, &vTo);
+        }
+    }
+    return 0;
+}
+
+// retail 8235DDD0
+int cWeapon::Unknown8235DDD0(char* pObjA, char* pObjB, void* pUnused, void* pArg)
+{
+    if (g_pUnknown82DE2644)
+    {
+        unsigned nIndex = Unknown82369678(pObjA) & 0xFF;
+        unsigned char nSlot = *(unsigned char*)(*(char**)((char*)this + 0x98) + nIndex + 0x333);
+        char* pEntry = ((char**)g_pUnknown82DE2644)[nSlot + 0x48];
+        if (pEntry)
+            return Weapon_NoBlockerInRange_823737E8(pEntry, pObjA, pObjB, pArg);
+    }
+    return 1;
+}
+
+// retail 82360DC8
+void cWeapon::Unknown82360DC8(int nMode)
+{
+    PreThenPostIfNot3((int*)this, nMode);
+    if (nMode != 3)
+    {
+        char** ppEffect = (char**)((char*)this + 0x548);
+        for (unsigned i = 2; i != 0; --i, ++ppEffect)
+        {
+            char* pEffect = *ppEffect;
+            if (pEffect)
+            {
+                *(float*)(pEffect + 0x78) = g_af82BADDC8[4];
+                *(int*)(pEffect + 0x90) |= 0x10;
+                char* pLinked = *ppEffect;
+                if (*(int*)(pLinked + 0xA4) != 0)
+                {
+                    char* pHead = (char*)g_pUnknown82DE4448;
+                    *(char**)(pLinked + 0x144) = pHead;
+                    if (pHead)
+                        *(char**)(pHead + 0x140) = pLinked + 0x144;
+                    *(void**)(pLinked + 0x140) = &g_pUnknown82DE4448;
+                    g_pUnknown82DE4448 = pLinked;
+                }
+                char* pInstance = *ppEffect;
+                if (--*(int*)(pInstance + 0x8C) == 0)
+                    sub_822052C8(pInstance, 1);
+                *ppEffect = 0;
+            }
+        }
+    }
+}
+
+// retail 82360EE0
+void cWeapon::Unknown82360EE0(unsigned char nValue)
+{
+    char* pOwner = *(char**)((char*)this + 0x170);
+    int nOffset = g_nUnknown82DE2708 * 0x340;
+    *(unsigned char*)(pOwner + nOffset + 0x340) = nValue;
+    *(int*)(pOwner + 0x6B8) |= 2;
+
+    bool bHas = false;
+    char* pInventory = *(char**)((char*)this + 0x550);
+    if (pInventory)
+    {
+        char* pEntry = pInventory + nOffset;
+        unsigned nSlot = *((unsigned char*)this + 0x554);
+        unsigned nBase = *(unsigned char*)(pEntry + 0x330);
+        if (nSlot >= nBase)
+            bHas = (int)(nSlot - nBase) < (int)*(unsigned char*)(pEntry + 0x331);
+    }
+    if (bHas)
+    {
+        pInventory = *(char**)((char*)this + 0x550);
+        unsigned nSlot = *((unsigned char*)this + 0x554);
+        char* pEntry = pInventory + nOffset;
+        unsigned nIndex = nSlot - *(unsigned char*)(pEntry + 0x330);
+        char* pObj = 0;
+        if (nIndex < *(unsigned char*)(pEntry + 0x331))
+            pObj = *(char**)(pEntry + 0x10 + (nIndex + 0x38) * 4);
+        *(unsigned char*)(pObj + 0x5D) &= 0xF7;
+        *(int*)(*(char**)((char*)this + 0x550) + 0x6B8) |= 0x40000;
+    }
+}
+
+extern const char g_sz82065E90_Weapon[]; // retail 82065E90
+extern void* g_vtbl_82098C94[];
+
+// retail 82353638: cWeapon vtable 8209C090 slot 66 (PROVISIONAL name): the function-local {vtable, empty name} object.
+void* cWeapon_Slot66_82353638()
+{
+    struct sEmptyRef
+    {
+        void* m_pVtbl;
+        const char* m_pName;
+        sEmptyRef()
+        {
+            m_pName = g_sz82065E90_Weapon;
+            m_pVtbl = g_vtbl_82098C94;
+        }
+    };
+    static sEmptyRef s_Ref;
+    return &s_Ref;
+}
+
+extern void* g_vtbl_82098CA0[];
+
+// retail 82353728: cWeapon vtable 8209C090 slot 69 (PROVISIONAL name): the function-local {vtable, empty name} object.
+void* cWeapon_Slot69_82353728()
+{
+    struct sEmptyRef
+    {
+        void* m_pVtbl;
+        const char* m_pName;
+        sEmptyRef()
+        {
+            m_pName = g_sz82065E90_Weapon;
+            m_pVtbl = g_vtbl_82098CA0;
+        }
+    };
+    static sEmptyRef s_Ref;
+    return &s_Ref;
 }

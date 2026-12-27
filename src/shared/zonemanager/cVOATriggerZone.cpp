@@ -455,3 +455,20 @@ void* cVOATriggerZone_Slot0_826A5A30(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_826A1540(pThis - 0x40, nFlags);
 }
+
+extern void cTransformingCar_Unknown824EA2A0(void* pOut);
+
+// retail 826A1698: cVOATriggerZone vtable 820E7F18 slot 2 (PROVISIONAL name): counts down the byte at +0x2D0 and
+// returns a null result.
+void cVOATriggerZone_Slot2_826A1698(void** pRet, char* pThis)
+{
+    if (pThis[0x2D0])
+    {
+        if (--*(unsigned char*)(pThis + 0x2D0) == 0)
+        {
+            char aTmp[0x10];
+            cTransformingCar_Unknown824EA2A0(aTmp);
+        }
+    }
+    *pRet = 0;
+}

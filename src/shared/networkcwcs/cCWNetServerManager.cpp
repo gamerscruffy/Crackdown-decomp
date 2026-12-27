@@ -80,3 +80,100 @@ void cCWNetServerManager_Slot21_824711A0(void* pThis)
     g_pInst_82D98EF4 = pThis;
     g_pInst_82DE3EA0 = pThis;
 }
+
+extern char* g_pUnknown82D98EFC; // retail 82D98EFC
+extern char* g_pUnknown82DE27E4; // retail 82DE27E4 (game session manager)
+extern void cGameSessionManager_RemovePlayer(char* pThis, char* pPlayer);
+
+// retail 824709B0: vtable 820AE210 slot 14
+void cCWNetServerManager_Slot14_824709B0(char* pThis)
+{
+    char* pHead = *(char**)(g_pUnknown82D98EFC + 0xC);
+    for (char* pNode = pHead; pNode; pNode = *(char**)(pNode + 4))
+    {
+        if ((int)(unsigned short)*(unsigned*)(*(char**)(pNode + 8) + 0x30) == *(int*)(pThis + 0x94))
+        {
+            char* pEntry = *(char**)(pNode + 8);
+            if (pEntry)
+            {
+                char* pFound = 0;
+                for (char* pOther = pHead; pOther; pOther = *(char**)(pOther + 4))
+                {
+                    if ((unsigned short)*(unsigned*)(*(char**)(pOther + 8) + 0x30) == (unsigned short)*(unsigned*)(pEntry + 0x140))
+                    {
+                        pFound = *(char**)(pOther + 8);
+                        break;
+                    }
+                }
+                // ORIGINAL BUG: pFound is written through even when no player matched.
+                *(pFound + 0x1E) = 1;
+                *(pEntry + 0x1E) = 1;
+            }
+            break;
+        }
+    }
+    char* pPlayer = *(char**)(pThis + 0x98);
+    if (pPlayer)
+    {
+        *(int*)(pPlayer + 0xC4) = 0;
+        cGameSessionManager_RemovePlayer(g_pUnknown82DE27E4, pPlayer);
+    }
+}
+
+extern char* g_pNetGame82DE27E4;
+
+// retail 82470C20: vtable 820AE210 slot 6 (PROVISIONAL name): per-client step; binds the local player object at
+// +0x98 first, then the object it controls.
+bool cCWNetServerManager_Slot6_82470C20(char* pThis, char* pClient)
+{
+    char* pObj = *(char**)(pClient + 0x40);
+    if (!pObj)
+        return false;
+    char* pPlayer = *(char**)(pThis + 0x98);
+    if (pPlayer)
+    {
+        if (!*(unsigned char*)(pPlayer + 0x140))
+        {
+            typedef bool (*tCheck)(void*);
+            return !((tCheck)(*(void***)pObj)[0x48 / 4])(pObj);
+        }
+        if (!*(unsigned char*)(pClient + 0x22))
+        {
+            void** ppTarget = *(void***)(pThis + 0x68);
+            if (ppTarget)
+            {
+                if (!*ppTarget)
+                {
+                    char* pHeld = *(char**)(pPlayer + 0x1DC);
+                    if (!pHeld)
+                        return false;
+                    *ppTarget = *(void**)(pHeld + 0x150C);
+                    return true;
+                }
+                void** pTargetVt = *(void***)*ppTarget;
+                char* pIdSource = pObj + 0x20;
+                typedef void* (*tGetId)(void*, void*);
+                __int64 nId;
+                void* pId = ((tGetId)(*(void***)pIdSource)[0xC / 4])(&nId, pIdSource);
+                typedef bool (*tAccept)(void*, void*);
+                if (!((tAccept)pTargetVt[0xC / 4])(**(void***)(pThis + 0x68), pId))
+                    return false;
+                char* pSink = pObj + 0x18;
+                typedef void (*tDone)(void*);
+                ((tDone)(*(void***)pSink)[4 / 4])(pSink);
+            }
+        }
+        return true;
+    }
+    char* pGame = g_pNetGame82DE27E4;
+    for (int i = 0; i < 0x10; i++)
+    {
+        char* p = *(char**)(pGame + 0x418 + i * 4);
+        if (p && *(unsigned char*)(*(char**)(p + 0xC4) + 0x23) == *(unsigned char*)(pThis + 0x50))
+        {
+            *(char**)(pThis + 0x98) = *(char**)(pGame + (i + 0x106) * 4);
+            break;
+        }
+    }
+    return false;
+}

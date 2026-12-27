@@ -414,3 +414,117 @@ void AI_cIntelliFleeAgent_EndSubState_8219D890(char* pThis)
     pBrain[0xA80] = 0;
     *(int*)(pThis + 0x104) = 1;
 }
+
+extern "C" float sqrtf(float);
+extern unsigned char sub_82A03148(void* pA, void* pB, float* pPos, float* pT, float* pNormal);
+
+// retail 8219EBE8: vtable 8207E5A4 slot 2 (PROVISIONAL name): 0 when the segment from pFrom to pTo crosses the sphere around the last
+// tracked object within the radius at +0xC, otherwise 1 with the segment length written to pLength.
+int cIntelliFleeAgent_Slot2_8219EBE8(char* pThis, void* pUnused, float* pFrom, float* pTo, float* pLength)
+{
+    char* pList = *(char**)(*(char**)(pThis + 0x10) + 0xC0) + 0x994;
+    void** ppBegin = *(void***)(pList + 0x18);
+    if (ppBegin)
+    {
+        void** ppEnd = *(void***)(pList + 0x1C);
+        if (ppEnd - ppBegin)
+        {
+            void* pObj = ppEnd[-1];
+            if (pObj)
+            {
+                float afNormal[3] = { 0.0f, 0.0f, 0.0f };
+                float fT = g_f82BAB360;
+                float afBuffer[4];
+                typedef float* (*tGetPos)(float*, void*);
+                const float* pPos = (*(tGetPos**)pObj)[0x30 / 4](afBuffer, pObj);
+                float afPos[3];
+                afPos[0] = pPos[0];
+                afPos[1] = pPos[1];
+                afPos[2] = pPos[2];
+                if (sub_82A03148(pFrom, pTo, afPos, &fT, afNormal) && !(fT > *(float*)(pThis + 0xC)))
+                    return 0;
+            }
+        }
+    }
+    float x = pTo[0] - pFrom[0];
+    float y = pTo[1] - pFrom[1];
+    float z = pTo[2] - pFrom[2];
+    *pLength = sqrtf(y * y + x * x + z * z);
+    return 1;
+}
+
+extern void AI_cIdleAgent_StartPhase_8218FAF8(char* pThis, unsigned* pParams, unsigned char bA, unsigned char bB,
+                                              unsigned char bC, float fA, float fB);
+
+// retail 8219DC30: vtable 8207DA48 slot 10 (PROVISIONAL name): reacts to an (event, group, id) notification.
+void cIntelliFleeAgent_Slot10_8219DC30(char* pThis, int nEvent, int nGroup, int nId)
+{
+    if (nEvent == 1)
+    {
+        if (nGroup == 2)
+        {
+            if (nId == 3)
+            {
+                if (*(int*)(pThis + 0x110) == 1)
+                {
+                    *(int*)(pThis + 0x110) = 2;
+                    AI_cIdleAgent_StartPhase_8218FAF8(pThis, (unsigned*)(pThis + 0x124), 1, 1, 0, g_f82BAB360, g_f82BAB360);
+                }
+                if (*(int*)(pThis + 0x110) == 3)
+                    AI_cIntelliFleeAgent_FlushEvents_8219DA48(pThis);
+            }
+            else if (nId == 4)
+            {
+                if (*(int*)(pThis + 0x110) == 2)
+                {
+                    *(int*)(pThis + 0x110) = 1;
+                    AI_cIdleAgent_StartPhase_8218FAF8(pThis, (unsigned*)(pThis + 0x130), 0, 1, 0, 0.5f, g_f82BAB360);
+                }
+                if (*(int*)(pThis + 0x110) == 3)
+                    AI_cIntelliFleeAgent_FlushEvents_8219DA48(pThis);
+            }
+        }
+        else if (nGroup == 3 && (nId == 4 || nId == 3))
+        {
+            if (*(int*)(pThis + 0x108) == 2 || *(int*)(pThis + 0x108) == 3)
+            {
+                AI_cIntelliFleeAgent_EndFlee_8219D6D0(pThis);
+                AI_cIntelliFleeAgent_PickRandomTime_8219D658(pThis);
+            }
+        }
+    }
+}
+
+extern void cChaseAgent_Slot3_821903C0(char* pThis);
+
+// retail 8219CA48: vtable 8207DA48 slot 3 (PROVISIONAL name): cChaseAgent state checksum plus the flee members.
+void cIntelliFleeAgent_Slot3_8219CA48(char* pThis)
+{
+    cChaseAgent_Slot3_821903C0(pThis);
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+
+    double dRest = (double)(__int64)(*(int*)(pThis + 0xD0) != 0);
+    for (int i = 0x123; i >= 0x120; --i)
+        dRest += (double)(__int64)*(unsigned char*)(pThis + i);
+    dRest += *(float*)(pThis + 0x11C);
+    dRest += *(float*)(pThis + 0x118);
+    dRest += *(float*)(pThis + 0x114);
+    for (int j = 0x110; j >= 0x104; j -= 4)
+        dRest += (double)(__int64)*(int*)(pThis + j);
+    dRest += *(float*)(pThis + 0x100);
+    dRest += *(float*)(pThis + 0xFC);
+    dRest += *(float*)(pThis + 0xF8);
+    dRest += *(float*)(pThis + 0xF4);
+    dRest += *(float*)(pThis + 0xF0);
+    dRest += (double)(__int64)*(int*)(pThis + 0xEC);
+    *pCount = *pCount + 18;
+    *pSum = dRest + *pSum;
+
+    for (int n = 0x124; n <= 0x16C; n += 0xC)
+    {
+        *pCount = *pCount + 1;
+        int nTriple = *(int*)(pThis + n + 8) + *(int*)(pThis + n + 4) + *(int*)(pThis + n);
+        *pSum = (double)(__int64)nTriple + *pSum;
+    }
+}

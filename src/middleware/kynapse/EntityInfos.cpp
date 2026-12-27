@@ -1,6 +1,9 @@
 // Kynapse (Kynogon) AI middleware: the create functions its metaclass registrars are handed (retail
 // StaticInit_Call_* passes the class name and the function's address). PROVISIONAL names: "Create", and every
 // member; the class names are retail's strings. Entity information providers.
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 #include <stddef.h>
 
 extern void* sub_82185520(unsigned int nSize); // Kynapse's allocator (retail 82185520)
@@ -304,4 +307,608 @@ int CNearestEnemyEntityInfo_Resolve_82A48770(char* pThis)
     if (*(int*)(pThis + 0x7C) == 0)
         nResult = 0;
     return nResult;
+}
+
+extern void sub_82A1D938(void* pList, unsigned int nIndex, const int* pValue);
+
+// retail 82A45690: vtable 8205547C slot 4 (PROVISIONAL name): pushes the value at +4->+0xA4 to every entry.
+void kyEntityInfo_Slot4_82A45690(char* pThis)
+{
+    char* pList = *(char**)(pThis + 0x64);
+    if (!pList)
+        return;
+    int nValue = *(const int*)(*(const char* const*)(pThis + 4) + 0xA4);
+    for (unsigned int i = 0; i < *(unsigned int*)(*(char**)(pThis + 0x64) + 0xC); i++)
+        sub_82A1D938(*(void**)(pThis + 0x64), i, &nValue);
+}
+
+// retail 82A46C58: vtable 8205547C slot 9 (PROVISIONAL name): same for one entry, found by its address.
+void kyEntityInfo_Slot9_82A46C58(char* pThis, const char* pEvent)
+{
+    if (*(unsigned char*)(pThis + 0x44))
+        return;
+    const char* pOwner = *(const char* const*)(pEvent + 0x60);
+    if (pOwner != *(const char* const*)(pThis + 8))
+        return;
+    const char* pBase = *(const char* const*)(*(const char* const*)(pOwner + 8) + 4);
+    unsigned int nIndex = (unsigned int)(*(const char* const*)(pEvent + 0x68) - pBase) / 0x14;
+    int nValue = *(const int*)(*(const char* const*)(pThis + 4) + 0xA4);
+    sub_82A1D938(*(void**)(pThis + 0x64), nIndex, &nValue);
+}
+
+extern void sub_82A1C890(void* pThis, void* pOwner, unsigned int nIndex);
+
+// retail 82A47750: vtable 8205547C slot 12 (PROVISIONAL name): computes one entry and records it.
+bool kyEntityInfo_Slot12_82A47750(char* pThis, unsigned int nIndex, const unsigned char* pFlag)
+{
+    const char* pTable = *(const char* const*)(*(const char* const*)(pThis + 8) + 8);
+    const char* pEntry = nIndex < *(const unsigned int*)(pTable + 0x18)
+                             ? *(const char* const*)(pTable + 4) + nIndex * 0x14
+                             : 0;
+    if (!pEntry)
+        return false;
+    ++*(int*)(pThis + 0x4C);
+    void* pHandle = *(void* const*)(pEntry + 4);
+    sub_82A1C890(pThis, pThis, nIndex);
+    int nValue;
+    typedef bool (*tCompute)(void*, void*, int*, const unsigned char*);
+    bool bOk = ((tCompute)(*(void***)pThis)[0x34 / 4])(pThis, pHandle, &nValue, pFlag);
+    if (bOk && *pFlag)
+    {
+        (*(int**)(pThis + 0x58))[nIndex] = nValue;
+        int nStamp = *(const int*)(*(const char* const*)(pThis + 4) + 0xA8);
+        sub_82A1D938(*(void**)(pThis + 0x64), nIndex, &nStamp);
+    }
+    return bOk;
+}
+
+extern void* sub_82A1D8C0(void* pList, unsigned int nIndex);
+extern float sub_82A165E0(void* pOwner, void* pHandle);
+
+// retail 82A46EB8: vtable 8205547C slot 6 (PROVISIONAL name): re-queues stale entries, at most *pBudget per call.
+bool kyEntityInfo_Slot6_82A46EB8(char* pThis, int* pBudget)
+{
+    if (!*(unsigned char*)(pThis + 0x44))
+    {
+        const char* pData = *(const char* const*)(pThis + 4);
+        float fNow = (*(const float* const*)(pData + 0x9C))[*(const int*)(pData + 0xA8)];
+        int nStamp = *(const int*)(pData + 0xA4);
+        while (*(const char**)(pThis + 0x74))
+        {
+            if (*pBudget == 0)
+                return false;
+            --*pBudget;
+            const char* pBase = *(const char* const*)(*(const char* const*)(*(const char* const*)(pThis + 8) + 8) + 4);
+            unsigned int nIndex = (unsigned int)(*(const char**)(pThis + 0x74) - pBase) / 0x14;
+            void* pHandle = sub_82A1D8C0(*(void**)(pThis + 0x64), nIndex);
+            float fTime = sub_82A165E0(*(void**)(pThis + 4), pHandle);
+            if (fTime != -3.402823466e+38F)
+            {
+                float fAge = fNow - fTime;
+                if (fAge >= *(float*)(pThis + 0x40) || !(fAge < *(const float*)(*(const char* const*)(pThis + 4) + 0x98)))
+                    sub_82A1D938(*(void**)(pThis + 0x64), nIndex, &nStamp);
+            }
+            *(const char**)(pThis + 0x74) = *(const char* const*)(*(const char**)(pThis + 0x74) + 0xC);
+        }
+        *(const char**)(pThis + 0x74) =
+            *(const char* const*)(*(const char* const*)(*(const char* const*)(pThis + 8) + 8) + 8);
+    }
+    return true;
+}
+
+extern void sub_82A47840(void* pList, void* pItem, int nFlags);
+extern void sub_82A1D830(void* pList, void* pItem);
+
+// retail 82A47940: vtable 8205547C slot 7 (PROVISIONAL name).
+void* kyEntityInfo_Slot7_82A47940(char* pThis, void* pItem)
+{
+    if (*(unsigned char*)(pThis + 0x44))
+        return 0;
+    sub_82A47840(pThis + 0x54, pItem, 0);
+    sub_82A1D830(*(void**)(pThis + 0x64), pItem);
+    return pItem;
+}
+
+extern void sub_82A46B70(void* pThis);
+extern void (*g_pfnKyFree82BA2BFC)(void* p);
+
+// retail 82A48340: vtable 8205547C slot 0: deleting destructor.
+void* kyEntityInfo_Slot0_82A48340(char* pThis, unsigned int nFlags)
+{
+    extern void* const g_vt8207CAEC[];
+    *(void* const**)(pThis + 0x70) = g_vt8207CAEC;
+    *(void* const**)(pThis + 0x68) = g_vt8207CAEC;
+    sub_82A46B70(pThis);
+    if (nFlags & 1)
+        g_pfnKyFree82BA2BFC(pThis);
+    return pThis;
+}
+
+extern const char* sub_82690BC0(const void* pNode);
+extern const char* sub_8290FF18(const void* pNode);
+extern bool sub_82A1C9F0(void* pThis, const void* pNode);
+
+// retail 82A48450: vtable 8205547C slot 2 (PROVISIONAL name): reads one setting node.
+bool kyEntityInfo_Slot2_82A48450(char* pThis, const void* pNode)
+{
+    if (pNode && sub_82690BC0(pNode) && sub_82690BC0(pNode)[0] == '_')
+        return true;
+    if (_stricmp(sub_82690BC0(pNode), "MaxLoopCount") == 0)
+    {
+        int nValue = atoi(sub_8290FF18(pNode));
+        if (nValue > 0)
+            *(int*)(pThis + 0x84) = nValue;
+        return true;
+    }
+    return sub_82A1C9F0(pThis, pNode);
+}
+
+extern void* sub_82A1C488(void* pIterator);
+extern void sub_82A1C558(void* pIterator);
+extern int sub_82A07990(void* pMetric, void* pFrom, void* pTo, float* pDistance, int a, int b);
+extern int sub_821797B8(void* pTest, void* pFrom, void* pTo, unsigned char* pVisible, int a, int b);
+
+// retail 82A47E78: vtable 8205547C slot 13 (PROVISIONAL name): nearest visible entity, measuring first.
+int kyEntityInfo_Slot13_82A47E78(char* pThis, void* pFrom, void** ppOut, bool* pDone)
+{
+    char* pIt = pThis + 0x10;
+    if (*(int*)(pIt + 0xC) != -1)
+    {
+        *(float*)(pThis + 0x84) = 3.402823466e+38F;
+        *(void**)(pThis + 0x80) = 0;
+    }
+    for (unsigned short i = 0; *(int*)(pIt + 0xC) != -1; i++)
+    {
+        if (i >= *(unsigned int*)(pThis + 0x88))
+            break;
+        if (sub_82A1C488(pIt) != pFrom)
+        {
+            void* pTo = sub_82A1C488(pIt);
+            if (pTo)
+            {
+                float fDistance = 3.402823466e+38F;
+                if (!sub_82A07990(*(void**)(pThis + 0x78), pFrom, pTo, &fDistance, 1, 0))
+                {
+                    *pDone = true;
+                    return 0;
+                }
+                if (fDistance < *(float*)(pThis + 0x84))
+                {
+                    unsigned char bVisible = 0;
+                    if (!sub_821797B8(*(void**)(pThis + 0x7C), pFrom, pTo, &bVisible, 1, 0))
+                    {
+                        *pDone = true;
+                        return 0;
+                    }
+                    if (bVisible)
+                    {
+                        *(void**)(pThis + 0x80) = pTo;
+                        *(float*)(pThis + 0x84) = fDistance;
+                    }
+                }
+            }
+        }
+        sub_82A1C558(pIt);
+    }
+    if (*(int*)(pIt + 0xC) != -1)
+    {
+        *pDone = false;
+        return 1;
+    }
+    *ppOut = *(void**)(pThis + 0x80);
+    *pDone = true;
+    return 1;
+}
+
+// retail 82A48500: sibling vtable slot 13 (PROVISIONAL name): nearest entity by distance only.
+int kyEntityInfo_Nearest_82A48500(char* pThis, void* pFrom, void** ppOut, bool* pDone)
+{
+    char* pIt = pThis + 0x10;
+    if (*(unsigned char*)(pIt + 0x18))
+    {
+        *(float*)(pThis + 0x80) = 3.402823466e+38F;
+        *(void**)(pThis + 0x7C) = 0;
+    }
+    for (unsigned short i = 0; *(int*)(pIt + 0xC) != -1; i++)
+    {
+        if (i >= *(unsigned int*)(pThis + 0x84))
+            break;
+        if (sub_82A1C488(pIt) != pFrom)
+        {
+            void* pTo = sub_82A1C488(pIt);
+            if (pTo)
+            {
+                float fDistance = 3.402823466e+38F;
+                if (!sub_82A07990(*(void**)(pThis + 0x78), pFrom, pTo, &fDistance, 1, 0))
+                {
+                    *pDone = true;
+                    return 0;
+                }
+                if (fDistance < *(float*)(pThis + 0x80))
+                {
+                    *(float*)(pThis + 0x80) = fDistance;
+                    *(void**)(pThis + 0x7C) = pTo;
+                }
+            }
+        }
+        sub_82A1C558(pIt);
+    }
+    if (*(int*)(pIt + 0xC) != -1)
+    {
+        *pDone = false;
+        return 0;
+    }
+    *ppOut = *(void**)(pThis + 0x7C);
+    *pDone = true;
+    return 1;
+}
+
+// retail 82A487F8: sibling vtable slot 13 (PROVISIONAL name): nearest entity, testing visibility first.
+int kyEntityInfo_NearestVisible_82A487F8(char* pThis, void* pFrom, void** ppOut, bool* pDone)
+{
+    char* pIt = pThis + 0x10;
+    if (*(unsigned char*)(pIt + 0x18))
+    {
+        *(void**)(pThis + 0x80) = 0;
+        *(float*)(pThis + 0x84) = 3.402823466e+38F;
+    }
+    for (unsigned short i = 0; *(int*)(pIt + 0xC) != -1; i++)
+    {
+        if (i >= *(unsigned int*)(pThis + 0x88))
+            break;
+        if (sub_82A1C488(pIt) != pFrom)
+        {
+            void* pTo = sub_82A1C488(pIt);
+            if (pTo)
+            {
+                unsigned char bVisible;
+                float fDistance;
+                if (!sub_821797B8(*(void**)(pThis + 0x7C), pFrom, pTo, &bVisible, 1, 0))
+                {
+                    *pDone = true;
+                    return 0;
+                }
+                if (bVisible)
+                {
+                    if (!sub_82A07990(*(void**)(pThis + 0x78), pFrom, pTo, &fDistance, 1, 0))
+                    {
+                        *pDone = true;
+                        return 0;
+                    }
+                    if (fDistance < *(float*)(pThis + 0x84))
+                    {
+                        *(float*)(pThis + 0x84) = fDistance;
+                        *(void**)(pThis + 0x80) = pTo;
+                    }
+                }
+            }
+        }
+        sub_82A1C558(pIt);
+    }
+    if (*(int*)(pIt + 0xC) != -1)
+    {
+        *pDone = false;
+        return 0;
+    }
+    *ppOut = *(void**)(pThis + 0x80);
+    *pDone = true;
+    return 1;
+}
+
+// retail 82A47A30: vtable 82055510 slot 1 (PROVISIONAL name): resolves the three property objects.
+int kyEntityInfo_Slot1_82A47A30(char* pThis)
+{
+    int nResult = sub_82A1CD08((int)pThis);
+    *(int*)(pThis + 0x78) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A428);
+    *(int*)(pThis + 0x7C) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A314);
+    *(int*)(pThis + 0x80) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2ACC8);
+    if (*(int*)(pThis + 0x78) == 0)
+        nResult = 0;
+    if (*(int*)(pThis + 0x7C) == 0)
+        nResult = 0;
+    if (*(int*)(pThis + 0x80) == 0)
+        nResult = 0;
+    return nResult;
+}
+
+// retail 82A48080: vtable 820555C4 slot 1 (PROVISIONAL name)
+int kyEntityInfo_Slot1_82A48080(char* pThis)
+{
+    int nResult = sub_82A1CD08((int)pThis);
+    *(int*)(pThis + 0x78) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A428);
+    *(int*)(pThis + 0x7C) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A314);
+    *(int*)(pThis + 0x80) = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A200);
+    if (*(int*)(pThis + 0x78) == 0)
+        nResult = 0;
+    if (*(int*)(pThis + 0x7C) == 0)
+        nResult = 0;
+    if (*(int*)(pThis + 0x80) == 0)
+        nResult = 0;
+    return nResult;
+}
+
+// retail 82A470F0: vtable 82055568 slot 2 (PROVISIONAL name): reads one setting node.
+bool kyEntityInfo_Slot2_82A470F0(char* pThis, const void* pNode)
+{
+    if (pNode && sub_82690BC0(pNode) && sub_82690BC0(pNode)[0] == '_')
+        return true;
+    if (_stricmp(sub_82690BC0(pNode), "MaxLoopCount") == 0)
+    {
+        int nValue = atoi(sub_8290FF18(pNode));
+        if (nValue > 0)
+            *(int*)(pThis + 0x88) = nValue;
+        return true;
+    }
+    return sub_82A1C9F0(pThis, pNode);
+}
+
+// retail 82A47AE0: vtable 82055510 slot 2 (PROVISIONAL name): reads one setting node.
+bool kyEntityInfo_Slot2_82A47AE0(char* pThis, const void* pNode)
+{
+    if (pNode && sub_82690BC0(pNode) && sub_82690BC0(pNode)[0] == '_')
+        return true;
+    if (_stricmp(sub_82690BC0(pNode), "MaxLoopCount") == 0)
+    {
+        int nValue = atoi(sub_8290FF18(pNode));
+        if (nValue > 0)
+            *(int*)(pThis + 0x8C) = nValue;
+        return true;
+    }
+    return sub_82A1C9F0(pThis, pNode);
+}
+
+// Body shared by retail 82A47B90 and 82A48130: nearest entity that passes the test at +0x7C, is closer than the
+// best so far and passes the test at +0x80. Returns -1 on a failed query, 0 when unfinished, 1 when done.
+static __forceinline int kyNearestSeen(char* pThis, void* pFrom)
+{
+    char* pIt = pThis + 0x10;
+    if (*(unsigned char*)(pIt + 0x18))
+    {
+        *(float*)(pThis + 0x88) = 3.402823466e+38F;
+        *(void**)(pThis + 0x84) = 0;
+    }
+    for (unsigned short i = 0; *(int*)(pIt + 0xC) != -1; i++)
+    {
+        if (i >= *(unsigned int*)(pThis + 0x8C))
+            break;
+        if (sub_82A1C488(pIt) != pFrom)
+        {
+            void* pTo = sub_82A1C488(pIt);
+            if (pTo)
+            {
+                unsigned char bFirst = 0;
+                if (!sub_821797B8(*(void**)(pThis + 0x7C), pFrom, pTo, &bFirst, 1, 0))
+                    return -1;
+                if (bFirst)
+                {
+                    float fDistance = 3.402823466e+38F;
+                    if (!sub_82A07990(*(void**)(pThis + 0x78), pFrom, pTo, &fDistance, 1, 0))
+                        return -1;
+                    if (fDistance < *(float*)(pThis + 0x88))
+                    {
+                        unsigned char bSecond = 0;
+                        if (!sub_821797B8(*(void**)(pThis + 0x80), pFrom, pTo, &bSecond, 1, 0))
+                            return -1;
+                        if (bSecond)
+                        {
+                            *(void**)(pThis + 0x84) = pTo;
+                            *(float*)(pThis + 0x88) = fDistance;
+                        }
+                    }
+                }
+            }
+        }
+        sub_82A1C558(pIt);
+    }
+    return *(int*)(pIt + 0xC) == -1;
+}
+
+// retail 82A47B90: vtable 82055510 slot 13 (PROVISIONAL name)
+int kyEntityInfo_Slot13_82A47B90(char* pThis, void* pFrom, void** ppOut, bool* pDone)
+{
+    int nState = kyNearestSeen(pThis, pFrom);
+    if (nState < 0)
+    {
+        *pDone = true;
+        return 0;
+    }
+    if (!nState)
+    {
+        *pDone = false;
+        return 0;
+    }
+    *ppOut = *(void**)(pThis + 0x84);
+    *pDone = true;
+    return 1;
+}
+
+// retail 82A48130: vtable 820555C4 slot 13 (PROVISIONAL name): as above, but an unfinished pass returns true.
+int kyEntityInfo_Slot13_82A48130(char* pThis, void* pFrom, void** ppOut, bool* pDone)
+{
+    int nState = kyNearestSeen(pThis, pFrom);
+    if (nState < 0)
+    {
+        *pDone = true;
+        return 0;
+    }
+    if (!nState)
+    {
+        *pDone = false;
+        return 1;
+    }
+    *ppOut = *(void**)(pThis + 0x84);
+    *pDone = true;
+    return 1;
+}
+
+struct sKyEntityNode
+{
+    void*          m_pUnknown00;
+    void*          m_pEntity;
+    void*          m_pUnknown08;
+    sKyEntityNode* m_pNext;
+};
+
+extern int sub_82A473B0(void* pThis, void* pEntity, void** ppOut, int n, int m);
+extern int sub_82A471A0(void* pThis, void* pTarget);
+
+// retail 82A48640: vtable 82055510 slot 11 (PROVISIONAL name): re-runs the entries whose result was pTarget.
+int kyEntityInfo_Slot11_82A48640(char* pThis, void* pTarget)
+{
+    void* pResult = 0;
+    char* pList = *(char**)(*(char**)(pThis + 8) + 8);
+    for (sKyEntityNode* p = *(sKyEntityNode**)(pList + 8); p; p = p->m_pNext)
+    {
+        void* pEntity = p->m_pEntity;
+        if (pEntity && sub_82A473B0(pThis, pEntity, &pResult, 2, 0) && pResult == pTarget)
+        {
+            typedef void (*tInvalidate)(void*, void*);
+            ((tInvalidate)(*(void***)pThis)[0x24 / 4])(pThis, pEntity);
+        }
+    }
+    return sub_82A471A0(pThis, pTarget);
+}
+
+// retail 82A46CC0: vtable 82055510 slot 5 (PROVISIONAL name): refreshes stale entries, at most *pBudget of them.
+bool kyEntityInfo_Slot5_82A46CC0(char* pThis, unsigned int* pBudget)
+{
+    if (*(unsigned char*)(pThis + 0x44))
+        return true;
+    for (sKyEntityNode* p = *(sKyEntityNode**)(*(char**)(pThis + 0x50) + 8); p; p = p->m_pNext)
+    {
+        typedef bool (*tSkip)(void*, void*);
+        void* pListener = p->m_pEntity;
+        if (((tSkip)(*(void***)pListener)[0x18 / 4])(pListener, pThis))
+            return true;
+    }
+    float fNow = sub_82A165E0(*(void**)(pThis + 4), *(void**)(*(char**)(pThis + 4) + 0xA8));
+    sKyEntityNode*& pCursor = *(sKyEntityNode**)(pThis + 0x6C);
+    if (!pCursor)
+        pCursor = *(sKyEntityNode**)(*(char**)(*(char**)(pThis + 8) + 8) + 8);
+    unsigned int nOldest = *(unsigned int*)(*(char**)(pThis + 4) + 0xA4);
+    while (pCursor)
+    {
+        if (*pBudget == 0)
+            return false;
+        --*pBudget;
+        bool bFiltered = false;
+        void* pEntity = pCursor->m_pEntity;
+        for (sKyEntityNode* p = *(sKyEntityNode**)(*(char**)(pThis + 0x50) + 8); p; p = p->m_pNext)
+        {
+            typedef bool (*tFilter)(void*, void*, void*);
+            void* pListener = p->m_pEntity;
+            if (((tFilter)(*(void***)pListener)[0x14 / 4])(pListener, pThis, pEntity))
+            {
+                bFiltered = true;
+                break;
+            }
+        }
+        if (!bFiltered)
+        {
+            char* pBase = *(char**)(*(char**)(*(char**)(pThis + 8) + 8) + 4);
+            unsigned int nIndex = (unsigned int)((char*)pCursor - pBase) / 0x14;
+            void* pStamp = sub_82A1D8C0(*(void**)(pThis + 0x64), nIndex);
+            if ((unsigned int)pStamp >= nOldest
+                || fNow - sub_82A165E0(*(void**)(pThis + 4), pStamp) >= *(float*)(pThis + 0x3C))
+            {
+                unsigned char bOk = 1;
+                typedef void (*tCompute)(void*, unsigned int, unsigned char*);
+                ((tCompute)(*(void***)pThis)[0x30 / 4])(pThis, nIndex, &bOk);
+                if (!bOk)
+                    return false;
+            }
+        }
+        pCursor = pCursor->m_pNext;
+    }
+    pCursor = 0;
+    return true;
+}
+
+extern "C" bool sub_82A45980(void* pThis, void* pArg, int* pFirst, int* pSecond); // todo callee (retail 82A45980)
+extern "C" int sub_82A458D0(void* pThis, int nFirst, int nSecond, void* pArg, void* pOut); // todo callee (retail 82A458D0)
+
+// retail 82A46160 (vtable 8205534C slot 12) - PROVISIONAL name: CDistanceEntityInfo: computes one pair.
+extern "C" int CDistanceEntityInfo_Slot12_82A46160(char* pThis, void* pArg, void* pOut)
+{
+    int nSecond = 0;
+    int nFirst = 0;
+    ++*(int*)(pThis + 0x4C);
+    if (!sub_82A45980(pThis, pArg, &nSecond, &nFirst))
+        return 0;
+    return sub_82A458D0(pThis, nSecond, nFirst, pArg, pOut);
+}
+
+// retail 82A45648 (vtable 8205534C slot 27) - PROVISIONAL name: CDistanceEntityInfo: straight-line distance.
+extern "C" int CDistanceEntityInfo_Slot27_82A45648(void* pThis, const float* pFrom, const float* pTo,
+                                                  float* pDistance, bool* pValid)
+{
+    float x = pTo[12] - pFrom[12];
+    float y = pTo[13] - pFrom[13];
+    float z = pTo[14] - pFrom[14];
+    *pDistance = sqrtf(x * x + y * y + z * z);
+    *pValid = true;
+    return 1;
+}
+
+// retail 82A45880 (vtable 8205534C slot 8) - PROVISIONAL name: CDistanceEntityInfo: size of the pair table.
+extern "C" int CDistanceEntityInfo_Slot8_82A45880(const char* pThis)
+{
+    int nStride = *(const int*)(*(const char**)(*(const char**)(pThis + 8) + 8) + 0x14);
+    int nTotal = 0;
+    for (unsigned int i = 0; i < *(const unsigned int*)(pThis + 0x78); ++i)
+        nTotal += *(const int*)(*(const char**)((*(const char***)(pThis + 0x70))[i] + 8) + 0x14);
+    return nTotal * nStride;
+}
+
+// retail 82A489E8 (vtable 820556CC slot 1) - PROVISIONAL name: CSightEntityInfo: binds its property.
+extern "C" int CSightEntityInfo_Slot1_82A489E8(char* pThis)
+{
+    int nResult = sub_82A1CD08((int)pThis);
+    int nProp = sub_82A16C48(*(int*)(pThis + 8), 0x82D2A200);
+    *(int*)(pThis + 0xD8) = nProp;
+    if (nProp == 0)
+        nResult = 0;
+    return nResult;
+}
+
+extern "C" void sub_82A46540(void* pArray, int nCount, int nValue); // todo callee (retail 82A46540)
+extern "C" void sub_82A1D830(void* pObj, int nCount);               // todo callee (retail 82A1D830)
+
+// retail 82A46848 (vtable 8205534C slot 7) - PROVISIONAL name: CDistanceEntityInfo: sizes the pair table.
+extern "C" int CDistanceEntityInfo_Slot7_82A46848(char* p, int nCount)
+{
+    if (*(unsigned char*)(p + 0x44))
+        return 0;
+    *(int*)(p + 0x68) = 0;
+    for (unsigned int i = 0; i < *(unsigned int*)(p + 0x78); ++i)
+        *(int*)(p + 0x68) += *(int*)((*(char***)(p + 0x70))[i] + 0x20);
+    int nTotal = *(int*)(p + 0x68) * nCount;
+    sub_82A46540(p + 0x54, nTotal, 0);
+    sub_82A1D830(*(void**)(p + 0x64), nTotal);
+    return nTotal;
+}
+
+struct KyRequest82A471A0
+{
+    int m_n00;
+    void* m_pEntity;
+    int m_n08;
+    KyRequest82A471A0* m_pNext;
+};
+
+// retail 82A471A0 (vtable slot 25) - PROVISIONAL name: CNearestReachableVertexEntityInfo: forgets an entity.
+extern "C" void CNearestReachableVertexEntityInfo_Slot25_82A471A0(char* p, void* pEntity)
+{
+    KyRequest82A471A0*& pFirst = *(KyRequest82A471A0**)(p + 0x6C);
+    while (pFirst && pFirst->m_pEntity == pEntity)
+        pFirst = pFirst->m_pNext;
+    KyRequest82A471A0*& pSecond = *(KyRequest82A471A0**)(p + 0x74);
+    while (pSecond && pSecond->m_pEntity == pEntity)
+        pSecond = pSecond->m_pNext;
+    if (*(int*)(p + 0x1C) != -1)
+    {
+        KyRequest82A471A0* pCurrent = *(KyRequest82A471A0**)(p + 0x24);
+        if (pCurrent && pCurrent->m_pEntity == pEntity)
+            sub_82A1C558(p + 0x10);
+    }
 }

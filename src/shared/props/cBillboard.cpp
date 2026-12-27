@@ -87,8 +87,8 @@ extern unsigned int g_nMsg830CAE70; // retail 830CAE70 (message id; counterpart 
 extern bool g_b82DE3F55;
 extern float g_f82BA8468;
 extern float g_f82DE3F64;
-extern std::string sub_8251F198();                     // retail 8251F198 (builds the billboard label text)
-extern void sub_8251FBD8(char* pDst, const std::string& sText); // retail 8251FBD8
+extern std::wstring sub_8251F198();                     // retail 8251F198 (builds the billboard label text)
+extern void sub_8251FBD8(char* pDst, const std::wstring& sText); // retail 8251FBD8
 
 extern char Vtbl_820BF578[]; extern char Vtbl_820BF9E8[]; extern char Vtbl_820BFA00[]; extern char Vtbl_820BFA18[];
 extern char Vtbl_820BFA20[]; extern char Vtbl_820BFA38[]; extern char Vtbl_820BFA44[]; extern char Vtbl_820BFA78[];
@@ -145,7 +145,7 @@ void sub_8251F5C0(void* pThisV, const unsigned int* pMsg)
                 g_b82DE3F56 = true;
                 g_fBillboard_82DE3F74 = 0.0f;
                 g_pUnknown82DE3F5C = reinterpret_cast<cBillboard*>(pBase);
-                std::string sText = sub_8251F198();
+                std::wstring sText = sub_8251F198();
                 sub_8251FBD8(g_pBillboardBegin, sText);
             }
         }
@@ -206,7 +206,7 @@ void sub_8251F7D8(void* pThis)
     case 2:
         if (*(float*)(pCur + 0x24) + *(float*)(pCur + 0x1C) < fZero)
         {
-            std::string sText = sub_8251F198();
+            std::wstring sText = sub_8251F198();
             if (sText.size() == 0)
             {
                 nState = 3;
@@ -375,4 +375,29 @@ void* cBillboard_Slot0_8252DDC0(char* pThis, unsigned nFlags)
 void* cBillboard_Slot0_8252DF70(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_8251F450(pThis - 0x18, nFlags);
+}
+
+extern "C" long XuiMeasureText(void* hFont, const wchar_t* pText, int nChars, unsigned long nStyle, unsigned long nFlags, float* pRect);
+extern void* g_hBillboardFont_82DE3F80; // retail 82DE3F80
+
+// retail 8251FBD8: stores the label text in pDst (+0) with its scroll start (+0x1C), position (+0x20), width (+0x24)
+// and line height (+0x28); the byte at +0x2C marks it ready.
+void sub_8251FBD8(char* pDst, const std::wstring& sText)
+{
+    cBillboard_EnsureFont_8251F770();
+    pDst[0x2C] = 0;
+    float aRect[4] = { 0.0f, 0.0f, 512.0f, 256.0f };
+    XuiMeasureText(g_hBillboardFont_82DE3F80, L" ", 1, 0, 0, aRect);
+    float fHeight = aRect[3] - aRect[1];
+    aRect[0] = 0.0f;
+    aRect[1] = 0.0f;
+    aRect[2] = 10000.0f;
+    aRect[3] = 256.0f;
+    XuiMeasureText(g_hBillboardFont_82DE3F80, sText.c_str(), -1, 0, 0, aRect);
+    reinterpret_cast<std::wstring*>(pDst)->assign(sText, 0, std::wstring::npos);
+    *(float*)(pDst + 0x24) = aRect[2] - aRect[0];
+    *(float*)(pDst + 0x28) = fHeight;
+    *(float*)(pDst + 0x1C) = 512.0f;
+    pDst[0x2C] = 1;
+    *(float*)(pDst + 0x20) = (64.0f - fHeight) + 40.0f;
 }

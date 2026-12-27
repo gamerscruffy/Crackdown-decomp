@@ -402,3 +402,24 @@ void* cAIEventManager::RetStaticData_821E38A8() const
 {
     return g_Data_82DF58CC;
 }
+
+// retail 821E6888: vtable 82080D98 slot 3 (PROVISIONAL name): state checksum into the running double sum at +0x38, step count at +0x4A.
+void cAIEventManager_Slot3_821E6888(char* pThis)
+{
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+    for (int i = 0; i < 3; ++i)
+    {
+        *pCount = *pCount + 1;
+        *pSum = (double)(__int64)*(unsigned char*)(pThis + 0x21F4 + i) + *pSum;
+    }
+    if (*(unsigned char*)(pThis + 0x21F4))
+    {
+        *pCount = *pCount + 1;
+        *pSum = (double)(__int64)*(int*)(*(char**)(pThis + 0x21F0) + 0x28) + *pSum;
+    }
+    *pCount = *pCount + 1;
+    *pSum = (double)(__int64)*(unsigned*)(pThis + 0xA0) + *pSum;
+    *pCount = *pCount + 1;
+    *pSum = *(float*)(pThis + 0x21F8) + *pSum;
+}

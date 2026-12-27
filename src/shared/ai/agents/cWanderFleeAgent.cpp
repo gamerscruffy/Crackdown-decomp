@@ -1,4 +1,5 @@
 // cWanderFleeAgent (evidenced by the RetName string "WanderFleeAgent"; agent base unmodelled)
+#include "fundamental/Memory.h"
 
 // retail 8219ED18 (no .pdata): RetName virtual of cWanderFleeAgent (PROVISIONAL free-function form)
 const char* cWanderFleeAgent_RetName_8219ED18(void* pThis)
@@ -247,5 +248,76 @@ void sub_8219FC10(char* pThis)
             *(int*)(pThis + 0x1C4) = 3;
             sub_8218FC80(g_f8207047C, g_f8207047C, pThis, pThis + 0x1A0, 1, 0, 1);
         }
+    }
+}
+
+extern void sub_82196BF0(void* pThis); // retail 82196BF0
+// retail 8219EE10 (PROVISIONAL name): cWanderFleeAgent scalar deleting destructor
+void* cWanderFleeAgent_DeletingDtor_8219EE10(char* pThis, unsigned nFlags)
+{
+    char* pNode = pThis + 0x170;
+    *(int*)pNode = (int)Vtbl_8207B734;
+    if (*(int*)(pNode + 0xC))
+    {
+        *(int*)(*(char**)(pNode + 8) + 4) = *(int*)(pNode + 4);
+        *(int*)(*(char**)(pNode + 4) + 8) = *(int*)(pNode + 8);
+    }
+    *(int*)pNode = 0x820E5958;
+    sub_82196BF0(pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+extern void cPedestrianWanderAgent_Slot3_82196C88(char* pThis);
+
+// retail 8219EEC0: vtable 8207E230 slot 3 (PROVISIONAL name): pedestrian wander checksum plus the flee members.
+void cWanderFleeAgent_Slot3_8219EEC0(char* pThis)
+{
+    cPedestrianWanderAgent_Slot3_82196C88(pThis);
+    double* pSum = (double*)(pThis + 0x38);
+    unsigned short* pCount = (unsigned short*)(pThis + 0x4A);
+
+    *pSum = (double)(__int64)*(int*)(pThis + 0x198) + *pSum;
+    *pCount = *pCount + 1;
+    for (int i = 0x180; i <= 0x188; i += 4)
+    {
+        *pSum = *(float*)(pThis + i) + *pSum;
+        *pCount = *pCount + 1;
+    }
+
+    char* pTarget = *(char**)(pThis + 0x17C);
+    if (pTarget && pTarget - 0x20)
+    {
+        pTarget = *(char**)(pThis + 0x17C);
+        char* pObj = (pTarget ? pTarget - 0x20 : 0) + 0x18;
+        typedef int (*tId)(void*);
+        int nId = (*(tId**)pObj)[1](pObj);
+        *pCount = *pCount + 1;
+        *pSum = (double)(__int64)nId + *pSum;
+    }
+    else
+    {
+        short* pMissing = (short*)(pThis + 0x48);
+        *pCount = *pCount + 1;
+        *pMissing = *pMissing - 1;
+        *pSum = (double)(__int64)*pMissing + *pSum;
+    }
+
+    double dRest = *(float*)(pThis + 0x1D4) + *(float*)(pThis + 0x1D0);
+    dRest += *(float*)(pThis + 0x1CC);
+    dRest += (double)(__int64)*(int*)(pThis + 0x1C8);
+    dRest += (double)(__int64)*(int*)(pThis + 0x1C4);
+    *pCount = *pCount + 5;
+    *pSum = dRest + *pSum;
+
+    for (int n = 0x1A0; n <= 0x1B8; n += 0xC)
+    {
+        *pCount = *pCount + 1;
+        int nTriple = *(int*)(pThis + n + 8) + *(int*)(pThis + n + 4) + *(int*)(pThis + n);
+        *pSum = (double)(__int64)nTriple + *pSum;
     }
 }

@@ -15,6 +15,7 @@
 extern int Linear_8248A0F8(int p0);  // retail 8248A0F8 (base constructor)
 extern int sub_82711D98(const RWS::CAttributePacket& attr, const char* pName); // retail 82711D98
 extern void sub_82607088(void* pThis); // retail 82607088
+extern int g_nUnknown82DE2708;      // retail 82DE2708
 extern float g_f82C3E590;            // retail 82C3E590
 extern char Vtbl_820A1A4C[], Vtbl_820E5958[], Vtbl_820DB620[], Vtbl_820DB94C[], Vtbl_820DB964[], Vtbl_820DB97C[];
 extern char Vtbl_820DB984[], Vtbl_820DB99C[], Vtbl_820DB9A8[], Vtbl_820DB9C0[];
@@ -595,4 +596,97 @@ void* cStaticEnvironment_Slot0_82609940(char* pThis, unsigned nFlags)
 void* cStaticEnvironment_Slot0_82609968(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82606798(pThis - 0x1A0, nFlags);
+}
+
+extern char** g_pAllocator_82D1AEE8;                                     // retail 82D1AEE8
+extern char* sub_829887F8(void* pMem, float* pAabb, int nFlags);         // retail 829887F8
+extern char Vtbl_820DBD68[];
+
+// retail 82607088 - PROVISIONAL name: creates the phantom (+0x324) spanning the two corners of the INFO block at +0x320
+void sub_82607088(void* pThis)
+{
+    char* p = (char*)pThis;
+    const float* pInfo = *(const float**)(p + 0x320);
+    __declspec(align(16)) float aAabb[8];
+    aAabb[0] = pInfo[0]; aAabb[1] = pInfo[1]; aAabb[2] = pInfo[2]; aAabb[3] = 0.0f;
+    aAabb[4] = pInfo[4]; aAabb[5] = pInfo[5]; aAabb[6] = pInfo[6]; aAabb[7] = 0.0f;
+    char* pMem = (*(char* (**)(char**, int, int))(*g_pAllocator_82D1AEE8 + 0x10))(g_pAllocator_82D1AEE8, 0xA0, 0x2E);
+    *(unsigned short*)(pMem + 4) = 0xA0;
+    char* pPhantom = sub_829887F8(pMem, aAabb, 0x10);
+    *(char**)pPhantom = Vtbl_820DBD68;
+    *(char**)(p + 0x324) = pPhantom;
+}
+
+// retail 82607538 - PROVISIONAL name: resource-listener sub-object at +0x2E0 of cStaticEnvironment (vtable 820DB9A8 slot 4): a
+// resource arrived: refreshes the listener's flags and informs the environment (+0x2E0 below) by type bit.
+void sub_82607538(char* pListener, RWS::CResource* pResource)
+{
+    unsigned char nBit = (unsigned char)GOM::RetResourceTypeBit(pResource);
+    (*(void (**)(void*))(*(char**)pListener + 0x14))(pListener);
+    if (nBit & 0x1E)
+    {
+        void* pEnv = pListener - 0x2E0;
+        (*(void (**)(void*, int))(*(char**)pEnv + 0x78))(pEnv, nBit);
+    }
+    if (nBit & 1)
+    {
+        void* pEnv = pListener - 0x2E0;
+        (*(void (**)(void*))(*(char**)pEnv + 0x1C))(pEnv);
+    }
+    if (nBit & 2)
+    {
+        char* pClump = *(char**)(pListener - 0x170);
+        char* pEntry = pClump + g_nUnknown82DE2708 * 0x340;
+        *(int*)(pEntry + 0x324) = 1;
+        *(unsigned char*)(pEntry + 0x333) = 0;
+        *(unsigned int*)(pClump + 0x6B8) |= 0x20000;
+    }
+}
+
+// retail 82607610 (vtable 820DB9A8 slot 5) - PROVISIONAL name: resets the listener's missing-resource mask (+0x28) and clears the
+// bit of every resource (at +0x30..+0x3C) whose vtable slot 0x0C reports it present.
+void sub_82607610(char* pListener)
+{
+    pListener[0x28] = 0x3F;
+    void* p = *(void**)(pListener + 0x34);
+    if (p != 0 && (*(int (**)(void*))(*(char**)p + 0xC))(p) != 0)
+        pListener[0x28] &= ~2;
+    p = *(void**)(pListener + 0x38);
+    if (p != 0 && (*(int (**)(void*))(*(char**)p + 0xC))(p) != 0)
+        pListener[0x28] &= ~4;
+    p = *(void**)(pListener + 0x3C);
+    if (p != 0 && (*(int (**)(void*))(*(char**)p + 0xC))(p) != 0)
+        pListener[0x28] &= ~8;
+    p = *(void**)(pListener + 0x30);
+    if (p != 0 && (*(int (**)(void*))(*(char**)p + 0xC))(p) != 0)
+        pListener[0x28] &= ~1;
+}
+
+// retail 82607190 (vtable 820DB620 slot 31) - PROVISIONAL name: refreshes the clump's graphics from the mesh resources at +0x314,
+// or removes them when the LOD mask (vslot 0x8C) has none of bits 2/4/8.
+void sub_82607190(char* pThis)
+{
+    unsigned char nMask = (unsigned char)(*(unsigned int (**)(void*))(*(char**)pThis + 0x8C))(pThis);
+    if (!(nMask & 2) && !(nMask & 4) && !(nMask & 8))
+    {
+        pThis[0xBB] &= ~2;
+        void* p = *(void**)(pThis + 0xA0);
+        if (p != 0)
+            (*(void (**)(void*, void*))(*(char**)p + 0x80))(p, pThis);
+        (*reinterpret_cast<GameRenderer::cLODClump**>(pThis + 0x170))->RemoveGraphics();
+        return;
+    }
+    Renderer::RuffianMesh* apMeshes[4] = { 0, 0, 0, 0 };
+    for (int i = 0; i < 3; i++)
+    {
+        unsigned int nResource = *(unsigned int*)(pThis + 0x314 + i * 4);
+        void* pMesh = 0;
+        if (nResource != 0)
+        {
+            void* p = (void*)(nResource & ~1u);
+            pMesh = (*(void* (**)(void*))(*(char**)p + 0x28))(p);
+        }
+        apMeshes[i] = (Renderer::RuffianMesh*)pMesh;
+    }
+    (*reinterpret_cast<GameRenderer::cLODClump**>(pThis + 0x170))->RefreshGraphics(apMeshes);
 }

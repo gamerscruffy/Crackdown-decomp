@@ -161,3 +161,34 @@ void cRollIt_Slot0_82390CA0(char* pThis, unsigned nFlags)
 {
     sub_8238E928(pThis - 0x40, nFlags);
 }
+
+extern int g_831A4680; // retail 831A4680 (message id)
+
+// PROVISIONAL view of the value returned by the interface at +0x20 of the objects held at +0x2AC/+0x2B0 (vtable slot 3).
+struct sRollItTemp
+{
+    int m_Unknown[4];
+};
+struct sRollItInterface
+{
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual sRollItTemp Slot3();
+};
+
+// retail 8238ED78 (vtable 820A0E14 slot 5)
+void cRollIt::HandleEvents(RWS::CMsg& msg)
+{
+    cGameManager::HandleEvents(msg);
+    if (*(int*)&msg == g_831A4680)
+    {
+        char* pThis = (char*)this;
+        unsigned int nFirst = *(unsigned int*)(pThis + 0x2AC);
+        if (nFirst != 0)
+            ((sRollItInterface*)(nFirst + 0x20))->Slot3();
+        unsigned int nSecond = *(unsigned int*)(pThis + 0x2B0);
+        if (nSecond != 0)
+            ((sRollItInterface*)(nSecond + 0x20))->Slot3();
+    }
+}

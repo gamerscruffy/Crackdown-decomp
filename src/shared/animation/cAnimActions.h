@@ -314,6 +314,8 @@ public:
     void Play4IdsScaled(int nUnknownA, void* pTarget, float fRate, int nIdA, int nIdB, int nIdC, int nIdD,
                         unsigned char nVariant); // retail 8221AF20 (PROVISIONAL)
     bool Query8221ADC8(int nId);                // retail 8221ADC8
+    // retail 8221B9C8 PROVISIONAL name: angle of pVec (flattened) and the ids that match it
+    float Unknown8221B9C8(const float* pVec, float fMinLength, int nId0, int nId1, int nId2, int nId3, int* pId, int* pOutB);
     float Query8221A848(int nUnknownA);         // retail 8221A848
     float Query8221AEA8(int nId);                // retail 8221AEA8
     void Apply8221AD48(int nId, float fValue);  // retail 8221AD48

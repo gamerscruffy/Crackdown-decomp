@@ -1,4 +1,5 @@
 // PROVISIONAL class name (see cBulletSoundEvent.h). Vtable 8209B77C.
+#include <math.h>
 #include "ai/aieventmanager/cBulletSoundEvent.h"
 #include "ai/cAiPlayer.h"
 #include "character/cCharacterInterface.h"
@@ -72,4 +73,26 @@ bool cBulletSoundEvent::CanHearThisSound(cCharacterEntityIF* pListener)
         fVolume = 0.0f;
     }
     return fDistance <= fVolume * fRange;
+}
+
+// retail 82140ED0 - PROVISIONAL name: distance from pPoint to the segment pStart..pEnd
+float sub_82140ED0(const Fun_Runtime::Vec3* pPoint, const void* pStart, const void* pEnd)
+{
+    const float* p = (const float*)pPoint;
+    const float* a = (const float*)pStart;
+    const float* b = (const float*)pEnd;
+    float wx = p[0] - a[0], wy = p[1] - a[1], wz = p[2] - a[2];
+    float vx = b[0] - a[0], vy = b[1] - a[1], vz = b[2] - a[2];
+    float c1 = wx * vx + wy * vy + wz * vz;
+    if (c1 <= 0.0f)
+        return sqrtf(wx * wx + wy * wy + wz * wz);
+    float c2 = vx * vx + vy * vy + vz * vz;
+    if (c2 <= c1)
+    {
+        float dx = p[0] - b[0], dy = p[1] - b[1], dz = p[2] - b[2];
+        return sqrtf(dx * dx + dy * dy + dz * dz);
+    }
+    float t = c1 / c2;
+    float dx = p[0] - (a[0] + vx * t), dy = p[1] - (a[1] + vy * t), dz = p[2] - (a[2] + vz * t);
+    return sqrtf(dx * dx + dy * dy + dz * dz);
 }

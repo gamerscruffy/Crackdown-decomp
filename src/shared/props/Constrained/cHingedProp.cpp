@@ -8,6 +8,7 @@
 #include "script/exposure/cFunctorFactory.h"
 #include "script/ExposedStandIns.h"
 #include "fundamental/FunctorFactories.h"
+#include <new>
 
 class cScriptTypeRegistration;
 class cHingedProp
@@ -57,6 +58,7 @@ class cPivotBasedProp
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82522B40
+    cPivotBasedProp(); // (defined in cPivotBasedProp.cpp)
 };
 
 // retail 82B2F7C0: cHingedProp inherits cPivotBasedProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -681,4 +683,56 @@ bool cHingedProp_IsA_8252DE28(char* pThis, const Fun_Runtime::cClass& testClass)
 const Fun_Runtime::cClass& cHingedProp_RetClass_8252DF60(char* pThis)
 {
     return reinterpret_cast<const cHingedProp*>(pThis - 0x16C)->cHingedProp::RetClass();
+}
+
+extern char Vtbl_820BFFB8[];
+extern char Vtbl_820C048C[];
+extern char Vtbl_820C04A4[];
+extern char Vtbl_820C04BC[];
+extern char Vtbl_820C04C4[];
+extern char Vtbl_820C04DC[];
+extern char Vtbl_820C04E8[];
+extern char Vtbl_820C051C[];
+extern char Vtbl_820C35FC[];
+extern char Vtbl_820C5FFC[];
+extern char Vtbl_820BE9DC[];
+extern __int64 g_aZero_8306F480[2]; // retail 8306F480
+
+// retail 825208F8 - PROVISIONAL name: constructs the prototype-spawned hinged prop in place (size 0x8F0)
+cNonGameBase* sub_825208F8(void* pMem, GOM::cObjectPrototype* pProto)
+{
+    char* p = (char*)pMem;
+    new (pMem) cPivotBasedProp();
+    *(char**)(p + 0x18) = Vtbl_820C048C;
+    *(char**)(p + 0x314) = Vtbl_820C051C;
+    *(char**)(p + 0x0) = Vtbl_820BFFB8;
+    *(char**)(p + 0x20) = Vtbl_820C04A4;
+    *(char**)(p + 0x34) = Vtbl_820C04BC;
+    *(char**)(p + 0x40) = Vtbl_820C04C4;
+    *(char**)(p + 0x1A0) = Vtbl_820C04DC;
+    *(char**)(p + 0x2D0) = Vtbl_820C04E8;
+    *(char**)(p + 0x480) = Vtbl_820C35FC;
+    *(char**)(p + 0x484) = Vtbl_820C5FFC;
+    *(char**)(p + 0x48C) = Vtbl_820BE9DC;
+    float* m = (float*)(p + 0x880);
+    float fOne = 1.0f, fZero = 0.0f;
+    m[0] = fOne;  m[1] = fZero; m[2] = fZero;
+    m[4] = fZero; m[5] = fOne;  m[6] = fZero;
+    m[8] = fZero; m[9] = fZero; m[10] = fOne;
+    m[12] = fZero; m[13] = fZero; m[14] = fZero;
+    *(float*)(p + 0x8C0) = fZero;
+    *(float*)(p + 0x8C4) = fZero;
+    *(float*)(p + 0x8C8) = fZero;
+    *(char*)(p + 0x8D0) = 0;
+    *(int*)(p + 0x8D4) = 0;
+    *(int*)(p + 0x8D8) = 0;
+    *(int*)(p + 0x8DC) = 0;
+    *(char*)(p + 0x8E0) = 0;
+    m[0] = fOne;  m[1] = fZero; m[2] = fZero;
+    m[4] = fZero; m[5] = fOne;  m[6] = fZero;
+    m[8] = fZero; m[9] = fZero; m[10] = fOne;
+    m[12] = fZero; m[13] = fZero; m[14] = fZero;
+    ((__int64*)(p + 0x8C0))[0] = g_aZero_8306F480[0];
+    ((__int64*)(p + 0x8C0))[1] = g_aZero_8306F480[1];
+    return (cNonGameBase*)pMem;
 }

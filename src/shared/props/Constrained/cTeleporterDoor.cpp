@@ -7,6 +7,13 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "gameobjectmanager/cProtoRegistrar.h"
+#include "player/cPlayer.h"
+
+class cProp
+{
+public:
+    void TickUpdate(float fDeltaTime); // retail 825184E8 PROVISIONAL name
+};
 
 class cTeleporterDoor
 {
@@ -17,6 +24,7 @@ public:
     // retail 82533898. Builds the class descriptor on first use: class ID 4130, size 0x930.
     static Fun_Runtime::cClass* StaticCreateClass();
     const char* RetName() const; // retail 825337B8 (non-virtual here)
+    void TickUpdate(float fDeltaTime); // retail 82533A48 (vtable 820C5418 slot 22)
     static cNonGameBase* SpawnFromPrototype(GOM::cObjectPrototype* pProto, void* pMem); // retail 825337C8 (no .pdata)
 };
 
@@ -40,6 +48,8 @@ class cPrismaticProp
 {
 public:
     static Fun_Runtime::cClass* StaticCreateClass(); // retail 82523610
+    void SlideToMax(); // retail 82524490
+    void SlideToMin(); // retail 82524528
 };
 
 // retail 82B33EF0: cTeleporterDoor inherits cPrismaticProp (registrar name PROVISIONAL; cInheritanceRegistrar inlined).
@@ -256,4 +266,95 @@ void* cTeleporterDoor_Slot0_82533DD0(char* pThis, unsigned nFlags)
 void* cTeleporterDoor_Slot0_82533DD8(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82533940(pThis - 0x18, nFlags);
+}
+
+extern bool sub_82533C10(char* p);                                   // retail 82533C10, declared only
+extern void* XUIFE_SingletonInstance_8232EAB8();                     // retail 8232EAB8
+extern void* XUIFE_SingletonInstance_8232ED50();                     // retail 8232ED50
+extern char* XUIFE_SingletonInstance_823508F8();                     // retail 823508F8
+extern void XUIFE_S_cScreenManager_Navigate_82628918(char* pThis, int nScreen, int a, int bFlag, char* pReq);
+extern char* g_pUnknown82DE27E4;                                     // retail 82DE27E4
+
+// retail 82533A48: door state machine at +0x91C (0 idle, 1 re-arming, 2 opening, 3 teleport pending, 4 closing);
+// does nothing while the game state at +0x304 is 3 or 4.
+void cTeleporterDoor::TickUpdate(float fDeltaTime)
+{
+    char* p = (char*)this;
+    reinterpret_cast<cProp*>(this)->TickUpdate(fDeltaTime);
+    void** pFx = *(void***)(p + 0x840);
+    if (pFx != 0)
+        ((void (*)(void*, void*))(*(void***)pFx)[2])(pFx, p + 0x840);
+    int nGameState = *(int*)(g_pUnknown82DE27E4 + 0x304);
+    if (nGameState >= 3 && nGameState <= 4)
+        return;
+    switch (*(unsigned*)(p + 0x91C))
+    {
+    case 0:
+        if (sub_82533C10(p))
+        {
+            *(char*)(p + 0x918) = 1;
+            *(int*)(p + 0x91C) = 2;
+            reinterpret_cast<cPrismaticProp*>(this)->SlideToMax();
+        }
+        break;
+    case 1:
+        if (!sub_82533C10(p))
+            *(int*)(p + 0x91C) = 0;
+        *(char*)(p + 0x918) = 0;
+        break;
+    case 2:
+        if (((bool (*)(void*))(*(void***)p)[0x4CC / 4])(p))
+        {
+            *(int*)(p + 0x91C) = 3;
+            if (*(char**)(p + 0x920) == g_pUnknown82DE3F3C)
+            {
+                XUIFE_SingletonInstance_8232EAB8();
+                *(int*)((char*)XUIFE_SingletonInstance_8232ED50() + 0x10) = 2;
+                XUIFE_S_cScreenManager_Navigate_82628918(XUIFE_SingletonInstance_823508F8(), 0x50, 0, 0, 0);
+            }
+        }
+        break;
+    case 3:
+        reinterpret_cast<cPrismaticProp*>(this)->SlideToMin();
+        *(int*)(p + 0x91C) = 4;
+        break;
+    case 4:
+        if (((bool (*)(void*))(*(void***)p)[0x4C8 / 4])(p))
+            *(int*)(p + 0x91C) = 1;
+        break;
+    }
+}
+
+// retail 82533C10 - PROVISIONAL name: stores (at +0x920) the first player within 1.0 of the door, height weighted by 0.01
+bool sub_82533C10(char* p)
+{
+    for (int i = 0; i < 2; ++i)
+    {
+        cPlayer* pPlayer;
+        if (i == 0)
+            pPlayer = cPlayer::RetFirstPlayer();
+        else if (i == 1)
+            pPlayer = cPlayer::RetSecondPlayer();
+        else
+            continue;
+        if (pPlayer)
+        {
+            __declspec(align(16)) float vPlayer[4];
+            __declspec(align(16)) float vDoor[4];
+            __declspec(align(16)) float vDelta[4];
+            char* pObj = (char*)pPlayer + 0x20;
+            (*(void (**)(float*, char*))(*(char**)pObj + 0xC))(vPlayer, pObj);
+            char* pDoorObj = p + 0x20;
+            (*(void (**)(float*, char*))(*(char**)pDoorObj + 0xC))(vDoor, pDoorObj);
+            vDelta[0] = vPlayer[0] - vDoor[0];
+            vDelta[1] = (vPlayer[1] - vDoor[1]) * 0.01f;
+            vDelta[2] = vPlayer[2] - vDoor[2];
+            if (vDelta[0] * vDelta[0] + vDelta[1] * vDelta[1] + vDelta[2] * vDelta[2] < 1.0f)
+            {
+                *(cPlayer**)(p + 0x920) = pPlayer;
+                return true;
+            }
+        }
+    }
+    return false;
 }
