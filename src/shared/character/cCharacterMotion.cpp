@@ -57,3 +57,316 @@ const Fun_Runtime::cClass& cCharacterMotion_RetClass_82317370(char* pThis)
 {
     return reinterpret_cast<const cCharacterMotion*>(pThis - 0x16C)->cCharacterMotion::RetClass();
 }
+
+// ---------------------------------------------------------------------------
+// Constructor and helpers (raw-offset style; the base chain beyond cDynamicBody is unmodelled).
+// Owner evidence: cCharacterMotion::StaticCreateClass is retail 822B79A8 (class size 0x1080), and this constructor at 822B7A50
+// installs vtable 8208ABE0, which cCwCharacter's base destructor (822B8B58) also uses.
+// ---------------------------------------------------------------------------
+extern void* cDynamicBody_Ctor_82484A48(void* pThis, void* pProto);
+extern char* cCharacterController_Ctor_822A7398(char* p);
+extern void* sub_8294E030(void* pDst, int nVal, int nSize); // retail 8294E030 (memset)
+extern char Vtbl_8208ABE0[]; extern char Vtbl_8208B060[]; extern char Vtbl_8208B078[]; extern char Vtbl_8208B090[];
+extern char Vtbl_8208B098[]; extern char Vtbl_8208B0B0[]; extern char Vtbl_8208B0BC[]; extern char Vtbl_8208B0F0[];
+extern char Vtbl_820E5958[];
+extern float g_f820ED650;       // retail 820ED650
+extern float g_f820722DC;       // retail 820722DC (0.0f)
+extern float g_af820722CC[];    // retail 820722CC (+0 = 1.0f)
+extern float g_Vec8306F480[4];  // retail 8306F480
+
+static void cCharacterMotion_SetIdentity(float* m)
+{
+    float fOne = g_af820722CC[0];
+    float fZero = g_f820722DC;
+    m[0] = fOne;  m[1] = fZero; m[2] = fZero;
+    m[4] = fZero; m[5] = fOne;  m[6] = fZero;
+    m[8] = fZero; m[9] = fZero; m[10] = fOne;
+    m[12] = fZero; m[13] = fZero; m[14] = fZero;
+}
+
+// retail 822B7A50 (PROVISIONAL name): cCharacterMotion constructor.
+char* cCharacterMotion_Ctor_822B7A50(char* p, void* pProto)
+{
+    cDynamicBody_Ctor_82484A48(p, pProto);
+    *(char**)(p + 0x2D0) = Vtbl_8208B0BC;
+    *(char**)(p + 0x314) = Vtbl_8208B0F0;
+    *(char**)(p + 0x00) = Vtbl_8208ABE0;
+    *(char**)(p + 0x18) = Vtbl_8208B060;
+    *(char**)(p + 0x20) = Vtbl_8208B078;
+    *(char**)(p + 0x34) = Vtbl_8208B090;
+    *(char**)(p + 0x40) = Vtbl_8208B098;
+    *(char**)(p + 0x1A0) = Vtbl_8208B0B0;
+    float fZeroC = g_f820ED650;
+    float* pV = (float*)(p + 0x480);
+    pV[0] = fZeroC; pV[1] = fZeroC; pV[2] = fZeroC; pV[3] = fZeroC;
+    sub_8294E030(pV, 0xFF, 0x10); // ORIGINAL BUG: the four stores above are dead, the memset overwrites them
+    float fZero = g_f820722DC;
+    cCharacterMotion_SetIdentity((float*)(p + 0x490));
+    char* q = p + 0x4E0;
+    *(char**)(q + 0x00) = Vtbl_820E5958;
+    *(int*)(q + 0x10) = 0;
+    *(short*)(q + 0x14) = 0;
+    *(short*)(q + 0x16) = 0;
+    *(char*)(q + 0x18) = 0;
+    *(char*)(q + 0x19) = 0;
+    *(char*)(q + 0x1A) = 0;
+    *(char*)(q + 0x1B) = 0;
+    *(int*)(q + 0x1C) = 0;
+    *(short*)(q + 0x20) = 0;
+    *(short*)(q + 0x22) = 0;
+    *(char*)(q + 0x24) = 0;
+    *(char*)(q + 0x25) = 0;
+    *(char*)(q + 0x26) = 0;
+    *(char*)(q + 0x27) = 0;
+    *(float*)(q + 0x30) = fZero; *(float*)(q + 0x34) = fZero; *(float*)(q + 0x38) = fZero;
+    *(float*)(q + 0x40) = fZero; *(float*)(q + 0x44) = fZero; *(float*)(q + 0x48) = fZero;
+    memcpy(q + 0x30, g_Vec8306F480, 16);
+    memcpy(q + 0x40, g_Vec8306F480, 16);
+    *(float*)(q + 0x50) = fZero;
+    *(int*)(q + 0x58) = 0;
+    *(float*)(q + 0x54) = fZero;
+    *(unsigned char*)(q + 0x5C) = (unsigned char)((*(unsigned char*)(q + 0x5C) & 7) | 0x70);
+    cCharacterController_Ctor_822A7398(p + 0x540);
+    for (int i = 0; i < 13; i++)
+        cCharacterMotion_SetIdentity((float*)(p + 0x940 + i * 0x40));
+    for (int i = 0; i < 13; i++)
+        cCharacterMotion_SetIdentity((float*)(p + 0xC80 + i * 0x40));
+    cCharacterMotion_SetIdentity((float*)(p + 0xFC0));
+    cCharacterMotion_SetIdentity((float*)(p + 0x1000));
+    *(float*)(p + 0x1060) = fZero;
+    *(float*)(p + 0x1064) = fZero;
+    *(float*)(p + 0x1068) = fZero;
+    *(int*)(p + 0x1070) = 0;
+    *(short*)(p + 0x1074) = 0;
+    *(short*)(p + 0x1076) = 0;
+    *(float*)(p + 0x1050) = fZero;
+    *(int*)(p + 0x934) = 0;
+    *(int*)(p + 0x4D0) = 0;
+    *(int*)(p + 0x4D4) = 0;
+    *(int*)(p + 0x4D8) = 0;
+    *(char*)(p + 0x107F) = 1;
+    memcpy(p + 0x1060, g_Vec8306F480, 16);
+    return p;
+}
+
+// retail 822BB4A8 (PROVISIONAL name): resets the vec4 at +0x750 unless the linked +0x934 record has +0x524 set and +0x525 clear.
+void cCharacterMotion_ResetVec_822BB4A8(char* p)
+{
+    char* pRec = *(char**)(p + 0x934);
+    if (pRec != 0) {
+        bool bSkip = (*(unsigned char*)(pRec + 0x524) != 0) && (*(unsigned char*)(pRec + 0x525) == 0);
+        if (bSkip)
+            return;
+    }
+    memcpy(p + 0x750, g_Vec8306F480, 16);
+}
+
+// retail 822BB4F8 (PROVISIONAL name): returns the vec4 at +0x750, or the shared default vec4 when the linked record (+0x934) has
+// +0x524 set and +0x525 clear.
+float* cCharacterMotion_GetVec_822BB4F8(char* p)
+{
+    char* pRec = *(char**)(p + 0x934);
+    if (pRec != 0) {
+        bool bDefault = (*(unsigned char*)(pRec + 0x524) != 0) && (*(unsigned char*)(pRec + 0x525) == 0);
+        if (bDefault)
+            return g_Vec8306F480;
+    }
+    return (float*)(p + 0x750);
+}
+
+extern int sub_822B3530(char* p, float* pPos, float f1, float f2, int nA, int nB); // retail 822B3530 (cCharacterController)
+
+// retail 822BB838 (PROVISIONAL name): forwards a position (w = 0) to the embedded controller at +0x540; the trailing arguments are
+// passed through from the caller's registers (f1, f2, r5, r6).
+int cCharacterMotion_ForwardPos_822BB838(char* p, float* pPos, float f1, float f2, int nA, int nB)
+{
+    float aPos[4];
+    aPos[0] = pPos[0];
+    aPos[1] = pPos[1];
+    aPos[2] = pPos[2];
+    aPos[3] = g_f820722DC;
+    return sub_822B3530(p + 0x540, aPos, f1, f2, nA, nB);
+}
+
+extern void sub_823178D0(void* pBody, const void* pArg); // retail 823178D0
+
+// retail 822BB3E0 (PROVISIONAL name): when the linked record (+0x934) has +0x524 set and +0x525 clear, forwards the position (w = 0)
+// to sub_823178D0 with the object referenced by the record's +0x18 link (null when absent).
+void cCharacterMotion_ForwardLinked_822BB3E0(char* p, float* pPos)
+{
+    char* pRec = *(char**)(p + 0x934);
+    if (pRec == 0)
+        return;
+    if (!(*(unsigned char*)(pRec + 0x524) != 0 && *(unsigned char*)(pRec + 0x525) == 0))
+        return;
+    float aPos[4];
+    aPos[0] = pPos[0];
+    aPos[1] = pPos[1];
+    aPos[3] = g_f820722DC;
+    aPos[2] = pPos[2];
+    char* pLink = *(char**)(pRec + 0x18);
+    void* pBody = 0;
+    if (pLink != 0)
+        pBody = **(void***)(pLink + 0x8);
+    sub_823178D0(pBody, aPos);
+}
+
+extern void sub_822ABC30(char* p, float* pV); // retail 822ABC30 (cCharacterController)
+
+// retail 822BB180 (PROVISIONAL name): sets the position (+0x140) of the matrix at +0x110, repositions the embedded controller at
+// +0x540, and mirrors the matrix into the two copies at +0xFC0 and +0x1000.
+void cCharacterMotion_SetPosition_822BB180(char* p, float* pPos)
+{
+    char* pM = p + 0x110;
+    *(float*)(pM + 0x30) = pPos[0];
+    *(float*)(pM + 0x34) = pPos[1];
+    *(float*)(pM + 0x38) = pPos[2];
+    sub_822ABC30(p + 0x540, pPos);
+    memcpy(p + 0xFC0, pM, 0x40);
+    memcpy(p + 0x1000, pM, 0x40);
+}
+
+extern float g_f820ED7F4; // retail 820ED7F4
+
+// retail 822BB578 (PROVISIONAL name): distance from pPos to the nearest object in the linked record's list; 0.0f when there is no
+// active record or no list.
+float cCharacterMotion_NearestDist_822BB578(char* p, float* pPos)
+{
+    char* pRec = *(char**)(p + 0x934);
+    if (pRec == 0 || *(unsigned char*)(pRec + 0x524) == 0)
+        return g_f820722DC;
+    char* pInfo = *(char**)pRec;
+    char* pList = *(char**)(pInfo + 0x18);
+    if (pList == 0)
+        return g_f820722DC;
+    float fBest = g_f820ED7F4;
+    int nCount = *(int*)(*(char**)(pList + 0x20) + 0xC);
+    if (nCount > 0) {
+        char** pArr = *(char***)(pList + 0x8);
+        for (int i = 0; i < nCount; i++) {
+            char* pPos2 = *(char**)(pArr[i] + 0x50);
+            float dx = pPos[0] - *(float*)(pPos2 + 0x40);
+            float dy = pPos[1] - *(float*)(pPos2 + 0x44);
+            float dz = pPos[2] - *(float*)(pPos2 + 0x48);
+            float fDist = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (fDist < fBest)
+                fBest = fDist;
+        }
+    }
+    return fBest;
+}
+
+extern bool sub_822B2FF0(char* p, float* pFrom, float* pTo, char* pOut, char* pOut2); // retail 822B2FF0 (cCharacterController)
+
+// retail 822BB668 (PROVISIONAL name): when bit 6 of +0x929 is set, runs the controller's segment probe (822B2FF0) from pA to pB
+// (w = 0 on both); the output pointer is passed through from the caller's r6.
+bool cCharacterMotion_ProbeSegment_822BB668(char* p, float* pA, float* pB, char* pOut)
+{
+    if ((*(unsigned char*)(p + 0x929) & 0x40) == 0)
+        return false;
+    float aTo[4];
+    float aFrom[4];
+    aTo[0] = pB[0]; aTo[1] = pB[1]; aTo[2] = pB[2]; aTo[3] = g_f820722DC;
+    aFrom[0] = pA[0]; aFrom[1] = pA[1]; aFrom[2] = pA[2]; aFrom[3] = g_f820722DC;
+    return sub_822B2FF0(p + 0x540, aFrom, aTo, pOut, 0);
+}
+
+extern bool sub_822B3140(char* p, float* pFrom, float* pTo, char* pHitOut, char* pFilter, float* pVecOut); // retail 822B3140
+extern void sub_822B2F58(int nThis, int b, int c, int d, int e, int f); // retail 822B2F58
+
+// retail 822BB748 (PROVISIONAL name): like 822BB668 but with the hit/filter probe (822B3140); without bit 6 of +0x929 it falls
+// back to the shape-cast wrapper 822B2F58 (key 0x217AFF57). The retail code returns whatever r3 holds after that call.
+bool cCharacterMotion_ProbeHit_822BB748(char* p, float* pA, float* pB, char* pHitOut, char* pFilter)
+{
+    if ((*(unsigned char*)(p + 0x929) & 0x40) == 0) {
+        sub_822B2F58((int)(p + 0x540), (int)pA, (int)pB, 0x217AFF57, (int)pHitOut, (int)pFilter);
+        return false;
+    }
+    float aTo[4];
+    float aFrom[4];
+    aTo[0] = pB[0]; aTo[1] = pB[1]; aTo[2] = pB[2]; aTo[3] = g_f820722DC;
+    aFrom[0] = pA[0]; aFrom[1] = pA[1]; aFrom[2] = pA[2]; aFrom[3] = g_f820722DC;
+    return sub_822B3140(p + 0x540, aFrom, aTo, pHitOut, pFilter, 0);
+}
+
+extern int sub_822B3840(char* p, float* pPos, int nArg, int nZero); // retail 822B3840 (cCharacterController, not yet written)
+extern int sub_822B36C0(char* p, float* pPos, int nArg);            // retail 822B36C0 (cCharacterController)
+
+// retail 822BB8B0 (PROVISIONAL name): forwards pPos (w = 0) to the controller's 822B3840 when bit 6 of +0x929 is set, otherwise to
+// 822B36C0; nArg is passed through from the caller's r5.
+int cCharacterMotion_ForwardProbe_822BB8B0(char* p, float* pPos, int nArg)
+{
+    float aPos[4];
+    aPos[0] = pPos[0];
+    aPos[1] = pPos[1];
+    aPos[2] = pPos[2];
+    aPos[3] = g_f820722DC;
+    if ((*(unsigned char*)(p + 0x929) & 0x40) != 0)
+        return sub_822B3840(p + 0x540, aPos, nArg, 0);
+    return sub_822B36C0(p + 0x540, aPos, nArg);
+}
+
+extern char g_Obj82BA23F0[]; // retail 82BA23F0
+
+// retail 822BB990 (PROVISIONAL name): writes an axis-aligned box (min, max; w = 0) around the default vec4, grown by virtual +0x19C
+// (radius), into pOut/pOut+0x10; with bit 6 of +0x929 set it instead asks the object linked at +0x7D8 (+0x14) through its vtable.
+void cCharacterMotion_GetBounds_822BB990(char* p, float* pOut, int nArg)
+{
+    if ((*(unsigned char*)(p + 0x929) & 0x40) != 0) {
+        char* pLink = *(char**)(p + 0x7D8);
+        char* pSlot = (pLink != 0) ? pLink + 0x14 : 0;
+        // ORIGINAL BUG: pSlot is dereferenced even when the +0x7D8 link is null
+        char* pObj = *(char**)pSlot;
+        ((void (*)(char*, char*, int, float*, float))(*(void***)pObj)[3])(pObj, g_Obj82BA23F0, nArg, pOut, g_f820722DC);
+        return;
+    }
+    float fX = g_Vec8306F480[0];
+    float fY = g_Vec8306F480[1];
+    float fZ = g_Vec8306F480[2];
+    float fR = ((float (*)(char*))(*(void***)p)[0x19C / 4])(p);
+    float aMin[4];
+    float aMax[4];
+    aMin[0] = fX - fR; aMin[1] = fY - fR; aMin[2] = fZ - fR; aMin[3] = g_f820722DC;
+    aMax[0] = fX + fR; aMax[1] = fY + fR; aMax[2] = fZ + fR; aMax[3] = g_f820722DC;
+    memcpy(pOut, aMin, 16);
+    memcpy(pOut + 4, aMax, 16);
+}
+
+extern void sub_822DE1D8(void* pObj, float* pOutA, float* pOutB); // retail 822DE1D8
+
+// retail 822BBAA0 (PROVISIONAL name): world-space bounds box at pOut/pOut+0x10 (w = 0): x/z from the position at +0x140 grown by
+// virtual +0x19C (radius), y range from 822DE1D8 on the object returned by virtual +0x444. With bit 6 of +0x929 set it asks the
+// object linked at +0x7D8 (+0x14) through its vtable instead (nArg passed through from r5).
+void cCharacterMotion_GetWorldBounds_822BBAA0(char* p, float* pOut, int nArg)
+{
+    if ((*(unsigned char*)(p + 0x929) & 0x40) != 0) {
+        char* pLink = *(char**)(p + 0x7D8);
+        char* pSlot = (pLink != 0) ? pLink + 0x14 : 0;
+        // ORIGINAL BUG: pSlot is dereferenced even when the +0x7D8 link is null
+        char* pObj = *(char**)pSlot;
+        ((void (*)(char*, int, int, float*, float))(*(void***)pObj)[3])(pObj, *(int*)(pSlot + 8), nArg, pOut, g_f820722DC);
+        return;
+    }
+    float fPx = *(float*)(p + 0x140);
+    float fPz = *(float*)(p + 0x148);
+    float fR = ((float (*)(char*))(*(void***)p)[0x19C / 4])(p);
+    float fXmin = fPx - fR;
+    float fZmin = fPz - fR;
+    float fXmax = fPx + fR;
+    float fZmax = fPz + fR;
+    float fZero = g_f820722DC;
+    float aA[4];
+    float aB[4];
+    aA[0] = fZero; aA[1] = fZero; aA[2] = fZero;
+    aB[0] = fZero; aB[1] = fZero; aB[2] = fZero;
+    char* pObj = ((char* (*)(char*))(*(void***)p)[0x444 / 4])(p);
+    sub_822DE1D8(pObj, aA, aB);
+    float fY1 = aB[1];
+    float fY2 = aA[1];
+    float fYmin = (fY2 > fY1) ? fY1 : fY2;
+    float fYmax = (fY2 < fY1) ? fY1 : fY2;
+    float aMin[4] = { fXmin, fYmin, fZmin, fZero };
+    float aMax[4] = { fXmax, fYmax, fZmax, fZero };
+    memcpy(pOut, aMin, 16);
+    memcpy(pOut + 4, aMax, 16);
+}

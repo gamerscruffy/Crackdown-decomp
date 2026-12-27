@@ -1371,8 +1371,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 - 82299808: eCharacterStateProfile Lua enum/CreateReadOnly registration with inlined lua stack API + pcall; not modelable
 - 822A34E0: cCharacter matrix concat (VMX128 vector math); 822A1C38: needs unmodeled cParticleEffectInstance stop 825E3F38
 - 822A3640: needs unmodeled 0xD0-byte stack object (ctor 8213E760/dtor 8213EC88)
-- 822A67F8/822A6050: unmodeled hierarchy/stack structs (8213BD00, 823976C8)
-- 822A68F0: same unmodeled hierarchy walk as 822A67F8 (8213BD00, 829550C0)
 - 822ACF68/822AF8C8: cCharacterController internals using Havok/VMX stack args (829D3580, vmsum3)
 - 822B3B30: VMX128 contact-normal accumulation with 0x1E0 stack struct
 - 822B8628: std::string stack temp (8213BF98/82282AB0)
@@ -1399,7 +1397,6 @@ ScriptMethod_821809B0 family (821809B0..824F1A98): functor template Call instant
 822A3640 cCharacter stream write via local 8213E760/EC88 helper (unmodeled); deferred
 822A7810 cCharacterController dtor body (vtable 820E5958, 822A8BC8 base); deferred
 822A46C0 cCharacter secondary-base (this=char+0x2D0) message handler, vslot 0x134 + cHud::PostMessage; deferred (large)
-822A67F8 inlined tree lookup (+0x24 node walk, 8213BD00, 829560C8) unmodeled; deferred
 822A7A98 cCharacterController VMX128 save/restore of +0x294 matrices; deferred
 822BE400 stack Linear_82297E40 object + vslot 0x14 wrapper; owner unevidenced (822BE range)
 822BAC90 position getter (+0x20 obj vslot 0xC, vslot 0x198 Y add, VMX store); owner cCharacterInterface? unproven; deferred
@@ -1947,7 +1944,6 @@ S212: 82506AD0 (string-holder equality: char* at +0, flag byte +4; not the 0x1c 
 - near4 rows 121-332 (S212 sweep): ~47 this-adjusting DeletingDtor thunks (824F1DD0..82534490, 82376840..8260F2A0 etc.) have targets only in migrate-only DeletingDestructors files and ~25 slot stubs share vtables across several classes or an unidentified base (e.g. 8238C3E8, 8238D7B0, 82518418, 825CCC30, 825BD848, 823A0FC8 'CEntity'); left todo, owner not evidenced.
 - near5 (work/near5.txt, 95 rows; 5 done): remaining rows left todo: neighbour class was wrong or owner unevidenced (script-table slot-0 entries 82368330 82575788 8269F090 8227A6D0 8258xxxx etc.), need unmodelled std::list/deque/string inlines (82592A18 825FA970 8221AB10 825262B0 82582720-family siblings 8247F448 825D5EB0 8253A3D8 8239DD08 821E9F30), vtable-fill ctors/dtors with unmodelled base chain (822488B8), duplicate TickUpdate of an unidentified cManagerBase subclass (824EEB30), or VMX/float-heavy bodies (82363A60 824ECF00 82586538 8229D0A8 82519DA8).
 S212: 823263D8 (cScheduler vtbl 82095D5C slot 11, 328 B) reverted to todo: owner src/shared/core/cScheduler.cpp is migrate-only; no real owner file evidenced.
-- near6.txt lines 1-150 (S212 pass): 8 done; rest left todo - owner not evidenced (slot-0 820Fxxxx std/vector dtors, cScheduler migrate-only, STL helpers 82390248/82140EA8/82317BB8, 8239BFD8), VMX/float-heavy (823785E0, 82360268, 822A69F0, 822A6AD0, 821A0F90, 82317BA0), or needing unmodelled singletons (823536D8/82353728 cEquipment static getters, 82360DC8 VFX dtor loop, 82144898/821447E0/82262F00 refcount/cycle virtuals, class ambiguous).
 - near6.txt lines 151-446 (partial pass, 12 done): remaining todo rows left unresolved - neighbour-class hint unproven (e.g. 82546070/82546088 cPlayerStatManager stat-table accessors, 8252A9F8 cTrafficLight, 82519F50 cProp, 82573D10 cGangInfo, 82487380 cDynamicBody inlined list-unlink), no vtable/caller evidence (8239D6D8, 82581A50, 8260CF18), migrate-only owner (cGameControlManager 8240D6A8/8240D658), do-not-touch owners (cTransformingCar, cVehicleController, cLexer...), or >~100 B/slot-0 dtors/VMX not attempted.
 - near6.txt lines 151-446 (S213 pass, 3 more done: 824635B0, 825BFA18, 825E60C0): rest left todo - vtable 820D32B0 callback-entry slots (82581ED0/8258AEA8/8258BCB0) belong to do-not-touch cCallBackManager.cpp; cGameControlManager/cTrivialVirtual_82412D80 (82412FE0, 8240D6xx) migrate-only; "cGangInfo/cHUDSettings/cBody" gap_ rows (823F7800, 823F78A8, 82573BD0/C80, 8247FA68/FB08, 82488158) have no vtable slot/owner evidence (rows are plain-call helpers, labels are guesses); 8260F2B0 XL_cSession thunk, 8269E3E0 vbase-adjust dtor thunk, 824EB3F0/825B78D0 float-heavy, 824EE9F0 owner class of vtable 820B3958 unproven; all cPlainVirtual_*/cTrivialVirtual_* rows are placeholder classes (no owner file).
 - near7.txt (S214 pass, 1 done: 82368CE0): rest left todo - VMX/float-heavy (8252A158, 82394808, 8221DA68, 821C4F98, 82514FF8, 8231AAE8, 82365FA8, 82367F00, 825668D8), STL ostream helper 821E2E98, owner not evidenced (82415358 slot-0 vtables 820FCCB0/8, 823E22D0 HUD sniper component ctor, 822C8C30 ragdoll-side ctor, 82185168 listener-update loop), big ctors on unmodelled bases (82484A48 cDynamicBody, 82516EB0 cProp), template-string time formatter 823CC520, 8235DA40 sound-event post.
@@ -2261,3 +2257,45 @@ S212: 823263D8 (cScheduler vtbl 82095D5C slot 11, 328 B) reverted to todo: owner
 8228C640 (cVirtualCamera ground-probe/raycast adjust, 876 B): raycast plus inline VMX normalise/project; semantics unclear
 8228C9B0 (cVirtualCamera orbit offset calc, 424 B) / 8254C3F8 (angle-delta wrap helper fmod 2pi, 128 B): no evidenced owner for the angle helper (CRT fmod blank-named calls); logged
 82290E40 (cVirtualCamera follow-cam mode handler, 464 B): depends on 8228D6B8 (1408 B, 11-arg heavy VMX) and entity vcalls +0x154/+0x20
+- 8229AF78 (148 B): finds node in list head 82DE4448 (+0x144 next) whose +0xA4 == arg->+4, then under critical section 82D9D8F0+0x32C sets low nibble of node+0x90 to 4. Owner class not evidenced (callers 8229F188, Dtor_824B75B0, Dtor_824BDE98; same list as cTransformingCar TcOrphanKill).
+- DeletingDtor_822C1390 / DeletingDtor_822B7D78 thunks (82317 2A0/2B0/2C0/2F0/2F8/310.. -0x18..-0x314): dtor bodies 822C1468 (vtable 8208CBE8) and 822B8B58 (vtable 8208ABE0) have no named owner class yet; 8229AF78 (record-class method shared with cDynamicBody::Term) and 8229F188 likewise unowned.
+- 82316450 (244 B) + 8229D7C0 (16 B): pool-backed intrusive list "AddNew" for cCwCharacterStateProfile (ctor 8229D878) called on g_p82DE2584+0x3D00; list/pool template class not modelled, owner not evidenced.
+- 822A3E90: see below (weak-ref list)
+822BB838: cCharacter slot (820f6628) forwards vec4 to todo sub_822B3530(p+0x540,&v,r5-r8 passthrough,r9=0); arity unknown
+823087C0/82309D30: Slot27 overrides (vtables 8208C05C/8208C0BC, cCwTransCharacterWrapper subclasses) bump a stat counter at (this+0x10)->+0x104+0x40; subclass names not evidenced
+- 822A3E90: cCharacter-slot (vtbl 820f61d0) inlined intrusive weak-ref list + 10-entry vector at +0x1250 via 82316628; unmodeled container types; next: model cWeakRefList
+- 822A7190: calls todo 822A6C00 (1420B, owner unevidenced) + 8213BD00; caller 822B4100 owner unevidenced
+- 822AC9D8: cCharacterController leaf, red-zone vpermwi cross-product (aliased stack temps); next: scalar translation
+- 822ACC08: cCharacterController leaf, red-zone aliased vmsum3fp/vrsqrtefp pair; next: scalar translation
+822A8FA0 (3280B), 822A9E78 (6284B): physics-body builders, >12 unmodeled helpers (8294EAC8/8294EB50/82987B70/829D43D0...); deferred
+822A38D0 (1472B, vtbl 820f61c8 cCharacter slot): damage/hit handler; deps without signatures/owners: cDynamicBody_InitFromSpawn_82488B30, 8234E1D0, 824EDF38, 825461A8, 822A3E90 (blocked), cAiPlayer::Shout needs this=822A31B8 result typed; virtual name unevidenced
+822A41E0 (1244B, cCharacter damage scaling, jump table 822A4230): deps without signatures/owners: 8234E1D0, 82549100, 822B7570 result typing, per-weapon stat counters at 82DE3F3C+0xB20, trait ids 830A771C/830A33AC; virtual name unevidenced; skipped
+822AF9C0 (352B, controller +0x1C0 weak-ref dispatcher): inlined weak-ref relink (vtbl 8207B734, unmodeled); callees now written (822AFB20, 822AFC20 blocked); deferred
+822AFC20 (1256B): controller vehicle-impulse helper; calls 82317E18 (10-arg query/impulse builder with ~12 stack params, unmodeled) and uses 8206F394 table consts; deferred
+822B0988 (208B, controller +0x294 body swap): calls 829D3550/3578/3560/3580 (unmodeled body accessors), 822A8BC8, 822A8FA0 (deferred); VMX v127 save; skipped
+822B32E0 (592B, controller sweep-hit record fill): inlined chain scan (ChainHasObject-like) + 8213BD00 ref-id fetch + vspltw/stvewx lane-select VMX normalization whose lane routing is unclear; skipped
+822B3840 (748B, controller overlap check with ignore list): stack small-vector container (vtbl 8208A7E0/82075170, free via 8294E7F0 with TLS heap r13) + weak-ref ignore-chain walk (+0xA0/+0xA4 lists) + 8213BD00 id fetch; container types unmodeled; deferred
+822B5700 (132B): zero-init of a 0x5D-byte record (+0x30/+0x40 vec = 8306F480, +0x5C nibble = 7); owner class unevidenced (beyond controller range); skipped
+822B6D08 (344B): clears the target character's +0x1410 weak link via the +0x118 link (inlined weak-ref relink, vtbl 8207B734/820E5958); owner class unevidenced; skipped
+822B7210 (504B): character-owned item spawn (static cRandGen 835D88FC, GOM::Spawn, cActionManager_AddItem via +0x124 link); owner class unevidenced (character-side helper beyond controller range); skipped
+822B76A8 (332B): normalized-direction cone test over the 82DE27F4 list calling 823CA538 (cos, 82D1FF20 counter); owner class unevidenced; VMX v127 save; skipped
+822B0C28 (1068B, controller height/step solver): 825D44D0/829D3560/82ABE544 saverestore, 7+ unmodeled scalar consts, VMX-free but >600B; deferred
+822B8628 (220B): string-compare then 0x91C-object refresh calling 822CEBC0/822CA5B8/822CAF48/822CB238/822CA0F0/822CB370; owner class unevidenced, std::string; skipped
+- 822B02B0 (1548 B, cCharacterController range): deferred >600 B; analyze after small functions.
+- 822B3D58 (932 B): this-class unevidenced (vtbl 0x154/0x270/0x274/0x27C, cVehicle trait check at +0x34), unmodeled 824E7470/824E76B0 + VMX clamp; deferred.
+- 822B7E70 (~560 B): same unevidenced class as 822B7A50 (cDynamicBody base + controller at +0x500, AccumulateState); owner unknown, VMX/large.
+- 822B02B0 (1548 B): read first 260 of 399 insns; needs 8213BD00 weak-ref/array lookup, trait 83098240 cast, TtcRayCast_CastSegment_82494600 arg model, stvewx lane stores; deferred as too large for research cap.
+- 822C13F8 (108 B), 822C1468 (528 B): dtor bodies of the class whose deleting dtor is DeletingDtor_822C1390 (DeletingDestructors.cpp, migrate-only); class name unevidenced (cCwCharacterWrapper.cpp only holds the this-0x18 thunk). Not written.
+- 822C5DA8 (136 B): free fn, clamp(dist(a,b)/K) lerp using consts 82D7AF50..58; owner unevidenced (neighbour cGlobalControlsProfile not proven). Not written.
+- 822C8BC8 (104 B): range random (min u16 +0x374, max u16 +0x376, LCG 41C64E6D/3039 on global 82E508A4); this-class unevidenced. Not written.
+- 822C8F20 (108 B): releases refcounted global 82DE2590 (refcnt u16 +6, deleting dtor vtbl[0]); owner/class unevidenced. Not written.
+- 822B7E70 / 822BB180..822BBEB0: owner now evidenced = cCharacterMotion (cCharacterMotion.cpp); written one by one, remaining ones listed here as they fail.
+- 822BBC30 (160 B): zero-inits a 0x40-byte struct (+0x20 splat 82071F54, +0x30 = (0,1,0,0)); this is a small value struct, not cCharacterMotion; owner unevidenced.
+- 822BBE10 (160 B): deleting dtor of a container class with vtbl 8208A754 (2 arrays of 0x30-byte elems at +0x260/+0x26C); not cCharacterMotion; owner unevidenced. 822BBCD0 (320 B) and 822BBEB0 (604 B) not yet examined.
+- 822BBCD0 (320 B): ctor of a class with vtbl 8208A7C0 (cos() init, 82E508C0 vec, two 82317AA0 member inits); not cCharacterMotion; owner unevidenced. 822BBEB0 (604 B) follows it, same unevidenced class likely.
+- 822BBCD0..822BCE60 (822BBEB0, 822BC110, 822BC258, 822BCA60, 822BCBB8, 822BCDB0, 822BCE60): all the unevidenced 8208A7C0 class (822BC110 resets it: +0x210 dir vec normalised, +0x220/+0x230 vecs, 82E508C0 default); no vtable/ctor name hits in src. Not written.
+- 822BE060 (deleting dtor, vtbls 8208A774/A798/A7AC, frees via 82D1AEE8 vtbl+0x14): unevidenced class near the 8208A7C0 group. Not written.
+- 822D1458 (132 B): record-position getter (rec->+0x18 list -> +8 arr[0] -> +0x50 -> +0x40 vec; default g_Vec8306F480 w=1.0). Record class unevidenced.
+- 822D0180 (248 B, VMX axis-abs/lvlx scale), 822D0278, 822D1250, 822D1378, 822D14E0: free/unknown-class geometry helpers; owner unevidenced, left todo.
+- 822D03A0 (912 B), 822D0730 (1032 B), 822D0E20 (928 B): >600 B, caller 822CAF48 class unevidenced; deferred.
+- 822D34B8..822D5EB0 (822D34B8, 3538, 36F0, 3828, 39C0, 3B50, 4178, 5C38, 5EB0): skeleton/pose matrix helpers (caller 822CECB8); owner class unevidenced, left todo.

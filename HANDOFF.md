@@ -1,6 +1,6 @@
-# Handoff (S216)
-- Done S216 (functional): cVirtualCamera LoadTransformCamera 822852C8, ApplyOrientTarget 8228A248, PollInput 8228B0F0; cCharacterManager Construct 82299358, Destruct 822994E0, SpawnTestCrowd 822995B8, DestroyObject 8229A0D8; cAudioVocalManager InitTables 8227A6D0 + HandleAttributes; XUserReadAchievementPicture (xuser.cpp replica, fixes LNK1169); objectRender_InitShaders 8233B2A0 (splat loops unrolled: C1001 ICE).
-- Build result: see work/build_S216.txt (one runbuild --all --update run at wrap-up).
-- Next family: cCharacterManager vtable 8208A710 slots. 82299F28 (Spawn override, limbo-reuse path) is drafted in work/code_82299F28.txt but NOT inserted (it still has a placeholder tail at A0BC: must call g_pGameObjectManager->SpawnGameObject(spawner) and return spawner->m_pObject). Recipe: insert into src/shared/character/cCharacterManager.cpp before 8229A128, compile_one.py, reg.py. Then 82299DF0, 8229A738, 8229AF78, 8229B0B8.
-- cVirtualCamera heavy range (VMX/jump tables) is logged in docs/BLOCKED.md; 82287130 skipped.
-- Watch: stray root files `-h`, `0x82084EC0` await user OK to delete; ~21 `false, true` cCharacterAnimation::Play callers in cAnimActions.cpp may need flipping.
+# HANDOFF (S217)
+Status: build_S217 = 18024 match / 7784 diff; functions.csv 16805 matched, 8327 functional, 15368 todo.
+Done: cCharacterController 822A6xxx-822B3C30 (+sub_822B28D0); cCharacterMotion (vtable 8208ABE0) owns 822B7A50 + 822BB180-822BBAA0. VMX written as scalar C (dot3/normalize/memcpy16) so those stay `functional`, not MATCH.
+Blocked (see docs/BLOCKED.md): 822B02B0, 822B3D58, 822B7E70, 822A8FA0, 822A9E78, 822AD4F0, 822AFC20, 822B0C28, 822B3840; ownerless 822B5700-822B76A8; unnamed classes vtable 8208A7C0/8208A754/8208A774 (822BBC30-822BE060); 822D0xxx-822D5xxx helpers.
+Next: find owner names for those vtables (strings/callers), then write them; then VMX diff fixes via `runbuild.py --fn <Name> --diff`.
+Recipe: tools/todo.py LO HI -> fn.py -> compile_one.py <file> -> work/reg.py ADDR=Name -> runbuild.py --all --update > work/build_X.txt.

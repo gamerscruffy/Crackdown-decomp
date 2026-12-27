@@ -4,6 +4,12 @@
 #include "fundamental/cString.h"
 #include "animation/cAnimationProfile.h"
 #include "animation/cAnimActions.h"
+#include "../../middleware/lua/lua.h"
+#include "../../middleware/lua/lobject.h"
+#include "../../middleware/lua/lstate.h"
+#include "../../middleware/lua/lvm.h"
+#include "../../middleware/lua/ltable.h"
+#include "script/cScriptManager.h"
 
 extern void RegisterAndLinkMsg(void* pLinks, void* pEvent, const char* pName, const char* pType); // retail 82710430
 
@@ -195,6 +201,41 @@ extern char Vtbl_8208A6A4[]; // retail 8208A6A4
 extern char Vtbl_820A15F4[]; // retail 820A15F4
 extern char Vtbl_8208A6BC[]; // retail 8208A6BC
 
+// retail 8229D878 (PROVISIONAL name; constructor, called by 82316450): base constructor without attributes, vtables, empty string at +0x1B4, cleared event id/counters, and five 0x24-byte entries at +0x100 (zero word + eight 82BAE748 floats).
+extern void* sub_823988F0(void* pMem, const RWS::CAttributePacket& attr); // retail 823988F0 (cNonGameBase::cNonGameBase(attr))
+extern float g_f82BAE748;                                                  // retail 82BAE748
+extern void* DeletingDtor_8229D970(void* pThis, unsigned nFlags);         // retail 8229D970
+
+char* cCwCharacterStateProfile_Construct_8229D878(char* p)
+{
+    sub_823988F0(p, *(const RWS::CAttributePacket*)0);
+    *(char**)p = Vtbl_8208A588;
+    *(char**)(p + 0x18) = Vtbl_8208A68C;
+    *(char**)(p + 0x20) = Vtbl_8208A6A4;
+    *(char**)(p + 0x34) = Vtbl_820A15F4;
+    *(char**)(p + 0x40) = Vtbl_8208A6BC;
+    sub_8213BFF8(p + 0x1B4, 0, 0);
+    *(int*)(p + 0x1D0) = 0;
+    *(unsigned short*)(p + 0x1D4) = 0;
+    *(unsigned short*)(p + 0x1D6) = 0;
+    *(int*)(p + 0x68) = 0;
+    float* pEntry = (float*)(p + 0x104);
+    for (int i = 5; i != 0; i--)
+    {
+        pEntry[-1] = 0;
+        pEntry[0] = g_f82BAE748;
+        pEntry[1] = g_f82BAE748;
+        pEntry[2] = g_f82BAE748;
+        pEntry[3] = g_f82BAE748;
+        pEntry[4] = g_f82BAE748;
+        pEntry[5] = g_f82BAE748;
+        pEntry[6] = g_f82BAE748;
+        pEntry[7] = g_f82BAE748;
+        pEntry += 9;
+    }
+    return p;
+}
+
 void Dtor_8229D9D8(void* pThis)
 {
     char* p = (char*)pThis;
@@ -222,4 +263,59 @@ extern int g_nRetOk_82E508B8; // retail 82E508B8
 void cCwCharacterStateProfile_Slot5_822C1680(int* pOut)
 {
     *pOut = g_nRetOk_82E508B8;
+}
+
+// retail 82317350 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x18) tail-calling the scalar deleting destructor
+void* cCwCharacterStateProfile_Slot0_82317350(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229D970(pThis - 0x18, nFlags);
+}
+
+// retail 823173D8 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x20) tail-calling the scalar deleting destructor
+void* cCwCharacterStateProfile_Slot0_823173D8(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229D970(pThis - 0x20, nFlags);
+}
+
+// retail 82317400 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x40) tail-calling the scalar deleting destructor
+void* cCwCharacterStateProfile_Slot0_82317400(char* pThis, unsigned nFlags)
+{
+    return DeletingDtor_8229D970(pThis - 0x40, nFlags);
+}
+
+extern char* Fun_snprintf(char* pBuffer, unsigned int nCount, const char* pFormat, ...); // retail 823821B0
+extern void* g_p82DE2584; // retail 82DE2584 (state profile manager; list head +0x3D08, count +0x3D10)
+
+// retail 82299808 (PROVISIONAL name; owner by the "eCharacterStateProfile" string, called from cScriptManager_OpenLua): pushes the global
+// "CreateReadOnly", builds a table mapping each state profile's wide name (entry +0x1BC) to its list index, calls CreateReadOnly(table)
+// on the script manager's Lua state and stores the result as global "eCharacterStateProfile".
+void cCwCharacterStateProfile_ExposeEnum_82299808(void* pUnused)
+{
+    lua_State* L = cScriptManager::ms_pInstance->RetLuaState();
+    char* pMgr = (char*)g_p82DE2584;
+    lua_pushlstring(L, "CreateReadOnly", 14);
+    const TObject* pFn = luaH_get(hvalue(gt(L)), L->top - 1);
+    setobj(L->top - 1, pFn);
+    lua_newtable(L);
+    for (unsigned int i = 0; i < *(unsigned int*)(pMgr + 0x3D10); i++)
+    {
+        char* pNode = *(char**)(pMgr + 0x3D08);
+        for (unsigned int n = i; n != 0; n--)
+            pNode = *(char**)(pNode + 4);
+        char* pName = pNode + 0x1BC;
+        const wchar_t* pWide = (*(unsigned int*)(pName + 0x18) >= 8) ? *(const wchar_t**)(pName + 4) : (const wchar_t*)(pName + 4);
+        char aBuf[0x50];
+        Fun_snprintf(aBuf, 0x50, "%S", pWide);
+        const char* pEnd = aBuf;
+        while (*pEnd++) {}
+        lua_pushlstring(L, aBuf, (pEnd - aBuf) - 1);
+        lua_pushnumber(L, (float)i);
+        luaV_settable(L, L->top - 3, L->top - 2, L->top - 1);
+        L->top -= 2;
+    }
+    lua_pcall(cScriptManager::ms_pInstance->RetLuaState(), 1, 1, 0);
+    lua_pushlstring(L, "eCharacterStateProfile", 22);
+    lua_insert(L, -2);
+    luaV_settable(L, gt(L), L->top - 2, L->top - 1);
+    L->top -= 2;
 }

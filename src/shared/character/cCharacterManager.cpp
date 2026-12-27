@@ -217,7 +217,7 @@ void AI_cCharacterManager_InitMemoryLists_82299B18(char* pThis)
 extern float g_f82072F40;                                   // retail 82072F40 (2.0f)
 void AI_cCharacterManager_UpdatePass2_8229A600(char* pThis, float fTime, float fDouble); // retail 8229A600 (defined below)
 void AI_cCharacterManager_UpdatePass3_8229AB58(char* pThis, float fTime, float fDouble); // retail 8229AB58 (defined below)
-extern void sub_8229A738(void* pThis, float fTime, float fDouble); // retail 8229A738
+void AI_cCharacterManager_UpdateActive_8229A738(char* pThis, float fTime, float fDouble); // retail 8229A738 (defined below)
 
 void AI_cCharacterManager_UpdatePass1_8229A498(char* pThis, float fTime, float fDouble); // retail 8229A498 (defined below)
 char AI_cCharacterManager_CanUpdate_8229AA28(char* pChar, char bArg);          // retail 8229AA28 (defined below)
@@ -257,7 +257,7 @@ void AI_cCharacterManager_Tick_82299CE0(char* pThis, float fTime)
     float fDouble = fTime * g_f82072F40;
     AI_cCharacterManager_UpdatePass2_8229A600(pThis, fTime, fDouble);
     AI_cCharacterManager_UpdatePass3_8229AB58(pThis, fTime, fDouble);
-    sub_8229A738(pThis, fTime, fDouble);
+    AI_cCharacterManager_UpdateActive_8229A738(pThis, fTime, fDouble);
 }
 
 extern void sub_8239AEC8(void* pThis, void* pObj);         // retail 8239AEC8 (cLimboListManager::AddToLimbo)
@@ -277,6 +277,116 @@ void AI_cCharacterManager_DestroyObject_8229A0D8(char* pThis, char* pChar)
         return;
     }
     sub_8239AEC8(pThis, pChar);
+}
+
+extern int g_n82BAE760;                                                      // retail 82BAE760
+extern unsigned char g_b82DE2581;                                            // retail 82DE2581
+extern char* sub_8239AF78(void* pThis, void* pProto);                        // retail 8239AF78 (cLimboListManager::TakeObjectWithPrototype)
+extern char* sub_8239B030(void* pThis, void* pSpawner, char* pObj);          // retail 8239B030 (cLimboListManager::SpawnFromObject)
+extern char* sub_8239B0B0(void* pThis, void* pSpawner, char* pObj);          // retail 8239B0B0 (cLimboListManager::ReuseObject)
+extern char* sub_8239B118(void* pThis, void* pSpawner);                      // retail 8239B118 (cLimboListManager::TakeMatchingObject)
+extern char sub_8239B278(void* pThis, void* pProto);                         // retail 8239B278 (cLimboListManager::HasSpareCapacity)
+struct sSpawnInfo_Raw { int n; int a; int b; int c; };
+
+extern void* g_p82DE2584;                                                    // retail 82DE2584 (character manager singleton)
+extern char g_Vtbl8207B734[];                                                // retail 8207B734 (scoped link node vtable)
+extern int* sub_8236AF60(void* pList);                                       // retail 8236AF60
+
+// retail 82299DF0 - PROVISIONAL name (vtable 8208A710 slot): if the character has the 0x80 flag at +0x234D and the list at manager+0x3DF0 is non-empty, takes a node from that list and relinks it onto the intrusive link at pChar+0x20. Returns 1 when relinked.
+int AI_cCharacterManager_RelinkToList_82299DF0(void* pThis, char* pChar)
+{
+    char* pMgr = (char*)g_p82DE2584;
+    if ((*(unsigned char*)(pChar + 0x234D) & 0x80) == 0)
+        return 0;
+    if (*(int*)(*(char**)(pMgr + 0x3DF4) + 4) == *(int*)(pMgr + 0x3E00))
+        return 0;
+    int* pSlot = sub_8236AF60(pMgr + 0x3DF0);
+    int aLink[4];                       // scoped link node
+    aLink[3] = (int)(pChar + 0x20);
+    aLink[0] = (int)g_Vtbl8207B734;
+    if (aLink[3] != 0)
+    {
+        int* p = (int*)(pChar + 0x24);
+        aLink[2] = (int)p;
+        aLink[1] = p[1];
+        p[1] = (int)aLink;
+        ((int*)aLink[1])[2] = (int)aLink;
+    }
+    if (pSlot[3] != 0)
+    {
+        ((int*)pSlot[2])[1] = pSlot[1];
+        ((int*)pSlot[1])[2] = pSlot[2];
+    }
+    pSlot[3] = aLink[3];
+    if (aLink[3] != 0)
+    {
+        int* q = (int*)(aLink[3] + 4);
+        pSlot[2] = (int)q;
+        pSlot[1] = q[1];
+        q[1] = (int)pSlot;
+        ((int*)pSlot[1])[2] = (int)pSlot;
+        if (aLink[3] != 0)
+        {
+            ((int*)aLink[2])[1] = aLink[1];
+            ((int*)aLink[1])[2] = aLink[2];
+        }
+    }
+    return 1;
+}
+
+// retail 82299F28 - PROVISIONAL name (Spawn override, vtable 8208A710): spawns the object for pSpawner, reusing a parked (limbo) object of the same prototype/class when one exists. Returns the spawned object (0 when virtual slot 0x34 reports the "none" id).
+char* AI_cCharacterManager_Spawn_82299F28(char* pThis, char* pSpawner)
+{
+    sSpawnInfo_Raw info;
+    sSpawnInfo_Raw* pInfo = ((sSpawnInfo_Raw* (*)(sSpawnInfo_Raw*, void*, void*))(*(void***)pThis)[0x34 / 4])(&info, pThis, pSpawner);
+    if (g_n82BAE760 == pInfo->n)
+        return 0;
+    if (g_b82DE2581 == 0)
+    {
+        char* pObj = sub_8239AF78(pThis, *(void**)(pSpawner + 4));
+        if (pObj != 0)
+            return sub_8239B030(pThis, pSpawner, pObj);
+        int* pBegin = *(int**)(pThis + 0x48);
+        int* pEnd = *(int**)(pThis + 0x4C);
+        int* pClassSrc = *(int**)(*(char**)(pSpawner + 4) + 0x3C);
+        if (pBegin != pEnd)
+        {
+            int nWanted = *pClassSrc;
+            do
+            {
+                char* pFoundObj = (char*)pBegin[0];
+                int* pCls = (int*)pBegin[2];
+                int nCls = *pCls;
+                pBegin += 3;
+                if (nWanted == nCls)
+                {
+                    // found: erase the entry (shift the rest down by one 12-byte slot)
+                    int* pDst = pBegin - 3;
+                    int* pLast = *(int**)(pThis + 0x4C);
+                    if (pBegin != pLast)
+                    {
+                        do
+                        {
+                            pDst[0] = pBegin[0];
+                            pDst[1] = pBegin[1];
+                            pDst[2] = pBegin[2];
+                            pBegin += 3;
+                            pDst += 3;
+                        } while (pBegin != pLast);
+                    }
+                    *(int*)(pThis + 0x4C) = *(int*)(pThis + 0x4C) - 0xC;
+                    if (pFoundObj != 0)
+                        return sub_8239B0B0(pThis, pSpawner, pFoundObj);
+                    goto NoReuse;
+                }
+            } while (pBegin != pEnd);
+        }
+NoReuse:
+        if (sub_8239B278(pThis, *(void**)(pSpawner + 4)) == 0)
+            return sub_8239B118(pThis, pSpawner);
+    }
+    GOM::g_pGameObjectManager->SpawnGameObject((GOM::cSpawner*)pSpawner);
+    return *(char**)pSpawner;
 }
 
 // retail 8229A128 - PROVISIONAL name (RegisterGameObject override, vslot 0x3C): adds the character to the sorted list at +0xC and assigns it to a group (+0x234A) by the +0x3D14/+0x3D15 counters.
@@ -378,7 +488,7 @@ extern char* g_pUnknown82DE2674;                     // retail 82DE2674 (cGameMa
 extern unsigned int g_nUnknown8307107C;              // retail 8307107C (game tick count, bit 0 tested)
 
 // retail 8229A3A0 - PROVISIONAL name: empties the intrusive list at +0x3DF0 (first/last at +8/+0xC, count at +0x10, node pool at +4), passing each node's object (link at node+0x14, object = link-0x20) to 82299D50 first; then caches bit 0 of the game tick in +0x3D16.
-void AI_cCharacterManager_ClearList_8229A3A0(char* pThis)
+void AI_cCharacterManager_ClearList_8229A3A0(char* pThis, float fTime, float fDouble)
 {
     if (*(int*)(pThis + 0x3DF8) != 0)
     {
@@ -499,6 +609,88 @@ extern int g_nTrait_830A33AC;                       // retail 830A33AC
 extern float g_f82070E6C;                           // retail 82070E6C
 extern float g_f82BAE7F4;                           // retail 82BAE7F4
 
+extern float g_f82BAE7E0;                                                    // retail 82BAE7E0
+extern float g_f820701F0;                                                    // retail 820701F0 (900.0f)
+extern float g_f82070DD0;                                                    // retail 82070DD0 (0.3f)
+extern int g_n82DE2708;                                                      // retail 82DE2708
+extern char sub_822A0088(void* pChar);                                       // retail 822A0088
+extern void sub_822A06B0(void* pChar, float fTime);                          // retail 822A06B0
+extern void sub_822A52E0(void* pChar, float fTime);                          // retail 822A52E0
+extern void sub_82395678(void* pChar);                                       // retail 82395678
+
+// retail 8229A738 - PROVISIONAL name (called from Tick): walks the active character list (+0x10..+0x14), updates each character that is active this frame (fDouble when it is the next-frame bucket, fTime otherwise), and drops far-away idle characters (state > 4, no pending action, beyond the distance limit, not flagged) from the list via cNonGameBase::Unknown82392140.
+void AI_cCharacterManager_UpdateActive_8229A738(char* pThis, float fTime, float fDouble)
+{
+    char*** ppCur = (char***)*(char****)(pThis + 0x10);
+    if (*(char****)(pThis + 0x14) == (char***)ppCur)
+        return;
+    float fLimitTime = g_f820701F0;
+    float fLimitRate = g_f82070DD0;
+    do
+    {
+        char* pChar = (char*)*ppCur;
+        bool bUpdate;
+        float fUse = fTime;
+        bool bSkip = false;
+        if ((*(unsigned char*)(pChar + 0x234D) & 0x80) != 0 && sub_822A0088(pChar) != 0)
+        {
+            bUpdate = true;
+            if (*(unsigned char*)(pChar + 0x234B) >= 4)
+            {
+                char* pRef = *(char**)(pChar + 0x934);
+                char bRef = pRef != 0 ? *(pRef + 0x524) : 0;
+                if (bRef == 0)
+                {
+                    if (*(unsigned char*)(pChar + 0x234A) != *(unsigned char*)(pThis + 0x3D16))
+                        bSkip = true;
+                    else
+                        fUse = fDouble;
+                }
+            }
+        }
+        else
+        {
+            int nC4 = *(int*)(pChar + 0xC4);
+            int nLink = *(int*)(pChar + 0x141C);
+            bUpdate = (*(unsigned char*)(pChar + 0xBB) & 1) != 0 && (nC4 == 0 || (nLink != 0 && nLink != 0x20));
+            bSkip = !bUpdate;
+        }
+        if (!bSkip)
+        {
+            sub_822A06B0(pChar, fUse);
+            sub_822A52E0(pChar, fUse);
+            ((void (*)(void*))(*(void***)pChar)[0x64 / 4])(pChar);
+        }
+        char* pPool = *(char**)(pChar + 0x170);
+        if (*(pPool + (g_n82DE2708 + 1) * 0x340) != 0 && pPool != 0)
+            sub_82395678(pChar);
+        bool bAdvance = true;
+        if (((char (*)(void*))(*(void***)pChar)[0xC4 / 4])(pChar) == 0
+            && *(unsigned char*)(pChar + 0x234B) > 4 && *(int*)(pChar + 0xE0) != 0)
+        {
+            float* v = (float*)((unsigned int)((void* (*)(void*))(*(void***)pChar)[0xBC / 4])(pChar) & ~15u);
+            float fDistSq = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+            if (fDistSq < g_f82BAE7E0
+                && ((char (*)(void*))(*(void***)pChar)[0x214 / 4])(pChar) == 0
+                && (*(unsigned char*)(pChar + 0x1551) & 0x10) == 0
+                && *(float*)(pChar + 0x2340) > fLimitTime
+                && *(float*)(pChar + 0x2344) < fLimitRate)
+            {
+                int nIndex = ((char*)ppCur - *(char**)(pThis + 0x10)) >> 2;
+                int nOwnerLink = *(int*)(pChar + 0x141C);
+                if (nOwnerLink != 0 && nOwnerLink != 0x20)
+                    sub_82392140((char*)nOwnerLink - 0x20);
+                else
+                    sub_82392140(pChar);
+                ppCur = (char***)(*(char**)(pThis + 0x10) + nIndex * 4);
+                bAdvance = false;
+            }
+        }
+        if (bAdvance)
+            ppCur = ppCur + 1;
+    } while (*(char****)(pThis + 0x14) != (char***)ppCur);
+}
+
 // retail 8229AA28 - PROVISIONAL name: whether the character may be updated this frame (state +0x234B: >4 always, 4 only when not out of range or the trait list holds no character linked to it).
 char AI_cCharacterManager_CanUpdate_8229AA28(char* pChar, char bArg)
 {
@@ -603,4 +795,22 @@ char* AI_cCharacterManager_FindActiveEntry_82299A70(char* pThis, int* pKey)
             return pEntry;
     }
     return 0;
+}
+
+// retail 82299BF0 - PROVISIONAL name: forwards to ClearList with the time and its double (x 2.0f, same constant as the Tick functions)
+void AI_cCharacterManager_ClearListScaled_82299BF0(char* pThis, float fTime)
+{
+    AI_cCharacterManager_ClearList_8229A3A0(pThis, fTime, fTime * g_f82072F40);
+}
+
+// retail 823172E8 (PROVISIONAL name): secondary vtable slot 0 (vtable 8208A748) - this-adjusting thunk (-0x5C) tail-calling the cCharacterManager scalar deleting destructor
+char* AI_cCharacterManager_Slot0_823172E8(char* pThis, int nFlags)
+{
+    return AI_cCharacterManager_Destruct_822994E0(pThis - 0x5C, nFlags);
+}
+
+// retail 82317440 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x54) tail-calling the cCharacterManager scalar deleting destructor
+char* AI_cCharacterManager_Slot0_82317440(char* pThis, int nFlags)
+{
+    return AI_cCharacterManager_Destruct_822994E0(pThis - 0x54, nFlags);
 }
