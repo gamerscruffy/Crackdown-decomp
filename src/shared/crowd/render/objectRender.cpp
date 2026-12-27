@@ -51,3 +51,63 @@ int objectRender_CompileNGDShaders_8233B428(int, const sShaderMacro* pMacros, in
     sub_825F4708(pDevice, "game:\\crowd\\shaders\\ObjectShader_NGD.fx", list, "psMain", 0, pOutPS);
     return 1;
 }
+
+extern void D3DResource_Release(void* pResource);  // retail 826ACD08
+extern void sub_8233B520();                        // retail 8233B520 (declared only)
+extern char g_ObjectRenderMacros_82BAA1A0[];       // retail 82BAA1A0 (0x50-byte macro lists, one per shader permutation)
+
+// retail 8233B2A0 (PROVISIONAL name): (re)builds the two NGD object shader pairs (vs +0x1E8[2], ps +0x1F0[2] of the object-render
+// state at 83058B00) and fills the default light/colour constants (+0x80..+0xAC, +0x1C0, +0x1D0).
+void objectRender_InitShaders_8233B2A0()
+{
+    char* pState = (char*)0x83058B00;
+    memset(pState + 0x1E8, 0, 8);
+    memset(pState + 0x1F0, 0, 8);
+    *(int*)(pState + 0xB0) = *(int*)(0x82D07F98 + 4);
+    int** pVS = (int**)(pState + 0x1E8);
+    char* pMacros = g_ObjectRenderMacros_82BAA1A0;
+    for (int i = 0; i < 2; ++i)
+    {
+        int** pPS = pVS + 2;
+        if (*pVS)
+            D3DResource_Release(*pVS);
+        if (*pPS)
+            D3DResource_Release(*pPS);
+        *pVS = 0;
+        *pPS = 0;
+        if (i >= 2)
+        {
+            *pVS = 0;
+            *pPS = 0;
+        }
+        else
+            objectRender_CompileNGDShaders_8233B428(0x82096824, (const sShaderMacro*)pMacros, 0x8209681C, 0x82096814, (int*)pVS, (int*)pPS);
+        ++pVS;
+        pMacros += 0x50;
+    }
+    sub_8233B520();
+    *(float*)(pState + 0x80) = *(float*)0x820EDBE0;
+    *(float*)(pState + 0x84) = *(float*)0x820EDBE8;
+    *(float*)(pState + 0x88) = *(float*)(0x8207047C + 0x1E60);
+    float fOne = *(float*)(0x8207047C + 0x1E50);
+    *(float*)(pState + 0x8C) = fOne;
+    float fHalf = *(float*)0x8207047C;
+    *(float*)(pState + 0x90) = fHalf;
+    *(float*)(pState + 0x94) = fHalf;
+    *(float*)(pState + 0x98) = fHalf;
+    *(float*)(pState + 0x9C) = fOne;
+    *(float*)(pState + 0xA0) = fOne;
+    *(float*)(pState + 0xA4) = fOne;
+    *(float*)(pState + 0xA8) = fOne;
+    *(float*)(pState + 0xAC) = fOne;
+    float f1C0 = *(float*)0x82BA9090;
+    *(float*)(pState + 0x1C0) = f1C0;
+    *(float*)(pState + 0x1C4) = f1C0;
+    *(float*)(pState + 0x1C8) = f1C0;
+    *(float*)(pState + 0x1CC) = f1C0;
+    float f1D0 = *(float*)0x820EDCE4;
+    *(float*)(pState + 0x1D0) = f1D0;
+    *(float*)(pState + 0x1D4) = f1D0;
+    *(float*)(pState + 0x1D8) = f1D0;
+    *(float*)(pState + 0x1DC) = f1D0;
+}

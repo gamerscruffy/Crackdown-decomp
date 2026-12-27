@@ -925,6 +925,53 @@ void HUDTimerInit_82406910(char* pThis, unsigned pOwner, int, unsigned pOwner2, 
 }
 
 extern int Linear_823D79F8(int pFile, int pKey, int pSection);              // retail 823D79F8 (key exists?)
+
+extern float g_f820722DC; // default deadline duration (retail 820722DC)
+
+// retail 82404190 (PROVISIONAL name): reads "speed" (and, when present, "deadline") from the HUD config entry <pKey> of <pFile> and arms
+// the two-callback timer via 824087F8 (r5/r7/r8/r9 unused).
+void HUDTimerInit_82404190(char* pThis, unsigned pOwner0, int, unsigned pOwner1, int, int, int, const void* pFile, const void* pKey)
+{
+    float fSpeed;
+    {
+        std::wstring section(L"speed");
+        fSpeed = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    float fDeadline = g_f820722DC;
+    bool bHas;
+    {
+        std::wstring section(L"deadline");
+        bHas = Linear_823D79F8((int)sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), (int)pKey, (int)&section) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring section(L"deadline");
+        fDeadline = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    HUDTimerInit_824087F8(pThis, pOwner0, (int)HUDTimerCallback_823F0640, pOwner1, (int)HUDTimerCallback_823EF950, fSpeed, fDeadline);
+}
+
+// retail 824042E8 (PROVISIONAL name): same as 82404190 but arms via 82408950 (callbacks 823F0660/823EFA80).
+void HUDTimerInit_824042E8(char* pThis, unsigned pOwner0, int, unsigned pOwner1, int, int, int, const void* pFile, const void* pKey)
+{
+    float fSpeed;
+    {
+        std::wstring section(L"speed");
+        fSpeed = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    float fDeadline = g_f820722DC;
+    bool bHas;
+    {
+        std::wstring section(L"deadline");
+        bHas = Linear_823D79F8((int)sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), (int)pKey, (int)&section) != 0;
+    }
+    if (bHas)
+    {
+        std::wstring section(L"deadline");
+        fDeadline = sub_823CF038(sub_823D8168(HUD_SingletonInstance_823CF528(), pFile), pKey, section);
+    }
+    HUDTimerInit_82408950(pThis, pOwner0, (int)HUDTimerCallback_823F0660, pOwner1, (int)HUDTimerCallback_823EFA80, fSpeed, fDeadline);
+}
 extern int Linear_823CF108(int pOut, int pFile, int pKey, int pSection);    // retail 823CF108 (read vector2 into pOut, returns pOut)
 
 // retail 823CFA68 (PROVISIONAL name): loads "opacity" (+0x10) and "position" (+4/+8) from the HUD config file when present.

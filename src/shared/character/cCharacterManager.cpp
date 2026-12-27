@@ -1,5 +1,11 @@
 #include "gameobjectmanager/cManagerBase.h"
 #include "gameobjectmanager/cNonGameBase.h"
+#include "gameobjectmanager/GOMManager.h"
+#include "gameobjectmanager/cSpawner.h"
+#include "fundamental/cClass.h"
+#include "fundamental/Memory.h"
+
+extern char Glob_82089424[];   // retail 82089424 "Civilian1"
 
 // cCharacterManager (z:\rtw\depts\prog\libraries\shared\character\cCharacterManager.cpp) - raw-offset functional pass.
 
@@ -13,6 +19,165 @@ extern char* g_pUnknown82E5253C;
 
 extern void sub_82392140(void* pObj);   // retail 82392140 (cNonGameBase::Unknown82392140)
 extern void sub_8239B2E0(void* pThis);  // retail 8239B2E0 (cLimboListManager::DestroyLimboObjects, base of cCharacterManager)
+
+extern void sub_8213C980(void* pDst, const void* pSrc);    // retail 8213C980 (matrix copy)
+extern char g_Mtx82C3E430[];                                // retail 82C3E430 (identity transform)
+extern float g_f8207288C;                                   // retail 8207288C
+extern float g_f82072F24;                                   // retail 82072F24
+extern float g_f820722DC;                                   // retail 820722DC (0.0f)
+
+extern int Linear_8239ADE8(int p0, int p1, int p2);        // retail 8239ADE8 (base constructor)
+extern char Glob_82080E3C[], Glob_820A1B44[], Glob_8208A6E0[], Glob_8208A728[], Glob_8208A740[], Glob_8208A74C[], Glob_820A1900[], Glob_8208A750[];
+
+// retail 82299358 - PROVISIONAL name (constructor): runs the base constructor with 0x98, installs the vtables and builds the two inline fixed pools (0x20 nodes of 0x1E0 bytes at +0x60, five slots at +0x3D30) plus the intrusive list heads at +0x3D00/+0x3DF0, then sets the list sizes (+0x3D18 = 2, +0x3D1C = 0x96) and clears the counters.
+char* AI_cCharacterManager_Construct_82299358(char* pThis, int nArg)
+{
+    Linear_8239ADE8((int)pThis, nArg, 0x98);
+    char* pPool = pThis + 0x60;
+    *(int*)(pThis + 0x54) = (int)Glob_82080E3C;
+    *(int*)(pThis + 0x58) = 1;
+    *(int*)(pThis + 0x5C) = (int)Glob_820A1B44;
+    *(int*)pThis = (int)Glob_8208A6E0;
+    *(int*)(pThis + 0x54) = (int)Glob_8208A728;
+    *(int*)(pThis + 0x5C) = (int)Glob_8208A740;
+    *(int*)(pPool + 8) = 0;
+    *(int*)(pPool + 0xC) = 0;
+    *(int*)(pPool + 0x10) = 0;
+    *(int*)(pPool + 4) = 0x20;
+    *(int*)(pPool + 0x1C) = 0;
+    *(int*)pPool = (int)Glob_8208A74C;
+    *(int*)(pPool + 0x14) = (int)(pPool + 0x20);
+    *(int*)(pPool + 0x18) = (int)(pPool + 0xA0);
+    {
+        int* pSlot = (int*)(pPool + 0x20);
+        char* pNode = pPool + 0xA0;
+        int nLeft = 0x20;
+        do
+        {
+            *pSlot = (int)pNode;
+            pSlot++;
+            pNode += 0x1E0;
+            nLeft--;
+        } while (nLeft != 0);
+    }
+    char* pList0 = pThis + 0x3D00;
+    *(int*)(pList0 + 4) = (int)pPool;
+    *(int*)pList0 = (int)Glob_820A1900;
+    *(int*)(pList0 + 0xC) = 0;
+    *(int*)(pList0 + 8) = 0;
+    *(int*)(pList0 + 0x10) = 0;
+    *(int*)(pPool + 0x1C) = (int)pList0;
+    *(int*)(pThis + 0x3D18) = 2;
+    char* pPool2 = pThis + 0x3D30;
+    *(int*)(pThis + 0x3D1C) = 0x96;
+    *(int*)(pPool2 + 4) = 5;
+    *(int*)(pPool2 + 8) = 0;
+    *(int*)(pPool2 + 0xC) = 0;
+    *(int*)(pPool2 + 0x10) = 0;
+    *(int*)(pPool2 + 0x1C) = 0;
+    *(int*)pPool2 = (int)Glob_8208A750;
+    *(int*)(pPool2 + 0x14) = (int)(pPool2 + 0x20);
+    *(int*)(pPool2 + 0x18) = (int)(pPool2 + 0x40);
+    *(int*)(pPool2 + 0x20) = (int)(pPool2 + 0x40);
+    *(int*)(pPool2 + 0x24) = (int)(pPool2 + 0x58);
+    *(int*)(pPool2 + 0x28) = (int)(pPool2 + 0x70);
+    *(int*)(pPool2 + 0x2C) = (int)(pPool2 + 0x88);
+    *(int*)(pPool2 + 0x30) = (int)(pPool2 + 0xA0);
+    char* pList1 = pThis + 0x3DF0;
+    *(int*)pList1 = (int)Glob_820A1900;
+    *(int*)(pList1 + 0xC) = 0;
+    *(int*)(pList1 + 8) = 0;
+    *(int*)(pList1 + 0x10) = 0;
+    *(int*)(pList1 + 4) = (int)pPool2;
+    *(int*)(pPool2 + 0x1C) = (int)pList1;
+    *(int*)(pThis + 0x3D20) = 0;
+    *(unsigned char*)(pThis + 0x3D14) = 0;
+    *(unsigned char*)(pThis + 0x3D15) = 0;
+    *(unsigned char*)(pThis + 0x3D16) = 0;
+    return pThis;
+}
+
+extern void sub_82316548(void* pList);                      // retail 82316548 (list teardown)
+extern void sub_82316A00(void* pPool);                      // retail 82316A00
+extern void sub_823163D0(void* pList);                      // retail 823163D0
+extern void sub_82316900(void* pPool);                      // retail 82316900
+extern void sub_8234E560(void* pThis);                      // retail 8234E560 (cPoolBase<T>::~cPoolBase)
+extern void DtorBody8239AE50(int* p);                       // retail 8239AE50
+
+// retail 822994E0 - PROVISIONAL name (scalar deleting destructor, vtable 820F5E08): resets the vtables, tears down the two list heads and the two inline pools, runs the base destructor body and frees the object when bit 0 of nFlags is set.
+char* AI_cCharacterManager_Destruct_822994E0(char* pThis, int nFlags)
+{
+    *(int*)pThis = (int)Glob_8208A6E0;
+    *(int*)(pThis + 0x54) = (int)Glob_8208A728;
+    *(int*)(pThis + 0x5C) = (int)Glob_8208A740;
+    sub_82316548(pThis + 0x3DF0);
+    char* pPool2 = pThis + 0x3D30;
+    *(int*)pPool2 = (int)Glob_8208A750;
+    sub_82316A00(pPool2);
+    sub_8234E560(pPool2);
+    sub_823163D0(pThis + 0x3D00);
+    char* pPool = pThis + 0x60;
+    *(int*)pPool = (int)Glob_8208A74C;
+    sub_82316900(pPool);
+    sub_8234E560(pPool);
+    *(int*)(pThis + 0x5C) = (int)Glob_820A1B44;
+    *(int*)(pThis + 0x54) = (int)Glob_82080E3C;
+    DtorBody8239AE50((int*)pThis);
+    if (nFlags & 1)
+    {
+        Fun_Runtime::cMemoryBlock block(pThis, Fun_Runtime::eMemCtorType_New);
+        block.Deallocate();
+    }
+    return pThis;
+}
+
+// retail 822995B8 - PROVISIONAL name (vtable 820F5E08 slot): spawns one "Civilian1" per character-list slot (count at +0x3D1C) in a row, then hands every spawned object to virtual slot 0xC and clears the +0x3D14..+0x3D16 group counters.
+void AI_cCharacterManager_SpawnTestCrowd_822995B8(char* pThis)
+{
+    int aSpawned[172];
+    unsigned int nCount = *(unsigned int*)(pThis + 0x3D1C);
+    // ORIGINAL BUG: nothing limits nCount to the size of the local array.
+    for (unsigned int i = 0; i < nCount; i++)
+        aSpawned[i] = 0;
+
+    __declspec(align(16)) char mtx[0x40];
+    sub_8213C980(mtx, g_Mtx82C3E430);
+    unsigned int nIndex = 0;
+    if (nCount != 0)
+    {
+        float fZero = g_f820722DC;
+        float fStep = g_f8207288C;
+        float fZ = g_f82072F24;
+        do
+        {
+            GOM::cGameObjectManager* pGOM = GOM::g_pGameObjectManager;
+            GOM::cSpawner spawner;
+            spawner.m_pObject = 0;
+            spawner.m_pPrototype = pGOM->FindPrototype(Glob_82089424, **(const Fun_Runtime::cClass**)(pThis + 8));
+            spawner.m_pLocation = (const Fun_Runtime::Mtx*)mtx;
+            spawner.m_pOwner = 0;
+            spawner.m_nUnknown10 = 2;
+            spawner.m_nUniqueID = 0;
+            spawner.m_fUnknown18 = fZero;
+            spawner.m_bUnknown1C = false;
+            spawner.m_bUnknown1D = false;
+            *(float*)(mtx + 0x30) = (float)(long long)nIndex * fStep;
+            *(float*)(mtx + 0x34) = fStep;
+            *(float*)(mtx + 0x38) = fZ;
+            pGOM->SpawnGameObject(&spawner);
+            aSpawned[nIndex] = (int)spawner.m_pObject;
+            nIndex++;
+        } while (nIndex < *(unsigned int*)(pThis + 0x3D1C));
+    }
+    for (unsigned int j = 0; j < *(unsigned int*)(pThis + 0x3D1C); j++)
+    {
+        if (aSpawned[j] != 0)
+            ((void (*)(void*, int))(*(void***)pThis)[0x30 / 4])(pThis, aSpawned[j]);
+    }
+    *(unsigned char*)(pThis + 0x3D14) = 0;
+    *(unsigned char*)(pThis + 0x3D15) = 0;
+    *(unsigned char*)(pThis + 0x3D16) = 0;
+}
 
 // retail 82299740 - PROVISIONAL name: despawns every character in the list at +0x10..+0x14 (the callee removes each entry; the loop re-reads the vector every pass), then flushes the limbo list.
 void AI_cCharacterManager_DestroyAll_82299740(char* pThis)
@@ -93,6 +258,25 @@ void AI_cCharacterManager_Tick_82299CE0(char* pThis, float fTime)
     AI_cCharacterManager_UpdatePass2_8229A600(pThis, fTime, fDouble);
     AI_cCharacterManager_UpdatePass3_8229AB58(pThis, fTime, fDouble);
     sub_8229A738(pThis, fTime, fDouble);
+}
+
+extern void sub_8239AEC8(void* pThis, void* pObj);         // retail 8239AEC8 (cLimboListManager::AddToLimbo)
+
+// retail 8229A0D8 - PROVISIONAL name (vtable 8208A710 slot, destroy-object override): a character linked through +0x141C is destroyed via its owner object; the object being ticked (82DE2688) is only flagged for deferred deletion; anything else goes to the limbo list.
+void AI_cCharacterManager_DestroyObject_8229A0D8(char* pThis, char* pChar)
+{
+    int nLink = *(int*)(pChar + 0x141C);
+    if (nLink != 0 && nLink - 0x20 != 0)
+    {
+        sub_82392140((void*)(nLink - 0x20));
+        return;
+    }
+    if (g_pProtectedObject82DE2688 != 0 && (cNonGameBase*)pChar == g_pProtectedObject82DE2688)
+    {
+        g_bDeleteDeferred82DE2685 = true;
+        return;
+    }
+    sub_8239AEC8(pThis, pChar);
 }
 
 // retail 8229A128 - PROVISIONAL name (RegisterGameObject override, vslot 0x3C): adds the character to the sorted list at +0xC and assigns it to a group (+0x234A) by the +0x3D14/+0x3D15 counters.

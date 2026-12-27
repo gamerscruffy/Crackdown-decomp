@@ -650,6 +650,91 @@ void Dtor_821AA438(void* pThis)
     *(char**)p = Vtbl_8208E040;
 }
 
+// retail 821AA620 (PROVISIONAL name): links the agent's safe pointer (+0x74/+0x80) to the driver's vehicle-agent target
+// (player object +0x15CC), caches its type (vcall slot 1 on the sub-object at +0x18) and builds the four helper objects (+0x84..+0x90).
+extern void sub_821CBFE0(int nArg0, void* pTarget, void* pArg2);
+extern void* sub_821B6970(void* pMem);
+extern void* sub_821B9DA0(void* pMem, void* pTarget, void* pArg2);
+extern void* sub_821B2770(void* pMem, void* pArg1);
+extern void* sub_82381650(int nSize, int nTag, const char* pFile, int nLine);
+static const char kGenericVehicleAgentFile[] = "z:\\rtw\\depts\\prog\\libraries\\shared\\ai\\agents\\vehicleagents\\cGenericVehicleAgent.cpp";
+
+struct sSafePtrTemp { void* m_pVtbl; int m_nPrev; int m_nNext; int m_nTarget; };
+
+void cGenericVehicleAgent_LinkTarget_821AA620(char* pThis)
+{
+    sSafePtrTemp tmp;
+    int nPlayer = *(int*)(*(int*)(*(int*)(*(int*)(pThis + 0x58) + 0x14) + 0x128) + 0x124);
+    int nBase = nPlayer - 0x20;
+    if (nPlayer == 0)
+        nBase = 0;
+    int nTarget = *(int*)(nBase + 0x15CC) + 0x20;
+    if (*(int*)(nBase + 0x15CC) == 0)
+        nTarget = 0;
+    tmp.m_nTarget = nTarget;
+    if (nTarget != 0)
+    {
+        tmp.m_nNext = nTarget + 4;
+        tmp.m_nPrev = *(int*)(nTarget + 8);
+        *(int*)(nTarget + 8) = (int)&tmp;
+        *(int*)(tmp.m_nPrev + 8) = (int)&tmp;
+    }
+    if (*(int*)(pThis + 0x80) != 0)
+    {
+        *(int*)(*(int*)(pThis + 0x7C) + 4) = *(int*)(pThis + 0x78);
+        *(int*)(*(int*)(pThis + 0x78) + 8) = *(int*)(pThis + 0x7C);
+    }
+    *(int*)(pThis + 0x80) = nTarget;
+    if (nTarget != 0)
+    {
+        *(int*)(pThis + 0x7C) = nTarget + 4;
+        *(int*)(pThis + 0x78) = *(int*)(nTarget + 8);
+        *(int*)(nTarget + 8) = (int)(pThis + 0x74);
+        *(int*)(*(int*)(pThis + 0x78) + 8) = (int)(pThis + 0x74);
+        if (nTarget != 0)
+        {
+            *(int*)(tmp.m_nNext + 4) = tmp.m_nPrev;
+            *(int*)(tmp.m_nPrev + 8) = tmp.m_nNext;
+        }
+    }
+    tmp.m_pVtbl = Vtbl_820E5958;
+    int nObj = *(int*)(pThis + 0x80) - 0x20;
+    if (*(int*)(pThis + 0x80) == 0)
+        nObj = 0;
+    char* pSub = (char*)nObj + 0x18;
+    *(int*)(pThis + 0x28) = ((int (*)(char*))(*(void***)pSub)[1])(pSub);
+    if (*(int*)(pThis + 0x80) != 0 && *(int*)(pThis + 0x80) != 0x20)
+    {
+        char* pObj = (char*)(*(int*)(pThis + 0x80) - 0x20);
+        if (*(int*)(pThis + 0x80) == 0)
+            pObj = 0;
+        int nVal = ((int (*)(char*))(*(void***)pObj)[0x458 / 4])(pObj);
+        int nLinked = *(int*)(pThis + 0x80) - 0x20;
+        if (*(int*)(pThis + 0x80) == 0)
+            nLinked = 0;
+        sub_821CBFE0(nVal, (void*)nLinked, *(void**)(pThis + 0x90));
+        bool bLow = cGenericVehicleAgent_CheckVehicleLow_821AB360(pThis);
+        pThis[0x9E] = 0;
+        *(int*)(pThis + 0xB0) = 0;
+        pThis[0x9C] = !bLow;
+        void* pMem = sub_82381650(0xB0, 0x26, kGenericVehicleAgentFile, 0xB0);
+        *(void**)(pThis + 0x90) = pMem ? sub_821B6970(pMem) : 0;
+        pMem = sub_82381650(0xE0, 0x26, kGenericVehicleAgentFile, 0xB2);
+        if (pMem)
+        {
+            int nLinked2 = *(int*)(pThis + 0x80) - 0x20;
+            if (*(int*)(pThis + 0x80) == 0)
+                nLinked2 = 0;
+            pMem = sub_821B9DA0(pMem, (void*)nLinked2, *(void**)(pThis + 0x90));
+        }
+        *(void**)(pThis + 0x84) = pMem;
+        pMem = sub_82381650(0x100, 0x26, kGenericVehicleAgentFile, 0xB3);
+        *(void**)(pThis + 0x88) = pMem ? cGenericVehicleAgent_ConstructNetHelper_821B0F28((char*)pMem) : 0;
+        pMem = sub_82381650(0x150, 0x26, kGenericVehicleAgentFile, 0xB4);
+        *(void**)(pThis + 0x8C) = pMem ? sub_821B2770(pMem, *(void**)(pThis + 0x90)) : 0;
+    }
+}
+
 // retail 821B2D10 (PROVISIONAL name; vtable 8207EA08 slot 7): when the linked object (+0x64, stored 0x20 past its start) is
 // set, tail-calls virtual 4 of the sub-object at linked+0x18.
 void cGenericVehicleAgent_Slot7_821B2D10(char* pThis)

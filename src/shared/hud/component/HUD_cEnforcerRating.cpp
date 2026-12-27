@@ -321,8 +321,7 @@ extern char* HUDTimedElementInit_823F0478(char* pThis);
 extern void* sub_823EF680(void* pMem, char* pTimer);   // retail 823EF680 (400-ish byte rating object ctor), declared only
 extern void sub_823EF0C8(void* pMem, char* pTimer);    // retail 823EF0C8 (icon sprite ctor), declared only
 extern void sub_823F0660(); // retail 823F0660, callback
-extern void sub_824042E8(char* pTarget, int nOwner, void* pCallbackA, void* pContext, void* pCallbackB, int nA, int nB,
-                         const std::wstring* pFile, const std::wstring* pKey); // retail 824042E8, declared only
+extern void HUDTimerInit_824042E8(char* pThis, unsigned pOwner0, int, unsigned pOwner1, int, int, int, const void* pFile, const void* pKey); // HUD_cTimer.cpp
 extern void sub_82400520(char* pObj, void* pBuffer);   // retail 82400520, declared only
 extern void* sub_82381650(int nSize, int nTag, const char* pFile, int nLine);
 
@@ -358,8 +357,8 @@ char* HUD_cEnforcerRating_Construct_823EEE40(char* pThis)
         *(float*)(pIcon + 8) = 40.0f;
         std::wstring sKey(L"enforcer_rating.update");
         std::wstring sFile(L"enforcerrating");
-        sub_824042E8(pIcon + 0x870, *(int*)(pIcon + 0x28), (void*)sub_823F0660, pIcon,
-                     (void*)HUD_cEnforcerRating_SetCivilianFlash_823EFA80, 0, 0, &sFile, &sKey);
+        HUDTimerInit_824042E8(pIcon + 0x870, *(int*)(pIcon + 0x28), (int)sub_823F0660, (unsigned)pIcon,
+                     (int)HUD_cEnforcerRating_SetCivilianFlash_823EFA80, 0, 0, &sFile, &sKey);
     }
     *(char**)(pThis + 0x6C) = pIcon;
     char aBuffer[16];
@@ -484,7 +483,7 @@ extern void* Vtbl_820A7BEC[];
 extern void sub_823D6A58(void* pThis);                                   // retail 823D6A58
 extern void sub_823D57E0(void* pThis);                                   // retail 823D57E0
 extern void sub_823E0EE0(void* pThis);                                   // retail 823E0EE0
-extern void sub_82404190(char* pThis, unsigned pOwner0, int pFn0, unsigned pOwner1, int pFn1, float f0, float f1, std::wstring* pName); // retail 82404190 (todo)
+extern void HUDTimerInit_82404190(char* pThis, unsigned pOwner0, int, unsigned pOwner1, int, int, int, const void* pFile, const void* pKey); // HUD_cTimer.cpp
 extern void HUDTimerInit_82403E60(char* pThis, unsigned pOwner);
 extern float g_f82BA8A8C;
 extern float g_f820EE340;
@@ -515,7 +514,7 @@ char* HUD_cEnforcerRating_ConstructMain_823EF680(char* pThis)
     HUD_cEnforcerRating_UpdateIcon_823EF820(pThis);
     std::wstring sEvent(L"enforcer_rating.update"); // PROVISIONAL string assignment (retail 820A6684)
     std::wstring sName(L"enforcerrating");           // PROVISIONAL string assignment (retail 820A6600)
-    sub_82404190(pThis + 0x870, pOwner, (int)HUDTimerCallback_823F0640, (unsigned)pThis, (int)HUD_cEnforcerRating_SetFactionFlash_823EF950, 0.0f, 0.0f, &sName);
+    HUDTimerInit_82404190(pThis + 0x870, pOwner, (int)HUDTimerCallback_823F0640, (unsigned)pThis, (int)HUD_cEnforcerRating_SetFactionFlash_823EF950, 0, 0, &sName, &sEvent);
     return pThis;
 }
 

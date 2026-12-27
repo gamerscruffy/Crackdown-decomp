@@ -171,3 +171,20 @@ int* cQList_PushFront_82370390(int* pThis)
     pThis[4] = pThis[4] + 1;
     return pNode + 4;
 }
+
+extern void sub_8236AE88(void* pList); // retail 8236AE88
+
+// retail 82248F30 - PROVISIONAL name: cQList destructor body (vtable 820A1900): frees the pool block via 8236AE88, clears the pool's back-pointer and resets the list members
+void cQList_Dtor_82248F30(int* pThis)
+{
+    pThis[0] = (int)Glob_820A1900;
+    if (pThis[1] != 0)
+    {
+        sub_8236AE88(pThis);
+        *(int*)(pThis[1] + 0x1C) = 0;
+    }
+    pThis[3] = 0;
+    pThis[2] = 0;
+    pThis[4] = 0;
+    pThis[1] = 0;
+}

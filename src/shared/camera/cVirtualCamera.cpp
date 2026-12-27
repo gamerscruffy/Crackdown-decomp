@@ -5,6 +5,7 @@
 #include "rws/attributes.h"
 #include "gameobjectmanager/cGameBase.h"
 #include "fundamental/Vector.h"
+#include "fundamental/cParser.h"
 #include <ppcintrinsics.h>
 #include <math.h>
 #include "ai/aieventmanager/cAIEventManager.h"
@@ -81,7 +82,6 @@ extern unsigned int sub_82A01038(unsigned int pMem, int a, unsigned int b, int c
 extern void sub_82A00FB0(unsigned int pMem, int a);                       // retail 82A00FB0
 extern unsigned int (*g_pfnAlloc_82D07E20)(unsigned int a, int b);        // retail 82D07E20 (function pointer variable)
 extern void sub_822943E0(void* pThis);                                    // retail 822943E0 (registers the "camera"/"fly" console commands)
-extern void sub_822852C8(void* pThis);                                    // retail 822852C8 (loads D:\CameraData\transformcamera.tcam)
 extern void sub_827102D0(void* pThis, void* pEvent, int nFlags);          // retail 827102D0
 extern char g_Event831A4688[];                                            // retail 831A4688 (PROVISIONAL name)
 extern unsigned int g_nUnknown831A4BD8;                                   // retail 831A4BD8
@@ -105,6 +105,54 @@ static void ZeroVec3(void* pDst, int bClearW)
     unsigned int* d = (unsigned int*)((unsigned int)pDst & 0xfffffff0);
     d[0] = 0; d[1] = 0; d[2] = 0;
     if (bClearW) d[3] = 0;
+}
+
+// retail 822852C8 (PROVISIONAL name): reads the 3x4x8 table of transform records at +0x3C0 from the text file; each record is two
+// float triples plus (for slots 2, 3, 6, 7) a trailing float, otherwise 0. A missing/non-float token keeps the previous values.
+static void cVirtualCamera_LoadTransformCamera_822852C8(char* pThis)
+{
+    Fun_Runtime::cParser parser;
+    parser.Init(L"D:\\CameraData\\transformcamera.tcam");
+    float fA, fB, fC, fD, fE, fF; // ORIGINAL BUG: start uninitialised (retail seeds them from an unset stack slot)
+    float* pf = (float*)(pThis + 0x3D8);
+    for (int nOuter = 3; nOuter != 0; nOuter--)
+    {
+        for (int nMid = 4; nMid != 0; nMid--)
+        {
+            for (int j = 0; j < 8; j++, pf += 12)
+            {
+                if (parser.IsFloat(&fA))
+                {
+                    parser.NextToken();
+                    parser.IsFloat(&fB); parser.NextToken();
+                    parser.IsFloat(&fC); parser.NextToken();
+                }
+                pf[-6] = fA;
+                pf[-5] = fB;
+                pf[-4] = fC;
+                if (parser.IsFloat(&fD))
+                {
+                    parser.NextToken();
+                    parser.IsFloat(&fE); parser.NextToken();
+                    parser.IsFloat(&fF); parser.NextToken();
+                }
+                pf[-2] = fD;
+                pf[-1] = fE;
+                pf[0] = fF;
+                if (j == 2 || j == 3 || j == 6 || j == 7)
+                {
+                    float fG;
+                    if (parser.IsFloat(&fG))
+                    {
+                        pf[2] = fG;
+                        parser.NextToken();
+                    }
+                }
+                else
+                    pf[2] = 0.0f;
+            }
+        }
+    }
 }
 
 // retail 82285558. Mechanical field initialisation (raw word offsets; the member layout is unmodelled).
@@ -713,7 +761,7 @@ cVirtualCamera::cVirtualCamera(const RWS::CAttributePacket& attr) : cGameBase(at
   if (*(unsigned int*)g_Event831A4688 != g_nUnknown831A4BD8) {
     sub_827102D0(p + 6, g_Event831A4688, -0x8000);
   }
-  sub_822852C8(this);
+  cVirtualCamera_LoadTransformCamera_822852C8((char*)this);
   p[0x570] = 0;
   p[0x572] = 0;
   f[0x573] = 0.0f;
@@ -957,6 +1005,114 @@ void cVirtualCamera::StopCamAnim()
     }
 }
 
+extern void* sub_8240E880(void* pOwner);                                       // retail 8240E880
+extern void sub_82289C18(cVirtualCamera* pThis, int nFlag);                    // retail 82289C18
+extern void* g_p82D94DD8;   // retail 82D94DD8 (input system base)
+extern int g_n82DE3EA8;     // retail 82DE3EA8
+extern int g_n82D94D2C, g_n82D94D1C, g_n82D94D30, g_n82D94DD0, g_n82D94DD4, g_n82D94DC4;   // button ids
+extern float g_f820722DC;
+extern float g_f8206F394, g_f82070930, g_f82072D38, g_f820EDD0C, g_f820ED704, g_f82BAE5D8;
+
+struct cInputPad_Raw;
+struct cInputPad_Raw_Vtbl
+{
+    void* pad0;
+    cInputPad_Raw* (*GetAxis)(cInputPad_Raw*, int);
+    void* pad8;
+    unsigned char (*IsDown)(cInputPad_Raw*, int);
+};
+struct cInputPad_Raw { const cInputPad_Raw_Vtbl* vt; };
+struct cInputAxis_Raw;
+struct cInputAxis_Raw_Vtbl { void* pad[3]; float (*GetValue)(cInputAxis_Raw*); };
+struct cInputAxis_Raw { const cInputAxis_Raw_Vtbl* vt; };
+
+// retail 8228B0F0 (PROVISIONAL name): polls the input pad for the camera (button latches at +0x17A9/+0x17AA/+0x17AE, toggle at +0x1B80, zoom ramp at +0x1B40/+0x1B44).
+void cVirtualCamera_PollInput_8228B0F0(char* p)
+{
+    cInputPad_Raw* pad;
+    if (g_n82DE3EA8 == 0)
+        pad = (cInputPad_Raw*)sub_8240E880(g_p82D94DD8);
+    else
+    {
+        char* pBase = (char*)g_p82D94DD8;
+        void* pCur = *(void**)(*(char**)(*(char**)0x82DE27E4 + 0x418) + 0x1DC);
+        pad = (cInputPad_Raw*)(pBase + (pCur == *(void**)(p + 0x1640) ? 0x3C28 : 0x43B4));
+    }
+    if (pad == 0)
+        return;
+
+    p[0x17A9] = pad->vt->IsDown(pad, g_n82D94D2C);
+    unsigned char bToggle = pad->vt->IsDown(pad, g_n82D94D1C);
+    int nToggle = *(int*)(p + 0x1B80);
+    if (nToggle == 0 && bToggle)
+    {
+        *(int*)(p + 0x1B80) = 1;
+        p[0x1B84] = 1;
+    }
+    else if (nToggle == 1 && !bToggle)
+    {
+        *(int*)(p + 0x1B80) = 0;
+        p[0x1B84] = 1;
+    }
+    p[0x17AA] = pad->vt->IsDown(pad, g_n82D94D30);
+
+    float fZero = g_f820722DC;
+    char bAny;
+    if (fabsf((float)pad->vt->IsDown(pad, g_n82D94DD0)) != fZero)
+        bAny = 1;
+    else
+        bAny = (fabsf((float)pad->vt->IsDown(pad, g_n82D94DD4)) != fZero) ? 1 : 0;
+    p[0x17AE] = bAny;
+
+    if (pad->vt->IsDown(pad, g_n82D94DD0))
+    {
+        cInputAxis_Raw* pAxis = (cInputAxis_Raw*)pad->vt->GetAxis(pad, g_n82D94DD0);
+        if (pAxis->vt->GetValue(pAxis) > fZero)
+            *(float*)(p + 0x17B4) = fZero;
+    }
+    if (!pad->vt->IsDown(pad, g_n82D94D30))
+        *(float*)(p + 0x1B44) = fZero;
+
+    if (pad->vt->IsDown(pad, g_n82D94DC4) && *(int*)(p + 0x196C) == 0x14)
+    {
+        sub_8228B440((cVirtualCamera*)p, 0);
+        sub_82289C18((cVirtualCamera*)p, 0);
+    }
+
+    if (p[0x162B] && p[0x17AA])
+    {
+        float vx = *(float*)(p + 0x1790), vy = *(float*)(p + 0x1794), vz = *(float*)(p + 0x1798);
+        float fLen2 = vx * vx + vy * vy + vz * vz;
+        if (fLen2 > g_f82BAE5D8 && fabsf(*(float*)(p + 0x1770)) < g_f82070930)
+        {
+            p[0x162B] = 0;
+            *(float*)(p + 0x1B44) = g_f82072D38;
+        }
+    }
+
+    float fCur = *(float*)(p + 0x1B40);
+    float fTgt = *(float*)(p + 0x1B44);
+    if (fCur < fTgt)
+    {
+        float fNew = fCur + g_f820EDD0C;
+        *(float*)(p + 0x1B40) = fNew;
+        if (fNew > fTgt)
+            *(float*)(p + 0x1B40) = fTgt;
+    }
+    fCur = *(float*)(p + 0x1B40);
+    if (fCur > fTgt)
+    {
+        fCur = (fTgt - fCur) * g_f8206F394 + fCur;
+        *(float*)(p + 0x1B40) = fCur;
+        if (fCur < fTgt)
+            *(float*)(p + 0x1B40) = fTgt;
+    }
+    fTgt = fTgt - fTgt * g_f820ED704;
+    *(float*)(p + 0x1B44) = fTgt;
+    if (fTgt < fZero)
+        *(float*)(p + 0x1B44) = fZero;
+}
+
 // retail 8228B440 - PROVISIONAL name: select a camera mode; mode 0x16 first drops the delegate node at +0x1D64.
 __declspec(noinline) void sub_8228B440(cVirtualCamera* pThis, int nValue)
 {
@@ -1116,6 +1272,56 @@ void cVirtualCamera_GetYawPitchBetween_8228D5D0(void* pUnused, const float* pA, 
     *pYaw = (float)fmod((double)*pYaw, g_d820ED640);
     *pPitch = *pPitch * g_f82072738;
     *pPitch = (float)fmod((double)*pPitch, g_d820ED640);
+}
+
+extern void sub_82503CD8(void* pOwner, void* pMtx);                             // retail 82503CD8
+extern void sub_82378A70(void* pMtx, const void* pAxis, float fDegrees);       // retail 82378A70 (Fun_Runtime::Mtx::RotateSet)
+extern void sub_8228C148(char* pThis, float a, float b, float c, float d);     // retail 8228C148
+extern float g_f820ED7D4;   // retail 820ED7D4 (-0.0f)
+extern float g_f82BAE5DC;   // retail 82BAE5DC
+extern float g_f82BA9090;   // retail 82BA9090
+void cVirtualCamera_GetYawPitch_8228DC38(void* pUnused, void* pMtx, float* pPitch, float* pYaw);
+
+// retail 8228A248 (PROVISIONAL name): while the transition counter at +0x1970 is positive (and the state at +0x196C is not 0x14), re-bases the camera on
+// the target matrix at +0x19F0: derives yaw/pitch from it, rebuilds the matrix as a pure yaw rotation, resets the blend fields and
+// mirrors the matrix into +0x1A30..+0x1A6C, then hands off to 8228C148.
+static void cVirtualCamera_ApplyOrientTarget_8228A248(char* p)
+{
+    if (*(int*)(p + 0x1970) > 0 && *(int*)(p + 0x196C) != 0x14)
+    {
+        char* pMtx = p + 0x19F0;
+        sub_82503CD8(*(void**)(p + 0x1640), pMtx);
+        StoreVec(p + 0x1850, (const unsigned int*)(p + 0x1A20));
+        cVirtualCamera_GetYawPitch_8228DC38(p, pMtx, (float*)(p + 0x1864), (float*)(p + 0x1860));
+        sub_82378A70(pMtx, g_Vec8306F4A0, -*(float*)(p + 0x1860));
+        *(unsigned int*)(p + 0x1A20) = *(unsigned int*)(p + 0x1850);
+        *(unsigned int*)(p + 0x1A28) = *(unsigned int*)(p + 0x1858);
+        *(unsigned int*)(p + 0x1A24) = *(unsigned int*)(p + 0x1854);
+        *(float*)(p + 0x1864) = g_f820ED7D4;
+        float fZero = g_f820722DC;
+        float fOne = g_f820722CC;
+        *(float*)(p + 0x1B64) = fZero;
+        *(float*)(p + 0x1B60) = fZero;
+        *(float*)(p + 0x17B4) = fZero;
+        *(float*)(p + 0x1884) = fZero;
+        *(float*)(p + 0x18A0) = *(float*)(p + 0x1860);
+        *(float*)(p + 0x1880) = *(float*)(p + 0x1860);
+        StoreVec(p + 0x1870, (const unsigned int*)(p + 0x1850));
+        *(float*)(p + 0x1868) = fOne;
+        *(float*)(p + 0x1888) = fOne;
+        *(float*)(p + 0x1B70) = fZero;
+        *(float*)(p + 0x1B74) = fZero;
+        *(float*)(p + 0x1988) = fZero;
+        *(float*)(p + 0x198C) = g_f82BAE5DC;
+        *(float*)(p + 0x1778) = *(float*)(p + 0x1860);
+        *(float*)(p + 0x1770) = fZero;
+        StoreVec(p + 0x1A30, (const unsigned int*)pMtx);
+        StoreVec(p + 0x1A40, (const unsigned int*)(p + 0x1A00));
+        StoreVec(p + 0x1A50, (const unsigned int*)(p + 0x1A10));
+        StoreVec(p + 0x1A60, (const unsigned int*)(p + 0x1A20));
+        sub_8228C148(p, fOne, fZero, fZero, g_f82BA9090);
+        *(int*)(p + 0x1970) -= 1;
+    }
 }
 
 // retail 8228DC38 (PROVISIONAL name; free helper, 'this' unused): transforms the unit forward vector (0,0,1) by pMtx and returns its

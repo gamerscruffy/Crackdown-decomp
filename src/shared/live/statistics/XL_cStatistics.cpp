@@ -2076,3 +2076,196 @@ std::wstring sub_824285C0(char* pThis, char* pRow)
     ((tFormat)(*(int**)pBase)[0xC / 4])(&sResult, pBase);
     return sResult;
 }
+
+extern char* sub_82458B88();                   // retail 82458B88 (singleton instance, list at +0x48/+0x4C)
+extern char* sub_82459078();                   // retail 82459078 (singleton instance)
+extern unsigned sub_82744B50(int nUser, void* pXuid); // retail 82744B50 (MapErrorCode / XUserGetXUID)
+extern void sub_82299000(...);                 // retail 82299000 SaveGameSpew (stripped stub)
+extern char g_aXuidErrStr_820AB1C8[];          // retail 820AB1C8
+extern unsigned char g_b82DE2940;              // retail 82DE2940
+extern void sub_824294E8(char* pStats);        // retail 824294E8
+extern void sub_82429090(void* pResult, char* pStats, unsigned __int64 nXuid); // retail 82429090
+
+// retail 82429748: PROVISIONAL name; per-frame leaderboard refresh (the XL_cStatistics object itself).
+void XL_cStatistics_UpdateLeaderboards_82429748(char* pThis)
+{
+    if (sub_82418938(sub_823C65A0()) != 2)
+        return;
+    if (*(unsigned __int64*)(pThis + 0x70) == 0)
+    {
+        *(unsigned __int64*)(pThis + 0x70) = 900;
+        sub_824294E8(pThis);
+        if (g_b82DE2940 != 0 && *(unsigned*)(pThis + 0x3C) <= 0x10 && *(unsigned*)(sub_82459078() + 0x1C) <= 0x20)
+        {
+            char* pItem = *(char**)(sub_82458B88() + 0x48);
+            if (*(char**)(sub_82458B88() + 0x4C) != pItem)
+            {
+                do
+                {
+                    int aRef[2];
+                    sub_82429090(aRef, pThis, *(unsigned __int64*)(pItem + 6));
+                    aRef[0] = 0x820ACE24;
+                    RefPtr_Release_8245B9B8((sRefPtr*)aRef);
+                    pItem += 0xD4;
+                } while (*(char**)(sub_82458B88() + 0x4C) != pItem);
+            }
+            unsigned __int64 nXuid;
+            unsigned nErr = sub_82744B50(*(int*)(sub_823C65A0() + 0x10), &nXuid);
+            if (nErr != 0)
+            {
+                sub_82299000(g_aXuidErrStr_820AB1C8, nErr);
+                nXuid = 0;
+            }
+            int aRef[2];
+            sub_82429090(aRef, pThis, nXuid);
+            aRef[0] = 0x820ACE24;
+            RefPtr_Release_8245B9B8((sRefPtr*)aRef);
+        }
+    }
+    else
+        *(unsigned __int64*)(pThis + 0x70) -= 1;
+    if (*(unsigned __int64*)(pThis + 0x78) == 0)
+        sub_824298B0(pThis);
+    else
+        *(unsigned __int64*)(pThis + 0x78) -= 1;
+}
+
+extern void XL_cStatistics_DequePushFront_82448AA0(void* pDeque, void* pValue); // retail 82448AA0
+extern int sub_82744D40(int hEnum, void* pBuffer, unsigned nSize, int nUnused); // retail 82744D40 (enumerator read)
+
+// retail 8242A580: PROVISIONAL name; starts a top-stats read (enumerate by rank) for the request in pThis.
+void XL_cStatistics_StartReadTop_8242A580(char* pThis)
+{
+    if (*(int*)(pThis + 0x3C) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block((void*)*(int*)(pThis + 0x3C), (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        *(int*)(pThis + 0x3C) = 0;
+    }
+    int* pSpec = (int*)new((eMemType)0x40, "z:\\rtw\\depts\\prog\\libraries\\shared\\live\\XL_cStatistics.cpp", 0x4FB) char[0x88];
+    *(int**)(pThis + 0x3C) = pSpec;
+    char* pColumns = *(char**)(pThis + 0x34);
+    pSpec[0] = *(int*)(pColumns + 0xC);
+    int nCount;
+    if (*(int*)(pColumns + 0x24) == 0)
+        nCount = 0;
+    else
+        nCount = (*(int*)(pColumns + 0x28) - *(int*)(pColumns + 0x24)) / 0xC;
+    *(int*)(*(int*)(pThis + 0x3C) + 4) = nCount;
+    unsigned short* pId = *(unsigned short**)(*(int*)(pThis + 0x34) + 0x24);
+    if (*(unsigned short**)(*(int*)(pThis + 0x34) + 0x28) != pId)
+    {
+        int nOff = 8;
+        do
+        {
+            unsigned short nValue = *pId;
+            pId += 6;
+            *(unsigned short*)(nOff + *(int*)(pThis + 0x3C)) = nValue;
+            nOff += 2;
+        } while (*(unsigned short**)(*(int*)(pThis + 0x34) + 0x28) != pId);
+    }
+    DWORD r = XUserCreateStatsEnumeratorByRank(0, *(DWORD*)(pThis + 0x24) + 1, 1, 1,
+        *(PXUSER_STATS_SPEC*)(pThis + 0x3C), (DWORD*)(pThis + 0x44), (PHANDLE)(pThis + 0x48));
+    if (r == 0)
+    {
+        if (*(int*)(pThis + 0x40) != 0)
+        {
+            Fun_Runtime::cMemoryBlock block((void*)*(int*)(pThis + 0x40), (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+            *(int*)(pThis + 0x40) = 0;
+        }
+        Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(*(unsigned*)(pThis + 0x44), 0x10, (eMemType)0x40, 0x53));
+        if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+            block.AllocatePhysical();
+        else
+            block.Allocate();
+        *(int*)(pThis + 0x40) = (int)((char*)block.MemoryUser() + 0x18);
+        for (int i = 0; i < 7; ++i)
+            *(int*)(pThis + 0x4C + i * 4) = 0;
+        int e = sub_82744D40(*(int*)(pThis + 0x48), *(void**)(pThis + 0x40), *(unsigned*)(pThis + 0x44), 0);
+        if (e == 0 || e == 0x3E5)
+        {
+            *(int*)(pThis + 8) = 4;
+            return;
+        }
+    }
+    XL_cStatistics_DequePushFront_82448AA0(pThis + 0xC, pThis + 0x20);
+    *(int*)(pThis + 8) = 5;
+}
+
+// retail 8242A2E8: PROVISIONAL name; starts a single-player stat read (XUserReadStats) for the request in pThis.
+void XL_cStatistics_StartReadPlayer_8242A2E8(char* pThis)
+{
+    if (*(int*)(pThis + 0x38) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block((void*)*(int*)(pThis + 0x38), (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        *(int*)(pThis + 0x38) = 0;
+    }
+    __int64* pXuid = (__int64*)new((eMemType)0x40, "z:\\rtw\\depts\\prog\\libraries\\shared\\live\\XL_cStatistics.cpp", 0x49F) char[8];
+    *(__int64**)(pThis + 0x38) = pXuid;
+    *pXuid = *(__int64*)(pThis + 0x28);
+    if (*(int*)(pThis + 0x3C) != 0)
+    {
+        Fun_Runtime::cMemoryBlock block((void*)*(int*)(pThis + 0x3C), (Fun_Runtime::eMemCtorType)1);
+        block.Deallocate();
+        *(int*)(pThis + 0x3C) = 0;
+    }
+    int* pSpec = (int*)new((eMemType)0x40, "z:\\rtw\\depts\\prog\\libraries\\shared\\live\\XL_cStatistics.cpp", 0x4A5) char[0x88];
+    *(int**)(pThis + 0x3C) = pSpec;
+    char* pColumns = *(char**)(pThis + 0x34);
+    pSpec[0] = *(int*)(pColumns + 0xC);
+    int nCount;
+    if (*(int*)(pColumns + 0x24) == 0)
+        nCount = 0;
+    else
+        nCount = (*(int*)(pColumns + 0x28) - *(int*)(pColumns + 0x24)) / 0xC;
+    *(int*)(*(int*)(pThis + 0x3C) + 4) = nCount;
+    unsigned short* pId = *(unsigned short**)(*(int*)(pThis + 0x34) + 0x24);
+    if (*(unsigned short**)(*(int*)(pThis + 0x34) + 0x28) != pId)
+    {
+        int nOff = 8;
+        do
+        {
+            unsigned short nValue = *pId;
+            pId += 6;
+            *(unsigned short*)(nOff + *(int*)(pThis + 0x3C)) = nValue;
+            nOff += 2;
+        } while (*(unsigned short**)(*(int*)(pThis + 0x34) + 0x28) != pId);
+    }
+    for (int i = 0; i < 7; ++i)
+        *(int*)(pThis + 0x4C + i * 4) = 0;
+    unsigned* pSize = (unsigned*)(pThis + 0x44);
+    *pSize = 8;
+    DWORD r;
+    for (;;)
+    {
+        if (*(int*)(pThis + 0x40) != 0)
+        {
+            Fun_Runtime::cMemoryBlock block((void*)*(int*)(pThis + 0x40), (Fun_Runtime::eMemCtorType)0);
+            block.Deallocate();
+        }
+        Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(*pSize, 0x10, (eMemType)0x40, 0x53));
+        if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+            block.AllocatePhysical();
+        else
+            block.Allocate();
+        unsigned nPrev = *pSize;
+        *(int*)(pThis + 0x40) = (int)((char*)block.MemoryUser() + 0x18);
+        r = XUserReadStats(0, 1, *(const XUID**)(pThis + 0x38), 1, *(PXUSER_STATS_SPEC*)(pThis + 0x3C), (DWORD*)pSize,
+            (PXUSER_STATS_READ_RESULTS)((char*)block.MemoryUser() + 0x18), (PXOVERLAPPED)(pThis + 0x4C));
+        if (r == 0)
+            break;
+        if (r != 0x7A)
+            break;
+        if (*pSize <= nPrev)
+            *pSize = *pSize << 1;
+    }
+    if (r == 0 || r == 0x3E5)
+        *(int*)(pThis + 8) = 2;
+    else
+    {
+        XL_cStatistics_DequePushFront_82448AA0(pThis + 0xC, pThis + 0x20);
+        *(int*)(pThis + 8) = 5;
+    }
+}

@@ -1732,3 +1732,188 @@ void* cRooftopRaceMission_Slot0_82213320(char* pThis, unsigned nFlags)
 {
     return DeletingDtor_82208790(pThis - 0x1C, nFlags);
 }
+
+extern void sub_82211A68();                 // retail 82211A68, declared only
+extern char g_Table_82DE31F8[];             // retail 82DE31F8 (0x28-byte records)
+extern char g_Table_82DE35E8[];             // retail 82DE35E8 (0x28-byte records)
+
+// retail 8220A810 - PROVISIONAL name: looks up the race record for the id at +0x124 in the hash table of the 82DE23CC object, picks the table from flag bit 0 (+0x130),
+// lazily numbers the 26 slots at +0x4B98 of that object, caches the time limit at +0x168 and clamps every racer's (+0x14) time to it, then calls virtual +0x60
+void RooftopRace_InitTimeLimits_8220A810(char* pThis)
+{
+    char* pMgr = (char*)g_pUnknown82DE23CC;
+    unsigned nKey = *(unsigned*)(pThis + 0x124);
+    long long nValue = 0;
+    for (char* pNode = *(char**)(pMgr + (*(unsigned*)(pMgr + 0x25E4) & nKey) * 0x14 + 0x11E8); pNode != 0; pNode = *(char**)(pNode + 4))
+    {
+        if (*(unsigned*)(pNode + 8) == nKey)
+        {
+            nValue = *(long long*)(pNode + 0x18);
+            break;
+        }
+    }
+    *(long long*)(pThis + 0x160) = nValue;
+    char* pTable = 0;
+    *(int*)(pThis + 0x158) = 0;
+    *(int*)(pThis + 0x15C) = 0;
+    if ((*(unsigned*)(pThis + 0x130) & 1) == 0)
+    {
+        *(int*)(pThis + 0x15C) = 0x28;
+        sub_82211A68();
+        pTable = g_Table_82DE35E8;
+    }
+    else
+    {
+        *(int*)(pThis + 0x15C) = 0x27;
+        sub_82211A68();
+        pTable = g_Table_82DE31F8;
+    }
+    nKey = *(unsigned*)(pThis + 0x124);
+    if (*(char*)(pMgr + 0x4C00) == 0)
+    {
+        int nA = 0;
+        int nB = 0;
+        for (int i = 0; i < 0x1A; i++)
+        {
+            int nType = *(int*)(pMgr + 0x4B30 + i * 4);
+            if (nType == 1)
+                *(int*)(pMgr + 0x4B98 + i * 4) = nA++;
+            else if (nType == 2)
+                *(int*)(pMgr + 0x4B98 + i * 4) = nB++;
+        }
+        *(char*)(pMgr + 0x4C00) = 1;
+    }
+    *(int*)(pThis + 0x168) = *(int*)(pTable + *(int*)(pMgr + (nKey + 0x12E6) * 4) * 0x28 + 0xC);
+    typedef int (*tIsKindOf)(void*, void*);
+    char* pSentinel = *(char**)(pThis + 0xE8);
+    for (char* pNode = *(char**)pSentinel; pSentinel != pNode; pNode = *(char**)pNode)
+    {
+        char* pRacer = *(char**)(pNode + 8);
+        char* pSub = *(char**)(pRacer + 0xC);
+        if (pSub != 0 && pSub != (char*)0x20 && (unsigned char)(*(tIsKindOf**)(pSub + 0x14))[1](pSub + 0x14, g_pUnknown830A33AC))
+        {
+            double dLimit = (double)*(float*)(pThis + 0x168);
+            unsigned nId = *(unsigned*)(pThis + 0x124);
+            char* pBase = sub_8220C108(pRacer);
+            double dTime = (double)(float)((double)*(unsigned*)(*(char**)(pBase + 0x1318) + (nId + 0x15) * 4) * 0.0010000000474974513);
+            if (0.0 < dTime && dTime < dLimit)
+                dLimit = dTime;
+            *(float*)(pRacer + 0x14) = (float)dLimit;
+        }
+    }
+    *(float*)(pThis + 0x104) = g_fMissionDefault_82BADDD8;
+    typedef void (*tVirt)(void*);
+    (*(tVirt**)pThis)[0x60 / 4](pThis);
+}
+
+extern void sub_825E3F38(void* pA, void* pB);                       // retail 825E3F38 (also declared in cRooftopRaceCheckPoint.cpp)
+extern void sub_822052C8(void* pEffect, int nFlags);                // retail 822052C8 (effect instance deleting dtor)
+extern void* g_pUnknown82D9D8F0;                                    // retail 82D9D8F0: the particle effect manager
+extern void sub_82257BE0();                                         // retail 82257BE0 (AudioPlatform_ReleaseCommandSlot)
+extern int sub_821E5F20(void* pManager, int nHandle);               // retail 821E5F20 (AI event unsubscribe, returns the cleared handle)
+extern void sub_82AB62C8(void* pDst, int nBytes);                   // retail 82AB62C8 (memmove_s tail)
+
+// retail 82208A50 - PROVISIONAL name: cRooftopRaceMission teardown called from the destructor (Dtor_822087F8). When the +0xF0 flag is set it clears it,
+// releases the per-player records (+0xE8 list), checkpoints (+0xD8 vector: audio slot, effect, event subscription, map icon, memory), removes the mission
+// from the manager list at +0x4B24/+0x4B28 and frees the wstring object at +0x100.
+void sub_82208A50(void* pObject)
+{
+    char* pThis = static_cast<char*>(pObject);
+    char* pLocal = g_pUnknown82DE3F3C;
+    if (*(char*)(pThis + 0xF0) == 0)
+        return;
+    *(char*)(pThis + 0xF0) = 0;
+    char* pManager = (char*)g_pUnknown82DE23CC;
+    typedef int (*tVcall4)(void*);
+    int nId = (*(tVcall4**)(pLocal + 0x18))[1](pLocal + 0x18);
+    if (sub_821FEEF0(pManager, nId) == pThis)
+        RooftopRace_UpdateOtherPlayerCheckPoints_8220DA30(pManager, pThis, pLocal);
+    int* pSentinel = *(int**)(pThis + 0xE8);
+    for (int* pNode = (int*)*pSentinel; pSentinel != pNode; pNode = (int*)*pNode)
+    {
+        char* pRecord = (char*)pNode[2];
+        char aEventA[0x10];
+        char aEventB[0x10];
+        sub_8220EDC0(pManager, aEventA);
+        if (*(unsigned*)(pRecord + 0x24) > 1 && *(char*)(pRecord + 0x1C) == 0)
+        {
+            typedef void (*tVcall38)(void*);
+            ((tVcall38)(*(int**)**(int***)(*(char**)(pThis + 0xD8) + *(unsigned*)(pRecord + 0x24) * 4))[0x38 / 4])(aEventB);
+        }
+        sub_82208E10(pRecord, 1);
+    }
+    sub_8253EFC8(pThis + 0xE4);
+    int** pEntry = *(int***)(pThis + 0xD8);
+    unsigned nIndex = 0;
+    for (; *(int***)(pThis + 0xDC) != pEntry; pEntry++)
+    {
+        char aEvent[0x10];
+        if (nIndex < 2)
+        {
+            typedef void (*tVcall38)(void*);
+            ((tVcall38)(*(int**)**pEntry)[0x38 / 4])(aEvent);
+        }
+        char* pCheckPoint = (char*)*pEntry;
+        nIndex++;
+        if (pCheckPoint != 0)
+        {
+            if (*(int*)(pCheckPoint + 0x14) >= 0)
+            {
+                sub_82257BE0();
+                *(int*)(pCheckPoint + 0x14) = -8;
+            }
+            if (*(int*)(pCheckPoint + 0x10) != 0)
+            {
+                char* pEffect = *(char**)(pCheckPoint + 0x10);
+                sub_825E3F38(g_pUnknown82D9D8F0, pEffect);
+                int nRefs = *(int*)(pEffect + 0x8C) - 1;
+                *(int*)(pEffect + 0x8C) = nRefs;
+                if (nRefs == 0)
+                    sub_822052C8(pEffect, 1);
+                *(int*)(pCheckPoint + 0x10) = 0;
+            }
+            *(int*)(pCheckPoint + 4) = sub_821E5F20(g_pAIEventManager_82DE23A4, *(int*)(pCheckPoint + 4));
+            RooftopRaceCheckPoint_DestroyMapIcon_8220D1A0(pCheckPoint);
+            char aBlock[0x10];
+            sub_82380BC0(aBlock, pCheckPoint, 1);
+            sub_82380C78(aBlock);
+            *pEntry = 0;
+        }
+    }
+    if (*(int*)(pThis + 0xDC) != *(int*)(pThis + 0xD8))
+        *(int*)(pThis + 0xDC) = *(int*)(pThis + 0xD8);
+    int* pFind = *(int**)(pManager + 0x4B24);
+    while (*(int**)(pManager + 0x4B28) != pFind && *pFind != (int)pThis)
+        pFind++;
+    if (*(int**)(pManager + 0x4B28) != pFind)
+    {
+        int nTail = (*(int*)(pManager + 0x4B28) - (int)(pFind + 1)) >> 2;
+        if (nTail > 0)
+            sub_82AB62C8(pFind, nTail << 2);
+        *(int*)(pManager + 0x4B28) -= 4;
+    }
+    char* pStr = *(char**)(pThis + 0x100);
+    if (pStr != 0)
+    {
+        char aBlock[0x10];
+        if (*(unsigned*)(pStr + 0x40) > 7 && *(int*)(pStr + 0x2C) != 0)
+        {
+            sub_82380BC0(aBlock, *(void**)(pStr + 0x2C), 0);
+            sub_82380C78(aBlock);
+        }
+        *(int*)(pStr + 0x3C) = 0;
+        *(int*)(pStr + 0x40) = 7;
+        *(short*)(pStr + 0x2C) = 0;
+        if (*(unsigned*)(pStr + 0x24) > 7 && *(int*)(pStr + 0x10) != 0)
+        {
+            sub_82380BC0(aBlock, *(void**)(pStr + 0x10), 0);
+            sub_82380C78(aBlock);
+        }
+        *(int*)(pStr + 0x24) = 7;
+        *(int*)(pStr + 0x20) = 0;
+        *(short*)(pStr + 0x10) = 0;
+        sub_82380BC0(aBlock, pStr, 1);
+        sub_82380C78(aBlock);
+        *(int*)(pThis + 0x100) = 0;
+    }
+}

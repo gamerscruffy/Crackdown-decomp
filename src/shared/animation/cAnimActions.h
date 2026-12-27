@@ -649,6 +649,7 @@ public:
 class cAnimRequest5CActions : public cAnimRequestTrackActions
 {
 public:
+    void Dispatch(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82228CB8 (PROVISIONAL name)
     void PlayRequest5C(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82228EC8
     void PlayRequest5D(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 82228FC0
     void PlayRequest5E(cCharacterAnimation* pAnim, sAnimActionArgs& args); // retail 822290B8

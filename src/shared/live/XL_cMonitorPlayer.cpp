@@ -251,3 +251,88 @@ char* cMonitorPlayer_DtorThunk_8245D7D8(char* pThis, unsigned flags)
 {
     return sub_82437080(pThis - 4, flags);
 }
+
+extern void sub_82299000(...); // retail 82299000 SaveGameSpew: stripped debug-log stub
+namespace Live
+{
+
+// retail 82437C20: reads the finished presence enumeration into m_NewPresences (reusing the published record when the XUID is
+// already known) and, once all records are in, publishes the list and signals the change.
+void cMonitorPlayer::ReadResults()
+{
+    DWORD dwResult = XGetOverlappedResult(&m_Overlapped, 0, FALSE);
+    if (dwResult > 0x3E5)
+    {
+        if (dwResult != 0x65B)
+        {
+            CloseHandle(m_hEnum);
+            m_bUpToDate = false;
+            m_State = 0;
+            UnknownLiveSingletonInstance();
+            return;
+        }
+    }
+    else
+    {
+        if (dwResult >= 0x3E4)
+            return;
+        if (dwResult != 0)
+        {
+            CloseHandle(m_hEnum);
+            m_bUpToDate = false;
+            m_State = 0;
+            UnknownLiveSingletonInstance();
+            return;
+        }
+    }
+    sub_82299000(L"End get list of monitored players data");
+    unsigned int nRead = 0;
+    if (dwResult != 0x65B && m_cbBuffer / sizeof(XONLINE_PRESENCE) != 0)
+    {
+        XONLINE_PRESENCE* pRec = m_pBuffer;
+        do
+        {
+            if (pRec->xuid == 0)
+                break;
+            ++nRead;
+            ++pRec;
+        } while (nRead < m_cbBuffer / sizeof(XONLINE_PRESENCE));
+    }
+    for (unsigned int i = 0; i < nRead; ++i)
+    {
+        tPresences::iterator it = m_Presences.begin();
+        while (it != m_Presences.end() && it->m_Presence.xuid != m_pBuffer[i].xuid)
+            ++it;
+        if (it == m_Presences.end())
+        {
+            cMonitoredPresence temp;
+            memcpy(&temp.m_Presence, &m_pBuffer[i], sizeof(XONLINE_PRESENCE));
+            m_NewPresences.push_back(temp);
+        }
+        else
+        {
+            m_NewPresences.push_back(*it);
+            memcpy(&m_NewPresences.back().m_Presence, &m_pBuffer[i], sizeof(XONLINE_PRESENCE));
+        }
+    }
+    if (CloseHandle(m_hEnum) == 0)
+    {
+        m_bUpToDate = false;
+        m_State = 0;
+        return;
+    }
+    if (nRead < m_dwPeersToReturn)
+    {
+        m_Presences = m_NewPresences;
+        m_NewPresences.clear();
+        UnknownLiveSingletonInstance();
+        m_State = 0;
+    }
+    else
+    {
+        m_State = 2;
+    }
+    m_Changed.Emit();
+}
+
+} // namespace Live

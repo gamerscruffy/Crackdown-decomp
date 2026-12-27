@@ -1010,6 +1010,56 @@ void ControlPads_Update_82412AC0(char* pThis, unsigned nMask, char bFlag)
     }
 }
 
+// retail 82412DE0 (PROVISIONAL name): analog stick dead-zone rescale. Values inside +-nDeadZone give 0; the rest is
+// rescaled so nDeadZone..0x7FFF maps to 0..32767. (pThis unused.)
+short ControlPads_ScaleStick_82412DE0(char* pThis, short nValue, short nDeadZone)
+{
+    int v = nValue;
+    int d = nDeadZone;
+    float fRange = (float)(0x7FFF - d);
+    if (v >= 0)
+    {
+        if (v < d)
+            return 0;
+        if (v > 0)
+            return (short)(int)(((float)(v - d) / fRange) * 32767.0f);
+    }
+    if (-d < v)
+        return 0;
+    if (v < 0)
+        return (short)(int)(((float)(v + d) / fRange) * 32767.0f);
+    return (short)(int)(((float)(v - d) / fRange) * 32767.0f);
+}
+
+// retail 82412B68 (PROVISIONAL name): address of pad slot nIndex (0x8A8-byte records starting at +4).
+char* ControlPads_GetSlot_82412B68(char* pThis, int nIndex)
+{
+    return pThis + nIndex * 0x8A8 + 4;
+}
+
+extern void sub_82743790(int nArg0, int nArg1, void* pArg2); // retail 82743790 (xam pad call)
+
+// retail 82412FE0 (PROVISIONAL name): stores the pad-enabled flag at +0x880; when set, forwards (+0x87C, 1, +0x894) to the
+// pad call, otherwise clears the 9-word pad state block at +0x884..+0x8A4.
+void ControlPads_SetEnabled_82412FE0(char* pThis, char bEnable)
+{
+    *(char*)(pThis + 0x880) = bEnable;
+    if (bEnable != 0)
+    {
+        sub_82743790(*(int*)(pThis + 0x87C), 1, pThis + 0x894);
+        return;
+    }
+    *(int*)(pThis + 0x884) = 0;
+    *(int*)(pThis + 0x888) = 0;
+    *(int*)(pThis + 0x88C) = 0;
+    *(int*)(pThis + 0x890) = 0;
+    *(int*)(pThis + 0x894) = 0;
+    *(int*)(pThis + 0x898) = 0;
+    *(int*)(pThis + 0x89C) = 0;
+    *(int*)(pThis + 0x8A0) = 0;
+    *(int*)(pThis + 0x8A4) = 0;
+}
+
 extern void sub_8240B5B8(char* pEntry);
 extern float sub_8254C568();
 typedef void (*tSlotVCallSet)(char*, int, int);
@@ -1258,6 +1308,31 @@ void KeyNameMap_LowerBound_82416878(char** pOut, void* /*pThis*/, void* pKey)
         }
     }
     *pOut = pBest;
+}
+
+// retail 82410978 (PROVISIONAL name): looks a key name up in the key-name map (used by the console "bind" command). Found: code
+// from node +0x28 (values >= 0x5800 are rebased by -0x5750), +4 = 0. Not found: code 0 and the name's first character in +4.
+unsigned* KeyNameMap_Find_82410978(unsigned* pOut, const wchar_t* pName)
+{
+    std::wstring sName(pName);
+    char* pFound;
+    KeyNameMap_LowerBound_82416878(&pFound, g_aKeyNameMap_83083ADC, &sName);
+    char* pHead = *reinterpret_cast<char**>(g_aKeyNameMap_83083ADC + 4);
+    if (pHead != pFound && sub_821E2AE8(&sName, pFound + 0xC) == 0)
+    {
+        unsigned nCode = *(unsigned*)(pFound + 0x28);
+        *pOut = nCode;
+        if (nCode > 0x57FF)
+            *pOut = nCode - 0x5750;
+        *(unsigned short*)(pOut + 1) = 0;
+    }
+    else
+    {
+        *pOut = 0;
+        *(unsigned short*)(pOut + 1) = sName[0];
+    }
+    pOut[2] = 0;
+    return pOut;
 }
 
 // Reader cursor shared by the text-mode (4) and binary-mode (2) replay readers: {stream, owner-specific word}.

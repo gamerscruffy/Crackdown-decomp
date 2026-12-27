@@ -2964,3 +2964,37 @@ float cCharacterAnimation::Query8221AEA8(int nId)
 // std::map<int, void*>::find as the retail non-inlined copy (callers: HasLoadedClip, FindClip, FindScale, Find)
 typedef std::_Tree<std::_Tmap_traits<int, void*, std::less<int>, std::allocator<std::pair<const int, void*> >, false> > tAnimClipTree;
 template tAnimClipTree::iterator tAnimClipTree::find(const int&); // retail 82248E08
+
+// retail 82228CB8 (PROVISIONAL name): requests 0x5C-0x62 go to PlayRequest5C-62; 0x63-0x67 play ids 0x149-0x14D directly
+void cAnimRequest5CActions::Dispatch(cCharacterAnimation* pAnim, sAnimActionArgs& args)
+{
+    int nRequest = args.m_nVariant;
+    switch (nRequest)
+    {
+    case 0x5C: PlayRequest5C(pAnim, args); break;
+    case 0x5D: PlayRequest5D(pAnim, args); break;
+    case 0x5E: PlayRequest5E(pAnim, args); break;
+    case 0x5F: PlayRequest5F(pAnim, args); break;
+    case 0x60: PlayRequest60(pAnim, args); break;
+    case 0x61: PlayRequest61(pAnim, args); break;
+    case 0x62: PlayRequest62(pAnim, args); break;
+    case 0x63:
+        pAnim->Play(0x149, (unsigned char)nRequest, 0, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 0x64:
+        pAnim->Play(0x14A, (unsigned char)nRequest, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 0x65:
+        pAnim->Play(0x14B, (unsigned char)nRequest, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 0x66:
+        pAnim->Play(0x14C, (unsigned char)nRequest, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    case 0x67:
+        pAnim->Play(0x14D, (unsigned char)nRequest, args.m_pTarget, 0, 0, g_ProfileDefaults.m_fBlend, true, false);
+        break;
+    default:
+        return;
+    }
+    args.m_nVariant = -1;
+}

@@ -2,6 +2,7 @@
 // +0x0C state, +0x10 results buffer, +0x34 searching, +0x38 ref, +0x40/+0x44 buffers, +0x48 session vector.
 #include <xtl.h>
 #include <string.h>
+#include <math.h>
 #include "XL_cMonitorPlayer.h"
 #include "XL_cLive.h"
 #include "../fundamental/Memory.h"
@@ -26,7 +27,7 @@ extern void sub_8245B710(void* pFirst, void* pLast, int nCount, bool bPred); // 
 extern char* sub_823C65A0(); // Live::cSingleton<Live::cLocalPlayer>::Instance, user index at +0x10
 extern int sub_82418938(void* pPlayer); // sign-in state
 void XL_cSessionSearch_BuildFilters_82421D38(char* pFilters, WORD* pContextCount, void** ppContexts, WORD* pPropertyCount, void** ppProperties, int nMinLevel); // retail 82421D38 builds the search filters
-extern void sub_82420F20(char* pThis);
+void XL_cSessionSearch_End_82420F20(char* pThis);
 
 void XL_cSessionSearch_Start_82420D50(char* pThis);
 
@@ -107,7 +108,7 @@ void XL_cSessionSearch_Poll_82420BC8(char* pBase)
         XL_cSessionSearch_Start_82420D50(pBase - 0x6c);
         break;
     case 3:
-        sub_82420F20(pBase - 0x6c);
+        XL_cSessionSearch_End_82420F20(pBase - 0x6c);
         break;
     case 4:
     {
@@ -671,4 +672,798 @@ void XL_cSearchQueryInt64_Slot17_824240C0(char* pThis, char* pRecord)
 {
     *(unsigned char*)(pThis + 8) = 1;
     *(unsigned __int64*)(pThis + 0x10) = *(unsigned __int64*)(pRecord + 8);
+}
+
+void XL_cSessionSearch_SpecificBegin_82421760(char* pThis);       // retail 82421760 (begin search for specific session)
+extern void RefTree_Erase_824501A8(void* pTree, void* pRoot);    // retail 824501A8
+
+// retail 82421510: PROVISIONAL name; specific-session search tick, called through a virtual base (pThis = object + 0x6C).
+// State 0 begins, 1 ends; state 2 waits on the first pending entry (vector at -0x20/-0x1C) and then clears the result tree.
+void XL_cSessionSearch_SpecificTick_82421510(char* pThis)
+{
+    unsigned int nState = *(unsigned int*)(pThis - 0x4C);
+    if (nState == 0)
+    {
+        XL_cSessionSearch_SpecificBegin_82421760(pThis - 0x6C);
+        return;
+    }
+    if (nState == 1)
+    {
+        XL_cSessionSearch_SpecificEnd_82421AD8(pThis - 0x6C);
+        return;
+    }
+    if (nState >= 3)
+        return;
+
+    char* pBegin = *(char**)(pThis - 0x20);
+    int nCount = (pBegin == 0) ? 0 : (*(int*)(pThis - 0x1C) - (int)pBegin) >> 3;
+    if (nCount == 0)
+    {
+        *(unsigned int*)(pThis - 0x4C) = 0;
+        *(int*)(pThis - 0x10) = *(int*)(pThis - 0x10) + 1;
+    }
+
+    char* pFirst = 0;
+    pBegin = *(char**)(pThis - 0x20);
+    nCount = (pBegin == 0) ? 0 : (*(int*)(pThis - 0x1C) - (int)pBegin) >> 3;
+    if (nCount != 0)
+        pFirst = *(char**)(pBegin + 4);
+
+    bool bDone = false;
+    if (pFirst != 0 && *(char*)(pFirst + 0x10) != 0)
+    {
+        int nResult = *(int*)(pFirst + 0x38);
+        if (nResult == 1 || nResult == 3)
+            bDone = true;
+    }
+    if (!bDone)
+    {
+        pBegin = *(char**)(pThis - 0x20);
+        nCount = (pBegin == 0) ? 0 : (*(int*)(pThis - 0x1C) - (int)pBegin) >> 3;
+        if (nCount == 0)
+        {
+            bDone = false;
+        }
+        else
+        {
+            pFirst = *(char**)(pBegin + 4);
+            if (*(char*)(pFirst + 0x10) == 0)
+            {
+                unsigned int nWait = *(int*)(pThis - 0x14) + 1;
+                *(unsigned int*)(pThis - 0x14) = nWait;
+                bDone = (nWait > 0x708) || (*(char*)(pFirst + 0x11) != 0);
+            }
+            else
+            {
+                bDone = false;
+            }
+        }
+        if (!bDone)
+        {
+            pBegin = *(char**)(pThis - 0x20);
+            nCount = (pBegin == 0) ? 0 : (*(int*)(pThis - 0x1C) - (int)pBegin) >> 3;
+            if (nCount == 0 || *(char*)(*(char**)(pBegin + 4) + 0x10) == 0)
+                bDone = false;
+            else
+                bDone = !(0.0001f < *(float*)(*(char**)(pBegin + 4) + 0x14));
+            if (!bDone)
+                return;
+        }
+    }
+
+    char* pTree = XL_SingletonInstance_82459910();
+    RefTree_Erase_824501A8(pTree + 8, *(char**)(*(char**)(pTree + 0xC) + 4));
+    char* pHead = *(char**)(pTree + 0xC);
+    *(char**)(pHead + 4) = pHead;
+    *(int*)(pTree + 0x10) = 0;
+    **(char***)(pTree + 0xC) = pHead;
+    *(char**)(pHead + 8) = pHead;
+    *(unsigned int*)(pThis - 0x4C) = 0;
+}
+
+// retail 82421F80 - PROVISIONAL name: builds the 14 search-query objects (each ref-counted, held in an
+// sRefPtr slot) and pushes a copy of each reference onto the list at +0x44.
+extern char* XL_cSituation_PropertyBlock5_Ctor_82425EB0(char* pThis);
+extern char* XL_cSituation_PropertyBlock_Ctor_82424DE0(char* pThis);
+extern void sub_8244B230(void* pList, void* pRef); // list push_back of a ref
+extern char* XL_cSearchQuery_Ctor_82425108(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82425218(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82425DD8(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82426480(char* pThis);
+extern char* sub_82426100(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82425A40(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82425AE8(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82425C60(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82425858(char* pThis);
+extern char* XL_cSearchQuery_Ctor_82425968(char* pThis);
+extern char* sub_824253A8(char* pThis);
+extern char Vtbl_820ACE54[];
+extern char Vtbl_820ACC3C[];
+extern char Vtbl_820ACCAC[];
+extern char Vtbl_820ACD5C[];
+
+// pushes a temporary copy of the ref held at pPtr (ptr value) onto the list, then releases the temporary
+static void SessionSearch_PushRef(char* pThis, int nPtr)
+{
+    int aTmp[2];
+    aTmp[1] = nPtr;
+    if (nPtr != 0)
+        ++*(int*)(nPtr + 4);
+    sub_8244B230(pThis + 0x44, aTmp);
+    aTmp[0] = (int)Vtbl_820ACE24;
+    sub_8245B9B8(aTmp);
+}
+
+static void SessionSearch_SetSlot(char* pThis, int nOff, char* pObj)
+{
+    sub_8245B9B8(pThis + nOff);
+    *(char**)(pThis + nOff + 4) = pObj;
+    if (pObj != 0)
+        ++*(int*)(pObj + 4);
+}
+
+#define SS_NEW(size, line) ((char*)new((eMemType)0, __FILE__, (line)) char[(size)])
+#define SS_QUERY(off, line, ctor) \
+    { char* q = SS_NEW(0x2c, line); if (q) q = ctor(q); SessionSearch_SetSlot(pThis, (off), q); }
+
+char* XL_cSessionSearch_Construct_82421F80(char* pThis)
+{
+    *(int*)(pThis + 4) = 0;
+    *(int*)(pThis + 0x48) = 0;
+    *(int*)(pThis + 0x4C) = 0;
+    *(int*)(pThis + 0x50) = 0;
+    *(char**)(pThis + 0x54) = Vtbl_820ACE50;
+    *(int*)(pThis + 0x58) = 0;
+    *(char**)pThis = Vtbl_820ACE54;
+    static const int aSlots[] = { 0x5C, 0x64, 0x6C, 0x74, 0x7C, 0x84, 0x8C, 0x94, 0x9C, 0xA4, 0xAC, 0xB4, 0xBC };
+    for (int i = 0; i < 13; ++i)
+    {
+        *(char**)(pThis + aSlots[i]) = Vtbl_820ACE24;
+        *(int*)(pThis + aSlots[i] + 4) = 0;
+    }
+    XL_cSituation_PropertyBlock5_Ctor_82425EB0(pThis + 0xC4);
+    *(char**)(pThis + 0xEC) = Vtbl_820ACE24;
+    *(int*)(pThis + 0xF0) = 0;
+    XL_cSituation_PropertyBlock_Ctor_82424DE0(pThis + 0xF4);
+
+    SS_QUERY(0x5C, 0x267, XL_cSearchQuery_Ctor_82425108);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x60));
+    SS_QUERY(0x64, 0x269, XL_cSearchQuery_Ctor_82425218);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x68));
+
+    char* pInt = SS_NEW(0x1c, 0x26c);
+    if (pInt)
+    {
+        *(int*)(pInt + 4) = 0;
+        *(char*)(pInt + 0x10) = 0;
+        *(int*)(pInt + 0x14) = 0;
+        *(char**)pInt = Vtbl_820ACC3C;
+        *(int*)(pInt + 8) = 0x800a;
+        *(int*)(pInt + 0x18) = 1;
+    }
+    SessionSearch_SetSlot(pThis, 0x6C, pInt);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x70));
+
+    SS_QUERY(0x74, 0x26f, XL_cSearchQuery_Ctor_82425DD8);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x78));
+    SS_QUERY(0x7C, 0x272, XL_cSearchQuery_Ctor_82426480);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x80));
+    SS_QUERY(0x84, 0x274, sub_82426100);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x88));
+    SS_QUERY(0xB4, 0x277, XL_cSearchQuery_Ctor_82425A40);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0xB8));
+
+    SS_QUERY(0x8C, 0x27a, XL_cSearchQuery_Ctor_82425AE8);
+    SS_QUERY(0x94, 0x27b, XL_cSearchQuery_Ctor_82425C60);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x90));
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x98));
+
+    SS_QUERY(0x9C, 0x27f, XL_cSearchQuery_Ctor_82425858);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0xA0));
+    SS_QUERY(0xA4, 0x282, XL_cSearchQuery_Ctor_82425968);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0xA8));
+
+    char* pA = SS_NEW(0x14, 0x285);
+    if (pA)
+    {
+        *(int*)(pA + 4) = 0;
+        *(char*)(pA + 8) = 0;
+        *(char**)pA = Vtbl_820ACCAC;
+        *(int*)(pA + 0xC) = 0x1000000f;
+    }
+    SessionSearch_SetSlot(pThis, 0xAC, pA);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0xB0));
+
+    char* pB = SS_NEW(0x18, 0x288);
+    if (pB)
+    {
+        *(int*)(pB + 4) = 0;
+        *(char*)(pB + 8) = 0;
+        *(char**)pB = Vtbl_820ACD5C;
+        *(int*)(pB + 0xC) = 0x2000022e;
+    }
+    SessionSearch_SetSlot(pThis, 0xBC, pB);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0xC0));
+
+    for (int i = 0; i < 5; ++i)
+        SessionSearch_PushRef(pThis, *(int*)(pThis + 0xC8 + i * 8));
+
+    SS_QUERY(0xEC, 0x28e, sub_824253A8);
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0xF0));
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0xF8));
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x100));
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x108));
+    SessionSearch_PushRef(pThis, *(int*)(pThis + 0x110));
+    return pThis;
+}
+#undef SS_QUERY
+#undef SS_NEW
+
+extern int sub_82459798(void* pUnknown);
+
+typedef char (*tSlotIsSet)(void*);
+static __forceinline char SS_SlotIsSet(char* pSet, int nOff)
+{
+    void* pSlot = *(void**)(pSet + nOff);
+    return ((tSlotIsSet)(*(void***)pSlot)[0x1C / 4])(pSlot);
+}
+static __forceinline int SS_SlotValue(char* pSet, int nOff)
+{
+    return sub_82459798(*(void**)(pSet + nOff));
+}
+
+// retail 82422C70 (PROVISIONAL name): scores a result entry (pArg, the entry being matched) against the query set pSet. Returns 0 when a
+// required property differs, else 1; the weighted score (normalised by 22) is stored as a float at pSet+0x114.
+char XL_cSessionSearch_ScoreMatch_82422C70(char* pSet, char* pArg)
+{
+    char bOk = 1;
+    float* pScore = (float*)(pSet + 0x114);
+    *pScore = 0.0f;
+    if (SS_SlotIsSet(pSet, 0x60) != 0)
+    {
+        int n = SS_SlotValue(pSet, 0x60);
+        bool b = (n == 1) || (n == 3);
+        if (!b)
+            *pScore = *pScore + 1.0f;
+    }
+    if (SS_SlotIsSet(pSet, 0x80) == 0 || SS_SlotIsSet(pSet, 0x88) == 0)
+    {
+        bOk = 0;
+    }
+    else
+    {
+        bool bCompare = true;
+        if (*(char*)(pArg + 0x18) == 0)
+        {
+            // map lookup (lower_bound on key at slot +0xC) in the tree at slot +0x24
+            char* pSlot = *(char**)(pSet + 0x80);
+            char* pHead = *(char**)(pSlot + 0x24);
+            char* pBest = pHead;
+            char* pNode = *(char**)(pHead + 4);
+            while (*(char*)(pNode + 0x15) == 0)
+            {
+                if (*(unsigned*)(pNode + 0xC) < *(unsigned*)(pSlot + 0xC))
+                    pNode = *(char**)(pNode + 8);
+                else
+                {
+                    pBest = pNode;
+                    pNode = *(char**)pNode;
+                }
+            }
+            char* pFound = pBest;
+            if (pHead == pBest || *(unsigned*)(pSlot + 0xC) < *(unsigned*)(pBest + 0xC))
+                pFound = pHead;
+            if (*(int*)(pFound + 0x10) != 1)
+            {
+                *pScore = *pScore + 1.0f;
+                bCompare = false;
+            }
+        }
+        if (bCompare)
+        {
+            if (sub_82459798(*(void**)(pArg + 0x40)) != SS_SlotValue(pSet, 0x88))
+                bOk = 0;
+            else
+                *pScore = *pScore + 1.0f;
+        }
+    }
+    if (SS_SlotIsSet(pSet, 0x90) == 0 || SS_SlotIsSet(pSet, 0x98) == 0)
+    {
+        bOk = 0;
+    }
+    else
+    {
+        void* pA = *(void**)(pArg + 0x58);
+        void* pB = *(void**)(pSet + 0x90);
+        if (sub_82459798(pB) == sub_82459798(pA))
+            *pScore = *pScore + 1.0f;
+        else if (sub_82459798(pB) == 5 || sub_82459798(pA) == 5)
+            *pScore = *pScore + 0.7f;
+        else
+            bOk = 0;
+        pA = *(void**)(pArg + 0x50);
+        pB = *(void**)(pSet + 0x98);
+        if (sub_82459798(pB) == sub_82459798(pA))
+            *pScore = *pScore + 1.0f;
+        else if (sub_82459798(pB) == 5 || sub_82459798(pA) == 5)
+            *pScore = *pScore + 0.7f;
+        else
+            bOk = 0;
+    }
+    if (SS_SlotIsSet(pSet, 0xA8) == 0)
+    {
+        bOk = 0;
+    }
+    else
+    {
+        void* pA = *(void**)(pArg + 0x68);
+        void* pB = *(void**)(pSet + 0xA8);
+        if (sub_82459798(pB) == sub_82459798(pA))
+            *pScore = *pScore + 0.5f;
+        else if (sub_82459798(pB) == 2 || sub_82459798(pA) == 2)
+            *pScore = *pScore + 0.3f;
+        else
+            bOk = 0;
+    }
+    if (SS_SlotIsSet(pSet, 0xA0) == 0)
+    {
+        bOk = 0;
+    }
+    else
+    {
+        void* pA = *(void**)(pArg + 0x60);
+        void* pB = *(void**)(pSet + 0xA0);
+        if (sub_82459798(pB) == sub_82459798(pA))
+            *pScore = *pScore + 1.0f;
+        else if (sub_82459798(pB) == 3 || sub_82459798(pA) == 3)
+            *pScore = *pScore + 0.7f;
+        else
+            bOk = 0;
+    }
+    if (SS_SlotIsSet(pSet, 0xC0) == 0)
+    {
+        bOk = 0;
+    }
+    else
+    {
+        __int64 nTheirs = *(__int64*)(*(char**)(pArg + 0x78) + 0x10);
+        __int64 nOurs = *(__int64*)(*(char**)(pSet + 0xC0) + 0x10);
+        if (nOurs != nTheirs)
+            bOk = 0;
+        double dOurs = (float)(double)(unsigned __int64)nOurs;
+        double dTheirs = (float)(double)(unsigned __int64)nTheirs;
+        double dScore = -((double)(float)fabs((double)(float)(dOurs - dTheirs)) * 0.05000000074505806 - 1.0);
+        if (dScore <= 1.0)
+        {
+            if (dScore < 0.0)
+                dScore = 0.0;
+            *pScore = (float)(dScore * 0.5 + (double)*pScore);
+        }
+        else
+            *pScore = (float)(1.0 * 0.5 + (double)*pScore);
+    }
+    if (SS_SlotIsSet(pSet, 0x78) == 0)
+    {
+        bOk = 0;
+    }
+    else if (sub_82459798(*(void**)(pSet + 0x78)) != sub_82459798(*(void**)(pArg + 0x38)))
+        bOk = 0;
+    else
+        *pScore = *pScore + 6.0f;
+    if (SS_SlotIsSet(pSet, 0xB8) != 0 && sub_82459798(*(void**)(pSet + 0xB8)) == sub_82459798(*(void**)(pArg + 0x48)))
+        *pScore = *pScore + 10.0f;
+    else
+        bOk = 0;
+    *pScore = *pScore * 0.045454547f;
+    return bOk;
+}
+extern char g_b82DE293D;                                      // retail 82DE293D
+extern const char g_szEndSearch_820AB8D8[];                   // retail 820AB8D8 (L"End search for session")
+
+// retail 82420F20 - PROVISIONAL name: completion of a session search (state at +0x18 != 0x3E5). Builds one query-set object (0x118
+// bytes, XL_cSessionSearch_Construct_82421F80) per result entry (0x5C bytes, array at *(+0x10)+4, count at **(+0x10)), copies the
+// entry in, patches matching context/property filters from the entry, and appends the session reference to the vector at +0x48.
+void XL_cSessionSearch_End_82420F20(char* pThis)
+{
+    typedef char (*tIs)(void*);
+    typedef void (*tWrite)(void*, void*);
+    if (*(int*)(pThis + 0x18) != 0x3E5)
+    {
+        if (sub_82744570() != 0)
+        {
+            XL_SingletonInstance_82458CB8();
+            *(int*)(pThis + 0xC) = 1;
+            return;
+        }
+        sub_82299000(g_szEndSearch_820AB8D8);
+        unsigned nIndex = 0;
+        if (**(unsigned**)(pThis + 0x10) != 0)
+        {
+            int nOffset = 0;
+            do
+            {
+                char* pSet = (char*)new((eMemType)0, __FILE__, 0xC1) char[0x118];
+                if (pSet)
+                    pSet = XL_cSessionSearch_Construct_82421F80(pSet);
+                int aRef[2];
+                aRef[1] = (int)pSet;
+                aRef[0] = (int)Vtbl_820ACE24;
+                if (pSet)
+                    ++*(int*)(pSet + 4);
+                char* pEntry = *(char**)(*(char**)(pThis + 0x10) + 4) + nOffset;
+                memcpy(pSet + 8, pEntry, 0x3C);
+
+                unsigned nProps = 0;
+                if (*(unsigned*)(pEntry + 0x50) != 0)
+                {
+                    int nPropOff = 0;
+                    do
+                    {
+                        char* pFilter = *(char**)(pSet + 0x48);
+                        int* pProp = (int*)(nPropOff + *(char**)(pEntry + 0x58));
+                        while (*(char**)(pSet + 0x4C) != pFilter)
+                        {
+                            void* pObj = *(void**)(pFilter + 4);
+                            if (((tIs)(*(void***)pObj)[2])(pObj) != 0 && *(int*)((char*)pObj + 8) == pProp[0])
+                            {
+                                *((char*)pObj + 0x10) = 1;
+                                *(int*)((char*)pObj + 8) = pProp[0];
+                                *(int*)((char*)pObj + 0xC) = pProp[1];
+                            }
+                            pFilter += 8;
+                        }
+                        ++nProps;
+                        nPropOff += 8;
+                    } while (nProps < *(unsigned*)(pEntry + 0x50));
+                }
+
+                unsigned nCtx = 0;
+                if (*(unsigned*)(pEntry + 0x4C) != 0)
+                {
+                    int nCtxOff = 0;
+                    do
+                    {
+                        char* pFilter = *(char**)(pSet + 0x48);
+                        int* pCtx = (int*)(nCtxOff + *(char**)(pEntry + 0x54));
+                        while (*(char**)(pSet + 0x4C) != pFilter)
+                        {
+                            void* pObj = *(void**)(pFilter + 4);
+                            if (((tIs)(*(void***)pObj)[1])(pObj) != 0 && ((int*)pObj)[3] == pCtx[0])
+                            {
+                                *((char*)pObj + 8) = 1;
+                                ((int*)pObj)[3] = pCtx[0];
+                                ((tWrite)(*(void***)pObj)[9])(pObj, pCtx + 2);
+                            }
+                            pFilter += 8;
+                        }
+                        ++nCtx;
+                        nCtxOff += 0x18;
+                    } while (nCtx < *(unsigned*)(pEntry + 0x4C));
+                }
+
+                char bMatch = XL_cSessionSearch_ScoreMatch_82422C70(pSet, *(char**)(pThis + 0x3C));
+                if (g_b82DE293D == 0 || bMatch != 0)
+                {
+                    char* pSrc = *(char**)(pThis + 0x10);
+                    char aTemp[16];
+                    char* pSessionRef = *(char**)((char*)sub_8241E8A0(aTemp, XL_SingletonInstance_82459910(), *(char**)(pSrc + 4) + nOffset) + 4);
+                    sub_8245B938(pSet + 0x54);
+                    if (pSessionRef == 0)
+                        *(int*)(pSet + 0x58) = 0;
+                    else
+                    {
+                        *(char**)(pSet + 0x58) = pSessionRef;
+                        ++*(int*)(pSessionRef + 8);
+                    }
+                    sub_8245B938(aTemp);
+                    sub_8244B230(pThis + 0x48, aRef);
+                }
+                sub_8245B9B8(aRef);
+                ++nIndex;
+                nOffset += 0x5C;
+            } while (nIndex < **(unsigned**)(pThis + 0x10));
+        }
+        sub_8245B710(*(void**)(pThis + 0x4C), *(void**)(pThis + 0x50), (*(int*)(pThis + 0x50) - *(int*)(pThis + 0x4C)) >> 3, false);
+        int nRetry = *(int*)(pThis + 0x34);
+        *(int*)(pThis + 0x34) = nRetry + 1;
+        if (nRetry == 3)
+        {
+            XL_SingletonInstance_82458CB8();
+            *(int*)(pThis + 0xC) = 4;
+        }
+        else
+            *(int*)(pThis + 0xC) = 2;
+    }
+}
+
+extern char* sub_82458B88();                                  // retail 82458B88 (singleton: known-session list at +0x48..+0x4C, stride 0xD4)
+extern char* sub_824594D0();                                  // retail 824594D0 (cMonitorPlayer singleton: player list at +0x7C..+0x80, stride 0xB0)
+extern void sub_824371D8(char* pMonitor, unsigned long long nXuid); // retail 824371D8 Live::cMonitorPlayer::StartMonitoring
+extern DWORD sub_8292B1A8(unsigned long long nSessionId, DWORD nUser, DWORD* pSize, void* pResults, void* pOverlapped); // XSessionSearchByID
+extern const char g_szBeginSearchSpecific_820AB908[];         // retail 820AB908 (L"Begin search for specific session")
+
+// retail 82421760 - PROVISIONAL name: start of a "search for specific session": resolves the session id (+0x10) through the known
+// session list / cMonitorPlayer list when flag +0x5C bit 0 is set, then issues XSessionSearchByID into a buffer at +0x24
+// (size at +0x28, starting at 0x4000 and doubled while the call reports ERROR_INSUFFICIENT_BUFFER), overlapped at +0x2C.
+void XL_cSessionSearch_SpecificBegin_82421760(char* pThis)
+{
+    if (*(char*)(XL_SingletonInstance_82458CB8() + 4) != 0)
+        return;
+    XL_SingletonInstance_82458CB8();
+    if (sub_82418938(sub_823C65A0()) != 2)
+    {
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pThis + 0x20) = 2;
+        return;
+    }
+    DWORD nUser = *(DWORD*)(sub_823C65A0() + 0x10);
+    unsigned long long uXuid = *(unsigned long long*)(pThis + 0x10);
+    if ((*(unsigned*)(pThis + 0x5C) & 1) == 1)
+    {
+        char* pEntry = *(char**)(sub_82458B88() + 0x48);
+        while (*(char**)(sub_82458B88() + 0x4C) != pEntry)
+        {
+            if (*(unsigned long long*)(pEntry + 6) == *(unsigned long long*)(pThis + 0x18))
+            {
+                // ORIGINAL BUG: only replaces the id when the entry's id is non-zero (compare against an all-zero buffer)
+                if (*(unsigned long long*)(pEntry + 0x22) != 0)
+                    uXuid = *(unsigned long long*)(pEntry + 0x22);
+                break;
+            }
+            pEntry += 0xD4;
+        }
+        if (*(char**)(sub_82458B88() + 0x4C) == pEntry)
+        {
+            unsigned long long uKey = *(unsigned long long*)(pThis + 0x18);
+            // ORIGINAL BUG: compares the (+0x60 == 0) boolean against the 64-bit key
+            if ((unsigned long long)(*(unsigned long long*)(pThis + 0x60) == 0) != uKey)
+            {
+                sub_824371D8(sub_824594D0(), uKey);
+                *(unsigned long long*)(pThis + 0x60) = *(unsigned long long*)(pThis + 0x18);
+            }
+            char* pPlayer = *(char**)(sub_824594D0() + 0x7C);
+            while (*(char**)(sub_824594D0() + 0x80) != pPlayer)
+            {
+                if (*(unsigned long long*)(pPlayer + 4) == *(unsigned long long*)(pThis + 0x18))
+                {
+                    if ((*(unsigned*)(pPlayer + 0xC) & 1) != 0 && *(int*)(pPlayer + 0x18) == 0x4D5307DC)
+                    {
+                        bool bAny = false;
+                        for (unsigned i = 0; i < 8; ++i)
+                        {
+                            if (*(char*)(pPlayer + 0x10 + i) != 0)
+                            {
+                                bAny = true;
+                                break;
+                            }
+                        }
+                        if (bAny)
+                            uXuid = *(unsigned long long*)(pPlayer + 0x10);
+                    }
+                    break;
+                }
+                pPlayer += 0xB0;
+            }
+        }
+    }
+    sub_82299000(g_szBeginSearchSpecific_820AB908);
+    DWORD* pSize = (DWORD*)(pThis + 0x28);
+    *pSize = 0x4000;
+    for (;;)
+    {
+        if (*(int*)(pThis + 0x24) != 0)
+        {
+            Fun_Runtime::cMemoryBlock freeBlock((void*)*(int*)(pThis + 0x24), (Fun_Runtime::eMemCtorType)0);
+            freeBlock.Deallocate();
+            *(int*)(pThis + 0x24) = 0;
+        }
+        Fun_Runtime::cMemoryBlock block(Fun_Runtime::cMemoryAttributes_Contiguous(*pSize, 0x10, (eMemType)0x40, 0x53));
+        if (block.Attributes().MemoryPool() == Fun_Runtime::eMemoryPool_ContiguousPhysical)
+            block.AllocatePhysical();
+        else
+            block.Allocate();
+        *(int*)(pThis + 0x24) = (int)((char*)block.MemoryUser() + 0x18);
+        for (int i = 0; i < 7; ++i)
+            *(int*)(pThis + 0x2C + i * 4) = 0;
+        DWORD nPrev = *pSize;
+        DWORD r = sub_8292B1A8(uXuid, nUser, pSize, *(void**)(pThis + 0x24), pThis + 0x2C);
+        if (r == 0 || r == 0x3E5)
+        {
+            *(int*)(pThis + 0x20) = 1;
+            return;
+        }
+        if (r != 0x7A && *pSize <= nPrev)
+            break;
+        if (*pSize < nPrev)
+            *pSize = *pSize << 1;
+    }
+    XL_SingletonInstance_82458CB8();
+    *(int*)(pThis + 0x20) = 2;
+}
+
+extern int Linear_82418260(int p0);
+
+// retail 82422AE0 - PROVISIONAL name: destructor body of the query-set object built by XL_cSessionSearch_Construct_82421F80.
+void XL_cSessionSearch_DtorBody_82422AE0(char* pThis)
+{
+    Linear_82418260((int)(pThis + 0xF4));
+    *(char**)(pThis + 0xEC) = Vtbl_820ACE24;
+    sub_8245B9B8(pThis + 0xEC);
+    char* pSlot = pThis + 0xEC;
+    for (int i = 4; i > -1; --i)
+    {
+        pSlot -= 8;
+        *(char**)pSlot = Vtbl_820ACE24;
+        sub_8245B9B8(pSlot);
+    }
+    static const int aSlots[] = { 0xBC, 0xB4, 0xAC, 0xA4, 0x9C, 0x94, 0x8C, 0x84, 0x7C, 0x74, 0x6C, 0x64, 0x5C };
+    for (int i = 0; i < 13; ++i)
+    {
+        *(char**)(pThis + aSlots[i]) = Vtbl_820ACE24;
+        sub_8245B9B8(pThis + aSlots[i]);
+    }
+    *(char**)(pThis + 0x54) = Vtbl_820ACE50;
+    sub_8245B938(pThis + 0x54);
+    VectorTidy_8267E1E0(pThis + 0x44);
+    *(char**)pThis = Vtbl_820E5958;
+}
+
+// retail 824231C8 - PROVISIONAL name: second query-set builder (12 ref-counted query slots at +0x1C..+0x74, list at +8).
+extern char Vtbl_820ACE64[];
+extern char Vtbl_820ACC7C[];
+extern void sub_824596D0(int nArg);
+extern void sub_82553D98();
+extern int sub_82554058();
+extern void sub_82459618(int nArg, char bFlag);
+extern int g_Unknown_82BA9C6C;
+extern unsigned int g_Unknown_82DE25DC;
+extern char g_Unknown_82DE3F9A;
+
+static void SessionSearch_PushRefList8(char* pThis, int nPtr)
+{
+    int aTmp[2];
+    aTmp[1] = nPtr;
+    if (nPtr != 0)
+        ++*(int*)(nPtr + 4);
+    sub_8244B230(pThis + 8, aTmp);
+    aTmp[0] = (int)Vtbl_820ACE24;
+    sub_8245B9B8(aTmp);
+}
+
+#define SS2_NEW(size, line) ((char*)new((eMemType)0, __FILE__, (line)) char[(size)])
+#define SS2_QUERY(off, line, ctor) \
+    { char* q = SS2_NEW(0x2c, line); if (q) q = ctor(q); SessionSearch_SetSlot(pThis, (off), q); \
+      SessionSearch_PushRefList8(pThis, *(int*)(pThis + (off) + 4)); }
+
+char* XL_cSessionSearch_Construct_824231C8(char* pThis)
+{
+    *(int*)(pThis + 4) = 0;
+    *(int*)(pThis + 0xC) = 0;
+    *(int*)(pThis + 0x10) = 0;
+    *(int*)(pThis + 0x14) = 0;
+    *(char**)pThis = Vtbl_820ACE64;
+    for (int nOff = 0x1C; nOff <= 0x74; nOff += 8)
+    {
+        *(char**)(pThis + nOff) = Vtbl_820ACE24;
+        *(int*)(pThis + nOff + 4) = 0;
+    }
+    XL_cSituation_PropertyBlock_Ctor_82424DE0(pThis + 0x7C);
+
+    SS2_QUERY(0x1C, 0x39c, XL_cSearchQuery_Ctor_82425218);
+
+    char* pA = SS2_NEW(0x1c, 0x39e);
+    if (pA)
+    {
+        *(int*)(pA + 4) = 0;
+        *(char*)(pA + 0x10) = 0;
+        *(int*)(pA + 0x14) = 0;
+        *(char**)pA = Vtbl_820ACC3C;
+        *(int*)(pA + 8) = 0x800a;
+        *(int*)(pA + 0x18) = 1;
+    }
+    SessionSearch_SetSlot(pThis, 0x24, pA);
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x28));
+
+    char* pB = SS2_NEW(0x14, 0x3a0);
+    if (pB)
+    {
+        *(int*)(pB + 4) = 0;
+        *(char*)(pB + 8) = 0;
+        *(char**)pB = Vtbl_820ACC7C;
+        *(int*)(pB + 0xC) = 0x10000010;
+    }
+    SessionSearch_SetSlot(pThis, 0x2C, pB);
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x30));
+
+    SS2_QUERY(0x34, 0x3a2, XL_cSearchQuery_Ctor_82425DD8);
+    SS2_QUERY(0x3C, 0x3a5, sub_82426100);
+    SS2_QUERY(0x44, 0x3a7, XL_cSearchQuery_Ctor_82425A40);
+    SS2_QUERY(0x54, 0x3a9, XL_cSearchQuery_Ctor_82425C60);
+    SS2_QUERY(0x4C, 0x3ab, XL_cSearchQuery_Ctor_82425AE8);
+    SS2_QUERY(0x5C, 0x3ad, XL_cSearchQuery_Ctor_82425858);
+    SS2_QUERY(0x64, 0x3af, XL_cSearchQuery_Ctor_82425968);
+
+    char* pC = SS2_NEW(0x14, 0x3b1);
+    if (pC)
+    {
+        *(int*)(pC + 4) = 0;
+        *(char*)(pC + 8) = 0;
+        *(char**)pC = Vtbl_820ACCAC;
+        *(int*)(pC + 0xC) = 0x1000000f;
+    }
+    SessionSearch_SetSlot(pThis, 0x6C, pC);
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x70));
+
+    char* pD = SS2_NEW(0x18, 0x3b3);
+    if (pD)
+    {
+        *(int*)(pD + 4) = 0;
+        *(char*)(pD + 8) = 0;
+        *(char**)pD = Vtbl_820ACD5C;
+        *(int*)(pD + 0xC) = 0x2000022e;
+    }
+    SessionSearch_SetSlot(pThis, 0x74, pD);
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x78));
+
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x80));
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x88));
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x90));
+    SessionSearch_PushRefList8(pThis, *(int*)(pThis + 0x98));
+
+    if (g_Unknown_82BA9C6C != 0x10)
+        sub_824596D0(*(int*)(pThis + 0x40));
+    sub_82553D98();
+    int nVal = sub_82554058();
+    int pQ = *(int*)(pThis + 0x30);
+    *(unsigned int*)(pQ + 0x10) = ((unsigned int)nVal << 16) | 0x8000000u | (g_Unknown_82DE25DC & 0xFFFF);
+    char bFlag = (g_Unknown_82DE3F9A == 0);
+    *(char*)(pQ + 8) = 1;
+    sub_82459618(*(int*)(pThis + 0x48), bFlag);
+    return pThis;
+}
+#undef SS2_QUERY
+#undef SS2_NEW
+
+// retail 824277F8 - PROVISIONAL name: per-frame update; throttles sign-in refresh (0.2 s) and result requery (11 s), then Process.
+extern int sub_827438A0(long long* pCounter);
+extern void sub_82427910(char* pThis);
+extern char g_Unknown_82DE293E;
+extern float g_Unknown_82DE2670;
+
+void XL_cSessionSearch_Update_824277F8(char* pThis)
+{
+    long long nNow;
+    if (g_Unknown_82DE293E != 0)
+        return;
+    sub_827438A0(&nNow);
+    if (sub_82418938(sub_823C65A0()) == 0)
+        return;
+    float fScale;
+    if (*(long long*)(pThis + 0x170) != 0)
+    {
+        float fDelta = (float)(double)(unsigned __int64)(nNow - *(long long*)(pThis + 0x170));
+        fScale = g_Unknown_82DE2670;
+        if (!(fDelta * fScale > 0.2f))
+            goto SkipRefresh;
+    }
+    sub_82427910(pThis);
+    fScale = g_Unknown_82DE2670;
+    *(long long*)(pThis + 0x170) = nNow;
+SkipRefresh:
+    bool bIdle = true;
+    if (*(int*)(pThis + 4) != 0 || *(int*)(pThis + 0x1C) != 0)
+        bIdle = false;
+    if (bIdle)
+    {
+        if (*(long long*)(pThis + 0x168) == 0 ||
+            (float)(double)(unsigned __int64)(nNow - *(long long*)(pThis + 0x168)) * fScale > 11.0f)
+        {
+            int nCount = *(int*)(pThis + 0xC);
+            if (nCount != 0)
+                nCount = (*(int*)(pThis + 0x10) - nCount) >> 3;
+            *(int*)(pThis + 4) = nCount;
+            *(long long*)(pThis + 0x168) = nNow;
+        }
+    }
+    XL_cSessionSearch_Process_82423DF0(pThis);
 }

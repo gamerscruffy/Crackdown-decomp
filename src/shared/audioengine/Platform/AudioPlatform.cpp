@@ -174,6 +174,38 @@ void AudioPlatform_InitRouting_82258C38(char* pThis, int nMode)
     *(float*)(pEntry + 4) = g_f82BAE058;
 }
 
+// retail 82258F28 (PROVISIONAL name): builds the per-slot channel maps of the 0xD4-byte audio parameter object (+0xC8 slots);
+// each slot gets nChannels 8-byte entries {pos, channel, float}, pos advancing across slots modulo nModulus.
+void AudioPlatform_BuildChannelMap_82258F28(char* pThis, int nModulus, int nChannels)
+{
+    *(int*)(pThis + 0x34) = nChannels;
+    unsigned nSlots = *(unsigned*)(pThis + 0xC8);
+    pThis[0x84] = (char)nSlots;
+    int nBytes = nSlots > 0x1FFFFFFFu ? -1 : (int)(nSlots << 3);
+    *(void**)(pThis + 0x88) = sub_82381650(nBytes, 0x3B, Glob_820854F8, 0x2A7);
+    nBytes = *(unsigned*)(pThis + 0xC8) > 0x1FFFFFFFu ? -1 : (int)(*(unsigned*)(pThis + 0xC8) << 3);
+    char* pBlocks = (char*)sub_82381650(nBytes, 0x3B, Glob_820854F8, 0x2A8);
+    int nPos = 0;
+    for (int i = 0; i < *(int*)(pThis + 0xC8); i++)
+    {
+        char* pSlot = *(char**)(pThis + 0x88) + i * 8;
+        *(int*)pSlot = 0;
+        *(char**)(pSlot + 4) = pBlocks + i * 8;
+        **(char**)(pSlot + 4) = (char)nChannels;
+        int nEntBytes = (unsigned)nChannels > 0x1FFFFFFFu ? -1 : (nChannels << 3);
+        *(void**)(*(char**)(pSlot + 4) + 4) = sub_82381650(nEntBytes, 0x3B, Glob_820854F8, 0x2B1);
+        for (int j = 0; j < nChannels; j++)
+        {
+            char* pEntry = *(char**)(*(char**)(pSlot + 4) + 4) + j * 8;
+            pEntry[0] = (char)nPos;
+            pEntry[1] = (char)j;
+            *(float*)(pEntry + 4) = g_f82BAE058;
+            nPos++;
+        }
+        nPos = nPos % nModulus;
+    }
+}
+
 // retail 8225B430 (PROVISIONAL name): stops the source voice of a playing (state 2) voice object, then advances its state byte (2 -> 3, 1 -> 4).
 extern "C" int XAudioSourceVoice_Stop(void* pVoice, int nFlags);
 

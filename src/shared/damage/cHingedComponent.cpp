@@ -109,3 +109,14 @@ char* HingedComponent_Open_8234D000(char* pThis)
     }
     return pLink[3] != 0 ? reinterpret_cast<char*>(pLink[3] - 0x20) : 0;
 }
+
+// retail 8234D420 - PROVISIONAL name (owner: it only calls the cHingedComponent.cpp function 8234D000): opens the component once
+// it is unflagged (+0x12) and its trigger time (+0x24) has been reached.
+void HingedComponent_UpdateOpen_8234D420(char* pThis, float fTime)
+{
+    if (pThis[0x12] != 0)
+        return;
+    if (fTime < *reinterpret_cast<float*>(pThis + 0x24))
+        return;
+    HingedComponent_Open_8234D000(pThis);
+}

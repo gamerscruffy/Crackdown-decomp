@@ -935,3 +935,9 @@ void CrowdPhysicsManager_SignalSync_82343600()
     g_nCrowdInit_82D7FFA8 = 0;
     SetEvent(g_hCrowdEvent_82BAEFAC);
 }
+
+// retail 82347170 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x58) tail-calling the scalar deleting destructor
+void CrowdPhysicsManager_Slot0_82347170(char* pThis, unsigned flags)
+{
+    CrowdPhysicsManager_DeletingDtor_82342DB0(pThis - 0x58, flags);
+}

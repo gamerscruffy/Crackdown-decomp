@@ -27,6 +27,16 @@ extern float g_f820EE26C; // retail 820EE26C
 extern float* sub_823F51C0(void* pOut, const void* pIn);
 extern void sub_823DE7F8(char* pThis, float fArg);
 
+extern void HUDTimerInit_82405C10(char* pThis, unsigned pOwner, int, int, void (*pFunc2)(), float f0);
+extern void sub_823DE610();
+
+// retail 823DE598: PROVISIONAL name; vtable 820FBC58 slot (HUD_cPrompt, same vtable as Rebuild); calls vcall slot 2 on the sub-object at +0x68, then (re)initialises the timer at +0x30
+void HUD_cPrompt_InitTimer_823DE598(char* pThis)
+{
+    (*(void (**)(void*))(*(unsigned*)(pThis + 0x68) + 8))(pThis + 0x68);
+    HUDTimerInit_82405C10(pThis + 0x30, (unsigned)pThis, 0x823F1C60, 0x823F1C68, (void (*)())sub_823DE610, g_f820722DC);
+}
+
 // retail 823DE630: PROVISIONAL name; (re)builds the prompt's layout from the player's prompt text
 void HUD_cPrompt_Rebuild_823DE630(char* pThis)
 {

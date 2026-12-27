@@ -357,3 +357,19 @@ template void tBulletNameTree::_Rrotate(tBulletNameTree::_Nodeptr);             
 template tBulletNameTree::iterator tBulletNameTree::erase(tBulletNameTree::iterator);                                              // retail 82371430
 template tBulletNameTree::iterator tBulletNameTree::erase(tBulletNameTree::iterator, tBulletNameTree::iterator); // retail 82370E90
 template void tBulletNameTree::_Erase(tBulletNameTree::_Nodeptr);                                                 // retail 82371930
+
+// retail 823705F8 - PROVISIONAL name: tears down the global bullet-name map (8306BCD4): erases every node, frees the head node and
+// zeroes the head pointer (+4) and size (+8).
+void cBulletData_DestroyNameMap_823705F8()
+{
+    tBulletNameTree* pTree = reinterpret_cast<tBulletNameTree*>(g_BulletMap_8306BCD4);
+    pTree->erase(pTree->begin(), pTree->end());
+    char* pFree = *reinterpret_cast<char**>(g_BulletMap_8306BCD4 + 4);
+    if (pFree != 0)
+    {
+        Fun_Runtime::cMemoryBlock block(pFree, (Fun_Runtime::eMemCtorType)0);
+        block.Deallocate();
+    }
+    *reinterpret_cast<int*>(g_BulletMap_8306BCD4 + 4) = 0;
+    *reinterpret_cast<int*>(g_BulletMap_8306BCD4 + 8) = 0;
+}

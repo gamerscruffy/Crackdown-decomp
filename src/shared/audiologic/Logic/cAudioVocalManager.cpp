@@ -5,6 +5,8 @@
 #include "rws/classfactory.h"
 #include "fundamental/cClass.h"
 #include "script/cExposeObject.h"
+#include "cAudioBaseProfile.h"
+#include "rws/attributes.h"
 
 class cAudioVocalManager
 {
@@ -13,6 +15,7 @@ public:
     const Fun_Runtime::cClass& RetClass() const; // retail 82263C78 (non-virtual here: the base chain is unmodelled)
     bool IsA(const Fun_Runtime::cClass& testClass) const; // retail 82263C88 (non-virtual here)
     static RWS::CAttributeHandler* MakeNew(const RWS::CAttributePacket& attr); // retail 82263CF8
+    void HandleAttributes(const RWS::CAttributePacket& attr); // retail 8227A810 (non-virtual here: the base chain is unmodelled)
     // retail 82279FF0. Builds the class descriptor on first use: class ID 2817, size 0x60.
     static Fun_Runtime::cClass* StaticCreateClass();
 };
@@ -202,6 +205,209 @@ void cAudioVocalManager_Update_8227CAF0()
         Glob_82D75098[k * 2] = nAge;
         if (nLimit < nAge)
             Glob_82D75098[k * 2 - 1] = 0xFFFFFFF8;
+    }
+}
+
+extern void AudioPlatform_BuildChannelMap_82258F28(char* pThis, int nModulus, int nChannels);
+extern char g_Raw82E4E820[];                 // retail 82E4E820, channel map object
+extern unsigned char g_Raw82D79A90[];        // retail 82D79A90, 56 vocal tables of 0x30 bytes {count, base, 42 counts}
+extern unsigned char g_Raw82D75178[];        // retail 82D75178, per-entry cursors
+extern unsigned char g_Raw82D763B0[];        // retail 82D763B0, per-entry initial cursors
+extern int g_Raw82E4E7D8;                    // retail 82E4E7D8, LCG state (+4 = 0)
+extern int g_Raw82E4E7DC;
+extern int g_Raw82E4C0B4;                    // retail 82E4C0B4
+extern float g_f820EE100;
+extern float g_f820704F4;
+extern float g_f820722CC;
+extern float g_f82BA8A8C;
+
+// retail 8227A6D0 (PROVISIONAL name): builds the vocal channel map and seeds each vocal table cursor with an LCG-random start.
+void cAudioVocalManager_InitTables_8227A6D0(int* pOut)
+{
+    AudioPlatform_BuildChannelMap_82258F28(g_Raw82E4E820, 1, 1);
+    float* pMap = (float*)(g_Raw82E4E820 + 0x5C);
+    pMap[0] = g_f820EE100;
+    pMap[1] = g_f820704F4;
+    pMap[2] = g_f820722CC;
+    pMap[3] = g_f82BA8A8C;
+    *(float**)g_Raw82E4E820 = pMap;
+    for (unsigned char* pTab = g_Raw82D79A90; pTab < g_Raw82D79A90 + 0xA80; pTab += 0x30)
+    {
+        unsigned nCount = pTab[0];
+        if (nCount == 0)
+            continue;
+        int nIdx = pTab[1] * 0x2A;
+        do
+        {
+            for (int j = 0; j < 0x2A; j++, nIdx++)
+            {
+                unsigned nMod = pTab[2 + j];
+                g_Raw82D75178[nIdx] = 0;
+                if (nMod != 0)
+                {
+                    g_Raw82E4E7D8 = g_Raw82E4E7D8 * 0x41C64E6D + 0x3039;
+                    g_Raw82E4E7DC = 0;
+                    unsigned char nVal = (unsigned char)(((unsigned)g_Raw82E4E7D8 >> 16 & 0x7FFF) % nMod);
+                    g_Raw82D75178[nIdx] = nVal;
+                    g_Raw82D763B0[nIdx] = nVal;
+                }
+            }
+            nCount--;
+        } while (nCount != 0);
+    }
+    *pOut = g_Raw82E4C0B4;
+}
+
+extern char sub_8224EF40(const void* pData, void* pOut);   // retail 8224EF40 (parses a "%f,%f" pair)
+extern void sub_822592F0(void* pChannelMap, void* pPair);  // retail 822592F0
+extern void sub_8227B350();                                // retail 8227B350 (vocal bank load)
+extern void sub_822517F8(char* pBuf, int a, int b, int c); // retail 822517F8
+extern void sub_8213C638(void* pStr, const char* pSrc);    // retail 8213C638 (cString::cString(const char*))
+extern void sub_8213BFF8(void* pStr, int bFree, int nSize); // retail 8213BFF8 (std::string::_Tidy)
+extern float sub_8254C568();                               // retail 8254C568 (frame time)
+extern int sub_82381A28();                                 // retail 82381A28 (cLocalisedString::GetAudioLanguage)
+extern void cAudioVocalManager_Shutdown_8227C208();
+extern char g_c82BAA55F;      // retail 82BAA55F PROVISIONAL name
+extern float g_f82BAA588;     // retail 82BAA588
+extern int g_n82BAA58C;       // retail 82BAA58C, vocal slot count
+extern int g_n82BAA590;
+extern int g_n82BAA594;
+extern int g_n82BAA598;
+extern int g_n82BAA59C;
+extern int g_n82BAA5A0;
+extern int g_n82BAA5A4;
+extern int g_n82BAA5A8;
+extern int g_n82BAA5AC;
+extern char g_c82DE253D;
+extern char g_c82DE244A;
+extern int g_n82DE2550;
+extern char* g_p82DE2540;     // vocal bank object (+0x88 entry array, 0x30 bytes each)
+extern char* g_p82DE2544;     // vocal path buffer
+extern char g_Raw82E4E7E0[];
+extern char g_Raw82E4E820[];
+
+// Copies a wide path string (parsed from the attribute data) into the narrow vocal path buffer, up to 0x7F characters.
+static __forceinline void SetVocalPath(const void* pData)
+{
+    char str[0x20];
+    sub_8213C638(str, (const char*)pData);
+    char* pDst = g_p82DE2544;
+    const short* p = (*(int*)(str + 0x18) < 8) ? (const short*)(str + 4) : *(const short**)(str + 4);
+    short c = *p;
+    unsigned n;
+    for (n = 0; c != 0 && n < 0x7F; n++)
+    {
+        c = *p;
+        p++;
+        pDst[n] = (char)c;
+        c = *p;
+    }
+    pDst[n] = 0;
+    sub_8213BFF8(str, 1, 0);
+}
+
+static __forceinline void SetEntryField(int nOff, unsigned nValue)
+{
+    int nSlots = g_n82BAA58C;
+    for (int i = 0; i < nSlots; i++)
+        *(unsigned*)(*(char**)(g_p82DE2540 + 0x88) + i * 0x30 + nOff) = nValue;
+}
+
+// retail 8227A810
+void cAudioVocalManager::HandleAttributes(const RWS::CAttributePacket& attr)
+{
+    ((cAudioBaseProfile*)this)->cAudioBaseProfile::HandleAttributes(attr);
+    if (g_c82BAA55F != 0)
+    {
+        RWS::CAttributeCursor cursor;
+        cursor.m_pEntry = &attr;
+        cursor.m_pTag = "cAudioVocalManager";
+        cursor.Step(0);
+        while (!cursor.IsFinished())
+        {
+            const void* d = &cursor.m_pEntry->m_Data;
+            switch (cursor.m_pEntry->m_nType)
+            {
+            case 0:
+            {
+                unsigned u = SwapU32(d);
+                float f = *(float*)&u;
+                g_f82BAA588 = f * f;
+                break;
+            }
+            case 1:
+                sub_8224EF40(d, g_Raw82E4E7E0);
+                sub_822592F0(g_Raw82E4E820, g_Raw82E4E7E0);
+                break;
+            case 2:
+                if (g_c82DE253D != 0 && g_c82DE244A != 0)
+                {
+                    cAudioVocalManager_Shutdown_8227C208();
+                    g_n82BAA58C = SwapU32(d);
+                    sub_8227B350();
+                }
+                else
+                    g_n82BAA58C = SwapU32(d);
+                break;
+            case 3:
+                if (g_c82DE253D != 0 && g_c82DE244A != 0)
+                {
+                    cAudioVocalManager_Shutdown_8227C208();
+                    g_n82DE2550 = 0;
+                    g_n82BAA590 = SwapU32(d);
+                    sub_8227B350();
+                }
+                else
+                    g_n82BAA590 = SwapU32(d);
+                break;
+            case 4:
+            {
+                unsigned u = SwapU32(d);
+                g_n82BAA594 = (int)((double)(float)u / (double)sub_8254C568());
+                break;
+            }
+            case 5:
+            {
+                unsigned u = SwapU32(d);
+                g_n82BAA598 = (int)((double)(float)u / (double)sub_8254C568());
+                break;
+            }
+            case 6: g_n82BAA59C = SwapU32(d); break;
+            case 7:
+                g_n82BAA5A0 = SwapU32(d);
+                if (g_c82DE253D != 0)
+                    SetEntryField(0x10, g_n82BAA5A0);
+                break;
+            case 8:
+                g_n82BAA5A4 = SwapU32(d);
+                if (g_c82DE253D != 0)
+                    SetEntryField(0x14, g_n82BAA5A4);
+                break;
+            case 9:
+                g_n82BAA5A8 = SwapU32(d);
+                if (g_c82DE253D != 0)
+                    SetEntryField(0x18, g_n82BAA5A8);
+                break;
+            case 10:
+                g_n82BAA5AC = SwapU32(d);
+                if (g_c82DE253D != 0)
+                    SetEntryField(0x1C, g_n82BAA5AC);
+                break;
+            case 0xB: if (sub_82381A28() == 0) SetVocalPath(d); break;
+            case 0xC: if (sub_82381A28() == 1) SetVocalPath(d); break;
+            case 0xD: if (sub_82381A28() == 2) SetVocalPath(d); break;
+            case 0xE: if (sub_82381A28() == 3) SetVocalPath(d); break;
+            case 0xF: if (sub_82381A28() == 4) SetVocalPath(d); break;
+            case 0x10: if (sub_82381A28() == 5) SetVocalPath(d); break;
+            case 0x11: if (sub_82381A28() == 9) SetVocalPath(d); break;
+            case 0x12: if (sub_82381A28() == 6) SetVocalPath(d); break;
+            case 0x13: if (sub_82381A28() == 7) SetVocalPath(d); break;
+            case 0x14: if (sub_82381A28() == 8) SetVocalPath(d); break;
+            }
+            cursor.m_pEntry = reinterpret_cast<const RWS::CAttributePacket*>(reinterpret_cast<const char*>(cursor.m_pEntry) + cursor.m_pEntry->m_nNextOffset);
+            cursor.Step(1);
+        }
+        sub_822517F8(g_p82DE2544, 1, 0, 1);
     }
 }
 

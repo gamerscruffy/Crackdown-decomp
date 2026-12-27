@@ -1078,3 +1078,124 @@ char* cPreferenceManager_DtorThunk_8245D888(char* pThis, unsigned flags)
 {
     return sub_82418A80(pThis - *(int*)(pThis - 4) - 0x28, flags);
 }
+
+// retail 8241A110 - PROVISIONAL name: options preference constructor (setting id 0x63E83FFF; object with virtual bases at +0x78 and
+// +0x668). Wires the vtables, runs the base init (82418B00), builds 4 + 10 option slots and resets the options (8241A898).
+char* Preference_Ctor_8241A110(char* pThis)
+{
+    char* p668 = pThis + 0x668;
+    char* p78 = pThis + 0x78;
+    *(int*)(pThis + 0xC) = 0x820ACEF8;
+    *(int*)(pThis + 0x7C) = 0x820ACF04;
+    *(int*)(pThis + 0x66C) = 0x820ACF10;
+    *(int*)(pThis + 0x660) = 0x820ACA80;
+    *(int*)(pThis + 0x664) = 0;
+    *(int*)p668 = 0x820E6234;
+    *(int*)(p668 + (*(int**)(p668 + 4))[1] + 4) = 0x820ACA90;
+    cPreference_BaseInit_82418B00(pThis);
+    *(int*)p78 = 0x820E69FC;
+    *(int*)(p78 + (*(int**)(p78 + 4))[1] + 4) = 0x820ACB14;
+    *(int*)p78 = 0x82083EB0;
+    *(int*)(p78 + (*(int**)(p78 + 4))[1] + 4) = 0x820ACB14;
+    *(int*)(p78 + (*(int**)(p78 + 4))[2] + 4) = 0x820ACB24;
+    *(int*)p78 = 0x820ACEDC;
+    *(int*)pThis = 0x820ACED4;
+    *(int*)(pThis + (*(int**)(pThis + 0xC))[1] + 0xC) = 0x820ACEE4;
+    *(int*)(pThis + (*(int**)(pThis + 0xC))[2] + 0xC) = 0x820ACEF4;
+    char* pOpt = pThis + 0x80;
+    *(int*)pOpt = 0x820ACF20;
+    char* pSlot = pOpt + 0x28 + 4;
+    for (int i = 3; i >= 0; --i)
+    {
+        *(int*)(pSlot + 0x14) = 7;
+        *(int*)(pSlot + 0x10) = 0;
+        *(short*)pSlot = 0;
+        pSlot += 0x1C;
+    }
+    char* pEntry = pOpt + 0x9C;
+    for (int i = 9; i >= 0; --i)
+    {
+        *(int*)pEntry = 0x820ACF18;
+        *(int*)(pEntry + 8 + 0x14) = 7;
+        *(int*)(pEntry + 8 + 0x10) = 0;
+        *(short*)(pEntry + 8) = 0;
+        pEntry += 0x20;
+    }
+    Preference_ResetOptions_8241A898(pOpt);
+    Preference_Init_82418D18(pThis, 0x63E83FFF);
+    return pThis;
+}
+
+extern int sub_8292A970(int nUser, int nType, void* pReq, void* pOut); // retail 8292A970 (Linear_8292A970), declared only
+
+// retail 8241B608 - PROVISIONAL name: per-frame update of the profile write / read request queues. pThis = preference + 0x28;
+// write queue list at -0x14 (cursor -0x10, pending flag -0xC), read queue list at -0x20 (cursor -0x1C, pending flag -0x18).
+void Preference_Update_8241B608(char* pThis)
+{
+    if (g_b82DE2926 != 0)
+        return;
+    if (*(int*)(pThis - 0xC) != 0)
+    {
+        char* pEntry = *(char**)(**(int**)(pThis - 0x10) + 8);
+        if (*(char*)(pEntry + 0x28) == '\0')
+        {
+            if (Live::cLocalPlayer::Instance().SignIn() != 0)
+            {
+                sub_82458CB8();
+                pEntry = *(char**)(**(int**)(pThis - 0x10) + 8);
+                for (int i = 0; i < 7; ++i)
+                    *(int*)(pEntry + 0x2C + i * 4) = 0;
+                int nResult = sub_8292A970(*(int*)((char*)&Live::cLocalPlayer::Instance() + 0x10), 1, pEntry, pEntry + 0x2C);
+                if (nResult == 0)
+                {
+                    *(char*)(pEntry + 0x48) = 1;
+                    *(char*)(pEntry + 0x28) = 1;
+                }
+                else if (nResult == 0x3E5)
+                {
+                    *(char*)(pEntry + 0x48) = 0;
+                    *(char*)(pEntry + 0x28) = 1;
+                }
+                else
+                {
+                    int tmp[4];
+                    tmp[0] = (int)pEntry;
+                    sub_82299000(g_aProfileWriteStr_820AB2B0);
+                    sub_8244B108(pThis - 0x14);
+                    sub_8244C120(pThis - 0x14, *(void**)(pThis - 0x10), tmp);
+                    sub_82458CB8();
+                }
+            }
+        }
+        else if ((unsigned char)Preference_PollProfileWrite_8241BBB8(pThis - 0x28) != 0)
+        {
+            char* pDone = *(char**)(**(int**)(pThis - 0x10) + 8);
+            if (pDone != 0)
+            {
+                Fun_Runtime::cMemoryBlock block((void*)pDone, (Fun_Runtime::eMemCtorType)0);
+                block.Deallocate();
+                *(int*)(**(int**)(pThis - 0x10) + 8) = 0;
+            }
+            sub_8244B108(pThis - 0x14);
+        }
+    }
+    if (*(int*)(pThis - 0x18) != 0)
+    {
+        if (*(int*)(*(int*)(**(int**)(pThis - 0x1C) + 8) + 4) == 0)
+        {
+            if (Live::cLocalPlayer::Instance().SignIn() != 0)
+                Preference_ReadProfileSettings_8241B828(pThis - 0x28);
+        }
+        else if ((unsigned char)Preference_PollProfileRead_8241BA68(pThis - 0x28) != 0)
+        {
+            char* pDone = *(char**)(**(int**)(pThis - 0x1C) + 8);
+            if (pDone != 0)
+            {
+                Fun_Runtime::cMemoryBlock block((void*)pDone, (Fun_Runtime::eMemCtorType)0);
+                block.Deallocate();
+                *(int*)(**(int**)(pThis - 0x1C) + 8) = 0;
+            }
+            sub_8244B108(pThis - 0x20);
+        }
+    }
+}

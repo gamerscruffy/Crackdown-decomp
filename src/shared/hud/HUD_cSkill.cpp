@@ -345,6 +345,61 @@ void HUDSkill_ShowTypeMessage_823DB3C0(int** pArg)
     sub_823DD778(HUD_SingletonInstance_823DD660(), sText);
 }
 
+// ---- retail 823DB4B0 (PROVISIONAL name): skills bar image element constructor (vtable 820A7F54). Loads "skills.bar.image" from the
+// "skills" HUD config file through the sprite sub-object at +0x3C (owner HUD object at +0x34), registers the observer (UpdateImage_823DB6C0)
+// on the owner's list at +0x48 and runs it once. ----
+extern char Vtbl_820A7F54[];
+extern char Vtbl_820A7B0C[];
+extern char Glob_820A7698[]; // retail 820A7698, source path used for the observer allocation
+extern void sub_823D2488(char* pThis);
+extern void sub_823D6C10(char* pThis);
+extern void sub_823D6398(char* pThis);
+extern void* HUD_SingletonInstance_823CF528();
+extern void* sub_823D8168(void* pConfig, const void* pFile);
+extern void* sub_82381650(int nSize, int nTag, const char* pFile, int nLine);
+extern void sub_82400520(char* pObj, void* pBuffer);
+extern void sub_823DB6C0(char* pThis);
+
+char* HUD_cSkillBarImage_Construct_823DB4B0(char* pThis, unsigned pOwner)
+{
+    *(int*)(pThis + 0x1C) = 0;
+    *(int*)(pThis + 0x20) = 0;
+    *(int*)(pThis + 0x24) = 0;
+    pThis[0xC] = 1;
+    *(int*)(pThis + 4) = 0;
+    *(int*)(pThis + 8) = 0;
+    *(int*)(pThis + 0x10) = 0x3f800000;
+    *(int*)(pThis + 0x14) = 0;
+    *(char**)pThis = Vtbl_820A7F54;
+    char* pSprite = pThis + 0x3C;
+    sub_823D2488(pSprite);
+    sub_823D6C10(pThis + 0x188);
+    sub_823D6398(pThis + 0x1E0);
+    *(unsigned*)(pThis + 0x34) = pOwner;
+    *(float*)(pThis + 0x28) = 1.0f;
+    *(float*)(pThis + 0x2C) = 1.0f;
+    *(float*)(pThis + 0x30) = 1.0f;
+    *(float*)(pThis + 0x38) = 0.0f;
+    {
+        std::wstring sKey(L"skills.bar.image");
+        std::wstring sFile(L"skills");
+        typedef void (*tLoad)(char*, void*, const std::wstring*);
+        tLoad pLoad = *(tLoad*)(*(char**)pSprite + 0xC);
+        pLoad(pSprite, sub_823D8168(HUD_SingletonInstance_823CF528(), &sFile), &sKey);
+    }
+    unsigned pOwner2 = *(unsigned*)(pThis + 0x34);
+    char* pObserver = (char*)sub_82381650(0xC, 0x33, Glob_820A7698, 0x39);
+    if (pObserver)
+    {
+        *(char**)(pObserver + 4) = pThis;
+        *(char**)pObserver = Vtbl_820A7B0C;
+        *(void**)(pObserver + 8) = (void*)sub_823DB6C0;
+    }
+    sub_82400520((char*)pOwner2 + 0x48, &pObserver);
+    sub_823DB6C0(pThis);
+    return pThis;
+}
+
 // ---- retail 823DA0E8 (PROVISIONAL name): timer completion callback; refreshes the cached step/stat thresholds and the four strip colours ----
 extern void HUDSkillStart_823DA298(char* pThis, float fValue);
 

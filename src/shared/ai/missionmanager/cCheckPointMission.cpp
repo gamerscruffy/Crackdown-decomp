@@ -361,3 +361,9 @@ const cScriptTypeRegistration* cCheckPointMission::RetScriptTypeRegistration() c
 {
     return &ms_ScriptTypeRegistration;
 }
+
+// retail 82213338 (PROVISIONAL name): secondary vtable slot 0 - this-adjusting thunk (-0x1C) tail-calling the deleting destructor 8220DDD0
+void cCheckPointMission_Slot0_82213338(char* pThis, unsigned nFlags)
+{
+    sub_8220DDD0(reinterpret_cast<cCheckPointMission*>(pThis - 0x1C), nFlags);
+}

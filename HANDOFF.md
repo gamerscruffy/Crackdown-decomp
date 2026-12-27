@@ -1,6 +1,6 @@
-# HANDOFF (S214)
-Status: functional pass; S214 = XL_cPreference.cpp (ctors, serialize, options load/save, profile read), cEnvColLoader.cpp (new), XL_cSession.cpp state creators/thunks, physics/activity misc. Full build: work/build_final.txt.
-Next family: XL_cSession.cpp region 8241D2D8..82420000 (`tools/todo.py 0x8241D000 0x82430000`); next 8241F1D0 (deque diff; sub_8244B178 arity clash: 1-arg in 8241F0F0 vs 2-arg here), 8241D908, 8241DC90.
-Recipe: `tools/dis.py ADDR N > work/d_ADDR.txt`, raw-offset char* style, `compile_one.py`, `work/reg.py ADDR=Name`; one `runbuild.py --all --update` at wrap-up.
-Deferred XL_cPreference: 8241A110 (ctor), 8241B4B0 (set erase/load), 8241B608 (update state machine). Blocked owners: docs/BLOCKED.md (cUpdate-derived family 8241BDB8..C150).
-Watch: sub_82B67024 is unsigned int in XL_cPreference.cpp but bool in XUIFE_S_S_cSplash.cpp. Stray root files `-h`, `0x82084EC0` await user OK to delete.
+# Handoff (S216)
+- Done S216 (functional): cVirtualCamera LoadTransformCamera 822852C8, ApplyOrientTarget 8228A248, PollInput 8228B0F0; cCharacterManager Construct 82299358, Destruct 822994E0, SpawnTestCrowd 822995B8, DestroyObject 8229A0D8; cAudioVocalManager InitTables 8227A6D0 + HandleAttributes; XUserReadAchievementPicture (xuser.cpp replica, fixes LNK1169); objectRender_InitShaders 8233B2A0 (splat loops unrolled: C1001 ICE).
+- Build result: see work/build_S216.txt (one runbuild --all --update run at wrap-up).
+- Next family: cCharacterManager vtable 8208A710 slots. 82299F28 (Spawn override, limbo-reuse path) is drafted in work/code_82299F28.txt but NOT inserted (it still has a placeholder tail at A0BC: must call g_pGameObjectManager->SpawnGameObject(spawner) and return spawner->m_pObject). Recipe: insert into src/shared/character/cCharacterManager.cpp before 8229A128, compile_one.py, reg.py. Then 82299DF0, 8229A738, 8229AF78, 8229B0B8.
+- cVirtualCamera heavy range (VMX/jump tables) is logged in docs/BLOCKED.md; 82287130 skipped.
+- Watch: stray root files `-h`, `0x82084EC0` await user OK to delete; ~21 `false, true` cCharacterAnimation::Play callers in cAnimActions.cpp may need flipping.

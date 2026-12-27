@@ -219,6 +219,14 @@ DWORD XUserCreateAchievementEnumerator(DWORD dwTitleId, DWORD dwUserIndex, XUID 
     return XamUserCreateAchievementEnumerator(dwTitleId, dwUserIndex, xuid, dwDetailFlags, dwStartingIndex, cItem,
                                               pcbBuffer, phEnum);
 }
+
+// retail 827449A0
+DWORD XUserReadAchievementPicture(DWORD dwUserIndex, DWORD dwTitleId, DWORD dwPictureId, void* pbTexture, DWORD dwRowPitch,
+                                  DWORD dwHeight, XOVERLAPPED* pOverlapped)
+{
+    return XUserReadTileToTexture(0, dwTitleId, (XUID)dwPictureId, dwUserIndex, pbTexture, dwRowPitch, dwHeight,
+                                  pOverlapped);
+}
 }
 
 extern "C"

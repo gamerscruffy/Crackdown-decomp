@@ -15,7 +15,7 @@
 extern void* XL_SingletonInstance_82459BD8();
 extern void* XL_SingletonInstance_82459848();
 extern void* XL_SingletonInstance_82458CB8();
-extern void sub_8241DC90(void* pThis);
+extern void XL_cSession_AdvanceCreateState_8241DC90(void* pThis);
 extern void* XL_SingletonInstance_82458858();
 extern char* sub_8241C7FC_Instance(); // singleton Instance called at retail 8241C7FC
 extern void sub_8243B138(void* pThis, const unsigned __int64* pSessionId);
@@ -26,8 +26,13 @@ extern char* XL_SingletonInstance_82459910();
 extern void sub_8244AD38(void** ppIterator, void* pMap, const unsigned __int64* pKey); // map find
 extern void sub_8244A908(void** ppNext, void* pMap, void* pIterator);                  // map erase
 extern void sub_8243B280(void* pThis, const unsigned __int64* pSessionId);
-extern void sub_8241DD68(void* pThis);
-extern void sub_8241D908(void* pThis);
+extern void XL_cSession_AdvanceTeardownState_8241DD68(void* pThis);
+extern void XL_cSession_RunStateMachine_8241D908(char* pThis);
+extern int sub_82744570();
+extern void sub_82446AB0(void* pVec, const unsigned __int64* pValue);   // vector push_back (12-byte vector at caller stack)
+extern void sub_82433B78(void* pSingleton, int nArg, unsigned __int64 nId, void* pVec, int bFlag);
+extern void* XL_SingletonInstance_82459218();
+extern void sub_821FF1D0(void* pVec);                                  // cVector dtor
 extern void sub_82420528(void* pRestart); // cSessionRestart::DenyRequest
 extern char* sub_823C65A0(); // Live::cSingleton<Live::cLocalPlayer>::Instance, user index at +0x10
 extern float g_af8207092C[]; // retail 8207092C
@@ -112,7 +117,7 @@ void XL_cSession_BeginUpdatingContents_8241C1F8(char* pThis)
         if (pList[3] != 0)
             nCount = (pList[4] - pList[3]) >> 3;
         pList[1] = nCount;
-        sub_8241DC90(pThis);
+        XL_cSession_AdvanceCreateState_8241DC90(pThis);
     }
 }
 
@@ -136,7 +141,7 @@ void XL_cSession_EndUpdatingContents_8241C2A8(char* pThis)
     {
         Live::Log(L"End updating contents/properties for session");
         XL_SingletonInstance_82458CB8();
-        sub_8241DC90(pThis);
+        XL_cSession_AdvanceCreateState_8241DC90(pThis);
     }
 }
 
@@ -163,7 +168,7 @@ void XL_cSession_BeginCreatingSession_8241C380(char* pThis)
     else
     {
         pThis[0x84] = 0;
-        sub_8241DC90(pThis);
+        XL_cSession_AdvanceCreateState_8241DC90(pThis);
     }
 }
 
@@ -186,7 +191,7 @@ void XL_cSession_EndCreatingSession_8241C5A8(char* pThis)
             ina.S_un.S_un_b.s_b3, ina.S_un.S_un_b.s_b4);
         if (XNetConnect(ina) == 0)
         {
-            sub_8241DC90(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xc) - 0x18);
+            XL_cSession_AdvanceCreateState_8241DC90(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xc) - 0x18);
             return;
         }
     }
@@ -210,7 +215,7 @@ void XL_cSession_CreateSessionInfo_8241C718(char* pThis)
     *(cStandIn_8241DF40**)(pRef + 4) = pNew;
     if (pNew)
         ++pNew->m_nRefCount;
-    sub_8241DC90(pThis + *(int*)(*(char**)(pThis - 0x20) + 0xc) - 0x20);
+    XL_cSession_AdvanceCreateState_8241DC90(pThis + *(int*)(*(char**)(pThis - 0x20) + 0xc) - 0x20);
 }
 
 // retail 8241C7D0: PROVISIONAL name
@@ -238,7 +243,7 @@ void XL_cSession_CreateSessionRestart_8241C7D0(char* pThis)
         if (pRestart)
             ++pRestart->m_nRefCount;
     }
-    sub_8241DC90(pThis);
+    XL_cSession_AdvanceCreateState_8241DC90(pThis);
 }
 
 // retail 8241D780: PROVISIONAL name
@@ -260,12 +265,12 @@ void XL_cSession_DeleteSession_8241D780(char* pThis)
     if (dwResult == ERROR_SUCCESS)
     {
         pThis[0x84] = 1;
-        sub_8241DD68(pThis);
+        XL_cSession_AdvanceTeardownState_8241DD68(pThis);
     }
     else if (dwResult == ERROR_IO_PENDING)
     {
         pThis[0x84] = 0;
-        sub_8241DD68(pThis);
+        XL_cSession_AdvanceTeardownState_8241DD68(pThis);
     }
     else
     {
@@ -457,10 +462,10 @@ __forceinline char* SessionVirtualBase(char* pThis)
     return pThis + *(int*)(*(char**)(pThis - 0x20) + 0xC);
 }
 
-// retail 8241CFD8: PROVISIONAL name; tail-jump thunk to sub_8241DC90
+// retail 8241CFD8: PROVISIONAL name; tail-jump thunk to XL_cSession_AdvanceCreateState_8241DC90
 void XL_cSession_Thunk_8241CFD8(void* pThis)
 {
-    sub_8241DC90(pThis);
+    XL_cSession_AdvanceCreateState_8241DC90(pThis);
 }
 
 // retail 8241CFE0: PROVISIONAL name
@@ -473,7 +478,7 @@ void XL_cSession_PollUpdate_8241CFE0(char* pThis)
         return;
     }
     if ((*(cSessionTask**)(pThis + 0x14))->Unknown04() && pThis[0x91])
-        sub_8241DC90(pThis);
+        XL_cSession_AdvanceCreateState_8241DC90(pThis);
 }
 
 // retail 8241D160: PROVISIONAL name
@@ -482,7 +487,7 @@ void XL_cSession_PollTask_8241D160(char* pThis)
     if ((*(cSessionTask**)(SessionVirtualBase(pThis) - 4))->Unknown08())
     {
         (*(cSessionTask**)(SessionVirtualBase(pThis) - 4))->Unknown0C();
-        sub_8241DC90(SessionVirtualBase(pThis) - 0x20);
+        XL_cSession_AdvanceCreateState_8241DC90(SessionVirtualBase(pThis) - 0x20);
     }
 }
 
@@ -491,7 +496,7 @@ void XL_cSession_CancelTask_8241D558(char* pThis)
 {
     (*(cSessionTask**)(SessionVirtualBase(pThis) - 4))->Unknown10();
     ReleaseSessionHolder(pThis - 0x1C);
-    sub_8241DD68(SessionVirtualBase(pThis) - 0x20);
+    XL_cSession_AdvanceTeardownState_8241DD68(SessionVirtualBase(pThis) - 0x20);
 }
 
 // retail 8241D688: PROVISIONAL name
@@ -501,7 +506,7 @@ void XL_cSession_FinishTask_8241D688(char* pThis)
     if (pTask[0x14] || ((cSessionTask*)pTask)->Unknown08())
     {
         ReleaseSessionHolder(pThis + 0x18);
-        sub_8241DD68(pThis);
+        XL_cSession_AdvanceTeardownState_8241DD68(pThis);
     }
 }
 
@@ -512,7 +517,7 @@ void XL_cSession_FinishTask_8241D708(char* pThis)
     if (pTask[0x74] || ((cSessionTask*)pTask)->Unknown04())
     {
         ReleaseSessionHolder(pThis + 0x10);
-        sub_8241DD68(pThis);
+        XL_cSession_AdvanceTeardownState_8241DD68(pThis);
     }
 }
 
@@ -522,19 +527,19 @@ void XL_cSession_CancelRestart_8241D630(char* pThis)
     (*(cSessionTask**)(pThis + 0x1C))->Unknown10();
     ReleaseSessionHolder(pThis + 0x98);
     ReleaseSessionHolder(pThis + 0xA0);
-    sub_8241DD68(pThis);
+    XL_cSession_AdvanceTeardownState_8241DD68(pThis);
 }
 
-// retail 8241D8F0: PROVISIONAL name; virtual-base adjustor thunk (vbtable at pThis - 0x10) to sub_8241D908 on the sub-object at +0x8C
+// retail 8241D8F0: PROVISIONAL name; virtual-base adjustor thunk (vbtable at pThis - 0x10) to XL_cSession_RunStateMachine_8241D908 on the sub-object at +0x8C
 void XL_cSession_Thunk_8241D8F0(char* pThis)
 {
-    sub_8241D908(pThis + (*(int**)(pThis - 0x10))[3] + 0x8c);
+    XL_cSession_RunStateMachine_8241D908(pThis + (*(int**)(pThis - 0x10))[3] + 0x8c);
 }
 
-// retail 8241D700: PROVISIONAL name; tail-jump thunk to sub_8241DD68
+// retail 8241D700: PROVISIONAL name; tail-jump thunk to XL_cSession_AdvanceTeardownState_8241DD68
 void XL_cSession_Thunk_8241D700(void* pThis)
 {
-    sub_8241DD68(pThis);
+    XL_cSession_AdvanceTeardownState_8241DD68(pThis);
 }
 
 // retail 8241DEB8: PROVISIONAL name; denies the pending session-restart request (restart object at +0xA4) if one is armed
@@ -565,7 +570,7 @@ void XL_cSession_PollTask_8241D270(char* pThis)
     if ((*(cSessionTask**)(pThis + 0x1C))->Unknown08())
     {
         (*(cSessionTask**)(pThis + 0x1C))->Unknown0C();
-        sub_8241DC90(pThis);
+        XL_cSession_AdvanceCreateState_8241DC90(pThis);
     }
 }
 
@@ -576,7 +581,7 @@ void XL_cSession_PollTask_8241D1E8(char* pThis)
     if ((*(cSessionTask**)(pBase + 4))->Unknown08())
     {
         (*(cSessionTask**)(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xC) + 4))->Unknown0C();
-        sub_8241DC90(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xC) - 0x18);
+        XL_cSession_AdvanceCreateState_8241DC90(pThis + *(int*)(*(char**)(pThis - 0x18) + 0xC) - 0x18);
     }
 }
 
@@ -629,7 +634,7 @@ void XL_cSession_ClearPending_8241D4B0(char* pThis)
     void** ppVector = (void**)(pInstance + 0x50);
     void* pResult;
     sub_8244E458(&pResult, ppVector, ppVector[1], ppVector[2]);
-    sub_8241DD68(pThis);
+    XL_cSession_AdvanceTeardownState_8241DD68(pThis);
 }
 
 // retail 8241DE38: PROVISIONAL name; reads the name and 64-bit id of the current search result (+0xA4)
@@ -1161,7 +1166,7 @@ void XL_cSession_Refresh_8241D068(char* pThis)
             pObj = *(char**)(pThis + 0x1C);
             ((tRunVirtual)(*(void***)pObj)[0x14 / 4])(pObj, aOut);
         }
-        sub_8241DC90(pThis);
+        XL_cSession_AdvanceCreateState_8241DC90(pThis);
     }
 }
 
@@ -1369,7 +1374,7 @@ void XL_cSession_CreateStates_8241C8F0(char* pThis)
 
     void* pTarget = *(void**)(pBase - 0xC);
     (*(void (***)(void*, void*))pTarget)[2](pTarget, &player);
-    sub_8241DC90(pBase - 0x20);
+    XL_cSession_AdvanceCreateState_8241DC90(pBase - 0x20);
 }
 
 extern int sub_82929400(void* pA, void* pB, int* pOut);
@@ -1444,7 +1449,7 @@ void XL_cSession_CreateStates_8241CB10(char* pThis)
 
                 void* pTarget = *(void**)(pBase - 4);
                 (*(void (***)(void*, void*))pTarget)[2](pTarget, &player);
-                sub_8241DC90(pBase - 0x18);
+                XL_cSession_AdvanceCreateState_8241DC90(pBase - 0x18);
                 return;
             }
         }
@@ -1506,7 +1511,7 @@ void XL_cSession_CreateStates_8241CDF8(char* pThis)
 
     void* pTarget = *(void**)(pThis + 0x14);
     (*(void (***)(void*, void*))pTarget)[2](pTarget, &player);
-    sub_8241DC90(pThis);
+    XL_cSession_AdvanceCreateState_8241DC90(pThis);
 }
 
 // ---- adjustor thunks (PROVISIONAL names): this -= N, tail-call the XL_cSession member ----
@@ -1520,4 +1525,145 @@ unsigned int XL_cSession_Thunk_8241DF38(char* pThis)
 void XL_cSession_Thunk_8260F2A8(char* pThis)
 {
     XL_cSession_CancelTask_8241D558(pThis - 8);
+}
+
+// retail 8241DC90: PROVISIONAL name; advances the session-creation state at +0x88 by one step (states 1..0xB)
+void XL_cSession_AdvanceCreateState_8241DC90(void* pThis)
+{
+    char* p = (char*)pThis;
+    switch (*(int*)(p + 0x88))
+    {
+    case 1:  *(int*)(p + 0x88) = 2;  return;
+    case 2:  *(int*)(p + 0x88) = 3;  return;
+    case 3:  *(int*)(p + 0x88) = 4;  return;
+    case 4:  *(int*)(p + 0x88) = 5;  return;
+    case 5:  *(int*)(p + 0x88) = 6;  return;
+    case 6:  *(int*)(p + 0x88) = 7;  return;
+    case 7:  *(int*)(p + 0x88) = 8;  return;
+    case 8:  *(int*)(p + 0x88) = 9;  return;
+    case 9:  *(int*)(p + 0x88) = 10; return;
+    case 10: *(int*)(p + 0x88) = 0xB; return;
+    case 0xB: *(int*)(p + 0x88) = 0xC; return;
+    default: return;
+    }
+}
+
+// retail 8241DD68: PROVISIONAL name; advances the teardown/restart state at +0x88; state 0x15 resets it to 0 and clears the busy flag at +0x90
+void XL_cSession_AdvanceTeardownState_8241DD68(void* pThis)
+{
+    char* p = (char*)pThis;
+    switch (*(int*)(p + 0x88))
+    {
+    case 0xC:  *(int*)(p + 0x88) = 0xD;  return;
+    case 0xD:  *(int*)(p + 0x88) = 0xE;  return;
+    case 0xE:  *(int*)(p + 0x88) = 0x11; return;
+    case 0xF:  *(int*)(p + 0x88) = 0x10; return;
+    case 0x10: *(int*)(p + 0x88) = 0x13; return;
+    case 0x11: *(int*)(p + 0x88) = 0x12; return;
+    case 0x12: *(int*)(p + 0x88) = 0xF;  return;
+    case 0x13: *(int*)(p + 0x88) = 0x14; return;
+    case 0x14: *(int*)(p + 0x88) = 0x15; return;
+    case 0x15:
+        *(char*)(p + 0x90) = 0;
+        *(int*)(p + 0x88) = 0;
+        return;
+    default: return;
+    }
+}
+
+// retail 8241D2D8: PROVISIONAL name; when the sub-object at +0x1C is ready, collects the 64-bit ids from the deque at +0x14
+// (entries with a non-zero flag at +4 contribute the id at +8) into a vector, submits it, then advances the state.
+void XL_cSession_SubmitPending_8241D2D8(char* pThis)
+{
+    if (*(char*)(pThis + 0x90) != 0)
+    {
+        XL_SingletonInstance_82458CB8();
+        *(int*)(pThis + 0x88) = 0xF;
+        return;
+    }
+    if (!(*(bool (**)(void*))(**(int**)(pThis + 0x1C) + 8))(*(void**)(pThis + 0x1C)))
+        return;
+    if (!(*(bool (**)(void*))(**(int**)(pThis + 0x1C) + 4))(*(void**)(pThis + 0x1C)))
+        return;
+
+    unsigned __int64 nFirst = 0; // ORIGINAL BUG: reads an uninitialised stack slot when the deque is empty or the first entry has a zero flag
+    int vec[3] = { 0, 0, 0 };
+    char* pDeque = *(char**)(pThis + 0x14);
+    for (unsigned int i = 0; i < *(unsigned int*)(*(char**)(pThis + 0x14) + 0x3C); ++i)
+    {
+        pDeque = *(char**)(pThis + 0x14);
+        unsigned int cap = *(unsigned int*)(pDeque + 0x34);
+        unsigned int idx = *(unsigned int*)(pDeque + 0x38) + i;
+        if (cap <= idx)
+            idx -= cap;
+        char* pEntry = ((char**)*(char**)(pDeque + 0x30))[idx];
+        if (*(char*)(pEntry + 4) != 0)
+        {
+            nFirst = *(unsigned __int64*)(pEntry + 8);
+        }
+        else
+        {
+            unsigned __int64 nVal = *(unsigned __int64*)(pEntry + 8);
+            sub_82446AB0(vec, &nVal);
+        }
+    }
+    char* pInst = (char*)XL_SingletonInstance_82459848();
+    int a = *(int*)(*(char**)(pInst + 0x54) + 0xC);
+    int b = *(int*)(*(char**)(pInst + 0x54) + 0x14);
+    sub_82433B78(XL_SingletonInstance_82459218(), *(int*)(pThis + 0x20), nFirst, vec, a == b);
+    XL_SingletonInstance_82458CB8();
+    XL_cSession_AdvanceCreateState_8241DC90(pThis);
+    sub_821FF1D0(vec);
+}
+
+// retail 8241D908: PROVISIONAL name; session state-machine tick, called through a virtual base (pThis = object + 0x9C):
+// dispatches the state at pThis-0x14 to virtual slot 0xC + 4*(state-1) (0x38 + 4*(state-0xD) from state 0xD) of the outer object.
+void XL_cSession_RunStateMachine_8241D908(char* pThis)
+{
+    char* pBase = pThis - 0x9C;
+    int* pVt = *(int**)pBase;
+    if (*(char*)(pThis - 0x18) == 0)
+    {
+        if (*(int*)(pThis - 0x34) == 0x3E5)
+            return;
+        if (sub_82744570() != 0)
+        {
+            *(int*)(pThis - 0x10) = 1;
+            *(int*)(pThis - 0x14) = 0;
+            *((char*)XL_SingletonInstance_82459BD8() + 4) = 0;
+            XL_SingletonInstance_82458CB8();
+        }
+        *(char*)(pThis - 0x18) = 1;
+    }
+    if (*(char**)(pThis - 0x88) != 0 && *(char*)(*(char**)(pThis - 0x88) + 0x74) != 0)
+        *(int*)(pThis - 0x10) = 1;
+    if (*(char**)(pThis - 0x80) != 0 && *(char*)(*(char**)(pThis - 0x80) + 0x14) != 0)
+        *(int*)(pThis - 0x10) = 1;
+    switch (*(int*)(pThis - 0x14))
+    {
+    case 1: (*(void (**)(char*))(*pVt + 0xC))(pBase); return;
+    case 2: (*(void (**)(char*))(*pVt + 0x10))(pBase); return;
+    case 3: (*(void (**)(char*))(*pVt + 0x14))(pBase); return;
+    case 4: (*(void (**)(char*))(*pVt + 0x18))(pBase); return;
+    case 5: (*(void (**)(char*))(*pVt + 0x1C))(pBase); return;
+    case 6: (*(void (**)(char*))(*pVt + 0x20))(pBase); return;
+    case 7: (*(void (**)(char*))(*pVt + 0x24))(pBase); return;
+    case 8: (*(void (**)(char*))(*pVt + 0x28))(pBase); return;
+    case 9: (*(void (**)(char*))(*pVt + 0x2C))(pBase); return;
+    case 10: (*(void (**)(char*))(*pVt + 0x30))(pBase); return;
+    case 11: (*(void (**)(char*))(*pVt + 0x34))(pBase); return;
+    case 13: (*(void (**)(char*))(*pVt + 0x38))(pBase); return;
+    case 14: (*(void (**)(char*))(*pVt + 0x3C))(pBase); return;
+    case 15: (*(void (**)(char*))(*pVt + 0x40))(pBase); return;
+    case 16: (*(void (**)(char*))(*pVt + 0x44))(pBase); return;
+    case 17: (*(void (**)(char*))(*pVt + 0x48))(pBase); return;
+    case 18: (*(void (**)(char*))(*pVt + 0x4C))(pBase); return;
+    case 19: (*(void (**)(char*))(*pVt + 0x50))(pBase); return;
+    case 20: (*(void (**)(char*))(*pVt + 0x54))(pBase); return;
+    case 21: (*(void (**)(char*))(*pVt + 0x58))(pBase); return;
+    case 0xC:
+        if (*(char*)(pThis - 0xC) != 0)
+            XL_cSession_AdvanceTeardownState_8241DD68(pBase);
+        return;
+    }
 }

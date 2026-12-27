@@ -2054,3 +2054,210 @@ S212: 823263D8 (cScheduler vtbl 82095D5C slot 11, 328 B) reverted to todo: owner
 - 8241C078 (cUpdate-derived ctor, vtable 820AD148, base init 8241BDB8) and 8242B600 (deque/list erase iterator): owner not evidenced.
 - 82445440 (FILETIME -> wcsftime "%d/%m/%y" wstring): owner not evidenced.
 - 8241BDB8/8241BE48/8241BF68/8241BFE8/8241C078/8241C150: cUpdate-derived class family (vtables 820AD008.., secondary this -0x9C); owner file not evidenced
+- S215 8241D2D8/8241D908/8241E8A0: deque + ref-counted map-insert + stack temporaries (XL_cSession/XL_cSessionInfo); needs modeled RefPtr/cUpdate types.
+- S215 82424098/824240A0/82426528: 8-byte vslot constants (8 / this+0x10 / 4), no vtable owner evidenced.
+- S215 8242B600: deque end-iterator build (sub_824487A8), owner unevidenced (only caller strings). 82424FF8: std::string ctor from 4 ptrs, owner unevidenced. 824212A8: float-compare predicate on obj+0x58/+0x114 (likely session-search sort), owner unevidenced.
+- S215 82428EC0 (XL_cStatistics.cpp): virtual-base stream-like object ctor (new 0x28), needs class model.
+- S215 8245F520/8245F670/8245F998: replay-parser HOSTING/CONNECTING state serializers (caller 8245FC20 "CWNTMANSTATE"); owner file unevidenced, stack-temp heavy.
+- S215 824803D0 (108 B pool-vector dtor body), 8248A6F8 (clear +0x2d0 then sub_82481E28), 8250E170/8250E180 (Lua wrappers into ScriptGlue_8250E6B0/8250E720, migrate-only; script method name unknown): owner unevidenced.
+- S215 82422AE0 (396 B dtor, 13+5 RefPtr members, vtbl 820ACE24; DeletingDtor_82422A78): class name/owner unevidenced. 8241F1D0 (deque scan; 8244B178 arity clash) and 8241E8A0 deferred.
+- S215 82509380 ("Stun claims %d victims"): this-adjusted (r5-0xab8) handler building a stack action message (vtbl 82089DC0/8208B0FC); owner unevidenced. 8243B138/8243B280: list at +8 owner class unevidenced. 82506610: helicam .hrep recorder start (caller recordhelicam), owner unevidenced. 82439DD8 XL_cStorage save-stream writer: >research cap.
+8241B4B0 (344B) XL_cPreference save/load of statistics page: needs cLoadStream chunk iteration + tree erase of unmodelled types; deferred S215
+8241BDB8/8241BE48/8241BF68/8241BFE8/8241C078/8241C150 iostream-style virtual-base ctor/dtor family (vtables 820AD008..), no owner file evidenced; S215
+82429090 (556B) XL_cStatistics map-lookup+refcount list splice with stack iterator temps; deferred S215
+8242FA40/8242FAC0/8242FCE8/8242FD68 (statistics stat-write handler class near 8242FF00): class name not evidenced (vtables 820ACB88/820ACE50), needs 8242FF00 modelled first; S215
+82433A90 deleting dtor (vtable 820ACB98, cScriptHost-derived) owner class unevidenced; S215
+82433B78 (400B): session-invite/arbitration submit; this-class unevidenced (callee of SubmitPending), vector push 82448DB0 stack temps; S215
+82440940 (860B) cAchievementReadQueue completion: inline cAchievementSet construct + refcounted callback temps; deferred S215
+82441410/824412B8 (statistics-like save/load loops over global table at 82DE2E00): owner unevidenced; S215
+82442158 (380B) achievement-unlock HUD handler: owner unevidenced; S215
+82434B60/82434CB0/82434CC0/82434DC0/82434DD0/82434F90/82438240 tiny vslot accessors, no owner evidence; S215
+82421760 (888B) specific-session search begin: gotos with inlined session-list/ref-list lookups; deferred S215
+82462D98/82462E60 matrix 4x4<->3x4 pack helpers used by net senders: math owner unevidenced; S215
+82466AC0/82466BC8 net message senders (SendMsgTo) owner unevidenced; S215
+82612130 'Idle %s' name builder: owner unevidenced; S215
+82420F20 (904B) search-results end: nested virtual-dispatch loops + weak refs; deferred S215
+82446AB0 vector<u64>::push_back template; 82445008/82445548 stat-table setter/id mapper (owner unevidenced); S215
+82445968 vector<int>::push_back template; S215
+82445AA8 std::map<XL_cPeerAddress>::operator[] template; S215
+82446108/82446240/824468E8 deque/vector/map template instantiations; S215
+82438410/824389E0: billboard-area time-fraction helpers; XL_cBillboard owner file not evidenced/not modelled (S215)
+82438090: marketplace-counts poll state machine, frame-relative this garbled; owner XL_cBillboard unmodelled (S215)
+82438250: random-distribution float math (log/sin/pow) on virtual-slot object, owner class not evidenced (S215)
+82434358: cUpdate-derived singleton ctor (set sentinel, vtable 820ACBBC), only caller XL_SingletonInstance_82459340; owner class name not evidenced (S215)
+82435620: iostream-style (stringstream) ctor, same family as 8241BDB8; no owner (S215)
+8243A028: list-node release helper on singleton 82458DF8, 8 callers from unrelated modules; owner not evidenced (S215)
+8243AB38: map-erase-expired-entries loop (15s timeout) with iterator-erase; owner not evidenced (S215)
+8243B138: finds list entry by 0x24-byte key, sets state=2 and notifies listeners; this-class (list at +8) unmodelled, callers in XL_cSession (S215)
+8243B280: sibling of 8243B138 (session-listener map notify, slot 0); same unmodelled class (S215)
+824015A0 et al (0x8240xxxx-0x8245xxxx): vector/deque/map STL template instantiations (_Buy, insert, erase); no owner file, template-only (S215)
+82460F98: CWNet log-dir cleanup (FindFirstFile + stringstream + wstring parsing, 708B); heavy stream/wstring inlines, defer (S215)
+82461F78: gathers unique ids (cap 0x40) from global 82DE3E98 +0x78/+0x7C into 3 fixed arrays; only caller 824617A8 unnamed, owner not evidenced (S215)
+82463160: 0x108-byte pooled-node reset (many field zero/1 writes), called only from PooledList_Push_8246E098; node class not evidenced (S215)
+82463380: net-object base ctor (vtable 820AE120, 0xF8 bytes of flags), used by cNetSatchelCharge/cCWNetBaseManager; base class name not evidenced (S215)
+82465098: net link state machine (states 1-7 at +0x28, HRESULT out-param), sret-style signature unclear; caller 82467370 [DNC] unnamed, owner not evidenced (S215)
+82468B70: sets globals 82DE3EA4/82D98EF4/82DE3EA0 to one ptr; no callers/owner evidenced (S215)
+82468490: NetComms debug page draw (SaveGameSpew formatting, state-name switch), this/args garbled by savegprlr_14; owner (cNetComms*) unmodelled, defer (S215)
+8246A5C0: net sync/loading tick on global 82DE3EA8 (many unmodelled globals), caller 82325850 unnamed; owner not evidenced (S215)
+82415AA0/82414948: rumble effect step/update called from ControlPads_Update_82412AC0; likely cTactileFeedBackManager but only address adjacency, layout of effect obj unmodelled (S215)
+82414BC8: cTactileFeedBackManager load TactileEffects.tff (string+path evidenced) but needs cParser/cLexer tokenizer modelling + vector layout; heavy (S215)
+82415C30/82415D68: map<string,T>::operator[] template instantiations (VK_XENON key map); STL, no owner (S215)
+82412788/824127B8: bytes +0x58/+0x59 of entry ptr at [+8 + n*0x18 + 0xC]; holder class not evidenced as cGameControlManager (layout differs: its entries are 20B at +0x1EC) (S215)
+82480208: generic pooled-buffer dtor (flags +0x18, free via 8294E7F0), callers cWheelGroup/PoolDeletingDtor; no owner (S215)
+82481100: two-link (+0x30/+0x40, container-0x20) event fire via 82257E20, caller 82492118 HK_TIMER; owner unmodelled (S215)
+82422C70: session-match scoring (virtual slot 7 + 82459798 enum compare, float weights 0.7/0.5/0.3/6/10, map find, u64tod); XL_cSessionSearch owner but ~100 lines of float ambiguity, deferred (S215)
+82440940: cAchievementReadQueue completion (deque pop at +8..+0x14, 0x48 result obj ctor inline, sub_8243FE70 add, sub_82380BC0 free); owner evidenced but deque/result-set layout unmodelled, deferred (S215)
+82445008/824456C0/82445968/82445AA8: no owner evidence (callers in XUI/leaderboard/unknown), S215
+824460xx-82447D28 range: STL vector/map template instantiations (82446670 Memory.h vector reserve, 82447090/82447D28 map insert) with no owner file, S215
+82448000-8244C000 range: std::map/vector template instantiations (82448158 = map<uint,T>::find), no owner file, S215
+8244C000-82452000 range: STL deque/list/map template instantiations, no owner file, S215
+82452000-82458000 range: STL template instantiations (Memory.h/map/set), no owner file, S215
+8225C538-82262000 range: std::sort helpers (8225F128 sort3, 8225EA40) and AudioPlatform internals with unmodelled voice/wavebank structs; no per-function owner evidence beyond 8225C808 (3324 B, deferred), S215
+82262000-82263138: tiny vtable getter thunks (82262308/18/28, 82262E10/20 etc) with no owner evidence (no vtable in src), S215
+822852C8: cVirtualCamera tcam loader (cParser stack object + float tokens, 3x4x8 loop); owner evidenced but cParser/cLexer stack layout unmodelled, deferred (S215)
+8228A248: cVirtualCamera cam-reset (VMX128 aligned vec copies, Mtx::RotateSet); owner evidenced but vector-register copy idiom not reproducible without intrinsics model, deferred (S215)
+82320000-82326000: STL wstring array fill (82321DA8), lock-increment (82325EC8) no owner; Core.cpp/cMemoryManager.cpp/cCrowdPhysicsManager.cpp functions >1 KB with unmodelled globals, deferred (S215)
+82391530: Supply Point name formatter (cLocalisedString + cString::Format); owner module (8239xxxx) not evidenced, S215
+82390090-82392448: global-manager accessors (82390090 reads g_82DE27E4+0x4DC+400) with no owner file evidenced, S215
+823C45D8: Massive ad client init (CMassiveClientCore params, local player gamertag); Massive module unmodelled, no owner file, S215
+823D5660: ctor of HUD text-style object (vtbl 820A7EE4, 22 callers, wstring members +0x48/+0x90); class name not evidenced, S215
+82404190/824042E8: HUD enforcer-rating timer init wrappers (speed/deadline config + callbacks 823F0640/823EF950); arg shape vs HUDTimerInit_824087F8 (7 args) unresolved and owner (HUD_cEnforcerRating vs HUD_cTimer) not evidenced, S215
+82404E18: HUD_cConfig::GetFile-style map<wstring,cConfigValue*> find-or-insert with function-static default (DAT_835d3dbc); map node internals 82296D88/823FFFC0/82402C88/82406B30 unmodelled, S215
+82413178: cGameControlManager pad-state refresh (1816 B, gotos, float sqrt/abs clamps, 20-byte button records); deferred (S215)
+824123E0: ControlManager replay slot reader (cReplayParser_ReadInt into overlapping stack locals, byte-extract cStack_39, 0x18-byte slot loop); stack-overlap layout ambiguous, deferred (S215)
+8241BDB8/8241BE48/8241BF68/8241BFE8: virtual-base (vbtable 820AD068/70) stream-like class ctors/dtors, class not evidenced, S215
+82433A90-82433F78: script-host dtor (82433A90) and XL session-idle check (82433F78, caller XUI 82669378) with no owner evidence, S215
+8243C080/8243F3E8: Live class dtor body (cUpdateManager::Remove + LiveReadQueue_Dtor, deleting dtor 8243F380 in DeletingDestructors.cpp) and 8243BF48 child; Live class name not evidenced, S215
+82419098/82419FF8: virtual-base stream class methods (vbase offset via +0xC table), class not evidenced, S215
+824253A8/82426100/82424FF8: shared XL property-block ctor (callers XL_cSessionSearch + XL_cSituation) and wstring copy wrapper; owner class file not evidenced, S215
+82371090: free-list pool teardown (200 x 0x1B0 elements, pool class of DeletingDtor_82370D80) class not evidenced, S215
+823761D0/82376740: container insert helpers (memmove_s) shared by cExplosionManager ctor and 821E94C0; template code, no owner, S215
+823414C0: bounded push of 0x40-byte entry onto buffer at +0x70 (cap 0x1F3 entries); callers span 82338220/82338A68/82340C58/82341740 (several classes), owner not evidenced, S215
+82347380: jump thunk to 8234BDC0 (vehicle glass smash, still todo; owner VehicleDamage class not evidenced), S215
+82348540/82348B90: free-list pool return (globals 82BAF1C4-82BAF1D4, callers across cProp/vehicle) and vbase thunk; no single owner, S215
+82350000-82353000 8-byte this-adjust thunks (823507F0.. -> DeletingDtor_8234B410 etc.): targets live in DeletingDestructors.cpp (migrate-only), classes not evidenced, S215
+82353638/82353688/823536D8/82353728: function-static vtable-object getters (globals 835CBAB4..), owner not evidenced, S215
+82516000-8251C000: cProp family (no src/shared/props/cProp.cpp; Spawn wrappers 82516250 etc. use DAT_82de267c GOM spawn), per-function owner not evidenced, S215
+82640000-82648000 XUI map/supply-point/leaderboard screens: class files not evidenced for tiny helpers (82640FB8 Button show helper, 826439A8.. thunks); large ones need unmodelled XUI element types, S215
+82593EA0: LogFiles .vtd writer (cFile::OpenForWrite + WriteUInt32), owner not evidenced, S215
+82422C70: RESOLVED (XL_cSessionSearch_ScoreMatch_82422C70 written, S215)
+- 82424098/824240A0: 8-byte constant-return slots, no owner evidence (S215)
+- 82427910/82427BB8/82427F88/82426810/82427190: XL_cSessionSearch requery helpers, game-state globals (DAT_82de27e4/82de3f3c) unmodelled; deferred (S215)
+- 82428EC0: vbase stream-class ctor (cStatistics op class), unmodelled; 82428C70-82429A00 same family (S215)
+- 8242B600: stripped trace call (824487A8 with uninitialised stack args), no sane C form; 8242B320 unmodelled (S215)
+- 82435620/82434xxx: vbase iostream-class ctor/dtors (XL_cUserData stream), unmodelled (S215)
+- 82385540/82386898 (Memory.h): std::vector<0x1c elem>::insert instantiations, STL template (S215)
+- 8238DD00/8238E4A8: GameManager (DAT_82de27e4) character-interface mode switch, owner class not evidenced (header-only string) (S215)
+- 8236F4B8/8236F540 event-handler cluster (DAT_8307100c/831a4688 event ids), owner not evidenced (S215)
+- 8236F698: pool alloc on global manager DAT_82de2640 (cap 200, entry 0x174), owner class not evidenced (S215)
+- 8234D440: constraint-instance clone (8234B350 family, vtable 82096EF0), owner class not evidenced (S215)
+- 8234DDC8..8234FD48 (S215 probe): vehicle-damage component helpers (8234Dxxx-8234Fxxx), owner classes not evidenced; 8234DDC8 caller 8251C5D0 in cProp range
+- 8233AD70..8233FD90 crowd renderer (ObjectShader_NGD.fx range): D3D device global DAT_83058bb0 unmodelled, owner file for crowd render not mapped to functions (S215)
+- 8230F600: cBaseActionIF item-use dispatcher with DAT_8306bc78 type id, deferred (S215)
+- 82310458 (1064 B, AI_cBaseActionIF 82E52A.. throw/pickup: persistence-set offers, HUD posts, 823174B0 spawn): deferred, too large/unmodelled callees (S215)
+- 82311B20 (cBaseActionIF-family ctor, vtable 8208BF88): vtable/class not modelled in raw-offset file (S215)
+- 82314500 (deleting dtor, vtable 820E5958): class unevidenced (S215)
+- 82315678 / 823152C8 (82E52AAF enter + FX): 822A5190/82257E20 call args pass through unset r5 (extra caller arg unknown); 82315700 itself fine (S215)
+- 82316000-82318000 (action-message checksum/init family, 82316328..): owner file not evidenced (no cBaseActionIF member adjacency beyond 82315FF8); not started (S215)
+- 8230A3E8 (396 B): VMX128 vector math + stack sActionMsg/vec locals; skipped (cBaseActionIF)
+- 8230ACF0 (412 B): this arrives in r4 with an unknown r3 param passed through to 8230BE78; stack vec buffers; skipped
+- 8230C2C8 (48 B): calls 823571F0 with unmodelled float consts 820722DC and 8 args; skipped
+- 8230D490 (604 B): multi-slot equip with 82257E20/82357890 and goto-merged flow; deferred (cBaseActionIF)
+- 8230CEB0 (316 B): inlined intrusive-list pop at owner+0x314, unclear float/double params to 82257E20; owner not fully modelled
+- 8230DB88 (540 B): VMX128 vector math (drop-item position/normalize); needs intrinsics model
+- 8230B780 (264 B): cHud::PostMessage call with stack message struct (auStack_20) not decoded; globals 82DE3F3C/82DE40A8 unmodelled
+- 8230BE78 (384 B): builds stack msg local_20 for 822D68A8 (layout not decoded); tied to blocked 8230ACF0
+- 8230BBF8 (476 B): stack vec buffers for virtual 0x494 and (this,bool,bool) arg order unclear; deferred
+- 8230B318 (856 B): HUD PostMessage stack struct, globals 82DE3F3C/82DE40A8, 82257E20 float arg; deferred
+- 82318000-82320000: CRT/STL (std::numpunct/locale, Memory.cpp) and unevidenced owners; 8231BC58 is std::numpunct facet init - needs STL module file, not cBaseActionIF
+- 82324DC0 (684 B), 82324938 (260 B): Core/Rendering game-flow with many unmodelled globals; owner not evidenced
+- 82334C98 (452 B, crowdCacheRTW.cpp): VMX128 + unmodelled crowd cache struct and 82340268 float args; 82335110/823358F8 owners unevidenced
+- 822DCBB0 (156 B): +0x7C target slot list (12 entries at +0x1170), callers 822E3BC0/822E5050/822E53E8 unnamed; owner not evidenced
+- 82248EC0/82249728: std::bitset<64> reference test/set (calls _Xlen 8224A340); no STL owner file
+- 82249090/82249100/82248F98 etc: std::bitset<N>::reference ops; no STL module file exists to own them
+- 8224F0B0 (96 B): sibling SetPair38 sits in migrate-only HandSmall33; curve-point container owner (audio profile) not evidenced
+- 82257E20 (640 B): audio-event queue with large unmodelled static tables (82D57968 etc.) and float in f1; AudioCore owner not modelled
+- 822151D8/82215278: identity matrix at +0x60 and +0xAD bit7 flag - different layout from cCharacterAnimSet (+0x60 is zero row there); owner is another cCharacterAni* class, not evidenced
+- 824212A8 (148 B): sort comparator (this+0x58/+0x114 weights) called only from 8245Cxxx template sort; owner file not evidenced
+- 82441410/824412B8: SaveGame load/reset of 0x9B-entry achievement table (+0x15D8..0x15F1); owner class (cAchievementSet?) not modelled/evidenced
+- 82441F58 (508 B): achievement-progress evaluator, double/float tables DAT_82de3204/35f4 unmodelled; owner not modelled
+- 82442700 (252 B, achievement-id->category switch), 82445008: owner not evidenced (caller 823F93A0 unnamed)
+- 82503B28 (432 B): matrix fetch from linked body (+0x124-0x20), VMX copies; owner not evidenced
+- 822032D0 (344 B): takes an entity (+0x34 class-check iface, virtual 0xC4, passenger list at +0xC30), only caller is cCheckPointMission compress; entity class not modelled so owner not proven
+- 82201B20 (412 B): mission spawn slot picker (LCG random, VMX matrix copies, double loop); deferred, likely cMissionSpawn/cDistributionMission family
+- 82203A20 (488 B): cDistributionMission spawn-entry ctor with inlined intrusive-list link/unlink and 82141C08 float+vec args; deferred
+- 82204F88 (760 B, owner unproven; path-point accessor on mission entity), 82205DE8 (1952 B cRaceMission state machine: VMX128 + ~8 unmodelled subs 82206588/82207768/822057E8/822056B8), 822067F8 (2976 B): deferred, too heavy for raw-offset pass
+- 82207490 (580 B cRaceMission-area): stack intrusive-list nodes + VMX128 vmulfp128, unmatchable in raw pass; deferred
+- 82209780 (1012 B cRooftopRaceMission racer-add): inlined std::list node pool allocator (82bacf78, gap_823802D0/82380A78) + event-subscription node; needs pool model first
+- 8220CDF0 (720 B RooftopRace checkpoint-icon spawn): VMX128 matrix scale/vmsum3 + spawn call, needs vector intrinsics; deferred
+- 8220BAD8 (1048 B RooftopRace racer-finish): inline wstring temp locals + ~12 unmodelled subs (8258D0F0/82547B40/8243D650/82672DD8); deferred
+- 8220D210 (1764 B, 0x4C10 mission-table init, regular 24x GetString/821FEDF8/SetHashEntry pattern): hash key arg (sp+0x50) is never written in the function and 821FEDF8 (record ctor) is unmodelled; key semantics unresolved
+- 8220ECE8/8220EEC8/8220EDC0/8220F050.. (0x8220E000-82212000): cPoolBase/hash-bucket template instances (vtbl 8208418C pool, 256x20B buckets), no single owner class evidenced; template pool needs modelling first
+- 82212878/82212A88/82212D48/82212FB0/82213138/82213220 (Lua member-function glue closures, ptr-to-member upvalue): script-binding template, owner class per instance unevidenced
+- 82227D78/82227C60/82227F80/82228CB8 (0x82227C60 family): call cCharacterAnimation::Play/FindScale but owner class not evidenced (no strings/vtable); left todo.
+- 82224DE8 (cCommonAnimProfile dtor body, ~40 sub-object vtable resets): needs the sub-object vtable symbols modelled; left todo.
+- 822324E0 (3260 B jump-table switch, no direct callers): owning HandleRequest class not evidenced; left todo.
+- 82258800 (VoiceSounds.apk loader): owner file not evidenced (string only); needs cString/std::string locals + unmodelled file API; left todo.
+- 822562B0 (AudioCore impulse loader): cString/cFile/std::string locals + 5 unmodelled callees; left todo.
+- 822731A8, 82284F58 (identity 3x4 init): no owner evidence; left todo.
+- 822BAF90 (cCharacterMotion heading update): VMX128 rsqrt/dot3 sequence; left todo.
+- 8231D9D8/8231CDB8/8231BC58/8231F308 (Memory.cpp hint): std::allocator/string template instantiations, no shared owner file; left todo.
+- 82341620 (AmbientPedSpawnScript runner): caller class 82340C58 unmodelled, inlined list-node unlink; left todo.
+- 82334C98 (crowdCacheRTW node insert): VMX128 vor/vaddfp with vector-register args; left todo.
+- 82332600 (crowdConcat.ccf texture loader): 8+ unmodelled file/D3DX calls and inlined strcat loops; left todo.
+- 822A4B18/822A4920 (water-splash SFX spawners): VMX128 matrix scaling + unknown owner class; left todo.
+- 82299808 (eCharacterStateProfile Lua table builder): inlined Lua stack push/settable macros; left todo.
+- 8245F520/8245F670 (replay HOSTING/CWNTMANSTATE parser family): owner class/file not evidenced; left todo.
+- 8248D2D8 (HK_REPORT/WARNING/ASSERT/ERROR handler): Havok error-handler class, source file not evidenced; left todo.
+- 823FB248 (+0x2D8 sign-in watcher, XL_cGamerTile.h inline new): this-class unknown (not cGamerTile); left todo.
+- 0x82261A50-0x82263138 note: vtable 82085734 neighbours XAUDIO::CRouterEffect::GetInfo, so these are xaudio.lib code (linked as shipped), not game source.
+- 824707B0/B8/C0/C8/D0, 824712F8/82471300 (cNetComm* dtor-adjust thunks beside cNetBase_DtorThunk_824707D8): thunk's class (primary of DeletingDtor_824647F8/82468A40) not mapped to a source file; left todo. work/vtref.py ADDR... lists vtables containing a function (neighbours named).
+- 0x82600000+ todo list is dominated by XDK lib code (D3DX, XAUDIO, Xui, D3DXShader vcalls) linked as shipped; not decompiled from game source.
+- 821A09C0..821A0A00 (16B vcall thunks slot 0x58 etc.): no vtable hit, callers in unmodelled AI classes (82190090, 82196910, 821958B8); owner unevidenced.
+- 821F4D38..821F4E08 (16B thunks): referenced only from ExposeMethods_* Lua glue, no vtable; owner unevidenced.
+- 821D6FF0/82188E40 (Memory.h/.cpp hints): std::vector<T>::reserve-style template instantiations; no game-source owner file.
+- 82166368 (cTraversalCallback.cpp assert hint): class not modelled in src, vtable+0x14 call, VMX3 length, calls 823802D0/82380A78 stack-local helpers; needs cTraversalCallback type first.
+- 821E8058 (' Toucher: ' RetDebugString override): appears in two vtables (8207C9B8 cAIEvent-family, 820F3420 other); owner class ambiguous, string-building helpers unmodelled.
+- 82164A50 ('UsePOI' parse override): in 3+ vtables (8207B3BC/8207C7B4/8207C7EC) of a shared script-def base; base class not modelled, owner unevidenced.
+- 821448E8 ('luafile %s%S' Debug Spawn exec): debug-spawn menu class unmodelled; no owner file evidence (strings only in table PTR_u_Debug_Spawn_82baab1c).
+- 8242B600 (XL_cStatistics-area vtable 820FD4C0 slot): builds std container iterator range (+0xc list, +8 flag, +0x1c count) and tail-calls std helper 824487A8; std template, owner class of vtable unmodelled.
+- 823B8810 (parses 'level<N>' from a lowercased path copy): free helper, sole caller 823BB630 in unmodelled asset-loader; owner file unevidenced.
+- 82539268 ('RX2' resource lookup by vtbl+0x28 id over list 82DE4FA0): resource list is rwstudio cResourceManager-related but this RX2-specific lookup's owner file unevidenced (callers 8239F858, 82539308 asset loader).
+- 824C47A8 ('BODY' effect trigger via vcall +0x1ec): shared by 3 vtables (820B687C/820B6FA4/820B76EC, vehicle family base); base class unmodelled, owner unevidenced.
+- 823DF300/823DF3E8/823E1600 (box.png/boxglows.png/PercentageBox.png ctors, vtable 820A8098...): constructed from HUD_cPrompt/HUD_cObserver/others; box widget class name unevidenced (no file/Class:: string).
+- 8245F998 ('CONNECTING' replay-state reader): same family as 8245F520/8245F670 (cReplay*, session-state replay); owner unevidenced.
+- 82428EC0 (XL_cStatistics.cpp new 0x40): virtual-inheritance stream-like object construction (vbase table vtables 820ACAC8/820ACECC); needs vbase class model, deferred.
+- 8241E8A0 (XL_cSessionInfo.cpp): std::map find-or-insert of session info (0xA8 node, MapFind/8244A740 helpers) with refptr handling; class XL_cSessionInfo unmodelled.
+- 82404E18 (HUD_cConfig.cpp, config-by-name lookup w/ lazy default singleton): map<string,..> find/insert via 82296D88/823FFFC0/82402C88/82406B30 std helpers; HUD_cConfig map types unmodelled.
+- 825684C8 (cSpeedTree.cpp, load SpeedTree.bnd + .stfb scan, _splitpath): needs cBundleReader file-iteration API (8271FAB0/8271F5F8/8271F850) and body-slot structs unmodelled.
+- 82414BC8 (cTactileFeedBackManager.cpp TactileEffects.tff loader): parses effect records (0x150 B struct with embedded vectors @+0/+0x90, string @+0x120) through cParser + 824157E0 helper; effect record/vector types unmodelled.
+- 82439DD8 (XL_cStorage.cpp save of AgentSkills.sav): cSaveStream + std::list node alloc + BuyFileNode + exception paths; heavy std glue, deferred.
+824E91E8 (cObjectPathPhantom.cpp): no modelled class; intrusive-list relink + vcalls +0x50/+0x60, helpers 8213C980/824EA158 unmodelled
+8225B5A0 (AudioPlatform.cpp): XWB loader, 3 inlined cMemoryBlock allocs + CreateFile/ReadFile + cFile::Open + std::string tidy; inlined temps not modelled
+825CDD08 (cWater.cpp, 2036 B) / 825CF8F0 (2836 B): heavy VMX matrix/box transforms + inlined vector math; defer
+823FC580 (HUD_cTimer.h ctor, 400-elem array of 0x480 B subobjects via 823FB7E0): owner class/cpp unevidenced (header only), defer
+8238DD00 (cCharacterInterface.h hint): called from cJammerZone handlers 8238E4A8/8238E750; 'this' type (vcall +0x124, game-manager global 82DE27E4 team lists) unevidenced
+823DB6C0 (HUD_cSkill.cpp UpdateImage): needs unmodelled 82407650 (10-arg timer init), 82382308 (format), 82282B00 (concat), 82405058 (GetInt) + inlined string temps; defer
+82391530 (supply-point name lookup, VMX nearest-point search over 82BA9AD0 table): owner unevidenced (XUIFE_S_M_cIslandController callers); defer
+821C0530 (XML/iostream parser, NumChildNodes): std::string/iostream temps; defer
+823BBB10/823BBA10 (CrowdShader_DL.fx loaders): owner file unevidenced (only .fx path); defer
+823C45D8 (Massive ad client init, 82A99D58 SDK): owner unevidenced, SDK glue; defer
+822032D0 (cCheckPointMission.cpp helper on list element e, IsA checks): element class unmodelled; defer
+82700000+ SpeedTreeRT/SpeedWind/SpeedTreeWrapper (IDV middleware, third-party static lib) and Xui: not game source; skipped
+825CF8F0 (cWater HTilda0 spectrum build): 2836 B random Gaussian spectrum + bit-reversal + 128-pt FFT passes + half-float conversion; needs a dedicated session
+8263C288/8263C578/8263CF08/8263CFF0 (map-screen island icon/label string pickers, callers 8263D308): owner class of caller unevidenced (not IslandController range)
+8261D9D8 (Xui 'Text' child width query, caller 8261D948 unmodelled): owner unevidenced
+82616FF0 (%gametype% string replace in XUIFE object, this adjusted -0x20 + std::wstring replace via 8245BA38): owner unevidenced; defer
+82605D90 (env-block fade update, pEnvBlock->RetFadeState assert): callee helpers 82608270/82608368/823BE978 unmodelled, no owner cpp in src; defer
+826524F0 (Mission Complete image cross-fade, XUIFE screen secondary-base this): owner unevidenced; defer
+82261E68/82260598/822608A8/82261A68 etc (0x8225F000-0x82263000): XAUDIO XDK library effect factories (vtables 820F5348/820F5360 beside XAudioCreate*Effect); third-party, not game source
+8227B350/8227C3F0 (cAudioVocalManager loader/trigger, 3768B/1792B): heavy, depends on unmodelled cFileASync/XWB loader 8225B5A0, 82742B28 file API, VMX distance; deferred
+82281730/822817C0/82281160-82282468 (0x82281000-0x82283000): std::map<K,V> red-black tree iterator/insert/erase instantiations (node flag +0xDD): template instances, no owner file
+822873D0 (cVirtualCamera target-follow update, 1040 B): heavy VMX plus unmodelled target-entity layout (+0x124/+0x1480/+0x15CC); needs the entity classes modelled first
+8228A3D0 (cVirtualCamera mode dispatcher, 1108 B): 25-entry jump table (8228A4BC) plus ~15 unmodelled mode handlers and VMX tail; needs the table decoded
+82289C18 (cVirtualCamera SetActive/observer relink, 1584 B): inline intrusive list-node (vtbl 8207B734 handle) relink x4, needs the handle type modelled
+8228B698 (cVirtualCamera aim-error/angle calc, 1052 B): inline VMX normalise (vrsqrtefp Newton) plus tan/atan calls, semantics unclear
+82286D80 (cVirtualCamera target-interp by mode, 944 B): jump table (82286DF8) + VMX lerp of target positions via entity vcall slot 3; needs table decode
+8228C640 (cVirtualCamera ground-probe/raycast adjust, 876 B): raycast plus inline VMX normalise/project; semantics unclear
+8228C9B0 (cVirtualCamera orbit offset calc, 424 B) / 8254C3F8 (angle-delta wrap helper fmod 2pi, 128 B): no evidenced owner for the angle helper (CRT fmod blank-named calls); logged
+82290E40 (cVirtualCamera follow-cam mode handler, 464 B): depends on 8228D6B8 (1408 B, 11-arg heavy VMX) and entity vcalls +0x154/+0x20

@@ -45,6 +45,128 @@ void cCharacterAnimation::Play4IdsScaled(int nUnknownA, void* pTarget, float fRa
             nId = nOutB;
         }
     }
-    Play(nId, nVariant, pTarget, 0, 0, g_Table_82BADF4C[4], false, true);
+    Play(nId, nVariant, pTarget, 0, 0, g_Table_82BADF4C[4], true, false); // order per retail asm (r10=1, stack=0)
     Apply8221AE18(nId, fRate);
+}
+
+extern float g_f820722DC;   // retail 820722DC
+extern float g_f820ED630;   // retail 820ED630 (negative rate epsilon)
+struct sAnimStackPair { void* m_pA; int m_nB; };
+extern void sub_82222AC8(void* pChan, int nId, float fA, void* pAnim, void* pEntry, int nVariant, int nZero, float fB); // retail 82222AC8
+extern void sub_82219008(void* pAnim, int nZero, void* pChan, int nId, void* pEntry, float fBlend, int nVariant, int nZero2); // retail 82219008
+extern void sub_82219198(void* pAnim, int nFlag);                                  // retail 82219198
+extern void sub_8221BE08(void* pAnim, int nFlag, void* pTarget, int nUnknownA, int bUnknownC); // retail 8221BE08
+extern void sub_82215278(void* pChan, void* pTarget);                              // retail 82215278
+extern void sub_82249090(sAnimStackPair* pPair, int nFlag);                        // retail 82249090
+extern void sub_8236AE88(void* pObj);                                              // retail 8236AE88
+
+// retail 82219370: starts animation nId on the main channel (+0xB0), blending from whatever is playing (channels +0xB0/+0x160/+0x210/+0x2C0).
+bool cCharacterAnimation::Play(int nId, unsigned char nVariant, void* pTarget, int nUnknownA, int nUnknownB, float fBlend,
+                               bool bUnknownC, bool bUnknownD)
+{
+    char* p = reinterpret_cast<char*>(this);
+    short nCur = *reinterpret_cast<short*>(p + 0x158);
+    bool bReset = (nCur == -1 || nCur == 0);
+
+    if (!bReset && *reinterpret_cast<int*>(p + 0x4D0) == 0 && nCur != nId)
+    {
+        float fRate;
+        if (*reinterpret_cast<unsigned char*>(p + 0x98C) & 0x40)
+            fRate = *reinterpret_cast<float*>(p + 0x970);
+        else
+            fRate = ((sAnimEntryTable*)m_pRates)->Rate(0, nId);
+        *reinterpret_cast<unsigned char*>(p + 0x98C) |= 0x80;
+        if (fRate <= g_f82070428 && fRate >= g_f820ED630)
+            bReset = true;
+    }
+
+    if (bReset)
+    {
+        void* pEntry = ((sAnimEntryTable*)m_pRates)->Find(0, nId);
+        sub_82222AC8(p + 0xB0, nId, fBlend, this, pEntry, nVariant, 0, g_f820722DC);
+        sub_82215278(p + 0xB0, pTarget);
+        *reinterpret_cast<short*>(p + 0x2B8) = -1;
+        *reinterpret_cast<unsigned char*>(p + 0x2BD) &= 0xDF;
+        *reinterpret_cast<short*>(p + 0x208) = -1;
+        *reinterpret_cast<unsigned char*>(p + 0x20D) &= 0xDF;
+        *reinterpret_cast<short*>(p + 0x368) = -1;
+        *reinterpret_cast<unsigned char*>(p + 0x36D) &= 0xDF;
+        sAnimStackPair pair;
+        pair.m_pA = p + 0x988;
+        pair.m_nB = 0;
+        sub_82249090(&pair, 0);
+        *reinterpret_cast<int*>(p + 0x4D0) = 0;
+        *reinterpret_cast<float*>(p + 0x4E0) = g_fAnimMinRate;
+        *reinterpret_cast<unsigned char*>(p + 0x98C) &= 0xE7;
+        sub_8236AE88(p + 0x768);
+        return false;
+    }
+
+    int nState = *reinterpret_cast<int*>(p + 0x4D0);
+    bool bTail = false;   // true: run the shared channel-clear + 8221BE08 tail at 965C
+    if (nState != 0 && *reinterpret_cast<short*>(p + 0x208) != nId)
+    {
+        if (nCur == nId)
+        {
+            sub_82219198(this, 0);
+        }
+        else if (bUnknownD || *reinterpret_cast<short*>(p + 0x2B8) >= 0)
+        {
+            sub_82219198(this, 0);
+            void* pEntry = ((sAnimEntryTable*)m_pRates)->Find(0, nId);
+            sub_82219008(this, 0, p + 0xB0, nId, pEntry, fBlend, nVariant, 0);
+            *reinterpret_cast<short*>(p + 0x2B8) = -1;
+            *reinterpret_cast<unsigned char*>(p + 0x2BD) &= 0xDF;
+            *reinterpret_cast<short*>(p + 0x368) = -1;
+            *reinterpret_cast<unsigned char*>(p + 0x36D) &= 0xDF;
+        }
+        else
+        {
+            sAnimStackPair pair;
+            pair.m_pA = p + 0x988;
+            pair.m_nB = 0;
+            sub_82249090(&pair, 1);
+            *reinterpret_cast<unsigned char*>(p + 0xB0 + 0xAD) &= 0xFB;
+            *reinterpret_cast<unsigned char*>(p + 0x160 + 0xAD) &= 0xFB;
+            *reinterpret_cast<unsigned char*>(p + 0x210 + 0xAD) &= 0xFB;
+            *reinterpret_cast<unsigned char*>(p + 0x2C0 + 0xAD) &= 0xFB;
+            sub_8236AE88(p + 0x768);
+        }
+        sub_8221BE08(this, 1, pTarget, nUnknownA, bUnknownC);
+        return false;
+    }
+
+    if (nState == 0 || nState == 2)
+    {
+        if (nCur != nId)
+        {
+            void* pEntry = ((sAnimEntryTable*)m_pRates)->Find(0, nId);
+            sub_82219008(this, 0, p + 0xB0, nId, pEntry, fBlend, nVariant, 0);
+            sub_8221BE08(this, 1, pTarget, nUnknownA, bUnknownC);
+            if (*reinterpret_cast<short*>(p + 0x2B8) >= 0)
+            {
+                *reinterpret_cast<short*>(p + 0x2B8) = -1;
+                *reinterpret_cast<unsigned char*>(p + 0x2BD) &= 0xDF;
+                *reinterpret_cast<short*>(p + 0x368) = -1;
+                *reinterpret_cast<unsigned char*>(p + 0x36D) &= 0xDF;
+            }
+            return false;
+        }
+    }
+
+    if (*reinterpret_cast<short*>(p + 0x2B8) > -1)
+    {
+        *reinterpret_cast<short*>(p + 0x2B8) = -1;
+        *reinterpret_cast<unsigned char*>(p + 0x2BD) &= 0xDF;
+        *reinterpret_cast<short*>(p + 0x368) = -1;
+        *reinterpret_cast<unsigned char*>(p + 0x36D) &= 0xDF;
+    }
+    sub_8221BE08(this, nCur == nId ? 0 : 1, pTarget, nUnknownA, bUnknownC);
+    if (nUnknownB & 0xFF)
+    {
+        short nNow = *reinterpret_cast<short*>(p + 0x158);
+        void* pEntry = ((sAnimEntryTable*)m_pRates)->Find(0, nId);
+        sub_82222AC8(nNow == nId ? (void*)(p + 0xB0) : (void*)(p + 0x160), nId, g_fAnimMinRate, this, pEntry, nVariant, 0, g_f820722DC);
+    }
+    return false;
 }
